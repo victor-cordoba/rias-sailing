@@ -1,5 +1,7 @@
 # O Capitán do Carallo - Conquista las Rías Baixas
 
+[Investigación completa](docs/investigacion/README.md) · [Inicio en Codex Cloud](docs/CODEX-CLOUD.md) · [Publicación en Hostinger](docs/HOSTINGER.md)
+
 ## Identidad y alcance
 
 El nombre comercial elegido es **O Capitán do Carallo** y el lema exacto en castellano es **Conquista las Rías Baixas**. El identificador técnico es `rias-sailing`. Conservar la tilde de Capitán y Rías. El tono puede jugar con el humor marinero gallego en desafíos y recompensas. Los mandos y la instrumentación necesitan términos náuticos claros. Una estética de club náutico atlántico con azul marino y blanco roto es una propuesta visual revisable. El usuario quiere una experiencia fotorrealista con libertad de navegación y control desde el iPad.
@@ -8,7 +10,7 @@ El nombre comercial elegido es **O Capitán do Carallo** y el lema exacto en cas
 
 Desde la bañera de un velero deportivo de ocho metros frente a la playa de Rodas, el patrón reconoce las Cíes al atardecer. Con doce nudos del nordeste inicia una virada, ve cómo flamea el foque, pierde velocidad de forma progresiva, observa el cruce de la botavara y recupera la arrancada en la nueva amura. La luz del sol, las sombras del aparejo, la espuma y el cabeceo encajan con el mismo estado de mar. Ésta es la prueba de calidad prevista.
 
-La versión 0.1 ya arranca, calcula el viento aparente y muestra un barco genérico, una polar inventada, una ola analítica compartida y un horizonte que sigue a la cámara. Los doce nudos iniciales vienen del 015° para arrancar al través. Todavía no hay geografía real, J/80 medido, física calibrada, red meteorológica, colisiones costeras, sonido ni fotorealismo. Mantener visible qué se ha simulado. Es un juego, nunca una ayuda para navegar en el mar.
+La versión 0.1 ya arranca, calcula el viento aparente y muestra un barco genérico, una polar inventada, una ola analítica compartida y un horizonte que sigue a la cámara. Los doce nudos iniciales vienen del 015° para arrancar al través. Todavía no hay geografía real, J/80 medido, física calibrada, red meteorológica, colisiones costeras, sonido ni fotorrealismo. Mantener visible qué se ha simulado. Es un juego, nunca una ayuda para navegar en el mar.
 
 ## Orden de trabajo
 
@@ -36,4 +38,4 @@ La versión 0.1 ya arranca, calcula el viento aparente y muestra un barco genér
 
 iPad Pro 11, iPhone 16 Pro y MacBook Pro M3. Medir en hardware real la fluidez sostenida, la memoria, la carga de teselas y la legibilidad. Aspirar a 30 FPS en móvil y 60 en Mac. Documentar lo medido y no confundirlo con objetivos. Mantener simulación a 60 Hz y bajar primero resolución, reflejos y nubes. Medir antes de añadir workers, Rust/WASM o física externa. TypeScript, Three.js y Vite bastan al inicio.
 
-GitHub privado sugerido como repositorio de continuidad. Preview privada de Codex para desarrollo. Más adelante valorar Hostinger o Cloudflare Pages para la app y almacenamiento de objetos para datos grandes. El equipo del jugador dibuja la escena. Ninguna cuenta de hosting, backend persistente o servicio de pago es requisito del prototipo.
+El repositorio privado es `victor-cordoba/rias-sailing`. La elección de alojamiento es **Hostinger**, mediante importación Git de `main` y compilación de Vite. Una vez configurada la aplicación, cada integración en esa rama inicia una publicación automática. Las ramas de trabajo permiten probar primero. La previsualización privada de Codex es independiente. El dispositivo del jugador dibuja la escena. El prototipo actual no requiere una GPU de servidor, un backend persistente ni un segundo proveedor de alojamiento.

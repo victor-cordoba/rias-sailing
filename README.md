@@ -72,6 +72,12 @@ Selecciona el repositorio privado `victor-cordoba/rias-sailing` y la rama `main`
 
 </details>
 
+## Del primer bordo a la web
+
+[**Investigación y diseño**](docs/investigacion/README.md) · [**Abrir en Codex Cloud**](docs/CODEX-CLOUD.md) · [**Publicar en Hostinger**](docs/HOSTINGER.md)
+
+El proyecto está preparado para compilar en Hostinger con Node 24 y `npm run build`. El resultado se genera en `dist`. Al vincular la aplicación con GitHub, los cambios que entren en `main` se publicarán automáticamente si superan las pruebas y la compilación.
+
 ## Stack tecnológico
 
 | Componente | Implementación actual |
