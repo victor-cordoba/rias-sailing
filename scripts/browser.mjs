@@ -1,57 +1,90 @@
-import {chromium} from 'playwright-core'
+import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 
-const browser=await chromium.launch({
-  executablePath:process.env.CHROME_PATH || '/usr/bin/google-chrome',
-  args:['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
+  args: ['--enable-unsafe-swiftshader', '--disable-webgpu', '--use-angle=swiftshader']
 })
-try {
-  for(const [width,height] of [[390,844],[1194,834],[1440,900]]){
-    const page=await browser.newPage({viewport:{width,height},hasTouch:width<1400})
-    page.setDefaultTimeout(30000)
-    const errors=[]
-    page.on('pageerror',e=>errors.push(e.message))
-    page.on('console',m=>{if(m.type()==='error')console.log(m.text())})
-    try {
-      await page.goto('http://127.0.0.1:5173/')
-      await page.waitForFunction(()=>document.querySelector('#goal')?.textContent)
-      console.log(width,await page.locator('#device').textContent())
-      assert.match(await page.locator('#goal').textContent(),/Mejor/)
-      await page.locator('#pause').click()
-      await page.waitForTimeout(350)
-      const position=await page.locator('#goal').textContent()
-      await page.locator('#view').click()
-      assert.equal(await page.locator('#view').textContent(),'Exterior')
-      await page.locator('summary').click()
-      await page.locator('#wind').press('ArrowRight')
-      assert.equal(await page.locator('#kw').textContent(),'13 kn')
-      await page.locator('summary').click()
-      assert.equal(await page.locator('#goal').textContent(),position)
-      const arc=await page.locator('#arc').boundingBox()
-      const rope=await page.locator('#rope').boundingBox()
-      const cdp=await page.context().newCDPSession(page)
-      const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
-      const helm={id:1,x:arc.x+12,y:arc.y+30}
-      await touch('touchStart',[helm])
-      await touch('touchStart',[helm,{id:2,x:rope.x+rope.width/2,y:rope.y+rope.height*.8}])
-      await page.waitForFunction(()=>+document.querySelector('#tiller').value<0 && +document.querySelector('#sheet').value<30)
-      await touch('touchEnd',[])
-      await page.waitForFunction(()=>document.querySelector('#tiller').value==='0')
-      await page.locator('#tack').click()
-      await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Caña'))
-      assert.equal(await page.locator('#sheet').inputValue(),'33')
-      assert.equal(await page.locator('#view').textContent(),'A bordo')
-      await page.locator('#reset').click()
-      await page.locator('#buoy').click()
-      await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Mejor'))
-      assert.deepEqual(errors,[])
-      console.log(width,'OK')
-    } finally {
-      console.log(errors,await page.locator('#status').textContent())
-      await page.screenshot({path:'mar-'+width+'.png'})
-      await page.close()
+
+async function check(width, height, built = false) {
+  const label = (built ? 'dist' : 'dev') + '-' + width + 'x' + height
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 1400 })
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  const ui = id => page.locator('#' + id)
+  const capture = name => page.screenshot({ path: 'mar-' + label + '-' + name + '.png' })
+  try {
+    await page.goto('http://127.0.0.1:' + (built ? 4173 : 5173) + '/')
+    await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Mejor'))
+    await ui('pause').click()
+    await page.waitForFunction(() => document.querySelector('#pause').textContent === 'Seguir')
+    // The readout refreshes at 10 Hz. Let the last simulation step reach it.
+    await page.waitForTimeout(350)
+    const position = await ui('goal').textContent()
+    const backend = await ui('device').textContent()
+    assert.match(backend, /WebGL 2/)
+    await capture('exterior')
+    await ui('view').click()
+    assert.equal(await ui('view').textContent(), 'Exterior')
+    await capture('banera')
+    await page.locator('summary').click()
+    await ui('wind').press('ArrowRight')
+    assert.equal(await ui('kw').textContent(), '13 kn')
+    await page.locator('summary').click()
+    assert.equal(await ui('goal').textContent(), position)
+
+    if (width < 1400 && height > 520) {
+      const arc = await ui('arc').boundingBox()
+      const rope = await ui('rope').boundingBox()
+      const cdp = await page.context().newCDPSession(page)
+      const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+      const helm = { id: 1, x: arc.x + arc.width / 2, y: arc.y + 30 }
+      const sheet = { id: 2, x: rope.x + rope.width / 2, y: rope.y + rope.height * .5 }
+      await touch('touchStart', [helm])
+      await touch('touchStart', [helm, sheet])
+      await touch('touchMove', [{ ...helm, x: arc.x + 12 }, { ...sheet, y: rope.y + rope.height * .8 }])
+      await page.waitForFunction(() => +document.querySelector('#tiller').value < 0 &&
+        +document.querySelector('#sheet').value < 30)
+      await touch('touchEnd', [])
+      await page.waitForFunction(() => document.querySelector('#tiller').value === '0')
+    } else {
+      // Short landscape screens expose the accessible range controls.
+      await ui('sheet').press('ArrowLeft')
+      assert.equal(await ui('sheet').inputValue(), '32')
     }
+
+    await ui('tack').click()
+    await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Caña'))
+    assert.equal(await ui('sheet').inputValue(), '33')
+    assert.equal(await ui('wind').inputValue(), '12')
+    assert.equal(await ui('view').textContent(), 'A bordo')
+    assert.equal(await ui('pause').textContent(), 'Pausa')
+    await page.keyboard.down('ArrowLeft')
+    await page.waitForFunction(() => !document.querySelector('#hud').textContent.includes('285°'))
+    await page.keyboard.up('ArrowLeft')
+    assert.equal(await ui('tiller').inputValue(), '0')
+    await ui('reset').click()
+    await page.waitForFunction(() => document.querySelector('#hud').textContent.includes('285°') &&
+      document.querySelector('#goal').textContent.includes('Caña'))
+    await ui('buoy').click()
+    await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Mejor'))
+    assert.deepEqual(errors, [])
+    console.log(label, backend, 'OK')
+  } catch (error) {
+    console.error(label, errors, await ui('status').textContent())
+    await capture('fallo')
+    throw error
+  } finally {
+    await page.close()
   }
+}
+
+try {
+  await check(390, 844)
+  await check(1194, 834)
+  await check(1440, 900)
+  await check(874, 402, true)
 } finally {
   await browser.close()
 }

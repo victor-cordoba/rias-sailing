@@ -17,12 +17,36 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run check
-      - name: Servidor de desarrollo
+      - name: Vite, dist y mandos en Chrome
         run: |
-          npm install --no-save --package-lock=false playwright-core@1.56.1
+          npm install --save-dev --save-exact playwright-core@1.56.1 --ignore-scripts
+          node -p "JSON.stringify(require('./package-lock.json').packages['node_modules/playwright-core'])"
           npm run dev &
-          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ | grep 'O Capitán'
+          dev=$!
+          npm run preview &
+          preview=$!
+          trap 'kill "$dev" "$preview" || true' EXIT
+          for port in 5173 4173; do
+            curl --retry 12 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$port/" | grep -q 'O Capitán'
+          done
           node scripts/browser.mjs
+      - name: Revisar los encuadres de esta auditoría
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core'
+          import { readdir } from 'node:fs/promises'
+          const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome'})
+          const page=await browser.newPage({viewport:{width:1440,height:900}})
+          for(const f of (await readdir('.')).filter(f=>/^mar-.*\.png$/.test(f))){
+            await page.goto(new URL(f, 'file://'+process.cwd()+'/').href)
+            const [width,height]=await page.locator('img').evaluate(img=>[img.width,img.height])
+            const cdp=await page.context().newCDPSession(page)
+            const {data}=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:60,clip:{x:0,y:0,width,height,scale:Math.min(700/width,620/height)}})
+            for(const part of data.match(/.{1,1500}/g))console.log('IMAGEN',f,part)
+          }
+          await browser.close()
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
