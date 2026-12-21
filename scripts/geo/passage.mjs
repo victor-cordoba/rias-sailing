@@ -7,7 +7,7 @@ import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {causewayPoint} from '../../src/rodas.ts'
 import {contact,starts} from '../../src/navigation.ts'
-import {atlantic,beyondRodas,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
+import {atlantic,beyondRodas,homeward,beyondFaro,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
@@ -61,6 +61,8 @@ for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
   assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en la defensa del Lago')
 }
+const cliff=starts.find(p=>p.name==='Cantil · Oeste do Lago')
+assert.equal(contact({...start(),...cliff},height,portObstacles),'')
 const lagoon=starts.find(p=>p.name==='Lago dos Nenos · Oeste')
 assert.equal(contact({...start(),...lagoon},height,portObstacles),'')
 // West face of the landing, with all three hull centres in water.
@@ -275,10 +277,9 @@ console.log('Ensayo de física del juego, sin jugador, renderizado, validación 
 }
 
 // Both ways to start the Freu extension run the same 60 Hz controls.
-for(const connected of [true,false]){
-  const s=connected?{...boat}:{...start(),x:atlantic.start.x,z:atlantic.start.z}
-  const before={...s},g=connected?beyondRodas(s):createGuide(atlantic)
-  const c=connected?{...input,tiller:0}:{...defaults(),...atlantic.wind}
+function throughFreu(s,tour,connect,label){
+  const before={...s},g=connect?connect(s):createGuide(tour)
+  const c={...defaults(),...tour.wind}
   assert.deepEqual(s,before)
   let n=0,total=0,candidates=[]
   while(!g.done){
@@ -295,6 +296,14 @@ for(const connected of [true,false]){
   }
   assert.ok(total/1852>1.95&&total/1852<2.02)
   assert.ok(Math.abs(s.time-before.time-n/60)<.00001)
-  console.log('Freu',connected?'desde San Simón':'desde Rodas',n,'pasos',total/1852,'M acumuladas',
-    (total+(connected?travelled:0))/1852)
+  console.log('Freu',label,n,'pasos',total/1852,'M')
+  return total
 }
+for(const connected of [true,false]){
+  const s=connected?{...boat}:{...start(),x:atlantic.start.x,z:atlantic.start.z}
+  const west=throughFreu(s,atlantic,connected?beyondRodas:null,connected?'desde San Simón':'desde Rodas')
+  const east=throughFreu(s,homeward,beyondFaro,'vuelta a Rodas')
+  assert.equal(beyondRodas(s).tour,atlantic)
+  console.log('Freu ida y vuelta · M acumuladas',(west+east+(connected?travelled:0))/1852)
+}
+throughFreu({...start(),x:homeward.start.x,z:homeward.start.z},homeward,null,'salida directa del faro')

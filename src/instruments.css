@@ -192,6 +192,6 @@ body.inspect #location{display:none}
   #location .place{font-size:11px}
 }
 
-#passage,#crossing,#atlantic{width:100%;background:#b7e7da;color:#162e2c;margin-top:6px}
+#passage,#crossing,#atlantic,#homeward{width:100%;background:#b7e7da;color:#162e2c;margin-top:6px}
 #lesson #take{color:#113b37;background:#c8f2e4}
 #lesson #rate{color:#ffe5a6;font-variant-numeric:tabular-nums}

@@ -89,7 +89,7 @@ test('La demora se mide desde el ojo y no gira con el casco',()=>{
   assert.equal(sightline(eye,{...landmarks[0],x:151,z:-60}).bearing,90)
 })
 
-import {beyondRodas,atlantic} from '../src/guide.ts'
+import {beyondRodas,atlantic,homeward,beyondFaro} from '../src/guide.ts'
 
 test('Rodas · la continuación mantiene posición, derrota y velocidad y solo se ofrece en destino',()=>{
   const s={...start(),x:atlantic.start.x+4.9,z:atlantic.start.z,time:7500,heading:261,speed:3.1}
@@ -99,4 +99,19 @@ test('Rodas · la continuación mantiene posición, derrota y velocidad y solo s
   assert.equal(g.leg,0)
   assert.deepEqual(s,copy)
   assert.throws(()=>beyondRodas({...s,x:s.x+1}),/Rodas/)
+})
+
+test('Faro de Cíes · el regreso invierte las puertas sin perder la arrancada del casco',()=>{
+  const s={...start(),x:homeward.start.x+5,z:homeward.start.z,time:8835,heading:275,speed:3.2}
+  const before={...s},g=beyondFaro(s)
+  assert.deepEqual(s,before)
+  assert.throws(()=>beyondFaro({...s,z:s.z+.1}),/Faro/)
+  assert.equal(g.tour,homeward)
+  assert.deepEqual(g.tour.wind,{from:192,wind:12})
+  assert.equal(atlantic.wind.from,345)
+  assert.deepEqual(g.tour.legs.slice(0,-1),atlantic.legs.slice(0,-1).reverse())
+  for(const goal of homeward.legs)g.check({...s,x:goal.x,z:goal.z})
+  assert.ok(g.done)
+  const last=homeward.legs.at(-1)
+  assert.equal(beyondRodas({...s,x:last.x,z:last.z}).tour,atlantic)
 })

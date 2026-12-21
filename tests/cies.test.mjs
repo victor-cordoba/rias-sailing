@@ -101,7 +101,7 @@ test('San Martiño · el agua clara bordea el arenal y deja la cara exterior en 
   assert.equal(height(-14360,4450),0)
 })
 
-import {cliffSites} from '../src/breakers.ts'
+import {cliffSites,lagoonSites} from '../src/breakers.ts'
 test('Illa do Faro · espuma en el lado del agua y granito sobre tierra',()=>{
   const {coast,rocks}=cliffSites(height)
   assert.ok(coast.length>240&&coast.length<410)
@@ -156,4 +156,28 @@ test('Cíes · el relieve abriga del mar de oeste y la misma ola mueve mar y cas
     assert.ok(Math.abs(q-surface(-16200.001,3840,t,0))<.003)
   }
   assert.ok(crest>.38&&crest<.5)
+})
+
+test('Oeste del Lago · espuma al oeste del dique y rocas solo en la ladera',()=>{
+  const {coast,rocks}=lagoonSites(height)
+  assert.equal(coast.length,280)
+  for(const {x,z} of coast){
+    assert.equal(height(x,z),0)
+    assert.ok(height(x+.5,z)>0)
+    for(let i=0;i<=16;i++){
+      const p=causewayPoint(i/16)
+      assert.ok(Math.hypot(p.x-x,p.z-z)>25)
+    }
+  }
+  assert.ok(rocks.length>70&&rocks.length<1800)
+  for(const {x,z,y,r} of rocks){
+    assert.equal(height(x,z),y)
+    for(const [a,b] of [[r,0],[-r,0],[0,r],[0,-r]])assert.ok(height(x+a,z+b)>0)
+  }
+  const p=starts.find(s=>s.name==='Cantil · Oeste do Lago')
+  const ref=landmarks.find(m=>m.name==='Cantil do Lago')
+  assert.equal(height(p.x,p.z),0)
+  const line=sightline({...p,y:2.1},ref)
+  assert.ok(Math.abs(line.bearing-p.look)<1&&line.range>180&&line.range<190)
+  console.log('Cantil del Lago',coast.length,'perfiles y',rocks.length,'rocas')
 })

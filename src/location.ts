@@ -5,7 +5,7 @@ import {rad,type State} from './sim'
 
 type Point={x:number,z:number}
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z)
-export const localName=(title:string)=>title.replace('Puente de Rande','Rande').replace('Boca de la ría','Boca').split(' · ')[0]
+export const localName=(title:string)=>title.replace('Puente de Rande','Rande').replace('Boca de la ría','Boca').replace('Lago dos Nenos','O Lago').split(' · ')[0]
 const nautical=(d:number)=>(d/1852).toFixed(d<18520?2:1).replace('.',',')+' M'
 
 // This is the simulated vessel only. No browser location or external map service.
