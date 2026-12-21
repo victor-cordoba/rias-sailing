@@ -1,0 +1,63 @@
+name: Verificar Hostinger
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  produccion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - name: Contrastar HTTPS con la compilación de producción
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        env:
+          ATTEMPTS: ${{ github.event_name == 'push' && '15' || '1' }}
+        run: |
+          node --input-type=module <<'JS'
+          import {readFile} from 'node:fs/promises'
+          import {setTimeout as wait} from 'node:timers/promises'
+          const origin='https://sailing.victorcordoba.com'
+          const {build}=JSON.parse(await readFile('dist/version.json','utf8'))
+          const index=await readFile('dist/index.html','utf8')
+          const script=index.match(/<script[^>]+src="([^"]+\.js)"/)[1]
+          async function get(path){
+            const url=new URL(path,origin)
+            if(url.origin!==origin) throw Error('Origen inesperado')
+            const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)})
+            console.log(url.pathname,r.status,r.headers.get('content-type'))
+            return r
+          }
+          for(let i=0;i<Number(process.env.ATTEMPTS);i++){
+            if(i)await wait(20000)
+            try {
+              const home=await get('/')
+              const html=await home.text()
+              console.log('Título del juego presente',html.includes('O Capitán do Carallo'))
+              const version=await get('/version.json')
+              const id=(await version.json()).build
+              if(!/^[a-f0-9]{12}$/.test(id))throw Error('Huella ausente')
+              console.log('Hostinger',id,'main',build)
+              if(home.ok && version.ok && id===build && html.includes(script)){
+                const js=await get(script)
+                if(js.ok && js.headers.get('content-type')?.includes('javascript')
+                  && (await js.text())===await readFile(new URL(script,'file:///dist/').pathname.slice(1),'utf8')){
+                  console.log('Publicación verificada')
+                  process.exit(0)
+                }
+              }
+            }catch(e){ console.log(e.cause?.code ?? e.name) }
+          }
+          process.exitCode=1
+          JS
