@@ -14,10 +14,35 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Comprobar costa, continuidad y salidas
+      - name: Leer los dos ZIP desde su commit original
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 58c810793f285699a9a37633d5eaae543f67aeb4
+          persist-credentials: false
+          path: .work-source
+          sparse-checkout: geodata/vigo
+      - name: Verificar y extraer una única copia temporal
         run: |
-          sha256sum src/vigo.b64
-          python3 scripts/geo/verify.py src/vigo.b64 --geojson ruta-qa.geojson
-      - name: Comparar relojes de las predicciones de Vigo
+          cd .work-source/geodata/vigo
+          sha256sum --check SHA256SUMS
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/geo/import_work.py .work-source/geodata/vigo/*.zip --parent "$RUNNER_TEMP" > "$RUNNER_TEMP/report.json"
+          root=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['carpeta'])" "$RUNNER_TEMP/report.json")
+          echo "WORK_ROOT=$root" >> "$GITHUB_ENV"
+          cat "$RUNNER_TEMP/report.json"
+          find "$root" -type f -printf '%s %P\n'
+      - name: Inventario y documentación de los modelos
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          root=Path(os.environ['WORK_ROOT'])
+          for target in ['LEEME.md','manifest.json','probar-fuentes.py','acceso-desde-work.json']:
+              for file in root.rglob(target):
+                  print('DOCUMENTO',target)
+                  for line in file.read_text(encoding='utf-8-sig').splitlines()[:500]:
+                      print('DOC',line[:5000])
+          PY
+      - name: Pruebas de extracción
         if: always()
-        run: python3 scripts/geo/tides.py
+        run: python3 -m unittest discover -s scripts/geo -p test_import_work.py -v
