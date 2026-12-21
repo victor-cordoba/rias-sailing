@@ -1,4 +1,5 @@
 import './instruments.css'
+import {breeze,createGuide,departure} from './guide'
 import {coach} from './assistance'
 import {contact,impact,starts} from './navigation'
 import {installChart} from './chart'
@@ -65,9 +66,15 @@ async function launch(){
   const s=start(),c=defaults()
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
   get('device').textContent=backend+' · Modelo experimental'
-  const auto=()=>cruise&&get('assist').value==='auto'
+  let guide:ReturnType<typeof createGuide>|undefined
+  let rate=1,arrived=false
+  const auto=()=>!!guide||cruise&&get('assist').value==='auto'
   function assistance(){
+    get('assist').disabled=!!guide
     get('sheet').disabled=auto()
+    get('rate').hidden=get('take').hidden=!guide
+    get('rate').textContent='Ritmo ×'+rate
+    for(const id of ['ria','buoy','tack'])get(id).hidden=!!guide
     document.body.classList.toggle('auto',auto())
   }
   get('assist').onchange=assistance
@@ -84,8 +91,37 @@ async function launch(){
     get('kw').textContent=c.wind+' kn'
     get('df').textContent=c.from+'°'
   }
-  for(const el of document.querySelectorAll('input')) el.oninput=sync
-  const steer=(n:number)=>{get('tiller').value=String(n);sync()}
+  // Releasing the pilot keeps the hull, sails, view, wind and track intact.
+  // Never spend leftover accelerated time with the player's hand on the helm.
+  function takeOver(){
+    if(!guide)return
+    guide=undefined
+    rate=1
+    elapsed=0
+    previous=performance.now()
+    get('sheet').value=String(c.sheet)
+    get('tiller').value='0'
+    assistance()
+    sync()
+    lastUi=-500
+  }
+  get('take').onclick=takeOver
+  get('rate').onclick=()=>{
+    rate=rate===1?8:rate===8?32:rate===32?64:1
+    get('rate').textContent='Ritmo ×'+rate
+  }
+  for(const el of document.querySelectorAll('input')) el.oninput=()=>{
+    const value=el.value
+    takeOver()
+    el.value=value
+    sync()
+  }
+  const steer=(n:number)=>{
+    if(n)takeOver()
+    get('tiller').value=String(n)
+    sync()
+  }
+  get('arc').addEventListener('pointerdown',takeOver)
   const center=()=>steer(0)
   for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])get('tiller').addEventListener(event,center)
   const releaseHelm=drag('arc',(x,y,h)=>steer(Math.round(100*Math.atan2(x,Math.max(1,(.84-y)*h))/.76)),center)
@@ -132,10 +168,16 @@ async function launch(){
     inspection(false)
     orient()
   }
-  get('pause').onclick=()=>{paused=!paused;get('pause').textContent=paused?'Seguir':'Pausa'}
-  function reset(mode:'buoy'|'tack'|'ria'){
+  get('pause').onclick=()=>{
+    paused=!paused
+    if(!paused)arrived=false
+    previous=performance.now()
+    get('pause').textContent=paused?'Seguir':'Pausa'
+  }
+  function reset(mode:'buoy'|'tack'|'ria',guided=false){
     cruise=mode==='ria'
-    assistance()
+    guide=undefined
+    arrived=false
     incident=''
     release()
     mission=exercise(mode==='ria'?'buoy':mode)
@@ -158,12 +200,23 @@ async function launch(){
       s.x=site.x;s.z=site.z
       if(contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)
     }
-    orient(cruise?site.look-s.heading+12:0)
+    orient(guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll('input'))el.value=el.defaultValue
+    guide=guided?createGuide():undefined
+    rate=guided?32:1
+    if(guided){
+      get('wind').value=String(breeze.wind)
+      get('from').value=String(breeze.from)
+    }
+    assistance()
     sync()
-    updateChart(s,c,true)
+    updateChart(s,c,true,guide?.leg)
   }
-  get('reset').onclick=()=>reset(cruise?'ria':mission.score.mode)
+  get('passage').onclick=()=>{
+    place.selectedIndex=starts.indexOf(departure)
+    reset('ria',true)
+  }
+  get('reset').onclick=()=>reset(cruise?'ria':mission.score.mode,!!guide||arrived)
   get('ria').onclick=()=>reset('ria')
   place.onchange=()=>reset('ria')
   get('buoy').onclick=()=>reset('buoy')
@@ -178,38 +231,51 @@ async function launch(){
     }
     const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now
     if(document.hidden){requestAnimationFrame(frame);return}
-    if(!paused&&!incident)elapsed+=dt
+    if(!paused&&!incident)elapsed+=dt*rate
     while(elapsed>=1/60){
       const x=s.x,z=s.z
-      if(auto())c.sheet=coach(s,c).sheet
+      if(guide)guide.steer(s,c)
+      else if(auto())c.sheet=coach(s,c).sheet
       step(s,c,1/60)
-      if(cruise)ferry(s.time)
+      if(cruise)ferry(s.time,false)
       const reason=contact(s,land,obstacles)
       if(reason){
         s.x=x;s.z=z
         incident=impact(s,reason)
+        takeOver()
         elapsed=0
+        break
+      }
+      guide?.check(s)
+      if(guide?.done){
+        takeOver()
+        paused=arrived=true
+        get('pause').textContent='Seguir'
         break
       }
       if(!cruise)mission.update(s,c)
       elapsed-=1/60
     }
+    if(cruise)ferry(s.time)
     const {score}=mission
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified)
     if(now-lastUi>100){
+      if(guide)get('tiller').value=String(Math.round(c.tiller*100))
       if(auto()){get('sheet').value=String(c.sheet);sync()}
       if(magnified)lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
-      updateChart(s,c)
+      updateChart(s,c,false,guide?.leg)
       const a=apparent(s,c)
       get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
-      get('goal').textContent=incident||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
+      const stage=guide?'Piloto · '+guide.target.name:arrived?'Llegada · Rodas':''
+      get('goal').textContent=incident||stage||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=incident?'':inspecting?'Arrastra la caña para gobernar':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+      const result=incident?'':arrived?'En pausa · Seguir para navegar':inspecting?'Arrastra la caña para gobernar':guide?
+        'Tramo '+(guide.leg+1)+'/4 · '+(Math.hypot(s.x-guide.target.x,s.z-guide.target.z)/1852).toFixed(2).replace('.',',')+' M':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now

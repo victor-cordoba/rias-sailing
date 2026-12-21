@@ -95,3 +95,16 @@ En las teselas de las islas se limita la separación de la malla a 64 m en la le
 En `5-3.webp` el origen de la esquina noroeste local está en X −1536 y Z −2560, con 4 m por píxel. En la versión 0.3 se usaron los píxeles aproximados (315,750) y (429,665) para revisar Trasatlánticos y (750,458) y (745,638) para Guixar. El muelle mide unos 556 m en el modelo. Estación, pasarela y edificios siguen pendientes de medición individual y fotografía lateral.
 
 El mapa de ubicación se rasteriza una sola vez en memoria sobre la misma función de altura de la carta y el casco. Vista norte arriba. Referencias de color en puntos de salida y destino seleccionado. El trayecto y sus estimaciones aprovechan la proyección de la velocidad sobre el vector al destino. No hay cálculo de ruta segura ni compensación por viento futuro, deriva o corriente.
+
+## Puertos y Rande · revisión 0.4
+
+[Recortes PNOA de los originales](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). Coordenadas de píxel aproximadas, desde la esquina superior izquierda de cada recorte de 4 m por píxel. En el JPEG interior, E = 516000 + 4u y N = 4684000 − 4v en EPSG:25829 tras añadir el desplazamiento del recorte. Convertir a longitud y latitud y después al marco local equirectangular. El redondeo visual de extremos deja incertidumbre del orden de 10–20 m. Las alturas, anchos, atraques individuales, balizas y edificios son recreaciones.
+
+| Sector | Recorte y lectura | En el juego, X y Z en metros |
+| --- | --- | --- |
+| Náutico | Vigo (+1280,+1480), brazo (422,326) a (485,350) | (367,129) a (618,226). Boca por el oeste. |
+| Pesqueiro | Mismo recorte, eje de las naves | (−750,1063) a (−412,403). |
+| Cangas | (+170,+970), dique (243,403), (318,408) y (357,355) | (−4773,−1620), (−4474,−1600) y (−4318,−1811). Dos pantalanes al sur y seis al norte del muelle intermedio. |
+| Rande | (+2575,+100), centro de referencia E 527991,2 N 4681850 | 42,288368° N, 8,660477° O. Centro (5558,26,−4933,49) y eje 185,32°. El cambio de marco respecto a la resta UTM anterior desplaza el centro unos 15 m. |
+
+La carta, el contacto, el piloto y el modelo leen el mismo eje. En el control de la malla de 32 m el nodo más cercano al centro sigue a media diagonal o menos. En el otro lado del vano, el vecino de esa misma fila puede quedar hasta una columna y media fila de distancia. Se comprueban los signos de ambos lados, el paso directo entre nodos, el anillo de agua y el cruce físico del piloto a menos de 20 m del centro transversal. Estos ensayos no dan un gálibo autorizado ni una sonda real.

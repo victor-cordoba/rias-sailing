@@ -2,6 +2,13 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.4.0 · Bajo el puente de Rande
+
+- Paseo asistido desde San Simón por Rande y Vigo hasta Rodas. Ritmo seleccionable, próximos tramos en la carta y entrega de la caña al jugador.
+- Vista inclinable desde cubierta. Pórticos, estructura inferior, sombra y reflejo aproximados del puente según el punto de vista y el sol.
+- Revisión de posición de los puertos de Vigo y Cangas con PNOA. Escollera, dársenas y pantalanes nuevos. Encuadre inicial orientado al Náutico.
+- Conservación del inicio de la derrota en viajes largos. Agrupación de instancias por sector y actualización de la estela del ferry al dibujar.
+
 ## 0.3.0 · Puesto de gobierno y ubicación
 
 - Tarjeta de ubicación vinculada a la carta, destinos, distancia y estimación según velocidad de acercamiento. Modo oscuro en la puesta de sol.

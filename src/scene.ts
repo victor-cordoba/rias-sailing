@@ -3,6 +3,8 @@ import {atmosphere} from './atmosphere'
 import {makeWake} from './wake'
 import {buildFerry} from './ferry'
 import {buildDeck} from './deck'
+import {bridgeLight} from './bridge-light'
+import {rande} from './navigation'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
 import {loadTerrain} from './terrain'
@@ -33,7 +35,7 @@ export async function makeScene(){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const {height:land,updateTerrain,loaded}=await loadTerrain(scene)
+  const {height:land,updateTerrain,detailAt,loaded}=await loadTerrain(scene)
   const shore=buildCies(scene,land)
   buildPort(scene,land)
   const bridge=buildRande(scene,portObstacles)
@@ -106,20 +108,23 @@ export async function makeScene(){
     tillerInput(Math.round(100*T.MathUtils.clamp(angle/.76,-1,1)))
     return true
   }
-  let orbit=0,drag:number|undefined,lastX=0
-  function orient(angle=0){orbit=angle*rad;drag=undefined}
+  let orbit=0,pitch=0,drag:number|undefined,lastX=0,lastY=0
+  function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
   const canvas=renderer.domElement
   canvas.onpointerdown=e=>{
     if(drag!==undefined)return
     if(inspect&&!touchHelm(e))return
     drag=e.pointerId
     lastX=e.clientX
+    lastY=e.clientY
     canvas.setPointerCapture(drag)
   }
   canvas.onpointermove=e=>{
     if(drag===e.pointerId){
       if(inspect){touchHelm(e);return}
       orbit+=(lastX-e.clientX)*.006/camera.zoom
+      pitch=T.MathUtils.clamp(pitch+(e.clientY-lastY)*.004/camera.zoom,-.83,1.46)
+      lastY=e.clientY
       lastX=e.clientX
     }
   }
@@ -231,9 +236,14 @@ export async function makeScene(){
       camera.position.set(s.x-distance*Math.sin(angle),6.8,s.z+distance*Math.cos(angle))
       camera.lookAt(s.x,4.05,s.z)
     }
+    // Tilt about the local right axis without changing the compass bearing.
+    if(!inspect)camera.rotateX(pitch)
     // Aesthetic nearshore colour at Rodas only, not a depth estimate.
     const rod=Math.min(1,Math.max(0,1-Math.hypot((s.x+14300)/940,(s.z-2230)/1250)))
     waterBase.copy(deep).lerp(rodas,rod)
+    const range=Math.hypot(cx-rande.x,cz-rande.z)
+    const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1):undefined
+    const blend=T.MathUtils.smoothstep(range,1550,2000)
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     for(let i=0;i<pos.count;i++){
       eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
@@ -243,6 +253,10 @@ export async function makeScene(){
       const warmth=Math.max(0,eye.reflect(normal).dot(sun))**32
       color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
       const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z
+      if(shadow){
+        const shade=shadow(x+s.x,z+s.z,eye,fresnel)
+        color.multiplyScalar(shade+(1-shade)*blend)
+      }
       if(Math.abs(x)<6&&Math.abs(z)<6){
         const r=((x*dx+z*dz)/4.75)**2+((x*dz-z*dx)/1.8)**2
         color.multiplyScalar(1-.75*Math.max(0,1-r))
@@ -258,5 +272,5 @@ export async function makeScene(){
     const {render,memory}=renderer.info
     return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
   }
-  return {draw,helmView,stats,change,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,helmView,stats,change,detailAt,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

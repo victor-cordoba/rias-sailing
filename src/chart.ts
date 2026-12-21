@@ -1,5 +1,7 @@
 import {localName,locationCard} from './location'
 import './chart.css'
+import {logFix} from './route'
+import {passage} from './guide'
 import {rad,wrap,type State,type Input} from './sim'
 
 type Point = {x:number,z:number}
@@ -107,6 +109,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   const ctx=canvas.getContext('2d')!
   const footer=document.querySelector('footer')
   const track:Point[]=[]
+  let leg:number|undefined
   let boat:State,wind:Input,lastTime=-1
   let zoom=0,scale=1,w=0,h=0
   let center:Point={x:0,z:0},origin:Point={x:0,z:0}
@@ -189,6 +192,16 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       label(name,x,y)
     }
     const bx=X(boat.x),by=Y(boat.z)
+    if(leg!==undefined){
+      ctx.beginPath()
+      ctx.moveTo(bx,by)
+      for(const p of passage.slice(leg))ctx.lineTo(X(p.x),Y(p.z))
+      ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.strokeStyle='#1b466c';ctx.stroke();ctx.setLineDash([])
+      for(const p of passage.slice(leg)){
+        disc(X(p.x),Y(p.z),5,'#fff9df')
+        disc(X(p.x),Y(p.z),3.4,'#1b466c')
+      }
+    }
     ctx.beginPath()
     for(const p of track)ctx.lineTo(X(p.x),Y(p.z))
     ctx.lineTo(bx,by)
@@ -203,6 +216,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       const dx=point.x-boat.x,dz=point.z-boat.z
       info='Marca · '+lengthNM(Math.hypot(dx,dz))+' · Demora '+bearing(Math.atan2(dx,-dz)/rad)
     }
+    if(!point&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+lengthNM(Math.hypot(passage[leg].x-boat.x,passage[leg].z-boat.z))
     target.textContent=message||info
     get('clear').style.visibility=point||message?'visible':'hidden'
     ctx.strokeStyle='#092e44';ctx.lineWidth=2
@@ -319,7 +333,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   window.addEventListener('resize',resize)
   if(footer)new ResizeObserver(resize).observe(footer)
   resize()
-  return (s:State,c:Input,reset=false)=>{
+  return (s:State,c:Input,reset=false,guideLeg?:number)=>{
+    leg=guideLeg
     boat=s;wind=c
     if(reset||s.time<lastTime){
       track.length=0
@@ -327,12 +342,11 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       follow=true;center={x:s.x,z:s.z};cache=undefined
     }
     lastTime=s.time
-    const tail=track.at(-1)
-    if(!tail||Math.hypot(tail.x-s.x,tail.z-s.z)>=4){
-      track.push({x:s.x,z:s.z})
-      if(track.length>4096)track.shift()
-    }
-    locate(boat,point,track,reset,route.value===''?'':route.selectedOptions[0].text)
+    logFix(track,s)
+    const goal=leg===undefined?undefined:passage[leg]
+    const title=point?(route.value===''?'':route.selectedOptions[0].text):
+      goal?['Rande','Rande','Vigo','Rodas'][leg!]:''
+    locate(boat,point??goal,track,reset,title)
     draw()
   }
 }

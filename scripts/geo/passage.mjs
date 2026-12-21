@@ -6,8 +6,8 @@ import {buildFerry} from '../../src/ferry.ts'
 import {gunzipSync} from 'node:zlib'
 import * as T from 'three/webgpu'
 import {contact,starts} from '../../src/navigation.ts'
-import {coach} from '../../src/assistance.ts'
-import {start,defaults,step as advance,rad,signed,knot} from '../../src/sim.ts'
+import {departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
+import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
 
@@ -137,14 +137,13 @@ console.log('Conectividad teórica del juego. Sin validar maniobras, tráfico, g
 // Independent of the graph above: steer a single hull continuously in Paseo.
 // Nominal courses 221°–275°. A constant, simulated 12 kn from 345° keeps
 // every leg outside the no-go zone, with the game's original heading and speed.
-const site=name=>starts.find(s=>s.name===name)
-const departure=site('San Simón')
+const pilot=createGuide()
 const boat={...start(),x:departure.x,z:departure.z}
-const input={...defaults(),from:345,wind:12}
+const input={...defaults(),...breeze}
 const mobile=withTraffic.slice(portObstacles.length)
 assert.equal(mobile.length,3,'El ferry debe circular en la travesía de control')
-const gates=[{name:'Centro del vano',x:center.x,z:center.z},
-  site('Puente de Rande'),site('Vigo · Náutico'),site('Cíes · Rodas')]
+assert.equal(gates[0].x,center.x)
+assert.equal(gates[0].z,center.z)
 let ticks=0,travelled=0,nearby=[]
 const local=new T.Vector3()
 function spanPosition(){
@@ -164,16 +163,13 @@ for(const goal of gates){
       nearby=portObstacles.filter(o=>Math.abs(boat.x-o.x)<o.radius+16 &&
         Math.abs(boat.z-o.z)<o.radius+16).concat(mobile)
     }
-    const desired=Math.atan2(goal.x-boat.x,boat.z-goal.z)/rad
-    const error=signed(desired-boat.heading)
-    // Negative tiller turns to starboard. Dampen yaw and use 1% increments.
-    input.tiller=Math.round(100*Math.max(-1,Math.min(1,(-error+.45*boat.yaw)/15)))/100
-    input.sheet=coach(boat,input).sheet
+    pilot.steer(boat,input)
     advance(boat,input,1/60)
+    pilot.check(boat)
     ticks++
     assert.ok(boat.speed>=0 && boat.speed<=8*knot && Number.isFinite(boat.x+boat.z))
     travelled+=boat.speed/60
-    ferry(boat.time)
+    ferry(boat.time,false)
     const reason=contact(boat,height,nearby)
     if(reason)assert.fail(reason+' hacia '+goal.name+' en '+boat.x+', '+boat.z+' a '+boat.time+' s')
     if(!crossed && spanPosition().z>=0){
@@ -183,6 +179,7 @@ for(const goal of gates){
   }
   console.log(goal.name,'· distancia restante',range().toFixed(2),'m ·',boat.time.toFixed(1),'s simulados')
 }
+assert.ok(pilot.done,'El piloto no ha llegado al destino')
 assert.ok(crossed,'No se atravesó el vano')
 console.log('Pilotaje automático a 60 Hz ·',ticks,'pasos ·',(travelled/1852).toFixed(2),
   'millas ·',mobile.length,'discos móviles · sin contactos')
