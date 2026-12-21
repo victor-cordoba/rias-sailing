@@ -12,12 +12,27 @@ try{
     const data=(await page.screenshot({type:'jpeg',quality:74})).toString('base64')
     for(const part of data.match(/.{1,1500}/g))console.log('IMAGEN',width+'-'+key+'.png',part)
   }
-  const block=page.locator('#widget-mapa').first()
+  const block=page.getByText('Ubicación y trayecto',{exact:true}).last()
   if(await block.count()) {
     await block.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
     await page.waitForTimeout(1200)
   }
-  await display('mapa')
+  const tab=async (text,key)=>{
+    let el=page.getByText(text,{exact:true}).last()
+    if(await el.count()&&await el.isVisible()){await el.click({timeout:3000});await page.waitForTimeout(1150);await display(key)}
+  }
+  await tab('Oscuro','oscuro')
+  await tab('Demo interactiva','demo')
+  if(width>500){
+    const prompt=page.getByText('Prompt de adaptación',{exact:true}).last()
+    if(await prompt.count())await prompt.click({timeout:3000}).catch(()=>{})
+    console.log('FICHA',JSON.stringify(await page.evaluate(()=>document.body.innerText.slice(-2000))))
+  }
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(600)
+  await display('grilla')
+  await tab('Glass Tabs','lente')
+  await tab('Demo interactiva','lente-demo')
   if(width>500){
     console.log('REFERENCIA',JSON.stringify(await page.evaluate(()=>({
       components:Array.from(document.querySelectorAll('[id]')).map(e=>e.id).filter(x=>x.includes('widget')||x.includes('map')).slice(0,100),
