@@ -1,3 +1,4 @@
+import {breakers} from './breakers'
 import {rodeira} from './rodeira'
 import {coastLight} from './coast-light'
 import {sightline,type Landmark} from './landmarks'
@@ -42,8 +43,10 @@ export async function makeScene(){
   const {height:land,updateTerrain,detailAt,loaded,atlas}=await loadTerrain(scene)
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
+  let surf:ReturnType<typeof breakers>|undefined
   const beach=rodeira(scene,land),beachWater=new T.Color(0x26887f)
-  const skyline=coastLight(land,buildPort(scene,land))
+  const harbour=buildPort(scene,land)
+  const skyline=coastLight(land,harbour.skyline)
   const coastColour=new T.Color(0x334845)
   const bridge=buildRande(scene,portObstacles)
   const ferry=buildFerry(scene,land,portObstacles)
@@ -81,7 +84,7 @@ export async function makeScene(){
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)
   sea.material.vertexColors=true
-  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x23867e)
+  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x23867e),martino=new T.Color(0x299b95)
   const wake=makeWake(scene)
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
@@ -194,6 +197,7 @@ export async function makeScene(){
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
     updateTerrain(s.x,s.z)
     woods.update()
+    harbour.update(s.x,s.z,magnified)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
     if(pixelCap>1)skyline.update(s.x,s.z)
     bridge(s.time)
@@ -215,6 +219,8 @@ export async function makeScene(){
     pos.needsUpdate=true;water.computeVertexNormals()
     wake(s,cx,cz,surfaceY)
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY)
+    if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land)
+    surf?.(s.time,cx,cz,surfaceY)
     const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
     marker.visible=buoyY!==undefined
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
@@ -261,7 +267,7 @@ export async function makeScene(){
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect)camera.rotateX(pitch)
-    const nearRodas=Math.abs(cx+14300)<3600&&Math.abs(cz-2368)<3600
+    const nearSand=Math.abs(cx+14300)<3600&&Math.abs(cz-3500)<4500
     const range=Math.hypot(cx-rande.x,cz-rande.z)
     const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
@@ -273,9 +279,9 @@ export async function makeScene(){
       const fresnel=.02+.98*(1-cosine)**5
       const warmth=Math.max(0,eye.reflect(normal).dot(sun))**32
       waterBase.copy(deep)
-      if(nearRodas){
+      if(nearSand){
         const mix=shore.tint(cx+pos.getX(i),cz+pos.getZ(i))
-        if(mix)waterBase.lerp(rodas,mix)
+        if(mix)waterBase.lerp(cz+pos.getZ(i)<3500?rodas:martino,mix)
       }
       color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
       const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z

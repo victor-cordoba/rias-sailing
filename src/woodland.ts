@@ -103,12 +103,15 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
       return rgba[i]<<16|rgba[i+1]<<8|rgba[i+2]
     })
     for(const site of patches){
-      const key=detailAt(site.x,site.z).tile
+      // Keep trees on the back of each island out of a narrow view
+      // across the strait. Batch the two shores independently.
+      const key=detailAt(site.x,site.z).tile+(isles&&site.z>4000?'/sur':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(site)
     }
   }
   sector(-15020,1090,-14110,3220,true)
+  sector(-15160,4120,-13880,5536,true)
   sector(3900,-6990,6660,-5040)
   sector(5020,-5040,7400,-3300)
   for(const [key,sites] of groups){

@@ -706,6 +706,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   }
 
   const color=new T.Color()
+  const detail:{mesh:T.InstancedMesh,x:number,z:number,radius:number,range:number}[]=[]
   for(const kind of Object.keys(batches) as Kind[]){
     // Don't send the marina and forest of the opposite shore to the GPU
     // when looking away from them. One batch per material and sector.
@@ -725,7 +726,19 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       })
       mesh.computeBoundingSphere()
       port.add(mesh)
+      // Skip only distant fine decoration. Buildings, beacons, the bridge
+      // and all contact discs continue to exist at every viewing distance.
+      if(kind==='rock'||kind==='tree'||kind==='hull'){
+        const {center,radius}=mesh.boundingSphere!
+        detail.push({mesh,x:center.x,z:center.z,radius,range:kind==='rock'?4200:kind==='tree'?8500:6600})
+      }
     }
   }
-  return skyline
+  function update(x:number,z:number,magnified:boolean){
+    for(const p of detail){
+      const r=p.radius+p.range*(magnified?3:1)
+      p.mesh.visible=(p.x-x)**2+(p.z-z)**2<r*r
+    }
+  }
+  return {skyline,update}
 }

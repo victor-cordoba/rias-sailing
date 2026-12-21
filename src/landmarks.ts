@@ -21,7 +21,8 @@ export const landmarks=[
   {name:'Illa do Faro',x:-15384,z:3312,y:174},
   {name:'San Martiño',x:-13992,z:5216,y:170},
   {name:'Peirao de Rodas',...quayAxis(.85),y:4},
-  {name:'Faro de Cíes',...lightCies,y:184}
+  {name:'Faro de Cíes',...lightCies,y:184},
+  {name:'Praia de San Martiño',x:-14560,z:4698,y:2}
 ]
 export type Landmark=typeof landmarks[number]
 

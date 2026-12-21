@@ -88,3 +88,7 @@ Estos ensayos son de entretenimiento. Las cartas del juego y los ejercicios de m
 ## Ejercicio de reconocimiento desde la boca de la ría
 
 Aplicación propia del aprendizaje por observación. Con el barco en pausa, mirar la isla central, estimar su demora, seleccionar Illa do Faro y abrir la carta. Comprobar si el rombo coincide con la isla prevista. Repetir con San Martiño manteniendo un destino distinto. Verificar que el piloto sigue el itinerario elegido y que la herramienta no confunde una referencia de tierra con una marca navegable. La demora óptica parte del puesto de gobierno y la de carta del centro del velero. Pueden diferir a corta distancia.
+
+## Repetir una maniobra corta después de una travesía larga
+
+Ejercicio propio de Paseo. Durante la escala en Rodas, comprobar en los prismáticos por qué el faro queda oculto. Continuar por el Freu, reducir el ritmo a ×1 y encontrar la torre al cambiar la línea de visión. Repetir solo ese tramo con Reiniciar. Tomar la caña, cambiar el trimado y abrir la carta para observar cómo cambia la derrota. Los dos recorridos pueden diferir por el estado de entrada del barco. La prueba compara una transición sin reinicio con una salida nueva en las mismas aguas.

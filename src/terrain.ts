@@ -63,16 +63,28 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
       const slope=1-Math.min(1,Math.max(0,normals.getY(k)))
       if(p.x0===-15872){
         const x=pos[3*k],z=pos[3*k+2],y=p.surface[k]
-        const sand=x> -14468&&x< -14174&&z>1920&&z<2920&&y<7
+        const sand=y<7&&((x> -14468&&x< -14174&&z>1920&&z<2920)||
+          (x> -14705&&x< -14390&&Math.abs(z-x-19244)<70))
         // A dark wet fringe and olive cover above the lagoon. Keep the
         // exposed granite of steeper facets and the open beach lighter.
         const patch=.6*noise(x/26,z/34)+.4*noise(x/12,z/14)
         const grass=(1-T.MathUtils.smoothstep(slope,.04,.27))*
           T.MathUtils.smoothstep(y,2,11)*(.15+patch*.85)
         const light=sand?.83+.24*patch:(.24+dry*.55)*(.68+.55*patch)
-        const r=light*(sand?1.04:1-.42*grass)
-        const g=light*(sand?.96:1-.23*grass)
-        const b=light*(sand?.75:.88-.57*grass)
+        // Preserve the orthophoto but shade gullies and exposed ridges
+        // on Illa do Faro. Estimate curvature in the actual height grid.
+        let granite=1
+        if(x< -14600&&z>2670&&z<3770&&y>0&&fade>0){
+          const aspect=T.MathUtils.smoothstep(slope,.035,.22)
+          const neighbours=(p.surface[k-1]+p.surface[k+1]+p.surface[k-p.width]+p.surface[k+p.width])*.25
+          const ridge=Math.tanh((y-neighbours)*.4)
+          const joint=noise((x+.26*y+.11*z)/13,(z-.44*y)/18)
+          const cover=T.MathUtils.smoothstep(y,2,13)*aspect
+          granite+=cover*(-.17+.42*ridge+.65*(joint-.5))
+        }
+        const r=light*granite*(sand?1.04:1-.42*grass)
+        const g=light*granite*(sand?.96:1-.23*grass)
+        const b=light*granite*(sand?.75:.88-.57*grass)
         tones[3*k]=1+(r-1)*fade
         tones[3*k+1]=1+(g-1)*fade
         tones[3*k+2]=1+(b-1)*fade

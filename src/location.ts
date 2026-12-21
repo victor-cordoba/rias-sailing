@@ -1,3 +1,4 @@
+import {placeNames} from './chart-labels'
 import {minutesTo} from './route'
 import {starts} from './navigation'
 import {rad,type State} from './sim'
@@ -75,12 +76,20 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     ctx.textBaseline='middle'
     ctx.font='500 17px system-ui'
     ctx.textAlign='center'
+    const captions=[]
+    const blocked=[{x:sx,y:sy,rx:19,ry:19}]
+    const palette=['#f39e32','#33a983','#ef945e','#00a2b9','#ed924a','#319975','#926748','#297653']
     for(const [i,p] of starts.entries()){
       const x=X(p),y=Y(p)
       if(distance(p,boat)<1250||x<30||x>370||y<10||y>177)continue
-      pin(x,y,['#f39e32','#33a983','#ef945e','#00a2b9','#ed924a','#319975'][i])
-      ctx.fillStyle=night?'#dbedea':'#365457'
-      ctx.fillText(localName(p.name),x,y+21)
+      pin(x,y,palette[i]??'#319975')
+      blocked.push({x,y,rx:7,ry:7})
+      const name=p.name==='Cíes · Rodas'?'Rodas':localName(p.name)
+      captions.push({name,x,y,width:ctx.measureText(name).width+6})
+    }
+    ctx.fillStyle=night?'#dbedea':'#365457'
+    for(const {name,cx,cy} of placeNames(400,193,captions,blocked)){
+      ctx.fillText(name,cx,cy)
     }
     ctx.beginPath()
     for(const p of track)ctx.lineTo(X(p),Y(p))

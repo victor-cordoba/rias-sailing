@@ -6,7 +6,7 @@ import {buildFerry} from '../../src/ferry.ts'
 import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {contact,starts} from '../../src/navigation.ts'
-import {crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
+import {atlantic,beyondRodas,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
@@ -27,7 +27,22 @@ globalThis.document={createElement(tag){
   assert.equal(tag,'canvas')
   return {getContext(){return {fillRect(){}}}}
 }}
-try{buildPort(scene,height)}finally{delete globalThis.document}
+let harbour
+try{harbour=buildPort(scene,height)}finally{delete globalThis.document}
+const visiblePort=()=>{
+  let n=0
+  scene.traverseVisible(mesh=>{if(mesh.isInstancedMesh)n+=mesh.count})
+  return n
+}
+const all=visiblePort()
+harbour.update(-16200,3840,false)
+const distant=visiblePort()
+assert.ok(distant<all&&distant>0)
+harbour.update(-16200,3840,true)
+assert.ok(visiblePort()>distant)
+harbour.update(150,-60,true)
+assert.equal(visiblePort(),all)
+console.log('Puerto desde el Atlántico',distant,'instancias de',all)
 const portCount=portObstacles.length
 // West face of the landing, with all three hull centres in water.
 const landing={...start(),x:-14127.6,z:1952,heading:90}
@@ -238,4 +253,29 @@ console.log('Ensayo de física del juego, sin jugador, renderizado, validación 
   assert.equal(stops,1)
   assert.ok(total/1852>5&&total/1852<6)
   console.log('Cangas ida y vuelta ·',n,'pasos',total/1852,'M · distancia mínima al centro de un disco del ferri',closest)
+}
+
+// Both ways to start the Freu extension run the same 60 Hz controls.
+for(const connected of [true,false]){
+  const s=connected?{...boat}:{...start(),x:atlantic.start.x,z:atlantic.start.z}
+  const before={...s},g=connected?beyondRodas(s):createGuide(atlantic)
+  const c=connected?{...input,tiller:0}:{...defaults(),...atlantic.wind}
+  assert.deepEqual(s,before)
+  let n=0,total=0,candidates=[]
+  while(!g.done){
+    if(n%60===0)candidates=portObstacles.filter(o=>Math.abs(s.x-o.x)<o.radius+16&&
+      Math.abs(s.z-o.z)<o.radius+16).concat(mobile)
+    g.steer(s,c)
+    advance(s,c,1/60)
+    ferry(s.time,false)
+    const reason=contact(s,height,candidates)
+    assert.ok(!reason&&n<120000,(reason||'Demora')+' hacia '+g.target.name)
+    total+=s.speed/60
+    n++
+    g.check(s)
+  }
+  assert.ok(total/1852>1.95&&total/1852<2.02)
+  assert.ok(Math.abs(s.time-before.time-n/60)<.00001)
+  console.log('Freu',connected?'desde San Simón':'desde Rodas',n,'pasos',total/1852,'M acumuladas',
+    (total+(connected?travelled:0))/1852)
 }

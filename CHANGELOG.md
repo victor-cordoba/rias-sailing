@@ -2,6 +2,14 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.5.4 · Por el Freu da Porta
+
+- Continuación opcional desde la pausa de Rodas hasta la cara atlántica de Illa do Faro. También se puede iniciar directamente en Rodas.
+- Salida frente a la playa de San Martiño, referencia en los prismáticos y arenal ajustado al terreno. Arbolado y coloración de la ensenada.
+- Ritmo ×128 para probar la ruta larga. En la carta ampliada se distinguen Rodas, San Martiño y la salida al Atlántico. La tarjeta de ubicación separa los textos y los marcadores de color.
+- Menos instancias lejanas de árboles y embarcaciones de puerto en la vista general. Los prismáticos amplían la distancia de detalle.
+- Granito y bandas de espuma al pie del acantilado que siguen la superficie de las olas.
+
 ## 0.5.3 · Rodas desde el mar
 
 - Peirao de Rodas con defensas, barandillas y colisión. Faro de Cíes sobre la cumbre. Dos referencias en los prismáticos.

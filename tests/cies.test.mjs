@@ -83,3 +83,39 @@ test('El faro queda tras la loma desde Rodas y se ve por el oeste',()=>{
   assert.equal(behindLand(west,p,height),false)
   assert.equal(behindLand(west,west,height),false)
 })
+
+import {sanMartino,place} from '../src/san-martino.ts'
+test('San Martiño · el agua clara bordea el arenal y deja la cara exterior en azul',()=>{
+  const {edges,tint}=sanMartino(height)
+  assert.equal(edges.length,101)
+  for(let i=15;i<=85;i++){
+    const t=i*4-200,p=place(t,edges[i]),sea=place(t,edges[i]+.5)
+    assert.ok(height(p.x,p.z)>0)
+    assert.equal(height(sea.x,sea.z),0)
+    const inland=place(t,edges[i]-15)
+    assert.equal(tint(inland.x,inland.z),0)
+    assert.ok(tint(sea.x,sea.z)>.9)
+  }
+  assert.ok(tint(-14360,4450)>0)
+  assert.equal(tint(-15100,4700),0)
+  assert.equal(height(-14360,4450),0)
+})
+
+import {cliffSites} from '../src/breakers.ts'
+test('Illa do Faro · espuma en el lado del agua y granito sobre tierra',()=>{
+  const {coast,rocks}=cliffSites(height)
+  assert.ok(coast.length>240&&coast.length<410)
+  for(const p of coast){
+    assert.equal(height(p.x,p.z),0)
+    assert.ok(height(p.x+(p.west?.5:0),p.z-(p.west?0:.5))>0)
+  }
+  assert.ok(rocks.length>100&&rocks.length<1900)
+  // Reject rows of identical offsets tied to the 4 m shore transects.
+  assert.ok(rocks.filter(p=>!Number.isInteger(p.x)&&!Number.isInteger(p.z)).length>rocks.length*.9)
+  assert.ok(rocks.some(p=>p.y>100)&&rocks.some(p=>p.y<10))
+  for(const {x,z,y,r} of rocks){
+    assert.ok(y===height(x,z)&&y>r)
+    for(const [dx,dz] of [[r,0],[-r,0],[0,r],[0,-r]])assert.ok(height(x+dx,z+dz)>0)
+  }
+  console.log('Acantilado',coast.length,'perfiles de espuma y',rocks.length,'rocas')
+})
