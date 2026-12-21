@@ -54,3 +54,7 @@ El recorte de relieve procede del mismo MDT05. La geometría del pantalán y de 
 El panorama de nubes y la textura de estela se generan localmente por código propio. Son aproximaciones ópticas. El color depende del ajuste de luz y las nubes no se alimentan de observaciones meteorológicas.
 
 **Freu da Porta en 0.5.4**. Playa, vegetación y roca generadas con las mallas y PNOA declaradas en [geodatos](GEODATA.md). Espuma y deriva del frente de agua por código propio. La ruta se ha diseñado para la física y obstáculos del juego. Sin recursos comerciales adicionales.
+
+## 0.5.5 · Dique do Lago
+
+Escollera original instanciada, eje estimado a partir de PNOA 1-4. Misma atribución del recorte de 0.5.3. El modelo reutiliza las primitivas y materiales de puerto. La vista aérea dibuja primero el atlas de la escena y después las ortofotos disponibles que intersectan la pantalla. El color plano de mar indica la máscara de juego. Las fotos no aportan datos de profundidad y las rocas emergentes representadas son aproximaciones. Sin recursos remotos adicionales.

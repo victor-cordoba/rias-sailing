@@ -1,3 +1,4 @@
+import {fingers,pinchView,photoRect,type Photo} from './chart-view'
 import {sightFrame,visualFix} from './chart-sight'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
@@ -10,7 +11,7 @@ import {rad,wrap,type State,type Input} from './sim'
 type Point = {x:number,z:number}
 type Height = (x:number,z:number)=>number
 const mile=1852
-import {geographicPoint,bounds,atlasURL} from './terrain'
+import {geographicPoint} from './terrain'
 import {starts} from './navigation'
 const north=(z:number)=>geographicPoint(0,z).lat
 const east=(x:number)=>geographicPoint(x,0).lon
@@ -18,15 +19,24 @@ const bearing=(a:number)=>String(wrap(Math.round(a))).padStart(3,'0')+'°'
 const lengthNM=(d:number)=>(d/mile).toFixed(2).replace('.',',')+' M'
 
 // Cache only the static terrain. Unknown cells are hatched, never navigable water.
-function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,aerial:HTMLImageElement){
+function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[]){
   const bitmap=document.createElement('canvas')
   const factor=Math.min(1,720/Math.max(w,h))
   bitmap.width=Math.max(1,Math.floor(w*factor))
   bitmap.height=Math.max(1,Math.floor(h*factor))
   const ctx=bitmap.getContext('2d')!
-  const photo=mode==='aerial'&&aerial.naturalWidth>0
-  if(photo)ctx.drawImage(aerial,(bounds.x-origin.x)*bitmap.width/(scale*w),(bounds.z-origin.z)*bitmap.height/(scale*h),
-    bounds.width*bitmap.width/(scale*w),bounds.depth*bitmap.height/(scale*h))
+  const photo=mode==='aerial'
+  if(photo){
+    ctx.save()
+    ctx.scale(bitmap.width/w,bitmap.height/h)
+    // Draw the overview first. Detailed photos are already held by Three.
+    // Panning in the chart must never load another texture from the server.
+    for(const p of photos){
+      const r=photoRect(p,origin,w,h,scale)
+      if(r)ctx.drawImage(p.image,r.x,r.y,r.width,r.height)
+    }
+    ctx.restore()
+  }
   const image=photo?ctx.getImageData(0,0,bitmap.width,bitmap.height):ctx.createImageData(bitmap.width,bitmap.height)
   const dx=w*scale/bitmap.width,dz=h*scale/bitmap.height
   const previous=new Float32Array(bitmap.width)
@@ -66,10 +76,8 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
   return bitmap
 }
 
-export function installChart(height:Height,obstacles:Array<Point & {radius:number}>){
-  const aerial=new Image()
-  aerial.onload=()=>{cache=undefined;draw()}
-  aerial.src=atlasURL
+export function installChart(height:Height,obstacles:Array<Point & {radius:number}>,photos:readonly Photo[]){
+  let photoCount=0
   const root=document.createElement('div')
   root.id='game-chart'
   root.innerHTML=`
@@ -118,6 +126,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   const locate=locationCard(height,()=>toggle.click())
   const mode=get('mode') as HTMLSelectElement
   const canvas=get('map') as HTMLCanvasElement
+  const chartLabel=canvas.getAttribute('aria-label')
   const ctx=canvas.getContext('2d')!
   const footer=document.querySelector('footer')
   const track:Point[]=[]
@@ -129,6 +138,16 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   let follow=true,point:Point|undefined,message=''
   let cache:HTMLCanvasElement|undefined
   let drag:{id:number,x:number,y:number,center:Point,moved:boolean}|undefined
+  const touches=new Map<number,{x:number,y:number}>()
+  let pinch:{start:ReturnType<typeof fingers>,origin:Point,mpp:number,zoom:number}|undefined
+  const fingerPair=()=>{
+    const [a,b]=touches.values()
+    return fingers(a,b)
+  }
+  function contact(e:PointerEvent){
+    const r=canvas.getBoundingClientRect()
+    return {x:e.clientX-r.left,y:e.clientY-r.top}
+  }
   const X=(x:number)=>w/2+(x-center.x)/scale
   const Y=(z:number)=>h/2+(z-center.z)/scale
 
@@ -170,6 +189,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     }
     ctx.setTransform(ratio,0,0,ratio,0,0)
     scale=10*mile/(Math.min(w,h)*2**zoom)
+    const description=chartLabel+' Escala de '+scale.toFixed(2).replace('.',',')+' metros por píxel.'
+    if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description)
     if(follow && !drag && Math.max(Math.abs(X(boat.x)-w/2)/w,Math.abs(Y(boat.z)-h/2)/h)>.18){
       center={x:boat.x,z:boat.z}
       cache=undefined
@@ -177,7 +198,11 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     origin={x:center.x-w*scale/2,z:center.z-h*scale/2}
     // Drag the existing raster and resample only at the end of a gesture.
     ctx.fillStyle='#52606b';ctx.fillRect(0,0,w,h)
-    if(!cache)cache=terrain(height,mode.value,origin,w,h,scale,aerial)
+    if(!drag&&mode.value==='aerial'&&photos.length!==photoCount)cache=undefined
+    if(!cache){
+      cache=terrain(height,mode.value,origin,w,h,scale,photos)
+      photoCount=photos.length
+    }
     const offset=drag?.moved?drag.center:center
     ctx.drawImage(cache,(offset.x-center.x)/scale,(offset.z-center.z)/scale,w,h)
 
@@ -331,7 +356,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     get('tools').hidden=false
     root.classList.remove('expanded')
     toggle.setAttribute('aria-expanded','false')
-    drag=undefined
+    drag=pinch=undefined
+    touches.clear()
     cache=undefined
     toggle.focus()
   }
@@ -378,11 +404,31 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     }
   }
   canvas.onpointerdown=e=>{
-    if(drag||e.button!==0)return
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,center,moved:false}
+    if(e.button!==0||touches.size>=2||touches.has(e.pointerId))return
+    touches.set(e.pointerId,contact(e))
     canvas.setPointerCapture(e.pointerId)
+    if(touches.size===2){
+      pinch={start:fingerPair(),origin,mpp:scale,zoom}
+      drag=undefined
+      follow=false
+      cache=undefined
+      return
+    }
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,center,moved:false}
   }
   canvas.onpointermove=e=>{
+    if(!touches.has(e.pointerId))return
+    touches.set(e.pointerId,contact(e))
+    if(pinch){
+      const next=pinchView(pinch.start,fingerPair(),pinch.origin,pinch.mpp,pinch.zoom,w,h)
+      // Draw at discrete levels, then refine the final midpoint on release.
+      if(next.zoom!==zoom){
+        zoom=next.zoom;center=next.center
+        cache=undefined
+        draw()
+      }
+      return
+    }
     if(drag?.id!==e.pointerId)return
     const dx=e.clientX-drag.x,dz=e.clientY-drag.y
     if(!drag.moved&&Math.hypot(dx,dz)<6)return
@@ -392,6 +438,21 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     draw()
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(!touches.has(e.pointerId))return
+    if(pinch){
+      if(e.type==='pointerup'){
+        touches.set(e.pointerId,contact(e))
+        const next=pinchView(pinch.start,fingerPair(),pinch.origin,pinch.mpp,pinch.zoom,w,h)
+        zoom=next.zoom;center=next.center
+      }
+      // Neither pointer may place a mark when the pinch ends.
+      touches.clear()
+      pinch=undefined
+      cache=undefined
+      draw()
+      return
+    }
+    touches.delete(e.pointerId)
     if(drag?.id!==e.pointerId)return
     const moved=drag.moved
     drag=undefined

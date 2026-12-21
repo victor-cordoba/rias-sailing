@@ -113,3 +113,11 @@ Resultados y capturas de la nueva pasada en [PR #11](https://github.com/victor-c
 En [455ea2c](https://github.com/victor-cordoba/rias-sailing/actions/runs/50903879810) la simulación llegó al Atlántico tras 530 080 pasos, 15,213 M. En la muestra de los cantiles, X −15475, Z 3909, mirada 018°, las piedras se repetían en hileras paralelas. La foto de [Rodas desde el norte](docs/img/rodas.webp) muestra granito expuesto en grupos y franjas de olas de distinto ancho. El ángulo de la foto es distinto. En la segunda pasada comparar el mismo punto con el reparto nuevo, la sombra de las vaguadas y la espuma rota. A la llegada al Atlántico, rumbo 276°, mirada 057°, comparar los 1177 mil triángulos de la primera captura con los del nuevo descarte de detalle lejano. Son muestras de carga de dibujo, sin medida de FPS.
 
 Además del muestreo físico de Vite, el ensayo en dist opera la interfaz táctil a 736 × 414 con búfer de dibujo reducido, usa el botón de ritmo hasta ×128 y debe pasar la pausa de Rodas, la llegada al faro, la carta, el reinicio en Rodas y la toma de caña.
+
+## 0.5.5 · Dique do Lago y ortofoto local
+
+1. En tableta abrir Lago dos Nenos · Oeste. Comparar la silueta con [la foto desde el norte](docs/img/rodas.webp) y la posición con el [recorte IGN](GEODATA.md). La cámara del juego está más baja y al oeste. El tramo de piedra debe cruzar la zona baja entre las dos laderas. Revisar el dique en los prismáticos a unos 107°.
+2. En pausa con la misma referencia, abrir Carta y Ortofoto. Juntar dos dedos para alejar un nivel, separar para recuperar la escala. Mirar si permanecen la visual y el destino. La prueba de tableta registra las peticiones a geodata y el cambio de escala de la carta.
+3. Revisar el mar de fondo en las salidas de la cara oeste y el abrigo de San Martiño y Rodas. Los ensayos numéricos controlan la exposición y que el modelo interior en Vigo se conserve. Revisar balance y cabeceo en movimiento en dispositivos reales.
+
+[Comparación anterior del Freu](docs/revisiones/0.5.4/README.md) · [Nueva verificación y publicación](https://github.com/victor-cordoba/rias-sailing/pull/12).

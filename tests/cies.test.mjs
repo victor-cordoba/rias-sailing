@@ -119,3 +119,41 @@ test('Illa do Faro · espuma en el lado del agua y granito sobre tierra',()=>{
   }
   console.log('Acantilado',coast.length,'perfiles de espuma y',rocks.length,'rocas')
 })
+
+import {causeway,causewayPoint} from '../src/rodas.ts'
+import {islandSea} from '../src/swell.ts'
+import {wave} from '../src/sim.ts'
+
+test('Lago dos Nenos · eje sobre el dique del MDT y visual desde el oeste',()=>{
+  const p=starts.find(s=>s.name==='Lago dos Nenos · Oeste')
+  assert.equal(height(p.x,p.z),0)
+  assert.ok(Math.abs(Math.hypot(causeway.dx,causeway.dz)-154)<1)
+  for(let i=0;i<=40;i++){
+    const {x,z}=causewayPoint(i/40)
+    assert.ok(height(x,z)>0,'Falta relieve en '+x+','+z)
+  }
+  const ref=landmarks.find(m=>m.name==='Dique do Lago')
+  assert.deepEqual(causewayPoint(.5),{x:ref.x,z:ref.z})
+  assert.equal(behindLand({...p,y:2.1},ref,height),false)
+})
+
+test('Cíes · el relieve abriga del mar de oeste y la misma ola mueve mar y casco',()=>{
+  const {exposure,surface}=islandSea(height)
+  const shelter=(name)=>{
+    const {x,z}=starts.find(p=>p.name===name)
+    return exposure(x,z)
+  }
+  assert.ok(shelter('Atlántico · Faro de Cíes')>.95)
+  assert.ok(shelter('Lago dos Nenos · Oeste')>.95)
+  assert.ok(shelter('Cíes · Rodas')<.28)
+  assert.ok(shelter('San Martiño · Praia')<.28)
+  assert.ok(exposure(-14650,3800)>.5)
+  for(let t=0;t<10;t+=.5)assert.equal(surface(150,-60,t,1),wave(150,-60,t,1))
+  let crest=0
+  for(let t=0;t<30;t+=.2){
+    const q=surface(-16200,3840,t,0)
+    crest=Math.max(crest,Math.abs(q-wave(-16200,3840,t,0)))
+    assert.ok(Math.abs(q-surface(-16200.001,3840,t,0))<.003)
+  }
+  assert.ok(crest>.38&&crest<.5)
+})

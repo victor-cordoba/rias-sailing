@@ -8,3 +8,15 @@
 | ![El canal desde cubierta](freu-antes.jpg) | ![Contacto entre el arenal y el mar en San Martiño](praia-antes.jpg) |
 
 Comparar la disposición del granito y la espuma con la [fotografía desde el norte](../../img/rodas.webp). Para las playas, revisar los transectos de la [ortofoto](../../../GEODATA.md). Los encuadres son distintos.
+
+## Segunda pasada
+
+[Revisión de a762876](https://github.com/victor-cordoba/rias-sailing/actions/runs/50905495513). Las hileras se rompieron al distribuir la roca en dos dimensiones. Queda demasiado contraste en algunos bloques y falta textura en las paredes de granito. El piloto recorrió 15,213 millas náuticas sin contacto en 530 080 pasos. En la llegada, con la misma cámara, se pasó de 1177 mil triángulos a 749 mil.
+
+| Costa a 018° | Torre desde el oeste |
+| --- | --- |
+| ![Rocas de la segunda pasada](cantiles.jpg) | ![Vista de la cumbre](faro.jpg) |
+| ![El Freu desde cubierta](freu.jpg) | ![Arena y rompiente en San Martiño](praia.jpg) |
+| ![Escala en Rodas en la interfaz táctil](escala.jpg) | ![Llegada a la cara oeste](atlantico.jpg) |
+
+[Derrota tras la continuación en dist](derrota.jpg). La prueba ejercita la interfaz real con Chrome WebGL 2 por software en 736 × 414 y búfer reducido.

@@ -41,6 +41,12 @@ Para hacer solo el último tramo elige **Paseo · Rodas → Faro de Cíes**. Par
 - **Carta** dibuja el tramo pendiente a trazos y la derrota en línea continua. Puedes consultar una marca propia sin desviar el piloto.
 - Pulsa **Tomar la caña**, gobierna o cambia el viento para continuar a ritmo normal. Conservas velocidad, posición y derrota. El botón de paseo inicia siempre una salida nueva. Solo sigue este itinerario del videojuego, sin validez náutica.
 
+## El dique del Lago dos Nenos y el mar de fondo
+
+Elige **Viento y ajustes → Punto de salida → Lago dos Nenos · Oeste**. Pulsa **Prismáticos → Dique do Lago**. Desde el oeste se ven la escollera y la franja baja entre las dos islas. Abre **Carta → Ortofoto**. Junta dos dedos para ver el conjunto o sepáralos para ampliar alrededor del punto elegido. La carta usa la ortofoto local que ya está en memoria para la escena. Al terminar el gesto se conserva la marca. También se pueden usar los botones + y −.
+
+Prueba **A bordo** a ambos lados de las islas y a ritmo normal. Compara el cabeceo frente al dique con la salida **Cíes · Rodas**. El mar de fondo de poniente es simulado y las islas lo atenúan. La malla de tierra, el mar, la carta y el dique son de uso exclusivo en el juego. La lámina de agua del lago queda pendiente de una máscara intermareal contrastada.
+
 ## Ubicación y mandos
 
 La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la referencia de salida más cercana. Tócala para abrir la carta. Elige un destino de la lista o pulsa sobre el agua. Al cerrarla, la tarjeta muestra las millas que quedan y el tiempo aproximado si mantienes la velocidad de acercamiento actual. La línea recta puede cruzar tierra y obstáculos. El indicador naranja señala la dirección de las marcas situadas fuera de la tarjeta. El juego usa la posición del barco, sin pedir la ubicación del dispositivo.

@@ -38,8 +38,8 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,aim,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
-  const updateChart=installChart(land,obstacles)
+  const {draw,aim,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,photos}=await makeScene()
+  const updateChart=installChart(land,obstacles,photos)
   const glass=get('glass'),lensBearing=get('bearing')
   const marks=document.querySelector<HTMLSelectElement>('#landmark')!
   for(const [i,p] of landmarks.entries())marks.add(new Option(p.name,String(i)))

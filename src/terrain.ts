@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
+import type {Photo} from './chart-view'
 import {noise} from './noise'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
@@ -118,6 +119,7 @@ export async function loadTerrain(scene:T.Scene) {
   const atlas=await loader.loadAsync(atlasURL)
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
+  const photos:Photo[]=[{...bounds,image:atlas.image as HTMLImageElement}]
   const material=new T.MeshStandardMaterial({map:atlas,roughness:1})
   const tiles:Array<{cx:number,cz:number,update:(distance:number)=>void}>=[]
   let loaded=0
@@ -221,6 +223,7 @@ export async function loadTerrain(scene:T.Scene) {
           localUV(fine.geometry,x0+col*step,z0+row*step)
           fine.material.map=map;fine.material.needsUpdate=true
         }
+        photos.push({x:x0+col*step,z:z0+row*step,width:4096,depth:4096,image:map.image as HTMLImageElement})
         loaded++
       },undefined,()=>console.warn('Se conserva el mosaico base en '+name))
     }
@@ -238,5 +241,5 @@ export async function loadTerrain(scene:T.Scene) {
     const spacing=levels.get(tile)
     return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }
-  return {height,updateTerrain,detailAt,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
+  return {height,updateTerrain,detailAt,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
 }

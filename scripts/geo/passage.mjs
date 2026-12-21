@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises'
 import {buildFerry} from '../../src/ferry.ts'
 import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
+import {causewayPoint} from '../../src/rodas.ts'
 import {contact,starts} from '../../src/navigation.ts'
 import {atlantic,beyondRodas,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
@@ -44,6 +45,12 @@ harbour.update(150,-60,true)
 assert.equal(visiblePort(),all)
 console.log('Puerto desde el Atlántico',distant,'instancias de',all)
 const portCount=portObstacles.length
+for(let i=0;i<=32;i++){
+  const p=causewayPoint(i/32)
+  assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en la defensa del Lago')
+}
+const lagoon=starts.find(p=>p.name==='Lago dos Nenos · Oeste')
+assert.equal(contact({...start(),...lagoon},height,portObstacles),'')
 // West face of the landing, with all three hull centres in water.
 const landing={...start(),x:-14127.6,z:1952,heading:90}
 assert.equal(contact(landing,height,[]),'')

@@ -1,0 +1,43 @@
+import {wave} from './sim.ts'
+
+type Land=(x:number,z:number)=>number
+const west=-17408,north=-5120,step=64,cols=145,rows=225
+const tau=2*Math.PI
+const smooth=(v:number)=>v<=0?0:v>=1?1:v*v*(3-2*v)
+
+// Simulated Atlantic swell travelling east. March energy downwind on a
+// 64 m grid. A land cell blocks it and adjacent open rays spread some of
+// their energy sideways. This is a visual shelter model, not diffraction,
+// bathymetry, a measured sea state or a navigational assessment.
+export function islandSea(height:Land){
+  const energy=new Float32Array(rows*cols)
+  for(let i=0;i<cols;i++){
+    const x=west+i*step
+    for(let j=0;j<rows;j++){
+      const k=i+j*cols,z=north+j*step
+      if(height(x,z)>0||height(x-step/2,z)>0)continue
+      energy[k]=!i||!j||j===rows-1?1:energy[k-1]*.8+
+        (energy[k-1-cols]+energy[k-1+cols])*.1
+    }
+  }
+  function exposure(x:number,z:number){
+    const a=Math.max(0,(x-west)/step),b=(z-north)/step
+    if(a>=cols-1||b<=0||b>=rows-1)return 0
+    const i=Math.floor(a),j=Math.floor(b),k=i+j*cols,u=a-i,v=b-j
+    const power=(1-v)*((1-u)*energy[k]+u*energy[k+1])+
+      v*((1-u)*energy[k+cols]+u*energy[k+cols+1])
+    // Blend to the existing short waves inside the ría and outside
+    // the measured sector. Never create a wave discontinuity at a tile.
+    const blend=smooth(Math.min(b,rows-1-b)/24)*smooth((cols-1-a)/60)
+    return blend*Math.sqrt(power)
+  }
+  // Angular frequencies and wave numbers from deep water dispersion.
+  const w=tau/7.6,w2=tau/5.3,k=w*w/9.81,k2=w2*w2/9.81
+  function surface(x:number,z:number,t:number,chop=1){
+    const local=wave(x,z,t,chop)
+    const e=exposure(x,z)
+    if(e===0)return local
+    return local+e*(.38*Math.sin(k*x-w*t)+.115*Math.sin(k2*(.96*x+.28*z)-w2*t))
+  }
+  return {surface,exposure}
+}

@@ -6,3 +6,9 @@ export function quayAxis(fraction:number){
   const {x,z,dx,dz}=quayRodas
   return {x:x+fraction*dx,z:z+fraction*dz}
 }
+
+// Dique do Lago, read from the same PNOA crop as the landing.
+export const causeway={x:-14586,z:2116,dx:-94,dz:122,width:5}
+export function causewayPoint(fraction:number){
+  return {x:causeway.x+fraction*causeway.dx,z:causeway.z+fraction*causeway.dz}
+}
