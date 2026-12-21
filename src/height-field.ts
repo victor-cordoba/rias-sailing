@@ -1,0 +1,72 @@
+// Shared by the navigation checks, chart and renderer. VIG1 stores metre
+// elevations, in row order from the north-west vertex. The sea is a mask.
+async function decode(encoded:string) {
+  const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0))
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  const view = new DataView(await new Response(stream).arrayBuffer())
+  const width = view.getUint16(4, true), rows = view.getUint16(6, true)
+  const x0 = view.getInt32(8, true), z0 = view.getInt32(12, true)
+  const step = view.getUint32(16, true)
+  const count = width * rows
+  if (view.getUint32(0) !== 0x56494731 || !step || view.byteLength !== 20 + count * 2) {
+    throw new Error('Tesela VIG1 inválida')
+  }
+  const land = new Float32Array(count)
+  let y = 0
+  for (let i = 0; i < count; i++) {
+    if (i % width === 0) y = 0
+    const v = view.getUint8(20+i) | (view.getUint8(20+count+i) << 8)
+    y += (v >>> 1) ^ -(v & 1)
+    if(y<0||y>2000)throw Error('Cota VIG1 fuera de rango')
+    land[i] = y
+  }
+  const surface=land.slice()
+  // A skirt closes each coastal triangle below the water. It is never a sounding.
+  for(let i=0;i<count;i++)if(!land[i]){
+    surface[i]=-Math.max(2,land[i-width]||0,land[i+width]||0,
+      i%width?land[i-1]:0,(i+1)%width?land[i+1]:0)
+  }
+  const east=x0+(width-1)*step, south=z0+(rows-1)*step
+  function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
+  function sample(x:number,z:number){
+    const a=(x-x0)/step,b=(z-z0)/step
+    const i=Math.min(Math.floor(a),width-2),j=Math.min(Math.floor(b),rows-2)
+    const k=j*width+i,u=a-i,v=b-j
+    return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
+      : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
+  }
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample}
+}
+
+export type Grid=Awaited<ReturnType<typeof decode>>
+
+export async function coastField(encoded:string,detail:string){
+  const [base,...patches]=await Promise.all([encoded,...detail.trim().split(/\s+/)].map(decode))
+  if(base.step!==32)throw Error('Paso de la ría inválido')
+  const occupied=new Set<string>()
+  for(const p of patches){
+    const col=Math.floor((p.x0-base.x0)/4096),row=Math.floor((p.z0-base.z0)/4096)
+    const west=base.x0+4096*col,north=base.z0+4096*row
+    const key=col+','+row
+    if(p.step!==8||!base.contains(p.x0,p.z0)||!base.contains(p.east,p.south)||
+      p.x0<=west||p.east>=west+4096||p.z0<=north||p.south>=north+4096||
+      [p.x0,p.z0,p.east,p.south].some(n=>n%base.step)||occupied.has(key))
+      throw Error('Detalle de puerto fuera de su tesela')
+    occupied.add(key)
+    // Match every signed edge vertex to the coarser triangle. Blend the
+    // first two 32 m cells inside. No second surface under the patch.
+    for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
+      const d=p.step*Math.min(i,j,p.width-1-i,p.rows-1-j)
+      if(d>=64)continue
+      const t=d/64,weight=t*t*(3-2*t),k=j*p.width+i
+      const edge=base.sample(p.x0+i*p.step,p.z0+j*p.step)
+      p.surface[k]=edge*(1-weight)+p.surface[k]*weight
+    }
+  }
+  function height(x:number,z:number){
+    if(!base.contains(x,z))return NaN
+    for(const p of patches)if(p.contains(x,z))return Math.max(0,p.sample(x,z))
+    return Math.max(0,base.sample(x,z))
+  }
+  return {base,patches,height}
+}

@@ -7,8 +7,8 @@ type Sounding=(x:number,z:number)=>number
 // Offshore starts in the local metre grid. Keep the school at the original origin.
 export const rande={x:5558.26,z:-4933.49,bearing:185.32}
 export const starts=[
-  {name:'Vigo · Náutico',x:150,z:-60,look:158},
-  {name:'Cangas',x:-4544,z:-1216,look:355},
+  {name:'Vigo · Náutico',x:150,z:-60,look:151},
+  {name:'Cangas',x:-4544,z:-1450,look:352},
   {name:'Puente de Rande',x:4953,z:-5000,look:95},
   {name:'Cíes · Rodas',x:-14016,z:2368,look:280},
   {name:'San Simón',x:7296,z:-6912,look:218},

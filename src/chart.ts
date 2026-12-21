@@ -1,7 +1,7 @@
 import {localName,locationCard} from './location'
 import './chart.css'
 import {logFix} from './route'
-import {passage} from './guide'
+import type {Tour} from './guide'
 import {rad,wrap,type State,type Input} from './sim'
 
 type Point = {x:number,z:number}
@@ -74,7 +74,12 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       <button id="chart-toggle" aria-controls="chart-panel" aria-expanded="false">Carta</button>
       <button type="button" id="glass" aria-pressed="false">Prismáticos</button>
     </div>
-    <div id="bearing" hidden></div>
+    <div id="optics">
+      <div id="bearing" hidden></div>
+      <select id="landmark" aria-label="Centrar los prismáticos en una referencia del paisaje">
+        <option value="">Mirada libre</option>
+      </select>
+    </div>
     <div id="chart-panel" role="region" aria-label="Carta de juego" hidden>
       <div class="chart-row">
         <select id="chart-mode" aria-label="Vista de la carta">
@@ -110,6 +115,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   const footer=document.querySelector('footer')
   const track:Point[]=[]
   let leg:number|undefined
+  let passage:Tour['legs']=[]
   let boat:State,wind:Input,lastTime=-1
   let zoom=0,scale=1,w=0,h=0
   let center:Point={x:0,z:0},origin:Point={x:0,z:0}
@@ -333,8 +339,9 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   window.addEventListener('resize',resize)
   if(footer)new ResizeObserver(resize).observe(footer)
   resize()
-  return (s:State,c:Input,reset=false,guideLeg?:number)=>{
-    leg=guideLeg
+  return (s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour})=>{
+    leg=pilot?.leg
+    passage=pilot?.tour.legs??[]
     boat=s;wind=c
     if(reset||s.time<lastTime){
       track.length=0
@@ -345,7 +352,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     logFix(track,s)
     const goal=leg===undefined?undefined:passage[leg]
     const title=point?(route.value===''?'':route.selectedOptions[0].text):
-      goal?['Rande','Rande','Vigo','Rodas'][leg!]:''
+      goal?.card??''
     locate(boat,point??goal,track,reset,title)
     draw()
   }

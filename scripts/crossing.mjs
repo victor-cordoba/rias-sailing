@@ -1,0 +1,79 @@
+// Actual built app, touch viewport and its normal requestAnimationFrame loop.
+// Never jump the boat or replace the simulation clock to make it arrive.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',
+  args:['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']})
+const page=await browser.newPage({viewport:{width:736,height:414},hasTouch:true})
+const ui=id=>page.locator('#'+id)
+const shot=name=>page.screenshot({path:'mar-puertos-'+name+'.png'})
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])})
+const waitGoal=async value=>{
+  await page.waitForFunction(value=>{
+    const info=document.getElementById('goal')?.textContent||''
+    return info.includes(value)||/Colisión|Encallado|Límite/.test(info)
+  },value,{timeout:420000})
+  const goal=await ui('goal').textContent()
+  assert.ok(goal.includes(value),goal)
+  console.log('Escala',goal,await ui('hud').textContent())
+}
+async function reference(value,name,min,max){
+  await ui('landmark').selectOption(value)
+  await page.waitForFunction(([min,max])=>{
+    const a=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
+    return a&&Number(a[1])>=min&&Number(a[1])<=max
+  },[min,max])
+  console.log('Referencia',name,await ui('bearing').textContent())
+  await shot(name)
+}
+try{
+  await page.goto('http://127.0.0.1:4173/')
+  await waitGoal('Vigo')
+  await ui('pause').tap()
+  await ui('glass').tap()
+  await reference('0','club',144,158)
+  await reference('2','estacion',200,216)
+  await reference('3','laxe',186,199)
+  await page.touchscreen.tap(366,174)
+  assert.equal(await ui('landmark').inputValue(),'')
+  await ui('glass').tap()
+  await page.locator('summary').tap()
+  await ui('crossing').tap()
+  await waitGoal('Ría · Cangas')
+  await ui('rate').tap()
+  assert.equal(await ui('rate').textContent(),'Ritmo ×64')
+  assert.equal(await ui('from').inputValue(),'32')
+  await waitGoal('Escala · Cangas')
+  assert.equal(await ui('pause').textContent(),'Seguir')
+  await shot('cangas')
+  await ui('glass').tap()
+  await reference('5','dique',333,349)
+  await reference('6','lonja',252,268)
+  await reference('7','rodeira',43,62)
+  await ui('glass').tap()
+  await ui('chart-toggle').tap()
+  assert.match(await ui('chart-target').textContent(),/Sur del dique/)
+  await shot('carta')
+  await ui('chart-close').tap()
+  await ui('pause').tap()
+  await waitGoal('Llegada · Vigo')
+  await shot('vuelta')
+  assert.equal(await ui('pause').textContent(),'Seguir')
+  assert.equal(await ui('take').isVisible(),false)
+  assert.equal(await ui('sheet').isEnabled(),true)
+  await ui('reset').tap()
+  await waitGoal('Ría · Cangas')
+  await ui('take').tap()
+  await waitGoal('Salida · Vigo')
+  assert.equal(await ui('rate').isVisible(),false)
+  assert.deepEqual(errors,[])
+  console.log('Cangas en dist · ida, escala, regreso, reinicio y toma de caña OK')
+}catch(error){
+  console.error(error,errors,await ui('goal').textContent(),await ui('hud').textContent())
+  await shot('fallo')
+  throw error
+}finally{await browser.close()}

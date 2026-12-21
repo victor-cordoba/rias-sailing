@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
 import encoded from './vigo.b64?raw'
+import harbours from './harbours.b64?raw'
+import {coastField,type Grid} from './height-field'
 
 // Equirectangular local grid shared by rendering and chart queries.
 // Coordinates in metres, east +x, south +z. The origin is off Vigo.
@@ -13,26 +15,32 @@ export function geographicPoint(x: number, z: number) {
   return { lat: 42.244 - z / metresPerDegree, lon: -8.728 + x / lonScale }
 }
 
-async function decode() {
-  const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0))
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const view = new DataView(await new Response(stream).arrayBuffer())
-  const width = view.getUint16(4, true), rows = view.getUint16(6, true)
-  const x0 = view.getInt32(8, true), z0 = view.getInt32(12, true)
-  const step = view.getUint32(16, true)
-  const count = width * rows
-  if (view.getUint32(0) !== 0x56494731 || !step || view.byteLength !== 20 + count * 2) {
-    throw new Error('Tesela VIG1 inválida')
+// The replacement grid keeps the exact same atlas UVs as the parent.
+// Most of the harbour is open water, so only index triangles with land.
+function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
+  const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
+  const triangles:number[]=[]
+  function face(a:number,b:number,c:number){
+    if(p.surface[a]>0||p.surface[b]>0||p.surface[c]>0)triangles.push(a,b,c)
   }
-  const land = new Float32Array(count)
-  let y = 0
-  for (let i = 0; i < count; i++) {
-    if (i % width === 0) y = 0
-    const v = view.getUint8(20+i) | (view.getUint8(20+count+i) << 8)
-    y += (v >>> 1) ^ -(v & 1)
-    land[i] = y
+  for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
+    const k=i+j*p.width,x=p.x0+i*p.step,z=p.z0+j*p.step
+    pos[3*k]=x;pos[3*k+1]=p.surface[k];pos[3*k+2]=z
+    uv[2*k]=(x-bounds.x)/bounds.width
+    uv[2*k+1]=1-(z-bounds.z)/bounds.depth
+    if(i+1<p.width&&j+1<p.rows){
+      face(k,k+p.width,k+1)
+      face(k+1,k+p.width,k+p.width+1)
+    }
   }
-  return { width, rows, x0, z0, step, land }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.BufferAttribute(uv,2))
+  g.setIndex(triangles)
+  g.computeVertexNormals()
+  const mesh=new T.Mesh(g,material)
+  mesh.name='MDT05 · '+p.x0+' '+p.z0+' · 8 m'
+  return mesh
 }
 
 // A single surface feeds drawing, collision and the chart. Per-tile texture
@@ -42,7 +50,8 @@ const detail=new Set(['5-3','5-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4
 export const atlasURL='./geodata/ria.webp'
 
 export async function loadTerrain(scene:T.Scene) {
-  const {width,rows,x0,z0,step,land}=await decode()
+  const {base,patches,height}=await coastField(encoded,harbours)
+  const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')
   const loader=new T.TextureLoader()
@@ -55,21 +64,14 @@ export async function loadTerrain(scene:T.Scene) {
   const levels=new Map<string,number>()
   const span=4096/step
 
-  // The skirt closes triangles at shore. Its negative side has no bathymetric meaning.
-  const meshHeights = land.slice()
-  for (let i = 0; i < land.length; i++) {
-    if (land[i] === 0) {
-      meshHeights[i] = -Math.max(2, land[i-width] || 0, land[i+width] || 0,
-        land[i-1] || 0, land[i+1] || 0)
-    }
-  }
-
-
   // All levels retain the perimeter samples. Fan triangles connect these
   // vertices to the coarser interior without vertical gaps at LOD changes.
   function tile(col:number,row:number){
     const nx=Math.min(span,width-1-col),nz=Math.min(span,rows-1-row)
     const stride=nx+1
+    const patch=patches.find(p=>p.x0>x0+col*step&&p.east<x0+(col+nx)*step&&
+      p.z0>z0+row*step&&p.south<z0+(row+nz)*step)
+    let fine:ReturnType<typeof harbourSurface>|undefined
     let present=false
     for(let j=0;j<=nz&&!present;j++){
       for(let i=0;i<=nx;i++)if(land[(row+j)*width+col+i]){present=true;break}
@@ -93,6 +95,7 @@ export async function loadTerrain(scene:T.Scene) {
         if(pos[a*3+1]>0||pos[b*3+1]>0||pos[c*3+1]>0)list.push(a,b,c)
       }
       for(let j=0;j<nz;j+=d)for(let i=0;i<nx;i+=d){
+        if(d===1&&patch&&patch.contains(x0+(col+i+.5)*step,z0+(row+j+.5)*step))continue
         const a=j*stride+i,b=a+d,c=a+d*stride,e=c+d
         if(d===1||(i>0&&j>0&&i+d<nx&&j+d<nz)){
           tri(a,c,b);tri(b,c,e)
@@ -136,6 +139,11 @@ export async function loadTerrain(scene:T.Scene) {
           groups.set(d,next)
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
+        if(d===1&&patch&&!fine){
+          fine=harbourSurface(patch,tileMaterial)
+          scene.add(fine)
+        }
+        if(fine)fine.visible=d===1
         level=d
         levels.set(name,d*step)
       }
@@ -148,6 +156,7 @@ export async function loadTerrain(scene:T.Scene) {
         map.offset.set(-col/span,1-(rows-1-row)/span)
         tileMaterial=new T.MeshStandardMaterial({map,roughness:1})
         for(const mesh of groups.values())mesh.material=tileMaterial
+        if(fine)fine.material=tileMaterial
         loaded++
       },undefined,()=>console.warn('Se conserva el mosaico base en '+name))
     }
@@ -160,20 +169,10 @@ export async function loadTerrain(scene:T.Scene) {
     lastX=x;lastZ=z
     for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z))
   }
-  // Interpolate the same triangle as the 3D mesh. 0 means open water, never depth.
-  function height(x:number,z:number) {
-    const a=(x-x0)/step, b=(z-z0)/step
-    if (a<0 || b<0 || a>width-1 || b>rows-1) return NaN
-    const i=Math.min(Math.floor(a),width-2), j=Math.min(Math.floor(b),rows-2)
-    const k=j*width+i, u=a-i, v=b-j
-    const north=meshHeights[k], east=meshHeights[k+1]
-    const south=meshHeights[k+width], last=meshHeights[k+width+1]
-    return Math.max(0, u+v<=1 ? north*(1-u-v)+east*u+south*v
-      : last*(u+v-1)+south*(1-u)+east*(1-v))
-  }
   function detailAt(x:number,z:number){
     const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096)
-    return {tile,step:levels.get(tile),loaded}
+    const spacing=levels.get(tile)
+    return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }
   return {height,updateTerrain,detailAt,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
 }

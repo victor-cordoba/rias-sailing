@@ -23,6 +23,13 @@ async function check(width, height, built = false) {
       await ui('glass').click()
       await page.waitForFunction(()=>!document.querySelector('#bearing').hidden&&document.querySelector('#bearing').textContent.includes('Demora'))
       await capture(name)
+      if(width===390){
+        await ui('landmark').selectOption('0')
+        await page.waitForFunction(()=>/Demora 1[45]\d°/.test(document.querySelector('#bearing').textContent))
+        const optics=await ui('optics').boundingBox()
+        assert.ok(optics.x>=0&&optics.x+optics.width<=width,'El selector se sale de pantalla')
+        await capture('club')
+      }
       await ui('glass').click()
       assert.equal(await ui('bearing').isVisible(),false)
     }
