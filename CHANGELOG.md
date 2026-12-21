@@ -2,6 +2,14 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.5.3 · Rodas desde el mar
+
+- Peirao de Rodas con defensas, barandillas y colisión. Faro de Cíes sobre la cumbre. Dos referencias en los prismáticos.
+- PNOA a 2 m por píxel en la tesela central. Matorral y granito sobre la loma detrás del Lago dos Nenos. Hierba en la parte alta de la duna.
+- La carta encuadra la referencia que se está mirando y el barco. Distingue una demora visual de una marca de destino.
+- Salida en la cara atlántica para observar el faro. Aviso si el relieve se interpone al mirar una referencia.
+- Bancos de nubes en perspectiva según la iluminación elegida y espuma texturizada a lo largo de la estela.
+
 ## 0.5.2 · Tres perfiles de las Cíes
 
 - Cinco mallas locales a 8 m derivadas de MDT05 y dos texturas PNOA con la máscara del nuevo relieve.

@@ -15,3 +15,6 @@ Cíes · MDT05 de IGN consultado el 21 de diciembre de 2026 y ortofotos PNOA del
 https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.935,-8.875)&SUBSET=Lat(42.184,42.262)&FORMAT=image/tiff
 Work 58c8107 / ria.jpg
 Work 58c8107 / ria.jgw
+
+Rodas · nueva ortofoto PNOA sobre la tesela 1-4 consultada el 21-12-2026. EPSG:25829, reproyección, máscara y WebP. CC BY 4.0 scne.es · IGN y Xunta de Galicia.
+https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=504481,4671245,508593,4675340&WIDTH=2048&HEIGHT=2048&FORMAT=image/jpeg

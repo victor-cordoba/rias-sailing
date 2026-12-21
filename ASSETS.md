@@ -48,3 +48,7 @@ Muelle y tres pantalanes de Vigo, nuevos cuerpos del club y A Laxe, explanada de
 El recorte de relieve procede del mismo MDT05. La geometría del pantalán y de los barrios es original. Las fotos de Commons se consultaron para comparar formas y materiales. La [galería de 0.5.0](docs/revisiones/0.5.0/) contiene solo capturas del propio proyecto.
 
 **Cíes en 0.5.2**. [MDT05 del IGN y PNOA de Work](public/geodata/cies.json), misma licencia CC BY 4.0 y créditos en [FUENTES](public/FUENTES.txt). Cinco superficies reproyectadas y dos WebP con máscara. La coloración del agua es propia. Las fotografías de comparación externas no se incluyen en la aplicación.
+
+**Rodas en 0.5.3**. [Ortofoto PNOA del IGN](public/geodata/cies.json), CC BY 4.0 scne.es, IGN y Xunta de Galicia. Reproyectada, enmascarada y comprimida. Créditos en [FUENTES](public/FUENTES.txt). Sustituye el color anterior en la tesela 1-4. Geometría original del faro y del muelle. La vegetación baja y los bloques de granito se distribuyen por procedimiento y no son un inventario botánico o geológico.
+
+El panorama de nubes y la textura de estela se generan localmente por código propio. Son aproximaciones ópticas. El color depende del ajuste de luz y las nubes no se alimentan de observaciones meteorológicas.

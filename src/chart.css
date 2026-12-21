@@ -145,3 +145,17 @@ body.glass::before {
 #game-chart #chart-tools button[aria-pressed=true]{background:#ffdb96}
 #chart-panel{border-radius:24px;background:#102e3bf7}
 #chart-panel button,#chart-mode,#chart-route{border-radius:16px}
+
+#behind-land {
+  position:absolute;
+  bottom:calc(100% + 6px);
+  left:50%;
+  transform:translateX(-50%);
+  border-radius:1em;
+  color:#ffe2ab;
+  background:#092637ed;
+  font-size:12px;
+  font-weight:600;
+  padding:4px 10px;
+  pointer-events:none;
+}

@@ -36,6 +36,7 @@ jobs:
           python3 scripts/geo/harbours.py "$WORK_ROOT/Ria-de-Vigo" output/harbours.b64
           sha256sum output/*
           python3 scripts/geo/cies.py "$RUNNER_TEMP/archipielago" --work "$WORK_ROOT/Ria-de-Vigo"
+          python3 scripts/geo/rodas.py "$RUNNER_TEMP/archipielago"
           cp "$RUNNER_TEMP/archipielago/"{cies.json,cies.b64,1-3.webp,1-4.webp} output/
           du -ah output
           python3 scripts/geo/verify.py output/vigo.b64

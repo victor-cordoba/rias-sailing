@@ -1,3 +1,4 @@
+import {quayRodas,lightCies} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
 import {rande} from './navigation.ts'
 import {bridgePoint,randeRafts} from './rafts.ts'
@@ -652,6 +653,57 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   bank(5100,-5870,6160,-5110)
   bank(5130,-4720,6040,-4030)
   bank(6300,-4930,6550,-4580)
+
+  // The landing follows the dark edge visible on PNOA. Its deck height,
+  // railing, mooring posts and the low building are scenic approximations.
+  {
+    const {x,z,dx,dz,width}=quayRodas
+    const length=Math.hypot(dx,dz),jetty=area(x,z,Math.atan2(dx,dz))
+    jetty.quay(0,length/2,width,length,3.7)
+    for(const side of [-1,1]){
+      for(let i=6;i<length;i+=6){
+        jetty.put(0x363b3a,side*(width/2+.17),1.66,i,.44,4,.68)
+        jetty.put(0x283739,side*5.5,4.12,i,.44,.58,.44)
+        jetty.put(0x57605a,side*5.5,4.46,i,.7,.12,.55)
+        if(i>=length-10)continue
+        jetty.put(steel,side*2.6,4.42,i,.105,1.16,.105)
+        for(const y of [4.48,5])jetty.put(0xbbc4c0,side*2.6,y,i+3,.1,.1,6.08)
+      }
+      for(const i of [25,59,85]){
+        jetty.put(steel,side*4,6.38,i,.17,5,.17)
+        jetty.put(0xf7edce,side*4,8.93,i,.54,.28,.54)
+      }
+    }
+    jetty.put(0xf7f5e8,0,4.15,length-.5,width,.46,.42)
+    const house=area(-14096,1868,.11)
+    const ground=height(-14096,1868)
+    house.put(white,0,ground+1.6,0,17,4.8,26)
+    house.put(0x915140,0,ground+4.04,0,18,.78,27)
+    house.put(glass,0,ground+2.15,13.1,14,1.75,.25)
+    house.put(0xe2dcca,0,ground+3.4,15,17,.26,4.4)
+    for(let i=-8;i<=8;i+=4)house.put(stone,i,ground+1.47,16.85,.28,3.65,.28)
+  }
+
+  // Cíes beacon. Original silhouette positioned on the summit above the
+  // switchbacks in the orthophoto. Heights and details are illustrative.
+  {
+    const {x,z}=lightCies,h=height(x,z),site=area(x,z,-.17)
+    site.put(0x99887a,0,h-1.85,0,21,5,17)
+    site.put(0xf6f1e1,0,h+2.1,0,17,3.5,12)
+    site.put(0xae7456,0,h+4,0,17.5,.45,12.6)
+    for(let i=-6;i<=6;i+=3){
+      for(const side of [-1,1])site.put(0x37464a,i,h+2.3,side*6.03,1.2,1.76,.13)
+    }
+    const tier=(r:number,y:number,height:number,c:number)=>{
+      for(let i=0;i<4;i++)area(x,z,i*Math.PI/4).put(c,0,h+y,0,2*r,height,.83*r)
+    }
+    tier(2.1,7.34,6.4,0xf8f6ed)
+    tier(2.74,10.6,.38,0x606869)
+    tier(1.59,11.76,2.1,0x31434b)
+    tier(1.82,12.9,.33,0x293537)
+    tier(1.23,13.25,.41,0x293537)
+    site.put(steel,0,h+14,0,.14,1.3,.14)
+  }
 
   const color=new T.Color()
   for(const kind of Object.keys(batches) as Kind[]){

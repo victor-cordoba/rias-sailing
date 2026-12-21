@@ -1,3 +1,4 @@
+import {quayAxis,lightCies} from './rodas.ts'
 import {bridgePoint} from './rafts.ts'
 import {rande} from './navigation.ts'
 import {rad,wrap} from './sim.ts'
@@ -18,7 +19,9 @@ export const landmarks=[
   {name:'Pantalán de Rande',...bridgePoint(578,451),y:9},
   {name:'Monteagudo',x:-15192,z:-248,y:187},
   {name:'Illa do Faro',x:-15384,z:3312,y:174},
-  {name:'San Martiño',x:-13992,z:5216,y:170}
+  {name:'San Martiño',x:-13992,z:5216,y:170},
+  {name:'Peirao de Rodas',...quayAxis(.85),y:4},
+  {name:'Faro de Cíes',...lightCies,y:184}
 ]
 export type Landmark=typeof landmarks[number]
 
@@ -26,4 +29,16 @@ export function sightline(eye:{x:number,y:number,z:number},target:Landmark){
   const dx=target.x-eye.x,dz=target.z-eye.z
   const range=Math.hypot(dx,dz)
   return {bearing:wrap(Math.atan2(dx,-dz)/rad),range,pitch:Math.atan2(target.y-eye.y,range)}
+}
+
+// A terrain-only check. Deliberately ignore nearby foliage, masts, buildings
+// and the last few metres of the target's own summit. Never a routing test.
+export function behindLand(eye:{x:number,y:number,z:number},target:Landmark,
+  height:(x:number,z:number)=>number){
+  const dx=target.x-eye.x,dz=target.z-eye.z,range=Math.hypot(dx,dz)
+  for(let d=4;d<range-6;d+=4){
+    const t=d/range
+    if(height(eye.x+dx*t,eye.z+dz*t)>eye.y+(target.y-eye.y)*t+1)return true
+  }
+  return false
 }

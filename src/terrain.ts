@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
+import {noise} from './noise'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
 import harbours from './harbours.b64?raw'
@@ -14,6 +15,15 @@ export function localPoint(lat: number, lon: number) {
 }
 export function geographicPoint(x: number, z: number) {
   return { lat: 42.244 - z / metresPerDegree, lon: -8.728 + x / lonScale }
+}
+
+// Express each UV in the final image's own frame before rendering. Works
+// whether the map arrives before the 8 m surface or afterwards, on both APIs.
+function localUV(g:T.BufferGeometry,west:number,north:number){
+  const xyz=g.getAttribute('position'),uv=g.getAttribute('uv')
+  for(let i=0;i<xyz.count;i++)
+    uv.setXY(i,(xyz.getX(i)-west)/4096,1-(xyz.getZ(i)-north)/4096)
+  uv.needsUpdate=true
 }
 
 // The replacement grid keeps the exact same atlas UVs as the parent.
@@ -42,7 +52,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
   // Use elevation to grade the darker wet edge of Rande and reduce the
   // white fringe from coarse coastal pixels. Preserve the atlas elsewhere.
   const surface=material.clone()
-  if(p.x0===4320){
+  if(p.x0===4320||p.x0===-15872){
     const tones=new Float32Array(p.surface.length*3)
     const normals=g.getAttribute('normal')
     for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
@@ -51,6 +61,23 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
       const dry=T.MathUtils.smoothstep(p.surface[k],-.6,6.5)
       const inland=T.MathUtils.smoothstep(p.surface[k],8,80)
       const slope=1-Math.min(1,Math.max(0,normals.getY(k)))
+      if(p.x0===-15872){
+        const x=pos[3*k],z=pos[3*k+2],y=p.surface[k]
+        const sand=x> -14468&&x< -14174&&z>1920&&z<2920&&y<7
+        // A dark wet fringe and olive cover above the lagoon. Keep the
+        // exposed granite of steeper facets and the open beach lighter.
+        const patch=.6*noise(x/26,z/34)+.4*noise(x/12,z/14)
+        const grass=(1-T.MathUtils.smoothstep(slope,.04,.27))*
+          T.MathUtils.smoothstep(y,2,11)*(.15+patch*.85)
+        const light=sand?.83+.24*patch:(.24+dry*.55)*(.68+.55*patch)
+        const r=light*(sand?1.04:1-.42*grass)
+        const g=light*(sand?.96:1-.23*grass)
+        const b=light*(sand?.75:.88-.57*grass)
+        tones[3*k]=1+(r-1)*fade
+        tones[3*k+1]=1+(g-1)*fade
+        tones[3*k+2]=1+(b-1)*fade
+        continue
+      }
       const shade=(.28+.42*dry+.24*inland)*(1-.36*slope)
       tones[3*k]=1+(shade*.92-1)*fade
       tones[3*k+1]=1+(shade-1)*fade
@@ -162,6 +189,7 @@ export async function loadTerrain(scene:T.Scene) {
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&patch&&!fine){
           fine=harbourSurface(patch,tileMaterial)
+          if(tileMaterial!==material)localUV(fine.geometry,x0+col*step,z0+row*step)
           scene.add(fine)
         }
         if(fine)fine.visible=d===1
@@ -173,11 +201,14 @@ export async function loadTerrain(scene:T.Scene) {
       loader.load('./geodata/'+name+'.webp',map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
-        map.repeat.set((width-1)/span,(rows-1)/span)
-        map.offset.set(-col/span,1-(rows-1-row)/span)
+        // The three LODs share this UV attribute.
+        localUV(g,x0+col*step,z0+row*step)
         tileMaterial=new T.MeshStandardMaterial({map,roughness:1})
         for(const mesh of groups.values())mesh.material=tileMaterial
-        if(fine){fine.material.map=map;fine.material.needsUpdate=true}
+        if(fine){
+          localUV(fine.geometry,x0+col*step,z0+row*step)
+          fine.material.map=map;fine.material.needsUpdate=true
+        }
         loaded++
       },undefined,()=>console.warn('Se conserva el mosaico base en '+name))
     }

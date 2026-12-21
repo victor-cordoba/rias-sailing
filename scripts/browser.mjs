@@ -23,6 +23,38 @@ async function check(width, height, built = false) {
       await ui('glass').click()
       await page.waitForFunction(()=>!document.querySelector('#bearing').hidden&&document.querySelector('#bearing').textContent.includes('Demora'))
       await capture(name)
+      const inspectChart=async (target,value)=>{
+        await ui('chart-toggle').click()
+        const info=await ui('chart-target').textContent()
+        assert.ok(info.startsWith('Vista · '+target+' · ')&&info.includes('°')&&info.endsWith(' M'),info)
+        assert.equal(await ui('chart-route').inputValue(),'')
+        await capture('demora-'+value)
+        await ui('chart-route').selectOption('1')
+        assert.match(await ui('chart-target').textContent(),/Marca · .*Demora/)
+        await ui('chart-close').click()
+        assert.equal(await ui('landmark').inputValue(),value)
+        await ui('chart-toggle').click()
+        assert.equal(await ui('chart-route').inputValue(),'1')
+        await ui('chart-clear').click()
+        assert.match(await ui('chart-target').textContent(),/Vista · /)
+        await ui('chart-close').click()
+      }
+      if(name==='lente-3'){
+        for(const [value,subject,a,b] of [['15','peirao',336,351],['16','faro',228,244]]){
+          await ui('landmark').selectOption(value)
+          await page.waitForFunction(([a,b])=>{
+            const n=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
+            return n&&Number(n[1])>=a&&Number(n[1])<=b
+          },[a,b])
+          if(value==='16')await ui('behind-land').waitFor({state:'visible'})
+          else assert.equal(await ui('behind-land').isVisible(),false)
+          await capture(subject)
+        }
+        await ui('glass').click()
+        await ui('reset').click()
+        await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rodas'))
+        return
+      }
       if(name==='lente-5'){
         for(const [value,landmark,lo,hi] of [
           ['12','monteagudo',272,286],['13','illa-faro',250,264],['14','san-martino',232,249]
@@ -33,6 +65,7 @@ async function check(width, height, built = false) {
             return a&&Number(a[1])>=lo&&Number(a[1])<=hi
           },[lo,hi])
           await capture(landmark)
+          if(value==='13')await inspectChart('Illa do Faro',value)
         }
         await ui('glass').click()
         await ui('reset').click()
@@ -45,6 +78,7 @@ async function check(width, height, built = false) {
         const optics=await ui('optics').boundingBox()
         assert.ok(optics.x>=0&&optics.x+optics.width<=width,'El selector se sale de pantalla')
         await capture('club')
+        await inspectChart('Náutico de Vigo','0')
       }
       await ui('glass').click()
       assert.equal(await ui('bearing').isVisible(),false)
@@ -92,7 +126,7 @@ async function check(width, height, built = false) {
     await ui('chart-plus').click()
     await ui('chart-close').click()
     if(width===1194){
-      for(const i of [1,2,3,4,5]){
+      for(const i of [1,2,3,4,6,5]){
         await page.locator('summary').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
@@ -101,6 +135,15 @@ async function check(width, height, built = false) {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         await capture('zona-'+i)
         if([2,3,5].includes(i))await throughLens('lente-'+i)
+        if(i===6){
+          await ui('glass').click()
+          await ui('landmark').selectOption('16')
+          await page.waitForFunction(()=>/Demora 0[56]\d°/.test(document.getElementById('bearing').textContent))
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+          assert.equal(await ui('behind-land').isVisible(),false)
+          await capture('faro-oeste')
+          await ui('glass').click()
+        }
         if(i===2){
           await ui('pause').click()
           await ui('glass').click()
