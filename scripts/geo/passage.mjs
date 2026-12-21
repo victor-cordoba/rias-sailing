@@ -118,7 +118,10 @@ const east=west+1
 for(const [k,sign] of [[east,-1],[west,1]]){
   const node=new T.Vector3(x0+(k%w)*step,0,z0+Math.floor(k/w)*step)
   const local=bridge.worldToLocal(node)
-  assert.ok(local.z*sign>0 && local.length()<=margin-4,'Cruce del vano fuera de tolerancia')
+  // Only the nearest node is necessarily within half a diagonal. The
+  // other may be a full column away on the same nearest row.
+  const limit=k===nearest(center)?step/Math.SQRT2:Math.hypot(step,step/2)
+  assert.ok(local.z*sign>0 && local.length()<=limit,'Cruce del vano fuera de tolerancia')
 }
 const route=[anchor('San Simón'),{name:'Vano este',k:east},{name:'Vano oeste',k:west},
   anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas')]
