@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.3.0 · Puesto de gobierno y ubicación
+
+- Tarjeta de ubicación vinculada a la carta, destinos, distancia y estimación según velocidad de acercamiento. Modo oscuro en la puesta de sol.
+- Caña con pivote y escota por tirones. En 3D la pala y la caña comparten un eje. Los motones y ramales siguen el movimiento de la botavara.
+- Primera revisión de la alineación de Trasatlánticos y Guixar, fachadas del Náutico, Estación Marítima, A Laxe y pasarela sobre la referencia PNOA.
+
 ## 0.2.1 · Observar desde cubierta
 
 - Prismáticos 3× con demora, barrido táctil y restitución de la cámara anterior.

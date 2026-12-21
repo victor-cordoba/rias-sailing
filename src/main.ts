@@ -1,3 +1,4 @@
+import './instruments.css'
 import {coach} from './assistance'
 import {contact,impact,starts} from './navigation'
 import {installChart} from './chart'
@@ -35,11 +36,12 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
+  const {draw,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
   const updateChart=installChart(land,obstacles)
   const glass=get('glass'),lensBearing=get('bearing')
-  let magnified=false
+  let magnified=false,inspecting=false
   function magnify(value:boolean){
+    if(value&&inspecting)inspection(false)
     magnified=value
     glass.setAttribute('aria-pressed',String(value))
     document.body.classList.toggle('glass',value)
@@ -53,7 +55,11 @@ async function launch(){
   const place=document.querySelector<HTMLSelectElement>('#place')!
   for(const [i,p] of starts.entries())place.add(new Option(p.name,String(i)))
   let cruise=true,incident=''
-  get('light').onchange=()=>change(get('light').value)
+  get('light').onchange=()=>{
+    const light=get('light').value
+    document.body.classList.toggle('dusk',light==='sunset')
+    change(light)
+  }
   get('quality').onchange=()=>quality(+get('quality').value)
   let mission=exercise('buoy')
   const s=start(),c=defaults()
@@ -72,7 +78,8 @@ async function launch(){
     c.from=+get('from').value
     get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(c.tiller<0?'Bab.':'Estr.')
     get('lever').style.transform='rotate('+c.tiller*.76+'rad)'
-    get('grip').style.top=(90-80*c.sheet/88)+'%'
+    get('rope').style.setProperty('--hauled',(88-c.sheet)*2.6+'px')
+    get('grip').style.top=(17+65*(1-c.sheet/88))+'%'
     get('m').textContent=(auto()?'Auto · ':'')+c.sheet+'°'
     get('kw').textContent=c.wind+' kn'
     get('df').textContent=c.from+'°'
@@ -81,11 +88,17 @@ async function launch(){
   const steer=(n:number)=>{get('tiller').value=String(n);sync()}
   const center=()=>steer(0)
   for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])get('tiller').addEventListener(event,center)
-  const releaseHelm=drag('arc',(x,y,h)=>steer(Math.round(100*Math.atan2(x,Math.max(1,(.9-y)*h-8))/.76)),center)
+  const releaseHelm=drag('arc',(x,y,h)=>steer(Math.round(100*Math.atan2(x,Math.max(1,(.84-y)*h))/.76)),center)
+  // A touch on its own cannot change the trim. Haul in successive strokes.
+  let purchase:{y:number,sheet:number}|undefined
   const releaseSheet=drag('rope',(_,y)=>{
-    get('sheet').value=String(Math.round((.9-y)*110))
+    if(auto())return
+    if(!purchase)purchase={y,sheet:c.sheet}
+    const angle=purchase.sheet-(y-purchase.y)*96
+    get('sheet').value=String(Math.round(angle))
+    if(angle<0||angle>88)purchase={y,sheet:+get('sheet').value}
     sync()
-  })
+  },()=>{purchase=undefined})
   function release(){releaseHelm();releaseSheet();center()}
   window.addEventListener('blur',release)
   document.addEventListener('visibilitychange',()=>{
@@ -98,7 +111,27 @@ async function launch(){
     if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
-  get('view').onclick=()=>{magnify(false);onboard=!onboard;orient();get('view').textContent=onboard?'Exterior':'A bordo'}
+  function inspection(open:boolean){
+    inspecting=open
+    document.body.classList.toggle('inspect',open)
+    helmView(open,steer)
+    get('view').textContent=open?'Ver proa':onboard?'Exterior':'A bordo'
+    get('helm-view').textContent=open?'Volver a proa':'Ver caña y escota en 3D'
+  }
+  get('helm-view').onclick=()=>{
+    magnify(false)
+    release()
+    onboard=true
+    inspection(!inspecting)
+    orient()
+    document.querySelector('details')!.open=false
+  }
+  get('view').onclick=()=>{
+    magnify(false)
+    onboard=inspecting||!onboard
+    inspection(false)
+    orient()
+  }
   get('pause').onclick=()=>{paused=!paused;get('pause').textContent=paused?'Seguir':'Pausa'}
   function reset(mode:'buoy'|'tack'|'ria'){
     cruise=mode==='ria'
@@ -112,6 +145,7 @@ async function launch(){
     document.querySelector('details')!.open=false
     magnify(false)
     paused=onboard=false
+    inspection(false)
     get('pause').textContent='Pausa'
     get('view').textContent='A bordo'
     elapsed=0
@@ -175,7 +209,7 @@ async function launch(){
       get('goal').textContent=incident||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=incident?'':cruise?'Arrastra para mirar · Salidas en ajustes':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+      const result=incident?'':inspecting?'Arrastra la caña para gobernar':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now

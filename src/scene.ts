@@ -81,22 +81,53 @@ export async function makeScene(){
   mesh(marker,new T.CylinderGeometry(.56,.6,.21,24),0xfff4da,0,.72)
   mesh(marker,new T.CylinderGeometry(.065,.065,1.35),0x243748,0,1.55)
   mesh(marker,new T.SphereGeometry(.27),0xffb000,0,2.25)
+  let inspect=false
+  let tillerInput:(n:number)=>void=()=>{}
+  const pointer=new T.Vector2(),ray=new T.Raycaster()
+  const inverse=new T.Matrix4(),touch=new T.Vector3()
+  const plane=new T.Plane(new T.Vector3(0,1,0),-1.02)
+  const focus=new T.Vector3()
+  function helmView(active:boolean,steer:(n:number)=>void){
+    if(inspect&&drag!==undefined)tillerInput(0)
+    drag=undefined
+    inspect=active
+    tillerInput=steer
+  }
+  // Unproject the finger onto the handle plane in the heeling boat's frame.
+  function touchHelm(e:PointerEvent){
+    const rect=canvas.getBoundingClientRect()
+    pointer.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height)
+    ray.setFromCamera(pointer,camera)
+    ray.ray.applyMatrix4(inverse.copy(boat.matrixWorld).invert())
+    if(!ray.ray.intersectPlane(plane,touch))return
+    const forward=tiller.position.z-touch.z
+    if(drag===undefined&&(forward<.22||forward>1.66||Math.abs(touch.x)>1.35))return
+    const angle=Math.atan2(touch.x,Math.max(.19,forward))
+    tillerInput(Math.round(100*T.MathUtils.clamp(angle/.76,-1,1)))
+    return true
+  }
   let orbit=0,drag:number|undefined,lastX=0
   function orient(angle=0){orbit=angle*rad;drag=undefined}
   const canvas=renderer.domElement
   canvas.onpointerdown=e=>{
     if(drag!==undefined)return
+    if(inspect&&!touchHelm(e))return
     drag=e.pointerId
     lastX=e.clientX
     canvas.setPointerCapture(drag)
   }
   canvas.onpointermove=e=>{
     if(drag===e.pointerId){
+      if(inspect){touchHelm(e);return}
       orbit+=(lastX-e.clientX)*.006/camera.zoom
       lastX=e.clientX
     }
   }
-  canvas.onlostpointercapture=e=>{if(drag===e.pointerId)drag=undefined}
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(drag!==e.pointerId)return
+    if(inspect)tillerInput(0)
+    drag=undefined
+  }
   const boat=new T.Group();scene.add(boat)
   function line(a:number[],b:number[],radius=.014,color=0x364252,parent:T.Object3D=boat){
     const v=new T.Vector3(...a),w=new T.Vector3(...b),d=w.clone().sub(v)
@@ -118,10 +149,9 @@ export async function makeScene(){
   line([0,.5,-3.94],[0,8.25,-.65])
   line([0,.54,3.62],[0,9.9,-.65])
   const tiller=new T.Group();boat.add(tiller);tiller.position.set(0,.83,2.93)
-  line([0,0,0],[0,.12,-1.36],.046,0x713620,tiller)
-  buildDeck(boat,tiller)
   const main=new T.Group(),jib=new T.Group()
   boat.add(main,jib);main.position.set(0,1.66,-.65);jib.position.set(0,.85,-3.84)
+  const rig=buildDeck(boat,tiller,main)
   line([0,0,0],[0,0,3.55],.065,0x334350,main)
   function sail(parent:T.Group,height:number,length:number,rake:number){
     const g=new T.PlaneGeometry(1,1,18,24),p=g.attributes.position
@@ -156,6 +186,7 @@ export async function makeScene(){
     main.rotation.y=s.boom*rad;jib.quaternion.setFromAxisAngle(axis,s.boom*rad*.74)
     mainsail.scale.x=foresail.scale.x=Math.tanh(s.boom/6)*(.44+.75*load+.13*(1-load)*Math.sin(15*s.time))
     tiller.rotation.y=-helm*.76
+    rig(load)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)
@@ -169,7 +200,7 @@ export async function makeScene(){
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=magnified?2:onboard?.16:1.4
-    const zoom=magnified?3:1
+    const zoom=magnified?3:inspect?.79:1
     if(camera.near!==near||camera.zoom!==zoom){
       camera.near=near
       camera.zoom=zoom
@@ -179,7 +210,13 @@ export async function makeScene(){
     const distance=Math.max(20,12/camera.aspect)
     const angle=view-(onboard?Math.atan2(.76,8.53):Math.atan2(5,distance))
     boat.visible=!magnified
-    if(magnified){
+    camera.up.set(0,1,0)
+    if(inspect){
+      camera.position.set(.19,2.42,3.27).applyQuaternion(boat.quaternion).add(boat.position)
+      focus.set(0,1.02,1.98).applyQuaternion(boat.quaternion).add(boat.position)
+      camera.up.applyQuaternion(boat.quaternion)
+      camera.lookAt(focus)
+    }else if(magnified){
       // Centre the binoculars on the existing azimuth. Give the observer
       // a clear view from near the helm, without drawing the boat in the lens.
       camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
@@ -221,5 +258,5 @@ export async function makeScene(){
     const {render,memory}=renderer.info
     return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
   }
-  return {draw,stats,change,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,helmView,stats,change,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

@@ -89,3 +89,9 @@ Reintentar servizos.meteogalicia.gal (estaciones), portosdegalicia.gal y overpas
 La medida del relieve desde la salida Boca de la ría a 6,8 m sobre el mar sitúa las cumbres visibles aproximadamente a 243° (San Martiño), 258° (Faro) y 278° (Monteagudo), entre 9 y 10 km. Su elevación aparente ronda 1°. Desde Vigo se reduce a unos 0,6°. Se conserva la escala vertical del MDT. La óptica de 3 aumentos muestra una parte del horizonte y permite barrerlo arrastrando.
 
 En las teselas de las islas se limita la separación de la malla a 64 m en la lejanía. El contorno oriental de Rodas se calcula sobre la misma malla de 32 m de altura que usa el casco. Entre Z 2010 y 2810 se muestrea el borde de la primera tierra desde el este cada 4 m. La banda superficial de arena y la espuma son aproximaciones visuales. El agua subyacente carece de profundidad medida. La posición individual de árboles se simula sobre las laderas. Validar el istmo y el lago con cartografía de mayor resolución.
+
+## Referencia de puertos y tarjeta de posición
+
+En `5-3.webp` el origen de la esquina noroeste local está en X −1536 y Z −2560, con 4 m por píxel. En la versión 0.3 se usaron los píxeles aproximados (315,750) y (429,665) para revisar Trasatlánticos y (750,458) y (745,638) para Guixar. El muelle mide unos 556 m en el modelo. Estación, pasarela y edificios siguen pendientes de medición individual y fotografía lateral.
+
+El mapa de ubicación se rasteriza una sola vez en memoria sobre la misma función de altura de la carta y el casco. Vista norte arriba. Referencias de color en puntos de salida y destino seleccionado. El trayecto y sus estimaciones aprovechan la proyección de la velocidad sobre el vector al destino. No hay cálculo de ruta segura ni compensación por viento futuro, deriva o corriente.

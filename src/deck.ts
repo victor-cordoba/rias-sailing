@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 
 type Point=[number,number,number]
 
-// Bake local fittings once. Two meshes on the hull and one on the moving helm.
+// Bake all fixed fittings within each moving group once.
 function batch(parent:T.Group,metalness:number,roughness:number){
   const positions:number[]=[],normals:number[]=[],colors:number[]=[],indices:number[]=[]
   const pose=new T.Object3D(),v=new T.Vector3(),normal=new T.Matrix3()
@@ -41,6 +41,23 @@ function batch(parent:T.Group,metalness:number,roughness:number){
   function disc(x:number,y:number,z:number,r:number,h:number,color:number){
     rod([x,y,z],[x,y+h,z],r,color)
   }
+  // Join closed cross-sections. The two end rings taper into their fittings.
+  function loft(rings:Point[][],color:number){
+    const shape=new T.BufferGeometry(),faces:number[]=[]
+    const n=rings[0].length
+    shape.setAttribute('position',new T.Float32BufferAttribute(rings.flat(2),3))
+    for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){
+      const a=i*n+j,b=i*n+(j+1)%n
+      faces.push(a,a+n,b,b,a+n,b+n)
+    }
+    shape.setIndex(faces)
+    shape.computeVertexNormals()
+    pose.position.set(0,0,0)
+    pose.quaternion.identity()
+    pose.scale.set(1,1,1)
+    add(shape,color)
+    shape.dispose()
+  }
   function finish(){
     const geometry=new T.BufferGeometry()
     for(const [key,data] of [['position',positions],['normal',normals],['color',colors]] as const){
@@ -53,12 +70,12 @@ function batch(parent:T.Group,metalness:number,roughness:number){
     tube.dispose()
     wire.dispose()
   }
-  return {box,rod,disc,finish}
+  return {box,rod,disc,loft,finish}
 }
 
 // Original 8 m dayboat study, dimensions in local metres. Forward is -Z.
 // The existing deck ends at Y=.66, cockpit floor at .725 and boom at 1.66.
-export function buildDeck(boat:T.Group,tiller:T.Group):void{
+export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   const deck=batch(boat,.02,.73), metal=batch(boat,.46,.28), helm=batch(tiller,.12,.43)
   const ivory=0xecece2, grip=0xb5c2bf, caulk=0x47392e, glass=0x183342
   const inox=0xc1cdd1, alloy=0x63727c, rubber=0x263237, teak=0xa0653e
@@ -68,14 +85,66 @@ export function buildDeck(boat:T.Group,tiller:T.Group):void{
   // Calafateado oscuro entre listones de teca y brazolas de la bañera.
   deck.box(0,.728,1.61,1.215,.006,2.44,caulk)
   for(let i=0;i<14;i++)deck.box((i-6.5)*.086,.736,1.61,.081,.011,2.42,planks[(i*3)%5])
-  metal.disc(0,.66,2.93,.104,.027,inox)
-  metal.disc(0,.687,2.93,.065,.15,alloy)
-  metal.disc(0,.87,2.93,.03,.013,inox)
-  const handle=(z:number):Point=>[0,-z*.12/1.36,z]
-  helm.rod(handle(-.016),handle(-.17),.055,alloy)
-  helm.rod(handle(-.18),handle(-1.05),.047,teak)
-  helm.rod(handle(-1.05),handle(-1.35),.048,rubber)
-  for(const z of [-.16,-1.04,-1.33])helm.rod(handle(z),handle(z-.018),.051,inox)
+  // The stock, foil and forward-facing tiller share one vertical pivot.
+  // The blade trails the stock, so tiller and trailing edge move oppositely.
+  metal.disc(0,.66,2.93,.109,.024,alloy)
+  metal.disc(0,.684,2.93,.078,.024,inox)
+  metal.disc(0,.708,2.93,.064,.049,rubber)
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3
+    metal.disc(.092*Math.cos(a),.684,2.93+.092*Math.sin(a),.008,.005,inox)
+  }
+  helm.disc(0,-1.32,0,.041,1.36,alloy)
+  helm.disc(0,-.075,0,.058,.123,inox)
+  helm.disc(0,.048,0,.042,.016,alloy)
+  helm.disc(0,.064,0,.024,.006,inox)
+  // Original tapered rudder, with a rounded nose and a thin trailing edge.
+  const sections=[
+    [-.23,.39,.034,-.077],[-.36,.46,.037,-.086],
+    [-1.22,.34,.027,.024],[-1.30,.29,.025,.044],
+    [-1.34,.20,.017,.086],[-1.36,.002,.001,.18]
+  ]
+  helm.loft(sections.map(([level,chord,thick,lead])=>
+    Array.from({length:20},(_,i):Point=>{
+      const a=i*Math.PI/10,f=(1-Math.cos(a))*.5
+      return [-thick*Math.sin(a)*(1.32-.92*f),level-tiller.position.y,lead+chord*f]
+    })),0x243f52)
+
+  // Fork, pivot pin and fastening bolts around the laminated ash handle.
+  const handle=(d:number):Point=>[0,.014+.21*d-.038*d*d,-d]
+  for(const sign of [-1,1]){
+    const x=sign*.044
+    helm.rod([x,0,0],[x,.056,-.225],.017,inox)
+    helm.rod([x,-.036,0],[x,.021,-.222],.014,alloy)
+    helm.rod([x,0,0],[x+.015*sign,0,0],.037,inox)
+  }
+  for(const d of [0,.105,.194]){
+    const y=d===0?0:handle(d)[1]
+    helm.rod([-.065,y,-d],[.065,y,-d],.011,alloy)
+    for(const side of [-1,1])helm.rod([side*.06,y,-d],[side*.068,y,-d],.015,inox)
+  }
+  const shaft=[
+    [.046,.041,.046],[.20,.04,.045],[.29,.039,.044],
+    [.59,.032,.039],[.94,.027,.032],[1.07,.025,.027]
+  ]
+  helm.loft(shaft.map(([d,w,h])=>Array.from({length:16},(_,i):Point=>{
+    const a=i*Math.PI/8
+    return [w*Math.cos(a),handle(d)[1]+h*Math.sin(a),-d]
+  })),teak)
+  for(let i=1;i<shaft.length;i++){
+    const [a,w,h]=shaft[i-1],[b,u,v]=shaft[i]
+    for(const side of [-1,1]){
+      helm.rod([side*w,handle(a)[1],-a],[side*u,handle(b)[1],-b],.0025,0xe1ba7e)
+    }
+    helm.rod([0,handle(a)[1]+h,-a],[0,handle(b)[1]+v,-b],.0035,0x643924)
+  }
+  helm.rod(handle(1.05),handle(1.36),.028,rubber)
+  for(let i=0;i<19;i++){
+    const d=1.077+i*.014
+    helm.rod(handle(d),handle(d+.008),.0295,0x39464a)
+  }
+  for(const d of [1.048,1.34])helm.rod(handle(d),handle(d+.017),.032,inox)
+  helm.rod(handle(1.357),handle(1.37),.033,rubber)
 
   // Caseta baja, tambucho corredero y escotilla de proa bajo la línea de visión.
   deck.box(0,.81,-.72,1.25,.30,1.63,ivory)
@@ -151,7 +220,109 @@ export function buildDeck(boat:T.Group,tiller:T.Group):void{
       previous=post
     }
   }
+  // Fixed centre car, cam cleat and the tail of the mainsheet.
+  const sheet=0xe8ad4a
+  metal.box(0,.77,1.14,1.16,.047,.056,alloy)
+  metal.box(0,.799,1.14,1.16,.011,.062,inox)
+  for(const x of [-.553,.553])deck.box(x,.782,1.14,.05,.08,.087,rubber)
+  metal.box(0,.817,1.14,.125,.027,.083,rubber)
+  metal.disc(0,.83,1.14,.032,.025,inox)
+  metal.box(.26,.769,1.20,.15,.053,.115,alloy)
+  for(const z of [1.168,1.232]){
+    metal.disc(.259,.796,z,.026,.032,rubber)
+    metal.disc(.259,.828,z,.014,.006,inox)
+  }
+  deck.rod([.202,.811,1.2],[.34,.811,1.2],.006,sheet)
+  deck.rod([.34,.811,1.2],[.442,.749,1.31],.006,sheet)
+  const coil=(i:number):Point=>[.342+.1*Math.cos(i*Math.PI/10),.749+i*.0006,1.31+.121*Math.sin(i*Math.PI/10)]
+  for(let i=0;i<58;i++)deck.rod(coil(i),coil(i+1),.006,sheet)
+
+  // Two swivelling blocks, one on the boom and one on the traveller.
+  const upper=new T.Group(),lower=new T.Group()
+  boat.add(upper,lower)
+  lower.position.set(0,.855,1.14)
+  const collar=batch(boom,.42,.27)
+  collar.rod([0,0,1.75],[0,0,1.83],.069,inox)
+  collar.disc(0,-.097,1.79,.023,.034,alloy)
+  collar.finish()
+  for(const [group,sign] of [[lower,1],[upper,-1]] as const){
+    const block=batch(group,.22,.38)
+    const y=.095*sign
+    block.rod([0,0,0],[0,y,0],.014,inox)
+    // Each line turns around a grooved wheel, not through its axle.
+    function wheel(x:number){
+      block.rod([x-.009,y,0],[x+.009,y,0],.032,rubber)
+      block.rod([x-.016,y,0],[x+.016,y,0],.009,inox)
+      for(const side of [-1,1]){
+        const edge=x+.012*side
+        block.rod([edge,y,0],[edge,.045*sign,0],.008,alloy)
+        block.rod([edge-.002,y,0],[edge+.002,y,0],.041,alloy)
+      }
+      const rim=(i:number):Point=>[x,y+.038*sign*Math.sin(i*Math.PI/12),.038*Math.cos(i*Math.PI/12)]
+      for(let i=0;i<12;i++)block.rod(rim(i),rim(i+1),.006,sheet)
+    }
+    if(group===upper){
+      wheel(-.026);wheel(.026)
+      block.rod([-.038,-.045,0],[.038,-.045,0],.008,inox)
+    }else{
+      wheel(0)
+      block.rod([0,.058,0],[-.026,y,-.038],.012,inox)
+      block.rod([0,.058,0],[.064,y,.038],.009,inox)
+      block.rod([.064,y,.029],[.064,y,.047],.032,rubber)
+      block.rod([.064,y,.02],[.064,y,.056],.009,inox)
+      const exit=(i:number):Point=>[.064-.038*Math.cos(i*Math.PI/12),y-.038*Math.sin(i*Math.PI/12),.038]
+      for(let i=0;i<6;i++)block.rod(exit(i),exit(i+1),.006,sheet)
+    }
+    block.finish()
+  }
   deck.finish()
   metal.finish()
   helm.finish()
+
+  // Four falls and the lead to the cleat share a single dynamic draw.
+  const divisions=8
+  const rope=new T.InstancedMesh(new T.CylinderGeometry(.006,.006,1,7,1,true),
+    new T.MeshStandardMaterial({color:sheet,roughness:.8}),4*divisions+1)
+  rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  rope.frustumCulled=false
+  boat.add(rope)
+  const axis=new T.Vector3(0,1,0),direction=new T.Vector3(),pose=new T.Object3D()
+  const start=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3()
+  const runs=[[-.026,-.026,-.038],[0,-.026,.038],[0,.026,-.038],[.026,.026,.038]]
+  function segment(i:number){
+    pose.position.lerpVectors(p,q,.5)
+    direction.subVectors(q,p)
+    pose.scale.set(1,direction.length()+.001,1)
+    pose.quaternion.setFromUnitVectors(axis,direction.normalize())
+    pose.updateMatrix()
+    rope.setMatrixAt(i,pose.matrix)
+  }
+  return (load:number)=>{
+    // Work in hull coordinates. Heel and pitch are applied once by the parent.
+    upper.position.set(0,-.097,1.79).applyQuaternion(boom.quaternion).add(boom.position)
+    direction.subVectors(upper.position,lower.position).normalize()
+    lower.quaternion.setFromUnitVectors(axis,direction)
+    upper.quaternion.copy(lower.quaternion)
+    const vertical=direction.y
+    const slack=.11*Math.max(0,1-5*load)**2
+    let index=0
+    for(const [a,b,z] of runs){
+      start.set(a,.095,z).applyQuaternion(lower.quaternion).add(lower.position)
+      end.set(b,-.095,z).applyQuaternion(upper.quaternion).add(upper.position)
+      p.copy(start)
+      for(let i=1;i<=divisions;i++){
+        const t=i/divisions
+        q.lerpVectors(start,end,t)
+        const sag=slack*4*t*(1-t)
+        q.y-=sag
+        q.z+=Math.sign(z)*vertical**4*sag*.35
+        segment(index++)
+        p.copy(q)
+      }
+    }
+    p.set(.064,.057,.038).applyQuaternion(lower.quaternion).add(lower.position)
+    q.set(.202,.811,1.2)
+    segment(index)
+    rope.instanceMatrix.needsUpdate=true
+  }
 }

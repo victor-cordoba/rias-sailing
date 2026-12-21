@@ -45,3 +45,11 @@ Las fotografías externas solo sirven como referencia visual. Anotar licencia y 
 | ![Siluetas](docs/img/020-luz-5.jpg) | ![Carta](docs/img/020-ortofoto.jpg) |
 
 Se distingue el perfil de Cíes con la puesta de sol después de ajustar la cámara exterior. Al cambiar de salida el primer fotograma aún muestra cambios de detalle. En Cangas se estira la ortofoto. La espuma del velero se corta en ángulo. El color de Rodas es una decisión artística. En comparación con la fotografía faltan árboles y textura de arena. La revisión 0.2.1 debe repetir con prismáticos, dar tiempo al cambio de teselas y comprobar la legibilidad de la demora.
+
+## Pruebas de la tarjeta y los mandos
+
+Se revisaron en Chrome las [referencias de 1280 y 390 px](https://github.com/victor-cordoba/rias-sailing/actions/runs/50861968806) y sus [variantes interactivas](https://github.com/victor-cordoba/rias-sailing/actions/runs/50862138499). En el juego comparar el marcador con la carta, la transición hacia el pie, el contraste a contraluz y el destino elegido. Probar la demora y la estimación al acercarse y alejarse.
+
+En `scripts/browser.mjs`, comprobar que ambos mandos reciben punteros independientes, que la escota no salta al agarrarla, conserva la apertura al soltarla y que la caña vuelve al centro. Verificar que los nuevos mandos no tapan la carta ni las salidas. Repetir en Safari físico. Observar la caña a cada banda y la botavara durante una virada.
+
+[Estudio de pantalla con DPR 2](https://github.com/victor-cordoba/rias-sailing/actions/runs/50863885249) de dedd5d0. 402 × 874, 375 × 667, 874 × 402, 1024 × 1366 y 1366 × 1024. El panel de carta abierta cubre deliberadamente la cabecera. Sin solapes entre los controles medidos durante el gobierno. En la tarjeta pequeña, el texto largo del puente chocaba con la distancia. Se acortó a Rande y se reservó un área para las cifras. La vista de popa no dejaba ver la caña a los pies del timonel. Añadida una cámara específica con un gesto sobre la pieza 3D. La conversión de la posición del dedo se hace en el plano local del mango y sigue la escora.

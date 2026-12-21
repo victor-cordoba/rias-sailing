@@ -85,18 +85,19 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     for(let i=0;i<730;i++){
       const x=cx+(random()-.5)*r*2,z=cz+(random()-.5)*w*2,y=height(x,z)
       if(y<7||y>104||Math.hypot((x-cx)/r,(z-cz)/w)>.99)continue
-      const h=7+9*random(),width=h*(.24+.19*random())
+      const h=6+10*random(),width=h*(.39+.24*random())
       tree.position.set(x,y+h*.27-1,z)
       tree.scale.set(.32,h*.68+3,.32)
       tree.rotation.y=random()*Math.PI*2
       tree.updateMatrix()
       trunks.setMatrixAt(count,tree.matrix)
       tree.position.y=y+h*.67
-      tree.scale.set(width,h*(.38+.15*random()),width*.91)
+      tree.scale.set(width,h*(.28+.15*random()),width*.86)
       tree.updateMatrix()
       canopies.setMatrixAt(count,tree.matrix)
       color.setHex([0x445b3e,0x344636,0x586844,0x294537,0x717447][i%5])
-      canopies.setColorAt(count++,color)
+      canopies.setColorAt(count,color)
+      ++count
     }
   }
   trunks.count=canopies.count=count

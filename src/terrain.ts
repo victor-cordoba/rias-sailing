@@ -111,20 +111,30 @@ export async function loadTerrain(scene:T.Scene) {
     g.setAttribute('position',new T.BufferAttribute(pos,3))
     g.setAttribute('normal',new T.BufferAttribute(normals,3))
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
-    const patch=new T.Mesh(g,material)
     const name=col/span+'-'+row/span
-    patch.name='Terreno '+name
-    scene.add(patch)
+    let tileMaterial=material
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
     // Preserve the narrow headlands on the horizon, even at 15 km.
     const isles=col<=span*2&&col>=span&&row>=span*3&&row<=span*5
-    const groups=new Map<number,T.BufferAttribute>()
+    // Each LOD owns a stable index buffer. Switching the index of a mesh
+    // already rendered by the WebGL fallback could leave its old draw range
+    // cached until the next material / lighting change.
+    const groups=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>>()
     let level=0,requested=false
     function update(distance:number){
       const d=distance<4600?1:distance<9200||isles?2:4
       if(level!==d){
-        if(!groups.has(d))groups.set(d,indices(d))
-        g.setIndex(groups.get(d)!)
+        let next=groups.get(d)
+        if(!next){
+          const geometry=new T.BufferGeometry()
+          for(const [key,attribute] of Object.entries(g.attributes))geometry.setAttribute(key,attribute)
+          geometry.setIndex(indices(d))
+          next=new T.Mesh(geometry,tileMaterial)
+          next.name='Terreno '+name+' · '+(d*step)+' m'
+          scene.add(next)
+          groups.set(d,next)
+        }
+        for(const mesh of groups.values())mesh.visible=mesh===next
         level=d
       }
       if(requested||distance>4900||!detail.has(name))return
@@ -134,7 +144,8 @@ export async function loadTerrain(scene:T.Scene) {
         map.anisotropy=4
         map.repeat.set((width-1)/span,(rows-1)/span)
         map.offset.set(-col/span,1-(rows-1-row)/span)
-        patch.material=new T.MeshStandardMaterial({map,roughness:1})
+        tileMaterial=new T.MeshStandardMaterial({map,roughness:1})
+        for(const mesh of groups.values())mesh.material=tileMaterial
         loaded++
       },undefined,()=>console.warn('Se conserva el mosaico base en '+name))
     }
