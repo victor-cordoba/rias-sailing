@@ -78,7 +78,7 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     ctx.textAlign='center'
     const captions=[]
     const blocked=[{x:sx,y:sy,rx:19,ry:19}]
-    const palette=['#f39e32','#33a983','#ef945e','#00a2b9','#ed924a','#319975','#926748','#297653']
+    const palette=['#f39e32','#33a983','#ef945e','#00a2b9','#ed924a','#319975','#926748','#297653','#43729c']
     for(const [i,p] of starts.entries()){
       const x=X(p),y=Y(p)
       if(distance(p,boat)<1250||x<30||x>370||y<10||y>177)continue

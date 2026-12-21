@@ -14,7 +14,8 @@ export const starts=[
   {name:'San Simón',x:7296,z:-6912,look:218},
   {name:'Boca de la ría',x:-5850,z:1080,look:262},
   {name:'Atlántico · Faro de Cíes',x:-16200,z:3840,look:59},
-  {name:'San Martiño · Praia',x:-14360,z:4450,look:226}
+  {name:'San Martiño · Praia',x:-14360,z:4450,look:226},
+  {name:'Lago dos Nenos · Oeste',x:-14972,z:2072,look:107}
 ]
 
 // Three overlapping discs approximate an 8 m hull. Movement during a fixed

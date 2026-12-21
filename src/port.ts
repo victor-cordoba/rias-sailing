@@ -1,4 +1,4 @@
-import {quayRodas,lightCies} from './rodas.ts'
+import {quayRodas,lightCies,causeway} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
 import {rande} from './navigation.ts'
 import {bridgePoint,randeRafts} from './rafts.ts'
@@ -703,6 +703,33 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     tier(1.82,12.9,.33,0x293537)
     tier(1.23,13.25,.41,0x293537)
     site.put(steel,0,h+14,0,.14,1.3,.14)
+  }
+
+  // Granite causeway between the two northern islands. The walking
+  // surface, contact chain and prism bearing share the measured axis.
+  {
+    const {x,z,dx,dz,width}=causeway
+    const site=area(x,z,Math.atan2(dx,dz))
+    const span=Math.hypot(dx,dz)
+    site.solid(0,span/2,width,span)
+    site.put(0x625d53,0,.65,span/2,width,4.1,span)
+    site.put(0xd6cbb2,0,2.79,span/2,width+.1,.2,span)
+    for(const side of [-1,1]){
+      site.put(0x434942,side*width*.5,.29,span/2,.15,.74,span)
+      for(let i=0;i<60;i++){
+        const t=(i+.5)*span/60
+        site.put(pick([0x867e70,0xa89f8f,0xb3aa9b,0x978c7d]),side*2.32,2.72,t,.52,.62,span/60-.035)
+        for(const row of [0,1]){
+          const u=side*(2.6+row*.96+rnd()*.4)
+          const v=t+.54*rnd()
+          const p=site.at(u,v)
+          const footing=height(p.x,p.z)
+          if(!(footing>0&&footing<2.5))continue
+          const r=1.25+rnd()*.94
+          site.put(pick([0x746f62,0x8c857b,0x59534c]),u,footing+.38-row*.32,v,r,r,2.68,'rock')
+        }
+      }
+    }
   }
 
   const color=new T.Color()

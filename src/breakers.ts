@@ -53,9 +53,9 @@ export function breakers(scene:T.Scene,height:Land){
     new T.MeshStandardMaterial({roughness:.94}),rocks.length)
   const obj=new T.Object3D(),stone=new T.Color()
   rocks.forEach(({x,y,z,r,tilt,tint},i)=>{
-    obj.position.set(x,y-r*.29,z)
-    obj.scale.set(r*1.56,r*(1.39+.54*Math.cos(z)),r*1.25)
-    obj.rotation.set(-tilt,.5+Math.sin(x)*.4,-.34+.37*Math.cos(z*.9))
+    obj.position.set(x,y-r*.44,z)
+    obj.scale.set(r*1.36,r*(1.93+.47*Math.cos(z)),r*1.04)
+    obj.rotation.set(-tilt,.5+Math.sin(x)*.4,-.25+.21*Math.cos(z*.9))
     obj.updateMatrix()
     mesh.setMatrixAt(i,obj.matrix)
     mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.6+.6*Math.min(1,y/18)+Math.sin(z)*.13))

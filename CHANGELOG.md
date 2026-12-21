@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.5.5 · El dique del Lago dos Nenos
+
+- Nuevo punto de salida al oeste de la laguna. Dique modelado con escollera, colisión y referencia en los prismáticos.
+- Mar de fondo de poniente simulado. La cara atlántica queda expuesta y el relieve de las islas abriga las playas. Las dos componentes de mar de fondo actúan también sobre el casco.
+- Ampliación con dos dedos en la carta. La ortofoto comparte las teselas de detalle cargadas en el escenario.
+
 ## 0.5.4 · Por el Freu da Porta
 
 - Continuación opcional desde la pausa de Rodas hasta la cara atlántica de Illa do Faro. También se puede iniciar directamente en Rodas.

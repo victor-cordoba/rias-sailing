@@ -41,3 +41,7 @@ La ruta ensayada en 0.5.4 une San Simón, el vano de Rande, Vigo, Rodas y la car
 - **Fariña Express**. Módulo arcade aislado de las coordenadas de la ría y oculto de la interfaz habitual. Combinación propuesta con el juego en pausa, cinco toques en el título, dos en la brújula y uno en el título. Isla y playa inventadas, fardos y coches ficticios, lancha multimotor y moto de agua, turbo supersónico, saltos, estelas, efectos de sonido, objetos sueltos, descarga cómica, cuenta atrás, tiempos, puntuación y récords locales.
 
 Mantener estos modos separados de los datos físicos mediante escenarios opcionales y eventos de simulación. No utilizar recursos de terceros sin revisar licencias ni contratar servicios o modelos sin autorización.
+
+### Siguiente validación desde el oeste de Cíes
+
+Comparar la cámara del Lago dos Nenos y la de Rodas con el mismo viento local. Contrastar la atenuación del mar de fondo occidental y la respuesta del casco. Conservar la derrota al ampliar la ortofoto con dos dedos. Extender la espuma al norte del dique, verificar los faros secundarios y estudiar una superficie intermareal tras comprobar licencias, alturas y referencias verticales. Falta validar en Safari real.

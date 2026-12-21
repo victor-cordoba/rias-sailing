@@ -9,6 +9,10 @@ const browser = await chromium.launch({
 async function check(width, height, built = false) {
   const label = (built ? 'dist' : 'dev') + '-' + width + 'x' + height
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 1400 })
+  const photos=[]
+  page.on('request',request=>{
+    if(request.url().includes('/geodata/'))photos.push(request.url())
+  })
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
@@ -126,7 +130,7 @@ async function check(width, height, built = false) {
     await ui('chart-plus').click()
     await ui('chart-close').click()
     if(width===1194){
-      for(const i of [1,2,3,4,6,7,5]){
+      for(const i of [1,2,3,4,6,7,8,5]){
         await page.locator('summary').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
@@ -135,6 +139,42 @@ async function check(width, height, built = false) {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         await capture('zona-'+i)
         if([2,3,5].includes(i))await throughLens('lente-'+i)
+        if(i===8){
+          await ui('pause').tap()
+          await ui('glass').tap()
+          await ui('landmark').selectOption('18')
+          await page.waitForFunction(()=>/Demora 10\d°/.test(document.getElementById('bearing').textContent))
+          await capture('dique-lago')
+          assert.ok(photos.some(url=>url.endsWith('/1-4.webp')))
+          const loaded=photos.slice()
+          await ui('chart-toggle').tap()
+          await ui('chart-mode').selectOption('aerial')
+          const map=ui('chart-map')
+          const box=await map.boundingBox()
+          const cdp=await page.context().newCDPSession(page)
+          async function pinch(start,end){
+            const touch=(type,d)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:d?[-1,1].map((sign,i)=>({
+              id:2+i,x:box.x+box.width*.5+sign*d,y:box.y+box.height*.5
+            })):[]})
+            await touch('touchStart',start)
+            await touch('touchMove',(start+end)/2)
+            await touch('touchMove',end)
+            await touch('touchEnd')
+          }
+          const before=await map.getAttribute('aria-label')
+          await pinch(124,62)
+          await page.waitForFunction(old=>document.getElementById('chart-map').getAttribute('aria-label')!==old,before)
+          await capture('lago-aerea')
+          await pinch(62,124)
+          await page.waitForFunction(old=>document.getElementById('chart-map').getAttribute('aria-label')===old,before)
+          assert.match(await ui('chart-target').textContent(),/Vista · Dique do Lago/)
+          assert.equal(await ui('chart-route').inputValue(),'')
+          assert.deepEqual(photos,loaded,'La carta cargó imágenes adicionales')
+          console.log('Lago · dos gestos, visual conservada y cero peticiones nuevas. '+before)
+          await ui('chart-mode').selectOption('chart')
+          await ui('chart-close').tap()
+          await ui('glass').tap()
+        }
         if(i===7){
           await ui('glass').click()
           await ui('landmark').selectOption('17')

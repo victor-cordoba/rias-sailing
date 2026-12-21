@@ -16,7 +16,8 @@ import {loadTerrain} from './terrain'
 import {rippleTexture} from './ocean'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
-import {rad, wave, type State} from './sim'
+import {islandSea} from './swell'
+import {rad,type State} from './sim'
 
 export async function makeScene(){
   const renderer = new T.WebGPURenderer({antialias:true})
@@ -40,7 +41,8 @@ export async function makeScene(){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const {height:land,updateTerrain,detailAt,loaded,atlas}=await loadTerrain(scene)
+  const {height:land,updateTerrain,detailAt,loaded,atlas,photos}=await loadTerrain(scene)
+  const {surface:wave}=islandSea(land)
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
   let surf:ReturnType<typeof breakers>|undefined
@@ -315,5 +317,5 @@ export async function makeScene(){
     const {render,memory}=renderer.info
     return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
   }
-  return {draw,aim,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,aim,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }
