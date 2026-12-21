@@ -1,4 +1,6 @@
 import * as T from 'three/webgpu'
+import {stoneMap} from './granite'
+import {coveCover} from './nosa'
 import {groundCover,type Cover} from './rodas-cover'
 import {bounds} from './terrain'
 import {stands,type Woodlot} from './woodlots'
@@ -58,6 +60,19 @@ function foliage(low=false){
     }
   }
   if(!low)for(let j=0;j<55;j++)tuft(26+204*random(),223-random()*77,17+random()*21,47+random()*49)
+  if(low){
+    // Crop the abrupt ends of the crossed cards. Vary the lower outline
+    // so a steep gradient does not expose a rectangular green shelf.
+    ink.globalCompositeOperation='destination-in'
+    ink.beginPath()
+    for(let j=0;j<=84;j++){
+      const a=j*2*Math.PI/84
+      const radius=.86+random()*.13
+      ink.lineTo(128+127*Math.cos(a)*radius,164+91*Math.sin(a)*radius)
+    }
+    ink.fillStyle='#fff'
+    ink.fill()
+  }
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshStandardMaterial({map,alphaTest:.35,roughness:1})
@@ -133,13 +148,23 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   let cover:T.Group|undefined
   function buildCover(){
     const group=new T.Group()
-    group.name='Rodas · duna y loma tras el lago'
+    group.name='Rodas y Nosa Señora · dunas, rocas y matorral'
     const {scrub,rocks}=groundCover(height)
+    const cove=coveCover(height)
+    scrub.push(...cove.scrub)
+    rocks.push(...cove.rocks)
     function add(geometry:T.BufferGeometry,material:T.Material,sites:Cover[],rock:boolean){
       const mesh=new T.InstancedMesh(geometry,material,sites.length)
       sites.forEach(({x,y,z,w,h,yaw,tint},i)=>{
-        obj.position.set(x,y-h*(rock?.12:.22),z)
-        obj.rotation.set(rock?.23*Math.sin(x):0,yaw,rock?.32*Math.cos(z):0)
+        obj.position.set(x,y-h*(rock?.21:.31),z)
+        if(rock)obj.rotation.set(.23*Math.sin(x),yaw,.32*Math.cos(z))
+        else{
+          // Keep the base of the shrub on the actual sloping triangle.
+          const r=.36*w
+          const sx=(height(x+r,z)-height(x-r,z))/(2*r)
+          const sz=(height(x,z+r)-height(x,z-r))/(2*r)
+          obj.rotation.set(-Math.atan(sz),yaw,Math.atan(sx),'ZXY')
+        }
         obj.scale.set(w,h*1.22,w*(rock?.68:1))
         obj.updateMatrix()
         mesh.setMatrixAt(i,obj.matrix)
@@ -150,7 +175,7 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     }
     const grass=foliage(true)
     add(grass.geometry,grass.material,scrub,false)
-    add(new T.DodecahedronGeometry(.58),new T.MeshStandardMaterial({roughness:.96}),rocks,true)
+    add(new T.DodecahedronGeometry(.58),new T.MeshStandardMaterial({roughness:.96,map:stoneMap()}),rocks,true)
     scene.add(group)
     return group
   }

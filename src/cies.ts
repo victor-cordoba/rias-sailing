@@ -1,4 +1,5 @@
 import {sanMartino,place} from './san-martino'
+import {nosaSenora} from './nosa'
 import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
 
@@ -90,6 +91,31 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   strip(beach,sandTint,triangles,true)
   const southWash=strip(swash,mist,ripples,false)
 
+  // The cove runs east-west. Its two rocky shoulders stop the wash.
+  const cove=nosaSenora(height)
+  const strand:number[]=[],grain:number[]=[],beds:number[]=[]
+  const lace:number[]=[],spray:number[]=[],arcs:number[]=[]
+  for(const [i,{x,z,fade}] of cove.line.entries()){
+    for(let j=0;j<=11;j++){
+      const v=z-j*2,y=height(x,v)
+      const opacity=fade*(1-T.MathUtils.smoothstep(y,2,5))*(1-T.MathUtils.smoothstep(j,7,11))
+      const shade=damp.clone().lerp(dry,T.MathUtils.smoothstep(y,.04,1.24))
+      shade.multiplyScalar(.92+.13*random())
+      grain.push(shade.r,shade.g,shade.b,opacity)
+      strand.push(x,y+.06,v)
+      const k=i*12+j
+      if(i&&j)beds.push(k-13,k-12,k-1,k-1,k-12,k)
+    }
+    for(let j=0;j<4;j++){
+      lace.push(x,0,z)
+      spray.push(.82,.98,.99,fade*[0,.71,.31,0][j]*(.6+random()*.4))
+      const k=i*4+j
+      if(i&&j)arcs.push(k-5,k-4,k-1,k-1,k-4,k)
+    }
+  }
+  strip(strand,grain,beds,true)
+  const coveFoam=strip(lace,spray,arcs,false)
+
   function animate(x:number,z:number,time:number,cx:number,cz:number,
     surface:(x:number,z:number)=>number|undefined){
     const distance=Math.hypot(x+14300,z-2400)
@@ -113,7 +139,15 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       }
     }
     southWash.needsUpdate=true
+    for(const [i,{x:u,z:edge}] of cove.line.entries()){
+      const pulse=.93*Math.sin(1.32*time+.076*u)+.49*Math.sin(.21*u-.86*time)
+      for(let j=0;j<4;j++){
+        const v=edge+1.65+pulse+j*(.82+.27*Math.sin(time+u*.26))
+        coveFoam.setXYZ(i*4+j,u,(surface(u-cx,v-cz)??0)+.083,v)
+      }
+    }
+    coveFoam.needsUpdate=true
   }
   const rodas=sandWater(edges)
-  return {animate,tint:(x:number,z:number)=>z<3500?rodas(x,z):south.tint(x,z)}
+  return {animate,tint:(x:number,z:number)=>z<3000?rodas(x,z):z<3500?cove.tint(x,z):south.tint(x,z)}
 }

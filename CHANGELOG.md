@@ -2,6 +2,11 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.5.7 · Ensenada de Nosa Señora
+
+- Punto de salida frente al arenal y referencias para observar la playa y el Peirao de Carracido. La carta permite situar la cala durante el regreso por el Freu.
+- El muelle tiene cara de bloques, escalera y puntos de amarre decorativos. Su envolvente física cubre las discontinuidades del terreno. Arenal, espumas, color de agua y vegetación costera son recreaciones.
+
 ## 0.5.6 · Regreso a Rodas
 
 - Desde la pausa del faro se puede volver por el Freu con viento sur simulado o iniciar allí un paseo corto de vuelta. El enlace mantiene casco, reloj y derrota.

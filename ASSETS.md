@@ -62,3 +62,9 @@ Escollera original instanciada, eje estimado a partir de PNOA 1-4. Misma atribuc
 ## 0.5.6 · Rompientes del Lago
 
 [breakers.ts](src/breakers.ts) usa la textura de espuma procedural y dos grupos con descarte por distancia. Geometría generada a partir del relieve ya acreditado. Se ha usado la [foto de Rodas](docs/img/rodas.webp) como referencia visual para la discontinuidad y escala relativa de la franja blanca. No se incorpora una textura fotográfica nueva.
+
+## 0.5.7 · Nosa Señora
+
+Arenal, franja mojada, agua coloreada y espuma en [cies.ts](src/cies.ts). El matorral y las rocas se instancian con los materiales de Rodas, sin descargar contenido adicional. El peirao se construye en [port.ts](src/port.ts) con geometría original y variaciones de color deterministas. La escalera y los herrajes no tienen interacción de amarre. Referencias y estimaciones en [GEODATA](GEODATA.md).
+
+[Granito](src/granite.ts) genera un mapa de 192 × 192 con juntas y vetas para las instancias. La ladera usa un segundo canal de coordenadas de textura para el relieve fino y la oclusión ambiental. Es detalle gráfico sin valor geológico. Ver [revisión anterior](docs/revisiones/0.5.6/README.md).

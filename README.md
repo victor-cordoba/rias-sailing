@@ -36,6 +36,8 @@ Si prefieres continuar por el Freu da Porta, en la pausa de Rodas abre **Viento 
 
 Desde la pausa del faro, abre **Viento y ajustes → Volver a Rodas · Viento 192°**. Al aceptar, el viento simulado rola al sur y el piloto vuelve por el Freu sin mover el casco de sitio. **Seguir** permite gobernar por tu cuenta. Para salir directamente del faro elige **Paseo · Faro → Rodas**. El reinicio vuelve al origen del tramo activo.
 
+En **Punto de salida → Nosa Señora · Cala**, mira con los prismáticos hacia **Praia de Nosa Señora** y **Peirao de Carracido**. En la carta puedes comprobar la línea de visión o marcar la cala como destino. El último tramo hasta el embarcadero exige gobierno manual.
+
 Para ver las rompientes más cerca elige **Punto de salida → Cantil · Oeste do Lago** y usa **Prismáticos → Cantil do Lago**. Con **Lago dos Nenos · Oeste** tendrás el dique de frente.
 
 Para hacer solo el tramo de ida elige **Paseo · Rodas → Faro de Cíes**. Para observar la costa protegida del sur elige **Punto de salida → San Martiño · Praia**. El piloto sigue una ruta de juego. Sin datos de batimetría, no tiene validez náutica.

@@ -1,3 +1,4 @@
+import {carracido} from './nosa.ts'
 import {quayRodas,lightCies,causeway} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
 import {rande} from './navigation.ts'
@@ -730,6 +731,37 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
         }
       }
     }
+  }
+
+  // Peirao de Carracido. The orthophoto defines the axis. The crown,
+  // blocks, wet face, edge stones and mooring fittings are illustrative.
+  {
+    const {x,z,dx,dz,width}=carracido
+    const pier=area(x,z,Math.atan2(dx,dz))
+    const span=Math.hypot(dx,dz),half=width/2
+    pier.quay(0,span/2,width,span,2.26)
+    for(const sign of [-1,1]){
+      for(let course=0;course<4;course++){
+        const y=.64+.465*course
+        let u=0
+        while(u<span){
+          const length=Math.min(span-u,1.28+rnd()*1.18)
+          if(length>.045){
+            const c=course===0?pick([0x625e50,0x635f54,0x767266]):
+              pick([0xa39c8a,0x928b7e,0x9d988c,0xb7b09e])
+            pier.put(c,sign*half,y,u+length/2,.13+rnd()*.07,.445,length-.035)
+          }
+          u+=length
+        }
+      }
+      for(let u=6;u<span;u+=9){
+        pier.put(0x3b4240,sign*(half-.44),2.62,u,.28,.41,.36)
+        pier.put(0x535953,sign*(half-.44),2.84,u,.39,.12,.48)
+      }
+    }
+    // Narrow steel ladder and separate rungs at the seaward head.
+    for(const sign of [-1,1])pier.put(steel,sign*.33,1.43,span+.19,.079,3.84,.11)
+    for(let i=0;i<9;i++)pier.put(steel,0,.16+.29*i,span+.19,.7,.062,.08)
   }
 
   const color=new T.Color()

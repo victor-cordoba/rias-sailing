@@ -1,3 +1,4 @@
+import {pierPoint} from './nosa.ts'
 import {quayAxis,lightCies,causewayPoint} from './rodas.ts'
 import {bridgePoint} from './rafts.ts'
 import {rande} from './navigation.ts'
@@ -24,7 +25,9 @@ export const landmarks=[
   {name:'Faro de Cíes',...lightCies,y:184},
   {name:'Praia de San Martiño',x:-14560,z:4698,y:2},
   {name:'Dique do Lago',...causewayPoint(.5),y:3.2},
-  {name:'Cantil do Lago',x:-14912,z:2368,y:17}
+  {name:'Cantil do Lago',x:-14912,z:2368,y:17},
+  {name:'Praia de Nosa Señora',x:-14328,z:3096,y:2.5},
+  {name:'Peirao de Carracido',...pierPoint(1),y:2.7}
 ]
 export type Landmark=typeof landmarks[number]
 

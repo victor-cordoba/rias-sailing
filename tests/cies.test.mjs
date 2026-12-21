@@ -181,3 +181,51 @@ test('Oeste del Lago · espuma al oeste del dique y rocas solo en la ladera',()=
   assert.ok(Math.abs(line.bearing-p.look)<1&&line.range>180&&line.range<190)
   console.log('Cantil del Lago',coast.length,'perfiles y',rocks.length,'rocas')
 })
+
+import {nosaSenora,coveCover,pierPoint,carracido} from '../src/nosa.ts'
+test('Nosa Señora · la arena se adapta a la cala y conserva los salientes',()=>{
+  const {line,tint}=nosaSenora(height)
+  assert.equal(line.length,35)
+  for(const {x,z,fade} of line){
+    assert.ok(z>3090&&z<3130)
+    assert.ok(height(x,z)>0&&height(x,z+.5)===0)
+    assert.equal(tint(x,z-2),0)
+    if(fade===1&&Math.abs(x+14340)<36)assert.ok(tint(x,z+1)>.98)
+  }
+  assert.equal(tint(-14608,3360),0)
+  assert.equal(tint(-14300,3376),0)
+  const {scrub,rocks}=coveCover(height)
+  assert.ok(rocks.length>25&&scrub.length>45)
+  for(const p of [...scrub,...rocks]){
+    assert.ok(p.y===height(p.x,p.z)&&p.y>1.35)
+    assert.ok(p.x<=-14410||p.x>=-14270||p.z<=3068)
+  }
+  console.log('Nosa Señora',line.length,'cortes',rocks.length,'rocas',scrub.length,'matas')
+})
+
+test('Carracido · la visual, el eje de colisión y el embarcadero coinciden',()=>{
+  const eye={...starts.find(p=>p.name==='Nosa Señora · Cala'),y:2.1}
+  assert.equal(height(eye.x,eye.z),0)
+  assert.ok(Math.abs(Math.hypot(carracido.dx,carracido.dz)-61.74)<.1)
+  const beach=landmarks.find(p=>p.name==='Praia de Nosa Señora')
+  const pier=landmarks.find(p=>p.name==='Peirao de Carracido')
+  assert.deepEqual({x:pier.x,z:pier.z},pierPoint(1))
+  for(const [p,angle] of [[beach,354],[pier,273]]){
+    assert.ok(Math.abs(sightline(eye,p).bearing-angle)<1)
+    assert.equal(behindLand(eye,p,height),false)
+  }
+})
+
+import {mineral,stoneMap} from '../src/granite.ts'
+test('Granito · el microdetalle es repetible y comparte textura entre instancias',()=>{
+  let light=0,dark=1
+  for(let i=0;i<80;i++)for(let j=0;j<80;j++){
+    const v=mineral(i/80,j/80)
+    assert.ok(v>=0&&v<=1)
+    light=Math.max(light,v)
+    dark=Math.min(dark,v)
+  }
+  assert.ok(light-dark>.45)
+  assert.equal(stoneMap(),stoneMap())
+  assert.equal(stoneMap().channel,0)
+})

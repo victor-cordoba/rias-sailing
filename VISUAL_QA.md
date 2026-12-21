@@ -127,3 +127,7 @@ Además del muestreo físico de Vite, el ensayo en dist opera la interfaz tácti
 - Comparar `dique-lago`, `zona-9` y `cantil-lago` con [Rodas](docs/img/rodas.webp) y el recorte PNOA de Rodas. La foto mira desde altura. Desde el mar se comprueban espuma exterior, escalón de roca y pendiente en la visual de 074°. En la anterior vista al dique faltaban las rompientes en toda la base del relieve.
 - Desde San Simón registrar Rodas, el paso por el Freu hacia el Atlántico y la vuelta hasta `abrigo`. En dist táctil a 736 × 414 comprobar el aviso de viento, `vuelta` y `derrota-completa`. La velocidad acelerada debe detenerse en cada llegada. Reiniciar el regreso y recuperar la caña. Resultados e imágenes en la [PR #13](https://github.com/victor-cordoba/rias-sailing/pull/13).
 - No extrapolar rendimiento de SwiftShader a Safari. Falta contrastar textura, escala de las olas y perfil del cantil desde una embarcación real.
+
+## 0.5.7 · Nosa Señora y Carracido
+
+Contrastar `zona-10`, `nosa`, `peirao-carracido` y `carta-carracido` con el recorte PNOA `faro` y la [tesela 1-4](public/geodata/1-4.webp). Seguir el borde de arena, los cambios de color a ambos lados y el eje del muelle. Revisar en el regreso por el Freu la muestra `carracido` y la alineación de la cabeza con la referencia de prismáticos. Falta una foto lateral desde el mar que permita validar el alzado, la textura y las alturas.
