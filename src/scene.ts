@@ -1,3 +1,6 @@
+import {rodeira} from './rodeira'
+import {coastLight} from './coast-light'
+import {sightline,type Landmark} from './landmarks'
 import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
@@ -39,7 +42,9 @@ export async function makeScene(){
   const {height:land,updateTerrain,detailAt,loaded,atlas}=await loadTerrain(scene)
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
-  buildPort(scene,land)
+  const beach=rodeira(scene,land),beachWater=new T.Color(0x26887f)
+  const skyline=coastLight(land,buildPort(scene,land))
+  const coastColour=new T.Color(0x334845)
   const bridge=buildRande(scene,portObstacles)
   const ferry=buildFerry(scene,land,portObstacles)
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
@@ -113,9 +118,15 @@ export async function makeScene(){
   let orbit=0,pitch=0,drag:number|undefined,lastX=0,lastY=0
   function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
   const canvas=renderer.domElement
+  let target:Landmark|undefined
+  function aim(landmark?:Landmark){target=landmark}
   canvas.onpointerdown=e=>{
     if(drag!==undefined)return
     if(inspect&&!touchHelm(e))return
+    if(target){
+      target=undefined
+      canvas.dispatchEvent(new Event('freeview'))
+    }
     drag=e.pointerId
     lastX=e.clientX
     lastY=e.clientY
@@ -183,6 +194,8 @@ export async function makeScene(){
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
     updateTerrain(s.x,s.z)
     woods.update()
+    beach.mesh.visible=detailAt(-3750,-2020).step===8
+    if(pixelCap>1)skyline.update(s.x,s.z)
     bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
@@ -216,7 +229,8 @@ export async function makeScene(){
     }
     const view=h+orbit
     const distance=Math.max(20,12/camera.aspect)
-    const angle=view-(onboard?Math.atan2(.76,8.53):Math.atan2(5,distance))
+    const offset=onboard?Math.atan2(.76,8.53):Math.atan2(5,distance)
+    let angle=view-offset
     boat.visible=!magnified
     camera.up.set(0,1,0)
     if(inspect){
@@ -228,8 +242,14 @@ export async function makeScene(){
       // Centre the binoculars on the existing azimuth. Give the observer
       // a clear view from near the helm, without drawing the boat in the lens.
       camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
+      if(target){
+        const line=sightline(camera.position,target)
+        angle=line.bearing*rad
+        orbit=angle+offset-h
+        pitch=T.MathUtils.clamp(line.pitch,-.83,1.46)
+      }
       camera.lookAt(camera.position.x+Math.sin(angle)*100,
-        camera.position.y+.65,camera.position.z-Math.cos(angle)*100)
+        camera.position.y,camera.position.z-Math.cos(angle)*100)
     }else if(onboard){
       // Rotate the view around the helmsman's eyes, never around the boat.
       camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
@@ -256,6 +276,14 @@ export async function makeScene(){
       const warmth=Math.max(0,eye.reflect(normal).dot(sun))**32
       color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
       const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z
+      if(beach.mesh.visible){
+        const wash=beach.wash(x+s.x,z+s.z)
+        if(wash)color.lerp(beachWater,wash*.64)
+      }
+      if(pixelCap>1&&fresnel>.08){
+        const cover=skyline.cover(eye,x,z)
+        if(cover)color.lerp(coastColour,.78*cover*(fresnel-.08))
+      }
       if(shadow){
         const shade=shadow(x+s.x,z+s.z,eye,fresnel)
         color.multiplyScalar(shade+(1-shade)*blend)
@@ -278,5 +306,5 @@ export async function makeScene(){
     const {render,memory}=renderer.info
     return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
   }
-  return {draw,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,aim,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

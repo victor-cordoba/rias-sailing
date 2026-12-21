@@ -1,5 +1,6 @@
 import './instruments.css'
-import {breeze,createGuide,departure} from './guide'
+import {landmarks} from './landmarks'
+import {crossing,createGuide,islands,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,impact,starts} from './navigation'
 import {installChart} from './chart'
@@ -37,12 +38,18 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
+  const {draw,aim,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
   const updateChart=installChart(land,obstacles)
   const glass=get('glass'),lensBearing=get('bearing')
+  const marks=document.querySelector<HTMLSelectElement>('#landmark')!
+  for(const [i,p] of landmarks.entries())marks.add(new Option(p.name,String(i)))
+  marks.onchange=()=>aim(marks.value===''?undefined:landmarks[+marks.value])
+  canvas.addEventListener('freeview',()=>{marks.value=''})
   let magnified=false,inspecting=false
   function magnify(value:boolean){
     if(value&&inspecting)inspection(false)
+    marks.value=''
+    aim()
     magnified=value
     glass.setAttribute('aria-pressed',String(value))
     document.body.classList.toggle('glass',value)
@@ -67,7 +74,7 @@ async function launch(){
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
   get('device').textContent=backend+' · Modelo experimental'
   let guide:ReturnType<typeof createGuide>|undefined
-  let rate=1,arrived=false
+  let rate=1,arrived:Tour|undefined,stopover=false
   const auto=()=>!!guide||cruise&&get('assist').value==='auto'
   function assistance(){
     get('assist').disabled=!!guide
@@ -95,6 +102,7 @@ async function launch(){
   // Never spend leftover accelerated time with the player's hand on the helm.
   function takeOver(){
     if(!guide)return
+    stopover=false
     guide=undefined
     rate=1
     elapsed=0
@@ -170,14 +178,15 @@ async function launch(){
   }
   get('pause').onclick=()=>{
     paused=!paused
-    if(!paused)arrived=false
+    if(!paused){arrived=undefined;stopover=false}
     previous=performance.now()
     get('pause').textContent=paused?'Seguir':'Pausa'
   }
-  function reset(mode:'buoy'|'tack'|'ria',guided=false){
+  function reset(mode:'buoy'|'tack'|'ria',guided?:Tour){
     cruise=mode==='ria'
     guide=undefined
-    arrived=false
+    arrived=undefined
+    stopover=false
     incident=''
     release()
     mission=exercise(mode==='ria'?'buoy':mode)
@@ -202,21 +211,24 @@ async function launch(){
     }
     orient(guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll('input'))el.value=el.defaultValue
-    guide=guided?createGuide():undefined
+    guide=guided?createGuide(guided):undefined
     rate=guided?32:1
     if(guided){
+      const breeze=guided.wind
       get('wind').value=String(breeze.wind)
       get('from').value=String(breeze.from)
     }
     assistance()
     sync()
-    updateChart(s,c,true,guide?.leg)
+    updateChart(s,c,true,guide)
   }
-  get('passage').onclick=()=>{
-    place.selectedIndex=starts.indexOf(departure)
-    reset('ria',true)
+  function sail(tour:Tour){
+    place.selectedIndex=starts.indexOf(tour.start)
+    reset('ria',tour)
   }
-  get('reset').onclick=()=>reset(cruise?'ria':mission.score.mode,!!guide||arrived)
+  get('passage').onclick=()=>sail(islands)
+  get('crossing').onclick=()=>sail(crossing)
+  get('reset').onclick=()=>reset(cruise?'ria':mission.score.mode,guide?.tour??arrived)
   get('ria').onclick=()=>reset('ria')
   place.onchange=()=>reset('ria')
   get('buoy').onclick=()=>reset('buoy')
@@ -246,10 +258,17 @@ async function launch(){
         elapsed=0
         break
       }
-      guide?.check(s)
-      if(guide?.done){
-        takeOver()
-        paused=arrived=true
+      const reached=guide?.check(s)
+      if(guide&&reached&&(reached.stop||guide.done)){
+        if(guide.done){
+          arrived=guide.tour
+          takeOver()
+        }else{
+          stopover=true
+          elapsed=0
+        }
+        paused=true
+        lastUi=-500
         get('pause').textContent='Seguir'
         break
       }
@@ -265,17 +284,18 @@ async function launch(){
       if(magnified)lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
-      updateChart(s,c,false,guide?.leg)
+      updateChart(s,c,false,guide)
       const a=apparent(s,c)
       get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
-      const stage=guide?'Piloto · '+guide.target.name:arrived?'Llegada · Rodas':''
+      const stage=stopover?'Escala · Cangas':guide?'Piloto · '+guide.target.name:
+        arrived?'Llegada · '+arrived.legs[arrived.legs.length-1].card:''
       get('goal').textContent=incident||stage||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=incident?'':arrived?'En pausa · Seguir para navegar':inspecting?'Arrastra la caña para gobernar':guide?
-        'Tramo '+(guide.leg+1)+'/4 · '+(Math.hypot(s.x-guide.target.x,s.z-guide.target.z)/1852).toFixed(2).replace('.',',')+' M':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+      const result=incident?'':stopover?'Seguir para volver a Vigo':arrived?'En pausa · Seguir para navegar':inspecting?'Arrastra la caña para gobernar':guide?
+        'Tramo '+(guide.leg+1)+'/'+guide.tour.legs.length+' · '+(Math.hypot(s.x-guide.target.x,s.z-guide.target.z)/1852).toFixed(2).replace('.',',')+' M':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now

@@ -1,3 +1,4 @@
+import type {Skyline} from './coast-light.ts'
 import {randeRafts} from './rafts.ts'
 import * as T from 'three/webgpu'
 
@@ -37,7 +38,8 @@ function windows(rows:number){
   return new T.MeshStandardMaterial({map,roughness:.83})
 }
 
-export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void{
+export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
+  const skyline:Skyline[]=[]
   const port=new T.Group()
   port.name='Ría de Vigo · recreación portuaria aproximada'
   scene.add(port)
@@ -78,6 +80,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
     function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box'){
       const q=at(x,z)
+      if((kind==='facade'||kind==='house'||kind==='box')&&h>=3&&w>=6&&d>=5){
+        skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53})
+      }
       pose.position.set(q.x,y,q.z)
       pose.rotation.set(0,a,0)
       pose.scale.set(w,h,d)
@@ -581,4 +586,5 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
       port.add(mesh)
     }
   }
+  return skyline
 }

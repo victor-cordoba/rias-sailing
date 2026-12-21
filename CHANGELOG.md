@@ -2,6 +2,13 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.5.0 · De Vigo a Cangas y vuelta
+
+- Dos recortes a 8 m del MDT05 compartidos por escena, carta y colisiones. Nuevos pantalanes, apoyos de amarre, frente de la lonja y arenal de Rodeira.
+- Segundo paseo asistido. Pausa en Cangas y regreso a Vigo conservando la física y el tráfico. Escala a unos 160 m del dique.
+- Prismáticos con diez referencias seleccionables. El rumbo del barco es independiente de la cámara.
+- Perfil aproximado de relieve y edificios en los reflejos del agua en calidad Equilibrada y Alta.
+
 ## 0.4.1 · Bosques junto al agua
 
 - Manchas de arbolado y matorral de Rodas y las laderas de Rande según relieve y color de PNOA. Recorte de ramas y claros en las copas.

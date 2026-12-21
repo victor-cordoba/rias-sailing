@@ -1,0 +1,53 @@
+export type Skyline={x:number,z:number,top:number,radius:number}
+
+// A small angular height profile, independent of screen resolution.
+// The reflected ray samples a distant silhouette, not a second scene render.
+export function coastLight(height:(x:number,z:number)=>number,buildings:Skyline[]){
+  const count=720,scale=count/(2*Math.PI)
+  const top=new Float32Array(count),range=new Float32Array(count)
+  const urban=new Uint8Array(count)
+  const east=Float32Array.from(top,(_,i)=>Math.sin(i/scale))
+  const south=Float32Array.from(top,(_,i)=>-Math.cos(i/scale))
+  let lastX=Infinity,lastZ=Infinity
+  function update(x:number,z:number){
+    if((x-lastX)**2+(z-lastZ)**2<32**2)return
+    lastX=x;lastZ=z
+    top.fill(0);range.fill(Infinity);urban.fill(0)
+    for(let i=0;i<count;i++){
+      for(let d=24;d<7200;d+=Math.max(14,d*.095)){
+        const h=height(x+east[i]*d,z+south[i]*d)
+        if(h>0&&h/d>top[i]){
+          top[i]=h/d
+          range[i]=d
+        }
+      }
+    }
+    for(const b of buildings){
+      const dx=b.x-x,dz=b.z-z,d=Math.hypot(dx,dz)
+      if(d<=1||d>4000)continue
+      const mid=Math.round(Math.atan2(dx,-dz)*scale)
+      const half=Math.max(1,Math.round(Math.atan2(b.radius,d)*scale))
+      for(let j=mid-half;j<=mid+half;j++){
+        const k=(j+count)%count
+        if(b.top/d<=top[k])continue
+        top[k]=b.top/d
+        range[k]=d
+        urban[k]=1
+      }
+    }
+  }
+  // Slope relative to the horizon as seen from a point on the wave.
+  // Fade close to the skyline and at long range, avoiding a hard waterline.
+  function cover(ray:{x:number,y:number,z:number},x:number,z:number){
+    if(ray.y<0||ray.y>.65)return 0
+    const i=(Math.round(Math.atan2(ray.x,-ray.z)*scale)+count)%count
+    if(!top[i])return 0
+    const along=x*east[i]+z*south[i]
+    const d=range[i]-along
+    if(d<1)return 0
+    const slope=top[i]*range[i]/d
+    const hit=Math.min(1,Math.max(0,(slope-ray.y/Math.sqrt(1-ray.y*ray.y))/.022))
+    return hit*(1-range[i]/8200)*(urban[i]?.74:1)
+  }
+  return {update,cover}
+}

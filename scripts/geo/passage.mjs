@@ -6,7 +6,7 @@ import {buildFerry} from '../../src/ferry.ts'
 import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {contact,starts} from '../../src/navigation.ts'
-import {departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
+import {crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
@@ -175,3 +175,32 @@ assert.ok(crossed,'No se atravesó el vano')
 console.log('Pilotaje automático a 60 Hz ·',ticks,'pasos ·',(travelled/1852).toFixed(2),
   'millas ·',mobile.length,'discos móviles · sin contactos')
 console.log('Ensayo de física del juego, sin jugador, renderizado, validación de gálibo ni batimetría.')
+
+// From the club to the Cangas seawall and back. Do not reset heading,
+// speed, ferry time or position at the intermediate stop.
+{
+  const guide=createGuide(crossing),s={...start(),x:crossing.start.x,z:crossing.start.z}
+  const controls={...defaults(),...crossing.wind}
+  let total=0,n=0,stops=0,closest=Infinity,candidates=[]
+  while(!guide.done){
+    if(n%60===0)candidates=portObstacles.filter(o=>Math.abs(s.x-o.x)<o.radius+16&&
+      Math.abs(s.z-o.z)<o.radius+16).concat(mobile)
+    guide.steer(s,controls)
+    advance(s,controls,1/60)
+    ferry(s.time,false)
+    const issue=contact(s,height,candidates)
+    assert.ok(!issue&&n<300000, (issue||'Demora')+' en '+guide.target.name+
+      ' ('+s.x+','+s.z+'), segundo '+s.time)
+    for(const boat of mobile)closest=Math.min(closest,Math.hypot(s.x-boat.x,s.z-boat.z))
+    total+=s.speed/60
+    n++
+    const mark=guide.check(s)
+    if(mark?.stop){
+      stops++
+      console.log('Escala en',mark.name,'·',n,'pasos',s.x,s.z)
+    }
+  }
+  assert.equal(stops,1)
+  assert.ok(total/1852>5&&total/1852<6)
+  console.log('Cangas ida y vuelta ·',n,'pasos',total/1852,'M · distancia mínima al centro de un disco del ferri',closest)
+}

@@ -12,9 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [mandos, tableta, travesia]
+        suite: [mandos, tableta, travesia, puertos]
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 19
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +43,8 @@ jobs:
           done
           if [ "${{ matrix.suite }}" = travesia ]; then
             node scripts/voyage.mjs
+          elif [ "${{ matrix.suite }}" = puertos ]; then
+            node scripts/crossing.mjs
           else
             node scripts/browser.mjs "${{ matrix.suite }}"
           fi

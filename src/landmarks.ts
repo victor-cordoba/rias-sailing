@@ -1,0 +1,23 @@
+import {rande} from './navigation.ts'
+import {rad,wrap} from './sim.ts'
+
+// Look at the model in place. These are visual references, not safe waypoints.
+export const landmarks=[
+  {name:'Náutico de Vigo',x:350,z:280,y:10},
+  {name:'Trasatlánticos',x:254,z:38,y:4},
+  {name:'Estación Marítima',x:-45,z:312,y:13},
+  {name:'A Laxe',x:45,z:446,y:18},
+  {name:'Guixar',x:1450,z:-350,y:25},
+  {name:'Dique de Cangas',x:-4596,z:-1609,y:5},
+  {name:'Lonja de Cangas',x:-4780,z:-1408,y:9},
+  {name:'Rodeira',x:-3770,z:-2065,y:2},
+  {name:'Puente de Rande',x:rande.x,z:rande.z,y:49},
+  {name:'Playa de Rodas',x:-14300,z:2368,y:3}
+]
+export type Landmark=typeof landmarks[number]
+
+export function sightline(eye:{x:number,y:number,z:number},target:Landmark){
+  const dx=target.x-eye.x,dz=target.z-eye.z
+  const range=Math.hypot(dx,dz)
+  return {bearing:wrap(Math.atan2(dx,-dz)/rad),range,pitch:Math.atan2(target.y-eye.y,range)}
+}

@@ -40,3 +40,15 @@ test('La carta y los contactos interpolan la diagonal de la malla local',()=>{
     assert.ok(changed>5)
   }
 })
+
+import {coastLight} from '../src/coast-light.ts'
+test('La silueta de costa y edificios responde a la dirección del reflejo',()=>{
+  const profile=coastLight((_x,z)=>z>500?100:0,[{x:0,z:-250,top:35,radius:20}])
+  profile.update(0,0)
+  assert.equal(profile.cover({x:1,y:0,z:0},0,0),0)
+  assert.ok(profile.cover({x:0,y:.07,z:-.9975},0,-20)>0)
+  assert.ok(profile.cover({x:0,y:.08,z:.9968},0,20)>0)
+  assert.equal(profile.cover({x:0,y:.5,z:-.866},0,-20),0)
+  profile.update(600,0)
+  assert.equal(profile.cover({x:0,y:.07,z:-.9975},0,-20),0)
+})

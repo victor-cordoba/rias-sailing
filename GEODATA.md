@@ -118,3 +118,16 @@ En Rodas y las laderas adyacentes al puente se lee una vez la parte local del mo
 [Recorte puente, PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). Los [49 centros seleccionados](src/rafts.ts) son lecturas visuales de las manchas visibles a 4 m/píxel. Origen del recorte en E 526300, N 4683600 m. Transformación afín local con centro (422,8, 437,5), orientada como el marco del puente. La selección es parcial y está sujeta al año de vuelo, la incertidumbre de lectura y el movimiento de los fondeos. Los tamaños, orientaciones, calles y puertas no son datos certificados. La posición visual y los discos aproximados de contacto alimentan la misma carta. Los otros polígonos de la ría siguen siendo recreaciones.
 
 En la tesela remuestreada `6-2.webp` la explanada en la costa norte ocupa aproximadamente (539,389) a (577,385) en su lado sur. Su centro de juego es X 4794, Z −5156. La nave de tres cuerpos y la cota del muelle se recrean a escala aproximada. Pendiente cotejar con fotos recientes desde el mar.
+
+## Frentes portuarios a 8 m · 0.5
+
+[Derivación en Actions](https://github.com/victor-cordoba/rias-sailing/actions/runs/50888366904). El MDT05 de Work (5 m) se reproyecta en [harbours.py](scripts/geo/harbours.py) con el mismo origen y ejes que la malla general. Tras la extracción verificada del paquete, ejecutar `python3 scripts/geo/harbours.py "$RIA" output/harbours.b64`. El archivo contiene dos líneas Base64 con una malla VIG1 cada una. Se verifican al descomprimir. El conjunto ocupa 25 026 bytes de texto, SHA-256 `fe8bd919569e7e1e2a6fdb181199b7166a77c4c077ce2d8af6ce66fec723cbaa`. Datos CC BY 4.0 de IGN y Xunta, atribución en [FUENTES](public/FUENTES.txt).
+
+| Zona | Extremos locales X, Z | Vértices | Gzip |
+| --- | --- | --- | --- |
+| Vigo, desde Pesqueiro a Guixar | (−1152, −896) a (2048, 1152) | 401 × 257 | 12 781 bytes |
+| Cangas y Rodeira | (−5248, −2304) a (−2944, −1152) | 289 × 145 | 5 983 bytes |
+
+La altura y las colisiones usan siempre la mejor resolución. En el render de proximidad se eliminan los triángulos base dentro de cada recorte y se dibuja la malla fina con las mismas UV. En la franja de 64 m donde se unen, se interpola la altura con la del triángulo base hasta coincidir en el borde. A distancia se conserva el nivel de 64 o 128 m. No se deriva profundidad de los faldones. La ortofoto de detalle sigue siendo la existente y su máscara puede diferir del nuevo contorno.
+
+Lectura aproximada de [los recortes PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). En Vigo se añadieron las filas interiores de pantalanes en torno a los píxeles (351,364), (360,360), (370,354) y la alineación de los apoyos de Trasatlánticos de (375,318) a (403,296). En Cangas la tesela 4-3 empieza en X −5632, Z −2560 a 4 m/píxel. La explanada blanca ocupa aproximadamente (184,269) a (224,309). Los volúmenes de la lonja, las viviendas y el uso de cada edificio son interpretaciones. El arenal de Rodeira se calcula de X −4100 a −3140 buscando la primera tierra desde la ría. La coloración de orilla es ilustrativa.

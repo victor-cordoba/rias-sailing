@@ -2,21 +2,37 @@ import {coach} from './assistance.ts'
 import {rande,starts} from './navigation.ts'
 import {rad,signed,type Input,type State} from './sim.ts'
 
-// A single, rehearsed game itinerary in prescribed simulated wind.
+// Rehearsed game itineraries in prescribed simulated wind.
 // It never routes to arbitrary user marks or claims real-world clearance.
 const site=(name:string)=>starts.find(p=>p.name===name)!
 export const departure=site('San Simón')
 export const breeze={from:345,wind:12}
-export const passage=[
-  {name:'Vano de Rande',x:rande.x,z:rande.z},
-  {...site('Puente de Rande'),name:'Salida de Rande'},
-  {...site('Vigo · Náutico'),name:'Náutico de Vigo'},
-  {...site('Cíes · Rodas'),name:'Rodas'}
+type Waypoint={x:number,z:number,name:string,card:string,stop?:boolean}
+export type Tour={start:typeof departure,wind:typeof breeze,legs:Waypoint[]}
+export const passage:Waypoint[]=[
+  {name:'Vano de Rande',card:'Rande',x:rande.x,z:rande.z},
+  {...site('Puente de Rande'),name:'Salida de Rande',card:'Rande'},
+  {...site('Vigo · Náutico'),name:'Náutico de Vigo',card:'Vigo'},
+  {...site('Cíes · Rodas'),name:'Rodas',card:'Rodas'}
 ]
 
-export function createGuide(){
+export const islands:Tour={start:departure,wind:breeze,legs:passage}
+export const crossing:Tour={
+  start:site('Vigo · Náutico'),
+  wind:{from:32,wind:12},
+  legs:[
+    {name:'Ría · Cangas',card:'Cangas',x:-4320,z:-1090},
+    {...site('Cangas'),card:'Cangas',stop:true},
+    {name:'Sur del dique',card:'Dique',x:-4420,z:-930},
+    {...site('Vigo · Náutico'),name:'Náutico de Vigo',card:'Vigo'}
+  ]
+}
+
+export function createGuide(tour=islands){
+  const passage=tour.legs
   let index=0
   return {
+    tour,
     get leg(){return index},
     get target(){return passage[index]},
     get done(){return index===passage.length},
@@ -32,7 +48,10 @@ export function createGuide(){
     },
     check(s:State){
       const goal=passage[index]
-      if(goal&&Math.hypot(goal.x-s.x,goal.z-s.z)<=5)index++
+      if(goal&&Math.hypot(goal.x-s.x,goal.z-s.z)<=5){
+        index++
+        return goal
+      }
     }
   }
 }

@@ -49,3 +49,7 @@ Revisar los tres grupos de Prueba de mar, incluidos los PNG de travesía y los c
 ## Bosques y relieve
 
 El arbolado de Rodas y Rande usa el color de la ortofoto como indicio. No atribuir al IGN ubicaciones, alturas ni especies simuladas. Conservar los claros del arenal, la carretera y el vano. Probar que los grupos solo se activan sobre los mismos triángulos usados para plantar la vegetación. Comparar los prismáticos y la aproximación con la [prueba anterior](https://github.com/victor-cordoba/rias-sailing/actions/runs/50878384315).
+
+## Puertos y escala de Cangas
+
+Comprobar la [PR #7](https://github.com/victor-cordoba/rias-sailing/pull/7) y el control de Hostinger correspondiente antes de retomar. El paseo de Vigo a Cangas y vuelta comparte simulación con San Simón. La pausa frente al dique conserva el reloj, la velocidad, la posición y la derrota. Probar en dist con [crossing.mjs](scripts/crossing.mjs) además de las otras tres suites. No convertir las referencias de prismáticos en marcas de navegación. La malla local de 8 m sustituye los triángulos de 32 m al acercarse. Preservar [height-field.ts](src/height-field.ts) como fuente de alturas compartida y verificar la continuidad en el borde de cada recorte.

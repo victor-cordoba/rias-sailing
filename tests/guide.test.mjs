@@ -62,3 +62,29 @@ test('El tablero afecta al agua en la dirección del sol y se refleja según la 
   assert.equal(bridgeLight(up,1)(east,z,west,0),1)
   assert.equal(bridgeLight(up,1)(0,0,west,1),1)
 })
+
+import {crossing} from '../src/guide.ts'
+import {landmarks,sightline} from '../src/landmarks.ts'
+test('Cangas · escala única, navegación de vuelta y rumbo inicial independiente de la escuela',()=>{
+  const pilot=createGuide(crossing)
+  assert.equal(crossing.start.name,'Vigo · Náutico')
+  assert.equal(crossing.wind.from,32)
+  const stopped=[]
+  for(const p of crossing.legs){
+    const reached=pilot.check({...start(),x:p.x,z:p.z})
+    if(reached?.stop)stopped.push(reached.name)
+    assert.equal(pilot.check({...start(),x:p.x,z:p.z}),undefined)
+  }
+  assert.deepEqual(stopped,['Cangas'])
+  assert.ok(pilot.done)
+  assert.equal(crossing.legs.at(-1).card,'Vigo')
+  assert.equal(createGuide().tour.start.name,'San Simón')
+})
+
+test('La demora se mide desde el ojo y no gira con el casco',()=>{
+  const eye={x:150,y:2.1,z:-60}
+  const a=sightline(eye,landmarks[0])
+  assert.ok(a.bearing>149&&a.bearing<151&&a.pitch>0)
+  assert.equal(sightline(eye,{...landmarks[0],x:150,z:-100}).bearing,0)
+  assert.equal(sightline(eye,{...landmarks[0],x:151,z:-60}).bearing,90)
+})

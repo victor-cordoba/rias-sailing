@@ -14,6 +14,12 @@
 
 **Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
+## Ida y vuelta entre los puertos
+
+Elige **Viento y ajustes → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona el dique, la lonja o Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
+
+Pulsa **Seguir** para regresar a Vigo con el mismo barco. Puedes tomar la caña en cualquier momento. La escala pausa la navegación frente al dique, sin amarrar. Desde Vigo prueba los prismáticos sobre el club, la Estación Marítima y A Laxe. Las referencias de observación pueden estar en tierra. No son destinos del piloto.
+
 ## Paseo guiado de San Simón a Cíes
 
 Abre **Viento y ajustes → Paseo · San Simón → Cíes**. Empiezas una partida nueva con 12 nudos del 345°. El piloto mueve la caña y la escota, pasa bajo Rande, se aproxima al Náutico de Vigo y deja el juego en pausa al alcanzar Rodas. **Seguir** te permite explorar desde ahí.

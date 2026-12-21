@@ -6,8 +6,8 @@ Con Node 24 ejecutar `npm ci` y `npm run check`. Usar el [procedimiento de CI](.
 
 | Salida | X, Z | Dirección | Comparación |
 | --- | --- | --- | --- |
-| Vigo · Náutico | 150, −60 | 158° | Grúas, muros, pasarela, edificio de A Laxe y altura del frente urbano |
-| Cangas | −4544, −1216 | 355° | Abrigo, pantalanes, casas y pendiente del monte |
+| Vigo · Náutico | 150, −60 | 151° | Grúas, muros, pasarela, edificio de A Laxe y altura del frente urbano |
+| Cangas | −4544, −1450 | 352° | Abrigo, pantalanes, casas y pendiente del monte |
 | Puente de Rande | 4953, −5000 | 95° | Vano, tirantes, silueta de los pilonos y gálibo aparente |
 | Cíes · Rodas | −14016, 2368 | 280° | Cordón de arena, vegetación, color del agua y separación de los promontorios |
 | San Simón | 7296, −6912 | 218° | Puente desde el interior y continuidad de las dos orillas |
@@ -65,3 +65,11 @@ Los grupos de Actions son **mandos**, **tableta** y **travesia**. Los dos primer
 En [las vistas anteriores](https://github.com/victor-cordoba/rias-sailing/actions/runs/50878384315) con prismáticos en Cíes se distinguen líneas de troncos con copas esféricas. En la foto 48695675 se ven manchas densas, huecos irregulares y árboles bajos en el borde de la playa. En 52986598 se ve la vegetación continua de las márgenes del puente. Contrastar las nuevas capturas de llegada, aproximación, salida y lente-3 con esos encuadres. Vigilar textura recortada, contacto con la arena y el salto de detalle a 4,6 km del centro de la tesela. La prueba de viaje cuenta las instancias activas en las dos zonas y su desactivación en Vigo. Queda medir el coste en Safari real y suavizar los cambios de vegetación lejana.
 
 [Comparación de la versión publicada con el primer ensayo de vegetación](docs/revisiones/0.4.0/). En c67055a había 33 754 grupos activos en el vano y una ladera de color demasiado uniforme. Se redujo la densidad en tierra firme y se introdujo variación espacial en altura y color. El contador de rendimiento ahora se reinicia antes de cada renderizado para no sumar muestras entre ciclos de animación. Revisar el nuevo encuadre **bateas** a 1070 m del centro de Rande antes de la aproximación. Se amplían a ocho las vistas del paseo.
+
+## Vigo ⇄ Cangas · 0.5.0
+
+[Primera prueba del relieve](https://github.com/victor-cordoba/rias-sailing/actions/runs/50888934284) y [resultados de integración](https://github.com/victor-cordoba/rias-sailing/pull/7). En 1194 × 834 el Náutico queda tras el mástil en vez de en el margen, y la salida de Cangas encuadra el dique a menor distancia. En 390 × 844 el club queda detrás de un duque de alba. Usar los prismáticos para comprobarlo en movimiento. La franja de agua ante las casas seguía demasiado luminosa. Se incorporó una aproximación angular al reflejo que se desactiva en Ahorro.
+
+Comparar con las huellas PNOA de ambos puertos y con [A Laxe](https://commons.wikimedia.org/?curid=186230568) para el volumen acristalado y la pasarela. La toma es terrestre. [La escollera de Cangas](https://commons.wikimedia.org/?curid=19257617) muestra más variación en el perfil y la piedra que el modelo. Faltan fotografías calibradas desde el agua, detalle de fachadas y contraste de cotas.
+
+El trabajo puertos ejecuta [crossing.mjs](scripts/crossing.mjs) sobre dist con pantalla táctil horizontal. Comprobar selección de referencias, liberación de la mirada, carta, escala y retorno sin reinicio. Revisar también la legibilidad del selector en vertical, los mandos de caña y mayor y la travesía larga. Las imágenes de Chrome no certifican Safari ni GPU física.
