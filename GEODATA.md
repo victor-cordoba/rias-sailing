@@ -181,3 +181,9 @@ La proyección de la [carta](src/chart-view.ts) conserva el norte arriba. El eje
 ## Cantil exterior del Lago dos Nenos
 
 En la malla de 8 m, 280 cortes separados 4 m en Z, del 1560 al 2676, buscan la primera tierra desde X −15100 hacia el este. Se refina el cruce por interpolación a 0,5 m. Esto no mejora la precisión del dato de origen. Los saltos de 18 m o más separan las bandas. Punto de observación (−15090, 2420) y visual al afloramiento (−14912, 2368), a unos 185 m. Se usa la misma altura que en la carta y los contactos. Granito, anchura y fase de las crestas son visuales. No representan rocas navegables, sondas ni observaciones de oleaje.
+
+## Nosa Señora y Carracido
+
+En la ortofoto PNOA de la tesela 1-4 se aprecia el arenal al este y el camino de Carracido al oeste. En el recorte de control `faro`, X = −15760 + 2u, Z = 2836 + 2v. Desde (548, 249) a (576, 262) se estima un eje de 61,7 m, de (−14664, 3334) a (−14608, 3360). El ancho de 4,5 m y la coronación son aproximaciones. El eje cruza dos pequeñas discontinuidades en la máscara. Se añaden contactos continuos independientes de la altura.
+
+Los 35 perfiles del arenal van de X −14408 a −14272 cada 4 m. Se busca la costa desde Z 3170 hacia el norte. El recorte de control termina a X −14320. La tesela completa y la interpolación del MDT orientan el extremo oriental. Sin sondeos ni datos de hábitat. La salida (−14300, 3376) mira hacia el norte. La posición del Faro da Porta sigue pendiente de verificación.

@@ -130,7 +130,7 @@ async function check(width, height, built = false) {
     await ui('chart-plus').click()
     await ui('chart-close').click()
     if(width===1194){
-      for(const i of [1,2,3,4,6,7,8,9,5]){
+      for(const i of [1,2,3,4,6,7,8,9,10,5]){
         await page.locator('summary').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
@@ -139,6 +139,24 @@ async function check(width, height, built = false) {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         await capture('zona-'+i)
         if([2,3,5].includes(i))await throughLens('lente-'+i)
+        if(i===10){
+          await ui('pause').tap()
+          await ui('glass').tap()
+          for(const [value,name,lo,hi] of [['20','nosa',349,359],['21','peirao-carracido',268,278]]){
+            await ui('landmark').selectOption(value)
+            await page.waitForFunction(([lo,hi])=>{
+              const a=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
+              return a&&Number(a[1])>=lo&&Number(a[1])<=hi
+            },[lo,hi])
+            assert.equal(await ui('behind-land').isVisible(),false)
+            await capture(name)
+          }
+          await ui('chart-toggle').tap()
+          assert.match(await ui('chart-target').textContent(),/Vista · Peirao de Carracido/)
+          await capture('carta-carracido')
+          await ui('chart-close').tap()
+          await ui('glass').tap()
+        }
         if(i===9){
           await ui('glass').tap()
           await ui('landmark').selectOption('19')

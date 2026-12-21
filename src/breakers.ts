@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {stoneMap} from './granite.ts'
 import {foamTexture} from './spindrift.ts'
 import {noise} from './noise.ts'
 
@@ -80,7 +81,7 @@ function surfZone(scene:T.Scene,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:s
   const group=new T.Group()
   group.name=name+' · acantilado atlántico'
   const mesh=new T.InstancedMesh(new T.DodecahedronGeometry(.55),
-    new T.MeshStandardMaterial({roughness:.94}),rocks.length)
+    new T.MeshStandardMaterial({roughness:.94,map:stoneMap()}),rocks.length)
   const obj=new T.Object3D(),stone=new T.Color()
   rocks.forEach(({x,y,z,r,tilt,tint},i)=>{
     obj.position.set(x,y-r*.44,z)

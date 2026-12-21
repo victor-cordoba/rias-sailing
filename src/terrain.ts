@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
 import type {Photo} from './chart-view'
+import {stoneMap} from './granite'
 import {noise} from './noise'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
@@ -65,6 +66,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
       if(p.x0===-15872){
         const x=pos[3*k],z=pos[3*k+2],y=p.surface[k]
         const sand=y<7&&((x> -14468&&x< -14174&&z>1920&&z<2920)||
+          (x> -14408&&x< -14272&&z>3070&&z<3140)||
           (x> -14705&&x< -14390&&Math.abs(z-x-19244)<70))
         // A dark wet fringe and olive cover above the lagoon. Keep the
         // exposed granite of steeper facets and the open beach lighter.
@@ -75,7 +77,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
         // Preserve the orthophoto but shade gullies and exposed ridges
         // on Illa do Faro. Estimate curvature in the actual height grid.
         let granite=1
-        if(x< -14600&&z>2670&&z<3770&&y>0&&fade>0){
+        if(x< -14600&&z>1560&&z<3770&&y>0&&fade>0){
           const aspect=T.MathUtils.smoothstep(slope,.035,.22)
           const neighbours=(p.surface[k-1]+p.surface[k+1]+p.surface[k-p.width]+p.surface[k+p.width])*.25
           const ridge=Math.tanh((y-neighbours)*.4)
@@ -98,6 +100,24 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
     }
     g.setAttribute('color',new T.BufferAttribute(tones,3))
     surface.vertexColors=true
+    if(p.x0===-15872){
+      // A second set of UVs is independent of both atlas and detail UVs.
+      // Include elevation in the projection to avoid vertical smearing.
+      const veins=new Float32Array(p.surface.length*2)
+      for(let k=0;k<p.surface.length;k++){
+        const x=pos[3*k],y=p.surface[k],z=pos[3*k+2]
+        veins[2*k]=(x+.63*y+.31*z)/31
+        veins[2*k+1]=(z-.84*y-.15*x)/23
+      }
+      g.setAttribute('uv1',new T.BufferAttribute(veins,2))
+      const grain=stoneMap().clone()
+      grain.channel=1
+      grain.needsUpdate=true
+      surface.aoMap=grain
+      surface.aoMapIntensity=.72
+      surface.bumpMap=grain
+      surface.bumpScale=.38
+    }
   }
   const mesh=new T.Mesh(g,surface)
   mesh.name='MDT05 · '+p.x0+' '+p.z0+' · 8 m'

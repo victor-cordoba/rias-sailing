@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises'
 import {buildFerry} from '../../src/ferry.ts'
 import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
+import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
 import {contact,starts} from '../../src/navigation.ts'
 import {atlantic,beyondRodas,homeward,beyondFaro,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
@@ -61,6 +62,16 @@ for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
   assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en la defensa del Lago')
 }
+const cove=starts.find(p=>p.name==='Nosa Señora · Cala')
+assert.equal(contact({...start(),...cove},height,portObstacles),'')
+for(let i=0;i<=40;i++){
+  const p=pierPoint(i/40)
+  assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en Carracido')
+}
+const bow={...start(),x:-14638,z:3351,heading:0}
+assert.equal(contact(bow,height,[]),'','Proa fuera del agua')
+assert.equal(contact(bow,height,portObstacles),'Colisión','Sin contacto en la cara de Carracido')
+assert.equal(contact({...bow,z:3358},height,portObstacles),'','Carracido ocupa la ensenada')
 const cliff=starts.find(p=>p.name==='Cantil · Oeste do Lago')
 assert.equal(contact({...start(),...cliff},height,portObstacles),'')
 const lagoon=starts.find(p=>p.name==='Lago dos Nenos · Oeste')
