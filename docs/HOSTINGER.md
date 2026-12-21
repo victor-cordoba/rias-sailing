@@ -5,7 +5,7 @@
 ## 1. Conexión inicial en hPanel
 
 1. Abre [Sitios web](https://hpanel.hostinger.com/websites). En el plan **Cloud Startup** pulsa **Añadir sitio web → Tengo un sitio → Desplegar desde Git**. En otras versiones del panel puede aparecer como **Crear sitio → Web App → Importar tu repositorio Git**.
-2. Usa un sitio independiente. El subdominio propuesto es `sailing.victorcordoba.com` si está libre. También puedes elegir un dominio temporal de Hostinger para probar antes de enlazar el definitivo. Un dominio temporal puede ser accesible públicamente. No selecciones la raíz de la web personal ni la de Learn. Si hay un registro DNS o un sitio existente, comprueba su función antes de cambiarlo.
+2. Usa un sitio independiente. El destino de producción elegido es `sailing.victorcordoba.com`. Comprueba el sitio y los registros DNS en hPanel antes de vincularlo. La existencia de esta guía no confirma que el dominio o el despliegue estén activos. No selecciones la raíz de la web personal ni la de Learn. Si hay un registro DNS o un sitio existente, comprueba su función antes de cambiarlo.
 3. Selecciona **GitHub**. Si ya está asociado, continúa con esa conexión y busca `victor-cordoba/rias-sailing`. Si falta, comprueba los permisos de la instalación de Hostinger en GitHub. Concede acceso solo al repositorio necesario cuando sea posible, conservando las selecciones anteriores que sostienen otras aplicaciones. Un plan tiene una sola cuenta de GitHub vinculada a la vez. Evita desconectarla.
 4. Elige la variante de aplicación web con compilación de **Vite**. Si la interfaz ofrece una conexión Git clásica que copia archivos a PHP/HTML sin compilar, vuelve al flujo de Web App. Subir los fuentes de TypeScript al directorio público no produce una web compilada.
 5. Revisa los ajustes siguientes y pulsa **Desplegar** una vez confirmado el destino. Si aparece la opción de despliegue automático, déjala activa para `main`. La importación Git nativa configura la sincronización. No hace falta crear otro webhook, una clave SFTP o un flujo de GitHub Actions para la misma web.
@@ -39,10 +39,12 @@ npm run preview
 
 La previsualización de producción local usa el puerto 4173. `npm run check` ejecuta la misma validación y generación de archivos. El contenido de `dist` se regenera en cada compilación y queda excluido de Git.
 
+El flujo de GitHub Actions `Prueba de mar` comprueba las solicitudes de cambios. La publicación automática de `main` corresponde a la integración Git nativa de Hostinger. Mantén ambos procesos independientes.
+
 ## 3. Comprobar la primera publicación desde el iPad
 
 - En hPanel comprueba que el último despliegue indica la rama y el commit esperados. Abre el registro y busca «Compilación estática verificada» con la huella.
-- Abre la URL HTTPS de la web y después la misma URL seguida de `/version.json`. El valor de `build` debe coincidir con el del registro. Comprueba que el navegador recibe JavaScript en lugar de una respuesta HTML de error.
+- Abre `https://sailing.victorcordoba.com/` y después `https://sailing.victorcordoba.com/version.json`. El valor de `build` debe coincidir con el del registro. Comprueba que el navegador recibe JavaScript en lugar de una respuesta HTML de error.
 - En el juego comprueba la aparición del mar, el velero y los nudos. Abre **Viento y ajustes** para ver el backend activo. Prueba la caña, la mayor, el cambio de cámara, la pausa y el reinicio. Repite en Safari real. La prueba automatizada en Chromium con WebGL 2 cubre solo una parte.
 - Haz la primera prueba de actualización con una mejora real en una rama. Abre una pull request hacia `main`. En aplicaciones compatibles, Hostinger deja la URL de prueba en la solicitud o en **Despliegues → Solicitudes de cambios abiertas**. Trata el enlace temporal como compartible. La vista desaparece al cerrar o fusionar la solicitud.
 - Al fusionar, confirma que aparece el nuevo despliegue en hPanel sin subir un ZIP ni pulsar de nuevo «Desplegar». Contrasta el commit y el cambio visible en Safari. Cualquier push directo a `main` también activa el proceso. El chat de Codex, por sí solo, no publica cambios.
