@@ -31,25 +31,17 @@ jobs:
           echo "WORK_ROOT=$root" >> "$GITHUB_ENV"
           cat "$RUNNER_TEMP/report.json"
           find "$root" -type f -printf '%s %P\n'
-      - name: Revisar fuentes de Work y licencias públicas
+      - name: Derivar terreno y ortofotos
         run: |
-          command -v pdftotext || sudo apt-get install -y poppler-utils
-          cd "$WORK_ROOT/Ria-de-Vigo"
-          sha256sum -c SHA256SUMS
-          python3 probar-fuentes.py || echo "Revisar las consultas fallidas sin bloquear los derivados locales"
-          curl --max-time 15 -fsS https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf -o "$RUNNER_TEMP/ign.pdf" && pdftotext "$RUNNER_TEMP/ign.pdf" - | head -n 95 || true
-      - name: Fuentes para la comparativa
-        run: python3 scripts/geo/research.py
-      - name: Revisión de encuadre de las orillas
+          python3 -m pip install rasterio numpy pillow
+          (cd "$WORK_ROOT/Ria-de-Vigo" && sha256sum -c SHA256SUMS)
+          python3 scripts/geo/fuse.py "$WORK_ROOT/Ria-de-Vigo" output
+          sha256sum output/*
+          du -ah output
+          python3 scripts/geo/verify.py output/vigo.b64
+      - name: Exportación temporal de derivados
+        if: always()
         run: |
-          python3 -m pip install pillow
-          python3 - <<'PY'
-          from PIL import Image
-          import os,io,base64
-          im=Image.open(os.environ['WORK_ROOT']+'/Ria-de-Vigo/vigo-cangas-rande.jpg')
-          for n,box in [('puente',(2575,100,3475,1000)),('vigo',(1280,1480,2130,2130)),('cangas',(170,970,1050,1580))]:
-              dest=io.BytesIO()
-              im.crop(box).save(dest,'JPEG',quality=85)
-              s=base64.b64encode(dest.getvalue()).decode()
-              for i in range(0,len(s),1500):print('SECTOR',n,s[i:i+1500])
-          PY
+          for file in output/*; do
+            base64 -w 1500 "$file" | sed "s|^|DERIVADO $(basename "$file") |"
+          done

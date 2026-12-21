@@ -1,6 +1,8 @@
 # Hoja de ruta · Conquista las Rías Baixas
 
-La prioridad es reconocer y navegar toda la ría de Vigo. Cada etapa conserva la escuela de vela, las partidas libres y los controles táctiles. Se publica un avance jugable por PR cuando supera los controles de AGENTS.md. Las tareas futuras de esta página no indican funciones disponibles.
+[Backlog, dependencias, limitaciones y pruebas por prioridad](docs/BACKLOG.md) · [Referentes](docs/REFERENCIAS-SIMULADORES.md)
+
+Paseo simplificará el gobierno y automatizará el trimado. Escuela conservará los ejercicios con ayudas graduables. Simulación dará control completo de la misma física. La prioridad es reconocer y navegar toda la ría de Vigo. Cada etapa conserva la escuela de vela, las partidas libres y los controles táctiles. Se publica un avance jugable por PR cuando supera los controles de AGENTS.md. Las tareas futuras de esta página no indican funciones disponibles.
 
 ## 1 · Vigo, Cangas, Rande y horizonte de las Cíes
 
