@@ -43,3 +43,18 @@ test('proa al viento suma el avance al viento aparente',()=>{
   assert.ok(Math.abs(a.speed/knot-16)<1e-8)
   assert.equal(a.angle,0)
 })
+
+test('la calma y la cancelación por popa dan aparente nulo sin banda',()=>{
+  const zero={angle:0,speed:0}
+  assert.deepEqual(apparent({...start(),speed:0},{...defaults(),wind:0}),zero)
+  assert.deepEqual(apparent({...start(),heading:195,speed:12*knot},defaults()),zero)
+})
+
+test('con la mayor al viento no hay empuje ni escora desde reposo',()=>{
+  for(const sheet of [60,88]){
+    const s=run({sheet},{speed:0,heading:315,boom:-60})
+    assert.equal(s.speed,0)
+    assert.equal(s.heel,0)
+  }
+  assert.ok(run({sheet:25},{speed:0,heading:315,boom:-60}).speed>0)
+})

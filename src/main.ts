@@ -1,13 +1,13 @@
 import {exercise,approach} from './mission'
 import {loadRatio} from './sim'
 
-function drag(id:string,move:(x:number,y:number)=>void,end=()=>{}){
+function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{}){
   const el=document.getElementById(id)!
   let owner:number|undefined
   const track=(e:PointerEvent)=>{
     if(owner!==e.pointerId)return
     const r=el.getBoundingClientRect()
-    move(e.clientX-r.left-r.width/2,(e.clientY-r.top)/r.height)
+    move(e.clientX-r.left-r.width/2,(e.clientY-r.top)/r.height,r.height)
   }
   el.onpointerdown=e=>{
     if(owner!==undefined)return
@@ -53,7 +53,7 @@ async function launch(){
   const steer=(n:number)=>{get('tiller').value=String(n);sync()}
   const center=()=>steer(0)
   for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])get('tiller').addEventListener(event,center)
-  const releaseHelm=drag('arc',(x,y)=>steer(Math.round(100*Math.atan2(x,Math.max(1,(.9-y)*86))/.76)),center)
+  const releaseHelm=drag('arc',(x,y,h)=>steer(Math.round(100*Math.atan2(x,Math.max(1,(.9-y)*h-8))/.76)),center)
   const releaseSheet=drag('rope',(_,y)=>{
     get('sheet').value=String(Math.round((.9-y)*110))
     sync()
@@ -102,7 +102,7 @@ async function launch(){
     draw(s,c.tiller,onboard,score.mode==='buoy',loadRatio(s,c))
     if(now-lastUi>100){
       const a=apparent(s,c)
-      get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+Math.round(Math.abs(a.angle))+'° '+(a.angle>0?'Estr.':'Bab.')
+      get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
       get('goal').textContent=score.mode==='buoy'

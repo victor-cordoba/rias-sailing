@@ -20,7 +20,7 @@ export function closest(a:Point,b:Point){
 
 export function exercise(mode:'buoy'|'tack'){
   let previous=start(), wind=15, strength=12
-  let side=0,entry=0,minimum=0,crossed=false
+  let side=0,entry=0,minimum=0,crossed=false,stableSince=-1
   const score={mode,best:100,done:false,hint:'Gana velocidad y lleva la caña a babor'}
   function update(s:State,c:Input){
     if(mode==='buoy'){
@@ -52,12 +52,18 @@ export function exercise(mode:'buoy'|'tack'){
         if(side*angle>2){
           side=0
           crossed=false
-        }else if(side*angle < -40 && side*s.boom>2 && side*s.heel>1
-          && minimum<entry*.92 && s.speed>minimum+.25 && s.speed>entry*.7){
-          score.done=true
         }
       }
-      score.hint=crossed?'Centra al través y recupera velocidad':
+      const recovered=crossed && side*angle < -40 && side*s.boom>2 && side*s.heel>1
+        && minimum<entry*.92 && s.speed>minimum+.25 && s.speed>entry*.7
+      // Require a full second on the new tack with the helm near centre.
+      if(recovered && Math.abs(s.yaw)<2 && Math.abs(c.tiller)<.15){
+        if(stableSince<0)stableSince=s.time
+        score.done=s.time-stableSince>=1
+      }else{
+        stableSince=-1
+      }
+      score.hint=crossed?'Centra al través y mantén el rumbo':
         'Gana velocidad · Caña a '+(angle>=0?'babor':'estribor')
     }
     previous={...s}

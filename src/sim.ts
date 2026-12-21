@@ -10,18 +10,33 @@ export function apparent(s:State,c:Input){
   const angle = signed(c.from-s.heading)*rad
   const forward = c.wind*knot*Math.cos(angle)+s.speed
   const side = c.wind*knot*Math.sin(angle)
-  return {angle:Math.atan2(side,forward)/rad, speed:Math.hypot(forward,side)}
+  const speed=Math.hypot(forward,side)
+  // At cancellation atan2 can report a spurious side from sin(±π).
+  if(speed<1e-6)return {angle:0,speed:0}
+  return {angle:Math.atan2(side,forward)/rad,speed}
 }
 const ease = (a:number,b:number,dt:number,tau:number)=>a+(b-a)*(1-Math.exp(-dt/tau))
+// Envelope shared by the trim polar and the relative sheet load.
+// With the boom freely following the wind there is no drive.
+function sailContact(s:State,c:Input,awa:number){
+  const incidence=Math.max(0,awa-c.sheet)
+  const taut=Math.max(0,1-Math.abs(Math.abs(s.boom)-c.sheet)/6)
+  return {incidence,taut}
+}
+
 export function step(s:State,c:Input,dt:number){
   const aw = apparent(s,c)
   const twa = Math.abs(signed(c.from-s.heading))
   const awa = Math.abs(aw.angle)
   // Toy polar and trim loss, to be replaced with calibrated foil forces.
   const drive = Math.min(1,Math.max(0,(twa-34)/19))
-  const trim = Math.exp(-(((c.sheet-awa*.48)/31)**2))
+  const {incidence,taut}=sailContact(s,c,awa)
+  const fill = taut*Math.min(1,incidence/6)
+  const trim = fill*Math.exp(-(((c.sheet-awa*.48)/31)**2))
   const target = knot*Math.min(8,c.wind*(.36+.19*Math.sin(twa*rad)))*drive*trim
-  s.speed=ease(s.speed,target*(1-.08*c.tiller**2),dt,5)
+  // Synthetic coast-down and acceleration time constants, in seconds.
+  const desired=target*(1-.08*c.tiller**2)
+  s.speed=ease(s.speed,desired,dt,desired<s.speed?5.5:5)
   s.yaw=ease(s.yaw,-c.tiller*Math.min(24,s.speed*6),dt,.48)
   s.heading=wrap(s.heading+s.yaw*dt)
   s.heel=ease(s.heel,-Math.sin(aw.angle*rad)*drive*trim*Math.min(28,aw.speed**2*.29),dt,1.2)
@@ -35,8 +50,7 @@ export function step(s:State,c:Input,dt:number){
 // Relative sheet load, not a calibrated force. A slack line carries no load.
 export function loadRatio(s:State,c:Input){
   const a=apparent(s,c)
-  const incidence=Math.max(0,Math.abs(a.angle)-c.sheet)
-  const taut=Math.max(0,1-Math.abs(Math.abs(s.boom)-c.sheet)/6)
+  const {incidence,taut}=sailContact(s,c,Math.abs(a.angle))
   return Math.min(1,taut*Math.sin(incidence*rad)*(a.speed/(16*knot))**2)
 }
 

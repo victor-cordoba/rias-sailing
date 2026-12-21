@@ -23,7 +23,7 @@ details[open]{z-index:4;max-height:65dvh;overflow:auto;background:#092837}
 #lesson button[aria-pressed=true]{color:white;box-shadow:inset 0 -2px #ffb052;border-radius:0}
 #goal{margin:6px 5px 0}
 #reset{font-size:20px}
-#arc{height:86px;touch-action:none;cursor:grab;position:relative;background:radial-gradient(circle at 50% 90%,transparent 61px,#ffffff59 62px,transparent 64px)}
+#arc{height:86px;touch-action:none;cursor:grab;position:relative;background:radial-gradient(circle at 50% calc(90% - 8px),transparent 53px,#ffffff59 54px,transparent 55px)}
 #lever{position:absolute;bottom:10%;left:calc(50% - 8px);height:70px;width:16px;border-radius:10px;background:linear-gradient(90deg,#ad6327,#ffca84,#bf7634);transform-origin:50% calc(100% - 8px)}
 #lever:after{content:'';position:absolute;bottom:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#ddd}
 #rope{height:78px;touch-action:none;cursor:ns-resize;position:relative;background:linear-gradient(90deg,transparent calc(50% - 4px),#edcd90 0 49%,#b68f5e 51% calc(50% + 4px),transparent 0)}
@@ -37,6 +37,21 @@ section{background:#082735ea}
 @media(max-width:840px){#lesson{top:calc(max(18px,env(safe-area-inset-top)) + 98px);font-size:12px}details{top:calc(100% + 103px);padding:12px}details[open]{max-height:47dvh}}
 @media(max-width:375px){#lesson{top:154px}}
 @media(max-height:520px){#arc,#rope{display:none}header>div:first-child{display:none}#lesson{top:72px}#hud{order:0;width:auto}details{top:52px}footer{bottom:6px}section{padding:6px 12px;width:32%}}
+header>div:first-child{background:#fff8e5dd;border-radius:12px;padding:6px 10px}
+#hud{background:#092637df}
+footer::before{background:#092637d9;border-radius:6px;padding:3px 6px}
+@media(max-width:500px){header>div:first-child{padding:5px 6px}b{font-size:16px}header>div:first-child small{font-size:8px}}
+@media(max-height:520px) and (min-width:650px){
+  header,footer{left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right))}
+  #arc,#rope{display:block;height:58px}
+  #arc{background:radial-gradient(circle at 50% calc(90% - 8px),transparent 35px,#ffffff59 36px,transparent 37px)}
+  #lever{height:46px}
+  section{width:clamp(178px,24%,240px)}
+  section input{height:20px}
+  #lesson{top:66px;padding:1px 7px 5px;font-size:11px}
+  #goal{margin:1px 5px}
+  details[open]{max-height:69dvh}
+}
 </style></head><body>
 <header><div><b>O Capitán do Carallo</b><small>Conquista las Rías Baixas</small></div><div id="hud"></div><div><button id="view">A bordo</button> <button id="pause">Pausa</button></div>
 <details><summary>Viento y ajustes</summary>

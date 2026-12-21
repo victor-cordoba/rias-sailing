@@ -86,7 +86,7 @@ Desde Safari abre la vista HTTPS de la rama que se indique en la PR o en el chat
 
 [**Investigación y diseño**](docs/investigacion/README.md) · [**Abrir en Codex Cloud**](docs/CODEX-CLOUD.md) · [**Verificar Hostinger**](docs/HOSTINGER.md)
 
-Hostinger Cloud Startup ya está conectado a GitHub y sirve [sailing.victorcordoba.com](https://sailing.victorcordoba.com/). Al integrar en `main`, Hostinger ejecuta `npm run build` con Node 24 y publica `dist`. La integración requiere autorización del propietario. GitHub Actions valida las propuestas y contrasta el resultado publicado por HTTPS.
+Hostinger Cloud Startup ya está conectado a GitHub y sirve [sailing.victorcordoba.com](https://sailing.victorcordoba.com/). Al integrar en `main`, Hostinger ejecuta `npm run build` con Node 24 y publica `dist`. El propietario autoriza integrar avances estables tras pasar las pruebas, revisar las capturas y conservar la versión anterior. GitHub Actions valida las propuestas y contrasta el resultado publicado por HTTPS.
 
 ## Stack tecnológico
 

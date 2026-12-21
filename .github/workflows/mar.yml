@@ -32,6 +32,24 @@ jobs:
             curl --retry 12 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$port/" | grep -q 'O Capitán'
           done
           node scripts/browser.mjs
+      - name: Miniaturas de revisión visual de la PR
+        if: always() && contains(github.event.pull_request.title, '[visual]')
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core'
+          import { readdir } from 'node:fs/promises'
+          const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome'})
+          const page=await browser.newPage({viewport:{width:1440,height:900}})
+          for(const f of (await readdir('.')).filter(f=>/^mar-.*\.png$/.test(f))){
+            await page.goto(new URL(f, 'file://'+process.cwd()+'/').href)
+            const [width,height]=await page.locator('img').evaluate(img=>[img.width,img.height])
+            await page.setViewportSize({width,height})
+            const cdp=await page.context().newCDPSession(page)
+            const {data}=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:60,clip:{x:0,y:0,width,height,scale:Math.min(700/width,620/height)}})
+            for(const part of data.match(/.{1,1500}/g))console.log('IMAGEN',f,part)
+          }
+          await browser.close()
+          JS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

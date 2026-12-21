@@ -11,6 +11,9 @@ export async function makeScene(){
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
+    // Leave the starting mark and the rig in frame on portrait screens.
+    // A fixed vertical FOV alone gives only 25° horizontally at 390 × 844.
+    camera.fov=Math.max(51,2*Math.atan(Math.tan(20*rad)/camera.aspect)/rad)
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
@@ -51,6 +54,28 @@ export async function makeScene(){
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
   const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
+  // The stretched grid is monotonic in X and Z. Interpolate the exact
+  // PlaneGeometry triangle beneath a floating object, including distant cells.
+  const segments=water.parameters.widthSegments, stride=segments+1
+  function cell(value:number,axis:'x'|'z'){
+    let lo=0,hi=segments
+    while(hi-lo>1){
+      const mid=(lo+hi)>>1
+      const coord=axis==='x'?pos.getX(mid):pos.getZ(mid*stride)
+      if(coord<=value)lo=mid
+      else hi=mid
+    }
+    return lo
+  }
+  function surfaceY(x:number,z:number){
+    const a=cell(z,'z')*stride+cell(x,'x'), b=a+stride, d=a+1, c=b+1
+    const u=(x-pos.getX(a))/(pos.getX(d)-pos.getX(a))
+    const v=(z-pos.getZ(a))/(pos.getZ(b)-pos.getZ(a))
+    if(u<0 || u>1 || v<0 || v>1)return undefined
+    return u+v<=1
+      ? (1-u-v)*pos.getY(a)+u*pos.getY(d)+v*pos.getY(b)
+      : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
+  }
   const sea=mesh(scene,water,0xffffff)
   sea.material.roughness=.21
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
@@ -127,8 +152,6 @@ export async function makeScene(){
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number){
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
-    marker.visible=showBuoy
-    marker.position.set(buoy.x,wave(buoy.x,buoy.z,s.time,s.chop),buoy.z)
     const port=wave(s.x+dz,s.z-dx,s.time,s.chop)
     const starboard=wave(s.x-dz,s.z+dx,s.time,s.chop)
     const roll=Math.atan2(starboard-port,2)
@@ -141,6 +164,9 @@ export async function makeScene(){
     sea.position.set(cx,0,cz)
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
+    const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
+    marker.visible=buoyY!==undefined
+    if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
     const aft=onboard?2.53:Math.max(19,12/camera.aspect),side=onboard?.76:5
     if(onboard || s.time<.1)orbit=0
     const backX=-dx*aft-dz*side,backZ=-dz*aft+dx*side

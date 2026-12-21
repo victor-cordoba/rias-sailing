@@ -84,3 +84,10 @@ test('la misma secuencia a 60 Hz da idéntica trayectoria y resultado en lotes d
   }
   for(const mode of ['buoy','tack'])assert.deepEqual(replay(1,mode),replay(2,mode))
 })
+
+test('virar sin estabilizar la salida no puntúa',()=>{
+  assert.equal(sail('tack',t=>t>=6?-1:0,40).done,false)
+  const helm=t=>t>=6 && t<26.4?-1:0
+  assert.equal(sail('tack',helm,28).done,false)
+  assert.equal(sail('tack',helm,30).done,true)
+})
