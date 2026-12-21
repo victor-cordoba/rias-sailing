@@ -36,11 +36,12 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
+  const {draw,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
   const updateChart=installChart(land,obstacles)
   const glass=get('glass'),lensBearing=get('bearing')
-  let magnified=false
+  let magnified=false,inspecting=false
   function magnify(value:boolean){
+    if(value&&inspecting)inspection(false)
     magnified=value
     glass.setAttribute('aria-pressed',String(value))
     document.body.classList.toggle('glass',value)
@@ -110,7 +111,27 @@ async function launch(){
     if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
-  get('view').onclick=()=>{magnify(false);onboard=!onboard;orient();get('view').textContent=onboard?'Exterior':'A bordo'}
+  function inspection(open:boolean){
+    inspecting=open
+    document.body.classList.toggle('inspect',open)
+    helmView(open,steer)
+    get('view').textContent=open?'Ver proa':onboard?'Exterior':'A bordo'
+    get('helm-view').textContent=open?'Volver a proa':'Ver caña y escota en 3D'
+  }
+  get('helm-view').onclick=()=>{
+    magnify(false)
+    release()
+    onboard=true
+    inspection(!inspecting)
+    orient()
+    document.querySelector('details')!.open=false
+  }
+  get('view').onclick=()=>{
+    magnify(false)
+    onboard=inspecting||!onboard
+    inspection(false)
+    orient()
+  }
   get('pause').onclick=()=>{paused=!paused;get('pause').textContent=paused?'Seguir':'Pausa'}
   function reset(mode:'buoy'|'tack'|'ria'){
     cruise=mode==='ria'
@@ -124,6 +145,7 @@ async function launch(){
     document.querySelector('details')!.open=false
     magnify(false)
     paused=onboard=false
+    inspection(false)
     get('pause').textContent='Pausa'
     get('view').textContent='A bordo'
     elapsed=0
@@ -187,7 +209,7 @@ async function launch(){
       get('goal').textContent=incident||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=incident?'':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+      const result=incident?'':inspecting?'Arrastra la caña para gobernar':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now

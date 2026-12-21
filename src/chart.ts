@@ -1,4 +1,4 @@
-import {locationCard} from './location'
+import {localName,locationCard} from './location'
 import './chart.css'
 import {rad,wrap,type State,type Input} from './sim'
 
@@ -100,7 +100,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
   const panel=get('panel'),toggle=get('toggle'),target=get('target')
   const route=get('route') as HTMLSelectElement
-  for(const [i,p] of starts.entries())route.add(new Option(p.name.split(' · ')[0],String(i)))
+  for(const [i,p] of starts.entries())route.add(new Option(localName(p.name),String(i)))
   const locate=locationCard(height,()=>toggle.click())
   const mode=get('mode') as HTMLSelectElement
   const canvas=get('map') as HTMLCanvasElement

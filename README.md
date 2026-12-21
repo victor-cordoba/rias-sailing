@@ -18,7 +18,7 @@
 
 La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la referencia de salida más cercana. Tócala para abrir la carta. Elige un destino de la lista o pulsa sobre el agua. Al cerrarla, la tarjeta muestra las millas que quedan y el tiempo aproximado si mantienes la velocidad de acercamiento actual. La línea recta puede cruzar tierra y obstáculos. El indicador naranja señala la dirección de las marcas situadas fuera de la tarjeta. El juego usa la posición del barco, sin pedir la ubicación del dispositivo.
 
-- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro.
+- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro. Para manejar la pieza tridimensional, abre **Viento y ajustes → Ver caña y escota en 3D**. Arrastra sobre la caña y pulsa **Ver proa** para recuperar la vista hacia delante.
 - **Mayor**. Toca el cabo y arrastra hacia abajo para cazar. Desliza hacia arriba para amollar. Puedes levantar el dedo y volver a coger el cabo sin cambiar el ajuste. La mordaza mantiene lo cazado. Prueba ambas manos a la vez. En Paseo, el ajuste automático de la mayor desactiva este gesto.
 
 ## Escuela de vela

@@ -181,3 +181,13 @@ body:has(details[open]) #location,.glass #location{display:none}
 }
 @media(max-height:339px){#location{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#helm-view{width:100%;background:#f7f4e9;color:#172523;margin:4px 0}
+#location .place,#location .region{max-width:calc(100% - 85px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.inspect #location{display:none}
+@media(max-width:960px),(max-height:520px){
+  #location .place,#location .region{max-width:calc(100% - 70px)}
+}
+@media(max-width:745px) and (min-height:521px){
+  #location .place{font-size:11px}
+}

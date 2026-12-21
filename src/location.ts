@@ -4,6 +4,7 @@ import {rad,type State} from './sim'
 
 type Point={x:number,z:number}
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z)
+export const localName=(title:string)=>title.replace('Puente de Rande','Rande').replace('Boca de la ría','Boca').split(' · ')[0]
 const nautical=(d:number)=>(d/1852).toFixed(d<18520?2:1).replace('.',',')+' M'
 
 // This is the simulated vessel only. No browser location or external map service.
@@ -43,13 +44,13 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     if(!reset&&now-last<240)return
     last=now
     const closest=starts.reduce((a,b)=>distance(boat,a)<distance(boat,b)?a:b)
-    const place=closest.name.split(' · ')[0]
+    const place=localName(closest.name)
     const point=mark??closest
     const delta=distance(boat,point),d=nautical(delta)
     name.textContent=mark?selected||'Mi marca':place
     remaining.textContent=d
     const minutes=mark?minutesTo(boat,mark):null
-    region.textContent=!mark?'Ría de Vigo':minutes===null?'Sin aproximación':minutes===0?'En la marca':
+    region.textContent=!mark?'Ría de Vigo':minutes===null?'Sin avance':minutes===0?'En la marca':
       minutes>599?'Más de 10 h':'≈ '+minutes+' min'
     card.setAttribute('aria-label','Abrir carta · '+(mark?'Distancia a mi marca':'Referencia '+closest.name)+' · '+d)
     const sx=200,sy=104,metres=35
@@ -79,7 +80,7 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
       if(distance(p,boat)<1250||x<30||x>370||y<10||y>177)continue
       pin(x,y,['#f39e32','#33a983','#ef945e','#00a2b9','#ed924a','#319975'][i])
       ctx.fillStyle=night?'#dbedea':'#365457'
-      ctx.fillText(p.name.split(' · ')[0],x,y+21)
+      ctx.fillText(localName(p.name),x,y+21)
     }
     ctx.beginPath()
     for(const p of track)ctx.lineTo(X(p),Y(p))
