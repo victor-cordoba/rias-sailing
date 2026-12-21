@@ -1,4 +1,4 @@
-name: Referencias visuales del propietario
+name: Referencias y revisión táctil
 on:
   push:
     branches: [codex/referencia-inspiracion]
@@ -7,14 +7,27 @@ permissions:
 jobs:
   observar:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: dedd5d0bb8ea6eea87ac5dc4059550e6f43b842a
+          path: game
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           package-manager-cache: false
-      - run: npm ci --ignore-scripts
-      - run: node scripts/referencia.mjs
+      - name: Verificar encuadres de la rama de desarrollo en Chrome
+        run: |
+          cp scripts/encuadres.mjs game/scripts/
+          cd game
+          npm ci
+          npm run dev &
+          dev=$!
+          trap 'kill "$dev" || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ > /dev/null
+          node scripts/encuadres.mjs
