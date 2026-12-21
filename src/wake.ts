@@ -37,15 +37,15 @@ export function makeWake(scene:T.Scene){
     geometry.setDrawRange(0,Math.max(0,trail.length-1)*12)
     for(let i=0;i<trail.length;i++){
       const p=trail[i],age=s.time-p.time
-      const fade=Math.max(0,1-age/8)**2*p.power
+      const fade=Math.max(0,1-age/8)**2*p.power*Math.min(1,(trail.length-i-1)/6)
       for(let j=0;j<4;j++){
         const sign=j<2?-1:1
-        const scallop=Math.sin(p.time*10+sign*.8)+.35*Math.cos(age*15)
-        const width=1.04+age*.62+(j%2?1:-1)*(.18+.11*scallop+age*.085)
+        const scallop=Math.sin(p.time*5+sign*.8)+.28*Math.cos(age*9)
+        const width=1.04+age*.62+(j%2?1:-1)*(.14+.08*scallop+age*.069)
         const u=p.x-sign*p.dz*width,v=p.z+sign*p.dx*width
         const index=i*4+j
         pos.setXYZ(index,u,(surface(u-cx,v-cz)??0)+.028,v)
-        color.setXYZW(index,.74,.93,.95,fade*(.35+scallop*.13)*(j%2?.46:1))
+        color.setXYZW(index,.74,.93,.95,fade*(.36+scallop*.14)*(j%2?.46:1))
       }
     }
     pos.needsUpdate=color.needsUpdate=true

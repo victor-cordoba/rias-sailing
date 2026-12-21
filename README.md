@@ -12,7 +12,7 @@
 
 *O Capitán do Carallo* es un juego de navegación a vela en 3D para el navegador. El reto consiste en elegir por dónde pasar, leer el viento y sacar partido a cada barco. A veces, para llegar antes a una isla, toca apuntar un buen rato en otra dirección.
 
-**Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor.
+**Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
 ## Escuela de vela
 

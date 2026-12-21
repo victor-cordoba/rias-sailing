@@ -67,7 +67,11 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   const root=document.createElement('div')
   root.id='game-chart'
   root.innerHTML=`
-    <button id="chart-toggle" aria-controls="chart-panel" aria-expanded="false">Carta</button>
+    <div id="chart-tools">
+      <button id="chart-toggle" aria-controls="chart-panel" aria-expanded="false">Carta</button>
+      <button type="button" id="glass" aria-pressed="false">Prismáticos</button>
+    </div>
+    <div id="bearing" hidden></div>
     <div id="chart-panel" role="region" aria-label="Carta de juego" hidden>
       <div class="chart-row">
         <select id="chart-mode" aria-label="Vista de la carta">
@@ -242,7 +246,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   }
   function close(){
     panel.hidden=true
-    toggle.hidden=false
+    get('tools').hidden=false
     toggle.setAttribute('aria-expanded','false')
     drag=undefined
     cache=undefined
@@ -250,7 +254,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   }
   toggle.onclick=()=>{
     panel.hidden=false
-    toggle.hidden=true
+    get('tools').hidden=true
     toggle.setAttribute('aria-expanded','true')
     recenter()
     get('close').focus({preventScroll:true})

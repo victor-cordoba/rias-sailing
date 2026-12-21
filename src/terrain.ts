@@ -116,10 +116,12 @@ export async function loadTerrain(scene:T.Scene) {
     patch.name='Terreno '+name
     scene.add(patch)
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
+    // Preserve the narrow headlands on the horizon, even at 15 km.
+    const isles=col<=span*2&&col>=span&&row>=span*3&&row<=span*5
     const groups=new Map<number,T.BufferAttribute>()
     let level=0,requested=false
     function update(distance:number){
-      const d=distance<4600?1:distance<9200?2:4
+      const d=distance<4600?1:distance<9200||isles?2:4
       if(level!==d){
         if(!groups.has(d))groups.set(d,indices(d))
         g.setIndex(groups.get(d)!)

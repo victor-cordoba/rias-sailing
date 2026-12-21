@@ -5,7 +5,7 @@
   color: #fff7e6;
 }
 #game-chart [hidden] {display:none}
-#chart-toggle, #chart-panel {
+#chart-tools, #chart-panel {
   position:fixed;
   left:50%;
   transform:translateX(-50%);
@@ -13,14 +13,66 @@
   border:1px solid #ffffff42;
   box-shadow:0 5px 24px #02182436;
 }
-#chart-toggle {
+#chart-tools {
   bottom:max(24px,env(safe-area-inset-bottom));
   z-index:2;
   min-height:44px;
-  padding:10px 19px;
+  display:flex;
+  gap:4px;
+  border-radius:16px;
+  padding:2px;
+}
+#chart-tools button {
+  border:none;
+  background:transparent;
+  padding:8px 12px;
+  min-height:44px;
+  border-radius:13px;
+}
+#chart-tools button[aria-pressed=true] {background:#ffd089;color:#0b3243}
+#bearing:empty {display:none}
+#bearing {
+  position:fixed;
+  left:50%;
+  top:61%;
+  transform:translate(-50%,0);
+  pointer-events:none;
+  padding:4px 10px;
+  background:#092637e0;
+  border-radius:8px;
+  letter-spacing:.6px;
+  font-weight:600;
+}
+body.glass::after {
+  content:'';
+  position:fixed;
+  pointer-events:none;
+  inset:0;
+  background:radial-gradient(ellipse closest-side,#03121900 72%,#03121973 120%);
+}
+body.glass::before {
+  content:'';
+  pointer-events:none;
+  position:fixed;
+  left:50%;
+  top:50%;
+  width:46px;
+  height:14px;
+  transform:translate(-50%,-50%);
+  background:linear-gradient(#fff,#fff) center/1px 100% no-repeat,
+             linear-gradient(#fff,#fff) center/100% 1px no-repeat;
+  filter:drop-shadow(0 0 2px #1b303c);
 }
 @media (max-width:735px) and (min-height:521px) {
-  #chart-toggle {bottom:var(--chart-bottom)}
+  #chart-tools {left:auto;right:4%;transform:none}
+  #chart-tools button {font-size:13px;padding:6px 9px}
+}
+@media (max-height:520px) {
+  #chart-tools button {font-size:12px;padding:6px 9px}
+  #bearing {top:56%}
+}
+@media (max-width:735px) and (min-height:521px) {
+  #chart-tools {bottom:var(--chart-bottom)}
 }
 #chart-panel {
   z-index:9;

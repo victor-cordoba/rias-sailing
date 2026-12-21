@@ -37,6 +37,19 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   const {draw,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
   const updateChart=installChart(land,obstacles)
+  const glass=get('glass'),bearing=get('bearing')
+  let magnified=false
+  function magnify(value:boolean){
+    magnified=value
+    glass.setAttribute('aria-pressed',String(value))
+    document.body.classList.toggle('glass',value)
+    bearing.hidden=!value
+    bearing.textContent=''
+  }
+  glass.onclick=()=>magnify(!magnified)
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape')magnify(false)
+  })
   const place=document.querySelector<HTMLSelectElement>('#place')!
   for(const [i,p] of starts.entries())place.add(new Option(p.name,String(i)))
   let cruise=true,incident=''
@@ -85,7 +98,7 @@ async function launch(){
     if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
-  get('view').onclick=()=>{onboard=!onboard;orient();get('view').textContent=onboard?'Exterior':'A bordo'}
+  get('view').onclick=()=>{magnify(false);onboard=!onboard;orient();get('view').textContent=onboard?'Exterior':'A bordo'}
   get('pause').onclick=()=>{paused=!paused;get('pause').textContent=paused?'Seguir':'Pausa'}
   function reset(mode:'buoy'|'tack'|'ria'){
     cruise=mode==='ria'
@@ -97,6 +110,7 @@ async function launch(){
     get('result').textContent=''
     get('goal').textContent=''
     document.querySelector('details')!.open=false
+    magnify(false)
     paused=onboard=false
     get('pause').textContent='Pausa'
     get('view').textContent='A bordo'
@@ -147,9 +161,10 @@ async function launch(){
       elapsed-=1/60
     }
     const {score}=mission
-    draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c))
+    const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified)
     if(now-lastUi>100){
       if(auto()){get('sheet').value=String(c.sheet);sync()}
+      if(magnified)bearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
       updateChart(s,c)

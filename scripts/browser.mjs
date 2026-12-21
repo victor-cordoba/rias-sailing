@@ -19,6 +19,21 @@ async function check(width, height, built = false) {
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Vigo'))
     await page.waitForFunction(()=>document.querySelector('#perf')?.textContent.match(/[1-9]\d* teselas/))
     await capture('vigo')
+    const throughLens=async name=>{
+      await ui('glass').click()
+      await page.waitForFunction(()=>!document.querySelector('#bearing').hidden&&document.querySelector('#bearing').textContent.includes('Demora'))
+      await capture(name)
+      await ui('glass').click()
+      assert.equal(await ui('bearing').isVisible(),false)
+    }
+    const [glass,chart,helmArea,mainArea]=await Promise.all(['glass','chart-toggle','arc','rope'].map(id=>ui(id).boundingBox()))
+    const overlap=(a,b)=>a&&b&&Math.max(a.x,b.x)<Math.min(a.x+a.width,b.x+b.width)&&
+      Math.max(a.y,b.y)<Math.min(a.y+a.height,b.y+b.height)
+    for(const button of [glass,chart]){
+      assert.ok(button&&button.x>=0&&button.x+button.width<=width)
+      assert.ok(!overlap(button,helmArea)&&!overlap(button,mainArea),'Control tapado por la carta o los prismáticos')
+    }
+    if(width===390)await throughLens('lente-vigo')
     await ui('chart-toggle').click()
     await ui('chart-map').press('Enter')
     assert.match(await ui('chart-target').textContent(), /Demora/)
@@ -39,7 +54,10 @@ async function check(width, height, built = false) {
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
         await page.waitForFunction(name=>document.querySelector('#goal').textContent.includes(name),label)
+        // Let the changed index buffers and local orthophotos settle.
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         await capture('zona-'+i)
+        if([2,3,5].includes(i))await throughLens('lente-'+i)
         if([2,3,5].includes(i)){
           await page.locator('summary').click()
           await ui('light').selectOption(i===2?'mist':i===3?'noon':'sunset')

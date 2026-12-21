@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.2.1 · Observar desde cubierta
+
+- Prismáticos 3× con demora, barrido táctil y restitución de la cámara anterior.
+- Más detalle de las islas a distancia, arena, espuma litoral y masas arboladas en Rodas.
+- Prueba de pilotaje con el modelo de vela, la caña y los obstáculos desde San Simón, por el vano de Rande y el Náutico, hasta Cíes.
+
 ## 0.2.0 · Ría de Vigo
 
 - Navegación libre desde seis salidas, cámara orientable y vuelta directa a los ejercicios. Asistencia opcional en la mayor, consejos de trimado y VMG.

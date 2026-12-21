@@ -33,3 +33,15 @@ Las fotografías externas solo sirven como referencia visual. Anotar licencia y 
 - Probar en Safari físico, WebGPU y WebGL 2. Medir tiempo de fotograma, estabilidad, memoria y carga fría y caliente. Objetivos de 30 FPS sostenidos en móvil y 60 FPS en equipos compatibles.
 - Completar una travesía con mandos y contacto del casco en vez de inferir navegabilidad de una imagen. Contrastar con navegantes de la ría y fotografías con geolocalización, altura y focal conocidas.
 - Un mismo punto de partida y luz son reproducibles, pero el instante del fotograma capturado depende todavía de la velocidad de renderizado.
+
+## 0.2.0 · Prueba de mar del 21 de diciembre
+
+[Resultado 429a81b](https://github.com/victor-cordoba/rias-sailing/actions/runs/50859520163) · 30 pruebas del juego y seis del importador correctas. Se generaron 23 capturas en las cuatro resoluciones. Chrome WebGL 2 por software. Mismos créditos de PNOA, MDT y licencia que las capturas anteriores.
+
+| Rande con bruma | Rodas al mediodía |
+| --- | --- |
+| ![Rande](docs/img/020-luz-2.jpg) | ![Rodas](docs/img/020-luz-3.jpg) |
+| **Islas al atardecer** | **Ortofoto de la carta** |
+| ![Siluetas](docs/img/020-luz-5.jpg) | ![Carta](docs/img/020-ortofoto.jpg) |
+
+Se distingue el perfil de Cíes con la puesta de sol después de ajustar la cámara exterior. Al cambiar de salida el primer fotograma aún muestra cambios de detalle. En Cangas se estira la ortofoto. La espuma del velero se corta en ángulo. El color de Rodas es una decisión artística. En comparación con la fotografía faltan árboles y textura de arena. La revisión 0.2.1 debe repetir con prismáticos, dar tiempo al cambio de teselas y comprobar la legibilidad de la demora.
