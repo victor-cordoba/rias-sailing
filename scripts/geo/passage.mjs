@@ -40,6 +40,22 @@ const bridge=scene.getObjectByName('Rande · recreación aproximada')
 assert.ok(bridge,'No hay referencia al centro del vano')
 console.log('Discos estáticos',portCount,'de puerto y',portObstacles.length-portCount,'de Rande')
 
+// Test the channel across both edges of the deck on the actual game grid.
+let swept=0
+const probe=new T.Vector3()
+for(let u=-175;u<=175;u+=2.5)for(let v=-30;v<=30;v+=2.5){
+  const {x,z}=bridge.localToWorld(probe.set(u,0,v))
+  assert.ok(patches.some(p=>p.contains(x,z)),'Vano fuera del recorte')
+  assert.equal(height(x,z),0,'El MDT05 obstruye la sección del puente')
+  assert.equal(contact({...start(),x,z,heading:95},height,portObstacles),'','Vano obstruido')
+  swept++
+}
+for(const u of [-200,200]){
+  const {x,z}=bridge.localToWorld(probe.set(u,0,0))
+  assert.equal(contact({...start(),x,z},height,portObstacles),'Colisión','Pilonos sin contacto')
+}
+console.log('Vano de Rande',swept,'muestras de paso en la malla fina y contacto con las dos bases')
+
 // Moving traffic is not permanent land.
 const withTraffic=portObstacles.slice()
 const ferry=buildFerry(scene,height,withTraffic)

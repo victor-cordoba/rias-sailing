@@ -111,7 +111,7 @@ La carta, el contacto, el piloto y el modelo leen el mismo eje. En el control de
 
 ## Estimación visual de cobertura arbórea
 
-En Rodas y las laderas adyacentes al puente se lee una vez la parte local del mosaico WebP de 16 m/píxel, con origen NO. La ortofoto de detalle, solicitada de forma asíncrona, no altera la distribución. Se muestrean claros y tonos oscuros en posiciones pseudoaleatorias repetibles. Se excluyen el mar, zonas bajas, cambios abruptos de altura, arena clara y una franja siguiendo el eje de Rande. No se deducen especies ni usos del suelo. La sombra de una edificación puede producir falsos positivos y hay claros no censados. Cada grupo solo se dibuja con su tesela de 32 m activa. El arbolado es decorativo y no interviene en la malla de contacto.
+En Rodas y las laderas adyacentes al puente se lee una vez la parte local del mosaico WebP de 16 m/píxel, con origen NO. La ortofoto de detalle, solicitada de forma asíncrona, no altera la distribución. Se muestrean claros y tonos oscuros en posiciones pseudoaleatorias repetibles. Se excluyen el mar, zonas bajas, cambios abruptos de altura, arena clara y una franja siguiendo el eje de Rande. No se deducen especies ni usos del suelo. La sombra de una edificación puede producir falsos positivos y hay claros no censados. Cada grupo se dibuja con su tesela de proximidad activa a 32 u 8 m. El arbolado es decorativo y no interviene en la malla de contacto.
 
 ## Bateas en el estrecho y explanada de Domaio
 
@@ -121,7 +121,7 @@ En la tesela remuestreada `6-2.webp` la explanada en la costa norte ocupa aproxi
 
 ## Frentes portuarios a 8 m · 0.5
 
-[Derivación en Actions](https://github.com/victor-cordoba/rias-sailing/actions/runs/50888366904). El MDT05 de Work (5 m) se reproyecta en [harbours.py](scripts/geo/harbours.py) con el mismo origen y ejes que la malla general. Tras la extracción verificada del paquete, ejecutar `python3 scripts/geo/harbours.py "$RIA" output/harbours.b64`. El archivo contiene dos líneas Base64 con una malla VIG1 cada una. Se verifican al descomprimir. El conjunto ocupa 25 026 bytes de texto, SHA-256 `fe8bd919569e7e1e2a6fdb181199b7166a77c4c077ce2d8af6ce66fec723cbaa`. Datos CC BY 4.0 de IGN y Xunta, atribución en [FUENTES](public/FUENTES.txt).
+[Derivación en Actions](https://github.com/victor-cordoba/rias-sailing/actions/runs/50888366904). El MDT05 de Work (5 m) se reproyecta en [harbours.py](scripts/geo/harbours.py) con el mismo origen y ejes que la malla general. Tras la extracción verificada del paquete, ejecutar `python3 scripts/geo/harbours.py "$RIA" output/harbours.b64`. En 0.5.0 el archivo contiene dos líneas Base64 con una malla VIG1 cada una. Se verifican al descomprimir. Ese conjunto ocupa 25 026 bytes de texto, SHA-256 `fe8bd919569e7e1e2a6fdb181199b7166a77c4c077ce2d8af6ce66fec723cbaa`. Datos CC BY 4.0 de IGN y Xunta, atribución en [FUENTES](public/FUENTES.txt).
 
 | Zona | Extremos locales X, Z | Vértices | Gzip |
 | --- | --- | --- | --- |
@@ -131,3 +131,11 @@ En la tesela remuestreada `6-2.webp` la explanada en la costa norte ocupa aproxi
 La altura y las colisiones usan siempre la mejor resolución. En el render de proximidad se eliminan los triángulos base dentro de cada recorte y se dibuja la malla fina con las mismas UV. En la franja de 64 m donde se unen, se interpola la altura con la del triángulo base hasta coincidir en el borde. A distancia se conserva el nivel de 64 o 128 m. No se deriva profundidad de los faldones. La ortofoto de detalle sigue siendo la existente y su máscara puede diferir del nuevo contorno.
 
 Lectura aproximada de [los recortes PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). En Vigo se añadieron las filas interiores de pantalanes en torno a los píxeles (351,364), (360,360), (370,354) y la alineación de los apoyos de Trasatlánticos de (375,318) a (403,296). En Cangas la tesela 4-3 empieza en X −5632, Z −2560 a 4 m/píxel. La explanada blanca ocupa aproximadamente (184,269) a (224,309). Los volúmenes de la lonja, las viviendas y el uso de cada edificio son interpretaciones. El arenal de Rodeira se calcula de X −4100 a −3140 buscando la primera tierra desde la ría. La coloración de orilla es ilustrativa.
+
+## Recorte de Rande · 0.5.1
+
+[Generación de los tres sectores](https://github.com/victor-cordoba/rias-sailing/actions/runs/50892123961). Las dos primeras líneas siguen idénticas. La nueva abarca X 4320 a 6624 y Z −6176 a −3552, paso de 8 m, 289 × 329 vértices y 20 038 bytes gzip. Las tres mallas en harbours.b64 suman 51 747 bytes con SHA-256 `1def49ead584f9c13c2d1778a5546ecc1904201349ce13b02545038f60d3a38a`. El corte ocupa el interior de la tesela 6-2. Quedan 34 de las 49 bateas medidas dentro y 15 al este.
+
+Sobre el recorte puente PNOA se usa la misma transformación local para (544,466) → (579,450) → (587,475) del pantalán en ángulo y los barrios en torno a (493,657), (590,566) y (121,332). La primera referencia mira la explanada de Domaio (232,382). Geometría, colores, cubiertas y distribución de viviendas interpretados. No son edificios catastrales. Las zonas de roca y arbusto en tierra se basan en pendiente y altura. La banda oscura simula humedad, sin conexión todavía con la marea.
+
+Se midió el perfil del terreno sobre el eje recto del puente. El centro y las dos bases dan máscara de agua. A 347 m al norte se obtienen 20 m, a 455 m unos 49 m y a 779 m unos 121 m. Hacia el sur son 0, 13 y 31 m. Por tanto el tablero horizontal de 48,4 m se sumerge en la ladera norte y queda alto al final del acceso sur. Resolver la curva y rasante reales de los accesos con referencias de obra sin alterar las alturas del MDT para simular su encaje.

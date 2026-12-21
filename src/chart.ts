@@ -1,3 +1,4 @@
+import {placeNames,type Box} from './chart-labels'
 import {localName,locationCard} from './location'
 import './chart.css'
 import {logFix} from './route'
@@ -180,9 +181,34 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       for(let x=Math.ceil(origin.x/step)*step;x<origin.x+w*scale;x+=step)line(X(x),0,X(x),h)
       for(let z=Math.ceil(origin.z/step)*step;z<origin.z+h*scale;z+=step)line(0,Y(z),w,Y(z))
     }
+    const bx=X(boat.x),by=Y(boat.z),bar=step/scale
+    const blocked:Box[]=[
+      {x:bx,y:by,rx:16,ry:16},
+      {x:bx+Math.sin(boat.heading*rad)*25,y:by-Math.cos(boat.heading*rad)*25,rx:9,ry:9},
+      {x:38,y:38,rx:31,ry:31},{x:w-30,y:30,rx:22,ry:22},
+      {x:48+bar/2,y:h-22,rx:bar/2+40,ry:14},
+      {x:w-72,y:h-22,rx:64,ry:14}
+    ]
+    // Keep text off the planned route and the active bearing line.
+    function reserve(x:number,y:number,a:number,b:number){
+      const steps=Math.max(1,Math.ceil(Math.hypot(a-x,b-y)/12))
+      for(let i=1;i<=steps;i++){
+        const u=x+(a-x)*i/steps,v=y+(b-y)*i/steps
+        if(u>=-8&&u<=w+8&&v>=-8&&v<=h+8)blocked.push({x:u,y:v,rx:8,ry:8})
+      }
+    }
+    if(point)reserve(bx,by,X(point.x),Y(point.z))
+    if(leg!==undefined){
+      let x=bx,y=by
+      for(const p of passage.slice(leg)){
+        reserve(x,y,X(p.x),Y(p.z))
+        x=X(p.x);y=Y(p.z)
+      }
+    }
     for(const o of obstacles){
       const x=X(o.x),y=Y(o.z),r=Math.max(zoom>2?3:1.4,o.radius/scale)
       if(x<-r||x>w+r||y<-r||y>h+r)continue
+      if(zoom>=0)blocked.push({x,y,rx:r,ry:r})
       disc(x,y,r,'#b33542')
       if(r<3)continue
       ctx.strokeStyle='#fff';ctx.lineWidth=1.5
@@ -190,14 +216,16 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     }
 
     ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
-    if(zoom>=0)for(const p of starts.slice(0,5)){
-      const x=X(p.x),y=Y(p.z)+26
-      if(y<12||y>h-40||x<10||x>w-10)continue
-      const name=p.name.split(' · ')[0],tw=ctx.measureText(name).width+12
-      ctx.fillStyle='#0c3849c9';ctx.fillRect(x-tw/2,y-9,tw,18)
-      label(name,x,y)
+    if(zoom>=0){
+      const towns=starts.slice(0,5).map(p=>{
+        const name=p.name.split(' · ')[0]
+        return {x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12}
+      })
+      for(const {cx,cy,width,name} of placeNames(w,h,towns,blocked)){
+        ctx.fillStyle='#0c3849e6';ctx.fillRect(cx-width/2,cy-9,width,18)
+        label(name,cx,cy)
+      }
     }
-    const bx=X(boat.x),by=Y(boat.z)
     if(leg!==undefined){
       ctx.beginPath()
       ctx.moveTo(bx,by)
@@ -238,7 +266,6 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       disc(w-30,30,22,'#082735e6')
       needle(w-30,30,wind.from+180,'#8be8f9',16)
     }
-    const bar=step/scale
     ctx.fillStyle='#082735e6';ctx.fillRect(8,h-36,bar+80,28)
     ctx.strokeStyle='white';line(16,h-22,16+bar,h-22)
     for(const x of [16,16+bar])line(x,h-26,x,h-18)

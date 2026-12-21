@@ -1,5 +1,6 @@
 import type {Skyline} from './coast-light.ts'
-import {randeRafts} from './rafts.ts'
+import {rande} from './navigation.ts'
+import {bridgePoint,randeRafts} from './rafts.ts'
 import * as T from 'three/webgpu'
 
 // Original procedural scenery, NOT surveyed footprints. Local metres, +X east,
@@ -546,7 +547,70 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   district(-4530,-2260,1075,585,-.1,false) // Cangas
   district(-3090,-2010,422,263,-.18,false) // Rodeira
   district(-568,-4404,1420,595,.21,false) // Moaña
-  district(5530,-5260,1136,457,.18,false) // Domaio
+  // The white sheds at Domaio leave the northern wooded spur open.
+  // The opposite bank has two distinct inhabited bands above the road.
+  // PNOA crop coordinates indicate settlement areas, not cadastral plots.
+  function village(u:number,v:number,width:number,depth:number,angle:number){
+    const site=bridgePoint(u,v)
+    const street=area(site.x,site.z,angle)
+    for(let a=-width/2;a<width/2;a+=37)for(let b=-depth/2;b<depth/2;b+=37){
+      if(rnd()<.45)continue
+      const c=street.at(a+10*rnd(),b+10*rnd())
+      const ground=height(c.x,c.z)
+      if(!(ground>9&&ground<171))continue
+      if(Math.abs(c.z-rande.z)<820&&Math.abs(c.x-rande.x+(c.z-rande.z)*.093)<52)continue
+      const az=angle+(rnd()-.5)*.55,home=area(c.x,c.z,az)
+      const w=10+7*rnd(),d=8+4*rnd()
+      let low=ground,high=ground
+      for(const x of [-w/2,w/2])for(const z of [-d/2,d/2]){
+        const q=home.at(x,z),y=height(q.x,q.z)
+        low=Math.min(y,low)
+        high=Math.max(y,high)
+      }
+      if(low<4||high-low>6)continue
+      const top=ground+(rnd()>.74?9.5:6.5)
+      home.put(pick(walls),0,(top+low-1)/2,0,w,top-low+1,d,'house')
+      const roof=pick(clay),slope=.36,half=(d/2+.6)
+      home.put(stone,0,top+.14,0,w+.45,.32,d+.35)
+      for(const side of [-1,1]){
+        const q=home.at(0,side*half/2)
+        pose.position.set(q.x,top+.25+half*Math.tan(slope)/2,q.z)
+        pose.rotation.set(slope*side,az,0,'YXZ')
+        pose.scale.set(w+1.16,.4,half/Math.cos(slope)+.2)
+        add('box',roof)
+      }
+      home.put(white,w*.24,top+1.7,1.24,.84,3,.83)
+      if(rnd()>.55)home.put(stone,0,top-3.06,-d/2-.59,w*.78,.41,1.58)
+    }
+  }
+  village(493,657,395,236,.63)
+  village(590,566,374,174,.46)
+  village(121,332,362,89,.24)
+  // Narrow two-section industrial jetty to the east. Height and trusses
+  // are scenic. The footprint participates in the same contacts as the chart.
+  function jetty(a:number,b:number,c:number,d:number){
+    const p=bridgePoint(a,b),q=bridgePoint(c,d)
+    const span=Math.hypot(q.x-p.x,q.z-p.z)
+    const t=area((p.x+q.x)/2,(p.z+q.z)/2,Math.atan2(p.z-q.z,q.x-p.x))
+    t.solid(0,0,span,6.6)
+    t.put(0x6b5141,0,6,0,span,1.2,6.4)
+    const n=Math.ceil(span/14)
+    for(const side of [-1,1]){
+      const z=side*2.66
+      t.put(0x904e31,0,8.54,z,span,.32,.32)
+      for(let i=0;i<=n;i++){
+        const x=span*(i/n-.5)
+        t.put(0x554b41,x,2.47,z,.89,7.58,.89)
+        t.put(0x322f28,x,.15,z,1.03,1.72,1.03)
+        t.put(0x9a654d,x,7.52,z,.31,2.1,.31)
+        if(i===n)continue
+        t.beam(0x704632,[x,6.46,z],[x+span/n/2,8.51,z],.25)
+        t.beam(0x704632,[x+span/n/2,8.51,z],[x+span/n,6.46,z],.25)
+      }
+    }
+  }
+  jetty(544,466,579,450)
+  jetty(579,450,587,475)
 
   const city=area(0,0,0)
   function grove(cx:number,cz:number,rx:number,rz:number,count:number){
@@ -563,6 +627,31 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   grove(-4280,-3340,1590,722,560)
   grove(-2217,-2556,887,648,386)
   grove(2550,-5335,950,1300,415)
+
+  // Break up exposed slopes just above the wet edge, without placing
+  // decorative rocks in navigable water or across the two quays.
+  function bank(x0:number,z0:number,x1:number,z1:number){
+    for(let u=x0;u<x1;u+=3.75)for(let v=z0;v<z1;v+=4.6){
+      const x=u+rnd()*3,z=v+rnd()*3,y=height(x,z)
+      if(!(y>1&&y<15))continue
+      const samples=[height(x-4,z),height(x+4,z),height(x,z-4),height(x,z+4)]
+      if(Math.min(...samples)<.12||Math.max(...samples)-Math.min(...samples)<1.1)continue
+      if(y>7){
+        if(rnd()<.63)continue
+        const d=2.2+rnd()*4
+        city.put(pick(leaf),x,y+.4,z,d,.63*d,d,'tree')
+      }else{
+        const size=2.4+3.6*rnd()
+        pose.position.set(x,y-.47,z)
+        pose.rotation.set(rnd()*.54,Math.PI*rnd(),rnd()*.48)
+        pose.scale.set(size,1.6+rnd()*2.7,size*.86)
+        add('rock',pick([0x695e53,0x857663,0x555650,0x887f71,0x635f58]))
+      }
+    }
+  }
+  bank(5100,-5870,6160,-5110)
+  bank(5130,-4720,6040,-4030)
+  bank(6300,-4930,6550,-4580)
 
   const color=new T.Color()
   for(const kind of Object.keys(batches) as Kind[]){

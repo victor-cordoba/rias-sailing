@@ -73,3 +73,9 @@ En [las vistas anteriores](https://github.com/victor-cordoba/rias-sailing/action
 Comparar con las huellas PNOA de ambos puertos y con [A Laxe](https://commons.wikimedia.org/?curid=186230568) para el volumen acristalado y la pasarela. La toma es terrestre. [La escollera de Cangas](https://commons.wikimedia.org/?curid=19257617) muestra más variación en el perfil y la piedra que el modelo. Faltan fotografías calibradas desde el agua, detalle de fachadas y contraste de cotas.
 
 El trabajo puertos ejecuta [crossing.mjs](scripts/crossing.mjs) sobre dist con pantalla táctil horizontal. Comprobar selección de referencias, liberación de la mirada, carta, escala y retorno sin reinicio. Revisar también la legibilidad del selector en vertical, los mandos de caña y mayor y la travesía larga. Las imágenes de Chrome no certifican Safari ni GPU física.
+
+## Estrecho y carta compacta · 0.5.1
+
+[Antes de la revisión](docs/revisiones/0.5.0/) y [PR #8](https://github.com/victor-cordoba/rias-sailing/pull/8). La captura de aproximación del [paseo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50890485317) muestra unas laderas muy claras y una casa aislada en la punta. En [la foto 52986598](https://commons.wikimedia.org/?curid=52986598) destacan piedras, arbolado y claros. [La vista 156108808](https://commons.wikimedia.org/?curid=156108808) ayuda a distinguir tonos y forma de las cubiertas. Los encuadres son distintos. Para ubicar los núcleos y el pantalán se utilizó el recorte PNOA, sin deducir alturas de las fotos.
+
+Repetir las vistas zona-2, lente-2, aproximacion, bateas y salida. Revisar las nuevas referencias de prismáticos domaio y pantalan. Comparar mar-puertos-carta con [esta imagen](docs/revisiones/0.5.0/carta.jpg). En 736 × 414 los dos nombres del interior se superponían. Deben separarse u ocultarse si no caben.

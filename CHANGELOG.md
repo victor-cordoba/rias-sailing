@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.5.1 · El estrecho de Rande
+
+- Malla de 8 m en ambas márgenes. Viviendas con tejados a dos aguas, rocas, matorral y pantalán industrial. Dos referencias de prismáticos en Domaio y Rande.
+- Ensayo de paso transversal por el vano y de contacto con ambas bases.
+- Rótulos de carta con detección de solapamientos en pantallas pequeñas.
+
 ## 0.5.0 · De Vigo a Cangas y vuelta
 
 - Dos recortes a 8 m del MDT05 compartidos por escena, carta y colisiones. Nuevos pantalanes, apoyos de amarre, frente de la lonja y arenal de Rodeira.

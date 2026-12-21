@@ -85,6 +85,23 @@ async function check(width, height, built = false) {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         await capture('zona-'+i)
         if([2,3,5].includes(i))await throughLens('lente-'+i)
+        if(i===2){
+          await ui('pause').click()
+          await ui('glass').click()
+          for(const [value,name,lo,hi] of [['10','domaio',294,326],['11','pantalan',78,96]]){
+            await ui('landmark').selectOption(value)
+            await page.waitForFunction(([lo,hi])=>{
+              const a=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
+              return a&&Number(a[1])>=lo&&Number(a[1])<=hi
+            },[lo,hi])
+            await capture(name)
+          }
+          await ui('glass').click()
+          await ui('pause').click()
+          // Reset azimuth and pitch before the mist comparison.
+          await ui('reset').click()
+          await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rande'))
+        }
         if([2,3,5].includes(i)){
           await page.locator('summary').click()
           await ui('light').selectOption(i===2?'mist':i===3?'noon':'sunset')

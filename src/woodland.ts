@@ -115,7 +115,8 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   function update(){
     visible=0
     for(const {mesh,x,z} of lots){
-      mesh.visible=detailAt(x,z).step===32
+      const step=detailAt(x,z).step
+      mesh.visible=step===8||step===32
       if(mesh.visible)visible+=mesh.count
     }
   }

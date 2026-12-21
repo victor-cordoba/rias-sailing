@@ -13,11 +13,17 @@ const pixels=[
   [779,315],[784,334],[786,354],[792,285],[796,308],[800,330],[806,346],
   [808,278],[813,301],[821,321],[822,348],[821,268],[831,294],[839,316]
 ]
-export const randeRafts=pixels.map(([u,v])=>{
+export function bridgePoint(u:number,v:number){
   const east=u-422.8,south=v-437.5
   return {
     x:rande.x+3.989*east-.016*south,
-    z:rande.z+.016*east+4.006*south,
+    z:rande.z+.016*east+4.006*south
+  }
+}
+
+export const randeRafts=pixels.map(([u,v])=>{
+  return {
+    ...bridgePoint(u,v),
     angle:(u%11-5)*.074
   }
 })

@@ -20,6 +20,8 @@ export function stands(bounds:[number,number,number,number],isles:boolean,
   for(let v=north;v<south;v+=spacing)for(let u=west;u<east;u+=spacing){
     const x=u+random()*spacing,z=v+random()*spacing
     if(!isles&&Math.abs(z-rande.z)<800&&Math.abs(x-rande.x+(z-rande.z)*slope)<37)continue
+    // New south-bank settlement. Preserve the groves above its upper road.
+    if(!isles&&x>5620&&x<6480&&z>-4560&&z<-3780&&x+.8*z>2340&&x+.8*z<2930)continue
     const y=height(x,z)
     if(!(y>(isles?5:7))||isles&&y>116)continue
     const rgb=pixel(x,z),red=rgb>>16,green=rgb>>8&255,blue=rgb&255

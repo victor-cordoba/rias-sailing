@@ -112,6 +112,7 @@ try{
     prev=state
     if(state.name){
       if(['vano','rodas'].includes(state.name))assert.ok(state.woods>100,'Falta vegetación en '+state.name)
+      if(state.name==='vano')assert.equal(state.randeStep,8,'Falta la malla local en el vano')
       if(state.name==='vigo'){
         assert.equal(state.woods,0,'No enviar copas de Rodas ni Rande desde Vigo')
         assert.equal(state.vigoStep,8,'Falta la malla local del Náutico')
@@ -124,7 +125,7 @@ try{
   assert.deepEqual(names,['san-simon','bateas','aproximacion','cruce','vano','salida','vigo','rodas'])
   assert.ok(prev.done&&prev.miles>13&&prev.miles<14)
   assert.ok(tiles.size>=6&&prev.detail.loaded>=6)
-  assert.deepEqual([...levels].sort((a,b)=>a-b),[32,64,128])
+  assert.deepEqual([...levels].sort((a,b)=>a-b),[8,64,128])
   assert.ok(traffic.size>10)
   assert.deepEqual(errors,[])
   console.log('Crucero en Chrome',prev.tick,'pasos',prev.miles.toFixed(3),'M',tiles.size,'teselas atravesadas',prev.detail.loaded,'texturas de detalle')
