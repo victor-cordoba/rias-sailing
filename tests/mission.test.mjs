@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,defaults,step,loadRatio} from '../src/sim.ts'
+import {start,defaults,step,loadRatio,wave} from '../src/sim.ts'
 import {exercise,buoy,closest,approach} from '../src/mission.ts'
 
 test('boya a 100 m y 12° por estribor, inmóvil',()=>{
@@ -55,4 +55,13 @@ test('trasluchada y cambio de viento sin gobernar no puntúan',()=>{
 test('la escota floja descarga',()=>{
   assert.ok(loadRatio(start(),defaults())>0)
   assert.equal(loadRatio(start(),{...defaults(),sheet:88}),0)
+})
+
+test('el mar corto decae con retraso y queda mar de fondo',()=>{
+  const s=start(),c={...defaults(),wind:0}
+  step(s,c,1/60)
+  assert.ok(s.chop<1 && s.chop>.99)
+  for(let i=0;i<3600;i++)step(s,c,1/60)
+  assert.ok(s.chop<.01)
+  assert.ok(Math.abs(wave(1,0,0,0))>.05)
 })

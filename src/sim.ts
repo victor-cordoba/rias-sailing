@@ -2,7 +2,7 @@
 export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
-export const start = () => ({x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0})
+export const start = () => ({x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1})
 export type State = ReturnType<typeof start>
 export type Input = {wind:number,from:number,tiller:number,sheet:number}
 export const defaults = ():Input => ({wind:12,from:15,tiller:0,sheet:33})
@@ -29,6 +29,7 @@ export function step(s:State,c:Input,dt:number){
   s.boom=ease(s.boom,side*Math.min(c.sheet,awa),dt,.5)
   s.x+=Math.sin(s.heading*rad)*s.speed*dt
   s.z-=Math.cos(s.heading*rad)*s.speed*dt
+  s.chop=ease(s.chop,c.wind/12,dt,12)
   s.time+=dt
 }
 // Relative sheet load, not a calibrated force. A slack line carries no load.
@@ -39,6 +40,7 @@ export function loadRatio(s:State,c:Input){
   return Math.min(1,taut*Math.sin(incidence*rad)*(a.speed/(16*knot))**2)
 }
 
-export const wave = (x:number,z:number,t:number) =>
+// World-space swell persists in calm. Short waves follow wind strength with a lag.
+export const wave = (x:number,z:number,t:number,chop=1) =>
   .19*Math.sin(x*.43+z*.28+t*2.24)+.09*Math.sin(x*.24-z*.94-t*3.1)
-  +.046*Math.sin(x*1.7+z*.84+t*4.3)+.018*Math.sin(x*3.4-z*2.6-t*6.4)
+  +chop*(.046*Math.sin(x*.49-z*1.83+t*4.3)+.018*Math.sin(x*2.4-z*3.56+t*6.4))

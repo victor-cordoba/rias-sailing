@@ -126,11 +126,11 @@ export async function makeScene(){
   const axis=new T.Vector3(0,7.35,3.19).normalize()
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number){
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
-    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time)
+    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
     marker.visible=showBuoy
-    marker.position.set(buoy.x,wave(buoy.x,buoy.z,s.time),buoy.z)
-    const port=wave(s.x+dz,s.z-dx,s.time)
-    const starboard=wave(s.x-dz,s.z+dx,s.time)
+    marker.position.set(buoy.x,wave(buoy.x,buoy.z,s.time,s.chop),buoy.z)
+    const port=wave(s.x+dz,s.z-dx,s.time,s.chop)
+    const starboard=wave(s.x-dz,s.z+dx,s.time,s.chop)
     const roll=Math.atan2(starboard-port,2)
     boat.position.set(s.x,(height(0)+height(-2)+height(2)+port+starboard)/5,s.z)
     boat.rotation.set(Math.atan2(height(2)-height(-2),4),-h,roll-s.heel*rad,'YXZ')
@@ -139,7 +139,7 @@ export async function makeScene(){
     tiller.rotation.y=-helm*.76
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
-    for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time))
+    for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
     const aft=onboard?2.53:Math.max(19,12/camera.aspect),side=onboard?.76:5
     if(onboard || s.time<.1)orbit=0
