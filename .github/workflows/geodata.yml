@@ -14,7 +14,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Licencias y referencias públicas
+      - name: Revisar referencias fotográficas
         run: |
-          command -v pdftotext || sudo apt-get install -y poppler-utils
           python3 scripts/geo/references.py
