@@ -23,7 +23,7 @@ async function launch(){
   window.addEventListener('blur',center)
   window.addEventListener('keydown',e=>{
     if(e.target instanceof HTMLInputElement)return
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer(e.key==='ArrowLeft'?-60:60)
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer(e.key==='ArrowLeft'?-100:100)
     if(e.key==='ArrowUp'||e.key==='ArrowDown'){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})

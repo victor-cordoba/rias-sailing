@@ -1,31 +1,95 @@
-# O Capitán do Carallo - Conquista las Rías Baixas
+<h1 align="center">O Capitán do Carallo</h1>
+<p align="center"><strong>Conquista las Rías Baixas</strong></p>
 
-Simulador de Navegación a Vela en las Rías Baixas
+![Las islas Cíes al atardecer vistas desde el interior de la ría de Vigo](docs/img/solpor.webp)
 
-**rias-sailing · Prueba de mar 0.1**
+<p align="center"><em>Las Cíes desde la ría de Vigo · Fotografía de Marta.hdz</em></p>
+<p align="center"><a href="#tu-primera-virada">Tu primera virada</a> · <a href="#la-travesía">La travesía</a> · <a href="#cómo-jugar">Cómo jugar</a> · <a href="#stack-tecnológico">Stack tecnológico</a></p>
 
-Prototipo de navegación en el navegador con Three.js, TypeScript y Vite. El barco y la costa son geometrías de prueba. El modelo de vela es una aproximación para jugar. No es cartografía ni una herramienta de navegación real.
+**Sales de Vigo. Las Cíes están justo a proa. El viento también.** ¿Alargas el bordo hacia Cabo Home o viras ya para ganar oeste?
 
-## Arranque
+*O Capitán do Carallo* es un juego de navegación a vela en 3D para el navegador. El reto consiste en elegir por dónde pasar, leer el viento y sacar partido a cada barco. A veces, para llegar antes a una isla, toca apuntar un buen rato en otra dirección.
 
-En Codex Cloud, abre esta carpeta y pide «Lee AGENTS.md y PROYECTO.md, ejecuta la primera tarea y dame la vista previa privada». Elige el repositorio privado `victor-cordoba/rias-sailing` y parte de `main`. No hacen falta claves meteorológicas ni alojamiento público para la primera prueba. Usa Node 24 y los siguientes comandos.
+En la **prueba de mar 0.1** ya puedes llevar la caña, ajustar la mayor y cambiar el viento mientras navegas. El velero es genérico y la costa está simulada. La primera travesía geográfica que queremos recrear une Vigo con la playa de Rodas.
 
-    npm ci
-    npm run check
-    npm run dev
+## Tu primera virada
 
-El servidor escucha en http://127.0.0.1:5173. Para probar con el iPad desde la nube, abre HTTP Previews del entorno y elige el puerto 5173. En el iPad corresponde abrir la URL HTTPS privada generada por el entorno. La dirección local del servidor solo funciona dentro de esa máquina. Si el entorno carece de esta función, usa el mismo proyecto en un entorno con previsualización o sirve el resultado de npm run build desde un alojamiento HTTPS autorizado.
+| Desde popa | A bordo |
+| :--- | :--- |
+| [![Vista exterior del velero con la mayor abierta a babor](docs/img/exterior.webp)](docs/img/exterior.webp) | [![Vista desde la bañera junto a la botavara y el mástil](docs/img/cubierta.webp)](docs/img/cubierta.webp) |
+| Fíjate en la escora y en la banda por la que sale la botavara. | Mira hacia la proa y comprueba de qué lado entra el viento. |
 
-## Prueba rápida
+*Capturas del prototipo 0.1. Toca una imagen para ampliarla.*
 
-El barco arranca al rumbo 285° con viento del 015° a 12 nudos. Desde la vista exterior, mueve la caña a la izquierda y observa cómo aumenta el rumbo. Al soltarla vuelve al centro. Con la mayor cambia el ángulo máximo de apertura de la botavara. Prueba a aproar al viento para perder velocidad y vuelve a abrir el rumbo antes de perder toda la arrancada. El menú de viento permite reiniciar. Toca A bordo para cambiar la cámara. Las flechas izquierda y derecha mueven la caña, arriba y abajo ajustan la mayor con el foco fuera de los deslizadores.
+Empiezas al **rumbo 285°**, con **12 nudos de viento del 015°**. Te entra por estribor. El desafío es conseguir que te entre por babor sin quedarte parado en mitad de la maniobra.
 
-El indicador de viento muestra el ángulo aparente respecto a la proa y la banda. El menú muestra el motor gráfico activo. El proyecto solicita WebGPU y usa WebGL 2 de respaldo. La escena no consume datos externos en ejecución.
+1. **Gana velocidad.** Deja la caña centrada seis segundos y observa cómo suben los nudos.
+2. **Lleva la caña a babor.** Arrástrala hasta el extremo izquierdo o mantén pulsada la flecha ←. La proa girará a la derecha. Mantén el giro mientras el rumbo cruza el norte y pasa por 015°.
+3. **Sal por la otra amura.** Suelta la caña al acercarte a 090°. Comprueba que el indicador de viento aparente ha cambiado de «Estr.» a «Bab.» y que la botavara ha cruzado.
+4. **Recupera velocidad.** Prueba distintas aperturas de la mayor sin cambiar de rumbo. ¿Con cuál consigues más nudos?
 
-## Archivos
+Si pierdes toda la arrancada, abre **Viento y ajustes → Reiniciar**. En el muelle puedes contar que estabas comprobando la corriente.
 
-- src/sim.ts contiene el modelo de navegación, el viento y las olas.
-- src/scene.ts dibuja el barco, el mar, las siluetas de prueba y el cielo.
-- src/main.ts gestiona los mandos, el reloj, los instrumentos y las cámaras.
-- tests/sim.test.mjs verifica el modelo con Node.
-- AGENTS.md contiene la primera tarea. PROYECTO.md conserva el alcance y las fuentes para futuras sesiones.
+## La travesía
+
+![Playa de Rodas, laguna y acantilados de las Cíes vistos desde lo alto](docs/img/rodas.webp)
+
+*El primer destino previsto. A la izquierda, la playa de Rodas y la laguna. A la derecha, la costa abierta al Atlántico. Fotografía de Óscar (xindilo/fotosderianxo).*
+
+**Vigo → Cíes** · Aprender a reconocer la silueta de las islas desde la bañera y buscar el rumbo hacia Rodas entre las bateas.
+
+**Baiona → Cabo Home → Ons** · Salir al mar de fondo, notar cómo cambia el oleaje al abrigo de las islas y elegir el momento de virar.
+
+**Ons → Sanxenxo** · Volver a entrar en la ría de Pontevedra con el sol bajo y reconocer la bocana desde el agua.
+
+Estas rutas forman parte del [plan de desarrollo](PROYECTO.md). La siguiente etapa combinará relieve y ortofotos reales, viento local, mareas y corrientes. Queremos que puedas repetir una misma travesía con la caña de un deportivo tipo J/80 o con la rueda de un crucero y descubrir por qué cada uno pide una maniobra distinta.
+
+## Cómo jugar
+
+Para arrancar el prototipo desde una copia del repositorio, usa Node.js 24 y npm.
+
+```sh
+npm ci
+npm run check
+npm run dev
+```
+
+Abre [el juego en local](http://127.0.0.1:5173). La versión actual funciona sin claves meteorológicas ni servicios externos durante la partida.
+
+| Mando | Pantalla táctil o ratón | Teclado |
+| --- | --- | --- |
+| Caña | Arrastra y suelta para centrar | ← y → |
+| Mayor | Ajusta la apertura máxima de la botavara | ↑ y ↓ |
+| Cámara | Alterna **A bordo** y **Exterior** | Tab y Enter sobre el botón |
+| Condiciones | Abre **Viento y ajustes** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
+
+Para gobernar con las flechas, deja el foco fuera de los deslizadores.
+
+<details>
+<summary><strong>Probar en un iPad desde Codex Cloud</strong></summary>
+
+Selecciona el repositorio privado `victor-cordoba/rias-sailing` y la rama `main`. Pide a Codex que lea [AGENTS.md](AGENTS.md) y [PROYECTO.md](PROYECTO.md), ejecute la primera tarea y arranque el servidor. Si está disponible **HTTP Previews**, elige el puerto `5173` y abre el enlace HTTPS privado en Safari. La dirección local solo funciona dentro de la máquina que ejecuta el juego.
+
+</details>
+
+## Stack tecnológico
+
+| Componente | Implementación actual |
+| --- | --- |
+| Aplicación | TypeScript y Vite. Interfaz HTML y CSS con controles táctiles. |
+| Gráficos | Three.js con WebGPU y respaldo WebGL 2. [Escena y cámaras](src/scene.ts). |
+| Navegación | [Modelo propio](src/sim.ts) a 60 pasos por segundo. Viento aparente vectorial, inercia, escora, respuesta del timón y una polar de prueba. |
+| Mar | La superficie y el movimiento del casco consultan la misma función de oleaje. |
+| Controles | [Bucle de juego](src/main.ts) con simulación independiente del ritmo de dibujo. |
+| Pruebas | [Node Test Runner](tests/sim.test.mjs), comprobación de tipos y compilación de producción con `npm run check`. |
+
+**Próximas integraciones.** QGIS y GDAL para preparar el relieve del IGN y las ortofotos PNOA. Blender y glTF para los veleros. MeteoGalicia y Puertos del Estado para combinar modelos y observaciones. Las fuentes, el alcance y los criterios de validación están en [PROYECTO.md](PROYECTO.md).
+
+> Simulador de entretenimiento. La costa y la física actuales son aproximaciones. Para navegar de verdad, utiliza cartas y avisos náuticos oficiales.
+
+### Créditos
+
+- Portada · [Islas Cíes, Galicia](https://commons.wikimedia.org/wiki/File:Islas_C%C3%ADes,_Galicia.jpg) de Marta.hdz, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Travesía · [As Illas Cíes](https://commons.wikimedia.org/wiki/File:As_Illas_C%C3%ADes.jpg) de Óscar (xindilo/fotosderianxo), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+- Ambas fotografías se han recortado, redimensionado y convertido a WebP. Cada adaptación mantiene la licencia indicada para su original. Las dos capturas proceden del propio juego.
+- Motor gráfico · [Three.js](https://threejs.org/) bajo [licencia MIT](THREE-LICENSE.txt).

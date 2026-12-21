@@ -16,3 +16,15 @@ test('caña a babor gira a estribor con arrancada',()=>assert.ok(run({tiller:-.1
 test('proa al viento pierde velocidad',()=>assert.ok(run({from:285}).speed<.4))
 test('un mal ajuste de mayor reduce velocidad',()=>assert.ok(run().speed>run({sheet:85}).speed))
 test('avance a poniente',()=>assert.ok(run().x<0))
+test('maniobra del README: virada completa con caña a fondo y recuperación',()=>{
+  const s=start(),c=defaults()
+  for(let i=0;i<360;i++)step(s,c,1/60)
+  assert.ok(apparent(s,c).angle>0)
+  c.tiller=-1
+  for(let i=0;i<1800 && (s.heading>255 || s.heading<90);i++)step(s,c,1/60)
+  assert.ok(s.heading>=90 && s.heading<91)
+  const exitSpeed=s.speed
+  c.tiller=0
+  for(let i=0;i<300;i++)step(s,c,1/60)
+  assert.ok(apparent(s,c).angle<0 && s.boom>0 && s.speed>exitSpeed)
+})
