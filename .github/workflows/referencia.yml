@@ -2,6 +2,7 @@ name: Referencias y revisión táctil
 on:
   push:
     branches: [codex/referencia-inspiracion]
+    paths: ['scripts/encuadres.mjs', 'scripts/referencia.mjs']
 permissions:
   contents: read
 jobs:
