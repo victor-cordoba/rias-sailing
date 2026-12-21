@@ -122,7 +122,7 @@ async function launch(){
   }
   get('take').onclick=takeOver
   get('rate').onclick=()=>{
-    rate=rate===1?8:rate===8?32:rate===32?64:1
+    rate=rate===1?8:rate===8?32:rate===32?64:rate===64?128:1
     get('rate').textContent='Ritmo ×'+rate
   }
   for(const el of document.querySelectorAll('input')) el.oninput=()=>{

@@ -65,9 +65,17 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   const wash=strip(foam,alpha,sheets,false)
   const south=sanMartino(height)
   const beach:number[]=[],sandTint:number[]=[],triangles:number[]=[]
+  const swash:number[]=[],mist:number[]=[],ripples:number[]=[]
   for(let i=0;i<south.edges.length;i++){
     const t=i*4-200
     const fade=1-T.MathUtils.smoothstep(Math.abs(t),154,200)
+    for(let j=0;j<3;j++){
+      const {x,z}=place(t,south.edges[i])
+      swash.push(x,0,z)
+      mist.push(.8,.98,.96,j===1?fade*(.48+.28*random()):0)
+      const n=i*3+j
+      if(i&&j)ripples.push(n-4,n-3,n-1,n-1,n-3,n)
+    }
     for(let j=0;j<=10;j++){
       const {x,z}=place(t,south.edges[i]-j*3.2),y=height(x,z)
       const opacity=fade*(1-T.MathUtils.smoothstep(y,2.2,5))*(1-T.MathUtils.smoothstep(j,6,10))
@@ -80,6 +88,7 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     }
   }
   strip(beach,sandTint,triangles,true)
+  const southWash=strip(swash,mist,ripples,false)
 
   function animate(x:number,z:number,time:number,cx:number,cz:number,
     surface:(x:number,z:number)=>number|undefined){
@@ -95,6 +104,15 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       }
     }
     wash.needsUpdate=true
+    for(let i=0;i<south.edges.length;i++){
+      const t=i*4-200
+      const pulse=Math.sin(time*1.21+t*.031)+.42*Math.sin(t*.19-time*1.49)
+      for(let j=0;j<3;j++){
+        const {x:u,z:v}=place(t,south.edges[i]+2.9+1.14*pulse+(j-1)*2.1)
+        southWash.setXYZ(i*3+j,u,(surface(u-cx,v-cz)??0)+.084,v)
+      }
+    }
+    southWash.needsUpdate=true
   }
   const rodas=sandWater(edges)
   return {animate,tint:(x:number,z:number)=>z<3500?rodas(x,z):south.tint(x,z)}

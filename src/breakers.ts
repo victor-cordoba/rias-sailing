@@ -19,15 +19,26 @@ export function cliffSites(height:Land){
       if(i>=240||!(height(x,z)>0))continue
       for(let d=0;d<8&&height(x,z)>0;d++){x-=dx*.5;z-=dz*.5}
       coast.push({x,z,west,phase:a*.082+2.7*noise(x/42,z/29)})
-      for(const m of [7,14,24,39,55]){
-        const u=x+dx*m,v=z+dz*m,y=height(u,v)
-        const r=1.8+noise(u/6,v/5)*4
-        if(!(y>r&&y<110)||height(u+dx*5,v+dz*5)-height(u-dx*5,v-dz*5)<2.7)continue
-        if([[r,0],[-r,0],[0,r],[0,-r]].some(([a,b])=>!(height(u+a,v+b)>0)))continue
-        const patch=noise(u/31,v/25)
-        rocks.push({x:u,z:v,y,r,tilt:patch*.69+.17,tint:patch<.35?0x918276:patch<.6?0x696761:0xa79a87})
-      }
     }
+  }
+  // Place clusters in two dimensions. Seeding the same offsets on each
+  // transect made artificial contour lines visible from the Freu.
+  let seed=4509
+  function random(){
+    seed=Math.imul(seed,1664525)+1013904223|0
+    return (seed>>>0)/4294967296
+  }
+  for(let a=-15640;a< -14700;a+=6)for(let b=2710;b<3670;b+=6){
+    const x=a+6*random(),z=b+6*random(),y=height(x,z)
+    if(!(y>1.5&&y<151)||(x> -15308&&z<3350))continue
+    const sx=height(x+6,z)-height(x-6,z),sz=height(x,z+6)-height(x,z-6)
+    const slope=Math.hypot(sx,sz)/12
+    const patch=noise((x+.34*y)/33,(z-.57*y)/19)
+    if(slope<.31||random()>.018+.54*patch**2+.095*Math.min(1,slope))continue
+    const r=1.8+random()**1.65*6.4
+    if(y<=r||[[r,0],[-r,0],[0,r],[0,-r]].some(([a,b])=>!(height(x+a,z+b)>0)))continue
+    const tint=patch<.34?0x887f76:patch<.58?0xafa894:0x999082
+    rocks.push({x,z,y,r,tilt:.2+patch*.59,tint})
   }
   return {coast,rocks}
 }
@@ -42,16 +53,16 @@ export function breakers(scene:T.Scene,height:Land){
     new T.MeshStandardMaterial({roughness:.94}),rocks.length)
   const obj=new T.Object3D(),stone=new T.Color()
   rocks.forEach(({x,y,z,r,tilt,tint},i)=>{
-    obj.position.set(x,y-r*.23,z)
-    obj.scale.set(r*1.32,r*1.61,r*.92)
-    obj.rotation.set(-tilt,.5+Math.sin(x)*.4,-.43)
+    obj.position.set(x,y-r*.29,z)
+    obj.scale.set(r*1.56,r*(1.39+.54*Math.cos(z)),r*1.25)
+    obj.rotation.set(-tilt,.5+Math.sin(x)*.4,-.34+.37*Math.cos(z*.9))
     obj.updateMatrix()
     mesh.setMatrixAt(i,obj.matrix)
-    mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.62+.55*Math.min(1,y/24)))
+    mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.6+.6*Math.min(1,y/18)+Math.sin(z)*.13))
   })
   mesh.computeBoundingSphere()
   group.add(mesh)
-  const g=new T.BufferGeometry(),w=7
+  const g=new T.BufferGeometry(),w=13
   const pos=new T.Float32BufferAttribute(new Float32Array(coast.length*w*3),3)
   const colors=new T.Float32BufferAttribute(new Float32Array(coast.length*w*4),4)
   const uv=new T.Float32BufferAttribute(new Float32Array(coast.length*w*2),2)
@@ -61,8 +72,9 @@ export function breakers(scene:T.Scene,height:Land){
     const join=prev&&prev.west===p.west&&Math.hypot(p.x-prev.x,p.z-prev.z)<18
     for(let j=0;j<w;j++){
       const k=i*w+j
-      uv.setXY(k,j/(w-1),i*.076)
-      if(j&&join)faces.push(k-w-1,k-w,k-1,k-1,k-w,k)
+      // A dense crest with an irregular, thinner streak farther out.
+      uv.setXY(k,j<=6?j/6:(j-7)/5,i*.076+(j>6?.32:0))
+      if(j&&j!==7&&join)faces.push(k-w-1,k-w,k-1,k-1,k-w,k)
     }
   })
   g.setIndex(faces)
@@ -77,13 +89,16 @@ export function breakers(scene:T.Scene,height:Land){
     if(!group.visible)return
     coast.forEach(({x,z,west,phase},i)=>{
       const surge=.5+.5*Math.sin(time*1.17+phase)
-      const width=7+surge*8+2*Math.cos(phase*2.1+time*.61)
+      const pulse=Math.cos(phase*2.1+time*.61)
+      const width=9+surge*12+3*pulse
+      const spread=13+10*Math.sin(phase*.33+time*.42)+5*surge
       for(let j=0;j<w;j++){
-        const k=i*w+j,t=j/(w-1)
-        const d=.35+width*t
+        const k=i*w+j,t=j<=6?j/6:(j-7)/5
+        const d=.35+(j<=6?width*t:width+spread*t)
         const u=west?x-d:x,v=west?z:z+d
         pos.setXYZ(k,u,.095+(sample(u-cx,v-cz)??0),v)
-        colors.setXYZW(k,.84,.96,1,(.6+.38*surge)*(1-.48*t))
+        const opacity=j<=6?(.74+.26*surge)*(1-.27*t):(.25+.2*pulse)*(1-.48*t)
+        colors.setXYZW(k,.84,.96,1,opacity)
       }
     })
     pos.needsUpdate=colors.needsUpdate=true

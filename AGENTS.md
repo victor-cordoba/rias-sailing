@@ -65,3 +65,5 @@ La tesela 1-4 de 0.5.3 se genera con [rodas.py](scripts/geo/rodas.py) después d
 ## Del interior al Atlántico
 
 Conservar la pausa de Rodas y la opción de gobernar a mano. En esa pausa, la prolongación por el Freu da Porta inicia otro tramo del piloto, sin llamar a reset ni borrar la derrota. Verificar el recorrido de unas 15,2 M desde San Simón y la salida directa de Rodas en [passage.mjs](scripts/geo/passage.mjs). El ensayo de [Chrome](scripts/voyage.mjs) debe cruzar el estrecho y acabar frente al faro en la misma escena. Repetir desde San Martiño y en la cara oeste. La espuma no define bajos, las rocas de decoración se mantienen en tierra y el azul del agua no indica sondas.
+
+En el Freu, revisar los pasos de física y las capturas de la travesía de Vite por separado de la prueba táctil de dist. Conservar la posición y el reloj en la continuación de Rodas. El reinicio del tramo empieza en Rodas. Si cambia el descarte de instancias lejanas, comprobar las vistas con y sin prismáticos y mantener las colisiones independientes de la cámara.

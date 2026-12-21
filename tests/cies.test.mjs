@@ -110,6 +110,12 @@ test('Illa do Faro · espuma en el lado del agua y granito sobre tierra',()=>{
     assert.ok(height(p.x+(p.west?.5:0),p.z-(p.west?0:.5))>0)
   }
   assert.ok(rocks.length>100&&rocks.length<1900)
-  for(const p of rocks)assert.ok(p.y===height(p.x,p.z)&&p.y>p.r)
+  // Reject rows of identical offsets tied to the 4 m shore transects.
+  assert.ok(rocks.filter(p=>!Number.isInteger(p.x)&&!Number.isInteger(p.z)).length>rocks.length*.9)
+  assert.ok(rocks.some(p=>p.y>100)&&rocks.some(p=>p.y<10))
+  for(const {x,z,y,r} of rocks){
+    assert.ok(y===height(x,z)&&y>r)
+    for(const [dx,dz] of [[r,0],[-r,0],[0,r],[0,-r]])assert.ok(height(x+dx,z+dz)>0)
+  }
   console.log('Acantilado',coast.length,'perfiles de espuma y',rocks.length,'rocas')
 })

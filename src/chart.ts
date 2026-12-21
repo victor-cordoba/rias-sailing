@@ -231,8 +231,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
 
     ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
     if(zoom>=0||ref){
-      const towns=starts.slice(0,zoom>=0?5:0).map(p=>{
-        const name=p.name.split(' · ')[0]
+      const towns=starts.slice(0,zoom>=2?starts.length:zoom>=0?5:0).map(p=>{
+        const name=zoom>=2&&p.name==='Cíes · Rodas'?'Rodas':localName(p.name)
         return {x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12}
       })
       if(ref)towns.unshift({name:ref.name,x:X(ref.x),y:Y(ref.z),width:ctx.measureText(ref.name).width+14})

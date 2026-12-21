@@ -146,4 +146,70 @@ try{
   assert.ok(traffic.size>10)
   assert.deepEqual(errors,[])
   console.log('Crucero en Chrome',prev.tick,'pasos',prev.miles.toFixed(3),'M',tiles.size,'teselas atravesadas',prev.detail.loaded,'texturas de detalle')
+  await page.close()
+  await tourWithTouch(browser)
 }finally{await browser.close()}
+
+// Complement sampled Vite frames with actual touch events in the built app.
+// Use a small drawing buffer on SwiftShader, the normal 60 Hz time step and
+// the fastest player-selectable rate. Do not mock the clock or any waypoint.
+async function tourWithTouch(browser){
+  const page=await browser.newPage({viewport:{width:736,height:414},hasTouch:true,deviceScaleFactor:.6})
+  const ui=id=>page.locator('#'+id)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])})
+  async function wait(value){
+    await page.waitForFunction(text=>{
+      const goal=document.getElementById('goal')?.textContent||''
+      return goal.includes(text)||/Colisión|Encallado|Límite/.test(goal)
+    },value,{timeout:660000})
+    const goal=await ui('goal').textContent()
+    assert.ok(goal.includes(value),goal)
+    console.log('Paseo táctil',goal,await ui('hud').textContent())
+  }
+  async function fast(){
+    assert.equal(await ui('rate').textContent(),'Ritmo ×32')
+    await ui('rate').tap()
+    await ui('rate').tap()
+    assert.equal(await ui('rate').textContent(),'Ritmo ×128')
+  }
+  async function shot(name){
+    await page.screenshot({path:'mar-paseo-'+name+'.png',scale:'css'})
+  }
+  try{
+    await page.goto('http://127.0.0.1:4173/')
+    await wait('Salida · Vigo')
+    await page.locator('summary').tap()
+    await ui('passage').tap()
+    await wait('Vano de Rande')
+    await fast()
+    await wait('Llegada · Rodas')
+    assert.equal(await ui('pause').textContent(),'Seguir')
+    assert.equal(await ui('atlantic').textContent(),'Continuar al faro sin reiniciar')
+    await shot('escala')
+    await page.locator('summary').tap()
+    await ui('atlantic').tap()
+    await wait('Sur de Rodas')
+    assert.equal(await ui('place').inputValue(),'3')
+    assert.equal(await ui('pause').textContent(),'Pausa')
+    await fast()
+    await wait('Llegada · Faro')
+    assert.equal(await ui('pause').textContent(),'Seguir')
+    await ui('chart-toggle').tap()
+    await shot('derrota')
+    await ui('chart-close').tap()
+    await ui('reset').tap()
+    await wait('Sur de Rodas')
+    assert.equal(await ui('place').inputValue(),'3')
+    await ui('take').tap()
+    await wait('Salida · Cíes')
+    assert.deepEqual(errors,[])
+    console.log('Rodas en dist · llegada, continuación, faro, reinicio del tramo y caña OK')
+  }catch(error){
+    console.error('Continuación',errors,await ui('goal').textContent())
+    await shot('fallo')
+    throw error
+  }finally{await page.close()}
+}

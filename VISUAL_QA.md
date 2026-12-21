@@ -107,3 +107,9 @@ Resultados del último SHA y comparación de producción en [PR #10](https://git
 - En 1194 × 834 elegir **San Martiño · Praia**, abrir los prismáticos y elegir **Praia de San Martiño**. Revisar la curvatura y el contacto entre vegetación y arena. Comparar con el recorte sur de PNOA. Al atravesar el Freu mirar el granito y las crestas bajo el faro, luego la vista hacia el este. Los rompientes y el color del fondo son interpretaciones. Faltan fotografías laterales con igual demora y altura de cámara.
 
 Resultados y capturas de la nueva pasada en [PR #11](https://github.com/victor-cordoba/rias-sailing/pull/11).
+
+### Corrección de la geometría del Freu
+
+En [455ea2c](https://github.com/victor-cordoba/rias-sailing/actions/runs/50903879810) la simulación llegó al Atlántico tras 530 080 pasos, 15,213 M. En la muestra de los cantiles, X −15475, Z 3909, mirada 018°, las piedras se repetían en hileras paralelas. La foto de [Rodas desde el norte](docs/img/rodas.webp) muestra granito expuesto en grupos y franjas de olas de distinto ancho. El ángulo de la foto es distinto. En la segunda pasada comparar el mismo punto con el reparto nuevo, la sombra de las vaguadas y la espuma rota. A la llegada al Atlántico, rumbo 276°, mirada 057°, comparar los 1177 mil triángulos de la primera captura con los del nuevo descarte de detalle lejano. Son muestras de carga de dibujo, sin medida de FPS.
+
+Además del muestreo físico de Vite, el ensayo en dist opera la interfaz táctil a 736 × 414 con búfer de dibujo reducido, usa el botón de ritmo hasta ×128 y debe pasar la pausa de Rodas, la llegada al faro, la carta, el reinicio en Rodas y la toma de caña.

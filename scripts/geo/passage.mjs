@@ -27,7 +27,22 @@ globalThis.document={createElement(tag){
   assert.equal(tag,'canvas')
   return {getContext(){return {fillRect(){}}}}
 }}
-try{buildPort(scene,height)}finally{delete globalThis.document}
+let harbour
+try{harbour=buildPort(scene,height)}finally{delete globalThis.document}
+const visiblePort=()=>{
+  let n=0
+  scene.traverseVisible(mesh=>{if(mesh.isInstancedMesh)n+=mesh.count})
+  return n
+}
+const all=visiblePort()
+harbour.update(-16200,3840,false)
+const distant=visiblePort()
+assert.ok(distant<all&&distant>0)
+harbour.update(-16200,3840,true)
+assert.ok(visiblePort()>distant)
+harbour.update(150,-60,true)
+assert.equal(visiblePort(),all)
+console.log('Puerto desde el Atlántico',distant,'instancias de',all)
 const portCount=portObstacles.length
 // West face of the landing, with all three hull centres in water.
 const landing={...start(),x:-14127.6,z:1952,heading:90}
