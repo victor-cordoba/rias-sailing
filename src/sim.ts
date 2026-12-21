@@ -21,16 +21,24 @@ export function step(s:State,c:Input,dt:number){
   const drive = Math.min(1,Math.max(0,(twa-34)/19))
   const trim = Math.exp(-(((c.sheet-awa*.48)/31)**2))
   const target = knot*Math.min(8,c.wind*(.36+.19*Math.sin(twa*rad)))*drive*trim
-  s.speed=ease(s.speed,target,dt,5)
+  s.speed=ease(s.speed,target*(1-.08*c.tiller**2),dt,5)
   s.yaw=ease(s.yaw,-c.tiller*Math.min(24,s.speed*6),dt,.48)
   s.heading=wrap(s.heading+s.yaw*dt)
-  s.heel=ease(s.heel,-Math.sin(aw.angle)*drive*trim*Math.min(28,aw.speed**2*.29),dt,1.2)
+  s.heel=ease(s.heel,-Math.sin(aw.angle*rad)*drive*trim*Math.min(28,aw.speed**2*.29),dt,1.2)
   const side = Math.abs(aw.angle)>178 ? Math.sign(s.boom) : -Math.sign(aw.angle)
   s.boom=ease(s.boom,side*Math.min(c.sheet,awa),dt,.5)
   s.x+=Math.sin(s.heading*rad)*s.speed*dt
   s.z-=Math.cos(s.heading*rad)*s.speed*dt
   s.time+=dt
 }
+// Relative sheet load, not a calibrated force. A slack line carries no load.
+export function loadRatio(s:State,c:Input){
+  const a=apparent(s,c)
+  const incidence=Math.max(0,Math.abs(a.angle)-c.sheet)
+  const taut=Math.max(0,1-Math.abs(Math.abs(s.boom)-c.sheet)/6)
+  return Math.min(1,taut*Math.sin(incidence*rad)*(a.speed/(16*knot))**2)
+}
+
 export const wave = (x:number,z:number,t:number) =>
   .19*Math.sin(x*.43+z*.28+t*2.24)+.09*Math.sin(x*.24-z*.94-t*3.1)
   +.046*Math.sin(x*1.7+z*.84+t*4.3)+.018*Math.sin(x*3.4-z*2.6-t*6.4)
