@@ -12,7 +12,8 @@ from PIL import Image
 from rasterio.io import MemoryFile
 from rasterio.warp import reproject, Resampling
 
-from fuse import destination
+from fuse import destination, warp
+from rasterio import Affine
 from terrain import encode
 
 # Game coordinates, internal to five tiles. Common edge transition in coastField.
@@ -26,11 +27,11 @@ SECTORS = [
 MDT = ('https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1'
        '&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.935,-8.875)'
        '&SUBSET=Lat(42.184,42.262)&FORMAT=image/tiff')
-PNOA = ('https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0'
+PNOA = ('https://servicios.idee.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0'
         '&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4326&BBOX=')
 
 
-def generate(out, export):
+def generate(out, export, work):
     out.mkdir(exist_ok=True, parents=True)
     records = {}
 
@@ -90,7 +91,21 @@ def generate(out, export):
             east,south=grid*(1024,1024)
             bbox=','.join(f'{n:.9f}' for n in (south,west,north,east))
             url=PNOA+bbox+'&WIDTH=1024&HEIGHT=1024&FORMAT=image/jpeg'
-            photo=Image.open(io.BytesIO(source(f'cies-{row}.jpg',url))).convert('RGB')
+            try:
+                photo=Image.open(io.BytesIO(source(f'cies-{row}.jpg',url))).convert('RGB')
+            except OSError as error:
+                if work is None:
+                    raise
+                print('PNOA',error,'using verified Work orthophoto')
+                a,d,b,e,c,f=map(float,(work/'ria.jgw').read_text().split())
+                matrix=Affine(a,b,c,d,e,f)*Affine.translation(-.5,-.5)
+                original=np.asarray(Image.open(work/'ria.jpg').convert('RGB'))
+                bands=warp(original.transpose(2,0,1),matrix,(3,1024,1024),grid)
+                photo=Image.fromarray(bands.transpose(1,2,0))
+                for name in ['ria.jpg','ria.jgw']:
+                    data=(work/name).read_bytes()
+                    records[name]=dict(source='Work 58c8107 / '+name, bytes=len(data),
+                                       sha256=hashlib.sha256(data).hexdigest())
             assert photo.size==(1024,1024)
             if export:
                 buf=io.BytesIO()
@@ -114,5 +129,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path)
     parser.add_argument('--export',action='store_true')
+    parser.add_argument("--work",type=Path)
     args=parser.parse_args()
-    generate(args.output,args.export)
+    generate(args.output,args.export,args.work)

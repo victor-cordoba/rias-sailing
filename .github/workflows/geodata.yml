@@ -37,7 +37,7 @@ jobs:
           (cd "$WORK_ROOT/Ria-de-Vigo" && sha256sum -c SHA256SUMS)
           python3 scripts/geo/fuse.py "$WORK_ROOT/Ria-de-Vigo" output
           python3 scripts/geo/harbours.py "$WORK_ROOT/Ria-de-Vigo" output/harbours.b64
-          python3 scripts/geo/cies.py output/cies --export
+          python3 scripts/geo/cies.py output/cies --work "$WORK_ROOT/Ria-de-Vigo" --export
           sha256sum output/*.b64 output/*.webp
           du -ah output
           python3 scripts/geo/verify.py output/vigo.b64
