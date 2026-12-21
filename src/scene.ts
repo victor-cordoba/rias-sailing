@@ -1,3 +1,4 @@
+import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {rad, wave, type State} from './sim'
 
@@ -10,6 +11,9 @@ export async function makeScene(){
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
+    // Leave the starting mark and the rig in frame on portrait screens.
+    // A fixed vertical FOV alone gives only 25° horizontally at 390 × 844.
+    camera.fov=Math.max(51,2*Math.atan(Math.tan(20*rad)/camera.aspect)/rad)
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
@@ -23,11 +27,14 @@ export async function makeScene(){
     o.position.set(x,y,z);parent.add(o);return o
   }
   const bg=new T.Group();scene.add(bg)
-  const dome=new T.SphereGeometry(1550,64,48), dp=dome.attributes.position, colors=[]
+  const dome=new T.SphereGeometry(1550,128,80), dp=dome.attributes.position, colors=[]
   for(let i=0;i<dp.count;i++){
     const h=Math.max(0,dp.getY(i)/1550)
     const c=new T.Color(0xffe3c1).lerp(new T.Color(0x518eb5),1-Math.exp(-h*5))
-    c.lerp(new T.Color(0x143c66),Math.max(0,h-.35)); colors.push(c.r,c.g,c.b)
+    c.lerp(new T.Color(0x143c66),Math.max(0,h-.35)); const alignment=Math.max(0,(dp.getX(i)*sun.x+dp.getY(i)*sun.y+dp.getZ(i)*sun.z)/1550)
+    c.lerp(new T.Color(0xffd28c),.75*alignment**24)
+    c.lerp(new T.Color(0xfff4d2),alignment**350)
+    colors.push(c.r,c.g,c.b)
   }
   dome.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   bg.add(new T.Mesh(dome,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false})))
@@ -47,7 +54,56 @@ export async function makeScene(){
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
   const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
-  const sea=mesh(scene,water,0x085469);sea.material.roughness=.255;sea.material.metalness=.18
+  // The stretched grid is monotonic in X and Z. Interpolate the exact
+  // PlaneGeometry triangle beneath a floating object, including distant cells.
+  const segments=water.parameters.widthSegments, stride=segments+1
+  function cell(value:number,axis:'x'|'z'){
+    let lo=0,hi=segments
+    while(hi-lo>1){
+      const mid=(lo+hi)>>1
+      const coord=axis==='x'?pos.getX(mid):pos.getZ(mid*stride)
+      if(coord<=value)lo=mid
+      else hi=mid
+    }
+    return lo
+  }
+  function surfaceY(x:number,z:number){
+    const a=cell(z,'z')*stride+cell(x,'x'), b=a+stride, d=a+1, c=b+1
+    const u=(x-pos.getX(a))/(pos.getX(d)-pos.getX(a))
+    const v=(z-pos.getZ(a))/(pos.getZ(b)-pos.getZ(a))
+    if(u<0 || u>1 || v<0 || v>1)return undefined
+    return u+v<=1
+      ? (1-u-v)*pos.getY(a)+u*pos.getY(d)+v*pos.getY(b)
+      : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
+  }
+  const sea=mesh(scene,water,0xffffff)
+  sea.material.roughness=.21
+  const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
+  water.setAttribute('color',tint)
+  sea.material.vertexColors=true
+  const deep=new T.Color(0x064359),sky=new T.Color(0x89bad0),glow=new T.Color(0xffbf7d)
+  const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
+  const marker=new T.Group()
+  scene.add(marker)
+  mesh(marker,new T.CylinderGeometry(.54,.77,1.15,24),0xff4500,0,.35)
+  mesh(marker,new T.CylinderGeometry(.56,.6,.21,24),0xfff4da,0,.72)
+  mesh(marker,new T.CylinderGeometry(.065,.065,1.35),0x243748,0,1.55)
+  mesh(marker,new T.SphereGeometry(.27),0xffb000,0,2.25)
+  let orbit=0,drag:number|undefined,lastX=0
+  const canvas=renderer.domElement
+  canvas.onpointerdown=e=>{
+    if(drag!==undefined)return
+    drag=e.pointerId
+    lastX=e.clientX
+    canvas.setPointerCapture(drag)
+  }
+  canvas.onpointermove=e=>{
+    if(drag===e.pointerId){
+      orbit+=(lastX-e.clientX)*.006
+      lastX=e.clientX
+    }
+  }
+  canvas.onlostpointercapture=e=>{if(drag===e.pointerId)drag=undefined}
   const boat=new T.Group();scene.add(boat)
   function line(a:number[],b:number[],radius=.014,color=0x364252,parent:T.Object3D=boat){
     const v=new T.Vector3(...a),w=new T.Vector3(...b),d=w.clone().sub(v)
@@ -93,20 +149,40 @@ export async function makeScene(){
   const mainsail=sail(main,8.15,3.48,0),foresail=sail(jib,7.35,2.6,3.19)
   // Keep the jib luff attached to its angled forestay.
   const axis=new T.Vector3(0,7.35,3.19).normalize()
-  function draw(s:State,helm:number,onboard:boolean){
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number){
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
-    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time)
-    boat.position.set(s.x,(height(0)+height(-2)+height(2))/3,s.z)
-    boat.rotation.set(Math.atan2(height(2)-height(-2),4),-h,-s.heel*rad,'YXZ')
+    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
+    const port=wave(s.x+dz,s.z-dx,s.time,s.chop)
+    const starboard=wave(s.x-dz,s.z+dx,s.time,s.chop)
+    const roll=Math.atan2(starboard-port,2)
+    boat.position.set(s.x,(height(0)+height(-2)+height(2)+port+starboard)/5,s.z)
+    boat.rotation.set(Math.atan2(height(2)-height(-2),4),-h,roll-s.heel*rad,'YXZ')
     main.rotation.y=s.boom*rad;jib.quaternion.setFromAxisAngle(axis,s.boom*rad*.74)
-    mainsail.scale.x=foresail.scale.x=s.boom>0?1:-1
+    mainsail.scale.x=foresail.scale.x=Math.tanh(s.boom/6)*(.44+.75*load+.13*(1-load)*Math.sin(15*s.time))
     tiller.rotation.y=-helm*.76
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
-    for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time))
+    for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
+    const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
+    marker.visible=buoyY!==undefined
+    if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
     const aft=onboard?2.53:Math.max(19,12/camera.aspect),side=onboard?.76:5
-    camera.position.set(s.x-dx*aft-dz*side,onboard?2.1+boat.position.y:6.8,s.z-dz*aft+dx*side)
+    if(onboard || s.time<.1)orbit=0
+    const backX=-dx*aft-dz*side,backZ=-dz*aft+dx*side
+    camera.position.set(s.x+backX*Math.cos(orbit)-backZ*Math.sin(orbit),
+      onboard?2.1+boat.position.y:6.8,s.z+backZ*Math.cos(orbit)+backX*Math.sin(orbit))
+    // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
+    for(let i=0;i<pos.count;i++){
+      eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
+      normal.fromBufferAttribute(water.attributes.normal,i)
+      const cosine=Math.min(1,Math.abs(eye.dot(normal)))
+      const fresnel=.02+.98*(1-cosine)**5
+      const warmth=Math.max(0,eye.reflect(normal).dot(sun))**32
+      color.copy(deep).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
+      tint.setXYZ(i,color.r,color.g,color.b)
+    }
+    tint.needsUpdate=true
     camera.lookAt(s.x+dx*6,onboard?2+boat.position.y*.65:3.55,s.z+dz*6)
     bg.position.copy(camera.position)
     renderer.render(scene,camera)

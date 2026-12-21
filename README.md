@@ -6,11 +6,21 @@
 <p align="center"><em>Las Cíes desde la ría de Vigo · Fotografía de Marta.hdz</em></p>
 <p align="center"><a href="#tu-primera-virada">Tu primera virada</a> · <a href="#la-travesía">La travesía</a> · <a href="#cómo-jugar">Cómo jugar</a> · <a href="#stack-tecnológico">Stack tecnológico</a></p>
 
-**Sales de Vigo. Las Cíes están justo a proa. El viento también.** ¿Alargas el bordo hacia Cabo Home o viras ya para ganar oeste?
+[**Jugar en Safari**](https://sailing.victorcordoba.com/) · [Versión publicada](https://sailing.victorcordoba.com/version.json) · [Escuela de vela, PR #1](https://github.com/victor-cordoba/rias-sailing/pull/1) · [Auditoría y hoja de ruta](docs/AUDITORIA.md)
+
+**La travesía que queremos recrear.** Sales de Vigo. Las Cíes están justo a proa. El viento también. ¿Alargas el bordo hacia Cabo Home o viras ya para ganar oeste?
 
 *O Capitán do Carallo* es un juego de navegación a vela en 3D para el navegador. El reto consiste en elegir por dónde pasar, leer el viento y sacar partido a cada barco. A veces, para llegar antes a una isla, toca apuntar un buen rato en otra dirección.
 
 En la **prueba de mar 0.1** ya puedes llevar la caña, ajustar la mayor y cambiar el viento mientras navegas. El velero es genérico y la costa está simulada. La primera travesía geográfica que queremos recrear une Vigo con la playa de Rodas.
+
+## Escuela de vela
+
+Esta guía describe la rama de la escuela. La primera versión pública con huella `e1a11d4f8675` permite navegar y practicar la virada libremente. El selector de ejercicios, la puntuación y los nuevos gestos están en la PR #1. Comprueba la huella antes de jugar.
+
+**A la boya** arranca con una marca naranja a 100 m, 12° a estribor. Lleva la caña a babor algo menos de un segundo y suelta. Busca una marcación próxima a 0°. Pasar a menos de 15 m completa el ejercicio. Si sigues recto, fallarás por unos seis metros.
+
+Toca **Cambia de amura** para practicar la virada. Cada ejercicio empieza desde la misma salida. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la cámara exterior.
 
 ## Tu primera virada
 
@@ -21,14 +31,14 @@ En la **prueba de mar 0.1** ya puedes llevar la caña, ajustar la mayor y cambia
 
 *Capturas del prototipo 0.1. Toca una imagen para ampliarla.*
 
-Empiezas al **rumbo 285°**, con **12 nudos de viento del 015°**. Te entra por estribor. El desafío es conseguir que te entre por babor sin quedarte parado en mitad de la maniobra.
+Selecciona **Cambia de amura**. Empiezas al **rumbo 285°**, con **12 nudos de viento del 015°**. Te entra por estribor. El desafío es conseguir que te entre por babor sin quedarte parado en mitad de la maniobra.
 
 1. **Gana velocidad.** Deja la caña centrada seis segundos y observa cómo suben los nudos.
 2. **Lleva la caña a babor.** Arrástrala hasta el extremo izquierdo o mantén pulsada la flecha ←. La proa girará a la derecha. Mantén el giro mientras el rumbo cruza el norte y pasa por 015°.
 3. **Sal por la otra amura.** Suelta la caña al acercarte a 090°. Comprueba que el indicador de viento aparente ha cambiado de «Estr.» a «Bab.» y que la botavara ha cruzado.
 4. **Recupera velocidad.** Prueba distintas aperturas de la mayor sin cambiar de rumbo. ¿Con cuál consigues más nudos?
 
-Si pierdes toda la arrancada, abre **Viento y ajustes → Reiniciar**. En el muelle puedes contar que estabas comprobando la corriente.
+Si pierdes toda la arrancada, pulsa **↻**. En el muelle puedes contar que estabas comprobando la corriente.
 
 ## La travesía
 
@@ -58,25 +68,25 @@ Abre [el juego en local](http://127.0.0.1:5173). La versión actual funciona sin
 
 | Mando | Pantalla táctil o ratón | Teclado |
 | --- | --- | --- |
-| Caña | Arrastra y suelta para centrar | ← y → |
-| Mayor | Ajusta la apertura máxima de la botavara | ↑ y ↓ |
+| Caña | Gira la caña en arco y suelta para centrar | ← y → |
+| Mayor | Arrastra el cabo hacia abajo para cazar o hacia arriba para amollar. Los grados limitan la apertura y el porcentaje estima la carga | ↑ y ↓ |
 | Cámara | Alterna **A bordo** y **Exterior** | Tab y Enter sobre el botón |
 | Condiciones | Abre **Viento y ajustes** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
 
-Para gobernar con las flechas, deja el foco fuera de los deslizadores.
+Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.
 
 <details>
 <summary><strong>Probar en un iPad desde Codex Cloud</strong></summary>
 
-Selecciona el repositorio privado `victor-cordoba/rias-sailing` y la rama `main`. Pide a Codex que lea [AGENTS.md](AGENTS.md) y [PROYECTO.md](PROYECTO.md), ejecute la primera tarea y arranque el servidor. Si está disponible **HTTP Previews**, elige el puerto `5173` y abre el enlace HTTPS privado en Safari. La dirección local solo funciona dentro de la máquina que ejecuta el juego.
+Desde Safari abre la vista HTTPS de la rama que se indique en la PR o en el chat. El [procedimiento de prueba](docs/CODEX-CLOUD.md) explica cómo distinguirla de la web pública y cómo comprobar los mandos con el Mac apagado. Cuando no haya servidor disponible, revisa las capturas de **Prueba de mar** en GitHub Actions.
 
 </details>
 
 ## Del primer bordo a la web
 
-[**Investigación y diseño**](docs/investigacion/README.md) · [**Abrir en Codex Cloud**](docs/CODEX-CLOUD.md) · [**Publicar en Hostinger**](docs/HOSTINGER.md)
+[**Investigación y diseño**](docs/investigacion/README.md) · [**Abrir en Codex Cloud**](docs/CODEX-CLOUD.md) · [**Verificar Hostinger**](docs/HOSTINGER.md)
 
-El proyecto está preparado para compilar en Hostinger con Node 24 y `npm run build`. El resultado se genera en `dist`. Al vincular la aplicación con GitHub, los cambios que entren en `main` se publicarán automáticamente si superan las pruebas y la compilación.
+Hostinger Cloud Startup ya está conectado a GitHub y sirve [sailing.victorcordoba.com](https://sailing.victorcordoba.com/). Al integrar en `main`, Hostinger ejecuta `npm run build` con Node 24 y publica `dist`. El propietario autoriza integrar avances estables tras pasar las pruebas, revisar las capturas y conservar la versión anterior. GitHub Actions valida las propuestas y contrasta el resultado publicado por HTTPS.
 
 ## Stack tecnológico
 
@@ -85,9 +95,9 @@ El proyecto está preparado para compilar en Hostinger con Node 24 y `npm run bu
 | Aplicación | TypeScript y Vite. Interfaz HTML y CSS con controles táctiles. |
 | Gráficos | Three.js con WebGPU y respaldo WebGL 2. [Escena y cámaras](src/scene.ts). |
 | Navegación | [Modelo propio](src/sim.ts) a 60 pasos por segundo. Viento aparente vectorial, inercia, escora, respuesta del timón y una polar de prueba. |
-| Mar | La superficie y el movimiento del casco consultan la misma función de oleaje. |
+| Mar | La superficie, la boya y cinco puntos del casco consultan la misma función de oleaje. |
 | Controles | [Bucle de juego](src/main.ts) con simulación independiente del ritmo de dibujo. |
-| Pruebas | [Node Test Runner](tests/sim.test.mjs), comprobación de tipos y compilación de producción con `npm run check`. |
+| Pruebas | [Node Test Runner](tests/sim.test.mjs), comprobación de tipos y compilación de producción con `npm run check`. [Pruebas de escuela](tests/mission.test.mjs) y [Chrome](scripts/browser.mjs) en Actions. |
 
 **Próximas integraciones.** QGIS y GDAL para preparar el relieve del IGN y las ortofotos PNOA. Blender y glTF para los veleros. MeteoGalicia y Puertos del Estado para combinar modelos y observaciones. Las fuentes, el alcance y los criterios de validación están en [PROYECTO.md](PROYECTO.md).
 

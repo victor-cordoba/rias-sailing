@@ -8,7 +8,9 @@ Este documento separa lo comprobado en la versión 0.1 de las propuestas para de
 
 ## 1. Punto de partida comprobado
 
-| Versión 0.1 | Límite actual |
+Las ocho pruebas y la tabla de virada corresponden a `ed407eb`. La [PR de escuela](https://github.com/victor-cordoba/rias-sailing/pull/1) implementa los dos ejercicios del apartado 2 y modifica escora y resistencia. Consulta sus [pruebas](../../tests/mission.test.mjs) y [limitaciones](../AUDITORIA.md) antes de comparar cifras.
+
+| Versión 0.1 | Límite en la primera publicación |
 | --- | --- |
 | [Simulación en TypeScript](../../src/sim.ts) con pasos de 1/60 s | La velocidad converge hacia un objetivo de juego con techo de 8 kn. La polar es sintética. |
 | Viento aparente a partir de rumbo, velocidad y viento uniforme | El casco avanza alineado con la proa. No hay corriente, abatimiento ni rachas. |

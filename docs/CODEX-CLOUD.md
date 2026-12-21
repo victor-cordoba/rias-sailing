@@ -1,31 +1,45 @@
-# Abrir el proyecto en Codex Cloud
+# Continuar desde el iPad con Codex Cloud
 
-El repositorio y las conversaciones son independientes. La primera tarea se crea al enviarla en Codex. El repositorio ya contiene código ejecutable, ocho pruebas de navegación en la versión de partida y toda la investigación de esta fase.
+El código, el historial y las PR del [repositorio privado](https://github.com/victor-cordoba/rias-sailing) son la referencia para recuperar el proyecto. Este hilo puede coordinar el desarrollo mientras esté disponible. La continuidad entre conversaciones depende de los cambios guardados en GitHub.
 
-## Desde el iPad
+## Para jugar o revisar una propuesta
 
-1. Abre [Codex Cloud](https://chatgpt.com/codex/cloud) con la cuenta de ChatGPT que tenga acceso al proyecto. Si usas la aplicación móvil, entra en Codex y elige un entorno de nube disponible.
-2. Selecciona un entorno con acceso a **victor-cordoba/rias-sailing**, rama **main**. Si aparece un entorno predeterminado, puedes pedir que abra el repositorio desde él. Si necesitas crear un entorno, usa la web o la app de escritorio. Conecta la cuenta de GitHub correcta y limita el acceso al repositorio cuando sea posible. Que GitHub esté conectado en otro chat no garantiza acceso en este entorno.
-3. Usa Node.js 24 y npm. Si el entorno pide un comando de instalación, usa `npm ci`. Para la prueba de mar basta el acceso al registro de paquetes. No añadas contraseñas de Hostinger, tokens de GitHub ni claves meteorológicas al prompt.
-4. Pega el texto siguiente y envíalo. Deberías ver la nueva conversación y el resultado de la primera comprobación.
+| Qué se quiere ver | Dónde abrirlo en Safari |
+| --- | --- |
+| Versión pública | [sailing.victorcordoba.com](https://sailing.victorcordoba.com/) y [su huella](https://sailing.victorcordoba.com/version.json) |
+| Cambios pendientes | Enlace HTTPS verificado de la rama en la PR o en este chat. Para la escuela, consulta la [PR #1](https://github.com/victor-cordoba/rias-sailing/pull/1). |
+| Si falta el enlace | Consultar en Hostinger **Despliegues → Solicitudes de cambios abiertas**. Si tampoco hay vista allí, usar la vista privada de Cloud cuando el entorno esté operativo. |
+| Evidencias sin servidor | Abrir **Prueba de mar → Artifacts → capturas** en la ejecución del commit. Son imágenes conservadas siete días. No permiten gobernar. |
 
-## Prompt de arranque
+Antes de probar, confirmar la rama y el commit. Si la vista sirve `dist`, contrastar `/version.json` con el build de esa rama. El servidor de desarrollo carga los fuentes sin generar ese archivo. En ese caso verificar el commit de la sesión y el cambio visible. Una URL de Actions o GitHub no es una partida.
 
-```text
-Continúa O Capitán do Carallo - Conquista las Rías Baixas en el repositorio privado victor-cordoba/rias-sailing. Parte de main, revisa el estado y trabaja en una rama nueva sin pisar cambios. Lee AGENTS.md, README.md, PROYECTO.md, docs/investigacion/README.md, sus tres anexos y docs/HOSTINGER.md. El juego ya existe. Conserva el nombre, el lema, la arquitectura y la distinción entre costa simulada y geografía real.
+### Prueba breve en Safari
 
-Ejecuta npm ci y npm run check con Node 24. Implementa ahora la primera tarea de AGENTS.md. Quiero practicar la aproximación a una boya y la virada como ejercicios distintos, con caña de pivote y escota arrastrables a la vez en iPad, mandos alternativos accesibles, reinicio y pruebas. Prioriza el juego a pantalla completa y la vista desde la bañera. Mantén WebGPU y el respaldo WebGL 2.
+1. En vertical y horizontal, comprueba que título, instrumentos, objetivos, botones y mandos dejan visible el rumbo. Observa la boya y el horizonte desde ambas cámaras. En pantallas de poca altura puede haber solo deslizadores.
+2. En **A la boya**, usa dos dedos para llevar la caña a babor y cazar la mayor. Suelta la caña y comprueba el centrado. Reinicia y prueba una corrección corta. El objetivo exige pasar a menos de 15 m.
+3. En **Cambia de amura**, espera seis segundos, mete caña a babor y suelta cerca de 090°. Verifica pérdida y recuperación de velocidad, banda de mayor y escora. Cambia la vista y vuelve a empezar.
+4. Pausa, cambia el viento, vuelve a la partida, cambia de pestaña y regresa. La posición debe mantenerse durante la pausa. El aparente puede variar al editar el viento.
+5. Para validación de rendimiento, anota dispositivo, sistema, Safari, orientación, modo de energía, backend que aparece en **Viento y ajustes** y comportamiento tras 15 minutos. Un objetivo de FPS o un resultado de escritorio emulado no son mediciones en el iPad.
 
-Comprueba 390 × 844 y 1194 × 834, repite npm run check y arranca npm run dev en el puerto 5173. Dame la vista previa HTTPS privada si el entorno la ofrece. Distingue qué has probado de lo que queda por comprobar en Safari y en hardware físico. Responde en español.
+## Guía para Codex
 
-Deja los cambios en una pull request hacia main si tienes permiso. No la fusiones. Hostinger es el destino de publicación automática de main. No cambies el dominio, no añadas otro hosting ni incluyas secretos. Si algo bloquea la vista previa, conserva el código, informa del error preciso y termina las pruebas que sí puedas hacer.
+1. Inspecciona el entorno, las ramas y PR. Lee [AGENTS.md](../AGENTS.md). Recupera los avances pendientes antes de elegir la base. Conserva los cambios locales y no repitas el primer encargo.
+2. Usa un entorno con acceso al repositorio y al registro npm, Node 24 (véase `.nvmrc`) y Chrome para los ensayos. No se necesitan credenciales de producción para el modo manual. Comprueba que el entorno arranca y que el ejecutor puede abrir el directorio de trabajo.
+3. Ejecuta en la nube desde la raíz, sin delegar comandos en el jugador.
+
+```sh
+node --version
+npm ci
+npm run check
+npm run dev -- --host 0.0.0.0
 ```
 
-## Probar y publicar
+El servidor usa el puerto estricto 5173. Limita la exposición al entorno privado. Para probar además los archivos compilados, arranca `npm run preview` en otra sesión (4173) y ejecuta `node scripts/browser.mjs` con ambos servidores disponibles. Si Chrome está en otra ruta, define `CHROME_PATH`. El ensayo de escritorio Linux usa WebGL 2 por software. Revisa los resultados de [Prueba de mar](../.github/workflows/mar.yml) y [Verificar Hostinger](../.github/workflows/hostinger.yml).
 
-- Si **HTTP Previews** está disponible, abre el puerto 5173 desde la propia tarea. Si falta, añade el puerto en los ajustes de ese entorno, aplica los cambios al chat y vuelve a abrirlo. La dirección `127.0.0.1` del servidor remoto es interna.
-- Si no aparece una vista previa, se puede revisar la rama con la vista temporal de Hostinger una vez conectado GitHub. Comprueba que la URL procede de la solicitud de cambios correcta. No pongas datos privados en esa prueba.
-- Revisa la partida y fusiona la solicitud cuando te convenza. El paso que activa la publicación automática es la llegada del cambio a `main` una vez conectada la web en Hostinger.
-- Para otra sesión, vuelve a abrir el mismo chat o pide a Codex que consulte la rama y los cambios recientes. No hace falta transcribir el historial. Actualiza el estado del proyecto cuando complete un hito.
+4. Consulta **HTTP Previews** del entorno activo. Si está disponible el puerto 5173, usa su URL autenticada. Permite solo el host exacto en Vite cuando sea necesario. Si solo existe 3000, se puede servir también `dist` en ese puerto con `npm run preview -- --host 0.0.0.0 --port 3000 --strictPort`. Usa el lanzador de previsualizaciones del entorno cuando esté disponible. Comprueba la escucha, la respuesta en la interfaz de red y la rama antes de enlazar. Nunca compartas localhost como URL del iPad.
+5. Si falla el registro del ejecutor, conserva el error y comprueba el estado del entorno. Continúa desde el conector GitHub y Actions si están disponibles. Un runner termina al cerrar el trabajo y no mantiene Vite accesible. Para recuperar la vista privada hace falta un entorno que arranque y ofrezca un puerto HTTP. Si falta el puerto, en **Editar entorno → HTTP Previews** añade 5173 y aplica los cambios al chat. No se resuelve cambiando DNS ni hPanel.
+6. Actualiza la PR con alcance, evidencias, huella y limitaciones. Comprueba las condiciones de integración autónoma de AGENTS.md y sigue la [guía de verificación de Hostinger](HOSTINGER.md).
 
-[Guía de Codex Cloud](https://learn.chatgpt.com/docs/cloud) · [Entornos y previsualización](https://learn.chatgpt.com/docs/environments/cloud-environments) · [Guía de Hostinger](HOSTINGER.md)
+## Relevo entre conversaciones
+
+> Continúa O Capitán do Carallo - Conquista las Rías Baixas en victor-cordoba/rias-sailing. Lee AGENTS.md y sus referencias. Contrasta main, PR abiertas, Actions y producción. Conserva la escuela de vela y los cambios existentes. Trabaja en una rama, valida con Node 24 y facilita la vista HTTPS si está disponible. Aplica las condiciones de integración autónoma de AGENTS.md. Hostinger ya está configurado. Responde en español.

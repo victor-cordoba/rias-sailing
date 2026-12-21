@@ -22,9 +22,11 @@ El objetivo es abrir una URL en el iPad y navegar con el Mac apagado. **Hostinge
 - **Three.js.** Organiza cámaras, mallas, luces, materiales y renderizado. Su lenguaje de nodos TSL permite describir muchos efectos en JavaScript y generar WGSL o GLSL según el motor activo. Los programas específicos de cómputo necesitan una estrategia propia de respaldo.
 - **Vértices, fragmentos y cómputo.** El primer tipo de programa desplaza una cresta, el segundo calcula el reflejo visto desde la bañera y el tercero puede resolver las frecuencias del oleaje antes de dibujar. Un millón de puntos a 60 actualizaciones por segundo equivale a 60 millones de evaluaciones, con varias operaciones por punto. Es un ejemplo de escala, no una medición del juego.
 
-## Qué dibuja 0.1
+## Qué dibujaba la primera versión publicada
 
-[scene.ts](../../src/scene.ts) crea una malla de 170 × 170 celdas, con más densidad junto al barco. Cada fotograma actualiza 29.241 vértices y recalcula las normales. [wave](../../src/sim.ts) suma cuatro senos en coordenadas del mundo. El casco muestrea proa, centro y popa. La forma del agua entre vértices es una aproximación. La dirección del viento todavía no reorienta el mar y falta el muestreo lateral.
+La descripción siguiente corresponde a `ed407eb`. La [auditoría](../AUDITORIA.md) documenta la rama de escuela, que añade muestreo lateral del casco, una boya fija, color por vértice según el ángulo de observación y giro de la cámara exterior.
+
+[scene.ts](https://github.com/victor-cordoba/rias-sailing/blob/ed407eb3c1bf09a114e18b3600ae9fb210ed4dee/src/scene.ts) crea una malla de 170 × 170 celdas, con más densidad junto al barco. Cada fotograma actualiza 29.241 vértices y recalcula las normales. [wave](https://github.com/victor-cordoba/rias-sailing/blob/ed407eb3c1bf09a114e18b3600ae9fb210ed4dee/src/sim.ts) suma cuatro senos en coordenadas del mundo. El casco muestrea proa, centro y popa. La forma del agua entre vértices es una aproximación. La dirección del viento todavía no reorienta el mar y falta el muestreo lateral.
 
 El sol y la bruma son fijos. Las tres siluetas del fondo siguen a la cámara. Funcionan para probar el timón, pero no se puede llegar a ellas. El barco usa mallas paramétricas y la botavara tiene un pivote. La mayor y el foque cambian de banda sin calcular tensiones locales. Las fotos de la portada del repositorio son referencias externas.
 
