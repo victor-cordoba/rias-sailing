@@ -44,4 +44,4 @@ Mantener estos modos separados de los datos físicos mediante escenarios opciona
 
 ### Siguiente validación desde el oeste de Cíes
 
-Comparar la cámara del Lago dos Nenos y la de Rodas con el mismo viento local. Contrastar la atenuación del mar de fondo occidental y la respuesta del casco. Conservar la derrota al ampliar la ortofoto con dos dedos. Extender la espuma al norte del dique, verificar los faros secundarios y estudiar una superficie intermareal tras comprobar licencias, alturas y referencias verticales. Falta validar en Safari real.
+Comparar la cámara del Lago dos Nenos y la de Rodas con el mismo viento local. Contrastar la atenuación del mar de fondo occidental y la respuesta del casco. Conservar la derrota al ampliar la ortofoto con dos dedos. Comparar en el cantil la espuma de 0.5.6 con fotos desde el mar. Validar la vuelta del Freu con viento variable y añadir Nosa Señora y Carracido. Verificar los faros secundarios y estudiar una superficie intermareal tras comprobar licencias, alturas y referencias verticales. Falta validar en Safari real.

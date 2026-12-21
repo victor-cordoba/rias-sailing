@@ -34,7 +34,11 @@ Abre **Viento y ajustes → Paseo · San Simón → Cíes**. Empiezas una partid
 
 Si prefieres continuar por el Freu da Porta, en la pausa de Rodas abre **Viento y ajustes → Continuar al faro sin reiniciar**. El mismo barco sale entre Illa do Faro y San Martiño. Se mantienen la derrota, la velocidad, la posición y el tiempo. Con viento simulado de 12 nudos del 345°, al terminar el tramo abre **Prismáticos → Faro de Cíes** para mirar hacia la isla desde el Atlántico.
 
-Para hacer solo el último tramo elige **Paseo · Rodas → Faro de Cíes**. Para observar la costa protegida del sur elige **Punto de salida → San Martiño · Praia**. El piloto sigue una ruta de juego. Sin datos de batimetría, no tiene validez náutica.
+Desde la pausa del faro, abre **Viento y ajustes → Volver a Rodas · Viento 192°**. Al aceptar, el viento simulado rola al sur y el piloto vuelve por el Freu sin mover el casco de sitio. **Seguir** permite gobernar por tu cuenta. Para salir directamente del faro elige **Paseo · Faro → Rodas**. El reinicio vuelve al origen del tramo activo.
+
+Para ver las rompientes más cerca elige **Punto de salida → Cantil · Oeste do Lago** y usa **Prismáticos → Cantil do Lago**. Con **Lago dos Nenos · Oeste** tendrás el dique de frente.
+
+Para hacer solo el tramo de ida elige **Paseo · Rodas → Faro de Cíes**. Para observar la costa protegida del sur elige **Punto de salida → San Martiño · Praia**. El piloto sigue una ruta de juego. Sin datos de batimetría, no tiene validez náutica.
 
 - Pulsa **Ritmo** para alternar entre ×32, ×64, ×128, ×1 y ×8. Son factores del reloj del juego. Usa ×1 para ver el oleaje y los detalles del puente. En equipos lentos el avance puede ser menor.
 - En **A bordo**, arrastra hacia abajo para mirar por encima de la proa y hacia los lados para ver los pilares. **Pausa** permite seguir moviendo la cámara.

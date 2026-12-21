@@ -6,7 +6,7 @@ type Land=(x:number,z:number)=>number
 type Site={x:number,z:number,west:boolean,phase:number}
 type Rock={x:number,z:number,y:number,r:number,tilt:number,tint:number}
 export function cliffSites(height:Land){
-  const coast:Site[]=[],rocks:Rock[]=[]
+  const coast:Site[]=[]
   // Trace two exposed faces of Illa do Faro from open water. Break strips
   // at gaps, isolated islets and abrupt turns rather than spanning a cove.
   for(const west of [true,false]){
@@ -21,34 +21,64 @@ export function cliffSites(height:Land){
       coast.push({x,z,west,phase:a*.082+2.7*noise(x/42,z/29)})
     }
   }
+  return {coast,rocks:granite(height,false)}
+}
+
+// West of the Lago dos Nenos. Only the first land seen from open sea
+// receives surf. Do not seed the lagoon behind the sheltered causeway.
+export function lagoonSites(height:Land){
+  const coast:Site[]=[]
+  for(let z=1560;z<2680;z+=4){
+    let x=-15100
+    while(x<=-14574&&height(x,z)===0)x+=2
+    if(x> -14574||!(height(x,z)>0))continue
+    while(x> -15100&&height(x,z)>0)x-=.5
+    coast.push({x,z,west:true,phase:z*.066+3.1*noise(x/37,z/22)})
+  }
+  return {coast,rocks:granite(height,true)}
+}
+
+function granite(height:Land,lake:boolean){
+  const rocks:Rock[]=[]
   // Place clusters in two dimensions. Seeding the same offsets on each
   // transect made artificial contour lines visible from the Freu.
-  let seed=4509
+  let seed=lake?7538:4509
   function random(){
     seed=Math.imul(seed,1664525)+1013904223|0
     return (seed>>>0)/4294967296
   }
-  for(let a=-15640;a< -14700;a+=6)for(let b=2710;b<3670;b+=6){
-    const x=a+6*random(),z=b+6*random(),y=height(x,z)
-    if(!(y>1.5&&y<151)||(x> -15308&&z<3350))continue
+  const [left,right,top,bottom,step]=lake?[-14984,-14640,1560,2680,4]:[-15640,-14700,2710,3670,6]
+  for(let a=left;a<right;a+=step)for(let b=top;b<bottom;b+=step){
+    const x=a+step*random(),z=b+step*random(),y=height(x,z)
+    if(!(y>1.5&&y<151)||(!lake&&x> -15308&&z<3350))continue
+    if(lake&&(x> -14680&&z>2090||y>65))continue
     const sx=height(x+6,z)-height(x-6,z),sz=height(x,z+6)-height(x,z-6)
     const slope=Math.hypot(sx,sz)/12
     const patch=noise((x+.34*y)/33,(z-.57*y)/19)
     if(slope<.31||random()>.018+.54*patch**2+.095*Math.min(1,slope))continue
-    const r=1.8+random()**1.65*6.4
+    const r=lake?1.2+random()**1.8*4.8:1.8+random()**1.65*6.4
     if(y<=r||[[r,0],[-r,0],[0,r],[0,-r]].some(([a,b])=>!(height(x+a,z+b)>0)))continue
     const tint=patch<.34?0x887f76:patch<.58?0xafa894:0x999082
     rocks.push({x,z,y,r,tilt:.2+patch*.59,tint})
   }
-  return {coast,rocks}
+  return rocks
 }
 
 // A band of broken white water floats on the rendered sea triangles.
 // Phase and width are illustrative. No seabed or tidal heights are inferred.
 export function breakers(scene:T.Scene,height:Land){
-  const {coast,rocks}=cliffSites(height)
+  const outer=surfZone(scene,cliffSites(height),'Faro de Cíes')
+  const lagoon=surfZone(scene,lagoonSites(height),'Lago dos Nenos')
+  return (time:number,cx:number,cz:number,sample:Surface)=>{
+    outer(time,cx,cz,sample)
+    lagoon(time,cx,cz,sample)
+  }
+}
+
+type Surface=(x:number,z:number)=>number|undefined
+function surfZone(scene:T.Scene,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string){
   const group=new T.Group()
-  group.name='Illa do Faro · acantilado atlántico'
+  group.name=name+' · acantilado atlántico'
   const mesh=new T.InstancedMesh(new T.DodecahedronGeometry(.55),
     new T.MeshStandardMaterial({roughness:.94}),rocks.length)
   const obj=new T.Object3D(),stone=new T.Color()
@@ -84,19 +114,24 @@ export function breakers(scene:T.Scene,height:Land){
   foam.frustumCulled=false
   group.add(foam)
   scene.add(group)
-  return (time:number,cx:number,cz:number,sample:(x:number,z:number)=>number|undefined)=>{
-    group.visible=Math.hypot(cx+15380,cz-3290)<2850
+  const {center,radius}=mesh.boundingSphere!
+  return (time:number,cx:number,cz:number,sample:Surface)=>{
+    group.visible=Math.hypot(cx-center.x,cz-center.z)<radius+1910
     if(!group.visible)return
     coast.forEach(({x,z,west,phase},i)=>{
       const surge=.5+.5*Math.sin(time*1.17+phase)
       const pulse=Math.cos(phase*2.1+time*.61)
+      // The inner breaker curls up and collapses as the longer swell
+      // arrives. Keep the separate trailing filaments on the water.
+      const impact=surge**4*(.68+.32*Math.sin(phase*3.7+time*2))
       const width=9+surge*12+3*pulse
       const spread=13+10*Math.sin(phase*.33+time*.42)+5*surge
       for(let j=0;j<w;j++){
         const k=i*w+j,t=j<=6?j/6:(j-7)/5
         const d=.35+(j<=6?width*t:width+spread*t)
         const u=west?x-d:x,v=west?z:z+d
-        pos.setXYZ(k,u,.095+(sample(u-cx,v-cz)??0),v)
+        const rise=j<=6?(.17+1.34*impact)*Math.max(0,1-Math.abs(j-2)*.44):0
+        pos.setXYZ(k,u,.095+rise+(sample(u-cx,v-cz)??0),v)
         const opacity=j<=6?(.74+.26*surge)*(1-.27*t):(.25+.2*pulse)*(1-.48*t)
         colors.setXYZW(k,.84,.96,1,opacity)
       }

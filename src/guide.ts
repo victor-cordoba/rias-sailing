@@ -29,6 +29,12 @@ export const atlantic:Tour={
     {...site('Atlántico · Faro de Cíes'),name:'Faro de Cíes',card:'Faro'}
   ]
 }
+// Returning through the same gates with a southerly breeze is a separate
+// opt-in exercise. Use the original start object for the place selector.
+export const homeward:Tour={
+  start:site('Atlántico · Faro de Cíes'),wind:{from:192,wind:12},
+  legs:[...atlantic.legs.slice(0,-1).reverse(),{...atlantic.start,name:'Rodas',card:'Rodas'}]
+}
 export const crossing:Tour={
   start:site('Vigo · Náutico'),
   wind:{from:32,wind:12},
@@ -73,4 +79,10 @@ export function beyondRodas(s:State){
   if(Math.hypot(s.x-atlantic.start.x,s.z-atlantic.start.z)>5)
     throw Error('El tramo del Freu debe continuar desde la llegada a Rodas')
   return createGuide(atlantic)
+}
+
+export function beyondFaro(s:State){
+  if(Math.hypot(s.x-homeward.start.x,s.z-homeward.start.z)>5)
+    throw Error('El regreso debe continuar desde la llegada al Faro de Cíes')
+  return createGuide(homeward)
 }

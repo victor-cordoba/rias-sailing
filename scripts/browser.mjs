@@ -130,7 +130,7 @@ async function check(width, height, built = false) {
     await ui('chart-plus').click()
     await ui('chart-close').click()
     if(width===1194){
-      for(const i of [1,2,3,4,6,7,8,5]){
+      for(const i of [1,2,3,4,6,7,8,9,5]){
         await page.locator('summary').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
@@ -139,6 +139,13 @@ async function check(width, height, built = false) {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         await capture('zona-'+i)
         if([2,3,5].includes(i))await throughLens('lente-'+i)
+        if(i===9){
+          await ui('glass').tap()
+          await ui('landmark').selectOption('19')
+          await page.waitForFunction(()=>/Demora 07\d°/.test(document.getElementById('bearing').textContent))
+          await capture('cantil-lago')
+          await ui('glass').tap()
+        }
         if(i===8){
           await ui('pause').tap()
           await ui('glass').tap()
@@ -243,6 +250,9 @@ async function check(width, height, built = false) {
       await ui('chart-minus').tap()
       await ui('chart-minus').tap()
       await ui('chart-close').tap()
+      await ui('reset').tap()
+      await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
+      assert.equal(await ui('place').inputValue(),'3')
       await ui('take').tap()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Salida · Cíes'))
     }

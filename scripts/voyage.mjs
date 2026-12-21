@@ -19,13 +19,13 @@ try{
     '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}canvas{display:block}</style><body></body>'}))
   await page.goto('http://127.0.0.1:5173/travesia')
   await page.evaluate(async()=>{
-    const [{makeScene},{start,defaults,step,loadRatio},{departure,createGuide,breeze,beyondRodas},{contact,rande}]=await Promise.all([
+    const [{makeScene},{start,defaults,step,loadRatio},{departure,createGuide,breeze,beyondRodas,beyondFaro},{contact,rande}]=await Promise.all([
       import('/src/scene.ts'),import('/src/sim.ts'),import('/src/guide.ts'),import('/src/navigation.ts')])
     const env=await makeScene()
     const canvas=document.querySelector('canvas')
     canvas.addEventListener('webglcontextlost',()=>console.error('Contexto perdido'))
     const s={...start(),x:departure.x,z:departure.z},c={...defaults(),...breeze}
-    let pilot=createGuide(),west=false
+    let pilot=createGuide(),west=false,returning=false
     let tick=0,distance=0,first=true,byRafts=false,approached=false,under=false
     const disc=env.obstacles.at(-1)
     const mobile=env.obstacles.slice(-3),fixed=env.obstacles.slice(0,-3)
@@ -33,7 +33,13 @@ try{
     env.change('noon')
     window.sample=()=>{
       let name='',look=0,tilt=0,deck=false
-      if(pilot.done&&!west){
+      if(pilot.done&&west){
+        const fix={...s}
+        pilot=beyondFaro(s)
+        returning=true
+        Object.assign(c,pilot.tour.wind)
+        if(JSON.stringify(fix)!==JSON.stringify(s))throw Error('Reinicio en el faro')
+      }else if(pilot.done){
         const fix={...s}
         pilot=beyondRodas(s)
         west=true
@@ -53,7 +59,7 @@ try{
           distance+=s.speed/60
           env.ferry(s.time,false)
           const reason=contact(s,env.land,nearby)
-          if(reason||!Number.isFinite(s.x+s.z)||tick>648000)throw Error(reason||'Piloto fuera de tiempo o dominio')
+          if(reason||!Number.isFinite(s.x+s.z)||tick>720000)throw Error(reason||'Piloto fuera de tiempo o dominio')
           pilot.check(s)
           const d=Math.hypot(s.x-rande.x,s.z-rande.z)
           if(!byRafts&&d<=1070){
@@ -78,7 +84,12 @@ try{
             break
           }
           if(leg!==pilot.leg){
-            if(west){
+            if(returning){
+              name=['','retorno','freu-este','carracido','entrada','abrigo'][pilot.leg]
+              deck=pilot.leg===2
+              look=[0,42,92,323,341,275][pilot.leg]-s.heading+(deck?5:14)
+              tilt=[0,10,1,2,1,1][pilot.leg]
+            }else if(west){
               name=['','isletas','martino','freu','cantiles','atlantico'][pilot.leg]
               deck=pilot.leg===3
               look=[0,288,196,276,18,57][pilot.leg]-s.heading+(deck?5:14)
@@ -103,7 +114,7 @@ try{
       const detail=env.detailAt(s.x,s.z)
       const randeStep=env.detailAt(rande.x,rande.z).step
       const vigoStep=env.detailAt(150,-60).step
-      return {tick,name,leg:pilot.leg,done:west&&pilot.done,x:Math.round(s.x),z:Math.round(s.z),
+      return {tick,name,leg:pilot.leg,done:returning&&pilot.done,x:Math.round(s.x),z:Math.round(s.z),
         heading:Math.round(s.heading),bearing:Math.round(bearing),tilt,deck,detail,randeStep,vigoStep,
         ferryX:Math.round(disc.x),miles:distance/1852,woods:env.stands(),backend:env.backend,stats:env.stats()}
     }
@@ -139,8 +150,8 @@ try{
     }
     if(state.done)break
   }
-  assert.deepEqual(names,['san-simon','bateas','aproximacion','cruce','vano','salida','vigo','rodas','isletas','martino','freu','cantiles','atlantico'])
-  assert.ok(prev.done&&prev.miles>15&&prev.miles<16)
+  assert.deepEqual(names,['san-simon','bateas','aproximacion','cruce','vano','salida','vigo','rodas','isletas','martino','freu','cantiles','atlantico','retorno','freu-este','carracido','entrada','abrigo'])
+  assert.ok(prev.done&&prev.miles>17.1&&prev.miles<17.3)
   assert.ok(tiles.size>=6&&prev.detail.loaded>=6)
   assert.deepEqual([...levels].sort((a,b)=>a-b),[8,64,128])
   assert.ok(traffic.size>10)
@@ -200,13 +211,27 @@ async function tourWithTouch(browser){
     await ui('chart-toggle').tap()
     await shot('derrota')
     await ui('chart-close').tap()
+    assert.match(await ui('homeward').textContent(),/Volver a Rodas · Viento 192°/)
+    await page.locator('summary').tap()
+    await ui('homeward').tap()
+    await wait('Costa de granito')
+    assert.equal(await ui('place').inputValue(),'6')
+    assert.equal(await ui('from').inputValue(),'192')
+    await fast()
+    await wait('Llegada · Rodas')
+    assert.equal(await ui('pause').textContent(),'Seguir')
+    assert.match(await ui('atlantic').textContent(),/Continuar al faro · Viento 345°/)
+    await shot('vuelta')
+    await ui('chart-toggle').tap()
+    await shot('derrota-completa')
+    await ui('chart-close').tap()
     await ui('reset').tap()
-    await wait('Sur de Rodas')
-    assert.equal(await ui('place').inputValue(),'3')
+    await wait('Costa de granito')
+    assert.equal(await ui('place').inputValue(),'6')
     await ui('take').tap()
-    await wait('Salida · Cíes')
+    await wait('Salida · Atlántico')
     assert.deepEqual(errors,[])
-    console.log('Rodas en dist · llegada, continuación, faro, reinicio del tramo y caña OK')
+    console.log('Rodas en dist · llegada, continuación, faro, regreso, reinicio del tramo y caña OK')
   }catch(error){
     console.error('Continuación',errors,await ui('goal').textContent())
     await shot('fallo')

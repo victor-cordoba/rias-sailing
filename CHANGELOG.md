@@ -2,6 +2,11 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.5.6 · Regreso a Rodas
+
+- Desde la pausa del faro se puede volver por el Freu con viento sur simulado o iniciar allí un paseo corto de vuelta. El enlace mantiene casco, reloj y derrota.
+- Nuevo encuadre en el cantil al oeste del Lago dos Nenos. Granito sobre la ladera, espuma y crestas animadas al pie de la costa expuesta.
+
 ## 0.5.5 · El dique del Lago dos Nenos
 
 - Nuevo punto de salida al oeste de la laguna. Dique modelado con escollera, colisión y referencia en los prismáticos.
