@@ -32,6 +32,10 @@ El color del agua es orientativo y carece de valor náutico.
 
 Abre **Viento y ajustes → Paseo · San Simón → Cíes**. Empiezas una partida nueva con 12 nudos del 345°. El piloto mueve la caña y la escota, pasa bajo Rande, se aproxima al Náutico de Vigo y deja el juego en pausa al alcanzar Rodas. **Seguir** te permite explorar desde ahí.
 
+Si prefieres continuar por el Freu da Porta, en la pausa de Rodas abre **Viento y ajustes → Continuar al faro sin reiniciar**. El mismo barco sale entre Illa do Faro y San Martiño. Se mantienen la derrota, la velocidad, la posición y el tiempo. Con viento simulado de 12 nudos del 345°, al terminar el tramo abre **Prismáticos → Faro de Cíes** para mirar hacia la isla desde el Atlántico.
+
+Para hacer solo el último tramo elige **Paseo · Rodas → Faro de Cíes**. Para observar la costa protegida del sur elige **Punto de salida → San Martiño · Praia**. El piloto sigue una ruta de juego. Sin datos de batimetría, no tiene validez náutica.
+
 - Pulsa **Ritmo** para alternar entre ×32, ×64, ×1 y ×8. Son factores del reloj del juego. Usa ×1 para ver el oleaje y los detalles del puente. En equipos lentos el avance puede ser menor.
 - En **A bordo**, arrastra hacia abajo para mirar por encima de la proa y hacia los lados para ver los pilares. **Pausa** permite seguir moviendo la cámara.
 - **Carta** dibuja el tramo pendiente a trazos y la derrota en línea continua. Puedes consultar una marca propia sin desviar el piloto.

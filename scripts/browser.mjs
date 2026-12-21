@@ -126,7 +126,7 @@ async function check(width, height, built = false) {
     await ui('chart-plus').click()
     await ui('chart-close').click()
     if(width===1194){
-      for(const i of [1,2,3,4,6,5]){
+      for(const i of [1,2,3,4,6,7,5]){
         await page.locator('summary').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
@@ -135,6 +135,13 @@ async function check(width, height, built = false) {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         await capture('zona-'+i)
         if([2,3,5].includes(i))await throughLens('lente-'+i)
+        if(i===7){
+          await ui('glass').click()
+          await ui('landmark').selectOption('17')
+          await page.waitForFunction(()=>/Demora 2[12]\d°/.test(document.getElementById('bearing').textContent))
+          await capture('praia-martino')
+          await ui('glass').click()
+        }
         if(i===6){
           await ui('glass').click()
           await ui('landmark').selectOption('16')
@@ -182,6 +189,22 @@ async function check(width, height, built = false) {
       await ui('assist').selectOption('auto')
       assert.equal(await ui('sheet').isDisabled(),true)
       await page.locator('summary').click()
+    }
+    if(built){
+      await page.locator('summary').tap()
+      await ui('atlantic').tap()
+      await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
+      await ui('pause').tap()
+      await ui('chart-toggle').tap()
+      assert.match(await ui('chart-target').textContent(),/Paseo · Sur de Rodas/)
+      await ui('chart-plus').tap()
+      await ui('chart-plus').tap()
+      await capture('freu')
+      await ui('chart-minus').tap()
+      await ui('chart-minus').tap()
+      await ui('chart-close').tap()
+      await ui('take').tap()
+      await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Salida · Cíes'))
     }
     if(width===390||built){
       await page.locator('summary').click()

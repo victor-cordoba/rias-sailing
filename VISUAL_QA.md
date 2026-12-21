@@ -95,3 +95,15 @@ Comparar las vistas 3 y 4 de la [ortofoto](https://github.com/victor-cordoba/ria
 - En el atardecer se esperan estratos de nube con bordes cálidos. En la salida al mediodía comprobar que la espuma pierde opacidad al llegar al borde y no se arrastra al reiniciar. Cielo precalculado y espuma ilustrativa, pendientes nubes volumétricas y estela hidrodinámica.
 
 Resultados del último SHA y comparación de producción en [PR #10](https://github.com/victor-cordoba/rias-sailing/pull/10).
+
+## Revisión 0.5.3 y continuación por el Freu
+
+[Capturas de la versión integrada](docs/revisiones/0.5.3/README.md) · [Ensayo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50901618565). En tableta se ve la torre desde el oeste, a unos 58°. Desde el este se ve la ladera arbolada y el aviso a 235°. El color del cielo de poniente conserva la separación entre las tres siluetas. Todavía falta textura a la roca de la vertiente occidental. Se distingue el peirao de Rodas a 345°. En 390 × 844 la carta conserva los controles de caña y escota y muestra la demora al Náutico, 149°. Los mandos en pantalla, la escala de Cangas y la llegada a Vigo se comprobaron en Chrome con WebGL 2 por software. Faltan dispositivos Apple reales.
+
+### Repetir en 0.5.4
+
+- En 874 × 402 iniciar **Paseo · Rodas → Faro de Cíes**. Pausar y ampliar la carta. La ruta debe apuntar a Sur de Rodas y tomar la caña debe desactivar el piloto sin mover el barco.
+- En el paseo largo desde San Simón, esperar a que el piloto se detenga en Rodas. Pulsar **Viento y ajustes → Continuar al faro sin reiniciar** y contrastar la derrota antes y después. El reloj debe continuar. La salida para un reinicio posterior pasa a Rodas. En Chrome, el ensayo de travesía recorre los dos tramos con muestras visuales y el mismo estado del barco. Verificar también la transición mediante la interfaz en Safari.
+- En 1194 × 834 elegir **San Martiño · Praia**, abrir los prismáticos y elegir **Praia de San Martiño**. Revisar la curvatura y el contacto entre vegetación y arena. Comparar con el recorte sur de PNOA. Al atravesar el Freu mirar el granito y las crestas bajo el faro, luego la vista hacia el este. Los rompientes y el color del fondo son interpretaciones. Faltan fotografías laterales con igual demora y altura de cámara.
+
+Resultados y capturas de la nueva pasada en [PR #11](https://github.com/victor-cordoba/rias-sailing/pull/11).

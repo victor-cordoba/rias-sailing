@@ -63,7 +63,8 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
       const slope=1-Math.min(1,Math.max(0,normals.getY(k)))
       if(p.x0===-15872){
         const x=pos[3*k],z=pos[3*k+2],y=p.surface[k]
-        const sand=x> -14468&&x< -14174&&z>1920&&z<2920&&y<7
+        const sand=y<7&&((x> -14468&&x< -14174&&z>1920&&z<2920)||
+          (x> -14705&&x< -14390&&Math.abs(z-x-19244)<70))
         // A dark wet fringe and olive cover above the lagoon. Keep the
         // exposed granite of steeper facets and the open beach lighter.
         const patch=.6*noise(x/26,z/34)+.4*noise(x/12,z/14)

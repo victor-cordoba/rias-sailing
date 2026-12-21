@@ -52,3 +52,5 @@ El recorte de relieve procede del mismo MDT05. La geometría del pantalán y de 
 **Rodas en 0.5.3**. [Ortofoto PNOA del IGN](public/geodata/cies.json), CC BY 4.0 scne.es, IGN y Xunta de Galicia. Reproyectada, enmascarada y comprimida. Créditos en [FUENTES](public/FUENTES.txt). Sustituye el color anterior en la tesela 1-4. Geometría original del faro y del muelle. La vegetación baja y los bloques de granito se distribuyen por procedimiento y no son un inventario botánico o geológico.
 
 El panorama de nubes y la textura de estela se generan localmente por código propio. Son aproximaciones ópticas. El color depende del ajuste de luz y las nubes no se alimentan de observaciones meteorológicas.
+
+**Freu da Porta en 0.5.4**. Playa, vegetación y roca generadas con las mallas y PNOA declaradas en [geodatos](GEODATA.md). Espuma y deriva del frente de agua por código propio. La ruta se ha diseñado para la física y obstáculos del juego. Sin recursos comerciales adicionales.

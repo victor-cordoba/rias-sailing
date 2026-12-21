@@ -17,6 +17,18 @@ export const passage:Waypoint[]=[
 ]
 
 export const islands:Tour={start:departure,wind:breeze,legs:passage}
+// Follow the outer side of the small islets off Rodas, then the channel
+// between the high coasts. Bearings and gates refer only to this game.
+export const atlantic:Tour={
+  start:site('Cíes · Rodas'),wind:breeze,
+  legs:[
+    {name:'Sur de Rodas',card:'Rodas',x:-13760,z:3500},
+    {name:'Freu da Porta',card:'Freu',x:-14320,z:3760},
+    {name:'Entre las islas',card:'Freu',x:-14920,z:3824},
+    {name:'Costa de granito',card:'Faro',x:-15480,z:3910},
+    {...site('Atlántico · Faro de Cíes'),name:'Faro de Cíes',card:'Faro'}
+  ]
+}
 export const crossing:Tour={
   start:site('Vigo · Náutico'),
   wind:{from:32,wind:12},
@@ -54,4 +66,11 @@ export function createGuide(tour=islands){
       }
     }
   }
+}
+
+// No coordinate change, clock reset, heading correction or new boat.
+export function beyondRodas(s:State){
+  if(Math.hypot(s.x-atlantic.start.x,s.z-atlantic.start.z)>5)
+    throw Error('El tramo del Freu debe continuar desde la llegada a Rodas')
+  return createGuide(atlantic)
 }

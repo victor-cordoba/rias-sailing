@@ -19,13 +19,13 @@ try{
     '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}canvas{display:block}</style><body></body>'}))
   await page.goto('http://127.0.0.1:5173/travesia')
   await page.evaluate(async()=>{
-    const [{makeScene},{start,defaults,step,loadRatio},{departure,createGuide,breeze},{contact,rande}]=await Promise.all([
+    const [{makeScene},{start,defaults,step,loadRatio},{departure,createGuide,breeze,beyondRodas},{contact,rande}]=await Promise.all([
       import('/src/scene.ts'),import('/src/sim.ts'),import('/src/guide.ts'),import('/src/navigation.ts')])
     const env=await makeScene()
     const canvas=document.querySelector('canvas')
     canvas.addEventListener('webglcontextlost',()=>console.error('Contexto perdido'))
     const s={...start(),x:departure.x,z:departure.z},c={...defaults(),...breeze}
-    const pilot=createGuide()
+    let pilot=createGuide(),west=false
     let tick=0,distance=0,first=true,byRafts=false,approached=false,under=false
     const disc=env.obstacles.at(-1)
     const mobile=env.obstacles.slice(-3),fixed=env.obstacles.slice(0,-3)
@@ -33,6 +33,12 @@ try{
     env.change('noon')
     window.sample=()=>{
       let name='',look=0,tilt=0,deck=false
+      if(pilot.done&&!west){
+        const fix={...s}
+        pilot=beyondRodas(s)
+        west=true
+        if(JSON.stringify(fix)!==JSON.stringify(s))throw Error('Reinicio en Rodas')
+      }
       const leg=pilot.leg
       if(first){
         first=false
@@ -72,10 +78,17 @@ try{
             break
           }
           if(leg!==pilot.leg){
-            name=['','vano','salida','vigo','rodas'][pilot.leg]
-            look=[0,175,95,176,279][pilot.leg]-s.heading+(pilot.leg===1?5:14)
-            deck=pilot.leg===1
-            tilt=deck?35:0
+            if(west){
+              name=['','isletas','martino','freu','cantiles','atlantico'][pilot.leg]
+              deck=pilot.leg===3
+              look=[0,288,196,276,18,57][pilot.leg]-s.heading+(deck?5:14)
+              tilt=[0,4,4,1,12,9][pilot.leg]
+            }else{
+              name=['','vano','salida','vigo','rodas'][pilot.leg]
+              look=[0,175,95,176,279][pilot.leg]-s.heading+(pilot.leg===1?5:14)
+              deck=pilot.leg===1
+              tilt=deck?35:0
+            }
             break
           }
           if(tick%9000===0)break
@@ -90,7 +103,7 @@ try{
       const detail=env.detailAt(s.x,s.z)
       const randeStep=env.detailAt(rande.x,rande.z).step
       const vigoStep=env.detailAt(150,-60).step
-      return {tick,name,leg:pilot.leg,done:pilot.done,x:Math.round(s.x),z:Math.round(s.z),
+      return {tick,name,leg:pilot.leg,done:west&&pilot.done,x:Math.round(s.x),z:Math.round(s.z),
         heading:Math.round(s.heading),bearing:Math.round(bearing),tilt,deck,detail,randeStep,vigoStep,
         ferryX:Math.round(disc.x),miles:distance/1852,woods:env.stands(),backend:env.backend,stats:env.stats()}
     }
@@ -113,7 +126,10 @@ try{
     if(state.name){
       if(['vano','rodas'].includes(state.name))assert.ok(state.woods>100,'Falta vegetación en '+state.name)
       if(state.name==='vano')assert.equal(state.randeStep,8,'Falta la malla local en el vano')
-      if(state.name==='rodas')assert.equal(state.detail.step,8,'Falta el relieve fino en Rodas')
+      if(state.name==='rodas'){
+        assert.equal(state.detail.step,8,'Falta el relieve fino en Rodas')
+        assert.ok(state.miles>13&&state.miles<14)
+      }
       if(state.name==='vigo'){
         assert.equal(state.woods,0,'No enviar copas de Rodas ni Rande desde Vigo')
         assert.equal(state.vigoStep,8,'Falta la malla local del Náutico')
@@ -123,8 +139,8 @@ try{
     }
     if(state.done)break
   }
-  assert.deepEqual(names,['san-simon','bateas','aproximacion','cruce','vano','salida','vigo','rodas'])
-  assert.ok(prev.done&&prev.miles>13&&prev.miles<14)
+  assert.deepEqual(names,['san-simon','bateas','aproximacion','cruce','vano','salida','vigo','rodas','isletas','martino','freu','cantiles','atlantico'])
+  assert.ok(prev.done&&prev.miles>15&&prev.miles<16)
   assert.ok(tiles.size>=6&&prev.detail.loaded>=6)
   assert.deepEqual([...levels].sort((a,b)=>a-b),[8,64,128])
   assert.ok(traffic.size>10)

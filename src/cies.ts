@@ -1,3 +1,4 @@
+import {sanMartino,place} from './san-martino'
 import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
 
@@ -62,6 +63,23 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   }
   strip(sand,tones,faces,true)
   const wash=strip(foam,alpha,sheets,false)
+  const south=sanMartino(height)
+  const beach:number[]=[],sandTint:number[]=[],triangles:number[]=[]
+  for(let i=0;i<south.edges.length;i++){
+    const t=i*4-200
+    const fade=1-T.MathUtils.smoothstep(Math.abs(t),154,200)
+    for(let j=0;j<=10;j++){
+      const {x,z}=place(t,south.edges[i]-j*3.2),y=height(x,z)
+      const opacity=fade*(1-T.MathUtils.smoothstep(y,2.2,5))*(1-T.MathUtils.smoothstep(j,6,10))
+      const shade=damp.clone().lerp(dry,T.MathUtils.smoothstep(y,.08,1.05))
+      shade.multiplyScalar(.89+.14*random())
+      beach.push(x,y+.055,z)
+      sandTint.push(shade.r,shade.g,shade.b,opacity)
+      const n=i*11+j
+      if(i&&j)triangles.push(n-12,n-11,n-1,n-1,n-11,n)
+    }
+  }
+  strip(beach,sandTint,triangles,true)
 
   function animate(x:number,z:number,time:number,cx:number,cz:number,
     surface:(x:number,z:number)=>number|undefined){
@@ -78,5 +96,6 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     }
     wash.needsUpdate=true
   }
-  return {animate,tint:sandWater(edges)}
+  const rodas=sandWater(edges)
+  return {animate,tint:(x:number,z:number)=>z<3500?rodas(x,z):south.tint(x,z)}
 }

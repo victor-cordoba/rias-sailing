@@ -88,3 +88,15 @@ test('La demora se mide desde el ojo y no gira con el casco',()=>{
   assert.equal(sightline(eye,{...landmarks[0],x:150,z:-100}).bearing,0)
   assert.equal(sightline(eye,{...landmarks[0],x:151,z:-60}).bearing,90)
 })
+
+import {beyondRodas,atlantic} from '../src/guide.ts'
+
+test('Rodas · la continuación mantiene posición, derrota y velocidad y solo se ofrece en destino',()=>{
+  const s={...start(),x:atlantic.start.x+4.9,z:atlantic.start.z,time:7500,heading:261,speed:3.1}
+  const copy={...s}
+  const g=beyondRodas(s)
+  assert.equal(g.tour,atlantic)
+  assert.equal(g.leg,0)
+  assert.deepEqual(s,copy)
+  assert.throws(()=>beyondRodas({...s,x:s.x+1}),/Rodas/)
+})
