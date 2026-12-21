@@ -42,6 +42,10 @@ Conservar la referencia [Ubicación y trayecto](https://victorcordoba.com/inspir
 
 ## Paseo y continuidad
 
-La [PR #5](https://github.com/victor-cordoba/rias-sailing/pull/5) comparte el piloto de [guide.ts](src/guide.ts) entre la travesía opcional, Node y el ensayo de Chrome. Verificar su estado y la publicación antes de continuar. Conservar los pasos de 1/60 s y comprobar cada contacto, incluso al acelerar. Solo se acelera la travesía asistida. Al tomar la caña, recuperar el ritmo normal sin reiniciar el barco. Nunca conducir automáticamente hacia una marca arbitraria ni convertir la línea de la carta en una recomendación náutica.
+La [PR #5](https://github.com/victor-cordoba/rias-sailing/pull/5) comparte el piloto de [guide.ts](src/guide.ts) entre la travesía opcional, Node y el ensayo de Chrome. Se publicó en `c3d0939` con huella `000451006886`. Contrastar PR posteriores con producción antes de continuar. Conservar los pasos de 1/60 s y comprobar cada contacto, incluso al acelerar. Solo se acelera la travesía asistida. Al tomar la caña, recuperar el ritmo normal sin reiniciar el barco. Nunca conducir automáticamente hacia una marca arbitraria ni convertir la línea de la carta en una recomendación náutica.
 
 Revisar los tres grupos de Prueba de mar, incluidos los PNG de travesía y los controles en dist. El ensayo de Chrome muestrea el render y registra el paso de malla. No acredita una partida completa a velocidad normal, batimetría ni rendimiento en Safari.
+
+## Bosques y relieve
+
+El arbolado de Rodas y Rande usa el color de la ortofoto como indicio. No atribuir al IGN ubicaciones, alturas ni especies simuladas. Conservar los claros del arenal, la carretera y el vano. Probar que los grupos solo se activan sobre los mismos triángulos usados para plantar la vegetación. Comparar los prismáticos y la aproximación con la [prueba anterior](https://github.com/victor-cordoba/rias-sailing/actions/runs/50878384315).

@@ -2,6 +2,11 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.4.1 · Bosques junto al agua
+
+- Manchas de arbolado y matorral de Rodas y las laderas de Rande según relieve y color de PNOA. Recorte de ramas y claros en las copas.
+- Grupos vinculados al nivel de detalle del terreno para no plantar sobre una malla diferente a la visible.
+
 ## 0.4.0 · Bajo el puente de Rande
 
 - Paseo asistido desde San Simón por Rande y Vigo hasta Rodas. Ritmo seleccionable, próximos tramos en la carta y entrega de la caña al jugador.

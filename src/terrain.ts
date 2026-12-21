@@ -175,5 +175,5 @@ export async function loadTerrain(scene:T.Scene) {
     const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096)
     return {tile,step:levels.get(tile),loaded}
   }
-  return {height,updateTerrain,detailAt,loaded:()=>loaded}
+  return {height,updateTerrain,detailAt,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
 }

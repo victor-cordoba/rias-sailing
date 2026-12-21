@@ -436,7 +436,6 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   grove(-4280,-3340,1590,722,560)
   grove(-2217,-2556,887,648,386)
   grove(2550,-5335,950,1300,415)
-  grove(5450,-6460,1230,624,508)
 
   const color=new T.Color()
   for(const kind of Object.keys(batches) as Kind[]){

@@ -1,3 +1,4 @@
+import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
 import {makeWake} from './wake'
@@ -35,7 +36,8 @@ export async function makeScene(){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const {height:land,updateTerrain,detailAt,loaded}=await loadTerrain(scene)
+  const {height:land,updateTerrain,detailAt,loaded,atlas}=await loadTerrain(scene)
+  const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
   buildPort(scene,land)
   const bridge=buildRande(scene,portObstacles)
@@ -180,6 +182,7 @@ export async function makeScene(){
   const axis=new T.Vector3(0,7.35,3.19).normalize()
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
     updateTerrain(s.x,s.z)
+    woods.update()
     bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
@@ -272,5 +275,5 @@ export async function makeScene(){
     const {render,memory}=renderer.info
     return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
   }
-  return {draw,helmView,stats,change,detailAt,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

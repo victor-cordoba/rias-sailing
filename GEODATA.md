@@ -108,3 +108,7 @@ El mapa de ubicación se rasteriza una sola vez en memoria sobre la misma funci�
 | Rande | (+2575,+100), centro de referencia E 527991,2 N 4681850 | 42,288368° N, 8,660477° O. Centro (5558,26,−4933,49) y eje 185,32°. El cambio de marco respecto a la resta UTM anterior desplaza el centro unos 15 m. |
 
 La carta, el contacto, el piloto y el modelo leen el mismo eje. En el control de la malla de 32 m el nodo más cercano al centro sigue a media diagonal o menos. En el otro lado del vano, el vecino de esa misma fila puede quedar hasta una columna y media fila de distancia. Se comprueban los signos de ambos lados, el paso directo entre nodos, el anillo de agua y el cruce físico del piloto a menos de 20 m del centro transversal. Estos ensayos no dan un gálibo autorizado ni una sonda real.
+
+## Estimación visual de cobertura arbórea
+
+En Rodas y las laderas adyacentes al puente se lee una vez la parte local del mosaico WebP de 16 m/píxel, con origen NO. La ortofoto de detalle, solicitada de forma asíncrona, no altera la distribución. Se muestrean claros y tonos oscuros en posiciones pseudoaleatorias repetibles. Se excluyen el mar, zonas bajas, cambios abruptos de altura, arena clara y una franja siguiendo el eje de Rande. No se deducen especies ni usos del suelo. La sombra de una edificación puede producir falsos positivos y hay claros no censados. Cada grupo solo se dibuja con su tesela de 32 m activa. El arbolado es decorativo y no interviene en la malla de contacto.

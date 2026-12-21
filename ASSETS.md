@@ -32,3 +32,7 @@ La caña, la mecha, la pala, los motones y los cuatro ramales de escota son geom
 ### Escollera y paso bajo Rande
 
 Recreación propia con piezas instanciadas, distribución estimada en PNOA y [coordenadas de control](GEODATA.md). [Escollera de Cangas](https://commons.wikimedia.org/?curid=19257617), [pórticos de la ampliación](https://commons.wikimedia.org/?curid=156108808) y [estructura inferior anterior a la ampliación](https://commons.wikimedia.org/?curid=52986598) consultadas como referencias visuales. No se incorpora su imagen ni se da por acreditada su redistribución. La sombra y la atenuación del reflejo se generan a partir de una silueta analítica aproximada.
+
+### Rodas y Rande
+
+Textura de ramas, troncos y matorral generada localmente en Canvas. Grupo de planos cruzados con recorte alfa, iluminación y color por instancia. La distribución usa los derivados PNOA citados en [FUENTES](public/FUENTES.txt). Sin descargas ni servicios nuevos. Comparación visual con [Rodas](https://commons.wikimedia.org/?curid=48695675) y las referencias del puente ya registradas.

@@ -86,7 +86,7 @@ try{
       const vigoStep=env.detailAt(150,-60).step
       return {tick,name,leg:pilot.leg,done:pilot.done,x:Math.round(s.x),z:Math.round(s.z),
         heading:Math.round(s.heading),bearing:Math.round(bearing),tilt,deck,detail,randeStep,vigoStep,
-        ferryX:Math.round(disc.x),miles:distance/1852,backend:env.backend,stats:env.stats()}
+        ferryX:Math.round(disc.x),miles:distance/1852,woods:env.stands(),backend:env.backend,stats:env.stats()}
     }
   })
   let prev
@@ -105,6 +105,8 @@ try{
       console.log('Muestra',JSON.stringify(state))
     prev=state
     if(state.name){
+      if(['vano','rodas'].includes(state.name))assert.ok(state.woods>100,'Falta vegetación en '+state.name)
+      if(state.name==='vigo')assert.equal(state.woods,0,'No enviar copas de Rodas ni Rande desde Vigo')
       names.push(state.name)
       await page.screenshot({path:'mar-paseo-'+state.name+'.png'})
     }
