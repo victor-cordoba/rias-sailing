@@ -58,3 +58,7 @@ El panorama de nubes y la textura de estela se generan localmente por código pr
 ## 0.5.5 · Dique do Lago
 
 Escollera original instanciada, eje estimado a partir de PNOA 1-4. Misma atribución del recorte de 0.5.3. El modelo reutiliza las primitivas y materiales de puerto. La vista aérea dibuja primero el atlas de la escena y después las ortofotos disponibles que intersectan la pantalla. El color plano de mar indica la máscara de juego. Las fotos no aportan datos de profundidad y las rocas emergentes representadas son aproximaciones. Sin recursos remotos adicionales.
+
+## 0.5.6 · Rompientes del Lago
+
+[breakers.ts](src/breakers.ts) usa la textura de espuma procedural y dos grupos con descarte por distancia. Geometría generada a partir del relieve ya acreditado. Se ha usado la [foto de Rodas](docs/img/rodas.webp) como referencia visual para la discontinuidad y escala relativa de la franja blanca. No se incorpora una textura fotográfica nueva.

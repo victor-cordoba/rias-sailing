@@ -121,3 +121,9 @@ Además del muestreo físico de Vite, el ensayo en dist opera la interfaz tácti
 3. Revisar el mar de fondo en las salidas de la cara oeste y el abrigo de San Martiño y Rodas. Los ensayos numéricos controlan la exposición y que el modelo interior en Vigo se conserve. Revisar balance y cabeceo en movimiento en dispositivos reales.
 
 [Comparación anterior del Freu](docs/revisiones/0.5.4/README.md) · [Nueva verificación y publicación](https://github.com/victor-cordoba/rias-sailing/pull/12).
+
+## 0.5.6 · Cantil y regreso por el Freu
+
+- Comparar `dique-lago`, `zona-9` y `cantil-lago` con [Rodas](docs/img/rodas.webp) y el recorte PNOA de Rodas. La foto mira desde altura. Desde el mar se comprueban espuma exterior, escalón de roca y pendiente en la visual de 074°. En la anterior vista al dique faltaban las rompientes en toda la base del relieve.
+- Desde San Simón registrar Rodas, el paso por el Freu hacia el Atlántico y la vuelta hasta `abrigo`. En dist táctil a 736 × 414 comprobar el aviso de viento, `vuelta` y `derrota-completa`. La velocidad acelerada debe detenerse en cada llegada. Reiniciar el regreso y recuperar la caña. Resultados e imágenes en la [PR #13](https://github.com/victor-cordoba/rias-sailing/pull/13).
+- No extrapolar rendimiento de SwiftShader a Safari. Falta contrastar textura, escala de las olas y perfil del cantil desde una embarcación real.

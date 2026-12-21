@@ -92,3 +92,7 @@ Aplicación propia del aprendizaje por observación. Con el barco en pausa, mira
 ## Repetir una maniobra corta después de una travesía larga
 
 Ejercicio propio de Paseo. Durante la escala en Rodas, comprobar en los prismáticos por qué el faro queda oculto. Continuar por el Freu, reducir el ritmo a ×1 y encontrar la torre al cambiar la línea de visión. Repetir solo ese tramo con Reiniciar. Tomar la caña, cambiar el trimado y abrir la carta para observar cómo cambia la derrota. Los dos recorridos pueden diferir por el estado de entrada del barco. La prueba compara una transición sin reinicio con una salida nueva en las mismas aguas.
+
+### Aplicación al regreso por el Freu
+
+El ejercicio explicita cuándo cambia el viento simulado. Al llegar se conserva la inercia del casco y se puede elegir entre gobernar a mano y encadenar un tramo. La carta conserva la derrota para comparar los dos pasos por el estrecho. Pendiente un ejercicio de Escuela para anticipar el cambio de amura con el mismo viento en ambos sentidos.
