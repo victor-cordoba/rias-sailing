@@ -14,6 +14,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Revisar referencias fotográficas
+      - name: Comprobar costa, continuidad y salidas
         run: |
-          python3 scripts/geo/references.py
+          sha256sum src/vigo.b64
+          python3 scripts/geo/verify.py src/vigo.b64 --geojson ruta-qa.geojson
+      - name: Comparar relojes de las predicciones de Vigo
+        if: always()
+        run: python3 scripts/geo/tides.py
