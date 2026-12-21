@@ -38,6 +38,8 @@ Desde la pausa del faro, abre **Viento y ajustes → Volver a Rodas · Viento 19
 
 En **Punto de salida → Nosa Señora · Cala**, mira con los prismáticos hacia **Praia de Nosa Señora** y **Peirao de Carracido**. En la carta puedes comprobar la línea de visión o marcar la cala como destino. El último tramo hasta el embarcadero exige gobierno manual.
 
+**Marea manual.** En Rodas, pulsa **Pausa**, apunta los **Prismáticos** a **Playa de Rodas** y abre **Viento y ajustes → Marea manual**. Alterna el nivel de partida y **+1,2 m** para ver la subida del agua. En la carta, las franjas ocres siguen cerradas al paso. El nivel elegido se conserva al cambiar de salida hasta que vuelvas a elegir el inicial o recargues la página. Es una simulación sin referencia a la hora ni al cero hidrográfico.
+
 Para ver las rompientes más cerca elige **Punto de salida → Cantil · Oeste do Lago** y usa **Prismáticos → Cantil do Lago**. Con **Lago dos Nenos · Oeste** tendrás el dique de frente.
 
 Para hacer solo el tramo de ida elige **Paseo · Rodas → Faro de Cíes**. Para observar la costa protegida del sur elige **Punto de salida → San Martiño · Praia**. El piloto sigue una ruta de juego. Sin datos de batimetría, no tiene validez náutica.
@@ -102,7 +104,7 @@ Si pierdes toda la arrancada, pulsa **↻**. En el muelle puedes contar que esta
 
 **Ons → Sanxenxo** · Volver a entrar en la ría de Pontevedra con el sol bajo y reconocer la bocana desde el agua.
 
-Estas rutas forman parte del [plan de desarrollo](PROYECTO.md). Falta refinar la costa, mejorar el detalle de las ortofotos, viento local, mareas y corrientes. Queremos que puedas repetir una misma travesía con la caña de un deportivo tipo J/80 o con la rueda de un crucero y descubrir por qué cada uno pide una maniobra distinta.
+Estas rutas forman parte del [plan de desarrollo](PROYECTO.md). Falta refinar la costa, mejorar el detalle de las ortofotos, viento local, mareas fechadas y corrientes. Queremos que puedas repetir una misma travesía con la caña de un deportivo tipo J/80 o con la rueda de un crucero y descubrir por qué cada uno pide una maniobra distinta.
 
 ## Cómo jugar
 

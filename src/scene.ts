@@ -16,7 +16,7 @@ import {loadTerrain} from './terrain'
 import {rippleTexture} from './ocean'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
-import {islandSea} from './swell'
+import {manualTide} from './tide'
 import {rad,type State} from './sim'
 
 export async function makeScene(){
@@ -42,7 +42,7 @@ export async function makeScene(){
     o.position.set(x,y,z);parent.add(o);return o
   }
   const {height:land,updateTerrain,detailAt,loaded,atlas,photos}=await loadTerrain(scene)
-  const {surface:wave}=islandSea(land)
+  const tide=manualTide(land),wave=tide.surface
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
   let surf:ReturnType<typeof breakers>|undefined
@@ -51,7 +51,7 @@ export async function makeScene(){
   const skyline=coastLight(land,harbour.skyline)
   const coastColour=new T.Color(0x334845)
   const bridge=buildRande(scene,portObstacles)
-  const ferry=buildFerry(scene,land,portObstacles)
+  const ferry=buildFerry(scene,land,portObstacles,wave)
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
   const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
@@ -80,13 +80,11 @@ export async function makeScene(){
   const sea=mesh(scene,water,0xffffff)
   const ripples=rippleTexture()
   sea.material.normalMap=ripples
-  sea.material.normalScale.set(.43,.43)
-  sea.material.roughness=.29
   for(let i=0;i<pos.count;i++)water.attributes.uv.setXY(i,pos.getX(i)/14,-pos.getZ(i)/14)
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)
   sea.material.vertexColors=true
-  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x23867e),martino=new T.Color(0x299b95)
+  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x1c756f),martino=new T.Color(0x299b95)
   const wake=makeWake(scene)
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
@@ -199,9 +197,10 @@ export async function makeScene(){
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
     updateTerrain(s.x,s.z)
     woods.update()
-    harbour.update(s.x,s.z,magnified)
+    const level=tide.level
+    harbour.update(s.x,s.z,magnified,level)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
-    if(pixelCap>1)skyline.update(s.x,s.z)
+    if(pixelCap>1)skyline.update(s.x,s.z,level)
     bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
@@ -216,13 +215,16 @@ export async function makeScene(){
     rig(load)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
+    const breeze=T.MathUtils.clamp(s.chop,0,1.5)
+    sea.material.normalScale.setScalar(.25+.31*breeze)
+    sea.material.roughness=.195+.045*breeze
     ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
-    wake(s,cx,cz,surfaceY)
-    shore.animate(s.x,s.z,s.time,cx,cz,surfaceY)
+    wake(s,cx,cz,surfaceY,level)
+    shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land)
-    surf?.(s.time,cx,cz,surfaceY)
+    surf?.(s.time,cx,cz,surfaceY,level)
     const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
     marker.visible=buoyY!==undefined
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
@@ -262,16 +264,16 @@ export async function makeScene(){
       // Rotate the view around the helmsman's eyes, never around the boat.
       camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
       camera.lookAt(camera.position.x+Math.sin(view)*8.53-.76*Math.cos(view),
-        2+boat.position.y*.65,camera.position.z-Math.cos(view)*8.53-.76*Math.sin(view))
+        2+level+(boat.position.y-level)*.65,camera.position.z-Math.cos(view)*8.53-.76*Math.sin(view))
     }else{
-      camera.position.set(s.x-distance*Math.sin(angle),6.8,s.z+distance*Math.cos(angle))
-      camera.lookAt(s.x,4.05,s.z)
+      camera.position.set(s.x-distance*Math.sin(angle),6.8+level,s.z+distance*Math.cos(angle))
+      camera.lookAt(s.x,4.05+level,s.z)
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect)camera.rotateX(pitch)
     const nearSand=Math.abs(cx+14300)<3600&&Math.abs(cz-3500)<4500
     const range=Math.hypot(cx-rande.x,cz-rande.z)
-    const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1):undefined
+    const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     for(let i=0;i<pos.count;i++){
@@ -317,5 +319,5 @@ export async function makeScene(){
     const {render,memory}=renderer.info
     return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
   }
-  return {draw,aim,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,aim,tide,eyeHeight:()=>2.1+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

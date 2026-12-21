@@ -61,8 +61,7 @@ function foliage(low=false){
   }
   if(!low)for(let j=0;j<55;j++)tuft(26+204*random(),223-random()*77,17+random()*21,47+random()*49)
   if(low){
-    // Crop the abrupt ends of the crossed cards. Vary the lower outline
-    // so a steep gradient does not expose a rectangular green shelf.
+    // Break up the edges of the canopy around the exposed rock.
     ink.globalCompositeOperation='destination-in'
     ink.beginPath()
     for(let j=0;j<=84;j++){
@@ -76,6 +75,28 @@ function foliage(low=false){
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshStandardMaterial({map,alphaTest:.35,roughness:1})
+  if(low){
+    // A tilted canopy closes the top even when observed normal to a
+    // cliff. Map the tuft down onto two lobed rings around the crown.
+    const points=[.03,.98,-.04],uv=[.5,.39],indices:number[]=[]
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4
+      for(let ring=0;ring<2;ring++){
+        const r=ring?.54+.06*Math.cos(3*a):.29+.04*Math.sin(5*a)
+        const u=r*Math.cos(a),v=r*Math.sin(a)
+        points.push(u,ring?.03:.74+.12*Math.sin(3*a),v*.86)
+        uv.push(.5+u*.91,.39+v*.66)
+      }
+      const j=1+2*i,k=1+2*((i+1)%8)
+      indices.push(0,k,j, j,k,j+1, j+1,k,k+1)
+    }
+    const geometry=new T.BufferGeometry()
+    geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
+    geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    geometry.setIndex(indices)
+    geometry.computeVertexNormals()
+    return {geometry,material}
+  }
   // Crossed planes with outward, upward-facing normals on both sides.
   const points:number[]=[],normals:number[]=[],uv:number[]=[],indices:number[]=[]
   for(let a=0;a<4;a++){
@@ -156,7 +177,7 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     function add(geometry:T.BufferGeometry,material:T.Material,sites:Cover[],rock:boolean){
       const mesh=new T.InstancedMesh(geometry,material,sites.length)
       sites.forEach(({x,y,z,w,h,yaw,tint},i)=>{
-        obj.position.set(x,y-h*(rock?.21:.31),z)
+        obj.position.set(x,y-h*(rock?.21:.42),z)
         if(rock)obj.rotation.set(.23*Math.sin(x),yaw,.32*Math.cos(z))
         else{
           // Keep the base of the shrub on the actual sloping triangle.

@@ -131,3 +131,7 @@ Además del muestreo físico de Vite, el ensayo en dist opera la interfaz tácti
 ## 0.5.7 · Nosa Señora y Carracido
 
 Contrastar `zona-10`, `nosa`, `peirao-carracido` y `carta-carracido` con el recorte PNOA `faro` y la [tesela 1-4](public/geodata/1-4.webp). Seguir el borde de arena, los cambios de color a ambos lados y el eje del muelle. Revisar en el regreso por el Freu la muestra `carracido` y la alineación de la cabeza con la referencia de prismáticos. Falta una foto lateral desde el mar que permita validar el alzado, la textura y las alturas.
+
+## 0.6.0 · Nivel de agua
+
+Comparar `rodas-base` y `rodas-alta` con la misma hora, pausa y referencia de la playa. La arena debe reducirse y la espuma desplazarse hacia tierra. Mirar la línea de costa de la [referencia fotográfica](docs/img/rodas.webp) sin deducir su nivel en metros. Revisar `rodas-inundacion` y `marea-movil` en la carta y confirmar que no se tapa el aviso. Volver al nivel inicial y comprobar posición y pausa. En el Náutico, contrastar los barcos amarrados con el muelle. Pendiente trabajar con fotografías fechadas y niveles medidos.

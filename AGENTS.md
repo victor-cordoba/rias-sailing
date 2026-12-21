@@ -71,3 +71,5 @@ En el Freu, revisar los pasos de física y las capturas de la travesía de Vite 
 En el oeste de Cíes, mantener compartidos el eje del dique, la malla de abrigo y la altura de las olas del casco y del mar. La carta se limita al atlas y las ortofotos que Three ya cargó. Probar ampliación y reducción con dos dedos, incluidos los eventos de cancelación. Ningún gesto de ampliación debe crear una marca ni descargar una nueva tesela.
 
 En Nosa Señora mantener 354° hacia la playa y 273° hacia Carracido desde la salida de la cala. El eje de [nosa.ts](src/nosa.ts) también se usa en el peirao y el ensayo de colisión en agua de [passage.mjs](scripts/geo/passage.mjs). No transformar la plataforma del promontorio en faro sin confirmar su posición y alzado.
+
+La marea manual es una elevación relativa al juego. Nunca usar los faldones de la malla como fondo ni deducir sondas al elevar el nivel. Comprobar en pausa a 0 y +1,2 m en la misma visual. Conservar reloj, velocidad, derrota, posición y cámara. Comprobar subida de estela, ferri, pantalanes y bateas, y que los contactos y elementos fijos permanezcan invariantes. Las franjas inundadas deben seguir cerradas.

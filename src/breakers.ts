@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {stoneMap} from './granite.ts'
 import {foamTexture} from './spindrift.ts'
+import {inland} from './tide.ts'
 import {noise} from './noise.ts'
 
 type Land=(x:number,z:number)=>number
@@ -68,16 +69,16 @@ function granite(height:Land,lake:boolean){
 // A band of broken white water floats on the rendered sea triangles.
 // Phase and width are illustrative. No seabed or tidal heights are inferred.
 export function breakers(scene:T.Scene,height:Land){
-  const outer=surfZone(scene,cliffSites(height),'Faro de Cíes')
-  const lagoon=surfZone(scene,lagoonSites(height),'Lago dos Nenos')
-  return (time:number,cx:number,cz:number,sample:Surface)=>{
-    outer(time,cx,cz,sample)
-    lagoon(time,cx,cz,sample)
+  const outer=surfZone(scene,height,cliffSites(height),'Faro de Cíes')
+  const lagoon=surfZone(scene,height,lagoonSites(height),'Lago dos Nenos')
+  return (time:number,cx:number,cz:number,sample:Surface,level=0)=>{
+    outer(time,cx,cz,sample,level)
+    lagoon(time,cx,cz,sample,level)
   }
 }
 
 type Surface=(x:number,z:number)=>number|undefined
-function surfZone(scene:T.Scene,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string){
+function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string){
   const group=new T.Group()
   group.name=name+' · acantilado atlántico'
   const mesh=new T.InstancedMesh(new T.DodecahedronGeometry(.55),
@@ -116,9 +117,17 @@ function surfZone(scene:T.Scene,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:s
   group.add(foam)
   scene.add(group)
   const {center,radius}=mesh.boundingSphere!
-  return (time:number,cx:number,cz:number,sample:Surface)=>{
+  let lastLevel=0
+  const offset=new Float32Array(coast.length)
+  return (time:number,cx:number,cz:number,sample:Surface,level:number)=>{
     group.visible=Math.hypot(cx-center.x,cz-center.z)<radius+1910
     if(!group.visible)return
+    if(lastLevel!==level){
+      coast.forEach(({x,z,west},i)=>{
+        offset[i]=inland(height,x,z,west?1:0,west?0:-1,level,6)
+      })
+      lastLevel=level
+    }
     coast.forEach(({x,z,west,phase},i)=>{
       const surge=.5+.5*Math.sin(time*1.17+phase)
       const pulse=Math.cos(phase*2.1+time*.61)
@@ -129,7 +138,7 @@ function surfZone(scene:T.Scene,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:s
       const spread=13+10*Math.sin(phase*.33+time*.42)+5*surge
       for(let j=0;j<w;j++){
         const k=i*w+j,t=j<=6?j/6:(j-7)/5
-        const d=.35+(j<=6?width*t:width+spread*t)
+        const d=.35-offset[i]+(j<=6?width*t:width+spread*t)
         const u=west?x-d:x,v=west?z:z+d
         const rise=j<=6?(.17+1.34*impact)*Math.max(0,1-Math.abs(j-2)*.44):0
         pos.setXYZ(k,u,.095+rise+(sample(u-cx,v-cz)??0),v)

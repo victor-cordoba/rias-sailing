@@ -19,7 +19,7 @@ const bearing=(a:number)=>String(wrap(Math.round(a))).padStart(3,'0')+'°'
 const lengthNM=(d:number)=>(d/mile).toFixed(2).replace('.',',')+' M'
 
 // Cache only the static terrain. Unknown cells are hatched, never navigable water.
-function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[]){
+function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[],level:number){
   const bitmap=document.createElement('canvas')
   const factor=Math.min(1,720/Math.max(w,h))
   bitmap.width=Math.max(1,Math.floor(w*factor))
@@ -53,6 +53,11 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
         data[i]=82+k;data[i+1]=95+k;data[i+2]=106+k
       }else if(a===0){
         data[i]=water[0];data[i+1]=water[1];data[i+2]=water[2]
+      }else if(a<=level){
+        // Inundated shore remains a collision boundary, including in the
+        // aerial view. Never present an unmeasured draft as a clearance.
+        const hatch=(x+y)%6<2
+        data[i]=hatch?110:212;data[i+1]=hatch?82:161;data[i+2]=hatch?44:90
       }else if(photo){
         data[i+3]=255
       }else if(mode==='relief'){
@@ -77,7 +82,7 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
 }
 
 export function installChart(height:Height,obstacles:Array<Point & {radius:number}>,photos:readonly Photo[]){
-  let photoCount=0
+  let photoCount=0,level=0
   const root=document.createElement('div')
   root.id='game-chart'
   root.innerHTML=`
@@ -113,7 +118,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
         <select id="chart-route" aria-label="Destino de la carta"><option value="">Destino</option></select>
         <span id="chart-target"></span><button id="chart-clear">Borrar</button>
       </div>
-      <div class="chart-note">Sin sondas ni validez náutica · PNOA, IGN y Xunta, CC BY 4.0</div>
+      <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · PNOA, IGN y Xunta, CC BY 4.0</div>
     </div>`
   document.body.append(root)
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
@@ -200,7 +205,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     ctx.fillStyle='#52606b';ctx.fillRect(0,0,w,h)
     if(!drag&&mode.value==='aerial'&&photos.length!==photoCount)cache=undefined
     if(!cache){
-      cache=terrain(height,mode.value,origin,w,h,scale,photos)
+      cache=terrain(height,mode.value,origin,w,h,scale,photos,level)
       photoCount=photos.length
     }
     const offset=drag?.moved?drag.center:center
@@ -340,6 +345,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     route.value=""
     const a=height(p.x,p.z)
     if(!Number.isFinite(a))message='Zona sin datos · Elige otro punto'
+    else if(a>0&&a<=level)message='Orilla inundada · Paso cerrado'
     else if(a!==0)message='Hay tierra · Marca en el agua'
     else if(obstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius))message='Obstáculo · Elige otro punto'
     else{message='';point=p;route.value=selection}
@@ -465,7 +471,12 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   window.addEventListener('resize',resize)
   if(footer)new ResizeObserver(resize).observe(footer)
   resize()
-  return (s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour})=>{
+  return (s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour},metres=0)=>{
+    if(level!==metres){
+      level=metres
+      cache=undefined
+      get('tide').textContent=level?'Marea simulada +'+level.toFixed(1).replace('.',',')+' m · Ocre = paso cerrado · ':''
+    }
     leg=pilot?.leg
     passage=pilot?.tour.legs??[]
     boat=s;wind=c

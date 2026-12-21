@@ -8,14 +8,15 @@ export function coastLight(height:(x:number,z:number)=>number,buildings:Skyline[
   const urban=new Uint8Array(count)
   const east=Float32Array.from(top,(_,i)=>Math.sin(i/scale))
   const south=Float32Array.from(top,(_,i)=>-Math.cos(i/scale))
-  let lastX=Infinity,lastZ=Infinity
-  function update(x:number,z:number){
-    if((x-lastX)**2+(z-lastZ)**2<32**2)return
+  let lastX=Infinity,lastZ=Infinity,lastLevel=0
+  function update(x:number,z:number,level=0){
+    if(lastLevel===level&&(x-lastX)**2+(z-lastZ)**2<32**2)return
+    lastLevel=level
     lastX=x;lastZ=z
     top.fill(0);range.fill(Infinity);urban.fill(0)
     for(let i=0;i<count;i++){
       for(let d=24;d<7200;d+=Math.max(14,d*.095)){
-        const h=height(x+east[i]*d,z+south[i]*d)
+        const h=height(x+east[i]*d,z+south[i]*d)-level
         if(h>0&&h/d>top[i]){
           top[i]=h/d
           range[i]=d
@@ -29,8 +30,8 @@ export function coastLight(height:(x:number,z:number)=>number,buildings:Skyline[
       const half=Math.max(1,Math.round(Math.atan2(b.radius,d)*scale))
       for(let j=mid-half;j<=mid+half;j++){
         const k=(j+count)%count
-        if(b.top/d<=top[k])continue
-        top[k]=b.top/d
+        if((b.top-level)/d<=top[k])continue
+        top[k]=(b.top-level)/d
         range[k]=d
         urban[k]=1
       }
