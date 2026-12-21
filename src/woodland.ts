@@ -1,0 +1,123 @@
+import * as T from 'three/webgpu'
+import {bounds} from './terrain'
+import {stands,type Woodlot} from './woodlots'
+
+// One cutout for a stand of pines and scrub. Gaps between branches survive
+// up close. Mipmaps merge smaller tufts into a broken skyline at a distance.
+function foliage(){
+  const c=document.createElement('canvas')
+  c.width=c.height=256
+  const ink=c.getContext('2d')!
+  let seed=3377
+  function random(){
+    seed=Math.imul(1664525,seed)+1013904223|0
+    return (seed>>>0)/4294967296
+  }
+  function tuft(x:number,y:number,r:number,b:number){
+    for(let i=0;i<78;i++){
+      const a=2*Math.PI*random(),d=r*Math.sqrt(random())
+      const offset=Math.sin(a)*d*.69
+      const v=Math.round(b+random()*52-offset*.92)
+      ink.fillStyle='rgb('+Math.round(v*.81)+','+v+','+Math.round(v*.67)+')'
+      const size=(.075+random()*.25)*r
+      ink.beginPath()
+      ink.ellipse(x+Math.cos(a)*d,y+offset,size,size*.7,a,0,2*Math.PI)
+      ink.fill()
+    }
+  }
+  for(const [x,top,w] of [[53,97,35],[196,84,39],[89,63,45],[152,34,39]]){
+    ink.strokeStyle='#50493a'
+    ink.lineWidth=2.8
+    ink.beginPath()
+    ink.moveTo(x-7,255);ink.lineTo(x,top)
+    ink.stroke()
+    for(let j=0;j<29;j++){
+      const t=j/29,u=x+(random()-.5)*w*1.8*(1-t*.47),v=top+(1-t)*w*1.32
+      ink.lineWidth=1
+      ink.beginPath()
+      ink.moveTo(x-2,v+24);ink.lineTo(u,v)
+      ink.stroke()
+      tuft(u,v,w*(.26+random()*.38),59+45*t)
+    }
+  }
+  for(let j=0;j<55;j++)tuft(26+204*random(),223-random()*77,17+random()*21,47+random()*49)
+  const map=new T.CanvasTexture(c)
+  map.colorSpace=T.SRGBColorSpace
+  const material=new T.MeshStandardMaterial({map,alphaTest:.35,roughness:1})
+  // Crossed planes with outward, upward-facing normals on both sides.
+  const points:number[]=[],normals:number[]=[],uv:number[]=[],indices:number[]=[]
+  for(let a=0;a<4;a++){
+    const u=Math.cos(a*Math.PI/2),v=Math.sin(a*Math.PI/2)
+    for(const [x,y] of [[-.5,0],[.5,0],[-.5,1],[.5,1]]){
+      points.push(x*u,y,x*v)
+      normals.push(-.6*v,.8,.6*u)
+      uv.push(x+.5,y)
+    }
+    const k=a*4
+    indices.push(k,k+1,k+2,k+2,k+1,k+3)
+  }
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geometry.setIndex(indices)
+  return {geometry,material}
+}
+
+type Detail=(x:number,z:number)=>{tile:string,step:number|undefined}
+export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
+  height:(x:number,z:number)=>number,detailAt:Detail){
+  const {geometry,material}=foliage()
+  const canvas=document.createElement('canvas')
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})!
+  const groups=new Map<string,Woodlot[]>()
+  const obj=new T.Object3D(),color=new T.Color()
+  const lots:{mesh:T.InstancedMesh,x:number,z:number}[]=[]
+  // PNOA colour is sampled once on the 16 m base layer. Canvas origin is NW.
+  function sector(west:number,north:number,east:number,south:number,isles=false){
+    const sx=Math.floor((west-bounds.x)/16),sy=Math.floor((north-bounds.z)/16)
+    const w=canvas.width=Math.ceil((east-west)/16)+3
+    const h=canvas.height=Math.ceil((south-north)/16)+3
+    ctx.drawImage(atlas,sx,sy,w,h,0,0,w,h)
+    const rgba=ctx.getImageData(0,0,w,h).data
+    const patches=stands([west,north,east,south],isles,height,(x,z)=>{
+      const dx=Math.floor((x-bounds.x)/16)-sx,dz=Math.floor((z-bounds.z)/16)-sy
+      const i=(dz*w+dx)*4
+      return rgba[i]<<16|rgba[i+1]<<8|rgba[i+2]
+    })
+    for(const site of patches){
+      const key=detailAt(site.x,site.z).tile
+      if(!groups.has(key))groups.set(key,[])
+      groups.get(key)!.push(site)
+    }
+  }
+  sector(-15020,1090,-14110,3220,true)
+  sector(3900,-6990,6660,-5040)
+  sector(5020,-5040,7400,-3300)
+  for(const [key,sites] of groups){
+    const mesh=new T.InstancedMesh(geometry,material,sites.length)
+    mesh.name='Arbolado · '+key
+    sites.forEach(({x,z,y,h,w,yaw,tint},i)=>{
+      obj.position.set(x,y-h*.23,z)
+      obj.scale.set(w,h*1.23,w)
+      obj.rotation.y=yaw
+      obj.updateMatrix()
+      mesh.setMatrixAt(i,obj.matrix)
+      mesh.setColorAt(i,color.setHex(tint).multiplyScalar(.89+.23*Math.sin(x+z)))
+    })
+    mesh.computeBoundingSphere()
+    scene.add(mesh)
+    lots.push({mesh,x:sites[0].x,z:sites[0].z})
+  }
+  // Roots share height()'s fine triangles. Suppress crowns when the coarser
+  // terrain replaces them, including transitions on either side of Rodas.
+  let visible=0
+  function update(){
+    visible=0
+    for(const {mesh,x,z} of lots){
+      mesh.visible=detailAt(x,z).step===32
+      if(mesh.visible)visible+=mesh.count
+    }
+  }
+  return {update,count:()=>visible}
+}

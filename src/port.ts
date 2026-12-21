@@ -1,3 +1,4 @@
+import {randeRafts} from './rafts.ts'
 import * as T from 'three/webgpu'
 
 // Original procedural scenery, NOT surveyed footprints. Local metres, +X east,
@@ -377,6 +378,35 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   pontoon(-4694,-1680,-Math.PI/2-.098,168,6.3)
   for(let i=0;i<6;i++)pontoon(-4673+i*30,-1821,-.165,84-i*3,6.2)
 
+  // Domaio. Outer corner positions from 6-2.webp, 4 metres per pixel.
+  // Keep the seaward face aligned with the edge of the apron.
+  const apron=area(4794,-5156,Math.PI+.08)
+  apron.quay(0,0,154,94,3.6)
+  for(const x of [-40,-6,28]){
+    apron.put(0xb3b3a7,x,8.4,14,32,9.6,42)
+    apron.put(0x7d8786,x,13.4,14,33,1,44)
+    for(let n=-1;n<=1;n++){
+      apron.put(shadow,x+n*9,6.73,-7.1,6.45,6.1,.48)
+      apron.put(0x617673,x+n*9,11.52,-7.1,7,1.44,.52)
+    }
+  }
+  // A sample of the real layout. Floating beams, lashings and timber
+  // cross members use the same frame as the chart's collision discs.
+  for(const {x,z,angle} of randeRafts){
+    if(height(x,z)!==0)continue
+    const bed=area(x,z,angle)
+    bed.solid(0,0,24,19)
+    for(const u of [-9.6,0,9.6]){
+      for(const v of [-6.5,6.5]){
+        bed.put(0x3b3832,u,.06,v,2.4,1.44,4.64)
+        bed.put(0x884c2f,u,.64,v,2.23,.45,4.5)
+      }
+      bed.put(0x4a372a,u,.98,0,.7,.34,19)
+    }
+    for(let n=-5;n<=5;n++)bed.put(n%2?0x95816b:0x76604b,0,1.24,n*1.86,24,.23,.42)
+    for(const u of [-11.5,11.5])bed.put(0x605040,u,1.46,0,.38,.32,19)
+  }
+
   // Approximate mussel farms. Omit candidates touching land in the DSM.
   for(const [x,z,a] of [[-3250,-1370,.18],[-2050,-2340,.27],[840,-2270,.24],[3350,-3080,.41]]){
     const farm=area(x,z,a)
@@ -436,7 +466,6 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   grove(-4280,-3340,1590,722,560)
   grove(-2217,-2556,887,648,386)
   grove(2550,-5335,950,1300,415)
-  grove(5450,-6460,1230,624,508)
 
   const color=new T.Color()
   for(const kind of Object.keys(batches) as Kind[]){

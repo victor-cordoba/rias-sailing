@@ -108,3 +108,13 @@ El mapa de ubicación se rasteriza una sola vez en memoria sobre la misma funci�
 | Rande | (+2575,+100), centro de referencia E 527991,2 N 4681850 | 42,288368° N, 8,660477° O. Centro (5558,26,−4933,49) y eje 185,32°. El cambio de marco respecto a la resta UTM anterior desplaza el centro unos 15 m. |
 
 La carta, el contacto, el piloto y el modelo leen el mismo eje. En el control de la malla de 32 m el nodo más cercano al centro sigue a media diagonal o menos. En el otro lado del vano, el vecino de esa misma fila puede quedar hasta una columna y media fila de distancia. Se comprueban los signos de ambos lados, el paso directo entre nodos, el anillo de agua y el cruce físico del piloto a menos de 20 m del centro transversal. Estos ensayos no dan un gálibo autorizado ni una sonda real.
+
+## Estimación visual de cobertura arbórea
+
+En Rodas y las laderas adyacentes al puente se lee una vez la parte local del mosaico WebP de 16 m/píxel, con origen NO. La ortofoto de detalle, solicitada de forma asíncrona, no altera la distribución. Se muestrean claros y tonos oscuros en posiciones pseudoaleatorias repetibles. Se excluyen el mar, zonas bajas, cambios abruptos de altura, arena clara y una franja siguiendo el eje de Rande. No se deducen especies ni usos del suelo. La sombra de una edificación puede producir falsos positivos y hay claros no censados. Cada grupo solo se dibuja con su tesela de 32 m activa. El arbolado es decorativo y no interviene en la malla de contacto.
+
+## Bateas en el estrecho y explanada de Domaio
+
+[Recorte puente, PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). Los [49 centros seleccionados](src/rafts.ts) son lecturas visuales de las manchas visibles a 4 m/píxel. Origen del recorte en E 526300, N 4683600 m. Transformación afín local con centro (422,8, 437,5), orientada como el marco del puente. La selección es parcial y está sujeta al año de vuelo, la incertidumbre de lectura y el movimiento de los fondeos. Los tamaños, orientaciones, calles y puertas no son datos certificados. La posición visual y los discos aproximados de contacto alimentan la misma carta. Los otros polígonos de la ría siguen siendo recreaciones.
+
+En la tesela remuestreada `6-2.webp` la explanada en la costa norte ocupa aproximadamente (539,389) a (577,385) en su lado sur. Su centro de juego es X 4794, Z −5156. La nave de tres cuerpos y la cota del muelle se recrean a escala aproximada. Pendiente cotejar con fotos recientes desde el mar.

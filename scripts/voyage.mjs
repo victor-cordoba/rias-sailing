@@ -26,7 +26,7 @@ try{
     canvas.addEventListener('webglcontextlost',()=>console.error('Contexto perdido'))
     const s={...start(),x:departure.x,z:departure.z},c={...defaults(),...breeze}
     const pilot=createGuide()
-    let tick=0,distance=0,first=true,approached=false,under=false
+    let tick=0,distance=0,first=true,byRafts=false,approached=false,under=false
     const disc=env.obstacles.at(-1)
     const mobile=env.obstacles.slice(-3),fixed=env.obstacles.slice(0,-3)
     let nearby=env.obstacles
@@ -50,6 +50,12 @@ try{
           if(reason||!Number.isFinite(s.x+s.z)||tick>648000)throw Error(reason||'Piloto fuera de tiempo o dominio')
           pilot.check(s)
           const d=Math.hypot(s.x-rande.x,s.z-rande.z)
+          if(!byRafts&&d<=1070){
+            byRafts=true
+            name='bateas'
+            look=166-s.heading+14
+            break
+          }
           if(!approached&&d<=370){
             approached=true
             name='aproximacion'
@@ -86,7 +92,7 @@ try{
       const vigoStep=env.detailAt(150,-60).step
       return {tick,name,leg:pilot.leg,done:pilot.done,x:Math.round(s.x),z:Math.round(s.z),
         heading:Math.round(s.heading),bearing:Math.round(bearing),tilt,deck,detail,randeStep,vigoStep,
-        ferryX:Math.round(disc.x),miles:distance/1852,backend:env.backend,stats:env.stats()}
+        ferryX:Math.round(disc.x),miles:distance/1852,woods:env.stands(),backend:env.backend,stats:env.stats()}
     }
   })
   let prev
@@ -105,12 +111,14 @@ try{
       console.log('Muestra',JSON.stringify(state))
     prev=state
     if(state.name){
+      if(['vano','rodas'].includes(state.name))assert.ok(state.woods>100,'Falta vegetación en '+state.name)
+      if(state.name==='vigo')assert.equal(state.woods,0,'No enviar copas de Rodas ni Rande desde Vigo')
       names.push(state.name)
       await page.screenshot({path:'mar-paseo-'+state.name+'.png'})
     }
     if(state.done)break
   }
-  assert.deepEqual(names,['san-simon','aproximacion','cruce','vano','salida','vigo','rodas'])
+  assert.deepEqual(names,['san-simon','bateas','aproximacion','cruce','vano','salida','vigo','rodas'])
   assert.ok(prev.done&&prev.miles>13&&prev.miles<14)
   assert.ok(tiles.size>=6&&prev.detail.loaded>=6)
   assert.deepEqual([...levels].sort((a,b)=>a-b),[32,64,128])

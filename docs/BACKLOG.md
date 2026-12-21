@@ -8,7 +8,7 @@
 
 Cada ID conserva la prioridad del plan maestro. Las letras A, B y C corresponden a una distribución orientativa del esfuerzo del 60 %, 30 % y 10 %. Son decisiones de planificación. El progreso se acredita con entregas verificadas. El orden de las dependencias permite adelantar una parte independiente si falta un dato o un permiso.
 
-**Parcial** indica que hay una base jugable o técnica y faltan criterios de aceptación. **Pendiente** identifica trabajo sin validación funcional. En las tablas, la columna de prueba describe el ensayo y la imagen que hay que obtener. Solo los códigos E1 a E6 identifican evidencias existentes. Para cerrar una fila, enlazar el commit, las pruebas y las imágenes en [VISUAL_QA](../VISUAL_QA.md) o el informe de datos correspondiente. Registrar las limitaciones que persistan.
+**Parcial** indica que hay una base jugable o técnica y faltan criterios de aceptación. **Pendiente** identifica trabajo sin validación funcional. En las tablas, la columna de prueba describe el ensayo y la imagen que hay que obtener. Solo los códigos E1 a E7 identifican evidencias existentes. Para cerrar una fila, enlazar el commit, las pruebas y las imágenes en [VISUAL_QA](../VISUAL_QA.md) o el informe de datos correspondiente. Registrar las limitaciones que persistan.
 
 | Evidencia | Qué se comprobó | Qué queda abierto |
 | --- | --- | --- |
@@ -17,7 +17,8 @@ Cada ID conserva la prioridad del plan maestro. Las letras A, B y C corresponden
 | [E3 · Agua conectada y mareas](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854438969) | Conectividad en la rejilla del DSM inicial y contraste de una muestra de invierno. | No se validaron el pilotaje, el canal real, los calados ni las referencias verticales. |
 | [E4 · Recursos de Work](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856054236) | Dos ZIP de la [revisión de datos](https://github.com/victor-cordoba/rias-sailing/commit/58c810793f285699a9a37633d5eaae543f67aeb4), SHA-256, extracción común, inventario y seis pruebas del importador. | La integridad del paquete y la calidad visual en el juego se evalúan por separado. |
 | [E5 · MDT y PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50857553709) | 28 pruebas de Node, seis del importador y 19 capturas. [Cuatro imágenes de control](../VISUAL_QA.md) de la revisión c5c095c. | Falta reconocimiento a ciegas, verificación de posiciones y pilotaje continuo. |
-| [E6 · Puesto de gobierno](https://github.com/victor-cordoba/rias-sailing/pull/4) | [Galería de caña y ubicación](https://github.com/victor-cordoba/rias-sailing/tree/ff845b3e0c4c82ddc9ce78c6b150dbca022ba88d/docs/revisiones/0.3.0) y prueba de 13,22 M en el modelo anterior del puente. | Solo refresco muestreado y dispositivos emulados. Revisar el nuevo paso en [PR #5](https://github.com/victor-cordoba/rias-sailing/pull/5). |
+| [E6 · Puesto de gobierno](https://github.com/victor-cordoba/rias-sailing/pull/4) | [Galería de caña y ubicación](https://github.com/victor-cordoba/rias-sailing/tree/ff845b3e0c4c82ddc9ce78c6b150dbca022ba88d/docs/revisiones/0.3.0) y prueba de 13,22 M en el modelo anterior del puente. | Solo refresco muestreado y dispositivos emulados. Ver E7 para el paso revisado. |
+| [E7 · Paseo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50878384315) y [publicación](https://github.com/victor-cordoba/rias-sailing/actions/runs/50879598799) | 13,23 M desde San Simón hasta Rodas, piloto y entrega del gobierno a mano, 9 teselas, 7 encuadres durante el recorrido. | Render por muestras en Chrome. Revisar laderas y masas forestales con PNOA. Probar retorno, mareas y hardware Apple. |
 
 ## Línea A · Fotorrealismo y geografía
 

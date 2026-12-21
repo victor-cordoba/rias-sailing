@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 
-// Rodas: the coastline and tree bases are queried on the same 32 m grid
+// Rodas: the coastline is queried on the same 32 m grid
 // as the hull. The extent of the sandy reach was estimated from PNOA 1-4.
 // No part of the wave wash is used as a depth or a tide observation.
 export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
@@ -62,46 +62,6 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   strip(sand,tones,faces,true)
   const wash=strip(foam,alpha,sheets,false)
 
-  // Localised clumps on the wooded slopes, with a clear gap for the lake.
-  // Draw instanced trunk and irregular crowns only within viewing distance.
-  const pine=new T.IcosahedronGeometry(1,1)
-  const p=pine.attributes.position
-  const color=new T.Color(),attrs:number[]=[]
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-    const n=Math.sin(x*40+y*73+z*11)
-    p.setXYZ(i,x*(1+.13*n),y*(1+.12*n),z*(1+.11*n))
-    const light=.67+.23*y+.1*n
-    attrs.push(light,light,light)
-  }
-  pine.setAttribute('color',new T.Float32BufferAttribute(attrs,3))
-  pine.computeVertexNormals()
-  const tree=new T.Object3D(),canopies=new T.InstancedMesh(pine,
-    new T.MeshStandardMaterial({vertexColors:true,roughness:1}),2200)
-  const trunks=new T.InstancedMesh(new T.CylinderGeometry(.58,1,1,5),
-    new T.MeshStandardMaterial({color:0x5c5140,roughness:1}),2200)
-  let count=0
-  for(const [cx,cz,r,w] of [[-14385,1670,273,380],[-14486,2895,345,286],[-14765,2420,168,400]]){
-    for(let i=0;i<730;i++){
-      const x=cx+(random()-.5)*r*2,z=cz+(random()-.5)*w*2,y=height(x,z)
-      if(y<7||y>104||Math.hypot((x-cx)/r,(z-cz)/w)>.99)continue
-      const h=6+10*random(),width=h*(.39+.24*random())
-      tree.position.set(x,y+h*.27-1,z)
-      tree.scale.set(.32,h*.68+3,.32)
-      tree.rotation.y=random()*Math.PI*2
-      tree.updateMatrix()
-      trunks.setMatrixAt(count,tree.matrix)
-      tree.position.y=y+h*.67
-      tree.scale.set(width,h*(.28+.15*random()),width*.86)
-      tree.updateMatrix()
-      canopies.setMatrixAt(count,tree.matrix)
-      color.setHex([0x445b3e,0x344636,0x586844,0x294537,0x717447][i%5])
-      canopies.setColorAt(count,color)
-      ++count
-    }
-  }
-  trunks.count=canopies.count=count
-  island.add(trunks,canopies)
   return (x:number,z:number,time:number,cx:number,cz:number,
     surface:(x:number,z:number)=>number|undefined)=>{
     const distance=Math.hypot(x+14300,z-2400)

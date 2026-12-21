@@ -8,6 +8,7 @@ import * as T from 'three/webgpu'
 import {contact,starts} from '../../src/navigation.ts'
 import {departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
+import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
 
@@ -50,6 +51,11 @@ globalThis.document={createElement(tag){
 }}
 try{buildPort(scene,height)}finally{delete globalThis.document}
 const portCount=portObstacles.length
+for(const {x,z} of randeRafts){
+  assert.equal(height(x,z),0,'Batea de Rande en tierra')
+  assert.equal(contact({...start(),x,z},height,portObstacles),'Colisión','Batea de Rande sin colisión')
+}
+console.log('Bateas de Rande probadas en la carta de obstáculos',randeRafts.length)
 assert.ok(portCount>0,'No hay obstáculos de puerto')
 buildRande(scene,portObstacles)
 assert.ok(portObstacles.length>portCount,'Faltan los soportes del puente')
