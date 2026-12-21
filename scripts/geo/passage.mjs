@@ -14,7 +14,7 @@ const raw=gunzipSync(Buffer.from(data,'base64'))
 const w=raw.readUInt16LE(4), h=raw.readUInt16LE(6)
 const x0=raw.readInt32LE(8), z0=raw.readInt32LE(12)
 const step=raw.readUInt32LE(16), count=w*h
-assert.equal(raw.readUInt32LE(0),0x56494731,'Se esperaba VIG1')
+assert.equal(raw.toString('ascii',0,4),'VIG1','Se esperaba VIG1')
 assert.equal(step,32)
 assert.equal(raw.length,20+2*count)
 const land=new Float32Array(count)
