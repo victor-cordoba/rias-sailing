@@ -22,3 +22,9 @@ Si no se encuentra licencia adecuada, crear original con Blender o procedimiento
 ### Detalle local de Rodas
 
 [Geometría propia](src/cies.ts) para la arena, la espuma, las copas y los troncos. Alturas y ámbito general del arenal derivados del MDT25 y la ortofoto PNOA, con atribución en [FUENTES](public/FUENTES.txt). Sin texturas de terceros adicionales.
+
+### Cuaderno de diseño
+
+[Ubicación y trayecto de Víctor Córdoba](https://victorcordoba.com/inspiracion/#widget-mapa) y Glass Tabs del Archivo visual. Consulta de la referencia original, su modo oscuro y las demos de la galería en pantalla estrecha y ancha. La ficha acredita a @stopslopai. Se reutilizan patrones de interacción, jerarquía y color con una implementación propia en Canvas y CSS. Sin imágenes, fuentes descargadas, scripts incrustados ni geolocalización del visitante. No se distribuyen las capturas de la galería en el juego.
+
+La caña, la mecha, la pala, los motones y los cuatro ramales de escota son geometría original. El palo y la botavara son referencias de la escena. Carga y holgura son aproximaciones. Los mandos táctiles son ilustraciones propias de madera, metal y cabo trenzado.

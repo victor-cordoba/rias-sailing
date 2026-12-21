@@ -34,6 +34,16 @@ async function check(width, height, built = false) {
       assert.ok(!overlap(button,helmArea)&&!overlap(button,mainArea),'Control tapado por la carta o los prismáticos')
     }
     if(width===390)await throughLens('lente-vigo')
+    const location=ui('location')
+    await page.waitForFunction(()=>document.querySelector('#location .place')?.textContent==='Vigo')
+    assert.equal(await location.isVisible(),true)
+    await (width===1194||width===390?location:ui('chart-toggle')).click()
+    assert.equal(await location.isVisible(),false)
+    await ui('chart-route').selectOption('1')
+    assert.match(await ui('chart-target').textContent(),/Demora/)
+    await ui('chart-close').click()
+    await page.waitForFunction(()=>document.querySelector('#location .place')?.textContent==='Cangas')
+    if(width===1194)await capture('destino')
     await ui('chart-toggle').click()
     await ui('chart-map').press('Enter')
     assert.match(await ui('chart-target').textContent(), /Demora/)
@@ -64,6 +74,7 @@ async function check(width, height, built = false) {
           await page.locator('summary').click()
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
           await capture('luz-'+i)
+          assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('dusk')),i===5)
           await page.locator('summary').click()
           await ui('light').selectOption('afternoon')
           await page.locator('summary').click()
@@ -113,11 +124,16 @@ async function check(width, height, built = false) {
       const helm = { id: 1, x: arc.x + arc.width / 2, y: arc.y + 30 }
       const sheet = { id: 2, x: rope.x + rope.width / 2, y: rope.y + rope.height * .5 }
       await touch('touchStart', [helm])
+      const before=await ui('sheet').inputValue()
       await touch('touchStart', [helm, sheet])
+      assert.equal(await ui('sheet').inputValue(),before,'El primer contacto no debe mover la escota')
       await touch('touchMove', [{ ...helm, x: arc.x + 12 }, { ...sheet, y: rope.y + rope.height * .8 }])
       await page.waitForFunction(() => +document.querySelector('#tiller').value < 0 &&
         +document.querySelector('#sheet').value < 30)
+      const hauled=await ui('sheet').inputValue()
+      if(width===1194)await capture('mandos')
       await touch('touchEnd', [])
+      assert.equal(await ui('sheet').inputValue(),hauled,'Debe conservar el trimado al soltar')
       await page.waitForFunction(() => document.querySelector('#tiller').value === '0')
     } else {
       // Short landscape screens expose the accessible range controls.

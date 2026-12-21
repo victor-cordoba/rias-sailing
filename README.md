@@ -14,6 +14,13 @@
 
 **Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
+## Ubicación y mandos
+
+La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la referencia de salida más cercana. Tócala para abrir la carta. Elige un destino de la lista o pulsa sobre el agua. Al cerrarla, la tarjeta muestra las millas que quedan y el tiempo aproximado si mantienes la velocidad de acercamiento actual. La línea recta puede cruzar tierra y obstáculos. El indicador naranja señala la dirección de las marcas situadas fuera de la tarjeta. El juego usa la posición del barco, sin pedir la ubicación del dispositivo.
+
+- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro.
+- **Mayor**. Toca el cabo y arrastra hacia abajo para cazar. Desliza hacia arriba para amollar. Puedes levantar el dedo y volver a coger el cabo sin cambiar el ajuste. La mordaza mantiene lo cazado. Prueba ambas manos a la vez. En Paseo, el ajuste automático de la mayor desactiva este gesto.
+
 ## Escuela de vela
 
 En **Viento y ajustes** elige **Paseo** para que la mayor se ajuste sola o **Simulación** para gobernarla manualmente. La escuela siempre usa trimado manual. El consejo de trimado y la VMG al viento se calculan con el modelo actual. Puedes cambiar la iluminación y la resolución de la imagen.

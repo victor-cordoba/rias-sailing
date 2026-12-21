@@ -45,3 +45,9 @@ Las fotografías externas solo sirven como referencia visual. Anotar licencia y 
 | ![Siluetas](docs/img/020-luz-5.jpg) | ![Carta](docs/img/020-ortofoto.jpg) |
 
 Se distingue el perfil de Cíes con la puesta de sol después de ajustar la cámara exterior. Al cambiar de salida el primer fotograma aún muestra cambios de detalle. En Cangas se estira la ortofoto. La espuma del velero se corta en ángulo. El color de Rodas es una decisión artística. En comparación con la fotografía faltan árboles y textura de arena. La revisión 0.2.1 debe repetir con prismáticos, dar tiempo al cambio de teselas y comprobar la legibilidad de la demora.
+
+## Pruebas de la tarjeta y los mandos
+
+Se revisaron en Chrome las [referencias de 1280 y 390 px](https://github.com/victor-cordoba/rias-sailing/actions/runs/50861968806) y sus [variantes interactivas](https://github.com/victor-cordoba/rias-sailing/actions/runs/50862138499). En el juego comparar el marcador con la carta, la transición hacia el pie, el contraste a contraluz y el destino elegido. Probar la demora y la estimación al acercarse y alejarse.
+
+En `scripts/browser.mjs`, comprobar que ambos mandos reciben punteros independientes, que la escota no salta al agarrarla, conserva la apertura al soltarla y que la caña vuelve al centro. Verificar que los nuevos mandos no tapan la carta ni las salidas. Repetir en Safari físico. Observar la caña a cada banda y la botavara durante una virada.

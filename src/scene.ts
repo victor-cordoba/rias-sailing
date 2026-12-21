@@ -118,10 +118,9 @@ export async function makeScene(){
   line([0,.5,-3.94],[0,8.25,-.65])
   line([0,.54,3.62],[0,9.9,-.65])
   const tiller=new T.Group();boat.add(tiller);tiller.position.set(0,.83,2.93)
-  line([0,0,0],[0,.12,-1.36],.046,0x713620,tiller)
-  buildDeck(boat,tiller)
   const main=new T.Group(),jib=new T.Group()
   boat.add(main,jib);main.position.set(0,1.66,-.65);jib.position.set(0,.85,-3.84)
+  const rig=buildDeck(boat,tiller,main)
   line([0,0,0],[0,0,3.55],.065,0x334350,main)
   function sail(parent:T.Group,height:number,length:number,rake:number){
     const g=new T.PlaneGeometry(1,1,18,24),p=g.attributes.position
@@ -156,6 +155,7 @@ export async function makeScene(){
     main.rotation.y=s.boom*rad;jib.quaternion.setFromAxisAngle(axis,s.boom*rad*.74)
     mainsail.scale.x=foresail.scale.x=Math.tanh(s.boom/6)*(.44+.75*load+.13*(1-load)*Math.sin(15*s.time))
     tiller.rotation.y=-helm*.76
+    rig(load)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)

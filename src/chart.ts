@@ -1,3 +1,4 @@
+import {locationCard} from './location'
 import './chart.css'
 import {rad,wrap,type State,type Input} from './sim'
 
@@ -90,6 +91,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       </div>
       <canvas id="chart-map" tabindex="0" aria-label="Norte arriba. Toca para marcar o arrastra para desplazar. Flechas para mover y Entrar para marcar el centro."></canvas>
       <div class="chart-row">
+        <select id="chart-route" aria-label="Destino de la carta"><option value="">Destino</option></select>
         <span id="chart-target"></span><button id="chart-clear">Borrar</button>
       </div>
       <div class="chart-note">Sin sondas ni validez náutica · PNOA, IGN y Xunta, CC BY 4.0</div>
@@ -97,6 +99,9 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   document.body.append(root)
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
   const panel=get('panel'),toggle=get('toggle'),target=get('target')
+  const route=get('route') as HTMLSelectElement
+  for(const [i,p] of starts.entries())route.add(new Option(p.name.split(' · ')[0],String(i)))
+  const locate=locationCard(height,()=>toggle.click())
   const mode=get('mode') as HTMLSelectElement
   const canvas=get('map') as HTMLCanvasElement
   const ctx=canvas.getContext('2d')!
@@ -231,12 +236,13 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     cache=undefined
     draw()
   }
-  function mark(p:Point){
+  function mark(p:Point,selection=""){
+    route.value=""
     const a=height(p.x,p.z)
     if(!Number.isFinite(a))message='Zona sin datos · Elige otro punto'
     else if(a!==0)message='Hay tierra · Marca en el agua'
     else if(obstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius))message='Obstáculo · Elige otro punto'
-    else{message='';point=p}
+    else{message='';point=p;route.value=selection}
     draw()
   }
   function changeZoom(delta:number){
@@ -247,6 +253,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   function close(){
     panel.hidden=true
     get('tools').hidden=false
+    root.classList.remove('expanded')
     toggle.setAttribute('aria-expanded','false')
     drag=undefined
     cache=undefined
@@ -255,15 +262,20 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   toggle.onclick=()=>{
     panel.hidden=false
     get('tools').hidden=true
+    root.classList.add('expanded')
     toggle.setAttribute('aria-expanded','true')
     recenter()
     get('close').focus({preventScroll:true})
+  }
+  route.onchange=()=>{
+    if(route.value!=='')mark(starts[+route.value],route.value)
+    else{point=undefined;route.value='';message='';draw()}
   }
   get('close').onclick=close
   get('center').onclick=recenter
   get('minus').onclick=()=>changeZoom(-1)
   get('plus').onclick=()=>changeZoom(1)
-  get('clear').onclick=()=>{point=undefined;message='';draw()}
+  get('clear').onclick=()=>{point=undefined;route.value='';message='';draw()}
   mode.onchange=()=>{cache=undefined;draw()}
   panel.onkeydown=e=>{
     e.stopPropagation()
@@ -311,7 +323,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     boat=s;wind=c
     if(reset||s.time<lastTime){
       track.length=0
-      point=undefined;message=''
+      point=undefined;route.value='';message=''
       follow=true;center={x:s.x,z:s.z};cache=undefined
     }
     lastTime=s.time
@@ -320,6 +332,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       track.push({x:s.x,z:s.z})
       if(track.length>4096)track.shift()
     }
+    locate(boat,point,track,reset,route.value===''?'':route.selectedOptions[0].text)
     draw()
   }
 }

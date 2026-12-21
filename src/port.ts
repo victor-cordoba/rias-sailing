@@ -114,10 +114,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
     return {put,beam,solid,at,quay}
   }
 
-  function marina(cx:number,cz:number,angle:number,piers:number){
+  function marina(cx:number,cz:number,angle:number,piers:number,clubSide=false){
     const {put,solid,quay,at}=area(cx,cz,angle)
     const span=piers*43+18
-    quay(0,66,span,26)
+    if(clubSide)quay(36,71,span-72,36,3.76)
+    else quay(0,66,span,26)
     quay(-span/2+4,-2,8,110,1.55)
     quay(-28,-57,span-56,8,1.55)
     // Entrance on the right. Painted day mark on the head of the breakwater.
@@ -139,6 +140,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
           // Moor bow-in along short finger piers, clear of the fairway.
           const base=at(bx+side*length/2,bz)
           const boat=area(base.x,base.z,angle+side*Math.PI/2)
+          const bow=boat.at(0,-length/2),stern=boat.at(0,length/2)
+          if(clubSide&&(height(base.x,base.z)>0||height(bow.x,bow.z)>0||height(stern.x,stern.z)>0))continue
           boat.solid(0,0,3,length)
           boat.put(paint,0,.35,0,3.3,1.38,length,'hull')
           boat.put(white,0,1.06,-.35,2,.48,length*.48)
@@ -154,44 +157,118 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
     }
   }
 
-  // Vigo. Placement follows the general port alignment. The buildings,
-  // berths, cranes and boats are a visual reconstruction, not cadastral data.
-  marina(424,209,.12,5)
-  const waterfront=area(-32,261,.61)
-  waterfront.quay(0,8,332,68,3.3) // Muelle de Trasatlánticos
-  waterfront.quay(39,87,225,94,3.3)
-  const station=waterfront.put
-  station(stone,18,9.1,21,115,11.4,30)
-  station(white,18,15,21,118,.65,32)
-  station(glass,18,10,5.8,109,3,.42)
-  for(let i=-8;i<=8;i++)station(white,18+i*6.6,9.5,5,1.25,10,.95)
-  station(0xd9ceb9,18,15.5,21,28,6,30)
-  station(white,18,18.7,21,29,.5,31)
-  for(let i=0;i<4;i++)station(steel,-35+i*36,17.2,22,.16,8,.16)
-  // A Laxe and the elevated pedestrian link.
-  station(0xa69d8a,47,10.9,149,110,17,59)
-  station(glass,47,14,119,103,8,1.4)
-  station(0x8b938a,47,20,149,113,1.4,61)
-  station(stone,47,11.7,79,8,1.4,86)
-  for(let z=49;z<119;z+=24)station(stone,47,7,z,2,8,2)
-  const club=area(426,297,.12)
-  club.quay(0,54,234,66)
-  for(let i=0;i<3;i++){
-    club.put(white,-38,3.7+3.8*i,29,61-i*5,.8,23)
-    club.put(i===0?stone:glass,-38,5.45+3.8*i,29,56-i*5,2.9,20)
-  }
-  club.put(white,-38,15,29,48,.55,22)
-  club.put(steel,-38,20,28,.31,10,.31)
+  // Local image coordinates in public/geodata/5-3.webp, 4 m per pixel.
+  // The quay follows the outer edge between (315,750) and (429,665).
+  // Footprints and heights inferred visually, not an engineering survey.
+  const tile=(u:number,v:number,a:number)=>area(4*u-1536,4*v-2560,a)
+  const waterfront=tile(372,707.5,Math.atan2(85,114))
+  const {put:station,beam:girder}=waterfront
+  const granite=0xbcb5a6,trim=0xe3ddce,shadow=0x344750
+  waterfront.quay(0,28,556,56,4.2)
+  waterfront.quay(-23,116,115,120,4.17)
 
-  function crane(x:number,z:number,a:number,scale:number){
+  // Granite blocks, shadowed fenders, ladders and slender quay lights.
+  for(let x=-263;x<275;x+=29){
+    station(0x363d40,x,2.26,-.52,1.72,3.33,.9)
+    station(0x797365,x+9,2.45,-.09,.15,3.52,.2)
+    station(0xc29d40,x+2,4.65,1.1,.95,.68,.8)
+  }
+  for(let x=-252;x<273;x+=63){
+    station(steel,x,10.93,9,.23,13.1,.23)
+    station(steel,x,17.4,9,2.46,.17,.26)
+    for(const side of [-1,1])station(white,x+side*1.07,17.55,9,.65,.27,.47)
+  }
+  for(const x of [-185,-114,108,211]){
+    for(const d of [-.41,.41])station(0xc79942,x+d,2.23,-.21,.11,4.8,.11)
+    for(let i=0;i<10;i++)station(steel,x,.28+i*.44,-.23,.84,.1,.13)
+  }
+
+  // Estación Marítima. Recessed galleries between the central portal and
+  // projecting end bays. Side windows remain visible on the ferry approach.
+  const axis=-23
+  station(granite,axis,10.8,39,124,12.94,29)
+  station(shadow,axis,7.05,24.36,121,4.35,.36)
+  station(glass,axis,13.12,24.31,121,5.36,.45)
+  for(let i=-10;i<=10;i++){
+    const x=axis+5.5*i
+    station(trim,x,10.73,23.56,.88,12.83,1.95)
+    station(granite,x,5.09,23.29,1.34,1.43,2.66)
+    station(trim,x,16.34,23.74,1.38,.53,2.57)
+    station(steel,x+2.75,13.26,23.93,.18,5.74,.25)
+  }
+  station(trim,axis,9.87,23.7,125,.58,3.39)
+  station(trim,axis,17.37,39,127,.72,33)
+  for(const side of [-1,1]){
+    const end=axis+side*57.5
+    station(granite,end,11.64,38,13,14.68,33)
+    station(trim,end,19.08,38,14.4,.54,34.25)
+    for(let n=0;n<4;n++){
+      station(shadow,end-4.5+3*n,13.45,21.37,1.94,6,.35)
+      for(let k=0;k<2;k++)station(glass,end+side*6.51,7.17+k*6,26+7.81*n,.32,3.71,4.31)
+    }
+  }
+  station(granite,axis,12.51,36,25.9,16.44,37)
+  station(shadow,axis,10.12,17.24,21.9,10.98,.65)
+  station(trim,axis,20.85,36,27,.57,38.46)
+  for(let i=-2;i<=2;i++)station(trim,axis+i*5.46,10.42,16.72,1,12.12,1.56)
+  for(let i=-1;i<=1;i++)station(steel,axis+7*i,25,35,.16,8,.16)
+  // Raised lettering on the seaward lintel. The façade faces local -Z.
+  const glyphs=['101101101101010','111010010010111','111100101101111','111101101101111']
+  glyphs.forEach((glyph,n)=>{
+    for(let j=0;j<15;j++)if(glyph[j]==='1')
+      station(shadow,axis+5.19-n*2.91-(j%3)*.77,19.57-Math.floor(j/3)*.71,17.38,.78,.72,.39)
+  })
+
+  // A Laxe. Repeated glazing mullions, roof pergola and elevated access.
+  waterfront.quay(-31,197,169,42,4.14)
+  station(0x948d7d,-31,11.04,197,154,13.47,41)
+  station(0x587687,-31,14.2,176.26,154,7.82,.98)
+  station(0x697476,-31,18.37,197,157,1.09,43)
+  for(let x=-105;x<=46;x+=4.5)station(0xbcc1ba,x,14.2,175.44,.34,8.58,1.11)
+  for(let i=0;i<15;i++)station(steel,-84+i*8,19.53,198,1.67,1.42,29)
+  station(steel,axis,11.57,115,7.45,1.15,123)
+  for(const side of [-1,1]){
+    const x=axis+side*3.6
+    station(trim,x,13.03,115,.2,.2,123)
+    for(let j=0;j<12;j++){
+      const z=54+j*10
+      girder(steel,[x,11.8,z],[x,13.05,z+5],.19)
+      girder(steel,[x,13.05,z+5],[x,11.8,z+10],.19)
+    }
+  }
+  for(let z=63;z<173;z+=26)station(granite,axis,7.68,z,2.42,6.96,2.55)
+
+  // Club and pontoons east of the ferry terminal. The outer arm ends
+  // before the entrance. Preserve the open approach from the north.
+  marina(444,201,-.085,4,true)
+  const club=tile(471.5,710,.035)
+  club.quay(0,10,124,79,3.78)
+  club.quay(127,36,130,20,3.8)
+  for(let i=0;i<3;i++){
+    const y=4.06+i*4,w=60-i*6
+    club.put(white,0,y,0,w+6,.55,27)
+    club.put(i===0?stone:glass,0,y+2,0,w,3.65,21)
+    for(const side of [-1,1]){
+      club.put(white,side*(w/2-.3),y+2,0,.85,3.87,21.8)
+      if(i)club.put(glass,side*(w/2+.17),y+2,0,.23,2.13,18.78)
+    }
+    for(let n=-5;n<=5;n++)club.put(white,w*n/10,y+2,-10.83,.21,3.7,.63)
+    club.put(steel,0,y+1.2,-13.1,w+5,.14,.14)
+  }
+  club.put(white,0,16.1,0,51,.64,24)
+  club.put(steel,0,21.2,0,.3,10.53,.3)
+  club.put(steel,0,23.29,0,5.48,.2,.2)
+  for(const s of [-1,1])club.beam(steel,[0,25,0],[s*8,16.4,0],.086)
+
+  function crane(x:number,z:number,a:number,scale:number,offset=0){
     const {put,beam}=area(x,z,a)
     const s=scale
     const orange=0xb95a36,cream=0xefe3c6
     for(const side of [-1,1]){
       const w=side*8*s
       for(const f of [-1,1]){
-        beam(orange,[w,3,f*10*s],[w,27*s,f*4*s],2.2*s)
-        put(steel,w,4,f*10*s,3*s,2,6*s)
+        beam(orange,[w,3+offset,f*10*s],[w,27*s,f*4*s],2.2*s)
+        put(steel,w,4+offset,f*10*s,3*s,2,6*s)
       }
       put(orange,w,29*s,-9*s,1.6*s,2.5*s,72*s)
       beam(orange,[w,28*s,-1*s],[w,49*s,3*s],1.75*s)
@@ -207,18 +284,35 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
     put(0xcb944a,0,18*s,-22*s,6*s,1.15*s,3*s)
   }
 
-  // Guixar. Container dimensions follow 40-foot proportions.
-  const guixar=area(1494,-286,Math.PI/2)
-  guixar.quay(0,57,825,150)
+  // Guixar. The container apron is behind the western edge (750,458) to
+  // (745,638). End the rigid collider before the turn along the south side.
+  const rail=Math.atan2(180,5)
+  const guixar=tile(747.5,548,rail)
+  guixar.quay(0,70,662,140,4.98)
   for(let i=0;i<5;i++){
-    const q=guixar.at(-322+i*152,2)
-    crane(q.x,q.z,Math.PI/2,1.28)
+    const x=-268+i*134
+    const q=guixar.at(x,15)
+    crane(q.x,q.z,rail,1.28,2.2)
+    for(let n=0;n<4;n++){
+      const h=10+n*5
+      guixar.put(0xcd753f,x,h,23.5,3,.38,4)
+      guixar.beam(steel,[x-1.5,h,24],[x+1.5,h+4.8,24],.5)
+    }
+    guixar.put(steel,x+51,19.96,109,.49,30,.49)
+    guixar.put(steel,x+51,34.96,109,5.7,.3,.7)
+    for(let j=-1;j<=1;j++)guixar.put(white,x+51+j*1.6,35.5,109,1.18,.95,1.1)
   }
+  for(const z of [3,27])guixar.put(steel,0,5.21,z,645,.14,.44)
   const freight=[0x783e36,0x35616c,0x994c36,0x888d87,0x284953,0x9a693c]
-  for(let i=0;i<48;i++)for(let row=0;row<6;row++){
+  for(let i=0;i<42;i++)for(let row=0;row<7;row++){
     const stack=1+Math.floor(rnd()*4)
-    for(let j=0;j<stack;j++)guixar.put(pick(freight),(i-23.5)*15,4.31+j*2.62,35+row*7,12.15,2.59,2.44)
+    const x=(i-20.5)*15
+    const z=37+row*9
+    for(let j=0;j<stack;j++)guixar.put(pick(freight),x,6.47+j*2.62,z,12.15,2.59,2.44)
   }
+  // Resume the previous scenery seed so that changing Vigo berth counts
+  // does not move moored traffic or collision discs in Cangas.
+  seed=2198745985
   // Fishing harbour and shipyard sheds west of the marina.
   const fishing=area(-452,583,.47)
   fishing.quay(0,46,508,101)
@@ -270,6 +364,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
       const q=at(xx,zz),ground=height(q.x,q.z)
       if(!(ground>3 && ground<(dense?195:138)))continue
       if(Math.hypot(q.x-108,q.z-1284)<208)continue
+      if(q.x>-240&&q.x<650&&q.z<510&&q.z>0)continue
+      if(q.x>1400&&q.x<1650&&q.z<110&&q.z>-780)continue
       const w=dense?21+rnd()*11:12+rnd()*8
       const depth=dense?18+rnd()*11:11+rnd()*5
       const floors=dense?5+Math.floor(rnd()*6):2+Math.floor(rnd()*3)

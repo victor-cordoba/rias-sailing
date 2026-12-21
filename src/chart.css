@@ -93,7 +93,7 @@ body.glass::before {
 }
 #game-chart .chart-data {flex-wrap:wrap}
 #game-chart .chart-note {color:#ffdc99;text-align:center;font-size:12px}
-#chart-panel button, #chart-mode {
+#chart-panel button, #chart-route, #chart-mode {
   background:#164457;
   color:inherit;
   border:1px solid #ffffff33;
@@ -106,6 +106,10 @@ body.glass::before {
 }
 #chart-panel button:active {background:#406576}
 #chart-mode {flex:1;max-width:230px}
+#chart-route {max-width:26%;padding:5px;min-height:40px}
+#chart-target {font-size:12px;text-align:center;flex:1}
+#chart-clear {padding:4px}
+#game-chart.expanded #location {display:none}
 #chart-panel #chart-close, #chart-panel #chart-plus, #chart-panel #chart-minus {
   font-size:21px;
   color:#ffda99;
@@ -125,7 +129,14 @@ body.glass::before {
 #chart-map:active {cursor:grabbing}
 @media (max-width:520px), (max-height:520px) {
   #chart-panel {padding:6px;gap:4px;font-size:12px}
-  #chart-panel button, #chart-mode {padding:4px;font-size:13px}
+  #chart-panel button, #chart-route, #chart-mode {padding:4px;font-size:13px}
   #game-chart .chart-row {gap:3px}
   #game-chart .chart-note {font-size:11px}
 }
+
+#game-chart #chart-tools{border-radius:32px;background:linear-gradient(140deg,#163743ee,#0b2431db);backdrop-filter:blur(16px);box-shadow:0 4px 20px #07202d33,inset 0 1px #fff4}
+#game-chart #chart-tools button{border-radius:26px;box-shadow:none;background:transparent;backdrop-filter:none}
+#game-chart #chart-tools button[aria-pressed=true],#game-chart #chart-tools #chart-toggle{background:linear-gradient(#fff,#e8eeeb);color:#172724;box-shadow:0 2px 6px #0003}
+#game-chart #chart-tools button[aria-pressed=true]{background:#ffdb96}
+#chart-panel{border-radius:24px;background:#102e3bf7}
+#chart-panel button,#chart-mode,#chart-route{border-radius:16px}
