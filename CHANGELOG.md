@@ -2,6 +2,11 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.5.2 · Tres perfiles de las Cíes
+
+- Cinco mallas locales a 8 m derivadas de MDT05 y dos texturas PNOA con la máscara del nuevo relieve.
+- Referencias de Monteagudo, Illa do Faro y San Martiño en los prismáticos. Agua turquesa localizada en la orilla protegida de Rodas, con color ilustrativo.
+
 ## 0.5.1 · El estrecho de Rande
 
 - Malla de 8 m en ambas márgenes. Viviendas con tejados a dos aguas, rocas, matorral y pantalán industrial. Dos referencias de prismáticos en Domaio y Rande.

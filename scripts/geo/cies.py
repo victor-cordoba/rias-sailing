@@ -91,12 +91,10 @@ def generate(out, export, work):
             east,south=grid*(1024,1024)
             bbox=','.join(f'{n:.9f}' for n in (south,west,north,east))
             url=PNOA+bbox+'&WIDTH=1024&HEIGHT=1024&FORMAT=image/jpeg'
-            try:
+            if work is None:
                 photo=Image.open(io.BytesIO(source(f'cies-{row}.jpg',url))).convert('RGB')
-            except OSError as error:
-                if work is None:
-                    raise
-                print('PNOA',error,'using verified Work orthophoto')
+            else:
+                print('PNOA using verified Work orthophoto')
                 a,d,b,e,c,f=map(float,(work/'ria.jgw').read_text().split())
                 matrix=Affine(a,b,c,d,e,f)*Affine.translation(-.5,-.5)
                 original=np.asarray(Image.open(work/'ria.jpg').convert('RGB'))

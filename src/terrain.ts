@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
 import encoded from './vigo.b64?raw'
+import archipelago from './cies.b64?raw'
 import harbours from './harbours.b64?raw'
 import {coastField,type Grid} from './height-field'
 
@@ -70,7 +71,7 @@ const detail=new Set(['5-3','5-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4
 export const atlasURL='./geodata/ria.webp'
 
 export async function loadTerrain(scene:T.Scene) {
-  const {base,patches,height}=await coastField(encoded,harbours)
+  const {base,patches,height}=await coastField(encoded,harbours+'\n'+archipelago)
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')

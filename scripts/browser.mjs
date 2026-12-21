@@ -23,6 +23,22 @@ async function check(width, height, built = false) {
       await ui('glass').click()
       await page.waitForFunction(()=>!document.querySelector('#bearing').hidden&&document.querySelector('#bearing').textContent.includes('Demora'))
       await capture(name)
+      if(name==='lente-5'){
+        for(const [value,landmark,lo,hi] of [
+          ['12','monteagudo',272,286],['13','illa-faro',250,264],['14','san-martino',232,249]
+        ]){
+          await ui('landmark').selectOption(value)
+          await page.waitForFunction(([lo,hi])=>{
+            const a=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
+            return a&&Number(a[1])>=lo&&Number(a[1])<=hi
+          },[lo,hi])
+          await capture(landmark)
+        }
+        await ui('glass').click()
+        await ui('reset').click()
+        await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Boca'))
+        return
+      }
       if(width===390){
         await ui('landmark').selectOption('0')
         await page.waitForFunction(()=>/Demora 1[45]\d°/.test(document.querySelector('#bearing').textContent))

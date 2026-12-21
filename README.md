@@ -22,6 +22,8 @@ Elige **Viento y ajustes → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con 
 
 Pulsa **Seguir** para regresar a Vigo con el mismo barco. Puedes tomar la caña en cualquier momento. La escala pausa la navegación frente al dique, sin amarrar. Desde Vigo prueba los prismáticos sobre el club, la Estación Marítima y A Laxe. Las referencias de observación pueden estar en tierra. No son destinos del piloto.
 
+Para reconocer las islas elige **Viento y ajustes → Punto de salida → Boca de la ría**. Toca **Prismáticos → Mirada libre** y alterna entre **Monteagudo**, **Illa do Faro** y **San Martiño**. En **Cíes · Rodas** verás el arenal de cerca. El color del agua es orientativo y carece de valor náutico.
+
 ## Paseo guiado de San Simón a Cíes
 
 Abre **Viento y ajustes → Paseo · San Simón → Cíes**. Empiezas una partida nueva con 12 nudos del 345°. El piloto mueve la caña y la escota, pasa bajo Rande, se aproxima al Náutico de Vigo y deja el juego en pausa al alcanzar Rodas. **Seguir** te permite explorar desde ahí.

@@ -14,7 +14,8 @@ import {buildRande} from '../../src/rande.ts'
 
 const data=await readFile(new URL('../../src/vigo.b64',import.meta.url),'utf8')
 const sectors=await readFile(new URL('../../src/harbours.b64',import.meta.url),'utf8')
-const {height,base,patches}=await coastField(data,sectors)
+const islands=await readFile(new URL('../../src/cies.b64',import.meta.url),'utf8')
+const {height,base,patches}=await coastField(data,sectors+'\n'+islands)
 const {width:w,rows:h,x0,z0,land,step}=base
 const count=w*h
 const col=x=>(x-x0)/step, row=z=>(z-z0)/step

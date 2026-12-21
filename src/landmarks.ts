@@ -15,7 +15,10 @@ export const landmarks=[
   {name:'Puente de Rande',x:rande.x,z:rande.z,y:49},
   {name:'Playa de Rodas',x:-14300,z:2368,y:3},
   {name:'Domaio',...bridgePoint(232,382),y:8},
-  {name:'Pantalán de Rande',...bridgePoint(578,451),y:9}
+  {name:'Pantalán de Rande',...bridgePoint(578,451),y:9},
+  {name:'Monteagudo',x:-15192,z:-248,y:187},
+  {name:'Illa do Faro',x:-15384,z:3312,y:174},
+  {name:'San Martiño',x:-13992,z:5216,y:170}
 ]
 export type Landmark=typeof landmarks[number]
 

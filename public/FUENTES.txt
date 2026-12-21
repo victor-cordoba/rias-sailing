@@ -10,3 +10,8 @@ https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetC
 https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=516000,4674000,532000,4684000&WIDTH=4000&HEIGHT=2500&FORMAT=image/jpeg
 https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.82,-8.71)&SUBSET=Lat(42.21,42.32)&FORMAT=image/tiff
 https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.71,-8.60)&SUBSET=Lat(42.21,42.32)&FORMAT=image/tiff
+
+Cíes · MDT05 de IGN consultado el 21 de diciembre de 2026 y ortofotos PNOA del paquete Work. Reproyección, máscaras y compresión WebP. Mismos créditos CC BY 4.0. Ver geodata/cies.json.
+https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.935,-8.875)&SUBSET=Lat(42.184,42.262)&FORMAT=image/tiff
+Work 58c8107 / ria.jpg
+Work 58c8107 / ria.jgw

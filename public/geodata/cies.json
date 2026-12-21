@@ -1,0 +1,29 @@
+{
+  "cies.tif": {
+    "source": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.935,-8.875)&SUBSET=Lat(42.184,42.262)&FORMAT=image/tiff",
+    "bytes": 4616418,
+    "sha256": "3cd2e55717a1ab6b3d60db28734700dc982e88b87d5e1ae938302f70f48dce95"
+  },
+  "cies.b64": {
+    "bytes": 46529,
+    "sha256": "9846db0847c61b72b1870582e472e5759764a08b46e0ab2f8f637afaadcabad8"
+  },
+  "ria.jpg": {
+    "source": "Work 58c8107 / ria.jpg",
+    "bytes": 2104696,
+    "sha256": "66c0fe1015c38bf18523ce95eed8244737c7f9f7ecfb149f44b4c88cda8ab092"
+  },
+  "ria.jgw": {
+    "source": "Work 58c8107 / ria.jgw",
+    "bytes": 34,
+    "sha256": "e3ee3a39cad358cee000ce3357f85e89372844d5d91d0db66b226d12bfce8b1e"
+  },
+  "1-3.webp": {
+    "bytes": 12476,
+    "sha256": "d2f2b449f13bfc86f5efacba52fd22d172cebe661584e3abec383262825d4c53"
+  },
+  "1-4.webp": {
+    "bytes": 21052,
+    "sha256": "c6a12264b4daa1688c730150aa3af37e86a64e911c9d61b683ee020acecf5efa"
+  }
+}
