@@ -1,3 +1,5 @@
+import {sightFrame,visualFix} from './chart-sight'
+import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {localName,locationCard} from './location'
 import './chart.css'
@@ -107,6 +109,9 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   document.body.append(root)
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
   const panel=get('panel'),toggle=get('toggle'),target=get('target')
+  const optics=root.querySelector<HTMLSelectElement>('#landmark')!
+  const observed=()=>optics.value===''?undefined:landmarks[+optics.value]
+  let previousZoom:number|undefined
   const route=get('route') as HTMLSelectElement
   for(const [i,p] of starts.entries())route.add(new Option(localName(p.name),String(i)))
   const locate=locationCard(height,()=>toggle.click())
@@ -197,6 +202,11 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
         if(u>=-8&&u<=w+8&&v>=-8&&v<=h+8)blocked.push({x:u,y:v,rx:8,ry:8})
       }
     }
+    const ref=observed()
+    if(ref){
+      reserve(bx,by,X(ref.x),Y(ref.z))
+      blocked.push({x:X(ref.x),y:Y(ref.z),rx:9,ry:9})
+    }
     if(point)reserve(bx,by,X(point.x),Y(point.z))
     if(leg!==undefined){
       let x=bx,y=by
@@ -216,13 +226,14 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     }
 
     ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
-    if(zoom>=0){
-      const towns=starts.slice(0,5).map(p=>{
+    if(zoom>=0||ref){
+      const towns=starts.slice(0,zoom>=0?5:0).map(p=>{
         const name=p.name.split(' · ')[0]
         return {x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12}
       })
+      if(ref)towns.unshift({name:ref.name,x:X(ref.x),y:Y(ref.z),width:ctx.measureText(ref.name).width+14})
       for(const {cx,cy,width,name} of placeNames(w,h,towns,blocked)){
-        ctx.fillStyle='#0c3849e6';ctx.fillRect(cx-width/2,cy-9,width,18)
+        ctx.fillStyle=name===ref?.name?'#714215f5':'#0c3849e6';ctx.fillRect(cx-width/2,cy-9,width,18)
         label(name,cx,cy)
       }
     }
@@ -242,6 +253,18 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     ctx.lineWidth=3;ctx.strokeStyle='#fff9df';ctx.stroke()
     ctx.lineWidth=1.6;ctx.strokeStyle='#00716e';ctx.stroke()
     let info='Toca el agua para marcar · Rayado sin datos'
+    if(ref){
+      const x=X(ref.x),y=Y(ref.z),{range,bearing:azimuth}=visualFix(boat,ref)
+      ctx.save()
+      ctx.lineWidth=3.5;ctx.strokeStyle='#553411'
+      ctx.setLineDash([3,5]);line(bx,by,x,y)
+      ctx.lineWidth=2;ctx.strokeStyle='#ffcf69';line(bx,by,x,y)
+      ctx.setLineDash([]);ctx.translate(x,y);ctx.rotate(Math.PI/4)
+      ctx.fillStyle='#ffdb87';ctx.fillRect(-5,-5,10,10)
+      ctx.lineWidth=2;ctx.strokeStyle='#553411';ctx.strokeRect(-5,-5,10,10)
+      ctx.restore()
+      info='Vista · '+ref.name+' · '+bearing(azimuth)+' · '+lengthNM(range)
+    }
     if(point){
       const x=X(point.x),y=Y(point.z)
       ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#953042'
@@ -299,6 +322,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   }
   function close(){
     panel.hidden=true
+    if(previousZoom!==undefined){zoom=previousZoom;previousZoom=undefined}
     get('tools').hidden=false
     root.classList.remove('expanded')
     toggle.setAttribute('aria-expanded','false')
@@ -311,7 +335,16 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     get('tools').hidden=true
     root.classList.add('expanded')
     toggle.setAttribute('aria-expanded','true')
-    recenter()
+    const ref=observed()
+    if(ref&&boat&&canvas.clientWidth&&canvas.clientHeight){
+      const frame=sightFrame(boat,ref,canvas.clientWidth,canvas.clientHeight)
+      previousZoom=zoom
+      zoom=frame.zoom
+      center=frame.center
+      follow=false
+      cache=undefined
+      draw()
+    }else recenter()
     get('close').focus({preventScroll:true})
   }
   route.onchange=()=>{

@@ -96,7 +96,9 @@ def generate(out, export):
         reproject(mdt.read(1),h,src_crs=mdt.crs,src_transform=mdt.transform,
                   dst_crs='EPSG:4326',dst_transform=GRID,resampling=Resampling.bilinear)
     # Aerial alignment checks at the lagoon, sand and forested slopes.
-    assert h[416,1808]>2 and h[416,1952]<.25
+    # X -14352 on the dry dune and X -14016 offshore, Z 2368.
+    print("DUNA",h[416,1784],h[416,1952],np.std(pixels[h>3]),np.mean(pixels[h>3].max(axis=1)<3))
+    assert h[416,1784]>2 and h[416,1952]<.25
     assert np.std(pixels[h>3])>13 and np.mean(pixels[h>3].max(axis=1)<3)<.001
     def preview(name, box):
         buf=io.BytesIO()
@@ -107,6 +109,7 @@ def generate(out, export):
     if export:
         preview('rodas',(1392,0,2048,800))
         preview('faro',(1080,650,1800,1120))
+        preview('sur',(1500,1232,2048,2048))
     pixels[(h<=.25)|(pixels.min(axis=2)>248)]=[95,104,88]
     buf=io.BytesIO()
     Image.fromarray(pixels).save(buf,format='WEBP',quality=83,method=5)
