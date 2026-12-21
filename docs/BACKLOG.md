@@ -8,7 +8,7 @@
 
 Cada ID conserva la prioridad del plan maestro. Las letras A, B y C corresponden a una distribución orientativa del esfuerzo del 60 %, 30 % y 10 %. Son decisiones de planificación. El progreso se acredita con entregas verificadas. El orden de las dependencias permite adelantar una parte independiente si falta un dato o un permiso.
 
-**Parcial** indica que hay una base jugable o técnica y faltan criterios de aceptación. **Pendiente** identifica trabajo sin validación funcional. En las tablas, la columna de prueba describe el ensayo y la imagen que hay que obtener. Solo los códigos E1 a E4 identifican evidencias existentes. Para cerrar una fila, enlazar el commit, las pruebas y las imágenes en [VISUAL_QA](../VISUAL_QA.md) o el informe de datos correspondiente. Registrar las limitaciones que persistan.
+**Parcial** indica que hay una base jugable o técnica y faltan criterios de aceptación. **Pendiente** identifica trabajo sin validación funcional. En las tablas, la columna de prueba describe el ensayo y la imagen que hay que obtener. Solo los códigos E1 a E5 identifican evidencias existentes. Para cerrar una fila, enlazar el commit, las pruebas y las imágenes en [VISUAL_QA](../VISUAL_QA.md) o el informe de datos correspondiente. Registrar las limitaciones que persistan.
 
 | Evidencia | Qué se comprobó | Qué queda abierto |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Cada ID conserva la prioridad del plan maestro. Las letras A, B y C corresponden
 | [E2 · Primer relieve](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854974237) | 23 pruebas y 19 capturas de la primera escena con DSM de Copernicus, incluida la carta. Chrome con WebGL 2 por software. | Las imágenes son de esa revisión. No acreditan el MDT posterior, Safari físico, WebGPU ni FPS. Los artefactos de CI caducan. |
 | [E3 · Agua conectada y mareas](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854438969) | Conectividad en la rejilla del DSM inicial y contraste de una muestra de invierno. | No se validaron el pilotaje, el canal real, los calados ni las referencias verticales. |
 | [E4 · Recursos de Work](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856054236) | Dos ZIP de la [revisión de datos](https://github.com/victor-cordoba/rias-sailing/commit/58c810793f285699a9a37633d5eaae543f67aeb4), SHA-256, extracción común, inventario y seis pruebas del importador. | La integridad del paquete y la calidad visual en el juego se evalúan por separado. |
+| [E5 · MDT y PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50857553709) | 28 pruebas de Node, seis del importador y 19 capturas. [Cuatro imágenes de control](../VISUAL_QA.md) de la revisión c5c095c. | Falta reconocimiento a ciegas, verificación de posiciones y pilotaje continuo. |
 
 ## Línea A · Fotorrealismo y geografía
 
@@ -84,7 +85,7 @@ El mismo estado físico y el paso fijo gobiernan las tres experiencias. La asist
 
 | ID y estado | Depende de | Criterio de aceptación | Prueba y evidencia visual | Límite y siguiente paso |
 | --- | --- | --- | --- | --- |
-| C00.1 · Pendiente | E1, E2 | **Paseo** ofrece exploración, controles sencillos, trimado automático y ayuda a la navegación. **Escuela** añade ejercicios, demostración, asistencia gradual, fuerzas y corrección. **Simulación** deja control manual de instrumentos, maniobras, averías y física disponible. | Aplicar las mismas órdenes efectivas en los tres niveles. Comparar estado y trayectoria por paso, capturar las ayudas y verificar que al cambiar de nivel se conservan posición y tiempo. | La navegación libre y los dos ejercicios son el punto de partida. Separar la ayuda de trimado de las ecuaciones del barco. |
+| C00.1 · Parcial | E1, E5 | **Paseo** ofrece exploración, controles sencillos, trimado automático y ayuda a la navegación. **Escuela** añade ejercicios, demostración, asistencia gradual, fuerzas y corrección. **Simulación** deja control manual de instrumentos, maniobras, averías y física disponible. | Aplicar las mismas órdenes efectivas en los tres niveles. Comparar estado y trayectoria por paso, capturar las ayudas y verificar que al cambiar de nivel se conservan posición y tiempo. | El trimado automático opcional y los dos ejercicios comparten simulador. Añadir asistencias graduadas y comprobar transiciones sin reinicio. |
 | C00.2 · Pendiente | Fuentes públicas | Contrastar Sailaway III, eSail y SailorSim con fichas oficiales, manuales, vídeos, capturas, análisis y críticas de navegantes en [Referencias](REFERENCIAS-SIMULADORES.md). | Para cada conclusión guardar fuente, fecha, versión y, si existe, captura o minuto. Probar una solución propia en navegación, enseñanza e interacción táctil. | Distinguir promesas comerciales, observación y opiniones. Documentar lagunas de fuentes y evitar reutilizar activos, código o interfaces ajenas. |
 
 ### P10–P12 · Aprender, recibir ayuda y repetir

@@ -1,3 +1,5 @@
+import {atmosphere} from './atmosphere'
+import {makeWake} from './wake'
 import {buildFerry} from './ferry'
 import {buildDeck} from './deck'
 import {buildRande} from './rande'
@@ -25,30 +27,11 @@ export async function makeScene(){
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
-  scene.fog=new T.FogExp2(0xbacee0,.000055)
-  scene.background=new T.Color(0xc5d9e8)
-  const sun = new T.Vector3(-1,.21,.07).normalize()
-  const light = new T.DirectionalLight(0xffe2bd,2.55)
-  light.position.copy(sun); scene.add(light,new T.HemisphereLight(0xe0ecff,0x689ca8,1.76))
+  const {sun,bg,glow,sky,change}=atmosphere(scene)
   function mesh(parent:T.Object3D,g:T.BufferGeometry,color:number,x=0,y=0,z=0){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const bg=new T.Group();scene.add(bg)
-  const dome=new T.SphereGeometry(1550,128,80), dp=dome.attributes.position, colors=[]
-  for(let i=0;i<dp.count;i++){
-    const h=Math.max(0,dp.getY(i)/1550)
-    const c=new T.Color(0xc8daea).lerp(new T.Color(0x4f89ba),1-Math.exp(-h*5))
-    c.lerp(new T.Color(0x143c66),Math.max(0,h-.35)); const alignment=Math.max(0,(dp.getX(i)*sun.x+dp.getY(i)*sun.y+dp.getZ(i)*sun.z)/1550)
-    c.lerp(new T.Color(0xffd28c),.75*alignment**24)
-    c.lerp(new T.Color(0xfff4d2),alignment**350)
-    colors.push(c.r,c.g,c.b)
-  }
-  dome.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  bg.add(new T.Mesh(dome,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false})))
-  const disc=new T.Mesh(new T.SphereGeometry(20),new T.MeshBasicMaterial({color:0xfff9d7,fog:false}))
-  disc.position.copy(sun).multiplyScalar(1300);bg.add(disc)
-  bg.scale.setScalar(30)
   const {height:land,updateTerrain,loaded}=await loadTerrain(scene)
   buildPort(scene,land)
   const bridge=buildRande(scene,portObstacles)
@@ -87,7 +70,8 @@ export async function makeScene(){
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)
   sea.material.vertexColors=true
-  const deep=new T.Color(0x06364a),sky=new T.Color(0x76a6c7),glow=new T.Color(0xffbf7d)
+  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x147370)
+  const wake=makeWake(scene)
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
   scene.add(marker)
@@ -175,9 +159,14 @@ export async function makeScene(){
     ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
+    wake(s,cx,cz,surfaceY)
     const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
     marker.visible=buoyY!==undefined
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
+    // Increase depth precision for the island ridges at 8–16 km. Leave
+    // the close clipping plane inside the cockpit only in first person.
+    const near=onboard?.16:1.4
+    if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
     const view=h+orbit
     if(onboard){
       // Rotate the view around the helmsman's eyes, never around the boat.
@@ -190,6 +179,9 @@ export async function makeScene(){
       camera.position.set(s.x-distance*Math.sin(angle),6.8,s.z+distance*Math.cos(angle))
       camera.lookAt(s.x,4.05,s.z)
     }
+    // Aesthetic nearshore colour at Rodas only, not a depth estimate.
+    const rod=Math.min(1,Math.max(0,1-Math.hypot((s.x+14300)/940,(s.z-2230)/1250)))
+    waterBase.copy(deep).lerp(rodas,rod)
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     for(let i=0;i<pos.count;i++){
       eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
@@ -197,12 +189,21 @@ export async function makeScene(){
       const cosine=Math.min(1,Math.abs(eye.dot(normal)))
       const fresnel=.02+.98*(1-cosine)**5
       const warmth=Math.max(0,eye.reflect(normal).dot(sun))**32
-      color.copy(deep).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
+      color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
+      const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z
+      if(Math.abs(x)<6&&Math.abs(z)<6){
+        const r=((x*dx+z*dz)/4.75)**2+((x*dz-z*dx)/1.8)**2
+        color.multiplyScalar(1-.75*Math.max(0,1-r))
+      }
       tint.setXYZ(i,color.r,color.g,color.b)
     }
     tint.needsUpdate=true
     bg.position.copy(camera.position)
     renderer.render(scene,camera)
   }
-  return {draw,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  const stats=()=>{
+    const {render,memory}=renderer.info
+    return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
+  }
+  return {draw,stats,change,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

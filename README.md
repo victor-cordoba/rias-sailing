@@ -12,15 +12,19 @@
 
 *O Capitán do Carallo* es un juego de navegación a vela en 3D para el navegador. El reto consiste en elegir por dónde pasar, leer el viento y sacar partido a cada barco. A veces, para llegar antes a una isla, toca apuntar un buen rato en otra dirección.
 
-En la **prueba de mar 0.1** ya puedes llevar la caña, ajustar la mayor y cambiar el viento mientras navegas. El velero es genérico y la costa está simulada. La primera travesía geográfica que queremos recrear une Vigo con la playa de Rodas.
+**Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor.
 
 ## Escuela de vela
 
-Esta guía describe la rama de la escuela. La primera versión pública con huella `e1a11d4f8675` permite navegar y practicar la virada libremente. El selector de ejercicios, la puntuación y los nuevos gestos están en la PR #1. Comprueba la huella antes de jugar.
+En **Viento y ajustes** elige **Paseo** para que la mayor se ajuste sola o **Simulación** para gobernarla manualmente. La escuela siempre usa trimado manual. El consejo de trimado y la VMG al viento se calculan con el modelo actual. Puedes cambiar la iluminación y la resolución de la imagen.
+
+**Carta** muestra el relieve, la trayectoria, el rumbo, la posición y el viento manual. Cambia a **Ortofoto**, **Relieve** o **Simplificada**. Toca el agua para marcar un destino y ver su demora y distancia en millas. Ante una colisión o varada, **↻** vuelve a tu salida. **Ría** recupera la navegación libre desde la escuela.
+
+El [relieve del IGN](GEODATA.md) cubre la ría. La costa es aproximada, los edificios, el puente y el velero son recreaciones. No hay sondas. Consulta el [progreso](PROGRESS.md), la [hoja de ruta](ROADMAP.md) y la [revisión visual](VISUAL_QA.md).
 
 **A la boya** arranca con una marca naranja a 100 m, 12° a estribor. Lleva la caña a babor algo menos de un segundo y suelta. Busca una marcación próxima a 0°. Pasar a menos de 15 m completa el ejercicio. Si sigues recto, fallarás por unos seis metros.
 
-Toca **Cambia de amura** para practicar la virada. Cada ejercicio empieza desde la misma salida. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la cámara exterior.
+Toca **Cambia de amura** para practicar la virada. Cada ejercicio empieza desde la misma salida. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la vista desde ambas cámaras.
 
 ## Tu primera virada
 
@@ -52,7 +56,7 @@ Si pierdes toda la arrancada, pulsa **↻**. En el muelle puedes contar que esta
 
 **Ons → Sanxenxo** · Volver a entrar en la ría de Pontevedra con el sol bajo y reconocer la bocana desde el agua.
 
-Estas rutas forman parte del [plan de desarrollo](PROYECTO.md). La siguiente etapa combinará relieve y ortofotos reales, viento local, mareas y corrientes. Queremos que puedas repetir una misma travesía con la caña de un deportivo tipo J/80 o con la rueda de un crucero y descubrir por qué cada uno pide una maniobra distinta.
+Estas rutas forman parte del [plan de desarrollo](PROYECTO.md). Falta refinar la costa, mejorar el detalle de las ortofotos, viento local, mareas y corrientes. Queremos que puedas repetir una misma travesía con la caña de un deportivo tipo J/80 o con la rueda de un crucero y descubrir por qué cada uno pide una maniobra distinta.
 
 ## Cómo jugar
 

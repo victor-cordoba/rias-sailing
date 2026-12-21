@@ -1,5 +1,8 @@
 # Siguientes tareas
 
-1. Comprobar PR #1, integración y huella remota. Conservar siempre un SHA recuperable.
-2. Integrar relieve georreferenciado de la ría, salida del Náutico, Cangas y Rande. Confirmar licencia y fuente de cada recurso. Sustituir el horizonte ficticio. Comparar con fotografías reales y probar ambas cámaras.
-3. Extender costa, carta, marea y colisiones. Mantener ejecución continua de Rande a Cíes, sin inventar profundidades.
+1. Leer [AGENTS.md](AGENTS.md), [progreso](PROGRESS.md), [QA](VISUAL_QA.md) y [backlog](docs/BACKLOG.md). Contrastar conversación, rama de trabajo, main, [PR #2](https://github.com/victor-cordoba/rias-sailing/pull/2), Actions y [versión](https://sailing.victorcordoba.com/version.json). Si una revisión está en curso, conservarla. Si se integró, partir del último main y anotar huella, SHA y comprobación.
+2. **A00.1–A00.2**. Mantener un único terreno de Work. Detallar costa a 5–10 m en Náutico, Trasatlánticos, A Laxe, Guixar y Cangas. Medir pantalanes, diques y posiciones de arranque sobre la ortofoto y fotos laterales. Ajustar construcciones, laderas y bateas sin inventar sondas. Comparar con los encuadres automáticos.
+3. **Continuidad**. Comprobar el paso bajo el centro de Rande, la posición de los apoyos y el tráfico. Pilotar un recorrido reproducible desde San Simón a Cíes con el mismo paso fijo y mandos. Registrar obstáculos, duración, continuidad y fronteras de teselas. Completar Rodas, Lago dos Nenos y los faros con mayor resolución.
+4. **Agua y atmósfera**. Corregir contacto casco-agua, reflejos de costa, escala de espuma y estelas. Contrastar marea de invierno y verano, licencias y cero vertical. Solo después conectar niveles reales. Mantener simulaciones rotuladas y reproducción determinista.
+5. **Rendimiento**. Medir tiempos de CPU y GPU, memoria de texturas, llamadas y detalle en Safari real. Probar en ambas orientaciones. Ninguna captura de SwiftShader demuestra el rendimiento de un iPhone.
+6. Tras cada avance estable, validar Node 24, npm ci, npm run check, pruebas de paso, desarrollo 5173 y dist. Revisar capturas y cambios. Integrar la PR con SHA comprobado, confirmar publicación en Hostinger y conservar la referencia anterior.

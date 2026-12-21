@@ -1,0 +1,35 @@
+# Control visual en la ría
+
+## Reproducción
+
+Con Node 24 ejecutar `npm ci` y `npm run check`. Usar el [procedimiento de CI](.github/workflows/mar.yml) para arrancar Vite en 5173 y la compilación en 4173 y lanzar [browser.mjs](scripts/browser.mjs) con Chrome. [Prueba de mar](https://github.com/victor-cordoba/rias-sailing/actions/workflows/mar.yml) guarda PNG durante siete días. Con `[visual]` en el título de la PR se incluyen miniaturas JPEG en el registro privado. Seleccionar una salida en los ajustes reinicia la cámara, el barco y el reloj. Los valores de [navigation.ts](src/navigation.ts) son metros desde 42,244° N y 8,728° O, eje X este y Z sur. La dirección inicial exterior se aproxima al ángulo de la tabla. Para comprobar un encuadre desde cubierta elegir A bordo y arrastrar hasta alinear el elemento. Aún faltan vistas laterales exactamente calibradas.
+
+| Salida | X, Z | Dirección | Comparación |
+| --- | --- | --- | --- |
+| Vigo · Náutico | 150, −60 | 122° | Grúas, muros, pasarela, edificio de A Laxe y altura del frente urbano |
+| Cangas | −4544, −1216 | 348° | Abrigo, pantalanes, casas y pendiente del monte |
+| Puente de Rande | 4953, −5000 | 95° | Vano, tirantes, silueta de los pilonos y gálibo aparente |
+| Cíes · Rodas | −14016, 2368 | 280° | Cordón de arena, vegetación, color del agua y separación de los promontorios |
+| San Simón | 7296, −6912 | 218° | Puente desde el interior y continuidad de las dos orillas |
+| Boca de la ría | −5850, 1080 | 262° | Silueta lejana de Cíes y deslumbramiento del sol |
+
+La suite cambia además Rande a bruma, Rodas a mediodía y la boca a puesta de sol. [Las horas](src/atmosphere.ts) se fijan en UTC. Son estudios de iluminación, sin observación meteorológica. Comparar contornos antes que colores. Registrar navegador, backend, hora, posición y limitaciones. Validar también la carta y la vista aérea, controles con dos dedos, pausa, cambio de cámara y reinicio en la escuela.
+
+## Comparación histórica
+
+[Capturas del primer relieve](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854974237) y [revisión c5c095c con datos de Work](https://github.com/victor-cordoba/rias-sailing/actions/runs/50857553709). WebGL 2 con SwiftShader, Chrome de Linux. Comprobaciones en 390 × 844, 1194 × 834, 1440 × 900 y dist en 874 × 402. Miniaturas de la segunda revisión, anteriores a la nueva iluminación. Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN consultados el 22-12-2026 según el manifiesto de Work. CC BY 4.0 scne.es · IGN y Xunta de Galicia. [Licencia](https://creativecommons.org/licenses/by/4.0/).
+
+| Zona | Imagen real del juego | Referencia consultada y diferencias |
+| --- | --- | --- |
+| Vigo | ![Puerto](docs/img/pr2-vigo.jpg) | [A Laxe desde tierra](https://commons.wikimedia.org/?curid=186230568). Acristalamiento horizontal y pasarela. Se recolocaron instalaciones y grúas de Guixar con la ortofoto. Las fachadas se repiten, falta una toma comparable desde el mar. |
+| Cangas | ![Cangas](docs/img/pr2-zona-1.jpg) | [Ferry y dique](https://commons.wikimedia.org/?curid=19257617). En la foto se distinguen el escollado, el barco blanco y azul oscuro y la bruma de fondo. La ladera del juego muestra textura estirada y faltan cantos en el dique. |
+| Rande | ![Puente](docs/img/pr2-zona-2.jpg) | [Pilonos y bosque](https://commons.wikimedia.org/?curid=156108808). Corregido el eje con PNOA. Faltan detalle en los pórticos claros, vegetación y viviendas de ladera. Revisar el encuentro del tablero con tierra. |
+| Rodas | ![Rodas](docs/img/pr2-zona-3.jpg) | [Arenal y cabos](https://commons.wikimedia.org/?curid=48695675). Se desplazó la salida a agua libre. Faltan arco de arena, arbolado y transparencia sobre fondos claros. El brillo anterior domina el encuadre. |
+
+Las fotografías externas solo sirven como referencia visual. Anotar licencia y atribución individual antes de redistribuir cualquier imagen. En la salida de la boca la silueta fue casi invisible. Revisar precisión de profundidad y luz a distancia. Repetir después de cada corrección.
+
+## Pendientes de aceptación
+
+- Probar en Safari físico, WebGPU y WebGL 2. Medir tiempo de fotograma, estabilidad, memoria y carga fría y caliente. Objetivos de 30 FPS sostenidos en móvil y 60 FPS en equipos compatibles.
+- Completar una travesía con mandos y contacto del casco en vez de inferir navegabilidad de una imagen. Contrastar con navegantes de la ría y fotografías con geolocalización, altura y focal conocidas.
+- Un mismo punto de partida y luz son reproducibles, pero el instante del fotograma capturado depende todavía de la velocidad de renderizado.

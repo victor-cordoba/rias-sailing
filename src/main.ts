@@ -35,11 +35,12 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,loaded,backend,land,obstacles,quality,orient,ferry}=await makeScene()
+  const {draw,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
   const updateChart=installChart(land,obstacles)
   const place=document.querySelector<HTMLSelectElement>('#place')!
   for(const [i,p] of starts.entries())place.add(new Option(p.name,String(i)))
   let cruise=true,incident=''
+  get('light').onchange=()=>change(get('light').value)
   get('quality').onchange=()=>quality(+get('quality').value)
   let mission=exercise('buoy')
   const s=start(),c=defaults()
@@ -124,7 +125,7 @@ async function launch(){
   function frame(now:number){
     frames++
     if(now-sampleStart>=1000){
-      get('perf').textContent=Math.round(frames*1000/(now-sampleStart))+' FPS · '+loaded()+' teselas de detalle'
+      get('perf').textContent=Math.round(frames*1000/(now-sampleStart))+' FPS · '+loaded()+' teselas de detalle · '+stats()
       sampleStart=now;frames=0
     }
     const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now

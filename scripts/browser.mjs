@@ -24,6 +24,12 @@ async function check(width, height, built = false) {
     assert.match(await ui('chart-target').textContent(), /Demora/)
     await ui('chart-minus').click()
     if(width===390 || width===1194)await capture('carta')
+    if(width===1194){
+      await ui('chart-mode').selectOption('aerial')
+      await ui('chart-plus').click()
+      await capture('ortofoto')
+      await ui('chart-minus').click()
+    }
     for(const mode of ['aerial','relief','simple','chart'])await ui('chart-mode').selectOption(mode)
     await ui('chart-plus').click()
     await ui('chart-close').click()
@@ -34,6 +40,16 @@ async function check(width, height, built = false) {
         await ui('place').selectOption(String(i))
         await page.waitForFunction(name=>document.querySelector('#goal').textContent.includes(name),label)
         await capture('zona-'+i)
+        if([2,3,5].includes(i)){
+          await page.locator('summary').click()
+          await ui('light').selectOption(i===2?'mist':i===3?'noon':'sunset')
+          await page.locator('summary').click()
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+          await capture('luz-'+i)
+          await page.locator('summary').click()
+          await ui('light').selectOption('afternoon')
+          await page.locator('summary').click()
+        }
       }
       await page.locator('summary').click()
       await ui('quality').selectOption('1')

@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {wave} from './sim'
+import {wave} from './sim.ts'
 
 type Obstacle={x:number,z:number,radius:number}
 
@@ -23,8 +23,15 @@ function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
   }
   // Try progressively more offshore turning points if a model of the port
   // or a new elevation grid places a quay inside our previous turnaround.
-  for(const [x,z] of [[-4390,-1490],[-4160,-1350],[-3710,-1110]]){
-    const nodes=[
+  for(const [x,z,offshore] of [[-4390,-1490,0],[-4160,-1350,0],[-3710,-1110,0],[-4160,-1350,1],[-3710,-1110,1],[-3710,-1110,2]]){
+    const nodes=offshore===2?[
+      [190,-280],[-120,-360],[-2000,-788],[-3300,-1040],[x,z],[x-45,z+60],
+      [x+125,z+90],[-3100,-880],[-1400,-580],[150,-215],[246,-224],[248,-270]
+    ]:offshore?[
+      [285,17],[233,31],[87,18],[-130,-176],[-2000,-788],[-3300,-1040],
+      [x,z],[x-47,z+51],[x+170,z+120],[-3100,-880],[-1400,-580],[-200,-250],
+      [105,-260],[325,-295],[383,-228],[360,-35]
+    ]:[
       [242,62],[190,68],[64,72],[-118,107],[-380,7],[-2010,-532],
       [-3260,-955],[x+140,z+52],[x,z],[x-48,z+14],[x-47,z+51],[x,z+70],
       [x+170,z+120],[-3240,-885],[-1890,-435],[-480,-61],[-156,21],
@@ -37,7 +44,7 @@ function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
     const times=[0]
     for(let i=1;i<points.length;i++){
       const p=points[i]
-      const near=Math.min(Math.hypot(p.x-242,p.z-62),Math.hypot(p.x-x,p.z-z))
+      const near=Math.min(Math.hypot(p.x-nodes[0][0],p.z-nodes[0][1]),Math.hypot(p.x-x,p.z-z))
       const speed=2.5+5.5*T.MathUtils.smoothstep(near,80,630)
       times.push(times[i-1]+p.distanceTo(points[i-1])/speed)
     }

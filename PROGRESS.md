@@ -1,5 +1,12 @@
-# Progreso
+# Progreso verificable
 
-- Primera producción en Hostinger Cloud Startup desde `ed407eb` · 0.1.0 · `e1a11d4f8675`. Punto de recuperación.
-- PR #1 · escuela, controles táctiles, comparación de producción y pruebas en cuatro formatos. La revisión posterior a la [auditoría](docs/AUDITORIA.md) corrige el encuadre, la altura de la boya, el control en apaisado, la calma, el llenado de la mayor y el criterio de virada estabilizada. Verificar [Actions](https://github.com/victor-cordoba/rias-sailing/actions) y [producción](https://sailing.victorcordoba.com/version.json) tras integrar.
-- La fase de la ría completa sigue abierta. Pendientes Safari físico, WebGPU real y rendimiento sostenido. En este entorno falló el registro del ejecutor Cloud antes de iniciar el proyecto. La alternativa operativa es GitHub Actions.
+La fuente de verdad para producción es [version.json](https://sailing.victorcordoba.com/version.json) junto con el [último control de main](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml). Las fechas de las ejecuciones de este registro son UTC.
+
+## 21 de diciembre de 2026
+
+- **Escuela publicada**. [PR #1](https://github.com/victor-cordoba/rias-sailing/pull/1), 21 pruebas, WebGL 2 y ocho capturas revisadas. Merge `6e14d4276e186e583599a21b781a62ce76487ed6`, versión 0.1.0, huella `ebb582c1f95b`. [Cambio automático y verificación byte a byte](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854007484). La primera versión `ed407eb` tenía huella `e1a11d4f8675`.
+- **Ría en 3D**. [PR #2](https://github.com/victor-cordoba/rias-sailing/pull/2) · `codex/vigo-cangas-rande`. [Primer estudio DSM](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854974237) con 23 pruebas de Node y 19 capturas. Se revisaron salidas, siluetas, errores de puertos y el puente. Recuperación de la escuela desde `6e14d42`.
+- **Datos de Work**. [Importación LZMA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856054236), [11 consultas correctas](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856345483) y [malla derivada con agua conectada](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856984581). Los dos ZIP siguen en la rama de datos `58c8107`. [Método y límites](GEODATA.md).
+- **MDT y PNOA**. [c5c095c en Chrome](https://github.com/victor-cordoba/rias-sailing/actions/runs/50857553709), versión 0.2.0 de prueba, huella `de74cd5af639`. 28 pruebas de Node, seis del importador, compilación y 19 capturas. [Comparación y correcciones](VISUAL_QA.md).
+- **Hitos por verificar**. Las salidas y el recorrido por la rejilla no demuestran una travesía real de extremo a extremo. Falta optimización y validación visual con navegantes, mareas, batimetría, costa y barco de precisión, Safari físico, WebGPU y rendimiento sostenido. El estado detallado está en [el backlog](docs/BACKLOG.md).
+- **Continuidad**. Tarea horaria configurada para este chat, sin iniciar otro proceso si ya se desarrolla el proyecto. Revisar el estado real de cada ejecución y del Git antes de editar. Cloud falló durante el registro del ejecutor antes del shell. [Diagnóstico y alternativa](docs/CODEX-CLOUD.md). Las ejecuciones de GitHub Actions dejan de servir Vite al acabar.
