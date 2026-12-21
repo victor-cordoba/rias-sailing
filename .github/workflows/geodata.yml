@@ -1,10 +1,13 @@
 name: Datos de la ría
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   datos:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.title, '[mdt]'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,7 +36,7 @@ jobs:
           python3 -m pip install rasterio numpy pillow
           (cd "$WORK_ROOT/Ria-de-Vigo" && sha256sum -c SHA256SUMS)
           python3 scripts/geo/fuse.py "$WORK_ROOT/Ria-de-Vigo" output
-          python3 scripts/geo/harbours.py "$WORK_ROOT/Ria-de-Vigo" output/harbours.b64
+          python3 scripts/geo/harbours.py "$WORK_ROOT/Ria-de-Vigo" output/harbours.b64 --export
           sha256sum output/*
           du -ah output
           python3 scripts/geo/verify.py output/vigo.b64

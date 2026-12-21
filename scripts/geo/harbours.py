@@ -11,7 +11,11 @@ from fuse import CRS, destination, warp
 from terrain import encode
 
 # NW and SE vertices, in the game's grid. Stay inside a single 4096 m tile.
-SECTORS = [(-1152, -896, 2048, 1152), (-5248, -2304, -2944, -1152)]
+SECTORS = [
+    (-1152, -896, 2048, 1152),
+    (-5248, -2304, -2944, -1152),
+    (4320, -6176, 6624, -3552),
+]
 STEP = 8
 
 
@@ -34,6 +38,15 @@ def bake(root, output):
                          (163,317),(195,293),(180,96),(292,9),(-4788,-1410)]:
                 if x<=u<=east and z<=v<=south:
                     print('CONTROL',u,v,land[round((v-z)/STEP), round((u-x)/STEP)])
+            if x == 4320:
+                # Along the deck from the northern approach to the southern one.
+                axis = np.deg2rad(185.32)
+                for sign in [-1, 1]:
+                    for n in [0, 175, 200, 347, 401, 455, 509, 563, 617, 671, 725, 779]:
+                        u = 5558.26+sign*n*np.sin(axis)
+                        v = -4933.49-sign*n*np.cos(axis)
+                        print('APOYO', sign*n, round(u), round(v),
+                              land[round((v-z)/STEP), round((u-x)/STEP)])
             lines.append(base64.b64encode(packed).decode('ascii'))
     data = ('\n'.join(lines)+'\n').encode('ascii')
     output.write_bytes(data)
