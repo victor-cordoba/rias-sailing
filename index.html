@@ -15,13 +15,40 @@ header>div:first-child{color:#0a2c42;text-shadow:0 1px 6px #fff8}
 footer::before{content:"Costa simulada";position:absolute;bottom:calc(100% + 8px);left:0;color:#fff;letter-spacing:1.2px;text-transform:uppercase;font-size:10px;text-shadow:0 1px 5px #10334d}
 @media(max-width:500px){header{display:grid;grid-template-columns:1fr auto;gap:8px}header>div:nth-child(3){display:flex;gap:6px;grid-column:2;grid-row:1 / span 1}header>div:first-child{grid-column:1}#hud{grid-column:1/-1;font-size:12px}header>div:nth-child(3) button{font-size:12px;padding:9px}header>div:first-child small{letter-spacing:.4px;font-size:9px}b{font-size:18px}}
 @media(max-width:375px){header>div:first-child{grid-column:1/-1}header>div:nth-child(3){grid-row:2;grid-column:1/-1;margin-left:0}}
+header{z-index:3;pointer-events:none}
+header button,details,select{pointer-events:auto}
+details[open]{z-index:4;max-height:65dvh;overflow:auto;background:#092837}
+#lesson{position:fixed;top:max(83px,calc(env(safe-area-inset-top) + 60px));left:4%;background:#082735e8;border-radius:16px;padding:5px 10px 10px;max-width:92%;font-size:13px;font-variant-numeric:tabular-nums}
+#lesson button{background:none;border:none;padding:8px;color:#ffda99;min-height:44px}
+#lesson button[aria-pressed=true]{color:white;box-shadow:inset 0 -2px #ffb052;border-radius:0}
+#goal{margin:6px 5px 0}
+#reset{font-size:20px}
+#arc{height:86px;touch-action:none;cursor:grab;position:relative;background:radial-gradient(circle at 50% 90%,transparent 61px,#ffffff59 62px,transparent 64px)}
+#lever{position:absolute;bottom:10%;left:calc(50% - 8px);height:70px;width:16px;border-radius:10px;background:linear-gradient(90deg,#ad6327,#ffca84,#bf7634);transform-origin:50% calc(100% - 8px)}
+#lever:after{content:'';position:absolute;bottom:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#ddd}
+#rope{height:78px;touch-action:none;cursor:ns-resize;position:relative;background:linear-gradient(90deg,transparent calc(50% - 4px),#edcd90 0 49%,#b68f5e 51% calc(50% + 4px),transparent 0)}
+#rope:before,#rope:after{position:absolute;left:0;font-size:11px}
+#rope:before{content:'Amollar';top:6px}
+#rope:after{content:'Cazar';bottom:6px}
+#grip{position:absolute;left:50%;transform:translate(-50%,-50%);width:38px;height:18px;border-radius:8px;background:repeating-linear-gradient(115deg,#cee2e7 0 4px,#63899a 5px 7px)}
+#load{display:block;font-size:12px;color:#ffda99}
+section input{margin:0}
+section{background:#082735ea}
+@media(max-width:840px){#lesson{top:calc(max(18px,env(safe-area-inset-top)) + 98px);font-size:12px}details{top:calc(100% + 103px);padding:12px}}
+@media(max-width:375px){#lesson{top:154px}}
+@media(max-height:520px){#arc,#rope{display:none}header>div:first-child{display:none}#lesson{top:72px}#hud{order:0;width:auto}details{top:52px}footer{bottom:6px}section{padding:6px 12px;width:32%}}
 </style></head><body>
 <header><div><b>O Capitán do Carallo</b><small>Conquista las Rías Baixas</small></div><div id="hud"></div><div><button id="view">A bordo</button> <button id="pause">Pausa</button></div>
 <details><summary>Viento y ajustes</summary>
 <label>Viento <output id="kw"></output><input type="range" id="wind" min="0" max="25" value="12"></label>
 <label>Desde <output id="df"></output><input type="range" id="from" min="0" max="359" value="15"></label>
-<p id="device"></p><button id="reset">Reiniciar</button></details></header>
+<p id="device"></p></details></header>
 <div id="status">Preparando la escena…</div>
-<footer><section><label>Caña <output id="t"></output><input id="tiller" type="range" min="-100" max="100" value="0"></label></section>
-<section><label>Mayor <output id="m"></output><input id="sheet" type="range" min="0" max="88" value="33"></label></section></footer>
+<div id="lesson">
+<button id="buoy" aria-pressed="true">A la boya</button>
+<button id="tack" aria-pressed="false">Cambia de amura</button>
+<button id="reset" aria-label="Reiniciar ejercicio">↻</button>
+<div id="goal"></div><span role="status" id="result"></span></div>
+<footer><section><label>Caña <output id="t"></output></label><div id="arc" aria-hidden="true"><div id="lever"></div></div><label><input aria-label="Caña" id="tiller" type="range" min="-100" max="100" value="0"></label></section>
+<section><label>Mayor <output id="m"></output></label><div id="rope" aria-hidden="true"><div id="grip"></div></div><span id="load"></span><label><input aria-label="Apertura máxima de mayor" id="sheet" type="range" min="0" max="88" value="33"></label></section></footer>
 <script type="module" src="/src/main.ts"></script></body></html>

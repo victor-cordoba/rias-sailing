@@ -1,8 +1,39 @@
+import {exercise,approach} from './mission'
+import {loadRatio} from './sim'
+
+function drag(id:string,move:(x:number,y:number)=>void,end=()=>{}){
+  const el=document.getElementById(id)!
+  let owner:number|undefined
+  const track=(e:PointerEvent)=>{
+    if(owner!==e.pointerId)return
+    const r=el.getBoundingClientRect()
+    move(e.clientX-r.left-r.width/2,(e.clientY-r.top)/r.height)
+  }
+  el.onpointerdown=e=>{
+    if(owner!==undefined)return
+    owner=e.pointerId
+    el.setPointerCapture(owner)
+    track(e)
+  }
+  function release(){
+    if(owner===undefined)return
+    if(el.hasPointerCapture(owner))el.releasePointerCapture(owner)
+    owner=undefined
+    end()
+  }
+  el.onpointermove=track
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+    if(owner===e.pointerId)release()
+  }
+  window.addEventListener('blur',release)
+  return release
+}
 import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   const {draw,backend}=await makeScene()
+  let mission=exercise('buoy')
   const s=start(),c=defaults()
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
   get('device').textContent=backend+' · Modelo experimental'
@@ -12,6 +43,8 @@ async function launch(){
     c.wind=+get('wind').value
     c.from=+get('from').value
     get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(c.tiller<0?'Bab.':'Estr.')
+    get('lever').style.transform='rotate('+c.tiller*.76+'rad)'
+    get('grip').style.top=(90-80*c.sheet/88)+'%'
     get('m').textContent=c.sheet+'°'
     get('kw').textContent=c.wind+' kn'
     get('df').textContent=c.from+'°'
@@ -20,7 +53,17 @@ async function launch(){
   const steer=(n:number)=>{get('tiller').value=String(n);sync()}
   const center=()=>steer(0)
   for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])get('tiller').addEventListener(event,center)
-  window.addEventListener('blur',center)
+  const releaseHelm=drag('arc',(x,y)=>steer(Math.round(100*Math.atan2(x,Math.max(1,(.9-y)*86))/.76)),center)
+  const releaseSheet=drag('rope',(_,y)=>{
+    get('sheet').value=String(Math.round((.9-y)*110))
+    sync()
+  })
+  function release(){releaseHelm();releaseSheet();center()}
+  window.addEventListener('blur',release)
+  document.addEventListener('visibilitychange',()=>{
+    release()
+    previous=performance.now()
+  })
   window.addEventListener('keydown',e=>{
     if(e.target instanceof HTMLInputElement)return
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer(e.key==='ArrowLeft'?-100:100)
@@ -29,20 +72,45 @@ async function launch(){
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
   get('view').onclick=()=>{onboard=!onboard;get('view').textContent=onboard?'Exterior':'A bordo'}
   get('pause').onclick=()=>{paused=!paused;get('pause').textContent=paused?'Seguir':'Pausa'}
-  get('reset').onclick=()=>{
+  function reset(mode:'buoy'|'tack'){
+    release()
+    mission=exercise(mode)
+    for(const id of ['buoy','tack'])get(id).setAttribute('aria-pressed',String(id===mode))
+    get('result').textContent=''
+    get('goal').textContent=''
+    document.querySelector('details')!.open=false
+    paused=onboard=false
+    get('pause').textContent='Pausa'
+    get('view').textContent='A bordo'
+    elapsed=0
+    previous=performance.now()
+    lastUi=-500
     Object.assign(s,start())
     for(const el of document.querySelectorAll('input'))el.value=el.defaultValue
     sync()
   }
+  get('reset').onclick=()=>reset(mission.score.mode)
+  get('buoy').onclick=()=>reset('buoy')
+  get('tack').onclick=()=>reset('tack')
   sync()
   function frame(now:number){
-    const dt=Math.min((now-previous)/1000,.15);previous=now
+    const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now
+    if(document.hidden){requestAnimationFrame(frame);return}
     if(!paused) elapsed+=dt
-    while(elapsed>=1/60){step(s,c,1/60);elapsed-=1/60}
-    draw(s,c.tiller,onboard)
+    while(elapsed>=1/60){step(s,c,1/60);mission.update(s,c);elapsed-=1/60}
+    const {score}=mission
+    draw(s,c.tiller,onboard,score.mode==='buoy',loadRatio(s,c))
     if(now-lastUi>100){
       const a=apparent(s,c)
       get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+Math.round(Math.abs(a.angle))+'° '+(a.angle>0?'Estr.':'Bab.')
+      const {distance,bearing}=approach(s)
+      const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
+      get('goal').textContent=score.mode==='buoy'
+        ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
+        : score.done?'Nueva amura · Velocidad recuperada':score.hint
+      const result=score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+      if(get('result').textContent!==result)get('result').textContent=result
+      get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now
     }
     requestAnimationFrame(frame)

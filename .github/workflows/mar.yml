@@ -1,7 +1,5 @@
 name: Prueba de mar
 on:
-  push:
-    branches: [codex/escuela-de-vela]
   pull_request:
     branches: [main]
 permissions:
@@ -21,5 +19,13 @@ jobs:
       - run: npm run check
       - name: Servidor de desarrollo
         run: |
+          npm install --no-save --package-lock=false playwright-core@1.56.1
           npm run dev &
           curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5173/ | grep 'O Capitán'
+          node scripts/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: mar-*.png
+          retention-days: 7
