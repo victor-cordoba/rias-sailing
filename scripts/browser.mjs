@@ -100,7 +100,33 @@ async function check(width, height, built = false) {
       assert.equal(await ui('sheet').isDisabled(),true)
       await page.locator('summary').click()
     }
+    if(width===390||built){
+      await page.locator('summary').click()
+      await ui('passage').click()
+      await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Vano de Rande'))
+      assert.equal(await ui('from').inputValue(),'345')
+      assert.equal(await ui('rate').textContent(),'Ritmo ×32')
+      await ui('rate').click()
+      assert.equal(await ui('rate').textContent(),'Ritmo ×64')
+      await ui('pause').click()
+      await capture('paseo')
+      await ui('chart-toggle').click()
+      assert.match(await ui('chart-target').textContent(),/Paseo · Vano de Rande/)
+      if(built)await capture('ruta')
+      await ui('chart-close').click()
+      if(built)await ui('take').click()
+      else {
+        const lever=await ui('arc').boundingBox()
+        await page.touchscreen.tap(lever.x+22,lever.y+28)
+      }
+      assert.equal(await ui('take').isVisible(),false)
+      assert.equal(await ui('sheet').isEnabled(),true)
+      assert.equal(await ui('pause').textContent(),'Seguir')
+      await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Salida · San Simón'))
+      assert.equal(await ui('from').inputValue(),'345')
+    }
     await ui('buoy').click()
+    assert.equal(await ui('from').inputValue(),'15')
     assert.equal(await ui('sheet').isEnabled(),true)
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Mejor'))
     await ui('pause').click()
@@ -198,10 +224,14 @@ async function check(width, height, built = false) {
 }
 
 try {
-  await check(390, 844)
-  await check(1194, 834)
-  await check(1440, 900)
-  await check(874, 402, true)
+  const suite=process.argv[2]??'all'
+  assert.ok(['all','mandos','tableta'].includes(suite))
+  if(suite!=='mandos')await check(1194, 834)
+  if(suite!=='tableta'){
+    await check(390, 844)
+    await check(1440, 900)
+    await check(874, 402, true)
+  }
 } finally {
   await browser.close()
 }

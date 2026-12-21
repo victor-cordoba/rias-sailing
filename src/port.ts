@@ -5,7 +5,7 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'box'|'hull'|'tree'|'facade'|'house'
+type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'rock'
 type Instance = {matrix:T.Matrix4,color:number}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -62,10 +62,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
     p.setXYZ(i,p.getX(i)*(.49+.16*z),Math.min(.4,p.getY(i))*.9,z*.5)
   }
   hull.computeVertexNormals()
-  const geometries={box,hull,facade,house:facade,tree:new T.IcosahedronGeometry(.5,1)}
+  const geometries={box,hull,facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
   const matte=new T.MeshStandardMaterial({roughness:.85})
-  const materials={box:matte,hull:matte,facade:windows(7),house:windows(3),tree:matte}
-  const batches: Record<Kind,Instance[]>={box:[],hull:[],facade:[],house:[],tree:[]}
+  const materials={rock:matte,box:matte,hull:matte,facade:windows(7),house:windows(3),tree:matte}
+  const batches: Record<Kind,Instance[]>={rock:[],box:[],hull:[],facade:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number){
@@ -114,46 +114,63 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
     return {put,beam,solid,at,quay}
   }
 
-  function marina(cx:number,cz:number,angle:number,piers:number,clubSide=false){
-    const {put,solid,quay,at}=area(cx,cz,angle)
-    const span=piers*43+18
-    if(clubSide)quay(36,71,span-72,36,3.76)
-    else quay(0,66,span,26)
-    quay(-span/2+4,-2,8,110,1.55)
-    quay(-28,-57,span-56,8,1.55)
-    // Entrance on the right. Painted day mark on the head of the breakwater.
-    put(white,span/2-59,3.7,-57,1.8,4.2,1.8)
-    put(0xb7473b,span/2-59,5.95,-57,2,.5,2)
-    for(let k=0;k<piers;k++){
-      const x=(k-(piers-1)/2)*43
-      solid(x,11,2.8,84)
-      put(0x364447,x,.12,11,2.75,.64,84)
-      put(0xac906d,x,.52,11,2.8,.18,84)
-      for(let i=0;i<12;i++){
-        const z=46-i*6.5
-        put(steel,x,1.12,z,.22,2.5,.22)
-        for(const side of [-1,1]){
-          if(rnd()<.18)continue
-          const length=8+rnd()*4
-          const bx=x+side*2.5,bz=z-2
-          const paint=pick([white,white,0xdde5e5,0xc8d1cd,0x254862])
-          // Moor bow-in along short finger piers, clear of the fairway.
-          const base=at(bx+side*length/2,bz)
-          const boat=area(base.x,base.z,angle+side*Math.PI/2)
-          const bow=boat.at(0,-length/2),stern=boat.at(0,length/2)
-          if(clubSide&&(height(base.x,base.z)>0||height(bow.x,bow.z)>0||height(stern.x,stern.z)>0))continue
-          boat.solid(0,0,3,length)
-          boat.put(paint,0,.35,0,3.3,1.38,length,'hull')
-          boat.put(white,0,1.06,-.35,2,.48,length*.48)
-          boat.put(glass,0,1.29,-.3,2.04,.2,length*.35)
-          boat.put(white,0,1.46,-.3,2.15,.16,length*.38)
-          if(rnd()>.23){
-            boat.put(steel,0,length*.61+1,-.84,.13,length*1.22,.13)
-            boat.put(pick([0x22506a,0x2e4552,0xa89580]),0,2.5,1.06,.29,.33,3.8)
-            boat.beam(steel,[0,length*1.22+1,-.84],[0,.86,-length*.44],.035)
-          }
+  // Inshore end to seaward end. The hull, chain of collision discs and
+  // timber surface all share the local pier frame.
+  function pontoon(x:number,z:number,angle:number,length:number,gap:number){
+    const berth=area(x,z,angle)
+    berth.solid(0,-length/2,2.8,length)
+    berth.put(0x364447,0,.12,-length/2,2.75,.64,length)
+    berth.put(0xac906d,0,.52,-length/2,2.8,.18,length)
+    for(let d=5;d<length-3;d+=gap){
+      berth.put(steel,0,1.1,-d,.24,2.5,.24)
+      for(const side of [-1,1]){
+        if(rnd()<.28)continue
+        const size=7+rnd()*3
+        const base=berth.at(side*(2.1+size/2),-d)
+        const boat=area(base.x,base.z,angle+side*Math.PI/2)
+        const bow=boat.at(0,-size/2),stern=boat.at(0,size/2)
+        if([base,bow,stern].some(q=>height(q.x,q.z)!==0))continue
+        boat.solid(0,0,3,size)
+        boat.put(pick([white,white,0xdde5e5,0xc8d1cd,0x254862]),0,.35,0,3.3,1.38,size,'hull')
+        boat.put(white,0,1.06,-.35,2,.48,size*.48)
+        boat.put(glass,0,1.29,-.3,2.04,.2,size*.35)
+        boat.put(white,0,1.46,-.3,2.15,.16,size*.38)
+        if(rnd()>.23){
+          boat.put(steel,0,size*.61+1,-.84,.13,size*1.22,.13)
+          boat.put(pick([0x22506a,0x2e4552,0xa89580]),0,2.5,1.06,.29,.33,3.8)
+          boat.beam(steel,[0,size*1.22+1,-.84],[0,.86,-size*.44],.035)
         }
       }
+    }
+  }
+
+  // The PNOA edges are approximate. The blocks, lamps and riprap are
+  // illustrative. Use one continuous collision strip along each arm.
+  function breakwater(ax:number,az:number,bx:number,bz:number,rock:boolean){
+    const span=Math.hypot(bx-ax,bz-az)
+    const arm=area((ax+bx)/2,(az+bz)/2,Math.atan2(az-bz,bx-ax))
+    const top=rock?3.32:2.12,width=rock?6.2:5.8
+    arm.quay(0,0,span,width,top)
+    for(const side of [-1,1]){
+      const z=side*(width/2-.28)
+      arm.put(white,0,top+1.23,z,span,.083,.09)
+      arm.put(white,0,top+.75,z,span,.057,.07)
+      for(let x=-span/2;x<span/2;x+=3.6)arm.put(white,x,top+.72,z,.078,1.16,.078)
+      if(!rock)continue
+      // The outer apron slopes away into the water, with a darker wet foot.
+      arm.solid(0,side*4.65,span,4.4)
+      for(let i=0;i<3;i++)for(let x=-span/2;x<span/2;x+=1.96){
+        const size=2.2+rnd()*1.25
+        const q=arm.at(x+rnd()*.66,side*(3.1+i*1.23+rnd()*.46))
+        pose.position.set(q.x,2.04-i*1.09+rnd()*.52,q.z)
+        pose.rotation.set(rnd(),rnd()*3,rnd())
+        pose.scale.set(size,1.75+rnd(),size*.82)
+        add('rock',i===2?pick([0x353d38,0x484942,0x3d403a]):pick([0x81786c,0x6b625c,0x928877,0x5d5c57]))
+      }
+    }
+    for(let x=12-span/2;x<span/2;x+=46){
+      arm.put(steel,x,top+3.8,-2,.13,7.6,.13)
+      arm.put(white,x,top+7.64,-1.55,.36,.2,1.24)
     }
   }
 
@@ -238,12 +255,18 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   }
   for(let z=63;z<173;z+=26)station(granite,axis,7.68,z,2.42,6.96,2.55)
 
-  // Club and pontoons east of the ferry terminal. The outer arm ends
-  // before the entrance. Preserve the open approach from the north.
-  marina(444,201,-.085,4,true)
+  // The Náutico is open to the west. The eastern end joins the quay.
+  breakwater(367,129,618,226,false)
+  const head=area(367,129,0)
+  head.put(white,0,4.1,0,1.55,3.9,1.55)
+  head.put(0x9e4538,0,6.1,0,1.77,.38,1.77)
+  for(const [x,z,length] of [[482,279,76],[507,280,69],[536,279,61],[571,278,48]]){
+    pontoon(x,z,-.065,length,6.4)
+  }
   const club=tile(471.5,710,.035)
   club.quay(0,10,124,79,3.78)
-  club.quay(127,36,130,20,3.8)
+  club.quay(147,9,170,25,3.8)
+  club.quay(254,-14,67,72,3.8)
   for(let i=0;i<3;i++){
     const y=4.06+i*4,w=60-i*6
     club.put(white,0,y,0,w+6,.55,27)
@@ -310,17 +333,18 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
     const z=37+row*9
     for(let j=0;j<stack;j++)guixar.put(pick(freight),x,6.47+j*2.62,z,12.15,2.59,2.44)
   }
-  // Resume the previous scenery seed so that changing Vigo berth counts
-  // does not move moored traffic or collision discs in Cangas.
-  seed=2198745985
-  // Fishing harbour and shipyard sheds west of the marina.
-  const fishing=area(-452,583,.47)
-  fishing.quay(0,46,508,101)
-  for(const x of [-243,-137,193])fishing.quay(x,-84,19,164)
-  for(let i=0;i<8;i++){
-    fishing.put(0xb6b6aa,i*52-185,7.3,40,47,9,64)
-    fishing.put(0x889796,i*52-185,12,40,49,.75,65)
-    fishing.put(glass,i*52-185,8.6,7.9,43,2,.5)
+  // Pesqueiro. Axis and length from the orthophoto, warehouses illustrative.
+  const fishing=area(-581,733,Math.atan2(660,338))
+  fishing.quay(0,0,736,106,3.4)
+  for(let i=0;i<12;i++){
+    const x=i*57-316
+    fishing.put(0xb6b6aa,x,7.3,0,51,8,64)
+    fishing.put(0x889796,x,11.5,0,53,.75,65)
+    for(const side of [-1,1]){
+      fishing.put(glass,x,8.6,side*32.1,49,2,.5)
+      fishing.put(white,x,7,side*36,50,.26,8)
+      for(let j=-2;j<=2;j++)fishing.put(steel,x+9*j,5,side*38,.38,4,.38)
+    }
   }
   const yards=area(-1510,922,.39)
   yards.quay(0,37,493,115)
@@ -331,14 +355,27 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
     crane(q.x,q.z,.39,.78+i*.09)
   }
 
-  // Cangas. Inner floating berths and ferry quay.
-  marina(-4550,-1530,Math.PI-.12,4)
-  const cangas=area(-4420,-1705,Math.PI-.12)
-  cangas.quay(0,32,283,59)
-  cangas.quay(94,-80,12,168)
-  cangas.put(white,0,6,21,48,6,23)
-  cangas.put(0x647e88,0,9.3,21,53,1.2,27)
-  cangas.put(glass,0,7,9,45,2,.7)
+  // Cangas. PNOA crop of the Work JPEG, checked against the terrain.
+  // The entrance is north of the eastern head, not south of the marina.
+  seed=41219
+  breakwater(-4773,-1620,-4474,-1600,true)
+  breakwater(-4474,-1600,-4318,-1811,true)
+  const beacon=area(-4318,-1811,0)
+  beacon.put(white,0,5.47,0,2.12,4.04,2.12)
+  beacon.put(0x446a59,0,7.85,0,2.28,1.08,2.28)
+  const terminal=area(-4596,-1808,Math.PI)
+  terminal.quay(0,0,235,29,3.3)
+  terminal.put(white,52,5.92,0,55,4.92,19)
+  terminal.put(glass,52,6.31,-9.65,53,2.8,.42)
+  terminal.put(0x647e88,52,8.54,0,59,.61,23)
+  for(let i=0;i<9;i++)terminal.put(white,26+i*6.5,5.87,-10,.38,4.9,.55)
+  const north=area(-4603,-1946,Math.PI-.226)
+  north.quay(0,0,201,10)
+  const west=area(-4708,-1704,Math.PI/2)
+  west.quay(0,0,182,31)
+  pontoon(-4694,-1716,-Math.PI/2-.072,170,6.3)
+  pontoon(-4694,-1680,-Math.PI/2-.098,168,6.3)
+  for(let i=0;i<6;i++)pontoon(-4673+i*30,-1821,-.165,84-i*3,6.2)
 
   // Approximate mussel farms. Omit candidates touching land in the DSM.
   for(const [x,z,a] of [[-3250,-1370,.18],[-2050,-2340,.27],[840,-2270,.24],[3350,-3080,.41]]){
@@ -403,15 +440,24 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
 
   const color=new T.Color()
   for(const kind of Object.keys(batches) as Kind[]){
-    const list=batches[kind]
-    if(!list.length)continue
-    const mesh=new T.InstancedMesh(geometries[kind],materials[kind],list.length)
-    mesh.name='Puerto · '+kind
-    list.forEach(({matrix,color:tint},i)=>{
-      mesh.setMatrixAt(i,matrix)
-      mesh.setColorAt(i,color.setHex(tint))
-    })
-    mesh.computeBoundingSphere()
-    port.add(mesh)
+    // Don't send the marina and forest of the opposite shore to the GPU
+    // when looking away from them. One batch per material and sector.
+    const groups=new Map<string,Instance[]>()
+    for(const part of batches[kind]){
+      const m=part.matrix.elements
+      const key=Math.floor((m[12]+2500)/5000)+','+Math.floor((m[14]+2700)/5000)
+      if(!groups.has(key))groups.set(key,[])
+      groups.get(key)!.push(part)
+    }
+    for(const list of groups.values()){
+      const mesh=new T.InstancedMesh(geometries[kind],materials[kind],list.length)
+      mesh.name='Puerto · '+kind
+      list.forEach(({matrix,color:tint},i)=>{
+        mesh.setMatrixAt(i,matrix)
+        mesh.setColorAt(i,color.setHex(tint))
+      })
+      mesh.computeBoundingSphere()
+      port.add(mesh)
+    }
   }
 }

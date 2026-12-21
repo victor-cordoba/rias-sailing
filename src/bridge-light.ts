@@ -1,0 +1,53 @@
+import {rande} from './navigation.ts'
+import {rad} from './sim.ts'
+
+type Ray={x:number,y:number,z:number}
+const sa=Math.sin(rande.bearing*rad),ca=Math.cos(rande.bearing*rad)
+const axis=(x:number,z:number)=>sa*x-ca*z
+const across=(x:number,z:number)=>ca*x+sa*z
+const sq=(n:number)=>n*n
+const clip=(x:number)=>Math.max(0,Math.min(1,x))
+
+// A lightweight silhouette for light transport at the surface, not a
+// collision shape. The shadow and reflection share the deck and portal axes.
+// Calculate the coverage of the deck and four piers along a ray from water.
+function coverage(x:number,z:number,dx:number,dy:number,dz:number){
+  if(dy<.006)return 0
+  const t=46/dy
+  const u=Math.abs(x+t*dx),v=Math.abs(z+t*dz)
+  const deck=clip((779-u)/8)*clip((23-v)/4)
+  if(deck>=1)return 1
+  const len2=dx*dx+dz*dz
+  if(len2<.0001)return deck
+  let posts=0
+  // Test both gate posts on the same side of the channel. A ray toward
+  // the other tower is evaluated too when it would cross the centre.
+  for(let i=-1;i<=1;i+=2){
+    const px=x-i*200
+    if(Math.abs(px)>7&&px*dx>0)continue
+    for(let j=-1;j<=1;j+=2){
+      const pz=z-j*11.8
+      const r=Math.max(0,-(px*dx+pz*dz)/len2)
+      const h=r*dy
+      if(h>119)continue
+      const width=h<5?12:5
+      const d2=sq(px+dx*r)+sq(pz+dz*r)
+      posts=Math.max(posts,clip((sq(width+1)-d2)/(4*width)))
+    }
+  }
+  return Math.max(deck,posts)
+}
+
+export function bridgeLight(sun:Ray,contrast:number){
+  const sx=axis(sun.x,sun.z),sz=across(sun.x,sun.z)
+  return (east:number,south:number,reflected:Ray,fresnel:number)=>{
+    const dx=east-rande.x,dz=south-rande.z
+    if(Math.abs(dx)>1650||Math.abs(dz)>1250)return 1
+    const x=axis(dx,dz),z=across(dx,dz)
+    const shade=coverage(x,z,sx,sun.y,sz)
+    const reflection=coverage(x,z,axis(reflected.x,reflected.z),reflected.y,across(reflected.x,reflected.z))
+    // Only the diffuse water colour changes. Preserve the sun glint and
+    // the existing wave normals on the WebGL 2 and WebGPU material.
+    return (1-.49*shade*contrast)*(1-.56*fresnel*reflection)
+  }
+}

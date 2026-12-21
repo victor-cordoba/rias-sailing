@@ -3,6 +3,8 @@
 <header><div><b>O Capitán <i>do Carallo</i></b><small>Conquista las Rías Baixas</small></div><div id="hud"></div><div><button id="view">A bordo</button> <button id="pause">Pausa</button></div>
 <details><summary>Viento y ajustes</summary>
 <button id="helm-view" type="button">Ver caña y escota en 3D</button>
+<button id="passage" type="button">Paseo · San Simón → Cíes</button>
+<p>Salida nueva con piloto y viento del 345°. Toca la caña para gobernar a ritmo normal.</p>
 <label for="place">Punto de salida</label><select id="place"></select>
 <label>Viento <output id="kw"></output><input type="range" id="wind" min="0" max="25" value="12"></label>
 <label>Desde <output id="df"></output><input type="range" id="from" min="0" max="359" value="15"></label>
@@ -17,6 +19,8 @@
 <p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN consultados el 22-12-2026 según el manifiesto de Work. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></details></header>
 <div id="status">Preparando la escena…</div>
 <div id="lesson"><div class="modes">
+<button id="take" hidden>Tomar la caña</button>
+<button id="rate" title="Cambiar ritmo de la travesía" hidden>Ritmo ×32</button>
 <button id="ria" aria-pressed="true">Ría</button>
 <button id="buoy" aria-pressed="false">A la boya</button>
 <button id="tack" aria-pressed="false">Cambia de amura</button>

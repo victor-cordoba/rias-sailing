@@ -9,6 +9,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   comprobar:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [mandos, tableta, travesia]
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -19,11 +23,14 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: python3 scripts/geo/verify.py src/vigo.b64
-      - run: python3 -m unittest discover -s scripts/geo -p test_import_work.py
+      - if: matrix.suite == 'mandos'
+        run: python3 scripts/geo/verify.py src/vigo.b64
+      - if: matrix.suite == 'mandos'
+        run: python3 -m unittest discover -s scripts/geo -p test_import_work.py
       - run: npm ci
       - run: npm run check
-      - run: node --experimental-strip-types scripts/geo/passage.mjs
+      - if: matrix.suite == 'mandos'
+        run: node --experimental-strip-types scripts/geo/passage.mjs
       - name: Vite, dist y mandos en Chrome
         run: |
           npm run dev &
@@ -34,7 +41,11 @@ jobs:
           for port in 5173 4173; do
             curl --retry 12 --retry-connrefused --retry-delay 1 -fsS "http://127.0.0.1:$port/" | grep -q 'O Capitán'
           done
-          node scripts/browser.mjs
+          if [ "${{ matrix.suite }}" = travesia ]; then
+            node scripts/voyage.mjs
+          else
+            node scripts/browser.mjs "${{ matrix.suite }}"
+          fi
       - name: Miniaturas de revisión visual de la PR
         if: always() && contains(github.event.pull_request.title, '[visual]')
         run: |
@@ -56,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: capturas
+          name: capturas-${{ matrix.suite }}
           path: mar-*.png
           retention-days: 7
           if-no-files-found: error

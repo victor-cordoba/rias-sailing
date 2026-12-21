@@ -14,6 +14,15 @@
 
 **Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
+## Paseo guiado de San Simón a Cíes
+
+Abre **Viento y ajustes → Paseo · San Simón → Cíes**. Empiezas una partida nueva con 12 nudos del 345°. El piloto mueve la caña y la escota, pasa bajo Rande, se aproxima al Náutico de Vigo y deja el juego en pausa al alcanzar Rodas. **Seguir** te permite explorar desde ahí.
+
+- Pulsa **Ritmo** para alternar entre ×32, ×64, ×1 y ×8. Son factores del reloj del juego. Usa ×1 para ver el oleaje y los detalles del puente. En equipos lentos el avance puede ser menor.
+- En **A bordo**, arrastra hacia abajo para mirar por encima de la proa y hacia los lados para ver los pilares. **Pausa** permite seguir moviendo la cámara.
+- **Carta** dibuja el tramo pendiente a trazos y la derrota en línea continua. Puedes consultar una marca propia sin desviar el piloto.
+- Pulsa **Tomar la caña**, gobierna o cambia el viento para continuar a ritmo normal. Conservas velocidad, posición y derrota. El botón de paseo inicia siempre una salida nueva. Solo sigue este itinerario del videojuego, sin validez náutica.
+
 ## Ubicación y mandos
 
 La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la referencia de salida más cercana. Tócala para abrir la carta. Elige un destino de la lista o pulsa sobre el agua. Al cerrarla, la tarjeta muestra las millas que quedan y el tiempo aproximado si mantienes la velocidad de acercamiento actual. La línea recta puede cruzar tierra y obstáculos. El indicador naranja señala la dirección de las marcas situadas fuera de la tarjeta. El juego usa la posición del barco, sin pedir la ubicación del dispositivo.

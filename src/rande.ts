@@ -1,13 +1,9 @@
 import * as T from 'three/webgpu'
-import type {Obstacle} from './navigation'
+import {rande as centre,type Obstacle} from './navigation.ts'
 
-// Puente de Rande, maqueta de referencia. Dimensiones nominales publicadas:
-// https://es.wikipedia.org/wiki/Puente_de_Rande (longitud, luz y altura).
-// Modelo propio. Eje inferido de la ortofoto de Rande a 4 m/px (ETRS89 /
-// UTM 29N). Centro del vano entre los dos pilonos. Traslación local aproximada
-// desde el origen de Vigo, sin corregir la convergencia de meridianos.
-// Cotas, secciones, accesos, tirantes y tráfico recreados. Sin uso náutico.
-const centre={x:527991.2-522440.14,z:4676903.65-4681850,bearing:185.11}
+// Reprojected to the same local grid as the PNOA tiles. See GEODATA.md.
+// Nominal dimensions from https://es.wikipedia.org/wiki/Puente_de_Rande
+// Geometry, heights, access spans and traffic remain illustrative.
 const length=1558, mainSpan=400, top=118.6
 const road=48.4, end=length/2, tower=mainSpan/2, anchor=tower+147
 const rad=Math.PI/180
@@ -64,6 +60,14 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     }
   }
 
+  // Cross frames visible from underneath the main span.
+  for(let x=-anchor;x<anchor;x+=6){
+    block(x,road-3.45,0,.37,.47,16.2,recess)
+    for(const sign of [-1,1]){
+      member([x,road-3.5,0],[x+6,road-3.5,sign*7.6],.16,edge)
+      member([x,road-3.5,sign*7.6],[x+6,road-3.5,0],.16,steel)
+    }
+  }
   for(const sign of [-1,1]){
     const x=tower*sign
     // Pilonos de hormigón con dintel alto, travesaño inferior y basamento.
@@ -92,6 +96,18 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
           block(foot,road+.4,side*20.9,1.9,.8,.58,steel)
         }
       }
+    }
+    // Pale expansion portals above the original transverse lintel.
+    for(const side of [-1,1]){
+      const z=side*15.4
+      block(x,road+35,z,5.4,70,1.94,edge)
+      if(side===1)block(x,top-1.1,0,3.8,2.2,32.7,edge)
+      for(let n=0;n<8;n++){
+        const h=1.1+2.8*(n/7)**2
+        block(x,top-2.1-h/2,side*(1+2*n),3.65,h,2.04,edge)
+      }
+      for(let h=9;h<42;h+=4.4)block(x,h,side*11.8,9.04,.11,5.04,0x959991)
+      block(x,1.42,side*12,23.28,1.7,9,0x4c5450)
     }
     // Viaductos de acceso. Las separaciones se ajustarán al relieve medido.
     for(let i=0;i<=8;i++){

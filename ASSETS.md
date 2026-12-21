@@ -28,3 +28,7 @@ Si no se encuentra licencia adecuada, crear original con Blender o procedimiento
 [Ubicación y trayecto de Víctor Córdoba](https://victorcordoba.com/inspiracion/#widget-mapa) y Glass Tabs del Archivo visual. Consulta de la referencia original, su modo oscuro y las demos de la galería en pantalla estrecha y ancha. La ficha acredita a @stopslopai. Se reutilizan patrones de interacción, jerarquía y color con una implementación propia en Canvas y CSS. Sin imágenes, fuentes descargadas, scripts incrustados ni geolocalización del visitante. No se distribuyen las capturas de la galería en el juego.
 
 La caña, la mecha, la pala, los motones y los cuatro ramales de escota son geometría original. El palo y la botavara son referencias de la escena. Carga y holgura son aproximaciones. Los mandos táctiles son ilustraciones propias de madera, metal y cabo trenzado.
+
+### Escollera y paso bajo Rande
+
+Recreación propia con piezas instanciadas, distribución estimada en PNOA y [coordenadas de control](GEODATA.md). [Escollera de Cangas](https://commons.wikimedia.org/?curid=19257617), [pórticos de la ampliación](https://commons.wikimedia.org/?curid=156108808) y [estructura inferior anterior a la ampliación](https://commons.wikimedia.org/?curid=52986598) consultadas como referencias visuales. No se incorpora su imagen ni se da por acreditada su redistribución. La sombra y la atenuación del reflejo se generan a partir de una silueta analítica aproximada.

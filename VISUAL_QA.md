@@ -6,8 +6,8 @@ Con Node 24 ejecutar `npm ci` y `npm run check`. Usar el [procedimiento de CI](.
 
 | Salida | X, Z | Dirección | Comparación |
 | --- | --- | --- | --- |
-| Vigo · Náutico | 150, −60 | 122° | Grúas, muros, pasarela, edificio de A Laxe y altura del frente urbano |
-| Cangas | −4544, −1216 | 348° | Abrigo, pantalanes, casas y pendiente del monte |
+| Vigo · Náutico | 150, −60 | 158° | Grúas, muros, pasarela, edificio de A Laxe y altura del frente urbano |
+| Cangas | −4544, −1216 | 355° | Abrigo, pantalanes, casas y pendiente del monte |
 | Puente de Rande | 4953, −5000 | 95° | Vano, tirantes, silueta de los pilonos y gálibo aparente |
 | Cíes · Rodas | −14016, 2368 | 280° | Cordón de arena, vegetación, color del agua y separación de los promontorios |
 | San Simón | 7296, −6912 | 218° | Puente desde el interior y continuidad de las dos orillas |
@@ -53,3 +53,9 @@ Se revisaron en Chrome las [referencias de 1280 y 390 px](https://github.com/vic
 En `scripts/browser.mjs`, comprobar que ambos mandos reciben punteros independientes, que la escota no salta al agarrarla, conserva la apertura al soltarla y que la caña vuelve al centro. Verificar que los nuevos mandos no tapan la carta ni las salidas. Repetir en Safari físico. Observar la caña a cada banda y la botavara durante una virada.
 
 [Estudio de pantalla con DPR 2](https://github.com/victor-cordoba/rias-sailing/actions/runs/50863885249) de dedd5d0. 402 × 874, 375 × 667, 874 × 402, 1024 × 1366 y 1366 × 1024. El panel de carta abierta cubre deliberadamente la cabecera. Sin solapes entre los controles medidos durante el gobierno. En la tarjeta pequeña, el texto largo del puente chocaba con la distancia. Se acortó a Rande y se reservó un área para las cifras. La vista de popa no dejaba ver la caña a los pies del timonel. Añadida una cámara específica con un gesto sobre la pieza 3D. La conversión de la posición del dedo se hace en el plano local del mango y sigue la escora.
+
+## 0.4.0 · Desde San Simón
+
+Contrastar las capturas de [la PR #5](https://github.com/victor-cordoba/rias-sailing/pull/5) con [las fotografías en Commons](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854343801) y los recortes de [GEODATA](GEODATA.md). En 0.3.0 la tarjeta tapaba el club en tableta y este quedaba fuera del campo visual en vertical. Se giró la cámara sin mover el casco. Cangas tenía un dique recto en mitad del agua. La foto 19257617 muestra dos barandillas claras, farolas finas y escollera oscura. Se modelaron las dos alineaciones y se abrió la boca norte. Frente a 156108808 faltaba el arco de los pórticos. La foto histórica 52986598 muestra una celosía en el intradós. Se añadieron travesaños, portales claros y sombreado aproximado, conservando las plataformas de la ampliación.
+
+Los grupos de Actions son **mandos**, **tableta** y **travesia**. Los dos primeros prueban el juego interactivo con [browser.mjs](scripts/browser.mjs). El tercero ejecuta [voyage.mjs](scripts/voyage.mjs) contra Vite. Se gobierna una sola embarcación con el mismo piloto, paso a paso, con 12 kn del 345°. Se renderiza en una sola escena a mediodía, con un máximo de 150 s simulados entre muestras y vistas específicas en el puente. El registro imprime la tesela del barco, las resoluciones de Rande y Vigo, la posición del ferry y los encuadres guardados a 960 × 540. Las distancias entre muestras no permiten detectar todos los saltos de un solo fotograma ni evaluar FPS. Falta la travesía con una persona al timón, la vuelta y la comparación en hardware Apple.

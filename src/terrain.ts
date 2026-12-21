@@ -52,6 +52,7 @@ export async function loadTerrain(scene:T.Scene) {
   const material=new T.MeshStandardMaterial({map:atlas,roughness:1})
   const tiles:Array<{cx:number,cz:number,update:(distance:number)=>void}>=[]
   let loaded=0
+  const levels=new Map<string,number>()
   const span=4096/step
 
   // The skirt closes triangles at shore. Its negative side has no bathymetric meaning.
@@ -136,6 +137,7 @@ export async function loadTerrain(scene:T.Scene) {
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
         level=d
+        levels.set(name,d*step)
       }
       if(requested||distance>4900||!detail.has(name))return
       requested=true
@@ -169,5 +171,9 @@ export async function loadTerrain(scene:T.Scene) {
     return Math.max(0, u+v<=1 ? north*(1-u-v)+east*u+south*v
       : last*(u+v-1)+south*(1-u)+east*(1-v))
   }
-  return {height,updateTerrain,loaded:()=>loaded}
+  function detailAt(x:number,z:number){
+    const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096)
+    return {tile,step:levels.get(tile),loaded}
+  }
+  return {height,updateTerrain,detailAt,loaded:()=>loaded}
 }

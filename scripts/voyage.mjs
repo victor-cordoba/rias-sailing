@@ -1,0 +1,120 @@
+// One Vite scene throughout the run. Pilot, contact, ferry and waves are
+// the game's own modules. Time is advanced in 1/60 s steps, drawing samples
+// instead of waiting two hours for the simulated trip. No API in dist.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+
+const browser=await chromium.launch({
+  executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',
+  args:['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']
+})
+try{
+  const page=await browser.newPage({viewport:{width:960,height:540}})
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.type(),m.text().slice(0,200))
+    if(m.type()==='error')errors.push(m.text())})
+  page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])})
+  await page.route('**/travesia',route=>route.fulfill({contentType:'text/html',body:
+    '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}canvas{display:block}</style><body></body>'}))
+  await page.goto('http://127.0.0.1:5173/travesia')
+  await page.evaluate(async()=>{
+    const [{makeScene},{start,defaults,step,loadRatio},{departure,createGuide,breeze},{contact,rande}]=await Promise.all([
+      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/guide.ts'),import('/src/navigation.ts')])
+    const env=await makeScene()
+    const canvas=document.querySelector('canvas')
+    canvas.addEventListener('webglcontextlost',()=>console.error('Contexto perdido'))
+    const s={...start(),x:departure.x,z:departure.z},c={...defaults(),...breeze}
+    const pilot=createGuide()
+    let tick=0,distance=0,first=true,approached=false,under=false
+    const disc=env.obstacles.at(-1)
+    const mobile=env.obstacles.slice(-3),fixed=env.obstacles.slice(0,-3)
+    let nearby=env.obstacles
+    env.change('noon')
+    window.sample=()=>{
+      let name='',look=0,tilt=0,deck=false
+      const leg=pilot.leg
+      if(first){
+        first=false
+        name='san-simon'
+        look=218-s.heading+14
+      }else{
+        for(let i=0;i<9000;i++){
+          if(tick%60===0)nearby=fixed.filter(o=>Math.abs(s.x-o.x)<o.radius+16&&Math.abs(s.z-o.z)<o.radius+16).concat(mobile)
+          pilot.steer(s,c)
+          step(s,c,1/60)
+          tick++
+          distance+=s.speed/60
+          env.ferry(s.time,false)
+          const reason=contact(s,env.land,nearby)
+          if(reason||!Number.isFinite(s.x+s.z)||tick>648000)throw Error(reason||'Piloto fuera de tiempo o dominio')
+          pilot.check(s)
+          const d=Math.hypot(s.x-rande.x,s.z-rande.z)
+          if(!approached&&d<=370){
+            approached=true
+            name='aproximacion'
+            look=243-s.heading+14
+            tilt=6
+            break
+          }
+          if(!under&&d<=52){
+            under=true
+            name='cruce'
+            deck=true
+            look=285-s.heading+5
+            tilt=38
+            break
+          }
+          if(leg!==pilot.leg){
+            name=['','vano','salida','vigo','rodas'][pilot.leg]
+            look=[0,175,95,176,279][pilot.leg]-s.heading+(pilot.leg===1?5:14)
+            deck=pilot.leg===1
+            tilt=deck?35:0
+            break
+          }
+          if(tick%9000===0)break
+        }
+      }
+      env.ferry(s.time)
+      if(contact(s,env.land,env.obstacles))throw Error('Contacto al dibujar')
+      env.orient(look,tilt)
+      const bearing=env.draw(s,c.tiller,deck,false,loadRatio(s,c),false)
+      // Look at tile progression on either side of the channel as well
+      // as under the boat. An entirely open tile may have no land mesh.
+      const detail=env.detailAt(s.x,s.z)
+      const randeStep=env.detailAt(rande.x,rande.z).step
+      const vigoStep=env.detailAt(150,-60).step
+      return {tick,name,leg:pilot.leg,done:pilot.done,x:Math.round(s.x),z:Math.round(s.z),
+        heading:Math.round(s.heading),bearing:Math.round(bearing),tilt,deck,detail,randeStep,vigoStep,
+        ferryX:Math.round(disc.x),miles:distance/1852,backend:env.backend,stats:env.stats()}
+    }
+  })
+  let prev
+  const names=[],tiles=new Set(),levels=new Set(),traffic=new Set()
+  for(let frame=0;frame<100;frame++){
+    const state=await page.evaluate(()=>window.sample())
+    if(prev){
+      assert.ok(state.tick>prev.tick)
+      assert.ok(Math.hypot(state.x-prev.x,state.z-prev.z)<630,'Salto entre muestras')
+      assert.ok(state.detail.loaded>=prev.detail.loaded)
+    }
+    tiles.add(state.detail.tile)
+    levels.add(state.randeStep)
+    traffic.add(state.ferryX)
+    if(state.name||prev?.detail.tile!==state.detail.tile||prev?.randeStep!==state.randeStep||prev?.vigoStep!==state.vigoStep)
+      console.log('Muestra',JSON.stringify(state))
+    prev=state
+    if(state.name){
+      names.push(state.name)
+      await page.screenshot({path:'mar-paseo-'+state.name+'.png'})
+    }
+    if(state.done)break
+  }
+  assert.deepEqual(names,['san-simon','aproximacion','cruce','vano','salida','vigo','rodas'])
+  assert.ok(prev.done&&prev.miles>13&&prev.miles<14)
+  assert.ok(tiles.size>=6&&prev.detail.loaded>=6)
+  assert.deepEqual([...levels].sort((a,b)=>a-b),[32,64,128])
+  assert.ok(traffic.size>10)
+  assert.deepEqual(errors,[])
+  console.log('Crucero en Chrome',prev.tick,'pasos',prev.miles.toFixed(3),'M',tiles.size,'teselas atravesadas',prev.detail.loaded,'texturas de detalle')
+}finally{await browser.close()}
