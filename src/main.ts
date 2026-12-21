@@ -37,14 +37,14 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   const {draw,loaded,stats,change,backend,land,obstacles,quality,orient,ferry}=await makeScene()
   const updateChart=installChart(land,obstacles)
-  const glass=get('glass'),bearing=get('bearing')
+  const glass=get('glass'),lensBearing=get('bearing')
   let magnified=false
   function magnify(value:boolean){
     magnified=value
     glass.setAttribute('aria-pressed',String(value))
     document.body.classList.toggle('glass',value)
-    bearing.hidden=!value
-    bearing.textContent=''
+    lensBearing.hidden=!value
+    lensBearing.textContent=''
   }
   glass.onclick=()=>magnify(!magnified)
   window.addEventListener('keydown',e=>{
@@ -164,7 +164,7 @@ async function launch(){
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified)
     if(now-lastUi>100){
       if(auto()){get('sheet').value=String(c.sheet);sync()}
-      if(magnified)bearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
+      if(magnified)lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
       updateChart(s,c)
