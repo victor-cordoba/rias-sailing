@@ -5,7 +5,7 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 ## 0.5.1 · El estrecho de Rande
 
 - Malla de 8 m en ambas márgenes. Viviendas con tejados a dos aguas, rocas, matorral y pantalán industrial. Dos referencias de prismáticos en Domaio y Rande.
-- Ensayo de paso transversal por el vano y de contacto con ambas bases.
+- Curvas de los accesos, rasante y tráfico ajustados con PNOA y MDT05. Ensayo de paso transversal por el vano, del resalte de la base norte y del contacto con los dos apoyos.
 - Rótulos de carta con detección de solapamientos en pantallas pequeñas.
 
 ## 0.5.0 · De Vigo a Cangas y vuelta

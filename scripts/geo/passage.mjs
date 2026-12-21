@@ -41,15 +41,28 @@ assert.ok(bridge,'No hay referencia al centro del vano')
 console.log('Discos estáticos',portCount,'de puerto y',portObstacles.length-portCount,'de Rande')
 
 // Test the channel across both edges of the deck on the actual game grid.
-let swept=0
+let swept=0,edgeHits=0
 const probe=new T.Vector3()
 for(let u=-175;u<=175;u+=2.5)for(let v=-30;v<=30;v+=2.5){
   const {x,z}=bridge.localToWorld(probe.set(u,0,v))
   assert.ok(patches.some(p=>p.contains(x,z)),'Vano fuera del recorte')
-  assert.equal(height(x,z),0,'El MDT05 obstruye la sección del puente')
-  assert.equal(contact({...start(),x,z,heading:95},height,portObstacles),'','Vano obstruido')
-  swept++
+  const reason=contact({...start(),x,z,heading:95},height,portObstacles)
+  // Keep the dry patch near the north foundation in the actual game.
+  // Reject obstructions in the central 300 m or on the south side.
+  if(u>=-150){
+    assert.equal(height(x,z),0,'El MDT05 obstruye la sección central')
+    assert.equal(reason,'','Vano central obstruido')
+    swept++
+  }else if(reason){
+    assert.equal(reason,'Encallado')
+    edgeHits++
+  }
 }
+assert.ok(edgeHits>0,'Se perdió el resalte del MDT en la base norte')
+const ledge=bridge.localToWorld(probe.set(-175,0,-30))
+assert.ok(height(ledge.x,ledge.z)>3)
+assert.equal(contact({...start(),x:ledge.x,z:ledge.z,heading:95},height,portObstacles),'Encallado')
+console.log('Resalte junto al apoyo norte',edgeHits,'contactos')
 for(const u of [-200,200]){
   const {x,z}=bridge.localToWorld(probe.set(u,0,0))
   assert.equal(contact({...start(),x,z},height,portObstacles),'Colisión','Pilonos sin contacto')

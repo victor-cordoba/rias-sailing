@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {approach} from './approach.ts'
 import {rande as centre,type Obstacle} from './navigation.ts'
 
 // Reprojected to the same local grid as the PNOA tiles. See GEODATA.md.
@@ -18,18 +19,50 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
   bridge.rotation.y=(90-centre.bearing)*rad
   scene.add(bridge)
   function support(x:number,z:number,radius:number){
-    const foot=bridge.localToWorld(new T.Vector3(x,0,z))
+    const station=approach(x,z)
+    const foot=bridge.localToWorld(new T.Vector3(station.x,0,station.z))
     obstacles.push({x:foot.x,z:foot.z,radius})
   }
 
   const concrete=0xb6b5ab, recess=0x7c817f, steel=0x66727a, edge=0xd1d4cd
   const boxes:Part[]=[], stays:Part[]=[]
   const tmp=new T.Object3D(), up=new T.Vector3(0,1,0)
-  function block(x:number,y:number,z:number,w:number,h:number,d:number,color:number){
-    boxes.push({matrix:new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z),color})
+  function block(x:number,y:number,z:number,w:number,h:number,d:number,color:number,column=false){
+    if(w===length){
+      // Divide each long rail and girder at common stations. The extension
+      // on the inside of each bend keeps the joints closed at both edges.
+      function strip(start:number,finish:number){
+        const a=approach(start,z),b=approach(finish,z)
+        const dx=b.x-a.x,dz=b.z-a.z,dy=b.rise-a.rise
+        tmp.position.set((a.x+b.x)/2,y+(a.rise+b.rise)/2,(a.z+b.z)/2)
+        tmp.rotation.set(0,-Math.atan2(dz,dx),Math.atan2(dy,Math.hypot(dx,dz)),'YXZ')
+        tmp.scale.set(Math.hypot(dx,dy,dz)+.06+d*.5*Math.abs(a.yaw-b.yaw),h,d)
+        tmp.updateMatrix()
+        boxes.push({matrix:tmp.matrix.clone(),color})
+      }
+      strip(-anchor,anchor)
+      for(let a=anchor;a<end;a+=18){
+        strip(-a-18,-a)
+        strip(a,a+18)
+      }
+      return
+    }
+    const q=approach(x,z)
+    // Shift the tops of the approach columns with the cap, leaving the
+    // bases fixed. Keep transverse members and vehicle lanes in register.
+    const lift=column?q.rise/2:y>3?q.rise:0
+    tmp.position.set(q.x,y+lift,q.z)
+    tmp.rotation.set(0,q.yaw,0)
+    tmp.scale.set(w,column?h+q.rise:h,d)
+    tmp.updateMatrix()
+    boxes.push({matrix:tmp.matrix.clone(),color})
   }
   function member(a:Point,b:Point,radius:number,color:number){
-    const start=new T.Vector3(...a), finish=new T.Vector3(...b)
+    const point=([x,y,z]:Point)=>{
+      const s=approach(x,z)
+      return new T.Vector3(s.x,y+s.rise,s.z)
+    }
+    const start=point(a),finish=point(b)
     const direction=finish.clone().sub(start)
     tmp.position.lerpVectors(start,finish,.5)
     tmp.scale.set(radius,direction.length(),radius)
@@ -109,13 +142,16 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
       for(let h=9;h<42;h+=4.4)block(x,h,side*11.8,9.04,.11,5.04,0x959991)
       block(x,1.42,side*12,23.28,1.7,9,0x4c5450)
     }
-    // Viaductos de acceso. Las separaciones se ajustarán al relieve medido.
+    // The end walls close the space down to the measured terrain.
+    block(sign*end,road-11,0,6,19,43,recess)
+    block(sign*end,road-1.89,0,7,3.1,43,concrete)
+    // Viaductos de acceso. Las separaciones siguen siendo aproximadas.
     for(let i=0;i<=8;i++){
       const px=sign*(anchor+(end-anchor)*i/8)
       block(px,road-4.65,0,4.6,2.6,42,concrete)
       for(const side of [-1,1]){
         block(px,road-2.67,side*18,3.2,1.36,4.1,recess)
-        block(px,20,side*8.6,4.1,45,4.5,concrete)
+        block(px,20,side*8.6,4.1,45,4.5,concrete,true)
         support(px,side*8.6,5)
         block(px,.1,side*8.6,8.4,4.8,9.2,recess)
       }
@@ -160,7 +196,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     traffic.setColorAt(i*2+1,new T.Color(truck?0xe1e2db:0x34434b))
   })
   bridge.add(traffic)
-  const transform=new T.Matrix4()
+  const vehicle=new T.Object3D()
   let lastTime=NaN
   function animate(time:number){
     if(time===lastTime)return
@@ -168,10 +204,17 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     vehicles.forEach(({start,z,speed,truck},i)=>{
       const x=T.MathUtils.euclideanModulo(start+time*speed,length)-end
       const dir=Math.sign(speed)
-      transform.makeScale(truck?10:4.5,truck?1.35:.85,truck?2.5:1.8)
-      traffic.setMatrixAt(i*2,transform.setPosition(x,road+(truck ? .85 : .56),z))
-      transform.makeScale(truck?7.8:2.7,truck?2.3:.57,truck?2.5:1.65)
-      traffic.setMatrixAt(i*2+1,transform.setPosition(x-dir*(truck?1:.2),road+(truck?2.67:1.27),z))
+      const q=approach(x,z)
+      vehicle.rotation.set(0,q.yaw,q.pitch,'YXZ')
+      vehicle.scale.set(truck?10:4.5,truck?1.35:.85,truck?2.5:1.8)
+      vehicle.position.set(q.x,road+q.rise+(truck ? .85 : .56),q.z)
+      vehicle.updateMatrix()
+      traffic.setMatrixAt(i*2,vehicle.matrix)
+      vehicle.scale.set(truck?7.8:2.7,truck?2.3:.57,truck?2.5:1.65)
+      vehicle.position.y=road+q.rise+(truck?2.67:1.27)
+      vehicle.translateX(-dir*(truck?1:.2))
+      vehicle.updateMatrix()
+      traffic.setMatrixAt(i*2+1,vehicle.matrix)
     })
     traffic.instanceMatrix.needsUpdate=true
   }

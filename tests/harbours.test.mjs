@@ -52,3 +52,20 @@ test('La silueta de costa y edificios responde a la dirección del reflejo',()=>
   profile.update(600,0)
   assert.equal(profile.cover({x:0,y:.07,z:-.9975},0,-20),0)
 })
+
+import {approach,roadDistance} from '../src/approach.ts'
+import {rande} from '../src/navigation.ts'
+test('Rande · los accesos siguen el corredor PNOA por encima del terreno y mantienen el vano',()=>{
+  const a=rande.bearing*Math.PI/180,sa=Math.sin(a),ca=Math.cos(a)
+  for(const sign of [-1,1]){
+    for(let s=0;s<=779;s++){
+      for(const v of [-21,-18,-10,0,10,18,21]){
+        const q=approach(s*sign,v)
+        assert.ok(Math.abs(roadDistance(q.x,q.z)-Math.abs(v))<1e-6)
+        if(s<=347)assert.ok(q.x===s*sign&&q.z===v&&q.rise===0)
+        const x=rande.x+sa*q.x+ca*q.z,z=rande.z-ca*q.x+sa*q.z
+        assert.ok(height(x,z)<48.4+q.rise,'Ladera sobre el firme en '+[s*sign,v])
+      }
+    }
+  }
+})

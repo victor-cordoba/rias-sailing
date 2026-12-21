@@ -1,3 +1,4 @@
+import {roadDistance} from './approach.ts'
 import {noise} from './noise.ts'
 import {rande} from './navigation.ts'
 
@@ -15,11 +16,15 @@ export function stands(bounds:[number,number,number,number],isles:boolean,
     return (seed>>>0)/4294967296
   }
   const spacing=isles?8.2:14.2
-  const slope=Math.tan((rande.bearing-180)*Math.PI/180)
+  const angle=rande.bearing*Math.PI/180
+  const ca=Math.cos(angle),sa=Math.sin(angle)
   // No crowns over the bridge deck, road or the margins of the lagoon.
   for(let v=north;v<south;v+=spacing)for(let u=west;u<east;u+=spacing){
     const x=u+random()*spacing,z=v+random()*spacing
-    if(!isles&&Math.abs(z-rande.z)<800&&Math.abs(x-rande.x+(z-rande.z)*slope)<37)continue
+    if(!isles){
+      const dx=x-rande.x,dz=z-rande.z,u=sa*dx-ca*dz
+      if(Math.abs(u)<805&&roadDistance(u,ca*dx+sa*dz)<37)continue
+    }
     // New south-bank settlement. Preserve the groves above its upper road.
     if(!isles&&x>5620&&x<6480&&z>-4560&&z<-3780&&x+.8*z>2340&&x+.8*z<2930)continue
     const y=height(x,z)

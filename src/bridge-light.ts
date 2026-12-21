@@ -1,3 +1,4 @@
+import {roadDistance} from './approach.ts'
 import {rande} from './navigation.ts'
 import {rad} from './sim.ts'
 
@@ -14,7 +15,8 @@ const clip=(x:number)=>Math.max(0,Math.min(1,x))
 function coverage(x:number,z:number,dx:number,dy:number,dz:number){
   if(dy<.006)return 0
   const t=46/dy
-  const u=Math.abs(x+t*dx),v=Math.abs(z+t*dz)
+  const along=x+t*dx
+  const u=Math.abs(along),v=u>779?100:roadDistance(along,z+t*dz)
   const deck=clip((779-u)/8)*clip((23-v)/4)
   if(deck>=1)return 1
   const len2=dx*dx+dz*dz
