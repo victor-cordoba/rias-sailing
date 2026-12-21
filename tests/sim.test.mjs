@@ -28,3 +28,18 @@ test('maniobra del README: virada completa con caña a fondo y recuperación',()
   for(let i=0;i<300;i++)step(s,c,1/60)
   assert.ok(apparent(s,c).angle<0 && s.boom>0 && s.speed>exitSpeed)
 })
+
+test('rumbos simétricos respecto al viento invierten escora y banda',()=>{
+  const starboard=run({from:15,wind:12},{heading:285})
+  const port=run({from:15,wind:12},{heading:105,boom:33})
+  assert.ok(starboard.heel<0 && port.heel>0)
+  assert.ok(starboard.boom<0 && port.boom>0)
+  assert.ok(Math.abs(starboard.heel+port.heel)<1e-8)
+  assert.ok(Math.abs(starboard.speed-port.speed)<1e-8)
+})
+
+test('proa al viento suma el avance al viento aparente',()=>{
+  const a=apparent({...start(),speed:4*knot,heading:0},{...defaults(),from:0})
+  assert.ok(Math.abs(a.speed/knot-16)<1e-8)
+  assert.equal(a.angle,0)
+})

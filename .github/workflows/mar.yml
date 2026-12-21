@@ -19,8 +19,6 @@ jobs:
       - run: npm run check
       - name: Vite, dist y mandos en Chrome
         run: |
-          npm install --save-dev --save-exact playwright-core@1.56.1 --ignore-scripts
-          node -p "JSON.stringify(require('./package-lock.json').packages['node_modules/playwright-core'])"
           npm run dev &
           dev=$!
           npm run preview &
@@ -41,6 +39,7 @@ jobs:
           for(const f of (await readdir('.')).filter(f=>/^mar-.*\.png$/.test(f))){
             await page.goto(new URL(f, 'file://'+process.cwd()+'/').href)
             const [width,height]=await page.locator('img').evaluate(img=>[img.width,img.height])
+            await page.setViewportSize({width,height})
             const cdp=await page.context().newCDPSession(page)
             const {data}=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:60,clip:{x:0,y:0,width,height,scale:Math.min(700/width,620/height)}})
             for(const part of data.match(/.{1,1500}/g))console.log('IMAGEN',f,part)

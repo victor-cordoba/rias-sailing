@@ -65,3 +65,22 @@ test('el mar corto decae con retraso y queda mar de fondo',()=>{
   assert.ok(s.chop<.01)
   assert.ok(Math.abs(wave(1,0,0,0))>.05)
 })
+
+test('la misma secuencia a 60 Hz da idéntica trayectoria y resultado en lotes de 1 y 2 pasos',()=>{
+  function replay(batch,mode){
+    const s=start(),c=defaults(),m=exercise(mode),track=[]
+    for(let frame=0;frame<3000;frame+=batch){
+      for(let i=0;i<batch;i++){
+        const tick=frame+i
+        const steer=mode==='buoy' ? tick<51 : tick>=360 && tick<1584
+        c.tiller=steer?-1:0
+        step(s,c,1/60)
+        m.update(s,c)
+      }
+      if((frame+batch)%60===0)track.push([s.x,s.z,s.heading,m.score.best,m.score.done])
+    }
+    assert.ok(m.score.done)
+    return track
+  }
+  for(const mode of ['buoy','tack'])assert.deepEqual(replay(1,mode),replay(2,mode))
+})
