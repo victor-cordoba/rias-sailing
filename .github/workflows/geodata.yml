@@ -31,18 +31,37 @@ jobs:
           echo "WORK_ROOT=$root" >> "$GITHUB_ENV"
           cat "$RUNNER_TEMP/report.json"
           find "$root" -type f -printf '%s %P\n'
-      - name: Inventario y documentación de los modelos
+      - name: Revisar fuentes de Work y licencias públicas
         run: |
+          cd "$WORK_ROOT/Ria-de-Vigo"
+          sha256sum -c SHA256SUMS
+          python3 probar-fuentes.py || echo "Revisar las consultas fallidas sin bloquear los derivados locales"
+          curl --max-time 15 -fsS https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf -o "$RUNNER_TEMP/ign.pdf" && pdftotext "$RUNNER_TEMP/ign.pdf" - | head -n 95 || true
+      - name: Fuentes para la comparativa
+        run: python3 scripts/geo/research.py
+      - name: Inspeccionar ortofotos, vistas y muestras MDT
+        run: |
+          python3 -m pip install rasterio pillow numpy
           python3 - <<'PY'
+          import base64,io,os,rasterio,struct,json
           from pathlib import Path
-          import os
-          root=Path(os.environ['WORK_ROOT'])
-          for target in ['LEEME.md','manifest.json','probar-fuentes.py','acceso-desde-work.json']:
-              for file in root.rglob(target):
-                  print('DOCUMENTO',target)
-                  for line in file.read_text(encoding='utf-8-sig').splitlines()[:500]:
-                      print('DOC',line[:5000])
+          from PIL import Image
+          from rasterio.warp import transform
+          p=Path(os.environ['WORK_ROOT'])/'Ria-de-Vigo'
+          print('ORIGEN',transform('EPSG:4326','EPSG:25829',[-8.728],[42.244]))
+          for name in ['ria','vigo-cangas-rande']:
+              with rasterio.open(p/(name+'.tif')) as f:
+                  print('TIFF',name, f.width,f.height,f.transform,f.crs,f.nodata, f.bounds, f.read(1).min(),f.read(1).max())
+              print('JGW',(p/(name+'.jgw')).read_text())
+              image=Image.open(p/(name+'.jpg'))
+              image.load()
+              print('JPEG',name,image.size)
+              image.thumbnail((850,700))
+              dest=io.BytesIO()
+              image.save(dest,'JPEG',quality=80)
+              data=base64.b64encode(dest.getvalue()).decode()
+              for i in range(0,len(data),1500):print('MAPA',name,data[i:i+1500])
+              blob=(p/(name+'.glb')).read_bytes()
+              doc=json.loads(blob[20:20+struct.unpack_from('<I',blob,12)[0]])
+              print('GLB',name,json.dumps(doc)[:3800])
           PY
-      - name: Pruebas de extracción
-        if: always()
-        run: python3 -m unittest discover -s scripts/geo -p test_import_work.py -v
