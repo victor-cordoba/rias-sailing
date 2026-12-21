@@ -6,11 +6,15 @@ Este es el contexto de diseño y desarrollo de la conversación inicial. Reúne 
 
 | Si vas a trabajar en… | Empieza por… |
 | --- | --- |
-| Una partida en el iPad o un cambio en el código | [Iniciar Codex Cloud y abrir la primera tarea](../CODEX-CLOUD.md) |
+| Una partida en el iPad o un cambio en el código | [Continuar en Codex Cloud y probar desde el iPad](../CODEX-CLOUD.md) |
 | Dirección de arte, agua, shaders y rendimiento | [Del agua de prueba al Atlántico](graficos.md) |
 | Física, caña, rueda, escotas, escuela y flota | [Cómo debe navegar el velero](vela.md) |
 | Ortofotos, elevación, fondos, observaciones, modelos y mareas | [Las Rías Baixas desde la bañera](geografia.md) |
 | Despliegue, prueba de la versión y recuperación | [Publicación automática en Hostinger](../HOSTINGER.md) |
+
+## Estado de referencia
+
+Los anexos conservan los cálculos y propuestas de la investigación inicial. Las cifras de la versión de partida corresponden a `ed407eb`. Para distinguir producción y rama de escuela, consulta [la auditoría](../AUDITORIA.md), la [PR #1](https://github.com/victor-cordoba/rias-sailing/pull/1) y la [versión publicada](https://sailing.victorcordoba.com/version.json). Hostinger Cloud Startup tiene activada la integración de GitHub con `main`.
 
 ## El juego que queremos hacer
 
@@ -65,7 +69,7 @@ Entre las ideas de progresión están Grumete, Mariñeiro, Patrón de Batea, Lob
 | Territorio | Fondo simulado. | QGIS, GDAL y Python para preprocesado. Niveles de detalle, instancias y 3D Tiles cuando convenga. |
 | Ambiente | Viento manual, mar analítico y sol fijo. | Python, NumPy y xarray para NetCDF. Servir datos reducidos desde servidor. Valorar Node.js en Hostinger o FastAPI en un entorno que soporte Python si el procesamiento lo exige. |
 | Persistencia | Sin cuentas ni base de datos. | PostgreSQL y PostGIS para recorridos, consultas espaciales o escenarios cuando exista una necesidad probada. |
-| Distribución | GitHub privado para fuentes. Hostinger para la web compilada desde main. | Caché y distribución de objetos grandes tras medir almacenamiento y tráfico. Cloudflare Pages fue una alternativa inicial. R2 u otro almacén de objetos sigue siendo opcional para terreno masivo. |
+| Distribución | GitHub privado para fuentes. Hostinger para la web compilada desde main. | Caché y distribución de objetos grandes tras medir almacenamiento y tráfico. Mantener Hostinger como alojamiento. Medir primero las necesidades de la tesela de Rodas. |
 | Experiencia | Sesión de un jugador en navegador, con ratón, teclado y táctil. | Web Audio, PWA instalable y caché de una zona concreta. WebSockets y Colyseus como opción para regatas con servidor autoritativo. |
 
 ### Quién hace qué
