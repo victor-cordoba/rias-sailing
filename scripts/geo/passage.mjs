@@ -43,17 +43,17 @@ harbour.update(-16200,3840,true)
 assert.ok(visiblePort()>distant)
 // The new Cíes breakwater has its own rock batch, beyond even the
 // binocular detail range from Vigo. Check both directions independently.
-const west=[]
+const lagoonRocks=[]
 scene.traverse(node=>{
-  if(node.isInstancedMesh&&node.name==='Puerto · rock'&&node.boundingSphere.center.x< -13000)west.push(node)
+  if(node.isInstancedMesh&&node.name==='Puerto · rock'&&node.boundingSphere.center.x< -13000)lagoonRocks.push(node)
 })
-assert.ok(west.length>0)
+assert.ok(lagoonRocks.length>0)
 harbour.update(150,-60,true)
-assert.ok(west.every(mesh=>!mesh.visible))
-assert.equal(visiblePort()+west.reduce((n,mesh)=>n+mesh.count,0),all)
+assert.ok(lagoonRocks.every(mesh=>!mesh.visible))
+assert.equal(visiblePort()+lagoonRocks.reduce((n,mesh)=>n+mesh.count,0),all)
 harbour.update(-14972,2072,false)
-assert.ok(west.every(mesh=>mesh.visible))
-harbour.update(-5850,1080,true)
+assert.ok(lagoonRocks.every(mesh=>mesh.visible))
+harbour.update(-4600,0,true)
 assert.equal(visiblePort(),all)
 console.log('Puerto desde el Atlántico',distant,'instancias de',all)
 const portCount=portObstacles.length
