@@ -6,10 +6,10 @@ type Sounding=(x:number,z:number)=>number
 // Bearings describe what the camera initially looks at, independently of heading.
 // Offshore starts in the local metre grid. Keep the school at the original origin.
 export const starts=[
-  {name:'Vigo · Náutico',x:150,z:-60,look:139},
+  {name:'Vigo · Náutico',x:150,z:-60,look:122},
   {name:'Cangas',x:-4544,z:-1216,look:348},
-  {name:'Puente de Rande',x:5184,z:-4416,look:42},
-  {name:'Cíes · Rodas',x:-14400,z:2368,look:264},
+  {name:'Puente de Rande',x:4953,z:-5000,look:95},
+  {name:'Cíes · Rodas',x:-14016,z:2368,look:280},
   {name:'San Simón',x:7296,z:-6912,look:218},
   {name:'Boca de la ría',x:-5850,z:1080,look:262}
 ]

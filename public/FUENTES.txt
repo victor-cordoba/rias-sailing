@@ -1,0 +1,12 @@
+Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN consultados el 22-12-2026 según el manifiesto de Work. CC BY 4.0 scne.es · IGN y Xunta de Galicia.
+
+Cambios de escala y sistema de referencia, combinación del relieve, máscara de costa y teselas WebP. Sin validez para navegación real.
+https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf
+https://www.scne.es/
+https://creativecommons.org/licenses/by/4.0/
+
+https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=500000,4660000,540000,4692000&WIDTH=4000&HEIGHT=3200&FORMAT=image/jpeg
+https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_25&SUBSET=Long(-9.02,-8.48)&SUBSET=Lat(42.075,42.40)&FORMAT=image/tiff
+https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=516000,4674000,532000,4684000&WIDTH=4000&HEIGHT=2500&FORMAT=image/jpeg
+https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.82,-8.71)&SUBSET=Lat(42.21,42.32)&FORMAT=image/tiff
+https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.71,-8.60)&SUBSET=Lat(42.21,42.32)&FORMAT=image/tiff

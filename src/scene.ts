@@ -1,3 +1,4 @@
+import {buildFerry} from './ferry'
 import {buildDeck} from './deck'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
@@ -48,9 +49,10 @@ export async function makeScene(){
   const disc=new T.Mesh(new T.SphereGeometry(20),new T.MeshBasicMaterial({color:0xfff9d7,fog:false}))
   disc.position.copy(sun).multiplyScalar(1300);bg.add(disc)
   bg.scale.setScalar(30)
-  const {height:land}=await loadTerrain(scene)
+  const {height:land,updateTerrain,loaded}=await loadTerrain(scene)
   buildPort(scene,land)
   const bridge=buildRande(scene,portObstacles)
+  const ferry=buildFerry(scene,land,portObstacles)
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
   const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
@@ -156,6 +158,7 @@ export async function makeScene(){
   // Keep the jib luff attached to its angled forestay.
   const axis=new T.Vector3(0,7.35,3.19).normalize()
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number){
+    updateTerrain(s.x,s.z)
     bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
@@ -201,5 +204,5 @@ export async function makeScene(){
     bg.position.copy(camera.position)
     renderer.render(scene,camera)
   }
-  return {draw,quality,land,orient,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,loaded,quality,land,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

@@ -1,9 +1,6 @@
 name: Datos de la ría
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/vigo-cangas-rande]
-    paths: ['scripts/geo/**', '.github/workflows/geodata.yml']
 permissions:
   contents: read
 jobs:
@@ -39,9 +36,12 @@ jobs:
           sha256sum output/*
           du -ah output
           python3 scripts/geo/verify.py output/vigo.b64
-      - name: Exportación temporal de derivados
-        if: always()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: derivados
+          path: output/
+          retention-days: 7
+      - name: Contrastar servicios externos sin bloquear el juego
         run: |
-          for file in output/*; do
-            base64 -w 1500 "$file" | sed "s|^|DERIVADO $(basename "$file") |"
-          done
+          cd "$WORK_ROOT/Ria-de-Vigo"
+          python3 probar-fuentes.py

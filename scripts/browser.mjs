@@ -17,13 +17,14 @@ async function check(width, height, built = false) {
   try {
     await page.goto('http://127.0.0.1:' + (built ? 4173 : 5173) + '/')
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Vigo'))
+    await page.waitForFunction(()=>document.querySelector('#perf')?.textContent.match(/[1-9]\d* teselas/))
     await capture('vigo')
     await ui('chart-toggle').click()
     await ui('chart-map').press('Enter')
     assert.match(await ui('chart-target').textContent(), /Demora/)
     await ui('chart-minus').click()
     if(width===390 || width===1194)await capture('carta')
-    for(const mode of ['relief','simple','chart'])await ui('chart-mode').selectOption(mode)
+    for(const mode of ['aerial','relief','simple','chart'])await ui('chart-mode').selectOption(mode)
     await ui('chart-plus').click()
     await ui('chart-close').click()
     if(width===1194){
@@ -38,7 +39,14 @@ async function check(width, height, built = false) {
       await ui('quality').selectOption('1')
       await page.locator('summary').click()
     }
+    if(width===1194 && await ui('ria').getAttribute('aria-pressed')==='true'){
+      await page.locator('summary').click()
+      await ui('assist').selectOption('auto')
+      assert.equal(await ui('sheet').isDisabled(),true)
+      await page.locator('summary').click()
+    }
     await ui('buoy').click()
+    assert.equal(await ui('sheet').isEnabled(),true)
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Mejor'))
     await ui('pause').click()
     await page.waitForFunction(() => document.querySelector('#pause').textContent === 'Seguir')

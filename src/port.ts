@@ -156,8 +156,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
 
   // Vigo. Placement follows the general port alignment. The buildings,
   // berths, cranes and boats are a visual reconstruction, not cadastral data.
-  marina(483,103,.25,5)
-  const waterfront=area(86,282,.25)
+  marina(424,209,.12,5)
+  const waterfront=area(-32,261,.61)
   waterfront.quay(0,8,332,68,3.3) // Muelle de Trasatlánticos
   waterfront.quay(39,87,225,94,3.3)
   const station=waterfront.put
@@ -174,7 +174,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   station(0x8b938a,47,20,149,113,1.4,61)
   station(stone,47,11.7,79,8,1.4,86)
   for(let z=49;z<119;z+=24)station(stone,47,7,z,2,8,2)
-  const club=area(488,259,.25)
+  const club=area(426,297,.12)
   club.quay(0,54,234,66)
   for(let i=0;i<3;i++){
     club.put(white,-38,3.7+3.8*i,29,61-i*5,.8,23)
@@ -208,11 +208,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   }
 
   // Guixar. Container dimensions follow 40-foot proportions.
-  const guixar=area(1840,-198,.25)
+  const guixar=area(1494,-286,Math.PI/2)
   guixar.quay(0,57,825,150)
   for(let i=0;i<5;i++){
     const q=guixar.at(-322+i*152,2)
-    crane(q.x,q.z,.25,1.28)
+    crane(q.x,q.z,Math.PI/2,1.28)
   }
   const freight=[0x783e36,0x35616c,0x994c36,0x888d87,0x284953,0x9a693c]
   for(let i=0;i<48;i++)for(let row=0;row<6;row++){
@@ -238,7 +238,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   }
 
   // Cangas. Inner floating berths and ferry quay.
-  marina(-4550,-1510,Math.PI-.12,4)
+  marina(-4550,-1530,Math.PI-.12,4)
   const cangas=area(-4420,-1705,Math.PI-.12)
   cangas.quay(0,32,283,59)
   cangas.quay(94,-80,12,168)
@@ -273,8 +273,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
       const w=dense?21+rnd()*11:12+rnd()*8
       const depth=dense?18+rnd()*11:11+rnd()*5
       const floors=dense?5+Math.floor(rnd()*6):2+Math.floor(rnd()*3)
-      const h=floors*3.2
-      const base=Math.max(1,ground-.5*h)
+      const h=floors*3.05
+      const base=Math.max(1,ground-.19*h)
       put(pick(walls),xx,base+h/2,zz,w,h,depth,dense?'facade':'house')
       put(dense&&rnd()>.45?stone:pick(clay),xx,base+h+.38,zz,w+.6,.8,depth+.6)
       if(dense && rnd()<.67)put(stone,xx,base+h+2,zz,8,3,7)

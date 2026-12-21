@@ -1,12 +1,13 @@
 import * as T from 'three/webgpu'
-import {localPoint} from './terrain'
 import type {Obstacle} from './navigation'
 
 // Puente de Rande, maqueta de referencia. Dimensiones nominales publicadas:
 // https://es.wikipedia.org/wiki/Puente_de_Rande (longitud, luz y altura).
-// Modelo paramétrico propio. Centro, eje, cota del tablero, apoyos, tirantes,
-// ampliación y tráfico son aproximaciones visuales, sin valor para navegar.
-const centre={lat:42.2875,lon:-8.6606,bearing:132}
+// Modelo propio. Eje inferido de la ortofoto de Rande a 4 m/px (ETRS89 /
+// UTM 29N). Centro del vano entre los dos pilonos. Traslación local aproximada
+// desde el origen de Vigo, sin corregir la convergencia de meridianos.
+// Cotas, secciones, accesos, tirantes y tráfico recreados. Sin uso náutico.
+const centre={x:527991.2-522440.14,z:4676903.65-4681850,bearing:185.11}
 const length=1558, mainSpan=400, top=118.6
 const road=48.4, end=length/2, tower=mainSpan/2, anchor=tower+147
 const rad=Math.PI/180
@@ -16,9 +17,8 @@ type Part={matrix:T.Matrix4,color:number}
 export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>void{
   const bridge=new T.Group()
   bridge.name='Rande · recreación aproximada'
-  const base=localPoint(centre.lat,centre.lon)
-  bridge.position.set(base.x,0,base.z)
-  // X local sigue el tablero hacia el sureste. Z positivo mira hacia Vigo.
+  bridge.position.set(centre.x,0,centre.z)
+  // X local sigue el tablero hacia el SSO. Z positivo apunta al oeste.
   bridge.rotation.y=(90-centre.bearing)*rad
   scene.add(bridge)
   function support(x:number,z:number,radius:number){

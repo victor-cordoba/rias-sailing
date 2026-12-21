@@ -1,3 +1,4 @@
+import {coach} from './assistance'
 import {contact,impact,starts} from './navigation'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
@@ -34,7 +35,7 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,backend,land,obstacles,quality,orient}=await makeScene()
+  const {draw,loaded,backend,land,obstacles,quality,orient,ferry}=await makeScene()
   const updateChart=installChart(land,obstacles)
   const place=document.querySelector<HTMLSelectElement>('#place')!
   for(const [i,p] of starts.entries())place.add(new Option(p.name,String(i)))
@@ -44,6 +45,12 @@ async function launch(){
   const s=start(),c=defaults()
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
   get('device').textContent=backend+' · Modelo experimental'
+  const auto=()=>cruise&&get('assist').value==='auto'
+  function assistance(){
+    get('sheet').disabled=auto()
+    document.body.classList.toggle('auto',auto())
+  }
+  get('assist').onchange=assistance
   function sync(){
     c.tiller=+get('tiller').value/100
     c.sheet=+get('sheet').value
@@ -52,7 +59,7 @@ async function launch(){
     get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(c.tiller<0?'Bab.':'Estr.')
     get('lever').style.transform='rotate('+c.tiller*.76+'rad)'
     get('grip').style.top=(90-80*c.sheet/88)+'%'
-    get('m').textContent=c.sheet+'°'
+    get('m').textContent=(auto()?'Auto · ':'')+c.sheet+'°'
     get('kw').textContent=c.wind+' kn'
     get('df').textContent=c.from+'°'
   }
@@ -74,13 +81,14 @@ async function launch(){
   window.addEventListener('keydown',e=>{
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer(e.key==='ArrowLeft'?-100:100)
-    if(e.key==='ArrowUp'||e.key==='ArrowDown'){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
+    if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
   get('view').onclick=()=>{onboard=!onboard;orient();get('view').textContent=onboard?'Exterior':'A bordo'}
   get('pause').onclick=()=>{paused=!paused;get('pause').textContent=paused?'Seguir':'Pausa'}
   function reset(mode:'buoy'|'tack'|'ria'){
     cruise=mode==='ria'
+    assistance()
     incident=''
     release()
     mission=exercise(mode==='ria'?'buoy':mode)
@@ -96,6 +104,7 @@ async function launch(){
     lastUi=-500
     Object.assign(s,start())
     const site=starts[place.selectedIndex]
+    ferry(cruise?0:-1)
     if(cruise){
       s.x=site.x;s.z=site.z
       if(contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)
@@ -111,13 +120,21 @@ async function launch(){
   get('buoy').onclick=()=>reset('buoy')
   get('tack').onclick=()=>reset('tack')
   reset('ria')
+  let sampleStart=performance.now(),frames=0
   function frame(now:number){
+    frames++
+    if(now-sampleStart>=1000){
+      get('perf').textContent=Math.round(frames*1000/(now-sampleStart))+' FPS · '+loaded()+' teselas de detalle'
+      sampleStart=now;frames=0
+    }
     const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now
     if(document.hidden){requestAnimationFrame(frame);return}
     if(!paused&&!incident)elapsed+=dt
     while(elapsed>=1/60){
       const x=s.x,z=s.z
+      if(auto())c.sheet=coach(s,c).sheet
       step(s,c,1/60)
+      if(cruise)ferry(s.time)
       const reason=contact(s,land,obstacles)
       if(reason){
         s.x=x;s.z=z
@@ -131,6 +148,9 @@ async function launch(){
     const {score}=mission
     draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c))
     if(now-lastUi>100){
+      if(auto()){get('sheet').value=String(c.sheet);sync()}
+      const tip=coach(s,c)
+      get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
       updateChart(s,c)
       const a=apparent(s,c)
       get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
