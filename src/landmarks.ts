@@ -1,3 +1,4 @@
+import {quayAxis,lightCies} from './rodas.ts'
 import {bridgePoint} from './rafts.ts'
 import {rande} from './navigation.ts'
 import {rad,wrap} from './sim.ts'
@@ -18,7 +19,9 @@ export const landmarks=[
   {name:'Pantalán de Rande',...bridgePoint(578,451),y:9},
   {name:'Monteagudo',x:-15192,z:-248,y:187},
   {name:'Illa do Faro',x:-15384,z:3312,y:174},
-  {name:'San Martiño',x:-13992,z:5216,y:170}
+  {name:'San Martiño',x:-13992,z:5216,y:170},
+  {name:'Peirao de Rodas',...quayAxis(.85),y:4},
+  {name:'Faro de Cíes',...lightCies,y:184}
 ]
 export type Landmark=typeof landmarks[number]
 

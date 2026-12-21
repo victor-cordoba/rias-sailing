@@ -16,6 +16,15 @@ export function geographicPoint(x: number, z: number) {
   return { lat: 42.244 - z / metresPerDegree, lon: -8.728 + x / lonScale }
 }
 
+// Express each UV in the final image's own frame before rendering. Works
+// whether the map arrives before the 8 m surface or afterwards, on both APIs.
+function localUV(g:T.BufferGeometry,west:number,north:number){
+  const xyz=g.getAttribute('position'),uv=g.getAttribute('uv')
+  for(let i=0;i<xyz.count;i++)
+    uv.setXY(i,(xyz.getX(i)-west)/4096,1-(xyz.getZ(i)-north)/4096)
+  uv.needsUpdate=true
+}
+
 // The replacement grid keeps the exact same atlas UVs as the parent.
 // Most of the harbour is open water, so only index triangles with land.
 function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
@@ -162,6 +171,7 @@ export async function loadTerrain(scene:T.Scene) {
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&patch&&!fine){
           fine=harbourSurface(patch,tileMaterial)
+          if(tileMaterial!==material)localUV(fine.geometry,x0+col*step,z0+row*step)
           scene.add(fine)
         }
         if(fine)fine.visible=d===1
@@ -173,11 +183,14 @@ export async function loadTerrain(scene:T.Scene) {
       loader.load('./geodata/'+name+'.webp',map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
-        map.repeat.set((width-1)/span,(rows-1)/span)
-        map.offset.set(-col/span,1-(rows-1-row)/span)
+        // The three LODs share this UV attribute.
+        localUV(g,x0+col*step,z0+row*step)
         tileMaterial=new T.MeshStandardMaterial({map,roughness:1})
         for(const mesh of groups.values())mesh.material=tileMaterial
-        if(fine){fine.material.map=map;fine.material.needsUpdate=true}
+        if(fine){
+          localUV(fine.geometry,x0+col*step,z0+row*step)
+          fine.material.map=map;fine.material.needsUpdate=true
+        }
         loaded++
       },undefined,()=>console.warn('Se conserva el mosaico base en '+name))
     }

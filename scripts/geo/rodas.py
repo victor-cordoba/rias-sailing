@@ -19,14 +19,14 @@ from fuse import destination
 
 WMS = ('https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0'
        '&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=')
-TMS = 'https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/16/{}/{}.jpeg'
+
 GRID = destination(-17920,1536,2)
 SIZE = 2048
 
 
 def generate(out, export):
     out.mkdir(parents=True,exist_ok=True)
-    records = {}
+    records = json.loads((out/'cies.json').read_text())
 
     def fetch(name, url):
         p = out/name
@@ -63,29 +63,7 @@ def generate(out, export):
         assert photo.size==(SIZE,SIZE)
         return photo,Affine((e-w)/SIZE,0,w,0,(s-n)/SIZE,n),'EPSG:25829'
 
-    def tms():
-        w,s,e,n=limits('EPSG:3857')
-        edge=math.pi*6378137
-        tile=2*edge/65536
-        col=lambda v: math.floor((v+edge)/tile)
-        # Keep the original verified background for open sea. Only fetch
-        # columns that contain the islands. South-up TMS tile numbering.
-        a,b,c,d=col(w+.455*(e-w)),col(s),col(e),col(n)
-        assert (c-a+1)*(d-b+1)<=66
-        picture=Image.new('RGB',((c-a+1)*256,(d-b+1)*256),(95,104,88))
-        for x in range(a,c+1):
-            for y in range(b,d+1):
-                raw=fetch(f'{x}-{y}.jpg',TMS.format(x,y))
-                piece=Image.open(io.BytesIO(raw))
-                assert piece.size==(256,256)
-                picture.paste(piece,(256*(x-a),256*(d-y)))
-        return picture,Affine(tile/256,0,a*tile-edge,0,-tile/256,(d+1)*tile-edge),'EPSG:3857'
-
-    try:
-        photo,affine,crs=wms()
-    except (OSError, ValueError) as error:
-        print('WMS',error)
-        photo,affine,crs=tms()
+    photo,affine,crs=wms()
     print('FOTO',crs,photo.size,len(records))
     target=np.zeros((3,SIZE,SIZE),dtype='uint8')
     reproject(np.asarray(photo).transpose(2,0,1),target,src_crs=crs,src_transform=affine,
@@ -95,7 +73,7 @@ def generate(out, export):
         h=np.zeros((SIZE,SIZE),dtype='float32')
         reproject(mdt.read(1),h,src_crs=mdt.crs,src_transform=mdt.transform,
                   dst_crs='EPSG:4326',dst_transform=GRID,resampling=Resampling.bilinear)
-    # Aerial alignment checks at the lagoon, sand and forested slopes.
+    # Check the dry dune and offshore mask in the elevation raster.
     # X -14352 on the dry dune and X -14016 offshore, Z 2368.
     print("DUNA",h[416,1784],h[416,1952],np.std(pixels[h>3]),np.mean(pixels[h>3].max(axis=1)<3))
     assert h[416,1784]>2 and h[416,1952]<.25
@@ -114,7 +92,7 @@ def generate(out, export):
     buf=io.BytesIO()
     Image.fromarray(pixels).save(buf,format='WEBP',quality=83,method=5)
     save('1-4.webp',buf.getvalue())
-    save('rodas.json',(json.dumps(records,indent=2)+'\n').encode())
+    save('cies.json',(json.dumps(records,indent=2)+'\n').encode())
 
 
 if __name__=='__main__':

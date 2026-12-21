@@ -1,10 +1,11 @@
 import * as T from 'three/webgpu'
+import {groundCover,type Cover} from './rodas-cover'
 import {bounds} from './terrain'
 import {stands,type Woodlot} from './woodlots'
 
 // One cutout for a stand of pines and scrub. Gaps between branches survive
 // up close. Mipmaps merge smaller tufts into a broken skyline at a distance.
-function foliage(){
+function foliage(low=false){
   const c=document.createElement('canvas')
   c.width=c.height=256
   const ink=c.getContext('2d')!
@@ -25,7 +26,23 @@ function foliage(){
       ink.fill()
     }
   }
-  for(const [x,top,w] of [[53,97,35],[196,84,39],[89,63,45],[152,34,39]]){
+  if(low){
+    // Low woody tufts behind the lagoon and bent blades on the dune.
+    for(let j=0;j<120;j++){
+      const x=16+224*random(),r=10+random()*24
+      const y=155+random()*88-97*Math.sin(x/256*Math.PI)
+      tuft(x,y,r,114+random()*60)
+      for(let i=0;i<9;i++){
+        const u=x+(random()-.5)*r,v=y-r*(.4+random()*.85)
+        ink.strokeStyle='rgba(248,246,212,.72)'
+        ink.lineWidth=.8+random()
+        ink.beginPath();ink.moveTo(u,y+5)
+        ink.quadraticCurveTo(u-2,v+7,u+3+random()*16,v)
+        ink.stroke()
+      }
+    }
+    for(let i=0;i<126;i++)tuft(13+230*random(),165+random()*90,12+random()*23,80+random()*66)
+  }else for(const [x,top,w] of [[53,97,35],[196,84,39],[89,63,45],[152,34,39]]){
     ink.strokeStyle='#50493a'
     ink.lineWidth=2.8
     ink.beginPath()
@@ -40,7 +57,7 @@ function foliage(){
       tuft(u,v,w*(.26+random()*.38),59+45*t)
     }
   }
-  for(let j=0;j<55;j++)tuft(26+204*random(),223-random()*77,17+random()*21,47+random()*49)
+  if(!low)for(let j=0;j<55;j++)tuft(26+204*random(),223-random()*77,17+random()*21,47+random()*49)
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshStandardMaterial({map,alphaTest:.35,roughness:1})
@@ -109,11 +126,39 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     scene.add(mesh)
     lots.push({mesh,x:sites[0].x,z:sites[0].z})
   }
+  // Defer the island detail until the player reaches the fine tile.
+  let cover:T.Group|undefined
+  function buildCover(){
+    const group=new T.Group()
+    group.name='Rodas · duna y loma tras el lago'
+    const {scrub,rocks}=groundCover(height)
+    function add(geometry:T.BufferGeometry,material:T.Material,sites:Cover[],rock:boolean){
+      const mesh=new T.InstancedMesh(geometry,material,sites.length)
+      sites.forEach(({x,y,z,w,h,yaw,tint},i)=>{
+        obj.position.set(x,y-h*(rock?.12:.22),z)
+        obj.rotation.set(rock?.23*Math.sin(x):0,yaw,rock?.32*Math.cos(z):0)
+        obj.scale.set(w,h*1.22,w*(rock?.68:1))
+        obj.updateMatrix()
+        mesh.setMatrixAt(i,obj.matrix)
+        mesh.setColorAt(i,color.setHex(tint).multiplyScalar(.94+.23*Math.sin(x-z)))
+      })
+      mesh.computeBoundingSphere()
+      group.add(mesh)
+    }
+    const grass=foliage(true)
+    add(grass.geometry,grass.material,scrub,false)
+    add(new T.DodecahedronGeometry(.58),new T.MeshStandardMaterial({roughness:.96}),rocks,true)
+    scene.add(group)
+    return group
+  }
   // Roots share height()'s fine triangles. Suppress crowns when the coarser
   // terrain replaces them, including transitions on either side of Rodas.
   let visible=0
   function update(){
     visible=0
+    const local=detailAt(-14736,2264).step===8
+    if(local&&!cover)cover=buildCover()
+    if(cover)cover.visible=local
     for(const {mesh,x,z} of lots){
       const step=detailAt(x,z).step
       mesh.visible=step===8||step===32

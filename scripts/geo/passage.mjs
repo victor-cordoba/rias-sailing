@@ -29,6 +29,11 @@ globalThis.document={createElement(tag){
 }}
 try{buildPort(scene,height)}finally{delete globalThis.document}
 const portCount=portObstacles.length
+// West face of the landing, with all three hull centres in water.
+const landing={...start(),x:-14127.6,z:1952,heading:90}
+assert.equal(contact(landing,height,[]),'')
+assert.equal(contact(landing,height,portObstacles),'Colisión','Peirao de Rodas sin envolvente')
+assert.equal(contact({...landing,x:-14160,z:2010},height,portObstacles),'','Paso de Rodas obstruido')
 for(const {x,z} of randeRafts){
   assert.equal(height(x,z),0,'Batea de Rande en tierra')
   assert.equal(contact({...start(),x,z},height,portObstacles),'Colisión','Batea de Rande sin colisión')

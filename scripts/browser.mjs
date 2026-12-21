@@ -39,6 +39,20 @@ async function check(width, height, built = false) {
         assert.match(await ui('chart-target').textContent(),/Vista · /)
         await ui('chart-close').click()
       }
+      if(name==='lente-3'){
+        for(const [value,subject,a,b] of [['15','peirao',336,351],['16','faro',228,244]]){
+          await ui('landmark').selectOption(value)
+          await page.waitForFunction(([a,b])=>{
+            const n=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
+            return n&&Number(n[1])>=a&&Number(n[1])<=b
+          },[a,b])
+          await capture(subject)
+        }
+        await ui('glass').click()
+        await ui('reset').click()
+        await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rodas'))
+        return
+      }
       if(name==='lente-5'){
         for(const [value,landmark,lo,hi] of [
           ['12','monteagudo',272,286],['13','illa-faro',250,264],['14','san-martino',232,249]

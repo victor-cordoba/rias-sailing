@@ -40,3 +40,34 @@ test('La franja turquesa de Rodas sigue la playa y no invade el lago ni la cara 
   assert.equal(tint(-14250,2410),1)
   assert.ok(tint(-14210,2410)>tint(-14000,2410))
 })
+
+import {groundCover} from '../src/rodas-cover.ts'
+import {lightCies,quayAxis} from '../src/rodas.ts'
+import {landmarks,sightline} from '../src/landmarks.ts'
+
+test('Rodas · el brezal queda tras la laguna y la duna conserva arena al este',()=>{
+  const {scrub,rocks}=groundCover(height)
+  const grass=scrub.filter(s=>s.x> -14500)
+  assert.ok(grass.length>120&&scrub.length-grass.length>300&&rocks.length>30)
+  assert.ok(scrub.length<6500&&rocks.length<600)
+  for(const p of [...scrub,...rocks]){
+    assert.equal(p.y,height(p.x,p.z))
+    assert.ok(p.y>=3&&p.w>0)
+  }
+  for(const p of grass)assert.ok(p.y>=3.9&&height(p.x+14,p.z)>=2.6)
+  assert.deepEqual(groundCover(()=>0),{rocks:[],scrub:[]})
+  assert.deepEqual(groundCover(height),{rocks,scrub})
+  console.log('Duna',grass.length,'matorral',scrub.length-grass.length,'granito',rocks.length)
+})
+
+test('Rodas · el faro y el peirao comparten posición con sus referencias',()=>{
+  const lamp=landmarks.find(t=>t.name==='Faro de Cíes')
+  const pier=landmarks.find(t=>t.name==='Peirao de Rodas')
+  const eye={...starts.find(t=>t.name==='Cíes · Rodas'),y:2}
+  assert.equal(lamp.x,lightCies.x)
+  assert.equal(lamp.z,lightCies.z)
+  assert.ok(height(lamp.x,lamp.z)>165)
+  assert.deepEqual({x:pier.x,z:pier.z},quayAxis(.85))
+  const angle=sightline(eye,pier).bearing
+  assert.ok(angle>340&&angle<350)
+})
