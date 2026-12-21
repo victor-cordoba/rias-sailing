@@ -19,8 +19,14 @@ async function check(width, height, built = false) {
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Mejor'))
     await ui('pause').click()
     await page.waitForFunction(() => document.querySelector('#pause').textContent === 'Seguir')
-    // The readout refreshes at 10 Hz. Let the last simulation step reach it.
-    await page.waitForTimeout(350)
+    // Wait for a HUD refresh after the pause, even if WebGL takes longer than 350 ms.
+    await ui('goal').evaluate(el => new Promise(resolve => {
+      const observer = new MutationObserver(() => {
+        observer.disconnect()
+        resolve()
+      })
+      observer.observe(el, { childList: true })
+    }))
     const position = await ui('goal').textContent()
     const backend = await ui('device').textContent()
     assert.match(backend, /WebGL 2/)
@@ -61,7 +67,10 @@ async function check(width, height, built = false) {
     assert.equal(await ui('view').textContent(), 'A bordo')
     assert.equal(await ui('pause').textContent(), 'Pausa')
     await page.keyboard.down('ArrowLeft')
-    await page.waitForFunction(() => !document.querySelector('#hud').textContent.includes('285°'))
+    await page.waitForFunction(() => {
+      const heading = document.querySelector('#hud').textContent.match(/·\s*(\d+)°/)
+      return heading && Number(heading[1]) > 285
+    })
     await page.keyboard.up('ArrowLeft')
     assert.equal(await ui('tiller').inputValue(), '0')
     await ui('reset').click()
