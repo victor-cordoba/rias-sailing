@@ -13,7 +13,16 @@
 <label>Desde <output id="df"></output><input type="range" id="from" min="0" max="359" value="15"></label>
 <label for="assist">Navegación libre</label>
 <select id="assist"><option value="manual">Simulación · Manual</option><option value="auto">Paseo · Mayor automática</option></select>
-<p id="coach"></p><label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
+<p id="coach"></p>
+<label for="tide">Marea manual · simulada</label>
+<select id="tide">
+  <option value="0">Nivel de partida</option>
+  <option value="0.4">+0,4 m</option>
+  <option value="0.8">+0,8 m</option>
+  <option value="1.2">+1,2 m</option>
+</select>
+<p>Altura sobre el nivel del juego. Las zonas inundadas siguen cerradas al paso.</p>
+<label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
 <label for="quality">Calidad gráfica</label>
 <select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option></select>
 <p id="device"></p>

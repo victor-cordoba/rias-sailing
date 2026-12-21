@@ -45,3 +45,7 @@ Mantener estos modos separados de los datos físicos mediante escenarios opciona
 ### Siguiente validación desde el oeste de Cíes
 
 Comparar la cámara del Lago dos Nenos y la de Rodas con el mismo viento local. Contrastar la atenuación del mar de fondo occidental y la respuesta del casco. Conservar la derrota al ampliar la ortofoto con dos dedos. Comparar en el cantil la espuma de 0.5.6 con fotos desde el mar. Validar la vuelta del Freu con viento variable y comparar Nosa Señora y Carracido desde mar y tierra. Verificar los faros secundarios y estudiar una superficie intermareal tras comprobar licencias, alturas y referencias verticales. Falta validar en Safari real.
+
+### Del nivel manual a las mareas fechadas
+
+En 0.6.0 se ensaya la flotación con el mar elevado. Medir el pie de cada playa contra evidencia de bajamar y pleamar, validar el datum y obtener batimetría con licencia antes de habilitar pasos, calado, varadas por profundidad o reflote. Mantener el escenario manual reproducible en los tres niveles.

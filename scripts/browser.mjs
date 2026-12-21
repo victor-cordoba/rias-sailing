@@ -6,7 +6,7 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--disable-webgpu', '--use-angle=swiftshader']
 })
 
-async function check(width, height, built = false) {
+async function check(width, height, built = false, extra = false) {
   const label = (built ? 'dist' : 'dev') + '-' + width + 'x' + height
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 1400 })
   const photos=[]
@@ -22,7 +22,28 @@ async function check(width, height, built = false) {
     await page.goto('http://127.0.0.1:' + (built ? 4173 : 5173) + '/')
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Vigo'))
     await page.waitForFunction(()=>document.querySelector('#perf')?.textContent.match(/[1-9]\d* teselas/))
-    await capture('vigo')
+    if(!extra)await capture('vigo')
+    async function level(value){
+      await page.locator('summary').click()
+      await ui('tide').selectOption(value)
+      await page.locator('summary').click()
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    }
+    if(width===390){
+      await ui('pause').tap()
+      await level('0.8')
+      await ui('chart-toggle').tap()
+      await page.waitForFunction(()=>document.getElementById('chart-tide').textContent.includes('+0,8 m'))
+      await capture('marea-movil')
+      const position=await ui('chart-position').textContent()
+      await ui('chart-close').tap()
+      await level('0')
+      await ui('chart-toggle').tap()
+      await page.waitForFunction(()=>!document.getElementById('chart-tide').textContent)
+      assert.equal(await ui('chart-position').textContent(),position)
+      await ui('chart-close').tap()
+      await ui('pause').tap()
+    }
     const throughLens=async name=>{
       await ui('glass').click()
       await page.waitForFunction(()=>!document.querySelector('#bearing').hidden&&document.querySelector('#bearing').textContent.includes('Demora'))
@@ -87,58 +108,33 @@ async function check(width, height, built = false) {
       await ui('glass').click()
       assert.equal(await ui('bearing').isVisible(),false)
     }
-    const [glass,chart,helmArea,mainArea]=await Promise.all(['glass','chart-toggle','arc','rope'].map(id=>ui(id).boundingBox()))
-    const overlap=(a,b)=>a&&b&&Math.max(a.x,b.x)<Math.min(a.x+a.width,b.x+b.width)&&
-      Math.max(a.y,b.y)<Math.min(a.y+a.height,b.y+b.height)
-    for(const button of [glass,chart]){
-      assert.ok(button&&button.x>=0&&button.x+button.width<=width)
-      assert.ok(!overlap(button,helmArea)&&!overlap(button,mainArea),'Control tapado por la carta o los prismáticos')
-    }
-    if(width===390)await throughLens('lente-vigo')
-    const location=ui('location')
-    await page.waitForFunction(()=>document.querySelector('#location .place')?.textContent==='Vigo')
-    assert.equal(await location.isVisible(),true)
-    await (width===1194||width===390?location:ui('chart-toggle')).click()
-    assert.equal(await location.isVisible(),false)
-    await ui('chart-route').selectOption('1')
-    assert.match(await ui('chart-target').textContent(),/Demora/)
-    await ui('chart-close').click()
-    await page.waitForFunction(()=>document.querySelector('#location .place')?.textContent==='Cangas')
-    if(width===1194)await capture('destino')
-    await ui('chart-toggle').click()
-    await ui('chart-route').selectOption('2')
-    await page.waitForFunction(()=>document.querySelector('#location .place').textContent==='Rande')
-    if(width===390){
-      await ui('chart-close').click()
-      const text=await page.locator('#location .place').boundingBox()
-      const distance=await page.locator('#location .nautical').boundingBox()
-      assert.ok(text.x+text.width<=distance.x,'El destino debe quedar separado de la distancia')
-      await capture('rande')
-      await ui('chart-toggle').click()
-    }
-    await ui('chart-map').press('Enter')
-    assert.match(await ui('chart-target').textContent(), /Demora/)
-    await ui('chart-minus').click()
-    if(width===390 || width===1194)await capture('carta')
-    if(width===1194){
-      await ui('chart-mode').selectOption('aerial')
-      await ui('chart-plus').click()
-      await capture('ortofoto')
-      await ui('chart-minus').click()
-    }
-    for(const mode of ['aerial','relief','simple','chart'])await ui('chart-mode').selectOption(mode)
-    await ui('chart-plus').click()
-    await ui('chart-close').click()
-    if(width===1194){
-      for(const i of [1,2,3,4,6,7,8,9,10,5]){
+    async function shoreReview(indices){
+      for(const i of indices){
         await page.locator('summary').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
         await page.waitForFunction(name=>document.querySelector('#goal').textContent.includes(name),label)
         // Let the changed index buffers and local orthophotos settle.
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-        await capture('zona-'+i)
-        if([2,3,5].includes(i))await throughLens('lente-'+i)
+        if(!extra||i!==3)await capture('zona-'+i)
+        if(!extra&&[2,3,5].includes(i))await throughLens('lente-'+i)
+        if(extra&&i===3){
+          await ui('pause').tap()
+          await ui('glass').tap()
+          await ui('landmark').selectOption('9')
+          await page.waitForFunction(()=>/Demora 2[67]\d°/.test(document.getElementById('bearing').textContent))
+          await capture('rodas-base')
+          await level('1.2')
+          assert.equal(await ui('pause').textContent(),'Seguir')
+          assert.equal(await ui('landmark').inputValue(),'9')
+          await capture('rodas-alta')
+          await ui('chart-toggle').tap()
+          await page.waitForFunction(()=>document.getElementById('chart-tide').textContent.includes('+1,2 m'))
+          await capture('rodas-inundacion')
+          await ui('chart-close').tap()
+          await level('0')
+          await ui('glass').tap()
+        }
         if(i===10){
           await ui('pause').tap()
           await ui('glass').tap()
@@ -233,7 +229,7 @@ async function check(width, height, built = false) {
           await ui('reset').click()
           await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rande'))
         }
-        if([2,3,5].includes(i)){
+        if(!extra&&[2,3,5].includes(i)){
           await page.locator('summary').click()
           await ui('light').selectOption(i===2?'mist':i===3?'noon':'sunset')
           await page.locator('summary').click()
@@ -245,6 +241,59 @@ async function check(width, height, built = false) {
           await page.locator('summary').click()
         }
       }
+    }
+    // Spread the full-size tablet views across existing runners. Do not
+    // reduce pixel counts, skip gestures or change deployment workflows.
+    if(extra){
+      await shoreReview([3,9,10])
+      assert.deepEqual(errors,[])
+      console.log(label,'Comparativa de costa y nivel OK')
+      return
+    }
+    const [glass,chart,helmArea,mainArea]=await Promise.all(['glass','chart-toggle','arc','rope'].map(id=>ui(id).boundingBox()))
+    const overlap=(a,b)=>a&&b&&Math.max(a.x,b.x)<Math.min(a.x+a.width,b.x+b.width)&&
+      Math.max(a.y,b.y)<Math.min(a.y+a.height,b.y+b.height)
+    for(const button of [glass,chart]){
+      assert.ok(button&&button.x>=0&&button.x+button.width<=width)
+      assert.ok(!overlap(button,helmArea)&&!overlap(button,mainArea),'Control tapado por la carta o los prismáticos')
+    }
+    if(width===390)await throughLens('lente-vigo')
+    const location=ui('location')
+    await page.waitForFunction(()=>document.querySelector('#location .place')?.textContent==='Vigo')
+    assert.equal(await location.isVisible(),true)
+    await (width===1194||width===390?location:ui('chart-toggle')).click()
+    assert.equal(await location.isVisible(),false)
+    await ui('chart-route').selectOption('1')
+    assert.match(await ui('chart-target').textContent(),/Demora/)
+    await ui('chart-close').click()
+    await page.waitForFunction(()=>document.querySelector('#location .place')?.textContent==='Cangas')
+    if(width===1194)await capture('destino')
+    await ui('chart-toggle').click()
+    await ui('chart-route').selectOption('2')
+    await page.waitForFunction(()=>document.querySelector('#location .place').textContent==='Rande')
+    if(width===390){
+      await ui('chart-close').click()
+      const text=await page.locator('#location .place').boundingBox()
+      const distance=await page.locator('#location .nautical').boundingBox()
+      assert.ok(text.x+text.width<=distance.x,'El destino debe quedar separado de la distancia')
+      await capture('rande')
+      await ui('chart-toggle').click()
+    }
+    await ui('chart-map').press('Enter')
+    assert.match(await ui('chart-target').textContent(), /Demora/)
+    await ui('chart-minus').click()
+    if(width===390 || width===1194)await capture('carta')
+    if(width===1194){
+      await ui('chart-mode').selectOption('aerial')
+      await ui('chart-plus').click()
+      await capture('ortofoto')
+      await ui('chart-minus').click()
+    }
+    for(const mode of ['aerial','relief','simple','chart'])await ui('chart-mode').selectOption(mode)
+    await ui('chart-plus').click()
+    await ui('chart-close').click()
+    if(width===1194){
+      await shoreReview([1,2,3,4,6,7,8,5])
       await page.locator('summary').click()
       await ui('quality').selectOption('1')
       await page.locator('summary').click()
@@ -405,6 +454,7 @@ try {
     await check(390, 844)
     await check(1440, 900)
     await check(874, 402, true)
+    await check(1194,834,false,true)
   }
 } finally {
   await browser.close()

@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises'
 import {buildFerry} from '../../src/ferry.ts'
 import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
+import {manualTide} from '../../src/tide.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
 import {contact,starts} from '../../src/navigation.ts'
@@ -37,6 +38,19 @@ const visiblePort=()=>{
   return n
 }
 const all=visiblePort()
+const positions=structuredClone(portObstacles)
+const elevations=[]
+scene.traverse(node=>{if(node.isInstancedMesh)elevations.push(node)})
+harbour.update(150,-60,false,1.2)
+const moving=elevations.filter(m=>m.position.y===1.2)
+assert.ok(moving.some(m=>m.name==='Puerto · hull'))
+assert.ok(moving.some(m=>m.name==='Puerto · box'))
+assert.ok(elevations.some(m=>m.name==='Puerto · box'&&m.position.y===0))
+assert.ok(elevations.filter(m=>m.name==='Puerto · rock').every(m=>m.position.y===0))
+assert.deepEqual(portObstacles,positions)
+harbour.update(150,-60,false,0)
+assert.ok(elevations.every(m=>m.position.y===0))
+console.log('Marea manual ·',moving.length,'lotes flotantes de',elevations.length,'sin mover obstáculos')
 harbour.update(-16200,3840,false)
 const distant=visiblePort()
 assert.ok(distant<all&&distant>0)
@@ -124,7 +138,19 @@ console.log('Vano de Rande',swept,'muestras de paso en la malla fina y contacto 
 
 // Moving traffic is not permanent land.
 const withTraffic=portObstacles.slice()
-const ferry=buildFerry(scene,height,withTraffic)
+const tide=manualTide(height)
+const ferry=buildFerry(scene,height,withTraffic,tide.surface)
+const cat=scene.getObjectByName('Vigo–Cangas · tráfico simulado')
+const sternWash=scene.children.at(-1).geometry.attributes.position
+ferry(77)
+const beforeRise={y:cat.position.y,foam:sternWash.getY(5),discs:structuredClone(withTraffic.slice(-3))}
+tide.set(1.2)
+ferry(77)
+assert.ok(Math.abs(cat.position.y-beforeRise.y-1.2)<1e-9)
+assert.ok(Math.abs(sternWash.getY(5)-beforeRise.foam-1.2)<1e-5)
+assert.deepEqual(withTraffic.slice(-3),beforeRise.discs)
+tide.set(0)
+ferry(0)
 console.log('Discos móviles excluidos solo de la red estática',withTraffic.length-portObstacles.length)
 
 // Keep a one-cell water ring around every accepted node. For a cardinal

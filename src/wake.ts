@@ -1,6 +1,6 @@
-import {foamTexture} from './spindrift'
+import {foamTexture} from './spindrift.ts'
 import * as T from 'three/webgpu'
-import {rad,type State} from './sim'
+import {rad,type State} from './sim.ts'
 
 type Sample={x:number,z:number,dx:number,dz:number,time:number,power:number}
 
@@ -26,12 +26,13 @@ export function makeWake(scene:T.Scene){
   }))
   ribbon.frustumCulled=false
   scene.add(ribbon)
-  let last=-1
-  return (s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined)=>{
+  let last=-1,lastLevel=0
+  return (s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,level=0)=>{
     const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
     const x=s.x-2.15*dx,z=s.z-2.15*dz
     if(last>s.time||(trail.length&&Math.hypot(x-trail[0].x,z-trail[0].z)>8))trail.length=0
-    if(last===s.time&&trail.length)return
+    if(last===s.time&&lastLevel===level&&trail.length)return
+    lastLevel=level
     last=s.time
     if(!trail.length||s.time-trail[0].time>.16){
       trail.unshift({x,z,dx,dz,time:s.time,power:Math.min(1,s.speed/3.3)})

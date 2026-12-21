@@ -38,7 +38,7 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,aim,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,photos}=await makeScene()
+  const {draw,aim,tide,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,photos}=await makeScene()
   const updateChart=installChart(land,obstacles,photos)
   const glass=get('glass'),lensBearing=get('bearing')
   const marks=document.querySelector<HTMLSelectElement>('#landmark')!
@@ -76,6 +76,10 @@ async function launch(){
     change(light)
   }
   get('quality').onchange=()=>quality(+get('quality').value)
+  get('tide').onchange=()=>{
+    tide.set(+get('tide').value)
+    lastSight=lastUi=-500
+  }
   let mission=exercise('buoy')
   const s=start(),c=defaults()
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
@@ -232,7 +236,7 @@ async function launch(){
     }
     assistance()
     sync()
-    updateChart(s,c,true,guide)
+    updateChart(s,c,true,guide,tide.level)
   }
   function sail(tour:Tour){
     place.selectedIndex=starts.indexOf(tour.start)
@@ -258,7 +262,7 @@ async function launch(){
     document.querySelector('details')!.open=false
     assistance()
     sync()
-    updateChart(s,c,false,guide)
+    updateChart(s,c,false,guide,tide.level)
     lastUi=-500
     previous=performance.now()
   }
@@ -316,7 +320,7 @@ async function launch(){
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]
-      obstruction.hidden=!behindLand({x:s.x,z:s.z,y:2.1},target,land)
+      obstruction.hidden=!behindLand({x:s.x,z:s.z,y:eyeHeight()},target,land)
       lastSight=now
     }
     if(now-lastUi>100){
@@ -325,7 +329,7 @@ async function launch(){
       if(magnified)lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
-      updateChart(s,c,false,guide)
+      updateChart(s,c,false,guide,tide.level)
       const a=apparent(s,c)
       get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
       const {distance,bearing}=approach(s)

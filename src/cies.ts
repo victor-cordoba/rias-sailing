@@ -1,4 +1,5 @@
 import {sanMartino,place} from './san-martino'
+import {inland} from './tide'
 import {nosaSenora} from './nosa'
 import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
@@ -49,10 +50,22 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       if(i&&j)sheets.push(k-4,k-3,k-1,k-1,k-3,k)
     }
   }
+  const wetSand:((level:number)=>void)[]=[]
   function strip(points:number[],colors:number[],indices:number[],lit:boolean){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(points,3))
     g.setAttribute('color',new T.Float32BufferAttribute(colors,4))
+    if(lit){
+      const tint=g.getAttribute('color')
+      wetSand.push(level=>{
+        for(let i=0;i<tint.count;i++){
+          const rise=points[i*3+1]-level
+          const wet=level===0?0:1-T.MathUtils.smoothstep(rise,.12,1.12)
+          tint.setXYZ(i,colors[i*4]*(1-.47*wet),colors[i*4+1]*(1-.48*wet),colors[i*4+2]*(1-.5*wet))
+        }
+        tint.needsUpdate=true
+      })
+    }
     g.setIndex(indices)
     g.computeVertexNormals()
     const parameters={vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}
@@ -116,16 +129,33 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   strip(strand,grain,beds,true)
   const coveFoam=strip(lace,spray,arcs,false)
 
+  // Re-evaluate cross-shore distances on level changes only. The beach
+  // mesh stays fixed as the water advances over the lower part of the sand.
+  let lastLevel=0
+  const live=edges.slice(),martinoEdges=south.edges.slice(),cala=cove.line.map(p=>p.z)
+  function setShore(level:number){
+    for(const recolor of wetSand)recolor(level)
+    for(let i=0;i<edges.length;i++){
+      live[i]=edges[i]-inland(height,edges[i],2010+i*4,-1,0,level,47)
+    }
+    for(let i=0;i<south.edges.length;i++){
+      const {x,z}=place(i*4-200,south.edges[i])
+      martinoEdges[i]=south.edges[i]-inland(height,x,z,-Math.SQRT1_2,Math.SQRT1_2,level,32)
+    }
+    for(const [i,{x,z}] of cove.line.entries())cala[i]=z-inland(height,x,z,0,-1,level,22)
+    lastLevel=level
+  }
   function animate(x:number,z:number,time:number,cx:number,cz:number,
-    surface:(x:number,z:number)=>number|undefined){
+    surface:(x:number,z:number)=>number|undefined,level=0){
     const distance=Math.hypot(x+14300,z-2400)
     island.visible=distance<4700
     if(!island.visible)return
+    if(lastLevel!==level)setShore(level)
     for(let i=0;i<edges.length;i++){
       const v=2010+i*4
       const front=1.8+1.2*Math.sin(time*1.6+v*.075)+.48*Math.sin(time*3+v*.31)
       for(let j=0;j<3;j++){
-        const u=edges[i]+front+(j-1)*(1.2+.5*Math.sin(time+v))
+        const u=live[i]+front+(j-1)*(1.2+.5*Math.sin(time+v))
         wash.setXYZ(i*3+j,u,(surface(u-cx,v-cz)??0)+.07,v)
       }
     }
@@ -134,20 +164,20 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       const t=i*4-200
       const pulse=Math.sin(time*1.21+t*.031)+.42*Math.sin(t*.19-time*1.49)
       for(let j=0;j<3;j++){
-        const {x:u,z:v}=place(t,south.edges[i]+2.9+1.14*pulse+(j-1)*2.1)
+        const {x:u,z:v}=place(t,martinoEdges[i]+2.9+1.14*pulse+(j-1)*2.1)
         southWash.setXYZ(i*3+j,u,(surface(u-cx,v-cz)??0)+.084,v)
       }
     }
     southWash.needsUpdate=true
-    for(const [i,{x:u,z:edge}] of cove.line.entries()){
+    for(const [i,{x:u}] of cove.line.entries()){
       const pulse=.93*Math.sin(1.32*time+.076*u)+.49*Math.sin(.21*u-.86*time)
       for(let j=0;j<4;j++){
-        const v=edge+1.65+pulse+j*(.82+.27*Math.sin(time+u*.26))
+        const v=cala[i]+1.65+pulse+j*(.82+.27*Math.sin(time+u*.26))
         coveFoam.setXYZ(i*4+j,u,(surface(u-cx,v-cz)??0)+.083,v)
       }
     }
     coveFoam.needsUpdate=true
   }
-  const rodas=sandWater(edges)
+  const rodas=sandWater(live)
   return {animate,tint:(x:number,z:number)=>z<3000?rodas(x,z):z<3500?cove.tint(x,z):south.tint(x,z)}
 }

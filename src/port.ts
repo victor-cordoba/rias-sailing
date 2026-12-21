@@ -11,7 +11,7 @@ export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
 type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'rock'
-type Instance = {matrix:T.Matrix4,color:number}
+type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
 // and bottom faces use the pale margin. No aerial imagery or online textures.
@@ -74,11 +74,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const batches: Record<Kind,Instance[]>={rock:[],box:[],hull:[],facade:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
-  function add(kind:Kind,color:number){
+  function add(kind:Kind,color:number,floating=false){
     pose.updateMatrix()
-    batches[kind].push({matrix:pose.matrix.clone(),color})
+    batches[kind].push({matrix:pose.matrix.clone(),color,floating})
   }
-  function area(x0:number,z0:number,a:number){
+  function area(x0:number,z0:number,a:number,floating=false){
     const ca=Math.cos(a),sa=Math.sin(a)
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
     function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box'){
@@ -89,7 +89,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       pose.position.set(q.x,y,q.z)
       pose.rotation.set(0,a,0)
       pose.scale.set(w,h,d)
-      add(kind,color)
+      add(kind,color,floating)
     }
     function beam(col:number,b:Point,e:Point,width:number){
       const start=at(b[0],b[2]),end=at(e[0],e[2])
@@ -97,7 +97,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       pose.position.set((start.x+end.x)/2,(b[1]+e[1])/2,(start.z+end.z)/2)
       pose.scale.set(width,v.length(),width)
       pose.quaternion.setFromUnitVectors(up,v.normalize())
-      add('box',col)
+      add('box',col,floating)
     }
     function solid(x:number,z:number,w:number,d:number){
       // Circle chains cover the length of a pier without closing its channel.
@@ -112,7 +112,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       solid(x,z,w,d)
       put(0x6a6962,x,(top-3)/2,z,w,top+3,d)
       put(stone,x,top+.09,z,w+.3,.18,d+.3)
-      put(0x494d43,x,.12,z,w+.08,.83,d+.08)
+      // A wet stone band follows the mean waterline. Leave the apron,
+      // fenders, deck and collision chain on the fixed frame.
+      area(x0,z0,a,true).put(0x494d43,x,.12,z,w+.08,.83,d+.08)
       if(w>30){
         for(let i=8;i<w;i+=15){
           put(0x313a3b,x-w/2+i,top*.51,z-d/2-.2,.72,top,.42)
@@ -126,7 +128,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   // Inshore end to seaward end. The hull, chain of collision discs and
   // timber surface all share the local pier frame.
   function pontoon(x:number,z:number,angle:number,length:number,gap:number){
-    const berth=area(x,z,angle)
+    const berth=area(x,z,angle,true)
     berth.solid(0,-length/2,2.8,length)
     berth.put(0x364447,0,.12,-length/2,2.75,.64,length)
     berth.put(0xac906d,0,.52,-length/2,2.8,.18,length)
@@ -136,7 +138,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
         if(rnd()<.28)continue
         const size=7+rnd()*3
         const base=berth.at(side*(2.1+size/2),-d)
-        const boat=area(base.x,base.z,angle+side*Math.PI/2)
+        const boat=area(base.x,base.z,angle+side*Math.PI/2,true)
         const bow=boat.at(0,-size/2),stern=boat.at(0,size/2)
         if([base,bow,stern].some(q=>height(q.x,q.z)!==0))continue
         boat.solid(0,0,3,size)
@@ -487,7 +489,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   // cross members use the same frame as the chart's collision discs.
   for(const {x,z,angle} of randeRafts){
     if(height(x,z)!==0)continue
-    const bed=area(x,z,angle)
+    const bed=area(x,z,angle,true)
     bed.solid(0,0,24,19)
     for(const u of [-9.6,0,9.6]){
       for(const v of [-6.5,6.5]){
@@ -502,7 +504,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
 
   // Approximate mussel farms. Omit candidates touching land in the DSM.
   for(const [x,z,a] of [[-3250,-1370,.18],[-2050,-2340,.27],[840,-2270,.24],[3350,-3080,.41]]){
-    const farm=area(x,z,a)
+    const farm=area(x,z,a,true)
     for(let i=0;i<6;i++)for(let j=0;j<3;j++){
       const fx=i*90,fz=j*94
       const q=farm.at(fx,fz)
@@ -765,6 +767,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   }
 
   const color=new T.Color()
+  // Keep local matrices and collision envelopes immutable. Offset entire
+  // batches together so a moored boat retains its mast and fittings.
+  const floaters:T.InstancedMesh[]=[]
   const detail:{mesh:T.InstancedMesh,x:number,z:number,radius:number,range:number}[]=[]
   for(const kind of Object.keys(batches) as Kind[]){
     // Don't send the marina and forest of the opposite shore to the GPU
@@ -772,12 +777,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     const groups=new Map<string,Instance[]>()
     for(const part of batches[kind]){
       const m=part.matrix.elements
-      const key=Math.floor((m[12]+2500)/5000)+','+Math.floor((m[14]+2700)/5000)
+      const key=Math.floor((m[12]+2500)/5000)+','+Math.floor((m[14]+2700)/5000)+(part.floating?'/float':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
     }
     for(const list of groups.values()){
       const mesh=new T.InstancedMesh(geometries[kind],materials[kind],list.length)
+      if(list[0].floating)floaters.push(mesh)
       mesh.name='Puerto · '+kind
       list.forEach(({matrix,color:tint},i)=>{
         mesh.setMatrixAt(i,matrix)
@@ -793,7 +799,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       }
     }
   }
-  function update(x:number,z:number,magnified:boolean){
+  function update(x:number,z:number,magnified:boolean,level=0){
+    for(const mesh of floaters)mesh.position.y=level
     for(const p of detail){
       const r=p.radius+p.range*(magnified?3:1)
       p.mesh.visible=(p.x-x)**2+(p.z-z)**2<r*r

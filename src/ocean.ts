@@ -6,11 +6,15 @@ export function rippleTexture(){
   const size=256, field=new Float32Array(size*size)
   let seed=693
   const rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
-  for(let i=0;i<72;i++){
-    const x=Math.round(4+rand()*47), y=Math.round((rand()-.5)*55)
+  for(let i=0;i<84;i++){
+    // Add a crossing train of longer ripples so nearby highlights
+    // break into short facets instead of uniform parallel stripes.
+    const cross=i>=72
+    const x=Math.round(cross?(rand()-.5)*16:4+rand()*47)
+    const y=Math.round(cross?4+rand()*14:(rand()-.5)*55)
     const phase=rand()*2*Math.PI
     for(let j=0;j<size;j++)for(let k=0;k<size;k++){
-      field[j*size+k]+=Math.sin(phase+(k*x+j*y)*2*Math.PI/size)/(x+Math.abs(y))
+      field[j*size+k]+=Math.sin(phase+(k*x+j*y)*2*Math.PI/size)/(Math.abs(x)+Math.abs(y))
     }
   }
   const bytes=new Uint8Array(size*size*4)

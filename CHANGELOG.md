@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.6.0 · Marea manual
+
+- Selector en Viento y ajustes para comparar el nivel inicial con +0,4, +0,8 y +1,2 m. Funciona también en pausa.
+- El agua, el velero, la boya, el ferri y su estela suben juntos. Los pantalanes, cascos amarrados y bateas siguen el nivel medio. El muelle conserva su altura y la banda húmeda sube.
+- En Cíes las rompientes y el barrido de la playa siguen la altura de juego. La carta identifica en ocre la tierra inundada, que sigue cerrada al paso. Sin predicción de mareas, sondas ni cálculo de calado.
+
 ## 0.5.7 · Ensenada de Nosa Señora
 
 - Punto de salida frente al arenal y referencias para observar la playa y el Peirao de Carracido. La carta permite situar la cala durante el regreso por el Freu.

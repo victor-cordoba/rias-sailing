@@ -68,3 +68,7 @@ Escollera original instanciada, eje estimado a partir de PNOA 1-4. Misma atribuc
 Arenal, franja mojada, agua coloreada y espuma en [cies.ts](src/cies.ts). El matorral y las rocas se instancian con los materiales de Rodas, sin descargar contenido adicional. El peirao se construye en [port.ts](src/port.ts) con geometría original y variaciones de color deterministas. La escalera y los herrajes no tienen interacción de amarre. Referencias y estimaciones en [GEODATA](GEODATA.md).
 
 [Granito](src/granite.ts) genera un mapa de 192 × 192 con juntas y vetas para las instancias. La ladera usa un segundo canal de coordenadas de textura para el relieve fino y la oclusión ambiental. Es detalle gráfico sin valor geológico. Ver [revisión anterior](docs/revisiones/0.5.6/README.md).
+
+## 0.6.0 · Nivel de agua
+
+Elevación y sombreado de la banda húmeda originales. No se añaden datos oceanográficos de terceros. Se reutilizan los mismos materiales y el MDT. La franja ocre representa inundación simulada en celdas de tierra.
