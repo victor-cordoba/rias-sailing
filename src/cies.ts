@@ -64,7 +64,7 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   const wash=strip(foam,alpha,sheets,false)
 
   function animate(x:number,z:number,time:number,cx:number,cz:number,
-    surface:(x:number,z:number)=>number|undefined)=>{
+    surface:(x:number,z:number)=>number|undefined){
     const distance=Math.hypot(x+14300,z-2400)
     island.visible=distance<4700
     if(!island.visible)return
