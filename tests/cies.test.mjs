@@ -43,7 +43,7 @@ test('La franja turquesa de Rodas sigue la playa y no invade el lago ni la cara 
 
 import {groundCover} from '../src/rodas-cover.ts'
 import {lightCies,quayAxis} from '../src/rodas.ts'
-import {landmarks,sightline} from '../src/landmarks.ts'
+import {landmarks,sightline,behindLand} from '../src/landmarks.ts'
 
 test('Rodas · el brezal queda tras la laguna y la duna conserva arena al este',()=>{
   const {scrub,rocks}=groundCover(height)
@@ -70,4 +70,16 @@ test('Rodas · el faro y el peirao comparten posición con sus referencias',()=>
   assert.deepEqual({x:pier.x,z:pier.z},quayAxis(.85))
   const angle=sightline(eye,pier).bearing
   assert.ok(angle>340&&angle<350)
+})
+
+test('El faro queda tras la loma desde Rodas y se ve por el oeste',()=>{
+  const p=landmarks.find(t=>t.name==='Faro de Cíes')
+  const pier=landmarks.find(t=>t.name==='Peirao de Rodas')
+  const site=name=>({...starts.find(t=>t.name===name),y:2.1})
+  const west=site('Atlántico · Faro de Cíes'),east=site('Cíes · Rodas')
+  assert.equal(height(west.x,west.z),0)
+  assert.equal(behindLand(east,p,height),true)
+  assert.equal(behindLand(east,pier,height),false)
+  assert.equal(behindLand(west,p,height),false)
+  assert.equal(behindLand(west,west,height),false)
 })

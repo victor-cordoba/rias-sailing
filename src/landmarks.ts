@@ -30,3 +30,15 @@ export function sightline(eye:{x:number,y:number,z:number},target:Landmark){
   const range=Math.hypot(dx,dz)
   return {bearing:wrap(Math.atan2(dx,-dz)/rad),range,pitch:Math.atan2(target.y-eye.y,range)}
 }
+
+// A terrain-only check. Deliberately ignore nearby foliage, masts, buildings
+// and the last few metres of the target's own summit. Never a routing test.
+export function behindLand(eye:{x:number,y:number,z:number},target:Landmark,
+  height:(x:number,z:number)=>number){
+  const dx=target.x-eye.x,dz=target.z-eye.z,range=Math.hypot(dx,dz)
+  for(let d=4;d<range-6;d+=4){
+    const t=d/range
+    if(height(eye.x+dx*t,eye.z+dz*t)>eye.y+(target.y-eye.y)*t+1)return true
+  }
+  return false
+}

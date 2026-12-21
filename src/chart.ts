@@ -78,6 +78,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       <button type="button" id="glass" aria-pressed="false">Prismáticos</button>
     </div>
     <div id="optics">
+      <span id="behind-land" role="status" hidden>Tras el relieve</span>
       <div id="bearing" hidden></div>
       <select id="landmark" aria-label="Centrar los prismáticos en una referencia del paisaje">
         <option value="">Mirada libre</option>
@@ -219,9 +220,12 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       const x=X(o.x),y=Y(o.z),r=Math.max(zoom>2?3:1.4,o.radius/scale)
       if(x<-r||x>w+r||y<-r||y>h+r)continue
       if(zoom>=0)blocked.push({x,y,rx:r,ry:r})
-      disc(x,y,r,'#b33542')
-      if(r<3)continue
-      ctx.strokeStyle='#fff';ctx.lineWidth=1.5
+      if(r<3){disc(x,y,r,'#b33542');continue}
+      // Show the full contact envelope even when zoomed into a single
+      // berth. Preserve the coastline underneath the overlaid disks.
+      disc(x,y,r,r>=6?'#af34445c':'#b33542')
+      if(r>=6){ctx.strokeStyle='#962338ab';ctx.lineWidth=1;ctx.stroke()}
+      ctx.strokeStyle=r>=6?'#761b27':'#fff';ctx.lineWidth=1.5
       line(x-2,y-2,x+2,y+2);line(x+2,y-2,x-2,y+2)
     }
 
@@ -260,8 +264,9 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       ctx.setLineDash([3,5]);line(bx,by,x,y)
       ctx.lineWidth=2;ctx.strokeStyle='#ffcf69';line(bx,by,x,y)
       ctx.setLineDash([]);ctx.translate(x,y);ctx.rotate(Math.PI/4)
-      ctx.fillStyle='#ffdb87';ctx.fillRect(-5,-5,10,10)
-      ctx.lineWidth=2;ctx.strokeStyle='#553411';ctx.strokeRect(-5,-5,10,10)
+      ctx.fillStyle='#fff';ctx.fillRect(-8,-8,16,16)
+      ctx.fillStyle='#ffbd35';ctx.fillRect(-6,-6,12,12)
+      ctx.lineWidth=2;ctx.strokeStyle='#553411';ctx.strokeRect(-6,-6,12,12)
       ctx.restore()
       info='Vista · '+ref.name+' · '+bearing(azimuth)+' · '+lengthNM(range)
     }
@@ -292,7 +297,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     ctx.fillStyle='#082735e6';ctx.fillRect(8,h-36,bar+80,28)
     ctx.strokeStyle='white';line(16,h-22,16+bar,h-22)
     for(const x of [16,16+bar])line(x,h-26,x,h-18)
-    label((step/mile).toString().replace('.',',')+' M',48+bar,h-22)
+    label(zoom>3?Math.round(step)+' m':(step/mile).toString().replace('.',',')+' M',48+bar,h-22)
     if(mode.value!=='simple' && w>bar+234){
       ctx.fillStyle='#082735e6';ctx.fillRect(w-136,h-36,128,28)
       label('× Obstáculo simulado',w-72,h-22)

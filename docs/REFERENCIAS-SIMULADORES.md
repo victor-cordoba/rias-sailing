@@ -84,3 +84,7 @@ Separar la velocidad sobre el fondo de la velocidad respecto al agua. La quilla 
 4. Actualizar la muestra con reseñas recientes de ambos signos. Anotar plataforma, versión cuando se conozca y si el comportamiento se reproduce. Antes de trasladar una propuesta a la ría, verificar que resuelve un problema observado en nuestra propia partida.
 
 Estos ensayos son de entretenimiento. Las cartas del juego y los ejercicios de maniobra no sirven para gobernar una embarcación real. El estudio se limita a funciones descritas públicamente. El diseño visual, los modelos, el código, las misiones y los recursos de la ría deben ser propios o tener permiso de uso documentado.
+
+## Ejercicio de reconocimiento desde la boca de la ría
+
+Aplicación propia del aprendizaje por observación. Con el barco en pausa, mirar la isla central, estimar su demora, seleccionar Illa do Faro y abrir la carta. Comprobar si el rombo coincide con la isla prevista. Repetir con San Martiño manteniendo un destino distinto. Verificar que el piloto sigue el itinerario elegido y que la herramienta no confunde una referencia de tierra con una marca navegable. La demora óptica parte del puesto de gobierno y la de carta del centro del velero. Pueden diferir a corta distancia.

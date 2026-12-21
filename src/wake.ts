@@ -1,3 +1,4 @@
+import {foamTexture} from './spindrift'
 import * as T from 'three/webgpu'
 import {rad,type State} from './sim'
 
@@ -10,6 +11,8 @@ export function makeWake(scene:T.Scene){
   const geometry=new T.BufferGeometry()
   const pos=new T.Float32BufferAttribute(new Float32Array(count*12),3)
   const color=new T.Float32BufferAttribute(new Float32Array(count*16),4)
+  const uv=new T.Float32BufferAttribute(new Float32Array(count*8),2)
+  geometry.setAttribute('uv',uv)
   geometry.setAttribute('position',pos)
   geometry.setAttribute('color',color)
   const faces:number[]=[]
@@ -19,7 +22,7 @@ export function makeWake(scene:T.Scene){
   }
   geometry.setIndex(faces)
   const ribbon=new T.Mesh(geometry,new T.MeshBasicMaterial({
-    transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false
+    map:foamTexture(),transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false
   }))
   ribbon.frustumCulled=false
   scene.add(ribbon)
@@ -41,13 +44,14 @@ export function makeWake(scene:T.Scene){
       for(let j=0;j<4;j++){
         const sign=j<2?-1:1
         const scallop=Math.sin(p.time*5+sign*.8)+.28*Math.cos(age*9)
-        const width=1.04+age*.62+(j%2?1:-1)*(.14+.08*scallop+age*.069)
+        const width=1.04+age*(.32+.39*p.power)+(j%2?1:-1)*(.29+.095*scallop+age*.115)
         const u=p.x-sign*p.dz*width,v=p.z+sign*p.dx*width
         const index=i*4+j
         pos.setXYZ(index,u,(surface(u-cx,v-cz)??0)+.028,v)
-        color.setXYZW(index,.74,.93,.95,fade*(.36+scallop*.14)*(j%2?.46:1))
+        uv.setXY(index,j%2,p.time*.43+sign*.21)
+        color.setXYZW(index,.76,.91,.91,fade*(.67+scallop*.19)*(j%2?.72:1))
       }
     }
-    pos.needsUpdate=color.needsUpdate=true
+    uv.needsUpdate=pos.needsUpdate=color.needsUpdate=true
   }
 }

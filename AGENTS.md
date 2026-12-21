@@ -44,7 +44,7 @@ Conservar la referencia [Ubicación y trayecto](https://victorcordoba.com/inspir
 
 La [PR #5](https://github.com/victor-cordoba/rias-sailing/pull/5) comparte el piloto de [guide.ts](src/guide.ts) entre la travesía opcional, Node y el ensayo de Chrome. Se publicó en `c3d0939` con huella `000451006886`. Contrastar PR posteriores con producción antes de continuar. Conservar los pasos de 1/60 s y comprobar cada contacto, incluso al acelerar. Solo se acelera la travesía asistida. Al tomar la caña, recuperar el ritmo normal sin reiniciar el barco. Nunca conducir automáticamente hacia una marca arbitraria ni convertir la línea de la carta en una recomendación náutica.
 
-Revisar los tres grupos de Prueba de mar, incluidos los PNG de travesía y los controles en dist. El ensayo de Chrome muestrea el render y registra el paso de malla. No acredita una partida completa a velocidad normal, batimetría ni rendimiento en Safari.
+Revisar los cuatro grupos de Prueba de mar, incluidos los PNG de travesía y los controles en dist. El ensayo de Chrome muestrea el render y registra el paso de malla. No acredita una partida completa a velocidad normal, batimetría ni rendimiento en Safari.
 
 ## Bosques y relieve
 
@@ -52,8 +52,12 @@ El arbolado de Rodas y Rande usa el color de la ortofoto como indicio. No atribu
 
 ## Puertos y escala de Cangas
 
-La [PR #7](https://github.com/victor-cordoba/rias-sailing/pull/7) está publicada en `e9ed87a`. La [PR #8](https://github.com/victor-cordoba/rias-sailing/pull/8) está publicada en `8ec579d`. Comprobar la [PR #9](https://github.com/victor-cordoba/rias-sailing/pull/9) y el control de Hostinger posterior al retomar. El paseo de Vigo a Cangas y vuelta comparte simulación con San Simón. La pausa frente al dique conserva el reloj, la velocidad, la posición y la derrota. Probar en dist con [crossing.mjs](scripts/crossing.mjs) además de las otras tres suites. No convertir las referencias de prismáticos en marcas de navegación. La malla local de 8 m sustituye los triángulos de 32 m al acercarse. Preservar [height-field.ts](src/height-field.ts) como fuente de alturas compartida y verificar la continuidad en el borde de cada recorte.
+La [PR #7](https://github.com/victor-cordoba/rias-sailing/pull/7) está publicada en `e9ed87a`. La [PR #8](https://github.com/victor-cordoba/rias-sailing/pull/8) está publicada en `8ec579d`. La [PR #9](https://github.com/victor-cordoba/rias-sailing/pull/9) se publicó en `69f7c1e`. Comprobar la [PR #10](https://github.com/victor-cordoba/rias-sailing/pull/10) y el control de Hostinger posterior al retomar. El paseo de Vigo a Cangas y vuelta comparte simulación con San Simón. La pausa frente al dique conserva el reloj, la velocidad, la posición y la derrota. Probar en dist con [crossing.mjs](scripts/crossing.mjs) además de las otras tres suites. No convertir las referencias de prismáticos en marcas de navegación. La malla local de 8 m sustituye los triángulos de 32 m al acercarse. Preservar [height-field.ts](src/height-field.ts) como fuente de alturas compartida y verificar la continuidad en el borde de cada recorte.
 
 En Rande, preservar la prueba transversal del vano, las dos bases y las 49 bateas. El grupo de vegetación puede estar sobre los triángulos de 8 o 32 m de la misma tesela. No comprobar el gálibo con las alturas simuladas del tablero. Los accesos a tierra requieren contrastar la rasante con documentación de obra. Al modificar la carta, comprobar el encuadre de 736 × 414 en la escala de Cangas.
 
 Para Cíes usar [el generador](scripts/geo/cies.py) con --work y los originales verificados. Comparar las huellas con [cies.json](public/geodata/cies.json) antes de reemplazar mallas o texturas. Las franjas de agua coloreada son ilustrativas. Preservar la llegada a Rodas a 8 m y comprobar los tres perfiles desde la boca.
+
+## Referencias de costa
+
+La tesela 1-4 de 0.5.3 se genera con [rodas.py](scripts/geo/rodas.py) después de cies.py, en el mismo directorio temporal. Preservar la relación entre los dos manifiestos de origen, la malla MDT05 y las coordenadas en metros. Validar las UV tanto al llegar el mapa como al aproximarse después. No interpretar la imagen de una roca sumergida como una sonda. El Peirao de Rodas usa el mismo eje para prismáticos, puerto y colisiones. La línea ámbar de la carta solo indica hacia dónde queda una referencia. Conservar marca, destino, derrota y piloto al mirar y cerrar.

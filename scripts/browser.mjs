@@ -46,6 +46,8 @@ async function check(width, height, built = false) {
             const n=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
             return n&&Number(n[1])>=a&&Number(n[1])<=b
           },[a,b])
+          if(value==='16')await ui('behind-land').waitFor({state:'visible'})
+          else assert.equal(await ui('behind-land').isVisible(),false)
           await capture(subject)
         }
         await ui('glass').click()
@@ -124,7 +126,7 @@ async function check(width, height, built = false) {
     await ui('chart-plus').click()
     await ui('chart-close').click()
     if(width===1194){
-      for(const i of [1,2,3,4,5]){
+      for(const i of [1,2,3,4,6,5]){
         await page.locator('summary').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
@@ -133,6 +135,15 @@ async function check(width, height, built = false) {
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
         await capture('zona-'+i)
         if([2,3,5].includes(i))await throughLens('lente-'+i)
+        if(i===6){
+          await ui('glass').click()
+          await ui('landmark').selectOption('16')
+          await page.waitForFunction(()=>/Demora 0[56]\d°/.test(document.getElementById('bearing').textContent))
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+          assert.equal(await ui('behind-land').isVisible(),false)
+          await capture('faro-oeste')
+          await ui('glass').click()
+        }
         if(i===2){
           await ui('pause').click()
           await ui('glass').click()

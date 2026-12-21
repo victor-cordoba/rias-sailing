@@ -76,7 +76,7 @@ export async function makeScene(){
   const ripples=rippleTexture()
   sea.material.normalMap=ripples
   sea.material.normalScale.set(.43,.43)
-  sea.material.roughness=.24
+  sea.material.roughness=.29
   for(let i=0;i<pos.count;i++)water.attributes.uv.setXY(i,pos.getX(i)/14,-pos.getZ(i)/14)
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)

@@ -12,7 +12,8 @@ export const starts=[
   {name:'Puente de Rande',x:4953,z:-5000,look:95},
   {name:'Cíes · Rodas',x:-14016,z:2368,look:280},
   {name:'San Simón',x:7296,z:-6912,look:218},
-  {name:'Boca de la ría',x:-5850,z:1080,look:262}
+  {name:'Boca de la ría',x:-5850,z:1080,look:262},
+  {name:'Atlántico · Faro de Cíes',x:-16200,z:3840,look:59}
 ]
 
 // Three overlapping discs approximate an 8 m hull. Movement during a fixed

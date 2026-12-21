@@ -1,5 +1,5 @@
 import './instruments.css'
-import {landmarks} from './landmarks'
+import {landmarks,behindLand} from './landmarks'
 import {crossing,createGuide,islands,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,impact,starts} from './navigation'
@@ -43,12 +43,19 @@ async function launch(){
   const glass=get('glass'),lensBearing=get('bearing')
   const marks=document.querySelector<HTMLSelectElement>('#landmark')!
   for(const [i,p] of landmarks.entries())marks.add(new Option(p.name,String(i)))
-  marks.onchange=()=>aim(marks.value===''?undefined:landmarks[+marks.value])
-  canvas.addEventListener('freeview',()=>{marks.value=''})
+  const obstruction=get('behind-land')
+  let lastSight=-500
+  marks.onchange=()=>{
+    obstruction.hidden=true
+    lastSight=-500
+    aim(marks.value===''?undefined:landmarks[+marks.value])
+  }
+  canvas.addEventListener('freeview',()=>{marks.value='';obstruction.hidden=true})
   let magnified=false,inspecting=false
   function magnify(value:boolean){
     if(value&&inspecting)inspection(false)
     marks.value=''
+    obstruction.hidden=true
     aim()
     magnified=value
     glass.setAttribute('aria-pressed',String(value))
@@ -278,6 +285,11 @@ async function launch(){
     if(cruise)ferry(s.time)
     const {score}=mission
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified)
+    if(magnified&&marks.value!==''&&now-lastSight>=480){
+      const target=landmarks[+marks.value]
+      obstruction.hidden=!behindLand({x:s.x,z:s.z,y:2.1},target,land)
+      lastSight=now
+    }
     if(now-lastUi>100){
       if(guide)get('tiller').value=String(Math.round(c.tiller*100))
       if(auto()){get('sheet').value=String(c.sheet);sync()}
