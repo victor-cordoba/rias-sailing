@@ -1,0 +1,7 @@
+{
+  "name":"rias-sailing","version":"0.1.0","private":true,"type":"module",
+  "scripts":{"dev":"vite --host 127.0.0.1 --port 5173 --strictPort","test":"node --experimental-strip-types --test tests/*.test.mjs","build":"tsc --noEmit && vite build","check":"npm test && npm run build"},
+  "engines":{"node":">=22.13.0"},
+  "dependencies":{"three":"0.180.0"},
+  "devDependencies":{"@types/three":"^0.180.0","typescript":"~5.9.3","vite":"^7.3.0"}
+}

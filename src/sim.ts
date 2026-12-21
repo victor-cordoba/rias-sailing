@@ -1,0 +1,36 @@
+// x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
+export const rad = Math.PI/180, knot = 1852/3600
+export const wrap = (a:number) => (a%360+360)%360
+export const signed = (a:number) => wrap(a+180)-180
+export const start = () => ({x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0})
+export type State = ReturnType<typeof start>
+export type Input = {wind:number,from:number,tiller:number,sheet:number}
+export const defaults = ():Input => ({wind:12,from:15,tiller:0,sheet:33})
+export function apparent(s:State,c:Input){
+  const angle = signed(c.from-s.heading)*rad
+  const forward = c.wind*knot*Math.cos(angle)+s.speed
+  const side = c.wind*knot*Math.sin(angle)
+  return {angle:Math.atan2(side,forward)/rad, speed:Math.hypot(forward,side)}
+}
+const ease = (a:number,b:number,dt:number,tau:number)=>a+(b-a)*(1-Math.exp(-dt/tau))
+export function step(s:State,c:Input,dt:number){
+  const aw = apparent(s,c)
+  const twa = Math.abs(signed(c.from-s.heading))
+  const awa = Math.abs(aw.angle)
+  // Toy polar and trim loss, to be replaced with calibrated foil forces.
+  const drive = Math.min(1,Math.max(0,(twa-34)/19))
+  const trim = Math.exp(-(((c.sheet-awa*.48)/31)**2))
+  const target = knot*Math.min(8,c.wind*(.36+.19*Math.sin(twa*rad)))*drive*trim
+  s.speed=ease(s.speed,target,dt,5)
+  s.yaw=ease(s.yaw,-c.tiller*Math.min(24,s.speed*6),dt,.48)
+  s.heading=wrap(s.heading+s.yaw*dt)
+  s.heel=ease(s.heel,-Math.sin(aw.angle)*drive*trim*Math.min(28,aw.speed**2*.29),dt,1.2)
+  const side = Math.abs(aw.angle)>178 ? Math.sign(s.boom) : -Math.sign(aw.angle)
+  s.boom=ease(s.boom,side*Math.min(c.sheet,awa),dt,.5)
+  s.x+=Math.sin(s.heading*rad)*s.speed*dt
+  s.z-=Math.cos(s.heading*rad)*s.speed*dt
+  s.time+=dt
+}
+export const wave = (x:number,z:number,t:number) =>
+  .19*Math.sin(x*.43+z*.28+t*2.24)+.09*Math.sin(x*.24-z*.94-t*3.1)
+  +.046*Math.sin(x*1.7+z*.84+t*4.3)+.018*Math.sin(x*3.4-z*2.6-t*6.4)
