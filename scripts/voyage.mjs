@@ -113,6 +113,7 @@ try{
     if(state.name){
       if(['vano','rodas'].includes(state.name))assert.ok(state.woods>100,'Falta vegetación en '+state.name)
       if(state.name==='vano')assert.equal(state.randeStep,8,'Falta la malla local en el vano')
+      if(state.name==='rodas')assert.equal(state.detail.step,8,'Falta el relieve fino en Rodas')
       if(state.name==='vigo'){
         assert.equal(state.woods,0,'No enviar copas de Rodas ni Rande desde Vigo')
         assert.equal(state.vigoStep,8,'Falta la malla local del Náutico')

@@ -81,7 +81,7 @@ export async function makeScene(){
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)
   sea.material.vertexColors=true
-  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x147370)
+  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x23867e)
   const wake=makeWake(scene)
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
@@ -214,7 +214,7 @@ export async function makeScene(){
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
     wake(s,cx,cz,surfaceY)
-    shore(s.x,s.z,s.time,cx,cz,surfaceY)
+    shore.animate(s.x,s.z,s.time,cx,cz,surfaceY)
     const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
     marker.visible=buoyY!==undefined
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
@@ -261,9 +261,7 @@ export async function makeScene(){
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect)camera.rotateX(pitch)
-    // Aesthetic nearshore colour at Rodas only, not a depth estimate.
-    const rod=Math.min(1,Math.max(0,1-Math.hypot((s.x+14300)/940,(s.z-2230)/1250)))
-    waterBase.copy(deep).lerp(rodas,rod)
+    const nearRodas=Math.abs(cx+14300)<3600&&Math.abs(cz-2368)<3600
     const range=Math.hypot(cx-rande.x,cz-rande.z)
     const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
@@ -274,6 +272,11 @@ export async function makeScene(){
       const cosine=Math.min(1,Math.abs(eye.dot(normal)))
       const fresnel=.02+.98*(1-cosine)**5
       const warmth=Math.max(0,eye.reflect(normal).dot(sun))**32
+      waterBase.copy(deep)
+      if(nearRodas){
+        const mix=shore.tint(cx+pos.getX(i),cz+pos.getZ(i))
+        if(mix)waterBase.lerp(rodas,mix)
+      }
       color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
       const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z
       if(beach.mesh.visible){

@@ -1,6 +1,7 @@
+import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
 
-// Rodas: the coastline is queried on the same 32 m grid
+// Rodas: the coastline is queried on the same 8 m grid
 // as the hull. The extent of the sandy reach was estimated from PNOA 1-4.
 // No part of the wave wash is used as a depth or a tide observation.
 export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
@@ -62,8 +63,8 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   strip(sand,tones,faces,true)
   const wash=strip(foam,alpha,sheets,false)
 
-  return (x:number,z:number,time:number,cx:number,cz:number,
-    surface:(x:number,z:number)=>number|undefined)=>{
+  function animate(x:number,z:number,time:number,cx:number,cz:number,
+    surface:(x:number,z:number)=>number|undefined){
     const distance=Math.hypot(x+14300,z-2400)
     island.visible=distance<4700
     if(!island.visible)return
@@ -77,4 +78,5 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     }
     wash.needsUpdate=true
   }
+  return {animate,tint:sandWater(edges)}
 }
