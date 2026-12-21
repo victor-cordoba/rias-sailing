@@ -10,9 +10,9 @@ const data=await read('harbours')
 const {base,patches,height}=await coastField(await read('vigo'),data)
 
 test('La costa local coincide con los recortes del MDT05 revisados',()=>{
-  assert.equal(createHash('sha256').update(data).digest('hex'),'fe8bd919569e7e1e2a6fdb181199b7166a77c4c077ce2d8af6ce66fec723cbaa')
+  assert.equal(createHash('sha256').update(data).digest('hex'),'1def49ead584f9c13c2d1778a5546ecc1904201349ce13b02545038f60d3a38a')
   assert.deepEqual(patches.map(p=>[p.x0,p.z0,p.width,p.rows,p.step]),
-    [[-1152,-896,401,257,8],[-5248,-2304,289,145,8]])
+    [[-1152,-896,401,257,8],[-5248,-2304,289,145,8],[4320,-6176,289,329,8]])
   assert.ok(Number.isNaN(height(-26000,0)))
   for(const {x,z,name} of starts)assert.equal(height(x,z),0,name)
 })
@@ -51,4 +51,21 @@ test('La silueta de costa y edificios responde a la dirección del reflejo',()=>
   assert.equal(profile.cover({x:0,y:.5,z:-.866},0,-20),0)
   profile.update(600,0)
   assert.equal(profile.cover({x:0,y:.07,z:-.9975},0,-20),0)
+})
+
+import {approach,roadDistance} from '../src/approach.ts'
+import {rande} from '../src/navigation.ts'
+test('Rande · los accesos siguen el corredor PNOA por encima del terreno y mantienen el vano',()=>{
+  const a=rande.bearing*Math.PI/180,sa=Math.sin(a),ca=Math.cos(a)
+  for(const sign of [-1,1]){
+    for(let s=0;s<=779;s++){
+      for(const v of [-21,-18,-10,0,10,18,21]){
+        const q=approach(s*sign,v)
+        assert.ok(Math.abs(roadDistance(q.x,q.z)-Math.abs(v))<1e-6)
+        if(s<=347)assert.ok(q.x===s*sign&&q.z===v&&q.rise===0)
+        const x=rande.x+sa*q.x+ca*q.z,z=rande.z-ca*q.x+sa*q.z
+        assert.ok(height(x,z)<48.4+q.rise,'Ladera sobre el firme en '+[s*sign,v])
+      }
+    }
+  }
 })

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {stands} from '../src/woodlots.ts'
+import {roadDistance} from '../src/approach.ts'
 import {rande} from '../src/navigation.ts'
 
 const sector=[-14600,2000,-14400,2300]
@@ -28,5 +29,10 @@ test('Rande · franja despejada con la orientación del tablero',()=>{
   const p=stands([x-175,z-500,x+175,z+500],false,hill,dark)
   assert.ok(p.length>180)
   const yaw=bearing*Math.PI/180
-  for(const t of p)assert.ok(Math.abs((t.x-x)*Math.cos(yaw)+(t.z-z)*Math.sin(yaw))>36)
+  for(const t of p){
+    const u=(t.x-x)*Math.sin(yaw)-(t.z-z)*Math.cos(yaw)
+    const v=(t.x-x)*Math.cos(yaw)+(t.z-z)*Math.sin(yaw)
+    assert.ok(roadDistance(u,v)>=37)
+    if(Math.abs(u)<=347)assert.ok(Math.abs(v)>=37)
+  }
 })

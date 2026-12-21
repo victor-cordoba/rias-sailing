@@ -42,3 +42,7 @@ Las bateas de Rande y la plataforma de Domaio son modelos originales de flotador
 ### Frentes de puerto y prismáticos
 
 Muelle y tres pantalanes de Vigo, nuevos cuerpos del club y A Laxe, explanada de Cangas, naves, balcones y arena de Rodeira recreados para el juego. Aproximaciones basadas en las referencias ya citadas en [QA](VISUAL_QA.md) y los [nuevos recortes](GEODATA.md). Los prismáticos centran posiciones de la maqueta. Los reflejos aproximan el perfil angular del MDT y el volumen de los edificios sin incorporar fotos externas ni realizar una segunda pasada de renderizado.
+
+### Estrecho de Rande
+
+El recorte de relieve procede del mismo MDT05. La geometría del pantalán y de los barrios es original. Las fotos de Commons se consultaron para comparar formas y materiales. La [galería de 0.5.0](docs/revisiones/0.5.0/) contiene solo capturas del propio proyecto.

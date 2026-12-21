@@ -38,7 +38,27 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
   g.setAttribute('uv',new T.BufferAttribute(uv,2))
   g.setIndex(triangles)
   g.computeVertexNormals()
-  const mesh=new T.Mesh(g,material)
+  // Use elevation to grade the darker wet edge of Rande and reduce the
+  // white fringe from coarse coastal pixels. Preserve the atlas elsewhere.
+  const surface=material.clone()
+  if(p.x0===4320){
+    const tones=new Float32Array(p.surface.length*3)
+    const normals=g.getAttribute('normal')
+    for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
+      const k=i+p.width*j
+      const fade=T.MathUtils.smoothstep(p.step*Math.min(i,j,p.width-i-1,p.rows-j-1),0,64)
+      const dry=T.MathUtils.smoothstep(p.surface[k],-.6,6.5)
+      const inland=T.MathUtils.smoothstep(p.surface[k],8,80)
+      const slope=1-Math.min(1,Math.max(0,normals.getY(k)))
+      const shade=(.28+.42*dry+.24*inland)*(1-.36*slope)
+      tones[3*k]=1+(shade*.92-1)*fade
+      tones[3*k+1]=1+(shade-1)*fade
+      tones[3*k+2]=1+(shade*.83-1)*fade
+    }
+    g.setAttribute('color',new T.BufferAttribute(tones,3))
+    surface.vertexColors=true
+  }
+  const mesh=new T.Mesh(g,surface)
   mesh.name='MDT05 · '+p.x0+' '+p.z0+' · 8 m'
   return mesh
 }
@@ -156,7 +176,7 @@ export async function loadTerrain(scene:T.Scene) {
         map.offset.set(-col/span,1-(rows-1-row)/span)
         tileMaterial=new T.MeshStandardMaterial({map,roughness:1})
         for(const mesh of groups.values())mesh.material=tileMaterial
-        if(fine)fine.material=tileMaterial
+        if(fine){fine.material.map=map;fine.material.needsUpdate=true}
         loaded++
       },undefined,()=>console.warn('Se conserva el mosaico base en '+name))
     }

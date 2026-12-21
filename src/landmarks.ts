@@ -1,3 +1,4 @@
+import {bridgePoint} from './rafts.ts'
 import {rande} from './navigation.ts'
 import {rad,wrap} from './sim.ts'
 
@@ -12,7 +13,9 @@ export const landmarks=[
   {name:'Lonja de Cangas',x:-4780,z:-1408,y:9},
   {name:'Rodeira',x:-3770,z:-2065,y:2},
   {name:'Puente de Rande',x:rande.x,z:rande.z,y:49},
-  {name:'Playa de Rodas',x:-14300,z:2368,y:3}
+  {name:'Playa de Rodas',x:-14300,z:2368,y:3},
+  {name:'Domaio',...bridgePoint(232,382),y:8},
+  {name:'Pantalán de Rande',...bridgePoint(578,451),y:9}
 ]
 export type Landmark=typeof landmarks[number]
 
