@@ -240,7 +240,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   // A Laxe. Repeated glazing mullions, roof pergola and elevated access.
   waterfront.quay(-31,197,169,42,4.14)
   station(0x948d7d,-31,11.04,197,154,13.47,41)
-  station(0x587687,-31,14.2,176.26,154,7.82,.98)
+  station(0x2c464f,-31,14.2,176.26,154,7.82,.98)
   station(0x697476,-31,18.37,197,157,1.09,43)
   for(let x=-105;x<=46;x+=4.5)station(0xbcc1ba,x,14.2,175.44,.34,8.58,1.11)
   for(let i=0;i<15;i++)station(steel,-84+i*8,19.53,198,1.67,1.42,29)
@@ -256,6 +256,36 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   }
   for(let z=63;z<173;z+=26)station(granite,axis,7.68,z,2.42,6.96,2.55)
 
+  // A Laxe's recessed glass, stepped rooftop and walkway towards the old town.
+  for(let i=0;i<5;i++)station(0x2a3b41,-31,10.44+i*1.73,175.13,154,.22,.36)
+  station(0x304448,-58,20.8,191,31,5.1,21)
+  station(0x425f60,25,20.9,190,13,6.5,18)
+  for(let i=0;i<9;i++)station(0x325355,19+i*1.5,23.9+i*.44,190,1.51,.8+i*.88,18.1)
+  station(0x374f58,-72,13.7,252,6,1.22,72)
+  for(const s of [-1,1])station(0x485659,-72+s*2.9,15.1,252,.29,2.4,72)
+  for(const z of [229,250,273])station(granite,-72,8.74,z,1.67,9.3,2.1)
+
+  // Four mooring dolphins and the narrow access walkway beyond the quay.
+  // The same dimensions feed the obstacle layer. PNOA crop in GEODATA.md.
+  const extension=area(180,96,Math.atan2(87,112))
+  extension.put(0x697475,71,3.8,0,142,.62,1.79)
+  extension.solid(71,0,142,1.8)
+  for(const z of [-.8,.8]){
+    extension.put(white,71,5.08,z,142,.086,.08)
+    for(let x=0;x<142;x+=4)extension.put(white,x,4.55,z,.098,1.1,.098)
+  }
+  for(const x of [0,47,94,141]){
+    extension.solid(x,0,6.4,6.4)
+    extension.put(0x454a45,x,.4,0,5.4,6.6,5.4)
+    extension.put(0xc4bcaa,x,3.62,0,6.4,1.14,6.4)
+    extension.put(0x343a3c,x,1.69,-3,3.86,4.02,.75)
+    extension.put(0xbd8633,x,4.57,-1.92,.9,.77,.92)
+    for(const z of [-2.88,2.88])extension.put(white,x,5.15,z,6.41,.11,.11)
+  }
+  // Three inner pontoons west of the club, fitted independently of the east marina.
+  pontoon(127,332,.70,68,6.4)
+  pontoon(163,317,.70,68,6.4)
+  pontoon(195,293,.61,64,6.4)
   // The Náutico is open to the west. The eastern end joins the quay.
   breakwater(367,129,618,226,false)
   const head=area(367,129,0)
@@ -284,6 +314,25 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   club.put(steel,0,23.29,0,5.48,.2,.2)
   for(const s of [-1,1])club.beam(steel,[0,25,0],[s*8,16.4,0],.086)
 
+  // Promenade, canopies, balcony rails and the two wings of the clubhouse.
+  for(const s of [-1,1]){
+    club.put(0xe2decd,s*38,6.17,4,16,4.13,19)
+    club.put(0x244453,s*38,6.35,-5.66,14.5,2.26,.5)
+    club.put(white,s*38,8.46,4,17.65,.48,21.3)
+    for(let i=0;i<10;i++)club.put(white,s*(30.8+1.58*i),9.21,1,.27,.29,13)
+    for(let i=0;i<9;i++){
+      club.put(steel,s*(5+i*5.7),5.06,-25,.16,2.3,.16)
+      club.put(white,s*(5+i*5.7),6.33,-25,.58,.32,.58)
+    }
+  }
+  for(let i=-5;i<=5;i++){
+    club.put(0x344953,i*5.2,7.21,-11.2,4.8,1.6,.56)
+    club.put(0xefdfb8,i*5.2,8.02,-11.88,4.87,.22,2)
+  }
+  for(const y of [8.08,12.08]){
+    for(let i=-10;i<=10;i++)club.put(steel,i*2.42,y+.64,-13.04,.071,1.18,.07)
+    club.put(white,0,y+.66,-13.04,49,.11,.09)
+  }
   function crane(x:number,z:number,a:number,scale:number,offset=0){
     const {put,beam}=area(x,z,a)
     const s=scale
@@ -378,6 +427,42 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
   pontoon(-4694,-1680,-Math.PI/2-.098,168,6.3)
   for(let i=0;i<6;i++)pontoon(-4673+i*30,-1821,-.165,84-i*3,6.2)
 
+  // Western apron at Cangas. Two parallel sheds on the white footprint.
+  const fish=area(-4780,-1408,-.2)
+  fish.quay(0,0,106,132,3.5)
+  for(const u of [-24,11]){
+    fish.put(0xd6d4c8,u,8.08,0,33,9.23,84)
+    for(const side of [-1,1]){
+      const q=fish.at(u+8.35*side,0)
+      pose.position.set(q.x,14.1,q.z)
+      pose.rotation.set(0,-.2,-side*.18,'YXZ')
+      pose.scale.set(17.5,.53,86)
+      add('box',0xede9df)
+      for(let n=-1;n<=1;n++)fish.put(0x415862,u+n*9,7.12,side*42.06,6.78,6.94,.64)
+    }
+    for(let n=-5;n<=5;n++){
+      fish.put(0x58707a,u+16.56,10.37,n*7.33,.44,2.17,5.71)
+      fish.put(white,u+16.85,8.21,n*7.33-3.64,.76,9,.77)
+    }
+  }
+  for(let j=-4;j<=4;j++)fish.put(0x333d3c,53.16,1.78,j*13,1.29,3.73,2)
+  // A row of narrow façades along the promenade behind the marina. Heights,
+  // individual balconies and roof colours are illustrative.
+  const street=area(-4788,-1788,-.129)
+  const tones=[0xf1e4cf,0xfff8e6,0xead3b7,0xd6e1dd,0xc0b8ad,0xe0c6b9,0xebb794]
+  for(let i=0;i<34;i++){
+    const z=-244+i*14.6,at=street.at(0,z)
+    const h=height(at.x,at.z)
+    if(!(h>1&&h<32))continue
+    const floor=h-2,top=floor+3.17*(3+(i*7%5))
+    street.put(tones[(i*5+Math.floor(i/6))%tones.length],0,(floor+top)*.5,z,16,top-floor,14.34,'house')
+    street.put(clay[i%3],0,top+.17,z,17,.52,14.53)
+    for(let y=floor+5;y<top-1;y+=3.17){
+      street.put(i%3?white:stone,8.64,y,z,1.49,.28,10.65)
+      street.put(0x46616a,9.33,y+.71,z,.09,.85,10.61)
+    }
+  }
+
   // Domaio. Outer corner positions from 6-2.webp, 4 metres per pixel.
   // Keep the seaward face aligned with the edge of the apron.
   const apron=area(4794,-5156,Math.PI+.08)
@@ -430,16 +515,23 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number):void
       const xx=x+rnd()*7,zz=z+rnd()*7
       const q=at(xx,zz),ground=height(q.x,q.z)
       if(!(ground>3 && ground<(dense?195:138)))continue
+      if(q.z>-2060&&q.z<-1512&&Math.abs(q.x+4788+.13*(q.z+1788))<24)continue
+      if(q.x>-4110&&q.x<-3130&&q.z>-2220&&ground<7)continue
       if(Math.hypot(q.x-108,q.z-1284)<208)continue
       if(q.x>-240&&q.x<650&&q.z<510&&q.z>0)continue
       if(q.x>1400&&q.x<1650&&q.z<110&&q.z>-780)continue
       const w=dense?21+rnd()*11:12+rnd()*8
       const depth=dense?18+rnd()*11:11+rnd()*5
-      const floors=dense?5+Math.floor(rnd()*6):2+Math.floor(rnd()*3)
+      const low=q.x<220&&q.x>-630&&q.z<910
+      const floors=dense?(low?3+Math.floor(rnd()*4):4+Math.floor(rnd()*7)):2+Math.floor(rnd()*3)
       const h=floors*3.05
       const base=Math.max(1,ground-.19*h)
       put(pick(walls),xx,base+h/2,zz,w,h,depth,dense?'facade':'house')
       put(dense&&rnd()>.45?stone:pick(clay),xx,base+h+.38,zz,w+.6,.8,depth+.6)
+      if(dense&&rnd()<.21){
+        put(0x3e4e4b,xx+w*.39,base+h*.51,zz-depth*.5,1.45,h,.4)
+        for(let m=1;m<floors;m++)put(trim,xx,base+3.05*m,zz-depth*.5,w+.42,.36,1.91)
+      }
       if(dense && rnd()<.67)put(stone,xx,base+h+2,zz,8,3,7)
     }
   }

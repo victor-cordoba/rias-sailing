@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {buildFerry} from '../../src/ferry.ts'
-import {gunzipSync} from 'node:zlib'
+import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {contact,starts} from '../../src/navigation.ts'
 import {departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
@@ -13,35 +13,12 @@ import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
 
 const data=await readFile(new URL('../../src/vigo.b64',import.meta.url),'utf8')
-const raw=gunzipSync(Buffer.from(data,'base64'))
-const w=raw.readUInt16LE(4), h=raw.readUInt16LE(6)
-const x0=raw.readInt32LE(8), z0=raw.readInt32LE(12)
-const step=raw.readUInt32LE(16), count=w*h
-assert.equal(raw.toString('ascii',0,4),'VIG1','Se esperaba VIG1')
-assert.equal(step,32)
-assert.equal(raw.length,20+2*count)
-const land=new Float32Array(count)
-for(let i=0;i<count;i++){
-  const v=raw[20+i]|(raw[20+count+i]<<8)
-  land[i]=(i%w?land[i-1]:0)+((v>>>1)^-(v&1))
-  assert.ok(land[i]>=0 && land[i]<2000,'Altura no válida')
-}
+const sectors=await readFile(new URL('../../src/harbours.b64',import.meta.url),'utf8')
+const {height,base,patches}=await coastField(data,sectors)
+const {width:w,rows:h,x0,z0,land,step}=base
+const count=w*h
 const col=x=>(x-x0)/step, row=z=>(z-z0)/step
 const nearest=({x,z})=>Math.round(col(x))+w*Math.round(row(z))
-
-// Match terrain.ts. The negative skirt is only for shoreline interpolation.
-const mesh=land.slice()
-for(let i=0;i<count;i++){
-  if(!land[i])mesh[i]=-Math.max(2,land[i-w]||0,land[i+w]||0,land[i-1]||0,land[i+1]||0)
-}
-function height(x,z){
-  const a=col(x), b=row(z)
-  if(a<0||b<0||a>w-1||b>h-1)return NaN
-  const i=Math.min(Math.floor(a),w-2),j=Math.min(Math.floor(b),h-2)
-  const k=i+j*w,u=a-i,v=b-j
-  return Math.max(0,u+v<=1 ? mesh[k]*(1-u-v)+mesh[k+1]*u+mesh[k+w]*v
-    : mesh[k+w+1]*(u+v-1)+mesh[k+w]*(1-u)+mesh[k+1]*(1-v))
-}
 
 const scene=new T.Scene()
 // The only browser dependency of buildPort is its procedural window atlas.
@@ -77,6 +54,14 @@ for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){
   const k=j*w+i
   if(!land[k]&&!land[k-1]&&!land[k+1]&&!land[k-w]&&!land[k+w]&&
     !land[k-w-1]&&!land[k-w+1]&&!land[k+w-1]&&!land[k+w+1])clear[k]=1
+}
+// Include dry fine vertices in the clearance ring of the coarse graph.
+for(const p of patches){
+  for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
+    if(p.surface[j*p.width+i]<=0)continue
+    const u=col(p.x0+i*p.step),v=row(p.z0+j*p.step)
+    for(let a=Math.ceil(u-1);a<=u+1;a++)for(let b=Math.ceil(v-1);b<=v+1;b++)clear[b*w+a]=0
+  }
 }
 // A waypoint can be up to half a cell diagonal away from its grid node.
 // Inflate every disc to protect that complete connector as well as each edge.

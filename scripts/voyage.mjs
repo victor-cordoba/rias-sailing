@@ -112,7 +112,10 @@ try{
     prev=state
     if(state.name){
       if(['vano','rodas'].includes(state.name))assert.ok(state.woods>100,'Falta vegetación en '+state.name)
-      if(state.name==='vigo')assert.equal(state.woods,0,'No enviar copas de Rodas ni Rande desde Vigo')
+      if(state.name==='vigo'){
+        assert.equal(state.woods,0,'No enviar copas de Rodas ni Rande desde Vigo')
+        assert.equal(state.vigoStep,8,'Falta la malla local del Náutico')
+      }
       names.push(state.name)
       await page.screenshot({path:'mar-paseo-'+state.name+'.png'})
     }
