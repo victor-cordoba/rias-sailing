@@ -12,6 +12,12 @@
 
 En la **prueba de mar 0.1** ya puedes llevar la caña, ajustar la mayor y cambiar el viento mientras navegas. El velero es genérico y la costa está simulada. La primera travesía geográfica que queremos recrear une Vigo con la playa de Rodas.
 
+## Escuela de vela
+
+**A la boya** arranca con una marca naranja a 100 m, 12° a estribor. Lleva la caña a babor algo menos de un segundo y suelta. Busca una marcación próxima a 0°. Pasar a menos de 15 m completa el ejercicio. Si sigues recto, fallarás por unos seis metros.
+
+Toca **Cambia de amura** para practicar la virada. Cada ejercicio empieza desde la misma salida. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la cámara exterior.
+
 ## Tu primera virada
 
 | Desde popa | A bordo |
@@ -21,14 +27,14 @@ En la **prueba de mar 0.1** ya puedes llevar la caña, ajustar la mayor y cambia
 
 *Capturas del prototipo 0.1. Toca una imagen para ampliarla.*
 
-Empiezas al **rumbo 285°**, con **12 nudos de viento del 015°**. Te entra por estribor. El desafío es conseguir que te entre por babor sin quedarte parado en mitad de la maniobra.
+Selecciona **Cambia de amura**. Empiezas al **rumbo 285°**, con **12 nudos de viento del 015°**. Te entra por estribor. El desafío es conseguir que te entre por babor sin quedarte parado en mitad de la maniobra.
 
 1. **Gana velocidad.** Deja la caña centrada seis segundos y observa cómo suben los nudos.
 2. **Lleva la caña a babor.** Arrástrala hasta el extremo izquierdo o mantén pulsada la flecha ←. La proa girará a la derecha. Mantén el giro mientras el rumbo cruza el norte y pasa por 015°.
 3. **Sal por la otra amura.** Suelta la caña al acercarte a 090°. Comprueba que el indicador de viento aparente ha cambiado de «Estr.» a «Bab.» y que la botavara ha cruzado.
 4. **Recupera velocidad.** Prueba distintas aperturas de la mayor sin cambiar de rumbo. ¿Con cuál consigues más nudos?
 
-Si pierdes toda la arrancada, abre **Viento y ajustes → Reiniciar**. En el muelle puedes contar que estabas comprobando la corriente.
+Si pierdes toda la arrancada, abre **↻**. En el muelle puedes contar que estabas comprobando la corriente.
 
 ## La travesía
 
@@ -58,12 +64,12 @@ Abre [el juego en local](http://127.0.0.1:5173). La versión actual funciona sin
 
 | Mando | Pantalla táctil o ratón | Teclado |
 | --- | --- | --- |
-| Caña | Arrastra y suelta para centrar | ← y → |
-| Mayor | Ajusta la apertura máxima de la botavara | ↑ y ↓ |
+| Caña | Gira la caña en arco y suelta para centrar | ← y → |
+| Mayor | Arrastra el cabo hacia abajo para cazar o hacia arriba para amollar. Los grados limitan la apertura y el porcentaje estima la carga | ↑ y ↓ |
 | Cámara | Alterna **A bordo** y **Exterior** | Tab y Enter sobre el botón |
 | Condiciones | Abre **Viento y ajustes** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
 
-Para gobernar con las flechas, deja el foco fuera de los deslizadores.
+Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.
 
 <details>
 <summary><strong>Probar en un iPad desde Codex Cloud</strong></summary>
@@ -85,7 +91,7 @@ El proyecto está preparado para compilar en Hostinger con Node 24 y `npm run bu
 | Aplicación | TypeScript y Vite. Interfaz HTML y CSS con controles táctiles. |
 | Gráficos | Three.js con WebGPU y respaldo WebGL 2. [Escena y cámaras](src/scene.ts). |
 | Navegación | [Modelo propio](src/sim.ts) a 60 pasos por segundo. Viento aparente vectorial, inercia, escora, respuesta del timón y una polar de prueba. |
-| Mar | La superficie y el movimiento del casco consultan la misma función de oleaje. |
+| Mar | La superficie, la boya y cinco puntos del casco consultan la misma función de oleaje. |
 | Controles | [Bucle de juego](src/main.ts) con simulación independiente del ritmo de dibujo. |
 | Pruebas | [Node Test Runner](tests/sim.test.mjs), comprobación de tipos y compilación de producción con `npm run check`. |
 

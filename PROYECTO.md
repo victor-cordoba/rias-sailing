@@ -12,6 +12,18 @@ Desde la bañera de un velero deportivo de ocho metros frente a la playa de Roda
 
 La versión 0.1 ya arranca, calcula el viento aparente y muestra un barco genérico, una polar inventada, una ola analítica compartida y un horizonte que sigue a la cámara. Los doce nudos iniciales vienen del 015° para arrancar al través. Todavía no hay geografía real, J/80 medido, física calibrada, red meteorológica, colisiones costeras, sonido ni fotorrealismo. Mantener visible qué se ha simulado. Es un juego, nunca una ayuda para navegar en el mar.
 
+## Progreso de la escuela de vela
+
+- [Reglas de los ejercicios](src/mission.ts) independientes de Three.js. El paso de la boya se mide por segmento. La virada exige arrancada, cruce por proa, pérdida de velocidad, cambio de banda de la botavara y la escora, y recuperación. Los umbrales son de juego. Al cambiar el viento manual se descarta la maniobra en curso.
+- Auditoría de 0.1. La escora pasaba grados a una función trigonométrica en radianes. Se corrige el signo y se introduce resistencia al meter caña. Se conserva la polar sintética. El porcentaje de carga de la escota es relativo y carece de calibración en newtons.
+- Escena. Una única altura en coordenadas de mundo alimenta la superficie, la boya y cinco muestras de flotación. El oleaje corto responde gradualmente a la intensidad del viento y conserva una dirección fija. Se aproxima el reflejo del cielo por vértice con Fresnel y se varía la bolsa de la vela con la carga. La boya y los mandos son geometría y CSS propios sin activos externos nuevos.
+- Siguiente prueba gráfica. Comparar el coste del cálculo de normales y color por vértice en CPU con una implementación TSL en ambos motores. Contrastar altura en cada punto del casco antes de añadir ondulación fina y espuma. Faltan orientación dinámica del oleaje, estela, atmósfera física y mediciones en Safari real.
+- Verificación. [Prueba de mar](.github/workflows/mar.yml) comprueba la PR en Node 24 y ejecuta [Chrome](scripts/browser.mjs) con WebGL 2 por software. Las capturas de cada ejecución se guardan como artefactos durante siete días. El servidor 5173 solo dura lo que dura la prueba. La publicación desde main depende de la conexión Git en hPanel.
+
+### Registro de validación
+
+[Prueba de mar 6](https://github.com/victor-cordoba/rias-sailing/actions/runs/50848152729) · Node 24, 15 pruebas, tipos, compilación y HTTP 5173 correctos. Chrome con SwiftShader completó la comprobación de mandos, pausa y cámaras en 390 × 844, 1194 × 834 y 1440 × 900. Huella de dist `08d5b76a7050`. Sin medición de FPS ni validación visual en hardware Apple.
+
 ## Orden de trabajo
 
 1. Consolidar la maniobra de práctica indicada en AGENTS.md. Usar la navegación a vela como actividad principal. Cámara desde la bañera y cámara exterior orbitable con horizonte estable. Controles para tocar, arrastrar y soltar mediante puntero, teclado y multitáctil. Pausar al ocultarse la pestaña. Instrumentos legibles al sol. Evitar que la cámara robe gestos al timón.
