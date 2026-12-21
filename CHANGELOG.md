@@ -6,6 +6,7 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 - Manchas de arbolado y matorral de Rodas y las laderas de Rande según relieve y color de PNOA. Recorte de ramas y claros en las copas.
 - Grupos vinculados al nivel de detalle del terreno para no plantar sobre una malla diferente a la visible.
+- 49 bateas localizadas en la ortofoto de Rande, explanada de Domaio y obstáculos compartidos entre la carta y la navegación. Nueva muestra de aproximación y contadores por imagen.
 
 ## 0.4.0 · Bajo el puente de Rande
 

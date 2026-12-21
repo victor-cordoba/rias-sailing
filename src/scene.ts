@@ -268,6 +268,9 @@ export async function makeScene(){
     }
     tint.needsUpdate=true
     bg.position.copy(camera.position)
+    // Our own RAF (and QA's manual draws) may make multiple renders
+    // between the renderer's animation ticks. Report only this view.
+    renderer.info.reset()
     renderer.render(scene,camera)
     return (angle/rad%360+360)%360
   }

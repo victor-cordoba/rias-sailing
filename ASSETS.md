@@ -36,3 +36,5 @@ Recreación propia con piezas instanciadas, distribución estimada en PNOA y [co
 ### Rodas y Rande
 
 Textura de ramas, troncos y matorral generada localmente en Canvas. Grupo de planos cruzados con recorte alfa, iluminación y color por instancia. La distribución usa los derivados PNOA citados en [FUENTES](public/FUENTES.txt). Sin descargas ni servicios nuevos. Comparación visual con [Rodas](https://commons.wikimedia.org/?curid=48695675) y las referencias del puente ya registradas.
+
+Las bateas de Rande y la plataforma de Domaio son modelos originales de flotadores, vigas, travesaños, defensas, muelle y nave. Ver [procedencia geométrica](GEODATA.md). Las miniaturas de [la galería](docs/revisiones/0.4.0/) son capturas propias del juego.

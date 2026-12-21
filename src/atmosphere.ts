@@ -1,3 +1,4 @@
+import {noise} from './noise'
 import * as T from 'three/webgpu'
 import {solarVector} from './solar'
 
@@ -8,19 +9,6 @@ const presets={
   mist:{utc:'2026-06-21T08:00:00Z',fog:.00038,cloud:.93},
   sunset:{utc:'2026-09-21T18:27:00Z',fog:.000069,cloud:.4}
 }
-function noise(x:number,y:number){
-  const i=Math.floor(x),j=Math.floor(y)
-  const ease=(v:number)=>v*v*(3-2*v)
-  const a=ease(x-i),b=ease(y-j)
-  function value(m:number,n:number){
-    let h=Math.imul(m,1442695041)^Math.imul(n,1013904223)
-    h=Math.imul(h^(h>>>16),0x45d9f3b)
-    return ((h^(h>>>16))>>>0)/4294967296
-  }
-  return ((1-a)*value(i,j)+a*value(i+1,j))*(1-b)
-    +((1-a)*value(i,j+1)+a*value(i+1,j+1))*b
-}
-
 export function atmosphere(scene:T.Scene){
   const bg=new T.Group(),sun=new T.Vector3()
   const light=new T.DirectionalLight(),ambient=new T.HemisphereLight(0xe0ecff,0x689ca8,1.76)
