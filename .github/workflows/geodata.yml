@@ -33,35 +33,23 @@ jobs:
           find "$root" -type f -printf '%s %P\n'
       - name: Revisar fuentes de Work y licencias públicas
         run: |
+          command -v pdftotext || sudo apt-get install -y poppler-utils
           cd "$WORK_ROOT/Ria-de-Vigo"
           sha256sum -c SHA256SUMS
           python3 probar-fuentes.py || echo "Revisar las consultas fallidas sin bloquear los derivados locales"
           curl --max-time 15 -fsS https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf -o "$RUNNER_TEMP/ign.pdf" && pdftotext "$RUNNER_TEMP/ign.pdf" - | head -n 95 || true
       - name: Fuentes para la comparativa
         run: python3 scripts/geo/research.py
-      - name: Inspeccionar ortofotos, vistas y muestras MDT
+      - name: Revisión de encuadre de las orillas
         run: |
-          python3 -m pip install rasterio pillow numpy
+          python3 -m pip install pillow
           python3 - <<'PY'
-          import base64,io,os,rasterio,struct,json
-          from pathlib import Path
           from PIL import Image
-          from rasterio.warp import transform
-          p=Path(os.environ['WORK_ROOT'])/'Ria-de-Vigo'
-          print('ORIGEN',transform('EPSG:4326','EPSG:25829',[-8.728],[42.244]))
-          for name in ['ria','vigo-cangas-rande']:
-              with rasterio.open(p/(name+'.tif')) as f:
-                  print('TIFF',name, f.width,f.height,f.transform,f.crs,f.nodata, f.bounds, f.read(1).min(),f.read(1).max())
-              print('JGW',(p/(name+'.jgw')).read_text())
-              image=Image.open(p/(name+'.jpg'))
-              image.load()
-              print('JPEG',name,image.size)
-              image.thumbnail((850,700))
+          import os,io,base64
+          im=Image.open(os.environ['WORK_ROOT']+'/Ria-de-Vigo/vigo-cangas-rande.jpg')
+          for n,box in [('puente',(2575,100,3475,1000)),('vigo',(1280,1480,2130,2130)),('cangas',(170,970,1050,1580))]:
               dest=io.BytesIO()
-              image.save(dest,'JPEG',quality=80)
-              data=base64.b64encode(dest.getvalue()).decode()
-              for i in range(0,len(data),1500):print('MAPA',name,data[i:i+1500])
-              blob=(p/(name+'.glb')).read_bytes()
-              doc=json.loads(blob[20:20+struct.unpack_from('<I',blob,12)[0]])
-              print('GLB',name,json.dumps(doc)[:3800])
+              im.crop(box).save(dest,'JPEG',quality=85)
+              s=base64.b64encode(dest.getvalue()).decode()
+              for i in range(0,len(s),1500):print('SECTOR',n,s[i:i+1500])
           PY

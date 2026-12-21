@@ -1,0 +1,39 @@
+# Hoja de ruta · Conquista las Rías Baixas
+
+La prioridad es reconocer y navegar toda la ría de Vigo. Cada etapa conserva la escuela de vela, las partidas libres y los controles táctiles. Se publica un avance jugable por PR cuando supera los controles de AGENTS.md. Las tareas futuras de esta página no indican funciones disponibles.
+
+## 1 · Vigo, Cangas, Rande y horizonte de las Cíes
+
+- Refinar el primer relieve real. Contrastar los dos modelos Work, MDE, ortofotos y georreferencias. Preferir la costa validada más detallada con licencia suficiente. Conservar áreas externas y alinear niveles, coordenadas y bordes de las mallas.
+- Vigo desde el mar. Identificar Náutico, marina, estación marítima, Trasatlánticos, A Laxe, pesquero, astilleros, Guixar y O Castro. Ajustar edificios con huellas y alturas contrastadas. Completar Cangas, Rodeira, Moaña y Domaio, vegetación, bateas y tráfico de pasajeros.
+- Medir apoyos, rasante, anchura, tirantes y ampliación de Rande. Incorporar sombras, iluminación nocturna y reflejo legible. Revisar obstrucciones al mirar hacia Cíes según posición y visibilidad. No mover las islas para forzar su aparición.
+- **Aceptación**. Repetir encuadres desde el agua con coordenadas y campo de visión anotados. Contrastar con fotos y puntos de control independientes, informar errores horizontales y verticales. Navegar del Náutico a Cangas y cruzar Rande por el vano central sin cortes ni atravesar sólidos.
+
+## 2 · Ría continua
+
+- Ampliar detalle de Bouzas, Alcabre, Samil, Toralla, Canido, Coruxo, Panxón, Praia América, Monteferro, Baiona, Cabo Home y Costa da Vela. Después ensenada e isla de San Simón, Redondela y Arcade. Aldán quedará para una ampliación.
+- Detallar Monteagudo, Illa do Faro, San Martiño, Rodas y Lago dos Nenos. Diferenciar faros, acantilados, vegetación y playas, caras atlántica y protegida. Variar la absorción según fondo y profundidad documentados.
+- Pasar a teselas con límites geográficos y de memoria, varios niveles de detalle, compresión, caché, carga anticipada por rumbo y origen flotante. Desacoplar el ciclo de vida de GPU y las consultas del mundo.
+- **Aceptación**. Recorrer San Simón → Rande → Vigo → Cíes y volver sin saltos de posición, grietas, pantallas de carga o geometría perdida. Registrar transferencias, memoria de texturas y tiempos de fotograma.
+
+## 3 · Océano, costa y carta
+
+- Dar al mar, la flotación y los objetos flotantes un muestreador común de nivel, normal y velocidad. Añadir Gerstner en calidad económica y evaluar JONSWAP y FFT en WebGPU con semilla reproducible. Comparar reflejo de Fresnel, refracción, sombras, espuma, estelas y rompientes frente a referencias, desde cubierta y desde tierra.
+- Consolidar mareas con fechas dinámicas, historial y predicción, UTC y Europe/Madrid, vivas y muertas, pleamar, bajamar y niveles manuales. Documentar datum y procedencia. Validar verano e invierno, horas duplicadas y pasos de medianoche. Conectar playas, rocas, humedad, calado, pantalanes, varadas y corrientes cuando existan mediciones o modelos autorizados.
+- Completar carta con ortofoto autorizada, múltiples puntos de ruta, sondas y curvas, rocas, bajos, faros, boyas, balizas, canales, fondeaderos y corriente. Toda capa debe distinguir ausencias, estimaciones y observaciones. Conservar la advertencia náutica. Compartir obstáculos con el 3D y probar colisiones con costa, rocas, embarcaciones y muelles a distintas velocidades.
+- **Aceptación**. Comparar dos ciclos con la fuente, revisar una cala a dos alturas y comprobar que la carta y el barco concuerdan al encallar y al reflotar.
+
+## 4 · Luz, física, barco y rendimiento
+
+- Sol por fecha y posición, dispersión Rayleigh y Mie, bruma por distancia, nubes según presupuesto, sonido espacial. Comparar amanecer, mediodía, ocaso y niebla usando visibilidad documentada. Repetir con viento local y condiciones manuales.
+- Sustituir polar sintética por modelo calibrado con fuerzas y momentos, deriva, escora, resistencia e inercia. Medir pérdida de gobierno, arrancada, virada y trasluchada. Separar movimiento sobre fondo y sobre agua. Mayor y foque con trimado individual, tensión, curvatura, twist, costuras y flameo.
+- Empezar por J/80. Continuar con Oceanis 34.1, ILCA, Bavaria Cruiser 46, Lagoon 42 e IMOCA 60. Validar materiales, medidas públicas, pivotes, jarcia, cabos trenzados, apéndices, texturas y niveles de detalle. Modelar caña o rueda funcional y sus relaciones físicas.
+- **Aceptación**. Contrastar curvas de prueba con una polar autorizada. Revisar cubierta en primer plano y recorridos interiores. Medir en Safari físico de iPhone 16 Pro, iPad Pro y MacBook Pro M3 con WebGPU y alternativa WebGL 2. Objetivos de 60 FPS en equipos potentes y 30 FPS sostenidos en móviles compatibles. Registrar percentiles y caídas por temperatura. Si no hay mediciones, quedan pendientes.
+
+## Después de la ría
+
+- **Aprendizaje a bordo**. Primera persona y desplazamiento libre. Catálogo de piezas con volumen seleccionable, fuerzas, usos, errores y accionamiento. Cabos por recorridos que unan escotas, drizas, amantillo, contra, pajarín, cunningham, rizos, carro, estay, obenques y backstay con cada extremo. Añadir desafíos y regatas.
+- **Fauna opcional y daños**. Distribución y estacionalidad documentadas, grupos, respiración, inmersión y seguimiento de la estela. Separar datos de los sucesos ficticios con objetos, cabos, casco o pala. Permitir desactivar encuentros. Crear averías por componente y reparación en primera persona con inspección, herramientas y recuperación del gobierno.
+- **Fariña Express**. Módulo arcade aislado de las coordenadas de la ría y oculto de la interfaz habitual. Combinación propuesta con el juego en pausa, cinco toques en el título, dos en la brújula y uno en el título. Isla y playa inventadas, fardos y coches ficticios, lancha multimotor y moto de agua, turbo supersónico, saltos, estelas, efectos de sonido, objetos sueltos, descarga cómica, cuenta atrás, tiempos, puntuación y récords locales.
+
+Mantener estos modos separados de los datos físicos mediante escenarios opcionales y eventos de simulación. No utilizar recursos de terceros sin revisar licencias ni contratar servicios o modelos sin autorización.
