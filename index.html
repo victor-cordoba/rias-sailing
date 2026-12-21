@@ -12,7 +12,7 @@ input{width:100%;accent-color:#ffb052;margin:7px 0 0;height:27px;touch-action:no
 @media(max-width:840px){header{flex-wrap:wrap;gap:7px}header>div:first-child small{font-size:9px;letter-spacing:.85px}header>div:nth-child(3){margin-left:auto}#hud{order:3;width:100%;font-size:13px}b{font-size:20px}button,details,section{padding:10px 12px}details{top:100%;margin-top:10px}small,label{font-size:10px}}
 header>div:first-child{color:#0a2c42;text-shadow:0 1px 6px #fff8}
 #hud{padding:8px 12px;background:#09263788;border-radius:12px;font-size:14px}
-footer::before{content:"Costa simulada";position:absolute;bottom:calc(100% + 8px);left:0;color:#fff;letter-spacing:1.2px;text-transform:uppercase;font-size:10px;text-shadow:0 1px 5px #10334d}
+footer::before{content:"PNOA · IGN y Xunta · CC BY 4.0";position:absolute;bottom:calc(100% + 8px);left:0;color:#fff;letter-spacing:1.2px;text-transform:uppercase;font-size:10px;text-shadow:0 1px 5px #10334d}
 @media(max-width:500px){header{display:grid;grid-template-columns:1fr auto;gap:8px}header>div:nth-child(3){display:flex;gap:6px;grid-column:2;grid-row:1 / span 1}header>div:first-child{grid-column:1}#hud{grid-column:1/-1;font-size:12px}header>div:nth-child(3) button{font-size:12px;padding:9px}header>div:first-child small{letter-spacing:.4px;font-size:9px}b{font-size:18px}}
 @media(max-width:375px){header>div:first-child{grid-column:1/-1}header>div:nth-child(3){grid-row:2;grid-column:1/-1;margin-left:0}}
 header{z-index:3;pointer-events:none}
@@ -33,6 +33,7 @@ details[open]{z-index:4;max-height:65dvh;overflow:auto;background:#092837}
 #grip{position:absolute;left:50%;transform:translate(-50%,-50%);width:38px;height:18px;border-radius:8px;background:repeating-linear-gradient(115deg,#cee2e7 0 4px,#63899a 5px 7px)}
 #load{display:block;font-size:12px;color:#ffda99}
 section input{margin:0}
+body.auto #rope{opacity:.55;pointer-events:none}
 section{background:#082735ea}
 @media(max-width:840px){#lesson{top:calc(max(18px,env(safe-area-inset-top)) + 98px);font-size:12px}details{top:calc(100% + 103px);padding:12px}details[open]{max-height:47dvh}}
 @media(max-width:375px){#lesson{top:154px}}
@@ -52,17 +53,38 @@ footer::before{background:#092637d9;border-radius:6px;padding:3px 6px}
   #goal{margin:1px 5px}
   details[open]{max-height:69dvh}
 }
+details select{min-height:44px;width:100%;font:inherit;margin-top:5px;color:white;background:#164457;border:1px solid #ffffff55;border-radius:8px;padding:6px}
+details[open]{width:270px}
+details p{font-size:13px;line-height:1.4}
+details .credits{font-size:11px;color:#c6dce3}
+details a{color:#ffda99}
+#result{display:block;max-width:270px}
+#result{padding:0 5px;font-size:12px;color:#fce5bc}
+#goal{font-weight:600}
+#lesson button{font-size:13px;padding:6px}
+@media(max-width:500px){#lesson button,#result{font-size:11px}footer::before{font-size:8px;max-width:39%}}
+@media(max-height:520px){footer::before{display:none}}
 </style></head><body>
 <header><div><b>O Capitán do Carallo</b><small>Conquista las Rías Baixas</small></div><div id="hud"></div><div><button id="view">A bordo</button> <button id="pause">Pausa</button></div>
 <details><summary>Viento y ajustes</summary>
+<label for="place">Punto de salida</label><select id="place"></select>
 <label>Viento <output id="kw"></output><input type="range" id="wind" min="0" max="25" value="12"></label>
 <label>Desde <output id="df"></output><input type="range" id="from" min="0" max="359" value="15"></label>
-<p id="device"></p></details></header>
+<label for="assist">Navegación libre</label>
+<select id="assist"><option value="manual">Simulación · Manual</option><option value="auto">Paseo · Mayor automática</option></select>
+<p id="coach"></p><label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
+<label for="quality">Calidad gráfica</label>
+<select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option></select>
+<p id="device"></p>
+<p id="perf"></p>
+<p>El juego usa costa aproximada, viento y tráfico simulados. Sin validez náutica.</p>
+<p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN consultados el 22-12-2026 según el manifiesto de Work. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></details></header>
 <div id="status">Preparando la escena…</div>
 <div id="lesson">
-<button id="buoy" aria-pressed="true">A la boya</button>
+<button id="ria" aria-pressed="true">Ría</button>
+<button id="buoy" aria-pressed="false">A la boya</button>
 <button id="tack" aria-pressed="false">Cambia de amura</button>
-<button id="reset" aria-label="Reiniciar ejercicio">↻</button>
+<button id="reset" aria-label="Reiniciar salida">↻</button>
 <div id="goal"></div><span role="status" id="result"></span></div>
 <footer><section><label>Caña <output id="t"></output></label><div id="arc" aria-hidden="true"><div id="lever"></div></div><label><input aria-label="Caña" id="tiller" type="range" min="-100" max="100" value="0"></label></section>
 <section><label>Mayor <output id="m"></output></label><div id="rope" aria-hidden="true"><div id="grip"></div></div><span id="load"></span><label><input aria-label="Apertura máxima de mayor" id="sheet" type="range" min="0" max="88" value="33"></label></section></footer>

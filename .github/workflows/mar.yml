@@ -10,7 +10,7 @@ concurrency:
 jobs:
   comprobar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,8 +19,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - run: python3 scripts/geo/verify.py src/vigo.b64
+      - run: python3 -m unittest discover -s scripts/geo -p test_import_work.py
       - run: npm ci
       - run: npm run check
+      - run: node --experimental-strip-types scripts/geo/passage.mjs
       - name: Vite, dist y mandos en Chrome
         run: |
           npm run dev &

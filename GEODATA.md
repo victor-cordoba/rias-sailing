@@ -1,0 +1,85 @@
+# Geodatos de la ría de Vigo
+
+## Fuente activa de la versión 0.2
+
+[Commit de recursos 58c8107](https://github.com/victor-cordoba/rias-sailing/tree/58c810793f285699a9a37633d5eaae543f67aeb4/geodata/vigo) en la rama independiente `datos/ria-vigo-3d`. El trabajo continúa en la rama de desarrollo. Los ZIP se leen desde una segunda copia dispersa y se extraen juntos, sin incorporar originales en la aplicación.
+
+[Extracción](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856054236) con Python zipfile y ZIP_LZMA en una misma carpeta temporal, CRC y SHA-256. Trece ficheros únicos y cinco duplicados idénticos. Inventario sin ausencias ni incidencias. [Comprobación interna y de servicios](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856345483). Se validaron también las ocho huellas internas y las once consultas de `probar-fuentes.py` desde GitHub Actions. Todas recibieron HTTP 200 con contenido compatible. Son cuatro muestras PNOA, MDT05, EMODnet regional, foto de Rande, viento, dos mareas e índice de costa. Las once también figuran como correctas en `acceso-desde-work.json`. El endurecimiento de las comprobaciones de cobertura, fecha y licencia sigue siendo necesario.
+
+El manifiesto registra la consulta el 22-12-2026. Las comprobaciones de este entorno llevan fecha UTC 21-12-2026. Se conserva la fecha declarada por el paquete, sin asumir que sea el año de vuelo ni modificar el reloj del simulador.
+
+| Sector | Extensión y fuente de altura | Ortofoto y georreferencia | Malla original sin plano de agua |
+| --- | --- | --- | --- |
+| Vigo, Cangas, Rande | 16 × 10 km · MDT05 de 3200 × 2000 | JPEG 4000 × 2500 de 4 m por píxel y JGW | 180093 vértices y 355184 triángulos a 25 m |
+| Ría y Cíes | 40 × 32 km · MDT25 de 1600 × 1280 | JPEG 4000 × 3200 de 10 m por píxel y JGW | 303787 vértices y 601194 triángulos a 50 m |
+
+### Procesamiento
+
+El [workflow de geodatos](.github/workflows/geodata.yml) se lanza manualmente y genera un artefacto de revisión sin permisos de escritura. Se fija el commit de origen. Se comprueba la suma externa desde geodata/vigo y la interna desde Ria-de-Vigo. Se leyó el código de pruebas de esta revisión antes de ejecutarlo. Para futuras revisiones repetir la inspección. No descargar estos originales en cada partida.
+
+```sh
+python3 -m pip install rasterio numpy pillow
+python3 -m unittest discover -s scripts/geo -p test_import_work.py
+python3 scripts/geo/import_work.py "$RECURSOS"/Ria-de-Vigo-3D-*.zip --readme
+# Usar como RIA la carpeta Ria-de-Vigo bajo la ruta temporal del informe.
+(cd "$RIA" && sha256sum -c SHA256SUMS)
+python3 scripts/geo/fuse.py "$RIA" output
+python3 scripts/geo/verify.py output/vigo.b64 --geojson /tmp/ruta-qa.geojson
+```
+
+1. [fuse.py](scripts/geo/fuse.py) lee los atributos POSITION del nodo Terreno de ambos GLB, excluye Agua_provisional y contrasta las cabeceras de los GeoTIFF. EPSG:25829, origen de los GLB E 524000 N 4679000, X este, Y arriba, Z sur. JGW con origen en centro de píxel. Conversión a esquina antes del remuestreo.
+2. Rasterio y GDAL remuestrean altura y color a la misma rejilla equirectangular de juego. Referencia 42,244° N y 8,728° O, aproximadamente E 522440,14 N 4676903,65. 111195 m por grado de latitud. La longitud se escala por el coseno de la latitud inicial. Convergencia y escala locales pendientes de ajustar para objetos situados manualmente.
+3. En interior se combinan MDT y alturas del GLB al 70/30. Bajo 6 m se prioriza el MDT. Se suaviza el relevo de fuentes interiores en 200 m y se elige una sola máscara costera. El umbral de 0,25 m y los faldones de costa son aproximaciones gráficas, sin significado batimétrico. El cero del MDT no se equipara al hidrográfico.
+4. [Primera derivación](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856984581). 1217 × 961 vértices a 32 m, X entre −22016 y 16896, Z entre −14848 y 15872. Cobertura recortada de 38,912 × 30,720 km. Una rejilla VIG1 comprimida de 373257 bytes antes de base64, huella SHA-256 del archivo de texto `9b8c17e3f9cab2e0bf0f6a00fbf325e0bbc1746ba1aedc5d1ef81471e0d745f4`. El navegador descarga las alturas de una vez. La carta y las colisiones usan los triángulos de máxima resolución. En el render se usan pasos de 32, 64 y 128 m y costuras de borde de 32 m.
+5. La textura común WebP tiene 16 m por píxel. Las once teselas adicionales de 4096 m de lado usan 4 u 8 m por píxel de salida según zona. Algunas remuestrean originales de 10 m y no crean detalle nuevo. Se solicita cada tesela cuando su centro queda a 4,9 km o menos, reutilizándola en memoria. Se sustituye el mar de la ortofoto por agua simulada. Faltan texturas comprimidas para GPU, gestión de memoria por distancia, origen flotante y transición visual gradual.
+6. El 42,6 % de los vértices de la rejilla son agua. La prueba del 21-12 enlazó San Simón → Rande → Vigo → Cangas → Rodas con una celda de margen. Es conectividad geométrica de la máscara del terreno, sin acreditar batimetría ni la travesía jugada.
+
+### Licencia y atribución
+
+Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN consultados el 22-12-2026 según el manifiesto de Work. CC BY 4.0 scne.es · IGN y Xunta de Galicia. [Condiciones IGN](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf) revisadas en la [ejecución de referencias](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) permite uso comercial con reconocimiento, enlace y declaración de cambios. Se incluyen créditos de la obra derivada en la ventana del juego, la carta y [FUENTES.txt](public/FUENTES.txt). Los elementos portuarios y el eje de Rande se apoyan en esta imagen, sin precisión topográfica certificada.
+
+## Prueba anterior de Copernicus
+
+La revisión [dc46807](https://github.com/victor-cordoba/rias-sailing/commit/dc468074ee07d63fd61bcd8dee1e0ea5a3aa4864) contiene el primer DSM y sus avisos de licencia. Se sustituyó por los datos de Work. El conversor alternativo [terrain.py](scripts/geo/terrain.py) conserva el codificador VIG1. Para reutilizar el GLO-30 hay que restituir sus avisos de atribución y exención de responsabilidad, rehacer la extensión y validar las comprobaciones. El juego no mezcla los dos sistemas de altura.
+
+## Conectividad y licencias pendientes
+
+[Sondeo desde GitHub Actions, 21 de diciembre de 2026](https://github.com/victor-cordoba/rias-sailing/actions/runs/50853190840). GET de lectura. Un HTTP 200 no demuestra que se pueda descargar la capa, que cubra la ría o que permita redistribución comercial. El sondeo inicial precede a la incorporación del material del IGN. Antes de empaquetar cada nueva capa, registrar producto, proveedor, versión, fecha, ámbito, licencia y atribución exigida en ASSETS.md.
+
+| Recurso y petición | HTTP | Alcance |
+| --- | --- | --- |
+| [MeteoGalicia · mareas](https://servizos.meteogalicia.gal/mgrss/predicion/mareas/jsonMareas.action?idPorto=3) | 200 | respuesta analizada |
+| [IHM · mareas](https://ideihm.covam.es/api-ihm/getmarea?request=gettide&id=29&format=json&date=20261221) | 200 | respuesta analizada |
+| [MeteoGalicia · estaciones](https://servizos.meteogalicia.gal/mgrss/observacion/ultimos10minEstacionsMeteo.action?idEst=14001,10125) | — | sin verificar · TimeoutError |
+| [MeteoGalicia · MOHID Vigo](https://thredds.meteogalicia.gal/thredds/catalog/mohid_vigo/fmrc/files/catalog.xml) | 200 | respuesta analizada |
+| [MOHID · variables](https://thredds.meteogalicia.gal/thredds/dodsC/mohid_vigo/fmrc/files/20261221/MOHID_Vigo_20261221_0000.nc4.dds) | 200 | respuesta analizada |
+| [IGN · PNOA máxima actualidad](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0) | 200 | respuesta analizada |
+| [IGN · elevación](https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCapabilities&VERSION=2.0.1) | 200 | respuesta analizada |
+| [IGN · PNOA LiDAR](https://pnoa.ign.es/web/portal/pnoa-lidar/productos-a-descarga) | 200 | solo acceso web |
+| [CNIG · MDT02](https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=MDT02) | 200 | solo acceso web |
+| [CNIG · MDT05](https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=MDT05) | 200 | solo acceso web |
+| [CNIG · MDT25](https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=MDT25) | 404 | error HTTP o redirección externa |
+| [Xunta · IET](https://mapas.xunta.gal/es/mapas/informacion-geografica/centro-de-descargas) | 200 | solo acceso web |
+| [INTECMAR · batimetría de San Simón](https://xeocatalogo.intecmar.gal/geonetwork/srv/api/records/GLG_INTECMAR_BATIMETRIA_SANSIMON_2014/formatters/xsl-view?view=inspire) | 200 | solo acceso web |
+| [EMODnet · batimetría](https://ows.emodnet-bathymetry.eu/wms?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0) | 200 | sin verificar · ParseError |
+| [Copernicus Marine · IBI](https://data.marine.copernicus.eu/product/IBI_ANALYSISFORECAST_PHY_005_001/description) | 200 | solo acceso web |
+| [Copernicus · Sentinel-2 L2A](https://stac.dataspace.copernicus.eu/v1/search?collections=sentinel-2-l2a&bbox=-8.96,42.15,-8.57,42.38&limit=3) | 200 | respuesta analizada |
+| [Puertos del Estado](https://portus.puertos.es/Portus/html/info/infotr.html) | 200 | solo acceso web |
+| [Autoridad Portuaria de Vigo](https://www.apvigo.es/) | 200 | solo acceso web |
+| [Portos de Galicia](https://portosdegalicia.gal/) | — | sin verificar · URLError |
+| [OpenStreetMap · costa y señalización de OpenSeaMap](https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A5%5D%3Bway%5B%22natural%22%3D%22coastline%22%5D%2842.15%2C-8.96%2C42.38%2C-8.57%29%3Bout+count%3Bnwr%5B%22seamark%3Atype%22%5D%2842.15%2C-8.96%2C42.38%2C-8.57%29%3Bout+count%3B) | 502 | error HTTP o redirección externa |
+| [OpenSeaMap](https://www.openseamap.org/) | 301 | error HTTP o redirección externa |
+| [OpenAerialMap](https://api.openaerialmap.org/meta?bbox=-8.96,42.15,-8.57,42.38&limit=3) | 200 | respuesta analizada |
+| [Wikimedia Commons · Cíes](https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gsnamespace=6&gscoord=42.22%7C-8.904&gsradius=4000&gslimit=10&format=json) | 200 | respuesta analizada |
+| [Wikimedia Commons · Cangas](https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gsnamespace=6&gscoord=42.26%7C-8.78&gsradius=4000&gslimit=10&format=json) | 200 | respuesta analizada |
+| [Wikimedia Commons · Vigo](https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gsnamespace=6&gscoord=42.24%7C-8.728&gsradius=4000&gslimit=10&format=json) | 200 | respuesta analizada |
+| [Wikimedia Commons · Rande](https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gsnamespace=6&gscoord=42.288%7C-8.66&gsradius=4000&gslimit=10&format=json) | 200 | respuesta analizada |
+| [Wikimedia Commons · San Simón](https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gsnamespace=6&gscoord=42.307%7C-8.628&gsradius=4000&gslimit=10&format=json) | 200 | respuesta analizada |
+
+Se identificó la capa PNOA `OI.OrthoimageCoverage`, un resultado de OpenAerialMap y las variables bathymetry, mask, u y v del MOHID de Vigo en thredds.meteogalicia.gal. Son metadatos. Verificar las condiciones de reutilización del IGN y de cada titular. Las bases derivadas de OSM requieren revisar ODbL y atribución. No descargar masivamente teselas web. Comprobar las licencias por imagen de Commons y OpenAerialMap, y las condiciones de acceso y uso de IHM, IET, INTECMAR, MeteoGalicia, Puertos, Autoridad Portuaria, Copernicus Marine, Sentinel y EMODnet por separado.
+
+Reintentar servizos.meteogalicia.gal (estaciones), portosdegalicia.gal y overpass-api.de. Corregir la URL del MDT25 en centrodedescargas.cnig.es, inspeccionar la redirección de www.openseamap.org y revisar el XML de ows.emodnet-bathymetry.eu. No se demostró un bloqueo de dominios. Se necesita HTTPS de salida para estas consultas. La conectividad del ejecutor de Cloud sigue sin medir.
+
+## Contraste de mareas de Vigo
+
+[Comparación del 21 de diciembre de 2026](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854438969). El programa construye las fechas de IHM a partir de la fecha recibida de MeteoGalicia, con un día antes y otro después. Para los cuatro extremos del día, interpretar IHM 29 en UTC y MeteoGalicia 3 en Europe/Madrid reduce la diferencia media absoluta de 60,25 a 0,25 minutos. La pleamar de las 00:59 encaja con la de las 23:59 UTC del día anterior. Las diferencias brutas de altura fueron 0,053 a 0,094 en las unidades recibidas. Esta muestra de invierno no confirma el horario de verano ni demuestra una corrección vertical constante. Faltan documentación de referencia, muestras en ambos cambios de hora, unidades, condiciones de reutilización y datum. Hasta entonces, no mezclar predicciones ni inventar sondas o corrientes.

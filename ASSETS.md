@@ -1,0 +1,20 @@
+# Activos y derechos
+
+Registrar cada recurso antes de distribuirlo. La disponibilidad de una descarga o una ficha comercial por sí sola no acredita derechos de redistribución.
+
+| Activo | Origen y transformación | Derechos y estado |
+| --- | --- | --- |
+| [Relieve y ortofotos](GEODATA.md) | 2 GLB de Work, MDT05, MDT25 y PNOA. Recorte, interpolación, composición, máscara y compresión. | [IGN](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf) y Xunta de Galicia. CC BY 4.0 scne.es. Licencia con uso comercial y reconocimiento. Aviso y consultas en [FUENTES.txt](public/FUENTES.txt). |
+| Velero, cubierta y jarcia | [Escena](src/scene.ts) y [equipamiento](src/deck.ts) procedurales originales, materiales PBR y geometría combinada. | Genérico de ocho metros. Sin marca ni geometría comercial importada. |
+| [Puerto](src/port.ts), [puente](src/rande.ts) y [ferry](src/ferry.ts) | Geometría propia e instancias, ortofotos como referencia de posición, dimensiones aproximadas del puente. | No se distribuyen imágenes de referencia de terceros en el juego. No se usan horarios ni logotipos de navieras. |
+| Three.js | Motor fijado por package-lock. | [MIT](THREE-LICENSE.txt) conservada en dist. |
+| Imágenes de desarrollo | Véanse los [créditos del README](README.md) y las [referencias de control](VISUAL_QA.md). | Solo documentación y comparación. Verificar por archivo atribución y condiciones antes de cualquier incorporación distinta. |
+| Copernicus GLO-30 | Prototipo anterior en dc46807. | Sustituido en el juego por MDT. Consultar GEODATA.md antes de cualquier redistribución. |
+| MBAR24 | Servicio de IHM citado en LEEME de Work. | Excluido. El paquete advierte del límite de uso no comercial. |
+| Observaciones, mareas, AIS, batimetría y OSM | Pruebas de acceso y metadatos. | Sin incorporar. Faltan permisos de redistribución por producto, versión y atribución. |
+
+## Flota pendiente
+
+Prioridad al J/80 con [dimensiones del fabricante](https://jboats.com/j80-tech-specs). Registrar por modelo URL, autor, versión, fecha, geometría interior, licencia de modificación, uso en juego comercial y distribución web del propio recurso. Buscar en fabricante, Sketchfab, BlenderKit y GrabCAD. No hay un modelo externo validado aquí para J/80, Oceanis 34.1, ILCA, Bavaria Cruiser 46, Lagoon 42 o IMOCA 60. No se han realizado compras.
+
+Si no se encuentra licencia adecuada, crear original con Blender o procedimientos propios. Validar escala de cubierta, calado, quilla y timón, pivotes de caña y rueda, costuras, recorridos del aparejo y primeros planos de acero, madera, gelcoat y cabos. Publicar GLB con niveles de detalle y texturas optimizadas, evitando incluir originales de autoría en dist.

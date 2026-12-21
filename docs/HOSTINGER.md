@@ -2,7 +2,7 @@
 
 [Web pública](https://sailing.victorcordoba.com/) · [Versión](https://sailing.victorcordoba.com/version.json) · [PR de la escuela](https://github.com/victor-cordoba/rias-sailing/pull/1) · [Ejecuciones](https://github.com/victor-cordoba/rias-sailing/actions)
 
-**El sitio ya está operativo.** El propietario confirmó en hPanel que la publicación automática está activada. Se verificó independientemente por HTTPS la compilación inicial de `main`. Sigue pendiente observar el ciclo completo con el siguiente cambio autorizado que afecte al juego.
+**El sitio ya está operativo.** El propietario confirmó en hPanel que la publicación automática está activada. Se verificó independientemente por HTTPS la compilación inicial de `main`. El [ciclo posterior al merge de la PR #1](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854007484) quedó verificado el 21 de diciembre de 2026. Tras `6e14d42`, la primera consulta sirvió `e1a11d4f8675` y la siguiente, 20 segundos después, `ebb582c1f95b`. Hubo coincidencia byte por byte de los recursos. No se hizo un segundo despliegue.
 
 | Parámetro | Configuración existente |
 | --- | --- |
@@ -18,7 +18,7 @@ El navegador dibuja la escena. Node se usa para compilar. La web pública no nec
 ## Qué comprobar en cada entrega
 
 1. **Antes de integrar**, valida la rama en [Prueba de mar](../.github/workflows/mar.yml). Abre la vista de la PR si Hostinger la proporciona en GitHub o en **hPanel → Despliegues → Solicitudes de cambios abiertas**. Comprueba su URL y su huella contra el build de esa rama. Trátala como compartible. Si falta, sigue la [guía de vista privada](CODEX-CLOUD.md). Ningún ensayo requiere tocar producción.
-2. **Con autorización expresa**, integra en `main` y registra el SHA resultante. Hostinger inicia el despliegue por su conexión Git. Evita lanzar una segunda publicación manual que impida comprobar el automatismo.
+2. **Con las condiciones de integración autónoma de AGENTS.md cumplidas**, integra en `main` y registra el SHA resultante. Hostinger inicia el despliegue por su conexión Git. Evita lanzar una segunda publicación manual que impida comprobar el automatismo.
 3. **Después de integrar**, comprueba el estado de la publicación y el commit en hPanel cuando haya acceso. Revisa [Verificar Hostinger](../.github/workflows/hostinger.yml). Solo hace lecturas HTTPS. En PR compila la base publicada, en push el commit de `main` y en ejecución manual la rama `main`. Tras un push repite hasta 15 veces, con 20 segundos entre intentos. Una publicación lenta puede requerir repetir la verificación.
 4. **Compara las versiones**. [verify-dist.mjs](../scripts/verify-dist.mjs) incorpora la licencia de Three.js y genera `version.json` con `version` y `build`. La huella se calcula sobre los archivos de salida salvo el propio JSON. Para verificar, compara ambos campos y el contenido servido de la portada y los archivos compilados. El campo `build` no identifica un commit. Una edición documental puede conservarlo. Comprueba también el SHA de hPanel y un cambio visible en Safari.
 5. **Registra el resultado** en la PR y el historial del proyecto. Anota SHA, huella, enlace al control, estado de hPanel si se pudo consultar y prueba funcional. Distingue una respuesta HTTP correcta de una partida jugable.

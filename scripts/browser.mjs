@@ -16,6 +16,53 @@ async function check(width, height, built = false) {
   const capture = name => page.screenshot({ path: 'mar-' + label + '-' + name + '.png' })
   try {
     await page.goto('http://127.0.0.1:' + (built ? 4173 : 5173) + '/')
+    await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Vigo'))
+    await page.waitForFunction(()=>document.querySelector('#perf')?.textContent.match(/[1-9]\d* teselas/))
+    await capture('vigo')
+    await ui('chart-toggle').click()
+    await ui('chart-map').press('Enter')
+    assert.match(await ui('chart-target').textContent(), /Demora/)
+    await ui('chart-minus').click()
+    if(width===390 || width===1194)await capture('carta')
+    if(width===1194){
+      await ui('chart-mode').selectOption('aerial')
+      await ui('chart-plus').click()
+      await capture('ortofoto')
+      await ui('chart-minus').click()
+    }
+    for(const mode of ['aerial','relief','simple','chart'])await ui('chart-mode').selectOption(mode)
+    await ui('chart-plus').click()
+    await ui('chart-close').click()
+    if(width===1194){
+      for(const i of [1,2,3,4,5]){
+        await page.locator('summary').click()
+        const label=await ui('place').locator('option').nth(i).textContent()
+        await ui('place').selectOption(String(i))
+        await page.waitForFunction(name=>document.querySelector('#goal').textContent.includes(name),label)
+        await capture('zona-'+i)
+        if([2,3,5].includes(i)){
+          await page.locator('summary').click()
+          await ui('light').selectOption(i===2?'mist':i===3?'noon':'sunset')
+          await page.locator('summary').click()
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+          await capture('luz-'+i)
+          await page.locator('summary').click()
+          await ui('light').selectOption('afternoon')
+          await page.locator('summary').click()
+        }
+      }
+      await page.locator('summary').click()
+      await ui('quality').selectOption('1')
+      await page.locator('summary').click()
+    }
+    if(width===1194 && await ui('ria').getAttribute('aria-pressed')==='true'){
+      await page.locator('summary').click()
+      await ui('assist').selectOption('auto')
+      assert.equal(await ui('sheet').isDisabled(),true)
+      await page.locator('summary').click()
+    }
+    await ui('buoy').click()
+    assert.equal(await ui('sheet').isEnabled(),true)
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Mejor'))
     await ui('pause').click()
     await page.waitForFunction(() => document.querySelector('#pause').textContent === 'Seguir')

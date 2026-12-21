@@ -1,0 +1,47 @@
+name: Datos de la ría
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Leer los dos ZIP desde su commit original
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 58c810793f285699a9a37633d5eaae543f67aeb4
+          persist-credentials: false
+          path: .work-source
+          sparse-checkout: geodata/vigo
+      - name: Verificar y extraer una única copia temporal
+        run: |
+          cd .work-source/geodata/vigo
+          sha256sum --check SHA256SUMS
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/geo/import_work.py .work-source/geodata/vigo/*.zip --parent "$RUNNER_TEMP" > "$RUNNER_TEMP/report.json"
+          root=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['carpeta'])" "$RUNNER_TEMP/report.json")
+          echo "WORK_ROOT=$root" >> "$GITHUB_ENV"
+          cat "$RUNNER_TEMP/report.json"
+          find "$root" -type f -printf '%s %P\n'
+      - name: Derivar terreno y ortofotos
+        run: |
+          python3 -m pip install rasterio numpy pillow
+          (cd "$WORK_ROOT/Ria-de-Vigo" && sha256sum -c SHA256SUMS)
+          python3 scripts/geo/fuse.py "$WORK_ROOT/Ria-de-Vigo" output
+          sha256sum output/*
+          du -ah output
+          python3 scripts/geo/verify.py output/vigo.b64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: derivados
+          path: output/
+          retention-days: 7
+      - name: Contrastar servicios externos sin bloquear el juego
+        run: |
+          cd "$WORK_ROOT/Ria-de-Vigo"
+          python3 probar-fuentes.py

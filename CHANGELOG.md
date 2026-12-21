@@ -1,0 +1,16 @@
+# Historial de cambios
+
+Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
+
+## 0.2.0 · Ría de Vigo
+
+- Navegación libre desde seis salidas, cámara orientable y vuelta directa a los ejercicios. Asistencia opcional en la mayor, consejos de trimado y VMG.
+- Relieve y ortofotos mediante los dos modelos de Work, constancia de las fuentes, niveles de detalle y carga progresiva. Primera recreación de puertos, tráfico local, bateas y Rande.
+- Carta de juego con vista aérea, relieve y modo simplificado, posición, trayectoria y destino. Contacto con la costa y obstáculos. El daño se indica al detener la partida.
+- Luz solar según fecha y hora de cuatro escenas simuladas, nubes, bruma, estela del velero y color local de Rodas. Diagnóstico de dibujo, teselas y ajustes de resolución.
+- Control del importador, pruebas de paso del casco por el vano central, capturas automáticas y hoja de ruta con criterios de aceptación.
+
+## 0.1.0 · Escuela y prototipo
+
+- Prototipo original en `ed407eb`. Caña, escota, oleaje, cámaras y compilación en Hostinger.
+- [Escuela de vela](https://github.com/victor-cordoba/rias-sailing/pull/1) en `6e14d42`. Aproximación a boya, cambio de amura, controles simultáneos y verificación automática de publicación.
