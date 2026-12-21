@@ -9,7 +9,7 @@ import {makeWake} from './wake'
 import {buildFerry} from './ferry'
 import {buildDeck} from './deck'
 import {bridgeLight} from './bridge-light'
-import {rande} from './navigation'
+import {nearbyObstacles,rande} from './navigation'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
 import {loadTerrain} from './terrain'
@@ -51,7 +51,9 @@ export async function makeScene(){
   const skyline=coastLight(land,harbour.skyline)
   const coastColour=new T.Color(0x334845)
   const bridge=buildRande(scene,portObstacles)
+  const fixedCount=portObstacles.length
   const ferry=buildFerry(scene,land,portObstacles,wave)
+  const nearby=nearbyObstacles(portObstacles,fixedCount)
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
   const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
@@ -222,6 +224,7 @@ export async function makeScene(){
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
     wake(s,cx,cz,surfaceY,level)
+    if(beach.mesh.visible)beach.update(level)
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land)
     surf?.(s.time,cx,cz,surfaceY,level)
@@ -319,5 +322,5 @@ export async function makeScene(){
     const {render,memory}=renderer.info
     return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
   }
-  return {draw,aim,tide,eyeHeight:()=>2.1+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,aim,tide,eyeHeight:()=>2.1+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

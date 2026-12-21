@@ -25,11 +25,12 @@ export function nosaSenora(height:(x:number,z:number)=>number){
     if(!(height(x,z)>0))throw Error('Perfil de Nosa Señora sin costa en '+x)
     line.push({x,z,fade:smooth(Math.min(x-left,right-x)/21)})
   }
-  function tint(x:number,z:number){
+  const dry=line.map(p=>p.z)
+  function tint(x:number,z:number,profile=dry){
     if(x<left-64||x>right+64||z<3040||z>3376)return 0
     const t=Math.min(line.length-1,Math.max(0,(x-left)/step))
     const i=Math.min(Math.floor(t),line.length-2)
-    const edge=line[i].z+(t-i)*(line[i+1].z-line[i].z)
+    const edge=profile[i]+(t-i)*(profile[i+1]-profile[i])
     const d=z-edge
     if(d<0)return 0
     const span=187+19*Math.cos(x*.064)+12*Math.sin(x*.15)

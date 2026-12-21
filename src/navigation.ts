@@ -17,7 +17,9 @@ export const starts=[
   {name:'San Martiño · Praia',x:-14360,z:4450,look:226},
   {name:'Lago dos Nenos · Oeste',x:-14972,z:2072,look:107},
   {name:'Cantil · Oeste do Lago',x:-15090,z:2420,look:74},
-  {name:'Nosa Señora · Cala',x:-14300,z:3376,look:354}
+  {name:'Nosa Señora · Cala',x:-14300,z:3376,look:354},
+  {name:'Marina · Vigo',x:274,z:124,look:152},
+  {name:'Trasatlánticos · Vigo',x:-114,z:220,look:143}
 ]
 
 // Three overlapping discs approximate an 8 m hull. Movement during a fixed
@@ -42,4 +44,24 @@ export function impact(s:State,reason:string){
   const damage=reason==='Límite de la zona'?0:Math.min(100,Math.round(s.speed**2*6))
   s.speed=s.yaw=0
   return reason+(damage?' · Daño '+damage+'%':'')+' · ↻ Reinicia'
+}
+
+// Static port objects are in a fixed prefix. Traffic is appended and its
+// centres move in place, so always keep those references in the candidate
+// list. The outer 4 m encloses all three hull discs in every orientation.
+export function nearbyObstacles(objects:Obstacle[],fixedCount:number){
+  const candidates:Obstacle[]=[]
+  let east=Infinity,south=Infinity
+  return ({x,z}:{x:number,z:number})=>{
+    if(Math.abs(x-east)<=24&&Math.abs(z-south)<=24)return candidates
+    east=x
+    south=z
+    candidates.length=0
+    for(let i=0;i<objects.length;i++){
+      const o=objects[i]
+      const margin=o.radius+28
+      if(i>=fixedCount||Math.abs(o.x-x)<=margin&&Math.abs(o.z-z)<=margin)candidates.push(o)
+    }
+    return candidates
+  }
 }

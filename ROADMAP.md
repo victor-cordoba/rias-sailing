@@ -49,3 +49,7 @@ Comparar la cámara del Lago dos Nenos y la de Rodas con el mismo viento local. 
 ### Del nivel manual a las mareas fechadas
 
 En 0.6.0 se ensaya la flotación con el mar elevado. Medir el pie de cada playa contra evidencia de bajamar y pleamar, validar el datum y obtener batimetría con licencia antes de habilitar pasos, calado, varadas por profundidad o reflote. Mantener el escenario manual reproducible en los tres niveles.
+
+### Primera línea del puerto
+
+Conservar las vistas cercanas de la estación y los amarres. Medir dimensiones y alturas de las alas del Náutico, la grada de la dársena, los accesos y los alzados de A Laxe en fotografías marítimas. Sustituir huellas aproximadas por datos de edificios compatibles con el producto. Comprobar el alineamiento del borde vertical al pasar de la malla lejana a la local.

@@ -28,8 +28,6 @@ try{
     let pilot=createGuide(),west=false,returning=false
     let tick=0,distance=0,first=true,byRafts=false,approached=false,under=false
     const disc=env.obstacles.at(-1)
-    const mobile=env.obstacles.slice(-3),fixed=env.obstacles.slice(0,-3)
-    let nearby=env.obstacles
     env.change('noon')
     window.sample=()=>{
       let name='',look=0,tilt=0,deck=false
@@ -52,13 +50,12 @@ try{
         look=218-s.heading+14
       }else{
         for(let i=0;i<9000;i++){
-          if(tick%60===0)nearby=fixed.filter(o=>Math.abs(s.x-o.x)<o.radius+16&&Math.abs(s.z-o.z)<o.radius+16).concat(mobile)
           pilot.steer(s,c)
           step(s,c,1/60)
           tick++
           distance+=s.speed/60
           env.ferry(s.time,false)
-          const reason=contact(s,env.land,nearby)
+          const reason=contact(s,env.land,env.nearby(s))
           if(reason||!Number.isFinite(s.x+s.z)||tick>720000)throw Error(reason||'Piloto fuera de tiempo o dominio')
           pilot.check(s)
           const d=Math.hypot(s.x-rande.x,s.z-rande.z)
@@ -105,7 +102,7 @@ try{
           if(tick%9000===0)break
         }
       }
-      env.ferry(s.time)
+      env.ferry(s.time,true,s.chop)
       if(contact(s,env.land,env.obstacles))throw Error('Contacto al dibujar')
       env.orient(look,tilt)
       const bearing=env.draw(s,c.tiller,deck,false,loadRatio(s,c),false)

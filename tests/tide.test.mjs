@@ -63,3 +63,29 @@ test('En pausa se eleva la misma estela sin registrar puntos ficticios',()=>{
   assert.equal(g.drawRange.count,length)
   assert.ok(Math.abs(p.getY(1)-y-1.2)<1e-5)
 })
+
+import {sanMartino,place} from '../src/san-martino.ts'
+import {nosaSenora} from '../src/nosa.ts'
+
+test('El color del agua llega al nuevo borde de San Martiño y Nosa Señora y es reversible',()=>{
+  const south=sanMartino(height)
+  const live=south.edges.map((d,i)=>{
+    const p=place(i*4-200,d)
+    return d-inland(height,p.x,p.z,-Math.SQRT1_2,Math.SQRT1_2,1.2,32)
+  })
+  const i=23
+  assert.ok(south.edges[i]-live[i]>=16)
+  const p=place(i*4-200,(south.edges[i]+live[i])/2)
+  assert.equal(south.tint(p.x,p.z),0)
+  assert.ok(south.tint(p.x,p.z,live)>.7)
+  assert.equal(south.tint(p.x,p.z),0)
+
+  const cala=nosaSenora(height)
+  const rise=cala.line.map(({x,z})=>z-inland(height,x,z,0,-1,1.2,22))
+  const j=cala.line.findIndex(p=>p.x===-14388)
+  const {x,z}=cala.line[j],mid=(z+rise[j])/2
+  assert.ok(z-rise[j]>=11)
+  assert.equal(cala.tint(x,mid),0)
+  assert.ok(cala.tint(x,mid,rise)>.5)
+  assert.equal(cala.tint(x,mid),0)
+})

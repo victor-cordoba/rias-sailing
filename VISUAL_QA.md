@@ -135,3 +135,7 @@ Contrastar `zona-10`, `nosa`, `peirao-carracido` y `carta-carracido` con el reco
 ## 0.6.0 · Nivel de agua
 
 Comparar `rodas-base` y `rodas-alta` con la misma hora, pausa y referencia de la playa. La arena debe reducirse y la espuma desplazarse hacia tierra. Mirar la línea de costa de la [referencia fotográfica](docs/img/rodas.webp) sin deducir su nivel en metros. Revisar `rodas-inundacion` y `marea-movil` en la carta y confirmar que no se tapa el aviso. Volver al nivel inicial y comprobar posición y pausa. En el Náutico, contrastar los barcos amarrados con el muelle. Pendiente trabajar con fotografías fechadas y niveles medidos.
+
+## 0.6.1 · Frente marítimo
+
+Comparar las vistas de 0.6.0 y 0.6.1 de la estación y el club desde la salida original. Buscar la línea del cantil donde antes había una franja de textura estirada. En `rotulo` comprobar lectura de VIGO y galería. Revisar `amarres`, `marina` y `marina-alta`. El mástil sigue al casco cuando sube la marea y los muelles fijos mantienen su nivel. Contrastar el eje de la estación y la posición de los grupos de amarres con [PNOA 5-3](public/geodata/5-3.webp) y las fachadas y arbolado con la [vista de A Laxe](https://commons.wikimedia.org/?curid=186230568), tomada desde tierra. Falta una fotografía de referencia desde cada nueva salida y medir el coste de las instancias en Safari.

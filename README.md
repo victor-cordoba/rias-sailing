@@ -38,6 +38,8 @@ Desde la pausa del faro, abre **Viento y ajustes → Volver a Rodas · Viento 19
 
 En **Punto de salida → Nosa Señora · Cala**, mira con los prismáticos hacia **Praia de Nosa Señora** y **Peirao de Carracido**. En la carta puedes comprobar la línea de visión o marcar la cala como destino. El último tramo hasta el embarcadero exige gobierno manual.
 
+**Puerto de Vigo.** Elige **Marina · Vigo** para mirar a los pantalanes o a la marina con los prismáticos. Prueba **Trasatlánticos · Vigo → Prismáticos → Rótulo VIGO** para observar de frente la Estación Marítima. El rumbo del velero y la dirección de la cámara son independientes.
+
 **Marea manual.** En Rodas, pulsa **Pausa**, apunta los **Prismáticos** a **Playa de Rodas** y abre **Viento y ajustes → Marea manual**. Alterna el nivel de partida y **+1,2 m** para ver la subida del agua. En la carta, las franjas ocres siguen cerradas al paso. El nivel elegido se conserva al cambiar de salida hasta que vuelvas a elegir el inicial o recargues la página. Es una simulación sin referencia a la hora ni al cero hidrográfico.
 
 Para ver las rompientes más cerca elige **Punto de salida → Cantil · Oeste do Lago** y usa **Prismáticos → Cantil do Lago**. Con **Lago dos Nenos · Oeste** tendrás el dique de frente.

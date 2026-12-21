@@ -193,3 +193,9 @@ Los 35 perfiles del arenal van de X −14408 a −14272 cada 4 m. Se busca la co
 El cero es el plano original del juego. [tide.ts](src/tide.ts) eleva la superficie entre 0 y +1,2 m sin transformar el MDT. No se restan niveles porque bajo esa máscara solo hay faldones de cierre. Ninguna opción de altura procede de una observación ni está referida a un puerto, al cero hidrográfico o a una fecha. La malla, la fase de las olas y el reloj permanecen fijos durante la comparación en pausa.
 
 La carta sombrea el terreno con altura positiva menor o igual al nivel seleccionado. Se mantienen cerradas todas esas celdas, incluso si quedan cubiertas por agua. Los perfiles de espuma buscan la primera cota emergida en dirección a tierra con límite por playa. El desplazamiento en Rodas se contrasta en Z 2368 y 2510 con cortes interpolados cada 0,25 m. Las diferencias corresponden a la malla del juego. Falta documentar datum, licencia, UTC, verano e invierno antes de usar IHM o MeteoGalicia.
+
+## Corrección de Trasatlánticos
+
+En la [tesela PNOA 5-3](public/geodata/5-3.webp), 4 m por píxel, el frente va de (315, 750) a (429, 665). El centro es (−48, 270) y el vector unitario paralelo al muelle es (114, −85) normalizado. La orilla interpolada del MDT sobresalía de 20 a 40 m en varias secciones y cubría visualmente el paramento. [waterfront.ts](src/waterfront.ts) ajusta los vértices de la superficie local de 8 m, solo hasta 274 m a cada lado del centro y entre 42 m mar afuera y 10 m hacia el interior. Se estrecha la corrección en ambos extremos. Los valores negativos cierran la cara oculta bajo el agua. No son profundidades.
+
+El casco y la carta usan los mismos triángulos. La cara de muelle tiene su propia cadena de colisión. Se conservan las cotas de origen, la tesela de 32 m y los bordes de transición. Puntos de observación en (274, 124) y (−114, 220). Amarres y ocupación estimados para el juego.

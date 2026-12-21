@@ -72,3 +72,7 @@ Arenal, franja mojada, agua coloreada y espuma en [cies.ts](src/cies.ts). El mat
 ## 0.6.0 · Nivel de agua
 
 Elevación y sombreado de la banda húmeda originales. No se añaden datos oceanográficos de terceros. Se reutilizan los mismos materiales y el MDT. La franja ocre representa inundación simulada en celdas de tierra.
+
+## 0.6.1 · Puerto de Vigo
+
+La flota de amarre y el rótulo de la Estación son piezas originales instanciadas. [Marina](src/marina.ts) propone posiciones en el marco de cada pantalán y comprueba la máscara antes de añadir cascos. Las galerías usan una textura generada en Canvas. El [encuadre público junto a A Laxe](https://commons.wikimedia.org/?curid=186230568) orienta el arbolado y el acristalamiento. La fotografía no se distribuye con el juego.

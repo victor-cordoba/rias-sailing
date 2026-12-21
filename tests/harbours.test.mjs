@@ -69,3 +69,30 @@ test('Rande · los accesos siguen el corredor PNOA por encima del terreno y mant
     }
   }
 })
+
+import {onQuay,quayHeight} from '../src/waterfront.ts'
+import {landmarks,behindLand,sightline} from '../src/landmarks.ts'
+test('Vigo · el borde del MDT queda detrás del paramento de Trasatlánticos',()=>{
+  for(let along=-260;along<=260;along+=.5){
+    const h=d=>{const p=onQuay(along,d);return height(p.x,p.z)}
+    for(const d of [-45,-20,-5,0])assert.equal(h(d),0)
+    for(const d of [3,10,17])assert.ok(h(d)>0)
+  }
+  for(const [u,d] of [[-285,0],[285,0],[0,-43],[0,11]]){
+    const p=onQuay(u,d)
+    assert.equal(quayHeight(p.x,p.z,5),5)
+  }
+})
+
+test('Vigo · rótulo de la Estación, amarres y visuales desde las dos salidas',()=>{
+  for(const [site,name,angle] of [
+    ['Marina · Vigo','Pantalanes del Náutico',225],
+    ['Marina · Vigo','Marina del Náutico',114],
+    ['Trasatlánticos · Vigo','Rótulo VIGO',143]
+  ]){
+    const eye={...starts.find(p=>p.name===site),y:2.1}
+    const target=landmarks.find(p=>p.name===name)
+    assert.ok(Math.abs(sightline(eye,target).bearing-angle)<2)
+    assert.equal(behindLand(eye,target,height),false)
+  }
+})

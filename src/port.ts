@@ -1,3 +1,5 @@
+import {front} from './waterfront.ts'
+import {berths,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
 import {quayRodas,lightCies,causeway} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
@@ -10,12 +12,12 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'rock'
+type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
 // and bottom faces use the pale margin. No aerial imagery or online textures.
-function windows(rows:number){
+function windows(rows:number,glazed=false){
   const canvas=document.createElement('canvas')
   canvas.width=256
   canvas.height=rows*32
@@ -26,6 +28,23 @@ function windows(rows:number){
     c.fillStyle='#d2d3ce'
     c.fillRect(0,y*32+28,256,2)
     for(let x=0;x<8;x++){
+      if(glazed){
+        // Enclosed galleries with narrow mullions and unevenly lowered
+        // blinds. Keep the sill and transom visible in the mip levels.
+        const u=x*32,v=y*32
+        c.fillStyle=['#54646a','#879498','#60717a','#768389'][(x*3+y*(5+x))%4]
+        c.fillRect(u+1,v+3,30,23)
+        c.fillStyle='#ece9df'
+        for(let i=0;i<2;i++)c.fillRect(u+10+i*10,v+3,1.6,23)
+        c.fillRect(u,v+8,32,1.6)
+        if((x*5+y*7)%9<3){
+          c.fillStyle='#c1baae'
+          c.fillRect(u+2,v+3,28,5+((x+8*y)%12))
+        }
+        c.fillStyle='#948f85'
+        c.fillRect(u,v,32,2)
+        continue
+      }
       c.fillStyle=['#798a92','#c5cacc','#66787f','#949ea1'][(x*7+y*(3+x))%4]
       c.fillRect(x*32+7,y*32+6,18,17)
       c.fillStyle='#58636a'
@@ -68,10 +87,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     p.setXYZ(i,p.getX(i)*(.49+.16*z),Math.min(.4,p.getY(i))*.9,z*.5)
   }
   hull.computeVertexNormals()
-  const geometries={box,hull,facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
+  const geometries={box,hull,facade,gallery:facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
   const matte=new T.MeshStandardMaterial({roughness:.85})
-  const materials={rock:matte,box:matte,hull:matte,facade:windows(7),house:windows(3),tree:matte}
-  const batches: Record<Kind,Instance[]>={rock:[],box:[],hull:[],facade:[],house:[],tree:[]}
+  const materials={rock:matte,box:matte,hull:matte,facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
+  const batches: Record<Kind,Instance[]>={rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -83,7 +102,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
     function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box'){
       const q=at(x,z)
-      if((kind==='facade'||kind==='house'||kind==='box')&&h>=3&&w>=6&&d>=5){
+      if((kind==='facade'||kind==='gallery'||kind==='house'||kind==='box')&&h>=3&&w>=6&&d>=5){
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53})
       }
       pose.position.set(q.x,y,q.z)
@@ -127,8 +146,27 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
 
   // Inshore end to seaward end. The hull, chain of collision discs and
   // timber surface all share the local pier frame.
+  function rigMoored(boat:ReturnType<typeof area>,size:number,tone:number){
+    const top=size*1.36+1.65
+    const cover=[0x294d61,0x375d7a,0x4d5351,0x945548,0xc7bea9][tone%5]
+    boat.put(0xbfc6c2,0,top/2+.44,-.84,.136,top-.88,.15)
+    boat.put(0x8d999a,0,top*.54,-.84,2.65,.094,.12)
+    boat.put(cover,0,2.34,1.06,.31,.46,3.8)
+    boat.beam(0x838884,[0,top,-.84],[0,.94,-size*.45],.036)
+    boat.beam(0x414948,[0,top,-.84],[0,.92,size*.46],.034)
+    for(const side of [-1,1]){
+      boat.beam(0x6c7672,[0,top-.61,-.84],[side*1.43,.91,-.68],.035)
+      boat.put(0xd4d7ca,side*1.54,.43,.12,.24,.64,.24)
+      boat.beam(0xc7bfab,[side*.39,.92,-size*.44],[side*1.32,.6,-size*.5-.65],.052)
+    }
+    if(tone%3===0){
+      boat.put(0xe5d8b5,.24,top-.29,-.84,.48,.29,.047)
+      boat.put(0x39729c,.48,top-.29,-.84,.18,.29,.048)
+    }
+  }
   function pontoon(x:number,z:number,angle:number,length:number,gap:number){
     const berth=area(x,z,angle,true)
+    const occupied:number[]=[]
     berth.solid(0,-length/2,2.8,length)
     berth.put(0x364447,0,.12,-length/2,2.75,.64,length)
     berth.put(0xac906d,0,.52,-length/2,2.8,.18,length)
@@ -137,21 +175,49 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       for(const side of [-1,1]){
         if(rnd()<.28)continue
         const size=7+rnd()*3
-        const base=berth.at(side*(2.1+size/2),-d)
+        const base=berth.at(side*(2.1+size/2),-sternDistance(x,side,d))
         const boat=area(base.x,base.z,angle+side*Math.PI/2,true)
         const bow=boat.at(0,-size/2),stern=boat.at(0,size/2)
         if([base,bow,stern].some(q=>height(q.x,q.z)!==0))continue
+        occupied.push(side*d)
         boat.solid(0,0,3,size)
         boat.put(pick([white,white,0xdde5e5,0xc8d1cd,0x254862]),0,.35,0,3.3,1.38,size,'hull')
         boat.put(white,0,1.06,-.35,2,.48,size*.48)
         boat.put(glass,0,1.29,-.3,2.04,.2,size*.35)
         boat.put(white,0,1.46,-.3,2.15,.16,size*.38)
         if(rnd()>.23){
-          boat.put(steel,0,size*.61+1,-.84,.13,size*1.22,.13)
-          boat.put(pick([0x22506a,0x2e4552,0xa89580]),0,2.5,1.06,.29,.33,3.8)
-          boat.beam(steel,[0,size*1.22+1,-.84],[0,.86,-size*.44],.035)
+          const cover=pick([0x22506a,0x2e4552,0xa89580])
+          if(x>0)rigMoored(boat,size,Math.round(cover+size*10))
+          else{
+            boat.put(steel,0,size*.61+1,-.84,.13,size*1.22,.13)
+            boat.put(cover,0,2.5,1.06,.29,.33,3.8)
+            boat.beam(steel,[0,size*1.22+1,-.84],[0,.86,-size*.44],.035)
+          }
         }
       }
+    }
+    // Fill vacant slots after the seeded fleet, without changing the
+    // random sequence used for other districts and their collisions.
+    for(const slot of berths.get(x)??[]){
+      if(occupied.some(d=>Math.abs(slot-d)<4))continue
+      const size=x===507&&slot===11.4?7:9
+      const side=Math.sign(slot)
+      const base=berth.at(side*(2.1+size/2),-Math.abs(slot))
+      const boat=area(base.x,base.z,angle+side*Math.PI/2,true)
+      const tone=Math.round(x+Math.abs(slot)*10+(slot<0?2:0))
+      const clear=[-1.65,0,1.65].every(u=>[-size/2,0,size/2].every(v=>{
+        const p=boat.at(u,v)
+        return height(p.x,p.z)===0
+      }))
+      if(!clear)continue
+      occupied.push(slot)
+      boat.solid(0,0,3.3,size)
+      boat.put(tone%7===0?0x1b3947:0xe8e8df,0,.32,0,3.3,1.38,size,'hull')
+      boat.put(0xc8b798,0,.84,.2,2.51,.14,size*.68)
+      boat.put(white,0,1.09,-.23,2.11,.51,size*.44)
+      boat.put(0x354850,0,1.27,-.17,2.16,.23,size*.35)
+      boat.put(white,0,1.44,-.23,2.19,.12,size*.44)
+      rigMoored(boat,size,tone)
     }
   }
 
@@ -189,10 +255,17 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   // The quay follows the outer edge between (315,750) and (429,665).
   // Footprints and heights inferred visually, not an engineering survey.
   const tile=(u:number,v:number,a:number)=>area(4*u-1536,4*v-2560,a)
-  const waterfront=tile(372,707.5,Math.atan2(85,114))
+  const waterfront=area(front.x,front.z,front.angle)
   const {put:station,beam:girder}=waterfront
   const granite=0xbcb5a6,trim=0xe3ddce,shadow=0x344750
   waterfront.quay(0,28,556,56,4.2)
+  // Cover the gaps between the wide discs of the apron right at its lip.
+  waterfront.solid(0,1.2,536,2.4)
+  station(0x9e9382,0,3.89,-.16,549,.44,.43)
+  station(0x7a746a,0,1.06,-.12,549,.13,.33)
+  for(let i=-134;i<135;i++){
+    station(i%4?0x8b8377:0x746d61,i*2,2.38,-.08,.039,2.52,.2)
+  }
   waterfront.quay(-23,116,115,120,4.17)
 
   // Granite blocks, shadowed fenders, ladders and slender quay lights.
@@ -241,10 +314,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   for(let i=-2;i<=2;i++)station(trim,axis+i*5.46,10.42,16.72,1,12.12,1.56)
   for(let i=-1;i<=1;i++)station(steel,axis+7*i,25,35,.16,8,.16)
   // Raised lettering on the seaward lintel. The façade faces local -Z.
+  // A projecting pale lintel and dark raised letters on the central bay.
+  station(0xd8ceba,axis,18.18,17.36,17.4,4.02,.2)
+  station(0xb6ad9b,axis,20.22,17.09,18.3,.21,.82)
   const glyphs=['101101101101010','111010010010111','111100101101111','111101101101111']
   glyphs.forEach((glyph,n)=>{
     for(let j=0;j<15;j++)if(glyph[j]==='1')
-      station(shadow,axis+5.19-n*2.91-(j%3)*.77,19.57-Math.floor(j/3)*.71,17.38,.78,.72,.39)
+      station(0x223437,axis+5.19-n*2.91-(j%3)*.77,19.57-Math.floor(j/3)*.71,17.16,.78,.72,.39)
   })
 
   // A Laxe. Repeated glazing mullions, roof pergola and elevated access.
@@ -274,6 +350,20 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   station(0x374f58,-72,13.7,252,6,1.22,72)
   for(const s of [-1,1])station(0x485659,-72+s*2.9,15.1,252,.29,2.4,72)
   for(const z of [229,250,273])station(granite,-72,8.74,z,1.67,9.3,2.1)
+
+  // Pollarded trees along the promenade. Leave the raised walkway clear.
+  for(let i=0;i<14;i++){
+    const x=-101+i*11.4
+    if(Math.abs(x-axis)<9)continue
+    const z=161+Math.sin(i*.84)*.64
+    const q=waterfront.at(x,z)
+    const y=Math.max(height(q.x,q.z),4.38)
+    station(0x605346,x,y+1.84,z,.31,3.86,.31)
+    for(let j=0;j<3;j++){
+      const w=3.5+.69*Math.sin(i*8+j*13)
+      station([0x485634,0x5f6b40,0x6e774c][j],x+1.17*(j-1),y+4.22+.6*Math.cos(i+j),z+.54*Math.sin(j*3+i),w,3.71,w,'tree')
+    }
+  }
 
   // Four mooring dolphins and the narrow access walkway beyond the quay.
   // The same dimensions feed the obstacle layer. PNOA crop in GEODATA.md.
@@ -536,7 +626,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       const floors=dense?(low?3+Math.floor(rnd()*4):4+Math.floor(rnd()*7)):2+Math.floor(rnd()*3)
       const h=floors*3.05
       const base=Math.max(1,ground-.19*h)
-      put(pick(walls),xx,base+h/2,zz,w,h,depth,dense?'facade':'house')
+      const gallery=dense&&floors>=5&&Math.sin(q.x*.24+q.z*.14)>.27
+      put(pick(walls),xx,base+h/2,zz,w,h,depth,gallery?'gallery':dense?'facade':'house')
       put(dense&&rnd()>.45?stone:pick(clay),xx,base+h+.38,zz,w+.6,.8,depth+.6)
       if(dense&&rnd()<.21){
         put(0x3e4e4b,xx+w*.39,base+h*.51,zz-depth*.5,1.45,h,.4)

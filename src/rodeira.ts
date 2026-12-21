@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {inland} from './tide'
 import {noise} from './noise'
 
 // Eastern beach of Cangas. Find the first dry triangle looking north
@@ -37,6 +38,22 @@ export function rodeira(scene:T.Scene,height:(x:number,z:number)=>number){
   }))
   mesh.name='Areal de Rodeira'
   scene.add(mesh)
+  const reference=coast.slice()
+  const colors=g.getAttribute('color')
+  let lastLevel=0
+  function update(level:number){
+    if(level===lastLevel)return
+    lastLevel=level
+    for(let i=0;i<=steps;i++){
+      coast[i]=reference[i]-inland(height,west+i*4,reference[i],0,-1,level,48)
+    }
+    for(let i=0;i<colors.count;i++){
+      const rise=pos[i*3+1]-.078-level
+      const darken=level===0?1:.57+.43*T.MathUtils.smoothstep(rise,.12,1.12)
+      colors.setXYZ(i,tint[i*4]*darken,tint[i*4+1]*darken,tint[i*4+2]*darken)
+    }
+    colors.needsUpdate=true
+  }
   function wash(x:number,z:number){
     if(!mesh.visible||x<west||x>east)return 0
     const i=(x-west)/4,k=Math.min(steps-1,Math.floor(i))
@@ -44,5 +61,5 @@ export function rodeira(scene:T.Scene,height:(x:number,z:number)=>number){
     if(offset<0||offset>150)return 0
     return T.MathUtils.smoothstep(Math.min(i,steps-i),0,16)*(1-T.MathUtils.smoothstep(offset,0,150))
   }
-  return {mesh,wash}
+  return {mesh,wash,update}
 }

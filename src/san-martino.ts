@@ -18,12 +18,12 @@ export function sanMartino(height:(x:number,z:number)=>number){
     }
     edges.push(d)
   }
-  function tint(x:number,z:number){
+  function tint(x:number,z:number,profile=edges){
     const u=x-centre.x,v=z-centre.z
     const t=(u+v)*k
     if(Math.abs(t)>310)return 0
     const f=Math.max(0,Math.min(100,(t+200)/4)),i=Math.min(99,Math.floor(f))
-    const d=(u-v)*k-edges[i]-(edges[i+1]-edges[i])*(f-i)
+    const d=(u-v)*k-profile[i]-(profile[i+1]-profile[i])*(f-i)
     if(d<0)return 0
     const span=480+62*Math.sin(.036*t)+33*Math.sin(.1*t)
     const a=Math.max(0,Math.min(1,(310-Math.abs(t))/160))
