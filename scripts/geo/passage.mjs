@@ -1,11 +1,13 @@
 // Node 24: node --experimental-strip-types scripts/geo/passage.mjs
-// Check the game's static water mask. This does not simulate a voyage.
+// Static connectivity followed by an automated exercise of the game physics.
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {buildFerry} from '../../src/ferry.ts'
 import {gunzipSync} from 'node:zlib'
 import * as T from 'three/webgpu'
-import {starts} from '../../src/navigation.ts'
+import {contact,starts} from '../../src/navigation.ts'
+import {coach} from '../../src/assistance.ts'
+import {start,defaults,step as advance,rad,signed,knot} from '../../src/sim.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
 
@@ -57,8 +59,8 @@ console.log('Discos estáticos',portCount,'de puerto y',portObstacles.length-por
 
 // Moving traffic is not permanent land.
 const withTraffic=portObstacles.slice()
-buildFerry(scene,height,withTraffic)
-console.log('Discos móviles del ferry excluidos del cálculo',withTraffic.length-portObstacles.length)
+const ferry=buildFerry(scene,height,withTraffic)
+console.log('Discos móviles excluidos solo de la red estática',withTraffic.length-portObstacles.length)
 
 // Keep a one-cell water ring around every accepted node. For a cardinal
 // 32 m edge, every point lies within 16 m of an endpoint. Even the corners
@@ -128,3 +130,57 @@ for(let i=1;i<route.length;i++){
   console.log(a.name+' → '+b.name,steps,'pasos de',step,'m')
 }
 console.log('Conectividad teórica del juego. Sin validar maniobras, tráfico, gálibo ni profundidades.')
+
+// Independent of the graph above: steer a single hull continuously in Paseo.
+// Nominal courses 221°–275°. A constant, simulated 12 kn from 345° keeps
+// every leg outside the no-go zone, with the game's original heading and speed.
+const site=name=>starts.find(s=>s.name===name)
+const departure=site('San Simón')
+const boat={...start(),x:departure.x,z:departure.z}
+const input={...defaults(),from:345,wind:12}
+const mobile=withTraffic.slice(portObstacles.length)
+assert.equal(mobile.length,3,'El ferry debe circular en la travesía de control')
+const gates=[{name:'Centro del vano',x:center.x,z:center.z},
+  site('Puente de Rande'),site('Vigo · Náutico'),site('Cíes · Rodas')]
+let ticks=0,travelled=0,nearby=[]
+const local=new T.Vector3()
+function spanPosition(){
+  return bridge.worldToLocal(local.set(boat.x,0,boat.z))
+}
+assert.ok(spanPosition().z<0,'La salida debe quedar al este del puente')
+let crossed=false
+assert.equal(contact(boat,height,withTraffic),'','Contacto en la salida')
+for(const goal of gates){
+  const range=()=>Math.hypot(goal.x-boat.x,goal.z-boat.z)
+  while(range()>5){
+    assert.ok(ticks<3*3600*60,'Más de tres horas simuladas antes de '+goal.name)
+    // Refresh only static candidates every second. At the 8 kn speed cap
+    // the boat moves <4.2 m in that interval, plus <4 m of hull. Include
+    // every mobile disc by reference and move it before each contact test.
+    if(ticks%60===0){
+      nearby=portObstacles.filter(o=>Math.abs(boat.x-o.x)<o.radius+16 &&
+        Math.abs(boat.z-o.z)<o.radius+16).concat(mobile)
+    }
+    const desired=Math.atan2(goal.x-boat.x,boat.z-goal.z)/rad
+    const error=signed(desired-boat.heading)
+    // Negative tiller turns to starboard. Dampen yaw and use 1% increments.
+    input.tiller=Math.round(100*Math.max(-1,Math.min(1,(-error+.45*boat.yaw)/15)))/100
+    input.sheet=coach(boat,input).sheet
+    advance(boat,input,1/60)
+    ticks++
+    assert.ok(boat.speed>=0 && boat.speed<=8*knot && Number.isFinite(boat.x+boat.z))
+    travelled+=boat.speed/60
+    ferry(boat.time)
+    const reason=contact(boat,height,nearby)
+    if(reason)assert.fail(reason+' hacia '+goal.name+' en '+boat.x+', '+boat.z+' a '+boat.time+' s')
+    if(!crossed && spanPosition().z>=0){
+      assert.ok(Math.abs(local.x)<20,'Paso fuera del centro del vano')
+      crossed=true
+    }
+  }
+  console.log(goal.name,'· distancia restante',range().toFixed(2),'m ·',boat.time.toFixed(1),'s simulados')
+}
+assert.ok(crossed,'No se atravesó el vano')
+console.log('Pilotaje automático a 60 Hz ·',ticks,'pasos ·',(travelled/1852).toFixed(2),
+  'millas ·',mobile.length,'discos móviles · sin contactos')
+console.log('Ensayo de física del juego, sin jugador, renderizado, validación de gálibo ni batimetría.')

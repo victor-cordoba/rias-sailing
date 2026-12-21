@@ -2,7 +2,7 @@
 
 [Web pública](https://sailing.victorcordoba.com/) · [Versión](https://sailing.victorcordoba.com/version.json) · [PR de la escuela](https://github.com/victor-cordoba/rias-sailing/pull/1) · [Ejecuciones](https://github.com/victor-cordoba/rias-sailing/actions)
 
-**El sitio ya está operativo.** El propietario confirmó en hPanel que la publicación automática está activada. Se verificó independientemente por HTTPS la compilación inicial de `main`. El [ciclo posterior al merge de la PR #1](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854007484) quedó verificado el 21 de diciembre de 2026. Tras `6e14d42`, la primera consulta sirvió `e1a11d4f8675` y la siguiente, 20 segundos después, `ebb582c1f95b`. Hubo coincidencia byte por byte de los recursos. No se hizo un segundo despliegue.
+**El sitio ya está operativo.** El propietario confirmó en hPanel que la publicación automática está activada. Se verificó independientemente por HTTPS la compilación inicial de `main`. El [ciclo posterior al merge de la PR #1](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854007484) quedó verificado el 21 de diciembre de 2026. Tras `6e14d42`, la primera consulta sirvió `e1a11d4f8675` y la siguiente, 20 segundos después, `ebb582c1f95b`. Hubo coincidencia byte por byte de los recursos. [El control tras la PR #2](https://github.com/victor-cordoba/rias-sailing/actions/runs/50861055033) confirmó también 0.2.0 con huella `071c54146265`, incluidos todos los WebP. La integración de Hostinger es el único mecanismo de publicación.
 
 | Parámetro | Configuración existente |
 | --- | --- |

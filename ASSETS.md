@@ -18,3 +18,7 @@ Registrar cada recurso antes de distribuirlo. La disponibilidad de una descarga 
 Prioridad al J/80 con [dimensiones del fabricante](https://jboats.com/j80-tech-specs). Registrar por modelo URL, autor, versión, fecha, geometría interior, licencia de modificación, uso en juego comercial y distribución web del propio recurso. Buscar en fabricante, Sketchfab, BlenderKit y GrabCAD. No hay un modelo externo validado aquí para J/80, Oceanis 34.1, ILCA, Bavaria Cruiser 46, Lagoon 42 o IMOCA 60. No se han realizado compras.
 
 Si no se encuentra licencia adecuada, crear original con Blender o procedimientos propios. Validar escala de cubierta, calado, quilla y timón, pivotes de caña y rueda, costuras, recorridos del aparejo y primeros planos de acero, madera, gelcoat y cabos. Publicar GLB con niveles de detalle y texturas optimizadas, evitando incluir originales de autoría en dist.
+
+### Detalle local de Rodas
+
+[Geometría propia](src/cies.ts) para la arena, la espuma, las copas y los troncos. Alturas y ámbito general del arenal derivados del MDT25 y la ortofoto PNOA, con atribución en [FUENTES](public/FUENTES.txt). Sin texturas de terceros adicionales.

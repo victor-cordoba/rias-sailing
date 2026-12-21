@@ -83,3 +83,9 @@ Reintentar servizos.meteogalicia.gal (estaciones), portosdegalicia.gal y overpas
 ## Contraste de mareas de Vigo
 
 [Comparación del 21 de diciembre de 2026](https://github.com/victor-cordoba/rias-sailing/actions/runs/50854438969). El programa construye las fechas de IHM a partir de la fecha recibida de MeteoGalicia, con un día antes y otro después. Para los cuatro extremos del día, interpretar IHM 29 en UTC y MeteoGalicia 3 en Europe/Madrid reduce la diferencia media absoluta de 60,25 a 0,25 minutos. La pleamar de las 00:59 encaja con la de las 23:59 UTC del día anterior. Las diferencias brutas de altura fueron 0,053 a 0,094 en las unidades recibidas. Esta muestra de invierno no confirma el horario de verano ni demuestra una corrección vertical constante. Faltan documentación de referencia, muestras en ambos cambios de hora, unidades, condiciones de reutilización y datum. Hasta entonces, no mezclar predicciones ni inventar sondas o corrientes.
+
+## Cíes y referencias visuales
+
+La medida del relieve desde la salida Boca de la ría a 6,8 m sobre el mar sitúa las cumbres visibles aproximadamente a 243° (San Martiño), 258° (Faro) y 278° (Monteagudo), entre 9 y 10 km. Su elevación aparente ronda 1°. Desde Vigo se reduce a unos 0,6°. Se conserva la escala vertical del MDT. La óptica de 3 aumentos muestra una parte del horizonte y permite barrerlo arrastrando.
+
+En las teselas de las islas se limita la separación de la malla a 64 m en la lejanía. El contorno oriental de Rodas se calcula sobre la misma malla de 32 m de altura que usa el casco. Entre Z 2010 y 2810 se muestrea el borde de la primera tierra desde el este cada 4 m. La banda superficial de arena y la espuma son aproximaciones visuales. El agua subyacente carece de profundidad medida. La posición individual de árboles se simula sobre las laderas. Validar el istmo y el lago con cartografía de mayor resolución.

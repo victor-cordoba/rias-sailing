@@ -1,3 +1,4 @@
+import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
 import {makeWake} from './wake'
 import {buildFerry} from './ferry'
@@ -33,6 +34,7 @@ export async function makeScene(){
     o.position.set(x,y,z);parent.add(o);return o
   }
   const {height:land,updateTerrain,loaded}=await loadTerrain(scene)
+  const shore=buildCies(scene,land)
   buildPort(scene,land)
   const bridge=buildRande(scene,portObstacles)
   const ferry=buildFerry(scene,land,portObstacles)
@@ -90,7 +92,7 @@ export async function makeScene(){
   }
   canvas.onpointermove=e=>{
     if(drag===e.pointerId){
-      orbit+=(lastX-e.clientX)*.006
+      orbit+=(lastX-e.clientX)*.006/camera.zoom
       lastX=e.clientX
     }
   }
@@ -141,7 +143,7 @@ export async function makeScene(){
   const mainsail=sail(main,8.15,3.48,0),foresail=sail(jib,7.35,2.6,3.19)
   // Keep the jib luff attached to its angled forestay.
   const axis=new T.Vector3(0,7.35,3.19).normalize()
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number){
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
     updateTerrain(s.x,s.z)
     bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
@@ -160,22 +162,35 @@ export async function makeScene(){
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
     wake(s,cx,cz,surfaceY)
+    shore(s.x,s.z,s.time,cx,cz,surfaceY)
     const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
     marker.visible=buoyY!==undefined
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
-    const near=onboard?.16:1.4
-    if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
+    const near=magnified?2:onboard?.16:1.4
+    const zoom=magnified?3:1
+    if(camera.near!==near||camera.zoom!==zoom){
+      camera.near=near
+      camera.zoom=zoom
+      camera.updateProjectionMatrix()
+    }
     const view=h+orbit
-    if(onboard){
+    const distance=Math.max(20,12/camera.aspect)
+    const angle=view-(onboard?Math.atan2(.76,8.53):Math.atan2(5,distance))
+    boat.visible=!magnified
+    if(magnified){
+      // Centre the binoculars on the existing azimuth. Give the observer
+      // a clear view from near the helm, without drawing the boat in the lens.
+      camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
+      camera.lookAt(camera.position.x+Math.sin(angle)*100,
+        camera.position.y+.65,camera.position.z-Math.cos(angle)*100)
+    }else if(onboard){
       // Rotate the view around the helmsman's eyes, never around the boat.
       camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
       camera.lookAt(camera.position.x+Math.sin(view)*8.53-.76*Math.cos(view),
         2+boat.position.y*.65,camera.position.z-Math.cos(view)*8.53-.76*Math.sin(view))
     }else{
-      const distance=Math.max(20,12/camera.aspect)
-      const angle=view-Math.atan2(5,distance)
       camera.position.set(s.x-distance*Math.sin(angle),6.8,s.z+distance*Math.cos(angle))
       camera.lookAt(s.x,4.05,s.z)
     }
@@ -200,6 +215,7 @@ export async function makeScene(){
     tint.needsUpdate=true
     bg.position.copy(camera.position)
     renderer.render(scene,camera)
+    return (angle/rad%360+360)%360
   }
   const stats=()=>{
     const {render,memory}=renderer.info
