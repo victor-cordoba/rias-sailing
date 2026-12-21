@@ -16,6 +16,29 @@ async function check(width, height, built = false) {
   const capture = name => page.screenshot({ path: 'mar-' + label + '-' + name + '.png' })
   try {
     await page.goto('http://127.0.0.1:' + (built ? 4173 : 5173) + '/')
+    await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Vigo'))
+    await capture('vigo')
+    await ui('chart-toggle').click()
+    await ui('chart-map').press('Enter')
+    assert.match(await ui('chart-target').textContent(), /Demora/)
+    await ui('chart-minus').click()
+    if(width===390 || width===1194)await capture('carta')
+    for(const mode of ['relief','simple','chart'])await ui('chart-mode').selectOption(mode)
+    await ui('chart-plus').click()
+    await ui('chart-close').click()
+    if(width===1194){
+      for(const i of [1,2,3,4,5]){
+        await page.locator('summary').click()
+        const label=await ui('place').locator('option').nth(i).textContent()
+        await ui('place').selectOption(String(i))
+        await page.waitForFunction(name=>document.querySelector('#goal').textContent.includes(name),label)
+        await capture('zona-'+i)
+      }
+      await page.locator('summary').click()
+      await ui('quality').selectOption('1')
+      await page.locator('summary').click()
+    }
+    await ui('buoy').click()
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Mejor'))
     await ui('pause').click()
     await page.waitForFunction(() => document.querySelector('#pause').textContent === 'Seguir')

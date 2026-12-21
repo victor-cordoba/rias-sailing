@@ -1,0 +1,39 @@
+import {rad,type State} from './sim.ts'
+
+export type Obstacle={x:number,z:number,radius:number}
+type Sounding=(x:number,z:number)=>number
+
+// Bearings describe what the camera initially looks at, independently of heading.
+// Offshore starts in the local metre grid. Keep the school at the original origin.
+export const starts=[
+  {name:'Vigo · Náutico',x:150,z:-60,look:139},
+  {name:'Cangas',x:-4544,z:-1216,look:348},
+  {name:'Puente de Rande',x:5184,z:-4416,look:42},
+  {name:'Cíes · Rodas',x:-14400,z:2368,look:264},
+  {name:'San Simón',x:7296,z:-6912,look:218},
+  {name:'Boca de la ría',x:-5850,z:1080,look:262}
+]
+
+// Three overlapping discs approximate an 8 m hull. Movement during a fixed
+// physics step is much smaller than their diameter. No invented depth values.
+export function contact(s:State,land:Sounding,objects:Obstacle[]){
+  const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
+  for(const k of [-2.6,0,2.6]){
+    const x=s.x+k*dx,z=s.z+k*dz
+    const h=land(x,z)
+    if(!Number.isFinite(h))return 'Límite de la zona'
+    if(h>0)return 'Encallado'
+    for(const o of objects){
+      const d=x-o.x,r=o.radius+1.35
+      if(Math.abs(d)>r)continue
+      if(d*d+(z-o.z)**2<=r*r)return 'Colisión'
+    }
+  }
+  return ''
+}
+
+export function impact(s:State,reason:string){
+  const damage=reason==='Límite de la zona'?0:Math.min(100,Math.round(s.speed**2*6))
+  s.speed=s.yaw=0
+  return reason+(damage?' · Daño '+damage+'%':'')+' · ↻ Reinicia'
+}

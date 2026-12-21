@@ -1,3 +1,8 @@
+import {buildDeck} from './deck'
+import {buildRande} from './rande'
+import {buildPort,portObstacles} from './port'
+import {loadTerrain} from './terrain'
+import {rippleTexture} from './ocean'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {rad, wave, type State} from './sim'
@@ -6,9 +11,11 @@ export async function makeScene(){
   const renderer = new T.WebGPURenderer({antialias:true})
   await renderer.init()
   document.body.append(renderer.domElement)
-  const camera=new T.PerspectiveCamera(51,1,.07,2400), scene=new T.Scene()
+  const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()
+  let pixelCap=1.5
+  function quality(cap:number){pixelCap=cap;resize()}
   function resize(){
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
+    renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap))
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
     // Leave the starting mark and the rig in frame on portrait screens.
@@ -17,11 +24,11 @@ export async function makeScene(){
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
-  scene.fog=new T.FogExp2(0xffdfba,.00155)
-  scene.background=new T.Color(0xffdfba)
+  scene.fog=new T.FogExp2(0xbacee0,.000055)
+  scene.background=new T.Color(0xc5d9e8)
   const sun = new T.Vector3(-1,.21,.07).normalize()
-  const light = new T.DirectionalLight(0xffdeb0,3.1)
-  light.position.copy(sun); scene.add(light,new T.HemisphereLight(0xfffaff,0x689ca8,1.75))
+  const light = new T.DirectionalLight(0xffe2bd,2.55)
+  light.position.copy(sun); scene.add(light,new T.HemisphereLight(0xe0ecff,0x689ca8,1.76))
   function mesh(parent:T.Object3D,g:T.BufferGeometry,color:number,x=0,y=0,z=0){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
@@ -30,7 +37,7 @@ export async function makeScene(){
   const dome=new T.SphereGeometry(1550,128,80), dp=dome.attributes.position, colors=[]
   for(let i=0;i<dp.count;i++){
     const h=Math.max(0,dp.getY(i)/1550)
-    const c=new T.Color(0xffe3c1).lerp(new T.Color(0x518eb5),1-Math.exp(-h*5))
+    const c=new T.Color(0xc8daea).lerp(new T.Color(0x4f89ba),1-Math.exp(-h*5))
     c.lerp(new T.Color(0x143c66),Math.max(0,h-.35)); const alignment=Math.max(0,(dp.getX(i)*sun.x+dp.getY(i)*sun.y+dp.getZ(i)*sun.z)/1550)
     c.lerp(new T.Color(0xffd28c),.75*alignment**24)
     c.lerp(new T.Color(0xfff4d2),alignment**350)
@@ -40,19 +47,12 @@ export async function makeScene(){
   bg.add(new T.Mesh(dome,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false})))
   const disc=new T.Mesh(new T.SphereGeometry(20),new T.MeshBasicMaterial({color:0xfff9d7,fog:false}))
   disc.position.copy(sun).multiplyScalar(1300);bg.add(disc)
-  // Horizon study only. Mountains follow the camera until georeferenced tiles arrive.
-  for(let j=0;j<3;j++){
-    const g=new T.PlaneGeometry(1,1,400,1),p=g.attributes.position
-    for(let i=0;i<=400;i++){
-      const a=i/400*Math.PI*2, r=400+j*155
-      const h=(22+11*Math.sin(a*9+j*4)+8*Math.sin(a*17+j)+3*Math.sin(a*39)+1.2*Math.sin(a*122))*(1+j*.55)
-      const gap=Math.max(0,Math.min(1,(Math.abs(Math.sin(a+1.4))-.16+j*.035)*6))
-      for(const k of [i,i+401])p.setXYZ(k,Math.sin(a)*r,k===i?h*gap-3:-40,-Math.cos(a)*r)
-    }
-    g.computeVertexNormals();mesh(bg,g,[0x254546,0x385763,0x456178][j])
-  }
+  bg.scale.setScalar(30)
+  const {height:land}=await loadTerrain(scene)
+  buildPort(scene,land)
+  const bridge=buildRande(scene,portObstacles)
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
-  const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)
+  const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
   // The stretched grid is monotonic in X and Z. Interpolate the exact
   // PlaneGeometry triangle beneath a floating object, including distant cells.
@@ -77,11 +77,15 @@ export async function makeScene(){
       : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
   }
   const sea=mesh(scene,water,0xffffff)
-  sea.material.roughness=.21
+  const ripples=rippleTexture()
+  sea.material.normalMap=ripples
+  sea.material.normalScale.set(.43,.43)
+  sea.material.roughness=.24
+  for(let i=0;i<pos.count;i++)water.attributes.uv.setXY(i,pos.getX(i)/14,-pos.getZ(i)/14)
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)
   sea.material.vertexColors=true
-  const deep=new T.Color(0x064359),sky=new T.Color(0x89bad0),glow=new T.Color(0xffbf7d)
+  const deep=new T.Color(0x06364a),sky=new T.Color(0x76a6c7),glow=new T.Color(0xffbf7d)
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
   scene.add(marker)
@@ -90,6 +94,7 @@ export async function makeScene(){
   mesh(marker,new T.CylinderGeometry(.065,.065,1.35),0x243748,0,1.55)
   mesh(marker,new T.SphereGeometry(.27),0xffb000,0,2.25)
   let orbit=0,drag:number|undefined,lastX=0
+  function orient(angle=0){orbit=angle*rad;drag=undefined}
   const canvas=renderer.domElement
   canvas.onpointerdown=e=>{
     if(drag!==undefined)return
@@ -126,6 +131,7 @@ export async function makeScene(){
   line([0,.54,3.62],[0,9.9,-.65])
   const tiller=new T.Group();boat.add(tiller);tiller.position.set(0,.83,2.93)
   line([0,0,0],[0,.12,-1.36],.046,0x713620,tiller)
+  buildDeck(boat,tiller)
   const main=new T.Group(),jib=new T.Group()
   boat.add(main,jib);main.position.set(0,1.66,-.65);jib.position.set(0,.85,-3.84)
   line([0,0,0],[0,0,3.55],.065,0x334350,main)
@@ -150,6 +156,7 @@ export async function makeScene(){
   // Keep the jib luff attached to its angled forestay.
   const axis=new T.Vector3(0,7.35,3.19).normalize()
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number){
+    bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
     const port=wave(s.x+dz,s.z-dx,s.time,s.chop)
@@ -162,16 +169,24 @@ export async function makeScene(){
     tiller.rotation.y=-helm*.76
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
+    ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
     pos.needsUpdate=true;water.computeVertexNormals()
     const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
     marker.visible=buoyY!==undefined
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
-    const aft=onboard?2.53:Math.max(19,12/camera.aspect),side=onboard?.76:5
-    if(onboard || s.time<.1)orbit=0
-    const backX=-dx*aft-dz*side,backZ=-dz*aft+dx*side
-    camera.position.set(s.x+backX*Math.cos(orbit)-backZ*Math.sin(orbit),
-      onboard?2.1+boat.position.y:6.8,s.z+backZ*Math.cos(orbit)+backX*Math.sin(orbit))
+    const view=h+orbit
+    if(onboard){
+      // Rotate the view around the helmsman's eyes, never around the boat.
+      camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
+      camera.lookAt(camera.position.x+Math.sin(view)*8.53-.76*Math.cos(view),
+        2+boat.position.y*.65,camera.position.z-Math.cos(view)*8.53-.76*Math.sin(view))
+    }else{
+      const distance=Math.max(20,12/camera.aspect)
+      const angle=view-Math.atan2(5,distance)
+      camera.position.set(s.x-distance*Math.sin(angle),6.8,s.z+distance*Math.cos(angle))
+      camera.lookAt(s.x,4.05,s.z)
+    }
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     for(let i=0;i<pos.count;i++){
       eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
@@ -183,9 +198,8 @@ export async function makeScene(){
       tint.setXYZ(i,color.r,color.g,color.b)
     }
     tint.needsUpdate=true
-    camera.lookAt(s.x+dx*6,onboard?2+boat.position.y*.65:3.55,s.z+dz*6)
     bg.position.copy(camera.position)
     renderer.render(scene,camera)
   }
-  return {draw,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,quality,land,orient,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

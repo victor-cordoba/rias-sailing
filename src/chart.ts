@@ -1,0 +1,312 @@
+import './chart.css'
+import {rad,wrap,type State,type Input} from './sim'
+
+type Point = {x:number,z:number}
+type Height = (x:number,z:number)=>number
+const mile=1852
+import {geographicPoint} from './terrain'
+import {starts} from './navigation'
+const north=(z:number)=>geographicPoint(0,z).lat
+const east=(x:number)=>geographicPoint(x,0).lon
+const bearing=(a:number)=>String(wrap(Math.round(a))).padStart(3,'0')+'°'
+const lengthNM=(d:number)=>(d/mile).toFixed(2).replace('.',',')+' M'
+
+// Cache only the static terrain. Unknown cells are hatched, never navigable water.
+function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number){
+  const bitmap=document.createElement('canvas')
+  const factor=Math.min(1,720/Math.max(w,h))
+  bitmap.width=Math.max(1,Math.floor(w*factor))
+  bitmap.height=Math.max(1,Math.floor(h*factor))
+  const ctx=bitmap.getContext('2d')!
+  const image=ctx.createImageData(bitmap.width,bitmap.height)
+  const dx=w*scale/bitmap.width,dz=h*scale/bitmap.height
+  const previous=new Float32Array(bitmap.width)
+  const water=mode==='simple'?[22,65,85]:mode==='relief'?[33,102,122]:[185,223,228]
+  for(let y=0;y<bitmap.height;y++){
+    let left=0
+    for(let x=0;x<bitmap.width;x++){
+      const a=height(origin.x+(x+.5)*dx,origin.z+(y+.5)*dz)
+      const i=4*(x+y*bitmap.width)
+      const above=previous[x]
+      const data=image.data
+      if(!Number.isFinite(a)){
+        const k=(x+y)%12<3?24:0
+        data[i]=82+k;data[i+1]=95+k;data[i+2]=106+k
+      }else if(a===0){
+        data[i]=water[0];data[i+1]=water[1];data[i+2]=water[2]
+      }else if(mode==='relief'){
+        // Local slope and altitude affect land shading only.
+        const slope=(a-left)/dx+(a-above)/dz
+        const shade=Math.min(46,Math.max(-46,50*(slope||0)))
+        const high=Math.min(1,a/480)
+        data[i]=118+104*high+shade
+        data[i+1]=155+51*high+shade
+        data[i+2]=99+61*high+shade
+      }else{
+        const coast=(x>0 && left===0)||(y>0 && above===0)
+        data[i]=coast?84:236;data[i+1]=coast?111:225;data[i+2]=coast?102:185
+      }
+      data[i+3]=255
+      previous[x]=a
+      left=a
+    }
+  }
+  ctx.putImageData(image,0,0)
+  return bitmap
+}
+
+export function installChart(height:Height,obstacles:Array<Point & {radius:number}>){
+  const root=document.createElement('div')
+  root.id='game-chart'
+  root.innerHTML=`
+    <button id="chart-toggle" aria-controls="chart-panel" aria-expanded="false">Carta</button>
+    <div id="chart-panel" role="region" aria-label="Carta de juego" hidden>
+      <div class="chart-row">
+        <select id="chart-mode" aria-label="Vista de la carta">
+          <option value="chart">Carta</option>
+          <option value="relief">Relieve</option>
+          <option value="simple">Simplificada</option>
+        </select>
+        <button id="chart-center" title="Centrar en el barco">Centrar</button>
+        <button id="chart-minus" aria-label="Alejar">−</button>
+        <button id="chart-plus" aria-label="Acercar">+</button>
+        <button id="chart-close" aria-label="Cerrar carta">×</button>
+      </div>
+      <div class="chart-row chart-data">
+        <span id="chart-position"></span><span id="chart-wind"></span>
+      </div>
+      <canvas id="chart-map" tabindex="0" aria-label="Norte arriba. Toca para marcar o arrastra para desplazar. Flechas para mover y Entrar para marcar el centro."></canvas>
+      <div class="chart-row">
+        <span id="chart-target"></span><button id="chart-clear">Borrar</button>
+      </div>
+      <div class="chart-note">Simulación · Sin sondas ni validez para navegar</div>
+    </div>`
+  document.body.append(root)
+  const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
+  const panel=get('panel'),toggle=get('toggle'),target=get('target')
+  const mode=get('mode') as HTMLSelectElement
+  const canvas=get('map') as HTMLCanvasElement
+  const ctx=canvas.getContext('2d')!
+  const footer=document.querySelector('footer')
+  const track:Point[]=[]
+  let boat:State,wind:Input,lastTime=-1
+  let zoom=0,scale=1,w=0,h=0
+  let center:Point={x:0,z:0},origin:Point={x:0,z:0}
+  let follow=true,point:Point|undefined,message=''
+  let cache:HTMLCanvasElement|undefined
+  let drag:{id:number,x:number,y:number,center:Point,moved:boolean}|undefined
+  const X=(x:number)=>w/2+(x-center.x)/scale
+  const Y=(z:number)=>h/2+(z-center.z)/scale
+
+  function resize(){
+    const top=footer?.getBoundingClientRect().top??innerHeight
+    root.style.setProperty('--chart-bottom',Math.max(16,innerHeight-top+8)+'px')
+    cache=undefined
+    draw()
+  }
+  function label(t:string,x:number,y:number){
+    ctx.fillStyle='white'
+    ctx.fillText(t,x,y)
+  }
+  function line(x:number,y:number,u:number,v:number){
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+  }
+  function disc(x:number,y:number,r:number,color:string){
+    ctx.fillStyle=color
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+  }
+  function needle(x:number,y:number,angle:number,color:string,size:number){
+    ctx.save()
+    ctx.translate(x,y);ctx.rotate(angle*rad)
+    ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.6,size*.75)
+    ctx.lineTo(0,size*.44);ctx.lineTo(-size*.6,size*.75);ctx.closePath()
+    ctx.fillStyle=color;ctx.fill()
+    ctx.strokeStyle='#082735';ctx.lineWidth=1.5;ctx.stroke()
+    ctx.restore()
+  }
+  function draw(){
+    if(panel.hidden||!boat)return
+    const width=canvas.clientWidth,ht=canvas.clientHeight
+    if(width<1||ht<1)return
+    const ratio=Math.min(devicePixelRatio,2)
+    if(width!==w||ht!==h||canvas.width!==Math.round(width*ratio)){
+      w=width;h=ht
+      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
+      cache=undefined
+    }
+    ctx.setTransform(ratio,0,0,ratio,0,0)
+    scale=10*mile/(Math.min(w,h)*2**zoom)
+    if(follow && !drag && Math.max(Math.abs(X(boat.x)-w/2)/w,Math.abs(Y(boat.z)-h/2)/h)>.18){
+      center={x:boat.x,z:boat.z}
+      cache=undefined
+    }
+    origin={x:center.x-w*scale/2,z:center.z-h*scale/2}
+    // Drag the existing raster and resample only at the end of a gesture.
+    ctx.fillStyle='#52606b';ctx.fillRect(0,0,w,h)
+    if(!cache)cache=terrain(height,mode.value,origin,w,h,scale)
+    const offset=drag?.moved?drag.center:center
+    ctx.drawImage(cache,(offset.x-center.x)/scale,(offset.z-center.z)/scale,w,h)
+
+    const step=mile*2**(-zoom)
+    if(mode.value==='chart'){
+      ctx.lineWidth=1;ctx.strokeStyle='#11445833'
+      for(let x=Math.ceil(origin.x/step)*step;x<origin.x+w*scale;x+=step)line(X(x),0,X(x),h)
+      for(let z=Math.ceil(origin.z/step)*step;z<origin.z+h*scale;z+=step)line(0,Y(z),w,Y(z))
+    }
+    for(const o of obstacles){
+      const x=X(o.x),y=Y(o.z),r=Math.max(zoom>2?3:1.4,o.radius/scale)
+      if(x<-r||x>w+r||y<-r||y>h+r)continue
+      disc(x,y,r,'#b33542')
+      if(r<3)continue
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.5
+      line(x-2,y-2,x+2,y+2);line(x+2,y-2,x-2,y+2)
+    }
+
+    ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+    if(zoom>=0)for(const p of starts.slice(0,5)){
+      const x=X(p.x),y=Y(p.z)+26
+      if(y<12||y>h-40||x<10||x>w-10)continue
+      const name=p.name.split(' · ')[0],tw=ctx.measureText(name).width+12
+      ctx.fillStyle='#0c3849c9';ctx.fillRect(x-tw/2,y-9,tw,18)
+      label(name,x,y)
+    }
+    const bx=X(boat.x),by=Y(boat.z)
+    ctx.beginPath()
+    for(const p of track)ctx.lineTo(X(p.x),Y(p.z))
+    ctx.lineTo(bx,by)
+    ctx.lineWidth=3;ctx.strokeStyle='#fff9df';ctx.stroke()
+    ctx.lineWidth=1.6;ctx.strokeStyle='#00716e';ctx.stroke()
+    let info='Toca el agua para marcar · Rayado sin datos'
+    if(point){
+      const x=X(point.x),y=Y(point.z)
+      ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#953042'
+      line(bx,by,x,y);ctx.setLineDash([])
+      disc(x,y,8,'#fff7da');disc(x,y,6,'#ad3443');disc(x,y,2,'#fff7da')
+      const dx=point.x-boat.x,dz=point.z-boat.z
+      info='Marca · '+lengthNM(Math.hypot(dx,dz))+' · Demora '+bearing(Math.atan2(dx,-dz)/rad)
+    }
+    target.textContent=message||info
+    get('clear').style.visibility=point||message?'visible':'hidden'
+    ctx.strokeStyle='#092e44';ctx.lineWidth=2
+    line(bx,by,bx+Math.sin(boat.heading*rad)*33,by-Math.cos(boat.heading*rad)*33)
+    disc(bx,by,15,'#ffffffdb')
+    needle(bx,by,boat.heading,'#ffad30',13)
+
+    ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+    disc(38,38,31,'#082735e6')
+    needle(38,38,0,'#ffba58',13)
+    label('N',38,17);label('S',38,59);label('O',17,38);label('E',59,38)
+    if(wind.wind>0){
+      disc(w-30,30,22,'#082735e6')
+      needle(w-30,30,wind.from+180,'#8be8f9',16)
+    }
+    const bar=step/scale
+    ctx.fillStyle='#082735e6';ctx.fillRect(8,h-36,bar+80,28)
+    ctx.strokeStyle='white';line(16,h-22,16+bar,h-22)
+    for(const x of [16,16+bar])line(x,h-26,x,h-18)
+    label((step/mile).toString().replace('.',',')+' M',48+bar,h-22)
+    if(mode.value!=='simple' && w>bar+234){
+      ctx.fillStyle='#082735e6';ctx.fillRect(w-136,h-36,128,28)
+      label('× Obstáculo simulado',w-72,h-22)
+    }
+    get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O · '+bearing(boat.heading)+' · '+(boat.speed*3600/1852).toFixed(1)+' kn'
+    get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
+  }
+  function recenter(){
+    follow=true
+    if(boat)center={x:boat.x,z:boat.z}
+    cache=undefined
+    draw()
+  }
+  function mark(p:Point){
+    const a=height(p.x,p.z)
+    if(!Number.isFinite(a))message='Zona sin datos · Elige otro punto'
+    else if(a!==0)message='Hay tierra · Marca en el agua'
+    else if(obstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius))message='Obstáculo · Elige otro punto'
+    else{message='';point=p}
+    draw()
+  }
+  function changeZoom(delta:number){
+    zoom=Math.min(5,Math.max(-2,zoom+delta))
+    cache=undefined
+    draw()
+  }
+  function close(){
+    panel.hidden=true
+    toggle.hidden=false
+    toggle.setAttribute('aria-expanded','false')
+    drag=undefined
+    cache=undefined
+    toggle.focus()
+  }
+  toggle.onclick=()=>{
+    panel.hidden=false
+    toggle.hidden=true
+    toggle.setAttribute('aria-expanded','true')
+    recenter()
+    get('close').focus({preventScroll:true})
+  }
+  get('close').onclick=close
+  get('center').onclick=recenter
+  get('minus').onclick=()=>changeZoom(-1)
+  get('plus').onclick=()=>changeZoom(1)
+  get('clear').onclick=()=>{point=undefined;message='';draw()}
+  mode.onchange=()=>{cache=undefined;draw()}
+  panel.onkeydown=e=>{
+    e.stopPropagation()
+    if(e.key==='Escape')close()
+    if(e.target!==canvas)return
+    if(e.key==='Enter')mark(center)
+    if(e.key.startsWith('Arrow')){
+      e.preventDefault()
+      const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft')
+      const dz=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp')
+      follow=false
+      center={x:center.x+dx*w*scale*.1,z:center.z+dz*h*scale*.1}
+      cache=undefined
+      draw()
+    }
+  }
+  canvas.onpointerdown=e=>{
+    if(drag||e.button!==0)return
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,center,moved:false}
+    canvas.setPointerCapture(e.pointerId)
+  }
+  canvas.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return
+    const dx=e.clientX-drag.x,dz=e.clientY-drag.y
+    if(!drag.moved&&Math.hypot(dx,dz)<6)return
+    drag.moved=true
+    follow=false
+    center={x:drag.center.x-dx*scale,z:drag.center.z-dz*scale}
+    draw()
+  }
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(drag?.id!==e.pointerId)return
+    const moved=drag.moved
+    drag=undefined
+    if(moved){cache=undefined;draw()}
+    else if(e.type==='pointerup'){
+      const r=canvas.getBoundingClientRect()
+      mark({x:origin.x+(e.clientX-r.left)*scale,z:origin.z+(e.clientY-r.top)*scale})
+    }
+  }
+  window.addEventListener('resize',resize)
+  if(footer)new ResizeObserver(resize).observe(footer)
+  resize()
+  return (s:State,c:Input,reset=false)=>{
+    boat=s;wind=c
+    if(reset||s.time<lastTime){
+      track.length=0
+      point=undefined;message=''
+      follow=true;center={x:s.x,z:s.z};cache=undefined
+    }
+    lastTime=s.time
+    const tail=track.at(-1)
+    if(!tail||Math.hypot(tail.x-s.x,tail.z-s.z)>=4){
+      track.push({x:s.x,z:s.z})
+      if(track.length>4096)track.shift()
+    }
+    draw()
+  }
+}

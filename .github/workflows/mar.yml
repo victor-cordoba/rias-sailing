@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - run: python3 scripts/geo/verify.py src/vigo.b64
       - run: npm ci
       - run: npm run check
       - name: Vite, dist y mandos en Chrome

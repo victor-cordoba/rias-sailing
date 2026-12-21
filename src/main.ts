@@ -1,3 +1,5 @@
+import {contact,impact,starts} from './navigation'
+import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {loadRatio} from './sim'
 
@@ -32,7 +34,12 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,backend}=await makeScene()
+  const {draw,backend,land,obstacles,quality,orient}=await makeScene()
+  const updateChart=installChart(land,obstacles)
+  const place=document.querySelector<HTMLSelectElement>('#place')!
+  for(const [i,p] of starts.entries())place.add(new Option(p.name,String(i)))
+  let cruise=true,incident=''
+  get('quality').onchange=()=>quality(+get('quality').value)
   let mission=exercise('buoy')
   const s=start(),c=defaults()
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
@@ -65,17 +72,19 @@ async function launch(){
     previous=performance.now()
   })
   window.addEventListener('keydown',e=>{
-    if(e.target instanceof HTMLInputElement)return
+    if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer(e.key==='ArrowLeft'?-100:100)
     if(e.key==='ArrowUp'||e.key==='ArrowDown'){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
-  get('view').onclick=()=>{onboard=!onboard;get('view').textContent=onboard?'Exterior':'A bordo'}
+  get('view').onclick=()=>{onboard=!onboard;orient();get('view').textContent=onboard?'Exterior':'A bordo'}
   get('pause').onclick=()=>{paused=!paused;get('pause').textContent=paused?'Seguir':'Pausa'}
-  function reset(mode:'buoy'|'tack'){
+  function reset(mode:'buoy'|'tack'|'ria'){
+    cruise=mode==='ria'
+    incident=''
     release()
-    mission=exercise(mode)
-    for(const id of ['buoy','tack'])get(id).setAttribute('aria-pressed',String(id===mode))
+    mission=exercise(mode==='ria'?'buoy':mode)
+    for(const id of ['ria','buoy','tack'])get(id).setAttribute('aria-pressed',String(id===mode))
     get('result').textContent=''
     get('goal').textContent=''
     document.querySelector('details')!.open=false
@@ -86,29 +95,51 @@ async function launch(){
     previous=performance.now()
     lastUi=-500
     Object.assign(s,start())
+    const site=starts[place.selectedIndex]
+    if(cruise){
+      s.x=site.x;s.z=site.z
+      if(contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)
+    }
+    orient(cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll('input'))el.value=el.defaultValue
     sync()
+    updateChart(s,c,true)
   }
-  get('reset').onclick=()=>reset(mission.score.mode)
+  get('reset').onclick=()=>reset(cruise?'ria':mission.score.mode)
+  get('ria').onclick=()=>reset('ria')
+  place.onchange=()=>reset('ria')
   get('buoy').onclick=()=>reset('buoy')
   get('tack').onclick=()=>reset('tack')
-  sync()
+  reset('ria')
   function frame(now:number){
     const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now
     if(document.hidden){requestAnimationFrame(frame);return}
-    if(!paused) elapsed+=dt
-    while(elapsed>=1/60){step(s,c,1/60);mission.update(s,c);elapsed-=1/60}
+    if(!paused&&!incident)elapsed+=dt
+    while(elapsed>=1/60){
+      const x=s.x,z=s.z
+      step(s,c,1/60)
+      const reason=contact(s,land,obstacles)
+      if(reason){
+        s.x=x;s.z=z
+        incident=impact(s,reason)
+        elapsed=0
+        break
+      }
+      if(!cruise)mission.update(s,c)
+      elapsed-=1/60
+    }
     const {score}=mission
-    draw(s,c.tiller,onboard,score.mode==='buoy',loadRatio(s,c))
+    draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c))
     if(now-lastUi>100){
+      updateChart(s,c)
       const a=apparent(s,c)
       get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
-      get('goal').textContent=score.mode==='buoy'
+      get('goal').textContent=incident||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
-        : score.done?'Nueva amura · Velocidad recuperada':score.hint
-      const result=score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+        : score.done?'Nueva amura · Velocidad recuperada':score.hint)
+      const result=incident?'':cruise?'Arrastra para mirar · Salidas en ajustes':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now

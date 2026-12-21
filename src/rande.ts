@@ -1,0 +1,164 @@
+import * as T from 'three/webgpu'
+import {localPoint} from './terrain'
+import type {Obstacle} from './navigation'
+
+// Puente de Rande, maqueta de referencia. Dimensiones nominales publicadas:
+// https://es.wikipedia.org/wiki/Puente_de_Rande (longitud, luz y altura).
+// Modelo paramétrico propio. Centro, eje, cota del tablero, apoyos, tirantes,
+// ampliación y tráfico son aproximaciones visuales, sin valor para navegar.
+const centre={lat:42.2875,lon:-8.6606,bearing:132}
+const length=1558, mainSpan=400, top=118.6
+const road=48.4, end=length/2, tower=mainSpan/2, anchor=tower+147
+const rad=Math.PI/180
+type Point=[number,number,number]
+type Part={matrix:T.Matrix4,color:number}
+
+export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>void{
+  const bridge=new T.Group()
+  bridge.name='Rande · recreación aproximada'
+  const base=localPoint(centre.lat,centre.lon)
+  bridge.position.set(base.x,0,base.z)
+  // X local sigue el tablero hacia el sureste. Z positivo mira hacia Vigo.
+  bridge.rotation.y=(90-centre.bearing)*rad
+  scene.add(bridge)
+  function support(x:number,z:number,radius:number){
+    const foot=bridge.localToWorld(new T.Vector3(x,0,z))
+    obstacles.push({x:foot.x,z:foot.z,radius})
+  }
+
+  const concrete=0xb6b5ab, recess=0x7c817f, steel=0x66727a, edge=0xd1d4cd
+  const boxes:Part[]=[], stays:Part[]=[]
+  const tmp=new T.Object3D(), up=new T.Vector3(0,1,0)
+  function block(x:number,y:number,z:number,w:number,h:number,d:number,color:number){
+    boxes.push({matrix:new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z),color})
+  }
+  function member(a:Point,b:Point,radius:number,color:number){
+    const start=new T.Vector3(...a), finish=new T.Vector3(...b)
+    const direction=finish.clone().sub(start)
+    tmp.position.lerpVectors(start,finish,.5)
+    tmp.scale.set(radius,direction.length(),radius)
+    tmp.quaternion.setFromUnitVectors(up,direction.normalize())
+    tmp.updateMatrix()
+    stays.push({matrix:tmp.matrix.clone(),color})
+  }
+
+  // Cajón central y plataformas laterales independientes. Las ménsulas y
+  // travesaños se ven especialmente desde la bañera al cruzar el vano.
+  block(0,road-1.85,0,length,3,15.6,steel)
+  block(0,road-.45,0,length,.8,23.46,concrete)
+  block(0,road-.05,0,length,.1,19,0x444950)
+  block(0,road+.42,0,length,.84,.65,recess)
+  for(const side of [-1,1]){
+    const outer=side*18
+    block(0,road-1.1,outer,length,1.8,5.2,steel)
+    block(0,road-.35,outer,length,.6,7.1,concrete)
+    block(0,road-.05,outer,length,.1,6.35,0x444950)
+    for(const z of [9.3,14.65,21.35]){
+      block(0,road+.38,z*side,length,.76,.33,edge)
+      block(0,road+1.05,z*side,length,.12,.16,steel)
+    }
+    for(let x=-end+5;x<end;x+=12){
+      block(x,road-1.15,side*11.6,.58,.72,8.4,steel)
+      member([x,road-3,side*7.6],[x,road-1.3,side*15.8],.24,recess)
+      block(x,road+.89,side*21.35,.15,.55,.15,steel)
+    }
+  }
+
+  for(const sign of [-1,1]){
+    const x=tower*sign
+    // Pilonos de hormigón con dintel alto, travesaño inferior y basamento.
+    for(const z of [-7,7])support(x,z,13)
+    block(x,.4,0,23,6.4,35,recess)
+    block(x,4,0,19,1.8,32,concrete)
+    block(x,road-5.9,0,8,5.2,26,concrete)
+    block(x,top-10,0,6.8,5,26.4,concrete)
+    block(x,top-12.6,0,6,.24,24,recess)
+    for(const side of [-1,1]){
+      const z=side*11.8
+      block(x,24,z,9,40,5,concrete)
+      block(x,(top+43)/2,z,7.2,top-43,4.4,concrete)
+      block(x,top-.35,z,7.6,.7,4.8,edge)
+      block(x,top+.28,z,.8,.56,.8,0xd6432b)
+      block(x,road-3.8,side*17,5.4,3.6,10,concrete)
+      member([x,road-13,z],[x,road-5.2,side*20],1.15,concrete)
+      // Dos planos de tirantes por costado. El segundo sostiene la ampliación.
+      for(const direction of [-1,1]){
+        const reach=direction===sign?143:195
+        for(let i=1;i<=10;i++){
+          const u=i/10, foot=x+direction*reach*u
+          const head=top-26+23*u
+          member([x+direction*3.5,head,z],[foot,road,side*10.7],.15,0x919ca2)
+          member([x+direction*3.5,head,side*13.85],[foot,road,side*20.9],.135,edge)
+          block(foot,road+.4,side*20.9,1.9,.8,.58,steel)
+        }
+      }
+    }
+    // Viaductos de acceso. Las separaciones se ajustarán al relieve medido.
+    for(let i=0;i<=8;i++){
+      const px=sign*(anchor+(end-anchor)*i/8)
+      block(px,road-4.65,0,4.6,2.6,42,concrete)
+      for(const side of [-1,1]){
+        block(px,road-2.67,side*18,3.2,1.36,4.1,recess)
+        block(px,20,side*8.6,4.1,45,4.5,concrete)
+        support(px,side*8.6,5)
+        block(px,.1,side*8.6,8.4,4.8,9.2,recess)
+      }
+    }
+  }
+
+  // Tres lotes de instancias para todo el puente, incluido el tráfico.
+  const unit=new T.BoxGeometry()
+  const material=new T.MeshStandardMaterial({roughness:.79})
+  function batch(geometry:T.BufferGeometry,parts:Part[]){
+    const mesh=new T.InstancedMesh(geometry,material,parts.length)
+    parts.forEach(({matrix,color},i)=>{
+      mesh.setMatrixAt(i,matrix)
+      mesh.setColorAt(i,new T.Color(color))
+    })
+    mesh.computeBoundingSphere()
+    bridge.add(mesh)
+  }
+  batch(unit,boxes)
+  batch(new T.CylinderGeometry(1,1,1,6,1,true),stays)
+
+  // Simulación determinista. Una velocidad por carril evita adelantamientos
+  // dentro del mismo carril. Cada vehículo consta de dos cajas.
+  const vehicles:{start:number,z:number,speed:number,truck:boolean}[]=[]
+  for(const sign of [-1,1]){
+    for(const [lane,z] of [2.65,6.55,18].entries()){
+      const count=[8,10,7][lane]
+      for(let i=0;i<count;i++){
+        vehicles.push({
+          start:length*(i+.1+.17*lane+.3*Math.sin(i*7+lane+sign))/count,
+          z:sign*z,speed:sign*[25,21,18][lane],truck:lane!==0 && i%4===1
+        })
+      }
+    }
+  }
+  const traffic=new T.InstancedMesh(unit,material,vehicles.length*2)
+  traffic.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  traffic.boundingSphere=new T.Sphere(new T.Vector3(0,road,0),end+12)
+  const paints=[0x334860,0xedece5,0x993e36,0x414348,0xc2c4be,0xd6a653]
+  vehicles.forEach(({truck},i)=>{
+    traffic.setColorAt(i*2,new T.Color(paints[i%paints.length]))
+    traffic.setColorAt(i*2+1,new T.Color(truck?0xe1e2db:0x34434b))
+  })
+  bridge.add(traffic)
+  const transform=new T.Matrix4()
+  let lastTime=NaN
+  function animate(time:number){
+    if(time===lastTime)return
+    lastTime=time
+    vehicles.forEach(({start,z,speed,truck},i)=>{
+      const x=T.MathUtils.euclideanModulo(start+time*speed,length)-end
+      const dir=Math.sign(speed)
+      transform.makeScale(truck?10:4.5,truck?1.35:.85,truck?2.5:1.8)
+      traffic.setMatrixAt(i*2,transform.setPosition(x,road+(truck ? .85 : .56),z))
+      transform.makeScale(truck?7.8:2.7,truck?2.3:.57,truck?2.5:1.65)
+      traffic.setMatrixAt(i*2+1,transform.setPosition(x-dir*(truck?1:.2),road+(truck?2.67:1.27),z))
+    })
+    traffic.instanceMatrix.needsUpdate=true
+  }
+  animate(0)
+  return animate
+}
