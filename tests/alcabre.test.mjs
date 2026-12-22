@@ -30,7 +30,7 @@ test('El origen de la carta se transforma al huso 29N sin trasladarlo al centro 
 test('Las huellas identifican la malla de Alcabre sin comprimir y su tesela, independientemente de gzip',async()=>{
   const bytes=gunzipSync(Uint8Array.from(atob(grid),c=>c.charCodeAt(0)))
   assert.equal(hash(bytes),'41dc3c1d16713c174678fcc8fb77922c4a7971a044596fbb5c4068d9ad5b9a5c')
-  const photo=await read('public/geodata/4-4.jpg')
+  const photo=await read('public/geodata/4-4.bin')
   assert.equal(hash(photo),'0e60d772cc8462edf546b222045679adae74e96b862123086c74eab2f8f918e7')
   assert.ok(photo.length<240000)
   assert.equal(coverRows.length,46)

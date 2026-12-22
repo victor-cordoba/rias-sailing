@@ -318,7 +318,7 @@ Se limita la envolvente de la malla al pie del muro. Cambian 19 valores de la su
 
 Origen en los dos GeoTIFF y los JPEG con JGW del lote de Work, con las mismas licencias y atribuciones indicadas arriba. El MDT05 se muestrea por interpolación bilineal a intervalos de 8 m entre (−4544, 1728) y (−3040, 2848). La [malla](src/alcabre.b64) contiene 189 × 141 cotas enteras. El borde se funde con la malla de 32 m. Solo se recortan los triángulos de contacto y dibujo cubiertos por el espigón en [alcabre-site.ts](src/alcabre-site.ts). Las 49 cotas interiores afectadas siguen intactas en el original. Las piedras de adorno se apoyan en la pendiente. La profundidad y el calado real se desconocen.
 
-[4-4.jpg](public/geodata/4-4.jpg) ocupa 199 010 bytes. Cubre 4096 × 4096 m desde (−5632, 1536) con 1024 × 1024 píxeles. Se proyecta la cuadrícula local a ETRS89 / UTM 29N sobre GRS80, tomando el centro de cada píxel JGW. El origen del juego está en E 522440,14 N 4676903,65 m, distinto del origen de los GLB. El JPEG de 4 m da paso al de 10 m entre N 4674170 y 4674010 m. Al sur, el remuestreo no aumenta la resolución de origen. Los píxeles de mar se neutralizan. Como en otras teselas, se pide la imagen al aproximarse a su centro y se conserva el atlas si falla.
+[4-4.bin](public/geodata/4-4.bin) ocupa 199 010 bytes. Cubre 4096 × 4096 m desde (−5632, 1536) con 1024 × 1024 píxeles. Se proyecta la cuadrícula local a ETRS89 / UTM 29N sobre GRS80, tomando el centro de cada píxel JGW. El origen del juego está en E 522440,14 N 4676903,65 m, distinto del origen de los GLB. El JPEG de 4 m da paso al de 10 m entre N 4674170 y 4674010 m. Al sur, el remuestreo no aumenta la resolución de origen. Los píxeles de mar se neutralizan. Como en otras teselas, se pide la imagen al aproximarse a su centro y se conserva el atlas si falla.
 
 El [generador](scripts/geo/alcabre.mjs) comprueba cada una de las seis huellas de origen antes de interpretar su archivo. El lector TIFF se limita a esas dos versiones exactas. El clasificador de color usa la propia tesela y produce [un mapa de candidatos](src/alcabre-cover.ts) cada 16 m. Las manchas oscuras de vegetación y los tonos teja permiten recrear la distribución de copas y viviendas. Ni las especies ni los edificios individuales están verificados.
 
@@ -328,7 +328,7 @@ Después de la extracción con `import_work.py`, usar Node 24 y un directorio te
 TRABAJO=$(mktemp -d)
 npm install --prefix "$TRABAJO/codec" --ignore-scripts --no-audit --no-fund jpeg-js@0.4.4
 node scripts/geo/alcabre.mjs "$ORIGEN" "$TRABAJO/salida" "$TRABAJO/codec/node_modules/jpeg-js"
-cmp "$TRABAJO/salida/4-4.jpg" public/geodata/4-4.jpg
+cmp "$TRABAJO/salida/4-4.bin" public/geodata/4-4.bin
 cmp "$TRABAJO/salida/alcabre-cover.ts" src/alcabre-cover.ts
 node --experimental-strip-types --test tests/alcabre.test.mjs
 ```
@@ -347,13 +347,13 @@ En cada cambio del selector se recalculan 281 cortes de la malla por bisección.
 
 ## Illa de Toralla
 
-Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando de [Alcabre](#alcabre-y-el-borde-norte-de-samil) también genera [toralla.b64](src/toralla.b64) y [3-4.jpg](public/geodata/3-4.jpg). La longitud de las franjas TIFF se lee como SHORT y su posición como LONG en estos ficheros. Conservar la comprobación de huellas previa a la lectura. La prueba de regeneración en memoria dio las mismas huellas de malla sin comprimir y foto de Alcabre.
+Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando de [Alcabre](#alcabre-y-el-borde-norte-de-samil) también genera [toralla.b64](src/toralla.b64) y [3-4.bin](public/geodata/3-4.bin). La longitud de las franjas TIFF se lee como SHORT y su posición como LONG en estos ficheros. Conservar la comprobación de huellas previa a la lectura. La prueba de regeneración en memoria dio las mismas huellas de malla sin comprimir y foto de Alcabre.
 
 - El recorte local de (−6528, 4256) a (−5664, 5504) contiene 109 × 157 nodos cada 8 m. Se interpola el MDT25 y se empalma el perímetro con la malla de 32 m. La punta rocosa norte se une con [una corrección escénica](src/toralla-site.ts). La interpolación mantiene las limitaciones del original de 25 m.
 - La tesela 3-4 comienza en (−9728, 1536). Ocupa 9587 bytes con 512 × 512 píxeles y 8 m por píxel interpolados desde la ortofoto de 10 m. Se neutralizan los píxeles sobre el agua. La imagen se carga al acercarse. Se conserva el atlas en caso de error.
 - [Contraste de planta](docs/revisiones/toralla/). El eje estimado en 19 cortes de la franja clara de la ortofoto se sitúa en (−5805,4, 4984), con pendiente Δx/Δz de 0,90158. Se han recreado 408 m de tablero, con accesos de 24 y 66 m. El tablero y los dos accesos forman un rectángulo cerrado de 498 × 9,1 m. Las alturas, el número de vanos y los apoyos son ilustrativos. No se ha medido un gálibo ni una profundidad.
 
-Para reproducir tras el generador, comparar `cmp "$TRABAJO/salida/3-4.jpg" public/geodata/3-4.jpg` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
+Para reproducir tras el generador, comparar `cmp "$TRABAJO/salida/3-4.bin" public/geodata/3-4.bin` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
 
 ## Praia do Vao en Coruxo
 
@@ -363,7 +363,7 @@ El perfil dinámico va de x = −5536 a −5120. Al subir el nivel del juego de 
 
 ### A Fontaíña y la parte baja de Coruxo
 
-- El mismo [proceso de Alcabre](scripts/geo/alcabre.mjs) usa la pareja `ria.jpg` y `ria.jgw` de 10 m y el MDT25 del paquete Work. El fichero adicional `public/geodata/4-5.jpg` tiene 512 × 512 píxeles a paso de 8 m, 76.377 bytes y SHA-256 `da95228d06ea2978522521b40117ff153bf617fa9b6e0824662961acf284d4ca`. Va inmediatamente al sur de 4-4. Remuestrear no añade precisión. Las fotos y la máscara se sirven desde el propio juego.
+- El mismo [proceso de Alcabre](scripts/geo/alcabre.mjs) usa la pareja `ria.jpg` y `ria.jgw` de 10 m y el MDT25 del paquete Work. El fichero adicional `public/geodata/4-5.bin` tiene 512 × 512 píxeles a paso de 8 m, 76.377 bytes y SHA-256 `da95228d06ea2978522521b40117ff153bf617fa9b6e0824662961acf284d4ca`. Va inmediatamente al sur de 4-4. Remuestrear no añade precisión. Las fotos y la máscara se sirven desde el propio juego.
 - Copiar también `coruxo-index.ts` del directorio de salida a `src/`. Su SHA-256 es `6b5766c90ddb900f2a9404c24594b1ef31a141db5f8ff269f284290e92daa3fe`. Conserva indicios de tejados y copas cada 16 m y una escala de 16 tonos para variar el color del mar según la imagen original. Los píxeles claros no establecen que exista una roca ni dan una profundidad.
 - El recorte de O Vao sobre la malla base se extiende hasta X −4448 y Z 4352. Conserva los valores del modelo y modifica la superficie del juego en 3.841 de 19.285 vértices. Son 40 puntos de control cada 16 m, dos cabos y un arenal. El centro elegido para el encuadre queda a unos 38 m del centro meteorológico de Fontaíña (2071, referencia secundaria [de MeteoGalicia](https://github.com/SDochkin/galicia-praias/blob/d120934a2b5c79fa1fa32b07c6aee3fcf5f48305/catalog.json)). Los límites de la arena, la orilla sureste de Toralla y las pendientes son aproximaciones.
 - [Ortofoto con la costa dibujada](docs/revisiones/coruxo/ortofoto.png). PNOA cedido por © Instituto Geográfico Nacional de España y Xunta de Galicia, CC BY 4.0. Reproyección local, recorte, trazado y cambios de color para el simulador. Sin uso náutico.
@@ -371,3 +371,7 @@ El perfil dinámico va de x = −5536 a −5120. Al subir el nivel del juego de 
 ### Embarcaciones varadas
 
 El [plan de conservación de O Vao y O Baluarte](https://github.com/oscarotero/dog/blob/8df5e8c50037338dedc7ef023ccdc8afb37f67a6/files/2020/2020-10-28/5.html#L191) señala la concentración de gamelas en A Fontaíña. La [relación del DOG](https://github.com/oscarotero/dog/blob/8df5e8c50037338dedc7ef023ccdc8afb37f67a6/files/2022/2022-10-14/35.html#L284-L289) recoge para una coruxeira de la playa 4,50 m de eslora, 1,65 m de manga y 0,58 m de puntal. Se usaron las medidas y el [principio constructivo](https://github.com/oscarotero/dog/blob/8df5e8c50037338dedc7ef023ccdc8afb37f67a6/files/2017/2017-06-09/50.html#L61) de fondo plano con tablas longitudinales. Los puntos de [A Fontaíña y O Baluarte](https://github.com/oscarotero/dog/blob/8df5e8c50037338dedc7ef023ccdc8afb37f67a6/files/2019/2019-04-12/1.html#L9180-L9247) identifican las playas. No indican los amarres. Los ocho emplazamientos, el tamaño reducido de las dos barcas en Samil, el reparto y el color de cada casco son decisiones artísticas. El terreno sigue compartiendo cotas con la carta.
+
+## Entrega de ortofotos JPEG
+
+En la rama posterior a 0.13.0, la extensión de transporte `.bin` conserva exactamente los bytes JPEG de 3-4, 4-4 y 4-5. El generador, la reproyección, la codificación y las huellas originales se conservan. Para abrir el derivado fuera del juego se puede renombrar una copia a `.jpg`. [Motivo y mediciones](docs/HOSTINGER.md). El resto del atlas usa WebP. El juego sigue mostrando el mosaico general si un archivo de detalle falta o se interrumpe su descarga.

@@ -309,8 +309,12 @@ En el lote que incluye [el Cat 16](docs/revisiones/cat16/) se comprobaron 381 ca
 
 ### Publicación solicitada · PR 26
 
-La revisión de código de `2639be5` terminó sin hallazgos. Hostinger confirmó ese commit en la vista de la PR. [Fusión en main](https://github.com/victor-cordoba/rias-sailing/pull/26) a las 22:34 UTC del 22 de diciembre de 2026. Árbol idéntico en `0a5a9a6`, cero ejecuciones nuevas de Actions. Queda [contrastar la web pública](docs/HOSTINGER.md). El siguiente lote parte de esa fusión en la misma rama de trabajo.
+La revisión de código de `2639be5` terminó sin hallazgos. Hostinger confirmó ese commit en la vista de la PR. [Fusión en main](https://github.com/victor-cordoba/rias-sailing/pull/26) a las 22:34 UTC del 22 de diciembre de 2026. Árbol idéntico en `0a5a9a6`, cero ejecuciones nuevas de Actions. El dominio sirvió la 0.13.0, huella `daf9e8e82cc4`. [Capturas y comprobaciones](docs/revisiones/0.13.0/) y [diferencias de tres JPEG](docs/HOSTINGER.md). El siguiente lote parte de esa fusión en la misma rama de trabajo.
 
 ### 22 de diciembre · Gamelas en la arena · posterior a la 0.13.0
 
 Ocho barcas varadas. Se cargan por grupos al acercarse a la playa, con dos niveles de geometría y sombras de contacto. Dos texturas procedurales comunes, sin archivos de imagen adicionales en `dist`. Se conservan los dos niveles de La Pinta con índices y atributos idénticos antes y después de extraer la carpintería compartida. [Comparación](docs/revisiones/gamelas/) y [origen de las dimensiones](GEODATA.md). Pasaron 384 casos de 83 archivos en V8, con TypeScript 5.9.3 sin diagnósticos. El generador de Three produjo GLSL y WGSL para las superficies y los modelos. Pendientes navegador y GPU. En rama sin PR ni despliegue.
+
+### 22 de diciembre · Transporte de las ortofotos tras la 0.13.0
+
+Se observaron tres JPEG distintos en la red de distribución. En la rama se preservan los bytes verificados de las tres teselas como ficheros binarios y el navegador las abre como JPEG. No se modifican los controles ni el presupuesto de Actions. 385 pruebas de 84 archivos en V8 con adaptadores, generación de sombreadores de Three en GLSL y WGSL y TypeScript 5.9.3 sin diagnósticos. Se comprobó el ciclo de URL temporal y dibujo en el navegador con las imágenes de producción. Pendiente comprobar de extremo a extremo el cambio de sufijo en la siguiente entrega.
