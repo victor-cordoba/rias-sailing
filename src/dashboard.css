@@ -6,7 +6,7 @@
 }
 #hud,#air,#playback{
   display:flex;align-items:center;border:1px solid #ffffff45;border-radius:19px;
-  background:linear-gradient(160deg,#123646f5,#051d29ef);box-shadow:var(--rim);
+  background:linear-gradient(160deg,#094657f5,#0d263ef5);box-shadow:var(--rim);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
 }
 #hud,#air{height:58px}

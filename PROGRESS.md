@@ -199,3 +199,7 @@ Se ha separado el recorrido de la escota del giro disponible de la botavara. El 
 ### Relevo por fallo de arranque del entorno
 
 Se guardaron [las dos láminas y los SVG anteriores](docs/opciones-logos/) en `5e568b2`. El propietario elige la 02. Se añaden el horizonte de Cíes, la salida por carta y la extensión a Baiona al [plan](docs/PLAN-DE-ACCION.md). La rama de trabajo posterior a la PR #26 es `codex/maniobras-y-tripulacion`. [Instrucciones completas de arranque y continuidad](docs/RELEVO.md). Consultar el último commit antes de editar. Esta anotación no certifica un despliegue.
+
+### Insignia 02
+
+Se sustituyó el rostro por la vela marfil del [ocaso en Cíes](docs/opciones-logos/). Se proyectó el MDT desde la salida del Náutico para evitar reducir O Faro a un islote. Se ensayó la lectura a 44 px, en vertical y apaisado. [Pruebas de composición](docs/opciones-logos/pruebas/) con contornos de DM Serif Display. Falta comprobar en el navegador el arranque, el cambio de tamaño y la desaparición de la pantalla de carga.
