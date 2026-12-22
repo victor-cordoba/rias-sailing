@@ -150,6 +150,7 @@ export class SeascapeAudio{
   private sound?:ReturnType<typeof mix>
   private active=false
   private unlocked=false
+  private readonly aboard={}
 
   knock(ground:boolean,closing:number){
     if(this.active&&this.unlocked&&this.ctx?.state==='running'&&!document.hidden)
@@ -178,7 +179,7 @@ export class SeascapeAudio{
       return this.active
     }catch{return false}
   }
-  update(volume:number,paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit){
+  update(volume:number,paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false){
     const ctx=this.ctx,sound=this.sound
     if(!ctx||!sound||!this.unlocked)return
     if(paused||volume<=0||document.hidden){
@@ -194,6 +195,6 @@ export class SeascapeAudio{
       void ctx.resume().catch(()=>{this.active=false})
     }
     sound.play(volume,speedKnots,windKnots,time)
-    sound.guest.signal(visit?.kind==='gaspar'?visit:undefined)
+    sound.guest.signal(gasparAboard?this.aboard:visit?.kind==='gaspar'?visit:undefined)
   }
 }

@@ -196,3 +196,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 ### Emblemas de la flota
 
 [Sail-art](src/sail-art.ts) dibuja ESP y un delfín vectorial original sobre los paños. El foque usa dos perfiles del MDT de IGN y Xunta de Galicia, CC BY 4.0. Se toman alturas máximas por franjas de 64 m, se filtran las más próximas al observador y se exagera la escala vertical para impresión. Ver [procedencia](GEODATA.md) y [prueba de la proyección](docs/revisiones/velas/).
+
+## Tripulantes
+
+[Geometría procedural original](src/skipper.ts) con colores por vértice y poses articuladas. Capitán Nemo es un patrón gallego de chubasquero propio del juego. Las referencias particulares aportadas para Gaby y Gaspar se usaron para la indumentaria y los accesorios, sin copiar los ficheros, fotografías de caras, logotipos comerciales ni música externa. Cada selección carga una única malla de tripulante y se conserva localmente. [Vistas de trabajo](docs/revisiones/tripulantes/).

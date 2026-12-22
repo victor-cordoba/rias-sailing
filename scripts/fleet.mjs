@@ -395,6 +395,20 @@ try{
   assert.equal(await ui('wind').isDisabled(),false)
   assert.equal(await ui('wind-from').isDisabled(),false)
   console.log('Regata · menú táctil, salida, pausa, carta, reinicio y regreso a libre OK')
+  await ui('pause').tap()
+  for(const id of ['nemo','gabi','infiesta','gaspar']){
+    await gear()
+    await ui('departure').tap()
+    await ui('crew').selectOption(id)
+    await ui('crew-view').tap()
+    assert.equal(await ui('crew-view').getAttribute('aria-pressed'),'true')
+    assert.equal(await ui('view').textContent(),'Exterior')
+    await page.waitForFunction(()=>!document.querySelector('details').open)
+    await snap('tripulante-'+id)
+    await ui('view').tap()
+    assert.equal(await ui('crew-view').getAttribute('aria-pressed'),'false')
+  }
+  assert.equal(await page.evaluate(()=>localStorage.getItem('ria-tripulante')),'gaspar')
   assert.deepEqual(errors,[])
   console.log('Flota de Vigo · tres barcos, rueda táctil en 2D y 3D, giro en pausa, paseos y escuela OK')
 }catch(error){

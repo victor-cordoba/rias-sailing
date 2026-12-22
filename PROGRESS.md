@@ -179,3 +179,7 @@ El capitán abre Fariña Express o una [regata de cuatro J/80](docs/revisiones/r
 
 - [PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26), `b6bf26d`. A las 13:20 UTC el bot oficial de Hostinger identificó esa revisión en [su vista temporal](https://plucky-lightpink-elk-26.hostingersite.com/). No se ha leído aquí su JSON por HTTPS. Las seis tareas de [Prueba de mar](https://github.com/victor-cordoba/rias-sailing/actions/runs/51067790706) terminaron antes de asignar una máquina. Sin registros de ejecución ni resultado de npm. No atribuir el fallo al código ni a una cuota concreta sin la anotación de GitHub. El propietario ha probado la 0.10.0.
 - [V04, V08 y V09](docs/PLAN-DE-ACCION.md) en la rama dependiente. Verificadas 41 pruebas relacionadas en V8 y tipos sin diagnósticos. Los seis paseos completos en la simulación a 60 Hz alcanzan 0,000 mn. San Simón–Rodas empieza a 13,232 mn y Vigo–Cangas–Vigo a 5,506 mn. La distancia restante puede aumentar al separarse durante un giro. Revisadas [las velas](docs/revisiones/velas/) en una proyección auxiliar. Pendientes comprobación con Node 24, Chrome y Safari.
+
+### Tripulación y escuela a bordo
+
+El 22 de diciembre, sobre el lote de velas y mandos `c0f8b01`, se añadieron los [cuatro tripulantes](docs/revisiones/tripulantes/), una cámara que sigue la cabeza y una prueba de pulsaciones. Dos pruebas de figura, con los tres cascos, pasaron en V8. El proyecto pasó el análisis de TypeScript en ese entorno. La revisión de encuadres fue en CPU. Pendientes el guion táctil en navegador y Safari físico.

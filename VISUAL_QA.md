@@ -314,3 +314,7 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 ### Instrumentos y paños
 
 [Vista de los tejidos](docs/revisiones/velas/). En el navegador, comprobar la lectura de ESP por ambas bandas y el horizonte del foque. En pausa mover la cámara a 0°, 90°, 180° y 270°. En ambas esferas el punto rojo debe marcar el mismo norte y moverse con la cámara aunque el viento esté en calma. Verificar el acceso directo Auto con el control de Salida, el regreso al trimado manual y el gesto de cazar. Comparar la carta y el progreso total en los seis paseos.
+
+## Cambio de banda
+
+[Encuadres de las cuatro figuras](docs/revisiones/tripulantes/) y estado de validación. Repetir con botavara cruzando crujía, a ambas amuras y con el mando al tope, en horizontal y vertical. Desde cubierta ninguna figura debe obstruir la vista. El primer plano de escotas y la inspección de la rueda siguen disponibles.

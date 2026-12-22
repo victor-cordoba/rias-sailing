@@ -29,7 +29,8 @@ import {crestReader,ripplePhase,rippleTexture} from './ocean'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {manualTide} from './tide'
-import {rad,type State} from './sim'
+import {rad,type State,type Input} from './sim'
+import {buildSkipper,type SkipperId} from './skipper.ts'
 
 export async function makeScene(){
   const renderer = new T.WebGPURenderer({antialias:true})
@@ -226,7 +227,7 @@ export async function makeScene(){
     drag=undefined
   }
   const boat=new T.Group();scene.add(boat)
-  const setBoat=boatLocker(boat),finishRig=rigLight()
+  const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
   let regattaView:ReturnType<typeof raceView>|undefined
   const reflectedCloth=new T.Color(0xd6d9ce)
   const panelNormal=new T.Vector3(),edge=new T.Vector3()
@@ -244,7 +245,8 @@ export async function makeScene(){
     shadow.update(a,b,c,sun,direct)
     return sailLight(a,b,c)
   }
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta){
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
+    crew:SkipperId='nemo',portrait=false,wind?:Input){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
@@ -257,6 +259,7 @@ export async function makeScene(){
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
     const {mainsail,foresail,tiller,group}=setBoat(s,helm,load)
+    const face=sailor.update(s,helm,tiller,!magnified&&!inspect&&!rigView&&!railView&&!onboard,crew)
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
@@ -299,7 +302,7 @@ export async function makeScene(){
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
-    const near=rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
+    const near=portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
     const zoom=magnified?3:inspect?.79:railView?.85:1
     if(camera.near!==near||camera.zoom!==zoom){
       camera.near=near
@@ -339,6 +342,19 @@ export async function makeScene(){
       }
       camera.lookAt(camera.position.x+Math.sin(angle)*100,
         camera.position.y,camera.position.z-Math.cos(angle)*100)
+    }else if(portrait&&face){
+      // Follow the helmsman through changes of tack. In this view the
+      // camera orbits the torso, with the horizon tied to the hull.
+      const yaw=orbit+Math.atan2(face.z[0],face.z[2])
+      const elevation=T.MathUtils.clamp(.19+pitch,-.04,1.24)
+      const reach=(dinghy?1.28:1.48)*Math.cos(elevation)
+      focus.set(...face.p)
+      focus.y-=.14
+      camera.position.set(-reach*Math.sin(yaw),reach*Math.tan(elevation),-reach*Math.cos(yaw)).add(focus)
+      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
+      focus.applyQuaternion(boat.quaternion).add(boat.position)
+      camera.up.applyQuaternion(boat.quaternion)
+      camera.lookAt(focus)
     }else if(rigView){
       // Local orbit about the working winch or ratchet. The pivot follows
       // roll, pitch and yaw even while the boat is moving.

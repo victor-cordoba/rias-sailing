@@ -2,6 +2,7 @@ import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import './dashboard.css'
+import {skipperId} from './skipper'
 import {sequence} from './express'
 import {breeze,countdown,lineUp,score as scoreRace,signals,startBoat,type Regatta} from './regatta'
 import {compassRose} from './compass'
@@ -55,6 +56,13 @@ async function launch(){
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
+  const crew=get('crew')
+  let stored:string|null=null
+  try{stored=localStorage.getItem('ria-tripulante')}catch{}
+  crew.value=skipperId(search.get('tripulante')??stored)
+  crew.onchange=()=>{
+    try{localStorage.setItem('ria-tripulante',crew.value)}catch{}
+  }
   const guest=!search.has('vista')?previewVisit(search.get('avistamiento')):undefined
   try{if(localStorage.getItem('ria-fauna')==='off'&&!guest)fauna.value='off'}catch{}
   fauna.onchange=()=>{
@@ -131,7 +139,7 @@ async function launch(){
   }
   marks.onchange=focusReference
   canvas.addEventListener('freeview',()=>{marks.value='';obstruction.hidden=true})
-  let magnified=false,inspecting=false,closeUp=false,rigView=false,railView=false
+  let magnified=false,inspecting=false,closeUp=false,rigView=false,railView=false,portrait=false
   function magnify(value:boolean){
     if(value&&(inspecting||closeUp||railView))inspection(false)
     if(value){
@@ -383,7 +391,9 @@ async function launch(){
     get('pause').textContent=paused?'Seguir':'Pausa'
   }
   function inspection(open:boolean){
-    closeUp=rigView=railView=false
+    closeUp=rigView=railView=portrait=false
+    get('crew-view').setAttribute('aria-pressed','false')
+    get('crew-view').setAttribute('aria-label','Ver al tripulante de cerca')
     get('rail-view').textContent='Mirar desde la amura de estribor'
     get('rig-view').textContent=fittingTitle()
     get('boat-view').textContent='Ver el barco de cerca'
@@ -412,20 +422,25 @@ async function launch(){
     settings.open=false
   }
   get('rail-view').onclick=()=>showRail(!railView)
-  function showBoat(open:boolean,fitting=false){
+  function showBoat(open:boolean,fitting=false,crewView=false){
     magnify(false)
     onboard=false
     inspection(false)
     closeUp=open
     rigView=open&&fitting
-    orient(rigView?-27:open?53:14)
+    portrait=open&&crewView
+    orient(portrait?-15:rigView?-27:open?53:14)
     if(open){
       get('view').textContent='Exterior'
-      get(rigView?'rig-view':'boat-view').textContent='Volver al exterior'
+      if(portrait){
+        get('crew-view').setAttribute('aria-pressed','true')
+        get('crew-view').setAttribute('aria-label','Volver al exterior')
+      }else get(rigView?'rig-view':'boat-view').textContent='Volver al exterior'
     }
     document.querySelector('details')!.open=false
   }
-  get('boat-view').onclick=()=>showBoat(!closeUp||rigView)
+  get('crew-view').onclick=()=>showBoat(!portrait,false,true)
+  get('boat-view').onclick=()=>showBoat(!closeUp||rigView||portrait)
   get('rig-view').onclick=()=>showBoat(!rigView,true)
   get('view').onclick=()=>{
     if(closeUp){showBoat(false);return}
@@ -592,14 +607,14 @@ async function launch(){
   if(view)place.selectedIndex=view.place
   else if(guest)place.selectedIndex=5
   reset(search.get('modo')==='regata'&&!view?'regatta':'ria')
-  if(view||key==='barco'||key==='aparejo'){
+  if(view||key==='barco'||key==='aparejo'||key==='tripulante'){
     paused=true
     pauseTools()
     if(view){
       magnify(true)
       marks.value=String(view.mark)
       focusReference()
-    }else showBoat(true,key==='aparejo')
+    }else showBoat(true,key==='aparejo',key==='tripulante')
     showLandscape(true)
   }
   // The main simulation stays paused in memory. Only the event scene renders.
@@ -653,7 +668,7 @@ async function launch(){
   // instruments and touch targets keep their own refresh cadence. Never
   // suppress direct draws made by the scene or its QA harness.
   let sampleStart=performance.now(),frames=0,sight=0,still=''
-  const stillKey=(buoy:boolean)=>JSON.stringify([viewState(),s,c,onboard,buoy,magnified,closeUp,rigView,visit,railView])
+  const stillKey=(buoy:boolean)=>JSON.stringify([viewState(),s,c,onboard,buoy,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
   function invalidate(){still=''}
   window.addEventListener('pageshow',invalidate)
   document.addEventListener('visibilitychange',invalidate)
@@ -739,7 +754,7 @@ async function launch(){
     if(!paused||stillKey(buoy)!==still){
       tide.setWind(s.chopFrom)
       if(cruise)ferry(s.time,true,s.chop)
-      sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView,race)
+      sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView,race,skipperId(crew.value),portrait,c)
       // Auto-aim settles the azimuth and pitch in draw(). Cache that
       // final view, otherwise each target in pause costs a second frame.
       still=paused?stillKey(buoy):''
@@ -747,7 +762,7 @@ async function launch(){
     }
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
-    audio.update(audible?+volume.value/100:0,paused,waterSpeed(s)/knot,c.wind,s.time,visit)
+    audio.update(audible?+volume.value/100:0,paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar')
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]

@@ -1,0 +1,496 @@
+import * as T from 'three/webgpu'
+import type {State} from './sim.ts'
+
+export type SkipperId='nemo'|'gabi'|'infiesta'|'gaspar'
+export function skipperId(value:string|null):SkipperId{
+  return value==='gaspar'||value==='infiesta'||value==='gabi'?value:value==='gaby'?'gabi':'nemo'
+}
+type V=[number,number,number]
+type Frame={p:V,x:V,y:V,z:V}
+type Watch=Pick<State,'boat'|'heel'|'time'|'boom'>
+const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
+const plus=(a:V,b:V,k=1):V=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
+const minus=(a:V,b:V)=>plus(a,b,-1)
+const dot=(a:V,b:V)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+const length=(a:V)=>Math.hypot(...a)
+const unit=(a:V):V=>{const d=length(a)||1;return [a[0]/d,a[1]/d,a[2]/d]}
+const cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+const mix=(a:V,b:V,t:number)=>plus(a,minus(b,a),t)
+function smooth(a:number,b:number,value:number){
+  const t=Math.max(0,Math.min(1,(value-a)/(b-a)))
+  return t*t*(3-2*t)
+}
+
+// Right, up, aft. All joint positions are in the heeling boat's local metres.
+function turn(p:V,yaw=0,bow=0,lean=0):Frame{
+  const x:V=[cos(yaw),0,-sin(yaw)],z:V=[sin(yaw)*cos(bow),sin(bow),cos(yaw)*cos(bow)]
+  const y=cross(z,x)
+  return {p,x:plus([cos(lean)*x[0],0,cos(lean)*x[2]],y,sin(lean)),
+    y:plus([cos(lean)*y[0],cos(lean)*y[1],cos(lean)*y[2]],x,-sin(lean)),z}
+}
+function at(f:Frame,x:number,y:number,z:number){
+  return plus(plus(plus(f.p,f.x,x),f.y,y),f.z,z)
+}
+function link(a:V,b:V):Frame{
+  const y=minus(b,a),n=unit(y)
+  const z=unit(cross(Math.abs(n[0])<.94?[1,0,0]:[0,0,1],n))
+  return {p:a,x:cross(n,z),y,z}
+}
+// Intersection of two spheres. The pole selects the elbow or knee side.
+function hinge(a:V,b:V,pole:V,r:number,s:number):V{
+  const ab=minus(b,a),d=length(ab),axis=unit(ab)
+  const t=d>r+s||d<Math.abs(r-s)?d*r/(r+s):(d*d+r*r-s*s)/(2*Math.max(.0001,d))
+  const offset=plus(pole,axis,-dot(pole,axis))
+  return plus(plus(a,axis,t),unit(offset),Math.sqrt(Math.max(.0004,r*r-t*t)))
+}
+
+// Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
+export function skipperPose(s:Watch,helm:number){
+  const small=s.boat==='ilca',wheel=s.boat==='oceanis',time=s.time
+  const side=-Math.tanh(s.boom/(wheel?9:12)),shift=1-side*side
+  const duck=small?1-smooth(4,27,Math.abs(s.boom)):0
+  const yaw=side*(small?.74:wheel?.1:.63)
+  const bob=.005*sin(time*2.7)*sin(time*.93)
+  const seat:V=wheel?[.99*side,1.95-.064*shift,4.195]:
+    small?[.50*side,.282-.054*shift,1.035-.18*shift]:
+      [.723*side,.866+.135*shift,2.11+1.03*shift]
+  const lean=s.heel*rad*.42+side*(small?.13:.03)
+  const pitch=small?.15+1.02*duck:wheel?.122:.21+.94*shift
+  const body=turn(seat,yaw,pitch+bob,lean)
+  const neck=at(body,0,.546,0)
+  const head=turn(neck,.42*yaw+.22*sin(time*.73)+.1*sin(time*1.17),.065+.32*duck+(wheel||small?0:.24*shift)+bob,lean*.45)
+  const frames:Frame[]=[body,head]
+  const yawT=-helm*.76
+  const reach=small?.96:1.14
+  const base:V=[-sin(yawT)*reach,small?.338:.844+.21*reach-.038*reach*reach,
+    (small?2.15:2.93)-cos(yawT)*reach]
+  let grip:V=[0,0,0]
+  for(const k of [-1,1]){
+    const hip=at(body,k*.102,0,0)
+    const foot:V=wheel?[seat[0]+.184*k,1.175+.065*shift*Math.max(0,k*sin(8*side)),4.24+.109*k*cos(8*side)]:
+      small?[.10*side+.154*k,.14,.411-.098*k*side]:
+        [.244*side+.153*k,.827,seat[2]-.564-.081*k*side]
+    const knee=hinge(hip,foot,[-.21*side+(.43+shift)*k,wheel?.04:1,-1],.447,.429)
+    const shoulder=at(body,k*.195,.474,0)
+    let hand:V,angle=yaw
+    if(wheel){
+      // Transfer the outside hand first. The coloured spoke still follows
+      // the whole wheel turn as the palms slide around its leather rim.
+      const band=Math.sign(side),a=pi/2-k*.69+.27*Math.tanh(helm*3)
+      const rim:V=[.99*band+.435*cos(a),1.70+.435*sin(a),3.82]
+      const release=smooth(.49+.11*k*band,.93,Math.abs(side))
+      hand=mix(at(body,.244*k,.23,-.345),rim,release)
+      angle=0
+    }else if(k===1){
+      if(small){
+        // The hinged stock is at (0,.096,-.96) in tiller space. Slide the
+        // hand along the last part of the real extension, never off its end.
+        const d=length(minus(shoulder,base))
+        const stick=Math.min(.951,Math.max(.731,d-.47))
+        const raw=hinge(base,shoulder,[.8*duck+.1,.04,-1+.65*duck],stick,.54)
+        const flat=unit([raw[0]-base[0],0,raw[2]-base[2]])
+        const rise=Math.min(.29,Math.max(.052,raw[1]-base[1]))
+        hand=plus(base,flat,Math.sqrt(stick*stick-rise*rise))
+        hand[1]+=rise
+      }else{
+        hand=at(body,.132,.305,-.385)
+        hand[1]=Math.max(hand[1],base[1]+.042)
+      }
+      grip=hand
+    }else hand=mix(plus(knee,[0,.071,.023]),[seat[0]-.253,small?.358:1.125,seat[2]-.41],small?duck:shift)
+    const elbow=hinge(shoulder,hand,[k*(.60+.8*duck),-.46+.66*duck,.66],.318,.34)
+    frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,angle),link(hip,knee),
+      link(knee,foot),turn(foot,yaw*.5+.14*k))
+  }
+  frames.push(link(base,grip))
+  const tail:V=[seat[0],wheel?1.13:small?.22:.78,seat[2]+(wheel?.19:.24)]
+  frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:small?[-.19,.052,1.16]:[-.49,.741,2.52]))
+  return {frames,base,grip,duck}
+}
+
+// Parts are authored once in joint coordinates. Rigid ranges share one
+// indexed mesh, including the hands, the embroidered patch and the visor.
+type Row=[number,number,number,number?,number?]
+function tailor(id:SkipperId){
+  const vertices:number[]=[],faces:number[]=[],colors:number[]=[],joints:number[]=[]
+  const gabi=id==='gabi',nemo=id==='nemo',fish=id==='gaspar'
+  const navy=0x132b43,ink=0x101a26,tread=0x263945,ice=0xe8eee6,gold=0xe4ae44,steel=0xaabcc2
+  const rain=0xf3ac20,tee=0xffe69c,red=0xd74332,slate=0x40556a
+  const suit=nemo?rain:gabi?tee:navy,trim=nemo?0xbb6615:gabi?0x1e7791:0x344b5d
+  const skin=gabi?0xb9714a:nemo?0xd58a5b:0xd99c73,hair=gabi?0x251b1c:nemo?0x402a24:0xaba297
+  const beard=gabi?0x382522:nemo?0x39241e:0xd4cbc0
+  let joint=0
+  const origin=turn([0,0,0])
+  const channel=(a:number)=>a<11?a/3294.6:((a/255+.055)/1.055)**2.4
+  function vertex(p:V,color:number,shade=1){
+    vertices.push(...p)
+    joints.push(joint)
+    colors.push(shade*channel(color>>16),shade*channel(color>>8&255),shade*channel(color&255))
+    return vertices.length/3-1
+  }
+  // Rings progress upwards, each row giving height, radii and local offsets.
+  function profile(rows:Row[],color:number,n=12,f=origin,belly=0){
+    const start=vertices.length/3
+    for(let i=0;i<rows.length;i++){
+      const [y,w,d,z=0,x=0]=rows[i]
+      for(let j=0;j<n;j++){
+        const u=cos(j*2*pi/n),v=sin(j*2*pi/n)
+        const a=vertex(at(f,x+w*u,y,z+d*v),belly&&v<-.33?belly:color,.94+.06*u*u)
+        if(i){
+          const b=start+i*n+(j+1)%n
+          faces.push(a-n,a,b-n,b-n,a,b)
+        }
+      }
+    }
+    for(const i of [0,rows.length-1]){
+      const [y,,,z=0,x=0]=rows[i],p=vertex(at(f,x,y,z),color)
+      for(let j=0;j<n;j++){
+        const a=start+i*n+j,b=start+i*n+(j+1)%n
+        if(i)faces.push(p,b,a)
+        else faces.push(p,a,b)
+      }
+    }
+  }
+  function oval(x:number,y:number,z:number,w:number,h:number,d:number,color:number,n=10,roll=0){
+    const rows:Row[]=[]
+    const m=Math.max(4,Math.ceil(n*.52))
+    for(let i=0;i<=m;i++){
+      const a=(i/m-.5)*3.03
+      rows.push([h*sin(a),w*cos(a),d*cos(a)])
+    }
+    profile(rows,color,n,turn([x,y,z],0,0,roll))
+  }
+  function cord(a:V,b:V,r:number,color:number,q=r,n=7){
+    profile([[0,r,r],[1,q,q]],color,n,link(a,b))
+  }
+  function path(points:V[],radius:number,color:number){
+    for(let i=1;i<points.length;i++)cord(points[i-1],points[i],radius,color)
+  }
+  function stripe(y:number,w:number,d:number,h:number,c:number,z=0){
+    profile([[y,w,d,z],[y+h,w,d,z]],c,16)
+  }
+  function star(x:number,y:number,z:number,size:number,c:number){
+    const p=vertex([x,y,z],c)
+    for(let i=0;i<10;i++){
+      const a=i*pi/5,r=size*(i%2?.46:1)
+      vertex([x+sin(a)*r,y+cos(a)*r,z],c)
+      faces.push(p,p+i+1,p+(i+1)%10+1)
+    }
+  }
+  if(!fish){
+    // Hips, shaped shell, storm collar and separate flotation panels.
+    oval(0,.008,0,.18,.11,.139,navy,16)
+    profile([[-.003,.163,.131],[.052,.186,.144],[.102,.179,.137],
+      [.235,.164,.132],[.34,.191,.141],[.452,.215,.124],[.51,.177,.105],
+      [.55,.088,.09]],suit,18)
+    stripe(.056,.189,.148,.022,trim)
+    stripe(.51,.117,.108,.069,nemo?0xe99215:gabi?navy:red)
+    profile([[.533,.069,.066],[.61,.064,.067]],skin)
+    if(nemo){
+      // Folded yellow hood and shoulder reflector, visible from astern.
+      profile([[.332,.076,.035,.106],[.372,.137,.062,.112],
+        [.445,.173,.071,.116],[.506,.166,.074,.09],[.533,.121,.059,.077]],rain,18)
+      for(const k of [-1,1]){
+        cord([k*.137,.474,.151],[0,.403,.183],.009,trim,.004)
+        cord([k*.126,.512,.131],[0,.468,.187],.008,0xf8c642,.015)
+      }
+      stripe(.31,.191,.148,.038,ice)
+      stripe(.305,.192,.149,.006,navy)
+      path([[0,.098,-.142],[0,.237,-.135],[0,.34,-.143],[0,.452,-.127],[0,.52,-.113]],.008,ink)
+    }else if(gabi){
+      profile([[.127,.181,.157],[.176,.191,.159],[.329,.211,.16],
+        [.429,.215,.143],[.476,.178,.126]],0xbb342a,18)
+      stripe(.18,.197,.164,.038,navy)
+      stripe(.298,.214,.164,.024,ink)
+      stripe(.385,.221,.157,.03,ice)
+      for(const k of [-1,1]){
+        oval(k*.087,.322,-.128,.103,.195,.06,red,14,-k*.095)
+        cord([k*.116,.441,.092],[k*.126,.489,-.073],.035,navy)
+        cord([k*.136,.459,.094],[k*.102,.45,-.128],.021,red)
+        cord([k*.046,.355,-.182],[k*.115,.357,-.175],.014,ice)
+      }
+      cord([0,.132,-.165],[0,.445,-.15],.012,ink)
+    }else{
+      // Wool peacoat, reefer lapels and brass fasteners.
+      for(const k of [-1,1]){
+        cord([k*.153,.476,-.064],[k*.023,.297,-.145],.049,trim,.023)
+        for(const y of [.162,.235,.31])oval(k*.065,y,-.132,.011,.011,.007,gold,8)
+      }
+      stripe(.445,.217,.131,.019,trim)
+      oval(0,.535,.043,.132,.074,.08,navy,12)
+    }
+    for(const k of [-1,1]){
+      cord([k*.165,.072,.06],[k*.182,.324,.055],.007,trim)
+      if(nemo)cord([k*.07,.21,-.129],[k*.146,.258,-.094],.01,0xae611a)
+    }
+    if(!gabi){
+      // Sewn white and blue salt-water burgee on the back.
+      const y=nemo?.234:.339,z=nemo?.136:.146
+      oval(0,y,z,.069,.046,.007,ice,14)
+      cord([-.045,y+.028,z+.007],[.045,y-.028,z+.007],.01,0x56a1ce)
+    }
+    joint=1
+    // Tapered jaw, temples, ears and the hair under three different hats.
+    profile([[.013,.036,.047,-.034],[.035,.063,.073,-.026],[.078,.086,.088,-.012],
+      [.122,.092,.096],[.171,.089,.091,.008],[.208,.077,.077,.013],[.231,.04,.049,.009]],skin,20)
+    oval(0,.126,.034,.095,.084,.066,hair,16)
+    for(const k of [-1,1]){
+      oval(.091*k,.111,.008,.019,.033,.022,skin)
+      oval(.094*k,.098,.032,.012,.032,.019,hair)
+      oval(.047*k,.092,-.079,.039,.03,.019,skin)
+      oval(.036*k,.124,-.088,.018,.009,.007,ice)
+      oval(.036*k,.124,-.094,.008,.008,.005,gabi?0x60381b:0x3b4645)
+      oval(.036*k,.124,-.098,.004,.006,.003,ink,8)
+      oval(.036*k-.002,.127,-.101,.002,.002,.001,ice,6)
+      oval(.038*k,.143,-.086,.03,.007,.006,hair,10,-k*.16)
+    }
+    oval(0,.105,-.099,.018,.032,.022,skin,12)
+    oval(0,.086,-.112,.022,.014,.016,skin)
+    if(!nemo){
+      profile([[gabi?.006:-.021,.032,.046,-.046],[.024,.068,.07,-.037],
+        [.05,.086,.084,-.021],[.074,.087,.079,-.016]],beard,18)
+      for(const k of [-1,1])oval(k*.072,.07,-.048,.019,.044,.038,hair,10,-k*.31)
+    }
+    oval(0,.052,-.106,gabi?.04:.029,gabi?.017:.008,.006,0x562617,12)
+    if(gabi)path([[-.029,.059,-.11],[0,.051,-.114],[.029,.059,-.11]],.006,ice)
+    for(const k of [-1,1]){
+      oval(k*.028,.073,-.112,nemo?.043:.034,nemo?.015:.01,.011,beard,12,-k*.23)
+      if(nemo)cord([k*.055,.066,-.108],[k*.083,.078,-.09],.012,beard,.002)
+    }
+    if(nemo){
+      profile([[.154,.102,.11],[.214,.105,.106],[.245,.086,.092],[.264,.05,.062],[.27,.016,.02]],navy,20)
+      stripe(.15,.109,.117,.041,0x213e54)
+      for(let i=0;i<22;i++){
+        const a=i*pi/11,x=.109*cos(a),z=.117*sin(a)
+        cord([x,.151,z],[x,.189,z],.0027,slate)
+      }
+      oval(0,.17,-.118,.019,.017,.004,gold)
+    }else if(gabi){
+      profile([[.154,.102,.109],[.189,.103,.115],[.214,.091,.102],
+        [.24,.058,.071],[.247,.021,.028]],navy,20)
+      oval(0,.163,.121,.102,.011,.102,navy,16)
+      oval(0,.248,0,.014,.007,.015,slate)
+      oval(0,.173,-.107,.042,.02,.005,hair)
+      cord([-.046,.159,-.107],[.046,.159,-.107],.008,slate)
+      cord([-.02,.159,-.115],[.001,.159,-.115],.007,steel)
+    }else{
+      profile([[.155,.099,.111],[.192,.107,.115],[.208,.134,.136,-.015],
+        [.246,.125,.132,-.021],[.255,.09,.104,-.022]],ice,22)
+      oval(0,.16,-.092,.111,.013,.102,ink,18)
+      stripe(.155,.109,.121,.041,navy)
+      stripe(.156,.11,.122,.008,gold)
+      oval(0,.182,-.124,.023,.02,.005,gold)
+      star(0,.182,-.13,.016,navy)
+    }
+    for(const k of [-1,1]){
+      joint=k<0?2:8
+      profile([[-.18,.027,.021],[-.07,.073,.074],[.1,.082,.086],
+        [.28,.076,.077],[.63,.067,.072],[.93,.058,.061],[1.07,.05,.052]],suit)
+      stripe(.32,.08,.081,.103,nemo?ice:gabi?tee:trim)
+      stripe(.436,.078,.079,.028,trim)
+      if(gabi)profile([[.595,.068,.073],[.67,.067,.072],[1.12,.052,.057]],skin)
+      joint++
+      profile([[-.15,.047,.044],[.025,.064,.063],[.32,.062,.064],[.71,.047,.049],
+        [.91,.045,.045],[1,.036,.037]],gabi?skin:suit)
+      stripe(.75,.05,.05,.105,gabi?ink:nemo?trim:slate)
+      if(!gabi)stripe(.87,.046,.047,.066,nemo?ice:navy)
+      if(k<0)oval(0,.80,-.049,.025,.074,.006,steel,10)
+      joint++
+      oval(0,0,0,.049,.044,.062,ink,12)
+      oval(-k*.041,.008,-.024,.019,.022,.042,skin)
+      for(let i=0;i<4;i++)oval((i-1.5)*.019,-.006,-.046,.011,.026,.021,skin,8)
+      joint++
+      profile([[-.15,.082,.079],[.02,.104,.099],[.28,.102,.094],[.69,.09,.081],
+        [.94,.078,.069],[1.09,.057,.059]],navy)
+      stripe(.74,.092,.081,.188,slate)
+      joint++
+      profile([[-.14,.059,.054],[0,.079,.074],[.34,.075,.076],[.76,.059,.063],
+        [1,.05,.054]],navy)
+      stripe(.612,.069,.073,.28,tread)
+      stripe(.64,.07,.074,.054,nemo?rain:steel)
+      joint++
+      oval(0,-.024,-.05,.063,.052,.132,tread,12)
+      oval(0,-.067,-.05,.064,.021,.133,ice,12)
+      oval(0,-.034,-.134,.058,.038,.06,ink)
+    }
+  }else{
+    // Gaspar: countershaded melon, short rostrum, dorsal fin and flukes.
+    const blue=0x657e90,back=0x455f74,pale=0xd1dcdf,olive=0x67673c
+    profile([[-.076,.114,.108],[.05,.176,.152],[.182,.238,.211],
+      [.34,.249,.221],[.466,.224,.194],[.544,.181,.164],[.627,.133,.128]],blue,22,origin,pale)
+    profile([[.12,.016,.082,.182],[.196,.032,.124,.22],[.334,.038,.111,.24],
+      [.365,.029,.09,.284],[.387,.024,.089,.313],[.413,.012,.056,.37],[.435,.003,.011,.438]],back)
+    // A linked necklace and a brass name plate below the jaw.
+    for(let i=0;i<26;i++){
+      const a=i*pi/13
+      oval(.209*cos(a),.47+.045*sin(a),.198*sin(a),.031,.016,.026,gold,8)
+    }
+    for(const sign of [-1,1])cord([sign*.045,.421,-.212],[sign*.061,.398,-.234],.006,gold)
+    // Bevelled brass tag with an enamel ground. The letters stay legible
+    // under magnification and need neither a canvas nor another draw call.
+    function plate(w:number,h:number,z:number,color:number){
+      const first=vertex([0,.369,z],color)
+      for(const [x,y] of [[-1,-.79],[-1,.79],[-.91,1],[.91,1],[1,.79],[1,-.79],[.91,-1],[-.91,-1]]){
+        vertex([x*w,.369+y*h,z],color)
+      }
+      for(let i=0;i<8;i++)faces.push(first,first+i+1,first+(i+1)%8+1)
+    }
+    plate(.113,.035,-.232,gold)
+    plate(.107,.029,-.233,ink)
+    const letters=[
+      ['1111','1000','1011','1001','1111'],['0110','1001','1111','1001','1001'],
+      ['1111','1000','1111','0001','1111'],['1111','1001','1111','1000','1000'],
+      ['0110','1001','1111','1001','1001'],['1110','1001','1110','1010','1001']
+    ]
+    letters.forEach((letter,i)=>letter.forEach((row,j)=>{
+      for(let c=0;c<4;c++)if(row[c]==='1'){
+        const x=.097-(i*5+c)*.0067,y=.39-.0084*j
+        const a=vertex([x,y,-.234],gold)
+        vertex([x,y-.0085,-.234],gold)
+        vertex([x-.0068,y-.0085,-.234],gold)
+        vertex([x-.0068,y,-.234],gold)
+        faces.push(a,a+1,a+2,a+2,a+3,a)
+      }
+    }))
+    joint=1
+    oval(0,.051,-.047,.189,.179,.208,blue,20)
+    oval(0,-.043,-.182,.149,.066,.153,pale,16)
+    oval(0,-.037,-.249,.129,.053,.101,0x3c1c2b,16)
+    oval(0,-.056,-.289,.097,.023,.071,0xf27583,14)
+    oval(0,.006,-.238,.136,.04,.127,0x91a6ad,16)
+    for(const k of [-1,1]){
+      path([[k*.12,-.045,-.29],[k*.154,-.034,-.194],[k*.168,-.019,-.144]],.007,ink)
+      oval(.101*k,.088,-.202,.104,.077,.047,0x0b1018,16,-k*.11)
+      oval(.104*k,.089,-.216,.091,.063,.038,0x0d1922,16,-k*.11)
+      oval(.093*k,.109,-.249,.052,.008,.004,slate,10,.17)
+      cord([.184*k,.104,-.194],[.19*k,.109,-.027],.015,ink)
+    }
+    cord([-.037,.105,-.225],[.037,.105,-.225],.018,ink)
+    profile([[.153,.185,.192,-.057],[.21,.176,.183,-.056],[.273,.14,.161,-.058],
+      [.303,.085,.095,-.052],[.312,.018,.024,-.04]],olive,20)
+    oval(0,.168,-.209,.179,.018,.147,olive,18)
+    oval(0,.314,-.038,.017,.009,.017,back)
+    star(0,.227,-.242,.048,0xf33429)
+    for(const k of [-1,1]){
+      joint=k<0?2:8
+      profile([[-.13,.044,.028],[.20,.104,.045],[.64,.088,.043],[1.12,.072,.037]],back,12,origin,blue)
+      joint++
+      profile([[-.11,.07,.036],[.36,.084,.04],[.72,.061,.035],[1.06,.035,.021],[1.13,.006,.007]],blue,12,origin,pale)
+      joint=16
+      oval(.139*k,.002,.018,.167,.031,.093,back,12,k*.08)
+      oval(.256*k,.003,.061,.093,.02,.071,back,10)
+    }
+    joint=15
+    profile([[-.03,.073,.059],[.12,.081,.079],[.49,.113,.107],[.8,.141,.124],[.97,.106,.093],[1.04,.106,.082]],blue,16,origin,pale)
+    joint=17
+    // A compact mesh speaker, and a pale Ribeiro with a gold closure.
+    const speaker=0x182029
+    cord([-.105,.065,0],[.068,.065,0],.063,speaker,.063,14)
+    for(let i=0;i<14;i++){
+      const x=i*.011-.092
+      cord([x,.064,-.001],[x+.003,.064,-.001],.064,0x333e43,.064,12)
+    }
+    for(const x of [-.103,.055])cord([x,.065,0],[x+.016,.065,0],.067,ink,.067,14)
+    oval(.021,.13,0,.013,.004,.009,0x74d9bc)
+    profile([[0,.035,.035],[.021,.039,.039],[.182,.039,.039],
+      [.207,.033,.033],[.238,.015,.015],[.294,.013,.013]],0xcbbd73,12,turn([.138,0,0]))
+    cord([.138,.06,0],[.138,.149,0],.04,ice,.04,12)
+    cord([.138,.28,0],[.138,.309,0],.016,gold,.016,12)
+    for(const k of [-1,1])oval(.138,.107,k*.039,.021,.024,.003,0xa48b36)
+  }
+  const trimCount=faces.length
+  {
+    // J/80: a telescoping tiller extension with a swivel in the rubber grip.
+    joint=14
+    profile([[0,.009,.009],[.6,.009,.009],[.61,.007,.007],[.84,.007,.007],
+      [.85,.014,.014],[1.018,.014,.014]],tread,8)
+    stripe(.57,.011,.011,.04,steel)
+  }
+  return {vertices,faces,colors,joints,trimCount}
+}
+
+function figure(id:SkipperId){
+  const {vertices,faces,colors,joints,trimCount}=tailor(id)
+  const geo=new T.BufferGeometry()
+  const p=new T.Float32BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage)
+  geo.setAttribute('position',p)
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.setIndex(faces)
+  geo.computeVertexNormals()
+  const n=geo.getAttribute('normal') as T.BufferAttribute
+  n.setUsage(T.DynamicDrawUsage)
+  const rest=n.array.slice()
+  geo.boundingSphere=new T.Sphere(new T.Vector3(0,1.5,2.2),4.6)
+  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='gaspar'?.41:.73})
+  const mesh=new T.Mesh(geo,material)
+  mesh.name={gabi:'Gaby',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
+  function apply(frames:Frame[],extension:boolean){
+    // Transform rigid ranges in boat coordinates. The axial scale changes
+    // with joint separation, so normals take the inverse-transpose.
+    geo.setDrawRange(0,extension?faces.length:trimCount)
+    let from=0
+    while(from<joints.length){
+      const index=joints[from],{p:o,x,y,z}=frames[index]
+      const inv=1/Math.max(1e-8,dot(y,y))
+      do{
+        const k=from*3,a=vertices[k],b=vertices[k+1],c=vertices[k+2]
+        p.setXYZ(from,o[0]+x[0]*a+y[0]*b+z[0]*c,o[1]+x[1]*a+y[1]*b+z[1]*c,
+          o[2]+x[2]*a+y[2]*b+z[2]*c)
+        const u=rest[k],v=rest[k+1]*inv,w=rest[k+2]
+        const d=1/Math.sqrt(Math.max(.0000001,u*u+rest[k+1]*v+w*w))
+        n.setXYZ(from,(x[0]*u+y[0]*v+z[0]*w)*d,(x[1]*u+y[1]*v+z[1]*w)*d,
+          (x[2]*u+y[2]*v+z[2]*w)*d)
+        from++
+      }while(joints[from]===index)
+    }
+    p.needsUpdate=n.needsUpdate=true
+  }
+  return {mesh,apply}
+}
+
+export function buildSkipper(boat:T.Group){
+  const cache=new Map<SkipperId,ReturnType<typeof figure>>()
+  let current:ReturnType<typeof figure>|undefined
+  function update(s:Watch,helm:number,tiller:T.Group,visible:boolean,id:SkipperId='nemo'){
+    if(current)current.mesh.visible=false
+    // The ILCA stick is a hinged child of the stock. Other views retain
+    // its original pose, including while operating the tiller in close-up.
+    const stick=s.boat==='ilca'?tiller.children.find(o=>o instanceof T.Group&&o.position.z===-.96):undefined
+    if(!visible){
+      if(stick)stick.rotation.set(0,.603+helm*.52,0,'YXZ')
+      return
+    }
+    const pose=skipperPose(s,helm)
+    if(stick){
+      const d=unit(minus(pose.grip,pose.base))
+      const pitch=Math.asin(Math.min(1,Math.max(-1,d[1])))-Math.atan2(.055,.981)
+      stick.rotation.set(pitch,Math.atan2(-d[0],-d[2])-tiller.rotation.y,0,'YXZ')
+    }
+    current=cache.get(id)
+    if(!current){
+      current=figure(id)
+      cache.set(id,current)
+      boat.add(current.mesh)
+    }
+    if(id==='gaspar'){
+      const nod=.037*Math.sin(2*pi*s.time/.56)
+      const head=pose.frames[1]
+      const y=plus(head.y,head.z,nod)
+      head.y=unit(y)
+      head.z=cross(head.x,head.y)
+    }
+    current.apply(pose.frames,s.boat==='j80')
+    current.mesh.visible=true
+    return pose.frames[1]
+  }
+  function dispose(){
+    for(const {mesh} of cache.values()){
+      boat.remove(mesh)
+      mesh.geometry.dispose()
+      mesh.material.dispose()
+    }
+    cache.clear()
+    current=undefined
+  }
+  return {update,dispose}
+}

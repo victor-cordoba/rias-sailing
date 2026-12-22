@@ -103,3 +103,9 @@
 .ends{font-size:12px;color:#395659}
 
 #settings .close-views #rig-view{grid-column:1/-1;min-height:44px;background:#dce9e7;color:#10363d}
+
+#settings .crew-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+#settings .crew-pick select{min-width:0}
+#settings #crew-view{display:flex;align-items:center;gap:6px;border:1px solid #16445330;border-radius:13px;
+  padding:0 11px;color:#12483e;background:#dcf1e9}
+#settings #crew-view[aria-pressed=true]{color:#fff;background:#134944}
