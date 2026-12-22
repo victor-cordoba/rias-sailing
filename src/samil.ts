@@ -41,15 +41,18 @@ function seafront(area:Area,height:Ground){
   for(let z=3216;z<4320;z+=12){
     const x0=walk(z),x1=walk(z+12)
     const dx=x1-x0,length=Math.hypot(12,dx)
-    const {put}=area((x0+x1)/2,z+6,Math.atan2(12,-dx))
+    const {put,beam}=area((x0+x1)/2,z+6,Math.atan2(12,-dx))
     const y=5.21+.18*Math.cos(z*.023)
     put(0xe2dac7,0,y-1.5,2.8,length+.41,3,6,'wall')
     put(0xbeb9ae,0,y+.048,2.8,length+.44,.137,6.27)
     put(paint,0,y+.27,-.05,length+.37,.45,.56)
     if(z%36===12){
       put(steel,0,y+2.56,2,.14,5.32,.14,'balcony')
-      put(paint,0,y+5.35,2,.49,.46,.49,'balcony')
-      put(steel,0,y+5.64,2,.55,.11,.55,'balcony')
+      for(const side of [-1,1]){
+        beam(paint,[0,y+5.1,2],[side*.79,y+5.6,2],.13,'balcony')
+        beam(paint,[side*.79,y+5.6,2],[side*1.38,y+5.08,2],.12,'balcony')
+        put(paint,side*1.36,y+5.02,2,.49,.21,.39,'balcony')
+      }
     }
     if(z%48===0){
       put(timber,1,y+.53,.99,3.4,.22,.68,'balcony')

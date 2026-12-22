@@ -26,6 +26,15 @@ export function nearSpan(p:{x:number,z:number},margin=0){
 // Close the gap in the rocky northern point where the 25 m DTM
 // lost the narrow isthmus. Do not infer a pass from dark pixels.
 export function torallaSurface(x:number,z:number,h:number){
+  // The southeast cove lies between two zero-metre contour samples.
+  // Interpolate its tangent from the pale crescent in the PNOA and
+  // the oblique view of the bridge from Toralla. Fade before the ramp.
+  if(z>4744&&z<4856&&x> -5944&&x< -5840){
+    const u=x+5886,v=z-4805,across=.70*u+.714*v,along=.714*u-.70*v
+    const blend=ease(Math.min(x+5944,-5840-x,z-4744,4856-z)/24)
+    const bank=(-across-.0048*along*along)*.078
+    return h+(bank-h)*blend
+  }
   if(z<4448||z>4568||x< -5976||x> -5840)return h
   const axis=-5902-(z-4460)*.15
   const neck=1.84-Math.abs(x-axis)*.118+.21*Math.cos(z*.17)

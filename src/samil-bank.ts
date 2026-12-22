@@ -1,4 +1,4 @@
-import {beachAt,samilBeach,vaoBeach,type Beach} from './beach-profile.ts'
+import {beachAt,samilBeach,vaoBeach,coruxoBeach,type Beach} from './beach-profile.ts'
 import {patin,rudderZ} from './cat-lines.ts'
 import {heelLift} from './displacement.ts'
 import {fleet,type BoatId} from './fleet.ts'
@@ -50,7 +50,8 @@ export function chartBank(beach:Beach,origin:number,step:number,n:number,draft:n
 }
 export function bankVisible(x:number,z:number,east:number,south:number){
   return x< -3870&&east> -4390&&z<samilBeach.last&&south>samilBeach.first||
-    x<vaoBeach.last&&east>vaoBeach.first&&z<5156&&south>4900
+    x<vaoBeach.last&&east>vaoBeach.first&&z<5156&&south>4900||
+    x<coruxoBeach.last&&east>coruxoBeach.first&&z<4912&&south>4750
 }
 
 function water(x:number,z:number,level:number,beach:Beach){

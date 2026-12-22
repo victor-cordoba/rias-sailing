@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {groundContact} from './ground-shade.ts'
 import toralla from './toralla.b64?raw'
 import {torallaSand} from './toralla-site.ts'
 import {vaoSand,vaoDune} from './vao-site.ts'
@@ -57,9 +58,12 @@ function slopeLight(base:Grid){
   return mix(1,shade,smoothstep(520,1380,positionView.length()))
 }
 
+const anchoredLight=(gain:ReturnType<typeof slopeLight>,contact:ReturnType<typeof groundContact>)=>gain.mul(contact)
+type LightGain=ReturnType<typeof slopeLight>|ReturnType<typeof anchoredLight>
+
 // The replacement grid keeps the exact same atlas UVs as the parent.
 // Most of the harbour is open water, so only index triangles with land.
-function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:ReturnType<typeof slopeLight>){
+function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:LightGain){
   const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
   const triangles:number[]=[]
   function face(a:number,b:number,c:number){
@@ -260,7 +264,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
   }
   const mesh=new T.Mesh(g,surface)
   mesh.name=p.x0===-6528&&p.z0===4256?'Toralla · MDT25 a paso de 8 m':
-    p.source==='vao'?'O Vao · perfil de playa sobre relieve de 32 m':
+    p.source==='vao'?'O Vao · A Fontaíña · perfil de playa sobre relieve de 32 m':
     p.source==='samil'?'Samil · perfil de playa sobre relieve de 32 m':
     p.source==='san-simon'?'San Simón · interpolación de 32 m y canal recreado':
     'MDT05 · '+p.x0+' '+p.z0+' · 8 m'
@@ -270,7 +274,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
 // A single surface feeds drawing, collision and the chart. Per-tile texture
 // detail is optional. Navigation remains available while a new WebP loads.
 export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
-const detail=new Set(['5-3','5-4','4-4','3-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
+const detail=new Set(['5-3','5-4','4-4','4-5','3-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
 export const atlasURL='./geodata/ria.webp'
 
 export function splashZone(rock:T.MeshStandardNodeMaterial){
@@ -294,9 +298,10 @@ export async function loadTerrain(scene:T.Scene) {
   atlas.anisotropy=4
   const photos:Photo[]=[{...bounds,image:atlas.image as HTMLImageElement}]
   const gain=slopeLight(base)
-  function ground(map:T.Texture){
+  let contact:ReturnType<typeof groundContact>|undefined
+  function ground(map:T.Texture,illumination:LightGain=gain){
     const m=new T.MeshStandardNodeMaterial({map,roughness:1})
-    m.colorNode=materialColor.rgb.mul(gain)
+    m.colorNode=materialColor.rgb.mul(illumination)
     return m
   }
   const material=ground(atlas)
@@ -360,7 +365,7 @@ export async function loadTerrain(scene:T.Scene) {
     g.setAttribute('normal',new T.BufferAttribute(normals,3))
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
     const name=col/span+'-'+row/span
-    let tileMaterial=material
+    let tileMaterial=material,light:LightGain=gain
     if(name==='2-6'){
       const pale=new Float32Array(count)
       for(let k=0;k<count;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
@@ -384,6 +389,12 @@ export async function loadTerrain(scene:T.Scene) {
     function update(distance:number){
       const d=distance<4600?1:distance<9200||isles?2:4
       if(level!==d){
+        if(d===1&&light===gain&&(name==='4-4'||name==='4-5')){
+          contact??=groundContact(height)
+          light=anchoredLight(gain,contact)
+          tileMaterial=ground(tileMaterial.map??atlas,light)
+          for(const mesh of groups.values())mesh.material=tileMaterial
+        }
         let next=groups.get(d)
         if(!next){
           const geometry=new T.BufferGeometry()
@@ -396,8 +407,8 @@ export async function loadTerrain(scene:T.Scene) {
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&!fine.length)for(const patch of inserts){
-          const mesh=harbourSurface(patch,tileMaterial,datum,gain)
-          if(tileMaterial!==material)localUV(mesh.geometry,x0+col*step,z0+row*step)
+          const mesh=harbourSurface(patch,tileMaterial,datum,light)
+          if(tileMaterial.map!==atlas)localUV(mesh.geometry,x0+col*step,z0+row*step)
           fine.push(mesh)
           scene.add(mesh)
         }
@@ -407,12 +418,12 @@ export async function loadTerrain(scene:T.Scene) {
       }
       if(requested||distance>4900||!detail.has(name))return
       requested=true
-      loader.load('./geodata/'+name+(name==='4-4'||name==='3-4'?'.jpg':'.webp'),map=>{
+      loader.load('./geodata/'+name+(name==='4-4'||name==='4-5'||name==='3-4'?'.jpg':'.webp'),map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
         // The three LODs share this UV attribute.
         localUV(g,x0+col*step,z0+row*step)
-        tileMaterial=ground(map)
+        tileMaterial=ground(map,light)
         for(const mesh of groups.values())mesh.material=tileMaterial
         for(const mesh of fine){
           localUV(mesh.geometry,x0+col*step,z0+row*step)

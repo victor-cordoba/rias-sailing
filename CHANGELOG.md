@@ -1,6 +1,8 @@
 # Historial de cambios
 
-## En desarrollo
+## 0.13.0 · Doble trapecio y costa de Coruxo
+
+- **A Fontaíña**. Nueva salida entre O Vao y Samil, con dos puntas rocosas, casas y vegetación en las laderas. La orilla sigue la marea del juego. En el abrigo de Toralla cambia el color del agua con los tonos de la ortofoto.
 
 - **Cat 16**. Cuarto velero en navegación libre. Dos patines asimétricos, dos timones enlazados, mayor de siete sables y foque con ventana. Prueba el doble trapecio con 20 kn al través, cambia cuánto peso llevas fuera y lee la altura del patín de barlovento.
 - **Tripulación**. Nuevo modelado de cara, ojos, barba y ropa de Nemo, Gabi e Infiesta para los cuatro barcos. En el Cat 16 el timonel sujeta la prolongación y el proel trabaja la escota del foque. Los dos recogen el cuerpo al cambiar de banda.

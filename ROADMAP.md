@@ -91,3 +91,7 @@ La [primera lectura de San Simón y San Antón](docs/revisiones/san-simon/) aña
 ### Catamarán deportivo de dos plazas · P0, P3 y P6
 
 El Cat 16 permite estudiar cómo varía la escora con uno y dos tripulantes en el trapecio. Mantener una sola física al cambiar de cámara. [Primer corte jugable en rama](docs/revisiones/cat16/). Siguiente hito tras compararlo con fotografías de la clase y validar en WebKit y GPU, ajustar cabeceo, clavada de proa, vuelco y adrizado a dos. Medir las prestaciones frente a referencias de navegación antes de certificar polares. La flota de crucero prevista se mantiene.
+
+### Tramo de Coruxo
+
+En la rama está la salida de A Fontaíña entre dos cabos, con el banco de arena jugable y [vistas reproducibles](docs/revisiones/coruxo/). Antes de cerrar el tramo, comparar desde la costa y la cubierta las fachadas y el tamaño de las copas, terminar las gamelas varadas y enlazar con Canido y Monteferro. Mantener un único relieve de referencia para malla, carta y contactos.
