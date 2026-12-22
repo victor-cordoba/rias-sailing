@@ -32,7 +32,7 @@ export const cuts={
 function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   fitHull(boat)
   const rig=batch(boat,.41,.29)
-  rig.rod([0,.6,-.65],[0,10,-.65],.065,0x6d7d85)
+  rig.rod([0,.6,-.65],[0,10,-.65],.065,0x8d979b)
   rig.rod([0,.85,-3.84],[0,8.2,-.65],.01,0x728086)
   rig.rod([0,1.12,3.57],[0,9.9,-.65],.007,0x66737b)
   // Retracted sprit and tack line on the starboard side of the stem.
@@ -42,7 +42,7 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   rig.finish()
   tiller.position.set(...tillerPivot)
   const spar=batch(boom,.28,.39)
-  spar.rod([0,0,0],[0,0,3.55],j80Rig.boom,0x334350)
+  spar.rod([0,0,0],[0,0,3.55],j80Rig.boom,0x1a1e21)
   spar.rod([0,0,3.52],[0,0,3.57],.067,0xa1aaac)
   spar.rod([0,-.06,.21],[0,-.06,3.44],.006,0xe2d1ad)
   spar.finish()
@@ -88,7 +88,7 @@ function movingShrouds(boat:T.Group){
 function cloth(parent:T.Group,{map,bump}:ReturnType<typeof sailcloth>){
   const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
   if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
-  const material=new T.MeshStandardMaterial({map,emissiveMap:map,bumpMap:bump,bumpScale:.006,color:0xfffefa,
+  const material=new T.MeshStandardMaterial({map,emissiveMap:map,bumpMap:bump,bumpScale:.014,color:0xf4f2ea,
     emissive:0xffebc5,emissiveIntensity:0,roughness:.88,side:T.DoubleSide})
   const sail=new T.Mesh(g,material)
   parent.add(sail)

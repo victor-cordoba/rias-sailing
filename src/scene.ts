@@ -244,7 +244,7 @@ export async function makeScene(){
     // Approximate light transmitted through woven cloth. Attenuate at a
     // grazing angle, and only lift the opposite side of a sunlit panel.
     const light=Math.max(0,-panelNormal.dot(sun)*Math.sign(face))
-    cloth.material.emissiveIntensity=.23*direct*light*Math.min(1,8*Math.abs(face))
+    cloth.material.emissiveIntensity=.6*direct*light*Math.min(1,8*Math.abs(face))
     const panel=sailLight(a,b,c)
     shadow.update(panel,sun,direct)
     return panel

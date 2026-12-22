@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {Fn,agxToneMapping,mix,pow,vec3} from 'three/tsl'
+import {Fn,agxToneMapping,mix,pow,uniform,vec3} from 'three/tsl'
 
 type Tone=ReturnType<typeof agxToneMapping>
 const filmic=Fn(([colour,exposure]:[Tone,Tone])=>{
@@ -8,6 +8,9 @@ const filmic=Fn(([colour,exposure]:[Tone,Tone])=>{
   const grey=print.dot(vec3(.2126,.7152,.0722))
   return mix(vec3(grey),print,1.26).clamp(0,1)
 })
+
+// Foam is drawn without shading. Its whiteness follows the hour.
+export const foamLight=uniform(new T.Color(1,1,1))
 
 // Image based light, camera response and the sun's shadow. The sky dome is
 // the only light source besides the sun, so gelcoat, steel, cloth and skin

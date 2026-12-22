@@ -1,10 +1,11 @@
 import type {sailLight} from './sail-light.ts'
+import {wearTexture} from './weather-wear.ts'
 import {gelcoat} from './gelcoat.ts'
 import * as T from 'three/webgpu'
 import {grainTexture} from './teak.ts'
 import {gripTexture} from './deck-grip.ts'
 import {Fn,attribute,cameraPosition,mix,float,fwidth,texture,output,positionLocal,positionWorld,positionViewDirection,
-  reflectVector,smoothstep,normalView,uniform,vec2,vec3,vec4} from 'three/tsl'
+  reflectVector,smoothstep,normalView,normalLocal,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {BoatId} from './fleet.ts'
 
 // Project a deformed panel's actual head, tack and clew towards the deck.
@@ -97,7 +98,26 @@ export function rigLight(){
       surface.metalnessNode=mix(float(base.metalness),float(0),ash.y)
     }
     if(wood)surface.roughnessNode=mix(float(base.roughness),float(.76),smoothstep(0,.01,wood.z))
-    if(grip)surface.roughnessNode=mix(float(base.roughness),float(.73),grip)
+    if(deck){
+      // Polyester is never optically flat: long waves in the mould bend the
+      // horizon, dust dulls the gloss and rain draws runs down the topsides.
+      const side=positionLocal.x.sign().mul(.37)
+      const flank=normalLocal.y.abs().oneMinus()
+      const flat=texture(wearTexture(),positionLocal.xz.mul(.71)).mul(flank.oneMinus())
+      const tall=texture(wearTexture(),vec2(positionLocal.z.mul(.83).add(side),positionLocal.y.mul(.31))).mul(flank)
+      const wear=flat.add(tall)
+      const paint=base.vertexColors?attribute('color','vec3'):vec3(base.color.r,base.color.g,base.color.b)
+      const soil=wear.b.sub(.42).max(0).mul(.55).add(tall.g.mul(.2)).add(wear.r.sub(.5).mul(.07))
+      const scum=smoothstep(.02,.3,positionLocal.y).oneMinus().mul(flank).mul(wear.r.add(.4)).mul(.34)
+      surface.vertexColors=false
+      surface.colorNode=vec4(paint.mul(mix(vec3(1),vec3(.62,.55,.42),soil.add(scum).clamp(0,.6))),1)
+      const gloss=float(id==='cat16'||id==='ilca'?.2:.15).add(wear.r.mul(.16)).add(soil.mul(.5))
+      surface.roughnessNode=gloss.max(float(base.roughness).sub(.27).max(0).add(.12))
+      const p=positionLocal.mul(vec3(3.1,4.3,2.2))
+      const fair=vec3(p.z.add(p.y).sin(),p.x.add(p.z.mul(1.7)).sin(),p.y.sub(p.z.mul(.6)).cos()).mul(.007)
+      surface.normalNode=normalView.add(fair).normalize()
+    }
+    if(grip)surface.roughnessNode=mix(surface.roughnessNode??float(base.roughness),float(.73),grip)
     if(acrylic){
       const rough=surface.roughnessNode??float(base.roughness)
       surface.roughnessNode=mix(rough,float(.133),acrylic)
