@@ -154,3 +154,9 @@ Los perfiles de carena, los cortes de vela y la distribución de herrajes se han
 - Ambas fotografías se han recortado, redimensionado y convertido a WebP. Cada adaptación mantiene la licencia indicada para su original.
 
 La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego obtenida en la [prueba de travesía](https://github.com/victor-cordoba/rias-sailing/actions/runs/51003795368). Los distintivos y el botón de la portada son SVG propios.
+
+## Identidad del capitán
+
+[Retrato vectorial](public/capitan.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Vigo](public/vigo.svg) se lee de izquierda a derecha en banderas del Código Internacional de Señales y en morse (`...- .. --. ---`). La animación afecta al texto de carga. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
+
+[Barlow Condensed ExtraBold](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) de The Barlow Project Authors. TTF original alojado en el juego, [SIL OFL 1.1](public/fonts/Barlow-OFL.txt). Se usa en los titulares de la portada y el arcade. Outfit sigue en los instrumentos.
