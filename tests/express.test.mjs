@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols} from '../src/express.ts'
+import {race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight} from '../src/express.ts'
+
+import * as T from 'three/webgpu'
+import {expressCraft,landingParty,deckCrane} from '../src/express-craft.ts'
+import {nightWater} from '../src/express-sea.ts'
 
 test('La clave requiere pausa y caduca al interrumpirla',()=>{
   const hit=sequence()
@@ -58,4 +62,58 @@ test('Los disparos conservan el punto de impacto y una avería grave termina la 
   assert.equal(s.phase,'finish')
   assert.equal(s.hull,0)
   assert.equal(s.cargo,2)
+})
+
+test('Los seis encuentros son continuos y el disparo nace en la posición de la patrullera',()=>{
+  for(let i=0;i<patrols.length;i++){
+    const d=patrols[i]-310
+    for(let a=d-500;a<=d+100;a+=2){
+      const p=cutter(i,a),next=cutter(i,a+2)
+      assert.ok(Number.isFinite(p.x+p.yaw+p.distance))
+      assert.ok(Math.hypot(next.x-p.x,next.distance-p.distance)<1)
+      assert.ok(Math.abs(p.x-canal(p.distance).x)<canal(p.distance).half-3)
+    }
+    const s={...race(),phase:'run',time:11,distance:d,patrol:i,speed:76,gate:1+Math.floor(d/600)}
+    s.x=canal(d).x
+    advance(s,1/60,0,false)
+    const p=cutter(i,s.distance)
+    assert.equal(s.launchX,p.x)
+    assert.equal(s.launchD,p.distance)
+    const target=s.aimX
+    for(let t=1/60;t<flight+.04;t+=1/60)advance(s,1/60,1,false)
+    assert.equal(s.aimX,target)
+    assert.equal(s.hits,0)
+    assert.equal(s.patrol,i+1)
+  }
+})
+
+test('Sin el tercer fardo la playa no da puntos y agotar el tiempo no permite continuar',()=>{
+  const s={...race(),phase:'run',cargo:2,distance:goal-2,x:pierX,patrol:6,gate:7}
+  advance(s,1/60,0,false)
+  assert.equal(s.phase,'finish')
+  assert.equal(points(s),0)
+  const late={...race(true),phase:'run',time:89.995,distance:4000,cargo:5,patrol:6,gate:7}
+  advance(late,1/60,1,true)
+  const x=late.x
+  advance(late,1/60,1,true)
+  assert.equal(x,late.x)
+  assert.equal(late.phase,'finish')
+  assert.equal(points(late),0)
+})
+
+test('Cascos distintos en dos lotes por vehículo y geometría válida de carga y entrega',()=>{
+  for(const make of [g=>expressCraft(g,false),g=>expressCraft(g,true),landingParty,deckCrane]){
+    const g=new T.Group()
+    make(g)
+    assert.ok(g.children.length>=1&&g.children.length<=2)
+    for(const mesh of g.children){
+      const geo=mesh.geometry
+      for(const attr of Object.values(geo.attributes))assert.ok(attr.array.every(Number.isFinite))
+      assert.ok(geo.index.array.every(i=>i<geo.attributes.position.count))
+      assert.ok(geo.index.count<220000)
+      geo.dispose()
+      mesh.material.dispose()
+    }
+  }
+  for(let z=0;z<goal;z+=7)assert.ok(Math.abs(nightWater(11,-z,15))<=.27)
 })

@@ -1,19 +1,44 @@
 import type {WebGPURenderer} from 'three/webgpu'
-import {advance,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,canal} from './express'
+import {advance,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
 import {expressView} from './express-view'
 import './express.css'
 
 // The engine runs only after an explicit tap. The boat itself is fictional.
-function engine(){
+function engine(jet:boolean){
   try{
     const ctx=new AudioContext(),voice=ctx.createOscillator(),level=ctx.createGain()
-    level.gain.value=0
-    voice.type='sawtooth'
-    const filter=ctx.createBiquadFilter()
+    const thrum=ctx.createOscillator(),undertone=ctx.createGain()
+    const siren=ctx.createOscillator(),warning=ctx.createGain()
+    const filter=ctx.createBiquadFilter(),mix=ctx.createGain()
+    mix.gain.value=.74
+    mix.connect(ctx.destination)
+    level.gain.value=warning.gain.value=0
+    voice.type='sawtooth';thrum.type='triangle';siren.type='sine'
     filter.frequency.value=320
-    voice.connect(filter).connect(level).connect(ctx.destination)
-    voice.start()
+    voice.connect(filter).connect(level).connect(mix)
+    undertone.gain.value=.68
+    thrum.connect(undertone).connect(level)
+    siren.connect(warning).connect(mix)
+    voice.start();thrum.start();siren.start()
+    const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.72),ctx.sampleRate)
+    const samples=noise.getChannelData(0)
+    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+    const wash=ctx.createBufferSource(),wind=ctx.createBiquadFilter(),foam=ctx.createGain()
+    wash.buffer=noise;wash.loop=true
+    wind.type='bandpass';wind.Q.value=.34;foam.gain.value=0
+    wash.connect(wind).connect(foam).connect(mix);wash.start()
     void ctx.resume().catch(()=>{})
+    function spray(delay:number,length:number,frequency:number,amplitude:number){
+      const source=ctx.createBufferSource(),crack=ctx.createBiquadFilter(),env=ctx.createGain()
+      const t=ctx.currentTime+delay
+      source.buffer=noise
+      crack.type='bandpass';crack.frequency.value=frequency;crack.Q.value=.57
+      source.connect(crack).connect(env).connect(mix)
+      env.gain.setValueAtTime(amplitude,t)
+      env.gain.exponentialRampToValueAtTime(.0001,t+length)
+      source.start(t,0,length)
+    }
+    let boom=false
     return {
       strike(hit:boolean){
         const t=ctx.currentTime,osc=ctx.createOscillator(),volume=ctx.createGain()
@@ -22,13 +47,23 @@ function engine(){
         osc.frequency.exponentialRampToValueAtTime(28,t+.22)
         volume.gain.setValueAtTime(hit?.21:.14,t)
         volume.gain.exponentialRampToValueAtTime(.0001,t+.34)
-        osc.connect(volume).connect(ctx.destination)
-        osc.start();osc.stop(t+.35)
+        osc.connect(volume).connect(mix)
+        osc.start(t);osc.stop(t+.35)
+        if(hit)spray(0,.39,960,.62)
+        else for(let i=0;i<3;i++)spray(.054*i,.136,1890,.51)
       },
-      update(speed:number,shock:boolean){
-        const t=ctx.currentTime
-        voice.frequency.setTargetAtTime(shock?34:47+speed*.43,t,.045)
-        level.gain.setTargetAtTime(shock?.16:speed?.045:0,t,.035)
+      update(speed:number,shock:boolean,threat=false){
+        const t=ctx.currentTime,rpm=(jet?75:44)+Math.min(speed,375)*(jet?.56:.39)
+        if(!boom&&shock)spray(0,.67,180,.83)
+        boom=shock
+        voice.frequency.setTargetAtTime(shock?34:rpm,t,.045)
+        filter.frequency.setTargetAtTime(295+speed*1.35,t,.12)
+        thrum.frequency.setTargetAtTime(rpm*.508,t,.071)
+        level.gain.setTargetAtTime(shock?.16:speed?.062:0,t,.035)
+        wind.frequency.setTargetAtTime(860+speed*2,t,.2)
+        foam.gain.setTargetAtTime(Math.min(.068,speed*.00043),t,.1)
+        warning.gain.setTargetAtTime(threat?.032:0,t,.07)
+        siren.frequency.setTargetAtTime(595+163*Math.sin(t*9.5),t,.045)
       },
       stop(){void ctx.close().catch(()=>{})}
     }
@@ -41,12 +76,13 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   gui.setAttribute('aria-label','Fariña Express')
   gui.innerHTML=`
     <button id="return-sail">Volver a vela</button>
+    <button id="express-pause" aria-label="Pausar la carrera" hidden>Ⅱ</button>
     <div id="express-title">
-      <strong>Fariña Express</strong>
+      <strong>Fariña <i>Express</i></strong>
       <div>00:00 · Ría ficticia de Augacero</div>
     </div>
     <div id="express-pick">
-      <p>Entrega 3 fardos en Praia do Rechupe antes de 90 s. Las puertas verdes reponen la carga.</p>
+      <p>Lleva 3 fardos a Praia do Rechupe en 90 s. Cruza las puertas verdes para reponerlos y esquiva a las patrullas.</p>
       <div><button id="launch">Planeadora ×6</button><button id="jet">Moto de agua</button></div>
       <button id="express-start">Arrancar</button>
       <button id="express-sound" aria-pressed="false">Motor en silencio</button>
@@ -56,12 +92,13 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     <div id="express-nav" hidden>
       <canvas width="184" height="248" aria-label="Ruta inventada desde mar abierto hasta la playa"></canvas>
       <b id="express-zone"></b><span id="integrity"></span>
+      <meter min="0" max="100" low="35" high="68" optimum="100" value="100" aria-label="Integridad del casco"></meter>
     </div>
     <div id="express-direction" hidden></div>
     <div id="express-controls" hidden>
       <button id="port" aria-label="Girar a la izquierda">‹</button>
       <button id="starboard" aria-label="Girar a la derecha">›</button>
-      <button id="turbo">Turbo</button>
+      <button id="turbo" aria-label="Mantén pulsado para activar el turbo">Turbo ››</button>
     </div>
     <div id="express-result" hidden><strong></strong><p></p><button id="again">Otra carrera</button></div>`
   document.body.append(gui)
@@ -82,13 +119,24 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     map.fillStyle='#88f4ca'
     for(let i=s.gate;i<=gates;i++)map.fillRect(x(gateX(i))-7,y(600*i)-2,14,5)
     map.fillStyle='#ffaf54';map.fillRect(x(pierX)-9,9,18,12)
+    for(let i=s.patrol;i<patrols.length;i++){
+      const boat=cutter(i,s.distance)
+      if(boat.distance<s.distance-85)continue
+      map.fillStyle=s.lock!==null&&i===s.patrol?'#ffffff':'#ff6158'
+      map.beginPath()
+      map.arc(x(boat.x),y(boat.distance),i===s.patrol?6:4,0,Math.PI*2)
+      map.fill()
+    }
+    const px=x(s.x),py=y(s.distance)
     map.fillStyle='#fff';map.beginPath()
-    map.arc(x(s.x),y(s.distance),6,0,Math.PI*2);map.fill()
+    map.moveTo(px,py-10);map.lineTo(px-7,py+7);map.lineTo(px,py+4);map.lineTo(px+7,py+7)
+    map.closePath();map.fill()
+    gui.querySelector('meter')!.value=s.hull
     el('express-zone').textContent=district(s.distance)
     el('integrity').textContent='Casco '+s.hull+' %'
   }
   const keys=new Set<string>()
-  let s=race(),motor:ReturnType<typeof engine>,sound=false,saved=false,closed=false
+  let s=race(),motor:ReturnType<typeof engine>,sound=false,saved=false,closed=false,paused=false
   function select(jet:boolean){
     s=race(jet)
     el('jet').setAttribute('aria-pressed',String(jet))
@@ -96,15 +144,27 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     el('express-pick').hidden=el('express-title').hidden=false
     el('express-result').hidden=el('express-score').hidden=el('express-direction').hidden=true
     el('briefing').hidden=el('express-nav').hidden=true
-    saved=false
+    saved=paused=false
+    el('express-pause').hidden=true
   }
   function release(){keys.clear();motor?.update(0,false)}
+  function pause(value:boolean){
+    release()
+    if(s.phase!=='run'&&s.phase!=='countdown')return
+    paused=value
+    el('express-pause').textContent=paused?'▶':'Ⅱ'
+    el('express-pause').setAttribute('aria-label',paused?'Continuar la carrera':'Pausar la carrera')
+    el('express-controls').hidden=paused
+    if(paused)el('express-direction').textContent='Carrera en pausa'
+  }
+  const suspend=()=>pause(true)
+  el('express-pause').onclick=()=>pause(!paused)
   function exit(){
     if(closed)return
     closed=true
     motor?.stop()
-    window.removeEventListener('blur',release)
-    document.removeEventListener('visibilitychange',release)
+    window.removeEventListener('blur',suspend)
+    document.removeEventListener('visibilitychange',suspend)
     gui.close();gui.remove();view.dispose()
     leave()
   }
@@ -121,7 +181,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   el('express-start').onclick=()=>{
     s.phase='loading'
     el('briefing').hidden=false
-    if(sound)motor=engine()
+    if(sound)motor=engine(s.jet)
     el('express-pick').hidden=el('express-title').hidden=true
     el('skip-scene').focus()
   }
@@ -135,16 +195,18 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   }
   gui.onkeydown=e=>{
     e.stopPropagation()
+    if(e.code==='KeyP'&&!e.repeat)pause(!paused)
     if(!el('express-controls').hidden&&['ArrowLeft','ArrowRight','Space'].includes(e.code)){
       e.preventDefault();keys.add(e.code)
     }
   }
   gui.onkeyup=e=>{e.stopPropagation();keys.delete(e.code)}
-  window.addEventListener('blur',release)
-  document.addEventListener('visibilitychange',release)
+  window.addEventListener('blur',suspend)
+  document.addEventListener('visibilitychange',suspend)
   select(false)
   gui.showModal()
   return (dt:number)=>{
+    if(paused){view.draw(s);return}
     const fired=s.lock!==null,hits=s.hits
     const steer=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
     while(dt>0){
@@ -164,12 +226,20 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     if(!el('briefing').hidden){
       el('briefing').hidden=true
       el('express-score').hidden=el('express-direction').hidden=el('express-controls').hidden=el('express-nav').hidden=false
+      el('express-pause').hidden=false
       el('turbo').focus()
     }
     if(!fired&&s.lock!==null)motor?.strike(false)
     if(s.hits>hits)motor?.strike(true)
     gui.classList.toggle('struck',s.rattle>0)
-    motor?.update(s.speed,s.shock>0)
+    motor?.update(s.speed,s.shock>0,s.phase==='run'&&patrols[s.patrol]-s.distance<662)
+    if(s.phase==='finish'){
+      el('express-pause').hidden=el('express-controls').hidden=el('express-nav').hidden=true
+      if(delivered(s)&&s.finish<1.2+.27*(s.cargo-1)){
+        el('express-direction').textContent='¡Descargando fardos!'
+        return
+      }
+    }
     if(s.phase==='finish'&&!saved){
       saved=true
       release()
@@ -189,15 +259,17 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
       result.querySelector('p')!.textContent=s.cargo+' de 6 fardos · '+s.time.toFixed(2)+' s'+record
       el('again').focus()
     }
-    if(s.phase==='select')return
+    if(s.phase==='select'||s.phase==='finish')return
     const beach=s.gate>gates,dx=(beach?pierX:gateX(s.gate))-s.x
     course()
     el('express-score').textContent=Math.max(0,90-s.time).toFixed(1)+' s · '+Math.round(s.speed*3.6)+' km/h · '+s.cargo+' fardos'
-    const arrow=Math.abs(dx)<(beach?11:13)?'↑':dx<0?'←':'→'
+    const arrow=Math.abs(dx)<=(beach?11:13)?'↑':dx<0?'←':'→'
     const objective=beach?'Praia do Rechupe':'Carga '+s.gate
     const threat=patrols[s.patrol]-s.distance<655
+    const metres=Math.ceil((beach?goal:s.gate*600)-s.distance)
+    const bearing=beach&&!metres?arrow+' Alinea con la playa':arrow+' '+objective+' · '+metres+' m'
     el('express-direction').textContent=s.phase==='countdown'?String(Math.ceil(s.delay)):
-      s.lock!==null?unit(s.patrol)+' · ¡Fuego!':s.shock>0?'¡MACH 1!':
-      s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+arrow+' '+objective+' · '+Math.ceil((beach?goal:s.gate*600)-s.distance)+' m'
+      s.lock!==null?unit(s.patrol)+' · ¡Fuego! '+(s.x>s.aimX?'→':'←'):s.shock>0?'¡MACH 1!':
+      s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+bearing
   }
 }

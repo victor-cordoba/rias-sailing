@@ -1,0 +1,120 @@
+import * as T from 'three/webgpu'
+import {canal,type Run} from './express.ts'
+
+// Concentrate the mesh on the hull and the two banks. Keep the phase in
+// world space when the camera moves, including in the loading cinematic.
+export function nightWater(x:number,z:number,t:number){
+  return .119*Math.sin(.28*x+.41*z-2*t)+.086*Math.sin(.64*x-.23*z+1.36*t)
+    +.041*Math.cos(1.45*x+.83*z-3*t)+.022*Math.sin(x*2.68-z*1.82+4*t)
+}
+export function nightSea(scene:T.Scene){
+  const nx=128,nz=126,grid=new T.PlaneGeometry(1,1,nx,nz).rotateX(-Math.PI/2)
+  const pos=grid.attributes.position,colors=new T.BufferAttribute(new Float32Array(3*pos.count),3)
+  const offsets=Float32Array.from({length:nx+1},(_,i)=>{
+    const q=(i-nx/2)/(nx/2)
+    return 19*q+44*q**3+437*q**9
+  })
+  const depths=Float32Array.from({length:nz+1},(_,i)=>{
+    const q=(i-90)/90
+    return 29*q+117*q**3+878*q**7
+  })
+  for(let row=0;row<=nz;row++)for(let i=0;i<=nx;i++)
+    pos.setXYZ(row*(nx+1)+i,offsets[i],0,depths[row])
+  grid.setAttribute('color',colors)
+  const material=new T.MeshPhongMaterial({vertexColors:true,specular:0x6a8494,shininess:91})
+  const surface=new T.Mesh(grid,material)
+  surface.frustumCulled=false
+  scene.add(surface)
+  const dome=new T.SphereGeometry(2100,40,24),sky=dome.attributes.position
+  const skyColors=new T.BufferAttribute(new Float32Array(sky.count*3),3)
+  const tint=new T.Color(),blue=new T.Color(0x0c2042),night=new T.Color(0x02071d)
+  for(let i=0;i<sky.count;i++){
+    const altitude=Math.max(0,sky.getY(i)/2100)
+    tint.setHex(0x77506a).lerp(blue,Math.min(1,altitude*8)).lerp(night,Math.min(1,altitude*1.9))
+    skyColors.setXYZ(i,tint.r,tint.g,tint.b)
+  }
+  dome.setAttribute('color',skyColors)
+  const skyMat=new T.MeshBasicMaterial({side:T.BackSide,fog:false,vertexColors:true,depthWrite:false})
+  const vault=new T.Mesh(dome,skyMat)
+  vault.renderOrder=-2
+  scene.add(vault)
+  // Wind tears the water into a broken reflection of the moon and lamps.
+  function draw(s:Run,t:number){
+    surface.position.set(s.x,0,-s.distance)
+    vault.position.copy(surface.position)
+    for(let row=0,k=0;row<=nz;row++){
+      const dz=depths[row],z=dz-s.distance,bank=canal(-z)
+      const lights=z<-982&&z>-3732
+      const lamp=Math.floor((-z-992)/16+.5)
+      const reach=Math.max(0,14-dz),moon=s.x-reach*.166
+      const power=1/(1+Math.max(0,reach-80)*.011)
+      for(let j=0;j<=nx;j++,k++){
+        const x=s.x+offsets[j],h=nightWater(x,z,t)
+        pos.setY(k,h)
+        const chop=Math.sin(.94*x+z*1.33+t*1.61)+Math.cos(3.57*x-.91*z-3.2*t)
+        const sparkle=Math.max(0,chop*.58+.28)
+        const path=(x-moon+chop*1.27)/(1+reach*.072)
+        const lunar=power*power*(.07+sparkle**5*.24)/(1+path*path)
+        const value=.83+h*.96+.119*chop
+        let r=.012*value+lunar*.59,g=.067*value+lunar*.81,b=.116*value+lunar*1.11
+        if(lights){
+          const gap=bank.half-Math.abs(x-bank.x),fade=Math.max(0,1-Math.abs(gap-3)*.052)
+          const channel=(lamp+(x>bank.x?10:0))%3
+          const stripe=fade*fade*(.031+.38*sparkle**3)
+          r+=stripe*(channel===1?.05:1)
+          g+=stripe*(channel===1?.87:channel===2?.39:.099)
+          b+=stripe*(channel===1?1:.1)
+        }
+        colors.setXYZ(k,r,g,b)
+      }
+    }
+    colors.needsUpdate=pos.needsUpdate=true
+    grid.computeVertexNormals()
+  }
+  return {draw,dispose(){
+    scene.remove(surface,vault)
+    for(const resource of [grid,material,dome,skyMat])resource.dispose()
+  }}
+}
+
+// Water thrown off the chines and the propellers. One instanced draw call,
+// with smaller airborne beads and a streak of aerated water astern.
+export function spray(scene:T.Scene){
+  const beads=new T.InstancedMesh(new T.IcosahedronGeometry(.5,0),
+    new T.MeshBasicMaterial({transparent:true,opacity:.74,depthWrite:false}),456)
+  beads.frustumCulled=false
+  scene.add(beads)
+  const pose=new T.Object3D(),paint=new T.Color(),white=new T.Color(0xd6f6f5),teal=new T.Color(0x2f8397)
+  const random=Float32Array.from({length:456*4},(_,i)=>{
+    const p=Math.sin(8.576*i+7.372)*27485.423
+    return p-Math.floor(p)
+  })
+  function draw(s:Run){
+    beads.visible=s.speed>2
+    if(!beads.visible)return
+    const scale=s.jet?.53:1,v=Math.min(1,s.speed/132),lift=Math.min(1,s.jump),t=s.time
+    const drift=s.steer*.328
+    for(let i=0;i<456;i++){
+      const k=i%2?1:-1,q=(random[i]+t*(.89+v*1.2+random[1368+i]*.44))%1
+      const fine=i<272,fan=random[456+i],size=(.33+.87*random[912+i])*scale
+      const tail=(fine?.6:4.8)*scale+q*(fine?9:27)*(.7+v*.3)
+      const radius=fine?scale*1.86+q*(1.3+5*fan)*v:scale*fan*1.79+q*(.57+fan*3.91)
+      const high=fine?(1-lift)*q*(1-q)*(.83+fan*6.2*v+s.landing*6):0
+      pose.position.set(s.x+k*radius-drift*tail,.072+high+.136*Math.sin(i+q*6),tail-s.distance)
+      if(fine)pose.scale.set(.123,.142,.289).multiplyScalar(size*(1-lift*.94))
+      else pose.scale.set(.47+.97*q,.195,1.13+3.3*q).multiplyScalar(size*(1-.79*q))
+      pose.rotation.set(fine?(q-.5)*1.37:0,k*(.092+fan*.19)-drift,.22*k)
+      pose.updateMatrix()
+      beads.setMatrixAt(i,pose.matrix)
+      beads.setColorAt(i,paint.copy(white).lerp(teal,(fine?.17:.44)*q+fan*.27))
+    }
+    beads.instanceMatrix.needsUpdate=true
+    beads.instanceColor!.needsUpdate=true
+  }
+  return {draw,dispose(){
+    scene.remove(beads)
+    beads.geometry.dispose()
+    beads.material.dispose()
+    beads.dispose()
+  }}
+}

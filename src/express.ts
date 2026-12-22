@@ -14,6 +14,14 @@ export function patrolX(index:number,d:number){
   const edge=canal(d)
   return edge.x+(index%2?1:-1)*(edge.half-6)
 }
+// Patrol boats close from ahead, then remain in the wake. Their position
+// is shared by the 3D model, the tactical display and the launch point.
+export function cutter(index:number,d:number){
+  const origin=patrols[index]-310
+  const distance=origin+39+clamp((origin-d)*.19,-86,128)
+  const x=patrolX(index,distance)
+  return {distance,x,yaw:Math.PI-Math.atan2(patrolX(index,distance-2)-x,2)}
+}
 export const unit=(i:number)=>i%2?'Guardia Civil':'Aduanas'
 export const district=(d:number)=>d<900?'Mar de Augacero':d<1950?'Rúa do Caldo':
   d<2900?'Canle da Sardiña':d<3750?'Peirao do Polbo':'Forno do Rechupe'
@@ -21,7 +29,7 @@ export const district=(d:number)=>d<900?'Mar de Augacero':d<1950?'Rúa do Caldo'
 type Phase='loading'|'select'|'countdown'|'run'|'finish'
 export const race=(jet=false)=>({
   jet,phase:'select' as Phase,time:0,delay:3,distance:0,speed:0,x:0,steer:0,
-  jump:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,
+  jump:0,landing:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,
   hull:100,kick:0,rattle:0,team:0,shot:0,burst:0,splashX:0,splashD:0,
   launchX:0,launchD:0,aimD:0,aimX:0,hit:false,
   patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
@@ -86,15 +94,19 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   const intercept=patrols[s.patrol]
   if(intercept!==undefined&&s.lock===null&&intercept-s.distance<310){
     s.team=s.patrol%2
-    s.launchD=s.distance+39
-    s.launchX=patrolX(s.patrol,s.launchD)
+    const boat=cutter(s.patrol,s.distance)
+    s.launchD=boat.distance
+    s.launchX=boat.x
     s.aimD=s.distance+s.speed*flight
     s.aimX=s.x
     s.lock=s.x
     s.shot=0
   }
+  const lastJump=s.jump
   const wave=Math.max(0,Math.sin(s.distance*Math.PI/270))
   s.jump=wave**2*s.speed/152
+  if(lastJump>.19&&s.jump<=.19)s.landing=.36
+  else s.landing=Math.max(0,s.landing-dt)
   if(s.lock!==null){
     s.shot+=dt
     if(s.shot+1e-8>=flight){
@@ -117,7 +129,8 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   }
   if((s.distance===goal&&Math.abs(s.x-pierX)<=11)||s.time>=90||!s.hull){
     s.phase='finish'
-    s.speed=s.steer=s.jump=s.shock=s.spill=0
+    s.speed=s.steer=s.jump=s.shock=s.spill=s.landing=0
+    s.lock=null
   }
 }
 

@@ -5,7 +5,7 @@ import {canal} from './express.ts'
 export function town(scene:T.Scene){
   const cube=new T.BoxGeometry()
   const walls=new T.InstancedMesh(cube,new T.MeshLambertMaterial(),6500)
-  const lights=new T.InstancedMesh(cube,new T.MeshBasicMaterial(),9500)
+  const lights=new T.InstancedMesh(cube,new T.MeshBasicMaterial(),6400)
   const pose=new T.Object3D(),paint=new T.Color()
   walls.count=lights.count=0
   function block(c:number,x:number,y:number,z:number,w:number,h:number,d:number,lit=false,roll=0){
@@ -46,11 +46,7 @@ export function town(scene:T.Scene){
       block(iron,bank+side*.6,4,z,.17,6,.17)
       block(gold,bank+side*.6,7,z,.65,.96,.65,true)
       block(accent,bank,1.2,z,.15,.18,14,true)
-      for(let k=0;k<7;k++){
-        const jitter=Math.sin(n*23+k*4.5)
-        block(k%3?accent:gold,bank-side*(1+.79*k),.06+.1*jitter,
-          z+2*jitter+k*.54,.49,.032,1.6-.16*k,true)
-      }
+
     }
     if(i%10===4){
       block(iron,x,13,z,half*2+10,.07,.07)
