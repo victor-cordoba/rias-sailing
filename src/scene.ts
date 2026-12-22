@@ -254,7 +254,6 @@ export async function makeScene(){
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
     const {mainsail,foresail,tiller,group}=setBoat(s,helm,load)
-    finishRig.attach(group,sky,s.boat)
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
@@ -268,6 +267,7 @@ export async function makeScene(){
     eyeY=dinghy?1.11:cruiser?2.54:2.1
     boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5,s.z)
     boat.rotation.set(Math.atan2(fore-aft,4*scale)+s.pitchHit,-h,roll-s.heel*rad+s.rollHit,'YXZ')
+    finishRig.attach(group,sky,s.boat,sun)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     const breeze=T.MathUtils.clamp(s.chop,0,1.5)

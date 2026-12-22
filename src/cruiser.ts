@@ -13,8 +13,10 @@ const caulk=0x49352a,teak=0xab7248,graphite=0x202c33,navy=0x203d50
 
 function surfaces(boat:T.Group){
   const xyz:number[]=[],rgb:number[]=[],indices:number[]=[],paint=new T.Color()
+  const pad=0xbecac8,grip:number[]=[]
   function vertex(x:number,y:number,z:number,color:number){
     xyz.push(x,y,z)
+    grip.push(color===pad?1:0)
     paint.setHex(color)
     rgb.push(paint.r,paint.g,paint.b)
   }
@@ -64,7 +66,7 @@ function surfaces(boat:T.Group){
       [w*.997,y-.116,0xeaf0ed],[w*.998,y-.107,navy],
       [w,y-.065,navy],[w,y-.056,ivory],[w,y-.024,ivory],
       [w*.997,y-.006,ivory],[w*.981,y,ivory],[w*.939,y,ivory],
-      [w*.936,y,0xbecac8],[w*.823,y,0xbecac8],[w*.819,y,ivory])
+      [w*.936,y,pad],[w*.823,y,pad],[w*.819,y,ivory])
     return shape
   })
 
@@ -106,6 +108,7 @@ function surfaces(boat:T.Group){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  geo.setAttribute('deckGrip',new T.Float32BufferAttribute(grip,1))
   geo.setIndex(indices)
   geo.computeVertexNormals()
   const shell=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.045}))

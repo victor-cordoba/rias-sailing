@@ -37,7 +37,9 @@ export function cord(color=0xffffff,repeats=3){
   const map=braid().clone()
   map.repeat.y=repeats
   map.needsUpdate=true
-  return new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:.00036,roughness:.69})
+  const mat=new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:.00036,roughness:.69})
+  mat.name='Trenza'
+  return mat
 }
 
 // Parallel transport around a drum preserves the lay through successive
@@ -82,6 +84,7 @@ export function lines(group:T.Group){
     geometry.setIndex(faces)
     const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({map:braid(),bumpMap:braid(),bumpScale:.00036,vertexColors:true,roughness:.69}))
     mesh.name='Cabos de labor'
+    mesh.material.name='Trenza'
     group.add(mesh)
   }
   return {run,finish}
@@ -107,7 +110,7 @@ export function fairlead(metal:Parts,[x,y,z]:Point,floor:number){
 // Bottom of the drum at y. Feed tangentially, follow the barrel upwards,
 // then strip the tail through the jaws. Keep the socket open for a handle.
 export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],color:number,turns:number){
-  const [x,y,z]=centre,entry=feed[feed.length-1],radius=r+.006
+  const [x,y,z]=centre,entry=feed[feed.length-1],radius=r+.00645
   const dx=entry[0]-x,dz=entry[2]-z,full=2*Math.PI
   const start=Math.atan2(dz,dx)+Math.acos(radius/Math.hypot(dx,dz))
   const sweep=full*turns+((-start+9*full)%full)
@@ -115,9 +118,12 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   const level=y+(turns===3?.116:.122)
   for(let i=0;i<=count;i++){
     const a=start+sweep*i/count,turn=sweep*i/(count*full)
-    const lift=T.MathUtils.smoothstep((i-count)/count,-.16,0)
-    const h=y+.009+turn*.013
-    const w=radius+.009*lift
+    // Allow for the sagitta of an inscribed 0.2 rad cord segment. Lead
+    // the final turn outside the jaw before lifting it into the groove.
+    const u=1-sweep*(1-i/count)/2.68
+    const lift=T.MathUtils.smoothstep(u,.19,.76)
+    const h=y+.011+turn*.013
+    const w=radius+.029*T.MathUtils.smoothstep(u,.04,.37)-.020*T.MathUtils.smoothstep(u,.79,1)
     feed.push([x+w*Math.cos(a),h+(level-.009-h)*lift,z+w*Math.sin(a)])
   }
   const side=Math.sign(x)
@@ -154,8 +160,9 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
     const u=x+(r+.003)*Math.cos(a),v=z+(r+.003)*Math.sin(a)
     metal.rod([u,level-.017,v],[u,level-.002,v],.0027,alloy)
   }
-  metal.rod([x-lip,y+.012,z],[x-lip,level+.017,z],.008,alloy)
-  metal.rod([x-lip,level+.017,z],[x-.037,level+.017,z+.008],.009,steel)
+  const arm=x-lip-.004
+  metal.rod([arm,y-.001,z],[arm,level+.017,z],.008,alloy)
+  metal.rod([arm,level+.017,z],[x-.037,level+.017,z+.008],.009,steel)
   for(let i=0;i<8;i++){
     const a=i*full/8
     metal.disc(x+.034*Math.cos(a),level+.016,z+.034*Math.sin(a),.0028,.0013,alloy)

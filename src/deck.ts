@@ -10,6 +10,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
   const positions:number[]=[],normals:number[]=[],colors:number[]=[],indices:number[]=[]
   const pose=new T.Object3D(),v=new T.Vector3(),normal=new T.Matrix3()
   const up=new T.Vector3(0,1,0),tint=new T.Color()
+  const nonSlip:number[]=[]
   const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,12)
   const round=new T.CylinderGeometry(1,1,1,32)
   const fittings=new Map<string,T.LatheGeometry>()
@@ -42,7 +43,8 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     const index=shape.index!
     for(let i=0;i<index.count;i++)indices.push(offset+index.getX(i))
   }
-  function box(x:number,y:number,z:number,w:number,h:number,d:number,color:number){
+  function box(x:number,y:number,z:number,w:number,h:number,d:number,color:number,grip=false){
+    if(grip)nonSlip.push(positions.length/3)
     pose.position.set(x,y,z)
     pose.scale.set(w,h,d)
     pose.quaternion.identity()
@@ -84,6 +86,13 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     const geometry=new T.BufferGeometry()
     for(const [key,data] of [['position',positions],['normal',normals],['color',colors]] as const){
       geometry.setAttribute(key,new T.Float32BufferAttribute(data,3))
+    }
+    if(nonSlip.length){
+      const grip=new Float32Array(positions.length/3)
+      for(const first of nonSlip){
+        for(let i=0;i<cube.attributes.position.count;i++)if(cube.attributes.normal.getY(i)>.9)grip[first+i]=1
+      }
+      geometry.setAttribute('deckGrip',new T.BufferAttribute(grip,1))
     }
     geometry.setIndex(indices)
     const material=new T.MeshStandardMaterial({vertexColors:true,metalness,roughness})
@@ -172,13 +181,13 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   // Caseta baja, tambucho corredero y escotilla de proa bajo la línea de visión.
   deck.box(0,.81,-.72,1.25,.30,1.63,ivory)
   deck.box(0,.991,-.72,1.32,.073,1.69,ivory)
-  deck.box(0,1.031,-.72,1.24,.01,1.59,grip)
+  deck.box(0,1.031,-.72,1.24,.01,1.59,grip,true)
   deck.box(0,.82,.101,.70,.30,.026,rubber)
   deck.box(0,.844,.119,.60,.23,.018,glass)
   deck.box(0,1.05,-.13,.74,.044,.56,alloy)
   deck.box(0,1.077,-.13,.69,.018,.52,glass)
   deck.box(0,1.064,.135,.76,.046,.044,teak)
-  deck.box(0,.67,-2.08,.69,.025,.82,grip)
+  deck.box(0,.67,-2.08,.69,.025,.82,grip,true)
   metal.box(0,.702,-2.08,.56,.045,.64,alloy)
   deck.box(0,.73,-2.08,.49,.016,.57,glass)
   metal.disc(0,1.036,-.65,.127,.042,alloy)
@@ -186,7 +195,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
 
   for(const side of [-1,1]){
     deck.box(side*.775,.706,1.29,.306,.093,2.4,ivory)
-    deck.box(side*.775,.757,1.29,.246,.016,2.31,grip)
+    deck.box(side*.775,.757,1.29,.246,.016,2.31,grip,true)
     deck.box(side*.629,.868,-.74,.015,.10,1.19,glass)
     deck.box(side*.334,.852,.125,.038,.26,.043,teak)
     for(const z of [-1.36,-.81,-.26]){
@@ -274,7 +283,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
       for(const d of [-.055,.055])metal.disc(x,sheer+.03,z+d,.022,.055,inox)
       metal.rod([x,sheer+.088,z-.145],[x,sheer+.088,z+.145],.018,inox)
     }
-    deck.box(side*.69,.702,3.33,.42,.025,.79,grip)
+    deck.box(side*.69,.702,3.33,.42,.025,.79,grip,true)
     metal.box(side*.7,.49,4.006,.183,.13,.034,alloy)
     deck.box(side*.7,.491,4.024,.141,.088,.014,rubber)
     // Fairleads at the rear corners and the low backstay chainplate.

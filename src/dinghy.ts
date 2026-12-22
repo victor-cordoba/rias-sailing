@@ -9,7 +9,7 @@ type Point = [number,number,number]
 // illustrative, not measured class lines. Bow at -Z, bare hull 4.23 x 1.37.
 function shell(){
   const pos:number[]=[],rgb:number[]=[],faces:number[]=[]
-  const color=new T.Color()
+  const color=new T.Color(),grip:number[]=[]
   const gel=0xf6f4e9,spray=0xdce8e7,teal=0x087b87,deep=0x144156
   const nonslip=0xa7c3c3,inside=0xd3e0db,foot=0x87a7aa
   const end=2.115
@@ -50,6 +50,7 @@ function shell(){
   function vertex(p:Point,s:number,tint:number){
     pos.push(s*p[0],p[1],p[2])
     color.setHex(tint)
+    grip.push(tint===nonslip||tint===foot?1:0)
     rgb.push(color.r,color.g,color.b)
     return pos.length/3-1
   }
@@ -88,6 +89,7 @@ function shell(){
   const shape=new T.BufferGeometry()
   shape.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   shape.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  shape.setAttribute('deckGrip',new T.Float32BufferAttribute(grip,1))
   shape.setIndex(faces)
   shape.computeVertexNormals()
   return new T.Mesh(shape,new T.MeshStandardMaterial({vertexColors:true,roughness:.36}))

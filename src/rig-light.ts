@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {Fn,attribute,mix,output,positionLocal,positionWorld,positionViewDirection,
+import {gripTexture} from './deck-grip.ts'
+import {Fn,attribute,mix,float,texture,output,positionLocal,positionWorld,positionViewDirection,
   reflectVector,smoothstep,normalView,uniform,vec3,vec4} from 'three/tsl'
 import type {BoatId} from './fleet.ts'
 
@@ -49,15 +50,26 @@ function contact(id:BoatId){
 export function rigLight(){
   const sky=uniform(new T.Vector3()),seen=new WeakSet<T.Group>()
   const main=projectedShade(),jib=projectedShade()
+  const azimuth=uniform(new T.Vector3(1,0,0)),incident=uniform(new T.Vector3())
   function finish(mesh:T.Mesh,base:T.MeshStandardMaterial,id:BoatId,deck:boolean){
     const metal=base.metalness>=.24
     const surface=new T.MeshStandardNodeMaterial({vertexColors:base.vertexColors,side:base.side,
       roughness:base.roughness,metalness:base.metalness,map:base.map,
       color:base.color,bumpMap:base.bumpMap,bumpScale:base.bumpScale})
+    const grip=mesh.geometry.hasAttribute('deckGrip')?attribute('deckGrip','float'):undefined
+    if(grip)surface.roughnessNode=mix(float(base.roughness),float(.73),grip)
+    surface.name=base.name
     surface.outputNode=Fn(()=>{
       const occlusion=main.shade().max(jib.shade()).mul(.35)
       const lit=output.rgb.mul(occlusion.oneMinus()).toVar()
       if(deck)lit.mulAssign(contact(id).mul(.33).oneMinus())
+      if(grip){
+        // 125 mm per tile, sixteen embossed diamonds along each axis.
+        // Local X/Z prevents the mould from sliding when the hull rolls.
+        const pad=texture(gripTexture(),positionLocal.xz.mul(8))
+        const relief=pad.rg.sub(.5).dot(incident.xz).mul(.36)
+        lit.mulAssign(relief.add(pad.b.sub(.6).mul(.15)).mul(grip).add(1))
+      }
       if(!metal&&base.roughness>.42)return vec4(lit,output.a)
       const view=positionViewDirection.dot(normalView).abs().min(1)
       const edge=view.oneMinus().pow(4)
@@ -66,12 +78,23 @@ export function rigLight(){
       const high=smoothstep(.09,.92,h)
       const upper=sky.mul(mix(vec3(1.47,1.34,1.16),vec3(.46,.65,.85),high))
       const lower=mix(vec3(.242,.24,.208),vec3(.017,.068,.082),smoothstep(-.67,-.15,h))
-      const reflected=mix(lower,upper,horizon)
+      let reflected=mix(lower,upper,horizon)
+      if(metal){
+        // On a vertical drum height alone is constant around the axis.
+        // Broad dark sectors and a narrow skylight move with the eye.
+        const a=reflectVector.dot(azimuth).abs()
+        const b=reflectVector.x.mul(azimuth.z).sub(reflectVector.z.mul(azimuth.x)).abs()
+        const band=smoothstep(.018,.165,a).oneMinus()
+        const shade=smoothstep(.04,.38,b).mul(.64).add(.36)
+        const turned=reflected.mul(shade).add(sky.mul(band).mul(.82))
+        reflected=mix(reflected,turned,smoothstep(.72,.98,h.abs()).oneMinus())
+      }
       // Keep rubber dark without switching off the sky in shaded steel.
       const sheen=metal?edge.mul(.29).add(.41):edge.mul(.17).add(.021)
       const strength=metal?smoothstep(.04,.42,attribute('color','vec3').dot(vec3(.2126,.7152,.0722))).mul(.92).add(.08):
         lit.mul(2.4).add(.08).min(vec3(1,1,1))
-      const rgb=lit.add(reflected.mul(sheen).mul(strength))
+      const clear=grip?grip.mul(.82).oneMinus():1
+      const rgb=lit.add(reflected.mul(sheen).mul(strength).mul(clear))
       const peak=rgb.r.max(rgb.g).max(rgb.b).max(.0001)
       const over=peak.sub(.72).max(0)
       const capped=peak.min(.72).add(over.mul(.28).div(over.add(.28)))
@@ -80,7 +103,11 @@ export function rigLight(){
     mesh.material=surface
     base.dispose()
   }
-  function attach(group:T.Group,colour:T.Color,id:BoatId){
+  const inverse=new T.Quaternion()
+  function attach(group:T.Group,colour:T.Color,id:BoatId,sun:T.Vector3){
+    azimuth.value.set(sun.x,0,sun.z).normalize()
+    inverse.copy(group.parent?.quaternion??group.quaternion).invert()
+    incident.value.copy(sun).applyQuaternion(inverse)
     sky.value.set(colour.r,colour.g,colour.b)
     main.clear();jib.clear()
     if(seen.has(group))return
@@ -90,7 +117,7 @@ export function rigLight(){
       const mat=mesh.material
       const deck=mesh.parent===group&&mat.vertexColors&&!mat.map&&mat.metalness<.24
       const teak=mesh.parent===group&&!mat.vertexColors&&mat.map&&mat.bumpMap===mat.map
-      if(deck||teak||mat.vertexColors&&!mat.map&&(mat.metalness>=.24||mat.roughness<=.36))
+      if(deck||teak||mat.name==='Trenza'||mat.vertexColors&&!mat.map&&(mat.metalness>=.24||mat.roughness<=.36))
         finish(mesh,mat,id,deck)
     })
   }

@@ -4,6 +4,9 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- Winches con guía de salida y tres o cuatro vueltas de escota ajustadas al tambor. El acero recoge bandas de luz al rodearlo. Relieve de rombos limitado a las superficies antideslizantes de las tres cubiertas.
+- El agua blanca vuelve entre las grietas del granito. Las crestas dejan una película de burbujas que se rompe al retroceder.
+
 - El frente marítimo de Vigo toma la dirección de 27 tramos de calle trazados en PNOA. La pasarela de A Laxe llega a la ladera entre los nuevos edificios, con bajos, galerías y cubiertas a distintas alturas.
 
 ## 0.10.0 · Maniobras, cubierta y noche de Augacero

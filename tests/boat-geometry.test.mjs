@@ -118,3 +118,37 @@ test('Oceanis · las seis drizas llegan desde sus poleas altas hasta la base del
     }
   }
 })
+
+import {hullGeometry} from '../src/hull.ts'
+import {gripTexture} from '../src/deck-grip.ts'
+
+test('Antideslizante de los tres veleros · contorno separado del gelcoat y relieve compartido',()=>{
+  const map=gripTexture()
+  assert.equal(gripTexture(),map)
+  assert.equal(map.wrapS,T.RepeatWrapping)
+  assert.equal(map.wrapT,T.RepeatWrapping)
+  assert.equal(map.minFilter,T.LinearMipmapLinearFilter)
+  assert.equal(map.generateMipmaps,true)
+  assert.equal(map.colorSpace,T.NoColorSpace)
+  const pixels=map.image.data
+  let mean=0
+  for(let k=0;k<pixels.length;k+=4){
+    mean+=pixels[k]-128
+    const next=(k+8*map.image.width*4)%pixels.length
+    assert.equal(pixels[k+2],pixels[next+2])
+  }
+  assert.ok(Math.abs(mean)<100)
+  const fixed=[hullGeometry(),...boats.map(model=>assemble(model).boat.children.find(m=>m.geometry?.hasAttribute('deckGrip')).geometry)]
+  for(const geometry of fixed){
+    const {deckGrip,position}=geometry.attributes
+    assert.equal(deckGrip.count,position.count)
+    let smooth=0,rough=0
+    for(let i=0;i<deckGrip.count;i++){
+      if(!deckGrip.getX(i)){smooth++;continue}
+      assert.equal(deckGrip.getX(i),1)
+      assert.ok(position.getY(i)>0)
+      rough++
+    }
+    assert.ok(rough>=100&&smooth>rough)
+  }
+})

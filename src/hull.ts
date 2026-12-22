@@ -74,12 +74,14 @@ export function hullGeometry(){
   }
   // Flat centre under the cockpit joinery, recessed non-slip and bright
   // margin on the side decks. Separate normals at the hull/deck joint.
-  const start=pos.length/3
+  const start=pos.length/3,nonSlip:number[]=[]
   for(let i=0;i<=steps;i++){
     const z=-4+8*i/steps,{beam,sheer}=station(z)
     for(const f of [1,.94,.93,.83,.82,.56,0,-.56,-.82,-.83,-.93,-.94,-1]){
       const q=Math.abs(f)
-      point(f*beam*.985,sheer,z,q===.93||q===.83?0xb8c4c1:ivory,
+      const pad=q===.93||q===.83
+      if(pad)nonSlip.push(pos.length/3)
+      point(f*beam*.985,sheer,z,pad?0xb8c4c1:ivory,
         q<.82&&z> -1.65&&z<2.85?.77:1)
     }
   }
@@ -101,6 +103,9 @@ export function hullGeometry(){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  const grip=new Float32Array(pos.length/3)
+  for(const i of nonSlip)grip[i]=1
+  geo.setAttribute('deckGrip',new T.BufferAttribute(grip,1))
   geo.setIndex(idx)
   geo.computeVertexNormals()
   return geo

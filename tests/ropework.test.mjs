@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {cuts,headsailAngle} from '../src/player-boat.ts'
 import {shapeCloth,sailColumns,sailRows} from '../src/cloth-shape.ts'
-import {headsailSheets,sheetLead,braid} from '../src/ropework.ts'
+import {headsailSheets,sheetLead,braid,winch} from '../src/ropework.ts'
 
 test('La funda trenzada repite en las dos direcciones y comparte textura',()=>{
   const map=braid()
@@ -45,5 +45,39 @@ for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el pu�
         if(v.z>(cruiser?-3.38:-1.565))assert.ok(v.y>(cruiser?1.654:1.041),'intersección con caseta')
       }
     }
+  }
+})
+
+test('Winches · el cabo de 12 mm libra el tambor, los dos labios, los rodillos y el brazo',()=>{
+  for(const side of [-1,1])for(const [origin,r,entry,turns] of [
+    [[side*.779,.829,.26],.067,[side*.694,1.074,.012],3],
+    [[side*1.345,1.827,2.97],.073,[side*1.484,1.821,1.992],4],
+    [[side*.596,1.735,.87],.073,[side*.646,1.696,.392],4]
+  ]){
+    const [x,y,z]=origin
+    const cylinders=[[x,y,z,r,turns===3?.116:.122]]
+    const metal={
+      box(){},
+      disc:(u,v,w,radius,h)=>cylinders.push([u,v,w,radius,h]),
+      rod:([a,b,c],[d,e,f],radius)=>{
+        if(a===d&&c===f)cylinders.push([a,b,c,radius,e-b])
+      }
+    }
+    let points
+    winch(metal,{run:curve=>{points=curve}},origin,r,[entry],0xffffff,turns)
+    const end=points.findIndex((p,i)=>i>40&&Math.abs(p[2]-z)<1e-8)
+    assert.ok(end>90)
+    const gap=Array(cylinders.length).fill(Infinity)
+    for(let i=0;i<end+3;i++)for(let n=0;n<=24;n++){
+      // Inspect chords between the samples, where a straight segment
+      // inscribed in a circular helix gets closest to the barrel.
+      const [u,v,w]=points[i].map((a,j)=>a+(points[i+1][j]-a)*n/24)
+      for(const [j,[cx,cy,cz,radius,h]] of cylinders.entries()){
+        const outward=Math.max(0,Math.hypot(u-cx,w-cz)-radius)
+        gap[j]=Math.min(gap[j],Math.hypot(outward,Math.max(cy-v,v-cy-h,0))-.006)
+      }
+    }
+    assert.ok(Math.min(...gap)>0,'Contacto en '+origin+' '+Math.min(...gap))
+    assert.ok(gap[1]>.0009&&gap[2]>.0009)
   }
 })
