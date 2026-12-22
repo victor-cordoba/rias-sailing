@@ -2,6 +2,13 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.7.0 · Rumbo a San Simón
+
+- Nuevo paseo desde Vigo por el vano de Rande. Enlaza la llegada de Cangas con San Simón, Rodas y el regreso a Vigo. Cada enlace muestra el nuevo viento y conserva la posición, el tiempo y la derrota.
+- Pórticos de ampliación con dintel curvo, tirantes exteriores claros y anclajes. Dos referencias de prismáticos y una vista de las naves de Domaio con cubiertas, paneles y luminarias.
+- Las copas del paseo y A Laxe dejan pasar la luz entre las ramas.
+- Pruebas de paso entre pilonos en ambos sentidos, continuidad entre escalas y gobierno tras soltar el piloto.
+
 ## 0.6.3 · Paseo del Náutico
 
 - Desde Marina se puede localizar el paseo con prismáticos. El nuevo cantil de poniente aparece en la carta y detiene el casco. Sillares con juntas y manchas, bancos, farolas y árboles.

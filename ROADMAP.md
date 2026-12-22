@@ -13,7 +13,7 @@ Paseo simplificará el gobierno y automatizará el trimado. Escuela conservará 
 
 ## 2 · Ría continua
 
-La ruta ensayada en 0.5.4 une San Simón, el vano de Rande, Vigo, Rodas y la cara atlántica a través del Freu da Porta. Repetir en sentido inverso con viento favorable, luego entrenar bordadas en condiciones desfavorables. Mantener los criterios de aceptación para el resto de la costa.
+La ruta ensayada en 0.5.4 une San Simón, el vano de Rande, Vigo, Rodas y la cara atlántica a través del Freu da Porta. La 0.7.0 añade la entrada de Vigo a San Simón y el regreso Rodas → Vigo con viento de 165°. Comprobar el circuito completo con mar y viento variables, luego entrenar bordadas en condiciones desfavorables. Mantener los criterios de aceptación para el resto de la costa.
 
 - Ampliar detalle de Bouzas, Alcabre, Samil, Toralla, Canido, Coruxo, Panxón, Praia América, Monteferro, Baiona, Cabo Home y Costa da Vela. Después ensenada e isla de San Simón, Redondela y Arcade. Aldán quedará para una ampliación.
 - Detallar Monteagudo, Illa do Faro, San Martiño, Rodas y Lago dos Nenos. Diferenciar faros, acantilados, vegetación y playas, caras atlántica y protegida. Variar la absorción según fondo y profundidad documentados.

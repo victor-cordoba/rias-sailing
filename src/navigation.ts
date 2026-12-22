@@ -6,6 +6,11 @@ type Sounding=(x:number,z:number)=>number
 // Bearings describe what the camera initially looks at, independently of heading.
 // Offshore starts in the local metre grid. Keep the school at the original origin.
 export const rande={x:5558.26,z:-4933.49,bearing:185.32}
+export const halfSpan=200
+export function pylon(side:-1|1){
+  const angle=rande.bearing*rad
+  return {x:rande.x+side*halfSpan*Math.sin(angle),z:rande.z-side*halfSpan*Math.cos(angle)}
+}
 export const starts=[
   {name:'Vigo · Náutico',x:150,z:-60,look:151},
   {name:'Cangas',x:-4544,z:-1450,look:352},

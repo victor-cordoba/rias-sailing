@@ -7,11 +7,12 @@ import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
 import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
+import {apronPoint} from '../../src/domaio.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
-import {contact,starts} from '../../src/navigation.ts'
-import {atlantic,beyondRodas,homeward,beyondFaro,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
+import {contact,starts,nearbyObstacles} from '../../src/navigation.ts'
+import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,atlantic,beyondRodas,homeward,beyondFaro,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
@@ -117,9 +118,10 @@ function sampleLine(points,test){
   }
 }
 const assertProtected=p=>{
-  assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco al entrar en Vigo')
+  assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Falta contacto en '+[p.x,p.z])
   wallChecks++
 }
+sampleLine([apronPoint(-77,0),apronPoint(77,0),apronPoint(77,18)],assertProtected)
 sampleLine([promenade.start,promenade.end],assertProtected)
 sampleLine(innerArm,assertProtected)
 sampleLine([outerArm,{x:outerArm.endX,z:outerArm.endZ}],assertProtected)
@@ -354,6 +356,50 @@ console.log('Pilotaje automático a 60 Hz ·',ticks,'pasos ·',(travelled/1852).
   'millas ·',mobile.length,'discos móviles · sin contactos')
 console.log('Ensayo de física del juego, sin jugador, renderizado, validación de gálibo ni batimetría.')
 
+// From both Vigo departure states, traverse the bridge twice without
+// resetting the clock, the hull or the moving ferry on arrival in San Simón.
+function roundTrip(s,originName){
+  const nearby=nearbyObstacles(withTraffic,portObstacles.length)
+  const origin={...s}
+  let guide=originName?beyondVigo(s):createGuide(inlet)
+  assert.deepEqual(s,origin)
+  const c={...defaults(),...guide.tour.wind}
+  let n=0,total=0,passes=0
+  for(const direction of [-1,1]){
+    if(direction===1){
+      const arrival={...s}
+      guide=beyondSimon(s)
+      Object.assign(c,guide.tour.wind)
+      assert.deepEqual(s,arrival)
+    }
+    let passed=false
+    while(!guide.done){
+      guide.steer(s,c)
+      advance(s,c,1/60)
+      n++
+      ferry(s.time,false)
+      total+=s.speed/60
+      const issue=contact(s,height,nearby(s))
+      if(issue||n>700000)assert.fail((issue||'Demora')+' hacia '+guide.target.name+' en '+[s.x,s.z,s.time])
+      if(!passed&&Math.hypot(s.x-center.x,s.z-center.z)<100){
+        bridge.worldToLocal(local.set(s.x,0,s.z))
+        if(local.z*direction>=0){
+          assert.ok(Math.abs(local.x)<20,'Fuera del centro de Rande')
+          passed=true
+          passes++
+        }
+      }
+      guide.check(s)
+    }
+    assert.ok(passed)
+  }
+  assert.equal(passes,2)
+  assert.equal(beyondRodas(s).tour,atlantic)
+  assert.ok(Math.abs(s.time-origin.time-n/60)<.00001)
+  console.log('Rande en ambos sentidos',originName||'desde Vigo',n,'pasos',(total/1852).toFixed(3),'M hasta Rodas')
+}
+roundTrip({...start(),x:inlet.start.x,z:inlet.start.z},false)
+
 // From the club to the Cangas seawall and back. Do not reset heading,
 // speed, ferry time or position at the intermediate stop.
 {
@@ -381,7 +427,33 @@ console.log('Ensayo de física del juego, sin jugador, renderizado, validación 
   assert.equal(stops,1)
   assert.ok(total/1852>5&&total/1852<6)
   console.log('Cangas ida y vuelta ·',n,'pasos',total/1852,'M · distancia mínima al centro de un disco del ferri',closest)
+  roundTrip(s,'tras Cangas')
 }
+
+// Return over the same water with a different wind. Check the last
+// metres through Vigo with traffic before resuming towards the bridge.
+function eastbound(s,label,direct=false){
+  const before={...s},g=direct?createGuide(toVigo):returnToVigo(s)
+  assert.deepEqual(s,before)
+  const nearby=nearbyObstacles(withTraffic,portObstacles.length)
+  const c={...defaults(),...g.tour.wind}
+  let n=0,total=0
+  while(!g.done){
+    g.steer(s,c)
+    advance(s,c,1/60)
+    ferry(s.time,false)
+    const issue=contact(s,height,nearby(s))
+    if(issue||++n>320000)assert.fail((issue||'Demora')+' volviendo a Vigo '+label+' en '+[s.x,s.z,s.time])
+    total+=s.speed/60
+    g.check(s)
+  }
+  assert.equal(beyondVigo(s).tour,inlet)
+  assert.ok(total/1852>7.7&&total/1852<7.9)
+  console.log('Rodas a Vigo',label,n,'pasos',(total/1852).toFixed(3),'M')
+  return s
+}
+eastbound({...start(),x:toVigo.start.x,z:toVigo.start.z},'directo',true)
+roundTrip(eastbound({...boat},'desde San Simón'),'tras Rodas')
 
 // Both ways to start the Freu extension run the same 60 Hz controls.
 function throughFreu(s,tour,connect,label){
@@ -411,6 +483,7 @@ for(const connected of [true,false]){
   const west=throughFreu(s,atlantic,connected?beyondRodas:null,connected?'desde San Simón':'desde Rodas')
   const east=throughFreu(s,homeward,beyondFaro,'vuelta a Rodas')
   assert.equal(beyondRodas(s).tour,atlantic)
+  eastbound({...s},connected?'tras el circuito completo':'tras el Freu')
   console.log('Freu ida y vuelta · M acumuladas',(west+east+(connected?travelled:0))/1852)
 }
 throughFreu({...start(),x:homeward.start.x,z:homeward.start.z},homeward,null,'salida directa del faro')

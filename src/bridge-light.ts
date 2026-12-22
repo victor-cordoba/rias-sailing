@@ -1,5 +1,5 @@
 import {roadDistance} from './approach.ts'
-import {rande} from './navigation.ts'
+import {rande,halfSpan} from './navigation.ts'
 import {rad} from './sim.ts'
 
 type Ray={x:number,y:number,z:number}
@@ -25,7 +25,7 @@ function coverage(x:number,z:number,dx:number,dy:number,dz:number,level:number){
   // Test both gate posts on the same side of the channel. A ray toward
   // the other tower is evaluated too when it would cross the centre.
   for(let i=-1;i<=1;i+=2){
-    const px=x-i*200
+    const px=x-i*halfSpan
     if(Math.abs(px)>7&&px*dx>0)continue
     for(let j=-1;j<=1;j+=2){
       const pz=z-j*11.8

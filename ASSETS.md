@@ -84,3 +84,9 @@ El brazo interior, su escalera, los nuevos paños acristalados y las letras del 
 ### 0.6.3 · Sillería y rótulo
 
 [Detalle de muelle](src/quay-detail.ts). Textura determinista original de 384 × 160 RGBA con mipmaps, compartida entre Trasatlánticos, paseo y diques del club. Letras VIGO mediante cuatro contornos propios extruidos y un hueco. Sin fuentes ni imágenes de terceros nuevas. La fotografía de A Laxe solo sirve para comparar.
+
+### 0.7.0 · Rande y Domaio
+
+Perfil de dintel extruido con curva cuadrática e instancias compartidas entre torres. Manguitos y juntas mediante geometría propia. Naves, luminarias y puertas de Domaio con los materiales del puerto. La [fotografía de contraste](https://commons.wikimedia.org/?curid=156108808) se consulta en origen y queda fuera de los recursos del juego.
+
+En el paseo del Náutico y A Laxe se sustituyen las esferas por tres planos cruzados por árbol, ramas y un recorte original RGBA de 192 × 192 con mipmaps generado en memoria. Sin recursos de red añadidos.

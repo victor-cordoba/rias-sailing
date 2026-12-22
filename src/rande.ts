@@ -1,12 +1,12 @@
 import * as T from 'three/webgpu'
 import {approach} from './approach.ts'
-import {rande as centre,type Obstacle} from './navigation.ts'
+import {rande as centre,halfSpan,type Obstacle} from './navigation.ts'
 
 // Reprojected to the same local grid as the PNOA tiles. See GEODATA.md.
 // Nominal dimensions from https://es.wikipedia.org/wiki/Puente_de_Rande
 // Geometry, heights, access spans and traffic remain illustrative.
-const length=1558, mainSpan=400, top=118.6
-const road=48.4, end=length/2, tower=mainSpan/2, anchor=tower+147
+const length=1558, top=118.6
+const road=48.4, end=length/2, tower=halfSpan, anchor=tower+147
 const rad=Math.PI/180
 type Point=[number,number,number]
 type Part={matrix:T.Matrix4,color:number}
@@ -101,8 +101,26 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
       member([x,road-3.5,sign*7.6],[x+6,road-3.5,0],.16,steel)
     }
   }
+  // In the oblique view from shore the pale widening portal frames a
+  // second, lower concrete lintel. Its soffit is a curve, not a staircase.
+  // Shape in local Z/Y, extruded along the road and shared by both towers.
+  const porcelain=0xf4f4ee
+  const cap=new T.Shape()
+  cap.moveTo(-16.37,0)
+  cap.lineTo(16.37,0)
+  cap.lineTo(16.37,-6.84)
+  cap.quadraticCurveTo(0,1.38,-16.37,-6.84)
+  cap.closePath()
+  const portalGeometry=new T.ExtrudeGeometry(cap,{depth:5.62,bevelEnabled:false,curveSegments:24})
+  const finish=new T.MeshStandardMaterial({color:porcelain,roughness:.66})
+  const arches=new T.InstancedMesh(portalGeometry,finish,2)
+  arches.name='Rande · pórticos de ampliación'
+  bridge.add(arches)
   for(const sign of [-1,1]){
     const x=tower*sign
+    const transform=new T.Matrix4().makeRotationY(-Math.PI/2)
+    transform.setPosition(x+2.81,top+.32,0)
+    arches.setMatrixAt(sign<0?0:1,transform)
     // Pilonos de hormigón con dintel alto, travesaño inferior y basamento.
     for(const z of [-7,7])support(x,z,13)
     block(x,.4,0,23,6.4,35,recess)
@@ -124,8 +142,14 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
         for(let i=1;i<=10;i++){
           const u=i/10, foot=x+direction*reach*u
           const head=top-26+23*u
-          member([x+direction*3.5,head,z],[foot,road,side*10.7],.15,0x919ca2)
-          member([x+direction*3.5,head,side*13.85],[foot,road,side*20.9],.135,edge)
+          member([x+direction*3.5,head,z],[foot,road,side*10.7],.15,0x53606a)
+          const upper:Point=[x+direction*2.6,head,side*15.4]
+          const lower:Point=[foot,road,side*20.9]
+          member(upper,lower,.157,porcelain)
+          // Short ferrule aligned with the stay rather than vertical.
+          const t=3.45/Math.hypot(upper[0]-foot,head-road,upper[2]-lower[2])
+          member(lower,[foot+(upper[0]-foot)*t,road+(head-road)*t,
+            lower[2]+(upper[2]-lower[2])*t],.286,0x4d5960)
           block(foot,road+.4,side*20.9,1.9,.8,.58,steel)
         }
       }
@@ -133,11 +157,12 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     // Pale expansion portals above the original transverse lintel.
     for(const side of [-1,1]){
       const z=side*15.4
-      block(x,road+35,z,5.4,70,1.94,edge)
-      if(side===1)block(x,top-1.1,0,3.8,2.2,32.7,edge)
-      for(let n=0;n<8;n++){
-        const h=1.1+2.8*(n/7)**2
-        block(x,top-2.1-h/2,side*(1+2*n),3.65,h,2.04,edge)
+      block(x,road+32.5,z,5.4,65,1.94,porcelain)
+      block(x,road+32.5,side*14.21,5.22,65,.4,0x4f5659)
+      for(const face of [-1,1]){
+        for(let h=51.2;h<top-3;h+=5.2)block(x+face*3.61,h,side*11.8,.08,.11,4.4,0x898e89)
+        block(x+face*4.49,24,side*11.8,.13,38,.52,0x92978e)
+        if(side>0)block(x+face*11.62,1.26,0,.43,1.24,33,0x535b50)
       }
       for(let h=9;h<42;h+=4.4)block(x,h,side*11.8,9.04,.11,5.04,0x959991)
       block(x,1.42,side*12,23.28,1.7,9,0x4c5450)
@@ -158,7 +183,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     }
   }
 
-  // Tres lotes de instancias para todo el puente, incluido el tráfico.
+  // Cuatro lotes de instancias incluyendo los dos pórticos y el tráfico.
   const unit=new T.BoxGeometry()
   const material=new T.MeshStandardMaterial({roughness:.79})
   function batch(geometry:T.BufferGeometry,parts:Part[]){

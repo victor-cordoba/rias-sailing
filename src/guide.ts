@@ -46,6 +46,22 @@ export const crossing:Tour={
   ]
 }
 
+// West to east through the same span, then north into San Simón.
+// The northerly used on the return would stall the initial turn from Vigo.
+export const inlet:Tour={
+  start:crossing.start,wind:{from:165,wind:12},
+  legs:[
+    {...passage[1],name:'Entrada de Rande'},
+    passage[0],
+    {...departure,card:'San Simón'}
+  ]
+}
+
+export const toVigo:Tour={
+  start:atlantic.start,wind:inlet.wind,
+  legs:[passage[2]]
+}
+
 export function createGuide(tour=islands){
   const passage=tour.legs
   let index=0
@@ -75,14 +91,14 @@ export function createGuide(tour=islands){
 }
 
 // No coordinate change, clock reset, heading correction or new boat.
-export function beyondRodas(s:State){
-  if(Math.hypot(s.x-atlantic.start.x,s.z-atlantic.start.z)>5)
-    throw Error('El tramo del Freu debe continuar desde la llegada a Rodas')
-  return createGuide(atlantic)
+function continueAt(s:State,next:Tour){
+  if(Math.hypot(s.x-next.start.x,s.z-next.start.z)>5)
+    throw Error('El tramo debe continuar desde la llegada a '+next.start.name)
+  return createGuide(next)
 }
 
-export function beyondFaro(s:State){
-  if(Math.hypot(s.x-homeward.start.x,s.z-homeward.start.z)>5)
-    throw Error('El regreso debe continuar desde la llegada al Faro de Cíes')
-  return createGuide(homeward)
-}
+export const returnToVigo=(s:State)=>continueAt(s,toVigo)
+export const beyondVigo=(s:State)=>continueAt(s,inlet)
+export const beyondSimon=(s:State)=>continueAt(s,islands)
+export const beyondRodas=(s:State)=>continueAt(s,atlantic)
+export const beyondFaro=(s:State)=>continueAt(s,homeward)

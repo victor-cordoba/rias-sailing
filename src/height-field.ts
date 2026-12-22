@@ -1,4 +1,5 @@
 import {armHeight,promenadeHeight} from './harbour-arms.ts'
+import {apronHeight,domaio} from './domaio.ts'
 import {front,quayHeight} from './waterfront.ts'
 
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
@@ -67,11 +68,13 @@ export async function coastField(encoded:string,detail:string){
     }
     // Only the signed display/contact surface changes. Keep the original
     // sampled heights, all patch borders and other ports untouched.
-    if(p.contains(front.x,front.z)){
+    const vigo=p.contains(front.x,front.z)
+    if(vigo||p.contains(domaio.x,domaio.z)){
       for(let j=1;j<p.rows-1;j++)for(let i=1;i<p.width-1;i++){
         const k=j*p.width+i
         const x=p.x0+i*p.step,z=p.z0+j*p.step
-        p.surface[k]=promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,p.surface[k])))
+        const h=p.surface[k]
+        p.surface[k]=vigo?promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h))):apronHeight(x,z,h)
       }
     }
   }

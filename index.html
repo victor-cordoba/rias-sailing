@@ -4,10 +4,12 @@
 <details><summary>Viento y ajustes</summary>
 <button id="helm-view" type="button">Ver caña y escota en 3D</button>
 <button id="passage" type="button">Paseo · San Simón → Cíes</button>
+<button id="inlet" type="button">Paseo · Vigo → Rande → San Simón</button>
 <button id="crossing" type="button">Paseo · Vigo ⇄ Cangas</button>
 <button id="atlantic" type="button">Paseo · Rodas → Faro de Cíes</button>
 <button id="homeward" type="button">Paseo · Faro → Rodas · 192°</button>
-<p>En la pausa de Rodas o del faro, elige el siguiente tramo para conservar la derrota. Viento simulado de 345° hacia el faro, 192° de regreso y 032° entre puertos. En Cangas, pulsa Seguir para volver a Vigo. Toca la caña para gobernar a ritmo normal.</p>
+<button id="to-vigo" type="button">Paseo · Rodas → Vigo</button>
+<p>Elige el siguiente tramo en cada llegada para conservar la derrota. En Cangas pulsa Seguir para volver a Vigo. El viento simulado cambia al aceptar cada tramo. Sopla de 032° en el cruce, de 165° desde Rodas hacia Vigo y San Simón, de 345° hacia Cíes y el faro, y de 192° de vuelta a Rodas. Toca la caña para tomar el mando.</p>
 <label for="place">Punto de salida</label><select id="place"></select>
 <label>Viento <output id="kw"></output><input type="range" id="wind" min="0" max="25" value="12"></label>
 <label>Desde <output id="df"></output><input type="range" id="from" min="0" max="359" value="15"></label>

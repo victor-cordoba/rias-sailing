@@ -1,6 +1,6 @@
 import './instruments.css'
 import {landmarks,behindLand} from './landmarks'
-import {crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
+import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,impact,starts} from './navigation'
 import {installChart} from './chart'
@@ -196,6 +196,9 @@ async function launch(){
   }
   function clearArrival(){
     arrived=undefined
+    get('to-vigo').textContent='Paseo · Rodas → Vigo'
+    get('inlet').textContent='Paseo · Vigo → Rande → San Simón'
+    get('passage').textContent='Paseo · San Simón → Cíes'
     get('atlantic').textContent='Paseo · Rodas → Faro de Cíes'
     get('homeward').textContent='Paseo · Faro → Rodas · 192°'
   }
@@ -243,9 +246,12 @@ async function launch(){
     place.selectedIndex=starts.indexOf(tour.start)
     reset('ria',tour)
   }
-  get('passage').onclick=()=>sail(islands)
+  const atVigo=()=>arrived===crossing||arrived===toVigo
+  get('inlet').onclick=()=>paused&&atVigo()?resumeTour(beyondVigo(s)):sail(inlet)
+  get('passage').onclick=()=>paused&&arrived===inlet?resumeTour(beyondSimon(s)):sail(islands)
   get('crossing').onclick=()=>sail(crossing)
   const atRodas=()=>arrived===islands||arrived===homeward
+  get('to-vigo').onclick=()=>paused&&atRodas()?resumeTour(returnToVigo(s)):sail(toVigo)
   get('atlantic').onclick=()=>paused&&atRodas()?resumeTour(beyondRodas(s)):sail(atlantic)
   get('homeward').onclick=()=>paused&&arrived===atlantic?resumeTour(beyondFaro(s)):sail(homeward)
   function resumeTour(next:ReturnType<typeof createGuide>){
@@ -301,6 +307,9 @@ async function launch(){
       if(guide&&reached&&(reached.stop||guide.done)){
         if(guide.done){
           arrived=guide.tour
+          if(atRodas())get('to-vigo').textContent='Volver a Vigo · Viento 165°'
+          if(atVigo())get('inlet').textContent='Continuar a San Simón · Viento 165°'
+          if(arrived===inlet)get('passage').textContent='Continuar a Cíes · Viento 345°'
           if(atRodas())get('atlantic').textContent=arrived===islands?'Continuar al faro sin reiniciar':'Continuar al faro · Viento 345°'
           if(arrived===atlantic)get('homeward').textContent='Volver a Rodas · Viento 192°'
           takeOver()
@@ -343,7 +352,8 @@ async function launch(){
       get('goal').textContent=incident||stage||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=incident?'':stopover?'Seguir para volver a Vigo':atRodas()?'Viento y ajustes · Continuar al faro':arrived===atlantic?'Viento y ajustes · Volver a Rodas':arrived?'En pausa · Seguir para navegar':inspecting?'Arrastra la caña para gobernar':guide?
+      const result=incident?'':stopover?'Seguir para volver a Vigo':atRodas()?'Viento y ajustes · Faro o Vigo':arrived===atlantic?'Viento y ajustes · Volver a Rodas':
+        atVigo()?'Viento y ajustes · Seguir a Rande':arrived===inlet?'Viento y ajustes · Seguir a Cíes':arrived?'En pausa · Seguir para navegar':inspecting?'Arrastra la caña para gobernar':guide?
         'Tramo '+(guide.leg+1)+'/'+guide.tour.legs.length+' · '+(Math.hypot(s.x-guide.target.x,s.z-guide.target.z)/1852).toFixed(2).replace('.',',')+' M':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'
