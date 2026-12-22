@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## 0.8.0 · Flota de la ría
 
+- Cuadro de siete segmentos con nudos, brújula de rumbo, viento real simulado y aparente. Reloj de travesía con avance rápido y reducción hasta tiempo normal.
+
 - J/80, Oceanis 34.1 e ILCA 7 en navegación libre. Cámaras, aparejos, inercia, estela, escora, contacto y gobierno ajustados a cada modelo. Doble rueda interactiva en el crucero.
 - La flecha sigue la cámara e indica hacia dónde sopla el viento. Carta, ajuste y grados coinciden. En la barra superior, prismáticos junto al cambio de perspectiva con icono de la vista de destino.
 - Ajustes en tres apartados. Salida con mapa, elección de barco, seis paseos en una fila desplegable y continuación resaltada. Viento y mar con dirección, intensidad y marea. Imagen con primeros planos, luz y calidad.

@@ -1,6 +1,8 @@
 import './instruments.css'
 import './cockpit.css'
 import './settings.css'
+import './dashboard.css'
+import {changeRate,dashboard} from './dashboard'
 import {reciprocal,flowLabel} from './wind-dial'
 import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
@@ -40,14 +42,14 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
   return release
 }
 import {makeScene} from './scene'
-import {start,defaults,knot,apparent,step} from './sim'
+import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   const {draw,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const updateChart=installChart(land,obstacles,photos)
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
-  const indicator=get('wind-indicator'),needle=indicator.querySelector('svg')!,windLabel=indicator.querySelector('span')!
+  const instruments=dashboard(windInView)
   function schoolMenu(open:boolean){
     school.hidden=!open
     skipper.setAttribute('aria-expanded',String(open))
@@ -74,6 +76,12 @@ async function launch(){
     scroll.scrollTop=0
   }
   for(const id of pages)get(id).onclick=()=>showPage(id)
+  get('technical').onclick=()=>{
+    const info=get('diagnostics')
+    info.hidden=!info.hidden
+    get('technical').setAttribute('aria-expanded',String(!info.hidden))
+    if(!info.hidden)info.scrollIntoView({block:'nearest'})
+  }
   get('dismiss').onclick=()=>{settings.open=false;summary.focus()}
   // Initialise before native disclosure. An asynchronous toggle can race
   // the next tap on touch screens, especially at a stop on a guided tour.
@@ -186,8 +194,8 @@ async function launch(){
   function assistance(){
     get('assist').disabled=!!guide
     get('sheet').disabled=auto()
-    get('rate').hidden=get('take').hidden=!guide
-    get('rate').textContent='Ritmo ×'+rate
+    get('playback').hidden=get('take').hidden=!guide
+    rateTools()
     for(const id of ['ria','buoy','tack'])get(id).hidden=!!guide
     document.body.classList.toggle('auto',auto())
   }
@@ -206,6 +214,7 @@ async function launch(){
     get('m').textContent=(auto()?'Auto · ':'')+c.sheet+'°'
     get('kw').textContent=c.wind+' kn'
     get('df').textContent=flowLabel(c.from)
+    get('wind-report').textContent=c.wind?'Viento del '+String(c.from).padStart(3,'0')+'° hacia '+flowLabel(c.from):'Viento real en calma'
   }
   // Releasing the pilot keeps the hull, sails, view, wind and track intact.
   // Never spend leftover accelerated time with the player's hand on the helm.
@@ -224,10 +233,24 @@ async function launch(){
     lastUi=-500
   }
   get('take').onclick=takeOver
-  get('rate').onclick=()=>{
-    rate=rate===1?8:rate===8?32:rate===32?64:rate===64?128:1
-    get('rate').textContent='Ritmo ×'+rate
+  function rateTools(){
+    get('rate').textContent='×'+rate
+    for(const [key,step] of [['rate',1],['slower',-1]] as const){
+      const button=get(key),next=changeRate(rate,step)
+      button.disabled=next===rate
+      button.title=button.disabled?(step===1?'Avance máximo':'Tiempo normal'):
+        (step===1?'Acelerar':'Ralentizar')+' el paseo a ×'+next
+      button.setAttribute('aria-label','Tiempo ×'+rate+' · '+button.title)
+    }
   }
+  function pace(step:-1|1){
+    if(!guide)return
+    rate=changeRate(rate,step)
+    previous=performance.now()
+    rateTools()
+  }
+  get('rate').onclick=()=>pace(1)
+  get('slower').onclick=()=>pace(-1)
   for(const el of document.querySelectorAll('input')) el.oninput=()=>{
     const value=el.value
     takeOver()
@@ -514,8 +537,7 @@ async function launch(){
     const {score}=mission
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp)
     // Follow the rendered camera on every frame, even when paused.
-    const direction=windInView(c.from)
-    needle.style.transform='rotate('+direction.toFixed(2)+'deg)'
+    instruments(s,c,!!guide,paused)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]
       obstruction.hidden=!behindLand({x:s.x,z:s.z,y:eyeHeight()},target,land)
@@ -532,19 +554,10 @@ async function launch(){
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
       updateChart(s,c,false,guide,tide.level)
-      const a=apparent(s,c)
-      get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
       const targetView=get('view').textContent||''
       get('view').title=targetView==='Exterior'?'Ver el barco completo':targetView==='A bordo'?'Subir a bordo':targetView
       get('view').setAttribute('aria-label',get('view').title)
       get('view').classList.toggle('outside',targetView==='Exterior')
-      const flow=flowLabel(c.from)
-      needle.style.opacity=c.wind>0?'1':'0'
-      windLabel.textContent=c.wind>0?'Hacia '+flow:'Calma'
-      const angle=Math.round(Math.abs(direction))
-      const side=angle<4?'hacia delante':angle>176?'hacia atrás':angle+'° a la '+(direction>0?'derecha':'izquierda')
-      indicator.title=c.wind>0?'Viento simulado hacia '+flow+' · '+side+' en la vista':'Calma'
-      indicator.setAttribute('aria-label',indicator.title)
       get('lesson').hidden=!!(cruise&&!guide&&!incident&&!arrived)
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')

@@ -16,6 +16,8 @@
 
 **Desde el iPad**. Toca el capitán para abrir la escuela y reiniciar. El engranaje abre **Salida** con el mapa de la zona, los paseos plegados y el barco. **Viento y mar** regula el viento y la marea. La flecha ámbar indica hacia dónde sopla según la cámara. Al girar, los grados siguen midiendo el destino respecto al norte. Por ejemplo, con viento del 015° verás **Hacia 195°**. **Imagen** reúne los primeros planos, la luz y la calidad. La tarjeta de ubicación abre la carta. Arriba, junto a los prismáticos, el icono de cubierta te lleva a bordo y el velero completo vuelve al exterior. Usa `?vista=barco` para ver de cerca el casco y arrastra para girar la cámara. Añade `?vista=lonja` al final de la dirección del juego para abrir Cangas en pausa. Toca **Mandos** para ver la demora y la distancia a la lonja. Cierra **Prismáticos** y pulsa **Seguir** para navegar desde ahí. También puedes abrir `vigo`, `dique`, `rodeira`, `rande`, `rodas`, `cantil` y `faro`. Cada enlace usa una salida ya existente. Al abrir los prismáticos, el selector agrupa al principio las referencias que estaban a menos de una milla en ese momento. La distancia se actualiza mientras navegas.
 
+**Instrumentos.** El primer bloque muestra la velocidad del casco en nudos y el rumbo de la proa sobre una brújula con el norte arriba. El segundo separa el viento real simulado en ámbar del aparente en azul. El aparente combina el viento con el movimiento del barco. Las dos flechas siguen la cámara, incluso en pausa. Para ver por qué banda entra el viento abre **Viento y mar**.
+
 **Sal a navegar frente al Náutico de Vigo.** Abre **Ajustes → Salida → Zona de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
 **Para ver la costa sin mandos**, pulsa **Pausa** y después **Paisaje** junto a los prismáticos. En pantallas estrechas se muestra solo el icono de encuadre. Puedes arrastrar la vista sin mover el barco. **Mandos** o la tecla Escape recuperan el panel y mantienen la pausa. Si no arrastras, se conserva la referencia elegida. Para probarlo frente al granito de Cíes, elige **Cantil · Oeste do Lago** y apunta los prismáticos a **Cantil do Lago** antes de ocultar el panel.
@@ -24,7 +26,7 @@ En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mi
 
 ## Por Rande hasta San Simón y las Cíes
 
-1. Abre **Ajustes → Salida → Paseos guiados** y toca **Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **Ritmo** para acelerar o toca la caña para gobernar.
+1. Abre **Ajustes → Salida → Paseos guiados** y toca **Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **▶▶** junto al reloj para acelerar o toca la caña para gobernar.
 2. Al llegar a San Simón, deja el barco en pausa. En **Ajustes → Salida → Paseos guiados** elige **Continuar a Cíes**. Al aceptar, el viento simulado cambia de dirección. Regresas bajo el puente y pasas por Vigo antes de Rodas. Abre **Carta** para comprobar la derrota.
 3. Desde la pausa de Rodas puedes seguir al faro o elegir **Volver a Vigo**. El regreso también está disponible tras volver del faro. En Vigo puedes volver a entrar en la ría. Cada enlace conserva el casco, el tiempo y la trayectoria. Pulsar **Seguir** tras una llegada final te devuelve la caña. **↻** reinicia el tramo actual.
 
@@ -64,10 +66,10 @@ Para ver las rompientes más cerca elige **Zona de salida → Cantil · Oeste do
 
 Para hacer solo el tramo de ida elige **Rodas → Faro de Cíes**. Para observar la costa protegida del sur elige **Zona de salida → San Martiño · Praia**. El piloto sigue una ruta de juego. Sin datos de batimetría, no tiene validez náutica.
 
-- Pulsa **Ritmo** para alternar entre ×32, ×64, ×128, ×1 y ×8. Son factores del reloj del juego. Usa ×1 para ver el oleaje y los detalles del puente. En equipos lentos el avance puede ser menor.
+- El reloj **Tiempo a bordo** cuenta las horas, minutos y segundos de la travesía. **▶▶** acelera y **−** ralentiza entre ×1, ×8, ×32, ×64 y ×128. Se acelera el tiempo de simulación y los nudos siguen midiendo la velocidad del casco. Usa ×1 para ver el oleaje y los detalles del puente. En equipos lentos el avance puede ser menor.
 - En **A bordo**, arrastra hacia abajo para mirar por encima de la proa y hacia los lados para ver los pilares. **Pausa** permite seguir moviendo la cámara.
 - **Carta** dibuja el tramo pendiente a trazos y la derrota en línea continua. Puedes consultar una marca propia sin desviar el piloto.
-- Pulsa **Tomar la caña**, gobierna o cambia el viento para continuar a ritmo normal. Conservas velocidad, posición y derrota. El botón de paseo inicia siempre una salida nueva. Solo sigue este itinerario del videojuego, sin validez náutica.
+- Pulsa **Tomar la caña**, gobierna o cambia el viento para continuar a ritmo normal. Conservas velocidad, posición y derrota. Las rutas destacadas al llegar enlazan con el tramo siguiente. El resto inicia una nueva salida. Solo sigue este itinerario del videojuego, sin validez náutica.
 
 ## El dique del Lago dos Nenos y el mar de fondo
 

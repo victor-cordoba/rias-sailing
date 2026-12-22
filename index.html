@@ -8,7 +8,35 @@
 </div>
 <header>
 <button type="button" id="skipper" aria-label="Modos, escuela y reinicio" aria-expanded="false" aria-controls="school" title="Modos y escuela"><img src="./capitan.svg" alt=""></button>
-<div id="instruments"><div id="hud"></div><div id="wind-indicator" role="img"><div class="dial"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path fill="#c9e6ed" opacity=".58" d="M-3 4 0 12 3 4Z"/><path fill="#ffbc5b" stroke="#ffdfa6" stroke-width=".8" d="M0-14 6-1 0-4-6-1Z"/><circle r="2.1" fill="white"/></svg></div><span></span></div></div>
+<div id="instruments" role="group" aria-label="Instrumentos">
+  <div id="hud">
+    <div id="log-speed"><strong>Barco</strong><div class="value"><b class="digits"></b>kn</div></div>
+    <div id="course">
+      <div class="dial" aria-hidden="true">
+        <svg viewBox="-20 -20 40 40">
+          <text x="0" y="-10" text-anchor="middle" font-size="9" font-weight="750" fill="#ff9980">N</text>
+          <path d="M-16 0h3M16 0h-3M0 16v-3" stroke="white" stroke-width="1.5"/>
+          <g id="compass"><path fill="currentColor" d="M0-11 5 4 0 1-5 4Z"/><path fill="#829da5" d="M-3 4 0 10 3 4 0 2Z"/></g>
+        </svg>
+      </div>
+      <div><strong>Rumbo</strong><div class="value"><b class="digits"></b>°</div></div>
+    </div>
+  </div>
+  <div id="air">
+    <div id="wind-indicator" class="flow">
+      <div class="dial" aria-hidden="true">
+        <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V10H-1.5V-2L-6 0Z"/></svg>
+      </div>
+      <div><strong>Viento real</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-to"></span></div>
+    </div>
+    <div id="apparent-indicator" class="flow">
+      <div class="dial" aria-hidden="true">
+        <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V10H-1.5V-2L-6 0Z"/></svg>
+      </div>
+      <div><strong>Aparente</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-to"></span></div>
+    </div>
+  </div>
+</div>
 <div id="actions">
       <button type="button" id="glass" aria-label="Prismáticos" title="Prismáticos" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
@@ -64,7 +92,9 @@
   <input type="range" id="wind" min="0" max="25" value="12">
   <label for="wind-to">Sopla hacia <output id="df"></output></label>
   <input type="range" id="wind-to" min="0" max="359" value="195">
-  <p>La flecha gira con la cámara. Los grados se miden desde el norte.</p>
+  <p id="wind-report"></p>
+  <p>Las flechas siguen la cámara. Los grados se miden desde el norte.</p>
+  <p id="awa"></p>
   <label for="tide">Marea manual · simulada</label>
 <select id="tide">
   <option value="0">Nivel de partida</option>
@@ -83,10 +113,12 @@
   <label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
 <label for="quality">Calidad gráfica</label>
 <select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option></select>
+<button id="technical" aria-controls="diagnostics" aria-expanded="false">Datos técnicos y fuentes</button>
+<div id="diagnostics" hidden>
 <p id="device"></p>
 <p id="perf"></p>
 <p>El juego usa costa aproximada, viento y tráfico simulados. Sin validez náutica.</p>
-<p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></div>
+<p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></div></div>
 </div>
 </div></details></header>
 <nav id="school" aria-label="Modos y escuela" hidden>
@@ -97,10 +129,14 @@
 </nav>
 <div id="lesson" hidden><div class="modes">
 <button id="take" hidden>Tomar la caña</button>
-<button id="rate" title="Cambiar ritmo de la travesía" hidden>Ritmo ×32</button>
 </div>
 <div id="goal"></div><span role="status" id="result"></span></div>
 <footer>
+  <div id="playback" role="group" aria-label="Tiempo del paseo" hidden>
+    <div><span id="clock-label">Tiempo a bordo</span><time id="clock">00:00:00</time></div>
+    <button id="slower" aria-label="Ralentizar el paseo">−</button>
+    <button id="rate" aria-label="Acelerar el paseo">×32</button>
+  </div>
   <section class="helm">
     <label for="tiller"><span id="helm-name">Caña</span> <output id="t"></output></label>
     <div id="arc" aria-hidden="true">

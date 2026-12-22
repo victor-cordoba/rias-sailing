@@ -269,10 +269,10 @@ async function tourWithTouch(browser){
     console.log('Paseo táctil',goal,await ui('hud').textContent())
   }
   async function fast(){
-    assert.equal(await ui('rate').textContent(),'Ritmo ×32')
+    assert.equal(await ui('rate').textContent(),'×32')
     await ui('rate').tap()
     await ui('rate').tap()
-    assert.equal(await ui('rate').textContent(),'Ritmo ×128')
+    assert.equal(await ui('rate').textContent(),'×128')
   }
   async function shot(name){
     await page.screenshot({path:'mar-paseo-'+name+'.png',scale:'css'})

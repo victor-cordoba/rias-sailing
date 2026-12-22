@@ -86,3 +86,7 @@
   @starting-style{.settings-panel{opacity:.5;translate:0 -4px}}
   .settings-panel{transition:opacity .14s ease,translate .14s ease}
 }
+#settings #technical{display:flex;align-items:center;justify-content:space-between;width:100%;color:var(--accent);padding:0 4px;margin-top:10px}
+#technical::after{content:'+';font-size:19px}
+#technical[aria-expanded=true]::after{content:'−'}
+.settings-body #wind-report{font-weight:650;color:var(--accent)}

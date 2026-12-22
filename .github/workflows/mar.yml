@@ -73,7 +73,13 @@ jobs:
           const page=await browser.newPage({viewport:{width:1440,height:900}})
           for(const f of (await readdir('.')).filter(f=>/^mar-.*\.png$/.test(f))){
             await page.goto(new URL(f, 'file://'+process.cwd()+'/').href)
-            const [width,height]=await page.locator('img').evaluate(img=>[img.width,img.height])
+            // Chrome's standalone image viewer centres and shrinks the next
+            // image to the previous viewport. Clip the actual PNG at (0,0).
+            const [width,height]=await page.locator('img').evaluate(async img=>{
+              await img.decode()
+              img.style.cssText='position:fixed;inset:0;margin:0;width:auto;height:auto;max-width:none;max-height:none'
+              return [img.naturalWidth,img.naturalHeight]
+            })
             await page.setViewportSize({width,height})
             const cdp=await page.context().newCDPSession(page)
             const {data}=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:60,clip:{x:0,y:0,width,height,scale:Math.min(700/width,620/height)}})

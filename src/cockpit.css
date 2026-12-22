@@ -6,7 +6,7 @@
 }
 body,body button,body select,body summary,body #game-chart{font-family:Outfit,system-ui,sans-serif}
 body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,env(safe-area-inset-top));--edge:clamp(12px,2vw,26px);
-  --card-y:calc(var(--top) + 54px);--card-h:105px;--right:max(var(--edge),env(safe-area-inset-right))}
+  --card-y:calc(var(--top) + 66px);--card-h:105px;--right:max(var(--edge),env(safe-area-inset-right))}
 #splash:not([hidden]){
   position:fixed;inset:0;display:grid;place-content:center;justify-items:center;z-index:30;
   color:#fff8e4;text-align:center;overflow:hidden;
@@ -35,19 +35,6 @@ body header{display:flex;align-items:center;height:44px;justify-content:flex-sta
 #skipper{border:0;overflow:visible;background:none}
 #skipper img{width:44px;height:44px;display:block}
 #skipper[aria-expanded=true]{outline:2px solid #fff;outline-offset:2px}
-#instruments{
-  display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);
-  background:var(--glass);box-shadow:var(--rim);border-radius:24px;white-space:nowrap;
-  font-weight:560;font-size:14px;line-height:1.25;backdrop-filter:blur(14px)
-}
-body #hud{background:none;letter-spacing:0;border:none;box-shadow:none;backdrop-filter:none;font-size:inherit;padding:10px 13px}
-#wind-indicator{display:flex;gap:5px;align-items:center;border-left:1px solid #ffffff40;padding:0 12px 0 9px;color:#ffdb97}
-#wind-indicator .dial{
-  position:relative;width:32px;height:32px;flex:none;border-radius:50%;border:1px solid #cae4ef66;
-  background:radial-gradient(circle,#102633 62%,transparent 64%),repeating-conic-gradient(#e7f7ff9e 0deg 2deg,transparent 3deg 30deg)
-}
-#wind-indicator svg{width:100%;height:100%;display:block;transform-origin:center}
-#wind-indicator span{font-variant-numeric:tabular-nums}
 body #actions{display:flex;align-items:center;height:44px;gap:5px;margin-left:auto}
 body #actions button{font-size:0;color:white;position:relative}
 #actions button:not(#glass)::before{position:absolute;inset:0;margin:auto;content:'';width:21px;height:21px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
@@ -78,7 +65,7 @@ header #settings,header #settings[open]{
 #school button[aria-pressed=true]{background:#fff7e4;color:#162f3b}
 #school #reset{color:#ffd08b}
 body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;max-width:calc(100vw - 204px)}
-body #lesson .modes:has(#take[hidden]):has(#rate[hidden]){display:none}
+body #lesson .modes:has(#take[hidden]){display:none}
 body #lesson #goal,body #lesson #result{width:auto}
 body #lesson .modes{width:auto}
 body footer::before,body.scenic footer::before{
@@ -98,20 +85,15 @@ body #game-chart #chart-tools button[hidden],body:not(.scenic) #scenic span{disp
 body.scenic #game-chart #chart-tools button:not(#scenic){display:none}
 body.scenic #game-chart #chart-tools #scenic{display:flex;padding:0 11px}
 body.scenic #game-chart:not(.expanded) #location,body:has(#settings[open]) #game-chart:not(.expanded) #location{display:none}
-@media(max-width:960px){#instruments{font-size:12px;left:41%}body #hud{padding:9px}}
 @media(max-width:740px){
-  body{--card-y:calc(var(--top) + 90px);--card-h:91px}
-  #instruments{left:50%;top:50px;font-size:clamp(10px,3vw,12px)}
-  body #hud{padding:8px}
-  #wind-indicator{padding:0 8px 0 6px;gap:3px}
-  #wind-indicator .dial{width:26px;height:26px}
+  body{--card-y:calc(var(--top) + 116px);--card-h:91px}
   body #game-chart:not(.expanded) #location{width:131px}
   body #game-chart #location .place{font-size:11px}
   body #lesson{max-width:calc(100vw - 163px);padding:0}
   body #lesson .modes button{padding:0 6px;font-size:11px}
 }
 @media(max-height:520px){
-  body{--card-h:72px;--card-y:calc(var(--top) + 50px);--base:max(20px,env(safe-area-inset-bottom))}
+  body{--card-h:72px;--card-y:calc(var(--top) + 56px);--base:max(20px,env(safe-area-inset-bottom))}
   body #game-chart:not(.expanded) #location{width:136px}
   body #game-chart #location .region{display:none}
   body #game-chart #location .place{font-size:12px;bottom:7px}
@@ -120,7 +102,7 @@ body.scenic #game-chart:not(.expanded) #location,body:has(#settings[open]) #game
   body #lesson .modes button{min-height:40px}
 }
 @media(max-height:520px) and (max-width:740px){
-  body{--card-y:calc(var(--top) + 86px);--card-h:54px}
+  body{--card-y:calc(var(--top) + 108px);--card-h:54px}
   body:not(.scenic) #game-chart #chart-tools:not([hidden]){right:calc(var(--right) + 144px);top:var(--card-y)}
 }
 
