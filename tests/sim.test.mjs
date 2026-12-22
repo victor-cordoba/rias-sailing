@@ -13,7 +13,13 @@ test('viento de popa disminuye con el avance',()=>{
 })
 test('sin arrancada ni viento el timón no gira el casco',()=>assert.equal(run({wind:0,tiller:1},{speed:0}).heading,285))
 test('caña a babor gira a estribor con arrancada',()=>assert.ok(run({tiller:-.12}).heading>285))
-test('proa al viento pierde velocidad',()=>assert.ok(run({from:285}).speed<.4))
+test('proa al viento pierde velocidad',()=>{
+  // The keelboat shoots about four lengths before the breeze stops it.
+  const s=start(),c={...defaults(),from:285},at=[]
+  for(let i=1;i<=1500;i++){step(s,c,1/60);if(i%300===0)at.push(s.speed)}
+  assert.ok(at.every((v,i)=>!i||v<at[i-1]))
+  assert.ok(at[1]<1.05&&at[4]<.4)
+})
 test('un mal ajuste de mayor reduce velocidad',()=>assert.ok(run().speed>run({sheet:85}).speed))
 test('avance a poniente',()=>assert.ok(run().x<0))
 test('maniobra del README: virada completa con caña a fondo y recuperación',()=>{

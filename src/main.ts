@@ -929,7 +929,7 @@ async function launch(){
       previousPose.heading=s.heading
       const before=s.time
       if(race)Object.assign(c,raceWind(s.time))
-      if(guide)guide.steer(s,c)
+      if(guide)guide.steer(s,c,nearby(s))
       else if(auto())c.sheet=coach(s,c).sheet
       const inWater=!!s.capsize
       step(s,c,1/60,tide.level)

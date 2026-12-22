@@ -224,7 +224,7 @@ try{
         look=218-s.heading+14
       }else{
         for(let i=0;i<9000;i++){
-          pilot.steer(s,c)
+          pilot.steer(s,c,env.nearby(s))
           step(s,c,1/60)
           tick++
           distance+=s.speed/60
