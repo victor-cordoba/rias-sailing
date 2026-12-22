@@ -236,6 +236,9 @@ try{
   await snap('express')
   await ui('jet').tap()
   await snap('moto')
+  assert.equal(await ui('express-sound').getAttribute('aria-pressed'),'false')
+  await ui('express-sound').tap()
+  assert.equal(await ui('express-sound').getAttribute('aria-pressed'),'true')
   await ui('express-start').tap()
   await ui('briefing').waitFor({state:'visible'})
   await snap('guardia')
@@ -260,9 +263,10 @@ try{
   })
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:thumbs})
   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
-  for(const type of ['pointerdown','pointercancel'])for(const id of ['starboard','turbo']){
-    assert.equal(await ui('express-controls').getAttribute('data-'+type+id),'received',type+' '+id)
-  }
+  await page.waitForFunction(()=>{
+    const keys=document.getElementById('express-controls').dataset
+    return ['pointerdown','pointercancel'].every(type=>['starboard','turbo'].every(id=>keys[type+id]==='received'))
+  },null,{timeout:3000})
   await page.keyboard.down('Space')
   await page.waitForFunction(()=>document.getElementById('express-score').textContent.match(/· 1[234][0-9]{2} km/),null,{timeout:90000})
   await snap('turbo')

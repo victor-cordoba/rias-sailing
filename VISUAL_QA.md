@@ -288,3 +288,7 @@ El recorte por distancia de los equipos de las 296 embarcaciones amarradas se co
 ### Estela desde popa · 293° y 6,3 kn
 
 [Antes y después en CPU](docs/revisiones/estela/). Mirar desde popa durante una cresta y repetir al cambiar de rumbo y nivel, en móvil vertical y en Cine. No deben aparecer dientes que corten las burbujas cuando el agua sube. La oclusión por una ola más cercana debe mantenerse. Comprobar uso de CPU y de las transferencias de vértices en Safari y WebGPU. No subir la espuma en bloque ni desactivar la prueba de profundidad.
+
+### Entrada de Gaspar
+
+Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamiento=gaspar`. La entrada suena una vez por visita, también si se enciende el audio con el delfín presente. Desactivar la fauna, silenciar o pausar debe cortar el motivo. Contrastar con `?avistamiento=arroaces`, sin canción. En el arcade activar «Con sonido» antes de salir, llamar a Gaspar al aparecer SOS, pausar y continuar. El rescate no debe duplicar las cuatro llamadas ni prolongarlas al volver al velero. Escuchar las consonantes y el bajo sobre el motor de los dos vehículos. La [muestra](docs/revisiones/gaspar.wav) contiene solo el motivo.

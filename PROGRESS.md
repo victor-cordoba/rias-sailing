@@ -140,3 +140,7 @@ Pasaron 207 pruebas en V8, comprobación estricta de tipos y las travesías comp
 ### Espuma de popa
 
 [Reproducción y comparación](docs/revisiones/estela/) en V8 con geometría, agua y texturas del juego. Se divide cada tira de espuma según las celdas de la malla y sus diagonales. La textura sigue la distancia recorrida y se interpolan las emisiones al acelerar el reloj. En el último ensayo J/80 no quedó bajo el agua ninguna de las 930 416 muestras. Se ensayaron también ILCA en Cíes y Oceanis en San Simón con giro y marea. Comprobación de tipos y 19 pruebas de estela, atmósfera y nivel correctas en V8. Pendiente el coste y la imagen del navegador.
+
+### Gaspar · ría y rescate
+
+[Entrada original de Gaspar](docs/revisiones/gaspar.wav) y disparo único al aparecer con audio activo. Durante el rescate se conserva el sonar y se atenúa la espuma. Se probó la síntesis y la limpieza en V8 con dobles de Web Audio, dos carreras con sonido, una activación por vehículo, 36 pruebas de fauna y Fariña y comprobación de tipos. Queda escuchar la mezcla en Safari y comprobar el cambio de salida de sonido al bloquear y desbloquear el dispositivo.

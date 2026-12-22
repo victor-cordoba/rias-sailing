@@ -689,7 +689,7 @@ async function launch(){
     }
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
-    audio.update(audible?+volume.value/100:0,paused,waterSpeed(s)/knot,c.wind,s.time)
+    audio.update(audible?+volume.value/100:0,paused,waterSpeed(s)/knot,c.wind,s.time,visit)
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]

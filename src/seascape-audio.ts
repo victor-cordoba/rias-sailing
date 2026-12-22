@@ -1,8 +1,12 @@
+import {gasparPlayer} from './gaspar-song.ts'
+import type {Visit} from './arroaces.ts'
+
 // Paisaje sonoro sintético. El reloj de audio evita agudos al acelerar el paseo.
 function mix(ctx:AudioContext){
   const master=ctx.createGain()
   master.gain.value=0
   master.connect(ctx.destination)
+  const guest=gasparPlayer(ctx,master)
   const noise=ctx.createBuffer(2,ctx.sampleRate*5,ctx.sampleRate)
   for(let channel=0;channel<2;channel++){
     const a=noise.getChannelData(channel)
@@ -107,6 +111,7 @@ function mix(ctx:AudioContext){
     wave.onended=()=>pan.disconnect()
   }
   function mute(){
+    guest.stop()
     splashBus?.disconnect()
     splashBus=undefined
     strike?.disconnect()
@@ -115,7 +120,7 @@ function mix(ctx:AudioContext){
     master.gain.value=0
     last=-1
   }
-  return {play,mute,knock,splash}
+  return {play,mute,knock,splash,guest}
 }
 
 export class SeascapeAudio{
@@ -148,7 +153,7 @@ export class SeascapeAudio{
       return this.active
     }catch{return false}
   }
-  update(volume:number,paused:boolean,speedKnots:number,windKnots:number,time:number){
+  update(volume:number,paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit){
     const ctx=this.ctx,sound=this.sound
     if(!ctx||!sound||!this.unlocked)return
     if(paused||volume<=0||document.hidden){
@@ -164,5 +169,6 @@ export class SeascapeAudio{
       void ctx.resume().catch(()=>{this.active=false})
     }
     sound.play(volume,speedKnots,windKnots,time)
+    sound.guest.signal(visit?.kind==='gaspar'?visit:undefined)
   }
 }

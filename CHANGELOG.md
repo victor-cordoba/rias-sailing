@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- Con el sonido activo, una fanfarria original corea «Gaspar» cuatro veces al aparecer el delfín o al pedirle ayuda en Fariña Express. Los grupos de arroaces conservan solo sus chapuzones.
+
 - Los pliegues de las olas dejan de recortar la espuma de popa. Burbujas de distintas escalas y estela continua al acelerar los paseos.
 
 - Marina · Vigo sale a 064° entre los duques de alba y el brazo exterior del Náutico. Se conserva la vista del puerto y el contacto con ambos obstáculos.

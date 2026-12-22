@@ -1,6 +1,7 @@
 import type {WebGPURenderer} from 'three/webgpu'
 import {available,callGaspar,helping,onRadar,alertSide,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
 import {expressView} from './express-view'
+import {gasparPlayer} from './gaspar-song.ts'
 import './express.css'
 
 // The engine runs only after an explicit tap. The boat itself is fictional.
@@ -12,6 +13,7 @@ function engine(jet:boolean){
     const filter=ctx.createBiquadFilter(),mix=ctx.createGain()
     mix.gain.value=.74
     mix.connect(ctx.destination)
+    const guest=gasparPlayer(ctx,mix)
     level.gain.value=warning.gain.value=0
     voice.type='sawtooth';thrum.type='triangle';siren.type='sine'
     filter.frequency.value=320
@@ -44,6 +46,7 @@ function engine(jet:boolean){
         void (value?ctx.suspend():ctx.resume()).catch(()=>{})
       },
       sonar(){
+        guest.signal({})
         // Two short rising calls, followed by a comic splash.
         for(const lag of [0,.21]){
           const t=ctx.currentTime+lag,ping=ctx.createOscillator(),amp=ctx.createGain()
@@ -54,9 +57,9 @@ function engine(jet:boolean){
           ping.connect(amp).connect(mix)
           ping.start(t);ping.stop(t+.25)
         }
-        spray(.76,.46,1360,.36)
-        spray(1.85,.68,440,.58)
-        spray(2,.55,1420,.37)
+        spray(.76,.46,1360,.21)
+        spray(1.85,.68,440,.34)
+        spray(2,.55,1420,.18)
       },
       strike(hit:boolean){
         const t=ctx.currentTime,osc=ctx.createOscillator(),volume=ctx.createGain()
@@ -83,7 +86,7 @@ function engine(jet:boolean){
         warning.gain.setTargetAtTime(threat?.032:0,t,.07)
         siren.frequency.setTargetAtTime(595+163*Math.sin(t*9.5),t,.045)
       },
-      stop(){void ctx.close().catch(()=>{})}
+      stop(){guest.stop();void ctx.close().catch(()=>{})}
     }
   }catch{return undefined}
 }
@@ -105,7 +108,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
       <small>Gira con ‹ › o ← → · Mantén Turbo o Espacio</small>
       <div><button id="launch">Planeadora ×6</button><button id="jet">Moto de agua</button></div>
       <button id="express-start">Arrancar</button>
-      <button id="express-sound" aria-pressed="false">Motor en silencio</button>
+      <button id="express-sound" aria-pressed="false">Sin sonido</button>
     </div>
     <div id="briefing" hidden><b></b><p></p><button id="skip-scene">Saltar escena</button></div>
     <div id="express-score" hidden></div>
@@ -228,7 +231,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   el('again').onclick=()=>select(s.jet)
   el('express-sound').onclick=()=>{
     sound=!sound
-    el('express-sound').textContent=sound?'Motor con sonido':'Motor en silencio'
+    el('express-sound').textContent=sound?'Con sonido':'Sin sonido'
     el('express-sound').setAttribute('aria-pressed',String(sound))
   }
   el('express-start').onclick=()=>{
