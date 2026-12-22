@@ -1,9 +1,11 @@
+import {rescueSequence} from './express-rescue.ts'
+import {cargoMotion} from './express-haul.ts'
 import * as T from 'three/webgpu'
-import {nightSea,nightWater,spray,exhaust} from './express-sea.ts'
+import {nightSea,nightWater,planing,spray,exhaust} from './express-sea.ts'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from './express-craft.ts'
 import {landingBeach} from './express-beach.ts'
 import {town} from './express-town'
-import {followX,delivered,gates,gateX,goal,pierX,patrols,cutter,flight,type Run} from './express.ts'
+import {helping,followX,gates,gateX,goal,pierX,patrols,cutter,flight,type Run} from './express.ts'
 
 // Completely separate scene and camera. Reuse the existing WebGPU/WebGL2 device.
 export function expressView(renderer:T.WebGPURenderer){
@@ -142,9 +144,11 @@ export function expressView(renderer:T.WebGPURenderer){
   }
   part(freighter,gold,8,10,8,1,12,1)
   part(freighter,gold,15,16,8,16,.67,.67)
-  const hoist=part(freighter,ink,19,12,8,.11,7,.11)
-  const sack=part(freighter,0xc28e52,19,9,8,1.1,.69,1.2)
-  part(sack,0x664537,0,0,0,.2,1.05,1.04)
+  const trolley=part(sea,0xffbd39,0,16,2,.84,.63,.86)
+  const hoist=part(sea,ink,0,12,2,.081,7,.081)
+  const pulley=part(sea,0xd09434,0,9,2,.339,.417,.296)
+  part(pulley,ink,0,0,0,1.011,.23,1.055)
+  const bridle=[-1,1].map(()=>part(sea,gold,0,9,2,.046,1,.046))
   function crew(parent:T.Object3D,x:number,y:number,z:number,c:number){
     const g=new T.Group()
     g.position.set(x,y,z);parent.add(g)
@@ -179,6 +183,7 @@ export function expressView(renderer:T.WebGPURenderer){
   })
   const tracers=Array.from({length:3},()=>part(sea,amber,0,0,0,.14,.14,1.8,ball))
   const burst=Array.from({length:16},()=>part(sea,ice,0,0,0,1,1,1,ball))
+  const rescue=rescueSequence(sea)
   const plume=exhaust(sea)
   for(const color of [blue,flare,amber,cyan])lamp(color)
   const gun=new T.PointLight(0xff7c32,0,24)
@@ -208,17 +213,12 @@ export function expressView(renderer:T.WebGPURenderer){
     freighter.visible=s.distance<520
     fill.position.set(x+2,5,z+(loading&&u<1.5?-3:3))
     points.position.z=z
-    const stage=u<1.5?0:((u-1.5)/2)%1
-    sack.visible=loading&&u>1.5&&u<7.5
-    sack.position.set(11+8*Math.min(1,stage*2),7+Math.sin(stage*Math.PI)*5-stage*5.5,8)
-    hoist.position.set(sack.position.x,(sack.position.y+16)/2,8)
-    hoist.scale.y=16-sack.position.y
-    hoist.visible=sack.visible
     mates.forEach((m,i)=>m.rotation.z=.12*Math.sin(i+u*4))
     reception.forEach((m,i)=>m.position.y=.05+Math.abs(Math.sin(f*5+i))*.41)
     const active=s.lock!==null&&s.phase==='run'
     boats.forEach(({p,beacon,deck,strobe,mount},i)=>{
-      const index=patrols.findIndex((d,j)=>j%2===i&&d-s.distance>205&&d-s.distance<1120)
+      const index=helping(s)&&s.spy%2===i?s.spy:active&&s.patrol%2===i?s.patrol:
+        patrols.findIndex((d,j)=>j%2===i&&d-s.distance>205&&d-s.distance<1120)
       p.visible=s.phase==='run'&&index>=0
       if(!p.visible)return
       const boat=cutter(index,s.distance)
@@ -226,6 +226,12 @@ export function expressView(renderer:T.WebGPURenderer){
       const aim=active&&s.patrol===index
       mount.rotation.y=Math.atan2(boat.x-(aim?s.aimX:x),(aim?s.aimD:s.distance)-boat.distance)-boat.yaw
       p.rotation.set(.04,boat.yaw,.05*Math.sin(t*3))
+      if(s.spy===index){
+        const spin=T.MathUtils.smoothstep(s.rescue,1.87,2.75)
+        p.rotation.y+=spin*Math.PI*2
+        p.rotation.z+=Math.sin(spin*8)*.28
+        p.position.y+=Math.sin(spin*Math.PI)*.78
+      }
       beacon.visible=(t*7%1)<.64
       strobe.visible=!beacon.visible
       deck.visible=index===s.patrol&&active&&s.shot<.12
@@ -254,8 +260,9 @@ export function expressView(renderer:T.WebGPURenderer){
     plume.draw(s)
     const clock=t+u+s.finish
     water.draw(s,clock)
-    ship.position.set(x,s.jump+.64*nightWater(x,z,clock),z)
-    ship.rotation.set(.105*v+.12*Math.sin(t*5)*Math.min(1,s.jump),-steer*.22,-steer*.22+s.rattle*Math.sin(t*42)*.38)
+    const hull=planing(s,clock)
+    ship.position.set(x,hull.y,z)
+    ship.rotation.set(hull.pitch,hull.yaw,hull.yaw+s.rattle*Math.sin(t*42)*.38,'YXZ')
     ship.updateMatrix()
     hulls[0].visible=!jet
     hulls[1].visible=jet
@@ -265,20 +272,7 @@ export function expressView(renderer:T.WebGPURenderer){
     cars.position.set(pierX,1,-goal-19)
     channel.draw(s.distance)
     beach.draw(s.distance,clock)
-    cargo.forEach((c,i)=>{
-      const k=i%2?1:-1,r=Math.max(0,Math.min(1,((delivered(s)?f:0)-i*.27)*.84))
-      const flying=i===s.cargo&&s.spill>0
-      c.visible=i<(preview?6:s.cargo)||flying
-      c.scale.set(jet?.438:1.32,jet?.285:.61,jet?.31:.837)
-      c.position.set(k*(jet?.53:.55),jet?1.23:1.292,(jet?2.25:1.885)+Math.floor(i/2)*.742).multiply(hulls[jet?1:0].scale).applyMatrix4(ship.matrix)
-      c.position.lerp(drop.set(pierX+k*4,3.62+c.scale.y*.5,-4219.4+(Math.floor(i/2)-1)*.93),r)
-      c.position.y+=Math.sin(r*Math.PI)*9
-      c.rotation.x=r*Math.PI*6
-      if(flying){
-        const u=1-s.spill/.78
-        c.position.x+=k*u*6;c.position.y+=Math.sin(Math.PI*u)*4;c.rotation.x=u*16
-      }
-    })
+    cargoMotion(s,ship,hulls[jet?1:0].scale,cargo,trolley,hoist,pulley,bridle)
     wake.draw(s)
     cam.aspect=a
     cam.fov=53+v*10+Math.max(0,s.speed-120)*.021
@@ -306,6 +300,7 @@ export function expressView(renderer:T.WebGPURenderer){
       cam.position.set(x+7,8,z+11)
       cam.lookAt(pierX,3,z-10)
     }
+    rescue.draw(s,cam)
     renderer.render(sea,cam)
   }
   function dispose(){
@@ -320,7 +315,7 @@ export function expressView(renderer:T.WebGPURenderer){
     moon.material.dispose()
     stars.dispose()
     points.material.dispose()
-    channel.dispose();beach.dispose()
+    rescue.dispose();channel.dispose();beach.dispose()
     water.dispose();wake.dispose();plume.dispose()
   }
   return {draw,dispose}

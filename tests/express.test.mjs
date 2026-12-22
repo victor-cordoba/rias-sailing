@@ -90,7 +90,7 @@ test('Los seis encuentros son continuos y el disparo nace en la posición de la 
 })
 
 test('Sin el tercer fardo la playa no da puntos y agotar el tiempo no permite continuar',()=>{
-  const s={...race(),phase:'run',cargo:2,distance:goal-2,x:pierX,patrol:6,gate:7}
+  const s={...race(),phase:'run',cargo:2,distance:goal-.08,speed:6,x:pierX,patrol:6,gate:7}
   advance(s,1/60,0,false)
   assert.equal(s.phase,'finish')
   assert.equal(points(s),0)

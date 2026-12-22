@@ -1,5 +1,5 @@
 import type {WebGPURenderer} from 'three/webgpu'
-import {alertSide,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
+import {available,callGaspar,helping,alertSide,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
 import {expressView} from './express-view'
 import './express.css'
 
@@ -40,6 +40,24 @@ function engine(jet:boolean){
     }
     let boom=false
     return {
+      pause(value:boolean){
+        void (value?ctx.suspend():ctx.resume()).catch(()=>{})
+      },
+      sonar(){
+        // Two short rising calls, followed by a comic splash.
+        for(const lag of [0,.21]){
+          const t=ctx.currentTime+lag,ping=ctx.createOscillator(),amp=ctx.createGain()
+          ping.frequency.setValueAtTime(724,t)
+          ping.frequency.exponentialRampToValueAtTime(lag?1650:1260,t+.14)
+          amp.gain.setValueAtTime(.045,t)
+          amp.gain.exponentialRampToValueAtTime(.0001,t+.24)
+          ping.connect(amp).connect(mix)
+          ping.start(t);ping.stop(t+.25)
+        }
+        spray(.76,.46,1360,.36)
+        spray(1.85,.68,440,.58)
+        spray(2,.55,1420,.37)
+      },
       strike(hit:boolean){
         const t=ctx.currentTime,osc=ctx.createOscillator(),volume=ctx.createGain()
         osc.type=hit?'sawtooth':'triangle'
@@ -80,6 +98,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     <div id="express-title">
       <strong>Fariña <i>Express</i></strong>
       <div>00:00 · Ría ficticia de Augacero</div>
+      <span>3 fardos · Praia do Rechupe · 90 s</span>
     </div>
     <div id="express-pick">
       <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Recoge más al cruzar las puertas verdes.</p>
@@ -100,6 +119,13 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     <div id="express-controls" hidden>
       <button id="port" aria-label="Girar a la izquierda">‹</button>
       <button id="starboard" aria-label="Girar a la derecha">›</button>
+      <button id="gaspar" aria-label="Gaspar, comodín contra una patrulla. Un uso por carrera" aria-keyshortcuts="G" hidden>
+        <svg viewBox="0 0 40 28" aria-hidden="true" fill="currentColor">
+          <path d="M2 24Q2 17 10 17Q8 12 10 3Q12 9 17 8Q27 2 33 12Q36 13 39 16Q37 18 31 16Q27 17 24 16L20 22Q18 19 19 16Q15 14 11 19Q13 23 11 27Q8 23 8 21Q4 21 2 24Z"/>
+          <circle cx="29" cy="12" r="1.4" fill="#071726"/>
+        </svg>
+        <span>Gaspar<small>SOS · ×1</small></span>
+      </button>
       <button id="turbo" aria-label="Mantén pulsado para activar el turbo">Turbo ››</button>
     </div>
     <div id="express-result" hidden><strong></strong><p></p><button id="again">Otra carrera</button></div>`
@@ -139,13 +165,19 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     el('express-zone').textContent=district(s.distance)
     el('integrity').textContent='Casco '+s.hull+' %'
   }
-  const keys=new Set<string>()
+  const keys=new Set<string>(),touches=new Map<number,string>()
+  const held=(code:string)=>{
+    if(keys.has(code))return true
+    for(const key of touches.values())if(key===code)return true
+    return false
+  }
   let tick=raceClock()
   let s=race(),motor:ReturnType<typeof engine>,sound=false,saved=false,closed=false,paused=false
   function select(jet:boolean){
     s=race(jet)
     tick=raceClock()
-    gui.classList.remove('targeted','struck','boosting')
+    gui.classList.remove('targeted','struck','boosting','rescue')
+    el('gaspar').hidden=true
     el('jet').setAttribute('aria-pressed',String(jet))
     el('launch').setAttribute('aria-pressed',String(!jet))
     el('express-pick').hidden=el('express-title').hidden=false
@@ -154,14 +186,24 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     saved=paused=false
     el('express-pause').hidden=true
   }
-  function release(){keys.clear();motor?.update(0,false)}
+  function release(){keys.clear();touches.clear()}
+  function sos(){
+    if(paused||!callGaspar(s))return
+    motor?.sonar()
+    el('turbo').focus({preventScroll:true})
+    el('gaspar').hidden=true
+  }
+  el('gaspar').onclick=sos
   function pause(value:boolean){
     release()
     if(s.phase!=='run'&&s.phase!=='countdown')return
     paused=value
+    motor?.pause(value)
+    if(paused)el('express-pause').focus({preventScroll:true})
     el('express-pause').textContent=paused?'▶':'Ⅱ'
     el('express-pause').setAttribute('aria-label',paused?'Continuar la carrera':'Pausar la carrera')
     el('express-controls').hidden=paused
+    if(!paused)el('turbo').focus({preventScroll:true})
     if(paused){
       gui.classList.remove('targeted','struck','boosting')
       el('express-direction').textContent='Carrera en pausa'
@@ -200,12 +242,18 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   }
   for(const [id,key] of [['port','ArrowLeft'],['starboard','ArrowRight'],['turbo','Space']]){
     const b=el(id)
-    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(key)}
-    b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{keys.delete(key)}
+    b.onpointerdown=e=>{
+      if(paused||e.button!==0)return
+      b.setPointerCapture(e.pointerId)
+      touches.set(e.pointerId,key)
+    }
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{touches.delete(e.pointerId)}
   }
   gui.onkeydown=e=>{
     e.stopPropagation()
-    if(e.code==='KeyP'&&!e.repeat)pause(!paused)
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.code==='KeyP'){pause(!paused);return}
+    if(e.code==='KeyG'){sos();return}
     if(!el('express-controls').hidden&&['ArrowLeft','ArrowRight','Space'].includes(e.code)){
       e.preventDefault();keys.add(e.code)
     }
@@ -218,8 +266,8 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   return (dt:number)=>{
     if(paused){view.draw(s);return}
     const fired=s.lock!==null,hits=s.hits
-    const steer=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
-    tick(s,dt,steer,keys.has('Space'))
+    const steer=Number(held('ArrowRight'))-Number(held('ArrowLeft'))
+    tick(s,dt,steer,held('Space'))
     view.draw(s)
     if(s.phase==='loading'){
       const intro=el('briefing')
@@ -240,10 +288,18 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     const avoid=alertSide(s)
     gui.classList.toggle('struck',s.rattle>0)
     gui.classList.toggle('targeted',avoid!==0)
-    gui.classList.toggle('boosting',s.phase==='run'&&keys.has('Space'))
+    el('gaspar').hidden=!available(s)
+    gui.classList.toggle('boosting',s.phase==='run'&&!helping(s)&&held('Space'))
+    gui.classList.toggle('rescue',helping(s))
+    if(helping(s)){
+      motor?.update(0,s.shock>0)
+      el('express-direction').textContent=s.rescue<.8?'¡Gaspar, axuda!':
+        s.rescue<1.86?'Agente 00 Peixe · ¡Torpedos!':'¡Patrulla al agua!'
+      return
+    }
     motor?.update(s.speed,s.shock>0,s.phase==='run'&&patrols[s.patrol]-s.distance<662)
     if(s.phase==='finish'){
-      el('express-pause').hidden=el('express-controls').hidden=el('express-nav').hidden=true
+      el('express-score').hidden=el('express-pause').hidden=el('express-controls').hidden=el('express-nav').hidden=true
       if(delivered(s)&&s.finish<1.2+.27*(s.cargo-1)){
         el('express-direction').textContent='¡Descargando fardos!'
         return
@@ -276,7 +332,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     const objective=beach?'Praia do Rechupe':'Carga '+s.gate
     const threat=patrols[s.patrol]-s.distance<655
     const metres=Math.ceil((beach?goal:s.gate*600)-s.distance)
-    const bearing=beach&&!metres?arrow+' Alinea con la playa':arrow+' '+objective+' · '+metres+' m'
+    const bearing=beach&&!metres?arrow+' Alineación asistida':arrow+' '+objective+' · '+metres+' m'
     el('express-direction').textContent=s.phase==='countdown'?String(Math.ceil(s.delay)):
       avoid?unit(s.patrol)+' · ¡Fuego! '+(avoid>0?'→':'←'):s.shock>0?'¡MACH 1!':
       s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+bearing

@@ -100,10 +100,10 @@ try{
     }
     // Sample real geometry in the same renderer after all passage checks.
     // This fixture only runs through Vite, without adding controls to dist.
-    window.trafficStudy=(across,along)=>{
+    window.trafficStudy=(across,along,cap=1.5)=>{
       const time=315,sail={...start(),time}
       env.change('noon')
-      env.quality(1.5)
+      env.quality(cap)
       env.ferry(time,true,1,true)
       const {x,z,vx,vz}=env.obstacles.at(-2)
       const speed=Math.hypot(vx,vz)
@@ -116,8 +116,56 @@ try{
       env.draw(sail,0,false,false,0,true)
       return {x,z,speed,stats:env.stats()}
     }
+    window.railStudy=async(kind,boat,t,cap,light)=>{
+      const [{watches,leap},{starts}]=await Promise.all([import('/src/arroaces.ts'),import('/src/navigation.ts')])
+      const {x,z}=starts[5],sail={...start(boat),x,z},wind=defaults()
+      env.aim()
+      env.orient()
+      env.change(light)
+      env.quality(cap)
+      env.tide.set(cap===3?.8:0)
+      env.ferry(0,true,1,true)
+      const pod=watches(env.land,env.obstacles,()=>.37)
+      pod.reset(kind)
+      let visit
+      for(let i=0;i<=Math.round(60*t);i++){
+        step(sail,wind,1/60)
+        visit=pod.update(sail,true)
+      }
+      if(visit?.kind!==kind)throw Error('No apareció '+kind)
+      env.ferry(sail.time,true,sail.chop,true)
+      const jump=leap(sail,visit,0)
+      const before=JSON.stringify(sail)
+      env.draw(sail,0,true,false,loadRatio(sail,wind),false,true,false,false,visit,true)
+      if(before!==JSON.stringify(sail)||jump.depth<=0)throw Error('Posición al saltar')
+      return {kind,boat,cap,t,cross:jump.cross,depth:jump.depth,stats:env.stats()}
+    }
+    window.feederStudy=(cap,level)=>{
+      const pose={...start(),x:1187,z:-575,time:34}
+      if(contact(pose,env.land,env.nearby(pose)))throw Error('Costado de Guixar obstruido')
+      env.change('afternoon')
+      env.quality(cap)
+      env.tide.set(level)
+      env.ferry(pose.time,true,1,true)
+      env.aim({name:'Guixar',x:1435.73,z:-502.56,y:9})
+      env.draw(pose,0,false,false,0,true)
+      return env.stats()
+    }
+    window.cinemaStudy=(boat,cap,light)=>{
+      const pose={...start(boat),time:21.5,heel:13}
+      env.ferry(pose.time,true,pose.chop,true)
+      env.aim()
+      env.change(light)
+      env.orient(102,1)
+      env.quality(cap)
+      env.tide.set(.4)
+      const before=JSON.stringify(pose)
+      env.draw(pose,0,false,false,loadRatio(pose,defaults()),false,true,true)
+      if(JSON.stringify(pose)!==before)throw Error('El reflejo movió el casco')
+      return env.stats()
+    }
     window.runExpress=async()=>{
-      const [{expressView},{race,advance,delivered,points,gates,gateX,pierX}]=await Promise.all([
+      const [{expressView},{race,advance,delivered,points,gates,gateX,pierX,callGaspar,helping}]=await Promise.all([
         import('/src/express-view.ts'),import('/src/express.ts')])
       const view=expressView(env.renderer),frames=new Map(),summary=[]
       for(const jet of [false,true]){
@@ -137,7 +185,13 @@ try{
             save('calle',state.distance>2025)
             save('muelle',state.distance>3345)
             save('playa',state.distance>4168)
-          }else save('moto',state.distance>1250)
+          }else{
+            if(state.spy<0&&state.lock!==null&&!callGaspar(state))throw Error('SOS no disponible')
+            save('espia',helping(state)&&state.rescue>.51)
+            save('torpedos',helping(state)&&state.rescue>1.29)
+            save('rescate',helping(state)&&state.rescue>2.19)
+            save('moto',state.distance>1250)
+          }
         }
         if(!delivered(state)||!points(state)||state.loaded!==gates)throw Error('Entrega fallida')
         summary.push({jet,time:state.time,hits:state.hits,cargo:state.cargo,score:points(state)})
@@ -295,13 +349,30 @@ try{
     await page.screenshot({path:'mar-paseo-lonja-'+name+'.png'})
   }
   assert.deepEqual(errors,[])
-  for(const [name,cross,along] of [['costado',103,14],['estelas',-43,-82]]){
-    const info=await page.evaluate(([x,z])=>window.trafficStudy(x,z),[cross,along])
+  for(const [name,cross,along,cap] of [['costado',103,14,1.5],['estelas',-43,-82,1.5],['reflejo',103,14,3]]){
+    const info=await page.evaluate(args=>window.trafficStudy(...args),[cross,along,cap])
     console.log('Catamarán',name,JSON.stringify(info))
     await page.screenshot({path:'mar-ferri-'+name+'.png'})
   }
+  for(const args of [['arroaces','j80',3.03,1.5,'noon'],['gaspar','j80',3.03,3,'afternoon'],
+      ['gaspar','oceanis',8.43,1.5,'noon'],['gaspar','ilca',8.43,3,'sunset']]){
+    const view=await page.evaluate(params=>window.railStudy(...params),args)
+    console.log('Avistamiento',JSON.stringify(view))
+    assert.equal(view.cross,args[2]>8)
+    await page.screenshot({path:'mar-proa-'+args[0]+'-'+args[1]+'.png'})
+  }
+  for(const [cap,level] of [[1.5,0],[3,1.2]]){
+    const stats=await page.evaluate(args=>window.feederStudy(...args),[cap,level])
+    console.log('Carguero de Guixar',cap,level,stats)
+    await page.screenshot({path:'mar-guixar-'+cap+'.png'})
+  }
+  for(const boat of ['j80','oceanis','ilca'])for(const cap of [1.5,3]){
+    const stats=await page.evaluate(args=>window.cinemaStudy(...args),[boat,cap,boat==='oceanis'?'sunset':'afternoon'])
+    console.log('Reflejo',boat,cap,stats)
+    await page.screenshot({path:'mar-reflejo-'+boat+'-'+cap+'.png'})
+  }
   const arcade=await page.evaluate(()=>window.runExpress())
-  assert.equal(arcade.names.length,10)
+  assert.equal(arcade.names.length,13)
   console.log('Fariña Express · dos entregas',JSON.stringify(arcade.summary))
   for(const name of arcade.names){
     await page.evaluate(id=>window.arcadeFrame(id),name)

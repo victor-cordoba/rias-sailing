@@ -21,7 +21,7 @@ export function followX(x:number,distance:number,arm:number){
 }
 export const gateX=(i:number)=>canal(i*600).x+12*Math.sin(i*2)
 export const patrols=[1050,1630,2260,2800,3350,3910]
-export const flight=.55
+export const flight=.55,spyDuration=2.75
 export function patrolX(index:number,d:number){
   const edge=canal(d)
   return edge.x+(index%2?1:-1)*(edge.half-6)
@@ -44,7 +44,7 @@ export const race=(jet=false)=>({
   jump:0,landing:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,
   hull:100,kick:0,rattle:0,team:0,shot:0,burst:0,splashX:0,splashD:0,
   launchX:0,launchD:0,aimD:0,aimX:0,hit:false,
-  patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
+  spy:-1,rescue:0,patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
 })
 export type Run=ReturnType<typeof race>
 export const delivered=(s:Run)=>s.time<=90&&s.hull>0&&s.distance>=goal&&Math.abs(s.x-pierX)<=11&&s.cargo>=delivery
@@ -52,6 +52,22 @@ export const points=(s:Run)=>delivered(s)?Math.max(0,Math.round(11000-s.time*100
 function signal(s:Run,message:string){
   s.flash=.95
   s.message=message
+}
+// This is an arcade power-up. The same race tick drives the cinematic
+// and the simulation. Do not lose race time or steer blindly during the cut.
+export const helping=(s:Run)=>s.spy>=0&&s.rescue<spyDuration
+export const available=(s:Run)=>s.phase==='run'&&s.spy<0&&
+  s.patrol<patrols.length&&patrols[s.patrol]-s.distance<=835
+export function callGaspar(s:Run){
+  if(!available(s))return false
+  s.spy=s.patrol++
+  s.rescue=0
+  s.lock=null
+  s.shot=s.burst=s.rattle=0
+  return true
+}
+export function jumpHeight(distance:number,speed:number){
+  return Math.max(0,Math.sin(distance*Math.PI/270))**2*speed/152
 }
 export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   if(s.phase==='select')return
@@ -69,7 +85,15 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   }
   if(s.phase==='countdown'){
     s.delay-=dt
-    if(s.delay<=0){s.phase='run';s.speed=s.jet?43:39}
+    if(s.delay<=1e-8){s.delay=0;s.phase='run';s.speed=s.jet?43:39}
+    return
+  }
+  if(helping(s)){
+    s.rescue=Math.min(spyDuration,s.rescue+dt)
+    if(s.rescue>=spyDuration-1e-8){
+      s.rescue=spyDuration
+      signal(s,'¡Grazas, Gaspar!')
+    }
     return
   }
   // Stop exactly on the deadline. A slow frame that straddles 90 s
@@ -80,7 +104,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   for(const id of ['shock','flash','spill','stun','bump','burst','rattle'] as const)s[id]=Math.max(0,s[id]-dt)
   const demand=turbo||s.time<2.3?(s.jet?405:420):(s.jet?83:91)
   const target=s.stun>0?26:demand*(.58+.0042*s.hull)
-  const approach=clamp((goal-s.distance)*.65,0,420)
+  const approach=clamp((goal-s.distance)*.65,6,420)
   s.speed+= (Math.min(target,approach)-s.speed)*(1-Math.exp(-dt*(approach<target?3.7:s.jet?1.4:1.05)))
   if(before<343&&s.speed>=343)s.shock=.6
   s.steer+=(clamp(helm,-1,1)-s.steer)*(1-Math.exp(-dt*9))
@@ -106,6 +130,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   }
   // An arcade volley has a fixed launch point and a visible impact.
   // The patrol cannot retarget it after firing. Jump height matters.
+  const airborne=s.lock!==null
   const intercept=patrols[s.patrol]
   if(intercept!==undefined&&s.lock===null&&intercept-s.distance<310){
     s.team=s.patrol%2
@@ -118,11 +143,10 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
     s.shot=0
   }
   const lastJump=s.jump
-  const wave=Math.max(0,Math.sin(s.distance*Math.PI/270))
-  s.jump=wave**2*s.speed/152
+  s.jump=jumpHeight(s.distance,s.speed)
   if(lastJump>.19&&s.jump<=.19)s.landing=.36
   else s.landing=Math.max(0,s.landing-dt)
-  if(s.lock!==null){
+  if(airborne&&s.lock!==null){
     s.shot+=dt
     if(s.shot+1e-8>=flight){
       const lateral=Math.abs(s.x-s.aimX)
@@ -138,10 +162,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
       s.patrol++;s.lock=null
     }
   }
-  if(goal-s.distance<8){
-    s.distance=goal
-    s.speed=0
-  }
+  if(s.distance>=goal)s.speed=0
   if((s.distance===goal&&Math.abs(s.x-pierX)<=11)||s.time>=90||!s.hull){
     s.phase='finish'
     s.speed=s.steer=s.jump=s.shock=s.spill=s.landing=0
