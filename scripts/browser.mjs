@@ -10,6 +10,7 @@ const browser = await chromium.launch({
 async function check(width, height, built = false, extra = false) {
   const label = (built ? 'dist' : 'dev') + '-' + width + 'x' + height
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 1400 })
+  page.setDefaultTimeout(90000)
   const photos=[]
   page.on('request',request=>{
     if(request.url().includes('/geodata/'))photos.push(request.url())
@@ -18,9 +19,14 @@ async function check(width, height, built = false, extra = false) {
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   const ui = id => page.locator('#' + id)
+  async function layer(mode){
+    await ui('chart-layers').click()
+    await ui('chart-layer-'+mode).click()
+    assert.equal(await ui('chart-layer-'+mode).getAttribute('aria-pressed'),'true')
+  }
   const capture = name => page.screenshot({ path: 'mar-' + label + '-' + name + '.png' })
   try {
-    await page.goto('http://127.0.0.1:' + (built ? 4173 : 5173) + '/')
+    await page.goto('http://127.0.0.1:' + (built ? 4173 : process.env.RIA_DEV_PORT || 5173) + '/')
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Vigo'))
     await page.waitForFunction(()=>document.querySelector('#perf')?.textContent.match(/[1-9]\d* teselas/))
     if(!extra){
@@ -243,7 +249,7 @@ async function check(width, height, built = false, extra = false) {
           assert.ok(photos.some(url=>url.endsWith('/1-4.webp')))
           const loaded=photos.slice()
           await ui('location').tap()
-          await ui('chart-mode').selectOption('aerial')
+          await layer('aerial')
           const map=ui('chart-map')
           const box=await map.boundingBox()
           await page.evaluate(()=>document.fonts.load('800 40px Outfit').then(fonts=>fonts.length))
@@ -267,7 +273,7 @@ async function check(width, height, built = false, extra = false) {
           assert.equal(await ui('chart-route').inputValue(),'')
           assert.deepEqual(photos,loaded,'La carta cargó imágenes adicionales')
           console.log('Lago · dos gestos, visual conservada y cero peticiones nuevas. '+before)
-          await ui('chart-mode').selectOption('chart')
+          await layer('chart')
           await ui('chart-close').tap()
           await ui('glass').tap()
         }
@@ -366,12 +372,12 @@ async function check(width, height, built = false, extra = false) {
     await ui('chart-minus').click()
     if(width===390 || width===1194)await capture('carta')
     if(width===1194){
-      await ui('chart-mode').selectOption('aerial')
+      await layer('aerial')
       await ui('chart-plus').click()
       await capture('ortofoto')
       await ui('chart-minus').click()
     }
-    for(const mode of ['aerial','relief','simple','chart'])await ui('chart-mode').selectOption(mode)
+    for(const mode of ['aerial','relief','simple','chart'])await layer(mode)
     await ui('chart-plus').click()
     await ui('chart-close').click()
     if(width===1194){
@@ -538,7 +544,7 @@ async function check(width, height, built = false, extra = false) {
     await ui('buoy').click()
     await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Mejor'))
     assert.deepEqual(errors, [])
-    if(!extra&&(width===1194||width===874||width===1440)){
+    if(!extra&&(width===390||width===1194||width===874||width===1440)){
       // Cold link, independent of the preceding exercise. The default
       // start without a query is exercised at the beginning of this run.
       // Hold the entry module for one screenshot of the real HTML and CSS.
@@ -553,7 +559,7 @@ async function check(width, height, built = false, extra = false) {
         await page.waitForFunction(()=>{
           const status=document.getElementById('status')
           return status&&getComputedStyle(document.getElementById('splash')).position==='fixed'&&
-            document.querySelector('#splash img').naturalWidth>0
+            Array.from(document.querySelectorAll('#splash img')).every(i=>i.naturalWidth>0)
         })
         assert.equal(await ui('status').textContent(),'Descargando fardos…')
         assert.equal(await ui('status').isVisible(),true)

@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {delivered,goal,pierX,type Run} from './express.ts'
 
 const smooth=T.MathUtils.smoothstep
-const quay=new T.Vector3(-8.78,5.26,2)
+const quay=new T.Vector3(-8.78,4.769,2)
 const hook=new T.Vector3(0,16,2)
 const roof=new T.Vector3(),level=new T.Quaternion()
 const vertical=new T.Vector3(0,1,0)
@@ -42,7 +42,8 @@ export function cargoMotion(s:Run,ship:T.Object3D,scale:T.Vector3,boxes:T.Object
     if(i===slot){
       const t=stage-i,travel=smooth(t,.14,.54),settled=smooth(t,.54,.75)
       const lift=smooth(t,0,.22),clear=8.66+Math.sin(travel*Math.PI)*.52
-      const y=quay.y+(clear-quay.y)*lift
+      const base=quay.y+box.scale.y*.5
+      const y=base+(clear-base)*lift
       box.position.x=quay.x+(box.position.x-quay.x)*travel
       box.position.z=quay.z+(box.position.z-quay.z)*travel
       box.position.y=y+(box.position.y-y)*settled
@@ -53,7 +54,7 @@ export function cargoMotion(s:Run,ship:T.Object3D,scale:T.Vector3,boxes:T.Object
       // The gantry stays above the same cross beam. The bridle can swing
       // out of plane as the vessel rises to meet it.
       a.copy(box.position).lerp(quay,back)
-      a.y+=box.scale.y*.5+.91+4.9*pull
+      a.y+=box.scale.y*.5*(1+back)+.91+4.9*pull
       block.position.copy(a)
       link(cable,a,hook)
       if(t>.75)continue
@@ -66,9 +67,9 @@ export function cargoMotion(s:Run,ship:T.Object3D,scale:T.Vector3,boxes:T.Object
       const time=(s.finish-i*.27)*.84,r=smooth(time,0,1)
       roof.set(pierX+side*4,3.62+box.scale.y*.5,-goal-19.4+(row-1)*.93)
       box.position.lerp(roof,r)
-      box.position.y+=Math.sin(r*Math.PI)*9
+      box.position.y+=Math.sin(r*Math.PI)*(6.3+row*.65)
       box.quaternion.slerp(level,r)
-      box.rotateX(r*Math.PI*6)
+      box.rotateX(r*Math.PI*2)
     }else if(lost){
       const t=1-s.spill/.78
       box.position.x+=side*t*6

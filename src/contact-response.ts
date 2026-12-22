@@ -65,6 +65,7 @@ type History=ReturnType<typeof impactHistory>
 // rebound on hard surfaces. Keep the component along the dock when grazing.
 // All losses are gameplay approximations, without a depth or repair model.
 export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obstacle[],history?:History):Strike|undefined{
+  if(s.grounded||s.capsize)return
   const t=findContact(s,land,objects)
   if(!t)return
   const {reason,arm,object}=t
@@ -128,12 +129,19 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
     s.x=previous.x
     s.z=previous.z
   }
+  if(grounded){
+    // Retain the last navigable pose and the normal for the crew push.
+    s.grounded=true
+    s.risk=0
+    s.speed=s.sway=s.leeway=s.yaw=s.aback=s.jibBack=s.pitchHit=s.rollHit=0
+  }
   return {reason,arm,normalX:nx,normalZ:nz,closing,traffic,loss}
 }
 
-// A short simulated crew push, available only after a recent contact.
+// A short simulated crew push, available while grounded or after a recent impact.
 // It changes momentum, never coordinates or the chosen wind.
 export function pushOff(s:State,hit:Strike){
+  s.grounded=false
   const h=s.heading*rad
   const along=hit.normalX*Math.sin(h)-hit.normalZ*Math.cos(h)
   const across=hit.normalX*Math.cos(h)+hit.normalZ*Math.sin(h)

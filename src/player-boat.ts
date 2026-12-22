@@ -1,3 +1,4 @@
+import {heelLift} from './displacement.ts'
 import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
 import {skirt} from './guards.ts'
@@ -98,6 +99,27 @@ function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:Re
   g.attributes.position.needsUpdate=true
   g.computeVertexNormals()
   g.computeBoundingSphere()
+}
+
+// A stranded hull rests at the selected water datum until the crew pushes
+// off. Waves and spray continue moving around it, even at zero boat speed.
+export function placeHull(boat:T.Group,s:State,level:number,
+  wave:(x:number,z:number,time:number,chop:number)=>number){
+  const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
+  const hull=fleet[s.boat],scale=hull.length/8,span=hull.beam/2.51
+  if(s.grounded){
+    boat.position.set(s.x,level,s.z)
+    boat.rotation.set(0,-h,-s.heel*rad,'YXZ')
+  }else{
+    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
+    const fore=height(2*scale),aft=height(-2*scale)
+    const port=wave(s.x+span*dz,s.z-span*dx,s.time,s.chop)
+    const starboard=wave(s.x-span*dz,s.z+span*dx,s.time,s.chop)
+    const roll=Math.atan2(starboard-port,2*span)
+    boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5+heelLift(s.boat,s.heel),s.z)
+    boat.rotation.set(Math.atan2(fore-aft,4*scale)+s.pitchHit,-h,roll-s.heel*rad+s.rollHit,'YXZ')
+  }
+  return {h,dx,dz,scale,span}
 }
 
 // One floating reference and one active model. Cache fittings by hull so

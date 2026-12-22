@@ -4,7 +4,7 @@ import {alertSide,freighterHull,raceClock,race,advance,gateX,goal,points,sequenc
 
 import * as T from 'three/webgpu'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from '../src/express-craft.ts'
-import {town} from '../src/express-town.ts'
+import {expressRia} from '../src/express-ria.ts'
 import {inletFloor,landingBeach} from '../src/express-beach.ts'
 import {nightWater,exhaust} from '../src/express-sea.ts'
 
@@ -190,14 +190,19 @@ test('El reloj arcade da la misma carrera con diferentes cadencias y los avisos 
 })
 
 test('El canal limita el dibujo de casas, luces y grúas al tramo de la carrera visible',()=>{
-  const scene=new T.Scene(),channel=town(scene)
-  assert.ok(scene.children.length>2)
-  for(const block of scene.children)assert.ok(block.count>0&&block.count<=block.instanceMatrix.count)
+  const scene=new T.Scene(),channel=expressRia(scene)
+  const blocks=scene.children[0].children.filter(child=>child.isGroup)
+  assert.ok(blocks.length>2)
   for(let d=0;d<=goal;d+=10){
     channel.draw(d)
-    const visible=scene.children.filter(mesh=>mesh.visible).length
-    if(d===0||d===goal)assert.equal(visible,0)
-    if(d>=980&&d<=3720)assert.ok(visible>=2&&visible<=6)
+    const visible=blocks.filter(block=>block.visible)
+    assert.ok(visible.length>=1&&visible.length<=4)
+    for(const block of visible)for(const mesh of block.children){
+      assert.ok(mesh.count<=mesh.instanceMatrix.count)
+      assert.equal(mesh.visible,mesh.count>0)
+    }
+    if(d===0)assert.ok(blocks[0].visible&&!blocks.at(-1).visible)
+    if(d===goal)assert.ok(!blocks[0].visible&&blocks.at(-1).visible)
   }
   channel.dispose()
   assert.equal(scene.children.length,0)

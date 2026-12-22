@@ -120,3 +120,6 @@
 #settings #crew-view{display:flex;align-items:center;gap:6px;border:1px solid #16445330;border-radius:13px;
   padding:0 11px;color:#12483e;background:#dcf1e9}
 #settings #crew-view[aria-pressed=true]{color:#fff;background:#134944}
+#settings #choose-place{display:block;margin-top:8px;width:100%;min-height:44px;
+  font-weight:680;background:#d9eeea;color:#0c5555}
+#settings #choose-place:active{background:#c5e4de}

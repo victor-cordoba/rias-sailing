@@ -1,3 +1,4 @@
+import {gelcoat} from './gelcoat.ts'
 import * as T from 'three/webgpu'
 import {grainTexture} from './teak.ts'
 import {gripTexture} from './deck-grip.ts'
@@ -51,6 +52,7 @@ function contact(id:BoatId){
 export function rigLight(){
   const sky=uniform(new T.Vector3()),seen=new WeakSet<T.Group>()
   const main=projectedShade(),jib=projectedShade()
+  const clock=uniform(0),datum=uniform(0),sunlight=uniform(1)
   const azimuth=uniform(new T.Vector3(1,0,0)),incident=uniform(new T.Vector3())
   function finish(mesh:T.Mesh,base:T.MeshStandardMaterial,id:BoatId,deck:boolean){
     const metal=base.metalness>=.24
@@ -65,13 +67,41 @@ export function rigLight(){
     surface.outputNode=Fn(()=>{
       const occlusion=main.shade().max(jib.shade()).mul(.35)
       const lit=output.rgb.mul(occlusion.oneMinus()).toVar()
-      if(deck)lit.mulAssign(contact(id).mul(.33).oneMinus())
+      if(deck){
+        lit.mulAssign(contact(id).mul(.42).oneMinus())
+        // Umbra and penumbra of the spar. Project the eye-independent
+        // sun ray in the boat frame so heel does not detach the shadow.
+        const mast=id==='ilca'?[-1.22,6,.031]:id==='j80'?[-.65,10,.065]:[-1.1,13.9,.084]
+        const ray=incident.xz,q=positionLocal.xz.sub(vec2(0,mast[0]))
+        const t=q.dot(ray).negate().div(ray.dot(ray).max(.0001)).max(0)
+        const range=positionLocal.y.add(incident.y.mul(t))
+        const spread=t.mul(.006).add(.006)
+        const edge=q.add(ray.mul(t)).length().sub(mast[2])
+        const umbra=smoothstep(spread.negate(),spread,edge).oneMinus()
+          .mul(smoothstep(0,.06,t)).mul(smoothstep(mast[1]-.12,mast[1],range).oneMinus())
+        lit.mulAssign(umbra.mul(sunlight).mul(.43).oneMinus())
+      }
       if(grip){
         // 125 mm per tile, sixteen embossed diamonds along each axis.
         // Local X/Z prevents the mould from sliding when the hull rolls.
         const pad=texture(gripTexture(),positionLocal.xz.mul(8))
         const relief=pad.rg.sub(.5).dot(incident.xz).mul(.36)
         lit.mulAssign(relief.add(pad.b.sub(.6).mul(.15)).mul(grip).add(1))
+      }
+      if(grip&&deck){
+        // The salt streaks stay on the mould. Only the short reflected
+        // rays move with the water. Fade them out on the horizontal deck.
+        const area=positionLocal.z.add(positionLocal.x.mul(.31)).mul(.38)
+        const alt=positionWorld.y.sub(datum)
+        const film=texture(gelcoat(),vec2(area,positionLocal.y.mul(1.35)))
+        const wash=texture(gelcoat(),vec2(area.add(clock.mul(.061)),alt.mul(.76).add(clock.mul(.074))))
+        const near=smoothstep(6,19,positionWorld.sub(cameraPosition).length()).oneMinus()
+        const flank=smoothstep(.06,.42,incident.y.abs().add(.27)).mul(near)
+          .mul(smoothstep(id==='ilca'?.11:id==='j80'?.52:.87,id==='ilca'?.18:id==='j80'?.65:1.04,positionLocal.y).oneMinus())
+        const lip=smoothstep(.08,.34,alt.sub(film.g.mul(.12))).oneMinus()
+        const glint=wash.r.mul(.42).add(film.b.mul(.05)).mul(sunlight)
+        const bounce=vec3(.46,.89,1).mul(glint).sub(vec3(.13,.069,.045))
+        lit.mulAssign(bounce.mul(lip).sub(film.b.mul(.053)).mul(flank).add(1))
       }
       if(wood){
         const anchor=positionLocal.xz.sub(wood.xy)
@@ -108,7 +138,7 @@ export function rigLight(){
         reflected=mix(reflected,turned,smoothstep(.72,.98,h.abs()).oneMinus())
       }
       // Keep rubber dark without switching off the sky in shaded steel.
-      const sheen=metal?edge.mul(.29).add(.41):edge.mul(.17).add(.021)
+      const sheen=metal?edge.mul(.31).add(.46):edge.mul(.29).add(.034)
       const strength=metal?smoothstep(.04,.42,attribute('color','vec3').dot(vec3(.2126,.7152,.0722))).mul(.92).add(.08):
         lit.mul(2.4).add(.08).min(vec3(1,1,1))
       const clear=grip?grip.mul(.82).oneMinus():1
@@ -122,7 +152,10 @@ export function rigLight(){
     base.dispose()
   }
   const inverse=new T.Quaternion()
-  function attach(group:T.Group,colour:T.Color,id:BoatId,sun:T.Vector3){
+  function attach(group:T.Group,colour:T.Color,id:BoatId,sun:T.Vector3,time=0,level=0,direct=1){
+    clock.value=time
+    datum.value=level
+    sunlight.value=direct
     azimuth.value.set(sun.x,0,sun.z).normalize()
     inverse.copy(group.parent?.quaternion??group.quaternion).invert()
     incident.value.copy(sun).applyQuaternion(inverse)

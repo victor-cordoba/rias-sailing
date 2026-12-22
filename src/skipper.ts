@@ -44,6 +44,8 @@ function hinge(a:V,b:V,pole:V,r:number,s:number):V{
   return plus(plus(a,axis,t),unit(offset),Math.sqrt(Math.max(.0004,r*r-t*t)))
 }
 
+export const crewFrames={turn,at,link,hinge,mix,plus}
+
 // Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
 export function skipperPose(s:Watch,helm:number){
   const small=s.boat==='ilca',wheel=s.boat==='oceanis',time=s.time
@@ -494,3 +496,5 @@ export function buildSkipper(boat:T.Group){
   }
   return {update,dispose}
 }
+
+export {figure as skipperFigure}

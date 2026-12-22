@@ -1,6 +1,7 @@
 import {j80Rig,j80Boom,supportJ80,rigSide} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
 import {makeWake} from './wake.ts'
+import {raceCrew} from './race-crew.ts'
 import {shapeCloth} from './cloth-shape.ts'
 import {batch} from './deck.ts'
 import {hullGeometry,station} from './hull.ts'
@@ -94,6 +95,9 @@ export function raceView(scene:T.Scene,teams:Rival[],mainMap:T.Texture|null,jibM
   const display=new T.Group()
   scene.add(display)
   display.add(root)
+  // Like the hull instances, crew vertices use the current sea-grid origin.
+  // Only the trails in display have absolute coordinates.
+  const sailors=raceCrew(root,teams)
   const trails=teams.map(()=>{
     const foam=new T.Group()
     foam.name='Estela de regata'
@@ -130,6 +134,7 @@ export function raceView(scene:T.Scene,teams:Rival[],mainMap:T.Texture|null,jibM
       if(trail.foam.visible)trail.update?.(s,cx,cz,height,level,pose)
       hull.setMatrixAt(i,pose.matrix)
       rig.setMatrixAt(i,pose.matrix)
+      sailors(i,pose.matrix,s,c.tiller)
       const mainAngle=j80Boom(s.boom),load=loadRatio(s,c),angle=headsailAngle(mainAngle,s.jibBack)
       spar.position.set(0,main[0],main[1])
       spar.rotation.set(0,mainAngle*rad,0)

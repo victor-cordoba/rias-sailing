@@ -16,7 +16,10 @@ import {causewayPoint} from '../../src/rodas.ts'
 import {fleet} from '../../src/fleet.ts'
 import {coach} from '../../src/assistance.ts'
 import {contact,departureState,starts,nearbyObstacles} from '../../src/navigation.ts'
-import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,atlantic,beyondRodas,homeward,beyondFaro,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
+import {
+  toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,atlantic,beyondRodas,homeward,beyondFaro,
+  crossing,departure,passage as gates,breeze,createGuide,continueAt,remainingTour,vigoBaiona,rodasBaiona
+} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
@@ -613,6 +616,43 @@ function roundTrip(s,originName){
 }
 roundTrip({...start(),x:inlet.start.x,z:inlet.start.z},false)
 
+// Use the same pilot, terrain, fixed obstacles and moving ferry as in Paseo.
+// The UI uses the J/80. Also exercise these tracks with the other two hulls.
+// A stop advances the waypoint index, never the boat, wind or ferry clock.
+function baionaCircuit(tour,s,origin='directo'){
+  const before={...s},pilot=continueAt(s,tour)
+  const c={...defaults(),...tour.wind},nearby=nearbyObstacles(withTraffic,portObstacles.length)
+  const label=tour.start.name+' ⇄ Baiona · '+s.boat+' · '+origin
+  assert.deepEqual(s,before)
+  const distance=remainingTour(tour.start,tour.legs)
+  let n=0,total=0,stops=0
+  while(!pilot.done){
+    const {x,z}=s
+    pilot.steer(s,c)
+    advance(s,c,1/60)
+    ferry(s.time,false,s.chop,undefined,c)
+    const issue=contact(s,height,nearby(s))
+    if(issue||++n>1200000)assert.fail(label+' · '+(issue||'Demora')+' hacia '+pilot.target.name+' en '+[s.x,s.z,s.time])
+    total+=Math.hypot(s.x-x,s.z-z)
+    const reached=pilot.check(s)
+    if(reached?.stop){
+      stops++
+      assert.equal(reached.name,'Baiona · Monterreal')
+      assert.ok(!pilot.done&&s.speed>0)
+      assert.ok(remainingTour(s,tour.legs,pilot.leg)>10000)
+    }
+  }
+  assert.equal(stops,1)
+  assert.ok(Math.abs(total-distance)<200,label+' · recorrido fuera de tolerancia')
+  assert.ok(Math.abs(s.time-before.time-n/60)<.00001)
+  assert.equal(remainingTour(s,tour.legs,pilot.leg),0)
+  assert.equal(continueAt(s,tour).tour,tour)
+  console.log(label,n,'pasos ·',(total/1852).toFixed(3),'mn sin contacto')
+}
+for(const tour of [vigoBaiona,rodasBaiona])for(const id of Object.keys(fleet))
+  baionaCircuit(tour,departureState(id,tour.start))
+baionaCircuit(rodasBaiona,{...boat},'tras San Simón')
+
 // From the club to the Cangas seawall and back. Do not reset heading,
 // speed, ferry time or position at the intermediate stop.
 {
@@ -640,6 +680,7 @@ roundTrip({...start(),x:inlet.start.x,z:inlet.start.z},false)
   assert.equal(stops,1)
   assert.ok(total/1852>5&&total/1852<6)
   console.log('Cangas ida y vuelta ·',n,'pasos',total/1852,'M · distancia mínima al centro de un disco del ferri',closest)
+  baionaCircuit(vigoBaiona,{...s},'tras Cangas')
   roundTrip(s,'tras Cangas')
 }
 
@@ -665,7 +706,7 @@ function eastbound(s,label,direct=false){
   console.log('Rodas a Vigo',label,n,'pasos',(total/1852).toFixed(3),'M')
   return s
 }
-eastbound({...start(),x:toVigo.start.x,z:toVigo.start.z},'directo',true)
+baionaCircuit(vigoBaiona,eastbound({...start(),x:toVigo.start.x,z:toVigo.start.z},'directo',true),'tras Rodas')
 roundTrip(eastbound({...boat},'desde San Simón'),'tras Rodas')
 
 // Both ways to start the Freu extension run the same 60 Hz controls.
@@ -699,4 +740,6 @@ for(const connected of [true,false]){
   eastbound({...s},connected?'tras el circuito completo':'tras el Freu')
   console.log('Freu ida y vuelta · M acumuladas',(west+east+(connected?travelled:0))/1852)
 }
-throughFreu({...start(),x:homeward.start.x,z:homeward.start.z},homeward,null,'salida directa del faro')
+const fromFaro=departureState('j80',homeward.start)
+throughFreu(fromFaro,homeward,null,'salida directa del faro')
+baionaCircuit(rodasBaiona,fromFaro,'tras el faro')

@@ -3,9 +3,10 @@ import {propellerWash,ferryLines} from './catamaran.ts'
 import {batch} from './deck.ts'
 import type {Obstacle as Contact} from './navigation.ts'
 import {trafficRig,trafficTrim,type TrafficWind} from './traffic-rig.ts'
+import {trafficCrew} from './race-crew.ts'
 
 type Kind='aduanas'|'guardia'|'sloop'|'cutter'
-type Trim=ReturnType<typeof trafficRig>
+type Sail={trim:ReturnType<typeof trafficRig>,pilot:ReturnType<typeof trafficCrew>}
 
 // Metres, local +Z aft. Share the deck-edge outline with contact detection.
 const sailStations=[[-3.7,.025,1.06],[-3.15,.54,.94],[-2,1.04,.82],
@@ -64,7 +65,7 @@ function model(kind:Kind){
     }
   }
   finish()
-  return {boat,rig:sail?trafficRig(boat,stripe):undefined}
+  return {boat,rig:sail?{trim:trafficRig(boat,stripe),pilot:trafficCrew(boat,stripe)}:undefined}
 }
 
 type Sampler=(t:number,p:T.Vector3)=>T.Vector3
@@ -91,8 +92,8 @@ export function clearLags(sample:Sampler,period:number){
 export function harbourTraffic(scene:T.Scene,circuit:Circuit,obstacles:Contact[],twin:()=>T.Group){
   const {sample,period,points,safe}=circuit
   const craft:{boat:T.Group,position:Sampler,lag:number,arm:number,discs:Contact[],
-    rig?:Trim,wash?:ReturnType<typeof propellerWash>}[]=[]
-  function add({boat,rig}:{boat:T.Group,rig?:Trim},position:Sampler,lag:number,large=false){
+    rig?:Sail,wash?:ReturnType<typeof propellerWash>}[]=[]
+  function add({boat,rig}:{boat:T.Group,rig?:Sail},position:Sampler,lag:number,large=false){
     const sections=large?ferryLines:rig?sailStations:patrolStations
     const hull={x:1e6,z:1e6,dx:0,dz:-1,sections}
     const discs:Contact[]=large?Array.from({length:3},()=>({x:1e6,z:1e6,radius:4.65,hull})):
@@ -165,7 +166,10 @@ export function harbourTraffic(scene:T.Scene,circuit:Circuit,obstacles:Contact[]
       const l=arm*1.25
       const bow=surface(a.x+l*b.x,a.z+l*b.z,time,chop)
       const stern=surface(a.x-l*b.x,a.z-l*b.z,time,chop)
-      if(rig&&trim)rig(trim.angle,trim.draft)
+      if(rig&&trim){
+        rig.trim(trim.angle,trim.draft)
+        rig.pilot(t,trim.angle,trim.roll,position)
+      }
       const roll=trim?.roll??0
       boat.position.set(a.x,(bow+stern)*.5,a.z)
       boat.rotation.set(Math.atan2(bow-stern,2*l),Math.atan2(-b.x,-b.z),roll,'YXZ')

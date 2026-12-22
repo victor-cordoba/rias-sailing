@@ -171,7 +171,7 @@ Los personajes del arcade y de su escena de carga, los edificios de Augacero y l
 
 El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno reflejado por [los herrajes](src/rig-light.ts) se generan en el juego. El nuevo [catamarán](src/catamaran.ts) combina dos cascos, pasaje y dos estelas. Su forma se inspira en los ferris de la ría. Las dimensiones y la decoración son aproximadas.
 
-[Vehículos](src/express-craft.ts), [espuma y humo](src/express-sea.ts), [callejero](src/express-town.ts), [playa](src/express-beach.ts), personajes y mezcla de audio de la carrera son originales. La carrera no usa imágenes de una serie, retratos de personas públicas, voces ajenas ni material geográfico. No se han incorporado modelos ni grabaciones externos en esta revisión.
+[Vehículos](src/express-power.ts), [carguero](src/express-freighter.ts), [descarga](src/express-craft.ts), [espuma y humo](src/express-sea.ts), [ría ficticia](src/express-ria.ts), [playa](src/express-beach.ts), personajes y mezcla de audio de la carrera son originales. La carrera no usa imágenes de una serie, retratos de personas públicas, voces ajenas ni material geográfico. No se han incorporado modelos ni grabaciones externos en esta revisión.
 
 ### Agua, tráfico y fauna
 
@@ -214,3 +214,9 @@ El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://gith
 ## Baiona
 
 [Carabela de La Pinta](src/pinta.ts) procedural original, casco orientativo de 22,8 × 6,6 m, con detalle de proximidad y modelo simplificado a 410 m. Compartir 15 cuadernas de contacto. Quedan fuera del volumen rígido el bauprés alto y la pala. [Vistas](docs/revisiones/baiona-guixar/). No se incorporaron planos ni fotos de terceros.
+
+## 0.12.0 · Acabados y maniobras
+
+[Herrajes](src/deck-hardware.ts), [acabado del casco](src/gelcoat.ts), [entrada de mar](src/green-water.ts), [tripulaciones](src/race-crew.ts), [nadador](src/swimmer.ts) y [mapa táctico](src/regatta-map.ts) son modelos, mapas y dibujos originales del proyecto. Se generan en el navegador. La maniobra de recuperación y el volumen sumergido se estiman a partir de las formas simuladas del casco.
+
+[La primera línea de Baiona](src/baiona-land.ts) y la vegetación de [Monteferro y Cangas](src/woodland.ts) reutilizan el atlas y la máscara de [GEODATA](GEODATA.md). Las agrupaciones de casas y árboles son aproximaciones. El hormigón, el verdín y la chapa del [muelle](src/quay-finish.ts) se generan por procedimiento. No se han incorporado retratos, texturas de pago ni fotografías particulares.

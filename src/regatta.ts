@@ -8,6 +8,17 @@ type Point={x:number,z:number}
 type Pose=Pick<State,'x'|'z'|'heading'>
 export const breeze={from:15,wind:14},countdown=10
 export const regattaStep=1/60
+
+// A reproducible, simulated wind for all four boats, in meteorological
+// degrees FROM and knots. The starting sequence keeps its original values.
+export function raceWind(time:number){
+  const t=Math.max(0,time-countdown)
+  const f=Math.min(1,t/9),gain=f*f*(3-2*f)
+  const shift=1.65*Math.sin(.075*t)+.81*Math.sin(.162*t+.31)
+  const gust=.46*Math.sin(.137*t)+.31*Math.sin(.278*t-.64)**3
+  return {from:breeze.from+gain*shift,wind:breeze.wind+gain*gust}
+}
+
 export const startLine={x:670,z:-325},alpha={x:340,z:-490},bravo={x:410,z:-240}
 export const course=[startLine,alpha,bravo,startLine]
 export const heading=(a:Point,b:Point)=>wrap(Math.atan2(b.x-a.x,a.z-b.z)/rad)
@@ -21,7 +32,7 @@ function station(along:number,side:number){
   return {x:startLine.x+normal.x*along+right.x*side,z:startLine.z+normal.z*along+right.z*side}
 }
 export const pins=[station(0,-half),station(0,half),alpha,bravo]
-export const startBoat=(lane=0)=>({...start(),...station(-42,lane),heading:initialHeading})
+export const startBoat=(lane=0,setback=42)=>({...start(),...station(-setback,lane),heading:initialHeading})
 function gate(i:number){
   const inCourse=heading(course[i-1],course[i]),outCourse=heading(course[i],course[i+1])
   return direction(inCourse+signed(outCourse-inCourse)/2)
@@ -71,16 +82,55 @@ export function score(p:Progress,prev:Pose,s:State){
   if(p.leg===4)p.finish=time
 }
 
+// Stagger the run-up, never the gun. The inside boat judges the line
+// about two seconds earlier, still with its bow behind it at t=10 s.
 const crews=[
-  {name:'Sálvora',color:0xda5137,lane:-18,radius:10},
-  {name:'Ons',color:0x167d85,lane:12,radius:22},
-  {name:'Arousa',color:0xf2b536,lane:24,radius:28}
+  {name:'Sálvora',color:0xda5137,lane:-18,radius:10,setback:35},
+  {name:'Ons',color:0x167d85,lane:12,radius:22,setback:42},
+  {name:'Arousa',color:0xf2b536,lane:24,radius:28,setback:42}
 ]
 function opponent(team:typeof crews[number]){
-  return {...team,s:startBoat(team.lane),c:{...breeze,sheet:33,tiller:0},p:progress(),steerTo:0}
+  return {...team,s:startBoat(team.lane,team.setback),c:{...breeze,sheet:33,tiller:0},p:progress(),steerTo:0,room:0,hold:0,dodge:0}
 }
 export type Rival=ReturnType<typeof opponent>
-function advance(r:Rival){
+
+function yieldFor(r:Rival,side:number,duration:number){
+  if(r.room<.05)r.dodge=side<0?1:-1
+  r.hold=Math.max(r.hold,r.s.time+duration)
+}
+
+// Predict the closest approach in a boat-aligned ellipse. Hold a decision
+// through the turn instead of changing side every time the bows cross.
+function giveRoom(r:Rival,player:State){
+  const {s}=r
+  const x=player.x-s.x,z=player.z-s.z
+  if(x*x+z*z>42*42)return
+  const a=s.heading*rad,dx=Math.sin(a),dz=-Math.cos(a)
+  const along=x*dx+z*dz,side=z*dx-x*dz
+  const angle=(player.heading+player.leeway-s.heading)*rad
+  const ca=Math.cos(angle),sa=Math.sin(angle)
+  const da=player.speed*ca-player.sway*sa-s.speed
+  const ds=player.speed*sa+player.sway*ca
+  // A straight-line extrapolation across a buoy predicts a collision
+  // even in two concentric lanes. Shorten the horizon through the turn.
+  const rounding=separation(s,alpha)<36||separation(s,bravo)<36
+  // A player cutting in can already be on our tangent while still astern.
+  // Leave a gap early enough to turn on the proper side of the buoy.
+  if(!rounding&&(r.steerTo===1||r.steerTo===2)&&r.p.leg===r.steerTo){
+    const m=course[r.steerTo],dist=separation(s,m),h=player.heading*rad
+    const projected=(player.x-m.x)*Math.cos(h)+(player.z-m.z)*Math.sin(h)
+    if(dist<160&&Math.abs(projected-r.radius)<5.9&&along> -10&&along<19&&ca>.94)
+      return yieldFor(r,side,4.5)
+  }
+  const beam=(rounding?3.28:4.56)+2.1*Math.abs(sa)
+  const wa=1/(10*10),ws=1/(beam*beam)
+  const closing=-(along*da*wa+side*ds*ws)
+  const time=Math.max(0,Math.min(rounding?1.1:13,closing/(da*da*wa+ds*ds*ws+.00001)))
+  const risk=(along+time*da)**2*wa+(side+time*ds)**2*ws
+  if(risk>=1||along<0&&closing<=0&&risk>.55||along< -5||along>13&&da>=0)return
+  yieldFor(r,side,3)
+}
+function advance(r:Rival,wind:typeof breeze,player?:State){
   const {s,c,p,radius}=r
   const prev={x:s.x,z:s.z,heading:s.heading}
   let wanted=initialHeading
@@ -93,11 +143,23 @@ function advance(r:Rival){
     const a=course[r.steerTo]
     wanted=heading(s,a)+Math.asin(Math.min(1,radius/separation(s,a)))/rad
   }else if(r.steerTo===3){
-    wanted=p.leg<4?heading(s,startLine):heading(s,station(-66,r.lane*1.35))
+    // The finish is crossed in reverse. Keep separate lanes on both
+    // sides of the line, especially for a close pair off mark B.
+    wanted=p.leg<4?heading(s,station(0,-r.lane*.66)):heading(s,station(-66,-r.lane*1.35))
     if(p.leg===4&&through(s,normal)<-49)r.steerTo=4
   }else if(r.steerTo===4)wanted=80
+  Object.assign(c,wind)
+  if(player&&r.steerTo<4)giveRoom(r,player)
+  // Ease back to racing trim more gradually than we spill drive. No
+  // position or velocity overrides, all boats use the same J/80 physics.
+  const yielding=s.time<r.hold
+  r.room+=((yielding?1:0)-r.room)*(yielding ? .018 : .009)
+  const phase=r.lane*.131
+  const error=.49*Math.sin(s.time*.219+phase)+.22*Math.sin(s.time*.48+2*phase)
+  const trim=.23*Math.sin(s.time*.152+phase)+.12*Math.sin(s.time*.243-phase)
+  wanted+=error+3.6*r.dodge*r.room
   c.tiller=-Math.max(-1,Math.min(1,signed(wanted-s.heading)/22))
-  c.sheet=r.steerTo===4?88:coach(s,c).sheet
+  c.sheet=r.steerTo===4?88:Math.max(4,coach(s,c).sheet+trim-23*r.room)
   step(s,c,regattaStep)
   score(p,prev,s)
   return prev
@@ -111,10 +173,11 @@ export function lineUp(){
     const hull=shapeOf(r.s)
     for(let k=-1;k<=1;k++)contacts.push({x:r.s.x+arm*k*hull.dx,z:r.s.z+arm*k*hull.dz,radius,vx:0,vz:0,hull})
   }
-  function tick(){
+  function tick(boat?:State){
+    const wind=raceWind(rivals[0].s.time)
     let i=pins.length
     for(const r of rivals){
-      const s=r.s,prev=advance(r),axis=direction(s.heading),back=direction(prev.heading)
+      const s=r.s,prev=advance(r,wind,boat),axis=direction(s.heading),back=direction(prev.heading)
       const hull=contacts[i].hull!
       hull.x=s.x
       hull.z=s.z
@@ -155,7 +218,7 @@ export function watchTime(seconds:number){
 export function signals(race:Regatta,s:State){
   const {player:p}=race,leg=p.leg,t=Math.round((s.time-countdown)*60)/60
   const place=race.rank(s)+'º/4'
-  if(leg===4)return {title:'Meta · '+place+' · '+watchTime(p.finish),hint:'Capitán → Reiniciar salida',target:startLine,card:'Meta'}
+  if(leg===4)return {title:'Meta · '+place+' · '+watchTime(p.finish),hint:'',target:startLine,card:'Meta'}
   const guide=p.rounding||leg
   const name=['Salida','Boya A','Boya B','Meta'][guide]
   const round=guide===1||guide===2

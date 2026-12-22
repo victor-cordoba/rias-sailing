@@ -2,6 +2,11 @@
 // Outboard is positive on both legs, from the town towards the beacon.
 export const bend={x:-4474,z:-1600}
 export const cangasHead={x:-4318,z:-1811}
+// Dark belts above the market and Rodeira in ria.webp. Keep north of
+// the residential strip and within tile 4-2 for independent culling.
+export const cangasSlopes:[number,number,number,number][]=[
+  [-5520,-4160,-5024,-3008],[-2992,-3376,-2240,-2640]
+]
 function span(a:{x:number,z:number},b:{x:number,z:number}){
   const dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz)
   return {a,b,length,c:dx/length,s:dz/length}

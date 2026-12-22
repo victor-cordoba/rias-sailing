@@ -6,7 +6,9 @@
 
 ## Revisión de las instrucciones más recientes
 
-[Plan de acción V01–V15](PLAN-DE-ACCION.md). Incluye desarrollo, límites, dependencias, pruebas y siguiente paso para los cambios de la costa, los controles, la tripulación y ambos modos. El acceso visible desde el capitán prevalece sobre la petición original de ocultar Fariña Express.
+[Plan de acción V01–V32](PLAN-DE-ACCION.md). Incluye desarrollo, límites, dependencias, pruebas y siguiente paso para los cambios de la costa, los controles, la tripulación y ambos modos. El acceso visible desde el capitán prevalece sobre la petición original de ocultar Fariña Express.
+
+**0.12.0**. Revisar antes el casco escorado y la maniobra de recuperación (B03, V32). Después, agua sobre cubierta y reflejos próximos. En tierra dar prioridad a la primera línea de Vigo y Cangas (A00). Mantener la [prueba de paso](../scripts/geo/passage.mjs) de ambas rutas de Baiona y los escenarios de [primer plano](../scripts/closeups.mjs).
 
 ## Cómo usar este registro
 

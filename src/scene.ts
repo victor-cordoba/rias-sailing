@@ -1,3 +1,5 @@
+import {swimmer} from './swimmer.ts'
+import {swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
 import {bowVisitors} from './pod'
 import {rigLight} from './rig-light'
@@ -12,11 +14,13 @@ import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
 import {makeWake} from './wake'
+import {makeGreenWater} from './green-water.ts'
+import {playerCrew} from './race-crew.ts'
 import {trafficShade} from './traffic-light'
 import {buildFerry} from './ferry'
 import {raceView} from './rivals.ts'
 import {countdown,type Regatta} from './regatta.ts'
-import {boatLocker,type Cloth} from './player-boat'
+import {boatLocker,placeHull,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
 import {bridgeLight} from './bridge-light'
 import {nearbyObstacles,rande} from './navigation'
@@ -132,12 +136,12 @@ export async function makeScene(){
     if(!cinema){
       const mat=new T.MeshStandardNodeMaterial({side:T.DoubleSide,vertexColors:true,
         map:facets,normalMap:ripples,color:balanced.color})
+      green.seal(mat)
       cinema={mat,shade:marketLight(mat,optics,true)}
     }
     return cinema
   }
   const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x156471),martino=new T.Color(0x299b95)
-  const wake=makeWake(scene,water)
   let visitors:ReturnType<typeof bowVisitors>|undefined
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
@@ -227,6 +231,11 @@ export async function makeScene(){
     drag=undefined
   }
   const boat=new T.Group();scene.add(boat)
+  let person:ReturnType<typeof swimmer>|undefined
+  const green=makeGreenWater(boat)
+  green.seal(balanced)
+  const wake=makeWake(scene,water,false,green.seal)
+  const trimmer=playerCrew(boat)
   const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
   let regattaView:ReturnType<typeof raceView>|undefined
   const reflectedCloth=new T.Color(0xd6d9ce)
@@ -256,24 +265,19 @@ export async function makeScene(){
     const cinematic=pixelCap>2
     sea.material=cinematic?cine().mat:balanced
     bridge(s.time)
-    const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
-    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
+    const {h,dx,dz,scale,span}=placeHull(boat,s,level,wave)
     const {mainsail,foresail,tiller,group}=setBoat(s,helm,load)
-    const face=sailor.update(s,helm,tiller,!magnified&&!inspect&&!rigView&&!railView&&!onboard,crew)
+    const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
+    const face=sailor.update(s,helm,tiller,outside,crew)
+    trimmer(s,!!regatta&&outside&&!portrait)
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
-    const hull=fleet[active],scale=hull.length/8,span=hull.beam/2.51
-    const fore=height(2*scale),aft=height(-2*scale)
-    const port=wave(s.x+span*dz,s.z-span*dx,s.time,s.chop)
-    const starboard=wave(s.x-span*dz,s.z+span*dx,s.time,s.chop)
-    const roll=Math.atan2(starboard-port,2*span)
     const seat=dinghy?1.22:cruiser?4.24:2.53
     const side=seatOffset(active)
     eyeY=dinghy?1.11:cruiser?2.54:2.1
-    boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5,s.z)
-    boat.rotation.set(Math.atan2(fore-aft,4*scale)+s.pitchHit,-h,roll-s.heel*rad+s.rollHit,'YXZ')
-    finishRig.attach(group,sky,s.boat,sun)
+    const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
+    finishRig.attach(group,sky,s.boat,sun,s.time,level,direct)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     const breeze=T.MathUtils.clamp(s.chop,0,1.5)
@@ -291,6 +295,9 @@ export async function makeScene(){
       regattaView.draw(regatta,cx,cz,(x,z)=>surfaceY(x,z)??wave(x+cx,z+cz,s.time,s.chop),level)
     }else if(regattaView)regattaView.root.visible=false
     wake(s,cx,cz,surfaceY,level,boat)
+    green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
+    if(s.capsize&&!person)person=swimmer(scene)
+    person?.(swimPose(s,boat,(x,z)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)),crew)
     if(visit&&!visitors)visitors=bowVisitors(scene)
     visitors?.(s,visit,cx,cz,surfaceY)
     if(beach.mesh.visible)beach.update(level)
@@ -302,7 +309,7 @@ export async function makeScene(){
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
-    const near=portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
+    const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
     const zoom=magnified?3:inspect?.79:railView?.85:1
     if(camera.near!==near||camera.zoom!==zoom){
       camera.near=near
@@ -315,7 +322,14 @@ export async function makeScene(){
     let angle=view-offset
     boat.visible=!magnified
     camera.up.set(0,1,0)
-    if(inspect){
+    if(s.capsize){
+      const side=s.capsize.side,angle=h+side*1.98+orbit
+      const distance=Math.max(5.7,6.15/camera.aspect)
+      const elevation=T.MathUtils.clamp(.45+pitch,.16,1.25)
+      const radius=distance*Math.cos(elevation)
+      camera.position.set(s.x-radius*Math.sin(angle),level+distance*Math.sin(elevation),s.z+radius*Math.cos(angle))
+      camera.lookAt(s.x,level-.28,s.z)
+    }else if(inspect){
       if(cruiser){
         camera.position.set(.99,2.06,4.88)
         focus.set(.99,1.7,3.82)
@@ -401,14 +415,13 @@ export async function makeScene(){
       camera.lookAt(s.x+dx*wide*15,T.MathUtils.lerp(cruiser?5.7:dinghy?2.25:4.05,2,wide)+level,s.z+dz*wide*15)
     }
     // Tilt about the local right axis without changing the compass bearing.
-    if(!inspect&&!closeUp)camera.rotateX(pitch)
+    if(!inspect&&!closeUp&&!s.capsize)camera.rotateX(pitch)
     // Use the final eye position, including swell, tide and camera offset.
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     const nearSand=Math.abs(cx+14300)<3600&&Math.abs(cz-3500)<4500
     const range=Math.hypot(cx-rande.x,cz-rande.z)
     const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
-    const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
     const mainLight=pixelCap>1?planeOf(mainsail,direct,finishRig.main):undefined
     const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
     if(pixelCap<=1){

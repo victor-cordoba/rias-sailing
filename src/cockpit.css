@@ -32,10 +32,10 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
 @keyframes telegraph{50%{border-color:transparent}}
 @media(max-height:480px) and (orientation:landscape){
   #splash:not([hidden]){--separation:14px;grid-template-columns:auto auto;column-gap:14px}
-  #splash .emblem{grid-row:1/4;width:min(25vw,32vh,141px)}
+  #splash .emblem{grid-row:1/5;width:min(25vw,32vh,141px)}
   #splash h1{width:min(54vw,90vh,369px);margin:0}
   #splash p{margin-top:6px;font-size:clamp(12px,2.8vw,17px)}
-  #splash .signal{display:none}
+  #splash .signal{margin-top:12px;width:123px}
   #splash #status{width:min(54vw,90vh,369px);font-size:13px}
 }
 @media(max-height:340px){#splash:not([hidden]){align-content:safe center}}
@@ -89,7 +89,7 @@ header #settings,header #settings[open]{
   font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:#ffce86;text-transform:uppercase}
 #school #regatta span{color:#8de9d9;border-color:#81eed665}
 #school #regatta[aria-pressed=true] span{color:#07584d;border-color:#20766770}
-#race-wind{font-size:13px;color:#9be6d7}
+#race-wind{font-size:13px;color:#155650}
 body.racing #lesson{border:1px solid #fff3;background:#0b2736f2;border-radius:17px;padding:9px 12px;min-width:0}
 body.racing #lesson :is(#goal,#result){margin:0;padding:0;color:#f6faff;background:none;font-variant-numeric:tabular-nums}
 body.racing #lesson #goal{font-weight:700;font-size:15px}
@@ -207,4 +207,56 @@ body #lesson.journey #result{font-size:12px;color:#b3eade}
 @media(max-height:450px),(max-width:360px){
   body #lesson.journey{padding:3px 7px 7px}
   body #lesson.journey #goal,body #lesson.journey #result{font-size:11px}
+}
+
+body.racing #game-chart #location::before,body.racing #game-chart #location span{display:none}
+@media(min-width:810px) and (min-height:600px){
+  body.racing{--card-h:148px}
+  body.racing #game-chart:not(.expanded) #location{width:200px}
+}
+#race-status:not([hidden]){display:flex;align-items:center;gap:10px;font-weight:700;
+  font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums;margin:0 0 5px}
+#race-rank{display:flex;align-items:center;gap:5px}
+#race-rank::before{content:'';width:.83em;height:.83em;border-radius:50%;box-sizing:border-box;
+  border:2px solid #fff7;box-shadow:inset 0 0 0 2px #0002}
+#race-rank[data-rank="1"]::before{background:#ffc863}
+#race-rank[data-rank="2"]::before{background:#d0e2ef}
+#race-rank[data-rank="3"]::before{background:#dd8554}
+#race-needle{color:#ffe0a0;flex:none;margin-left:auto}
+#race-status.finished{font-size:clamp(22px,4vw,32px)}
+body.racing #lesson #race-restart:not([hidden]){
+  pointer-events:auto;margin-top:8px;min-height:44px;background:#ffd38e;color:#102936;font-weight:700
+}
+#confetti{position:fixed;pointer-events:none;inset:0;overflow:hidden;z-index:4}
+#confetti i{display:block;position:absolute;top:-18px;width:8px;height:15px;animation:shower 2s ease-in}
+@keyframes shower{to{transform:translate(5vw,110vh) rotate(590deg)}}
+@media(prefers-reduced-motion:reduce){#confetti{display:none}}
+@media(max-width:480px),(max-height:480px){
+  #race-status:not([hidden]){font-size:15px;gap:7px;margin-bottom:1px}
+  #race-status.finished:not([hidden]){font-size:20px}
+}
+
+/* Recovery replaces the helm and sheet while the sailor is in the water. */
+body.overboard :is(footer,#lesson,#settings,#glass,#view,#game-chart,#instruments,#rose){display:none!important}
+body.overboard #actions{margin-left:auto}
+#rescue:not([hidden]){
+  z-index:2;position:fixed;bottom:var(--base);left:50%;transform:translateX(-50%);
+  width:min(94vw,430px);background:#0b2938f2;color:#effafa;text-align:center;
+  padding:13px 16px 11px;border-radius:22px;border:1px solid #fff4;
+  font:500 15px/1.32 Outfit,system-ui;box-shadow:0 7px 24px #001b2555
+}
+#rescue strong{font-size:21px}
+#rescue-action:not([hidden]){
+  display:block;width:100%;min-height:50px;margin:10px 0 5px;background:#ffd188;color:#102936;
+  font-size:17px;font-weight:750;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none
+}
+#rescue-action:active{background:#85e4d0}
+#rescue-note{color:#ccdfdf}
+#rescue [hidden]{display:none}
+@media(max-height:510px){
+  #rescue:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 12px;
+    padding:6px 12px;font-size:13px;width:min(88vw,520px);bottom:max(7px,env(safe-area-inset-bottom))}
+  #rescue [role=status]{grid-row:1/3}
+  #rescue strong{font-size:16px}
+  #rescue-action:not([hidden]){min-height:44px;font-size:14px;margin:0}
 }

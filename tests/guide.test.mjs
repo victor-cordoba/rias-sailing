@@ -1,6 +1,13 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {remainingTour,milesLeft,crossing,islands,atlantic,inlet,homeward,toVigo,breeze,createGuide,departure,passage} from '../src/guide.ts'
+import {
+  remainingTour,milesLeft,crossing,islands,atlantic,inlet,homeward,toVigo,
+  breeze,createGuide,departure,passage,beyondRodas,beyondFaro,returnToVigo,beyondVigo,beyondSimon,
+  vigoBaiona,rodasBaiona,continueAt
+} from '../src/guide.ts'
+import {halfSpan,pylon,rande,starts} from '../src/navigation.ts'
+import {bridgeLight} from '../src/bridge-light.ts'
+import {landmarks,sightline} from '../src/landmarks.ts'
 import {defaults,start,step} from '../src/sim.ts'
 import {logFix} from '../src/route.ts'
 
@@ -48,8 +55,6 @@ test('La derrota conserva la salida hasta Cíes y limita la memoria en viajes la
   assert.ok(track.every((p,i)=>!i||p.x>track[i-1].x))
 })
 
-import {rande} from '../src/navigation.ts'
-import {bridgeLight} from '../src/bridge-light.ts'
 test('El tablero afecta al agua en la dirección del sol y se refleja según la mirada',()=>{
   const {x,z}=rande
   const up={x:0,y:1,z:0},west={x:-.8,y:.6,z:0}
@@ -63,8 +68,6 @@ test('El tablero afecta al agua en la dirección del sol y se refleja según la 
   assert.equal(bridgeLight(up,1)(0,0,west,1),1)
 })
 
-import {crossing} from '../src/guide.ts'
-import {landmarks,sightline} from '../src/landmarks.ts'
 test('Cangas · escala única, navegación de vuelta y rumbo inicial independiente de la escuela',()=>{
   const pilot=createGuide(crossing)
   assert.equal(crossing.start.name,'Vigo · Náutico')
@@ -88,8 +91,6 @@ test('La demora se mide desde el ojo y no gira con el casco',()=>{
   assert.equal(sightline(eye,{...landmarks[0],x:150,z:-100}).bearing,0)
   assert.equal(sightline(eye,{...landmarks[0],x:151,z:-60}).bearing,90)
 })
-
-import {beyondRodas,atlantic,homeward,beyondFaro} from '../src/guide.ts'
 
 test('Rodas · la continuación mantiene posición, derrota y velocidad y solo se ofrece en destino',()=>{
   const s={...start(),x:atlantic.start.x+4.9,z:atlantic.start.z,time:7500,heading:261,speed:3.1}
@@ -115,9 +116,6 @@ test('Faro de Cíes · el regreso invierte las puertas sin perder la arrancada d
   const last=homeward.legs.at(-1)
   assert.equal(beyondRodas({...s,x:last.x,z:last.z}).tour,atlantic)
 })
-
-import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,islands} from '../src/guide.ts'
-import {halfSpan,pylon} from '../src/navigation.ts'
 
 test('Dos pilonos en el mismo eje del vano y dos visuales distintas desde la ría',()=>{
   const north=pylon(-1),south=pylon(1)
@@ -155,8 +153,44 @@ test('El regreso desde Rodas acepta la llegada del Freu y enlaza con Vigo',()=>{
   assert.equal(beyondVigo({...s,...g.target}).tour,inlet)
 })
 
+test('Baiona · escala común, continuación en el lugar y reinicio desde el origen del circuito',()=>{
+  const stop=starts.find(s=>s.name==='Baiona · Monterreal')
+  for(const [tour,origin] of [[vigoBaiona,inlet.start],[rodasBaiona,atlantic.start]]){
+    assert.equal(tour.start,origin)
+    const s={...start(),x:origin.x+4.9,z:origin.z,time:8830,heading:341,speed:3.2}
+    const before={...s},pilot=continueAt(s,tour)
+    assert.deepEqual(s,before)
+    assert.throws(()=>continueAt({...s,x:s.x+.2},tour),/continuar/)
+    const stops=[]
+    for(const p of tour.legs){
+      const reached=pilot.check({...s,x:p.x,z:p.z})
+      assert.equal(reached,p)
+      if(!reached.stop)continue
+      stops.push(reached.card)
+      assert.deepEqual([p.x,p.z],[stop.x,stop.z])
+      assert.equal(pilot.check(p),undefined)
+      assert.ok(remainingTour(p,tour.legs,pilot.leg)>0)
+      assert.equal(createGuide(tour).leg,0)
+    }
+    assert.deepEqual(stops,['Baiona'])
+    assert.ok(pilot.done)
+    const last=tour.legs.at(-1)
+    assert.deepEqual([last.x,last.z],[origin.x,origin.z])
+    assert.equal(continueAt({...s,x:last.x,z:last.z},tour).leg,0)
+  }
+})
+
+test('El piloto compensa el abatimiento del ILCA en ambas amuras',()=>{
+  const pilot=createGuide(vigoBaiona),c={...defaults(),...vigoBaiona.wind}
+  const s={...start('ilca'),x:pilot.target.x,z:pilot.target.z+100,heading:0}
+  for(const leeway of [-3,0,3]){
+    pilot.steer({...s,leeway},c)
+    assert.equal(c.tiller,leeway/15)
+  }
+})
+
 test('Paseos · millas hasta el final por todos los tramos, incluso ida y vuelta',()=>{
-  for(const tour of [crossing,islands,atlantic,inlet,homeward,toVigo]){
+  for(const tour of [crossing,islands,atlantic,inlet,homeward,toVigo,vigoBaiona,rodasBaiona]){
     const p=tour.legs
     let pos=tour.start,last=remainingTour(pos,p)
     assert.ok(last>1000)

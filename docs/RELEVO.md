@@ -2,7 +2,7 @@
 
 Texto para pegar en otra conversación de Codex. Revisión del 22 de diciembre de 2026 UTC. Leer la punta remota de la rama en cada sesión. Si el estado ha cambiado, mandan los archivos y las pruebas recientes.
 
-**Relevo listo para continuar.** El hilo de origen termina la escritura con el commit de ese título. Lee el registro final de [PROGRESS](../PROGRESS.md) y [los cinco parches](relevo/README.md). La insignia ya se aplicó en `50eaa2a`. El último lote integra la primera escena de Baiona, Guixar, A Porta y el perfil de reflejos. Los parches de carta, regatas, tripulaciones, agua y Fariña siguen sin activar. Revalida lo que falta con el código del checkout.
+**Transferencia realizada en `ceb7a0c`.** El hilo de origen terminó la escritura. Los [cinco parches](relevo/README.md) se integraron en 0.12.0. Consulta el final de [PROGRESS](../PROGRESS.md) para conocer los ensayos y las versiones de GitHub y de Hostinger. Los apartados siguientes conservan las instrucciones y las referencias históricas. Usa los SHA actuales antes de continuar.
 
 ---
 

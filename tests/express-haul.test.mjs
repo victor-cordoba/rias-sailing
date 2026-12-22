@@ -27,6 +27,7 @@ for(const jet of [false,true])test((jet?'Moto':'Planeadora')+' · del gancho a c
       assert.ok(trolley.visible&&pulley.visible&&cable.visible)
       const crate=load[slot]
       if(tick)assert.ok(crate.position.distanceTo(previous)<.54)
+      else assert.ok(Math.abs(crate.position.y-crate.scale.y/2-4.769)<.001)
       previous.copy(crate.position)
       assert.equal(trolley.position.y,16)
       cable.updateMatrix()

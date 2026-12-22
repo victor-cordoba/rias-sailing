@@ -1,9 +1,14 @@
 # Historial de cambios
 
-## En desarrollo · posterior a la vista de la PR #26
+## 0.12.0 · Ría, regata y recuperación del ILCA
+
+- Con viento y la mayor demasiado cazada, el ILCA se tumba. Amolla al aviso o nada hasta la orza, adriza y vuelve a bordo. El capitán permite practicar esta maniobra.
+- El casco se eleva al escorar según el volumen sumergido de sus cuadernas. Cambian los rociones, el agua sobre cubierta y la estela. La varada tiene su propia maniobra para salir.
+- Bañera y herrajes del J/80, trama del gelcoat, sombra del aparejo, marcas de marea en los muelles y nueva vegetación de la costa próxima. Ocho paseos, con ida y vuelta a Baiona desde Vigo y Rodas.
+- Salida elegida en la carta, capas desplegables y práctica de virada en el punto de navegación. Regata con viento compartido, tripulaciones, mapa, posición y tiempos. Fariña Express pasa a una ría ficticia con bateas y carguero.
 
 - Insignia 02 y rótulo de entrada. Primer sector de Baiona con Monterreal, puerto, La Pinta y salidas de Monteferro y Guixar. Faro da Porta en Cíes.
-- Guixar sin la franja de tierra del cantil. Nuevos perfiles de contacto de muelles, cascos y bateas y corrección de la discontinuidad reflejada de Rande. Revisión de navegador pendiente.
+- Guixar sin la franja de tierra del cantil. Nuevos perfiles de contacto de muelles, cascos y bateas y corrección de la discontinuidad reflejada de Rande.
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 

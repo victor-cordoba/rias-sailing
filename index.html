@@ -68,9 +68,10 @@
     <label for="place">Zona de salida</label>
     <select id="place" aria-describedby="port-hint"></select>
   </div>
+  <button id="choose-place" type="button">Elegir salida en carta</button>
   <p id="port-hint">Cambiar de zona inicia una nueva salida.</p>
   <div class="itineraries">
-    <button id="tours" type="button" aria-controls="routes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h9a2.75 2.75 0 1 0 0-5.5H8A2.75 2.75 0 1 1 8 6h8.5"/></svg>Paseos guiados<span id="tour-hint">6 rutas</span></button>
+    <button id="tours" type="button" aria-controls="routes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h9a2.75 2.75 0 1 0 0-5.5H8A2.75 2.75 0 1 1 8 6h8.5"/></svg>Paseos guiados<span id="tour-hint">8 rutas</span></button>
 <div id="routes" hidden>
 <button id="passage" type="button">San Simón → Cíes</button>
 <button id="inlet" type="button">Vigo → Rande → San Simón</button>
@@ -78,7 +79,9 @@
 <button id="atlantic" type="button">Rodas → Faro de Cíes</button>
 <button id="homeward" type="button">Faro → Rodas</button>
 <button id="to-vigo" type="button">Rodas → Vigo</button>
-<p>J/80 con piloto automático. Toca la caña para gobernar. En Cangas, pulsa ▶ arriba para volver a Vigo. La distancia restante se indica en millas náuticas (mn).</p>
+<button id="vigo-baiona" type="button">Vigo ⇄ Baiona</button>
+<button id="rodas-baiona" type="button">Rodas ⇄ Baiona</button>
+<p>J/80 con piloto automático. Toca la caña para gobernar. En Cangas o Baiona, pulsa ▶ arriba para volver. La distancia restante se indica en millas náuticas (mn).</p>
 </div>
   </div>
   <div id="free-sail">
@@ -117,7 +120,7 @@
   </div>
 </div>
 <div id="weather-panel" hidden>
-  <p id="race-wind" hidden>Regata · Viento fijo para los cuatro J/80</p>
+  <p id="race-wind" hidden>Regata · Los cuatro J/80 reciben las mismas rachas y roles</p>
     <label for="wind">Intensidad del viento <output id="kw"></output></label>
   <input type="range" id="wind" min="0" max="25" value="12">
   <label for="wind-from">Viento del <output id="df"></output></label>
@@ -205,7 +208,8 @@
 <nav id="school" aria-label="Modos y escuela" hidden>
 <button id="ria" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3v13H3L13 3ZM16 7v9h5L16 7ZM3 19l3 2h12l3-2H3Z"/></svg>Ría · Navegación libre</button>
 <button id="buoy" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M5 16l2-4h10l2 4H5ZM10 12l1-6h2l1 6M12 2v1M6 5l1 1M18 5l-1 1"/></svg>A la boya</button>
-<button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg>Cambia de amura</button>
+<button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg>Practicar virada</button>
+<button id="drill" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t4 0t3 0M3 13l13 3 3-3-13-3-3 3ZM14 12l2-7M6 5a2 2 0 1 0 0 .01"/></svg>Practicar vuelco<span>ILCA</span></button>
 <button id="regatta" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4q4-2 7 0t8 0v10q-4 2-8 0t-7 0M5 9q4-2 7 0t8 0M12 4v10"/></svg>Regata<span aria-hidden="true">4 J/80</span></button>
 <button id="play-express" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h12l7-6h-6l-5 2H3l1 4ZM6 20h7M1 8h6M5 5h6M14 11l-4-3H9"/></svg>Fariña Express<span aria-hidden="true">Arcade</span></button>
 <p id="express-error" role="alert" hidden>No se pudo abrir el modo arcade. Vuelve a intentarlo.</p>
@@ -214,13 +218,22 @@
 <div id="lesson" hidden><div class="modes">
 <button id="take" hidden>Tomar la caña</button>
 </div>
+<div id="race-status" hidden><b id="race-rank"></b><time id="race-time"></time>
+  <svg id="race-needle" width="24" height="24" viewBox="-12 -12 24 24" fill="currentColor" aria-hidden="true"><path d="M0-11 8 9 0 5-8 9Z"/></svg>
+</div>
 <div id="goal"></div><span role="status" id="result"></span>
 <div id="hull-status" class="hull-health" hidden>
   <span><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 7h18l-4 6H5zM5 7l2-4h6l2 4"/><path d="M10 1v2"/></svg>Casco</span><strong id="hull-left"></strong>
   <meter id="hull-meter" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
 </div>
+<button type="button" id="race-restart" hidden>Reiniciar regata</button>
 <progress id="tour-progress" aria-label="Progreso del paseo completo" hidden></progress>
 <button id="recover" type="button" hidden aria-describedby="goal result"></button></div>
+<aside id="rescue" hidden>
+  <div role="status"><strong id="rescue-title"></strong><div id="rescue-tip"></div></div>
+  <button id="rescue-action" type="button" aria-describedby="rescue-note"></button>
+  <small id="rescue-note">Mantén pulsado o toca varias veces</small>
+</aside>
 <footer>
   <div id="playback" role="group" aria-label="Tiempo del paseo" hidden>
     <div><span id="clock-label">Tiempo a bordo</span><time id="clock">00:00:00</time></div>

@@ -2,6 +2,7 @@ import {buildGuixar,guixarFrame,guixarFenders} from './guixar.ts'
 import {buildMonterreal} from './monterreal.ts'
 import {pintaSections,createPinta} from './pinta.ts'
 import {pintaPier,buildBaiona} from './baiona.ts'
+import {buildBaionaLand} from './baiona-land.ts'
 import type {Obstacle} from './navigation.ts'
 import type {Sections,WaterShape} from './hull-contact.ts'
 import {outcrop,stoneMap} from './granite.ts'
@@ -12,6 +13,7 @@ import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {domaio} from './domaio.ts'
+import {quayFinish,quayPad,shutter} from './quay-finish.ts'
 import {industrialRoof,quayStone,stationSign,streetFoliage,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
 import {buildBerbes,inWorkingPort} from './berbes.ts'
@@ -31,7 +33,7 @@ import * as T from 'three/webgpu'
 export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
-type Kind = 'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
+type Kind = 'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -138,13 +140,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const boulder=outcrop()
   const panels=freightPanels()
   const roof=industrialRoof()
-  const geometries={gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
+  const geometries={wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
-  const materials={gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
-  const batches: Record<Kind,Instance[]>={gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const finish=quayFinish()
+  const materials={wall:finish.wall,pad:quayPad(),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
+  const batches: Record<Kind,Instance[]>={wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -152,11 +155,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     batches[kind].push({matrix:pose.matrix.clone(),color,floating})
   }
   function area(x0:number,z0:number,a:number,floating=false){
+    // The two urban approaches use continuous masonry at metre scale.
+    const dressed=(x0> -350&&x0<660&&z0> -50&&z0<490)||
+      (x0> -4900&&x0< -4250&&z0> -1900&&z0< -1290)
     const ca=Math.cos(a),sa=Math.sin(a)
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
     function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box'){
       const q=at(x,z)
-      if((kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box')&&h>=3&&w>=6&&d>=5){
+      if((kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box'||kind==='wall')&&h>=3&&w>=6&&d>=5){
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53,color})
       }
       pose.position.set(q.x,y,q.z)
@@ -189,19 +195,21 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     }
     function quay(x:number,z:number,w:number,d:number,top=2.8){
       solid(x,z,w,d)
-      put(0x6a6962,x,(top-3)/2,z,w,top+3,d)
+      put(dressed?0xe9e6da:0x6a6962,x,(top-3)/2,z,w,top+3,d,dressed?'wall':'box')
       put(stone,x,top+.09,z,w+.3,.18,d+.3)
-      // A wet stone band follows the mean waterline. Leave the apron,
-      // fenders, deck and collision chain on the fixed frame.
-      area(x0,z0,a,true).put(0x494d43,x,.12,z,w+.08,.83,d+.08)
+      // The remaining sites use the original moving strip. The new walls
+      // change reflectance in place, with a single datum for both ports.
+      if(!dressed)area(x0,z0,a,true).put(0x494d43,x,.12,z,w+.08,.83,d+.08)
       if(w>30){
         for(let i=8;i<w;i+=15){
-          put(0x313a3b,x-w/2+i,top*.51,z-d/2-.2,.72,top,.42)
+          put(0x313a3b,x-w/2+i,top*.51,z-d/2-.2,.72,top,.42,dressed?'pad':'box')
           put(steel,x-w/2+i,top+.48,z-d/2+1,.55,.65,.6)
         }
       }
     }
     function facing(width:number,edge:number,top:number){
+      // Dressed quays already have a continuous face on the solid itself.
+      if(dressed)return
       const tiles=Math.max(1,Math.round(width/10)),w=width/tiles
       for(let i=0;i<tiles;i++){
         // Under the coping and behind the wet band (which protrudes 40 mm).
@@ -332,7 +340,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   waterfront.solid(0,1.2,554,2.4)
   waterfront.solid(276.8,28,2.4,56)
   for(let i=0;i<6;i++){
-    station(0x393e40,278.28,2.19,5+9*i,.73,3.45,1.52)
+    station(0x454c4c,278.28,2.19,5+9*i,.73,3.45,1.52,'pad')
     station(0xbba05f,277,4.6,5+9*i,.74,.66,.7)
   }
   station(0x9e9382,0,3.89,-.16,549,.44,.43)
@@ -350,7 +358,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
 
   // Granite blocks, shadowed fenders, ladders and slender quay lights.
   for(let x=-263;x<275;x+=29){
-    station(0x363d40,x,2.26,-.52,1.72,3.33,.9)
+    station(0x42494a,x,2.26,-.52,1.72,3.33,.9,'pad')
     station(0x797365,x+9,2.45,-.09,.15,3.52,.2)
     station(0xc29d40,x+2,4.65,1.1,.95,.68,.8)
   }
@@ -380,15 +388,21 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   station(trim,axis,9.87,23.7,125,.58,3.39)
   station(trim,axis,17.37,39,127,.72,33)
+  // Narrow soffits and the dark return below the granite cornices.
+  for(const y of [9.42,16.76])station(0x615e54,axis,y,22.93,121,.33,1.65,'balcony')
   for(const side of [-1,1]){
     const end=axis+side*57.5
     station(granite,end,11.64,38,13,14.68,33)
     station(trim,end,19.08,38,14.4,.54,34.25)
+    station(0x7a7063,end,18.61,38,13.41,.39,33.91,'balcony')
+    station(0x938a7a,end,4.78,38,13.55,.92,33.59,'balcony')
+    station(trim,end+side*6.61,9.74,38,.41,.24,33.34,'balcony')
     for(let n=0;n<4;n++){
       station(0x263b43,end-4.5+3*n,13.45,21.37,1.94,6,.35,'pane')
       station(steel,end-4.5+3*n,13.45,21.11,2.05,.19,.26)
       for(let k=0;k<2;k++){
         const y=7.17+k*6,z=26+7.81*n
+        station(0x504c42,end+side*6.54,y,z,.11,4.05,4.79,'balcony')
         station(0x243840,end+side*6.51,y,z,.32,3.71,4.31,'pane')
         station(0x897f6f,end+side*6.68,y+1.1,z,.15,.11,4.41)
         station(trim,end+side*6.73,y-1.92,z,.51,.21,4.62)
@@ -399,6 +413,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   station(granite,axis,12.51,36,25.9,16.44,37)
   station(shadow,axis,10.12,17.24,21.9,10.98,.65)
   station(trim,axis,20.85,36,27,.57,38.46)
+  station(0x8b8071,axis,20.43,36,26.32,.28,37.69,'balcony')
   for(let i=-2;i<=2;i++)station(trim,axis+i*5.46,10.42,16.72,1,12.12,1.56)
   for(let i=-1;i<=1;i++)station(steel,axis+7*i,25,35,.16,8,.16)
   // Raised lettering on the seaward lintel. The façade faces local -Z.
@@ -464,6 +479,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(let i=0;i<5;i++)station(0x2a3b41,-31,10.44+i*1.73,175.13,154,.22,.36)
   station(0x1f3839,-58,20.8,191,31,5.1,21,'pane')
   station(0x354040,-58,23.56,191,31.82,.42,21.72)
+  for(let j=-5;j<=5;j++)station(0x738285,-58+j*2.98,20.83,180.43,.17,4.95,.27,'balcony')
+  for(const side of [-1,1])for(let j=0;j<7;j++){
+    station(0x617274,-58+side*15.53,20.83,181.9+3*j,.24,4.95,.16,'balcony')
+  }
   // Roof sign on an open steel trestle, facing the inlet. The viewpoint
   // looks along local +Z, so lettering advances towards negative X.
   const lettering=(a:number,b:number,c:number,d:number)=>{
@@ -529,11 +548,32 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   for(const x of [0,47,94,141]){
     extension.solid(x,0,6.4,6.4)
-    extension.put(0x454a45,x,.4,0,5.4,6.6,5.4)
+    extension.put(0xcfcdc3,x,.4,0,5.4,6.6,5.4,'wall')
     extension.put(0xc4bcaa,x,3.62,0,6.4,1.14,6.4)
-    extension.put(0x343a3c,x,1.69,-3,3.86,4.02,.75)
+    extension.put(0x42484a,x,1.69,-3,3.86,4.02,.75,'pad')
     extension.put(0xbd8633,x,4.57,-1.92,.9,.77,.92)
-    for(const z of [-2.88,2.88])extension.put(white,x,5.15,z,6.41,.11,.11)
+    // Galvanised rungs on the return, fender straps and mooring horns.
+    // All hardware is recessed within the original 6.4 m coping.
+    extension.put(0x624928,x,4.26,-1.92,1.74,.15,1.23,'balcony')
+    extension.put(0xe5ac47,x,4.88,-1.92,1.56,.21,1.08,'balcony')
+    extension.put(0x645d51,x,3.09,0,6.34,.21,6.36,'balcony')
+    for(const sign of [-1,1]){
+      extension.put(0xad7c34,x+sign*2.24,2.18,-2.81,.23,2.56,.39,'balcony')
+      extension.put(0xd6a847,x+3.11,1.86,1.4+sign*.35,.11,4.5,.11,'balcony')
+      const z=2.88*sign
+      for(const y of [4.66,5.15])extension.put(white,x,y,z,6.39,.083,.09,'balcony')
+      for(const k of [-1,0,1])extension.put(white,x+k*2.99,4.7,z,.11,1.02,.11,'balcony')
+    }
+    for(let j=0;j<13;j++)extension.put(steel,x+3.09,.31*j,1.4,.12,.09,.79,'balcony')
+    if(x===141)continue
+    // The three walkway spans sit above the tide and connect the caps.
+    for(const z of [-.74,.74]){
+      extension.put(0x364449,x+23.5,2.46,z,40.8,.18,.18,'balcony')
+      for(let j=0;j<14;j++){
+        const a=x+3.12+j*2.91
+        extension.beam(steel,[a,j%2?2.46:3.55,z],[a+2.91,j%2?3.55:2.46,z],.145,'balcony')
+      }
+    }
   }
   // Three inner pontoons west of the club, fitted independently of the east marina.
   pontoon(127,332,.70,68,6.4)
@@ -592,6 +632,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(let i=0;i<3;i++){
     const y=4.06+i*4,w=60-i*6
     club.put(white,0,y,0,w+6,.55,27)
+    club.put(0x556563,0,y-.34,-11.7,w+4,.21,2.47,'balcony')
     club.put(i===0?stone:0x254650,0,y+2,0,w,3.65,21,i?'pane':'box')
     for(const side of [-1,1]){
       club.put(white,side*(w/2-.3),y+2,0,.85,3.87,21.8)
@@ -600,7 +641,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         for(let z=-9;z<9;z+=2.2)club.put(steel,side*(w/2+.33),y+2,z,.15,2.19,.096)
       }
     }
-    for(let n=-5;n<=5;n++)club.put(white,w*n/10,y+2,-10.83,.21,3.7,.63)
+    for(let n=-5;n<=5;n++){
+      club.put(white,w*n/10,y+2,-10.83,.21,3.7,.63)
+      if(i&&n<5){
+        const u=w*(n+.5)/10
+        club.put(n%3?0x335963:0x436674,u,y+1.99,-10.53,w/10-.31,3.29,.11,'pane')
+        club.put(steel,u,y+2.94,-10.63,w/10-.25,.13,.12,'balcony')
+        club.put(0x263b40,u,y+3.56,-10.68,w/10-.18,.34,.24,'balcony')
+      }
+    }
     club.put(steel,0,y+1.2,-13.1,w+5,.14,.14)
     club.put(steel,0,y+.77,-13.1,w+5,.054,.059)
     for(let j=-10;j<=10;j++)club.put(steel,j*(w+4.4)/20,y+.74,-13.1,.075,1.02,.075)
@@ -827,26 +876,22 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   for(const u of [shed.rear,shed.centre]){
     fish.put(0xd6d4c8,u,8.08,0,shed.width,9.23,2*shed.half)
+    // Reuse the standing seams of the shipyard material. The ridge and
+    // the eaves follow the section used by the water reflection.
+    const centre=fish.at(u,0)
+    area(centre.x,centre.z,market.angle+Math.PI/2)
+      .put(0xf8f7f2,0,shed.eaves,0,86,shed.ridge-shed.eaves,34.15,'gable')
+    fish.put(0xa5aca7,u,shed.ridge,0,.52,.27,86.16,'balcony')
     for(const side of [-1,1]){
-      const q=fish.at(u+8.35*side,0)
-      pose.position.set(q.x,14.1,q.z)
-      pose.rotation.set(0,market.angle,-side*.18,'YXZ')
-      pose.scale.set(17.5,.53,86)
-      add('box',0xede9df)
-      // Close the gable below the sheet roof. The narrow courses end
-      // inside the roof, which hides the steps at the rake of the eaves.
+      fish.put(0x596465,u+16.65*side,12.35,0,.49,.73,84,'balcony')
+      fish.put(0x989e95,u+17.07*side,12.66,0,.47,.35,86,'balcony')
       const end=side*shed.half
-      for(let j=0;j<10;j++){
-        const h=(shed.ridge-shed.eaves)/10
-        fish.put(j%2?0xb6c4bc:0xbcc9c1,u,shed.eaves+(j+.5)*h,end-side*.23,
-          shed.width*(1-j/10),h+.02,.42)
-      }
       for(let n=-1;n<=1;n++){
         const x=u+n*shed.endPitch,w=shed.endWidth,h=shed.endHead-shed.endSill
         fish.put(shadow,x,(shed.endSill+shed.endHead)/2,end+side*.08,w,h,.24)
         // Clerestory over a sectional door, with one part-raised shutter.
         const lift=n===0&&side===1?1.68:.12
-        fish.put(n===1?0x63757a:0x818c8b,x,6.35+lift/2,end+side*.24,w-.38,5.06-lift,.12)
+        fish.put(n===1?0x677b80:0x939a96,x,6.35+lift/2,end+side*.24,w-.38,5.06-lift,.12,'shutter')
         for(let y=4.22+lift;y<8.85;y+=.56)fish.put(steel,x,y,end+side*.31,w-.44,.061,.065)
         fish.put(stone,x,9.1,end+side*.21,w+.16,.21,.36)
         for(let i=-1;i<=1;i++)fish.put(trim,x+i*1.61,9.88,end+side*.16,.075,1.38,.18)
@@ -860,7 +905,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     }
     for(let n=-5;n<=5;n++){
       const v=n*shed.pitch
-      fish.put(0x415963,u+16.56,10.37,v,.44,2.17,5.71)
+      fish.put(n%3?0x415963:0x516a71,u+16.56,10.37,v,.44,2.17,5.71,'pane')
       for(const d of [-1.44,0,1.44])fish.put(0xc7c4b9,u+16.84,10.37,v+d,.14,2.19,.088)
       fish.put(0x989d97,u+16.65,4.28,v,.31,1.24,7.32)
       if(u>0){
@@ -868,10 +913,22 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         const x=u+16.9
         fish.put(shadow,x,6.39,v,.25,5.42,5.44)
         const lift=n===-2||n===3?2.25:0
-        fish.put(n%3?0x868e8d:0x546f76,x+.15,6.3+lift/2,v,.17,5.12-lift,5.06)
+        fish.put(n%3?0x979f9c:0x627f87,x+.15,6.3+lift/2,v,.17,5.12-lift,5.06,'shutter')
         for(let h=4.15+lift;h<8.86;h+=.48)fish.put(0x586466,x+.24,h,v,.052,.05,5.02)
         fish.put(0xd6d5c7,x+.94,9.18,v,2.74,.21,6.48)
         fish.put(0x525a5e,x+1,9.03,v,2.7,.13,6.41)
+        fish.put(0x404a48,x+.36,8.74,v,.22,.41,5.42,'balcony')
+        if(lift){
+          // Stacked fish boxes inside the shaded openings.
+          for(let j=0;j<3;j++){
+            const z=v-1.56+j*1.11
+            for(let i=0;i<2+(j%2);i++){
+              const y=3.94+.42*i
+              fish.put(j===0?0x37636a:0x9a7445,x+.65,y,z,.72,.36,.94,'balcony')
+              fish.put(j===0?0x578d97:0xd0a967,x+.65,y+.15,z,.79,.09,.99,'balcony')
+            }
+          }
+        }
         for(const d of [-2.77,2.77]){
           fish.beam(steel,[x+.12,7.72,v+d],[x+2.26,9.02,v+d],.14)
           fish.put(0xd69a40,x+.6,4.31,v+d,.24,1.36,.24)
@@ -883,7 +940,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   for(let j=-4;j<=4;j++){
     fish.put(0x333d3c,53.46,1.78,j*13,1.15,3.64,2)
-    fish.put(0x20282b,54,1.72,j*13,.31,3.26,1.64)
+    fish.put(0x3b4344,54,1.72,j*13,.31,3.26,1.64,'pad')
   }
   for(const z of [-49,49]){
     fish.put(steel,44,9.95,z,.28,12.56,.28)
@@ -1376,7 +1433,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // batches together so a moored boat retains its mast and fittings.
   const floaters:T.InstancedMesh[]=[]
   const detail:{mesh:T.InstancedMesh,x:number,z:number,radius:number,range:number}[]=[]
-  for(const kind of Object.keys(batches) as Kind[]){
+  const kinds=Object.keys(batches) as Kind[]
+  function upload(kind:Kind,land=false){
     // Don't send the marina and forest of the opposite shore to the GPU
     // when looking away from them. One batch per material and sector.
     const groups=new Map<string,Instance[]>()
@@ -1399,10 +1457,21 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       port.add(mesh)
       const {center,radius}=mesh.boundingSphere!
       const range=kind==='fitting'?150:kind==='balcony'?1160:kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
-      detail.push({mesh,x:center.x,z:center.z,radius,range})
+      detail.push({mesh,x:center.x,z:center.z,radius,range:land?Math.min(range,2400):range})
     }
+    batches[kind].length=0
   }
+  for(const kind of kinds)upload(kind)
+  // Keep the new scenery off the initial Vigo frame, including binoculars.
+  // No contacts or floating pieces are added by these inland batches.
+  let built=false
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
+    if(!built&&Math.hypot(x+9850,z-12000)<10500){
+      buildBaionaLand(area,height)
+      for(const kind of kinds)upload(kind,true)
+      built=true
+    }
+    finish.level.value=level
     ramps(x,z,magnified,level)
     pinta.visible=Math.hypot(pintaPier.x-x,pintaPier.z-z)<(magnified?5400:2200)
     pinta.position.y=level

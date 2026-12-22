@@ -6,16 +6,18 @@ import {blockFeet} from './sheet-blocks.ts'
 import {drum} from './sheet-route.ts'
 import {station} from './hull.ts'
 import {cockpitSole} from './teak.ts'
+import {joinery} from './deck-hardware.ts'
 import * as T from 'three/webgpu'
 
 type Point=[number,number,number]
 
 // Bake all fixed fittings within each moving group once.
-export function batch(parent:T.Group,metalness:number,roughness:number){
+export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
   const positions:number[]=[],normals:number[]=[],colors:number[]=[],indices:number[]=[]
   const pose=new T.Object3D(),v=new T.Vector3(),normal=new T.Matrix3()
   const up=new T.Vector3(0,1,0),tint=new T.Color()
   const nonSlip:number[]=[],planks:[number,number,number][]=[]
+  const tread:number[]=[]
   const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,12)
   const round=new T.CylinderGeometry(1,1,1,32)
   const fittings=new Map<string,T.LatheGeometry>()
@@ -28,11 +30,14 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     const h=length/2,b=Math.min(.0025,.075*r,.23*length)
     const profile=[[0,-h],[r-1.3*b,-h],[r-b,-h],[r-.293*b,-h+.293*b],[r,-h+b],
       [r,h-b],[r-.293*b,h-.293*b],[r-b,h],[r-1.3*b,h],[0,h]]
-    const part=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),32)
+    // Fine fittings can use a coarser ring while keeping the turned edge.
+    const count=arc?Math.min(32,Math.max(16,4*Math.ceil(Math.PI*r/(2*arc)))):32
+    const part=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),count)
     fittings.set(key,part)
     return part
   }
   const wire=new T.CylinderGeometry(1,1,1,6,1,true)
+  let head:T.CylinderGeometry|undefined
   function add(shape:T.BufferGeometry,color:number){
     pose.updateMatrix()
     normal.getNormalMatrix(pose.matrix)
@@ -71,6 +76,49 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
   function disc(x:number,y:number,z:number,r:number,h:number,color:number){
     rod([x,y,z],[x,y+h,z],r,color)
   }
+  // Slotted button heads are capped, unlike the open-ended wire stock.
+  function screw(x:number,y:number,z:number,r=.006){
+    pose.position.set(x,y+r*.12,z)
+    pose.scale.set(r,r*.35,r)
+    pose.quaternion.identity()
+    add(head??=new T.CylinderGeometry(.77,1,1,8),0xcbd4d4)
+    box(x,y+r*.30,z,r*.23,r*.06,r*1.13,0x354047)
+  }
+  // Rounded moulding measured from its mounting face. Analytic normals
+  // keep the long straight runs flat and the radiused edges continuous.
+  // Bake the contact falloff into the skirt, leaving the top at full value.
+  function panel(x:number,y:number,z:number,w:number,h:number,d:number,r:number,color:number,
+    face:'top'|'grip'|'port'|'starboard'|'aft'='top'){
+    const orient=(u:number,v:number,s:number):Point=>face==='aft'?[u,-s,v]:
+      face==='port'?[-v,u,s]:face==='starboard'?[v,-u,s]:[u,v,s]
+    const steps=r>.025?4:2,n=4*(steps+1),bevel=Math.min(.024,.84*r,.44*h)
+    const first=positions.length/3
+    tint.setHex(color)
+    function ring(level:number,inset:number,angle:number,shade:number){
+      const start=positions.length/3
+      for(let corner=0;corner<4;corner++)for(let j=0;j<=steps;j++){
+        const a=(corner+j/steps)*Math.PI/2,dx=Math.cos(a),dz=Math.sin(a)
+        const px=(corner===0||corner===3?1:-1)*(w/2-r)
+        const pz=(corner<2?1:-1)*(d/2-r)
+        const [u,v,s]=orient(px+dx*(r-inset),level,pz+dz*(r-inset))
+        if(face==='grip'&&level===h)tread.push(positions.length/3)
+        positions.push(x+u,y+v,z+s)
+        normals.push(...orient(dx*Math.cos(angle),Math.sin(angle),dz*Math.cos(angle)))
+        colors.push(tint.r*shade,tint.g*shade,tint.b*shade)
+      }
+      if(start!==first)for(let i=0;i<n;i++){
+        const a=start+i,b=start+(i+1)%n
+        indices.push(a-n,a,b-n,b-n,a,b)
+      }
+    }
+    ring(0,0,0,.47)
+    if(h>.05)ring(.026,0,0,.89)
+    ring(h-bevel,0,0,.96)
+    ring(h-.293*bevel,.293*bevel,Math.PI/4,1)
+    ring(h,bevel,Math.PI/2,1)
+    const cap=positions.length/3-n
+    for(let i=1;i<n-1;i++)indices.push(cap,cap+i+1,cap+i)
+  }
   // Join closed cross-sections. The two end rings taper into their fittings.
   function loft(rings:Point[][],color:number){
     const shape=new T.BufferGeometry(),faces:number[]=[]
@@ -93,8 +141,9 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     for(const [key,data] of [['position',positions],['normal',normals],['color',colors]] as const){
       geometry.setAttribute(key,new T.Float32BufferAttribute(data,3))
     }
-    if(nonSlip.length){
+    if(nonSlip.length||tread.length){
       const grip=new Float32Array(positions.length/3)
+      for(const i of tread)grip[i]=1
       for(const first of nonSlip){
         for(let i=0;i<cube.attributes.position.count;i++)if(cube.attributes.normal.getY(i)>.9)grip[first+i]=1
       }
@@ -121,18 +170,19 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     for(const part of fittings.values())part.dispose()
     fittings.clear()
     wire.dispose()
+    head?.dispose()
   }
-  return {box,rod,disc,loft,finish}
+  return {box,rod,disc,loft,panel,screw,finish}
 }
 
 // Original 8 m dayboat study, dimensions in local metres. Forward is -Z.
 // The existing deck ends at Y=.66, cockpit floor at .725 and boom at 1.66.
 export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
-  const deck=batch(boat,.02,.73), metal=batch(boat,.46,.28), helm=batch(tiller,.12,.43)
-  const ivory=0xecece2, grip=0xb5c2bf, caulk=0x47392e, glass=0x183342
+  const deck=batch(boat,.02,.37), metal=batch(boat,.46,.28,.013), helm=batch(tiller,.12,.43)
+  const ivory=0xecece2, caulk=0x47392e
   const inox=0xc1cdd1, alloy=0x63727c, rubber=0x263237, teak=0xa0653e
-  deck.box(0,.691,1.61,1.224,.068,2.46,ivory)
-  deck.box(0,.732,1.61,1.215,.015,2.44,caulk)
+  deck.panel(0,.657,1.61,1.224,.068,2.46,.038,ivory)
+  deck.panel(0,.724,1.61,1.215,.0155,2.44,.011,caulk)
   cockpitSole(boat,tiller)
   const running=lines(boat)
   // The stock, foil and forward-facing tiller share one vertical pivot.
@@ -142,7 +192,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   metal.disc(0,.708,2.93,.064,.049,rubber)
   for(let i=0;i<6;i++){
     const a=i*Math.PI/3
-    metal.disc(.092*Math.cos(a),.684,2.93+.092*Math.sin(a),.008,.005,inox)
+    metal.screw(.092*Math.cos(a),.684,2.93+.092*Math.sin(a),.008)
   }
   helm.disc(0,-1.32,0,.041,1.36,alloy)
   helm.disc(0,-.075,0,.058,.123,inox)
@@ -196,31 +246,11 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   for(const d of [1.048,1.34])helm.rod(handle(d),handle(d+.017),.032,inox)
   helm.rod(handle(1.357),handle(1.37),.033,rubber)
 
-  // Caseta baja, tambucho corredero y escotilla de proa bajo la línea de visión.
-  deck.box(0,.81,-.72,1.25,.30,1.63,ivory)
-  deck.box(0,.991,-.72,1.32,.073,1.69,ivory)
-  deck.box(0,1.031,-.72,1.24,.01,1.59,grip,'grip')
-  deck.box(0,.82,.101,.70,.30,.026,rubber)
-  deck.box(0,.844,.119,.60,.23,.018,glass)
-  deck.box(0,1.05,-.13,.74,.044,.56,alloy)
-  deck.box(0,1.077,-.13,.69,.018,.52,glass)
-  deck.box(0,1.064,.135,.76,.046,.044,teak)
-  deck.box(0,.67,-2.08,.69,.025,.82,grip,'grip')
-  metal.box(0,.702,-2.08,.56,.045,.64,alloy)
-  deck.box(0,.73,-2.08,.49,.016,.57,glass)
+  joinery(deck,metal)
   metal.disc(0,1.036,-.65,.127,.042,alloy)
   metal.disc(0,1.078,-.65,.088,.074,inox)
 
   for(const side of [-1,1]){
-    deck.box(side*.775,.706,1.29,.306,.093,2.4,ivory)
-    deck.box(side*.775,.757,1.29,.246,.016,2.31,grip,'grip')
-    deck.box(side*.629,.868,-.74,.015,.10,1.19,glass)
-    deck.box(side*.334,.852,.125,.038,.26,.043,teak)
-    for(const z of [-1.36,-.81,-.26]){
-      metal.disc(side*.54,1.036,z,.021,.057,inox)
-    }
-    metal.rod([side*.54,1.093,-1.41],[side*.54,1.093,-.21],.016,inox)
-
     // Winches, vueltas de cabo y drizas reenviadas a la bañera.
     const x=side*.779, rope=side<0?0xb64a38:0x23608b
     deck.disc(x,.765,.26,.112,.035,ivory)
@@ -232,49 +262,58 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     const halyard=side<0?0xd1ac58:0x729585
     const top=rigSide(j80Rig.halyard,side),lead=rigSide(j80Rig.lead,side)
     metal.rod([side*.04,top[1],-.69],top,.012,inox)
-    metal.disc(side*.129,1.036,lead[2],.032,.086,alloy)
-    metal.rod([lead[0],1.123,lead[2]-.031],[lead[0],1.123,lead[2]+.031],.023,alloy)
+    // A fork at the mast foot supports the axle on both sides of the
+    // halyard. Keep the turning point on the rope, outside the wheel.
+    const cx=lead[0]+side*.036,cy=lead[1],cz=lead[2]
+    metal.panel(cx,1.036,cz,.034,.049,.079,.012,alloy)
+    deck.rod([cx,cy,cz-.009],[cx,cy,cz+.009],.027,rubber)
+    metal.rod([cx,cy,cz-.036],[cx,cy,cz+.036],.008,inox)
+    for(const sign of [-1,1]){
+      const p=cz+sign*.026
+      metal.rod([cx,1.083,p],[cx,cy,p],.008,alloy)
+      metal.rod([cx,cy,cz+sign*.009],[cx,cy,cz+sign*.0108],.033,inox)
+    }
     running.run([top,lead,
       [side*.113,1.121,lead[2]],[side*.141,1.109,lead[2]+.007],[side*.44,1.067,-.48],
       [side*.44,1.067,.1],[side*.44,1.063,.14],[side*.441,1.031,.17],[side*.45,.759,.23],[side*.45,.747,.51],
       [side*.432,.747,.56],[side*.405,.747,.579],[side*.375,.747,.56],
       [side*.374,.749,.525],[side*.418,.761,.508],[side*.474,.761,.532]],halyard)
     deck.rod([side*.469,.761,.53],[side*.487,.761,.537],.007,ivory)
-    deck.box(side*.44,1.065,.065,.061,.056,.126,rubber)
-    metal.rod([side*.44,1.094,.1],[side*.44,1.113,-.036],.013,alloy)
-    metal.disc(side*.44,1.036,-.48,.029,.055,alloy)
+    // The cheek plates straddle the halyard, with the sheave inside
+    // the turn and 7 mm to the centre of the rope on both tangents.
+    const pivot=side*.4065
+    for(const y of [1.036,1.083])metal.panel(side*.419,y,-.47,.085,.014,.09,.019,alloy)
+    metal.disc(pivot,1.05,-.46325,.0265,.033,rubber)
+    metal.screw(pivot,1.097,-.46325,.009)
 
     // Cruceta barrida, obenquillo y cadenotes. El cable principal flexa.
     const tip=rigSide(j80Rig.tip,side),inner=rigSide(j80Rig.inner,side)
     const foot=rigSide(j80Rig.foot,side)
     metal.rod(j80Rig.root,tip,j80Rig.spreader,alloy)
     metal.rod(inner,tip,.0055,inox)
-    metal.box(inner[0],.683,inner[2],.063,.06,.145,alloy)
-    metal.box(foot[0],foot[1]+.016,foot[2],.081,.032,.157,inox)
+    metal.panel(inner[0],.653,inner[2],.063,.06,.145,.021,alloy)
+    metal.panel(foot[0],foot[1],foot[2],.081,.032,.157,.022,inox)
     metal.disc(foot[0],foot[1]+.032,foot[2],.029,.058,alloy)
-    for(const d of [-.056,.056])metal.disc(foot[0],foot[1]+.032,foot[2]+d,.01,.009,alloy)
-    // Coaming with a rounded cap and recessed non-slip strips. Keep the
-    // top clear of the winch and lead the sheet aft through a fairlead.
-    deck.box(side*.96,.767,1.42,.10,.21,2.31,ivory)
-    deck.rod([side*.96,.865,.265],[side*.96,.865,2.58],.052,ivory)
-    deck.box(side*.908,.79,1.43,.009,.035,2.24,0x889290)
-    for(let i=0;i<19;i++){
-      deck.box(side*.777,.765,.58+.097*i,.222,.003,.004,0x879b99)
+    for(const d of [-.056,.056]){
+      metal.screw(foot[0],foot[1]+.032,foot[2]+d,.009)
+      metal.screw(inner[0],.713,inner[2]+d)
     }
-    metal.box(side*.812,.776,1.88,.123,.027,.24,alloy)
+    metal.panel(side*.812,.764,1.88,.123,.026,.24,.032,alloy)
     for(const d of [-.041,.041]){
       metal.disc(side*.812,.79,1.88+d,.022,.046,inox)
     }
     metal.rod([side*.812,.84,1.765],[side*.812,.84,1.995],.016,inox)
 
     // Moulded toe rail tracks all the stations including the raked stem.
-    let last:Point|undefined
-    for(let i=0;i<=40;i++){
-      const z=-4+i*.2,{beam,sheer}=station(z)
-      const next:Point=[side*(beam*.974),sheer+.011,z]
-      if(last)metal.rod(last,next,.016,alloy)
-      last=next
-    }
+    // One continuous sweep replaces the overlapping end caps at each joint.
+    metal.loft(Array.from({length:67},(_,i)=>{
+      const z=-4+Math.max(0,Math.min(i-1,64))*.125,{beam,sheer}=station(z)
+      const r=i===0||i===66?.0001:.016
+      return Array.from({length:10},(_,j):Point=>{
+        const t=j*Math.PI/5
+        return [side*beam*.974+r*Math.sin(t),sheer+.011+r*Math.cos(t),z]
+      })
+    }),alloy)
     guards(metal,side,false)
     for(const z of [-3.13,3.49]){
       const {beam,sheer}=station(z),x=side*(beam-.17)
@@ -282,7 +321,6 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
       for(const d of [-.055,.055])metal.disc(x,sheer+.03,z+d,.022,.055,inox)
       metal.rod([x,sheer+.088,z-.145],[x,sheer+.088,z+.145],.018,inox)
     }
-    deck.box(side*.69,.702,3.33,.42,.025,.79,grip,'grip')
     metal.box(side*.7,.49,4.006,.183,.13,.034,alloy)
     deck.box(side*.7,.491,4.024,.141,.088,.014,rubber)
     // Fairleads at the rear corners and the low backstay chainplate.

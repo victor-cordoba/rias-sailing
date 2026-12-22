@@ -1,3 +1,4 @@
+import {advanceRescue,overpowered,tumble,type Capsize} from './capsize.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {j80Boom} from './j80-shrouds.ts'
 import {windSea} from './wind-sea.ts'
@@ -7,7 +8,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  boat,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
+  boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
 })
@@ -55,6 +56,16 @@ export function backSail(s:State,c:Input,side?:number){
 }
 
 export function step(s:State,c:Input,dt:number){
+  if(s.capsize){
+    advanceRescue(s,dt)
+    evolveSea(s,c,dt)
+    return
+  }
+  if(s.grounded){
+    // The keel is supported by shore. Time and the surrounding sea continue.
+    evolveSea(s,c,dt)
+    return
+  }
   const aw = apparent(s,c)
   const twa = Math.abs(signed(c.from-s.heading))
   const awa = Math.abs(aw.angle)
@@ -103,7 +114,15 @@ export function step(s:State,c:Input,dt:number){
   const assisted=backed*pressure*(s.boat==='oceanis'?5.8:s.boat==='ilca'?10:7.2)
   s.yaw=ease(s.yaw,rudder+cant*model.turn*.53+assisted,dt,model.yawTime)
   s.heading=wrap(s.heading+s.yaw*dt)
-  s.heel=ease(s.heel,-lateral*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised),dt,model.rollTime)
+  const equilibrium=-lateral*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised)
+  const risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
+  const lean=Math.abs(risk)*49>Math.abs(equilibrium)?risk*49:equilibrium
+  s.heel=ease(s.heel,lean,dt,model.rollTime)
+  if(Math.abs(risk)>=1){
+    tumble(s)
+    evolveSea(s,c,dt)
+    return
+  }
   const side = Math.abs(aw.angle)>178 ? Math.sign(s.boom) : -Math.sign(aw.angle)
   const angle=s.boat==='ilca'&&backed?-backed*33:side*Math.min(sheet,awa)
   s.boom=ease(s.boat==='j80'?j80Boom(s.boom):s.boom,angle,dt,.5)
@@ -121,6 +140,9 @@ export function step(s:State,c:Input,dt:number){
     s.pitchHit=Math.abs(s.pitchHit)<.0001?0:s.pitchHit*decay
     s.rollHit=Math.abs(s.rollHit)<.0001?0:s.rollHit*decay
   }
+  evolveSea(s,c,dt)
+}
+function evolveSea(s:State,c:Input,dt:number){
   s.chop=ease(s.chop,c.wind/12,dt,12)
   // Keep the previous orientation during calms. Follow the shortest arc,
   // independently of display rate or the boat's heading.
