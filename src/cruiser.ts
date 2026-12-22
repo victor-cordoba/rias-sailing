@@ -2,7 +2,9 @@ import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
 import {cruiserFrame as frame} from './sections.ts'
 import * as T from 'three/webgpu'
-import {lines,cord,fairlead,sheetLead,winch} from './ropework.ts'
+import {lines,cord,winch} from './ropework.ts'
+import {blockFeet} from './sheet-blocks.ts'
+import {drum} from './sheet-route.ts'
 import {batch} from './deck.ts'
 
 // Original Oceanis 34.1 study. Local metres, bow -Z, waterline Y=0.
@@ -200,20 +202,13 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     const line=side<0?0x9b413b:0x2c7690
     for(const [wx,wy,wz] of [[side*1.345,1.747,2.97],[side*.596,1.655,.87]]){
       deck.disc(wx,wy-.012,wz,.121,.052,ivory)
-      metal.disc(wx,wy+.04,wz,.112,.04,alloy)
+      metal.disc(wx,wy+.04,wz,.112,.03,alloy)
+      metal.disc(wx,wy+.07,wz,.078,.01,steel)
       metal.disc(wx,wy+.08,wz,.073,.122,steel)
-      const lead=sheetLead(true,side)
-      const feed:Point[]=wz>1?
-        [[lead[0],lead[1]-.033,lead[2]],[side*1.463,1.58,1.21],[side*1.488,1.596,1.251],
-          [side*1.49,1.637,1.308],[side*1.484,1.821,1.992]]:
-        [[side*.646,1.695,.322],[side*.646,1.696,.392]]
-      winch(metal,rig,[wx,wy+.08,wz],.073,feed,wz>1?line:0xa24836,4)
+      if(wz>1)winch(metal,rig,drum(true,side),.073,[],line,4)
+      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,.322],[side*.646,1.696,.392]],0xa24836,4)
     }
-    fairlead(metal,sheetLead(true,side),1.648)
-    metal.disc(side*1.488,1.04,1.251,.032,.604,alloy)
-    metal.box(side*1.463,1.51,1.251,.082,.079,.109,ivory)
-    metal.rod([side*1.451,1.631,1.251],[side*1.524,1.631,1.251],.028,graphite)
-    metal.rod([side*1.437,1.631,1.251],[side*1.538,1.631,1.251],.008,steel)
+    blockFeet(metal,true,side)
   }
   lifebuoy(deck,metal,true)
   // Stowed swim platform and rubber seal on the transom.

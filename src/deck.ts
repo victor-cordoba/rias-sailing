@@ -1,6 +1,8 @@
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
-import {lines,cord,fairlead,sheetLead,winch} from './ropework.ts'
+import {lines,cord,winch} from './ropework.ts'
+import {blockFeet} from './sheet-blocks.ts'
+import {drum} from './sheet-route.ts'
 import {station} from './hull.ts'
 import {cockpitSole} from './teak.ts'
 import * as T from 'three/webgpu'
@@ -221,15 +223,11 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     // Winches, vueltas de cabo y drizas reenviadas a la bañera.
     const x=side*.779, rope=side<0?0xb64a38:0x23608b
     deck.disc(x,.765,.26,.112,.035,ivory)
-    metal.disc(x,.8,.26,.094,.029,alloy)
+    metal.disc(x,.8,.26,.094,.019,alloy)
+    metal.disc(x,.819,.26,.072,.01,inox)
     metal.disc(x,.829,.26,.067,.116,inox)
-    const lead=sheetLead(false,side)
-    fairlead(metal,lead,1.036)
-    // Outboard turning cheek keeps the descending leg outside the coachroof.
-    metal.box(side*.668,.995,-.014,.106,.03,.102,alloy)
-    fairlead(metal,[side*.689,1.05,-.014],1.01)
-    winch(metal,running,[x,.829,.26],.067,[[lead[0],lead[1]-.033,lead[2]],
-      [side*.675,1.081,-.059],[side*.689,1.084,-.014],[side*.694,1.074,.012]],rope,3)
+    blockFeet(metal,false,side)
+    winch(metal,running,drum(false,side),.067,[],rope,3)
     const halyard=side<0?0xd1ac58:0x729585
     metal.disc(side*.129,1.036,-.65,.032,.086,alloy)
     metal.rod([side*.105,1.123,-.681],[side*.105,1.123,-.619],.023,alloy)

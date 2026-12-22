@@ -304,3 +304,5 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 ### Cine y dirección del oleaje
 
 [Comparación de las tres embarcaciones y de la vista vertical](docs/revisiones/reflejos/). Al virar, el rizado debe seguir el viento y conservar su fase al cruzar el norte, al pausar, al navegar a ritmo acelerado y al recentrar la malla. En Cine comprobar la imagen reflejada a la altura del agua, con ola fuerte y cielo de tarde o niebla. La contribución difusa usa el tono del cielo activo. Se necesitan imágenes reales WebGL 2 y WebGPU, coste de la cadena de mipmaps y repetición en iPhone al rotar entre ambas bandas.
+
+[Escotas del J/80 y Oceanis](docs/revisiones/escotas/). Cuatro vistas diagnósticas y barrido de interferencias en V8. Pendientes primeros planos a bordo con luz rasante y giro del tambor en navegador.

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {cuts,headsailAngle} from '../src/player-boat.ts'
 import {shapeCloth,sailColumns,sailRows} from '../src/cloth-shape.ts'
-import {headsailSheets,sheetLead,braid,winch} from '../src/ropework.ts'
+import {headsailSheets,lines,braid,winch} from '../src/ropework.ts'
+import {barrel,bracket,drum,firstTurn,secondTurn,samplesPerSheet,sheaveRadius} from '../src/sheet-route.ts'
+import {ring} from '../src/sheet-tube.ts'
 
 test('La funda trenzada repite en las dos direcciones y comparte textura',()=>{
   const map=braid()
@@ -23,7 +25,18 @@ for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el pu�
   const axis=new T.Vector3(0,rise,rake).normalize()
   const mat=new T.Matrix4(),v=new T.Vector3(),tip=new T.Vector3(),end=new T.Vector3()
   jib.position.set(0,y,z)
-  assert.equal(ropes.count,18)
+  const blocks=hull.getObjectByName('Poleas de las escotas')
+  const {position,normal,uv}=ropes.geometry.attributes
+  const a=new T.Vector3(),b=new T.Vector3(),radial=new T.Vector3()
+  assert.equal(position.count,2*samplesPerSheet*ring)
+  assert.equal(blocks.count,4)
+  const fixed=[-1,1].map(side=>{
+    const group=new T.Group(),rig=lines(group)
+    const metal={box(){},disc(){},rod(){}}
+    winch(metal,rig,drum(cruiser,side),cruiser?.073:.067,[],0xffffff,cruiser?4:3)
+    rig.finish()
+    return group.children[0].geometry.attributes
+  })
   for(let boom=-84;boom<=84;boom+=4)for(const load of [0,1])for(const held of [-1,0,1]){
     const angle=headsailAngle(boom,held)
     if(held)assert.equal(Math.sign(angle),held)
@@ -31,18 +44,60 @@ for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el pu�
     shapeCloth(sail,rise,foot,rake,angle,load,4.2,up)
     move(jib,sail,angle,load)
     tip.fromBufferAttribute(sail,sail.count-1).applyQuaternion(jib.quaternion).add(jib.position)
-    for(let i=0;i<ropes.count;i++){
-      ropes.getMatrixAt(i,mat)
-      assert.ok(mat.determinant()>1e-5,'tramo degenerado')
-      v.set(0,-.5,0).applyMatrix4(mat)
-      assert.ok(v.distanceTo(i%9?end:tip)<.0011,'interrupción de la escota')
-      end.set(0,.5,0).applyMatrix4(mat)
-      if(i%9===8)assert.ok(end.distanceTo(new T.Vector3(...sheetLead(cruiser,i<9?-1:1)))<.0006)
-      for(let j=0;j<=4;j++){
-        v.set(0,j*.25-.5,0).applyMatrix4(mat)
-        const mast=Math.hypot(v.x,v.z-(cruiser?-1.1:-.65))
-        assert.ok(mast>(cruiser?.099:.073),'intersección con mástil')
-        if(v.z>(cruiser?-3.38:-1.565))assert.ok(v.y>(cruiser?1.654:1.041),'intersección con caseta')
+    for(const [row,side] of [-1,1].entries()){
+      const [x,,z]=drum(cruiser,side)
+      const wheels=[false,true].map((lower,i)=>{
+        const {x,y,z,foot,postX:u,postZ:w}=bracket(cruiser,side,lower)
+        blocks.getMatrixAt(2*row+i,mat)
+        const hub=new T.Vector3(x,y,z)
+        assert.ok(hub.distanceTo(v.setFromMatrixPosition(mat))<1e-6)
+        return {hub,axis:new T.Vector3(0,1,0).transformDirection(mat),foot,u,w}
+      })
+      for(let i=0;i<samplesPerSheet;i++){
+        const start=(row*samplesPerSheet+i)*ring
+        // Opposite vertices recover the centre of the actual rendered tube.
+        end.fromBufferAttribute(position,start).add(v.fromBufferAttribute(position,start+(ring-1)/2)).multiplyScalar(.5)
+        if(!i)assert.ok(end.distanceTo(tip)<1e-6,'puño suelto')
+        for(let j=0;j<ring;j++){
+          v.fromBufferAttribute(position,start+j)
+          radial.fromBufferAttribute(normal,start+j)
+          assert.ok(Math.abs(radial.length()-1)<1e-6)
+          assert.ok(v.addScaledVector(radial,-.006).distanceTo(end)<1e-6,'diámetro')
+          if(i===samplesPerSheet-1){
+            // No crack or shading discontinuity at the static/dynamic seam.
+            assert.ok(v.fromBufferAttribute(position,start+j).distanceTo(a.fromBufferAttribute(fixed[row].position,j))<1e-6)
+            assert.ok(radial.distanceTo(a.fromBufferAttribute(fixed[row].normal,j))<1e-6)
+            assert.equal(uv.getY(start+j),0)
+          }
+        }
+        if(i){
+          const span=end.distanceTo(b)
+          assert.ok(span>.0001,'tramo degenerado')
+          assert.ok(Math.abs(span-(uv.getY(start)-uv.getY(start-ring))*.048)<1e-6,'paso de la trenza')
+          if(i===barrel){
+            const t=a.subVectors(end,b).normalize()
+            const entry=Math.asin(t.y)*180/Math.PI
+            assert.ok(entry>5&&entry<9.5,'entrada al winche '+entry)
+            assert.ok(Math.abs(t.x*(end.x-x)+t.z*(end.z-z))<1e-6,'tangencia')
+          }
+          for(let j=0;j<=4;j++){
+            v.lerpVectors(b,end,j*.25)
+            assert.ok(Math.hypot(v.x,v.z-(cruiser?-1.1:-.65))>(cruiser?.099:.073),'mástil')
+            if(cruiser){
+              if(v.z> -3.38&&v.z<1.2)assert.ok(v.y>1.654,'caseta')
+              if(v.z>1.11)assert.ok(Math.hypot(v.x-side*1.345,v.y-1.665)>.121,'brazola')
+            }else if(v.z> -1.565&&v.z<.125)assert.ok(Math.max(Math.abs(v.x)-.66,v.y-1.036)>.006,'caseta')
+            for(const {hub,u,w,foot} of wheels){
+              assert.ok(v.distanceTo(hub)>sheaveRadius+.006,'roldana')
+              assert.ok(Math.hypot(v.x-u,v.z-w,Math.max(foot-v.y,0,v.y-hub.y))>.015,'soporte')
+            }
+          }
+        }
+        if(i>=firstTurn&&i<barrel){
+          const wheel=wheels[i<secondTurn?0:1]
+          assert.ok(Math.abs(a.subVectors(end,wheel.hub).dot(wheel.axis))<1e-6,'salida de la garganta')
+        }
+        b.copy(end)
       }
     }
   }
@@ -50,8 +105,8 @@ for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el pu�
 
 test('Winches · el cabo de 12 mm libra el tambor, los dos labios, los rodillos y el brazo',()=>{
   for(const side of [-1,1])for(const [origin,r,entry,turns] of [
-    [[side*.779,.829,.26],.067,[side*.694,1.074,.012],3],
-    [[side*1.345,1.827,2.97],.073,[side*1.484,1.821,1.992],4],
+    [drum(false,side),.067,null,3],
+    [drum(true,side),.073,null,4],
     [[side*.596,1.735,.87],.073,[side*.646,1.696,.392],4]
   ]){
     const [x,y,z]=origin
@@ -64,7 +119,7 @@ test('Winches · el cabo de 12 mm libra el tambor, los dos labios, los rodillos 
       }
     }
     let points
-    winch(metal,{run:curve=>{points=curve}},origin,r,[entry],0xffffff,turns)
+    winch(metal,{run:curve=>{points=curve}},origin,r,entry?[entry]:[],0xffffff,turns)
     const end=points.findIndex((p,i)=>i>40&&Math.abs(p[2]-z)<1e-8)
     assert.ok(end>90)
     const gap=Array(cylinders.length).fill(Infinity)

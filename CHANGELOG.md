@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- Dos escotas de foque continuas en el J/80 y el Oceanis. Las roldanas se orientan al virar y el cabo entra tangente al winche.
+
 - El rizado sigue los roles del viento. Reflejos menos recortados junto al casco en Cine. Consulta directa de las teselas y una sola actualización de la cámara al apuntar con prismáticos en pausa.
 
 - Canal de O Berbés libre de la plataforma que invadía el agua. Lonja con siete naves oblicuas, una marquesina interior, seis talleres de astilleros y remates de piedra en Trasatlánticos.

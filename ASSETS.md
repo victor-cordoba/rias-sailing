@@ -186,3 +186,5 @@ El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno
 - [Balcones](src/guards.ts) y [salvavidas de herradura](src/lifebuoy.ts) originales. Dimensiones escénicas en metros, integrados en los materiales existentes y sin descargas. Los soportes y tensores son de momento visuales. El material de salvamento todavía no se puede lanzar ni se acredita como equipo homologado.
 
 - [O Berbés](docs/revisiones/berbes/). Plano y comparativas derivados de PNOA y MDT, IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Transformaciones](GEODATA.md#canal-de-o-berbés-y-explanada-industrial). Nave, cubierta de chapa, lucernarios, vanos y escalas de creación propia. Textura de 512 × 128 generada en memoria y compartida por las cubiertas.
+
+Las [cuatro roldanas](src/sheet-blocks.ts), los soportes, las [escotas](src/sheet-tube.ts) y sus vistas de control son geometría y materiales originales. Las medidas de cada herraje son aproximadas.

@@ -18,3 +18,5 @@
 7. Comparar el J/80, el Oceanis y el ILCA con fotos de cubierta y de través. Ajustar el francobordo, la escota y las sombras. Calibrar aceleración y giro con fuentes autorizadas antes de ampliar la flota. Ensayar las rutas guiadas con cada casco antes de ofrecérselas a los otros dos modelos. Repetir giro y centrado en iPad, orientación de las dos flechas al mirar por la aleta, brújula, reloj de paseo y calidad Alta desde la lonja y el cantil.
 
 Comprobar en el ILCA la lectura del abatimiento con orza bajada y subida y las dimensiones de la pala. Contrastar la espuma sobre el costado con fotografías navegando. Falta escucha en iOS físico, ajustar la frecuencia de gaviotas con la distancia al puerto y comprobar la selección y el regreso a vela del modo oculto. Seguir con el frente de Cangas y el contacto del agua con la costa.
+
+Probar en Safari la continuidad de las [escotas](docs/revisiones/escotas/) al virar y al acuartelar. Para las prácticas de escuela, ligar la longitud de cada ramal al trabajo del winche y permitir largar, recoger y hacer firme sin mover el mando de la mayor.

@@ -1,5 +1,8 @@
 import * as T from 'three/webgpu'
 import type {batch} from './deck.ts'
+import {drumAngle,joinTangent,joinAngle,joinRise,pitch,sheetRoute} from './sheet-route.ts'
+import {sheetBlocks} from './sheet-blocks.ts'
+import {sheetTube} from './sheet-tube.ts'
 
 type Point=[number,number,number]
 type Parts=ReturnType<typeof batch>
@@ -47,7 +50,7 @@ export function cord(color=0xffffff,repeats=3){
 export function lines(group:T.Group){
   const xyz:number[]=[],uv:number[]=[],rgb:number[]=[],normals:number[]=[],faces:number[]=[]
   const paint=new T.Color()
-  function run(points:Point[],color:number,r=.006){
+  function run(points:Point[],color:number,r=.006,startTangent?:Point){
     const axis=new T.Vector3(),normal=new T.Vector3(),binormal=new T.Vector3(),radial=new T.Vector3()
     const p=new T.Vector3(),previous=new T.Vector3(),n=8
     paint.setHex(color)
@@ -55,7 +58,8 @@ export function lines(group:T.Group){
     for(let j=0;j<points.length;j++){
       p.set(...points[j])
       const a=points[Math.max(0,j-1)],b=points[Math.min(points.length-1,j+1)]
-      axis.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize()
+      if(!j&&startTangent)axis.set(...startTangent).normalize()
+      else axis.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize()
       if(!j)normal.set(0,Math.abs(axis.y)<.91?1:0,Math.abs(axis.y)<.91?0:1)
       else length+=p.distanceTo(previous)
       binormal.crossVectors(axis,normal).normalize()
@@ -91,38 +95,22 @@ export function lines(group:T.Group){
 }
 
 type Lines=ReturnType<typeof lines>
-export function sheetLead(cruiser:boolean,side:number):Point{
-  return cruiser?[side*.91,1.75,-.69]:[side*.607,1.095,-.17]
-}
-
-export function fairlead(metal:Parts,[x,y,z]:Point,floor:number){
-  metal.box(x,floor+.009,z,.064,.018,.189,alloy)
-  for(const sign of [-1,1]){
-    const px=x+sign*.021
-    metal.box(px,(floor+y)*.5,z,.008,y-floor,.073,steel)
-    metal.rod([px-.004,y,z],[px+.004,y,z],.037,alloy)
-    metal.disc(x,floor+.018,z+sign*.075,.007,.004,steel)
-  }
-  metal.rod([x-.017,y,z],[x+.017,y,z],.028,black)
-  metal.rod([x-.03,y,z],[x+.03,y,z],.009,steel)
-}
-
 // Bottom of the drum at y. Feed tangentially, follow the barrel upwards,
 // then strip the tail through the jaws. Keep the socket open for a handle.
 export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],color:number,turns:number){
-  const [x,y,z]=centre,entry=feed[feed.length-1],radius=r+.00645
-  const dx=entry[0]-x,dz=entry[2]-z,full=2*Math.PI
-  const start=Math.atan2(dz,dx)+Math.acos(radius/Math.hypot(dx,dz))
+  const [x,y,z]=centre,entry=feed[feed.length-1],radius=r+.00645,full=2*Math.PI
+  const start=entry?drumAngle(x,z,radius,entry[0],entry[2]):joinAngle
+  const rise=entry ? .011 : joinRise
   const sweep=full*turns+((-start+9*full)%full)
   const count=Math.ceil(sweep*5)
   const level=y+(turns===3?.116:.122)
   for(let i=0;i<=count;i++){
-    const a=start+sweep*i/count,turn=sweep*i/(count*full)
+    const a=start+sweep*i/count
     // Allow for the sagitta of an inscribed 0.2 rad cord segment. Lead
     // the final turn outside the jaw before lifting it into the groove.
     const u=1-sweep*(1-i/count)/2.68
     const lift=T.MathUtils.smoothstep(u,.19,.76)
-    const h=y+.011+turn*.013
+    const h=y+rise+(a-start)*pitch
     const w=radius+.029*T.MathUtils.smoothstep(u,.04,.37)-.020*T.MathUtils.smoothstep(u,.79,1)
     feed.push([x+w*Math.cos(a),h+(level-.009-h)*lift,z+w*Math.sin(a)])
   }
@@ -145,7 +133,7 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
       feed.push([centreX+radiusX*Math.cos(a),deck+i*.00055,edge+.154+.143*Math.sin(a)])
     }
   }
-  rig.run(feed,color)
+  rig.run(feed,color,.006,entry?undefined:joinTangent(radius))
   const lip=r+.018
   metal.disc(x,level-.025,z,lip,.009,black)
   metal.disc(x,level-.002,z,lip,.009,alloy)
@@ -154,7 +142,7 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   metal.disc(x,level+.016,z,.029,.0015,alloy)
   metal.disc(x,level+.0175,z,.022,.001,steel)
   metal.disc(x,level+.0185,z,.018,.001,black)
-  metal.disc(x,y+.0005,z,r+.005,.003,steel)
+  metal.disc(x,y+.0005,z,r+.004,.0025,steel)
   for(let i=0;i<18;i++){
     const a=i*full/18
     const u=x+(r+.003)*Math.cos(a),v=z+(r+.003)*Math.sin(a)
@@ -174,45 +162,26 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   }
 }
 
-// The clew moves with the last vertex of the actual deformed sail.
-// Lead both sheets outside the mast, with slack on the windward side.
+// Both runs start at the moving clew and end on the first fixed turn.
 export function headsailSheets(group:T.Group,cruiser:boolean){
-  const n=9,rope=new T.InstancedMesh(new T.CylinderGeometry(.006,.006,1,8,1,true),cord(),n*2)
+  const routes=[sheetRoute(cruiser,-1),sheetRoute(cruiser,1)]
+  const tube=sheetTube(cruiser?0x9b413b:0xb64a38,cruiser?0x2c7690:0x23608b,cruiser)
+  const material=new T.MeshStandardMaterial({map:braid(),bumpMap:braid(),bumpScale:.00036,vertexColors:true,roughness:.69})
+  material.name='Trenza'
+  const rope=new T.Mesh(tube.geometry,material)
   rope.name='Escotas de foque'
-  rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
   group.add(rope)
-  const tip=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3(),lead=new T.Vector3(),guide=new T.Vector3()
-  const pose=new T.Object3D(),up=new T.Vector3(0,1,0),dir=new T.Vector3()
-  const leads=[sheetLead(cruiser,-1),sheetLead(cruiser,1)]
-  const port=new T.Color(cruiser?0x9b413b:0xb64a38),starboard=new T.Color(cruiser?0x2c7690:0x23608b)
-  for(let i=0;i<2*n;i++)rope.setColorAt(i,i<n?port:starboard)
+  const place=sheetBlocks(group)
+  const tip=new T.Vector3()
   return (jib:T.Group,points:T.BufferAttribute|T.InterleavedBufferAttribute,angle:number,load:number)=>{
     tip.fromBufferAttribute(points,points.count-1).applyQuaternion(jib.quaternion).add(jib.position)
-    let index=0
     for(let row=0;row<2;row++){
-      lead.set(...leads[row])
-      const side=2*row-1
-      const gz=cruiser?-1.25:-.86
-      const k=(gz-tip.z)/(lead.z-tip.z)
-      guide.lerpVectors(tip,lead,k)
-      guide.x=side*Math.max(.17,side*guide.x)
-      const sag=.008*(1-load)+.026*(1-side*Math.tanh(angle/6))
-      p.copy(tip)
-      for(let i=1;i<=n;i++){
-        const t=i<=5?k*i/5:k+(1-k)*(i-5)/(n-5)
-        if(i<=5)q.lerpVectors(tip,guide,i/5)
-        else q.lerpVectors(guide,lead,(i-5)/(n-5))
-        q.y-=4*t*(1-t)*sag
-        pose.position.lerpVectors(p,q,.5)
-        dir.subVectors(q,p)
-        pose.scale.set(1,dir.length()+.001,1)
-        pose.quaternion.setFromUnitVectors(up,dir.normalize())
-        pose.updateMatrix()
-        rope.setMatrixAt(index++,pose.matrix)
-        p.copy(q)
-      }
+      const run=routes[row]
+      run.update(tip,angle,load)
+      tube.write(row,run.points)
+      place(2*row,run.car)
+      place(2*row+1,run.turn)
     }
-    rope.instanceMatrix.needsUpdate=true
   }
 }
