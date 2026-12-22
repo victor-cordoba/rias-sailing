@@ -1,3 +1,4 @@
+import {outcrop,stoneMap} from './granite.ts'
 import {fleetGeometry} from './hull.ts'
 import {noise} from './noise.ts'
 import type {Hidden} from './ridge'
@@ -67,6 +68,29 @@ function windows(rows:number,glazed=false){
   return new T.MeshStandardMaterial({map,roughness:.83})
 }
 
+// Three crossed leaf clusters give the Monte do Castro and the banks of
+// Rande a ragged silhouette without a separate mesh for each tree.
+function groveCrown(){
+  const xyz:number[]=[],uv:number[]=[],faces:number[]=[],normals:number[]=[]
+  for(let i=0;i<3;i++){
+    const a=i*Math.PI/3,x=.585*Math.cos(a),z=.585*Math.sin(a),k=i*4
+    const h=[.56,.48,.415][i]
+    xyz.push(-x,-.55,-z,x,-.55,z,-x+.055,h,-z,x+.055,h,z)
+    uv.push(0,0,1,0,0,1,1,1)
+    for(const rise of [.04,.96])for(const side of [-1,1]){
+      const d=Math.hypot(x,rise,z)
+      normals.push(side*x/d,rise/d,side*z/d)
+    }
+    faces.push(k,k+1,k+2,k+2,k+1,k+3)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(faces)
+  return g
+}
+
 export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const skyline:Skyline[]=[]
   const port=new T.Group()
@@ -82,15 +106,18 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const white=0xedece4,stone=0xbab5aa,steel=0x56646a,glass=0x3f626f
   const walls=[0xe8dfce,0xe9e7e0,0xf2ece0,0xcbbdaf,0xbab4ad,0xdbc5ac,0xc0bdba]
   const clay=[0x975946,0xa75e43,0xbb7352,0x804d41]
-  const leaf=[0x354c34,0x40593b,0x485839,0x53633c,0x294338]
+  const leaf=[0xd2ddc4,0xe3dfc9,0xf0e4b6,0xbed3ca,0xb5cac2]
   const box=new T.BoxGeometry()
   const facade=new T.BoxGeometry()
   const uv=facade.attributes.uv
   for(const i of [2,3])for(let j=0;j<4;j++)uv.setXY(4*i+j,.01,.01)
   const hull=fleetGeometry()
-  const geometries={crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
+  const geometries={crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:outcrop(),tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
-  const materials={crown:streetFoliage(),ashlar:quayStone(),rock:matte,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
+  const leaves=streetFoliage()
+  const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
+    bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
+  const materials={crown:leaves,ashlar:quayStone(),rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
   const batches: Record<Kind,Instance[]>={crown:[],ashlar:[],rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
@@ -107,7 +134,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53})
       }
       pose.position.set(q.x,y,q.z)
-      pose.rotation.set(0,a,0)
+      pose.rotation.set(0,kind==='tree'?a+Math.PI*noise(q.x/7,q.z/7):a,0)
       pose.scale.set(w,h,d)
       add(kind,color,floating)
     }
@@ -1238,5 +1265,5 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       }
     }
   }
-  return {skyline,update}
+  return {skyline,update,rock}
 }

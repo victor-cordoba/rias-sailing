@@ -44,7 +44,7 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
 function cloth(parent:T.Group,map:T.CanvasTexture){
   const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
   if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
-  const material=new T.MeshStandardMaterial({map,emissiveMap:map,color:0xfffefa,
+  const material=new T.MeshStandardMaterial({map,emissiveMap:map,bumpMap:map,bumpScale:.00165,color:0xfffefa,
     emissive:0xffebc5,emissiveIntensity:0,roughness:.88,side:T.DoubleSide})
   const sail=new T.Mesh(g,material)
   parent.add(sail)

@@ -1,3 +1,4 @@
+import {rigLight} from './rig-light'
 import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
 import {rodeira} from './rodeira'
@@ -15,10 +16,10 @@ import {bridgeLight} from './bridge-light'
 import {nearbyObstacles,rande} from './navigation'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
-import {loadTerrain} from './terrain'
+import {loadTerrain,splashZone} from './terrain'
 import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
-import {facetSpan,rippleTexture} from './ocean'
+import {crestReader,facetSpan,rippleTexture} from './ocean'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {manualTide} from './tide'
@@ -53,6 +54,7 @@ export async function makeScene(){
   let surf:ReturnType<typeof breakers>|undefined
   const beach=rodeira(scene,land),beachWater=new T.Color(0x26887f)
   const harbour=buildPort(scene,land)
+  const wetRock=splashZone(harbour.rock)
   const skyline=coastLight(land,harbour.skyline)
   const coastColour=new T.Color(0x334845)
   const bridge=buildRande(scene,portObstacles)
@@ -65,6 +67,8 @@ export async function makeScene(){
   // The stretched grid is monotonic in X and Z. Interpolate the exact
   // PlaneGeometry triangle beneath a floating object, including distant cells.
   const segments=water.parameters.widthSegments, stride=segments+1
+  const crest=crestReader(Float32Array.from({length:stride},(_,i)=>pos.getX(i)))
+  const foamTone=new T.Color(0xd1e8e8),thinWater=new T.Color(0x268b8a)
   const spacing=Float32Array.from({length:stride},(_,i)=>
     Math.max(i?pos.getX(i)-pos.getX(i-1):0,i<segments?pos.getX(i+1)-pos.getX(i):0))
   const footprint=Float32Array.from({length:pos.count},(_,i)=>
@@ -188,7 +192,7 @@ export async function makeScene(){
     drag=undefined
   }
   const boat=new T.Group();scene.add(boat)
-  const setBoat=boatLocker(boat)
+  const setBoat=boatLocker(boat),finishRig=rigLight()
   const reflectedCloth=new T.Color(0xd6d9ce)
   const panelNormal=new T.Vector3(),edge=new T.Vector3()
   function planeOf(cloth:Cloth,direct:number){
@@ -209,12 +213,14 @@ export async function makeScene(){
     woods.update()
     tide.setWind(s.chopFrom)
     const level=tide.level
+    wetRock(level)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
     if(pixelCap>1)skyline.update(s.x,s.z,level)
     bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
-    const {mainsail,foresail,tiller}=setBoat(s,helm,load)
+    const {mainsail,foresail,tiller,group}=setBoat(s,helm,load)
+    finishRig(group,sky)
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
@@ -338,6 +344,8 @@ export async function makeScene(){
     }
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     market(s.x,s.z,sun,direct,pixelCap>1)
+    const whitecaps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.16):0
+    const threshold=.186+.06*Math.max(0,Math.min(2.1,s.chop)-1)
     for(let i=0;i<pos.count;i++){
       eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
       normal.fromBufferAttribute(water.attributes.normal,i)
@@ -358,6 +366,18 @@ export async function makeScene(){
       if(pixelCap>1&&fresnel>.08){
         const cover=skyline.cover(eye,x,z)
         if(cover)color.lerp(coastColour,.78*cover*(fresnel-.08))
+      }
+      if(whitecaps>0&&footprint[i]<1.6){
+        // Backlit crests scatter green before the short white break.
+        // Fade before the far grid could stretch it into a white polygon.
+        const bend=crest(pos.array,i)
+        if(bend>.08){
+          const weight=whitecaps*(1-T.MathUtils.smoothstep(footprint[i],.74,1.6))
+          const backlit=direct*Math.max(0,eye.dot(sun))**4
+          color.lerp(thinWater,.24*weight*backlit*T.MathUtils.smoothstep(bend,.08,.21))
+          const froth=T.MathUtils.smoothstep(bend,threshold,threshold+.14)
+          color.lerp(foamTone,.77*weight*froth)
+        }
       }
       if(shadow){
         const shade=shadow(x+s.x,z+s.z,eye,fresnel)

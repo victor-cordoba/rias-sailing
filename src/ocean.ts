@@ -67,3 +67,22 @@ export function rippleTexture(){
   detail.repeat.set(14/facetSpan.x,14/facetSpan.z)
   return {ripples:repeat(bytes,size),detail}
 }
+
+// Negative discrete Laplacian per metre. This reuses the buoyancy surface,
+// including the actual distance between samples on the stretched grid.
+// Positive values are convex crests. A sloping plane must never break.
+export function crestReader(line:Float32Array){
+  const stride=line.length,left=new Float32Array(stride),right=new Float32Array(stride)
+  for(let j=1;j<stride-1;j++){
+    const a=line[j]-line[j-1],b=line[j+1]-line[j]
+    left[j]=2/(a*(a+b))
+    right[j]=2/(b*(a+b))
+  }
+  return (xyz:ArrayLike<number>,i:number)=>{
+    const x=i%stride,z=Math.floor(i/stride),k=3*i+1
+    if(!left[x]||!left[z])return 0
+    const h=xyz[k]
+    return (h-xyz[k-3])*left[x]+(h-xyz[k+3])*right[x]
+      +(h-xyz[k-3*stride])*left[z]+(h-xyz[k+3*stride])*right[z]
+  }
+}

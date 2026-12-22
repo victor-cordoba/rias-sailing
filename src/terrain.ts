@@ -2,7 +2,7 @@
 import * as T from 'three/webgpu'
 import {ridgeScreen} from './ridge'
 import type {Photo} from './chart-view'
-import {attribute,materialColor,mix,positionLocal,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
+import {attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
 import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
@@ -60,7 +60,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
   // Use elevation to grade the darker wet edge of Rande and reduce the
   // white fringe from coarse coastal pixels. Preserve the atlas elsewhere.
   const lake=p.x0===-15872
-  const surface=lake?new T.MeshStandardNodeMaterial({map:material.map,roughness:1}):material.clone()
+  const surface=new T.MeshStandardNodeMaterial({map:material.map,roughness:1})
   // Smoothly bound the added rock texture to the Atlantic face, keeping
   // the original colour and mapping at the edges and in the lagoon.
   const land=(x:number,z:number)=>Math.max(0,p.sample(x,z))
@@ -185,6 +185,24 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
     g.setAttribute('color',new T.BufferAttribute(shades,3))
     surface.vertexColors=true
   }
+  if(!lake){
+    // Carry the selected tide into the three mainland patches. Feather the
+    // wet sheen at LOD joins. The sand of Rodeira has its own moving wash.
+    const edge=new Float32Array(p.surface.length)
+    for(let j=0,k=0;j<p.rows;j++)for(let i=0;i<p.width;i++,k++){
+      const border=p.step*Math.min(i,j,p.width-1-i,p.rows-1-j)
+      edge[k]=T.MathUtils.smoothstep(border,0,64)
+      if(pos[3*k]>-4100&&pos[3*k]<-3140&&pos[3*k+2]<-1470)edge[k]=0
+    }
+    g.setAttribute('shoreFade',new T.BufferAttribute(edge,1))
+    const u=positionLocal.x.add(positionLocal.z.mul(.31)).add(positionLocal.y.mul(.6))
+    const v=positionLocal.z.sub(positionLocal.x.mul(.14)).sub(positionLocal.y.mul(.82))
+    const grit=texture(stoneMap(),vec2(u.div(17),v.div(12))).r.sub(.8)
+    const rise=positionLocal.y.sub(datum).add(grit.mul(.54))
+    const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
+    surface.colorNode=materialColor.rgb.mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
+    surface.roughnessNode=wet.mul(.48).oneMinus()
+  }
   const mesh=new T.Mesh(g,surface)
   mesh.name='MDT05 · '+p.x0+' '+p.z0+' · 8 m'
   return mesh
@@ -195,6 +213,15 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
 export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
 const detail=new Set(['5-3','5-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
 export const atlasURL='./geodata/ria.webp'
+
+export function splashZone(rock:T.MeshStandardNodeMaterial){
+  const level=waterDatum()
+  const grain=texture(stoneMap()).r.sub(.8).mul(.38)
+  const dry=smoothstep(.06,.94,positionWorld.y.sub(level).add(grain))
+  rock.colorNode=materialColor.rgb.mul(dry.mul(.38).add(.62))
+  rock.roughnessNode=dry.mul(.48).add(.37)
+  return (metres:number)=>{level.value=metres}
+}
 
 export async function loadTerrain(scene:T.Scene) {
   const {base,patches,height}=await coastField(encoded,harbours+'\n'+archipelago)
