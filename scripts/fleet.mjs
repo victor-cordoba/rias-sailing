@@ -134,6 +134,8 @@ try{
   assert.equal(await ui('board').inputValue(),'100')
   await ui('board').press('Home')
   assert.equal(await ui('travel').textContent(),'Subida')
+  assert.match(await ui('board-tip').textContent(),/0,35 m/)
+  assert.match(await ui('board').getAttribute('aria-valuetext'),/Subida · Punta a 0,35 m/)
   await ui('drift').scrollIntoViewIfNeeded()
   await snap('orza-mando')
   await ui('dismiss').tap()

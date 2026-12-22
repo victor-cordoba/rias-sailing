@@ -1,3 +1,4 @@
+import {rudderLift} from './samil-bank.ts'
 import {pivot as tillerPivot} from './j80-tiller.ts'
 import {heelLift} from './displacement.ts'
 import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
@@ -135,7 +136,7 @@ export function boatLocker(root:T.Group){
     group.add(tiller,boom)
     const cut=cuts[id],front=cut.jib
     boom.position.set(0,cut.main[0],cut.main[1])
-    const update:(helm:number,load:number,board:number)=>void=({j80:sport,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    const update:(helm:number,load:number,board:number,lift:number)=>void=({j80:sport,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
     const mainMap=sailcloth(false,cut.main,mainRelief)
     mainRelief=mainMap.bump
     const mainsail=cloth(boom,mainMap)
@@ -150,7 +151,7 @@ export function boatLocker(root:T.Group){
       jib.position.set(0,front[0],front[1])
       group.add(jib)
     }
-    function set(s:State,helm:number,load:number){
+    function set(s:State,helm:number,load:number,level:number){
       const angleMain=shrouds?j80Boom(s.boom):s.boom
       boom.rotation.y=angleMain*rad
       trim(mainsail,cut.main,s,load,angleMain,undefined,shrouds)
@@ -162,20 +163,20 @@ export function boatLocker(root:T.Group){
         sheets!(jib,foresail.geometry.attributes.position,angle,tension)
       }
       if(!fleet[id].wheel)tiller.rotation.y=-helm*.76
-      update(helm,load,s.board)
+      update(helm,load,s.board,s.capsize?0:rudderLift(s,level))
     }
     return {id,group,tiller,mainsail,foresail,set}
   }
   const cache=new Map<BoatId,ReturnType<typeof build>>()
   let current:ReturnType<typeof build>|undefined
-  return (s:State,helm:number,load:number)=>{
+  return (s:State,helm:number,load:number,level=0)=>{
     if(current?.id!==s.boat){
       if(current)root.remove(current.group)
       current=cache.get(s.boat)??build(s.boat)
       cache.set(s.boat,current)
       root.add(current.group)
     }
-    current.set(s,helm,load)
+    current.set(s,helm,load,level)
     return current
   }
 }

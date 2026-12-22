@@ -1,3 +1,4 @@
+import {sandContact} from './samil-bank.ts'
 import {samilWatch} from './samil-site.ts'
 import {museumWatch} from './alcabre-site.ts'
 import {bouzasWatch} from './bouzas-site.ts'
@@ -59,8 +60,9 @@ export function departureState(boat:BoatId,site:typeof starts[number]){
 export type Touch={
   reason:'Límite de la zona'|'Encallado'|'Colisión'
   x:number,z:number,arm:number,object?:Obstacle,overlap?:Overlap
+  bank?:{normalX:number,normalZ:number}
 }
-export function findContact(s:State,land:Sounding,objects:Obstacle[]):Touch|undefined{
+export function solidContact(s:State,land:Sounding,objects:Obstacle[]):Touch|undefined{
   const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
   const {arm,radius}=fleet[s.boat]
   let checked:WaterShape|undefined
@@ -92,8 +94,15 @@ export function findContact(s:State,land:Sounding,objects:Obstacle[]):Touch|unde
   }
 }
 
-export function contact(s:State,land:Sounding,objects:Obstacle[]){
-  return findContact(s,land,objects)?.reason??''
+export function findContact(s:State,land:Sounding,objects:Obstacle[],level=0):Touch|undefined{
+  const solid=solidContact(s,land,objects)
+  if(solid)return solid
+  const sand=sandContact(s,level)
+  if(sand)return {reason:'Encallado',...sand}
+}
+
+export function contact(s:State,land:Sounding,objects:Obstacle[],level=0){
+  return findContact(s,land,objects,level)?.reason??''
 }
 
 // Static port objects are in a fixed prefix. Traffic is appended and its

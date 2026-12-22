@@ -246,3 +246,7 @@ La [foto de detalle](public/geodata/4-4.jpg), las cotas y el mapa de vegetación
 ## Samil
 
 [Recorte de referencia y comparación](docs/revisiones/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.jpg). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.
+
+## Herrajes del ILCA
+
+Las mejillas, el perno, los reenvíos y la retenida son geometría original en [dinghy.ts](src/dinghy.ts). Se reutiliza la textura trenzada del juego. [Perfiles, ampliaciones y carta](docs/revisiones/orza/) calculados a partir de recursos del proyecto. Las proporciones son aproximadas.

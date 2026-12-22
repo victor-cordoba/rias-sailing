@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **Orza y pala en Samil**. El banco de arena cambia con la marea y el calado. Prueba a subir la orza del ILCA para salir. La pala pivota hacia atrás al quedarse sin fondo y el timón pierde fuerza. También puedes pedir ayuda y detenerla.
+
 - **Samil · Praia**. Una salida frente al pinar, con el paseo y sus puestos de vigilancia. Al subir la marea queda menos arena seca. Con poniente, la rompiente se ensancha y deja un segundo hilo de espuma al retirarse.
 
 - **Alcabre · Museo do Mar**. Mira las naves de la antigua conservera y el faro desde el agua. En la cara del espigón que da a la playa puedes tocar el muro. Del otro lado, la escollera cambia de aspecto con la marea.

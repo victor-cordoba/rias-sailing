@@ -374,3 +374,7 @@ Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego c
 ## Samil
 
 [Antes, después y detección del corte de espuma](docs/revisiones/samil/). Repetir `?vista=samil` en móvil, tableta y escritorio con el oleaje de poniente y después con levante. Acercarse por el oeste al puesto central. Pausar, alternar los niveles 0, +0,4, +0,8 y +1,2 m y regresar al inicio. Inspeccionar cortes, cintas suspendidas, charcos separados de la rompiente y halos al pasar de la malla general a la malla local. Cambiar Equilibrada/Cine y WebGL 2/WebGPU. Comprobar también las uniones con Alcabre, la transparencia del follaje y los tiempos de fotograma en iOS.
+
+### Pala y orza del ILCA
+
+[Perfil y comparación de tres cartas](docs/revisiones/orza/). Acercar la cámara a la popa y girar la caña a ambas bandas con la pala arriba y abajo. Verificar en los tres modos de carta el cambio de rayas al modificar orza, barco y marea. Confirmar en pantalla estrecha que se puede leer la alerta y pulsar Pedir ayuda y Parar ayuda. Con el barco parado, levantar la orza y soltar la pausa. Revisar que el buque flota donde estaba, sin salto ni reinicio del daño.
