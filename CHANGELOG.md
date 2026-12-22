@@ -6,7 +6,10 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 - Cantil de sillería, defensas, noráis y escalas en el frente de la lonja. Fachada con cierres de carga, cristaleras y marquesinas.
 - En Cíes la pendiente limita el brezal y deja al descubierto los afloramientos de granito. La espuma sigue las crestas del mar de fondo. El nivel de agua manual modifica la zona húmeda de la pared.
-- La lonja y su muelle proyectan sombra y reflejo local sobre el oleaje en Equilibrada y Alta. Se puede comparar la luz de tarde y mediodía en pausa.
+- El mensaje de arranque pasa a ser «Descargando fardos…» y desaparece al iniciar la escena.
+- Acceso directo a ocho vistas en pausa, entre ellas `?vista=lonja` y `?vista=cantil`. Los prismáticos agrupan las referencias próximas y muestran la distancia a la seleccionada con el mismo criterio que la carta.
+- Caserío y arbolado en la ladera de Cangas, tras la carretera costera. Se atenúan los brillos más fuertes sobre el mar en todas las calidades.
+- La lonja y su muelle proyectan sombra y reflejo local, también en las paredes laterales, sobre el oleaje en Equilibrada y Alta. Se puede comparar la luz de tarde y mediodía en pausa.
 - **Paisaje** despeja la pantalla durante la pausa, también con los prismáticos. Se puede volver a los mandos mediante un toque o con Escape.
 - El frente atlántico incorpora juntas oblicuas y salpicaduras tras la cresta. Al mirar hacia el continente se evita dibujar grupos portuarios completamente tapados por el relieve cercano.
 - El control HTTPS informa también de la caché y compara la portada cuando la versión servida es distinta. El despliegue sigue en Hostinger.

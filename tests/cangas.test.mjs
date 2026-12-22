@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {dikeCangas,dikeHeight,alongDike,bend,cangasHead,marketHeight,marketPoint,marketSun,marketHillside,landing,shed} from '../src/cangas.ts'
+import {dikeCangas,dikeHeight,alongDike,bend,cangasHead,marketHeight,marketPoint,marketSun,marketSideSun,marketHillside,landing,shed} from '../src/cangas.ts'
 import {solarVector} from '../src/solar.ts'
 import {rippleTexture} from '../src/ocean.ts'
 
@@ -99,4 +99,21 @@ test('Casas de la lonja · cimentación bajo la pendiente, sin invadir el agua',
   assert.equal(marketHillside(()=>0).length,0)
   assert.equal(marketHillside((x,z)=>x>-4915?0:slope(x,z)).length,11)
   assert.equal(marketHillside(x=>x+6000).length,0)
+})
+
+test('Lonja · el sol incide sobre el lateral correcto y la sombra retrocede con la marea',()=>{
+  const afternoon=solarVector(Date.parse('2026-09-05T18:15:00Z'),42.244,-8.728)
+  const side=marketSideSun(afternoon)
+  assert.equal(side?.side,-1)
+  const distance=3.5
+  const wallU=71+distance*side.across,hit=distance*side.rise
+  assert.ok(Math.abs(wallU)<landing.edge&&hit<landing.top&&hit+1.2>landing.top)
+  const p=marketPoint(71,-landing.half-distance),q=marketPoint(wallU,-landing.half)
+  assert.ok(Math.abs(p.x+afternoon.x*hit/afternoon.y-q.x)<1e-6)
+  assert.ok(Math.abs(p.z+afternoon.z*hit/afternoon.y-q.z)<1e-6)
+  assert.equal(marketSideSun({x:-afternoon.x,y:afternoon.y,z:-afternoon.z}).side,1)
+  assert.equal(marketSideSun({x:0,y:1,z:0}),undefined)
+  assert.equal(marketSideSun({x:0,y:0,z:-1}),undefined)
+  const midday=marketSideSun(solarVector(Date.parse('2026-06-21T12:30:00Z'),42.244,-8.728))
+  assert.ok(midday&&landing.top/midday.rise<1.3&&landing.top/midday.rise>1)
 })

@@ -32,7 +32,8 @@ export function dikeHeight(x:number,z:number,h:number){
 export const market={x:-4780,z:-1408,angle:-.2}
 // Dimensions of the model for both the port and its optical silhouette.
 export const landing={edge:53,half:66,top:3.5}
-export const shed={centre:11,width:33,half:42,eaves:12.7,ridge:15.86,pitch:7.33}
+export const shed={centre:11,rear:-24,width:33,half:42,eaves:12.7,ridge:15.86,pitch:7.33,
+  endPitch:9,endWidth:6.78,endSill:3.65,endHead:10.59}
 const ca=Math.cos(market.angle),sa=Math.sin(market.angle)
 export function marketPoint(u:number,v:number){
   return {x:market.x+u*ca+v*sa,z:market.z-u*sa+v*ca}
@@ -44,6 +45,16 @@ export function marketSun(sun:{x:number,y:number,z:number}){
   const toward=-sun.x*ca+sun.z*sa
   if(toward<.05||sun.y<=0)return
   return {along:(sun.x*sa+sun.z*ca)/toward,rise:sun.y/toward}
+}
+
+// For a ray pointing north or south, only one of the return walls faces
+// its source in the water. This projection is independent of the front:
+// high midday light can graze a side even when the main wall is sunlit.
+export function marketSideSun(sun:{x:number,y:number,z:number}){
+  const dv=sun.x*sa+sun.z*ca
+  const speed=Math.abs(dv)
+  if(speed<.01||sun.y<=0)return
+  return {side:-Math.sign(dv),across:(sun.x*ca-sun.z*sa)/speed,rise:sun.y/speed}
 }
 
 export function marketHeight(x:number,z:number,h:number){

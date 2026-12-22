@@ -88,6 +88,14 @@ try{
       env.orient()
       env.aim({name:'Esquina',...marketPoint(35,Math.sign(v)*49),y:6.4})
       env.draw(pose,0,false,false,0,true)
+      // The passage ends at Rodas. Let the first frame request Cangas,
+      // then wait for the local texture before comparing either corner.
+      const since=performance.now()
+      while(!env.photos.some(p=>p.image.src.endsWith('/4-3.webp'))){
+        if(performance.now()-since>12000)throw Error('Falta la ortofoto de Cangas')
+        await new Promise(resolve=>setTimeout(resolve,50))
+      }
+      env.draw(pose,0,false,false,0,true)
       return {houses:marketHillside(env.land).length,stats:env.stats()}
     }
     window.sample=()=>{

@@ -71,3 +71,23 @@ Pulsa **Pausa** y el icono de encuadre que aparece junto a los prismáticos. Toc
 | ![Talud detrás del edificio](lonja-mediodia.jpg) | ![Cantil en Paisaje](paisaje-cantil.jpg) |
 
 La lonja destaca sobre una ladera casi vacía. La [ortofoto 4-3](../../../public/geodata/4-3.webp) muestra cubiertas detrás de la carretera y arbolado hacia el oeste. A la derecha del muelle se pierde textura en el reflejo solar. De los 26.880 píxeles del recorte de agua, 3.286 superan o igualan el umbral de 215 por la tarde. Esta medida incluye brillos con detalle. La pasada posterior cuenta además los píxeles que tienen algún canal a 255 en el PNG. El [solpor real en Cíes](../../img/solpor.webp) sirve como referencia del contraste del mar con el cielo. La posición del sol y el lugar difieren.
+
+## Ladera y luz de tarde · [d4ed4f5](https://github.com/victor-cordoba/rias-sailing/actions/runs/50978282641)
+
+| Esquina norte | Esquina sur |
+| --- | --- |
+| ![Primera vista desde el norte](lonja-norte-antes.jpg) | ![Primera vista desde el sur](lonja-sur-antes.jpg) |
+
+La [travesía](https://github.com/victor-cordoba/rias-sailing/actions/runs/50978282641/job/157379960411) situó 12 viviendas sobre la pendiente. En estas primeras tomas, las puertas laterales carecen de herrajes y las imágenes del cantil y los portones se interrumpen en la esquina. La vista norte se dibujó sin esperar a la tesela 4-3. Se conserva como prueba del problema de carga. La toma sur muestra casas demasiado aisladas en la ladera lejana. La siguiente pasada añade carpintería, cierra los hastiales, comprueba la carga de la ortofoto antes de capturar y extiende la reflexión a los laterales.
+
+### Rodas, control del brillo fuera de Cangas
+
+![Tarde en Rodas con compresión de altas luces](rodas-brillo.jpg)
+
+El [solpor](../../img/solpor.webp) permite distinguir ondulación también en el agua clara. En Rodas quedan crestas y trazos oscuros dentro del brillo de tarde. La foto del [Lago desde el norte](../../img/rodas.webp) muestra espuma rota y franjas de vegetación diferentes de las del juego. La espuma a 074° todavía se ve demasiado continua. No se comparan como si fueran la misma hora, altura o perspectiva.
+
+| Ladera y destello a 261° | Mismo punto a mediodía |
+| --- | --- |
+| ![Tejados tras la lonja](ladera-tarde.jpg) | ![Franja blanca en el talud](ladera-mediodia.jpg) |
+
+En el [recorte de agua de 736 × 414](https://github.com/victor-cordoba/rias-sailing/actions/runs/50978282641/job/157379960872) se miden 2.429 píxeles con nivel ponderado de al menos 215 por la tarde, con un máximo redondeado de 230. En las cuatro vistas ningún canal alcanza 255 en el recorte de 480 × 56. Sigue visible una mancha blanca del terreno a la derecha. Se ensaya un murete sobre el talud del lado norte en la siguiente pasada.

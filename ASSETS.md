@@ -112,3 +112,7 @@ El canal alfa de esa misma textura guarda un segundo campo de fracturas con celd
 ### 0.7.3 · Luz en la dársena de Cangas
 
 El material del agua aprovecha la normal perturbada de Three.js y la posición de cada fragmento para estimar la sombra y el reflejo del muelle y la fachada de la lonja. Se usan planos y colores propios aproximados con el espaciado de los cierres del modelo. La cumbrera interviene en la sombra. El cálculo local se atenúa entre 430 y 710 m de la lonja y se omite en Ahorro. No hay captura de pantalla ni descarga adicional durante la partida. No se resuelven oclusiones por otros barcos de la dársena.
+
+Las viviendas y las cubiertas de la ladera reutilizan el atlas de ventanas y los materiales de [port.ts](src/port.ts). Las copas comparten la textura de follaje de [quay-detail.ts](src/quay-detail.ts). No se importan nuevos activos ni se altera la serie de números pseudoaleatorios del resto de los barrios. Las posiciones toman como referencia el [PNOA](GEODATA.md). En el mar se comprimen las altas luces en color lineal antes de la salida sRGB. En el modelo de reflexión son planos tanto los cierres frontales como los tres vanos de cada testero. La altura del alero limita la reflexión lateral y no se calculan rebotes múltiples.
+
+El murete del fondo norte de la lonja es una interpretación de la pendiente entre la carretera y el puerto. Se recorta según la malla y solo se genera en tierra. Barandilla, arbolado y portones laterales son detalles visuales simulados.

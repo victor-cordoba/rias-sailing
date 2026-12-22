@@ -656,7 +656,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     for(const d of [-.34,.34])fish.put(0xd0a33e,53.48,2.17,z+d,.094,4.65,.094)
     for(let j=0;j<13;j++)fish.put(steel,53.48,.12+.32*j,z,.097,.082,.72)
   }
-  for(const u of [-24,shed.centre]){
+  for(const u of [shed.rear,shed.centre]){
     fish.put(0xd6d4c8,u,8.08,0,shed.width,9.23,2*shed.half)
     for(const side of [-1,1]){
       const q=fish.at(u+8.35*side,0)
@@ -664,7 +664,30 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       pose.rotation.set(0,market.angle,-side*.18,'YXZ')
       pose.scale.set(17.5,.53,86)
       add('box',0xede9df)
-      for(let n=-1;n<=1;n++)fish.put(0x415862,u+n*9,7.12,side*42.06,6.78,6.94,.64)
+      // Close the gable below the sheet roof. The narrow courses end
+      // inside the roof, which hides the steps at the rake of the eaves.
+      const end=side*shed.half
+      for(let j=0;j<10;j++){
+        const h=(shed.ridge-shed.eaves)/10
+        fish.put(j%2?0xb6c4bc:0xbcc9c1,u,shed.eaves+(j+.5)*h,end-side*.23,
+          shed.width*(1-j/10),h+.02,.42)
+      }
+      for(let n=-1;n<=1;n++){
+        const x=u+n*shed.endPitch,w=shed.endWidth,h=shed.endHead-shed.endSill
+        fish.put(shadow,x,(shed.endSill+shed.endHead)/2,end+side*.08,w,h,.24)
+        // Clerestory over a sectional door, with one part-raised shutter.
+        const lift=n===0&&side===1?1.68:.12
+        fish.put(n===1?0x63757a:0x818c8b,x,6.35+lift/2,end+side*.24,w-.38,5.06-lift,.12)
+        for(let y=4.22+lift;y<8.85;y+=.56)fish.put(steel,x,y,end+side*.31,w-.44,.061,.065)
+        fish.put(stone,x,9.1,end+side*.21,w+.16,.21,.36)
+        for(let i=-1;i<=1;i++)fish.put(trim,x+i*1.61,9.88,end+side*.16,.075,1.38,.18)
+        for(const d of [-1,1]){
+          fish.put(steel,x+d*w/2,7.07,end+side*.14,.18,6.96,.29)
+          fish.put(0xc39542,x+d*(w/2+.26),4.23,end+side*.83,.23,1.18,.23)
+        }
+        fish.put(steel,x,11.16,end+side*.33,1.91,.31,.73)
+        fish.put(white,x,11.02,end+side*.46,1.62,.11,.57)
+      }
     }
     for(let n=-5;n<=5;n++){
       const v=n*shed.pitch
@@ -715,6 +738,20 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     }
   }
 
+  // Small retaining wall on the rising bank behind the northern apron.
+  // Use the upslope sample to cap each course, never extend into the bay.
+  for(let i=0;i<9;i++){
+    const v=-80+i*7.2
+    const at=fish.at(-59,v),bank=fish.at(-71,v)
+    const grade=height(at.x,at.z),rim=height(bank.x,bank.z)
+    if(!(grade>0&&rim>5.6&&rim>grade))continue
+    const top=Math.min(12,rim+.36),base=grade-2
+    fish.put(i%2?0xe4ded0:0xdbd6ca,-59,(top+base)/2,v,2,top-base,7.23,'ashlar')
+    fish.put(stone,-59,top,v,2.3,.36,7.31)
+    for(const dz of [-2.4,0,2.4])fish.put(steel,-58.5,top+.68,v+dz,.09,1.24,.09)
+    fish.put(trim,-58.5,top+1.23,v,.14,.13,7.25)
+    if(i%3!==1)streetTree(fish,-71,rim,v,i+20)
+  }
   // Hillside above the fish market. Keep the road open below this band.
   // No calls to rnd(): berth positions and other districts must not move.
   for(const [i,b] of marketHillside(height).entries()){
