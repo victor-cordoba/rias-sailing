@@ -1,3 +1,4 @@
+import {armHeight} from './harbour-arms.ts'
 import {front,quayHeight} from './waterfront.ts'
 
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
@@ -69,7 +70,8 @@ export async function coastField(encoded:string,detail:string){
     if(p.contains(front.x,front.z)){
       for(let j=1;j<p.rows-1;j++)for(let i=1;i<p.width-1;i++){
         const k=j*p.width+i
-        p.surface[k]=quayHeight(p.x0+i*p.step,p.z0+j*p.step,p.surface[k])
+        const x=p.x0+i*p.step,z=p.z0+j*p.step
+        p.surface[k]=armHeight(x,z,quayHeight(x,z,p.surface[k]))
       }
     }
   }

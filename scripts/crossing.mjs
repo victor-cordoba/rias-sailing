@@ -89,6 +89,11 @@ try{
     if(value==='11'){
       await reference('22','amarres',218,232)
       assert.equal(await ui('behind-land').isVisible(),false)
+      await reference('25','dique-interior',108,120)
+      await ui('chart-toggle').tap()
+      assert.match(await ui('chart-target').textContent(),/Vista · Dique interior del Náutico/)
+      await shot('bocana')
+      await ui('chart-close').tap()
       await reference('23','marina',107,121)
       assert.equal(await ui('behind-land').isVisible(),false)
       await level('1.2')

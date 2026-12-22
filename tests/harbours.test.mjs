@@ -78,7 +78,7 @@ test('Vigo · el borde del MDT queda detrás del paramento de Trasatlánticos',(
     for(const d of [-45,-20,-5,0])assert.equal(h(d),0)
     for(const d of [3,10,17])assert.ok(h(d)>0)
   }
-  for(const [u,d] of [[-285,0],[285,0],[0,-43],[0,11]]){
+  for(const [u,d] of [[-285,0],[310,0],[0,-43],[0,11]]){
     const p=onQuay(u,d)
     assert.equal(quayHeight(p.x,p.z,5),5)
   }
@@ -94,5 +94,41 @@ test('Vigo · rótulo de la Estación, amarres y visuales desde las dos salidas'
     const target=landmarks.find(p=>p.name===name)
     assert.ok(Math.abs(sightline(eye,target).bearing-angle)<2)
     assert.equal(behindLand(eye,target,height),false)
+  }
+})
+
+import {armHeight} from '../src/harbour-arms.ts'
+
+test('Náutico · se retiran solo las franjas bajas duplicadas y se conserva el arranque',()=>{
+  const p=patches[0]
+  let count=0
+  for(let z=96;z<=264;z+=8)for(let x=256;x<=656;x+=8){
+    const idx=(z-p.z0)/8*p.width+(x-p.x0)/8
+    const h=p.land[idx]
+    const refined=armHeight(x,z,h)
+    if(h===refined)continue
+    assert.ok(h===1||h===2)
+    assert.equal(p.surface[idx],-2)
+    count++
+  }
+  assert.equal(count,97)
+  assert.equal(height(296,192),2)
+  assert.ok(height(624,232)>0)
+  for(const [bearing,limit] of [[115,330],[152,150]]){
+    const a=Math.PI*bearing/180
+    for(let r=0;r<limit;r+=.5)assert.equal(height(274+Math.sin(a)*r,124-Math.cos(a)*r),0)
+  }
+})
+
+test('Trasatlánticos · el encuentro con los duques de alba no forma una rampa al mar',()=>{
+  for(let u=260;u<=294;u+=.25){
+    for(const d of [-14,-4,0]){
+      const p=onQuay(u,d)
+      assert.equal(height(p.x,p.z),0)
+    }
+  }
+  for(let d=4;d<=40;d++){
+    const p=onQuay(268,d)
+    assert.ok(height(p.x,p.z)>0)
   }
 })

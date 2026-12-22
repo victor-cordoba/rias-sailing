@@ -1,3 +1,4 @@
+import {innerArm,outerArm} from './harbour-arms.ts'
 import {front} from './waterfront.ts'
 import {berths,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
@@ -260,7 +261,12 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const granite=0xbcb5a6,trim=0xe3ddce,shadow=0x344750
   waterfront.quay(0,28,556,56,4.2)
   // Cover the gaps between the wide discs of the apron right at its lip.
-  waterfront.solid(0,1.2,536,2.4)
+  waterfront.solid(0,1.2,554,2.4)
+  waterfront.solid(276.8,28,2.4,56)
+  for(let i=0;i<6;i++){
+    station(0x393e40,278.28,2.19,5+9*i,.73,3.45,1.52)
+    station(0xbba05f,277,4.6,5+9*i,.74,.66,.7)
+  }
   station(0x9e9382,0,3.89,-.16,549,.44,.43)
   station(0x7a746a,0,1.06,-.12,549,.13,.33)
   for(let i=-134;i<135;i++){
@@ -317,11 +323,46 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   // A projecting pale lintel and dark raised letters on the central bay.
   station(0xd8ceba,axis,18.18,17.36,17.4,4.02,.2)
   station(0xb6ad9b,axis,20.22,17.09,18.3,.21,.82)
-  const glyphs=['101101101101010','111010010010111','111100101101111','111101101101111']
-  glyphs.forEach((glyph,n)=>{
-    for(let j=0;j<15;j++)if(glyph[j]==='1')
-      station(0x223437,axis+5.19-n*2.91-(j%3)*.77,19.57-Math.floor(j/3)*.71,17.16,.78,.72,.39)
-  })
+  // Strokes are raised off the lintel. Positive local X points to the
+  // left when the sign is viewed from a boat approaching the station.
+  type Stroke=[number,number]
+  function letter(cx:number,path:Stroke[]){
+    const p=(i:number,depth:number):Point=>[axis-cx-path[i][0],18.23+path[i][1],depth]
+    for(let i=1;i<path.length;i++){
+      girder(0x827866,p(i-1,17.21),p(i,17.21),.39)
+      girder(0x213031,p(i-1,17.03),p(i,17.03),.31)
+    }
+  }
+  function loop(start:number,end:number){
+    const points:Stroke[]=[]
+    for(let k=start;k<=end;k++){
+      const angle=Math.PI*k/12
+      points.push([1.09*Math.cos(angle),1.34*Math.sin(angle)])
+    }
+    return points
+  }
+  letter(-4.47,[[-1.12,1.36],[-.04,-1.34],[.04,-1.34],[1.12,1.36]])
+  letter(-1.71,[[0,1.37],[0,-1.37]])
+  letter(1.17,[...loop(3,23),[1.05,-.08],[.13,-.08]])
+  letter(4.65,loop(0,24))
+
+  // Set the entrance back behind the gallery and support the original
+  // columns. Two banks of doors and high transom windows break up the bay.
+  for(let i=-2;i<2;i++){
+    const x=axis+(i+.5)*5.46
+    station(0x1d2d33,x,7.27,17.02,4.19,5.79,.27)
+    for(const sign of [-1,1]){
+      const u=x+sign*.98
+      station(sign<0?0x445762:0x526974,u,6.52,16.83,1.88,3.73,.12)
+      station(0xafa384,u-sign*.77,6.11,16.71,.069,.87,.081)
+    }
+    for(let j=0;j<3;j++){
+      const u=x+(j-1)*1.39
+      station([0x456474,0x4f6772,0x6c797d][(i+j+4)%3],u,12.92,16.99,1.31,4.73,.25)
+      station(0x7c7d75,u,13.84,16.83,1.36,.075,.17)
+    }
+    station(0xe2ded0,x,10.15,16.81,4.73,.4,1.14)
+  }
 
   // A Laxe. Repeated glazing mullions, roof pergola and elevated access.
   waterfront.quay(-31,197,169,42,4.14)
@@ -387,8 +428,27 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   pontoon(163,317,.70,68,6.4)
   pontoon(195,293,.61,64,6.4)
   // The Náutico is open to the west. The eastern end joins the quay.
-  breakwater(367,129,618,226,false)
-  const head=area(367,129,0)
+  breakwater(outerArm.x,outerArm.z,outerArm.endX,outerArm.endZ,false)
+  const head=area(outerArm.x,outerArm.z,0)
+  // Low inner protection of the clubhouse. The gap between the two
+  // heads is the opening. Do not bridge it with a single collision disc.
+  for(let i=1;i<innerArm.length;i++){
+    const a=innerArm[i-1],b=innerArm[i],span=Math.hypot(a.x-b.x,a.z-b.z)
+    const wall=area((a.x+b.x)/2,(a.z+b.z)/2,Math.atan2(a.z-b.z,b.x-a.x))
+    wall.quay(0,0,span+.34,4.2,1.85)
+    wall.put(0x92918b,0,2.14,-1.74,span+.33,.48,.54)
+    wall.put(0xe1ddc8,0,2.4,-1.74,span+.42,.096,.58)
+    for(let x=1-span/2;x<span/2;x+=3.7){
+      wall.put(0x515456,x,1.28,-2.12,.05,1.55,.07)
+      wall.put(0x293331,x,.94,2.18,.43,1.71,.29)
+    }
+    if(i===innerArm.length-1){
+      for(const z of [-.42,.42])wall.put(steel,span/2+.32,1.42,z,.083,2.79,.083)
+      for(let n=0;n<7;n++)wall.put(steel,span/2+.34,.15+n*.38,.048,.088,.084,.86)
+      wall.put(0x454442,span/2-1,2.21,.18,.54,.62,.54)
+      wall.put(0xc49849,span/2-1,2.52,.18,.84,.19,.69)
+    }
+  }
   head.put(white,0,4.1,0,1.55,3.9,1.55)
   head.put(0x9e4538,0,6.1,0,1.77,.38,1.77)
   for(const [x,z,length] of [[482,279,76],[507,280,69],[536,279,61],[571,278,48]]){

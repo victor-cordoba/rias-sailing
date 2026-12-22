@@ -76,3 +76,7 @@ Elevación y sombreado de la banda húmeda originales. No se añaden datos ocean
 ## 0.6.1 · Puerto de Vigo
 
 La flota de amarre y el rótulo de la Estación son piezas originales instanciadas. [Marina](src/marina.ts) propone posiciones en el marco de cada pantalán y comprueba la máscara antes de añadir cascos. Las galerías usan una textura generada en Canvas. El [encuadre público junto a A Laxe](https://commons.wikimedia.org/?curid=186230568) orienta el arbolado y el acristalamiento. La fotografía no se distribuye con el juego.
+
+### 0.6.2 · Acceso al Náutico
+
+El brazo interior, su escalera, los nuevos paños acristalados y las letras del portal son geometrías originales instanciadas. La curva de cuatro segmentos se estima a partir del [recorte de Vigo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867) de la misma ortofoto PNOA. Se conserva el crédito de origen del escenario. Sin recursos externos nuevos.

@@ -10,9 +10,14 @@ export function quayHeight(x:number,z:number,elevation:number){
   if(elevation<=0)return elevation
   const east=x-front.x,south=z-front.z
   const u=(114*east-85*south)/span,d=(85*east+114*south)/span
+  // Clip the NE corner to the transverse wall as well. The four mooring
+  // dolphins are supported by their own columns beyond this line.
+  if(u>260&&u<=308&&d>=-42&&d<=60){
+    return Math.min(elevation,Math.max(-5,.6*Math.min(d-1.5,276-u)))
+  }
   if(Math.abs(u)>274||d< -42||d>10)return elevation
   // Remove the sloping fringe seaward of the constructed face. The
-  // negative part is a render skirt only. Keep both ends of the quay.
+  // negative part is a render skirt only. Feather the unmodified SW end.
   const taper=1.25*Math.max(0,Math.abs(u)-262)
   return Math.min(elevation,Math.max(-5,.6*(d-1.5+taper)))
 }

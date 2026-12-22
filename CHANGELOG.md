@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.6.2 · Entrada al Náutico
+
+- El dique interior tiene cuatro tramos con defensa, escalera y contacto. Puede localizarse en la carta desde los prismáticos.
+- Ajuste del terreno delante del club y del extremo nordeste de Trasatlánticos. Nuevo acceso acristalado y rótulo VIGO de trazos curvos.
+- Se comprueban por separado las estructuras y el recorrido del casco en los dos sentidos de la bocana.
+
 ## 0.6.1 · El frente marítimo de Vigo
 
 - Nuevas salidas junto a la marina y al Muelle de Trasatlánticos. Prismáticos hacia los dos grupos de amarres y el rótulo VIGO.
