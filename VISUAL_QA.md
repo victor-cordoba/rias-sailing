@@ -251,3 +251,7 @@ El [primer pase completo](https://github.com/victor-cordoba/rias-sailing/actions
 | Costa | Comparar la fachada de [A Laxe](https://commons.wikimedia.org/?curid=186230568) y línea de arena de [Rodas](https://commons.wikimedia.org/?curid=48695675). Las focales y perspectivas diferirán. Distinguir el frente modelado de la foto aérea. |
 
 Pendientes Safari e iOS físicos, GPU Apple, sonido en altavoces, fluidez y coste térmico. La generación de los programas WGSL y GLSL sin dispositivo y la rasterización auxiliar de la geometría solo sirven como pruebas preliminares.
+
+### Resultado de 0.10.0
+
+[Galería y cifras de la ejecución final](docs/revisiones/0.10.0/). 226 capturas generadas, de las que se inspeccionó una selección de cada una de las seis suites, con los tres pares de reflejo, ambos costados de tráfico, las dos mareas en Rodas, los cuatro avistamientos y trece fotogramas del arcade. En la serie `mar-guixar` cambian también el agua y el nivel, por lo que no aísla el efecto del reflejo. El par `mar-reflejo-j80` mantiene la pose. La fachada de piedra junto a A Laxe necesita distintos retranqueos, la ladera de Domaio sigue demasiado lisa y los contornos de Cine bajo el casco se marcan en exceso. La textura del acero no muestra aún el contraste de un tambor pulido. Chrome usó WebGL 2 y avisó de normales ausentes en varias geometrías. Revisar las láminas de espuma en la siguiente pasada.

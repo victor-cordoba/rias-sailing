@@ -37,6 +37,6 @@ Toca tu **ubicación** para ver la derrota sobre la carta o la ortofoto. Pulsa *
 
 **Mira a estribor.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar). Para ver el barco reflejado en la ría, prueba [Cine](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
 
-[Guía de mandos](docs/JUGAR.md) · [Capturas del juego](docs/revisiones/0.9.0/) · [Créditos](ASSETS.md)
+[Guía de mandos](docs/JUGAR.md) · [Capturas del juego](docs/revisiones/0.10.0/) · [Créditos](ASSETS.md)
 
 <sub>Relieve y ortofotos del IGN, PNOA y Xunta de Galicia · <a href="GEODATA.md">Fuentes y licencias</a>. Simulación de entretenimiento sin validez para navegación real.</sub>
