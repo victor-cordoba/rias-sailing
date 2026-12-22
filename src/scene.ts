@@ -1,5 +1,6 @@
 import {breakers} from './breakers'
 import {rodeira} from './rodeira'
+import {marketLight} from './market-light'
 import {coastLight} from './coast-light'
 import {sightline,type Landmark} from './landmarks'
 import {woodlands} from './woodland'
@@ -86,7 +87,9 @@ export async function makeScene(){
       ? (1-u-v)*pos.getY(a)+u*pos.getY(d)+v*pos.getY(b)
       : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
   }
-  const sea=mesh(scene,water,0xffffff)
+  const sea=new T.Mesh(water,new T.MeshStandardNodeMaterial({side:T.DoubleSide}))
+  const market=marketLight(sea.material)
+  scene.add(sea)
   const {ripples,detail:facets}=rippleTexture()
   sea.material.map=facets
   sea.material.color.setScalar(255/191)
@@ -301,6 +304,7 @@ export async function makeScene(){
     const jibLight=pixelCap>1?planeOf(foresail):undefined
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
+    market(s.x,s.z,sun,direct,pixelCap>1)
     for(let i=0;i<pos.count;i++){
       eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
       normal.fromBufferAttribute(water.attributes.normal,i)

@@ -79,10 +79,13 @@ function jointField(){
       }
     }
     const edge=Math.sqrt(second)-Math.sqrt(first)
-    const depth=Math.min(1,Math.max(0,.77+.87*cuts+.61*shear+.22*fleck))
-    const groove=Math.max(0,1-edge*6.2)
+    // Closed dark cells looked like masonry. Weathering breaks the
+    // joints into discontinuous runs across several adjacent faces.
+    const wear=noise(13*u-4*v,8*v+3*u)
+    const depth=Math.min(1,Math.max(0,.56+1.53*(wear-.5)+.91*cuts+.63*shear+.36*fleck))
+    const groove=Math.max(0,1-edge*8.6)
     const lip=Math.max(0,1-Math.abs(edge-.18)*6)
-    const face=.55+.29*tone+.22*direction
+    const face=.526+(.11+.18*depth)*tone+(.1+.13*depth)*direction
     return Math.max(.05,Math.min(1,face+depth*(.22*lip-.55*groove)))
   }
 }

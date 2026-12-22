@@ -39,3 +39,25 @@ Comparación de [4215426](https://github.com/victor-cordoba/rias-sailing/actions
 | 1440 × 900, dist | 1083 → 565 | 90 → 65 |
 
 Los grupos portuarios ocultos se conservan en la carta y en la física. El ahorro depende de la posición del ojo, la marea, la forma del terreno y la orientación. Las cifras no miden FPS ni representan todos los puntos de la travesía.
+
+## Paisaje y salpicaduras · [fc59e79](https://github.com/victor-cordoba/rias-sailing/actions/runs/50971055975)
+
+| Vista limpia de tableta a 074° | Mismo punto, +1,2 m con mandos |
+| --- | --- |
+| ![Lajas del cantil en pausa](paisaje-prueba.jpg) | ![Rompiente con el agua alta](cantil-alta.jpg) |
+
+El cambio de posición de la orilla también incluye la subida del ojo. Se aprecian mejor las fracturas y el perfil de los bloques ya no destaca tanto. Esta primera versión de las grietas largas aún muestra polígonos cerrados hacia la derecha. La revisión siguiente estrecha e interrumpe las juntas oscuras. La forma de la costa y los contactos físicos no cambian.
+
+| Faro por el oeste a 058° | Aproximación desde el Freu |
+| --- | --- |
+| ![Faro y roca](faro-oeste.jpg) | ![Travesía con el faro en la cima](cantiles.jpg) |
+| Dique del Lago a 107° | Móvil apaisado a 074° |
+| ![Orilla y dique](dique-lago.jpg) | ![Cantil sin mandos](paisaje-movil.jpg) |
+
+Las cuatro [comparaciones RGB](https://github.com/victor-cordoba/rias-sailing/actions/runs/50971055975/job/157356493184) dieron cero píxeles distintos al activar la oclusión. La cuarta usa la salida del Lago dos Nenos, unos 368 m al nordeste de la anterior. La abertura entre las laderas deja ver el continente. El motor envió unos 139.000 triángulos menos en ese ángulo.
+
+### Vigo en vertical
+
+Pulsa **Pausa** y el icono de encuadre que aparece junto a los prismáticos. Toca **Mandos** para volver. La marca, el reloj de la escala y la referencia de los prismáticos se conservan mientras no muevas la vista.
+
+![Salida de Vigo, 390 × 844](paisaje-vigo.jpg)

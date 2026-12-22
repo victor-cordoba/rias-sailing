@@ -1,5 +1,5 @@
 import type {Hidden} from './ridge'
-import {dikeCangas,cangasHead,market} from './cangas.ts'
+import {dikeCangas,cangasHead,market,landing,shed} from './cangas.ts'
 import {domaio} from './domaio.ts'
 import {quayStone,stationSign,streetFoliage} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
@@ -638,7 +638,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
   const fish=area(market.x,market.z,market.angle)
-  fish.quay(0,0,106,132,3.5)
+  fish.quay(0,0,2*landing.edge,2*landing.half,landing.top)
   fish.solid(52,0,2,132)
   fish.solid(0,65,106,2)
   fish.solid(0,-65,106,2)
@@ -656,8 +656,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     for(const d of [-.34,.34])fish.put(0xd0a33e,53.48,2.17,z+d,.094,4.65,.094)
     for(let j=0;j<13;j++)fish.put(steel,53.48,.12+.32*j,z,.097,.082,.72)
   }
-  for(const u of [-24,11]){
-    fish.put(0xd6d4c8,u,8.08,0,33,9.23,84)
+  for(const u of [-24,shed.centre]){
+    fish.put(0xd6d4c8,u,8.08,0,shed.width,9.23,2*shed.half)
     for(const side of [-1,1]){
       const q=fish.at(u+8.35*side,0)
       pose.position.set(q.x,14.1,q.z)
@@ -667,7 +667,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       for(let n=-1;n<=1;n++)fish.put(0x415862,u+n*9,7.12,side*42.06,6.78,6.94,.64)
     }
     for(let n=-5;n<=5;n++){
-      const v=n*7.33
+      const v=n*shed.pitch
       fish.put(0x415963,u+16.56,10.37,v,.44,2.17,5.71)
       for(const d of [-1.44,0,1.44])fish.put(0xc7c4b9,u+16.84,10.37,v+d,.14,2.19,.088)
       fish.put(0x989d97,u+16.65,4.28,v,.31,1.24,7.32)
@@ -686,7 +686,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
           fish.put(0x323939,x+.6,4.58,v+d,.26,.27,.26)
         }
       }
-      fish.put(white,u+16.85,8.21,n*7.33-3.64,.76,9,.77)
+      fish.put(white,u+16.85,8.21,n*shed.pitch-3.64,.76,9,.77)
     }
   }
   for(let j=-4;j<=4;j++){

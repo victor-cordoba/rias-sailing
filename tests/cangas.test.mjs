@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {dikeCangas,dikeHeight,alongDike,bend,cangasHead,marketHeight,marketPoint} from '../src/cangas.ts'
+import {dikeCangas,dikeHeight,alongDike,bend,cangasHead,marketHeight,marketPoint,marketSun,landing,shed} from '../src/cangas.ts'
+import {solarVector} from '../src/solar.ts'
 import {rippleTexture} from '../src/ocean.ts'
 
 test('Los dos tramos de Cangas comparten el codo y la referencia del morro',()=>{
@@ -60,4 +61,25 @@ test('El microdetalle óptico conserva el brillo medio y filtra las dos escalas'
   }
   ripples.dispose()
   detail.dispose()
+})
+
+test('Lonja · sombra desde la cubierta hasta el mar de tarde y efecto de la marea',()=>{
+  const sun=iso=>solarVector(Date.parse(iso),42.244,-8.728)
+  const afternoon=sun('2026-09-05T18:15:00Z')
+  const ray=marketSun(afternoon)
+  assert.ok(ray&&ray.rise>0)
+  assert.equal(marketSun(sun('2026-06-21T12:30:00Z')),undefined)
+  assert.equal(marketSun({x:-1,y:0,z:0}),undefined)
+  assert.equal(marketSun({x:0,y:1,z:0}),undefined)
+  const roof=marketPoint(shed.centre,0)
+  for(const level of [0,.4,1.2]){
+    const d=(shed.ridge-level)/ray.rise
+    const shadow=marketPoint(shed.centre+d,-d*ray.along)
+    const t=(shed.ridge-level)/afternoon.y
+    assert.ok(Math.abs(shadow.x+afternoon.x*t-roof.x)<1e-6)
+    assert.ok(Math.abs(shadow.z+afternoon.z*t-roof.z)<1e-6)
+    assert.ok(shed.centre+d>landing.edge+50)
+  }
+  const retreat=1.2/ray.rise
+  assert.ok(retreat>8&&retreat<9)
 })

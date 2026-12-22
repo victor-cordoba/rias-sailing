@@ -185,3 +185,9 @@ En `travesia`, [voyage.mjs](scripts/voyage.mjs) renderiza dos veces la misma vis
 Comparar con las [miniaturas anteriores](docs/revisiones/0.7.3/README.md). Revisar continuidad entre lajas y textura a 074°, cambios de escala a 058° y la espuma desde el exterior en `mar-paseo-cantiles`. El agua pulverizada solo aparece tras las crestas suficientemente expuestas. Las capturas de una pausa pueden mostrar fases distintas del mar entre ejecuciones.
 
 En `paisaje-vigo` y `paisaje-cantil` verificar que la vista limpia mantiene el crédito cartográfico y el botón **Mandos**. En vertical y apaisado, salir con un toque. En escritorio, usar Escape y comprobar que los prismáticos conservan la referencia. La tecla de trimado no debe modificar la escota mientras los mandos estén ocultos. Probar el arrastre para soltar una referencia por separado.
+
+### Luz de la lonja de Cangas
+
+En la escala de `puertos`, mirar la nave a 261° en dist, 736 × 414. Revisar `lonja-tarde`, `lonja-ahorro`, `lonja-alta` y `lonja-mediodia`. En las cuatro tomas se ocultan los mandos. El barco sigue a la espera, con la misma demora y ritmo ×128. Revisar la sombra de la nave a poniente y el contacto con la sillería, en especial el borde derecho y las crestas más iluminadas.
+
+[El ensayo](scripts/crossing.mjs) lee los píxeles del PNG original de X 128 a 607 e Y 265 a 320. Registra la media de los niveles sRGB ponderados y cuántos superan o igualan 215 sobre 255. Se trata de un indicador visual, sin calibración fotométrica. Ahorro también omite el perfil lejano y el reflejo de paños. La comparación entre calidades no aísla el coste ni la contribución de un solo efecto.

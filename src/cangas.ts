@@ -30,9 +30,20 @@ export function dikeHeight(x:number,z:number,h:number){
 // Approximate fish market footprint in the same PNOA crop as the dike.
 // +U is towards the water, +V along the long wall to the south.
 export const market={x:-4780,z:-1408,angle:-.2}
+// Dimensions of the model for both the port and its optical silhouette.
+export const landing={edge:53,half:66,top:3.5}
+export const shed={centre:11,width:33,half:42,eaves:12.7,ridge:15.86,pitch:7.33}
 const ca=Math.cos(market.angle),sa=Math.sin(market.angle)
 export function marketPoint(u:number,v:number){
   return {x:market.x+u*ca+v*sa,z:market.z-u*sa+v*ca}
+}
+
+// Advance across V and rise per metre back along U, towards the buildings.
+// Disable the cast shadow for sunlight parallel to or away from this wall.
+export function marketSun(sun:{x:number,y:number,z:number}){
+  const toward=-sun.x*ca+sun.z*sa
+  if(toward<.05||sun.y<=0)return
+  return {along:(sun.x*sa+sun.z*ca)/toward,rise:sun.y/toward}
 }
 
 export function marketHeight(x:number,z:number,h:number){

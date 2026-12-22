@@ -332,6 +332,8 @@ test('Cantil · las fracturas grandes forman lajas alargadas en la misma textura
     along+=Math.abs(a-tone(i,j+6))
   }
   assert.ok(sum/count>.49&&sum/count<.56)
-  assert.ok(dark/count>.03&&dark/count<.1)
+  // Closed polygon outlines covered 5.65% of this sample in fc59e79.
+  console.log('Lajas · fracción de muestras oscuras',(dark/count).toFixed(4))
+  assert.ok(dark/count>.03&&dark/count<.045)
   assert.ok(across>along*1.2)
 })

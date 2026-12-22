@@ -108,3 +108,7 @@ Volúmenes y detalles de elaboración propia sobre el recorte PNOA ya registrado
 Bloques originales instanciados de 32 triángulos y un campo de fracturas generado en [granite.ts](src/granite.ts) con ruido determinista. La textura lineal de 384 × 384 en RGBA8 supone unos 768 KiB con mipmaps. Las juntas erosionadas, los tonos de la roca mojada y la distribución del brezal son simulados. Se conserva PNOA como color de base. [Rodas](docs/img/rodas.webp) sirve de referencia visual. No se ha añadido ninguna fotografía ni descarga al juego.
 
 El canal alfa de esa misma textura guarda un segundo campo de fracturas con celdas alargadas, erosionadas y proyectadas oblicuamente sobre la ladera. La roca sigue siendo opaca. El abanico de espuma de [breakers.ts](src/breakers.ts) comparte material e índices con la rompiente. Tanto la posición de las grietas como el rebote de agua son interpretaciones visuales del juego.
+
+### 0.7.3 · Luz en la dársena de Cangas
+
+El material del agua aprovecha la normal perturbada de Three.js y la posición de cada fragmento para estimar la sombra y el reflejo del muelle y la fachada de la lonja. Se usan planos y colores propios aproximados con el espaciado de los cierres del modelo. La cumbrera interviene en la sombra. El cálculo local se atenúa entre 430 y 710 m de la lonja y se omite en Ahorro. No hay captura de pantalla ni descarga adicional durante la partida. No se resuelven oclusiones por otros barcos de la dársena.
