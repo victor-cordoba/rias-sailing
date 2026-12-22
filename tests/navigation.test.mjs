@@ -20,3 +20,25 @@ test('El casco detecta un pantalán por la proa y detiene la arrancada',()=>{
   obj.z=4
   assert.equal(contact(s,()=>0,[obj]),'')
 })
+
+import {nearbyObstacles} from '../src/navigation.ts'
+
+test('El filtrado de obstáculos respeta extremos del casco, cambios de puerto y tráfico móvil',()=>{
+  const structures=Array.from({length:80},(_,i)=>({x:i*11-420,z:i%5*9-18,radius:2+i%4}))
+  const mobile={x:10000,z:2000,radius:3}
+  const all=[...structures,mobile]
+  const around=nearbyObstacles(all,structures.length)
+  const water=()=>0
+  for(let i=0;i<3000;i++){
+    const s={...start(),x:450-900*(i%1500)/1499,z:18*Math.sin(i*.018),heading:i*7%360}
+    mobile.x=i%55===0?s.x:10000
+    mobile.z=s.z
+    assert.equal(contact(s,water,around(s)),contact(s,water,all))
+  }
+  assert.equal(around({x:0,z:0}).includes(mobile),true)
+  assert.equal(around({x:14000,z:2000}).length,1)
+  const p={x:28.9,z:0,radius:1},near=nearbyObstacles([p],1)
+  near({x:0,z:0})
+  const s={...start(),x:24,z:0,heading:90}
+  assert.equal(contact(s,water,near(s)),'Colisión')
+})

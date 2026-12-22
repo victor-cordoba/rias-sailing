@@ -1,3 +1,4 @@
+import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
 import {quayAxis,lightCies,causewayPoint} from './rodas.ts'
 import {bridgePoint} from './rafts.ts'
@@ -27,7 +28,10 @@ export const landmarks=[
   {name:'Dique do Lago',...causewayPoint(.5),y:3.2},
   {name:'Cantil do Lago',x:-14912,z:2368,y:17},
   {name:'Praia de Nosa Señora',x:-14328,z:3096,y:2.5},
-  {name:'Peirao de Carracido',...pierPoint(1),y:2.7}
+  {name:'Peirao de Carracido',...pierPoint(1),y:2.7},
+  {name:'Pantalanes del Náutico',x:158,z:241,y:2},
+  {name:'Marina del Náutico',x:491,z:222,y:3},
+  {name:'Rótulo VIGO',...onQuay(-23,17.16),y:18.15}
 ]
 export type Landmark=typeof landmarks[number]
 

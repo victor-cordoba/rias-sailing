@@ -1,3 +1,5 @@
+import {front,quayHeight} from './waterfront.ts'
+
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
 // elevations, in row order from the north-west vertex. The sea is a mask.
 async function decode(encoded:string) {
@@ -61,6 +63,14 @@ export async function coastField(encoded:string,detail:string){
       const t=d/64,weight=t*t*(3-2*t),k=j*p.width+i
       const edge=base.sample(p.x0+i*p.step,p.z0+j*p.step)
       p.surface[k]=edge*(1-weight)+p.surface[k]*weight
+    }
+    // Only the signed display/contact surface changes. Keep the original
+    // sampled heights, all patch borders and other ports untouched.
+    if(p.contains(front.x,front.z)){
+      for(let j=1;j<p.rows-1;j++)for(let i=1;i<p.width-1;i++){
+        const k=j*p.width+i
+        p.surface[k]=quayHeight(p.x0+i*p.step,p.z0+j*p.step,p.surface[k])
+      }
     }
   }
   function height(x:number,z:number){

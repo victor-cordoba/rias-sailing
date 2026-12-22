@@ -119,7 +119,7 @@ function catamaran(){
 }
 
 export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
-  obstacles:Obstacle[],surface:typeof wave=wave):(time:number,visual?:boolean)=>void{
+  obstacles:Obstacle[],surface:typeof wave=wave):(time:number,visual?:boolean,chop?:number)=>void{
   const sample=route(height,obstacles)
   // Fail closed if the chart is incomplete or no candidate corridor is clear.
   if(!sample)return ()=>{}
@@ -145,7 +145,7 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
 
   // Absolute time, including at reset. The same positions drive the two
   // propeller trails and collisions independently of drawing cadence.
-  function update(time:number,visual=true){
+  function update(time:number,visual=true,chop=1){
     if(!sample)return
     const active=time>=0
     ferry.visible=wake.visible=active
@@ -162,8 +162,8 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
     })
     // Hundreds of physics ticks can share one rendered wake at high speed.
     if(!visual)return
-    const bow=surface(centre.x+10*dx,centre.z+10*dz,time)
-    const stern=surface(centre.x-10*dx,centre.z-10*dz,time)
+    const bow=surface(centre.x+10*dx,centre.z+10*dz,time,chop)
+    const stern=surface(centre.x-10*dx,centre.z-10*dz,time,chop)
     ferry.position.set(centre.x,(bow+stern)*.5,centre.z)
     ferry.rotation.set(Math.atan2(bow-stern,20),Math.atan2(-dx,-dz),0,'YXZ')
     for(let i=0;i<=24;i++){
@@ -175,7 +175,7 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
         const width=(1-i/24)*(1+.3*Math.sin(t*6))
         const spread=(j<2?-1:1)*(3.1+i*.32)+(j%2?width:-width)
         const x=tailX-forward.z*spread,z=tailZ+forward.x*spread
-        foam.setXYZ(4*i+j,x,surface(x,z,time)+.055,z)
+        foam.setXYZ(4*i+j,x,surface(x,z,time,chop)+.055,z)
       }
     }
     foam.needsUpdate=true

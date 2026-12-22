@@ -38,7 +38,7 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,aim,tide,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,photos}=await makeScene()
+  const {draw,aim,tide,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const updateChart=installChart(land,obstacles,photos)
   const glass=get('glass'),lensBearing=get('bearing')
   const marks=document.querySelector<HTMLSelectElement>('#landmark')!
@@ -288,7 +288,7 @@ async function launch(){
       else if(auto())c.sheet=coach(s,c).sheet
       step(s,c,1/60)
       if(cruise)ferry(s.time,false)
-      const reason=contact(s,land,obstacles)
+      const reason=contact(s,land,nearby(s))
       if(reason){
         s.x=x;s.z=z
         incident=impact(s,reason)
@@ -315,7 +315,7 @@ async function launch(){
       if(!cruise)mission.update(s,c)
       elapsed-=1/60
     }
-    if(cruise)ferry(s.time)
+    if(cruise)ferry(s.time,true,s.chop)
     const {score}=mission
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified)
     if(magnified&&marks.value!==''&&now-lastSight>=480){

@@ -70,8 +70,41 @@ try{
   await ui('take').tap()
   await waitGoal('Salida · Vigo')
   assert.equal(await ui('rate').isVisible(),false)
+  // Keep the production bundle and switch from the phone crossing to a
+  // tablet view for the close approach to each waterfront.
+  await page.setViewportSize({width:1194,height:834})
+  const level=async value=>{
+    await page.locator('summary').tap()
+    await ui('tide').selectOption(value)
+    await page.locator('summary').tap()
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+  }
+  for(const [value,place] of [['11','Marina · Vigo'],['12','Trasatlánticos · Vigo']]){
+    await page.locator('summary').tap()
+    await ui('place').selectOption(value)
+    await waitGoal('Salida · '+place)
+    await ui('pause').tap()
+    await shot('zona-'+value)
+    await ui('glass').tap()
+    if(value==='11'){
+      await reference('22','amarres',218,232)
+      assert.equal(await ui('behind-land').isVisible(),false)
+      await reference('23','marina',107,121)
+      assert.equal(await ui('behind-land').isVisible(),false)
+      await level('1.2')
+      await shot('marina-alta')
+    }else{
+      await reference('24','rotulo',136,150)
+      assert.equal(await ui('behind-land').isVisible(),false)
+      await level('1.2')
+      await shot('rotulo-alta')
+    }
+    assert.equal(await ui('pause').textContent(),'Seguir')
+    await level('0')
+    await ui('glass').tap()
+  }
   assert.deepEqual(errors,[])
-  console.log('Cangas en dist · ida, escala, regreso, reinicio y toma de caña OK')
+  console.log('Cangas en dist · ida, escala, regreso, reinicio y toma de caña OK. Marina y Trasatlánticos en dos niveles OK')
 }catch(error){
   console.error(error,errors,await ui('goal').textContent(),await ui('hud').textContent())
   await shot('fallo')

@@ -179,5 +179,5 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     coveFoam.needsUpdate=true
   }
   const rodas=sandWater(live)
-  return {animate,tint:(x:number,z:number)=>z<3000?rodas(x,z):z<3500?cove.tint(x,z):south.tint(x,z)}
+  return {animate,tint:(x:number,z:number)=>z<3000?rodas(x,z):z<3500?cove.tint(x,z,cala):south.tint(x,z,martinoEdges)}
 }

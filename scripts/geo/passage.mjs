@@ -6,6 +6,7 @@ import {buildFerry} from '../../src/ferry.ts'
 import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
+import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
 import {contact,starts} from '../../src/navigation.ts'
@@ -43,7 +44,23 @@ const elevations=[]
 scene.traverse(node=>{if(node.isInstancedMesh)elevations.push(node)})
 harbour.update(150,-60,false,1.2)
 const moving=elevations.filter(m=>m.position.y===1.2)
-assert.ok(moving.some(m=>m.name==='Puerto · hull'))
+const hulls=elevations.filter(m=>m.name==='Puerto · hull')
+assert.ok(hulls.length&&hulls.every(m=>moving.includes(m)))
+const berths=[]
+for(const fleet of hulls){
+  for(let i=0;i<fleet.count;i++){
+    const matrix=new T.Matrix4()
+    fleet.getMatrixAt(i,matrix)
+    const {x,z}=new T.Vector3().setFromMatrixPosition(matrix)
+    if(x<0||x>660)continue
+    assert.equal(height(x,z),0,'Amarre de Vigo sobre tierra')
+    assert.ok(positions.some(p=>Math.hypot(x-p.x,z-p.z)<=p.radius+1.35),'Casco sin colisión')
+    assert.ok(!berths.some(p=>Math.hypot(x-p.x,z-p.z)<3.3),'Amarre de Vigo duplicado')
+    berths.push({x,z})
+  }
+}
+assert.ok(berths.length>0)
+console.log('Vigo ·',berths.length,'barcos amarrados con flotación y contacto')
 assert.ok(moving.some(m=>m.name==='Puerto · box'))
 assert.ok(elevations.some(m=>m.name==='Puerto · box'&&m.position.y===0))
 assert.ok(elevations.filter(m=>m.name==='Puerto · rock').every(m=>m.position.y===0))
@@ -75,6 +92,15 @@ const portCount=portObstacles.length
 for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
   assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en la defensa del Lago')
+}
+for(let u=-260;u<=260;u+=.5){
+  const p=onQuay(u,0)
+  assert.equal(height(p.x,p.z),0)
+  assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<o.radius+1.35),'Hueco del muelle en '+u)
+}
+for(const site of ['Marina · Vigo','Trasatlánticos · Vigo']){
+  const p=starts.find(s=>s.name===site)
+  assert.equal(contact({...start(),...p},height,portObstacles),'',site)
 }
 const cove=starts.find(p=>p.name==='Nosa Señora · Cala')
 assert.equal(contact({...start(),...cove},height,portObstacles),'')
@@ -148,6 +174,17 @@ tide.set(1.2)
 ferry(77)
 assert.ok(Math.abs(cat.position.y-beforeRise.y-1.2)<1e-9)
 assert.ok(Math.abs(sternWash.getY(5)-beforeRise.foam-1.2)<1e-5)
+for(const chop of [0,.4,1.4]){
+  ferry(77,true,chop)
+  const [a,,b]=withTraffic.slice(-3)
+  const dx=(b.x-a.x)*10/16,dz=(b.z-a.z)*10/16
+  const y=sign=>tide.surface(cat.position.x+sign*dx,cat.position.z+sign*dz,77,chop)
+  assert.ok(Math.abs(cat.position.y-(y(-1)+y(1))*.5)<1e-8)
+  for(let i=0;i<sternWash.count;i++){
+    const h=tide.surface(sternWash.getX(i),sternWash.getZ(i),77,chop)
+    assert.ok(Math.abs(sternWash.getY(i)-h-.055)<.001)
+  }
+}
 assert.deepEqual(withTraffic.slice(-3),beforeRise.discs)
 tide.set(0)
 ferry(0)
