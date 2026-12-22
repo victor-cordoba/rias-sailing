@@ -2,23 +2,21 @@ name: Verificar Hostinger
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: verificar-hostinger-${{ github.event.pull_request.number || github.event_name }}
+  group: verificar-hostinger-${{ github.event_name }}
   cancel-in-progress: true
 jobs:
   produccion:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      # A PR checks the published base. A manual check always targets main.
+      # Check each release on main. PRs validate their own build in mar.yml.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || (github.event_name == 'push' && github.sha) || 'main' }}
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

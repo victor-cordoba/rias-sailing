@@ -91,3 +91,31 @@ El [solpor](../../img/solpor.webp) permite distinguir ondulación también en el
 | ![Tejados tras la lonja](ladera-tarde.jpg) | ![Franja blanca en el talud](ladera-mediodia.jpg) |
 
 En el [recorte de agua de 736 × 414](https://github.com/victor-cordoba/rias-sailing/actions/runs/50978282641/job/157379960872) se miden 2.429 píxeles con nivel ponderado de al menos 215 por la tarde, con un máximo redondeado de 230. En las cuatro vistas ningún canal alcanza 255 en el recorte de 480 × 56. Sigue visible una mancha blanca del terreno a la derecha. Se ensaya un murete sobre el talud del lado norte en la siguiente pasada.
+
+## Puesto de gobierno y velero
+
+[Prueba de mar de 160e4d4](https://github.com/victor-cordoba/rias-sailing/actions/runs/50983266549) · Chrome con WebGL 2 por software, 0.7.3 `fbc986d16b38`. Miniaturas de los PNG de la ejecución.
+
+| Arranque horizontal | Vista de cerca en escritorio |
+| --- | --- |
+| ![Capitán y mensaje de carga](arranque.jpg) | ![Velero en la ría frente al ferri](velero.jpg) |
+
+| Vigo en vertical | Menú del capitán | Caña y escota a bordo |
+| --- | --- | --- |
+| ![Mapa y mandos](vigo.jpg) | ![Escuela tras tocar el logo](escuela.jpg) | ![Caña a estribor](gobierno.jpg) |
+
+La pantalla de arranque se capturó con el módulo de entrada retenido. Las costuras y los refuerzos de la mayor se distinguen a contraluz. Falta mejorar el encuentro del espejo de popa con la estela, la sombra de los herrajes y el volumen de los cabos. Las dimensiones del casco son de referencia. El modelo original sigue sin calibrar como J/80.
+
+![Detalle de la mayor](panos.jpg)
+
+| Náutico en tableta | Caña articulada |
+| --- | --- |
+| ![Vigo y mapa en 1194 por 834](tableta-vigo.jpg) | ![Teca y aparejo de la mayor](tableta-gobierno.jpg) |
+
+## Laterales de la lonja
+
+| Extremo norte | Extremo sur |
+| --- | --- |
+| ![Portones, escalera y cantonera](lonja-norte.jpg) | ![Reflejos de los dos planos de la fachada](lonja-sur.jpg) |
+
+Se aprecia el cambio de dirección de los reflejos al pasar la esquina. El borde blanco tras el muro del lado norte y la ladera oscura con viviendas aisladas del sur siguen pendientes de corrección. El PNOA orienta sobre las cubiertas, sin acreditar la forma de las fachadas.

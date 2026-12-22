@@ -17,9 +17,9 @@ El navegador dibuja la escena. Node se usa para compilar. La web pública no nec
 
 ## Qué comprobar en cada entrega
 
-1. **Antes de integrar**, valida la rama en [Prueba de mar](../.github/workflows/mar.yml). Abre la vista de la PR si Hostinger la proporciona en GitHub o en **hPanel → Despliegues → Solicitudes de cambios abiertas**. Comprueba su URL y su huella contra el build de esa rama. Trátala como compartible. Si falta, sigue la [guía de vista privada](CODEX-CLOUD.md). Ningún ensayo requiere tocar producción.
+1. **Antes de integrar**, valida la rama en [Prueba de mar](../.github/workflows/mar.yml). Abre la vista de la PR si Hostinger la proporciona en GitHub o en **hPanel → Despliegues → Solicitudes de cambios abiertas**. Comprueba su URL y su huella contra el build de esa rama. Trátala como compartible. Si falta, sigue la [guía de vista privada](CODEX-CLOUD.md). Antes de fusionar consulta el [último control de main](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml?query=branch%3Amain+event%3Apush) del SHA base. Si falla o falta, mantén la PR en borrador, comprueba Despliegues en hPanel y verifica ese SHA tras resolver la incidencia. Una vista previa correcta solo acredita la rama.
 2. **Con las condiciones de integración autónoma de AGENTS.md cumplidas**, integra en `main` y registra el SHA resultante. Hostinger inicia el despliegue por su conexión Git. Evita lanzar una segunda publicación manual que impida comprobar el automatismo.
-3. **Después de integrar**, comprueba el estado de la publicación y el commit en hPanel cuando haya acceso. Revisa [Verificar Hostinger](../.github/workflows/hostinger.yml). Solo hace lecturas HTTPS. En PR compila la base publicada, en push el commit de `main` y en ejecución manual la rama `main`. Tras un push repite hasta 15 veces, con 20 segundos entre intentos. Una publicación lenta puede requerir repetir la verificación.
+3. **Después de integrar**, comprueba el estado de la publicación y el commit en hPanel cuando haya acceso. Revisa [Verificar Hostinger](../.github/workflows/hostinger.yml). Solo hace lecturas HTTPS. Se activa al recibir un push en `main` o por ejecución manual. Un push comprueba el SHA publicado en GitHub. Una ejecución manual comprueba la punta de `main`. Tras un push repite hasta 15 veces, con 20 segundos entre intentos. Cada intento pertenece a la misma ejecución. Si ha fallado, espera a que cambie el estado del despliegue antes de repetir la verificación.
 4. **Compara las versiones**. [verify-dist.mjs](../scripts/verify-dist.mjs) incorpora la licencia de Three.js y genera `version.json` con `version` y `build`. La huella se calcula sobre los archivos de salida salvo el propio JSON. Para verificar, compara ambos campos y el contenido servido de la portada y los archivos compilados. El campo `build` no identifica un commit. Una edición documental puede conservarlo. Comprueba también el SHA de hPanel y un cambio visible en Safari.
 5. **Registra el resultado** en la PR y el historial del proyecto. Anota SHA, huella, enlace al control, estado de hPanel si se pudo consultar y prueba funcional. Distingue una respuesta HTTP correcta de una partida jugable.
 
@@ -40,6 +40,10 @@ La integración nativa de GitHub y el acceso al panel mediante MCP son independi
 ## Diferenciar una versión anterior de una respuesta almacenada
 
 Si el primer intento devuelve otra versión o huella, el control consulta además `/version.json?verify=<huella esperada>` y compara la portada con la de `dist`. Registra `age`, `cache-control`, `x-hcdn-cache-status` y `last-modified` si el servidor los ofrece. Si solo cambia el JSON con parámetro, investigar caché del documento. Si ni la portada ni la consulta con parámetro coinciden, revisar el estado de la compilación de ese SHA en hPanel. Ninguna de estas señales demuestra por sí sola la causa. Solo la coincidencia completa en las URL habituales da por válida la publicación.
+
+### Avisos de GitHub Actions
+
+Cada envío a la PR ejecuta **Prueba de mar**. Antes, cada envío también comprobaba la misma publicación anterior y podía generar otro correo «pull request run failed» por el mismo desfase. Mantén el control HTTPS de producción fuera de `pull_request`. Conserva sus errores como fallos y asocia la incidencia al SHA de `main`. Al investigar un aviso, comprueba el nombre del flujo, el evento y el SHA antes de repetirlo. El comentario de `hostinger[bot]` enlaza la vista temporal por separado.
 
 ### Vista temporal en la PR
 
