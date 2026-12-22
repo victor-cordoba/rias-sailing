@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import toralla from './toralla.b64?raw'
 import {torallaSand} from './toralla-site.ts'
+import {vaoSand,vaoDune} from './vao-site.ts'
 import {samilSand} from './samil-site.ts'
 import {alcabreSand,breakwater} from './alcabre-site.ts'
 import {monterrealSand} from './monterreal.ts'
@@ -235,8 +236,8 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     surface.colorNode=materialColor.rgb.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
     surface.roughnessNode=wet.mul(.48).oneMinus()
     const island=p.x0===-6528&&p.z0===4256
-    if(island||p.source==='samil'||p.contains(breakwater.x,breakwater.z)){
-      const sandAt=island?torallaSand:p.source==='samil'?samilSand:alcabreSand
+    if(island||p.source==='vao'||p.source==='samil'||p.contains(breakwater.x,breakwater.z)){
+      const sandAt=island?torallaSand:p.source==='vao'?vaoSand:p.source==='samil'?samilSand:alcabreSand
       // Colour this same patch on both sides of the waterline. The sand
       // follows the selected datum even if the photo arrives afterwards.
       const cover=new Float32Array(p.surface.length)
@@ -246,12 +247,23 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
       const fleck=texture(stoneMap(),vec2(u.div(3.95),v.div(5.8))).r.sub(.8)
       const pale=mix(vec3(.74,.675,.525),vec3(.32,.303,.241),wet)
       const beach=pale.mul(fleck.mul(.32).add(grit.mul(.41)).add(1))
-      surface.colorNode=mix(surface.colorNode,beach.mul(gain),sand)
+      if(p.source==='vao'){
+        const shoots=new Float32Array(cover.length)
+        for(let k=0;k<shoots.length;k++)shoots[k]=edge[k]*vaoDune(pos[3*k],pos[3*k+2],p.surface[k])
+        g.setAttribute('marram',new T.BufferAttribute(shoots,1))
+        const leaves=vec3(.226,.217,.092).mul(fleck.mul(.45).add(grit.mul(.78)).add(1))
+        const dune=mix(beach,leaves,attribute('marram','float'))
+        surface.colorNode=mix(surface.colorNode,dune.mul(gain),sand)
+      }else surface.colorNode=mix(surface.colorNode,beach.mul(gain),sand)
       surface.roughnessNode=mix(surface.roughnessNode,wet.mul(-.51).add(.88),sand)
     }
   }
   const mesh=new T.Mesh(g,surface)
-  mesh.name=p.x0===-6528&&p.z0===4256?'Toralla · MDT25 a paso de 8 m':p.source==='samil'?'Samil · perfil de playa sobre relieve de 32 m':p.source==='san-simon'?'San Simón · interpolación de 32 m y canal recreado':'MDT05 · '+p.x0+' '+p.z0+' · 8 m'
+  mesh.name=p.x0===-6528&&p.z0===4256?'Toralla · MDT25 a paso de 8 m':
+    p.source==='vao'?'O Vao · perfil de playa sobre relieve de 32 m':
+    p.source==='samil'?'Samil · perfil de playa sobre relieve de 32 m':
+    p.source==='san-simon'?'San Simón · interpolación de 32 m y canal recreado':
+    'MDT05 · '+p.x0+' '+p.z0+' · 8 m'
   return mesh
 }
 

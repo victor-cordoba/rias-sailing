@@ -184,3 +184,7 @@ La malla de 8 m y la ortofoto opcional de la tesela 4-4 tienen [un generador fue
 ## Toralla
 
 Las dos salidas apuntan a la misma isla. Mantener un único rótulo en la carta y la tarjeta, sin mover los puntos de salida ni cambiar el nombre de la marca. El eje y las dos rampas usan [la misma geometría](src/toralla-site.ts) para el barco y la carta. No deducir el gálibo de una altura dibujada. Comprobar [los bordes y el cierre](tests/toralla.test.mjs) antes de cargar el detalle y al volver desde Samil. Repetir los [tres encuadres](docs/revisiones/toralla/).
+
+## O Vao y Samil
+
+Los [perfiles](src/beach-profile.ts) expresan las distancias a lo largo de la playa y hacia tierra. En O Vao se miden en X y Z, en Samil en Z y X. Comprobar ambas orientaciones al cambiar la espuma, el banco, la deriva, el remolque o el rayado de la carta. Usar [las pruebas del Vao](tests/vao.test.mjs) y las de Samil. Validar la superficie de los triángulos además del contorno. Mantener los tres recortes de la tesela 4-4 independientes de la imagen de color.

@@ -17,6 +17,7 @@ import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnT
 import {coach} from './assistance'
 import {contact,departureState,starts} from './navigation'
 import {nearSpan} from './toralla-site'
+import {beachAt} from './beach-profile'
 import {keelDraft,rudderLift,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
@@ -1053,7 +1054,8 @@ async function launch(){
         }else if(underKeel(s,tide.level)<.4){
           alert='Poco calado · Samil'
           hint=rudderLift(s,tide.level)>.03?'Pala levantada · Menos gobierno':
-            s.boat==='ilca'&&s.board>.15?'Arena simulada · Sube la orza':'Arena simulada · Pon rumbo oeste'
+            s.boat==='ilca'&&s.board>.15?'Arena simulada · Sube la orza':
+              beachAt(s.x,s.z)?.northFacing?'Arena simulada · Pon rumbo norte':'Arena simulada · Pon rumbo oeste'
         }else if(s.aback){
           alert=s.boat==='ilca'?'Botavara empujada':'Foque acuartelado'
           hint='Deja caer la proa a '+(s.aback>0?'estribor':'babor')

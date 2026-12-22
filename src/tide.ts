@@ -1,4 +1,4 @@
-import {beachCrest,beachFade,beachWidth,sandEdge} from './samil-site.ts'
+import {beachAt} from './beach-profile.ts'
 import {islandSea} from './swell.ts'
 
 type Height=(x:number,z:number)=>number
@@ -14,15 +14,19 @@ export function manualTide(height:Height){
   }
   function surface(x:number,z:number,time:number,chop=1,size=0){
     const y=waves.surface(x,z,time,chop,size)
-    if(x< -4380||x> -3830||z<=3136||z>=4416)return level+y
+    const beach=beachAt(x,z)
+    if(!beach)return level+y
     // Spread the last crest over the shallow slope. Keep the same
     // incoming phase across the run-up, so a single short wave can't
     // poke a chain of disconnected sand patches through the sea.
-    const edge=sandEdge(z),d=Math.abs(x-edge-level*beachWidth(z)/beachCrest(z))
+    const along=beach.northFacing?x:z,across=beach.northFacing?z:x
+    const edge=beach.edge(along)
+    const d=Math.abs(across-edge-level*beach.width(along)/beach.crest(along))
     if(d>=27)return level+y
     const f=Math.min(1,(27-d)/21)
-    const gain=f*f*(3-2*f)*beachFade(z)
-    const incoming=waves.surface(edge-5,z,time,chop,Math.max(size,4.65))
+    const gain=f*f*(3-2*f)*beach.fade(along)
+    const incoming=waves.surface(beach.northFacing?x:edge-5,beach.northFacing?edge-5:z,
+      time,chop,Math.max(size,4.65))
     const wash=0.18*Math.tanh(incoming/0.18)
     return level+y+(wash-y)*gain
   }

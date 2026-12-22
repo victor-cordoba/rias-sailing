@@ -25,6 +25,7 @@ import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
 import {torallaWatch,westWatch,onSpan} from '../../src/toralla-site.ts'
+import {vaoWatch,vaoEdge} from '../../src/vao-site.ts'
 import {samilWatch,sandEdge} from '../../src/samil-site.ts'
 import {museumWatch,alongMuseum} from '../../src/alcabre-site.ts'
 import {bouzasPoint,terminal,carrier,bouzasWatch} from '../../src/bouzas-site.ts'
@@ -352,6 +353,35 @@ const portCount=portObstacles.length
   harbour.update(150,-60,false)
   console.log('Samil ·',count,'lotes y',triangles,'triángulos en tierra')
 }
+{
+  harbour.update(vaoWatch.x,vaoWatch.z,true,1.2)
+  const local=[]
+  scene.traverse(m=>{if(m.name.startsWith('O Vao · '))local.push(m)})
+  assert.ok(local.length>=7&&local.length<=10)
+  assert.ok(local.every(m=>m.visible&&m.isInstancedMesh&&m.position.y===0))
+  const grass=scene.getObjectByName('O Vao · grass')
+  assert.ok(grass.count>200)
+  const triangles=local.reduce((n,m)=>n+m.count*(m.geometry.index??m.geometry.attributes.position).count/3,0)
+  assert.ok(triangles<36000)
+  for(const id of Object.keys(fleet)){
+    assert.equal(departureProblem(vaoWatch,id,height,1.2,portObstacles),'')
+    const s=start(id)
+    for(let x=-5536;x<=-5120;x+=4){
+      const z=vaoEdge(x)
+      assert.equal(contact({...s,x,z:z-75,heading:180},height,portObstacles),'')
+      assert.equal(contact({...s,x,z:z+2,heading:180},height,portObstacles),'Encallado')
+    }
+  }
+  harbour.update(vaoWatch.x,vaoWatch.z,false)
+  assert.ok(!grass.visible)
+  harbour.update(150,-60,true)
+  assert.ok(local.every(m=>!m.visible))
+  harbour.update(vaoWatch.x,vaoWatch.z,true)
+  assert.ok(local.every(m=>m.visible))
+  assert.equal(portObstacles.length,portCount)
+  harbour.update(150,-60,false)
+  console.log('O Vao ·',local.length,'lotes y',triangles,'triángulos con vegetación de duna')
+}
 for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
   assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en la defensa del Lago')
@@ -553,7 +583,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   // A clear spawn alone missed the collision 29 s after casting off at Vigo.
   // Exercise the live hull, wind, leeway and both ferries, without steering.
   const scan=nearbyObstacles(all,portObstacles.length)
-  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch]
+  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch]
   for(const site of launches)for(const id of Object.keys(fleet))for(const auto of [false,true]){
     const s=departureState(id,site),input=defaults()
     const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
@@ -697,7 +727,7 @@ for(const [k,sign] of [[east,-1],[west,1]]){
 const route=[anchor('San Simón'),{name:'Vano este',k:east},{name:'Vano oeste',k:west},
   anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas'),
   anchor('Monteferro'),anchor('Baiona · Monterreal'),anchor('Baiona · La Pinta'),anchor('Vigo · Náutico'),
-  anchor(bouzasWatch.name),anchor(museumWatch.name),anchor(samilWatch.name),anchor(torallaWatch.name),anchor(westWatch.name),anchor('Monteferro')]
+  anchor(bouzasWatch.name),anchor(museumWatch.name),anchor(samilWatch.name),anchor(vaoWatch.name),anchor(torallaWatch.name),anchor(westWatch.name),anchor('Monteferro')]
 for(const {k,name} of route)assert.ok(clear[k],'Punto de paso bloqueado '+name)
 for(let i=1;i<route.length;i++){
   const a=route[i-1],b=route[i],steps=passage(a.k,b.k)

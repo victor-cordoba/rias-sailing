@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **O Vao · Coruxo**. Nueva salida entre Samil y Toralla. La orilla, la rompiente, el banco de arena y la ayuda para reflotar el barco comparten la orientación de la playa. La carta ajusta las zonas de poco calado al cambiar de barco, orza o marea.
+
 - **Toralla por ambas bandas**. Dos salidas y tres vistas con prismáticos. La torre, las calas y el puente siguen la ortofoto de la ría. El mapa identifica la isla una sola vez y el puente impide pasar también por las rampas.
 
 - **Orza y pala en Samil**. El banco de arena cambia con la marea y el calado. Prueba a subir la orza del ILCA para salir. La pala pivota hacia atrás al quedarse sin fondo y el timón pierde fuerza. También puedes pedir ayuda y detenerla.

@@ -7,6 +7,7 @@ import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
 import {waterGrid} from './water-grid'
 import {samilSurf} from './samil-surf'
+import {vaoBeach} from './beach-profile'
 import {rodeira} from './rodeira'
 import {waterOptics} from './water-optics'
 import {marketLight} from './market-light'
@@ -67,7 +68,7 @@ export async function makeScene(){
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
   let surf:ReturnType<typeof breakers>|undefined
-  let samil:ReturnType<typeof samilSurf>|undefined
+  let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil
   const beach=rodeira(scene,land),beachWater=new T.Color(0x26887f)
   const harbour=buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
@@ -280,6 +281,10 @@ export async function makeScene(){
     const nearSamil=margin>0&&detailAt(-4000,3424).step===8?T.MathUtils.smoothstep(margin,0,480):0
     if(nearSamil&&!samil)samil=samilSurf(scene,land)
     samil?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearSamil)
+    const vaoRange=Math.min(1390-Math.abs(cx+5328),1240-Math.abs(cz-5060))
+    const nearVao=vaoRange>0&&detailAt(-5360,5056).step===8?T.MathUtils.smoothstep(vaoRange,0,460):0
+    if(nearVao&&!vao)vao=samilSurf(scene,land,vaoBeach)
+    vao?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearVao)
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
@@ -427,6 +432,10 @@ export async function makeScene(){
       if(nearSamil&&samil){
         const amount=samil.tint(cx+pos.getX(i),cz+pos.getZ(i))
         if(amount)waterBase.lerp(beachWater,amount*nearSamil*.81)
+      }
+      if(nearVao&&vao){
+        const amount=vao.tint(cx+pos.getX(i),cz+pos.getZ(i))
+        if(amount)waterBase.lerp(beachWater,amount*nearVao*.84)
       }
       color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
       const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z

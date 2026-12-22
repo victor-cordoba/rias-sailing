@@ -384,3 +384,9 @@ Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego c
 [Comparativa y referencia en planta](docs/revisiones/toralla/). Se revisaron vistas a nivel del mar, detalle a 3× y tres proporciones de pantalla por software. Desde Samil la torre perdía el puente y los árboles a simple vista. Se amplió la distancia del perfil y se conservaron los pasamanos solo de cerca. Se variaron los tejados y las copas y se revisaron las rampas en la costa baja.
 
 Pendiente en navegador. Con Vite ejecutar `node scripts/closeups.mjs toralla ponte-toralla poniente` y repetir con `WEBGPU=1`. Vigilar reflejos y juntas de las terrazas, contacto con el tablero desde los dos lados, visibilidad del cierre al ampliar la carta y lectura del único rótulo en la isla desde Samil. Contrastar con perfiles laterales autorizados antes de dar por bueno el alzado.
+
+## O Vao · Coruxo
+
+[Comparativa](docs/revisiones/vao/) desde el mismo punto antes y después. Se revisaron por software las vistas de 393 × 852, 1194 × 834 y 1440 × 900. Comprobar con Vite y `node scripts/closeups.mjs vao` en ambos motores. Al pasar por el costado del arenal, vigilar hojas flotantes, la línea de arena seca y los extremos de la pasarela. En los prismáticos, las casetas deben quedar por delante del arbolado. Confirmar la desaparición del detalle de hierba sin salto de color.
+
+Con el barco orientado al sur, alternar vientos de 0° y 180° para comparar el retorno de espuma, y niveles de 0 a +1,2 m. Se analizaron por software 146 880 puntos interiores de los triángulos en tres zonas y cuatro niveles, con rumbos de viento de 334° y 26°. En ellos la espuma quedó por encima del agua y el relieve. Faltan comprobaciones del búfer de profundidad, el mezclado y la imagen final en Safari.

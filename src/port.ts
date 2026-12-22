@@ -1,4 +1,6 @@
 import {carrierHull,hullCoating,parkedCar} from './ro-ro.ts'
+import {buildVao} from './vao.ts'
+import {duneGrass} from './dune-grass.ts'
 import {registerToralla} from './toralla.ts'
 import {tower} from './toralla-site.ts'
 import {buildSamil} from './samil.ts'
@@ -45,7 +47,7 @@ import * as T from 'three/webgpu'
 export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
-type Kind = 'carrier'|'car'|'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
+type Kind = 'grass'|'carrier'|'car'|'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number}
 
 // Hard eaves and four sloping clay faces. Keep the base at Y=0 for
@@ -104,7 +106,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const boulder=outcrop()
   const panels=freightPanels()
   const roof=industrialRoof()
-  const geometries={carrier:carrierHull(),car:parkedCar(),arcade:bridgeMasonry(),wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,rock:boulder,tree:groveCrown()}
+  const geometries={grass:duneGrass(),carrier:carrierHull(),car:parkedCar(),arcade:bridgeMasonry(),wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
@@ -112,8 +114,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const finish=quayFinish()
   const coated=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.08})
   const plated=new T.MeshStandardMaterial({vertexColors:true,map:hullCoating(),roughness:.51,metalness:.13})
-  const materials={carrier:plated,car:coated,arcade:finish.wall,wall:finish.wall,pad:quayPad(),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
-  const batches: Record<Kind,Instance[]>={carrier:[],car:[],arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={grass:new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}),carrier:plated,car:coated,arcade:finish.wall,wall:finish.wall,pad:quayPad(),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
+  const batches: Record<Kind,Instance[]>={grass:[],carrier:[],car:[],arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false,storeys?:number){
@@ -132,7 +134,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53,color})
       }
       pose.position.set(q.x,y,q.z)
-      pose.rotation.set(0,kind==='tree'?a+Math.PI*noise(q.x/7,q.z/7):a,0)
+      pose.rotation.set(0,kind==='tree'||kind==='grass'?a+Math.PI*noise(q.x/7,q.z/7):a,0)
       if(kind==='cargo'&&w<d){
         pose.rotation.y+=Math.PI/2
         pose.scale.set(d,h,w)
@@ -1490,7 +1492,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(const kind of kinds)upload(kind,3100,'Alcabre')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
-  let built=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false
+  let built=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
     if(!built&&Math.hypot(x+9850,z-12000)<10500){
       buildBaionaLand(area,height)
@@ -1516,6 +1518,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         upload(kind,profile?2040:1330,'Toralla')
       }
       torallaBuilt=true
+    }
+    if(!vaoBuilt&&Math.hypot(x+5312,z-5232)<(magnified?4350:1740)){
+      buildVao(area,height)
+      for(const kind of kinds)upload(kind,kind==='grass'?156:1180,'O Vao')
+      vaoBuilt=true
     }
     updateLines(x,z,magnified,level)
     finish.level.value=level

@@ -1,3 +1,4 @@
+import {vaoGrid,vaoSurface} from './vao-site.ts'
 import {torallaSurface} from './toralla-site.ts'
 import {samilGrid,samilSurface} from './samil-site.ts'
 import {breakwater,museumSurface} from './alcabre-site.ts'
@@ -42,7 +43,7 @@ async function decode(encoded:string) {
 }
 
 function grid(x0:number,z0:number,step:number,width:number,rows:number,
-  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'mdt'='mdt'){
+  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'mdt'='mdt'){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
   function sample(x:number,z:number){
@@ -59,7 +60,7 @@ export type Grid=Awaited<ReturnType<typeof decode>>
 
 // Refine continuous 32 m triangles. Keep their original sampled heights
 // separate from local edits, just like a measured patch.
-function districtGrid(base:Grid,source:'san-simon'|'samil',
+function districtGrid(base:Grid,source:'san-simon'|'samil'|'vao',
   extent:{x0:number,z0:number,east:number,south:number},
   shape:(x:number,z:number,original:number)=>number){
   const {x0,z0,east,south}=extent,step=8,width=(east-x0)/step+1,rows=(south-z0)/step+1
@@ -89,6 +90,7 @@ export async function coastField(encoded:string,detail:string){
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
   if(covers(samilGrid))patches.push(districtGrid(base,'samil',samilGrid,samilSurface))
+  if(covers(vaoGrid))patches.push(districtGrid(base,'vao',vaoGrid,vaoSurface))
   // Every fine grid is wholly contained in one 4096 m tile. Index
   // once when validating, including samples on the south/east boundary.
   const stride=1+Math.floor((base.east-base.x0)/4096)
