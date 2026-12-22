@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight,followX,safeX} from '../src/express.ts'
+import {alertSide,raceClock,race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight,followX,safeX} from '../src/express.ts'
 
 import * as T from 'three/webgpu'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from '../src/express-craft.ts'
+import {town} from '../src/express-town.ts'
 import {inletFloor,landingBeach} from '../src/express-beach.ts'
 import {nightWater,exhaust} from '../src/express-sea.ts'
 
@@ -169,4 +170,35 @@ test('Un fotograma largo no concede metros después de los 90 segundos',()=>{
   assert.equal(s.phase,'finish')
   assert.ok(s.distance<goal)
   assert.equal(delivered(s),false)
+})
+
+test('El reloj arcade da la misma carrera con diferentes cadencias y los avisos respetan cada orilla',()=>{
+  const sample=hz=>{
+    const s={...race(),phase:'run',cargo:3},tick=raceClock()
+    for(let i=0;i<hz*12;i++)tick(s,1/hz,i<hz?1:0,i>=hz*7)
+    return s
+  }
+  const reference=sample(60)
+  for(const hz of [12,24,30,90,120])assert.deepEqual(sample(hz),reference)
+  for(let d=700;d<3950;d+=41)for(const k of [-1,1]){
+    const x=safeX(120*k,d,3.53)
+    const s={...race(),x,lock:x,aimX:x,aimD:d}
+    assert.equal(alertSide(s),-k)
+    s.x-=9*k
+    assert.equal(alertSide(s),0)
+  }
+})
+
+test('El canal limita el dibujo de casas, luces y grúas al tramo de la carrera visible',()=>{
+  const scene=new T.Scene(),channel=town(scene)
+  assert.ok(scene.children.length>2)
+  for(const block of scene.children)assert.ok(block.count>0&&block.count<=block.instanceMatrix.count)
+  for(let d=0;d<=goal;d+=10){
+    channel.draw(d)
+    const visible=scene.children.filter(mesh=>mesh.visible).length
+    if(d===0||d===goal)assert.equal(visible,0)
+    if(d>=980&&d<=3720)assert.ok(visible>=2&&visible<=6)
+  }
+  channel.dispose()
+  assert.equal(scene.children.length,0)
 })

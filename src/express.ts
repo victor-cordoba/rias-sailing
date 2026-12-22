@@ -149,6 +149,28 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   }
 }
 
+// Keep the exact same acceleration, patrol fire and take-off height at
+// 60 Hz and 120 Hz. Preserve fractional ticks, even for a slow display.
+export function raceClock(){
+  let fraction=0
+  return (s:Run,dt:number,helm:number,turbo:boolean)=>{
+    fraction+=Math.max(0,dt)*60
+    const ticks=Math.floor(fraction+1e-8)
+    fraction-=ticks
+    for(let i=0;i<ticks;i++)advance(s,1/60,helm,turbo)
+  }
+}
+
+// If a wall would trap the boat in the warning band, point towards the
+// open half of the canal. Once clear, return to showing the next gate.
+export function alertSide(s:Run){
+  if(s.lock===null||Math.abs(s.x-s.aimX)>=(s.jet?3.4:4.6))return 0
+  const left=safeX(-120,s.aimD,4),right=safeX(120,s.aimD,4)
+  if(s.aimX-left<5.2)return 1
+  if(right-s.aimX<5.2)return -1
+  return Math.abs(s.x-s.aimX)>.5?Math.sign(s.x-s.aimX):s.aimX<(left+right)*.5?1:-1
+}
+
 // Five captain taps, two on the small compass, one on the captain.
 export function sequence(){
   let keys='',last=0

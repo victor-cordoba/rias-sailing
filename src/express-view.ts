@@ -8,7 +8,7 @@ import {followX,delivered,gates,gateX,goal,pierX,patrols,cutter,flight,type Run}
 // Completely separate scene and camera. Reuse the existing WebGPU/WebGL2 device.
 export function expressView(renderer:T.WebGPURenderer){
   const sea=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.12,3200)
-  const clearTown=town(sea)
+  const channel=town(sea)
   sea.background=new T.Color(0x091732)
   sea.fog=new T.FogExp2(0x112544,.0034)
   const key=new T.DirectionalLight(0x8bc8ff,1.65)
@@ -263,6 +263,7 @@ export function expressView(renderer:T.WebGPURenderer){
     shock.scale.setScalar(1+(1-s.shock/.6)*10)
     mark.visible=s.phase!=='finish'
     cars.position.set(pierX,1,-goal-19)
+    channel.draw(s.distance)
     beach.draw(s.distance,clock)
     cargo.forEach((c,i)=>{
       const k=i%2?1:-1,r=Math.max(0,Math.min(1,((delivered(s)?f:0)-i*.27)*.84))
@@ -319,7 +320,7 @@ export function expressView(renderer:T.WebGPURenderer){
     moon.material.dispose()
     stars.dispose()
     points.material.dispose()
-    clearTown();beach.dispose()
+    channel.dispose();beach.dispose()
     water.dispose();wake.dispose();plume.dispose()
   }
   return {draw,dispose}

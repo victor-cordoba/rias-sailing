@@ -1,5 +1,5 @@
 import type {WebGPURenderer} from 'three/webgpu'
-import {advance,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
+import {alertSide,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
 import {expressView} from './express-view'
 import './express.css'
 
@@ -82,7 +82,8 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
       <div>00:00 · Ría ficticia de Augacero</div>
     </div>
     <div id="express-pick">
-      <p>Lleva 3 fardos a Praia do Rechupe en 90 s. Cruza las puertas verdes para reponerlos y esquiva a las patrullas.</p>
+      <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Recoge más al cruzar las puertas verdes.</p>
+      <small>Gira con ‹ › o ← → · Mantén Turbo o Espacio</small>
       <div><button id="launch">Planeadora ×6</button><button id="jet">Moto de agua</button></div>
       <button id="express-start">Arrancar</button>
       <button id="express-sound" aria-pressed="false">Motor en silencio</button>
@@ -92,6 +93,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     <div id="express-nav" hidden>
       <canvas width="184" height="248" aria-label="Ruta inventada desde mar abierto hasta la playa"></canvas>
       <b id="express-zone"></b><span id="integrity"></span>
+      <div class="hold" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
       <meter min="0" max="100" low="35" high="68" optimum="100" value="100" aria-label="Integridad del casco"></meter>
     </div>
     <div id="express-direction" hidden></div>
@@ -103,6 +105,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     <div id="express-result" hidden><strong></strong><p></p><button id="again">Otra carrera</button></div>`
   document.body.append(gui)
   const el=(id:string)=>gui.querySelector<HTMLButtonElement>('#'+id)!
+  const sacks=Array.from(gui.querySelectorAll('.hold i'))
   const map=gui.querySelector('canvas')!.getContext('2d')!
   function course(){
     const w=184,h=248
@@ -132,13 +135,17 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     map.moveTo(px,py-10);map.lineTo(px-7,py+7);map.lineTo(px,py+4);map.lineTo(px+7,py+7)
     map.closePath();map.fill()
     gui.querySelector('meter')!.value=s.hull
+    sacks.forEach((icon,i)=>icon.classList.toggle('on',i<s.cargo))
     el('express-zone').textContent=district(s.distance)
     el('integrity').textContent='Casco '+s.hull+' %'
   }
   const keys=new Set<string>()
+  let tick=raceClock()
   let s=race(),motor:ReturnType<typeof engine>,sound=false,saved=false,closed=false,paused=false
   function select(jet:boolean){
     s=race(jet)
+    tick=raceClock()
+    gui.classList.remove('targeted','struck','boosting')
     el('jet').setAttribute('aria-pressed',String(jet))
     el('launch').setAttribute('aria-pressed',String(!jet))
     el('express-pick').hidden=el('express-title').hidden=false
@@ -155,7 +162,10 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     el('express-pause').textContent=paused?'▶':'Ⅱ'
     el('express-pause').setAttribute('aria-label',paused?'Continuar la carrera':'Pausar la carrera')
     el('express-controls').hidden=paused
-    if(paused)el('express-direction').textContent='Carrera en pausa'
+    if(paused){
+      gui.classList.remove('targeted','struck','boosting')
+      el('express-direction').textContent='Carrera en pausa'
+    }
   }
   const suspend=()=>pause(true)
   el('express-pause').onclick=()=>pause(!paused)
@@ -209,11 +219,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     if(paused){view.draw(s);return}
     const fired=s.lock!==null,hits=s.hits
     const steer=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
-    while(dt>0){
-      const delta=Math.min(dt,1/60)
-      advance(s,delta,steer,keys.has('Space'))
-      dt-=delta
-    }
+    tick(s,dt,steer,keys.has('Space'))
     view.draw(s)
     if(s.phase==='loading'){
       const intro=el('briefing')
@@ -231,7 +237,10 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     }
     if(!fired&&s.lock!==null)motor?.strike(false)
     if(s.hits>hits)motor?.strike(true)
+    const avoid=alertSide(s)
     gui.classList.toggle('struck',s.rattle>0)
+    gui.classList.toggle('targeted',avoid!==0)
+    gui.classList.toggle('boosting',s.phase==='run'&&keys.has('Space'))
     motor?.update(s.speed,s.shock>0,s.phase==='run'&&patrols[s.patrol]-s.distance<662)
     if(s.phase==='finish'){
       el('express-pause').hidden=el('express-controls').hidden=el('express-nav').hidden=true
@@ -256,7 +265,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
       el('express-nav').hidden=true
       result.hidden=false
       result.querySelector('strong')!.textContent=(delivered(s)?'¡Marchando una empanada!':!s.hull?'Casco inutilizado':s.distance<goal||Math.abs(s.x-pierX)>11?'Se acabó el tiempo':'¡Falta harina!')+' · '+score+' puntos'
-      result.querySelector('p')!.textContent=s.cargo+' de 6 fardos · '+s.time.toFixed(2)+' s'+record
+      result.querySelector('p')!.textContent=s.cargo+' de 6 fardos · '+s.time.toFixed(2)+' s · '+s.loaded+'/6 puertas · '+s.hits+' impactos'+record
       el('again').focus()
     }
     if(s.phase==='select'||s.phase==='finish')return
@@ -269,7 +278,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     const metres=Math.ceil((beach?goal:s.gate*600)-s.distance)
     const bearing=beach&&!metres?arrow+' Alinea con la playa':arrow+' '+objective+' · '+metres+' m'
     el('express-direction').textContent=s.phase==='countdown'?String(Math.ceil(s.delay)):
-      s.lock!==null?unit(s.patrol)+' · ¡Fuego! '+(s.x>s.aimX?'→':'←'):s.shock>0?'¡MACH 1!':
+      avoid?unit(s.patrol)+' · ¡Fuego! '+(avoid>0?'→':'←'):s.shock>0?'¡MACH 1!':
       s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+bearing
   }
 }
