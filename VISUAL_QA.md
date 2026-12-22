@@ -139,3 +139,7 @@ Comparar `rodas-base` y `rodas-alta` con la misma hora, pausa y referencia de la
 ## 0.6.1 · Frente marítimo
 
 Comparar las vistas de 0.6.0 y 0.6.1 de la estación y el club desde la salida original. Buscar la línea del cantil donde antes había una franja de textura estirada. En `rotulo` comprobar lectura de VIGO y galería. Revisar `amarres`, `marina` y `marina-alta`. El mástil sigue al casco cuando sube la marea y los muelles fijos mantienen su nivel. Contrastar el eje de la estación y la posición de los grupos de amarres con [PNOA 5-3](public/geodata/5-3.webp) y las fachadas y arbolado con la [vista de A Laxe](https://commons.wikimedia.org/?curid=186230568), tomada desde tierra. Falta una fotografía de referencia desde cada nueva salida y medir el coste de las instancias en Safari.
+
+## 0.6.2 · Bocana del Náutico
+
+[Antes](docs/revisiones/0.6.1/README.md) · repetir `zona-11`, `amarres`, `marina`, `marina-alta`, `rotulo`, `zona-12`, `vigo` y `estacion`. Comparar el hueco de agua entre los diques con [PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867), la cabeza interior con `bocana` y el rótulo con el trazado anterior. Contrastar las puertas y el ritmo del vidrio con la [referencia urbana de A Laxe](https://commons.wikimedia.org/?curid=186230568). Faltan referencias de alzado desde el mar.

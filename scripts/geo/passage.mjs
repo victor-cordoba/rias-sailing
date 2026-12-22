@@ -6,6 +6,7 @@ import {buildFerry} from '../../src/ferry.ts'
 import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
+import {innerArm,outerArm} from '../../src/harbour-arms.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
@@ -102,6 +103,37 @@ for(const site of ['Marina · Vigo','Trasatlánticos · Vigo']){
   const p=starts.find(s=>s.name===site)
   assert.equal(contact({...start(),...p},height,portObstacles),'',site)
 }
+// Test the swept hull at the breakwater heads and on both sides of
+// the entrance. A clear interpolated centreline alone is insufficient.
+let wallChecks=0,entryChecks=0
+function sampleLine(points,test){
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i]
+    const dx=b.x-a.x,dz=b.z-a.z
+    const steps=Math.ceil(Math.hypot(dx,dz)*2)
+    for(let j=0;j<=steps;j++){
+      test({x:a.x+j*dx/steps,z:a.z+j*dz/steps,heading:Math.atan2(dx,-dz)*180/Math.PI})
+    }
+  }
+}
+const assertProtected=p=>{
+  assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco al entrar en Vigo')
+  wallChecks++
+}
+sampleLine(innerArm,assertProtected)
+sampleLine([outerArm,{x:outerArm.endX,z:outerArm.endZ}],assertProtected)
+sampleLine([onQuay(278,0),onQuay(278,56)],assertProtected)
+const access=[{x:274,z:124},{x:342,z:151},{x:388,z:155},{x:420,z:170},{x:430,z:216}]
+for(const path of [access,access.slice().reverse()]){
+  sampleLine(path,p=>{
+    assert.equal(contact({...start(),...p},height,portObstacles),'','Bocana cerrada en '+JSON.stringify(p))
+    entryChecks++
+  })
+}
+const nearHead={...start(),x:399.6,z:176,heading:270}
+assert.equal(contact(nearHead,height,[]),'')
+assert.equal(contact(nearHead,height,portObstacles),'Colisión')
+console.log('Náutico ·',wallChecks,'muestras protegidas y',entryChecks,'posiciones del casco en ambos sentidos')
 const cove=starts.find(p=>p.name==='Nosa Señora · Cala')
 assert.equal(contact({...start(),...cove},height,portObstacles),'')
 for(let i=0;i<=40;i++){

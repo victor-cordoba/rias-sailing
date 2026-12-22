@@ -1,3 +1,4 @@
+import {innerArm} from './harbour-arms.ts'
 import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
 import {quayAxis,lightCies,causewayPoint} from './rodas.ts'
@@ -31,7 +32,8 @@ export const landmarks=[
   {name:'Peirao de Carracido',...pierPoint(1),y:2.7},
   {name:'Pantalanes del Náutico',x:158,z:241,y:2},
   {name:'Marina del Náutico',x:491,z:222,y:3},
-  {name:'Rótulo VIGO',...onQuay(-23,17.16),y:18.15}
+  {name:'Rótulo VIGO',...onQuay(-23,17.16),y:18.15},
+  {name:'Dique interior del Náutico',...innerArm[innerArm.length-1],y:2.34}
 ]
 export type Landmark=typeof landmarks[number]
 
