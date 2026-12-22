@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {foamMaterial} from './sea-surface.ts'
 import {foamSheet} from './spindrift.ts'
 
 // One draw per moving bow. A thin, translucent lip rolls out of each
@@ -27,7 +28,7 @@ export function shoulder(parent:T.Object3D,texture:T.Texture,ferry=false){
   }
   g.setIndex(indices)
   foamSheet(g)
-  const material=new T.MeshBasicMaterial({map:texture,transparent:true,side:T.DoubleSide,
+  const material=foamMaterial({map:texture,transparent:true,side:T.DoubleSide,
     depthWrite:false,vertexColors:true,forceSinglePass:true})
   const mesh=new T.Mesh(g,material)
   mesh.name=ferry?'Dos amuras · ferri':'Rociones · proa'

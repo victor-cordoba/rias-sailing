@@ -103,12 +103,12 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile){
       .div(rise.add(profile.curve)).add(.5/profile.layers)
     const sector=texture(coast.strip,vec2(azimuth.add(.5/profile.top.length),row))
     const slope=sector.a.mul(sector.a)
-    const land=smoothstep(-.007,.011,slope.sub(reflectVector.y))
+    const land=smoothstep(-.09,.06,slope.sub(reflectVector.y))
       .mul(smoothstep(.001,.008,slope)).mul(positive)
     return vec4(sector.rgb,land.mul(fresnel).mul(strength))
   }
   function update(camera:T.PerspectiveCamera,x:number,z:number,level:number,fog:T.FogExp2,quality:number){
-    strength.value=quality>1?.42:0
+    strength.value=quality>1?.36:0
     if(quality>2){
       const projection=camera.projectionMatrix.elements
       focal.value.set(projection[0],projection[5])

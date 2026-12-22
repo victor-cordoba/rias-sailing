@@ -1,5 +1,6 @@
 import {marineSky} from './marine-sky'
 import * as T from 'three/webgpu'
+import {foamLight} from './daylight.ts'
 import {solarVector} from './solar'
 
 // Reproducible lighting studies, independent of live weather or the tide clock.
@@ -41,6 +42,7 @@ export function atmosphere(scene:T.Scene){
     // for the matt distant materials that do not sample it.
     ambient.intensity*=.16
     light.intensity*=1.9
+    foamLight.value.set(evening?0xffd2b4:mist?0xe4ecee:0xfffaf2).multiplyScalar(evening?.62:mist?.74:1.25)
     relight?.(new T.Color(evening?0x2c3344:mist?0x4a5c66:0x173f52),horizon,evening?1.35:mist?1.2:1.12,evening?.9:.85)
   }
   function connect(next:NonNullable<typeof relight>,name='afternoon'){relight=next;change(name)}

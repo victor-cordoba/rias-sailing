@@ -10,7 +10,7 @@ const navy='#15384d',blue='#336678',foam='#e3ebe6',sun='#cd5639'
 
 export function paintSailArt(c:Canvas,jib:boolean,cut?:readonly number[]){
   const [,,height,foot,rake=0,rise=0]=cut??(jib?[0,0,7.35,2.6,3.19,.43]:[0,0,8.15,3.48])
-  const {width:w,height:h}=c.canvas
+  const {a:sharp}=c.getTransform?.()??{a:1},w=c.canvas.width/sharp,h=c.canvas.height/sharp
   const chord=(t:number)=>foot*t*(1+(cut?.[6]??(jib?-.055:.215))*(1-t))
   // t runs downwards from the head. The art's centre is measured
   // aft of the luff, independently of the size of the UV rectangle.

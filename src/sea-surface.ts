@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {foamLight} from './daylight.ts'
 import {attribute,cameraPosition,float,mix,normalMap,normalWorldGeometry,positionViewDirection,positionWorld,
   smoothstep,texture,uniform,uv,vec2,vec3,vec4} from 'three/tsl'
 
@@ -8,7 +9,8 @@ import {attribute,cameraPosition,float,mix,normalMap,normalWorldGeometry,positio
 export const trains=[
   {span:14,turn:0,weight:1,drift:1},
   {span:4.37,turn:.61,weight:.62,drift:.71},
-  {span:53,turn:-.43,weight:.85,drift:1.63}
+  {span:53,turn:-.43,weight:.85,drift:1.63},
+  {span:1.37,turn:1.13,weight:.5,drift:.48}
 ] as const
 
 export function rippleOffset(train:typeof trains[number],cx:number,cz:number,dx:number,dz:number){
@@ -56,6 +58,17 @@ function bubbles(){
   return lace
 }
 
+// Unlit decals over the sea, lit by the hour and broken into bubbles that
+// stay put in the world while the boat draws away from them.
+export function foamMaterial(settings:T.MeshBasicMaterialParameters&{map:T.Texture},torn=false){
+  const mat=new T.MeshBasicNodeMaterial(settings as T.MeshBasicNodeMaterialParameters)
+  const paint=texture(settings.map)
+  const near=texture(bubbles(),positionWorld.xz.div(1.15)).r,wide=texture(bubbles(),positionWorld.xz.div(4.3)).r
+  const net=smoothstep(.12,.72,near.mul(.62).add(wide.mul(.6)))
+  mat.colorNode=vec4(paint.rgb.mul(foamLight),torn?paint.a.mul(net.mul(.95).add(.22)).min(1):paint.a)
+  return mat
+}
+
 // Water is almost black from above and a mirror at the horizon. The body
 // colour stays in the vertices. Sky, sun and foam are resolved per pixel.
 export function seaSurface(ripples:T.Texture){
@@ -64,13 +77,13 @@ export function seaSurface(ripples:T.Texture){
   function material(){
     const mat=new T.MeshPhysicalNodeMaterial({side:T.DoubleSide,vertexColors:true,ior:1.333,roughness:.08})
     const metres=uv().mul(14)
+    const range=positionWorld.sub(cameraPosition).length()
     const slope=trains.map((train,i)=>{
       const c=Math.cos(train.turn),s=Math.sin(train.turn)
       const p=vec2(metres.x.mul(c).sub(metres.y.mul(s)),metres.x.mul(s).add(metres.y.mul(c))).div(train.span)
       const n=texture(ripples,p.add(offsets[i])).xy.mul(2).sub(1)
-      return vec2(n.x.mul(c).add(n.y.mul(s)),n.y.mul(c).sub(n.x.mul(s))).mul(train.weight)
+      return vec2(n.x.mul(c).add(n.y.mul(s)),n.y.mul(c).sub(n.x.mul(s))).mul(train.span<2?smoothstep(4,34,range).oneMinus().mul(train.weight):float(train.weight))
     }).reduce((a,b)=>vec2(a.add(b)) as typeof a)
-    const range=positionWorld.sub(cameraPosition).length()
     // Slopes smaller than a pixel become gloss: widen the reflection with
     // distance instead of letting single ripples sparkle.
     const far=smoothstep(12,900,range)
