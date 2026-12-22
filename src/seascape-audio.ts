@@ -84,14 +84,38 @@ function mix(ctx:AudioContext){
     grit.start(t,Math.random()*3,d)
     grit.onended=()=>{out.disconnect();if(strike===out)strike=undefined}
   }
+  let splashBus:GainNode|undefined
+  function splash(side:number,vault:boolean){
+    const t=ctx.currentTime,d=vault?.65:.42
+    if(!splashBus){
+      splashBus=ctx.createGain()
+      splashBus.connect(master)
+    }
+    const wave=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
+    const level=ctx.createGain(),pan=ctx.createStereoPanner()
+    pan.pan.value=Math.min(.85,Math.max(-.85,side*.18))
+    filter.type='bandpass'
+    filter.Q.value=.65
+    filter.frequency.setValueAtTime(2250,t)
+    filter.frequency.exponentialRampToValueAtTime(362,t+d)
+    level.gain.setValueAtTime(.001,t)
+    level.gain.exponentialRampToValueAtTime(vault?.44:.29,t+.032)
+    level.gain.exponentialRampToValueAtTime(.0001,t+d)
+    wave.buffer=noise
+    wave.connect(filter).connect(level).connect(pan).connect(splashBus)
+    wave.start(t,Math.random()*3,d)
+    wave.onended=()=>pan.disconnect()
+  }
   function mute(){
+    splashBus?.disconnect()
+    splashBus=undefined
     strike?.disconnect()
     strike=undefined
     master.gain.cancelScheduledValues(ctx.currentTime)
     master.gain.value=0
     last=-1
   }
-  return {play,mute,knock}
+  return {play,mute,knock,splash}
 }
 
 export class SeascapeAudio{
@@ -103,6 +127,11 @@ export class SeascapeAudio{
   knock(ground:boolean,closing:number){
     if(this.active&&this.unlocked&&this.ctx?.state==='running'&&!document.hidden)
       this.sound?.knock(ground,closing)
+  }
+
+  splash(side:number,vault:boolean){
+    if(this.active&&this.unlocked&&this.ctx?.state==='running'&&!document.hidden)
+      this.sound?.splash(side,vault)
   }
 
   async enable():Promise<boolean>{

@@ -1,42 +1,98 @@
 import * as T from 'three/webgpu'
-import {Fn,mix,output,positionViewDirection,reflectVector,smoothstep,normalView,uniform,vec3,vec4} from 'three/tsl'
+import {Fn,attribute,mix,output,positionLocal,positionWorld,positionViewDirection,
+  reflectVector,smoothstep,normalView,uniform,vec3,vec4} from 'three/tsl'
+import type {BoatId} from './fleet.ts'
 
-// A small analytic environment for the polished fittings and gelcoat. The
-// reflected hemisphere follows the final per-pixel world normal. No extra
-// camera or render target is needed, and the light follows the sky preset.
+// Project a deformed panel's actual head, tack and clew towards the deck.
+// The inverse basis is computed once per sail, not for every fragment.
+export function projectedShade(){
+  const origin=uniform(new T.Vector3()),r=uniform(new T.Vector3())
+  const s=uniform(new T.Vector3()),distance=uniform(new T.Vector3()),gain=uniform(0)
+  const u=new T.Vector3(),v=new T.Vector3(),n=new T.Vector3()
+  function update(a:T.Vector3,b:T.Vector3,c:T.Vector3,sun:T.Vector3,direct:number){
+    origin.value.copy(a)
+    u.subVectors(b,a)
+    v.subVectors(c,a)
+    n.crossVectors(u,v)
+    const den=n.dot(sun)
+    if(Math.abs(den)<.0001||sun.y<=0){gain.value=0;return}
+    gain.value=direct*T.MathUtils.smoothstep(Math.abs(den)/n.length(),.05,.14)
+    r.value.crossVectors(v,sun).multiplyScalar(1/den)
+    s.value.crossVectors(sun,u).multiplyScalar(1/den)
+    distance.value.copy(n).multiplyScalar(-1/den)
+  }
+  function shade(){
+    const q=positionWorld.sub(origin)
+    const x=q.dot(r),y=q.dot(s)
+    const edge=x.min(y).min(x.add(y).oneMinus())
+    return smoothstep(-.014,.014,edge).mul(smoothstep(.01,.10,q.dot(distance))).mul(gain)
+  }
+  return {update,shade,clear(){gain.value=0}}
+}
+
+// Feet of paired winches, mast and fittings. The darkening belongs to
+// the fixed deck batch and never moves independently of the boat.
+const feet={
+  j80:[[.779,.8,.26,.094],[0,1.036,-.65,.127],[0,.66,2.93,.109]],
+  oceanis:[[1.345,1.787,2.97,.112],[.596,1.695,.87,.112],[0,1.084,1.76,.093],[0,1.084,2.51,.093]],
+  ilca:[[0,.055,.29,.053],[0,.24,-1.22,.071],[.225,.2,1.74,.072]]
+}
+function contact(id:BoatId){
+  const p=vec3(positionLocal.x.abs(),positionLocal.y,positionLocal.z)
+  const values=feet[id].map(([x,y,z,r])=>{
+    const q=p.sub(vec3(x,y,z)).mul(vec3(1,2,1))
+    return smoothstep(.76*r*r,(r+.065)**2,q.dot(q)).oneMinus()
+  })
+  return values.reduce((a,b)=>a.max(b))
+}
+
 export function rigLight(){
   const sky=uniform(new T.Vector3()),seen=new WeakSet<T.Group>()
-  function finish(mesh:T.Mesh,base:T.MeshStandardMaterial){
+  const main=projectedShade(),jib=projectedShade()
+  function finish(mesh:T.Mesh,base:T.MeshStandardMaterial,id:BoatId,deck:boolean){
     const metal=base.metalness>=.24
-    const surface=new T.MeshStandardNodeMaterial({vertexColors:true,side:base.side,
-      roughness:base.roughness,metalness:base.metalness})
+    const surface=new T.MeshStandardNodeMaterial({vertexColors:base.vertexColors,side:base.side,
+      roughness:base.roughness,metalness:base.metalness,map:base.map,
+      color:base.color,bumpMap:base.bumpMap,bumpScale:base.bumpScale})
     surface.outputNode=Fn(()=>{
+      const occlusion=main.shade().max(jib.shade()).mul(.35)
+      const lit=output.rgb.mul(occlusion.oneMinus()).toVar()
+      if(deck)lit.mulAssign(contact(id).mul(.33).oneMinus())
+      if(!metal&&base.roughness>.42)return vec4(lit,output.a)
       const view=positionViewDirection.dot(normalView).abs().min(1)
       const edge=view.oneMinus().pow(4)
       const h=reflectVector.y
-      const horizon=smoothstep(-.085,.085,h)
+      const horizon=smoothstep(-.058,.058,h)
       const high=smoothstep(.09,.92,h)
       const upper=sky.mul(mix(vec3(1.47,1.34,1.16),vec3(.46,.65,.85),high))
       const lower=mix(vec3(.242,.24,.208),vec3(.017,.068,.082),smoothstep(-.67,-.15,h))
       const reflected=mix(lower,upper,horizon)
-      // Keep dark rubber and graphite parts dark, even when batched
-      // with steel. Their grazing highlight is deliberately narrower.
-      const sheen=metal?edge.mul(.28).add(.28):edge.mul(.16).add(.018)
-      const lit=output.rgb
-      const specular=reflected.mul(sheen).mul(lit.mul(2.4).add(.08).min(vec3(1,1,1)))
-      return vec4(lit.add(specular),output.a)
+      // Keep rubber dark without switching off the sky in shaded steel.
+      const sheen=metal?edge.mul(.29).add(.41):edge.mul(.17).add(.021)
+      const strength=metal?smoothstep(.04,.42,attribute('color','vec3').dot(vec3(.2126,.7152,.0722))).mul(.92).add(.08):
+        lit.mul(2.4).add(.08).min(vec3(1,1,1))
+      const rgb=lit.add(reflected.mul(sheen).mul(strength))
+      const peak=rgb.r.max(rgb.g).max(rgb.b).max(.0001)
+      const over=peak.sub(.72).max(0)
+      const capped=peak.min(.72).add(over.mul(.28).div(over.add(.28)))
+      return vec4(rgb.mul(capped.div(peak)),output.a)
     })()
     mesh.material=surface
     base.dispose()
   }
-  return (group:T.Group,colour:T.Color)=>{
+  function attach(group:T.Group,colour:T.Color,id:BoatId){
     sky.value.set(colour.r,colour.g,colour.b)
+    main.clear();jib.clear()
     if(seen.has(group))return
     seen.add(group)
     group.traverse((mesh:T.Object3D)=>{
       if(!(mesh instanceof T.Mesh)||!(mesh.material instanceof T.MeshStandardMaterial))return
       const mat=mesh.material
-      if(mat.vertexColors&&!mat.map&&(mat.metalness>=.24||mat.roughness<=.36))finish(mesh,mat)
+      const deck=mesh.parent===group&&mat.vertexColors&&!mat.map&&mat.metalness<.24
+      const teak=mesh.parent===group&&!mat.vertexColors&&mat.map&&mat.bumpMap===mat.map
+      if(deck||teak||mat.vertexColors&&!mat.map&&(mat.metalness>=.24||mat.roughness<=.36))
+        finish(mesh,mat,id,deck)
     })
   }
+  return {attach,main,jib}
 }

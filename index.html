@@ -120,17 +120,25 @@
   <option value="1.2">+1,2 m</option>
 </select>
 <p>Altura sobre el nivel del juego. Las zonas inundadas siguen cerradas al paso.</p>
+  <label for="fauna">Fauna en navegación libre</label>
+  <select id="fauna">
+    <option value="on">Encuentros ocasionales</option>
+    <option value="off">Sin encuentros</option>
+  </select>
+  <p>Arroaces y Gaspar · apariciones simuladas en aguas abiertas.</p>
 </div>
 <div id="image-panel" hidden>
   <h3>Primeros planos</h3>
   <div class="close-views">
+    <button id="rail-view" type="button">Mirar desde la amura de estribor</button>
     <button id="boat-view" type="button">Ver el barco de cerca</button>
     <button id="helm-view" type="button">Ver caña y escota en 3D</button>
     <button id="rig-view" type="button">Ver winche y escota</button>
   </div>
   <label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
 <label for="quality">Calidad gráfica</label>
-<select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option></select>
+<select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option><option value="3">Cine · reflejos 3D</option></select>
+<p>En Cine se dibuja la escena reflejada en el agua. Requiere más potencia gráfica.</p>
 <button id="technical" aria-controls="diagnostics" aria-expanded="false">Datos técnicos y fuentes</button>
 <div id="diagnostics" hidden>
 <p id="device"></p>

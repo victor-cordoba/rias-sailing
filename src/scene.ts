@@ -1,7 +1,10 @@
+import type {Visit} from './arroaces'
+import {bowVisitors} from './pod'
 import {rigLight} from './rig-light'
 import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
 import {rodeira} from './rodeira'
+import {waterOptics} from './water-optics'
 import {marketLight} from './market-light'
 import {coastLight} from './coast-light'
 import {sightline,type Landmark} from './landmarks'
@@ -9,6 +12,7 @@ import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
 import {makeWake} from './wake'
+import {trafficShade} from './traffic-light'
 import {buildFerry} from './ferry'
 import {boatLocker,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
@@ -34,7 +38,7 @@ export async function makeScene(){
   function quality(cap:number){pixelCap=cap;resize()}
   function resize(){
     revision++
-    renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap))
+    renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap>2?1.5:pixelCap))
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
     // Leave the starting mark and the rig in frame on portrait screens.
@@ -55,14 +59,12 @@ export async function makeScene(){
   const shore=buildCies(scene,land)
   let surf:ReturnType<typeof breakers>|undefined
   const beach=rodeira(scene,land),beachWater=new T.Color(0x26887f)
-  const harbour=buildPort(scene,land)
+  const harbour=buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
   const skyline=coastLight(land,harbour.skyline)
-  const coastColour=new T.Color(0x334845)
+  const optics=waterOptics(atlas,skyline)
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
-  const ferry=buildFerry(scene,land,portObstacles,wave,true)
-  const nearby=nearbyObstacles(portObstacles,fixedCount)
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
   const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
@@ -94,8 +96,20 @@ export async function makeScene(){
       ? (1-u-v)*pos.getY(a)+u*pos.getY(d)+v*pos.getY(b)
       : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
   }
+  // The ferry's clock immediately updates the chart and collisions.
+  // Commit visual poses and wash once, when this frame's grid is ready.
+  // A near analytic wave can diverge from a coarse triangle at 100 m.
+  let grid=false,waterX=0,waterZ=0,trafficTime=0,trafficChop=1
+  const placeFerries=buildFerry(scene,land,portObstacles,(x,z,time,chop)=>
+    (grid?surfaceY(x-waterX,z-waterZ):undefined)??wave(x,z,time,chop),true)
+  const nearby=nearbyObstacles(portObstacles,fixedCount)
+  function ferry(time:number,visual=true,chop=1,free?:boolean){
+    trafficTime=time
+    if(visual)trafficChop=chop
+    placeFerries(time,false,chop,free)
+  }
   const sea=new T.Mesh(water,new T.MeshStandardNodeMaterial({side:T.DoubleSide}))
-  const market=marketLight(sea.material)
+  sea.add(optics.target)
   scene.add(sea)
   const {ripples,detail:facets}=rippleTexture()
   sea.material.map=facets
@@ -104,9 +118,24 @@ export async function makeScene(){
   for(let i=0;i<pos.count;i++)water.attributes.uv.setXY(i,pos.getX(i)/14,-pos.getZ(i)/14)
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)
+  const shadeTraffic=trafficShade(portObstacles.slice(fixedCount),stride,pos,tint,footprint,cell)
   sea.material.vertexColors=true
+  // A separate material is necessary: a disabled uniform would still
+  // schedule the reflector pass. Standard quality renders only once.
+  const balanced=sea.material
+  const market=marketLight(balanced,optics)
+  let cinema:{mat:T.MeshStandardNodeMaterial,shade:ReturnType<typeof marketLight>}|undefined
+  function cine(){
+    if(!cinema){
+      const mat=new T.MeshStandardNodeMaterial({side:T.DoubleSide,vertexColors:true,
+        map:facets,normalMap:ripples,color:balanced.color})
+      cinema={mat,shade:marketLight(mat,optics,true)}
+    }
+    return cinema
+  }
   const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x156471),martino=new T.Color(0x299b95)
   const wake=makeWake(scene)
+  let visitors:ReturnType<typeof bowVisitors>|undefined
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
   scene.add(marker)
@@ -198,7 +227,7 @@ export async function makeScene(){
   const setBoat=boatLocker(boat),finishRig=rigLight()
   const reflectedCloth=new T.Color(0xd6d9ce)
   const panelNormal=new T.Vector3(),edge=new T.Vector3()
-  function planeOf(cloth:Cloth,direct:number){
+  function planeOf(cloth:Cloth,direct:number,shadow:typeof finishRig.main){
     const points=cloth.geometry.attributes.position
     cloth.updateWorldMatrix(true,false) // include both the boom and the heel
     const corner=(i:number)=>new T.Vector3().fromBufferAttribute(points,i).applyMatrix4(cloth.matrixWorld)
@@ -209,21 +238,23 @@ export async function makeScene(){
     // grazing angle, and only lift the opposite side of a sunlit panel.
     const light=Math.max(0,-panelNormal.dot(sun)*Math.sign(face))
     cloth.material.emissiveIntensity=.23*direct*light*Math.min(1,8*Math.abs(face))
+    shadow.update(a,b,c,sun,direct)
     return sailLight(a,b,c)
   }
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false){
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
     const level=tide.level
     wetRock(level)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
-    if(pixelCap>1)skyline.update(s.x,s.z,level)
+    const cinematic=pixelCap>2
+    sea.material=cinematic?cine().mat:balanced
     bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
     const {mainsail,foresail,tiller,group}=setBoat(s,helm,load)
-    finishRig(group,sky)
+    finishRig.attach(group,sky,s.boat)
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
@@ -248,7 +279,12 @@ export async function makeScene(){
     facets.offset.set((cx-.24*s.time)/facetSpan.x,(-cz+.61*s.time)/facetSpan.z)
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop,footprint[i]))
     pos.needsUpdate=true;water.computeVertexNormals()
-    wake(s,cx,cz,surfaceY,level)
+    grid=true
+    waterX=cx;waterZ=cz
+    placeFerries(trafficTime,true,trafficChop)
+    wake(s,cx,cz,surfaceY,level,boat)
+    if(visit&&!visitors)visitors=bowVisitors(scene)
+    visitors?.(s,visit,cx,cz,surfaceY)
     if(beach.mesh.visible)beach.update(level)
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
@@ -259,7 +295,7 @@ export async function makeScene(){
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
-    const zoom=magnified?3:inspect?.79:1
+    const zoom=magnified?3:inspect?.79:railView?.85:1
     if(camera.near!==near||camera.zoom!==zoom){
       camera.near=near
       camera.zoom=zoom
@@ -321,6 +357,13 @@ export async function makeScene(){
       const reach=radius*Math.cos(elevation),y=boat.position.y+(dinghy?.64:cruiser?1.91:1.22)
       camera.position.set(s.x-reach*Math.sin(angle),y+radius*Math.sin(elevation),s.z+reach*Math.cos(angle))
       camera.lookAt(s.x,y,s.z)
+    }else if(railView){
+      // Standing watch on the starboard side deck. The horizon stays
+      // level and the player can still look around or handle the tiller.
+      const fore=dinghy?-.97:-.05
+      const rail=dinghy?.65:cruiser?1.49:1.09
+      camera.position.set(s.x+dx*fore-dz*rail,eyeY+boat.position.y,s.z+dz*fore+dx*rail)
+      camera.lookAt(camera.position.x+Math.sin(view)*10,eyeY+level-.55,camera.position.z-Math.cos(view)*10)
     }else if(onboard){
       // Rotate the view around the helmsman's eyes, never around the boat.
       camera.position.set(s.x-seat*dx-side*dz,eyeY+boat.position.y,s.z-seat*dz+side*dx)
@@ -339,14 +382,16 @@ export async function makeScene(){
     const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
-    const mainLight=pixelCap>1?planeOf(mainsail,direct):undefined
-    const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct):undefined
+    const mainLight=pixelCap>1?planeOf(mainsail,direct,finishRig.main):undefined
+    const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
     if(pixelCap<=1){
       mainsail.material.emissiveIntensity=0
       if(foresail)foresail.material.emissiveIntensity=0
     }
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
-    market(s.x,s.z,sun,direct,pixelCap>1)
+    if(scene.fog instanceof T.FogExp2)optics.update(camera,s.x,s.z,level,scene.fog,pixelCap)
+    const shadeMarket=cinematic?cine().shade:market
+    shadeMarket(s.x,s.z,sun,direct,pixelCap>1)
     const whitecaps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.16):0
     const threshold=.186+.06*Math.max(0,Math.min(2.1,s.chop)-1)
     for(let i=0;i<pos.count;i++){
@@ -365,10 +410,6 @@ export async function makeScene(){
       if(beach.mesh.visible){
         const wash=beach.wash(x+s.x,z+s.z)
         if(wash)color.lerp(beachWater,wash*.64)
-      }
-      if(pixelCap>1&&fresnel>.08){
-        const cover=skyline.cover(eye,x,z)
-        if(cover)color.lerp(coastColour,.78*cover*(fresnel-.08))
       }
       if(whitecaps>0&&footprint[i]<1.6){
         // Backlit crests scatter green before the short white break.
@@ -390,7 +431,7 @@ export async function makeScene(){
         const wx=x+s.x,wz=z+s.z,wy=pos.getY(i)
         const shade=Math.max(mainLight(wx,wy,wz,sun),jibLight?.(wx,wy,wz,sun)??0)
         if(shade)color.multiplyScalar(1-.37*direct*shade)
-        if(eye.y>0&&fresnel>.04){
+        if(!cinematic&&boat.visible&&eye.y>0&&fresnel>.04){
           const cloth=Math.max(mainLight(wx,wy,wz,eye),jibLight?.(wx,wy,wz,eye)??0)
           if(cloth)color.lerp(reflectedCloth,.68*fresnel*cloth)
         }
@@ -401,6 +442,7 @@ export async function makeScene(){
       }
       tint.setXYZ(i,color.r,color.g,color.b)
     }
+    shadeTraffic(cx,cz)
     tint.needsUpdate=true
     bg.position.copy(camera.position)
     // Our own RAF (and QA's manual draws) may make multiple renders

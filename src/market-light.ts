@@ -1,18 +1,23 @@
 import * as T from 'three/webgpu'
-import {Fn,If,transformedNormalView,output,positionViewDirection,positionWorld,reflectVector,
+import type {waterOptics} from './water-optics'
+import {Fn,If,normalView,output,positionViewDirection,positionWorld,reflectVector,
   mix,smoothstep,uniform,vec3,vec4} from 'three/tsl'
 import {landing,market,marketSun,marketSideSun,shed} from './cangas.ts'
 
 // Local, analytic light transport for the quay and market buildings.
 // The solar ray and the reflected view ray meet the same vertical planes.
 // This only affects shading, never water elevation or collision geometry.
-export function marketLight(material:T.MeshStandardNodeMaterial){
+export function marketLight(material:T.MeshStandardNodeMaterial,optics?:ReturnType<typeof waterOptics>,cinematic=false){
   const strength=uniform(0),solar=uniform(new T.Vector3())
   const sideSun=uniform(new T.Vector3())
   const ca=Math.cos(market.angle),sa=Math.sin(market.angle)
   const front=shed.centre+shed.width*.5
   material.outputNode=Fn(()=>{
     const rgb=output.rgb.toVar()
+    if(optics){
+      const light=optics.sample(cinematic).toVar()
+      rgb.assign(mix(rgb,light.rgb,light.a))
+    }
     If(strength.greaterThan(0),()=>{
       const east=positionWorld.x.sub(market.x),south=positionWorld.z.sub(market.z)
       const u=east.mul(ca).sub(south.mul(sa)),v=east.mul(sa).add(south.mul(ca))
@@ -44,6 +49,7 @@ export function marketLight(material:T.MeshStandardNodeMaterial){
       const shade=frontShade.max(sideShade).mul(zone)
       rgb.assign(mix(rgb,rgb.mul(.68).min(vec3(.052,.096,.124)),shade))
 
+      if(cinematic)return
       // Use the perturbed normal of the water, including the small ripples.
       const ray=reflectVector
       const toward=ray.z.mul(sa).sub(ray.x.mul(ca))
@@ -87,7 +93,7 @@ export function marketLight(material:T.MeshStandardNodeMaterial){
       const endColour=mix(vec3(.24,.28,.275),vec3(.048,.073,.087),glazed)
       const stone=quay.mask.mul(facing).max(lateral.mul(facingEnd))
       const reflection=mix(mix(facade,endColour,gable),vec3(.054,.066,.061),stone)
-      const fresnel=transformedNormalView.dot(positionViewDirection).abs().min(1).oneMinus().pow(5).mul(.98).add(.02)
+      const fresnel=normalView.dot(positionViewDirection).abs().min(1).oneMinus().pow(5).mul(.98).add(.02)
       const visible=stone.max(facadeMask.mul(facing)).max(gable).mul(smoothstep(0,.007,ray.y))
       const amount=visible.mul(zone).mul(fresnel).mul(.79)
       rgb.assign(mix(rgb,reflection,amount))

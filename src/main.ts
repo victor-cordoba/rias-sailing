@@ -15,6 +15,7 @@ import {pushOff,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
+import {watches,previewVisit,leap,type Visit} from './arroaces'
 import {SeascapeAudio} from './seascape-audio'
 import {backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
 
@@ -50,6 +51,19 @@ import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   const {renderer,draw,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const watch=watches(land,obstacles),fauna=get('fauna')
+  let visit:Visit|undefined
+  const search=new URLSearchParams(location.search)
+  const guest=!search.has('vista')?previewVisit(search.get('avistamiento')):undefined
+  try{if(localStorage.getItem('ria-fauna')==='off'&&!guest)fauna.value='off'}catch{}
+  fauna.onchange=()=>{
+    try{localStorage.setItem('ria-fauna',fauna.value)}catch{}
+    if(fauna.value==='off'){
+      watch.reset()
+      visit=undefined
+      lastUi=-500
+    }
+  }
   const updateChart=installChart(land,obstacles,photos)
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
@@ -115,9 +129,9 @@ async function launch(){
   }
   marks.onchange=focusReference
   canvas.addEventListener('freeview',()=>{marks.value='';obstruction.hidden=true})
-  let magnified=false,inspecting=false,closeUp=false,rigView=false
+  let magnified=false,inspecting=false,closeUp=false,rigView=false,railView=false
   function magnify(value:boolean){
-    if(value&&(inspecting||closeUp))inspection(false)
+    if(value&&(inspecting||closeUp||railView))inspection(false)
     if(value){
       marks.replaceChildren(freeLook)
       for(const {label,items} of sightGroups(s)){
@@ -172,6 +186,10 @@ async function launch(){
     change(light)
   }
   get('quality').onchange=()=>quality(+get('quality').value)
+  if(search.get('calidad')==='cine'){
+    get('quality').value='3'
+    quality(3)
+  }
   get('tide').onchange=()=>{
     tide.set(+get('tide').value)
     lastSight=lastUi=-500
@@ -344,7 +362,8 @@ async function launch(){
     get('pause').textContent=paused?'Seguir':'Pausa'
   }
   function inspection(open:boolean){
-    closeUp=rigView=false
+    closeUp=rigView=railView=false
+    get('rail-view').textContent='Mirar desde la amura de estribor'
     get('rig-view').textContent=fittingTitle()
     get('boat-view').textContent='Ver el barco de cerca'
     inspecting=open
@@ -362,6 +381,16 @@ async function launch(){
     orient()
     document.querySelector('details')!.open=false
   }
+  function showRail(open:boolean){
+    magnify(false)
+    onboard=true
+    inspection(false)
+    railView=open
+    if(open)get('rail-view').textContent='Volver a la bañera'
+    orient()
+    settings.open=false
+  }
+  get('rail-view').onclick=()=>showRail(!railView)
   function showBoat(open:boolean,fitting=false){
     magnify(false)
     onboard=false
@@ -430,12 +459,16 @@ async function launch(){
     lastUi=-500
     Object.assign(s,start(cruise&&!guided?preferred:'j80'))
     const site=starts[place.selectedIndex]
+    const showGuest=guest&&cruise&&!guided&&site===starts[5]&&fauna.value==='on'
+    watch.reset(showGuest?guest:undefined)
+    visit=undefined
     ferry(cruise?0:-1,true,1,cruise&&!guided)
     if(cruise){
       s.x=site.x;s.z=site.z
       if(contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)
     }
-    orient(guided?14:cruise?site.look-s.heading+12:0)
+    if(showGuest)showRail(true)
+    else orient(guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue
     guide=guided?createGuide(guided):undefined
     boatDetails()
@@ -466,7 +499,7 @@ async function launch(){
     release()
     helmView(inspecting,steer)
     if(arrived)clearArrival()
-    if(!inspecting&&!closeUp)changeHullView(s.boat,id,onboard)
+    if(!inspecting&&!closeUp&&!railView)changeHullView(s.boat,id,onboard)
     preferred=s.boat=id
     s.leeway=s.aback=s.jibBack=0
     boatDetails()
@@ -536,6 +569,7 @@ async function launch(){
   const key=new URLSearchParams(location.search).get('vista')
   const view=openingView(key)
   if(view)place.selectedIndex=view.place
+  else if(guest)place.selectedIndex=5
   reset('ria')
   if(view||key==='barco'||key==='aparejo'){
     paused=true
@@ -637,15 +671,22 @@ async function launch(){
         break
       }
       if(!cruise)mission.update(s,c)
+      visit=watch.update(s,cruise&&!guide&&!arrived&&fauna.value==='on')
+      if(visit&&audible&&+volume.value>0){
+        for(let i=0;i<visit.count;i++){
+          const jump=leap(s,visit,i)
+          if(jump.down>=0&&jump.down<1/60)audio.splash(jump.side,jump.cross)
+        }
+      }
       elapsed-=1/60
     }
     const {score}=mission
     const buoy=!cruise&&score.mode==='buoy'
-    const key=paused?JSON.stringify([viewState(),s,c,onboard,buoy,magnified,closeUp,rigView]):''
+    const key=paused?JSON.stringify([viewState(),s,c,onboard,buoy,magnified,closeUp,rigView,visit,railView]):''
     if(!paused||key!==still){
       tide.setWind(s.chopFrom)
       if(cruise)ferry(s.time,true,s.chop)
-      sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView)
+      sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView)
       still=key
       frames++
     }
@@ -711,6 +752,10 @@ async function launch(){
             label=(tip.sheet<c.sheet?'Cazar':'Amollar')+' a '+tip.sheet+'°'
           }
         }
+      }
+      if(visit&&!alert&&s.time-visit.start<4.8){
+        alert=visit.kind==='gaspar'?'¡Ha aparecido el delfín Gaspar!':'¡Arroaces a proa!'
+        hint=visit.play?'Atento a la proa':visit.kind==='gaspar'?'Viene a jugar':'Nadan a ambas bandas'
       }
       recover.hidden=!action||paused
       recover.dataset.action=action
