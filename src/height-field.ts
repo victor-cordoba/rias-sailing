@@ -1,3 +1,4 @@
+import {straitSurface} from './simon-site.ts'
 import {guixarHeight} from './guixar.ts'
 import {dikeHeight,bend,marketHeight} from './cangas.ts'
 import {armHeight,promenadeHeight} from './harbour-arms.ts'
@@ -33,6 +34,11 @@ async function decode(encoded:string) {
     surface[i]=-Math.max(2,land[i-width]||0,land[i+width]||0,
       i%width?land[i-1]:0,(i+1)%width?land[i+1]:0)
   }
+  return grid(x0,z0,step,width,rows,land,surface,peak)
+}
+
+function grid(x0:number,z0:number,step:number,width:number,rows:number,
+  land:Float32Array,surface:Float32Array,peak:number,interpolated=false){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
   function sample(x:number,z:number){
@@ -42,14 +48,31 @@ async function decode(encoded:string) {
     return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
       : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
   }
-  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak}
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,interpolated}
 }
 
 export type Grid=Awaited<ReturnType<typeof decode>>
 
+// Subdivide only the island tile. The new triangle vertices interpolate
+// the original 32 m faces, with one explicit correction at the bridge.
+function islandGrid(base:Grid){
+  const x0=7936,z0=-7456,step=8,width=57,rows=81
+  const land=new Float32Array(width*rows),surface=new Float32Array(width*rows)
+  let peak=0
+  for(let j=0;j<rows;j++)for(let i=0;i<width;i++){
+    const k=j*width+i,x=x0+i*step,z=z0+j*step
+    const original=base.sample(x,z)
+    land[k]=Math.max(0,original)
+    surface[k]=straitSurface(x,z,original)
+    peak=Math.max(peak,land[k])
+  }
+  return grid(x0,z0,step,width,rows,land,surface,peak,true)
+}
+
 export async function coastField(encoded:string,detail:string){
   const [base,...patches]=await Promise.all([encoded,...detail.trim().split(/\s+/)].map(decode))
   if(base.step!==32)throw Error('Paso de la ría inválido')
+  if(base.contains(7936,-7456)&&base.contains(8384,-6816))patches.push(islandGrid(base))
   // Every fine grid is wholly contained in one 4096 m tile. Index
   // once when validating, including samples on the south/east boundary.
   const stride=1+Math.floor((base.east-base.x0)/4096)

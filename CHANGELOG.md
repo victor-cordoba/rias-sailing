@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- Nueva salida **Illas de San Simón**. Las dos islas se distinguen desde la ensenada. El puente de tres arcos, el lazareto y San Antón tienen referencias en los prismáticos. El paso bajo el puente está cerrado para los veleros.
+
 - Los winches del J/80 y del Oceanis tienen alojamiento de ocho puntas, brazo con soporte y tornillería. La funda de los cabos conserva su trenzado al pasar por las poleas.
 - La caña laminada del J/80 comparte su curva con el agarre del patrón. Las velas se reflejan en el acero y en las cinco lunas de la cabina según la amura. [Estudios de cubierta en rama](docs/revisiones/herrajes/).
 

@@ -83,3 +83,7 @@ La revisión incluye las dos rutas a Baiona, los cinco módulos del relevo y la 
 ### Reconocimiento desde el agua
 
 Las dos [vistas de la primera línea](docs/revisiones/fachadas/) se incorporan al control de las salidas. En cada sector nuevo contrastar los bajos y las plantas desde cubierta, además de la posición en ortofoto. Aún se requieren comparaciones con fotografía lateral y comprobación en pantalla a la luz de mañana y de tarde.
+
+### A00.7 · Interior de la ensenada
+
+La [primera lectura de San Simón y San Antón](docs/revisiones/san-simon/) añade el paso cerrado y el desembarco. Falta comparar con el perfil desde Cesantes, ensayar la navegación alrededor de las islas y empalmar la costa hacia Redondela y Arcade con la misma máscara y la misma carta.

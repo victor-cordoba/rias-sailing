@@ -213,7 +213,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     surface.vertexColors=true
   }
   if(!lake){
-    // Carry the selected tide into the three mainland patches. Feather the
+    // Carry the selected tide into the local patches. Feather the
     // wet sheen at LOD joins. The sand of Rodeira has its own moving wash.
     const edge=new Float32Array(p.surface.length)
     for(let j=0,k=0;j<p.rows;j++)for(let i=0;i<p.width;i++,k++){
@@ -231,7 +231,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     surface.roughnessNode=wet.mul(.48).oneMinus()
   }
   const mesh=new T.Mesh(g,surface)
-  mesh.name='MDT05 · '+p.x0+' '+p.z0+' · 8 m'
+  mesh.name=p.interpolated?'San Simón · interpolación de 32 m y canal recreado':'MDT05 · '+p.x0+' '+p.z0+' · 8 m'
   return mesh
 }
 

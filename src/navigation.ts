@@ -1,3 +1,4 @@
+import {islesWatch} from './simon-site.ts'
 import {overlap,shapeOf,type Overlap,type WaterShape} from './hull-contact.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {defaults,rad,signed,start,type State} from './sim.ts'
@@ -13,7 +14,8 @@ export function pylon(side:-1|1){
   const angle=rande.bearing*rad
   return {x:rande.x+side*halfSpan*Math.sin(angle),z:rande.z-side*halfSpan*Math.cos(angle)}
 }
-export const starts=[
+type Departure={name:string,x:number,z:number,look:number,course?:number}
+export const starts:Departure[]=[
   {name:'Vigo · Náutico',x:150,z:-60,look:151},
   {name:'Cangas',x:-4544,z:-1450,look:352},
   {name:'Puente de Rande',x:4953,z:-5000,look:95},
@@ -32,7 +34,8 @@ export const starts=[
   {name:'Baiona · Monterreal',x:-9568,z:12812,look:236},
   {name:'Baiona · La Pinta',x:-9524,z:13634,look:238,course:67},
   {name:'Monteferro',x:-9880,z:11360,look:20},
-  {name:'Guixar · Terminal',x:1164,z:-262,look:70,course:299}
+  {name:'Guixar · Terminal',x:1164,z:-262,look:70,course:299},
+  islesWatch
 ]
 
 export function departureState(boat:BoatId,site:typeof starts[number]){

@@ -55,7 +55,10 @@ const views=new Map([
   ['monteferro',['Monteferro','Monteferro']],
   ['guixar',['Guixar · Terminal','Guixar']],
   ['avenidas',['Marina · Vigo','As Avenidas · Vigo']],
-  ['paseo-cangas',['Cangas','Paseo de Cangas']]
+  ['paseo-cangas',['Cangas','Paseo de Cangas']],
+  ['san-simon',['Illas de San Simón','Ponte de San Simón']],
+  ['lazareto',['Illas de San Simón','San Simón · Lazareto']],
+  ['san-anton',['Illas de San Simón','Illa de San Antón']]
 ])
 export function openingView(key:string|null){
   const pair=key&&views.get(key)

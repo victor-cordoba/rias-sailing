@@ -24,6 +24,8 @@ import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
+import {crossing as footbridge,islesWatch} from '../../src/simon-site.ts'
+import {footprints,departureProblem} from '../../src/chart-travel.ts'
 
 const data=await readFile(new URL('../../src/vigo.b64',import.meta.url),'utf8')
 const sectors=await readFile(new URL('../../src/harbours.b64',import.meta.url),'utf8')
@@ -158,6 +160,34 @@ for(const block of slips)for(let i=0;i<block.count;i++){
 harbour.update(150,-60,false)
 assert.ok(!pinta.visible&&slips.every(m=>!m.visible))
 const portCount=portObstacles.length
+
+// Check the two footprints before loading any decorative island batches.
+{
+  const islands=portObstacles.filter(p=>Math.hypot(p.x-footbridge.x,p.z-footbridge.z)<250)
+  const sites=Array.from(footprints(islands))
+  assert.equal(sites.length,2)
+  assert.ok(sites.every(p=>p.polygon))
+  for(const id of Object.keys(fleet)){
+    assert.equal(departureProblem(islesWatch,id,height,1.2,portObstacles),'')
+    for(const p of sites){
+      assert.equal(contact({...start(id),x:p.x,z:p.z},height,portObstacles),'Colisión')
+      for(const level of [0,1.2])assert.ok(departureProblem(p,id,height,level,portObstacles))
+    }
+  }
+  const arcade=()=>scene.getObjectByName('Puerto · arcade')
+  assert.ok(!arcade())
+  harbour.update(islesWatch.x,islesWatch.z,false,1.2)
+  const original=arcade()
+  assert.ok(original?.visible&&original.count===1)
+  const batches=original.parent.children.length
+  harbour.update(150,-60,true)
+  assert.ok(!original.visible)
+  harbour.update(islesWatch.x,islesWatch.z,true)
+  assert.ok(arcade()===original&&original.visible)
+  assert.equal(original.parent.children.length,batches)
+  assert.equal(portObstacles.length,portCount)
+  harbour.update(150,-60,false)
+}
 for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
   assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en la defensa del Lago')
@@ -359,7 +389,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   // A clear spawn alone missed the collision 29 s after casting off at Vigo.
   // Exercise the live hull, wind, leeway and both ferries, without steering.
   const scan=nearbyObstacles(all,portObstacles.length)
-  for(const site of [starts[0],starts[11],starts[12]])for(const id of Object.keys(fleet))for(const auto of [false,true]){
+  for(const site of [starts[0],starts[11],starts[12],islesWatch])for(const id of Object.keys(fleet))for(const auto of [false,true]){
     const s=departureState(id,site),input=defaults()
     const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
     move(0,true,1,true)
@@ -374,7 +404,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
     if(site===starts[11])assert.ok(s.x>410&&s.z<68,'Fuera de la bocana en '+label)
   }
   move(0,true,1,true)
-  console.log('Vigo · 18 salidas sin timón durante 120 s con tráfico')
+  console.log('Vigo e Illas de San Simón · 24 salidas sin timón durante 120 s con tráfico')
   const calls=[{x:132,z:65},{x:-4447,z:-1817}]
   const closest=calls.map(()=>Infinity)
   const last=dynamic.map(({x,z})=>({x,z}))

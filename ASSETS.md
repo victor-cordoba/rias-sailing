@@ -230,3 +230,7 @@ Tres texturas propias [generadas al cargar](src/frontage.ts) con mampostería, h
 ### Funda de cabos, winches y caña
 
 Modelado paramétrico propio. [Braid](src/braid.ts) genera dos texturas de 128 × 128. La de color ocupa 64 KiB y la de relieve monocanal 16 KiB, antes de mipmaps. Los ramales comparten el origen de las texturas y solo varía la transformación cuando cambia el número de repeticiones. La [caña](src/j80-tiller.ts) reutiliza la veta procedural de madera. [El cabezal](src/winch-head.ts) se añade al conjunto metálico de cada cubierta. Las dimensiones y las especies de madera son decisiones de representación. No se ha empleado un modelo de fabricante ni se acredita la homologación del aparejo.
+
+## Illas de San Simón
+
+[Puente de tres arcos](src/simon-bridge.ts), [pabellones, jardines y muelle](src/simon.ts) creados con geometría propia y materiales compartidos con los puertos. Ubicación aproximada a partir de [PNOA y relieve ya documentados](GEODATA.md). La decoración y el volumen de los edificios son interpretaciones. Las [comparativas](docs/revisiones/san-simon/) incluyen color del mosaico derivado de PNOA, IGN y Xunta, CC BY 4.0. No se han añadido modelos de terceros.

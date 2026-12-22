@@ -358,3 +358,7 @@ node scripts/chart-departure.mjs
 ### Maniobra y reflejos del aparejo
 
 Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego con `node scripts/closeups.mjs winche gobierno` y `WEBGPU=1 node scripts/closeups.mjs winche gobierno`. Son vistas opcionales, fuera de la batería por defecto. Comprobar en el J/80 y el Oceanis la transición del hilo claro al pasar de la polea a la primera vuelta, las sombras y el asiento del brazo fijo. Virar y observar el reflejo sobre los tambores y escotillas. Cambiar a ILCA para comprobar que el foque ausente no se refleja. En el J/80 girar de tope a tope y comprobar la mano. Repetir en móvil en vertical, tableta y escritorio con las tres calidades. Pendientes la revisión de navegador del lote y la comparación con herrajes fotografiados a bordo.
+
+## Illas de San Simón
+
+[Comparar ambas orillas, los tres arcos y el desembarco](docs/revisiones/san-simon/). Las vistas con 393 × 852, 1194 × 834 y 1440 × 900 son proyecciones de CPU. Se ha corregido la unión del desembarco con el primer pabellón y la falta de sotobosque. Repetir en WebGL 2, WebGPU y Safari la llegada desde Rande y desde el este, la vista en los tres niveles de agua y la vuelta al Náutico. Verificar posición de rótulos, paso cerrado bajo las bóvedas y ausencia de oclusión del puente por el relieve. Faltan fotos laterales tomadas en la ría.

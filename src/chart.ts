@@ -18,6 +18,7 @@ type Height = (x:number,z:number)=>number
 const mile=1852
 import {geographicPoint} from './terrain'
 import {starts,type Obstacle} from './navigation'
+import {sanAnton,sanSimon,islesWatch} from './simon-site'
 import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
 const east=(x:number)=>geographicPoint(x,0).lon
@@ -301,10 +302,15 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
 
     ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
     if(zoom>=0||ref){
-      const towns=starts.filter((p,i)=>zoom>=2||zoom>=0&&(i<5||p.name==='Monteferro'||p.name==='Baiona · Monterreal')).map(p=>{
+      // The new departure is in the water, 320 m west of the islands.
+      // Anchor names to the actual land on the detailed chart instead.
+      const caption=(p:Point,name:string)=>({x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12})
+      const towns=starts.filter((p,i)=>p!==islesWatch&&
+        (zoom>=2||zoom>=0&&(i<5||p.name==='Monteferro'||p.name==='Baiona · Monterreal'))).map(p=>{
         const name=zoom>=2&&p.name==='Cíes · Rodas'?'Rodas':localName(p.name)
-        return {x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12}
+        return caption(p,zoom>=2&&name==='San Simón'?'Ensenada de San Simón':name)
       })
+      if(zoom>=2)towns.unshift(caption(sanSimon,'San Simón'),caption(sanAnton,'San Antón'))
       if(ref)towns.unshift({name:ref.name,x:X(ref.x),y:Y(ref.z),width:ctx.measureText(ref.name).width+14})
       for(const {cx,cy,width,name} of placeNames(w,h,towns,blocked)){
         ctx.fillStyle=name===ref?.name?'#714215f5':'#0c3849e6';ctx.fillRect(cx-width/2,cy-9,width,18)
