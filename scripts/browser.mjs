@@ -488,6 +488,49 @@ async function check(width, height, built = false, extra = false) {
     await ui('buoy').click()
     await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Mejor'))
     assert.deepEqual(errors, [])
+    if(!extra&&(width===1194||width===874||width===1440)){
+      // Cold link, independent of the preceding exercise. The default
+      // start without a query is exercised at the beginning of this run.
+      // Hold the entry module for one screenshot of the real HTML and CSS.
+      // This also covers a slow first visit without racing scene startup.
+      const gate=Promise.withResolvers()
+      await page.route('**/assets/*.js',async route=>{
+        await gate.promise
+        await route.continue()
+      },{times:1})
+      try{
+        await page.goto('http://127.0.0.1:4173/?vista=lonja',{waitUntil:'commit'})
+        await page.waitForFunction(()=>{
+          const status=document.getElementById('status')
+          return status&&getComputedStyle(status).position==='fixed'
+        })
+        assert.equal(await ui('status').textContent(),'Descargando fardos…')
+        assert.equal(await ui('status').isVisible(),true)
+        await page.screenshot({path:'mar-dist-'+width+'x'+height+'-arranque.png'})
+      }finally{gate.resolve()}
+      await page.waitForFunction(()=>document.querySelector('#bearing')?.dataset.target==='6'&&
+        document.querySelector('#perf')?.dataset.maps?.includes('4-3.webp'))
+      assert.equal(await ui('status').textContent(),'')
+      assert.equal(await ui('place').inputValue(),'1')
+      assert.equal(await ui('pause').textContent(),'Seguir')
+      assert.equal(await ui('scenic').getAttribute('aria-label'),'Mostrar mandos')
+      const press=id=>width<1400?ui(id).tap():ui(id).click()
+      const snap=part=>page.screenshot({path:'mar-dist-'+width+'x'+height+'-lonja-'+part+'.png'})
+      await snap('vista')
+      await press('scenic')
+      assert.match(await ui('bearing').textContent(),/0,13 M/)
+      assert.equal(await ui('landmark').inputValue(),'6')
+      assert.equal(await ui('arc').isVisible(),true)
+      await snap('alcance')
+      await ui('landmark').selectOption('')
+      await page.waitForFunction(()=>document.getElementById('bearing').dataset.target==='')
+      assert.doesNotMatch(await ui('bearing').textContent(),/ M/)
+      await press('glass')
+      await press('pause')
+      assert.equal(await ui('pause').textContent(),'Pausa')
+      assert.deepEqual(errors,[])
+      console.log('Enlace de Cangas en dist',width,height,'· referencia, distancia, mirada libre y vuelta al timón OK')
+    }
     console.log(label, backend, 'OK')
   } catch (error) {
     console.error(label, errors, await ui('status').textContent())

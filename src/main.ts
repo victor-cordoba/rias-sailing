@@ -1,4 +1,5 @@
 import './instruments.css'
+import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
 import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
@@ -42,18 +43,29 @@ async function launch(){
   const updateChart=installChart(land,obstacles,photos)
   const glass=get('glass'),lensBearing=get('bearing')
   const marks=document.querySelector<HTMLSelectElement>('#landmark')!
-  for(const [i,p] of landmarks.entries())marks.add(new Option(p.name,String(i)))
+  const freeLook=marks.options[0]
   const obstruction=get('behind-land')
   let lastSight=-500
-  marks.onchange=()=>{
+  function focusReference(){
     obstruction.hidden=true
     lastSight=-500
     aim(marks.value===''?undefined:landmarks[+marks.value])
   }
+  marks.onchange=focusReference
   canvas.addEventListener('freeview',()=>{marks.value='';obstruction.hidden=true})
   let magnified=false,inspecting=false
   function magnify(value:boolean){
     if(value&&inspecting)inspection(false)
+    if(value){
+      marks.replaceChildren(freeLook)
+      for(const {label,items} of sightGroups(s)){
+        if(!items.length)continue
+        const group=document.createElement('optgroup')
+        group.label=label
+        for(const {target,id} of items)group.append(new Option(target.name,String(id)))
+        marks.append(group)
+      }
+    }
     marks.value=''
     obstruction.hidden=true
     aim()
@@ -299,7 +311,17 @@ async function launch(){
   place.onchange=()=>reset('ria')
   get('buoy').onclick=()=>reset('buoy')
   get('tack').onclick=()=>reset('tack')
+  const view=openingView(new URLSearchParams(location.search).get('vista'))
+  if(view)place.selectedIndex=view.place
   reset('ria')
+  if(view){
+    paused=true
+    pauseTools()
+    magnify(true)
+    marks.value=String(view.mark)
+    focusReference()
+    showLandscape(true)
+  }
   let sampleStart=performance.now(),frames=0
   function frame(now:number){
     frames++
@@ -361,7 +383,8 @@ async function launch(){
       if(guide)get('tiller').value=String(Math.round(c.tiller*100))
       if(auto()){get('sheet').value=String(c.sheet);sync()}
       if(magnified){
-        lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
+        const range=marks.value===''?'':'\n'+lengthNM(visualFix(s,landmarks[+marks.value]).range)
+        lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'+range
         lensBearing.dataset.target=marks.value
       }
       const tip=coach(s,c)

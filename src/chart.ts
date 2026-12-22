@@ -1,5 +1,5 @@
 import {fingers,pinchView,photoRect,type Photo} from './chart-view'
-import {sightFrame,visualFix} from './chart-sight'
+import {sightFrame,visualFix,lengthNM} from './chart-sight'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {localName,locationCard} from './location'
@@ -17,7 +17,6 @@ import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
 const east=(x:number)=>geographicPoint(x,0).lon
 const bearing=(a:number)=>String(wrap(Math.round(a))).padStart(3,'0')+'°'
-const lengthNM=(d:number)=>(d/mile).toFixed(2).replace('.',',')+' M'
 
 // Cache only the static terrain. Unknown cells are hatched, never navigable water.
 function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[],level:number){

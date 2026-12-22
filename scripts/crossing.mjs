@@ -54,6 +54,8 @@ try{
   assert.equal(await ui('pause').textContent(),'Seguir')
   await shot('cangas')
   await ui('glass').tap()
+  const nearby=await ui('landmark').locator('optgroup').first().locator('option').evaluateAll(nodes=>nodes.map(n=>n.value))
+  assert.deepEqual(nearby,['5','6','30','7'])
   await reference('5','dique',333,349)
   const optics=await ui('optics').boundingBox()
   assert.ok(optics.y>414*.60&&optics.x>736*.25&&optics.x+optics.width<736*.75)
@@ -62,6 +64,7 @@ try{
   // The changing angle of the light and the tide must not restart the
   // crossing or release the binoculars. Keep the waterline unobstructed.
   const bearing=await ui('bearing').textContent()
+  assert.match(bearing,/0,13 M/)
   const water={}
   for(const [name,light,quality,tide] of [
     ['tarde','afternoon','1.5','0'],['ahorro','afternoon','1','0'],
