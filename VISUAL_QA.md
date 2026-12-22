@@ -326,3 +326,7 @@ Al norte de Vigo, buscar el velero rojo o el azul. Con el tiempo en pausa invert
 ## Altavoz
 
 Escuchar [la muestra](docs/revisiones/sonido/). En Safari probar altavoz y auriculares, bloqueo y llamada, campanadas con la partida pausada, animación de la señal tras el control de volumen, entrada en Fariña y cambio de vehículo. Comprobar que silenciar y volver a vela no deja un segundo motor activo. El guion táctil comprueba muestras en las dos vistas.
+
+## Mayor abierta
+
+En el J/80, amollar a tope, arrumbar a ambos largos y cambiar de banda con viento flojo y fuerte. Vigilar el borde de la cruceta y el tramo inferior del obenque desde el patrón y desde popa. Las [holguras automáticas](tests/j80-shrouds.test.mjs) complementan esta prueba. El texto del controlador es «Tensión» y el porcentaje sigue siendo una estimación.

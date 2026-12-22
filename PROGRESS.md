@@ -191,3 +191,7 @@ Ya se ajustan mayor, foque y botavara del tráfico a su viento aparente. Los dos
 ### Salida de audio de navegador
 
 Un contexto de Web Audio compartido, desbloqueo al tocar, sesión de reproducción si está disponible, campanas de prueba, analizador y ralentí de Fariña Express. [Mezcla de comprobación](docs/revisiones/sonido/) a 44,1 y 48 kHz en V8. Se detectó sonido residual en las pausas, se desconectó la salida de cada mezcla y se repitió el ensayo con silencio efectivo. Faltan comprobación física en Safari, visibilidad, bloqueo de pantalla y rutas Bluetooth.
+
+### Mayor y obenques del J/80
+
+Se ha separado el recorrido de la escota del giro disponible de la botavara. El paño, la flexión de la jarcia, el empuje y la asistencia comparten un límite al amollar. Después de ajustar el efecto de la baluma pasaron en V8 los ensayos de trimado, jarcia y regata y el circuito geográfico completo hasta el Freu. Falta contrastar la vista en Safari. Se registraron además los pedidos de regata, cantil, varada, identidad, carta y fauna en [el plan](docs/PLAN-DE-ACCION.md).

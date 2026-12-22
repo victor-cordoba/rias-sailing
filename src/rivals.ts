@@ -1,3 +1,4 @@
+import {j80Rig,j80Boom,supportJ80,rigSide} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
 import {makeWake} from './wake.ts'
 import {shapeCloth} from './cloth-shape.ts'
@@ -21,14 +22,16 @@ function fittings(){
   rig.rod([0,.65,-.65],[0,10,-.65],.065,steel)
   rig.rod([0,.85,-3.84],[0,8.2,-.65],.008,steel)
   rig.rod([0,.70,3.57],[0,9.9,-.65],.008,steel)
-  rig.rod([-1,4.35,-.65],[1,4.35,-.65],.026,steel)
   rig.rod([0,.79,-3.6],[0,.79,-4.21],.055,glass)
   for(const side of [-1,1]){
     rig.box(side*.775,.706,1.29,.306,.093,2.4,white)
     rig.box(side*.629,.868,-.74,.015,.10,1.19,glass)
     rig.box(side*.96,.767,1.42,.10,.21,2.31,white)
     rig.disc(side*.779,.75,.26,.084,.18,steel)
-    rig.rod([side,.66,.3],[0,8.4,-.65],.008,steel)
+    const tip=rigSide(j80Rig.tip,side)
+    rig.rod(j80Rig.root,tip,j80Rig.spreader,steel)
+    rig.rod(rigSide(j80Rig.foot,side),tip,j80Rig.wire,steel)
+    rig.rod(tip,rigSide(j80Rig.head,side),j80Rig.wire,steel)
     let prev:[number,number,number]|undefined
     for(const z of [-3.42,-2.4,-1.05,.24,1.91,3.77]){
       const {beam,sheer}=station(z),x=side*(beam*.974-.063)
@@ -68,17 +71,17 @@ function panels(parent:T.Group,teams:Rival[],map:T.Texture|null,cut:number[]){
   mesh.frustumCulled=false
   mesh.name=cut[4]?'Foques de regata':'Mayores de regata'
   parent.add(mesh)
-  const p=new T.Vector3(),matrix=new T.Matrix4()
-  let start=0
-  const grid={setXYZ(i:number,x:number,y:number,z:number){
-    p.set(x,y,z).applyMatrix4(matrix)
-    pos.setXYZ(start+i,p.x,p.y,p.z)
-  }}
+  const p=new T.Vector3(),grid=new T.BufferAttribute(new Float32Array(count*3),3)
   return {
     move(k:number,frame:T.Matrix4,angle:number,load:number,t:number){
-      start=k*count
-      matrix.copy(frame)
       shapeCloth(grid,cut[2],cut[3],cut[4]??0,angle,load,t,cut[5]??0,columns,rows)
+      // Distant rigging stays instanced. Support each panel on the
+      // undeformed wire before baking it into the shared race mesh.
+      if(!cut[4])supportJ80(grid,angle,load,columns,rows,false)
+      for(let i=0;i<count;i++){
+        p.fromBufferAttribute(grid,i).applyMatrix4(frame)
+        pos.setXYZ(k*count+i,p.x,p.y,p.z)
+      }
     },
     finish(){pos.needsUpdate=true;geo.computeVertexNormals()}
   }
@@ -109,7 +112,7 @@ export function raceView(scene:T.Scene,teams:Rival[],mainMap:T.Texture|null,jibM
     return m
   }
   const hull=put(hullGeometry(24),'Cascos de regata'),rig=put(fittings(),'Jarcia de regata')
-  const boom=put(new T.CylinderGeometry(.065,.065,3.55,8).rotateX(Math.PI/2).translate(0,0,1.775),'Botavaras de regata',false)
+  const boom=put(new T.CylinderGeometry(j80Rig.boom,j80Rig.boom,3.55,8).rotateX(Math.PI/2).translate(0,0,1.775),'Botavaras de regata',false)
   teams.forEach((c,i)=>boom.setColorAt(i,new T.Color(c.color)))
   const buoys=markers(root)
   function draw(race:Regatta,cx:number,cz:number,height:Height,level=0){
@@ -127,13 +130,13 @@ export function raceView(scene:T.Scene,teams:Rival[],mainMap:T.Texture|null,jibM
       if(trail.foam.visible)trail.update?.(s,cx,cz,height,level,pose)
       hull.setMatrixAt(i,pose.matrix)
       rig.setMatrixAt(i,pose.matrix)
-      const load=loadRatio(s,c),angle=headsailAngle(s.boom,s.jibBack)
+      const mainAngle=j80Boom(s.boom),load=loadRatio(s,c),angle=headsailAngle(mainAngle,s.jibBack)
       spar.position.set(0,main[0],main[1])
-      spar.rotation.set(0,s.boom*rad,0)
+      spar.rotation.set(0,mainAngle*rad,0)
       spar.updateMatrix()
       world.multiplyMatrices(pose.matrix,spar.matrix)
       boom.setMatrixAt(i,world)
-      major.move(i,world,s.boom,load,s.time)
+      major.move(i,world,mainAngle,load,s.time)
       spar.position.set(0,jib[0],jib[1])
       spar.quaternion.setFromAxisAngle(axis,angle*rad)
       spar.updateMatrix()

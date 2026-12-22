@@ -1,3 +1,4 @@
+import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
 import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
@@ -13,7 +14,7 @@ import {rad,type State} from './sim.ts'
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
 // Luff rise, foot and foretriangle rake are visual approximations in metres.
 export const cuts={
-  j80:{main:[1.66,-.65,8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19,.43]},
+  j80:{main:[j80Rig.tack[1],j80Rig.tack[2],8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19,.43]},
   oceanis:{main:[2.62,-1.1,11.2,4.25],jib:[1.32,-4.94,11.5,3.65,3.84,.76]},
   ilca:{main:[.90,-1.22,5.1,2.68],jib:null}
 }
@@ -21,9 +22,6 @@ export const cuts={
 function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   fitHull(boat)
   const rig=batch(boat,.41,.29)
-  for(const side of [-1,1]){
-    rig.rod([side, .66,.3],[0,8.4,-.65],.009,0x78858a)
-  }
   rig.rod([0,.6,-.65],[0,10,-.65],.065,0x6d7d85)
   rig.rod([0,.85,-3.84],[0,8.2,-.65],.01,0x728086)
   rig.rod([0,1.12,3.57],[0,9.9,-.65],.007,0x66737b)
@@ -34,12 +32,47 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   rig.finish()
   tiller.position.set(0,.83,2.93)
   const spar=batch(boom,.28,.39)
-  spar.rod([0,0,0],[0,0,3.55],.065,0x334350)
+  spar.rod([0,0,0],[0,0,3.55],j80Rig.boom,0x334350)
   spar.rod([0,0,3.52],[0,0,3.57],.067,0xa1aaac)
   spar.rod([0,-.06,.21],[0,-.06,3.44],.006,0xe2d1ad)
   spar.finish()
   const update=buildDeck(boat,tiller,boom)
   return (_helm:number,load:number)=>update(load)
+}
+
+// One draw for both cap shrouds. Keep the mast, spreader tips and
+// chainplates pinned and skip buffer uploads while neither wire bends.
+function movingShrouds(boat:T.Group){
+  const n=j80Rig.segments,part=new T.CylinderGeometry(j80Rig.wire,j80Rig.wire,1,7,1,true)
+  const rig=new T.InstancedMesh(part,new T.MeshStandardMaterial({color:0x95a1a5,metalness:.32,roughness:.29}),4*n)
+  rig.name='Obenques · J/80'
+  rig.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  rig.frustumCulled=false
+  boat.add(rig)
+  const a=new T.Vector3(),b=new T.Vector3(),axis=new T.Vector3(0,1,0)
+  const dir=new T.Vector3(),pose=new T.Object3D()
+  let low=NaN,high=NaN
+  return ({side,bend}:ReturnType<typeof supportJ80>)=>{
+    if(low===side*bend[0]&&high===side*bend[1])return
+    low=side*bend[0]
+    high=side*bend[1]
+    let index=0
+    for(const sign of [-1,1])for(let span=0;span<2;span++){
+      const bow=side===sign?bend[span]:0
+      shroudPoint(a,sign,span,0,bow)
+      for(let i=1;i<=n;i++){
+        shroudPoint(b,sign,span,i/n,bow)
+        pose.position.lerpVectors(a,b,.5)
+        dir.subVectors(b,a)
+        pose.scale.y=dir.length()+.001
+        pose.quaternion.setFromUnitVectors(axis,dir.normalize())
+        pose.updateMatrix()
+        rig.setMatrixAt(index++,pose.matrix)
+        a.copy(b)
+      }
+    }
+    rig.instanceMatrix.needsUpdate=true
+  }
 }
 
 function cloth(parent:T.Group,{map,bump}:ReturnType<typeof sailcloth>){
@@ -56,9 +89,11 @@ export function headsailAngle(boom:number,back:number){
   return boom*.74*(1-Math.abs(back))+28*back
 }
 
-function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:ReturnType<typeof skirt>){
+function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:ReturnType<typeof skirt>,
+  shrouds?:ReturnType<typeof movingShrouds>){
   const g=sail.geometry
   shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,angle,load,s.time,cut[5]??0)
+  if(shrouds)shrouds(supportJ80(g.attributes.position,angle,load))
   if(guard&&sail.parent)guard(g.attributes.position,sail.parent)
   g.attributes.position.needsUpdate=true
   g.computeVertexNormals()
@@ -85,6 +120,7 @@ export function boatLocker(root:T.Group){
     const jibMap=front?sailcloth(true,front,jibRelief):undefined
     if(jibMap)jibRelief=jibMap.bump
     const foresail=jibMap?cloth(jib,jibMap):undefined
+    const shrouds=id==='j80'?movingShrouds(group):undefined
     const guard=front?skirt(id==='oceanis'):undefined
     const sheets=front?headsailSheets(group,id==='oceanis'):undefined
     if(front){
@@ -92,10 +128,11 @@ export function boatLocker(root:T.Group){
       group.add(jib)
     }
     function set(s:State,helm:number,load:number){
-      boom.rotation.y=s.boom*rad
-      trim(mainsail,cut.main,s,load)
+      const angleMain=shrouds?j80Boom(s.boom):s.boom
+      boom.rotation.y=angleMain*rad
+      trim(mainsail,cut.main,s,load,angleMain,undefined,shrouds)
       if(foresail&&front&&axis){
-        const angle=headsailAngle(s.boom,s.jibBack)
+        const angle=headsailAngle(angleMain,s.jibBack)
         const tension=Math.max(load,Math.abs(s.jibBack))
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
         trim(foresail,front,s,tension,angle,guard)

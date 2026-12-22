@@ -200,3 +200,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 ## Tripulantes
 
 [Geometría procedural original](src/skipper.ts) con colores por vértice y poses articuladas. Capitán Nemo es un patrón gallego de chubasquero propio del juego. Las referencias particulares aportadas para Gaby y Gaspar se usaron para la indumentaria y los accesorios, sin copiar los ficheros, fotografías de caras, logotipos comerciales ni música externa. Cada selección carga una única malla de tripulante y se conserva localmente. [Vistas de trabajo](docs/revisiones/tripulantes/).
+
+## Jarcia de la mayor
+
+[Envolvente del J/80](src/j80-shrouds.ts) propia del modelo virtual. La tensión y el espacio disponible limitan la apertura. Las cifras de holgura son comprobaciones geométricas en la maqueta, sin certificación del fabricante ni valor para aparejar un barco real.

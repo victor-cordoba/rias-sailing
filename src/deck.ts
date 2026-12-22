@@ -1,3 +1,4 @@
+import {j80Rig,rigSide} from './j80-shrouds.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
 import {lines,cord,winch} from './ropework.ts'
@@ -229,10 +230,12 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     blockFeet(metal,false,side)
     winch(metal,running,drum(false,side),.067,[],rope,3)
     const halyard=side<0?0xd1ac58:0x729585
-    metal.disc(side*.129,1.036,-.65,.032,.086,alloy)
-    metal.rod([side*.105,1.123,-.681],[side*.105,1.123,-.619],.023,alloy)
-    running.run([[side*.069,9.88,-.65],[side*.105,1.151,-.65],
-      [side*.113,1.121,-.65],[side*.141,1.109,-.643],[side*.44,1.067,-.48],
+    const top=rigSide(j80Rig.halyard,side),lead=rigSide(j80Rig.lead,side)
+    metal.rod([side*.04,top[1],-.69],top,.012,inox)
+    metal.disc(side*.129,1.036,lead[2],.032,.086,alloy)
+    metal.rod([lead[0],1.123,lead[2]-.031],[lead[0],1.123,lead[2]+.031],.023,alloy)
+    running.run([top,lead,
+      [side*.113,1.121,lead[2]],[side*.141,1.109,lead[2]+.007],[side*.44,1.067,-.48],
       [side*.44,1.067,.1],[side*.44,1.063,.14],[side*.441,1.031,.17],[side*.45,.759,.23],[side*.45,.747,.51],
       [side*.432,.747,.56],[side*.405,.747,.579],[side*.375,.747,.56],
       [side*.374,.749,.525],[side*.418,.761,.508],[side*.474,.761,.532]],halyard)
@@ -241,11 +244,15 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     metal.rod([side*.44,1.094,.1],[side*.44,1.113,-.036],.013,alloy)
     metal.disc(side*.44,1.036,-.48,.029,.055,alloy)
 
-    // Cruceta y obenquillo sobre el obenque ya existente.
-    const tip:Point=[side*.524,4.35,-.153]
-    metal.rod([0,4.35,-.65],tip,.027,alloy)
-    metal.rod([side*.915,.70,-.1],tip,.0055,inox)
-    metal.box(side*.915,.683,-.1,.063,.06,.145,alloy)
+    // Cruceta barrida, obenquillo y cadenotes. El cable principal flexa.
+    const tip=rigSide(j80Rig.tip,side),inner=rigSide(j80Rig.inner,side)
+    const foot=rigSide(j80Rig.foot,side)
+    metal.rod(j80Rig.root,tip,j80Rig.spreader,alloy)
+    metal.rod(inner,tip,.0055,inox)
+    metal.box(inner[0],.683,inner[2],.063,.06,.145,alloy)
+    metal.box(foot[0],foot[1]+.016,foot[2],.081,.032,.157,inox)
+    metal.disc(foot[0],foot[1]+.032,foot[2],.029,.058,alloy)
+    for(const d of [-.056,.056])metal.disc(foot[0],foot[1]+.032,foot[2]+d,.01,.009,alloy)
     // Coaming with a rounded cap and recessed non-slip strips. Keep the
     // top clear of the winch and lead the sheet aft through a fairlead.
     deck.box(side*.96,.767,1.42,.10,.21,2.31,ivory)

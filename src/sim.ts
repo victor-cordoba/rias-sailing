@@ -1,4 +1,5 @@
 import {fleet,type BoatId} from './fleet.ts'
+import {j80Boom} from './j80-shrouds.ts'
 import {windSea} from './wind-sea.ts'
 
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
@@ -26,9 +27,11 @@ export function apparent(s:State,c:Input){
 const ease = (a:number,b:number,dt:number,tau:number)=>a+(b-a)*(1-Math.exp(-dt/tau))
 // Envelope shared by the trim polar and the relative sheet load.
 // With the boom freely following the wind there is no drive.
-function sailContact(s:State,c:Input,awa:number){
+function sailContact(s:State,c:Input,awa:number,sheet=c.sheet){
+  // The boom hits its stop before the leech does. Extra sheet allows
+  // twist and spilling wind on a tight reach even with the spar blocked.
   const incidence=Math.max(0,awa-c.sheet)
-  const taut=Math.max(0,1-Math.abs(Math.abs(s.boom)-c.sheet)/6)
+  const taut=Math.max(0,1-Math.abs(Math.abs(s.boom)-sheet)/6)
   return {incidence,taut}
 }
 
@@ -57,9 +60,12 @@ export function step(s:State,c:Input,dt:number){
   const awa = Math.abs(aw.angle)
   // Toy polar and trim loss, to be replaced with calibrated foil forces.
   const drive = Math.min(1,Math.max(0,(twa-34)/19))
-  const {incidence,taut}=sailContact(s,c,awa)
+  // The wind cannot drive a solid boom through the shrouds. Once the
+  // leech rests on the rig the eased rope itself can still go slack.
+  const sheet=s.boat==='j80'?j80Boom(c.sheet):c.sheet
+  const {incidence,taut}=sailContact(s,c,awa,sheet)
   const fill = taut*Math.min(1,incidence/6)
-  const trim = fill*Math.exp(-(((c.sheet-awa*.48)/31)**2))
+  const trim = fill*Math.exp(-(((sheet-awa*.48)/31)**2))
   const model=fleet[s.boat]
   // Broad reach planing allowance for the dinghy in a fresh simulated breeze.
   const surf=s.boat==='ilca'?Math.min(.21,Math.max(0,(c.wind-13)*.023))*
@@ -99,8 +105,8 @@ export function step(s:State,c:Input,dt:number){
   s.heading=wrap(s.heading+s.yaw*dt)
   s.heel=ease(s.heel,-lateral*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised),dt,model.rollTime)
   const side = Math.abs(aw.angle)>178 ? Math.sign(s.boom) : -Math.sign(aw.angle)
-  const angle=s.boat==='ilca'&&backed?-backed*33:side*Math.min(c.sheet,awa)
-  s.boom=ease(s.boom,angle,dt,.5)
+  const angle=s.boat==='ilca'&&backed?-backed*33:side*Math.min(sheet,awa)
+  s.boom=ease(s.boat==='j80'?j80Boom(s.boom):s.boom,angle,dt,.5)
   const course=(s.heading+s.leeway)*rad
   s.x+=Math.sin(course)*s.speed*dt
   s.z-=Math.cos(course)*s.speed*dt

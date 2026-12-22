@@ -1,3 +1,4 @@
+import {j80BoomLimit} from './j80-shrouds.ts'
 import {apparent,knot,rad,signed,type Input,type State} from './sim.ts'
 
 /** Pure recommendation. Only the caller in Paseo applies the suggested angle. */
@@ -12,7 +13,8 @@ export function coach(s:State,c:Input):{sheet:number,advice:string,vmg:number}{
   if(aw.speed===0)return {sheet:c.sheet,advice:'Sin viento aparente. Mantén la escota',vmg}
 
   // Peak of the trim curve in step(), rounded to the slider's degree.
-  const sheet=Math.round(Math.abs(aw.angle)*.48)
+  const stop=s.boat==='j80'?Math.floor(j80BoomLimit):88
+  const sheet=Math.min(stop,Math.round(Math.abs(aw.angle)*.48))
   let advice='Mayor ajustada. Mantén el rumbo'
   if(s.aback)advice=s.boat==='ilca'?'Botavara empujada. Deja caer la proa':'Foque acuartelado. Deja caer la proa'
   else if(s.speed<-.06)advice='Vas atrás. El timón actúa al revés'
