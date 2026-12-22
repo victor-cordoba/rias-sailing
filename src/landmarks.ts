@@ -1,3 +1,4 @@
+import {crossing,sanSimon,sanAnton} from './simon-site.ts'
 import {lightPorta} from './porta.ts'
 import {parador} from './monterreal.ts'
 import {pintaPier,yachtClub} from './baiona.ts'
@@ -50,7 +51,10 @@ export const landmarks=[
   {name:'Monte Real Club de Yates',...yachtClub,y:9},
   {name:'Monteferro',x:-9568,z:10048,y:138},
   {name:'As Avenidas · Vigo',...avenues},
-  {name:'Paseo de Cangas',...promenadePoint(22,8),y:15}
+  {name:'Paseo de Cangas',...promenadePoint(22,8),y:15},
+  {name:'Ponte de San Simón',x:crossing.x,z:crossing.z,y:3.7},
+  {name:'San Simón · Lazareto',...sanSimon,y:10},
+  {name:'Illa de San Antón',...sanAnton,y:6.6}
 ]
 export type Landmark=typeof landmarks[number]
 

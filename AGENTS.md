@@ -164,3 +164,7 @@ El propietario ha pedido acceso directo a Fariña desde el menú del capitán. M
 ### Regata
 
 Conservar el acceso por el capitán y `?modo=regata`. Mantener las cuatro simulaciones J/80 a 60 pasos por segundo con las mismas condiciones. La proa interpolada determina el cruce y la carta comparte las posiciones de la escena. Probar la [manga completa](tests/regatta.test.mjs), la aproximación en vertical y la vuelta desde Fariña antes de integrar cambios de control, cámara o trimado. Agrupar las comprobaciones en una sola revisión.
+
+### Illas de San Simón
+
+Mantener separadas la salida de la ensenada y la de las islas. La rejilla del [paso](src/simon-site.ts) interpola la superficie de 32 m. No etiquetarla como MDT05. Registrar el puente y el muelle antes de la carta y de la primera carga de los edificios. Mantener el paso cerrado en las tres alturas. Repetir las [vistas de control](docs/revisiones/san-simon/) y las [pruebas del puente](tests/simon.test.mjs) al modificar la costa o los obstáculos.
