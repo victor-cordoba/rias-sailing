@@ -16,10 +16,10 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     <div id="express-title">
       <strong>Fariña <i>Express</i></strong>
       <div>00:00 · Ría ficticia de Augacero</div>
-      <span>3 fardos · Praia do Rechupe · 90 s<br>Busca las boyas verdes y esquiva las bateas.</span>
+      <span>3 fardos · Praia do Rechupe · 90 s<br>Busca las boyas verdes y esquiva las bateas.</span>
     </div>
     <div id="express-pick">
-      <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Busca las boyas verdes y esquiva las bateas.</p>
+      <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Busca las boyas verdes y esquiva las bateas.</p>
       <small>Gira con ‹ › o ← → · Mantén Turbo o Espacio</small>
       <div><button id="launch">Planeadora ×6</button><button id="jet">Moto de agua</button></div>
       <button id="express-start">Arrancar</button>
