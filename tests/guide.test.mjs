@@ -50,10 +50,13 @@ test('El piloto cede el paso a un ferri que cruza y no reacciona a los muelles n
   assert.equal(crossingTraffic(s,[{...ferry,vx:-4.4}]),0)
   assert.equal(crossingTraffic(s,[{x:0,z:-60,radius:4.65}]),0)
   const free=createGuide(),warned=createGuide(),a={...defaults(),...breeze},b={...a}
+  Object.assign(s,{x:passage[0].x,z:passage[0].z+900})
+  Object.assign(ferry,{x:s.x-110,z:s.z-60})
   free.steer(s,a)
   warned.steer(s,b,[ferry])
   assert.equal(b.sheet,88)
-  assert.notEqual(a.tiller,b.tiller)
+  // Away from the ferry to port: the bow goes to starboard.
+  assert.ok(b.tiller<a.tiller)
 })
 
 test('La derrota conserva la salida hasta Cíes y limita la memoria en viajes largos',()=>{

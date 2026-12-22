@@ -697,6 +697,8 @@ async function launch(){
       const wind=guided?.wind??breeze
       get('wind').value=String(wind.wind)
       get('wind-from').value=String(wind.from)
+      // The race starts close-hauled, with the mainsheet already hardened.
+      if(race)get('sheet').value='13'
     }
     assistance()
     sync()

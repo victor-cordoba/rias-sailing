@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
-import {breeze,countdown,course,crossing,heading,lineUp,markGate,pins,progress,raceWind,regattaStep,score,separation,signals,startBoat,startLine} from '../src/regatta.ts'
+import {alpha,breeze,closeHauled,countdown,course,crossing,heading,lineUp,markGate,pins,progress,raceWind,regattaStep,score,separation,signals,startBoat,startLine,windward} from '../src/regatta.ts'
 import {start,step,rad,signed} from '../src/sim.ts'
 import {coach} from '../src/assistance.ts'
 import {findContact} from '../src/navigation.ts'
@@ -65,7 +65,7 @@ test('Manga completa · las referencias se pueden seguir sin abordar ni tocar un
   assert.equal(signals(race,{...s,time:countdown-1e-12}).title.startsWith('¡Salida!'),true)
   const atStart=startBoat()
   let end
-  for(let n=0;n<60*420;n++){
+  for(let n=0;n<60*520;n++){
     const previous={...s}
     if(!end)Object.assign(c,raceWind(s.time))
     if(n%10===0){
@@ -86,23 +86,65 @@ test('Manga completa · las referencias se pueden seguir sin abordar ni tocar un
     }
     for(let i=0;i<3;i++){
       const {s:other}=race.rivals[i]
-      assert.ok(other.x>240&&other.x<816&&other.z> -600&&other.z< -144)
+      assert.ok(other.x>480&&other.x<960&&other.z> -750&&other.z< -230)
       if(findContact(other,()=>0,race.contacts.slice(0,4+3*i)))assert.fail('Solape de flota a '+other.time)
     }
   }
-  assert.ok(end&&end.finish>260&&end.finish<315)
-  assert.equal(race.rank(s),2)
+  assert.ok(end&&end.finish>350&&end.finish<385)
+  assert.equal(race.rank(s),1)
   assert.ok(signals(race,s).title.includes('Meta'))
   assert.equal(signals(race,s).hint,'')
   for(const r of race.rivals){
     assert.equal(r.p.leg,4)
-    assert.ok(r.p.finish<350)
+    assert.ok(r.p.finish<410)
     assert.ok(r.s.speed<.02)
   }
   score(race.player,atStart,start())
   assert.deepEqual(race.player,end)
   assert.deepEqual(lineUp().player,progress())
   assert.deepEqual(startBoat(),atStart)
+})
+
+test('Regata · la primera boya exige ceñir y virar, y cada bordo respeta el viento',()=>{
+  assert.ok(Math.abs(signed(heading(startLine,alpha)-breeze.from))<1)
+  assert.equal(signed(startBoat().heading-breeze.from),-closeHauled)
+  // A mark dead upwind: hold either tack, then tack once it is laid.
+  assert.equal(windward({heading:335},15,15),335)
+  assert.equal(windward({heading:55},15,15),55)
+  assert.equal(windward({heading:335},15,15,true),55)
+  assert.equal(windward({heading:55},325,15),325)
+  assert.equal(windward({heading:335},150,15),150)
+  const race=lineUp()
+  const tacks=race.rivals.map(()=>0),sides=race.rivals.map(()=>-1)
+  for(let n=0;n<60*225;n++){
+    race.tick()
+    race.rivals.forEach(({s,c,p},i)=>{
+      const twa=signed(s.heading-c.from),side=Math.abs(twa)<25?sides[i]:Math.sign(twa)
+      if(p.leg===1&&side!==sides[i])tacks[i]++
+      sides[i]=side
+    })
+  }
+  assert.ok(tacks.every(n=>n>=2&&n<=4))
+  assert.ok(race.rivals.every(r=>r.p.leg===2))
+})
+
+test('Regata · un trimado descuidado deja al jugador último, sin abordajes',()=>{
+  const race=lineUp(),s=startBoat(),c={...breeze,sheet:13,tiller:0}
+  for(let n=0;n<60*440;n++){
+    const prev={...s}
+    Object.assign(c,raceWind(s.time))
+    if(n%10===0){
+      c.tiller=-Math.max(-1,Math.min(1,signed(heading(s,signals(race,s).target)-s.heading)/22))
+      c.sheet=Math.max(4,coach(s,c).sheet-9)
+    }
+    step(s,c,regattaStep)
+    race.tick(s)
+    if(findContact(s,()=>0,race.contacts))assert.fail('Contacto del jugador a '+s.time)
+    score(race.player,prev,s)
+    if(race.player.leg===4)break
+  }
+  assert.equal(race.player.leg,4)
+  assert.equal(race.rank(s),4)
 })
 
 test('Regata · viento suave, compartido y reproducible desde la señal de salida',()=>{
@@ -140,7 +182,7 @@ test('Regata · viento suave, compartido y reproducible desde la señal de salid
 function directToB(turn,period){
   const race=lineUp(),s=startBoat(),c={...breeze,sheet:33,tiller:0}
   let clear=Infinity,yielded=false
-  for(let n=0;n<60*165;n++){
+  for(let n=0;n<60*240;n++){
     const prev={...s}
     Object.assign(c,raceWind(s.time))
     if(n%period===0){
@@ -148,7 +190,9 @@ function directToB(turn,period){
       // Continue directly to B when the bow scores A. The regular
       // sailing aid would keep rounding A on a 16 m tangent.
       const radius=leg===1?turn:leg===2?16:0
-      const desired=heading(s,mark)+Math.asin(Math.min(1,radius/separation(s,mark)))/rad
+      const beat=leg<2&&separation(s,mark)>60
+      const desired=beat?heading(s,signals(race,s).target):
+        heading(s,mark)+Math.asin(Math.min(1,radius/separation(s,mark)))/rad
       c.tiller=-Math.max(-1,Math.min(1,signed(desired-s.heading)/22))
       c.sheet=coach(s,c).sheet
     }
