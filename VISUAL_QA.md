@@ -143,3 +143,7 @@ Comparar las vistas de 0.6.0 y 0.6.1 de la estación y el club desde la salida o
 ## 0.6.2 · Bocana del Náutico
 
 [Antes](docs/revisiones/0.6.1/README.md) · repetir `zona-11`, `amarres`, `marina`, `marina-alta`, `rotulo`, `zona-12`, `vigo` y `estacion`. Comparar el hueco de agua entre los diques con [PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867), la cabeza interior con `bocana` y el rótulo con el trazado anterior. Contrastar las puertas y el ritmo del vidrio con la [referencia urbana de A Laxe](https://commons.wikimedia.org/?curid=186230568). Faltan referencias de alzado desde el mar.
+
+## 0.6.3 · Paseo y estación
+
+[Comparativa inicial](docs/revisiones/0.6.2/README.md). Desde Marina repetir `zona-11`, `paseo` a unos 198° y `amarres`. Comprobar continuidad del cantil junto al dique interior y el agua libre en la carta. Comparar la alineación con PNOA y la cadencia de mobiliario y árboles con la [panorámica terrestre de A Laxe](https://commons.wikimedia.org/?curid=186230568). En `rotulo` buscar aristas abiertas en G y O. Verificar que cambiar entre referencias con demoras parecidas mueve realmente la cámara. Pendiente cotejo a nivel del agua.

@@ -1,4 +1,5 @@
-import {innerArm,outerArm} from './harbour-arms.ts'
+import {quayStone,stationSign} from './quay-detail.ts'
+import {innerArm,outerArm,promenade} from './harbour-arms.ts'
 import {front} from './waterfront.ts'
 import {berths,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
@@ -13,7 +14,7 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'
+type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'ashlar'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -88,10 +89,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     p.setXYZ(i,p.getX(i)*(.49+.16*z),Math.min(.4,p.getY(i))*.9,z*.5)
   }
   hull.computeVertexNormals()
-  const geometries={box,hull,facade,gallery:facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
+  const geometries={ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
   const matte=new T.MeshStandardMaterial({roughness:.85})
-  const materials={rock:matte,box:matte,hull:matte,facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
-  const batches: Record<Kind,Instance[]>={rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={ashlar:quayStone(),rock:matte,box:matte,hull:matte,facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
+  const batches: Record<Kind,Instance[]>={ashlar:[],rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -142,7 +143,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
         }
       }
     }
-    return {put,beam,solid,at,quay}
+    function facing(width:number,edge:number,top:number){
+      const tiles=Math.max(1,Math.round(width/10)),w=width/tiles
+      for(let i=0;i<tiles;i++){
+        // Under the coping and behind the wet band (which protrudes 40 mm).
+        put(i%3?0xf8f6ef:0xe9e9e4,(i+.5)*w-width/2,(top-1.3)/2,edge-.014,w,top+1.28,.028,'ashlar')
+      }
+    }
+    return {put,beam,solid,at,quay,facing}
   }
 
   // Inshore end to seaward end. The hull, chain of collision discs and
@@ -229,6 +237,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     const arm=area((ax+bx)/2,(az+bz)/2,Math.atan2(az-bz,bx-ax))
     const top=rock?3.32:2.12,width=rock?6.2:5.8
     arm.quay(0,0,span,width,top)
+    if(!rock)arm.facing(span,-width/2,top)
     for(const side of [-1,1]){
       const z=side*(width/2-.28)
       arm.put(white,0,top+1.23,z,span,.083,.09)
@@ -269,9 +278,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   }
   station(0x9e9382,0,3.89,-.16,549,.44,.43)
   station(0x7a746a,0,1.06,-.12,549,.13,.33)
-  for(let i=-134;i<135;i++){
-    station(i%4?0x8b8377:0x746d61,i*2,2.38,-.08,.039,2.52,.2)
-  }
+  waterfront.facing(556,0,4.2)
   waterfront.quay(-23,116,115,120,4.17)
 
   // Granite blocks, shadowed fenders, ladders and slender quay lights.
@@ -323,34 +330,19 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   // A projecting pale lintel and dark raised letters on the central bay.
   station(0xd8ceba,axis,18.18,17.36,17.4,4.02,.2)
   station(0xb6ad9b,axis,20.22,17.09,18.3,.21,.82)
-  // Strokes are raised off the lintel. Positive local X points to the
-  // left when the sign is viewed from a boat approaching the station.
-  type Stroke=[number,number]
-  function letter(cx:number,path:Stroke[]){
-    const p=(i:number,depth:number):Point=>[axis-cx-path[i][0],18.23+path[i][1],depth]
-    for(let i=1;i<path.length;i++){
-      girder(0x827866,p(i-1,17.21),p(i,17.21),.39)
-      girder(0x213031,p(i-1,17.03),p(i,17.03),.31)
-    }
-  }
-  function loop(start:number,end:number){
-    const points:Stroke[]=[]
-    for(let k=start;k<=end;k++){
-      const angle=Math.PI*k/12
-      points.push([1.09*Math.cos(angle),1.34*Math.sin(angle)])
-    }
-    return points
-  }
-  letter(-4.47,[[-1.12,1.36],[-.04,-1.34],[.04,-1.34],[1.12,1.36]])
-  letter(-1.71,[[0,1.37],[0,-1.37]])
-  letter(1.17,[...loop(3,23),[1.05,-.08],[.13,-.08]])
-  letter(4.65,loop(0,24))
+  const sign=stationSign(),centre=waterfront.at(axis,17.24)
+  sign.position.set(centre.x,18.23,centre.z)
+  sign.rotation.y=front.angle+Math.PI
+  port.add(sign)
 
   // Set the entrance back behind the gallery and support the original
   // columns. Two banks of doors and high transom windows break up the bay.
   for(let i=-2;i<2;i++){
     const x=axis+(i+.5)*5.46
     station(0x1d2d33,x,7.27,17.02,4.19,5.79,.27)
+    station(0x668088,x,8.94,16.83,3.88,.78,.1)
+    station(0xb4aea0,x,8.48,16.75,3.99,.09,.16)
+    station(0x373f41,x,4.52,16.52,4.32,.21,.96)
     for(const sign of [-1,1]){
       const u=x+sign*.98
       station(sign<0?0x445762:0x526974,u,6.52,16.83,1.88,3.73,.12)
@@ -427,6 +419,28 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   pontoon(127,332,.70,68,6.4)
   pontoon(163,317,.70,68,6.4)
   pontoon(195,293,.61,64,6.4)
+  // The west apron meets the landward root of the curved arm.
+  const walk=area(promenade.centre.x,promenade.centre.z,promenade.angle)
+  const span=promenade.length
+  walk.quay(0,4,span,8,3.35)
+  walk.solid(0,1.1,span,2.2)
+  walk.facing(span,0,3.35)
+  for(const y of [4.11,4.61])walk.put(steel,0,y,.44,span,.073,.086)
+  for(let i=0;i<=40;i++)walk.put(steel,span*(i/40-.5),4.07,.44,.083,1.11,.083)
+  for(let i=0;i<9;i++){
+    const x=-54+13.5*i
+    walk.put(steel,x,6.58,3.9,.12,6.1,.12)
+    walk.put(steel,x,9.58,3.49,.21,.17,1.06)
+    walk.put(white,x,9.47,3.11,.29,.12,.47)
+    const u=x+4.34
+    walk.put(0x594839,u,5.13,5.6,.29,3.41,.29)
+    for(let k=-1;k<=1;k++){
+      walk.put(leaf[(i+k+5)%5],u+k*.97,7.25+.39*Math.cos(k*2+i),5.47+.53*k,
+        3.12+.4*Math.sin(i),3.87-.42*Math.abs(k),3.25,'tree')
+    }
+    walk.put(0x564134,x,4.01,2.77,2.57,.14,.66)
+    for(const s of [-1,1])walk.put(steel,x+s,3.77,2.77,.12,.52,.6)
+  }
   // The Náutico is open to the west. The eastern end joins the quay.
   breakwater(outerArm.x,outerArm.z,outerArm.endX,outerArm.endZ,false)
   const head=area(outerArm.x,outerArm.z,0)
@@ -436,6 +450,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     const a=innerArm[i-1],b=innerArm[i],span=Math.hypot(a.x-b.x,a.z-b.z)
     const wall=area((a.x+b.x)/2,(a.z+b.z)/2,Math.atan2(a.z-b.z,b.x-a.x))
     wall.quay(0,0,span+.34,4.2,1.85)
+    wall.facing(span,-2.1,1.85)
     wall.put(0x92918b,0,2.14,-1.74,span+.33,.48,.54)
     wall.put(0xe1ddc8,0,2.4,-1.74,span+.42,.096,.58)
     for(let x=1-span/2;x<span/2;x+=3.7){

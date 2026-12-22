@@ -62,6 +62,7 @@ async function launch(){
     document.body.classList.toggle('glass',value)
     lensBearing.hidden=!value
     lensBearing.textContent=''
+    delete lensBearing.dataset.target
   }
   glass.onclick=()=>magnify(!magnified)
   window.addEventListener('keydown',e=>{
@@ -326,7 +327,10 @@ async function launch(){
     if(now-lastUi>100){
       if(guide)get('tiller').value=String(Math.round(c.tiller*100))
       if(auto()){get('sheet').value=String(c.sheet);sync()}
-      if(magnified)lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
+      if(magnified){
+        lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'
+        lensBearing.dataset.target=marks.value
+      }
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
       updateChart(s,c,false,guide,tide.level)

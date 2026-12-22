@@ -88,6 +88,7 @@ test('Vigo · rótulo de la Estación, amarres y visuales desde las dos salidas'
   for(const [site,name,angle] of [
     ['Marina · Vigo','Pantalanes del Náutico',225],
     ['Marina · Vigo','Marina del Náutico',114],
+    ['Marina · Vigo','Paseo del Náutico',198],
     ['Trasatlánticos · Vigo','Rótulo VIGO',143]
   ]){
     const eye={...starts.find(p=>p.name===site),y:2.1}
@@ -97,7 +98,19 @@ test('Vigo · rótulo de la Estación, amarres y visuales desde las dos salidas'
   }
 })
 
-import {armHeight} from '../src/harbour-arms.ts'
+import {armHeight,westFace,promenadeHeight} from '../src/harbour-arms.ts'
+
+test('Náutico · el paseo tapa la pendiente y conserva el terreno tras el muro',()=>{
+  for(let x=192;x<=296;x+=.25){
+    const {z}=westFace(x)
+    assert.equal(height(x,z),0)
+    assert.ok(height(x,z+6)>0)
+  }
+  for(const [x,z] of [[184,240],[304,192],[240,176],[240,280]]){
+    assert.equal(promenadeHeight(x,z,5),5)
+  }
+  assert.equal(promenadeHeight(248,208,-3),-3)
+})
 
 test('Náutico · se retiran solo las franjas bajas duplicadas y se conserva el arranque',()=>{
   const p=patches[0]

@@ -6,7 +6,7 @@ import {buildFerry} from '../../src/ferry.ts'
 import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
-import {innerArm,outerArm} from '../../src/harbour-arms.ts'
+import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
@@ -120,6 +120,7 @@ const assertProtected=p=>{
   assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco al entrar en Vigo')
   wallChecks++
 }
+sampleLine([promenade.start,promenade.end],assertProtected)
 sampleLine(innerArm,assertProtected)
 sampleLine([outerArm,{x:outerArm.endX,z:outerArm.endZ}],assertProtected)
 sampleLine([onQuay(278,0),onQuay(278,56)],assertProtected)
