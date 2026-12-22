@@ -8,20 +8,28 @@
 </div>
 <header>
 <button type="button" id="skipper" aria-label="Modos, escuela y reinicio" aria-expanded="false" aria-controls="school" title="Modos y escuela"><img src="./capitan.svg" alt=""></button>
-<div id="instruments"><div id="hud"></div><div id="wind-indicator"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1 22 22 12 17 2 22Z"/></svg><span></span></div></div>
+<div id="instruments"><div id="hud"></div><div id="wind-indicator" role="img"><div class="dial"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path fill="#c9e6ed" opacity=".58" d="M-3 4 0 12 3 4Z"/><path fill="#ffbc5b" stroke="#ffdfa6" stroke-width=".8" d="M0-14 6-1 0-4-6-1Z"/><circle r="2.1" fill="white"/></svg></div><span></span></div></div>
 <div id="actions"><button id="view">A bordo</button><button id="pause">Pausa</button></div>
 <details id="settings"><summary title="Viento y ajustes" aria-label="Viento y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.2 1.2 2.5-.6 2 3.5-1.8 1.9v3l1.8 1.9-2 3.5-2.5-.6-2.2 1.2L14 22h-4l-.7-2.5-2.2-1.2-2.5.6-2-3.5 1.8-1.9v-3L2.6 8.6l2-3.5 2.5.6 2.2-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></summary>
 <div class="settings-panel">
 <h2>Viento y ajustes</h2>
+<div class="fleet">
+  <label for="boat">Embarcación</label>
+  <select id="boat" aria-describedby="boat-info"></select>
+  <p id="boat-info" role="status"></p>
+</div>
 <button id="boat-view" type="button">Ver el barco de cerca</button>
 <button id="helm-view" type="button">Ver caña y escota en 3D</button>
+<button id="tours" type="button" aria-controls="routes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h9a2.75 2.75 0 1 0 0-5.5H8A2.75 2.75 0 1 1 8 6h8.5"/></svg>Paseos guiados</button>
+<div id="routes" hidden>
 <button id="passage" type="button">Paseo · San Simón → Cíes</button>
 <button id="inlet" type="button">Paseo · Vigo → Rande → San Simón</button>
 <button id="crossing" type="button">Paseo · Vigo ⇄ Cangas</button>
 <button id="atlantic" type="button">Paseo · Rodas → Faro de Cíes</button>
 <button id="homeward" type="button">Paseo · Faro → Rodas · 192°</button>
 <button id="to-vigo" type="button">Paseo · Rodas → Vigo</button>
-<p>Elige el siguiente tramo en cada llegada para conservar la derrota. En Cangas pulsa Seguir para volver a Vigo. El viento simulado cambia al aceptar cada tramo. Sopla de 032° en el cruce, de 165° desde Rodas hacia Vigo y San Simón, de 345° hacia Cíes y el faro, y de 192° de vuelta a Rodas. Toca la caña para tomar el mando.</p>
+<p>La escuela y los paseos usan el J/80. Al llegar, elige el siguiente tramo para conservar la derrota. En Cangas pulsa Seguir para volver. Toca la caña para retomar el mando.</p>
+</div>
 <label for="place">Punto de salida</label><select id="place"></select>
 <label>Viento <output id="kw"></output><input type="range" id="wind" min="0" max="25" value="12"></label>
 <label>Desde <output id="df"></output><input type="range" id="from" min="0" max="359" value="15"></label>
@@ -56,7 +64,7 @@
 <div id="goal"></div><span role="status" id="result"></span></div>
 <footer>
   <section class="helm">
-    <label for="tiller">Caña <output id="t"></output></label>
+    <label for="tiller"><span id="helm-name">Caña</span> <output id="t"></output></label>
     <div id="arc" aria-hidden="true">
       <svg viewBox="0 0 210 126" focusable="false">
         <path d="M32 46 A99 99 0 0 1 178 46" fill="none" stroke="#d7ebef" stroke-opacity=".34"/>
@@ -68,6 +76,24 @@
       <div class="bearing-plate"></div>
       <div id="lever"><div class="teak"></div><div class="handle"></div><div class="clamp"></div></div>
       <div class="kingpin"></div>
+      <svg id="wheel" viewBox="-60 -60 120 120" focusable="false">
+        <defs>
+          <linearGradient id="chrome" x1=".82" y1="0" x2=".19" y2="1">
+            <stop stop-color="#567785"/><stop offset=".24" stop-color="#f5fbfd"/>
+            <stop offset=".54" stop-color="#7796a3"/><stop offset=".76" stop-color="#edf3f1"/><stop offset="1" stop-color="#5c7785"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#chrome)" stroke-width="3.4">
+          <path d="M0 -51V51M-51 0H51M-36 -36L36 36M36 -36L-36 36"/>
+          <circle r="50" stroke-width="10" stroke="#10212d"/>
+          <circle r="50" stroke-width="7.8" stroke="#79543e"/>
+          <circle r="52" stroke-width="1.5" stroke="#d5a66f"/>
+          <circle r="48" stroke-width="1.1" stroke="#d5a66f" stroke-dasharray="2 2"/>
+          <path d="M-5 -50H5" stroke="#ffbd58" stroke-width="10"/>
+        </g>
+        <circle r="12" fill="url(#chrome)"/><circle r="8" fill="#1d3645"/>
+        <path d="M-4 3L0 -5 4 3 0 1Z" fill="#fff1cf"/>
+      </svg>
     </div>
     <input aria-label="Caña" id="tiller" type="range" min="-100" max="100" value="0">
   </section>

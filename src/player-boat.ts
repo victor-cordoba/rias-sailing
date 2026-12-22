@@ -1,0 +1,105 @@
+import * as T from 'three/webgpu'
+import {batch,buildDeck} from './deck.ts'
+import {fitHull} from './hull.ts'
+import {buildCruiser} from './cruiser.ts'
+import {buildDinghy} from './dinghy.ts'
+import {fleet,type BoatId} from './fleet.ts'
+import {shapeCloth,sailColumns,sailRows} from './cloth-shape.ts'
+import {sailcloth} from './sailcloth.ts'
+import {rad,type State} from './sim.ts'
+
+// Positions in boat coordinates. The first pair locates the tack (Y, Z).
+// Luff rise, foot and foretriangle rake are visual approximations in metres.
+const cuts={
+  j80:{main:[1.66,-.65,8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19]},
+  oceanis:{main:[2.62,-1.1,11.2,4.25],jib:[1.32,-4.94,11.5,3.85,3.84]},
+  ilca:{main:[.90,-1.22,5.1,2.68],jib:null}
+}
+
+function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
+  fitHull(boat)
+  const rig=batch(boat,.41,.29)
+  for(const side of [-1,1]){
+    rig.rod([side, .66,.3],[0,8.4,-.65],.009,0x78858a)
+    rig.rod([side*.063,1.13,-.65],[side*.063,9.88,-.65],.005,0xe0d0b0)
+  }
+  rig.rod([0,.6,-.65],[0,10,-.65],.065,0x6d7d85)
+  rig.rod([0,.85,-3.84],[0,8.2,-.65],.01,0x728086)
+  rig.rod([0,.68,3.78],[0,9.9,-.65],.007,0x66737b)
+  // Retracted sprit and tack line on the starboard side of the stem.
+  rig.rod([.085,.79,-3.6],[.085,.79,-4.19],.055,0x1f323a)
+  rig.rod([.085,.79,-4.15],[.085,.79,-4.21],.058,0x909ba2)
+  rig.rod([.085,.82,-4.18],[.11,.88,-3.61],.006,0xc4673f)
+  rig.finish()
+  tiller.position.set(0,.83,2.93)
+  const spar=batch(boom,.28,.39)
+  spar.rod([0,0,0],[0,0,3.55],.065,0x334350)
+  spar.rod([0,0,3.52],[0,0,3.57],.067,0xa1aaac)
+  spar.rod([0,-.06,.21],[0,-.06,3.44],.006,0xe2d1ad)
+  spar.finish()
+  const update=buildDeck(boat,tiller,boom)
+  return (_helm:number,load:number)=>update(load)
+}
+
+function cloth(parent:T.Group,map:T.CanvasTexture){
+  const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
+  if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
+  const material=new T.MeshStandardMaterial({map,emissiveMap:map,color:0xfffefa,
+    emissive:0xffebc5,emissiveIntensity:0,roughness:.88,side:T.DoubleSide})
+  const sail=new T.Mesh(g,material)
+  parent.add(sail)
+  return sail
+}
+export type Cloth=ReturnType<typeof cloth>
+function trim(sail:Cloth,cut:number[],s:State,load:number){
+  const g=sail.geometry
+  shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,s.boom,load,s.time)
+  g.attributes.position.needsUpdate=true
+  g.computeVertexNormals()
+  g.computeBoundingSphere()
+}
+
+// One floating reference and one active model. Cache fittings by hull so
+// changing the selection never rebuilds the terrain or duplicates obstacles.
+export function boatLocker(root:T.Group){
+  const mainMap=sailcloth(false)
+  let jibMap:T.CanvasTexture|undefined
+  function build(id:BoatId){
+    const group=new T.Group(),tiller=new T.Group(),boom=new T.Group(),jib=new T.Group()
+    group.name=fleet[id].name
+    group.add(tiller,boom)
+    const cut=cuts[id],front=cut.jib
+    boom.position.set(0,cut.main[0],cut.main[1])
+    const update=({j80:sport,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    const mainsail=cloth(boom,mainMap)
+    const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
+    const foresail=front?cloth(jib,jibMap??=sailcloth(true)):undefined
+    if(front){
+      jib.position.set(0,front[0],front[1])
+      group.add(jib)
+    }
+    function set(s:State,helm:number,load:number){
+      boom.rotation.y=s.boom*rad
+      trim(mainsail,cut.main,s,load)
+      if(foresail&&front&&axis){
+        jib.quaternion.setFromAxisAngle(axis,s.boom*rad*.74)
+        trim(foresail,front,s,load)
+      }
+      if(!fleet[id].wheel)tiller.rotation.y=-helm*.76
+      update(helm,load)
+    }
+    return {id,group,tiller,mainsail,foresail,set}
+  }
+  const cache=new Map<BoatId,ReturnType<typeof build>>()
+  let current:ReturnType<typeof build>|undefined
+  return (s:State,helm:number,load:number)=>{
+    if(current?.id!==s.boat){
+      if(current)root.remove(current.group)
+      current=cache.get(s.boat)??build(s.boat)
+      cache.set(s.boat,current)
+      root.add(current.group)
+    }
+    current.set(s,helm,load)
+    return current
+  }
+}

@@ -7,6 +7,7 @@ import {coach} from './assistance'
 import {contact,impact,starts} from './navigation'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
+import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {loadRatio} from './sim'
 
 function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{}){
@@ -40,7 +41,7 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,aim,tide,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {draw,aim,tide,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const updateChart=installChart(land,obstacles,photos)
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
@@ -51,7 +52,16 @@ async function launch(){
     if(open)settings.open=false
   }
   skipper.onclick=()=>schoolMenu(school.hidden)
-  settings.ontoggle=()=>{if(settings.open)schoolMenu(false)}
+  const routes=get('routes'),tours=get('tours')
+  function showTours(open:boolean){
+    routes.hidden=!open
+    tours.setAttribute('aria-expanded',String(open))
+  }
+  tours.onclick=()=>showTours(routes.hidden)
+  settings.ontoggle=()=>{
+    if(settings.open){schoolMenu(false);showTours(!!arrived)}
+    else showTours(false)
+  }
   document.addEventListener('pointerdown',e=>{
     const node=e.target as Node
     if(!school.contains(node)&&!skipper.contains(node))schoolMenu(false)
@@ -128,7 +138,24 @@ async function launch(){
     lastSight=lastUi=-500
   }
   let mission=exercise('buoy')
+  const selectBoat=document.querySelector<HTMLSelectElement>('#boat')!
+  for(const [id,item] of Object.entries(fleet))selectBoat.add(new Option(item.name+' · '+item.kind,id))
+  let preferred=boatId(new URLSearchParams(location.search).get('barco'))
   const s=start(),c=defaults()
+  const helmTitle=()=>fleet[s.boat].wheel?'Rueda':'Caña'
+  function boatDetails(){
+    const model=fleet[s.boat]
+    selectBoat.value=s.boat
+    const metres=(n:number)=>n.toFixed(2).replace('.',',')
+    get('boat-info').textContent='Casco '+metres(model.length)+' × '+metres(model.beam)+' m · '+
+      (model.wheel?'Doble rueda':s.boat==='ilca'?'Solo mayor':'Caña')+
+      (!cruise||guide?' · Cambiar inicia navegación libre':'')
+    document.body.classList.toggle('wheeled',model.wheel)
+    get('helm-name').textContent=helmTitle()
+    get('tiller').setAttribute('aria-label',helmTitle())
+    get('helm-view').textContent=inspecting?'Volver a proa':'Ver '+helmTitle().toLowerCase()+' y escota en 3D'
+    get('take').textContent=model.wheel?'Tomar la rueda':'Tomar la caña'
+  }
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
   get('device').textContent=backend+' · Modelo experimental'
   let guide:ReturnType<typeof createGuide>|undefined
@@ -144,11 +171,13 @@ async function launch(){
   }
   get('assist').onchange=assistance
   function sync(){
-    c.tiller=+get('tiller').value/100
+    const control=+get('tiller').value/100
+    c.tiller=control*steeringSign(s.boat)
     c.sheet=+get('sheet').value
     c.wind=+get('wind').value
     c.from=+get('from').value
-    get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(c.tiller<0?'Bab.':'Estr.')
+    get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(control<0?'Bab.':'Estr.')
+    get('wheel').style.transform='rotate('+control*2.36+'rad)'
     get('lever').style.transform='rotate('+c.tiller*.76+'rad)'
     get('rope').style.setProperty('--hauled',(88-c.sheet)*2.6+'px')
     get('grip').style.top=(17+65*(1-c.sheet/88))+'%'
@@ -162,6 +191,7 @@ async function launch(){
     if(!guide)return
     stopover=false
     guide=undefined
+    boatDetails()
     rate=1
     elapsed=0
     previous=performance.now()
@@ -184,13 +214,28 @@ async function launch(){
   }
   const steer=(n:number)=>{
     if(n)takeOver()
-    get('tiller').value=String(n)
+    get('tiller').value=String(n*steeringSign(s.boat))
     sync()
   }
   get('arc').addEventListener('pointerdown',takeOver)
   const center=()=>steer(0)
   for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])get('tiller').addEventListener(event,center)
-  const releaseHelm=drag('arc',(x,y,h)=>steer(Math.round(100*Math.atan2(x,Math.max(1,(.84-y)*h))/.76)),center)
+  let previousGrip:number|undefined,turn=0
+  const releaseHelm=drag('arc',(x,y,h)=>{
+    if(!fleet[s.boat].wheel){
+      steer(Math.round(100*Math.atan2(x,Math.max(1,(.84-y)*h))/.76))
+      return
+    }
+    // Unwrap a finger's rotation around the hub even across ±180 degrees.
+    const up=(.5-y)*h
+    if(Math.hypot(x,up)<h*.08)return
+    const a=Math.atan2(x,up)
+    if(previousGrip!==undefined){
+      turn=Math.max(-2.36,Math.min(2.36,turn+wheelDelta(previousGrip,a)))
+      steer(-Math.round(100*turn/2.36))
+    }
+    previousGrip=a
+  },()=>{previousGrip=undefined;turn=0;center()})
   // A touch on its own cannot change the trim. Haul in successive strokes.
   let purchase:{y:number,sheet:number}|undefined
   const releaseSheet=drag('rope',(_,y)=>{
@@ -209,7 +254,7 @@ async function launch(){
   })
   window.addEventListener('keydown',e=>{
     if(scenic||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer(e.key==='ArrowLeft'?-100:100)
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer((e.key==='ArrowLeft'?-100:100)*steeringSign(s.boat))
     if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
@@ -228,7 +273,7 @@ async function launch(){
     document.body.classList.toggle('inspect',open)
     helmView(open,steer)
     get('view').textContent=open?'Ver proa':onboard?'Exterior':'A bordo'
-    get('helm-view').textContent=open?'Volver a proa':'Ver caña y escota en 3D'
+    get('helm-view').textContent=open?'Volver a proa':'Ver '+helmTitle().toLowerCase()+' y escota en 3D'
   }
   get('helm-view').onclick=()=>{
     magnify(false)
@@ -292,7 +337,7 @@ async function launch(){
     elapsed=0
     previous=performance.now()
     lastUi=-500
-    Object.assign(s,start())
+    Object.assign(s,start(cruise&&!guided?preferred:'j80'))
     const site=starts[place.selectedIndex]
     ferry(cruise?0:-1)
     if(cruise){
@@ -302,6 +347,7 @@ async function launch(){
     orient(guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll('input'))el.value=el.defaultValue
     guide=guided?createGuide(guided):undefined
+    boatDetails()
     rate=guided?32:1
     if(guided){
       const breeze=guided.wind
@@ -311,6 +357,28 @@ async function launch(){
     assistance()
     sync()
     updateChart(s,c,true,guide,tide.level)
+  }
+  selectBoat.onchange=()=>{
+    const id=boatId(selectBoat.value)
+    if(!cruise||guide||incident){
+      preferred=id
+      reset('ria')
+      return
+    }
+    // Check the new envelope before replacing the hull. A larger yacht
+    // alongside a pier may not fit. Preserve the voyage in either case.
+    if(contact({...s,boat:id},land,obstacles)){
+      selectBoat.value=s.boat
+      get('boat-info').textContent='No hay espacio para este casco. Aléjate del obstáculo.'
+      return
+    }
+    release()
+    helmView(inspecting,steer)
+    preferred=s.boat=id
+    boatDetails()
+    sync()
+    lastUi=lastSight=-500
+    settings.open=false
   }
   function sail(tour:Tour){
     place.selectedIndex=starts.indexOf(tour.start)
@@ -414,13 +482,16 @@ async function launch(){
     if(cruise)ferry(s.time,true,s.chop)
     const {score}=mission
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp)
+    // Follow the rendered camera on every frame, even when paused.
+    const direction=windInView(c.from)
+    needle.style.transform='rotate('+direction.toFixed(2)+'deg)'
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]
       obstruction.hidden=!behindLand({x:s.x,z:s.z,y:eyeHeight()},target,land)
       lastSight=now
     }
     if(now-lastUi>100){
-      if(guide)get('tiller').value=String(Math.round(c.tiller*100))
+      if(guide)get('tiller').value=String(Math.round(c.tiller*steeringSign(s.boat)*100))
       if(auto()){get('sheet').value=String(c.sheet);sync()}
       if(magnified){
         const range=marks.value===''?'':'\n'+lengthNM(visualFix(s,landmarks[+marks.value]).range)
@@ -435,10 +506,12 @@ async function launch(){
       get('view').title=get('view').textContent||''
       get('view').classList.toggle('outside',get('view').textContent==='Exterior')
       const source=String(Math.round(c.from)%360).padStart(3,'0')+'°'
-      needle.style.transform='rotate('+(c.from-s.heading)+'deg)'
-      needle.style.opacity=c.wind>0?'1':'.35'
+      needle.style.opacity=c.wind>0?'1':'0'
       windLabel.textContent=c.wind>0?'De '+source:'Calma'
-      indicator.title='Viento simulado de '+source+' · La flecha apunta al origen respecto a la proa'
+      const angle=Math.round(Math.abs(direction))
+      const side=angle<4?'de frente':angle>176?'por detrás':angle+'° a la '+(direction>0?'derecha':'izquierda')
+      indicator.title=c.wind>0?'Viento simulado de '+source+' · '+side+' de la vista':'Calma'
+      indicator.setAttribute('aria-label',indicator.title)
       get('lesson').hidden=!!(cruise&&!guide&&!incident&&!arrived)
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
@@ -448,7 +521,7 @@ async function launch(){
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
       const result=incident?'':stopover?'Seguir para volver a Vigo':atRodas()?'Viento y ajustes · Faro o Vigo':arrived===atlantic?'Viento y ajustes · Volver a Rodas':
-        atVigo()?'Viento y ajustes · Seguir a Rande':arrived===inlet?'Viento y ajustes · Seguir a Cíes':arrived?'En pausa · Seguir para navegar':inspecting?'Arrastra la caña para gobernar':guide?
+        atVigo()?'Viento y ajustes · Seguir a Rande':arrived===inlet?'Viento y ajustes · Seguir a Cíes':arrived?'En pausa · Seguir para navegar':inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):guide?
         'Tramo '+(guide.leg+1)+'/'+guide.tour.legs.length+' · '+(Math.hypot(s.x-guide.target.x,s.z-guide.target.z)/1852).toFixed(2).replace('.',',')+' M':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'

@@ -1,3 +1,4 @@
+import {fleet} from './fleet.ts'
 import {rad,type State} from './sim.ts'
 
 export type Obstacle={x:number,z:number,radius:number}
@@ -27,17 +28,19 @@ export const starts=[
   {name:'Trasatlánticos · Vigo',x:-114,z:220,look:143}
 ]
 
-// Three overlapping discs approximate an 8 m hull. Movement during a fixed
+// Three overlapping discs approximate the selected hull. Movement during a fixed
 // physics step is much smaller than their diameter. No invented depth values.
 export function contact(s:State,land:Sounding,objects:Obstacle[]){
   const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
-  for(const k of [-2.6,0,2.6]){
+  const {arm,radius}=fleet[s.boat]
+  for(let i=-1;i<=1;i++){
+    const k=i*arm
     const x=s.x+k*dx,z=s.z+k*dz
     const h=land(x,z)
     if(!Number.isFinite(h))return 'Límite de la zona'
     if(h>0)return 'Encallado'
     for(const o of objects){
-      const d=x-o.x,r=o.radius+1.35
+      const d=x-o.x,r=o.radius+radius
       if(Math.abs(d)>r)continue
       if(d*d+(z-o.z)**2<=r*r)return 'Colisión'
     }
@@ -53,7 +56,7 @@ export function impact(s:State,reason:string){
 
 // Static port objects are in a fixed prefix. Traffic is appended and its
 // centres move in place, so always keep those references in the candidate
-// list. The outer 4 m encloses all three hull discs in every orientation.
+// list. The outer 5 m encloses all three hull discs in every orientation.
 export function nearbyObstacles(objects:Obstacle[],fixedCount:number){
   const candidates:Obstacle[]=[]
   let east=Infinity,south=Infinity
@@ -64,7 +67,7 @@ export function nearbyObstacles(objects:Obstacle[],fixedCount:number){
     candidates.length=0
     for(let i=0;i<objects.length;i++){
       const o=objects[i]
-      const margin=o.radius+28
+      const margin=o.radius+29
       if(i>=fixedCount||Math.abs(o.x-x)<=margin&&Math.abs(o.z-z)<=margin)candidates.push(o)
     }
     return candidates

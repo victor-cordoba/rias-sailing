@@ -12,6 +12,7 @@ import {apronPoint} from '../../src/domaio.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
+import {fleet} from '../../src/fleet.ts'
 import {contact,starts,nearbyObstacles} from '../../src/navigation.ts'
 import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,atlantic,beyondRodas,homeward,beyondFaro,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
@@ -333,6 +334,10 @@ console.log('Conectividad teórica del juego. Sin validar maniobras, tráfico, g
 // Nominal courses 221°–275°. A constant, simulated 12 kn from 345° keeps
 // every leg outside the no-go zone, with the game's original heading and speed.
 const pilot=createGuide()
+for(const id of Object.keys(fleet))for(const site of starts){
+  assert.equal(contact({...start(id),...site},height,portObstacles),'',id+' · '+site.name)
+}
+console.log('Salidas de flota verificadas',Object.keys(fleet).length*starts.length)
 const boat={...start(),x:departure.x,z:departure.z}
 const input={...defaults(),...breeze}
 const mobile=withTraffic.slice(portObstacles.length)

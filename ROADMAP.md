@@ -31,7 +31,7 @@ La ruta ensayada en 0.5.4 une San Simón, el vano de Rande, Vigo, Rodas y la car
 
 - Sol por fecha y posición, dispersión Rayleigh y Mie, bruma por distancia, nubes según presupuesto, sonido espacial. Comparar amanecer, mediodía, ocaso y niebla usando visibilidad documentada. Repetir con viento local y condiciones manuales.
 - Sustituir polar sintética por modelo calibrado con fuerzas y momentos, deriva, escora, resistencia e inercia. Medir pérdida de gobierno, arrancada, virada y trasluchada. Separar movimiento sobre fondo y sobre agua. Mayor y foque con trimado individual, tensión, curvatura, twist, costuras y flameo.
-- Empezar por J/80. Continuar con Oceanis 34.1, ILCA, Bavaria Cruiser 46, Lagoon 42 e IMOCA 60. Validar materiales, medidas públicas, pivotes, jarcia, cabos trenzados, apéndices, texturas y niveles de detalle. Modelar caña o rueda funcional y sus relaciones físicas.
+- Calibrar el J/80 y contrastar los prototipos de Oceanis 34.1 e ILCA 7 introducidos en 0.8.0. Después, Bavaria Cruiser 46, Lagoon 42 e IMOCA 60. Validar materiales, medidas públicas, pivotes, jarcia, cabos trenzados, apéndices, texturas y niveles de detalle. Modelar caña o rueda funcional y sus relaciones físicas.
 - **Aceptación**. Contrastar curvas de prueba con una polar autorizada. Revisar cubierta en primer plano y recorridos interiores. Medir en Safari físico de iPhone 16 Pro, iPad Pro y MacBook Pro M3 con WebGPU y alternativa WebGL 2. Objetivos de 60 FPS en equipos potentes y 30 FPS sostenidos en móviles compatibles. Registrar percentiles y caídas por temperatura. Si no hay mediciones, quedan pendientes.
 
 ## Después de la ría

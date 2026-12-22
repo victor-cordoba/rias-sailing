@@ -1,4 +1,5 @@
 import {fleetGeometry} from './hull.ts'
+import {noise} from './noise.ts'
 import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {domaio} from './domaio.ts'
@@ -1126,6 +1127,46 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     // Narrow steel ladder and separate rungs at the seaward head.
     for(const sign of [-1,1])pier.put(steel,sign*.33,1.43,span+.19,.079,3.84,.11)
     for(let i=0;i<9;i++)pier.put(steel,0,.16+.29*i,span+.19,.7,.062,.08)
+  }
+
+  // Vegetation suggested by the dark bands on PNOA 4-3. Local placement,
+  // size and species are scenic. Keep the district seed and contacts intact.
+  const cangasHomes=skyline.filter(b=>b.x< -4820&&b.x> -5330&&b.z< -1330&&b.z> -2230)
+  function foliageAt(x:number,z:number,w:number,h:number,angle:number,low=false){
+    const y=height(x,z),r=w*.39
+    if(!(y>(low?4:13)))return
+    if([height(x-r,z),height(x+r,z),height(x,z-r),height(x,z+r)]
+      .some(a=>!(a>3.4)||Math.abs(a-y)>h*.72))return
+    if(cangasHomes.some(b=>(b.x-x)**2+(b.z-z)**2<(b.radius+r)**2))return
+    const tone=noise(x/21,z/29)
+    const tint=tone<.3?0xe5dec5:tone<.62?0xc7d3cd:0xe7ddc5
+    if(!low)city.put(0x574a43,x,y+h*.19,z,.24,h*.78,.24)
+    for(let side=0;side<2;side++){
+      pose.position.set(x,y+h*(low ? .22 : .52),z)
+      pose.rotation.set(0,angle+side*Math.PI/2,.14*Math.sin(x+z),'YXZ')
+      pose.scale.set(w,h*(side?1.25:1.41),1)
+      add('crown',tint)
+    }
+  }
+  // Low growth in the narrow gap between the rear wall and the quay.
+  for(let i=0;i<84;i++){
+    const v=-69+49*((i*.618034)%1),u=-56+11*((i+.5)/84)
+    const {x,z}=fish.at(u,v)
+    foliageAt(x,z,2.7+1.6*Math.sin(i*3.82)**2,1.45+.9*Math.cos(i*4.11)**2,i*2.39996,true)
+  }
+  // Keep the lower road and the residential strip clear. Break the upper
+  // canopy into groups with gaps, preserving the silhouette of the houses.
+  for(let i=0;i<1140;i++){
+    const x=-5180+175*((i*.618034)%1),z=-2140+598*(i+.5)/1140
+    const grove=noise(x/61,z/55)
+    const edge=Math.min(x+5180,-5005-x,z+2140,-1542-z)
+    if(grove<.32||noise(x/13,z/15)<.25+.48*Math.max(0,1-edge/37))continue
+    const h=5.2+7*grove+2*Math.sin(i)
+    foliageAt(x,z,h*1.19,h,i*2.39996)
+  }
+  for(let i=0;i<90;i++){
+    const x=-4976+93*((i*.618034)%1),z=-1470+86*(i+.5)/90
+    if(noise(x/16,z/18)>.41)foliageAt(x,z,7.2,3.1+1.4*Math.cos(i),i*2.39996,true)
   }
 
   const color=new T.Color()

@@ -6,6 +6,7 @@ import {attribute,materialColor,mix,positionLocal,smoothstep,texture,uniform,uv 
 import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
+import {market} from './cangas'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
 import harbours from './harbours.b64?raw'
@@ -162,6 +163,27 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
       surface.bumpMap=grain
       surface.bumpScale=.38
     }
+  }
+  // On tile 4-3 the white roof pixels also fall on the exposed incline
+  // behind the modelled sheds. Tone down that short slope on the 8 m mesh
+  // only, without repainting the chart, moving vertices or changing UVs.
+  if(p.contains(market.x,market.z)){
+    const shades=new Float32Array(p.surface.length*3).fill(1)
+    const c=Math.cos(market.angle),s=Math.sin(market.angle)
+    for(let k=0;k<p.surface.length;k++){
+      if(p.surface[k]<=3.5||p.surface[k]>14)continue
+      const x=pos[3*k]-market.x,z=pos[3*k+2]-market.z
+      const u=x*c-z*s,v=x*s+z*c
+      const edge=Math.min(u+74,-33-u,v+83,-10-v)
+      if(edge<=0)continue
+      const cover=T.MathUtils.smoothstep(edge,0,11)*T.MathUtils.smoothstep(p.surface[k],3.5,5)
+      const mottling=.12*noise(u/9,v/12)
+      shades[3*k]=1-cover*(.84-mottling)
+      shades[3*k+1]=1-cover*(.82-mottling)
+      shades[3*k+2]=1-cover*(.88-mottling)
+    }
+    g.setAttribute('color',new T.BufferAttribute(shades,3))
+    surface.vertexColors=true
   }
   const mesh=new T.Mesh(g,surface)
   mesh.name='MDT05 · '+p.x0+' '+p.z0+' · 8 m'

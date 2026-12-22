@@ -130,3 +130,15 @@ En [hull.ts](src/hull.ts) la carena y la quilla son originales. Objetivos de pro
 ## Identidad y tipografía
 
 Icono [capitan.svg](public/capitan.svg) original. Referencia funcional del propietario, [Archivo visual](https://victorcordoba.com/inspiracion/#widget-mapa), tarjeta de ubicación, marfil y pestañas acristaladas. [Outfit variable](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/outfit), Copyright 2021 The Outfit Project Authors, [SIL OFL 1.1](public/fonts/OFL.txt). TTF original alojada con el juego, blob `466d6245f9582df39bf73da91a8b3c938fd061cd`, sin peticiones a Google en partida.
+
+## Flota de 0.8.0
+
+Modelos originales de geometría procedural en metros. No se distribuyen planos del fabricante ni logotipos de las clases. Se han utilizado dimensiones públicas como referencia. Los perfiles de [fleet.ts](src/fleet.ts) aproximan las respuestas al timón, el trimado y la inercia y no equivalen a ensayos de mar.
+
+| Referencia | Casco, manga y calado | Representación |
+| --- | --- | --- |
+| [J/80](https://jboats.com/j80-tech-specs) | 8,00 × 2,51 × 1,49 m | Casco y cubierta deportivos, botalón recogido, caña y dos velas. |
+| [Beneteau Oceanis 34.1](https://www.beneteau.com/oceanis/oceanis-341) · [ficha secundaria](https://github.com/morgan3d/sailing/blob/f08b1501e1c22047690da6755db33e38b310a6fa/cruisers/index.md.html) | 9,96 × 3,57 × 2,00 m. Eslora total de referencia 10,77 m. | [Crucero](src/cruiser.ts) con quilla profunda, cabina, doble rueda y dos palas. |
+| [ILCA 7, referencia secundaria](https://github.com/lofilobzik/sail/blob/a3aae5e83717c2ca7ff4367f80f86ebd91e9ad26/docs/INDEX.md) | 4,23 × 1,37 × 0,79 m aprox. | [Monoplaza](src/dinghy.ts) con orza bajada, una mayor, caña y prolongador. El FBX MIT sigue fuera de dist. |
+
+Los perfiles de carena, los cortes de vela y la distribución de herrajes se han interpretado para el juego. El calado se representa en el casco, sin deducir sondas del modelo de terreno.

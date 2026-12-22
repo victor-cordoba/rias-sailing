@@ -384,6 +384,7 @@ async function check(width, height, built = false, extra = false) {
     }
     if(built){
       await page.locator('summary').tap()
+      if(!(await ui('atlantic').isVisible()))await ui('tours').tap()
       await ui('atlantic').tap()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
       await ui('pause').tap()
@@ -404,6 +405,7 @@ async function check(width, height, built = false, extra = false) {
     }
     if(width===390||built){
       await page.locator('summary').click()
+      if(!(await ui('passage').isVisible()))await ui('tours').click()
       await ui('passage').click()
       await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Vano de Rande'))
       assert.equal(await ui('from').inputValue(),'345')

@@ -12,7 +12,9 @@
 
 *O Capitán do Carallo* es un juego de navegación a vela en 3D para el navegador. El reto consiste en elegir por dónde pasar, leer el viento y sacar partido a cada barco. A veces, para llegar antes a una isla, toca apuntar un buen rato en otra dirección.
 
-**Desde el iPad, en la revisión 0.7.3**. Toca el capitán para abrir la escuela y reiniciar. El engranaje abre **Viento y ajustes**. La flecha ámbar señala de dónde viene el viento respecto a la proa, junto a la dirección geográfica de procedencia. La tarjeta de ubicación abre la carta. Los prismáticos están justo debajo. Usa `?vista=barco` para ver de cerca el casco y arrastra para girar la cámara. Añade `?vista=lonja` al final de la dirección del juego para abrir Cangas en pausa. Toca **Mandos** para ver la demora y la distancia a la lonja. Cierra **Prismáticos** y pulsa **Seguir** para navegar desde ahí. También puedes abrir `vigo`, `dique`, `rodeira`, `rande`, `rodas`, `cantil` y `faro`. Cada enlace usa una salida ya existente. Al abrir los prismáticos, el selector agrupa al principio las referencias que estaban a menos de una milla en ese momento. La distancia se actualiza mientras navegas.
+**Flota en navegación libre**. En el engranaje elige **Embarcación**. Abre [J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco), [Oceanis 34.1](https://sailing.victorcordoba.com/?barco=oceanis&vista=barco) o [ILCA 7](https://sailing.victorcordoba.com/?barco=ilca&vista=barco) para ver el casco en pausa. Toca **Mandos** y después **Seguir**. La rueda gira la proa hacia el mismo lado. Con la caña la proa gira hacia la banda opuesta. La escuela y los paseos guiados usan el J/80. Selecciona **Ría · Navegación libre** en el capitán para recuperar tu barco.
+
+**Desde el iPad**. Toca el capitán para abrir la escuela y reiniciar. El engranaje abre **Viento y ajustes**. La flecha ámbar señala de dónde viene el viento respecto a la vista de la cámara, junto a la dirección geográfica de procedencia. La tarjeta de ubicación abre la carta. Los prismáticos están justo debajo. Usa `?vista=barco` para ver de cerca el casco y arrastra para girar la cámara. Añade `?vista=lonja` al final de la dirección del juego para abrir Cangas en pausa. Toca **Mandos** para ver la demora y la distancia a la lonja. Cierra **Prismáticos** y pulsa **Seguir** para navegar desde ahí. También puedes abrir `vigo`, `dique`, `rodeira`, `rande`, `rodas`, `cantil` y `faro`. Cada enlace usa una salida ya existente. Al abrir los prismáticos, el selector agrupa al principio las referencias que estaban a menos de una milla en ese momento. La distancia se actualiza mientras navegas.
 
 **Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
@@ -22,7 +24,7 @@ En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mi
 
 ## Por Rande hasta San Simón y las Cíes
 
-1. Abre **Viento y ajustes** y toca **Paseo · Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **Ritmo** para acelerar o toca la caña para gobernar.
+1. Abre **Viento y ajustes → Paseos guiados** y toca **Paseo · Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **Ritmo** para acelerar o toca la caña para gobernar.
 2. Al llegar a San Simón, deja el barco en pausa. En **Viento y ajustes** elige **Continuar a Cíes · Viento 345°**. Al aceptar, el viento simulado cambia de dirección. Regresas bajo el puente y pasas por Vigo antes de Rodas. Abre **Carta** para comprobar la derrota.
 3. Desde la pausa de Rodas puedes seguir al faro o elegir **Volver a Vigo · Viento 165°**. El regreso también está disponible tras volver del faro. En Vigo puedes volver a entrar en la ría. Cada enlace conserva el casco, el tiempo y la trayectoria. Pulsar **Seguir** tras una llegada final te devuelve la caña. **↻** reinicia el tramo actual.
 
@@ -30,7 +32,7 @@ Los paseos utilizan viento prefijado y la física del juego. La elección de rut
 
 ## Ida y vuelta entre los puertos
 
-Elige **Viento y ajustes → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona **Dique de Cangas** para ver la escollera o **Morro de Cangas** para mirar al extremo oriental, junto a la bocana. Elige **Lonja de Cangas** para ver los dos pabellones, las escalas y la fachada de carga hacia el oeste. A estribor del morro puedes buscar Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
+Elige **Viento y ajustes → Paseos guiados → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona **Dique de Cangas** para ver la escollera o **Morro de Cangas** para mirar al extremo oriental, junto a la bocana. Elige **Lonja de Cangas** para ver los dos pabellones, las escalas y la fachada de carga hacia el oeste. A estribor del morro puedes buscar Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
 
 Pulsa **Seguir** para regresar a Vigo con el mismo barco. Puedes tomar la caña en cualquier momento. La escala pausa la navegación frente al dique, sin amarrar. Desde Vigo prueba los prismáticos sobre el club, la Estación Marítima y A Laxe. Las referencias de observación pueden estar en tierra. No son destinos del piloto.
 
@@ -46,7 +48,7 @@ El color del agua es orientativo y carece de valor náutico.
 
 ## Paseo guiado de San Simón a Cíes
 
-Abre **Viento y ajustes → Paseo · San Simón → Cíes**. Empiezas una partida nueva con 12 nudos del 345°. El piloto mueve la caña y la escota, pasa bajo Rande, se aproxima al Náutico de Vigo y deja el juego en pausa al alcanzar Rodas. **Seguir** te permite explorar desde ahí.
+Abre **Viento y ajustes → Paseos guiados → Paseo · San Simón → Cíes**. Empiezas una partida nueva con 12 nudos del 345°. El piloto mueve la caña y la escota, pasa bajo Rande, se aproxima al Náutico de Vigo y deja el juego en pausa al alcanzar Rodas. **Seguir** te permite explorar desde ahí.
 
 Si prefieres continuar por el Freu da Porta, en la pausa de Rodas abre **Viento y ajustes → Continuar al faro sin reiniciar**. El mismo barco sale entre Illa do Faro y San Martiño. Se mantienen la derrota, la velocidad, la posición y el tiempo. Con viento simulado de 12 nudos del 345°, al terminar el tramo abre **Prismáticos → Faro de Cíes** para mirar hacia la isla desde el Atlántico.
 
