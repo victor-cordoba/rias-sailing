@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {cord} from './ropework.ts'
 import {batch} from './deck.ts'
 
 type Point = [number,number,number]
@@ -147,6 +148,12 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     parts.rod([s*.024,.363,mast],[s*.089,.254,-.74],.0045,line)
     parts.rod([s*.089,.254,-.74],[s*.184,.216,-.342],.0045,line)
     parts.rod([s*.184,.216,-.342],[s*.206,.211,-.075],.0045,line)
+    parts.rod([s*.206,.211,-.075],[s*.209,.208,.056],.0045,line)
+    parts.rod([s*.209,.208,.056],[s*.201,.204,.113],.0045,line)
+    parts.rod([s*.201,.204,.113],[s*.172,.203,.119],.006,line)
+    parts.rod([s*.172,.203,.119],[s*.172,.203,.09],.0055,line)
+    parts.rod([s*.172,.203,.09],[s*.22,.215,.12],.0045,line)
+    parts.rod([s*.22,.215,.12],[s*.23,.215,.132],.0045,white)
     // Traveler anchors on the stern and inspection ports on the aft deck.
     aluminium.disc(.337*s,.195,1.995,.027,.021,steel)
     parts.disc(.337*s,.216,1.995,.016,.016,black)
@@ -176,19 +183,42 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     parts.rod([0,.115,z],[0,.061,z],.023,black)
     aluminium.box(0,.063,z,.122,.013,.048,steel)
   }
-  parts.disc(0,.055,.29,.051,.103,black)
+  // Swivel base, compression spring, flanges and recessed fixing heads.
+  parts.disc(0,.055,.29,.053,.012,black)
+  aluminium.disc(0,.067,.29,.044,.008,steel)
+  parts.disc(0,.075,.29,.019,.083,black)
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3
+    aluminium.disc(.034*Math.cos(a),.075,.29+.034*Math.sin(a),.005,.003,grey)
+    aluminium.disc(0,.081+.012*i,.29,.024,.004,grey)
+    parts.disc(0,.084+.012*i,.29,.022,.004,black)
+  }
+  aluminium.disc(0,.154,.29,.034,.006,grey)
   aluminium.disc(0,.158,.29,.018,.041,steel)
+  const rim=.026+.0055
   function sheave(group:ReturnType<typeof batch>,z:number,y:number){
     group.rod([-.014,y,z],[.014,y,z],.026,black)
-    group.rod([-.019,y,z],[.019,y,z],.009,steel)
+    group.rod([-.022,y,z],[.022,y,z],.009,steel)
+    for(const side of [-1,1]){
+      group.rod([side*.014,y,z],[side*.018,y,z],.033,grey)
+      group.rod([side*.019,y,z],[side*.023,y,z],.008,steel)
+    }
   }
   sheave(parts,.29,.213)
+  for(const side of [-1,1]){
+    aluminium.rod([side*.015,.211,.29],[side*.015,.173,.29],.007,grey)
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3
+      const cy=.213+.023*Math.cos(a),cz=.29+.023*Math.sin(a)
+      parts.rod([side*.017,cy,cz],[side*.019,cy,cz],.004,black)
+    }
+  }
   for(const z of [1.51,2.62]){
     spar.disc(0,-.062,z,.009,.038,grey)
     sheave(spar,z,-.073)
   }
-  spar.rod([0,-.098,1.51],[0,-.098,2.62],.0055,sheet)
-  parts.rod([0,.212,.316],[.198,.06,.66],.0055,sheet)
+  spar.rod([0,-.073-rim,1.51],[0,-.073-rim,2.62],.0055,sheet)
+  parts.rod([0,.213,.29+rim],[.198,.06,.66],.0055,sheet)
   const coil=(i:number):Point=>[.148+.068*Math.cos(i*Math.PI/9),.061+i*.00038,.66+.109*Math.sin(i*Math.PI/9)]
   for(let i=0;i<45;i++)parts.rod(coil(i),coil(i+1),.0055,sheet)
 
@@ -225,14 +255,15 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   // to the aft boom block. The sheet then runs forward to the ratchet.
   const car=new T.Group()
   const traveler=batch(car,.19,.33)
-  sheave(traveler,0,0)
+  traveler.rod([0,0,-.014],[0,0,.014],.026,black)
+  traveler.rod([0,0,-.021],[0,0,.021],.009,steel)
   traveler.disc(0,.018,0,.011,.028,steel)
   sheave(traveler,0,.058)
   traveler.finish()
   boat.add(car)
   const segments=6
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.0055,.0055,1,7,1,true),
-    new T.MeshStandardMaterial({roughness:.79}),6*segments)
+    cord(0xffffff,2),6*segments)
   for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i<2*segments||i>=5*segments?black:sheet))
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
@@ -268,15 +299,16 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
       const side=2*i-1
       start.set(side*.337,.225,1.995)
       end.copy(car.position)
+      end.y+=rim
       span(i,0)
       start.copy(car.position)
       start.y+=.058
-      start.z+=side*.023
-      end.set(0,-.073,2.62+side*.022).applyQuaternion(boom.quaternion).add(boom.position)
+      start.z+=side*rim
+      end.set(0,-.073,2.62+side*rim).applyQuaternion(boom.quaternion).add(boom.position)
       span(i+2,loose)
     }
-    start.set(0,.213,.266)
-    end.set(0,-.073,1.485).applyQuaternion(boom.quaternion).add(boom.position)
+    start.set(0,.213,.29-rim)
+    end.set(0,-.073,1.51-rim).applyQuaternion(boom.quaternion).add(boom.position)
     span(4,loose)
     rope.instanceMatrix.needsUpdate=true
   }

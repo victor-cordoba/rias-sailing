@@ -115,7 +115,7 @@ async function launch(){
   }
   marks.onchange=focusReference
   canvas.addEventListener('freeview',()=>{marks.value='';obstruction.hidden=true})
-  let magnified=false,inspecting=false,closeUp=false
+  let magnified=false,inspecting=false,closeUp=false,rigView=false
   function magnify(value:boolean){
     if(value&&(inspecting||closeUp))inspection(false)
     if(value){
@@ -201,6 +201,7 @@ async function launch(){
     get('board').setAttribute('aria-valuetext',label)
   }
   get('board').oninput=trimBoard
+  const fittingTitle=()=>s.boat==='ilca'?'Ver polea y escota':'Ver winche y escota'
   const helmTitle=()=>fleet[s.boat].wheel?'Rueda':'Caña'
   function boatDetails(){
     const model=fleet[s.boat]
@@ -212,6 +213,7 @@ async function launch(){
       (model.wheel?'Doble rueda':s.boat==='ilca'?'Solo mayor':'Caña')+
       (!cruise||guide?' · Cambiar inicia navegación libre':'')
     document.body.classList.toggle('wheeled',model.wheel)
+    get('rig-view').textContent=rigView?'Volver al exterior':fittingTitle()
     get('helm-name').textContent=helmTitle()
     get('tiller').setAttribute('aria-label',helmTitle())
     get('helm-view').textContent=inspecting?'Volver a proa':'Ver '+helmTitle().toLowerCase()+' y escota en 3D'
@@ -342,7 +344,8 @@ async function launch(){
     get('pause').textContent=paused?'Seguir':'Pausa'
   }
   function inspection(open:boolean){
-    closeUp=false
+    closeUp=rigView=false
+    get('rig-view').textContent=fittingTitle()
     get('boat-view').textContent='Ver el barco de cerca'
     inspecting=open
     pauseTools()
@@ -359,19 +362,21 @@ async function launch(){
     orient()
     document.querySelector('details')!.open=false
   }
-  function showBoat(open:boolean){
+  function showBoat(open:boolean,fitting=false){
     magnify(false)
     onboard=false
     inspection(false)
     closeUp=open
-    orient(open?53:14)
+    rigView=open&&fitting
+    orient(rigView?-27:open?53:14)
     if(open){
       get('view').textContent='Exterior'
-      get('boat-view').textContent='Volver al exterior'
+      get(rigView?'rig-view':'boat-view').textContent='Volver al exterior'
     }
     document.querySelector('details')!.open=false
   }
-  get('boat-view').onclick=()=>showBoat(!closeUp)
+  get('boat-view').onclick=()=>showBoat(!closeUp||rigView)
+  get('rig-view').onclick=()=>showBoat(!rigView,true)
   get('view').onclick=()=>{
     if(closeUp){showBoat(false);return}
     magnify(false)
@@ -630,7 +635,7 @@ async function launch(){
     tide.setWind(s.chopFrom)
     if(cruise)ferry(s.time,true,s.chop)
     const {score}=mission
-    const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp)
+    const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp,rigView)
     // Follow the rendered camera on every frame, even when paused.
     instruments(s,c,!!guide,paused)
     audio.update(audible?+volume.value/100:0,paused,waterSpeed(s)/knot,c.wind,s.time)

@@ -5,7 +5,7 @@ export const sailColumns=19,sailRows=25
 // three corners remain on the rig. The sheet load is dimensionless and
 // this deformation is illustrative, not an aerodynamic force solution.
 export function shapeCloth(grid:Grid,height:number,length:number,rake:number,
-  boom:number,load:number,time:number){
+  boom:number,load:number,time:number,clewRise=0){
   const luff=Math.hypot(height,rake),y=height/luff,z=rake/luff
   const side=Math.tanh(boom/6),slack=1-load
   const fullness=side*(.063+.07*load)
@@ -20,7 +20,7 @@ export function shapeCloth(grid:Grid,height:number,length:number,rake:number,
       const camber=chord*4*u*(1-u)*(fullness*(1.23-.46*u)+flutter*u)
       const cross=y*aft*sa+camber*ca
       const offset=camber*sa+y*aft*(1-ca)
-      grid.setXYZ(j*sailColumns+i,cross,height*v+z*offset,rake*v+aft-y*offset)
+      grid.setXYZ(j*sailColumns+i,cross,height*v+z*offset+clewRise*u*(1-v),rake*v+aft-y*offset)
     }
   }
 }

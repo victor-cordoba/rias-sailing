@@ -99,3 +99,5 @@
 #foil output{color:#14625c}
 #foil strong{display:block;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
 .ends{font-size:12px;color:#395659}
+
+#settings .close-views #rig-view{grid-column:1/-1;min-height:44px;background:#dce9e7;color:#10363d}

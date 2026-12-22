@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {lines,cord,fairlead,sheetLead,winch} from './ropework.ts'
 import {batch} from './deck.ts'
 
 // Original Oceanis 34.1 study. Local metres, bow -Z, waterline Y=0.
@@ -128,7 +129,7 @@ function foil(parts:Parts,rings:number[][]){
     })),navy)
 }
 
-function joinery(deck:Parts,metal:Parts){
+function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
   function boards(x:number,y:number,z:number,w:number,d:number,count:number){
     const step=w/count
     deck.box(x,y-.023,z,w,.037,d,caulk)
@@ -192,20 +193,29 @@ function joinery(deck:Parts,metal:Parts){
       for(const d of [-.063,.063])metal.disc(px,y+.03,z+d,.024,.064,steel)
       metal.rod([px,y+.094,z-.183],[px,y+.094,z+.183],.019,steel)
     }
+    // Open cloth bag below the bank of rope clutches.
+    deck.box(side*.592,1.386,1.273,.273,.363,.019,0x303f50)
+    for(const k of [-1,1])deck.box(side*.592+k*.129,1.386,1.169,.016,.363,.195,0x283846)
+    deck.box(side*.592,1.562,1.277,.277,.023,.02,0x627381)
+    metal.disc(side*.592,1.21,1.173,.021,.01,steel)
     // Two self-tailing winches each side.
     const line=side<0?0x9b413b:0x2c7690
     for(const [wx,wy,wz] of [[side*1.345,1.747,2.97],[side*.596,1.655,.87]]){
       deck.disc(wx,wy-.012,wz,.121,.052,ivory)
       metal.disc(wx,wy+.04,wz,.112,.04,alloy)
       metal.disc(wx,wy+.08,wz,.073,.122,steel)
-      for(let i=0;i<4;i++)deck.disc(wx,wy+.081+i*.014,wz,.079,.012,line)
-      metal.disc(wx,wy+.202,wz,.096,.027,alloy)
-      metal.disc(wx,wy+.229,wz,.063,.014,steel)
-      deck.disc(wx,wy+.243,wz,.015,.004,graphite)
+      const lead=sheetLead(true,side)
+      const feed:Point[]=wz>1?
+        [[lead[0],lead[1]-.033,lead[2]],[side*1.463,1.58,1.21],[side*1.488,1.596,1.251],
+          [side*1.49,1.637,1.308],[side*1.484,1.821,1.992]]:
+        [[side*.646,1.695,.322],[side*.646,1.696,.392]]
+      winch(metal,rig,[wx,wy+.08,wz],.073,feed,wz>1?line:0xa24836,4)
     }
-    deck.rod([side*1.43,1.079,-.664],[side*1.488,1.61,1.251],.007,line)
-    deck.rod([side*1.488,1.61,1.251],[side*1.417,1.85,2.97],.007,line)
-    metal.disc(side*1.43,1.04,-.664,.046,.058,alloy)
+    fairlead(metal,sheetLead(true,side),1.648)
+    metal.disc(side*1.488,1.04,1.251,.032,.604,alloy)
+    metal.box(side*1.463,1.51,1.251,.082,.079,.109,ivory)
+    metal.rod([side*1.451,1.631,1.251],[side*1.524,1.631,1.251],.028,graphite)
+    metal.rod([side*1.437,1.631,1.251],[side*1.538,1.631,1.251],.008,steel)
   }
   // Stowed swim platform and rubber seal on the transom.
   deck.box(0,.622,4.984,2.526,.783,.014,graphite)
@@ -214,7 +224,7 @@ function joinery(deck:Parts,metal:Parts){
   metal.box(0,.899,5,.32,.028,.026,steel)
 }
 
-function standingRig(deck:Parts,metal:Parts,boom:T.Group){
+function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof lines>){
   // Fractional sloop with two pairs of swept spreaders and split backstay.
   metal.disc(0,1.647,-1.1,.14,.076,alloy)
   metal.disc(0,1.723,-1.1,.086,12.192,steel)
@@ -248,13 +258,15 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group){
     metal.rod([side*1.284,1.075,4.74],[0,3.82,4.05],.008,alloy)
     for(let i=0;i<3;i++){
       const x=side*(.49+i*.078),line=[0xc3b36f,0x347c92,0xa24836][i]
-      deck.rod([side*.078,4.54+i*.3,-1.1],[side*.119,1.788,-1.1+i*.066],.006,line)
-      deck.rod([side*.119,1.788,-1.1+i*.066],[x,1.687,-.419],.006,line)
-      deck.rod([x,1.687,-.419],[x,1.695,.322],.006,line)
+      const end:Point[]=[[side*.092,13.7-i*.49,-1.1+i*.017],[side*.125,1.804,-1.1+i*.066],
+        [side*.155,1.787,-1.064+i*.066],[x,1.687,-.419],[x,1.695,.322]]
+      if(i!==2)end.push([x,1.691,.434],[x,1.659,.475],[x,1.656,.506])
+      rig.run(end,line)
+      metal.disc(x,1.647,-.419,.028,.064,alloy)
+      metal.disc(side*.127,1.647,-1.1+i*.066,.023,.135,alloy)
       deck.box(x,1.697,.302,.052,.08,.204,graphite)
       metal.box(x,1.738,.302,.03,.017,.16,alloy)
     }
-    deck.rod([side*.645,1.696,.392],[side*.665,1.755,.87],.006,0xa24836)
     metal.disc(side*.738,1.647,-.02,.055,.065,alloy)
     deck.disc(side*.738,1.712,-.02,.043,.036,graphite)
     // Stanchions and double lifelines laid along the sheer.
@@ -322,7 +334,7 @@ function steering(parent:T.Group,side:number){
 function sheet(boat:T.Group,boom:T.Group){
   const steps=7
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.007,.007,1,7,1,true),
-    new T.MeshStandardMaterial({color:0xd8b369,roughness:.82}),4*steps)
+    cord(0xd8b369,3),4*steps)
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
   boat.add(rope)
@@ -357,8 +369,10 @@ export function buildCruiser(boat:T.Group,tiller:T.Group,boom:T.Group){
   foil(deck,[[-.33,-1.09,1.66,.147],[-.57,-1.03,1.59,.121],
     [-1.735,-.513,1.071,.091],[-1.757,-.797,1.612,.165],
     [-1.89,-.826,1.752,.188],[-1.978,-.775,1.664,.13],[-2,-.662,1.477,.018]])
-  joinery(deck,metal)
-  standingRig(deck,metal,boom)
+  const running=lines(boat)
+  joinery(deck,metal,running)
+  running.finish()
+  standingRig(deck,metal,boom,running)
   deck.finish()
   metal.finish()
   tiller.position.set(0,0,0)

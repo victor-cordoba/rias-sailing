@@ -204,7 +204,7 @@ export async function makeScene(){
     cloth.material.emissiveIntensity=.23*direct*light*Math.min(1,8*Math.abs(face))
     return sailLight(a,b,c)
   }
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false){
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
@@ -249,7 +249,7 @@ export async function makeScene(){
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
-    const near=magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
+    const near=rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
     const zoom=magnified?3:inspect?.79:1
     if(camera.near!==near||camera.zoom!==zoom){
       camera.near=near
@@ -289,6 +289,20 @@ export async function makeScene(){
       }
       camera.lookAt(camera.position.x+Math.sin(angle)*100,
         camera.position.y,camera.position.z-Math.cos(angle)*100)
+    }else if(rigView){
+      // Local orbit about the working winch or ratchet. The pivot follows
+      // roll, pitch and yaw even while the boat is moving.
+      if(cruiser)focus.set(1.345,1.88,2.97)
+      else if(dinghy)focus.set(0,.198,.29)
+      else focus.set(.766,.92,.243)
+      const elevation=T.MathUtils.clamp(.64+pitch,.31,1.39)
+      const radius=(dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)
+      const reach=radius*Math.cos(elevation)
+      camera.position.set(-reach*Math.sin(orbit),radius*Math.sin(elevation),reach*Math.cos(orbit)).add(focus)
+      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
+      focus.applyQuaternion(boat.quaternion).add(boat.position)
+      camera.up.applyQuaternion(boat.quaternion)
+      camera.lookAt(focus)
     }else if(closeUp){
       // Orbit the real hull without changing heading, time, heel or helm.
       // A vertical drag raises the camera, never below the water.
