@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {dikeCangas,dikeHeight,alongDike,bend,cangasHead,marketHeight,marketPoint,marketSun,landing,shed} from '../src/cangas.ts'
+import {dikeCangas,dikeHeight,alongDike,bend,cangasHead,marketHeight,marketPoint,marketSun,marketHillside,landing,shed} from '../src/cangas.ts'
 import {solarVector} from '../src/solar.ts'
 import {rippleTexture} from '../src/ocean.ts'
 
@@ -82,4 +82,21 @@ test('Lonja · sombra desde la cubierta hasta el mar de tarde y efecto de la mar
   }
   const retreat=1.2/ray.rise
   assert.ok(retreat>8&&retreat<9)
+})
+
+test('Casas de la lonja · cimentación bajo la pendiente, sin invadir el agua',()=>{
+  const slope=(x,z)=>20+.09*(x+5000)+.03*(z+1400)
+  const homes=marketHillside(slope)
+  assert.equal(homes.length,12)
+  for(const b of homes){
+    assert.ok(b.base<slope(b.x,b.z)&&b.top>slope(b.x,b.z)+6)
+    for(const other of homes){
+      if(other===b)continue
+      const dx=other.x-b.x,dz=other.z-b.z
+      assert.ok(Math.hypot(dx,dz)>17)
+    }
+  }
+  assert.equal(marketHillside(()=>0).length,0)
+  assert.equal(marketHillside((x,z)=>x>-4915?0:slope(x,z)).length,11)
+  assert.equal(marketHillside(x=>x+6000).length,0)
 })

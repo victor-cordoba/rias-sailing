@@ -61,3 +61,13 @@ Las cuatro [comparaciones RGB](https://github.com/victor-cordoba/rias-sailing/ac
 Pulsa **Pausa** y el icono de encuadre que aparece junto a los prismáticos. Toca **Mandos** para volver. La marca, el reloj de la escala y la referencia de los prismáticos se conservan mientras no muevas la vista.
 
 ![Salida de Vigo, 390 × 844](paisaje-vigo.jpg)
+
+## Contraluz previo a las correcciones · [3035c9b](https://github.com/victor-cordoba/rias-sailing/actions/runs/50973630606)
+
+| Tarde a 261° | Tarde con +1,2 m |
+| --- | --- |
+| ![Franja blanca en la dársena](lonja-tarde.jpg) | ![Mismo sol con el ojo elevado](lonja-alta.jpg) |
+| Mediodía a 261° | Grietas menos continuas a 074° |
+| ![Talud detrás del edificio](lonja-mediodia.jpg) | ![Cantil en Paisaje](paisaje-cantil.jpg) |
+
+La lonja destaca sobre una ladera casi vacía. La [ortofoto 4-3](../../../public/geodata/4-3.webp) muestra cubiertas detrás de la carretera y arbolado hacia el oeste. A la derecha del muelle se pierde textura en el reflejo solar. De los 26.880 píxeles del recorte de agua, 3.286 superan o igualan el umbral de 215 por la tarde. Esta medida incluye brillos con detalle. La pasada posterior cuenta además los píxeles que tienen algún canal a 255 en el PNG. El [solpor real en Cíes](../../img/solpor.webp) sirve como referencia del contraste del mar con el cielo. La posición del sol y el lugar difieren.

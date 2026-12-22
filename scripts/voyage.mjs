@@ -75,6 +75,21 @@ try{
       }
       return results
     }
+    // Inspect both return walls from open water. This is a camera study
+    // after the passage, never a change to a departure or the player's track.
+    window.marketStudy=async(v,cap)=>{
+      const {marketPoint,marketHillside}=await import('/src/cangas.ts')
+      const pose={...start(),...marketPoint(134,v)}
+      const reason=contact(pose,env.land,env.obstacles)
+      if(reason)throw Error('Vista de lonja · '+reason)
+      env.change('afternoon')
+      env.quality(cap)
+      env.tide.set(0)
+      env.orient()
+      env.aim({name:'Esquina',...marketPoint(35,Math.sign(v)*49),y:6.4})
+      env.draw(pose,0,false,false,0,true)
+      return {houses:marketHillside(env.land).length,stats:env.stats()}
+    }
     window.sample=()=>{
       let name='',look=0,tilt=0,deck=false
       if(pilot.done&&west){
@@ -214,6 +229,12 @@ try{
     assert.ok(pair.contrast>50,'Lienzo vacío')
     assert.equal(pair.changed,0,'La oclusión cambió píxeles visibles')
     if(pair.name==='Cantil do Lago')assert.ok(parseInt(pair.clipped)<parseInt(pair.full))
+  }
+  for(const [name,v,cap] of [['norte',-128,1.5],['sur',128,1.5],['sur-ahorro',128,1]]){
+    const data=await page.evaluate(([v,cap])=>window.marketStudy(v,cap),[v,cap])
+    console.log('Esquina de la lonja',name,JSON.stringify(data))
+    assert.ok(data.houses>=10,'Falta el caserío sobre la lonja')
+    await page.screenshot({path:'mar-paseo-lonja-'+name+'.png'})
   }
   assert.deepEqual(errors,[])
   await page.close()

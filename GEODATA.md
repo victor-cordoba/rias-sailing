@@ -243,3 +243,7 @@ La [prueba de marea](tests/tide.test.mjs) cuenta los perfiles con borde en la mi
 ### Visibilidad desde las islas
 
 El filtro de [ridge.ts](src/ridge.ts) comprueba desde la cámara la proyección completa de los extremos de cada lote situado al menos 3 km al este. Solo oculta el dibujo cuando una columna de vértices de la rejilla activa de 8 m cubre la proyección lateral y rebasa su techo en más de un metro. Tiene en cuenta el desplazamiento vertical del lote flotante. La prueba es conservadora y se omite fuera del recorte. No cambia el MDT, el nivel de agua, el conjunto de contactos ni las referencias de la carta.
+
+### Ladera occidental de la lonja
+
+En la [tesela 4-3](public/geodata/4-3.webp) del PNOA, la carretera sigue el borde urbano al oeste del muelle. La diagonal de cubiertas que va de los píxeles (178, 268) a (140, 315) orienta el caserío y la mancha verde próxima a (138, 267) guía las copas. Para pasar a metros del juego, X = 4u − 5632 y Z = 4v − 2560. Se comprueba la cota bajo las cuatro esquinas y el centro en [marketHillside](src/cangas.ts). Se descartan cimientos por debajo de 5 m o con un desnivel de 5 m o más. Las plantas, huellas, especies, alturas y pendientes de tejados son estimaciones de ambientación. Se conserva el relieve, la línea de costa y el catálogo de contactos existente.

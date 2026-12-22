@@ -1,5 +1,5 @@
 import type {Hidden} from './ridge'
-import {dikeCangas,cangasHead,market,landing,shed} from './cangas.ts'
+import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {domaio} from './domaio.ts'
 import {quayStone,stationSign,streetFoliage} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
@@ -712,6 +712,48 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     for(let y=floor+5;y<top-1;y+=3.17){
       street.put(i%3?white:stone,8.64,y,z,1.49,.28,10.65)
       street.put(0x46616a,9.33,y+.71,z,.09,.85,10.61)
+    }
+  }
+
+  // Hillside above the fish market. Keep the road open below this band.
+  // No calls to rnd(): berth positions and other districts must not move.
+  for(const [i,b] of marketHillside(height).entries()){
+    const {x,z,angle,width:w,depth:d,base,top}=b
+    const home=area(x,z,angle),wall=walls[(5*i)%walls.length]
+    home.put(wall,0,(base+top)/2,0,w,top-base,d,'house')
+    home.put(white,0,top,0,w+.55,.34,d+.43)
+    const rise=1.55+.31*(i%3)
+    for(const side of [-1,1]){
+      const q=home.at(side*w*.25,0)
+      pose.position.set(q.x,top+rise*.5+.25,q.z)
+      pose.rotation.set(0,angle,-side*Math.atan2(rise,w/2),'YXZ')
+      pose.scale.set(Math.hypot(w/2,rise)+.64,.31,d+.58)
+      add('box',clay[i%clay.length])
+    }
+    // Fill the gables under the two roof slopes.
+    for(let j=0;j<5;j++)home.put(wall,0,top+rise*(j+.5)/5,0,w*(1-j/5),rise/5+.08,d)
+    home.put(stone,1.2,top+rise,-d*.28,.87,2.43,1.09)
+    home.put(steel,1.2,top+rise+1.25,-d*.28,1.07,.14,1.27)
+    if(i%3!==1){
+      home.put(white,w*.5+.62,top-2.9,0,1.48,.27,d*.68)
+      home.put(glass,w*.5+1.26,top-2.32,0,.14,.91,d*.67)
+    }
+  }
+  // Woodland in the dark PNOA patch behind the roofs, crossed leaf cards
+  // using the same atlas as the Vigo promenade. Fixed quasi-uniform scatter.
+  for(let i=0;i<104;i++){
+    const a=i*2.39996,r=Math.sqrt((i+.5)/104)
+    const x=-5081+39*r*Math.cos(a),z=-1493+49*r*Math.sin(a)
+    const y=height(x,z)
+    if(!(y>8))continue
+    const size=8+2*Math.sin(i*5)+1.7*Math.sin(i*17)
+    const foot=area(x,z,a)
+    foot.put(0x564939,0,y+size*.29,0,.45,size*.8,.4)
+    for(let j=0;j<2;j++){
+      pose.position.set(x,y+size*.78+j*.31,z)
+      pose.rotation.set(0,a+j*Math.PI/2,.13*Math.sin(i),'YXZ')
+      pose.scale.set(size*1.2,size*1.33,1)
+      add('crown',[0xbac3ae,0xd5ddcd,0xcad4dd,0xe1e1be][i%4])
     }
   }
 

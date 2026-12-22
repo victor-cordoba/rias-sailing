@@ -53,3 +53,23 @@ export function marketHeight(x:number,z:number,h:number){
   if(u< -8||u>83||Math.abs(v)>95)return h
   return Math.min(h,3.36,Math.max(-4,Math.min(50-u,63-Math.abs(v))*.7))
 }
+
+// Small blocks inferred from the urban band west of the coastal road
+// on PNOA tile 4-3 (4 m/px). Roof shapes and storeys are illustrative.
+// Reject the whole house if the terrain no longer supports its corners.
+export function marketHillside(height:(x:number,z:number)=>number){
+  const sites=[
+    [-4920,-1488,3],[-4936,-1472,2],[-4948,-1452,3],[-4956,-1432,3],
+    [-4972,-1420,2],[-4992,-1396,3],[-5004,-1380,3],[-5024,-1360,2],
+    [-5040,-1348,3],[-5048,-1332,2],[-5064,-1320,2],[-5072,-1300,3]
+  ]
+  return sites.flatMap(([x,z,floors],i)=>{
+    const angle=-.59+.07*Math.sin(i*7),width=10+i%3,depth=12+i%5
+    const c=Math.cos(angle),s=Math.sin(angle),samples=[height(x,z)]
+    for(const u of [-width/2,width/2])for(const v of [-depth/2,depth/2])
+      samples.push(height(x+u*c+v*s,z-u*s+v*c))
+    const high=Math.max(...samples),low=Math.min(...samples)
+    if(!(low>5&&high-low<5))return []
+    return [{x,z,angle,width,depth,base:low-.6,top:samples[0]+3.05*floors}]
+  })
+}

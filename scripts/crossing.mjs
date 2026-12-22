@@ -86,13 +86,15 @@ try{
       ctx.drawImage(image,128,265,480,56,0,0,480,56)
       image.close()
       const rgba=ctx.getImageData(0,0,480,56).data
-      let sum=0,bright=0
+      let sum=0,bright=0,clipped=0,peak=0
       for(let k=0;k<rgba.length;k+=4){
         const y=rgba[k]*.213+rgba[k+1]*.715+rgba[k+2]*.072
         sum+=y
         if(y>=215)bright++
+        peak=Math.max(peak,y)
+        if(Math.max(rgba[k],rgba[k+1],rgba[k+2])===255)clipped++
       }
-      return {mean:Math.round(sum/(480*56)*100)/100,bright}
+      return {mean:Math.round(sum/(480*56)*100)/100,bright,clipped,peak:Math.round(peak)}
     },png.toString('base64'))
     await ui('scenic').tap()
     assert.equal(await ui('bearing').textContent(),bearing)
@@ -102,6 +104,10 @@ try{
   }
   console.log('Abrigo de la lonja · nivel sRGB medio y píxeles claros',JSON.stringify(water))
   assert.ok(water.tarde.mean>10&&water.tarde.mean<245,'Agua ilegible')
+  for(const [name,strip] of Object.entries(water)){
+    assert.equal(strip.clipped,0,'Canal quemado en la lámina de agua · '+name)
+  }
+  assert.ok(water.tarde.peak>210&&water.tarde.bright>water.mediodia.bright,'Falta el reflejo del sol')
   assert.notEqual(water.tarde.mean,water.ahorro.mean)
   assert.notEqual(water.tarde.mean,water.mediodia.mean)
   await page.locator('summary').tap()
