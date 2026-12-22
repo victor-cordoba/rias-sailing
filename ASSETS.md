@@ -98,3 +98,7 @@ Dos texturas originales de 512 × 1024 en [sailcloth.ts](src/sailcloth.ts), con 
 ### 0.7.2 · Escollera
 
 La [fotografía del puerto de Cangas](https://commons.wikimedia.org/?curid=19257617) orienta el contraste de la base oscura, el pretil y la barandilla. Solo se consulta en origen. Las rocas reutilizan la geometría instanciada. El mapa de luz de 512 × 512 en RGBA lineal se genera junto a las normales de 256 × 256, con sus propios niveles de mipmap. Combina tres escalas de la misma pendiente con una deformación periódica. La textura adicional ocupa unos 1,33 MiB con sus niveles de detalle sin comprimir. No hay descargas adicionales.
+
+### 0.7.3 · Lonja
+
+Volúmenes y detalles de elaboración propia sobre el recorte PNOA ya registrado. Sillería compartida con Vigo, perfiles y herrajes instanciados. Los huecos, cierres, luces y colores de la fachada son una interpretación. Pendiente cotejo fotográfico lateral de la nave.

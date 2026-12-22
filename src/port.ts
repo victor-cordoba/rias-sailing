@@ -1,4 +1,4 @@
-import {dikeCangas,cangasHead} from './cangas.ts'
+import {dikeCangas,cangasHead,market} from './cangas.ts'
 import {domaio} from './domaio.ts'
 import {quayStone,stationSign,streetFoliage} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
@@ -636,24 +636,67 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   for(let i=0;i<6;i++)pontoon(-4673+i*30,-1821,-.165,84-i*3,6.2)
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
-  const fish=area(-4780,-1408,-.2)
+  const fish=area(market.x,market.z,market.angle)
   fish.quay(0,0,106,132,3.5)
+  fish.solid(52,0,2,132)
+  fish.solid(0,65,106,2)
+  fish.solid(0,-65,106,2)
+  area(market.x,market.z,market.angle-Math.PI/2).facing(132,-53,3.5)
+  fish.facing(106,-66,3.5)
+  area(market.x,market.z,market.angle+Math.PI).facing(106,-66,3.5)
+  fish.put(0xddd8c6,53.12,3.52,0,.44,.33,132)
+  for(let j=-5;j<=5;j++){
+    const z=j*11.54
+    fish.put(0x303a3c,50.9,3.87,z,.88,.39,.94)
+    fish.put(0x44494b,50.9,4.19,z,.35,.58,.42)
+    fish.put(0x383c41,50.9,4.47,z,.57,.16,.85)
+  }
+  for(const z of [-32.5,32.5]){
+    for(const d of [-.34,.34])fish.put(0xd0a33e,53.48,2.17,z+d,.094,4.65,.094)
+    for(let j=0;j<13;j++)fish.put(steel,53.48,.12+.32*j,z,.097,.082,.72)
+  }
   for(const u of [-24,11]){
     fish.put(0xd6d4c8,u,8.08,0,33,9.23,84)
     for(const side of [-1,1]){
       const q=fish.at(u+8.35*side,0)
       pose.position.set(q.x,14.1,q.z)
-      pose.rotation.set(0,-.2,-side*.18,'YXZ')
+      pose.rotation.set(0,market.angle,-side*.18,'YXZ')
       pose.scale.set(17.5,.53,86)
       add('box',0xede9df)
       for(let n=-1;n<=1;n++)fish.put(0x415862,u+n*9,7.12,side*42.06,6.78,6.94,.64)
     }
     for(let n=-5;n<=5;n++){
-      fish.put(0x58707a,u+16.56,10.37,n*7.33,.44,2.17,5.71)
+      const v=n*7.33
+      fish.put(0x415963,u+16.56,10.37,v,.44,2.17,5.71)
+      for(const d of [-1.44,0,1.44])fish.put(0xc7c4b9,u+16.84,10.37,v+d,.14,2.19,.088)
+      fish.put(0x989d97,u+16.65,4.28,v,.31,1.24,7.32)
+      if(u>0){
+        // Deep door reveals, sectional shutters, light and steel brackets.
+        const x=u+16.9
+        fish.put(shadow,x,6.39,v,.25,5.42,5.44)
+        const lift=n===-2||n===3?2.25:0
+        fish.put(n%3?0x868e8d:0x546f76,x+.15,6.3+lift/2,v,.17,5.12-lift,5.06)
+        for(let h=4.15+lift;h<8.86;h+=.48)fish.put(0x586466,x+.24,h,v,.052,.05,5.02)
+        fish.put(0xd6d5c7,x+.94,9.18,v,2.74,.21,6.48)
+        fish.put(0x525a5e,x+1,9.03,v,2.7,.13,6.41)
+        for(const d of [-2.77,2.77]){
+          fish.beam(steel,[x+.12,7.72,v+d],[x+2.26,9.02,v+d],.14)
+          fish.put(0xd69a40,x+.6,4.31,v+d,.24,1.36,.24)
+          fish.put(0x323939,x+.6,4.58,v+d,.26,.27,.26)
+        }
+      }
       fish.put(white,u+16.85,8.21,n*7.33-3.64,.76,9,.77)
     }
   }
-  for(let j=-4;j<=4;j++)fish.put(0x333d3c,53.16,1.78,j*13,1.29,3.73,2)
+  for(let j=-4;j<=4;j++){
+    fish.put(0x333d3c,53.46,1.78,j*13,1.15,3.64,2)
+    fish.put(0x20282b,54,1.72,j*13,.31,3.26,1.64)
+  }
+  for(const z of [-49,49]){
+    fish.put(steel,44,9.95,z,.28,12.56,.28)
+    fish.put(0xb6b8b5,44,16.38,z,.86,.43,2.9)
+    for(const d of [-1,0,1])fish.put(white,44.49,16.33,z+d,.17,.29,.66)
+  }
   // A row of narrow façades along the promenade behind the marina. Heights,
   // individual balconies and roof colours are illustrative.
   const street=area(-4788,-1788,-.129)

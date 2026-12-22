@@ -34,4 +34,6 @@ La fuente de verdad para producción es [version.json](https://sailing.victorcor
 
 - **Mar y paños en Rodas**. [PR #20](https://github.com/victor-cordoba/rias-sailing/pull/20) · Mar de viento, torsión de velas, sombreado y boyas de baño simuladas. [94 pruebas de Node, 6 de Python y capturas](docs/revisiones/0.7.1/README.md) · [Hostinger 0.7.1](https://github.com/victor-cordoba/rias-sailing/actions/runs/50949209006) `fa1d5db` · `3c1c4aab26e3`. Base recuperable `bca7a3a`.
 
-- **Escollera de Cangas**. [PR #21](https://github.com/victor-cordoba/rias-sailing/pull/21) · Ajuste del resalte del terreno, vista del morro y segunda escala de microdetalle óptico. Pruebas y publicación en el parte de la PR. Base recuperable `fa1d5db`.
+- **Escollera de Cangas**. [PR #21](https://github.com/victor-cordoba/rias-sailing/pull/21) · Ajuste del resalte del terreno, vista del morro y segunda escala de microdetalle óptico. [97 pruebas de Node, 6 de Python y capturas](docs/revisiones/0.7.2/README.md). Integrada en `6219b6b`. El [primer control HTTPS](https://github.com/victor-cordoba/rias-sailing/actions/runs/50954267529) recibió 0.7.1 en lugar de 0.7.2 `5f5be9ee80a0`. Verificar el último intento en Actions y la PR antes de concluir. Base recuperable `fa1d5db`.
+
+- **Lonja de Cangas**. [PR #22](https://github.com/victor-cordoba/rias-sailing/pull/22) · Frente de carga y muelle, pruebas de contacto y diagnóstico de publicación. Estado y huella en la PR. Base recuperable `6219b6b`.

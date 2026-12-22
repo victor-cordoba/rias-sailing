@@ -26,7 +26,7 @@ Los paseos utilizan viento prefijado y la física del juego. La elección de rut
 
 ## Ida y vuelta entre los puertos
 
-Elige **Viento y ajustes → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona **Dique de Cangas** para ver la escollera o **Morro de Cangas** para mirar al extremo oriental, junto a la bocana. También puedes elegir la lonja o Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
+Elige **Viento y ajustes → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona **Dique de Cangas** para ver la escollera o **Morro de Cangas** para mirar al extremo oriental, junto a la bocana. Elige **Lonja de Cangas** para ver los dos pabellones, las escalas y la fachada de carga hacia el oeste. A estribor del morro puedes buscar Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
 
 Pulsa **Seguir** para regresar a Vigo con el mismo barco. Puedes tomar la caña en cualquier momento. La escala pausa la navegación frente al dique, sin amarrar. Desde Vigo prueba los prismáticos sobre el club, la Estación Marítima y A Laxe. Las referencias de observación pueden estar en tierra. No son destinos del piloto.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {dikeCangas,dikeHeight,alongDike,bend,cangasHead} from '../src/cangas.ts'
+import {dikeCangas,dikeHeight,alongDike,bend,cangasHead,marketHeight,marketPoint} from '../src/cangas.ts'
 import {rippleTexture} from '../src/ocean.ts'
 
 test('Los dos tramos de Cangas comparten el codo y la referencia del morro',()=>{
@@ -20,6 +20,16 @@ test('Los dos tramos de Cangas comparten el codo y la referencia del morro',()=>
 test('Se conservan el arranque del dique, la plataforma interior y la bocana',()=>{
   for(const [x,z] of [[-4768,-1616],[-4472,-1640],[-4584,-1808],[-4320,-1880]]){
     for(const h of [-7,0,1,3,4,9])assert.equal(dikeHeight(x,z,h),h)
+  }
+})
+
+test('La cara de la lonja recorta la falda y conserva el muelle en seco',()=>{
+  for(const v of [-60,-30,0,30,60]){
+    const face=marketPoint(53,v),dry=marketPoint(20,v)
+    assert.ok(marketHeight(face.x,face.z,3)<0)
+    assert.equal(marketHeight(face.x,face.z,-5),-5)
+    assert.equal(marketHeight(face.x,face.z,8),8)
+    assert.ok(marketHeight(dry.x,dry.z,3)>0)
   }
 })
 

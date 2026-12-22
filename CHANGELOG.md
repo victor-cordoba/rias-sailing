@@ -2,6 +2,11 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.7.3 · Lonja de Cangas
+
+- Cantil de sillería, defensas, noráis y escalas en el frente de la lonja. Fachada con cierres de carga, cristaleras y marquesinas.
+- El control HTTPS informa también de la caché y compara la portada cuando la versión servida es distinta. El despliegue sigue en Hostinger.
+
 ## 0.7.2 · Escollera de Cangas
 
 - Se corrige el borde de la malla que ocultaba el dique de Cangas. Los dos tramos comparten los ejes con las referencias de los prismáticos y la defensa física.

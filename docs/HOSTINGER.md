@@ -36,3 +36,7 @@ El navegador dibuja la escena. Node se usa para compilar. La web pública no nec
 La integración nativa de GitHub y el acceso al panel mediante MCP son independientes. La falta de una herramienta de gestión en un chat no presupone una desconexión del sitio.
 
 [Hostinger y Codex](https://www.hostinger.com/support/how-to-deploy-apps-built-with-codex-on-hostinger/) · [Configuración Git](https://www.hostinger.com/support/how-to-deploy-a-nodejs-website-in-hostinger/) · [Previsualizaciones de PR](https://www.hostinger.com/support/how-to-use-pull-request-previews-for-node-js-websites-in-hostinger/) · [Rutas de Vite](https://vite.dev/guide/build#relative-base)
+
+## Diferenciar una versión anterior de una respuesta almacenada
+
+Si el primer intento devuelve otra versión o huella, el control consulta además `/version.json?verify=<huella esperada>` y compara la portada con la de `dist`. Registra `age`, `cache-control`, `x-hcdn-cache-status` y `last-modified` si el servidor los ofrece. Si solo cambia el JSON con parámetro, investigar caché del documento. Si ni la portada ni la consulta con parámetro coinciden, revisar el estado de la compilación de ese SHA en hPanel. Ninguna de estas señales demuestra por sí sola la causa. Solo la coincidencia completa en las URL habituales da por válida la publicación.

@@ -26,3 +26,19 @@ export function dikeHeight(x:number,z:number,h:number){
   }
   return h
 }
+
+// Approximate fish market footprint in the same PNOA crop as the dike.
+// +U is towards the water, +V along the long wall to the south.
+export const market={x:-4780,z:-1408,angle:-.2}
+const ca=Math.cos(market.angle),sa=Math.sin(market.angle)
+export function marketPoint(u:number,v:number){
+  return {x:market.x+u*ca+v*sa,z:market.z-u*sa+v*ca}
+}
+
+export function marketHeight(x:number,z:number,h:number){
+  if(h<=0||h>4||x< -4840||x> -4688||z< -1512||z> -1296)return h
+  const dx=x-market.x,dz=z-market.z
+  const u=dx*ca-dz*sa,v=dx*sa+dz*ca
+  if(u< -8||u>83||Math.abs(v)>95)return h
+  return Math.min(h,3.36,Math.max(-4,Math.min(50-u,63-Math.abs(v))*.7))
+}

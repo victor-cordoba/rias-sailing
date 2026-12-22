@@ -227,3 +227,7 @@ El mar de viento es sintético y uniforme en la ría. Las frecuencias se basan e
 ### Escollera de Cangas · 0.7.2
 
 En el [recorte de Work](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867) el dique es más estrecho que el resalte continuo que se veía desde el agua. En la malla de 8 m se recortan 280 vértices interiores de 1 a 4 m del resalte en la superficie interpolada. No se cambia el MDT de origen. La banda negativa es solo el cierre de triángulos bajo el nivel del juego. El contacto usa la defensa de discos de los dos tramos. Conservar el arranque oeste y la explanada dentro del codo. Ver [ejes](src/cangas.ts) y [ensayo](scripts/geo/passage.mjs). Alturas, anchos, taludes, señal y explanada aproximados. Sin información sobre calado, luz real ni estado operativo.
+
+### Lonja de Cangas · 0.7.3
+
+Se mantiene el rectángulo estimado de 106 × 132 m del recorte de Cangas. Origen local (−4780, −1408) y giro de −0,2 radianes en el marco de Three.js. La cara de agua está a U = 53 m. La corrección de malla deja 57 vértices antes positivos bajo la superficie en torno a la plataforma. Se conservan los datos originales. Se comprueba el paso del casco por U = 63 m y la cadena de contacto en U = 53 m. No hay medida de profundidad ni recomendación de aproximación.

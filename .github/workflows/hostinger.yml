@@ -47,10 +47,27 @@ jobs:
             const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(12000) })
             const mime = response.headers.get('content-type') || ''
             console.log(path, response.status, mime)
+            if(path === '/' || path.startsWith('/version.json')) {
+              for (const key of ['age', 'cache-control', 'x-hcdn-cache-status', 'last-modified']) {
+                const hint = response.headers.get(key)
+                if (hint) console.log(key, hint.slice(0, 160))
+              }
+            }
             assert.equal(response.status, 200, 'HTTP incorrecto en ' + path)
             const type = path === '/' ? types.html : types[path.split('.').at(-1)]
             if (type) assert.ok(mime.includes(type), 'Tipo incorrecto en ' + path)
             return Buffer.from(await response.arrayBuffer())
+          }
+
+          // Read-only diagnostics. The canonical URL and every file must
+          // still match dist, even if a query returns a newer version.
+          async function diagnose() {
+            const probe = '/version.json?verify=' + expected.build
+            const other = JSON.parse(await download(probe))
+            const same = other.version === expected.version && other.build === expected.build
+            const home = await download('/')
+            console.log('Versión con parámetro coincide', same,
+              'Portada coincide', home.equals(await readFile('dist/index.html')))
           }
 
           async function verify() {
@@ -75,6 +92,11 @@ jobs:
               break
             } catch (e) {
               console.warn('Intento', i, e.cause?.code || e.message)
+              if (i === 1 && /^(Versión|Huella) distinta$/.test(e.message)) {
+                try { await diagnose() } catch (err) {
+                  console.warn('No se pudo contrastar la caché', err.cause?.code || err.message)
+                }
+              }
               if (i >= Number(process.env.ATTEMPTS)) throw e
               await wait(20000)
             }
