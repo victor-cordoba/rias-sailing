@@ -366,3 +366,7 @@ Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego c
 ## Bouzas · Terminal
 
 [Antes y después](docs/revisiones/bouzas/). Probar `?vista=bouzas` y `?vista=terminal` en las dos API. Revisar que los prismáticos a 3× en vertical no cortan los extremos del barco. En vista oblicua comprobar continua la cara exterior del muelle, defensas por delante del muro y extremos de amarras a flote y en norái. Los niveles de control son 0, 0,44 y 1,20 m. Verificar que nunca se repite la textura del nombre en la rampa. El nombre y el barco son ficticios.
+
+## Alcabre
+
+[Comparación, referencia y vistas de control](docs/revisiones/alcabre/). Repetir `?vista=alcabre` y `?vista=espigon` con WebGL 2 y WebGPU a 393 × 852, 1194 × 834 y 1440 × 900. Recorrer en ambos sentidos la costa desde Bouzas y comprobar el cambio de mapa en la carta y a través de los prismáticos. Bloquear solo la imagen 4-4 y repetir con atlas. En el lado de la playa debe verse el muro hasta el agua y en la cara opuesta, las piedras sobre la pendiente. Comparar la arena con niveles 0, 0,44 y 1,20 m. Buscar una referencia lateral para validar torre, alzados y materiales.

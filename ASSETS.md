@@ -238,3 +238,7 @@ Modelado paramétrico propio. [Braid](src/braid.ts) genera dos texturas de 128 �
 ## Terminal de vehículos
 
 El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de ficción. El nombre, la pintura y los herrajes se construyen en código, sin fotografías de terceros ni marcas de operadores. La [escena portuaria](src/bouzas.ts) usa la huella aproximada del frente recogida en [GEODATA](GEODATA.md). La [lámina de trabajo](docs/revisiones/bouzas/huella.png) incluye el recorte de PNOA de IGN y Xunta de Galicia, CC BY 4.0, con retícula y borde de terreno superpuestos.
+
+## Alcabre
+
+La [foto de detalle](public/geodata/4-4.jpg), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/revisiones/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.

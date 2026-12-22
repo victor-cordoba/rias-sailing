@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {alcabreSand,breakwater} from './alcabre-site.ts'
 import {monterrealSand} from './monterreal.ts'
 import * as T from 'three/webgpu'
 import {reliefShade} from './relief'
@@ -12,6 +13,7 @@ import {noise} from './noise'
 import {market} from './cangas'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
+import alcabre from './alcabre.b64?raw'
 import harbours from './harbours.b64?raw'
 import {coastField,type Grid} from './height-field'
 
@@ -229,6 +231,19 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
     surface.colorNode=materialColor.rgb.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
     surface.roughnessNode=wet.mul(.48).oneMinus()
+    if(p.contains(breakwater.x,breakwater.z)){
+      // Colour this same patch on both sides of the waterline. The sand
+      // follows the selected datum even if the photo arrives afterwards.
+      const cover=new Float32Array(p.surface.length)
+      for(let k=0;k<cover.length;k++)cover[k]=edge[k]*alcabreSand(pos[3*k],pos[3*k+2],p.surface[k])
+      g.setAttribute('coveSand',new T.BufferAttribute(cover,1))
+      const sand=attribute('coveSand','float')
+      const fleck=texture(stoneMap(),vec2(u.div(3.95),v.div(5.8))).r.sub(.8)
+      const pale=mix(vec3(.74,.675,.525),vec3(.32,.303,.241),wet)
+      const beach=pale.mul(fleck.mul(.32).add(grit.mul(.41)).add(1))
+      surface.colorNode=mix(surface.colorNode,beach.mul(gain),sand)
+      surface.roughnessNode=mix(surface.roughnessNode,wet.mul(-.51).add(.88),sand)
+    }
   }
   const mesh=new T.Mesh(g,surface)
   mesh.name=p.interpolated?'San Simón · interpolación de 32 m y canal recreado':'MDT05 · '+p.x0+' '+p.z0+' · 8 m'
@@ -238,7 +253,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
 // A single surface feeds drawing, collision and the chart. Per-tile texture
 // detail is optional. Navigation remains available while a new WebP loads.
 export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
-const detail=new Set(['5-3','5-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
+const detail=new Set(['5-3','5-4','4-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
 export const atlasURL='./geodata/ria.webp'
 
 export function splashZone(rock:T.MeshStandardNodeMaterial){
@@ -251,7 +266,7 @@ export function splashZone(rock:T.MeshStandardNodeMaterial){
 }
 
 export async function loadTerrain(scene:T.Scene) {
-  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago)
+  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre)
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')
@@ -371,7 +386,7 @@ export async function loadTerrain(scene:T.Scene) {
       }
       if(requested||distance>4900||!detail.has(name))return
       requested=true
-      loader.load('./geodata/'+name+'.webp',map=>{
+      loader.load('./geodata/'+name+(name==='4-4'?'.jpg':'.webp'),map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
         // The three LODs share this UV attribute.

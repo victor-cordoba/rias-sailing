@@ -172,3 +172,7 @@ Mantener separadas la salida de la ensenada y la de las islas. La rejilla del [p
 ### Terminal de vehículos de Bouzas
 
 [Pruebas del frente](tests/bouzas.test.mjs) y [encuadres](docs/revisiones/bouzas/). Conservar el casco, los noráis, las defensas y la planta de contacto en el mismo sistema local. En los largos y esprines solo se mueve el extremo que va a bordo. Probar el regreso al mismo nivel y verificar que en vertical cabe la silueta completa a 3×.
+
+## Alcabre
+
+La malla de 8 m y la ortofoto opcional de la tesela 4-4 tienen [un generador fuera de línea](scripts/geo/alcabre.mjs) y [pruebas](tests/alcabre.test.mjs). Conservar los JGW originales fuera del juego. Verificar la huella de la malla descomprimida, los cuatro bordes, el calce de las dos losas y la carga de la foto antes y después de la aproximación. No se debe pintar arena bajo el dique. Probar los tres cascos por ambas caras y repetir las [vistas](docs/revisiones/alcabre/).

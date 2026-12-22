@@ -313,3 +313,24 @@ Se subdividen los triángulos originales en una rejilla de 57 × 81 vértices ca
 En [el mosaico base](public/geodata/ria.webp), con el origen de pantalla en la esquina noroeste, x = 16u − 22016 y z = 16v − 14848. Las 53 columnas u de 1200 a 1252 cortan el límite exterior del relleno de la terminal. El primer píxel con rojo ≥ 125 entre las filas 985 y 1024 produce por mínimos cuadrados v ≈ 1004,34 − 0,4373(u − 1226). El primer valor positivo del relieve en esas columnas, muestreado cada metro, da v ≈ 1003,29 − 0,4323(u − 1226). El [eje elegido](src/bouzas-site.ts) sigue la segunda línea para que el saliente sea continuo con la costa del juego.
 
 Se limita la envolvente de la malla al pie del muro. Cambian 19 valores de la superficie firmada de 32 m en memoria. Se conserva el vector original de cotas. La planta de la explanada, las 47 defensas y el casco son compartidos por la carta y el contacto. Los extremos del muelle, altura, rampas, pilas de iluminación, coches y ocupación del atraque son aproximaciones. La [comparación](docs/revisiones/bouzas/) documenta el encuadre y la referencia aérea.
+
+## Alcabre y el borde norte de Samil
+
+Origen en los dos GeoTIFF y los JPEG con JGW del lote de Work, con las mismas licencias y atribuciones indicadas arriba. El MDT05 se muestrea por interpolación bilineal a intervalos de 8 m entre (−4544, 1728) y (−3040, 2848). La [malla](src/alcabre.b64) contiene 189 × 141 cotas enteras. El borde se funde con la malla de 32 m. Solo se recortan los triángulos de contacto y dibujo cubiertos por el espigón en [alcabre-site.ts](src/alcabre-site.ts). Las 49 cotas interiores afectadas siguen intactas en el original. Las piedras de adorno se apoyan en la pendiente. La profundidad y el calado real se desconocen.
+
+[4-4.jpg](public/geodata/4-4.jpg) ocupa 199 010 bytes. Cubre 4096 × 4096 m desde (−5632, 1536) con 1024 × 1024 píxeles. Se proyecta la cuadrícula local a ETRS89 / UTM 29N sobre GRS80, tomando el centro de cada píxel JGW. El origen del juego está en E 522440,14 N 4676903,65 m, distinto del origen de los GLB. El JPEG de 4 m da paso al de 10 m entre N 4674170 y 4674010 m. Al sur, el remuestreo no aumenta la resolución de origen. Los píxeles de mar se neutralizan. Como en otras teselas, se pide la imagen al aproximarse a su centro y se conserva el atlas si falla.
+
+El [generador](scripts/geo/alcabre.mjs) comprueba cada una de las seis huellas de origen antes de interpretar su archivo. El lector TIFF se limita a esas dos versiones exactas. El clasificador de color usa la propia tesela y produce [un mapa de candidatos](src/alcabre-cover.ts) cada 16 m. Las manchas oscuras de vegetación y los tonos teja permiten recrear la distribución de copas y viviendas. Ni las especies ni los edificios individuales están verificados.
+
+Después de la extracción con `import_work.py`, usar Node 24 y un directorio temporal. `ORIGEN` señala a la subcarpeta `Ria-de-Vigo` que contiene el manifiesto. El códec queda fuera del repositorio, del navegador y de la compilación ordinaria.
+
+```sh
+TRABAJO=$(mktemp -d)
+npm install --prefix "$TRABAJO/codec" --ignore-scripts --no-audit --no-fund jpeg-js@0.4.4
+node scripts/geo/alcabre.mjs "$ORIGEN" "$TRABAJO/salida" "$TRABAJO/codec/node_modules/jpeg-js"
+cmp "$TRABAJO/salida/4-4.jpg" public/geodata/4-4.jpg
+cmp "$TRABAJO/salida/alcabre-cover.ts" src/alcabre-cover.ts
+node --experimental-strip-types --test tests/alcabre.test.mjs
+```
+
+Comparar las huellas **sin comprimir** que imprime el generador para la malla y **del archivo** para el JPEG con las de la prueba. Las cabeceras y el flujo comprimido pueden variar con zlib. El código de muestreo, la decodificación y la codificación se ejercitaron en V8 con adaptadores. Queda repetir la secuencia con Python y Node 24.
