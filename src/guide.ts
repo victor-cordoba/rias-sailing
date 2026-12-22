@@ -96,9 +96,9 @@ export const rodasBaiona:Tour={
 }
 
 // Seconds of lookahead and clear water in metres, measured to each disc.
-const lookout=40,clear=16
+const cautious={lookout:40,clear:16}
 /** Side on which a moving hull would pass too close, 1 starboard, or 0. */
-export function crossingTraffic(s:State,traffic:readonly Obstacle[]){
+export function crossingTraffic(s:State,traffic:readonly Obstacle[],{lookout,clear}=cautious){
   const course=(s.heading+s.leeway)*rad,sin=Math.sin(course),cos=Math.cos(course)
   let nearest=clear,side=0
   for(const o of traffic){

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {course,lineUp,markGate,pins,signals,startBoat} from '../src/regatta.ts'
+import {alpha,course,lineUp,markGate,pins,signals,startBoat} from '../src/regatta.ts'
 import {regattaFrame,drawRegattaMap} from '../src/regatta-map.ts'
 
 const sizes=[[148,103],[129,89],[134,70],[134,52]]
@@ -25,17 +25,19 @@ test('Regata · norte arriba, extremos separados y la flota de salida dentro del
 test('Regata · la indicación de borde conserva la tangente y sigue el rodeo ya puntuado',()=>{
   const race=lineUp(),s=startBoat()
   race.player.leg=1
+  // On the starboard layline, with the first mark straight ahead.
+  Object.assign(s,{x:930,z:-480,heading:325})
   for(const [w,h] of sizes){
     const far=regattaFrame(race,s,w,h)
     const target=far.at(signals(race,s).target)
     const x=target.x-far.boat.x,y=target.y-far.boat.y
     const dx=far.aim.x-far.boat.x,dy=far.aim.y-far.boat.y
     assert.ok(far.aim.out&&Math.abs(x*dy-y*dx)<1e-8&&x*dx+y*dy>0)
-    const near=regattaFrame(race,{...s,x:364,z:-488},w,h)
+    const near=regattaFrame(race,{...s,x:alpha.x+24,z:alpha.z+2},w,h)
     assert.ok(!near.aim.out&&near.scale>far.scale)
   }
   Object.assign(race.player,{leg:2,rounding:1})
-  Object.assign(s,{x:333,z:-504})
+  Object.assign(s,{x:alpha.x-9,z:alpha.z-13,heading:260})
   const f=regattaFrame(race,s,148,103)
   assert.equal(f.leg,1)
   assert.deepEqual(f.gate,[markGate(1,4),markGate(1,45)])
@@ -45,6 +47,16 @@ test('Regata · la indicación de borde conserva la tangente y sigue el rodeo ya
   assert.equal(next.leg,2)
   race.rivals[0].s.x+=5000
   assert.equal(regattaFrame(race,s,148,103).scale,next.scale)
+})
+
+test('Regata · en ceñida la flecha marca el rumbo de la amura y no la boya',()=>{
+  const race=lineUp(),s=startBoat()
+  race.player.leg=1
+  s.time=20
+  const flag=signals(race,s)
+  assert.ok(flag.beating&&flag.hint.endsWith('Ceñida'))
+  assert.ok(Math.hypot(flag.target.x-s.x,flag.target.z-s.z)<61)
+  assert.equal(regattaFrame(race,s,148,103).aim.out,false)
 })
 
 test('Regata · llamada, meta y vuelta a dibujar sin deformar el contexto de la carta',()=>{

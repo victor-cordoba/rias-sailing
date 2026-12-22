@@ -120,7 +120,9 @@ export function drawRegattaMap(ctx:CanvasRenderingContext2D,race:Regatta,s:State
     dot(mark,4,ink);dot(mark,3,'#ffd451')
   }
   if(!done&&arrow){
-    badge(aim,leg===1?'A':leg===2?'B':'',true)
+    // On a beat the arrow gives the course to steer, not the way to A.
+    if(!flag.beating)badge(aim,leg===1?'A':leg===2?'B':'',true)
+    else if(!near(mark,boat,15))badge(mark,'A',true)
     ctx.save();ctx.translate(aim.x,aim.y)
     ctx.rotate(Math.atan2(aim.y-boat.y,aim.x-boat.x))
     ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(7,-4);ctx.lineTo(7,4)
