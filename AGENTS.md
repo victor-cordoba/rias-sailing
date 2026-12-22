@@ -188,3 +188,7 @@ Las dos salidas apuntan a la misma isla. Mantener un único rótulo en la carta 
 ## O Vao y Samil
 
 Los [perfiles](src/beach-profile.ts) expresan las distancias a lo largo de la playa y hacia tierra. En O Vao se miden en X y Z, en Samil en Z y X. Comprobar ambas orientaciones al cambiar la espuma, el banco, la deriva, el remolque o el rayado de la carta. Usar [las pruebas del Vao](tests/vao.test.mjs) y las de Samil. Validar la superficie de los triángulos además del contorno. Mantener los tres recortes de la tesela 4-4 independientes de la imagen de color.
+
+### Cuarta embarcación en pruebas
+
+Conservar `cat16` en navegación libre. Revisar las dos bandas y el movimiento de la cámara con `/?barco=cat16&trapecio=doble`. En `cat-lines.ts` se definen las secciones usadas por malla, desplazamiento y contacto. Evitar rellenar el hueco entre las proas al generar colisiones. Las dos palas pueden tocar el banco. Mantener el indicador de vuelo respecto al nivel medio y la espuma respecto a la superficie local. Separar la referencia visual Hobie 16 del ajuste de juego, sin atribuirle polares medidas. Tras `npm run check` revisar también `node scripts/fleet.mjs --cat16` con la previsualización de Vite en 4173 y los [planos de control](docs/revisiones/cat16/). Las imágenes de software sirven para revisar geometría. Mantener pendiente el control de navegador hasta tener capturas reales.

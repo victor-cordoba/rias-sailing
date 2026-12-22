@@ -123,3 +123,8 @@
 #settings #choose-place{display:block;margin-top:8px;width:100%;min-height:44px;
   font-weight:680;background:#d9eeea;color:#0c5555}
 #settings #choose-place:active{background:#c5e4de}
+
+#trapeze{margin-top:12px;padding:12px;border-radius:14px;color:#173949;background:#e3eeea}
+#trapeze #cat-tip{margin:7px 0 10px}
+#trapeze #try-cat{width:100%;font-weight:670;background:#13544f;color:#fafffa;min-height:44px}
+#trapeze small{display:block;margin-top:7px;line-height:1.4;font-size:12px}

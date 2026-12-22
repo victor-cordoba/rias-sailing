@@ -22,6 +22,7 @@ import {keelDraft,rudderLift,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
+import {wires,catClearance} from './trapeze.ts'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
 import {GameSound,showSound,speakerIcon} from './audio-output'
@@ -295,17 +296,30 @@ async function launch(){
     get('board-tip').textContent='La punta queda a '+depth+' bajo la flotación. Al subir la orza abates más al través. En Samil puedes probar a desencallar.'
   }
   get('board').oninput=trimBoard
-  const fittingTitle=()=>s.boat==='ilca'?'Ver polea y escota':'Ver winche y escota'
+  const harness=get('harness'),quickHarness=get('wire-switch')
+  quickHarness.replaceChildren(...Array.from(harness.children,option=>option.cloneNode(true)))
+  const wireLabels={auto:'Auto',deck:'A bordo',one:'Proel',both:'Doble'}
+  function trimWire(value:string){
+    s.trapeze=wires.find(mode=>mode===value)??'auto'
+    harness.value=quickHarness.value=s.trapeze
+    get('wire-mode').textContent='Trapecio · '+wireLabels[s.trapeze]
+    lastUi=-500
+  }
+  harness.onchange=()=>trimWire(harness.value)
+  quickHarness.onchange=()=>trimWire(quickHarness.value)
+  const fittingTitle=()=>s.boat==='cat16'?'Ver carro y aparejo':s.boat==='ilca'?'Ver polea y escota':'Ver winche y escota'
   const helmTitle=()=>fleet[s.boat].wheel?'Rueda':'Caña'
   function boatDetails(){
     const model=fleet[s.boat]
     hullReadout(s.damage)
     selectBoat.value=s.boat
     get('foil').hidden=s.boat!=='ilca'
+    get('trapeze').hidden=get('wire-pad').hidden=s.boat!=='cat16'
+    if(s.boat==='cat16')trimWire(harness.value)
     trimBoard()
     const metres=(n:number)=>n.toFixed(2).replace('.',',')
     get('boat-info').textContent='Casco '+metres(model.length)+' × '+metres(model.beam)+' m · '+
-      (model.wheel?'Doble rueda':s.boat==='ilca'?'Solo mayor':'Caña')+
+      (model.wheel?'Doble rueda':s.boat==='ilca'?'Solo mayor':s.boat==='cat16'?'Dos patines · Dos timones':'Caña')+
       (!cruise||guide?' · Cambiar inicia navegación libre':'')
     document.body.classList.toggle('wheeled',model.wheel)
     get('rig-view').textContent=rigView?'Volver al exterior':fittingTitle()
@@ -806,6 +820,18 @@ async function launch(){
     changeAssist()
     orient()
   }
+  function tryCat(){
+    if(s.boat!=='cat16')return
+    get('assist').value='auto'
+    get('wind').value='20'
+    get('wind-from').value=String(Math.round(s.heading+90)%360)
+    trimWire('both')
+    sync()
+    changeAssist()
+    showBoat(true)
+    orient(-118,1)
+  }
+  get('try-cat').onclick=tryCat
   get('drill').onclick=capsizeDrill
   const key=new URLSearchParams(location.search).get('vista')
   const view=openingView(key)
@@ -813,6 +839,7 @@ async function launch(){
   else if(guest)place.selectedIndex=5
   if(!view&&search.get('modo')==='vuelco')capsizeDrill()
   else reset(search.get('modo')==='regata'&&!view?'regatta':'ria')
+  if(!view&&search.get('trapecio')==='doble')tryCat()
   if(view||key==='barco'||key==='aparejo'||key==='tripulante'){
     paused=true
     pauseTools()
@@ -1012,6 +1039,11 @@ async function launch(){
         lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'+range
         lensBearing.dataset.target=marks.value
       }
+      if(s.boat==='cat16'){
+        const cm=Math.round(100*catClearance(s.heel))
+        const side=s.wire<.4?'A bordo':s.wire<1.45?'1 fuera':'2 fuera'
+        get('wire-level').textContent=side+' · '+(cm?'Vuelo '+cm+' cm':'Dos patines')
+      }
       if(s.boat==='ilca'&&settings.open){
         const side=Math.abs(s.leeway)<.05?'':s.leeway<0?' bab.':' estr.'
         const deg=(a:number)=>Math.abs(a).toFixed(1).replace('.',',')+'°'
@@ -1036,7 +1068,7 @@ async function launch(){
           action='push'
           label=hit.reason==='Encallado'?'Desencallar':'Separar el casco'
           if(hit.bank){
-            alert=hit.bank.towing?'Desencallando':s.boat==='ilca'?'Orza en la arena':'Quilla en la arena'
+            alert=hit.bank.towing?'Desencallando':s.boat==='ilca'?'Orza en la arena':s.boat==='cat16'?'Timón en la arena':'Quilla en la arena'
             hint=hit.bank.blocked?'Espera a que pase el tráfico':hit.bank.towing?'Ayuda hacia mar abierto':
               s.boat==='ilca'&&s.board>.15?'Sube la orza o pide ayuda':'Sube la marea o pide ayuda'
             label=hit.bank.towing?'Parar ayuda':'Pedir ayuda'

@@ -1,12 +1,14 @@
 import {beachAt,samilBeach,vaoBeach,type Beach} from './beach-profile.ts'
+import {patin,rudderZ} from './cat-lines.ts'
+import {heelLift} from './displacement.ts'
 import {fleet,type BoatId} from './fleet.ts'
 
 // Game only. Extend the sand slope seaward until it clears the deepest
 // keel. Fade it at both ends. No soundings, inferred passages or change
 // to the hard, unsurveyed boundary of the original shoreline.
 type Point={x:number,z:number}
-type Hull=Point & {boat:BoatId,board:number,heading:number}
-const tips={j80:[.05],ilca:[.44,.353],oceanis:[.662,-.815]} as const
+type Hull=Point & {boat:BoatId,board:number,heading:number,heel?:number}
+const tips={cat16:[-rudderZ],j80:[.05],ilca:[.44,.353],oceanis:[.662,-.815]} as const
 const travel=.44
 export function boardRise(down:number){
   return travel*(1-Math.min(1,Math.max(0,down)))
@@ -62,13 +64,18 @@ function probe(s:Hull,level:number){
   const beach=beachAt(s.x,s.z)
   if(!beach)return
   const a=s.heading*Math.PI/180,dx=Math.sin(a),dz=-Math.cos(a)
-  let gap=Infinity,arm=0
-  const draft=keelDraft(s.boat,s.board)
-  for(const d of tips[s.boat]){
-    const h=water(s.x+d*dx,s.z+d*dz,level,beach)-draft
-    if(h<gap){gap=h;arm=d}
+  let gap=Infinity,arm=0,offset=0,draft=0
+  const cat=s.boat==='cat16',heel=cat?(s.heel??0):0
+  const sin=Math.sin(heel*Math.PI/180),cos=Math.cos(heel*Math.PI/180)
+  const lift=cat?heelLift('cat16',heel):0,depth=keelDraft(s.boat,s.board)
+  // Twin blades rotate with the platform. At speed one may clear the
+  // shallows while the other draws more water than it does at rest.
+  for(const d of tips[s.boat])for(const x of cat?[-patin,patin]:[0]){
+    const y=depth*cos+x*sin-lift,lateral=x*cos-depth*sin
+    const h=water(s.x+d*dx-lateral*dz,s.z+d*dz+lateral*dx,level,beach)-y
+    if(h<gap){gap=h;arm=d;offset=lateral;draft=y}
   }
-  return {gap,draft,arm,beach,x:s.x+arm*dx,z:s.z+arm*dz}
+  return {gap,draft,arm,offset,beach,x:s.x+arm*dx-offset*dz,z:s.z+arm*dz+offset*dx}
 }
 export function underKeel(s:Hull,level:number){
   return probe(s,level)?.gap??Infinity
@@ -77,14 +84,14 @@ export function underKeel(s:Hull,level:number){
 export function sandContact(s:Hull,level:number){
   const point=probe(s,level)
   if(!point||point.gap>0)return
-  const {x,z,draft,arm,beach}=point
+  const {x,z,draft,arm,offset,beach}=point
   const t=beach.northFacing?x:z
   const edge=(v:number)=>bankLimit(v,draft,level,beach)??beach.edge(v)
   const slope=(edge(t+1)-edge(t-1))*.5
   const length=Math.hypot(1,slope)
   const normalX=(beach.northFacing?slope:-1)/length
   const normalZ=(beach.northFacing?-1:slope)/length
-  return {x,z,arm,bank:{normalX,normalZ}}
+  return {x,z,arm,offset,bank:{normalX,normalZ}}
 }
 
 // ILCA. The stock stays at the transom. Its lower blade can pivot aft

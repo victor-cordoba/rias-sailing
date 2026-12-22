@@ -8,6 +8,11 @@ import {headsailSheets} from './ropework.ts'
 import {batch,buildDeck} from './deck.ts'
 import {fitHull} from './hull.ts'
 import {buildCruiser} from './cruiser.ts'
+import {buildCat} from './cat16.ts'
+import {catCut} from './cat-rig.ts'
+import {catCrew} from './cat-crew.ts'
+import type {SkipperId} from './skipper.ts'
+import {catStop} from './trapeze.ts'
 import {buildDinghy} from './dinghy.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {shapeCloth,sailColumns,sailRows} from './cloth-shape.ts'
@@ -17,6 +22,7 @@ import {rad,type State} from './sim.ts'
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
 // Luff rise, foot and foretriangle rake are visual approximations in metres.
 export const cuts={
+  cat16:catCut,
   j80:{main:[j80Rig.tack[1],j80Rig.tack[2],8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19,.43]},
   oceanis:{main:[2.62,-1.1,11.2,4.25],jib:[1.32,-4.94,11.5,3.65,3.84,.76]},
   ilca:{main:[.90,-1.22,5.1,2.68],jib:null}
@@ -95,7 +101,7 @@ export function headsailAngle(boom:number,back:number){
 function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:ReturnType<typeof skirt>,
   shrouds?:ReturnType<typeof movingShrouds>){
   const g=sail.geometry
-  shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,angle,load,s.time,cut[5]??0)
+  shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,angle,load,s.time,cut[5]??0,sailColumns,sailRows,cut[6])
   if(shrouds)shrouds(supportJ80(g.attributes.position,angle,load))
   if(guard&&sail.parent)guard(g.attributes.position,sail.parent)
   g.attributes.position.needsUpdate=true
@@ -110,7 +116,7 @@ export function placeHull(boat:T.Group,s:State,level:number,
   const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
   const hull=fleet[s.boat],scale=hull.length/8,span=hull.beam/2.51
   if(s.grounded){
-    boat.position.set(s.x,level,s.z)
+    boat.position.set(s.x,level+(s.boat==='cat16'?heelLift('cat16',s.heel):0),s.z)
     boat.rotation.set(0,-h,-s.heel*rad,'YXZ')
   }else{
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
@@ -136,47 +142,53 @@ export function boatLocker(root:T.Group){
     group.add(tiller,boom)
     const cut=cuts[id],front=cut.jib
     boom.position.set(0,cut.main[0],cut.main[1])
-    const update:(helm:number,load:number,board:number,lift:number)=>void=({j80:sport,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
-    const mainMap=sailcloth(false,cut.main,mainRelief)
-    mainRelief=mainMap.bump
+    const update:(helm:number,load:number,board:number,lift:number)=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    const cat=id==='cat16'
+    const mainMap=sailcloth(false,cut.main,cat?undefined:mainRelief)
+    if(!cat)mainRelief=mainMap.bump
     const mainsail=cloth(boom,mainMap)
     const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
-    const jibMap=front?sailcloth(true,front,jibRelief):undefined
-    if(jibMap)jibRelief=jibMap.bump
+    const jibMap=front?sailcloth(true,front,cat?undefined:jibRelief):undefined
+    if(jibMap&&!cat)jibRelief=jibMap.bump
     const foresail=jibMap?cloth(jib,jibMap):undefined
+    if(cat&&foresail)foresail.material.transparent=true
+    const crew=cat?catCrew(group):undefined
+    const mast=cat?new T.Vector3(0,cut.main[2],cut.main[4]).normalize():undefined
     const shrouds=id==='j80'?movingShrouds(group):undefined
-    const guard=front?skirt(id==='oceanis'):undefined
-    const sheets=front?headsailSheets(group,id==='oceanis'):undefined
+    const guard=front&&!cat?skirt(id==='oceanis'):undefined
+    const sheets=front&&!cat?headsailSheets(group,id==='oceanis'):undefined
     if(front){
       jib.position.set(0,front[0],front[1])
       group.add(jib)
     }
-    function set(s:State,helm:number,load:number,level:number){
-      const angleMain=shrouds?j80Boom(s.boom):s.boom
-      boom.rotation.y=angleMain*rad
+    function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean){
+      const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):s.boom
+      if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
+      else boom.rotation.y=angleMain*rad
       trim(mainsail,cut.main,s,load,angleMain,undefined,shrouds)
       if(foresail&&front&&axis){
         const angle=headsailAngle(angleMain,s.jibBack)
         const tension=Math.max(load,Math.abs(s.jibBack))
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
         trim(foresail,front,s,tension,angle,guard)
-        sheets!(jib,foresail.geometry.attributes.position,angle,tension)
+        sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
       }
-      if(!fleet[id].wheel)tiller.rotation.y=-helm*.76
+      if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
       update(helm,load,s.board,s.capsize?0:rudderLift(s,level))
+      if(crew&&foresail)return crew(s,idCrew,helm,boom,jib,foresail,showHelm,showCrew)
     }
-    return {id,group,tiller,mainsail,foresail,set}
+    return {id,group,tiller,mainsail,foresail,set,face:undefined as ReturnType<typeof set>}
   }
   const cache=new Map<BoatId,ReturnType<typeof build>>()
   let current:ReturnType<typeof build>|undefined
-  return (s:State,helm:number,load:number,level=0)=>{
+  return (s:State,helm:number,load:number,level=0,idCrew:SkipperId='nemo',showHelm=true,showCrew=true)=>{
     if(current?.id!==s.boat){
       if(current)root.remove(current.group)
       current=cache.get(s.boat)??build(s.boat)
       cache.set(s.boat,current)
       root.add(current.group)
     }
-    current.set(s,helm,load,level)
+    current.face=current.set(s,helm,load,level,idCrew,showHelm,showCrew)
     return current
   }
 }

@@ -33,10 +33,23 @@ try{
       env.quality(cap)
       env.aim(lens?landmarks[lens.mark]:undefined)
       env.change('afternoon')
-      const winch=view==='winche',helm=view==='gobierno'
+      const winch=view==='winche'||view==='carro',helm=view==='gobierno'||view==='barra'
+      const cat=boat==='cat16',ride=view==='trapecio',aboard=view==='arnes'
       env.helmView(helm,()=>{})
       env.orient(winch?-27:view==='barco'?53:view==='costado'?102:0)
       if(helm||winch)s.boom=heel>0?-29:29
+      if(cat){
+        const side=heel>0?-1:1
+        wind.from=(s.heading+side*90+360)%360
+        wind.wind=20
+        s.boom=-24*side
+        s.speed=14*knot
+        s.chop=wind.wind/12
+        s.trapeze='both'
+        s.crewSide=side
+        s.wire=2
+        if(ride)env.orient(-118*side,1)
+      }
       if(race){
         s.heading=239
         s.speed=7.5*knot
@@ -44,8 +57,8 @@ try{
       }
       const stern=view==='popa'
       if(stern){s.heading=293;s.speed=6.3*knot}
-      const close=winch||view==='barco'||view==='costado'
-      const draw=()=>env.draw(s,helm ? .34 : 0,helm,false,loadRatio(s,wind),!!lens||!!race,true,close,winch,
+      const close=ride||winch||view==='barco'||view==='costado'
+      const draw=()=>env.draw(s,helm ? .34 : 0,helm||aboard,false,loadRatio(s,wind),!!lens||!!race,true,close,winch,
         undefined,false,race,'nemo',false,wind)
       s.heel=heel
       // Supply a genuine length of wake, using the requested speed and course.
@@ -77,6 +90,8 @@ try{
     ['demora'],['demora',3],['popa',1.5,'j80',-18],['popa',3,'j80',-18]]
   // Explicit requests only. The default CI gallery retains its original size.
   if(process.argv.length>2)studies.push(['san-simon'],['lazareto'],['san-anton'],['bouzas'],['terminal'],['alcabre'],['espigon'],['samil'],['toralla'],['ponte-toralla'],['poniente'],['vao'],['winche',1.5,'j80',19],['winche',3,'oceanis',-16],
+    ['trapecio',1.5,'cat16',-16],['trapecio',1.5,'cat16',16],['cat16',1.5,'cat16',-16],
+    ['carro',1.5,'cat16',-16],['barra',1.5,'cat16',-16],['arnes',1.5,'cat16',-16],
     ['gobierno',1.5,'j80',-19],['gobierno',1.5,'ilca',13],['gobierno',3,'oceanis',13])
   for(const params of studies){
     if(process.argv.length>2&&!process.argv.slice(2).includes(params[0]))continue

@@ -11,7 +11,7 @@ const navy='#15384d',blue='#336678',foam='#e3ebe6',sun='#cd5639'
 export function paintSailArt(c:Canvas,jib:boolean,cut?:readonly number[]){
   const [,,height,foot,rake=0,rise=0]=cut??(jib?[0,0,7.35,2.6,3.19,.43]:[0,0,8.15,3.48])
   const {width:w,height:h}=c.canvas
-  const chord=(t:number)=>foot*t*(1+(jib?-.055:.215)*(1-t))
+  const chord=(t:number)=>foot*t*(1+(cut?.[6]??(jib?-.055:.215))*(1-t))
   // t runs downwards from the head. The art's centre is measured
   // aft of the luff, independently of the size of the UV rectangle.
   function at(t:number,aft:number,unit:number,mirror=false):Ink{
@@ -43,16 +43,19 @@ export function paintSailArt(c:Canvas,jib:boolean,cut?:readonly number[]){
     }
   }
   c.save()
+  const sport=cut?.[6]!==undefined
   if(jib){
-    islands(at(.639,chord(.639)*.5,foot*.45/320))
+    const center=sport?.684:.639
+    islands(at(center,chord(center)*.5,foot*.45/320))
   }else{
     // Stagger the country codes as on a racing sail, starboard higher.
     // An observer on +X sees the luff on the right. The reverse print
     // is intentionally visible through the same layer of cloth.
     const cap=Math.min(.44,Math.max(.255,height*.047)),inset=.068*foot+1.13*cap
-    letters(at(.347,inset,cap/100,true))
-    letters(at(.435,inset,cap/100))
-    gaspar(at(.635,chord(.635)*.485,foot*.46/320))
+    letters(at(sport?.3125:.347,inset,cap/100,true))
+    letters(at(sport?.4375:.435,inset,cap/100))
+    const center=sport?.6875:.635
+    gaspar(at(center,chord(center)*.485,foot*.46/320))
   }
   c.restore()
 }

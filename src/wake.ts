@@ -1,3 +1,4 @@
+import {patin} from './cat-lines.ts'
 import {contactStrip,waterline} from './sections.ts'
 import {projectWake} from './wake-projection.ts'
 import {shoulder} from './bow-wave.ts'
@@ -11,6 +12,22 @@ type Sample={x:number,z:number,dx:number,dz:number,time:number,power:number,turn
 // Keep the wake in world space during a turn. The ribbon samples the exact
 // displaced triangles of the same near grid as the school buoy.
 export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=false,
+  seal?:(material:T.MeshBasicNodeMaterial)=>void){
+  // The second ribbon is allocated only on demand. Each hull keeps
+  // its last wake behind it after it leaves the water.
+  const first=makeRibbon(scene,waterGrid,rival,seal)
+  let starboard:ReturnType<typeof makeRibbon>|undefined
+  return (s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,level=0,boat?:T.Object3D)=>{
+    const cat=s.boat==='cat16'
+    first.draw(s,cx,cz,surface,level,boat,cat?-patin:0)
+    if(cat){
+      starboard??=makeRibbon(scene,waterGrid,rival,seal)
+      starboard.draw(s,cx,cz,surface,level,boat,patin)
+    }else starboard?.clear()
+  }
+}
+
+function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,rival:boolean,
   seal?:(material:T.MeshBasicNodeMaterial)=>void){
   const trail:Sample[]=[],count=rival?28:56
   const cuts=rival?8:16,bow=(cuts+1)*4,points=bow+count*6
@@ -71,23 +88,29 @@ export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=
     }
     trail[0]=now
   }
-  return (s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,level=0,boat?:T.Object3D)=>{
-    if(s.capsize){
-      trail.length=0
-      ribbon.visible=false
-      return
-    }
+  function clear(){
+    trail.length=0
+    ribbon.visible=false
+  }
+  function draw(s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,
+    level:number,boat:T.Object3D|undefined,offset:number){
+    if(s.capsize)return clear()
     ribbon.visible=true
     const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
-    const profile=fleet[s.boat],stern=2.15*(profile.length/8),beam=profile.beam/2.51
-    const x=s.x-stern*dx,z=s.z-stern*dz
+    const angle=boat?.rotation.z??-s.heel*rad
+    const lateral=offset*Math.cos(angle),rise=offset*Math.sin(angle)
+    const ex=s.x-lateral*dz,ez=s.z+lateral*dx
+    const profile=fleet[s.boat],stern=offset?1.56:2.15*(profile.length/8),beam=offset?.237:profile.beam/2.51
+    const x=ex-stern*dx,z=ez-stern*dz
     if(hull!==s.boat){trail.length=0;hull=s.boat;sections=contactStrip(s.boat,cuts)}
     const dt=s.time-last
-    if(dt<0||dt>8||(trail.length&&Math.hypot(x-trail[0].x,z-trail[0].z)>Math.max(8,dt*7)))trail.length=0
+    if(dt<0||dt>8||(trail.length&&Math.hypot(x-trail[0].x,z-trail[0].z)>Math.max(8,dt*(offset?11:7))))trail.length=0
     if(last===s.time&&lastLevel===level&&trail.length)return
     lastLevel=level
     last=s.time
-    emit({x,z,dx,dz,time:s.time,power:T.MathUtils.clamp(s.speed/3.3,0,1),turn:Math.tanh(s.yaw*.065),distance:0})
+    const y=(boat?.position.y??level)+rise
+    const wet=offset?T.MathUtils.smoothstep((surface(ex-cx,ez-cz)??level)-y,-.235,-.076):1
+    emit({x,z,dx,dz,time:s.time,power:wet*T.MathUtils.clamp(s.speed/3.3,0,1),turn:Math.tanh(s.yaw*.065),distance:0})
     const sideTile=Math.floor(trail[0].distance/4.76),centerTile=Math.floor(trail[0].distance/3.97)
     // A fixed-time emission can coincide with the live transom sample.
     const skip=Math.abs(trail[0].time-trail[1].time)<1e-8?1:0,size=trail.length-skip
@@ -96,7 +119,6 @@ export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=
     // height to the heeled and pitching hull, then intersect its bilge.
     const pitch=Math.sin(boat?.rotation.x??0)
     const slope=Math.max(.42,Math.cos(boat?.rotation.x??0))
-    const y=boat?.position.y??level
     const water=(u:number,v:number)=>surface(u-cx,v-cz)??level
     let breaking=0
     const speed=T.MathUtils.clamp(s.speed/3.6,0,1),lean=boat?-Math.sin(boat.rotation.z):Math.sin(s.heel*rad)
@@ -107,21 +129,21 @@ export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=
         const side=j<2?-1:1,flow=t*3.3-s.time*1.14+side*.24
         const k0=2*i+(j<2?0:1)
         if(j%2===0){
-          const u=s.x+along*dx-side*section.width*dz,v=s.z+along*dz+side*section.width*dx
+          const u=ex+along*dx-side*section.width*dz,v=ez+along*dz+side*section.width*dx
           const h=(water(u,v)-y-along*pitch)/slope
-          widths[k0]=waterline(section,h,side*lean)
+          widths[k0]=offset&&h<=section.bottom?0:waterline(section,h,side*lean)
           if(i===3)breaking+=T.MathUtils.smoothstep(h/beam,-.21,.22)
         }
         const width=widths[k0]
         const froth=.11+(.09+.32*speed)*Math.sin(Math.PI*t)*(.9+.16*Math.sin(flow*9))
-        const offset=side*(width+(j%2?froth*beam:-Math.min(.13*beam,.76*width)))
-        const u=s.x+along*dx-offset*dz,v=s.z+along*dz+offset*dx,k=i*4+j
+        const breadth=side*(width+(j%2?froth*beam:-Math.min(.13*beam,.76*width)))
+        const u=ex+along*dx-breadth*dz,v=ez+along*dz+breadth*dx,k=i*4+j
         pos.setXYZ(k,u,projected?0:water(u,v)+.022,v)
         uv.setXY(k,j%2,flow)
         color.setXYZW(k,.83,.95,.97,width===0?0:Math.min(1,strength*(.9+.59*side*lean)))
       }
     }
-    spray?.(s.x,s.z,dx,dz,s.time,s.speed,profile.length,lean,water,contact,.33+.66*breaking)
+    spray?.(ex,ez,dx,dz,s.time,s.speed*wet,profile.length,lean,water,contact,wet*(.33+.66*breaking))
     for(let i=0;i<size;i++){
       const p=trail[i+skip],age=Math.max(0,s.time-p.time)
       const fade=Math.max(0,1-age/8)**2*p.power*Math.min(1,(size-i-1)/6)
@@ -151,4 +173,5 @@ export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=
     if(projected)projected.update(cx,cz)
     else uv.needsUpdate=pos.needsUpdate=color.needsUpdate=true
   }
+  return {draw,clear}
 }

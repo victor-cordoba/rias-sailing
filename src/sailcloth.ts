@@ -15,6 +15,28 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   shade.addColorStop(1,'#d4d2c7')
   c.fillStyle=shade
   c.fillRect(0,0,w,h)
+  const sport=cut?.[6]!==undefined
+  const panels=sport?jib?5:8:11
+  if(sport){
+    // Horizontal dyed panels and full-width batten pockets. Keep the
+    // woven shading underneath and the original Cíes / Gaspar marks.
+    const bands=jib?['#e5af39','#e96642','#faf8ea','#f7f2df','#19a3b4']:
+      ['#107c9e','#1da6b6','#faf7e5','#ebbd54','#eb7853','#da533d','#fffbea','#18a5b4']
+    c.globalCompositeOperation='multiply'
+    bands.forEach((colour,i)=>{
+      c.fillStyle=colour
+      c.fillRect(0,Math.round(h*i/panels),w,Math.round(h*(i+1)/panels)-Math.round(h*i/panels))
+    })
+    c.globalCompositeOperation='source-over'
+    if(jib){
+      // Sewn clear vinyl inspection window, with a narrow perimeter tape.
+      c.fillStyle='#c4ddd7'
+      c.fillRect(118,870,175,59)
+      c.clearRect(123,873,165,53)
+      c.fillStyle='#658e9957'
+      c.fillRect(123,873,165,53)
+    }
+  }
   function seam(x:number,y:number,u:number,v:number,color:string,width:number){
     c.beginPath()
     c.moveTo(x,y)
@@ -24,8 +46,14 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
     c.stroke()
   }
   // Broad seam allowances, then narrow double rows of stitching.
-  for(let row=1;row<11;row++){
-    const y=h*row/11,d=(jib?18:-9)*row/11
+  for(let row=1;row<panels;row++){
+    const y=h*row/panels,d=sport?0:(jib?18:-9)*row/11
+    if(sport){
+      seam(0,y,w,y,'#343c453c',9)
+      seam(0,y-1,w,y-1,'#ffffff9c',4)
+      seam(w-17,y,w,y,'#ece6d2',8)
+      seam(w-9,y,w-5,y,'#35424b',4)
+    }
     seam(0,y,w,y+d,'#a69e822e',6)
     for(const edge of [-2,2])seam(0,y+edge,w,y+d+edge,'#7e7f724a',1)
   }
@@ -57,8 +85,8 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   // Draft stripes and batten pockets. Dark leech tabs break up the edge.
   for(const v of [.23,.48,.73]){
     const y=(1-v)*h
-    seam(3,y,w-5,y,'#41555b',4.8)
-    if(!jib){
+    if(!sport)seam(3,y,w-5,y,'#41555b',4.8)
+    if(!jib&&!sport){
       const reach=v>.6?4:w*.56
       seam(reach,y-9,w,y-9,'#c4c3b6',8)
       seam(reach,y-10,w,y-10,'#f9f8f2',4)
@@ -102,19 +130,19 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=4
-  return {map,bump:relief??seamRelief(jib,w,h)}
+  return {map,bump:relief??seamRelief(jib,w,h,panels)}
 }
 
 // Linear height field independent of the printed insignia, draft strips
 // and luff telltales. Row zero of a DataTexture is already at the foot.
-export function seamRelief(jib:boolean,w=512,h=1024){
+export function seamRelief(jib:boolean,w=512,h=1024,panels=11){
   const bytes=new Uint8Array(w*h)
-  const slope=(jib?18:-9)/h
+  const slope=panels===11?(jib?18:-9)/h:0
   for(let j=0,p=0;j<h;j++){
     const v=(j+.5)/h
     for(let i=0;i<w;i++,p++){
-      const u=(i+.5)/w,q=(1-v)*11/(1+slope*u)
-      const gap=Math.abs(q-Math.round(q))*h/11
+      const u=(i+.5)/w,q=(1-v)*panels/(1+slope*u)
+      const gap=Math.abs(q-Math.round(q))*h/panels
       const seam=Math.max(0,Math.min(1,(4-gap)*.5))
       const edge=Math.max(0,Math.min(1,9-Math.min(u,1-u)*w))
       // Tension wrinkles radiate out from both cringles and diminish

@@ -1,3 +1,4 @@
+import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
 import {swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
@@ -133,7 +134,7 @@ export async function makeScene(){
   const plane=new T.Plane(new T.Vector3(0,1,0),-1.02)
   const focus=new T.Vector3()
   let active:BoatId='j80',pivot=2.93,eyeY=2.1
-  let wheelAngle=0,wheelTurn=0
+  let wheelAngle=0,wheelTurn=0,grab=0,catHelm=0
   function helmView(active:boolean,steer:(n:number)=>void){
     if(inspect&&drag!==undefined)tillerInput(0)
     drag=undefined
@@ -158,6 +159,18 @@ export async function makeScene(){
       tillerInput(Math.round(100*wheelTurn/2.36))
       return true
     }
+    if(active==='cat16'){
+      plane.normal.set(0,1,0);plane.constant=-barY
+      if(!ray.ray.intersectPlane(plane,touch))return
+      if(drag===undefined){
+        const cross=bar(catHelm)
+        if(Math.abs(touch.x-cross[0])>1.12||Math.abs(touch.z-cross[2])>.19)return
+        grab=touch.x-cross[0]
+      }
+      const f=T.MathUtils.clamp((touch.x-grab)/shaft,-Math.sin(.66),Math.sin(.66))
+      tillerInput(Math.round(100*Math.asin(f)/.66))
+      return true
+    }
     const dinghy=active==='ilca'
     plane.normal.set(0,1,0);plane.constant=dinghy?-.30:-1.02
     if(!ray.ray.intersectPlane(plane,touch))return
@@ -169,8 +182,8 @@ export async function makeScene(){
   }
   let orbit=0,pitch=0,drag:number|undefined,lastX=0,lastY=0
   function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
-  const seatOffset=(id:BoatId)=>id==='ilca'?.44:id==='oceanis'?.99:.76
-  const chaseDistance=(id:BoatId)=>Math.max(20,12/camera.aspect)*(id==='ilca'?.6:id==='oceanis'?1.36:1)
+  const seatOffset=(id:BoatId)=>id==='cat16'?.86:id==='ilca'?.44:id==='oceanis'?.99:.76
+  const chaseDistance=(id:BoatId)=>Math.max(20,12/camera.aspect)*(id==='cat16'?.758:id==='ilca'?.6:id==='oceanis'?1.36:1)
   const viewOffset=(id:BoatId,onboard:boolean)=>onboard?
     Math.atan2(seatOffset(id),8.53*(fleet[id].length/8)):Math.atan2(5,chaseDistance(id))
   function changeHullView(before:BoatId,after:BoatId,onboard:boolean){
@@ -243,16 +256,19 @@ export async function makeScene(){
     sea.material=cinematic?cine().mat:balanced
     bridge(s.time)
     const {h,dx,dz,scale,span}=placeHull(boat,s,level,wave)
-    const {mainsail,foresail,tiller,group}=setBoat(s,helm,load,level)
     const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
-    const face=sailor.update(s,helm,tiller,outside,crew)
+    const cat=s.boat==='cat16'
+    catHelm=helm
+    const {mainsail,foresail,tiller,group,face:catEye}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect)
+    const captain=sailor.update(s,helm,tiller,outside&&!cat,crew)
+    const face=catEye??captain
     trimmer(s,!!regatta&&outside&&!portrait)
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
-    const seat=dinghy?1.22:cruiser?4.24:2.53
+    const seat=cat?1.12:dinghy?1.22:cruiser?4.24:2.53
     const side=seatOffset(active)
-    eyeY=dinghy?1.11:cruiser?2.54:2.1
+    eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
     finishRig.attach(group,sky,s.boat,sun,s.time,level,direct)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
@@ -314,7 +330,10 @@ export async function makeScene(){
       camera.position.set(s.x-radius*Math.sin(angle),level+distance*Math.sin(elevation),s.z+radius*Math.cos(angle))
       camera.lookAt(s.x,level-.28,s.z)
     }else if(inspect){
-      if(cruiser){
+      if(cat){
+        camera.position.set(0,1.57,3.52)
+        focus.set(0,barY,2.036)
+      }else if(cruiser){
         camera.position.set(.99,2.06,4.88)
         focus.set(.99,1.7,3.82)
       }else if(dinghy){
@@ -356,11 +375,12 @@ export async function makeScene(){
     }else if(rigView){
       // Local orbit about the working winch or ratchet. The pivot follows
       // roll, pitch and yaw even while the boat is moving.
-      if(cruiser)focus.set(1.345,1.88,2.97)
+      if(cat)focus.set(...traveller(s.boom))
+      else if(cruiser)focus.set(1.345,1.88,2.97)
       else if(dinghy)focus.set(0,.198,.29)
       else focus.set(.766,.92,.243)
       const elevation=T.MathUtils.clamp(.64+pitch,.31,1.39)
-      const radius=(dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)
+      const radius=(cat?.50:dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)
       const reach=radius*Math.cos(elevation)
       camera.position.set(-reach*Math.sin(orbit),radius*Math.sin(elevation),reach*Math.cos(orbit)).add(focus)
       camera.position.applyQuaternion(boat.quaternion).add(boat.position)
@@ -371,9 +391,9 @@ export async function makeScene(){
       // Orbit the real hull without changing heading, time, heel or helm.
       // A vertical drag raises the camera, never below the water.
       angle=view
-      const radius=Math.max(cruiser?7.52:dinghy?7.35:6.85,4.65/(camera.aspect*Math.tan(camera.fov*rad/2)))*scale
+      const radius=Math.max(cat?9.55:cruiser?7.52:dinghy?7.35:6.85,4.65/(camera.aspect*Math.tan(camera.fov*rad/2)))*scale
       const elevation=T.MathUtils.clamp(.25+pitch,.015,1.32)
-      const reach=radius*Math.cos(elevation),y=boat.position.y+(dinghy?.64:cruiser?1.91:1.22)
+      const reach=radius*Math.cos(elevation),y=boat.position.y+(cat?.99:dinghy?.64:cruiser?1.91:1.22)
       camera.position.set(s.x-reach*Math.sin(angle),y+radius*Math.sin(elevation),s.z+reach*Math.cos(angle))
       camera.lookAt(s.x,y,s.z)
     }else if(railView){
@@ -383,6 +403,15 @@ export async function makeScene(){
       const rail=dinghy?.65:cruiser?1.49:1.09
       camera.position.set(s.x+dx*fore-dz*rail,eyeY+boat.position.y,s.z+dz*fore+dx*rail)
       camera.lookAt(camera.position.x+Math.sin(view)*10,eyeY+level-.55,camera.position.z-Math.cos(view)*10)
+    }else if(onboard&&catEye){
+      // Follow the moving harness. Look forward from the high hull, with
+      // the head stabilised against heel. Crossing the trampoline is continuous.
+      camera.position.set(...catEye.p).addScaledVector(focus.set(...catEye.y),.123)
+        .addScaledVector(focus.set(...catEye.z),-.095)
+        .applyQuaternion(boat.quaternion).add(boat.position)
+      eyeY=camera.position.y-boat.position.y
+      camera.lookAt(camera.position.x+Math.sin(view)*8.53*scale-Math.cos(view)*side,
+        camera.position.y-.37,camera.position.z-Math.cos(view)*8.53*scale-Math.sin(view)*side)
     }else if(onboard){
       // Rotate the view around the helmsman's eyes, never around the boat.
       camera.position.set(s.x-seat*dx-side*dz,eyeY+boat.position.y,s.z-seat*dz+side*dx)
@@ -394,9 +423,9 @@ export async function makeScene(){
       const wide=regatta?1-T.MathUtils.smoothstep(s.time,countdown-.5,countdown+6.5):0
       const back=Math.max(55,43/(camera.aspect*Math.tan(camera.fov*rad*.5)))
       const reach=T.MathUtils.lerp(distance,back,wide)
-      const height=T.MathUtils.lerp(cruiser?8.9:dinghy?3.95:6.8,back*.54,wide)
+      const height=T.MathUtils.lerp(cat?4.14:cruiser?8.9:dinghy?3.95:6.8,back*.54,wide)
       camera.position.set(s.x-reach*Math.sin(angle),level+height,s.z+reach*Math.cos(angle))
-      camera.lookAt(s.x+dx*wide*15,T.MathUtils.lerp(cruiser?5.7:dinghy?2.25:4.05,2,wide)+level,s.z+dz*wide*15)
+      camera.lookAt(s.x+dx*wide*15,T.MathUtils.lerp(cat?3.79:cruiser?5.7:dinghy?2.25:4.05,2,wide)+level,s.z+dz*wide*15)
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect&&!closeUp&&!s.capsize)camera.rotateX(pitch)
@@ -469,8 +498,16 @@ export async function makeScene(){
         }
       }
       if(Math.abs(x)<7&&Math.abs(z)<7){
-        const r=((x*dx+z*dz)/(4.75*scale))**2+((x*dz-z*dx)/(1.8*span))**2
-        color.multiplyScalar(1-.75*Math.max(0,1-r))
+        const side=z*dx-x*dz
+        if(cat){
+          const angle=boat.rotation.z
+          const r=((x*dx+z*dz)/3.028)**2+((Math.abs(side)-Math.cos(angle))/.56)**2
+          const gap=Math.max(0,boat.position.y-level+Math.sign(side)*Math.sin(angle))
+          color.multiplyScalar(1-.62*Math.max(0,1-r)/(1+gap*5))
+        }else{
+          const r=((x*dx+z*dz)/(4.75*scale))**2+(side/(1.8*span))**2
+          color.multiplyScalar(1-.75*Math.max(0,1-r))
+        }
       }
       tint.setXYZ(i,color.r,color.g,color.b)
     }

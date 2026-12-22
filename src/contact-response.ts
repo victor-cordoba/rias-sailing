@@ -55,7 +55,7 @@ export function impactHistory(){
     damage.set(s.boat,s.damage)
     s.boat=id
     s.damage=damage.get(id)??0
-    s.pitchHit=s.rollHit=s.sway=0
+    s.pitchHit=s.rollHit=s.sway=s.rollRate=s.wire=s.crewSide=0
     hits.clear()
   }
   function reset(){hits.clear();damage.clear()}
@@ -83,7 +83,8 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
   const sweep=lateral+arm*s.yaw*rad
   const {normalX:nx,normalZ:nz}=t.overlap??t.bank??surfaceNormal(t,land,forward*sin+sweep*cos,-forward*cos+sweep*sin)
   const along=nx*sin-nz*cos,across=nx*cos+nz*sin
-  const lever=arm*across-(t.overlap?.offset??0)*along
+  const offset=t.overlap?.offset??t.offset??0
+  const lever=arm*across-offset*along
   const approach=-forward*along-lateral*across-lever*s.yaw*rad
   // Lowering a board or changing the tide under a stationary keel is
   // not a new impact. Do not charge for starting inside a shoal.
@@ -129,8 +130,8 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
     const dx=s.x-previous.x,dz=s.z-previous.z
     const remove=Math.min(0,dx*nx+dz*nz)
     s.heading=previous.heading
-    const gap=object?Math.max(0,object.radius+radius-Math.hypot(
-      previous.x+arm*sin-object.x,previous.z-arm*cos-object.z)):0
+    const gap=object?Math.max(0,object.radius+(t.radius??radius)-Math.hypot(
+      previous.x+arm*sin+offset*cos-object.x,previous.z-arm*cos+offset*sin-object.z)):0
     s.x=previous.x+dx+nx*(gap+.018-remove)
     s.z=previous.z+dz+nz*(gap+.018-remove)
   }
@@ -142,7 +143,7 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
   if(grounded){
     // Retain the last navigable pose and the normal for the crew push.
     s.grounded=true
-    s.risk=0
+    s.risk=s.rollRate=0
     s.speed=s.sway=s.leeway=s.yaw=s.aback=s.jibBack=s.pitchHit=s.rollHit=0
   }
   const strike:Strike={reason,arm,normalX:nx,normalZ:nz,closing,traffic,loss}

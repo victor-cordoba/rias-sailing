@@ -1,3 +1,4 @@
+import {catFrame,patin} from './cat-lines.ts'
 import {sandContact} from './samil-bank.ts'
 import {torallaWatch,westWatch} from './toralla-site.ts'
 import {vaoWatch} from './vao-site.ts'
@@ -57,27 +58,28 @@ export function departureState(boat:BoatId,site:typeof starts[number]){
   return s
 }
 
-// Keep the three probes for terrain and fixed structures. Moving vessels
+// Three probes on each hull for terrain and fixed structures. Moving vessels
 // share the outline of their model. Reject distant pairs before projecting.
 export type Touch={
   reason:'Límite de la zona'|'Encallado'|'Colisión'
-  x:number,z:number,arm:number,object?:Obstacle,overlap?:Overlap
+  x:number,z:number,arm:number,offset?:number,radius?:number,object?:Obstacle,overlap?:Overlap
   bank?:{normalX:number,normalZ:number}
 }
 export function solidContact(s:State,land:Sounding,objects:Obstacle[]):Touch|undefined{
   const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
   const {arm,radius}=fleet[s.boat]
   let checked:WaterShape|undefined
-  for(let i=-1;i<=1;i++){
-    const k=i*arm
-    const x=s.x+k*dx,z=s.z+k*dz
+  const spacing=s.boat==='cat16'?patin*Math.cos(s.heel*rad):0
+  for(let band=0;band<=(spacing?1:0);band++)for(let i=-1;i<=1;i++){
+    const offset=band?spacing:-spacing,k=i*arm
+    const x=s.x+k*dx-offset*dz,z=s.z+k*dz+offset*dx
     const h=land(x,z)
-    if(!Number.isFinite(h))return {reason:'Límite de la zona',x,z,arm:k}
-    if(h>0)return {reason:'Encallado',x,z,arm:k}
+    if(!Number.isFinite(h))return {reason:'Límite de la zona',x,z,arm:k,offset}
+    if(h>0)return {reason:'Encallado',x,z,arm:k,offset}
     for(const o of objects){
       if(o.hull){
         const hull=o.hull
-        if(i!==0||hull===checked)continue
+        if(i!==0||offset>0||hull===checked)continue
         checked=hull
         const span=hull.sections
         // More than the maximum corner radius of the player plus the
@@ -89,9 +91,20 @@ export function solidContact(s:State,land:Sounding,objects:Obstacle[]):Touch|und
         if(hit)return {reason:'Colisión',x:hit.x,z:hit.z,arm:hit.arm,object:o,overlap:hit}
         continue
       }
+      // Small piles can pass between the probes on a long thin hull.
+      // Project them onto the nearest station along the keel instead.
+      if(spacing){
+        if(i!==0||Math.abs(o.x-x)>o.radius+3||Math.abs(o.z-z)>o.radius+3)continue
+        const d=Math.max(-arm,Math.min(arm,(o.x-x)*dx+(o.z-z)*dz))
+        const px=x+d*dx,pz=z+d*dz
+        const width=catFrame(-d).w
+        if((px-o.x)**2+(pz-o.z)**2<=(width+o.radius)**2)
+          return {reason:'Colisión',x:px,z:pz,arm:d,offset,object:o,radius:width}
+        continue
+      }
       const d=x-o.x,r=o.radius+radius
       if(Math.abs(d)>r)continue
-      if(d*d+(z-o.z)**2<=r*r)return {reason:'Colisión',x,z,arm:k,object:o}
+      if(d*d+(z-o.z)**2<=r*r)return {reason:'Colisión',x,z,arm:k,offset,object:o}
     }
   }
 }

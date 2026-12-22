@@ -106,6 +106,18 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M6.8 17a5.8 4.3 0 0 1 10.4 0"/><circle cx="12" cy="9" r="3"/></svg>Ver
     </button>
   </div>
+  <div id="trapeze" hidden>
+    <label for="harness">Trapecio</label>
+    <select id="harness" aria-describedby="cat-tip">
+      <option value="auto">Automático</option>
+      <option value="deck">Los dos a bordo</option>
+      <option value="one">Solo el proel fuera</option>
+      <option value="both">Doble trapecio</option>
+    </select>
+    <p id="cat-tip">Saca peso a barlovento para bajar el patín. Si sigue subiendo, amolla la mayor.</p>
+    <button type="button" id="try-cat">Probar al través · 20 kn</button>
+    <small>Viento por estribor, mayor automática y doble trapecio. Conservas tu posición.</small>
+  </div>
   <div id="foil" hidden>
     <label for="board">Orza <output id="travel"></output></label>
     <input id="board" type="range" value="100" min="0" max="100" step="5" aria-describedby="board-tip">
@@ -240,6 +252,15 @@
     <button id="slower" aria-label="Ralentizar el paseo">−</button>
     <button id="rate" aria-label="Acelerar el paseo">×32</button>
   </div>
+  <label id="wire-pad" hidden>
+    <svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+      <path d="m3 24 11-3 2 2H5ZM19 20l10-3 1 2-10 3ZM12 20 8 3 18 15M19 19l-1-4 6-5 4-1M24 10l-6-1"/>
+      <circle cx="28" cy="6" r="2" fill="currentColor" stroke="none"/>
+    </svg>
+    <span><strong id="wire-mode">Trapecio · Auto</strong><span id="wire-level"></span></span>
+    <svg viewBox="0 0 14 9" aria-hidden="true"><path d="m2 2 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <select id="wire-switch" aria-label="Cambiar trapecio"></select>
+  </label>
   <section class="helm">
     <label for="tiller"><span id="helm-name">Caña</span> <output id="t"></output></label>
     <div id="arc" aria-hidden="true">

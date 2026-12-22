@@ -2,6 +2,9 @@
 
 ## En desarrollo
 
+- **Cat 16**. Cuarto velero en navegación libre. Dos patines asimétricos, dos timones enlazados, mayor de siete sables y foque con ventana. Prueba el doble trapecio con 20 kn al través, cambia cuánto peso llevas fuera y lee la altura del patín de barlovento.
+- **Tripulación**. Nuevo modelado de cara, ojos, barba y ropa de Nemo, Gabi e Infiesta para los cuatro barcos. En el Cat 16 el timonel sujeta la prolongación y el proel trabaja la escota del foque. Los dos recogen el cuerpo al cambiar de banda.
+
 - **O Vao · Coruxo**. Nueva salida entre Samil y Toralla. La orilla, la rompiente, el banco de arena y la ayuda para reflotar el barco comparten la orientación de la playa. La carta ajusta las zonas de poco calado al cambiar de barco, orza o marea.
 
 - **Toralla por ambas bandas**. Dos salidas y tres vistas con prismáticos. La torre, las calas y el puente siguen la ortofoto de la ría. El mapa identifica la isla una sola vez y el puente impide pasar también por las rampas.

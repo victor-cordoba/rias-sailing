@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {handleHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
@@ -114,18 +115,25 @@ export function skipperPose(s:Watch,helm:number){
 // Parts are authored once in joint coordinates. Rigid ranges share one
 // indexed mesh, including the hands, the embroidered patch and the visor.
 type Row=[number,number,number,number?,number?]
-function tailor(id:SkipperId){
-  const vertices:number[]=[],faces:number[]=[],colors:number[]=[],joints:number[]=[]
+function tailor(id:SkipperId,harness=false){
+  const uv:number[]=[],vertices:number[]=[],faces:number[]=[],colors:number[]=[],joints:number[]=[]
   const gabi=id==='gabi',nemo=id==='nemo',fish=id==='gaspar'
   const navy=0x132b43,ink=0x101a26,tread=0x263945,ice=0xe8eee6,gold=0xe4ae44,steel=0xaabcc2
-  const rain=0xf3ac20,tee=0xffe69c,red=0xd74332,slate=0x40556a
+  const rain=0xe4a02c,tee=0xf9e38b,red=0xc54132,slate=0x40556a
   const suit=nemo?rain:gabi?tee:navy,trim=nemo?0xbb6615:gabi?0x1e7791:0x344b5d
   const skin=gabi?0xb9714a:nemo?0xd58a5b:0xd99c73,hair=gabi?0x251b1c:nemo?0x402a24:0xaba297
   const beard=gabi?0x382522:nemo?0x39241e:0xd4cbc0
   let joint=0
   const origin=turn([0,0,0])
   const channel=(a:number)=>a<11?a/3294.6:((a/255+.055)/1.055)**2.4
-  function vertex(p:V,color:number,shade=1){
+  function vertex(p:V,color:number,shade=1,face=false){
+    const cloth=!fish&&(color===suit||color===red||color===navy||color===trim||color===slate||
+      color===tread||color===rain||color===0xbb342a||color===0x213e54)
+    if(face)uv.push(...faceUV(p))
+    else if(cloth){
+      const link=joint===14||joint>=2&&joint<14&&(joint-2)%6!==2&&(joint-2)%6!==5
+      uv.push(.174+(p[0]+p[2]*.48)*.422,.13+p[1]*(link?.664:.943))
+    }else uv.push(.014,.014)
     vertices.push(...p)
     joints.push(joint)
     colors.push(shade*channel(color>>16),shade*channel(color>>8&255),shade*channel(color&255))
@@ -138,7 +146,14 @@ function tailor(id:SkipperId){
       const [y,w,d,z=0,x=0]=rows[i]
       for(let j=0;j<n;j++){
         const u=cos(j*2*pi/n),v=sin(j*2*pi/n)
-        const a=vertex(at(f,x+w*u,y,z+d*v),belly&&v<-.33?belly:color,.94+.06*u*u)
+        const suitPanel=!fish&&joint!==1&&(color===suit||color===navy||color===red)
+        const fabric=suitPanel&&rows.length>=5&&w>.035&&f===origin
+        const folds=fabric?(joint===0?.003:.0025)*
+          (.77*sin(2.16*j+.39*joint+8*y)+.52*cos(1.43*j-1.35*i)+.51*sin(1.93*i)):0
+        const lift=fabric?sin(1.68*j+.54*i)*.008:0
+        const cavity=fabric?1+folds*33-.16*(joint===0&&y>.47?1:0)-.15*Math.max(0,v):1
+        const a=vertex(at(f,x+(w+folds)*u,y+lift,z+(d+folds)*v),belly&&v<-.33?belly:color,
+          (.94+.06*u*u)*(.54+.46*cavity))
         if(i){
           const b=start+i*n+(j+1)%n
           faces.push(a-n,a,b-n,b-n,a,b)
@@ -172,6 +187,20 @@ function tailor(id:SkipperId){
   function stripe(y:number,w:number,d:number,h:number,c:number,z=0){
     profile([[y,w,d,z],[y+h,w,d,z]],c,16)
   }
+  // Curved straps and folded lapels over the shoulders. Transport a
+  // stitched edge on either side of the same ribbon, leaving no gaps.
+  function ribbon(side:number,rows:[number,number,number,number][],c:number,seam:number){
+    for(const [i,[x,y,z,w]] of rows.entries()){
+      let base=0
+      for(const [j,f] of [-1,-.72,-.61,.61,.72,1].entries()){
+        const outward=Math.sign(z)
+        const v=vertex([side*x+w*f,y,z+outward*.004*(1-f*f)],j===1||j===4?seam:c,
+          j===0||j===5?.55:j===1||j===4?.74:1)
+        if(!j)base=v
+        if(i&&v!==base)faces.push(v-7,v-1,v-6,v-6,v-1,v)
+      }
+    }
+  }
   function star(x:number,y:number,z:number,size:number,c:number){
     const p=vertex([x,y,z],c)
     for(let i=0;i<10;i++){
@@ -182,13 +211,29 @@ function tailor(id:SkipperId){
   }
   if(!fish){
     // Hips, shaped shell, storm collar and separate flotation panels.
-    oval(0,.008,0,.18,.11,.139,navy,16)
-    profile([[-.003,.163,.131],[.052,.186,.144],[.102,.179,.137],
-      [.235,.164,.132],[.34,.191,.141],[.452,.215,.124],[.51,.177,.105],
-      [.55,.088,.09]],suit,18)
+    oval(0,.008,0,.18,.11,.139,navy,12)
+    profile([[-.003,.163,.131],[.052,.186,.144],[.083,.174,.129],
+      [.101,.184,.139],[.122,.18,.133],[.166,.179,.139],[.178,.17,.131],
+      [.204,.182,.136],[.228,.168,.129],[.276,.176,.131],[.34,.191,.141],
+      [.373,.197,.138],[.431,.211,.128],[.456,.218,.125],[.494,.202,.12],
+      [.521,.174,.101],[.527,.118,.089],[.544,.087,.075]],suit,20)
     stripe(.056,.189,.148,.022,trim)
-    stripe(.51,.117,.108,.069,nemo?0xe99215:gabi?navy:red)
-    profile([[.533,.069,.066],[.61,.064,.067]],skin)
+    profile([[.48,.078,.065],[.52,.064,.058],[.55,.052,.054],[.59,.052,.057]],skin,16)
+    if(gabi){
+      stripe(.526,.092,.083,.01,0xb19a53)
+      stripe(.532,.092,.082,.007,tee)
+    }else{
+      const c=nemo?0xd4851a:0x9d3f32
+      profile([[.479,.112,.109],[.492,.128,.114],[.509,.112,.096],
+        [.521,.121,.093],[.544,.11,.082,.011],[.553,.101,.08,.017]],c,22)
+      profile([[.498,.092,.08],[.548,.099,.08,.015],[.555,.095,.078,.018],
+        [.559,.073,.068,.02]],0x223341,18)
+      for(const k of [-1,1]){
+        ribbon(k,[[.012,.451,-.135,.009],[.027,.475,-.135,.024],[.046,.499,-.127,.032],
+          [.063,.526,-.113,.039],[.088,.551,-.084,.03],[.09,.559,-.044,.018]],
+          c,nemo?rain:0xce6456)
+      }
+    }
     if(nemo){
       // Folded yellow hood and shoulder reflector, visible from astern.
       profile([[.332,.076,.035,.106],[.372,.137,.062,.112],
@@ -199,27 +244,45 @@ function tailor(id:SkipperId){
       }
       stripe(.31,.191,.148,.038,ice)
       stripe(.305,.192,.149,.006,navy)
-      path([[0,.098,-.142],[0,.237,-.135],[0,.34,-.143],[0,.452,-.127],[0,.52,-.113]],.008,ink)
+      path([[0,.098,-.148],[0,.237,-.142],[0,.34,-.155],[0,.452,-.134],[0,.494,-.12]],.006,ink)
+      path([[-.015,.112,-.148],[-.015,.335,-.157],[-.015,.455,-.136]],.01,0xd4841c)
+      cord([0,.391,-.151],[.005,.439,-.14],.006,steel,.009)
+      path([[.08,.415,-.127],[.079,.384,-.135],[.073,.283,-.127]],.004,navy)
+      cord([.072,.407,-.135],[.078,.383,-.14],.004,ice)
+      cord([.08,.391,-.139],[.099,.37,-.135],.004,ink,.007)
     }else if(gabi){
       profile([[.127,.181,.157],[.176,.191,.159],[.329,.211,.16],
-        [.429,.215,.143],[.476,.178,.126]],0xbb342a,18)
+        [.429,.221,.152],[.453,.209,.147],[.456,.189,.145]],0xbb342a,20)
       stripe(.18,.197,.164,.038,navy)
       stripe(.298,.214,.164,.024,ink)
       stripe(.385,.221,.157,.03,ice)
       for(const k of [-1,1]){
-        oval(k*.087,.322,-.128,.103,.195,.06,red,14,-k*.095)
-        cord([k*.116,.441,.092],[k*.126,.489,-.073],.035,navy)
-        cord([k*.136,.459,.094],[k*.102,.45,-.128],.021,red)
-        cord([k*.046,.355,-.182],[k*.115,.357,-.175],.014,ice)
+        profile([[.141,.057,.023,-.143,k*.078],[.158,.074,.034,-.149,k*.087],
+          [.267,.082,.046,-.143,k*.098],[.326,.082,.044,-.145,k*.104],
+          [.38,.078,.042,-.139,k*.108],[.416,.064,.042,-.138,k*.118],
+          [.468,.041,.028,-.111,k*.128],[.49,.033,.025,-.074,k*.132]],red,14)
+        ribbon(k,[[.123,.398,-.19,.033],[.124,.425,-.186,.032],[.126,.459,-.164,.031],
+          [.127,.494,-.139,.031],[.126,.522,-.112,.029],[.126,.542,-.068,.028],
+          [.126,.552,0,.028],[.126,.542,.068,.028],[.124,.522,.112,.028],
+          [.122,.493,.139,.029],[.117,.434,.163,.031],[.114,.392,.171,.031]],ink,slate)
+        ribbon(k,[[.125,.419,-.194,.028],[.126,.448,-.181,.029],
+          [.126,.474,-.163,.028],[.126,.499,-.141,.026]],red,0xe79171)
+        cord([k*.058,.383,-.177],[k*.146,.38,-.178],.012,ice)
+        cord([k*.043,.317,-.187],[k*.161,.314,-.18],.013,ink)
+        cord([k*.023,.306,-.19],[k*.047,.304,-.19],.016,slate)
       }
-      cord([0,.132,-.165],[0,.445,-.15],.012,ink)
+      path([[0,.128,-.166],[0,.298,-.165],[0,.414,-.154],[0,.448,-.133]],.009,ink)
+      cord([0,.351,-.17],[.008,.391,-.165],.006,steel)
     }else{
       // Wool peacoat, reefer lapels and brass fasteners.
       for(const k of [-1,1]){
-        cord([k*.153,.476,-.064],[k*.023,.297,-.145],.049,trim,.023)
-        for(const y of [.162,.235,.31])oval(k*.065,y,-.132,.011,.011,.007,gold,8)
+        ribbon(k,[[.011,.255,-.144,.004],[.046,.316,-.149,.036],
+          [.084,.353,-.142,.063],[.116,.392,-.125,.055],
+          [.129,.417,-.113,.021],[.126,.433,-.116,.045],
+          [.12,.464,-.122,.032],[.111,.49,-.109,.031],[.093,.508,-.096,.019]],trim,0x586878)
+        for(const y of [.162,.235,.31])oval(k*.065,y,-.139,.011,.011,.007,gold,8)
       }
-      stripe(.445,.217,.131,.019,trim)
+      path([[0,.079,-.137],[0,.211,-.144],[0,.32,-.149]],.004,ink)
       oval(0,.535,.043,.132,.074,.08,navy,12)
     }
     for(const k of [-1,1]){
@@ -233,41 +296,32 @@ function tailor(id:SkipperId){
       cord([-.045,y+.028,z+.007],[.045,y-.028,z+.007],.01,0x56a1ce)
     }
     joint=1
-    // Tapered jaw, temples, ears and the hair under three different hats.
-    profile([[.013,.036,.047,-.034],[.035,.063,.073,-.026],[.078,.086,.088,-.012],
-      [.122,.092,.096],[.171,.089,.091,.008],[.208,.077,.077,.013],[.231,.04,.049,.009]],skin,20)
-    oval(0,.126,.034,.095,.084,.066,hair,16)
+    cranium(id,(p,front)=>vertex(p,front?0xffffff:hair,1,front),faces)
     for(const k of [-1,1]){
-      oval(.091*k,.111,.008,.019,.033,.022,skin)
-      oval(.094*k,.098,.032,.012,.032,.019,hair)
-      oval(.047*k,.092,-.079,.039,.03,.019,skin)
-      oval(.036*k,.124,-.088,.018,.009,.007,ice)
-      oval(.036*k,.124,-.094,.008,.008,.005,gabi?0x60381b:0x3b4645)
-      oval(.036*k,.124,-.098,.004,.006,.003,ink,8)
-      oval(.036*k-.002,.127,-.101,.002,.002,.001,ice,6)
-      oval(.038*k,.143,-.086,.03,.007,.006,hair,10,-k*.16)
-    }
-    oval(0,.105,-.099,.018,.032,.022,skin,12)
-    oval(0,.086,-.112,.022,.014,.016,skin)
-    if(!nemo){
-      profile([[gabi?.006:-.021,.032,.046,-.046],[.024,.068,.07,-.037],
-        [.05,.086,.084,-.021],[.074,.087,.079,-.016]],beard,18)
-      for(const k of [-1,1])oval(k*.072,.07,-.048,.019,.044,.038,hair,10,-k*.31)
-    }
-    oval(0,.052,-.106,gabi?.04:.029,gabi?.017:.008,.006,0x562617,12)
-    if(gabi)path([[-.029,.059,-.11],[0,.051,-.114],[.029,.059,-.11]],.006,ice)
-    for(const k of [-1,1]){
-      oval(k*.028,.073,-.112,nemo?.043:.034,nemo?.015:.01,.011,beard,12,-k*.23)
-      if(nemo)cord([k*.055,.066,-.108],[k*.083,.078,-.09],.012,beard,.002)
+      const outer=k*(nemo?.085:.081)
+      oval(outer,.106,.006,.015,.032,.018,skin,11,-k*.12)
+      oval(1.041*outer,.109,-.004,.011,.019,.008,gabi?0x8d482f:0xac604a,9)
+      oval(outer,.098,-.009,.011,.01,.008,skin,8)
+      oval(k*.074,.124,.041,.016,.053,.051,hair,11,-k*.075)
+      if(nemo){
+        // Separate tapered whiskers, clear of the sculpted nose.
+        const basis=turn([k*.003,.064,-.102],0,0,-k*1.571)
+        profile([[0,.002,.003],[.004,.006,.006,0,k*-.001],
+          [.013,.009,.006,-.001,k*.001],[.024,.009,.008,.003,k*.004],
+          [.034,.0075,.007,.009,k*.007],[.044,.006,.005,.018,k*.008],
+          [.053,.004,.003,.028,k*.004],[.06,.001,.001,.036,k*-.006]],beard,8,basis)
+      }
     }
     if(nemo){
       profile([[.154,.102,.11],[.214,.105,.106],[.245,.086,.092],[.264,.05,.062],[.27,.016,.02]],navy,20)
-      stripe(.15,.109,.117,.041,0x213e54)
-      for(let i=0;i<22;i++){
-        const a=i*pi/11,x=.109*cos(a),z=.117*sin(a)
-        cord([x,.151,z],[x,.189,z],.0027,slate)
+      profile([[.149,.106,.114],[.151,.108,.116],[.154,.11,.118],
+        [.183,.11,.118],[.188,.108,.116],[.191,.105,.114]],0x213e54,28)
+      for(let i=0;i<32;i++){
+        const a=i*pi/16,x=.11*cos(a),z=.118*sin(a)
+        cord([x,.153,z],[x,.186,z],.0019,0x354a60,.0019,4)
       }
-      oval(0,.17,-.118,.019,.017,.004,gold)
+      oval(0,.17,-.119,.019,.017,.004,gold,12)
+      star(0,.17,-.1235,.012,navy)
     }else if(gabi){
       profile([[.154,.102,.109],[.189,.103,.115],[.214,.091,.102],
         [.24,.058,.071],[.247,.021,.028]],navy,20)
@@ -277,8 +331,10 @@ function tailor(id:SkipperId){
       cord([-.046,.159,-.107],[.046,.159,-.107],.008,slate)
       cord([-.02,.159,-.115],[.001,.159,-.115],.007,steel)
     }else{
-      profile([[.155,.099,.111],[.192,.107,.115],[.208,.134,.136,-.015],
-        [.246,.125,.132,-.021],[.255,.09,.104,-.022]],ice,22)
+      profile([[.155,.099,.111],[.192,.107,.115],[.205,.127,.137,-.015],
+        [.211,.13,.139,-.015],[.227,.128,.138,-.017],[.24,.121,.132,-.019],
+        [.246,.104,.117,-.021],[.247,.079,.099,-.021]],ice,24)
+      profile([[.204,.13,.14,-.015],[.208,.131,.141,-.015]],0xbcc7c8,24)
       oval(0,.16,-.092,.111,.013,.102,ink,18)
       stripe(.155,.109,.121,.041,navy)
       stripe(.156,.11,.122,.008,gold)
@@ -287,14 +343,24 @@ function tailor(id:SkipperId){
     }
     for(const k of [-1,1]){
       joint=k<0?2:8
-      profile([[-.18,.027,.021],[-.07,.073,.074],[.1,.082,.086],
-        [.28,.076,.077],[.63,.067,.072],[.93,.058,.061],[1.07,.05,.052]],suit)
-      stripe(.32,.08,.081,.103,nemo?ice:gabi?tee:trim)
-      stripe(.436,.078,.079,.028,trim)
-      if(gabi)profile([[.595,.068,.073],[.67,.067,.072],[1.12,.052,.057]],skin)
+      // A short sleeve ends before the elbow. The wet longer smock
+      // bunches on its way into the elbow rather than forming a ball.
+      const sleeve:Row[]=[[-.181,.023,.023],[-.149,.054,.056],[-.097,.073,.075],
+        [-.036,.082,.084],[.059,.082,.083],[.109,.074,.078],[.185,.08,.076],
+        [.213,.077,.081],[.284,.07,.074],[.418,.074,.076],[.51,.067,.071],
+        [.548,.073,.076],[.606,.069,.071]]
+      if(!gabi)sleeve.push([.703,.061,.063],[.752,.067,.071],[.808,.058,.061],
+        [.84,.068,.067],[.935,.059,.057],[1.054,.052,.049],[1.114,.033,.028])
+      profile(sleeve,suit,13)
+      if(!gabi)stripe(.32,.077,.079,.103,nemo?ice:trim)
+      stripe(.436,.076,.077,.021,trim)
+      if(gabi)profile([[.568,.054,.059],[.67,.059,.061],[.844,.055,.058],
+        [.975,.05,.053],[1.089,.042,.046]],skin)
       joint++
-      profile([[-.15,.047,.044],[.025,.064,.063],[.32,.062,.064],[.71,.047,.049],
-        [.91,.045,.045],[1,.036,.037]],gabi?skin:suit)
+      profile([[-.13,.046,.044],[-.022,.062,.061],[.049,.063,.065],
+        [.127,.057,.059],[.168,.067,.063],[.23,.062,.063],[.32,.063,.066],
+        [.42,.06,.063],[.565,.055,.058],[.67,.054,.052],[.71,.049,.049],
+        [.73,.054,.058],[.77,.05,.049],[.91,.045,.045],[1,.036,.037]],gabi?skin:suit,14)
       stripe(.75,.05,.05,.105,gabi?ink:nemo?trim:slate)
       if(!gabi)stripe(.87,.046,.047,.066,nemo?ice:navy)
       if(k<0)oval(0,.80,-.049,.025,.074,.006,steel,10)
@@ -312,9 +378,15 @@ function tailor(id:SkipperId){
       stripe(.612,.069,.073,.28,tread)
       stripe(.64,.07,.074,.054,nemo?rain:steel)
       joint++
-      oval(0,-.024,-.05,.063,.052,.132,tread,12)
-      oval(0,-.067,-.05,.064,.021,.133,ice,12)
-      oval(0,-.034,-.134,.058,.038,.06,ink)
+      // Rubber sole, toe cap and neoprene instep share their footprint.
+      profile([[-.088,.051,.122,-.054],[-.085,.058,.135,-.056],
+        [-.072,.059,.136,-.056],[-.065,.056,.132,-.055]],ice,14)
+      profile([[-.07,.061,.134,-.055],[-.052,.061,.134,-.055],
+        [-.037,.06,.126,-.052],[-.024,.056,.099,-.029],
+        [.003,.049,.072,-.009],[.046,.045,.055],[.067,.052,.057]],tread,14)
+      profile([[-.069,.056,.044,-.153],[-.056,.054,.043,-.151],
+        [-.04,.047,.037,-.145],[-.033,.035,.03,-.138]],ink,11)
+      for(const y of [-.014,.011])cord([-.043,y,-.078+y],[.04,y+.014,-.078+y],.005,slate,.005,5)
     }
   }else{
     // Gaspar: countershaded melon, short rostrum, dorsal fin and flukes.
@@ -401,6 +473,24 @@ function tailor(id:SkipperId){
     cord([.138,.28,0],[.138,.309,0],.016,gold,.016,12)
     for(const k of [-1,1])oval(.138,.107,k*.039,.021,.024,.003,0xa48b36)
   }
+  if(harness){
+    joint=0
+    // Low padded seat harness. Keep the stainless spreader bar and hook
+    // in the pelvis frame. The loaded wire terminates at the same point.
+    stripe(.049,.199,.157,.073,tread)
+    stripe(.061,.201,.159,.018,ink)
+    stripe(.111,.202,.158,.008,steel)
+    for(const k of [-1,1]){
+      path([[k*.13,.06,-.099],[k*.104,.108,-.148],[k*.047,.101,-.165]],.017,ink)
+      cord([k*.085,.108,-.157],[k*.014,.108,-.174],.009,steel)
+      cord([k*.124,.061,.116],[k*.063,-.073,.074],.023,ink)
+      if(!fish){
+        cord([k*.153,.12,.113],[k*.119,.36,.136],.012,tread)
+        cord([k*.154,.12,.128],[k*.136,.258,.147],.005,ice)
+      }
+    }
+    path([[-.022,.108,-.17],[0,.095,-.19],[.01,.115,-.183],[.004,.127,-.18]],.007,steel)
+  }
   const trimCount=faces.length
   {
     // J/80: a telescoping tiller extension with a swivel in the rubber grip.
@@ -409,11 +499,11 @@ function tailor(id:SkipperId){
       [.85,.014,.014],[1.018,.014,.014]],tread,8)
     stripe(.57,.011,.011,.04,steel)
   }
-  return {vertices,faces,colors,joints,trimCount}
+  return {vertices,uv,faces,colors,joints,trimCount}
 }
 
-function figure(id:SkipperId){
-  const {vertices,faces,colors,joints,trimCount}=tailor(id)
+function figure(id:SkipperId,harness=false){
+  const {vertices,uv,faces,colors,joints,trimCount}=tailor(id,harness)
   const geo=new T.BufferGeometry()
   const p=new T.Float32BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage)
   geo.setAttribute('position',p)
@@ -424,7 +514,9 @@ function figure(id:SkipperId){
   n.setUsage(T.DynamicDrawUsage)
   const rest=n.array.slice()
   geo.boundingSphere=new T.Sphere(new T.Vector3(0,1.5,2.2),4.6)
-  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:id==='gaspar'?.41:.73})
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  const material=new T.MeshStandardMaterial(id==='gaspar'?{vertexColors:true,roughness:.41}:
+    {vertexColors:true,roughness:.786,bumpScale:.00063,...crewFinish(id)})
   const mesh=new T.Mesh(geo,material)
   mesh.name={gabi:'Gaby',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   function apply(frames:Frame[],extension:boolean){

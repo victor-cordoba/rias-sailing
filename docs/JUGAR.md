@@ -2,6 +2,16 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Volar sobre un patín · Cat 16 en pruebas
+
+En navegación libre abre **Ajustes → Salida → Embarcación**. Elige **Cat 16**. Deja mar por delante y pulsa **Probar al través · 20 kn**. La prueba mantiene tu posición y pone viento por estribor, la mayor en automático y los dos tripulantes en el trapecio. Cierra ajustes para navegar. En la versión de la rama también puedes abrir `/?barco=cat16&trapecio=doble`.
+
+1. Mira el casco de barlovento. Cuando aparezca **Vuelo**, la cifra en centímetros indica cuánto se separa su fondo del nivel medio. Una ola puede seguir rozándolo.
+2. Toca **Trapecio** y compara **Los dos a bordo**, **Solo el proel fuera** y **Doble trapecio** al mismo rumbo. Cuanto más peso saques por la banda alta, menos escorarás. Si sube demasiado, amolla la mayor. Con **Automático** la tripulación responde a la presión del viento.
+3. Vira y fíjate en el cambio de banda. En la vista a bordo, la cámara acompaña al timonel. En **Imagen** puedes ver el carro de mayor y las dos palas unidas por la barra.
+
+Es un modelo de juego. Tiene la escora limitada a 30°. El ejercicio de vuelco y adrizado sigue en el ILCA.
+
 ### Salir desde la carta
 
 En **Ajustes → Salida**, pulsa **Elegir salida en carta**. También puedes abrir la tarjeta de ubicación y pulsar la chincheta. Toca en el agua, comprueba la posición y pulsa **Confirmar**. El casco necesita espacio para girar. Si pasa un barco, el juego vuelve a comprobar el hueco justo antes de trasladarte. El traslado abre navegación libre y empieza una derrota nueva. **Cancelar** conserva tanto tu ruta como tu marca.
@@ -170,7 +180,7 @@ Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**
 3. **Sal por la otra amura.** Suelta la caña al acercarte a 090°. Comprueba que el indicador de viento aparente ha cambiado de «Estr.» a «Bab.» y que la botavara ha cruzado.
 4. **Recupera velocidad.** Prueba distintas aperturas de la mayor sin cambiar de rumbo. ¿Con cuál consigues más nudos?
 
-**Si te quedas aproado**, con las velas flameando, el timón apenas actúa hasta que vuelve a pasar agua por la pala. En navegación libre, deja que el barco tome arrancada atrás. En ese momento el timón responde al revés. Pulsa **Acuartelar foque** en el J/80 o el crucero, o **Empujar botavara** en el ILCA. Cuando la proa caiga a una banda, ajusta la escota y vuelve a gobernar. En calma necesitas viento para volver a navegar a vela.
+**Si te quedas aproado**, con las velas flameando, el timón apenas actúa hasta que vuelve a pasar agua por la pala. En navegación libre, deja que el barco tome arrancada atrás. En ese momento el timón responde al revés. Pulsa **Acuartelar foque** en el J/80, el crucero o el Cat 16, o **Empujar botavara** en el ILCA. Cuando la proa caiga a una banda, ajusta la escota y vuelve a gobernar. En calma necesitas viento para volver a navegar a vela.
 
 **Si tocas tierra o un muelle**, el ángulo y la velocidad de aproximación influyen en el golpe. Si varas, el casco queda inmóvil y **Desencallar** permanece disponible. Tras un golpe contra un muelle, usa **Separar el casco** a baja velocidad y busca agua libre. El botón **↻** reinicia la salida y repara los daños simulados.
 

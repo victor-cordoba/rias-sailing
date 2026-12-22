@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {Fn,If,float,positionWorld,smoothstep,texture,uniform,vec2} from 'three/tsl'
+import {catFrame,patin} from './cat-lines.ts'
 import {station} from './hull.ts'
 import {cruiserFrame,dinghyFrame} from './sections.ts'
 import {fleet,type BoatId} from './fleet.ts'
@@ -9,6 +10,10 @@ import {aerated,foamSheet} from './spindrift.ts'
 // Metres at the top of the moulding, not the waterline beam. Leave a
 // narrow overlap at the gelcoat. Only the dinghy has a sunken footwell.
 function rail(id:BoatId,z:number){
+  if(id==='cat16'){
+    const {w,edge}=catFrame(z)
+    return {w:.974*w,y:edge,crown:.032,well:0}
+  }
   if(id==='ilca'){
     const {w,edge,crown}=dinghyFrame(z)
     return {w:.979*w,y:edge,crown,well:z>.17&&z<1.57?.56*w:0}
@@ -30,8 +35,9 @@ function sealDeck(){
   plan.magFilter=plan.minFilter=T.LinearFilter
   const centre=uniform(new T.Vector3()),x=uniform(new T.Vector3())
   const y=uniform(new T.Vector3()),z=uniform(new T.Vector3())
-  const half=uniform(0),scale=uniform(0)
+  const half=uniform(0),scale=uniform(0),spacing=uniform(0)
   function profile(id:BoatId){
+    spacing.value=id==='cat16'?patin:0
     const length=fleet[id].length
     for(let i=0;i<count;i++){
       const p=rail(id,length*(i/(count-1)-.5))
@@ -47,7 +53,7 @@ function sealDeck(){
     material.opacityNode=Fn(()=>{
       const keep=float(1).toVar(),q=positionWorld.sub(centre)
       If(q.dot(q).lessThan(36),()=>{
-        const u=q.dot(z),beam=q.dot(x).abs(),height=q.dot(y)
+        const u=q.dot(z),beam=q.dot(x).abs().sub(spacing).abs(),height=q.dot(y)
         const frame=texture(plan,vec2(u.mul(scale).add(.5),.5)).level(float(0))
         const deck=beam.sub(frame.r.mul(2)).max(frame.g.mul(2).sub(height))
         const well=beam.sub(frame.b).max(float(.025).sub(height))
@@ -133,7 +139,7 @@ export function makeGreenWater(boat:T.Group){
     const length=fleet[s.boat].length
     mask.pose(boat,enabled?length:0)
     wash.visible=false
-    if(!enabled)return
+    if(!enabled||s.boat==='cat16')return
     const m=boat.matrix.elements,vertical=Math.max(.42,m[5])
     const x0=m[12]-cx,z0=m[14]-cz
     // Height above a point on the heeled boat, sampled on the displaced

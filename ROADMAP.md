@@ -87,3 +87,7 @@ Las dos [vistas de la primera línea](docs/revisiones/fachadas/) se incorporan a
 ### A00.7 · Interior de la ensenada
 
 La [primera lectura de San Simón y San Antón](docs/revisiones/san-simon/) añade el paso cerrado y el desembarco. Falta comparar con el perfil desde Cesantes, ensayar la navegación alrededor de las islas y empalmar la costa hacia Redondela y Arcade con la misma máscara y la misma carta.
+
+### Catamarán deportivo de dos plazas · P0, P3 y P6
+
+El Cat 16 permite estudiar cómo varía la escora con uno y dos tripulantes en el trapecio. Mantener una sola física al cambiar de cámara. [Primer corte jugable en rama](docs/revisiones/cat16/). Siguiente hito tras compararlo con fotografías de la clase y validar en WebKit y GPU, ajustar cabeceo, clavada de proa, vuelco y adrizado a dos. Medir las prestaciones frente a referencias de navegación antes de certificar polares. La flota de crucero prevista se mantiene.

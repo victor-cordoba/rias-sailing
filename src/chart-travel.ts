@@ -1,28 +1,31 @@
 import {nearSpan} from './toralla-site.ts'
 import {keelDraft,shallow} from './samil-bank.ts'
 import {fleet,type BoatId} from './fleet.ts'
-import {outline,type WaterShape} from './hull-contact.ts'
+import {outlines,type WaterShape} from './hull-contact.ts'
 import type {Obstacle,Sounding} from './navigation.ts'
 
 type Point={x:number,z:number}
 export type ChartTravel={check?:(p:Point)=>string,move:(p:Point)=>void}
 
 type Footprint=Point & {radius:number,polygon?:Float64Array}
-type ShapeCache=Footprint & Pick<WaterShape,'dx'|'dz'|'heel'|'sections'>
+type ShapeCache=Point & Pick<WaterShape,'dx'|'dz'|'heel'|'sections'|'halfSpacing'> & {parts:Footprint[]}
 const shapes=new WeakMap<WaterShape,ShapeCache>()
 
 // The collision system may index one pier or boat by many discs. Render and
 // validate its actual plan once. Moving hulls mutate in place at each step.
 function footprint(hull:WaterShape){
-  const {x,z,dx,dz,heel,sections}=hull
+  const {x,z,dx,dz,heel,sections,halfSpacing}=hull
   const old=shapes.get(hull)
-  if(old&&x===old.x&&z===old.z&&dx===old.dx&&dz===old.dz&&heel===old.heel&&sections===old.sections)return old
-  const polygon=outline(hull)
-  let r2=0
-  for(let i=0;i<polygon.length;i+=2)r2=Math.max(r2,(polygon[i]-x)**2+(polygon[i+1]-z)**2)
-  const next={x,z,dx,dz,heel,sections,polygon,radius:Math.sqrt(r2)}
+  if(old&&x===old.x&&z===old.z&&dx===old.dx&&dz===old.dz&&heel===old.heel&&
+    sections===old.sections&&halfSpacing===old.halfSpacing)return old.parts
+  const parts=outlines(hull).map(polygon=>{
+    let r2=0
+    for(let i=0;i<polygon.length;i+=2)r2=Math.max(r2,(polygon[i]-x)**2+(polygon[i+1]-z)**2)
+    return {x,z,polygon,radius:Math.sqrt(r2)}
+  })
+  const next={x,z,dx,dz,heel,sections,halfSpacing,parts}
   shapes.set(hull,next)
-  return next
+  return parts
 }
 
 export function* footprints(objects:readonly Obstacle[]):Generator<Footprint>{
@@ -31,7 +34,7 @@ export function* footprints(objects:readonly Obstacle[]):Generator<Footprint>{
     if(!o.hull){yield o;continue}
     if(seen.has(o.hull))continue
     seen.add(o.hull)
-    yield footprint(o.hull)
+    yield* footprint(o.hull)
   }
 }
 
