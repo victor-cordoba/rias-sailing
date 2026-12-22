@@ -2,6 +2,11 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.6.3 · Paseo del Náutico
+
+- Desde Marina se puede localizar el paseo con prismáticos. El nuevo cantil de poniente aparece en la carta y detiene el casco. Sillares con juntas y manchas, bancos, farolas y árboles.
+- Letras continuas en relieve en la Estación Marítima y selector de referencias más ancho. Las capturas esperan a que la cámara apunte al objetivo seleccionado.
+
 ## 0.6.2 · Entrada al Náutico
 
 - El dique interior tiene cuatro tramos con defensa, escalera y contacto. Puede localizarse en la carta desde los prismáticos.

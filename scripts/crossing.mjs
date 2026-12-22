@@ -23,10 +23,11 @@ const waitGoal=async value=>{
 }
 async function reference(value,name,min,max){
   await ui('landmark').selectOption(value)
-  await page.waitForFunction(([min,max])=>{
+  await page.waitForFunction(([min,max,id])=>{
+    if(document.getElementById('bearing').dataset.target!==id)return false
     const a=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
     return a&&Number(a[1])>=min&&Number(a[1])<=max
-  },[min,max])
+  },[min,max,value])
   console.log('Referencia',name,await ui('bearing').textContent())
   await shot(name)
 }
@@ -88,6 +89,7 @@ try{
     await ui('glass').tap()
     if(value==='11'){
       await reference('22','amarres',218,232)
+      await reference('26','paseo',190,205)
       assert.equal(await ui('behind-land').isVisible(),false)
       await reference('25','dique-interior',108,120)
       await ui('chart-toggle').tap()

@@ -47,7 +47,15 @@ body.glass #game-chart:not(.expanded) #optics {
   box-shadow:var(--rim);
 }
 #bearing {font-weight:600;letter-spacing:.35px;font-size:12px}
-#landmark {border:0;background:#fff3d6;color:var(--ink);border-radius:22px;max-width:min(43vw,210px);font-size:13px;padding:6px}
+#landmark {border:0;background:#fff3d6;color:var(--ink);border-radius:22px;max-width:min(60vw,268px);min-height:44px;font-size:14px;padding:6px 10px}
+@media (max-width:410px) {
+  body.glass #game-chart:not(.expanded) #optics {
+    flex-direction:column;
+    gap:3px;
+    padding:6px 3px 3px;
+  }
+  #landmark {max-width:85vw}
+}
 body.glass::after {
   content:'';
   position:fixed;

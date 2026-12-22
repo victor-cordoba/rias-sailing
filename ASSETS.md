@@ -80,3 +80,7 @@ La flota de amarre y el rótulo de la Estación son piezas originales instanciad
 ### 0.6.2 · Acceso al Náutico
 
 El brazo interior, su escalera, los nuevos paños acristalados y las letras del portal son geometrías originales instanciadas. La curva de cuatro segmentos se estima a partir del [recorte de Vigo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867) de la misma ortofoto PNOA. Se conserva el crédito de origen del escenario. Sin recursos externos nuevos.
+
+### 0.6.3 · Sillería y rótulo
+
+[Detalle de muelle](src/quay-detail.ts). Textura determinista original de 384 × 160 RGBA con mipmaps, compartida entre Trasatlánticos, paseo y diques del club. Letras VIGO mediante cuatro contornos propios extruidos y un hueco. Sin fuentes ni imágenes de terceros nuevas. La fotografía de A Laxe solo sirve para comparar.
