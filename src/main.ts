@@ -420,7 +420,7 @@ async function launch(){
     lastUi=-500
     Object.assign(s,start(cruise&&!guided?preferred:'j80'))
     const site=starts[place.selectedIndex]
-    ferry(cruise?0:-1)
+    ferry(cruise?0:-1,true,1,cruise&&!guided)
     if(cruise){
       s.x=site.x;s.z=site.z
       if(contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)

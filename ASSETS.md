@@ -160,3 +160,9 @@ La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego ob
 [Retrato vectorial](public/capitan.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Vigo](public/vigo.svg) se lee de izquierda a derecha en banderas del Código Internacional de Señales y en morse (`...- .. --. ---`). La animación afecta al texto de carga. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
 
 [Barlow Condensed ExtraBold](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) de The Barlow Project Authors. TTF original alojado en el juego, [SIL OFL 1.1](public/fonts/Barlow-OFL.txt). Se usa en los titulares de la portada y el arcade. Outfit sigue en los instrumentos.
+
+## Tráfico en navegación libre
+
+[Patrulleras y veleros](src/harbour-traffic.ts), segundo catamarán, [carguero y amarres](src/port.ts) de creación propia. El carguero de 120 × 24 m se sitúa como ambientación junto a la cuarta grúa de Guixar. El color identifica dos servicios marítimos simulados sin reproducir escudos ni embarcaciones concretas. Ocupación, circuitos y horarios son ficticios. La posición de las bateas se explica en [GEODATA](GEODATA.md).
+
+Los personajes del arcade y de su escena de carga, los edificios de Augacero y los vehículos son originales. No se han incorporado rostros, metraje, audio ni gráficos de televisión. El escenario de la carrera está aislado de las coordenadas de la ría.

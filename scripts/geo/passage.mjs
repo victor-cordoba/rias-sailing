@@ -56,15 +56,23 @@ for(const fleet of hulls){
     const matrix=new T.Matrix4()
     fleet.getMatrixAt(i,matrix)
     const {x,z}=new T.Vector3().setFromMatrixPosition(matrix)
-    if(x<0||x>660)continue
-    assert.equal(height(x,z),0,'Amarre de Vigo sobre tierra')
+    if(!(x>=0&&x<=660)&&!(x>=-4800&&x<=-4400&&z>=-2000&&z<=-1500))continue
+    assert.equal(height(x,z),0,'Amarre sobre tierra')
     assert.ok(positions.some(p=>Math.hypot(x-p.x,z-p.z)<=p.radius+1.35),'Casco sin colisión')
-    assert.ok(!berths.some(p=>Math.hypot(x-p.x,z-p.z)<3.3),'Amarre de Vigo duplicado')
+    assert.ok(!berths.some(p=>Math.hypot(x-p.x,z-p.z)<3.3),'Amarre duplicado')
     berths.push({x,z})
   }
 }
-assert.ok(berths.length>0)
-console.log('Vigo ·',berths.length,'barcos amarrados con flotación y contacto')
+const vigoBerths=berths.filter(p=>p.x>0).length
+assert.ok(vigoBerths>0&&berths.length>vigoBerths)
+console.log('Amarres con flotación y contacto · Vigo',vigoBerths,'· Cangas',berths.length-vigoBerths)
+for(const side of [-1,1])for(let z=-44;z<=44;z+=2){
+  const angle=Math.atan2(180,5)+Math.PI/2
+  const x=1435.73+side*11*Math.cos(angle)+z*Math.sin(angle)
+  const south=-502.56-side*11*Math.sin(angle)+z*Math.cos(angle)
+  assert.equal(height(x,south),0,'Costado de Guixar sobre tierra')
+  assert.equal(contact({...start(),x,z:south},height,positions),'Colisión','Falta contacto en el carguero')
+}
 assert.ok(moving.some(m=>m.name==='Puerto · box'))
 assert.ok(elevations.some(m=>m.name==='Puerto · box'&&m.position.y===0))
 assert.ok(elevations.filter(m=>m.name==='Puerto · rock').every(m=>m.position.y===0))
@@ -249,6 +257,42 @@ assert.deepEqual(withTraffic.slice(-3),beforeRise.discs)
 tide.set(0)
 ferry(0)
 console.log('Discos móviles excluidos solo de la red estática',withTraffic.length-portObstacles.length)
+
+// Free sailing adds moving vessels without changing the rehearsed tours.
+{
+  const fleetScene=new T.Scene(),all=portObstacles.slice()
+  const move=buildFerry(fleetScene,height,all,tide.surface,true)
+  const dynamic=all.slice(portObstacles.length)
+  assert.equal(dynamic.length,18,'Dos ferris, dos patrulleras y dos veleros')
+  move(0,true,1,true)
+  for(const site of starts)for(const id of Object.keys(fleet)){
+    assert.equal(contact({...start(id),...site},height,all),'',id+' · '+site.name)
+  }
+  for(let t=0;t<=2400;t+=2){
+    move(t,false)
+    for(let i=1;i<dynamic.length;i+=3){
+      const p=dynamic[i]
+      assert.equal(height(p.x,p.z),0,'Tráfico de la ría sobre tierra')
+      for(let j=1;j<i;j+=3){
+        const q=dynamic[j]
+        assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>26,'Tráfico sin separación en '+t)
+      }
+    }
+  }
+  move(71,false)
+  const contacts=structuredClone(dynamic)
+  move(71,true)
+  assert.deepEqual(dynamic,contacts)
+  const names=['Guardia Civil','Aduanas','Cangas–Vigo','Velero rojo','Velero azul']
+  const crew=names.map(name=>fleetScene.getObjectByName(name+' · tráfico simulado'))
+  assert.ok(crew.every(o=>o?.visible))
+  move(0,true,1,false)
+  assert.ok(crew.every(o=>!o.visible))
+  assert.ok(dynamic.slice(0,-3).every(o=>o.x===1e6))
+  move(-1)
+  assert.ok(dynamic.every(o=>o.x===1e6))
+  console.log('Tráfico libre · 6 embarcaciones, 39 salidas y modo escuela sin tráfico')
+}
 
 // Keep a one-cell water ring around every accepted node. For a cardinal
 // 32 m edge, every point lies within 16 m of an endpoint. Even the corners

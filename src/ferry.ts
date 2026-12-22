@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {wave} from './sim.ts'
+import {harbourTraffic} from './harbour-traffic.ts'
 
 type Obstacle={x:number,z:number,radius:number}
 
@@ -49,7 +50,7 @@ function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
       times.push(times[i-1]+p.distanceTo(points[i-1])/speed)
     }
     const period=times[times.length-1]
-    return (t:number,target:T.Vector3)=>{
+    const sample=(t:number,target:T.Vector3)=>{
       const instant=((t%period)+period)%period
       let lo=0,hi=times.length-1
       while(hi-lo>1){
@@ -59,6 +60,7 @@ function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
       }
       return target.lerpVectors(points[lo],points[hi],(instant-times[lo])/(times[hi]-times[lo]))
     }
+    return {sample,period,points,safe}
   }
 }
 
@@ -119,11 +121,13 @@ function catamaran(){
 }
 
 export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
-  obstacles:Obstacle[],surface:typeof wave=wave):(time:number,visual?:boolean,chop?:number)=>void{
-  const sample=route(height,obstacles)
+  obstacles:Obstacle[],surface:typeof wave=wave,extras=false):(time:number,visual?:boolean,chop?:number,free?:boolean)=>void{
+  const circuit=route(height,obstacles)
   // Fail closed if the chart is incomplete or no candidate corridor is clear.
-  if(!sample)return ()=>{}
+  if(!circuit)return ()=>{}
+  const {sample}=circuit
   const ferry=catamaran()
+  const move=extras?harbourTraffic(scene,circuit,obstacles,()=>ferry.clone()):undefined
   scene.add(ferry)
   const collision=Array.from({length:3},()=>({x:0,z:0,radius:4.65}))
   obstacles.push(...collision)
@@ -145,8 +149,8 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
 
   // Absolute time, including at reset. The same positions drive the two
   // propeller trails and collisions independently of drawing cadence.
-  function update(time:number,visual=true,chop=1){
-    if(!sample)return
+  function update(time:number,visual=true,chop=1,free?:boolean){
+    move?.(time,visual,chop,surface,free)
     const active=time>=0
     ferry.visible=wake.visible=active
     if(!active){

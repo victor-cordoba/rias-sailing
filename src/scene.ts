@@ -57,7 +57,7 @@ export async function makeScene(){
   const coastColour=new T.Color(0x334845)
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
-  const ferry=buildFerry(scene,land,portObstacles,wave)
+  const ferry=buildFerry(scene,land,portObstacles,wave,true)
   const nearby=nearbyObstacles(portObstacles,fixedCount)
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
   const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000

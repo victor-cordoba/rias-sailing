@@ -4,10 +4,10 @@ import {bridgePoint,randeRafts} from '../src/rafts.ts'
 import {rande,starts} from '../src/navigation.ts'
 import {sightline,landmarks} from '../src/landmarks.ts'
 
-test('El centro del recorte conserva el eje de Rande y la conversión de las 49 bateas',()=>{
+test('El centro del recorte conserva el eje de Rande y la conversión de las 63 bateas',()=>{
   assert.deepEqual(bridgePoint(422.8,437.5),{x:rande.x,z:rande.z})
-  assert.equal(randeRafts.length,49)
-  assert.equal(randeRafts.filter(p=>p.x>=4320&&p.x<=6624&&p.z>=-6176&&p.z<=-3552).length,34)
+  assert.equal(randeRafts.length,63)
+  assert.equal(randeRafts.filter(p=>p.x>=4320&&p.x<=6624&&p.z>=-6176&&p.z<=-3552).length,36)
 })
 test('Desde la salida del puente las referencias están a ambos lados del canal',()=>{
   const eye={...starts.find(s=>s.name==='Puente de Rande'),y:2}

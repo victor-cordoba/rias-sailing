@@ -156,7 +156,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   // timber surface all share the local pier frame.
   function rigMoored(boat:ReturnType<typeof area>,size:number,tone:number){
     const top=size*1.36+1.65
-    const cover=[0x294d61,0x375d7a,0x4d5351,0x945548,0xc7bea9][tone%5]
+    const cover=[0x294d61,0x375d7a,0x4d5351,0x945548,0xc7bea9][Math.abs(tone)%5]
     boat.put(0xbfc6c2,0,top/2+.44,-.84,.136,top-.88,.15)
     boat.put(0x8d999a,0,top*.54,-.84,2.65,.094,.12)
     boat.put(cover,0,2.34,1.06,.31,.46,3.8)
@@ -569,6 +569,44 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   }
   for(const z of [3,27])guixar.put(steel,0,5.21,z,645,.14,.44)
   const freight=[0x783e36,0x35616c,0x994c36,0x888d87,0x284953,0x9a693c]
+  // Illustrative 120 m feeder at Guixar, on the seaward side of crane 4.
+  // Hull, cargo and bridge follow the same tide as the moored yachts.
+  const mooring=guixar.at(134,-22)
+  const ship=area(mooring.x,mooring.z,rail+Math.PI/2,true)
+  const blue=0x273b45,oxide=0x843f32
+  ship.solid(0,0,24,120)
+  for(const side of [-1,1])ship.solid(side*11,0,2,102)
+  ship.put(blue,0,2.7,3,24,7.9,102)
+  ship.put(oxide,0,.1,3,24.1,1.7,102.1)
+  ship.put(steel,0,6.72,3,23,.2,102)
+  // Taper the stem, cap the transom and leave a walk along both sides.
+  for(let i=0;i<6;i++){
+    const w=23-i*3.9
+    ship.put(blue,0,3.1,-49-i*2,w,8.65,2)
+    ship.put(oxide,0,.1,-49-i*2,w+.08,1.7,2.04)
+  }
+  ship.put(blue,0,3.7,57,20.9,6.6,6)
+  for(let row=0;row<6;row++)for(let bay=0;bay<8;bay++){
+    const count=2+(3*row+bay*7)%5%3
+    for(let tier=0;tier<count;tier++){
+      const color=freight[(bay*3+row+tier*5)%freight.length]
+      ship.put(color,(bay-3.5)*2.53,8.12+tier*2.64,row*12.62-40,2.44,2.59,12.16)
+    }
+  }
+  ship.put(white,0,12.2,41,15.5,11.2,11.2)
+  ship.put(white,0,18.5,39,22.8,1.48,7.4)
+  ship.put(glass,0,19.92,39,21.4,1.43,6.55)
+  ship.put(white,0,20.89,39,22,.54,7.01)
+  for(let i=-5;i<=5;i++)ship.put(white,i*1.91,19.9,35.69,.15,1.52,.2)
+  ship.put(oxide,0,15.7,49,5.2,6.6,5.4)
+  ship.put(blue,0,19.5,49,5.25,1.4,5.5)
+  ship.put(steel,0,24.4,39,.45,7.4,.45)
+  ship.put(white,0,26.3,39,5.2,.38,.42)
+  for(const side of [-1,1]){
+    ship.put(0xd46533,side*9.2,12,44,2.2,2.3,6.1)
+    ship.put(white,side*11.7,7.75,3,.12,.14,101)
+    for(let i=0;i<26;i++)ship.put(white,side*11.7,7.23,i*4-47,.085,1.04,.085)
+  }
   for(let i=0;i<42;i++)for(let row=0;row<7;row++){
     const stack=1+Math.floor(rnd()*4)
     const x=(i-20.5)*15
@@ -862,19 +900,6 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     }
     for(let n=-5;n<=5;n++)bed.put(n%2?0x95816b:0x76604b,0,1.24,n*1.86,24,.23,.42)
     for(const u of [-11.5,11.5])bed.put(0x605040,u,1.46,0,.38,.32,19)
-  }
-
-  // Approximate mussel farms. Omit candidates touching land in the DSM.
-  for(const [x,z,a] of [[-3250,-1370,.18],[-2050,-2340,.27],[840,-2270,.24],[3350,-3080,.41]]){
-    const farm=area(x,z,a,true)
-    for(let i=0;i<6;i++)for(let j=0;j<3;j++){
-      const fx=i*90,fz=j*94
-      const q=farm.at(fx,fz)
-      if(height(q.x,q.z)!==0)continue
-      farm.solid(fx,fz,24,19)
-      for(let n=0;n<5;n++)farm.put(0x754631,fx-10+n*5,.12,fz,1.75,1.5,17)
-      for(let n=0;n<7;n++)farm.put(0x78614a,fx,.95,fz-9+n*3,24,.47,.55)
-    }
   }
 
   // Distritos y masas arbóreas de contexto. El DSM puede incluir cubiertas
