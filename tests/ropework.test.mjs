@@ -81,3 +81,51 @@ test('Winches · el cabo de 12 mm libra el tambor, los dos labios, los rodillos 
     assert.ok(gap[1]>.0009&&gap[2]>.0009)
   }
 })
+
+import {seamRelief} from '../src/sailcloth.ts'
+
+test('El pujamen sigue la botavara sin pliegues invertidos y el foque conserva el puño alto',()=>{
+  const widths={j80:.065,oceanis:.0635,ilca:.031}
+  const sail=new T.BufferAttribute(new Float64Array(sailRows*sailColumns*3),3)
+  function winding(a,b,c){
+    return (sail.getY(b)-sail.getY(a))*(sail.getZ(c)-sail.getZ(a))-
+      (sail.getZ(b)-sail.getZ(a))*(sail.getY(c)-sail.getY(a))
+  }
+  for(const [boat,{main,jib}] of Object.entries(cuts))for(const cut of [main,jib]){
+    if(!cut)continue
+    const [,,height,length,rake=0,rise=0]=cut
+    for(const angle of [-84,-38,-10,0,10,38,84])for(const load of [0,.35,.7,1]){
+      for(const time of [0,.37,.77,1.2,1.92,2.9]){
+        shapeCloth(sail,height,length,rake,angle,load,time,rise)
+        if(!rake)for(let i=sail.count-sailColumns;i<sail.count;i++){
+          assert.ok(Math.abs(sail.getX(i))<widths[boat],boat)
+        }
+        assert.ok(Math.abs(sail.getY(sail.count-1)-rise)<1e-9)
+        assert.ok(Math.abs(sail.getZ(sail.count-1)-length)<1e-9)
+        for(let j=1;j<sailRows;j++)for(let i=1;i<sailColumns;i++){
+          const c=j*sailColumns+i,a=c-sailColumns-1
+          if(j>1&&winding(a,a+1,c-1)<=0)assert.fail(boat+' · triángulo superior invertido')
+          if(winding(c-1,a+1,c)<=0)assert.fail(boat+' · triángulo inferior invertido')
+        }
+      }
+    }
+  }
+})
+
+test('Relieve de las velas · las costuras siguen el corte y la tinta queda plana',()=>{
+  for(const jib of [false,true]){
+    const map=seamRelief(jib)
+    assert.equal(map.format,T.RedFormat)
+    assert.equal(map.flipY,false)
+    assert.equal(map.colorSpace,T.NoColorSpace)
+    const {data,width:w,height:h}=map.image
+    assert.equal(data.length,w*h)
+    for(const u of [.11,.29,.78])for(let i=1;i<9;i++){
+      const at=Math.floor(u*w)+w*Math.floor(h-i*(h+(jib?18:-9)*u)/11)
+      assert.ok(data[at]>155)
+      assert.equal(data[at-16*w],128)
+    }
+    assert.equal(data[Math.floor(w*.51)+w*Math.floor(h*(1-.376))],128)
+    assert.ok(data.some(x=>x<100))
+  }
+})

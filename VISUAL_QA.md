@@ -261,3 +261,9 @@ Pendientes Safari e iOS físicos, GPU Apple, sonido en altavoces, fluidez y cost
 En 0.10.0 se aprecia una franja de espuma demasiado continua en Cantil do Lago. La corrección posterior deja claros entre crestas del modelo atlántico. En 104 puntos del borde exterior del Lago con paso de 4 m, a los 0, 1,2, 3,8, 6 y 9,4 s del ensayo, 26, 48, 33, 52 y 48 perfiles, respectivamente, muestran un factor de espuma inferior a 0,18. Comprobación numérica del modelo y comparación auxiliar de geometría a los 0 y 3,8 s. Revisar además el encuadre de la galería con nivel cero y +1,2 m en Chrome. La espuma y el remonte son ilustrativos.
 
 En el recorrido auxiliar de escena ya no falta el atributo de normales en las 126 geometrías únicas inspeccionadas al cambiar de barco. En las láminas transparentes sin iluminación se usa la vertical media. Pendiente confirmar en el registro de Three.js que no reaparece el aviso.
+
+### Vela y bañera de los tres cascos
+
+En la rama posterior a 0.10.0 se contrastó el perfil de las tres mayores desde popa con una rasterización auxiliar sin materiales de GPU. Con carga 0,7 y botavara a −41°, +51° y −47° se corrigió la separación del pujamen. El barrido de [aparejo](tests/ropework.test.mjs) cubre 840 posturas de cinco cortes. Las cintas de refuerzo terminan en las costuras. El mapa lineal de relieve de cada vela tiene 512 × 1024 texeles y ocupa un solo canal. La tinta queda fuera de ese mapa.
+
+En el crucero se revisó la veta con una aproximación por CPU desde (0,71, 2,31, 3,34) hacia (0,76, 1,495, 2,91) con campo vertical de 52°. Se atenuó el naranja de las tablas. Verificar en navegador que el relieve no parpadea al navegar, el paño transmite luz por ambas caras y las guías no brillan como el acero. Los programas GLSL y WGSL se han generado en V8, falta probar el compilador de cada dispositivo.

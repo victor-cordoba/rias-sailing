@@ -1,7 +1,8 @@
 import * as T from 'three/webgpu'
+import {grainTexture} from './teak.ts'
 import {gripTexture} from './deck-grip.ts'
-import {Fn,attribute,mix,float,texture,output,positionLocal,positionWorld,positionViewDirection,
-  reflectVector,smoothstep,normalView,uniform,vec3,vec4} from 'three/tsl'
+import {Fn,attribute,cameraPosition,mix,float,texture,output,positionLocal,positionWorld,positionViewDirection,
+  reflectVector,smoothstep,normalView,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {BoatId} from './fleet.ts'
 
 // Project a deformed panel's actual head, tack and clew towards the deck.
@@ -57,6 +58,8 @@ export function rigLight(){
       roughness:base.roughness,metalness:base.metalness,map:base.map,
       color:base.color,bumpMap:base.bumpMap,bumpScale:base.bumpScale})
     const grip=mesh.geometry.hasAttribute('deckGrip')?attribute('deckGrip','float'):undefined
+    const wood=mesh.geometry.hasAttribute('plank')?attribute('plank','vec4'):undefined
+    if(wood)surface.roughnessNode=mix(float(base.roughness),float(.76),smoothstep(0,.01,wood.z))
     if(grip)surface.roughnessNode=mix(float(base.roughness),float(.73),grip)
     surface.name=base.name
     surface.outputNode=Fn(()=>{
@@ -69,6 +72,21 @@ export function rigLight(){
         const pad=texture(gripTexture(),positionLocal.xz.mul(8))
         const relief=pad.rg.sub(.5).dot(incident.xz).mul(.36)
         lit.mulAssign(relief.add(pad.b.sub(.6).mul(.15)).mul(grip).add(1))
+      }
+      if(wood){
+        const anchor=positionLocal.xz.sub(wood.xy)
+        const uv=positionLocal.xz.div(vec2(.384,2.56)).add(anchor.yx.mul(vec2(.713,2.972)))
+        const grain=texture(grainTexture(),uv)
+        const strength=grain.r.sub(.49).mul(.96).add(grain.g.sub(.5).mul(incident.x).mul(.44))
+        const rim=wood.zw.sub(wood.xy.abs())
+        const edge=smoothstep(0,.0028,rim.x.min(rim.y)).oneMinus()
+        // Flush 11 mm end plugs sit 38 mm in from the cut ends.
+        const centre=vec2(wood.x,rim.y.sub(.038))
+        const plug=smoothstep(.0035,.0063,centre.length()).oneMinus()
+        const detail=strength.sub(edge.mul(.29)).sub(plug.mul(.24)).sub(grain.b.mul(.08))
+        const near=smoothstep(.95,3.8,positionWorld.sub(cameraPosition).length()).oneMinus()
+        const board=smoothstep(0,.01,wood.z)
+        lit.mulAssign(detail.mul(board).mul(near).add(1))
       }
       if(!metal&&base.roughness>.42)return vec4(lit,output.a)
       const view=positionViewDirection.dot(normalView).abs().min(1)

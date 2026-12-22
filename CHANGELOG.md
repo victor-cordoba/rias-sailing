@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- El pujamen de la mayor se ajusta a la botavara y el foque gira alrededor de su grátil inclinado. Cintas de carga rematadas en las costuras, relieve de paños separado de los dibujos y teca con fibra longitudinal y tapones en el Oceanis.
+
 - Winches con guía de salida y tres o cuatro vueltas de escota ajustadas al tambor. El acero recoge bandas de luz al rodearlo. Relieve de rombos limitado a las superficies antideslizantes de las tres cubiertas.
 - El agua blanca vuelve entre las grietas del granito. Las crestas dejan una película de burbujas que se rompe al retroceder.
 

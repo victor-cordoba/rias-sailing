@@ -152,3 +152,41 @@ test('Antideslizante de los tres veleros · contorno separado del gelcoat y reli
     assert.ok(rough>=100&&smooth>rough)
   }
 })
+
+import {grainTexture} from '../src/teak.ts'
+
+test('Oceanis · 57 tablas con veta longitudinal, juntas y extremos en metros',()=>{
+  const {boat}=assemble(boats[1])
+  const batches=boat.children.filter(m=>m.geometry?.hasAttribute('plank'))
+  assert.equal(batches.length,1)
+  const {plank,position,normal}=batches[0].geometry.attributes
+  assert.equal(plank.count,position.count)
+  const boards=[]
+  let count=0
+  for(let i=0;i<plank.count;i++){
+    if(!plank.getW(i)){
+      assert.equal(plank.getZ(i),0)
+      continue
+    }
+    assert.equal(normal.getY(i),1)
+    const x=plank.getX(i),z=plank.getY(i)
+    assert.equal(Math.abs(x),plank.getZ(i))
+    assert.equal(Math.abs(z),plank.getW(i))
+    assert.ok(Math.abs(x)>.03&&Math.abs(x)<.045&&Math.abs(z)>.32)
+    const centre=new T.Vector3(position.getX(i)-x,position.getY(i),position.getZ(i)-z)
+    if(!boards.some(p=>p.distanceTo(centre)<.00001))boards.push(centre)
+    count++
+  }
+  assert.equal(boards.length,57)
+  assert.equal(count,57*4)
+  const map=grainTexture(),{width,height,data}=map.image
+  assert.equal(map,grainTexture())
+  assert.ok(map.generateMipmaps&&map.wrapT===T.RepeatWrapping&&map.wrapS===T.RepeatWrapping)
+  let across=0,along=0
+  for(let i=0;i<data.length;i+=4){
+    across+=Math.abs(data[i]-data[(i+4)%data.length])
+    along+=Math.abs(data[i]-data[(i+4*width)%data.length])
+  }
+  assert.equal(data.length,width*height*4)
+  assert.ok(across>along*2&&along>0)
+})

@@ -70,10 +70,12 @@ export function sailcloth(jib:boolean){
   // narrowing chord so that they look straight when draped on the sail.
   c.save()
   for(const [x0,sign] of [[10,1],[w-10,-1]]){
-    for(const [run,rise] of [[.18,.36],[.31,.22],[.47,.12]]){
+    for(const [run,rise] of [[.16,4/11],[.27,3/11],[.37,2/11]]){
+      const end=x0+sign*w*run/(1-rise)
+      const target=(1-rise)*(h+(jib?18:-9)*end/w)
       c.beginPath()
       for(let j=0;j<=16;j++){
-        const t=j/16,x=x0+sign*w*run*t/(1-rise*t),y=h*(1-rise*t)-6
+        const t=j/16,x=x0+sign*w*run*t/(1-rise*t),y=(h-10)*(1-t)+target*t
         if(j)c.lineTo(x,y)
         else c.moveTo(x,y)
       }
@@ -109,5 +111,34 @@ export function sailcloth(jib:boolean){
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=4
-  return map
+  return {map,bump:seamRelief(jib,w,h)}
+}
+
+// Linear height field independent of the printed insignia, draft strips
+// and luff telltales. Row zero of a DataTexture is already at the foot.
+export function seamRelief(jib:boolean,w=512,h=1024){
+  const bytes=new Uint8Array(w*h)
+  const slope=(jib?18:-9)/h
+  for(let j=0,p=0;j<h;j++){
+    const v=(j+.5)/h
+    for(let i=0;i<w;i++,p++){
+      const u=(i+.5)/w,q=(1-v)*11/(1+slope*u)
+      const gap=Math.abs(q-Math.round(q))*h/11
+      const seam=Math.max(0,Math.min(1,(4-gap)*.5))
+      const edge=Math.max(0,Math.min(1,9-Math.min(u,1-u)*w))
+      // Tension wrinkles radiate out from both cringles and diminish
+      // before reaching the first full chord.
+      const x=Math.min(u,1-u)*(1-v)*.47,d=x*x+v*v
+      const fold=d<.05?(1-d/.05)**3*Math.min(1,d/.0007)*
+        Math.sin(22*Math.atan2(v,x)+14*x+(u<.5?0:1.7)):0
+      bytes[p]=Math.round(128+36*seam+18*edge+52*fold)
+    }
+  }
+  const bump=new T.DataTexture(bytes,w,h,T.RedFormat)
+  bump.generateMipmaps=true
+  bump.minFilter=T.LinearMipmapLinearFilter
+  bump.magFilter=T.LinearFilter
+  bump.anisotropy=4
+  bump.needsUpdate=true
+  return bump
 }

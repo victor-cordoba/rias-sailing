@@ -130,8 +130,8 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     const step=w/count
     deck.box(x,y-.023,z,w,.037,d,caulk)
     for(let i=0;i<count;i++){
-      const shade=[0xae794e,0xb28257,0xa66f49,0xb68359,0xa9764d][(i*3)%5]
-      deck.box(x-w/2+step*(i+.5),y,z,step-.005,.012,d-.014,shade)
+      const shade=[0xaa825e,0xb18d67,0xa47a58,0xb78f6b,0xaa805e][(i*3)%5]
+      deck.box(x-w/2+step*(i+.5),y,z,step-.005,.012,d-.014,shade,'plank')
     }
   }
   // Teak cockpit sole, folding table and a glazed companionway.

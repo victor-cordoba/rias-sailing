@@ -41,10 +41,10 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   return (_helm:number,load:number)=>update(load)
 }
 
-function cloth(parent:T.Group,map:T.CanvasTexture){
+function cloth(parent:T.Group,{map,bump}:ReturnType<typeof sailcloth>){
   const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
   if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
-  const material=new T.MeshStandardMaterial({map,emissiveMap:map,bumpMap:map,bumpScale:.00165,color:0xfffefa,
+  const material=new T.MeshStandardMaterial({map,emissiveMap:map,bumpMap:bump,bumpScale:.006,color:0xfffefa,
     emissive:0xffebc5,emissiveIntensity:0,roughness:.88,side:T.DoubleSide})
   const sail=new T.Mesh(g,material)
   parent.add(sail)
@@ -67,7 +67,7 @@ function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom){
 // changing the selection never rebuilds the terrain or duplicates obstacles.
 export function boatLocker(root:T.Group){
   const mainMap=sailcloth(false)
-  let jibMap:T.CanvasTexture|undefined
+  let jibMap:ReturnType<typeof sailcloth>|undefined
   function build(id:BoatId){
     const group=new T.Group(),tiller=new T.Group(),boom=new T.Group(),jib=new T.Group()
     group.name=fleet[id].name
