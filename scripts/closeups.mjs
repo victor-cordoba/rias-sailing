@@ -33,7 +33,10 @@ try{
       env.quality(cap)
       env.aim(lens?landmarks[lens.mark]:undefined)
       env.change('afternoon')
-      env.orient(view==='barco'?53:view==='costado'?102:0)
+      const winch=view==='winche',helm=view==='gobierno'
+      env.helmView(helm,()=>{})
+      env.orient(winch?-27:view==='barco'?53:view==='costado'?102:0)
+      if(helm||winch)s.boom=heel>0?-29:29
       if(race){
         s.heading=239
         s.speed=7.5*knot
@@ -41,8 +44,8 @@ try{
       }
       const stern=view==='popa'
       if(stern){s.heading=293;s.speed=6.3*knot}
-      const close=view==='barco'||view==='costado'
-      const draw=()=>env.draw(s,0,false,false,loadRatio(s,wind),!!lens||!!race,true,close,false,
+      const close=winch||view==='barco'||view==='costado'
+      const draw=()=>env.draw(s,helm ? .34 : 0,helm,false,loadRatio(s,wind),!!lens||!!race,true,close,winch,
         undefined,false,race,'nemo',false,wind)
       s.heel=heel
       // Supply a genuine length of wake, using the requested speed and course.
@@ -72,6 +75,9 @@ try{
   const studies=[['barco'],['costado',1.5,'ilca',-33],['costado',3,'ilca',33],['costado',1.5,'oceanis',23],
     ['vigo'],['avenidas'],['lonja'],['paseo-cangas'],['guixar'],['monteferro'],['pinta'],['baiona'],
     ['demora'],['demora',3],['popa',1.5,'j80',-18],['popa',3,'j80',-18]]
+  // Explicit requests only. The default CI gallery retains its original size.
+  if(process.argv.length>2)studies.push(['winche',1.5,'j80',19],['winche',3,'oceanis',-16],
+    ['gobierno',1.5,'j80',-19],['gobierno',1.5,'ilca',13],['gobierno',3,'oceanis',13])
   for(const params of studies){
     if(process.argv.length>2&&!process.argv.slice(2).includes(params[0]))continue
     const result=await page.evaluate(params=>window.picture(params),params)

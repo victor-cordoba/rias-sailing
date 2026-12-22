@@ -172,3 +172,7 @@ Depende de J/80, instructor, colisiones y carta. Aceptar al salir entre dos boya
 ### A00.3–4 · Primeras filas de Vigo y Cangas · En prueba
 
 Dependen del MDT compartido y las alineaciones de las teselas 5-3 y 4-3. Al mirar desde la marina y Cangas deben coincidir balcones y plantas, conservarse los pasos de agua y mantenerse cada parcela sobre suelo seco. [Ensayos de fachadas](../tests/frontage.test.mjs), [mallas de sector](../tests/quay-finish.test.mjs) y [evidencias](revisiones/fachadas/). El detalle de los huecos es ilustrativo. Siguiente paso, contrastar fotografías laterales y capturar el cambio de iluminación en el navegador.
+
+### B03.1 y B06.1 · Herrajes y trabajo de escotas · Parcial
+
+El trenzado, los alojamientos de ocho puntas del J/80 y el Oceanis y la unión entre caña y mano tienen [pruebas de geometría](../tests/deck-hardware.test.mjs), [pruebas de escotas](../tests/ropework.test.mjs) y [vistas de diagnóstico](revisiones/herrajes/). Quedan la comprobación con referencias a escala y el navegador. Para B10.1 faltan el control de cada escota, las vueltas efectivas bajo carga, su liberación y una maniobra evaluable desde cubierta. Una mejora de apariencia no cierra la práctica.

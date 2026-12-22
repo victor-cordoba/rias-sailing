@@ -1,3 +1,4 @@
+import {tillerHandle} from './j80-tiller.ts'
 import {j80Rig,rigSide} from './j80-shrouds.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
@@ -17,7 +18,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
   const pose=new T.Object3D(),v=new T.Vector3(),normal=new T.Matrix3()
   const up=new T.Vector3(0,1,0),tint=new T.Color()
   const nonSlip:number[]=[],planks:[number,number,number][]=[]
-  const tread:number[]=[]
+  const tread:number[]=[],panes:[number,number][]=[]
   const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,12)
   const round=new T.CylinderGeometry(1,1,1,32)
   const fittings=new Map<string,T.LatheGeometry>()
@@ -88,7 +89,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
   // keep the long straight runs flat and the radiused edges continuous.
   // Bake the contact falloff into the skirt, leaving the top at full value.
   function panel(x:number,y:number,z:number,w:number,h:number,d:number,r:number,color:number,
-    face:'top'|'grip'|'port'|'starboard'|'aft'='top'){
+    face:'top'|'grip'|'port'|'starboard'|'aft'='top',glazed=false){
     const orient=(u:number,v:number,s:number):Point=>face==='aft'?[u,-s,v]:
       face==='port'?[-v,u,s]:face==='starboard'?[v,-u,s]:[u,v,s]
     const steps=r>.025?4:2,n=4*(steps+1),bevel=Math.min(.024,.84*r,.44*h)
@@ -116,11 +117,14 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
     ring(h-bevel,0,0,.96)
     ring(h-.293*bevel,.293*bevel,Math.PI/4,1)
     ring(h,bevel,Math.PI/2,1)
+    if(glazed)panes.push([first,positions.length/3])
     const cap=positions.length/3-n
     for(let i=1;i<n-1;i++)indices.push(cap,cap+i+1,cap+i)
   }
   // Join closed cross-sections. The two end rings taper into their fittings.
-  function loft(rings:Point[][],color:number){
+  let laminate:{start:number,end:number,height:(d:number)=>number}|undefined
+  function loft(rings:Point[][],color:number,centre?:(d:number)=>number){
+    const start=positions.length/3
     const shape=new T.BufferGeometry(),faces:number[]=[]
     const n=rings[0].length
     shape.setAttribute('position',new T.Float32BufferAttribute(rings.flat(2),3))
@@ -134,12 +138,23 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
     pose.quaternion.identity()
     pose.scale.set(1,1,1)
     add(shape,color)
+    if(centre)laminate={start,end:positions.length/3,height:centre}
     shape.dispose()
   }
   function finish(){
     const geometry=new T.BufferGeometry()
     for(const [key,data] of [['position',positions],['normal',normals],['color',colors]] as const){
       geometry.setAttribute(key,new T.Float32BufferAttribute(data,3))
+    }
+    if(laminate){
+      // X is the distance to the centreline of the blank in metres.
+      // Y excludes the stock, bolts, foil and grip from the varnish.
+      const data=new Float32Array(positions.length/3*2)
+      for(let i=laminate.start;i<laminate.end;i++){
+        data[2*i]=positions[3*i+1]-laminate.height(-positions[3*i+2])
+        data[2*i+1]=1
+      }
+      geometry.setAttribute('laminate',new T.BufferAttribute(data,2))
     }
     if(nonSlip.length||tread.length){
       const grip=new Float32Array(positions.length/3)
@@ -148,6 +163,11 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
         for(let i=0;i<cube.attributes.position.count;i++)if(cube.attributes.normal.getY(i)>.9)grip[first+i]=1
       }
       geometry.setAttribute('deckGrip',new T.BufferAttribute(grip,1))
+    }
+    if(panes.length){
+      const acrylic=new Float32Array(positions.length/3)
+      for(const [first,end] of panes)acrylic.fill(1,first,end)
+      geometry.setAttribute('acrylic',new T.BufferAttribute(acrylic,1))
     }
     if(planks.length){
       // Coordinates in metres relative to the centre of each board.
@@ -180,7 +200,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
 export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   const deck=batch(boat,.02,.37), metal=batch(boat,.46,.28,.013), helm=batch(tiller,.12,.43)
   const ivory=0xecece2, caulk=0x47392e
-  const inox=0xc1cdd1, alloy=0x63727c, rubber=0x263237, teak=0xa0653e
+  const inox=0xc1cdd1, alloy=0x63727c, rubber=0x263237
   deck.panel(0,.657,1.61,1.224,.068,2.46,.038,ivory)
   deck.panel(0,.724,1.61,1.215,.0155,2.44,.011,caulk)
   cockpitSole(boat,tiller)
@@ -210,41 +230,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
       return [-thick*Math.sin(a)*(1.32-.92*f),level-tiller.position.y,lead+chord*f]
     })),0x243f52)
 
-  // Fork, pivot pin and fastening bolts around the laminated ash handle.
-  const handle=(d:number):Point=>[0,.014+.21*d-.038*d*d,-d]
-  for(const sign of [-1,1]){
-    const x=sign*.044
-    helm.rod([x,0,0],[x,.056,-.225],.017,inox)
-    helm.rod([x,-.036,0],[x,.021,-.222],.014,alloy)
-    helm.rod([x,0,0],[x+.015*sign,0,0],.037,inox)
-  }
-  for(const d of [0,.105,.194]){
-    const y=d===0?0:handle(d)[1]
-    helm.rod([-.065,y,-d],[.065,y,-d],.011,alloy)
-    for(const side of [-1,1])helm.rod([side*.06,y,-d],[side*.068,y,-d],.015,inox)
-  }
-  const shaft=[
-    [.046,.041,.046],[.20,.04,.045],[.29,.039,.044],
-    [.59,.032,.039],[.94,.027,.032],[1.07,.025,.027]
-  ]
-  helm.loft(shaft.map(([d,w,h])=>Array.from({length:16},(_,i):Point=>{
-    const a=i*Math.PI/8
-    return [w*Math.cos(a),handle(d)[1]+h*Math.sin(a),-d]
-  })),teak)
-  for(let i=1;i<shaft.length;i++){
-    const [a,w,h]=shaft[i-1],[b,u,v]=shaft[i]
-    for(const side of [-1,1]){
-      helm.rod([side*w,handle(a)[1],-a],[side*u,handle(b)[1],-b],.0025,0xe1ba7e)
-    }
-    helm.rod([0,handle(a)[1]+h,-a],[0,handle(b)[1]+v,-b],.0035,0x643924)
-  }
-  helm.rod(handle(1.05),handle(1.36),.028,rubber)
-  for(let i=0;i<19;i++){
-    const d=1.077+i*.014
-    helm.rod(handle(d),handle(d+.008),.0295,0x39464a)
-  }
-  for(const d of [1.048,1.34])helm.rod(handle(d),handle(d+.017),.032,inox)
-  helm.rod(handle(1.357),handle(1.37),.033,rubber)
+  tillerHandle(helm)
 
   joinery(deck,metal)
   metal.disc(0,1.036,-.65,.127,.042,alloy)

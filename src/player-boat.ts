@@ -1,3 +1,4 @@
+import {pivot as tillerPivot} from './j80-tiller.ts'
 import {heelLift} from './displacement.ts'
 import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
@@ -31,7 +32,7 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   rig.rod([.085,.79,-4.15],[.085,.79,-4.21],.058,0x909ba2)
   rig.rod([.085,.82,-4.18],[.11,.88,-3.61],.006,0xc4673f)
   rig.finish()
-  tiller.position.set(0,.83,2.93)
+  tiller.position.set(...tillerPivot)
   const spar=batch(boom,.28,.39)
   spar.rod([0,0,0],[0,0,3.55],j80Rig.boom,0x334350)
   spar.rod([0,0,3.52],[0,0,3.57],.067,0xa1aaac)

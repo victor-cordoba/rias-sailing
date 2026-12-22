@@ -1,4 +1,6 @@
 import * as T from 'three/webgpu'
+import {braidMaps} from './braid.ts'
+import {winchHead} from './winch-head.ts'
 import type {batch} from './deck.ts'
 import {drumAngle,joinTangent,joinAngle,joinRise,pitch,sheetRoute} from './sheet-route.ts'
 import {sheetBlocks} from './sheet-blocks.ts'
@@ -8,41 +10,27 @@ type Point=[number,number,number]
 type Parts=ReturnType<typeof batch>
 const steel=0xc1cdd2,alloy=0x65747e,black=0x1a252c
 
-// Seamless over-under braid, including a coloured tracer every fourth pair.
-// A 12 mm line repeats its cover over roughly 48 mm, not along the whole rope.
-let yarn:T.DataTexture|undefined
-export function braid(){
-  if(yarn)return yarn
-  const n=128,data=new Uint8Array(n*n*4)
-  for(let j=0,p=0;j<n;j++)for(let i=0;i<n;i++,p+=4){
-    const a=i/n*8+j/n*6,b=i/n*8-j/n*6
-    const strand=(Math.floor(a)+Math.floor(b))&1?a:b
-    const f=strand-Math.floor(strand)
-    const sheen=.57+.39*Math.sin(f*Math.PI)+.034*Math.sin(f*8*Math.PI)
-    const tracer=(Math.floor(strand)&3)===1
-    data[p]=(tracer?158:255)*sheen
-    data[p+1]=(tracer?179:252)*sheen
-    data[p+2]=(tracer?197:243)*sheen
-    data[p+3]=255
+export function braid(){return braidMaps().colour}
+
+// Share the two maps between the loose sheets and fixed turns. Only cords
+// with a different running length need independent texture transforms.
+function ropeMaterial(color:number,vertexColors:boolean,repeats=1){
+  const {colour,relief}=braidMaps()
+  const map=repeats===1?colour:colour.clone()
+  const bumpMap=repeats===1?relief:relief.clone()
+  if(repeats!==1){
+    for(const t of [map,bumpMap]){
+      t.repeat.y=repeats
+      t.needsUpdate=true
+    }
   }
-  const texture=new T.DataTexture(data,n,n)
-  texture.wrapS=texture.wrapT=T.RepeatWrapping
-  texture.minFilter=T.LinearMipmapLinearFilter
-  texture.magFilter=T.LinearFilter
-  texture.generateMipmaps=true
-  texture.anisotropy=4
-  texture.needsUpdate=true
-  yarn=texture
-  return texture
+  const mat=new T.MeshStandardMaterial({color,vertexColors,map,bumpMap,bumpScale:.00042,roughness:.69})
+  mat.name='Trenza'
+  return mat
 }
 
 export function cord(color=0xffffff,repeats=3){
-  const map=braid().clone()
-  map.repeat.y=repeats
-  map.needsUpdate=true
-  const mat=new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:.00036,roughness:.69})
-  mat.name='Trenza'
-  return mat
+  return ropeMaterial(color,false,repeats)
 }
 
 // Parallel transport around a drum preserves the lay through successive
@@ -86,9 +74,8 @@ export function lines(group:T.Group){
       geometry.setAttribute(key,new T.Float32BufferAttribute(values,size))
     }
     geometry.setIndex(faces)
-    const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({map:braid(),bumpMap:braid(),bumpScale:.00036,vertexColors:true,roughness:.69}))
+    const mesh=new T.Mesh(geometry,ropeMaterial(0xffffff,true))
     mesh.name='Cabos de labor'
-    mesh.material.name='Trenza'
     group.add(mesh)
   }
   return {run,finish}
@@ -137,25 +124,23 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   const lip=r+.018
   metal.disc(x,level-.025,z,lip,.009,black)
   metal.disc(x,level-.002,z,lip,.009,alloy)
-  metal.disc(x,level+.007,z,r-.014,.009,steel)
-  // Crown, socket and the small steel balls of the bearing race.
-  metal.disc(x,level+.016,z,.029,.0015,alloy)
-  metal.disc(x,level+.0175,z,.022,.001,steel)
-  metal.disc(x,level+.0185,z,.018,.001,black)
+  winchHead(metal,x,level,z,r)
   metal.disc(x,y+.0005,z,r+.004,.0025,steel)
   for(let i=0;i<18;i++){
     const a=i*full/18
     const u=x+(r+.003)*Math.cos(a),v=z+(r+.003)*Math.sin(a)
     metal.rod([u,level-.017,v],[u,level-.002,v],.0027,alloy)
   }
-  const arm=x-lip-.004
-  metal.rod([arm,y-.001,z],[arm,level+.017,z],.008,alloy)
-  metal.rod([arm,level+.017,z],[x-.037,level+.017,z+.008],.009,steel)
-  for(let i=0;i<8;i++){
-    const a=i*full/8
-    metal.disc(x+.034*Math.cos(a),level+.016,z+.034*Math.sin(a),.0028,.0013,alloy)
-    metal.box(x+.018*Math.cos(a),level+.0195,z+.018*Math.sin(a),.005,.002,.005,steel)
-  }
+  // The stationary stripper sits outboard of both rotating cheeks.
+  const arm=x-lip-.011,seat=x-.037
+  const foot=y-(turns===3?.029:.04)
+  metal.disc(arm,foot,z,.014,.007,steel)
+  metal.disc(arm,foot+.007,z,.011,y-foot-.007,alloy)
+  metal.rod([arm,y-.001,z],[arm,level+.02,z],.008,alloy)
+  metal.disc(seat,level+.015,z,.009,.005,alloy)
+  metal.panel((seat+arm)/2,level+.018,z,seat-arm+.022,.013,.023,.011,steel)
+  metal.screw(seat,level+.031,z,.006)
+  metal.screw(arm,level+.031,z,.005)
   for(let i=0;i<24;i++){
     const a=i*full/24,u=x+lip*Math.cos(a),v=z+lip*Math.sin(a)
     metal.disc(u,level-.002,v,.002,.008,steel)
@@ -166,8 +151,7 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
 export function headsailSheets(group:T.Group,cruiser:boolean){
   const routes=[sheetRoute(cruiser,-1),sheetRoute(cruiser,1)]
   const tube=sheetTube(cruiser?0x9b413b:0xb64a38,cruiser?0x2c7690:0x23608b,cruiser)
-  const material=new T.MeshStandardMaterial({map:braid(),bumpMap:braid(),bumpScale:.00036,vertexColors:true,roughness:.69})
-  material.name='Trenza'
+  const material=ropeMaterial(0xffffff,true)
   const rope=new T.Mesh(tube.geometry,material)
   rope.name='Escotas de foque'
   rope.frustumCulled=false

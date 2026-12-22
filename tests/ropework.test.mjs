@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {cuts,headsailAngle} from '../src/player-boat.ts'
 import {shapeCloth,sailColumns,sailRows} from '../src/cloth-shape.ts'
-import {headsailSheets,lines,braid,winch} from '../src/ropework.ts'
+import {batch} from '../src/deck.ts'
+import {braidMaps} from '../src/braid.ts'
+import {headsailSheets,lines,braid,winch,cord} from '../src/ropework.ts'
 import {barrel,bracket,drum,firstTurn,secondTurn,samplesPerSheet,sheaveRadius} from '../src/sheet-route.ts'
 import {ring} from '../src/sheet-tube.ts'
 
@@ -14,6 +16,62 @@ test('La funda trenzada repite en las dos direcciones y comparte textura',()=>{
   assert.equal(map.wrapT,T.RepeatWrapping)
   assert.ok(new Set(map.image.data).size>50)
   assert.equal(map.generateMipmaps,true)
+})
+
+test('Cabos · el hilo testigo cambia el tinte sin excavar el relieve de la funda',()=>{
+  const {colour,relief}=braidMaps()
+  const {data,width:n}=relief.image,rgb=colour.image.data
+  assert.equal(relief.format,T.RedFormat)
+  assert.equal(colour,braid())
+  assert.equal(data.length,n*n)
+  assert.equal(rgb.length,4*n*n)
+  let dyes=0
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const k=x+n*y
+    for(const t of [(x+n/4)%n+n*y,x+n*((y+n/4)%n)]){
+      assert.equal(data[k],data[t])
+      if(Math.abs(rgb[k*4]-rgb[t*4])>40)dyes++
+    }
+    for(const t of [(x+n/2)%n+n*y,x+n*((y+n/2)%n)]){
+      assert.equal(rgb[k*4],rgb[t*4])
+    }
+  }
+  assert.ok(dyes>n*n/2)
+  const short=cord(0xffffff,2),long=cord(0xffffff,3)
+  for(const [mat,n] of [[short,2],[long,3]]){
+    assert.equal(mat.map.source,colour.source)
+    assert.equal(mat.bumpMap.source,relief.source)
+    assert.equal(mat.map.repeat.y,n)
+    assert.equal(mat.bumpMap.repeat.y,n)
+  }
+  assert.equal(colour.repeat.y,1)
+  assert.equal(relief.repeat.y,1)
+})
+
+test('Winche · las ocho puntas y el fondo del alojamiento quedan libres bajo la manivela',()=>{
+  for(const cruiser of [false,true]){
+    const g=new T.Group(),parts=batch(g,.46,.28,.013),running=lines(g)
+    const r=cruiser?.073:.067,h=cruiser?.122:.116
+    parts.disc(0,0,0,r,h,0xc1cdd1)
+    winch(parts,running,[0,0,0],r,[],0xffffff,cruiser?4:3)
+    parts.finish()
+    running.finish()
+    assert.equal(g.children.length,2)
+    const ray=new T.Raycaster()
+    function surface(d,a){
+      ray.set(new T.Vector3(d*Math.cos(a),.22,d*Math.sin(a)),new T.Vector3(0,-1,0))
+      const hit=ray.intersectObjects(g.children)[0]
+      assert.equal(hit.object,g.children[0])
+      return hit.point.y-h
+    }
+    const floor=surface(0,0)
+    assert.ok(Math.abs(floor-.0075)<1e-6)
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4
+      assert.ok(Math.abs(surface(.0115,a)-floor)<1e-6)
+      assert.ok(Math.abs(surface(.0115,a+Math.PI/8)-floor-.0115)<1e-6)
+    }
+  }
 })
 
 for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el puño al virar y al acuartelar',()=>{
@@ -32,7 +90,7 @@ for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el pu�
   assert.equal(blocks.count,4)
   const fixed=[-1,1].map(side=>{
     const group=new T.Group(),rig=lines(group)
-    const metal={box(){},disc(){},rod(){}}
+    const metal={loft(){},screw(){},panel(){},disc(){},rod(){}}
     winch(metal,rig,drum(cruiser,side),cruiser?.073:.067,[],0xffffff,cruiser?4:3)
     rig.finish()
     return group.children[0].geometry.attributes
@@ -112,7 +170,7 @@ test('Winches · el cabo de 12 mm libra el tambor, los dos labios, los rodillos 
     const [x,y,z]=origin
     const cylinders=[[x,y,z,r,turns===3?.116:.122]]
     const metal={
-      box(){},
+      loft(){},screw(){},panel(){},
       disc:(u,v,w,radius,h)=>cylinders.push([u,v,w,radius,h]),
       rod:([a,b,c],[d,e,f],radius)=>{
         if(a===d&&c===f)cylinders.push([a,b,c,radius,e-b])
