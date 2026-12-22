@@ -70,7 +70,7 @@ export function boatLocker(root:T.Group){
     group.add(tiller,boom)
     const cut=cuts[id],front=cut.jib
     boom.position.set(0,cut.main[0],cut.main[1])
-    const update=({j80:sport,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    const update:(helm:number,load:number,board:number)=>void=({j80:sport,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
     const mainsail=cloth(boom,mainMap)
     const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
     const foresail=front?cloth(jib,jibMap??=sailcloth(true)):undefined
@@ -86,7 +86,7 @@ export function boatLocker(root:T.Group){
         trim(foresail,front,s,load)
       }
       if(!fleet[id].wheel)tiller.rotation.y=-helm*.76
-      update(helm,load)
+      update(helm,load,s.board)
     }
     return {id,group,tiller,mainsail,foresail,set}
   }

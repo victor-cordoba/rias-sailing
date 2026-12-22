@@ -83,7 +83,7 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
 }
 
 export function installChart(height:Height,obstacles:Array<Point & {radius:number}>,photos:readonly Photo[]){
-  let photoCount=0,level=0
+  let photoCount=0,level=0,look=0
   const root=document.createElement('div')
   root.id='game-chart'
   root.innerHTML=`
@@ -102,21 +102,29 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
         <option value="">Mirada libre</option>
       </select>
     </div>
-    <div id="chart-panel" role="region" aria-label="Carta de juego" hidden>
-      <div class="chart-row">
+    <dialog id="chart-panel" aria-label="Carta de juego" hidden>
+      <div class="chart-row chart-head">
+        <h2>Ría de Vigo</h2>
         <select id="chart-mode" aria-label="Vista de la carta">
           <option value="chart">Carta</option>
           <option value="aerial">Ortofoto</option>
           <option value="relief">Relieve</option>
           <option value="simple">Simplificada</option>
         </select>
-        <button id="chart-center" title="Centrar en el barco">Centrar</button>
+        <button id="chart-center" title="Centrar en el barco" aria-label="Centrar en el barco">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
+            <path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
+          </svg>
+        </button>
+        <div class="chart-zoom">
         <button id="chart-minus" aria-label="Alejar">−</button>
-        <button id="chart-plus" aria-label="Acercar">+</button>
+        <button id="chart-plus" aria-label="Acercar">+</button></div>
         <button id="chart-close" aria-label="Cerrar carta">×</button>
       </div>
       <div class="chart-row chart-data">
-        <span id="chart-position"></span><span id="chart-wind"></span>
+        <span id="chart-position"></span>
+        <div class="chart-course"><b id="chart-bow"></b><span id="chart-view"></span><span id="chart-wind"></span></div>
       </div>
       <canvas id="chart-map" tabindex="0" aria-label="Norte arriba. Toca para marcar o arrastra para desplazar. Flechas para mover y Entrar para marcar el centro."></canvas>
       <div class="chart-row">
@@ -124,10 +132,10 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
         <span id="chart-target"></span><button id="chart-clear">Borrar</button>
       </div>
       <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · PNOA, IGN y Xunta, CC BY 4.0</div>
-    </div>`
+    </dialog>`
   document.body.append(root)
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
-  const panel=get('panel'),target=get('target')
+  const panel=get('panel') as HTMLDialogElement,target=get('target')
   const optics=root.querySelector<HTMLSelectElement>('#landmark')!
   const observed=()=>optics.value===''?undefined:landmarks[+optics.value]
   let previousZoom:number|undefined
@@ -229,7 +237,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     const blocked:Box[]=[
       {x:bx,y:by,rx:16,ry:16},
       {x:bx+Math.sin(boat.heading*rad)*25,y:by-Math.cos(boat.heading*rad)*25,rx:9,ry:9},
-      {x:38,y:38,rx:31,ry:31},{x:w-30,y:30,rx:22,ry:22},
+      {x:42,y:42,rx:36,ry:36},{x:w-30,y:30,rx:22,ry:22},
       {x:48+bar/2,y:h-22,rx:bar/2+40,ry:14},
       {x:w-72,y:h-22,rx:64,ry:14}
     ]
@@ -328,18 +336,32 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     if(!point&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+lengthNM(Math.hypot(passage[leg].x-boat.x,passage[leg].z-boat.z))
     target.textContent=message||info
     get('clear').style.visibility=point||message?'visible':'hidden'
-    ctx.strokeStyle='#092e44';ctx.lineWidth=2
-    line(bx,by,bx+Math.sin(boat.heading*rad)*33,by-Math.cos(boat.heading*rad)*33)
-    disc(bx,by,15,'#ffffffdb')
-    needle(bx,by,boat.heading,'#ffad30',13)
+    // Camera, bow and north are independent. Keep the chart north up.
+    ctx.save()
+    ctx.translate(bx,by)
+    ctx.rotate(look*rad)
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,55,-Math.PI/2-.35,-Math.PI/2+.35);ctx.closePath()
+    ctx.fillStyle='#007b7966';ctx.fill()
+    ctx.strokeStyle='#00716e';ctx.lineWidth=1.5;ctx.stroke()
+    ctx.restore()
+    ctx.strokeStyle='#092e44';ctx.lineWidth=2.5
+    line(bx,by,bx+Math.sin(boat.heading*rad)*38,by-Math.cos(boat.heading*rad)*38)
+    disc(bx,by,16,'#ffffffed');disc(bx,by,14,'#082735')
+    needle(bx,by,boat.heading,'white',12)
 
     ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
-    disc(38,38,31,'#082735e6')
-    needle(38,38,0,'#ffba58',13)
-    label('N',38,17);label('S',38,59);label('O',17,38);label('E',59,38)
+    disc(42,42,36,'#082735f2')
+    ctx.strokeStyle='#cee9fa';ctx.lineWidth=1
+    for(let i=0;i<360;i+=15){
+      const x=Math.sin(i*rad),y=-Math.cos(i*rad),r=i%45===0?29:32
+      line(42+x*r,42+y*r,42+x*34,42+y*34)
+    }
+    needle(42,42,0,'#ff9475',12)
+    label('N',42,20);label('S',42,64);label('O',20,42);label('E',64,42)
     if(wind.wind>0){
       disc(w-30,30,22,'#082735e6')
-      needle(w-30,30,reciprocal(wind.from),'#8be8f9',16)
+      needle(w-30,30,reciprocal(wind.from),'#ffce78',15)
+      disc(w-30+Math.sin(wind.from*rad)*14,30-Math.cos(wind.from*rad)*14,3.5,'#70ffb8')
     }
     ctx.fillStyle='#082735e6';ctx.fillRect(8,h-36,bar+80,28)
     ctx.strokeStyle='white';line(16,h-22,16+bar,h-22)
@@ -354,8 +376,10 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       disc(w-125,h-49,3.5,'#ffca2b')
       label('Boyas simuladas',w-69,h-49)
     }
-    get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O · '+bearing(boat.heading)+' · '+(boat.speed*3600/1852).toFixed(1)+' kn'
-    get('wind').textContent=wind.wind>0?'Viento hacia '+bearing(reciprocal(wind.from))+' · '+wind.wind.toFixed(1)+' kn':'Calma'
+    get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
+    get('bow').textContent='Proa '+bearing(boat.heading)+' · '+(boat.speed*3600/1852).toFixed(1)+' kn'
+    get('view').textContent='Vista '+bearing(look)
+    get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
   }
   function recenter(){
     follow=true
@@ -379,6 +403,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     draw()
   }
   function close(){
+    panel.close()
     panel.hidden=true
     if(previousZoom!==undefined){zoom=previousZoom;previousZoom=undefined}
     get('tools').hidden=false
@@ -391,6 +416,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   }
   function openChart(){
     panel.hidden=false
+    panel.showModal()
     get('tools').hidden=true
     root.classList.add('expanded')
     toggle.setAttribute('aria-expanded','true')
@@ -410,6 +436,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     if(route.value!=='')mark(starts[+route.value],route.value)
     else{point=undefined;route.value='';message='';draw()}
   }
+  panel.oncancel=e=>{e.preventDefault();close()}
   get('close').onclick=close
   get('center').onclick=recenter
   get('minus').onclick=()=>changeZoom(-1)
@@ -493,7 +520,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   window.addEventListener('resize',resize)
   if(footer)new ResizeObserver(resize).observe(footer)
   resize()
-  return (s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour},metres=0)=>{
+  return (s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour},metres=0,sight=s.heading)=>{
+    look=sight
     if(level!==metres){
       level=metres
       cache=undefined

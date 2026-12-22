@@ -50,7 +50,7 @@ export function contact(s:State,land:Sounding,objects:Obstacle[]){
 
 export function impact(s:State,reason:string){
   const damage=reason==='Límite de la zona'?0:Math.min(100,Math.round(s.speed**2*6))
-  s.speed=s.yaw=0
+  s.speed=s.yaw=s.leeway=0
   return reason+(damage?' · Daño '+damage+'%':'')+' · ↻ Reinicia'
 }
 

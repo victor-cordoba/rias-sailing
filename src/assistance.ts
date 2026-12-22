@@ -4,8 +4,9 @@ import {apparent,knot,rad,signed,type Input,type State} from './sim.ts'
 export function coach(s:State,c:Input):{sheet:number,advice:string,vmg:number}{
   const aw=apparent(s,c)
   const twa=Math.abs(signed(c.from-s.heading))
-  // The current model has neither current nor leeway. Positive VMG is upwind.
-  const vmg=c.wind===0 || s.speed===0 || twa===90 ? 0 : s.speed*Math.cos(twa*rad)/knot
+  // Project actual motion, including dinghy leeway, onto the upwind axis.
+  const track=Math.abs(signed(c.from-s.heading-s.leeway))
+  const vmg=c.wind===0 || s.speed===0 || track===90 ? 0 : s.speed*Math.cos(track*rad)/knot
   if(c.wind===0)return {sheet:c.sheet,advice:'Calma. Espera a que entre viento',vmg}
   if(aw.speed===0)return {sheet:c.sheet,advice:'Sin viento aparente. Mantén la escota',vmg}
 

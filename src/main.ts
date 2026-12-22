@@ -4,7 +4,7 @@ import './settings.css'
 import './dashboard.css'
 import {compassRose} from './compass'
 import {changeRate,dashboard} from './dashboard'
-import {reciprocal,flowLabel} from './wind-dial'
+import {bearingLabel,flowLabel} from './wind-dial'
 import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
 import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
@@ -13,7 +13,8 @@ import {contact,impact,starts} from './navigation'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
-import {loadRatio} from './sim'
+import {SeascapeAudio} from './seascape-audio'
+import {loadRatio,knot} from './sim'
 
 function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{}){
   const el=document.getElementById(id)!
@@ -176,10 +177,32 @@ async function launch(){
   for(const [id,item] of Object.entries(fleet))selectBoat.add(new Option(item.name+' · '+item.kind,id))
   let preferred=boatId(new URLSearchParams(location.search).get('barco'))
   const s=start(),c=defaults()
+  const audio=new SeascapeAudio(),sound=get('audio'),volume=get('volume')
+  let audible=false
+  sound.onclick=async()=>{
+    sound.disabled=true
+    const opening=!audible
+    audible=opening&&await audio.enable()
+    sound.disabled=false
+    sound.setAttribute('aria-pressed',String(audible))
+    get('sound-panel').hidden=!audible
+    sound.textContent=audible?'Silenciar la ría':opening?'Reintentar sonido':'Activar sonido de la ría'
+    if(audible)volume.scrollIntoView({block:'nearest'})
+  }
+  volume.oninput=()=>{get('sound-level').textContent=volume.value+' %'}
+  function trimBoard(){
+    s.board=+get('board').value/100
+    const label=s.board===1?'Bajada':s.board===0?'Subida':Math.round(s.board*100)+' % bajada'
+    get('travel').textContent=label
+    get('board').setAttribute('aria-valuetext',label)
+  }
+  get('board').oninput=trimBoard
   const helmTitle=()=>fleet[s.boat].wheel?'Rueda':'Caña'
   function boatDetails(){
     const model=fleet[s.boat]
     selectBoat.value=s.boat
+    get('foil').hidden=s.boat!=='ilca'
+    trimBoard()
     const metres=(n:number)=>n.toFixed(2).replace('.',',')
     get('boat-info').textContent='Casco '+metres(model.length)+' × '+metres(model.beam)+' m · '+
       (model.wheel?'Doble rueda':s.boat==='ilca'?'Solo mayor':'Caña')+
@@ -209,7 +232,7 @@ async function launch(){
     c.tiller=control*steeringSign(s.boat)
     c.sheet=+get('sheet').value
     c.wind=+get('wind').value
-    c.from=reciprocal(+get('wind-to').value)
+    c.from=+get('wind-from').value
     get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(control<0?'Bab.':'Estr.')
     get('wheel').style.transform='rotate('+control*2.36+'rad)'
     get('lever').style.transform='rotate('+c.tiller*.76+'rad)'
@@ -217,8 +240,8 @@ async function launch(){
     get('grip').style.top=(17+65*(1-c.sheet/88))+'%'
     get('m').textContent=(auto()?'Auto · ':'')+c.sheet+'°'
     get('kw').textContent=c.wind+' kn'
-    get('df').textContent=flowLabel(c.from)
-    get('wind-report').textContent=c.wind?'Viento del '+String(c.from).padStart(3,'0')+'° hacia '+flowLabel(c.from):'Viento real en calma'
+    get('df').textContent=bearingLabel(c.from)
+    get('wind-report').textContent=c.wind?'Viento del '+bearingLabel(c.from)+' · Sopla hacia '+flowLabel(c.from):'Viento real en calma'
   }
   // Releasing the pilot keeps the hull, sails, view, wind and track intact.
   // Never spend leftover accelerated time with the player's hand on the helm.
@@ -255,7 +278,7 @@ async function launch(){
   }
   get('rate').onclick=()=>pace(1)
   get('slower').onclick=()=>pace(-1)
-  for(const el of document.querySelectorAll('input')) el.oninput=()=>{
+  for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume):not(#board)')) el.oninput=()=>{
     const value=el.value
     takeOver()
     el.value=value
@@ -402,14 +425,14 @@ async function launch(){
       if(contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)
     }
     orient(guided?14:cruise?site.look-s.heading+12:0)
-    for(const el of document.querySelectorAll('input'))el.value=el.defaultValue
+    for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue
     guide=guided?createGuide(guided):undefined
     boatDetails()
     rate=guided?32:1
     if(guided){
       const breeze=guided.wind
       get('wind').value=String(breeze.wind)
-      get('wind-to').value=String(reciprocal(breeze.from))
+      get('wind-from').value=String(breeze.from)
     }
     assistance()
     sync()
@@ -434,6 +457,7 @@ async function launch(){
     if(arrived)clearArrival()
     if(!inspecting&&!closeUp)changeHullView(s.boat,id,onboard)
     preferred=s.boat=id
+    s.leeway=0
     boatDetails()
     sync()
     lastUi=lastSight=-500
@@ -462,7 +486,7 @@ async function launch(){
     paused=false
     pauseTools()
     get('wind').value=String(tour.wind.wind)
-    get('wind-to').value=String(reciprocal(tour.wind.from))
+    get('wind-from').value=String(tour.wind.from)
     document.querySelector('details')!.open=false
     assistance()
     sync()
@@ -543,6 +567,7 @@ async function launch(){
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp)
     // Follow the rendered camera on every frame, even when paused.
     instruments(s,c,!!guide,paused)
+    audio.update(audible?+volume.value/100:0,paused||!!incident,s.speed/knot,c.wind,s.time)
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]
@@ -557,9 +582,14 @@ async function launch(){
         lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'+range
         lensBearing.dataset.target=marks.value
       }
+      if(s.boat==='ilca'&&settings.open){
+        const side=Math.abs(s.leeway)<.05?'':s.leeway<0?' bab.':' estr.'
+        const deg=(a:number)=>Math.abs(a).toFixed(1).replace('.',',')+'°'
+        get('drift').textContent='Escora '+deg(s.heel)+' · Abatimiento '+deg(s.leeway)+side
+      }
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
-      updateChart(s,c,false,guide,tide.level)
+      updateChart(s,c,false,guide,tide.level,sight)
       const targetView=get('view').textContent||''
       get('view').title=targetView==='Exterior'?'Ver el barco completo':targetView==='A bordo'?'Subir a bordo':targetView
       get('view').setAttribute('aria-label',get('view').title)

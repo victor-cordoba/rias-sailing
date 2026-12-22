@@ -1,5 +1,5 @@
 import {apparent,knot,wrap,type State,type Input} from './sim.ts'
-import {flowLabel} from './wind-dial.ts'
+import {bearingLabel} from './wind-dial.ts'
 
 export const rates=[1,8,32,64,128] as const
 export function changeRate(current:number,step:-1|1){
@@ -61,11 +61,11 @@ function display(root:HTMLElement,decimal=true){
 
 function flow(root:HTMLElement,angleInView:(from:number)=>number){
   const needle=root.querySelector<SVGSVGElement>('.dial svg')!
-  const label=root.querySelector('.flow-to')!
+  const label=root.querySelector('.flow-from')!
   const number=display(root)
   return ({from,knots}:{from:number,knots:number})=>{
     const calm=knots<.05
-    const direction=calm?'Calma':'Hacia '+flowLabel(from)
+    const direction=calm?'Calma':'Del '+bearingLabel(from)
     const turn='rotate('+angleInView(from).toFixed(2)+'deg)'
     if(needle.style.transform!==turn)needle.style.transform=turn
     if(label.textContent!==direction){

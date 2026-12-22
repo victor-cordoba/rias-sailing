@@ -90,3 +90,12 @@
 #technical::after{content:'+';font-size:19px}
 #technical[aria-expanded=true]::after{content:'−'}
 .settings-body #wind-report{font-weight:650;color:var(--accent)}
+
+#settings #audio{display:block;margin-top:12px;width:100%;background:#e0efea;color:#145c54}
+#settings #audio[aria-pressed=true]{color:white;background:#14625c}
+#foil{background:#e3efeb;border-radius:14px;margin-top:12px;padding:12px;color:#153d40}
+#foil label,.ends{display:flex;justify-content:space-between}
+#foil input{height:38px;accent-color:#14625c;margin:0}
+#foil output{color:#14625c}
+#foil strong{display:block;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
+.ends{font-size:12px;color:#395659}

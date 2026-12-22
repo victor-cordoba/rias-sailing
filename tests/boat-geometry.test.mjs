@@ -93,3 +93,14 @@ for(const model of boats){
     assert.deepEqual(steering(0),center)
   })
 }
+
+test('ILCA · la orza sube por su caja sin invadir la botavara',()=>{
+  const {boat,update}=assemble(boats[0])
+  const board=boat.getObjectByName('Orza')
+  for(const down of [1,.5,0,1]){
+    update(0,0,down)
+    const box=new T.Box3().setFromObject(board)
+    assert.ok(Math.abs(box.min.y+.787-.44*(1-down))<.001)
+    assert.ok(box.max.y<.84)
+  }
+})
