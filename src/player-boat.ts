@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
 import {batch,buildDeck} from './deck.ts'
 import {fitHull} from './hull.ts'
@@ -55,9 +56,10 @@ export function headsailAngle(boom:number,back:number){
   return boom*.74*(1-Math.abs(back))+28*back
 }
 
-function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom){
+function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:ReturnType<typeof skirt>){
   const g=sail.geometry
   shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,angle,load,s.time,cut[5]??0)
+  if(guard&&sail.parent)guard(g.attributes.position,sail.parent)
   g.attributes.position.needsUpdate=true
   g.computeVertexNormals()
   g.computeBoundingSphere()
@@ -78,6 +80,7 @@ export function boatLocker(root:T.Group){
     const mainsail=cloth(boom,mainMap)
     const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
     const foresail=front?cloth(jib,jibMap??=sailcloth(true)):undefined
+    const guard=front?skirt(id==='oceanis'):undefined
     const sheets=front?headsailSheets(group,id==='oceanis'):undefined
     if(front){
       jib.position.set(0,front[0],front[1])
@@ -90,7 +93,7 @@ export function boatLocker(root:T.Group){
         const angle=headsailAngle(s.boom,s.jibBack)
         const tension=Math.max(load,Math.abs(s.jibBack))
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
-        trim(foresail,front,s,tension,angle)
+        trim(foresail,front,s,tension,angle,guard)
         sheets!(jib,foresail.geometry.attributes.position,angle,tension)
       }
       if(!fleet[id].wheel)tiller.rotation.y=-helm*.76

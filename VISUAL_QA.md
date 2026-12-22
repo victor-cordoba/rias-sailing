@@ -292,3 +292,7 @@ El recorte por distancia de los equipos de las 296 embarcaciones amarradas se co
 ### Entrada de Gaspar
 
 Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamiento=gaspar`. La entrada suena una vez por visita, también si se enciende el audio con el delfín presente. Desactivar la fauna, silenciar o pausar debe cortar el motivo. Contrastar con `?avistamiento=arroaces`, sin canción. En el arcade activar «Con sonido» antes de salir, llamar a Gaspar al aparecer SOS, pausar y continuar. El rescate no debe duplicar las cuatro llamadas ni prolongarlas al volver al velero. Escuchar las consonantes y el bajo sobre el motor de los dos vehículos. La [muestra](docs/revisiones/gaspar.wav) contiene solo el motivo.
+
+### Proa y popa de los dos veleros de quilla
+
+[Posiciones, imágenes de control y límites](docs/revisiones/cubierta/). Comprobar el grátil a contraluz y el borde de la vela al cruzar de amura. Desde cubierta mirar hacia popa con el J/80 a 293° y revisar el giro de los tubos sobre la estela. Vigilar la unión de cada poste con la cubierta y que los salvavidas no invadan el paso central ni se monten en los volantes.

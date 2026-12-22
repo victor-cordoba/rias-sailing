@@ -1,3 +1,5 @@
+import {lifebuoy} from './lifebuoy.ts'
+import {guards} from './guards.ts'
 import {lines,cord,fairlead,sheetLead,winch} from './ropework.ts'
 import {station} from './hull.ts'
 import {cockpitSole} from './teak.ts'
@@ -268,28 +270,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
       if(last)metal.rod(last,next,.016,alloy)
       last=next
     }
-    // Stainless bases, guard wires and split stern pulpit.
-    const stations=[-3.42,-2.45,-1.05,.48,1.91,3.15,3.94]
-    let previous:Point|undefined
-    for(const z of stations){
-      const {beam,sheer}=station(z)
-      const sx=side*(beam-.052)
-      metal.disc(sx,sheer,z,.035,.024,alloy)
-      metal.disc(sx,sheer+.024,z,.012,.54,inox)
-      const post:Point=[sx,sheer+.564,z]
-      if(previous){
-        const solid=z>3.5||previous[2]<-3
-        metal.rod(previous,post,solid?.012:.0045,inox)
-        metal.rod([previous[0],previous[1]-.265,previous[2]],[sx,post[1]-.265,z],solid?.01:.004,inox)
-      }
-      if(z===stations[0]||z===stations[stations.length-1]){
-        const peak:Point=[z<0?0:side*.48,post[1],z<0?-3.96:3.94]
-        metal.rod(post,peak,.013,inox)
-        metal.rod([peak[0],z<0?.84:.70,peak[2]],peak,.012,inox)
-        metal.rod([sx,sheer,z],peak,.012,inox)
-      }
-      previous=post
-    }
+    guards(metal,side,false)
     for(const z of [-3.13,3.49]){
       const {beam,sheer}=station(z),x=side*(beam-.17)
       metal.box(x,sheer+.016,z,.10,.032,.255,alloy)
@@ -303,6 +284,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     metal.disc(side*.34,.702,3.79,.048,.04,inox)
     metal.rod([side*.34,.74,3.79],[0,1.12,3.57],.008,inox)
   }
+  lifebuoy(deck,metal,false)
   metal.rod([-.888,.711,3.985],[.888,.711,3.985],.017,alloy)
   for(const z of [3.12,3.72]){
     metal.box(0,.712,z,.82,.033,.033,inox)

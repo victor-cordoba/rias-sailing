@@ -1,3 +1,5 @@
+import {lifebuoy} from './lifebuoy.ts'
+import {guards} from './guards.ts'
 import {cruiserFrame as frame} from './sections.ts'
 import * as T from 'three/webgpu'
 import {lines,cord,fairlead,sheetLead,winch} from './ropework.ts'
@@ -213,6 +215,7 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     metal.rod([side*1.451,1.631,1.251],[side*1.524,1.631,1.251],.028,graphite)
     metal.rod([side*1.437,1.631,1.251],[side*1.538,1.631,1.251],.008,steel)
   }
+  lifebuoy(deck,metal,true)
   // Stowed swim platform and rubber seal on the transom.
   deck.box(0,.622,4.984,2.526,.783,.014,graphite)
   deck.box(0,.622,4.993,2.488,.742,.012,ivory)
@@ -265,26 +268,8 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
     }
     metal.disc(side*.738,1.647,-.02,.055,.065,alloy)
     deck.disc(side*.738,1.712,-.02,.043,.036,graphite)
-    // Stanchions and double lifelines laid along the sheer.
-    let last:Point|undefined
-    for(const z of [-4.87,-4.19,-3.05,-1.605,-.229,1.28,2.743,4.031,4.854]){
-      const f=frame(z),x=side*(f.beam-.054)
-      const post:Point=[x,f.deck+.62,z]
-      metal.disc(x,f.deck,z,.033,.026,alloy)
-      metal.disc(x,f.deck+.026,z,.013,.594,steel)
-      if(last){
-        const radius=(z< -4||z>4.1) ? .014 : .005
-        metal.rod(last,post,radius,steel)
-        metal.rod([last[0],last[1]-.283,last[2]],[x,post[1]-.283,z],radius,steel)
-      }
-      if(z>4.8){
-        const corner:Point=[side*.643,post[1],z]
-        metal.rod(corner,post,.014,steel)
-        metal.rod([side*.643,f.deck,z],corner,.013,steel)
-      }
-      if(z===-4.19)deck.box(x,post[1]-.063,z,.049,.071,.114,side===1?0x17836e:0xb33928)
-      last=post
-    }
+    const [x,y,z]=guards(metal,side,true)
+    deck.box(x,y-.063,z,.049,.071,.114,side===1?0x17836e:0xb33928)
   }
 }
 

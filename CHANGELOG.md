@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- J/80 y Oceanis con balcones curvados, tensores, placas atornilladas y herradura de rescate. Corrección del foque al amollar junto al pasamanos.
+
 - Con el sonido activo, una fanfarria original corea «Gaspar» cuatro veces al aparecer el delfín o al pedirle ayuda en Fariña Express. Los grupos de arroaces conservan solo sus chapuzones.
 
 - Los pliegues de las olas dejan de recortar la espuma de popa. Burbujas de distintas escalas y estela continua al acelerar los paseos.

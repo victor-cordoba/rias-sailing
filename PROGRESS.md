@@ -144,3 +144,9 @@ Pasaron 207 pruebas en V8, comprobación estricta de tipos y las travesías comp
 ### Gaspar · ría y rescate
 
 [Entrada original de Gaspar](docs/revisiones/gaspar.wav) y disparo único al aparecer con audio activo. Durante el rescate se conserva el sonar y se atenúa la espuma. Se probó la síntesis y la limpieza en V8 con dobles de Web Audio, dos carreras con sonido, una activación por vehículo, 36 pruebas de fauna y Fariña y comprobación de tipos. Queda escuchar la mezcla en Safari y comprobar el cambio de salida de sonido al bloquear y desbloquear el dispositivo.
+
+### Balcones, guardamancebos y foque
+
+[Comparación de cubierta](docs/revisiones/cubierta/). J/80 y Oceanis llevan tubo continuo, pies, tornillos, casquillos y tensores. Se retiran el soporte duplicado del J/80 y dos que invadían el botalón del crucero. La zona baja del foque se acomoda al balcón manteniendo grátil y puños. En V8 se ensayaron 1984 configuraciones de ambos barcos entre 0° y 90° de mayor, en las dos bandas, cuatro cargas y cuatro fases de flameo. Se comprobaron centros de los tubos muestreados a 17 mm contra las caras del paño, sin invasión observada ni inversión de triángulos. No es una garantía para toda posición entre muestras. Nueva herradura de rescate con soportes, bandas y rabiza. El ILCA conserva su aparejo propio.
+
+Revisión acumulada tras cubierta, sonido y estela. 216 pruebas sin fallos en V8 y comprobación estricta con las declaraciones disponibles de Three r180. Pendientes `npm ci`, `npm run check` y revisión de esta rama en navegador antes de integrar.
