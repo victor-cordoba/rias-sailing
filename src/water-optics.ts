@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {reflector,reflectVector,reflectView,screenUV,cameraViewMatrix,
   transformDirection,normalView,positionViewDirection,positionView,atan,
-  texture,uniform,smoothstep,vec2,vec3,vec4} from 'three/tsl'
+  texture,uniform,smoothstep,mix,vec2,vec3,vec4} from 'three/tsl'
 import type {coastLight} from './coast-light'
 import {bounds} from './terrain'
 
@@ -53,10 +53,11 @@ function coastline(atlas:HTMLImageElement,profile:Profile){
 
 // The normal from the PBR sea includes both the geometric wave and the
 // short ripples. The same ray samples either a skyline or a mirrored camera.
-export function waterOptics(atlas:HTMLImageElement,profile:Profile){
+export function waterOptics(atlas:HTMLImageElement,profile:Profile,sky:T.Color){
+  const diffuseSky=uniform(sky).mul(.62)
   const coast=coastline(atlas,profile)
   const focal=uniform(new T.Vector2()),strength=uniform(0)
-  const mirror=reflector({resolutionScale:.38,samples:0,generateMipmaps:false,bounces:true})
+  const mirror=reflector({resolutionScale:.38,samples:0,generateMipmaps:true,bounces:true})
   mirror.target.rotation.x=-Math.PI/2
   const up=transformDirection(cameraViewMatrix,vec3(0,1,0))
   const flat=screenUV.flipX()
@@ -66,16 +67,29 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile){
   // before sampling, avoiding stretched columns at the edge of the view.
   const distance=positionView.length()
   const bend=smoothstep(2,68,distance).mul(.66).add(.245)
-  const projected=flat.add(uv.sub(flat).clamp(-.145,.145).mul(bend))
+  // A component-wise clamp produces straight-edged plateaus on a
+  // rolling facet. Compress the radius continuously. Let the gradients
+  // select a coarser mip for subpixel images of the hull and rigging.
+  const delta=uv.sub(flat)
+  const limit=delta.dot(delta).mul(1/(.145*.145)).add(1).sqrt()
+  const projected=flat.add(delta.mul(bend).div(limit))
   mirror.uvNode=projected.clamp(.001,.999)
   function sample(cinematic:boolean){
     const view=normalView.dot(positionViewDirection).abs().min(1)
     const fresnel=view.oneMinus().pow(5).mul(.979).add(.021)
-    const positive=smoothstep(-.048,.017,reflectVector.y)
+    const positive=cinematic?smoothstep(-.095,.038,reflectVector.y):smoothstep(-.048,.017,reflectVector.y)
     if(cinematic){
       const edge=projected.min(projected.oneMinus())
-      const amount=smoothstep(.005,.078,edge.x.min(edge.y)).mul(positive)
-      return vec4(mirror.rgb,amount.mul(fresnel.mul(.84).add(.08)))
+      // If the reflected ray leaves the screen or hits another wave,
+      // retain a diffuse share of the current sky instead of a dark frame.
+      const visible=smoothstep(.005,.078,edge.x.min(edge.y)).mul(positive)
+      const reflected=mix(diffuseSky,mirror.rgb,visible)
+      const amount=visible.mul(.38).add(.62)
+      // Approximate unresolved slope variance across a pixel with the
+      // curvature of the fifth-power Fresnel term. Fade its contribution
+      // near grazing incidence to keep the reflected fraction below one.
+      const spread=view.oneMinus().pow(3).mul(.109).mul(fresnel.oneMinus())
+      return vec4(reflected,amount.mul(fresnel.add(spread)).mul(.98))
     }
     const azimuth=atan(reflectVector.x,reflectVector.z.negate().add(1e-6)).div(2*Math.PI)
     const sector=texture(coast.strip,vec2(azimuth.add(.5/profile.top.length),.5))

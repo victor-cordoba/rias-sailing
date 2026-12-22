@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- El rizado sigue los roles del viento. Reflejos menos recortados junto al casco en Cine. Consulta directa de las teselas y una sola actualización de la cámara al apuntar con prismáticos en pausa.
+
 - Canal de O Berbés libre de la plataforma que invadía el agua. Lonja con siete naves oblicuas, una marquesina interior, seis talleres de astilleros y remates de piedra en Trasatlánticos.
 
 - J/80 y Oceanis con balcones curvados, tensores, placas atornilladas y herradura de rescate. Corrección del foque al amollar junto al pasamanos.

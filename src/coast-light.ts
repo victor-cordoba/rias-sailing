@@ -2,7 +2,7 @@ export type Skyline={x:number,z:number,top:number,radius:number,color?:number}
 
 // A small angular height profile, independent of screen resolution.
 // The reflected ray samples a distant silhouette, not a second scene render.
-export function coastLight(height:(x:number,z:number)=>number,buildings:Skyline[]){
+export function coastLight(height:(x:number,z:number)=>number,buildings:Skyline[],peak=Infinity){
   const count=720,scale=count/(2*Math.PI)
   const top=new Float32Array(count),range=new Float32Array(count)
   const urban=new Uint8Array(count),tints=new Uint32Array(count)
@@ -16,6 +16,9 @@ export function coastLight(height:(x:number,z:number)=>number,buildings:Skyline[
     top.fill(0);range.fill(Infinity);urban.fill(0);tints.fill(0)
     for(let i=0;i<count;i++){
       for(let d=24;d<20800;d+=Math.max(14,Math.min(380,d*.088))){
+        // The remaining terrain is farther away and nowhere higher
+        // than the measured maximum. Buildings are tested separately.
+        if(top[i]*d>peak-level)break
         const h=height(x+east[i]*d,z+south[i]*d)-level
         if(h>0&&h/d>top[i]){
           top[i]=h/d

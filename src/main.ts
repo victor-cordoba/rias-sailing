@@ -607,6 +607,7 @@ async function launch(){
   // instruments and touch targets keep their own refresh cadence. Never
   // suppress direct draws made by the scene or its QA harness.
   let sampleStart=performance.now(),frames=0,sight=0,still=''
+  const stillKey=(buoy:boolean)=>JSON.stringify([viewState(),s,c,onboard,buoy,magnified,closeUp,rigView,visit,railView])
   function invalidate(){still=''}
   window.addEventListener('pageshow',invalidate)
   document.addEventListener('visibilitychange',invalidate)
@@ -679,12 +680,13 @@ async function launch(){
     }
     const {score}=mission
     const buoy=!cruise&&score.mode==='buoy'
-    const key=paused?JSON.stringify([viewState(),s,c,onboard,buoy,magnified,closeUp,rigView,visit,railView]):''
-    if(!paused||key!==still){
+    if(!paused||stillKey(buoy)!==still){
       tide.setWind(s.chopFrom)
       if(cruise)ferry(s.time,true,s.chop)
       sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView)
-      still=key
+      // Auto-aim settles the azimuth and pitch in draw(). Cache that
+      // final view, otherwise each target in pause costs a second frame.
+      still=paused?stillKey(buoy):''
       frames++
     }
     // Follow the last rendered camera even when paused.

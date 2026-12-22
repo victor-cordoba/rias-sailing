@@ -23,7 +23,7 @@ import {buildPort,portObstacles} from './port'
 import {loadTerrain,splashZone} from './terrain'
 import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
-import {crestReader,facetSpan,rippleTexture} from './ocean'
+import {crestReader,ripplePhase,rippleTexture} from './ocean'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {manualTide} from './tide'
@@ -53,7 +53,7 @@ export async function makeScene(){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const {height:land,updateTerrain,detailAt,ridge,loaded,atlas,photos}=await loadTerrain(scene)
+  const {height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}=await loadTerrain(scene)
   const tide=manualTide(land),wave=tide.surface
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
@@ -61,8 +61,8 @@ export async function makeScene(){
   const beach=rodeira(scene,land),beachWater=new T.Color(0x26887f)
   const harbour=buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
-  const skyline=coastLight(land,harbour.skyline)
-  const optics=waterOptics(atlas,skyline)
+  const skyline=coastLight(land,harbour.skyline,peak)
+  const optics=waterOptics(atlas,skyline,sky)
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
@@ -273,10 +273,7 @@ export async function makeScene(){
     const breeze=T.MathUtils.clamp(s.chop,0,1.5)
     sea.material.normalScale.setScalar(.25+.31*breeze)
     sea.material.roughness=.195+.045*breeze
-    ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)
-    // Slightly different phase speeds keep the specular peaks moving
-    // across the longer ripples. Both layers stay anchored to the world.
-    facets.offset.set((cx-.24*s.time)/facetSpan.x,(-cz+.61*s.time)/facetSpan.z)
+    ripplePhase(ripples,facets,cx,cz,s.rippleX,s.rippleZ)
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop,footprint[i]))
     pos.needsUpdate=true;water.computeVertexNormals()
     grid=true

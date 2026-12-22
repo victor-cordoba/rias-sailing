@@ -279,3 +279,7 @@ Ocho pasarelas tienen un apoyo fijo a 3,48 o 2,98 m y un apoyo sobre la cara sup
 ### Canal de O Berbés y explanada industrial
 
 [Planta y cuatro vistas](docs/revisiones/berbes/). Se midieron los ejes sobre las teselas PNOA 4-3 y 5-3, con la 5-4 para los talleres interiores. La máscara se conserva. El frente portuario se sitúa en el terreno y los obstáculos en [berbes.ts](src/berbes.ts). Se retira el antiguo rectángulo de 493 × 115 m en el agua, que quedaba separado de la costa. La nueva explanada de astilleros mide 454 × 115 m. Los seis talleres se apoyan detrás de la franja despejada. En el frente pesquero, siete naves con giro aproximado de 21° respecto al eje del muelle y otra cubierta diáfana en el interior. Se desplaza el borde modelado de la lonja 3 m hacia el agua para evitar que los faldones del terreno sobresalgan del muro. Escala, alzados, posición de grúas y relieves de la fachada son estimaciones de juego. Sin sondas ni balizamiento oficial.
+
+### Índice para las consultas en navegación
+
+Cada detalle de 8 m debe quedar dentro de su tesela de 4096 m. El descodificador impide duplicados y guarda la referencia por fila y columna. La interpolación triangular y el tratamiento de las uniones se mantienen. El máximo de las cotas leídas sirve exclusivamente para interrumpir las consultas de terreno en los perfiles de reflexión. Una cota a más distancia ya no puede elevar el perfil si el rayo sobrepasa ese máximo. Las estructuras se evalúan después.

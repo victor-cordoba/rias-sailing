@@ -250,7 +250,7 @@ export function splashZone(rock:T.MeshStandardNodeMaterial){
 }
 
 export async function loadTerrain(scene:T.Scene) {
-  const {base,patches,height}=await coastField(encoded,harbours+'\n'+archipelago)
+  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago)
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')
@@ -393,5 +393,5 @@ export async function loadTerrain(scene:T.Scene) {
     const patch=patches.find(p=>p.contains(eye.x,eye.z))
     if(patch)return ridgeScreen(patch,eye)
   }
-  return {height,updateTerrain,detailAt,ridge,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
+  return {height,peak,updateTerrain,detailAt,ridge,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
 }

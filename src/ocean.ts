@@ -13,6 +13,16 @@ export function rippleTexture(){
   baked??=bake()
   return {ripples:baked.ripples.clone(),detail:baked.detail.clone()}
 }
+// Short waves advance downwind. The second train travels slightly
+// faster and obliquely across it. World Z grows south, texture V north.
+// Wrap only the texture phases to retain sub-centimetre resolution on a
+// long passage and keep the two layers continuous as the grid recentres.
+export function ripplePhase(normal:T.Texture,detail:T.Texture,cx:number,cz:number,dx:number,dz:number){
+  normal.offset.set(((cx-dx)/14)%1,((dz-cz)/14)%1)
+  const east=1.39*dx-.32*dz,south=.32*dx+1.39*dz
+  detail.offset.set(((cx-east)/facetSpan.x)%1,((south-cz)/facetSpan.z)%1)
+}
+
 function bake(){
   const size=256, field=new Float32Array(size*size)
   let seed=693

@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {trochoid,windSea} from '../src/wind-sea.ts'
 import {defaults,start,step} from '../src/sim.ts'
-import {crestReader} from '../src/ocean.ts'
+import * as T from 'three/webgpu'
+import {crestReader,facetSpan,ripplePhase} from '../src/ocean.ts'
 import {manualTide} from '../src/tide.ts'
 import {shapeCloth,sailRows,sailColumns} from '../src/cloth-shape.ts'
 import {sailLight} from '../src/sail-light.ts'
@@ -112,5 +113,43 @@ test('La espuma distingue crestas y senos sobre una rejilla de paso variable sin
       const rim=i<n||i>=n*(n-1)||i%n===0||i%n===n-1
       assert.ok(Math.abs(read(xyz,i)-(rim?0:4*curvature))<.00001)
     }
+  }
+})
+
+test('Rizado · avance a sotavento con cualquier proa, sin salto al cambiar el viento',()=>{
+  const dt=1/60
+  for(const from of [0,45,90,135,180,225,270,315]){
+    const a=from*Math.PI/180
+    const s={...start(),time:18_000,heading:from+76,chopFrom:from,rippleX:540,rippleZ:2240}
+    const c={...defaults(),from}
+    for(let i=0;i<60;i++)step(s,c,dt)
+    assert.ok(Math.abs(s.rippleX-540+.46*Math.sin(a))<1e-9)
+    assert.ok(Math.abs(s.rippleZ-2240-.46*Math.cos(a))<1e-9)
+    const {rippleX:x,rippleZ:z}=s
+    step(s,{...c,from:from+173},dt)
+    const length=Math.hypot(s.rippleX-x,s.rippleZ-z)
+    assert.ok(length>0&&length<.008)
+    assert.ok((s.rippleX-x)*(-Math.sin(a))+(s.rippleZ-z)*Math.cos(a)>.999*length)
+  }
+})
+
+test('Rizado · UV continuas al recentrar la malla cerca de Vigo, Rande y Rodas',()=>{
+  const normal=new T.Texture(),detail=new T.Texture()
+  const phase=(x,z,cx,cz)=>{
+    ripplePhase(normal,detail,cx,cz,18463.79,-6557.5)
+    return [(x-cx)/14+normal.offset.x,(cz-z)/14+normal.offset.y,
+      (x-cx)/facetSpan.x+detail.offset.x,(cz-z)/facetSpan.z+detail.offset.y]
+  }
+  for(const [x,z] of [[274.28,124.12],[4953.239,-5000.193],[-14960.1,2345.79]]){
+    const before=phase(x,z,x-.24,z+.1)
+    const after=phase(x,z,x+.26,z-.4)
+    for(let i=0;i<4;i++){
+      const d=after[i]-before[i]
+      assert.ok(Math.abs(d-Math.round(d))<1e-10)
+    }
+  }
+  for(const map of [normal,detail]){
+    assert.ok(Math.abs(map.offset.x)<1&&Math.abs(map.offset.y)<1)
+    map.dispose()
   }
 })

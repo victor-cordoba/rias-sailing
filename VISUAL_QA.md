@@ -300,3 +300,7 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 ### O Berbés · geometría en revisión
 
 [Antes, después y coordenadas](docs/revisiones/berbes/). Se repasó la explanada desde el canal y se retiraron viviendas generadas sobre las cubiertas industriales. En la vista frontal de la lonja se aprecia la franja de acceso. En Trasatlánticos hay piedra y escala entre defensas en los extremos. Repetir en navegador a ±30° de esos cuatro encuadres y en pleamar. Verificar las jambas, sombras y separación de los tejados con prismáticos. Falta cotejo de las fachadas con fotografía a ras del agua.
+
+### Cine y dirección del oleaje
+
+[Comparación de las tres embarcaciones y de la vista vertical](docs/revisiones/reflejos/). Al virar, el rizado debe seguir el viento y conservar su fase al cruzar el norte, al pausar, al navegar a ritmo acelerado y al recentrar la malla. En Cine comprobar la imagen reflejada a la altura del agua, con ola fuerte y cielo de tarde o niebla. La contribución difusa usa el tono del cielo activo. Se necesitan imágenes reales WebGL 2 y WebGPU, coste de la cadena de mipmaps y repetición en iPhone al rotar entre ambas bandas.

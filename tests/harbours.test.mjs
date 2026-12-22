@@ -8,7 +8,7 @@ import {starts} from '../src/navigation.ts'
 
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
 const data=await read('harbours')
-const {base,patches,height}=await coastField(await read('vigo'),data)
+const {base,patches,height,peak}=await coastField(await read('vigo'),data)
 
 test('La costa local coincide con los recortes del MDT05 revisados',()=>{
   assert.equal(createHash('sha256').update(data).digest('hex'),'1def49ead584f9c13c2d1778a5546ecc1904201349ce13b02545038f60d3a38a')
@@ -322,4 +322,34 @@ test('Cubierta industrial · cumbrera continua y faldones con normales salientes
   material.map.dispose()
   geometry.dispose()
   material.dispose()
+})
+
+test('Ría · la consulta por tesela conserva los límites, las uniones y el exterior',()=>{
+  const verify=(x,z)=>{
+    const source=patches.find(grid=>grid.contains(x,z))??base
+    const h=base.contains(x,z)?Math.max(0,source.sample(x,z)):NaN
+    assert.equal(height(x,z),h)
+    assert.ok(!Number.isFinite(h)||h<=peak)
+  }
+  for(const p of [base,...patches]){
+    for(const x of [p.x0,p.east])for(const z of [p.z0,p.south])
+      for(const a of [-.01,0,.01])for(const b of [-.01,0,.01])verify(x+a,z+b)
+    for(let u=.1;u<p.width-1;u+=11.3)for(let v=.3;v<p.rows-1;v+=13.2)
+      verify(p.x0+u*p.step,p.z0+v*p.step)
+  }
+  for(let x=base.x0;x<=base.east;x+=4096)
+    for(let z=base.z0;z<=base.south;z+=4096)verify(x,z)
+})
+
+test('La cota máxima reduce lecturas sin variar el perfil, las distancias ni el color urbano',()=>{
+  const city=[{x:161,z:220,radius:17,top:18,color:0xccaa99}]
+  let reference=0,optimised=0
+  const full=coastLight((x,z)=>{reference++;return height(x,z)},city)
+  const indexed=coastLight((x,z)=>{optimised++;return height(x,z)},city,peak)
+  for(const [x,z] of [[274,124],[-4660,-1420],[4953,-5000]])for(const tide of [0,1.2]){
+    full.update(x,z,tide)
+    indexed.update(x,z,tide)
+    for(const key of ['top','range','tints'])assert.deepEqual(indexed[key],full[key])
+  }
+  assert.ok(optimised>0&&optimised<reference)
 })

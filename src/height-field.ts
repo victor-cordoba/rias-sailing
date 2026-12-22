@@ -17,13 +17,14 @@ async function decode(encoded:string) {
     throw new Error('Tesela VIG1 inválida')
   }
   const land = new Float32Array(count)
-  let y = 0
+  let y = 0,peak=0
   for (let i = 0; i < count; i++) {
     if (i % width === 0) y = 0
     const v = view.getUint8(20+i) | (view.getUint8(20+count+i) << 8)
     y += (v >>> 1) ^ -(v & 1)
     if(y<0||y>2000)throw Error('Cota VIG1 fuera de rango')
     land[i] = y
+    if(y>peak)peak=y
   }
   const surface=land.slice()
   // A skirt closes each coastal triangle below the water. It is never a sounding.
@@ -40,7 +41,7 @@ async function decode(encoded:string) {
     return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
       : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
   }
-  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample}
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak}
 }
 
 export type Grid=Awaited<ReturnType<typeof decode>>
@@ -48,16 +49,21 @@ export type Grid=Awaited<ReturnType<typeof decode>>
 export async function coastField(encoded:string,detail:string){
   const [base,...patches]=await Promise.all([encoded,...detail.trim().split(/\s+/)].map(decode))
   if(base.step!==32)throw Error('Paso de la ría inválido')
-  const occupied=new Set<string>()
+  // Every fine grid is wholly contained in one 4096 m tile. Index
+  // once when validating, including samples on the south/east boundary.
+  const stride=1+Math.floor((base.east-base.x0)/4096)
+  const index=new Array<Grid|undefined>(stride*(1+Math.floor((base.south-base.z0)/4096)))
+  let peak=base.peak
   for(const p of patches){
     const col=Math.floor((p.x0-base.x0)/4096),row=Math.floor((p.z0-base.z0)/4096)
     const west=base.x0+4096*col,north=base.z0+4096*row
-    const key=col+','+row
+    const key=col+stride*row
     if(p.step!==8||!base.contains(p.x0,p.z0)||!base.contains(p.east,p.south)||
       p.x0<=west||p.east>=west+4096||p.z0<=north||p.south>=north+4096||
-      [p.x0,p.z0,p.east,p.south].some(n=>n%base.step)||occupied.has(key))
+      [p.x0,p.z0,p.east,p.south].some(n=>n%base.step)||index[key])
       throw Error('Detalle de puerto fuera de su tesela')
-    occupied.add(key)
+    index[key]=p
+    peak=Math.max(peak,p.peak)
     // Match every signed edge vertex to the coarser triangle. Blend the
     // first two 32 m cells inside. No second surface under the patch.
     for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
@@ -84,8 +90,8 @@ export async function coastField(encoded:string,detail:string){
   }
   function height(x:number,z:number){
     if(!base.contains(x,z))return NaN
-    for(const p of patches)if(p.contains(x,z))return Math.max(0,p.sample(x,z))
-    return Math.max(0,base.sample(x,z))
+    const p=index[Math.floor((x-base.x0)/4096)+stride*Math.floor((z-base.z0)/4096)]
+    return Math.max(0,p?.contains(x,z)?p.sample(x,z):base.sample(x,z))
   }
-  return {base,patches,height}
+  return {base,patches,height,peak}
 }

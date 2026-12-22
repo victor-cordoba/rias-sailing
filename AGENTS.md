@@ -146,3 +146,5 @@ Al tocar los pantalanes o las posiciones de atraque, probar [las ocho rampas](te
 ### Frente pesquero de Vigo
 
 Mantén las [referencias PNOA de O Berbés](docs/revisiones/berbes/). Tras mover las naves o las grúas, ensaya la continuidad del canal de astilleros, el borde de la lonja con el ILCA y el paso del Oceanis en `scripts/geo/passage.mjs`. Desde Cangas se alcanzan con prismáticos los portones del astillero. Las balconadas del casco urbano deben permanecer ocultas a esa distancia.
+
+Al modificar la óptica del mar, conservar el avance de fase a paso fijo en [sim.ts](src/sim.ts), la continuidad de UV en [ocean.ts](src/ocean.ts) y la referencia de altura única. Comparar [estas vistas de Cine](docs/revisiones/reflejos/) con los encuadres del navegador, incluido el ILCA. El filtrado del reflejo pertenece a Cine. Equilibrada debe conservar una sola pasada.

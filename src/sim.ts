@@ -6,7 +6,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  boat,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,
+  boat,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
 })
@@ -122,6 +122,13 @@ export function step(s:State,c:Input,dt:number){
     const delta=signed(c.from-s.chopFrom)
     s.chopFrom=Math.abs(delta)<.001?wrap(c.from):wrap(s.chopFrom+ease(0,delta,dt,16))
   }
+  // Transport the two optical layers at the fixed physics rate. Rotating
+  // elapsed time by the latest wind angle would teleport the whole pattern.
+  // This phase speed is illustrative and does not move the hull or current.
+  const drift=dt*(.12+.34*Math.sqrt(Math.min(2.1,Math.max(0,s.chop))))
+  const bearing=s.chopFrom*rad
+  s.rippleX-=drift*Math.sin(bearing)
+  s.rippleZ+=drift*Math.cos(bearing)
   s.time+=dt
 }
 // Relative sheet load, not a calibrated force. A slack line carries no load.
