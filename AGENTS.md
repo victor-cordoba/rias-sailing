@@ -168,3 +168,7 @@ Conservar el acceso por el capitán y `?modo=regata`. Mantener las cuatro simula
 ### Illas de San Simón
 
 Mantener separadas la salida de la ensenada y la de las islas. La rejilla del [paso](src/simon-site.ts) interpola la superficie de 32 m. No etiquetarla como MDT05. Registrar el puente y el muelle antes de la carta y de la primera carga de los edificios. Mantener el paso cerrado en las tres alturas. Repetir las [vistas de control](docs/revisiones/san-simon/) y las [pruebas del puente](tests/simon.test.mjs) al modificar la costa o los obstáculos.
+
+### Terminal de vehículos de Bouzas
+
+[Pruebas del frente](tests/bouzas.test.mjs) y [encuadres](docs/revisiones/bouzas/). Conservar el casco, los noráis, las defensas y la planta de contacto en el mismo sistema local. En los largos y esprines solo se mueve el extremo que va a bordo. Probar el regreso al mismo nivel y verificar que en vertical cabe la silueta completa a 3×.

@@ -1,3 +1,4 @@
+import {carrier,bouzasPoint} from './bouzas-site.ts'
 import {crossing,sanSimon,sanAnton} from './simon-site.ts'
 import {lightPorta} from './porta.ts'
 import {parador} from './monterreal.ts'
@@ -54,7 +55,9 @@ export const landmarks=[
   {name:'Paseo de Cangas',...promenadePoint(22,8),y:15},
   {name:'Ponte de San Simón',x:crossing.x,z:crossing.z,y:3.7},
   {name:'San Simón · Lazareto',...sanSimon,y:10},
-  {name:'Illa de San Antón',...sanAnton,y:6.6}
+  {name:'Illa de San Antón',...sanAnton,y:6.6},
+  {name:'Portacoches de Bouzas',x:carrier.x,z:carrier.z,y:18.6},
+  {name:'Terminal de Bouzas',...bouzasPoint(257,12),y:8.4}
 ]
 export type Landmark=typeof landmarks[number]
 

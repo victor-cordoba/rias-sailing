@@ -234,3 +234,7 @@ Modelado paramétrico propio. [Braid](src/braid.ts) genera dos texturas de 128 �
 ## Illas de San Simón
 
 [Puente de tres arcos](src/simon-bridge.ts), [pabellones, jardines y muelle](src/simon.ts) creados con geometría propia y materiales compartidos con los puertos. Ubicación aproximada a partir de [PNOA y relieve ya documentados](GEODATA.md). La decoración y el volumen de los edificios son interpretaciones. Las [comparativas](docs/revisiones/san-simon/) incluyen color del mosaico derivado de PNOA, IGN y Xunta, CC BY 4.0. No se han añadido modelos de terceros.
+
+## Terminal de vehículos
+
+El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de ficción. El nombre, la pintura y los herrajes se construyen en código, sin fotografías de terceros ni marcas de operadores. La [escena portuaria](src/bouzas.ts) usa la huella aproximada del frente recogida en [GEODATA](GEODATA.md). La [lámina de trabajo](docs/revisiones/bouzas/huella.png) incluye el recorte de PNOA de IGN y Xunta de Galicia, CC BY 4.0, con retícula y borde de terreno superpuestos.

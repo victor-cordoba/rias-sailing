@@ -58,7 +58,9 @@ const views=new Map([
   ['paseo-cangas',['Cangas','Paseo de Cangas']],
   ['san-simon',['Illas de San Simón','Ponte de San Simón']],
   ['lazareto',['Illas de San Simón','San Simón · Lazareto']],
-  ['san-anton',['Illas de San Simón','Illa de San Antón']]
+  ['san-anton',['Illas de San Simón','Illa de San Antón']],
+  ['bouzas',['Bouzas · Terminal','Portacoches de Bouzas']],
+  ['terminal',['Bouzas · Terminal','Terminal de Bouzas']]
 ])
 export function openingView(key:string|null){
   const pair=key&&views.get(key)
