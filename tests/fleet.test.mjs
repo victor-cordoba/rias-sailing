@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {PerspectiveCamera} from 'three/webgpu'
 import {fleet,boatId,steeringSign,wheelDelta} from '../src/fleet.ts'
 import {start,defaults,step,signed,rad} from '../src/sim.ts'
-import {windDial,reciprocal,flowLabel} from '../src/wind-dial.ts'
+import {viewBearing,windDial,reciprocal,flowLabel} from '../src/wind-dial.ts'
 import {contact,nearbyObstacles} from '../src/navigation.ts'
 
 function run(id,input={},seconds=4){
@@ -56,6 +56,7 @@ test('La aguja sigue el norte, la panorámica, la inclinación y la escora de c�
   for(const bearing of [0,15,90,180,285,359])for(const pitch of [-.72,0,.93]){
     camera.rotation.set(pitch,-bearing*rad,0,'YXZ')
     camera.updateMatrixWorld()
+    assert.ok(Math.abs(signed(viewBearing(camera.matrixWorld.elements)-bearing))<1e-8)
     const theta=windDial(15,camera.matrixWorld.elements)
     assert.ok(Math.abs(signed(theta-(195-bearing)))<1e-8)
     camera.rotateZ(12*rad)

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {rates,changeRate,voyageClock,instruments} from '../src/dashboard.ts'
 import {start,defaults,knot,step} from '../src/sim.ts'
+import {roseScale} from '../src/compass.ts'
 import {flowLabel} from '../src/wind-dial.ts'
 
 test('Magnitudes independientes a la salida del Náutico',()=>{
@@ -34,4 +35,11 @@ test('Tiempo de travesía acumulado, límites de avance y reloj sin vueltas a me
   for(let i=0;i<128*60;i++)step(s,c,1/60)
   assert.equal(voyageClock(s.time),'00:02:08')
   assert.ok(instruments(s,c).speed<=8)
+})
+
+test('La rosa cubre 360° a intervalos de cinco grados',()=>{
+  const rose=roseScale()
+  assert.equal((rose.match(/<path /g)||[]).length,72)
+  for(const label of ['N','000','E','090','S','180','O','270','330'])assert.ok(rose.includes('>'+label+'</text>'))
+  assert.ok(rose.includes('rotate(15)'))
 })

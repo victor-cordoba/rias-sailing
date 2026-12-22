@@ -2,6 +2,7 @@ import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import './dashboard.css'
+import {compassRose} from './compass'
 import {changeRate,dashboard} from './dashboard'
 import {reciprocal,flowLabel} from './wind-dial'
 import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
@@ -50,10 +51,11 @@ async function launch(){
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
   const instruments=dashboard(windInView)
+  const rose=compassRose()
   function schoolMenu(open:boolean){
     school.hidden=!open
     skipper.setAttribute('aria-expanded',String(open))
-    if(open)settings.open=false
+    if(open){settings.open=false;rose.show(false)}
   }
   skipper.onclick=()=>schoolMenu(school.hidden)
   const routes=get('routes'),tours=get('tours')
@@ -89,6 +91,7 @@ async function launch(){
     if(settings.open)return
     e.preventDefault()
     schoolMenu(false)
+    rose.show(false)
     settings.open=true
     showPage('departure')
   }
@@ -150,6 +153,7 @@ async function launch(){
   window.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return
     if(settings.open){settings.open=false;settings.querySelector('summary')!.focus();return}
+    if(!get('rose').hidden){rose.show(false);get('course').focus();return}
     if(!school.hidden){schoolMenu(false);skipper.focus();return}
     if(scenic)showLandscape(false)
     else magnify(false)
@@ -371,6 +375,7 @@ async function launch(){
   }
   function reset(mode:'buoy'|'tack'|'ria',guided?:Tour){
     schoolMenu(false)
+    rose.show(false)
     cruise=mode==='ria'
     guide=undefined
     clearArrival()
@@ -538,6 +543,7 @@ async function launch(){
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp)
     // Follow the rendered camera on every frame, even when paused.
     instruments(s,c,!!guide,paused)
+    rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]
       obstruction.hidden=!behindLand({x:s.x,z:s.z,y:eyeHeight()},target,land)

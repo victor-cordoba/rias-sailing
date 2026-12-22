@@ -18,3 +18,11 @@ Al norte, la mancha blanca proyectada desde el tejado desaparece detrás del mur
 | ![Crucero con dos ruedas](crucero.jpg) | ![Orza y caña con prolongador](ligera.jpg) |
 
 Las vistas directas abren en pausa. Arrastra para orbitar y toca **Mandos** para volver a navegar. Las recreaciones originales distinguen el doble puesto de gobierno y los pasamanos del crucero frente a la bañera abierta y la escota de la vela ligera. Queda contrastar herrajes, escalas y tensión del aparejo con fotos laterales y de cubierta. Las prestaciones de juego siguen pendientes de calibración. Ver [dimensiones y derechos](../../../ASSETS.md).
+
+## Ajustes e instrumentos
+
+La [revisión del cuadro digital](https://github.com/victor-cordoba/rias-sailing/actions/runs/50997950151/job/157444138604) en `e3eccf2` incluye estas dos capturas previas a la ampliación de la brújula. La pantalla estrecha mantiene la zona de salida encima de los seis paseos plegados. En la vista de tableta el primer conjunto indica velocidad y rumbo. Las flechas ámbar y azul del segundo conjunto giran con la cámara al mirar desde la aleta.
+
+| Salida en móvil | Giro con la simulación en pausa |
+| --- | --- |
+| ![Ajustes en 390 × 844](ajustes.jpg) | ![Instrumentos en 1194 × 834](instrumentos.jpg) |

@@ -19,7 +19,16 @@
   display:block;margin-bottom:4px;color:#ddebee
 }
 #log-speed{color:#9affd9}
-#course{color:#fff}
+#course{
+  font:inherit;line-height:1;color:#fff;text-align:left;min-height:44px;
+  background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
+  border-block:none;border-right:none;border-radius:0 15px 15px 0
+}
+#course[aria-expanded=true]{background:#70ecd52b}
+#instruments #course .dial{background:#092535;border-color:#aac6ce}
+#course .dial svg{display:block}
+#course strong::after{content:'';display:inline-block;width:4px;height:4px;border-right:1px solid;border-bottom:1px solid;transform:translateY(-2px) rotate(45deg);margin-left:4px;color:#99dccf}
+#course[aria-expanded=true] strong::after{transform:rotate(225deg)}
 .flow>div:last-child{min-width:calc(var(--num) * 1.598 + 1.5em)}
 #wind-indicator{color:#ffce78}
 #apparent-indicator{color:#96ddff}
@@ -86,4 +95,28 @@
 }
 @media(max-width:570px) and (max-height:520px){
   #playback{bottom:calc(100% + 5px)}
+}
+
+/* Replace the map temporarily. The surrounding canvas still allows looking
+   around. The entire rose is a touch target for returning to the map. */
+body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-tools){display:none}
+#rose{
+  --size:212px;position:fixed;top:var(--card-y);right:var(--right);padding:6px 6px 11px;
+  background:#0b2936f5;color:#fff;border-radius:24px;border:1px solid #ffffff47;
+  font-variant-numeric:tabular-nums;line-height:1.3;text-align:center;
+}
+#rose svg{display:block;width:var(--size);height:var(--size);margin:auto}
+#rose .readings{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 10px;white-space:nowrap;font-size:13px}
+#rose .readings span:nth-child(2){color:#7df4de}
+#axis-label{grid-column:1/-1;color:#ffca6d;font-size:13px}
+@media(max-width:740px){
+  #rose{--size:min(190px,47vw);padding:4px 5px 9px}
+  #rose .readings,#axis-label{font-size:12px}
+  body:has(#rose:not([hidden])) #lesson{max-width:calc(100vw - 226px)}
+}
+@media(max-height:610px) and (min-width:630px){
+  #rose:not([hidden]){--size:min(202px,calc(100dvh - var(--card-y) - var(--base) - 130px));display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px}
+  #rose .readings{display:flex;flex-direction:column;align-items:flex-start;font-size:13px;gap:8px}
+  #rose .readings span:nth-child(2){border-bottom:1px solid #fff3;padding-bottom:6px}
+  #axis-label{font-size:12px;text-align:left;max-width:92px;white-space:normal}
 }

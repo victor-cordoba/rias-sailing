@@ -1,4 +1,4 @@
-import {windDial} from './wind-dial'
+import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
 import {rodeira} from './rodeira'
 import {marketLight} from './market-light'
@@ -373,7 +373,7 @@ export async function makeScene(){
     // Sample before Three's next animation tick can clear the counters.
     triangles=renderer.info.render.triangles
     calls=renderer.info.render.drawCalls
-    return (angle/rad%360+360)%360
+    return viewBearing(camera.matrixWorld.elements)
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'

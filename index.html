@@ -11,16 +11,18 @@
 <div id="instruments" role="group" aria-label="Instrumentos">
   <div id="hud">
     <div id="log-speed"><strong>Barco</strong><div class="value"><b class="digits"></b>kn</div></div>
-    <div id="course">
-      <div class="dial" aria-hidden="true">
+    <button id="course" type="button" aria-controls="rose" aria-expanded="false" title="Ampliar brújula" aria-label="Ampliar brújula">
+      <span class="dial" aria-hidden="true">
         <svg viewBox="-20 -20 40 40">
-          <text x="0" y="-10" text-anchor="middle" font-size="9" font-weight="750" fill="#ff9980">N</text>
-          <path d="M-16 0h3M16 0h-3M0 16v-3" stroke="white" stroke-width="1.5"/>
+          <g text-anchor="middle" font-size="8" font-weight="750" fill="#fff">
+            <text y="-11" fill="#ff9980">N</text><text x="14" y="3">E</text>
+            <text y="17">S</text><text x="-14" y="3">O</text>
+          </g>
           <g id="compass"><path fill="currentColor" d="M0-11 5 4 0 1-5 4Z"/><path fill="#829da5" d="M-3 4 0 10 3 4 0 2Z"/></g>
         </svg>
-      </div>
-      <div><strong>Rumbo</strong><div class="value"><b class="digits"></b>°</div></div>
-    </div>
+      </span>
+      <span><strong>Rumbo</strong><span class="value"><b class="digits"></b>°</span></span>
+    </button>
   </div>
   <div id="air">
     <div id="wind-indicator" class="flow">
@@ -120,7 +122,36 @@
 <p>El juego usa costa aproximada, viento y tráfico simulados. Sin validez náutica.</p>
 <p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></div></div>
 </div>
-</div></details></header>
+</div></details>
+<button type="button" id="rose" aria-label="Cerrar brújula" aria-describedby="directions" hidden>
+  <svg viewBox="-110 -110 220 220" aria-hidden="true">
+    <circle r="105" fill="#081e2a" stroke="#7ba3b6" stroke-width=".65"/>
+    <circle r="65" fill="#0f303e" stroke="#fff" stroke-opacity=".22" stroke-width=".65"/>
+    <path d="M-64 0h128M0-64V64" stroke="white" stroke-opacity=".24" stroke-dasharray="2 3"/>
+    <g id="graduations"></g>
+    <g id="sight-sector">
+      <path d="M0 0 -18-60A63 63 0 0 1 18-60Z" fill="#69eccc" fill-opacity=".25"/>
+      <path d="M0-63V0" stroke="#7df4de" stroke-dasharray="4 3" stroke-width="2"/>
+      <path d="M-6-68H6L0-59Z" fill="#7df4de"/>
+    </g>
+    <g id="wind-axis" stroke="#ffca6d">
+      <path d="M0 57V-51" stroke-width="2" stroke-dasharray="5 3"/>
+      <circle cy="58" r="4" stroke-width="2" fill="#0d3042"/>
+      <path d="M0-64 5-48 0-51-5-48Z" fill="#ffca6d"/>
+    </g>
+    <g id="bow" stroke="#102330" stroke-width="1.25">
+      <path d="M0-39Q10-29 9 17L7 25H-7L-9 17Q-10-29 0-39Z" fill="#fbfcfc"/>
+      <path d="M-5-9 0-25 5-9M-4 5V18H4V5" fill="#36515a"/>
+    </g>
+    <circle r="3.3" fill="#122e38"/>
+  </svg>
+  <span id="directions" class="readings">
+    <span>Proa <b id="bow-label"></b></span>
+    <span>Vista <b id="sight-label"></b></span>
+    <span id="axis-label"></span>
+  </span>
+</button>
+</header>
 <nav id="school" aria-label="Modos y escuela" hidden>
 <button id="ria" aria-pressed="true">Ría · Navegación libre</button>
 <button id="buoy" aria-pressed="false">A la boya</button>
