@@ -44,6 +44,11 @@ export const terraces=rows.map(([u,v,endU,endV,depth,floors])=>{
   return {...vigoPoint(u,v),angle:Math.atan2(-z,x),width:Math.hypot(x,z),depth,floors}
 })
 
+// Aim halfway along the first tall elevation, above the quay trees.
+const tower=terraces[4]
+export const avenues={x:tower.x+tower.width*.5*Math.cos(tower.angle),
+  z:tower.z-tower.width*.5*Math.sin(tower.angle),y:23}
+
 // The slender dispersal pattern on the hills stays unchanged. The mask is
 // local to the new blocks and the tree-lined gap behind the first two rows.
 export function inOldWaterfront(x:number,z:number){
@@ -55,7 +60,7 @@ export function inOldWaterfront(x:number,z:number){
 
 type Surface='facade'|'balcony'|'gallery'|'house'|'box'|'pane'|'hip'|'tree'
 type Site={
-  put:(tint:number,x:number,y:number,z:number,w:number,h:number,d:number,kind?:Surface)=>void
+  put:(tint:number,x:number,y:number,z:number,w:number,h:number,d:number,kind?:Surface,storeys?:number)=>void
   at:(x:number,z:number)=>{x:number,z:number}
 }
 
@@ -85,12 +90,9 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
       }
       put(soffit,x,shop-.18,.12,w+.06,.34,2.26,'balcony')
       put(trim,x,shop,.12,w,.28,2.44,'balcony')
-      // A split elevation keeps the upper floors of high buildings to
-      // scale rather than stretching the gallery texture across the lot.
-      const tiers=tall?2:1
-      for(let t=0;t<tiers;t++){
-        put(tone,x,shop+h*(t+.5)/tiers,d/2,w,h/tiers,d,f<5?'house':enclosed?'gallery':'facade')
-      }
+      // The street level is separate. One window row for each upper floor,
+      // including odd numbers of storeys in the towers.
+      put(tone,x,shop+h/2,d/2,w,h,d,f<5?'house':enclosed?'gallery':'facade',f-1)
       put(soffit,x,eaves-.29,d/2,w+.26,.38,d+.72)
       put(trim,x,eaves,d/2,w+.48,.36,d+1.12)
       if(!tall&&i!==1&&i!==2&&id%9!==3){
@@ -107,11 +109,22 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
         for(const dir of [-1,1]){
           const end=x+dir*w*.318
           put(0x365059,end,shop+h*.5,-.29,w*.245,h-.27,.9,'pane')
+          // Three lights per recessed stack. Unequal curtains sit behind
+          // the parapets, so the glazing still reads through the corners.
+          for(const rib of [-1,1]){
+            put(0x969e99,end+rib*w*.245/6,shop+h/2,-.79,.117,h-.18,.146,'balcony')
+          }
           for(let j=1;j<f-1;j++){
             const y=shop+j*3.19
+            if((j*3+dir+1)%5<2){
+              const left=(j%3)-1
+              put(j%2?0x9f9d91:0x909895,end+left*w*.245/3,y+2.47,-.764,w*.245/3-.14,1.16,.045,'balcony')
+            }
             put(soffit,end,y,-1.14,w*.26,.24,1.26,'balcony')
             put(trim,end,y+.09,-1.68,w*.26,.25,.23,'balcony')
             put(0x718084,end,y+.61,-1.72,w*.26,.91,.116,'balcony')
+            put(0xedeae1,end,y+1.1,-1.73,w*.26,.067,.15,'balcony')
+            for(const side of [-1,1])put(0x566164,end+side*w*.128,y+.61,-1.24,.1,.91,.95,'balcony')
           }
           put(granite,end,eaves+.29,-.59,w*.26,.56,2.64)
         }
@@ -121,6 +134,26 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
         for(let n=0;n<=divisions;n++){
           const u=x+(w-.52)*(n/divisions-.5)
           put(granite,u,shop+h/2,-.25,.49,h,.66,'balcony')
+        }
+      }
+      // Short returns and valances on the first two seaward rows.
+      // Keep all extra pieces in the existing near-detail sector.
+      if((i<6||i>=13&&i<17)&&!tall){
+        const blind=[0x44695f,0x987561,0xb6a781,0x4d6675][id%4]
+        if(id%3!==2){
+          const u=x+(id%2?-1:1)*w*.14
+          put(blind,u,shop-.72,-.63,w*.6,.163,2.07,'balcony')
+          put(blind,u,shop-.891,-1.645,w*.6,.29,.085,'balcony')
+        }
+        if(enclosed){
+          const edge=x+(id%2?-1:1)*w*.328
+          put(0x6a6861,edge,shop+h*.5,-.51,w*.224,h-.08,.84,'balcony')
+          for(let j=0;j<f-1;j++){
+            const y=shop+j*3.19
+            put(j%4===id%4?0xa6a296:0x51646b,edge,y+1.64,-.96,w*.209,2.71,.09,'balcony')
+            put(0xdedbd0,edge,y+1.64,-1.025,.122,2.75,.115,'balcony')
+            put(0xdedbd0,edge,y+.46,-1.03,w*.22,.19,.12,'balcony')
+          }
         }
       }
       if(!court&&!enclosed)continue

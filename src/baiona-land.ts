@@ -13,7 +13,7 @@ export const baionaWoods=[monteferro,bounds(674,1780,719,1850),bounds(719,1815,7
 type Ground=(x:number,z:number)=>number
 type Kind='house'|'hip'|'ashlar'|'balcony'|'tree'|'rock'
 type Area=(x:number,z:number,angle:number)=>{
-  put:(colour:number,u:number,y:number,v:number,w:number,h:number,d:number,kind?:Kind)=>void
+  put:(colour:number,u:number,y:number,v:number,w:number,h:number,d:number,kind?:Kind,storeys?:number)=>void
 }
 
 // Cosmetic only. The outer envelope of the chipped granite and the crowns
@@ -81,7 +81,7 @@ export function buildBaionaLand(area:Area,height:Ground){
       const {put}=area(x,z,angle)
       const sill=high+(front?2.89:.48),eaves=sill+7.3+2.7*rnd()
       put(0xd6cbbb,0,(sill+low-1)/2,0,w,sill-low+1,d,'ashlar')
-      put(pick(walls),0,(sill+eaves)/2,0,w,eaves-sill,d,'house')
+      put(pick(walls),0,(sill+eaves)/2,0,w,eaves-sill,d,'house',3)
       put(pick(tiles),0,eaves,0,w+.63,1.47+1.21*rnd(),d+.8,'hip')
       if(rnd()<.68)put(0xe5decb,w*.26,eaves+1.16,1,1.17,3.13,.96,'balcony')
       if(!front)continue

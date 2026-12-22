@@ -70,7 +70,7 @@ try{
   })
   assert.equal(device,gpu?'WebGPU':'WebGL 2')
   const studies=[['barco'],['costado',1.5,'ilca',-33],['costado',3,'ilca',33],['costado',1.5,'oceanis',23],
-    ['vigo'],['lonja'],['guixar'],['monteferro'],['pinta'],['baiona'],
+    ['vigo'],['avenidas'],['lonja'],['paseo-cangas'],['guixar'],['monteferro'],['pinta'],['baiona'],
     ['demora'],['demora',3],['popa',1.5,'j80',-18],['popa',3,'j80',-18]]
   for(const params of studies){
     if(process.argv.length>2&&!process.argv.slice(2).includes(params[0]))continue

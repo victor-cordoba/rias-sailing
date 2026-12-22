@@ -73,21 +73,36 @@ test('Baiona · granito, copas y fachadas quedan en seco a +1,20 m y detrás del
 
 test('Puerto · carga diferida al sur sin alterar colisiones ni dibujos en Vigo',()=>{
   const scene=new Scene()
-  globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})}
-  let harbour
-  try{harbour=buildPort(scene,height)}finally{delete globalThis.document}
+  const harbour=buildPort(scene,height)
   const meshes=()=>{
     const list=[]
     scene.traverse(m=>{if(m.isInstancedMesh)list.push(m)})
     return list
   }
   const initial=new Set(meshes()),contacts=structuredClone(portObstacles)
+  const originals=[...initial].filter(m=>m.geometry.hasAttribute('frontage'))
+  assert.equal(originals.length,9)
+  assert.equal(new Set(originals.map(m=>m.material)).size,3)
+  const layouts=originals.map(m=>{
+    const grid=m.geometry.getAttribute('frontage')
+    assert.ok(grid.isInstancedBufferAttribute&&grid.itemSize===4&&grid.count===m.count)
+    return grid.array.slice()
+  })
   harbour.update(150,-60,true)
   assert.equal(meshes().length,initial.size)
   harbour.update(-9524,13634,true,1.2)
   const added=meshes().filter(m=>!initial.has(m))
   assert.ok(added.length>0&&added.length<=14)
-  assert.ok(added.some(m=>m.visible&&m.name==='Puerto · house'))
+  const houses=added.filter(m=>m.name==='Puerto · house')
+  assert.ok(houses.some(m=>m.visible))
+  for(const m of houses){
+    const grid=m.geometry.getAttribute('frontage')
+    assert.equal(grid.count,m.count)
+    for(let i=0;i<m.count;i++)assert.equal(grid.getY(i),3)
+    assert.ok(originals.every(old=>old.geometry!==m.geometry))
+    assert.ok(originals.some(old=>old.material===m.material))
+  }
+  originals.forEach((m,i)=>assert.deepEqual(m.geometry.getAttribute('frontage').array,layouts[i]))
   assert.ok(added.every(m=>m.position.y===0))
   assert.ok(added.reduce((sum,m)=>sum+m.count*(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0)<65000)
   harbour.update(150,-60,true)
