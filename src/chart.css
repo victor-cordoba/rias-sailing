@@ -84,6 +84,11 @@ body.glass::before {
   #chart-tools button {font-size:12px;padding:6px 9px}
   body.glass #game-chart:not(.expanded) #optics {top:55%}
 }
+/* Leave the waterline clear of the selector between the two hand controls. */
+@media (min-width:690px) and (min-height:340px) and (max-height:520px) {
+  body.glass #game-chart:not(.expanded) #optics {top:62%}
+  #landmark {max-width:min(268px,calc(46vw - 144px))}
+}
 @media (max-width:735px) and (min-height:521px) {
   #chart-tools {bottom:var(--chart-bottom)}
 }

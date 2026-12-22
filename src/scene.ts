@@ -87,13 +87,15 @@ export async function makeScene(){
       : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
   }
   const sea=mesh(scene,water,0xffffff)
-  const ripples=rippleTexture()
+  const {ripples,detail:facets}=rippleTexture()
+  sea.material.map=facets
+  sea.material.color.setScalar(255/191)
   sea.material.normalMap=ripples
   for(let i=0;i<pos.count;i++)water.attributes.uv.setXY(i,pos.getX(i)/14,-pos.getZ(i)/14)
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)
   sea.material.vertexColors=true
-  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x1c756f),martino=new T.Color(0x299b95)
+  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x156471),martino=new T.Color(0x299b95)
   const wake=makeWake(scene)
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
@@ -234,6 +236,9 @@ export async function makeScene(){
     sea.material.normalScale.setScalar(.25+.31*breeze)
     sea.material.roughness=.195+.045*breeze
     ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)
+    // Slightly different phase speeds keep the specular peaks moving
+    // across the longer ripples. Both layers stay anchored to the world.
+    facets.offset.set((cx-.24*s.time)/27,(-cz+.61*s.time)/33)
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop,footprint[i]))
     pos.needsUpdate=true;water.computeVertexNormals()
     wake(s,cx,cz,surfaceY,level)

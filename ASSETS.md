@@ -94,3 +94,7 @@ En el paseo del Náutico y A Laxe se sustituyen las esferas por tres planos cruz
 ### 0.7.1 · Paños, agua y balizamiento
 
 Dos texturas originales de 512 × 1024 en [sailcloth.ts](src/sailcloth.ts), con bandas de calado, refuerzos y paños. Sustituyen los segmentos de cilindro de las tres bandas por vela. [shapeCloth](src/cloth-shape.ts) ajusta las cuerdas de cada fila con el grátil fijo. La iluminación del agua usa dos triángulos con los tres puños transformados. Sin trazado de rayos sobre la escena completa. Los flotadores son una sola malla instanciada de esferas generadas, sin incluir píxeles de la fotografía.
+
+### 0.7.2 · Escollera
+
+La [fotografía del puerto de Cangas](https://commons.wikimedia.org/?curid=19257617) orienta el contraste de la base oscura, el pretil y la barandilla. Solo se consulta en origen. Las rocas reutilizan la geometría instanciada. El mapa de luz de 256 × 256 en RGBA lineal se genera junto a las normales, con sus propios niveles de mipmap. No hay descargas adicionales.

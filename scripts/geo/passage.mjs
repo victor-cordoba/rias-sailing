@@ -7,6 +7,7 @@ import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
 import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
+import {alongDike,dikeCangas} from '../../src/cangas.ts'
 import {apronPoint} from '../../src/domaio.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
@@ -137,6 +138,19 @@ const nearHead={...start(),x:399.6,z:176,heading:270}
 assert.equal(contact(nearHead,height,[]),'')
 assert.equal(contact(nearHead,height,portObstacles),'Colisión')
 console.log('Náutico ·',wallChecks,'muestras protegidas y',entryChecks,'posiciones del casco en ambos sentidos')
+let outerChecks=0
+for(const [i,leg] of dikeCangas.entries()){
+  // The southern arm is attached to the shore for its first 53 m.
+  for(let u=i?2:66;u<leg.length-2;u+=.5){
+    const p=alongDike(i,u,5)
+    assert.equal(height(p.x,p.z),0,'Relieve cubre la escollera '+JSON.stringify(p))
+    assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<o.radius+1.35))
+    const sea=alongDike(i,u,16)
+    assert.equal(contact({...start(),...sea,heading:0},height,portObstacles),'','Paso por fuera de Cangas '+u)
+    outerChecks++
+  }
+}
+console.log('Cangas ·',outerChecks,'secciones de escollera y paso exterior')
 const cove=starts.find(p=>p.name==='Nosa Señora · Cala')
 assert.equal(contact({...start(),...cove},height,portObstacles),'')
 for(let i=0;i<=40;i++){

@@ -1,3 +1,4 @@
+import {alongDike,cangasHead} from './cangas.ts'
 import {innerArm,promenade} from './harbour-arms.ts'
 import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
@@ -13,7 +14,7 @@ export const landmarks=[
   {name:'Estación Marítima',x:-45,z:312,y:13},
   {name:'A Laxe',x:45,z:446,y:18},
   {name:'Guixar',x:1450,z:-350,y:25},
-  {name:'Dique de Cangas',x:-4596,z:-1609,y:5},
+  {name:'Dique de Cangas',...alongDike(0,177,4),y:2.6},
   {name:'Lonja de Cangas',x:-4780,z:-1408,y:9},
   {name:'Rodeira',x:-3770,z:-2065,y:2},
   {name:'Puente de Rande',x:rande.x,z:rande.z,y:49},
@@ -37,7 +38,8 @@ export const landmarks=[
   {name:'Paseo del Náutico',...promenade.centre,y:3.3},
   {name:'Pilono norte de Rande',...pylon(-1),y:56},
   {name:'Pilono sur de Rande',...pylon(1),y:56},
-  {name:'Boyas de baño · Rodas',...swimCentre,y:.42}
+  {name:'Boyas de baño · Rodas',...swimCentre,y:.42},
+  {name:'Morro de Cangas',...cangasHead,y:6}
 ]
 export type Landmark=typeof landmarks[number]
 

@@ -32,4 +32,6 @@ La fuente de verdad para producción es [version.json](https://sailing.victorcor
 
 - **Rande en ambos sentidos**. [PR #19](https://github.com/victor-cordoba/rias-sailing/pull/19) · Enlaces Vigo → San Simón y Rodas → Vigo, pilonos y Domaio, copas recortadas en el paseo. [Pruebas de navegación y capturas](docs/revisiones/0.7.0/README.md) · [Hostinger 0.7.0](https://github.com/victor-cordoba/rias-sailing/actions/runs/50946831702) `bca7a3a` · `0ceaad5e1abd`. Base recuperable `883f4d5`.
 
-- **Mar y paños en Rodas**. [PR #20](https://github.com/victor-cordoba/rias-sailing/pull/20) · Mar de viento, torsión de velas, sombreado y boyas de baño simuladas. Pruebas y publicación en el parte de la PR. Base recuperable `bca7a3a`.
+- **Mar y paños en Rodas**. [PR #20](https://github.com/victor-cordoba/rias-sailing/pull/20) · Mar de viento, torsión de velas, sombreado y boyas de baño simuladas. [94 pruebas de Node, 6 de Python y capturas](docs/revisiones/0.7.1/README.md) · [Hostinger 0.7.1](https://github.com/victor-cordoba/rias-sailing/actions/runs/50949209006) `fa1d5db` · `3c1c4aab26e3`. Base recuperable `bca7a3a`.
+
+- **Escollera de Cangas**. [PR #21](https://github.com/victor-cordoba/rias-sailing/pull/21) · Ajuste del resalte del terreno, vista del morro y segunda escala de microdetalle óptico. Pruebas y publicación en el parte de la PR. Base recuperable `fa1d5db`.
