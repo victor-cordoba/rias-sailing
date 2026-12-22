@@ -2,6 +2,7 @@ import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import './dashboard.css'
+import {sequence} from './express'
 import {compassRose} from './compass'
 import {changeRate,dashboard} from './dashboard'
 import {bearingLabel,flowLabel} from './wind-dial'
@@ -47,7 +48,7 @@ import {makeScene} from './scene'
 import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {renderer,draw,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const updateChart=installChart(land,obstacles,photos)
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
@@ -513,6 +514,31 @@ async function launch(){
     }else showBoat(true)
     showLandscape(true)
   }
+  // The main simulation stays paused in memory. Only the event scene renders.
+  let arcade:((dt:number)=>void)|undefined,opening=false
+  const secret=sequence()
+  document.addEventListener('click',async e=>{
+    if(arcade||opening)return
+    const node=e.target as Node
+    const key=skipper.contains(node)?'c':get('course').contains(node)?'b':'-'
+    if(!secret(key,paused,performance.now()))return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    schoolMenu(false);rose.show(false)
+    opening=true
+    try{
+      const {expressGame}=await import('./express-game')
+      if(!paused)return
+      arcade=expressGame(renderer,()=>{
+        arcade=undefined
+        document.body.classList.remove('express')
+        skipper.focus({preventScroll:true})
+        previous=sampleStart=performance.now()
+        frames=0
+      })
+      document.body.classList.add('express')
+    }finally{opening=false}
+  },true)
   let sampleStart=performance.now(),frames=0
   function frame(now:number){
     frames++
@@ -524,6 +550,12 @@ async function launch(){
     }
     const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now
     if(document.hidden){requestAnimationFrame(frame);return}
+    if(arcade){
+      audio.update(0,true,0,0,0)
+      arcade(dt)
+      requestAnimationFrame(frame)
+      return
+    }
     if(!paused&&!incident)elapsed+=dt*rate
     while(elapsed>=1/60){
       const x=s.x,z=s.z

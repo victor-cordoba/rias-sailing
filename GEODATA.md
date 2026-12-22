@@ -251,3 +251,5 @@ En la [tesela 4-3](public/geodata/4-3.webp) del PNOA, la carretera sigue el bord
 ### Lonja de Cangas en 0.8.0
 
 En la tesela 4-3, el blanco de las cubiertas del PNOA también se proyectaba sobre la ladera de la lonja. El sombreado local se desvanece en el borde y solo modifica el color del terreno seco entre 3,5 y 14 m del modelo. La carta conserva la ortofoto. Las matas del talud y el arbolado de las franjas oscuras de la ladera sur son ambientación simulada con exclusión de viviendas, sin modificar el relieve, la navegación ni las colisiones. Revisar los dos extremos desde el agua. Continúan pendientes una foto lateral equivalente, las cotas de fachada y el detalle de la terminal.
+
+La carta de 0.9.0 mantiene el norte arriba y comparte centro, marca y proyección con el visor anterior. La cuña indica la dirección aproximada de la cámara, sin prometer cobertura de visión. El recorrido ficticio de Fariña Express usa distancias internas sin conversión al mapa ni consulta de teselas.

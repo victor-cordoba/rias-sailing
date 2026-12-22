@@ -38,7 +38,7 @@ La ruta ensayada en 0.5.4 une San Simón, el vano de Rande, Vigo, Rodas y la car
 
 - **Aprendizaje a bordo**. Primera persona y desplazamiento libre. Catálogo de piezas con volumen seleccionable, fuerzas, usos, errores y accionamiento. Cabos por recorridos que unan escotas, drizas, amantillo, contra, pajarín, cunningham, rizos, carro, estay, obenques y backstay con cada extremo. Añadir desafíos y regatas.
 - **Fauna opcional y daños**. Distribución y estacionalidad documentadas, grupos, respiración, inmersión y seguimiento de la estela. Separar datos de los sucesos ficticios con objetos, cabos, casco o pala. Permitir desactivar encuentros. Crear averías por componente y reparación en primera persona con inspección, herramientas y recuperación del gobierno.
-- **Fariña Express**. Módulo arcade aislado de las coordenadas de la ría y oculto de la interfaz habitual. Combinación propuesta con el juego en pausa, cinco toques en el título, dos en la brújula y uno en el título. Isla y playa inventadas, fardos y coches ficticios, lancha multimotor y moto de agua, turbo supersónico, saltos, estelas, efectos de sonido, objetos sueltos, descarga cómica, cuenta atrás, tiempos, puntuación y récords locales.
+- **Fariña Express**. Módulo arcade aislado de las coordenadas de la ría y oculto de la interfaz habitual. En pausa, cinco toques en el logo del capitán, dos en Rumbo y uno en el logo, sin dejar más de 3,5 s entre toques. Primera versión en 0.9.0. Isla y playa inventadas, fardos y coches ficticios, lancha multimotor y moto de agua, turbo supersónico, saltos, estelas, efectos de sonido, objetos sueltos, descarga cómica, cuenta atrás, tiempos, puntuación y récords locales.
 
 Mantener estos modos separados de los datos físicos mediante escenarios opcionales y eventos de simulación. No utilizar recursos de terceros sin revisar licencias ni contratar servicios o modelos sin autorización.
 
@@ -53,3 +53,5 @@ En 0.6.0 se ensaya la flotación con el mar elevado. Medir el pie de cada playa 
 ### Primera línea del puerto
 
 Conservar las vistas cercanas de la estación y los amarres. Medir dimensiones y alturas de las alas del Náutico, la grada de la dársena, los accesos y los alzados de A Laxe en fotografías marítimas. Sustituir huellas aproximadas por datos de edificios compatibles con el producto. Comprobar el alineamiento del borde vertical al pasar de la malla lejana a la local.
+
+En 0.9.0 comparar el abatimiento del ILCA al través y en popa antes de ajustar el modelo. Verificar la carta en vertical y horizontal, especialmente la lectura independiente del rumbo y la mirada. En la línea visual priorizar el contacto agua-casco, el relieve y las fachadas de Cangas.
