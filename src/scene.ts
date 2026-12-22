@@ -210,7 +210,7 @@ export async function makeScene(){
   // Keep the jib luff attached to its angled forestay.
   const axis=new T.Vector3(0,7.35,3.19).normalize()
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
-    updateTerrain(s.x,s.z)
+    updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
     const level=tide.level
@@ -244,7 +244,7 @@ export async function makeScene(){
     wake(s,cx,cz,surfaceY,level)
     if(beach.mesh.visible)beach.update(level)
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
-    if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land)
+    if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
     const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
     marker.visible=buoyY!==undefined

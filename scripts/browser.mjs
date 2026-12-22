@@ -162,18 +162,26 @@ async function check(width, height, built = false, extra = false) {
           await ui('glass').tap()
         }
         if(i===9){
-          await ui('pause').tap()
-          await ui('glass').tap()
+          const activate=id=>width<1400?ui(id).tap():ui(id).click()
+          await activate('pause')
+          await activate('glass')
           await ui('landmark').selectOption('19')
-          await page.waitForFunction(()=>/Demora 07\d°/.test(document.getElementById('bearing').textContent))
-          assert.equal(await ui('bearing').getAttribute('data-target'),'19')
+          const focused=()=>page.waitForFunction(()=>{
+            const hud=document.getElementById('bearing')
+            return hud.dataset.target==='19'&&/3× · Demora 07\d°/.test(hud.textContent)&&
+              document.getElementById('perf').dataset.maps?.split(' ').includes('1-4.webp')
+          })
+          await focused()
           await capture('cantil-lago')
           await level('1.2')
           assert.equal(await ui('pause').textContent(),'Seguir')
           assert.equal(await ui('landmark').inputValue(),'19')
+          await focused()
           await capture('cantil-alta')
           await level('0')
-          await ui('glass').tap()
+          await focused()
+          console.log(label,'Cantil ·',await ui('bearing').textContent(),await ui('perf').textContent())
+          await activate('glass')
         }
         if(i===8){
           await ui('pause').tap()
@@ -264,7 +272,7 @@ async function check(width, height, built = false, extra = false) {
     // Spread the full-size tablet views across existing runners. Do not
     // reduce pixel counts, skip gestures or change deployment workflows.
     if(extra){
-      await shoreReview([3,9,10])
+      await shoreReview(built?[9]:[3,9,10])
       assert.deepEqual(errors,[])
       console.log(label,'Comparativa de costa y nivel OK')
       return
@@ -474,7 +482,11 @@ try {
     await check(1440, 900)
     await check(874, 402, true)
   }
-  if(suite==='all'||suite==='islas')await check(1194,834,false,true)
+  if(suite==='all'||suite==='islas'){
+    await check(1194,834,false,true)
+    await check(874,402,true,true)
+    await check(1440,900,true,true)
+  }
 } finally {
   await browser.close()
 }

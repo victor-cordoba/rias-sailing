@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {outcrop,stoneMap} from './granite.ts'
 import {foamTexture} from './spindrift.ts'
 import {grade,outcropGrade} from './rodas-cover.ts'
+import {atlantic} from './swell.ts'
 import {inland} from './tide.ts'
 import {noise} from './noise.ts'
 
@@ -68,18 +69,25 @@ function granite(height:Land,lake:boolean){
 }
 
 // A band of broken white water floats on the rendered sea triangles.
-// Phase and width are illustrative. No seabed or tidal heights are inferred.
-export function breakers(scene:T.Scene,height:Land){
-  const outer=surfZone(scene,height,cliffSites(height),'Faro de Cíes',false)
-  const lagoon=surfZone(scene,height,lagoonSites(height),'Lago dos Nenos',true)
+// Arrival follows the offshore swell. Width and run-up are illustrative.
+// No seabed or tidal heights are inferred from the coastal skirt.
+export function breakers(scene:T.Scene,height:Land,exposure:Land){
+  const outer=surfZone(scene,height,cliffSites(height),'Faro de Cíes',false,exposure)
+  const lagoon=surfZone(scene,height,lagoonSites(height),'Lago dos Nenos',true,exposure)
   return (time:number,cx:number,cz:number,sample:Surface,level=0)=>{
     outer(time,cx,cz,sample,level)
     lagoon(time,cx,cz,sample,level)
   }
 }
 
+// Offshore amplitude is sampled outside the mixed land/water cell.
+// A crest reaches the rock before it spreads into the trailing foam.
+export function wash(x:number,z:number,time:number,exposure:number){
+  return exposure*Math.max(0,Math.min(1,.5+atlantic(x,z,time)/.99))
+}
+
 type Surface=(x:number,z:number)=>number|undefined
-function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string,lake:boolean){
+function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string,lake:boolean,exposure:Land){
   const group=new T.Group()
   group.name=name+' · acantilado atlántico'
   const mesh=new T.InstancedMesh(lake?outcrop():new T.DodecahedronGeometry(.55),
@@ -124,33 +132,49 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
   group.add(foam)
   scene.add(group)
   const {center,radius}=mesh.boundingSphere!
-  let lastLevel=0
+  const power=coast.map(({x,z,west})=>exposure(west?x-32:x,west?z:z+32))
+  let lastLevel=-1
   const offset=new Float32Array(coast.length)
+  const reach=new Float32Array(coast.length)
   return (time:number,cx:number,cz:number,sample:Surface,level:number)=>{
     group.visible=Math.hypot(cx-center.x,cz-center.z)<radius+1910
     if(!group.visible)return
     if(lastLevel!==level){
       coast.forEach(({x,z,west},i)=>{
-        offset[i]=inland(height,x,z,west?1:0,west?0:-1,level,6)
+        const dx=west?1:0,dz=west?0:-1
+        offset[i]=inland(height,x,z,dx,dz,level,6)
+        // Keep the thin tongue of foam on the first ledge. Do not carry
+        // water across a drop or beyond the 6 m coastal profile.
+        reach[i]=0
+        let last=level
+        for(let d=offset[i]+.25;d<=6;d+=.25){
+          const y=height(x+dx*d,z+dz*d)
+          if(!(y>=last&&y<=level+1.85))break
+          last=y
+          reach[i]=d-offset[i]
+        }
       })
       lastLevel=level
     }
     coast.forEach(({x,z,west,phase},i)=>{
-      const surge=.5+.5*Math.sin(time*1.17+phase)
+      const surge=wash(x,z,time,power[i])
       const pulse=Math.cos(phase*2.1+time*.61)
       // The inner breaker curls up and collapses as the longer swell
       // arrives. Keep the separate trailing filaments on the water.
-      const impact=surge**4*(.68+.32*Math.sin(phase*3.7+time*2))
+      const impact=surge**2*(.76+.24*Math.sin(phase*3.7+time*2))
       const width=9+surge*12+3*pulse
       const spread=13+10*Math.sin(phase*.33+time*.42)+5*surge
       for(let j=0;j<w;j++){
         const k=i*w+j,t=j<=6?j/6:(j-7)/5
-        const d=.35-offset[i]+(j<=6?width*t:width+spread*t)
+        const d=-offset[i]+(j<2?-reach[i]*impact*(1-j*.54):
+          j<=6?width*((j-2)/4)**1.5:width+spread*t)
         const u=west?x-d:x,v=west?z:z+d
-        const rise=j<=6?(.17+1.34*impact)*Math.max(0,1-Math.abs(j-2)*.44):0
-        pos.setXYZ(k,u,.095+rise+(sample(u-cx,v-cz)??0),v)
-        const opacity=j<=6?(.74+.26*surge)*(1-.27*t):(.25+.2*pulse)*(1-.48*t)
-        colors.setXYZW(k,.84,.96,1,opacity)
+        const rise=j<=6?(.12+1.31*impact)*Math.max(0,1-Math.abs(j-3)*.51):0
+        const wave=sample(u-cx,v-cz)??level
+        const contact=j<=2?Math.max(wave,height(u,v)):wave
+        pos.setXYZ(k,u,.085+rise+contact,v)
+        const opacity=j<=6?(.68+.32*surge)*(1-.27*t):(.25+.2*pulse)*(1-.48*t)
+        colors.setXYZW(k,.84,.96,1,opacity*(.24+.76*power[i]))
       }
     })
     pos.needsUpdate=colors.needsUpdate=true

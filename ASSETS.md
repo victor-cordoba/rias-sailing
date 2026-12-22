@@ -102,3 +102,7 @@ La [fotografía del puerto de Cangas](https://commons.wikimedia.org/?curid=19257
 ### 0.7.3 · Lonja
 
 Volúmenes y detalles de elaboración propia sobre el recorte PNOA ya registrado. Sillería compartida con Vigo, perfiles y herrajes instanciados. Los huecos, cierres, luces y colores de la fachada son una interpretación. Pendiente cotejo fotográfico lateral de la nave.
+
+### 0.7.3 · Granito de Cíes
+
+Bloques originales instanciados de 32 triángulos y un campo de fracturas generado en [granite.ts](src/granite.ts) con ruido determinista. La textura lineal de 384 × 384 en RGBA8 supone unos 768 KiB con mipmaps. Las dos familias de juntas, los tonos de la roca mojada y la distribución del brezal son simulados. Se conserva PNOA como color de base. [Rodas](docs/img/rodas.webp) sirve de referencia visual. No se ha añadido ninguna fotografía ni descarga al juego.

@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [mandos, tableta, travesia, puertos]
+        # Keep the island views separate from the two long harbour crossings.
+        suite: [mandos, tableta, travesia, puertos, islas]
     runs-on: ubuntu-latest
     timeout-minutes: 19
     steps:
@@ -45,7 +46,6 @@ jobs:
             node scripts/voyage.mjs
           elif [ "${{ matrix.suite }}" = puertos ]; then
             node scripts/crossing.mjs
-            node scripts/browser.mjs islas
           else
             node scripts/browser.mjs "${{ matrix.suite }}"
           fi

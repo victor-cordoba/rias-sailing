@@ -67,6 +67,8 @@ Para hacer solo el tramo de ida elige **Paseo · Rodas → Faro de Cíes**. Para
 
 Elige **Viento y ajustes → Punto de salida → Lago dos Nenos · Oeste**. Pulsa **Prismáticos → Dique do Lago**. Desde el oeste se ven la escollera y la franja baja entre las dos islas. Abre **Carta → Ortofoto**. Junta dos dedos para ver el conjunto o sepáralos para ampliar alrededor del punto elegido. La carta usa la ortofoto local que ya está en memoria para la escena. Al terminar el gesto se conserva la marca. También se pueden usar los botones + y −.
 
+Para ver las rompientes de cerca, selecciona **Cantil · Oeste do Lago → Prismáticos → Cantil do Lago**. Pulsa **Pausa** y cambia el nivel manual de 0 a +1,2 m. Sigue la base de la roca y el borde de la espuma. El cambio de nivel es una simulación para jugar y no indica profundidad disponible.
+
 Prueba **A bordo** a ambos lados de las islas y a ritmo normal. Compara el cabeceo frente al dique con la salida **Cíes · Rodas**. El mar de fondo de poniente es simulado y las islas lo atenúan. La malla de tierra, el mar, la carta y el dique son de uso exclusivo en el juego. La lámina de agua del lago queda pendiente de una máscara intermareal contrastada.
 
 ## Ubicación y mandos

@@ -169,3 +169,9 @@ En el paseo a Cangas, esperar la escala y comparar `dique`, `morro` y `lonja` en
 ## 0.7.3 · Lonja de Cangas
 
 En la pausa de Cangas seleccionar la lonja en los prismáticos, a unos 261°. Comparar con [la revisión anterior](docs/revisiones/0.7.2/README.md). Comprobar la banda de humedad del muelle, las sombras bajo los aleros, las defensas y el pie de la nave. La ortofoto permite comparar orientación y superficie de las cubiertas. Falta comprobar el alzado de la fachada contra una vista desde el mar.
+
+### Cantil occidental del Lago
+
+Abrir **Cantil · Oeste do Lago**, pausar y elegir **Prismáticos → Cantil do Lago**. La posición inicial es (−15090, 2420) y el objetivo a 3× está al 074°. La panorámica de [Rodas](docs/img/rodas.webp) mira desde el norte y desde mayor altura. Se distinguen fracturas oblicuas, pie oscuro lavado y manto vegetal sobre las repisas. La vista [anterior a 074°](docs/revisiones/0.6.0/cantil.jpg) mostraba matas redondas también sobre las pendientes más fuertes. Revisar grietas, alineación del granito y repetición del material. Falta una foto desde el agua con el mismo ángulo.
+
+En la suite `islas`, comparar `zona-9`, `cantil-lago` y `cantil-alta` en tableta 1194 × 834 (desarrollo), móvil apaisado 874 × 402 y escritorio 1440 × 900 (dist). Las dos últimas vistas requieren la ortofoto 1-4 aplicada y la referencia 19 dibujada, primero a 0 y luego a +1,2 m de nivel simulado. Comprobar el borde húmedo y la espuma en cada captura. El ojo del patrón también sube con el agua. No atribuir la diferencia completa de píxeles a la inundación.

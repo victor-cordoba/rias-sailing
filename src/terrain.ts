@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
 import type {Photo} from './chart-view'
-import {attribute,materialColor,mix,texture,uv as texcoord,vec3} from 'three/tsl'
+import {attribute,materialColor,mix,positionLocal,smoothstep,texture,uniform,uv as texcoord,vec3} from 'three/tsl'
 import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
@@ -30,9 +30,11 @@ function localUV(g:T.BufferGeometry,west:number,north:number){
   uv.needsUpdate=true
 }
 
+const waterDatum=()=>uniform(0)
+
 // The replacement grid keeps the exact same atlas UVs as the parent.
 // Most of the harbour is open water, so only index triangles with land.
-function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
+function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<typeof waterDatum>){
   const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
   const triangles:number[]=[]
   function face(a:number,b:number,c:number){
@@ -128,8 +130,14 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
       if(wall&&surface instanceof T.MeshStandardNodeMaterial){
         g.setAttribute('cliffWeight',new T.BufferAttribute(wall,1))
         const joints=texture(fractureMap(),texcoord(1)).rgb
-        surface.colorNode=materialColor.rgb.mul(
-          mix(vec3(1),joints.mul(1.47),attribute('cliffWeight','float')))
+        const weight=attribute('cliffWeight','float')
+        // The wash leaves a darker, smoother fringe. It moves with the
+        // selected waterline even while the camera and clock are paused.
+        const dry=smoothstep(.25,1.85,positionLocal.y.sub(datum).add(joints.r.mul(.55)))
+        const wet=weight.mul(dry.oneMinus())
+        surface.colorNode=materialColor.rgb.mul(mix(vec3(1),joints.mul(1.47),weight))
+          .mul(wet.mul(.48).oneMinus())
+        surface.roughnessNode=wet.mul(.58).oneMinus()
       }
       const grain=stoneMap().clone()
       grain.channel=1
@@ -156,6 +164,7 @@ export async function loadTerrain(scene:T.Scene) {
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')
+  const datum=waterDatum()
   const loader=new T.TextureLoader()
   const atlas=await loader.loadAsync(atlasURL)
   atlas.colorSpace=T.SRGBColorSpace
@@ -243,7 +252,7 @@ export async function loadTerrain(scene:T.Scene) {
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&patch&&!fine){
-          fine=harbourSurface(patch,tileMaterial)
+          fine=harbourSurface(patch,tileMaterial,datum)
           if(tileMaterial!==material)localUV(fine.geometry,x0+col*step,z0+row*step)
           scene.add(fine)
         }
@@ -272,7 +281,8 @@ export async function loadTerrain(scene:T.Scene) {
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
   let lastX=Infinity,lastZ=Infinity
-  function updateTerrain(x:number,z:number){
+  function updateTerrain(x:number,z:number,level:number){
+    datum.value=level
     if(Math.abs(lastX-x)+Math.abs(lastZ-z)<64)return
     lastX=x;lastZ=z
     for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z))

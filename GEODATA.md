@@ -231,3 +231,9 @@ En el [recorte de Work](https://github.com/victor-cordoba/rias-sailing/actions/r
 ### Lonja de Cangas · 0.7.3
 
 Se mantiene el rectángulo estimado de 106 × 132 m del recorte de Cangas. Origen local (−4780, −1408) y giro de −0,2 radianes en el marco de Three.js. La cara de agua está a U = 53 m. La corrección de malla deja 57 vértices antes positivos bajo la superficie en torno a la plataforma. Se conservan los datos originales. Se comprueba el paso del casco por U = 63 m y la cadena de contacto en U = 53 m. No hay medida de profundidad ni recomendación de aproximación.
+
+### Cantil occidental del Lago dos Nenos · 0.7.3
+
+El objetivo (−14912, 2368) cae en el píxel (1504, 416) de la [ortofoto 1-4](public/geodata/1-4.webp) de 2 m. La topografía conserva los triángulos de 8 m. La pendiente se estima con diferencias centradas de 8 m por eje. La separación visual de repisas y afloramientos a una pendiente de 0,4 es una decisión artística. El material combina altura, pendiente y ruido fijo en el oeste de la tesela. El área de efecto decae antes de la laguna y deja intacta la imagen usada por la carta.
+
+La rompiente sigue 280 perfiles, uno cada 4 m de Z 1560 a 2676. La amplitud de referencia se toma del campo de abrigo 32 m mar adentro. La fase coincide con el mar de fondo analítico del casco. Al cambiar el nivel manual se busca el primer resalte de tierra y se limita la espuma a los primeros 6 m de perfil y hasta 1,85 m por encima del nivel elegido. Son límites de dibujo. La máscara de mar sigue sin sondas.

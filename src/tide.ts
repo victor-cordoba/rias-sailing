@@ -14,7 +14,7 @@ export function manualTide(height:Height){
   function surface(x:number,z:number,time:number,chop=1,size=0){
     return level+waves.surface(x,z,time,chop,size)
   }
-  return {get level(){return level},set,surface,setWind:waves.setWind}
+  return {get level(){return level},set,surface,setWind:waves.setWind,exposure:waves.exposure}
 }
 
 // Distance from a reference shoreline towards land, in local metres.

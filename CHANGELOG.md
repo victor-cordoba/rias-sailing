@@ -2,9 +2,10 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
-## 0.7.3 · Lonja de Cangas
+## 0.7.3 · Lonja de Cangas y cantil del Lago dos Nenos
 
 - Cantil de sillería, defensas, noráis y escalas en el frente de la lonja. Fachada con cierres de carga, cristaleras y marquesinas.
+- En Cíes la pendiente limita el brezal y deja al descubierto los afloramientos de granito. La espuma sigue las crestas del mar de fondo. El nivel de agua manual modifica la zona húmeda de la pared.
 - El control HTTPS informa también de la caché y compara la portada cuando la versión servida es distinta. El despliegue sigue en Hostinger.
 
 ## 0.7.2 · Escollera de Cangas
