@@ -41,7 +41,7 @@ test('La franja turquesa de Rodas sigue la playa y no invade el lago ni la cara 
   assert.ok(tint(-14210,2410)>tint(-14000,2410))
 })
 
-import {grade,groundCover,heath} from '../src/rodas-cover.ts'
+import {grade,groundCover,heath,outcropGrade} from '../src/rodas-cover.ts'
 import {lightCies,quayAxis} from '../src/rodas.ts'
 import {landmarks,sightline,behindLand} from '../src/landmarks.ts'
 
@@ -60,7 +60,7 @@ test('Rodas · el brezal queda tras la laguna y la duna conserva arena al este',
     assert.ok(p.h<1.65&&p.y>5&&slope<.68)
     assert.ok(heath(p.x,p.z,p.y,slope)>.14)
   }
-  for(const p of rocks)assert.ok(grade(height,p.x,p.z)<.31)
+  for(const p of rocks)assert.ok(grade(height,p.x,p.z)<outcropGrade)
   assert.deepEqual(groundCover(()=>0),{rocks:[],scrub:[]})
   assert.deepEqual(groundCover(height),{rocks,scrub})
   console.log('Duna',grass.length,'matorral',scrub.length-grass.length,'granito',rocks.length)
@@ -178,6 +178,7 @@ test('Oeste del Lago · espuma al oeste del dique y rocas solo en la ladera',()=
   assert.ok(rocks.length>70&&rocks.length<1800)
   for(const {x,z,y,r} of rocks){
     assert.equal(height(x,z),y)
+    assert.ok(grade(height,x,z)>=outcropGrade)
     for(const [a,b] of [[r,0],[-r,0],[0,r],[0,-r]])assert.ok(height(x+a,z+b)>0)
   }
   const p=starts.find(s=>s.name==='Cantil · Oeste do Lago')

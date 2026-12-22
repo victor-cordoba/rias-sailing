@@ -3,6 +3,9 @@ import {noise} from './noise.ts'
 type Height=(x:number,z:number)=>number
 export type Cover={x:number,z:number,y:number,w:number,h:number,yaw:number,tint:number}
 
+// Transition from scattered boulders on benches to exposed rock at 1:2.5.
+export const outcropGrade=.4
+
 // Unit gradient (rise/run). The exposed wall gives way to patches of
 // low gorse on ledges. Use the same field on the mesh and on its tufts.
 export function heath(x:number,z:number,y:number,slope:number){
@@ -34,7 +37,7 @@ export function groundCover(height:Height){
       if([height(x-4,z),height(x+4,z),height(x,z-4),height(x,z+4)].some(a=>!(a>0)))return
       const h=1.6+random()*2.8,yaw=random()*.55+.6,tint=random()<.6?0xaa9f8e:0x877f74
       // The surf layer already places bedrock on the steep faces.
-      if(grade(height,x,z)<.31)rocks.push({x,z,y,w,h,yaw,tint})
+      if(grade(height,x,z)<outcropGrade)rocks.push({x,z,y,w,h,yaw,tint})
       return
     }
     if(random()>Math.min(.94,(cover-.28)*2.35))return

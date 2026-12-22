@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {outcrop,stoneMap} from './granite.ts'
 import {foamTexture} from './spindrift.ts'
-import {grade} from './rodas-cover.ts'
+import {grade,outcropGrade} from './rodas-cover.ts'
 import {inland} from './tide.ts'
 import {noise} from './noise.ts'
 
@@ -55,10 +55,10 @@ function granite(height:Land,lake:boolean){
     const x=a+step*random(),z=b+step*random(),y=height(x,z)
     if(!(y>1.5&&y<151)||(!lake&&x> -15308&&z<3350))continue
     if(lake&&(x> -14680&&z>2090||y>65))continue
-    const sx=height(x+6,z)-height(x-6,z),sz=height(x,z+6)-height(x,z-6)
-    const slope=lake?grade(height,x,z):Math.hypot(sx,sz)/12
+    const slope=lake?grade(height,x,z):
+      Math.hypot(height(x+6,z)-height(x-6,z),height(x,z+6)-height(x,z-6))/12
     const patch=noise((x+.34*y)/33,(z-.57*y)/19)
-    if(slope<.31||random()>.018+.54*patch**2+.095*Math.min(1,slope))continue
+    if(slope<(lake?outcropGrade:.31)||random()>.018+.54*patch**2+.095*Math.min(1,slope))continue
     const r=lake?1.2+random()**1.8*4.8:1.8+random()**1.65*6.4
     if(y<=r||[[r,0],[-r,0],[0,r],[0,-r]].some(([a,b])=>!(height(x+a,z+b)>0)))continue
     const tint=patch<.34?0x887f76:patch<.58?0xafa894:0x999082
