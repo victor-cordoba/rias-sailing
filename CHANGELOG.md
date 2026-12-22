@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.7.1 · Mar de viento y paños
+
+- El mar corto cambia de dirección gradualmente al rolar el viento. Cuatro componentes activas de oleaje trocoidal y reducción de crestas que la malla lejana no puede resolver.
+- Mayor y foque con torsión, variación de calado, costuras y refuerzos. Sombra y reflejo aproximados de ambos paños en las calidades Equilibrada y Alta.
+- Quince boyas de baño simuladas en Rodas. Referencia de prismáticos y posición compartida con la carta.
+
 ## 0.7.0 · Rumbo a San Simón
 
 - Nuevo paseo desde Vigo por el vano de Rande. Enlaza la llegada de Cangas con San Simón, Rodas y el regreso a Vigo. Cada enlace muestra el nuevo viento y conserva la posición, el tiempo y la derrota.

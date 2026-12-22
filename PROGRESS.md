@@ -30,4 +30,6 @@ La fuente de verdad para producción es [version.json](https://sailing.victorcor
 
 - **Paseo del Náutico**. [PR #18](https://github.com/victor-cordoba/rias-sailing/pull/18) · Cierre occidental del club, contacto, sillería, referencia de prismáticos y letras continuas en la estación. [83 pruebas de Node y 6 de Python, navegación y capturas](docs/revisiones/0.6.3/README.md) · [Hostinger 0.6.3](https://github.com/victor-cordoba/rias-sailing/actions/runs/50944398112) `883f4d5` · `75ec9b83599c`. Base recuperable `3be97fb`.
 
-- **Rande en ambos sentidos**. [PR #19](https://github.com/victor-cordoba/rias-sailing/pull/19) · Enlaces Vigo → San Simón y Rodas → Vigo, pilonos y Domaio, copas recortadas en el paseo. Pruebas y publicación en el parte de la PR. Base recuperable `883f4d5`.
+- **Rande en ambos sentidos**. [PR #19](https://github.com/victor-cordoba/rias-sailing/pull/19) · Enlaces Vigo → San Simón y Rodas → Vigo, pilonos y Domaio, copas recortadas en el paseo. [Pruebas de navegación y capturas](docs/revisiones/0.7.0/README.md) · [Hostinger 0.7.0](https://github.com/victor-cordoba/rias-sailing/actions/runs/50946831702) `bca7a3a` · `0ceaad5e1abd`. Base recuperable `883f4d5`.
+
+- **Mar y paños en Rodas**. [PR #20](https://github.com/victor-cordoba/rias-sailing/pull/20) · Mar de viento, torsión de velas, sombreado y boyas de baño simuladas. Pruebas y publicación en el parte de la PR. Base recuperable `bca7a3a`.

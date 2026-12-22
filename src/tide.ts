@@ -11,10 +11,10 @@ export function manualTide(height:Height){
     if(!Number.isFinite(metres)||metres<0||metres>1.2)throw RangeError('Nivel fuera del escenario')
     level=metres
   }
-  function surface(x:number,z:number,time:number,chop=1){
-    return level+waves.surface(x,z,time,chop)
+  function surface(x:number,z:number,time:number,chop=1,size=0){
+    return level+waves.surface(x,z,time,chop,size)
   }
-  return {get level(){return level},set,surface}
+  return {get level(){return level},set,surface,setWind:waves.setWind}
 }
 
 // Distance from a reference shoreline towards land, in local metres.

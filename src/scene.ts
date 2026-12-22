@@ -13,6 +13,9 @@ import {nearbyObstacles,rande} from './navigation'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
 import {loadTerrain} from './terrain'
+import {shapeCloth,sailColumns,sailRows} from './cloth-shape'
+import {sailcloth} from './sailcloth'
+import {sailLight} from './sail-light'
 import {rippleTexture} from './ocean'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
@@ -60,6 +63,10 @@ export async function makeScene(){
   // The stretched grid is monotonic in X and Z. Interpolate the exact
   // PlaneGeometry triangle beneath a floating object, including distant cells.
   const segments=water.parameters.widthSegments, stride=segments+1
+  const spacing=Float32Array.from({length:stride},(_,i)=>
+    Math.max(i?pos.getX(i)-pos.getX(i-1):0,i<segments?pos.getX(i+1)-pos.getX(i):0))
+  const footprint=Float32Array.from({length:pos.count},(_,i)=>
+    Math.max(spacing[i%stride],spacing[Math.floor(i/stride)]))
   function cell(value:number,axis:'x'|'z'){
     let lo=0,hi=segments
     while(hi-lo>1){
@@ -176,29 +183,34 @@ export async function makeScene(){
   boat.add(main,jib);main.position.set(0,1.66,-.65);jib.position.set(0,.85,-3.84)
   const rig=buildDeck(boat,tiller,main)
   line([0,0,0],[0,0,3.55],.065,0x334350,main)
-  function sail(parent:T.Group,height:number,length:number,rake:number){
-    const g=new T.PlaneGeometry(1,1,18,24),p=g.attributes.position
-    for(let i=0;i<p.count;i++){
-      const u=p.getX(i)+.5,v=p.getY(i)+.5,chord=length*(1-v)
-      p.setXYZ(i,Math.sin(u*Math.PI)*chord*.115,v*height,rake*v+u*chord)
-    }
-    g.computeVertexNormals()
-    const cloth=mesh(parent,g,0xfffae9)
-    for(const v of [.23,.48,.73]){
-      const z=rake*v, w=length*(1-v)
-      for(let i=0;i<18;i++){
-        const at=(u:number)=>[Math.sin(u*Math.PI)*w*.115,v*height,z+w*u]
-        line(at(i/18),at((i+1)/18),.013,0x63838c,cloth)
-      }
-    }
+  function sail(parent:T.Group){
+    const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
+    if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
+    const cloth=mesh(parent,g,0xfffefa)
+    cloth.material.map=sailcloth(parent===jib)
+    cloth.material.roughness=.92
     return cloth
   }
-  const mainsail=sail(main,8.15,3.48,0),foresail=sail(jib,7.35,2.6,3.19)
+  const mainsail=sail(main),foresail=sail(jib)
+  function trim(cloth:typeof mainsail,height:number,length:number,rake:number,s:State,load:number){
+    const g=cloth.geometry
+    shapeCloth(g.attributes.position,height,length,rake,s.boom,load,s.time)
+    g.attributes.position.needsUpdate=true
+    g.computeVertexNormals()
+  }
+  const reflectedCloth=new T.Color(0xd6d9ce)
+  function planeOf(cloth:typeof mainsail){
+    const points=cloth.geometry.attributes.position
+    cloth.updateWorldMatrix(true,false) // include both the boom and the heel
+    const corner=(i:number)=>new T.Vector3().fromBufferAttribute(points,i).applyMatrix4(cloth.matrixWorld)
+    return sailLight(corner(0),corner(points.count-sailColumns),corner(points.count-1))
+  }
   // Keep the jib luff attached to its angled forestay.
   const axis=new T.Vector3(0,7.35,3.19).normalize()
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
     updateTerrain(s.x,s.z)
     woods.update()
+    tide.setWind(s.chopFrom)
     const level=tide.level
     harbour.update(s.x,s.z,magnified,level)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
@@ -212,7 +224,8 @@ export async function makeScene(){
     boat.position.set(s.x,(height(0)+height(-2)+height(2)+port+starboard)/5,s.z)
     boat.rotation.set(Math.atan2(height(2)-height(-2),4),-h,roll-s.heel*rad,'YXZ')
     main.rotation.y=s.boom*rad;jib.quaternion.setFromAxisAngle(axis,s.boom*rad*.74)
-    mainsail.scale.x=foresail.scale.x=Math.tanh(s.boom/6)*(.44+.75*load+.13*(1-load)*Math.sin(15*s.time))
+    trim(mainsail,8.15,3.48,0,s,load)
+    trim(foresail,7.35,2.6,3.19,s,load)
     tiller.rotation.y=-helm*.76
     rig(load)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
@@ -221,7 +234,7 @@ export async function makeScene(){
     sea.material.normalScale.setScalar(.25+.31*breeze)
     sea.material.roughness=.195+.045*breeze
     ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)
-    for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop))
+    for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop,footprint[i]))
     pos.needsUpdate=true;water.computeVertexNormals()
     wake(s,cx,cz,surfaceY,level)
     if(beach.mesh.visible)beach.update(level)
@@ -278,6 +291,9 @@ export async function makeScene(){
     const range=Math.hypot(cx-rande.x,cz-rande.z)
     const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
+    const mainLight=pixelCap>1?planeOf(mainsail):undefined
+    const jibLight=pixelCap>1?planeOf(foresail):undefined
+    const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     for(let i=0;i<pos.count;i++){
       eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
@@ -303,6 +319,15 @@ export async function makeScene(){
       if(shadow){
         const shade=shadow(x+s.x,z+s.z,eye,fresnel)
         color.multiplyScalar(shade+(1-shade)*blend)
+      }
+      if(mainLight&&jibLight&&x*x+z*z<90*90){
+        const wx=x+s.x,wz=z+s.z,wy=pos.getY(i)
+        const shade=Math.max(mainLight(wx,wy,wz,sun),jibLight(wx,wy,wz,sun))
+        if(shade)color.multiplyScalar(1-.37*direct*shade)
+        if(eye.y>0&&fresnel>.04){
+          const cloth=Math.max(mainLight(wx,wy,wz,eye),jibLight(wx,wy,wz,eye))
+          if(cloth)color.lerp(reflectedCloth,.68*fresnel*cloth)
+        }
       }
       if(Math.abs(x)<6&&Math.abs(z)<6){
         const r=((x*dx+z*dz)/4.75)**2+((x*dz-z*dx)/1.8)**2

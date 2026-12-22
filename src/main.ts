@@ -325,6 +325,7 @@ async function launch(){
       if(!cruise)mission.update(s,c)
       elapsed-=1/60
     }
+    tide.setWind(s.chopFrom)
     if(cruise)ferry(s.time,true,s.chop)
     const {score}=mission
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified)

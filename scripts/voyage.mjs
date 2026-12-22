@@ -29,6 +29,16 @@ try{
     let tick=0,distance=0,first=true,byRafts=false,approached=false,under=false
     const disc=env.obstacles.at(-1)
     env.change('noon')
+    // Separate sight study at the actual final pause off Rodas. Look from
+    // outside and from the cockpit without advancing the clock or physics.
+    window.clothStudy=(deck,cap)=>{
+      const before=JSON.stringify(s)
+      env.quality(cap)
+      env.orient(deck?29:101,deck?34:-8)
+      env.draw(s,c.tiller,deck,false,loadRatio(s,c),false)
+      if(before!==JSON.stringify(s))throw Error('La cámara alteró la llegada')
+      return {time:s.time,from:s.chopFrom,load:loadRatio(s,c),stats:env.stats()}
+    }
     window.sample=()=>{
       let name='',look=0,tilt=0,deck=false
       if(pilot.done&&west){
@@ -102,6 +112,7 @@ try{
           if(tick%9000===0)break
         }
       }
+      env.tide.setWind(s.chopFrom)
       env.ferry(s.time,true,s.chop)
       if(contact(s,env.land,env.obstacles))throw Error('Contacto al dibujar')
       env.orient(look,tilt)
@@ -152,6 +163,14 @@ try{
   assert.ok(tiles.size>=6&&prev.detail.loaded>=6)
   assert.deepEqual([...levels].sort((a,b)=>a-b),[8,64,128])
   assert.ok(traffic.size>10)
+  for(const [view,deck,cap] of [
+    ['rodas-ahorro',false,1],['rodas-vela',false,1.5],['panos',true,1.5]
+  ]){
+    const study=await page.evaluate(([deck,cap])=>window.clothStudy(deck,cap),[deck,cap])
+    assert.ok(Math.abs(study.from-192)<.01)
+    console.log('Paños en Rodas',view,JSON.stringify(study))
+    await page.screenshot({path:'mar-paseo-'+view+'.png'})
+  }
   assert.deepEqual(errors,[])
   console.log('Crucero en Chrome',prev.tick,'pasos',prev.miles.toFixed(3),'M',tiles.size,'teselas atravesadas',prev.detail.loaded,'texturas de detalle')
   await page.close()

@@ -229,3 +229,22 @@ test('Granito · el microdetalle es repetible y comparte textura entre instancia
   assert.equal(stoneMap(),stoneMap())
   assert.equal(stoneMap().channel,0)
 })
+
+import {rodasEdge,swimCentre,swimBuoys} from '../src/rodas.ts'
+
+test('Rodas · las boyas de baño siguen el arenal y dejan libre el acceso al Freu',()=>{
+  const markers=swimBuoys(height)
+  assert.equal(markers.length,15)
+  assert.deepEqual(markers[7],swimCentre)
+  const target=landmarks.find(p=>p.name==='Boyas de baño · Rodas')
+  assert.equal(target.x,swimCentre.x)
+  assert.equal(target.z,swimCentre.z)
+  const start=starts.find(p=>p.name==='Cíes · Rodas')
+  for(const [i,p] of markers.entries()){
+    assert.equal(height(p.x,p.z),0)
+    assert.equal(p.x-rodasEdge(height,p.z),100)
+    assert.ok(height(p.x-100.5,p.z)>0)
+    assert.ok(p.x<start.x-70)
+    if(i)assert.equal(p.z-markers[i-1].z,34)
+  }
+})

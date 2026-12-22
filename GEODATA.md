@@ -217,3 +217,9 @@ El centro y el eje del puente usan el mismo [marco local](src/navigation.ts) en 
 La esquina de Domaio está en el [recorte PNOA de Rande](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). En el [marco de Domaio](src/domaio.ts), U crece hacia el este y D hacia tierra. Frente aproximado entre (4721,−5103) y (4875,−5115) en metros locales. La máscara retira el solape de la malla de 8 m en el borde sur y los primeros metros del lado este. Se limita la superficie dentro de la explanada para que el terreno no atraviese el pavimento. Transición al segundo saliente de la ortofoto sin abrir un canal detrás del muelle. No se modifica el original. Perfil de las naves y mobiliario recreados.
 
 El piloto usa viento simulado de 12 kn del 165° para llegar a Vigo desde Rodas y remontar a San Simón. La salida hacia Cíes mantiene 345°. La separación del centro del vano se verifica en planta, sin estimar profundidad ni prometer paso real.
+
+### Balizamiento recreativo de Rodas · 0.7.1
+
+En la [fotografía de la playa](https://commons.wikimedia.org/?curid=48695675) aparece una hilera amarilla. En el juego se interpreta con 15 flotadores entre Z 2130 y 2606 cada 34 m en el eje norte-sur, a 100 m al este del borde del MDT interpolado. La central queda en (−14225,2368), al oeste de la salida. Se usa la misma fila en la carta, con leyenda y puntos amarillos. Son decorativos y no se incorporan al conjunto de objetos sólidos. La imagen no certifica su número, vigencia, función, posición actual ni la existencia de una zona autorizada para bañarse o navegar.
+
+El mar de viento es sintético y uniforme en la ría. Las frecuencias se basan en dispersión de aguas profundas, sin inferir la profundidad local. El abrigo geográfico de las Cíes sigue afectando al mar de fondo del oeste. Faltan campos locales de viento, rompientes calibradas y batimetría licenciada.
