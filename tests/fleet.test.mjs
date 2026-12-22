@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {PerspectiveCamera} from 'three/webgpu'
 import {fleet,boatId,steeringSign,wheelDelta} from '../src/fleet.ts'
 import {start,defaults,step,signed,rad} from '../src/sim.ts'
-import {windDial} from '../src/wind-dial.ts'
+import {windDial,reciprocal,flowLabel} from '../src/wind-dial.ts'
 import {contact,nearbyObstacles} from '../src/navigation.ts'
 
 function run(id,input={},seconds=4){
@@ -44,13 +44,20 @@ test('A igual centro, la manga y eslora del casco cambian la colisión',()=>{
   const s={...start('oceanis'),x:24,heading:90}
   assert.equal(contact(s,sea,nearby(s)),'Colisión')
 })
+test('La pantalla indica el destino del viento sin alterar la procedencia física',()=>{
+  for(let a=0;a<360;a++)assert.equal(reciprocal(reciprocal(a)),a)
+  assert.equal(flowLabel(15),'195°')
+  assert.equal(flowLabel(180),'000°')
+  assert.equal(flowLabel(179.8),'000°')
+  assert.equal(flowLabel(270),'090°')
+})
 test('La aguja sigue el norte, la panorámica, la inclinación y la escora de cámara',()=>{
   const camera=new PerspectiveCamera()
   for(const bearing of [0,15,90,180,285,359])for(const pitch of [-.72,0,.93]){
     camera.rotation.set(pitch,-bearing*rad,0,'YXZ')
     camera.updateMatrixWorld()
     const theta=windDial(15,camera.matrixWorld.elements)
-    assert.ok(Math.abs(signed(theta-(15-bearing)))<1e-8)
+    assert.ok(Math.abs(signed(theta-(195-bearing)))<1e-8)
     camera.rotateZ(12*rad)
     camera.updateMatrixWorld()
     assert.ok(Math.abs(signed(windDial(15,camera.matrixWorld.elements)-theta)-12)<1e-8)

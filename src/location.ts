@@ -39,11 +39,37 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     }
   }
   brush.putImageData(map,0,0)
+  // Reuse the fixed north-up atlas. A departure is distinct from the
+  // live location card, which follows the boat or the next waypoint.
+  const startSelect=document.querySelector<HTMLSelectElement>('#place')!
+  const port=document.querySelector<HTMLCanvasElement>('#port-map')!.getContext('2d')!
+  let selectedPort=-1
+  function departure(){
+    const i=startSelect.selectedIndex
+    if(i===selectedPort||!starts[i])return
+    selectedPort=i
+    const p=starts[i]
+    port.fillStyle='#adddf2'
+    port.fillRect(0,0,660,192)
+    port.drawImage(base,410-(p.x-x0)/25,60-(p.z-z0)/25,base.width*scale/25,base.height*scale/25)
+    port.beginPath()
+    port.arc(410,60,32,0,Math.PI*2)
+    port.fillStyle='#1974eb30'
+    port.fill()
+    port.beginPath()
+    port.arc(410,60,13,0,Math.PI*2)
+    port.fillStyle='#1274f4'
+    port.fill()
+    port.strokeStyle='#fff'
+    port.lineWidth=5
+    port.stroke()
+  }
   let last=-1
   return (boat:State,mark:Point|undefined,track:Point[],reset:boolean,selected:string)=>{
     const now=performance.now()
     if(!reset&&now-last<240)return
     last=now
+    departure()
     const closest=starts.reduce((a,b)=>distance(boat,a)<distance(boat,b)?a:b)
     const place=localName(closest.name)
     const point=mark??closest

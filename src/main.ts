@@ -1,5 +1,7 @@
 import './instruments.css'
 import './cockpit.css'
+import './settings.css'
+import {reciprocal,flowLabel} from './wind-dial'
 import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
 import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
@@ -41,7 +43,7 @@ import {makeScene} from './scene'
 import {start,defaults,knot,apparent,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {draw,aim,tide,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {draw,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const updateChart=installChart(land,obstacles,photos)
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
@@ -53,14 +55,34 @@ async function launch(){
   }
   skipper.onclick=()=>schoolMenu(school.hidden)
   const routes=get('routes'),tours=get('tours')
+  const scroll=settings.querySelector<HTMLElement>('.settings-body')!
+  const summary=settings.querySelector('summary')!
   function showTours(open:boolean){
     routes.hidden=!open
+    get('free-sail').hidden=open
     tours.setAttribute('aria-expanded',String(open))
+    if(open)scroll.scrollTop=tours.closest<HTMLElement>('.itineraries')!.offsetTop
   }
   tours.onclick=()=>showTours(routes.hidden)
-  settings.ontoggle=()=>{
-    if(settings.open){schoolMenu(false);showTours(!!arrived)}
-    else showTours(false)
+  const pages=['departure','weather','image']
+  function showPage(active:string){
+    for(const id of pages){
+      get(id+'-panel').hidden=id!==active
+      get(id).setAttribute('aria-pressed',String(id===active))
+    }
+    showTours(false)
+    scroll.scrollTop=0
+  }
+  for(const id of pages)get(id).onclick=()=>showPage(id)
+  get('dismiss').onclick=()=>{settings.open=false;summary.focus()}
+  // Initialise before native disclosure. An asynchronous toggle can race
+  // the next tap on touch screens, especially at a stop on a guided tour.
+  summary.onclick=e=>{
+    if(settings.open)return
+    e.preventDefault()
+    schoolMenu(false)
+    settings.open=true
+    showPage('departure')
   }
   document.addEventListener('pointerdown',e=>{
     const node=e.target as Node
@@ -175,7 +197,7 @@ async function launch(){
     c.tiller=control*steeringSign(s.boat)
     c.sheet=+get('sheet').value
     c.wind=+get('wind').value
-    c.from=+get('from').value
+    c.from=reciprocal(+get('wind-to').value)
     get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(control<0?'Bab.':'Estr.')
     get('wheel').style.transform='rotate('+control*2.36+'rad)'
     get('lever').style.transform='rotate('+c.tiller*.76+'rad)'
@@ -183,7 +205,7 @@ async function launch(){
     get('grip').style.top=(17+65*(1-c.sheet/88))+'%'
     get('m').textContent=(auto()?'Auto · ':'')+c.sheet+'°'
     get('kw').textContent=c.wind+' kn'
-    get('df').textContent=c.from+'°'
+    get('df').textContent=flowLabel(c.from)
   }
   // Releasing the pilot keeps the hull, sails, view, wind and track intact.
   // Never spend leftover accelerated time with the player's hand on the helm.
@@ -253,7 +275,7 @@ async function launch(){
     previous=performance.now()
   })
   window.addEventListener('keydown',e=>{
-    if(scenic||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
+    if(scenic||settings.open||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer((e.key==='ArrowLeft'?-100:100)*steeringSign(s.boat))
     if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
@@ -309,13 +331,20 @@ async function launch(){
     previous=performance.now()
     pauseTools()
   }
+  const routeLabels=Array.from(routes.querySelectorAll('button'),b=>[b,b.textContent??''] as const)
   function clearArrival(){
     arrived=undefined
-    get('to-vigo').textContent='Paseo · Rodas → Vigo'
-    get('inlet').textContent='Paseo · Vigo → Rande → San Simón'
-    get('passage').textContent='Paseo · San Simón → Cíes'
-    get('atlantic').textContent='Paseo · Rodas → Faro de Cíes'
-    get('homeward').textContent='Paseo · Faro → Rodas · 192°'
+    get('tour-hint').textContent=routeLabels.length+' rutas'
+    for(const [button,label] of routeLabels){
+      button.textContent=label
+      button.classList.remove('next-leg')
+    }
+  }
+  function continuation(id:string,label:string){
+    const button=get(id)
+    button.textContent=label
+    button.classList.add('next-leg')
+    get('tour-hint').textContent='Continuar'
   }
   function reset(mode:'buoy'|'tack'|'ria',guided?:Tour){
     schoolMenu(false)
@@ -352,7 +381,7 @@ async function launch(){
     if(guided){
       const breeze=guided.wind
       get('wind').value=String(breeze.wind)
-      get('from').value=String(breeze.from)
+      get('wind-to').value=String(reciprocal(breeze.from))
     }
     assistance()
     sync()
@@ -374,6 +403,8 @@ async function launch(){
     }
     release()
     helmView(inspecting,steer)
+    if(arrived)clearArrival()
+    if(!inspecting&&!closeUp)changeHullView(s.boat,id,onboard)
     preferred=s.boat=id
     boatDetails()
     sync()
@@ -403,7 +434,7 @@ async function launch(){
     paused=false
     pauseTools()
     get('wind').value=String(tour.wind.wind)
-    get('from').value=String(tour.wind.from)
+    get('wind-to').value=String(reciprocal(tour.wind.from))
     document.querySelector('details')!.open=false
     assistance()
     sync()
@@ -460,11 +491,11 @@ async function launch(){
       if(guide&&reached&&(reached.stop||guide.done)){
         if(guide.done){
           arrived=guide.tour
-          if(atRodas())get('to-vigo').textContent='Volver a Vigo · Viento 165°'
-          if(atVigo())get('inlet').textContent='Continuar a San Simón · Viento 165°'
-          if(arrived===inlet)get('passage').textContent='Continuar a Cíes · Viento 345°'
-          if(atRodas())get('atlantic').textContent=arrived===islands?'Continuar al faro sin reiniciar':'Continuar al faro · Viento 345°'
-          if(arrived===atlantic)get('homeward').textContent='Volver a Rodas · Viento 192°'
+          if(atRodas())continuation('to-vigo','Volver a Vigo')
+          if(atVigo())continuation('inlet','Continuar a San Simón')
+          if(arrived===inlet)continuation('passage','Continuar a Cíes')
+          if(atRodas())continuation('atlantic','Continuar al faro')
+          if(arrived===atlantic)continuation('homeward','Volver a Rodas')
           takeOver()
         }else{
           stopover=true
@@ -503,14 +534,16 @@ async function launch(){
       updateChart(s,c,false,guide,tide.level)
       const a=apparent(s,c)
       get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
-      get('view').title=get('view').textContent||''
-      get('view').classList.toggle('outside',get('view').textContent==='Exterior')
-      const source=String(Math.round(c.from)%360).padStart(3,'0')+'°'
+      const targetView=get('view').textContent||''
+      get('view').title=targetView==='Exterior'?'Ver el barco completo':targetView==='A bordo'?'Subir a bordo':targetView
+      get('view').setAttribute('aria-label',get('view').title)
+      get('view').classList.toggle('outside',targetView==='Exterior')
+      const flow=flowLabel(c.from)
       needle.style.opacity=c.wind>0?'1':'0'
-      windLabel.textContent=c.wind>0?'De '+source:'Calma'
+      windLabel.textContent=c.wind>0?'Hacia '+flow:'Calma'
       const angle=Math.round(Math.abs(direction))
-      const side=angle<4?'de frente':angle>176?'por detrás':angle+'° a la '+(direction>0?'derecha':'izquierda')
-      indicator.title=c.wind>0?'Viento simulado de '+source+' · '+side+' de la vista':'Calma'
+      const side=angle<4?'hacia delante':angle>176?'hacia atrás':angle+'° a la '+(direction>0?'derecha':'izquierda')
+      indicator.title=c.wind>0?'Viento simulado hacia '+flow+' · '+side+' en la vista':'Calma'
       indicator.setAttribute('aria-label',indicator.title)
       get('lesson').hidden=!!(cruise&&!guide&&!incident&&!arrived)
       const {distance,bearing}=approach(s)
@@ -520,8 +553,8 @@ async function launch(){
       get('goal').textContent=incident||stage||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=incident?'':stopover?'Seguir para volver a Vigo':atRodas()?'Viento y ajustes · Faro o Vigo':arrived===atlantic?'Viento y ajustes · Volver a Rodas':
-        atVigo()?'Viento y ajustes · Seguir a Rande':arrived===inlet?'Viento y ajustes · Seguir a Cíes':arrived?'En pausa · Seguir para navegar':inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):guide?
+      const result=incident?'':stopover?'Seguir para volver a Vigo':atRodas()?'Paseos · Faro o Vigo':arrived===atlantic?'Paseos · Volver a Rodas':
+        atVigo()?'Paseos · Seguir a Rande':arrived===inlet?'Paseos · Seguir a Cíes':arrived?'En pausa · Seguir para navegar':inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):guide?
         'Tramo '+(guide.leg+1)+'/'+guide.tour.legs.length+' · '+(Math.hypot(s.x-guide.target.x,s.z-guide.target.z)/1852).toFixed(2).replace('.',',')+' M':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'

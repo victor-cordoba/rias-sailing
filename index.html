@@ -9,34 +9,63 @@
 <header>
 <button type="button" id="skipper" aria-label="Modos, escuela y reinicio" aria-expanded="false" aria-controls="school" title="Modos y escuela"><img src="./capitan.svg" alt=""></button>
 <div id="instruments"><div id="hud"></div><div id="wind-indicator" role="img"><div class="dial"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path fill="#c9e6ed" opacity=".58" d="M-3 4 0 12 3 4Z"/><path fill="#ffbc5b" stroke="#ffdfa6" stroke-width=".8" d="M0-14 6-1 0-4-6-1Z"/><circle r="2.1" fill="white"/></svg></div><span></span></div></div>
-<div id="actions"><button id="view">A bordo</button><button id="pause">Pausa</button></div>
-<details id="settings"><summary title="Viento y ajustes" aria-label="Viento y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.2 1.2 2.5-.6 2 3.5-1.8 1.9v3l1.8 1.9-2 3.5-2.5-.6-2.2 1.2L14 22h-4l-.7-2.5-2.2-1.2-2.5.6-2-3.5 1.8-1.9v-3L2.6 8.6l2-3.5 2.5.6 2.2-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></summary>
+<div id="actions">
+      <button type="button" id="glass" aria-label="Prismáticos" title="Prismáticos" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+          <circle cx="5.75" cy="16" r="4.25"/><circle cx="18.25" cy="16" r="4.25"/>
+          <path d="M2 14 5.8 5.1Q6.2 4 7.8 4H10v12m12-2-3.8-8.9Q17.8 4 16.2 4H14v12M10 8h4m-4 6h4"/>
+        </svg>
+      </button>
+<button id="view">A bordo</button><button id="pause">Pausa</button></div>
+<details id="settings"><summary title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.2 1.2 2.5-.6 2 3.5-1.8 1.9v3l1.8 1.9-2 3.5-2.5-.6-2.2 1.2L14 22h-4l-.7-2.5-2.2-1.2-2.5.6-2-3.5 1.8-1.9v-3L2.6 8.6l2-3.5 2.5.6 2.2-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></summary>
 <div class="settings-panel">
-<h2>Viento y ajustes</h2>
-<div class="fleet">
+<div class="settings-head">
+  <h2>Ajustes</h2>
+  <button type="button" id="dismiss" aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+</div>
+<div id="options" role="group" aria-label="Apartados de ajustes">
+  <button id="departure" aria-controls="departure-panel" aria-pressed="true">Salida</button>
+  <button id="weather" aria-controls="weather-panel" aria-pressed="false">Viento y mar</button>
+  <button id="image" aria-controls="image-panel" aria-pressed="false">Imagen</button>
+</div>
+<div class="settings-body">
+<div id="departure-panel">
+  <div class="port">
+    <canvas id="port-map" width="660" height="192" aria-hidden="true"></canvas>
+    <label for="place">Zona de salida</label>
+    <select id="place" aria-describedby="port-hint"></select>
+  </div>
+  <p id="port-hint">Cambiar de zona inicia una nueva salida.</p>
+  <div class="itineraries">
+    <button id="tours" type="button" aria-controls="routes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h9a2.75 2.75 0 1 0 0-5.5H8A2.75 2.75 0 1 1 8 6h8.5"/></svg>Paseos guiados<span id="tour-hint">6 rutas</span></button>
+<div id="routes" hidden>
+<button id="passage" type="button">San Simón → Cíes</button>
+<button id="inlet" type="button">Vigo → Rande → San Simón</button>
+<button id="crossing" type="button">Vigo ⇄ Cangas</button>
+<button id="atlantic" type="button">Rodas → Faro de Cíes</button>
+<button id="homeward" type="button">Faro → Rodas</button>
+<button id="to-vigo" type="button">Rodas → Vigo</button>
+<p>Piloto con J/80. Toca la caña para gobernar. En Cangas, pulsa Seguir para volver.</p>
+</div>
+  </div>
+  <div id="free-sail">
+    <div class="fleet">
   <label for="boat">Embarcación</label>
   <select id="boat" aria-describedby="boat-info"></select>
   <p id="boat-info" role="status"></p>
 </div>
-<button id="boat-view" type="button">Ver el barco de cerca</button>
-<button id="helm-view" type="button">Ver caña y escota en 3D</button>
-<button id="tours" type="button" aria-controls="routes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h9a2.75 2.75 0 1 0 0-5.5H8A2.75 2.75 0 1 1 8 6h8.5"/></svg>Paseos guiados</button>
-<div id="routes" hidden>
-<button id="passage" type="button">Paseo · San Simón → Cíes</button>
-<button id="inlet" type="button">Paseo · Vigo → Rande → San Simón</button>
-<button id="crossing" type="button">Paseo · Vigo ⇄ Cangas</button>
-<button id="atlantic" type="button">Paseo · Rodas → Faro de Cíes</button>
-<button id="homeward" type="button">Paseo · Faro → Rodas · 192°</button>
-<button id="to-vigo" type="button">Paseo · Rodas → Vigo</button>
-<p>La escuela y los paseos usan el J/80. Al llegar, elige el siguiente tramo para conservar la derrota. En Cangas pulsa Seguir para volver. Toca la caña para retomar el mando.</p>
-</div>
-<label for="place">Punto de salida</label><select id="place"></select>
-<label>Viento <output id="kw"></output><input type="range" id="wind" min="0" max="25" value="12"></label>
-<label>Desde <output id="df"></output><input type="range" id="from" min="0" max="359" value="15"></label>
-<label for="assist">Navegación libre</label>
-<select id="assist"><option value="manual">Simulación · Manual</option><option value="auto">Paseo · Mayor automática</option></select>
+    <label for="assist">Trimado en navegación libre</label>
+<select id="assist"><option value="manual">Manual</option><option value="auto">Mayor automática</option></select>
 <p id="coach"></p>
-<label for="tide">Marea manual · simulada</label>
+  </div>
+</div>
+<div id="weather-panel" hidden>
+  <label for="wind">Intensidad del viento <output id="kw"></output></label>
+  <input type="range" id="wind" min="0" max="25" value="12">
+  <label for="wind-to">Sopla hacia <output id="df"></output></label>
+  <input type="range" id="wind-to" min="0" max="359" value="195">
+  <p>La flecha gira con la cámara. Los grados se miden desde el norte.</p>
+  <label for="tide">Marea manual · simulada</label>
 <select id="tide">
   <option value="0">Nivel de partida</option>
   <option value="0.4">+0,4 m</option>
@@ -44,13 +73,22 @@
   <option value="1.2">+1,2 m</option>
 </select>
 <p>Altura sobre el nivel del juego. Las zonas inundadas siguen cerradas al paso.</p>
-<label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
+</div>
+<div id="image-panel" hidden>
+  <h3>Primeros planos</h3>
+  <div class="close-views">
+    <button id="boat-view" type="button">Ver el barco de cerca</button>
+<button id="helm-view" type="button">Ver caña y escota en 3D</button>
+  </div>
+  <label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
 <label for="quality">Calidad gráfica</label>
 <select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option></select>
 <p id="device"></p>
 <p id="perf"></p>
 <p>El juego usa costa aproximada, viento y tráfico simulados. Sin validez náutica.</p>
-<p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></div></details></header>
+<p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></div>
+</div>
+</div></details></header>
 <nav id="school" aria-label="Modos y escuela" hidden>
 <button id="ria" aria-pressed="true">Ría · Navegación libre</button>
 <button id="buoy" aria-pressed="false">A la boya</button>

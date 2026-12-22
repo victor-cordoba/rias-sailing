@@ -151,6 +151,13 @@ export async function makeScene(){
   }
   let orbit=0,pitch=0,drag:number|undefined,lastX=0,lastY=0
   function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
+  const seatOffset=(id:BoatId)=>id==='ilca'?.44:id==='oceanis'?.99:.76
+  const chaseDistance=(id:BoatId)=>Math.max(20,12/camera.aspect)*(id==='ilca'?.6:id==='oceanis'?1.36:1)
+  const viewOffset=(id:BoatId,onboard:boolean)=>onboard?
+    Math.atan2(seatOffset(id),8.53*(fleet[id].length/8)):Math.atan2(5,chaseDistance(id))
+  function changeHullView(before:BoatId,after:BoatId,onboard:boolean){
+    orbit+=viewOffset(after,onboard)-viewOffset(before,onboard)
+  }
   const canvas=renderer.domElement
   let target:Landmark|undefined
   function aim(landmark?:Landmark){target=landmark}
@@ -217,7 +224,7 @@ export async function makeScene(){
     const starboard=wave(s.x-span*dz,s.z+span*dx,s.time,s.chop)
     const roll=Math.atan2(starboard-port,2*span)
     const seat=dinghy?1.22:cruiser?4.24:2.53
-    const side=dinghy?.44:cruiser?.99:.76
+    const side=seatOffset(active)
     eyeY=dinghy?1.11:cruiser?2.54:2.1
     boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5,s.z)
     boat.rotation.set(Math.atan2(fore-aft,4*scale),-h,roll-s.heel*rad,'YXZ')
@@ -250,8 +257,8 @@ export async function makeScene(){
       camera.updateProjectionMatrix()
     }
     const view=h+orbit
-    const distance=Math.max(20,12/camera.aspect)*(dinghy?.6:cruiser?1.36:1)
-    const offset=onboard?Math.atan2(side,8.53*scale):Math.atan2(5,distance)
+    const distance=chaseDistance(active)
+    const offset=viewOffset(active,onboard)
     let angle=view-offset
     boat.visible=!magnified
     camera.up.set(0,1,0)
@@ -370,5 +377,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {draw,aim,tide,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

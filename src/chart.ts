@@ -6,6 +6,7 @@ import {localName,locationCard} from './location'
 import './chart.css'
 import {logFix} from './route'
 import type {Tour} from './guide'
+import {reciprocal} from './wind-dial'
 import {rad,wrap,type State,type Input} from './sim'
 
 type Point = {x:number,z:number}
@@ -87,12 +88,6 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   root.id='game-chart'
   root.innerHTML=`
     <div id="chart-tools">
-      <button type="button" id="glass" aria-label="Prismáticos" title="Prismáticos" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
-          <circle cx="5.75" cy="16" r="4.25"/><circle cx="18.25" cy="16" r="4.25"/>
-          <path d="M2 14 5.8 5.1Q6.2 4 7.8 4H10v12m12-2-3.8-8.9Q17.8 4 16.2 4H14v12M10 8h4m-4 6h4"/>
-        </svg>
-      </button>
       <button type="button" id="scenic" hidden aria-label="Ver paisaje sin mandos" title="Ver paisaje sin mandos">
         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
           <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 15l5-5 5 5 3-3 5 4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -344,7 +339,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     label('N',38,17);label('S',38,59);label('O',17,38);label('E',59,38)
     if(wind.wind>0){
       disc(w-30,30,22,'#082735e6')
-      needle(w-30,30,wind.from+180,'#8be8f9',16)
+      needle(w-30,30,reciprocal(wind.from),'#8be8f9',16)
     }
     ctx.fillStyle='#082735e6';ctx.fillRect(8,h-36,bar+80,28)
     ctx.strokeStyle='white';line(16,h-22,16+bar,h-22)
@@ -360,7 +355,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       label('Boyas simuladas',w-69,h-49)
     }
     get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O · '+bearing(boat.heading)+' · '+(boat.speed*3600/1852).toFixed(1)+' kn'
-    get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
+    get('wind').textContent=wind.wind>0?'Viento hacia '+bearing(reciprocal(wind.from))+' · '+wind.wind.toFixed(1)+' kn':'Calma'
   }
   function recenter(){
     follow=true

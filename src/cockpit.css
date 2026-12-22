@@ -50,10 +50,15 @@ body #hud{background:none;letter-spacing:0;border:none;box-shadow:none;backdrop-
 #wind-indicator span{font-variant-numeric:tabular-nums}
 body #actions{display:flex;align-items:center;height:44px;gap:5px;margin-left:auto}
 body #actions button{font-size:0;color:white;position:relative}
-#actions button::before{position:absolute;inset:0;margin:auto;content:'';width:21px;height:21px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
+#actions button:not(#glass)::before{position:absolute;inset:0;margin:auto;content:'';width:21px;height:21px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
 #pause{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='3' width='5' height='18' rx='1.7'/%3E%3Crect x='14' y='3' width='5' height='18' rx='1.7'/%3E%3C/svg%3E")}
 #pause.resume{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3Q5 1 7 2L22 11Q24 12 22 13L7 22Q5 23 5 21Z'/%3E%3C/svg%3E")}
-#view{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none'%3E%3Cpath d='M3 6H7L9 3H15L17 6H21Q23 6 23 8V18Q23 20 21 20H3Q1 20 1 18V8Q1 6 3 6Z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
+/* Show the destination view, from the helm or the entire sailboat. */
+#view{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2 12h5m10 0h5M7 21H2L9.5 6 12 3l2.5 3L22 21h-5M7 21l3-9h4l3 9M12 3v9M5 14l3-3m11 3-3-3'/%3E%3C/svg%3E")}
+#view.outside{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M11 2v13H3L11 2Zm3 3 7 10h-7ZM2 18h20l-3 3H5l-3-3Z'/%3E%3C/svg%3E")}
+body #actions #view::before{width:24px;height:24px}
+body #actions #glass[aria-pressed=true]{background:#ffda98;color:#153248}
+body #game-chart #chart-tools:has(#scenic[hidden]),body:has(#settings[open]) #game-chart #chart-tools{display:none}
 body #actions #view.outside,body #actions #pause.resume,body #settings[open] summary{color:#153248;background:#ffda98}
 header #settings,header #settings[open]{
   padding:0;position:static;border:none;box-shadow:none;border-radius:50%;background:none;
@@ -68,9 +73,6 @@ header #settings,header #settings[open]{
   box-shadow:0 12px 44px #0517205c;overflow:auto;max-height:calc(100dvh - var(--card-y) - var(--base));
   overscroll-behavior:contain;pointer-events:auto;backdrop-filter:blur(20px)
 }
-.settings-panel h2{font-size:20px;letter-spacing:-.03em;margin:3px 0 9px}
-#settings button{font-size:14px;display:block;width:100%;border-radius:14px;margin-top:6px}
-#settings #boat-view{background:#fde2b3;color:#142d37}
 #school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:220px;padding:7px}
 #school button{display:block;width:100%;border-radius:16px;text-align:left;font-size:14px;background:transparent;border:none;box-shadow:none}
 #school button[aria-pressed=true]{background:#fff7e4;color:#162f3b}
@@ -96,8 +98,8 @@ body #game-chart #chart-tools button[hidden],body:not(.scenic) #scenic span{disp
 body.scenic #game-chart #chart-tools button:not(#scenic){display:none}
 body.scenic #game-chart #chart-tools #scenic{display:flex;padding:0 11px}
 body.scenic #game-chart:not(.expanded) #location,body:has(#settings[open]) #game-chart:not(.expanded) #location{display:none}
-@media(max-width:830px){#instruments{font-size:12px;left:44%}body #hud{padding:9px}}
-@media(max-width:680px){
+@media(max-width:960px){#instruments{font-size:12px;left:41%}body #hud{padding:9px}}
+@media(max-width:740px){
   body{--card-y:calc(var(--top) + 90px);--card-h:91px}
   #instruments{left:50%;top:50px;font-size:clamp(10px,3vw,12px)}
   body #hud{padding:8px}
@@ -117,7 +119,7 @@ body.scenic #game-chart:not(.expanded) #location,body:has(#settings[open]) #game
   body #lesson{padding:1px 4px 5px}
   body #lesson .modes button{min-height:40px}
 }
-@media(max-height:520px) and (max-width:680px){
+@media(max-height:520px) and (max-width:740px){
   body{--card-y:calc(var(--top) + 86px);--card-h:54px}
   body:not(.scenic) #game-chart #chart-tools:not([hidden]){right:calc(var(--right) + 144px);top:var(--card-y)}
 }
@@ -125,17 +127,6 @@ body.scenic #game-chart:not(.expanded) #location,body:has(#settings[open]) #game
 #school button[hidden],#lesson[hidden],#school[hidden],#splash[hidden]{display:none}
 #settings[open] summary{box-shadow:0 0 0 2px #fff6}
 
-.fleet{margin:10px 0;padding:12px;background:#1b414d;border:1px solid #ffffff24;border-radius:16px}
-.fleet label{margin:0;color:#b3e4da;font-size:10px}
-.fleet select{margin:4px 0 3px;font-size:16px;font-weight:600;color:#fff9e8;background:#0b2935}
-#boat-info{min-height:1.3em;margin:3px 0 0;color:#deedf0;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
 #arc #wheel,body.wheeled #arc>:not(#wheel){display:none}
 body.wheeled #arc #wheel{display:block;filter:drop-shadow(0 3px 3px #001825)}
 
-#settings #tours{display:flex;align-items:center;justify-content:center;gap:8px;background:#174650;color:#cef4ed}
-#tours svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
-#tours::after{content:'';width:7px;height:7px;border-bottom:2px solid;border-right:2px solid;transform:rotate(45deg);margin:-4px 0 0 3px}
-#tours[aria-expanded=true]::after{transform:rotate(225deg);margin-top:5px}
-#routes[hidden]{display:none}
-#settings #routes button{font-size:13px;min-height:44px;text-align:left}
-#routes p{margin:8px 4px;color:#bfd4d7}
