@@ -166,3 +166,9 @@ La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego ob
 [Patrulleras y veleros](src/harbour-traffic.ts), segundo catamarán, [carguero y amarres](src/port.ts) de creación propia. El carguero de 120 × 24 m se sitúa como ambientación junto a la cuarta grúa de Guixar. El color identifica dos servicios marítimos simulados sin reproducir escudos ni embarcaciones concretas. Ocupación, circuitos y horarios son ficticios. La posición de las bateas se explica en [GEODATA](GEODATA.md).
 
 Los personajes del arcade y de su escena de carga, los edificios de Augacero y los vehículos son originales. No se han incorporado rostros, metraje, audio ni gráficos de televisión. El escenario de la carrera está aislado de las coordenadas de la ría.
+
+## Materiales y vehículos de 0.10.0
+
+El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno reflejado por [los herrajes](src/rig-light.ts) se generan en el juego. El nuevo [catamarán](src/catamaran.ts) combina dos cascos, pasaje y dos estelas. Su forma se inspira en los ferris de la ría. Las dimensiones y la decoración son aproximadas.
+
+[Vehículos](src/express-craft.ts), [espuma y humo](src/express-sea.ts), [callejero](src/express-town.ts), [playa](src/express-beach.ts), personajes y mezcla de audio de la carrera son originales. La carrera no usa imágenes de una serie, retratos de personas públicas, voces ajenas ni material geográfico. No se han incorporado modelos ni grabaciones externos en esta revisión.

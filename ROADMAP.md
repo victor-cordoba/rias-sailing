@@ -60,3 +60,9 @@ En 0.9.0 comparar el abatimiento del ILCA al través y en popa antes de ajustar 
 
 - **A00 y B09**. La selección de bateas de Rande pasa a 63 centros. Revisar con imágenes fechadas los polígonos de Moaña y Domaio antes de ampliarlos. Contrastar la silueta del carguero y la ocupación de pantalanes. Verificar dos ferris, dos patrulleras y dos veleros en libre, y la separación respecto al piloto. Siguen pendientes la prevención de abordajes, CPA, TCPA y rutas a las islas.
 - **C13.3**. Segunda versión de la carrera en la ría ficticia de Augacero, con escena de carga, transformación del capitán original, calles inundadas, seis encuentros, carga y pérdida de fardos, indicador de casco y meta en Praia do Rechupe. Validar ambos vehículos, accesibilidad de los controles y retorno a la misma partida. Mantener la combinación fuera de la portada.
+
+### Después de 0.10.0
+
+1. **Costa y mar**. Contrastar el perfil desde el Náutico con Vigo y Cangas a la misma distancia focal. Mejorar primero los cantiles, las fachadas visibles, el muelle y las sombras junto al agua. Repetir después en Rande, San Simón, Rodas y la cara atlántica. Conservar la travesía sin cortes y documentar la procedencia de cada corrección.
+2. **Barco**. Contrastar recorridos del J/80, tornillería, mordazas, sombras de contacto y paso de la mayor por los motones. Medir el giro y la pérdida de arrancada después de una virada fallida en ambos sentidos. Los tiempos del modelo no son mediciones en el mar.
+3. **Carrera**. Revisar los diez encuadres de los dos recorridos, legibilidad nocturna, sensación de planeo, aviso de disparo y animación de entrega. Medir en iOS los gestos simultáneos y la liberación de recursos al repetir.

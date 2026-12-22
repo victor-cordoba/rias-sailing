@@ -10,11 +10,11 @@ El tráfico adicional de [harbour-traffic.ts](src/harbour-traffic.ts) se activa 
 
 ## Ahorro de minutos de GitHub Actions
 
-El propietario ha solicitado agrupar cambios. Mantener la tarea horaria para desarrollo. Hasta la renovación del 1 de enero de 2027 UTC, evitar nuevos consumos automáticos salvo indicación posterior del propietario. Consultar resultados existentes es suficiente para diagnosticar las revisiones ya realizadas. No cambiar facturación, presupuestos ni planes.
+El propietario ha pedido una publicación agrupada del lote 0.10.0 tras el aviso de consumo de diciembre. Priorizar pruebas fuera de Actions. Revisar el cupo antes de abrir más revisiones y agrupar las siguientes mejoras. No cambiar facturación, presupuestos ni planes.
 
-1. Consultar primero las ramas, PR, SHA y desencadenantes. Trabajar en `codex/ria-siguiente-lote` sin PR abierta. Un push ahí no consume minutos con los workflows comprobados en c30e044. Abrir una PR, incluso en borrador, o empujar a su rama vuelve a ejecutar los seis grupos completos.
+1. Consultar primero las ramas, PR, SHA y desencadenantes. Durante la preparación de 0.10.0 se trabajó en `codex/ria-siguiente-lote` sin PR abierta. Un push ahí no consume minutos con los workflows comprobados en c30e044. Abrir una PR, incluso en borrador, o empujar a su rama vuelve a ejecutar los seis grupos completos.
 2. Conservar el trabajo en commits y validar con Node 24, Python y navegador en el entorno de desarrollo cuando esté disponible. Si Cloud falla, avanzar en lo independiente y dejar constancia de las pruebas pendientes. No disparar Actions como sustituto de cada ensayo local ni reintentar automáticamente.
-3. Tras la renovación, preparar una sola PR por conjunto de mejoras significativas y un pase completo de revisión visual con todas las pruebas. La comprobación nativa de producción posterior a cada integración permanece obligatoria. No se concede permiso para omitir pruebas, fusionar trabajo sin revisar o desplegar por otro medio.
+3. Preparar una sola PR por conjunto de mejoras significativas y un pase completo de revisión visual con todas las pruebas. La comprobación nativa de producción posterior a cada integración permanece obligatoria. No se concede permiso para omitir pruebas, fusionar trabajo sin revisar o desplegar por otro medio.
 
 ## Retomar el trabajo
 
@@ -129,3 +129,10 @@ La rosa ampliada de [compass.ts](src/compass.ts) se abre al tocar Rumbo. Mantene
 La [PR #23](https://github.com/victor-cordoba/rias-sailing/pull/23) se publicó en dab2ce5 y pasó el [control nativo](https://github.com/victor-cordoba/rias-sailing/actions/runs/51002582339). Consultar los controles posteriores antes de retomar. En la carta conservar el norte, la dirección real del ojo, la proa y el origen del viento. Probar gesto de pellizco y cierre modal. En ILCA, board es la fracción bajada del recorrido disponible, leeway son grados a estribor con signo. Distinguir rumbo de proa y trayectoria. La orza nunca sale del todo. El nivel del mar no acredita un calado.
 
 Los sonidos se sintetizan en el dispositivo tras un gesto explícito. El volumen no debe tomar la caña al piloto. Conservar la escena arcade bajo demanda, aislada de la navegación y fuera de la interfaz habitual. Comprobar con [flota](scripts/fleet.mjs) la entrada solo en pausa, el turbo y la salida al mismo punto. Los récords pertenecen al navegador. No añadir destinos reales a esa escena.
+
+## Contactos, aparejo y carrera en 0.10.0
+
+- `speed` conserva el signo longitudinal. Usar la velocidad sobre el agua para la corredera y la velocidad relativa normal para un impacto. Probar con viento exactamente en proa, sin viento, con arrancada atrás y en cada casco. Conservar el último estado seguro y la maniobra de separación sin teletransporte. Repetir [recovery](tests/recovery.test.mjs) y el barrido del tráfico.
+- En los tres [primeros planos de escota](src/ropework.ts), conservar la cámara en el sistema del barco y el extremo móvil en el puño. Una vista pausada se repinta si cambia el punto de vista, el estado, la luz, la marea o las texturas disponibles. Invalidar también al volver de la carrera.
+- En Fariña Express mantener el reloj a 60 Hz, la meta y el mundo inventados, el personaje original, la carga diferida y la vuelta a la misma derrota. [Flota](scripts/fleet.mjs) prueba la interfaz y [travesía](scripts/voyage.mjs) reproduce dos entregas con controles sintéticos y captura diez fotogramas del mismo motor. Mantener esas herramientas fuera de dist.
+- La versión de Ajustes se escribe al compilar. Consultar tanto la portada como [version.json](https://sailing.victorcordoba.com/version.json) y los recursos antes de anunciar una publicación.

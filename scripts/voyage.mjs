@@ -98,6 +98,56 @@ try{
       env.draw(pose,0,false,false,0,true)
       return {houses:marketHillside(env.land).length,stats:env.stats()}
     }
+    // Sample real geometry in the same renderer after all passage checks.
+    // This fixture only runs through Vite, without adding controls to dist.
+    window.trafficStudy=(across,along)=>{
+      const time=315,sail={...start(),time}
+      env.change('noon')
+      env.quality(1.5)
+      env.ferry(time,true,1,true)
+      const {x,z,vx,vz}=env.obstacles.at(-2)
+      const speed=Math.hypot(vx,vz)
+      if(!(speed>0))throw Error('Falta el catamarán')
+      sail.x=x+(across*vz+along*vx)/speed
+      sail.z=z+(-across*vx+along*vz)/speed
+      const reason=contact(sail,env.land,env.nearby(sail))
+      if(reason)throw Error('Encuadre del ferri · '+reason)
+      env.aim({x,z,y:3.4,name:'Catamarán'})
+      env.draw(sail,0,false,false,0,true)
+      return {x,z,speed,stats:env.stats()}
+    }
+    window.runExpress=async()=>{
+      const [{expressView},{race,advance,delivered,points,gates,gateX,pierX}]=await Promise.all([
+        import('/src/express-view.ts'),import('/src/express.ts')])
+      const view=expressView(env.renderer),frames=new Map(),summary=[]
+      for(const jet of [false,true]){
+        const state=race(jet)
+        state.phase='loading'
+        function save(id,when){
+          if(when&&!frames.has(id))frames.set(id,{...state})
+        }
+        for(let i=0;i<6500&&state.phase!=='finish';i++){
+          const x=state.gate>gates?pierX:gateX(state.gate)
+          advance(state,1/60,(x-state.x)*.12,true)
+          if(!jet){
+            save('guardia',state.loadTime>1.12)
+            save('carga',state.loadTime>4.12)
+            save('vuelo',state.shock>0)
+            save('fuego',state.lock!==null&&state.shot>.23)
+            save('calle',state.distance>2025)
+            save('muelle',state.distance>3345)
+            save('playa',state.distance>4168)
+          }else save('moto',state.distance>1250)
+        }
+        if(!delivered(state)||!points(state)||state.loaded!==gates)throw Error('Entrega fallida')
+        summary.push({jet,time:state.time,hits:state.hits,cargo:state.cargo,score:points(state)})
+        for(let i=0;i<67;i++)advance(state,1/60,0,false)
+        save(jet?'rechupe':'descarga',true)
+      }
+      window.arcadeFrame=id=>view.draw(frames.get(id))
+      window.endArcade=view.dispose
+      return {summary,names:[...frames.keys()]}
+    }
     window.sample=()=>{
       let name='',look=0,tilt=0,deck=false
       if(pilot.done&&west){
@@ -244,6 +294,20 @@ try{
     assert.ok(data.houses>=10,'Falta el caserío sobre la lonja')
     await page.screenshot({path:'mar-paseo-lonja-'+name+'.png'})
   }
+  assert.deepEqual(errors,[])
+  for(const [name,cross,along] of [['costado',103,14],['estelas',-43,-82]]){
+    const info=await page.evaluate(([x,z])=>window.trafficStudy(x,z),[cross,along])
+    console.log('Catamarán',name,JSON.stringify(info))
+    await page.screenshot({path:'mar-ferri-'+name+'.png'})
+  }
+  const arcade=await page.evaluate(()=>window.runExpress())
+  assert.equal(arcade.names.length,10)
+  console.log('Fariña Express · dos entregas',JSON.stringify(arcade.summary))
+  for(const name of arcade.names){
+    await page.evaluate(id=>window.arcadeFrame(id),name)
+    await page.screenshot({path:'mar-augacero-'+name+'.png'})
+  }
+  await page.evaluate(()=>window.endArcade())
   assert.deepEqual(errors,[])
   await page.close()
   await tourWithTouch(browser)

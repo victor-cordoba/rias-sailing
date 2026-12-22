@@ -2,7 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
-## En preparación · Pendiente de revisión conjunta
+## 0.10.0 · Maniobras, cubierta y noche de Augacero
+
+- Recuperación al quedar aproado y maniobra de separación de muelles y costa. Golpes según ángulo, velocidad relativa y tipo de contacto, con sonido opcional y daño acumulado.
+- Primer plano orientable de winches y polea. Escotas trenzadas que siguen el puño, nueva forma del paño y reflejos en los herrajes.
+- Doble estela y casco de catamarán en los ferris. Bloques de granito en el morro de Cangas, vegetación y línea húmeda en costa. La espuma responde a la forma de las crestas.
+- Cámara de cubierta con un icono de gobierno, versión visible en Ajustes y menos trabajo de dibujo en pausa.
 
 - Portada del repositorio con botón de juego, captura de Rodas, flota, paseos, escuela e insignias. Ayuda de juego e instalación en documentos independientes.
 - Retrato vectorial del capitán, banderas y morse de Vigo, tipografía Barlow Condensed y mensaje de carga mecanografiado con movimiento reducido opcional.
