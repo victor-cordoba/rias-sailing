@@ -1,10 +1,11 @@
+import {fleet,type BoatId} from './fleet.ts'
 import {windSea} from './wind-sea.ts'
 
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
 export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
-export const start = () => ({x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15})
+export const start = (boat:BoatId='j80') => ({boat,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15})
 export type State = ReturnType<typeof start>
 export type Input = {wind:number,from:number,tiller:number,sheet:number}
 export const defaults = ():Input => ({wind:12,from:15,tiller:0,sheet:33})
@@ -35,13 +36,17 @@ export function step(s:State,c:Input,dt:number){
   const {incidence,taut}=sailContact(s,c,awa)
   const fill = taut*Math.min(1,incidence/6)
   const trim = fill*Math.exp(-(((c.sheet-awa*.48)/31)**2))
-  const target = knot*Math.min(8,c.wind*(.36+.19*Math.sin(twa*rad)))*drive*trim
+  const model=fleet[s.boat]
+  // Broad reach planing allowance for the dinghy in a fresh simulated breeze.
+  const surf=s.boat==='ilca'?Math.min(.21,Math.max(0,(c.wind-13)*.023))*
+    Math.max(0,1-((twa-116)/51)**2):0
+  const target = knot*Math.min(model.cap,c.wind*((.36+.19*Math.sin(twa*rad))*model.power+surf))*drive*trim
   // Synthetic coast-down and acceleration time constants, in seconds.
   const desired=target*(1-.08*c.tiller**2)
-  s.speed=ease(s.speed,desired,dt,desired<s.speed?5.5:5)
-  s.yaw=ease(s.yaw,-c.tiller*Math.min(24,s.speed*6),dt,.48)
+  s.speed=ease(s.speed,desired,dt,desired<s.speed?model.coast:model.gain)
+  s.yaw=ease(s.yaw,-c.tiller*Math.min(model.maxTurn,s.speed*model.turn),dt,model.yawTime)
   s.heading=wrap(s.heading+s.yaw*dt)
-  s.heel=ease(s.heel,-Math.sin(aw.angle*rad)*drive*trim*Math.min(28,aw.speed**2*.29),dt,1.2)
+  s.heel=ease(s.heel,-Math.sin(aw.angle*rad)*drive*trim*Math.min(model.maxHeel,aw.speed**2*model.heel),dt,model.rollTime)
   const side = Math.abs(aw.angle)>178 ? Math.sign(s.boom) : -Math.sign(aw.angle)
   s.boom=ease(s.boom,side*Math.min(c.sheet,awa),dt,.5)
   s.x+=Math.sin(s.heading*rad)*s.speed*dt

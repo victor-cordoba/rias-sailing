@@ -1,0 +1,95 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import * as T from 'three/webgpu'
+import {buildDinghy} from '../src/dinghy.ts'
+import {buildCruiser} from '../src/cruiser.ts'
+
+const boats=[
+  {name:'ILCA 7',build:buildDinghy,pivot:[0,.90,-1.22],length:4.23,beam:1.37,draft:.787},
+  {name:'Oceanis 34.1',build:buildCruiser,pivot:[0,2.62,-1.10],length:9.96,beam:3.57,draft:2}
+]
+
+function assemble({build,pivot}){
+  const boat=new T.Group(),helm=new T.Group(),boom=new T.Group()
+  boat.add(helm,boom)
+  boom.position.set(...pivot)
+  const update=build(boat,helm,boom)
+  update(0,0)
+  boat.updateMatrixWorld(true)
+  return {boat,helm,boom,update}
+}
+
+for(const model of boats){
+  test(model.name+' · mallas, índices y escala de la embarcación',()=>{
+    const {boat}=assemble(model)
+    const box=new T.Box3()
+    boat.traverse(obj=>{
+      if(!obj.isMesh)return
+      const geo=obj.geometry
+      const {position,normal}=geo.attributes
+      assert.ok(position.count>=3)
+      assert.equal(normal.count,position.count)
+      for(const attr of Object.values(geo.attributes)){
+        assert.ok(attr.array.every(Number.isFinite),'atributo geométrico no finito')
+      }
+      if(geo.index){
+        assert.ok(geo.index.count>=3)
+        assert.equal(geo.index.count%3,0)
+        assert.ok(geo.index.array.every(i=>Number.isInteger(i)&&i>=0&&i<position.count))
+      }else assert.equal(position.count%3,0)
+      // Bounds in boat coordinates. Sheet cylinders have their own instance transforms.
+      if(!obj.isInstancedMesh){
+        geo.computeBoundingBox()
+        box.union(geo.boundingBox.clone().applyMatrix4(obj.matrixWorld))
+      }
+    })
+    assert.ok(!box.isEmpty())
+    const extent=box.getSize(new T.Vector3())
+    assert.ok(extent.z>=model.length-.01&&extent.z<model.length+1.5)
+    assert.ok(Math.abs(extent.x-model.beam)<.12)
+    assert.ok(Math.abs(box.min.y+model.draft)<.025)
+  })
+
+  test(model.name+' · gobierno y escota responden a mandos independientes',()=>{
+    const {boat,helm,boom,update}=assemble(model)
+    const sheet=[]
+    boat.traverse(obj=>{
+      if(obj.isInstancedMesh&&obj.instanceMatrix.usage===T.DynamicDrawUsage)sheet.push(obj)
+    })
+    assert.ok(sheet.length>0)
+    function rig(heading,load){
+      const matrices=[]
+      boom.rotation.y=heading
+      update(0,load)
+      for(const rope of sheet){
+        assert.ok(rope.count>0)
+        for(let i=0;i<rope.count;i++){
+          const m=new T.Matrix4()
+          rope.getMatrixAt(i,m)
+          assert.ok(m.elements.every(Number.isFinite))
+          assert.ok(Math.abs(m.determinant())>0,'tramo de cabo colapsado')
+          matrices.push(...m.elements)
+        }
+      }
+      return matrices
+    }
+    const slack=rig(.53,0)
+    const taut=rig(.53,1)
+    assert.notDeepEqual(taut,slack)
+    assert.notDeepEqual(rig(-.53,1),taut)
+    assert.deepEqual(rig(.53,0),slack)
+    function steering(input){
+      update(input,.5)
+      helm.updateMatrixWorld(true)
+      const pose=[]
+      helm.traverse(obj=>{
+        if(obj.isMesh)pose.push(...obj.matrixWorld.elements)
+      })
+      assert.ok(pose.length&&pose.every(Number.isFinite))
+      return pose
+    }
+    const center=steering(0)
+    assert.notDeepEqual(steering(-1),steering(1))
+    assert.deepEqual(steering(0),center)
+  })
+}

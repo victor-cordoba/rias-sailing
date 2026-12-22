@@ -1,3 +1,4 @@
+import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
 import {rodeira} from './rodeira'
 import {marketLight} from './market-light'
@@ -8,15 +9,14 @@ import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
 import {makeWake} from './wake'
 import {buildFerry} from './ferry'
-import {fitHull} from './hull'
-import {buildDeck} from './deck'
+import {boatLocker,type Cloth} from './player-boat'
+import {fleet,wheelDelta,type BoatId} from './fleet'
 import {bridgeLight} from './bridge-light'
 import {nearbyObstacles,rande} from './navigation'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
 import {loadTerrain} from './terrain'
-import {shapeCloth,sailColumns,sailRows} from './cloth-shape'
-import {sailcloth} from './sailcloth'
+import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
 import {facetSpan,rippleTexture} from './ocean'
 import {buoy} from './mission'
@@ -114,6 +114,8 @@ export async function makeScene(){
   const inverse=new T.Matrix4(),touch=new T.Vector3()
   const plane=new T.Plane(new T.Vector3(0,1,0),-1.02)
   const focus=new T.Vector3()
+  let active:BoatId='j80',pivot=2.93,eyeY=2.1
+  let wheelAngle=0,wheelTurn=0
   function helmView(active:boolean,steer:(n:number)=>void){
     if(inspect&&drag!==undefined)tillerInput(0)
     drag=undefined
@@ -126,15 +128,36 @@ export async function makeScene(){
     pointer.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height)
     ray.setFromCamera(pointer,camera)
     ray.ray.applyMatrix4(inverse.copy(boat.matrixWorld).invert())
+    if(active==='oceanis'){
+      plane.normal.set(0,0,1);plane.constant=-3.82
+      if(!ray.ray.intersectPlane(plane,touch))return
+      const x=touch.x-.99,y=touch.y-1.70,radius=Math.hypot(x,y)
+      if(radius<.055||drag===undefined&&radius>.56)return
+      const angle=Math.atan2(y,x)
+      if(drag===undefined)wheelTurn=0
+      else wheelTurn=T.MathUtils.clamp(wheelTurn+wheelDelta(wheelAngle,angle),-2.36,2.36)
+      wheelAngle=angle
+      tillerInput(Math.round(100*wheelTurn/2.36))
+      return true
+    }
+    const dinghy=active==='ilca'
+    plane.normal.set(0,1,0);plane.constant=dinghy?-.30:-1.02
     if(!ray.ray.intersectPlane(plane,touch))return
-    const forward=tiller.position.z-touch.z
-    if(drag===undefined&&(forward<.22||forward>1.66||Math.abs(touch.x)>1.35))return
+    const forward=pivot-touch.z
+    if(drag===undefined&&(forward<.12||forward>(dinghy?1.2:1.66)||Math.abs(touch.x)>(dinghy?.8:1.35)))return
     const angle=Math.atan2(touch.x,Math.max(.19,forward))
     tillerInput(Math.round(100*T.MathUtils.clamp(angle/.76,-1,1)))
     return true
   }
   let orbit=0,pitch=0,drag:number|undefined,lastX=0,lastY=0
   function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
+  const seatOffset=(id:BoatId)=>id==='ilca'?.44:id==='oceanis'?.99:.76
+  const chaseDistance=(id:BoatId)=>Math.max(20,12/camera.aspect)*(id==='ilca'?.6:id==='oceanis'?1.36:1)
+  const viewOffset=(id:BoatId,onboard:boolean)=>onboard?
+    Math.atan2(seatOffset(id),8.53*(fleet[id].length/8)):Math.atan2(5,chaseDistance(id))
+  function changeHullView(before:BoatId,after:BoatId,onboard:boolean){
+    orbit+=viewOffset(after,onboard)-viewOffset(before,onboard)
+  }
   const canvas=renderer.domElement
   let target:Landmark|undefined
   function aim(landmark?:Landmark){target=landmark}
@@ -165,44 +188,10 @@ export async function makeScene(){
     drag=undefined
   }
   const boat=new T.Group();scene.add(boat)
-  function line(a:number[],b:number[],radius=.014,color=0x364252,parent:T.Object3D=boat){
-    const v=new T.Vector3(...a),w=new T.Vector3(...b),d=w.clone().sub(v)
-    const o=mesh(parent,new T.CylinderGeometry(radius,radius,d.length(),8),color)
-    o.position.lerpVectors(v,w,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o
-  }
-  fitHull(boat)
-  for(const side of [-1,1]){
-    line([side*1,.66,.3],[0,8.4,-.65],.009,0x78858a)
-  }
-  line([0,.6,-.65],[0,10,-.65],.065,0x425562)
-  line([0,.85,-3.94],[0,8.25,-.65],.01,0x728086)
-  line([0,.68,3.78],[0,9.9,-.65],.007,0x66737b)
-  const tiller=new T.Group();boat.add(tiller);tiller.position.set(0,.83,2.93)
-  const main=new T.Group(),jib=new T.Group()
-  boat.add(main,jib);main.position.set(0,1.66,-.65);jib.position.set(0,.85,-3.84)
-  const rig=buildDeck(boat,tiller,main)
-  line([0,0,0],[0,0,3.55],.065,0x334350,main)
-  function sail(parent:T.Group){
-    const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
-    if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
-    const cloth=mesh(parent,g,0xfffefa)
-    cloth.material.map=sailcloth(parent===jib)
-    cloth.material.emissiveMap=cloth.material.map
-    cloth.material.emissive.set(0xffebc5)
-    cloth.material.emissiveIntensity=0
-    cloth.material.roughness=.88
-    return cloth
-  }
-  const mainsail=sail(main),foresail=sail(jib)
-  function trim(cloth:typeof mainsail,height:number,length:number,rake:number,s:State,load:number){
-    const g=cloth.geometry
-    shapeCloth(g.attributes.position,height,length,rake,s.boom,load,s.time)
-    g.attributes.position.needsUpdate=true
-    g.computeVertexNormals()
-  }
+  const setBoat=boatLocker(boat)
   const reflectedCloth=new T.Color(0xd6d9ce)
   const panelNormal=new T.Vector3(),edge=new T.Vector3()
-  function planeOf(cloth:typeof mainsail,direct:number){
+  function planeOf(cloth:Cloth,direct:number){
     const points=cloth.geometry.attributes.position
     cloth.updateWorldMatrix(true,false) // include both the boom and the heel
     const corner=(i:number)=>new T.Vector3().fromBufferAttribute(points,i).applyMatrix4(cloth.matrixWorld)
@@ -215,8 +204,6 @@ export async function makeScene(){
     cloth.material.emissiveIntensity=.23*direct*light*Math.min(1,8*Math.abs(face))
     return sailLight(a,b,c)
   }
-  // Keep the jib luff attached to its angled forestay.
-  const axis=new T.Vector3(0,7.35,3.19).normalize()
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
@@ -227,16 +214,20 @@ export async function makeScene(){
     bridge(s.time)
     const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
     const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
-    const port=wave(s.x+dz,s.z-dx,s.time,s.chop)
-    const starboard=wave(s.x-dz,s.z+dx,s.time,s.chop)
-    const roll=Math.atan2(starboard-port,2)
-    boat.position.set(s.x,(height(0)+height(-2)+height(2)+port+starboard)/5,s.z)
-    boat.rotation.set(Math.atan2(height(2)-height(-2),4),-h,roll-s.heel*rad,'YXZ')
-    main.rotation.y=s.boom*rad;jib.quaternion.setFromAxisAngle(axis,s.boom*rad*.74)
-    trim(mainsail,8.15,3.48,0,s,load)
-    trim(foresail,7.35,2.6,3.19,s,load)
-    tiller.rotation.y=-helm*.76
-    rig(load)
+    const {mainsail,foresail,tiller}=setBoat(s,helm,load)
+    active=s.boat
+    pivot=tiller.position.z
+    const cruiser=active==='oceanis',dinghy=active==='ilca'
+    const hull=fleet[active],scale=hull.length/8,span=hull.beam/2.51
+    const fore=height(2*scale),aft=height(-2*scale)
+    const port=wave(s.x+span*dz,s.z-span*dx,s.time,s.chop)
+    const starboard=wave(s.x-span*dz,s.z+span*dx,s.time,s.chop)
+    const roll=Math.atan2(starboard-port,2*span)
+    const seat=dinghy?1.22:cruiser?4.24:2.53
+    const side=seatOffset(active)
+    eyeY=dinghy?1.11:cruiser?2.54:2.1
+    boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5,s.z)
+    boat.rotation.set(Math.atan2(fore-aft,4*scale),-h,roll-s.heel*rad,'YXZ')
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     const breeze=T.MathUtils.clamp(s.chop,0,1.5)
@@ -258,7 +249,7 @@ export async function makeScene(){
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
-    const near=magnified?2:onboard?.16:closeUp?.38:1.4
+    const near=magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
     const zoom=magnified?3:inspect?.79:1
     if(camera.near!==near||camera.zoom!==zoom){
       camera.near=near
@@ -266,20 +257,30 @@ export async function makeScene(){
       camera.updateProjectionMatrix()
     }
     const view=h+orbit
-    const distance=Math.max(20,12/camera.aspect)
-    const offset=onboard?Math.atan2(.76,8.53):Math.atan2(5,distance)
+    const distance=chaseDistance(active)
+    const offset=viewOffset(active,onboard)
     let angle=view-offset
     boat.visible=!magnified
     camera.up.set(0,1,0)
     if(inspect){
-      camera.position.set(.19,2.42,3.27).applyQuaternion(boat.quaternion).add(boat.position)
-      focus.set(0,1.02,1.98).applyQuaternion(boat.quaternion).add(boat.position)
+      if(cruiser){
+        camera.position.set(.99,2.06,4.88)
+        focus.set(.99,1.7,3.82)
+      }else if(dinghy){
+        camera.position.set(.1,1.42,2.86)
+        focus.set(0,.22,1.34)
+      }else{
+        camera.position.set(.19,2.42,3.27)
+        focus.set(0,1.02,1.98)
+      }
+      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
+      focus.applyQuaternion(boat.quaternion).add(boat.position)
       camera.up.applyQuaternion(boat.quaternion)
       camera.lookAt(focus)
     }else if(magnified){
       // Centre the binoculars on the existing azimuth. Give the observer
       // a clear view from near the helm, without drawing the boat in the lens.
-      camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
+      camera.position.set(s.x-seat*dx-side*dz,eyeY+boat.position.y,s.z-seat*dz+side*dx)
       if(target){
         const line=sightline(camera.position,target)
         angle=line.bearing*rad
@@ -292,19 +293,19 @@ export async function makeScene(){
       // Orbit the real hull without changing heading, time, heel or helm.
       // A vertical drag raises the camera, never below the water.
       angle=view
-      const radius=Math.max(6.65,4.6/(camera.aspect*Math.tan(camera.fov*rad/2)))
+      const radius=Math.max(cruiser?7.52:dinghy?7.35:6.85,4.65/(camera.aspect*Math.tan(camera.fov*rad/2)))*scale
       const elevation=T.MathUtils.clamp(.25+pitch,.015,1.32)
-      const reach=radius*Math.cos(elevation),y=boat.position.y+1.22
+      const reach=radius*Math.cos(elevation),y=boat.position.y+(dinghy?.64:cruiser?1.91:1.22)
       camera.position.set(s.x-reach*Math.sin(angle),y+radius*Math.sin(elevation),s.z+reach*Math.cos(angle))
       camera.lookAt(s.x,y,s.z)
     }else if(onboard){
       // Rotate the view around the helmsman's eyes, never around the boat.
-      camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
-      camera.lookAt(camera.position.x+Math.sin(view)*8.53-.76*Math.cos(view),
-        2+level+(boat.position.y-level)*.65,camera.position.z-Math.cos(view)*8.53-.76*Math.sin(view))
+      camera.position.set(s.x-seat*dx-side*dz,eyeY+boat.position.y,s.z-seat*dz+side*dx)
+      camera.lookAt(camera.position.x+Math.sin(view)*8.53*scale-side*Math.cos(view),
+        eyeY-.1+level+(boat.position.y-level)*.65,camera.position.z-Math.cos(view)*8.53*scale-side*Math.sin(view))
     }else{
-      camera.position.set(s.x-distance*Math.sin(angle),6.8+level,s.z+distance*Math.cos(angle))
-      camera.lookAt(s.x,4.05+level,s.z)
+      camera.position.set(s.x-distance*Math.sin(angle),(cruiser?8.9:dinghy?3.95:6.8)+level,s.z+distance*Math.cos(angle))
+      camera.lookAt(s.x,(cruiser?5.7:dinghy?2.25:4.05)+level,s.z)
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect&&!closeUp)camera.rotateX(pitch)
@@ -316,8 +317,11 @@ export async function makeScene(){
     const blend=T.MathUtils.smoothstep(range,1550,2000)
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
     const mainLight=pixelCap>1?planeOf(mainsail,direct):undefined
-    const jibLight=pixelCap>1?planeOf(foresail,direct):undefined
-    if(pixelCap<=1)mainsail.material.emissiveIntensity=foresail.material.emissiveIntensity=0
+    const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct):undefined
+    if(pixelCap<=1){
+      mainsail.material.emissiveIntensity=0
+      if(foresail)foresail.material.emissiveIntensity=0
+    }
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     market(s.x,s.z,sun,direct,pixelCap>1)
     for(let i=0;i<pos.count;i++){
@@ -345,17 +349,17 @@ export async function makeScene(){
         const shade=shadow(x+s.x,z+s.z,eye,fresnel)
         color.multiplyScalar(shade+(1-shade)*blend)
       }
-      if(mainLight&&jibLight&&x*x+z*z<90*90){
+      if(mainLight&&x*x+z*z<90*90){
         const wx=x+s.x,wz=z+s.z,wy=pos.getY(i)
-        const shade=Math.max(mainLight(wx,wy,wz,sun),jibLight(wx,wy,wz,sun))
+        const shade=Math.max(mainLight(wx,wy,wz,sun),jibLight?.(wx,wy,wz,sun)??0)
         if(shade)color.multiplyScalar(1-.37*direct*shade)
         if(eye.y>0&&fresnel>.04){
-          const cloth=Math.max(mainLight(wx,wy,wz,eye),jibLight(wx,wy,wz,eye))
+          const cloth=Math.max(mainLight(wx,wy,wz,eye),jibLight?.(wx,wy,wz,eye)??0)
           if(cloth)color.lerp(reflectedCloth,.68*fresnel*cloth)
         }
       }
-      if(Math.abs(x)<6&&Math.abs(z)<6){
-        const r=((x*dx+z*dz)/4.75)**2+((x*dz-z*dx)/1.8)**2
+      if(Math.abs(x)<7&&Math.abs(z)<7){
+        const r=((x*dx+z*dz)/(4.75*scale))**2+((x*dz-z*dx)/(1.8*span))**2
         color.multiplyScalar(1-.75*Math.max(0,1-r))
       }
       tint.setXYZ(i,color.r,color.g,color.b)
@@ -369,9 +373,9 @@ export async function makeScene(){
     // Sample before Three's next animation tick can clear the counters.
     triangles=renderer.info.render.triangles
     calls=renderer.info.render.drawCalls
-    return (angle/rad%360+360)%360
+    return viewBearing(camera.matrixWorld.elements)
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {draw,aim,tide,eyeHeight:()=>2.1+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {draw,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

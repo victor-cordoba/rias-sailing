@@ -32,6 +32,7 @@ async function check(width, height, built = false, extra = false) {
       await ui('skipper').click()
       await page.locator('summary').click()
       if(width===1194||width===390)await capture('ajustes')
+      await ui('image').click()
       assert.equal(await ui('boat-view').isVisible(),true)
       await ui('boat-view').click()
       assert.equal(await ui('view').textContent(),'Exterior')
@@ -39,14 +40,15 @@ async function check(width, height, built = false, extra = false) {
       await landscape('barco')
       await ui('view').click()
       await ui('pause').click()
-      assert.match(await ui('wind-indicator').textContent(),/De 015°/)
-      assert.ok(await ui('wind-indicator').locator('svg').evaluate(n=>n.style.transform.includes('rotate')))
+      assert.match(await ui('wind-indicator').textContent(),/Hacia 195°/)
+      assert.ok(await ui('wind-indicator').locator('.dial svg').evaluate(n=>n.style.transform.includes('rotate')))
       await ui('skipper').click()
       await ui('reset').click()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Vigo'))
     }
     async function level(value){
       await page.locator('summary').click()
+      await ui('weather').click()
       await ui('tide').selectOption(value)
       await page.locator('summary').click()
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
@@ -309,12 +311,14 @@ async function check(width, height, built = false, extra = false) {
         }
         if(!extra&&[2,3,5].includes(i)){
           await page.locator('summary').click()
+          await ui('image').click()
           await ui('light').selectOption(i===2?'mist':i===3?'noon':'sunset')
           await page.locator('summary').click()
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
           await capture('luz-'+i)
           assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('dusk')),i===5)
           await page.locator('summary').click()
+          await ui('image').click()
           await ui('light').selectOption('afternoon')
           await page.locator('summary').click()
         }
@@ -373,6 +377,7 @@ async function check(width, height, built = false, extra = false) {
     if(width===1194){
       await shoreReview([1,2,3,4,6,7,8,5])
       await page.locator('summary').click()
+      await ui('image').click()
       await ui('quality').selectOption('1')
       await page.locator('summary').click()
     }
@@ -384,6 +389,7 @@ async function check(width, height, built = false, extra = false) {
     }
     if(built){
       await page.locator('summary').tap()
+      await ui('tours').tap()
       await ui('atlantic').tap()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
       await ui('pause').tap()
@@ -404,13 +410,24 @@ async function check(width, height, built = false, extra = false) {
     }
     if(width===390||built){
       await page.locator('summary').click()
+      await ui('tours').click()
       await ui('passage').click()
       await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Vano de Rande'))
-      assert.equal(await ui('from').inputValue(),'345')
-      assert.equal(await ui('rate').textContent(),'Ritmo ×32')
+      assert.equal(await ui('wind-to').inputValue(),'165')
+      assert.equal(await ui('rate').textContent(),'×32')
       await ui('rate').click()
-      assert.equal(await ui('rate').textContent(),'Ritmo ×64')
+      assert.equal(await ui('rate').textContent(),'×64')
       await ui('pause').click()
+      await page.waitForFunction(()=>document.querySelector('#clock-label').textContent==='En pausa')
+      const elapsed=await ui('clock').textContent(),speed=await ui('log-speed').textContent()
+      assert.match(elapsed,/^\d\d:\d\d:\d\d$/)
+      const panel=await ui('playback').boundingBox()
+      assert.ok(!overlap(panel,helmArea)&&!overlap(panel,mainArea),'El avance tapa los mandos')
+      await ui('slower').click()
+      assert.equal(await ui('rate').textContent(),'×32')
+      await ui('rate').click()
+      assert.equal(await ui('clock').textContent(),elapsed)
+      assert.equal(await ui('log-speed').textContent(),speed)
       await capture('paseo')
       await ui('location').click()
       assert.match(await ui('chart-target').textContent(),/Paseo · Vano de Rande/)
@@ -422,14 +439,15 @@ async function check(width, height, built = false, extra = false) {
         await page.touchscreen.tap(lever.x+22,lever.y+28)
       }
       assert.equal(await ui('take').isVisible(),false)
+      assert.equal(await ui('playback').isVisible(),false)
       assert.equal(await ui('sheet').isEnabled(),true)
       assert.equal(await ui('pause').textContent(),'Seguir')
       await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Salida · San Simón'))
-      assert.equal(await ui('from').inputValue(),'345')
+      assert.equal(await ui('wind-to').inputValue(),'165')
     }
     await ui('skipper').click()
     await ui('buoy').click()
-    assert.equal(await ui('from').inputValue(),'15')
+    assert.equal(await ui('wind-to').inputValue(),'195')
     assert.equal(await ui('sheet').isEnabled(),true)
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Mejor'))
     await ui('pause').click()
@@ -451,6 +469,7 @@ async function check(width, height, built = false, extra = false) {
     await capture('banera')
     if(width===390||width===1194){
       await page.locator('summary').click()
+      await ui('image').click()
       await ui('helm-view').click()
       await page.waitForFunction(()=>document.querySelector('#view').textContent==='Ver proa')
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
@@ -467,6 +486,7 @@ async function check(width, height, built = false, extra = false) {
       assert.equal(await ui('view').textContent(),'Exterior')
     }
     await page.locator('summary').click()
+    await ui('weather').click()
     await ui('wind').press('ArrowRight')
     assert.equal(await ui('kw').textContent(), '13 kn')
     await page.locator('summary').click()
@@ -506,14 +526,13 @@ async function check(width, height, built = false, extra = false) {
     assert.equal(await ui('pause').textContent(), 'Pausa')
     await page.keyboard.down('ArrowLeft')
     await page.waitForFunction(() => {
-      const heading = document.querySelector('#hud').textContent.match(/·\s*(\d+)°/)
-      return heading && Number(heading[1]) > 285
+      return Number(document.querySelector('#course .digits').textContent)>285
     })
     await page.keyboard.up('ArrowLeft')
     assert.equal(await ui('tiller').inputValue(), '0')
     await ui('skipper').click()
     await ui('reset').click()
-    await page.waitForFunction(() => document.querySelector('#hud').textContent.includes('285°') &&
+    await page.waitForFunction(() => document.querySelector('#course .digits').textContent==='285' &&
       document.querySelector('#goal').textContent.includes('Caña'))
     await ui('skipper').click()
     await ui('buoy').click()

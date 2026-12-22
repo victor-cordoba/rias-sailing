@@ -2,6 +2,17 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.8.0 · Flota de la ría
+
+- Cuadro de siete segmentos con nudos, brújula de rumbo, viento real simulado y aparente. Toca Rumbo para ampliar la rosa de los vientos y comparar proa, vista y viento. Reloj de travesía con avance rápido y reducción hasta tiempo normal.
+
+- J/80, Oceanis 34.1 e ILCA 7 en navegación libre. Cámaras, aparejos, inercia, estela, escora, contacto y gobierno ajustados a cada modelo. Doble rueda interactiva en el crucero.
+- La flecha sigue la cámara e indica hacia dónde sopla el viento. Carta, ajuste y grados coinciden. En la barra superior, prismáticos junto al cambio de perspectiva con icono de la vista de destino.
+- Ajustes en tres apartados. Salida con mapa, elección de barco, seis paseos en una fila desplegable y continuación resaltada. Viento y mar con dirección, intensidad y marea. Imagen con primeros planos, luz y calidad.
+- Enlaces por barco, cambio de casco sin desviar la mirada libre y fin de la continuación automática al elegir otro casco tras un paseo.
+- Corrección de los tonos de cubierta sobre el terreno tras la lonja de Cangas y vegetación de las laderas.
+- Pruebas de geometría, salidas, rueda y cambios de cámara en pausa.
+
 ## 0.7.3 · Lonja de Cangas y cantil del Lago dos Nenos
 
 - Cantil de sillería, defensas, noráis y escalas en el frente de la lonja. Fachada con cierres de carga, cristaleras y marquesinas.

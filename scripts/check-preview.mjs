@@ -16,7 +16,25 @@ export function previewOrigin(comments,sha){
   }
 }
 
+// Distinguish the live site from a PR preview. The byte-for-byte check
+// stays in hostinger.yml after merge. A missed snapshot never blocks QA.
+async function liveVersion(){
+  try{
+    const request=await fetch('https://sailing.victorcordoba.com/version.json',{
+      redirect:'error',signal:AbortSignal.timeout(8000)
+    })
+    if(!request.ok)throw Error()
+    const {version,build}=await request.json()
+    if(typeof version!=='string'||typeof build!=='string'||
+      !/^\d+\.\d+\.\d+$/.test(version)||!/^[a-f0-9]{12}$/.test(build))throw Error()
+    console.log('Producción antes de integrar',version,build)
+  }catch{
+    console.log('Versión pública sin confirmar durante esta prueba')
+  }
+}
+
 async function verify(){
+  await liveVersion()
   let input=''
   for await(const block of process.stdin)input+=block
   const origin=previewOrigin(JSON.parse(input),process.env.PR_SHA)

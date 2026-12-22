@@ -5,7 +5,7 @@ import * as T from 'three/webgpu'
 type Point=[number,number,number]
 
 // Bake all fixed fittings within each moving group once.
-function batch(parent:T.Group,metalness:number,roughness:number){
+export function batch(parent:T.Group,metalness:number,roughness:number){
   const positions:number[]=[],normals:number[]=[],colors:number[]=[],indices:number[]=[]
   const pose=new T.Object3D(),v=new T.Vector3(),normal=new T.Matrix3()
   const up=new T.Vector3(0,1,0),tint=new T.Color()

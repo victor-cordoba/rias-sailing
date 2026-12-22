@@ -1,0 +1,273 @@
+import * as T from 'three/webgpu'
+import {batch} from './deck.ts'
+
+type Point = [number,number,number]
+
+// Original singlehander study in metres. The sections and hardware are
+// illustrative, not measured class lines. Bow at -Z, bare hull 4.23 x 1.37.
+function shell(){
+  const pos:number[]=[],rgb:number[]=[],faces:number[]=[]
+  const color=new T.Color()
+  const gel=0xf6f4e9,spray=0xdce8e7,teal=0x087b87,deep=0x144156
+  const nonslip=0xa7c3c3,inside=0xd3e0db,foot=0x87a7aa
+  const end=2.115
+  // Additional stations around the ends of the recessed footwell.
+  const sections=[...Array.from({length:97},(_,i)=>end*(i/48-1)),
+    .199,.205,.22,.24,.262,.29,1.445,1.47,1.49,1.508,1.52,1.535].sort((a,b)=>a-b)
+  function section(z:number){
+    const t=(z+end)/(end*2),q=2*t-1
+    const fore=Math.max(0,-q),aft=Math.max(0,q)
+    const w=.685-(q<.08?.672*((.08-q)/1.08)**1.68:.245*((q-.08)/.92)**1.87)
+    const edge=.175+.164*fore**2.15+.018*aft**2
+    const bottom=-.116+.17*fore**3.1+.128*aft**2.4
+    const crown=.032+.035*fore
+    const deck=(r:number)=>edge+crown*(1-r*r)
+    const recess=T.MathUtils.smoothstep(z,.20,.265)*(1-T.MathUtils.smoothstep(z,1.46,1.53))
+    const well=Math.min(.53*w,.285+.046*recess)
+    const floor=deck(well/w)-(deck(well/w)-.052)*recess
+    const side:Point[]=[]
+    const at=(x:number,y:number)=>side.push([x,y,z])
+    for(let i=0;i<=10;i++){
+      const a=i*Math.PI/20
+      at(.938*w*Math.sin(a),bottom+(edge-.078-bottom)*(1-Math.cos(a)))
+    }
+    at(.951*w,edge-.058)
+    at(.976*w,edge-.036)
+    at(.98*w,edge-.03)
+    at(.995*w,edge-.027)
+    at(w,edge-.018)
+    at(.995*w,edge-.008)
+    at(.979*w,edge)
+    at(.923*w,deck(.923))
+    at(.828*w,deck(.828))
+    at(.645*w,deck(.645))
+    at(.58*w,deck(.58))
+    at(well,deck(well/w))
+    at(.964*well,T.MathUtils.lerp(deck(.964*well/w),floor,.12*recess))
+    at(.887*well,T.MathUtils.lerp(deck(.887*well/w),floor,.89*recess))
+    at(.84*well,floor)
+    at(0,floor+.007*(1-recess))
+    return side
+  }
+  const stations=sections.map(section)
+  function vertex(p:Point,s:number,tint:number){
+    pos.push(s*p[0],p[1],p[2])
+    color.setHex(tint)
+    rgb.push(color.r,color.g,color.b)
+    return pos.length/3-1
+  }
+  function face(a:number,b:number,c:number,sign:number){
+    if(sign>0)faces.push(a,b,c)
+    else faces.push(a,c,b)
+  }
+  // Shared vertices along each strip keep the curved bilges smooth.
+  // Split normals only at the strakes, gunwale and cockpit lip.
+  const bands=[
+    [0,10,spray],[10,11,teal],[11,12,deep],[12,13,0xf29531],
+    [13,17,gel],[17,18,gel],[18,20,nonslip],[20,22,gel],
+    [22,25,inside],[25,26,foot]
+  ]
+  for(const s of [-1,1]){
+    for(const [a,b,tint] of bands){
+      const stride=b-a+1
+      for(let i=0;i<stations.length;i++){
+        const row=stations[i]
+        for(let j=a;j<=b;j++){
+          const paint=j>=22&&(row[0][2]<.20||row[0][2]>1.53)?gel:tint
+          const k=vertex(row[j],s,paint)
+          if(i>0&&j>a){
+            face(k-stride-1,k-stride,k-1,s)
+            face(k-1,k-stride,k,s)
+          }
+        }
+      }
+    }
+    for(const i of [0,stations.length-1]){
+      const row=stations[i]
+      const hub=vertex([0,(row[0][1]+row[26][1])/2,row[0][2]],s,gel)
+      for(let j=0;j<26;j++)face(hub,vertex(row[j],s,gel),vertex(row[j+1],s,gel),i===0?-s:s)
+    }
+  }
+  const shape=new T.BufferGeometry()
+  shape.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  shape.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  shape.setIndex(faces)
+  shape.computeVertexNormals()
+  return new T.Mesh(shape,new T.MeshStandardMaterial({vertexColors:true,roughness:.36}))
+}
+
+// Both foils use the same rounded leading edge and thin trailing edge.
+function foil(rows:number[][]){
+  return rows.map(([level,lead,chord,thickness])=>Array.from({length:22},(_,i):Point=>{
+    const a=i*Math.PI/11,u=(1-Math.cos(a))*.5
+    return [-thickness*Math.sin(a)*(1.32-.96*u),level,lead+u*chord]
+  }))
+}
+
+export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
+  boat.add(shell())
+  tiller.position.set(0,.242,2.15)
+  const parts=batch(boat,.05,.57),aluminium=batch(boat,.48,.3)
+  const helm=batch(tiller,.15,.36),spar=batch(boom,.36,.34)
+  const grey=0x84979d,black=0x1b2e38,steel=0xc5d4d7,white=0xf5f4e9
+  const sheet=0xf28a28,red=0xc8362b,blue=0x1c71b1
+  // Unstayed two-piece mast, deck collar, gooseneck and vang.
+  const mast=-1.22
+  aluminium.disc(0,.24,mast,.071,.043,grey)
+  parts.disc(0,.28,mast,.054,.022,black)
+  aluminium.disc(0,.30,mast,.033,2.57,steel)
+  aluminium.disc(0,2.87,mast,.026,3.18,grey)
+  aluminium.disc(0,2.845,mast,.036,.043,black)
+  parts.disc(0,6.045,mast,.031,.025,black)
+  aluminium.disc(0,.855,mast,.042,.069,grey)
+  spar.rod([0,0,.023],[0,0,2.72],.031,steel)
+  for(const z of [.044,.68,1.51,2.62,2.705])spar.rod([0,0,z-.02],[0,0,z+.02],.035,black)
+  spar.rod([0,-.576,0],[0,-.042,.68],.009,black)
+  spar.rod([.014,-.565,0],[.014,-.042,.68],.005,red)
+  spar.rod([-.014,-.565,0],[-.014,-.042,.68],.005,red)
+  spar.rod([0,-.19,.49],[0,-.036,.68],.018,grey)
+  spar.rod([0,.037,2.68],[0,.037,1.8],.0045,blue)
+  spar.rod([0,.037,1.8],[.029,.006,1.7],.0045,blue)
+  parts.disc(0,.302,mast,.037,.05,grey)
+
+  // Low, swept splash guard and paired control lines led aft to cam cleats.
+  for(const s of [-1,1]){
+    const guard=(i:number):Point=>{
+      const t=i/15
+      return [s*.475*t,.307-.081*t,-1.014+.49*t*t+.23*t]
+    }
+    for(let i=0;i<15;i++){
+      const a=guard(i),b=guard(i+1)
+      parts.rod(a,b,.017,white)
+      parts.rod([a[0],a[1]-.029,a[2]],[b[0],b[1]-.029,b[2]],.022,white)
+    }
+    const line=s>0?red:blue
+    aluminium.box(s*.089,.226,-.74,.083,.025,.121,grey)
+    for(const offset of [-.019,.019])parts.disc(s*.089+offset,.239,-.74,.015,.025,black)
+    parts.rod([s*.024,.363,mast],[s*.089,.254,-.74],.0045,line)
+    parts.rod([s*.089,.254,-.74],[s*.184,.216,-.342],.0045,line)
+    parts.rod([s*.184,.216,-.342],[s*.206,.211,-.075],.0045,line)
+    // Traveler anchors on the stern and inspection ports on the aft deck.
+    aluminium.disc(.337*s,.195,1.995,.027,.021,steel)
+    parts.disc(.337*s,.216,1.995,.016,.016,black)
+    parts.disc(.225*s,.2,1.74,.072,.012,grey)
+    parts.disc(.225*s,.212,1.74,.061,.009,white)
+    parts.box(.225*s,.221,1.74,.062,.005,.013,grey)
+  }
+  // Daggerboard and short elastic retainer.
+  parts.box(0,.217,-.34,.115,.042,.463,white)
+  parts.box(0,.238,-.34,.055,.005,.407,black)
+  parts.loft(foil([[.358,-.523,.364,.016],[.242,-.523,.364,.016],
+    [-.704,-.521,.362,.016],[-.771,-.484,.289,.014],[-.787,-.44,.204,.009],
+    [-.787,-.353,.002,.001]]),white)
+  parts.box(0,.355,-.34,.075,.027,.373,black)
+  parts.rod([0,.304,mast],[0,.367,-.491],.0045,black)
+  // Padded hiking strap, anti-slip floor and central ratchet base.
+  for(let i=0;i<16;i++)parts.box(0,.054,.34+i*.066,.47,.004,.008,0xb4ccca)
+  parts.box(0,.072,.568,.065,.034,.543,black)
+  parts.box(0,.108,.898,.077,.022,.962,black)
+  parts.box(0,.122,.898,.053,.006,.935,grey)
+  for(const z of [.398,1.399]){
+    parts.rod([0,.115,z],[0,.061,z],.023,black)
+    aluminium.box(0,.063,z,.122,.013,.048,steel)
+  }
+  parts.disc(0,.055,.29,.051,.103,black)
+  aluminium.disc(0,.158,.29,.018,.041,steel)
+  function sheave(group:ReturnType<typeof batch>,z:number,y:number){
+    group.rod([-.014,y,z],[.014,y,z],.026,black)
+    group.rod([-.019,y,z],[.019,y,z],.009,steel)
+  }
+  sheave(parts,.29,.213)
+  for(const z of [1.51,2.62]){
+    spar.disc(0,-.062,z,.009,.038,grey)
+    sheave(spar,z,-.073)
+  }
+  spar.rod([0,-.098,1.51],[0,-.098,2.62],.0055,sheet)
+  parts.rod([0,.212,.316],[.198,.06,.66],.0055,sheet)
+  const coil=(i:number):Point=>[.148+.068*Math.cos(i*Math.PI/9),.061+i*.00038,.66+.109*Math.sin(i*Math.PI/9)]
+  for(let i=0;i<45;i++)parts.rod(coil(i),coil(i+1),.0055,sheet)
+
+  // Transom stock, kick-up rudder cheeks, tiller and hinged extension.
+  for(const y of [.031,.145]){
+    aluminium.rod([0,y,2.109],[0,y,2.15],.016,grey)
+    aluminium.disc(0,y-.014,2.15,.021,.028,steel)
+  }
+  helm.disc(0,-.235,0,.009,.232,steel)
+  helm.loft(foil([[-.062,.055,.155,.014],[-.285,.043,.222,.016],
+    [-.657,.106,.185,.015],[-.732,.148,.124,.01],[-.747,.195,.002,.001]]),white)
+  for(const s of [-1,1]){
+    helm.rod([.024*s,-.012,0],[.024*s,-.121,.104],.021,black)
+    helm.rod([.024*s,-.199,0],[.024*s,-.121,.104],.018,grey)
+  }
+  helm.rod([-.052,-.121,.104],[.052,-.121,.104],.013,steel)
+  helm.rod([0,.009,.04],[0,.057,-.985],.016,black)
+  helm.rod([0,.055,-.932],[0,.059,-.99],.0185,grey)
+  helm.disc(0,.06,-.96,.011,.037,black)
+  const extension=new T.Group()
+  extension.position.set(0,.096,-.96)
+  tiller.add(extension)
+  const stick=batch(extension,.15,.54)
+  stick.rod([0,0,0],[0,.052,-.965],.01,grey)
+  stick.rod([0,.041,-.71],[0,.055,-.981],.014,black)
+  stick.rod([0,.05,-.947],[0,.055,-.988],.015,sheet)
+  stick.finish()
+  helm.finish()
+  parts.finish()
+  aluminium.finish()
+  spar.finish()
+
+  // The traveler runs across the stern above the tiller. Two falls lead
+  // to the aft boom block. The sheet then runs forward to the ratchet.
+  const car=new T.Group()
+  const traveler=batch(car,.19,.33)
+  sheave(traveler,0,0)
+  traveler.disc(0,.018,0,.011,.028,steel)
+  sheave(traveler,0,.058)
+  traveler.finish()
+  boat.add(car)
+  const segments=6
+  const rope=new T.InstancedMesh(new T.CylinderGeometry(.0055,.0055,1,7,1,true),
+    new T.MeshStandardMaterial({roughness:.79}),5*segments)
+  for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i<2*segments?black:sheet))
+  rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  rope.frustumCulled=false
+  boat.add(rope)
+  const pose=new T.Object3D(),up=new T.Vector3(0,1,0),dir=new T.Vector3()
+  const start=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3()
+  function span(id:number,sag:number){
+    p.copy(start)
+    for(let j=1;j<=segments;j++){
+      const t=j/segments
+      q.lerpVectors(start,end,t)
+      q.y-=4*t*(1-t)*sag
+      pose.position.lerpVectors(p,q,.5)
+      dir.subVectors(q,p)
+      pose.scale.set(1,dir.length()+.001,1)
+      pose.quaternion.setFromUnitVectors(up,dir.normalize())
+      pose.updateMatrix()
+      rope.setMatrixAt(id*segments+j-1,pose.matrix)
+      p.copy(q)
+    }
+  }
+  return (helm:number,load:number)=>{
+    extension.rotation.y=.603+helm*.52
+    const travel=.267*T.MathUtils.clamp(boom.rotation.y*1.48,-1,1)
+    car.position.set(travel,.346,1.995)
+    const loose=.059*Math.max(0,1-load*4)**2
+    for(let i=0;i<2;i++){
+      const side=2*i-1
+      start.set(side*.337,.225,1.995)
+      end.copy(car.position)
+      span(i,0)
+      start.copy(car.position)
+      start.y+=.058
+      start.z+=side*.023
+      end.set(0,-.073,2.62+side*.022).applyQuaternion(boom.quaternion).add(boom.position)
+      span(i+2,loose)
+    }
+    start.set(0,.213,.266)
+    end.set(0,-.073,1.485).applyQuaternion(boom.quaternion).add(boom.position)
+    span(4,loose)
+    rope.instanceMatrix.needsUpdate=true
+  }
+}

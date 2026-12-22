@@ -29,7 +29,6 @@ header{z-index:3;top:var(--top)}
 header button,details,section{pointer-events:auto}
 small,label{display:block;font-size:11px;letter-spacing:1.3px;text-transform:uppercase;font-weight:650}
 small{font-size:9px;letter-spacing:1.42px;margin-top:5px}
-#hud{font-size:14px;font-weight:600;padding:11px 16px;letter-spacing:.15px;font-variant-numeric:tabular-nums}
 details{position:absolute;right:0;top:63px;border-radius:22px;z-index:5}
 summary{padding:12px 16px}
 details[open]{width:min(285px,89vw);background:#102f3bf7;padding:0 16px 12px;max-height:calc(100dvh - var(--top) - 95px);overflow:auto;overscroll-behavior:contain}
@@ -101,7 +100,6 @@ body:has(details[open]) #location{display:none}
 @media(max-width:960px){
   :root{--edge:18px}
   small{font-size:8px;letter-spacing:.9px}
-  #hud{font-size:13px;padding:11px 12px}
   button{padding:9px 12px}
   section{width:min(202px,46%)}
   #location{width:162px;height:129px}
@@ -110,7 +108,6 @@ body:has(details[open]) #location{display:none}
   :root{--edge:14px;--top:max(12px,env(safe-area-inset-top))}
   header{display:grid;grid-template-columns:1fr auto;gap:6px}
   small{font-size:7.3px;letter-spacing:.55px}
-  #hud{grid-row:2;grid-column:1/-1;justify-self:start;font-size:12px;padding:7px 10px}
   header button{padding:8px 10px;font-size:12px}
   #lesson{top:calc(var(--top) + 87px);background:none;border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;max-width:100%;padding:0;right:var(--edge);pointer-events:none}
   #lesson .modes{background:var(--glass);padding:2px;width:100%;justify-content:space-between;pointer-events:auto}
@@ -143,7 +140,6 @@ body:has(details[open]) #location{display:none}
 @media(max-height:520px){
   :root{--base:max(6px,env(safe-area-inset-bottom));--top:max(8px,env(safe-area-inset-top))}
   header button{font-size:12px}
-  #hud{font-size:12px}
   #lesson{top:calc(var(--top) + 51px);padding:2px 3px 5px}
   #lesson button{font-size:12px;padding:5px 10px}
   #goal{font-size:11px;margin-top:1px}
@@ -168,7 +164,6 @@ body:has(details[open]) #location{display:none}
   section{width:29%}
   #arc{height:71px}
   #rope{height:53px}
-  #hud{font-size:11px}
 }
 @media(max-height:339px){#location{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -185,4 +180,3 @@ body:has(details[open]) #location{display:none}
 
 #passage,#crossing,#atlantic,#homeward{width:100%;background:#b7e7da;color:#162e2c;margin-top:6px}
 #lesson #take{color:#113b37;background:#c8f2e4}
-#lesson #rate{color:#ffe5a6;font-variant-numeric:tabular-nums}

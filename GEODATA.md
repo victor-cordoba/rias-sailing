@@ -247,3 +247,7 @@ El filtro de [ridge.ts](src/ridge.ts) comprueba desde la cámara la proyección 
 ### Ladera occidental de la lonja
 
 En la [tesela 4-3](public/geodata/4-3.webp) del PNOA, la carretera sigue el borde urbano al oeste del muelle. La diagonal de cubiertas que va de los píxeles (178, 268) a (140, 315) orienta el caserío y la mancha verde próxima a (138, 267) guía las copas. Para pasar a metros del juego, X = 4u − 5632 y Z = 4v − 2560. Se comprueba la cota bajo las cuatro esquinas y el centro en [marketHillside](src/cangas.ts). Se descartan cimientos por debajo de 5 m o con un desnivel de 5 m o más. Las plantas, huellas, especies, alturas y pendientes de tejados son estimaciones de ambientación. Se conserva el relieve, la línea de costa y el catálogo de contactos existente.
+
+### Lonja de Cangas en 0.8.0
+
+En la tesela 4-3, el blanco de las cubiertas del PNOA también se proyectaba sobre la ladera de la lonja. El sombreado local se desvanece en el borde y solo modifica el color del terreno seco entre 3,5 y 14 m del modelo. La carta conserva la ortofoto. Las matas del talud y el arbolado de las franjas oscuras de la ladera sur son ambientación simulada con exclusión de viviendas, sin modificar el relieve, la navegación ni las colisiones. Revisar los dos extremos desde el agua. Continúan pendientes una foto lateral equivalente, las cotas de fachada y el detalle de la terminal.

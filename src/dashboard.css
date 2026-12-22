@@ -1,0 +1,122 @@
+/* Separate hull and wind instruments. Only the arrows move with the camera. */
+#instruments{
+  --dial:36px;--num:22px;--gap:8px;
+  position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:7px;
+  line-height:1;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#hud,#air,#playback{
+  display:flex;align-items:center;border:1px solid #ffffff45;border-radius:19px;
+  background:linear-gradient(160deg,#123646f5,#051d29ef);box-shadow:var(--rim);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+#hud,#air{height:58px}
+#air{background:linear-gradient(160deg,#132f3df2,#0a1f2dee)}
+#log-speed,#course,.flow{padding:0 calc(var(--gap) + 4px)}
+#course,.flow{display:flex;align-items:center;gap:var(--gap)}
+#course,#apparent-indicator{border-left:1px solid #f2fffc33}
+#instruments strong{
+  font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;
+  display:block;margin-bottom:4px;color:#ddebee
+}
+#log-speed{color:#9affd9}
+#course{
+  font:inherit;line-height:1;color:#fff;text-align:left;min-height:44px;
+  background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;
+  border-block:none;border-right:none;border-radius:0 15px 15px 0
+}
+#course[aria-expanded=true]{background:#70ecd52b}
+#instruments #course .dial{background:#092535;border-color:#aac6ce}
+#course .dial svg{display:block}
+#course strong::after{content:'';display:inline-block;width:4px;height:4px;border-right:1px solid;border-bottom:1px solid;transform:translateY(-2px) rotate(45deg);margin-left:4px;color:#99dccf}
+#course[aria-expanded=true] strong::after{transform:rotate(225deg)}
+.flow>div:last-child{min-width:calc(var(--num) * 1.598 + 1.5em)}
+#wind-indicator{color:#ffce78}
+#apparent-indicator{color:#96ddff}
+#instruments .dial{
+  width:var(--dial);height:var(--dial);flex:none;border-radius:50%;border:1px solid #cae4ef74;
+  background:radial-gradient(circle,#08202a 60%,transparent 62%),
+    repeating-conic-gradient(#e7f7ffbf 0deg 2deg,transparent 3deg 30deg)
+}
+#instruments .dial svg{width:100%;height:100%;display:block;transform-origin:center}
+#instruments .value{display:flex;align-items:flex-end;gap:3px;font-weight:580}
+#course .value{align-items:flex-start;gap:1px;font-size:17px}
+.digits{display:inline-block;position:relative;height:var(--num);width:calc(var(--num) * 2.048)}
+#course .digits{width:calc(var(--num) * 1.762)}
+.digits svg{display:block;height:100%;width:100%;fill:currentColor}
+.digits.short{margin-left:calc(var(--num) * -.619)}
+.digits-text{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.flow .digits{height:calc(var(--num) * .78);width:calc(var(--num) * 1.598)}
+.flow .digits.short{margin-left:calc(var(--num) * -.483)}
+.flow strong{margin-bottom:2px}
+.flow-to{display:block;margin-top:3px;font-size:11px;letter-spacing:.01em;font-weight:530}
+#playback{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:4px 4px 4px 15px;
+  gap:5px;pointer-events:auto;border-radius:28px;white-space:nowrap
+}
+#playback[hidden],body.scenic #playback,body:has(#settings[open]) #playback{display:none}
+#playback>div{min-width:97px}
+#clock-label{font-size:11px;display:block;color:#c7dce4}
+#clock{display:block;font-size:17px;letter-spacing:.045em;font-weight:620}
+#playback button{border:none;box-shadow:none;min-width:44px;height:44px;padding:0;font-variant-numeric:tabular-nums}
+#slower{font-size:24px;background:#d6ecf123}
+#slower:disabled{opacity:.55}
+#playback #rate{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-width:86px;
+  background:linear-gradient(#ffe6b1,#ffcd80);color:#102b3a;font-size:16px;font-weight:720
+}
+#rate::before{content:'';width:20px;height:14px;background:currentColor;clip-path:polygon(0 0,50% 48%,50% 0,100% 50%,50% 100%,50% 52%,0 100%)}
+#rate:disabled{cursor:default;color:#12402e;background:#9affd9}
+@media(min-width:741px) and (max-width:990px){
+  #instruments{left:calc(50% - 72px);--dial:29px;--gap:5px;--num:20px}
+}
+@media(max-height:520px){
+  #hud,#air{height:50px;border-radius:16px}
+  #instruments strong{font-size:9px;margin-bottom:2px}
+  #instruments .flow-to{font-size:10px;margin-top:2px}
+}
+@media(max-width:740px){
+  #instruments{top:51px;left:50%;--dial:27px;--num:18px;--gap:4px;gap:4px;font-size:10px}
+  #hud,#air{height:56px;border-radius:15px}
+  #log-speed,#course,.flow{padding:0 7px}
+  #instruments strong{font-size:9px;letter-spacing:.025em}
+  #instruments .flow-to{font-size:10px}
+}
+@media(max-width:380px){
+  #instruments{--dial:24px;--num:17px;--gap:3px}
+  #log-speed,#course,.flow{padding:0 4px}
+}
+@media(max-width:345px){
+  #instruments{--dial:22px;--num:15px}
+  #instruments strong{font-size:8px}
+  #instruments .flow-to{font-size:9px}
+}
+@media(max-width:795px) and (min-height:521px){
+  #playback{bottom:calc(100% + 8px)}
+}
+@media(max-width:570px) and (max-height:520px){
+  #playback{bottom:calc(100% + 5px)}
+}
+
+/* Replace the map temporarily. The surrounding canvas still allows looking
+   around. The entire rose is a touch target for returning to the map. */
+body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-tools){display:none}
+#rose{
+  --size:212px;position:fixed;top:var(--card-y);right:var(--right);padding:6px 6px 11px;
+  background:#0b2936f5;color:#fff;border-radius:24px;border:1px solid #ffffff47;
+  font-variant-numeric:tabular-nums;line-height:1.3;text-align:center;
+}
+#rose svg{display:block;width:var(--size);height:var(--size);margin:auto}
+#rose .readings{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 10px;white-space:nowrap;font-size:13px}
+#rose .readings span:nth-child(2){color:#7df4de}
+#axis-label{grid-column:1/-1;color:#ffca6d;font-size:13px}
+@media(max-width:740px){
+  #rose{--size:min(190px,47vw);padding:4px 5px 9px}
+  #rose .readings,#axis-label{font-size:12px}
+  body:has(#rose:not([hidden])) #lesson{max-width:calc(100vw - 226px)}
+}
+@media(max-height:610px) and (min-width:630px){
+  #rose:not([hidden]){--size:min(202px,calc(100dvh - var(--card-y) - var(--base) - 130px));display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px}
+  #rose .readings{display:flex;flex-direction:column;align-items:flex-start;font-size:13px;gap:8px}
+  #rose .readings span:nth-child(2){border-bottom:1px solid #fff3;padding-bottom:6px}
+  #axis-label{font-size:12px;text-align:left;max-width:92px;white-space:normal}
+}
