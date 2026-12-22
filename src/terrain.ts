@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {strandMap} from './strand.ts'
 import {groundContact} from './ground-shade.ts'
 import toralla from './toralla.b64?raw'
 import {torallaSand} from './toralla-site.ts'
@@ -248,9 +249,16 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
       for(let k=0;k<cover.length;k++)cover[k]=edge[k]*sandAt(pos[3*k],pos[3*k+2],p.surface[k])
       g.setAttribute('coveSand',new T.BufferAttribute(cover,1))
       const sand=attribute('coveSand','float')
-      const fleck=texture(stoneMap(),vec2(u.div(3.95),v.div(5.8))).r.sub(.8)
-      const pale=mix(vec3(.74,.675,.525),vec3(.32,.303,.241),wet)
-      const beach=pale.mul(fleck.mul(.32).add(grit.mul(.41)).add(1))
+      const grid=p.source==='samil'?vec2(v,u):vec2(u,v)
+      const scars=texture(strandMap(),grid.div(vec2(22.41,16.73)))
+      const fleck=texture(strandMap(),grid.mul(.222).add(scars.g.mul(.051))).r.sub(.77)
+      const pale=mix(vec3(.734,.677,.552),vec3(.32,.293,.235),wet)
+      // The wash moves with the selected tide. The line of dry seaweed
+      // deposited higher up the beach stays behind after the tide ebbs.
+      const distance=abs(positionLocal.y.sub(1.62).add(scars.g.sub(.5).mul(.8)).add(grit.mul(.23)))
+      const wrack=smoothstep(.024,.26,distance).oneMinus().mul(scars.b).mul(.84)
+      const tint=fleck.mul(.66).add(grit.mul(.21)).add(scars.r.sub(.77).mul(.74)).add(.979)
+      const beach=mix(pale,vec3(.126,.092,.037),wrack).mul(tint)
       if(p.source==='vao'){
         const shoots=new Float32Array(cover.length)
         for(let k=0;k<shoots.length;k++)shoots[k]=edge[k]*vaoDune(pos[3*k],pos[3*k+2],p.surface[k])
@@ -259,7 +267,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         const dune=mix(beach,leaves,attribute('marram','float'))
         surface.colorNode=mix(surface.colorNode,dune.mul(gain),sand)
       }else surface.colorNode=mix(surface.colorNode,beach.mul(gain),sand)
-      surface.roughnessNode=mix(surface.roughnessNode,wet.mul(-.51).add(.88),sand)
+      surface.roughnessNode=mix(surface.roughnessNode,wet.mul(-.51).add(.87).add(fleck.mul(.14)),sand)
     }
   }
   const mesh=new T.Mesh(g,surface)

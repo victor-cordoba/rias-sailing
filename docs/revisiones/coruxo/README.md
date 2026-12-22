@@ -1,6 +1,6 @@
 # A Fontaíña desde Toralla
 
-En la partida, elegir **A Fontaíña** o abrir `?vista=coruxo&barco=cat16&trapecio=doble`. El encuadre de contraste mira desde el lado de Toralla hacia O Vao y las laderas de Coruxo. El punto de la foto se ha estimado.
+En la partida, elegir **A Fontaíña** o abrir `?vista=coruxo&barco=cat16` en pausa. Para salir al doble trapecio, cierra los prismáticos, pulsa reproducir y utiliza **Probar al través** con agua libre. El encuadre de contraste mira desde el lado de Toralla hacia O Vao y las laderas de Coruxo. El punto de la foto se ha estimado.
 
 ![Vista desde Toralla](desde-toralla.png)
 

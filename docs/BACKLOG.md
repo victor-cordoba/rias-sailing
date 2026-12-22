@@ -184,3 +184,7 @@ Depende de desplazamiento, contacto de varios contornos, aparejo, tripulación y
 ### A00.17 y B05.5 · Coruxo · P0 y P5 · En pruebas en rama
 
 Dependen de O Vao, Toralla y el modelo de contacto con la arena. Comprobar [la orilla desde el puente y la nueva salida](revisiones/coruxo/), las dos puntas en la carta y la retirada de la espuma con ola y marea. [Pruebas de la playa](../tests/coruxo.test.mjs) y [de varada y carta](../tests/vao.test.mjs). En navegador quedan pendientes el coste de la nueva ladera, la comparación con la ortofoto tras volver desde Vigo y la respuesta de cada timón al desencallar. Contrastar las embarcaciones tradicionales y el acceso al abrigo de Canido con fotos laterales.
+
+### A00.18 · Varadoiros de Coruxo · P0 · En pruebas en rama
+
+Depende de A00.17. Acercarse desde el mar y reconocer las barcas. La marea máxima no debe atravesar los fondos, ninguna barca debe levitar al cambiar de tesela y debe quedar un solo nivel visible. [Pruebas](../tests/gamelas.test.mjs) y [vistas](revisiones/gamelas/). Pendiente contraste con una foto de las gamelas de A Fontaíña y revisión WebGL 2 y WebGPU. Posiciones y número aproximados.

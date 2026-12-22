@@ -4,7 +4,7 @@
 
 ### Volar sobre un patín · Cat 16 en pruebas
 
-En navegación libre abre **Ajustes → Salida → Embarcación**. Elige **Cat 16**. Deja mar por delante y pulsa **Probar al través · 20 kn**. La prueba mantiene tu posición y pone viento por estribor, la mayor en automático y los dos tripulantes en el trapecio. Cierra ajustes para navegar. En la versión de la rama también puedes abrir `/?barco=cat16&trapecio=doble`.
+En navegación libre abre **Ajustes → Salida → Embarcación**. Elige **Cat 16**. Deja mar por delante y pulsa **Probar al través · 20 kn**. La prueba mantiene tu posición y pone viento por estribor, la mayor en automático y los dos tripulantes en el trapecio. Cierra ajustes para navegar. También puedes abrir `/?barco=cat16&trapecio=doble`.
 
 1. Mira el casco de barlovento. Cuando aparezca **Vuelo**, la cifra en centímetros indica cuánto se separa su fondo del nivel medio. Una ola puede seguir rozándolo.
 2. Toca **Trapecio** y compara **Los dos a bordo**, **Solo el proel fuera** y **Doble trapecio** al mismo rumbo. Cuanto más peso saques por la banda alta, menos escorarás. Si sube demasiado, amolla la mayor. Con **Automático** la tripulación responde a la presión del viento.

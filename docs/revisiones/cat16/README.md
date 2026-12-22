@@ -2,7 +2,7 @@
 
 ![Cat 16 con el timonel y el proel en la banda de barlovento, ambos al trapecio](tablet.png)
 
-En la compilación de esta rama abre `/?barco=cat16&trapecio=doble` o sigue las [instrucciones de a bordo](../../JUGAR.md). Para ver este sector primero elige **O Vao · Coruxo** en la salida. El ejemplo de 20 kn conserva la posición. Entra en agua libre y deja espacio para virar.
+Desde la 0.13.0 abre `/?barco=cat16&trapecio=doble` o sigue las [instrucciones de a bordo](../../JUGAR.md). Para ver este sector primero elige **O Vao · Coruxo** en la salida. El ejemplo de 20 kn conserva la posición. Entra en agua libre y deja espacio para virar.
 
 ### Qué mirar
 

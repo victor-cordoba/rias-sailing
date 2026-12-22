@@ -400,3 +400,7 @@ Con Vite en 5173 repetir `node scripts/closeups.mjs cat16 trapecio arnes barra c
 ### A Fontaíña, Samil y puente de Toralla · 22/12/2026
 
 [Serie de comparación con referencias reales y ortofoto](docs/revisiones/coruxo/). Se inspeccionó el cambio de silueta por la corrección de cota, la línea de pleamar y la unión con O Vao. Ráster de diagnóstico en CPU de las mallas y cámaras, con aproximación de materiales. Los formatos de pantalla prueban encuadres. Quedan pendientes probar la interfaz táctil y el agua con WebGL 2 y WebGPU en hardware y cotejar las aristas del puente. Las fachadas y los árboles siguen lejos de la referencia fotográfica.
+
+### Gamelas · A Fontaíña, O Baluarte y Samil
+
+[Serie de revisión](docs/revisiones/gamelas/) del varadoiro. Inspeccionados los perfiles de casco, apoyo y discontinuidades de la textura, con encuadres horizontales y verticales. Primera versión demasiado uniforme. Se añadieron remates, desgaste, cabo y marca en la arena, y se corrigió el anclaje de la boza al espejo. La aproximación en CPU muestra bloques en la arena al muestrear al vecino más próximo. Pendiente contraste con el filtrado real en Safari y comprobación de parpadeo de las sombras en móvil.
