@@ -116,11 +116,13 @@ export function harbourTraffic(scene:T.Scene,circuit:Circuit,obstacles:Contact[]
   const reach=new T.CatmullRomCurve3([
     [-108,-641],[-394,-771],[-1190,-935],[-1260,-841],[-465,-610],[-176,-564]
   ].map(([x,z])=>new T.Vector3(x,0,z)),true)
+  reach.arcLengthDivisions=1600
   const lane=reach.getSpacedPoints(640)
   if(lane.every(p=>safe(p)&&!points.some(q=>Math.abs(q.x-p.x)<45&&q.distanceToSquared(p)<45**2))){
     const lap=reach.getLength()/3.08
     const underSail:Sampler=(t,p)=>{
-      const u=((t%lap)+lap)%lap*640,i=Math.min(639,Math.floor(u))
+      const phase=(((t%lap)+lap)%lap)/lap
+      const u=phase*(lane.length-1),i=Math.min(lane.length-2,Math.floor(u))
       return p.lerpVectors(lane[i],lane[i+1],u-i)
     }
     add(smallCraft('sloop'),underSail,0)

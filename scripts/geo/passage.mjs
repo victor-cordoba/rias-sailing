@@ -268,11 +268,16 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   for(const site of starts)for(const id of Object.keys(fleet)){
     assert.equal(contact({...start(id),...site},height,all),'',id+' · '+site.name)
   }
+  const last=dynamic.map(({x,z})=>({x,z}))
   for(let t=0;t<=2400;t+=2){
     move(t,false)
     for(let i=1;i<dynamic.length;i+=3){
       const p=dynamic[i]
-      assert.equal(height(p.x,p.z),0,'Tráfico de la ría sobre tierra')
+      assert.equal(height(p.x,p.z),0,'Tráfico fuera del agua '+[t,i,p.x,p.z])
+      const yacht=i===10||i===13
+      const gap=Math.hypot(p.x-last[i].x,p.z-last[i].z)
+      if(t)assert.ok(gap<=(yacht?6.45:16.1)&&gap>2,'Salto o detención del tráfico '+[t,i,gap])
+      last[i]={x:p.x,z:p.z}
       for(let j=1;j<i;j+=3){
         const q=dynamic[j]
         assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>26,'Tráfico sin separación en '+t)
