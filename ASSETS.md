@@ -146,3 +146,11 @@ Los perfiles de carena, los cortes de vela y la distribución de herrajes se han
 ## Recursos originales de 0.9.0
 
 [Sonido ambiental](src/seascape-audio.ts) sintetizado con ruido filtrado, envolventes y osciladores. Las gaviotas son una interpretación sonora. Los vehículos, bultos, playa y coches de la [escena ficticia](src/express-view.ts) son geometría procedural propia. No se incluyen muestras, mapas nuevos ni modelos de terceros.
+
+## Fotografías de la ría
+
+- Portada anterior · [Islas Cíes, Galicia](https://commons.wikimedia.org/wiki/File:Islas_C%C3%ADes,_Galicia.jpg) de Marta.hdz, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Travesía · [As Illas Cíes](https://commons.wikimedia.org/wiki/File:As_Illas_C%C3%ADes.jpg) de Óscar (xindilo/fotosderianxo), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+- Ambas fotografías se han recortado, redimensionado y convertido a WebP. Cada adaptación mantiene la licencia indicada para su original.
+
+La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego obtenida en la [prueba de travesía](https://github.com/victor-cordoba/rias-sailing/actions/runs/51003795368). Los distintivos y el botón de la portada son SVG propios.
