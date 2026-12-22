@@ -2,6 +2,12 @@
 
 Conserva el nombre comercial, el lema y las tildes. Habla en español de España. Este repositorio privado es `victor-cordoba/rias-sailing`, independiente de Learn. El jugador dirige el desarrollo desde el iPad y necesita probar en Safari con el Mac apagado. La prioridad es navegar, leer el mar y reconocer las Rías Baixas desde cubierta.
 
+## Portada y controles de la rama
+
+Mantener [README](README.md) breve, centrado en jugadores, sin instrucciones de infraestructura. Al cambiar la versión o la oferta jugable, revisar el texto alternativo y las cifras de [la insignia](docs/portada/flota.svg), el [cuaderno de mandos](docs/JUGAR.md) y las capturas. La versión de la insignia identifica el repositorio. Confirmar por separado la web. Usar [desarrollo local](docs/DESARROLLO.md) para la instalación y [ASSETS](ASSETS.md) para las licencias.
+
+El tráfico adicional de [harbour-traffic.ts](src/harbour-traffic.ts) se activa al reiniciar una salida libre. Conservar los contactos dinámicos después del índice fijo y los tres del ferri principal al final. Las travesías guiadas conservan un solo ferri, y en escuela se retira el tráfico móvil. Al modificar posiciones, repetir [passage.mjs](scripts/geo/passage.mjs), incluido el barrido de 2400 s. La carta y el escenario usan los mismos discos. La secuencia nocturna usa otro mundo y personajes ficticios.
+
 ## Ahorro de minutos de GitHub Actions
 
 El propietario ha solicitado agrupar cambios. Mantener la tarea horaria para desarrollo. Hasta la renovación del 1 de enero de 2027 UTC, evitar nuevos consumos automáticos salvo indicación posterior del propietario. Consultar resultados existentes es suficiente para diagnosticar las revisiones ya realizadas. No cambiar facturación, presupuestos ni planes.

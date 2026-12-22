@@ -55,3 +55,8 @@ En 0.6.0 se ensaya la flotación con el mar elevado. Medir el pie de cada playa 
 Conservar las vistas cercanas de la estación y los amarres. Medir dimensiones y alturas de las alas del Náutico, la grada de la dársena, los accesos y los alzados de A Laxe en fotografías marítimas. Sustituir huellas aproximadas por datos de edificios compatibles con el producto. Comprobar el alineamiento del borde vertical al pasar de la malla lejana a la local.
 
 En 0.9.0 comparar el abatimiento del ILCA al través y en popa antes de ajustar el modelo. Verificar la carta en vertical y horizontal, especialmente la lectura independiente del rumbo y la mirada. En la línea visual priorizar el contacto agua-casco, el relieve y las fachadas de Cangas.
+
+### Iteración en curso · Validación pendiente
+
+- **A00 y B09**. La selección de bateas de Rande pasa a 63 centros. Revisar con imágenes fechadas los polígonos de Moaña y Domaio antes de ampliarlos. Contrastar la silueta del carguero y la ocupación de pantalanes. Verificar dos ferris, dos patrulleras y dos veleros en libre, y la separación respecto al piloto. Siguen pendientes la prevención de abordajes, CPA, TCPA y rutas a las islas.
+- **C13.3**. Segunda versión de la carrera en la ría ficticia de Augacero, con escena de carga, transformación del capitán original, calles inundadas, seis encuentros, carga y pérdida de fardos, indicador de casco y meta en Praia do Rechupe. Validar ambos vehículos, accesibilidad de los controles y retorno a la misma partida. Mantener la combinación fuera de la portada.

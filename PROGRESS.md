@@ -78,3 +78,14 @@ La fuente de verdad para producción es [version.json](https://sailing.victorcor
 
 Integrada en c30e044 con el mismo árbol. La [verificación posterior](https://github.com/victor-cordoba/rias-sailing/actions/runs/51006691893) compiló 0.9.0, huella 2e3d24827413, pero hasta las 08:10:23 UTC de 22 de diciembre de 2026 obtuvo 0.8.0, huella 6e2d7ae14c57, en quince intentos. Tampoco coincidían portada y consulta con parámetro. No se ha confirmado el despliegue. No reintentar con Actions por el límite de minutos.
 - **Siguiente lote**. Se conserva la tarea horaria sin nuevos workflows hasta la renovación de enero. Ver [AGENTS.md](AGENTS.md). Las seis comprobaciones en V8 de marcas a corta distancia pasan sobre la función extraída, pendiente la verificación conjunta de navegador y Node. La [galería](docs/revisiones/0.9.0/README.md) permite revisar la entrega de 0.9.0 sin consumir minutos de Actions.
+
+### Lote posterior a la PR #24 · 22 de diciembre de 2026
+
+Trabajo en `codex/ria-siguiente-lote`, sin abrir PR para ahorrar minutos. Recuperación mediante el árbol de main `c30e044` o reversión individual de estos commits.
+
+- [8bc842c](https://github.com/victor-cordoba/rias-sailing/commit/8bc842c5cfe870ccada3838f30929a4c2b80919f) · Segunda carrera nocturna y patrullas. En V8 pasaron cinco casos de lógica extraída de TypeScript, incluidos entrega, fallo y daño. El conteo con dobles de prueba de instancias de ciudad dio 3260 de 6500 y 6366 de 9500.
+- [9b390ef](https://github.com/victor-cordoba/rias-sailing/commit/9b390efaf7ff5eeb47f5b471bbec4af420a4c6ec) · Portada para jugadores, 15 enlaces o imágenes comprobados estructuralmente y accesos de los tres veleros. Se separaron las guías de [juego](docs/JUGAR.md) y [desarrollo](docs/DESARROLLO.md). La captura es de la prueba anterior.
+- [70cf4cc](https://github.com/victor-cordoba/rias-sailing/commit/70cf4cc1fa804f5c3d027ad770c9647edaabd199) · Identidad propia, banderas, tipografía con licencia y texto de 19 caracteres. Comprobadas etiquetas y referencias de los SVG y regla para movimiento reducido.
+- [bae531e](https://github.com/victor-cordoba/rias-sailing/commit/bae531e16f111e5c2acb714d351bf3cfb20e603a) · Puertos, tráfico y bateas. Se probaron en V8 seis trazados posibles con una implementación auxiliar de curva centrípeta, sin cargar Three.js ni la costa. Al ampliar los desfases, los seis admitieron el tráfico. Mínimo entre centros redondeado de 36 m en muestras cada medio segundo. La comprobación separada de las 14 nuevas bateas sobre la máscara está en [GEODATA](GEODATA.md).
+
+El ejecutor no pudo consultar las capacidades de configuración. No se han ejecutado Node, TypeScript, Vite, Three.js ni navegador sobre este lote. No atribuirle las pruebas superadas en la PR #24. Sigue pendiente la [revisión completa](VISUAL_QA.md), junto con Safari físico y WebGPU. La última publicación confirmada continúa siendo 0.8.0 hasta disponer de una lectura nueva de producción.

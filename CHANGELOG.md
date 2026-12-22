@@ -2,6 +2,14 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## En preparación · Pendiente de revisión conjunta
+
+- Portada del repositorio con botón de juego, captura de Rodas, flota, paseos, escuela e insignias. Ayuda de juego e instalación en documentos independientes.
+- Retrato vectorial del capitán, banderas y morse de Vigo, tipografía Barlow Condensed y mensaje de carga mecanografiado con movimiento reducido opcional.
+- Bateas de Rande ampliadas a 63 posiciones de ortofoto. Retiradas las cuatro cuadrículas provisionales. Más amarres en Vigo y Cangas y un carguero de ambientación en Guixar.
+- Tráfico simulado en salida libre con dos ferris, dos veleros y dos patrulleras. Las nuevas embarcaciones se omiten si falla la validación de su recorrido.
+- Carrera nocturna en la ría ficticia de Augacero, escena de carga, planeadora de seis motores, moto, patrullas, daños, minimapa y descarga en la playa.
+
 ## 0.9.0 · Carta de la ría y vela ligera
 
 - Carta modal con rosa graduada, proa, campo de visión y mandos agrupados. Los grados del viento real y aparente indican procedencia, las flechas muestran el flujo.

@@ -223,3 +223,12 @@ En la [PR #23](https://github.com/victor-cordoba/rias-sailing/pull/23) la carta 
 En pausa, comprobar la secuencia de ROADMAP. Revisar lancha, moto, turbo y regreso con posición y mandos intactos. Confirmar en un dispositivo con altavoz que se oyen las capas de agua y viento, que las llamadas de gaviota son intermitentes y que la pausa silencia la escena. Chrome automático solo permite validar el grafo y los controles.
 
 [Galería de referencia de 0.9.0](docs/revisiones/0.9.0/README.md). Reutilizar estos resultados al investigar esa compilación. Guardar futuras capturas del entorno de desarrollo y agrupar varios cambios antes de la revisión de conjunto.
+
+## Lote posterior a 0.9.0 · Sin capturas de navegador todavía
+
+La [captura de Rodas](docs/portada/rodas.jpg) procede de la travesía anterior. No usarla como evidencia del lote en curso.
+
+1. Node 24, `npm ci`, `npm run check` y `node --experimental-strip-types scripts/geo/passage.mjs`. Revisar los dos costados del carguero, plazas ocupadas de Vigo y Cangas y los 63 centros. Exigir 18 contactos del tráfico libre, sin coincidencias en el muestreo de 2400 s, mismas posiciones en física y dibujo y las 39 salidas libres. Mantener la travesía guiada de ida y vuelta.
+2. Renderizar a 390 × 844, 874 × 402, 1194 × 834 y 1440 × 900. Comprobar en el arranque el retrato y banderas V I G O, texto progresivo sin punto, movimiento reducido, error legible y miniatura del capitán a 44 px. En el README comprobar botón, insignias, imagen, enlaces de barco y lectura en modo oscuro.
+3. Desde el Náutico mirar a Guixar, buscar los dos ferris y los veleros con prismáticos y revisar la transición a los atraques. Desde Cangas comparar la marina y Rodeira con PNOA. Revisar las bateas al oeste del vano. Comprobar las siluetas de los barcos desde ambas bandas y el desplazamiento con la marea. Confirmar que los objetos móviles desaparecen de la carta al cambiar de modo.
+4. Probar carga, salto de escena, cuenta atrás, selección de planeadora y moto, vistas estrechas, minimapa, turbo, disparo fallido y acertado, pérdida de carga y daños. Confirmar la entrega de tres fardos, descarga y vuelta a la misma posición en pausa. Medir tiempos de dibujo y revisar el audio en altavoces.
