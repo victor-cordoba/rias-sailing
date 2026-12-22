@@ -2,6 +2,8 @@
 
 Texto para pegar en otra conversación de Codex. Revisión del 22 de diciembre de 2026 UTC. Leer la punta remota de la rama en cada sesión. Si el estado ha cambiado, mandan los archivos y las pruebas recientes.
 
+**Relevo listo para continuar.** El hilo de origen termina la escritura con el commit de ese título. Lee el registro final de [PROGRESS](../PROGRESS.md) y [los cinco parches](relevo/README.md). La insignia ya se aplicó en `50eaa2a`. El último lote integra la primera escena de Baiona, Guixar, A Porta y el perfil de reflejos. Los parches de carta, regatas, tripulaciones, agua y Fariña siguen sin activar. Revalida lo que falta con el código del checkout.
+
 ---
 
 Quiero que continúes **O Capitán do Carallo — Conquista las Rías Baixas**. Háblame en español de España. Es un simulador web de vela y videojuego original con personalidad gallega. Mi prioridad es reconocer la costa desde la cubierta con calidad casi fotográfica y navegar sin cortes de San Simón y Rande a Vigo, Cangas y Cíes. He pedido abrir también, desde ahora, Monteferro y toda la ensenada de Baiona. Lo dirijo desde un iPad Pro, uso también un iPhone 16 Pro y un MacBook Pro M3. Debe poder probarse desde el iPad aunque el Mac esté apagado.

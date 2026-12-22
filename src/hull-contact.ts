@@ -8,7 +8,7 @@ import {rad,type State} from './sim.ts'
 // Collision is on the horizontal projection, without spars or bow waves.
 export type Sections=readonly (readonly [aft:number,width:number,edge:number])[]
 export type WaterShape={
-  x:number,z:number,dx:number,dz:number,sections:Sections,heel?:number,
+  x:number,z:number,dx:number,dz:number,sections:Sections,heel?:number,reach?:number,
   vx?:number,vz?:number,turn?:number
 }
 export type Overlap={

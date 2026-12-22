@@ -1,0 +1,1629 @@
+diff --git a/src/express-ria.ts b/src/express-ria.ts
+new file mode 100644
+--- /dev/null
++++ b/src/express-ria.ts
+@@ -0,0 +1,471 @@
++import * as T from 'three/webgpu'
++import {outcrop,stoneMap} from './granite.ts'
++import {noise} from './noise.ts'
++import {canal} from './express.ts'
++
++// Augacero is an invented estuary. +X is across the channel and distance
++// advances along -Z. The two outer bays open beyond the playable lane.
++const smooth=T.MathUtils.smoothstep
++const first=-480,span=480,sectors=10,step=4,rows=span*sectors/step
++const shelves=[0,.22,1,2.2,4,6.5,10,14,19,25,33,43,56,72,91,115,144,180,226,280,346,426,518,636,790]
++const cols=shelves.length
++const west=[[-210,143],[134,126],[521,162],[1142,165],[1583,157],[2117,124],
++  [2551,263],[3212,146],[3619,184],[3966,87]]
++const east=[[-47,192],[393,122],[831,149],[1380,207],[1817,130],
++  [2349,176],[2854,149],[3432,281],[3870,152]]
++
++export function riaBank(side:number,distance:number){
++  const {x,half}=canal(distance)
++  const gap=smooth(Math.max(984-distance,distance-3736),0,370)
++  const bay=gap*(5+104*noise(distance/153,side*11)+24*noise(distance/51,side*6))
++  let lit=0
++  for(const [centre,width] of side<0?west:east){
++    const delta=Math.abs(distance-centre)
++    if(delta<width)lit=Math.max(lit,1-smooth(delta,width*.23,width))
++  }
++  return {x:x+side*(half+bay),lit}
++}
++
++function setback(side:number,d:number,lit:number){
++  const a=d+side*3500
++  return (1-smooth(lit,.08,.47))*(.32+2.76*noise(a/12,side*3)+1.88*noise(a/27,4))
++}
++
++function relief(side:number,d:number,u:number,lit:number,cliff:number){
++  if(u===0)return -2.5
++  const a=d+side*3500
++  const g=noise(a/74,u/56),knoll=noise(a/201,u/143)
++  const crags=noise(a/17+u*.013,u/11-a*.014)
++  const grain=noise(a*.23,u*.31)
++  // The navigable limit never moves into the lane. Erosion cuts back
++  // into the land between projecting rocks and leaves the quay intact.
++  const notch=setback(side,d,lit)
++  if(u<notch)return Math.max(-2.5,(u-notch)*.74)
++  const r=u-notch,shelf=Math.min(1.95,r*(.23+1.9*lit))
++  const wall=smooth(r,.12,9+16*g)*(1.8+10.4*cliff+3.5*crags)
++  const ridge=smooth(r,3,240)*(18+47*g+43*knoll)*(.62+.58*noise(a/99,32))
++  const spine=smooth(u,157,544)*(29+219*noise(u/215,a/367))
++  const rock=(crags-.48)*5.2+(grain-.5)*2.4
++  const edge=1-.94*lit*(1-smooth(u,22,122))
++  return shelf+spine+edge*(wall+ridge+smooth(r,.5,10)*rock)
++}
++
++function terrain(){
++  const n=2*cols*(rows+1)
++  const p=new T.BufferAttribute(new Float32Array(3*n),3)
++  const c=new T.BufferAttribute(new Float32Array(3*n),3)
++  const uv=new T.BufferAttribute(new Float32Array(2*n),2)
++  const triangles=12*(cols-1),faces=new Uint16Array(rows*triangles)
++  const tone=new T.Color(),granite=new T.Color(0xa89e8f),scrub=new T.Color(0x43584b)
++  const high=new T.Color(0x293e3c),wash=new T.Color(0x7e9899)
++  const id=(side:number,j:number)=>j*2*cols+(side>0?cols:0)
++  let f=0
++  for(let j=0;j<=rows;j++)for(const s of [-1,1]){
++    const d=first+j*step,{x,lit}=riaBank(s,d)
++    const cliff=smooth(noise(d*.007,s*19),.12,.81)
++    let previous=0
++    for(let i=0;i<cols;i++){
++      const k=id(s,j)+i,u=shelves[i],y=relief(s,d,u,lit,cliff)
++      const rough=noise(d*.12+y*.15,u*.21)
++      const slope=i?Math.abs(y-previous)/(u-shelves[i-1]):1
++      previous=y
++      p.setXYZ(k,x+s*u,y,-d)
++      uv.setXY(k,(d+.43*y)/13,(u-.71*y)/11)
++      tone.copy(scrub).lerp(high,smooth(u,18,128))
++      tone.lerp(granite,Math.max(1-smooth(u,1,9),smooth(slope+rough*.36,.79,1.34)*(1-.49*lit)))
++      tone.multiplyScalar((.4+.64*rough+.31*noise(d*.031,u*.035))*(.48+.52*smooth(y,.4,2.6)))
++      tone.lerp(wash,.71*(1-smooth(Math.abs(y),.015,.69)))
++      c.setXYZ(k,tone.r,tone.g,tone.b)
++      if(j<rows&&i<cols-1){
++        const b=k+1,m=k+2*cols
++        faces.set(s>0?[k,b,m,m,b,m+1]:[k,m,b,m,m+1,b],f)
++        f+=6
++      }
++    }
++  }
++  const geometry=new T.BufferGeometry()
++  geometry.setAttribute('position',p)
++  geometry.setAttribute('color',c)
++  geometry.setAttribute('uv',uv)
++  geometry.setIndex(new T.BufferAttribute(faces,1))
++  geometry.computeVertexNormals()
++  // Anchor rocks, houses and roots to the rendered triangle, including
++  // across the boundary between successive draw ranges.
++  function at(side:number,d:number,u:number){
++    const row=(d-first)/step,j=Math.max(0,Math.min(rows-1,Math.floor(row)))
++    const t=Math.min(1,Math.max(0,row-j))
++    const a=id(side,j),b=a+2*cols
++    const x=p.getX(a)*(1-t)+p.getX(b)*t+side*u
++    let i=0
++    while(i<cols-2&&shelves[i+1]<u)i++
++    const v=(u-shelves[i])/(shelves[i+1]-shelves[i]),l=a+i,r=b+i
++    const y=t+v<=1?p.getY(l)*(1-t-v)+p.getY(l+1)*v+p.getY(r)*t:
++      p.getY(r+1)*(t+v-1)+p.getY(l+1)*(1-t)+p.getY(r)*(1-v)
++    return {x,y}
++  }
++  return {geometry,at,triangles}
++}
++
++function texture(size:number,pixels:Uint8Array){
++  const map=new T.DataTexture(pixels,size,size)
++  map.colorSpace=T.SRGBColorSpace
++  map.minFilter=T.LinearMipmapLinearFilter
++  map.magFilter=T.LinearFilter
++  map.generateMipmaps=true
++  map.needsUpdate=true
++  return map
++}
++
++// Two crossed clumps of tall, pale, forked trunks. Leave gaps between
++// the hanging sprays and darken their base before mip filtering.
++function eucalypts(){
++  const size=256,rgba=new Uint8Array(size*size*4)
++  let seed=8012
++  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
++  function dab(x:number,y:number,r:number,h:number,tone:number,bark=false){
++    const x0=Math.max(0,Math.ceil(x-r)),x1=Math.min(size-1,Math.floor(x+r))
++    for(let j=Math.max(0,Math.ceil(y-h));j<=Math.min(size-1,y+h);j++)for(let i=x0;i<=x1;i++){
++      if(((i-x)/r)**2+((j-y)/h)**2>1)continue
++      const k=4*(j*size+i)
++      rgba[k]=tone*(bark?1:.7)
++      rgba[k+1]=tone*(bark?.88:1)
++      rgba[k+2]=tone*(bark?.78:.83)
++      rgba[k+3]=255
++    }
++  }
++  for(const [base,peak,lean] of [[77,201,-14],[161,183,23],[124,230,11]]){
++    for(let i=0;i<peak;i++)dab(base+lean*(i/peak)**2,i,2.4-i/peak*1.72,1.5,87+.25*i,true)
++    for(let j=0;j<21;j++){
++      const t=j/21,v=peak*(.38+.54*t),u=base+lean*(v/peak)**2
++      const dx=(j%2?1:-1)*(21+29*rnd())*(1-.45*t)
++      for(let k=0;k<=45;k++)dab(u+dx*k/45,v+k*.58,.93,.91,91,true)
++      for(let k=0;k<105;k++){
++        const x=u+dx+(rnd()-.5)*37,y=v+22+(rnd()-.5)*27
++        dab(x,y,1+4*rnd(),2+7*rnd(),43+.28*y+31*rnd())
++      }
++    }
++  }
++  for(let i=0;i<1380;i++){
++    const x=36+184*rnd(),y=8+rnd()*(39+14*Math.sin(x*.12))
++    dab(x,y,3+rnd()*7,3+rnd()*10,37+.32*y+29*rnd())
++  }
++  const positions:number[]=[],normal:number[]=[],uv:number[]=[],index:number[]=[]
++  for(let j=0;j<2;j++){
++    const k=4*j
++    for(const [x,y] of [[-.5,0],[.5,0],[-.5,1],[.5,1]]){
++      positions.push(j?0:x,y,j?x:0)
++      normal.push(x*.9,.54+.42*y,.44)
++      uv.push(x+.5,y)
++    }
++    index.push(k,k+1,k+2,k+2,k+1,k+3)
++  }
++  const geometry=new T.BufferGeometry()
++  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
++  geometry.setAttribute('normal',new T.Float32BufferAttribute(normal,3))
++  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
++  geometry.setIndex(index)
++  return {geometry,map:texture(size,rgba)}
++}
++
++function lampFalloff(){
++  const data=new Uint8Array(64*64*4).fill(255)
++  for(let i=0;i<4096;i++){
++    const x=i%64-31.5,y=Math.floor(i/64)-31.5
++    const r=Math.hypot(x,y)/32
++    data[4*i+3]=Math.round(186*Math.max(0,1-r)**3/(1+8*r*r))
++  }
++  return texture(64,data)
++}
++
++function roof(){
++  const g=new T.BufferGeometry()
++  g.setAttribute('position',new T.Float32BufferAttribute([
++    -.5,0,-.5,.5,0,-.5,0,1,-.5,-.5,0,.5,.5,0,.5,0,1,.5],3))
++  g.setIndex([0,2,1,3,4,5,0,3,5,0,5,2,1,2,5,1,5,4,0,1,4,0,4,3])
++  const flat=g.toNonIndexed()
++  g.dispose()
++  flat.computeVertexNormals()
++  return flat
++}
++
++// A continuous indexed strip for both banks and a few instanced draws per
++// visible sector. Buildings and vegetation stay fixed during a camera cut.
++export function expressRia(scene:T.Scene){
++  const {at,geometry,triangles}=terrain()
++  const grove=eucalypts(),falloff=lampFalloff(),grain=stoneMap()
++  const block=new T.BoxGeometry(),paint=new T.MeshLambertMaterial()
++  const styles={
++    stone:[outcrop(),new T.MeshStandardMaterial({vertexColors:true,roughness:.87,map:grain,bumpMap:grain,bumpScale:.056})],
++    trees:[grove.geometry,new T.MeshLambertMaterial({map:grove.map,side:T.DoubleSide,alphaTest:.29})],
++    wall:[block,paint],
++    roof:[roof(),paint],
++    tower:[new T.CylinderGeometry(.45,.5,1,16),paint],
++    light:[block,new T.MeshBasicMaterial()],
++    halo:[new T.PlaneGeometry(),new T.MeshBasicMaterial({map:falloff,transparent:true,
++      depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})]
++  } as const
++  const land=new T.Mesh(geometry,new T.MeshLambertMaterial({map:grain,vertexColors:true}))
++  land.name='Augacero · granito y monte'
++  const root=new T.Group()
++  root.name='Augacero · litoral de ficción'
++  root.add(land)
++  scene.add(root)
++  type Kind=keyof typeof styles
++  type Part=[number,number,number,number,number,number,number,number,number]
++  const slices=Array.from({length:sectors},()=>new Map<Kind,Part[]>())
++  function put(kind:Kind,color:number,x:number,y:number,z:number,w:number,h:number,d:number,yaw=0,roll=0){
++    const list=slices[Math.min(sectors-1,Math.max(0,Math.floor((-z-first)/span)))]
++    let items=list.get(kind)
++    if(!items){items=[];list.set(kind,items)}
++    items.push([color,x,y,z,w,h,d,yaw,roll])
++  }
++  const gold=0xffbf76,ivory=0xddd5bb,steel=0x303d48,ash=0x756c5e,brick=0x974835
++  const tiles=[0x844632,0x554847,0x9b5034,0x695350,0xaa6348]
++  const walls=[0xdbcdae,0xbcb9b3,0xe2dac2,0xb2856e,0xc8bb9d,0xaea593,0xbdb6ad]
++  const bulbs=[0xffc47f,0xffda9f,0xffb668,0xebaa65,0xa8cce5]
++  let seed=567123
++  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
++  const pick=(colors:number[])=>colors[Math.floor(rnd()*colors.length)]
++  const yard=(s:number,d:number)=>s>0&&d>3236&&d<3676
++  function glow(x:number,y:number,z:number,s:number,size:number,color=gold){
++    put('light',color,x,y,z,.43,.38,.43)
++    put('halo',color,x-.26*s,y,z+.26,size,size,1,-s*.62)
++  }
++  function cottage(s:number,d:number,u:number,detailed:boolean){
++    const {x,y}=at(s,d,u),z=-d,w=6+3.6*rnd(),length=7+4.77*rnd()
++    const floors=detailed?2+Math.floor(2.35*rnd()):1+Math.floor(2.4*rnd())
++    const stone=Math.min(at(s,d-4,u-3).y,at(s,d+4,u-3).y,y)-1.8
++    const top=y+2.91*floors+.74
++    const a=(rnd()-.5)*(detailed?.28:1),cos=Math.cos(a),sin=Math.sin(a)
++    const door=-s*w/2
++    function piece(kind:Kind,col:number,p:number,h:number,q:number,l:number,b:number,r:number){
++      put(kind,col,x+cos*p+sin*q,h,z-sin*p+cos*q,l,b,r,a)
++    }
++    piece('wall',pick(walls),0,(top+stone)/2,0,w,top-stone,length)
++    piece('roof',pick(tiles),0,top-.06,0,w+.64,1.5+rnd(),length+.61)
++    if(detailed||rnd()<.28)piece('wall',ash,1.92,top+1.16,2.1,.62,2.53,.83)
++    if(detailed){
++      piece('wall',steel,door,top-.07,0,.74,.26,length+.6)
++      piece('wall',0x252f35,door,y+1.44,length*.31,.24,2.86,1.85)
++      for(let j=1;j<floors;j++){
++        const level=top-2.91*j
++        piece('wall',ivory,door-s*.39,level,0,1.34,.19,length-.33)
++        piece('wall',steel,door-s*.94,level+.86,0,.08,.089,length-.63)
++        for(let i=-2;i<=2;i++)piece('wall',steel,door-s*.93,level+.43,i*(length-.76)/4,.078,.88,.081)
++      }
++    }
++    for(let j=0;j<floors;j++){
++      const level=top-1.55-j*2.91
++      for(const f of [-1,0,1]){
++        if(!detailed&&f===0)continue
++        const on=rnd()<(detailed?.49:.34)
++        if(!on&&!detailed)continue
++        const kind=on?'light':'wall',tint=on?pick(bulbs):0x26343f
++        const height=on&&rnd()<.23?.67:1.31
++        // Recesses face the water. End windows remain visible when
++        // following a street almost parallel to its long elevation.
++        if(j!==floors-1||f!==1)piece(kind,tint,door,level,f*length*.3,.11,height,1.1)
++        if(f!==0)piece(kind,tint,f*w*.22,level,length/2,.95,height,.11)
++      }
++    }
++  }
++
++  // The shore-facing vertices just touch the bank, even round a bend.
++  const rim=styles.stone[0].attributes.position
++  function boulder(s:number,d:number,size:number,notch:number){
++    const h=size*(.38+.53*rnd()),w=size*1.37,l=size*(.77+1.16*rnd())
++    const yaw=.73+2.34*noise(.42*d,s*61),roll=s*(rnd()-.62)*.98
++    const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(roll),sb=Math.sin(roll)
++    let edge=-Infinity
++    for(let i=0;i<rim.count;i++){
++      const u=cb*w*rim.getX(i)-sb*h*rim.getY(i),z=l*rim.getZ(i)
++      const dx=ca*u+sa*z,dz=ca*z-sa*u
++      edge=Math.max(edge,s*(at(s,d-dz,0).x-dx))
++    }
++    const toe=notch*(.54+.45*noise(.075*d,s*23))
++    put('stone',rnd()<.41?0x736e69:0xb1a794,s*(edge+.1+toe),h*(.21*rnd()-.068),-d,w,h,l,yaw,roll)
++  }
++  for(const s of [-1,1]){
++    // Wet joints at the toe, larger leaning blocks above them. Keep the
++    // footprint of each block outside the playable edge at adjacent rows.
++    for(let d=first+12;d<4185;d+=1.52+2.24*rnd()){
++      const {lit}=riaBank(s,d)
++      if(lit>.49||yard(s,d))continue
++      const size=1.12+4.95*noise(.069*d,8*s)*(.29+rnd())
++      boulder(s,d,size,setback(s,d,lit))
++      if(rnd()>.53){
++        const h=3.75+7.8*rnd(),p=at(s,d,5+h*.55)
++        put('stone',0x89867b,p.x,p.y-.17*h,-d,h*1.52,h*.75,h*1.22,.78+rnd()*2.56,s*-.46)
++      }
++    }
++    for(let d=first+8;d<4180;d+=8){
++      const {lit}=riaBank(s,d)
++      if(lit<.48&&!yard(s,d))continue
++      const a=riaBank(s,d-4).x,b=riaBank(s,d+4).x
++      const x=(a+b)*.5+s*.145,angle=Math.atan2(a-b,8),len=Math.hypot(8,a-b)+.09
++      put('wall',0x726e68,x+s*.53,-.28,-d,1.02,4.78,len,angle)
++      put('wall',0xa29b8e,x+s*3.75,2.09,-d,7.46,.32,len+.61,angle)
++      put('wall',0x293737,x+s*.1,.06,-d,.23,.74,len,angle)
++      put('wall',steel,x+s*.17,.91,-d,.39,2.14,.61)
++      if((d+16)%32===0){
++        put('wall',steel,x+s*.86,4.32,-d,.17,4.63,.17)
++        glow(x+s*.86,6.68,-d,s,6.42)
++      }
++    }
++    for(let d=first+16;d<4134;d+=14+4*rnd()){
++      const {lit}=riaBank(s,d)
++      if(Math.abs(d-2148)<19)continue
++      if(lit>.61&&!yard(s,d))cottage(s,d,11.4+3*rnd(),true)
++      if(lit>.27){
++        for(const u of [32,57,93,141]){
++          if(lit<rnd()*.94||yard(s,d)&&u<68)continue
++          cottage(s,d+(rnd()-.5)*4,u+7*rnd(),false)
++        }
++      }
++    }
++    for(let d=first+10;d<4240;d+=4.1+3.16*rnd()){
++      const {lit}=riaBank(s,d)
++      for(const depth of [14,26,48,70,98,134,182,249,335]){
++        if(depth<158&&lit>.27||depth<80&&yard(s,d))continue
++        const u=depth*(.84+rnd()*.32)
++        if(noise(d*.033+s*83,u*.025)+rnd()*.4<.51)continue
++        if(Math.abs(d-2148)<16&&u<39)continue
++        if(u<36&&Math.abs(d-(s>0?235:721))<22)continue
++        const scale=.71+u/226,h=(8.2+12.8*rnd())*scale
++        const {x,y}=at(s,d,u),w=h*(.58+.42*rnd())
++        put('trees',pick([0x95b3ad,0xaac3ae,0xe1dfc3,0xb3c6bd]),x,y-.21*h,-d,w,h,w,Math.PI*rnd())
++      }
++    }
++  }
++
++  function beam(color:number,z:number,x0:number,y0:number,x1:number,y1:number,t:number){
++    put('wall',color,(x0+x1)*.5,(y0+y1)*.5,z,Math.hypot(x1-x0,y1-y0)+.06,t,t,0,Math.atan2(y1-y0,x1-x0))
++  }
++  // A fixed arch with both piers on land. The channel is clear to 16 m,
++  // including the turbo jumps. Warm road lighting marks the underside.
++  const bridge=2148,axis=canal(bridge).x
++  put('wall',steel,axis,16.75,-bridge,104,1.5,7)
++  for(const s of [-1,1]){
++    put('wall',ash,axis+39*s,6.5,-bridge,7.2,20,9)
++    const z=-bridge+s*3.24
++    for(let i=-10;i<10;i++){
++      const h=(j:number)=>17.84+11.18*(1-(j/10)**2)
++      const a=axis+4*i
++      beam(0x986042,z,a,h(i),a+4,h(i+1),.64)
++      beam(0x51515a,z,a,17.4,a,h(i),.175)
++      beam(0x544e4e,z,a,17.54,a+4,h(i+1),.16)
++      if(i%2===0)glow(a,16.45,z+s*.48,s,4.87)
++    }
++  }
++  // Service wharf with a pair of lattice booms and scattered stacks.
++  for(const d of [3426,3548]){
++    const x=riaBank(1,d).x+19,z=-d
++    put('wall',0x995537,x,16,z,2.4,33,2.8)
++    put('wall',ivory,x,24,z,5.53,4.26,5.41)
++    put('wall',steel,x,24.76,z,5.65,1.5,5.62)
++    beam(0xb26c40,z,x-17,27,x+12,27,.64)
++    beam(0xb26c40,z,x-17,29,x+12,29,.39)
++    for(let j=-8;j<6;j++)beam(0xb26c40,z,x+j*2,28+(j%2?1:-1),x+j*2+2,28+(j%2?-1:1),.2)
++    beam(steel,z,x-17,29,x,34,.16)
++    beam(steel,z,x+12,29,x,34,.16)
++    glow(x,34,z,1,5.9,0xff5433)
++    glow(x-16,26.76,z,1,7.12,0xffdb9c)
++    for(let i=-4;i<=4;i++){
++      if(i===0)continue
++      const dist=d+i*12.84,p=at(1,dist,11),n=1+Math.floor(3*rnd())
++      for(let j=0;j<n;j++){
++        const h=p.y+1.33+2.6*j
++        put('wall',pick([0x914537,0x426075,0x687c74,0xaf743e]),p.x,h,-dist,2.44,2.59,12.19)
++        for(const k of [-1,1])put('wall',steel,p.x+k*.61,h,-dist+6.11,.07,2.44,.072)
++      }
++    }
++  }
++  // The two headland lights have different gallery heights. Leave the
++  // final beach and its working lantern to express-beach.
++  for(const [s,d,h] of [[1,235,14],[-1,721,18]]){
++    const {x,y}=at(s,d,13)
++    put('tower',0x71685a,x,y-1.4,-d,7.7,4.6,7.7)
++    put('tower',ivory,x,y+h*.5,-d,5.32,h,5.32)
++    put('tower',brick,x,y+h*.68,-d,5.36,2,5.36)
++    put('tower',steel,x,y+h,-d,6.1,.61,6.1)
++    put('tower',brick,x,y+h+2.81,-d,4.5,.87,4.5)
++    put('light',0xffebb8,x,y+h+1.36,-d,2.56,2.34,2.56)
++    for(let i=0;i<8;i++){
++      const a=i*Math.PI/4
++      put('wall',steel,x+1.75*Math.sin(a),y+h+1.36,-d+1.75*Math.cos(a),.12,2.57,.12)
++    }
++    put('halo',0xffdda1,x-1.57*s,y+h+1.4,-d+1.81,24,24,1,-s*.56)
++  }
++
++  // Sort each batch by the first metre at which a forward camera can
++  // resolve its features. Updating count needs no new buffers on a turn.
++  const clips:{mesh:T.InstancedMesh,from:Float32Array}[]=[]
++  const pose=new T.Object3D(),tint=new T.Color()
++  const blocks=slices.map((entries,i)=>{
++    const group=new T.Group()
++    group.name='Augacero · tramo '+i
++    root.add(group)
++    for(const [kind,items] of entries){
++      const [shape,material]=styles[kind]
++      const limit=(p:Part)=>{
++        const size=Math.max(p[4],p[5],p[6])
++        const reach=kind==='stone'?285+size*21:kind==='trees'?734:
++          kind==='wall'&&size<2?273:kind==='wall'&&size<6?457:956
++        return -p[3]-reach
++      }
++      items.sort((a,b)=>limit(a)-limit(b))
++      const mesh=new T.InstancedMesh(shape,material,items.length)
++      mesh.frustumCulled=false
++      clips.push({mesh,from:Float32Array.from(items,limit)})
++      mesh.name=kind
++      items.forEach(([color,x,y,z,w,h,d,yaw,roll],k)=>{
++        pose.position.set(x,y,z)
++        pose.rotation.set(0,yaw,roll,'YXZ')
++        pose.scale.set(w,h,d)
++        pose.updateMatrix()
++        mesh.setMatrixAt(k,pose.matrix)
++        mesh.setColorAt(k,tint.setHex(color))
++      })
++      group.add(mesh)
++    }
++    entries.clear()
++    return group
++  })
++  const gaze=new T.Vector3()
++  function draw(distance:number,camera?:T.Camera){
++    // A rescue or loading shot can face back down the course. Centre the
++    // clip range on that eye, not the frozen player's distance.
++    const eye=camera?-camera.position.z:distance
++    const direction=camera?camera.getWorldDirection(gaze).z:-1
++    const near=eye-(direction>-.52?970:132),far=eye+(direction<.52?970:132)
++    const low=Math.max(0,Math.floor((near-first)/step))
++    const high=Math.min(rows,Math.ceil((far-first)/step))
++    geometry.setDrawRange(low*triangles,Math.max(0,high-low)*triangles)
++    for(const {mesh,from} of clips){
++      let lo=0,hi=from.length
++      if(direction<-.52){
++        while(lo<hi){
++          const mid=(lo+hi)>>1
++          if(from[mid]<=eye)lo=mid+1
++          else hi=mid
++        }
++      }
++      mesh.count=hi
++      mesh.visible=hi>0
++    }
++    for(let i=0;i<blocks.length;i++){
++      const a=first+i*span
++      blocks[i].visible=far>=a-24&&near<a+span+24
++    }
++  }
++  function dispose(){
++    scene.remove(root)
++    for(const g of blocks)for(const mesh of g.children)if(mesh instanceof T.InstancedMesh)mesh.dispose()
++    const owned=new Set<T.BufferGeometry|T.Material|T.Texture>([geometry,land.material,grove.map,falloff])
++    for(const [shape,material] of Object.values(styles)){owned.add(shape);owned.add(material)}
++    // The free-sailing world still owns the shared granite texture.
++    for(const item of owned)item.dispose()
++  }
++  draw(0)
++  return {draw,dispose}
++}
+diff --git a/tests/express-ria.test.mjs b/tests/express-ria.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/express-ria.test.mjs
+@@ -0,0 +1,73 @@
++import {test} from 'node:test'
++import assert from 'node:assert/strict'
++import * as T from 'three/webgpu'
++import {canal,goal} from '../src/express.ts'
++import {expressRia,riaBank} from '../src/express-ria.ts'
++
++test('La costa ficticia respeta el canal de carrera y abre las dos ensenadas',()=>{
++  for(let d=0;d<=goal;d++){
++    const lane=canal(d)
++    for(const s of [-1,1]){
++      const {x,lit}=riaBank(s,d)
++      const gap=s*(x-lane.x)-lane.half
++      assert.ok(lit>=0&&lit<=1)
++      assert.ok(gap>=-1e-6)
++      if(d>=984&&d<=3736)assert.ok(Math.abs(gap)<1e-6)
++      if(!d||d===goal)assert.ok(gap>1)
++      assert.ok(Math.abs(riaBank(s,d+1).x-x)<2.5)
++    }
++  }
++})
++
++test('Augacero conserva el paso libre, el relieve continuo y el fondo en los contracampos',()=>{
++  const scene=new T.Scene(),view=expressRia(scene)
++  const land=scene.getObjectByName('Augacero · granito y monte').geometry
++  assert.ok(land.attributes.position.count<65536)
++  assert.ok(land.attributes.position.array.every(Number.isFinite))
++  assert.ok(land.attributes.normal.array.every(Number.isFinite))
++  const matrix=new T.Matrix4(),p=new T.Vector3()
++  const kinds=new Set()
++  scene.traverse(mesh=>{
++    if(!mesh.isInstancedMesh)return
++    kinds.add(mesh.name)
++    // Halos are transparent light falloff. All solid vertices below
++    // the span must be outside the racing lane, even around a bend.
++    if(mesh.name==='halo')return
++    const points=mesh.geometry.attributes.position
++    for(let k=0;k<mesh.instanceMatrix.count;k++){
++      mesh.getMatrixAt(k,matrix)
++      for(let i=0;i<points.count;i++){
++        p.fromBufferAttribute(points,i).applyMatrix4(matrix)
++        if(p.y>8||p.y< -1)continue
++        const lane=canal(-p.z)
++        assert.ok(Math.abs(p.x-lane.x)>=lane.half-.002,mesh.name+' en el canal')
++      }
++    }
++  })
++  for(const part of ['wall','roof','light','stone','tower','trees'])assert.ok(kinds.has(part))
++  for(let d=0;d<=goal;d+=10){
++    view.draw(d)
++    const {start,count}=land.drawRange
++    assert.ok(start>=0&&count>0&&start+count<=land.index.count)
++    let calls=0,faces=0
++    scene.traverseVisible(mesh=>{
++      if(!mesh.isInstancedMesh)return
++      assert.ok(mesh.count>0&&mesh.count<=mesh.instanceMatrix.count)
++      calls++
++      faces+=mesh.count*(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3
++    })
++    assert.ok(calls>0&&calls<=28)
++    assert.ok(faces+count/3<115000)
++  }
++  const cam=new T.PerspectiveCamera()
++  cam.position.set(0,4,-2400)
++  cam.lookAt(0,4,-2000)
++  view.draw(2400)
++  const forward=land.drawRange.start
++  view.draw(2400,cam)
++  assert.ok(land.drawRange.start<forward)
++  view.draw(2400)
++  assert.equal(land.drawRange.start,forward)
++  view.dispose()
++  assert.equal(scene.children.length,0)
++})
+diff --git a/src/express-freighter.ts b/src/express-freighter.ts
+new file mode 100644
+--- /dev/null
++++ b/src/express-freighter.ts
+@@ -0,0 +1,448 @@
++import * as T from 'three/webgpu'
++import {batch} from './deck.ts'
++import {cargoLamps,freighterHull} from './express.ts'
++
++type Point=[number,number,number]
++type Tile=[number,number,number,number]
++const {halfBeam,halfLength}=freighterHull
++const edge=halfBeam-.10,deck=4.75
++const steel=0x9caeb9,iron=0x394853,tar=0x131d25,warm=0xd69334
++const ivory=0xe4e6dd,orange=0xe25828,glass=0x518099
++const width=1024,height=512
++const stack:Tile=[5,139,376,121],doors:Tile=[779,139,240,121]
++const walkway:Tile=[6,277,500,90],pane:Tile=[520,277,212,90],lamp:Tile=[748,277,80,90]
++const house:Tile=[5,382,500,125],scale:Tile=[868,279,58,226]
++
++// Paint and packed surface relief (height, roughness, metalness). The
++// local pools of light are baked into a smaller emissive layer so the
++// existing seven work lights need no new per-pixel lights or shadow maps.
++function shipyard(){
++  const paint=new Uint8ClampedArray(width*height*4)
++  const detail=new Uint8ClampedArray(width*height*4)
++  const glow=new Uint8ClampedArray(width*height)
++  let seed=3461
++  function grit(){
++    seed=(Math.imul(seed,1664525)+1013904223)>>>0
++    return (seed>>>8)/16777216-.5
++  }
++  function texel(x:number,y:number,r:number,g:number,b:number,h:number,rough:number,metal:number,light=0){
++    const i=(x+width*y)*4
++    paint[i]=r;paint[i+1]=g;paint[i+2]=b;paint[i+3]=255
++    detail[i]=h;detail[i+1]=rough;detail[i+2]=metal;detail[i+3]=255
++    if(light>0){
++      const k=((x>>1)+(width>>1)*(y>>1))*4
++      glow[k]=light;glow[k+1]=light*.53;glow[k+2]=light*.183;glow[k+3]=255
++    }
++  }
++  // Combine narrow run-off streaks with broad stains from the scuppers.
++  const wet=Array.from({length:width},()=>grit()+.5)
++  const along=(n:number)=>wet[n&1023]
++  const hair=(n:number)=>Math.max(0,1-Math.abs(n))
++  for(let x=0;x<width;x++){
++    const z=halfLength*(1-2*(x-2)/1019)
++    const mark=Math.round((z-cargoLamps[0])/10)
++    const reach=Math.abs(z-(cargoLamps[mark]??-100))
++    const drain=Math.abs(z+26-Math.round((z+26)/3.9)*3.9)
++    const streak=Math.max(0,1-drain*1.27)*(.34+.66*along(x))
++    const film=along(x)*.51+along(x>>2)*.32+along(x>>4)*.17
++    for(let y=0;y<132;y++){
++      const h=(y-18)/18,noise=grit()
++      const band=Math.floor((y-5)/30)
++      const join=(x+(band%2)*29)%64
++      const joint=(y-5)%30
++      const seam=join===0||!joint?1:join===1||joint===1?-1:0
++      const bevel=6*Math.abs(join/32-1)**4+5*Math.abs(joint/15-1)**4
++      const tide=.59+.06*(film-.5)+noise*.027
++      const oxide=Math.max(0,streak*.98+film*.58-.32)*Math.max(0,1-Math.abs(4.07-h)*.29)
++      const plate=8*along(Math.floor(x/64)+band*21)
++      const salt=noise*12+14*(film-.5)-bevel+plate+seam*9
++      const water=1-Math.min(1,Math.abs(h-.22)*2.1)
++      const red=h<tide,lip=h>4.46
++      const ao=Math.min(1,Math.max(.41,(4.65-h)*2.45))
++      const beam=h<4.2?Math.max(0,1-(4.2-h)*.22)/(1+(reach/(.66+(4.2-h)*.28))**2):0
++      texel(x,y,((red?152:lip?148:55)+salt+oxide*110)*ao,
++        ((red?52:lip?152:79)+salt-oxide*13)*ao,
++        ((red?35:lip?147:95)+salt-oxide*62)*ao,
++        122+noise*6+seam*27+oxide*15,186+oxide*48-104*water+noise*24,43,beam*87)
++    }
++  }
++  // Two steel box side panels with pressed ribs and rusted sill plates.
++  // The 240 px door tile carries the hinges, stays and painted placards.
++  for(let j=0;j<133;j++)for(let x=0;x<width;x++){
++    const end=x>=770,u=end?(x-779)/240:((x%386)-5)/376,v=(j-4)/121
++    const fold=(u*(end?2:26)+8)%1
++    const rib=end?0:Math.max(-1,Math.min(1,(Math.abs(fold-.5)-.21)*14))
++    const edge=Math.min(v,1-v,u*2,2-u*2)
++    const bar=end&&(Math.abs(fold-.5)>.467||Math.abs(v-.5)>.429)
++    const chip=along(x+37)*Math.max(0,1-edge*7)
++    const salt=grit()*11+along(x)*10+7*along(x>>3)-68*chip
++    const value=(bar?97:222)+17*rib+salt-64*hair(edge*25)
++    const lock=end&&u>.54&&u<.72&&v>.74&&v<.88
++    const sign=!end&&x>390&&u>.05&&u<.21&&v>.68&&v<.85
++    const paper=lock||sign
++    const ink=paper&&(j%5===1||j%5===2)&&x%11<8&&u>(end?.56:.065)&&u<(end?.7:.196)
++    const label=ink?68:250
++    texel(x,135+j,paper?label:value+chip*38,paper?label*.95:value,paper?label*.75:value-chip*42,
++      128+rib*84+grit()*6-(bar?22:0),178+grit()*20,26)
++  }
++  for(let y=272;y<height;y++)for(let x=0;x<width;x++){
++    const gritLine=along(x)*.5+along(y*3)*.5
++    const noise=grit()*14+gritLine*12-6
++    let value=217+noise,light=0,rough=159,bump=125+noise*.4
++    if(x<514&&y<375){
++      const d=Math.abs(y-321)
++      const line=d>27&&d<31
++      const tread=(x+y)%8===1||(x-y)%8===1
++      const weld=x%64===3
++      const shade=1-.35*Math.min(1,(d/42)**6)
++      const steel=(82+noise+(tread?13:0)-(weld?24:0))*shade
++      texel(x,y,line?231:steel*.83,line?184:steel,line?82:steel*1.03,tread?160:weld?86:128,147,52)
++      continue
++    }
++    if(x<514){
++      const join=(x+Math.floor(y/64)*57)%113
++      const rust=(86+grit()*29)*Math.max(0,1-join/10)*along(x)
++      value+=15-47*hair((y-506)/21)-29*hair((y-383)/8)
++      texel(x,y,value-rust*.16,value-rust*.75,value-rust,join===0?149:bump,rough,14)
++      continue
++    }
++    if(x>=852&&x<958)value=64+noise
++    else if(x<739&&y<375){
++      const u=(x-520)/212,v=(y-277)/90
++      const shade=Math.max(0,Math.min(1,v+.14*Math.sin(u*17)))
++      const line=hair((u-.28*v-.45)*9)
++      value=59+117*shade+53*line
++      rough=46
++    }else if(x<846&&y<375){
++      const border=Math.min(x-748,828-x,y-277,367-y)
++      light=border<5?28:164+grit()*7
++      value=light+56
++    }
++    texel(x,y,value,value,value,bump,rough,18,light)
++  }
++  // Stencilled owner and draught graduations. The hull belongs only
++  // to the fictional arcade. Markings have no hydrographic meaning.
++  const glyphs:Record<string,number[]>={
++    A:[14,17,17,31,17,17,17],U:[17,17,17,17,17,17,14],G:[14,17,16,23,17,17,14],
++    C:[14,17,16,16,16,17,14],E:[31,16,16,30,16,16,31],R:[30,17,17,30,20,18,17],
++    O:[14,17,17,17,17,17,14],2:[14,17,1,2,4,8,31],4:[2,6,10,18,31,2,2],
++    6:[14,16,16,30,17,17,14],8:[14,17,17,14,17,17,14]
++  }
++  function sign(text:string,x:number,y:number,size:number){
++    for(const ch of text){
++      for(let j=0;j<7*size;j++)for(let i=0;i<5*size;i++){
++        if(!(glyphs[ch][6-Math.floor(j/size)]&(16>>Math.floor(i/size))))continue
++        const v=220+grit()*29
++        texel(x+i,y+j,v,v*.98,v*.86,143,157,19)
++      }
++      x+=6*size
++    }
++  }
++  sign('AUGACERO',519,54,2)
++  for(let j=0;j<4;j++)sign('2468'[j],876,289+52*j,6)
++  function texture(data:typeof paint,size:number,srgb=false){
++    const map=new T.DataTexture(new Uint8Array(data.buffer),width/size,height/size)
++    if(srgb)map.colorSpace=T.SRGBColorSpace
++    map.generateMipmaps=true
++    map.minFilter=T.LinearMipmapLinearFilter
++    map.magFilter=T.LinearFilter
++    map.anisotropy=4
++    map.needsUpdate=true
++    return map
++  }
++  const map=texture(paint,1,true),surface=texture(detail,1),emissiveMap=texture(glow,2)
++  const mat=new T.MeshStandardMaterial({
++    map,vertexColors:true,side:T.DoubleSide,bumpMap:surface,bumpScale:.021,
++    roughnessMap:surface,roughness:1,metalnessMap:surface,metalness:1,
++    emissiveMap,emissive:0xffffff
++  })
++  mat.addEventListener('dispose',()=>{map.dispose();surface.dispose();emissiveMap.dispose()})
++  return mat
++}
++
++// The skin and fittings each occupy one indexed mesh. Everything uses
++// ship-local metres, with -Z forward and +X towards the control boat.
++export function deckCrane(parent:T.Group){
++  const work=batch(parent,.18,.49)
++  const {box,disc,rod}=work
++  const positions:number[]=[],colours:number[]=[],uv:number[]=[],faces:number[]=[]
++  const tint=new T.Color()
++  function panel(a:Point,b:Point,c:Point,d:Point,tile:Tile,colour=0xffffff){
++    const [x,y,w,h]=tile,i=positions.length/3
++    positions.push(...a,...b,...c,...d)
++    tint.setHex(colour)
++    for(let k=0;k<4;k++){
++      colours.push(tint.r,tint.g,tint.b)
++      uv.push((x+(k===1||k===2?w:0))/width,(y+(k>=2?h:0))/height)
++    }
++    faces.push(i,i+1,i+2,i,i+2,i+3)
++  }
++  function side(x:number,y:number,z:number,h:number,d:number,tile:Tile,colour=0xffffff){
++    const a=z+d*.5,b=z-d*.5
++    panel([x,y,a],[x,y,b],[x,y+h,b],[x,y+h,a],tile,colour)
++  }
++  function end(x:number,y:number,z:number,w:number,h:number,tile:Tile,colour=0xffffff){
++    const a=x-w*.5,b=x+w*.5
++    panel([a,y,z],[b,y,z],[b,y+h,z],[a,y+h,z],tile,colour)
++  }
++  function ring(x:number,y:number,z:number,r:number,wire:number,tone:number,n=12){
++    const p=(i:number):Point=>[x,y+r*Math.sin(i*2*Math.PI/n),z+r*Math.cos(i*2*Math.PI/n)]
++    for(let j=1;j<=n;j++)rod(p(j-1),p(j),wire,tone)
++  }
++  const frames=[
++    [-halfLength,.03,1.29],[-43.4,1.38,1.17],[-42,3.82,.93],[-40,6.27,.64],
++    [-37,8.77,.27],[-34,10.31,.12],[-31,11.27,.04],[-28,edge,0],
++    ...Array.from({length:12},(_,j)=>[-23+j*4.5,edge,0]),[31,edge,0],[36,11.35,.09],[40,10.72,.19],[42.6,9.08,.27],
++    [43.9,6.23,.29],[halfLength,.01,.29]
++  ]
++  // One UV chart runs from transom to bow, so no weld jumps at a frame.
++  const u=(z:number)=>2+1019*(.5-z/(2*halfLength))
++  const v=(y:number)=>18+y*18
++  const skin=(w:number,y:number)=>w*Math.min(1,.97+.03*(y-.52)/3.19)
++  for(let j=1;j<frames.length;j++){
++    const [a,p,da]=frames[j-1],[b,q,db]=frames[j]
++    const h=deck+da,k=deck+db
++    panel([-p,h,a],[-q,k,b],[q,k,b],[p,h,a],walkway,0x969696)
++    for(const s of [-1,1]){
++      for(const [lo,hi] of [[-.85,.59],[.59,3.71],[3.71,deck]]){
++        const atBow=hi===deck?h:hi,atStern=hi===deck?k:hi
++        panel([s*skin(q,lo),lo,b],[s*skin(p,lo),lo,a],[s*skin(p,atBow),atBow,a],
++          [s*skin(q,atStern),atStern,b],[u(b),v(lo),u(a)-u(b),v((atBow+atStern)*.5)-v(lo)])
++      }
++      panel([s*q*.61,-3.4,b],[s*p*.61,-3.4,a],[s*skin(p,-.85),-.85,a],
++        [s*skin(q,-.85),-.85,b],[18,3,224,6])
++      rod([s*p,h-.046,a],[s*q,k-.046,b],.087,steel)
++      if(a>=-28&&b<=31)continue
++      for(const y of [.51,1.01])rod([s*p*.99,h+y,a],[s*q*.99,k+y,b],.039,steel)
++      rod([s*p*.99,h,a],[s*p*.99,h+1.03,a],.042,iron)
++    }
++  }
++  // Hawse pipes and two stocked anchors in the flare of the bow.
++  for(const s of [-1,1]){
++    const pos=(y:number,d:number):Point=>[s*(10.385+.314*d),y,-34+d]
++    const centre=pos(3.36,0)
++    rod([s*9.61,3.36,-33.77],centre,.58,tar)
++    const lip=(i:number)=>pos(3.36+.54*Math.cos(i*.523599),.56*Math.sin(i*.523599))
++    for(let i=0;i<12;i++)rod(lip(i),lip(i+1),.075,steel)
++    rod(centre,pos(1.37,.12),.121,iron)
++    for(const d of [-1,1]){
++      rod(pos(1.39,.12),pos(1.74,.12+d*.88),.106,tar)
++      rod(pos(1.74,.12+d*.88),pos(2.14,.12+d*.71),.144,iron)
++    }
++    // Keep the post clear of both deckhands and the z=8 loading gate.
++    const stops=Array.from({length:30},(_,i)=>-28+i*2).concat(31)
++    if(s>0)stops.splice(16,4,4.75,6.78,9.22,10.9)
++    for(let i=0;i<stops.length;i++){
++      const z=stops[i],next=stops[i+1]
++      rod([s*11.387,deck,z],[s*11.387,5.78,z],.033,steel)
++      if(i===stops.length-1||s>0&&z<8&&next>8)continue
++      for(const y of [5.2,5.76])box(s*11.387,y,(next+z)/2,.061,.056,next-z+.01,steel)
++    }
++    for(let j=0;j<15;j++){
++      const z=-26+j*3.9
++      box(s*11.517,4.074,z,.039,.232,1.09,tar)
++      box(s*11.548,4.196,z,.088,.038,1.18,steel)
++    }
++    for(const z of [-26,-12,13,25]){
++      const p=(y:number,d:number):Point=>[s*(skin(edge,y)+.024),y,z+d]
++      panel(p(.58,.257),p(.58,-.257),p(2.91,-.257),p(2.91,.257),scale)
++      for(let i=0;i<8;i++)box(s*(skin(edge,.79+i*.26)+.042),.79+i*.26,z-.33,.033,.051,i%2?.34:.24,ivory)
++    }
++    for(const z of [-23,-15,15,29]){
++      box(s*10.39,4.82,z,1.22,.14,.68,tar)
++      for(const d of [-.32,.32]){
++        disc(s*10.39+d,4.88,z,.166,.341,iron)
++        disc(s*10.39+d,5.216,z,.201,.055,steel)
++      }
++    }
++  }
++  // Recessed rub strakes and tyre fenders suspended by their own chains.
++  for(const z of [-23,-17,-10,2,10,18,28]){
++    rod([11.109,.04,z],[11.47,4.58,z],.164,tar)
++    box(11.515,4.49,z,.135,.29,.4,iron)
++  }
++  for(const z of [-15,3.19,11.77]){
++    for(const s of [-1,1])rod([11.49,4.68,z+s*.67],[11.55,2.74,z+s*.37],.025,iron)
++    ring(11.51,2.41,z,.515,.141,tar)
++  }
++  // Pilot ladder with long spreader treads and twin rails led to the deck.
++  for(const z of [4.86,5.38]){
++    rod([11.57,.45,z],[11.61,4.82,z],.026,0xb39469)
++    rod([11.61,4.82,z],[11.39,5.23,z],.026,ivory)
++  }
++  for(let j=0;j<13;j++){
++    const y=.59+j*.338
++    box(11.575+.003*j,y,5.12,.16,.046,j%6===0?1.44:.66,j<3?tar:0xae7945)
++  }
++  ring(11.51,2.92,.56,.238,.018,ivory)
++  box(11.51,2.92,.56,.032,.044,.78,ivory)
++  for(const z of cargoLamps){
++    box(11.49,4.21,z,.114,.443,1.14,iron)
++    box(11.57,4.43,z,.28,.06,1.18,tar)
++  }
++  for(let j=0;j<6;j++){
++    const z=-32+j*8
++    const sill=j===0?.12:0
++    box(-1.08,4.84+sill*.5,z,14.61,.18+sill,7.96,iron)
++    if(j>0)panel([6.33,4.769,z+3.99],[10.85,4.769,z+3.99],[10.85,4.769,z-3.99],[6.33,4.769,z-3.99],walkway)
++    // Boxes sit on the hatch covers. Leave the two cut-outs in the
++    // second tier open, including their edges and their corrugated roofs.
++    const colours=[0xc35337,0x36899a,0xd9ad55,0x487f79,0x99432f,0x8495a3]
++    for(let row=0;row<2;row++)for(let lane=0;lane<5;lane++){
++      if(row&&lane<2&&j%3===0)continue
++      const x=4.735-lane*2.61,y=4.94+sill+row*2.63
++      const colour=colours[(j*5+row*2+lane*3)%colours.length]
++      const tile:Tile=[stack[0]+((lane+j+row)%2)*386,stack[1],stack[2],stack[3]]
++      const left=x-1.28,right=x+1.28,a=z-3.94,b=z+3.94,h=y+2.56
++      side(right,y,z,2.56,7.88,tile,colour)
++      side(left,y,z,2.56,7.88,tile,colour)
++      panel([left,h,b],[left,h,a],[right,h,a],[right,h,b],tile,colour)
++      end(x,y,b,2.56,2.56,doors,colour)
++      end(x,y,a,2.56,2.56,doors,colour)
++      if(lane===0||row&&lane===2){
++        for(const z0 of [a,b])box(right,y+1.28,z0,.11,2.6,.106,iron)
++        for(const h0 of [y+.03,h-.03])box(right,h0,z,.086,.084,7.89,steel)
++      }
++      if(j===5||j===2&&row&&lane<2){
++        for(const k of [-.93,-.28,.28,.93]){
++          box(x+k,y+1.28,b+.038,.051,2.46,.068,steel)
++          box(x+k,y+.76,b+.082,.17,.086,.074,iron)
++        }
++      }
++    }
++  }
++  // Tiers of accommodation, observation wings and angled bridge windows.
++  // The inboard face of the crane is clear of the sling at (10.22, 8).
++  box(0,8.62,26,17.18,7.74,12,0xcbd6d1)
++  for(const s of [-1,1]){
++    side(s*8.61,deck,26,7.56,12,house)
++    for(let floor=0;floor<3;floor++){
++      const y=deck+2.5*floor
++      box(s*8.92,y+2.39,26,1.22,.16,12.99,ivory)
++      for(let i=0;i<7;i++){
++        const z=21.14+i*1.58
++        const lit=(i*5+floor*3)%7<2
++        box(s*8.647,y+1.44,z,.11,.81,1.03,iron)
++        side(s*8.714,y+1.14,z,.61,.84,lit?lamp:pane,lit?0xbb752e:0x487e90)
++        box(s*8.78,y+1.85,z,.29,.05,1.07,steel)
++        if(floor>0)box(s*9.42,y+.39,z,.053,.98,.053,steel)
++      }
++      if(floor>0)for(const d of [.31,.86])box(s*9.42,y+d,26,.044,.051,12.77,steel)
++    }
++    // Liferaft canisters and an enclosed rescue boat on twin davits.
++    for(let j=0;j<3;j++)rod([s*10.26,5.39,20.68+j*1.16],[s*9.12,5.39,20.68+j*1.16],.405,ivory)
++    for(const z of [25,29.5]){
++      box(s*9.69,6.63,z,.21,3.75,.29,iron)
++      rod([s*9.69,8.39,z],[s*10.55,8.86,z],.137,steel)
++      box(s*10.55,7.65,z,.052,2.42,.052,tar)
++    }
++    const tender:Point[][]=[]
++    for(const [dz,r] of [[-3,.07],[-2,.79],[-1,1],[1.3,1],[2.34,.74],[2.96,.12]]){
++      tender.push(Array.from({length:10},(_,i):Point=>[s*10.28+.79*r*Math.cos(i*.628319),
++        6.37-.86*r*Math.sin(i*.628319),27.3+dz]))
++    }
++    work.loft(tender,orange)
++    for(let j=0;j<4;j++)box(s*11,6.61,26+j*.78,.08,.37,.62,glass)
++  }
++  box(0,12.39,23,21.49,.26,7.37,steel)
++  box(0,13.52,23,15.31,2.18,5.96,ivory)
++  box(0,14.77,23,16.04,.24,6.81,ivory)
++  for(let j=-5;j<=5;j++){
++    const x=j*1.37
++    panel([x-.641,13.33,19.94],[x+.641,13.33,19.94],[x+.641,14.48,19.71],
++      [x-.641,14.48,19.71],j===3?lamp:pane,glass)
++  }
++  for(const s of [-1,1]){
++    for(let j=0;j<4;j++)side(s*7.68,13.25,20.88+j*1.4,1.22,1.26,pane,glass)
++    box(s*9.7,12.97,19.46,1.92,.93,.19,ivory)
++    for(const z of [19.55,26.51])rod([s*8.51,10.41,z],[s*10.61,12.32,z],.073,steel)
++  }
++  box(0,14.39,30,4.51,4.22,3.84,orange)
++  box(0,16.72,30,4.61,.85,3.95,tar)
++  for(const s of [-1,1])disc(s*.87,16.82,30,.64,1.17,iron)
++  disc(0,14.85,23,.15,6.81,ivory)
++  for(const y of [16,18.71,20.2])box(0,y,23,5,.16,.27,steel)
++  for(const s of [-1,1]){
++    rod([0,20.2,23],[s*4,14.85,25],.026,steel)
++    disc(s*2,18.7,23,.039,1.93,iron)
++    disc(s*3.8,14.85,21,.27,.92,steel)
++    box(s*3.8,15.82,21,2.61,.186,.34,ivory)
++  }
++  // Floodlight housings, watch platforms, safety ladders and winches.
++  const flood=(x:number,y:number,z:number)=>{
++    box(x,y,z,.39,.52,1.08,tar)
++    side(x+.203,y-.182,z,.364,.89,lamp)
++    box(x+.04,y+.273,z,.57,.083,1.18,steel)
++  }
++  for(const z of [-26,-13,16]){
++    disc(8.4,deck,z,.122,6,iron)
++    rod([8.4,10.7,z],[9.64,10.44,z],.084,steel)
++    flood(9.58,10.4,z)
++    box(8.39,5.1,z,.75,.7,.76,iron)
++  }
++  for(const z of [-20,-6,13]){
++    box(9.19,4.91,z,1.78,.31,1.79,iron)
++    disc(9.19,5.06,z,.542,.58,steel)
++    for(let j=0;j<6;j++)disc(9.19,5.11+j*.075,z,.554,.061,0x75523c)
++    disc(9.19,5.62,z,.646,.11,iron)
++  }
++  // The trolley in express-haul.ts travels on the underside of this
++  // bridge at local y=16, z=8. Keep the work deck clear during the lift.
++  disc(8,deck,8,1.057,.32,iron)
++  disc(8,5.06,8,.864,10.83,warm)
++  for(const y of [5.23,5.49,8.97,9.21,10.58,13.75,15.18])disc(8,y,8,.89,.104,iron)
++  for(const z of [7.68,8.32])box(8.966,7.93,z,.066,5.71,.064,steel)
++  for(let j=0;j<18;j++)box(8.96,5.33+j*.298,8,.07,.044,.69,steel)
++  box(8.31,10.57,8,3.38,.3,3.34,iron)
++  box(8.4,12,8,2.82,2.65,2.76,warm)
++  box(8.4,13.41,8,3.11,.22,3.11,warm)
++  for(let j=0;j<3;j++){
++    side(9.821,11.58,7.18+j*.82,1.43,.746,pane,glass)
++    end(7.58+j*.82,11.58,9.394,.746,1.43,pane,glass)
++  }
++  for(const z of [6.635,9.365]){
++    rod([8.34,9.31,8],[9.82,10.55,z],.106,iron)
++    rod([8.34,9.31,8],[6.96,10.55,z],.096,iron)
++    box(8.4,11.46,z,.1,.11,.1,steel)
++  }
++  // Slatted machinery hatch, warning paint and the operator's window seals.
++  for(let j=0;j<7;j++)box(9.824,10.88+j*.069,8,.05,.027,1.36,iron)
++  for(let j=0;j<8;j++)box(10.007,10.575,6.62+j*.39,.013,.212,.188,j%2?tar:warm)
++  for(const y of [11.49,13.04])box(9.84,y,8,.103,.069,2.61,tar)
++  for(const z of [7.59,8.41])box(9.84,12.25,z,.07,1.51,.06,tar)
++  for(let j=0;j<3;j++){
++    const z=7.18+j*.82
++    rod([9.87,11.61,z+.12],[9.87,12.61,z-.152],.016,iron)
++  }
++  flood(9.89,13.18,8)
++  for(const z of [7.52,8.48]){
++    box(14.76,16.49,z,16.52,.31,.177,warm)
++    box(14.76,16.34,z,16.54,.082,.241,iron)
++    box(14.76,17.72,z,16.52,.19,.17,warm)
++    for(let i=0;i<16;i++){
++      const x=6.77+i
++      rod([x,i%2?17.72:16.48,z],[x+1,i%2?16.48:17.72,z],.074,warm)
++      if(i%2===0)box(x,17.73,8,.116,.112,1.1,steel)
++    }
++    rod([8,15.9,z],[8,20.99,z],.169,warm)
++    for(const x of [15,21.93])rod([8,20.93,z],[x,17.71,z],.045,iron)
++  }
++  box(8,21,8,.54,.33,1.31,iron)
++  for(const z of [7.47,8.53]){
++    disc(21.92,17.82,z,.06,.69,steel)
++    rod([9.08,18.48,z],[21.92,18.48,z],.023,steel)
++    for(let i=0;i<7;i++)box(9.08+2*i,18.13,z,.042,.71,.042,steel)
++  }
++  box(6.78,16,8,1.49,1.49,1.51,iron)
++  for(let j=0;j<6;j++)box(22.81,16.57+j*.19,8,.376,.19,1.27,j%2?tar:warm)
++  work.finish()
++  const shape=new T.BufferGeometry()
++  shape.setAttribute('position',new T.Float32BufferAttribute(positions,3))
++  shape.setAttribute('color',new T.Float32BufferAttribute(colours,3))
++  shape.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
++  shape.setIndex(faces)
++  shape.computeVertexNormals()
++  const shell=new T.Mesh(shape,shipyard())
++  shell.name='Augacero · casco, carga y puente'
++  parent.add(shell)
++}
+diff --git a/tests/express-freighter.test.mjs b/tests/express-freighter.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/express-freighter.test.mjs
+@@ -0,0 +1,46 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import * as T from 'three/webgpu'
++import {cargoLamps,freighterHull} from '../src/express.ts'
++import {deckCrane} from '../src/express-freighter.ts'
++
++test('El Augacero permite izar los fardos y deja libres la guía y la cubierta',()=>{
++  const ship=new T.Group()
++  deckCrane(ship)
++  ship.updateMatrixWorld(true)
++  assert.equal(ship.children.length,2)
++  const skin=ship.children.find(o=>o.material.map)
++  assert.ok(skin)
++  assert.ok(skin.geometry.attributes.uv.array.every(v=>v>=0&&v<=1))
++  const mat=skin.material
++  assert.equal(mat.bumpMap,mat.roughnessMap)
++  assert.equal(mat.bumpMap,mat.metalnessMap)
++  assert.equal(mat.map.colorSpace,T.SRGBColorSpace)
++  const lights=mat.emissiveMap.image
++  // Each physical work light in express-view has its pool on the hull.
++  for(const z of cargoLamps){
++    const x=Math.floor((2+1019*(.5-z/(2*freighterHull.halfLength)))/2)
++    const i=4*(42*lights.width+x)
++    assert.ok(lights.data[i]>50&&lights.data[i+22*4]<12)
++  }
++  function cast(x,y,z,dir,far){
++    const ray=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(0,dir,0),0,far)
++    return ray.intersectObjects(ship.children,false)
++  }
++  for(const z of [7.65,8,8.35]){
++    const floor=cast(10.22,5.26,z,-1,1)[0]
++    assert.ok(floor&&Math.abs(floor.point.y-4.769)<.002)
++    for(const x of [9.56,10.22,10.88])assert.equal(cast(x,5.26,z,1,4.32).length,0)
++    for(const x of [10.22,11.6,15,19,21])assert.equal(cast(x,6,z,1,10.2).length,0)
++  }
++  const freed=new Set()
++  for(const texture of [mat.map,mat.bumpMap,mat.emissiveMap]){
++    assert.ok(texture.generateMipmaps)
++    texture.addEventListener('dispose',()=>freed.add(texture))
++  }
++  for(const {geometry,material} of ship.children){
++    geometry.dispose()
++    material.dispose()
++  }
++  assert.equal(freed.size,3)
++})
+diff --git a/src/express-power.ts b/src/express-power.ts
+new file mode 100644
+--- /dev/null
++++ b/src/express-power.ts
+@@ -0,0 +1,507 @@
++import * as T from 'three/webgpu'
++import {batch} from './deck.ts'
++
++type Point=[number,number,number]
++type Tile=[number,number,number,number]
++const navy=0x223448,tar=0x121e2b,steel=0xbacbd0,white=0xf3f1e6
++const orange=0xff6029,mint=0x0ad8bd,trim=0xe0b358
++const paint:Tile=[5,5,502,88],tube:Tile=[5,106,502,78]
++const motor:Tile=[5,196,247,100],quilt:Tile=[265,196,242,100]
++const tread:Tile=[5,309,247,88],glass:Tile=[265,309,242,88]
++const alloy:Tile=[5,412,156,94],vent:Tile=[174,412,139,94],dash:Tile=[326,412,181,94]
++
++// One procedural atlas for all four boats. R is relief, G is roughness
++// and B is metalness. Only instrument glass has its own light.
++function coatings(){
++  const albedo=new Uint8ClampedArray(512*512*4),surface=new Uint8ClampedArray(albedo.length)
++  const lights=new Uint8ClampedArray(128*128*4)
++  let seed=178
++  const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)>>>8)/16777216-.5
++  const grain=Array.from({length:512},noise)
++  for(let y=0;y<512;y++)for(let x=0;x<512;x++){
++    const i=4*(y*512+x),n=noise(),line=grain[y]
++    let value=235+n*5,h=128+n*3,r=84,b=17
++    let red=1,green=1,blue=1
++    if(y<100){
++      const u=(x-5)/502,v=(y-5)/88
++      const streak=Math.max(0,1-v*2.2)
++      const fading=1-.35*Math.max(0,1-(1-v)*6)-.17*streak
++      const water=streak*(7+grain[x]*21+9*Math.sin(u*70+v*8))
++      value=(231+line*4+water+n*9)*fading
++      r=73+n*12-31*streak
++      h+=water*.13
++    }else if(y<190){
++      const u=(x-5)/502,v=(y-106)/78
++      const seam=Math.abs(u*6-Math.round(u*6))
++      const edge=seam<.033,thread=(x+y)%3===0
++      value=(edge?160:223)+n*12+(thread?4:0)+line*5
++      if(Math.abs(v-.5)<.069)value=95+11*line
++      if(Math.abs(v-.618)<.017)value=255
++      h=(edge?152:128)+n*8+(thread?8:0)
++      r=158+n*22
++    }else if(y<303&&x<258){
++      // Wrapped engine cover. The rear lamp itself remains animated.
++      const u=Math.abs((x-128.5)/247),v=(y-196)/100
++      const slash=v-u*.79
++      const intake=u>.183&&u<.328&&slash>.35&&slash<.54
++      const band=Math.abs(v-.254)<.017||Math.abs(v-.79)<.014
++      const shine=Math.max(0,1-Math.abs(u-.108+.038*v)*33)
++      value=(v<.25?62:89)+45*shine+13*v+n*4
++      red=.77;green=.88
++      r=49+8*v;b=38
++      if(band){value=36;h=92}
++      if(intake){value=(x+y*2)%6<2?17:59;h=value+48;r=141}
++      if(u>.075&&u<.392&&slash>.175&&slash<.244){
++        value=248;red=1;green=.32;blue=.117
++      }else if(u>.075&&u<.44&&slash>.25&&slash<.268)value=245
++      if(v>.89){value=67+line*6;r=86}
++    }else if(y<303){
++      const u=(x-265)/242,v=(y-196)/100
++      const crease=Math.min(u,1-u,v,1-v)
++      const seam=Math.min(Math.abs((u+v*.51)*6%1-.5),Math.abs((u-v*.51+1)*6%1-.5))
++      value=(seam<.047?153:223)+n*18-55*Math.max(0,1-crease*11)
++      if(Math.abs(crease-.045)<.01&&((x+y)%6)>1)value=250
++      h=(seam<.047?96:142)+n*12;r=153+n*19
++    }else if(y<405&&x<258){
++      const slot=(x+3)%22<3,tick=(x+y)%7===0||(x-y)%7===0
++      value=(slot?75:175)+(tick?24:0)+line*7+n*13
++      h=slot?78:tick?154:119;r=182+n*27
++    }else if(y<405){
++      const u=(x-265)/242,v=(y-309)/88
++      const glint=Math.max(0,1-Math.abs(u-v*.233-.46)*8)
++      const border=Math.min(u,1-u,v,1-v)
++      value=64+89*v+62*glint+16*Math.cos(u*7)
++      if(border<.038)value=39
++      red=.43;green=.77;r=33;b=38
++    }else if(x<169){
++      value=213+n*14+line*26;r=67+line*29;b=137
++    }else if(x<319){
++      const hole=(x+y*2)%8<5&&y%4!==0
++      value=hole?21:71;h=hole?76:148;r=153
++    }else{
++      const u=(x-326)/181,v=(y-412)/94
++      const d=Math.hypot((Math.abs(u-.5)-.23)*2,v-.5)
++      const glow=Math.abs(d-.317)<.027||Math.abs(u-.5)<.021&&Math.abs(v-.5)<.17
++      value=glow?201:52+n*4;r=38
++      if(glow){
++        const j=4*((x>>2)+(y>>2)*128)
++        lights[j]=28;lights[j+1]=124;lights[j+2]=193;lights[j+3]=255
++      }
++    }
++    albedo[i]=value*red;albedo[i+1]=value*green;albedo[i+2]=value*blue;albedo[i+3]=255
++    surface[i]=h;surface[i+1]=r;surface[i+2]=b;surface[i+3]=255
++  }
++  // The fictitious 450 series is legible from the chase camera.
++  const series=[9,9,9,15,1,1,1,0,15,8,8,14,1,1,14,0,6,9,9,9,9,9,6]
++  for(let j=0;j<3;j++)for(let y=0;y<7;y++)for(let x=0;x<4;x++){
++    if(!(series[j*8+y]&(8>>x)))continue
++    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){
++      const i=4*(112+j*11+x*2+dx+(233-y*2+dy)*512)
++      albedo[i]=229;albedo[i+1]=233;albedo[i+2]=224;surface[i]=144
++    }
++  }
++  function layer(data:typeof albedo,n:number){
++    const texture=new T.DataTexture(new Uint8Array(data.buffer),n,n)
++    texture.magFilter=T.LinearFilter
++    texture.minFilter=T.LinearMipmapLinearFilter
++    texture.generateMipmaps=true
++    texture.anisotropy=4
++    texture.needsUpdate=true
++    return texture
++  }
++  const map=layer(albedo,512)
++  map.colorSpace=T.SRGBColorSpace
++  return {map,relief:layer(surface,512),emissiveMap:layer(lights,128),users:0}
++}
++
++let shared:ReturnType<typeof coatings>|undefined
++function material(){
++  const atlas=shared??=coatings()
++  atlas.users++
++  const mat=new T.MeshStandardMaterial({
++    side:T.DoubleSide,vertexColors:true,map:atlas.map,
++    bumpMap:atlas.relief,bumpScale:.006,roughnessMap:atlas.relief,roughness:1,
++    metalnessMap:atlas.relief,metalness:1,emissiveMap:atlas.emissiveMap,emissive:0xffffff
++  })
++  function release(){
++    mat.removeEventListener('dispose',release)
++    if(--atlas.users)return
++    atlas.map.dispose()
++    atlas.relief.dispose()
++    atlas.emissiveMap.dispose()
++    shared=undefined
++  }
++  mat.addEventListener('dispose',release)
++  return mat
++}
++
++// Smooth surfaces share vertices across neighbouring stations. Keep
++// corners at spray rails and deck edges sharp by starting a new patch.
++function mould(g:T.Group){
++  const parts=batch(g,.21,.34)
++  const positions:number[]=[],uv:number[]=[],colour:number[]=[],indices:number[]=[]
++  const tint=new T.Color()
++  function patch(rows:Point[][],tile:Tile,tone=0xffffff){
++    const start=positions.length/3,n=rows[0].length
++    tint.setHex(tone)
++    for(let i=0;i<rows.length;i++)for(let j=0;j<n;j++){
++      positions.push(...rows[i][j])
++      colour.push(tint.r,tint.g,tint.b)
++      uv.push((tile[0]+j*tile[2]/(n-1))/512,(tile[1]+i*tile[3]/(rows.length-1))/512)
++      if(!i||!j)continue
++      const p=start+i*n+j
++      indices.push(p-n-1,p-n,p,p-n-1,p,p-1)
++    }
++  }
++  function panel(a:Point,b:Point,c:Point,d:Point,tile:Tile,tone=0xffffff){
++    patch([[a,b],[d,c]],tile,tone)
++  }
++  function pad(x:number,y:number,z:number,w:number,d:number,tile:Tile,tone=0xffffff){
++    panel([x-w,y,z+d],[x+w,y,z+d],[x+w,y,z-d],[x-w,y,z-d],tile,tone)
++  }
++  function finish(name:string){
++    parts.finish()
++    const geo=new T.BufferGeometry()
++    geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
++    geo.setAttribute('color',new T.Float32BufferAttribute(colour,3))
++    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
++    geo.setIndex(indices)
++    geo.computeVertexNormals()
++    const mesh=new T.Mesh(geo,material())
++    mesh.name=name
++    g.add(mesh)
++  }
++  return {...parts,patch,panel,pad,finish}
++}
++type Hull=ReturnType<typeof mould>
++const eased=(n:number,p=.66)=>Math.sign(n)*Math.abs(n)**p
++function arc(n:number,point:(a:number)=>Point){
++  return Array.from({length:n+1},(_,j)=>point((2*j/n-1)*Math.PI))
++}
++
++// The six stern lamps installed by express-view stay clear of the rear
++// moulding. Twin and triple installations use a different mounting pitch.
++function outboard(h:Hull,x:number,patrol:boolean,stripe:number){
++  const {box,rod,patch,panel}=h
++  const z=patrol?5.73:4.51,scale=patrol?1.34:1
++  const p=(u:number,y:number,v:number):Point=>[x+u*scale,y,z+v]
++  const cowl=[
++    [.52,.126,.205,.078],[.65,.17,.31,.062],[.86,.217,.374,.041],
++    [1.086,.236,.424,.004],[1.318,.238,.445,-.047],[1.479,.231,.443,-.062],
++    [1.618,.213,.412,-.079],[1.697,.185,.37,-.092],[1.738,.148,.295,-.11],
++    [1.756,.059,.118,-.11],[1.76,.008,.017,-.11]
++  ]
++  patch(cowl.map(([y,w,d,lead])=>arc(20,a=>
++    p(w*eased(Math.sin(a)),y,lead+d*eased(Math.cos(a))))),motor)
++  box(x,1.322,z+.401,.384*scale,.113,.031,tar)
++  box(x,1.379,z+.422,.352*scale,.013,.011,steel)
++  box(x,1.315,z+.424,.304*scale,.043,.013,stripe)
++  // A recessed service hatch closes the top of the engine cover.
++  h.pad(x,1.761,z-.094,.108*scale,.205,vent)
++  for(const s of [-1,1])box(x+s*.111*scale,1.755,z-.095,.014,.023,.428,navy)
++  // Rear cooling slots and twin intake brows on the shoulders.
++  for(let j=0;j<3;j++)box(x,1.462+j*.04,z+.379-j*.011,.274*scale,.021,.025,tar)
++  for(const s of [-1,1]){
++    rod(p(s*.229,1.52,-.236),p(s*.239,1.475,.182),.021,tar)
++    rod(p(s*.24,1.47,-.222),p(s*.246,1.424,.129),.012,steel)
++    rod(p(s*.157,.95,-.275),p(s*.147,.84,-.613),.032,tar)
++    rod(p(s*.154,.485,-.482),p(s*.134,.775,-.27),.024,steel)
++  }
++  // The bracket, lower leg and skeg are distinct from the powerhead.
++  box(x,.598,z-.505,.318*scale,.335,.197,navy)
++  rod(p(0,.582,-.475),p(0,.619,.012),.091,steel)
++  patch([[.66,.114,.205,.042],[.51,.107,.172,.059],[.04,.078,.153,.096],
++    [-.31,.063,.169,.136],[-.44,.043,.096,.153],[-.61,.015,.024,.261]]
++    .map(([y,w,d,a])=>arc(12,t=>p(w*Math.sin(t),y,a+d*Math.cos(t)))),paint,navy)
++  box(x,-.08,z+.112,.342*scale,.029,.536,tar)
++  rod(p(0,-.338,-.094),p(0,-.338,.382),.078,steel)
++  for(let j=0;j<3;j++){
++    const at=(r:number,turn:number,d:number):Point=>{
++      const a=j*Math.PI*2/3+turn
++      return p(r*Math.sin(a),-.338+r*Math.cos(a),d)
++    }
++    panel(at(.055,-.55,.274),at(.058,.45,.352),at(.183,.64,.303),at(.206,-.14,.251),alloy)
++  }
++}
++
++// Keep the waterline, transom and chines in the same local coordinates
++// as planing(), the canal clearance and the two existing spray emitters.
++function planingHull(h:Hull,jet:boolean){
++  const stations=jet?
++    [[-4.56,.04,1.34],[-4.38,.76,1.27],[-3.88,1.32,1.15],[-2.7,1.62,.92],
++      [-1.1,1.7,.74],[1.8,1.56,.58],[3.25,1.52,.54],[4,1.34,.51],[4.02,.02,.45]]:
++    [[-5.57,.032,1.24],[-5.31,.43,1.17],[-4.86,.85,1.08],[-4.14,1.17,.95],
++      [-3.22,1.41,.86],[-2.02,1.56,.8],[.5,1.6,.77],[2.65,1.58,.76],[3.94,1.44,.77],[3.96,.02,.68]]
++  const {patch,rod,box}=h,accent=jet?mint:orange
++  for(const s of [-1,1]){
++    const row=(fraction:number,lift:number)=>stations.map(([z,w,y]):Point=>
++      [s*w*fraction,y+lift*Math.min(1,w*.72),z])
++    patch([row(0,-1.38),row(.51,-1.11),row(.77,-.74)],paint,navy)
++    patch([row(.77,-.74),row(.865,-.78)],alloy,0x648486)
++    patch([row(.865,-.78),row(.994,-.19),row(.93,0)],paint,jet?0x245064:0x415768)
++    patch([row(.93,0),row(0,.047)],paint,jet?navy:0x4b5c6a)
++    const tubeRow=(angle:number,extra=0)=>stations.map(([z,w,y]):Point=>{
++      const r=Math.min(.34,w*.5)*(jet?.41:1)+extra
++      return [s*(w*.94+r*Math.cos(angle)),y+.05+r*Math.sin(angle),z]
++    })
++    patch(Array.from({length:17},(_,j)=>tubeRow((j-8)*Math.PI/8)),tube,jet?mint:0x46535c)
++    const trimline=tubeRow(0,.023),bead=tubeRow(-.43,.017),railing=tubeRow(1.37,.059)
++    for(let j=1;j<stations.length;j++){
++      rod(trimline[j-1],trimline[j],jet?.029:.048,accent)
++      rod(bead[j-1],bead[j],.013,white)
++      if(j===1||j===stations.length-1||jet)continue
++      const a=railing[j-1],b=railing[j]
++      const mid:Point=[(a[0]+b[0])*.5,(a[1]+b[1])*.5-.047,(a[2]+b[2])*.5]
++      rod(a,mid,.017,0x96866a);rod(mid,b,.017,0x96866a)
++      box(b[0],b[1]-.038,b[2],.167,.127,.231,tar)
++      box(b[0],b[1]+.023,b[2],.046,.037,.211,steel)
++    }
++    // Anchor the existing deck navigation lamps to their sockets.
++    box(s*1.32,1.114,-.65,.192,.084,.321,tar)
++    if(jet)rod([s*1.38,.79,-.68],[s*1.32,1.09,-.65],.052,steel)
++    box(s*(jet?.64:.78),jet?1.351:1.06,jet?-3.295:-3.895,.53,.207,.16,tar)
++  }
++}
++
++function cockpit(h:Hull){
++  const {rod,box,panel,pad,patch}=h
++  for(let i=0;i<6;i++)outboard(h,(i-2.5)*.522,false,orange)
++  // The load occupies two columns of three boxes, directly on the pad.
++  box(0,.886,2.628,2.48,.238,2.38,0x37424c)
++  pad(0,1.013,2.628,1.227,1.184,tread,0x68717d)
++  box(0,.75,3.892,2.98,.323,.216,tar)
++  rod([-1.479,.814,3.958],[1.479,.814,3.958],.058,steel)
++  for(const s of [-1,1]){
++    rod([s*1.239,1.045,1.46],[s*1.239,1.045,3.799],.029,steel)
++    for(const z of [1.51,2.61,3.76])h.disc(s*1.239,.88,z,.022,.177,steel)
++    for(let j=0;j<3;j++){
++      const z=-4.36+j*.15
++      rod([s*.29,1.068,z],[s*.79,1.031,z+.18],.037,orange)
++    }
++    box(s*.68,1.137,-1.24,.31,.339,1.47,navy)
++    box(s*.673,1.17,-1.622,.309,.367,.174,tar)
++    rod([s*.824,1.53,-1.55],[s*.74,2.15,-.78],.036,steel)
++    rod([s*.74,2.15,-.78],[s*.883,1.47,-.18],.025,steel)
++    panel([s*.872,1.46,-.201],[s*.833,1.49,-1.537],[s*.743,2.133,-.775],[s*.783,1.947,-.594],glass)
++    panel([s*.931,1.04,-.32],[s*.931,1.04,-1.54],[s*.931,1.371,-1.54],[s*.931,1.371,-.32],vent)
++    box(s*.926,1.399,-.94,.077,.079,1.237,orange)
++  }
++  // A recessed bow locker, rubber seal, hinges and offset latch.
++  patch([[-3.812,1.005,.618],[-3.227,.958,.867],[-2.011,.889,.934],[-1.661,.884,.939]]
++    .map(([z,y,r]):Point[]=>[[-r,y,z],[r,y,z]]),tread,0x788d94)
++  box(0,.938,-2.922,1.052,.108,1.097,navy)
++  panel([-.619,.972,-2.345],[.619,.972,-2.345],[.473,1.046,-3.499],[-.473,1.046,-3.499],quilt,0x445566)
++  for(const s of [-1,1]){
++    box(s*.334,1.038,-3.433,.138,.052,.112,steel)
++    rod([s*.564,.958,-2.345],[s*.619,.963,-2.392],.015,steel)
++    box(s*.986,.949,-2.801,.087,.067,.519,steel)
++  }
++  box(0,.997,-2.419,.207,.044,.144,steel)
++  box(0,1.022,-2.423,.129,.017,.067,tar)
++  rod([-.227,1.253,-4.975],[.227,1.253,-4.975],.049,steel)
++  for(const x of [-.129,.129])h.disc(x,1.118,-4.975,.047,.129,steel)
++  box(0,1.122,-.942,1.838,.665,1.199,white)
++  box(0,1.471,-.935,1.866,.118,1.284,navy)
++  rod([-.74,2.15,-.78],[.74,2.15,-.78],.033,steel)
++  panel([-.821,1.517,-1.54],[.821,1.517,-1.54],[.74,2.145,-.78],[-.74,2.145,-.78],glass)
++  box(0,1.513,-.285,1.295,.072,.149,tar)
++  panel([-.628,1.516,-.319],[.628,1.516,-.319],[.628,1.831,-.622],[-.628,1.831,-.622],dash)
++  rod([0,1.37,-.91],[0,1.73,-.31],.051,steel)
++  rod([0,1.769,-.358],[0,1.82,-.211],.094,navy)
++  const at=(a:number):Point=>[.328*Math.cos(a),1.8+.31*Math.sin(a),-.29-.094*Math.sin(a)]
++  patch(Array.from({length:9},(_,j)=>{
++    const theta=j*Math.PI/4,r=.031*Math.cos(theta)
++    return arc(24,a=>{
++      const [x,y,z]=at(a)
++      return [x+r*Math.cos(a),y+r*Math.sin(a),z+.031*Math.sin(theta)]
++    })
++  }),tube,tar)
++  for(let j=0;j<3;j++)rod([0,1.8,-.29],at(j*Math.PI*2/3),.018,steel)
++  for(const x of [-.709,0,.709]){
++    const w=x===0?.383:.296
++    box(x,1.029,.659,2*w,.37,.832,navy)
++    pad(x,1.22,.659,w,.404,quilt,0x475361)
++    const ribs=[[1.008,.823,w],[1.331,.93,w],[1.632,1.024,w*.92],[1.79,1.077,w*.72]]
++    patch(ribs.map(([y,z,r])=>arc(16,a=>[x+r*eased(Math.sin(a)),y,z+.114*eased(Math.cos(a))])),quilt,0x415163)
++    pad(x,1.79,1.077,w*.717,.113,quilt,0x465667)
++    box(x,1.418,1.051,.159,.176,.043,navy)
++    box(x,1.442,1.078,.107,.033,.017,steel)
++    rod([x-w*.835,1.626,1.13],[x+w*.835,1.626,1.13],.024,orange)
++  }
++}
++
++function waterjet(h:Hull){
++  const {box,rod,patch,panel,pad}=h
++  const hood=[[-4.43,1.353,.15,.02],[-3.75,1.089,.983,.224],[-3.35,1.001,1.078,.385],
++    [-2.846,.925,1.132,.84],[-2.23,.819,1.153,1.071],[-1.67,.78,.95,1.13],[-.92,.72,.657,.753],[-.776,.76,.504,.469]]
++  const cover=[[-1.074,.81,.593,.495],[-.667,.756,.582,.511],[-.04,.695,.549,.527],
++    [.694,.684,.698,.619],[1.217,.666,.714,.75],[1.659,.639,.662,.642],[2.064,.636,.394,.332],[2.091,.681,.029,.081]]
++  function fair(rows:number[][],tile:Tile,tone:number){
++    patch(rows.map(([z,y,r,d])=>arc(20,a=>[r*eased(Math.sin(a),.77),
++      y+d*(.396+.604*eased(Math.cos(a),.71)),z])),tile,tone)
++  }
++  fair(hood,paint,0x687f8b)
++  fair(cover,quilt,0x465361)
++  for(const s of [-1,1]){
++    patch([1.044,1.275].map(a=>hood.map(([z,y,r,d]):Point=>
++      [s*r*eased(Math.sin(a),.77)*1.021,y+d*(.404+.611*eased(Math.cos(a),.71)),z])),paint,mint)
++    // Longitudinal intake trim follows the actual camber of the fairing.
++    patch([.426,.884].map(a=>hood.slice(2,6).map(([z,y,r,d]):Point=>
++      [s*r*eased(Math.sin(a),.77)*1.018,y+d*(.428+.613*eased(Math.cos(a),.71)),z])),vent)
++    patch([.27,.354].map(a=>hood.slice(1,6).map(([z,y,r,d]):Point=>
++      [s*r*eased(Math.sin(a),.77)*1.018,y+d*(.433+.608*eased(Math.cos(a),.71)),z])),paint,mint)
++    rod([s*.621,1.097,.352],[s*.704,1.244,1.439],.053,mint)
++    rod([s*.704,1.244,1.439],[s*.417,1.017,2.018],.053,mint)
++    box(s*1.09,.715,.348,.731,.134,3.469,navy)
++    pad(s*1.09,.786,.348,.338,1.719,tread,0x5c7f86)
++    rod([s*.485,2.016,-.451],[s*.967,2.016,-.451],.074,tar)
++    for(let j=0;j<4;j++){
++      const x=s*(.552+j*.11)
++      patch([x,x+s*.029].map(k=>arc(12,a=>[k,2.016+.078*Math.cos(a),-.451+.078*Math.sin(a)])),paint,j===3?mint:navy)
++    }
++    rod([s*.567,2.061,-.52],[s*.86,1.917,-.587],.023,steel)
++    rod([s*.786,1.965,-1.737],[s*1.173,2.091,-1.51],.042,navy)
++    box(s*1.173,2.09,-1.49,.381,.189,.144,navy)
++    panel([s*1.012,2.033,-1.413],[s*1.331,2.033,-1.413],
++      [s*1.331,2.163,-1.446],[s*1.012,2.163,-1.446],alloy)
++  }
++  rod([0,1.57,-1.64],[0,2.05,-.52],.102,steel)
++  rod([-.94,2.016,-.451],[.94,2.016,-.451],.057,steel)
++  panel([-.413,1.791,-1.281],[.413,1.791,-1.281],[.413,2.143,-1.541],[-.413,2.143,-1.541],dash)
++  box(0,.745,3,2.36,.382,1.81,navy)
++  pad(0,.945,3,1.154,.895,tread,0x6a8994)
++  for(const s of [-1,1]){
++    box(s*.948,.644,3.939,.176,.176,.117,steel)
++    rod([s*.948,.617,3.937],[s*.948,.617,4.18],.04,steel)
++    box(s*.762,.783,3.918,.357,.102,.082,tar)
++    box(s*.762,.79,3.96,.19,.04,.018,mint)
++    rod([s*.948,.617,4.18],[s*.507,.617,4.18],.042,mint)
++  }
++  box(0,.903,3.933,.953,.182,.079,tar)
++  box(0,.684,3.928,.6,.066,.05,steel)
++  // An open annular steering nozzle, stator blades and a recessed hub.
++  const ring=(z:number,r:number)=>arc(24,a=>[r*Math.sin(a),.19+r*Math.cos(a),z])
++  patch([ring(3.87,.378),ring(4.24,.461),ring(4.46,.422),ring(4.516,.393)],alloy,0x91a9b8)
++  patch([ring(4.516,.393),ring(4.516,.328),ring(4.392,.329),ring(4.052,.313)],paint,tar)
++  rod([0,.19,3.916],[0,.19,4.089],.319,tar)
++  rod([0,.19,4.073],[0,.19,4.387],.091,steel)
++  for(let j=0;j<7;j++){
++    const a=j*Math.PI*2/7
++    rod([0,.19,4.27],[.332*Math.cos(a),.19+.332*Math.sin(a),4.161],.022,steel)
++  }
++  rod([-.503,.665,4.184],[.503,.665,4.184],.05,tar)
++}
++
++export function expressCraft(g:T.Group,jet:boolean){
++  const h=mould(g)
++  planingHull(h,jet)
++  if(jet)waterjet(h)
++  else cockpit(h)
++  h.finish(jet?'Ardora · turbina':'Ronsel · seis motores')
++}
++
++// Two fictional coastal services. Beacon, crew, spray and rotating mount
++// remain children of the animated parent, independent of this static batch.
++export function patrolCraft(g:T.Group,green:boolean){
++  const h=mould(g),{box,rod,disc,panel,patch,pad}=h
++  const band=green?0x149467:0x2165ad
++  const stations=[[-6.65,.021,2.3],[-6.21,.83,2.19],[-5.44,1.39,1.91],
++    [-4.38,1.83,1.72],[-2.5,2.04,1.53],[-.43,2.11,1.46],[2.5,2.08,1.34],
++    [5.25,1.9,1.26],[5.43,1.84,1.25],[5.46,.023,.87]]
++  for(const s of [-1,1]){
++    const row=(p:number,d:number)=>stations.map(([z,w,y]):Point=>[s*w*p,y-d,z])
++    const base=(p:number,y:number,d:number)=>stations.map(([z,w]):Point=>[s*w*p,y,z+d])
++    patch([base(0,-.86,.32),base(.62,-.32,.19),base(.86,.03,.09)],paint,0x4e6175)
++    patch([base(.86,.03,.09),row(.954,.796)],paint,white)
++    patch([row(.954,.796),row(.978,.552)],paint,band)
++    patch([row(.978,.552),row(1,.31),row(.96,0)],paint,white)
++    patch([row(.96,0),row(0,-.07)],tread,0xc7ceca)
++    const rub=row(.993,.38),rail=row(.932,-.55),deck=row(.932,0)
++    for(let i=1;i<stations.length-1;i++){
++      rod(rub[i-1],rub[i],.109,tar)
++      rod(rail[i-1],rail[i],.028,steel)
++      rod(deck[i],rail[i],.031,steel)
++    }
++    // Rail base, forward bollard and aft boarding ladder.
++    box(s*1.587,1.802,-3.34,.312,.067,.444,navy)
++    disc(s*1.587,1.805,-3.34,.078,.189,steel)
++    disc(s*1.587,1.995,-3.34,.118,.052,steel)
++    rod([s*1.734,1.297,4.738],[s*1.734,1.913,4.738],.029,steel)
++    rod([s*1.734,1.913,4.738],[s*1.734,1.913,5.62],.029,steel)
++    rod([s*1.734,1.913,5.62],[s*1.734,.214,5.62],.029,steel)
++    rod([s*1.314,1.287,5.62],[s*1.314,.214,5.62],.029,steel)
++    for(let j=0;j<4;j++)box(s*1.524,.315+j*.292,5.62,.475,.038,.126,steel)
++  }
++  const aft=green?2.773:3.265
++  box(0,1.895,(aft-1.856)/2,3.049,1.318,aft+1.856,white)
++  box(0,2.946,1.047,2.49,.957,3.704,navy)
++  box(0,3.494,.746,3.182,.168,4.474,white)
++  box(0,3.616,.746,3.139,.097,4.409,band)
++  // Aft sliding door, cabin windows and the rail by the rescue ring.
++  box(0,1.971,aft+.04,.851,1.206,.076,navy)
++  box(0,1.976,aft+.083,.736,1.065,.026,white)
++  box(.258,1.95,aft+.121,.138,.039,.039,steel)
++  for(let j=0;j<3;j++){
++    const x=(j-1)*.789
++    panel([x-.352,2.582,2.909],[x+.352,2.582,2.909],[x+.352,3.387,2.909],[x-.352,3.387,2.909],glass)
++    box(x-.391,2.989,2.948,.061,.889,.081,white)
++  }
++  box(1.175,2.989,2.948,.061,.889,.081,white)
++  for(let j=0;j<16;j++){
++    patch([j,j+1].map(k=>arc(8,a=>[
++      -.931+(.361+.068*Math.cos(a))*Math.cos(k*Math.PI/8),
++      2.012+(.361+.068*Math.cos(a))*Math.sin(k*Math.PI/8),
++      aft+.129+.068*Math.sin(a)
++    ])),paint,j%4?orange:white)
++  }
++  for(const s of [-1,1]){
++    rod([s*.513,1.457,aft+.12],[s*.513,2.52,aft+.12],.027,steel)
++    box(s*1.54,1.916,.429,.064,.624,4.586,band)
++    for(let j=0;j<4;j++){
++      const a=-.925+j*.946,b=a+.87
++      panel([s*1.393,2.527,a],[s*1.393,2.527,b],[s*1.275,3.407,b+.018],[s*1.275,3.407,a+.018],glass)
++      rod([s*1.399,2.517,a-.018],[s*1.28,3.424,a],.044,white)
++    }
++    for(const d of [0,.313])rod([s*1.595,2.372,-1.303+d],[s*1.595,1.488,-.659+d],.093,green?orange:trim)
++    if(green){
++      for(const z of [3.325,3.926])rod([s*1.011,1.725,z],[s*1.55,1.725,z],.261,white)
++      box(s*1.301,1.451,3.59,.82,.168,1.507,navy)
++    }else{
++      box(s*1.79,1.616,3.42,.585,.675,1.376,navy)
++      for(const z of [3,3.839])rod([s*2.052,1.962,z],[s*2.096,.997,z],.082,tar)
++    }
++    rod([s*1.247,3.562,1.382],[s*1.066,5.522,2.14],.047,steel)
++    rod([s*.99,5.25,1.939],[s*.934,6.43,green?2.243:2.556],.02,navy)
++    rod([s*1.085,3.748,2.793],[s*1.068,5.032,2.046],.033,steel)
++    // Keep the external bow lamps clear of their recessed bezels.
++    box(s*1.32,2.188,-1.889,.544,.256,.076,navy)
++    box(s*1.32,3.624,-.96,.365,.077,.373,navy)
++    rod([s*1.32,3.679,-.953],[s*1.32,3.679,-1.248],.126,steel)
++    box(s*1.32,3.69,-1.262,.201,.194,.043,white)
++  }
++  box(0,2.108,-1.876,1.743,.494,.052,band)
++  panel([-.568,1.965,-1.914],[.568,1.965,-1.914],[.568,2.219,-1.914],[-.568,2.219,-1.914],vent)
++  for(let j=0;j<4;j++){
++    const x=(j-1.5)*.677
++    panel([x-.298,2.512,-1.983],[x+.298,2.512,-1.983],[(x+.298)*.955,3.413,-1.163],
++      [(x-.298)*.955,3.413,-1.163],glass)
++    rod([x-.143,2.562,-1.993],[x+.152,3.176,-1.395],.016,tar)
++    rod([x-.213,3.104,-1.477],[x+.212,3.18,-1.421],.016,tar)
++  }
++  for(let j=-2;j<=2;j++)rod([j*.677,2.486,-1.978],[j*.646,3.466,-1.115],.043,white)
++  box(0,5.378,2.04,2.36,.154,.32,white)
++  disc(0,5.43,2.04,.409,.231,white)
++  disc(0,5.656,2.04,.459,.061,band)
++  if(green){
++    box(0,3.807,1.298,1.04,.296,.812,navy)
++    disc(0,3.934,1.298,.356,.431,white)
++  }else{
++    box(0,4.335,2.048,.265,1.56,.267,white)
++    box(0,4.793,2.048,2.143,.142,.142,steel)
++  }
++  box(0,1.281,4.344,1.62,.21,1.512,navy)
++  pad(0,1.393,4.344,.8,.75,tread,0x93a4b8)
++  for(let i=0;i<(green?2:3);i++)outboard(h,(i-(green?.5:1))*.87,true,band)
++  disc(0,1.61,-3.02,.48,.39,white)
++  h.finish(green?'Patrulla · canal':'Patrulla · costa')
++}
+diff --git a/tests/express-power.test.mjs b/tests/express-power.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/express-power.test.mjs
+@@ -0,0 +1,54 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import * as T from 'three/webgpu'
++import {expressCraft,patrolCraft} from '../src/express-power.ts'
++
++test('Los cascos comparten texturas y conservan los márgenes de carga, giro y luces',()=>{
++  const boats=[false,true,false,true].map((variant,i)=>{
++    const group=new T.Group()
++    if(i<2)expressCraft(group,variant)
++    else patrolCraft(group,variant)
++    group.updateMatrixWorld(true)
++    return group
++  })
++  const skins=boats.map(b=>b.children.find(m=>m.material.map))
++  for(const [i,boat] of boats.entries()){
++    assert.equal(boat.children.length,2)
++    assert.equal(skins[i].material.map,skins[0].material.map)
++    assert.ok(skins[i].geometry.attributes.uv.array.every(n=>n>=0&&n<=1))
++    assert.ok(boat.children.reduce((n,m)=>n+m.geometry.index.count,0)<60000)
++    if(i>=2)continue
++    // Use the actual hull scale in express-view and the full steering yaw.
++    const sx=i?.53:1.42,sz=i?.45:1.23,limit=i?1.85:3.53
++    for(const {geometry} of boat.children){
++      const p=geometry.attributes.position
++      for(let k=0;k<p.count;k++){
++        const x=Math.abs(p.getX(k))*sx,z=Math.abs(p.getZ(k))*sz
++        assert.ok(x*Math.cos(.22)+z*Math.sin(.22)<limit)
++      }
++    }
++    for(const side of [-1,1])for(let row=0;row<3;row++){
++      const start=new T.Vector3(side*(i?.53:.55),2,(i?2.25:1.885)+row*.742)
++      const ray=new T.Raycaster(start,new T.Vector3(0,-1,0),0,2)
++      const hit=ray.intersectObjects(boat.children,false)[0]
++      assert.ok(hit&&Math.abs(hit.point.y-(i?.945:1.013))<.002)
++    }
++  }
++  for(let j=0;j<6;j++){
++    const x=(j-2.5)*.522
++    const ray=new T.Raycaster(new T.Vector3(x,1.319,6),new T.Vector3(0,0,-1),0,2)
++    const hit=ray.intersectObjects(boats[0].children,false)[0]
++    assert.ok(hit&&hit.point.z<4.95&&hit.point.z>4.88)
++  }
++  const cleared=[]
++  const {map,bumpMap,emissiveMap}=skins[0].material
++  for(const tex of [map,bumpMap,emissiveMap])tex.addEventListener('dispose',()=>cleared.push(tex))
++  for(const boat of boats){
++    assert.equal(cleared.length,0)
++    for(const mesh of boat.children){
++      mesh.geometry.dispose()
++      mesh.material.dispose()
++    }
++  }
++  assert.equal(cleared.length,3)
++})

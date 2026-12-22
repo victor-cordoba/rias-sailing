@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## En desarrollo · posterior a la vista de la PR #26
+
+- Insignia 02 y rótulo de entrada. Primer sector de Baiona con Monterreal, puerto, La Pinta y salidas de Monteferro y Guixar. Faro da Porta en Cíes.
+- Guixar sin la franja de tierra del cantil. Nuevos perfiles de contacto de muelles, cascos y bateas y corrección de la discontinuidad reflejada de Rande. Revisión de navegador pendiente.
+
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
 ## En desarrollo

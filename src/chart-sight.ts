@@ -49,7 +49,11 @@ const views=new Map([
   ['rande',['Puente de Rande','Puente de Rande']],
   ['rodas',['Cíes · Rodas','Playa de Rodas']],
   ['cantil',['Cantil · Oeste do Lago','Cantil do Lago']],
-  ['faro',['Atlántico · Faro de Cíes','Faro de Cíes']]
+  ['faro',['Atlántico · Faro de Cíes','Faro de Cíes']],
+  ['baiona',['Baiona · Monterreal','Monterreal · Baiona']],
+  ['pinta',['Baiona · La Pinta','La Pinta']],
+  ['monteferro',['Monteferro','Monteferro']],
+  ['guixar',['Guixar · Terminal','Guixar']]
 ])
 export function openingView(key:string|null){
   const pair=key&&views.get(key)

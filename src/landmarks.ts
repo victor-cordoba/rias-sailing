@@ -1,3 +1,6 @@
+import {lightPorta} from './porta.ts'
+import {parador} from './monterreal.ts'
+import {pintaPier,yachtClub} from './baiona.ts'
 import {alongDike,cangasHead,market} from './cangas.ts'
 import {innerArm,promenade} from './harbour-arms.ts'
 import {onQuay} from './waterfront.ts'
@@ -39,7 +42,12 @@ export const landmarks=[
   {name:'Pilono norte de Rande',...pylon(-1),y:56},
   {name:'Pilono sur de Rande',...pylon(1),y:56},
   {name:'Boyas de baño · Rodas',...swimCentre,y:.42},
-  {name:'Morro de Cangas',...cangasHead,y:6}
+  {name:'Morro de Cangas',...cangasHead,y:6},
+  {name:'Faro da Porta',...lightPorta},
+  {name:'Monterreal · Baiona',...parador,y:38},
+  {name:'La Pinta',...pintaPier,y:6},
+  {name:'Monte Real Club de Yates',...yachtClub,y:9},
+  {name:'Monteferro',x:-9320,z:10022,y:135}
 ]
 export type Landmark=typeof landmarks[number]
 

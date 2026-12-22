@@ -3,14 +3,15 @@ import * as T from 'three/webgpu'
 // Original 120 m feeder. Stations are nominal game metres from the centre,
 // negative Z forward. Preserve both the berth and its collision envelope.
 // The flared bow and the narrower waterline belong to separate strakes.
-export function feederHull(){
-  const stations=[
+export const feederStations=[
     [-60,.054,8.21,.021],[-58,2.56,7.94,1.06],[-55,5.91,7.55,3.18],
     [-52,8.24,7.23,5.47],[-49,9.9,6.96,7.76],[-46,10.89,6.78,9.52],
     [-43,11.49,6.7,10.79],[-39,11.86,6.7,11.61],[-32,12,6.7,11.95],
     [34,12,6.7,11.94],[44,12,6.76,11.59],[51,11.96,6.86,10.91],
     [56,11.73,6.93,9.22],[58.7,11.22,6.97,7.88],[59.72,10.47,7,7.28],[60,9.88,7,7.1]
-  ]
+] as const
+export function feederHull(){
+  const stations=feederStations
   const paint=new T.Color(),p:number[]=[],c:number[]=[],indices:number[]=[]
   const point=(x:number,y:number,z:number,tone:number,light=1)=>{
     p.push(x,y,z)

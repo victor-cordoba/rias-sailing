@@ -1,6 +1,12 @@
+import {buildGuixar,guixarFrame,guixarFenders} from './guixar.ts'
+import {buildMonterreal} from './monterreal.ts'
+import {pintaSections,createPinta} from './pinta.ts'
+import {pintaPier,buildBaiona} from './baiona.ts'
+import type {Obstacle} from './navigation.ts'
+import type {Sections,WaterShape} from './hull-contact.ts'
 import {outcrop,stoneMap} from './granite.ts'
-import {feederHull,freightPanels} from './coaster.ts'
-import {fleetGeometry} from './hull.ts'
+import {feederStations,feederHull,freightPanels} from './coaster.ts'
+import {berthFrames,fleetGeometry} from './hull.ts'
 import {noise} from './noise.ts'
 import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
@@ -22,7 +28,7 @@ import * as T from 'three/webgpu'
 
 // Original procedural scenery, NOT surveyed footprints. Local metres, +X east,
 // +Z south from 42.244 N, 8.728 W. Replace each group as verified data arrives.
-export const portObstacles: Array<{x:number,z:number,radius:number}> = []
+export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
 type Kind = 'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
@@ -169,13 +175,16 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       pose.quaternion.setFromUnitVectors(up,v.normalize())
       add(kind,col,floating)
     }
-    function solid(x:number,z:number,w:number,d:number){
-      // Circle chains cover the length of a pier without closing its channel.
+    function solid(x:number,z:number,w:number,d:number,sections?:Sections){
+      // The circles still feed the broad water mask. The chart and narrow
+      // contact phase use a single oriented contour shared by the chain.
+      const hull:WaterShape={...at(x,z),dx:-sa,dz:-ca,reach:.5*Math.hypot(w,d),
+        sections:sections??[[-d/2,w/2,0],[d/2,w/2,0]]}
       const radius=Math.min(w,d)*.5
       const count=Math.ceil(Math.max(w,d)/(2*radius))
       for(let i=0;i<count;i++){
         const delta=count===1?0:(i/(count-1)-.5)*Math.abs(w-d)
-        portObstacles.push({...at(x+(w>d?delta:0),z+(w>d?0:delta)),radius})
+        portObstacles.push({...at(x+(w>d?delta:0),z+(w>d?0:delta)),radius,hull})
       }
     }
     function quay(x:number,z:number,w:number,d:number,top=2.8){
@@ -220,7 +229,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         const bow=boat.at(0,-size/2),stern=boat.at(0,size/2)
         if([base,bow,stern].some(q=>height(q.x,q.z)!==0))continue
         occupied.push(side*d)
-        boat.solid(0,0,3,size)
+        boat.solid(0,0,3.3,size,berthFrames.map(([z,w])=>[z*size,w*3.3,.86]))
         boat.put(pick([white,white,0xdde5e5,0xc8d1cd,0x254862]),0,.35,0,3.3,1.38,size,'hull')
         boat.put(white,0,1.06,-.35,2,.48,size*.48)
         boat.put(0x23424a,0,1.29,-.3,2.04,.2,size*.35,'pane')
@@ -245,7 +254,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       }))
       if(!clear)continue
       occupied.push(slot)
-      boat.solid(0,0,3.3,size)
+      boat.solid(0,0,3.3,size,berthFrames.map(([z,w])=>[z*size,w*3.3,.86]))
       boat.put(tone%7===0?0x1b3947:0xe8e8df,0,.32,0,3.3,1.38,size,'hull')
       boat.put(white,0,1.09,-.23,2.11,.51,size*.44)
       boat.put(0x253746,0,1.27,-.17,2.16,.23,size*.35,'pane')
@@ -646,31 +655,18 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
 
   // Guixar. The container apron is behind the western edge (750,458) to
   // (745,638). End the rigid collider before the turn along the south side.
-  const rail=Math.atan2(180,5)
-  const guixar=tile(747.5,548,rail)
-  guixar.quay(0,70,662,140,4.98)
-  for(let i=0;i<5;i++){
-    const x=-268+i*134
-    const q=guixar.at(x,15)
-    crane(q.x,q.z,rail,1.28,2.2)
-    for(let n=0;n<4;n++){
-      const h=10+n*5
-      guixar.put(0xcd753f,x,h,23.5,3,.38,4)
-      guixar.beam(steel,[x-1.5,h,24],[x+1.5,h+4.8,24],.5)
-    }
-    guixar.put(steel,x+51,19.96,109,.49,30,.49)
-    guixar.put(steel,x+51,34.96,109,5.7,.3,.7)
-    for(let j=-1;j<=1;j++)guixar.put(white,x+51+j*1.6,35.5,109,1.18,.95,1.1)
-  }
-  for(const z of [3,27])guixar.put(steel,0,5.21,z,645,.14,.44)
+  const rail=guixarFrame.angle
+  const guixar=area(guixarFrame.x,guixarFrame.z,rail)
+  guixar.solid(0,70,guixarFrame.length,guixarFrame.width)
+  for(const {u,v,width,depth} of guixarFenders)guixar.solid(u,v,width,depth)
+  buildGuixar(guixar,area(guixarFrame.x,guixarFrame.z,rail,true))
   const freight=[0x783e36,0x35616c,0x994c36,0x888d87,0x284953,0x9a693c]
   // Illustrative 120 m feeder at Guixar, on the seaward side of crane 4.
   // Hull, cargo and bridge follow the same tide as the moored yachts.
   const mooring=guixar.at(134,-22)
   const ship=area(mooring.x,mooring.z,rail+Math.PI/2,true)
   const blue=0x273b45,oxide=0x843f32
-  ship.solid(0,0,24,120)
-  for(const side of [-1,1])ship.solid(side*11,0,2,102)
+  ship.solid(0,0,24,120,feederStations.map(([z,w,h])=>[z,w,h]))
   ship.put(white,0,0,0,1,1,1,'coaster')
   for(let z=-48;z<=48;z+=16)skyline.push({...ship.at(0,z),top:6.7,radius:12,color:blue})
   // Forward bulwark, hawse openings and aft winches at their fairleads.
@@ -1366,6 +1362,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     if(noise(x/16,z/18)>.41)foliageAt(x,z,7.2,3.1+1.4*Math.cos(i),i*2.39996,true)
   }
 
+  buildMonterreal(area,height)
+  buildBaiona(area,pontoon)
+  const pinta=createPinta()
+  const dock=area(pintaPier.x,pintaPier.z,pintaPier.angle,true)
+  dock.solid(0,0,6.6,22.8,pintaSections)
+  pinta.position.set(pintaPier.x,0,pintaPier.z)
+  pinta.rotation.y=pintaPier.angle
+  port.add(pinta)
+
   const color=new T.Color()
   // Keep local matrices and collision envelopes immutable. Offset entire
   // batches together so a moored boat retains its mast and fittings.
@@ -1399,6 +1404,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
     ramps(x,z,magnified,level)
+    pinta.visible=Math.hypot(pintaPier.x-x,pintaPier.z-z)<(magnified?5400:2200)
+    pinta.position.y=level
     for(const mesh of floaters)mesh.position.y=level
     for(const p of detail){
       const r=p.radius+p.range*(magnified?3:1)

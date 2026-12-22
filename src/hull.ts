@@ -109,9 +109,10 @@ export function fitHull(boat:T.Group){
 
 // Coarser unit geometry shared across all moored boats. Instance scaling
 // sets the length, height and beam. The deck and transom have hard edges.
+export const berthFrames=[[-.5,.011],[-.425,.166],[-.30,.328],[-.14,.439],[.04,.49],[.17,.5],[.30,.487],[.5,.42]] as const
 export function fleetGeometry(){
   const hull=new T.BufferGeometry(),xyz:number[]=[],tints:number[]=[],faces:number[]=[]
-  const frames=[[-.5,.011],[-.425,.166],[-.30,.328],[-.14,.439],[.04,.49],[.17,.5],[.30,.487],[.5,.42]]
+  const frames=berthFrames
   const flank=[[1,.38,1,1,1],[.986,.25,.84,.87,.89],[.952,-.105,1,1,1],
     [.94,-.15,.026,.085,.14],[.926,-.213,.026,.085,.14],[.89,-.265,.17,.245,.28],
     [.72,-.41,.045,.09,.12]]

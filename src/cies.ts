@@ -1,3 +1,5 @@
+import {batch} from './deck.ts'
+import {buildPorta,lightPorta} from './porta.ts'
 import {sanMartino,place} from './san-martino'
 import {inland} from './tide'
 import {nosaSenora} from './nosa'
@@ -13,6 +15,10 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   const island=new T.Group()
   island.name='Rodas · arenal y laderas'
   scene.add(island)
+  const porta=new T.Group()
+  porta.name='Faro da Porta · reconstrucción aproximada'
+  island.add(porta)
+  buildPorta(batch(porta,.03,.78),height)
   let seed=35971
   function random(){
     seed=Math.imul(1664525,seed)+1013904223|0
@@ -107,6 +113,7 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     const distance=Math.hypot(x+14300,z-2400)
     island.visible=distance<4700
     if(!island.visible)return
+    porta.visible=Math.hypot(x-lightPorta.x,z-lightPorta.z)<2400
     if(lastLevel!==level)setShore(level)
     foamMap.offset.y=time*.13
     // Soft floats follow the same triangle as the wake and the school

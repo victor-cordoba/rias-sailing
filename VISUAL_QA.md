@@ -330,3 +330,7 @@ Escuchar [la muestra](docs/revisiones/sonido/). En Safari probar altavoz y auric
 ## Mayor abierta
 
 En el J/80, amollar a tope, arrumbar a ambos largos y cambiar de banda con viento flojo y fuerte. Vigilar el borde de la cruceta y el tramo inferior del obenque desde el patrón y desde popa. Las [holguras automáticas](tests/j80-shrouds.test.mjs) complementan esta prueba. El texto del controlador es «Tensión» y el porcentaje sigue siendo una estimación.
+
+## Baiona y terminal
+
+[Comparativa en CPU](docs/revisiones/baiona-guixar/). Repetir en navegador con `?vista=baiona`, `?vista=pinta`, `?vista=monteferro` y `?vista=guixar`. Comprobar ambos niveles de detalle de la carabela, contacto de popa, pantalanes, defensas y discontinuidad de Rande. Aún no hay foto lateral de contraste para Baiona.

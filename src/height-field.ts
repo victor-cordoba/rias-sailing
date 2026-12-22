@@ -1,3 +1,4 @@
+import {guixarHeight} from './guixar.ts'
 import {dikeHeight,bend,marketHeight} from './cangas.ts'
 import {armHeight,promenadeHeight} from './harbour-arms.ts'
 import {apronHeight,domaio} from './domaio.ts'
@@ -83,7 +84,7 @@ export async function coastField(encoded:string,detail:string){
         const x=p.x0+i*p.step,z=p.z0+j*p.step
         const h=p.surface[k]
         if(cangas)p.surface[k]=marketHeight(x,z,dikeHeight(x,z,h))
-        else if(vigo)p.surface[k]=promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h)))
+        else if(vigo)p.surface[k]=guixarHeight(x,z,promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h))))
         else p.surface[k]=apronHeight(x,z,h)
       }
     }

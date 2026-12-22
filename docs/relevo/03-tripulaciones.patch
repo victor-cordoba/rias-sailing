@@ -1,0 +1,364 @@
+diff --git a/src/race-crew.ts b/src/race-crew.ts
+new file mode 100644
+--- /dev/null
++++ b/src/race-crew.ts
+@@ -0,0 +1,270 @@
++import * as T from 'three/webgpu'
++import {crewFrames,skipperPose} from './skipper.ts'
++import type {State} from './sim.ts'
++
++type V=[number,number,number]
++type Frame=ReturnType<typeof skipperPose>['frames'][number]
++type Watch=Pick<State,'time'|'boom'|'heel'>
++type Sampler=(time:number,p:T.Vector3)=>T.Vector3
++type Uniform={colour:number,style:number,helm:boolean}
++const {turn,at,link,hinge,mix}=crewFrames
++const rad=Math.PI/180,sin=Math.sin,cos=Math.cos
++
++// Use the J/80 player's lever and extension pivot. Positive helm points
++// the stick to starboard. Both hands stay in the same local pose as the hull.
++export function helmPose(s:Watch,tiller:number){
++  const {frames,base,grip}=skipperPose({boat:'j80',time:s.time,boom:s.boom,heel:s.heel},tiller)
++  frames[15]=turn([0,.83,2.93],-tiller*.76)
++  frames[16]=turn([0,0,0])
++  return {frames,base,grip}
++}
++
++// Move along the windward coaming, duck forward of the mainsheet and
++// change hands on the winch as the boom passes overhead.
++export function trimmerPose(s:Watch,phase=0){
++  const side=-Math.tanh(s.boom/10),duck=1-side*side,t=s.time+phase
++  const work=.5+.5*sin(2.6*t+.62*sin(.73*t))
++  const lean=s.heel*rad*.39+.03*side
++  const seat:V=[.943*side,.997+.106*duck,.822-.108*duck]
++  const body=turn(seat,.38*side,.27+1.11*duck+.052*work,lean)
++  const head=turn(at(body,0,.541,0),side*.17+.39*sin(t*.88),.13+.52*duck+.11*sin(t*1.57),.45*lean)
++  const frames=[body,head]
++  for(const k of [-1,1]){
++    const hip=at(body,k*.106,0,0),shoulder=at(body,k*.19,.469,0)
++    const foot:V=[side*.351+.14*k,.825,.55-.104*k*side+.129*duck]
++    const knee=hinge(hip,foot,[-.46*side+(.27+.24*duck)*k,1-.3*duck,-1],.416,.414)
++    const wind:V=[.779*side,.98,.26]
++    const haul:V=[.547*side,1.067+.087*work,.507+.10*work]
++    const hand=mix(mix(haul,wind,.5+.5*k*side),[k*.483,1.125,.107],duck)
++    const elbow=hinge(shoulder,hand,[.83*k,-.26+.48*duck,.78],.305,.327)
++    frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,side*.36),
++      link(hip,knee),link(knee,foot),turn(foot,side*.22+.16*k))
++  }
++  return frames
++}
++
++// Compare the incoming and outgoing headings of the programmed itinerary.
++// A few seconds on either side smooth the piecewise-linear track. The sign
++// is reversed for the tiller. This is animation, never steering feedback.
++export function trafficHelm(a:T.Vector3,b:T.Vector3,c:T.Vector3){
++  const dx=b.x-a.x,dz=b.z-a.z,ux=c.x-b.x,uz=c.z-b.z
++  return -Math.tanh(1.76*Math.atan2(dx*uz-dz*ux,dx*ux+dz*uz))
++}
++
++// Bake the clothes, faces, hardware and vertex colours once. One indexed
++// mesh for the entire rival fleet, with a contiguous range per rigid part.
++function wardrobe(styles:Uniform[]){
++  const vertices:number[]=[],colours:number[]=[],faces:number[]=[]
++  const pieces:{bone:number,start:number,end:number}[][]=[]
++  const colour=new T.Color(),origin=turn([0,0,0])
++  const navy=0x172b3f,ink=0x151f29,steel=0xb1bec0,ice=0xe4e8df,slate=0x38495a
++  function joint(bone:number){
++    const list=pieces[pieces.length-1],start=vertices.length/3
++    if(list.length)list[list.length-1].end=start
++    list.push({bone,start,end:start})
++  }
++  type Row=[number,number,number,number?,number?]
++  function loft(rings:Row[],tone:number,n=8,basis=origin,bench=false){
++    colour.setHex(tone)
++    const offset=vertices.length/3
++    for(let i=0;i<rings.length;i++){
++      const [h,w,d,z=0,x=0]=rings[i]
++      for(let j=0;j<n;j++){
++        const a=j*Math.PI*2/n,v=offset+n*i+j,u=offset+n*i+(j+1)%n
++        let u0=cos(a),v0=sin(a)
++        if(bench){
++          u0=Math.sign(u0)*Math.abs(u0)**.27
++          v0=Math.sign(v0)*Math.abs(v0)**.27
++        }
++        vertices.push(...at(basis,x+w*u0,h,z+d*v0))
++        const shade=.84+.16*i/(rings.length-1)
++        colours.push(colour.r*shade,colour.g*shade,colour.b*shade)
++        if(i)faces.push(v-n,v,u-n,u-n,v,u)
++      }
++    }
++    const cap=offset+n*(rings.length-1)
++    for(let j=1;j<n-1;j++)faces.push(offset,offset+j,offset+j+1,cap,cap+j+1,cap+j)
++  }
++  function pad(x:number,y:number,z:number,w:number,h:number,d:number,tone:number,n=8){
++    loft([[-h,.33*w,.33*d],[-.45*h,.91*w,.91*d],[.35*h,w,d],[h,.4*w,.4*d]],tone,n,turn([x,y,z]))
++  }
++  function rod(a:V,b:V,r:number,tone:number,end=r){
++    loft([[0,r,r],[1,end,end]],tone,7,link(a,b))
++  }
++  for(const {colour:team,style:i,helm} of styles){
++    pieces.push([])
++    const skin=[0xbd815e,0xe5ac83,0x996041,0xd59974][i%4]
++    const hair=[0x4c3528,0x352b29,0x171a23,0xb07339][i%4]
++    const coat=helm?navy:[ice,0x345269,0xe5ba46][i%3],cap=i%3===0?team:helm?ice:navy
++    joint(0)
++    pad(0,.01,0,.178,.101,.136,navy,10)
++    loft([[-.01,.154,.117],[.145,.174,.13],[.38,.206,.14],[.476,.209,.113],[.54,.098,.084]],coat,12)
++    loft([[.53,.063,.063],[.62,.055,.058]],skin)
++    loft([[.128,.177,.148],[.286,.198,.165],[.427,.223,.15],[.502,.174,.112]],team,14)
++    loft([[.14,.18,.152],[.175,.185,.157]],ink,14)
++    loft([[.461,.208,.142],[.487,.195,.122]],ice,14)
++    loft([[.492,.147,.112],[.558,.124,.109]],navy,12)
++    rod([0,.146,-.152],[0,.433,-.16],.011,ink)
++    pad(0,.155,-.165,.04,.024,.009,steel)
++    for(const k of [-1,1]){
++      rod([k*.121,.196,.123],[k*.117,.473,.11],.023,navy)
++      rod([k*.119,.384,.122],[k*.118,.449,.115],.024,ice)
++      pad(k*.082,.37,-.145,.044,.021,.012,ice)
++    }
++    joint(1)
++    loft([[.011,.044,.055,-.034],[.056,.079,.077,-.02],[.119,.091,.091],
++      [.184,.09,.093],[.228,.061,.066]],skin,14)
++    pad(0,.139,.049,.091,.093,.067,hair,12)
++    for(const k of [-1,1]){
++      pad(k*.09,.104,.009,.017,.033,.021,skin)
++      pad(k*.044,.129,-.088,.046,.03,.018,ink,10)
++      rod([k*.067,.137,-.103],[k*.042,.143,-.107],.004,0x83b7c7)
++      rod([k*.087,.141,-.074],[k*.091,.132,.012],.007,ink)
++    }
++    pad(0,.099,-.098,.019,.026,.021,skin)
++    rod([-.02,.131,-.1],[.02,.131,-.1],.008,ink)
++    if(helm&&i%4!==2)pad(0,.047,-.045,.076,.041,.058,i%3?hair:0x645448,12)
++    rod([-.028,.066,-.1],[.028,.066,-.1],.005,0x763e30)
++    if(i%5===3){
++      loft([[.165,.099,.112],[.229,.096,.1],[.278,.05,.053]],navy,12)
++      loft([[.151,.102,.109],[.181,.101,.11]],team,12)
++    }else{
++      loft([[.161,.098,.109],[.207,.098,.104],[.245,.067,.077],[.254,.025,.03]],cap,12)
++      pad(0,.165,-.107,.096,.012,.084,cap,12)
++      pad(0,.255,0,.017,.009,.017,navy)
++      pad(0,.203,-.103,.025,.012,.005,team)
++    }
++    if(!helm&&i%2)pad(0,.083,.12,.045,.097,.057,hair)
++    for(let k=0;k<2;k++){
++      const bone=2+6*k
++      joint(bone)
++      loft([[-.14,.048,.048],[.04,.077,.082],[.54,.071,.067],[1.11,.051,.054]],coat,10)
++      loft([[.45,.076,.073],[.53,.076,.073]],team)
++      joint(bone+1)
++      loft([[-.12,.043,.043],[.18,.062,.06],[.79,.044,.044],[1,.035,.035]],coat)
++      loft([[.78,.045,.045],[.95,.041,.041]],ink)
++      joint(bone+2)
++      pad(0,0,-.008,.046,.045,.067,ink)
++      pad(k?-.033:.033,.005,-.034,.021,.022,.04,skin)
++      joint(bone+3)
++      loft([[-.09,.081,.086],[.25,.099,.091],[.86,.073,.071],[1.1,.056,.055]],navy,10)
++      joint(bone+4)
++      loft([[-.12,.061,.068],[.27,.075,.069],[.58,.065,.059],[1,.049,.051]],slate,9)
++      joint(bone+5)
++      pad(0,-.004,-.055,.057,.059,.141,navy)
++      pad(0,-.059,-.056,.062,.017,.143,ice)
++    }
++    if(helm){
++      // Hinged extension (joint 14) and the same curved ash tiller as
++      // the player's boat (joint 15). Only its grip is rubber-covered.
++      joint(14)
++      loft([[0,.013,.013],[.94,.012,.012]],steel)
++      loft([[.65,.019,.019],[1,.019,.019]],ink)
++      joint(15)
++      const handle=(d:number):V=>[0,.014+.21*d-.038*d*d,-d]
++      rod([0,-.18,0],[0,.058,0],.061,steel)
++      rod([0,-1.04,0],[0,0,0],.035,slate)
++      for(const k of [-1,1])rod([k*.048,0,0],[k*.037,.05,-.25],.016,steel)
++      for(const [a,b] of [[0,.24],[.24,.62],[.62,1.06]]){
++        rod(handle(a),handle(b),.043-.014*a,0xbc7540,.043-.014*b)
++        rod(at(turn(handle(a)),0,.033,0),at(turn(handle(b)),0,.028,0),.005,0xf7d19b)
++      }
++      rod(handle(1.05),handle(1.36),.029,ink)
++      rod(handle(1.23),handle(1.28),.03,team)
++      pad(...handle(1.14),.037,.039,.037,steel)
++      joint(16)
++      for(const k of [-1,1]){
++        const seat=turn([k*.764,0,1.655])
++        loft([[.655,.165,.903],[.751,.171,.94],[.774,.15,.914]],ice,12,seat,true)
++        loft([[.774,.125,.887],[.78,.125,.887]],0xabb9b9,12,seat,true)
++      }
++    }
++    const current=pieces[pieces.length-1]
++    current[current.length-1].end=vertices.length/3
++  }
++  return {vertices,faces,colours,pieces}
++}
++
++function assemble(parent:T.Group,styles:Uniform[],name:string,local=true){
++  const {vertices,faces,colours,pieces}=wardrobe(styles)
++  const geo=new T.BufferGeometry()
++  const p=new T.Float32BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage)
++  geo.setAttribute('position',p)
++  geo.setAttribute('color',new T.Float32BufferAttribute(colours,3))
++  geo.setIndex(faces)
++  geo.computeVertexNormals()
++  const n=geo.getAttribute('normal') as T.BufferAttribute
++  n.setUsage(T.DynamicDrawUsage)
++  const rest=n.array.slice()
++  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.71}))
++  mesh.name=name
++  if(local)geo.boundingSphere=new T.Sphere(new T.Vector3(0,1,1.45),2.9)
++  else mesh.frustumCulled=false
++  mesh.visible=false
++  parent.add(mesh)
++  const bone=new T.Matrix4(),world=new T.Matrix4()
++  function place(index:number,frames:Frame[],pose?:T.Matrix4){
++    for(const part of pieces[index]){
++      const {x,y,z,p:o}=frames[part.bone]
++      bone.set(x[0],y[0],z[0],o[0],x[1],y[1],z[1],o[1],x[2],y[2],z[2],o[2],0,0,0,1)
++      const m=pose?world.multiplyMatrices(pose,bone).elements:bone.elements
++      // Link frames scale along Y to meet the next joint. The inverse
++      // transpose keeps the fabric highlight stable as the elbow flexes.
++      const inv=1/Math.max(1e-8,m[4]*m[4]+m[5]*m[5]+m[6]*m[6])
++      for(let i=part.start;i<part.end;i++){
++        const j=3*i,a=vertices[j],b=vertices[j+1],c=vertices[j+2]
++        p.setXYZ(i,m[0]*a+m[4]*b+m[8]*c+m[12],m[1]*a+m[5]*b+m[9]*c+m[13],m[2]*a+m[6]*b+m[10]*c+m[14])
++        const u=rest[j],v=rest[j+1]*inv,w=rest[j+2]
++        const gain=1/Math.sqrt(Math.max(.000001,u*u+rest[j+1]*v+w*w))
++        n.setXYZ(i,(m[0]*u+m[4]*v+m[8]*w)*gain,(m[1]*u+m[5]*v+m[9]*w)*gain,(m[2]*u+m[6]*v+m[10]*w)*gain)
++      }
++    }
++  }
++  function finish(){
++    mesh.visible=true
++    p.needsUpdate=n.needsUpdate=true
++  }
++  return {mesh,place,finish}
++}
++
++export function raceCrew(root:T.Group,teams:readonly {color:number}[]){
++  const group=assemble(root,teams.flatMap(({color},i)=>[
++    {colour:color,style:i*2,helm:true},{colour:color,style:i*2+1,helm:false}
++  ]),'Tripulaciones de regata',false)
++  return (i:number,pose:T.Matrix4,s:Watch,tiller:number)=>{
++    group.place(2*i,helmPose({boom:s.boom,heel:s.heel,time:s.time+1.94*i},tiller).frames,pose)
++    group.place(2*i+1,trimmerPose(s,2.71*i),pose)
++    if(i===teams.length-1)group.finish()
++  }
++}
++
++// The selected skipper is already on deck. Add only the trimmer, lazily,
++// and remove the whole silhouette from the onboard and inspection cameras.
++export function playerCrew(boat:T.Group){
++  let sailor:ReturnType<typeof assemble>|undefined
++  return (s:Watch&Pick<State,'boat'>,visible:boolean)=>{
++    if(!visible||s.boat!=='j80'){
++      if(sailor)sailor.mesh.visible=false
++      return
++    }
++    sailor??=assemble(boat,[{colour:0xe04d38,style:7,helm:false}],'Trimmer · regata')
++    sailor.place(0,trimmerPose(s,1.22))
++    sailor.finish()
++  }
++}
++
++export function trafficCrew(boat:T.Group,stripe:number){
++  const pilot=assemble(boat,[{colour:stripe,style:stripe===0x923f33?1:3,helm:true}],'Timonel · tráfico')
++  // The 6.90 m boat has a shorter cockpit. Move the tiller stock and the
++  // whole pose together, clear of the lower backstay on a change of side.
++  const shift=new T.Matrix4().makeTranslation(0,0,-.44)
++  const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
++  function draw(time:number,angle:number,roll:number,sample?:Sampler){
++    const tiller=sample?trafficHelm(sample(time-2.8,a),sample(time,b),sample(time+2.8,c)):0
++    const state={time,boom:angle/rad,heel:-roll/rad}
++    pilot.place(0,helmPose(state,tiller).frames,shift)
++    pilot.finish()
++  }
++  draw(0,.46,0)
++  return draw
++}
+diff --git a/tests/race-crew.test.mjs b/tests/race-crew.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/race-crew.test.mjs
+@@ -0,0 +1,84 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {Group,Matrix4,Vector3} from 'three/webgpu'
++import {helmPose,trafficHelm,trafficCrew,trimmerPose,raceCrew,playerCrew} from '../src/race-crew.ts'
++
++const crew=[{color:0xda5137},{color:0x167d85},{color:0xf2b536}]
++const state={boom:-37,heel:-19,time:7.5,boat:'j80'}
++
++test('La extensión alcanza la mano del timonel y se articula en la caña de cada J/80',()=>{
++  for(const tiller of [-1,-.44,0,.44,1]){
++    const {base,grip,frames}=helmPose(state,tiller)
++    const shaft=frames[15],stick=frames[14]
++    const d=1.14,rise=.014+.21*d-.038*d*d
++    for(let i=0;i<3;i++){
++      assert.ok(Math.abs(base[i]-(shaft.p[i]+rise*shaft.y[i]-d*shaft.z[i]))<1e-8)
++      assert.ok(Math.abs(grip[i]-(stick.p[i]+stick.y[i]))<1e-8)
++      assert.equal(grip[i],frames[10].p[i])
++    }
++    assert.ok(tiller===0?Math.abs(base[0])<1e-8:base[0]*tiller>0)
++  }
++})
++
++test('Seis regatistas en una malla siguen los tres cascos y libran la botavara al cambiar de banda',()=>{
++  const root=new Group(),draw=raceCrew(root,crew)
++  assert.equal(root.children.length,1)
++  const mesh=root.children[0],g=mesh.geometry
++  assert.ok(g.index.count/3<24000)
++  const {position:p,normal:n}=g.attributes
++  const frame=new Matrix4()
++  function render(boom){
++    crew.forEach((_,i)=>draw(i,frame.makeTranslation(12*i,0,0),{...state,boom},.4-i*.3))
++  }
++  for(const boom of [-63,-32,-9,-3,0,3,9,32,63]){
++    render(boom)
++    assert.ok(mesh.visible&&p.array.every(Number.isFinite)&&n.array.every(Number.isFinite))
++    const count=[0,0,0],a=boom*Math.PI/180
++    for(let k=0;k<p.count;k++){
++      const i=Math.round(p.getX(k)/12)
++      assert.ok(i>=0&&i<=2)
++      count[i]++
++      const x=p.getX(k)-12*i,z=p.getZ(k)+.65
++      const across=x*Math.cos(a)-z*Math.sin(a),along=x*Math.sin(a)+z*Math.cos(a)
++      assert.ok(Math.hypot(across,p.getY(k)-1.66,Math.max(0,-along,along-3.55))>.065)
++    }
++    assert.ok(count.every(v=>v>0))
++    if(boom)assert.ok(trimmerPose({...state,boom})[0].p[0]*boom<0)
++  }
++  const paused=p.array.slice()
++  render(63)
++  assert.deepEqual(p.array,paused)
++})
++
++test('En el jugador solo se añade un trimmer en regata y se oculta al subir a bordo',()=>{
++  const boat=new Group(),draw=playerCrew(boat)
++  draw(state,false)
++  draw({...state,boat:'ilca'},true)
++  assert.equal(boat.children.length,0)
++  draw(state,true)
++  assert.equal(boat.children.length,1)
++  const trimmer=boat.children[0]
++  assert.ok(trimmer.visible)
++  draw(state,false)
++  assert.equal(trimmer.visible,false)
++  draw({...state,boat:'oceanis'},true)
++  assert.equal(trimmer.visible,false)
++})
++
++test('Los veleros de tráfico llevan la caña a la banda opuesta al giro y siguen el tiempo de escena',()=>{
++  const ship=new Group(),pilot=trafficCrew(ship,0x923f33)
++  const points=[new Vector3(),new Vector3(),new Vector3()]
++  const p=ship.children[0].geometry.attributes.position
++  const poses=[]
++  for(const sign of [-1,0,1]){
++    const route=(t,v)=>v.set(sign*.06*t*t,0,-t)
++    const helm=trafficHelm(...points.map((v,i)=>route(2.8*(i-1),v)))
++    assert.ok(sign?sign*helm<0:Math.abs(helm)<1e-8)
++    pilot(0,.5,.08,route)
++    assert.ok(p.array.every(Number.isFinite))
++    poses.push(p.array.slice())
++    pilot(0,.5,.08,route)
++    assert.deepEqual(p.array,poses.at(-1))
++  }
++  assert.notDeepEqual(poses[0],poses[2])
++})

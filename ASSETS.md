@@ -210,3 +210,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 [El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde la salida del Náutico, recrecido para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
 
 El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://github.com/google/fonts/tree/main/ofl/dmserifdisplay) de Google y Adobe. Ajustes de espacios, composición y color, ficheros fuente Regular `bc5ed0cea657f264ea9c2a11a54da62ed619c5da` e Italic `5369414a2df59bf462a88aa0f04a81ff18f1eb80`. [Licencia OFL 1.1](public/fonts/DM-Serif-OFL.txt). El gráfico se sirve localmente. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
+
+## Baiona
+
+[Carabela de La Pinta](src/pinta.ts) procedural original, casco orientativo de 22,8 × 6,6 m, con detalle de proximidad y modelo simplificado a 410 m. Compartir 15 cuadernas de contacto. Quedan fuera del volumen rígido el bauprés alto y la pala. [Vistas](docs/revisiones/baiona-guixar/). No se incorporaron planos ni fotos de terceros.

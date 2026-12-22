@@ -289,3 +289,9 @@ Cada detalle de 8 m debe quedar dentro de su tesela de 4096 m. El descodificador
 Coordenadas locales en metros, X al este y Z al sur. Centro de salida (670, −325), A (340, −490), B (410, −240). La línea perpendicular al primer tramo mide 72 m. El perímetro por los centros es de unos 902 m y aumenta al abrirse en los virajes. Boyas y campo temporales de juego, sin correspondencia con marcas reales. Carta, contacto y render usan [las mismas posiciones](src/regatta.ts).
 
 Los perfiles de los foques son una vista ortográfica hacia poniente de las Cíes. Se avanza desde el sur al norte en 107 cortes transversales con muestreo cada 8 m en X y Z. El segundo perfil conserva solo el terreno al este de X = −14 500 m. [La prueba](tests/sail-art.test.mjs) contrasta las alturas antes de exagerar la escala vertical.
+
+## Ensayo de Baiona y Guixar
+
+[Monterreal](src/monterreal.ts) sigue la ortofoto del juego a 16 m por píxel. Centro de referencia del Parador en (746,1751), posición local (−10080,13168), elevación interpolada de 27,5 m. [Puerto](src/baiona.ts), club, amarre de La Pinta, baliza, yates, torreones, vegetación y detalles de muralla son interpretaciones visuales provisionales. La malla general conserva 32 m. Pendientes MDT05, ortofoto de mayor resolución y comprobación con fotos desde el mar. Las franjas de arena de las calas se tiñen en la misma superficie.
+
+En [Guixar](src/guixar.ts) se recorta la superficie firmada de 8 m sobre el frente portuario sin tocar las alturas originales. Centro (1454,−368), longitud 662 m, 32 defensas y 5 grúas. El contacto estrecho usa las secciones del casco o el rectángulo orientado del muelle. Las cadenas de círculos permanecen para la máscara de paso. El [faro da Porta](src/porta.ts) se sitúa aproximadamente en (−15200,3528) con 54 m de terreno, según el recorte de la tesela 1-4.

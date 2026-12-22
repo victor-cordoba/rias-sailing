@@ -28,7 +28,11 @@ export const starts=[
   // Keep the view of the marina. Cast off between the mooring dolphins and
   // the inner arm, clear of the steel access walk even with dinghy leeway.
   {name:'Marina · Vigo',x:274,z:124,look:152,course:64},
-  {name:'Trasatlánticos · Vigo',x:-114,z:220,look:143}
+  {name:'Trasatlánticos · Vigo',x:-114,z:220,look:143},
+  {name:'Baiona · Monterreal',x:-9568,z:12812,look:236},
+  {name:'Baiona · La Pinta',x:-9524,z:13634,look:238,course:67},
+  {name:'Monteferro',x:-9880,z:11360,look:20},
+  {name:'Guixar · Terminal',x:1164,z:-262,look:70,course:299}
 ]
 
 export function departureState(boat:BoatId,site:typeof starts[number]){
@@ -68,7 +72,7 @@ export function findContact(s:State,land:Sounding,objects:Obstacle[]):Touch|unde
         const span=hull.sections
         // More than the maximum corner radius of the player plus the
         // other vessel's furthest section, including a heeled transom.
-        const reach=6+Math.max(-span[0][0],span[span.length-1][0])+1
+        const reach=6+(hull.reach??Math.max(-span[0][0],span[span.length-1][0])+1)
         const a=s.x-hull.x,b=s.z-hull.z
         if(Math.abs(a)>reach||a*a+b*b>reach*reach)continue
         const hit=overlap(shapeOf(s),hull)
@@ -99,8 +103,12 @@ export function nearbyObstacles(objects:Obstacle[],fixedCount:number){
     candidates.length=0
     for(let i=0;i<objects.length;i++){
       const o=objects[i]
-      const margin=o.radius+29
-      if(i>=fixedCount||Math.abs(o.x-x)<=margin&&Math.abs(o.z-z)<=margin)candidates.push(o)
+      const fixed=i<fixedCount?o.hull:undefined
+      // The tips of a squared-off quay lie outside the old inscribed circles.
+      // Keep one shared contour, even in the corner of a wide cargo terminal.
+      if(fixed&&i>0&&objects[i-1].hull===fixed)continue
+      const origin=fixed??o,margin=(fixed?.reach??o.radius)+31
+      if(i>=fixedCount||Math.abs(origin.x-x)<=margin&&Math.abs(origin.z-z)<=margin)candidates.push(o)
     }
     return candidates
   }

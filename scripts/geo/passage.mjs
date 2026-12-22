@@ -39,9 +39,12 @@ globalThis.document={createElement(tag){
 }}
 let harbour
 try{harbour=buildPort(scene,height)}finally{delete globalThis.document}
+// Keep the original Vigo to Cíes LOD counts independent of the new
+// southern districts. Test their hulls, tides and culling separately.
+const southern=m=>m.boundingSphere?.center.z>9000
 const visiblePort=()=>{
   let n=0
-  scene.traverseVisible(mesh=>{if(mesh.isInstancedMesh)n+=mesh.count})
+  scene.traverseVisible(mesh=>{if(mesh.isInstancedMesh&&!southern(mesh))n+=mesh.count})
   return n
 }
 const all=visiblePort()
@@ -89,9 +92,18 @@ harbour.update(-16200,3840,true)
 assert.ok(visiblePort()>distant)
 // The new Cíes breakwater has its own rock batch, beyond even the
 // binocular detail range from Vigo. Check both directions independently.
-const balconies=elevations.filter(m=>m.name==='Puerto · balcony')
-const fittings=elevations.filter(m=>m.name==='Puerto · fitting')
-assert.ok(fittings.length>1&&fittings.every(m=>moving.includes(m)&&!m.visible))
+const baiona=elevations.filter(southern)
+const slips=baiona.filter(m=>m.name==='Puerto · hull')
+assert.ok(slips.reduce((n,m)=>n+m.count,0)>=24,'Faltan barcos en Baiona')
+assert.ok(slips.every(m=>moving.includes(m)))
+const pinta=scene.getObjectByName('La Pinta · Baiona')
+assert.ok(pinta&&!pinta.visible)
+const balconies=elevations.filter(m=>!southern(m)&&m.name==='Puerto · balcony')
+const fittings=elevations.filter(m=>!southern(m)&&m.name==='Puerto · fitting')
+const quayGear=fittings.filter(m=>!moving.includes(m))
+assert.ok(fittings.length>1&&fittings.every(m=>!m.visible))
+assert.ok(quayGear.length&&quayGear.every(m=>m.boundingSphere.center.x>1400&&m.position.y===0))
+assert.ok(fittings.filter(m=>moving.includes(m)).length>1)
 const hiddenGear=()=>fittings.reduce((n,m)=>n+(m.visible?0:m.count),0)
 assert.ok(balconies.length>0&&balconies.every(m=>!m.visible))
 const lagoonRocks=[],armour=[]
@@ -135,6 +147,19 @@ harbour.update(150,-60,false)
 assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
 assert.deepEqual(portObstacles,positions)
 console.log('Puerto desde el Atlántico',distant,'instancias de',all)
+harbour.update(-9524,13634,false,1.2)
+assert.ok(pinta.visible&&pinta.position.y===1.2)
+assert.ok(slips.every(m=>m.visible&&m.position.y===1.2))
+assert.equal(contact({...start(),x:pinta.position.x,z:pinta.position.z},height,portObstacles),'Colisión')
+for(const block of slips)for(let i=0;i<block.count;i++){
+  const m=new T.Matrix4()
+  block.getMatrixAt(i,m)
+  const {x,z}=new T.Vector3().setFromMatrixPosition(m)
+  assert.equal(height(x,z),0,'Velero de Baiona en tierra')
+  assert.equal(contact({...start(),x,z},height,portObstacles),'Colisión')
+}
+harbour.update(150,-60,false)
+assert.ok(!pinta.visible&&slips.every(m=>!m.visible))
 const portCount=portObstacles.length
 for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
@@ -405,7 +430,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   move(-1)
   assert.ok(trails.every(o=>!o.visible))
   assert.ok(dynamic.every(o=>o.x===1e6))
-  console.log('Tráfico libre · 6 embarcaciones, 39 salidas y modo escuela sin tráfico')
+  console.log('Tráfico libre · 6 embarcaciones,',Object.keys(fleet).length*starts.length,'salidas y modo escuela sin tráfico')
 }
 
 // Keep a one-cell water ring around every accepted node. For a cardinal
@@ -478,7 +503,8 @@ for(const [k,sign] of [[east,-1],[west,1]]){
   assert.ok(local.z*sign>0 && local.length()<=limit,'Cruce del vano fuera de tolerancia')
 }
 const route=[anchor('San Simón'),{name:'Vano este',k:east},{name:'Vano oeste',k:west},
-  anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas')]
+  anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas'),
+  anchor('Monteferro'),anchor('Baiona · Monterreal'),anchor('Baiona · La Pinta'),anchor('Vigo · Náutico')]
 for(const {k,name} of route)assert.ok(clear[k],'Punto de paso bloqueado '+name)
 for(let i=1;i<route.length;i++){
   const a=route[i-1],b=route[i],steps=passage(a.k,b.k)

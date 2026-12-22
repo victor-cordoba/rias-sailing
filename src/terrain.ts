@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {monterrealSand} from './monterreal.ts'
 import * as T from 'three/webgpu'
 import {reliefShade} from './relief'
 import {beachWeights} from './sand-profile'
@@ -325,6 +326,18 @@ export async function loadTerrain(scene:T.Scene) {
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
     const name=col/span+'-'+row/span
     let tileMaterial=material
+    if(name==='2-6'){
+      const pale=new Float32Array(count)
+      for(let k=0;k<count;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
+      g.setAttribute('monterrealBeach',new T.BufferAttribute(pale,1))
+      tileMaterial=ground(atlas)
+      const sand=attribute('monterrealBeach','float')
+      const grain=texture(stoneMap(),positionLocal.xz.mul(.19)).r.sub(.8)
+      const dry=smoothstep(.08,1.21,positionLocal.y.sub(datum).add(grain.mul(.32)))
+      const ivory=mix(vec3(.38,.36,.29),vec3(.76,.69,.56),dry).mul(grain.mul(.27).add(1))
+      tileMaterial.colorNode=mix(materialColor.rgb,ivory,sand).mul(gain)
+      tileMaterial.roughnessNode=sand.mul(dry.oneMinus()).mul(.56).oneMinus()
+    }
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
     // Preserve the narrow headlands on the horizon, even at 15 km.
     const isles=col<=span*2&&col>=span&&row>=span*3&&row<=span*5

@@ -1,3 +1,5 @@
+**Relevo listo para continuar**. Leer [el encargo](docs/RELEVO.md) y [las cinco entregas pendientes de integración](docs/relevo/README.md). Comprobar el checkout y la PR #26. Primero Node 24 y navegador con el estado actual, luego conectar los parches sin ejecutar una matriz de Actions por cambio. El paso a Baiona aún necesita validación bajo vela y referencia fotográfica. Sigue pendiente el bloqueo físico de varada V24.
+
 # Siguientes tareas
 
 **Cambio de hilo**. [Prompt completo de relevo](docs/RELEVO.md). Comprobar Cloud con un proceso y una captura antes de tocar ramas. Actualizar la punta de trabajo según los SHA reales.

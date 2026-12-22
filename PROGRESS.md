@@ -203,3 +203,9 @@ Se guardaron [las dos láminas y los SVG anteriores](docs/opciones-logos/) en `5
 ### Insignia 02
 
 Se sustituyó el rostro por la vela marfil del [ocaso en Cíes](docs/opciones-logos/). Se proyectó el MDT desde la salida del Náutico para evitar reducir O Faro a un islote. Se ensayó la lectura a 44 px, en vertical y apaisado. [Pruebas de composición](docs/opciones-logos/pruebas/) con contornos de DM Serif Display. Falta comprobar en el navegador el arranque, el cambio de tamaño y la desaparición de la pantalla de carga.
+
+### Relevo listo para continuar
+
+**Señal de transferencia**. Al publicarse el commit de este título, el hilo anterior deja de escribir en la rama. El siguiente hilo puede asumirla tras comprobar el SHA remoto y el entorno. [Encargo completo](docs/RELEVO.md) y [20 ficheros de desarrollo conservados en cinco parches](docs/relevo/README.md). No se han incorporado esos parches al juego servido.
+
+El árbol incluye la 02 de `50eaa2a`, Guixar, perfiles físicos, A Porta, la primera escena de Baiona, su puerto, la fortaleza y La Pinta, y el perfil de reflexión de la costa. [Imágenes de control](docs/revisiones/baiona-guixar/). En V8 se revisaron tipos con 118 unidades incluidas, pasaron 23 ensayos concretos, el trayecto de San Simón a Rodas y el resto del circuito de travesías. Tras añadir la extensión se volvió a probar la conectividad de la malla de 32 m desde Rodas a Monteferro, Monterreal, La Pinta y el Náutico. También se verificaron 51 combinaciones de barco y salida. La conectividad del nuevo tramo no acredita un recorrido bajo vela hasta Baiona. Faltan Node 24, npm ci y check, navegador, Safari, captura y publicación. Main y la PR #26 quedan intactos al traspasar.

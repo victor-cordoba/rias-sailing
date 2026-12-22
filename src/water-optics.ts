@@ -15,11 +15,12 @@ function coastline(atlas:HTMLImageElement,profile:Profile){
   const ctx=canvas.getContext('2d')!
   ctx.drawImage(atlas,0,0,w,h)
   const pixels=ctx.getImageData(0,0,w,h).data
-  const {top,range,tints,east,south}=profile
-  const bytes=new Uint8Array(top.length*4)
-  const strip=new T.DataTexture(bytes,top.length,1)
+  const {top,depth,colour,east,south,layers}=profile
+  const bytes=new Uint8Array(top.length*layers*4)
+  const strip=new T.DataTexture(bytes,top.length,layers)
   strip.magFilter=strip.minFilter=T.LinearFilter
   strip.wrapS=T.RepeatWrapping
+  strip.wrapT=T.ClampToEdgeWrapping
   strip.needsUpdate=true
   const tint=new T.Color()
   let density=-1
@@ -28,23 +29,29 @@ function coastline(atlas:HTMLImageElement,profile:Profile){
     if(!moved&&density===fog.density)return
     density=fog.density
     for(let i=0;i<top.length;i++){
-      const d=range[i],k=i*4
-      if(!Number.isFinite(d)){bytes.fill(0,k,k+4);continue}
-      if(tints[i])tint.setHex(tints[i]).multiplyScalar(.49)
-      else{
-        const u=Math.floor((x+d*east[i]-bounds.x)/64)
-        const v=Math.floor((z+d*south[i]-bounds.z)/64)
-        const j=4*(u+v*w)
-        if(u>=0&&v>=0&&u<w&&v<h)tint.setHex((pixels[j]<<16)|(pixels[j+1]<<8)|pixels[j+2])
-        else tint.setHex(0x375549)
-        tint.multiplyScalar(.71)
+      // Alpha still carries the exact silhouette, including thin headlands.
+      const alpha=Math.round(255*Math.sqrt(top[i]/Math.hypot(top[i],1)))
+      let last=Infinity,paint=0,red=0,green=0,blue=0
+      for(let n=i;n<depth.length;n+=top.length){
+        const d=depth[n],k=4*n
+        // Above the last visible row, extend its colour into the existing
+        // smooth skyline mask. No extra terrain ray or texture fetch.
+        if((d!==last||paint!==colour[n])&&Number.isFinite(d)){
+          last=d;paint=colour[n]
+          if(paint)tint.setHex(paint).multiplyScalar(.49)
+          else{
+            const u=Math.floor((x+d*east[i]-bounds.x)/64)
+            const v=Math.floor((z+d*south[i]-bounds.z)/64)
+            const j=4*(u+v*w)
+            if(u>=0&&v>=0&&u<w&&v<h)tint.setHex((pixels[j]<<16)|(pixels[j+1]<<8)|pixels[j+2])
+            else tint.setHex(0x375549)
+            tint.multiplyScalar(.71)
+          }
+          tint.lerp(fog.color,1-Math.exp(-((d*density)**2)))
+          red=Math.round(255*tint.r);green=Math.round(255*tint.g);blue=Math.round(255*tint.b)
+        }
+        bytes[k]=red;bytes[k+1]=green;bytes[k+2]=blue;bytes[k+3]=alpha
       }
-      tint.lerp(fog.color,1-Math.exp(-((d*density)**2)))
-      bytes[k]=Math.round(255*tint.r)
-      bytes[k+1]=Math.round(255*tint.g)
-      bytes[k+2]=Math.round(255*tint.b)
-      // Square root encoding preserves the distant profile of Cíes.
-      bytes[k+3]=Math.round(255*Math.sqrt(top[i]/Math.hypot(top[i],1)))
     }
     strip.needsUpdate=true
   }
@@ -92,7 +99,12 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile,sky:T.Color){
       return vec4(reflected,amount.mul(fresnel.add(spread)).mul(.98))
     }
     const azimuth=atan(reflectVector.x,reflectVector.z.negate().add(1e-6)).div(2*Math.PI)
-    const sector=texture(coast.strip,vec2(azimuth.add(.5/profile.top.length),.5))
+    // Project to texel centres. Only azimuth wraps. A ray below the
+    // horizon always samples the nearest row, never the highest ridge.
+    const rise=reflectVector.y.max(0)
+    const row=rise.mul((profile.layers-1)*(1+profile.curve)/profile.layers)
+      .div(rise.add(profile.curve)).add(.5/profile.layers)
+    const sector=texture(coast.strip,vec2(azimuth.add(.5/profile.top.length),row))
     const slope=sector.a.mul(sector.a)
     const land=smoothstep(-.007,.011,slope.sub(reflectVector.y))
       .mul(smoothstep(.001,.008,slope)).mul(positive)
