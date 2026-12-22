@@ -159,3 +159,9 @@ Repetir también `paseo` y `laxe`. La referencia urbana de A Laxe muestra luz en
 Comparar con [0.7.0](docs/revisiones/0.7.0/README.md). Repetir el paso por Rande, la llegada a Vigo y la entrada en Rodas. Contrastar ondulación y contraste con las fotos de [Rodas](https://commons.wikimedia.org/?curid=48695675) y [Cangas](https://commons.wikimedia.org/?curid=19257617). Son otras condiciones y posiciones. En `boyas-rodas` y `boyas-carta` buscar la referencia amarilla al oeste y el balizamiento paralelo al arenal.
 
 En la pausa tras regresar del faro, comparar `rodas-ahorro` con `rodas-vela` sin adelantar la física, a 101° de giro de cámara y −8° de inclinación respecto al encuadre exterior. Mirar la forma de las crestas, el sombreado junto al casco y las discontinuidades en el reflejo. En `panos` revisar uniones del grátil, torsión, costuras y bandas de calado desde la bañera. Verificar la carga de la escota y que la prueba de caña sigue respondiendo. El número de dibujos de la escena no mide la velocidad en Safari.
+
+## 0.7.2 · Escollera de Cangas
+
+En el paseo a Cangas, esperar la escala y comparar `dique`, `morro` y `lonja` en 736 × 414. En [la vista real](https://commons.wikimedia.org/?curid=19257617) se ven rocas hasta el agua y una barandilla clara continua. La posición y el día no son idénticos. Verificar que el selector no tape la base del dique ni los controles. Abrir la carta después de cerrar los prismáticos. Repetir `abrigo`, `rodas-ahorro` y `rodas-vela` frente a [0.7.1](docs/revisiones/0.7.1/README.md) y comprobar a contraluz que los brillos no se cortan con el cambio de malla.
+
+[Primera inspección del dique y del patrón del agua](docs/revisiones/0.7.2/README.md). Para repetir el contraste tras la corrección comparar `vigo` y `rodas-vela` de la suite de travesía con los mismos encuadres de la primera revisión. Buscar filas repetidas en el agua, bandas coincidentes con la rejilla y pérdida de contraste en el reflejo del barco.

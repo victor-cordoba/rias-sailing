@@ -1,3 +1,4 @@
+import {dikeHeight,bend} from './cangas.ts'
 import {armHeight,promenadeHeight} from './harbour-arms.ts'
 import {apronHeight,domaio} from './domaio.ts'
 import {front,quayHeight} from './waterfront.ts'
@@ -69,12 +70,15 @@ export async function coastField(encoded:string,detail:string){
     // Only the signed display/contact surface changes. Keep the original
     // sampled heights, all patch borders and other ports untouched.
     const vigo=p.contains(front.x,front.z)
-    if(vigo||p.contains(domaio.x,domaio.z)){
+    const cangas=p.contains(bend.x,bend.z)
+    if(vigo||cangas||p.contains(domaio.x,domaio.z)){
       for(let j=1;j<p.rows-1;j++)for(let i=1;i<p.width-1;i++){
         const k=j*p.width+i
         const x=p.x0+i*p.step,z=p.z0+j*p.step
         const h=p.surface[k]
-        p.surface[k]=vigo?promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h))):apronHeight(x,z,h)
+        if(cangas)p.surface[k]=dikeHeight(x,z,h)
+        else if(vigo)p.surface[k]=promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h)))
+        else p.surface[k]=apronHeight(x,z,h)
       }
     }
   }

@@ -1,3 +1,4 @@
+import {dikeCangas,cangasHead} from './cangas.ts'
 import {domaio} from './domaio.ts'
 import {quayStone,stationSign,streetFoliage} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
@@ -247,13 +248,23 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       if(!rock)continue
       // The outer apron slopes away into the water, with a darker wet foot.
       arm.solid(0,side*4.65,span,4.4)
+      arm.put(0x393c37,0,.86,side*4.05,span,2.54,1.87)
+      arm.put(0x282e29,0,.12,side*5.14,span,1.42,1.27)
+      // Drainage gaps, coping and a third rail. Wet armour is darker
+      // towards the toe. Use the existing rock instances and random stream.
+      arm.put(0xb9b9af,0,top+.17,side*3.01,span,.31,.54)
+      arm.put(white,0,top+.43,z,span,.075,.075)
+      for(let x=6-span/2;x<span/2;x+=9){
+        arm.put(0x434542,x,top+.17,side*3.284,.063,.31,.02)
+      }
       for(let i=0;i<3;i++)for(let x=-span/2;x<span/2;x+=1.96){
-        const size=2.2+rnd()*1.25
-        const q=arm.at(x+rnd()*.66,side*(3.1+i*1.23+rnd()*.46))
-        pose.position.set(q.x,2.04-i*1.09+rnd()*.52,q.z)
+        const size=2.36+rnd()*1.19
+        const q=arm.at(x+rnd()*.66,side*(3.4+i*1.09+rnd()*.37))
+        pose.position.set(q.x,2.04-i*1.07+rnd()*.63,q.z)
         pose.rotation.set(rnd(),rnd()*3,rnd())
         pose.scale.set(size,1.75+rnd(),size*.82)
-        add('rock',i===2?pick([0x353d38,0x484942,0x3d403a]):pick([0x81786c,0x6b625c,0x928877,0x5d5c57]))
+        add('rock',i===2?pick([0x232820,0x333330,0x393c34]):i===1?
+          pick([0x43463f,0x333431,0x656056,0x44403a]):pick([0x655e55,0x5b554f,0x857a6c,0x454542]))
       }
     }
     for(let x=12-span/2;x<span/2;x+=46){
@@ -591,11 +602,25 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   // Cangas. PNOA crop of the Work JPEG, checked against the terrain.
   // The entrance is north of the eastern head, not south of the marina.
   seed=41219
-  breakwater(-4773,-1620,-4474,-1600,true)
-  breakwater(-4474,-1600,-4318,-1811,true)
-  const beacon=area(-4318,-1811,0)
+  for(const {a,b} of dikeCangas)breakwater(a.x,a.z,b.x,b.z,true)
+  // Broader platform inside the bend, on top of the retained dry patch.
+  const elbow=area(-4484,-1627,Math.atan2(211,156))
+  elbow.quay(0,0,51,36,3.91)
+  elbow.solid(-25,0,2,36)
+  elbow.put(0xe3ded2,0,4.27,-17.1,50,.44,.5)
+  for(let x=-21;x<24;x+=6)elbow.put(steel,x,4.48,-15,.57,.72,.62)
+  const beacon=area(cangasHead.x,cangasHead.z,0)
   beacon.put(white,0,5.47,0,2.12,4.04,2.12)
   beacon.put(0x446a59,0,7.85,0,2.28,1.08,2.28)
+  // The head is a visual aid only. No real light characteristic is assigned.
+  beacon.put(0xc9c5b8,0,3.49,0,4.42,.37,4.42)
+  beacon.put(steel,0,8.51,0,2.92,.23,2.92)
+  beacon.put(0xb8dfb5,0,8.87,0,.61,.58,.61)
+  for(const s of [-1,1]){
+    beacon.put(white,1.34*s,9.29,0,.08,.08,2.77)
+    beacon.put(white,0,9.29,s*1.34,2.77,.08,.08)
+    for(const t of [-1,1])beacon.put(white,s*1.34,8.98,t*1.34,.081,.75,.081)
+  }
   const terminal=area(-4596,-1808,Math.PI)
   terminal.quay(0,0,235,29,3.3)
   terminal.put(white,52,5.92,0,55,4.92,19)

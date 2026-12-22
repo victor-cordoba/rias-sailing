@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.7.2 · Escollera de Cangas
+
+- Se corrige el borde de la malla que ocultaba el dique de Cangas. Los dos tramos comparten los ejes con las referencias de los prismáticos y la defensa física.
+- Prismáticos hacia el morro y más espacio para ver la línea de agua en móviles apaisados.
+- Segunda escala de detalle óptico para el agua y ajuste del color en Rodas.
+
 ## 0.7.1 · Mar de viento y paños
 
 - El mar corto cambia de dirección gradualmente al rolar el viento. Cuatro componentes activas de oleaje trocoidal y reducción de crestas que la malla lejana no puede resolver.
