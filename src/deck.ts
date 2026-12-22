@@ -12,6 +12,20 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
   const up=new T.Vector3(0,1,0),tint=new T.Color()
   const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,12)
   const round=new T.CylinderGeometry(1,1,1,32)
+  const fittings=new Map<string,T.LatheGeometry>()
+  // A real turned shoulder catches a moving highlight at grazing views.
+  // Keep the extra profile on the winch drums, sheaves and steel rings.
+  function shoulder(r:number,length:number){
+    const key=r+'-'+length.toFixed(6)
+    const cached=fittings.get(key)
+    if(cached)return cached
+    const h=length/2,b=Math.min(.0025,.075*r,.23*length)
+    const profile=[[0,-h],[r-1.3*b,-h],[r-b,-h],[r-.293*b,-h+.293*b],[r,-h+b],
+      [r,h-b],[r-.293*b,h-.293*b],[r-b,h],[r-1.3*b,h],[0,h]]
+    const part=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),32)
+    fittings.set(key,part)
+    return part
+  }
   const wire=new T.CylinderGeometry(1,1,1,6,1,true)
   function add(shape:T.BufferGeometry,color:number){
     pose.updateMatrix()
@@ -41,7 +55,10 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     const length=dir.length()
     pose.scale.set(r,length,r)
     pose.quaternion.setFromUnitVectors(up,dir.normalize())
-    add(r<.009?wire:r>=.024&&r<=.135&&length<.29?round:tube,color)
+    if(metalness>=.24&&r>=.025&&r<=.135&&length<.29&&length>.002){
+      pose.scale.setScalar(1)
+      add(shoulder(r,length),color)
+    }else add(r<.009?wire:r>=.024&&r<=.135&&length<.29?round:tube,color)
   }
   function disc(x:number,y:number,z:number,r:number,h:number,color:number){
     rod([x,y,z],[x,y+h,z],r,color)
@@ -74,6 +91,8 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     cube.dispose()
     tube.dispose()
     round.dispose()
+    for(const part of fittings.values())part.dispose()
+    fittings.clear()
     wire.dispose()
   }
   return {box,rod,disc,loft,finish}

@@ -153,7 +153,7 @@ export function harbourTraffic(scene:T.Scene,circuit:Circuit,obstacles:Contact[]
         discs[i].vz=vz
       }
       if(!visual)continue
-      wash?.update(t,chop,surface)
+      wash?.update(time,chop,surface,lag)
       const l=arm*1.25
       const bow=surface(a.x+l*b.x,a.z+l*b.z,time,chop)
       const stern=surface(a.x-l*b.x,a.z-l*b.z,time,chop)

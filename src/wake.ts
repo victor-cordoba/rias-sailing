@@ -1,3 +1,5 @@
+import {contactStrip,waterline} from './sections.ts'
+import {shoulder} from './bow-wave.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {foamTexture} from './spindrift.ts'
 import * as T from 'three/webgpu'
@@ -25,18 +27,27 @@ export function makeWake(scene:T.Scene){
   const bowIndices=faces.length
   for(let i=0;i<count-1;i++)for(const j of [0,2,4])strip(bow+i*6+j,6)
   geometry.setIndex(faces)
+  const map=foamTexture()
   const ribbon=new T.Mesh(geometry,new T.MeshBasicMaterial({
-    map:foamTexture(),transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false
+    map,transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true
   }))
   ribbon.frustumCulled=false
   scene.add(ribbon)
+  const spray=shoulder(ribbon,map)
+  const widths=new Float32Array((cuts+1)*2)
+  function contact(q:number,side:number){
+    const t=(.024+.54*q)*cuts/.77,i=Math.floor(t)
+    const k=2*i+(side>0?1:0)
+    return widths[k]+(t-i)*(widths[k+2]-widths[k])
+  }
+  let sections=contactStrip('j80',cuts)
   let hull:BoatId|undefined
   let last=-1,lastLevel=0
-  return (s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,level=0)=>{
+  return (s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,level=0,boat?:T.Object3D)=>{
     const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
     const profile=fleet[s.boat],stern=2.15*(profile.length/8),beam=profile.beam/2.51
     const x=s.x-stern*dx,z=s.z-stern*dz
-    if(hull!==s.boat){trail.length=0;hull=s.boat}
+    if(hull!==s.boat){trail.length=0;hull=s.boat;sections=contactStrip(s.boat,cuts)}
     if(last>s.time||(trail.length&&Math.hypot(x-trail[0].x,z-trail[0].z)>8))trail.length=0
     if(last===s.time&&lastLevel===level&&trail.length)return
     lastLevel=level
@@ -46,23 +57,35 @@ export function makeWake(scene:T.Scene){
       if(trail.length>count)trail.pop()
     }
     geometry.setDrawRange(0,bowIndices+Math.max(0,trail.length-1)*18)
-    // Attached bow wash. Approximate waterline sections in hull space,
-    // with more foam on the immersed shoulder. Height comes from the mesh.
+    // Sample the animated mesh at the shoulders. Transform each water
+    // height to the heeled and pitching hull, then intersect its bilge.
+    const pitch=Math.sin(boat?.rotation.x??0)
+    const y=boat?.position.y??level
+    const water=(u:number,v:number)=>surface(u-cx,v-cz)??level
+    let breaking=0
     const speed=T.MathUtils.clamp(s.speed/3.6,0,1),lean=Math.sin(s.heel*rad)
     for(let i=0;i<=cuts;i++){
-      const t=i/cuts,along=profile.length*(.485-.77*t)
-      const shape=1-Math.max(0,1-1.34*t)**(s.boat==='oceanis'?2.25:1.73)
-      const width=beam*(.035+shape),strength=speed**1.5*Math.min(1,t*8)*(1-t)
+      const t=i/cuts,section=sections[i],along=-section.z
+      const strength=speed**1.35*Math.min(1,t*8)*(1-t*.89)
       for(let j=0;j<4;j++){
         const side=j<2?-1:1,flow=t*3.3-s.time*1.14+side*.24
+        const k0=2*i+(j<2?0:1)
+        if(j%2===0){
+          const u=s.x+along*dx-side*section.width*dz,v=s.z+along*dz+side*section.width*dx
+          const h=water(u,v)-y-along*pitch
+          widths[k0]=waterline(section,h,side*lean)
+          if(i===3)breaking+=T.MathUtils.smoothstep(h/beam,-.21,.22)
+        }
+        const width=widths[k0]
         const froth=.11+(.09+.32*speed)*Math.sin(Math.PI*t)*(.9+.16*Math.sin(flow*9))
-        const offset=side*(width+(j%2?froth:-.13)*beam)
+        const offset=side*(width+(j%2?froth*beam:-Math.min(.13*beam,.76*width)))
         const u=s.x+along*dx-offset*dz,v=s.z+along*dz+offset*dx,k=i*4+j
-        pos.setXYZ(k,u,(surface(u-cx,v-cz)??level)+.022,v)
+        pos.setXYZ(k,u,water(u,v)+.022,v)
         uv.setXY(k,j%2,flow)
-        color.setXYZW(k,.83,.95,.97,strength*(.73+.46*side*lean))
+        color.setXYZW(k,.83,.95,.97,width===0?0:Math.min(1,strength*(.9+.59*side*lean)))
       }
     }
+    spray(s.x,s.z,dx,dz,s.time,s.speed,profile.length,lean,water,contact,.33+.66*breaking)
     for(let i=0;i<trail.length;i++){
       const p=trail[i],age=s.time-p.time
       const fade=Math.max(0,1-age/8)**2*p.power*Math.min(1,(trail.length-i-1)/6)

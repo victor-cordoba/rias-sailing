@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {shoulder} from './bow-wave.ts'
 import {foamTexture} from './spindrift.ts'
 import {batch} from './deck.ts'
 
@@ -161,22 +162,30 @@ export function propellerWash(scene:T.Scene,sample:Sample){
     indices.push(k,k+1,k+4,k+4,k+1,k+5)
   }
   trail.setIndex(indices)
+  const map=foamTexture()
   const wake=new T.Mesh(trail,new T.MeshBasicMaterial({
-    map:foamTexture(),transparent:true,vertexColors:true,depthWrite:false,side:T.DoubleSide
+    map,transparent:true,vertexColors:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true
   }))
   wake.name='Estela · Vigo–Cangas'
   wake.frustumCulled=false
   wake.visible=false
   scene.add(wake)
+  const bow=shoulder(wake,map,true)
+  // Centres of the demi-hulls are 2.66 m off the centre line. The wet
+  // beam broadens rapidly aft of the stem and opens into a diverging wave.
+  const shoulderWidth=(q:number)=>2.66+.58+.78*(1-Math.exp(-q*19))+.84*q
   const centre=new T.Vector3(),forward=new T.Vector3(),previous=new T.Vector3()
-  function update(time:number,chop:number,surface:Water){
+  function update(time:number,chop:number,surface:Water,lag=0){
     // The texture fades at both edges. Keep the bow out of the strip.
     for(let i=0;i<=last;i++){
-      const t=time-i*.18
+      const t=time+lag-i*.18
       sample(t,centre)
       sample(t+.5,forward).sub(sample(t-.5,previous))
       const wash=Math.min(1,.12*forward.length())
+      const speed=forward.length()
       forward.normalize()
+      if(i===0)bow(centre.x,centre.z,forward.x,forward.z,time,speed,26,0,
+        (x,z)=>surface(x,z,time,chop),shoulderWidth)
       const tailX=centre.x-forward.x*11.35,tailZ=centre.z-forward.z*11.35
       const age=i/last,power=(1-age)**1.62*(.48+.52*wash)
       for(let j=0;j<4;j++){

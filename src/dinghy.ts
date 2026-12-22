@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {cord} from './ropework.ts'
+import {dinghyFrame} from './sections.ts'
 import {batch} from './deck.ts'
 
 type Point = [number,number,number]
@@ -16,12 +17,7 @@ function shell(){
   const sections=[...Array.from({length:97},(_,i)=>end*(i/48-1)),
     .199,.205,.22,.24,.262,.29,1.445,1.47,1.49,1.508,1.52,1.535].sort((a,b)=>a-b)
   function section(z:number){
-    const t=(z+end)/(end*2),q=2*t-1
-    const fore=Math.max(0,-q),aft=Math.max(0,q)
-    const w=.685-(q<.08?.672*((.08-q)/1.08)**1.68:.245*((q-.08)/.92)**1.87)
-    const edge=.175+.164*fore**2.15+.018*aft**2
-    const bottom=-.116+.17*fore**3.1+.128*aft**2.4
-    const crown=.032+.035*fore
+    const {w,edge,bottom,crown}=dinghyFrame(z)
     const deck=(r:number)=>edge+crown*(1-r*r)
     const recess=T.MathUtils.smoothstep(z,.20,.265)*(1-T.MathUtils.smoothstep(z,1.46,1.53))
     const well=Math.min(.53*w,.285+.046*recess)

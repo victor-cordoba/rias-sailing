@@ -47,7 +47,18 @@ export function marineSky(){
     return Math.round((v<.0031308?12.92*v:1.055*v**(1/2.4)-.055)*255)
   })
   const gamma=(v:number)=>encode[Math.round(clamp(v)*4096)]
-  let prepared=false
+  // Cache the coverage, then sample the illuminated side of each bank
+  // along the projected sun vector. Both taps wrap at the meridian.
+  for(let j=0;j<h;j++){
+    const theta=arc*(1-(j+.5)/h),r=Math.sin(theta),y=Math.max(0,Math.cos(theta))
+    for(let i=0;i<w;i++){
+      const {low,high}=cloudBanks(east[i]*r,y,south[i]*r)
+      const k=2*(j*w+i)
+      cloud[k]=Math.round(255*low)
+      cloud[k+1]=Math.round(255*high)
+    }
+  }
+  const coverage=(x:number,y:number)=>cloud[2*((x+w)%w+w*Math.max(0,Math.min(h-1,y)))]/255
   function paint(horizon:T.Color,zenith:T.Color,sun:T.Vector3,glow:T.Color,
     cover:number,evening:boolean,mist:boolean){
     const shade=new T.Color(evening?0x544d70:mist?0x9da9b3:0x8196aa)
@@ -61,13 +72,9 @@ export function marineSky(){
       const bank=smooth((y-.004)/.062)
       air.copy(horizon).lerp(zenith,1-Math.exp(-y*(evening?6.5:4.5)))
       for(let i=0;i<w;i++){
-        const k=j*w+i,x=east[i]*r,z=south[i]*r
-        if(!prepared){
-          const {low,high}=cloudBanks(x,y,z)
-          cloud[k*2]=Math.round(255*low)
-          cloud[k*2+1]=Math.round(255*high)
-        }
-        const align=clamp(x*sun.x+y*sun.y+z*sun.z)
+        const k=j*w+i
+        const solarPlane=sun.x*east[i]+sun.z*south[i]
+        const align=clamp(r*solarPlane+y*sun.y)
         const a2=align*align,a4=a2*a2,a8=a4*a4,a16=a8*a8
         const halo=a16*a16
         const f=cloud[k*2]/255,shear=cloud[k*2+1]/255
@@ -77,15 +84,20 @@ export function marineSky(){
         tint.lerp(rim,high)
         const body=smooth((f-.645+cover*.32)*5.1)
         const fringe=smooth((f-.552+cover*.32)*5.6)
-        const brightness=mist?.32:evening?.14+.46*halo:.57+.26*y+.1*halo
+        const over=(sun.x*south[i]-sun.z*east[i])/Math.max(.17,r)
+        const up=r*sun.y-y*solarPlane
+        const edge=coverage(i+Math.round(over*3),j+Math.round(up*3))
+        const soft=coverage(i+Math.round(over*13),j+Math.round(up*13))
+        // Broad, diffuse response underneath and a brighter windward lip.
+        const contrast=Math.min(.28,Math.max(-.29,(f-edge)*1.57+(f-soft)*.71))
+        const brightness=mist?.32:(evening?.14+.46*halo:.49+.26*y+.1*halo)+contrast
         layer.copy(shade).lerp(rim,clamp(brightness+.28*(1-body)-.44*(f-.56)))
-        const strength=bank*(.42+.58*haze)*(.37*fringe+.59*body)
+        const strength=bank*(.47+.53*haze)*(.29*fringe+.7*body)
         tint.lerp(layer,strength)
         const t=k*4
         data[t]=gamma(tint.r);data[t+1]=gamma(tint.g);data[t+2]=gamma(tint.b);data[t+3]=255
       }
     }
-    prepared=true
     map.needsUpdate=true
   }
   return {dome,paint}

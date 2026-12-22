@@ -1,4 +1,23 @@
 import * as T from 'three/webgpu'
+import {dot,normalView,positionViewDirection,positionWorld,reflectVector,smoothstep,uniform} from 'three/tsl'
+
+// Oblique glass catches more skylight than a straight-on view into the
+// building. Divide the elevation in metres, so a single panel never grows
+// to the width of the terminal when several bays share an instance.
+export function windowLight(sky:T.Color){
+  const pane=new T.MeshStandardNodeMaterial({roughness:.18,metalness:.18})
+  const ray=reflectVector
+  const view=dot(normalView,positionViewDirection).abs().min(1)
+  const fresnel=view.oneMinus().pow(5).mul(.68).add(.082)
+  const axis=positionWorld.x.mul(.692).add(positionWorld.z.mul(.507))
+  const bay=axis.floor().mul(2.74).add(positionWorld.y.div(3.2).floor().mul(1.12))
+  const fold=bay.sin().mul(.019)
+  const ridge=ray.x.mul(7.1).add(ray.z.mul(4.7)).sin().mul(.036).add(.039)
+  const horizon=smoothstep(-.022,.026,ray.y.sub(ridge).add(fold))
+  const light=horizon.mul(.9).add(.21).mul(bay.cos().mul(.12).add(.96))
+  pane.emissiveNode=uniform(sky).mul(fresnel).mul(light)
+  return pane
+}
 
 // A single tile covers roughly 10 m of quay. Warm granite above, cooler
 // mineral runs below. The moving tide mark is independent of the masonry.
@@ -32,7 +51,7 @@ export function quayStone(){
   map.magFilter=T.LinearFilter
   map.anisotropy=2
   map.needsUpdate=true
-  return new T.MeshStandardMaterial({map,roughness:.94})
+  return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.061,roughness:.94})
 }
 
 // One extruded mesh so that curves stay continuous through the binoculars.

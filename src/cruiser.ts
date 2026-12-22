@@ -1,3 +1,4 @@
+import {cruiserFrame as frame} from './sections.ts'
 import * as T from 'three/webgpu'
 import {lines,cord,fairlead,sheetLead,winch} from './ropework.ts'
 import {batch} from './deck.ts'
@@ -9,14 +10,6 @@ type Section=[number,number,number][]
 const ivory=0xf2f0e9,glass=0x142d3a,steel=0xb6c5c9,alloy=0x69767e
 const caulk=0x49352a,teak=0xab7248,graphite=0x202c33,navy=0x203d50
 
-// A fine entry with a low chine widening into a broad, nearly upright stern.
-function frame(z:number){
-  const t=(z+4.98)/9.96
-  const beam=1.785-(t<.625?1.758*(1-t/.625)**2.25:.241*((t-.625)/.375)**2)
-  const deck=1.04+.217*(Math.max(0,-1.4-z)/3.58)**2
-  const bottom=-.51+.55*(Math.abs(z+.6)/(z<-.6?4.38:5.58))**2.4
-  return {beam,deck,bottom}
-}
 
 function surfaces(boat:T.Group){
   const xyz:number[]=[],rgb:number[]=[],indices:number[]=[],paint=new T.Color()
@@ -371,8 +364,8 @@ export function buildCruiser(boat:T.Group,tiller:T.Group,boom:T.Group){
     [-1.89,-.826,1.752,.188],[-1.978,-.775,1.664,.13],[-2,-.662,1.477,.018]])
   const running=lines(boat)
   joinery(deck,metal,running)
-  running.finish()
   standingRig(deck,metal,boom,running)
+  running.finish()
   deck.finish()
   metal.finish()
   tiller.position.set(0,0,0)

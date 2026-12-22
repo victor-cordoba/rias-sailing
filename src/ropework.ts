@@ -15,7 +15,7 @@ export function braid(){
     const a=i/n*8+j/n*6,b=i/n*8-j/n*6
     const strand=(Math.floor(a)+Math.floor(b))&1?a:b
     const f=strand-Math.floor(strand)
-    const sheen=.78+.2*Math.sin(f*Math.PI)+.02*Math.sin(f*8*Math.PI)
+    const sheen=.57+.39*Math.sin(f*Math.PI)+.034*Math.sin(f*8*Math.PI)
     const tracer=(Math.floor(strand)&3)===1
     data[p]=(tracer?158:255)*sheen
     data[p+1]=(tracer?179:252)*sheen
@@ -37,7 +37,7 @@ export function cord(color=0xffffff,repeats=3){
   const map=braid().clone()
   map.repeat.y=repeats
   map.needsUpdate=true
-  return new T.MeshStandardMaterial({color,map,roughness:.76})
+  return new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:.00036,roughness:.69})
 }
 
 // Parallel transport around a drum preserves the lay through successive
@@ -80,7 +80,7 @@ export function lines(group:T.Group){
       geometry.setAttribute(key,new T.Float32BufferAttribute(values,size))
     }
     geometry.setIndex(faces)
-    const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({map:braid(),vertexColors:true,roughness:.78}))
+    const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({map:braid(),bumpMap:braid(),bumpScale:.00036,vertexColors:true,roughness:.69}))
     mesh.name='Cabos de labor'
     group.add(mesh)
   }
@@ -126,32 +126,40 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   if(turns===4&&Math.abs(x)<1){
     // Fall into the halyard bag on the aft face of the coachroof.
     feed.push([x+.04*side,1.651,1.2],[x,1.561,1.203],[x,1.487,1.197])
-    rig.run(feed,color)
-    return
-  }
-  const deck=turns===3?.772:1.506
-  const centreX=side*(turns===3?.785:1.07)
-  const edge=turns===3?.55:3.036
-  if(turns===4&&Math.abs(x)>1){
-    feed.push([x+radius-side*.074,1.8,3.35],[side*1.228,1.789,3.38],[side*1.17,1.69,3.39])
-  }
-  const radiusX=turns===3?.067:.078
-  for(let i=0;i<=55;i++){
-    const a=i*Math.PI/12
-    feed.push([centreX+radiusX*Math.cos(a),deck+i*.00055,edge+.154+.143*Math.sin(a)])
+  }else{
+    const deck=turns===3?.772:1.506
+    const centreX=side*(turns===3?.785:1.07)
+    const edge=turns===3?.55:3.036
+    if(turns===4&&Math.abs(x)>1){
+      feed.push([x+radius-side*.074,1.8,3.35],[side*1.228,1.789,3.38],[side*1.17,1.69,3.39])
+    }
+    const radiusX=turns===3?.067:.078
+    for(let i=0;i<=55;i++){
+      const a=i*Math.PI/12
+      feed.push([centreX+radiusX*Math.cos(a),deck+i*.00055,edge+.154+.143*Math.sin(a)])
+    }
   }
   rig.run(feed,color)
   const lip=r+.018
   metal.disc(x,level-.025,z,lip,.009,black)
   metal.disc(x,level-.002,z,lip,.009,alloy)
   metal.disc(x,level+.007,z,r-.014,.009,steel)
-  metal.disc(x,level+.016,z,.018,.002,black)
+  // Crown, socket and the small steel balls of the bearing race.
+  metal.disc(x,level+.016,z,.029,.0015,alloy)
+  metal.disc(x,level+.0175,z,.022,.001,steel)
+  metal.disc(x,level+.0185,z,.018,.001,black)
+  metal.disc(x,y+.0005,z,r+.005,.003,steel)
+  for(let i=0;i<18;i++){
+    const a=i*full/18
+    const u=x+(r+.003)*Math.cos(a),v=z+(r+.003)*Math.sin(a)
+    metal.rod([u,level-.017,v],[u,level-.002,v],.0027,alloy)
+  }
   metal.rod([x-lip,y+.012,z],[x-lip,level+.017,z],.008,alloy)
   metal.rod([x-lip,level+.017,z],[x-.037,level+.017,z+.008],.009,steel)
   for(let i=0;i<8;i++){
     const a=i*full/8
     metal.disc(x+.034*Math.cos(a),level+.016,z+.034*Math.sin(a),.0028,.0013,alloy)
-    metal.box(x+.018*Math.cos(a),level+.017,z+.018*Math.sin(a),.005,.002,.005,steel)
+    metal.box(x+.018*Math.cos(a),level+.0195,z+.018*Math.sin(a),.005,.002,.005,steel)
   }
   for(let i=0;i<24;i++){
     const a=i*full/24,u=x+lip*Math.cos(a),v=z+lip*Math.sin(a)

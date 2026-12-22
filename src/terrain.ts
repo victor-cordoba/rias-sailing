@@ -1,8 +1,10 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
+import {reliefShade} from './relief'
+import {beachWeights} from './sand-profile'
 import {ridgeScreen} from './ridge'
 import type {Photo} from './chart-view'
-import {attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
+import {dFdx,dFdy,normalView,positionView,cross,dot,sign,abs,max,normalize,attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
 import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
@@ -34,9 +36,23 @@ function localUV(g:T.BufferGeometry,west:number,north:number){
 
 const waterDatum=()=>uniform(0)
 
+// One north-up texture shared between the parent mesh and the 8 m
+// inserts. Local metres survive late swaps of the photographic atlas.
+function slopeLight(base:Grid){
+  const {width,rows,x0,z0,step}=base
+  const field=new T.DataTexture(reliefShade(base),width,rows,T.RedFormat)
+  field.magFilter=field.minFilter=T.LinearFilter
+  field.unpackAlignment=1
+  field.needsUpdate=true
+  const x=positionLocal.x.sub(x0).div(step).add(.5).div(width)
+  const z=positionLocal.z.sub(z0).div(step).add(.5).div(rows)
+  const shade=texture(field,vec2(x,z)).r
+  return mix(1,shade,smoothstep(520,1380,positionView.length()))
+}
+
 // The replacement grid keeps the exact same atlas UVs as the parent.
 // Most of the harbour is open water, so only index triangles with land.
-function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<typeof waterDatum>){
+function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:ReturnType<typeof slopeLight>){
   const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
   const triangles:number[]=[]
   function face(a:number,b:number,c:number){
@@ -61,6 +77,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
   // white fringe from coarse coastal pixels. Preserve the atlas elsewhere.
   const lake=p.x0===-15872
   const surface=new T.MeshStandardNodeMaterial({map:material.map,roughness:1})
+  surface.colorNode=materialColor.rgb.mul(gain)
   // Smoothly bound the added rock texture to the Atlantic face, keeping
   // the original colour and mapping at the edges and in the lagoon.
   const land=(x:number,z:number)=>Math.max(0,p.sample(x,z))
@@ -151,17 +168,26 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
         // selected waterline even while the camera and clock are paused.
         const dry=smoothstep(.25,1.85,positionLocal.y.sub(datum).add(joints.r.mul(.55)))
         const wet=weight.mul(dry.oneMinus())
-        surface.colorNode=materialColor.rgb.mul(mix(vec3(1),joints.mul(relief.mul(2.65).add(.045)),weight))
+        const granite=materialColor.rgb.mul(mix(vec3(1),joints.mul(relief.mul(2.65).add(.045)),weight))
           .mul(wet.mul(.48).oneMinus())
-        surface.roughnessNode=wet.mul(.58).oneMinus()
+        g.setAttribute('sandWeight',new T.BufferAttribute(beachWeights(p),1))
+        const sand=attribute('sandWeight','float')
+        const grain=texture(stoneMap(),texcoord(1).mul(3.2)).r.sub(.8)
+        const moisture=smoothstep(.08,1.17,positionLocal.y.sub(datum).add(grain.mul(.24))).oneMinus()
+        const ivory=mix(vec3(.87,.83,.77),vec3(.39,.405,.395),moisture).mul(grain.mul(.23).add(1))
+        surface.colorNode=mix(granite,ivory,sand).mul(gain)
+        surface.roughnessNode=mix(wet.mul(.58).oneMinus(),moisture.mul(-.49).add(.91),sand)
+        // Surface gradient of the two *same* projected fracture fields
+        // used for the albedo. No stretching along the orthophoto UVs.
+        const h=relief.mul(.47).add(joints.r.mul(.105))
+        const a=dFdx(positionView),b=dFdy(positionView)
+        const r=cross(b,normalView),s=cross(normalView,a),det=dot(a,r)
+        const grad=r.mul(dFdx(h)).add(s.mul(dFdy(h))).mul(sign(det)).div(max(abs(det),1e-7))
+        const fade=smoothstep(750,1450,positionView.length()).oneMinus()
+        const scale=weight.mul(fade).div(dot(grad,grad).add(1).sqrt())
+        surface.normalNode=normalize(normalView.sub(grad.mul(scale)))
+        surface.aoNode=mix(1,joints.r.mul(.41).add(.67),weight)
       }
-      const grain=stoneMap().clone()
-      grain.channel=1
-      grain.needsUpdate=true
-      surface.aoMap=grain
-      surface.aoMapIntensity=.72
-      surface.bumpMap=grain
-      surface.bumpScale=.38
     }
   }
   // On tile 4-3 the white roof pixels also fall on the exposed incline
@@ -200,7 +226,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
     const grit=texture(stoneMap(),vec2(u.div(17),v.div(12))).r.sub(.8)
     const rise=positionLocal.y.sub(datum).add(grit.mul(.54))
     const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
-    surface.colorNode=materialColor.rgb.mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
+    surface.colorNode=materialColor.rgb.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
     surface.roughnessNode=wet.mul(.48).oneMinus()
   }
   const mesh=new T.Mesh(g,surface)
@@ -234,7 +260,13 @@ export async function loadTerrain(scene:T.Scene) {
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
   const photos:Photo[]=[{...bounds,image:atlas.image as HTMLImageElement}]
-  const material=new T.MeshStandardMaterial({map:atlas,roughness:1})
+  const gain=slopeLight(base)
+  function ground(map:T.Texture){
+    const m=new T.MeshStandardNodeMaterial({map,roughness:1})
+    m.colorNode=materialColor.rgb.mul(gain)
+    return m
+  }
+  const material=ground(atlas)
   const tiles:Array<{cx:number,cz:number,update:(distance:number)=>void}>=[]
   let loaded=0
   const levels=new Map<string,number>()
@@ -299,7 +331,7 @@ export async function loadTerrain(scene:T.Scene) {
     // Each LOD owns a stable index buffer. Switching the index of a mesh
     // already rendered by the WebGL fallback could leave its old draw range
     // cached until the next material / lighting change.
-    const groups=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>>()
+    const groups=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardNodeMaterial>>()
     let level=0,requested=false
     function update(distance:number){
       const d=distance<4600?1:distance<9200||isles?2:4
@@ -316,7 +348,7 @@ export async function loadTerrain(scene:T.Scene) {
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&patch&&!fine){
-          fine=harbourSurface(patch,tileMaterial,datum)
+          fine=harbourSurface(patch,tileMaterial,datum,gain)
           if(tileMaterial!==material)localUV(fine.geometry,x0+col*step,z0+row*step)
           scene.add(fine)
         }
@@ -331,7 +363,7 @@ export async function loadTerrain(scene:T.Scene) {
         map.anisotropy=4
         // The three LODs share this UV attribute.
         localUV(g,x0+col*step,z0+row*step)
-        tileMaterial=new T.MeshStandardMaterial({map,roughness:1})
+        tileMaterial=ground(map)
         for(const mesh of groups.values())mesh.material=tileMaterial
         if(fine){
           localUV(fine.geometry,x0+col*step,z0+row*step)

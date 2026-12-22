@@ -2,6 +2,7 @@ import {sanMartino,place} from './san-martino'
 import {inland} from './tide'
 import {nosaSenora} from './nosa'
 import {rodasEdge,swimBuoys} from './rodas'
+import {foamTexture} from './spindrift'
 import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
 
@@ -25,26 +26,12 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
   const buoyMatrix=new T.Matrix4()
   floats.frustumCulled=false
   island.add(floats)
-  const sand:number[]=[],tones:number[]=[],faces:number[]=[]
   const foam:number[]=[],alpha:number[]=[],sheets:number[]=[]
   const edges:number[]=[]
-  const dry=new T.Color(0xe7d8b4),damp=new T.Color(0x98876c)
   for(let i=0;i<=200;i++){
     const z=2010+i*4,x=rodasEdge(height,z)
     const taper=T.MathUtils.smoothstep(Math.min(i,200-i),0,16)
     edges.push(x)
-    // Fade into the high beach, keeping the two headlands visible.
-    for(let j=0;j<=16;j++){
-      const u=x-3.2*j,y=height(u,z)
-      const opacity=taper*(1-T.MathUtils.smoothstep(y,3,6))*
-        (1-T.MathUtils.smoothstep(j,10,16))
-      const color=damp.clone().lerp(dry,T.MathUtils.smoothstep(y,.04,.92))
-      color.multiplyScalar(.93+random()*.1)
-      tones.push(color.r,color.g,color.b,opacity)
-      sand.push(u,y+.052,z)
-      const k=i*17+j
-      if(i&&j)faces.push(k-18,k-17,k-1,k-1,k-17,k)
-    }
     for(let j=0;j<3;j++){
       foam.push(x,0,z)
       alpha.push(.87,.94,.93,j===1?.66*taper:0)
@@ -52,35 +39,26 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       if(i&&j)sheets.push(k-4,k-3,k-1,k-1,k-3,k)
     }
   }
-  const wetSand:((level:number)=>void)[]=[]
-  function strip(points:number[],colors:number[],indices:number[],lit:boolean){
+  const foamMap=foamTexture()
+  function strip(points:number[],colors:number[],indices:number[],width:number){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(points,3))
     g.setAttribute('color',new T.Float32BufferAttribute(colors,4))
-    if(lit){
-      const tint=g.getAttribute('color')
-      wetSand.push(level=>{
-        for(let i=0;i<tint.count;i++){
-          const rise=points[i*3+1]-level
-          const wet=level===0?0:1-T.MathUtils.smoothstep(rise,.12,1.12)
-          tint.setXYZ(i,colors[i*4]*(1-.47*wet),colors[i*4+1]*(1-.48*wet),colors[i*4+2]*(1-.5*wet))
-        }
-        tint.needsUpdate=true
-      })
-    }
     g.setIndex(indices)
-    g.computeVertexNormals()
-    const parameters={vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}
-    const material=lit?new T.MeshStandardMaterial({...parameters,roughness:.97}):
-      new T.MeshBasicMaterial(parameters)
+    const uv=new Float32Array(points.length/3*2)
+    for(let k=0;k<uv.length/2;k++){
+      uv[2*k]=(k%width)/(width-1)
+      uv[2*k+1]=Math.floor(k/width)*.173
+    }
+    g.setAttribute('uv',new T.BufferAttribute(uv,2))
+    const material=new T.MeshBasicMaterial({map:foamMap,vertexColors:true,
+      transparent:true,depthWrite:false,side:T.DoubleSide})
     const mesh=new T.Mesh(g,material)
     island.add(mesh)
     return g.getAttribute('position')
   }
-  strip(sand,tones,faces,true)
-  const wash=strip(foam,alpha,sheets,false)
+  const wash=strip(foam,alpha,sheets,3)
   const south=sanMartino(height)
-  const beach:number[]=[],sandTint:number[]=[],triangles:number[]=[]
   const swash:number[]=[],mist:number[]=[],ripples:number[]=[]
   for(let i=0;i<south.edges.length;i++){
     const t=i*4-200
@@ -92,35 +70,13 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       const n=i*3+j
       if(i&&j)ripples.push(n-4,n-3,n-1,n-1,n-3,n)
     }
-    for(let j=0;j<=10;j++){
-      const {x,z}=place(t,south.edges[i]-j*3.2),y=height(x,z)
-      const opacity=fade*(1-T.MathUtils.smoothstep(y,2.2,5))*(1-T.MathUtils.smoothstep(j,6,10))
-      const shade=damp.clone().lerp(dry,T.MathUtils.smoothstep(y,.08,1.05))
-      shade.multiplyScalar(.89+.14*random())
-      beach.push(x,y+.055,z)
-      sandTint.push(shade.r,shade.g,shade.b,opacity)
-      const n=i*11+j
-      if(i&&j)triangles.push(n-12,n-11,n-1,n-1,n-11,n)
-    }
   }
-  strip(beach,sandTint,triangles,true)
-  const southWash=strip(swash,mist,ripples,false)
+  const southWash=strip(swash,mist,ripples,3)
 
   // The cove runs east-west. Its two rocky shoulders stop the wash.
   const cove=nosaSenora(height)
-  const strand:number[]=[],grain:number[]=[],beds:number[]=[]
   const lace:number[]=[],spray:number[]=[],arcs:number[]=[]
   for(const [i,{x,z,fade}] of cove.line.entries()){
-    for(let j=0;j<=11;j++){
-      const v=z-j*2,y=height(x,v)
-      const opacity=fade*(1-T.MathUtils.smoothstep(y,2,5))*(1-T.MathUtils.smoothstep(j,7,11))
-      const shade=damp.clone().lerp(dry,T.MathUtils.smoothstep(y,.04,1.24))
-      shade.multiplyScalar(.92+.13*random())
-      grain.push(shade.r,shade.g,shade.b,opacity)
-      strand.push(x,y+.06,v)
-      const k=i*12+j
-      if(i&&j)beds.push(k-13,k-12,k-1,k-1,k-12,k)
-    }
     for(let j=0;j<4;j++){
       lace.push(x,0,z)
       spray.push(.82,.98,.99,fade*[0,.71,.31,0][j]*(.6+random()*.4))
@@ -128,15 +84,13 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       if(i&&j)arcs.push(k-5,k-4,k-1,k-1,k-4,k)
     }
   }
-  strip(strand,grain,beds,true)
-  const coveFoam=strip(lace,spray,arcs,false)
+  const coveFoam=strip(lace,spray,arcs,4)
 
   // Re-evaluate cross-shore distances on level changes only. The beach
   // mesh stays fixed as the water advances over the lower part of the sand.
   let lastLevel=0
   const live=edges.slice(),martinoEdges=south.edges.slice(),cala=cove.line.map(p=>p.z)
   function setShore(level:number){
-    for(const recolor of wetSand)recolor(level)
     for(let i=0;i<edges.length;i++){
       live[i]=edges[i]-inland(height,edges[i],2010+i*4,-1,0,level,47)
     }
@@ -153,6 +107,7 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     island.visible=distance<4700
     if(!island.visible)return
     if(lastLevel!==level)setShore(level)
+    foamMap.offset.y=time*.13
     // Soft floats follow the same triangle as the wake and the school
     // buoy at any tide level. Keep their centres tied to chart coordinates.
     floats.visible=distance<1800

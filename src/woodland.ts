@@ -72,6 +72,14 @@ function foliage(low=false){
     ink.fillStyle='#fff'
     ink.fill()
   }
+  // Darker understory, without filling holes between the branches.
+  const shade=ink.createLinearGradient(0,0,0,256)
+  shade.addColorStop(0,'rgba(13,23,20,0)')
+  shade.addColorStop(.52,'rgba(13,23,20,.035)')
+  shade.addColorStop(1,'rgba(13,23,20,.4)')
+  ink.globalCompositeOperation='source-atop'
+  ink.fillStyle=shade
+  ink.fillRect(0,0,256,256)
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshStandardMaterial({map,alphaTest:.35,roughness:1})
@@ -103,7 +111,8 @@ function foliage(low=false){
     const u=Math.cos(a*Math.PI/2),v=Math.sin(a*Math.PI/2)
     for(const [x,y] of [[-.5,0],[.5,0],[-.5,1],[.5,1]]){
       points.push(x*u,y,x*v)
-      normals.push(-.6*v,.8,.6*u)
+      const normal=new T.Vector3(.83*x*u-.66*v,.23+.72*y,.83*x*v+.66*u).normalize()
+      normals.push(normal.x,normal.y,normal.z)
       uv.push(x+.5,y)
     }
     const k=a*4

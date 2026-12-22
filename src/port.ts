@@ -1,10 +1,11 @@
 import {outcrop,stoneMap} from './granite.ts'
+import {feederHull,freightPanels} from './coaster.ts'
 import {fleetGeometry} from './hull.ts'
 import {noise} from './noise.ts'
 import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {domaio} from './domaio.ts'
-import {quayStone,stationSign,streetFoliage} from './quay-detail.ts'
+import {quayStone,stationSign,streetFoliage,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
 import {front} from './waterfront.ts'
 import {berths,sternDistance} from './marina.ts'
@@ -20,7 +21,7 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
+type Kind = 'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -65,7 +66,7 @@ function windows(rows:number,glazed=false){
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=2
-  return new T.MeshStandardMaterial({map,roughness:.83})
+  return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:glazed?.016:.03,roughness:glazed?.53:.76})
 }
 
 // Three crossed leaf clusters give the Monte do Castro and the banks of
@@ -91,7 +92,7 @@ function groveCrown(){
   return g
 }
 
-export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
+export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=new T.Color(0x79a9c8)){
   const skyline:Skyline[]=[]
   const port=new T.Group()
   port.name='Ría de Vigo · recreación portuaria aproximada'
@@ -113,13 +114,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   for(const i of [2,3])for(let j=0;j<4;j++)uv.setXY(4*i+j,.01,.01)
   const hull=fleetGeometry()
   const boulder=outcrop()
-  const geometries={rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
+  const panels=freightPanels()
+  const geometries={balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
-  const materials={crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
-  const batches: Record<Kind,Instance[]>={crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
+  const batches: Record<Kind,Instance[]>={balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -131,12 +133,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
     function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box'){
       const q=at(x,z)
-      if((kind==='facade'||kind==='gallery'||kind==='house'||kind==='box')&&h>=3&&w>=6&&d>=5){
-        skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53})
+      if((kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box')&&h>=3&&w>=6&&d>=5){
+        skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53,color})
       }
       pose.position.set(q.x,y,q.z)
       pose.rotation.set(0,kind==='tree'?a+Math.PI*noise(q.x/7,q.z/7):a,0)
-      pose.scale.set(w,h,d)
+      if(kind==='cargo'&&w<d){
+        pose.rotation.y+=Math.PI/2
+        pose.scale.set(d,h,w)
+      }else pose.scale.set(w,h,d)
       add(kind,color,floating)
     }
     function beam(col:number,b:Point,e:Point,width:number){
@@ -220,7 +225,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
         boat.solid(0,0,3,size)
         boat.put(pick([white,white,0xdde5e5,0xc8d1cd,0x254862]),0,.35,0,3.3,1.38,size,'hull')
         boat.put(white,0,1.06,-.35,2,.48,size*.48)
-        boat.put(glass,0,1.29,-.3,2.04,.2,size*.35)
+        boat.put(0x23424a,0,1.29,-.3,2.04,.2,size*.35,'pane')
         boat.put(white,0,1.46,-.3,2.15,.16,size*.38)
         if(rnd()>.23){
           const cover=pick([0x22506a,0x2e4552,0xa89580])
@@ -252,7 +257,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       boat.put(tone%7===0?0x1b3947:0xe8e8df,0,.32,0,3.3,1.38,size,'hull')
       boat.put(0xc8b798,0,.857,size*.31,2.27,.055,size*.31)
       boat.put(white,0,1.09,-.23,2.11,.51,size*.44)
-      boat.put(0x354850,0,1.27,-.17,2.16,.23,size*.35)
+      boat.put(0x253746,0,1.27,-.17,2.16,.23,size*.35,'pane')
       boat.put(white,0,1.44,-.23,2.19,.12,size*.44)
       rigMoored(boat,size,tone)
     }
@@ -353,7 +358,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const axis=-23
   station(granite,axis,10.8,39,124,12.94,29)
   station(shadow,axis,7.05,24.36,121,4.35,.36)
-  station(glass,axis,13.12,24.31,121,5.36,.45)
+  station(0x284049,axis,13.12,24.31,121,5.36,.45,'pane')
+  for(const y of [6.6,8.23,11.9,14.42])station(0x796f60,axis,y,23.96,119,.11,.23)
   for(let i=-10;i<=10;i++){
     const x=axis+5.5*i
     station(trim,x,10.73,23.56,.88,12.83,1.95)
@@ -368,8 +374,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     station(granite,end,11.64,38,13,14.68,33)
     station(trim,end,19.08,38,14.4,.54,34.25)
     for(let n=0;n<4;n++){
-      station(shadow,end-4.5+3*n,13.45,21.37,1.94,6,.35)
-      for(let k=0;k<2;k++)station(glass,end+side*6.51,7.17+k*6,26+7.81*n,.32,3.71,4.31)
+      station(0x263b43,end-4.5+3*n,13.45,21.37,1.94,6,.35,'pane')
+      station(steel,end-4.5+3*n,13.45,21.11,2.05,.19,.26)
+      for(let k=0;k<2;k++){
+        const y=7.17+k*6,z=26+7.81*n
+        station(0x243840,end+side*6.51,y,z,.32,3.71,4.31,'pane')
+        station(0x897f6f,end+side*6.68,y+1.1,z,.15,.11,4.41)
+        station(trim,end+side*6.73,y-1.92,z,.51,.21,4.62)
+        for(const d of [-.72,.72])station(0x877f74,end+side*6.7,y,z+d,.119,3.8,.091)
+      }
     }
   }
   station(granite,axis,12.51,36,25.9,16.44,37)
@@ -410,9 +423,19 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   // A Laxe. Repeated glazing mullions, roof pergola and elevated access.
   waterfront.quay(-31,197,169,42,4.14)
   station(0x948d7d,-31,11.04,197,154,13.47,41)
-  station(0x2c464f,-31,14.2,176.26,154,7.82,.98)
+  station(0x172f32,-31,13.23,176.26,154,9.54,.98,'pane')
   station(0x697476,-31,18.37,197,157,1.09,43)
-  for(let x=-105;x<=46;x+=4.5)station(0xbcc1ba,x,14.2,175.44,.34,8.58,1.11)
+  for(let x=-105;x<=46;x+=4.5){
+    station(0x424948,x,13.23,175.44,.23,9.71,1.11)
+    station(0x18262a,x+2.25,13.23,175.64,.113,9.55,.47)
+  }
+  for(const side of [-1,1]){
+    const end=-31+side*77.21
+    station(0x182e31,end,13.23,197,.43,9.54,41,'pane')
+    for(let j=0;j<=9;j++)station(0x2a3537,end+side*.39,13.23,176.6+4.44*j,.53,9.65,.29)
+    for(let i=0;i<5;i++)station(0x303639,end+side*.48,8.9+2.1*i,197,.35,.23,42)
+  }
+  station(0x293334,-31,9.06,175.42,155,.66,1.67)
   for(let i=0;i<15;i++)station(steel,-84+i*8,19.53,198,1.67,1.42,29)
   station(steel,axis,11.57,115,7.45,1.15,123)
   for(const side of [-1,1]){
@@ -428,7 +451,24 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
 
   // A Laxe's recessed glass, stepped rooftop and walkway towards the old town.
   for(let i=0;i<5;i++)station(0x2a3b41,-31,10.44+i*1.73,175.13,154,.22,.36)
-  station(0x304448,-58,20.8,191,31,5.1,21)
+  station(0x1f3839,-58,20.8,191,31,5.1,21,'pane')
+  station(0x354040,-58,23.56,191,31.82,.42,21.72)
+  // Roof sign on an open steel trestle, facing the inlet. The viewpoint
+  // looks along local +Z, so lettering advances towards negative X.
+  const lettering=(a:number,b:number,c:number,d:number)=>{
+    girder(0x242f35,[-49-a,24.21+b,182],[-49-c,24.21+d,182],.41)
+  }
+  for(const x of [0,6.73]){
+    lettering(x,0,x+1.15,3.05)
+    lettering(x+1.15,3.05,x+2.3,0)
+    lettering(x+.34,1.05,x+1.96,1.05)
+  }
+  lettering(4,3,4,0);lettering(4,0,6,0)
+  lettering(9.65,3,11.96,0);lettering(9.65,0,11.96,3)
+  lettering(12.92,0,12.92,3)
+  for(const y of [0,1.5,3])lettering(12.92,y,y===1.5?14.49:14.96,y)
+  station(steel,-56.5,23.98,182,16,.22,.45)
+  for(const x of [-49,-56,-64])girder(steel,[x,23.64,185],[x,24.18,182],.18)
   station(0x425f60,25,20.9,190,13,6.5,18)
   for(let i=0;i<9;i++)station(0x325355,19+i*1.5,23.9+i*.44,190,1.51,.8+i*.88,18.1)
   station(0x374f58,-72,13.7,252,6,1.22,72)
@@ -534,13 +574,18 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   for(let i=0;i<3;i++){
     const y=4.06+i*4,w=60-i*6
     club.put(white,0,y,0,w+6,.55,27)
-    club.put(i===0?stone:glass,0,y+2,0,w,3.65,21)
+    club.put(i===0?stone:0x254650,0,y+2,0,w,3.65,21,i?'pane':'box')
     for(const side of [-1,1]){
       club.put(white,side*(w/2-.3),y+2,0,.85,3.87,21.8)
-      if(i)club.put(glass,side*(w/2+.17),y+2,0,.23,2.13,18.78)
+      if(i){
+        club.put(0x26414a,side*(w/2+.17),y+2,0,.23,2.13,18.78,'pane')
+        for(let z=-9;z<9;z+=2.2)club.put(steel,side*(w/2+.33),y+2,z,.15,2.19,.096)
+      }
     }
     for(let n=-5;n<=5;n++)club.put(white,w*n/10,y+2,-10.83,.21,3.7,.63)
     club.put(steel,0,y+1.2,-13.1,w+5,.14,.14)
+    club.put(steel,0,y+.77,-13.1,w+5,.054,.059)
+    for(let j=-10;j<=10;j++)club.put(steel,j*(w+4.4)/20,y+.74,-13.1,.075,1.02,.075)
   }
   club.put(white,0,16.1,0,51,.64,24)
   club.put(steel,0,21.2,0,.3,10.53,.3)
@@ -617,26 +662,53 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const blue=0x273b45,oxide=0x843f32
   ship.solid(0,0,24,120)
   for(const side of [-1,1])ship.solid(side*11,0,2,102)
-  ship.put(blue,0,2.7,3,24,7.9,102)
-  ship.put(oxide,0,.1,3,24.1,1.7,102.1)
-  ship.put(steel,0,6.72,3,23,.2,102)
-  // Taper the stem, cap the transom and leave a walk along both sides.
-  for(let i=0;i<6;i++){
-    const w=23-i*3.9
-    ship.put(blue,0,3.1,-49-i*2,w,8.65,2)
-    ship.put(oxide,0,.1,-49-i*2,w+.08,1.7,2.04)
+  ship.put(white,0,0,0,1,1,1,'coaster')
+  for(let z=-48;z<=48;z+=16)skyline.push({...ship.at(0,z),top:6.7,radius:12,color:blue})
+  // Forward bulwark, hawse openings and aft winches at their fairleads.
+  for(const side of [-1,1]){
+    const lip=[[.05,8.27,-60],[2.56,8,-58],[5.91,7.61,-55],[8.24,7.3,-52],
+      [9.9,7,-49],[10.89,6.85,-46],[11.49,6.75,-43],[11.86,6.75,-39]]
+    for(let i=1;i<lip.length;i++){
+      const [x,y,z]=lip[i-1],[u,v,w]=lip[i]
+      ship.beam(white,[side*x,y,z],[side*u,v,w],.137)
+      ship.beam(blue,[side*x,y+.64,z],[side*u,v+.64,w],.29)
+      ship.beam(steel,[side*u,v,w],[side*u,v+.71,w],.096)
+    }
+    ship.put(0x0e1c21,side*8.02,5.48,-52,.68,.96,1.11)
+    ship.put(steel,side*4.7,7.97,-50,1.8,1.2,2.34)
+    ship.put(steel,side*7.55,7.53,55,1.9,1.27,2.41)
+    for(let j=0;j<7;j++){
+      ship.put(white,side*11.94,1.47+j*.42,29,.12,.109,j%2?.39:.64)
+      ship.put(steel,side*10.92,7.31,-34+j*10,.91,1,1.65)
+    }
+    for(let i=0;i<4;i++){
+      const z=31+i*6
+      ship.put(steel,side*9.38,8.37,z,.84,3.44,.69)
+      ship.beam(steel,[side*11.16,6.88,z],[side*9.4,10.04,z],.16)
+    }
   }
-  ship.put(blue,0,3.7,57,20.9,6.6,6)
+  ship.put(white,0,10.3,-53.55,.32,6.16,.31)
+  ship.put(steel,0,12.38,-53.55,3.87,.15,.27)
+  ship.put(white,0,13.53,-53.55,.51,.21,.39)
   for(let row=0;row<6;row++)for(let bay=0;bay<8;bay++){
     const count=2+(3*row+bay*7)%5%3
     for(let tier=0;tier<count;tier++){
       const color=freight[(bay*3+row+tier*5)%freight.length]
-      ship.put(color,(bay-3.5)*2.53,8.12+tier*2.64,row*12.62-40,2.44,2.59,12.16)
+      ship.put(color,(bay-3.5)*2.53,8.12+tier*2.64,row*12.62-40,2.44,2.59,12.16,'cargo')
     }
   }
   ship.put(white,0,12.2,41,15.5,11.2,11.2)
+  for(let floor=0;floor<3;floor++){
+    const y=9.68+floor*3.24
+    ship.put(0xacb8b2,0,y-.97,41,16.57,.21,12.08)
+    for(const side of [-1,1]){
+      for(let j=0;j<5;j++)ship.put(0x20353a,side*7.78,y,36.97+j*2.18,.14,1.06,1.24,'pane')
+      ship.put(steel,side*8.17,y+.09,41,.068,.095,12.18)
+    }
+    for(let j=0;j<6;j++)ship.put(0x253f41,-5.92+j*2.38,y,46.63,1.24,1.06,.15,'pane')
+  }
   ship.put(white,0,18.5,39,22.8,1.48,7.4)
-  ship.put(glass,0,19.92,39,21.4,1.43,6.55)
+  ship.put(0x23404c,0,19.92,39,21.4,1.43,6.55,'pane')
   ship.put(white,0,20.89,39,22,.54,7.01)
   for(let i=-5;i<=5;i++)ship.put(white,i*1.91,19.9,35.69,.15,1.52,.2)
   ship.put(oxide,0,15.7,49,5.2,6.6,5.4)
@@ -652,7 +724,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     const stack=1+Math.floor(rnd()*4)
     const x=(i-20.5)*15
     const z=37+row*9
-    for(let j=0;j<stack;j++)guixar.put(pick(freight),x,6.47+j*2.62,z,12.15,2.59,2.44)
+    for(let j=0;j<stack;j++)guixar.put(pick(freight),x,6.47+j*2.62,z,12.15,2.59,2.44,'cargo')
   }
   // Pesqueiro. Axis and length from the orthophoto, warehouses illustrative.
   const fishing=area(-581,733,Math.atan2(660,338))
@@ -662,7 +734,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     fishing.put(0xb6b6aa,x,7.3,0,51,8,64)
     fishing.put(0x889796,x,11.5,0,53,.75,65)
     for(const side of [-1,1]){
-      fishing.put(glass,x,8.6,side*32.1,49,2,.5)
+      fishing.put(0x29424b,x,8.6,side*32.1,49,2,.5,'pane')
       fishing.put(white,x,7,side*36,50,.26,8)
       for(let j=-2;j<=2;j++)fishing.put(steel,x+9*j,5,side*38,.38,4,.38)
     }
@@ -717,7 +789,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const terminal=area(-4596,-1808,Math.PI)
   terminal.quay(0,0,235,29,3.3)
   terminal.put(white,52,5.92,0,55,4.92,19)
-  terminal.put(glass,52,6.31,-9.65,53,2.8,.42)
+  terminal.put(0x244149,52,6.31,-9.65,53,2.8,.42,'pane')
   terminal.put(0x647e88,52,8.54,0,59,.61,23)
   for(let i=0;i<9;i++)terminal.put(white,26+i*6.5,5.87,-10,.38,4.9,.55)
   const north=area(-4603,-1946,Math.PI-.226)
@@ -988,6 +1060,25 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
         for(let m=1;m<floors;m++)put(trim,xx,base+3.05*m,zz-depth*.5,w+.42,.36,1.91)
       }
       if(dense && rnd()<.67)put(stone,xx,base+h+2,zz,8,3,7)
+      // Front rows facing the water have inset galleries, rails and
+      // cornices. No new random draws in the seeded district layout.
+      if(dense&&q.z<850&&ground<84&&h>11&&(gallery||Math.sin(q.x*.018-q.z*.12)>.05)){
+        const face=zz-depth*.5
+        const half=w*.31,off=xx+Math.sin(q.x)*w*.092
+        const railTone=gallery?0x748084:0x82786d
+        for(let j=1;j<floors;j++){
+          const y=base+j*3.05
+          put(0xb4ab9d,off,y,face-.49,2*half,.24,1.21,'balcony')
+          put(railTone,off,y+.7,face-1.034,2*half,.69,.105,'balcony')
+          put(0xd9d6c9,off,y+1.12,face-1.05,2*half,.083,.137,'balcony')
+        }
+        for(const side of [-1,1])put(stone,off+side*half,base+h*.51,face-.47,.33,h,1.36,'balcony')
+        put(trim,xx,base+h,face-.213,w+.53,.25,1.62,'balcony')
+        if(q.x%13>5){
+          put(steel,xx+2,base+h+3.66,zz-2,.096,5.32,.1,'balcony')
+          put(steel,xx+2,base+h+5.98,zz-2,1.19,.082,.1,'balcony')
+        }
+      }
     }
   }
   district(140,1110,976,644,.28,true)    // Vigo
@@ -1262,7 +1353,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     const groups=new Map<string,Instance[]>()
     for(const part of batches[kind]){
       const m=part.matrix.elements
-      const key=Math.floor((m[12]+2500)/5000)+','+Math.floor((m[14]+2700)/5000)+(part.floating?'/float':'')
+      const cell=kind==='balcony'?760:5000
+      const key=Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)+(part.floating?'/float':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
     }
@@ -1277,7 +1369,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       mesh.computeBoundingSphere()
       port.add(mesh)
       const {center,radius}=mesh.boundingSphere!
-      const range=kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
+      const range=kind==='balcony'?1160:kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
       detail.push({mesh,x:center.x,z:center.z,radius,range})
     }
   }

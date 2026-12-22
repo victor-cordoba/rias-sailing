@@ -87,6 +87,8 @@ harbour.update(-16200,3840,true)
 assert.ok(visiblePort()>distant)
 // The new Cíes breakwater has its own rock batch, beyond even the
 // binocular detail range from Vigo. Check both directions independently.
+const balconies=elevations.filter(m=>m.name==='Puerto · balcony')
+assert.ok(balconies.length>0&&balconies.every(m=>!m.visible))
 const lagoonRocks=[],armour=[]
 scene.traverse(node=>{
   if(node.isInstancedMesh&&node.name==='Puerto · rock'&&node.boundingSphere.center.x< -13000)lagoonRocks.push(node)
@@ -95,14 +97,21 @@ scene.traverse(node=>{
 assert.ok(lagoonRocks.length>0)
 harbour.update(150,-60,true)
 assert.ok(lagoonRocks.every(mesh=>!mesh.visible))
+assert.ok(balconies.every(m=>m.visible))
 assert.ok(armour.length>0&&armour.every(mesh=>!mesh.visible))
 assert.equal(visiblePort()+[...lagoonRocks,...armour].reduce((n,mesh)=>n+mesh.count,0),all)
 harbour.update(-4380,-1730,false,1.2)
 assert.ok(armour.every(m=>m.visible&&m.position.y===0))
 harbour.update(-14972,2072,false)
 assert.ok(lagoonRocks.every(mesh=>mesh.visible))
+// From the west the sub-pixel rails alone drop out of the urban
+// batches. Every wall, roof, vessel, rock and quay remains in view.
 harbour.update(-4600,0,true)
-assert.equal(visiblePort(),all)
+assert.ok(balconies.every(m=>!m.visible))
+assert.equal(visiblePort()+balconies.reduce((n,m)=>n+m.count,0),all)
+harbour.update(150,-60,false)
+assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
+assert.deepEqual(portObstacles,positions)
 console.log('Puerto desde el Atlántico',distant,'instancias de',all)
 const portCount=portObstacles.length
 for(let i=0;i<=32;i++){

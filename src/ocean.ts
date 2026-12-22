@@ -6,7 +6,14 @@ export const facetSpan={x:93,z:79}
 
 // Optical capillaries only. World position and time keep the texture aligned
 // when the near grid recentres on the boat. Buoyancy uses the larger waves.
+let baked:ReturnType<typeof bake>|undefined
 export function rippleTexture(){
+  // Share texels between free sailing and the arcade. Each sea needs
+  // independent offsets and can release its own GPU handles on exit.
+  baked??=bake()
+  return {ripples:baked.ripples.clone(),detail:baked.detail.clone()}
+}
+function bake(){
   const size=256, field=new Float32Array(size*size)
   let seed=693
   const rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)

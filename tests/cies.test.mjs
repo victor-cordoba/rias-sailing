@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
+import {beachWeights} from '../src/sand-profile.ts'
 import {sandWater} from '../src/sand-water.ts'
 import {coastField} from '../src/height-field.ts'
 import {starts} from '../src/navigation.ts'
@@ -336,4 +337,21 @@ test('Cantil · las fracturas grandes forman lajas alargadas en la misma textura
   console.log('Lajas · fracción de muestras oscuras',(dark/count).toFixed(4))
   assert.ok(dark/count>.03&&dark/count<.045)
   assert.ok(across>along*1.2)
+})
+
+test('Rodas, Nosa Señora y San Martiño · la arena comparte el MDT y se desvanece antes de la unión',()=>{
+  const grid=patches.find(g=>g.x0===-15872)
+  const weights=beachWeights(grid)
+  const counts=[0,0,0]
+  for(let j=0;j<grid.rows;j++)for(let i=0;i<grid.width;i++){
+    const k=i+j*grid.width,value=weights[k]
+    assert.ok(value>=0&&value<=1)
+    if(!value)continue
+    const border=grid.step*Math.min(i,j,grid.width-i-1,grid.rows-j-1)
+    assert.ok(border>=64)
+    assert.ok(grid.surface[k]<6)
+    const z=grid.z0+j*grid.step
+    if(grid.surface[k]>0&&value>.52)counts[z<3000?0:z<3500?1:2]++
+  }
+  assert.ok(counts.every(n=>n>=8),counts.join(','))
 })
