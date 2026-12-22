@@ -1,7 +1,19 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>O Capitán do Carallo - Conquista las Rías Baixas</title>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="./capitan.svg"><link rel="preload" as="font" type="font/ttf" crossorigin href="./fonts/Outfit.ttf"><title>O Capitán do Carallo - Conquista las Rías Baixas</title>
 <meta name="theme-color" content="#102d3a"></head><body>
-<header><div><b>O Capitán <i>do Carallo</i></b><small>Conquista las Rías Baixas</small></div><div id="hud"></div><div><button id="view">A bordo</button> <button id="pause">Pausa</button></div>
-<details><summary>Viento y ajustes</summary>
+<div id="splash">
+  <img src="./capitan.svg" width="136" height="136" alt="">
+  <h1>O Capitán <span>do Carallo</span></h1>
+  <p>Conquista las Rías Baixas</p>
+  <div id="status" role="status">Descargando fardos…</div>
+</div>
+<header>
+<button type="button" id="skipper" aria-label="Modos, escuela y reinicio" aria-expanded="false" aria-controls="school" title="Modos y escuela"><img src="./capitan.svg" alt=""></button>
+<div id="instruments"><div id="hud"></div><div id="wind-indicator"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1 22 22 12 17 2 22Z"/></svg><span></span></div></div>
+<div id="actions"><button id="view">A bordo</button><button id="pause">Pausa</button></div>
+<details id="settings"><summary title="Viento y ajustes" aria-label="Viento y ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.2 1.2 2.5-.6 2 3.5-1.8 1.9v3l1.8 1.9-2 3.5-2.5-.6-2.2 1.2L14 22h-4l-.7-2.5-2.2-1.2-2.5.6-2-3.5 1.8-1.9v-3L2.6 8.6l2-3.5 2.5.6 2.2-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></summary>
+<div class="settings-panel">
+<h2>Viento y ajustes</h2>
+<button id="boat-view" type="button">Ver el barco de cerca</button>
 <button id="helm-view" type="button">Ver caña y escota en 3D</button>
 <button id="passage" type="button">Paseo · San Simón → Cíes</button>
 <button id="inlet" type="button">Paseo · Vigo → Rande → San Simón</button>
@@ -30,15 +42,17 @@
 <p id="device"></p>
 <p id="perf"></p>
 <p>El juego usa costa aproximada, viento y tráfico simulados. Sin validez náutica.</p>
-<p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></details></header>
-<div id="status" role="status">Descargando fardos…</div>
-<div id="lesson"><div class="modes">
-<button id="take" hidden>Tomar la caña</button>
-<button id="rate" title="Cambiar ritmo de la travesía" hidden>Ritmo ×32</button>
-<button id="ria" aria-pressed="true">Ría</button>
+<p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></div></details></header>
+<nav id="school" aria-label="Modos y escuela" hidden>
+<button id="ria" aria-pressed="true">Ría · Navegación libre</button>
 <button id="buoy" aria-pressed="false">A la boya</button>
 <button id="tack" aria-pressed="false">Cambia de amura</button>
-<button id="reset" aria-label="Reiniciar salida">↻</button></div>
+<button id="reset">↻ Reiniciar salida</button>
+</nav>
+<div id="lesson" hidden><div class="modes">
+<button id="take" hidden>Tomar la caña</button>
+<button id="rate" title="Cambiar ritmo de la travesía" hidden>Ritmo ×32</button>
+</div>
 <div id="goal"></div><span role="status" id="result"></span></div>
 <footer>
   <section class="helm">

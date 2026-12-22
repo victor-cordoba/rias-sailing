@@ -1,3 +1,4 @@
+import {fleetGeometry} from './hull.ts'
 import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {domaio} from './domaio.ts'
@@ -85,16 +86,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const facade=new T.BoxGeometry()
   const uv=facade.attributes.uv
   for(const i of [2,3])for(let j=0;j<4;j++)uv.setXY(4*i+j,.01,.01)
-  const hull=new T.SphereGeometry(1,16,10)
-  const p=hull.attributes.position
-  for(let i=0;i<p.count;i++){
-    const z=p.getZ(i)
-    p.setXYZ(i,p.getX(i)*(.49+.16*z),Math.min(.4,p.getY(i))*.9,z*.5)
-  }
-  hull.computeVertexNormals()
+  const hull=fleetGeometry()
   const geometries={crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
   const matte=new T.MeshStandardMaterial({roughness:.85})
-  const materials={crown:streetFoliage(),ashlar:quayStone(),rock:matte,box:matte,hull:matte,facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
+  const materials={crown:streetFoliage(),ashlar:quayStone(),rock:matte,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
   const batches: Record<Kind,Instance[]>={crown:[],ashlar:[],rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
@@ -168,8 +163,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     boat.beam(0x414948,[0,top,-.84],[0,.92,size*.46],.034)
     for(const side of [-1,1]){
       boat.beam(0x6c7672,[0,top-.61,-.84],[side*1.43,.91,-.68],.035)
-      boat.put(0xd4d7ca,side*1.54,.43,.12,.24,.64,.24)
-      boat.beam(0xc7bfab,[side*.39,.92,-size*.44],[side*1.32,.6,-size*.5-.65],.052)
+      boat.put(0xd4d7ca,side*1.68,.46,.12,.21,.58,.21)
+      boat.beam(0x46535a,[side*1.60,.855,.12],[side*1.68,.76,.12],.032)
+      boat.beam(0xc7bfab,[side*.39,.87,-size*.44],[side*1.32,.6,-size*.5-.85],.044)
     }
     if(tone%3===0){
       boat.put(0xe5d8b5,.24,top-.29,-.84,.48,.29,.047)
@@ -225,7 +221,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       occupied.push(slot)
       boat.solid(0,0,3.3,size)
       boat.put(tone%7===0?0x1b3947:0xe8e8df,0,.32,0,3.3,1.38,size,'hull')
-      boat.put(0xc8b798,0,.84,.2,2.51,.14,size*.68)
+      boat.put(0xc8b798,0,.857,size*.31,2.27,.055,size*.31)
       boat.put(white,0,1.09,-.23,2.11,.51,size*.44)
       boat.put(0x354850,0,1.27,-.17,2.16,.23,size*.35)
       boat.put(white,0,1.44,-.23,2.19,.12,size*.44)

@@ -1,4 +1,5 @@
 import './instruments.css'
+import './cockpit.css'
 import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
 import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
@@ -41,6 +42,21 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   const {draw,aim,tide,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const updateChart=installChart(land,obstacles,photos)
+  const settings=document.querySelector<HTMLDetailsElement>('#settings')!
+  const school=get('school'),skipper=get('skipper')
+  const indicator=get('wind-indicator'),needle=indicator.querySelector('svg')!,windLabel=indicator.querySelector('span')!
+  function schoolMenu(open:boolean){
+    school.hidden=!open
+    skipper.setAttribute('aria-expanded',String(open))
+    if(open)settings.open=false
+  }
+  skipper.onclick=()=>schoolMenu(school.hidden)
+  settings.ontoggle=()=>{if(settings.open)schoolMenu(false)}
+  document.addEventListener('pointerdown',e=>{
+    const node=e.target as Node
+    if(!school.contains(node)&&!skipper.contains(node))schoolMenu(false)
+    if(!settings.contains(node))settings.open=false
+  })
   const glass=get('glass'),lensBearing=get('bearing')
   const marks=document.querySelector<HTMLSelectElement>('#landmark')!
   const freeLook=marks.options[0]
@@ -53,9 +69,9 @@ async function launch(){
   }
   marks.onchange=focusReference
   canvas.addEventListener('freeview',()=>{marks.value='';obstruction.hidden=true})
-  let magnified=false,inspecting=false
+  let magnified=false,inspecting=false,closeUp=false
   function magnify(value:boolean){
-    if(value&&inspecting)inspection(false)
+    if(value&&(inspecting||closeUp))inspection(false)
     if(value){
       marks.replaceChildren(freeLook)
       for(const {label,items} of sightGroups(s)){
@@ -93,6 +109,8 @@ async function launch(){
   }
   window.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return
+    if(settings.open){settings.open=false;settings.querySelector('summary')!.focus();return}
+    if(!school.hidden){schoolMenu(false);skipper.focus();return}
     if(scenic)showLandscape(false)
     else magnify(false)
   })
@@ -198,9 +216,13 @@ async function launch(){
   function pauseTools(){
     landscape.hidden=!paused||inspecting
     if(landscape.hidden&&scenic)showLandscape(false)
+    get('pause').classList.toggle('resume',paused)
+    get('pause').title=paused?'Seguir':'Pausa'
     get('pause').textContent=paused?'Seguir':'Pausa'
   }
   function inspection(open:boolean){
+    closeUp=false
+    get('boat-view').textContent='Ver el barco de cerca'
     inspecting=open
     pauseTools()
     document.body.classList.toggle('inspect',open)
@@ -216,7 +238,21 @@ async function launch(){
     orient()
     document.querySelector('details')!.open=false
   }
+  function showBoat(open:boolean){
+    magnify(false)
+    onboard=false
+    inspection(false)
+    closeUp=open
+    orient(open?53:14)
+    if(open){
+      get('view').textContent='Exterior'
+      get('boat-view').textContent='Volver al exterior'
+    }
+    document.querySelector('details')!.open=false
+  }
+  get('boat-view').onclick=()=>showBoat(!closeUp)
   get('view').onclick=()=>{
+    if(closeUp){showBoat(false);return}
     magnify(false)
     onboard=inspecting||!onboard
     inspection(false)
@@ -237,6 +273,7 @@ async function launch(){
     get('homeward').textContent='Paseo · Faro → Rodas · 192°'
   }
   function reset(mode:'buoy'|'tack'|'ria',guided?:Tour){
+    schoolMenu(false)
     cruise=mode==='ria'
     guide=undefined
     clearArrival()
@@ -311,15 +348,18 @@ async function launch(){
   place.onchange=()=>reset('ria')
   get('buoy').onclick=()=>reset('buoy')
   get('tack').onclick=()=>reset('tack')
-  const view=openingView(new URLSearchParams(location.search).get('vista'))
+  const key=new URLSearchParams(location.search).get('vista')
+  const view=openingView(key)
   if(view)place.selectedIndex=view.place
   reset('ria')
-  if(view){
+  if(view||key==='barco'){
     paused=true
     pauseTools()
-    magnify(true)
-    marks.value=String(view.mark)
-    focusReference()
+    if(view){
+      magnify(true)
+      marks.value=String(view.mark)
+      focusReference()
+    }else showBoat(true)
     showLandscape(true)
   }
   let sampleStart=performance.now(),frames=0
@@ -373,7 +413,7 @@ async function launch(){
     tide.setWind(s.chopFrom)
     if(cruise)ferry(s.time,true,s.chop)
     const {score}=mission
-    const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified)
+    const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]
       obstruction.hidden=!behindLand({x:s.x,z:s.z,y:eyeHeight()},target,land)
@@ -392,6 +432,14 @@ async function launch(){
       updateChart(s,c,false,guide,tide.level)
       const a=apparent(s,c)
       get('hud').textContent=(s.speed/knot).toFixed(1)+' kn  ·  '+String(Math.round(s.heading)%360).padStart(3,'0')+'°  ·  Aparente '+(a.speed===0?'en calma':Math.round(Math.abs(a.angle))+'° '+(Math.abs(Math.sin(a.angle*Math.PI/180))<.008?'':a.angle>0?'Estr.':'Bab.'))
+      get('view').title=get('view').textContent||''
+      get('view').classList.toggle('outside',get('view').textContent==='Exterior')
+      const source=String(Math.round(c.from)%360).padStart(3,'0')+'°'
+      needle.style.transform='rotate('+(c.from-s.heading)+'deg)'
+      needle.style.opacity=c.wind>0?'1':'.35'
+      windLabel.textContent=c.wind>0?'De '+source:'Calma'
+      indicator.title='Viento simulado de '+source+' · La flecha apunta al origen respecto a la proa'
+      get('lesson').hidden=!!(cruise&&!guide&&!incident&&!arrived)
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
       const stage=stopover?'Escala · Cangas':guide?'Piloto · '+guide.target.name:
@@ -410,5 +458,6 @@ async function launch(){
   }
   frame(previous)
   get('status').textContent=''
+  get('splash').hidden=true
 }
 launch().catch(e=>{console.error(e);get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})

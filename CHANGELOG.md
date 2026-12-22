@@ -6,6 +6,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 - Cantil de sillería, defensas, noráis y escalas en el frente de la lonja. Fachada con cierres de carga, cristaleras y marquesinas.
 - En Cíes la pendiente limita el brezal y deja al descubierto los afloramientos de granito. La espuma sigue las crestas del mar de fondo. El nivel de agua manual modifica la zona húmeda de la pared.
+- Capitán ilustrado y Outfit en la entrada. Logo para escuela y reinicio, controles de cámara, ajustes y pausa por iconos, procedencia del viento respecto a la proa, carta desde la ubicación y prismáticos bajo el mapa.
+- Vista de detalle con arrastre desde Viento y ajustes o `?vista=barco`. Casco modelado por cuadernas, teca y herrajes, paños con distintivo de islas y luz transmitida, cascos de amarre con espejo de popa.
 - El mensaje de arranque pasa a ser «Descargando fardos…» y desaparece al iniciar la escena.
 - Acceso directo a ocho vistas en pausa, entre ellas `?vista=lonja` y `?vista=cantil`. Los prismáticos agrupan las referencias próximas y muestran la distancia a la seleccionada con el mismo criterio que la carta.
 - Caserío y arbolado en la ladera de Cangas, tras la carretera costera. Se atenúan los brillos más fuertes sobre el mar en todas las calidades.

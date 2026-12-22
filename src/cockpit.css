@@ -1,0 +1,120 @@
+@font-face{
+  font-family:Outfit;
+  src:url('/fonts/Outfit.ttf') format('truetype');
+  font-weight:100 900;
+  font-display:swap;
+}
+body,body button,body select,body summary,body #game-chart{font-family:Outfit,system-ui,sans-serif}
+body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,env(safe-area-inset-top));--edge:clamp(12px,2vw,26px);
+  --card-y:calc(var(--top) + 54px);--card-h:105px;--right:max(var(--edge),env(safe-area-inset-right))}
+#splash:not([hidden]){
+  position:fixed;inset:0;display:grid;place-content:center;justify-items:center;z-index:30;
+  color:#fff8e4;text-align:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 33%,#255467,#0d3244 52%,#082331);
+}
+#splash::before,#splash::after{
+  content:'';position:absolute;width:118%;height:27%;bottom:-13%;left:-6%;
+  border-radius:48%;border:1px solid #9cefe63d;background:#426e792e;transform:rotate(-6deg)
+}
+#splash::after{bottom:-15%;transform:rotate(6deg);background:#4ca69e1a}
+#splash img{width:clamp(90px,22vmin,172px);height:auto;transform:rotate(-6deg);filter:drop-shadow(0 8px 20px #011a2577)}
+#splash h1{margin:18px 0 0;font-size:clamp(37px,7vw,84px);line-height:.97;font-weight:810;letter-spacing:-.062em}
+#splash h1 span{color:#ffba68}
+#splash p{font-size:clamp(13px,2.3vw,21px);margin:12px 0 0;letter-spacing:.025em;color:#d2eae5;font-weight:480}
+#splash #status{position:static;margin-top:clamp(21px,6vh,65px);font-size:15px;font-weight:540}
+#status::before{content:'';display:inline-block;width:9px;height:9px;background:#ffb75f;border-radius:50%;margin-right:9px;vertical-align:2%;animation:bob 1.25s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px);opacity:.42}}
+@media(max-width:600px){#splash h1 span{display:block}}
+@media(prefers-reduced-motion:reduce){#status::before{animation:none}}
+body header{display:flex;align-items:center;height:44px;justify-content:flex-start;gap:5px}
+#skipper,body #actions button,body #settings summary{
+  border-radius:50%;padding:0;display:grid;place-items:center;width:44px;height:44px;flex:none;
+  box-shadow:var(--rim);background:var(--glass);border:1px solid #fff4
+}
+#skipper{border:0;overflow:visible;background:none}
+#skipper img{width:44px;height:44px;display:block}
+#skipper[aria-expanded=true]{outline:2px solid #fff;outline-offset:2px}
+#instruments{
+  display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);
+  background:var(--glass);box-shadow:var(--rim);border-radius:24px;white-space:nowrap;
+  font-weight:560;font-size:14px;line-height:1.25;backdrop-filter:blur(14px)
+}
+body #hud{background:none;letter-spacing:0;border:none;box-shadow:none;backdrop-filter:none;font-size:inherit;padding:10px 13px}
+#wind-indicator{display:flex;gap:5px;align-items:center;border-left:1px solid #ffffff40;padding:0 12px 0 9px;color:#ffdb97}
+#wind-indicator svg{width:17px;height:17px}
+body #actions{display:flex;gap:5px;margin-left:auto}
+body #actions button{font-size:0;color:white}
+#actions button::before{content:'';width:21px;height:21px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
+#pause{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='3' width='5' height='18' rx='1.7'/%3E%3Crect x='14' y='3' width='5' height='18' rx='1.7'/%3E%3C/svg%3E")}
+#pause.resume{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3Q5 1 7 2L22 11Q24 12 22 13L7 22Q5 23 5 21Z'/%3E%3C/svg%3E")}
+#view{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none'%3E%3Cpath d='M3 6H7L9 3H15L17 6H21Q23 6 23 8V18Q23 20 21 20H3Q1 20 1 18V8Q1 6 3 6Z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
+body #actions #view.outside,body #actions #pause.resume,body #settings[open] summary{color:#153248;background:#ffda98}
+header #settings,header #settings[open]{
+  padding:0;position:static;border:none;box-shadow:none;border-radius:50%;background:none;
+  width:44px;max-height:none;overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none;flex:none
+}
+#settings summary{list-style:none}
+#settings summary::-webkit-details-marker{display:none}
+#settings summary svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round}
+.settings-panel,#school{
+  position:fixed;z-index:6;top:var(--card-y);right:var(--right);background:#0b2836f7;
+  padding:12px 17px 20px;width:min(345px,calc(100vw - 32px));border:1px solid #fff3;border-radius:23px;
+  box-shadow:0 12px 44px #0517205c;overflow:auto;max-height:calc(100dvh - var(--card-y) - var(--base));
+  overscroll-behavior:contain;pointer-events:auto;backdrop-filter:blur(20px)
+}
+.settings-panel h2{font-size:20px;letter-spacing:-.03em;margin:3px 0 9px}
+#settings button{font-size:14px;display:block;width:100%;border-radius:14px;margin-top:6px}
+#settings #boat-view{background:#fde2b3;color:#142d37}
+#school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:220px;padding:7px}
+#school button{display:block;width:100%;border-radius:16px;text-align:left;font-size:14px;background:transparent;border:none;box-shadow:none}
+#school button[aria-pressed=true]{background:#fff7e4;color:#162f3b}
+#school #reset{color:#ffd08b}
+body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;max-width:calc(100vw - 204px)}
+body #lesson .modes:has(#take[hidden]):has(#rate[hidden]){display:none}
+body #lesson #goal,body #lesson #result{width:auto}
+body #lesson .modes{width:auto}
+body footer::before,body.scenic footer::before{
+  display:block;bottom:-17px;max-width:none;letter-spacing:.14px;font-size:9px;line-height:12px;white-space:nowrap;
+  padding:0 3px;text-transform:none;background:#0b263578;text-shadow:0 1px 2px #061a20
+}
+body #game-chart:not(.expanded) #location{display:block;width:150px;top:var(--card-y);height:var(--card-h);border-radius:18px}
+body #game-chart #location .place{font-size:13px;bottom:20px;left:9px;max-width:calc(100% - 73px)}
+body #game-chart #location .region{font-size:10px;bottom:7px;left:9px}
+body #game-chart #location .nautical{right:5px;font-size:10px;bottom:12px;padding:4px 5px}
+body:not(.scenic) #game-chart #chart-tools:not([hidden]){
+  left:auto;transform:none;right:var(--right);top:calc(var(--card-y) + var(--card-h) + 7px);
+  bottom:auto;gap:0;padding:0;border-radius:24px
+}
+body #game-chart #chart-tools button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0}
+body #game-chart #chart-tools button[hidden],body:not(.scenic) #scenic span{display:none}
+body.scenic #game-chart #chart-tools button:not(#scenic){display:none}
+body.scenic #game-chart #chart-tools #scenic{display:flex;padding:0 11px}
+body.scenic #game-chart:not(.expanded) #location,body:has(#settings[open]) #game-chart:not(.expanded) #location{display:none}
+@media(max-width:830px){#instruments{font-size:12px;left:44%}body #hud{padding:9px}}
+@media(max-width:680px){
+  body{--card-y:calc(var(--top) + 90px);--card-h:91px}
+  #instruments{left:50%;top:50px;font-size:clamp(10px,3vw,12px)}
+  body #hud{padding:8px}
+  #wind-indicator{padding:0 8px 0 6px;gap:3px}
+  #wind-indicator svg{width:14px;height:14px}
+  body #game-chart:not(.expanded) #location{width:131px}
+  body #game-chart #location .place{font-size:11px}
+  body #lesson{max-width:calc(100vw - 163px);padding:0}
+  body #lesson .modes button{padding:0 6px;font-size:11px}
+}
+@media(max-height:520px){
+  body{--card-h:72px;--card-y:calc(var(--top) + 50px);--base:max(20px,env(safe-area-inset-bottom))}
+  body #game-chart:not(.expanded) #location{width:136px}
+  body #game-chart #location .region{display:none}
+  body #game-chart #location .place{font-size:12px;bottom:7px}
+  body #game-chart #location .nautical{bottom:4px}
+  body #lesson{padding:1px 4px 5px}
+  body #lesson .modes button{min-height:40px}
+}
+@media(max-height:520px) and (max-width:680px){
+  body{--card-y:calc(var(--top) + 86px);--card-h:54px}
+  body:not(.scenic) #game-chart #chart-tools:not([hidden]){right:calc(var(--right) + 144px);top:var(--card-y)}
+}
+
+#school button[hidden],#lesson[hidden],#school[hidden],#splash[hidden]{display:none}
+#settings[open] summary{box-shadow:0 0 0 2px #fff6}

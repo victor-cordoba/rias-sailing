@@ -116,3 +116,17 @@ El material del agua aprovecha la normal perturbada de Three.js y la posición d
 Las viviendas y las cubiertas de la ladera reutilizan el atlas de ventanas y los materiales de [port.ts](src/port.ts). Las copas comparten la textura de follaje de [quay-detail.ts](src/quay-detail.ts). No se importan nuevos activos ni se altera la serie de números pseudoaleatorios del resto de los barrios. Las posiciones toman como referencia el [PNOA](GEODATA.md). En el mar se comprimen las altas luces en color lineal antes de la salida sRGB. En el modelo de reflexión son planos tanto los cierres frontales como los tres vanos de cada testero. La altura del alero limita la reflexión lateral y no se calculan rebotes múltiples.
 
 El murete del fondo norte de la lonja es una interpretación de la pendiente entre la carretera y el puerto. Se recorta según la malla y solo se genera en tierra. Barandilla, arbolado y portones laterales son detalles visuales simulados.
+
+## Velero de ocho metros y barcos amarrados
+
+En [hull.ts](src/hull.ts) la carena y la quilla son originales. Objetivos de proporción del [J/80](https://jboats.com/j80-tech-specs) de 8 m de eslora, manga de 2,51 m y calado geométrico de 1,49 m. Las secciones, cubierta, bañera, herrajes, tejido, distintivo de las dos islas y pala son una interpretación propia. No se han calibrado la flotación ni las colisiones con estas líneas. La madera es una textura procedural de 512 × 1024. El contraluz se estima según la incidencia en el plano medio de cada vela. Los cascos de los pantalanes comparten otra malla de 236 triángulos por instancia.
+
+### Modelos localizados el 22 de diciembre de 2026
+
+- [ILCA 7 de olli tuunanen](https://github.com/ollisg/Unity-Sailing-Physics-Simulation/blob/636d34072d7493977d569265b7871d2af5215716/Assets/Graphics/Models/ILCA7.fbx), licencia [MIT](assets/ilca7/LICENSE.txt). Copia FBX 7400 de 591.292 bytes en [assets/ilca7](assets/ilca7), sin cambios, blob `b1ec02b19317764617174d356e6b8f4ddd2ed745`. El autor declara modelado propio. Aún fuera del juego y de dist. Validar la escala con la clase ILCA, comprobar orza, pala, mástil y pivotes, aplicar materiales propios, exportar GLB y conservar el aviso MIT en toda redistribución.
+- [Maqueta J/80 de lindsaymcrory](https://github.com/lindsaymcrory/j80_Model/tree/7953ba5ef6e388606f2379bceb2577b2e40791c0) bajo [CC BY-NC 2.0](https://creativecommons.org/licenses/by-nc/2.0/). Modelo de impresión a escala y sin aparejo completo. La restricción comercial limita su redistribución en un proyecto abierto. No incorporado. Del [J-80 Sailboat](https://sketchfab.com/3d-models/j-80-sailboat-681513987f464be48add6cb69580f9c5) queda por verificar autoría y licencia de la descarga original.
+- Fusion, sin malla con permiso de modificación y redistribución confirmados en la búsqueda de GitHub. Pendiente contrastar el catálogo del fabricante y bibliotecas externas. El uso gratuito del simulador no sustituye las condiciones de cada licencia.
+
+## Identidad y tipografía
+
+Icono [capitan.svg](public/capitan.svg) original. Referencia funcional del propietario, [Archivo visual](https://victorcordoba.com/inspiracion/#widget-mapa), tarjeta de ubicación, marfil y pestañas acristaladas. [Outfit variable](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/outfit), Copyright 2021 The Outfit Project Authors, [SIL OFL 1.1](public/fonts/OFL.txt). TTF original alojada con el juego, blob `466d6245f9582df39bf73da91a8b3c938fd061cd`, sin peticiones a Google en partida.

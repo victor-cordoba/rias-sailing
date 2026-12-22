@@ -16,7 +16,7 @@ jobs:
         # Keep the island views separate from the two long harbour crossings.
         suite: [mandos, tableta, travesia, puertos, islas]
     runs-on: ubuntu-latest
-    timeout-minutes: 19
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +33,17 @@ jobs:
       - run: npm run check
       - if: matrix.suite == 'mandos'
         run: node --experimental-strip-types scripts/geo/passage.mjs
+      - name: Contrastar la vista HTTPS nativa de la PR con dist
+        if: matrix.suite == 'tableta'
+        # A preview is optional. This never changes the mandatory production check.
+        continue-on-error: true
+        env:
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" |
+            env -u GH_TOKEN node scripts/check-preview.mjs
       - name: Vite, dist y mandos en Chrome
         run: |
           npm run dev &
@@ -50,17 +61,6 @@ jobs:
           else
             node scripts/browser.mjs "${{ matrix.suite }}"
           fi
-      - name: Contrastar la vista HTTPS nativa de la PR con dist
-        if: matrix.suite == 'tableta'
-        # A preview is optional. This never changes the mandatory production check.
-        continue-on-error: true
-        env:
-          PR_SHA: ${{ github.event.pull_request.head.sha }}
-          NUMBER: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" |
-            env -u GH_TOKEN node scripts/check-preview.mjs
       - name: Miniaturas de revisión visual de la PR
         if: always() && contains(github.event.pull_request.title, '[visual]')
         run: |

@@ -1,3 +1,5 @@
+import {station} from './hull.ts'
+import {cockpitSole} from './teak.ts'
 import * as T from 'three/webgpu'
 
 type Point=[number,number,number]
@@ -79,12 +81,9 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   const deck=batch(boat,.02,.73), metal=batch(boat,.46,.28), helm=batch(tiller,.12,.43)
   const ivory=0xecece2, grip=0xb5c2bf, caulk=0x47392e, glass=0x183342
   const inox=0xc1cdd1, alloy=0x63727c, rubber=0x263237, teak=0xa0653e
-  const planks=[0xb87c4c,0xbd8557,0xab7043,0xc08b5c,0xb47d51]
-  const width=(z:number,y:number)=>(1.24+.105*z)*Math.sqrt(Math.max(0,1-(z/4)**2-((y-.26)/.94)**2))
-
-  // Calafateado oscuro entre listones de teca y brazolas de la bañera.
-  deck.box(0,.728,1.61,1.215,.006,2.44,caulk)
-  for(let i=0;i<14;i++)deck.box((i-6.5)*.086,.736,1.61,.081,.011,2.42,planks[(i*3)%5])
+  deck.box(0,.691,1.61,1.224,.068,2.46,ivory)
+  deck.box(0,.732,1.61,1.215,.015,2.44,caulk)
+  cockpitSole(boat,tiller)
   // The stock, foil and forward-facing tiller share one vertical pivot.
   // The blade trails the stock, so tiller and trailing edge move oppositely.
   metal.disc(0,.66,2.93,.109,.024,alloy)
@@ -192,33 +191,67 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     metal.rod([0,4.35,-.65],tip,.027,alloy)
     metal.rod([side*.915,.70,-.1],tip,.0055,inox)
     metal.box(side*.915,.683,-.1,.063,.06,.145,alloy)
-    // Cinta del casco y perfil de la regala sobre las secciones originales.
-    for(const [y,r,tone] of [[.56,.023,0x1a4059],[.641,.017,alloy]]){
-      for(let i=0;i<40;i++){
-        const z=(i-20)*.18
-        metal.rod([side*width(z,y),y,z],[side*width(z+.18,y),y,z+.18],r,tone)
-      }
+    // Coaming with a rounded cap and recessed non-slip strips. Keep the
+    // top clear of the winch and lead the sheet aft through a fairlead.
+    deck.box(side*.96,.767,1.42,.10,.21,2.31,ivory)
+    deck.rod([side*.96,.865,.265],[side*.96,.865,2.58],.052,ivory)
+    deck.box(side*.908,.79,1.43,.009,.035,2.24,0x889290)
+    for(let i=0;i<19;i++){
+      deck.box(side*.777,.765,.58+.097*i,.222,.003,.004,0x879b99)
     }
-    // Candeleros y dos guardamancebos. Los extremos cierran sobre crujía.
-    const stations=[-3.42,-2.45,-1.05,.48,1.91,3.22]
+    metal.box(side*.812,.776,1.88,.123,.027,.24,alloy)
+    for(const d of [-.041,.041]){
+      metal.disc(side*.812,.79,1.88+d,.022,.046,inox)
+    }
+    metal.rod([side*.812,.84,1.765],[side*.812,.84,1.995],.016,inox)
+
+    // Moulded toe rail tracks all the stations including the raked stem.
+    let last:Point|undefined
+    for(let i=0;i<=40;i++){
+      const z=-4+i*.2,{beam,sheer}=station(z)
+      const next:Point=[side*(beam*.974),sheer+.011,z]
+      if(last)metal.rod(last,next,.016,alloy)
+      last=next
+    }
+    // Stainless bases, guard wires and split stern pulpit.
+    const stations=[-3.42,-2.45,-1.05,.48,1.91,3.15,3.94]
     let previous:Point|undefined
     for(const z of stations){
-      const sx=side*(width(z,.66)-.036)
-      metal.disc(sx,.657,z,.032,.034,alloy)
-      metal.disc(sx,.688,z,.012,.53,inox)
-      const post:Point=[sx,1.218,z]
+      const {beam,sheer}=station(z)
+      const sx=side*(beam-.052)
+      metal.disc(sx,sheer,z,.035,.024,alloy)
+      metal.disc(sx,sheer+.024,z,.012,.54,inox)
+      const post:Point=[sx,sheer+.564,z]
       if(previous){
-        const radius=(Math.abs(z)>3 || previous[2]<-3) ? .012 : .0045
-        metal.rod(previous,post,radius,inox)
-        metal.rod([previous[0],.949,previous[2]],[sx,.949,z],.004,inox)
+        const solid=z>3.5||previous[2]<-3
+        metal.rod(previous,post,solid?.012:.0045,inox)
+        metal.rod([previous[0],previous[1]-.265,previous[2]],[sx,post[1]-.265,z],solid?.01:.004,inox)
       }
-      if(Math.abs(z)>3){
-        const peak:Point=[0,1.218,z<0?-3.88:3.61]
+      if(z===stations[0]||z===stations[stations.length-1]){
+        const peak:Point=[z<0?0:side*.48,post[1],z<0?-3.96:3.94]
         metal.rod(post,peak,.013,inox)
-        metal.rod([sx,.68,z],peak,.012,inox)
+        metal.rod([peak[0],z<0?.84:.70,peak[2]],peak,.012,inox)
+        metal.rod([sx,sheer,z],peak,.012,inox)
       }
       previous=post
     }
+    for(const z of [-3.13,3.49]){
+      const {beam,sheer}=station(z),x=side*(beam-.17)
+      metal.box(x,sheer+.016,z,.10,.032,.255,alloy)
+      for(const d of [-.055,.055])metal.disc(x,sheer+.03,z+d,.022,.055,inox)
+      metal.rod([x,sheer+.088,z-.145],[x,sheer+.088,z+.145],.018,inox)
+    }
+    deck.box(side*.69,.702,3.33,.42,.025,.79,grip)
+    metal.box(side*.7,.49,4.006,.183,.13,.034,alloy)
+    deck.box(side*.7,.491,4.024,.141,.088,.014,rubber)
+    // Fairleads at the rear corners and the low backstay chainplate.
+    metal.disc(side*.34,.702,3.79,.048,.04,inox)
+    metal.rod([side*.34,.74,3.79],[0,1.12,3.57],.008,inox)
+  }
+  metal.rod([-.888,.711,3.985],[.888,.711,3.985],.017,alloy)
+  for(const z of [3.12,3.72]){
+    metal.box(0,.712,z,.82,.033,.033,inox)
+    for(const x of [-.36,.36])metal.disc(x,.709,z,.016,.032,alloy)
   }
   // Fixed centre car, cam cleat and the tail of the mainsheet.
   const sheet=0xe8ad4a
