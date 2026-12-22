@@ -195,3 +195,7 @@ Un contexto de Web Audio compartido, desbloqueo al tocar, sesión de reproducci�
 ### Mayor y obenques del J/80
 
 Se ha separado el recorrido de la escota del giro disponible de la botavara. El paño, la flexión de la jarcia, el empuje y la asistencia comparten un límite al amollar. Después de ajustar el efecto de la baluma pasaron en V8 los ensayos de trimado, jarcia y regata y el circuito geográfico completo hasta el Freu. Falta contrastar la vista en Safari. Se registraron además los pedidos de regata, cantil, varada, identidad, carta y fauna en [el plan](docs/PLAN-DE-ACCION.md).
+
+### Relevo por fallo de arranque del entorno
+
+Se guardaron [las dos láminas y los SVG anteriores](docs/opciones-logos/) en `5e568b2`. El propietario elige la 02. Se añaden el horizonte de Cíes, la salida por carta y la extensión a Baiona al [plan](docs/PLAN-DE-ACCION.md). La rama de trabajo posterior a la PR #26 es `codex/maniobras-y-tripulacion`. [Instrucciones completas de arranque y continuidad](docs/RELEVO.md). Consultar el último commit antes de editar. Esta anotación no certifica un despliegue.

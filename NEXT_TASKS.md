@@ -1,6 +1,8 @@
 # Siguientes tareas
 
-**Prioridad actual**. Consulta [el plan V01–V15](docs/PLAN-DE-ACCION.md) y el [backlog](docs/BACKLOG.md). No repetir la revisión de `b6bf26d` sin cambio de capacidad. Contrastar la [PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26) con la rama dependiente `codex/maniobras-y-tripulacion`. En el siguiente lote, verificar gestos y carta, contacto sin huecos, integridad por casco, regala y agua, cuatro patrones, velas del tráfico y persecución por bateas en una ría ficticia.
+**Cambio de hilo**. [Prompt completo de relevo](docs/RELEVO.md). Comprobar Cloud con un proceso y una captura antes de tocar ramas. Actualizar la punta de trabajo según los SHA reales.
+
+**Prioridad actual**. Abrir Baiona y Monteferro en paralelo con Guixar, regatas, barco, mar y encallamiento. Insignia elegida 02 con perfil corregido. Consulta [el plan V01–V31](docs/PLAN-DE-ACCION.md) y el [backlog](docs/BACKLOG.md). No repetir la revisión de `b6bf26d` sin cambio de capacidad. Contrastar la [PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26) con la rama dependiente `codex/maniobras-y-tripulacion`. En el siguiente lote, verificar gestos y carta, contacto sin huecos, integridad por casco, regala y agua, cuatro patrones, velas del tráfico y persecución por bateas en una ría ficticia.
 
 **Base de producción**. La [PR #25](https://github.com/victor-cordoba/rias-sailing/pull/25) se integró en `8b12fcf`. [Galería revisada](docs/revisiones/0.10.0/). 189 pruebas de Node 24, seis de Python y seis grupos de navegador correctos. Verificar [Hostinger](docs/HOSTINGER.md) por separado. La última lectura disponible de la web fue anterior al merge y el control posterior no obtuvo runner. La revisión agrupada de 0.11.0 se abrió a petición del propietario. Evitar reintentos sin capacidad y pushes repetidos sobre una revisión abierta.
 
