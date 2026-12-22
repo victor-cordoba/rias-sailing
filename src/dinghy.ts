@@ -157,11 +157,16 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   // Daggerboard and short elastic retainer.
   parts.box(0,.217,-.34,.115,.042,.463,white)
   parts.box(0,.238,-.34,.055,.005,.407,black)
-  parts.loft(foil([[.358,-.523,.364,.016],[.242,-.523,.364,.016],
+  const board=new T.Group()
+  board.name='Orza'
+  boat.add(board)
+  const blade=batch(board,.04,.39)
+  blade.loft(foil([[.358,-.523,.364,.016],[.242,-.523,.364,.016],
     [-.704,-.521,.362,.016],[-.771,-.484,.289,.014],[-.787,-.44,.204,.009],
     [-.787,-.353,.002,.001]]),white)
-  parts.box(0,.355,-.34,.075,.027,.373,black)
-  parts.rod([0,.304,mast],[0,.367,-.491],.0045,black)
+  blade.box(0,.355,-.34,.075,.027,.373,black)
+  for(let i=0;i<4;i++)blade.box(0,.245-.11*i,-.4,.034,.009,.088,i===3?red:blue)
+  blade.finish()
   // Padded hiking strap, anti-slip floor and central ratchet base.
   for(let i=0;i<16;i++)parts.box(0,.054,.34+i*.066,.47,.004,.008,0xb4ccca)
   parts.box(0,.072,.568,.065,.034,.543,black)
@@ -227,8 +232,8 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   boat.add(car)
   const segments=6
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.0055,.0055,1,7,1,true),
-    new T.MeshStandardMaterial({roughness:.79}),5*segments)
-  for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i<2*segments?black:sheet))
+    new T.MeshStandardMaterial({roughness:.79}),6*segments)
+  for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i<2*segments||i>=5*segments?black:sheet))
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
   boat.add(rope)
@@ -249,7 +254,12 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
       p.copy(q)
     }
   }
-  return (helm:number,load:number)=>{
+  return (helm:number,load:number,down=1)=>{
+    // Retain some blade below the hull even at the upper stop to clear the boom.
+    board.position.y=.44*(1-T.MathUtils.clamp(down,0,1))
+    start.set(0,.304,mast)
+    end.set(0,.367+board.position.y,-.491)
+    span(5,0)
     extension.rotation.y=.603+helm*.52
     const travel=.267*T.MathUtils.clamp(boom.rotation.y*1.48,-1,1)
     car.position.set(travel,.346,1.995)

@@ -1,6 +1,6 @@
 import {rad,signed,wrap} from './sim.ts'
 
-// Simulation uses meteorological FROM. Display and sliders use flow TO.
+// Simulation uses meteorological FROM. Labels and inputs also use FROM. Only arrows show flow TO.
 export const reciprocal=(degrees:number)=>wrap(degrees+180)
 export const bearingLabel=(degrees:number)=>String(wrap(Math.round(degrees))).padStart(3,'0')+'°'
 export const flowLabel=(from:number)=>bearingLabel(reciprocal(from))

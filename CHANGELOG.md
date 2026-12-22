@@ -2,6 +2,13 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.9.0 · Carta de la ría y vela ligera
+
+- Carta modal con rosa graduada, proa, campo de visión y mandos agrupados. Los grados del viento real y aparente indican procedencia, las flechas muestran el flujo.
+- Orza regulable del ILCA, movimiento del aparejo, abatimiento, escora, viento aparente y previsión de llegada según trayectoria.
+- Espuma en ambas amuras y rastro del espejo. Sonido opcional de agua, viento y gaviotas sintetizado en el navegador.
+- Carrera secreta a motor en un escenario inventado. Volver a vela conserva el estado en pausa.
+
 ## 0.8.0 · Flota de la ría
 
 - Cuadro de siete segmentos con nudos, brújula de rumbo, viento real simulado y aparente. Toca Rumbo para ampliar la rosa de los vientos y comparar proa, vista y viento. Reloj de travesía con avance rápido y reducción hasta tiempo normal.

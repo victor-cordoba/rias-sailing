@@ -142,3 +142,7 @@ Modelos originales de geometría procedural en metros. No se distribuyen planos 
 | [ILCA 7, referencia secundaria](https://github.com/lofilobzik/sail/blob/a3aae5e83717c2ca7ff4367f80f86ebd91e9ad26/docs/INDEX.md) | 4,23 × 1,37 × 0,79 m aprox. | [Monoplaza](src/dinghy.ts) con orza bajada, una mayor, caña y prolongador. El FBX MIT sigue fuera de dist. |
 
 Los perfiles de carena, los cortes de vela y la distribución de herrajes se han interpretado para el juego. El calado se representa en el casco, sin deducir sondas del modelo de terreno.
+
+## Recursos originales de 0.9.0
+
+[Sonido ambiental](src/seascape-audio.ts) sintetizado con ruido filtrado, envolventes y osciladores. Las gaviotas son una interpretación sonora. Los vehículos, bultos, playa y coches de la [escena ficticia](src/express-view.ts) son geometría procedural propia. No se incluyen muestras, mapas nuevos ni modelos de terceros.

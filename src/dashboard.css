@@ -48,7 +48,7 @@
 .flow .digits{height:calc(var(--num) * .78);width:calc(var(--num) * 1.598)}
 .flow .digits.short{margin-left:calc(var(--num) * -.483)}
 .flow strong{margin-bottom:2px}
-.flow-to{display:block;margin-top:3px;font-size:11px;letter-spacing:.01em;font-weight:530}
+.flow-from{display:block;margin-top:3px;font-size:11px;letter-spacing:.01em;font-weight:530}
 #playback{
   position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:4px 4px 4px 15px;
   gap:5px;pointer-events:auto;border-radius:28px;white-space:nowrap
@@ -72,14 +72,14 @@
 @media(max-height:520px){
   #hud,#air{height:50px;border-radius:16px}
   #instruments strong{font-size:9px;margin-bottom:2px}
-  #instruments .flow-to{font-size:10px;margin-top:2px}
+  #instruments .flow-from{font-size:10px;margin-top:2px}
 }
 @media(max-width:740px){
   #instruments{top:51px;left:50%;--dial:27px;--num:18px;--gap:4px;gap:4px;font-size:10px}
   #hud,#air{height:56px;border-radius:15px}
   #log-speed,#course,.flow{padding:0 7px}
   #instruments strong{font-size:9px;letter-spacing:.025em}
-  #instruments .flow-to{font-size:10px}
+  #instruments .flow-from{font-size:10px}
 }
 @media(max-width:380px){
   #instruments{--dial:24px;--num:17px;--gap:3px}
@@ -88,7 +88,7 @@
 @media(max-width:345px){
   #instruments{--dial:22px;--num:15px}
   #instruments strong{font-size:8px}
-  #instruments .flow-to{font-size:9px}
+  #instruments .flow-from{font-size:9px}
 }
 @media(max-width:795px) and (min-height:521px){
   #playback{bottom:calc(100% + 8px)}
@@ -120,3 +120,5 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
   #rose .readings span:nth-child(2){border-bottom:1px solid #fff3;padding-bottom:6px}
   #axis-label{font-size:12px;text-align:left;max-width:92px;white-space:normal}
 }
+
+#air .flow-from{color:#8ef5c8;font-weight:600}

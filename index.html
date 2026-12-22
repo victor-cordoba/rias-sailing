@@ -27,15 +27,15 @@
   <div id="air">
     <div id="wind-indicator" class="flow">
       <div class="dial" aria-hidden="true">
-        <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V10H-1.5V-2L-6 0Z"/></svg>
+        <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V8H-1.5V-2L-6 0Z"/><circle cy="10" r="3.5" fill="#6effbd"/></svg>
       </div>
-      <div><strong>Viento real</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-to"></span></div>
+      <div><strong>Viento real</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-from"></span></div>
     </div>
     <div id="apparent-indicator" class="flow">
       <div class="dial" aria-hidden="true">
-        <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V10H-1.5V-2L-6 0Z"/></svg>
+        <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V8H-1.5V-2L-6 0Z"/><circle cy="10" r="3.5" fill="#6effbd"/></svg>
       </div>
-      <div><strong>Aparente</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-to"></span></div>
+      <div><strong>Aparente</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-from"></span></div>
     </div>
   </div>
 </div>
@@ -83,6 +83,13 @@
   <label for="boat">Embarcación</label>
   <select id="boat" aria-describedby="boat-info"></select>
   <p id="boat-info" role="status"></p>
+  <div id="foil" hidden>
+    <label for="board">Orza <output id="travel"></output></label>
+    <input id="board" type="range" value="100" min="0" max="100" step="5" aria-describedby="board-tip">
+    <div class="ends"><span>Subir</span><span>Bajar</span></div>
+    <strong id="drift"></strong>
+    <p id="board-tip">Al través, sube la orza y observa cómo abates a sotavento. En el tope superior aún queda pala en el agua.</p>
+  </div>
 </div>
     <label for="assist">Trimado en navegación libre</label>
 <select id="assist"><option value="manual">Manual</option><option value="auto">Mayor automática</option></select>
@@ -92,11 +99,17 @@
 <div id="weather-panel" hidden>
   <label for="wind">Intensidad del viento <output id="kw"></output></label>
   <input type="range" id="wind" min="0" max="25" value="12">
-  <label for="wind-to">Sopla hacia <output id="df"></output></label>
-  <input type="range" id="wind-to" min="0" max="359" value="195">
+  <label for="wind-from">Viento del <output id="df"></output></label>
+  <input type="range" id="wind-from" min="0" max="359" value="15">
   <p id="wind-report"></p>
-  <p>Las flechas siguen la cámara. Los grados se miden desde el norte.</p>
+  <p>Los grados indican de dónde viene el viento, desde el norte en sentido horario. El punto verde marca su origen. La flecha sigue el aire al girar la cámara.</p>
   <p id="awa"></p>
+  <button type="button" id="audio" aria-pressed="false">Activar sonido de la ría</button>
+  <div id="sound-panel" hidden>
+    <label for="volume">Mar, viento y gaviotas <output id="sound-level">60 %</output></label>
+    <input id="volume" type="range" value="60" min="0" max="100" step="5">
+    <p>El sonido se detiene en pausa.</p>
+  </div>
   <label for="tide">Marea manual · simulada</label>
 <select id="tide">
   <option value="0">Nivel de partida</option>

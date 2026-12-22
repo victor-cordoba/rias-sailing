@@ -215,3 +215,9 @@ En pausa inicial se esperan 4,4 kn al 285°, viento real simulado de 12 kn hacia
 [Comparativa de Cangas y primeras vistas de las bañeras](docs/revisiones/0.8.0/README.md). La vegetación y el sombreado reducen el salto de color que producía el tejado sobre el terreno. La cota del muro y la calle detrás de la lonja siguen pendientes de una referencia a nivel del agua.
 
 En las capturas `brujula` y `giro`, comprobar que el sector verde se desplaza mientras la silueta y el eje del viento permanecen inmóviles en pausa. La rosa debe poder cerrarse desde la cara del instrumento y con Escape. Revisar que las cotas 000, 090, 180 y 270 queden junto a N, E, S y O y que la escota siga accesible en las cuatro resoluciones.
+
+## 0.9.0 · Carta, ILCA y agua
+
+En la [PR #23](https://github.com/victor-cordoba/rias-sailing/pull/23) la carta de tableta repartía los botones por todo el ancho, tapaba parte de la barra superior y no indicaba la orientación de la cámara. Comparar con las capturas carta-390, carta-874 y carta-1440 de flota, además de carta y ortofoto en tableta. Probar la pinza y las marcas. El número verde indica procedencia y la flecha sigue el flujo. Al través comparar orza, orza-arriba y orza-navegando. Al subirla, conservar algo de pala en el agua. Examinar espuma en proa con los tres cascos.
+
+En pausa, comprobar la secuencia de ROADMAP. Revisar lancha, moto, turbo y regreso con posición y mandos intactos. Confirmar en un dispositivo con altavoz que se oyen las capas de agua y viento, que las llamadas de gaviota son intermitentes y que la pausa silencia la escena. Chrome automático solo permite validar el grafo y los controles.
