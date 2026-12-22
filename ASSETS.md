@@ -242,3 +242,7 @@ El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de 
 ## Alcabre
 
 La [foto de detalle](public/geodata/4-4.jpg), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/revisiones/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.
+
+## Samil
+
+[Recorte de referencia y comparación](docs/revisiones/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.jpg). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.

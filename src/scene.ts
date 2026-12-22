@@ -5,6 +5,8 @@ import {bowVisitors} from './pod'
 import {rigLight} from './rig-light'
 import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
+import {waterGrid} from './water-grid'
+import {samilSurf} from './samil-surf'
 import {rodeira} from './rodeira'
 import {waterOptics} from './water-optics'
 import {marketLight} from './market-light'
@@ -65,6 +67,7 @@ export async function makeScene(){
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
   let surf:ReturnType<typeof breakers>|undefined
+  let samil:ReturnType<typeof samilSurf>|undefined
   const beach=rodeira(scene,land),beachWater=new T.Color(0x26887f)
   const harbour=buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
@@ -72,37 +75,9 @@ export async function makeScene(){
   const optics=waterOptics(atlas,skyline,sky)
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
-  const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
-  const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000
-  for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
-  // The stretched grid is monotonic in X and Z. Interpolate the exact
-  // PlaneGeometry triangle beneath a floating object, including distant cells.
-  const segments=water.parameters.widthSegments, stride=segments+1
+  const {water,pos,stride,footprint,cell,surfaceY,update:updateSea}=waterGrid()
   const crest=crestReader(Float32Array.from({length:stride},(_,i)=>pos.getX(i)))
   const foamTone=new T.Color(0xd1e8e8),thinWater=new T.Color(0x268b8a)
-  const spacing=Float32Array.from({length:stride},(_,i)=>
-    Math.max(i?pos.getX(i)-pos.getX(i-1):0,i<segments?pos.getX(i+1)-pos.getX(i):0))
-  const footprint=Float32Array.from({length:pos.count},(_,i)=>
-    Math.max(spacing[i%stride],spacing[Math.floor(i/stride)]))
-  function cell(value:number,axis:'x'|'z'){
-    let lo=0,hi=segments
-    while(hi-lo>1){
-      const mid=(lo+hi)>>1
-      const coord=axis==='x'?pos.getX(mid):pos.getZ(mid*stride)
-      if(coord<=value)lo=mid
-      else hi=mid
-    }
-    return lo
-  }
-  function surfaceY(x:number,z:number){
-    const a=cell(z,'z')*stride+cell(x,'x'), b=a+stride, d=a+1, c=b+1
-    const u=(x-pos.getX(a))/(pos.getX(d)-pos.getX(a))
-    const v=(z-pos.getZ(a))/(pos.getZ(b)-pos.getZ(a))
-    if(u<0 || u>1 || v<0 || v>1)return undefined
-    return u+v<=1
-      ? (1-u-v)*pos.getY(a)+u*pos.getY(d)+v*pos.getY(b)
-      : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
-  }
   // The ferry's clock immediately updates the chart and collisions.
   // Commit visual poses and wash once, when this frame's grid is ready.
   // A near analytic wave can diverge from a coarse triangle at 100 m.
@@ -285,8 +260,7 @@ export async function makeScene(){
     sea.material.normalScale.setScalar(.25+.31*breeze)
     sea.material.roughness=.195+.045*breeze
     ripplePhase(ripples,facets,cx,cz,s.rippleX,s.rippleZ)
-    for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop,footprint[i]))
-    pos.needsUpdate=true;water.computeVertexNormals()
+    updateSea(wave,cx,cz,s.time,s.chop)
     grid=true
     waterX=cx;waterZ=cz
     placeFerries(trafficTime,true,trafficChop,undefined,wind)
@@ -302,6 +276,10 @@ export async function makeScene(){
     if(visit&&!visitors)visitors=bowVisitors(scene)
     visitors?.(s,visit,cx,cz,surfaceY)
     if(beach.mesh.visible)beach.update(level)
+    const margin=Math.min(1680-Math.abs(cx+4110),1950-Math.abs(cz-3776))
+    const nearSamil=margin>0&&detailAt(-4000,3424).step===8?T.MathUtils.smoothstep(margin,0,480):0
+    if(nearSamil&&!samil)samil=samilSurf(scene,land)
+    samil?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearSamil)
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
@@ -445,6 +423,10 @@ export async function makeScene(){
       if(nearSand){
         const mix=shore.tint(cx+pos.getX(i),cz+pos.getZ(i))
         if(mix)waterBase.lerp(cz+pos.getZ(i)<3500?rodas:martino,mix)
+      }
+      if(nearSamil&&samil){
+        const amount=samil.tint(cx+pos.getX(i),cz+pos.getZ(i))
+        if(amount)waterBase.lerp(beachWater,amount*nearSamil*.81)
       }
       color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
       const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z

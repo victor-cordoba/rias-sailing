@@ -1,3 +1,4 @@
+import {beachCrest,beachFade,beachWidth,sandEdge} from './samil-site.ts'
 import {islandSea} from './swell.ts'
 
 type Height=(x:number,z:number)=>number
@@ -12,7 +13,18 @@ export function manualTide(height:Height){
     level=metres
   }
   function surface(x:number,z:number,time:number,chop=1,size=0){
-    return level+waves.surface(x,z,time,chop,size)
+    const y=waves.surface(x,z,time,chop,size)
+    if(x< -4380||x> -3830||z<=3136||z>=4416)return level+y
+    // Spread the last crest over the shallow slope. Keep the same
+    // incoming phase across the run-up, so a single short wave can't
+    // poke a chain of disconnected sand patches through the sea.
+    const edge=sandEdge(z),d=Math.abs(x-edge-level*beachWidth(z)/beachCrest(z))
+    if(d>=27)return level+y
+    const f=Math.min(1,(27-d)/21)
+    const gain=f*f*(3-2*f)*beachFade(z)
+    const incoming=waves.surface(edge-5,z,time,chop,Math.max(size,4.65))
+    const wash=0.18*Math.tanh(incoming/0.18)
+    return level+y+(wash-y)*gain
   }
   return {get level(){return level},set,surface,setWind:waves.setWind,exposure:waves.exposure}
 }

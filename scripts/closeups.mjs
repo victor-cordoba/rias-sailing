@@ -76,7 +76,7 @@ try{
     ['vigo'],['avenidas'],['lonja'],['paseo-cangas'],['guixar'],['monteferro'],['pinta'],['baiona'],
     ['demora'],['demora',3],['popa',1.5,'j80',-18],['popa',3,'j80',-18]]
   // Explicit requests only. The default CI gallery retains its original size.
-  if(process.argv.length>2)studies.push(['san-simon'],['lazareto'],['san-anton'],['bouzas'],['terminal'],['alcabre'],['espigon'],['winche',1.5,'j80',19],['winche',3,'oceanis',-16],
+  if(process.argv.length>2)studies.push(['san-simon'],['lazareto'],['san-anton'],['bouzas'],['terminal'],['alcabre'],['espigon'],['samil'],['winche',1.5,'j80',19],['winche',3,'oceanis',-16],
     ['gobierno',1.5,'j80',-19],['gobierno',1.5,'ilca',13],['gobierno',3,'oceanis',13])
   for(const params of studies){
     if(process.argv.length>2&&!process.argv.slice(2).includes(params[0]))continue

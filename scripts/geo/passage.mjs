@@ -24,6 +24,7 @@ import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
+import {samilWatch,sandEdge} from '../../src/samil-site.ts'
 import {museumWatch,alongMuseum} from '../../src/alcabre-site.ts'
 import {bouzasPoint,terminal,carrier,bouzasWatch} from '../../src/bouzas-site.ts'
 import {fairleads} from '../../src/bouzas.ts'
@@ -42,6 +43,7 @@ const nearest=({x,z})=>Math.round(col(x))+w*Math.round(row(z))
 
 const scene=new T.Scene()
 const harbour=buildPort(scene,height)
+assert.equal(scene.getObjectByName('Samil · wall'),undefined)
 // Keep the original Vigo to Cíes LOD counts independent of the new
 // southern districts. Test their hulls, tides and culling separately.
 const southern=m=>m.boundingSphere?.center.z>9000
@@ -264,6 +266,36 @@ const portCount=portObstacles.length
   assert.equal(portObstacles.length,portCount)
   console.log('Alcabre · contacto de muro, escollera y ensanche del faro')
 }
+// Samil. A visit can also be triggered by approaching from Alcabre.
+// Its boardwalk stays on shore, without adding hidden contacts at sea.
+{
+  harbour.update(samilWatch.x,samilWatch.z,false,1.2)
+  const district=[]
+  scene.traverse(m=>{if(m.name.startsWith('Samil · '))district.push(m)})
+  assert.ok(district.length>=6&&district.length<=12)
+  assert.ok(district.every(m=>m.isInstancedMesh&&m.visible&&m.position.y===0))
+  const triangles=district.reduce((n,m)=>n+m.count*(m.geometry.index??m.geometry.attributes.position).count/3,0)
+  assert.ok(triangles<35000)
+  for(const id of Object.keys(fleet)){
+    assert.equal(departureProblem(samilWatch,id,height,1.2,portObstacles),'')
+    const s=start(id)
+    for(let z=3216;z<=4336;z+=8){
+      const x=sandEdge(z)
+      assert.equal(contact({...s,x:x-12,z,heading:90},height,portObstacles),'')
+      assert.equal(contact({...s,x:x+2,z,heading:90},height,portObstacles),'Encallado')
+    }
+  }
+  harbour.update(150,-60,true)
+  assert.ok(district.every(m=>!m.visible))
+  harbour.update(samilWatch.x,samilWatch.z,true)
+  assert.ok(district.every(m=>m.visible))
+  let count=0
+  scene.traverse(m=>{if(m.name.startsWith('Samil · '))count++})
+  assert.equal(count,district.length)
+  assert.equal(portObstacles.length,portCount)
+  harbour.update(150,-60,false)
+  console.log('Samil ·',count,'lotes y',triangles,'triángulos en tierra')
+}
 for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
   assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en la defensa del Lago')
@@ -465,7 +497,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   // A clear spawn alone missed the collision 29 s after casting off at Vigo.
   // Exercise the live hull, wind, leeway and both ferries, without steering.
   const scan=nearbyObstacles(all,portObstacles.length)
-  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch]
+  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch,samilWatch]
   for(const site of launches)for(const id of Object.keys(fleet))for(const auto of [false,true]){
     const s=departureState(id,site),input=defaults()
     const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
@@ -608,7 +640,8 @@ for(const [k,sign] of [[east,-1],[west,1]]){
 }
 const route=[anchor('San Simón'),{name:'Vano este',k:east},{name:'Vano oeste',k:west},
   anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas'),
-  anchor('Monteferro'),anchor('Baiona · Monterreal'),anchor('Baiona · La Pinta'),anchor('Vigo · Náutico')]
+  anchor('Monteferro'),anchor('Baiona · Monterreal'),anchor('Baiona · La Pinta'),anchor('Vigo · Náutico'),
+  anchor(bouzasWatch.name),anchor(museumWatch.name),anchor(samilWatch.name),anchor('Monteferro')]
 for(const {k,name} of route)assert.ok(clear[k],'Punto de paso bloqueado '+name)
 for(let i=1;i<route.length;i++){
   const a=route[i-1],b=route[i],steps=passage(a.k,b.k)

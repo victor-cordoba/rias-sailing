@@ -1,3 +1,4 @@
+import {samilMark} from './samil-site.ts'
 import {gallery,lantern} from './alcabre-site.ts'
 import {carrier,bouzasPoint} from './bouzas-site.ts'
 import {crossing,sanSimon,sanAnton} from './simon-site.ts'
@@ -60,7 +61,8 @@ export const landmarks=[
   {name:'Portacoches de Bouzas',x:carrier.x,z:carrier.z,y:18.6},
   {name:'Terminal de Bouzas',...bouzasPoint(257,12),y:8.4},
   {name:'Museo do Mar',x:gallery.x,z:gallery.z,y:13.8},
-  {name:'Faro do Museo',...lantern}
+  {name:'Faro do Museo',...lantern},
+  {name:'Praia de Samil',...samilMark}
 ]
 export type Landmark=typeof landmarks[number]
 

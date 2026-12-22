@@ -370,3 +370,7 @@ Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego c
 ## Alcabre
 
 [Comparación, referencia y vistas de control](docs/revisiones/alcabre/). Repetir `?vista=alcabre` y `?vista=espigon` con WebGL 2 y WebGPU a 393 × 852, 1194 × 834 y 1440 × 900. Recorrer en ambos sentidos la costa desde Bouzas y comprobar el cambio de mapa en la carta y a través de los prismáticos. Bloquear solo la imagen 4-4 y repetir con atlas. En el lado de la playa debe verse el muro hasta el agua y en la cara opuesta, las piedras sobre la pendiente. Comparar la arena con niveles 0, 0,44 y 1,20 m. Buscar una referencia lateral para validar torre, alzados y materiales.
+
+## Samil
+
+[Antes, después y detección del corte de espuma](docs/revisiones/samil/). Repetir `?vista=samil` en móvil, tableta y escritorio con el oleaje de poniente y después con levante. Acercarse por el oeste al puesto central. Pausar, alternar los niveles 0, +0,4, +0,8 y +1,2 m y regresar al inicio. Inspeccionar cortes, cintas suspendidas, charcos separados de la rompiente y halos al pasar de la malla general a la malla local. Cambiar Equilibrada/Cine y WebGL 2/WebGPU. Comprobar también las uniones con Alcabre, la transparencia del follaje y los tiempos de fotograma en iOS.
