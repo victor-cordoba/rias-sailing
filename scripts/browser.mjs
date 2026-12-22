@@ -65,6 +65,14 @@ async function check(width, height, built = false, extra = false) {
         await ui('chart-close').click()
       }
       if(name==='lente-3'){
+        await ui('landmark').selectOption('29')
+        await page.waitForFunction(()=>document.getElementById('bearing').dataset.target==='29')
+        assert.match(await ui('bearing').textContent(),/Demora 27[0-2]°|Demora 26[89]°/)
+        await capture('boyas-rodas')
+        await ui('chart-toggle').click()
+        assert.match(await ui('chart-target').textContent(),/Vista · Boyas de baño · Rodas/)
+        await capture('boyas-carta')
+        await ui('chart-close').click()
         for(const [value,subject,a,b] of [['15','peirao',336,351],['16','faro',228,244]]){
           await ui('landmark').selectOption(value)
           await page.waitForFunction(([a,b])=>{

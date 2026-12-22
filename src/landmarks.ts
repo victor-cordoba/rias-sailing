@@ -1,7 +1,7 @@
 import {innerArm,promenade} from './harbour-arms.ts'
 import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
-import {quayAxis,lightCies,causewayPoint} from './rodas.ts'
+import {quayAxis,lightCies,causewayPoint,swimCentre} from './rodas.ts'
 import {bridgePoint} from './rafts.ts'
 import {rande,pylon} from './navigation.ts'
 import {rad,wrap} from './sim.ts'
@@ -36,7 +36,8 @@ export const landmarks=[
   {name:'Dique interior del Náutico',...innerArm[innerArm.length-1],y:2.34},
   {name:'Paseo del Náutico',...promenade.centre,y:3.3},
   {name:'Pilono norte de Rande',...pylon(-1),y:56},
-  {name:'Pilono sur de Rande',...pylon(1),y:56}
+  {name:'Pilono sur de Rande',...pylon(1),y:56},
+  {name:'Boyas de baño · Rodas',...swimCentre,y:.42}
 ]
 export type Landmark=typeof landmarks[number]
 

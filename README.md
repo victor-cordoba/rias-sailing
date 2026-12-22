@@ -30,6 +30,10 @@ Elige **Viento y ajustes → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con 
 
 Pulsa **Seguir** para regresar a Vigo con el mismo barco. Puedes tomar la caña en cualquier momento. La escala pausa la navegación frente al dique, sin amarrar. Desde Vigo prueba los prismáticos sobre el club, la Estación Marítima y A Laxe. Las referencias de observación pueden estar en tierra. No son destinos del piloto.
 
+**Mar y velas.** El viento local simulado cambia la altura y la dirección del mar corto con retraso. Prueba a modificar **Desde** durante la navegación libre. A bordo, arrastra para mirar hacia arriba y compara el embolsamiento, los refuerzos y la apertura de la parte alta de la vela al cazar y amollar. En Equilibrada y Alta, el sol y las dos velas afectan al sombreado del agua. Son aproximaciones visuales.
+
+En **Cíes · Rodas**, elige **Prismáticos → Boyas de baño · Rodas**. Abre **Carta** para ver la fila de puntos amarillos sobre el arenal. Las boyas son elementos blandos y simulados, sin efecto de colisión. No indican el balizamiento actual de las islas.
+
 Para reconocer las islas elige **Viento y ajustes → Punto de salida → Boca de la ría**. Toca **Prismáticos → Mirada libre** y alterna entre **Monteagudo**, **Illa do Faro** y **San Martiño**. En **Cíes · Rodas** verás el arenal de cerca. Busca **Peirao de Rodas** y **Faro de Cíes** con los prismáticos. Cuando la loma tapa la torre aparece **Tras el relieve**. Para verla desde el oeste, cambia el punto de salida a **Atlántico · Faro de Cíes** y selecciona de nuevo el faro.
 
 Con una referencia seleccionada, pulsa **Carta**. El rombo ámbar indica su posición y la línea de puntos marca la dirección desde el barco. Sin una marca o paseo en curso verás su demora y distancia. Cierra con **×** para volver a la misma vista. Mirar una referencia deja el piloto y tu destino intactos.

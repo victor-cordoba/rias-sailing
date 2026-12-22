@@ -153,3 +153,9 @@ Comparar las vistas de 0.6.0 y 0.6.1 de la estación y el club desde la salida o
 [Antes](docs/revisiones/0.6.3/README.md). Desde la salida Puente de Rande, comparar `pilono-norte` y `pilono-sur` a 3× y `zona-2` a 1×. El [encuadre de referencia](https://commons.wikimedia.org/?curid=156108808) es oblicuo y terrestre. Buscar el arco blanco, los soportes grises y dos planos de cable. Revisar sombra y reflejos en `aproximacion`, cielo bajo el tablero en `cruce` y el contacto del muelle industrial con el agua en `domaio` frente a PNOA. Comparar la entrada al vano `desde-vigo` y la carta al llegar a San Simón `escala-simon`. La prueba táctil se ejecuta en Chromium. Quedan pendientes una foto desde la misma derrota y pruebas de Safari físico.
 
 Repetir también `paseo` y `laxe`. La referencia urbana de A Laxe muestra luz entre las ramas y huecos entre árboles. Verificar los bordes de los nuevos recortes de copa y la legibilidad de las barandillas a la misma distancia.
+
+## 0.7.1 · Cíes, maniobra y mar de viento
+
+Comparar con [0.7.0](docs/revisiones/0.7.0/README.md). Repetir el paso por Rande, la llegada a Vigo y la entrada en Rodas. Contrastar ondulación y contraste con las fotos de [Rodas](https://commons.wikimedia.org/?curid=48695675) y [Cangas](https://commons.wikimedia.org/?curid=19257617). Son otras condiciones y posiciones. En `boyas-rodas` y `boyas-carta` buscar la referencia amarilla al oeste y el balizamiento paralelo al arenal.
+
+En la pausa tras regresar del faro, comparar `rodas-ahorro` con `rodas-vela` sin adelantar la física, a 101° de giro de cámara y −8° de inclinación respecto al encuadre exterior. Mirar la forma de las crestas, el sombreado junto al casco y las discontinuidades en el reflejo. En `panos` revisar uniones del grátil, torsión, costuras y bandas de calado desde la bañera. Verificar la carga de la escota y que la prueba de caña sigue respondiendo. El número de dibujos de la escena no mide la velocidad en Safari.

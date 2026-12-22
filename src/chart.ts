@@ -13,6 +13,7 @@ type Height = (x:number,z:number)=>number
 const mile=1852
 import {geographicPoint} from './terrain'
 import {starts} from './navigation'
+import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
 const east=(x:number)=>geographicPoint(x,0).lon
 const bearing=(a:number)=>String(wrap(Math.round(a))).padStart(3,'0')+'°'
@@ -134,6 +135,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   const chartLabel=canvas.getAttribute('aria-label')
   const ctx=canvas.getContext('2d')!
   const footer=document.querySelector('footer')
+  const markers=swimBuoys(height)
   const track:Point[]=[]
   let leg:number|undefined
   let passage:Tour['legs']=[]
@@ -246,6 +248,15 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
         x=X(p.x);y=Y(p.z)
       }
     }
+    let swimVisible=false
+    if(zoom>=2)for(const marker of markers){
+      const x=X(marker.x),y=Y(marker.z)
+      if(x<0||y<0||x>w||y>h)continue
+      disc(x,y,zoom>3?4:2.5,'#ffca2b')
+      ctx.strokeStyle='#433818';ctx.lineWidth=1;ctx.stroke()
+      blocked.push({x,y,rx:5,ry:5})
+      swimVisible=true
+    }
     for(const o of obstacles){
       const x=X(o.x),y=Y(o.z),r=Math.max(zoom>2?3:1.4,o.radius/scale)
       if(x<-r||x>w+r||y<-r||y>h+r)continue
@@ -331,6 +342,11 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     if(mode.value!=='simple' && w>bar+234){
       ctx.fillStyle='#082735e6';ctx.fillRect(w-136,h-36,128,28)
       label('× Obstáculo simulado',w-72,h-22)
+    }
+    if(swimVisible&&w>290&&h>148){
+      ctx.fillStyle='#082735e6';ctx.fillRect(w-136,h-60,128,22)
+      disc(w-125,h-49,3.5,'#ffca2b')
+      label('Boyas simuladas',w-69,h-49)
     }
     get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O · '+bearing(boat.heading)+' · '+(boat.speed*3600/1852).toFixed(1)+' kn'
     get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'

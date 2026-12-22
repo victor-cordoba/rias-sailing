@@ -1,8 +1,10 @@
+import {windSea} from './wind-sea.ts'
+
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
 export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
-export const start = () => ({x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1})
+export const start = () => ({x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15})
 export type State = ReturnType<typeof start>
 export type Input = {wind:number,from:number,tiller:number,sheet:number}
 export const defaults = ():Input => ({wind:12,from:15,tiller:0,sheet:33})
@@ -45,6 +47,12 @@ export function step(s:State,c:Input,dt:number){
   s.x+=Math.sin(s.heading*rad)*s.speed*dt
   s.z-=Math.cos(s.heading*rad)*s.speed*dt
   s.chop=ease(s.chop,c.wind/12,dt,12)
+  // Keep the previous orientation during calms. Follow the shortest arc,
+  // independently of display rate or the boat's heading.
+  if(c.wind>0){
+    const delta=signed(c.from-s.chopFrom)
+    s.chopFrom=Math.abs(delta)<.001?wrap(c.from):wrap(s.chopFrom+ease(0,delta,dt,16))
+  }
   s.time+=dt
 }
 // Relative sheet load, not a calibrated force. A slack line carries no load.
@@ -54,7 +62,5 @@ export function loadRatio(s:State,c:Input){
   return Math.min(1,taut*Math.sin(incidence*rad)*(a.speed/(16*knot))**2)
 }
 
-// World-space swell persists in calm. Short waves follow wind strength with a lag.
-export const wave = (x:number,z:number,t:number,chop=1) =>
-  .19*Math.sin(x*.43+z*.28+t*2.24)+.09*Math.sin(x*.24-z*.94-t*3.1)
-  +chop*(.046*Math.sin(x*.49-z*1.83+t*4.3)+.018*Math.sin(x*2.4-z*3.56+t*6.4))
+// Standalone reference used by the school and sea tests.
+export const wave=windSea(defaults().from)

@@ -1,4 +1,4 @@
-import {wave} from './sim.ts'
+import {windSea} from './wind-sea.ts'
 
 type Land=(x:number,z:number)=>number
 const west=-17408,north=-5120,step=64,cols=145,rows=225
@@ -33,11 +33,18 @@ export function islandSea(height:Land){
   }
   // Angular frequencies and wave numbers from deep water dispersion.
   const w=tau/7.6,w2=tau/5.3,k=w*w/9.81,k2=w2*w2/9.81
-  function surface(x:number,z:number,t:number,chop=1){
-    const local=wave(x,z,t,chop)
+  let direction=15,localSea=windSea(direction)
+  function setWind(from:number){
+    if(direction===from)return
+    direction=from
+    localSea=windSea(from)
+  }
+  function surface(x:number,z:number,t:number,chop=1,size=0){
+    const local=localSea(x,z,t,chop,size)
     const e=exposure(x,z)
     if(e===0)return local
-    return local+e*(.38*Math.sin(k*x-w*t)+.115*Math.sin(k2*(.96*x+.28*z)-w2*t))
+    return local+e*(.38*smooth((44-size)/24)*Math.sin(k*x-w*t)+
+      .115*smooth((21-size)/11)*Math.sin(k2*(.96*x+.28*z)-w2*t))
   }
-  return {surface,exposure}
+  return {surface,exposure,setWind}
 }

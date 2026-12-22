@@ -1,6 +1,7 @@
 import {sanMartino,place} from './san-martino'
 import {inland} from './tide'
 import {nosaSenora} from './nosa'
+import {rodasEdge,swimBuoys} from './rodas'
 import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
 
@@ -16,19 +17,20 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     seed=Math.imul(1664525,seed)+1013904223|0
     return (seed>>>0)/4294967296
   }
-  // Find the eastern edge of the sand, avoiding the lagoon behind it.
-  function shore(z:number){
-    let x=-13700
-    while(x>-14500&&height(x,z)===0)x-=4
-    while(x<-13700&&height(x,z)>0)x+=.5
-    return x
-  }
+  const markers=swimBuoys(height)
+  const floats=new T.InstancedMesh(new T.SphereGeometry(.44,12,8),
+    new T.MeshStandardMaterial({color:0xffc324,roughness:.47}),markers.length)
+  floats.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  floats.name='Rodas · boyas de baño simuladas'
+  const buoyMatrix=new T.Matrix4()
+  floats.frustumCulled=false
+  island.add(floats)
   const sand:number[]=[],tones:number[]=[],faces:number[]=[]
   const foam:number[]=[],alpha:number[]=[],sheets:number[]=[]
   const edges:number[]=[]
   const dry=new T.Color(0xe7d8b4),damp=new T.Color(0x98876c)
   for(let i=0;i<=200;i++){
-    const z=2010+i*4,x=shore(z)
+    const z=2010+i*4,x=rodasEdge(height,z)
     const taper=T.MathUtils.smoothstep(Math.min(i,200-i),0,16)
     edges.push(x)
     // Fade into the high beach, keeping the two headlands visible.
@@ -151,6 +153,17 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     island.visible=distance<4700
     if(!island.visible)return
     if(lastLevel!==level)setShore(level)
+    // Soft floats follow the same triangle as the wake and the school
+    // buoy at any tide level. Keep their centres tied to chart coordinates.
+    floats.visible=distance<1800
+    if(floats.visible){
+      for(let i=0;i<markers.length;i++){
+        const b=markers[i]
+        const y=surface(b.x-cx,b.z-cz)??level
+        floats.setMatrixAt(i,buoyMatrix.makeTranslation(b.x,y+.13,b.z))
+      }
+      floats.instanceMatrix.needsUpdate=true
+    }
     for(let i=0;i<edges.length;i++){
       const v=2010+i*4
       const front=1.8+1.2*Math.sin(time*1.6+v*.075)+.48*Math.sin(time*3+v*.31)

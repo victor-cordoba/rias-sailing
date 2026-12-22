@@ -12,3 +12,22 @@ export const causeway={x:-14586,z:2116,dx:-94,dz:122,width:5}
 export function causewayPoint(fraction:number){
   return {x:causeway.x+fraction*causeway.dx,z:causeway.z+fraction*causeway.dz}
 }
+
+// Find the eastern edge of the sand without crossing the lagoon.
+type Land=(x:number,z:number)=>number
+export function rodasEdge(height:Land,z:number){
+  let x=-13700
+  while(x>-14500&&height(x,z)===0)x-=4
+  while(x<-13700&&height(x,z)>0)x+=.5
+  return x
+}
+
+// A scenic swimming line, not positions of deployed aids to navigation.
+// These soft floats are distinct from solid and hazardous objects.
+export const swimCentre={x:-14225,z:2368}
+export function swimBuoys(height:Land){
+  return Array.from({length:15},(_,i)=>{
+    const z=swimCentre.z+(i-7)*34
+    return {x:rodasEdge(height,z)+100,z}
+  })
+}

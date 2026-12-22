@@ -90,3 +90,7 @@ El brazo interior, su escalera, los nuevos paños acristalados y las letras del 
 Perfil de dintel extruido con curva cuadrática e instancias compartidas entre torres. Manguitos y juntas mediante geometría propia. Naves, luminarias y puertas de Domaio con los materiales del puerto. La [fotografía de contraste](https://commons.wikimedia.org/?curid=156108808) se consulta en origen y queda fuera de los recursos del juego.
 
 En el paseo del Náutico y A Laxe se sustituyen las esferas por tres planos cruzados por árbol, ramas y un recorte original RGBA de 192 × 192 con mipmaps generado en memoria. Sin recursos de red añadidos.
+
+### 0.7.1 · Paños, agua y balizamiento
+
+Dos texturas originales de 512 × 1024 en [sailcloth.ts](src/sailcloth.ts), con bandas de calado, refuerzos y paños. Sustituyen los segmentos de cilindro de las tres bandas por vela. [shapeCloth](src/cloth-shape.ts) ajusta las cuerdas de cada fila con el grátil fijo. La iluminación del agua usa dos triángulos con los tres puños transformados. Sin trazado de rayos sobre la escena completa. Los flotadores son una sola malla instanciada de esferas generadas, sin incluir píxeles de la fotografía.
