@@ -27,9 +27,8 @@ export function station(z:number){
   return {beam:curve(1),sheer:curve(2),bottom:curve(3)}
 }
 
-export function hullGeometry(){
+export function hullGeometry(steps=64){
   const pos:number[]=[],rgb:number[]=[],idx:number[]=[],paint=new T.Color()
-  const steps=64
   function point(x:number,y:number,z:number,color:number,shade=1){
     pos.push(x,y,z)
     paint.setHex(color).multiplyScalar(shade)

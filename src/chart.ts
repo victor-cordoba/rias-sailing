@@ -5,6 +5,7 @@ import {placeNames,type Box} from './chart-labels'
 import {localName,locationCard} from './location'
 import './chart.css'
 import {logFix} from './route'
+import {course,pins,markGate,signals,type Regatta} from './regatta'
 import type {Tour} from './guide'
 import {reciprocal} from './wind-dial'
 import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
@@ -153,6 +154,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   const track:Point[]=[]
   let leg:number|undefined
   let passage:Tour['legs']=[]
+  let race:Regatta|undefined
   let boat:State,wind:Input,lastTime=-1
   let zoom=0,scale=1,w=0,h=0
   let center:Point={x:0,z:0},origin:Point={x:0,z:0}
@@ -312,6 +314,43 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     ctx.lineWidth=3;ctx.strokeStyle='#fff9df';ctx.stroke()
     ctx.lineWidth=1.6;ctx.strokeStyle='#00716e';ctx.stroke()
     let info='Toca el agua para marcar · Rayado sin datos'
+    if(race){
+      const active=race.player.leg
+      ctx.save()
+      ctx.setLineDash([5,4])
+      ctx.lineWidth=2
+      ctx.strokeStyle='#124967'
+      ctx.beginPath()
+      for(const m of course)ctx.lineTo(X(m.x),Y(m.z))
+      ctx.stroke()
+      ctx.setLineDash([])
+      for(let i=0;i<3;i++){
+        const a=i===0?pins[0]:markGate(i,4),b=i===0?pins[1]:markGate(i,45)
+        ctx.lineWidth=4
+        ctx.strokeStyle='#fff9e9'
+        line(X(a.x),Y(a.z),X(b.x),Y(b.z))
+        ctx.lineWidth=2
+        ctx.strokeStyle=(active===i||active===3&&i===0)?'#006e5f':'#9c4c22'
+        line(X(a.x),Y(a.z),X(b.x),Y(b.z))
+      }
+      ctx.font='bold 12px system-ui'
+      ctx.textAlign='center'
+      ctx.textBaseline='middle'
+      pins.forEach((p,i)=>{
+        const x=X(p.x),y=Y(p.z)
+        disc(x,y,i<2?6:10,'#092e44')
+        disc(x,y,i<2?4:8,i<2?'#ff6331':'#ffce55')
+        if(i>=2){ctx.fillStyle='#092e44';ctx.fillText(i===2?'A':'B',x,y)}
+      })
+      for(const rival of race.rivals){
+        const x=X(rival.s.x),y=Y(rival.s.z)
+        disc(x,y,7,'#102738')
+        needle(x,y,rival.s.heading,'#'+rival.color.toString(16).padStart(6,'0'),7)
+      }
+      ctx.restore()
+      const flag=signals(race,boat)
+      info=flag.title+' · '+flag.hint
+    }
     if(ref){
       const x=X(ref.x),y=Y(ref.z),{range,bearing:azimuth}=visualFix(boat,ref)
       ctx.save()
@@ -429,6 +468,13 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       follow=false
       cache=undefined
       draw()
+    }else if(race&&boat&&Math.hypot(boat.x-515,boat.z+370)<255){
+      previousZoom=zoom
+      zoom=4.65
+      center={x:515,z:-370}
+      follow=false
+      cache=undefined
+      draw()
     }else recenter()
     get('close').focus({preventScroll:true})
   }
@@ -520,7 +566,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   window.addEventListener('resize',resize)
   if(footer)new ResizeObserver(resize).observe(footer)
   resize()
-  return (s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour},metres=0,sight=s.heading)=>{
+  return (s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour},metres=0,sight=s.heading,competition?:Regatta)=>{
+    race=competition
     look=sight
     if(level!==metres){
       level=metres
@@ -540,7 +587,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     const goal=leg===undefined?undefined:passage[leg]
     const title=point?(route.value===''?'':route.selectedOptions[0].text):
       goal?.card??''
-    locate(boat,point??goal,track,reset,title)
+    const flag=race&&race.player.leg<4?signals(race,s):undefined
+    locate(boat,point??flag?.target??goal,track,reset,point?title:flag?.card??title)
     draw()
   }
 }

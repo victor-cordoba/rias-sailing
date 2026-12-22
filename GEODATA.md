@@ -283,3 +283,7 @@ Ocho pasarelas tienen un apoyo fijo a 3,48 o 2,98 m y un apoyo sobre la cara sup
 ### Índice para las consultas en navegación
 
 Cada detalle de 8 m debe quedar dentro de su tesela de 4096 m. El descodificador impide duplicados y guarda la referencia por fila y columna. La interpolación triangular y el tratamiento de las uniones se mantienen. El máximo de las cotas leídas sirve exclusivamente para interrumpir las consultas de terreno en los perfiles de reflexión. Una cota a más distancia ya no puede elevar el perfil si el rayo sobrepasa ese máximo. Las estructuras se evalúan después.
+
+### Campo de regatas frente a Vigo
+
+Coordenadas locales en metros, X al este y Z al sur. Centro de salida (670, −325), A (340, −490), B (410, −240). La línea perpendicular al primer tramo mide 72 m. El perímetro por los centros es de unos 902 m y aumenta al abrirse en los virajes. Boyas y campo temporales de juego, sin correspondencia con marcas reales. Carta, contacto y render usan [las mismas posiciones](src/regatta.ts).

@@ -306,3 +306,7 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 [Comparación de las tres embarcaciones y de la vista vertical](docs/revisiones/reflejos/). Al virar, el rizado debe seguir el viento y conservar su fase al cruzar el norte, al pausar, al navegar a ritmo acelerado y al recentrar la malla. En Cine comprobar la imagen reflejada a la altura del agua, con ola fuerte y cielo de tarde o niebla. La contribución difusa usa el tono del cielo activo. Se necesitan imágenes reales WebGL 2 y WebGPU, coste de la cadena de mipmaps y repetición en iPhone al rotar entre ambas bandas.
 
 [Escotas del J/80 y Oceanis](docs/revisiones/escotas/). Cuatro vistas diagnósticas y barrido de interferencias en V8. Pendientes primeros planos a bordo con luz rasante y giro del tambor en navegador.
+
+### Salida y viraje en la regata
+
+[Secuencia de encuadres en CPU](docs/revisiones/regata/). Comprobar además `?modo=regata` con las luces, la costa y los mandos activos. A 390 × 844 y 1194 × 834 las dos banderas y cuatro cascos deben quedar visibles desde la salida. En A se debe ver el cambio de amura y el paso marcado a babor. En la carta tienen que caber los tres vértices. Pausar durante el último segundo, girar la cámara, reanudar, volver a salir con el capitán y comprobar que el reloj vuelve a 10 s. Probar la combinación con `?modo=farina` y el regreso al velero anterior.

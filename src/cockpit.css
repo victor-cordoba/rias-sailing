@@ -90,8 +90,20 @@ header #settings,header #settings[open]{
 #school button:focus-visible{outline:2px solid #fdd295;outline-offset:-2px}
 #school button:active{background:#214759}
 #school #play-express svg{color:#ffce86}
-#play-express span{margin-left:auto;padding:4px 7px;border:1px solid #ffc98066;border-radius:13px;
+#school :is(#regatta,#play-express) span{margin-left:auto;padding:4px 7px;border:1px solid #ffc98066;border-radius:13px;
   font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:#ffce86;text-transform:uppercase}
+#school #regatta span{color:#8de9d9;border-color:#81eed665}
+#school #regatta[aria-pressed=true] span{color:#07584d;border-color:#20766770}
+#race-wind{font-size:13px;color:#9be6d7}
+body.racing #lesson{border:1px solid #fff3;background:#0b2736f2;border-radius:17px;padding:9px 12px;min-width:0}
+body.racing #lesson :is(#goal,#result){margin:0;padding:0;color:#f6faff;background:none;font-variant-numeric:tabular-nums}
+body.racing #lesson #goal{font-weight:700;font-size:15px}
+body.racing #lesson #result{display:block;color:#95ebda;margin-top:3px;font-size:13px}
+@media (max-width:520px),(max-height:440px){
+  body.racing #lesson{padding:7px 9px;right:auto}
+  body.racing #lesson #goal{font-size:13px}
+  body.racing #lesson #result{font-size:12px}
+}
 #express-error{margin:0 10px;padding:6px;color:#ffe3b1;font-size:14px}
 #school button[aria-pressed=true]{background:#fff7e4;color:#162f3b}
 #school #reset{color:#ffdcaa;margin-top:4px;background:#ffffff0b}

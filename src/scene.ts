@@ -14,6 +14,8 @@ import {atmosphere} from './atmosphere'
 import {makeWake} from './wake'
 import {trafficShade} from './traffic-light'
 import {buildFerry} from './ferry'
+import {raceView} from './rivals.ts'
+import {countdown,type Regatta} from './regatta.ts'
 import {boatLocker,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
 import {bridgeLight} from './bridge-light'
@@ -225,6 +227,7 @@ export async function makeScene(){
   }
   const boat=new T.Group();scene.add(boat)
   const setBoat=boatLocker(boat),finishRig=rigLight()
+  let regattaView:ReturnType<typeof raceView>|undefined
   const reflectedCloth=new T.Color(0xd6d9ce)
   const panelNormal=new T.Vector3(),edge=new T.Vector3()
   function planeOf(cloth:Cloth,direct:number,shadow:typeof finishRig.main){
@@ -241,7 +244,7 @@ export async function makeScene(){
     shadow.update(a,b,c,sun,direct)
     return sailLight(a,b,c)
   }
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false){
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
@@ -279,6 +282,11 @@ export async function makeScene(){
     grid=true
     waterX=cx;waterZ=cz
     placeFerries(trafficTime,true,trafficChop)
+    if(regatta&&foresail){
+      regattaView??=raceView(scene,regatta.rivals,mainsail.material.map,foresail.material.map,water)
+      regattaView.root.visible=true
+      regattaView.draw(regatta,cx,cz,(x,z)=>surfaceY(x,z)??wave(x+cx,z+cz,s.time,s.chop),level)
+    }else if(regattaView)regattaView.root.visible=false
     wake(s,cx,cz,surfaceY,level,boat)
     if(visit&&!visitors)visitors=bowVisitors(scene)
     visitors?.(s,visit,cx,cz,surfaceY)
@@ -367,8 +375,14 @@ export async function makeScene(){
       camera.lookAt(camera.position.x+Math.sin(view)*8.53*scale-side*Math.cos(view),
         eyeY-.1+level+(boat.position.y-level)*.65,camera.position.z-Math.cos(view)*8.53*scale-side*Math.sin(view))
     }else{
-      camera.position.set(s.x-distance*Math.sin(angle),(cruiser?8.9:dinghy?3.95:6.8)+level,s.z+distance*Math.cos(angle))
-      camera.lookAt(s.x,(cruiser?5.7:dinghy?2.25:4.05)+level,s.z)
+      // Open on the whole fleet and both pins, then ease back to the
+      // normal chase view. Onboard and binocular controls remain immediate.
+      const wide=regatta?1-T.MathUtils.smoothstep(s.time,countdown-.5,countdown+6.5):0
+      const back=Math.max(55,43/(camera.aspect*Math.tan(camera.fov*rad*.5)))
+      const reach=T.MathUtils.lerp(distance,back,wide)
+      const height=T.MathUtils.lerp(cruiser?8.9:dinghy?3.95:6.8,back*.54,wide)
+      camera.position.set(s.x-reach*Math.sin(angle),level+height,s.z+reach*Math.cos(angle))
+      camera.lookAt(s.x+dx*wide*15,T.MathUtils.lerp(cruiser?5.7:dinghy?2.25:4.05,2,wide)+level,s.z+dz*wide*15)
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect&&!closeUp)camera.rotateX(pitch)

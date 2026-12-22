@@ -158,3 +158,7 @@ En 0.9.0 se inicia C13.3 en una escena separada, con dos vehículos y récord po
 | B10.3 · 7/10 · pendiente | B10.1, motor, defensas, colisión y amarres | Atracar en ambas bandas, dar largos, traveses y esprines, ajustar a la marea y desatracar. | Comparar dos intentos desde cubierta y muelle, sin viento y con viento cruzado. Medir velocidad de contacto, tensión y deriva. Empezar por un atraque lateral con el Oceanis. |
 
 Cada maniobra tendrá demostración, ejecución guiada, ejecución libre y evaluación del resultado real. Los ejercicios básicos existentes de boya y cambio de amura se conservan. El trimado global actual todavía no simula la transferencia de carga entre winches.
+
+### B14.0 · Regata local · En prueba
+
+Depende de J/80, instructor, colisiones y carta. Aceptar al salir entre dos boyas a la señal, corregir una llamada, franquear A y B y cruzar la meta en orden contra tres veleros. [Pruebas de paso y clasificación](../tests/regatta.test.mjs) y [encuadres](revisiones/regata/). El piloto de cada rival sigue su propia línea y todavía no negocia derechos de paso. Siguiente paso, prueba táctil completa y maniobras de evasión al converger.

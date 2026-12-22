@@ -10,9 +10,9 @@ type Sample={x:number,z:number,dx:number,dz:number,time:number,power:number,turn
 
 // Keep the wake in world space during a turn. The ribbon samples the exact
 // displaced triangles of the same near grid as the school buoy.
-export function makeWake(scene:T.Scene,waterGrid?:T.PlaneGeometry){
-  const trail:Sample[]=[],count=56
-  const cuts=16,bow=(cuts+1)*4,points=bow+count*6
+export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=false){
+  const trail:Sample[]=[],count=rival?28:56
+  const cuts=rival?8:16,bow=(cuts+1)*4,points=bow+count*6
   const geometry=new T.BufferGeometry()
   const pos=new T.Float32BufferAttribute(new Float32Array(points*3),3)
   const color=new T.Float32BufferAttribute(new Float32Array(points*4),4)
@@ -35,7 +35,7 @@ export function makeWake(scene:T.Scene,waterGrid?:T.PlaneGeometry){
   }))
   ribbon.frustumCulled=false
   scene.add(ribbon)
-  const spray=shoulder(ribbon,map)
+  const spray=rival?undefined:shoulder(ribbon,map)
   const widths=new Float32Array((cuts+1)*2)
   function contact(q:number,side:number){
     const t=(.024+.54*q)*cuts/.77,i=Math.floor(t)
@@ -110,7 +110,7 @@ export function makeWake(scene:T.Scene,waterGrid?:T.PlaneGeometry){
         color.setXYZW(k,.83,.95,.97,width===0?0:Math.min(1,strength*(.9+.59*side*lean)))
       }
     }
-    spray(s.x,s.z,dx,dz,s.time,s.speed,profile.length,lean,water,contact,.33+.66*breaking)
+    spray?.(s.x,s.z,dx,dz,s.time,s.speed,profile.length,lean,water,contact,.33+.66*breaking)
     for(let i=0;i<size;i++){
       const p=trail[i+skip],age=Math.max(0,s.time-p.time)
       const fade=Math.max(0,1-age/8)**2*p.power*Math.min(1,(size-i-1)/6)

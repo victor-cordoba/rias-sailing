@@ -1,6 +1,8 @@
 # Siguientes tareas
 
-**Estado de partida**. La [PR #25](https://github.com/victor-cordoba/rias-sailing/pull/25) se integró en `8b12fcf`. [Galería revisada](docs/revisiones/0.10.0/). 189 pruebas de Node 24, seis de Python y seis grupos de navegador correctos. Verificar [Hostinger](docs/HOSTINGER.md) por separado. La última lectura disponible de la web fue anterior al merge y el control posterior no obtuvo runner. No repetir la revisión ni abrir una nueva PR hasta disponer de capacidad. Continuar en la rama activa con pruebas independientes.
+**Estado de partida**. La [PR #25](https://github.com/victor-cordoba/rias-sailing/pull/25) se integró en `8b12fcf`. [Galería revisada](docs/revisiones/0.10.0/). 189 pruebas de Node 24, seis de Python y seis grupos de navegador correctos. Verificar [Hostinger](docs/HOSTINGER.md) por separado. La última lectura disponible de la web fue anterior al merge y el control posterior no obtuvo runner. Agrupar 0.11.0 y las correcciones de navegación en una revisión para probar también la vista nativa de Hostinger. Evitar reintentos sin capacidad y pushes repetidos sobre una revisión abierta.
+
+- En el menú del capitán probar **Regata** y **Fariña Express**, una vuelta completa en J/80, pausa y vuelta desde el arcade. Comprobar las dos entradas directas, el paso a un ejercicio y la vuelta al velero preferido. Registrar el enlace de prueba y contrastar con la versión del servidor.
 
 - Verificar el canal de [O Berbés](docs/revisiones/berbes/) a nivel de cubierta en el navegador y contrastar las alturas de los talleres y las grúas. Mantener las dos entradas de la dársena libres al situar pesqueros amarrados.
 - Comparar perfiles de roca y arbolado en la cara de mar de Cíes, dirección de sombra en la Estación y el tamaño aparente de las fachadas en Cangas. Contrastar los dos pares de winches del crucero desde ambas bandas. Evitar la repetición de galerías y comprobar coste en iPad.

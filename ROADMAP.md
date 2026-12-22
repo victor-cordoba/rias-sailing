@@ -67,3 +67,7 @@ En 0.9.0 comparar el abatimiento del ILCA al través y en popa antes de ajustar 
 1. **Costa y mar**. Contrastar el perfil desde el Náutico con Vigo y Cangas a la misma distancia focal. Mejorar primero los cantiles, las fachadas visibles, el muelle y las sombras junto al agua. Repetir después en Rande, San Simón, Rodas y la cara atlántica. Conservar la travesía sin cortes y documentar la procedencia de cada corrección.
 2. **Barco**. Contrastar recorridos del J/80, tornillería, mordazas, sombras de contacto y paso de la mayor por los motones. Medir el giro y la pérdida de arrancada después de una virada fallida en ambos sentidos. Los tiempos del modelo no son mediciones en el mar.
 3. **Carrera**. Revisar los trece encuadres de los dos recorridos, legibilidad nocturna, sensación de planeo, aviso de disparo y animación de entrega. Medir en iOS los gestos simultáneos y la liberación de recursos al repetir.
+
+### Regata individual frente a Vigo
+
+Primera manga triangular con cuatro J/80, salida y meta compartidas, señal de salida, dos pasos a babor, carta y resultado. Validar las diferencias de estrategia y la maniobra de los rivales ante un cruce. El multijugador y el arbitraje reglamentario siguen pendientes.

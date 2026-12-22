@@ -188,3 +188,7 @@ El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno
 - [O Berbés](docs/revisiones/berbes/). Plano y comparativas derivados de PNOA y MDT, IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Transformaciones](GEODATA.md#canal-de-o-berbés-y-explanada-industrial). Nave, cubierta de chapa, lucernarios, vanos y escalas de creación propia. Textura de 512 × 128 generada en memoria y compartida por las cubiertas.
 
 Las [cuatro roldanas](src/sheet-blocks.ts), los soportes, las [escotas](src/sheet-tube.ts) y sus vistas de control son geometría y materiales originales. Las medidas de cada herraje son aproximadas.
+
+### Regata de Vigo
+
+Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos subdivisiones. Las boyas hinchables, los gallardetes, la guía, los colores de los equipos y la señal sonora son originales. No se importa ningún modelo nuevo. [Diagnóstico 3D](docs/revisiones/regata/).

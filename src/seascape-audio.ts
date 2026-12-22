@@ -110,7 +110,29 @@ function mix(ctx:AudioContext){
     wave.start(t,Math.random()*3,d)
     wave.onended=()=>pan.disconnect()
   }
+  let signal:GainNode|undefined
+  function horn(){
+    const now=ctx.currentTime
+    signal?.disconnect()
+    signal=ctx.createGain()
+    signal.connect(master)
+    const gain=signal.gain
+    gain.setValueAtTime(0,now)
+    gain.linearRampToValueAtTime(.115,now+.03)
+    gain.linearRampToValueAtTime(.089,now+.55)
+    gain.linearRampToValueAtTime(0,now+.74)
+    for(const hz of [266,399,531]){
+      const note=ctx.createOscillator()
+      note.frequency.setValueAtTime(hz*.975,now)
+      note.frequency.linearRampToValueAtTime(hz,now+.04)
+      note.connect(signal)
+      note.start(now)
+      note.stop(now+.75)
+    }
+  }
   function mute(){
+    signal?.disconnect()
+    signal=undefined
     guest.stop()
     splashBus?.disconnect()
     splashBus=undefined
@@ -120,7 +142,7 @@ function mix(ctx:AudioContext){
     master.gain.value=0
     last=-1
   }
-  return {play,mute,knock,splash,guest}
+  return {play,mute,knock,splash,guest,horn}
 }
 
 export class SeascapeAudio{
@@ -139,6 +161,9 @@ export class SeascapeAudio{
       this.sound?.splash(side,vault)
   }
 
+  horn(){
+    if(this.active&&this.unlocked&&this.ctx?.state==='running'&&!document.hidden)this.sound?.horn()
+  }
   async enable():Promise<boolean>{
     try{
       const ctx=this.ctx??=new AudioContext()

@@ -2,7 +2,7 @@
 <h1 align="center">O Capitán do Carallo</h1>
 <p align="center"><strong>Conquista las Rías Baixas</strong></p>
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.10.0 del repositorio · 3 veleros · 13 salidas · 6 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.11.0 del repositorio · 3 veleros · 13 salidas · 6 paseos"></a>
 </p>
 
 <p align="center">Sal del Náutico de Vigo, cruza a Cangas o pon rumbo a las Cíes.<br>Si el viento te viene de proa, te toca ganar la isla bordo a bordo.</p>
@@ -13,6 +13,8 @@
 </p>
 
 [![Vista exterior del velero frente a Rodas en el juego](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas)
+
+**Cuatro J/80 en la línea de salida.** Entra en la [Regata de Vigo](https://sailing.victorcordoba.com/?modo=regata), espera la señal y deja las dos balizas a babor. ¿Puedes ganarle a Sálvora?
 
 **¿Te apetece una carrera nocturna?** Abre el menú del capitán y juega a [Fariña Express](https://sailing.victorcordoba.com/?modo=farina). Planeadora o moto de agua, seis fardos y una sola llamada a Gaspar.
 

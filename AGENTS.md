@@ -152,3 +152,7 @@ Al modificar la óptica del mar, conservar el avance de fase a paso fijo en [sim
 En los dos barcos con foque, mantener la unión de la parte móvil de cada escota con la primera vuelta fija. Comparar [el recorrido](docs/revisiones/escotas/) y probar las dos amuras al cambiar poleas, brazolas o tambores. El ILCA conserva su propio aparejo.
 
 El propietario ha pedido acceso directo a Fariña desde el menú del capitán. Mantener `?modo=farina`, el botón y la combinación de toques. Al salir debe quedar la partida anterior en pausa. El modo se carga bajo demanda.
+
+### Regata
+
+Conservar el acceso por el capitán y `?modo=regata`. Mantener las cuatro simulaciones J/80 a 60 pasos por segundo con las mismas condiciones. La proa interpolada determina el cruce y la carta comparte las posiciones de la escena. Probar la [manga completa](tests/regatta.test.mjs), la aproximación en vertical y la vuelta desde Fariña antes de integrar cambios de control, cámara o trimado. Agrupar las comprobaciones en una sola revisión.

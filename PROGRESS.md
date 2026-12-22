@@ -170,3 +170,7 @@ En V8, 222 pruebas aprobadas, tipado estricto con las declaraciones disponibles 
 ### Acceso a Fariña
 
 Menú del capitán con iconos y Fariña Express a un toque. El acceso `?modo=farina` comparte la carga diferida y la salida con la combinación original. En V8 se ha probado la apertura, doble toque, salida, recuperación tras fallo de carga, atajo y reanudación con el módulo pendiente, usando dobles de interfaz. El [recorrido de flota](scripts/fleet.mjs) comprueba también la selección en móvil y la reapertura por atajo.
+
+## 22 de diciembre de 2026 · 0.11.0 en la rama de trabajo
+
+El capitán abre Fariña Express o una [regata de cuatro J/80](docs/revisiones/regata/). La primera salida tiene 72 m de línea, 10 s de cuenta atrás y dos balizas de paso en el frente de Vigo. En V8 con TypeScript y Three.js, 226 pruebas correctas, comprobación de tipos sin diagnósticos y tres aperturas y retornos del arcade. La manga sintética guiada completó el recorrido en segundo lugar con la mayor automática. La prueba táctil se ha añadido a `scripts/fleet.mjs`. Quedan por comprobar el paquete de Node 24, el navegador y Hostinger para este lote.
