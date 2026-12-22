@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {wave} from './sim.ts'
 import {harbourTraffic} from './harbour-traffic.ts'
 
-type Obstacle={x:number,z:number,radius:number}
+import type {Obstacle} from './navigation.ts'
 
 // Simulated service, not an actual shipping lane, timetable or bathymetric
 // clearance. Local X east and Z south, centred on 42.244 N, 8.728 W.
@@ -129,7 +129,7 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
   const ferry=catamaran()
   const move=extras?harbourTraffic(scene,circuit,obstacles,()=>ferry.clone()):undefined
   scene.add(ferry)
-  const collision=Array.from({length:3},()=>({x:0,z:0,radius:4.65}))
+  const collision:Obstacle[]=Array.from({length:3},()=>({x:0,z:0,radius:4.65}))
   obstacles.push(...collision)
   const centre=new T.Vector3(),forward=new T.Vector3(),previous=new T.Vector3()
   const trail=new T.BufferGeometry()
@@ -158,11 +158,15 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
       return
     }
     sample(time,centre)
-    sample(time+.6,forward).sub(sample(time-.6,previous)).normalize()
+    sample(time+.6,forward).sub(sample(time-.6,previous))
+    const vx=forward.x/1.2,vz=forward.z/1.2
+    forward.normalize()
     const dx=forward.x,dz=forward.z
     collision.forEach((o,i)=>{
       o.x=centre.x+8*(i-1)*dx
       o.z=centre.z+8*(i-1)*dz
+      o.vx=vx
+      o.vz=vz
     })
     // Hundreds of physics ticks can share one rendered wake at high speed.
     if(!visual)return

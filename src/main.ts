@@ -10,12 +10,13 @@ import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
 import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
-import {contact,impact,starts} from './navigation'
+import {contact,starts} from './navigation'
+import {pushOff,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {SeascapeAudio} from './seascape-audio'
-import {loadRatio,knot} from './sim'
+import {backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
 
 function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{}){
   const el=document.getElementById(id)!
@@ -162,7 +163,9 @@ async function launch(){
   })
   const place=document.querySelector<HTMLSelectElement>('#place')!
   for(const [i,p] of starts.entries())place.add(new Option(p.name,String(i)))
-  let cruise=true,incident=''
+  let cruise=true
+  let lastStrike:Strike|undefined,hitTime=-Infinity,lastPush=-Infinity
+  const previousPose={x:0,z:0,heading:0}
   get('light').onchange=()=>{
     const light=get('light').value
     document.body.classList.toggle('dusk',light==='sunset')
@@ -404,7 +407,9 @@ async function launch(){
     guide=undefined
     clearArrival()
     stopover=false
-    incident=''
+    lastStrike=undefined
+    lastPush=hitTime=-Infinity
+    get('recover').hidden=true
     release()
     mission=exercise(mode==='ria'?'buoy':mode)
     for(const id of ['ria','buoy','tack'])get(id).setAttribute('aria-pressed',String(id===mode))
@@ -441,7 +446,7 @@ async function launch(){
   }
   selectBoat.onchange=()=>{
     const id=boatId(selectBoat.value)
-    if(!cruise||guide||incident){
+    if(!cruise||guide){
       preferred=id
       reset('ria')
       return
@@ -458,7 +463,7 @@ async function launch(){
     if(arrived)clearArrival()
     if(!inspecting&&!closeUp)changeHullView(s.boat,id,onboard)
     preferred=s.boat=id
-    s.leeway=0
+    s.leeway=s.aback=s.jibBack=0
     boatDetails()
     sync()
     lastUi=lastSight=-500
@@ -494,6 +499,29 @@ async function launch(){
     updateChart(s,c,false,guide,tide.level)
     lastUi=-500
     previous=performance.now()
+  }
+  const recover=get('recover')
+  recover.onclick=()=>{
+    if(paused||guide)return
+    if(recover.dataset.action==='push'&&lastStrike&&s.time-hitTime<4&&s.time-lastPush>=1.5){
+      pushOff(s,lastStrike)
+      lastPush=s.time
+      lastStrike=undefined
+    }else if(recover.dataset.action==='back'&&backSail(s,c)){
+      if(!auto()){
+        // The crew frees the boom before pushing it on the dinghy.
+        get('sheet').value=String(s.boat==='ilca'?33:Math.min(27,c.sheet))
+        sync()
+      }
+    }else if(recover.dataset.action==='trim'){
+      get('sheet').value=String(coach(s,c).sheet)
+      sync()
+    }else if(recover.dataset.action==='wind'){
+      settings.open=true
+      showPage('weather')
+    }
+    recover.hidden=true
+    lastUi=-500
   }
   get('reset').onclick=()=>reset(cruise?'ria':mission.score.mode,guide?.tour??arrived)
   get('ria').onclick=()=>reset('ria')
@@ -556,20 +584,26 @@ async function launch(){
       requestAnimationFrame(frame)
       return
     }
-    if(!paused&&!incident)elapsed+=dt*rate
+    if(!paused)elapsed+=dt*rate
     while(elapsed>=1/60){
-      const x=s.x,z=s.z
+      previousPose.x=s.x
+      previousPose.z=s.z
+      previousPose.heading=s.heading
       if(guide)guide.steer(s,c)
       else if(auto())c.sheet=coach(s,c).sheet
       step(s,c,1/60)
       if(cruise)ferry(s.time,false)
-      const reason=contact(s,land,nearby(s))
-      if(reason){
-        s.x=x;s.z=z
-        incident=impact(s,reason)
-        takeOver()
-        elapsed=0
-        break
+      const fresh=s.time-hitTime>.75
+      const hit=resolveContact(s,previousPose,land,nearby(s),fresh)
+      if(hit){
+        if(fresh&&audible&&+volume.value>0&&hit.closing>.25&&hit.reason!=='Límite de la zona')
+          audio.knock(hit.reason==='Encallado',hit.closing)
+        hitTime=s.time
+        lastStrike=hit
+        if(guide){
+          takeOver()
+          break
+        }
       }
       const reached=guide?.check(s)
       if(guide&&reached&&(reached.stop||guide.done)){
@@ -599,7 +633,7 @@ async function launch(){
     const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp)
     // Follow the rendered camera on every frame, even when paused.
     instruments(s,c,!!guide,paused)
-    audio.update(audible?+volume.value/100:0,paused||!!incident,s.speed/knot,c.wind,s.time)
+    audio.update(audible?+volume.value/100:0,paused,waterSpeed(s)/knot,c.wind,s.time)
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]
@@ -626,15 +660,54 @@ async function launch(){
       get('view').title=targetView==='Exterior'?'Ver el barco completo':targetView==='A bordo'?'Subir a bordo':targetView
       get('view').setAttribute('aria-label',get('view').title)
       get('view').classList.toggle('outside',targetView==='Exterior')
-      get('lesson').hidden=!!(cruise&&!guide&&!incident&&!arrived)
+      // Keep the assistance transient. A collision never stops the clock.
+      const hit=s.time-hitTime<4?lastStrike:undefined
+      let alert='',hint='',action='',label=''
+      if(hit){
+        const obstacle=hit.traffic?'Abordaje':hit.reason==='Encallado'?'Varada':hit.reason
+        alert=obstacle+(hit.reason==='Límite de la zona'?'':s.damage?' · Daño '+s.damage+' %':' · Sin daños')
+        hint=hit.reason==='Límite de la zona'?'Vuelve a la zona de juego':hit.traffic?'Deja pasar la embarcación':'Busca agua libre'
+        if(!hit.traffic&&waterSpeed(s)<1.45&&s.time-lastPush>=1.5){
+          action='push'
+          label=hit.reason==='Encallado'?'Desencallar':'Separar el casco'
+        }
+      }else if(cruise&&!arrived&&!guide){
+        if(s.aback){
+          alert=s.boat==='ilca'?'Botavara empujada':'Foque acuartelado'
+          hint='Deja caer la proa a '+(s.aback>0?'estribor':'babor')
+        }else if(inIrons(s,c)){
+          alert=s.speed<-.05?'Arrancada atrás':'Proa al viento'
+          hint=s.speed<-.05?'El timón responde al revés':'Sin arrancada, el timón apenas actúa'
+          action='back'
+          label=s.boat==='ilca'?'Empujar botavara':'Acuartelar foque'
+        }else if(waterSpeed(s)<.35){
+          if(!c.wind){
+            alert='Calma · Sin arrancada'
+            hint='Espera una brisa o ajusta el viento'
+            action='wind'
+            label='Viento y mar'
+          }else if(!auto()&&Math.abs(tip.sheet-c.sheet)>5){
+            alert='Sin arrancada'
+            hint='Ajusta la escota para arrancar'
+            action='trim'
+            label=(tip.sheet<c.sheet?'Cazar':'Amollar')+' a '+tip.sheet+'°'
+          }
+        }
+      }
+      recover.hidden=!action||paused
+      recover.dataset.action=action
+      if(recover.textContent!==label)recover.textContent=label
+      get('condition').hidden=!s.damage
+      if(s.damage)get('condition').textContent='Daño simulado del casco · '+s.damage+' % · Reinicia para reparar'
+      get('lesson').hidden=!!(cruise&&!guide&&!alert&&!arrived)
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
       const stage=stopover?'Escala · Cangas':guide?'Piloto · '+guide.target.name:
         arrived?'Llegada · '+arrived.legs[arrived.legs.length-1].card:''
-      get('goal').textContent=incident||stage||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
+      get('goal').textContent=alert||stage||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=incident?'':stopover?'Seguir para volver a Vigo':atRodas()?'Paseos · Faro o Vigo':arrived===atlantic?'Paseos · Volver a Rodas':
+      const result=alert?hint:stopover?'Seguir para volver a Vigo':atRodas()?'Paseos · Faro o Vigo':arrived===atlantic?'Paseos · Volver a Rodas':
         atVigo()?'Paseos · Seguir a Rande':arrived===inlet?'Paseos · Seguir a Cíes':arrived?'En pausa · Seguir para navegar':inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):guide?
         'Tramo '+(guide.leg+1)+'/'+guide.tour.legs.length+' · '+(Math.hypot(s.x-guide.target.x,s.z-guide.target.z)/1852).toFixed(2).replace('.',',')+' M':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result

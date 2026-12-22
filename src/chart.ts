@@ -7,7 +7,7 @@ import './chart.css'
 import {logFix} from './route'
 import type {Tour} from './guide'
 import {reciprocal} from './wind-dial'
-import {rad,wrap,type State,type Input} from './sim'
+import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
 
 type Point = {x:number,z:number}
 type Height = (x:number,z:number)=>number
@@ -377,7 +377,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       label('Boyas simuladas',w-69,h-49)
     }
     get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
-    get('bow').textContent='Proa '+bearing(boat.heading)+' · '+(boat.speed*3600/1852).toFixed(1)+' kn'
+    get('bow').textContent='Proa '+bearing(boat.heading)+' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':'')
     get('view').textContent='Vista '+bearing(look)
     get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
   }

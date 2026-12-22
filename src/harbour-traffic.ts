@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {batch} from './deck.ts'
+import type {Obstacle as Contact} from './navigation.ts'
 
 // Scenic traffic only. These are original silhouettes, not live AIS returns.
 // Local -Z is forward. Bake the hull, rig and fittings into a single draw.
@@ -72,7 +73,6 @@ export function smallCraft(kind:'aduanas'|'guardia'|'sloop'|'cutter'){
 
 type Sampler=(t:number,p:T.Vector3)=>T.Vector3
 type Circuit={sample:Sampler,period:number,safe:(p:T.Vector3)=>boolean,points:T.Vector3[]}
-type Contact={x:number,z:number,radius:number}
 
 // Every vessel is shorter than 26 m and travels at most 8 m/s. Check
 // phase differences on the whole loop with 8 m extra for sampling at 1 Hz.
@@ -141,10 +141,14 @@ export function harbourTraffic(scene:T.Scene,circuit:Circuit,obstacles:Contact[]
       }
       const t=time+lag
       position(t,a)
-      position(t+.4,b).sub(position(t-.4,c)).normalize()
+      position(t+.4,b).sub(position(t-.4,c))
+      const vx=b.x/.8,vz=b.z/.8
+      b.normalize()
       for(let i=0;i<3;i++){
         discs[i].x=a.x+arm*(i-1)*b.x
         discs[i].z=a.z+arm*(i-1)*b.z
+        discs[i].vx=vx
+        discs[i].vz=vz
       }
       if(!visual)continue
       const l=arm*1.25

@@ -1,4 +1,4 @@
-import {apparent,knot,wrap,type State,type Input} from './sim.ts'
+import {apparent,knot,wrap,waterSpeed,type State,type Input} from './sim.ts'
 import {bearingLabel} from './wind-dial.ts'
 
 export const rates=[1,8,32,64,128] as const
@@ -14,7 +14,7 @@ export function voyageClock(seconds:number){
 export function instruments(s:State,c:Input){
   const a=apparent(s,c)
   return {
-    speed:s.speed/knot,course:String(wrap(Math.round(s.heading))).padStart(3,'0'),
+    speed:waterSpeed(s)/knot,course:String(wrap(Math.round(s.heading))).padStart(3,'0'),
     real:{knots:c.wind,from:c.from},
     sensed:{knots:a.speed/knot,from:wrap(s.heading+a.angle),angle:a.angle}
   }
@@ -79,11 +79,14 @@ function flow(root:HTMLElement,angleInView:(from:number)=>number){
 export function dashboard(angleInView:(from:number)=>number){
   const el=(id:string)=>document.getElementById(id)!
   const speed=display(el('log-speed')),course=display(el('course'),false)
+  const motion=el('log-speed').querySelector('strong')!
   const trueWind=flow(el('wind-indicator'),angleInView),apparentWind=flow(el('apparent-indicator'),angleInView)
   const compass=el('compass'),awa=el('awa'),clock=el('clock'),label=el('clock-label')
   return (s:State,c:Input,travel:boolean,paused:boolean)=>{
     const panel=instruments(s,c)
     speed(panel.speed.toFixed(1))
+    const direction=s.speed<-.04?'Atrás':'Barco'
+    if(motion.textContent!==direction)motion.textContent=direction
     course(panel.course)
     const bearing='rotate('+s.heading.toFixed(2)+')'
     if(compass.getAttribute('transform')!==bearing)compass.setAttribute('transform',bearing)

@@ -1,8 +1,8 @@
 import {fleet} from './fleet.ts'
 import {rad,type State} from './sim.ts'
 
-export type Obstacle={x:number,z:number,radius:number}
-type Sounding=(x:number,z:number)=>number
+export type Obstacle={x:number,z:number,radius:number,vx?:number,vz?:number}
+export type Sounding=(x:number,z:number)=>number
 
 // Bearings describe what the camera initially looks at, independently of heading.
 // Offshore starts in the local metre grid. Keep the school at the original origin.
@@ -30,28 +30,29 @@ export const starts=[
 
 // Three overlapping discs approximate the selected hull. Movement during a fixed
 // physics step is much smaller than their diameter. No invented depth values.
-export function contact(s:State,land:Sounding,objects:Obstacle[]){
+export type Touch={
+  reason:'Límite de la zona'|'Encallado'|'Colisión'
+  x:number,z:number,arm:number,object?:Obstacle
+}
+export function findContact(s:State,land:Sounding,objects:Obstacle[]):Touch|undefined{
   const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
   const {arm,radius}=fleet[s.boat]
   for(let i=-1;i<=1;i++){
     const k=i*arm
     const x=s.x+k*dx,z=s.z+k*dz
     const h=land(x,z)
-    if(!Number.isFinite(h))return 'Límite de la zona'
-    if(h>0)return 'Encallado'
+    if(!Number.isFinite(h))return {reason:'Límite de la zona',x,z,arm:k}
+    if(h>0)return {reason:'Encallado',x,z,arm:k}
     for(const o of objects){
       const d=x-o.x,r=o.radius+radius
       if(Math.abs(d)>r)continue
-      if(d*d+(z-o.z)**2<=r*r)return 'Colisión'
+      if(d*d+(z-o.z)**2<=r*r)return {reason:'Colisión',x,z,arm:k,object:o}
     }
   }
-  return ''
 }
 
-export function impact(s:State,reason:string){
-  const damage=reason==='Límite de la zona'?0:Math.min(100,Math.round(s.speed**2*6))
-  s.speed=s.yaw=s.leeway=0
-  return reason+(damage?' · Daño '+damage+'%':'')+' · ↻ Reinicia'
+export function contact(s:State,land:Sounding,objects:Obstacle[]){
+  return findContact(s,land,objects)?.reason??''
 }
 
 // Static port objects are in a fixed prefix. Traffic is appended and its

@@ -227,7 +227,7 @@ export async function makeScene(){
     const side=seatOffset(active)
     eyeY=dinghy?1.11:cruiser?2.54:2.1
     boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5,s.z)
-    boat.rotation.set(Math.atan2(fore-aft,4*scale),-h,roll-s.heel*rad,'YXZ')
+    boat.rotation.set(Math.atan2(fore-aft,4*scale)+s.pitchHit,-h,roll-s.heel*rad+s.rollHit,'YXZ')
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     const breeze=T.MathUtils.clamp(s.chop,0,1.5)

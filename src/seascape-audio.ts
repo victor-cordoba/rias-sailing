@@ -57,12 +57,41 @@ function mix(ctx:AudioContext){
       next=t+15+Math.random()*26
     }
   }
+  let strike:GainNode|undefined
+  // A hollow hull knock or the longer scrape of a grounding. Short-lived
+  // sources share the ambient gain and exist only after explicit opt-in.
+  function knock(ground:boolean,closing:number){
+    const t=ctx.currentTime,d=ground ? .46 : .22
+    const body=ctx.createOscillator(),grit=ctx.createBufferSource()
+    const filter=ctx.createBiquadFilter(),ring=ctx.createGain()
+    strike?.disconnect()
+    const out=strike=ctx.createGain()
+    out.connect(master)
+    out.gain.setValueAtTime(0,t)
+    out.gain.linearRampToValueAtTime(.05+.29*Math.min(1,closing/4),t+.005)
+    out.gain.exponentialRampToValueAtTime(.0001,t+d)
+    body.frequency.setValueAtTime(ground?105:175,t)
+    body.frequency.exponentialRampToValueAtTime(55,t+.14)
+    ring.gain.value=ground ? .22 : .65
+    body.connect(ring).connect(out)
+    grit.buffer=noise
+    filter.type='bandpass'
+    filter.frequency.value=ground?1350:640
+    filter.Q.value=.7
+    grit.connect(filter).connect(out)
+    body.start(t)
+    body.stop(t+d)
+    grit.start(t,Math.random()*3,d)
+    grit.onended=()=>{out.disconnect();if(strike===out)strike=undefined}
+  }
   function mute(){
+    strike?.disconnect()
+    strike=undefined
     master.gain.cancelScheduledValues(ctx.currentTime)
     master.gain.value=0
     last=-1
   }
-  return {play,mute}
+  return {play,mute,knock}
 }
 
 export class SeascapeAudio{
@@ -70,6 +99,11 @@ export class SeascapeAudio{
   private sound?:ReturnType<typeof mix>
   private active=false
   private unlocked=false
+
+  knock(ground:boolean,closing:number){
+    if(this.active&&this.unlocked&&this.ctx?.state==='running'&&!document.hidden)
+      this.sound?.knock(ground,closing)
+  }
 
   async enable():Promise<boolean>{
     try{
