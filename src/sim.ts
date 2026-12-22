@@ -4,13 +4,14 @@ import {fleet,type BoatId} from './fleet.ts'
 import {j80Boom} from './j80-shrouds.ts'
 import {catStop,rollCat,spill,type Trapeze} from './trapeze.ts'
 import {windSea} from './wind-sea.ts'
+import {crossDinghy,type Hiker} from './hiking.ts'
 
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
 export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,rollRate:0,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,rollRate:0,hiker:undefined as Hiker|undefined,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
@@ -141,7 +142,9 @@ export function step(s:State,c:Input,dt:number,level=0){
   }
   const side = Math.abs(aw.angle)>178 ? Math.sign(s.boom) : -Math.sign(aw.angle)
   const angle=s.boat==='ilca'&&backed?-backed*33:side*Math.min(sheet,awa)
+  const lastBoom=s.boom
   s.boom=ease(s.boat==='j80'?j80Boom(s.boom):s.boom,angle,dt,.5)
+  if(s.boat==='ilca')s.hiker=crossDinghy(s.hiker,lastBoom,s.boom,dt)
   const course=(s.heading+s.leeway)*rad
   s.x+=Math.sin(course)*s.speed*dt
   s.z-=Math.cos(course)*s.speed*dt

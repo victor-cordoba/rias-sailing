@@ -1,5 +1,7 @@
 # O Capitán do Carallo - Conquista las Rías Baixas
 
+**Pausa solicitada el 22 de diciembre de 2026 (UTC)**. El propietario ha pedido detener el desarrollo. Esperar su indicación de reanudar antes de editar o publicar. Al retomar, comprobar [el punto de relevo](NEXT_TASKS.md), la rama y las PR por si otro hilo ha avanzado. La tarea horaria queda pausada.
+
 Conserva el nombre comercial, el lema y las tildes. Habla en español de España. Este repositorio privado es `victor-cordoba/rias-sailing`, independiente de Learn. El jugador dirige el desarrollo desde el iPad y necesita probar en Safari con el Mac apagado. La prioridad es navegar, leer el mar y reconocer las Rías Baixas desde cubierta.
 
 ## Revisión de las peticiones del jugador
