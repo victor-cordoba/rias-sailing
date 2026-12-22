@@ -354,3 +354,9 @@ Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando
 - [Contraste de planta](docs/revisiones/toralla/). El eje estimado en 19 cortes de la franja clara de la ortofoto se sitúa en (−5805,4, 4984), con pendiente Δx/Δz de 0,90158. Se han recreado 408 m de tablero, con accesos de 24 y 66 m. El tablero y los dos accesos forman un rectángulo cerrado de 498 × 9,1 m. Las alturas, el número de vanos y los apoyos son ilustrativos. No se ha medido un gálibo ni una profundidad.
 
 Para reproducir tras el generador, comparar `cmp "$TRABAJO/salida/3-4.jpg" public/geodata/3-4.jpg` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
+
+## Praia do Vao en Coruxo
+
+El [perfil](src/vao-site.ts) usa 18 cortes de la franja clara del JPEG de 10 m del lote de Work, en dirección norte a sur y separados 32 m. Se contrastó la altura con los triángulos de 32 m y se interpolaron 101 × 97 vértices cada 8 m en el rectángulo local de (−5600, 4640) a (−4800, 5408). Se conservaron los valores originales y los cuatro bordes. La superficie local de dibujo y colisión modifica 1910 cotas. El relieve y el remate de las dunas son una recreación. No se conocen la altura del mar durante el vuelo ni las sondas.
+
+El perfil dinámico va de x = −5536 a −5120. Al subir el nivel del juego de 0 a 1,2 m la línea de agua avanza hacia el sur entre 21,8 y 33,8 m en las muestras de un metro. La carta usa el calado de la quilla u orza y la misma pendiente simulada que el barco. La sonda de contacto sí considera la longitud de la quilla. Se conserva el cierre por tierra aunque la marea inunde la costa. [Cortes sobre ortofoto](docs/revisiones/vao/). Se reutiliza el JPEG 4-4 del juego sin nuevas peticiones.

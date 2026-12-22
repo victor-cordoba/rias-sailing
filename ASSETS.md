@@ -254,3 +254,7 @@ Las mejillas, el perno, los reenvíos y la retenida son geometría original en [
 ## Illa de Toralla
 
 La [torre de viviendas, rampas, tablero y arbolado](src/toralla.ts) son modelos originales aproximados. Las galerías reutilizan el material de fachada del proyecto. La malla, la foto 3-4 y el [recorte de situación](docs/revisiones/toralla/planta.png) proceden del lote de Work. MDT25 del IGN y PNOA Máxima Actualidad del IGN y Xunta de Galicia, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Muestreo, recorte y máscara descritos en [Geodatos](GEODATA.md#illa-de-toralla). No se han distribuido los ZIP, fotos de terceros de la fachada ni datos catastrales.
+
+## O Vao
+
+Pasarelas, postes, cordones, vegetación y puestos de playa de [vao.ts](src/vao.ts) con materiales propios y [hojas de duna](src/dune-grass.ts) instanciadas. Los grupos de vegetación se orientan por las zonas oscuras de la ortofoto. Las especies, casetas y casas son ilustrativas. El recorte de [situación](docs/revisiones/vao/planta.png) procede del PNOA Máxima Actualidad del IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reproyectado con marcas sobre el arenal. Se conserva el crédito en el juego.

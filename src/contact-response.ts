@@ -1,6 +1,6 @@
 import {fleet,type BoatId} from './fleet.ts'
 import {rad,type State} from './sim.ts'
-import {samilSand} from './samil-site.ts'
+import {beachAt} from './beach-profile.ts'
 import {keelDraft,underKeel} from './samil-bank.ts'
 import {contact,findContact,solidContact,type Touch,type Sounding,type Obstacle} from './navigation.ts'
 
@@ -107,7 +107,7 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
   }
   // At high water the hull can reach the dry boundary before the keel
   // meets the bank. Use the same soft contact there as on the wet sand.
-  const sand=t.bank||grounded&&samilSand(t.x,t.z,land(t.x,t.z))>.5
+  const sand=t.bank||grounded&&(beachAt(t.x,t.z)?.sand(t.x,t.z,land(t.x,t.z))??0)>.5
   const hardness=sand?1.8:grounded?5:3.4
   const severity=boundary||closing<=.3?0:Math.max(1,Math.round((closing-.3)**2*hardness))
   const loss=Math.min(100-s.damage,history?history.loss(t,s.time,approach,severity):severity)
@@ -185,13 +185,17 @@ export function refloat(s:State,hit:Strike|undefined,land:Sounding,objects:Obsta
     return true
   }
   if(!bank.towing||dt<=0)return false
-  // Samil opens west. Holding Z prevents sideways motion into the
-  // uncovered shore at the ends of the simulated sand strip.
+  // Haul perpendicular to the beach's sampling axis. Keep the same
+  // alongshore coordinate so the hull cannot slide into a headland.
   const speed=s.boat==='ilca'?1.04:s.boat==='oceanis'?.58:.78
-  const x=s.x-Math.min(dt,1/30)*speed
-  if(solidContact({...s,x},land,objects)){
+  const d=Math.min(dt,1/30)*speed,north=beachAt(s.x,s.z)?.northFacing
+  const x=north?s.x:s.x-d,z=north?s.z-d:s.z
+  if(solidContact({...s,x,z},land,objects)){
     bank.towing=false
     bank.blocked=true
-  }else s.x=x
+  }else{
+    s.x=x
+    s.z=z
+  }
   return false
 }

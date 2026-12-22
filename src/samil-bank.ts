@@ -1,4 +1,4 @@
-import {beachCrest,beachWidth,sandEdge} from './samil-site.ts'
+import {beachAt,samilBeach,vaoBeach,type Beach} from './beach-profile.ts'
 import {fleet,type BoatId} from './fleet.ts'
 
 // Game only. Extend the sand slope seaward until it clears the deepest
@@ -15,39 +15,60 @@ export function keelDraft(id:BoatId,down=1){
   return fleet[id].draft-(id==='ilca'?boardRise(down):0)
 }
 
-function run(z:number){
-  const t=Math.min(1,Math.max(0,Math.min(z-3216,4336-z)/72))
-  return t*t*(3-2*t)*beachWidth(z)/beachCrest(z)
+function run(t:number,beach:Beach){
+  const fade=Math.min(1,Math.max(0,Math.min(t-beach.first,beach.last-t)/72))
+  return fade*fade*(3-2*fade)*beach.width(t)/beach.crest(t)
 }
 
-// X of the outer edge of the shallow strip at a given draft. Land
-// contact is tested separately, including when the tide covers the sand.
-export function bankLimit(z:number,draft:number,level:number){
-  if(z<=3216||z>=4336||draft<=level)return undefined
-  return sandEdge(z)-(draft-level)*run(z)
+// Outer edge of the shallow strip. Land contact is tested separately,
+// including when the tide covers the sand. Defaults to Samil for the
+// existing east-west exercise.
+export function bankLimit(t:number,draft:number,level:number,beach:Beach=samilBeach){
+  if(t<=beach.first||t>=beach.last||draft<=level)return undefined
+  return beach.edge(t)-(draft-level)*run(t,beach)
 }
 export function shallow(p:Point,draft:number,level:number){
-  if(p.x< -4390||p.x> -3870)return false
-  const x=bankLimit(p.z,draft,level)
-  return x!==undefined&&p.x>=x&&p.x<=sandEdge(p.z)+.3
+  const beach=beachAt(p.x,p.z)
+  if(!beach)return false
+  const t=beach.northFacing?p.x:p.z,u=beach.northFacing?p.z:p.x
+  const limit=bankLimit(t,draft,level,beach)
+  return limit!==undefined&&u>=limit&&u<=beach.edge(t)+.3
 }
 
-function water(x:number,z:number,level:number){
-  if(z<=3216||z>=4336||x< -4390||x> -3870)return Infinity
-  return level+(sandEdge(z)-x)/run(z)
+// Build one interval per map column or row. This avoids evaluating the
+// spline for each pixel of a panned or rotated canvas.
+export function chartBank(beach:Beach,origin:number,step:number,n:number,draft:number,level:number){
+  const spans=new Float64Array(n*2)
+  for(let i=0;i<n;i++){
+    const t=origin+(i+.5)*step,limit=bankLimit(t,draft,level,beach)
+    spans[2*i]=limit??Infinity
+    if(limit!==undefined)spans[2*i+1]=beach.edge(t)+.3
+  }
+  return spans
+}
+export function bankVisible(x:number,z:number,east:number,south:number){
+  return x< -3870&&east> -4390&&z<samilBeach.last&&south>samilBeach.first||
+    x<vaoBeach.last&&east>vaoBeach.first&&z<5156&&south>4900
+}
+
+function water(x:number,z:number,level:number,beach:Beach){
+  const t=beach.northFacing?x:z,u=beach.northFacing?z:x
+  if(t<=beach.first||t>=beach.last)return Infinity
+  return level+(beach.edge(t)-u)/run(t,beach)
 }
 // Lowest points of the upright foils in hull coordinates. The Oceanis
 // can touch with either end of the foot. Use the same arm for the impact.
 function probe(s:Hull,level:number){
-  if(s.x< -4391||s.x> -3869||s.z<3215||s.z>4337)return
+  const beach=beachAt(s.x,s.z)
+  if(!beach)return
   const a=s.heading*Math.PI/180,dx=Math.sin(a),dz=-Math.cos(a)
   let gap=Infinity,arm=0
   const draft=keelDraft(s.boat,s.board)
   for(const d of tips[s.boat]){
-    const h=water(s.x+d*dx,s.z+d*dz,level)-draft
+    const h=water(s.x+d*dx,s.z+d*dz,level,beach)-draft
     if(h<gap){gap=h;arm=d}
   }
-  return {gap,draft,arm,x:s.x+arm*dx,z:s.z+arm*dz}
+  return {gap,draft,arm,beach,x:s.x+arm*dx,z:s.z+arm*dz}
 }
 export function underKeel(s:Hull,level:number){
   return probe(s,level)?.gap??Infinity
@@ -56,19 +77,24 @@ export function underKeel(s:Hull,level:number){
 export function sandContact(s:Hull,level:number){
   const point=probe(s,level)
   if(!point||point.gap>0)return
-  const {x,z,draft,arm}=point
-  const edge=(v:number)=>bankLimit(v,draft,level)??sandEdge(v)
-  const slope=(edge(z+1)-edge(z-1))*.5
+  const {x,z,draft,arm,beach}=point
+  const t=beach.northFacing?x:z
+  const edge=(v:number)=>bankLimit(v,draft,level,beach)??beach.edge(v)
+  const slope=(edge(t+1)-edge(t-1))*.5
   const length=Math.hypot(1,slope)
-  return {x,z,arm,bank:{normalX:-1/length,normalZ:slope/length}}
+  const normalX=(beach.northFacing?slope:-1)/length
+  const normalZ=(beach.northFacing?-1:slope)/length
+  return {x,z,arm,bank:{normalX,normalZ}}
 }
 
 // ILCA. The stock stays at the transom. Its lower blade can pivot aft
 // around the bolt at y = 0.121 m when it meets the simulated sand.
 export function rudderLift(s:Hull,level:number){
-  if(s.boat!=='ilca'||s.z<3213||s.z>4339||s.x< -4393||s.x> -3867)return 0
+  if(s.boat!=='ilca')return 0
+  const beach=beachAt(s.x,s.z)
+  if(!beach)return 0
   const a=s.heading*Math.PI/180
-  const depth=water(s.x-2.254*Math.sin(a),s.z+2.254*Math.cos(a),level)
+  const depth=water(s.x-2.254*Math.sin(a),s.z+2.254*Math.cos(a),level,beach)
   if(depth>=.53)return 0
   return Math.acos(Math.min(1,(.121+Math.max(0,depth)-.022)/.629))
 }

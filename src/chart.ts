@@ -19,9 +19,9 @@ type Height = (x:number,z:number)=>number
 const mile=1852
 import {geographicPoint} from './terrain'
 import {starts,type Obstacle} from './navigation'
-import {bankLimit,keelDraft,shallow} from './samil-bank'
+import {chartBank,bankVisible,keelDraft,shallow} from './samil-bank'
 import {nearSpan,span} from './toralla-site'
-import {sandEdge} from './samil-site'
+import {samilBeach,vaoBeach} from './beach-profile'
 import {sanAnton,sanSimon} from './simon-site'
 import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
@@ -50,11 +50,12 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
   const image=photo?ctx.getImageData(0,0,bitmap.width,bitmap.height):ctx.createImageData(bitmap.width,bitmap.height)
   const dx=w*scale/bitmap.width,dz=h*scale/bitmap.height
   const previous=new Float32Array(bitmap.width)
+  const rows=chartBank(samilBeach,origin.z,dz,bitmap.height,draft,level)
+  const cols=chartBank(vaoBeach,origin.x,dx,bitmap.width,draft,level)
   const water=mode==='simple'?[22,65,85]:mode==='relief'?[33,102,122]:[185,223,228]
   for(let y=0;y<bitmap.height;y++){
     let left=0
-    const z=origin.z+(y+.5)*dz,limit=bankLimit(z,draft,level)
-    const edge=limit!==undefined?sandEdge(z)+.3:0
+    const z=origin.z+(y+.5)*dz,limit=rows[2*y],edge=rows[2*y+1]
     for(let x=0;x<bitmap.width;x++){
       const east=origin.x+(x+.5)*dx
       const a=height(east,z)
@@ -64,9 +65,9 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
       if(!Number.isFinite(a)){
         const k=(x+y)%12<3?24:0
         data[i]=82+k;data[i+1]=95+k;data[i+2]=106+k
-      }else if(a===0&&limit!==undefined&&east>=limit&&east<=edge){
+      }else if(a===0&&((east>=limit&&east<=edge)||(z>=cols[2*x]&&z<=cols[2*x+1]))){
         // This sand is shallow for the selected boat and board setting.
-        const rim=east-limit<dx*1.3
+        const rim=east>=limit&&east<=edge?east-limit<dx*1.3:z-cols[2*x]<dz*1.3
         const mark=(x-y+720)%6<2
         data[i]=rim?118:mark?220:255
         data[i+1]=rim?69:mark?149:219
@@ -253,8 +254,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(!drag&&mode.value==='aerial'&&photos.length!==photoCount)cache=undefined
     const nextDraft=keelDraft(boat.boat,boat.board)
     if(nextDraft!==draft){draft=nextDraft;cache=undefined}
-    const nearSand=level<draft&&zoom>=2.5&&origin.x< -3870&&origin.x+w*scale> -4390&&
-      origin.z<4336&&origin.z+h*scale>3216
+    const nearSand=level<draft&&zoom>=2.5&&bankVisible(origin.x,origin.z,origin.x+w*scale,origin.z+h*scale)
     const notice=(level?'Marea simulada +'+level.toFixed(1).replace('.',',')+' m · Ocre = paso cerrado · ':'')+
       (nearSand?'Rayas claras = banco simulado · ':'')
     if(get('tide').textContent!==notice)get('tide').textContent=notice
