@@ -2,6 +2,10 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## En desarrollo
+
+- El frente marítimo de Vigo toma la dirección de 27 tramos de calle trazados en PNOA. La pasarela de A Laxe llega a la ladera entre los nuevos edificios, con bajos, galerías y cubiertas a distintas alturas.
+
 ## 0.10.0 · Maniobras, cubierta y noche de Augacero
 
 - Modo Cine opcional con reflejo de la escena en el agua. El modo Equilibrada utiliza un perfil de costa derivado del terreno y de los edificios. Espuma ligada a la obra viva de cada casco y estelas del tráfico apoyadas en la malla de olas.

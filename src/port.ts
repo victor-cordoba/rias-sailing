@@ -8,6 +8,7 @@ import {domaio} from './domaio.ts'
 import {quayStone,stationSign,streetFoliage,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
 import {front} from './waterfront.ts'
+import {buildOldWaterfront,inOldWaterfront,vigoPoint} from './vigo-front.ts'
 import {berths,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
 import {quayRodas,lightCies,causeway} from './rodas.ts'
@@ -21,7 +22,7 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
+type Kind = 'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -67,6 +68,18 @@ function windows(rows:number,glazed=false){
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=2
   return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:glazed?.016:.03,roughness:glazed?.53:.76})
+}
+
+// Hard eaves and four sloping clay faces. Keep the base at Y=0 for
+// the masonry cornice. The same roof is instanced over the old town.
+function hippedRoof(){
+  const a=[-.5,0,-.5],b=[.5,0,-.5],c=[.5,0,.5],d=[-.5,0,.5]
+  const u=[-.27,1,0],v=[.27,1,0]
+  const g=new T.BufferGeometry()
+  const points=[a,u,b,b,u,v,b,v,c,d,c,u,u,c,v,d,u,a]
+  g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3))
+  g.computeVertexNormals()
+  return g
 }
 
 // Three crossed leaf clusters give the Monte do Castro and the banks of
@@ -115,13 +128,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const hull=fleetGeometry()
   const boulder=outcrop()
   const panels=freightPanels()
-  const geometries={balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
+  const geometries={hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
-  const materials={balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
-  const batches: Record<Kind,Instance[]>={balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
+  const batches: Record<Kind,Instance[]>={hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -320,7 +333,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // Local image coordinates in public/geodata/5-3.webp, 4 m per pixel.
   // The quay follows the outer edge between (315,750) and (429,665).
   // Footprints and heights inferred visually, not an engineering survey.
-  const tile=(u:number,v:number,a:number)=>area(4*u-1536,4*v-2560,a)
+  const tile=(u:number,v:number,a:number)=>{
+    const q=vigoPoint(u,v)
+    return area(q.x,q.z,a)
+  }
   const waterfront=area(front.x,front.z,front.angle)
   const {put:station,beam:girder}=waterfront
   const granite=0xbcb5a6,trim=0xe3ddce,shadow=0x344750
@@ -471,9 +487,16 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(const x of [-49,-56,-64])girder(steel,[x,23.64,185],[x,24.18,182],.18)
   station(0x425f60,25,20.9,190,13,6.5,18)
   for(let i=0;i<9;i++)station(0x325355,19+i*1.5,23.9+i*.44,190,1.51,.8+i*.88,18.1)
-  station(0x374f58,-72,13.7,252,6,1.22,72)
-  for(const s of [-1,1])station(0x485659,-72+s*2.9,15.1,252,.29,2.4,72)
-  for(const z of [229,250,273])station(granite,-72,8.74,z,1.67,9.3,2.1)
+  // The footbridge meets the real slope at d≈258 m. Stop at the
+  // abutment instead of burying another 30 m of handrail in the hill.
+  station(0x374f58,-72,13.7,237.5,6,1.22,43)
+  for(const s of [-1,1]){
+    for(const y of [14.68,15.38])station(steel,-72+s*2.9,y,237.5,.098,.1,43)
+    for(let i=0;i<=20;i++)station(steel,-72+s*2.9,14.85,216+i*2.15,.092,1.11,.092)
+    station(steel,-72+s*2.9,14.06,237.5,.16,.41,43)
+  }
+  for(const z of [229,250])station(granite,-72,8.74,z,1.67,9.3,2.1)
+  buildOldWaterfront(area,height)
 
   function streetTree(site:ReturnType<typeof area>,x:number,y:number,z:number,index:number){
     const size=5.2+.46*Math.cos(index*13)
@@ -1034,7 +1057,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // Distritos y masas arbóreas de contexto. El DSM puede incluir cubiertas
   // y copas. Enterrar parte de la base evita duplicar su altura completa.
   function district(cx:number,cz:number,sx:number,sz:number,angle:number,dense:boolean){
-    const {put,at}=area(cx,cz,angle)
+    const {put:emit,at}=area(cx,cz,angle)
     const gap=dense?38:58
     for(let x=-sx;x<sx;x+=gap)for(let z=-sz;z<sz;z+=gap){
       if(rnd()>(dense ? .81 : .46))continue
@@ -1046,6 +1069,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       if(Math.hypot(q.x-108,q.z-1284)<208)continue
       if(q.x>-240&&q.x<650&&q.z<510&&q.z>0)continue
       if(q.x>1400&&q.x<1650&&q.z<110&&q.z>-780)continue
+      // Still evaluate every seeded choice at replaced plots, preserving
+      // the buildings, vegetation and obstacle positions in other sectors.
+      const put=dense&&inOldWaterfront(q.x,q.z)?()=>{}:emit
       const w=dense?21+rnd()*11:12+rnd()*8
       const depth=dense?18+rnd()*11:11+rnd()*5
       const low=q.x<220&&q.x>-630&&q.z<910

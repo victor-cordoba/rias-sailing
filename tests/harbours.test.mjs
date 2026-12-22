@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {coastField} from '../src/height-field.ts'
+import {terraces,buildOldWaterfront,inOldWaterfront,vigoPoint} from '../src/vigo-front.ts'
 import {starts} from '../src/navigation.ts'
 
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
@@ -164,4 +165,42 @@ test('Domaio · cantil al sur, esquina de levante y enlace con la plataforma vec
   for(let u=-69;u<=69;u+=.5)for(let d=0;d<=77;d+=.5)assert.ok(h(u,d)<3.6)
   assert.equal(apronHeight(4794,-5226,4),4)
   assert.equal(apronHeight(4794,-5108,-3),-3)
+})
+
+test('Vigo · alineaciones de PNOA sobre el MDT, con pasos abiertos y manzanas separadas',()=>{
+  assert.deepEqual(vigoPoint(384,640),{x:0,z:0})
+  assert.equal(terraces.length,27)
+  const bands=terraces.map(({x,z,angle,width,depth})=>{
+    const c=Math.cos(angle),s=Math.sin(angle)
+    return {
+      width,depth,at:(u,v)=>[x+c*u+s*v,z-s*u+c*v],
+      inside:(X,Z)=>{const u=(X-x)*c-(Z-z)*s,v=(X-x)*s+(Z-z)*c
+        return u>=0&&u<=width&&v>=0&&v<=depth}
+    }
+  })
+  const n=Math.hypot(114,85)
+  for(const row of bands)for(let u=0;u<=32;u++)for(let v=0;v<=8;v++){
+    const [x,z]=row.at(row.width*u/32,row.depth*v/8)
+    assert.ok(height(x,z)>=3.5)
+    assert.ok(inOldWaterfront(x,z))
+    assert.ok(!bands.some(b=>b!==row&&b.inside(x,z)))
+    const along=(114*(x+48)-85*(z-270))/n,inland=(85*(x+48)+114*(z-270))/n
+    assert.ok(inland>218||along>48||along< -110)
+    assert.ok(Math.abs(along+72)>3.2||inland>259)
+  }
+})
+test('Vigo · fachadas, tejados y arbolado acotados sin crear nuevos obstáculos en el puerto',()=>{
+  const kinds=new Map()
+  let parts=0
+  buildOldWaterfront((x,z,angle)=>({
+    at:(u,v)=>({x:x+u*Math.cos(angle)+v*Math.sin(angle),z:z-u*Math.sin(angle)+v*Math.cos(angle)}),
+    put:(color,a,b,c,w,h,d,kind='box')=>{
+      assert.ok([color,a,b,c,w,h,d].every(Number.isFinite))
+      assert.ok(w>0&&h>0&&d>0&&b<65)
+      kinds.set(kind,(kinds.get(kind)??0)+1)
+      parts++
+    }
+  }),height)
+  assert.ok(kinds.get('hip')>50&&kinds.get('tree')>70&&kinds.get('pane')>60)
+  assert.ok(parts<4000)
 })
