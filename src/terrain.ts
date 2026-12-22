@@ -1,7 +1,10 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
+import {ridgeScreen} from './ridge'
 import type {Photo} from './chart-view'
-import {stoneMap} from './granite'
+import {attribute,materialColor,mix,positionLocal,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
+import {fractureMap,stoneMap} from './granite'
+import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
@@ -28,9 +31,11 @@ function localUV(g:T.BufferGeometry,west:number,north:number){
   uv.needsUpdate=true
 }
 
+const waterDatum=()=>uniform(0)
+
 // The replacement grid keeps the exact same atlas UVs as the parent.
 // Most of the harbour is open water, so only index triangles with land.
-function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
+function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<typeof waterDatum>){
   const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
   const triangles:number[]=[]
   function face(a:number,b:number,c:number){
@@ -53,7 +58,12 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
   g.computeVertexNormals()
   // Use elevation to grade the darker wet edge of Rande and reduce the
   // white fringe from coarse coastal pixels. Preserve the atlas elsewhere.
-  const surface=material.clone()
+  const lake=p.x0===-15872
+  const surface=lake?new T.MeshStandardNodeMaterial({map:material.map,roughness:1}):material.clone()
+  // Smoothly bound the added rock texture to the Atlantic face, keeping
+  // the original colour and mapping at the edges and in the lagoon.
+  const land=(x:number,z:number)=>Math.max(0,p.sample(x,z))
+  const wall=lake?new Float32Array(p.surface.length):undefined
   if(p.x0===4320||p.x0===-15872){
     const tones=new Float32Array(p.surface.length*3)
     const normals=g.getAttribute('normal')
@@ -85,9 +95,22 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
           const cover=T.MathUtils.smoothstep(y,2,13)*aspect
           granite+=cover*(-.17+.42*ridge+.65*(joint-.5))
         }
-        const r=light*granite*(sand?1.04:1-.42*grass)
-        const g=light*granite*(sand?.96:1-.23*grass)
-        const b=light*granite*(sand?.75:.88-.57*grass)
+        let shrub=grass
+        // Atlantic granite on either side of the Lago and below the
+        // lighthouse. Fade before the protected beaches and the causeway.
+        const lago=Math.min(x+15088,-14680-x,z-1560,2680-z)
+        const faro=Math.min(x+15712,-14680-x,z-2580,3770-z,Math.max(-15224-x,z-3280))
+        const band=Math.max(lago,faro)
+        if(wall&&fade>0&&band>0&&y>0){
+          const m=T.MathUtils.smoothstep(band,0,52)
+          const rise=grade(land,x,z)
+          const cover=heath(x,z,y,rise)
+          if(lago>0)shrub+=T.MathUtils.smoothstep(lago,0,52)*(cover-grass)
+          wall[k]=m*(1-.87*cover)*(.55+.45*T.MathUtils.smoothstep(rise,.09,.42))
+        }
+        const r=light*granite*(sand?1.04:1-.42*shrub)
+        const g=light*granite*(sand?.96:1-.23*shrub)
+        const b=light*granite*(sand?.75:.88-.57*shrub)
         tones[3*k]=1+(r-1)*fade
         tones[3*k+1]=1+(g-1)*fade
         tones[3*k+2]=1+(b-1)*fade
@@ -106,10 +129,31 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
       const veins=new Float32Array(p.surface.length*2)
       for(let k=0;k<p.surface.length;k++){
         const x=pos[3*k],y=p.surface[k],z=pos[3*k+2]
-        veins[2*k]=(x+.63*y+.31*z)/31
-        veins[2*k+1]=(z-.84*y-.15*x)/23
+        const bend=wall&&wall[k]>0?(noise(x/27,z/36)-.5)*.27:0
+        veins[2*k]=(x+.63*y+.31*z)/31+bend
+        veins[2*k+1]=(z-.84*y-.15*x)/23-.6*bend
       }
       g.setAttribute('uv1',new T.BufferAttribute(veins,2))
+      if(wall&&surface instanceof T.MeshStandardNodeMaterial){
+        g.setAttribute('cliffWeight',new T.BufferAttribute(wall,1))
+        const strata=fractureMap()
+        const joints=texture(strata,texcoord(1)).rgb
+        // A separate oblique projection breaks up the long western wall
+        // into inclined, split faces at a much larger scale than the grit.
+        const east=positionLocal.x.add(15000),south=positionLocal.z.sub(2360)
+        const along=south.add(east.mul(.33)).sub(positionLocal.y.mul(1.07))
+        const up=positionLocal.y.add(east.mul(.28)).sub(south.mul(.13))
+        const plane=vec2(along.div(74),up.div(82)).add(joints.r.sub(.48).mul(.008))
+        const relief=texture(strata,plane).a
+        const weight=attribute('cliffWeight','float')
+        // The wash leaves a darker, smoother fringe. It moves with the
+        // selected waterline even while the camera and clock are paused.
+        const dry=smoothstep(.25,1.85,positionLocal.y.sub(datum).add(joints.r.mul(.55)))
+        const wet=weight.mul(dry.oneMinus())
+        surface.colorNode=materialColor.rgb.mul(mix(vec3(1),joints.mul(relief.mul(2.65).add(.045)),weight))
+          .mul(wet.mul(.48).oneMinus())
+        surface.roughnessNode=wet.mul(.58).oneMinus()
+      }
       const grain=stoneMap().clone()
       grain.channel=1
       grain.needsUpdate=true
@@ -135,6 +179,7 @@ export async function loadTerrain(scene:T.Scene) {
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')
+  const datum=waterDatum()
   const loader=new T.TextureLoader()
   const atlas=await loader.loadAsync(atlasURL)
   atlas.colorSpace=T.SRGBColorSpace
@@ -222,7 +267,7 @@ export async function loadTerrain(scene:T.Scene) {
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&patch&&!fine){
-          fine=harbourSurface(patch,tileMaterial)
+          fine=harbourSurface(patch,tileMaterial,datum)
           if(tileMaterial!==material)localUV(fine.geometry,x0+col*step,z0+row*step)
           scene.add(fine)
         }
@@ -251,7 +296,8 @@ export async function loadTerrain(scene:T.Scene) {
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
   let lastX=Infinity,lastZ=Infinity
-  function updateTerrain(x:number,z:number){
+  function updateTerrain(x:number,z:number,level:number){
+    datum.value=level
     if(Math.abs(lastX-x)+Math.abs(lastZ-z)<64)return
     lastX=x;lastZ=z
     for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z))
@@ -261,5 +307,10 @@ export async function loadTerrain(scene:T.Scene) {
     const spacing=levels.get(tile)
     return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }
-  return {height,updateTerrain,detailAt,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
+  function ridge(eye:T.Vector3){
+    if(detailAt(eye.x,eye.z).step!==8)return
+    const patch=patches.find(p=>p.contains(eye.x,eye.z))
+    if(patch)return ridgeScreen(patch,eye)
+  }
+  return {height,updateTerrain,detailAt,ridge,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
 }

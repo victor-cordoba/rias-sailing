@@ -1,4 +1,6 @@
-import {dikeCangas,cangasHead} from './cangas.ts'
+import {fleetGeometry} from './hull.ts'
+import type {Hidden} from './ridge'
+import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {domaio} from './domaio.ts'
 import {quayStone,stationSign,streetFoliage} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
@@ -84,16 +86,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const facade=new T.BoxGeometry()
   const uv=facade.attributes.uv
   for(const i of [2,3])for(let j=0;j<4;j++)uv.setXY(4*i+j,.01,.01)
-  const hull=new T.SphereGeometry(1,16,10)
-  const p=hull.attributes.position
-  for(let i=0;i<p.count;i++){
-    const z=p.getZ(i)
-    p.setXYZ(i,p.getX(i)*(.49+.16*z),Math.min(.4,p.getY(i))*.9,z*.5)
-  }
-  hull.computeVertexNormals()
+  const hull=fleetGeometry()
   const geometries={crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
   const matte=new T.MeshStandardMaterial({roughness:.85})
-  const materials={crown:streetFoliage(),ashlar:quayStone(),rock:matte,box:matte,hull:matte,facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
+  const materials={crown:streetFoliage(),ashlar:quayStone(),rock:matte,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
   const batches: Record<Kind,Instance[]>={crown:[],ashlar:[],rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
@@ -167,8 +163,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     boat.beam(0x414948,[0,top,-.84],[0,.92,size*.46],.034)
     for(const side of [-1,1]){
       boat.beam(0x6c7672,[0,top-.61,-.84],[side*1.43,.91,-.68],.035)
-      boat.put(0xd4d7ca,side*1.54,.43,.12,.24,.64,.24)
-      boat.beam(0xc7bfab,[side*.39,.92,-size*.44],[side*1.32,.6,-size*.5-.65],.052)
+      boat.put(0xd4d7ca,side*1.68,.46,.12,.21,.58,.21)
+      boat.beam(0x46535a,[side*1.60,.855,.12],[side*1.68,.76,.12],.032)
+      boat.beam(0xc7bfab,[side*.39,.87,-size*.44],[side*1.32,.6,-size*.5-.85],.044)
     }
     if(tone%3===0){
       boat.put(0xe5d8b5,.24,top-.29,-.84,.48,.29,.047)
@@ -224,7 +221,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       occupied.push(slot)
       boat.solid(0,0,3.3,size)
       boat.put(tone%7===0?0x1b3947:0xe8e8df,0,.32,0,3.3,1.38,size,'hull')
-      boat.put(0xc8b798,0,.84,.2,2.51,.14,size*.68)
+      boat.put(0xc8b798,0,.857,size*.31,2.27,.055,size*.31)
       boat.put(white,0,1.09,-.23,2.11,.51,size*.44)
       boat.put(0x354850,0,1.27,-.17,2.16,.23,size*.35)
       boat.put(white,0,1.44,-.23,2.19,.12,size*.44)
@@ -636,24 +633,90 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   for(let i=0;i<6;i++)pontoon(-4673+i*30,-1821,-.165,84-i*3,6.2)
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
-  const fish=area(-4780,-1408,-.2)
-  fish.quay(0,0,106,132,3.5)
-  for(const u of [-24,11]){
-    fish.put(0xd6d4c8,u,8.08,0,33,9.23,84)
+  const fish=area(market.x,market.z,market.angle)
+  fish.quay(0,0,2*landing.edge,2*landing.half,landing.top)
+  fish.solid(52,0,2,132)
+  fish.solid(0,65,106,2)
+  fish.solid(0,-65,106,2)
+  area(market.x,market.z,market.angle-Math.PI/2).facing(132,-53,3.5)
+  fish.facing(106,-66,3.5)
+  area(market.x,market.z,market.angle+Math.PI).facing(106,-66,3.5)
+  fish.put(0xddd8c6,53.12,3.52,0,.44,.33,132)
+  for(let j=-5;j<=5;j++){
+    const z=j*11.54
+    fish.put(0x303a3c,50.9,3.87,z,.88,.39,.94)
+    fish.put(0x44494b,50.9,4.19,z,.35,.58,.42)
+    fish.put(0x383c41,50.9,4.47,z,.57,.16,.85)
+  }
+  for(const z of [-32.5,32.5]){
+    for(const d of [-.34,.34])fish.put(0xd0a33e,53.48,2.17,z+d,.094,4.65,.094)
+    for(let j=0;j<13;j++)fish.put(steel,53.48,.12+.32*j,z,.097,.082,.72)
+  }
+  for(const u of [shed.rear,shed.centre]){
+    fish.put(0xd6d4c8,u,8.08,0,shed.width,9.23,2*shed.half)
     for(const side of [-1,1]){
       const q=fish.at(u+8.35*side,0)
       pose.position.set(q.x,14.1,q.z)
-      pose.rotation.set(0,-.2,-side*.18,'YXZ')
+      pose.rotation.set(0,market.angle,-side*.18,'YXZ')
       pose.scale.set(17.5,.53,86)
       add('box',0xede9df)
-      for(let n=-1;n<=1;n++)fish.put(0x415862,u+n*9,7.12,side*42.06,6.78,6.94,.64)
+      // Close the gable below the sheet roof. The narrow courses end
+      // inside the roof, which hides the steps at the rake of the eaves.
+      const end=side*shed.half
+      for(let j=0;j<10;j++){
+        const h=(shed.ridge-shed.eaves)/10
+        fish.put(j%2?0xb6c4bc:0xbcc9c1,u,shed.eaves+(j+.5)*h,end-side*.23,
+          shed.width*(1-j/10),h+.02,.42)
+      }
+      for(let n=-1;n<=1;n++){
+        const x=u+n*shed.endPitch,w=shed.endWidth,h=shed.endHead-shed.endSill
+        fish.put(shadow,x,(shed.endSill+shed.endHead)/2,end+side*.08,w,h,.24)
+        // Clerestory over a sectional door, with one part-raised shutter.
+        const lift=n===0&&side===1?1.68:.12
+        fish.put(n===1?0x63757a:0x818c8b,x,6.35+lift/2,end+side*.24,w-.38,5.06-lift,.12)
+        for(let y=4.22+lift;y<8.85;y+=.56)fish.put(steel,x,y,end+side*.31,w-.44,.061,.065)
+        fish.put(stone,x,9.1,end+side*.21,w+.16,.21,.36)
+        for(let i=-1;i<=1;i++)fish.put(trim,x+i*1.61,9.88,end+side*.16,.075,1.38,.18)
+        for(const d of [-1,1]){
+          fish.put(steel,x+d*w/2,7.07,end+side*.14,.18,6.96,.29)
+          fish.put(0xc39542,x+d*(w/2+.26),4.23,end+side*.83,.23,1.18,.23)
+        }
+        fish.put(steel,x,11.16,end+side*.33,1.91,.31,.73)
+        fish.put(white,x,11.02,end+side*.46,1.62,.11,.57)
+      }
     }
     for(let n=-5;n<=5;n++){
-      fish.put(0x58707a,u+16.56,10.37,n*7.33,.44,2.17,5.71)
-      fish.put(white,u+16.85,8.21,n*7.33-3.64,.76,9,.77)
+      const v=n*shed.pitch
+      fish.put(0x415963,u+16.56,10.37,v,.44,2.17,5.71)
+      for(const d of [-1.44,0,1.44])fish.put(0xc7c4b9,u+16.84,10.37,v+d,.14,2.19,.088)
+      fish.put(0x989d97,u+16.65,4.28,v,.31,1.24,7.32)
+      if(u>0){
+        // Deep door reveals, sectional shutters, light and steel brackets.
+        const x=u+16.9
+        fish.put(shadow,x,6.39,v,.25,5.42,5.44)
+        const lift=n===-2||n===3?2.25:0
+        fish.put(n%3?0x868e8d:0x546f76,x+.15,6.3+lift/2,v,.17,5.12-lift,5.06)
+        for(let h=4.15+lift;h<8.86;h+=.48)fish.put(0x586466,x+.24,h,v,.052,.05,5.02)
+        fish.put(0xd6d5c7,x+.94,9.18,v,2.74,.21,6.48)
+        fish.put(0x525a5e,x+1,9.03,v,2.7,.13,6.41)
+        for(const d of [-2.77,2.77]){
+          fish.beam(steel,[x+.12,7.72,v+d],[x+2.26,9.02,v+d],.14)
+          fish.put(0xd69a40,x+.6,4.31,v+d,.24,1.36,.24)
+          fish.put(0x323939,x+.6,4.58,v+d,.26,.27,.26)
+        }
+      }
+      fish.put(white,u+16.85,8.21,n*shed.pitch-3.64,.76,9,.77)
     }
   }
-  for(let j=-4;j<=4;j++)fish.put(0x333d3c,53.16,1.78,j*13,1.29,3.73,2)
+  for(let j=-4;j<=4;j++){
+    fish.put(0x333d3c,53.46,1.78,j*13,1.15,3.64,2)
+    fish.put(0x20282b,54,1.72,j*13,.31,3.26,1.64)
+  }
+  for(const z of [-49,49]){
+    fish.put(steel,44,9.95,z,.28,12.56,.28)
+    fish.put(0xb6b8b5,44,16.38,z,.86,.43,2.9)
+    for(const d of [-1,0,1])fish.put(white,44.49,16.33,z+d,.17,.29,.66)
+  }
   // A row of narrow façades along the promenade behind the marina. Heights,
   // individual balconies and roof colours are illustrative.
   const street=area(-4788,-1788,-.129)
@@ -668,6 +731,62 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     for(let y=floor+5;y<top-1;y+=3.17){
       street.put(i%3?white:stone,8.64,y,z,1.49,.28,10.65)
       street.put(0x46616a,9.33,y+.71,z,.09,.85,10.61)
+    }
+  }
+
+  // Small retaining wall on the rising bank behind the northern apron.
+  // Use the upslope sample to cap each course, never extend into the bay.
+  for(let i=0;i<9;i++){
+    const v=-80+i*7.2
+    const at=fish.at(-59,v),bank=fish.at(-71,v)
+    const grade=height(at.x,at.z),rim=height(bank.x,bank.z)
+    if(!(grade>0&&rim>5.6&&rim>grade))continue
+    const top=Math.min(12,rim+.36),base=grade-2
+    fish.put(i%2?0xe4ded0:0xdbd6ca,-59,(top+base)/2,v,2,top-base,7.23,'ashlar')
+    fish.put(stone,-59,top,v,2.3,.36,7.31)
+    for(const dz of [-2.4,0,2.4])fish.put(steel,-58.5,top+.68,v+dz,.09,1.24,.09)
+    fish.put(trim,-58.5,top+1.23,v,.14,.13,7.25)
+    if(i%3!==1)streetTree(fish,-71,rim,v,i+20)
+  }
+  // Hillside above the fish market. Keep the road open below this band.
+  // No calls to rnd(): berth positions and other districts must not move.
+  for(const [i,b] of marketHillside(height).entries()){
+    const {x,z,angle,width:w,depth:d,base,top}=b
+    const home=area(x,z,angle),wall=walls[(5*i)%walls.length]
+    home.put(wall,0,(base+top)/2,0,w,top-base,d,'house')
+    home.put(white,0,top,0,w+.55,.34,d+.43)
+    const rise=1.55+.31*(i%3)
+    for(const side of [-1,1]){
+      const q=home.at(side*w*.25,0)
+      pose.position.set(q.x,top+rise*.5+.25,q.z)
+      pose.rotation.set(0,angle,-side*Math.atan2(rise,w/2),'YXZ')
+      pose.scale.set(Math.hypot(w/2,rise)+.64,.31,d+.58)
+      add('box',clay[i%clay.length])
+    }
+    // Fill the gables under the two roof slopes.
+    for(let j=0;j<5;j++)home.put(wall,0,top+rise*(j+.5)/5,0,w*(1-j/5),rise/5+.08,d)
+    home.put(stone,1.2,top+rise,-d*.28,.87,2.43,1.09)
+    home.put(steel,1.2,top+rise+1.25,-d*.28,1.07,.14,1.27)
+    if(i%3!==1){
+      home.put(white,w*.5+.62,top-2.9,0,1.48,.27,d*.68)
+      home.put(glass,w*.5+1.26,top-2.32,0,.14,.91,d*.67)
+    }
+  }
+  // Woodland in the dark PNOA patch behind the roofs, crossed leaf cards
+  // using the same atlas as the Vigo promenade. Fixed quasi-uniform scatter.
+  for(let i=0;i<104;i++){
+    const a=i*2.39996,r=Math.sqrt((i+.5)/104)
+    const x=-5081+39*r*Math.cos(a),z=-1493+49*r*Math.sin(a)
+    const y=height(x,z)
+    if(!(y>8))continue
+    const size=8+2*Math.sin(i*5)+1.7*Math.sin(i*17)
+    const foot=area(x,z,a)
+    foot.put(0x564939,0,y+size*.29,0,.45,size*.8,.4)
+    for(let j=0;j<2;j++){
+      pose.position.set(x,y+size*.78+j*.31,z)
+      pose.rotation.set(0,a+j*Math.PI/2,.13*Math.sin(i),'YXZ')
+      pose.scale.set(size*1.2,size*1.33,1)
+      add('crown',[0xbac3ae,0xd5ddcd,0xcad4dd,0xe1e1be][i%4])
     }
   }
 
@@ -1034,19 +1153,23 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       })
       mesh.computeBoundingSphere()
       port.add(mesh)
-      // Skip only distant fine decoration. Buildings, beacons, the bridge
-      // and all contact discs continue to exist at every viewing distance.
-      if(kind==='rock'||kind==='tree'||kind==='hull'){
-        const {center,radius}=mesh.boundingSphere!
-        detail.push({mesh,x:center.x,z:center.z,radius,range:kind==='rock'?4200:kind==='tree'?8500:6600})
-      }
+      const {center,radius}=mesh.boundingSphere!
+      const range=kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
+      detail.push({mesh,x:center.x,z:center.z,radius,range})
     }
   }
-  function update(x:number,z:number,magnified:boolean,level=0){
+  function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
     for(const mesh of floaters)mesh.position.y=level
     for(const p of detail){
       const r=p.radius+p.range*(magnified?3:1)
-      p.mesh.visible=(p.x-x)**2+(p.z-z)**2<r*r
+      const mesh=p.mesh
+      mesh.visible=(p.x-x)**2+(p.z-z)**2<r*r
+      if(mesh.visible&&hidden&&p.x+p.radius>x+2900){
+        // Stable world-space instance matrices. Only floating batches
+        // translate, and their actual offset is part of the test.
+        if(!mesh.boundingBox)mesh.computeBoundingBox()
+        if(hidden(mesh.boundingBox!,mesh.position.y))mesh.visible=false
+      }
     }
   }
   return {skyline,update}

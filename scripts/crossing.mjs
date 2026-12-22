@@ -54,14 +54,71 @@ try{
   assert.equal(await ui('pause').textContent(),'Seguir')
   await shot('cangas')
   await ui('glass').tap()
+  const nearby=await ui('landmark').locator('optgroup').first().locator('option').evaluateAll(nodes=>nodes.map(n=>n.value))
+  assert.deepEqual(nearby,['5','6','30','7'])
   await reference('5','dique',333,349)
   const optics=await ui('optics').boundingBox()
   assert.ok(optics.y>414*.60&&optics.x>736*.25&&optics.x+optics.width<736*.75)
   await reference('30','morro',26,42)
   await reference('6','lonja',252,268)
+  // The changing angle of the light and the tide must not restart the
+  // crossing or release the binoculars. Keep the waterline unobstructed.
+  const bearing=await ui('bearing').textContent()
+  assert.match(bearing,/0,13 M/)
+  const water={}
+  for(const [name,light,quality,tide] of [
+    ['tarde','afternoon','1.5','0'],['ahorro','afternoon','1','0'],
+    ['alta','afternoon','1.5','1.2'],['mediodia','noon','1.5','0']
+  ]){
+    await page.locator('summary').tap()
+    await ui('light').selectOption(light)
+    await ui('quality').selectOption(quality)
+    await ui('tide').selectOption(tide)
+    await page.locator('summary').tap()
+    await ui('scenic').tap()
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    const png=await shot('lonja-'+name)
+    // In this fixed 736 × 414 view the strip is below the stone quay
+    // and clear of credits and the exit button. Read the original PNG.
+    water[name]=await page.evaluate(async data=>{
+      const raw=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+      const image=await createImageBitmap(new Blob([raw],{type:'image/png'}))
+      const canvas=document.createElement('canvas')
+      canvas.width=480;canvas.height=56
+      const ctx=canvas.getContext('2d')
+      ctx.drawImage(image,128,265,480,56,0,0,480,56)
+      image.close()
+      const rgba=ctx.getImageData(0,0,480,56).data
+      let sum=0,bright=0,clipped=0,peak=0
+      for(let k=0;k<rgba.length;k+=4){
+        const y=rgba[k]*.213+rgba[k+1]*.715+rgba[k+2]*.072
+        sum+=y
+        if(y>=215)bright++
+        peak=Math.max(peak,y)
+        if(Math.max(rgba[k],rgba[k+1],rgba[k+2])===255)clipped++
+      }
+      return {mean:Math.round(sum/(480*56)*100)/100,bright,clipped,peak:Math.round(peak)}
+    },png.toString('base64'))
+    await ui('scenic').tap()
+    assert.equal(await ui('bearing').textContent(),bearing)
+    assert.equal(await ui('landmark').inputValue(),'6')
+    assert.equal(await ui('pause').textContent(),'Seguir')
+    assert.equal(await ui('rate').textContent(),'Ritmo ×128')
+  }
+  console.log('Abrigo de la lonja · nivel sRGB medio y píxeles claros',JSON.stringify(water))
+  assert.ok(water.tarde.mean>10&&water.tarde.mean<245,'Agua ilegible')
+  for(const [name,strip] of Object.entries(water)){
+    assert.equal(strip.clipped,0,'Canal quemado en la lámina de agua · '+name)
+  }
+  assert.ok(water.tarde.peak>210&&water.tarde.bright>water.mediodia.bright,'Falta el reflejo del sol')
+  assert.notEqual(water.tarde.mean,water.ahorro.mean)
+  assert.notEqual(water.tarde.mean,water.mediodia.mean)
+  await page.locator('summary').tap()
+  await ui('light').selectOption('afternoon')
+  await page.locator('summary').tap()
   await reference('7','rodeira',43,62)
   await ui('glass').tap()
-  await ui('chart-toggle').tap()
+  await ui('location').tap()
   assert.match(await ui('chart-target').textContent(),/Sur del dique/)
   await shot('carta')
   await ui('chart-close').tap()
@@ -87,7 +144,7 @@ try{
   await waitGoal('Llegada · San Simón')
   assert.equal(await ui('pause').textContent(),'Seguir')
   assert.match(await ui('passage').textContent(),/Continuar a Cíes · Viento 345°/)
-  await ui('chart-toggle').tap()
+  await ui('location').tap()
   await shot('escala-simon')
   await ui('chart-close').tap()
   await page.locator('summary').tap()
@@ -99,6 +156,7 @@ try{
   await page.locator('summary').tap()
   await ui('crossing').tap()
   await waitGoal('Ría · Cangas')
+  await ui('skipper').tap()
   await ui('reset').tap()
   await waitGoal('Ría · Cangas')
   await ui('take').tap()
@@ -125,7 +183,7 @@ try{
       await reference('26','paseo',190,205)
       assert.equal(await ui('behind-land').isVisible(),false)
       await reference('25','dique-interior',108,120)
-      await ui('chart-toggle').tap()
+      await ui('location').tap()
       assert.match(await ui('chart-target').textContent(),/Vista · Dique interior del Náutico/)
       await shot('bocana')
       await ui('chart-close').tap()

@@ -165,3 +165,43 @@ En la pausa tras regresar del faro, comparar `rodas-ahorro` con `rodas-vela` sin
 En el paseo a Cangas, esperar la escala y comparar `dique`, `morro` y `lonja` en 736 × 414. En [la vista real](https://commons.wikimedia.org/?curid=19257617) se ven rocas hasta el agua y una barandilla clara continua. La posición y el día no son idénticos. Verificar que el selector no tape la base del dique ni los controles. Abrir la carta después de cerrar los prismáticos. Repetir `abrigo`, `rodas-ahorro` y `rodas-vela` frente a [0.7.1](docs/revisiones/0.7.1/README.md) y comprobar a contraluz que los brillos no se cortan con el cambio de malla.
 
 [Primera inspección del dique y del patrón del agua](docs/revisiones/0.7.2/README.md). Para repetir el contraste tras la corrección comparar `vigo` y `rodas-vela` de la suite de travesía con los mismos encuadres de la primera revisión. Buscar filas repetidas en el agua, bandas coincidentes con la rejilla y pérdida de contraste en el reflejo del barco.
+
+## 0.7.3 · Lonja de Cangas
+
+En la pausa de Cangas seleccionar la lonja en los prismáticos, a unos 261°. Comparar con [la revisión anterior](docs/revisiones/0.7.2/README.md). Comprobar la banda de humedad del muelle, las sombras bajo los aleros, las defensas y el pie de la nave. La ortofoto permite comparar orientación y superficie de las cubiertas. Falta comprobar el alzado de la fachada contra una vista desde el mar.
+
+### Cantil occidental del Lago
+
+Abrir **Cantil · Oeste do Lago**, pausar y elegir **Prismáticos → Cantil do Lago**. La posición inicial es (−15090, 2420) y el objetivo a 3× está al 074°. La panorámica de [Rodas](docs/img/rodas.webp) mira desde el norte y desde mayor altura. Se distinguen fracturas oblicuas, pie oscuro lavado y manto vegetal sobre las repisas. La vista [anterior a 074°](docs/revisiones/0.6.0/cantil.jpg) mostraba matas redondas también sobre las pendientes más fuertes. Revisar grietas, alineación del granito y repetición del material. Falta una foto desde el agua con el mismo ángulo.
+
+En la suite `islas`, comparar `zona-9`, `cantil-lago` y `cantil-alta` en tableta 1194 × 834 (desarrollo), móvil apaisado 874 × 402 y escritorio 1440 × 900 (dist). Las dos últimas vistas requieren la ortofoto 1-4 aplicada y la referencia 19 dibujada, primero a 0 y luego a +1,2 m de nivel simulado. Comprobar el borde húmedo y la espuma en cada captura. El ojo del patrón también sube con el agua. No atribuir la diferencia completa de píxeles a la inundación.
+
+[Primera comparación de lonja y cantil](docs/revisiones/0.7.3/README.md). En la revisión posterior, comprobar la ausencia de líneas cruzadas periódicas a 074° y la transición a la pared del faro a 058°. En la vista del cantil, el contador de triángulos y llamadas se registra al final de cada render. El ensayo de Chrome comprueba valores positivos sin imponer una tasa de fotogramas.
+
+### Oclusión y rompiente atlántica
+
+En `travesia`, [voyage.mjs](scripts/voyage.mjs) renderiza dos veces la misma vista en WebGL 2 a 960 × 540 y compara los canales RGB en memoria, antes de comprimir. Apunta desde Cantil al propio cantil a 0 y +1,2 m y al dique a 0 m. Repite el dique desde Lago dos Nenos. El contraste del canal rojo debe superar 50 en cada vista y la reducción de triángulos es obligatoria en las dos de Cantil do Lago. Las capturas de las tres pantallas se revisan aparte.
+
+Comparar con las [miniaturas anteriores](docs/revisiones/0.7.3/README.md). Revisar continuidad entre lajas y textura a 074°, cambios de escala a 058° y la espuma desde el exterior en `mar-paseo-cantiles`. El agua pulverizada solo aparece tras las crestas suficientemente expuestas. Las capturas de una pausa pueden mostrar fases distintas del mar entre ejecuciones.
+
+En `paisaje-vigo` y `paisaje-cantil` verificar que la vista limpia mantiene el crédito cartográfico y el botón **Mandos**. En vertical y apaisado, salir con un toque. En escritorio, usar Escape y comprobar que los prismáticos conservan la referencia. La tecla de trimado no debe modificar la escota mientras los mandos estén ocultos. Probar el arrastre para soltar una referencia por separado.
+
+### Luz de la lonja de Cangas
+
+En la escala de `puertos`, mirar la nave a 261° en dist, 736 × 414. Revisar `lonja-tarde`, `lonja-ahorro`, `lonja-alta` y `lonja-mediodia`. En las cuatro tomas se ocultan los mandos. El barco sigue a la espera, con la misma demora y ritmo ×128. Revisar la sombra de la nave a poniente y el contacto con la sillería, en especial el borde derecho y las crestas más iluminadas.
+
+[El ensayo](scripts/crossing.mjs) lee los píxeles del PNG original de X 128 a 607 e Y 265 a 320. Registra la media de los niveles sRGB ponderados y cuántos superan o igualan 215 sobre 255. Se trata de un indicador visual, sin calibración fotométrica. Ahorro también omite el perfil lejano y el reflejo de paños. La comparación entre calidades no aísla el coste ni la contribución de un solo efecto.
+
+Al mirar oblicuamente por las esquinas de la lonja, comprobar que la imagen de los cierres no se prolonga bajo el piso. Ejemplo en el marco local del modelo con origen del rayo U 58, V 75, Y 0. Por cada metro hacia tierra, V disminuye 1,3 m e Y aumenta 0,02 m. Pasa junto al frontal a V 68,5 m, fuera del cantil. Alcanza la fachada en V 35,35 m a solo 0,61 m de alto, por lo que la contribución de esa fachada debe ser cero.
+
+### Dos esquinas de la lonja y accesos desde el iPad
+
+En [voyage.mjs](scripts/voyage.mjs) las vistas `lonja-norte`, `lonja-sur` y `lonja-sur-ahorro` se dibujan al acabar la travesía en el mismo lienzo de 960 × 540. Posiciones en el marco de la lonja U = 134 m, V = −128 o +128 m. Objetivo U = 35 m, V = −49 o +49 m, Y = 6,4 m. La prueba exige contacto libre antes de dibujar. El casco de prueba se usa para orientar la cámara y no representa una llegada simulada desde las islas. Comprobar que los cierres laterales y el muro se reflejen solo en el lado visible. En `puertos` registrar también el máximo de brillo y el número de píxeles con algún canal a 255. Conservar el destello de tarde.
+
+En `mandos` y `tableta`, abrir `/?vista=lonja` en dist. Esperar la imagen 4-3 y la referencia 6. Comparar `lonja-vista` y `lonja-alcance` en 874 × 402, 1194 × 834 y 1440 × 900. Desde la salida de Cangas la distancia a la lonja debe ser 0,13 M. Tocar **Mandos**, elegir **Mirada libre**, cerrar **Prismáticos** y pulsar **Seguir**. En la escala asistida de Cangas, revisar el orden del primer grupo, dique, lonja, morro y Rodeira. La distancia al objetivo es horizontal, desde el centro del barco. No implica una ruta sin obstáculos.
+
+### Arranque y primer plano del velero
+
+Contrastar `arranque` de dist con la vista de Vigo. El título y el mensaje «Descargando fardos…» se retiran al iniciar la escena. La prueba bloquea temporalmente el módulo de entrada, espera el icono y la hoja de estilos, y captura el fotograma mediante CDP. El logo en partida abre la escuela. Verificar la lectura del viento y el acceso único a la carta desde la tarjeta de ubicación. Revisar `barco` en Paisaje, el espejo de popa, los candeleros y la sombra de la caña en `cana` y `gobierno`. Contrastar los paños de Rodas en Ahorro y Equilibrada. Ninguna de estas pruebas mide la polar ni sustituye un iPhone real.
+
+[Capturas revisadas de 160e4d4](docs/revisiones/0.7.3/README.md#puesto-de-gobierno-y-velero). En 390 × 844 se distinguen el viento, el acceso a la escuela y la caña. En 874 × 402 la tarjeta de Cangas y los prismáticos no cubren el selector de referencias. En 1440 × 900 se ve la cubierta y el ferri por la aleta. La prueba de arranque ya alcanza la vuelta a los mandos. Queda validar la interacción y las áreas seguras en Safari físico.

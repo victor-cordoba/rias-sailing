@@ -96,3 +96,7 @@ Ejercicio propio de Paseo. Durante la escala en Rodas, comprobar en los prismát
 ### Aplicación al regreso por el Freu
 
 El ejercicio explicita cuándo cambia el viento simulado. Al llegar se conserva la inercia del casco y se puede elegir entre gobernar a mano y encadenar un tramo. La carta conserva la derrota para comparar los dos pasos por el estrecho. Pendiente un ejercicio de Escuela para anticipar el cambio de amura con el mismo viento en ambos sentidos.
+
+### Observar una rompiente desde cubierta
+
+Ejercicio propio para Escuela. En Cantil · Oeste do Lago, identifica primero una cresta sin los prismáticos. Después mira hacia 074° y localiza la espuma contra la roca. Congela el reloj y cambia el nivel manual. Distingue los tres efectos visibles del mar de fondo, del cambio de nivel y del terreno que queda mojado. Volver a 0 m debe recuperar la escena inicial. Las alturas son relativas al juego y la observación no permite calcular el calado.

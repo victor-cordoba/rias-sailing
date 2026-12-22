@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {manualTide,inland} from '../src/tide.ts'
 import {coastField} from '../src/height-field.ts'
 import {contact} from '../src/navigation.ts'
-import {start} from '../src/sim.ts'
+import {start,wave} from '../src/sim.ts'
 
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
 const {height}=await coastField(await read('vigo'),await read('cies'))
@@ -45,6 +45,8 @@ test('El borde busca la primera duna y acota el recorrido de perfiles planos',()
   assert.equal(inland(()=>.1,0,0,0,-1,1,22),22)
 })
 
+import {breakers,lagoonSites,wash,washProfile,spray} from '../src/breakers.ts'
+import {atlantic} from '../src/swell.ts'
 import {Scene} from 'three/webgpu'
 import {makeWake} from '../src/wake.ts'
 
@@ -88,4 +90,114 @@ test('El color del agua llega al nuevo borde de San Martiño y Nosa Señora y es
   assert.equal(cala.tint(x,mid),0)
   assert.ok(cala.tint(x,mid,rise)>.5)
   assert.equal(cala.tint(x,mid),0)
+})
+
+test('La cresta de poniente gobierna la flotación y el pulso de las rompientes',()=>{
+  const tide=manualTide(height)
+  const {x,z}=lagoonSites(height).coast.find(p=>p.z===2368)
+  const power=tide.exposure(x-32,z)
+  assert.ok(power>.75)
+  let max=0,min=1
+  for(let i=0;i<180;i++){
+    const time=i/10
+    const swell=atlantic(x,z,time)
+    const actual=tide.surface(x,z,time,1)-wave(x,z,time,1)
+    assert.ok(Math.abs(actual-tide.exposure(x,z)*swell)<1e-10)
+    assert.equal(wash(x,z,time,0),0)
+    const pulse=wash(x,z,time,power)
+    assert.ok(pulse>=0&&pulse<=power)
+    if(swell>.3)assert.ok(pulse>.8*power)
+    if(swell<-.3)assert.ok(pulse<.2*power)
+    min=Math.min(min,pulse)
+    max=Math.max(max,pulse)
+  }
+  assert.ok(max-min>.65)
+})
+
+test('La salpicadura atlántica responde a la cresta previa y se apaga a cubierto',()=>{
+  const {x,z,phase}=lagoonSites(height).coast.find(p=>p.z===2368)
+  let active=0,quiet=0
+  for(let i=0;i<400;i++){
+    const time=i/10
+    const jet=spray(x,z,time,1,phase)
+    assert.ok(jet>=0&&jet<=1)
+    assert.equal(spray(x,z,time,.35,phase),0)
+    if(wash(x,z,time-.31,1)<=.4){
+      assert.equal(jet,0)
+      quiet++
+    }
+    if(jet>.35)active++
+  }
+  assert.ok(quiet>80&&active>20)
+})
+
+test('Cantil · la espuma remonta la roca, sigue la marea y vuelve al mismo instante',()=>{
+  const scene=new Scene(),tide=manualTide(height)
+  const draw=breakers(scene,height,tide.exposure)
+  const {coast}=lagoonSites(height)
+  const group=scene.children.find(p=>p.name.startsWith('Lago dos Nenos'))
+  const foam=group.children.find(p=>!p.isInstancedMesh)
+  const vertices=foam.geometry.attributes.position
+  const stride=vertices.count/coast.length
+  const index=coast.findIndex(p=>p.z===2368)
+  function render(level){
+    tide.set(level)
+    draw(0,-15090,2420,()=>level,level)
+    const {geometry}=foam
+    const used=new Set(geometry.index.array.subarray(0,geometry.drawRange.count))
+    assert.ok(geometry.index.array.subarray(geometry.drawRange.count).every(v=>v===0))
+    for(const [i,{x,z}] of coast.entries()){
+      const k=i*stride
+      const profile=washProfile(height,coast[i],level)
+      if(!profile){
+        for(let j=0;j<stride;j++)assert.equal(used.has(k+j),false)
+        continue
+      }
+      const u=vertices.getX(k)
+      assert.ok(u>=x+profile.offset&&u<=x+profile.offset+6)
+      if(level>0)assert.ok(height(u,z)>level-.005)
+      assert.ok(vertices.getY(k)>=Math.max(level,height(u,z))-.01)
+      assert.equal(vertices.getZ(k),z)
+      assert.ok(Math.abs(vertices.getY(k+stride-1)-level-.085)<.001)
+    }
+    return vertices.getX(index*stride)
+  }
+  const first=render(0)
+  assert.ok(first>coast[index].x+.5)
+  const initial=vertices.array.slice()
+  const size=foam.geometry.drawRange.count
+  const indices=foam.geometry.index.array.slice(0,size)
+  const colours=foam.geometry.attributes.color.array.slice()
+  for(let k=0;k<size;k+=3){
+    const strip=v=>v%stride<7?0:v%stride<11?1:2
+    assert.equal(strip(indices[k]),strip(indices[k+1]))
+    assert.equal(strip(indices[k]),strip(indices[k+2]))
+  }
+  assert.ok(size>0)
+  render(.4)
+  render(.8)
+  assert.ok(render(1.2)>first)
+  assert.ok(foam.geometry.drawRange.count<size)
+  render(0)
+  assert.deepEqual(vertices.array,initial)
+  assert.deepEqual(foam.geometry.attributes.color.array,colours)
+  assert.equal(foam.geometry.drawRange.count,size)
+  assert.deepEqual(foam.geometry.index.array.slice(0,size),indices)
+})
+
+test('Una roca cubierta no transmite la rompiente al otro lado del agua',()=>{
+  const west={x:0,z:0,west:true}
+  assert.equal(washProfile(x=>x>=9?5:x>4?0:1,west,1.2),undefined)
+  assert.equal(washProfile(()=>.5,west,.8),undefined)
+  assert.equal(washProfile(x=>x/8,west,1.2).offset,9.75)
+  assert.equal(washProfile((x,z)=>-z/8,{...west,west:false},1.2).offset,9.75)
+  const coast=lagoonSites(height).coast
+  const totals=[]
+  for(const level of [0,.4,.8,1.2]){
+    const active=coast.map(p=>washProfile(height,p,level)).filter(Boolean)
+    totals.push(active.length)
+    for(const {offset,reach} of active)assert.ok(offset<=24&&reach<=6)
+  }
+  assert.deepEqual(totals,[280,280,279,255])
+  console.log('Lago · perfiles de rompiente activos a 0, +0,4, +0,8, +1,2 m',totals)
 })

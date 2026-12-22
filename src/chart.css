@@ -46,7 +46,7 @@ body.glass #game-chart:not(.expanded) #optics {
   padding:3px 3px 3px 15px;
   box-shadow:var(--rim);
 }
-#bearing {font-weight:600;letter-spacing:.35px;font-size:12px}
+#bearing {white-space:pre-line;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:.35px;font-size:12px}
 #landmark {border:0;background:#fff3d6;color:var(--ink);border-radius:22px;max-width:min(60vw,268px);min-height:44px;font-size:14px;padding:6px 10px}
 @media (max-width:410px) {
   body.glass #game-chart:not(.expanded) #optics {
@@ -171,4 +171,20 @@ body.glass::before {
   font-weight:600;
   padding:4px 10px;
   pointer-events:none;
+}
+
+/* Only available in pause. Keep the attribution, the viewport and one
+   accessible way back. The same canvas keeps handling camera gestures. */
+#scenic:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px}
+@media (max-width:745px){
+  body:not(.scenic) #scenic span{display:none}
+}
+body.scenic header,body.scenic #lesson,body.scenic #location,
+body.scenic footer section,body.scenic #chart-tools button:not(#scenic),
+body.scenic.glass #game-chart:not(.expanded) #optics,
+body.scenic.glass::before,body.scenic.glass::after{display:none}
+body.scenic footer::before{display:block;bottom:0;max-width:52%}
+body.scenic #chart-tools{
+  left:auto;right:max(var(--edge),env(safe-area-inset-right));
+  bottom:var(--base);transform:none
 }

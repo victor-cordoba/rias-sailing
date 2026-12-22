@@ -7,7 +7,7 @@ import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
 import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
-import {alongDike,dikeCangas} from '../../src/cangas.ts'
+import {alongDike,dikeCangas,marketPoint} from '../../src/cangas.ts'
 import {apronPoint} from '../../src/domaio.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
@@ -151,6 +151,16 @@ for(const [i,leg] of dikeCangas.entries()){
   }
 }
 console.log('Cangas ·',outerChecks,'secciones de escollera y paso exterior')
+let marketChecks=0
+for(let v=-63;v<=63;v+=.5){
+  const p=marketPoint(53,v)
+  assert.equal(height(p.x,p.z),0,'Relieve sobre el cantil de la lonja '+v)
+  assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35))
+  const q=marketPoint(63,v)
+  for(const heading of [11,191])assert.equal(contact({...start(),...q,heading},height,portObstacles),'','Paso por la lonja '+v)
+  marketChecks++
+}
+console.log('Lonja de Cangas ·',marketChecks,'secciones y paso en ambos sentidos')
 const cove=starts.find(p=>p.name==='Nosa Señora · Cala')
 assert.equal(contact({...start(),...cove},height,portObstacles),'')
 for(let i=0;i<=40;i++){

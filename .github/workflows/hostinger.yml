@@ -2,23 +2,21 @@ name: Verificar Hostinger
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: verificar-hostinger-${{ github.event.pull_request.number || github.event_name }}
+  group: verificar-hostinger-${{ github.event_name }}
   cancel-in-progress: true
 jobs:
   produccion:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      # A PR checks the published base. A manual check always targets main.
+      # Check each release on main. PRs validate their own build in mar.yml.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha || (github.event_name == 'push' && github.sha) || 'main' }}
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -47,15 +45,39 @@ jobs:
             const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(12000) })
             const mime = response.headers.get('content-type') || ''
             console.log(path, response.status, mime)
+            if(path === '/' || path.startsWith('/version.json')) {
+              for (const key of ['age', 'cache-control', 'x-hcdn-cache-status', 'last-modified']) {
+                const hint = response.headers.get(key)
+                if (hint) console.log(key, hint.slice(0, 160))
+              }
+            }
             assert.equal(response.status, 200, 'HTTP incorrecto en ' + path)
             const type = path === '/' ? types.html : types[path.split('.').at(-1)]
             if (type) assert.ok(mime.includes(type), 'Tipo incorrecto en ' + path)
             return Buffer.from(await response.arrayBuffer())
           }
 
+          // Read-only diagnostics. The canonical URL and every file must
+          // still match dist, even if a query returns a newer version.
+          async function diagnose() {
+            const probe = '/version.json?verify=' + expected.build
+            const other = JSON.parse(await download(probe))
+            const same = other.version === expected.version && other.build === expected.build
+            const home = await download('/')
+            console.log('Versión con parámetro coincide', same,
+              'Portada coincide', home.equals(await readFile('dist/index.html')))
+          }
+
+          let probed = false
           async function verify() {
             const actual = JSON.parse(await download('/version.json'))
             console.log('Producción', actual.version, actual.build, 'Referencia', expected.version, expected.build)
+            if (!probed && (actual.version !== expected.version || actual.build !== expected.build)) {
+              probed = true
+              try { await diagnose() } catch (err) {
+                console.warn('No se pudo contrastar la caché', err.cause?.code || err.message)
+              }
+            }
             assert.equal(actual.version, expected.version, 'Versión distinta')
             assert.equal(actual.build, expected.build, 'Huella distinta')
             for (const file of files) {

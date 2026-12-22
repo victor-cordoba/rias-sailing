@@ -1,4 +1,4 @@
-import {alongDike,cangasHead} from './cangas.ts'
+import {alongDike,cangasHead,market} from './cangas.ts'
 import {innerArm,promenade} from './harbour-arms.ts'
 import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
@@ -15,7 +15,7 @@ export const landmarks=[
   {name:'A Laxe',x:45,z:446,y:18},
   {name:'Guixar',x:1450,z:-350,y:25},
   {name:'Dique de Cangas',...alongDike(0,177,4),y:2.6},
-  {name:'Lonja de Cangas',x:-4780,z:-1408,y:9},
+  {name:'Lonja de Cangas',x:market.x,z:market.z,y:9},
   {name:'Rodeira',x:-3770,z:-2065,y:2},
   {name:'Puente de Rande',x:rande.x,z:rande.z,y:49},
   {name:'Playa de Rodas',x:-14300,z:2368,y:3},

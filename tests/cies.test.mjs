@@ -41,7 +41,7 @@ test('La franja turquesa de Rodas sigue la playa y no invade el lago ni la cara 
   assert.ok(tint(-14210,2410)>tint(-14000,2410))
 })
 
-import {groundCover} from '../src/rodas-cover.ts'
+import {grade,groundCover,heath,outcropGrade} from '../src/rodas-cover.ts'
 import {lightCies,quayAxis} from '../src/rodas.ts'
 import {landmarks,sightline,behindLand} from '../src/landmarks.ts'
 
@@ -55,6 +55,12 @@ test('Rodas · el brezal queda tras la laguna y la duna conserva arena al este',
     assert.ok(p.y>=3&&p.w>0)
   }
   for(const p of grass)assert.ok(p.y>=3.9&&height(p.x+14,p.z)>=2.6)
+  for(const p of scrub.filter(p=>p.x< -14500)){
+    const slope=grade(height,p.x,p.z)
+    assert.ok(p.h<1.65&&p.y>5&&slope<.68)
+    assert.ok(heath(p.x,p.z,p.y,slope)>.14)
+  }
+  for(const p of rocks)assert.ok(grade(height,p.x,p.z)<outcropGrade)
   assert.deepEqual(groundCover(()=>0),{rocks:[],scrub:[]})
   assert.deepEqual(groundCover(height),{rocks,scrub})
   console.log('Duna',grass.length,'matorral',scrub.length-grass.length,'granito',rocks.length)
@@ -172,6 +178,7 @@ test('Oeste del Lago · espuma al oeste del dique y rocas solo en la ladera',()=
   assert.ok(rocks.length>70&&rocks.length<1800)
   for(const {x,z,y,r} of rocks){
     assert.equal(height(x,z),y)
+    assert.ok(grade(height,x,z)>=outcropGrade)
     for(const [a,b] of [[r,0],[-r,0],[0,r],[0,-r]])assert.ok(height(x+a,z+b)>0)
   }
   const p=starts.find(s=>s.name==='Cantil · Oeste do Lago')
@@ -216,7 +223,7 @@ test('Carracido · la visual, el eje de colisión y el embarcadero coinciden',()
   }
 })
 
-import {mineral,stoneMap} from '../src/granite.ts'
+import {mineral,stoneMap,fracture,fractureMap,outcrop} from '../src/granite.ts'
 test('Granito · el microdetalle es repetible y comparte textura entre instancias',()=>{
   let light=0,dark=1
   for(let i=0;i<80;i++)for(let j=0;j<80;j++){
@@ -247,4 +254,86 @@ test('Rodas · las boyas de baño siguen el arenal y dejan libre el acceso al Fr
     assert.ok(p.x<start.x-70)
     if(i)assert.equal(p.z-markers[i-1].z,34)
   }
+})
+
+test('Oeste del Lago · el brezal deja libres el cantil y el pie húmedo',()=>{
+  assert.ok(Math.abs(grade((x,z)=>.6*x+.8*z,-14912,2368)-1)<1e-9)
+  for(let x=-14960;x< -14640;x+=8){
+    assert.equal(heath(x,2368,5,.05),0)
+    assert.equal(heath(x,2368,28,.69),0)
+    assert.ok(heath(x,2368,19,.19)>=heath(x,2368,19,.53))
+  }
+})
+
+test('Cantil · granito detallado sin aumentar el coste en triángulos por bloque',()=>{
+  const block=outcrop(),indices=block.index.array
+  assert.equal(indices.length,32*3)
+  const edges=new Map()
+  for(let i=0;i<indices.length;i++){
+    const from=indices[i],to=indices[i%3===2?i-2:i+1]
+    const key=Math.min(from,to)+'/'+Math.max(from,to)
+    edges.set(key,(edges.get(key)??0)+Math.sign(from-to))
+  }
+  assert.equal(edges.size,48)
+  assert.ok([...edges.values()].every(v=>v===0))
+  assert.ok(block.attributes.normal.array.every(Number.isFinite))
+  assert.equal(fractureMap(),fractureMap())
+  assert.equal(stoneMap().channel,0)
+  let min=1,max=0
+  for(let i=0;i<100;i++)for(let j=0;j<100;j++){
+    const v=fracture(i/100,j/100)
+    min=Math.min(v,min)
+    max=Math.max(v,max)
+  }
+  assert.ok(min>0&&max<=1&&max-min>.72)
+})
+
+test('Granito · no reaparecen las dos líneas regulares del primer material',()=>{
+  // Measure the two periodic joint families visible at 074° on fbbc82d.
+  const n=96
+  for(const [x,y] of [[10,3.4],[-2.2,5.3]]){
+    let cosine=0,sine=0
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+      const u=i/n,v=j/n,phase=2*Math.PI*(x*u+y*v)
+      const value=fracture(u,v)-.43
+      cosine+=value*Math.cos(phase)
+      sine+=value*Math.sin(phase)
+    }
+    const peak=2*Math.hypot(cosine,sine)/(n*n)
+    assert.ok(peak<.02,'Aparece una trama regular en el granito')
+    console.log('Granito · amplitud',x,y,peak.toFixed(4))
+  }
+})
+
+import {ridgeScreen} from '../src/ridge.ts'
+
+test('Desde el cantil del Lago se oculta Vigo pero queda libre la visual a poniente',()=>{
+  const site=starts.find(s=>s.name==='Cantil · Oeste do Lago')
+  const grid=patches.find(p=>p.contains(site.x,site.z))
+  const vigo={min:{x:-500,y:-5,z:-500},max:{x:600,y:140,z:480}}
+  for(const y of [1.7,2.1,3.3,4.1]){
+    const hidden=ridgeScreen(grid,{...site,y})
+    assert.equal(hidden(vigo,1.2),true)
+    assert.equal(hidden({min:{x:-20500,y:0,z:2500},max:{x:-20050,y:50,z:2550}},0),false)
+  }
+})
+
+test('Cantil · las fracturas grandes forman lajas alargadas en la misma textura',()=>{
+  const {width,height,data}=fractureMap().image
+  const tone=(i,j)=>data[4*(j*width+i)+3]/255
+  let sum=0,count=0,across=0,along=0,dark=0
+  // Compare changes at the same texel offset along and across the grain.
+  for(let j=0;j<height-6;j+=2)for(let i=0;i<width-6;i+=2){
+    const a=tone(i,j)
+    if(a<.2)dark++
+    sum+=a
+    count++
+    across+=Math.abs(a-tone(i+6,j))
+    along+=Math.abs(a-tone(i,j+6))
+  }
+  assert.ok(sum/count>.49&&sum/count<.56)
+  // Closed polygon outlines covered 5.65% of this sample in fc59e79.
+  console.log('Lajas · fracción de muestras oscuras',(dark/count).toFixed(4))
+  assert.ok(dark/count>.03&&dark/count<.045)
+  assert.ok(across>along*1.2)
 })

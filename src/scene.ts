@@ -1,5 +1,6 @@
 import {breakers} from './breakers'
 import {rodeira} from './rodeira'
+import {marketLight} from './market-light'
 import {coastLight} from './coast-light'
 import {sightline,type Landmark} from './landmarks'
 import {woodlands} from './woodland'
@@ -7,6 +8,7 @@ import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
 import {makeWake} from './wake'
 import {buildFerry} from './ferry'
+import {fitHull} from './hull'
 import {buildDeck} from './deck'
 import {bridgeLight} from './bridge-light'
 import {nearbyObstacles,rande} from './navigation'
@@ -44,7 +46,7 @@ export async function makeScene(){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const {height:land,updateTerrain,detailAt,loaded,atlas,photos}=await loadTerrain(scene)
+  const {height:land,updateTerrain,detailAt,ridge,loaded,atlas,photos}=await loadTerrain(scene)
   const tide=manualTide(land),wave=tide.surface
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
@@ -86,7 +88,9 @@ export async function makeScene(){
       ? (1-u-v)*pos.getY(a)+u*pos.getY(d)+v*pos.getY(b)
       : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
   }
-  const sea=mesh(scene,water,0xffffff)
+  const sea=new T.Mesh(water,new T.MeshStandardNodeMaterial({side:T.DoubleSide}))
+  const market=marketLight(sea.material)
+  scene.add(sea)
   const {ripples,detail:facets}=rippleTexture()
   sea.material.map=facets
   sea.material.color.setScalar(255/191)
@@ -166,20 +170,13 @@ export async function makeScene(){
     const o=mesh(parent,new T.CylinderGeometry(radius,radius,d.length(),8),color)
     o.position.lerpVectors(v,w,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o
   }
-  const hull=new T.SphereGeometry(1,48,24),hp=hull.attributes.position
-  for(let i=0;i<hp.count;i++){
-    const z=hp.getZ(i)
-    hp.setXYZ(i,hp.getX(i)*(1.24+.42*z),Math.min(.66,.26+hp.getY(i)*.94),z*4)
-  }
-  hull.computeVertexNormals();mesh(boat,hull,0xfefcf4)
-  mesh(boat,new T.BoxGeometry(1.22,.09,2.45),0xaa7552,0,.68,1.61)
+  fitHull(boat)
   for(const side of [-1,1]){
-    line([side*1,.86,2.4],[side*.94,.86,.2],.085,0xeae9de)
-    line([side*1,.66,.3],[0,8.4,-.65])
+    line([side*1,.66,.3],[0,8.4,-.65],.009,0x78858a)
   }
   line([0,.6,-.65],[0,10,-.65],.065,0x425562)
-  line([0,.5,-3.94],[0,8.25,-.65])
-  line([0,.54,3.62],[0,9.9,-.65])
+  line([0,.85,-3.94],[0,8.25,-.65],.01,0x728086)
+  line([0,.68,3.78],[0,9.9,-.65],.007,0x66737b)
   const tiller=new T.Group();boat.add(tiller);tiller.position.set(0,.83,2.93)
   const main=new T.Group(),jib=new T.Group()
   boat.add(main,jib);main.position.set(0,1.66,-.65);jib.position.set(0,.85,-3.84)
@@ -190,7 +187,10 @@ export async function makeScene(){
     if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
     const cloth=mesh(parent,g,0xfffefa)
     cloth.material.map=sailcloth(parent===jib)
-    cloth.material.roughness=.92
+    cloth.material.emissiveMap=cloth.material.map
+    cloth.material.emissive.set(0xffebc5)
+    cloth.material.emissiveIntensity=0
+    cloth.material.roughness=.88
     return cloth
   }
   const mainsail=sail(main),foresail=sail(jib)
@@ -201,20 +201,27 @@ export async function makeScene(){
     g.computeVertexNormals()
   }
   const reflectedCloth=new T.Color(0xd6d9ce)
-  function planeOf(cloth:typeof mainsail){
+  const panelNormal=new T.Vector3(),edge=new T.Vector3()
+  function planeOf(cloth:typeof mainsail,direct:number){
     const points=cloth.geometry.attributes.position
     cloth.updateWorldMatrix(true,false) // include both the boom and the heel
     const corner=(i:number)=>new T.Vector3().fromBufferAttribute(points,i).applyMatrix4(cloth.matrixWorld)
-    return sailLight(corner(0),corner(points.count-sailColumns),corner(points.count-1))
+    const a=corner(0),b=corner(points.count-sailColumns),c=corner(points.count-1)
+    panelNormal.subVectors(b,a).cross(edge.subVectors(c,a)).normalize()
+    const face=panelNormal.dot(edge.subVectors(camera.position,b).normalize())
+    // Approximate light transmitted through woven cloth. Attenuate at a
+    // grazing angle, and only lift the opposite side of a sunlit panel.
+    const light=Math.max(0,-panelNormal.dot(sun)*Math.sign(face))
+    cloth.material.emissiveIntensity=.23*direct*light*Math.min(1,8*Math.abs(face))
+    return sailLight(a,b,c)
   }
   // Keep the jib luff attached to its angled forestay.
   const axis=new T.Vector3(0,7.35,3.19).normalize()
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
-    updateTerrain(s.x,s.z)
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false){
+    updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
     const level=tide.level
-    harbour.update(s.x,s.z,magnified,level)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
     if(pixelCap>1)skyline.update(s.x,s.z,level)
     bridge(s.time)
@@ -244,14 +251,14 @@ export async function makeScene(){
     wake(s,cx,cz,surfaceY,level)
     if(beach.mesh.visible)beach.update(level)
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
-    if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land)
+    if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
     const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
     marker.visible=buoyY!==undefined
     if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
-    const near=magnified?2:onboard?.16:1.4
+    const near=magnified?2:onboard?.16:closeUp?.38:1.4
     const zoom=magnified?3:inspect?.79:1
     if(camera.near!==near||camera.zoom!==zoom){
       camera.near=near
@@ -281,6 +288,15 @@ export async function makeScene(){
       }
       camera.lookAt(camera.position.x+Math.sin(angle)*100,
         camera.position.y,camera.position.z-Math.cos(angle)*100)
+    }else if(closeUp){
+      // Orbit the real hull without changing heading, time, heel or helm.
+      // A vertical drag raises the camera, never below the water.
+      angle=view
+      const radius=Math.max(6.65,4.6/(camera.aspect*Math.tan(camera.fov*rad/2)))
+      const elevation=T.MathUtils.clamp(.25+pitch,.015,1.32)
+      const reach=radius*Math.cos(elevation),y=boat.position.y+1.22
+      camera.position.set(s.x-reach*Math.sin(angle),y+radius*Math.sin(elevation),s.z+reach*Math.cos(angle))
+      camera.lookAt(s.x,y,s.z)
     }else if(onboard){
       // Rotate the view around the helmsman's eyes, never around the boat.
       camera.position.set(s.x-2.53*dx-.76*dz,2.1+boat.position.y,s.z-2.53*dz+.76*dx)
@@ -291,15 +307,19 @@ export async function makeScene(){
       camera.lookAt(s.x,4.05+level,s.z)
     }
     // Tilt about the local right axis without changing the compass bearing.
-    if(!inspect)camera.rotateX(pitch)
+    if(!inspect&&!closeUp)camera.rotateX(pitch)
+    // Use the final eye position, including swell, tide and camera offset.
+    harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     const nearSand=Math.abs(cx+14300)<3600&&Math.abs(cz-3500)<4500
     const range=Math.hypot(cx-rande.x,cz-rande.z)
     const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
-    const mainLight=pixelCap>1?planeOf(mainsail):undefined
-    const jibLight=pixelCap>1?planeOf(foresail):undefined
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
+    const mainLight=pixelCap>1?planeOf(mainsail,direct):undefined
+    const jibLight=pixelCap>1?planeOf(foresail,direct):undefined
+    if(pixelCap<=1)mainsail.material.emissiveIntensity=foresail.material.emissiveIntensity=0
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
+    market(s.x,s.z,sun,direct,pixelCap>1)
     for(let i=0;i<pos.count;i++){
       eye.fromBufferAttribute(pos,i).add(sea.position).sub(camera.position).normalize()
       normal.fromBufferAttribute(water.attributes.normal,i)
@@ -346,11 +366,12 @@ export async function makeScene(){
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
     renderer.render(scene,camera)
+    // Sample before Three's next animation tick can clear the counters.
+    triangles=renderer.info.render.triangles
+    calls=renderer.info.render.drawCalls
     return (angle/rad%360+360)%360
   }
-  const stats=()=>{
-    const {render,memory}=renderer.info
-    return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
-  }
+  let triangles=0,calls=0
+  const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
   return {draw,aim,tide,eyeHeight:()=>2.1+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

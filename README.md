@@ -12,7 +12,11 @@
 
 *O Capitán do Carallo* es un juego de navegación a vela en 3D para el navegador. El reto consiste en elegir por dónde pasar, leer el viento y sacar partido a cada barco. A veces, para llegar antes a una isla, toca apuntar un buen rato en otra dirección.
 
+**Desde el iPad, en la revisión 0.7.3**. Toca el capitán para abrir la escuela y reiniciar. El engranaje abre **Viento y ajustes**. La flecha ámbar señala de dónde viene el viento respecto a la proa, junto a la dirección geográfica de procedencia. La tarjeta de ubicación abre la carta. Los prismáticos están justo debajo. Usa `?vista=barco` para ver de cerca el casco y arrastra para girar la cámara. Añade `?vista=lonja` al final de la dirección del juego para abrir Cangas en pausa. Toca **Mandos** para ver la demora y la distancia a la lonja. Cierra **Prismáticos** y pulsa **Seguir** para navegar desde ahí. También puedes abrir `vigo`, `dique`, `rodeira`, `rande`, `rodas`, `cantil` y `faro`. Cada enlace usa una salida ya existente. Al abrir los prismáticos, el selector agrupa al principio las referencias que estaban a menos de una milla en ese momento. La distancia se actualiza mientras navegas.
+
 **Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
+
+**Para ver la costa sin mandos**, pulsa **Pausa** y después **Paisaje** junto a los prismáticos. En pantallas estrechas se muestra solo el icono de encuadre. Puedes arrastrar la vista sin mover el barco. **Mandos** o la tecla Escape recuperan el panel y mantienen la pausa. Si no arrastras, se conserva la referencia elegida. Para probarlo frente al granito de Cíes, elige **Cantil · Oeste do Lago** y apunta los prismáticos a **Cantil do Lago** antes de ocultar el panel.
 
 En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. Selecciona **Pilono norte de Rande** o **Pilono sur de Rande** para distinguir las dos torres. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](docs/revisiones/0.5.0/).
 
@@ -26,7 +30,7 @@ Los paseos utilizan viento prefijado y la física del juego. La elección de rut
 
 ## Ida y vuelta entre los puertos
 
-Elige **Viento y ajustes → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona **Dique de Cangas** para ver la escollera o **Morro de Cangas** para mirar al extremo oriental, junto a la bocana. También puedes elegir la lonja o Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
+Elige **Viento y ajustes → Paseo · Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona **Dique de Cangas** para ver la escollera o **Morro de Cangas** para mirar al extremo oriental, junto a la bocana. Elige **Lonja de Cangas** para ver los dos pabellones, las escalas y la fachada de carga hacia el oeste. A estribor del morro puedes buscar Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
 
 Pulsa **Seguir** para regresar a Vigo con el mismo barco. Puedes tomar la caña en cualquier momento. La escala pausa la navegación frente al dique, sin amarrar. Desde Vigo prueba los prismáticos sobre el club, la Estación Marítima y A Laxe. Las referencias de observación pueden estar en tierra. No son destinos del piloto.
 
@@ -66,6 +70,8 @@ Para hacer solo el tramo de ida elige **Paseo · Rodas → Faro de Cíes**. Para
 ## El dique del Lago dos Nenos y el mar de fondo
 
 Elige **Viento y ajustes → Punto de salida → Lago dos Nenos · Oeste**. Pulsa **Prismáticos → Dique do Lago**. Desde el oeste se ven la escollera y la franja baja entre las dos islas. Abre **Carta → Ortofoto**. Junta dos dedos para ver el conjunto o sepáralos para ampliar alrededor del punto elegido. La carta usa la ortofoto local que ya está en memoria para la escena. Al terminar el gesto se conserva la marca. También se pueden usar los botones + y −.
+
+Para ver las rompientes de cerca, selecciona **Cantil · Oeste do Lago → Prismáticos → Cantil do Lago**. Pulsa **Pausa** y cambia el nivel manual de 0 a +1,2 m. Sigue la base de la roca y el borde de la espuma. El cambio de nivel es una simulación para jugar y no indica profundidad disponible.
 
 Prueba **A bordo** a ambos lados de las islas y a ritmo normal. Compara el cabeceo frente al dique con la salida **Cíes · Rodas**. El mar de fondo de poniente es simulado y las islas lo atenúan. La malla de tierra, el mar, la carta y el dique son de uso exclusivo en el juego. La lámina de agua del lago queda pendiente de una máscara intermareal contrastada.
 

@@ -1,3 +1,4 @@
+import {writeFile} from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 
@@ -22,23 +23,64 @@ async function check(width, height, built = false, extra = false) {
     await page.goto('http://127.0.0.1:' + (built ? 4173 : 5173) + '/')
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Vigo'))
     await page.waitForFunction(()=>document.querySelector('#perf')?.textContent.match(/[1-9]\d* teselas/))
-    if(!extra)await capture('vigo')
+    if(!extra){
+      await capture('vigo')
+      assert.equal(await ui('school').isVisible(),false)
+      await ui('skipper').click()
+      assert.equal(await ui('buoy').isVisible(),true)
+      if(width===390)await capture('escuela')
+      await ui('skipper').click()
+      await page.locator('summary').click()
+      if(width===1194||width===390)await capture('ajustes')
+      assert.equal(await ui('boat-view').isVisible(),true)
+      await ui('boat-view').click()
+      assert.equal(await ui('view').textContent(),'Exterior')
+      await ui('pause').click()
+      await landscape('barco')
+      await ui('view').click()
+      await ui('pause').click()
+      assert.match(await ui('wind-indicator').textContent(),/De 015°/)
+      assert.ok(await ui('wind-indicator').locator('svg').evaluate(n=>n.style.transform.includes('rotate')))
+      await ui('skipper').click()
+      await ui('reset').click()
+      await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Vigo'))
+    }
     async function level(value){
       await page.locator('summary').click()
       await ui('tide').selectOption(value)
       await page.locator('summary').click()
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
     }
+    async function landscape(name){
+      const tap=id=>width<1400?ui(id).tap():ui(id).click()
+      const opening=await ui('sheet').inputValue()
+      const bearing=await ui('bearing').textContent()
+      await tap('scenic')
+      assert.equal(await ui('lesson').isVisible(),false)
+      assert.equal(await ui('arc').isVisible(),false)
+      assert.equal(await ui('landmark').isVisible(),false)
+      assert.equal(await ui('scenic').getAttribute('aria-label'),'Mostrar mandos')
+      await page.keyboard.press('ArrowUp')
+      await capture(name)
+      if(width>=1400)await page.keyboard.press('Escape')
+      else await tap('scenic')
+      assert.equal(await ui('arc').isVisible(),true)
+      assert.equal(await ui('pause').textContent(),'Seguir')
+      assert.equal(await ui('sheet').inputValue(),opening)
+      assert.equal(await ui('bearing').textContent(),bearing)
+    }
     if(width===390){
+      assert.equal(await ui('scenic').isVisible(),false)
       await ui('pause').tap()
+      await landscape('paisaje-vigo')
       await level('0.8')
-      await ui('chart-toggle').tap()
+      await ui('location').tap()
       await page.waitForFunction(()=>document.getElementById('chart-tide').textContent.includes('+0,8 m'))
       await capture('marea-movil')
       const position=await ui('chart-position').textContent()
       await ui('chart-close').tap()
       await level('0')
-      await ui('chart-toggle').tap()
+      await ui('location').tap()
       await page.waitForFunction(()=>!document.getElementById('chart-tide').textContent)
       assert.equal(await ui('chart-position').textContent(),position)
       await ui('chart-close').tap()
@@ -49,7 +91,7 @@ async function check(width, height, built = false, extra = false) {
       await page.waitForFunction(()=>!document.querySelector('#bearing').hidden&&document.querySelector('#bearing').textContent.includes('Demora'))
       await capture(name)
       const inspectChart=async (target,value)=>{
-        await ui('chart-toggle').click()
+        await ui('location').click()
         const info=await ui('chart-target').textContent()
         assert.ok(info.startsWith('Vista · '+target+' · ')&&info.includes('°')&&info.endsWith(' M'),info)
         assert.equal(await ui('chart-route').inputValue(),'')
@@ -58,7 +100,7 @@ async function check(width, height, built = false, extra = false) {
         assert.match(await ui('chart-target').textContent(),/Marca · .*Demora/)
         await ui('chart-close').click()
         assert.equal(await ui('landmark').inputValue(),value)
-        await ui('chart-toggle').click()
+        await ui('location').click()
         assert.equal(await ui('chart-route').inputValue(),'1')
         await ui('chart-clear').click()
         assert.match(await ui('chart-target').textContent(),/Vista · /)
@@ -69,7 +111,7 @@ async function check(width, height, built = false, extra = false) {
         await page.waitForFunction(()=>document.getElementById('bearing').dataset.target==='29')
         assert.match(await ui('bearing').textContent(),/Demora 27[0-2]°|Demora 26[89]°/)
         await capture('boyas-rodas')
-        await ui('chart-toggle').click()
+        await ui('location').click()
         assert.match(await ui('chart-target').textContent(),/Vista · Boyas de baño · Rodas/)
         await capture('boyas-carta')
         await ui('chart-close').click()
@@ -84,6 +126,7 @@ async function check(width, height, built = false, extra = false) {
           await capture(subject)
         }
         await ui('glass').click()
+        await ui('skipper').click()
         await ui('reset').click()
         await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rodas'))
         return
@@ -101,6 +144,7 @@ async function check(width, height, built = false, extra = false) {
           if(value==='13')await inspectChart('Illa do Faro',value)
         }
         await ui('glass').click()
+        await ui('skipper').click()
         await ui('reset').click()
         await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Boca'))
         return
@@ -136,7 +180,7 @@ async function check(width, height, built = false, extra = false) {
           assert.equal(await ui('pause').textContent(),'Seguir')
           assert.equal(await ui('landmark').inputValue(),'9')
           await capture('rodas-alta')
-          await ui('chart-toggle').tap()
+          await ui('location').tap()
           await page.waitForFunction(()=>document.getElementById('chart-tide').textContent.includes('+1,2 m'))
           await capture('rodas-inundacion')
           await ui('chart-close').tap()
@@ -155,18 +199,38 @@ async function check(width, height, built = false, extra = false) {
             assert.equal(await ui('behind-land').isVisible(),false)
             await capture(name)
           }
-          await ui('chart-toggle').tap()
+          await ui('location').tap()
           assert.match(await ui('chart-target').textContent(),/Vista · Peirao de Carracido/)
           await capture('carta-carracido')
           await ui('chart-close').tap()
           await ui('glass').tap()
         }
         if(i===9){
-          await ui('glass').tap()
+          const activate=id=>width<1400?ui(id).tap():ui(id).click()
+          await activate('pause')
+          await activate('glass')
           await ui('landmark').selectOption('19')
-          await page.waitForFunction(()=>/Demora 07\d°/.test(document.getElementById('bearing').textContent))
+          const focused=()=>page.waitForFunction(()=>{
+            const hud=document.getElementById('bearing')
+            return hud.dataset.target==='19'&&/3× · Demora 07\d°/.test(hud.textContent)&&
+              document.getElementById('perf').dataset.maps?.split(' ').includes('1-4.webp')
+          })
+          await focused()
           await capture('cantil-lago')
-          await ui('glass').tap()
+          await landscape('paisaje-cantil')
+          assert.equal(await ui('landmark').inputValue(),'19')
+          assert.equal(await ui('glass').getAttribute('aria-pressed'),'true')
+          await level('1.2')
+          assert.equal(await ui('pause').textContent(),'Seguir')
+          assert.equal(await ui('landmark').inputValue(),'19')
+          await focused()
+          await capture('cantil-alta')
+          await level('0')
+          await focused()
+          const stats=await ui('perf').textContent()
+          assert.match(stats,/[1-9]\d*k triángulos · [1-9]\d* dibujos/)
+          console.log('Cantil ·',width,height,await ui('bearing').textContent(),stats)
+          await activate('glass')
         }
         if(i===8){
           await ui('pause').tap()
@@ -176,11 +240,12 @@ async function check(width, height, built = false, extra = false) {
           await capture('dique-lago')
           assert.ok(photos.some(url=>url.endsWith('/1-4.webp')))
           const loaded=photos.slice()
-          await ui('chart-toggle').tap()
+          await ui('location').tap()
           await ui('chart-mode').selectOption('aerial')
           const map=ui('chart-map')
           const box=await map.boundingBox()
-          const cdp=await page.context().newCDPSession(page)
+          await page.evaluate(()=>document.fonts.load('800 40px Outfit').then(fonts=>fonts.length))
+        const cdp=await page.context().newCDPSession(page)
           async function pinch(start,end){
             const touch=(type,d)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:d?[-1,1].map((sign,i)=>({
               id:2+i,x:box.x+box.width*.5+sign*d,y:box.y+box.height*.5
@@ -238,6 +303,7 @@ async function check(width, height, built = false, extra = false) {
           await ui('glass').click()
           await ui('pause').click()
           // Reset azimuth and pitch before the mist comparison.
+          await ui('skipper').click()
           await ui('reset').click()
           await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rande'))
         }
@@ -257,12 +323,12 @@ async function check(width, height, built = false, extra = false) {
     // Spread the full-size tablet views across existing runners. Do not
     // reduce pixel counts, skip gestures or change deployment workflows.
     if(extra){
-      await shoreReview([3,9,10])
+      await shoreReview(built?[9]:[3,9,10])
       assert.deepEqual(errors,[])
       console.log(label,'Comparativa de costa y nivel OK')
       return
     }
-    const [glass,chart,helmArea,mainArea]=await Promise.all(['glass','chart-toggle','arc','rope'].map(id=>ui(id).boundingBox()))
+    const [glass,chart,helmArea,mainArea]=await Promise.all(['glass','location','arc','rope'].map(id=>ui(id).boundingBox()))
     const overlap=(a,b)=>a&&b&&Math.max(a.x,b.x)<Math.min(a.x+a.width,b.x+b.width)&&
       Math.max(a.y,b.y)<Math.min(a.y+a.height,b.y+b.height)
     for(const button of [glass,chart]){
@@ -273,14 +339,14 @@ async function check(width, height, built = false, extra = false) {
     const location=ui('location')
     await page.waitForFunction(()=>document.querySelector('#location .place')?.textContent==='Vigo')
     assert.equal(await location.isVisible(),true)
-    await (width===1194||width===390?location:ui('chart-toggle')).click()
+    await location.click()
     assert.equal(await location.isVisible(),false)
     await ui('chart-route').selectOption('1')
     assert.match(await ui('chart-target').textContent(),/Demora/)
     await ui('chart-close').click()
     await page.waitForFunction(()=>document.querySelector('#location .place')?.textContent==='Cangas')
     if(width===1194)await capture('destino')
-    await ui('chart-toggle').click()
+    await ui('location').click()
     await ui('chart-route').selectOption('2')
     await page.waitForFunction(()=>document.querySelector('#location .place').textContent==='Rande')
     if(width===390){
@@ -289,7 +355,7 @@ async function check(width, height, built = false, extra = false) {
       const distance=await page.locator('#location .nautical').boundingBox()
       assert.ok(text.x+text.width<=distance.x,'El destino debe quedar separado de la distancia')
       await capture('rande')
-      await ui('chart-toggle').click()
+      await ui('location').click()
     }
     await ui('chart-map').press('Enter')
     assert.match(await ui('chart-target').textContent(), /Demora/)
@@ -321,7 +387,7 @@ async function check(width, height, built = false, extra = false) {
       await ui('atlantic').tap()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
       await ui('pause').tap()
-      await ui('chart-toggle').tap()
+      await ui('location').tap()
       assert.match(await ui('chart-target').textContent(),/Paseo · Sur de Rodas/)
       await ui('chart-plus').tap()
       await ui('chart-plus').tap()
@@ -329,6 +395,7 @@ async function check(width, height, built = false, extra = false) {
       await ui('chart-minus').tap()
       await ui('chart-minus').tap()
       await ui('chart-close').tap()
+      await ui('skipper').tap()
       await ui('reset').tap()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
       assert.equal(await ui('place').inputValue(),'3')
@@ -345,7 +412,7 @@ async function check(width, height, built = false, extra = false) {
       assert.equal(await ui('rate').textContent(),'Ritmo ×64')
       await ui('pause').click()
       await capture('paseo')
-      await ui('chart-toggle').click()
+      await ui('location').click()
       assert.match(await ui('chart-target').textContent(),/Paseo · Vano de Rande/)
       if(built)await capture('ruta')
       await ui('chart-close').click()
@@ -360,6 +427,7 @@ async function check(width, height, built = false, extra = false) {
       await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Salida · San Simón'))
       assert.equal(await ui('from').inputValue(),'345')
     }
+    await ui('skipper').click()
     await ui('buoy').click()
     assert.equal(await ui('from').inputValue(),'15')
     assert.equal(await ui('sheet').isEnabled(),true)
@@ -429,6 +497,7 @@ async function check(width, height, built = false, extra = false) {
       assert.equal(await ui('sheet').inputValue(), '32')
     }
 
+    await ui('skipper').click()
     await ui('tack').click()
     await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Caña'))
     assert.equal(await ui('sheet').inputValue(), '33')
@@ -442,12 +511,65 @@ async function check(width, height, built = false, extra = false) {
     })
     await page.keyboard.up('ArrowLeft')
     assert.equal(await ui('tiller').inputValue(), '0')
+    await ui('skipper').click()
     await ui('reset').click()
     await page.waitForFunction(() => document.querySelector('#hud').textContent.includes('285°') &&
       document.querySelector('#goal').textContent.includes('Caña'))
+    await ui('skipper').click()
     await ui('buoy').click()
     await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Mejor'))
     assert.deepEqual(errors, [])
+    if(!extra&&(width===1194||width===874||width===1440)){
+      // Cold link, independent of the preceding exercise. The default
+      // start without a query is exercised at the beginning of this run.
+      // Hold the entry module for one screenshot of the real HTML and CSS.
+      // This also covers a slow first visit without racing scene startup.
+      const gate=Promise.withResolvers()
+      await page.route('**/assets/*.js',async route=>{
+        await gate.promise
+        await route.continue()
+      },{times:1})
+      try{
+        await page.goto('http://127.0.0.1:4173/?vista=lonja',{waitUntil:'commit'})
+        await page.waitForFunction(()=>{
+          const status=document.getElementById('status')
+          return status&&getComputedStyle(document.getElementById('splash')).position==='fixed'&&
+            document.querySelector('#splash img').naturalWidth>0
+        })
+        assert.equal(await ui('status').textContent(),'Descargando fardos…')
+        assert.equal(await ui('status').isVisible(),true)
+        // page.screenshot waits for document.fonts.ready, which depends
+        // on the blocked deferred module. Capture the painted frame now.
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+        const cdp=await page.context().newCDPSession(page)
+        try{
+          const {data}=await cdp.send('Page.captureScreenshot',{format:'png'})
+          await writeFile('mar-dist-'+width+'x'+height+'-arranque.png',Buffer.from(data,'base64'))
+        }finally{await cdp.detach()}
+      }finally{gate.resolve()}
+      await page.waitForFunction(()=>document.querySelector('#bearing')?.dataset.target==='6'&&
+        document.querySelector('#perf')?.dataset.maps?.includes('4-3.webp'))
+      assert.equal(await ui('status').textContent(),'')
+      assert.equal(await ui('place').inputValue(),'1')
+      assert.equal(await ui('pause').textContent(),'Seguir')
+      assert.equal(await ui('scenic').getAttribute('aria-label'),'Mostrar mandos')
+      const press=id=>width<1400?ui(id).tap():ui(id).click()
+      const snap=part=>page.screenshot({path:'mar-dist-'+width+'x'+height+'-lonja-'+part+'.png'})
+      await snap('vista')
+      await press('scenic')
+      assert.match(await ui('bearing').textContent(),/0,13 M/)
+      assert.equal(await ui('landmark').inputValue(),'6')
+      assert.equal(await ui('arc').isVisible(),true)
+      await snap('alcance')
+      await ui('landmark').selectOption('')
+      await page.waitForFunction(()=>document.getElementById('bearing').dataset.target==='')
+      assert.doesNotMatch(await ui('bearing').textContent(),/ M/)
+      await press('glass')
+      await press('pause')
+      assert.equal(await ui('pause').textContent(),'Pausa')
+      assert.deepEqual(errors,[])
+      console.log('Enlace de Cangas en dist',width,height,'· referencia, distancia, mirada libre y vuelta al timón OK')
+    }
     console.log(label, backend, 'OK')
   } catch (error) {
     console.error(label, errors, await ui('status').textContent())
@@ -460,13 +582,17 @@ async function check(width, height, built = false, extra = false) {
 
 try {
   const suite=process.argv[2]??'all'
-  assert.ok(['all','mandos','tableta'].includes(suite))
-  if(suite!=='mandos')await check(1194, 834)
-  if(suite!=='tableta'){
+  assert.ok(['all','mandos','tableta','islas'].includes(suite))
+  if(suite==='all'||suite==='tableta')await check(1194, 834)
+  if(suite==='all'||suite==='mandos'){
     await check(390, 844)
     await check(1440, 900)
     await check(874, 402, true)
+  }
+  if(suite==='all'||suite==='islas'){
     await check(1194,834,false,true)
+    await check(874,402,true,true)
+    await check(1440,900,true,true)
   }
 } finally {
   await browser.close()

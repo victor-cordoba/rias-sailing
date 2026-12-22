@@ -1,5 +1,5 @@
 import {fingers,pinchView,photoRect,type Photo} from './chart-view'
-import {sightFrame,visualFix} from './chart-sight'
+import {sightFrame,visualFix,lengthNM} from './chart-sight'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {localName,locationCard} from './location'
@@ -17,7 +17,6 @@ import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
 const east=(x:number)=>geographicPoint(x,0).lon
 const bearing=(a:number)=>String(wrap(Math.round(a))).padStart(3,'0')+'°'
-const lengthNM=(d:number)=>(d/mile).toFixed(2).replace('.',',')+' M'
 
 // Cache only the static terrain. Unknown cells are hatched, never navigable water.
 function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[],level:number){
@@ -88,8 +87,18 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   root.id='game-chart'
   root.innerHTML=`
     <div id="chart-tools">
-      <button id="chart-toggle" aria-controls="chart-panel" aria-expanded="false">Carta</button>
-      <button type="button" id="glass" aria-pressed="false">Prismáticos</button>
+      <button type="button" id="glass" aria-label="Prismáticos" title="Prismáticos" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+          <circle cx="5.75" cy="16" r="4.25"/><circle cx="18.25" cy="16" r="4.25"/>
+          <path d="M2 14 5.8 5.1Q6.2 4 7.8 4H10v12m12-2-3.8-8.9Q17.8 4 16.2 4H14v12M10 8h4m-4 6h4"/>
+        </svg>
+      </button>
+      <button type="button" id="scenic" hidden aria-label="Ver paisaje sin mandos" title="Ver paisaje sin mandos">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+          <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 15l5-5 5 5 3-3 5 4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14.5" cy="8" r="1.5"/>
+        </svg><span>Paisaje</span>
+      </button>
     </div>
     <div id="optics">
       <span id="behind-land" role="status" hidden>Tras el relieve</span>
@@ -123,13 +132,15 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     </div>`
   document.body.append(root)
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
-  const panel=get('panel'),toggle=get('toggle'),target=get('target')
+  const panel=get('panel'),target=get('target')
   const optics=root.querySelector<HTMLSelectElement>('#landmark')!
   const observed=()=>optics.value===''?undefined:landmarks[+optics.value]
   let previousZoom:number|undefined
   const route=get('route') as HTMLSelectElement
   for(const [i,p] of starts.entries())route.add(new Option(localName(p.name),String(i)))
-  const locate=locationCard(height,()=>toggle.click())
+  const locate=locationCard(height,openChart)
+  const toggle=root.querySelector<HTMLButtonElement>('#location')!
+  toggle.setAttribute('aria-expanded','false')
   const mode=get('mode') as HTMLSelectElement
   const canvas=get('map') as HTMLCanvasElement
   const chartLabel=canvas.getAttribute('aria-label')
@@ -381,9 +392,9 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     drag=pinch=undefined
     touches.clear()
     cache=undefined
-    toggle.focus()
+    toggle.focus({preventScroll:true})
   }
-  toggle.onclick=()=>{
+  function openChart(){
     panel.hidden=false
     get('tools').hidden=true
     root.classList.add('expanded')

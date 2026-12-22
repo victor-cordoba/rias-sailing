@@ -227,3 +227,23 @@ El mar de viento es sintético y uniforme en la ría. Las frecuencias se basan e
 ### Escollera de Cangas · 0.7.2
 
 En el [recorte de Work](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867) el dique es más estrecho que el resalte continuo que se veía desde el agua. En la malla de 8 m se recortan 280 vértices interiores de 1 a 4 m del resalte en la superficie interpolada. No se cambia el MDT de origen. La banda negativa es solo el cierre de triángulos bajo el nivel del juego. El contacto usa la defensa de discos de los dos tramos. Conservar el arranque oeste y la explanada dentro del codo. Ver [ejes](src/cangas.ts) y [ensayo](scripts/geo/passage.mjs). Alturas, anchos, taludes, señal y explanada aproximados. Sin información sobre calado, luz real ni estado operativo.
+
+### Lonja de Cangas · 0.7.3
+
+Se mantiene el rectángulo estimado de 106 × 132 m del recorte de Cangas. Origen local (−4780, −1408) y giro de −0,2 radianes en el marco de Three.js. La cara de agua está a U = 53 m. La corrección de malla deja 57 vértices antes positivos bajo la superficie en torno a la plataforma. Se conservan los datos originales. Se comprueba el paso del casco por U = 63 m y la cadena de contacto en U = 53 m. No hay medida de profundidad ni recomendación de aproximación.
+
+### Cantil occidental del Lago dos Nenos · 0.7.3
+
+El objetivo (−14912, 2368) cae en el píxel (1504, 416) de la [ortofoto 1-4](public/geodata/1-4.webp) de 2 m. La topografía conserva los triángulos de 8 m. La pendiente se estima con diferencias centradas de 8 m por eje. La separación visual de repisas y afloramientos a una pendiente de 0,4 es una decisión artística. El material combina altura, pendiente y ruido fijo en el oeste de la tesela y al pie del Faro de Cíes. El área de efecto decae antes de la laguna y deja intacta la imagen usada por la carta.
+
+La rompiente sigue 280 perfiles, uno cada 4 m de Z 1560 a 2676. La amplitud de referencia se toma del campo de abrigo 32 m mar adentro. La fase coincide con el mar de fondo analítico del casco. El nivel manual determina el primer borde seco hasta 24 m hacia tierra con muestras cada 25 cm. Si reaparece agua antes de encontrarlo, se retira la espuma de ese perfil. Desde el borde seco, el lavado alcanza como máximo 6 m o 1,85 m de cota sobre el nivel seleccionado y se interrumpe al caer la pendiente. Son límites de dibujo. La máscara de mar sigue sin sondas.
+
+La [prueba de marea](tests/tide.test.mjs) cuenta los perfiles con borde en la misma porción de terreno. En el nivel del juego y a +0,4 m son 280. A +0,8 m quedan 279. A +1,2 m son 255 y el desplazamiento máximo hasta el primer borde seco es de 20,75 m. En 52 casos el borde supera el antiguo límite de 6 m. Se interrumpen 25 perfiles, incluidos los que superan la ventana de 24 m. Esta cuenta describe la malla del juego, sin valor hidrográfico.
+
+### Visibilidad desde las islas
+
+El filtro de [ridge.ts](src/ridge.ts) comprueba desde la cámara la proyección completa de los extremos de cada lote situado al menos 3 km al este. Solo oculta el dibujo cuando una columna de vértices de la rejilla activa de 8 m cubre la proyección lateral y rebasa su techo en más de un metro. Tiene en cuenta el desplazamiento vertical del lote flotante. La prueba es conservadora y se omite fuera del recorte. No cambia el MDT, el nivel de agua, el conjunto de contactos ni las referencias de la carta.
+
+### Ladera occidental de la lonja
+
+En la [tesela 4-3](public/geodata/4-3.webp) del PNOA, la carretera sigue el borde urbano al oeste del muelle. La diagonal de cubiertas que va de los píxeles (178, 268) a (140, 315) orienta el caserío y la mancha verde próxima a (138, 267) guía las copas. Para pasar a metros del juego, X = 4u − 5632 y Z = 4v − 2560. Se comprueba la cota bajo las cuatro esquinas y el centro en [marketHillside](src/cangas.ts). Se descartan cimientos por debajo de 5 m o con un desnivel de 5 m o más. Las plantas, huellas, especies, alturas y pendientes de tejados son estimaciones de ambientación. Se conserva el relieve, la línea de costa y el catálogo de contactos existente.

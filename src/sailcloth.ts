@@ -63,8 +63,49 @@ export function sailcloth(jib:boolean){
       seam(reach,y-10,w,y-10,'#f9f8f2',4)
       seam(w-23,y-9,w,y-9,'#456373',9)
     }
-    seam(46,y-22,85,y-19,'#9d4637',3)
+    const x=50/(1-v)
+    seam(x,y-21,x+33/(1-v),y-17,'#9c4032',2.6)
   }
+  // Load tapes fan out from the tack and clew. Compensate for the
+  // narrowing chord so that they look straight when draped on the sail.
+  c.save()
+  for(const [x0,sign] of [[10,1],[w-10,-1]]){
+    for(const [run,rise] of [[.18,.36],[.31,.22],[.47,.12]]){
+      c.beginPath()
+      for(let j=0;j<=16;j++){
+        const t=j/16,x=x0+sign*w*run*t/(1-rise*t),y=h*(1-rise*t)-6
+        if(j)c.lineTo(x,y)
+        else c.moveTo(x,y)
+      }
+      c.strokeStyle='#6e776c36';c.lineWidth=7;c.stroke()
+      c.strokeStyle='#ffffffc2';c.lineWidth=4;c.stroke()
+      c.setLineDash([2,3]);c.lineWidth=1;c.strokeStyle='#67737091';c.stroke();c.setLineDash([])
+    }
+    for(const r of [10,6,3]){
+      c.fillStyle=r===10?'#415158':r===6?'#dcdacd':'#4d5554'
+      c.beginPath();c.ellipse(x0,h-10,r,r*.8,0,0,Math.PI*2);c.fill()
+    }
+  }
+  // Original twin island emblem. No reversed lettering on the other tack.
+  if(!jib){
+    c.translate(w*.51,h*.376)
+    c.scale(3.1,1)
+    c.fillStyle='#19445a'
+    c.beginPath();c.moveTo(-43,10);c.lineTo(-12,-28);c.lineTo(-15,1)
+    c.lineTo(7,-10);c.lineTo(40,8);c.quadraticCurveTo(0,-1,-43,10);c.fill()
+    c.fillStyle='#b65738'
+    c.beginPath();c.moveTo(-41,15);c.quadraticCurveTo(-8,5,37,13)
+    c.quadraticCurveTo(0,13,-32,22);c.fill()
+  }
+  c.restore()
+  const pixels=c.getImageData(0,0,w,h),data=pixels.data
+  let seed=jib?892:481
+  for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const grain=(seed>>>29)-4+((x^y)&1)*3-2
+    for(let ch=0;ch<3;ch++)data[k+ch]+=grain
+  }
+  c.putImageData(pixels,0,0)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=4

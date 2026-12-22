@@ -5,6 +5,14 @@ const west=-17408,north=-5120,step=64,cols=145,rows=225
 const tau=2*Math.PI
 const smooth=(v:number)=>v<=0?0:v>=1?1:v*v*(3-2*v)
 
+// Deep water dispersion, in world coordinates. Both hull and breakers
+// query these phases. Only the coarse ocean grid filters short waves.
+const w=tau/7.6,w2=tau/5.3,k=w*w/9.81,k2=w2*w2/9.81
+export function atlantic(x:number,z:number,t:number,size=0){
+  return .38*smooth((44-size)/24)*Math.sin(k*x-w*t)+
+    .115*smooth((21-size)/11)*Math.sin(k2*(.96*x+.28*z)-w2*t)
+}
+
 // Simulated Atlantic swell travelling east. March energy downwind on a
 // 64 m grid. A land cell blocks it and adjacent open rays spread some of
 // their energy sideways. This is a visual shelter model, not diffraction,
@@ -31,8 +39,6 @@ export function islandSea(height:Land){
     const blend=smooth(Math.min(b,rows-1-b)/24)*smooth((cols-1-a)/60)
     return blend*Math.sqrt(power)
   }
-  // Angular frequencies and wave numbers from deep water dispersion.
-  const w=tau/7.6,w2=tau/5.3,k=w*w/9.81,k2=w2*w2/9.81
   let direction=15,localSea=windSea(direction)
   function setWind(from:number){
     if(direction===from)return
@@ -43,8 +49,7 @@ export function islandSea(height:Land){
     const local=localSea(x,z,t,chop,size)
     const e=exposure(x,z)
     if(e===0)return local
-    return local+e*(.38*smooth((44-size)/24)*Math.sin(k*x-w*t)+
-      .115*smooth((21-size)/11)*Math.sin(k2*(.96*x+.28*z)-w2*t))
+    return local+e*atlantic(x,z,t,size)
   }
   return {surface,exposure,setWind}
 }

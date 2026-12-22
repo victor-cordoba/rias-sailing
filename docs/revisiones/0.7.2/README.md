@@ -15,3 +15,12 @@ Estas imágenes muestran **la primera prueba**, antes de corregir la textura. En
 
 ![Antes del ajuste, regreso a Vigo](prueba-vigo.jpg)
 ![Antes del ajuste, Rodas](prueba-rodas.jpg)
+
+## Segunda revisión de la PR #21
+
+[Resultados en 8d0b842](https://github.com/victor-cordoba/rias-sailing/actions/runs/50951701318). 97 pruebas en Node y 6 en Python. Verificadas 981 secciones y el paso exterior. Las filas se atenúan en Vigo y Rodas, con algo de regularidad en las ondas largas. Se mantienen la sombra y el reflejo suave de los paños. La lonja aún tiene paredes casi lisas y una franja gris al fondo.
+
+![Regreso a Vigo](vigo.jpg)
+![Rodas al volver del faro](rodas.jpg)
+![Vista hacia Rande](rande.jpg)
+![Lonja antes de la revisión](lonja.jpg)
