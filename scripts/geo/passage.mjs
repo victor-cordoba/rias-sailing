@@ -7,7 +7,7 @@ import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
 import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
-import {alongDike,dikeCangas,marketPoint} from '../../src/cangas.ts'
+import {alongDike,dikeCangas,marketPoint,cangasHead} from '../../src/cangas.ts'
 import {apronPoint} from '../../src/domaio.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
@@ -87,14 +87,18 @@ harbour.update(-16200,3840,true)
 assert.ok(visiblePort()>distant)
 // The new Cíes breakwater has its own rock batch, beyond even the
 // binocular detail range from Vigo. Check both directions independently.
-const lagoonRocks=[]
+const lagoonRocks=[],armour=[]
 scene.traverse(node=>{
   if(node.isInstancedMesh&&node.name==='Puerto · rock'&&node.boundingSphere.center.x< -13000)lagoonRocks.push(node)
+  if(node.isInstancedMesh&&node.name==='Puerto · rubble')armour.push(node)
 })
 assert.ok(lagoonRocks.length>0)
 harbour.update(150,-60,true)
 assert.ok(lagoonRocks.every(mesh=>!mesh.visible))
-assert.equal(visiblePort()+lagoonRocks.reduce((n,mesh)=>n+mesh.count,0),all)
+assert.ok(armour.length>0&&armour.every(mesh=>!mesh.visible))
+assert.equal(visiblePort()+[...lagoonRocks,...armour].reduce((n,mesh)=>n+mesh.count,0),all)
+harbour.update(-4380,-1730,false,1.2)
+assert.ok(armour.every(m=>m.visible&&m.position.y===0))
 harbour.update(-14972,2072,false)
 assert.ok(lagoonRocks.every(mesh=>mesh.visible))
 harbour.update(-4600,0,true)
@@ -159,6 +163,8 @@ for(const [i,leg] of dikeCangas.entries()){
     outerChecks++
   }
 }
+assert.ok(portObstacles.some(o=>o.x===cangasHead.x&&o.z===cangasHead.z&&o.radius>2.9))
+assert.equal(contact({...start(),...cangasHead},height,portObstacles),'Colisión')
 console.log('Cangas ·',outerChecks,'secciones de escollera y paso exterior')
 let marketChecks=0
 for(let v=-63;v<=63;v+=.5){
@@ -291,10 +297,28 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   const names=['Guardia Civil','Aduanas','Cangas–Vigo','Velero rojo','Velero azul']
   const crew=names.map(name=>fleetScene.getObjectByName(name+' · tráfico simulado'))
   assert.ok(crew.every(o=>o?.visible))
+  const trails=fleetScene.children.filter(o=>o.name==='Estela · Vigo–Cangas')
+  assert.equal(trails.length,2)
+  assert.ok(trails.every(o=>o.visible))
+  for(const o of trails){
+    const {position,uv,color}=o.geometry.attributes
+    assert.ok(position.array.every(Number.isFinite))
+    assert.equal(uv.count,position.count)
+    assert.ok(color.getW(0)>.4)
+    assert.equal(color.getW(position.count-1),0)
+  }
+  assert.notEqual(trails[0].geometry,trails[1].geometry)
+  const passenger=fleetScene.getObjectByName('Vigo–Cangas · tráfico simulado')
+  assert.equal(passenger.children.length,1)
+  assert.equal(passenger.children[0].geometry,crew[2].children[0].geometry)
+  const bounds=new T.Box3().setFromBufferAttribute(passenger.children[0].geometry.attributes.position)
+  assert.ok(bounds.max.z-bounds.min.z<=26&&bounds.max.x-bounds.min.x<9)
   move(0,true,1,false)
   assert.ok(crew.every(o=>!o.visible))
+  assert.equal(trails.filter(o=>o.visible).length,1)
   assert.ok(dynamic.slice(0,-3).every(o=>o.x===1e6))
   move(-1)
+  assert.ok(trails.every(o=>!o.visible))
   assert.ok(dynamic.every(o=>o.x===1e6))
   console.log('Tráfico libre · 6 embarcaciones, 39 salidas y modo escuela sin tráfico')
 }

@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {propellerWash} from './catamaran.ts'
 import {batch} from './deck.ts'
 import type {Obstacle as Contact} from './navigation.ts'
 
@@ -94,12 +95,12 @@ export function clearLags(sample:Sampler,period:number){
 
 export function harbourTraffic(scene:T.Scene,circuit:Circuit,obstacles:Contact[],twin:()=>T.Group){
   const {sample,period,points,safe}=circuit
-  const craft:{boat:T.Group,position:Sampler,lag:number,arm:number,discs:Contact[]}[]=[]
+  const craft:{boat:T.Group,position:Sampler,lag:number,arm:number,discs:Contact[],wash?:ReturnType<typeof propellerWash>}[]=[]
   function add(boat:T.Group,position:Sampler,lag:number,large=false){
     const discs=Array.from({length:3},()=>({x:1e6,z:1e6,radius:large?4.65:1.65}))
     boat.visible=false
     scene.add(boat)
-    craft.push({boat,position,lag,arm:large?8:2.08,discs})
+    craft.push({boat,position,lag,arm:large?8:2.08,discs,wash:large?propellerWash(scene,position):undefined})
     obstacles.push(...discs)
   }
   const lags=clearLags(sample,period)
@@ -133,8 +134,9 @@ export function harbourTraffic(scene:T.Scene,circuit:Circuit,obstacles:Contact[]
   let enabled=false
   return (time:number,visual:boolean,chop:number,surface:(x:number,z:number,t:number,h:number)=>number,free=enabled)=>{
     enabled=time>=0&&free
-    for(const {boat,position,lag,arm,discs} of craft){
+    for(const {boat,position,lag,arm,discs,wash} of craft){
       boat.visible=enabled
+      if(wash)wash.wake.visible=enabled
       if(!enabled){
         for(const o of discs)o.x=o.z=1e6
         continue
@@ -151,6 +153,7 @@ export function harbourTraffic(scene:T.Scene,circuit:Circuit,obstacles:Contact[]
         discs[i].vz=vz
       }
       if(!visual)continue
+      wash?.update(t,chop,surface)
       const l=arm*1.25
       const bow=surface(a.x+l*b.x,a.z+l*b.z,time,chop)
       const stern=surface(a.x-l*b.x,a.z-l*b.z,time,chop)

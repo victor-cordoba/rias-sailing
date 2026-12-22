@@ -20,7 +20,7 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'ashlar'|'crown'
+type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -112,13 +112,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   const uv=facade.attributes.uv
   for(const i of [2,3])for(let j=0;j<4;j++)uv.setXY(4*i+j,.01,.01)
   const hull=fleetGeometry()
-  const geometries={crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:outcrop(),tree:groveCrown()}
+  const boulder=outcrop()
+  const geometries={rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
-  const materials={crown:leaves,ashlar:quayStone(),rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
-  const batches: Record<Kind,Instance[]>={crown:[],ashlar:[],rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
+  const batches: Record<Kind,Instance[]>={crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -273,8 +274,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       if(!rock)continue
       // The outer apron slopes away into the water, with a darker wet foot.
       arm.solid(0,side*4.65,span,4.4)
-      arm.put(0x393c37,0,.86,side*4.05,span,2.54,1.87)
-      arm.put(0x282e29,0,.12,side*5.14,span,1.42,1.27)
+      arm.put(0x393c37,0,.72,side*3.64,span,2.29,1.18)
+      arm.put(0x282e29,0,.04,side*4.59,span,1.38,1.32)
       // Drainage gaps, coping and a third rail. Wet armour is darker
       // towards the toe. Use the existing rock instances and random stream.
       arm.put(0xb9b9af,0,top+.17,side*3.01,span,.31,.54)
@@ -283,18 +284,31 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
         arm.put(0x434542,x,top+.17,side*3.284,.063,.31,.02)
       }
       for(let i=0;i<3;i++)for(let x=-span/2;x<span/2;x+=1.96){
-        const size=2.36+rnd()*1.19
+        const size=2.14+rnd()*1.23
         const q=arm.at(x+rnd()*.66,side*(3.4+i*1.09+rnd()*.37))
-        pose.position.set(q.x,2.04-i*1.07+rnd()*.63,q.z)
+        // Keep the upper stones below the promenade. Break the regular
+        // courses with fractured blocks at the foot of the armour.
+        const chip=noise(x*2.8+side*65,i*3.1+az)
+        pose.position.set(q.x,1.79-i*.94+rnd()*.43+.19*chip,q.z)
         pose.rotation.set(rnd(),rnd()*3,rnd())
-        pose.scale.set(size,1.75+rnd(),size*.82)
+        pose.scale.set(size,1.58+rnd()*.92,size*(.74+.24*chip))
         add('rock',i===2?pick([0x232820,0x333330,0x393c34]):i===1?
-          pick([0x43463f,0x333431,0x656056,0x44403a]):pick([0x655e55,0x5b554f,0x857a6c,0x454542]))
+          pick([0x47493f,0x333431,0x656255,0x5a544b]):pick([0x675e55,0x5b554f,0x96907c,0x454542]))
+        if(chip<.65||x>span/2-24){
+          const face=arm.at(x+.82,side*(4.36+i*.99))
+          pose.position.set(face.x,1.97-.91*i+chip*.72,face.z)
+          pose.rotation.set(chip*3.2,x*.84,2.46-chip)
+          pose.scale.set(1.21+.72*chip,.91+.79*chip,1.45)
+          add('rubble',i===2?0x454638:chip<.24?0x8e8678:0x373734)
+        }
       }
     }
     for(let x=12-span/2;x<span/2;x+=46){
-      arm.put(steel,x,top+3.8,-2,.13,7.6,.13)
-      arm.put(white,x,top+7.64,-1.55,.36,.2,1.24)
+      arm.put(steel,x,top+3.8,-2,.113,7.6,.113)
+      arm.put(steel,x,top+.49,-2,.21,1.02,.21)
+      arm.beam(steel,[x,top+7.56,-2],[x,top+7.91,-1.26],.084)
+      arm.put(0x354445,x,top+7.91,-1.07,.31,.16,.62)
+      arm.put(white,x,top+7.83,-1.07,.26,.059,.51)
     }
   }
 
@@ -673,12 +687,28 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   elbow.put(0xe3ded2,0,4.27,-17.1,50,.44,.5)
   for(let x=-21;x<24;x+=6)elbow.put(steel,x,4.48,-15,.57,.72,.62)
   const beacon=area(cangasHead.x,cangasHead.z,0)
+  // A granite footing closes the overhang at the exact end of the dike.
+  // Share its footprint with the simulated chart and hull contacts.
+  beacon.solid(0,0,5.98,5.98)
+  beacon.put(0x5b5c56,0,1.18,0,4.21,4.39,4.21,'ashlar')
+  for(let i=0;i<13;i++){
+    const a=i*2*Math.PI/13
+    const q=beacon.at(2.24*Math.sin(a),2.24*Math.cos(a))
+    pose.position.set(q.x,.96+.46*Math.sin(6.4*a),q.z)
+    pose.rotation.set(.19*Math.cos(a),a,.24*Math.sin(4*a))
+    pose.scale.set(1.68,3.18,1.65)
+    add('rock',i%3?0x51554f:0x7c7363)
+  }
   beacon.put(white,0,5.47,0,2.12,4.04,2.12)
   beacon.put(0x446a59,0,7.85,0,2.28,1.08,2.28)
   // The head is a visual aid only. No real light characteristic is assigned.
   beacon.put(0xc9c5b8,0,3.49,0,4.42,.37,4.42)
   beacon.put(steel,0,8.51,0,2.92,.23,2.92)
   beacon.put(0xb8dfb5,0,8.87,0,.61,.58,.61)
+  beacon.put(0x28433d,0,9.21,0,.71,.11,.71)
+  beacon.put(steel,0,9.48,0,.075,.53,.075)
+  for(const x of [-.24,.24])beacon.put(steel,x,6.49,1.18,.05,5.73,.076)
+  for(let j=0;j<18;j++)beacon.put(steel,0,3.97+j*.304,1.22,.54,.052,.076)
   for(const s of [-1,1]){
     beacon.put(white,1.34*s,9.29,0,.08,.08,2.77)
     beacon.put(white,0,9.29,s*1.34,2.77,.08,.08)
@@ -1247,7 +1277,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       mesh.computeBoundingSphere()
       port.add(mesh)
       const {center,radius}=mesh.boundingSphere!
-      const range=kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
+      const range=kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
       detail.push({mesh,x:center.x,z:center.z,radius,range})
     }
   }
