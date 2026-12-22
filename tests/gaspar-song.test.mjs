@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {calls,gasparPlayer,gasparSong,songRate} from '../src/gaspar-song.ts'
+import {GameSound} from '../src/audio-output.ts'
 import {SeascapeAudio} from '../src/seascape-audio.ts'
 
 test('Cuatro llamadas distintas de Gaspar, duración de la ayuda y margen para mezclar',()=>{
@@ -22,7 +23,7 @@ test('Cuatro llamadas distintas de Gaspar, duración de la ayuda y margen para m
 
 function mixer(){
   const sources=[]
-  const param=()=>({value:0,cancelScheduledValues(){},setTargetAtTime(){}})
+  const param=()=>({value:0,cancelScheduledValues(){},setTargetAtTime(value){this.value=value},setValueAtTime(value){this.value=value},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}})
   const node=()=>({
     gain:param(),frequency:param(),Q:param(),playbackRate:param(),
     connect(to){return to},disconnect(){this.gone=true}
@@ -30,6 +31,8 @@ function mixer(){
   const ctx={
     state:'running',destination:node(),sampleRate:24000,currentTime:0,
     createGain:node,createBiquadFilter:node,
+    createAnalyser:()=>({...node(),getByteTimeDomainData(a){a.fill(128);a[0]+=this.sample||0}}),
+    createOscillator:()=>({...node(),start(){},stop(){}}),
     createBuffer(channels,length,hz){
       const data=new Float32Array(length)
       return {channels,length,hz,getChannelData:()=>data}
@@ -63,33 +66,54 @@ test('Un solo aviso por aparición aunque lleguen fotogramas, una pausa o un fin
 
 test('En la ría solo se oye a Gaspar con sonido activo y sin duplicarlo tras el silencio',async()=>{
   const {ctx,sources}=mixer()
-  const doc=globalThis.document,audio=globalThis.AudioContext
+  const doc=globalThis.document,audio=globalThis.AudioContext,win=globalThis.window
   try{
-    globalThis.document={hidden:false,addEventListener(){}}
+    const listener={}
+    globalThis.document={hidden:false,addEventListener(type,fn){listener[type]=fn}}
+    globalThis.window={setTimeout,clearTimeout}
     globalThis.AudioContext=class{constructor(){return ctx}}
-    const mix=new SeascapeAudio(),gaspar={kind:'gaspar'}
+    const out=new GameSound()
+    const mix=new SeascapeAudio(out),gaspar={kind:'gaspar'}
     const count=()=>sources.filter(s=>!s.loop).length
-    mix.update(.4,false,5,12,0,gaspar)
+    mix.update(false,5,12,0,gaspar)
     assert.equal(sources.length,0)
-    assert.ok(await mix.enable())
-    mix.update(.4,false,5,12,0,{kind:'arroaces'})
+    assert.ok(await out.enable())
+    mix.update(false,5,12,0,{kind:'arroaces'})
     assert.equal(count(),0)
-    mix.update(0,false,5,12,0,gaspar)
+    out.setLevel(0)
+    mix.update(false,5,12,0,gaspar)
     assert.equal(count(),0)
-    mix.update(.4,false,5,12,0,gaspar)
+    out.setLevel(.4)
+    mix.update(false,5,12,0,gaspar)
     assert.equal(count(),1)
     globalThis.document.hidden=true
-    mix.update(.4,false,5,12,0,gaspar)
+    listener.visibilitychange()
+    mix.update(false,5,12,0,gaspar)
     assert.equal(ctx.state,'suspended')
     assert.ok(sources.at(-1).stopped)
     globalThis.document.hidden=false
-    mix.update(.4,false,5,12,0,gaspar)
+    listener.visibilitychange()
+    await Promise.resolve()
+    mix.update(false,5,12,0,gaspar)
     assert.equal(count(),1)
-    mix.update(.4,false,5,12,0,{kind:'gaspar'})
+    mix.update(false,5,12,0,{kind:'gaspar'})
     assert.equal(count(),2)
-    mix.update(.4,true,5,12,0,gaspar)
+    mix.update(true,5,12,0,gaspar)
     assert.ok(sources.at(-1).stopped)
+    // A paused game still allows the user to test the speaker.
+    assert.ok(await out.enable())
+    out.disable()
+    assert.equal(out.running,false)
+    assert.equal(ctx.state,'suspended')
+    ctx.resume=async()=>{throw Error('bloqueado')}
+    assert.equal(await out.enable(),false)
+    assert.equal(out.failed,true)
+    ctx.resume=async()=>{ctx.state='running'}
+    assert.ok(await out.enable())
+    assert.equal(out.failed,false)
   }finally{
+    if(win===undefined)delete globalThis.window
+    else globalThis.window=win
     if(doc===undefined)delete globalThis.document
     else globalThis.document=doc
     if(audio===undefined)delete globalThis.AudioContext

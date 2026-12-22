@@ -187,3 +187,7 @@ El 22 de diciembre, sobre el lote de velas y mandos `c0f8b01`, se añadieron los
 ### Veleros de tráfico e impactos
 
 Ya se ajustan mayor, foque y botavara del tráfico a su viento aparente. Los dos veleros, las dos patrulleras, los dos ferris y los tres rivales de regata comparten perfiles con el detector. Cada casco conserva su daño durante la salida. Pasaron los 36 ensayos de navegación, tráfico, regata, recuperación, casco y guía y tres casos adicionales de impacto en V8. El guion de paso completó 39 salidas y el tramo de San Simón a Rodas en 452 991 pasos sin contacto. Faltan navegador y dispositivos físicos. En estructuras de puerto se mantienen por ahora los círculos de protección.
+
+### Salida de audio de navegador
+
+Un contexto de Web Audio compartido, desbloqueo al tocar, sesión de reproducción si está disponible, campanas de prueba, analizador y ralentí de Fariña Express. [Mezcla de comprobación](docs/revisiones/sonido/) a 44,1 y 48 kHz en V8. Se detectó sonido residual en las pausas, se desconectó la salida de cada mezcla y se repitió el ensayo con silencio efectivo. Faltan comprobación física en Safari, visibilidad, bloqueo de pantalla y rutas Bluetooth.

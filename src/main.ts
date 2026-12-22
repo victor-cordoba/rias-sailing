@@ -18,6 +18,7 @@ import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
+import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
 
@@ -121,6 +122,7 @@ async function launch(){
     rose.show(false)
     settings.open=true
     showPage('departure')
+    soundTools()
   }
   document.addEventListener('pointerdown',e=>{
     const node=e.target as Node
@@ -225,19 +227,38 @@ async function launch(){
   for(const [id,item] of Object.entries(fleet))selectBoat.add(new Option(item.name+' · '+item.kind,id))
   let preferred=boatId(new URLSearchParams(location.search).get('barco'))
   const s=start(),c=defaults()
-  const audio=new SeascapeAudio(),sound=get('audio'),volume=get('volume')
-  let audible=false
-  sound.onclick=async()=>{
-    sound.disabled=true
-    const opening=!audible
-    audible=opening&&await audio.enable()
-    sound.disabled=false
-    sound.setAttribute('aria-pressed',String(audible))
-    get('sound-panel').hidden=!audible
-    sound.textContent=audible?'Silenciar la ría':opening?'Reintentar sonido':'Activar sonido de la ría'
-    if(audible)volume.scrollIntoView({block:'nearest'})
+  const output=new GameSound(),audio=new SeascapeAudio(output)
+  const sound=get('audio'),volume=get('volume'),testSound=get('sound-test')
+  const signal=get('sound-signal')
+  sound.innerHTML=speakerIcon
+  function soundTools(){
+    showSound(sound,output)
+    get('sound-panel').hidden=testSound.hidden=!output.enabled
+    const value=Math.round(output.level*100)
+    if(+volume.value!==value)volume.value=String(value)
+    const state=output.starting?'Activando…':output.failed?'Audio bloqueado. Vuelve a tocar el altavoz.':
+      !output.enabled?'Mar, viento y gaviotas':!output.running?'Interrumpido. Toca para reanudar.':
+      !value?'Volumen a cero':paused?'En pausa · ▶ para navegar':'Mar, viento y gaviotas'
+    if(get('sound-state').textContent!==state)get('sound-state').textContent=state
+    if(get('sound-level').textContent!==value+' %')get('sound-level').textContent=value+' %'
+    if(settings.open&&!get('weather-panel').hidden&&output.enabled){
+      const peak=output.peak()
+      signal.style.setProperty('--peak',String(Math.min(1,Math.sqrt(peak*3))))
+      signal.dataset.signal=String(peak>0)
+    }
   }
-  volume.oninput=()=>{get('sound-level').textContent=volume.value+' %'}
+  async function enableSound(){
+    await output.enable()
+    soundTools()
+    if(output.enabled)volume.scrollIntoView({block:'nearest'})
+  }
+  sound.onclick=()=>{
+    if(output.starting)return
+    if(output.running&&output.level){output.disable();soundTools()}
+    else void enableSound()
+  }
+  testSound.onclick=()=>void enableSound()
+  volume.oninput=()=>{output.setLevel(+volume.value/100);soundTools()}
   function trimBoard(){
     s.board=+get('board').value/100
     const label=s.board===1?'Bajada':s.board===0?'Subida':Math.round(s.board*100)+' % bajada'
@@ -659,7 +680,7 @@ async function launch(){
     try{
       const {expressGame}=await import('./express-game')
       if(!paused)return
-      arcade=expressGame(renderer,()=>{
+      arcade=expressGame(renderer,output,()=>{
         arcade=undefined
         document.body.classList.remove('express')
         skipper.focus({preventScroll:true})
@@ -707,7 +728,7 @@ async function launch(){
     if(document.hidden){requestAnimationFrame(frame);return}
     if(arcade){
       invalidate()
-      audio.update(0,true,0,0,0)
+      audio.update(true,0,0,0)
       arcade(dt)
       requestAnimationFrame(frame)
       return
@@ -727,7 +748,7 @@ async function launch(){
       const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):objects,impacts)
       if(hit){
         if(hit.loss||!lastStrike)lastUi=-500
-        if(hit.loss&&audible&&+volume.value>0)
+        if(hit.loss&&output.running)
           audio.knock(hit.reason==='Encallado',hit.closing)
         hitTime=s.time
         lastStrike=hit
@@ -759,12 +780,12 @@ async function launch(){
         const leg=race.player.leg
         scoreRace(race.player,previousPose,s)
         if((before<countdown&&s.time>=countdown)||(leg===3&&race.player.leg===4)){
-          if(audible&&+volume.value>0)audio.horn()
+          if(output.running)audio.horn()
           lastUi=-500
         }
       }else if(!cruise)mission.update(s,c)
       visit=watch.update(s,cruise&&!guide&&!arrived&&fauna.value==='on')
-      if(visit&&audible&&+volume.value>0){
+      if(visit&&output.running&&output.level>0){
         for(let i=0;i<visit.count;i++){
           const jump=leap(s,visit,i)
           if(jump.down>=0&&jump.down<1/60)audio.splash(jump.side,jump.cross)
@@ -785,7 +806,8 @@ async function launch(){
     }
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
-    audio.update(audible?+volume.value/100:0,paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar')
+    audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar')
+    if(settings.open&&now-lastUi>=100)soundTools()
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
       const target=landmarks[+marks.value]

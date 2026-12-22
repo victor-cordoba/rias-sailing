@@ -2,6 +2,10 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Prueba de sonido
+
+En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso en pausa. Con **Probar** puedes repetirlas. La barrita bajo el volumen sigue la señal de sonido. Si el mar está en pausa, pulsa ▶ para navegar. El mismo altavoz controla Fariña Express desde la selección y durante la carrera. Al arrancar oirás el motor al ralentí mientras se carga la lancha.
+
 ### ¿Quién lleva el barco?
 
 En **Ajustes → Salida → Tripulante** puedes embarcar a **Capitán Nemo**, **Gaby**, **Infiesta** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.

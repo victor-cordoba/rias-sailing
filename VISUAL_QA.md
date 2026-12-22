@@ -322,3 +322,7 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 ## Vientos, abordaje y vida del casco
 
 Al norte de Vigo, buscar el velero rojo o el azul. Con el tiempo en pausa invertir el viento al través. Las dos velas deben cambiar de banda y el puño del foque debe permanecer tras el estay. Verificar en la cámara exterior que una aproximación oblicua admite pasar junto a la proa. Tocar con el costado, apartarse, volver a tocar en menos de un segundo y comparar la barra bajo la brújula con la de Embarcación. Cambiar a un casco indemne con espacio libre y volver al primero. Registrar el vídeo de navegador aparte del [ensayo matemático](tests/hull-contact.test.mjs).
+
+## Altavoz
+
+Escuchar [la muestra](docs/revisiones/sonido/). En Safari probar altavoz y auriculares, bloqueo y llamada, campanadas con la partida pausada, animación de la señal tras el control de volumen, entrada en Fariña y cambio de vehículo. Comprobar que silenciar y volver a vela no deja un segundo motor activo. El guion táctil comprueba muestras en las dos vistas.

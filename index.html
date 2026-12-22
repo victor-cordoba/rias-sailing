@@ -123,13 +123,20 @@
   <label for="wind-from">Viento del <output id="df"></output></label>
   <input type="range" id="wind-from" min="0" max="359" value="15">
   <p id="wind-report"></p>
-  <p>Los grados indican de dónde viene el viento, desde el norte en sentido horario. El punto verde marca su origen. La flecha sigue el aire al girar la cámara.</p>
   <p id="awa"></p>
-  <button type="button" id="audio" aria-pressed="false">Activar sonido de la ría</button>
-  <div id="sound-panel" hidden>
-    <label for="volume">Mar, viento y gaviotas <output id="sound-level">60 %</output></label>
-    <input id="volume" type="range" value="60" min="0" max="100" step="5">
-    <p>El sonido se detiene en pausa.</p>
+  <div class="sound-controls">
+    <button type="button" id="audio" aria-pressed="false" aria-label="Activar sonido" aria-describedby="sound-state"></button>
+    <div class="sound-body">
+      <div class="sound-head"><strong>Sonido</strong>
+        <button type="button" id="sound-test" hidden>Probar</button>
+      </div>
+      <span id="sound-state" role="status">Mar, viento y gaviotas</span>
+      <div id="sound-panel" hidden>
+        <label for="volume">Volumen <output id="sound-level">60 %</output></label>
+        <input id="volume" type="range" value="60" min="0" max="100" step="5">
+        <div id="sound-signal" aria-hidden="true"></div>
+      </div>
+    </div>
   </div>
   <label for="tide">Marea manual · simulada</label>
 <select id="tide">

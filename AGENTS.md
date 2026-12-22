@@ -4,7 +4,7 @@ Conserva el nombre comercial, el lema y las tildes. Habla en español de España
 
 ## Revisión de las peticiones del jugador
 
-Lee el [plan de acción](docs/PLAN-DE-ACCION.md) completo y cruza sus tareas V01–V18 con el [backlog](docs/BACKLOG.md) y la rama actual. El 22 de diciembre la PR #26 quedó como vista jugable de Hostinger en `b6bf26d`. No se asignaron máquinas a sus seis trabajos de Actions. `codex/maniobras-y-tripulacion` nace de esa revisión para el trabajo posterior. Comprueba ambas referencias, posibles integraciones y la capacidad de revisión antes de agrupar cambios. Mantén la vista estable y evita disparar de nuevo la matriz por cada commit. Los retratos y fotografías particulares son referencia para personajes originales y quedan fuera de Git.
+Lee el [plan de acción](docs/PLAN-DE-ACCION.md) completo y cruza sus tareas V01–V21 con el [backlog](docs/BACKLOG.md) y la rama actual. El 22 de diciembre la PR #26 quedó como vista jugable de Hostinger en `b6bf26d`. No se asignaron máquinas a sus seis trabajos de Actions. `codex/maniobras-y-tripulacion` nace de esa revisión para el trabajo posterior. Comprueba ambas referencias, posibles integraciones y la capacidad de revisión antes de agrupar cambios. Mantén la vista estable y evita disparar de nuevo la matriz por cada commit. Los retratos y fotografías particulares son referencia para personajes originales y quedan fuera de Git.
 
 ## Portada y controles de la rama
 

@@ -1,11 +1,12 @@
 import {gasparPlayer} from './gaspar-song.ts'
+import type {GameSound} from './audio-output.ts'
 import type {Visit} from './arroaces.ts'
 
 // Paisaje sonoro sintético. El reloj de audio evita agudos al acelerar el paseo.
-function mix(ctx:AudioContext){
+function mix(ctx:AudioContext,out:AudioNode){
   const master=ctx.createGain()
   master.gain.value=0
-  master.connect(ctx.destination)
+  let connected=false
   const guest=gasparPlayer(ctx,master)
   const noise=ctx.createBuffer(2,ctx.sampleRate*5,ctx.sampleRate)
   for(let channel=0;channel<2;channel++){
@@ -43,17 +44,21 @@ function mix(ctx:AudioContext){
     voice.start(at)
     voice.stop(at+.5)
   }
-  let next=4,last=-1
+  let next=ctx.currentTime+2.3,last=-1
   function play(volume:number,speed:number,wind:number,time:number){
     const t=ctx.currentTime
+    if(!connected){
+      master.connect(out)
+      connected=true
+    }
     if(t-last<.05)return
     last=t
     const surge=.5+.3*Math.sin(time*2*Math.PI/7.6)+.2*Math.sin(time*2*Math.PI/5.3)
     const breeze=Math.min(1,wind/25),run=Math.min(1,Math.abs(speed)/9)
     master.gain.setTargetAtTime(Math.min(1,volume),t,.025)
-    sea.setTargetAtTime(.26+.22*surge+.14*breeze,t,.18)
-    wake.setTargetAtTime((.1+.23*surge)*run,t,.12)
-    air.setTargetAtTime((.18+.08*Math.sin(t*.73))*breeze,t,.4)
+    sea.setTargetAtTime(.44+.34*surge+.18*breeze,t,.18)
+    wake.setTargetAtTime(.028+(.18+.31*surge)*run,t,.12)
+    air.setTargetAtTime((.24+.095*Math.sin(t*.73))*breeze,t,.4)
     if(t>=next){
       const pan=Math.random()*1.4-.7,hz=840+Math.random()*280
       gull(t,pan,hz)
@@ -139,7 +144,9 @@ function mix(ctx:AudioContext){
     strike?.disconnect()
     strike=undefined
     master.gain.cancelScheduledValues(ctx.currentTime)
-    master.gain.value=0
+    master.gain.setValueAtTime(0,ctx.currentTime)
+    if(connected)master.disconnect()
+    connected=false
     last=-1
   }
   return {play,mute,knock,splash,guest,horn}
@@ -149,52 +156,36 @@ export class SeascapeAudio{
   private ctx?:AudioContext
   private sound?:ReturnType<typeof mix>
   private active=false
-  private unlocked=false
+  private output:GameSound
+  constructor(output:GameSound){this.output=output}
   private readonly aboard={}
 
   knock(ground:boolean,closing:number){
-    if(this.active&&this.unlocked&&this.ctx?.state==='running'&&!document.hidden)
+    if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)
       this.sound?.knock(ground,closing)
   }
 
   splash(side:number,vault:boolean){
-    if(this.active&&this.unlocked&&this.ctx?.state==='running'&&!document.hidden)
+    if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)
       this.sound?.splash(side,vault)
   }
 
   horn(){
-    if(this.active&&this.unlocked&&this.ctx?.state==='running'&&!document.hidden)this.sound?.horn()
+    if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)this.sound?.horn()
   }
-  async enable():Promise<boolean>{
-    try{
-      const ctx=this.ctx??=new AudioContext()
-      if(!this.sound){
-        this.sound=mix(ctx)
-        document.addEventListener('visibilitychange',()=>{
-          if(document.hidden)this.update(0,true,0,0,0)
-        })
-      }
-      await ctx.resume()
-      this.unlocked=this.active=ctx.state==='running'
-      return this.active
-    }catch{return false}
-  }
-  update(volume:number,paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false){
-    const ctx=this.ctx,sound=this.sound
-    if(!ctx||!sound||!this.unlocked)return
-    if(paused||volume<=0||document.hidden){
-      if(this.active){
-        this.active=false
-        sound.mute()
-        void ctx.suspend().catch(()=>{})
-      }
+  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false){
+    const graph=this.output.graph
+    if(paused||document.hidden||!this.output.running||!this.output.level||!graph){
+      if(this.active)this.sound?.mute()
+      this.active=false
       return
     }
-    if(!this.active){
-      this.active=true
-      void ctx.resume().catch(()=>{this.active=false})
+    if(!this.sound||this.ctx!==graph.ctx){
+      this.ctx=graph.ctx
+      this.sound=mix(graph.ctx,graph.out)
     }
-    sound.play(volume,speedKnots,windKnots,time)
-    sound.guest.signal(gasparAboard?this.aboard:visit?.kind==='gaspar'?visit:undefined)
+    this.active=true
+    this.sound.play(1,speedKnots,windKnots,time)
+    this.sound.guest.signal(gasparAboard?this.aboard:visit?.kind==='gaspar'?visit:undefined)
   }
 }
