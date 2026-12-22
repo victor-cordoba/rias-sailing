@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {samilSand} from './samil-site.ts'
 import {alcabreSand,breakwater} from './alcabre-site.ts'
 import {monterrealSand} from './monterreal.ts'
 import * as T from 'three/webgpu'
@@ -231,11 +232,12 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
     surface.colorNode=materialColor.rgb.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
     surface.roughnessNode=wet.mul(.48).oneMinus()
-    if(p.contains(breakwater.x,breakwater.z)){
+    if(p.source==='samil'||p.contains(breakwater.x,breakwater.z)){
+      const sandAt=p.source==='samil'?samilSand:alcabreSand
       // Colour this same patch on both sides of the waterline. The sand
       // follows the selected datum even if the photo arrives afterwards.
       const cover=new Float32Array(p.surface.length)
-      for(let k=0;k<cover.length;k++)cover[k]=edge[k]*alcabreSand(pos[3*k],pos[3*k+2],p.surface[k])
+      for(let k=0;k<cover.length;k++)cover[k]=edge[k]*sandAt(pos[3*k],pos[3*k+2],p.surface[k])
       g.setAttribute('coveSand',new T.BufferAttribute(cover,1))
       const sand=attribute('coveSand','float')
       const fleck=texture(stoneMap(),vec2(u.div(3.95),v.div(5.8))).r.sub(.8)
@@ -246,7 +248,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     }
   }
   const mesh=new T.Mesh(g,surface)
-  mesh.name=p.interpolated?'San Simón · interpolación de 32 m y canal recreado':'MDT05 · '+p.x0+' '+p.z0+' · 8 m'
+  mesh.name=p.source==='samil'?'Samil · perfil de playa sobre relieve de 32 m':p.source==='san-simon'?'San Simón · interpolación de 32 m y canal recreado':'MDT05 · '+p.x0+' '+p.z0+' · 8 m'
   return mesh
 }
 
@@ -293,9 +295,9 @@ export async function loadTerrain(scene:T.Scene) {
   function tile(col:number,row:number){
     const nx=Math.min(span,width-1-col),nz=Math.min(span,rows-1-row)
     const stride=nx+1
-    const patch=patches.find(p=>p.x0>x0+col*step&&p.east<x0+(col+nx)*step&&
+    const inserts=patches.filter(p=>p.x0>x0+col*step&&p.east<x0+(col+nx)*step&&
       p.z0>z0+row*step&&p.south<z0+(row+nz)*step)
-    let fine:ReturnType<typeof harbourSurface>|undefined
+    const fine:ReturnType<typeof harbourSurface>[]=[]
     let present=false
     for(let j=0;j<=nz&&!present;j++){
       for(let i=0;i<=nx;i++)if(land[(row+j)*width+col+i]){present=true;break}
@@ -319,7 +321,10 @@ export async function loadTerrain(scene:T.Scene) {
         if(pos[a*3+1]>0||pos[b*3+1]>0||pos[c*3+1]>0)list.push(a,b,c)
       }
       for(let j=0;j<nz;j+=d)for(let i=0;i<nx;i+=d){
-        if(d===1&&patch&&patch.contains(x0+(col+i+.5)*step,z0+(row+j+.5)*step))continue
+        if(d===1&&inserts.length){
+          const x=x0+(col+i+.5)*step,z=z0+(row+j+.5)*step
+          if(inserts.some(p=>p.contains(x,z)))continue
+        }
         const a=j*stride+i,b=a+d,c=a+d*stride,e=c+d
         if(d===1||(i>0&&j>0&&i+d<nx&&j+d<nz)){
           tri(a,c,b);tri(b,c,e)
@@ -375,12 +380,13 @@ export async function loadTerrain(scene:T.Scene) {
           groups.set(d,next)
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
-        if(d===1&&patch&&!fine){
-          fine=harbourSurface(patch,tileMaterial,datum,gain)
-          if(tileMaterial!==material)localUV(fine.geometry,x0+col*step,z0+row*step)
-          scene.add(fine)
+        if(d===1&&!fine.length)for(const patch of inserts){
+          const mesh=harbourSurface(patch,tileMaterial,datum,gain)
+          if(tileMaterial!==material)localUV(mesh.geometry,x0+col*step,z0+row*step)
+          fine.push(mesh)
+          scene.add(mesh)
         }
-        if(fine)fine.visible=d===1
+        for(const mesh of fine)mesh.visible=d===1
         level=d
         levels.set(name,d*step)
       }
@@ -393,9 +399,9 @@ export async function loadTerrain(scene:T.Scene) {
         localUV(g,x0+col*step,z0+row*step)
         tileMaterial=ground(map)
         for(const mesh of groups.values())mesh.material=tileMaterial
-        if(fine){
-          localUV(fine.geometry,x0+col*step,z0+row*step)
-          fine.material.map=map;fine.material.needsUpdate=true
+        for(const mesh of fine){
+          localUV(mesh.geometry,x0+col*step,z0+row*step)
+          mesh.material.map=map;mesh.material.needsUpdate=true
         }
         photos.push({x:x0+col*step,z:z0+row*step,width:4096,depth:4096,image:map.image as HTMLImageElement})
         loaded++

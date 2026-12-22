@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **Samil · Praia**. Una salida frente al pinar, con el paseo y sus puestos de vigilancia. Al subir la marea queda menos arena seca. Con poniente, la rompiente se ensancha y deja un segundo hilo de espuma al retirarse.
+
 - **Alcabre · Museo do Mar**. Mira las naves de la antigua conservera y el faro desde el agua. En la cara del espigón que da a la playa puedes tocar el muro. Del otro lado, la escollera cambia de aspecto con la marea.
 
 - **Bouzas · Terminal** da acceso al frente de vehículos. El portacoches ficticio *Cíes* está amarrado al muelle. Mira las marcas de calado, la rampa de popa y los largos al subir el nivel del mar.

@@ -13,7 +13,7 @@ const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
 const {base,patches,height}=await coastField(await read('vigo'),await read('harbours'))
 
 test('El estrecho recorta la superficie de juego y conserva la muestra de partida',()=>{
-  const islands=patches.filter(p=>p.interpolated)
+  const islands=patches.filter(p=>p.interpolated&&p.source==='san-simon')
   assert.equal(islands.length,1)
   const [p]=islands
   assert.deepEqual([p.x0,p.z0,p.width,p.rows,p.step],[7936,-7456,57,81,8])

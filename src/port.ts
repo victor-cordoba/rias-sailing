@@ -1,4 +1,5 @@
 import {carrierHull,hullCoating,parkedCar} from './ro-ro.ts'
+import {buildSamil} from './samil.ts'
 import {buildAlcabre} from './alcabre.ts'
 import {buildBouzas} from './bouzas.ts'
 import {carrier} from './bouzas-site.ts'
@@ -1476,7 +1477,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(const kind of kinds)upload(kind,3100,'Alcabre')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
-  let built=false,islesBuilt=false
+  let built=false,islesBuilt=false,samilBuilt=false
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
     if(!built&&Math.hypot(x+9850,z-12000)<10500){
       buildBaionaLand(area,height)
@@ -1487,6 +1488,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       buildIsles(height)
       for(const kind of kinds)upload(kind,3120)
       islesBuilt=true
+    }
+    if(!samilBuilt&&Math.hypot(x+3900,z-3776)<3580){
+      buildSamil(area,height)
+      for(const kind of kinds)upload(kind,902,'Samil')
+      samilBuilt=true
     }
     updateLines(x,z,magnified,level)
     finish.level.value=level

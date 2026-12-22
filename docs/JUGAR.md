@@ -75,6 +75,7 @@ Abre **Ajustes → Salida → Zona de salida**. Estas opciones corresponden a la
 - En **Illas de San Simón** busca los tres arcos entre San Simón y San Antón. El canal bajo el puente está cerrado para los veleros. La salida **San Simón** sigue en la ensenada y conserva su recorrido.
 - En **Bouzas · Terminal** verás el costado del portacoches *Cíes*. Prueba a cambiar la altura del mar y sigue los cabos del barco hasta los noráis.
 - En **Alcabre · Museo do Mar** elige **Museo do Mar** para ver las cubiertas a dos aguas o **Faro do Museo** para acercar la punta del espigón. El barco sale hacia la boca de la ría, con el museo por babor. Las rocas de la cara exterior pueden dejarte encallado.
+- En **Samil · Praia** miras al este, hacia el puesto entre los pinos. El barco sale a 248° para alejarse del arenal. Busca **Praia de Samil** con los prismáticos. En **Viento y mar** prueba un viento del oeste y sube la marea. Verás avanzar la espuma por la pendiente. La arena cubierta sigue cerrada al paso.
 
 ## Por Rande hasta San Simón y las Cíes
 

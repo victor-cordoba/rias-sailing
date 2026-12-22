@@ -176,3 +176,7 @@ Mantener separadas la salida de la ensenada y la de las islas. La rejilla del [p
 ## Alcabre
 
 La malla de 8 m y la ortofoto opcional de la tesela 4-4 tienen [un generador fuera de línea](scripts/geo/alcabre.mjs) y [pruebas](tests/alcabre.test.mjs). Conservar los JGW originales fuera del juego. Verificar la huella de la malla descomprimida, los cuatro bordes, el calce de las dos losas y la carga de la foto antes y después de la aproximación. No se debe pintar arena bajo el dique. Probar los tres cascos por ambas caras y repetir las [vistas](docs/revisiones/alcabre/).
+
+## Samil y la malla del mar
+
+[Pruebas de orilla y espuma](tests/samil.test.mjs) y [comparativas](docs/revisiones/samil/). En la tesela 4-4 deben convivir los parches separados de Alcabre y Samil. Probar los cuatro bordes de cada uno, la llegada de la textura antes y después de la geometría y el regreso a Vigo. La pendiente bajo el cero es gráfica. Conservar el cierre de la zona inundada sin sondas. Al modificar `waterGrid`, probar el interior de los triángulos transparentes en la ola, además de las posiciones de los vértices. Mantener el mismo origen relativo del agua para estela, tráfico y espuma.

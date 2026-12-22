@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="30" viewBox="0 0 440 30" role="img" aria-label="Versión 0.12.0, 3 veleros, 20 salidas y 8 paseos">
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="30" viewBox="0 0 440 30" role="img" aria-label="Versión 0.12.0, 3 veleros, 21 salidas y 8 paseos">
   <g font-family="Verdana,Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff9e7">
     <rect x="0" width="104" height="30" rx="15" fill="#a43729"/>
     <text x="52" y="20">v0.12.0</text>
     <rect x="111" width="104" height="30" rx="15" fill="#123838"/>
     <text x="163" y="20">3 veleros</text>
     <rect x="222" width="104" height="30" rx="15" fill="#156264"/>
-    <text x="274" y="20">20 salidas</text>
+    <text x="274" y="20">21 salidas</text>
     <rect x="333" width="104" height="30" rx="15" fill="#123838"/>
     <text x="385" y="20">8 paseos</text>
   </g>

@@ -334,3 +334,9 @@ node --experimental-strip-types --test tests/alcabre.test.mjs
 ```
 
 Comparar las huellas **sin comprimir** que imprime el generador para la malla y **del archivo** para el JPEG con las de la prueba. Las cabeceras y el flujo comprimido pueden variar con zlib. El código de muestreo, la decodificación y la codificación se ejercitaron en V8 con adaptadores. Queda repetir la secuencia con Python y Node 24.
+
+## Praia de Samil
+
+[Contorno](src/samil-site.ts) trazado sobre el JPEG de la ría a 10 m con JGW del paquete de Work. Son 23 puntos cada 64 m desde z = 3056 hasta z = 4464. Entre z = 3216 y 4336 se reconstruye la pendiente de la arena sobre el relieve de 32 m. La cuadrícula local de 93 × 193, con paso de 8 m, interpola ese relieve. Conserva las muestras sin la edición local en `land` y empata los extremos con los triángulos exteriores. En la misma tesela se carga la malla de Alcabre, sin solape. [Ortofoto con retícula de 100 m](docs/revisiones/samil/posicion.png). La resolución de la imagen, la marea y la identificación de la arena clara limitan la precisión.
+
+En cada cambio del selector se recalculan 281 cortes de la malla por bisección. El incremento de +1,2 m provoca un avance horizontal hacia el este de 17,2 a 29,8 m en el juego. El último tramo de ola se suaviza alrededor de esa franja para que no asomen parches de arena durante el paso de una cresta. La pendiente, la línea húmeda, el abrigo y el color del agua no son observaciones ni batimetría.

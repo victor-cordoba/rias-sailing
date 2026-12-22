@@ -1,3 +1,4 @@
+import {samilGrid,samilSurface} from './samil-site.ts'
 import {breakwater,museumSurface} from './alcabre-site.ts'
 import {terminal,apronSurface} from './bouzas-site.ts'
 import {straitSurface} from './simon-site.ts'
@@ -40,7 +41,7 @@ async function decode(encoded:string) {
 }
 
 function grid(x0:number,z0:number,step:number,width:number,rows:number,
-  land:Float32Array,surface:Float32Array,peak:number,interpolated=false){
+  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'mdt'='mdt'){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
   function sample(x:number,z:number){
@@ -50,25 +51,27 @@ function grid(x0:number,z0:number,step:number,width:number,rows:number,
     return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
       : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
   }
-  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,interpolated}
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,interpolated:source!=='mdt'}
 }
 
 export type Grid=Awaited<ReturnType<typeof decode>>
 
-// Subdivide only the island tile. The new triangle vertices interpolate
-// the original 32 m faces, with one explicit correction at the bridge.
-function islandGrid(base:Grid){
-  const x0=7936,z0=-7456,step=8,width=57,rows=81
+// Refine continuous 32 m triangles. Keep their original sampled heights
+// separate from local edits, just like a measured patch.
+function districtGrid(base:Grid,source:'san-simon'|'samil',
+  extent:{x0:number,z0:number,east:number,south:number},
+  shape:(x:number,z:number,original:number)=>number){
+  const {x0,z0,east,south}=extent,step=8,width=(east-x0)/step+1,rows=(south-z0)/step+1
   const land=new Float32Array(width*rows),surface=new Float32Array(width*rows)
   let peak=0
   for(let j=0;j<rows;j++)for(let i=0;i<width;i++){
     const k=j*width+i,x=x0+i*step,z=z0+j*step
     const original=base.sample(x,z)
     land[k]=Math.max(0,original)
-    surface[k]=straitSurface(x,z,original)
-    peak=Math.max(peak,land[k])
+    surface[k]=shape(x,z,original)
+    peak=Math.max(peak,land[k],surface[k])
   }
-  return grid(x0,z0,step,width,rows,land,surface,peak,true)
+  return grid(x0,z0,step,width,rows,land,surface,peak,source)
 }
 
 export async function coastField(encoded:string,detail:string){
@@ -81,21 +84,27 @@ export async function coastField(encoded:string,detail:string){
       base.surface[k]=apronSurface(x,z,base.surface[k])
     }
   }
-  if(base.contains(7936,-7456)&&base.contains(8384,-6816))patches.push(islandGrid(base))
+  const isles={x0:7936,z0:-7456,east:8384,south:-6816}
+  const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
+  if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
+  if(covers(samilGrid))patches.push(districtGrid(base,'samil',samilGrid,samilSurface))
   // Every fine grid is wholly contained in one 4096 m tile. Index
   // once when validating, including samples on the south/east boundary.
   const stride=1+Math.floor((base.east-base.x0)/4096)
-  const index=new Array<Grid|undefined>(stride*(1+Math.floor((base.south-base.z0)/4096)))
+  const index=new Array<Grid[]|undefined>(stride*(1+Math.floor((base.south-base.z0)/4096)))
   let peak=base.peak
   for(const p of patches){
     const col=Math.floor((p.x0-base.x0)/4096),row=Math.floor((p.z0-base.z0)/4096)
     const west=base.x0+4096*col,north=base.z0+4096*row
     const key=col+stride*row
+    const bucket=index[key]??[]
     if(p.step!==8||!base.contains(p.x0,p.z0)||!base.contains(p.east,p.south)||
       p.x0<=west||p.east>=west+4096||p.z0<=north||p.south>=north+4096||
-      [p.x0,p.z0,p.east,p.south].some(n=>n%base.step)||index[key])
+      [p.x0,p.z0,p.east,p.south].some(n=>n%base.step)||
+      bucket.some(q=>q.east>=p.x0&&q.x0<=p.east&&q.south>=p.z0&&q.z0<=p.south))
       throw Error('Detalle de puerto fuera de su tesela')
-    index[key]=p
+    bucket.push(p)
+    index[key]=bucket
     peak=Math.max(peak,p.peak)
     // Match every signed edge vertex to the coarser triangle. Blend the
     // first two 32 m cells inside. No second surface under the patch.
@@ -125,8 +134,12 @@ export async function coastField(encoded:string,detail:string){
   }
   function height(x:number,z:number){
     if(!base.contains(x,z))return NaN
-    const p=index[Math.floor((x-base.x0)/4096)+stride*Math.floor((z-base.z0)/4096)]
-    return Math.max(0,p?.contains(x,z)?p.sample(x,z):base.sample(x,z))
+    const bucket=index[Math.floor((x-base.x0)/4096)+stride*Math.floor((z-base.z0)/4096)]
+    if(bucket)for(let i=0;i<bucket.length;i++){
+      const p=bucket[i]
+      if(p.contains(x,z))return Math.max(0,p.sample(x,z))
+    }
+    return Math.max(0,base.sample(x,z))
   }
   return {base,patches,height,peak}
 }
