@@ -346,11 +346,12 @@ export async function makeScene(){
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
     renderer.render(scene,camera)
+    // Sample before Three's next animation tick can clear the counters.
+    triangles=renderer.info.render.triangles
+    calls=renderer.info.render.drawCalls
     return (angle/rad%360+360)%360
   }
-  const stats=()=>{
-    const {render,memory}=renderer.info
-    return Math.round(render.triangles/1000)+'k triángulos · '+render.drawCalls+' dibujos · '+memory.textures+' texturas'
-  }
+  let triangles=0,calls=0
+  const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
   return {draw,aim,tide,eyeHeight:()=>2.1+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

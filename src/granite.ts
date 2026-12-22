@@ -34,18 +34,19 @@ export function stoneMap(){
 // Two intersecting families of joints in a 31 × 23 m projection. The
 // narrow cracks and reflected edges are illustrative, not survey data.
 export function fracture(u:number,v:number){
-  const pore=noise(u*126,v*132)-.5
-  const warp=(noise(u*8,v*9)-.5)*.32+(noise(u*33,v*35)-.5)*.095+pore*.05
-  const across=u*10+v*3.4+warp
-  const along=v*5.3-u*2.2-.8*warp
-  const joint=(x:number)=>{
-    const f=x-Math.round(x)
-    return Math.max(0,1-Math.abs(f)*16)**1.4+.38*Math.max(0,1-Math.abs(f)*4)
-  }
-  const split=joint(across)+.76*joint(along)+.41*joint(2.31*across+warp)
-  const block=noise(Math.floor(across+.5),Math.floor(along+.5))
-  const quartz=noise(across*4,along*2)
-  return Math.min(1,Math.max(.045,.56+.36*(block-.5)+.30*(quartz-.5)+.32*pore-.32*split))
+  // Eroded seams terminate and branch instead of crossing a regular grid.
+  const pore=noise(u*136,v*129)-.5
+  const drift=noise(u*4.3,v*3.4)-.5
+  const grit=noise(u*43+v*8,v*39-u*6)-.5
+  const warp=drift*.72+(noise(u*15,v*14)-.5)*.38+grit*.21+pore*.074
+  const along=2.6*u+5.2*v,across=9.3*u-4.4*v
+  const planes=noise(across+warp,along+warp*.3)
+  const faults=noise(along*2.6-warp,across*.49+warp)
+  const seam=Math.max(0,1-11*Math.abs(planes-.47))**2
+  const split=Math.max(0,1-16*Math.abs(faults-.52))**2
+  const lichen=noise(across*2.8,along*3.7+warp)-.5
+  const light=.49+.21*drift+.44*(planes-.5)+.28*lichen+.25*grit+.27*pore
+  return Math.min(1,Math.max(.065,light-.26*seam-.21*split))
 }
 
 let joints:T.DataTexture|undefined

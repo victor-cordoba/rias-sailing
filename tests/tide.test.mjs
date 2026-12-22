@@ -45,7 +45,7 @@ test('El borde busca la primera duna y acota el recorrido de perfiles planos',()
   assert.equal(inland(()=>.1,0,0,0,-1,1,22),22)
 })
 
-import {breakers,lagoonSites,wash} from '../src/breakers.ts'
+import {breakers,lagoonSites,wash,washProfile} from '../src/breakers.ts'
 import {atlantic} from '../src/swell.ts'
 import {Scene} from 'three/webgpu'
 import {makeWake} from '../src/wake.ts'
@@ -126,10 +126,19 @@ test('Cantil · la espuma remonta la roca, sigue la marea y vuelve al mismo inst
   function render(level){
     tide.set(level)
     draw(0,-15090,2420,()=>level,level)
+    const {geometry}=foam
+    const used=new Set(geometry.index.array.subarray(0,geometry.drawRange.count))
+    assert.ok(geometry.index.array.subarray(geometry.drawRange.count).every(v=>v===0))
     for(const [i,{x,z}] of coast.entries()){
       const k=i*stride
+      const profile=washProfile(height,coast[i],level)
+      if(!profile){
+        for(let j=0;j<stride;j++)assert.equal(used.has(k+j),false)
+        continue
+      }
       const u=vertices.getX(k)
-      assert.ok(u>=x&&u<=x+6)
+      assert.ok(u>=x+profile.offset&&u<=x+profile.offset+6)
+      if(level>0)assert.ok(height(u,z)>level-.005)
       assert.ok(vertices.getY(k)>=Math.max(level,height(u,z))-.01)
       assert.equal(vertices.getZ(k),z)
       assert.ok(Math.abs(vertices.getY(k+stride-1)-level-.085)<.001)
@@ -139,7 +148,32 @@ test('Cantil · la espuma remonta la roca, sigue la marea y vuelve al mismo inst
   const first=render(0)
   assert.ok(first>coast[index].x+.5)
   const initial=vertices.array.slice()
+  const size=foam.geometry.drawRange.count
+  const indices=foam.geometry.index.array.slice(0,size)
+  assert.ok(size>0)
+  render(.4)
+  render(.8)
   assert.ok(render(1.2)>first)
+  assert.ok(foam.geometry.drawRange.count<size)
   render(0)
   assert.deepEqual(vertices.array,initial)
+  assert.equal(foam.geometry.drawRange.count,size)
+  assert.deepEqual(foam.geometry.index.array.slice(0,size),indices)
+})
+
+test('Una roca cubierta no transmite la rompiente al otro lado del agua',()=>{
+  const west={x:0,z:0,west:true}
+  assert.equal(washProfile(x=>x>=9?5:x>4?0:1,west,1.2),undefined)
+  assert.equal(washProfile(()=>.5,west,.8),undefined)
+  assert.equal(washProfile(x=>x/8,west,1.2).offset,9.75)
+  assert.equal(washProfile((x,z)=>-z/8,{...west,west:false},1.2).offset,9.75)
+  const coast=lagoonSites(height).coast
+  const totals=[]
+  for(const level of [0,.4,.8,1.2]){
+    const active=coast.map(p=>washProfile(height,p,level)).filter(Boolean)
+    totals.push(active.length)
+    for(const {offset,reach} of active)assert.ok(offset<=24&&reach<=6)
+  }
+  assert.deepEqual(totals,[280,280,279,255])
+  console.log('Lago · perfiles de rompiente activos a 0, +0,4, +0,8, +1,2 m',totals)
 })

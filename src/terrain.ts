@@ -95,11 +95,16 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
           granite+=cover*(-.17+.42*ridge+.65*(joint-.5))
         }
         let shrub=grass
-        if(wall&&fade>0&&x> -15088&&x< -14680&&z>1560&&z<2680&&y>0){
-          const m=T.MathUtils.smoothstep(Math.min(x+15088,-14680-x,z-1560,2680-z),0,52)
+        // Atlantic granite on either side of the Lago and below the
+        // lighthouse. Fade before the protected beaches and the causeway.
+        const lago=Math.min(x+15088,-14680-x,z-1560,2680-z)
+        const faro=Math.min(x+15712,-14680-x,z-2580,3770-z,Math.max(-15224-x,z-3280))
+        const band=Math.max(lago,faro)
+        if(wall&&fade>0&&band>0&&y>0){
+          const m=T.MathUtils.smoothstep(band,0,52)
           const rise=grade(land,x,z)
           const cover=heath(x,z,y,rise)
-          shrub+=m*(cover-grass)
+          if(lago>0)shrub+=T.MathUtils.smoothstep(lago,0,52)*(cover-grass)
           wall[k]=m*(1-.87*cover)*(.55+.45*T.MathUtils.smoothstep(rise,.09,.42))
         }
         const r=light*granite*(sand?1.04:1-.42*shrub)
@@ -123,8 +128,9 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
       const veins=new Float32Array(p.surface.length*2)
       for(let k=0;k<p.surface.length;k++){
         const x=pos[3*k],y=p.surface[k],z=pos[3*k+2]
-        veins[2*k]=(x+.63*y+.31*z)/31
-        veins[2*k+1]=(z-.84*y-.15*x)/23
+        const bend=wall&&wall[k]>0?(noise(x/27,z/36)-.5)*.27:0
+        veins[2*k]=(x+.63*y+.31*z)/31+bend
+        veins[2*k+1]=(z-.84*y-.15*x)/23-.6*bend
       }
       g.setAttribute('uv1',new T.BufferAttribute(veins,2))
       if(wall&&surface instanceof T.MeshStandardNodeMaterial){

@@ -180,7 +180,9 @@ async function check(width, height, built = false, extra = false) {
           await capture('cantil-alta')
           await level('0')
           await focused()
-          console.log(label,'Cantil ·',await ui('bearing').textContent(),await ui('perf').textContent())
+          const stats=await ui('perf').textContent()
+          assert.match(stats,/[1-9]\d*k triángulos · [1-9]\d* dibujos/)
+          console.log('Cantil ·',width,height,await ui('bearing').textContent(),stats)
           await activate('glass')
         }
         if(i===8){

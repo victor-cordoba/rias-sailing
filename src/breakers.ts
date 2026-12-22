@@ -1,9 +1,8 @@
 import * as T from 'three/webgpu'
-import {outcrop,stoneMap} from './granite.ts'
+import {fractureMap,outcrop} from './granite.ts'
 import {foamTexture} from './spindrift.ts'
 import {grade,outcropGrade} from './rodas-cover.ts'
 import {atlantic} from './swell.ts'
-import {inland} from './tide.ts'
 import {noise} from './noise.ts'
 
 type Land=(x:number,z:number)=>number
@@ -86,26 +85,51 @@ export function wash(x:number,z:number,time:number,exposure:number){
   return exposure*Math.max(0,Math.min(1,.5+atlantic(x,z,time)/.99))
 }
 
+// Locate the first dry edge of the same outcrop. A second zero after
+// positive ground means open water again. Never move surf to another rock.
+export function washProfile(height:Land,{x,z,west}:Pick<Site,'x'|'z'|'west'>,level:number){
+  const along=(d:number)=>west?height(x+d,z):height(x,z-d)
+  let offset=0
+  if(level>0){
+    let entered=false
+    for(let d=.25;d<=24;d+=.25){
+      const y=along(d)
+      if(y>level){offset=d;break}
+      if(y>0)entered=true
+      else if(entered)return
+    }
+    if(!offset)return
+  }
+  let reach=0,last=along(offset)
+  for(let d=.25;d<=6;d+=.25){
+    const y=along(offset+d)
+    if(!(y>=last&&y<=level+1.85))break
+    last=y
+    reach=d
+  }
+  return {offset,reach}
+}
+
 type Surface=(x:number,z:number)=>number|undefined
 function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string,lake:boolean,exposure:Land){
   const group=new T.Group()
   group.name=name+' · acantilado atlántico'
-  const mesh=new T.InstancedMesh(lake?outcrop():new T.DodecahedronGeometry(.55),
-    new T.MeshStandardMaterial({roughness:.94,map:stoneMap(),vertexColors:lake}),rocks.length)
+  const mesh=new T.InstancedMesh(outcrop(),
+    new T.MeshStandardMaterial({roughness:.94,map:fractureMap(),vertexColors:true}),rocks.length)
+  const up=new T.Vector3(0,1,0),normal=new T.Vector3()
   const obj=new T.Object3D(),stone=new T.Color()
   rocks.forEach(({x,y,z,r,tilt,tint},i)=>{
-    if(lake){
-      obj.position.set(x,y-r*.31,z)
-      obj.scale.set(r*1.19,r*(1.73+.24*Math.cos(z)),r*.94)
-      obj.rotation.set(-tilt*.56,.38+.18*Math.sin(x),-.34+.13*Math.cos(z*.9))
-    }else{
-      obj.position.set(x,y-r*.44,z)
-      obj.scale.set(r*1.36,r*(1.93+.47*Math.cos(z)),r*1.04)
-      obj.rotation.set(-tilt,.5+Math.sin(x)*.4,-.25+.21*Math.cos(z*.9))
-    }
+    // Embed slabs in the local tangent plane so they read as part of
+    // the cliff. Preserve the original envelope around every root.
+    const d=Math.min(4,r)
+    normal.set(height(x-d,z)-height(x+d,z),2*d,height(x,z-d)-height(x,z+d)).normalize()
+    obj.position.set(x,y,z).addScaledVector(normal,-.12*r)
+    obj.quaternion.setFromUnitVectors(up,normal)
+    obj.rotateY((lake?.4:.72)+.32*Math.sin(x*.16+z*.09))
+    obj.scale.set(r*1.38,r*(.66+.5*tilt),r*(.81+.11*Math.cos(z)))
     obj.updateMatrix()
     mesh.setMatrixAt(i,obj.matrix)
-    mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.6+.6*Math.min(1,y/18)+Math.sin(z)*.13))
+    mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.53+.49*Math.min(1,y/18)+Math.sin(z)*.09))
   })
   mesh.computeBoundingSphere()
   group.add(mesh)
@@ -113,18 +137,15 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
   const pos=new T.Float32BufferAttribute(new Float32Array(coast.length*w*3),3)
   const colors=new T.Float32BufferAttribute(new Float32Array(coast.length*w*4),4)
   const uv=new T.Float32BufferAttribute(new Float32Array(coast.length*w*2),2)
-  const faces:number[]=[]
-  coast.forEach((p,i)=>{
-    const prev=coast[i-1]
-    const join=prev&&prev.west===p.west&&Math.hypot(p.x-prev.x,p.z-prev.z)<18
+  const index=new T.Uint16BufferAttribute(new Uint16Array((w-2)*6*coast.length),1)
+  coast.forEach((_,i)=>{
     for(let j=0;j<w;j++){
       const k=i*w+j
       // A dense crest with an irregular, thinner streak farther out.
       uv.setXY(k,j<=6?j/6:(j-7)/5,i*.076+(j>6?.32:0))
-      if(j&&j!==7&&join)faces.push(k-w-1,k-w,k-1,k-1,k-w,k)
     }
   })
-  g.setIndex(faces)
+  g.setIndex(index)
   g.setAttribute('position',pos);g.setAttribute('color',colors);g.setAttribute('uv',uv)
   const foam=new T.Mesh(g,new T.MeshBasicMaterial({map:foamTexture(),transparent:true,
     vertexColors:true,depthWrite:false,side:T.DoubleSide}))
@@ -140,23 +161,32 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
     group.visible=Math.hypot(cx-center.x,cz-center.z)<radius+1910
     if(!group.visible)return
     if(lastLevel!==level){
-      coast.forEach(({x,z,west},i)=>{
-        const dx=west?1:0,dz=west?0:-1
-        offset[i]=inland(height,x,z,dx,dz,level,6)
-        // Keep the thin tongue of foam on the first ledge. Do not carry
-        // water across a drop or beyond the 6 m coastal profile.
-        reach[i]=0
-        let last=level
-        for(let d=offset[i]+.25;d<=6;d+=.25){
-          const y=height(x+dx*d,z+dz*d)
-          if(!(y>=last&&y<=level+1.85))break
-          last=y
-          reach[i]=d-offset[i]
+      // Retain one index buffer on both backends. Break the ribbon at
+      // drowned outcrops, discontinuities and the end of each face.
+      let count=0
+      coast.forEach((site,i)=>{
+        const edge=washProfile(height,site,level)
+        offset[i]=edge?.offset??-1
+        reach[i]=edge?.reach??0
+        if(!i||!edge||offset[i-1]<0)return
+        const prev=coast[i-1]
+        if(prev.west!==site.west||Math.hypot(site.x-prev.x,site.z-prev.z)>=18)return
+        const ds=offset[i]-offset[i-1]
+        if(Math.hypot(site.x-prev.x+(site.west?ds:0),site.z-prev.z-(site.west?0:ds))>=18)return
+        for(let j=1;j<w;j++){
+          if(j===7)continue
+          const k=i*w+j
+          index.array.set([k-w-1,k-w,k-1,k-1,k-w,k],count)
+          count+=6
         }
       })
+      index.array.fill(0,count)
+      g.setDrawRange(0,count)
+      index.needsUpdate=true
       lastLevel=level
     }
     coast.forEach(({x,z,west,phase},i)=>{
+      if(offset[i]<0)return
       const surge=wash(x,z,time,power[i])
       const pulse=Math.cos(phase*2.1+time*.61)
       // The inner breaker curls up and collapses as the longer swell

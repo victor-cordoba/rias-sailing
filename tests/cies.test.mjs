@@ -287,3 +287,20 @@ test('Cantil · granito detallado sin aumentar el coste en triángulos por bloqu
   }
   assert.ok(min>0&&max<=1&&max-min>.72)
 })
+
+test('Granito · no reaparecen las dos líneas regulares del primer material',()=>{
+  // Measure the two periodic joint families visible at 074° on fbbc82d.
+  const n=96
+  for(const [x,y] of [[10,3.4],[-2.2,5.3]]){
+    let cosine=0,sine=0
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+      const u=i/n,v=j/n,phase=2*Math.PI*(x*u+y*v)
+      const value=fracture(u,v)-.43
+      cosine+=value*Math.cos(phase)
+      sine+=value*Math.sin(phase)
+    }
+    const peak=2*Math.hypot(cosine,sine)/(n*n)
+    assert.ok(peak<.02,'Aparece una trama regular en el granito')
+    console.log('Granito · amplitud',x,y,peak.toFixed(4))
+  }
+})
