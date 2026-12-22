@@ -18,7 +18,8 @@ type Height = (x:number,z:number)=>number
 const mile=1852
 import {geographicPoint} from './terrain'
 import {starts,type Obstacle} from './navigation'
-import {samilMark,samilWatch} from './samil-site'
+import {bankLimit,keelDraft,shallow} from './samil-bank'
+import {samilMark,samilWatch,sandEdge} from './samil-site'
 import {museumWatch,gallery} from './alcabre-site'
 import {bouzasWatch,terminal} from './bouzas-site'
 import {sanAnton,sanSimon,islesWatch} from './simon-site'
@@ -28,7 +29,7 @@ const east=(x:number)=>geographicPoint(x,0).lon
 const bearing=(a:number)=>String(wrap(Math.round(a))).padStart(3,'0')+'°'
 
 // Cache only the static terrain. Unknown cells are hatched, never navigable water.
-function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[],level:number){
+function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[],level:number,draft:number){
   const bitmap=document.createElement('canvas')
   const factor=Math.min(1,720/Math.max(w,h))
   bitmap.width=Math.max(1,Math.floor(w*factor))
@@ -52,14 +53,24 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
   const water=mode==='simple'?[22,65,85]:mode==='relief'?[33,102,122]:[185,223,228]
   for(let y=0;y<bitmap.height;y++){
     let left=0
+    const z=origin.z+(y+.5)*dz,limit=bankLimit(z,draft,level)
+    const edge=limit!==undefined?sandEdge(z)+.3:0
     for(let x=0;x<bitmap.width;x++){
-      const a=height(origin.x+(x+.5)*dx,origin.z+(y+.5)*dz)
+      const east=origin.x+(x+.5)*dx
+      const a=height(east,z)
       const i=4*(x+y*bitmap.width)
       const above=previous[x]
       const data=image.data
       if(!Number.isFinite(a)){
         const k=(x+y)%12<3?24:0
         data[i]=82+k;data[i+1]=95+k;data[i+2]=106+k
+      }else if(a===0&&limit!==undefined&&east>=limit&&east<=edge){
+        // This sand is shallow for the selected boat and board setting.
+        const rim=east-limit<dx*1.3
+        const mark=(x-y+720)%6<2
+        data[i]=rim?118:mark?220:255
+        data[i+1]=rim?69:mark?149:219
+        data[i+2]=rim?37:mark?68:132
       }else if(a===0){
         data[i]=water[0];data[i+1]=water[1];data[i+2]=water[2]
       }else if(a<=level){
@@ -156,7 +167,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const toggle=root.querySelector<HTMLButtonElement>('#location')!
   toggle.setAttribute('aria-expanded','false')
   const mode=chartLayers(get,
-    id=>terrain(height,id,{x:-7350,z:-3810},216,124,47,photos,0),
+    id=>terrain(height,id,{x:-7350,z:-3810},216,124,47,photos,0,0),
     ()=>photos.length,()=>{cache=undefined;draw()})
   const pick=get('travel'),status=get('travel-status'),barTravel=get('travel-bar')
   const confirm=get('confirm') as HTMLButtonElement
@@ -177,6 +188,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   let center:Point={x:0,z:0},origin:Point={x:0,z:0}
   let follow=true,point:Point|undefined,message=''
   let cache:HTMLCanvasElement|undefined
+  let draft=0
   let drag:{id:number,x:number,y:number,center:Point,moved:boolean}|undefined
   const touches=new Map<number,{x:number,y:number}>()
   let pinch:{start:ReturnType<typeof fingers>,origin:Point,mpp:number,zoom:number}|undefined
@@ -239,8 +251,15 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     // Drag the existing raster and resample only at the end of a gesture.
     ctx.fillStyle='#52606b';ctx.fillRect(0,0,w,h)
     if(!drag&&mode.value==='aerial'&&photos.length!==photoCount)cache=undefined
+    const nextDraft=keelDraft(boat.boat,boat.board)
+    if(nextDraft!==draft){draft=nextDraft;cache=undefined}
+    const nearSand=level<draft&&zoom>=2.5&&origin.x< -3870&&origin.x+w*scale> -4390&&
+      origin.z<4336&&origin.z+h*scale>3216
+    const notice=(level?'Marea simulada +'+level.toFixed(1).replace('.',',')+' m · Ocre = paso cerrado · ':'')+
+      (nearSand?'Rayas claras = banco simulado · ':'')
+    if(get('tide').textContent!==notice)get('tide').textContent=notice
     if(!cache){
-      cache=terrain(height,mode.value,origin,w,h,scale,photos,level)
+      cache=terrain(height,mode.value,origin,w,h,scale,photos,level,draft)
       photoCount=photos.length
     }
     const offset=drag?.moved?drag.center:center
@@ -485,6 +504,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(!Number.isFinite(a))message='Zona sin datos · Elige otro punto'
     else if(a>0&&a<=level)message='Orilla inundada · Paso cerrado'
     else if(a!==0)message='Hay tierra · Marca en el agua'
+    else if(shallow(p,keelDraft(boat.boat,boat.board),level))message='Arena simulada · Sin calado para este barco'
     else if(occupied(p,obstacles))message='Obstáculo · Elige otro punto'
     else{message='';point=p;route.value=selection}
     draw()
@@ -496,7 +516,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   }
   function validatePin(){
     if(!travel||!pin||!boat)return false
-    const reason=departureProblem(pin,boat.boat,height,level,obstacles,race?.contacts)||travel.check?.(pin)
+    const reason=departureProblem(pin,boat.boat,height,level,obstacles,race?.contacts,boat.board)||travel.check?.(pin)
     confirm.disabled=!!reason
     status.textContent=reason||travelDistance(boat,pin)+' · '+north(pin.z).toFixed(5)+'° N · '+(-east(pin.x)).toFixed(5)+'° O'
     status.classList.toggle('unsafe',!!reason)
@@ -680,7 +700,6 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(level!==metres){
       level=metres
       cache=undefined
-      get('tide').textContent=level?'Marea simulada +'+level.toFixed(1).replace('.',',')+' m · Ocre = paso cerrado · ':''
     }
     leg=pilot?.leg
     passage=pilot?.tour.legs??[]

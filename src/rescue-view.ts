@@ -1,3 +1,4 @@
+import {boardRise} from './samil-bank.ts'
 import * as T from 'three/webgpu'
 import type {State} from './sim.ts'
 import type {SwimPose} from './swimmer.ts'
@@ -16,7 +17,7 @@ export function swimPose(s:State,boat:T.Group,surface:(x:number,z:number)=>numbe
   const pull=r.phase==='right'?smoothstep(f,0,1):r.phase==='board'?1:0
   // Follow the blade as it turns under the boat, handing over to the
   // gunwale before the board sinks. Grow the lever as the blade extends.
-  const blade=new T.Vector3(0,-.735+.44*(1-s.board),-.34)
+  const blade=new T.Vector3(0,-.735+boardRise(s.board),-.34)
   const rim=new T.Vector3(-side*.636,.185,-.34)
   const grip=blade.lerp(rim,smoothstep(pull,.28,.68)).applyQuaternion(boat.quaternion).add(boat.position)
   const aim=h+side*Math.PI*.5

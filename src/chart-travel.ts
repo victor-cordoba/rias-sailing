@@ -1,3 +1,4 @@
+import {keelDraft,shallow} from './samil-bank.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {outline,type WaterShape} from './hull-contact.ts'
 import type {Obstacle,Sounding} from './navigation.ts'
@@ -63,20 +64,24 @@ export function travelDistance(a:Point,b:Point){
 // The 0.75 m buffer and the shore mask are game rules, never soundings.
 // Run on pin placement and again immediately before committing the move.
 export function departureProblem(p:Point,id:BoatId,height:Sounding,level:number,
-  obstacles:readonly Obstacle[],race:readonly Obstacle[]=[]){
+  obstacles:readonly Obstacle[],race:readonly Obstacle[]=[],board=1){
   if(!Number.isFinite(p.x)||!Number.isFinite(p.z))return 'Posición no válida'
   const a=height(p.x,p.z)
   if(!Number.isFinite(a))return 'Zona sin datos'
   if(a!==0)return a>0&&a<=level?'Orilla inundada · Paso cerrado':'Elige un punto en el agua'
+  const draft=keelDraft(id,board)
+  if(shallow(p,draft,level))return 'Arena simulada · Sin calado para este barco'
   const {length,beam}=fleet[id]
   const reach=.5*Math.hypot(length,beam)+.75
   // Include the four cardinal extremes, not just the centre of the boat.
   const n=Math.ceil(reach/.65),step=reach/n
   for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){
     if(i*i+j*j>n*n)continue
-    const h=height(p.x+i*step,p.z+j*step)
+    const x=p.x+i*step,z=p.z+j*step
+    const h=height(x,z)
     if(!Number.isFinite(h))return 'Muy cerca del límite de la carta'
     if(h!==0)return 'Muy cerca de la costa'
+    if(shallow({x,z},draft,level))return 'Muy cerca del banco de arena simulado'
   }
   if(occupied(p,obstacles,reach)||occupied(p,race,reach))return 'Obstáculo cercano · Elige otro punto'
   return ''

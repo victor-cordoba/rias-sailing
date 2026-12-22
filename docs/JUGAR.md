@@ -76,6 +76,7 @@ Abre **Ajustes → Salida → Zona de salida**. Estas opciones corresponden a la
 - En **Bouzas · Terminal** verás el costado del portacoches *Cíes*. Prueba a cambiar la altura del mar y sigue los cabos del barco hasta los noráis.
 - En **Alcabre · Museo do Mar** elige **Museo do Mar** para ver las cubiertas a dos aguas o **Faro do Museo** para acercar la punta del espigón. El barco sale hacia la boca de la ría, con el museo por babor. Las rocas de la cara exterior pueden dejarte encallado.
 - En **Samil · Praia** miras al este, hacia el puesto entre los pinos. El barco sale a 248° para alejarse del arenal. Busca **Praia de Samil** con los prismáticos. En **Viento y mar** prueba un viento del oeste y sube la marea. Verás avanzar la espuma por la pendiente. La arena cubierta sigue cerrada al paso.
+- Para probar el banco de arena, elige el **ILCA**, deja la marea en 0 m y navega hacia el puesto a 90°. Acerca la carta para ver las rayas claras. Al tocar, sube la **orza** en los ajustes del barco y gira hacia mar abierto. Si la pala se levanta, responderá menos. En un barco con quilla, sube la marea o pulsa **Pedir ayuda**. Si hay otro barco detrás, espera a que pase antes de volver a pedirla. Es un ejercicio del juego sin sondas reales.
 
 ## Por Rande hasta San Simón y las Cíes
 

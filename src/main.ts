@@ -16,7 +16,8 @@ import {landmarks,behindLand} from './landmarks'
 import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,departureState,starts} from './navigation'
-import {impactHistory,pushOff,resolveContact,type Strike} from './contact-response'
+import {keelDraft,rudderLift,underKeel} from './samil-bank'
+import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
@@ -225,6 +226,7 @@ async function launch(){
   }
   get('tide').onchange=()=>{
     tide.set(+get('tide').value)
+    liftClear(0)
     lastSight=lastUi=-500
   }
   let mission=exercise('buoy')
@@ -275,11 +277,20 @@ async function launch(){
   }
   testSound.onclick=()=>void enableSound()
   volume.oninput=()=>{output.setLevel(+volume.value/100);soundTools()}
+  function liftClear(dt:number){
+    if(!lastStrike?.bank||!refloat(s,lastStrike,land,nearby(s),tide.level,dt))return
+    lastStrike=undefined
+    lastUi=lastSight=-500
+    get('recover').hidden=true
+  }
   function trimBoard(){
     s.board=+get('board').value/100
+    liftClear(0)
     const label=s.board===1?'Bajada':s.board===0?'Subida':Math.round(s.board*100)+' % bajada'
     get('travel').textContent=label
-    get('board').setAttribute('aria-valuetext',label)
+    const depth=keelDraft('ilca',s.board).toFixed(2).replace('.',',')+' m'
+    get('board').setAttribute('aria-valuetext',label+' · Punta a '+depth)
+    get('board-tip').textContent='La punta queda a '+depth+' bajo la flotación. Al subir la orza abates más al través. En Samil puedes probar a desencallar.'
   }
   get('board').oninput=trimBoard
   const fittingTitle=()=>s.boat==='ilca'?'Ver polea y escota':'Ver winche y escota'
@@ -570,12 +581,12 @@ async function launch(){
   }
   // A move from a lesson or a race enables the full fleet. Test that
   // exact pose at the new clock time, restoring the current scene on cancel.
-  function checkDeparture(p:Point,id=s.boat,time=s.time,heading=s.heading){
+  function checkDeparture(p:Point,id=s.boat,time=s.time,heading=s.heading,board=s.board){
     const changed=!extraTraffic||time!==s.time
     if(changed)ferry(time,false,s.chop,true,c)
     try{
-      const issue=changed?departureProblem(p,id,land,tide.level,obstacles):''
-      return issue||contact({...start(id),...p,heading},land,obstacles)
+      const issue=changed?departureProblem(p,id,land,tide.level,obstacles,[],board):''
+      return issue||contact({...start(id),...p,heading,board},land,obstacles,tide.level)
     }finally{
       if(changed)ferry(cruise?s.time:-1,false,s.chop,extraTraffic,c)
     }
@@ -625,7 +636,7 @@ async function launch(){
     schoolMenu(false)
     rose.show(false)
     const site=starts[place.selectedIndex]??custom!
-    if(mode==='ria'&&site===custom&&checkDeparture(site,preferred,0,site.course)){
+    if(mode==='ria'&&site===custom&&checkDeparture(site,preferred,0,site.course,1)){
       settings.open=false
       updateChart.openTravel('Salida ocupada · Elige otro punto')
       return
@@ -659,7 +670,7 @@ async function launch(){
     visit=undefined
     extraTraffic=cruise&&!guided
     ferry(cruise?0:-1,true,1,extraTraffic)
-    if(cruise&&contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)
+    if(cruise&&contact(s,land,obstacles,tide.level))throw Error('Salida obstruida en '+site.name)
     if(showGuest)showRail(true)
     else orient(race?12:guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue
@@ -684,7 +695,7 @@ async function launch(){
     }
     // Check the new envelope before replacing the hull. A larger yacht
     // alongside a pier may not fit. Preserve the voyage in either case.
-    if(s.capsize||s.grounded||contact({...s,boat:id},land,obstacles)){
+    if(s.capsize||s.grounded||contact({...s,boat:id},land,obstacles,tide.level)){
       selectBoat.value=s.boat
       get('boat-info').textContent=s.grounded?'Desencalla antes de cambiar de barco.':'No hay espacio para este casco. Aléjate del obstáculo.'
       return
@@ -743,10 +754,15 @@ async function launch(){
   recover.onclick=()=>{
     if((paused&&!s.grounded)||guide)return
     if(recover.dataset.action==='push'&&lastStrike&&(s.grounded||s.time-hitTime<4&&s.time-lastPush>=1.5)){
-      pushOff(s,lastStrike)
+      if(lastStrike.bank&&s.grounded){
+        lastStrike.bank.towing=!lastStrike.bank.towing
+        lastStrike.bank.blocked=false
+      }else{
+        pushOff(s,lastStrike)
+        lastStrike=undefined
+      }
       if(paused){paused=false;previous=performance.now();pauseTools()}
       lastPush=s.time
-      lastStrike=undefined
     }else if(recover.dataset.action==='back'&&backSail(s,c)){
       if(!auto()){
         // The crew frees the boom before pushing it on the dinghy.
@@ -887,7 +903,7 @@ async function launch(){
       if(guide)guide.steer(s,c)
       else if(auto())c.sheet=coach(s,c).sheet
       const inWater=!!s.capsize
-      step(s,c,1/60)
+      step(s,c,1/60,tide.level)
       if(inWater!==!!s.capsize){
         if(s.capsize){
           takeOver()
@@ -913,7 +929,8 @@ async function launch(){
       if(cruise)ferry(s.time,false,s.chop,undefined,c)
       race?.tick(s)
       const objects=nearby(s)
-      const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):objects,impacts)
+      liftClear(1/60)
+      const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):objects,impacts,tide.level)
       if(hit){
         if(hit.loss||!lastStrike)lastUi=-500
         if(hit.loss&&output.running)
@@ -1016,6 +1033,12 @@ async function launch(){
         if(s.grounded||!hit.traffic&&waterSpeed(s)<1.45&&s.time-lastPush>=1.5){
           action='push'
           label=hit.reason==='Encallado'?'Desencallar':'Separar el casco'
+          if(hit.bank){
+            alert=hit.bank.towing?'Desencallando':s.boat==='ilca'?'Orza en la arena':'Quilla en la arena'
+            hint=hit.bank.blocked?'Espera a que pase el tráfico':hit.bank.towing?'Ayuda hacia mar abierto':
+              s.boat==='ilca'&&s.board>.15?'Sube la orza o pide ayuda':'Sube la marea o pide ayuda'
+            label=hit.bank.towing?'Parar ayuda':'Pedir ayuda'
+          }
         }
       }else if(Math.abs(s.risk)>.2){
         alert='¡Demasiada escora!'
@@ -1023,7 +1046,11 @@ async function launch(){
         action='trim'
         label='Amollar a '+tip.sheet+'°'
       }else if((cruise||race)&&!arrived&&!guide&&race?.player.leg!==4){
-        if(s.aback){
+        if(underKeel(s,tide.level)<.4){
+          alert='Poco calado · Samil'
+          hint=rudderLift(s,tide.level)>.03?'Pala levantada · Menos gobierno':
+            s.boat==='ilca'&&s.board>.15?'Arena simulada · Sube la orza':'Arena simulada · Pon rumbo oeste'
+        }else if(s.aback){
           alert=s.boat==='ilca'?'Botavara empujada':'Foque acuartelado'
           hint='Deja caer la proa a '+(s.aback>0?'estribor':'babor')
         }else if(inIrons(s,c)){

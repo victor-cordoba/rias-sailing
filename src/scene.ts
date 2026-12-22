@@ -242,7 +242,7 @@ export async function makeScene(){
     sea.material=cinematic?cine().mat:balanced
     bridge(s.time)
     const {h,dx,dz,scale,span}=placeHull(boat,s,level,wave)
-    const {mainsail,foresail,tiller,group}=setBoat(s,helm,load)
+    const {mainsail,foresail,tiller,group}=setBoat(s,helm,load,level)
     const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
     const face=sailor.update(s,helm,tiller,outside,crew)
     trimmer(s,!!regatta&&outside&&!portrait)

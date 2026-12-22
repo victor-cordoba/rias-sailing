@@ -1,11 +1,14 @@
 import {fleet,type BoatId} from './fleet.ts'
 import {rad,type State} from './sim.ts'
-import {contact,findContact,type Touch,type Sounding,type Obstacle} from './navigation.ts'
+import {samilSand} from './samil-site.ts'
+import {keelDraft,underKeel} from './samil-bank.ts'
+import {contact,findContact,solidContact,type Touch,type Sounding,type Obstacle} from './navigation.ts'
 
 type Pose=Pick<State,'x'|'z'|'heading'>
 export type Strike={
   normalX:number,normalZ:number,closing:number,arm:number,
   reason:Touch['reason'],traffic:boolean,loss:number
+  bank?:{offset:number,towing:boolean,blocked:boolean}
 }
 
 // The gradient is used only on a dry hit. The boundary of the elevation
@@ -64,9 +67,9 @@ type History=ReturnType<typeof impactHistory>
 // motion of the other vessel. Normal impulse per unit mass, with a small
 // rebound on hard surfaces. Keep the component along the dock when grazing.
 // All losses are gameplay approximations, without a depth or repair model.
-export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obstacle[],history?:History):Strike|undefined{
+export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obstacle[],history?:History,level=0):Strike|undefined{
   if(s.grounded||s.capsize)return
-  const t=findContact(s,land,objects)
+  const t=findContact(s,land,objects,level)
   if(!t)return
   const {reason,arm,object}=t
   const grounded=reason==='Encallado',boundary=reason==='Límite de la zona'
@@ -78,11 +81,14 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
   const vz=hull?.vz!==undefined?hull.vz+(hull.turn??0)*(t.x-hull.x):object?.vz??0
   const forward=surge-vx*sin+vz*cos,lateral=sway-vx*cos-vz*sin
   const sweep=lateral+arm*s.yaw*rad
-  const {normalX:nx,normalZ:nz}=t.overlap??surfaceNormal(t,land,forward*sin+sweep*cos,-forward*cos+sweep*sin)
+  const {normalX:nx,normalZ:nz}=t.overlap??t.bank??surfaceNormal(t,land,forward*sin+sweep*cos,-forward*cos+sweep*sin)
   const along=nx*sin-nz*cos,across=nx*cos+nz*sin
   const lever=arm*across-(t.overlap?.offset??0)*along
   const approach=-forward*along-lateral*across-lever*s.yaw*rad
-  const closing=Math.max(0,approach)
+  // Lowering a board or changing the tide under a stationary keel is
+  // not a new impact. Do not charge for starting inside a shoal.
+  const settled=t.bank&&underKeel({...s,...previous},level)<=0
+  const closing=settled?0:Math.max(0,approach)
   const {length,beam,maxTurn,radius}=fleet[s.boat]
   const inertia=(length*length+beam*beam)/12
   const restitution=grounded||boundary?0:traffic ? .06 : .16
@@ -99,7 +105,11 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
     s.speed=Math.max(-2.2,Math.min(5.4,s.speed))
     s.sway=Math.max(-2.1,Math.min(2.1,s.sway))
   }
-  const severity=boundary||closing<=.3?0:Math.max(1,Math.round((closing-.3)**2*(grounded?5:3.4)))
+  // At high water the hull can reach the dry boundary before the keel
+  // meets the bank. Use the same soft contact there as on the wet sand.
+  const sand=t.bank||grounded&&samilSand(t.x,t.z,land(t.x,t.z))>.5
+  const hardness=sand?1.8:grounded?5:3.4
+  const severity=boundary||closing<=.3?0:Math.max(1,Math.round((closing-.3)**2*hardness))
   const loss=Math.min(100-s.damage,history?history.loss(t,s.time,approach,severity):severity)
   s.damage+=loss
   if(!boundary&&closing>.3){
@@ -124,7 +134,7 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
     s.x=previous.x+dx+nx*(gap+.018-remove)
     s.z=previous.z+dz+nz*(gap+.018-remove)
   }
-  if(contact(s,land,objects)){
+  if(contact(s,land,objects,level)){
     s.heading=previous.heading
     s.x=previous.x
     s.z=previous.z
@@ -135,7 +145,9 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
     s.risk=0
     s.speed=s.sway=s.leeway=s.yaw=s.aback=s.jibBack=s.pitchHit=s.rollHit=0
   }
-  return {reason,arm,normalX:nx,normalZ:nz,closing,traffic,loss}
+  const strike:Strike={reason,arm,normalX:nx,normalZ:nz,closing,traffic,loss}
+  if(t.bank)strike.bank={offset:level-keelDraft(s.boat,s.board),towing:false,blocked:false}
+  return strike
 }
 
 // A short simulated crew push, available while grounded or after a recent impact.
@@ -152,4 +164,34 @@ export function pushOff(s:State,hit:Strike){
   s.sway=side+push*across
   s.leeway=0
   s.yaw+=Math.sign(hit.arm)*push*across*4
+}
+
+// A crew push alone cannot get out if the player lowers the water
+// several decimetres while stopped. Let the tide or daggerboard free
+// the boat, or haul it gently down the beach. Never teleport past a ship.
+export function refloat(s:State,hit:Strike|undefined,land:Sounding,objects:Obstacle[],level:number,dt:number){
+  if(!hit?.bank||!s.grounded)return false
+  const bank=hit.bank
+  const lifted=level-keelDraft(s.boat,s.board)>bank.offset+.01
+  const clear=underKeel(s,level)
+  if(lifted&&clear>.018||bank.towing&&clear>.12){
+    if(solidContact(s,land,objects)){
+      bank.towing=false
+      bank.blocked=true
+      return false
+    }
+    if(bank.towing)pushOff(s,hit)
+    else s.grounded=false
+    return true
+  }
+  if(!bank.towing||dt<=0)return false
+  // Samil opens west. Holding Z prevents sideways motion into the
+  // uncovered shore at the ends of the simulated sand strip.
+  const speed=s.boat==='ilca'?1.04:s.boat==='oceanis'?.58:.78
+  const x=s.x-Math.min(dt,1/30)*speed
+  if(solidContact({...s,x},land,objects)){
+    bank.towing=false
+    bank.blocked=true
+  }else s.x=x
+  return false
 }

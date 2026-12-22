@@ -1,4 +1,5 @@
 import {advanceRescue,overpowered,tumble,type Capsize} from './capsize.ts'
+import {rudderLift,underKeel} from './samil-bank.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {j80Boom} from './j80-shrouds.ts'
 import {windSea} from './wind-sea.ts'
@@ -55,7 +56,7 @@ export function backSail(s:State,c:Input,side?:number){
   return true
 }
 
-export function step(s:State,c:Input,dt:number){
+export function step(s:State,c:Input,dt:number,level=0){
   if(s.capsize){
     advanceRescue(s,dt)
     evolveSea(s,c,dt)
@@ -109,7 +110,17 @@ export function step(s:State,c:Input,dt:number){
   }else s.leeway=0
   const tau=desired<s.speed?model.coast:model.gain
   s.speed=ease(s.speed,desired,dt,windage>0?tau/(1+1.2*bare):tau)
-  const rudder=-c.tiller*Math.max(-model.maxTurn,Math.min(model.maxTurn,s.speed*model.turn))*(1-s.damage*.002)
+  // Simulated shallow-water resistance rises gradually before the
+  // first keel touch. Do not infer a depth from the offshore sea mask.
+  const gap=underKeel(s,level)
+  if(gap<.38){
+    const shallow=1-Math.max(0,gap)/.38
+    const factor=1/(1+.235*shallow**2*Math.hypot(s.speed,s.sway)*dt)
+    s.speed*=factor
+    s.sway*=factor
+  }
+  const steering=s.boat==='ilca'?Math.max(.09,Math.cos(rudderLift(s,level))**2):1
+  const rudder=-c.tiller*steering*Math.max(-model.maxTurn,Math.min(model.maxTurn,s.speed*model.turn))*(1-s.damage*.002)
   const cant=-Math.sin(signed(c.from-s.heading)*rad)*bare*trapped*pressure
   const assisted=backed*pressure*(s.boat==='oceanis'?5.8:s.boat==='ilca'?10:7.2)
   s.yaw=ease(s.yaw,rudder+cant*model.turn*.53+assisted,dt,model.yawTime)

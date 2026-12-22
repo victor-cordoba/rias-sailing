@@ -281,7 +281,7 @@ const portCount=portObstacles.length
     const s=start(id)
     for(let z=3216;z<=4336;z+=8){
       const x=sandEdge(z)
-      assert.equal(contact({...s,x:x-12,z,heading:90},height,portObstacles),'')
+      assert.equal(contact({...s,x:x-60,z,heading:90},height,portObstacles),'')
       assert.equal(contact({...s,x:x+2,z,heading:90},height,portObstacles),'Encallado')
     }
   }
