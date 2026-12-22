@@ -145,3 +145,23 @@ test('Trasatlánticos · el encuentro con los duques de alba no forma una rampa 
     assert.ok(height(p.x,p.z)>0)
   }
 })
+
+import {apronPoint,apronHeight} from '../src/domaio.ts'
+
+test('Domaio · cantil al sur, esquina de levante y enlace con la plataforma vecina',()=>{
+  function h(u,d){
+    const p=apronPoint(u,d)
+    return height(p.x,p.z)
+  }
+  for(let u=-77;u<=77;u+=.25){
+    for(const d of [-12,-4,0])assert.equal(h(u,d),0)
+    if(u<=75)for(const d of [6,8,10])assert.ok(h(u,d)>0)
+  }
+  for(let d=0;d<=12;d+=.25){
+    for(const u of [77,81,87])assert.equal(h(u,d),0)
+  }
+  for(let d=6;d<=18;d+=.25)for(const u of [71,69,67])assert.ok(h(u,d)>0)
+  for(let u=-69;u<=69;u+=.5)for(let d=0;d<=77;d+=.5)assert.ok(h(u,d)<3.6)
+  assert.equal(apronHeight(4794,-5226,4),4)
+  assert.equal(apronHeight(4794,-5108,-3),-3)
+})

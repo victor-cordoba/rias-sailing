@@ -209,3 +209,11 @@ Con el MDT original de 8 m aparecía una franja de terreno de 1 a 2 m de cota so
 ### Encuentro del paseo con el dique interior · Vigo
 
 Recorte [PNOA de Vigo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867), 4 m por píxel. Los píxeles aproximados (378,356) y (404,341) dan el frente estimado de (192,248.8) a (296,186.4) en metros locales. Se ajusta la pendiente de la superficie de contacto de 8 m tras el muro de 121 m, conservando el MDT original. Se comprueba la separación agua/tierra a lo largo del borde y a 6 m hacia dentro. El extremo oeste deja libres los pantalanes. Anchura, altura, bancos, árboles, farolas y aparejo de la piedra son recreaciones. Sin datos batimétricos nuevos.
+
+### Entrada en la ensenada y explanada de Domaio
+
+El centro y el eje del puente usan el mismo [marco local](src/navigation.ts) en ambos sentidos. El semivano es 200 m. Dos visuales apuntan a su eje a 56 m sobre el nivel de partida. Los arcos, el color y los anclajes se interpretan a partir de la [foto de Rande](https://commons.wikimedia.org/?curid=156108808). Las alturas y el gálibo siguen pendientes de comprobación.
+
+La esquina de Domaio está en el [recorte PNOA de Rande](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). En el [marco de Domaio](src/domaio.ts), U crece hacia el este y D hacia tierra. Frente aproximado entre (4721,−5103) y (4875,−5115) en metros locales. La máscara retira el solape de la malla de 8 m en el borde sur y los primeros metros del lado este. Se limita la superficie dentro de la explanada para que el terreno no atraviese el pavimento. Transición al segundo saliente de la ortofoto sin abrir un canal detrás del muelle. No se modifica el original. Perfil de las naves y mobiliario recreados.
+
+El piloto usa viento simulado de 12 kn del 165° para llegar a Vigo desde Rodas y remontar a San Simón. La salida hacia Cíes mantiene 345°. La separación del centro del vano se verifica en planta, sin estimar profundidad ni prometer paso real.

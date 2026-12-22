@@ -215,12 +215,16 @@ async function check(width, height, built = false, extra = false) {
         if(i===2){
           await ui('pause').click()
           await ui('glass').click()
-          for(const [value,name,lo,hi] of [['10','domaio',294,326],['11','pantalan',78,96]]){
+          for(const [value,name,lo,hi] of [
+            ['10','domaio',294,326],['11','pantalan',78,96],
+            ['27','pilono-norte',74,82],['28','pilono-sur',110,119]
+          ]){
             await ui('landmark').selectOption(value)
-            await page.waitForFunction(([lo,hi])=>{
-              const a=/Demora (\d+)°/.exec(document.getElementById('bearing').textContent)
-              return a&&Number(a[1])>=lo&&Number(a[1])<=hi
-            },[lo,hi])
+            await page.waitForFunction(([lo,hi,id])=>{
+              const hud=document.getElementById('bearing')
+              const a=/Demora (\d+)°/.exec(hud.textContent)
+              return hud.dataset.target===id&&a&&Number(a[1])>=lo&&Number(a[1])<=hi
+            },[lo,hi,value])
             await capture(name)
           }
           await ui('glass').click()

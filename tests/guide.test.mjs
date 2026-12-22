@@ -115,3 +115,42 @@ test('Faro de Cíes · el regreso invierte las puertas sin perder la arrancada d
   const last=homeward.legs.at(-1)
   assert.equal(beyondRodas({...s,x:last.x,z:last.z}).tour,atlantic)
 })
+
+import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,islands} from '../src/guide.ts'
+import {halfSpan,pylon} from '../src/navigation.ts'
+
+test('Dos pilonos en el mismo eje del vano y dos visuales distintas desde la ría',()=>{
+  const north=pylon(-1),south=pylon(1)
+  assert.ok(Math.abs(Math.hypot(north.x-south.x,north.z-south.z)-2*halfSpan)<1e-6)
+  const eye={...passage[1],y:2.1}
+  for(const [id,angle] of [[27,78],[28,114]]){
+    const {bearing}=sightline(eye,landmarks[id])
+    assert.ok(Math.abs(bearing-angle)<1)
+  }
+})
+
+test('Escalas en Vigo y San Simón sin mover la embarcación ni modificar el reloj',()=>{
+  const s={...start(),x:inlet.start.x-4.8,z:inlet.start.z,time:3200,heading:101}
+  const before={...s},a=beyondVigo(s)
+  assert.deepEqual(s,before)
+  assert.equal(a.tour,inlet)
+  assert.equal(inlet.wind.from,165)
+  assert.equal(inlet.legs[1],passage[0])
+  assert.throws(()=>beyondSimon(s),/San Simón/)
+  const end={...s,x:departure.x,z:departure.z-4.99,time:6500,heading:41}
+  const snapshot={...end},b=beyondSimon(end)
+  assert.equal(b.tour,islands)
+  assert.equal(b.tour.wind.from,345)
+  assert.deepEqual(end,snapshot)
+  assert.throws(()=>beyondVigo(end),/Vigo/)
+})
+
+test('El regreso desde Rodas acepta la llegada del Freu y enlaza con Vigo',()=>{
+  const s={...start(),...homeward.legs.at(-1),heading:341,speed:2.7,time:9750}
+  const before={...s},g=returnToVigo(s)
+  assert.deepEqual(s,before)
+  assert.equal(g.tour,toVigo)
+  assert.equal(g.target.name,'Náutico de Vigo')
+  assert.throws(()=>returnToVigo({...s,x:s.x-6}),/Rodas/)
+  assert.equal(beyondVigo({...s,...g.target}).tour,inlet)
+})

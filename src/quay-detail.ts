@@ -67,3 +67,37 @@ export function stationSign(){
   mesh.name='Estación Marítima · VIGO'
   return mesh
 }
+
+// Broken silhouette and small gaps between leaf clusters. Three crossed
+// panels share a cutout, with separate branches below each crown.
+export function streetFoliage(){
+  const size=192,data=new Uint8Array(size*size*4)
+  let seed=31509
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+  for(let k=0;k<160;k++){
+    const angle=2*Math.PI*random(),r=69*Math.sqrt(random())
+    const x0=96+r*Math.cos(angle),y0=96+r*Math.sin(angle)*.92
+    const spread=10+random()*13
+    const green=54+y0*.33+random()*26
+    for(let j=0;j<90;j++){
+      const a=random()*Math.PI*2,d=spread*Math.sqrt(random())
+      const x=Math.round(x0+Math.cos(a)*d),y=Math.round(y0+Math.sin(a)*d)
+      const shade=green+(y-y0)*.85+random()*25
+      for(let v=-1;v<=1;v++)for(let u=-2;u<=2;u++){
+        if(Math.abs(u)+Math.abs(v)>2)continue
+        const i=4*(x+u+(y+v)*size)
+        data[i]=shade*.77
+        data[i+1]=shade
+        data[i+2]=shade*.51
+        data[i+3]=255
+      }
+    }
+  }
+  const map=new T.DataTexture(data,size,size)
+  map.colorSpace=T.SRGBColorSpace
+  map.generateMipmaps=true
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.magFilter=T.LinearFilter
+  map.needsUpdate=true
+  return new T.MeshStandardMaterial({map,roughness:.88,alphaTest:.35,side:T.DoubleSide})
+}

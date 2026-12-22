@@ -14,7 +14,15 @@
 
 **Sal a navegar frente al Náutico de Vigo.** Abre **Viento y ajustes → Punto de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
-En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](docs/revisiones/0.5.0/).
+En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. Selecciona **Pilono norte de Rande** o **Pilono sur de Rande** para distinguir las dos torres. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](docs/revisiones/0.5.0/).
+
+## Por Rande hasta San Simón y las Cíes
+
+1. Abre **Viento y ajustes** y toca **Paseo · Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **Ritmo** para acelerar o toca la caña para gobernar.
+2. Al llegar a San Simón, deja el barco en pausa. En **Viento y ajustes** elige **Continuar a Cíes · Viento 345°**. Al aceptar, el viento simulado cambia de dirección. Regresas bajo el puente y pasas por Vigo antes de Rodas. Abre **Carta** para comprobar la derrota.
+3. Desde la pausa de Rodas puedes seguir al faro o elegir **Volver a Vigo · Viento 165°**. El regreso también está disponible tras volver del faro. En Vigo puedes volver a entrar en la ría. Cada enlace conserva el casco, el tiempo y la trayectoria. Pulsar **Seguir** tras una llegada final te devuelve la caña. **↻** reinicia el tramo actual.
+
+Los paseos utilizan viento prefijado y la física del juego. La elección de ruta y el paso entre obstáculos carecen de validez náutica.
 
 ## Ida y vuelta entre los puertos
 

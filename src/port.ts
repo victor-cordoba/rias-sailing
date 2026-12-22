@@ -1,4 +1,5 @@
-import {quayStone,stationSign} from './quay-detail.ts'
+import {domaio} from './domaio.ts'
+import {quayStone,stationSign,streetFoliage} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
 import {front} from './waterfront.ts'
 import {berths,sternDistance} from './marina.ts'
@@ -14,7 +15,7 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'ashlar'
+type Kind = 'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -89,10 +90,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     p.setXYZ(i,p.getX(i)*(.49+.16*z),Math.min(.4,p.getY(i))*.9,z*.5)
   }
   hull.computeVertexNormals()
-  const geometries={ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
+  const geometries={crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:new T.DodecahedronGeometry(.58),tree:new T.IcosahedronGeometry(.5,1)}
   const matte=new T.MeshStandardMaterial({roughness:.85})
-  const materials={ashlar:quayStone(),rock:matte,box:matte,hull:matte,facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
-  const batches: Record<Kind,Instance[]>={ashlar:[],rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={crown:streetFoliage(),ashlar:quayStone(),rock:matte,box:matte,hull:matte,facade:windows(7),gallery:windows(6,true),house:windows(3),tree:matte}
+  const batches: Record<Kind,Instance[]>={crown:[],ashlar:[],rock:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -384,6 +385,21 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
   for(const s of [-1,1])station(0x485659,-72+s*2.9,15.1,252,.29,2.4,72)
   for(const z of [229,250,273])station(granite,-72,8.74,z,1.67,9.3,2.1)
 
+  function streetTree(site:ReturnType<typeof area>,x:number,y:number,z:number,index:number){
+    const size=5.2+.46*Math.cos(index*13)
+    const q=site.at(x,z)
+    site.put(0x584b38,x,y+1.68,z,.27,3.46,.26)
+    for(let j=0;j<3;j++){
+      const a=index*1.79+j*Math.PI/3
+      const u=Math.cos(a),v=Math.sin(a)
+      site.beam(0x544330,[x,y+2.15,z],[x+u*1.2,y+3.76,z+v*1.2],.136)
+      pose.position.set(q.x+u*.21,y+3.87+.24*Math.cos(j+index),q.z+v*.27)
+      pose.rotation.set(0,a,.14*Math.cos(a),'YXZ')
+      pose.scale.set(size,size*(.86+.09*Math.sin(a)),1)
+      add('crown',[0xfffee9,0xe1e9de,0xf2f2e7][(index+j)%3])
+    }
+  }
+
   // Pollarded trees along the promenade. Leave the raised walkway clear.
   for(let i=0;i<14;i++){
     const x=-101+i*11.4
@@ -391,11 +407,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     const z=161+Math.sin(i*.84)*.64
     const q=waterfront.at(x,z)
     const y=Math.max(height(q.x,q.z),4.38)
-    station(0x605346,x,y+1.84,z,.31,3.86,.31)
-    for(let j=0;j<3;j++){
-      const w=3.5+.69*Math.sin(i*8+j*13)
-      station([0x485634,0x5f6b40,0x6e774c][j],x+1.17*(j-1),y+4.22+.6*Math.cos(i+j),z+.54*Math.sin(j*3+i),w,3.71,w,'tree')
-    }
+    streetTree(waterfront,x,y,z,i)
   }
 
   // Four mooring dolphins and the narrow access walkway beyond the quay.
@@ -433,11 +445,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
     walk.put(steel,x,9.58,3.49,.21,.17,1.06)
     walk.put(white,x,9.47,3.11,.29,.12,.47)
     const u=x+4.34
-    walk.put(0x594839,u,5.13,5.6,.29,3.41,.29)
-    for(let k=-1;k<=1;k++){
-      walk.put(leaf[(i+k+5)%5],u+k*.97,7.25+.39*Math.cos(k*2+i),5.47+.53*k,
-        3.12+.4*Math.sin(i),3.87-.42*Math.abs(k),3.25,'tree')
-    }
+    streetTree(walk,u,3.53,5.6,i)
     walk.put(0x564134,x,4.01,2.77,2.57,.14,.66)
     for(const s of [-1,1])walk.put(steel,x+s,3.77,2.77,.12,.52,.6)
   }
@@ -640,15 +648,59 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
 
   // Domaio. Outer corner positions from 6-2.webp, 4 metres per pixel.
   // Keep the seaward face aligned with the edge of the apron.
-  const apron=area(4794,-5156,Math.PI+.08)
+  const apron=area(domaio.x,domaio.z,domaio.angle)
   apron.quay(0,0,154,94,3.6)
+  apron.facing(154,-47,3.6)
+  apron.solid(0,-45.9,154,2.2)
+  apron.solid(-75.9,-37,2.2,20)
+  const quayEnd=apron.at(-77,-37)
+  area(quayEnd.x,quayEnd.z,domaio.angle+Math.PI/2).facing(20,0,3.6)
+  // Three shallow pitched roofs over recessed ribbed doors. The bands
+  // of clerestory glass are interrupted at each frame of the bays.
   for(const x of [-40,-6,28]){
-    apron.put(0xb3b3a7,x,8.4,14,32,9.6,42)
-    apron.put(0x7d8786,x,13.4,14,33,1,44)
-    for(let n=-1;n<=1;n++){
-      apron.put(shadow,x+n*9,6.73,-7.1,6.45,6.1,.48)
-      apron.put(0x617673,x+n*9,11.52,-7.1,7,1.44,.52)
+    apron.put(0xd3d3c8,x,8.4,14,32,9.6,42)
+    for(const side of [-1,1]){
+      const roof=apron.at(x+side*8.26,14)
+      pose.position.set(roof.x,13.94,roof.z)
+      pose.rotation.set(0,domaio.angle,-side*.078,'YXZ')
+      pose.scale.set(16.64,.29,44.92)
+      add('box',0x9da5a4)
+      apron.beam(steel,[x,14.55,-8.48],[x+side*16.52,13.26,-8.48],.36)
+      apron.put(steel,x+side*15.84,8.27,-7.35,.25,9.38,.28)
+      apron.put(0xb2b2a8,x+side*16.02,5.29,14,.19,3.04,42)
+      for(let k=0;k<7;k++){
+        apron.put(0x547079,x+side*16.12,11.52,-4+6*k,.24,1.57,5.59)
+        apron.put(steel,x+side*16.21,8.41,-6.78+6*k,.25,9.34,.19)
+      }
     }
+    apron.put(0xced6d2,x,14.61,14,.59,.21,45.2)
+    apron.put(0x797f7a,x,12.98,-7.62,32.5,.25,1.24)
+    for(let n=-1;n<=1;n++){
+      const u=x+n*9
+      apron.put(shadow,u,6.83,-7.06,6.77,6.32,.36)
+      apron.put(x===28?0x5a6f74:0x445159,u,6.83,-7.27,6.27,5.94,.1)
+      for(let j=0;j<12;j++)apron.put(0x737a76,u,4.11+.46*j,-7.34,6.27,.061,.053)
+      apron.put(0x36474a,u,11.54,-7.11,7.16,1.78,.25)
+      for(let k=-2;k<=2;k++){
+        apron.put(k===n?0x93a6a8:0x718c95,u+k*1.36,11.54,-7.28,1.27,1.51,.13)
+      }
+      apron.put(steel,u,10.19,-7.85,7.4,.19,1.76)
+      for(const d of [-3.47,3.47]){
+        apron.put(0xe0af42,u+d,4.39,-8.29,.31,1.28,.32)
+        apron.put(0x363836,u+d,4.57,-8.29,.32,.24,.33)
+      }
+    }
+    for(let k=-6;k<=6;k++){
+      const u=x+2.25*k
+      apron.put(0x8d9490,u,13.21,-7.33,.088,.23,.18)
+    }
+  }
+  for(const x of [-67,-21,24,65]){
+    apron.put(steel,x,10.48,-38,.17,13.42,.17)
+    apron.put(0x8a9391,x,17.09,-38,2.65,.29,.43)
+    for(const side of [-1,1])apron.put(white,x+side*.87,16.91,-38,.69,.19,.68)
+    for(const d of [-.43,.43])apron.put(0xb08a4c,x+d,2.01,-47.18,.105,4.35,.11)
+    for(let k=0;k<10;k++)apron.put(steel,x,.3+k*.36,-47.23,.88,.087,.12)
   }
   // A sample of the real layout. Floating beams, lashings and timber
   // cross members use the same frame as the chart's collision discs.

@@ -3,7 +3,7 @@ import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
 import {quayAxis,lightCies,causewayPoint} from './rodas.ts'
 import {bridgePoint} from './rafts.ts'
-import {rande} from './navigation.ts'
+import {rande,pylon} from './navigation.ts'
 import {rad,wrap} from './sim.ts'
 
 // Look at the model in place. These are visual references, not safe waypoints.
@@ -34,7 +34,9 @@ export const landmarks=[
   {name:'Marina del Náutico',x:491,z:222,y:3},
   {name:'Rótulo VIGO',...onQuay(-23,17.16),y:18.15},
   {name:'Dique interior del Náutico',...innerArm[innerArm.length-1],y:2.34},
-  {name:'Paseo del Náutico',...promenade.centre,y:3.3}
+  {name:'Paseo del Náutico',...promenade.centre,y:3.3},
+  {name:'Pilono norte de Rande',...pylon(-1),y:56},
+  {name:'Pilono sur de Rande',...pylon(1),y:56}
 ]
 export type Landmark=typeof landmarks[number]
 

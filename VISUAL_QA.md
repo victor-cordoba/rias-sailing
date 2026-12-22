@@ -147,3 +147,9 @@ Comparar las vistas de 0.6.0 y 0.6.1 de la estación y el club desde la salida o
 ## 0.6.3 · Paseo y estación
 
 [Comparativa inicial](docs/revisiones/0.6.2/README.md). Desde Marina repetir `zona-11`, `paseo` a unos 198° y `amarres`. Comprobar continuidad del cantil junto al dique interior y el agua libre en la carta. Comparar la alineación con PNOA y la cadencia de mobiliario y árboles con la [panorámica terrestre de A Laxe](https://commons.wikimedia.org/?curid=186230568). En `rotulo` buscar aristas abiertas en G y O. Verificar que cambiar entre referencias con demoras parecidas mueve realmente la cámara. Pendiente cotejo a nivel del agua.
+
+## 0.7.0 · Desde Vigo hacia Rande
+
+[Antes](docs/revisiones/0.6.3/README.md). Desde la salida Puente de Rande, comparar `pilono-norte` y `pilono-sur` a 3× y `zona-2` a 1×. El [encuadre de referencia](https://commons.wikimedia.org/?curid=156108808) es oblicuo y terrestre. Buscar el arco blanco, los soportes grises y dos planos de cable. Revisar sombra y reflejos en `aproximacion`, cielo bajo el tablero en `cruce` y el contacto del muelle industrial con el agua en `domaio` frente a PNOA. Comparar la entrada al vano `desde-vigo` y la carta al llegar a San Simón `escala-simon`. La prueba táctil se ejecuta en Chromium. Quedan pendientes una foto desde la misma derrota y pruebas de Safari físico.
+
+Repetir también `paseo` y `laxe`. La referencia urbana de A Laxe muestra luz entre las ramas y huecos entre árboles. Verificar los bordes de los nuevos recortes de copa y la legibilidad de las barandillas a la misma distancia.
