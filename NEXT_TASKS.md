@@ -1,6 +1,6 @@
 # Siguientes tareas
 
-**Pausa del propietario · 22 de diciembre de 2026 UTC.** Tarea horaria desactivada. No arrancar otra iteración ni publicar hasta que el propietario indique que se retome. La rama de trabajo es `codex/maniobras-y-tripulacion`. Conserva las gamelas de `56869c5`, las tres ortofotos de `d341ddd` y el último ajuste del [timonel del ILCA](docs/revisiones/ilca-hiking/). Estas tres mejoras siguen fuera de la web pública.
+**Reanudado el 22 de diciembre de 2026 UTC.** La 0.14.0 reúne las viradas, las curvas de velocidad, la [regata con ceñida](docs/revisiones/0.14.0/), las gamelas, las tres ortofotos y el timonel del ILCA. El fotorrealismo avanza en paralelo en `leon/project-thread-nu0hug` y no toca `sim.ts`, `regatta.ts` ni las colisiones. Pendiente de física: par adrizante según el peso en el ILCA, spinnaker y guardar la partida.
 
 Al retomar, comprobar el SHA remoto y cualquier trabajo paralelo antes de editar. Validar primero el lote pendiente con Node 24 y en navegador, incluida la maniobra del ILCA, la carga de las tres teselas y las gamelas desde el agua. Después, continuar por [el abrigo de Canido](GEODATA.md#canido--referencias-para-retomar), sus rocas, rampa y club, con la misma costa en 3D y carta. Seguir hacia Monteferro y Baiona. Mantener la revisión conjunta para ahorrar Actions.
 
