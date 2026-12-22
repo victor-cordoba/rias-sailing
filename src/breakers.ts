@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
-import {stoneMap} from './granite.ts'
+import {outcrop,stoneMap} from './granite.ts'
 import {foamTexture} from './spindrift.ts'
+import {grade} from './rodas-cover.ts'
 import {inland} from './tide.ts'
 import {noise} from './noise.ts'
 
@@ -55,7 +56,7 @@ function granite(height:Land,lake:boolean){
     if(!(y>1.5&&y<151)||(!lake&&x> -15308&&z<3350))continue
     if(lake&&(x> -14680&&z>2090||y>65))continue
     const sx=height(x+6,z)-height(x-6,z),sz=height(x,z+6)-height(x,z-6)
-    const slope=Math.hypot(sx,sz)/12
+    const slope=lake?grade(height,x,z):Math.hypot(sx,sz)/12
     const patch=noise((x+.34*y)/33,(z-.57*y)/19)
     if(slope<.31||random()>.018+.54*patch**2+.095*Math.min(1,slope))continue
     const r=lake?1.2+random()**1.8*4.8:1.8+random()**1.65*6.4
@@ -69,8 +70,8 @@ function granite(height:Land,lake:boolean){
 // A band of broken white water floats on the rendered sea triangles.
 // Phase and width are illustrative. No seabed or tidal heights are inferred.
 export function breakers(scene:T.Scene,height:Land){
-  const outer=surfZone(scene,height,cliffSites(height),'Faro de Cíes')
-  const lagoon=surfZone(scene,height,lagoonSites(height),'Lago dos Nenos')
+  const outer=surfZone(scene,height,cliffSites(height),'Faro de Cíes',false)
+  const lagoon=surfZone(scene,height,lagoonSites(height),'Lago dos Nenos',true)
   return (time:number,cx:number,cz:number,sample:Surface,level=0)=>{
     outer(time,cx,cz,sample,level)
     lagoon(time,cx,cz,sample,level)
@@ -78,16 +79,22 @@ export function breakers(scene:T.Scene,height:Land){
 }
 
 type Surface=(x:number,z:number)=>number|undefined
-function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string){
+function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string,lake:boolean){
   const group=new T.Group()
   group.name=name+' · acantilado atlántico'
-  const mesh=new T.InstancedMesh(new T.DodecahedronGeometry(.55),
-    new T.MeshStandardMaterial({roughness:.94,map:stoneMap()}),rocks.length)
+  const mesh=new T.InstancedMesh(lake?outcrop():new T.DodecahedronGeometry(.55),
+    new T.MeshStandardMaterial({roughness:.94,map:stoneMap(),vertexColors:lake}),rocks.length)
   const obj=new T.Object3D(),stone=new T.Color()
   rocks.forEach(({x,y,z,r,tilt,tint},i)=>{
-    obj.position.set(x,y-r*.44,z)
-    obj.scale.set(r*1.36,r*(1.93+.47*Math.cos(z)),r*1.04)
-    obj.rotation.set(-tilt,.5+Math.sin(x)*.4,-.25+.21*Math.cos(z*.9))
+    if(lake){
+      obj.position.set(x,y-r*.31,z)
+      obj.scale.set(r*1.19,r*(1.73+.24*Math.cos(z)),r*.94)
+      obj.rotation.set(-tilt*.56,.38+.18*Math.sin(x),-.34+.13*Math.cos(z*.9))
+    }else{
+      obj.position.set(x,y-r*.44,z)
+      obj.scale.set(r*1.36,r*(1.93+.47*Math.cos(z)),r*1.04)
+      obj.rotation.set(-tilt,.5+Math.sin(x)*.4,-.25+.21*Math.cos(z*.9))
+    }
     obj.updateMatrix()
     mesh.setMatrixAt(i,obj.matrix)
     mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.6+.6*Math.min(1,y/18)+Math.sin(z)*.13))

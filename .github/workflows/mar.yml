@@ -45,6 +45,7 @@ jobs:
             node scripts/voyage.mjs
           elif [ "${{ matrix.suite }}" = puertos ]; then
             node scripts/crossing.mjs
+            node scripts/browser.mjs islas
           else
             node scripts/browser.mjs "${{ matrix.suite }}"
           fi

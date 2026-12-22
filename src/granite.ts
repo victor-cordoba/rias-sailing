@@ -30,3 +30,69 @@ export function stoneMap(){
   strata.needsUpdate=true
   return strata
 }
+
+// Two intersecting families of joints in a 31 × 23 m projection. The
+// narrow cracks and reflected edges are illustrative, not survey data.
+export function fracture(u:number,v:number){
+  const pore=noise(u*126,v*132)-.5
+  const warp=(noise(u*8,v*9)-.5)*.32+(noise(u*33,v*35)-.5)*.095+pore*.05
+  const across=u*10+v*3.4+warp
+  const along=v*5.3-u*2.2-.8*warp
+  const joint=(x:number)=>{
+    const f=x-Math.round(x)
+    return Math.max(0,1-Math.abs(f)*16)**1.4+.38*Math.max(0,1-Math.abs(f)*4)
+  }
+  const split=joint(across)+.76*joint(along)+.41*joint(2.31*across+warp)
+  const block=noise(Math.floor(across+.5),Math.floor(along+.5))
+  const quartz=noise(across*4,along*2)
+  return Math.min(1,Math.max(.045,.56+.36*(block-.5)+.30*(quartz-.5)+.32*pore-.32*split))
+}
+
+let joints:T.DataTexture|undefined
+export function fractureMap(){
+  if(joints)return joints
+  const side=384,data=new Uint8Array(side*side*4)
+  for(let j=0;j<side;j++)for(let i=0;i<side;i++){
+    const a=fracture(i/side,j/side),k=4*(j*side+i)
+    const c=Math.round(255*a)
+    data[k]=c
+    data[k+1]=Math.round(c*(1.04-.11*a))
+    data[k+2]=Math.round(c*(1.09-.28*a))
+    data[k+3]=255
+  }
+  joints=new T.DataTexture(data,side,side)
+  joints.wrapS=joints.wrapT=T.MirroredRepeatWrapping
+  joints.minFilter=T.LinearMipmapLinearFilter
+  joints.magFilter=T.LinearFilter
+  joints.generateMipmaps=true
+  joints.needsUpdate=true
+  return joints
+}
+
+// Leaning, chipped slabs. The foot recedes into shadow below the rim.
+// One 32-triangle shape is instanced across the cliff, including its UVs.
+export function outcrop(){
+  const position:number[]=[],uv:number[]=[],tones:number[]=[],faces:number[]=[]
+  const rim=[[.43,.08],[.31,.33],[-.17,.41],[-.41,.15],[-.34,-.32],[.24,-.36]]
+  for(let row=0;row<3;row++){
+    const gain=[.41,.85,1.2][row]
+    for(let i=0;i<6;i++){
+      const [x,z]=rim[i],scale=[.75,1,.67][row]
+      const u=x*scale+.037*row-.05,v=z*scale+.038*row
+      const y=[-.48,.17,.4][row]+(.07*Math.sin(i*4+row)+.14*x)*(row===0?.25:1)
+      position.push(u,y,v)
+      uv.push(u+.37*y,v-.54*y)
+      tones.push(gain,gain,gain)
+      const a=row*6+i,b=row*6+(i+1)%6
+      if(row<2)faces.push(a,a+6,b, b,a+6,b+6)
+      if(row===0&&i>0&&i<5)faces.push(i,i+1,0, 12,13+i,12+i)
+    }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(position,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(faces)
+  g.computeVertexNormals()
+  return g
+}

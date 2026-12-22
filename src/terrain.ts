@@ -1,7 +1,9 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
 import type {Photo} from './chart-view'
-import {stoneMap} from './granite'
+import {attribute,materialColor,mix,texture,uv as texcoord,vec3} from 'three/tsl'
+import {fractureMap,stoneMap} from './granite'
+import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
@@ -53,7 +55,12 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
   g.computeVertexNormals()
   // Use elevation to grade the darker wet edge of Rande and reduce the
   // white fringe from coarse coastal pixels. Preserve the atlas elsewhere.
-  const surface=material.clone()
+  const lake=p.x0===-15872
+  const surface=lake?new T.MeshStandardNodeMaterial({map:material.map,roughness:1}):material.clone()
+  // Smoothly bound the added rock texture to the Atlantic face, keeping
+  // the original colour and mapping at the edges and in the lagoon.
+  const land=(x:number,z:number)=>Math.max(0,p.sample(x,z))
+  const wall=lake?new Float32Array(p.surface.length):undefined
   if(p.x0===4320||p.x0===-15872){
     const tones=new Float32Array(p.surface.length*3)
     const normals=g.getAttribute('normal')
@@ -85,9 +92,17 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
           const cover=T.MathUtils.smoothstep(y,2,13)*aspect
           granite+=cover*(-.17+.42*ridge+.65*(joint-.5))
         }
-        const r=light*granite*(sand?1.04:1-.42*grass)
-        const g=light*granite*(sand?.96:1-.23*grass)
-        const b=light*granite*(sand?.75:.88-.57*grass)
+        let shrub=grass
+        if(wall&&fade>0&&x> -15088&&x< -14680&&z>1560&&z<2680&&y>0){
+          const m=T.MathUtils.smoothstep(Math.min(x+15088,-14680-x,z-1560,2680-z),0,52)
+          const rise=grade(land,x,z)
+          const cover=heath(x,z,y,rise)
+          shrub+=m*(cover-grass)
+          wall[k]=m*(1-.87*cover)*(.55+.45*T.MathUtils.smoothstep(rise,.09,.42))
+        }
+        const r=light*granite*(sand?1.04:1-.42*shrub)
+        const g=light*granite*(sand?.96:1-.23*shrub)
+        const b=light*granite*(sand?.75:.88-.57*shrub)
         tones[3*k]=1+(r-1)*fade
         tones[3*k+1]=1+(g-1)*fade
         tones[3*k+2]=1+(b-1)*fade
@@ -110,6 +125,12 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial){
         veins[2*k+1]=(z-.84*y-.15*x)/23
       }
       g.setAttribute('uv1',new T.BufferAttribute(veins,2))
+      if(wall&&surface instanceof T.MeshStandardNodeMaterial){
+        g.setAttribute('cliffWeight',new T.BufferAttribute(wall,1))
+        const joints=texture(fractureMap(),texcoord(1)).rgb
+        surface.colorNode=materialColor.rgb.mul(
+          mix(vec3(1),joints.mul(1.47),attribute('cliffWeight','float')))
+      }
       const grain=stoneMap().clone()
       grain.channel=1
       grain.needsUpdate=true

@@ -41,7 +41,7 @@ test('La franja turquesa de Rodas sigue la playa y no invade el lago ni la cara 
   assert.ok(tint(-14210,2410)>tint(-14000,2410))
 })
 
-import {groundCover} from '../src/rodas-cover.ts'
+import {grade,groundCover,heath} from '../src/rodas-cover.ts'
 import {lightCies,quayAxis} from '../src/rodas.ts'
 import {landmarks,sightline,behindLand} from '../src/landmarks.ts'
 
@@ -55,6 +55,12 @@ test('Rodas · el brezal queda tras la laguna y la duna conserva arena al este',
     assert.ok(p.y>=3&&p.w>0)
   }
   for(const p of grass)assert.ok(p.y>=3.9&&height(p.x+14,p.z)>=2.6)
+  for(const p of scrub.filter(p=>p.x< -14500)){
+    const slope=grade(height,p.x,p.z)
+    assert.ok(p.h<1.65&&p.y>5&&slope<.68)
+    assert.ok(heath(p.x,p.z,p.y,slope)>.14)
+  }
+  for(const p of rocks)assert.ok(grade(height,p.x,p.z)<.31)
   assert.deepEqual(groundCover(()=>0),{rocks:[],scrub:[]})
   assert.deepEqual(groundCover(height),{rocks,scrub})
   console.log('Duna',grass.length,'matorral',scrub.length-grass.length,'granito',rocks.length)
@@ -216,7 +222,7 @@ test('Carracido · la visual, el eje de colisión y el embarcadero coinciden',()
   }
 })
 
-import {mineral,stoneMap} from '../src/granite.ts'
+import {mineral,stoneMap,fracture,fractureMap,outcrop} from '../src/granite.ts'
 test('Granito · el microdetalle es repetible y comparte textura entre instancias',()=>{
   let light=0,dark=1
   for(let i=0;i<80;i++)for(let j=0;j<80;j++){
@@ -247,4 +253,36 @@ test('Rodas · las boyas de baño siguen el arenal y dejan libre el acceso al Fr
     assert.ok(p.x<start.x-70)
     if(i)assert.equal(p.z-markers[i-1].z,34)
   }
+})
+
+test('Oeste del Lago · el brezal deja libres el cantil y el pie húmedo',()=>{
+  assert.ok(Math.abs(grade((x,z)=>.6*x+.8*z,-14912,2368)-1)<1e-9)
+  for(let x=-14960;x< -14640;x+=8){
+    assert.equal(heath(x,2368,5,.05),0)
+    assert.equal(heath(x,2368,28,.69),0)
+    assert.ok(heath(x,2368,19,.19)>=heath(x,2368,19,.53))
+  }
+})
+
+test('Cantil · granito detallado sin aumentar el coste en triángulos por bloque',()=>{
+  const block=outcrop(),indices=block.index.array
+  assert.equal(indices.length,32*3)
+  const edges=new Map()
+  for(let i=0;i<indices.length;i++){
+    const from=indices[i],to=indices[i%3===2?i-2:i+1]
+    const key=Math.min(from,to)+'/'+Math.max(from,to)
+    edges.set(key,(edges.get(key)??0)+Math.sign(from-to))
+  }
+  assert.equal(edges.size,48)
+  assert.ok([...edges.values()].every(v=>v===0))
+  assert.ok(block.attributes.normal.array.every(Number.isFinite))
+  assert.equal(fractureMap(),fractureMap())
+  assert.equal(stoneMap().channel,0)
+  let min=1,max=0
+  for(let i=0;i<100;i++)for(let j=0;j<100;j++){
+    const v=fracture(i/100,j/100)
+    min=Math.min(v,min)
+    max=Math.max(v,max)
+  }
+  assert.ok(min>0&&max<=1&&max-min>.72)
 })

@@ -162,10 +162,17 @@ async function check(width, height, built = false, extra = false) {
           await ui('glass').tap()
         }
         if(i===9){
+          await ui('pause').tap()
           await ui('glass').tap()
           await ui('landmark').selectOption('19')
           await page.waitForFunction(()=>/Demora 07\d°/.test(document.getElementById('bearing').textContent))
+          assert.equal(await ui('bearing').getAttribute('data-target'),'19')
           await capture('cantil-lago')
+          await level('1.2')
+          assert.equal(await ui('pause').textContent(),'Seguir')
+          assert.equal(await ui('landmark').inputValue(),'19')
+          await capture('cantil-alta')
+          await level('0')
           await ui('glass').tap()
         }
         if(i===8){
@@ -460,14 +467,14 @@ async function check(width, height, built = false, extra = false) {
 
 try {
   const suite=process.argv[2]??'all'
-  assert.ok(['all','mandos','tableta'].includes(suite))
-  if(suite!=='mandos')await check(1194, 834)
-  if(suite!=='tableta'){
+  assert.ok(['all','mandos','tableta','islas'].includes(suite))
+  if(suite==='all'||suite==='tableta')await check(1194, 834)
+  if(suite==='all'||suite==='mandos'){
     await check(390, 844)
     await check(1440, 900)
     await check(874, 402, true)
-    await check(1194,834,false,true)
   }
+  if(suite==='all'||suite==='islas')await check(1194,834,false,true)
 } finally {
   await browser.close()
 }
