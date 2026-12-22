@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {type State} from './sim.ts'
 import {leap,type Visit} from './arroaces.ts'
-import {foamTexture} from './spindrift.ts'
+import {foamSheet,foamTexture} from './spindrift.ts'
 import {dolphin} from './dolphin.ts'
 
 type Surface=(x:number,z:number)=>number|undefined
@@ -30,6 +30,7 @@ export function bowVisitors(scene:T.Scene){
     idx.push(a,b,a+1,b,b+1,a+1)
   }
   foam.setIndex(idx)
+  foamSheet(foam)
   const rings=new T.Mesh(foam,new T.MeshBasicMaterial({
     map:foamTexture(),vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true
   }))

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {cloudBanks,marineSky} from '../src/marine-sky.ts'
-import {foamAlpha} from '../src/spindrift.ts'
+import {foamAlpha,lace} from '../src/spindrift.ts'
 import * as T from 'three/webgpu'
 
 test('Nubes · horizonte continuo al cruzar el oeste',()=>{
@@ -41,4 +41,13 @@ test('Estela · los bordes desaparecen y la espuma empalma al repetir',()=>{
     low=Math.min(low,alpha);high=Math.max(high,alpha)
   }
   assert.ok(high-low>.4)
+})
+
+test('Espuma de cantil · la deriva permanece continua, con bordes invisibles',()=>{
+  for(let u=0;u<=32;u++)for(let v=0;v<35;v++){
+    const a=lace(u/32,v/35)
+    assert.ok(a>=0&&a<=1)
+    assert.ok(Math.abs(a-lace(u/32,v/35+1))<1e-6)
+    if(u===0||u===32)assert.equal(a,0)
+  }
 })

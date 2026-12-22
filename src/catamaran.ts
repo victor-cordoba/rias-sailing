@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {shoulder} from './bow-wave.ts'
-import {foamTexture} from './spindrift.ts'
+import {foamSheet,foamTexture} from './spindrift.ts'
 import {batch} from './deck.ts'
 
 type Point=[number,number,number]
@@ -162,6 +162,7 @@ export function propellerWash(scene:T.Scene,sample:Sample){
     indices.push(k,k+1,k+4,k+4,k+1,k+5)
   }
   trail.setIndex(indices)
+  foamSheet(trail)
   const map=foamTexture()
   const wake=new T.Mesh(trail,new T.MeshBasicMaterial({
     map,transparent:true,vertexColors:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true

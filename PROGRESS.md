@@ -118,3 +118,5 @@ Con el ejecutor de Cloud sin conexión, el ensayo auxiliar en V8 ha pasado 189 p
 ### Estudio de Vigo después de la integración
 
 La rama incorpora alineaciones de PNOA, bajos, miradores, cubiertas y arbolado entre A Laxe y la Alameda. Corregidos dos cruces con la pasarela y un solape de aleros tras el primer trazado. Las 13 pruebas de puertos pasaron en V8 sobre la malla real. La vista geométrica desde (270, 5, 140) hacia (332, 19, 490), campo vertical de 31°, permitió contrastar la escala respecto al club y separar dos cuerpos de balcones. El raster auxiliar oculta el terreno y omite los sombreadores de los materiales. Pendiente el encuadre completo en Chrome. La galería 0.10.0 corresponde al estado previo.
+
+En la misma rama se han modulado la llegada de espuma y el retorno de las olas en el cantil. El ensayo de Cíes, mareas, atmósfera y tráfico en V8 pasó 40 pruebas. [Inspección y siguientes verificaciones](VISUAL_QA.md).

@@ -45,7 +45,7 @@ test('El borde busca la primera duna y acota el recorrido de perfiles planos',()
   assert.equal(inland(()=>.1,0,0,0,-1,1,22),22)
 })
 
-import {breakers,lagoonSites,wash,washProfile,spray} from '../src/breakers.ts'
+import {breakers,breakerCover,lagoonSites,wash,washProfile,spray} from '../src/breakers.ts'
 import {atlantic} from '../src/swell.ts'
 import {Scene} from 'three/webgpu'
 import {makeWake} from '../src/wake.ts'
@@ -138,6 +138,7 @@ test('Cantil · la espuma remonta la roca, sigue la marea y vuelve al mismo inst
   const group=scene.children.find(p=>p.name.startsWith('Lago dos Nenos'))
   const foam=group.children.find(p=>!p.isInstancedMesh)
   const vertices=foam.geometry.attributes.position
+  assert.equal(foam.geometry.attributes.normal.count,vertices.count)
   const stride=vertices.count/coast.length
   const index=coast.findIndex(p=>p.z===2368)
   function render(level){
@@ -200,4 +201,22 @@ test('Una roca cubierta no transmite la rompiente al otro lado del agua',()=>{
   }
   assert.deepEqual(totals,[280,280,279,255])
   console.log('Lago · perfiles de rompiente activos a 0, +0,4, +0,8, +1,2 m',totals)
+})
+
+test('Cantil del Lago · la espuma deja huecos móviles entre grupos de olas',()=>{
+  const span=lagoonSites(height).coast.filter(p=>p.z>=2200&&p.z<=2612)
+  const {exposure}=manualTide(height)
+  const sample=t=>span.map(({x,z,phase})=>{
+    const power=exposure(x-32,z)
+    return breakerCover(wash(x,z,t,power),wash(x,z,t-1.67,power),phase,t)
+  })
+  const initial=sample(0)
+  for(const t of [0,1.2,3.8,6,9.4]){
+    const alpha=sample(t)
+    assert.ok(alpha.every(a=>a>=0&&a<=1))
+    assert.ok(alpha.filter(a=>a<.18).length>span.length*.2)
+    assert.ok(alpha.filter(a=>a>.55).length>span.length*.2)
+    if(t===3.8)assert.ok(alpha.filter((a,i)=>Math.abs(a-initial[i])>.4).length>span.length*.42)
+  }
+  assert.deepEqual(sample(0),initial)
 })

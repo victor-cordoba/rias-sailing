@@ -255,3 +255,9 @@ Pendientes Safari e iOS físicos, GPU Apple, sonido en altavoces, fluidez y cost
 ### Resultado de 0.10.0
 
 [Galería y cifras de la ejecución final](docs/revisiones/0.10.0/). 226 capturas generadas, de las que se inspeccionó una selección de cada una de las seis suites, con los tres pares de reflejo, ambos costados de tráfico, las dos mareas en Rodas, los cuatro avistamientos y trece fotogramas del arcade. En la serie `mar-guixar` cambian también el agua y el nivel, por lo que no aísla el efecto del reflejo. El par `mar-reflejo-j80` mantiene la pose. La fachada de piedra junto a A Laxe necesita distintos retranqueos, la ladera de Domaio sigue demasiado lisa y los contornos de Cine bajo el casco se marcan en exceso. La textura del acero no muestra aún el contraste de un tambor pulido. Chrome usó WebGL 2 y avisó de normales ausentes en varias geometrías. Revisar las láminas de espuma en la siguiente pasada.
+
+### Rompientes y estelas en la rama
+
+En 0.10.0 se aprecia una franja de espuma demasiado continua en Cantil do Lago. La corrección posterior deja claros entre crestas del modelo atlántico. En 104 puntos del borde exterior del Lago con paso de 4 m, a los 0, 1,2, 3,8, 6 y 9,4 s del ensayo, 26, 48, 33, 52 y 48 perfiles, respectivamente, muestran un factor de espuma inferior a 0,18. Comprobación numérica del modelo y comparación auxiliar de geometría a los 0 y 3,8 s. Revisar además el encuadre de la galería con nivel cero y +1,2 m en Chrome. La espuma y el remonte son ilustrativos.
+
+En el recorrido auxiliar de escena ya no falta el atributo de normales en las 126 geometrías únicas inspeccionadas al cambiar de barco. En las láminas transparentes sin iluminación se usa la vertical media. Pendiente confirmar en el registro de Three.js que no reaparece el aviso.

@@ -2,7 +2,7 @@ import {sanMartino,place} from './san-martino'
 import {inland} from './tide'
 import {nosaSenora} from './nosa'
 import {rodasEdge,swimBuoys} from './rodas'
-import {foamTexture} from './spindrift'
+import {foamSheet,foamTexture} from './spindrift'
 import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
 
@@ -45,6 +45,7 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     g.setAttribute('position',new T.Float32BufferAttribute(points,3))
     g.setAttribute('color',new T.Float32BufferAttribute(colors,4))
     g.setIndex(indices)
+    foamSheet(g)
     const uv=new Float32Array(points.length/3*2)
     for(let k=0;k<uv.length/2;k++){
       uv[2*k]=(k%width)/(width-1)

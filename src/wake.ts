@@ -1,7 +1,7 @@
 import {contactStrip,waterline} from './sections.ts'
 import {shoulder} from './bow-wave.ts'
 import {fleet,type BoatId} from './fleet.ts'
-import {foamTexture} from './spindrift.ts'
+import {foamSheet,foamTexture} from './spindrift.ts'
 import * as T from 'three/webgpu'
 import {rad,type State} from './sim.ts'
 
@@ -27,6 +27,7 @@ export function makeWake(scene:T.Scene){
   const bowIndices=faces.length
   for(let i=0;i<count-1;i++)for(const j of [0,2,4])strip(bow+i*6+j,6)
   geometry.setIndex(faces)
+  foamSheet(geometry)
   const map=foamTexture()
   const ribbon=new T.Mesh(geometry,new T.MeshBasicMaterial({
     map,transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true
