@@ -408,3 +408,7 @@ Con Vite en 5173 repetir `node scripts/closeups.mjs cat16 trapecio arnes barra c
 ## Producción 0.13.0 · 22 de diciembre UTC
 
 [Cuatro capturas reales de Chromium](docs/revisiones/0.13.0/). Cat 16 al arrancar y con los dos fuera, Coruxo vertical y carta de Vigo en ortofoto. Repetir la maniobra desde una aleta. La recompresión se comprobó por separado en [la web pública](docs/HOSTINGER.md). Quedan Safari, WebGPU y pantallas físicas.
+
+## ILCA · Maniobra en la rama de trabajo
+
+[Ocho imágenes de diagnóstico y secuencia para repetir](docs/revisiones/ilca-hiking/). El brazo de proa ahora recoge la escota y el prolongador queda separado de las piernas. En vertical se conserva la proa en ambos bordos. Verificar aún el paso bajo la vela con escora, la vista real de Safari y el cambio entre cámara exterior y a bordo en WebGL 2 y WebGPU.

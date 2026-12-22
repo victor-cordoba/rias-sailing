@@ -188,3 +188,7 @@ Dependen de O Vao, Toralla y el modelo de contacto con la arena. Comprobar [la o
 ### A00.18 · Varadoiros de Coruxo · P0 · En pruebas en rama
 
 Depende de A00.17. Acercarse desde el mar y reconocer las barcas. La marea máxima no debe atravesar los fondos, ninguna barca debe levitar al cambiar de tesela y debe quedar un solo nivel visible. [Pruebas](../tests/gamelas.test.mjs) y [vistas](revisiones/gamelas/). Pendiente contraste con una foto de las gamelas de A Fontaíña y revisión WebGL 2 y WebGPU. Posiciones y número aproximados.
+
+### A00.19 · Timonel de ILCA · P0 y P3 · En pruebas en rama
+
+Depende de la animación a paso fijo y del aparejo del ILCA. Comprobar que la mano de proa sujeta la escota y la de popa el prolongador, que el regatista se agacha al cruzar y que se mantiene la proa a la vista. [Pruebas](../tests/ilca-pose.test.mjs) y [revisión por software](revisiones/ilca-hiking/). Pendientes el control en Safari con vela completa y el efecto físico del peso sobre la escora.

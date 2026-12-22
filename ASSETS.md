@@ -277,3 +277,7 @@ Se consultaron [la vista desde Toralla](https://github.com/LidiaaGP/GaliciaTour/
 ### Gamelas y arena
 
 Modelos originales en [gamelas.ts](src/gamelas.ts) con [carpintería compartida](src/timber.ts) y textura de desgaste. Referencia de color y proporción de los espejos en las imágenes de [Insuiña](https://github.com/clubalagua/clubalagua.github.io/blob/713660f92b5f9b799ed573d2334f192b591fdba3/img/insuinha.jpg) y [la Festa do Mar](https://github.com/clubalagua/clubalagua.github.io/blob/713660f92b5f9b799ed573d2334f192b591fdba3/img/festa-do-mar-combarro-2026.jpg). Se han observado las imágenes sin redistribuirlas ni reproducir nombres o matrículas. La embarcación de referencia es guardesa, de modo que el fondo se modeló según la documentación de Coruxo en [GEODATA](GEODATA.md). [Arena](src/strand.ts) y sombras de contacto generadas en ejecución. Sin fotos externas, compras ni nuevas descargas.
+
+## ILCA · Regatista y cincha
+
+Geometría, guantes y posturas originales. [Referencias fotográficas y vistas propias](docs/revisiones/ilca-hiking/). Se consultaron las fotos de ILCA como referencia visual y se mantuvieron fuera de la distribución conforme a las [exclusiones de licencia](https://github.com/morgan3d/sailing/blob/f08b1501e1c22047690da6755db33e38b310a6fa/LICENSE.txt#L2). Los JPEG de diagnóstico del repositorio se generaron a partir de las mallas del juego.

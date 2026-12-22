@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- En el ILCA el timonel apoya los pies en la cincha, da banda y se agacha al virar. La escota llega a su guante, cambia de mano el prolongador y la vista a bordo acompaña la cabeza.
+
 - Las ortofotos de detalle de Toralla, Alcabre y Coruxo se entregan como datos binarios para evitar otra compresión del JPEG al servir la página.
 
 - En A Fontaíña y O Baluarte hay gamelas varadas con remos, bancos, escálamos y cabos. En Samil se ven dos barcas más pequeñas. Busca en la arena cómo la marea deja atrás la línea de algas.
