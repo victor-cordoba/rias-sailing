@@ -142,3 +142,7 @@ Los sonidos se sintetizan en el dispositivo tras un gesto explícito. El volumen
 ### Dársena de Cangas
 
 Al tocar los pantalanes o las posiciones de atraque, probar [las ocho rampas](tests/harbours.test.mjs) a 0, 0,44 y 1,20 m, los detalles de ambas marinas al acercar la vista y el giro de los catamaranes junto a cada terminal en [el recorrido completo](scripts/geo/passage.mjs). Conservar la separación de los seis barcos de tráfico y la secuencia de ocupación de los 117 y 179 amarres. Los recorridos son escénicos.
+
+### Frente pesquero de Vigo
+
+Mantén las [referencias PNOA de O Berbés](docs/revisiones/berbes/). Tras mover las naves o las grúas, ensaya la continuidad del canal de astilleros, el borde de la lonja con el ILCA y el paso del Oceanis en `scripts/geo/passage.mjs`. Desde Cangas se alcanzan con prismáticos los portones del astillero. Las balconadas del casco urbano deben permanecer ocultas a esa distancia.

@@ -279,3 +279,47 @@ test('Cangas · zócalos de las fachadas sin aire bajo la base en pendiente',()=
   }
   assert.ok(houses>=30&&bases>=11)
 })
+
+import {fromFrame,fishApron,marketHalls,workshops,inWorkingPort} from '../src/berbes.ts'
+import {industrialRoof} from '../src/quay-detail.ts'
+
+test('O Berbés y astilleros · parcelas separadas, sin casas aleatorias y borde en el agua',()=>{
+  const plots=[...marketHalls,...workshops]
+  assert.equal(plots.length,13)
+  const extent=(p,a)=>.5*((p.w+1)*Math.abs(Math.cos(a-p.angle))+
+    (p.d+(marketHalls.includes(p)?10:3))*Math.abs(Math.sin(a-p.angle)))
+  for(const [i,p] of plots.entries()){
+    assert.ok(inWorkingPort(p.x,p.z))
+    for(const dx of [-1,1])for(const dz of [-1,1]){
+      const q=fromFrame(p,dx*p.w*.5,dz*p.d*.5)
+      assert.ok(height(q.x,q.z)>0&&inWorkingPort(q.x,q.z))
+    }
+    for(const q of plots.slice(0,i)){
+      const axes=[p.angle,q.angle,p.angle+Math.PI/2,q.angle+Math.PI/2]
+      assert.ok(axes.some(a=>Math.abs((p.x-q.x)*Math.cos(a)-(p.z-q.z)*Math.sin(a))>extent(p,a)+extent(q,a)))
+    }
+  }
+  for(let u=-368;u<=368;u+=.5){
+    const p=fromFrame(fishApron,u,-57.5)
+    assert.equal(height(p.x,p.z),0)
+  }
+  assert.equal(height(-1510,922),0)
+})
+
+test('Cubierta industrial · cumbrera continua y faldones con normales salientes',()=>{
+  const {geometry,material}=industrialRoof()
+  const {position:p,normal:n,uv}=geometry.attributes
+  assert.equal(p.count,24)
+  for(let i=0;i<p.count;i++){
+    assert.ok([0,1].includes(p.getY(i)))
+    if(p.getY(i))assert.ok(Math.abs(p.getZ(i))<1e-6)
+    assert.ok(Math.abs(uv.getX(i)-.5)<=.500001)
+    assert.equal(uv.getY(i),p.getY(i))
+    assert.ok(n.getX(i)*p.getX(i)+n.getY(i)*(p.getY(i)-.33)+n.getZ(i)*p.getZ(i)>0)
+  }
+  assert.ok(material.map.generateMipmaps)
+  assert.equal(material.map,material.bumpMap)
+  material.map.dispose()
+  geometry.dispose()
+  material.dispose()
+})

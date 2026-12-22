@@ -6,8 +6,9 @@ import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {domaio} from './domaio.ts'
-import {quayStone,stationSign,streetFoliage,windowLight} from './quay-detail.ts'
+import {industrialRoof,quayStone,stationSign,streetFoliage,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
+import {buildBerbes,inWorkingPort} from './berbes.ts'
 import {front} from './waterfront.ts'
 import {buildOldWaterfront,inOldWaterfront,vigoPoint} from './vigo-front.ts'
 import {outfit} from './moored.ts'
@@ -24,7 +25,7 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
+type Kind = 'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -130,13 +131,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const hull=fleetGeometry()
   const boulder=outcrop()
   const panels=freightPanels()
-  const geometries={fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
+  const roof=industrialRoof()
+  const geometries={gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
-  const materials={fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
-  const batches: Record<Kind,Instance[]>={fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
+  const batches: Record<Kind,Instance[]>={gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -327,6 +329,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   station(0x9e9382,0,3.89,-.16,549,.44,.43)
   station(0x7a746a,0,1.06,-.12,549,.13,.33)
   waterfront.facing(556,0,4.2)
+  // The return walls are seen end-on from Marina and the ferry.
+  for(const side of [-1,1]){
+    const tip=waterfront.at(side*278,28)
+    area(tip.x,tip.z,front.angle-side*Math.PI/2).facing(56,0,4.2)
+    for(const d of [-.4,.4])station(0xc89a42,side*278.39,2.21,27.5+d,.11,4.77,.11)
+    for(let i=0;i<15;i++)station(0xa3a398,side*278.39,.11+.31*i,27.5,.092,.09,.79)
+    for(const d of [1,3.4])for(const f of [-.4,.4])station(steel,side*278.2,d,27.5+f,.44,.12,.12)
+  }
   waterfront.quay(-23,116,115,120,4.17)
 
   // Granite blocks, shadowed fenders, ladders and slender quay lights.
@@ -725,27 +735,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const z=37+row*9
     for(let j=0;j<stack;j++)guixar.put(pick(freight),x,6.47+j*2.62,z,12.15,2.59,2.44,'cargo')
   }
-  // Pesqueiro. Axis and length from the orthophoto, warehouses illustrative.
-  const fishing=area(-581,733,Math.atan2(660,338))
-  fishing.quay(0,0,736,106,3.4)
-  for(let i=0;i<12;i++){
-    const x=i*57-316
-    fishing.put(0xb6b6aa,x,7.3,0,51,8,64)
-    fishing.put(0x889796,x,11.5,0,53,.75,65)
-    for(const side of [-1,1]){
-      fishing.put(0x29424b,x,8.6,side*32.1,49,2,.5,'pane')
-      fishing.put(white,x,7,side*36,50,.26,8)
-      for(let j=-2;j<=2;j++)fishing.put(steel,x+9*j,5,side*38,.38,4,.38)
-    }
-  }
-  const yards=area(-1510,922,.39)
-  yards.quay(0,37,493,115)
-  for(let i=0;i<4;i++){
-    yards.put(0x8b999b,i*105-166,17,60,74,29,90)
-    yards.put(0x60747a,i*105-166,32,60,77,1.6,93)
-    const q=yards.at(i*105-166,0)
-    crane(q.x,q.z,.39,.78+i*.09)
-  }
+  buildBerbes(area,crane)
 
   // Cangas. PNOA crop of the Work JPEG, checked against the terrain.
   // The entrance is north of the eastern head, not south of the marina.
@@ -1079,7 +1069,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       if(q.x>1400&&q.x<1650&&q.z<110&&q.z>-780)continue
       // Still evaluate every seeded choice at replaced plots, preserving
       // the buildings, vegetation and obstacle positions in other sectors.
-      const put=dense&&inOldWaterfront(q.x,q.z)?()=>{}:emit
+      const put=(dense&&inOldWaterfront(q.x,q.z))||inWorkingPort(q.x,q.z)?()=>{}:emit
       const w=dense?21+rnd()*11:12+rnd()*8
       const depth=dense?18+rnd()*11:11+rnd()*5
       const low=q.x<220&&q.x>-630&&q.z<910

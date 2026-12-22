@@ -296,3 +296,7 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 ### Proa y popa de los dos veleros de quilla
 
 [Posiciones, imágenes de control y límites](docs/revisiones/cubierta/). Comprobar el grátil a contraluz y el borde de la vela al cruzar de amura. Desde cubierta mirar hacia popa con el J/80 a 293° y revisar el giro de los tubos sobre la estela. Vigilar la unión de cada poste con la cubierta y que los salvavidas no invadan el paso central ni se monten en los volantes.
+
+### O Berbés · geometría en revisión
+
+[Antes, después y coordenadas](docs/revisiones/berbes/). Se repasó la explanada desde el canal y se retiraron viviendas generadas sobre las cubiertas industriales. En la vista frontal de la lonja se aprecia la franja de acceso. En Trasatlánticos hay piedra y escala entre defensas en los extremos. Repetir en navegador a ±30° de esos cuatro encuadres y en pleamar. Verificar las jambas, sombras y separación de los tejados con prismáticos. Falta cotejo de las fachadas con fotografía a ras del agua.

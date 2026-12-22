@@ -9,6 +9,7 @@ import {manualTide} from '../../src/tide.ts'
 import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
 import {alongDike,dikeCangas,marketPoint,cangasHead} from '../../src/cangas.ts'
 import {apronPoint} from '../../src/domaio.ts'
+import {fromFrame,fishApron,marketHalls,workshops,yards} from '../../src/berbes.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
@@ -118,13 +119,18 @@ harbour.update(-4490,-1905,false,1.2)
 assert.ok(fittings.some(m=>m.visible)&&fittings.every(m=>!m.visible||m.boundingSphere.center.x< -4000&&m.position.y===1.2))
 harbour.update(-14972,2072,false)
 assert.ok(lagoonRocks.every(mesh=>mesh.visible))
-// Magnification brings back Cangas walls and railings but not the
-// small equipment on the transoms or the opposite shore's balconies.
-harbour.update(-4600,0,true)
+// Magnification reaches the closest workshop shutters (3.1 km to
+// the bounding sphere), but not the fish market or city balconies.
+const yardsOnly=detailsVigo.filter(m=>m.boundingSphere.center.x< -1200)
+const city=detailsVigo.filter(m=>!yardsOnly.includes(m))
+assert.ok(yardsOnly.length>0&&city.length>0)
+harbour.update(-4600,0,false)
 assert.ok(detailsVigo.every(m=>!m.visible))
+harbour.update(-4600,0,true)
+assert.ok(yardsOnly.every(m=>m.visible)&&city.every(m=>!m.visible))
 assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
 assert.ok(fittings.every(m=>!m.visible))
-assert.equal(visiblePort()+hiddenGear()+detailsVigo.reduce((n,m)=>n+m.count,0),all)
+assert.equal(visiblePort()+hiddenGear()+city.reduce((n,m)=>n+m.count,0),all)
 harbour.update(150,-60,false)
 assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
 assert.deepEqual(portObstacles,positions)
@@ -165,6 +171,35 @@ sampleLine([promenade.start,promenade.end],assertProtected)
 sampleLine(innerArm,assertProtected)
 sampleLine([outerArm,{x:outerArm.endX,z:outerArm.endZ}],assertProtected)
 sampleLine([onQuay(278,0),onQuay(278,56)],assertProtected)
+// O Berbés and the shipyards. Sample each industrial footprint and
+// the face of the quay with the narrowest player hull. Keep the
+// channel where the old misplaced platform used to sit navigable.
+const localPort=nearbyObstacles(portObstacles,portObstacles.length)
+let roofsChecked=0,edgeChecks=0,laneChecks=0
+for(const plot of [...marketHalls,...workshops]){
+  for(let u=-plot.w/2;u<=plot.w/2;u+=.5)for(let v=-plot.d/2;v<=plot.d/2;v+=.5){
+    const p=fromFrame(plot,u,v)
+    assert.ok(height(p.x,p.z)>0,'Nave sobre el agua en '+[p.x,p.z])
+    roofsChecked++
+  }
+}
+for(let u=-368;u<=368;u+=.5){
+  const p=fromFrame(fishApron,u,-57.5)
+  assert.equal(height(p.x,p.z),0,'El terreno oculta la pared en '+u)
+  assert.ok(localPort(p).some(o=>Math.hypot(p.x-o.x,p.z-o.z)<=o.radius+fleet.ilca.radius),'Hueco en la lonja '+u)
+  edgeChecks++
+}
+for(const sign of [-1,1])for(let v=-57.5;v<=57.5;v+=.5){
+  const p=fromFrame(fishApron,368*sign,v)
+  assert.ok(height(p.x,p.z)>0||localPort(p).some(o=>Math.hypot(p.x-o.x,p.z-o.z)<=o.radius+fleet.ilca.radius))
+}
+for(const [frame,span,v] of [[{x:-1510,z:922,angle:.39},246,37],[fishApron,368,-90],[yards,240,-61]]){
+  sampleLine([fromFrame(frame,-span,v),fromFrame(frame,span,v)],p=>{
+    assert.equal(contact({...p,boat:'oceanis'},height,localPort(p)),'','Canal cerrado en '+[p.x,p.z])
+    laneChecks++
+  })
+}
+console.log('O Berbés ·',roofsChecked,'puntos en tierra,',edgeChecks,'en el cantil y',laneChecks,'en las vías de agua')
 const access=[{x:274,z:124},{x:342,z:151},{x:388,z:155},{x:420,z:170},{x:430,z:216}]
 for(const path of [access,access.slice().reverse()]){
   sampleLine(path,p=>{

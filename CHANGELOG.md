@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- Canal de O Berbés libre de la plataforma que invadía el agua. Lonja con siete naves oblicuas, una marquesina interior, seis talleres de astilleros y remates de piedra en Trasatlánticos.
+
 - J/80 y Oceanis con balcones curvados, tensores, placas atornilladas y herradura de rescate. Corrección del foque al amollar junto al pasamanos.
 
 - Con el sonido activo, una fanfarria original corea «Gaspar» cuatro veces al aparecer el delfín o al pedirle ayuda en Fariña Express. Los grupos de arroaces conservan solo sus chapuzones.
