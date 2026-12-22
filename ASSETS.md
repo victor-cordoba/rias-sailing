@@ -226,3 +226,7 @@ La noche de Augacero comparte la función de nubes del cielo de navegación. La 
 ### Ventanas y galerías de las dos orillas
 
 Tres texturas propias [generadas al cargar](src/frontage.ts) con mampostería, huecos y carpinterías. Cada una mide 432 × 432 píxeles RGBA. El canal alfa controla la respuesta del cristal. La escena comparte las texturas entre sectores. Los toldos, las divisiones de vidrio y las balconadas se dibujan con las instancias de detalle ya existentes. La referencia PNOA y sus atribuciones se mantienen en [GEODATA](GEODATA.md). Sin fotografías nuevas, modelos ajenos ni recursos externos en la partida.
+
+### Funda de cabos, winches y caña
+
+Modelado paramétrico propio. [Braid](src/braid.ts) genera dos texturas de 128 × 128. La de color ocupa 64 KiB y la de relieve monocanal 16 KiB, antes de mipmaps. Los ramales comparten el origen de las texturas y solo varía la transformación cuando cambia el número de repeticiones. La [caña](src/j80-tiller.ts) reutiliza la veta procedural de madera. [El cabezal](src/winch-head.ts) se añade al conjunto metálico de cada cubierta. Las dimensiones y las especies de madera son decisiones de representación. No se ha empleado un modelo de fabricante ni se acredita la homologación del aparejo.

@@ -251,8 +251,9 @@ export async function makeScene(){
     // grazing angle, and only lift the opposite side of a sunlit panel.
     const light=Math.max(0,-panelNormal.dot(sun)*Math.sign(face))
     cloth.material.emissiveIntensity=.23*direct*light*Math.min(1,8*Math.abs(face))
-    shadow.update(a,b,c,sun,direct)
-    return sailLight(a,b,c)
+    const panel=sailLight(a,b,c)
+    shadow.update(panel,sun,direct)
+    return panel
   }
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
     crew:SkipperId='nemo',portrait=false,wind?:Input){

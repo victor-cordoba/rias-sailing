@@ -354,3 +354,7 @@ node scripts/chart-departure.mjs
 ### As Avenidas y paseo de Cangas · Después de 0.12.0
 
 [Comparativas de proyección y encuadres](docs/revisiones/fachadas/). En Vite, ejecutar `node scripts/closeups.mjs avenidas paseo-cangas` con ambas API. En dist, abrir cada vista, cambiar de referencia y volver al gobierno. Verificar que al salir de los prismáticos se conservan posición, destino y reloj. Probar el reflejo a contraluz, la nitidez de las persianas, la franja de agua y la desaparición de detalle al alejarse. Repetir la vuelta desde Baiona. Quedan pendientes el navegador, el contraste fotográfico a la altura de la cubierta y las mediciones en Safari físico.
+
+### Maniobra y reflejos del aparejo
+
+Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego con `node scripts/closeups.mjs winche gobierno` y `WEBGPU=1 node scripts/closeups.mjs winche gobierno`. Son vistas opcionales, fuera de la batería por defecto. Comprobar en el J/80 y el Oceanis la transición del hilo claro al pasar de la polea a la primera vuelta, las sombras y el asiento del brazo fijo. Virar y observar el reflejo sobre los tambores y escotillas. Cambiar a ILCA para comprobar que el foque ausente no se refleja. En el J/80 girar de tope a tope y comprobar la mano. Repetir en móvil en vertical, tableta y escritorio con las tres calidades. Pendientes la revisión de navegador del lote y la comparación con herrajes fotografiados a bordo.

@@ -41,17 +41,17 @@ function cabin(deck:Parts,metal:Parts){
   deck.panel(0,.949,-.72,1.32,.0785,1.69,.115,ivory)
   deck.panel(0,1.026,-.72,1.24,.01,1.59,.083,grip,'grip')
   deck.panel(0,.82,.092,.70,.023,.30,.029,seal,'aft')
-  deck.panel(0,.844,.113,.60,.015,.23,.019,glass,'aft')
+  deck.panel(0,.844,.113,.60,.015,.23,.019,glass,'aft',true)
   deck.panel(0,.655,.25,1.20,.083,.32,.045,ivory)
   deck.panel(0,1.031,-.13,.74,.041,.56,.042,alloy)
   deck.panel(0,1.071,-.13,.69,.007,.52,.032,seal)
-  deck.panel(0,1.077,-.13,.67,.009,.50,.022,glass)
+  deck.panel(0,1.077,-.13,.67,.009,.50,.022,glass,'top',true)
   deck.panel(0,1.041,.135,.76,.046,.044,.019,teak)
   // Fore hatch, rubber bed, smoked acrylic and twin opening dogs.
   deck.panel(0,.654,-2.08,.69,.0285,.82,.071,grip,'grip')
   deck.panel(0,.682,-2.08,.59,.014,.67,.055,seal)
   metal.panel(0,.694,-2.08,.56,.0305,.64,.045,alloy)
-  deck.panel(0,.723,-2.08,.49,.015,.57,.033,glass)
+  deck.panel(0,.723,-2.08,.49,.015,.57,.033,glass,'top',true)
   for(const side of [-1,1]){
     metal.rod([side*.085,.72,-2.4],[side*.184,.72,-2.4],.013,inox)
     metal.panel(side*.142,.737,-1.858,.096,.011,.026,.011,alloy)
@@ -59,7 +59,7 @@ function cabin(deck:Parts,metal:Parts){
     const face=side<0?'port':'starboard'
     deck.panel(side*.623,.857,-.74,.145,.009,1.234,.066,seal,face)
     metal.panel(side*.631,.857,-.74,.126,.005,1.215,.058,alloy,face)
-    deck.panel(side*.635,.857,-.74,.109,.005,1.197,.051,glass,face)
+    deck.panel(side*.635,.857,-.74,.109,.005,1.197,.051,glass,face,true)
     deck.panel(side*.334,.718,.125,.038,.26,.043,.017,teak)
     // Sliding guides run forward either side of the mast.
     metal.panel(side*.381,1.034,-.389,.021,.018,.968,.008,alloy)

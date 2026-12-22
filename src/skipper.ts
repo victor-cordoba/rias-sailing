@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {handleHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
 export type SkipperId='nemo'|'gabi'|'infiesta'|'gaspar'
@@ -64,8 +65,8 @@ export function skipperPose(s:Watch,helm:number){
   const frames:Frame[]=[body,head]
   const yawT=-helm*.76
   const reach=small?.96:1.14
-  const base:V=[-sin(yawT)*reach,small?.338:.844+.21*reach-.038*reach*reach,
-    (small?2.15:2.93)-cos(yawT)*reach]
+  const base:V=[-sin(yawT)*reach,small?.338:pivot[1]+handleHeight(reach),
+    (small?2.15:pivot[2])-cos(yawT)*reach]
   let grip:V=[0,0,0]
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
