@@ -49,9 +49,48 @@ export function fracture(u:number,v:number){
   return Math.min(1,Math.max(.065,light-.26*seam-.21*split))
 }
 
+// Colour relief for long oblique joints. In a stretched, eroded Voronoi
+// field, the distance to the next cell sets a dark recess and a narrow
+// lip. Broken stretches keep adjacent slabs joined in places.
+function jointField(){
+  // One texture covers u,v in [0,1]. Include the +/-1 neighbours and
+  // cell crossing at either edge. Hash 187 seeds once per texture.
+  const seeds=Array.from({length:17*11},(_,k)=>{
+    const i=k%17-2,j=Math.floor(k/17)-2
+    return {x:i+.1+.8*noise(i,j),y:j+.1+.8*noise(i+47,j-81),tone:noise(i-13,j+7)-.5}
+  })
+  return (u:number,v:number)=>{
+    const fleck=noise(91*u,82*v)-.5
+    const cuts=noise(24*u+5*v,19*v-7*u)-.5
+    const shear=noise(5*u,6*v)-.5
+    const x=u*12+.61*shear+.19*cuts+.09*fleck
+    const y=v*6+.38*shear-.32*cuts-.08*fleck
+    let first=9,second=9,tone=0,direction=0
+    for(let j=Math.floor(y)-1;j<=Math.floor(y)+1;j++){
+      for(let i=Math.floor(x)-1;i<=Math.floor(x)+1;i++){
+        const cell=seeds[(j+2)*17+i+2]
+        const dx=x-cell.x,dy=y-cell.y
+        const d=dx*dx+dy*dy
+        if(d<first){
+          second=first;first=d
+          direction=dx-.44*dy
+          tone=cell.tone
+        }else if(d<second)second=d
+      }
+    }
+    const edge=Math.sqrt(second)-Math.sqrt(first)
+    const depth=Math.min(1,Math.max(0,.77+.87*cuts+.61*shear+.22*fleck))
+    const groove=Math.max(0,1-edge*6.2)
+    const lip=Math.max(0,1-Math.abs(edge-.18)*6)
+    const face=.55+.29*tone+.22*direction
+    return Math.max(.05,Math.min(1,face+depth*(.22*lip-.55*groove)))
+  }
+}
+
 let joints:T.DataTexture|undefined
 export function fractureMap(){
   if(joints)return joints
+  const bedrock=jointField()
   const side=384,data=new Uint8Array(side*side*4)
   for(let j=0;j<side;j++)for(let i=0;i<side;i++){
     const a=fracture(i/side,j/side),k=4*(j*side+i)
@@ -59,7 +98,8 @@ export function fractureMap(){
     data[k]=c
     data[k+1]=Math.round(c*(1.04-.11*a))
     data[k+2]=Math.round(c*(1.09-.28*a))
-    data[k+3]=255
+    // Opaque material. Reuse alpha for the larger rock formation.
+    data[k+3]=Math.round(255*bedrock(i/side,j/side))
   }
   joints=new T.DataTexture(data,side,side)
   joints.wrapS=joints.wrapT=T.MirroredRepeatWrapping
@@ -76,11 +116,11 @@ export function outcrop(){
   const position:number[]=[],uv:number[]=[],tones:number[]=[],faces:number[]=[]
   const rim=[[.43,.08],[.31,.33],[-.17,.41],[-.41,.15],[-.34,-.32],[.24,-.36]]
   for(let row=0;row<3;row++){
-    const gain=[.41,.85,1.2][row]
+    const gain=[.31,.67,1.07][row]
     for(let i=0;i<6;i++){
       const [x,z]=rim[i],scale=[.75,1,.67][row]
       const u=x*scale+.037*row-.05,v=z*scale+.038*row
-      const y=[-.48,.17,.4][row]+(.07*Math.sin(i*4+row)+.14*x)*(row===0?.25:1)
+      const y=[-.48,.13,.35][row]+(.09*Math.sin(i*4+row)+.19*x)*(row===0?.25:1)
       position.push(u,y,v)
       uv.push(u+.37*y,v-.54*y)
       tones.push(gain,gain,gain)

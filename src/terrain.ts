@@ -2,7 +2,7 @@
 import * as T from 'three/webgpu'
 import {ridgeScreen} from './ridge'
 import type {Photo} from './chart-view'
-import {attribute,materialColor,mix,positionLocal,smoothstep,texture,uniform,uv as texcoord,vec3} from 'three/tsl'
+import {attribute,materialColor,mix,positionLocal,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
 import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
@@ -136,13 +136,21 @@ function harbourSurface(p:Grid,material:T.MeshStandardMaterial,datum:ReturnType<
       g.setAttribute('uv1',new T.BufferAttribute(veins,2))
       if(wall&&surface instanceof T.MeshStandardNodeMaterial){
         g.setAttribute('cliffWeight',new T.BufferAttribute(wall,1))
-        const joints=texture(fractureMap(),texcoord(1)).rgb
+        const strata=fractureMap()
+        const joints=texture(strata,texcoord(1)).rgb
+        // A separate oblique projection breaks up the long western wall
+        // into inclined, split faces at a much larger scale than the grit.
+        const east=positionLocal.x.add(15000),south=positionLocal.z.sub(2360)
+        const along=south.add(east.mul(.33)).sub(positionLocal.y.mul(1.07))
+        const up=positionLocal.y.add(east.mul(.28)).sub(south.mul(.13))
+        const plane=vec2(along.div(74),up.div(82)).add(joints.r.sub(.48).mul(.008))
+        const relief=texture(strata,plane).a
         const weight=attribute('cliffWeight','float')
         // The wash leaves a darker, smoother fringe. It moves with the
         // selected waterline even while the camera and clock are paused.
         const dry=smoothstep(.25,1.85,positionLocal.y.sub(datum).add(joints.r.mul(.55)))
         const wet=weight.mul(dry.oneMinus())
-        surface.colorNode=materialColor.rgb.mul(mix(vec3(1),joints.mul(1.47),weight))
+        surface.colorNode=materialColor.rgb.mul(mix(vec3(1),joints.mul(relief.mul(2.65).add(.045)),weight))
           .mul(wet.mul(.48).oneMinus())
         surface.roughnessNode=wet.mul(.58).oneMinus()
       }

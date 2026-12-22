@@ -65,8 +65,24 @@ async function launch(){
     delete lensBearing.dataset.target
   }
   glass.onclick=()=>magnify(!magnified)
+  const landscape=document.querySelector<HTMLButtonElement>('#scenic')!
+  let scenic=false
+  function showLandscape(open:boolean){
+    scenic=open
+    document.body.classList.toggle('scenic',open)
+    landscape.title=open?'Mostrar mandos':'Ver paisaje sin mandos'
+    landscape.setAttribute('aria-label',landscape.title)
+    landscape.querySelector('span')!.textContent=open?'Mandos':'Paisaje'
+  }
+  landscape.onclick=()=>{
+    if(!paused||inspecting)return
+    if(!scenic){releaseHelm();releaseSheet()}
+    showLandscape(!scenic)
+  }
   window.addEventListener('keydown',e=>{
-    if(e.key==='Escape')magnify(false)
+    if(e.key!=='Escape')return
+    if(scenic)showLandscape(false)
+    else magnify(false)
   })
   const place=document.querySelector<HTMLSelectElement>('#place')!
   for(const [i,p] of starts.entries())place.add(new Option(p.name,String(i)))
@@ -162,13 +178,19 @@ async function launch(){
     previous=performance.now()
   })
   window.addEventListener('keydown',e=>{
-    if(e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
+    if(scenic||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer(e.key==='ArrowLeft'?-100:100)
     if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
+  function pauseTools(){
+    landscape.hidden=!paused||inspecting
+    if(landscape.hidden&&scenic)showLandscape(false)
+    get('pause').textContent=paused?'Seguir':'Pausa'
+  }
   function inspection(open:boolean){
     inspecting=open
+    pauseTools()
     document.body.classList.toggle('inspect',open)
     helmView(open,steer)
     get('view').textContent=open?'Ver proa':onboard?'Exterior':'A bordo'
@@ -192,7 +214,7 @@ async function launch(){
     paused=!paused
     if(!paused){clearArrival();stopover=false}
     previous=performance.now()
-    get('pause').textContent=paused?'Seguir':'Pausa'
+    pauseTools()
   }
   function clearArrival(){
     arrived=undefined
@@ -217,7 +239,6 @@ async function launch(){
     magnify(false)
     paused=onboard=false
     inspection(false)
-    get('pause').textContent='Pausa'
     get('view').textContent='A bordo'
     elapsed=0
     previous=performance.now()
@@ -263,7 +284,7 @@ async function launch(){
     rate=32
     elapsed=0
     paused=false
-    get('pause').textContent='Pausa'
+    pauseTools()
     get('wind').value=String(tour.wind.wind)
     get('from').value=String(tour.wind.from)
     document.querySelector('details')!.open=false
@@ -321,7 +342,7 @@ async function launch(){
         }
         paused=true
         lastUi=-500
-        get('pause').textContent='Seguir'
+        pauseTools()
         break
       }
       if(!cruise)mission.update(s,c)

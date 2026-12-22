@@ -90,6 +90,12 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     <div id="chart-tools">
       <button id="chart-toggle" aria-controls="chart-panel" aria-expanded="false">Carta</button>
       <button type="button" id="glass" aria-pressed="false">Prismáticos</button>
+      <button type="button" id="scenic" hidden aria-label="Ver paisaje sin mandos" title="Ver paisaje sin mandos">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+          <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M3 15l5-5 5 5 3-3 5 4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14.5" cy="8" r="1.5"/>
+        </svg><span>Paisaje</span>
+      </button>
     </div>
     <div id="optics">
       <span id="behind-land" role="status" hidden>Tras el relieve</span>

@@ -85,6 +85,14 @@ export function wash(x:number,z:number,time:number,exposure:number){
   return exposure*Math.max(0,Math.min(1,.5+atlantic(x,z,time)/.99))
 }
 
+// A short fan of spray rebounds seaward just after impact. Re-evaluate
+// the crest at the launch instant so that pause and replay need no history.
+export function spray(x:number,z:number,time:number,power:number,phase:number){
+  const crest=wash(x,z,time-.31,power)
+  const jet=Math.max(0,(crest-.4)/.6)
+  return jet*(.64+.24*Math.sin(phase*4.6+time*3)+.12*Math.cos(phase*7-time*4.3))
+}
+
 // Locate the first dry edge of the same outcrop. A second zero after
 // positive ground means open water again. Never move surf to another rock.
 export function washProfile(height:Land,{x,z,west}:Pick<Site,'x'|'z'|'west'>,level:number){
@@ -123,26 +131,31 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
     // the cliff. Preserve the original envelope around every root.
     const d=Math.min(4,r)
     normal.set(height(x-d,z)-height(x+d,z),2*d,height(x,z-d)-height(x,z+d)).normalize()
-    obj.position.set(x,y,z).addScaledVector(normal,-.12*r)
+    obj.position.set(x,y,z).addScaledVector(normal,-.15*r)
     obj.quaternion.setFromUnitVectors(up,normal)
-    obj.rotateY((lake?.4:.72)+.32*Math.sin(x*.16+z*.09))
-    obj.scale.set(r*1.38,r*(.66+.5*tilt),r*(.81+.11*Math.cos(z)))
+    // A long edge follows the inclined joints. Rounded, equally lit
+    // blocks here looked detached from the wall through the binoculars.
+    obj.rotateY((lake?-.39:.43)+.34*Math.sin(x*.16+z*.09))
+    obj.scale.set(r*1.49,r*(.69+.41*tilt),r*(.65+.14*Math.cos(z)))
     obj.updateMatrix()
     mesh.setMatrixAt(i,obj.matrix)
-    mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.53+.49*Math.min(1,y/18)+Math.sin(z)*.09))
+    mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.45+.37*Math.min(1,y/18)+Math.sin(z)*.08))
   })
   mesh.computeBoundingSphere()
   group.add(mesh)
-  const g=new T.BufferGeometry(),w=13
+  const g=new T.BufferGeometry(),w=17
   const pos=new T.Float32BufferAttribute(new Float32Array(coast.length*w*3),3)
   const colors=new T.Float32BufferAttribute(new Float32Array(coast.length*w*4),4)
   const uv=new T.Float32BufferAttribute(new Float32Array(coast.length*w*2),2)
-  const index=new T.Uint16BufferAttribute(new Uint16Array((w-2)*6*coast.length),1)
+  const index=new T.Uint16BufferAttribute(new Uint16Array((w-3)*6*coast.length),1)
   coast.forEach((_,i)=>{
     for(let j=0;j<w;j++){
       const k=i*w+j
-      // A dense crest with an irregular, thinner streak farther out.
-      uv.setXY(k,j<=6?j/6:(j-7)/5,i*.076+(j>6?.32:0))
+      // Three strips share one texture and index buffer. The spray
+      // uses smaller patches than the foam spreading across the sea.
+      if(j<7)uv.setXY(k,j/6,i*.076)
+      else if(j<11)uv.setXY(k,(j-7)/3,i*.31)
+      else uv.setXY(k,(j-11)/5,i*.076+.32)
     }
   })
   g.setIndex(index)
@@ -172,9 +185,10 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
         const prev=coast[i-1]
         if(prev.west!==site.west||Math.hypot(site.x-prev.x,site.z-prev.z)>=18)return
         const ds=offset[i]-offset[i-1]
-        if(Math.hypot(site.x-prev.x+(site.west?ds:0),site.z-prev.z-(site.west?0:ds))>=18)return
+        const gap=Math.hypot(site.x-prev.x+(site.west?ds:0),site.z-prev.z-(site.west?0:ds))
+        if(gap>=18)return
         for(let j=1;j<w;j++){
-          if(j===7)continue
+          if(j===7||j===11||(j>7&&j<11&&gap>=9))continue
           const k=i*w+j
           index.array.set([k-w-1,k-w,k-1,k-1,k-w,k],count)
           count+=6
@@ -194,8 +208,19 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
       const impact=surge**2*(.76+.24*Math.sin(phase*3.7+time*2))
       const width=9+surge*12+3*pulse
       const spread=13+10*Math.sin(phase*.33+time*.42)+5*surge
+      const jet=spray(x,z,time,power[i],phase)
       for(let j=0;j<w;j++){
-        const k=i*w+j,t=j<=6?j/6:(j-7)/5
+        const k=i*w+j
+        if(j>=7&&j<11){
+          const t=(j-7)/3
+          const d=.47-offset[i]+jet*1.6*t*t
+          const u=west?x-d:x,v=west?z:z+d
+          const water=sample(u-cx,v-cz)??level
+          pos.setXYZ(k,u,water+.075+3.15*jet*t,v)
+          colors.setXYZW(k,.92,.97,1,jet*(j===8?1:j===9?.66:0))
+          continue
+        }
+        const t=j<=6?j/6:(j-11)/5
         const d=-offset[i]+(j<2?-reach[i]*impact*(1-j*.54):
           j<=6?width*((j-2)/4)**1.5:width+spread*t)
         const u=west?x-d:x,v=west?z:z+d
@@ -203,8 +228,8 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
         const wave=sample(u-cx,v-cz)??level
         const contact=j<=2?Math.max(wave,height(u,v)):wave
         pos.setXYZ(k,u,.085+rise+contact,v)
-        const opacity=j<=6?(.68+.32*surge)*(1-.27*t):(.25+.2*pulse)*(1-.48*t)
-        colors.setXYZW(k,.84,.96,1,opacity*(.24+.76*power[i]))
+        const opacity=j<=6?(.52+.48*surge)*(1-.14*t):(.34+.28*pulse)*(1-.48*t)
+        colors.setXYZW(k,j<=6?.87:.54,j<=6?.97:.89,1,opacity*(.24+.76*power[i]))
       }
     })
     pos.needsUpdate=colors.needsUpdate=true

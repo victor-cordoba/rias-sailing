@@ -317,3 +317,21 @@ test('Desde el cantil del Lago se oculta Vigo pero queda libre la visual a ponie
     assert.equal(hidden({min:{x:-20500,y:0,z:2500},max:{x:-20050,y:50,z:2550}},0),false)
   }
 })
+
+test('Cantil · las fracturas grandes forman lajas alargadas en la misma textura',()=>{
+  const {width,height,data}=fractureMap().image
+  const tone=(i,j)=>data[4*(j*width+i)+3]/255
+  let sum=0,count=0,across=0,along=0,dark=0
+  // Compare changes at the same texel offset along and across the grain.
+  for(let j=0;j<height-6;j+=2)for(let i=0;i<width-6;i+=2){
+    const a=tone(i,j)
+    if(a<.2)dark++
+    sum+=a
+    count++
+    across+=Math.abs(a-tone(i+6,j))
+    along+=Math.abs(a-tone(i,j+6))
+  }
+  assert.ok(sum/count>.49&&sum/count<.56)
+  assert.ok(dark/count>.03&&dark/count<.1)
+  assert.ok(across>along*1.2)
+})

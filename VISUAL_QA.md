@@ -177,3 +177,11 @@ Abrir **Cantil · Oeste do Lago**, pausar y elegir **Prismáticos → Cantil do 
 En la suite `islas`, comparar `zona-9`, `cantil-lago` y `cantil-alta` en tableta 1194 × 834 (desarrollo), móvil apaisado 874 × 402 y escritorio 1440 × 900 (dist). Las dos últimas vistas requieren la ortofoto 1-4 aplicada y la referencia 19 dibujada, primero a 0 y luego a +1,2 m de nivel simulado. Comprobar el borde húmedo y la espuma en cada captura. El ojo del patrón también sube con el agua. No atribuir la diferencia completa de píxeles a la inundación.
 
 [Primera comparación de lonja y cantil](docs/revisiones/0.7.3/README.md). En la revisión posterior, comprobar la ausencia de líneas cruzadas periódicas a 074° y la transición a la pared del faro a 058°. En la vista del cantil, el contador de triángulos y llamadas se registra al final de cada render. El ensayo de Chrome comprueba valores positivos sin imponer una tasa de fotogramas.
+
+### Oclusión y rompiente atlántica
+
+En `travesia`, [voyage.mjs](scripts/voyage.mjs) renderiza dos veces la misma vista en WebGL 2 a 960 × 540 y compara los canales RGB en memoria, antes de comprimir. Apunta desde Cantil al propio cantil a 0 y +1,2 m y al dique a 0 m. Repite el dique desde Lago dos Nenos. El contraste del canal rojo debe superar 50 en cada vista y la reducción de triángulos es obligatoria en las dos de Cantil do Lago. Las capturas de las tres pantallas se revisan aparte.
+
+Comparar con las [miniaturas anteriores](docs/revisiones/0.7.3/README.md). Revisar continuidad entre lajas y textura a 074°, cambios de escala a 058° y la espuma desde el exterior en `mar-paseo-cantiles`. El agua pulverizada solo aparece tras las crestas suficientemente expuestas. Las capturas de una pausa pueden mostrar fases distintas del mar entre ejecuciones.
+
+En `paisaje-vigo` y `paisaje-cantil` verificar que la vista limpia mantiene el crédito cartográfico y el botón **Mandos**. En vertical y apaisado, salir con un toque. En escritorio, usar Escape y comprobar que los prismáticos conservan la referencia. La tecla de trimado no debe modificar la escota mientras los mandos estén ocultos. Probar el arrastre para soltar una referencia por separado.

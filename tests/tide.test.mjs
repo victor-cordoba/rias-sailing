@@ -45,7 +45,7 @@ test('El borde busca la primera duna y acota el recorrido de perfiles planos',()
   assert.equal(inland(()=>.1,0,0,0,-1,1,22),22)
 })
 
-import {breakers,lagoonSites,wash,washProfile} from '../src/breakers.ts'
+import {breakers,lagoonSites,wash,washProfile,spray} from '../src/breakers.ts'
 import {atlantic} from '../src/swell.ts'
 import {Scene} from 'three/webgpu'
 import {makeWake} from '../src/wake.ts'
@@ -114,6 +114,23 @@ test('La cresta de poniente gobierna la flotación y el pulso de las rompientes'
   assert.ok(max-min>.65)
 })
 
+test('La salpicadura atlántica responde a la cresta previa y se apaga a cubierto',()=>{
+  const {x,z,phase}=lagoonSites(height).coast.find(p=>p.z===2368)
+  let active=0,quiet=0
+  for(let i=0;i<400;i++){
+    const time=i/10
+    const jet=spray(x,z,time,1,phase)
+    assert.ok(jet>=0&&jet<=1)
+    assert.equal(spray(x,z,time,.35,phase),0)
+    if(wash(x,z,time-.31,1)<=.4){
+      assert.equal(jet,0)
+      quiet++
+    }
+    if(jet>.35)active++
+  }
+  assert.ok(quiet>80&&active>20)
+})
+
 test('Cantil · la espuma remonta la roca, sigue la marea y vuelve al mismo instante',()=>{
   const scene=new Scene(),tide=manualTide(height)
   const draw=breakers(scene,height,tide.exposure)
@@ -150,6 +167,12 @@ test('Cantil · la espuma remonta la roca, sigue la marea y vuelve al mismo inst
   const initial=vertices.array.slice()
   const size=foam.geometry.drawRange.count
   const indices=foam.geometry.index.array.slice(0,size)
+  const colours=foam.geometry.attributes.color.array.slice()
+  for(let k=0;k<size;k+=3){
+    const strip=v=>v%stride<7?0:v%stride<11?1:2
+    assert.equal(strip(indices[k]),strip(indices[k+1]))
+    assert.equal(strip(indices[k]),strip(indices[k+2]))
+  }
   assert.ok(size>0)
   render(.4)
   render(.8)
@@ -157,6 +180,7 @@ test('Cantil · la espuma remonta la roca, sigue la marea y vuelve al mismo inst
   assert.ok(foam.geometry.drawRange.count<size)
   render(0)
   assert.deepEqual(vertices.array,initial)
+  assert.deepEqual(foam.geometry.attributes.color.array,colours)
   assert.equal(foam.geometry.drawRange.count,size)
   assert.deepEqual(foam.geometry.index.array.slice(0,size),indices)
 })
