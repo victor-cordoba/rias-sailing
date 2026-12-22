@@ -7,6 +7,18 @@ export function canal(d:number){
   const x=22*Math.sin((d-990)*.004)+10*Math.sin((d-1300)*.007)
   return {x:x*t,half:80-54*t}
 }
+// The embankment is built in 16 m sections. Check both ends of the
+// underlying curve, including the distance to the chase camera. A boat
+// against a quay must never leave the eye inside a corner building.
+export function safeX(x:number,distance:number,clearance:number){
+  const a=canal(distance-8),b=canal(distance+8),middle=canal(distance)
+  const left=Math.max(a.x-a.half,b.x-b.half,middle.x-middle.half)
+  const right=Math.min(a.x+a.half,b.x+b.half,middle.x+middle.half)
+  return clamp(x,left+clearance,right-clearance)
+}
+export function followX(x:number,distance:number,arm:number){
+  return safeX(x,distance-arm,3.35)
+}
 export const gateX=(i:number)=>canal(i*600).x+12*Math.sin(i*2)
 export const patrols=[1050,1630,2260,2800,3350,3910]
 export const flight=.55
@@ -18,7 +30,7 @@ export function patrolX(index:number,d:number){
 // is shared by the 3D model, the tactical display and the launch point.
 export function cutter(index:number,d:number){
   const origin=patrols[index]-310
-  const distance=origin+39+clamp((origin-d)*.19,-86,128)
+  const distance=origin+87+clamp((origin-d)*.19,-86,128)
   const x=patrolX(index,distance)
   return {distance,x,yaw:Math.PI-Math.atan2(patrolX(index,distance-2)-x,2)}
 }
@@ -35,7 +47,7 @@ export const race=(jet=false)=>({
   patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
 })
 export type Run=ReturnType<typeof race>
-export const delivered=(s:Run)=>s.hull>0&&s.distance>=goal&&Math.abs(s.x-pierX)<=11&&s.cargo>=delivery
+export const delivered=(s:Run)=>s.time<=90&&s.hull>0&&s.distance>=goal&&Math.abs(s.x-pierX)<=11&&s.cargo>=delivery
 export const points=(s:Run)=>delivered(s)?Math.max(0,Math.round(11000-s.time*100+s.cargo*1000+s.loaded*275-s.hits*350)):0
 function signal(s:Run,message:string){
   s.flash=.95
@@ -60,6 +72,9 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
     if(s.delay<=0){s.phase='run';s.speed=s.jet?43:39}
     return
   }
+  // Stop exactly on the deadline. A slow frame that straddles 90 s
+  // cannot give the last few metres to a boat that arrived too late.
+  dt=Math.min(dt,Math.max(0,90-s.time))
   s.time+=dt
   const before=s.speed
   for(const id of ['shock','flash','spill','stun','bump','burst','rattle'] as const)s[id]=Math.max(0,s[id]-dt)
@@ -73,9 +88,9 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   s.x+=(s.steer*(left<60?26:s.jet?78:64)*(.68+.0032*s.hull)+s.kick)*dt
   s.kick*=Math.exp(-dt*4)
   s.distance=Math.min(goal,s.distance+s.speed*dt)
-  const {x,half}=canal(s.distance)
-  if(Math.abs(s.x-x)>half-3){
-    s.x=clamp(s.x,x-half+3,x+half-3)
+  const allowed=safeX(s.x,s.distance,s.jet?1.85:3.53)
+  if(s.x!==allowed){
+    s.x=allowed
     if(!s.bump){
       s.speed*=.56;s.bump=.7
       signal(s,'¡Coidado co peirao!')

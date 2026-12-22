@@ -188,3 +188,58 @@ export function deckCrane(parent:T.Group){
   work.box(9.69,12.34,8,.11,1.32,2.5,glass)
   work.finish()
 }
+
+// Two original arcade silhouettes. The cabin, roof and aerials share
+// one static draw. Only the signals, turret and bow wash move independently.
+export function patrolCraft(parent:T.Group,green:boolean){
+  const mesh=batch(parent,.15,.38)
+  const stripe=green?0x168765:0x204b97,belt=green?rubber:night
+  const stations=[[-6.65,.021,2.3],[-6.21,.83,2.19],[-5.44,1.39,1.91],
+    [-4.38,1.83,1.72],[-2.5,2.04,1.53],[-.43,2.11,1.46],[2.5,2.08,1.34],
+    [5.25,1.9,1.26],[5.43,1.84,1.25],[5.46,.023,.87]]
+  mesh.loft(stations.map(([z,w,y]):Point[]=>[
+    [-w*.96,y,z],[0,y+.07,z],[w*.96,y,z],[w,y-.31,z],
+    [w*.86,.03,z+.09],[w*.62,-.32,z+.19],[0,-.86,z+.32],
+    [-w*.62,-.32,z+.19],[-w*.86,.03,z+.09],[-w,y-.31,z]
+  ]),white)
+  for(const side of [-1,1]){
+    for(let i=1;i<stations.length-1;i++){
+      const [z,w,y]=stations[i-1],[v,b,h]=stations[i]
+      const edge=(k:number,d:number,r:number,c:number)=>
+        mesh.rod([side*w*k,y-d,z],[side*b*k,h-d,v],r,c)
+      edge(.99,.38,.129,belt)
+      edge(.955,.71,.126,stripe)
+      edge(.932,-.55,.03,steel)
+      mesh.rod([side*b*.932,h,v],[side*b*.932,h+.55,v],.035,steel)
+    }
+    mesh.box(1.57*side,2.16,.86,.096,1.02,5.22,stripe)
+    mesh.box(1.34*side,2.88,.78,.095,.92,3.87,glass)
+    for(let j=0;j<4;j++)mesh.box(1.39*side,2.89,-.94+1.14*j,.09,1,.089,white)
+    mesh.rod([1.25*side,3.53,1.39],[1.08*side,5.52,2.14],.046,steel)
+    mesh.rod([.89*side,5.19,1.93],[.89*side,6.43,2.24],.023,night)
+    if(green){
+      mesh.rod([side*1.51,2.46,2.41],[side*1.55,1.32,3.32],.11,orange)
+      mesh.rod([side*1.51,2.46,2.08],[side*1.55,1.32,2.99],.11,orange)
+    }else{
+      mesh.box(side*1.34,1.98,-2.18,.15,.83,1.18,glass)
+      mesh.box(side*1.91,1.39,3.44,.51,1.07,1.47,rubber)
+    }
+  }
+  mesh.box(0,1.99,.6,3.02,1.26,green?4.65:5.51,white)
+  mesh.box(0,2.91,1.01,2.67,1.04,3.89,glass)
+  mesh.box(0,3.49,.73,3.21,.18,4.51,white)
+  mesh.box(0,3.62,.72,3.13,.084,4.41,stripe)
+  for(let j=-2;j<=2;j++)mesh.rod([j*.677,2.48,-1.96],[j*.63,3.49,-1.09],.056,steel)
+  mesh.loft([[-1.98,2.42,1.35],[-1.075,3.46,1.29]].map(([z,y,x]):Point[]=>
+    [[-x,y,z],[x,y,z],[x,y-.11,z],[-x,y-.11,z]]),glass)
+  mesh.box(0,5.38,2.04,2.36,.154,.32,white)
+  mesh.disc(0,5.43,2.04,.41,.23,white)
+  for(let i=0;i<(green?2:3);i++){
+    const x=(i-(green?.5:1))*.87
+    mesh.box(x,1.09,5.71,.73,1.29,.96,belt)
+    mesh.box(x,1.23,5.71,.76,.14,.99,stripe)
+    mesh.box(x,.19,5.84,.32,.86,.49,steel)
+  }
+  mesh.disc(0,1.61,-3.02,.48,.39,white)
+  mesh.finish()
+}

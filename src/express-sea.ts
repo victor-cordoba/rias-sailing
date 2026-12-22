@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {noise} from './noise.ts'
 import {canal,type Run} from './express.ts'
 
 // Concentrate the mesh on the hull and the two banks. Keep the phase in
@@ -116,5 +117,50 @@ export function spray(scene:T.Scene){
     beads.geometry.dispose()
     beads.material.dispose()
     beads.dispose()
+  }}
+}
+
+// Translucent damage plume. It trails the affected engine on the side of
+// the picture instead of growing into opaque balls between hull and camera.
+export function exhaust(scene:T.Scene){
+  const n=64,rgba=new Uint8Array(n*n*4)
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const k=(x+y*n)*4,u=(x+.5)/n,v=(y+.5)/n
+    const edge=Math.min(1,Math.hypot(u-.5,v-.5)*2)
+    const grain=.61*noise(u*7,v*7)+.39*noise(u*18,v*18)
+    rgba[k]=rgba[k+1]=rgba[k+2]=255
+    rgba[k+3]=Math.round(158*(1-edge*edge)**2*(.27+grain))
+  }
+  const map=new T.DataTexture(rgba,n,n)
+  map.magFilter=T.LinearFilter;map.needsUpdate=true
+  const plume=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
+    map,color:0x3b4052,side:T.DoubleSide,transparent:true,opacity:.78,depthWrite:false
+  }),12)
+  plume.frustumCulled=false
+  scene.add(plume)
+  const pose=new T.Object3D(),colour=new T.Color()
+  function draw(s:Run){
+    plume.visible=s.hull<=64
+    if(!plume.visible)return
+    const scale=s.jet?.52:1,salvo=s.hull<=38
+    const t=s.time+s.finish
+    for(let i=0;i<plume.count;i++){
+      const u=(t*1.13+i/plume.count)%1
+      pose.position.set(s.x+scale*(1.45+u*2.19+.37*Math.sin(8*u+i)),
+        s.jump+scale*(1.1+3.7*u),-s.distance+scale*(5.32+5.13*u))
+      pose.rotation.z=1.34*u+i*2.39
+      const size=scale*(.55+u*3.31)
+      pose.scale.set(size,size,1)
+      pose.updateMatrix()
+      plume.setMatrixAt(i,pose.matrix)
+      plume.setColorAt(i,colour.setScalar(.77+u*.81))
+    }
+    plume.material.opacity=salvo?.8:.55
+    plume.instanceMatrix.needsUpdate=true
+    plume.instanceColor!.needsUpdate=true
+  }
+  return {draw,dispose(){
+    scene.remove(plume)
+    plume.geometry.dispose();plume.material.dispose();plume.dispose();map.dispose()
   }}
 }

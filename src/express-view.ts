@@ -1,8 +1,9 @@
 import * as T from 'three/webgpu'
-import {nightSea,nightWater,spray} from './express-sea.ts'
-import {expressCraft,landingParty,deckCrane} from './express-craft.ts'
+import {nightSea,nightWater,spray,exhaust} from './express-sea.ts'
+import {expressCraft,landingParty,deckCrane,patrolCraft} from './express-craft.ts'
+import {landingBeach} from './express-beach.ts'
 import {town} from './express-town'
-import {delivered,gates,gateX,goal,pierX,patrols,cutter,flight,type Run} from './express.ts'
+import {followX,delivered,gates,gateX,goal,pierX,patrols,cutter,flight,type Run} from './express.ts'
 
 // Completely separate scene and camera. Reuse the existing WebGPU/WebGL2 device.
 export function expressView(renderer:T.WebGPURenderer){
@@ -36,19 +37,7 @@ export function expressView(renderer:T.WebGPURenderer){
   }
   const ship=new T.Group(),cars=new T.Group()
   sea.add(ship,cars)
-  part(sea,0xf8ce89,0,-6,-4320,540,19,290,ball)
-  for(let i=-4;i<=4;i++){
-    part(sea,i%2?0x38876e:0x206457,i*57,0,-4390,162,108+62*Math.cos(i*2),138,ball)
-    const x=i*23
-    const top=10+3*Math.sin(37*i),lean=.17*Math.cos(26*i)
-    part(sea,0x675443,x,top/2,-4250,.54,top,.57).rotation.z=lean
-    for(let j=0;j<8;j++){
-      const angle=j*.785+i*2.34,len=2.55+.72*Math.cos(18*i+j)
-      const palm=part(sea,j%2?0x508455:0x2f604f,x-top*.5*Math.sin(lean)+len*Math.cos(angle),
-        top-.33,-4250-len*Math.sin(angle),len*2.6,.56,1.2,ball)
-      palm.rotation.set(0,angle,-.19+.125*Math.sin(j),'YXZ')
-    }
-  }
+  const beach=landingBeach(sea)
   // A fixed target, independent of the player's horizontal movement.
   const mark=new T.Group()
   cars.add(mark)
@@ -173,33 +162,24 @@ export function expressView(renderer:T.WebGPURenderer){
   const boats=[0,1].map(i=>{
     const p=new T.Group()
     sea.add(p)
-    const trim=i?0x23836d:0x1845a1
-    part(p,ink,0,.38,0,4.1,1.95,13,ball)
-    part(p,ice,0,1,0,4.2,1.85,13,ball)
-    part(p,trim,0,1,0,4.35,.93,13.1,ball)
-    part(p,ice,0,2,1,2.9,2,4)
-    part(p,ink,0,2.76,1,2.94,.73,4.15)
-    part(p,trim,0,3.2,1,3.15,.24,4.33)
-    part(p,ink,0,4,1,.15,2.3,.15)
-    part(p,ink,0,2,-2,.75,.7,.91)
-    part(p,ink,0,2.37,-3,.23,.23,2.4)
-    const beacon=part(p,blue,0,3.62,1,1.3,.51,.71)
-    const deck=part(p,amber,0,1.6,-4.9,.64,.36,.38)
+    patrolCraft(p,!!i)
+    const mount=new T.Group()
+    mount.position.set(0,2.04,-3.02);p.add(mount)
+    part(mount,ink,0,.12,0,.81,.49,.76)
+    part(mount,ink,0,.21,-.89,.167,.168,1.69)
+    const deck=part(mount,amber,0,.21,-2.11,.58,.57,1,ball)
+    const beacon=part(p,blue,0,3.83,-.64,1.3,.35,.51)
+    const strobe=part(p,blue,0,3.91,-.64,.86,.89,.65,ball)
     for(const k of [-1,1]){
-      part(p,trim,k*1.475,2.43,.45,.079,.91,.25)
-      part(p,trim,k*1.475,2.43,1.97,.079,.91,.25)
-      part(p,ice,k*1.52,1.72,-2.78,.08,.08,3.61)
-      part(p,ice,k*1.52,1.42,-3.6,.08,.62,.08)
-      part(p,blue,k*1.2,3.46,1,.42,.33,.67)
+      part(p,blue,k*1.31,3.81,1,.42,.33,.67)
+      part(p,ice,k*1.32,2.19,-1.92,.19,.29,.21,ball)
       part(p,0x89dfea,k*1.42,.07,7,1,.19,7,ball).rotation.y=k*.16
     }
-    part(p,ice,0,4.9,.94,1.7,.21,.4)
-    const strobe=part(p,blue,0,3.65,1,1,1,1,ball)
-    return {p,beacon,deck,strobe}
+    return {p,beacon,deck,strobe,mount}
   })
   const tracers=Array.from({length:3},()=>part(sea,amber,0,0,0,.14,.14,1.8,ball))
   const burst=Array.from({length:16},()=>part(sea,ice,0,0,0,1,1,1,ball))
-  const smoke=Array.from({length:8},()=>part(sea,0x40465b,0,0,0,1,1,1,ball))
+  const plume=exhaust(sea)
   for(const color of [blue,flare,amber,cyan])lamp(color)
   const gun=new T.PointLight(0xff7c32,0,24)
   const fill=new T.PointLight(0xffc184,44,24)
@@ -237,12 +217,14 @@ export function expressView(renderer:T.WebGPURenderer){
     mates.forEach((m,i)=>m.rotation.z=.12*Math.sin(i+u*4))
     reception.forEach((m,i)=>m.position.y=.05+Math.abs(Math.sin(f*5+i))*.41)
     const active=s.lock!==null&&s.phase==='run'
-    boats.forEach(({p,beacon,deck,strobe},i)=>{
+    boats.forEach(({p,beacon,deck,strobe,mount},i)=>{
       const index=patrols.findIndex((d,j)=>j%2===i&&d-s.distance>205&&d-s.distance<1120)
       p.visible=s.phase==='run'&&index>=0
       if(!p.visible)return
       const boat=cutter(index,s.distance)
-      p.position.set(boat.x,.21*Math.sin(t*4+i),-boat.distance)
+      p.position.set(boat.x,nightWater(boat.x,-boat.distance,t+u),-boat.distance)
+      const aim=active&&s.patrol===index
+      mount.rotation.y=Math.atan2(boat.x-(aim?s.aimX:x),(aim?s.aimD:s.distance)-boat.distance)-boat.yaw
       p.rotation.set(.04,boat.yaw,.05*Math.sin(t*3))
       beacon.visible=(t*7%1)<.64
       strobe.visible=!beacon.visible
@@ -269,13 +251,7 @@ export function expressView(renderer:T.WebGPURenderer){
       p.scale.set(.34,1.5,.35).multiplyScalar(1-q)
       if(s.hit&&q<.48){gun.position.set(x,3,z+2);gun.intensity=390*(1-q)}
     })
-    smoke.forEach((m,i)=>{
-      m.visible=s.hull<=64
-      if(!m.visible)return
-      const q=(i/8+t*.72)%1
-      m.position.set(x+b+q*.4,s.jump+1+4*q,z+4*b+6*q)
-      m.scale.setScalar(.37+1.12*q)
-    })
+    plume.draw(s)
     const clock=t+u+s.finish
     water.draw(s,clock)
     ship.position.set(x,s.jump+.64*nightWater(x,z,clock),z)
@@ -286,7 +262,8 @@ export function expressView(renderer:T.WebGPURenderer){
     shock.visible=s.shock>0
     shock.scale.setScalar(1+(1-s.shock/.6)*10)
     mark.visible=s.phase!=='finish'
-    cars.position.set(pierX,1,-4219)
+    cars.position.set(pierX,1,-goal-19)
+    beach.draw(s.distance,clock)
     cargo.forEach((c,i)=>{
       const k=i%2?1:-1,r=Math.max(0,Math.min(1,((delivered(s)?f:0)-i*.27)*.84))
       const flying=i===s.cargo&&s.spill>0
@@ -321,7 +298,7 @@ export function expressView(renderer:T.WebGPURenderer){
         cam.lookAt(-4*(1-blend),5.11-4*blend,-4*b*blend)
       }
     }else if(s.phase==='run'){
-      cam.position.x+=Math.sin(t*69)*s.rattle*.57
+      cam.position.x=followX(x+Math.sin(t*69)*s.rattle*.57,s.distance,d)
       cam.position.y+=Math.cos(t*97)*s.rattle*.38+Math.sin(s.landing*21)*s.landing*.58
       cam.lookAt(x+steer*2.6,s.jump*.63+1.38*b,z-6*b)
     }else if(s.phase==='finish'&&s.distance>=goal){
@@ -333,7 +310,7 @@ export function expressView(renderer:T.WebGPURenderer){
   function dispose(){
     for(const geo of [ball,box,shock.geometry])geo.dispose()
     for(const mat of paint.values())mat.dispose()
-    for(const hull of [...hulls,cars,freighter])for(const mesh of hull.children){
+    for(const hull of [...hulls,cars,freighter,...boats.map(o=>o.p)])for(const mesh of hull.children){
       if(mesh instanceof T.Mesh&&mesh.material instanceof T.MeshStandardMaterial){
         mesh.geometry.dispose()
         mesh.material.dispose()
@@ -342,8 +319,8 @@ export function expressView(renderer:T.WebGPURenderer){
     moon.material.dispose()
     stars.dispose()
     points.material.dispose()
-    clearTown()
-    water.dispose();wake.dispose()
+    clearTown();beach.dispose()
+    water.dispose();wake.dispose();plume.dispose()
   }
   return {draw,dispose}
 }

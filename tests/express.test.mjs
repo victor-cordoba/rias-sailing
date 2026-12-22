@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight} from '../src/express.ts'
+import {race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight,followX,safeX} from '../src/express.ts'
 
 import * as T from 'three/webgpu'
-import {expressCraft,landingParty,deckCrane} from '../src/express-craft.ts'
-import {nightWater} from '../src/express-sea.ts'
+import {expressCraft,landingParty,deckCrane,patrolCraft} from '../src/express-craft.ts'
+import {inletFloor,landingBeach} from '../src/express-beach.ts'
+import {nightWater,exhaust} from '../src/express-sea.ts'
 
 test('La clave requiere pausa y caduca al interrumpirla',()=>{
   const hit=sequence()
@@ -102,7 +103,7 @@ test('Sin el tercer fardo la playa no da puntos y agotar el tiempo no permite co
 })
 
 test('Cascos distintos en dos lotes por vehículo y geometría válida de carga y entrega',()=>{
-  for(const make of [g=>expressCraft(g,false),g=>expressCraft(g,true),landingParty,deckCrane]){
+  for(const make of [g=>expressCraft(g,false),g=>expressCraft(g,true),g=>patrolCraft(g,false),g=>patrolCraft(g,true),landingParty,deckCrane]){
     const g=new T.Group()
     make(g)
     assert.ok(g.children.length>=1&&g.children.length<=2)
@@ -116,4 +117,56 @@ test('Cascos distintos en dos lotes por vehículo y geometría válida de carga 
     }
   }
   for(let z=0;z<goal;z+=7)assert.ok(Math.abs(nightWater(11,-z,15))<=.27)
+})
+
+
+test('La cámara sigue dentro de la calle de agua al rozar los dos muelles',()=>{
+  for(const arm of [7.28,10.4,14,19.5,22.3])for(const side of [-1,1]){
+    for(let d=960;d<3800;d+=1.3){
+      const hull=safeX(110*side,d,arm<12?1.85:3.53)
+      const eye=followX(hull,d,arm)
+      for(const offset of [0,arm*.25,arm*.5,arm*.75,arm]){
+        const near=992+16*Math.round((d-offset-992)/16)
+        const block=canal(near)
+        const x=hull+(eye-hull)*offset/arm
+        assert.ok(Math.abs(x-block.x)<block.half-1,'La línea de visión corta el paseo en '+d)
+      }
+    }
+  }
+})
+
+test('La meta en la arena y el humo de avería se pueden montar y liberar en cada carrera',()=>{
+  const scene=new T.Scene()
+  for(let i=0;i<2;i++){
+    const coast=landingBeach(scene),smoke=exhaust(scene)
+    const haze=scene.children.at(-1)
+    const s=race()
+    coast.draw(0,0)
+    smoke.draw(s)
+    assert.equal(scene.children[0].visible,false)
+    assert.equal(haze.visible,false)
+    s.hull=34;s.distance=goal
+    coast.draw(s.distance,73)
+    smoke.draw(s)
+    assert.ok(scene.children[0].visible&&haze.visible)
+    assert.equal(haze.material.depthWrite,false)
+    assert.ok(haze.material.transparent)
+    assert.ok(haze.instanceMatrix.array.every(Number.isFinite))
+    for(const sign of [-1,1]){
+      for(const d of [17.44,20.56])assert.equal(inletFloor(sign*4,d),1)
+      assert.ok(inletFloor(sign*11,0)<0)
+    }
+    coast.dispose()
+    smoke.dispose()
+    assert.equal(scene.children.length,0)
+  }
+})
+
+test('Un fotograma largo no concede metros después de los 90 segundos',()=>{
+  const s={...race(),phase:'run',distance:goal-12,x:pierX,cargo:6,speed:285,time:89.999,gate:7,patrol:6}
+  advance(s,.1,0,true)
+  assert.equal(s.time,90)
+  assert.equal(s.phase,'finish')
+  assert.ok(s.distance<goal)
+  assert.equal(delivered(s),false)
 })
