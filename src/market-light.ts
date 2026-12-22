@@ -46,6 +46,9 @@ export function marketLight(material:T.MeshStandardNodeMaterial){
       }
       const quay=face(landing.edge,landing.half,landing.top)
       const hall=face(front,shed.half,shed.eaves)
+      // A ray can miss the front of the quay round either corner. The
+      // building does not extend below the apron on those oblique views.
+      const facadeMask=hall.mask.mul(smoothstep(landing.top,landing.top+.18,hall.h))
       const pillar=hall.side.div(shed.pitch).add(.5).fract().sub(.5).abs()
       const opening=smoothstep(.32,.43,pillar).oneMinus()
         .mul(smoothstep(9.2,9.5,hall.h).oneMinus().max(smoothstep(9.5,10,hall.h)))
@@ -53,7 +56,7 @@ export function marketLight(material:T.MeshStandardNodeMaterial){
       const reflection=mix(facade,vec3(.054,.066,.061),quay.mask)
       const fresnel=normalView.dot(positionViewDirection).abs().oneMinus().pow(5).mul(.98).add(.02)
       const visible=smoothstep(.06,.2,toward).mul(smoothstep(-.02,.003,ray.y))
-      const amount=visible.mul(zone).mul(fresnel).mul(quay.mask.max(hall.mask)).mul(.79)
+      const amount=visible.mul(zone).mul(fresnel).mul(quay.mask.max(facadeMask)).mul(.79)
       rgb.assign(mix(rgb,reflection,amount))
     })
     return vec4(rgb,output.a)
