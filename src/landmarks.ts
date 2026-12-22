@@ -1,3 +1,4 @@
+import {coruxoMark} from './coruxo-site.ts'
 import {vaoMark} from './vao-site.ts'
 import {span,tower} from './toralla-site.ts'
 import {samilMark} from './samil-site.ts'
@@ -67,7 +68,8 @@ export const landmarks=[
   {name:'Praia de Samil',...samilMark},
   {name:'Torre de Toralla',...tower},
   {name:'Ponte de Toralla',x:span.x,z:span.z,y:5.4},
-  {name:'Praia do Vao',...vaoMark}
+  {name:'Praia do Vao',...vaoMark},
+  {name:'Praia da Fontaíña',...coruxoMark}
 ]
 export type Landmark=typeof landmarks[number]
 

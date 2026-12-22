@@ -185,9 +185,9 @@ La malla de 8 m y la ortofoto opcional de la tesela 4-4 tienen [un generador fue
 
 Las dos salidas apuntan a la misma isla. Mantener un único rótulo en la carta y la tarjeta, sin mover los puntos de salida ni cambiar el nombre de la marca. El eje y las dos rampas usan [la misma geometría](src/toralla-site.ts) para el barco y la carta. No deducir el gálibo de una altura dibujada. Comprobar [los bordes y el cierre](tests/toralla.test.mjs) antes de cargar el detalle y al volver desde Samil. Repetir los [tres encuadres](docs/revisiones/toralla/).
 
-## O Vao y Samil
+## O Vao, A Fontaíña y Samil
 
-Los [perfiles](src/beach-profile.ts) expresan las distancias a lo largo de la playa y hacia tierra. En O Vao se miden en X y Z, en Samil en Z y X. Comprobar ambas orientaciones al cambiar la espuma, el banco, la deriva, el remolque o el rayado de la carta. Usar [las pruebas del Vao](tests/vao.test.mjs) y las de Samil. Validar la superficie de los triángulos además del contorno. Mantener los tres recortes de la tesela 4-4 independientes de la imagen de color.
+Los [perfiles](src/beach-profile.ts) expresan las distancias a lo largo de la playa y hacia tierra. En O Vao y A Fontaíña se miden en X y Z, en Samil en Z y X. Comprobar ambas orientaciones al cambiar la espuma, el banco, la deriva, el remolque o el rayado de la carta. Usar [las pruebas del Vao](tests/vao.test.mjs) y las de Samil. Validar la superficie de los triángulos además del contorno. Mantener los tres recortes de la tesela 4-4 independientes de la imagen de color. El sector de O Vao incluye las dos puntas de A Fontaíña. Conservar el contacto y la espuma sobre la misma malla. Validar [el sector](tests/coruxo.test.mjs) y repetir la [vista desde Toralla](docs/revisiones/coruxo/) tras cambios en 4-4 o 4-5. Los colores de la ensenada proceden de la foto de 10 m y no intervienen en el cálculo del fondo.
 
 ### Cuarta embarcación en pruebas
 

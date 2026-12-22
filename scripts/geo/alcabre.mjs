@@ -158,6 +158,49 @@ export function cover(photo,codec){
   ].join('\n')
 }
 
+// Quantise roof, canopy and shallow-water colour cues from the full
+// PNOA before the neutral marine mask is applied to the display JPEG.
+// Neither the water tint nor the roof classes are measurements of depth
+// or height. A cell is never used to change a navigable boundary.
+export function coruxo({photo,height}){
+  function rows(x0,z0,w,h,step,water){
+    const lines=[]
+    for(let j=0;j<h;j++){
+      let line=''
+      for(let i=0;i<w;i++){
+        const x=x0+i*step,z=z0+j*step
+        const [e,n]=toETRS89(x,z)
+        const y=height(e,n)
+        if(water){
+          // Green and blue separation on the eastern side of Toralla.
+          const r=photo(e,n,0),g=photo(e,n,1),b=photo(e,n,2)
+          const v=Math.min(1,(g-77)/95,(g-r-9)/52,(g-b+41)/34)
+          line+=Math.max(0,Math.round(15*v)).toString(16)
+          continue
+        }
+        let roof=false,green=0,dark=0
+        if(y>1.9)for(const a of [-5,5])for(const d of [-5,5]){
+          const r=photo(e+a,n+d,0),g=photo(e+a,n+d,1),b=photo(e+a,n+d,2)
+          if(r>135&&r>g&&r>b+7&&b>73)roof=true
+          if(r<123&&g>r+6&&g>b+3)green++
+          if(g<89&&r<84&&b<99)dark++
+        }
+        line+=roof?'r':green>=3||dark>=3?'T':green+dark>=2?'t':'.'
+      }
+      lines.push("  '"+line+"'")
+    }
+    return lines.join(',\n')
+  }
+  return [
+    '// Generated from the original 10 m PNOA by scripts/geo/alcabre.mjs.',
+    '// Coarse colour hints only. Keep out of collision and depth data.',
+    'export const plots={west:-5600,north:4592,step:16,rows:[',
+    rows(-5600,4592,141,168,16,false),']}',
+    'export const lagoon={west:-6144,north:4240,step:10,rows:[',
+    rows(-6144,4240,168,114,10,true),']}',''
+  ].join('\n')
+}
+
 export function bake(read,codec){
   function checked(path){
     const bytes=read(path)
@@ -171,19 +214,22 @@ export function bake(read,codec){
   }
   const near=layer('vigo-cangas-rande'),far=layer('ria')
   return {grid:grid8(near.height),photo:tile(near,far,codec,-5632,1536,4),
-    island:grid8(far.height,toralla),west:tile(null,far,codec,-9728,1536,8)}
+    island:grid8(far.height,toralla),west:tile(null,far,codec,-9728,1536,8),
+    south:tile(null,far,codec,-5632,5632,8),index:coruxo(far)}
 }
 
 if(import.meta.main){
   const [root,out,jpegModule]=process.argv.slice(2)
   if(!root||!out||!jpegModule)throw Error('Uso: alcabre.mjs Ria-de-Vigo destino ruta-a-jpeg-js')
   const codec=createRequire(import.meta.url)(resolve(jpegModule))
-  const {grid,photo,island,west}=bake(path=>readFileSync(join(root,path)),codec)
+  const {grid,photo,island,west,south,index}=bake(path=>readFileSync(join(root,path)),codec)
   mkdirSync(out,{recursive:true})
   writeFileSync(join(out,'alcabre.b64'),gzipSync(grid,{level:9}).toString('base64')+'\n')
   writeFileSync(join(out,'4-4.jpg'),photo)
   writeFileSync(join(out,'alcabre-cover.ts'),cover(photo,codec))
   writeFileSync(join(out,'toralla.b64'),gzipSync(island,{level:9}).toString('base64')+'\n')
   writeFileSync(join(out,'3-4.jpg'),west)
-  for(const bytes of [grid,photo,island,west])console.log(createHash('sha256').update(bytes).digest('hex'),bytes.length)
+  writeFileSync(join(out,'4-5.jpg'),south)
+  writeFileSync(join(out,'coruxo-index.ts'),index)
+  for(const bytes of [grid,photo,island,west,south])console.log(createHash('sha256').update(bytes).digest('hex'),bytes.length)
 }

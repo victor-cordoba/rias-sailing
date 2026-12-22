@@ -21,7 +21,7 @@ import {geographicPoint} from './terrain'
 import {starts,type Obstacle} from './navigation'
 import {chartBank,bankVisible,keelDraft,shallow} from './samil-bank'
 import {nearSpan,span} from './toralla-site'
-import {samilBeach,vaoBeach} from './beach-profile'
+import {samilBeach,vaoBeach,coruxoBeach} from './beach-profile'
 import {sanAnton,sanSimon} from './simon-site'
 import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
@@ -52,6 +52,7 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
   const previous=new Float32Array(bitmap.width)
   const rows=chartBank(samilBeach,origin.z,dz,bitmap.height,draft,level)
   const cols=chartBank(vaoBeach,origin.x,dx,bitmap.width,draft,level)
+  const cove=chartBank(coruxoBeach,origin.x,dx,bitmap.width,draft,level)
   const water=mode==='simple'?[22,65,85]:mode==='relief'?[33,102,122]:[185,223,228]
   for(let y=0;y<bitmap.height;y++){
     let left=0
@@ -65,9 +66,10 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
       if(!Number.isFinite(a)){
         const k=(x+y)%12<3?24:0
         data[i]=82+k;data[i+1]=95+k;data[i+2]=106+k
-      }else if(a===0&&((east>=limit&&east<=edge)||(z>=cols[2*x]&&z<=cols[2*x+1]))){
+      }else if(a===0&&((east>=limit&&east<=edge)||(z>=cols[2*x]&&z<=cols[2*x+1])||
+        (z>=cove[2*x]&&z<=cove[2*x+1]))){
         // This sand is shallow for the selected boat and board setting.
-        const rim=east>=limit&&east<=edge?east-limit<dx*1.3:z-cols[2*x]<dz*1.3
+        const rim=east>=limit&&east<=edge?east-limit<dx*1.3:z-Math.min(cols[2*x],cove[2*x])<dz*1.3
         const mark=(x-y+720)%6<2
         data[i]=rim?118:mark?220:255
         data[i+1]=rim?69:mark?149:219

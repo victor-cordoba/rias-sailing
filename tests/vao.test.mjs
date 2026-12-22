@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import * as T from 'three/webgpu'
 import {coastField} from '../src/height-field.ts'
 import {vaoEdge,vaoGrid,vaoMark,vaoSand,vaoDune,vaoWatch} from '../src/vao-site.ts'
-import {vaoBeach,samilBeach} from '../src/beach-profile.ts'
+import {vaoBeach,samilBeach,coruxoBeach} from '../src/beach-profile.ts'
 import {samilWater,samilSurf} from '../src/samil-surf.ts'
 import {bankLimit,bankVisible,chartBank,keelDraft,shallow,underKeel} from '../src/samil-bank.ts'
 import {waterGrid} from '../src/water-grid.ts'
@@ -22,7 +22,7 @@ const {base,patches,height}=await coastField(await read('vigo'),await read('alca
 const patch=patches.find(p=>p.source==='vao')
 
 test('O Vao · relieve de Coruxo entre Samil y Toralla, abertura de dunas y punto de observación',()=>{
-  assert.equal(patch.width*patch.rows,9797)
+  assert.equal(patch.width*patch.rows,19285)
   assert.equal(patch.x0,vaoGrid.x0)
   let changed=0
   for(let j=0;j<patch.rows;j++)for(let i=0;i<patch.width;i++){
@@ -33,7 +33,7 @@ test('O Vao · relieve de Coruxo entre Samil y Toralla, abertura de dunas y punt
     if(!i||!j||i===patch.width-1||j===patch.rows-1)assert.equal(patch.surface[k],raw)
     if(patch.surface[k]!==raw)changed++
   }
-  assert.equal(changed,1910)
+  assert.equal(changed,3841)
   const {place,mark}=openingView('vao')
   assert.equal(starts[place],vaoWatch)
   assert.equal(height(vaoWatch.x,vaoWatch.z),0)
@@ -78,7 +78,7 @@ test('El rayado del mapa coincide con el calado en las dos orientaciones de cost
   assert.ok(bankVisible(-5470,4940,-5360,5094))
   assert.ok(bankVisible(-3960,3500,-3860,3650))
   assert.ok(!bankVisible(-240,40,500,500))
-  for(const beach of [vaoBeach,samilBeach])for(const level of [0,.4,.8,1.2]){
+  for(const beach of [vaoBeach,samilBeach,coruxoBeach])for(const level of [0,.4,.8,1.2]){
     for(const [id,board] of [['oceanis',1],['j80',1],['ilca',1],['ilca',0]]){
       const draft=keelDraft(id,board)
       const spans=chartBank(beach,beach.first,4,80,draft,level)
@@ -143,11 +143,12 @@ test('Coruxo · elevar la orza o pedir ayuda hacia el norte. La playa no es nave
   assert.ok(refloat(s,hit,height,[],0,0))
 })
 
-test('Espuma del Vao · viento del norte, marea y altura en el interior de los triángulos',()=>{
-  const grid=waterGrid(),tide=manualTide(height),s=samilSurf(new T.Scene(),height,vaoBeach)
+for(const [beach,x0] of [[vaoBeach,-5384],[coruxoBeach,-4852]]){
+test(beach.name+' · espuma con viento norte sobre las olas y los triángulos de costa',()=>{
+  const grid=waterGrid(),tide=manualTide(height),s=samilSurf(new T.Scene(),height,beach)
   const g=s.mesh.geometry,p=g.attributes.position,c=g.attributes.color,idx=g.index.array
-  const x0=-5384,z0=vaoEdge(x0)-5
-  assert.equal(p.count,1155)
+  const z0=beach.edge(x0)-5
+  assert.equal(p.count,beach===vaoBeach?1155:385)
   let samples=0
   for(const level of [0,1.2])for(let time=0;time<4;time++){
     tide.setWind(0)
@@ -181,3 +182,4 @@ test('Espuma del Vao · viento del norte, marea y altura en el interior de los t
   g.dispose()
   grid.water.dispose()
 })
+}

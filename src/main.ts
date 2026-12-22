@@ -293,7 +293,7 @@ async function launch(){
     get('travel').textContent=label
     const depth=keelDraft('ilca',s.board).toFixed(2).replace('.',',')+' m'
     get('board').setAttribute('aria-valuetext',label+' · Punta a '+depth)
-    get('board-tip').textContent='La punta queda a '+depth+' bajo la flotación. Al subir la orza abates más al través. En Samil puedes probar a desencallar.'
+    get('board-tip').textContent='La punta queda a '+depth+' bajo la flotación. Al subir la orza abates más al través. En Samil, O Vao y A Fontaíña puedes probar a desencallar.'
   }
   get('board').oninput=trimBoard
   const harness=get('harness'),quickHarness=get('wire-switch')
@@ -1084,7 +1084,7 @@ async function launch(){
           alert='Puente de Toralla'
           hint='Paso cerrado al mástil · Rodea la isla'
         }else if(underKeel(s,tide.level)<.4){
-          alert='Poco calado · Samil'
+          alert='Poco calado · '+(beachAt(s.x,s.z)?.name??'Arena')
           hint=rudderLift(s,tide.level)>.03?'Pala levantada · Menos gobierno':
             s.boat==='ilca'&&s.board>.15?'Arena simulada · Sube la orza':
               beachAt(s.x,s.z)?.northFacing?'Arena simulada · Pon rumbo norte':'Arena simulada · Pon rumbo oeste'

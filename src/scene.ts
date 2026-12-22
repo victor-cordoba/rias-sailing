@@ -1,3 +1,4 @@
+import {coveLight,underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
 import {swimPose} from './rescue-view.ts'
@@ -8,7 +9,7 @@ import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
 import {waterGrid} from './water-grid'
 import {samilSurf} from './samil-surf'
-import {vaoBeach} from './beach-profile'
+import {vaoBeach,coruxoBeach} from './beach-profile'
 import {rodeira} from './rodeira'
 import {waterOptics} from './water-optics'
 import {marketLight} from './market-light'
@@ -69,7 +70,8 @@ export async function makeScene(){
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
   let surf:ReturnType<typeof breakers>|undefined
-  let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil
+  let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil,coruxo:typeof samil
+  const seaGlass=new T.Color(0x45b4b0)
   const beach=rodeira(scene,land),beachWater=new T.Color(0x26887f)
   const harbour=buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
@@ -297,10 +299,14 @@ export async function makeScene(){
     const nearSamil=margin>0&&detailAt(-4000,3424).step===8?T.MathUtils.smoothstep(margin,0,480):0
     if(nearSamil&&!samil)samil=samilSurf(scene,land)
     samil?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearSamil)
+    const coves=T.MathUtils.smoothstep(2420-Math.hypot(cx+5370,cz-4820),0,660)
     const vaoRange=Math.min(1390-Math.abs(cx+5328),1240-Math.abs(cz-5060))
     const nearVao=vaoRange>0&&detailAt(-5360,5056).step===8?T.MathUtils.smoothstep(vaoRange,0,460):0
     if(nearVao&&!vao)vao=samilSurf(scene,land,vaoBeach)
     vao?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearVao)
+    const nearCoruxo=nearVao*T.MathUtils.smoothstep(1200-Math.hypot(cx+4852,cz-4880),0,360)
+    if(nearCoruxo&&!coruxo)coruxo=samilSurf(scene,land,coruxoBeach)
+    coruxo?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearCoruxo)
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
@@ -466,7 +472,18 @@ export async function makeScene(){
         const amount=vao.tint(cx+pos.getX(i),cz+pos.getZ(i))
         if(amount)waterBase.lerp(beachWater,amount*nearVao*.84)
       }
+      if(nearCoruxo&&coruxo){
+        const amount=coruxo.tint(cx+pos.getX(i),cz+pos.getZ(i))
+        if(amount)waterBase.lerp(beachWater,amount*nearCoruxo*.7)
+      }
+      if(coves){
+        const u=cx+pos.getX(i),v=cz+pos.getZ(i)
+        const amount=coveLight(u,v)
+        const clear=amount*coves
+        if(clear)waterBase.lerp(seaGlass,clear*.91)
+      }
       color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
+      if(coves)color.multiplyScalar(1-.51*coves*underSpan(cx+pos.getX(i),cz+pos.getZ(i)))
       const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z
       if(beach.mesh.visible){
         const wash=beach.wash(x+s.x,z+s.z)

@@ -180,3 +180,7 @@ El trenzado, los alojamientos de ocho puntas del J/80 y el Oceanis y la unión e
 ### B03.2 y A00.16 · Cat 16 con dos personas · P0 y P3 · En pruebas en rama
 
 Depende de desplazamiento, contacto de varios contornos, aparejo, tripulación y superficie del agua. Se comprueba que se pueda levantar el patín alto, bajarlo al sacar peso o amollar, cambiar de banda agachados, girar las dos palas, separar las estelas y permitir el paso de un obstáculo pequeño entre proas. [Pruebas del Cat 16](../tests/cat16.test.mjs) y [comparación de personajes y embarcación](revisiones/cat16/). Pendientes el gesto en iPad, la cámara en el arnés y el paso bajo la botavara en movimiento en ambos motores. Las fuerzas son aproximadas. El vuelco de catamarán y el adrizado permanecen abiertos.
+
+### A00.17 y B05.5 · Coruxo · P0 y P5 · En pruebas en rama
+
+Dependen de O Vao, Toralla y el modelo de contacto con la arena. Comprobar [la orilla desde el puente y la nueva salida](revisiones/coruxo/), las dos puntas en la carta y la retirada de la espuma con ola y marea. [Pruebas de la playa](../tests/coruxo.test.mjs) y [de varada y carta](../tests/vao.test.mjs). En navegador quedan pendientes el coste de la nueva ladera, la comparación con la ortofoto tras volver desde Vigo y la respuesta de cada timón al desencallar. Contrastar las embarcaciones tradicionales y el acceso al abrigo de Canido con fotos laterales.

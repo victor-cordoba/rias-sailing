@@ -1,7 +1,9 @@
+import {coruxoSurface,coruxoSand} from './coruxo-site.ts'
+
 // O Vao, Coruxo. North edge and extent of the light sand estimated from
 // the 10 m PNOA image at 32 m intervals. Blend into the 32 m DTM on both
 // headlands. The transverse shape is for the game, not a sounding.
-export const vaoGrid={x0:-5600,z0:4640,east:-4800,south:5408}
+export const vaoGrid={x0:-5600,z0:4352,east:-4448,south:5408}
 export const vaoWatch={name:'O Vao · Coruxo',x:-5120,z:4688,course:302,look:209}
 const west=-5584
 const edge=[5115,5113,5111,5105,5092,5081,5076,5069,5063,5059,5055,5047,5041,5033,5017,4999,4974,4956]
@@ -24,6 +26,7 @@ export const vaoFade=(x:number)=>smooth(Math.min(x+5592,-5056-x)/52)
 export const vaoMark={x:-5360,z:vaoEdge(-5360)+vaoWidth(-5360)-6,y:6.07}
 
 export function vaoSurface(x:number,z:number,original:number){
+  if(x> -5056)return coruxoSurface(x,z,original)
   const fade=vaoFade(x)
   if(!fade)return original
   const d=z-vaoEdge(x),width=vaoWidth(x)
@@ -40,6 +43,7 @@ export function vaoSurface(x:number,z:number,original:number){
 }
 
 export function vaoSand(x:number,z:number,y:number){
+  if(x> -5056)return coruxoSand(x,z,y)
   if(y>7.8||x<=-5592||x>=-5056)return 0
   const d=z-vaoEdge(x)
   return vaoFade(x)*smooth((d+24)/14)*smooth((vaoWidth(x)+12-d)/24)*smooth((7.8-y)/1.56)

@@ -1,3 +1,4 @@
+import {coruxoWatch} from './coruxo-site.ts'
 import {catFrame,patin} from './cat-lines.ts'
 import {sandContact} from './samil-bank.ts'
 import {torallaWatch,westWatch} from './toralla-site.ts'
@@ -42,7 +43,7 @@ export const starts:Departure[]=[
   {name:'Baiona · La Pinta',x:-9524,z:13634,look:238,course:67},
   {name:'Monteferro',x:-9880,z:11360,look:20},
   {name:'Guixar · Terminal',x:1164,z:-262,look:70,course:299},
-  islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch
+  islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch,coruxoWatch
 ]
 
 export function departureState(boat:BoatId,site:typeof starts[number]){

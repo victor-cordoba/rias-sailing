@@ -78,7 +78,7 @@ El segundo bloque separa el viento real simulado en ámbar del aparente en azul.
 
 En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. Selecciona **Pilono norte de Rande** o **Pilono sur de Rande** para distinguir las dos torres. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](revisiones/0.5.0/).
 
-## Tres salidas para explorar la costa de cerca
+## Para explorar la costa de cerca
 
 Abre **Ajustes → Salida → Zona de salida**. Estas opciones corresponden a la rama de desarrollo posterior a 0.12.0. Puedes tocar los prismáticos y elegir una referencia sin cambiar el rumbo.
 
@@ -89,6 +89,7 @@ Abre **Ajustes → Salida → Zona de salida**. Estas opciones corresponden a la
 - Para probar el banco de arena, elige el **ILCA**, deja la marea en 0 m y navega hacia el puesto a 90°. Acerca la carta para ver las rayas claras. Al tocar, sube la **orza** en los ajustes del barco y gira hacia mar abierto. Si la pala se levanta, responderá menos. En un barco con quilla, sube la marea o pulsa **Pedir ayuda**. Si hay otro barco detrás, espera a que pase antes de volver a pedirla. Es un ejercicio del juego sin sondas reales.
 - Desde **Illa de Toralla** sales a 285°. Busca la torre desde el este y cambia los prismáticos a **Ponte de Toralla**. El puente está cerrado a los veleros del juego con cualquier marea. Rodea la isla por el norte. Para reconocerla desde el otro lado, prueba **Toralla · Poñente**. Arrancas a 255° mirando hacia tierra.
 - En **O Vao · Coruxo** busca **Praia do Vao**. La caseta azul y la pasarela central marcan el fondo del arenal. Para probar el banco, acércate desde el norte hacia el sur. Con el viento del norte aumenta la espuma. Si tocas arena, sube la orza del ILCA, cambia la altura del agua o pide ayuda. Aquí la ayuda te lleva al norte y en Samil al oeste. La franja rayada solo representa el banco del juego.
+- En **Coruxo · A Fontaíña**, usa los prismáticos para buscar **Praia da Fontaíña** entre dos puntas de roca. El barco sale a 285°, hacia el oeste. Para acercarte al arenal, gobierna hacia el sur. El rayado de la carta indica dónde el barco podría tocar el banco de arena del juego.
 
 ## Por Rande hasta San Simón y las Cíes
 

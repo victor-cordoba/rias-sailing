@@ -25,6 +25,7 @@ import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
 import {torallaWatch,westWatch,onSpan} from '../../src/toralla-site.ts'
+import {coruxoWatch} from '../../src/coruxo-site.ts'
 import {vaoWatch,vaoEdge} from '../../src/vao-site.ts'
 import {samilWatch,sandEdge} from '../../src/samil-site.ts'
 import {museumWatch,alongMuseum} from '../../src/alcabre-site.ts'
@@ -583,7 +584,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   // A clear spawn alone missed the collision 29 s after casting off at Vigo.
   // Exercise the live hull, wind, leeway and both ferries, without steering.
   const scan=nearbyObstacles(all,portObstacles.length)
-  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch]
+  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch,coruxoWatch]
   for(const site of launches)for(const id of Object.keys(fleet))for(const auto of [false,true]){
     const s=departureState(id,site),input=defaults()
     const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
@@ -727,7 +728,7 @@ for(const [k,sign] of [[east,-1],[west,1]]){
 const route=[anchor('San Simón'),{name:'Vano este',k:east},{name:'Vano oeste',k:west},
   anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas'),
   anchor('Monteferro'),anchor('Baiona · Monterreal'),anchor('Baiona · La Pinta'),anchor('Vigo · Náutico'),
-  anchor(bouzasWatch.name),anchor(museumWatch.name),anchor(samilWatch.name),anchor(vaoWatch.name),anchor(torallaWatch.name),anchor(westWatch.name),anchor('Monteferro')]
+  anchor(bouzasWatch.name),anchor(museumWatch.name),anchor(samilWatch.name),anchor(coruxoWatch.name),anchor(vaoWatch.name),anchor(torallaWatch.name),anchor(westWatch.name),anchor('Monteferro')]
 for(const {k,name} of route)assert.ok(clear[k],'Punto de paso bloqueado '+name)
 for(let i=1;i<route.length;i++){
   const a=route[i-1],b=route[i],steps=passage(a.k,b.k)

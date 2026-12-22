@@ -67,7 +67,8 @@ const views=new Map([
   ['toralla',['Illa de Toralla','Torre de Toralla']],
   ['ponte-toralla',['Illa de Toralla','Ponte de Toralla']],
   ['poniente',['Toralla · Poñente','Torre de Toralla']],
-  ['vao',['O Vao · Coruxo','Praia do Vao']]
+  ['vao',['O Vao · Coruxo','Praia do Vao']],
+  ['coruxo',['Coruxo · A Fontaíña','Praia da Fontaíña']]
 ])
 export function openingView(key:string|null){
   const pair=key&&views.get(key)
