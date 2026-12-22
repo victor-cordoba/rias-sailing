@@ -5,6 +5,18 @@ import {harbourTraffic} from './harbour-traffic.ts'
 
 import type {Obstacle} from './navigation.ts'
 
+// The main circuit clears the dolphins in front of Trasatlánticos, rounds
+// the head of the Cangas breakwater and turns beside the passenger apron.
+// Keep both outer legs away from the two small sailing craft to the north.
+const passengerRoute=[
+  [132,65],[47,84],[-89,47],[-294,-73],[-620,-203],[-2020,-659],
+  [-3360,-1174],[-3920,-1501],[-4185,-1820],[-4265,-1909],
+  [-4371,-1913],[-4446,-1871],[-4447,-1817],[-4418,-1798],
+  [-4382,-1823],[-4323,-1861],[-4271,-1829],[-4163,-1587],
+  [-3840,-1260],[-3340,-985],[-1990,-509],[-490,-70],[-284,19],
+  [-106,118],[22,142],[116,108],[145,81]
+]
+
 // Simulated service, not an actual shipping lane, timetable or bathymetric
 // clearance. Local X east and Z south, centred on 42.244 N, 8.728 W.
 function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
@@ -25,8 +37,8 @@ function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
   }
   // Try progressively more offshore turning points if a model of the port
   // or a new elevation grid places a quay inside our previous turnaround.
-  for(const [x,z,offshore] of [[-4390,-1490,0],[-4160,-1350,0],[-3710,-1110,0],[-4160,-1350,1],[-3710,-1110,1],[-3710,-1110,2]]){
-    const nodes=offshore===2?[
+  for(const [x,z,offshore] of [[-4447,-1817,-1],[-4390,-1490,0],[-4160,-1350,0],[-3710,-1110,0],[-4160,-1350,1],[-3710,-1110,1],[-3710,-1110,2]]){
+    const nodes=offshore===-1?passengerRoute:offshore===2?[
       [190,-280],[-120,-360],[-2000,-788],[-3300,-1040],[x,z],[x-45,z+60],
       [x+125,z+90],[-3100,-880],[-1400,-580],[150,-215],[246,-224],[248,-270]
     ]:offshore?[
@@ -40,8 +52,8 @@ function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
       [-39,79],[43,65],[137,29],[214,0],[261,3],[277,34]
     ]
     const curve=new T.CatmullRomCurve3(nodes.map(([e,s])=>new T.Vector3(e,0,s)),true)
-    curve.arcLengthDivisions=1200
-    const points=curve.getSpacedPoints(1800)
+    curve.arcLengthDivisions=2100
+    const points=curve.getSpacedPoints(offshore===-1?2400:1800)
     if(!points.every(safe))continue
     const times=[0]
     for(let i=1;i<points.length;i++){

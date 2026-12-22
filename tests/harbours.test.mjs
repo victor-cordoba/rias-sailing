@@ -204,3 +204,78 @@ test('Vigo · fachadas, tejados y arbolado acotados sin crear nuevos obstáculos
   assert.ok(kinds.get('hip')>50&&kinds.get('tree')>70&&kinds.get('pane')>60)
   assert.ok(parts<4000)
 })
+
+import * as T from 'three/webgpu'
+import {approaches,northArm,platform,rampFrame,rampSet,promenadeRow,plot} from '../src/cangas-marina.ts'
+
+test('Cangas · eje y plataforma de la cabeza norte levantados sobre el MDT',()=>{
+  const {x,z,length,width,angle}=northArm
+  const c=Math.cos(angle),s=Math.sin(angle)
+  const ground=(u,v)=>height(x+c*u+s*v,z-s*u+c*v)
+  let wet=0,total=0
+  for(let u=-length/2;u<=length/2;u+=.5)for(let v=-width/2;v<=width/2;v+=.5){
+    if(!ground(u,v))wet++
+    total++
+  }
+  assert.ok(wet/total<.12)
+  const r=platform.size/2
+  for(let u=-r;u<=r;u+=.5)for(let v=-r;v<=r;v+=.5){
+    const h=ground(platform.u+u,platform.v+v)
+    assert.ok(h>0&&h<3.34)
+  }
+  // The former long pier reached water past the tip in PNOA 4-3.
+  assert.equal(ground(-111,0),0)
+})
+
+test('Cangas · bisagra seca, rodillo flotante y pasamanos en los ocho pantalanes',()=>{
+  const parent=new T.Group(),box=new T.BoxGeometry(),mat=new T.MeshStandardMaterial()
+  const update=rampSet(parent,box,mat)
+  const mesh=parent.children[0],stride=mesh.count/approaches.length
+  assert.equal(approaches.length,8)
+  assert.equal(parent.children.length,1)
+  assert.ok(Number.isInteger(stride))
+  const matrix=new T.Matrix4(),p=new T.Vector3()
+  update(0,0,true,.44)
+  assert.equal(mesh.visible,false)
+  for(const level of [0,.44,1.2,0]){
+    update(-4490,-1905,false,level)
+    assert.ok(mesh.visible)
+    const ver=mesh.instanceMatrix.version
+    update(-4490,-1905,false,level)
+    assert.equal(mesh.instanceMatrix.version,ver)
+    for(const [i,pier] of approaches.entries()){
+      const frame=rampFrame(pier,level)
+      mesh.getMatrixAt(i*stride,matrix)
+      p.set(0,.5,.5).applyMatrix4(matrix)
+      assert.ok(Math.abs(p.y-pier.top)<.00001)
+      assert.ok(Math.hypot(p.x-frame.x,p.z-frame.z)<.0005)
+      p.set(0,.5,-.5).applyMatrix4(matrix)
+      assert.ok(Math.abs(p.y-.61-level)<.00001)
+      assert.ok(Math.abs(Math.hypot(p.x-frame.x,p.z-frame.z)-20)<.0005)
+      for(let t=0;t<=100;t++)for(let j=-4;j<=4;j++){
+        p.set(j/8,-.5,.5-t/100).applyMatrix4(matrix)
+        assert.ok(p.y-height(p.x,p.z)>.11,'La rampa '+i+' roza el terreno')
+      }
+    }
+  }
+  mesh.dispose()
+  mat.dispose()
+  box.dispose()
+})
+
+test('Cangas · zócalos de las fachadas sin aire bajo la base en pendiente',()=>{
+  const {x,z,angle}=promenadeRow,c=Math.cos(angle),s=Math.sin(angle)
+  let bases=0,houses=0
+  for(let i=0;i<34;i++){
+    const home=plot(i,height)
+    if(!home)continue
+    houses++
+    const bottom=Math.min(home.toe,home.floor)
+    if(bottom<home.floor)bases++
+    for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++){
+      const u=8*a/20,v=home.z+7.17*b/20
+      assert.ok(height(x+u*c+v*s,z-u*s+v*c)>=bottom,'Fachada suspendida '+i)
+    }
+  }
+  assert.ok(houses>=30&&bases>=11)
+})

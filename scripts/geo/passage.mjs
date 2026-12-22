@@ -88,6 +88,9 @@ assert.ok(visiblePort()>distant)
 // The new Cíes breakwater has its own rock batch, beyond even the
 // binocular detail range from Vigo. Check both directions independently.
 const balconies=elevations.filter(m=>m.name==='Puerto · balcony')
+const fittings=elevations.filter(m=>m.name==='Puerto · fitting')
+assert.ok(fittings.length>1&&fittings.every(m=>moving.includes(m)&&!m.visible))
+const hiddenGear=()=>fittings.reduce((n,m)=>n+(m.visible?0:m.count),0)
 assert.ok(balconies.length>0&&balconies.every(m=>!m.visible))
 const lagoonRocks=[],armour=[]
 scene.traverse(node=>{
@@ -97,18 +100,30 @@ scene.traverse(node=>{
 assert.ok(lagoonRocks.length>0)
 harbour.update(150,-60,true)
 assert.ok(lagoonRocks.every(mesh=>!mesh.visible))
-assert.ok(balconies.every(m=>m.visible))
+const detailsCangas=balconies.filter(m=>m.boundingSphere.center.x< -3800)
+const detailsVigo=balconies.filter(m=>m.boundingSphere.center.x>=-3800)
+const ramps=scene.getObjectByName('Cangas · pasarelas articuladas')
+assert.ok(detailsVigo.length&&detailsVigo.every(m=>m.visible))
+assert.ok(detailsCangas.length&&detailsCangas.every(m=>!m.visible))
+assert.ok(ramps&&!ramps.visible)
 assert.ok(armour.length>0&&armour.every(mesh=>!mesh.visible))
-assert.equal(visiblePort()+[...lagoonRocks,...armour].reduce((n,mesh)=>n+mesh.count,0),all)
+assert.ok(fittings.some(m=>m.visible)&&fittings.every(m=>!m.visible||m.boundingSphere.center.x>0))
+assert.equal(visiblePort()+hiddenGear()+[...lagoonRocks,...armour,...detailsCangas,ramps].reduce((n,mesh)=>n+mesh.count,0),all)
 harbour.update(-4380,-1730,false,1.2)
 assert.ok(armour.every(m=>m.visible&&m.position.y===0))
+assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
+assert.ok(detailsVigo.every(m=>!m.visible))
+harbour.update(-4490,-1905,false,1.2)
+assert.ok(fittings.some(m=>m.visible)&&fittings.every(m=>!m.visible||m.boundingSphere.center.x< -4000&&m.position.y===1.2))
 harbour.update(-14972,2072,false)
 assert.ok(lagoonRocks.every(mesh=>mesh.visible))
-// From the west the sub-pixel rails alone drop out of the urban
-// batches. Every wall, roof, vessel, rock and quay remains in view.
+// Magnification brings back Cangas walls and railings but not the
+// small equipment on the transoms or the opposite shore's balconies.
 harbour.update(-4600,0,true)
-assert.ok(balconies.every(m=>!m.visible))
-assert.equal(visiblePort()+balconies.reduce((n,m)=>n+m.count,0),all)
+assert.ok(detailsVigo.every(m=>!m.visible))
+assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
+assert.ok(fittings.every(m=>!m.visible))
+assert.equal(visiblePort()+hiddenGear()+detailsVigo.reduce((n,m)=>n+m.count,0),all)
 harbour.update(150,-60,false)
 assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
 assert.deepEqual(portObstacles,positions)
@@ -283,9 +298,14 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   for(const site of starts)for(const id of Object.keys(fleet)){
     assert.equal(contact({...start(id),...site},height,all),'',id+' · '+site.name)
   }
+  const calls=[{x:132,z:65},{x:-4447,z:-1817}]
+  const closest=calls.map(()=>Infinity)
   const last=dynamic.map(({x,z})=>({x,z}))
   for(let t=0;t<=2400;t+=2){
     move(t,false)
+    const cat=dynamic.at(-2)
+    for(const [j,call] of calls.entries())
+      closest[j]=Math.min(closest[j],Math.hypot(cat.x-call.x,cat.z-call.z))
     for(let i=1;i<dynamic.length;i+=3){
       const p=dynamic[i]
       assert.equal(height(p.x,p.z),0,'Tráfico fuera del agua '+[t,i,p.x,p.z])
@@ -299,6 +319,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
       }
     }
   }
+  assert.ok(closest.every(d=>d<5),'El ferri debe visitar ambos extremos del circuito interior')
   move(71,false)
   const contacts=structuredClone(dynamic)
   move(71,true)

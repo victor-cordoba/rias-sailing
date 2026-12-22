@@ -4,11 +4,13 @@ import {fleetGeometry} from './hull.ts'
 import {noise} from './noise.ts'
 import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
+import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {domaio} from './domaio.ts'
 import {quayStone,stationSign,streetFoliage,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
 import {front} from './waterfront.ts'
 import {buildOldWaterfront,inOldWaterfront,vigoPoint} from './vigo-front.ts'
+import {outfit} from './moored.ts'
 import {berths,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
 import {quayRodas,lightCies,causeway} from './rodas.ts'
@@ -22,7 +24,7 @@ import * as T from 'three/webgpu'
 export const portObstacles: Array<{x:number,z:number,radius:number}> = []
 
 type Point = [number,number,number]
-type Kind = 'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
+type Kind = 'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
 
 // One neutral window atlas per building scale, tinted per instance. The top
@@ -128,13 +130,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const hull=fleetGeometry()
   const boulder=outcrop()
   const panels=freightPanels()
-  const geometries={hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
+  const geometries={fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
-  const materials={hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
-  const batches: Record<Kind,Instance[]>={hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
+  const batches: Record<Kind,Instance[]>={fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false){
@@ -157,13 +159,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       }else pose.scale.set(w,h,d)
       add(kind,color,floating)
     }
-    function beam(col:number,b:Point,e:Point,width:number){
+    function beam(col:number,b:Point,e:Point,width:number,kind:Kind='box'){
       const start=at(b[0],b[2]),end=at(e[0],e[2])
       const v=new T.Vector3(end.x-start.x,e[1]-b[1],end.z-start.z)
       pose.position.set((start.x+end.x)/2,(b[1]+e[1])/2,(start.z+end.z)/2)
       pose.scale.set(width,v.length(),width)
       pose.quaternion.setFromUnitVectors(up,v.normalize())
-      add('box',col,floating)
+      add(kind,col,floating)
     }
     function solid(x:number,z:number,w:number,d:number){
       // Circle chains cover the length of a pier without closing its channel.
@@ -200,25 +202,6 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
 
   // Inshore end to seaward end. The hull, chain of collision discs and
   // timber surface all share the local pier frame.
-  function rigMoored(boat:ReturnType<typeof area>,size:number,tone:number){
-    const top=size*1.36+1.65
-    const cover=[0x294d61,0x375d7a,0x4d5351,0x945548,0xc7bea9][Math.abs(tone)%5]
-    boat.put(0xbfc6c2,0,top/2+.44,-.84,.136,top-.88,.15)
-    boat.put(0x8d999a,0,top*.54,-.84,2.65,.094,.12)
-    boat.put(cover,0,2.34,1.06,.31,.46,3.8)
-    boat.beam(0x838884,[0,top,-.84],[0,.94,-size*.45],.036)
-    boat.beam(0x414948,[0,top,-.84],[0,.92,size*.46],.034)
-    for(const side of [-1,1]){
-      boat.beam(0x6c7672,[0,top-.61,-.84],[side*1.43,.91,-.68],.035)
-      boat.put(0xd4d7ca,side*1.68,.46,.12,.21,.58,.21)
-      boat.beam(0x46535a,[side*1.60,.855,.12],[side*1.68,.76,.12],.032)
-      boat.beam(0xc7bfab,[side*.39,.87,-size*.44],[side*1.32,.6,-size*.5-.85],.044)
-    }
-    if(tone%3===0){
-      boat.put(0xe5d8b5,.24,top-.29,-.84,.48,.29,.047)
-      boat.put(0x39729c,.48,top-.29,-.84,.18,.29,.048)
-    }
-  }
   function pontoon(x:number,z:number,angle:number,length:number,gap:number){
     const berth=area(x,z,angle,true)
     const occupied:number[]=[]
@@ -226,7 +209,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     berth.put(0x364447,0,.12,-length/2,2.75,.64,length)
     berth.put(0xac906d,0,.52,-length/2,2.8,.18,length)
     for(let d=5;d<length-3;d+=gap){
-      berth.put(steel,0,1.1,-d,.24,2.5,.24)
+      if(x>=0||d>=22)berth.put(steel,0,1.1,-d,.24,2.5,.24)
       for(const side of [-1,1]){
         if(rnd()<.28)continue
         const size=7+rnd()*3
@@ -240,15 +223,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         boat.put(white,0,1.06,-.35,2,.48,size*.48)
         boat.put(0x23424a,0,1.29,-.3,2.04,.2,size*.35,'pane')
         boat.put(white,0,1.46,-.3,2.15,.16,size*.38)
-        if(rnd()>.23){
-          const cover=pick([0x22506a,0x2e4552,0xa89580])
-          if(x>0)rigMoored(boat,size,Math.round(cover+size*10))
-          else{
-            boat.put(steel,0,size*.61+1,-.84,.13,size*1.22,.13)
-            boat.put(cover,0,2.5,1.06,.29,.33,3.8)
-            boat.beam(steel,[0,size*1.22+1,-.84],[0,.86,-size*.44],.035)
-          }
-        }
+        const sail=rnd()>.23
+        const cover=sail?pick([0x22506a,0x2e4552,0xa89580]):0
+        outfit(boat,size,Math.round(cover+size*10),sail)
       }
     }
     // Fill vacant slots after the seeded fleet, without changing the
@@ -268,11 +245,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       occupied.push(slot)
       boat.solid(0,0,3.3,size)
       boat.put(tone%7===0?0x1b3947:0xe8e8df,0,.32,0,3.3,1.38,size,'hull')
-      boat.put(0xc8b798,0,.857,size*.31,2.27,.055,size*.31)
       boat.put(white,0,1.09,-.23,2.11,.51,size*.44)
       boat.put(0x253746,0,1.27,-.17,2.16,.23,size*.35,'pane')
       boat.put(white,0,1.44,-.23,2.19,.12,size*.44)
-      rigMoored(boat,size,tone)
+      outfit(boat,size,tone,true)
     }
   }
 
@@ -812,16 +788,36 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const terminal=area(-4596,-1808,Math.PI)
   terminal.quay(0,0,235,29,3.3)
   terminal.put(white,52,5.92,0,55,4.92,19)
-  terminal.put(0x244149,52,6.31,-9.65,53,2.8,.42,'pane')
   terminal.put(0x647e88,52,8.54,0,59,.61,23)
-  for(let i=0;i<9;i++)terminal.put(white,26+i*6.5,5.87,-10,.38,4.9,.55)
-  const north=area(-4603,-1946,Math.PI-.226)
-  north.quay(0,0,201,10)
+  terminal.put(white,52,8.91,0,59.32,.17,23.37)
+  for(const side of [-1,1]){
+    terminal.put(0x244149,52,6.31,side*9.65,53,2.8,.42,'pane')
+    terminal.put(0x394752,52,8.14,side*10.5,58.6,.24,2.28)
+    terminal.put(0x506470,52,7.73,side*10.1,54,.19,.56)
+    for(let i=0;i<9;i++){
+      const u=26+i*6.5
+      terminal.put(white,u,5.87,side*10,.38,4.9,.55)
+      if(i===8)break
+      for(let j=1;j<=3;j++)terminal.put(steel,u+j*1.625,6.2,side*9.88,.086,3.02,.123,'balcony')
+      if(i===1||i===5){
+        terminal.put(0x345464,u+3.25,5.34,side*10.64,4.4,3.72,1.76,'pane')
+        terminal.put(0x527c89,u+3.25,7.27,side*10.68,5.15,.27,2.41)
+        for(const s of [-1,1])terminal.put(white,u+3.25+s*1.95,5.36,side*11.57,.22,3.77,.28)
+      }
+    }
+  }
+  // Platform and collision chain follow the same shortened north arm.
+  const north=area(northArm.x,northArm.z,northArm.angle)
+  north.quay(0,0,northArm.length,northArm.width,3.04)
+  north.quay(platform.u,platform.v,platform.size,platform.size,3.16)
+  north.put(0xebe9df,-53,5.18,3,8.3,3.69,8.86)
+  north.put(0x607484,-53,7.07,3,9.1,.25,9.51)
+  north.put(0x395967,-53,5.83,3,8.38,.93,8.92,'pane')
+  for(const u of [-62,-53,-44])north.put(steel,u,3.56,-9,.51,.54,.51)
   const west=area(-4708,-1704,Math.PI/2)
   west.quay(0,0,182,31)
-  pontoon(-4694,-1716,-Math.PI/2-.072,170,6.3)
-  pontoon(-4694,-1680,-Math.PI/2-.098,168,6.3)
-  for(let i=0;i<6;i++)pontoon(-4673+i*30,-1821,-.165,84-i*3,6.2)
+  for(const pier of approaches)pontoon(pier.x,pier.z,pier.angle,pier.length,pier.gap)
+  const ramps=rampSet(port,box,matte)
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
   const fish=area(market.x,market.z,market.angle)
@@ -910,18 +906,30 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   // A row of narrow façades along the promenade behind the marina. Heights,
   // individual balconies and roof colours are illustrative.
-  const street=area(-4788,-1788,-.129)
+  const street=area(promenadeRow.x,promenadeRow.z,promenadeRow.angle)
   const tones=[0xf1e4cf,0xfff8e6,0xead3b7,0xd6e1dd,0xc0b8ad,0xe0c6b9,0xebb794]
   for(let i=0;i<34;i++){
-    const z=-244+i*14.6,at=street.at(0,z)
-    const h=height(at.x,at.z)
-    if(!(h>1&&h<32))continue
-    const floor=h-2,top=floor+3.17*(3+(i*7%5))
+    const home=plot(i,height)
+    if(!home)continue
+    const {z,floor,top,toe}=home
+    if(toe<floor)street.put(0xc2b8a7,0,(toe+floor+.09)/2,z,16.08,floor+.09-toe,14.36,'ashlar')
     street.put(tones[(i*5+Math.floor(i/6))%tones.length],0,(floor+top)*.5,z,16,top-floor,14.34,'house')
-    street.put(clay[i%3],0,top+.17,z,17,.52,14.53)
-    for(let y=floor+5;y<top-1;y+=3.17){
-      street.put(i%3?white:stone,8.64,y,z,1.49,.28,10.65)
-      street.put(0x46616a,9.33,y+.71,z,.09,.85,10.61)
+    const covered=i%7===2||i%7===3||i%7===6
+    street.put(covered?0xa99888:stone,0,top+.11,z,16.74,.27,14.53)
+    if(covered)street.put(clay[i%4],0,top+.24,z,16.86,1.86+i%3*.49,14.53,'hip')
+    if(i%4!==1)street.put(tones[(i+2)%7],-3,top+(covered?1.43:.65),z+3.1,1.32,covered?3.01:1.42,1.65)
+    const width=[10.65,6.8,11.7,8.4,9.65][i%5]
+    const offset=i%5===1?1.61:i%5===3?-1.6:0
+    const glassed=i%6===2||i%6===4
+    if(glassed)street.put(0xe9e7dd,8.44,(top+floor+3.49)*.5,z+offset,.93,top-floor-3.49,width,'gallery')
+    for(let y=floor+3.49;y<top-1;y+=3.17){
+      street.put(i%3?white:stone,8.61,y,z+offset,glassed?1.18:1.49,.24,width+.19)
+      if(glassed)continue
+      const shade=i%4===0?0x58746d:i%4===1?0x706763:0x486473
+      street.put(shade,9.32,y+.65,z+offset,.08,.88,width)
+      street.put(0xd7dbd6,9.36,y+1.13,z+offset,.137,.087,width+.07,'balcony')
+      for(let n=-2;n<=2;n++)street.put(white,9.361,y+.66,z+offset+n*width/4,.088,.93,.079,'balcony')
+      if((i+Math.round(y))%4===1)street.put(0xdab590,8.09,y+2.43,z+offset,.15,.92,width*.44,'balcony')
     }
   }
 
@@ -1379,7 +1387,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const groups=new Map<string,Instance[]>()
     for(const part of batches[kind]){
       const m=part.matrix.elements
-      const cell=kind==='balcony'?760:5000
+      const cell=kind==='fitting'?180:kind==='balcony'?760:5000
       const key=Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)+(part.floating?'/float':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
@@ -1395,11 +1403,12 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       mesh.computeBoundingSphere()
       port.add(mesh)
       const {center,radius}=mesh.boundingSphere!
-      const range=kind==='balcony'?1160:kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
+      const range=kind==='fitting'?150:kind==='balcony'?1160:kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
       detail.push({mesh,x:center.x,z:center.z,radius,range})
     }
   }
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
+    ramps(x,z,magnified,level)
     for(const mesh of floaters)mesh.position.y=level
     for(const p of detail){
       const r=p.radius+p.range*(magnified?3:1)

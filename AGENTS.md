@@ -138,3 +138,7 @@ Los sonidos se sintetizan en el dispositivo tras un gesto explícito. El volumen
 - Las visitas de [arroaces](src/arroaces.ts) usan el reloj físico y excluyen ejercicios, pilotos y aguas sin margen. Reservar el rescate de Gaspar a la carrera, una vez por partida, con el tiempo de entrega congelado. Comprobar los enlaces `?avistamiento=gaspar` y `?avistamiento=arroaces` en dist.
 - En Equilibrada usar una sola pasada y perfil de costa. **Cine** activa la cámara reflejada con la marea manual y mayor coste. Comparar el mismo segundo y orientación a ambas calidades. El contacto visual del tráfico se calcula tras desplazar el agua, sin diferir la actualización de la carta ni las colisiones. Conservar los límites de detalle de las galerías en las vistas de lejos.
 - La versión de Ajustes se escribe al compilar. Consultar tanto la portada como [version.json](https://sailing.victorcordoba.com/version.json) y los recursos antes de anunciar una publicación.
+
+### Dársena de Cangas
+
+Al tocar los pantalanes o las posiciones de atraque, probar [las ocho rampas](tests/harbours.test.mjs) a 0, 0,44 y 1,20 m, los detalles de ambas marinas al acercar la vista y el giro de los catamaranes junto a cada terminal en [el recorrido completo](scripts/geo/passage.mjs). Conservar la separación de los seis barcos de tráfico y la secuencia de ocupación de los 117 y 179 amarres. Los recorridos son escénicos.

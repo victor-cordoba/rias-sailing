@@ -267,3 +267,16 @@ En el recorrido auxiliar de escena ya no falta el atributo de normales en las 12
 En la rama posterior a 0.10.0 se contrastó el perfil de las tres mayores desde popa con una rasterización auxiliar sin materiales de GPU. Con carga 0,7 y botavara a −41°, +51° y −47° se corrigió la separación del pujamen. El barrido de [aparejo](tests/ropework.test.mjs) cubre 840 posturas de cinco cortes. Las cintas de refuerzo terminan en las costuras. El mapa lineal de relieve de cada vela tiene 512 × 1024 texeles y ocupa un solo canal. La tinta queda fuera de ese mapa.
 
 En el crucero se revisó la veta con una aproximación por CPU desde (0,71, 2,31, 3,34) hacia (0,76, 1,495, 2,91) con campo vertical de 52°. Se atenuó el naranja de las tablas. Verificar en navegador que el relieve no parpadea al navegar, el paño transmite luz por ambas caras y las guías no brillan como el acero. Los programas GLSL y WGSL se han generado en V8, falta probar el compilador de cada dispositivo.
+
+### Cangas desde la dársena
+
+Vistas auxiliares con el puerto y sin el resto de la escena. Fabricación a escala del juego, pendientes de la toma con luz y agua en navegador.
+
+| Ojo (x, y, z) en m | Destino (x, y, z) | Campo vertical | Inspección |
+| --- | --- | --- | --- |
+| (−4490, 4.45, −1905) | (−4648, 6.31, −1818) | 26° | Fachada de la estación y accesos desde la dársena |
+| (−4544, 3.43, −1450) | (−4648, 11, −1808) | 11° | Sur y cubiertas sobre la escollera |
+| (−4494, 15, −1994) | (−4620, 4, −1936) | 28° | Final del brazo norte frente a PNOA 4-3 |
+| (−4491.8, 3.42, −1877.44) | (−4506.8, 2.4, −1879.94) | 35° | Motoras amarradas. Repetir a 12,4 m al sur para ver la variante bimotor |
+
+El recorte por distancia de los equipos de las 296 embarcaciones amarradas se comprueba en [passage.mjs](scripts/geo/passage.mjs). Se conservan cascos y mástiles en la silueta lejana. Revisar los saltos de detalle en un acercamiento continuo y el coste de las 16 808 instancias de primer plano repartidas entre dos puertos.
