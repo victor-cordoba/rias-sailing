@@ -11,6 +11,11 @@ export const fleet={
     cap:7.7,power:.92,gain:9.7,coast:10.4,turn:4.3,maxTurn:17,yawTime:.88,
     heel:.21,maxHeel:23,rollTime:1.86,arm:3.14,radius:1.84
   },
+  cat16:{
+    name:'Cat 16',kind:'Doble trapecio',length:5.05,beam:2.41,draft:.555,wheel:false,
+    cap:19,power:1.46,gain:3.35,coast:4.05,turn:6.4,maxTurn:32,yawTime:.34,
+    heel:0,maxHeel:30,rollTime:.6,arm:2.32,radius:.205
+  },
   ilca:{
     name:'ILCA 7',kind:'Vela ligera',length:4.23,beam:1.37,draft:.79,wheel:false,
     cap:10.5,power:.81,gain:2.15,coast:2.75,turn:10.2,maxTurn:39,yawTime:.23,
@@ -19,7 +24,7 @@ export const fleet={
 } as const
 export type BoatId=keyof typeof fleet
 export function boatId(value:string|null):BoatId {
-  return value==='oceanis'||value==='ilca'?value:'j80'
+  return value==='oceanis'||value==='ilca'||value==='cat16'?value:'j80'
 }
 
 // A positive tiller command points the stick to starboard, turning the bow

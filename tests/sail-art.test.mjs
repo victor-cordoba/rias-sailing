@@ -11,13 +11,16 @@ import {paintSailArt} from '../src/sail-art.ts'
 function print(cut,jib){
   const [,,height,foot,rake=0,rise=0]=cut
   const grid=[]
-  shapeCloth({setXYZ(i,x,y,z){grid[i]=[z,height-y]}},height,foot,rake,0,1,0,rise)
+  shapeCloth({setXYZ(i,x,y,z){grid[i]=[z,height-y]}},height,foot,rake,0,1,0,rise,sailColumns,sailRows,cut[6])
   const paths=[]
   let active,saved=0
   function point(x,y){
     const u=x/512,t=y/1024
     assert.ok(u>.035&&u<.965&&t>.06&&t<.9,'El motivo rebasa el paño')
-    for(const stripe of [.27,.52,.77])assert.ok(Math.abs(t-stripe)>.03,'Tapa una banda de forma')
+    if(cut[6]!==undefined){
+      const panels=jib?5:8
+      assert.ok(Math.abs(t*panels-Math.round(t*panels))/panels>.006,'Tapa un sable')
+    }else for(const stripe of [.27,.52,.77])assert.ok(Math.abs(t-stripe)>.03,'Tapa una banda de forma')
     const a=u*(sailColumns-1),b=t*(sailRows-1),i=Math.floor(a),j=Math.floor(b)
     const k=i+j*sailColumns,du=a-i,dv=b-j
     const [p,q,r,s]=[grid[k],grid[k+1],grid[k+sailColumns],grid[k+sailColumns+1]]

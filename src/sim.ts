@@ -2,6 +2,7 @@ import {advanceRescue,overpowered,tumble,type Capsize} from './capsize.ts'
 import {rudderLift,underKeel} from './samil-bank.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {j80Boom} from './j80-shrouds.ts'
+import {catStop,rollCat,spill,type Trapeze} from './trapeze.ts'
 import {windSea} from './wind-sea.ts'
 
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
@@ -9,6 +10,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,rollRate:0,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
@@ -74,7 +76,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   const drive = Math.min(1,Math.max(0,(twa-34)/19))
   // The wind cannot drive a solid boom through the shrouds. Once the
   // leech rests on the rig the eased rope itself can still go slack.
-  const sheet=s.boat==='j80'?j80Boom(c.sheet):c.sheet
+  const sheet=s.boat==='j80'?j80Boom(c.sheet):s.boat==='cat16'?Math.min(catStop,c.sheet):c.sheet
   const {incidence,taut}=sailContact(s,c,awa,sheet)
   const fill = taut*Math.min(1,incidence/6)
   const trim = fill*Math.exp(-(((sheet-awa*.48)/31)**2))
@@ -88,7 +90,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   // less lateral grip and a shorter heeling couple. Illustrative only.
   const raised=s.boat==='ilca'?1-Math.min(1,Math.max(0,s.board)):0
   const lateral=Math.sin(aw.angle*rad)*drive*trim
-  const drag=1+raised*(.035-.38*lateral**2)
+  const drag=s.boat==='cat16'?.71+.29*spill(s.heel):1+raised*(.035-.38*lateral**2)
   // Windage on hull and spars creates sternway only once way is lost.
   // The heavier cruiser takes longer to start moving. These coefficients
   // are game estimates, not measured tacking data or a manoeuvring polar.
@@ -107,6 +109,8 @@ export function step(s:State,c:Input,dt:number,level=0){
   if(s.boat==='ilca'){
     const pressure=Math.min(1.25,(aw.speed/(14*knot))**2)
     s.leeway=ease(s.leeway,-lateral*pressure*(3+17*raised**2),dt,.65)
+  }else if(s.boat==='cat16'){
+    s.leeway=ease(s.leeway,-lateral*Math.min(4.5,2.25*(aw.speed/(16*knot))**2),dt,.55)
   }else s.leeway=0
   const tau=desired<s.speed?model.coast:model.gain
   s.speed=ease(s.speed,desired,dt,windage>0?tau/(1+1.2*bare):tau)
@@ -128,7 +132,8 @@ export function step(s:State,c:Input,dt:number,level=0){
   const equilibrium=-lateral*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised)
   const risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
   const lean=Math.abs(risk)*49>Math.abs(equilibrium)?risk*49:equilibrium
-  s.heel=ease(s.heel,lean,dt,model.rollTime)
+  if(s.boat==='cat16')rollCat(s,lateral,aw.speed,dt)
+  else s.heel=ease(s.heel,lean,dt,model.rollTime)
   if(Math.abs(risk)>=1){
     tumble(s)
     evolveSea(s,c,dt)

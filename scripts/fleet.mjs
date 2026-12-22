@@ -415,6 +415,41 @@ try{
     assert.equal(await ui('crew-view').getAttribute('aria-pressed'),'false')
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('ria-tripulante')),'gaspar')
+  // Optional multi-screen pass, on explicit local request only.
+  if(process.argv.includes('--cat16')){
+    await page.goto('http://127.0.0.1:4173/?barco=cat16&trapecio=doble&tripulante=nemo')
+    await page.waitForFunction(()=>document.querySelector('#splash').hidden)
+    assert.equal(await ui('boat').inputValue(),'cat16')
+    assert.equal(await ui('wind').inputValue(),'20')
+    assert.equal(await ui('assist').inputValue(),'auto')
+    await page.waitForFunction(()=>document.querySelector('#wire-level').textContent.includes('2 fuera'))
+    await ui('pause').tap()
+    for(const [width,height] of [[393,852],[1194,834],[1440,900],[844,390]]){
+      await page.setViewportSize({width,height})
+      await settle()
+      const ok=await page.evaluate(()=>{
+        const r=document.querySelector('#wire-switch').getBoundingClientRect()
+        return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&
+          document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.id==='wire-switch'&&
+          ['.helm','.mainsheet'].every(q=>{
+            const b=document.querySelector(q).getBoundingClientRect()
+            return r.bottom<=b.top||r.left>=b.right||r.right<=b.left
+          })
+      })
+      assert.ok(ok,'El trapecio tapa un mando a '+width+' × '+height)
+      await snap('cat16-'+width)
+    }
+    await ui('wire-switch').selectOption('one')
+    assert.equal(await ui('harness').inputValue(),'one')
+    await gear()
+    await ui('departure').tap()
+    await ui('harness').selectOption('deck')
+    assert.equal(await ui('wire-switch').inputValue(),'deck')
+    await ui('try-cat').tap()
+    assert.equal(await ui('wire-switch').inputValue(),'both')
+    assert.equal(await ui('wind').inputValue(),'20')
+    console.log('Cat 16 · selector de trapecio, ejemplo al través y cuatro vistas OK')
+  }
   assert.deepEqual(errors,[])
   console.log('Flota de Vigo · tres barcos, rueda táctil en 2D y 3D, giro en pausa, paseos y escuela OK')
 }catch(error){

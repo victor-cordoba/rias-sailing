@@ -176,3 +176,7 @@ Dependen del MDT compartido y las alineaciones de las teselas 5-3 y 4-3. Al mira
 ### B03.1 y B06.1 · Herrajes y trabajo de escotas · Parcial
 
 El trenzado, los alojamientos de ocho puntas del J/80 y el Oceanis y la unión entre caña y mano tienen [pruebas de geometría](../tests/deck-hardware.test.mjs), [pruebas de escotas](../tests/ropework.test.mjs) y [vistas de diagnóstico](revisiones/herrajes/). Quedan la comprobación con referencias a escala y el navegador. Para B10.1 faltan el control de cada escota, las vueltas efectivas bajo carga, su liberación y una maniobra evaluable desde cubierta. Una mejora de apariencia no cierra la práctica.
+
+### B03.2 y A00.16 · Cat 16 con dos personas · P0 y P3 · En pruebas en rama
+
+Depende de desplazamiento, contacto de varios contornos, aparejo, tripulación y superficie del agua. Se comprueba que se pueda levantar el patín alto, bajarlo al sacar peso o amollar, cambiar de banda agachados, girar las dos palas, separar las estelas y permitir el paso de un obstáculo pequeño entre proas. [Pruebas del Cat 16](../tests/cat16.test.mjs) y [comparación de personajes y embarcación](revisiones/cat16/). Pendientes el gesto en iPad, la cámara en el arnés y el paso bajo la botavara en movimiento en ambos motores. Las fuerzas son aproximadas. El vuelco de catamarán y el adrizado permanecen abiertos.

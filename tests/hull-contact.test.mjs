@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fleet} from '../src/fleet.ts'
-import {lines,shapeOf,outline} from '../src/hull-contact.ts'
+import {lines,shapeOf,outlines} from '../src/hull-contact.ts'
 import {start} from '../src/sim.ts'
 import {findContact} from '../src/navigation.ts'
 import {resolveContact,impactHistory} from '../src/contact-response.ts'
@@ -11,7 +11,8 @@ const target=(hull)=>({x:hull.x,z:hull.z,vx:0,vz:0,radius:9,hull})
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' ≠ '+b)
 
 test('La proa alcanza el espejo, sin el margen de los marcadores de tráfico',()=>{
-  for(const id of Object.keys(fleet))for(const other of Object.keys(fleet)){
+  const monohulls=Object.keys(fleet).filter(id=>id!=='cat16')
+  for(const id of monohulls)for(const other of monohulls){
     const gap=(fleet[id].length+fleet[other].length)*.5
     const s={...start(id),heading:0,speed:2}
     const hull=shapeOf({...start(other),heading:0,z:-gap-.001})
@@ -36,9 +37,8 @@ test('Costado a costado, distintas escoras, ángulos y sentido de marcha',()=>{
   for(const id of Object.keys(fleet))for(const heel of [-19,0,19]){
     const s={...start(id),x:128,z:-957,heading:211,heel,sway:.7}
     const a=shapeOf(s)
-    const data=outline(a)
     let half=0,z=0
-    for(let j=0;j<data.length;j+=2){
+    for(const data of outlines(a))for(let j=0;j<data.length;j+=2){
       const u=data[j]-s.x,v=data[j+1]-s.z
       const side=-a.dz*u+a.dx*v
       if(side>half){half=side;z=a.dx*u+a.dz*v}

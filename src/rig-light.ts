@@ -54,6 +54,7 @@ export function projectedShade(){
 const feet={
   j80:[[.779,.8,.26,.094],[0,1.036,-.65,.127],[0,.66,2.93,.109]],
   oceanis:[[1.345,1.787,2.97,.112],[.596,1.695,.87,.112],[0,1.084,1.76,.093],[0,1.084,2.51,.093]],
+  cat16:[[1,.314,-.455,.078],[1,.36,1.62,.078],[0,.61,-.455,.086]],
   ilca:[[0,.055,.29,.053],[0,.24,-1.22,.071],[.225,.2,1.74,.072]]
 }
 function contact(id:BoatId){
@@ -116,7 +117,7 @@ export function rigLight(){
         lit.mulAssign(contact(id).mul(.42).oneMinus())
         // Umbra and penumbra of the spar. Project the eye-independent
         // sun ray in the boat frame so heel does not detach the shadow.
-        const mast=id==='ilca'?[-1.22,6,.031]:id==='j80'?[-.65,10,.065]:[-1.1,13.9,.084]
+        const mast=id==='cat16'?[-.455,8.72,.041]:id==='ilca'?[-1.22,6,.031]:id==='j80'?[-.65,10,.065]:[-1.1,13.9,.084]
         const ray=incident.xz,q=positionLocal.xz.sub(vec2(0,mast[0]))
         const t=q.dot(ray).negate().div(ray.dot(ray).max(.0001)).max(0)
         const range=positionLocal.y.add(incident.y.mul(t))
@@ -133,7 +134,7 @@ export function rigLight(){
         const relief=pad.rg.sub(.5).dot(incident.xz).mul(.36)
         lit.mulAssign(relief.add(pad.b.sub(.6).mul(.15)).mul(grip).add(1))
       }
-      if(grip&&deck){
+      if((grip||id==='cat16')&&deck){
         // The salt streaks stay on the mould. Only the short reflected
         // rays move with the water. Fade them out on the horizontal deck.
         const area=positionLocal.z.add(positionLocal.x.mul(.31)).mul(.38)
@@ -142,7 +143,7 @@ export function rigLight(){
         const wash=texture(gelcoat(),vec2(area.add(clock.mul(.061)),alt.mul(.76).add(clock.mul(.074))))
         const near=smoothstep(6,19,positionWorld.sub(cameraPosition).length()).oneMinus()
         const flank=smoothstep(.06,.42,incident.y.abs().add(.27)).mul(near)
-          .mul(smoothstep(id==='ilca'?.11:id==='j80'?.52:.87,id==='ilca'?.18:id==='j80'?.65:1.04,positionLocal.y).oneMinus())
+          .mul(smoothstep(id==='cat16'?.18:id==='ilca'?.11:id==='j80'?.52:.87,id==='cat16'?.31:id==='ilca'?.18:id==='j80'?.65:1.04,positionLocal.y).oneMinus())
         const lip=smoothstep(.08,.34,alt.sub(film.g.mul(.12))).oneMinus()
         const glint=wash.r.mul(.42).add(film.b.mul(.05)).mul(sunlight)
         const bounce=vec3(.46,.89,1).mul(glint).sub(vec3(.13,.069,.045))

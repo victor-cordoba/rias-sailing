@@ -2,7 +2,7 @@
 <h1 align="center">O Capitán do Carallo</h1>
 <p align="center"><strong>Conquista las Rías Baixas</strong></p>
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.12.0 del repositorio · 3 veleros · 24 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.12.0 del repositorio · 4 veleros · 24 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">Sal del Náutico de Vigo, cruza a Cangas o pon rumbo a las Cíes.<br>Si el viento te viene de proa, te toca ganar la isla bordo a bordo.</p>
@@ -25,6 +25,7 @@
 | [**J/80**](https://sailing.victorcordoba.com/?barco=j80) · Deportivo | Vira con la caña e intenta recuperar la velocidad al otro lado del viento. |
 | [**Oceanis 34.1**](https://sailing.victorcordoba.com/?barco=oceanis) · Crucero | Ponte a la rueda y enfila el vano central de Rande desde cubierta. |
 | [**ILCA 7**](https://sailing.victorcordoba.com/?barco=ilca) · Vela ligera | Prueba a amollar a tiempo. Si vuelcas, nada hasta la orza y adriza el barco. |
+| [**Cat 16**](docs/revisiones/cat16/) · En pruebas | Dos cascos, dos velas y dos personas al trapecio. Prueba a mantener un patín a un palmo del agua. |
 
 ## Tu primera salida
 

@@ -837,7 +837,7 @@ function roundTrip(s,originName){
 roundTrip({...start(),x:inlet.start.x,z:inlet.start.z},false)
 
 // Use the same pilot, terrain, fixed obstacles and moving ferry as in Paseo.
-// The UI uses the J/80. Also exercise these tracks with the other two hulls.
+// The UI uses the J/80. Also exercise these tracks with the entire fleet.
 // A stop advances the waypoint index, never the boat, wind or ferry clock.
 function baionaCircuit(tour,s,origin='directo'){
   const before={...s},pilot=continueAt(s,tour)
