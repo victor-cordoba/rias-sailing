@@ -60,8 +60,7 @@ function coastline(atlas:HTMLImageElement,profile:Profile){
 
 // The normal from the PBR sea includes both the geometric wave and the
 // short ripples. The same ray samples either a skyline or a mirrored camera.
-export function waterOptics(atlas:HTMLImageElement,profile:Profile,sky:T.Color){
-  const diffuseSky=uniform(sky).mul(.62)
+export function waterOptics(atlas:HTMLImageElement,profile:Profile){
   const coast=coastline(atlas,profile)
   const focal=uniform(new T.Vector2()),strength=uniform(0)
   const mirror=reflector({resolutionScale:.38,samples:0,generateMipmaps:true,bounces:true})
@@ -88,15 +87,13 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile,sky:T.Color){
     if(cinematic){
       const edge=projected.min(projected.oneMinus())
       // If the reflected ray leaves the screen or hits another wave,
-      // retain a diffuse share of the current sky instead of a dark frame.
+      // keep the prefiltered sky already present in the sea material.
       const visible=smoothstep(.005,.078,edge.x.min(edge.y)).mul(positive)
-      const reflected=mix(diffuseSky,mirror.rgb,visible)
-      const amount=visible.mul(.38).add(.62)
       // Approximate unresolved slope variance across a pixel with the
       // curvature of the fifth-power Fresnel term. Fade its contribution
       // near grazing incidence to keep the reflected fraction below one.
       const spread=view.oneMinus().pow(3).mul(.109).mul(fresnel.oneMinus())
-      return vec4(reflected,amount.mul(fresnel.add(spread)).mul(.98))
+      return vec4(mirror.rgb,visible.mul(fresnel.add(spread)).mul(.98))
     }
     const azimuth=atan(reflectVector.x,reflectVector.z.negate().add(1e-6)).div(2*Math.PI)
     // Project to texel centres. Only azimuth wraps. A ray below the
@@ -111,7 +108,7 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile,sky:T.Color){
     return vec4(sector.rgb,land.mul(fresnel).mul(strength))
   }
   function update(camera:T.PerspectiveCamera,x:number,z:number,level:number,fog:T.FogExp2,quality:number){
-    strength.value=quality>1?.71:0
+    strength.value=quality>1?.42:0
     if(quality>2){
       const projection=camera.projectionMatrix.elements
       focal.value.set(projection[0],projection[5])

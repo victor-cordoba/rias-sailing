@@ -18,6 +18,7 @@ import {sightline,type Landmark} from './landmarks'
 import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
+import {daylight,shadowReach} from './daylight.ts'
 import {makeWake} from './wake'
 import {makeGreenWater} from './green-water.ts'
 import {playerCrew} from './race-crew.ts'
@@ -34,7 +35,8 @@ import {buildPort,portObstacles} from './port'
 import {loadTerrain,splashZone} from './terrain'
 import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
-import {crestReader,ripplePhase,rippleTexture} from './ocean'
+import {crestReader,rippleTexture} from './ocean'
+import {seaSurface} from './sea-surface.ts'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {manualTide} from './tide'
@@ -59,7 +61,9 @@ export async function makeScene(){
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
-  const {sun,bg,glow,sky,change:setLight}=atmosphere(scene)
+  const {sun,bg,sky,change:setLight,light:sunlight,dome,connect}=atmosphere(scene)
+  const day=daylight(renderer,scene,sunlight,dome)
+  connect(day.relight)
   function change(name:string){setLight(name);revision++}
   function mesh(parent:T.Object3D,g:T.BufferGeometry,color:number,x=0,y=0,z=0){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
@@ -76,12 +80,12 @@ export async function makeScene(){
   const harbour=buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
   const skyline=coastLight(land,harbour.skyline,peak)
-  const optics=waterOptics(atlas,skyline,sky)
+  const optics=waterOptics(atlas,skyline)
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
   const {water,pos,stride,footprint,cell,surfaceY,update:updateSea}=waterGrid()
   const crest=crestReader(Float32Array.from({length:stride},(_,i)=>pos.getX(i)))
-  const foamTone=new T.Color(0xd1e8e8),thinWater=new T.Color(0x268b8a)
+  const thinWater=new T.Color(0x268b8a)
   // The ferry's clock immediately updates the chart and collisions.
   // Commit visual poses and wash once, when this frame's grid is ready.
   // A near analytic wave can diverge from a coarse triangle at 100 m.
@@ -94,33 +98,31 @@ export async function makeScene(){
     if(visual)trafficChop=chop
     placeFerries(time,false,chop,free,wind)
   }
-  const sea=new T.Mesh(water,new T.MeshStandardNodeMaterial({side:T.DoubleSide}))
+  const {ripples}=rippleTexture()
+  const surface=seaSurface(ripples)
+  const sea=new T.Mesh(water,surface.material())
   sea.add(optics.target)
   scene.add(sea)
-  const {ripples,detail:facets}=rippleTexture()
-  sea.material.map=facets
-  sea.material.color.setScalar(255/191)
-  sea.material.normalMap=ripples
   for(let i=0;i<pos.count;i++)water.attributes.uv.setXY(i,pos.getX(i)/14,-pos.getZ(i)/14)
   const tint=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3)
   water.setAttribute('color',tint)
+  const foam=new T.Float32BufferAttribute(new Float32Array(pos.count),1)
+  water.setAttribute('foam',foam)
   const shadeTraffic=trafficShade(portObstacles.slice(fixedCount),stride,pos,tint,footprint,cell)
-  sea.material.vertexColors=true
   // A separate material is necessary: a disabled uniform would still
   // schedule the reflector pass. Standard quality renders only once.
   const balanced=sea.material
   const market=marketLight(balanced,optics)
-  let cinema:{mat:T.MeshStandardNodeMaterial,shade:ReturnType<typeof marketLight>}|undefined
+  let cinema:{mat:T.MeshPhysicalNodeMaterial,shade:ReturnType<typeof marketLight>}|undefined
   function cine(){
     if(!cinema){
-      const mat=new T.MeshStandardNodeMaterial({side:T.DoubleSide,vertexColors:true,
-        map:facets,normalMap:ripples,color:balanced.color})
+      const mat=surface.material()
       green.seal(mat)
       cinema={mat,shade:marketLight(mat,optics,true)}
     }
     return cinema
   }
-  const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x156471),martino=new T.Color(0x299b95)
+  const waterBase=new T.Color(),deep=new T.Color(0x082d35),rodas=new T.Color(0x156471),martino=new T.Color(0x299b95)
   let visitors:ReturnType<typeof bowVisitors>|undefined
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
@@ -274,13 +276,11 @@ export async function makeScene(){
     const side=seatOffset(active)
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
-    finishRig.attach(group,sky,s.boat,sun,s.time,level,direct)
+    finishRig.attach(group,sky,s.boat,sun,s.time,level,direct,pixelCap>1&&direct>.5)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     const breeze=T.MathUtils.clamp(s.chop,0,1.5)
-    sea.material.normalScale.setScalar(.25+.31*breeze)
-    sea.material.roughness=.195+.045*breeze
-    ripplePhase(ripples,facets,cx,cz,s.rippleX,s.rippleZ)
+    surface.update(cx,cz,s.rippleX,s.rippleZ,breeze,sun,direct,level)
     updateSea(wave,cx,cz,s.time,s.chop)
     grid=true
     waterX=cx;waterZ=cz
@@ -464,7 +464,7 @@ export async function makeScene(){
       normal.fromBufferAttribute(water.attributes.normal,i)
       const cosine=Math.min(1,Math.abs(eye.dot(normal)))
       const fresnel=.02+.98*(1-cosine)**5
-      const warmth=Math.max(0,eye.reflect(normal).dot(sun))**32
+      eye.reflect(normal)
       waterBase.copy(deep)
       if(nearSand){
         const mix=shore.tint(cx+pos.getX(i),cz+pos.getZ(i))
@@ -488,7 +488,8 @@ export async function makeScene(){
         const clear=amount*coves
         if(clear)waterBase.lerp(seaGlass,clear*.91)
       }
-      color.copy(waterBase).lerp(sky,.58*fresnel).lerp(glow,.7*warmth*fresnel)
+      color.copy(waterBase)
+      let white=0
       if(coves)color.multiplyScalar(1-.51*coves*underSpan(cx+pos.getX(i),cz+pos.getZ(i)))
       const x=pos.getX(i)+cx-s.x,z=pos.getZ(i)+cz-s.z
       if(beach.mesh.visible){
@@ -504,7 +505,7 @@ export async function makeScene(){
           const backlit=direct*Math.max(0,eye.dot(sun))**4
           color.lerp(thinWater,.24*weight*backlit*T.MathUtils.smoothstep(bend,.08,.21))
           const froth=T.MathUtils.smoothstep(bend,threshold,threshold+.14)
-          color.lerp(foamTone,.77*weight*froth)
+          white=weight*froth
         }
       }
       if(shadow){
@@ -532,11 +533,15 @@ export async function makeScene(){
           color.multiplyScalar(1-.75*Math.max(0,1-r))
         }
       }
+      foam.setX(i,white)
       tint.setXYZ(i,color.r,color.g,color.b)
     }
     shadeTraffic(cx,cz)
-    tint.needsUpdate=true
+    foam.needsUpdate=tint.needsUpdate=true
     bg.position.copy(camera.position)
+    // Close views need finer texels on the deck and the faces.
+    const reach=portrait||inspect||rigView||onboard?4.2:closeUp?8.5*scale:shadowReach*scale
+    day.follow(boat,sun,reach,portrait||inspect||rigView||onboard?1.2:reach*.55,pixelCap>1&&direct>.5&&boat.visible)
     // Our own RAF (and QA's manual draws) may make multiple renders
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
@@ -548,5 +553,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,draw,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,scene,draw,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }
