@@ -349,7 +349,7 @@ async function launch(){
     previous=performance.now()
   })
   window.addEventListener('keydown',e=>{
-    if(scenic||settings.open||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
+    if(arcade||opening||scenic||settings.open||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer((e.key==='ArrowLeft'?-100:100)*steeringSign(s.boat))
     if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
@@ -581,15 +581,19 @@ async function launch(){
   // The main simulation stays paused in memory. Only the event scene renders.
   let arcade:((dt:number)=>void)|undefined,opening=false
   const secret=sequence()
-  document.addEventListener('click',async e=>{
+  const play=get('play-express'),error=get('express-error')
+  async function openExpress(){
     if(arcade||opening)return
-    const node=e.target as Node
-    const key=skipper.contains(node)?'c':get('course').contains(node)?'b':'-'
-    if(!secret(key,paused,performance.now()))return
-    e.preventDefault()
-    e.stopImmediatePropagation()
-    schoolMenu(false);rose.show(false)
     opening=true
+    settings.open=false
+    schoolMenu(false)
+    rose.show(false)
+    if(scenic)showLandscape(false)
+    release()
+    paused=true
+    pauseTools()
+    error.hidden=true
+    play.disabled=true
     try{
       const {expressGame}=await import('./express-game')
       if(!paused)return
@@ -601,7 +605,25 @@ async function launch(){
         frames=0
       })
       document.body.classList.add('express')
-    }finally{opening=false}
+    }catch(e){
+      console.error(e)
+      error.hidden=false
+      schoolMenu(true)
+    }finally{
+      opening=false
+      play.disabled=false
+      if(!error.hidden)play.focus({preventScroll:true})
+    }
+  }
+  play.onclick=()=>void openExpress()
+  document.addEventListener('click',e=>{
+    if(arcade||opening)return
+    const node=e.target as Node
+    const key=skipper.contains(node)?'c':get('course').contains(node)?'b':'-'
+    if(!secret(key,paused,performance.now()))return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    void openExpress()
   },true)
   // A still paused view only needs a new 3D frame after a change. The
   // instruments and touch targets keep their own refresh cadence. Never
@@ -778,6 +800,7 @@ async function launch(){
     }
     requestAnimationFrame(frame)
   }
+  if(search.get('modo')==='farina')void openExpress()
   frame(previous)
   get('status').textContent=''
   get('splash').hidden=true

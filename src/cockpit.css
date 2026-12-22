@@ -81,10 +81,20 @@ header #settings,header #settings[open]{
   box-shadow:0 12px 44px #0517205c;overflow:auto;max-height:calc(100dvh - var(--card-y) - var(--base));
   overscroll-behavior:contain;pointer-events:auto;backdrop-filter:blur(20px)
 }
-#school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:220px;padding:7px}
-#school button{display:block;width:100%;border-radius:16px;text-align:left;font-size:14px;background:transparent;border:none;box-shadow:none}
+#school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:min(266px,calc(100vw - 32px));padding:7px}
+#school button{
+  display:flex;gap:12px;align-items:center;width:100%;min-height:46px;padding:9px 12px;
+  border-radius:16px;text-align:left;font-size:15px;background:transparent;border:none;box-shadow:none
+}
+#school button>svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#school button:focus-visible{outline:2px solid #fdd295;outline-offset:-2px}
+#school button:active{background:#214759}
+#school #play-express svg{color:#ffce86}
+#play-express span{margin-left:auto;padding:4px 7px;border:1px solid #ffc98066;border-radius:13px;
+  font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:#ffce86;text-transform:uppercase}
+#express-error{margin:0 10px;padding:6px;color:#ffe3b1;font-size:14px}
 #school button[aria-pressed=true]{background:#fff7e4;color:#162f3b}
-#school #reset{color:#ffd08b}
+#school #reset{color:#ffdcaa;margin-top:4px;background:#ffffff0b}
 body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;max-width:calc(100vw - 204px)}
 body #lesson .modes:has(#take[hidden]){display:none}
 body #lesson #goal,body #lesson #result{width:auto}

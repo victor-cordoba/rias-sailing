@@ -134,9 +134,11 @@ Selecciona **Cambia de amura**. Empiezas al **rumbo 285°**, con **12 nudos de v
 Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.
 
 <details>
-<summary>El secreto del capitán</summary>
+<summary>Fariña Express · Planeadora o moto de agua</summary>
 
-En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
+Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Toca el vehículo, activa el sonido si quieres y pulsa **Arrancar**. La partida de vela espera en pausa.
+
+El atajo sigue disponible. En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
 
 En **Fariña Express** la entrega es en Praia do Rechupe. Pasa por las puertas verdes, esquiva las patrullas y conserva al menos tres fardos. Suelta Turbo antes de los giros. Cuando una patrulla se acerque verás **Gaspar · SOS ×1** encima de Turbo. Tócalo o pulsa **G**. El agente 00 Peixe dispara un par de sardinas torpedo. Solo puedes llamarlo una vez por carrera. La cuenta atrás se detiene durante el rescate. **Volver a vela** recupera tu barco en pausa.
 

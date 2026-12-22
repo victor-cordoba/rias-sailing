@@ -227,6 +227,16 @@ try{
   await ui('location').tap()
   const fix=await ui('chart-position').textContent()
   await ui('chart-close').tap()
+  await ui('skipper').tap()
+  await snap('modos')
+  await ui('play-express').tap()
+  await ui('express-start').waitFor({state:'visible'})
+  assert.equal(await page.locator('#express').count(),1)
+  await ui('return-sail').tap()
+  await page.locator('#express').waitFor({state:'detached'})
+  await settle()
+  assert.equal(await ui('pause').textContent(),'Seguir')
+  assert.equal(await ui('hud').textContent(),atRest)
   // Trigger the exact pause-only sequence without depending on SwiftShader's frame time.
   await page.evaluate(()=>{
     for(const id of ['skipper','skipper','skipper','skipper','skipper','course','course','skipper'])

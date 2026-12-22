@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- Fariña Express en el menú del capitán y en `?modo=farina`. Al volver, la navegación se queda en pausa en la misma posición. Sigue funcionando el atajo de ocho pulsaciones.
+
 - Dos escotas de foque continuas en el J/80 y el Oceanis. Las roldanas se orientan al virar y el cabo entra tangente al winche.
 
 - El rizado sigue los roles del viento. Reflejos menos recortados junto al casco en Cine. Consulta directa de las teselas y una sola actualización de la cámara al apuntar con prismáticos en pausa.

@@ -14,6 +14,8 @@
 
 [![Vista exterior del velero frente a Rodas en el juego](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas)
 
+**¿Te apetece una carrera nocturna?** Abre el menú del capitán y juega a [Fariña Express](https://sailing.victorcordoba.com/?modo=farina). Planeadora o moto de agua, seis fardos y una sola llamada a Gaspar.
+
 ## Elige tu barco
 
 | Sube a bordo | Pruébalo así |

@@ -177,10 +177,12 @@
 </button>
 </header>
 <nav id="school" aria-label="Modos y escuela" hidden>
-<button id="ria" aria-pressed="true">Ría · Navegación libre</button>
-<button id="buoy" aria-pressed="false">A la boya</button>
-<button id="tack" aria-pressed="false">Cambia de amura</button>
-<button id="reset">↻ Reiniciar salida</button>
+<button id="ria" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3v13H3L13 3ZM16 7v9h5L16 7ZM3 19l3 2h12l3-2H3Z"/></svg>Ría · Navegación libre</button>
+<button id="buoy" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M5 16l2-4h10l2 4H5ZM10 12l1-6h2l1 6M12 2v1M6 5l1 1M18 5l-1 1"/></svg>A la boya</button>
+<button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg>Cambia de amura</button>
+<button id="play-express" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h12l7-6h-6l-5 2H3l1 4ZM6 20h7M1 8h6M5 5h6M14 11l-4-3H9"/></svg>Fariña Express<span aria-hidden="true">Arcade</span></button>
+<p id="express-error" role="alert" hidden>No se pudo abrir el modo arcade. Vuelve a intentarlo.</p>
+<button id="reset"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg>Reiniciar salida</button>
 </nav>
 <div id="lesson" hidden><div class="modes">
 <button id="take" hidden>Tomar la caña</button>

@@ -150,3 +150,5 @@ Mantén las [referencias PNOA de O Berbés](docs/revisiones/berbes/). Tras mover
 Al modificar la óptica del mar, conservar el avance de fase a paso fijo en [sim.ts](src/sim.ts), la continuidad de UV en [ocean.ts](src/ocean.ts) y la referencia de altura única. Comparar [estas vistas de Cine](docs/revisiones/reflejos/) con los encuadres del navegador, incluido el ILCA. El filtrado del reflejo pertenece a Cine. Equilibrada debe conservar una sola pasada.
 
 En los dos barcos con foque, mantener la unión de la parte móvil de cada escota con la primera vuelta fija. Comparar [el recorrido](docs/revisiones/escotas/) y probar las dos amuras al cambiar poleas, brazolas o tambores. El ILCA conserva su propio aparejo.
+
+El propietario ha pedido acceso directo a Fariña desde el menú del capitán. Mantener `?modo=farina`, el botón y la combinación de toques. Al salir debe quedar la partida anterior en pausa. El modo se carga bajo demanda.

@@ -166,3 +166,7 @@ En V8, 222 pruebas aprobadas, tipado estricto con las declaraciones disponibles 
 ### Poleas del foque y paso al winche
 
 [Recorrido](docs/revisiones/escotas/) del puño deformado al tambor mediante dos roldanas orientables por banda. Se han corregido los roces con la base del winche y el soporte del Oceanis. En V8 pasaron 19 pruebas seleccionadas de aparejo, casco y cubierta. Los mandos siguen gobernando la navegación, queda la práctica manual de la virada.
+
+### Acceso a Fariña
+
+Menú del capitán con iconos y Fariña Express a un toque. El acceso `?modo=farina` comparte la carga diferida y la salida con la combinación original. En V8 se ha probado la apertura, doble toque, salida, recuperación tras fallo de carga, atajo y reanudación con el módulo pendiente, usando dobles de interfaz. El [recorrido de flota](scripts/fleet.mjs) comprueba también la selección en móvil y la reapertura por atajo.
