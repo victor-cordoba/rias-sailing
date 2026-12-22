@@ -63,7 +63,10 @@ const views=new Map([
   ['terminal',['Bouzas · Terminal','Terminal de Bouzas']],
   ['alcabre',['Alcabre · Museo do Mar','Museo do Mar']],
   ['espigon',['Alcabre · Museo do Mar','Faro do Museo']],
-  ['samil',['Samil · Praia','Praia de Samil']]
+  ['samil',['Samil · Praia','Praia de Samil']],
+  ['toralla',['Illa de Toralla','Torre de Toralla']],
+  ['ponte-toralla',['Illa de Toralla','Ponte de Toralla']],
+  ['poniente',['Toralla · Poñente','Torre de Toralla']]
 ])
 export function openingView(key:string|null){
   const pair=key&&views.get(key)

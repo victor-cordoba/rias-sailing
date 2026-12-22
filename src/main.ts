@@ -16,6 +16,7 @@ import {landmarks,behindLand} from './landmarks'
 import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,departureState,starts} from './navigation'
+import {nearSpan} from './toralla-site'
 import {keelDraft,rudderLift,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
@@ -1046,7 +1047,10 @@ async function launch(){
         action='trim'
         label='Amollar a '+tip.sheet+'°'
       }else if((cruise||race)&&!arrived&&!guide&&race?.player.leg!==4){
-        if(underKeel(s,tide.level)<.4){
+        if(nearSpan(s,90)){
+          alert='Puente de Toralla'
+          hint='Paso cerrado al mástil · Rodea la isla'
+        }else if(underKeel(s,tide.level)<.4){
           alert='Poco calado · Samil'
           hint=rudderLift(s,tide.level)>.03?'Pala levantada · Menos gobierno':
             s.boat==='ilca'&&s.board>.15?'Arena simulada · Sube la orza':'Arena simulada · Pon rumbo oeste'

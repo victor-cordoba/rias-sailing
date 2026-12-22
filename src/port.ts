@@ -1,4 +1,6 @@
 import {carrierHull,hullCoating,parkedCar} from './ro-ro.ts'
+import {registerToralla} from './toralla.ts'
+import {tower} from './toralla-site.ts'
 import {buildSamil} from './samil.ts'
 import {buildAlcabre} from './alcabre.ts'
 import {buildBouzas} from './bouzas.ts'
@@ -145,6 +147,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       pose.quaternion.setFromUnitVectors(up,v.normalize())
       add(kind,col,floating)
     }
+    // Pitch the local deck around its transverse axis before yaw. The
+    // road meets both surveyed banks without a staircase or new meshes.
+    function slope(col:number,x:number,z:number,width:number,thickness:number,run:number,h0:number,h1:number){
+      const q=at(x,z),pitch=Math.atan2(h0-h1,run)
+      pose.position.set(q.x,(h0+h1)/2,q.z)
+      pose.rotation.set(pitch,a,0,'YXZ')
+      pose.scale.set(width,thickness,Math.hypot(h1-h0,run))
+      add('box',col,floating)
+    }
     function solid(x:number,z:number,w:number,d:number,sections?:Sections){
       // The circles still feed the broad water mask. The chart and narrow
       // contact phase use a single oriented contour shared by the chain.
@@ -180,7 +191,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         put(i%3?0xf8f6ef:0xe9e9e4,(i+.5)*w-width/2,(top-1.3)/2,edge-.014,w,top+1.28,.028,'ashlar')
       }
     }
-    return {put,beam,solid,at,quay,facing}
+    return {put,beam,solid,at,quay,facing,slope}
   }
 
   // Inshore end to seaward end. The hull, chain of collision discs and
@@ -1473,11 +1484,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // would stretch their culling spheres across the channel to Cangas.
   const updateLines=buildBouzas(area,height,port)
   for(const kind of kinds)upload(kind,4400,'Bouzas')
+  const detailToralla=registerToralla(area)
+  for(const kind of kinds)upload(kind,8200,'Torre de Toralla')
   buildAlcabre(area,height)
   for(const kind of kinds)upload(kind,3100,'Alcabre')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
-  let built=false,islesBuilt=false,samilBuilt=false
+  let built=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
     if(!built&&Math.hypot(x+9850,z-12000)<10500){
       buildBaionaLand(area,height)
@@ -1493,6 +1506,16 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       buildSamil(area,height)
       for(const kind of kinds)upload(kind,902,'Samil')
       samilBuilt=true
+    }
+    if(!torallaBuilt&&Math.hypot(x-tower.x,z-tower.z)<(magnified?6970:3180)){
+      detailToralla(height)
+      // The deck, houses and canopy frame the tower from Samil, even
+      // with the naked eye. Delay panes, stonework and rails until closer.
+      for(const kind of kinds){
+        const profile=kind==='box'||kind==='wall'||kind==='house'||kind==='hip'||kind==='tree'
+        upload(kind,profile?2040:1330,'Toralla')
+      }
+      torallaBuilt=true
     }
     updateLines(x,z,magnified,level)
     finish.level.value=level

@@ -24,6 +24,7 @@ import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
+import {torallaWatch,westWatch,onSpan} from '../../src/toralla-site.ts'
 import {samilWatch,sandEdge} from '../../src/samil-site.ts'
 import {museumWatch,alongMuseum} from '../../src/alcabre-site.ts'
 import {bouzasPoint,terminal,carrier,bouzasWatch} from '../../src/bouzas-site.ts'
@@ -34,8 +35,9 @@ import {footprints,departureProblem} from '../../src/chart-travel.ts'
 const data=await readFile(new URL('../../src/vigo.b64',import.meta.url),'utf8')
 const sectors=await readFile(new URL('../../src/harbours.b64',import.meta.url),'utf8')
 const islands=await readFile(new URL('../../src/cies.b64',import.meta.url),'utf8')
+const toralla=await readFile(new URL('../../src/toralla.b64',import.meta.url),'utf8')
 const alcabre=await readFile(new URL('../../src/alcabre.b64',import.meta.url),'utf8')
-const {height,base,patches}=await coastField(data,sectors+'\n'+islands+'\n'+alcabre)
+const {height,base,patches}=await coastField(data,sectors+'\n'+islands+'\n'+alcabre+'\n'+toralla)
 const {width:w,rows:h,x0,z0,land,step}=base
 const count=w*h
 const col=x=>(x-x0)/step, row=z=>(z-z0)/step
@@ -51,6 +53,35 @@ const visiblePort=()=>{
   let n=0
   scene.traverseVisible(mesh=>{if(mesh.isInstancedMesh&&!southern(mesh))n+=mesh.count})
   return n
+}
+// Toralla. Only the tower is needed at long range, but masts must
+// meet the entire span before the forest and the road have been loaded.
+{
+  assert.equal(scene.getObjectByName('Toralla · wall'),undefined)
+  for(const id of Object.keys(fleet)){
+    const s=start(id)
+    for(const watch of [torallaWatch,westWatch]){
+      assert.equal(departureProblem(watch,id,height,1.2,portObstacles),'')
+    }
+    // The low mainland ramp crosses several empty cells in the 25 m DTM.
+    // Preserve the contact there as well, even before the LOD is requested.
+    for(let v=-227;v<270;v+=.5){
+      const centre=onSpan(0,v)
+      assert.equal(contact({...s,...centre,heading:30},()=>0,portObstacles),'Colisión')
+    }
+    for(let v=-130;v<130;v++){
+      const centre=onSpan(0,v)
+      assert.equal(contact({...s,...centre,heading:30},height,portObstacles),'Colisión')
+      if(v%5)continue
+      assert.match(departureProblem(centre,id,height,0,portObstacles),/Toralla/)
+      for(const u of [-34,-12,12,34]){
+        const lateral=onSpan(u,v)
+        if(height(lateral.x,lateral.z)===0){
+          assert.notEqual(contact({...s,...lateral,heading:30},height,portObstacles),'Colisión')
+        }
+      }
+    }
+  }
 }
 const all=visiblePort()
 const positions=structuredClone(portObstacles)
@@ -152,7 +183,11 @@ assert.ok(yardsOnly.every(m=>m.visible)&&city.every(m=>!m.visible))
 assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
 assert.ok(fittings.every(m=>!m.visible))
 assert.ok(museum.every(m=>m.visible))
-assert.equal(visiblePort()+hiddenGear()+city.reduce((n,m)=>n+m.count,0),all)
+// From here the binoculars reach the silhouette of Toralla. Count
+// only the expected new groups on top of the original Vigo frame.
+const profile=['tree','wall','house','hip','box'].map(k=>scene.getObjectByName('Toralla · '+k))
+assert.ok(profile.every(m=>m?.visible))
+assert.equal(visiblePort()+hiddenGear()+city.reduce((n,m)=>n+m.count,0),all+profile.reduce((n,m)=>n+m.count,0))
 harbour.update(150,-60,false)
 assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
 assert.deepEqual(portObstacles,positions)
@@ -265,6 +300,27 @@ const portCount=portObstacles.length
   harbour.update(150,-60,false)
   assert.equal(portObstacles.length,portCount)
   console.log('Alcabre · contacto de muro, escollera y ensanche del faro')
+}
+{
+  harbour.update(torallaWatch.x,torallaWatch.z,false)
+  const district=[]
+  scene.traverse(m=>{if(m.name.startsWith('Toralla · ')||m.name.startsWith('Torre de Toralla · '))district.push(m)})
+  assert.ok(district.length<=13&&district.length>=8)
+  assert.ok(district.every(m=>m.visible&&m.isInstancedMesh))
+  const triangles=district.reduce((n,m)=>n+m.count*(m.geometry.index??m.geometry.attributes.position).count/3,0)
+  assert.ok(triangles<32000)
+  harbour.update(samilWatch.x,samilWatch.z,false)
+  for(const kind of ['tree','wall','house','hip','box']){
+    assert.ok(scene.getObjectByName('Toralla · '+kind)?.visible,'Perfil ausente desde Samil · '+kind)
+  }
+  assert.equal(scene.getObjectByName('Toralla · balcony').visible,false)
+  harbour.update(150,-60,false)
+  assert.ok(district.every(m=>m.visible===m.name.startsWith('Torre de Toralla · ')))
+  harbour.update(westWatch.x,westWatch.z,true,1.2)
+  assert.ok(district.every(m=>m.visible&&m.position.y===0))
+  assert.equal(portObstacles.length,portCount)
+  harbour.update(150,-60,false)
+  console.log('Toralla ·',district.length,'lotes y',triangles,'triángulos con la torre')
 }
 // Samil. A visit can also be triggered by approaching from Alcabre.
 // Its boardwalk stays on shore, without adding hidden contacts at sea.
@@ -497,7 +553,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   // A clear spawn alone missed the collision 29 s after casting off at Vigo.
   // Exercise the live hull, wind, leeway and both ferries, without steering.
   const scan=nearbyObstacles(all,portObstacles.length)
-  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch,samilWatch]
+  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch]
   for(const site of launches)for(const id of Object.keys(fleet))for(const auto of [false,true]){
     const s=departureState(id,site),input=defaults()
     const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
@@ -641,7 +697,7 @@ for(const [k,sign] of [[east,-1],[west,1]]){
 const route=[anchor('San Simón'),{name:'Vano este',k:east},{name:'Vano oeste',k:west},
   anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas'),
   anchor('Monteferro'),anchor('Baiona · Monterreal'),anchor('Baiona · La Pinta'),anchor('Vigo · Náutico'),
-  anchor(bouzasWatch.name),anchor(museumWatch.name),anchor(samilWatch.name),anchor('Monteferro')]
+  anchor(bouzasWatch.name),anchor(museumWatch.name),anchor(samilWatch.name),anchor(torallaWatch.name),anchor(westWatch.name),anchor('Monteferro')]
 for(const {k,name} of route)assert.ok(clear[k],'Punto de paso bloqueado '+name)
 for(let i=1;i<route.length;i++){
   const a=route[i-1],b=route[i],steps=passage(a.k,b.k)

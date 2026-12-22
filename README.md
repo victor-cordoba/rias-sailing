@@ -2,7 +2,7 @@
 <h1 align="center">O Capitán do Carallo</h1>
 <p align="center"><strong>Conquista las Rías Baixas</strong></p>
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.12.0 del repositorio · 3 veleros · 21 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.12.0 del repositorio · 3 veleros · 23 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">Sal del Náutico de Vigo, cruza a Cangas o pon rumbo a las Cíes.<br>Si el viento te viene de proa, te toca ganar la isla bordo a bordo.</p>
@@ -34,7 +34,7 @@
 
 ## De San Simón a Baiona
 
-**Vigo y la ría** · Náutico, Marina, Trasatlánticos, Guixar, terminal de Bouzas, Museo do Mar de Alcabre, playa de Samil, Cangas, puente de Rande, ensenada de San Simón, sus islas y boca de la ría.<br>
+**Vigo y la ría** · Náutico, Marina, Trasatlánticos, Guixar, terminal de Bouzas, Museo do Mar de Alcabre, playa de Samil, isla y puente de Toralla, Cangas, puente de Rande, ensenada de San Simón, sus islas y boca de la ría.<br>
 **Cíes** · Rodas, faro, playa de San Martiño, oeste del Lago dos Nenos, cantil del lago y cala de Nosa Señora.
 
 **Baiona** · Monteferro, Estelas, fortaleza de Monterreal y la carabela La Pinta.

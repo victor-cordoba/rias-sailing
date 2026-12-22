@@ -378,3 +378,9 @@ Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego c
 ### Pala y orza del ILCA
 
 [Perfil y comparación de tres cartas](docs/revisiones/orza/). Acercar la cámara a la popa y girar la caña a ambas bandas con la pala arriba y abajo. Verificar en los tres modos de carta el cambio de rayas al modificar orza, barco y marea. Confirmar en pantalla estrecha que se puede leer la alerta y pulsar Pedir ayuda y Parar ayuda. Con el barco parado, levantar la orza y soltar la pausa. Revisar que el buque flota donde estaba, sin salto ni reinicio del daño.
+
+## Illa de Toralla
+
+[Comparativa y referencia en planta](docs/revisiones/toralla/). Se revisaron vistas a nivel del mar, detalle a 3× y tres proporciones de pantalla por software. Desde Samil la torre perdía el puente y los árboles a simple vista. Se amplió la distancia del perfil y se conservaron los pasamanos solo de cerca. Se variaron los tejados y las copas y se revisaron las rampas en la costa baja.
+
+Pendiente en navegador. Con Vite ejecutar `node scripts/closeups.mjs toralla ponte-toralla poniente` y repetir con `WEBGPU=1`. Vigilar reflejos y juntas de las terrazas, contacto con el tablero desde los dos lados, visibilidad del cierre al ampliar la carta y lectura del único rótulo en la isla desde Samil. Contrastar con perfiles laterales autorizados antes de dar por bueno el alzado.

@@ -1,13 +1,13 @@
 import {drawRegattaMap} from './regatta-map'
 import type {Regatta} from './regatta'
 import {placeNames} from './chart-labels'
+import {localName,chartPlace} from './chart-places'
 import {minutesTo} from './route'
 import {starts} from './navigation'
 import {rad,type State} from './sim'
 
 type Point={x:number,z:number}
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z)
-export const localName=(title:string)=>title.replace('Baiona · La Pinta','La Pinta').replace('Puente de Rande','Rande').replace('Boca de la ría','Boca').replace('Lago dos Nenos','O Lago').replace('Trasatlánticos','Muelle').split(' · ')[0]
 const nautical=(d:number)=>(d/1852).toFixed(d<1852?3:2).replace('.',',')+' mn'
 
 // This is the simulated vessel only. No browser location or external map service.
@@ -114,11 +114,13 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     const blocked=[{x:sx,y:sy,rx:19,ry:19}]
     const palette=['#f39e32','#33a983','#ef945e','#00a2b9','#ed924a','#319975','#926748','#297653','#43729c']
     for(const [i,p] of starts.entries()){
-      const x=X(p),y=Y(p)
-      if(distance(p,boat)<1250||x<30||x>370||y<10||y>177)continue
+      const town=chartPlace(p,false,true)
+      if(!town)continue
+      const x=X(town),y=Y(town)
+      if(distance(town,boat)<1250||x<30||x>370||y<10||y>177)continue
       pin(x,y,palette[i]??'#319975')
       blocked.push({x,y,rx:7,ry:7})
-      const name=p.name==='Cíes · Rodas'?'Rodas':localName(p.name)
+      const name=town.name
       captions.push({name,x,y,width:ctx.measureText(name).width+6})
     }
     ctx.fillStyle=night?'#dbedea':'#365457'

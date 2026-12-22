@@ -1,3 +1,4 @@
+import {torallaSurface} from './toralla-site.ts'
 import {samilGrid,samilSurface} from './samil-site.ts'
 import {breakwater,museumSurface} from './alcabre-site.ts'
 import {terminal,apronSurface} from './bouzas-site.ts'
@@ -119,13 +120,15 @@ export async function coastField(encoded:string,detail:string){
     // sampled heights, all patch borders and other ports untouched.
     const vigo=p.contains(front.x,front.z)
     const cangas=p.contains(bend.x,bend.z)
+    const toralla=p.x0===-6528&&p.z0===4256
     const alcabre=p.contains(breakwater.x,breakwater.z)
-    if(vigo||cangas||alcabre||p.contains(domaio.x,domaio.z)){
+    if(toralla||vigo||cangas||alcabre||p.contains(domaio.x,domaio.z)){
       for(let j=1;j<p.rows-1;j++)for(let i=1;i<p.width-1;i++){
         const k=j*p.width+i
         const x=p.x0+i*p.step,z=p.z0+j*p.step
         const h=p.surface[k]
-        if(alcabre)p.surface[k]=museumSurface(x,z,h)
+        if(toralla)p.surface[k]=torallaSurface(x,z,h)
+        else if(alcabre)p.surface[k]=museumSurface(x,z,h)
         else if(cangas)p.surface[k]=marketHeight(x,z,dikeHeight(x,z,h))
         else if(vigo)p.surface[k]=guixarHeight(x,z,promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h))))
         else p.surface[k]=apronHeight(x,z,h)

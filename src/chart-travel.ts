@@ -1,3 +1,4 @@
+import {nearSpan} from './toralla-site.ts'
 import {keelDraft,shallow} from './samil-bank.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {outline,type WaterShape} from './hull-contact.ts'
@@ -83,6 +84,7 @@ export function departureProblem(p:Point,id:BoatId,height:Sounding,level:number,
     if(h!==0)return 'Muy cerca de la costa'
     if(shallow({x,z},draft,level))return 'Muy cerca del banco de arena simulado'
   }
+  if(nearSpan(p,reach))return 'Puente de Toralla · Paso cerrado en el juego'
   if(occupied(p,obstacles,reach)||occupied(p,race,reach))return 'Obstáculo cercano · Elige otro punto'
   return ''
 }
