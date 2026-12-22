@@ -1,6 +1,6 @@
 # Siguientes tareas
 
-**0.12.0**. Los [cinco módulos](docs/relevo/README.md) del relevo ya están conectados. Revisar el último asiento de [progreso](PROGRESS.md), las referencias actuales y la [PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26) antes de publicar o continuar. Reservar una única actualización de la vista nativa para el conjunto probado. Consultar el [plan V01–V32](docs/PLAN-DE-ACCION.md) y el [backlog](docs/BACKLOG.md).
+**0.12.0**. Los [cinco módulos](docs/relevo/README.md) del relevo ya están conectados. Revisar el último asiento de [progreso](PROGRESS.md), las referencias actuales y la [PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26) antes de publicar o continuar. La [vista nativa](https://plucky-lightpink-elk-26.hostingersite.com/) ya sirve `cfb328a`. Conservarla durante el bloqueo de Actions. No disparar la matriz al actualizar las pruebas documentales. Consultar el [plan V01–V32](docs/PLAN-DE-ACCION.md) y el [backlog](docs/BACKLOG.md).
 
 **Prioridad del jugador**. Repetir en Safari físico de iPad la escora en ambas amuras y el ejercicio `?modo=vuelco` del ILCA. Verificar el francobordo y los herrajes de cubierta. Comparar desde el agua los reflejos y las bandas de marea, después el frente cercano de Vigo a Cangas. Faltan referencias independientes de fachada y cotas, y mediciones de rendimiento en el dispositivo. Los pasos virtuales de Vigo y Rodas a Baiona ya tienen prueba con los tres cascos.
 

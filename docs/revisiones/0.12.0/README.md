@@ -43,3 +43,15 @@ Las puertas, defensas y franjas de marea permiten leer mejor la escala junto al 
 | ![Orillas y espuma](augacero-calle.jpg) | ![Agua pulverizada](augacero-rescate.jpg) |
 
 Augacero, sus patrullas y los personajes son ficticios. Son escenas del juego a 60 pasos de simulación por segundo. La luz de los faroles, los perfiles de los montes y algunos reflejos se aproximan para evitar una segunda cámara en la carrera. Aún se perciben las aristas de la roca y el modelado estilizado de los personajes.
+
+## Comprobación pública en Hostinger
+
+La [vista de la PR #26](https://plucky-lightpink-elk-26.hostingersite.com/) sirvió `cfb328a` con huella `f9b3af0b1ba4` el 22 de diciembre de 2026. Imágenes obtenidas directamente desde el sitio por HTTPS sin sesión en Chromium. La URL de la PR es temporal.
+
+| [Fariña Express](https://plucky-lightpink-elk-26.hostingersite.com/?modo=farina) | Turbo y gas |
+| --- | --- |
+| ![Salida de la planeadora](prueba-pr-seleccion.jpg) | ![Cruce junto a las bateas](prueba-pr-velocidad.jpg) |
+| **[Vuelco del ILCA](https://plucky-lightpink-elk-26.hostingersite.com/?modo=vuelco)** | **Recuperación** |
+| ![Advertencia de escora y botón para amollar](pr-vuelco-aviso.jpg) | ![Patrón apoyado en la orza](pr-vuelco-right.jpg) |
+
+Al [volver a bordo](pr-vuelco-abordo.jpg) la mayor queda a 88°, con la orza completamente bajada. El viento del ejercicio sigue en 19 nudos. La prueba se detuvo en ese instante para tomar la captura. Caza poco a poco al recuperar el gobierno.
