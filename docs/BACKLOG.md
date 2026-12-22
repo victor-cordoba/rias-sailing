@@ -4,6 +4,10 @@
 
 **Primera meta**. Salir a vela del Náutico de Vigo, reconocer Cangas sin etiquetas, cruzar bajo Rande hacia San Simón y volver hasta Cíes por agua continua. Mantener la escuela y el gobierno con dos dedos. El detalle del puerto y el reconocimiento desde cubierta tienen preferencia sobre los modos futuros.
 
+## Revisión de las instrucciones más recientes
+
+[Plan de acción V01–V15](PLAN-DE-ACCION.md). Incluye desarrollo, límites, dependencias, pruebas y siguiente paso para los cambios de la costa, los controles, la tripulación y ambos modos. El acceso visible desde el capitán prevalece sobre la petición original de ocultar Fariña Express.
+
 ## Cómo usar este registro
 
 Cada ID conserva la prioridad del plan maestro. Las letras A, B y C corresponden a una distribución orientativa del esfuerzo del 60 %, 30 % y 10 %. Son decisiones de planificación. El progreso se acredita con entregas verificadas. El orden de las dependencias permite adelantar una parte independiente si falta un dato o un permiso.

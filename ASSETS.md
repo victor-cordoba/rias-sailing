@@ -192,3 +192,7 @@ Las [cuatro roldanas](src/sheet-blocks.ts), los soportes, las [escotas](src/shee
 ### Regata de Vigo
 
 Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos subdivisiones. Las boyas hinchables, los gallardetes, la guía, los colores de los equipos y la señal sonora son originales. No se importa ningún modelo nuevo. [Diagnóstico 3D](docs/revisiones/regata/).
+
+### Emblemas de la flota
+
+[Sail-art](src/sail-art.ts) dibuja ESP y un delfín vectorial original sobre los paños. El foque usa dos perfiles del MDT de IGN y Xunta de Galicia, CC BY 4.0. Se toman alturas máximas por franjas de 64 m, se filtran las más próximas al observador y se exagera la escala vertical para impresión. Ver [procedencia](GEODATA.md) y [prueba de la proyección](docs/revisiones/velas/).

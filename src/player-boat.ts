@@ -68,8 +68,9 @@ function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:Re
 // One floating reference and one active model. Cache fittings by hull so
 // changing the selection never rebuilds the terrain or duplicates obstacles.
 export function boatLocker(root:T.Group){
-  const mainMap=sailcloth(false)
-  let jibMap:ReturnType<typeof sailcloth>|undefined
+  // Only the printed layer depends on the hull. Reuse each relief map
+  // and create the next pair of sails on first selection of that boat.
+  let mainRelief:T.DataTexture|undefined,jibRelief:T.DataTexture|undefined
   function build(id:BoatId){
     const group=new T.Group(),tiller=new T.Group(),boom=new T.Group(),jib=new T.Group()
     group.name=fleet[id].name
@@ -77,9 +78,13 @@ export function boatLocker(root:T.Group){
     const cut=cuts[id],front=cut.jib
     boom.position.set(0,cut.main[0],cut.main[1])
     const update:(helm:number,load:number,board:number)=>void=({j80:sport,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    const mainMap=sailcloth(false,cut.main,mainRelief)
+    mainRelief=mainMap.bump
     const mainsail=cloth(boom,mainMap)
     const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
-    const foresail=front?cloth(jib,jibMap??=sailcloth(true)):undefined
+    const jibMap=front?sailcloth(true,front,jibRelief):undefined
+    if(jibMap)jibRelief=jibMap.bump
+    const foresail=jibMap?cloth(jib,jibMap):undefined
     const guard=front?skirt(id==='oceanis'):undefined
     const sheets=front?headsailSheets(group,id==='oceanis'):undefined
     if(front){

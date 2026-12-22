@@ -28,12 +28,14 @@
   <div id="air">
     <div id="wind-indicator" class="flow">
       <div class="dial" aria-hidden="true">
+        <span class="dial-north"></span>
         <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V8H-1.5V-2L-6 0Z"/><circle cy="10" r="3.5" fill="#6effbd"/></svg>
       </div>
       <div><strong>Viento real</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-from"></span></div>
     </div>
     <div id="apparent-indicator" class="flow">
       <div class="dial" aria-hidden="true">
+        <span class="dial-north"></span>
         <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V8H-1.5V-2L-6 0Z"/><circle cy="10" r="3.5" fill="#6effbd"/></svg>
       </div>
       <div><strong>Aparente</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-from"></span></div>
@@ -76,7 +78,7 @@
 <button id="atlantic" type="button">Rodas → Faro de Cíes</button>
 <button id="homeward" type="button">Faro → Rodas</button>
 <button id="to-vigo" type="button">Rodas → Vigo</button>
-<p>Piloto con J/80. Toca la caña para gobernar. En Cangas, pulsa Seguir para volver.</p>
+<p>J/80 con piloto automático. Toca la caña para gobernar. En Cangas, pulsa ▶ arriba para volver a Vigo. La distancia restante se indica en millas náuticas (mn).</p>
 </div>
   </div>
   <div id="free-sail">
@@ -190,6 +192,7 @@
 <button id="take" hidden>Tomar la caña</button>
 </div>
 <div id="goal"></div><span role="status" id="result"></span>
+<progress id="tour-progress" aria-label="Progreso del paseo completo" hidden></progress>
 <button id="recover" type="button" hidden aria-describedby="goal result"></button></div>
 <footer>
   <div id="playback" role="group" aria-label="Tiempo del paseo" hidden>
@@ -232,7 +235,11 @@
     <input aria-label="Caña" id="tiller" type="range" min="-100" max="100" value="0">
   </section>
   <section class="mainsheet">
-    <label for="sheet">Mayor <output id="m"></output></label>
+    <div class="trim-head">
+      <label for="sheet">Mayor</label>
+      <button type="button" id="quick-trim" aria-label="Mayor automática" aria-pressed="false">Auto</button>
+      <output for="sheet" id="m"></output>
+    </div>
     <div id="rope" aria-hidden="true">
       <div class="line port"></div><div class="line starboard"></div>
       <div class="block"></div>

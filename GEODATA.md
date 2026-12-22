@@ -287,3 +287,5 @@ Cada detalle de 8 m debe quedar dentro de su tesela de 4096 m. El descodificador
 ### Campo de regatas frente a Vigo
 
 Coordenadas locales en metros, X al este y Z al sur. Centro de salida (670, −325), A (340, −490), B (410, −240). La línea perpendicular al primer tramo mide 72 m. El perímetro por los centros es de unos 902 m y aumenta al abrirse en los virajes. Boyas y campo temporales de juego, sin correspondencia con marcas reales. Carta, contacto y render usan [las mismas posiciones](src/regatta.ts).
+
+Los perfiles de los foques son una vista ortográfica hacia poniente de las Cíes. Se avanza desde el sur al norte en 107 cortes transversales con muestreo cada 8 m en X y Z. El segundo perfil conserva solo el terreno al este de X = −14 500 m. [La prueba](tests/sail-art.test.mjs) contrasta las alturas antes de exagerar la escala vertical.

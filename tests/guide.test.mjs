@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {breeze,createGuide,departure,passage} from '../src/guide.ts'
+import {remainingTour,milesLeft,crossing,islands,atlantic,inlet,homeward,toVigo,breeze,createGuide,departure,passage} from '../src/guide.ts'
 import {defaults,start,step} from '../src/sim.ts'
 import {logFix} from '../src/route.ts'
 
@@ -153,4 +153,25 @@ test('El regreso desde Rodas acepta la llegada del Freu y enlaza con Vigo',()=>{
   assert.equal(g.target.name,'Náutico de Vigo')
   assert.throws(()=>returnToVigo({...s,x:s.x-6}),/Rodas/)
   assert.equal(beyondVigo({...s,...g.target}).tour,inlet)
+})
+
+test('Paseos · millas hasta el final por todos los tramos, incluso ida y vuelta',()=>{
+  for(const tour of [crossing,islands,atlantic,inlet,homeward,toVigo]){
+    const p=tour.legs
+    let pos=tour.start,last=remainingTour(pos,p)
+    assert.ok(last>1000)
+    for(let i=0;i<p.length;i++){
+      const d=Math.hypot(pos.x-p[i].x,pos.z-p[i].z)
+      const after=remainingTour(p[i],p,i+1)
+      assert.ok(Math.abs(last-d-after)<1e-7)
+      const midway={x:(pos.x+p[i].x)/2,z:(pos.z+p[i].z)/2}
+      assert.ok(Math.abs(remainingTour(midway,p,i)-last+d/2)<1e-7)
+      assert.ok(after<last)
+      last=after
+      pos=p[i]
+    }
+    assert.equal(milesLeft(last),'0,000 mn')
+  }
+  assert.equal(milesLeft(1852*1.18),'1,180 mn')
+  assert.equal(milesLeft(1852*1.18-3.24),'1,178 mn')
 })

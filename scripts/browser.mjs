@@ -40,7 +40,7 @@ async function check(width, height, built = false, extra = false) {
       await landscape('barco')
       await ui('view').click()
       await ui('pause').click()
-      assert.match(await ui('wind-indicator').textContent(),/Del 015°/)
+      assert.match(await ui('wind-indicator').textContent(),/015°/)
       assert.ok(await ui('wind-indicator').locator('.dial svg').evaluate(n=>n.style.transform.includes('rotate')))
       await ui('skipper').click()
       await ui('reset').click()

@@ -6,7 +6,7 @@ import {localName,locationCard} from './location'
 import './chart.css'
 import {logFix} from './route'
 import {course,pins,markGate,signals,type Regatta} from './regatta'
-import type {Tour} from './guide'
+import {milesLeft,remainingTour,type Tour} from './guide'
 import {reciprocal} from './wind-dial'
 import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
 
@@ -372,7 +372,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       const dx=point.x-boat.x,dz=point.z-boat.z
       info=chartMark(dx,dz)
     }
-    if(!point&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+lengthNM(Math.hypot(passage[leg].x-boat.x,passage[leg].z-boat.z))
+    if(!point&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+milesLeft(remainingTour(boat,passage,leg))+' hasta '+passage[passage.length-1].card
     target.textContent=message||info
     get('clear').hidden=!point&&!message
     // Camera, bow and north are independent. Keep the chart north up.

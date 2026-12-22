@@ -9,7 +9,7 @@ import {changeRate,dashboard} from './dashboard'
 import {bearingLabel,flowLabel} from './wind-dial'
 import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
-import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
+import {remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,departureState,starts} from './navigation'
 import {pushOff,resolveContact,type Strike} from './contact-response'
@@ -65,6 +65,7 @@ async function launch(){
       lastUi=-500
     }
   }
+  const journey=document.querySelector<HTMLProgressElement>('#tour-progress')!
   const updateChart=installChart(land,obstacles,photos)
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
@@ -244,17 +245,33 @@ async function launch(){
   let guide:ReturnType<typeof createGuide>|undefined
   let rate=1,arrived:Tour|undefined,stopover=false
   const auto=()=>!!guide||(cruise||!!race)&&get('assist').value==='auto'
+  const trimButton=get('quick-trim')
   function assistance(){
     get('assist').disabled=!!guide
     get('wind').disabled=get('wind-from').disabled=!!race
     get('race-wind').hidden=!race
     get('sheet').disabled=auto()
+    trimButton.hidden=!cruise&&!race
+    trimButton.disabled=!!guide
+    trimButton.setAttribute('aria-pressed',String(auto()))
+    trimButton.title=guide?'El piloto trima la mayor':auto()?'Volver al trimado manual':'Activar mayor automática'
     get('playback').hidden=get('take').hidden=!guide
     rateTools()
     for(const id of ['ria','buoy','tack'])get(id).hidden=!!guide
     document.body.classList.toggle('auto',auto())
   }
-  get('assist').onchange=assistance
+  function changeAssist(){
+    assistance()
+    if(auto())get('sheet').value=String(coach(s,c).sheet)
+    sync()
+    lastUi=-500
+  }
+  get('assist').onchange=changeAssist
+  trimButton.onclick=()=>{
+    if(guide||!cruise&&!race)return
+    get('assist').value=auto()?'manual':'auto'
+    changeAssist()
+  }
   function sync(){
     const control=+get('tiller').value/100
     c.tiller=control*steeringSign(s.boat)
@@ -266,7 +283,7 @@ async function launch(){
     get('lever').style.transform='rotate('+c.tiller*.76+'rad)'
     get('rope').style.setProperty('--hauled',(88-c.sheet)*2.6+'px')
     get('grip').style.top=(17+65*(1-c.sheet/88))+'%'
-    get('m').textContent=(auto()?'Auto · ':'')+c.sheet+'°'
+    get('m').textContent=c.sheet+'°'
     get('kw').textContent=c.wind+' kn'
     get('df').textContent=bearingLabel(c.from)
     get('wind-report').textContent=c.wind?'Viento del '+bearingLabel(c.from)+' · Sopla hacia '+flowLabel(c.from):'Viento real en calma'
@@ -804,14 +821,29 @@ async function launch(){
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
       const flag=race?signals(race,s):undefined
-      const stage=flag?flag.title:stopover?'Escala · Cangas':guide?'Piloto · '+guide.target.name:
+      const sailing=guide&&!stopover&&!alert
+      journey.hidden=!sailing
+      get('goal').classList.toggle('towards',!!sailing)
+      get('lesson').classList.toggle('journey',!alert&&(!!guide||!!arrived))
+      let tourReadout=''
+      if(guide&&sailing){
+        const {tour,leg}=guide
+        const left=remainingTour(s,tour.legs,leg)
+        const total=remainingTour(tour.start,tour.legs)
+        const destination=tour.legs[tour.legs.length-1].card
+        journey.max=total
+        journey.value=Math.max(0,total-left)
+        tourReadout=milesLeft(left)+' hasta '+destination
+        journey.setAttribute('aria-valuetext',tourReadout.replace(' mn',' millas náuticas'))
+      }
+      const stage=flag?flag.title:stopover?'Escala · Cangas':guide?guide.target.name+' · '+(guide.leg+1)+'/'+guide.tour.legs.length:
         arrived?'Llegada · '+arrived.legs[arrived.legs.length-1].card:''
       get('goal').textContent=alert||stage||(cruise?'Salida · '+starts[place.selectedIndex].name:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=alert?hint:flag?flag.hint:stopover?'Seguir para volver a Vigo':atRodas()?'Paseos · Faro o Vigo':arrived===atlantic?'Paseos · Volver a Rodas':
-        atVigo()?'Paseos · Seguir a Rande':arrived===inlet?'Paseos · Seguir a Cíes':arrived?'En pausa · Seguir para navegar':inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):guide?
-        'Tramo '+(guide.leg+1)+'/'+guide.tour.legs.length+' · '+(Math.hypot(s.x-guide.target.x,s.z-guide.target.z)/1852).toFixed(2).replace('.',',')+' M':cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+      const result=alert?hint:flag?flag.hint:stopover?'Pulsa ▶ arriba para volver a Vigo':arrived?
+        '0,000 mn · ▶ Navegar · Paseos → '+(atRodas()?'Faro o Vigo':arrived===atlantic?'Rodas':atVigo()?'Rande':'Cíes'):
+        guide?tourReadout:inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión aprox. '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now

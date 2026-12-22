@@ -174,3 +174,8 @@ Menú del capitán con iconos y Fariña Express a un toque. El acceso `?modo=far
 ## 22 de diciembre de 2026 · 0.11.0 en la rama de trabajo
 
 El capitán abre Fariña Express o una [regata de cuatro J/80](docs/revisiones/regata/). La primera salida tiene 72 m de línea, 10 s de cuenta atrás y dos balizas de paso en el frente de Vigo. En V8 con TypeScript y Three.js, 226 pruebas correctas, comprobación de tipos sin diagnósticos y tres aperturas y retornos del arcade. La manga sintética guiada completó el recorrido en segundo lugar con la mayor automática. La prueba táctil se ha añadido a `scripts/fleet.mjs`. Quedan por comprobar el paquete de Node 24, el navegador y Hostinger para este lote.
+
+### PR #26 y lote dependiente
+
+- [PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26), `b6bf26d`. A las 13:20 UTC el bot oficial de Hostinger identificó esa revisión en [su vista temporal](https://plucky-lightpink-elk-26.hostingersite.com/). No se ha leído aquí su JSON por HTTPS. Las seis tareas de [Prueba de mar](https://github.com/victor-cordoba/rias-sailing/actions/runs/51067790706) terminaron antes de asignar una máquina. Sin registros de ejecución ni resultado de npm. No atribuir el fallo al código ni a una cuota concreta sin la anotación de GitHub. El propietario ha probado la 0.10.0.
+- [V04, V08 y V09](docs/PLAN-DE-ACCION.md) en la rama dependiente. Verificadas 41 pruebas relacionadas en V8 y tipos sin diagnósticos. Los seis paseos completos en la simulación a 60 Hz alcanzan 0,000 mn. San Simón–Rodas empieza a 13,232 mn y Vigo–Cangas–Vigo a 5,506 mn. La distancia restante puede aumentar al separarse durante un giro. Revisadas [las velas](docs/revisiones/velas/) en una proyección auxiliar. Pendientes comprobación con Node 24, Chrome y Safari.

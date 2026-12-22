@@ -102,3 +102,16 @@ export const beyondVigo=(s:State)=>continueAt(s,inlet)
 export const beyondSimon=(s:State)=>continueAt(s,islands)
 export const beyondRodas=(s:State)=>continueAt(s,atlantic)
 export const beyondFaro=(s:State)=>continueAt(s,homeward)
+
+// Distance along the remaining polyline. In particular, Vigo–Cangas–Vigo
+// must not read zero just because origin and destination coincide.
+export function remainingTour(p:{x:number,z:number},legs:readonly Waypoint[],leg=0){
+  let metres=0
+  for(let i=leg;i<legs.length;i++){
+    const m=legs[i]
+    metres+=Math.hypot(m.x-p.x,m.z-p.z)
+    p=m
+  }
+  return metres
+}
+export const milesLeft=(metres:number)=>(metres/1852).toFixed(3).replace('.',',')+' mn'

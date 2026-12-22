@@ -2,6 +2,12 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## En desarrollo
+
+- Mayor automática desde la escota. Punto rojo de norte en cada esfera del viento y procedencia sin prefijo.
+- El paseo muestra el recorrido total restante en millas náuticas con tres decimales. La tarjeta conserva la distancia al punto inmediato.
+- Códigos ESP a ambas bandas, Gaspar en la mayor y silueta de las Cíes en el foque.
+
 ## 0.11.0 · Regata de Vigo
 
 - Regata triangular de cuatro J/80. Salida cronometrada entre dos boyas, paso por A y B, llamada por salida anticipada, clasificación y carta con rivales. Se abre desde el capitán o con `?modo=regata`.

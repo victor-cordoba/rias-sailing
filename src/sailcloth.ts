@@ -1,9 +1,10 @@
 import * as T from 'three/webgpu'
+import {paintSailArt} from './sail-art.ts'
 
 // UVs run along the chord, so vertical seams converge towards the head.
 // Draw the panel layout once. Camber, seams and corner patches then move
 // with the same mesh and share a single draw call per sail.
-export function sailcloth(jib:boolean){
+export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTexture){
   const canvas=document.createElement('canvas')
   const w=canvas.width=512,h=canvas.height=1024,c=canvas.getContext('2d')!
   const shade=c.createLinearGradient(0,0,w,0)
@@ -88,18 +89,8 @@ export function sailcloth(jib:boolean){
       c.beginPath();c.ellipse(x0,h-10,r,r*.8,0,0,Math.PI*2);c.fill()
     }
   }
-  // Original twin island emblem. No reversed lettering on the other tack.
-  if(!jib){
-    c.translate(w*.51,h*.376)
-    c.scale(3.1,1)
-    c.fillStyle='#19445a'
-    c.beginPath();c.moveTo(-43,10);c.lineTo(-12,-28);c.lineTo(-15,1)
-    c.lineTo(7,-10);c.lineTo(40,8);c.quadraticCurveTo(0,-1,-43,10);c.fill()
-    c.fillStyle='#b65738'
-    c.beginPath();c.moveTo(-41,15);c.quadraticCurveTo(-8,5,37,13)
-    c.quadraticCurveTo(0,13,-32,22);c.fill()
-  }
   c.restore()
+  paintSailArt(c,jib,cut)
   const pixels=c.getImageData(0,0,w,h),data=pixels.data
   let seed=jib?892:481
   for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
@@ -111,7 +102,7 @@ export function sailcloth(jib:boolean){
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=4
-  return {map,bump:seamRelief(jib,w,h)}
+  return {map,bump:relief??seamRelief(jib,w,h)}
 }
 
 // Linear height field independent of the printed insignia, draft strips

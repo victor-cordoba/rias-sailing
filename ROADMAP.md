@@ -4,6 +4,10 @@
 
 Paseo simplificará el gobierno y automatizará el trimado. Escuela conservará los ejercicios con ayudas graduables. Simulación dará control completo de la misma física. La prioridad es reconocer y navegar toda la ría de Vigo. Cada etapa conserva la escuela de vela, las partidas libres y los controles táctiles. Se publica un avance jugable por PR cuando supera los controles de AGENTS.md. Las tareas futuras de esta página no indican funciones disponibles.
 
+## Entregas jugables y correcciones de navegación
+
+[Plan de acción del jugador, V01–V15](docs/PLAN-DE-ACCION.md). Mantener la regata de Vigo y el acceso desde el capitán a Fariña Express. Revisar los contactos y las velas del tráfico antes de añadir más barcos. Unificar los instrumentos, las distancias de los paseos y las capas de la carta. Comprobar la interacción de cada patrón con la caña, las ruedas y la botavara. Comparar con las referencias la inmersión del costado, el aparejo, el puerto y la persecución por bateas de la ría ficticia.
+
 ## 1 · Vigo, Cangas, Rande y horizonte de las Cíes
 
 - Refinar el primer relieve real. Contrastar los dos modelos Work, MDE, ortofotos y georreferencias. Preferir la costa validada más detallada con licencia suficiente. Conservar áreas externas y alinear niveles, coordenadas y bordes de las mallas.

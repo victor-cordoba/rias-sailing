@@ -1,6 +1,8 @@
 # Siguientes tareas
 
-**Estado de partida**. La [PR #25](https://github.com/victor-cordoba/rias-sailing/pull/25) se integró en `8b12fcf`. [Galería revisada](docs/revisiones/0.10.0/). 189 pruebas de Node 24, seis de Python y seis grupos de navegador correctos. Verificar [Hostinger](docs/HOSTINGER.md) por separado. La última lectura disponible de la web fue anterior al merge y el control posterior no obtuvo runner. Agrupar 0.11.0 y las correcciones de navegación en una revisión para probar también la vista nativa de Hostinger. Evitar reintentos sin capacidad y pushes repetidos sobre una revisión abierta.
+**Prioridad actual**. Consulta [el plan V01–V15](docs/PLAN-DE-ACCION.md) y el [backlog](docs/BACKLOG.md). No repetir la revisión de `b6bf26d` sin cambio de capacidad. Contrastar la [PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26) con la rama dependiente `codex/maniobras-y-tripulacion`. En el siguiente lote, verificar gestos y carta, contacto sin huecos, integridad por casco, regala y agua, cuatro patrones, velas del tráfico y persecución por bateas en una ría ficticia.
+
+**Base de producción**. La [PR #25](https://github.com/victor-cordoba/rias-sailing/pull/25) se integró en `8b12fcf`. [Galería revisada](docs/revisiones/0.10.0/). 189 pruebas de Node 24, seis de Python y seis grupos de navegador correctos. Verificar [Hostinger](docs/HOSTINGER.md) por separado. La última lectura disponible de la web fue anterior al merge y el control posterior no obtuvo runner. La revisión agrupada de 0.11.0 se abrió a petición del propietario. Evitar reintentos sin capacidad y pushes repetidos sobre una revisión abierta.
 
 - En el menú del capitán probar **Regata** y **Fariña Express**, una vuelta completa en J/80, pausa y vuelta desde el arcade. Comprobar las dos entradas directas, el paso a un ejercicio y la vuelta al velero preferido. Registrar el enlace de prueba y contrastar con la versión del servidor.
 

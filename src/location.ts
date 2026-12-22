@@ -6,7 +6,7 @@ import {rad,type State} from './sim'
 type Point={x:number,z:number}
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z)
 export const localName=(title:string)=>title.replace('Puente de Rande','Rande').replace('Boca de la ría','Boca').replace('Lago dos Nenos','O Lago').replace('Trasatlánticos','Muelle').split(' · ')[0]
-const nautical=(d:number)=>(d/1852).toFixed(d<18520?2:1).replace('.',',')+' M'
+const nautical=(d:number)=>(d/1852).toFixed(d<1852?3:2).replace('.',',')+' mn'
 
 // This is the simulated vessel only. No browser location or external map service.
 export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
@@ -79,7 +79,7 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     const minutes=mark?minutesTo(boat,mark):null
     region.textContent=!mark?'Ría de Vigo':minutes===null?'Sin avance':minutes===0?'En la marca':
       minutes>599?'Más de 10 h':'≈ '+minutes+' min'
-    card.setAttribute('aria-label','Abrir carta · '+(mark?'Distancia a mi marca':'Referencia '+closest.name)+' · '+d)
+    card.setAttribute('aria-label','Abrir carta · '+(mark?'Distancia a mi marca':'Referencia '+closest.name)+' · '+d.replace(' mn',' millas náuticas'))
     const sx=200,sy=104,metres=35
     const X=(p:Point)=>sx+(p.x-boat.x)/metres
     const Y=(p:Point)=>sy+(p.z-boat.z)/metres

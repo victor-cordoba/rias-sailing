@@ -2,6 +2,10 @@
 
 Conserva el nombre comercial, el lema y las tildes. Habla en español de España. Este repositorio privado es `victor-cordoba/rias-sailing`, independiente de Learn. El jugador dirige el desarrollo desde el iPad y necesita probar en Safari con el Mac apagado. La prioridad es navegar, leer el mar y reconocer las Rías Baixas desde cubierta.
 
+## Revisión de las peticiones del jugador
+
+Lee el [plan de acción](docs/PLAN-DE-ACCION.md) completo y cruza sus tareas V01–V15 con el [backlog](docs/BACKLOG.md) y la rama actual. El 22 de diciembre la PR #26 quedó como vista jugable de Hostinger en `b6bf26d`. No se asignaron máquinas a sus seis trabajos de Actions. `codex/maniobras-y-tripulacion` nace de esa revisión para el trabajo posterior. Comprueba ambas referencias, posibles integraciones y la capacidad de revisión antes de agrupar cambios. Mantén la vista estable y evita disparar de nuevo la matriz por cada commit. Los retratos y fotografías particulares son referencia para personajes originales y quedan fuera de Git.
+
 ## Portada y controles de la rama
 
 Mantener [README](README.md) breve, centrado en jugadores, sin instrucciones de infraestructura. Al cambiar la versión o la oferta jugable, revisar el texto alternativo y las cifras de [la insignia](docs/portada/flota.svg), el [cuaderno de mandos](docs/JUGAR.md) y las capturas. La versión de la insignia identifica el repositorio. Confirmar por separado la web. Usar [desarrollo local](docs/DESARROLLO.md) para la instalación y [ASSETS](ASSETS.md) para las licencias.

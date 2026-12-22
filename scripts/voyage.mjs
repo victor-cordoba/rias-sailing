@@ -461,7 +461,7 @@ async function tourWithTouch(browser){
     await page.locator('summary').tap()
     await ui('tours').tap()
     await ui('to-vigo').tap()
-    await wait('Piloto · Náutico de Vigo')
+    await wait('Náutico de Vigo · 1/1')
     assert.equal(await ui('wind-from').inputValue(),'165')
     assert.equal(await ui('place').inputValue(),'3')
     await ui('take').tap()

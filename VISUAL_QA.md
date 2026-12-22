@@ -310,3 +310,7 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 ### Salida y viraje en la regata
 
 [Secuencia de encuadres en CPU](docs/revisiones/regata/). Comprobar además `?modo=regata` con las luces, la costa y los mandos activos. A 390 × 844 y 1194 × 834 las dos banderas y cuatro cascos deben quedar visibles desde la salida. En A se debe ver el cambio de amura y el paso marcado a babor. En la carta tienen que caber los tres vértices. Pausar durante el último segundo, girar la cámara, reanudar, volver a salir con el capitán y comprobar que el reloj vuelve a 10 s. Probar la combinación con `?modo=farina` y el regreso al velero anterior.
+
+### Instrumentos y paños
+
+[Vista de los tejidos](docs/revisiones/velas/). En el navegador, comprobar la lectura de ESP por ambas bandas y el horizonte del foque. En pausa mover la cámara a 0°, 90°, 180° y 270°. En ambas esferas el punto rojo debe marcar el mismo norte y moverse con la cámara aunque el viento esté en calma. Verificar el acceso directo Auto con el control de Salida, el regreso al trimado manual y el gesto de cazar. Comparar la carta y el progreso total en los seis paseos.
