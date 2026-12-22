@@ -1,7 +1,8 @@
 import {lightPorta} from './porta.ts'
 import {parador} from './monterreal.ts'
 import {pintaPier,yachtClub} from './baiona.ts'
-import {alongDike,cangasHead,market} from './cangas.ts'
+import {alongDike,cangasHead,market,promenadePoint} from './cangas.ts'
+import {avenues} from './vigo-front.ts'
 import {innerArm,promenade} from './harbour-arms.ts'
 import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
@@ -47,7 +48,9 @@ export const landmarks=[
   {name:'Monterreal · Baiona',...parador,y:38},
   {name:'La Pinta',...pintaPier,y:6},
   {name:'Monte Real Club de Yates',...yachtClub,y:9},
-  {name:'Monteferro',x:-9568,z:10048,y:138}
+  {name:'Monteferro',x:-9568,z:10048,y:138},
+  {name:'As Avenidas · Vigo',...avenues},
+  {name:'Paseo de Cangas',...promenadePoint(22,8),y:15}
 ]
 export type Landmark=typeof landmarks[number]
 

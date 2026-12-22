@@ -2,6 +2,15 @@
 // Outboard is positive on both legs, from the town towards the beacon.
 export const bend={x:-4474,z:-1600}
 export const cangasHead={x:-4318,z:-1811}
+// Street behind the marina. The lookout and the model share the same
+// plot centres. The division into properties is an approximation.
+export const promenadeRow={x:-4788,z:-1788,angle:-.129}
+export const promenadeOffset=(i:number)=>-244+i*14.6
+export function promenadePoint(i:number,u:number){
+  const {x,z,angle}=promenadeRow,c=Math.cos(angle),s=Math.sin(angle),v=promenadeOffset(i)
+  return {x:x+u*c+v*s,z:z-u*s+v*c}
+}
+
 // Dark belts above the market and Rodeira in ria.webp. Keep north of
 // the residential strip and within tile 4-2 for independent culling.
 export const cangasSlopes:[number,number,number,number][]=[
@@ -86,6 +95,6 @@ export function marketHillside(height:(x:number,z:number)=>number){
       samples.push(height(x+u*c+v*s,z-u*s+v*c))
     const high=Math.max(...samples),low=Math.min(...samples)
     if(!(low>5&&high-low<5))return []
-    return [{x,z,angle,width,depth,base:low-.6,top:samples[0]+3.05*floors}]
+    return [{x,z,angle,width,depth,floors,base:low-.6,top:samples[0]+3.05*floors}]
   })
 }

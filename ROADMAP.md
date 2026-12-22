@@ -79,3 +79,7 @@ Primera manga triangular con cuatro J/80, salida y meta compartidas, señal de s
 ### 0.12.0 · Maniobra y recuperación
 
 La revisión incluye las dos rutas a Baiona, los cinco módulos del relevo y la práctica de vuelco. El siguiente criterio de imagen es reconocer el material y el uso de cada zona de la cubierta al escorar, conservar una línea de flotación continua en ambas amuras y distinguir desde la bañera las fachadas y el cantil próximos de Vigo y Cangas. Comparar con referencias por distancia y luz. El ILCA usa un modelo de entrenamiento y el terreno ofrece posiciones aproximadas. Siguen pendientes la calibración y los ensayos en Safari de iPad.
+
+### Reconocimiento desde el agua
+
+Las dos [vistas de la primera línea](docs/revisiones/fachadas/) se incorporan al control de las salidas. En cada sector nuevo contrastar los bajos y las plantas desde cubierta, además de la posición en ortofoto. Aún se requieren comparaciones con fotografía lateral y comprobación en pantalla a la luz de mañana y de tarde.

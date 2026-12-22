@@ -35,13 +35,7 @@ const col=x=>(x-x0)/step, row=z=>(z-z0)/step
 const nearest=({x,z})=>Math.round(col(x))+w*Math.round(row(z))
 
 const scene=new T.Scene()
-// The only browser dependency of buildPort is its procedural window atlas.
-globalThis.document={createElement(tag){
-  assert.equal(tag,'canvas')
-  return {getContext(){return {fillRect(){}}}}
-}}
-let harbour
-try{harbour=buildPort(scene,height)}finally{delete globalThis.document}
+const harbour=buildPort(scene,height)
 // Keep the original Vigo to Cíes LOD counts independent of the new
 // southern districts. Test their hulls, tides and culling separately.
 const southern=m=>m.boundingSphere?.center.z>9000

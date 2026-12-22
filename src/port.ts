@@ -1,3 +1,5 @@
+import {districtFooting} from './district-footing.ts'
+import {frontageGeometry,frontageMaterial} from './frontage.ts'
 import {buildGuixar,guixarFrame,guixarFenders} from './guixar.ts'
 import {buildMonterreal} from './monterreal.ts'
 import {pintaSections,createPinta} from './pinta.ts'
@@ -34,52 +36,7 @@ export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
 type Kind = 'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
-type Instance = {matrix:T.Matrix4,color:number,floating:boolean}
-
-// One neutral window atlas per building scale, tinted per instance. The top
-// and bottom faces use the pale margin. No aerial imagery or online textures.
-function windows(rows:number,glazed=false){
-  const canvas=document.createElement('canvas')
-  canvas.width=256
-  canvas.height=rows*32
-  const c=canvas.getContext('2d')!
-  c.fillStyle='#f4f4f0'
-  c.fillRect(0,0,256,canvas.height)
-  for(let y=0;y<rows;y++){
-    c.fillStyle='#d2d3ce'
-    c.fillRect(0,y*32+28,256,2)
-    for(let x=0;x<8;x++){
-      if(glazed){
-        // Enclosed galleries with narrow mullions and unevenly lowered
-        // blinds. Keep the sill and transom visible in the mip levels.
-        const u=x*32,v=y*32
-        c.fillStyle=['#54646a','#879498','#60717a','#768389'][(x*3+y*(5+x))%4]
-        c.fillRect(u+1,v+3,30,23)
-        c.fillStyle='#ece9df'
-        for(let i=0;i<2;i++)c.fillRect(u+10+i*10,v+3,1.6,23)
-        c.fillRect(u,v+8,32,1.6)
-        if((x*5+y*7)%9<3){
-          c.fillStyle='#c1baae'
-          c.fillRect(u+2,v+3,28,5+((x+8*y)%12))
-        }
-        c.fillStyle='#948f85'
-        c.fillRect(u,v,32,2)
-        continue
-      }
-      c.fillStyle=['#798a92','#c5cacc','#66787f','#949ea1'][(x*7+y*(3+x))%4]
-      c.fillRect(x*32+7,y*32+6,18,17)
-      c.fillStyle='#58636a'
-      c.fillRect(x*32+7,y*32+6,18,3)
-      c.fillStyle='#fcfcf9'
-      c.fillRect(x*32+15,y*32+8,1,15)
-      c.fillRect(x*32+4,y*32+23,24,2)
-    }
-  }
-  const map=new T.CanvasTexture(canvas)
-  map.colorSpace=T.SRGBColorSpace
-  map.anisotropy=2
-  return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:glazed?.016:.03,roughness:glazed?.53:.76})
-}
+type Instance = {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number}
 
 // Hard eaves and four sloping clay faces. Keep the base at Y=0 for
 // the masonry cornice. The same roof is instanced over the old town.
@@ -133,26 +90,23 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const clay=[0x975946,0xa75e43,0xbb7352,0x804d41]
   const leaf=[0xd2ddc4,0xe3dfc9,0xf0e4b6,0xbed3ca,0xb5cac2]
   const box=new T.BoxGeometry()
-  const facade=new T.BoxGeometry()
-  const uv=facade.attributes.uv
-  for(const i of [2,3])for(let j=0;j<4;j++)uv.setXY(4*i+j,.01,.01)
   const hull=fleetGeometry()
   const boulder=outcrop()
   const panels=freightPanels()
   const roof=industrialRoof()
-  const geometries={wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,facade,gallery:facade,house:facade,rock:boulder,tree:groveCrown()}
+  const geometries={wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
   const finish=quayFinish()
-  const materials={wall:finish.wall,pad:quayPad(),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:windows(7),gallery:windows(6,true),house:windows(3),tree:leaves}
+  const materials={wall:finish.wall,pad:quayPad(),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
   const batches: Record<Kind,Instance[]>={wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
-  function add(kind:Kind,color:number,floating=false){
+  function add(kind:Kind,color:number,floating=false,storeys?:number){
     pose.updateMatrix()
-    batches[kind].push({matrix:pose.matrix.clone(),color,floating})
+    batches[kind].push({matrix:pose.matrix.clone(),color,floating,storeys})
   }
   function area(x0:number,z0:number,a:number,floating=false){
     // The two urban approaches use continuous masonry at metre scale.
@@ -160,7 +114,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       (x0> -4900&&x0< -4250&&z0> -1900&&z0< -1290)
     const ca=Math.cos(a),sa=Math.sin(a)
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
-    function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box'){
+    function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box',storeys?:number){
       const q=at(x,z)
       if((kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box'||kind==='wall')&&h>=3&&w>=6&&d>=5){
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53,color})
@@ -171,7 +125,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         pose.rotation.y+=Math.PI/2
         pose.scale.set(d,h,w)
       }else pose.scale.set(w,h,d)
-      add(kind,color,floating)
+      add(kind,color,floating,storeys)
     }
     function beam(col:number,b:Point,e:Point,width:number,kind:Kind='box'){
       const start=at(b[0],b[2]),end=at(e[0],e[2])
@@ -954,9 +908,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(let i=0;i<34;i++){
     const home=plot(i,height)
     if(!home)continue
-    const {z,floor,top,toe}=home
+    const {z,floor,top,toe,floors}=home
     if(toe<floor)street.put(0xc2b8a7,0,(toe+floor+.09)/2,z,16.08,floor+.09-toe,14.36,'ashlar')
-    street.put(tones[(i*5+Math.floor(i/6))%tones.length],0,(floor+top)*.5,z,16,top-floor,14.34,'house')
+    street.put(tones[(i*5+Math.floor(i/6))%tones.length],0,(floor+top)*.5,z,16,top-floor,14.34,'house',floors)
     const covered=i%7===2||i%7===3||i%7===6
     street.put(covered?0xa99888:stone,0,top+.11,z,16.74,.27,14.53)
     if(covered)street.put(clay[i%4],0,top+.24,z,16.86,1.86+i%3*.49,14.53,'hip')
@@ -964,15 +918,43 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const width=[10.65,6.8,11.7,8.4,9.65][i%5]
     const offset=i%5===1?1.61:i%5===3?-1.6:0
     const glassed=i%6===2||i%6===4
-    if(glassed)street.put(0xe9e7dd,8.44,(top+floor+3.49)*.5,z+offset,.93,top-floor-3.49,width,'gallery')
-    for(let y=floor+3.49;y<top-1;y+=3.17){
+    const step=(top-floor)/floors
+    // Vary the fronts without moving the lot line or touching the seeded
+    // district layout. Shop windows face local +X towards the harbour.
+    const paint=[0x466877,0x825047,0x496757,0xb2946c,0x646869][(i*7+Math.floor(i/5))%5]
+    const first=floor+step
+    street.put(0x41545a,8.057,first-1.56,z,.106,2.72,13.39,'balcony')
+    for(let n=-2;n<=2;n++)street.put(0xb5afa1,8.17,first-1.53,z+n*3.3,.38,2.95,.34,'balcony')
+    if(i%4!==2){
+      const centre=z+(i%3-1)*1.77
+      street.put(paint,8.78,first-.39,centre,1.69,.17,8.83,'balcony')
+      street.put(paint,9.57,first-.55,centre,.12,.29,8.82,'balcony')
+    }
+    if(glassed)street.put(0xe9e7dd,8.44,(top+floor+step)*.5,z+offset,.93,top-floor-step,width,'gallery',floors-1)
+    for(let level=1;level<floors;level++){
+      const y=floor+level*step
       street.put(i%3?white:stone,8.61,y,z+offset,glassed?1.18:1.49,.24,width+.19)
-      if(glassed)continue
+      if(glassed){
+        if(level===1)for(const side of [-1,1]){
+          street.put(white,8.55,(top+first)*.5,z+offset+side*width*.5,1.18,top-first,.25,'balcony')
+        }
+        continue
+      }
       const shade=i%4===0?0x58746d:i%4===1?0x706763:0x486473
-      street.put(shade,9.32,y+.65,z+offset,.08,.88,width)
+      const open=(i+Math.floor(i/5))%3===1
+      if(open){
+        for(const rail of [.39,.71])street.put(shade,9.32,y+rail,z+offset,.08,.081,width,'balcony')
+      }else{
+        street.put(shade,9.32,y+.65,z+offset,.08,.88,width)
+        for(const sign of [-1,1])street.put(shade,8.69,y+.65,z+offset+sign*width*.5,1.33,.88,.086,'balcony')
+      }
       street.put(0xd7dbd6,9.36,y+1.13,z+offset,.137,.087,width+.07,'balcony')
       for(let n=-2;n<=2;n++)street.put(white,9.361,y+.66,z+offset+n*width/4,.088,.93,.079,'balcony')
-      if((i+Math.round(y))%4===1)street.put(0xdab590,8.09,y+2.43,z+offset,.15,.92,width*.44,'balcony')
+      if((i+level*3)%5===1){
+        const near=z+offset+(level%2?1:-1)*width*.189
+        street.put(paint,8.71,y+2.61,near,1.49,.119,width*.53,'balcony')
+        street.put(paint,9.41,y+2.43,near,.104,.34,width*.53,'balcony')
+      }
     }
   }
 
@@ -995,7 +977,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(const [i,b] of marketHillside(height).entries()){
     const {x,z,angle,width:w,depth:d,base,top}=b
     const home=area(x,z,angle),wall=walls[(5*i)%walls.length]
-    home.put(wall,0,(base+top)/2,0,w,top-base,d,'house')
+    home.put(wall,0,(base+top)/2,0,w,top-base,d,'house',b.floors)
     home.put(white,0,top,0,w+.55,.34,d+.43)
     const rise=1.55+.31*(i%3)
     for(const side of [-1,1]){
@@ -1122,15 +1104,20 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       if(q.x>1400&&q.x<1650&&q.z<110&&q.z>-780)continue
       // Still evaluate every seeded choice at replaced plots, preserving
       // the buildings, vegetation and obstacle positions in other sectors.
-      const put=(dense&&inOldWaterfront(q.x,q.z))||inWorkingPort(q.x,q.z)?()=>{}:emit
+      const replaced=(dense&&inOldWaterfront(q.x,q.z))||inWorkingPort(q.x,q.z)
       const w=dense?21+rnd()*11:12+rnd()*8
       const depth=dense?18+rnd()*11:11+rnd()*5
       const low=q.x<220&&q.x>-630&&q.z<910
       const floors=dense?(low?3+Math.floor(rnd()*4):4+Math.floor(rnd()*7)):2+Math.floor(rnd()*3)
       const h=floors*3.05
       const base=Math.max(1,ground-.19*h)
+      const foot=replaced?undefined:districtFooting(height,q.x,q.z,angle,w,depth,base,h)
+      const put=foot===undefined?()=>{}:emit
+      if(foot!==undefined&&foot<base){
+        put(0xd3cbbc,xx,(foot+base+.08)/2,zz,w+.12,base+.08-foot,depth+.12,'ashlar')
+      }
       const gallery=dense&&floors>=5&&Math.sin(q.x*.24+q.z*.14)>.27
-      put(pick(walls),xx,base+h/2,zz,w,h,depth,gallery?'gallery':dense?'facade':'house')
+      put(pick(walls),xx,base+h/2,zz,w,h,depth,gallery?'gallery':dense?'facade':'house',floors)
       put(dense&&rnd()>.45?stone:pick(clay),xx,base+h+.38,zz,w+.6,.8,depth+.6)
       if(dense&&rnd()<.21){
         put(0x3e4e4b,xx+w*.39,base+h*.51,zz-depth*.5,1.45,h,.4)
@@ -1407,7 +1394,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // Keep the lower road and the residential strip clear. Break the upper
   // canopy into groups with gaps, preserving the silhouette of the houses.
   for(let i=0;i<1140;i++){
-    const x=-5180+175*((i*.618034)%1),z=-2140+598*(i+.5)/1140
+    // Jitter the sequence in both axes to break the diagonal lines seen
+    // through the binoculars. Keep the edges of the PNOA band fixed.
+    const x=-5173+161*((i*.618034)%1)+14*(noise(i,817)-.5)
+    const z=-2133+584*(i+.5)/1140+14*(noise(539,i)-.5)
     const grove=noise(x/61,z/55)
     const edge=Math.min(x+5180,-5005-x,z+2140,-1542-z)
     if(grove<.32||noise(x/13,z/15)<.25+.48*Math.max(0,1-edge/37))continue
@@ -1446,7 +1436,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       groups.get(key)!.push(part)
     }
     for(const list of groups.values()){
-      const mesh=new T.InstancedMesh(geometries[kind],materials[kind],list.length)
+      const geometry=kind==='house'||kind==='facade'||kind==='gallery'?
+        frontageGeometry(list,kind):geometries[kind]
+      const mesh=new T.InstancedMesh(geometry,materials[kind],list.length)
       if(list[0].floating)floaters.push(mesh)
       mesh.name='Puerto · '+kind
       list.forEach(({matrix,color:tint},i)=>{

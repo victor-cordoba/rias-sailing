@@ -53,7 +53,9 @@ const views=new Map([
   ['baiona',['Baiona · Monterreal','Monterreal · Baiona']],
   ['pinta',['Baiona · La Pinta','La Pinta']],
   ['monteferro',['Monteferro','Monteferro']],
-  ['guixar',['Guixar · Terminal','Guixar']]
+  ['guixar',['Guixar · Terminal','Guixar']],
+  ['avenidas',['Marina · Vigo','As Avenidas · Vigo']],
+  ['paseo-cangas',['Cangas','Paseo de Cangas']]
 ])
 export function openingView(key:string|null){
   const pair=key&&views.get(key)

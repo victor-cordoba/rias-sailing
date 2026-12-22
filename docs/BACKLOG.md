@@ -168,3 +168,7 @@ Cada maniobra tendrá demostración, ejecución guiada, ejecución libre y evalu
 ### B14.0 · Regata local · En prueba
 
 Depende de J/80, instructor, colisiones y carta. Aceptar al salir entre dos boyas a la señal, corregir una llamada, franquear A y B y cruzar la meta en orden contra tres veleros. [Pruebas de paso y clasificación](../tests/regatta.test.mjs) y [encuadres](revisiones/regata/). El piloto de cada rival sigue su propia línea y todavía no negocia derechos de paso. Siguiente paso, prueba táctil completa y maniobras de evasión al converger.
+
+### A00.3–4 · Primeras filas de Vigo y Cangas · En prueba
+
+Dependen del MDT compartido y las alineaciones de las teselas 5-3 y 4-3. Al mirar desde la marina y Cangas deben coincidir balcones y plantas, conservarse los pasos de agua y mantenerse cada parcela sobre suelo seco. [Ensayos de fachadas](../tests/frontage.test.mjs), [mallas de sector](../tests/quay-finish.test.mjs) y [evidencias](revisiones/fachadas/). El detalle de los huecos es ilustrativo. Siguiente paso, contrastar fotografías laterales y capturar el cambio de iluminación en el navegador.

@@ -4,7 +4,7 @@ Conserva el nombre comercial, el lema y las tildes. Habla en español de España
 
 ## Revisión de las peticiones del jugador
 
-Para traspasar a otro hilo, empieza por [el relevo y la comprobación del ejecutor](docs/RELEVO.md). Lee el [plan de acción](docs/PLAN-DE-ACCION.md) completo y cruza sus tareas V01–V31 con el [backlog](docs/BACKLOG.md) y la rama actual. El 22 de diciembre la PR #26 quedó como vista jugable de Hostinger en `b6bf26d`. No se asignaron máquinas a sus seis trabajos de Actions. `codex/maniobras-y-tripulacion` nace de esa revisión para el trabajo posterior. Comprueba ambas referencias, posibles integraciones y la capacidad de revisión antes de agrupar cambios. Mantén la vista estable y evita disparar de nuevo la matriz por cada commit. Los retratos y fotografías particulares son referencia para personajes originales y quedan fuera de Git.
+Para traspasar a otro hilo, empieza por [el relevo y la comprobación del ejecutor](docs/RELEVO.md). Lee el [plan de acción](docs/PLAN-DE-ACCION.md) completo y cruza sus tareas V01–V32 con el [backlog](docs/BACKLOG.md) y la rama actual. El 22 de diciembre la PR #26 pasó a servir `cfb328a` (0.12.0). Sus seis trabajos de Actions se quedaron sin máquina. El desarrollo posterior continúa en `codex/maniobras-y-tripulacion`, sin PR al iniciar el lote. El titular pidió evitar todo consumo de Actions hasta el 1 de enero de 2027 UTC. Comprobar siempre ramas, revisiones y disparadores antes de escribir. Si otro hilo está trabajando, salir sin tocar referencias. Comprueba ambas referencias, posibles integraciones y la capacidad de revisión antes de agrupar cambios. Mantén la vista estable y evita disparar de nuevo la matriz por cada commit. Los retratos y fotografías particulares son referencia para personajes originales y quedan fuera de Git.
 
 ## Portada y controles de la rama
 
@@ -75,6 +75,10 @@ La [PR #7](https://github.com/victor-cordoba/rias-sailing/pull/7) está publicad
 En Rande, preservar la prueba transversal del vano, las dos bases y las 63 bateas de la selección PNOA. El grupo de vegetación puede estar sobre los triángulos de 8 o 32 m de la misma tesela. No comprobar el gálibo con las alturas simuladas del tablero. Los accesos a tierra requieren contrastar la rasante con documentación de obra. Al modificar la carta, comprobar el encuadre de 736 × 414 en la escala de Cangas.
 
 Para Cíes usar [el generador](scripts/geo/cies.py) con --work y los originales verificados. Comparar las huellas con [cies.json](public/geodata/cies.json) antes de reemplazar mallas o texturas. Las franjas de agua coloreada son ilustrativas. Preservar la llegada a Rodas a 8 m y comprobar los tres perfiles desde la boca.
+
+### Fachadas y laderas
+
+Las vistas `?vista=avenidas` y `?vista=paseo-cangas` usan los índices 36 y 37 al final de [landmarks](src/landmarks.ts). Mantener el orden previo y comprobar el selector de Cangas en [crossing](scripts/crossing.mjs). En [frontage](src/frontage.ts), separar los materiales compartidos del atributo de cada sector para que Baiona no reescriba las plantas de Vigo. Conservar el consumo de la secuencia aleatoria al descartar parcelas sobre pendientes. Ver [comparación y límites](docs/revisiones/fachadas/). Repetir las dos vistas con WebGL 2 y WebGPU al disponer de navegador.
 
 ## Referencias de costa
 

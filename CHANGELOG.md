@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## En desarrollo
+
+- Nuevas vistas en prismáticos de As Avenidas desde la marina de Vigo y del paseo de Cangas desde el agua. Los cristales, las persianas y las galerías siguen las plantas de cada edificio. Los balcones tienen remates laterales y los comercios tienen toldos.
+- Las viviendas de las laderas se apoyan sobre el relieve. Se omiten las parcelas de contexto con agua o sin desnivel admisible. [Comparación de geometría](docs/revisiones/fachadas/).
+
 ## 0.12.0 · Ría, regata y recuperación del ILCA
 
 - Con viento y la mayor demasiado cazada, el ILCA se tumba. Amolla al aviso o nada hasta la orza, adriza y vuelve a bordo. El capitán permite practicar esta maniobra.

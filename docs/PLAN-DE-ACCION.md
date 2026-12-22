@@ -8,6 +8,8 @@ El hito principal es ir del interior de San Simón hasta Cíes sin interrupcione
 - **0.11.0** se verificó con huella `a71c1af9f177` en la [vista de Hostinger de la PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26). El comentario del bot identifica el commit servido mientras la revisión siga abierta. Capitán → Regata o Fariña Express. El acceso directo sustituye al requisito de mantener el arcade oculto. Se conserva la combinación como atajo.
 - **0.12.0** incluye las [cinco entregas del relevo](relevo/README.md) y el ejercicio de vuelco. Ya se puede [jugar en la vista de la PR](https://plucky-lightpink-elk-26.hostingersite.com/). Los [controles del servidor](../PROGRESS.md) distinguen el dominio principal de esta vista temporal.
 
+**En preparación, fuera de la vista pública**. [As Avenidas y paseo de Cangas](revisiones/fachadas/) permiten fijar la mirada desde dos salidas de agua. Los huecos de las fachadas y el encuentro de sus bases con el relieve se han revisado en proyecciones por software. Falta el pase de navegador.
+
 ## Orden de trabajo inmediato
 
 | ID y prioridad | Desarrollo y dependencias | Estado y prueba de aceptación | Lo siguiente |

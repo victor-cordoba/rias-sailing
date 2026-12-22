@@ -1,4 +1,6 @@
 import * as T from 'three/webgpu'
+import {promenadeOffset,promenadeRow} from './cangas.ts'
+export {promenadeRow}
 
 // PNOA 4-3. Metres from the common local origin. The outer edge on
 // the north arm is at approximately (268, 155) in the 4 m derivative.
@@ -63,16 +65,14 @@ export function rampSet(port:T.Group,box:T.BoxGeometry,material:T.Material){
 }
 
 type Height=(x:number,z:number)=>number
-const frontage={x:-4788,z:-1788,angle:-.129}
-export const promenadeRow=frontage
 export function plot(i:number,height:Height){
-  const z=-244+i*14.6,c=Math.cos(frontage.angle),s=Math.sin(frontage.angle)
+  const frontage=promenadeRow,z=promenadeOffset(i),c=Math.cos(frontage.angle),s=Math.sin(frontage.angle)
   const sample=(u:number,v:number)=>height(frontage.x+u*c+v*s,frontage.z-u*s+v*c)
   const h=sample(0,z)
   if(!(h>1&&h<32))return
-  const floor=h-2,top=floor+3.17*(3+(i*7%5))
+  const floor=h-2,floors=3+(i*7%5),top=floor+3.17*floors
   let toe=Infinity
   for(const u of [-8,0,8])for(const dv of [-7.17,0,7.17])
     toe=Math.min(toe,sample(u,z+dv)-.45)
-  return {z,floor,top,toe}
+  return {z,floor,top,toe,floors}
 }
