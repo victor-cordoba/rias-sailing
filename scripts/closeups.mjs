@@ -1,3 +1,4 @@
+import {writeFile} from 'node:fs/promises'
 // Repeatable near-field studies on the development scene. The public
 // game has no debug API. Run with WEBGPU=1 for Chromium's Dawn backend.
 import {chromium} from 'playwright-core'
@@ -58,6 +59,9 @@ try{
       }
       await new Promise(done=>setTimeout(done,300))
       const bearing=draw()
+      // Copy before the WebGPU swap chain presents the current texture.
+      // Some headless Linux compositors omit the canvas in page screenshots.
+      if(gpu)window.frame=env.renderer.domElement.toDataURL('image/png')
       if(gpu)await gpu.queue.onSubmittedWorkDone()
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
       return [Math.round(bearing),env.stats()]
@@ -74,7 +78,12 @@ try{
     const name='mar-cerca-'+(gpu?'gpu':'gl')+'-'+params.join('-')
     if(params[0]==='demora')assert.equal(result[0],42)
     console.log(name,result)
-    await page.screenshot({path:name+'.png'})
+    if(gpu){
+      const data=await page.evaluate(()=>window.frame.split(',')[1])
+      const png=Buffer.from(data,'base64')
+      assert.ok(png.length>30000,'Captura WebGPU vacía')
+      await writeFile(name+'.png',png)
+    }else await page.screenshot({path:name+'.png'})
   }
   assert.deepEqual(errors,[])
 }finally{await browser.close()}

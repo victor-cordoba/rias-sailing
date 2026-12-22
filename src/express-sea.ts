@@ -1,7 +1,9 @@
+import {nightVault} from './express-sky.ts'
 import * as T from 'three/webgpu'
 import {noise} from './noise.ts'
 import {rippleTexture,facetSpan} from './ocean.ts'
 import {riaBank} from './express-ria.ts'
+import {nightOptics} from './express-foam.ts'
 import {cargoLamps,freeSide,freighterHull,jumpHeight,type Run} from './express.ts'
 
 // Concentrate the mesh on the hull and the two banks. Keep the phase in
@@ -39,31 +41,32 @@ export function nightSea(scene:T.Scene){
     grid.attributes.uv.setXY(row*(nx+1)+i,offsets[i]/14,-depths[row]/14)
   }
   grid.setAttribute('color',colors)
-  const material=new T.MeshPhongMaterial({vertexColors:true,specular:0x6a8494,shininess:91})
+  const wash=new T.BufferAttribute(new Float32Array(3*pos.count),3)
+  for(const attr of [wash,colors,pos,grid.attributes.normal]){
+    if(attr instanceof T.BufferAttribute)attr.setUsage(T.DynamicDrawUsage)
+  }
+  grid.setAttribute('wash',wash)
+  const material=new T.MeshPhongNodeMaterial({vertexColors:true,specular:0x597885,shininess:105})
+  const optics=nightOptics(material)
   const {ripples,detail}=rippleTexture()
   material.normalMap=ripples
-  material.normalScale.setScalar(.28)
+  material.normalScale.setScalar(.36)
   material.map=detail
   material.color.setScalar(255/191)
   const surface=new T.Mesh(grid,material)
   surface.frustumCulled=false
   scene.add(surface)
-  const dome=new T.SphereGeometry(2100,40,24),sky=dome.attributes.position
-  const skyColors=new T.BufferAttribute(new Float32Array(sky.count*3),3)
-  const tint=new T.Color(),blue=new T.Color(0x0c2042),night=new T.Color(0x02071d)
-  for(let i=0;i<sky.count;i++){
-    const altitude=Math.max(0,sky.getY(i)/2100)
-    tint.setHex(0x77506a).lerp(blue,Math.min(1,altitude*8)).lerp(night,Math.min(1,altitude*1.9))
-    skyColors.setXYZ(i,tint.r,tint.g,tint.b)
-  }
-  dome.setAttribute('color',skyColors)
-  const skyMat=new T.MeshBasicMaterial({side:T.BackSide,fog:false,vertexColors:true,depthWrite:false})
+  const {dome,skyMat}=nightVault()
   const vault=new T.Mesh(dome,skyMat)
   vault.renderOrder=-2
   scene.add(vault)
   // Wind tears the water into a broken reflection of the moon and lamps.
   function draw(s:Run,t:number,eye?:T.Vector3){
     const centre=eye?.x??s.x,distance=eye?-eye.z:s.distance
+    optics.clock.value=t
+    const smooth=T.MathUtils.smoothstep
+    const scale=s.jet?.53:1,stern=s.jet?2.03:6.015
+    const speed=smooth(s.speed,2,68),turbo=smooth(s.speed,94,360)
     surface.position.set(centre,0,-distance)
     vault.position.copy(surface.position)
     ripples.offset.set((centre+.4*t)/14,(distance+.14*t)/14)
@@ -76,8 +79,20 @@ export function nightSea(scene:T.Scene){
       const sideFade=1-T.MathUtils.smoothstep(Math.abs(along),29,freighterHull.halfLength)
       const berth=Math.round((along-cargoLamps[0])/(cargoLamps[1]-cargoLamps[0]))
       const dzLamp=along-(cargoLamps[berth]??-120)
-      const reach=Math.max(0,14-dz),moon=centre-reach*.166
-      const power=1/(1+Math.max(0,reach-80)*.011)
+      // A wake at a fixed world position remembers whether the chine or
+      // propeller touched down there. Leave the airborne interval clear.
+      const tail=z+s.distance
+      const contact=tail>0&&tail<58&&speed>0?
+        speed*(1-smooth(jumpHeight(Math.max(0,-z),s.speed),.12,s.jet?.52:1.03)):0
+      const axis=s.x-s.steer*tail*.268
+      const rim=1.78*scale+tail*(.305-.083*turbo)
+      const edge=contact*smooth(tail,.08,1.24)*(1-smooth(tail,5,29+8*turbo))
+      const prop=contact*smooth(tail,stern-.36,stern+.62)*(1-smooth(tail,stern+3,42+16*turbo))
+      const spread=scale*1.51+Math.max(0,tail-stern)*.092
+      // The more distant slopes have a broad, dark reflection compared
+      // with the low lit quay. Use the same ridge noise as the two banks.
+      const westHill=1-.37*west.lit+.42*noise(2.52,(-z-3500)/367)
+      const eastHill=1-.37*east.lit+.42*noise(2.52,(-z+3500)/367)
       for(let j=0;j<=nx;j++,k++){
         const x=centre+offsets[j],h=nightWater(x,z,t)
         pos.setY(k,h)
@@ -86,10 +101,13 @@ export function nightSea(scene:T.Scene){
         const warp=(noise(x*.61-t*.19,z*.72+t*.22)-.5)*5.8
         const chop=Math.sin(.94*x+z*1.33+t*1.61+warp+4*h)+Math.cos(3.57*x-.91*z-3.2*t-.82*warp+5*h)
         const sparkle=Math.max(0,chop*.58+.28)
-        const path=(x-moon+chop*1.27)/(1+reach*.072)
-        const lunar=power*power*(.07+(.46+(sparkle**5-.46)*clarity)*.24)/(1+path*path)
-        const value=.83+h*.96+.119*chop*clarity
-        let r=.012*value+lunar*.59,g=.067*value+lunar*.81,b=.116*value+lunar*1.11
+        const left=x-west.x<east.x-x,bank=left?west:east
+        const gap=Math.abs(x-bank.x)
+        const hill=left?westHill:eastHill
+        const shore=(1-smooth(gap+warp*.96+chop*1.41,0,18*hill))*hill
+        const value=(.86+h*1.04+.138*chop*clarity)*(1-.41*shore)
+        let r=.014*value,g=.073*value,b=.139*value
+        let mirror=1-.58*shore,glow=0
         if(sideFade>0&&x<freeSide+14){
           // The dark ship interrupts the moon path. The moving strips of
           // amber below the rail originate at the seven real deck lights.
@@ -101,27 +119,41 @@ export function nightSea(scene:T.Scene){
           r=r*occlusion+amber
           g=g*occlusion+amber*.47
           b=b*occlusion+amber*.104
+          mirror*=occlusion
+          glow=amber
         }
         // Broken amber pools line up with the quay lamps, including in
         // the two bays where the shore opens beyond the playable lane.
-        const bank=x-west.x<east.x-x?west:east
-        const gap=Math.abs(x-bank.x)
-        if(bank.lit>=.48&&gap<22){
-          const fade=1-gap/22,spot=(lamp+warp*.57+chop*.64)/(1.4+.27*gap)
-          const stripe=bank.lit*fade*fade*(.033+.78*sparkle**3)/(1+spot*spot)
+        if(bank.lit>=.48&&gap<28){
+          const fade=1-gap/28,spot=(lamp+warp*.57+chop*.64)/(1.4+.24*gap)
+          const stripe=bank.lit*fade*fade*(.064+1.06*sparkle**3)/(1+spot*spot)
           r+=stripe
-          g+=stripe*.53
-          b+=stripe*.18
+          g+=stripe*.56
+          b+=stripe*.20
+          glow+=stripe
+        }
+        // Whitecaps only form on positive peaks. Filter both stretched
+        // grid axes. Broken waves also feather the foot of the rocks.
+        const focus=clarity*(1-smooth(Math.abs(offsets[j]),13,42))
+        let foam=focus*(smooth(h+.026*chop,.167,.267)*.49+
+          (1-smooth(gap,0,2.2))*(1-bank.lit)*smooth(h,-.13,.156)*.57)
+        if(contact&&Math.abs(x-axis)<rim+4){
+          const lateral=Math.abs(x-axis+.117*warp+.08*chop)
+          const lip=1-smooth(Math.abs(lateral-rim),.09,.84*scale+.047*tail)
+          const washout=1-smooth(lateral,.24*spread,1.36*spread)
+          const jet=smooth(Math.abs(lateral-.57*spread),0,.53*spread)
+          foam+=edge*lip*(.91+.35*s.landing)+prop*washout*(1.35-.39*jet+.08*chop)
         }
         colors.setXYZ(k,r,g,b)
+        wash.setXYZ(k,foam,mirror,Math.min(.72,glow))
       }
     }
-    colors.needsUpdate=pos.needsUpdate=true
+    wash.needsUpdate=colors.needsUpdate=pos.needsUpdate=true
     grid.computeVertexNormals()
   }
   return {draw,dispose(){
     scene.remove(surface,vault)
-    for(const resource of [grid,material,dome,skyMat,ripples,detail])resource.dispose()
+    for(const resource of [grid,material,dome,skyMat,ripples,detail,optics.map])resource.dispose()
   }}
 }
 
@@ -131,17 +163,20 @@ export function spray(scene:T.Scene){
   const n=96,rgba=new Uint8Array(n*n*4).fill(255)
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     const u=x/(n-1),v=y/(n-1),r2=4*((u-.5)**2+(v-.5)**2)
-    const mix=.65*noise(u*8,v*12)+.35*noise(u*25,v*32)
-    rgba[4*(y*n+x)+3]=255*Math.max(0,1-r2)**1.6*T.MathUtils.smoothstep(mix,.24,.68)
+    const mix=.41*noise(u*8,v*12)+.35*noise(u*25,v*32)+.24*noise(u*76,v*68)
+    const edge=Math.max(0,1-r2)**1.3
+    rgba[4*(y*n+x)+3]=255*edge*(.13+.87*T.MathUtils.smoothstep(mix,.31,.67))
   }
   const map=new T.DataTexture(rgba,n,n)
   map.generateMipmaps=true
   map.minFilter=T.LinearMipmapLinearFilter
   map.magFilter=T.LinearFilter
   map.needsUpdate=true
-  const beads=new T.InstancedMesh(new T.PlaneGeometry(),
-    new T.MeshBasicMaterial({map,transparent:true,opacity:.86,depthWrite:false}),456)
+  const beads=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
+    map,transparent:true,opacity:.82,depthWrite:false,side:T.DoubleSide,forceSinglePass:true
+  }),456)
   beads.frustumCulled=false
+  beads.instanceMatrix.setUsage(T.DynamicDrawUsage)
   scene.add(beads)
   const pose=new T.Object3D(),paint=new T.Color(),white=new T.Color(0xd6f6f5),teal=new T.Color(0x2f8397)
   const random=Float32Array.from({length:456*4},(_,i)=>{
@@ -151,29 +186,39 @@ export function spray(scene:T.Scene){
   function draw(s:Run){
     beads.visible=s.speed>2
     if(!beads.visible)return
-    const scale=s.jet?.53:1,v=Math.min(1,s.speed/132),lift=Math.min(1,s.jump),t=s.time
-    const drift=s.steer*.328
+    const scale=s.jet?.53:1,v=Math.min(1,s.speed/132),t=s.time
+    const drift=s.steer*.268,boost=T.MathUtils.smoothstep(s.speed,94,360)
+    const start=T.MathUtils.smoothstep(s.speed,2,34)
     for(let i=0;i<456;i++){
-      const k=i%2?1:-1,q=(random[i]+t*(.89+v*1.2+random[1368+i]*.44))%1
-      const fine=i<272,fan=random[456+i],size=(.33+.87*random[912+i])*scale
-      const tail=(fine?.6*scale:s.jet?2.03:6.015)+q*(fine?9:27)*(.7+v*.3)
-      const radius=fine?scale*1.86+q*(1.3+5*fan)*v:scale*fan*1.79+q*(.57+fan*3.91)
-      const high=fine?(1-lift)*q*(1-q)*(.83+fan*6.2*v+s.landing*6):0
+      const k=i%2?1:-1,q=(random[i]+t*(.89+v*1.2+boost*.74+random[1368+i]*.44))%1
+      const flying=i<342,mist=i<206,fan=random[456+i]
+      const tail=(flying?.48*scale:s.jet?2.03:6.015)+q*(flying?9+2*boost:24)*(.65+v*.35)
+      const radius=flying?scale*1.78+q*(1.37+fan*(mist?2.52:4.16))*v:
+        scale*fan*1.57+q*(.37+fan*2.92)
+      // The sheet breaks into narrower ballistic drops on its outer edge.
+      // Align each spray streak with the tangent of its parabola.
+      const arc=(.56+fan*(mist?3.14:5.47)*v+s.landing*5.6)*scale
+      const high=flying?q*(1-q)*arc:0
       const px=s.x+k*radius-drift*tail,pz=tail-s.distance
-      const previous=fine?s.jump:jumpHeight(Math.max(0,-pz),s.speed)
+      const previous=jumpHeight(Math.max(0,-pz),s.speed)
       const contact=1-T.MathUtils.smoothstep(previous,.12,s.jet?.52:1.03)
+      const size=(.37+.96*random[912+i])*scale*contact*start*(1-q*q)
       pose.position.set(px,nightWater(px,pz,t+s.loadTime+s.finish)+.063+high,pz)
-      if(fine)pose.scale.set(.154,.324,1).multiplyScalar(size*contact)
-      else pose.scale.set(.85+1.17*q,2.42+3.3*q,1).multiplyScalar(size*(1-.79*q)*contact)
-      pose.rotation.set(fine?-.26:-Math.PI/2,k*(.092+fan*.19)-drift,fine?.22*k:0,'YXZ')
+      if(flying){
+        pose.scale.set(mist?.49:.081,(mist?1.02:.39)*(1+.53*boost),1).multiplyScalar(size)
+        pose.rotation.set(-.45,k*.18-drift,-k*Math.atan2(1.37+fan*2.52,arc*(1-2*q)+1.3),'YXZ')
+      }else{
+        pose.scale.set(.69+.73*q,2.03+2.91*q,1).multiplyScalar(size)
+        pose.rotation.set(-Math.PI/2,k*(.041+fan*.11)-drift,0,'YXZ')
+      }
       pose.updateMatrix()
       beads.setMatrixAt(i,pose.matrix)
-      beads.setColorAt(i,paint.copy(white).lerp(teal,(fine?.17:.44)*q+fan*.27))
+      beads.setColorAt(i,paint.copy(white).lerp(teal,(flying?.22:.44)*q+fan*.27))
     }
     beads.instanceMatrix.needsUpdate=true
     beads.instanceColor!.needsUpdate=true
   }
-  return {draw,dispose(){
+  return {draw,map,dispose(){
     scene.remove(beads)
     beads.geometry.dispose()
     beads.material.dispose()

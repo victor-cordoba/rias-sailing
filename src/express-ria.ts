@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {outcrop,stoneMap} from './granite.ts'
+import {outcrop} from './granite.ts'
+import {buildingMap,lampFalloff,pineMap,shoreFinish,wetStone} from './express-scenery.ts'
 import {noise} from './noise.ts'
 import {canal} from './express.ts'
 
@@ -71,11 +72,11 @@ function terrain(){
       const slope=i?Math.abs(y-previous)/(u-shelves[i-1]):1
       previous=y
       p.setXYZ(k,x+s*u,y,-d)
-      uv.setXY(k,(d+.43*y)/13,(u-.71*y)/11)
+      uv.setXY(k,(d+.43*y)/8,(u+.71*y)/7)
       tone.copy(scrub).lerp(high,smooth(u,18,128))
       tone.lerp(granite,Math.max(1-smooth(u,1,9),smooth(slope+rough*.36,.79,1.34)*(1-.49*lit)))
       tone.multiplyScalar((.4+.64*rough+.31*noise(d*.031,u*.035))*(.48+.52*smooth(y,.4,2.6)))
-      tone.lerp(wash,.71*(1-smooth(Math.abs(y),.015,.69)))
+      tone.lerp(wash,.39*(1-smooth(Math.abs(y),.015,.69)))
       c.setXYZ(k,tone.r,tone.g,tone.b)
       if(j<rows&&i<cols-1){
         const b=k+1,m=k+2*cols
@@ -107,49 +108,7 @@ function terrain(){
   return {geometry,at,triangles}
 }
 
-function texture(size:number,pixels:Uint8Array){
-  const map=new T.DataTexture(pixels,size,size)
-  map.colorSpace=T.SRGBColorSpace
-  map.minFilter=T.LinearMipmapLinearFilter
-  map.magFilter=T.LinearFilter
-  map.generateMipmaps=true
-  map.needsUpdate=true
-  return map
-}
-
-// Two crossed clumps of tall, pale, forked trunks. Leave gaps between
-// the hanging sprays and darken their base before mip filtering.
-function eucalypts(){
-  const size=256,rgba=new Uint8Array(size*size*4)
-  let seed=8012
-  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-  function dab(x:number,y:number,r:number,h:number,tone:number,bark=false){
-    const x0=Math.max(0,Math.ceil(x-r)),x1=Math.min(size-1,Math.floor(x+r))
-    for(let j=Math.max(0,Math.ceil(y-h));j<=Math.min(size-1,y+h);j++)for(let i=x0;i<=x1;i++){
-      if(((i-x)/r)**2+((j-y)/h)**2>1)continue
-      const k=4*(j*size+i)
-      rgba[k]=tone*(bark?1:.7)
-      rgba[k+1]=tone*(bark?.88:1)
-      rgba[k+2]=tone*(bark?.78:.83)
-      rgba[k+3]=255
-    }
-  }
-  for(const [base,peak,lean] of [[77,201,-14],[161,183,23],[124,230,11]]){
-    for(let i=0;i<peak;i++)dab(base+lean*(i/peak)**2,i,2.4-i/peak*1.72,1.5,87+.25*i,true)
-    for(let j=0;j<21;j++){
-      const t=j/21,v=peak*(.38+.54*t),u=base+lean*(v/peak)**2
-      const dx=(j%2?1:-1)*(21+29*rnd())*(1-.45*t)
-      for(let k=0;k<=45;k++)dab(u+dx*k/45,v+k*.58,.93,.91,91,true)
-      for(let k=0;k<105;k++){
-        const x=u+dx+(rnd()-.5)*37,y=v+22+(rnd()-.5)*27
-        dab(x,y,1+4*rnd(),2+7*rnd(),43+.28*y+31*rnd())
-      }
-    }
-  }
-  for(let i=0;i<1380;i++){
-    const x=36+184*rnd(),y=8+rnd()*(39+14*Math.sin(x*.12))
-    dab(x,y,3+rnd()*7,3+rnd()*10,37+.32*y+29*rnd())
-  }
+function groveShape(){
   const positions:number[]=[],normal:number[]=[],uv:number[]=[],index:number[]=[]
   for(let j=0;j<2;j++){
     const k=4*j
@@ -165,17 +124,7 @@ function eucalypts(){
   geometry.setAttribute('normal',new T.Float32BufferAttribute(normal,3))
   geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geometry.setIndex(index)
-  return {geometry,map:texture(size,rgba)}
-}
-
-function lampFalloff(){
-  const data=new Uint8Array(64*64*4).fill(255)
-  for(let i=0;i<4096;i++){
-    const x=i%64-31.5,y=Math.floor(i/64)-31.5
-    const r=Math.hypot(x,y)/32
-    data[4*i+3]=Math.round(186*Math.max(0,1-r)**3/(1+8*r*r))
-  }
-  return texture(64,data)
+  return geometry
 }
 
 function roof(){
@@ -193,19 +142,19 @@ function roof(){
 // visible sector. Buildings and vegetation stay fixed during a camera cut.
 export function expressRia(scene:T.Scene){
   const {at,geometry,triangles}=terrain()
-  const grove=eucalypts(),falloff=lampFalloff(),grain=stoneMap()
+  const pine=pineMap(),lime=buildingMap(false),glass=buildingMap(true),falloff=lampFalloff()
   const block=new T.BoxGeometry(),paint=new T.MeshLambertMaterial()
   const styles={
-    stone:[outcrop(),new T.MeshStandardMaterial({vertexColors:true,roughness:.87,map:grain,bumpMap:grain,bumpScale:.056})],
-    trees:[grove.geometry,new T.MeshLambertMaterial({map:grove.map,side:T.DoubleSide,alphaTest:.29})],
-    wall:[block,paint],
+    stone:[outcrop(),wetStone()],
+    trees:[groveShape(),new T.MeshLambertMaterial({map:pine,side:T.DoubleSide,alphaTest:.29})],
+    wall:[block,new T.MeshLambertMaterial({map:lime})],
     roof:[roof(),paint],
     tower:[new T.CylinderGeometry(.45,.5,1,16),paint],
-    light:[block,new T.MeshBasicMaterial()],
+    light:[block,new T.MeshBasicMaterial({map:glass,color:new T.Color(1.44,1.44,1.44)})],
     halo:[new T.PlaneGeometry(),new T.MeshBasicMaterial({map:falloff,transparent:true,
       depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})]
   } as const
-  const land=new T.Mesh(geometry,new T.MeshLambertMaterial({map:grain,vertexColors:true}))
+  const land=new T.Mesh(geometry,shoreFinish())
   land.name='Augacero · granito y monte'
   const root=new T.Group()
   root.name='Augacero · litoral de ficción'
@@ -223,7 +172,7 @@ export function expressRia(scene:T.Scene){
   const gold=0xffbf76,ivory=0xddd5bb,steel=0x303d48,ash=0x756c5e,brick=0x974835
   const tiles=[0x844632,0x554847,0x9b5034,0x695350,0xaa6348]
   const walls=[0xdbcdae,0xbcb9b3,0xe2dac2,0xb2856e,0xc8bb9d,0xaea593,0xbdb6ad]
-  const bulbs=[0xffc47f,0xffda9f,0xffb668,0xebaa65,0xa8cce5]
+  const bulbs=[0xffc47f,0xffebcb,0xf6994a,0xb67948,0x94b5d6,0xdaa973,0xffd698]
   let seed=567123
   const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   const pick=(colors:number[])=>colors[Math.floor(rnd()*colors.length)]
@@ -245,13 +194,19 @@ export function expressRia(scene:T.Scene){
     piece('roof',pick(tiles),0,top-.06,0,w+.64,1.5+rnd(),length+.61)
     if(detailed||rnd()<.28)piece('wall',ash,1.92,top+1.16,2.1,.62,2.53,.83)
     if(detailed){
+      // Recessed plinth, coloured shutters and occasional shorter
+      // balconies. Keep the generator sequence for the rest of the bay.
+      const trim=noise(d,s*11)>.57?0x36535c:0x60504b
+      const rail=noise(d,s*5)<.5?length-.33:length*.68
+      piece('wall',trim,0,y+.2,0,w+.14,.52,length+.16)
       piece('wall',steel,door,top-.07,0,.74,.26,length+.6)
       piece('wall',0x252f35,door,y+1.44,length*.31,.24,2.86,1.85)
+      piece('wall',trim,door-s*.24,y+2.9,length*.31,.95,.18,2.28)
       for(let j=1;j<floors;j++){
         const level=top-2.91*j
-        piece('wall',ivory,door-s*.39,level,0,1.34,.19,length-.33)
-        piece('wall',steel,door-s*.94,level+.86,0,.08,.089,length-.63)
-        for(let i=-2;i<=2;i++)piece('wall',steel,door-s*.93,level+.43,i*(length-.76)/4,.078,.88,.081)
+        piece('wall',ivory,door-s*.39,level,0,1.34,.19,rail)
+        piece('wall',trim,door-s*.94,level+.86,0,.08,.089,rail-.3)
+        for(let i=-2;i<=2;i++)piece('wall',steel,door-s*.93,level+.43,i*(rail-.43)/4,.078,.88,.081)
       }
     }
     for(let j=0;j<floors;j++){
@@ -264,8 +219,22 @@ export function expressRia(scene:T.Scene){
         const height=on&&rnd()<.23?.67:1.31
         // Recesses face the water. End windows remain visible when
         // following a street almost parallel to its long elevation.
-        if(j!==floors-1||f!==1)piece(kind,tint,door,level,f*length*.3,.11,height,1.1)
-        if(f!==0)piece(kind,tint,f*w*.22,level,length/2,.95,height,.11)
+        if(j!==floors-1||f!==1){
+          const q=f*length*.3
+          piece(kind,tint,door,level,q,.11,height,1.1)
+          if(detailed){
+            if(on)put('halo',tint,x+cos*(door-.19*s)+sin*q,level,z-sin*(door-.19*s)+cos*q,4.1,3.7,1,a-s*Math.PI/2)
+            else if(noise(d+f,j)>.46)piece('wall',0x47625e,door,level,q+.77,.18,height+.12,.42)
+          }
+        }
+        if(f!==0){
+          const p=f*w*.22
+          piece(kind,tint,p,level,length/2,.95,height,.11)
+          if(detailed){
+            piece('wall',ivory,p,level-height*.5-.05,length/2,1.27,.115,.37)
+            if(on)put('halo',tint,x+cos*p+sin*(length/2+.14),level,z-sin*p+cos*(length/2+.14),3.57,3.84,1,a)
+          }
+        }
       }
     }
   }
@@ -395,6 +364,7 @@ export function expressRia(scene:T.Scene){
       put('wall',steel,x+1.75*Math.sin(a),y+h+1.36,-d+1.75*Math.cos(a),.12,2.57,.12)
     }
     put('halo',0xffdda1,x-1.57*s,y+h+1.4,-d+1.81,24,24,1,-s*.56)
+    put('halo',0xffe9bc,x-1.67*s,y+h+1.4,-d+1.89,8.4,7.1,1,-s*.56)
   }
 
   // Sort each batch by the first metre at which a forward camera can
@@ -409,7 +379,7 @@ export function expressRia(scene:T.Scene){
       const [shape,material]=styles[kind]
       const limit=(p:Part)=>{
         const size=Math.max(p[4],p[5],p[6])
-        const reach=kind==='stone'?285+size*21:kind==='trees'?734:
+        const reach=kind==='stone'?285+size*21:kind==='trees'?734:kind==='halo'&&size<4.5?206:
           kind==='wall'&&size<2?273:kind==='wall'&&size<6?457:956
         return -p[3]-reach
       }
@@ -461,7 +431,7 @@ export function expressRia(scene:T.Scene){
   function dispose(){
     scene.remove(root)
     for(const g of blocks)for(const mesh of g.children)if(mesh instanceof T.InstancedMesh)mesh.dispose()
-    const owned=new Set<T.BufferGeometry|T.Material|T.Texture>([geometry,land.material,grove.map,falloff])
+    const owned=new Set<T.BufferGeometry|T.Material|T.Texture>([geometry,land.material,pine,lime,glass,falloff])
     for(const [shape,material] of Object.values(styles)){owned.add(shape);owned.add(material)}
     // The free-sailing world still owns the shared granite texture.
     for(const item of owned)item.dispose()

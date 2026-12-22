@@ -23,17 +23,18 @@ export function cameo(s:Run){
   return {path,side,distance,inbound,x,target}
 }
 
-export function rescueSequence(scene:T.Scene){
+export function rescueSequence(scene:T.Scene,spray:T.Texture){
   const group=new T.Group(),gaspar=dolphin(true,true)
   group.name='Gaspar · Operación sardiña'
   scene.add(group)
   group.add(gaspar.body)
-  const orb=new T.SphereGeometry(.5,12,8)
-  const blue=new T.MeshBasicMaterial({color:0x45ded3})
-  const gold=new T.MeshBasicMaterial({color:0xffbe57})
-  const white=new T.MeshBasicMaterial({color:0xdbffff})
+  const orb=new T.SphereGeometry(.5,24,14)
+  const blue=new T.MeshStandardMaterial({color:0x3ea8a3,metalness:.46,roughness:.32})
+  const gold=new T.MeshStandardMaterial({color:0xe5a644,metalness:.33,roughness:.27})
+  const white=new T.MeshBasicMaterial({color:0xb4e3f0,map:spray,transparent:true,
+    opacity:.87,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})
   const ink=new T.MeshBasicMaterial({color:0x0b233c})
-  const make=(parent:T.Object3D,mat:T.MeshBasicMaterial,w:number,h:number,d:number)=>{
+  const make=(parent:T.Object3D,mat:T.Material,w:number,h:number,d:number)=>{
     const m=new T.Mesh(orb,mat)
     m.scale.set(w,h,d)
     parent.add(m)
@@ -53,14 +54,16 @@ export function rescueSequence(scene:T.Scene){
     return {f,lane}
   })
   // One draw call for both bubble trails and the two columns of foam.
-  const dots=new T.InstancedMesh(orb,white,124)
+  const dots=new T.InstancedMesh(new T.PlaneGeometry(),white,352)
+  dots.instanceMatrix.setUsage(T.DynamicDrawUsage)
   dots.frustumCulled=false
   group.add(dots)
   const dummy=new T.Object3D()
   function bubble(p:T.Vector3,r:number,rx=1,ry=1){
-    if(r<=0||dots.count>=124)return
+    if(r<=0||dots.count>=352)return
     dummy.position.copy(p)
-    dummy.scale.set(r*rx,r*ry,r)
+    dummy.scale.set(r*rx,r*ry,1)
+    dummy.rotation.set(0,dots.count*2.39996,.38*Math.sin(dots.count*31.9))
     dummy.updateMatrix()
     dots.setMatrixAt(dots.count++,dummy.matrix)
   }
@@ -92,13 +95,16 @@ export function rescueSequence(scene:T.Scene){
         path(a,lane,p)
         p.x+=.17*Math.sin(i*6.63)
         p.y=.15+.24*Math.sin(i*3.95+t*28)
-        bubble(p,.45*(1-i/30))
+        bubble(p,.98*(1-i/30),1.3,.85)
       }
       const hit=unit((u-1)*1.32)
-      if(hit>0)for(let i=0;i<32;i++){
-        const a=i*2.399,rad=hit*(2+i%5)
-        p.set(target.x+lane*1.4+rad*Math.sin(a),.13+hit*(1-hit)*(16+5*(i%6)),-target.distance+rad*Math.cos(a))
-        bubble(p,(1-hit)*(.52+.11*(i%7)),1,1.95)
+      if(hit>0)for(let i=0;i<138;i++){
+        const a=i*2.39996,mist=i<94
+        const phase=unit(hit*1.31-.17*(1+Math.sin(a*8.2)))
+        const rad=phase*(3.5+2.91*Math.sin(91*a))
+        const rise=phase*(1-phase)*(16+11*Math.cos(a*7.3))
+        p.set(target.x+lane*1.4+rad*Math.sin(a),.19+rise,-target.distance+rad*Math.cos(a))
+        bubble(p,(1-phase)*(.75+.3*Math.sin(a*4.1)),mist?2.63:.23,mist?4.5:1.4)
       }
     }
     dots.instanceMatrix.needsUpdate=true
@@ -120,7 +126,7 @@ export function rescueSequence(scene:T.Scene){
       cam.position.set(safeX(p.x-arm*Math.sin(angle),-z,2),2.43+portrait*1.41,z)
       cam.lookAt(p.x+.45*Math.sin(angle),.81,p.z-.45*Math.cos(angle))
       spot.position.set(p.x,2.8,p.z)
-      spot.intensity=68
+      spot.intensity=36
     }else{
       const d=target.distance-(9.7+portrait*6.2)*inbound
       cam.position.set(safeX(target.x+(target.x>safeX(target.x+14,d,3)-12?-10:10),d,4),5.3,-d)
@@ -133,6 +139,7 @@ export function rescueSequence(scene:T.Scene){
   }
   return {draw,dispose(){
     gaspar.dispose()
+    dots.geometry.dispose()
     dots.dispose()
     orb.dispose()
     for(const mat of [ink,white,gold,blue])mat.dispose()

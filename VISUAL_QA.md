@@ -334,3 +334,19 @@ En el J/80, amollar a tope, arrumbar a ambos largos y cambiar de banda con vient
 ## Baiona y terminal
 
 [Comparativa en CPU](docs/revisiones/baiona-guixar/). Repetir en navegador con `?vista=baiona`, `?vista=pinta`, `?vista=monteferro` y `?vista=guixar`. Comprobar ambos niveles de detalle de la carabela, contacto de popa, pantalanes, defensas y discontinuidad de Rande. Aún no hay foto lateral de contraste para Baiona.
+
+## 0.12.0 · Línea de flotación, recuperación y Augacero
+
+[Galería de capturas](docs/revisiones/0.12.0/). Con Vite, dist y Chromium disponible en `CHROME_PATH`, después de los seis grupos de navegador ejecutar también lo siguiente.
+
+```sh
+node scripts/closeups.mjs
+WEBGPU=1 node scripts/closeups.mjs barco
+node scripts/rescue.mjs
+node scripts/chart-departure.mjs
+```
+
+- A 1280 × 735 observar las dos bandas del ILCA a 33°, Oceanis a 23°, J/80 por popa a 18°, 6,3 nudos y rumbo 293°. Comparar el horizonte hacia Rande a 042° en Equilibrada y Cine. El ángulo de cámara es independiente del rumbo. Contrastar con [la guía del jugador](docs/JUGAR.md).
+- En Chromium sin pantalla, el compositor de Vulkan devolvía un solo color después de presentar la textura. Para WebGPU, capturar el lienzo en el mismo turno del último dibujo. Verificar el backend antes de guardar. En el J/80 el resultado permite leer herrajes, velas y contacto de ambas bandas igual que en WebGL 2.
+- En 852 × 393 se corrigieron un panel que tapaba al patrón en el agua y una acción activa al pausar. La nueva prueba mantiene un contacto real en cada fase. En 393 × 852 se probaron dos cierres con Escape, la marca previa, tierra, agua, confirmación, rueda, virada y el inicio del paseo de Vigo a Baiona. La insignia 02 se observó en cuatro tamaños, incluido 1194 × 834 con movimiento reducido.
+- En el primer plano de la carrera se corrigió el solapamiento de pelo, boca y bandas de la chaqueta. Se repitieron los trece encuadres de viaje de los dos vehículos. El contraplano del rescate de Gaspar ahora comparte el mapa de salpicaduras. WebGPU se comprobó también en cuatro vistas nocturnas. La tasa física de 60 Hz no acredita 60 fotogramas por segundo. Falta medir en Safari de iPad y iPhone.
