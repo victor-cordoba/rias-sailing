@@ -2,7 +2,8 @@ import {fingers,pinchView,photoRect,type Photo} from './chart-view'
 import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
-import {localName,locationCard} from './location'
+import {locationCard} from './location'
+import {chartPlace} from './chart-places'
 import './chart.css'
 import './chart-layers.css'
 import {chartLayers,layerTools} from './chart-layers'
@@ -19,10 +20,9 @@ const mile=1852
 import {geographicPoint} from './terrain'
 import {starts,type Obstacle} from './navigation'
 import {bankLimit,keelDraft,shallow} from './samil-bank'
-import {samilMark,samilWatch,sandEdge} from './samil-site'
-import {museumWatch,gallery} from './alcabre-site'
-import {bouzasWatch,terminal} from './bouzas-site'
-import {sanAnton,sanSimon,islesWatch} from './simon-site'
+import {nearSpan,span} from './toralla-site'
+import {sandEdge} from './samil-site'
+import {sanAnton,sanSimon} from './simon-site'
 import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
 const east=(x:number)=>geographicPoint(x,0).lon
@@ -327,11 +327,12 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       // The new departure is in the water, 320 m west of the islands.
       // Anchor names to the actual land on the detailed chart instead.
       const caption=(p:Point,name:string)=>({x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12})
-      const towns=starts.filter((p,i)=>p!==islesWatch&&
-        (zoom>=2||zoom>=0&&(i<5||p.name==='Monteferro'||p.name==='Baiona · Monterreal'))).map(p=>{
-        const name=zoom>=2&&p.name==='Cíes · Rodas'?'Rodas':localName(p.name)
-        return caption(p===samilWatch?samilMark:p===museumWatch?gallery:p===bouzasWatch?terminal:p,zoom>=2&&name==='San Simón'?'Ensenada de San Simón':name)
+      const towns=starts.flatMap((p,i)=>{
+        if(zoom<0||zoom<2&&i>=5&&p.name!=='Monteferro'&&p.name!=='Baiona · Monterreal')return []
+        const place=chartPlace(p,zoom>=2)
+        return place?[caption(place,place.name)]:[]
       })
+      if(zoom>=3.5)towns.unshift(caption(span,'Puente · Paso cerrado'))
       if(zoom>=2)towns.unshift(caption(sanSimon,'San Simón'),caption(sanAnton,'San Antón'))
       if(ref)towns.unshift({name:ref.name,x:X(ref.x),y:Y(ref.z),width:ctx.measureText(ref.name).width+14})
       for(const {cx,cy,width,name} of placeNames(w,h,towns,blocked)){
@@ -505,6 +506,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     else if(a>0&&a<=level)message='Orilla inundada · Paso cerrado'
     else if(a!==0)message='Hay tierra · Marca en el agua'
     else if(shallow(p,keelDraft(boat.boat,boat.board),level))message='Arena simulada · Sin calado para este barco'
+    else if(nearSpan(p,6))message='Puente de Toralla · Paso cerrado en el juego'
     else if(occupied(p,obstacles))message='Obstáculo · Elige otro punto'
     else{message='';point=p;route.value=selection}
     draw()

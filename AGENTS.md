@@ -180,3 +180,7 @@ La malla de 8 m y la ortofoto opcional de la tesela 4-4 tienen [un generador fue
 ## Samil y la malla del mar
 
 [Pruebas de orilla y espuma](tests/samil.test.mjs) y [comparativas](docs/revisiones/samil/). En la tesela 4-4 deben convivir los parches separados de Alcabre y Samil. Probar los cuatro bordes de cada uno, la llegada de la textura antes y después de la geometría y el regreso a Vigo. El faldón del relieve es gráfico. En Samil hay un [banco de arena simulado](src/samil-bank.ts) independiente. No utilizarlo como sonda. Comprobar [orza, pala y salida del banco](tests/samil-bank.test.mjs) en los cuatro niveles manuales y con tráfico. Conservar el cierre de la zona inundada sin sondas. Al modificar `waterGrid`, probar el interior de los triángulos transparentes en la ola, además de las posiciones de los vértices. Mantener el mismo origen relativo del agua para estela, tráfico y espuma.
+
+## Toralla
+
+Las dos salidas apuntan a la misma isla. Mantener un único rótulo en la carta y la tarjeta, sin mover los puntos de salida ni cambiar el nombre de la marca. El eje y las dos rampas usan [la misma geometría](src/toralla-site.ts) para el barco y la carta. No deducir el gálibo de una altura dibujada. Comprobar [los bordes y el cierre](tests/toralla.test.mjs) antes de cargar el detalle y al volver desde Samil. Repetir los [tres encuadres](docs/revisiones/toralla/).

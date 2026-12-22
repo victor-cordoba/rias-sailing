@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **Toralla por ambas bandas**. Dos salidas y tres vistas con prismáticos. La torre, las calas y el puente siguen la ortofoto de la ría. El mapa identifica la isla una sola vez y el puente impide pasar también por las rampas.
+
 - **Orza y pala en Samil**. El banco de arena cambia con la marea y el calado. Prueba a subir la orza del ILCA para salir. La pala pivota hacia atrás al quedarse sin fondo y el timón pierde fuerza. También puedes pedir ayuda y detenerla.
 
 - **Samil · Praia**. Una salida frente al pinar, con el paseo y sus puestos de vigilancia. Al subir la marea queda menos arena seca. Con poniente, la rompiente se ensancha y deja un segundo hilo de espuma al retirarse.

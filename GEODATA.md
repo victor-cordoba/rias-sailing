@@ -344,3 +344,13 @@ En cada cambio del selector se recalculan 281 cortes de la malla por bisección.
 ### Banco de arena del ejercicio
 
 [Modelo local](src/samil-bank.ts) para z entre 3216 y 4336. Se extiende la pendiente ficticia anchura/altura de la playa hacia el oeste, con transición de 72 m en los extremos. El primer toque se calcula con los extremos de quilla u orza del barco adrizado. La carta dibuja el límite para una punta sin eslora. Al elegir una salida se exige margen de giro. La máscara de costa y de orilla inundada sigue cerrando la navegación. No se han incorporado sondas, niveles referidos al cero hidrográfico ni datos de corrientes.
+
+## Illa de Toralla
+
+Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando de [Alcabre](#alcabre-y-el-borde-norte-de-samil) también genera [toralla.b64](src/toralla.b64) y [3-4.jpg](public/geodata/3-4.jpg). La longitud de las franjas TIFF se lee como SHORT y su posición como LONG en estos ficheros. Conservar la comprobación de huellas previa a la lectura. La prueba de regeneración en memoria dio las mismas huellas de malla sin comprimir y foto de Alcabre.
+
+- El recorte local de (−6528, 4256) a (−5664, 5504) contiene 109 × 157 nodos cada 8 m. Se interpola el MDT25 y se empalma el perímetro con la malla de 32 m. La punta rocosa norte se une con [una corrección escénica](src/toralla-site.ts). La interpolación mantiene las limitaciones del original de 25 m.
+- La tesela 3-4 comienza en (−9728, 1536). Ocupa 9587 bytes con 512 × 512 píxeles y 8 m por píxel interpolados desde la ortofoto de 10 m. Se neutralizan los píxeles sobre el agua. La imagen se carga al acercarse. Se conserva el atlas en caso de error.
+- [Contraste de planta](docs/revisiones/toralla/). El eje estimado en 19 cortes de la franja clara de la ortofoto se sitúa en (−5805,4, 4984), con pendiente Δx/Δz de 0,90158. Se han recreado 408 m de tablero, con accesos de 24 y 66 m. El tablero y los dos accesos forman un rectángulo cerrado de 498 × 9,1 m. Las alturas, el número de vanos y los apoyos son ilustrativos. No se ha medido un gálibo ni una profundidad.
+
+Para reproducir tras el generador, comparar `cmp "$TRABAJO/salida/3-4.jpg" public/geodata/3-4.jpg` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
