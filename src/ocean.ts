@@ -1,5 +1,9 @@
 import * as T from 'three/webgpu'
 
+// Independent periods prevent the short reflections lining up with the
+// normal map. Both use metres in the same east/south world frame.
+export const facetSpan={x:93,z:79}
+
 // Optical capillaries only. World position and time keep the texture aligned
 // when the near grid recentres on the boat. Buoyancy uses the larger waves.
 export function rippleTexture(){
@@ -18,23 +22,40 @@ export function rippleTexture(){
     }
   }
   const bytes=new Uint8Array(size*size*4)
-  const facets=new Uint8Array(bytes.length)
+  const slopes=new Float32Array(field.length)
   const sample=(x:number,y:number)=>field[((y+size)%size)*size+(x+size)%size]
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const k=(x+y*size)*4
     const dx=sample(x+1,y)-sample(x-1,y),dy=sample(x,y+1)-sample(x,y-1)
-    // A second scale of optical facets survives when the metre-scale
-    // geometry is filtered. Broad crests face a brighter patch of sky.
-    // Centre at .75 in linear space, then compensate in the material.
-    const facing=.7*dy-.45*dx+.18*(sample(x,y+4)-sample(x,y-4))
-    const light=Math.round(191+61*Math.tanh(facing*4.4))
-    facets[k]=facets[k+1]=facets[k+2]=light
-    facets[k+3]=255
+    slopes[k/4]=.7*dy-.45*dx+.18*(sample(x,y+4)-sample(x,y-4))
     const inv=127/Math.hypot(dx,dy,1)
     bytes[k]=128-dx*inv;bytes[k+1]=128-dy*inv;bytes[k+2]=128+inv;bytes[k+3]=255
   }
-  function repeat(data:Uint8Array){
-    const map=new T.DataTexture(data,size,size)
+  // Cross three trains at different scales. Integer cycles and a periodic
+  // warp retain the same phase on both sides of the texture. Bake once,
+  // without adding extra samples to the fragment shader or moving the hull.
+  const res=512,facets=new Uint8Array(res*res*4)
+  const tau=2*Math.PI
+  function slope(x:number,y:number){
+    x*=size;y*=size
+    const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j
+    const a=(j&255)*size,b=((j+1)&255)*size,left=i&255,right=(i+1)&255
+    return (1-v)*(slopes[a+left]*(1-u)+slopes[a+right]*u)+
+      v*(slopes[b+left]*(1-u)+slopes[b+right]*u)
+  }
+  for(let y=0;y<res;y++)for(let x=0;x<res;x++){
+    const u=x/res,v=y/res,k=(x+y*res)*4
+    const p=.09*Math.sin(tau*(2*v-u))+.032*Math.cos(tau*(4*u+v))
+    const q=.11*Math.cos(tau*(u+v))+.041*Math.sin(tau*(3*v-2*u))
+    const facing=.68*slope(3*u+v+p,3*v-u+q)+.56*slope(5*u-v-q,4*v+u+p)+
+      .32*slope(u-v+p,2*v+u-q)
+    // Neutral on average in linear colour after material compensation.
+    const light=Math.round(191+49*Math.tanh(facing*3.9))
+    facets[k]=facets[k+1]=facets[k+2]=light
+    facets[k+3]=255
+  }
+  function repeat(data:Uint8Array,side:number){
+    const map=new T.DataTexture(data,side,side)
     map.wrapS=map.wrapT=T.RepeatWrapping
     map.generateMipmaps=true
     map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter
@@ -42,7 +63,7 @@ export function rippleTexture(){
     map.needsUpdate=true
     return map
   }
-  const detail=repeat(facets)
-  detail.repeat.set(14/27,14/33)
-  return {ripples:repeat(bytes),detail}
+  const detail=repeat(facets,res)
+  detail.repeat.set(14/facetSpan.x,14/facetSpan.z)
+  return {ripples:repeat(bytes,size),detail}
 }

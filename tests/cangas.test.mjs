@@ -36,6 +36,18 @@ test('El microdetalle óptico conserva el brillo medio y filtra las dos escalas'
   assert.ok(Math.abs(mean-191)<1)
   assert.ok(sq*4/data.length-mean**2>100)
   assert.ok(detail.repeat.x!==detail.repeat.y)
+  // In the first render the same highlights repeated at 27 and 33 m.
+  // Check autocorrelation at these shifts and the normal-map period.
+  const n=detail.image.width,variance=sq*4/data.length-mean**2
+  for(const [east,south] of [[27,0],[0,33],[14,0],[0,14]]){
+    const dx=Math.round(n*east*detail.repeat.x/14),dy=Math.round(n*south*detail.repeat.y/14)
+    let cov=0
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const a=data[4*(y*n+x)]-mean,b=data[4*((y+dy)%n*n+(x+dx)%n)]-mean
+      cov+=a*b
+    }
+    assert.ok(Math.abs(cov/(n*n*variance))<.1,'Trama repetida a '+[east,south]+' m')
+  }
   ripples.dispose()
   detail.dispose()
 })

@@ -16,7 +16,7 @@ import {loadTerrain} from './terrain'
 import {shapeCloth,sailColumns,sailRows} from './cloth-shape'
 import {sailcloth} from './sailcloth'
 import {sailLight} from './sail-light'
-import {rippleTexture} from './ocean'
+import {facetSpan,rippleTexture} from './ocean'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {manualTide} from './tide'
@@ -238,7 +238,7 @@ export async function makeScene(){
     ripples.offset.set((cx+.4*s.time)/14,(-cz+.14*s.time)/14)
     // Slightly different phase speeds keep the specular peaks moving
     // across the longer ripples. Both layers stay anchored to the world.
-    facets.offset.set((cx-.24*s.time)/27,(-cz+.61*s.time)/33)
+    facets.offset.set((cx-.24*s.time)/facetSpan.x,(-cz+.61*s.time)/facetSpan.z)
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),s.time,s.chop,footprint[i]))
     pos.needsUpdate=true;water.computeVertexNormals()
     wake(s,cx,cz,surfaceY,level)

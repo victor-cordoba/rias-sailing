@@ -163,3 +163,5 @@ En la pausa tras regresar del faro, comparar `rodas-ahorro` con `rodas-vela` sin
 ## 0.7.2 · Escollera de Cangas
 
 En el paseo a Cangas, esperar la escala y comparar `dique`, `morro` y `lonja` en 736 × 414. En [la vista real](https://commons.wikimedia.org/?curid=19257617) se ven rocas hasta el agua y una barandilla clara continua. La posición y el día no son idénticos. Verificar que el selector no tape la base del dique ni los controles. Abrir la carta después de cerrar los prismáticos. Repetir `abrigo`, `rodas-ahorro` y `rodas-vela` frente a [0.7.1](docs/revisiones/0.7.1/README.md) y comprobar a contraluz que los brillos no se cortan con el cambio de malla.
+
+[Primera inspección del dique y del patrón del agua](docs/revisiones/0.7.2/README.md). Para repetir el contraste tras la corrección comparar `vigo` y `rodas-vela` de la suite de travesía con los mismos encuadres de la primera revisión. Buscar filas repetidas en el agua, bandas coincidentes con la rejilla y pérdida de contraste en el reflejo del barco.
