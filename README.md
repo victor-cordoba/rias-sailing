@@ -35,6 +35,8 @@
 
 Toca tu **ubicación** para ver la derrota sobre la carta o la ortofoto. Pulsa **Rumbo** para ampliar la brújula. Desde cubierta, gira la vista y busca la costa con los prismáticos. En **Viento y mar** puedes cambiar la marea, probar otra brisa y escuchar el oleaje y las gaviotas.
 
+**Mira a estribor.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar). Para ver el barco reflejado en la ría, prueba [Cine](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
+
 [Guía de mandos](docs/JUGAR.md) · [Capturas del juego](docs/revisiones/0.9.0/) · [Créditos](ASSETS.md)
 
 <sub>Relieve y ortofotos del IGN, PNOA y Xunta de Galicia · <a href="GEODATA.md">Fuentes y licencias</a>. Simulación de entretenimiento sin validez para navegación real.</sub>

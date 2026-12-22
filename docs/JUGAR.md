@@ -2,6 +2,16 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Una visita por la proa
+
+En navegación libre, mantén arrancada en aguas despejadas y mira a ambas bandas. A veces verás dos o tres arroaces acompañando al barco. Si aparece Gaspar, espera unos segundos. Puede cruzar la proa de un salto. Los avisos y el sonido del agua acompañan a los saltos. Son encuentros simulados. En **Ajustes → Viento y mar → Fauna** puedes desactivarlos.
+
+- [Salir con los arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o [con Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar). Los enlaces preparan un encuentro en la boca de la ría. Deja que el velero avance sin girar. El primer salto llega hacia el segundo 3 y Gaspar cruza hacia el 9. Para repetir, toca el capitán y reinicia.
+- **Imagen → Mirar desde la amura de estribor** te lleva al costado. Arrastra para buscar la otra banda. **Volver a la bañera** te devuelve al gobierno.
+- **Imagen → Calidad gráfica → Cine** añade el reflejo en movimiento de la escena 3D sobre el mar. Si el movimiento pierde fluidez vuelve a **Equilibrada**. [Comparar desde el J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
+
+### Salir a navegar
+
 **Flota en navegación libre**. En el engranaje elige **Embarcación**. Abre [J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco), [Oceanis 34.1](https://sailing.victorcordoba.com/?barco=oceanis&vista=barco) o [ILCA 7](https://sailing.victorcordoba.com/?barco=ilca&vista=barco) para ver el casco en pausa. Toca **Mandos** y después **Seguir**. La rueda gira la proa hacia el mismo lado. Con la caña la proa gira hacia la banda opuesta. La escuela y los paseos guiados usan el J/80. Selecciona **Ría · Navegación libre** en el capitán para recuperar tu barco.
 
 **La escota de cerca**. Abre **Ajustes → Imagen** y toca **Ver winche y escota** o **Ver polea y escota**. Arrastra para girar alrededor del herraje. Prueba directamente el [J/80](https://sailing.victorcordoba.com/?barco=j80&vista=aparejo), el [Oceanis](https://sailing.victorcordoba.com/?barco=oceanis&vista=aparejo) o el [ILCA](https://sailing.victorcordoba.com/?barco=ilca&vista=aparejo). Toca **Mandos** para recuperar el panel y el icono del velero para volver al exterior.
@@ -122,3 +132,13 @@ Selecciona **Cambia de amura**. Empiezas al **rumbo 285°**, con **12 nudos de v
 | Condiciones | Abre **Ajustes → Viento y mar** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
 
 Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.
+
+<details>
+<summary>El secreto del capitán</summary>
+
+En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
+
+En **Fariña Express** la entrega es en Praia do Rechupe. Pasa por las puertas verdes, esquiva las patrullas y conserva al menos tres fardos. Suelta Turbo antes de los giros. Cuando una patrulla se acerque verás **Gaspar · SOS ×1** encima de Turbo. Tócalo o pulsa **G**. El agente 00 Peixe dispara un par de sardinas torpedo. Solo puedes llamarlo una vez por carrera. La cuenta atrás se detiene durante el rescate. **Volver a vela** recupera tu barco en pausa.
+
+La ría de Augacero y las aventuras del delfín espía son ficción del juego.
+</details>

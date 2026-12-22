@@ -172,3 +172,9 @@ Los personajes del arcade y de su escena de carga, los edificios de Augacero y l
 El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno reflejado por [los herrajes](src/rig-light.ts) se generan en el juego. El nuevo [catamarán](src/catamaran.ts) combina dos cascos, pasaje y dos estelas. Su forma se inspira en los ferris de la ría. Las dimensiones y la decoración son aproximadas.
 
 [Vehículos](src/express-craft.ts), [espuma y humo](src/express-sea.ts), [callejero](src/express-town.ts), [playa](src/express-beach.ts), personajes y mezcla de audio de la carrera son originales. La carrera no usa imágenes de una serie, retratos de personas públicas, voces ajenas ni material geográfico. No se han incorporado modelos ni grabaciones externos en esta revisión.
+
+### Agua, tráfico y fauna
+
+[Gaspar y los arroaces](src/dolphin.ts) comparten una geometría original articulada por vértices. Gaspar es un homenaje lúdico. Su silueta, sus saltos y las gafas del episodio secreto son interpretaciones del juego. Las sardinas torpedo, la pequeña escena de rescate y los sonidos sintetizados se han creado aquí.
+
+[El casco y los paneles de Guixar](src/coaster.ts), las letras de A Laxe, las nubes, el acero torneado, [los rociones](src/bow-wave.ts) y la espuma se generan por código. Las fotos de [A Laxe](https://commons.wikimedia.org/?curid=186230568), [Cangas](https://commons.wikimedia.org/?curid=19257617) y [Rodas](https://commons.wikimedia.org/?curid=48695675) se usan para comparar encuadres. Ningún píxel de estas fotos se empaqueta en la escena.
