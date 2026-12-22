@@ -6,13 +6,13 @@ El hito principal es ir del interior de San Simón hasta Cíes sin interrupcione
 
 - **0.10.0** se verificó en producción con huella `9d774480046d` y los 28 recursos de control el 22 de diciembre. [Estado posterior](../PROGRESS.md).
 - **0.11.0** se verificó con huella `a71c1af9f177` en la [vista de Hostinger de la PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26). El comentario del bot identifica el commit servido mientras la revisión siga abierta. Capitán → Regata o Fariña Express. El acceso directo sustituye al requisito de mantener el arcade oculto. Se conserva la combinación como atajo.
-- **0.12.0** incluye las [cinco entregas del relevo](relevo/README.md) y el ejercicio de vuelco. Verificar la versión del dominio aparte.
+- **0.12.0** incluye las [cinco entregas del relevo](relevo/README.md) y el ejercicio de vuelco. Ya se puede [jugar en la vista de la PR](https://plucky-lightpink-elk-26.hostingersite.com/). Los [controles del servidor](../PROGRESS.md) distinguen el dominio principal de esta vista temporal.
 
 ## Orden de trabajo inmediato
 
 | ID y prioridad | Desarrollo y dependencias | Estado y prueba de aceptación | Lo siguiente |
 | --- | --- | --- | --- |
-| V01 · P0 | Publicar el lote estable por GitHub y Hostinger. Aprovechar una única revisión. | El bot sirve `b6bf26d`. Las seis tareas de [Actions](https://github.com/victor-cordoba/rias-sailing/actions/runs/51067790706) quedaron sin ejecutor. | Contrastar compilación, capturas y versión. Conservar el SHA recuperable. No tocar el plan de pago ni crear otro despliegue. |
+| V01 · P0 | Publicar el lote estable por GitHub y Hostinger. Aprovechar una única revisión. | El bot sirve `cfb328a` y se verificaron los 30 recursos. [Actions](https://github.com/victor-cordoba/rias-sailing/actions/runs/51092035411) no asignó ejecutores por pagos o límite de gasto. | Contrastar compilación, capturas y versión. Conservar el SHA recuperable. No tocar el plan de pago ni crear otro despliegue. |
 | V02 · P0 | [Salida desde la marina](revisiones/salida-marina.svg), [espuma al subir la ola](revisiones/estela/), [escotas](revisiones/escotas/) y [Cine](revisiones/reflejos/). | En revisión. Salir con los tres cascos sin tocar el duque de alba y observar la popa con 293°, 6,3 nudos y viento de 12 del 015°. | Repetir con Safari y medir. Comparar la espuma de estela con la que sale del costado de sotavento. |
 | V03 · P0–1 | Entrada de agua, escora, rociones y salpicaduras que escurren por cubierta. Depende de ola y cuadernas. | Elevación por desplazamiento y contorno común a mar y estela. Los ensayos cubren escora, salpicaduras y agua sobre la regala. | Fotografiar en el juego a tres velocidades, dos amuras y tres cascos. Evitar que atraviese la bañera una lámina plana de mar. |
 | V04 · P0–3 | [Velas](revisiones/velas/). Mayor con ESP por ambas amuras y emblema de Gaspar. Perfil de las Cíes en foque. | En desarrollo. Verificar con [los cinco cortes y el MDT](../tests/sail-art.test.mjs). | Contrastar lectura con escora, en contraluz y en calma. Revisar la lona y el aparejo de los rivales. |
