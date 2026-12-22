@@ -40,3 +40,7 @@ La integración nativa de GitHub y el acceso al panel mediante MCP son independi
 ## Diferenciar una versión anterior de una respuesta almacenada
 
 Si el primer intento devuelve otra versión o huella, el control consulta además `/version.json?verify=<huella esperada>` y compara la portada con la de `dist`. Registra `age`, `cache-control`, `x-hcdn-cache-status` y `last-modified` si el servidor los ofrece. Si solo cambia el JSON con parámetro, investigar caché del documento. Si ni la portada ni la consulta con parámetro coinciden, revisar el estado de la compilación de ese SHA en hPanel. Ninguna de estas señales demuestra por sí sola la causa. Solo la coincidencia completa en las URL habituales da por válida la publicación.
+
+### Vista temporal en la PR
+
+El paso de tableta de [Prueba de mar](../.github/workflows/mar.yml) consulta por lectura los comentarios de la PR. [check-preview.mjs](../scripts/check-preview.mjs) reconoce el enlace HTTPS del bot de Hostinger solo para el SHA en prueba. Contrasta `version.json`, la portada y los JS y CSS con los bytes de `dist`. No sigue redirecciones ni usa credenciales en la vista previa. La ausencia de una vista o una comprobación fallida debe indicarse al compartir el enlace. El resultado aparece en el registro de tableta y es independiente de la verificación obligatoria en producción. Tras cerrar la PR el enlace puede dejar de funcionar.

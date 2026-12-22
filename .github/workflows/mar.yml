@@ -4,6 +4,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+  pull-requests: read
 concurrency:
   group: prueba-de-mar-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -49,6 +50,17 @@ jobs:
           else
             node scripts/browser.mjs "${{ matrix.suite }}"
           fi
+      - name: Contrastar la vista HTTPS nativa de la PR con dist
+        if: matrix.suite == 'tableta'
+        # A preview is optional. This never changes the mandatory production check.
+        continue-on-error: true
+        env:
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" |
+            env -u GH_TOKEN node scripts/check-preview.mjs
       - name: Miniaturas de revisión visual de la PR
         if: always() && contains(github.event.pull_request.title, '[visual]')
         run: |
