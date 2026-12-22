@@ -1,5 +1,5 @@
-import {fleet} from './fleet.ts'
-import {rad,type State} from './sim.ts'
+import {fleet,type BoatId} from './fleet.ts'
+import {defaults,rad,signed,start,type State} from './sim.ts'
 
 export type Obstacle={x:number,z:number,radius:number,vx?:number,vz?:number}
 export type Sounding=(x:number,z:number)=>number
@@ -24,9 +24,24 @@ export const starts=[
   {name:'Lago dos Nenos · Oeste',x:-14972,z:2072,look:107},
   {name:'Cantil · Oeste do Lago',x:-15090,z:2420,look:74},
   {name:'Nosa Señora · Cala',x:-14300,z:3376,look:354},
-  {name:'Marina · Vigo',x:274,z:124,look:152},
+  // Keep the view of the marina. Cast off between the mooring dolphins and
+  // the inner arm, clear of the steel access walk even with dinghy leeway.
+  {name:'Marina · Vigo',x:274,z:124,look:152,course:64},
   {name:'Trasatlánticos · Vigo',x:-114,z:220,look:143}
 ]
+
+export function departureState(boat:BoatId,site:typeof starts[number]){
+  const s=start(boat)
+  s.x=site.x
+  s.z=site.z
+  if(site.course!==undefined){
+    s.heading=site.course
+    const wind=defaults()
+    // Start on the new tack without a spurious gybe in the first frames.
+    s.boom=-Math.sign(signed(wind.from-s.heading))*wind.sheet
+  }
+  return s
+}
 
 // Three overlapping discs approximate the selected hull. Movement during a fixed
 // physics step is much smaller than their diameter. No invented depth values.

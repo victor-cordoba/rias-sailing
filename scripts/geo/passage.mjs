@@ -13,7 +13,8 @@ import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
 import {fleet} from '../../src/fleet.ts'
-import {contact,starts,nearbyObstacles} from '../../src/navigation.ts'
+import {coach} from '../../src/assistance.ts'
+import {contact,departureState,starts,nearbyObstacles} from '../../src/navigation.ts'
 import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,atlantic,beyondRodas,homeward,beyondFaro,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
@@ -296,8 +297,27 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   assert.equal(dynamic.length,18,'Dos ferris, dos patrulleras y dos veleros')
   move(0,true,1,true)
   for(const site of starts)for(const id of Object.keys(fleet)){
-    assert.equal(contact({...start(id),...site},height,all),'',id+' · '+site.name)
+    assert.equal(contact(departureState(id,site),height,all),'',id+' · '+site.name)
   }
+  // A clear spawn alone missed the collision 29 s after casting off at Vigo.
+  // Exercise the live hull, wind, leeway and both ferries, without steering.
+  const scan=nearbyObstacles(all,portObstacles.length)
+  for(const site of [starts[0],starts[11],starts[12]])for(const id of Object.keys(fleet))for(const auto of [false,true]){
+    const s=departureState(id,site),input=defaults()
+    const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
+    move(0,true,1,true)
+    for(let tick=0;tick<120*60;tick++){
+      if(auto)input.sheet=coach(s,input).sheet
+      advance(s,input,1/60)
+      move(s.time,false,1,true)
+      const reason=contact(s,height,scan(s))
+      if(reason)assert.fail(label+' · '+reason+' a los '+s.time+' s')
+    }
+    assert.ok(Math.hypot(s.x-site.x,s.z-site.z)>140,'Sin arrancada en '+label)
+    if(site===starts[11])assert.ok(s.x>410&&s.z<68,'Fuera de la bocana en '+label)
+  }
+  move(0,true,1,true)
+  console.log('Vigo · 18 salidas sin timón durante 120 s con tráfico')
   const calls=[{x:132,z:65},{x:-4447,z:-1817}]
   const closest=calls.map(()=>Infinity)
   const last=dynamic.map(({x,z})=>({x,z}))
@@ -438,7 +458,7 @@ console.log('Conectividad teórica del juego. Sin validar maniobras, tráfico, g
 // every leg outside the no-go zone, with the game's original heading and speed.
 const pilot=createGuide()
 for(const id of Object.keys(fleet))for(const site of starts){
-  assert.equal(contact({...start(id),...site},height,portObstacles),'',id+' · '+site.name)
+  assert.equal(contact(departureState(id,site),height,portObstacles),'',id+' · '+site.name)
 }
 console.log('Salidas de flota verificadas',Object.keys(fleet).length*starts.length)
 const boat={...start(),x:departure.x,z:departure.z}

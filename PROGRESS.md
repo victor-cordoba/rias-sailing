@@ -130,3 +130,9 @@ En la rama posterior a la PR #25 se probaron 840 posturas de las cinco velas y 5
 Se rectifica la punta del muelle norte sobre la ortofoto. Se contrastaron las mallas antes y después desde ambas orillas de la dársena. Las 29 pruebas de puertos, Cangas y flota en V8 pasaron junto con el ensayo completo de [travesías](scripts/geo/passage.mjs). Los apoyos de 34 fachadas se comprobaron en el MDT. Se añaden zócalos en las que lo necesitan.
 
 La ruta anterior elegía una alternativa demasiado alejada porque la curva de Vigo cortaba los duques de alba. El nuevo trazado pasa junto a las dos terminales con comprobación de 2401 puntos. En el barrido de 6675 posiciones cada 0,25 s se cumplió el margen estático en todas. La travesía San Simón–Rodas completó 452 991 pasos a 60 Hz. El paseo de Cangas, 193 259 pasos y 5,512 M con separación mínima de 82,07 m hasta el centro de un disco móvil del catamarán. El ensayo de tráfico libre comprobó seis barcos y 39 combinaciones de salida. Ver también [encuadres](VISUAL_QA.md). Faltan navegador y dispositivos.
+
+### Vigo · salida de Marina
+
+El J/80 partía directo al primer duque de alba de Trasatlánticos. Reproducción con el viento de arranque en V8 a 60 Hz, choque a los 28,93 s con J/80 y a los 31,70 s con Oceanis en manual. Ahora [sale a 064°](docs/revisiones/salida-marina.svg), con la botavara a estribor y el mismo encuadre a 152°. No cambian coordenadas, obstáculos, cámara, escuela ni paseos guiados.
+
+Pasaron 207 pruebas en V8, comprobación estricta de tipos y las travesías completas. En V8 se comprobaron cuatro minutos de las tres salidas de Vigo con J/80, Oceanis e ILCA en manual y con trimado de Paseo. Los 18 ensayos terminaron sin contacto. En Marina el margen mínimo entre los discos del casco y los de las estructuras fue 41,47 m. El ensayo integrado protege los primeros 120 s. Faltan la nueva lectura del compás en Chromium y Safari y la publicación.

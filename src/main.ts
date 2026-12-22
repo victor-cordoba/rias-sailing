@@ -10,7 +10,7 @@ import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
 import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
-import {contact,starts} from './navigation'
+import {contact,departureState,starts} from './navigation'
 import {pushOff,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
@@ -457,16 +457,13 @@ async function launch(){
     elapsed=0
     previous=performance.now()
     lastUi=-500
-    Object.assign(s,start(cruise&&!guided?preferred:'j80'))
     const site=starts[place.selectedIndex]
+    Object.assign(s,cruise?departureState(guided?'j80':preferred,site):start())
     const showGuest=guest&&cruise&&!guided&&site===starts[5]&&fauna.value==='on'
     watch.reset(showGuest?guest:undefined)
     visit=undefined
     ferry(cruise?0:-1,true,1,cruise&&!guided)
-    if(cruise){
-      s.x=site.x;s.z=site.z
-      if(contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)
-    }
+    if(cruise&&contact(s,land,obstacles))throw Error('Salida obstruida en '+site.name)
     if(showGuest)showRail(true)
     else orient(guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue

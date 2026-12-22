@@ -189,6 +189,7 @@ try{
     await ui('place').selectOption(value)
     await waitGoal('Salida · '+place)
     await ui('pause').tap()
+    assert.equal(await ui('course').locator('.digits-text').textContent(),value==='11'?'064':'285')
     await shot('zona-'+value)
     await ui('glass').tap()
     if(value==='11'){

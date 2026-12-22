@@ -280,3 +280,7 @@ Vistas auxiliares con el puerto y sin el resto de la escena. Fabricación a esca
 | (−4491.8, 3.42, −1877.44) | (−4506.8, 2.4, −1879.94) | 35° | Motoras amarradas. Repetir a 12,4 m al sur para ver la variante bimotor |
 
 El recorte por distancia de los equipos de las 296 embarcaciones amarradas se comprueba en [passage.mjs](scripts/geo/passage.mjs). Se conservan cascos y mástiles en la silueta lejana. Revisar los saltos de detalle en un acercamiento continuo y el coste de las 16 808 instancias de primer plano repartidas entre dos puertos.
+
+### Salida de Marina · Vigo
+
+[Comparativa en planta con el norte arriba](docs/revisiones/salida-marina.svg). El rojo termina con la primera colisión de la versión anterior. El verde muestra dos minutos a 064° con viento de serie. Esquema del simulador en metros, sin cartografía para uso real. En el navegador comprobar que se sigue viendo la marina al elegir la zona, la proa apunta hacia la bocana y la cinta del compás marca 064°. Trasatlánticos y Vigo · Náutico mantienen 285°. Repetir después de reiniciar y pasar a vista a bordo. La prueba de navegador de travesía lee los dígitos en las dos primeras zonas de detalle.

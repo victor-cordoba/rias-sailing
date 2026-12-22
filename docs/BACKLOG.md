@@ -148,3 +148,13 @@ En 0.9.0 se inicia C13.3 en una escena separada, con dos vehículos y récord po
 | C13.2a · En revisión | Agua, tráfico y cámara | [Encuentros](../tests/arroaces.test.mjs), avisos táctiles y cuatro vistas de proa. Exigir agua libre, salto alterno y desactivación. | Sin inferencias sobre poblaciones reales. Revisar oclusiones con jarcia y sonido de caída en iPad. |
 | C13.3a · Base en 0.10.0, ajuste en rama | Escena de Augacero | [Comodín](../tests/express-gaspar.test.mjs), [planeo](../tests/express-sea.test.mjs) y tres planos del rescate. Un uso por carrera y tiempo de entrega intacto. | En rama se descartan entradas durante la toma y se prueba SOS temprano. Verificar con dos dedos y regreso del foco en Safari. |
 | C13.3 · Base en 0.10.0, ajuste en rama | Carrera aislada | [Lógica](../tests/express.test.mjs), dos entregas por muestreo en [travesía](../scripts/voyage.mjs), pausa y regreso en flota. | En rama se han corregido la salida, la evaluación de puertas y el giro de las patrullas. Contrastar la carga y el atraque con dos pulgares. Comprobar mezcla de audio. |
+
+### Escuela desde cubierta
+
+| ID · prioridad · estado | Depende de | Práctica y aceptación | Prueba, evidencia pendiente y siguiente paso |
+|---|---|---|---|
+| B10.1 · 6/10 · pendiente | Jarcia identificable, escotas independientes y cámara interior | Seguir ambas escotas desde el foque a polea y winche. Preparar la nueva banda, virar, largar la anterior, cazar la nueva, ajustar mayor y foque. Enseñar postura segura, vueltas, mordaza, manivela y carga. | Repetir ambas amuras en J/80, a tiempo normal y en pausa. Capturar la transferencia de tensión y el foque acuartelado por error. Empezar por dos escotas funcionales. |
+| B10.2 · 6/10 · pendiente | B10.1, drizas y superficies variables | Preparar, izar, tensar, tomar rizos y arriar cada vela desde cubierta con pérdida y recuperación de propulsión. | Probar orden, atasco, corrección y reinicio con una mano en pantalla táctil. Registrar tensión y posición de cada puño en tres fases. |
+| B10.3 · 7/10 · pendiente | B10.1, motor, defensas, colisión y amarres | Atracar en ambas bandas, dar largos, traveses y esprines, ajustar a la marea y desatracar. | Comparar dos intentos desde cubierta y muelle, sin viento y con viento cruzado. Medir velocidad de contacto, tensión y deriva. Empezar por un atraque lateral con el Oceanis. |
+
+Cada maniobra tendrá demostración, ejecución guiada, ejecución libre y evaluación del resultado real. Los ejercicios básicos existentes de boya y cambio de amura se conservan. El trimado global actual todavía no simula la transferencia de carga entre winches.

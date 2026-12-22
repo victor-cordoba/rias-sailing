@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- Marina · Vigo sale a 064° entre los duques de alba y el brazo exterior del Náutico. Se conserva la vista del puerto y el contacto con ambos obstáculos.
+
 - El ferri entra por la bocana de Cangas y se acerca a Trasatlánticos. Corrección del espigón norte y el perfil de las fachadas. Ocho pasarelas se inclinan con el nivel del agua. Los barcos amarrados de ambas orillas ganan mandos, obenques, escalas, defensas y motores según su clase.
 
 - Fariña Express estrena carguero con casco curvo, contenedores, puente y reflejos de cubierta. Ya no se puede atravesar el costado al salir. El turbo puntúa en el plano de la puerta. Las patrulleras apuntan en su sentido de avance y permanecen a la vista hasta pasar. Gaspar libera los mandos al entrar y retira la patrulla interceptada de la escena y el radar.
