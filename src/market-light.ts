@@ -98,13 +98,8 @@ export function marketLight(material:T.MeshStandardNodeMaterial,optics?:ReturnTy
       const amount=visible.mul(zone).mul(fresnel).mul(.79)
       rgb.assign(mix(rgb,reflection,amount))
     })
-    // Camera response on water only. Retain dark ripples and preserve
-    // chromaticity as the solar glitter approaches display white. Use
-    // the same curve in all modes, even without the local reflections.
-    const peak=rgb.r.max(rgb.g).max(rgb.b).max(.0001)
-    const excess=peak.sub(.42).max(0)
-    const mapped=peak.min(.42).add(excess.mul(.56).div(excess.add(.56)))
-    return vec4(rgb.mul(mapped.div(peak)),output.a)
+    // The renderer applies one camera response to the whole picture.
+    return vec4(rgb,output.a)
   })()
   return (x:number,z:number,sun:T.Vector3,contrast:number,enabled:boolean)=>{
     strength.value=enabled?1-T.MathUtils.smoothstep(Math.hypot(x-market.x,z-market.z),430,710):0

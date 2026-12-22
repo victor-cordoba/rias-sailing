@@ -69,6 +69,8 @@ function contact(id:BoatId){
 export function rigLight(){
   const sky=uniform(new T.Vector3()),seen=new WeakSet<T.Group>()
   const main=projectedShade(),jib=projectedShade()
+  // Without a shadow map the sails and the mast are projected instead.
+  const analytic=uniform(1)
   const clock=uniform(0),datum=uniform(0),sunlight=uniform(1)
   const azimuth=uniform(new T.Vector3(1,0,0)),incident=uniform(new T.Vector3())
   function finish(mesh:T.Mesh,base:T.MeshStandardMaterial,id:BoatId,deck:boolean){
@@ -111,7 +113,7 @@ export function rigLight(){
     }
     surface.name=base.name
     surface.outputNode=Fn(()=>{
-      const occlusion=main.shade().max(jib.shade()).mul(.35)
+      const occlusion=main.shade().max(jib.shade()).mul(.35).mul(analytic)
       const lit=output.rgb.mul(occlusion.oneMinus()).toVar()
       if(deck){
         lit.mulAssign(contact(id).mul(.42).oneMinus())
@@ -125,7 +127,7 @@ export function rigLight(){
         const edge=q.add(ray.mul(t)).length().sub(mast[2])
         const umbra=smoothstep(spread.negate(),spread,edge).oneMinus()
           .mul(smoothstep(0,.06,t)).mul(smoothstep(mast[1]-.12,mast[1],range).oneMinus())
-        lit.mulAssign(umbra.mul(sunlight).mul(.43).oneMinus())
+        lit.mulAssign(umbra.mul(sunlight).mul(.43).mul(analytic).oneMinus())
       }
       if(grip){
         // 125 mm per tile, sixteen embossed diamonds along each axis.
@@ -164,49 +166,22 @@ export function rigLight(){
         const board=smoothstep(0,.01,wood.z)
         lit.mulAssign(detail.mul(board).mul(near).add(1))
       }
-      if(!metal&&!ash&&base.roughness>.42)return vec4(lit,output.a)
+      // Sky, clouds and horizon arrive through the environment. Only the
+      // sails, absent from that map, are traced for polished surfaces.
+      if(!metal&&!acrylic)return vec4(lit,output.a)
       const view=positionViewDirection.dot(normalView).abs().min(1)
-      const edge=view.oneMinus().pow(4)
-      const h=reflectVector.y
-      const horizon=smoothstep(-.058,.058,h)
-      const high=smoothstep(.09,.92,h)
-      const upper=sky.mul(mix(vec3(1.47,1.34,1.16),vec3(.46,.65,.85),high))
-      const lower=mix(vec3(.242,.24,.208),vec3(.017,.068,.082),smoothstep(-.67,-.15,h))
-      let reflected=mix(lower,upper,horizon)
-      if(metal){
-        // On a vertical drum height alone is constant around the axis.
-        // Broad dark sectors and a narrow skylight move with the eye.
-        const a=reflectVector.dot(azimuth).abs()
-        const b=reflectVector.x.mul(azimuth.z).sub(reflectVector.z.mul(azimuth.x)).abs()
-        const band=smoothstep(.018,.165,a).oneMinus()
-        const shade=smoothstep(.04,.38,b).mul(.64).add(.36)
-        const turned=reflected.mul(shade).add(sky.mul(band).mul(.82))
-        reflected=mix(reflected,turned,smoothstep(.72,.98,h.abs()).oneMinus())
-      }
-      if(metal||acrylic){
-        const cloth=main.mirror().max(jib.mirror())
-        const weight=acrylic?cloth.mul(acrylic):cloth.mul(.68)
-        const canvas=sky.mul(vec3(1.43,1.28,1.04)).mul(sunlight.mul(.56).add(.58))
-        reflected=mix(reflected,canvas,weight)
-      }
-      // Keep rubber dark without switching off the sky in shaded steel.
-      const sheen=metal?edge.mul(.31).add(.46):edge.mul(.29).add(.034)
-      const strength=metal?smoothstep(.04,.42,attribute('color','vec3').dot(vec3(.2126,.7152,.0722))).mul(.92).add(.08):
-        lit.mul(2.4).add(.08).min(vec3(1,1,1))
-      const clear=ash?ash.y:grip?grip.mul(.82).oneMinus():1
-      const baseReflection=reflected.mul(sheen).mul(strength).mul(clear)
-      const light=acrylic?mix(baseReflection,reflected.mul(edge.mul(.8).add(.048)),acrylic):baseReflection
-      const rgb=lit.add(light)
-      const peak=rgb.r.max(rgb.g).max(rgb.b).max(.0001)
-      const over=peak.sub(.72).max(0)
-      const capped=peak.min(.72).add(over.mul(.28).div(over.add(.28)))
-      return vec4(rgb.mul(capped.div(peak)),output.a)
+      const edge=view.oneMinus().pow(5)
+      const cloth=main.mirror().max(jib.mirror())
+      const canvas=sky.mul(vec3(1.43,1.28,1.04)).mul(sunlight.mul(.56).add(.58))
+      const weight=acrylic?acrylic.mul(edge.mul(.9).add(.05)):edge.mul(.3).add(.5)
+      return vec4(mix(lit,canvas,cloth.mul(weight)),output.a)
     })()
     mesh.material=surface
     base.dispose()
   }
   const inverse=new T.Quaternion()
-  function attach(group:T.Group,colour:T.Color,id:BoatId,sun:T.Vector3,time=0,level=0,direct=1){
+  function attach(group:T.Group,colour:T.Color,id:BoatId,sun:T.Vector3,time=0,level=0,direct=1,mapped=false){
+    analytic.value=mapped?0:1
     clock.value=time
     datum.value=level
     sunlight.value=direct
