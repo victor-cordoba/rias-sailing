@@ -70,9 +70,16 @@ jobs:
               'Portada coincide', home.equals(await readFile('dist/index.html')))
           }
 
+          let probed = false
           async function verify() {
             const actual = JSON.parse(await download('/version.json'))
             console.log('Producción', actual.version, actual.build, 'Referencia', expected.version, expected.build)
+            if (!probed && (actual.version !== expected.version || actual.build !== expected.build)) {
+              probed = true
+              try { await diagnose() } catch (err) {
+                console.warn('No se pudo contrastar la caché', err.cause?.code || err.message)
+              }
+            }
             assert.equal(actual.version, expected.version, 'Versión distinta')
             assert.equal(actual.build, expected.build, 'Huella distinta')
             for (const file of files) {
@@ -92,11 +99,6 @@ jobs:
               break
             } catch (e) {
               console.warn('Intento', i, e.cause?.code || e.message)
-              if (i === 1 && /^(Versión|Huella) distinta$/.test(e.message)) {
-                try { await diagnose() } catch (err) {
-                  console.warn('No se pudo contrastar la caché', err.cause?.code || err.message)
-                }
-              }
               if (i >= Number(process.env.ATTEMPTS)) throw e
               await wait(20000)
             }
