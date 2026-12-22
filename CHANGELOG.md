@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## En desarrollo
+
+- En A Fontaíña y O Baluarte hay gamelas varadas con remos, bancos, escálamos y cabos. En Samil se ven dos barcas más pequeñas. Busca en la arena cómo la marea deja atrás la línea de algas.
+
 ## 0.13.0 · Doble trapecio y costa de Coruxo
 
 - **A Fontaíña**. Nueva salida entre O Vao y Samil, con dos puntas rocosas, casas y vegetación en las laderas. La orilla sigue la marea del juego. En el abrigo de Toralla cambia el color del agua con los tonos de la ortofoto.

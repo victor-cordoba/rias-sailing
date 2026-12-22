@@ -306,3 +306,11 @@ Cuarto velero en navegación libre, con dos cascos asimétricos, dos palas unida
 Entre Samil y O Vao hay una nueva salida (`?vista=coruxo`). La tesela 4-5 de la ortofoto ubica las puntas, la arena, las laderas y el color que se aprecia en el abrigo de Toralla. La batimetría somera, el bosque y las viviendas se aproximan para el juego. El borde de mar, el calado y la carta consultan la misma superficie. Se corrigió una cuña triangular que tapaba la playa desde Toralla y se redujeron los claros de terreno sin vegetación.
 
 En el lote que incluye [el Cat 16](docs/revisiones/cat16/) se comprobaron 381 casos de 82 archivos con un adaptador V8, TypeScript sin diagnósticos y el ensayo de paso por la ría con 100 salidas. [Comparaciones de Coruxo](docs/revisiones/coruxo/). Pruebas del entorno Cloud pendientes por fallo de registro del ejecutor. Comprobar por separado la compilación nativa del SHA de la revisión, su publicación y la sesión de Safari. Recuperación anterior al lote en `8b12fcf9f99aeccdcef541b5965f8c25bb936e18`.
+
+### Publicación solicitada · PR 26
+
+La revisión de código de `2639be5` terminó sin hallazgos. Hostinger confirmó ese commit en la vista de la PR. [Fusión en main](https://github.com/victor-cordoba/rias-sailing/pull/26) a las 22:34 UTC del 22 de diciembre de 2026. Árbol idéntico en `0a5a9a6`, cero ejecuciones nuevas de Actions. Queda [contrastar la web pública](docs/HOSTINGER.md). El siguiente lote parte de esa fusión en la misma rama de trabajo.
+
+### 22 de diciembre · Gamelas en la arena · posterior a la 0.13.0
+
+Ocho barcas varadas. Se cargan por grupos al acercarse a la playa, con dos niveles de geometría y sombras de contacto. Dos texturas procedurales comunes, sin archivos de imagen adicionales en `dist`. Se conservan los dos niveles de La Pinta con índices y atributos idénticos antes y después de extraer la carpintería compartida. [Comparación](docs/revisiones/gamelas/) y [origen de las dimensiones](GEODATA.md). Pasaron 384 casos de 83 archivos en V8, con TypeScript 5.9.3 sin diagnósticos. El generador de Three produjo GLSL y WGSL para las superficies y los modelos. Pendientes navegador y GPU. En rama sin PR ni despliegue.
