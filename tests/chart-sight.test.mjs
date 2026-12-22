@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {sightFrame,visualFix} from '../src/chart-sight.ts'
+import {sightFrame,visualFix,chartMark} from '../src/chart-sight.ts'
 import {landmarks} from '../src/landmarks.ts'
 import {starts} from '../src/navigation.ts'
 
@@ -24,4 +24,13 @@ test('Carta · barco y referencia caben al abrir sin cambiar la marca',()=>{
     }
   }
   assert.equal(sightFrame(landmarks[0],landmarks[0],350,400).zoom,5)
+})
+
+test('Una marca próxima muestra metros y en el centro no inventa demora',()=>{
+  assert.equal(chartMark(0,0),'Marca · 0 m · Demora —')
+  assert.equal(chartMark(.32,.25),'Marca · 0 m · Demora —')
+  assert.equal(chartMark(3,0),'Marca · 3 m · Demora 090°')
+  assert.equal(chartMark(-124,0),'Marca · 124 m · Demora 270°')
+  assert.equal(chartMark(0,-185.2),'Marca · 0,10 M · Demora 000°')
+  assert.equal(chartMark(0,1852),'Marca · 1,00 M · Demora 180°')
 })

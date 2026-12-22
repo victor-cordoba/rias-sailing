@@ -146,3 +146,35 @@ Los perfiles de carena, los cortes de vela y la distribución de herrajes se han
 ## Recursos originales de 0.9.0
 
 [Sonido ambiental](src/seascape-audio.ts) sintetizado con ruido filtrado, envolventes y osciladores. Las gaviotas son una interpretación sonora. Los vehículos, bultos, playa y coches de la [escena ficticia](src/express-view.ts) son geometría procedural propia. No se incluyen muestras, mapas nuevos ni modelos de terceros.
+
+## Fotografías de la ría
+
+- Portada anterior · [Islas Cíes, Galicia](https://commons.wikimedia.org/wiki/File:Islas_C%C3%ADes,_Galicia.jpg) de Marta.hdz, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Travesía · [As Illas Cíes](https://commons.wikimedia.org/wiki/File:As_Illas_C%C3%ADes.jpg) de Óscar (xindilo/fotosderianxo), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+- Ambas fotografías se han recortado, redimensionado y convertido a WebP. Cada adaptación mantiene la licencia indicada para su original.
+
+La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego obtenida en la [prueba de travesía](https://github.com/victor-cordoba/rias-sailing/actions/runs/51003795368). Los distintivos y el botón de la portada son SVG propios.
+
+## Identidad del capitán
+
+[Retrato vectorial](public/capitan.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Vigo](public/vigo.svg) se lee de izquierda a derecha en banderas del Código Internacional de Señales y en morse (`...- .. --. ---`). La animación afecta al texto de carga. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
+
+[Barlow Condensed ExtraBold](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) de The Barlow Project Authors. TTF original alojado en el juego, [SIL OFL 1.1](public/fonts/Barlow-OFL.txt). Se usa en los titulares de la portada y el arcade. Outfit sigue en los instrumentos.
+
+## Tráfico en navegación libre
+
+[Patrulleras y veleros](src/harbour-traffic.ts), segundo catamarán, [carguero y amarres](src/port.ts) de creación propia. El carguero de 120 × 24 m se sitúa como ambientación junto a la cuarta grúa de Guixar. El color identifica dos servicios marítimos simulados sin reproducir escudos ni embarcaciones concretas. Ocupación, circuitos y horarios son ficticios. La posición de las bateas se explica en [GEODATA](GEODATA.md).
+
+Los personajes del arcade y de su escena de carga, los edificios de Augacero y los vehículos son originales. No se han incorporado rostros, metraje, audio ni gráficos de televisión. El escenario de la carrera está aislado de las coordenadas de la ría.
+
+## Materiales y vehículos de 0.10.0
+
+El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno reflejado por [los herrajes](src/rig-light.ts) se generan en el juego. El nuevo [catamarán](src/catamaran.ts) combina dos cascos, pasaje y dos estelas. Su forma se inspira en los ferris de la ría. Las dimensiones y la decoración son aproximadas.
+
+[Vehículos](src/express-craft.ts), [espuma y humo](src/express-sea.ts), [callejero](src/express-town.ts), [playa](src/express-beach.ts), personajes y mezcla de audio de la carrera son originales. La carrera no usa imágenes de una serie, retratos de personas públicas, voces ajenas ni material geográfico. No se han incorporado modelos ni grabaciones externos en esta revisión.
+
+### Agua, tráfico y fauna
+
+[Gaspar y los arroaces](src/dolphin.ts) comparten una geometría original articulada por vértices. Gaspar es un homenaje lúdico. Su silueta, sus saltos y las gafas del episodio secreto son interpretaciones del juego. Las sardinas torpedo, la pequeña escena de rescate y los sonidos sintetizados se han creado aquí.
+
+[El casco y los paneles de Guixar](src/coaster.ts), las letras de A Laxe, las nubes, el acero torneado, [los rociones](src/bow-wave.ts) y la espuma se generan por código. Las fotos de [A Laxe](https://commons.wikimedia.org/?curid=186230568), [Cangas](https://commons.wikimedia.org/?curid=19257617) y [Rodas](https://commons.wikimedia.org/?curid=48695675) se usan para comparar encuadres. Ningún píxel de estas fotos se empaqueta en la escena.

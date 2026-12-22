@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="52" viewBox="0 0 300 52">
+  <title>Vigo en banderas del Código Internacional de Señales y en morse</title>
+  <path stroke="#b5b898" stroke-width="2" fill="none" d="M15 6h270m-257 6C-2 15 28-2 28 6S-2-3 2 12m270 0c30 3 0-14 0-6s30-9 26 6"/>
+  <g transform="translate(48 6)">
+    <path fill="#ffefca" d="M0 0h30v24H0z"/>
+    <path fill="#c74630" d="M0 0h6l9 8 9-8h6v5l-10 7 10 7v5h-6l-9-8-9 8H0v-5l10-7L0 5z"/>
+    <path fill="#edbc54" d="M58 0h30v24H58zm58 0h30v24h-30zm58 0h30v24h-30z"/>
+    <circle cx="73" cy="12" r="7.5" fill="#091e24"/>
+    <path fill="#275d81" d="M121 0h5v24h-5zm10 0h5v24h-5zm10 0h5v24h-5z"/>
+    <path fill="#c74630" d="M174 0h30v24z"/>
+    <path stroke="#efdfb9" stroke-width="3.4" stroke-linecap="round" d="M1 41h.1m6 0h.1m6 0h.1m6 0h10m40 0h.1m7 0h.1M114 41h10m6 0h10m6 0h.1M168 41h10m6 0h10m6 0h10"/>
+  </g>
+</svg>

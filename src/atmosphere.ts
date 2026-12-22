@@ -14,7 +14,7 @@ export function atmosphere(scene:T.Scene){
   const light=new T.DirectionalLight(),ambient=new T.HemisphereLight(0xe0ecff,0x689ca8,1.76)
   const {dome,paint}=marineSky()
   bg.add(dome)
-  const disc=new T.Mesh(new T.SphereGeometry(290),new T.MeshBasicMaterial({color:0xfff7d8,fog:false}))
+  const disc=new T.Mesh(new T.SphereGeometry(190),new T.MeshBasicMaterial({color:0xfff7d8,fog:false}))
   bg.add(disc)
   scene.add(bg,light,ambient)
   const sky=new T.Color(),glow=new T.Color()

@@ -2,6 +2,20 @@
 
 Conserva el nombre comercial, el lema y las tildes. Habla en español de España. Este repositorio privado es `victor-cordoba/rias-sailing`, independiente de Learn. El jugador dirige el desarrollo desde el iPad y necesita probar en Safari con el Mac apagado. La prioridad es navegar, leer el mar y reconocer las Rías Baixas desde cubierta.
 
+## Portada y controles de la rama
+
+Mantener [README](README.md) breve, centrado en jugadores, sin instrucciones de infraestructura. Al cambiar la versión o la oferta jugable, revisar el texto alternativo y las cifras de [la insignia](docs/portada/flota.svg), el [cuaderno de mandos](docs/JUGAR.md) y las capturas. La versión de la insignia identifica el repositorio. Confirmar por separado la web. Usar [desarrollo local](docs/DESARROLLO.md) para la instalación y [ASSETS](ASSETS.md) para las licencias.
+
+El tráfico adicional de [harbour-traffic.ts](src/harbour-traffic.ts) se activa al reiniciar una salida libre. Conservar los contactos dinámicos después del índice fijo y los tres del ferri principal al final. Las travesías guiadas conservan un solo ferri, y en escuela se retira el tráfico móvil. Al modificar posiciones, repetir [passage.mjs](scripts/geo/passage.mjs), incluido el barrido de 2400 s. La carta y el escenario usan los mismos discos. La secuencia nocturna usa otro mundo y personajes ficticios.
+
+## Ahorro de minutos de GitHub Actions
+
+El propietario ha pedido una publicación agrupada del lote 0.10.0 tras el aviso de consumo de diciembre. Priorizar pruebas fuera de Actions. Revisar el cupo antes de abrir más revisiones y agrupar las siguientes mejoras. No cambiar facturación, presupuestos ni planes.
+
+1. Consultar primero las ramas, PR, SHA y desencadenantes. Durante la preparación de 0.10.0 se trabajó en `codex/ria-siguiente-lote` sin PR abierta. Un push ahí no consume minutos con los workflows comprobados en c30e044. Abrir una PR, incluso en borrador, o empujar a su rama vuelve a ejecutar los seis grupos completos.
+2. Conservar el trabajo en commits y validar con Node 24, Python y navegador en el entorno de desarrollo cuando esté disponible. Si Cloud falla, avanzar en lo independiente y dejar constancia de las pruebas pendientes. No disparar Actions como sustituto de cada ensayo local ni reintentar automáticamente.
+3. Preparar una sola PR por conjunto de mejoras significativas y un pase completo de revisión visual con todas las pruebas. La comprobación nativa de producción posterior a cada integración permanece obligatoria. No se concede permiso para omitir pruebas, fusionar trabajo sin revisar o desplegar por otro medio.
+
 ## Retomar el trabajo
 
 1. Lee [README](README.md), [PROYECTO](PROYECTO.md), [auditoría y hoja de ruta](docs/AUDITORIA.md), [Codex Cloud](docs/CODEX-CLOUD.md), [Hostinger](docs/HOSTINGER.md), [investigación](docs/investigacion/README.md) y los anexos de [gráficos](docs/investigacion/graficos.md), [geografía](docs/investigacion/geografia.md) y [navegación](docs/investigacion/vela.md).
@@ -54,7 +68,7 @@ El arbolado de Rodas y Rande usa el color de la ortofoto como indicio. No atribu
 
 La [PR #7](https://github.com/victor-cordoba/rias-sailing/pull/7) está publicada en `e9ed87a`. La [PR #8](https://github.com/victor-cordoba/rias-sailing/pull/8) está publicada en `8ec579d`. La [PR #9](https://github.com/victor-cordoba/rias-sailing/pull/9) se publicó en `69f7c1e`. La [PR #10](https://github.com/victor-cordoba/rias-sailing/pull/10) está publicada. Comprobar la [PR #11](https://github.com/victor-cordoba/rias-sailing/pull/11) y el control de Hostinger posterior al retomar. El paseo de Vigo a Cangas y vuelta comparte simulación con San Simón. La pausa frente al dique conserva el reloj, la velocidad, la posición y la derrota. Probar en dist con [crossing.mjs](scripts/crossing.mjs) además de las otras cuatro suites. No convertir las referencias de prismáticos en marcas de navegación. La malla local de 8 m sustituye los triángulos de 32 m al acercarse. Preservar [height-field.ts](src/height-field.ts) como fuente de alturas compartida y verificar la continuidad en el borde de cada recorte.
 
-En Rande, preservar la prueba transversal del vano, las dos bases y las 49 bateas. El grupo de vegetación puede estar sobre los triángulos de 8 o 32 m de la misma tesela. No comprobar el gálibo con las alturas simuladas del tablero. Los accesos a tierra requieren contrastar la rasante con documentación de obra. Al modificar la carta, comprobar el encuadre de 736 × 414 en la escala de Cangas.
+En Rande, preservar la prueba transversal del vano, las dos bases y las 63 bateas de la selección PNOA. El grupo de vegetación puede estar sobre los triángulos de 8 o 32 m de la misma tesela. No comprobar el gálibo con las alturas simuladas del tablero. Los accesos a tierra requieren contrastar la rasante con documentación de obra. Al modificar la carta, comprobar el encuadre de 736 × 414 en la escala de Cangas.
 
 Para Cíes usar [el generador](scripts/geo/cies.py) con --work y los originales verificados. Comparar las huellas con [cies.json](public/geodata/cies.json) antes de reemplazar mallas o texturas. Las franjas de agua coloreada son ilustrativas. Preservar la llegada a Rodas a 8 m y comprobar los tres perfiles desde la boca.
 
@@ -115,3 +129,12 @@ La rosa ampliada de [compass.ts](src/compass.ts) se abre al tocar Rumbo. Mantene
 La [PR #23](https://github.com/victor-cordoba/rias-sailing/pull/23) se publicó en dab2ce5 y pasó el [control nativo](https://github.com/victor-cordoba/rias-sailing/actions/runs/51002582339). Consultar los controles posteriores antes de retomar. En la carta conservar el norte, la dirección real del ojo, la proa y el origen del viento. Probar gesto de pellizco y cierre modal. En ILCA, board es la fracción bajada del recorrido disponible, leeway son grados a estribor con signo. Distinguir rumbo de proa y trayectoria. La orza nunca sale del todo. El nivel del mar no acredita un calado.
 
 Los sonidos se sintetizan en el dispositivo tras un gesto explícito. El volumen no debe tomar la caña al piloto. Conservar la escena arcade bajo demanda, aislada de la navegación y fuera de la interfaz habitual. Comprobar con [flota](scripts/fleet.mjs) la entrada solo en pausa, el turbo y la salida al mismo punto. Los récords pertenecen al navegador. No añadir destinos reales a esa escena.
+
+## Contactos, aparejo y carrera en 0.10.0
+
+- `speed` conserva el signo longitudinal. Usar la velocidad sobre el agua para la corredera y la velocidad relativa normal para un impacto. Probar con viento exactamente en proa, sin viento, con arrancada atrás y en cada casco. Conservar el último estado seguro y la maniobra de separación sin teletransporte. Repetir [recovery](tests/recovery.test.mjs) y el barrido del tráfico.
+- En los tres [primeros planos de escota](src/ropework.ts), conservar la cámara en el sistema del barco y el extremo móvil en el puño. Una vista pausada se repinta si cambia el punto de vista, el estado, la luz, la marea o las texturas disponibles. Invalidar también al volver de la carrera.
+- En Fariña Express mantener el reloj a 60 Hz, la meta y el mundo inventados, el personaje original, la carga diferida y la vuelta a la misma derrota. [Flota](scripts/fleet.mjs) prueba la interfaz y [travesía](scripts/voyage.mjs) reproduce dos entregas con controles sintéticos y captura trece fotogramas del mismo motor. Mantener esas herramientas fuera de dist.
+- Las visitas de [arroaces](src/arroaces.ts) usan el reloj físico y excluyen ejercicios, pilotos y aguas sin margen. Reservar el rescate de Gaspar a la carrera, una vez por partida, con el tiempo de entrega congelado. Comprobar los enlaces `?avistamiento=gaspar` y `?avistamiento=arroaces` en dist.
+- En Equilibrada usar una sola pasada y perfil de costa. **Cine** activa la cámara reflejada con la marea manual y mayor coste. Comparar el mismo segundo y orientación a ambas calidades. El contacto visual del tráfico se calcula tras desplazar el agua, sin diferir la actualización de la carta ni las colisiones. Conservar los límites de detalle de las galerías en las vistas de lejos.
+- La versión de Ajustes se escribe al compilar. Consultar tanto la portada como [version.json](https://sailing.victorcordoba.com/version.json) y los recursos antes de anunciar una publicación.

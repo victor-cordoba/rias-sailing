@@ -2,6 +2,22 @@
 
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
 
+## 0.10.0 · Maniobras, cubierta y noche de Augacero
+
+- Modo Cine opcional con reflejo de la escena en el agua. El modo Equilibrada utiliza un perfil de costa derivado del terreno y de los edificios. Espuma ligada a la obra viva de cada casco y estelas del tráfico apoyadas en la malla de olas.
+- Nuevas galerías, cristaleras y remates en el frente de Vigo, casco y contenedores de Guixar, relieve de las laderas, fracturas del granito y arena continua en Cíes.
+- Winches del Oceanis completos, sombras de las velas en cubierta, reflejos en herrajes y corrección del reloj del oleaje del segundo ferri.
+- Encuentros opcionales con arroaces y Gaspar desde la amura. En la aventura nocturna, rescate de un solo uso, fardos suspendidos de la grúa, planeo y espuma durante el despegue y la caída.
+- Recuperación al quedar aproado y maniobra de separación de muelles y costa. Golpes según ángulo, velocidad relativa y tipo de contacto, con sonido opcional y daño acumulado.
+- Primer plano orientable de winches y polea. Escotas trenzadas que siguen el puño, nueva forma del paño y reflejos en los herrajes.
+- Doble estela y casco de catamarán en los ferris. Bloques de granito en el morro de Cangas, vegetación y línea húmeda en costa. La espuma responde a la forma de las crestas.
+- Cámara de cubierta con un icono de gobierno, versión visible en Ajustes y menos trabajo de dibujo en pausa.
+- Portada del repositorio con botón de juego, captura de Rodas, flota, paseos, escuela e insignias. Ayuda de juego e instalación en documentos independientes.
+- Retrato vectorial del capitán, banderas y morse de Vigo, tipografía Barlow Condensed y mensaje de carga mecanografiado con movimiento reducido opcional.
+- Bateas de Rande ampliadas a 63 posiciones de ortofoto. Retiradas las cuatro cuadrículas provisionales. Más amarres en Vigo y Cangas y un carguero de ambientación en Guixar.
+- Tráfico simulado en salida libre con dos ferris, dos veleros y dos patrulleras. Las nuevas embarcaciones se omiten si falla la validación de su recorrido.
+- Carrera nocturna en la ría ficticia de Augacero, escena de carga, planeadora de seis motores, moto, patrullas, daños, minimapa y descarga en la playa.
+
 ## 0.9.0 · Carta de la ría y vela ligera
 
 - Carta modal con rosa graduada, proa, campo de visión y mandos agrupados. Los grados del viento real y aparente indican procedencia, las flechas muestran el flujo.

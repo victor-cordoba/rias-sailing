@@ -7,6 +7,11 @@ import assert from 'node:assert/strict'
 const out = resolve('dist')
 const html = await readFile(resolve(out, 'index.html'), 'utf8')
 const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+// Display the version of the open document, even if the server changes
+// while the page is still running. Include the label in the release hash.
+const edition = '<small id="edition">Local</small>'
+assert(/^\d+\.\d+\.\d+$/.test(version) && html.includes(edition), 'Falta el identificador de versión')
+await writeFile(resolve(out, 'index.html'), html.replace(edition, '<small id="edition">v' + version + '</small>'))
 const refs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi)]
   .map(([, ref]) => ref).filter(ref => !/^(?:data:|https?:|\/\/|#)/.test(ref))
 assert(refs.some(ref => /\.m?js(?:[?#]|$)/.test(ref)), 'Falta el módulo JavaScript de producción')

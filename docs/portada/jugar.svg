@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="52" viewBox="0 0 250 52" role="img" aria-label="Jugar en el navegador">
+  <rect x="1" y="1" width="248" height="50" rx="25" fill="#f4c35d" stroke="#142f30" stroke-width="2"/>
+  <path fill="#142f30" d="M26 17v18l15-9Z"/>
+  <text x="139" y="32" text-anchor="middle" fill="#142f30" font-family="Verdana,Arial,sans-serif" font-size="16" font-weight="bold">Jugar en el navegador</text>
+</svg>

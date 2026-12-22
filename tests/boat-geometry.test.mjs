@@ -104,3 +104,17 @@ test('ILCA · la orza sube por su caja sin invadir la botavara',()=>{
     assert.ok(box.max.y<.84)
   }
 })
+
+test('Oceanis · las seis drizas llegan desde sus poleas altas hasta la base del mástil',()=>{
+  const {boat}=assemble(boats[1])
+  const p=boat.getObjectByName('Cabos de labor').geometry.getAttribute('position')
+  for(const side of [-1,1])for(let i=0;i<3;i++){
+    for(const [x,y,z] of [[side*.092,13.7-i*.49,-1.1+i*.017],[side*.125,1.804,-1.1+i*.066]]){
+      let closest=Infinity
+      for(let index=0;index<p.count;index++){
+        closest=Math.min(closest,Math.hypot(p.getX(index)-x,p.getY(index)-y,p.getZ(index)-z))
+      }
+      assert.ok(closest<.012,'driza interrumpida a '+y+' m')
+    }
+  }
+})

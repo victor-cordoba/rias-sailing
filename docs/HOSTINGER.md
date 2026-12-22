@@ -48,3 +48,9 @@ Cada envío a la PR ejecuta **Prueba de mar**. Antes, cada envío también compr
 ### Vista temporal en la PR
 
 El paso de tableta de [Prueba de mar](../.github/workflows/mar.yml) consulta por lectura los comentarios de la PR. [check-preview.mjs](../scripts/check-preview.mjs) reconoce el enlace HTTPS del bot de Hostinger solo para el SHA en prueba. Contrasta `version.json`, la portada y los JS y CSS con los bytes de `dist`. No sigue redirecciones ni usa credenciales en la vista previa. La ausencia de una vista o una comprobación fallida debe indicarse al compartir el enlace. El resultado aparece en el registro de tableta y es independiente de la verificación obligatoria en producción. Tras cerrar la PR el enlace puede dejar de funcionar.
+
+### Diferenciar la pantalla abierta y el servidor
+
+Desde 0.10.0, [verify-dist](../scripts/verify-dist.mjs) escribe en la portada el número visible junto a Ajustes antes de calcular la huella. En desarrollo indica «Local». La versión que se muestra corresponde al documento abierto, incluso si el servidor se actualiza a mitad de una partida.
+
+Antes de integrar, el grupo de tableta registra versión, huella, nombre del módulo de entrada y cabeceras de caché de portada y JSON. Repite la lectura con un parámetro ligado al SHA de la PR. Si ambas direcciones siguen sirviendo el módulo anterior, consultar en el historial de despliegue nativo del subdominio el SHA recibido, la compilación y la activación. Evitar atribuir la causa a una caché sin evidencias. El comentario del bot acredita una vista de rama. La integración GitHub de Hostinger sigue siendo el único publicador. Actions verifica y conserva evidencias.

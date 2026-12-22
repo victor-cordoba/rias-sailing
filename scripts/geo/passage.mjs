@@ -7,7 +7,7 @@ import {coastField} from '../../src/height-field.ts'
 import * as T from 'three/webgpu'
 import {manualTide} from '../../src/tide.ts'
 import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
-import {alongDike,dikeCangas,marketPoint} from '../../src/cangas.ts'
+import {alongDike,dikeCangas,marketPoint,cangasHead} from '../../src/cangas.ts'
 import {apronPoint} from '../../src/domaio.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
@@ -56,15 +56,23 @@ for(const fleet of hulls){
     const matrix=new T.Matrix4()
     fleet.getMatrixAt(i,matrix)
     const {x,z}=new T.Vector3().setFromMatrixPosition(matrix)
-    if(x<0||x>660)continue
-    assert.equal(height(x,z),0,'Amarre de Vigo sobre tierra')
+    if(!(x>=0&&x<=660)&&!(x>=-4800&&x<=-4400&&z>=-2000&&z<=-1500))continue
+    assert.equal(height(x,z),0,'Amarre sobre tierra')
     assert.ok(positions.some(p=>Math.hypot(x-p.x,z-p.z)<=p.radius+1.35),'Casco sin colisión')
-    assert.ok(!berths.some(p=>Math.hypot(x-p.x,z-p.z)<3.3),'Amarre de Vigo duplicado')
+    assert.ok(!berths.some(p=>Math.hypot(x-p.x,z-p.z)<3.3),'Amarre duplicado')
     berths.push({x,z})
   }
 }
-assert.ok(berths.length>0)
-console.log('Vigo ·',berths.length,'barcos amarrados con flotación y contacto')
+const vigoBerths=berths.filter(p=>p.x>0).length
+assert.ok(vigoBerths>0&&berths.length>vigoBerths)
+console.log('Amarres con flotación y contacto · Vigo',vigoBerths,'· Cangas',berths.length-vigoBerths)
+for(const side of [-1,1])for(let z=-44;z<=44;z+=2){
+  const angle=Math.atan2(180,5)+Math.PI/2
+  const x=1435.73+side*11*Math.cos(angle)+z*Math.sin(angle)
+  const south=-502.56-side*11*Math.sin(angle)+z*Math.cos(angle)
+  assert.equal(height(x,south),0,'Costado de Guixar sobre tierra')
+  assert.equal(contact({...start(),x,z:south},height,positions),'Colisión','Falta contacto en el carguero')
+}
 assert.ok(moving.some(m=>m.name==='Puerto · box'))
 assert.ok(elevations.some(m=>m.name==='Puerto · box'&&m.position.y===0))
 assert.ok(elevations.filter(m=>m.name==='Puerto · rock').every(m=>m.position.y===0))
@@ -79,18 +87,31 @@ harbour.update(-16200,3840,true)
 assert.ok(visiblePort()>distant)
 // The new Cíes breakwater has its own rock batch, beyond even the
 // binocular detail range from Vigo. Check both directions independently.
-const lagoonRocks=[]
+const balconies=elevations.filter(m=>m.name==='Puerto · balcony')
+assert.ok(balconies.length>0&&balconies.every(m=>!m.visible))
+const lagoonRocks=[],armour=[]
 scene.traverse(node=>{
   if(node.isInstancedMesh&&node.name==='Puerto · rock'&&node.boundingSphere.center.x< -13000)lagoonRocks.push(node)
+  if(node.isInstancedMesh&&node.name==='Puerto · rubble')armour.push(node)
 })
 assert.ok(lagoonRocks.length>0)
 harbour.update(150,-60,true)
 assert.ok(lagoonRocks.every(mesh=>!mesh.visible))
-assert.equal(visiblePort()+lagoonRocks.reduce((n,mesh)=>n+mesh.count,0),all)
+assert.ok(balconies.every(m=>m.visible))
+assert.ok(armour.length>0&&armour.every(mesh=>!mesh.visible))
+assert.equal(visiblePort()+[...lagoonRocks,...armour].reduce((n,mesh)=>n+mesh.count,0),all)
+harbour.update(-4380,-1730,false,1.2)
+assert.ok(armour.every(m=>m.visible&&m.position.y===0))
 harbour.update(-14972,2072,false)
 assert.ok(lagoonRocks.every(mesh=>mesh.visible))
+// From the west the sub-pixel rails alone drop out of the urban
+// batches. Every wall, roof, vessel, rock and quay remains in view.
 harbour.update(-4600,0,true)
-assert.equal(visiblePort(),all)
+assert.ok(balconies.every(m=>!m.visible))
+assert.equal(visiblePort()+balconies.reduce((n,m)=>n+m.count,0),all)
+harbour.update(150,-60,false)
+assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
+assert.deepEqual(portObstacles,positions)
 console.log('Puerto desde el Atlántico',distant,'instancias de',all)
 const portCount=portObstacles.length
 for(let i=0;i<=32;i++){
@@ -151,6 +172,8 @@ for(const [i,leg] of dikeCangas.entries()){
     outerChecks++
   }
 }
+assert.ok(portObstacles.some(o=>o.x===cangasHead.x&&o.z===cangasHead.z&&o.radius>2.9))
+assert.equal(contact({...start(),...cangasHead},height,portObstacles),'Colisión')
 console.log('Cangas ·',outerChecks,'secciones de escollera y paso exterior')
 let marketChecks=0
 for(let v=-63;v<=63;v+=.5){
@@ -249,6 +272,65 @@ assert.deepEqual(withTraffic.slice(-3),beforeRise.discs)
 tide.set(0)
 ferry(0)
 console.log('Discos móviles excluidos solo de la red estática',withTraffic.length-portObstacles.length)
+
+// Free sailing adds moving vessels without changing the rehearsed tours.
+{
+  const fleetScene=new T.Scene(),all=portObstacles.slice()
+  const move=buildFerry(fleetScene,height,all,tide.surface,true)
+  const dynamic=all.slice(portObstacles.length)
+  assert.equal(dynamic.length,18,'Dos ferris, dos patrulleras y dos veleros')
+  move(0,true,1,true)
+  for(const site of starts)for(const id of Object.keys(fleet)){
+    assert.equal(contact({...start(id),...site},height,all),'',id+' · '+site.name)
+  }
+  const last=dynamic.map(({x,z})=>({x,z}))
+  for(let t=0;t<=2400;t+=2){
+    move(t,false)
+    for(let i=1;i<dynamic.length;i+=3){
+      const p=dynamic[i]
+      assert.equal(height(p.x,p.z),0,'Tráfico fuera del agua '+[t,i,p.x,p.z])
+      const yacht=i===10||i===13
+      const gap=Math.hypot(p.x-last[i].x,p.z-last[i].z)
+      if(t)assert.ok(gap<=(yacht?6.45:16.1)&&gap>2,'Salto o detención del tráfico '+[t,i,gap])
+      last[i]={x:p.x,z:p.z}
+      for(let j=1;j<i;j+=3){
+        const q=dynamic[j]
+        assert.ok(Math.hypot(p.x-q.x,p.z-q.z)>26,'Tráfico sin separación en '+t)
+      }
+    }
+  }
+  move(71,false)
+  const contacts=structuredClone(dynamic)
+  move(71,true)
+  assert.deepEqual(dynamic,contacts)
+  const names=['Guardia Civil','Aduanas','Cangas–Vigo','Velero rojo','Velero azul']
+  const crew=names.map(name=>fleetScene.getObjectByName(name+' · tráfico simulado'))
+  assert.ok(crew.every(o=>o?.visible))
+  const trails=fleetScene.children.filter(o=>o.name==='Estela · Vigo–Cangas')
+  assert.equal(trails.length,2)
+  assert.ok(trails.every(o=>o.visible))
+  for(const o of trails){
+    const {position,uv,color}=o.geometry.attributes
+    assert.ok(position.array.every(Number.isFinite))
+    assert.equal(uv.count,position.count)
+    assert.ok(color.getW(0)>.4)
+    assert.equal(color.getW(position.count-1),0)
+  }
+  assert.notEqual(trails[0].geometry,trails[1].geometry)
+  const passenger=fleetScene.getObjectByName('Vigo–Cangas · tráfico simulado')
+  assert.equal(passenger.children.length,1)
+  assert.equal(passenger.children[0].geometry,crew[2].children[0].geometry)
+  const bounds=new T.Box3().setFromBufferAttribute(passenger.children[0].geometry.attributes.position)
+  assert.ok(bounds.max.z-bounds.min.z<=26&&bounds.max.x-bounds.min.x<9)
+  move(0,true,1,false)
+  assert.ok(crew.every(o=>!o.visible))
+  assert.equal(trails.filter(o=>o.visible).length,1)
+  assert.ok(dynamic.slice(0,-3).every(o=>o.x===1e6))
+  move(-1)
+  assert.ok(trails.every(o=>!o.visible))
+  assert.ok(dynamic.every(o=>o.x===1e6))
+  console.log('Tráfico libre · 6 embarcaciones, 39 salidas y modo escuela sin tráfico')
+}
 
 // Keep a one-cell water ring around every accepted node. For a cardinal
 // 32 m edge, every point lies within 16 m of an endpoint. Even the corners

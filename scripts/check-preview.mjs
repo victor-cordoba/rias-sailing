@@ -19,17 +19,30 @@ export function previewOrigin(comments,sha){
 // Distinguish the live site from a PR preview. The byte-for-byte check
 // stays in hostinger.yml after merge. A missed snapshot never blocks QA.
 async function liveVersion(){
-  try{
-    const request=await fetch('https://sailing.victorcordoba.com/version.json',{
-      redirect:'error',signal:AbortSignal.timeout(8000)
-    })
-    if(!request.ok)throw Error()
-    const {version,build}=await request.json()
-    if(typeof version!=='string'||typeof build!=='string'||
-      !/^\d+\.\d+\.\d+$/.test(version)||!/^[a-f0-9]{12}$/.test(build))throw Error()
-    console.log('Producción antes de integrar',version,build)
-  }catch{
-    console.log('Versión pública sin confirmar durante esta prueba')
+  const origin='https://sailing.victorcordoba.com'
+  // The ordinary address is what players see. Keep the extra query
+  // separate in the logs so it cannot mask a stale canonical document.
+  const token=String(process.env.PR_SHA||'').slice(0,12)
+  for(const suffix of ['',...(/^[a-f0-9]{12}$/.test(token)?['?verify='+token]:[])]){
+    const title=suffix?'Con parámetro de diagnóstico':'Producción antes de integrar'
+    try{
+      const options={redirect:'error',signal:AbortSignal.timeout(8000)}
+      const [meta,home]=await Promise.all([fetch(origin+'/version.json'+suffix,options),fetch(origin+'/'+suffix,options)])
+      if(!meta.ok||!home.ok)throw Error()
+      const {version,build}=await meta.json()
+      if(typeof version!=='string'||typeof build!=='string'||
+        !/^\d+\.\d+\.\d+$/.test(version)||!/^[a-f0-9]{12}$/.test(build))throw Error()
+      const html=await home.text()
+      const entry=/\bsrc=["'](?:\.?\/)?assets\/(index-[\w-]+\.js)["']/.exec(html)?.[1]
+      console.log(title,version,build,entry||'Sin módulo de entrada reconocido')
+      for(const [name,request] of [['Portada',home],['Versión',meta]]){
+        const flags=['age','last-modified','cache-control','x-hcdn-cache-status']
+          .map(key=>[key,request.headers.get(key)]).filter(([,v])=>v)
+        console.log(name,JSON.stringify(flags).slice(0,350))
+      }
+    }catch{
+      console.log(title,'sin confirmar durante esta prueba')
+    }
   }
 }
 

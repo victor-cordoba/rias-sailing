@@ -6,7 +6,14 @@ export const facetSpan={x:93,z:79}
 
 // Optical capillaries only. World position and time keep the texture aligned
 // when the near grid recentres on the boat. Buoyancy uses the larger waves.
+let baked:ReturnType<typeof bake>|undefined
 export function rippleTexture(){
+  // Share texels between free sailing and the arcade. Each sea needs
+  // independent offsets and can release its own GPU handles on exit.
+  baked??=bake()
+  return {ripples:baked.ripples.clone(),detail:baked.detail.clone()}
+}
+function bake(){
   const size=256, field=new Float32Array(size*size)
   let seed=693
   const rand=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
@@ -66,4 +73,23 @@ export function rippleTexture(){
   const detail=repeat(facets,res)
   detail.repeat.set(14/facetSpan.x,14/facetSpan.z)
   return {ripples:repeat(bytes,size),detail}
+}
+
+// Negative discrete Laplacian per metre. This reuses the buoyancy surface,
+// including the actual distance between samples on the stretched grid.
+// Positive values are convex crests. A sloping plane must never break.
+export function crestReader(line:Float32Array){
+  const stride=line.length,left=new Float32Array(stride),right=new Float32Array(stride)
+  for(let j=1;j<stride-1;j++){
+    const a=line[j]-line[j-1],b=line[j+1]-line[j]
+    left[j]=2/(a*(a+b))
+    right[j]=2/(b*(a+b))
+  }
+  return (xyz:ArrayLike<number>,i:number)=>{
+    const x=i%stride,z=Math.floor(i/stride),k=3*i+1
+    if(!left[x]||!left[z])return 0
+    const h=xyz[k]
+    return (h-xyz[k-3])*left[x]+(h-xyz[k+3])*right[x]
+      +(h-xyz[k-3*stride])*left[z]+(h-xyz[k+3*stride])*right[z]
+  }
 }

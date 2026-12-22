@@ -5,7 +5,11 @@ import {windSea} from './wind-sea.ts'
 export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
-export const start = (boat:BoatId='j80') => ({boat,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15})
+export const start = (boat:BoatId='j80') => ({
+  boat,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,
+  // Signed surge, transient sway, backed sail, and a damped response to contact.
+  sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
+})
 export type State = ReturnType<typeof start>
 export type Input = {wind:number,from:number,tiller:number,sheet:number}
 export const defaults = ():Input => ({wind:12,from:15,tiller:0,sheet:33})
@@ -13,7 +17,7 @@ export function apparent(s:State,c:Input){
   const angle = signed(c.from-s.heading)*rad
   const drift=s.leeway*rad
   const forward = c.wind*knot*Math.cos(angle)+s.speed*Math.cos(drift)
-  const side = c.wind*knot*Math.sin(angle)+s.speed*Math.sin(drift)
+  const side = c.wind*knot*Math.sin(angle)+s.speed*Math.sin(drift)+s.sway
   const speed=Math.hypot(forward,side)
   // At cancellation atan2 can report a spurious side from sin(±π).
   if(speed<1e-6)return {angle:0,speed:0}
@@ -26,6 +30,25 @@ function sailContact(s:State,c:Input,awa:number){
   const incidence=Math.max(0,awa-c.sheet)
   const taut=Math.max(0,1-Math.abs(Math.abs(s.boom)-c.sheet)/6)
   return {incidence,taut}
+}
+
+// Speed along the sailing track is signed. A stern-first drift reverses
+// the rudder. A separate lateral velocity dissipates after a side impact.
+export function waterSpeed(s:State){
+  return s.sway===0?Math.abs(s.speed):Math.hypot(s.speed*Math.cos(s.leeway*rad),s.speed*Math.sin(s.leeway*rad)+s.sway)
+}
+export function inIrons(s:State,c:Input){
+  return c.wind>0&&s.speed<.6&&Math.abs(signed(c.from-s.heading))<38
+}
+
+// One short crew action. The headsail is held aback, or the ILCA boom
+// pushed out by hand. The sign is the desired direction of the bow.
+export function backSail(s:State,c:Input,side?:number){
+  if(!inIrons(s,c))return false
+  const angle=signed(c.from-s.heading)
+  const sign=side||(Math.abs(c.tiller)>.18?c.tiller:-angle) || s.yaw || 1
+  s.aback=Math.sign(sign)*15
+  return true
 }
 
 export function step(s:State,c:Input,dt:number){
@@ -48,22 +71,50 @@ export function step(s:State,c:Input,dt:number){
   const raised=s.boat==='ilca'?1-Math.min(1,Math.max(0,s.board)):0
   const lateral=Math.sin(aw.angle*rad)*drive*trim
   const drag=1+raised*(.035-.38*lateral**2)
-  const desired=Math.min(model.cap*knot,target*(1-.08*c.tiller**2)*drag)
+  // Windage on hull and spars creates sternway only once way is lost.
+  // The heavier cruiser takes longer to start moving. These coefficients
+  // are game estimates, not measured tacking data or a manoeuvring polar.
+  const bare=Math.max(0,Math.min(1,(.56-s.speed)/.42))
+  const trapped=Math.max(0,Math.min(1,(39-twa)/11))
+  const pressure=Math.min(1.6,c.wind/12)
+  if(twa>=49||!c.wind)s.aback=0
+  const backed=Math.sign(s.aback)*Math.min(1,Math.abs(s.aback)*2)
+  s.aback=Math.sign(s.aback)*Math.max(0,Math.abs(s.aback)-dt)
+  if(s.jibBack||backed)s.jibBack=ease(s.jibBack,backed,dt,.31)
+  if(Math.abs(s.jibBack)<.001)s.jibBack=0
+  const windage=bare*trapped*pressure*(s.boat==='ilca' ? .72 : .59)
+  const desired=Math.min(model.cap*knot,target*(1-.08*c.tiller**2)*drag)*(1-s.damage*.0025)-windage
   // Signed leeway in degrees, positive to starboard. Through-water
   // speed remains the magnitude, heading is still the bow direction.
   if(s.boat==='ilca'){
     const pressure=Math.min(1.25,(aw.speed/(14*knot))**2)
     s.leeway=ease(s.leeway,-lateral*pressure*(3+17*raised**2),dt,.65)
   }else s.leeway=0
-  s.speed=ease(s.speed,desired,dt,desired<s.speed?model.coast:model.gain)
-  s.yaw=ease(s.yaw,-c.tiller*Math.min(model.maxTurn,s.speed*model.turn),dt,model.yawTime)
+  const tau=desired<s.speed?model.coast:model.gain
+  s.speed=ease(s.speed,desired,dt,windage>0?tau/(1+1.2*bare):tau)
+  const rudder=-c.tiller*Math.max(-model.maxTurn,Math.min(model.maxTurn,s.speed*model.turn))*(1-s.damage*.002)
+  const cant=-Math.sin(signed(c.from-s.heading)*rad)*bare*trapped*pressure
+  const assisted=backed*pressure*(s.boat==='oceanis'?5.8:s.boat==='ilca'?10:7.2)
+  s.yaw=ease(s.yaw,rudder+cant*model.turn*.53+assisted,dt,model.yawTime)
   s.heading=wrap(s.heading+s.yaw*dt)
   s.heel=ease(s.heel,-lateral*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised),dt,model.rollTime)
   const side = Math.abs(aw.angle)>178 ? Math.sign(s.boom) : -Math.sign(aw.angle)
-  s.boom=ease(s.boom,side*Math.min(c.sheet,awa),dt,.5)
+  const angle=s.boat==='ilca'&&backed?-backed*33:side*Math.min(c.sheet,awa)
+  s.boom=ease(s.boom,angle,dt,.5)
   const course=(s.heading+s.leeway)*rad
   s.x+=Math.sin(course)*s.speed*dt
   s.z-=Math.cos(course)*s.speed*dt
+  if(s.sway!==0){
+    const h=s.heading*rad
+    s.x+=Math.cos(h)*s.sway*dt
+    s.z+=Math.sin(h)*s.sway*dt
+    s.sway=Math.abs(s.sway)<.001?0:s.sway*Math.exp(-dt/.83)
+  }
+  if(s.pitchHit||s.rollHit){
+    const decay=Math.exp(-dt/.32)
+    s.pitchHit=Math.abs(s.pitchHit)<.0001?0:s.pitchHit*decay
+    s.rollHit=Math.abs(s.rollHit)<.0001?0:s.rollHit*decay
+  }
   s.chop=ease(s.chop,c.wind/12,dt,12)
   // Keep the previous orientation during calms. Follow the shortest arc,
   // independently of display rate or the boat's heading.

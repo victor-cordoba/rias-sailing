@@ -1,3 +1,4 @@
+import {lines,cord,fairlead,sheetLead,winch} from './ropework.ts'
 import {station} from './hull.ts'
 import {cockpitSole} from './teak.ts'
 import * as T from 'three/webgpu'
@@ -10,6 +11,21 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
   const pose=new T.Object3D(),v=new T.Vector3(),normal=new T.Matrix3()
   const up=new T.Vector3(0,1,0),tint=new T.Color()
   const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,12)
+  const round=new T.CylinderGeometry(1,1,1,32)
+  const fittings=new Map<string,T.LatheGeometry>()
+  // A real turned shoulder catches a moving highlight at grazing views.
+  // Keep the extra profile on the winch drums, sheaves and steel rings.
+  function shoulder(r:number,length:number){
+    const key=r+'-'+length.toFixed(6)
+    const cached=fittings.get(key)
+    if(cached)return cached
+    const h=length/2,b=Math.min(.0025,.075*r,.23*length)
+    const profile=[[0,-h],[r-1.3*b,-h],[r-b,-h],[r-.293*b,-h+.293*b],[r,-h+b],
+      [r,h-b],[r-.293*b,h-.293*b],[r-b,h],[r-1.3*b,h],[0,h]]
+    const part=new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),32)
+    fittings.set(key,part)
+    return part
+  }
   const wire=new T.CylinderGeometry(1,1,1,6,1,true)
   function add(shape:T.BufferGeometry,color:number){
     pose.updateMatrix()
@@ -36,9 +52,13 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     const start=new T.Vector3(...a),end=new T.Vector3(...b)
     pose.position.lerpVectors(start,end,.5)
     const dir=end.sub(start)
-    pose.scale.set(r,dir.length(),r)
+    const length=dir.length()
+    pose.scale.set(r,length,r)
     pose.quaternion.setFromUnitVectors(up,dir.normalize())
-    add(r<.009?wire:tube,color)
+    if(metalness>=.24&&r>=.025&&r<=.135&&length<.29&&length>.002){
+      pose.scale.setScalar(1)
+      add(shoulder(r,length),color)
+    }else add(r<.009?wire:r>=.024&&r<=.135&&length<.29?round:tube,color)
   }
   function disc(x:number,y:number,z:number,r:number,h:number,color:number){
     rod([x,y,z],[x,y+h,z],r,color)
@@ -70,6 +90,9 @@ export function batch(parent:T.Group,metalness:number,roughness:number){
     parent.add(new T.Mesh(geometry,material))
     cube.dispose()
     tube.dispose()
+    round.dispose()
+    for(const part of fittings.values())part.dispose()
+    fittings.clear()
     wire.dispose()
   }
   return {box,rod,disc,loft,finish}
@@ -84,6 +107,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   deck.box(0,.691,1.61,1.224,.068,2.46,ivory)
   deck.box(0,.732,1.61,1.215,.015,2.44,caulk)
   cockpitSole(boat,tiller)
+  const running=lines(boat)
   // The stock, foil and forward-facing tiller share one vertical pivot.
   // The blade trails the stock, so tiller and trailing edge move oppositely.
   metal.disc(0,.66,2.93,.109,.024,alloy)
@@ -175,16 +199,25 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     deck.disc(x,.765,.26,.112,.035,ivory)
     metal.disc(x,.8,.26,.094,.029,alloy)
     metal.disc(x,.829,.26,.067,.116,inox)
-    metal.disc(x,.945,.26,.091,.025,alloy)
-    metal.disc(x,.97,.26,.042,.008,inox)
-    deck.disc(x,.978,.26,.017,.003,rubber)
-    for(let i=0;i<3;i++)deck.disc(x,.838+i*.015,.26,.073,.012,rope)
-    deck.rod([side*.061,5,-.65],[side*.105,1.13,-.65],.006,rope)
+    const lead=sheetLead(false,side)
+    fairlead(metal,lead,1.036)
+    // Outboard turning cheek keeps the descending leg outside the coachroof.
+    metal.box(side*.668,.995,-.014,.106,.03,.102,alloy)
+    fairlead(metal,[side*.689,1.05,-.014],1.01)
+    winch(metal,running,[x,.829,.26],.067,[[lead[0],lead[1]-.033,lead[2]],
+      [side*.675,1.081,-.059],[side*.689,1.084,-.014],[side*.694,1.074,.012]],rope,3)
+    const halyard=side<0?0xd1ac58:0x729585
     metal.disc(side*.129,1.036,-.65,.032,.086,alloy)
-    deck.rod([side*.129,1.12,-.65],[side*.44,1.067,-.48],.007,rope)
-    deck.rod([side*.44,1.067,-.48],[side*.44,1.067,.1],.007,rope)
+    metal.rod([side*.105,1.123,-.681],[side*.105,1.123,-.619],.023,alloy)
+    running.run([[side*.069,9.88,-.65],[side*.105,1.151,-.65],
+      [side*.113,1.121,-.65],[side*.141,1.109,-.643],[side*.44,1.067,-.48],
+      [side*.44,1.067,.1],[side*.44,1.063,.14],[side*.441,1.031,.17],[side*.45,.759,.23],[side*.45,.747,.51],
+      [side*.432,.747,.56],[side*.405,.747,.579],[side*.375,.747,.56],
+      [side*.374,.749,.525],[side*.418,.761,.508],[side*.474,.761,.532]],halyard)
+    deck.rod([side*.469,.761,.53],[side*.487,.761,.537],.007,ivory)
     deck.box(side*.44,1.065,.065,.061,.056,.126,rubber)
-    deck.rod([side*.44,1.067,.1],[x-side*.069,.865,.26],.007,rope)
+    metal.rod([side*.44,1.094,.1],[side*.44,1.113,-.036],.013,alloy)
+    metal.disc(side*.44,1.036,-.48,.029,.055,alloy)
 
     // Cruceta y obenquillo sobre el obenque ya existente.
     const tip:Point=[side*.524,4.35,-.153]
@@ -265,10 +298,13 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     metal.disc(.259,.796,z,.026,.032,rubber)
     metal.disc(.259,.828,z,.014,.006,inox)
   }
-  deck.rod([.202,.811,1.2],[.34,.811,1.2],.006,sheet)
-  deck.rod([.34,.811,1.2],[.442,.749,1.31],.006,sheet)
-  const coil=(i:number):Point=>[.342+.1*Math.cos(i*Math.PI/10),.749+i*.0006,1.31+.121*Math.sin(i*Math.PI/10)]
-  for(let i=0;i<58;i++)deck.rod(coil(i),coil(i+1),.006,sheet)
+  const tail:Point[]=[[.202,.811,1.2],[.34,.811,1.2],[.418,.772,1.241]]
+  for(let i=0;i<=90;i++){
+    const a=i*Math.PI/15
+    tail.push([.342+.103*Math.cos(a),.749+i*.00045,1.31+.13*Math.sin(a)])
+  }
+  running.run(tail,sheet)
+  running.finish()
 
   // Two swivelling blocks, one on the boom and one on the traveller.
   const upper=new T.Group(),lower=new T.Group()
@@ -291,7 +327,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
         block.rod([edge,y,0],[edge,.045*sign,0],.008,alloy)
         block.rod([edge-.002,y,0],[edge+.002,y,0],.041,alloy)
       }
-      const rim=(i:number):Point=>[x,y+.038*sign*Math.sin(i*Math.PI/12),.038*Math.cos(i*Math.PI/12)]
+      const rim=(i:number):Point=>[x,y-.038*sign*Math.sin(i*Math.PI/12),.038*Math.cos(i*Math.PI/12)]
       for(let i=0;i<12;i++)block.rod(rim(i),rim(i+1),.006,sheet)
     }
     if(group===upper){
@@ -315,7 +351,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   // Four falls and the lead to the cleat share a single dynamic draw.
   const divisions=8
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.006,.006,1,7,1,true),
-    new T.MeshStandardMaterial({color:sheet,roughness:.8}),4*divisions+1)
+    cord(sheet,2),4*divisions+1)
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
   boat.add(rope)

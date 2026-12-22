@@ -221,3 +221,33 @@ En las capturas `brujula` y `giro`, comprobar que el sector verde se desplaza mi
 En la [PR #23](https://github.com/victor-cordoba/rias-sailing/pull/23) la carta de tableta repartía los botones por todo el ancho, tapaba parte de la barra superior y no indicaba la orientación de la cámara. Comparar con las capturas carta-390, carta-874 y carta-1440 de flota, además de carta y ortofoto en tableta. Probar la pinza y las marcas. El número verde indica procedencia y la flecha sigue el flujo. Al través comparar orza, orza-arriba y orza-navegando. Al subirla, conservar algo de pala en el agua. Examinar espuma en proa con los tres cascos.
 
 En pausa, comprobar la secuencia de ROADMAP. Revisar lancha, moto, turbo y regreso con posición y mandos intactos. Confirmar en un dispositivo con altavoz que se oyen las capas de agua y viento, que las llamadas de gaviota son intermitentes y que la pausa silencia la escena. Chrome automático solo permite validar el grafo y los controles.
+
+[Galería de referencia de 0.9.0](docs/revisiones/0.9.0/README.md). Reutilizar estos resultados al investigar esa compilación. Guardar futuras capturas del entorno de desarrollo y agrupar varios cambios antes de la revisión de conjunto.
+
+## 0.10.0 · Revisión conjunta
+
+La [captura de Rodas](docs/portada/rodas.jpg) procede de la travesía anterior. No usarla como evidencia del lote en curso.
+
+1. Node 24, `npm ci`, `npm run check` y `node --experimental-strip-types scripts/geo/passage.mjs`. Revisar los dos costados del carguero, plazas ocupadas de Vigo y Cangas y los 63 centros. Exigir 18 contactos del tráfico libre, sin coincidencias en el muestreo de 2400 s, mismas posiciones en física y dibujo y las 39 salidas libres. Mantener la travesía guiada de ida y vuelta.
+2. Renderizar a 390 × 844, 874 × 402, 1194 × 834 y 1440 × 900. Comprobar en el arranque el retrato y banderas V I G O, texto progresivo sin punto, movimiento reducido, error legible y miniatura del capitán a 44 px. En el README comprobar botón, insignias, imagen, enlaces de barco y lectura en modo oscuro.
+3. Desde el Náutico mirar a Guixar, buscar los dos ferris y los veleros con prismáticos y revisar la transición a los atraques. Desde Cangas comparar la marina y Rodeira con PNOA. Revisar las bateas al oeste del vano. Comprobar las siluetas de los barcos desde ambas bandas y el desplazamiento con la marea. Confirmar que los objetos móviles desaparecen de la carta al cambiar de modo.
+4. Probar carga, salto de escena, cuenta atrás, selección de planeadora y moto, vistas estrechas, minimapa, turbo, disparo fallido y acertado, pérdida de carga y daños. Confirmar la entrega de tres fardos, descarga y vuelta a la misma posición en pausa. Medir tiempos de dibujo y revisar el audio en altavoces.
+
+5. En [flota](scripts/fleet.mjs) comprobar `aparejo-j80`, `aparejo-oceanis`, `aparejo-ilca` y `aparejo-giro`. La boca del winche y las espiras deben conservar el mismo eje. La escota de la vela ligera cambia de dirección en la roldana. En `aproado` y `botavara` la asistencia debe verse sin tapar los mandos. Probar el regreso desde el arcade en pausa.
+6. En [travesía](scripts/voyage.mjs), tras el último plano de la lonja, inspeccionar las dos aletas del ferri a los 315 s de simulación, el costado y las trazas de las hélices. Comparar con [la foto de referencia de Cangas](https://commons.wikimedia.org/?curid=19257617). Revisar los trece planos de Augacero y el registro de las dos entregas. Son estados sucesivos calculados a 60 pasos por segundo, con entradas sintéticas. Los FPS del dispositivo se miden por separado.
+
+**Previsión visual auxiliar del 22 de diciembre**. En el render de geometría se comprobó la silueta de los tres primeros planos, la forma de los dos cascos del ferri y los seis motores. La costa junto al morro ahora rompe la línea recta con bloques a distinta altura. Al comparar con el ferri de Cangas y Rodas se mantienen diferencias en los cristales, la vegetación, la mezcla de roca y arena y el perfil urbano. Faltan evaluación en pantalla Retina, audio en iOS y validación de WebGPU físico.
+
+### Repetición sobre la PR #25
+
+El [primer pase completo](https://github.com/victor-cordoba/rias-sailing/actions/runs/51026319889) corresponde a `67122de`. En el plano de través del catamarán el oleaje apenas marcaba el casco y las vaguadas del fondo perdían contraste. En Rodas la segunda malla de arena dejaba cruces grises. El canal nocturno mostraba una retícula de luz y partículas duras. Conservar el mismo encuadre en la revisión de los cambios.
+
+| Vista | Criterio de revisión |
+| --- | --- |
+| `mar-reflejo-*` | Comparar 1.5 y 3 en el mismo paso, cada barco a 13° de escora. Verificar posición idéntica, sombra de vela y reflejo roto por ondas, sin recursión ni duplicar la línea de flotación. |
+| `mar-ferri-*` y `mar-guixar-*` | Observar espuma de las dos amuras y hélices desde costado y aleta. Comprobar galerías y cotas en Guixar, sin saltos de altura ni contenedores suspendidos. |
+| `mar-proa-*` y `mar-flota-avistamiento-*` | Reproducir en la boca de la ría a 3,03 y 8,43 s. Inspeccionar arco sobre la proa, aletas, salpicaduras, aviso en móvil y tableta y desactivación desde el engranaje. |
+| `mar-augacero-*` | Seguir la carga hasta cubierta, el paso a planeo, la estela y la descarga. En moto comprobar espía, torpedos y rescate. En `flota`, un toque, pausa y retorno a vela. |
+| Costa | Comparar la fachada de [A Laxe](https://commons.wikimedia.org/?curid=186230568) y línea de arena de [Rodas](https://commons.wikimedia.org/?curid=48695675). Las focales y perspectivas diferirán. Distinguir el frente modelado de la foto aérea. |
+
+Pendientes Safari e iOS físicos, GPU Apple, sonido en altavoces, fluidez y coste térmico. La generación de los programas WGSL y GLSL sin dispositivo y la rasterización auxiliar de la geometría solo sirven como pruebas preliminares.

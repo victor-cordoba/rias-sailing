@@ -1,10 +1,11 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="./capitan.svg"><link rel="preload" as="font" type="font/ttf" crossorigin href="./fonts/Outfit.ttf"><title>O Capitán do Carallo - Conquista las Rías Baixas</title>
-<meta name="theme-color" content="#102d3a"></head><body>
+<meta name="theme-color" content="#0c2c2d"></head><body>
 <div id="splash">
   <img src="./capitan.svg" width="136" height="136" alt="">
   <h1>O Capitán <span>do Carallo</span></h1>
   <p>Conquista las Rías Baixas</p>
-  <div id="status" role="status">Descargando fardos…</div>
+  <img class="signal" src="./vigo.svg" width="300" height="52" alt="" aria-hidden="true">
+  <div id="status" role="status"><span>Descargando fardos…</span></div>
 </div>
 <header>
 <button type="button" id="skipper" aria-label="Modos, escuela y reinicio" aria-expanded="false" aria-controls="school" title="Modos y escuela"><img src="./capitan.svg" alt=""></button>
@@ -50,7 +51,7 @@
 <details id="settings"><summary title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.2 1.2 2.5-.6 2 3.5-1.8 1.9v3l1.8 1.9-2 3.5-2.5-.6-2.2 1.2L14 22h-4l-.7-2.5-2.2-1.2-2.5.6-2-3.5 1.8-1.9v-3L2.6 8.6l2-3.5 2.5.6 2.2-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></summary>
 <div class="settings-panel">
 <div class="settings-head">
-  <h2>Ajustes</h2>
+  <h2>Ajustes <small id="edition">Local</small></h2>
   <button type="button" id="dismiss" aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
 </div>
 <div id="options" role="group" aria-label="Apartados de ajustes">
@@ -83,6 +84,7 @@
   <label for="boat">Embarcación</label>
   <select id="boat" aria-describedby="boat-info"></select>
   <p id="boat-info" role="status"></p>
+  <p id="condition" hidden></p>
   <div id="foil" hidden>
     <label for="board">Orza <output id="travel"></output></label>
     <input id="board" type="range" value="100" min="0" max="100" step="5" aria-describedby="board-tip">
@@ -118,16 +120,25 @@
   <option value="1.2">+1,2 m</option>
 </select>
 <p>Altura sobre el nivel del juego. Las zonas inundadas siguen cerradas al paso.</p>
+  <label for="fauna">Fauna en navegación libre</label>
+  <select id="fauna">
+    <option value="on">Encuentros ocasionales</option>
+    <option value="off">Sin encuentros</option>
+  </select>
+  <p>Arroaces y Gaspar · apariciones simuladas en aguas abiertas.</p>
 </div>
 <div id="image-panel" hidden>
   <h3>Primeros planos</h3>
   <div class="close-views">
+    <button id="rail-view" type="button">Mirar desde la amura de estribor</button>
     <button id="boat-view" type="button">Ver el barco de cerca</button>
-<button id="helm-view" type="button">Ver caña y escota en 3D</button>
+    <button id="helm-view" type="button">Ver caña y escota en 3D</button>
+    <button id="rig-view" type="button">Ver winche y escota</button>
   </div>
   <label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
 <label for="quality">Calidad gráfica</label>
-<select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option></select>
+<select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option><option value="3">Cine · reflejos 3D</option></select>
+<p>En Cine se dibuja la escena reflejada en el agua. Requiere más potencia gráfica.</p>
 <button id="technical" aria-controls="diagnostics" aria-expanded="false">Datos técnicos y fuentes</button>
 <div id="diagnostics" hidden>
 <p id="device"></p>
@@ -174,7 +185,8 @@
 <div id="lesson" hidden><div class="modes">
 <button id="take" hidden>Tomar la caña</button>
 </div>
-<div id="goal"></div><span role="status" id="result"></span></div>
+<div id="goal"></div><span role="status" id="result"></span>
+<button id="recover" type="button" hidden aria-describedby="goal result"></button></div>
 <footer>
   <div id="playback" role="group" aria-label="Tiempo del paseo" hidden>
     <div><span id="clock-label">Tiempo a bordo</span><time id="clock">00:00:00</time></div>

@@ -1,5 +1,5 @@
 import {fingers,pinchView,photoRect,type Photo} from './chart-view'
-import {sightFrame,visualFix,lengthNM} from './chart-sight'
+import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {localName,locationCard} from './location'
@@ -7,7 +7,7 @@ import './chart.css'
 import {logFix} from './route'
 import type {Tour} from './guide'
 import {reciprocal} from './wind-dial'
-import {rad,wrap,type State,type Input} from './sim'
+import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
 
 type Point = {x:number,z:number}
 type Height = (x:number,z:number)=>number
@@ -239,7 +239,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       {x:bx+Math.sin(boat.heading*rad)*25,y:by-Math.cos(boat.heading*rad)*25,rx:9,ry:9},
       {x:42,y:42,rx:36,ry:36},{x:w-30,y:30,rx:22,ry:22},
       {x:48+bar/2,y:h-22,rx:bar/2+40,ry:14},
-      {x:w-72,y:h-22,rx:64,ry:14}
+      {x:w-76,y:h-22,rx:68,ry:14}
     ]
     // Keep text off the planned route and the active bearing line.
     function reserve(x:number,y:number,a:number,b:number){
@@ -331,11 +331,11 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       line(bx,by,x,y);ctx.setLineDash([])
       disc(x,y,8,'#fff7da');disc(x,y,6,'#ad3443');disc(x,y,2,'#fff7da')
       const dx=point.x-boat.x,dz=point.z-boat.z
-      info='Marca · '+lengthNM(Math.hypot(dx,dz))+' · Demora '+bearing(Math.atan2(dx,-dz)/rad)
+      info=chartMark(dx,dz)
     }
     if(!point&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+lengthNM(Math.hypot(passage[leg].x-boat.x,passage[leg].z-boat.z))
     target.textContent=message||info
-    get('clear').style.visibility=point||message?'visible':'hidden'
+    get('clear').hidden=!point&&!message
     // Camera, bow and north are independent. Keep the chart north up.
     ctx.save()
     ctx.translate(bx,by)
@@ -368,8 +368,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     for(const x of [16,16+bar])line(x,h-26,x,h-18)
     label(zoom>3?Math.round(step)+' m':(step/mile).toString().replace('.',',')+' M',48+bar,h-22)
     if(mode.value!=='simple' && w>bar+234){
-      ctx.fillStyle='#082735e6';ctx.fillRect(w-136,h-36,128,28)
-      label('× Obstáculo simulado',w-72,h-22)
+      ctx.fillStyle='#082735e6';ctx.fillRect(w-143,h-36,135,28)
+      label('× Obstáculo simulado',w-76,h-22)
     }
     if(swimVisible&&w>290&&h>148){
       ctx.fillStyle='#082735e6';ctx.fillRect(w-136,h-60,128,22)
@@ -377,7 +377,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       label('Boyas simuladas',w-69,h-49)
     }
     get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
-    get('bow').textContent='Proa '+bearing(boat.heading)+' · '+(boat.speed*3600/1852).toFixed(1)+' kn'
+    get('bow').textContent='Proa '+bearing(boat.heading)+' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':'')
     get('view').textContent='Vista '+bearing(look)
     get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
   }

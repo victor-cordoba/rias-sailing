@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {headsailSheets} from './ropework.ts'
 import {batch,buildDeck} from './deck.ts'
 import {fitHull} from './hull.ts'
 import {buildCruiser} from './cruiser.ts'
@@ -10,9 +11,9 @@ import {rad,type State} from './sim.ts'
 
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
 // Luff rise, foot and foretriangle rake are visual approximations in metres.
-const cuts={
-  j80:{main:[1.66,-.65,8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19]},
-  oceanis:{main:[2.62,-1.1,11.2,4.25],jib:[1.32,-4.94,11.5,3.85,3.84]},
+export const cuts={
+  j80:{main:[1.66,-.65,8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19,.43]},
+  oceanis:{main:[2.62,-1.1,11.2,4.25],jib:[1.32,-4.94,11.5,3.65,3.84,.76]},
   ilca:{main:[.90,-1.22,5.1,2.68],jib:null}
 }
 
@@ -21,11 +22,10 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   const rig=batch(boat,.41,.29)
   for(const side of [-1,1]){
     rig.rod([side, .66,.3],[0,8.4,-.65],.009,0x78858a)
-    rig.rod([side*.063,1.13,-.65],[side*.063,9.88,-.65],.005,0xe0d0b0)
   }
   rig.rod([0,.6,-.65],[0,10,-.65],.065,0x6d7d85)
   rig.rod([0,.85,-3.84],[0,8.2,-.65],.01,0x728086)
-  rig.rod([0,.68,3.78],[0,9.9,-.65],.007,0x66737b)
+  rig.rod([0,1.12,3.57],[0,9.9,-.65],.007,0x66737b)
   // Retracted sprit and tack line on the starboard side of the stem.
   rig.rod([.085,.79,-3.6],[.085,.79,-4.19],.055,0x1f323a)
   rig.rod([.085,.79,-4.15],[.085,.79,-4.21],.058,0x909ba2)
@@ -44,16 +44,20 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
 function cloth(parent:T.Group,map:T.CanvasTexture){
   const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
   if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
-  const material=new T.MeshStandardMaterial({map,emissiveMap:map,color:0xfffefa,
+  const material=new T.MeshStandardMaterial({map,emissiveMap:map,bumpMap:map,bumpScale:.00165,color:0xfffefa,
     emissive:0xffebc5,emissiveIntensity:0,roughness:.88,side:T.DoubleSide})
   const sail=new T.Mesh(g,material)
   parent.add(sail)
   return sail
 }
 export type Cloth=ReturnType<typeof cloth>
-function trim(sail:Cloth,cut:number[],s:State,load:number){
+export function headsailAngle(boom:number,back:number){
+  return boom*.74*(1-Math.abs(back))+28*back
+}
+
+function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom){
   const g=sail.geometry
-  shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,s.boom,load,s.time)
+  shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,angle,load,s.time,cut[5]??0)
   g.attributes.position.needsUpdate=true
   g.computeVertexNormals()
   g.computeBoundingSphere()
@@ -74,6 +78,7 @@ export function boatLocker(root:T.Group){
     const mainsail=cloth(boom,mainMap)
     const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
     const foresail=front?cloth(jib,jibMap??=sailcloth(true)):undefined
+    const sheets=front?headsailSheets(group,id==='oceanis'):undefined
     if(front){
       jib.position.set(0,front[0],front[1])
       group.add(jib)
@@ -82,8 +87,11 @@ export function boatLocker(root:T.Group){
       boom.rotation.y=s.boom*rad
       trim(mainsail,cut.main,s,load)
       if(foresail&&front&&axis){
-        jib.quaternion.setFromAxisAngle(axis,s.boom*rad*.74)
-        trim(foresail,front,s,load)
+        const angle=headsailAngle(s.boom,s.jibBack)
+        const tension=Math.max(load,Math.abs(s.jibBack))
+        jib.quaternion.setFromAxisAngle(axis,angle*rad)
+        trim(foresail,front,s,tension,angle)
+        sheets!(jib,foresail.geometry.attributes.position,angle,tension)
       }
       if(!fleet[id].wheel)tiller.rotation.y=-helm*.76
       update(helm,load,s.board)
