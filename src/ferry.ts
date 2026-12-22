@@ -1,9 +1,10 @@
 import * as T from 'three/webgpu'
-import {catamaran,propellerWash} from './catamaran.ts'
+import {ferryLines,catamaran,propellerWash} from './catamaran.ts'
 import {wave} from './sim.ts'
 import {harbourTraffic} from './harbour-traffic.ts'
 
 import type {Obstacle} from './navigation.ts'
+import type {TrafficWind} from './traffic-rig.ts'
 
 // The main circuit clears the dolphins in front of Trasatlánticos, rounds
 // the head of the Cangas breakwater and turns beside the passenger apron.
@@ -78,7 +79,7 @@ function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
 }
 
 export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
-  obstacles:Obstacle[],surface:typeof wave=wave,extras=false):(time:number,visual?:boolean,chop?:number,free?:boolean)=>void{
+  obstacles:Obstacle[],surface:typeof wave=wave,extras=false):(time:number,visual?:boolean,chop?:number,free?:boolean,wind?:TrafficWind)=>void{
   const circuit=route(height,obstacles)
   // Fail closed if the chart is incomplete or no candidate corridor is clear.
   if(!circuit)return ()=>{}
@@ -86,18 +87,20 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
   const ferry=catamaran()
   const move=extras?harbourTraffic(scene,circuit,obstacles,()=>ferry.clone()):undefined
   scene.add(ferry)
-  const collision:Obstacle[]=Array.from({length:3},()=>({x:0,z:0,radius:4.65}))
+  const hull={x:0,z:0,dx:0,dz:-1,sections:ferryLines}
+  const collision:Obstacle[]=Array.from({length:3},()=>({x:0,z:0,radius:4.65,hull}))
   obstacles.push(...collision)
   const centre=new T.Vector3(),forward=new T.Vector3(),previous=new T.Vector3()
   const wash=propellerWash(scene,sample)
 
   // Absolute time, including at reset. The same positions drive the two
   // propeller trails and collisions independently of drawing cadence.
-  function update(time:number,visual=true,chop=1,free?:boolean){
-    move?.(time,visual,chop,surface,free)
+  function update(time:number,visual=true,chop=1,free?:boolean,wind?:TrafficWind){
+    move?.(time,visual,chop,surface,free,wind)
     const active=time>=0
     ferry.visible=wash.wake.visible=active
     if(!active){
+      hull.x=hull.z=1e6
       for(const o of collision)o.x=o.z=1e6
       return
     }
@@ -106,6 +109,10 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
     const vx=forward.x/1.2,vz=forward.z/1.2
     forward.normalize()
     const dx=forward.x,dz=forward.z
+    hull.x=centre.x
+    hull.z=centre.z
+    hull.dx=dx
+    hull.dz=dz
     collision.forEach((o,i)=>{
       o.x=centre.x+8*(i-1)*dx
       o.z=centre.z+8*(i-1)*dz

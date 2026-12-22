@@ -1,4 +1,4 @@
-import {fleet} from './fleet.ts'
+import {fleet,type BoatId} from './fleet.ts'
 import {rad,type State} from './sim.ts'
 import {contact,findContact,type Touch,type Sounding,type Obstacle} from './navigation.ts'
 
@@ -27,27 +27,63 @@ function surfaceNormal(t:Touch,land:Sounding,dx:number,dz:number){
   return {normalX:a/length,normalZ:b/length}
 }
 
+// A notice can stay on screen for several seconds. A collision, however,
+// lasts only while the same two surfaces are pressed against one another.
+// Charge the peak of a continuous impact, not its length or render rate.
+export function impactHistory(){
+  const hits=new Map<object|string,{at:number,peak:number,unloaded:boolean}>()
+  const damage=new Map<BoatId,number>()
+  function loss(t:Touch,now:number,closing:number,amount:number){
+    const target=t.object?.hull??t.object??t.reason
+    const prior=hits.get(target)
+    // Two clear ticks at 60 Hz or an actual reversal re-arm the surface.
+    if(!prior||now-prior.at>2.5/60||now<prior.at||prior.unloaded&&closing>.3){
+      hits.set(target,{at:now,peak:amount,unloaded:closing<-.1})
+      return amount
+    }
+    prior.at=now
+    if(closing<-.1)prior.unloaded=true
+    const extra=Math.max(0,amount-prior.peak)
+    prior.peak+=extra
+    return extra
+  }
+  function select(s:State,id:BoatId){
+    if(id===s.boat)return
+    damage.set(s.boat,s.damage)
+    s.boat=id
+    s.damage=damage.get(id)??0
+    s.pitchHit=s.rollHit=s.sway=0
+    hits.clear()
+  }
+  function reset(){hits.clear();damage.clear()}
+  return {loss,select,reset}
+}
+type History=ReturnType<typeof impactHistory>
+
 // Contact point velocity includes the sweep of the bow or stern and the
 // motion of the other vessel. Normal impulse per unit mass, with a small
 // rebound on hard surfaces. Keep the component along the dock when grazing.
 // All losses are gameplay approximations, without a depth or repair model.
-export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obstacle[],allowDamage=true):Strike|undefined{
+export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obstacle[],history?:History):Strike|undefined{
   const t=findContact(s,land,objects)
   if(!t)return
   const {reason,arm,object}=t
   const grounded=reason==='Encallado',boundary=reason==='Límite de la zona'
   const traffic=object?.vx!==undefined
-  const h=previous.heading*rad,sin=Math.sin(h),cos=Math.cos(h)
+  const h=(t.overlap?s.heading:previous.heading)*rad,sin=Math.sin(h),cos=Math.cos(h)
   const surge=s.speed*Math.cos(s.leeway*rad),sway=s.sway+s.speed*Math.sin(s.leeway*rad)
-  const vx=object?.vx??0,vz=object?.vz??0
+  const hull=object?.hull
+  const vx=hull?.vx!==undefined?hull.vx-(hull.turn??0)*(t.z-hull.z):object?.vx??0
+  const vz=hull?.vz!==undefined?hull.vz+(hull.turn??0)*(t.x-hull.x):object?.vz??0
   const forward=surge-vx*sin+vz*cos,lateral=sway-vx*cos-vz*sin
   const sweep=lateral+arm*s.yaw*rad
-  const {normalX:nx,normalZ:nz}=surfaceNormal(t,land,forward*sin+sweep*cos,-forward*cos+sweep*sin)
+  const {normalX:nx,normalZ:nz}=t.overlap??surfaceNormal(t,land,forward*sin+sweep*cos,-forward*cos+sweep*sin)
   const along=nx*sin-nz*cos,across=nx*cos+nz*sin
-  const closing=Math.max(0,-forward*along-sweep*across)
+  const lever=arm*across-(t.overlap?.offset??0)*along
+  const approach=-forward*along-lateral*across-lever*s.yaw*rad
+  const closing=Math.max(0,approach)
   const {length,beam,maxTurn,radius}=fleet[s.boat]
   const inertia=(length*length+beam*beam)/12
-  const lever=arm*across
   const restitution=grounded||boundary?0:traffic ? .06 : .16
   const impulse=(1+restitution)*closing/(1+lever*lever/inertia)
   const tangent=forward*across-lateral*along
@@ -62,7 +98,8 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
     s.speed=Math.max(-2.2,Math.min(5.4,s.speed))
     s.sway=Math.max(-2.1,Math.min(2.1,s.sway))
   }
-  const loss=boundary||!allowDamage?0:Math.min(100-s.damage,Math.round(Math.max(0,closing-.3)**2*(grounded?5:3.4)))
+  const severity=boundary||closing<=.3?0:Math.max(1,Math.round((closing-.3)**2*(grounded?5:3.4)))
+  const loss=Math.min(100-s.damage,history?history.loss(t,s.time,approach,severity):severity)
   s.damage+=loss
   if(!boundary&&closing>.3){
     const kick=Math.min(.105,closing*.028)
@@ -73,14 +110,21 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
   // Project the attempted step along the contact plane. Leave a very
   // small gap to avoid re-triggering at rest. At a corner, fall back to
   // the previously validated pose rather than tunnelling through a wall.
-  const dx=s.x-previous.x,dz=s.z-previous.z
-  const remove=Math.min(0,dx*nx+dz*nz)
-  s.heading=previous.heading
-  const gap=object?Math.max(0,object.radius+radius-Math.hypot(
-    previous.x+arm*sin-object.x,previous.z-arm*cos-object.z)):0
-  s.x=previous.x+dx+nx*(gap+.018-remove)
-  s.z=previous.z+dz+nz*(gap+.018-remove)
+  if(t.overlap){
+    const lift=t.overlap.depth+.002
+    s.x+=nx*lift
+    s.z+=nz*lift
+  }else{
+    const dx=s.x-previous.x,dz=s.z-previous.z
+    const remove=Math.min(0,dx*nx+dz*nz)
+    s.heading=previous.heading
+    const gap=object?Math.max(0,object.radius+radius-Math.hypot(
+      previous.x+arm*sin-object.x,previous.z-arm*cos-object.z)):0
+    s.x=previous.x+dx+nx*(gap+.018-remove)
+    s.z=previous.z+dz+nz*(gap+.018-remove)
+  }
   if(contact(s,land,objects)){
+    s.heading=previous.heading
     s.x=previous.x
     s.z=previous.z
   }

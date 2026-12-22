@@ -161,8 +161,37 @@ body #lesson #recover:not([hidden]){
   margin:6px 6px 0;max-width:calc(100% - 12px);padding:6px 13px;border-radius:14px;
   background:#f7d58f;color:#173338;font-weight:700;font-size:13px
 }
-body #lesson #recover[hidden],#condition[hidden]{display:none}
-#condition{color:#ffd591;margin-top:7px;font-variant-numeric:tabular-nums}
+body #lesson #recover[hidden],#hull-status[hidden]{display:none}
+.hull-health{
+  --health:#56deae;
+  display:grid;grid-template-columns:auto auto;align-items:center;gap:5px 10px;
+  font:inherit;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.2;
+}
+.hull-health>:nth-child(2){justify-self:end}
+.hull-health meter{
+  appearance:none;-webkit-appearance:none;display:block;grid-column:1/-1;
+  width:100%;min-width:0;height:8px;overflow:hidden;border:0;border-radius:8px;background:#657c8455;
+}
+.hull-health meter::-webkit-meter-bar{background:transparent;border:0;border-radius:8px}
+.hull-health meter::-webkit-meter-optimum-value,
+.hull-health meter::-webkit-meter-suboptimum-value,
+.hull-health meter::-webkit-meter-even-less-good-value{
+  background:var(--health);border-radius:8px;transition:width .16s ease-out;
+}
+.hull-health meter::-moz-meter-bar{background:var(--health);border-radius:8px}
+#condition{margin:9px 0 2px;border:1px solid #2b4b5d1c;border-radius:12px;background:#11344309;padding:9px 11px}
+#condition small{grid-column:1/-1;font-size:11px;line-height:1.35}
+#hull-status{width:min(100%,165px);min-width:min(128px,100%);padding:7px 9px 1px;color:#e6f4f4}
+#hull-status span{display:inline-flex;gap:5px;align-items:center;font-weight:650}
+#hull-status svg{width:17px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
+#hull-status strong{color:var(--health)}
+body #lesson.condition-only{padding:0;border-radius:13px;overflow:hidden;width:142px}
+body #lesson.condition-only :is(#goal,#result){display:none}
+body #lesson.condition-only #hull-status{padding:9px 11px 11px}
+@media(max-width:760px){
+  #hull-status{background:#0b2736ec;border-radius:12px;padding-bottom:8px;margin-top:3px}
+  body #lesson.condition-only #hull-status{margin-top:0}
+}
 @media(max-width:660px){
   body #lesson #recover:not([hidden]){margin:4px 0 0;max-width:100%;font-size:12px}
 }

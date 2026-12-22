@@ -1,7 +1,8 @@
+import {overlap,shapeOf,type Overlap,type WaterShape} from './hull-contact.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {defaults,rad,signed,start,type State} from './sim.ts'
 
-export type Obstacle={x:number,z:number,radius:number,vx?:number,vz?:number}
+export type Obstacle={x:number,z:number,radius:number,vx?:number,vz?:number,hull?:WaterShape}
 export type Sounding=(x:number,z:number)=>number
 
 // Bearings describe what the camera initially looks at, independently of heading.
@@ -43,15 +44,16 @@ export function departureState(boat:BoatId,site:typeof starts[number]){
   return s
 }
 
-// Three overlapping discs approximate the selected hull. Movement during a fixed
-// physics step is much smaller than their diameter. No invented depth values.
+// Keep the three probes for terrain and fixed structures. Moving vessels
+// share the outline of their model. Reject distant pairs before projecting.
 export type Touch={
   reason:'Límite de la zona'|'Encallado'|'Colisión'
-  x:number,z:number,arm:number,object?:Obstacle
+  x:number,z:number,arm:number,object?:Obstacle,overlap?:Overlap
 }
 export function findContact(s:State,land:Sounding,objects:Obstacle[]):Touch|undefined{
   const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
   const {arm,radius}=fleet[s.boat]
+  let checked:WaterShape|undefined
   for(let i=-1;i<=1;i++){
     const k=i*arm
     const x=s.x+k*dx,z=s.z+k*dz
@@ -59,6 +61,20 @@ export function findContact(s:State,land:Sounding,objects:Obstacle[]):Touch|unde
     if(!Number.isFinite(h))return {reason:'Límite de la zona',x,z,arm:k}
     if(h>0)return {reason:'Encallado',x,z,arm:k}
     for(const o of objects){
+      if(o.hull){
+        const hull=o.hull
+        if(i!==0||hull===checked)continue
+        checked=hull
+        const span=hull.sections
+        // More than the maximum corner radius of the player plus the
+        // other vessel's furthest section, including a heeled transom.
+        const reach=6+Math.max(-span[0][0],span[span.length-1][0])+1
+        const a=s.x-hull.x,b=s.z-hull.z
+        if(Math.abs(a)>reach||a*a+b*b>reach*reach)continue
+        const hit=overlap(shapeOf(s),hull)
+        if(hit)return {reason:'Colisión',x:hit.x,z:hit.z,arm:hit.arm,object:o,overlap:hit}
+        continue
+      }
       const d=x-o.x,r=o.radius+radius
       if(Math.abs(d)>r)continue
       if(d*d+(z-o.z)**2<=r*r)return {reason:'Colisión',x,z,arm:k,object:o}

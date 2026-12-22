@@ -318,3 +318,7 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 ## Cambio de banda
 
 [Encuadres de las cuatro figuras](docs/revisiones/tripulantes/) y estado de validación. Repetir con botavara cruzando crujía, a ambas amuras y con el mando al tope, en horizontal y vertical. Desde cubierta ninguna figura debe obstruir la vista. El primer plano de escotas y la inspección de la rueda siguen disponibles.
+
+## Vientos, abordaje y vida del casco
+
+Al norte de Vigo, buscar el velero rojo o el azul. Con el tiempo en pausa invertir el viento al través. Las dos velas deben cambiar de banda y el puño del foque debe permanecer tras el estay. Verificar en la cámara exterior que una aproximación oblicua admite pasar junto a la proa. Tocar con el costado, apartarse, volver a tocar en menos de un segundo y comparar la barra bajo la brújula con la de Embarcación. Cambiar a un casco indemne con espacio libre y volver al primero. Registrar el vídeo de navegador aparte del [ensayo matemático](tests/hull-contact.test.mjs).

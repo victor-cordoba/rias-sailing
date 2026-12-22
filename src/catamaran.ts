@@ -5,6 +5,15 @@ import {batch} from './deck.ts'
 
 type Point=[number,number,number]
 
+const stations=[
+  [-13,.02,2.74],[-12.73,.41,2.66],[-12.1,.76,2.56],[-11.3,1.06,2.49],
+  [-9.9,1.34,2.39],[-7.86,1.5,2.27],[-5,1.55,2.24],[-1,1.55,2.23],
+  [5,1.55,2.23],[9,1.54,2.22],[11.47,1.48,2.21],[11.8,1.39,2.18],[11.84,.01,2.17]
+]
+// External envelope. The foredeck links the two bows, so the narrow
+// tunnel between them is not a channel for a small sailing boat.
+export const ferryLines=stations.map(([z,w,y]):[number,number,number]=>[z,2.66+w,y])
+
 // Original passenger ferry, 26 × 8.5 m. The three collision discs and
 // the route are defined separately, in ferry.ts. Local -Z is the bow.
 export function catamaran(){
@@ -15,11 +24,6 @@ export function catamaran(){
   const rail=0xc4c8c6,rubber=0x1c242a,orange=0xd74d14
   // Stations include the sheer. Each demi-hull flares at the shoulder,
   // with an aft transom, a fine entry and a tunnel between the bows.
-  const stations=[
-    [-13,.02,2.74],[-12.73,.41,2.66],[-12.1,.76,2.56],[-11.3,1.06,2.49],
-    [-9.9,1.34,2.39],[-7.86,1.5,2.27],[-5,1.55,2.24],[-1,1.55,2.23],
-    [5,1.55,2.23],[9,1.54,2.22],[11.47,1.48,2.21],[11.8,1.39,2.18],[11.84,.01,2.17]
-  ]
   for(const centre of [-2.66,2.66]){
     loft(stations.map(([z,w,h]):Point[]=>{
       const k=Math.min(1,(13+z)*.53+.07)

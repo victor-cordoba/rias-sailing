@@ -1,3 +1,4 @@
+import {shapeOf} from './hull-contact.ts'
 import {coach} from './assistance.ts'
 import {fleet} from './fleet.ts'
 import type {Obstacle} from './navigation.ts'
@@ -106,11 +107,23 @@ export function lineUp(){
   const player=progress(),rivals=crews.map(opponent)
   const {arm,radius}=fleet.j80
   const contacts:Obstacle[]=pins.map(({x,z})=>({x,z,radius:.65}))
-  for(const r of rivals)for(let k=-1;k<=1;k++)contacts.push({x:r.s.x,z:r.s.z,radius,vx:0,vz:0})
+  for(const r of rivals){
+    const hull=shapeOf(r.s)
+    for(let k=-1;k<=1;k++)contacts.push({x:r.s.x+arm*k*hull.dx,z:r.s.z+arm*k*hull.dz,radius,vx:0,vz:0,hull})
+  }
   function tick(){
     let i=pins.length
     for(const r of rivals){
       const s=r.s,prev=advance(r),axis=direction(s.heading),back=direction(prev.heading)
+      const hull=contacts[i].hull!
+      hull.x=s.x
+      hull.z=s.z
+      hull.dx=axis.x
+      hull.dz=axis.z
+      hull.heel=s.heel*rad
+      hull.turn=s.yaw*rad
+      hull.vx=(s.x-prev.x)/regattaStep
+      hull.vz=(s.z-prev.z)/regattaStep
       for(let j=-1;j<=1;j++){
         const disc=contacts[i++],d=arm*j
         disc.x=s.x+axis.x*d

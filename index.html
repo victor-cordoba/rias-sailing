@@ -86,7 +86,11 @@
   <label for="boat">Embarcación</label>
   <select id="boat" aria-describedby="boat-info"></select>
   <p id="boat-info" role="status"></p>
-  <p id="condition" hidden></p>
+  <div id="condition" class="hull-health">
+    <span>Casco <strong id="hull-percent">100 %</strong></span><span id="hull-loss">Sin daños</span>
+    <meter id="hull-integrity" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
+    <small id="repair-tip" hidden>Reinicia la salida para reparar todos los barcos.</small>
+  </div>
   <label for="crew">Tripulante</label>
   <div class="crew-pick">
     <select id="crew">
@@ -204,6 +208,10 @@
 <button id="take" hidden>Tomar la caña</button>
 </div>
 <div id="goal"></div><span role="status" id="result"></span>
+<div id="hull-status" class="hull-health" hidden>
+  <span><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 7h18l-4 6H5zM5 7l2-4h6l2 4"/><path d="M10 1v2"/></svg>Casco</span><strong id="hull-left"></strong>
+  <meter id="hull-meter" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
+</div>
 <progress id="tour-progress" aria-label="Progreso del paseo completo" hidden></progress>
 <button id="recover" type="button" hidden aria-describedby="goal result"></button></div>
 <footer>

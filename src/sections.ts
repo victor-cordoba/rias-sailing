@@ -1,4 +1,4 @@
-import {station} from './hull.ts'
+import {station} from './lines-plan.ts'
 import {fleet,type BoatId} from './fleet.ts'
 
 // A fine entry with a low chine widening into a broad, nearly upright stern.

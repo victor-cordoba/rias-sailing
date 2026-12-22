@@ -183,3 +183,7 @@ El capitán abre Fariña Express o una [regata de cuatro J/80](docs/revisiones/r
 ### Tripulación y escuela a bordo
 
 El 22 de diciembre, sobre el lote de velas y mandos `c0f8b01`, se añadieron los [cuatro tripulantes](docs/revisiones/tripulantes/), una cámara que sigue la cabeza y una prueba de pulsaciones. Dos pruebas de figura, con los tres cascos, pasaron en V8. El proyecto pasó el análisis de TypeScript en ese entorno. La revisión de encuadres fue en CPU. Pendientes el guion táctil en navegador y Safari físico.
+
+### Veleros de tráfico e impactos
+
+Ya se ajustan mayor, foque y botavara del tráfico a su viento aparente. Los dos veleros, las dos patrulleras, los dos ferris y los tres rivales de regata comparten perfiles con el detector. Cada casco conserva su daño durante la salida. Pasaron los 36 ensayos de navegación, tráfico, regata, recuperación, casco y guía y tres casos adicionales de impacto en V8. El guion de paso completó 39 salidas y el tramo de San Simón a Rodas en 452 991 pasos sin contacto. Faltan navegador y dispositivos físicos. En estructuras de puerto se mantienen por ahora los círculos de protección.

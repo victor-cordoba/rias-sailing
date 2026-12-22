@@ -106,10 +106,10 @@ export async function makeScene(){
   const placeFerries=buildFerry(scene,land,portObstacles,(x,z,time,chop)=>
     (grid?surfaceY(x-waterX,z-waterZ):undefined)??wave(x,z,time,chop),true)
   const nearby=nearbyObstacles(portObstacles,fixedCount)
-  function ferry(time:number,visual=true,chop=1,free?:boolean){
+  function ferry(time:number,visual=true,chop=1,free?:boolean,wind?:Input){
     trafficTime=time
     if(visual)trafficChop=chop
-    placeFerries(time,false,chop,free)
+    placeFerries(time,false,chop,free,wind)
   }
   const sea=new T.Mesh(water,new T.MeshStandardNodeMaterial({side:T.DoubleSide}))
   sea.add(optics.target)
@@ -284,7 +284,7 @@ export async function makeScene(){
     pos.needsUpdate=true;water.computeVertexNormals()
     grid=true
     waterX=cx;waterZ=cz
-    placeFerries(trafficTime,true,trafficChop)
+    placeFerries(trafficTime,true,trafficChop,undefined,wind)
     if(regatta&&foresail){
       regattaView??=raceView(scene,regatta.rivals,mainsail.material.map,foresail.material.map,water)
       regattaView.root.visible=true

@@ -13,7 +13,7 @@ import {landmarks,behindLand} from './landmarks'
 import {remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,departureState,starts} from './navigation'
-import {pushOff,resolveContact,type Strike} from './contact-response'
+import {impactHistory,pushOff,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
@@ -189,6 +189,21 @@ async function launch(){
   for(const [i,p] of starts.entries())place.add(new Option(p.name,String(i)))
   let cruise=true
   let lastStrike:Strike|undefined,hitTime=-Infinity,lastPush=-Infinity
+  const impacts=impactHistory()
+  let shownLoss=-1
+  const health=document.querySelectorAll<HTMLMeterElement>('.hull-health meter')
+  function hullReadout(damage:number){
+    if(shownLoss===damage)return
+    shownLoss=damage
+    const remaining=100-damage
+    for(const bar of health){
+      bar.value=remaining
+      bar.parentElement!.style.setProperty('--health',remaining<30?'#ff7467':remaining<65?'#ffbe54':'#56deae')
+    }
+    get('hull-left').textContent=get('hull-percent').textContent=remaining+' %'
+    get('hull-loss').textContent=damage?'Daño '+damage+' %':'Sin daños'
+    get('repair-tip').hidden=get('hull-status').hidden=damage===0
+  }
   const previousPose={x:0,z:0,heading:0}
   get('light').onchange=()=>{
     const light=get('light').value
@@ -234,6 +249,7 @@ async function launch(){
   const helmTitle=()=>fleet[s.boat].wheel?'Rueda':'Caña'
   function boatDetails(){
     const model=fleet[s.boat]
+    hullReadout(s.damage)
     selectBoat.value=s.boat
     get('foil').hidden=s.boat!=='ilca'
     trimBoard()
@@ -479,6 +495,7 @@ async function launch(){
     guide=undefined
     clearArrival()
     stopover=false
+    impacts.reset()
     lastStrike=undefined
     lastPush=hitTime=-Infinity
     get('recover').hidden=true
@@ -535,7 +552,13 @@ async function launch(){
     helmView(inspecting,steer)
     if(arrived)clearArrival()
     if(!inspecting&&!closeUp&&!railView)changeHullView(s.boat,id,onboard)
-    preferred=s.boat=id
+    preferred=id
+    if(s.boat!==id){
+      impacts.select(s,id)
+      lastStrike=undefined
+      lastPush=hitTime=-Infinity
+      get('recover').hidden=true
+    }
     s.leeway=s.aback=s.jibBack=0
     boatDetails()
     sync()
@@ -698,13 +721,13 @@ async function launch(){
       if(guide)guide.steer(s,c)
       else if(auto())c.sheet=coach(s,c).sheet
       step(s,c,1/60)
-      if(cruise)ferry(s.time,false)
-      const fresh=s.time-hitTime>.75
+      if(cruise)ferry(s.time,false,s.chop,undefined,c)
       race?.tick()
       const objects=nearby(s)
-      const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):objects,fresh)
+      const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):objects,impacts)
       if(hit){
-        if(fresh&&audible&&+volume.value>0&&hit.closing>.25&&hit.reason!=='Límite de la zona')
+        if(hit.loss||!lastStrike)lastUi=-500
+        if(hit.loss&&audible&&+volume.value>0)
           audio.knock(hit.reason==='Encallado',hit.closing)
         hitTime=s.time
         lastStrike=hit
@@ -753,7 +776,7 @@ async function launch(){
     const buoy=!cruise&&!race&&score.mode==='buoy'
     if(!paused||stillKey(buoy)!==still){
       tide.setWind(s.chopFrom)
-      if(cruise)ferry(s.time,true,s.chop)
+      if(cruise)ferry(s.time,true,s.chop,undefined,c)
       sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView,race,skipperId(crew.value),portrait,c)
       // Auto-aim settles the azimuth and pitch in draw(). Cache that
       // final view, otherwise each target in pause costs a second frame.
@@ -794,7 +817,7 @@ async function launch(){
       let alert='',hint='',action='',label=''
       if(hit){
         const obstacle=hit.traffic?'Abordaje':hit.reason==='Encallado'?'Varada':hit.reason
-        alert=obstacle+(hit.reason==='Límite de la zona'?'':s.damage?' · Daño '+s.damage+' %':' · Sin daños')
+        alert=obstacle+(hit.reason==='Límite de la zona'||s.damage?'':' · Sin daños')
         hint=hit.reason==='Límite de la zona'?'Vuelve a la zona de juego':hit.traffic?'Deja pasar la embarcación':'Busca agua libre'
         if(!hit.traffic&&waterSpeed(s)<1.45&&s.time-lastPush>=1.5){
           action='push'
@@ -830,9 +853,10 @@ async function launch(){
       recover.hidden=!action||paused
       recover.dataset.action=action
       if(recover.textContent!==label)recover.textContent=label
-      get('condition').hidden=!s.damage
-      if(s.damage)get('condition').textContent='Daño simulado del casco · '+s.damage+' % · Reinicia para reparar'
-      get('lesson').hidden=!!(cruise&&!guide&&!alert&&!arrived)
+      hullReadout(s.damage)
+      const quiet=!!(cruise&&!guide&&!alert&&!arrived)
+      get('lesson').hidden=quiet&&!s.damage
+      get('lesson').classList.toggle('condition-only',quiet&&!!s.damage)
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
       const flag=race?signals(race,s):undefined
