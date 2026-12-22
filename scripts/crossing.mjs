@@ -15,7 +15,7 @@ page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])})
 const waitGoal=async value=>{
   await page.waitForFunction(value=>{
     const info=document.getElementById('goal')?.textContent||''
-    return info.includes(value)||/Colisión|Encallado|Límite/.test(info)
+    return info.includes(value)||/Colisión|Encallado|Varada|Abordaje|Límite/.test(info)
   },value,{timeout:420000})
   const goal=await ui('goal').textContent()
   assert.ok(goal.includes(value),goal)

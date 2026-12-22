@@ -49,7 +49,7 @@ import {makeScene} from './scene'
 import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
-  const {renderer,draw,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {renderer,draw,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const updateChart=installChart(land,obstacles,photos)
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
@@ -537,14 +537,14 @@ async function launch(){
   const view=openingView(key)
   if(view)place.selectedIndex=view.place
   reset('ria')
-  if(view||key==='barco'){
+  if(view||key==='barco'||key==='aparejo'){
     paused=true
     pauseTools()
     if(view){
       magnify(true)
       marks.value=String(view.mark)
       focusReference()
-    }else showBoat(true)
+    }else showBoat(true,key==='aparejo')
     showLandscape(true)
   }
   // The main simulation stays paused in memory. Only the event scene renders.
@@ -572,18 +572,25 @@ async function launch(){
       document.body.classList.add('express')
     }finally{opening=false}
   },true)
-  let sampleStart=performance.now(),frames=0
+  // A still paused view only needs a new 3D frame after a change. The
+  // instruments and touch targets keep their own refresh cadence. Never
+  // suppress direct draws made by the scene or its QA harness.
+  let sampleStart=performance.now(),frames=0,sight=0,still=''
+  function invalidate(){still=''}
+  window.addEventListener('pageshow',invalidate)
+  document.addEventListener('visibilitychange',invalidate)
+  canvas.addEventListener('webglcontextrestored',invalidate)
   function frame(now:number){
-    frames++
     if(now-sampleStart>=1000){
       // Advertise only maps applied by the loader, never a pending request.
       get('perf').dataset.maps=photos.map(p=>p.image.src.split('/').pop()).join(' ')
-      get('perf').textContent=Math.round(frames*1000/(now-sampleStart))+' FPS · '+loaded()+' teselas de detalle · '+stats()
+      get('perf').textContent=(paused?'En pausa':Math.round(frames*1000/(now-sampleStart))+' FPS')+' · '+loaded()+' teselas de detalle · '+stats()
       sampleStart=now;frames=0
     }
     const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now
     if(document.hidden){requestAnimationFrame(frame);return}
     if(arcade){
+      invalidate()
       audio.update(0,true,0,0,0)
       arcade(dt)
       requestAnimationFrame(frame)
@@ -632,11 +639,17 @@ async function launch(){
       if(!cruise)mission.update(s,c)
       elapsed-=1/60
     }
-    tide.setWind(s.chopFrom)
-    if(cruise)ferry(s.time,true,s.chop)
     const {score}=mission
-    const sight=draw(s,c.tiller,onboard,!cruise&&score.mode==='buoy',loadRatio(s,c),magnified,true,closeUp,rigView)
-    // Follow the rendered camera on every frame, even when paused.
+    const buoy=!cruise&&score.mode==='buoy'
+    const key=paused?JSON.stringify([viewState(),s,c,onboard,buoy,magnified,closeUp,rigView]):''
+    if(!paused||key!==still){
+      tide.setWind(s.chopFrom)
+      if(cruise)ferry(s.time,true,s.chop)
+      sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView)
+      still=key
+      frames++
+    }
+    // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
     audio.update(audible?+volume.value/100:0,paused,waterSpeed(s)/knot,c.wind,s.time)
     rose.update(s.heading,sight,c.from,c.wind)

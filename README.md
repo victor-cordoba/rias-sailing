@@ -2,7 +2,7 @@
 <h1 align="center">O Capitán do Carallo</h1>
 <p align="center"><strong>Conquista las Rías Baixas</strong></p>
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.9.0 del repositorio · 3 veleros · 13 salidas · 6 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.10.0 del repositorio · 3 veleros · 13 salidas · 6 paseos"></a>
 </p>
 
 <p align="center">Sal del Náutico de Vigo, cruza a Cangas o pon rumbo a las Cíes.<br>Si el viento te viene de proa, te toca ganar la isla bordo a bordo.</p>

@@ -30,9 +30,10 @@ export async function makeScene(){
   await renderer.init()
   document.body.append(renderer.domElement)
   const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()
-  let pixelCap=1.5
+  let pixelCap=1.5,revision=0
   function quality(cap:number){pixelCap=cap;resize()}
   function resize(){
+    revision++
     renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap))
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
@@ -42,7 +43,8 @@ export async function makeScene(){
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
-  const {sun,bg,glow,sky,change}=atmosphere(scene)
+  const {sun,bg,glow,sky,change:setLight}=atmosphere(scene)
+  function change(name:string){setLight(name);revision++}
   function mesh(parent:T.Object3D,g:T.BufferGeometry,color:number,x=0,y=0,z=0){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
@@ -164,7 +166,8 @@ export async function makeScene(){
   }
   const canvas=renderer.domElement
   let target:Landmark|undefined
-  function aim(landmark?:Landmark){target=landmark}
+  function aim(landmark?:Landmark){target=landmark;revision++}
+  function viewState(){return [revision,orbit,pitch,inspect,loaded(),tide.level]}
   canvas.onpointerdown=e=>{
     if(drag!==undefined)return
     if(inspect&&!touchHelm(e))return
@@ -411,5 +414,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,draw,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,draw,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

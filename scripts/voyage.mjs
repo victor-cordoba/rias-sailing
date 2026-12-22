@@ -262,7 +262,7 @@ async function tourWithTouch(browser){
   async function wait(value){
     await page.waitForFunction(text=>{
       const goal=document.getElementById('goal')?.textContent||''
-      return goal.includes(text)||/Colisión|Encallado|Límite/.test(goal)
+      return goal.includes(text)||/Colisión|Encallado|Varada|Abordaje|Límite/.test(goal)
     },value,{timeout:660000})
     const goal=await ui('goal').textContent()
     assert.ok(goal.includes(value),goal)
