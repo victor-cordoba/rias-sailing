@@ -100,3 +100,7 @@ El ejercicio explicita cuándo cambia el viento simulado. Al llegar se conserva 
 ### Observar una rompiente desde cubierta
 
 Ejercicio propio para Escuela. En Cantil · Oeste do Lago, identifica primero una cresta sin los prismáticos. Después mira hacia 074° y localiza la espuma contra la roca. Congela el reloj y cambia el nivel manual. Distingue los tres efectos visibles del mar de fondo, del cambio de nivel y del terreno que queda mojado. Volver a 0 m debe recuperar la escena inicial. Las alturas son relativas al juego y la observación no permite calcular el calado.
+
+### Orientarse por las fachadas
+
+En una futura práctica de demoras, empezar en la marina y localizar las balconadas de As Avenidas. Desde Cangas se puede distinguir el paseo entre la lonja y los pantalanes. Pedir al jugador que identifique primero la orilla a simple vista, después medir la demora y contrastarla con la carta. Las [dos vistas de estudio](revisiones/fachadas/) aportan los encuadres. La evaluación de este ejercicio sigue pendiente.

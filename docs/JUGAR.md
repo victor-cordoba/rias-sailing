@@ -2,6 +2,56 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Volar sobre un patín · Cat 16 en pruebas
+
+En navegación libre abre **Ajustes → Salida → Embarcación**. Elige **Cat 16**. Deja mar por delante y pulsa **Probar al través · 20 kn**. La prueba mantiene tu posición y pone viento por estribor, la mayor en automático y los dos tripulantes en el trapecio. Cierra ajustes para navegar. En la versión de la rama también puedes abrir `/?barco=cat16&trapecio=doble`.
+
+1. Mira el casco de barlovento. Cuando aparezca **Vuelo**, la cifra en centímetros indica cuánto se separa su fondo del nivel medio. Una ola puede seguir rozándolo.
+2. Toca **Trapecio** y compara **Los dos a bordo**, **Solo el proel fuera** y **Doble trapecio** al mismo rumbo. Cuanto más peso saques por la banda alta, menos escorarás. Si sube demasiado, amolla la mayor. Con **Automático** la tripulación responde a la presión del viento.
+3. Vira y fíjate en el cambio de banda. En la vista a bordo, la cámara acompaña al timonel. En **Imagen** puedes ver el carro de mayor y las dos palas unidas por la barra.
+
+Es un modelo de juego. Tiene la escora limitada a 30°. El ejercicio de vuelco y adrizado sigue en el ILCA.
+
+### Salir desde la carta
+
+En **Ajustes → Salida**, pulsa **Elegir salida en carta**. También puedes abrir la tarjeta de ubicación y pulsar la chincheta. Toca en el agua, comprueba la posición y pulsa **Confirmar**. El casco necesita espacio para girar. Si pasa un barco, el juego vuelve a comprobar el hueco justo antes de trasladarte. El traslado abre navegación libre y empieza una derrota nueva. **Cancelar** conserva tanto tu ruta como tu marca.
+
+Pulsa **Capas** para ver las miniaturas y la leyenda. Arrastra el mapa y pellizca para ampliar. Con el mapa enfocado, usa las flechas para desplazarlo, Mayús y flecha para afinar, + y − para el zoom y Entrar para elegir el centro. Escape cierra primero las capas o cancela la selección.
+
+### Baiona desde Vigo o Rodas
+
+En **Ajustes → Salida → Paseos guiados** elige **Vigo ⇄ Baiona** o **Rodas ⇄ Baiona**. La primera vuelta suma unas 26,5 mn y la segunda 13,1 mn. El barco se detiene frente a Monterreal. Pulsa **▶** para volver al puerto de origen. También puedes tomar la caña y acercarte por tu cuenta al puerto de La Pinta. Las distancias son las de los paseos simulados.
+
+### Prueba de sonido
+
+En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso en pausa. Con **Probar** puedes repetirlas. La barrita bajo el volumen sigue la señal de sonido. Si el mar está en pausa, pulsa ▶ para navegar. El mismo altavoz controla Fariña Express desde la selección y durante la carrera. Al arrancar oirás el motor al ralentí mientras se carga la lancha.
+
+### ¿Quién lleva el barco?
+
+En **Ajustes → Salida → Tripulante** puedes embarcar a **Capitán Nemo**, **Gaby**, **Infiesta** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
+
+El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
+
+### Vuelco en vela ligera
+
+Elige **Capitán → Practicar vuelco** para salir con el ILCA, viento de través de 19 kn y la mayor demasiado cazada. En cuanto veas el aviso de escora, toca **Amollar** para descargar la vela. También puedes soltar escota a mano. Si la mantienes cazada, el barco acaba tumbado sobre el agua. Puede ocurrir en navegación libre.
+
+1. Mantén pulsado **Nadar** o da varios toques para rodear la popa hasta la orza. Puedes girar la cámara arrastrando sobre el mar.
+2. Al agarrarte a la orza, suelta el botón y pulsa **Adrizar**. La escota queda suelta y la orza baja para hacer palanca.
+3. Pulsa **Subir a bordo** para recuperar los mandos. Caza poco a poco. Conservas posición, viento, reloj e integridad del casco.
+
+También puedes mantener **Espacio** con el botón enfocado. Esta maniobra es una simplificación para el juego.
+
+### Regata de Vigo
+
+Toca **Capitán → Regata** o abre [la salida](https://sailing.victorcordoba.com/?modo=regata). Compites en un J/80 contra Sálvora, Ons y Arousa. En la primera manga puedes activar **Ajustes → Salida → Mayor automática** para concentrarte en la caña.
+
+1. Tienes diez segundos de preparación. Ya llevas arrancada. Mantén el rumbo hasta que la línea entre las dos boyas rojas cambie de ámbar a verde. Si tu proa cruza antes, vuelve al lado de salida y cruza otra vez.
+2. Deja las boyas amarillas **A** y **B** a babor, por ese orden. Cruza el tramo verde junto a cada boya. La flecha te indica cuánto debes cambiar tu rumbo, hacia la izquierda o hacia la derecha. La caña se empuja hacia la banda contraria al giro.
+3. Abre la carta para localizar a los tres rivales. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
+
+Sales con escota manual. La mayor automática que usabas en el paseo se recupera al salir de la regata. Durante la cuenta atrás soplan 14 nudos del 015°. Después los cuatro J/80 reciben las mismas rachas y cambios de dirección. El recorrido y las reglas son de juego. La clasificación durante la manga es provisional. La bocina de salida y llegada necesita el sonido activado.
+
 ### Una visita por la proa
 
 En navegación libre, mantén arrancada en aguas despejadas y mira a ambas bandas. A veces verás dos o tres arroaces acompañando al barco. Si aparece Gaspar, espera unos segundos. Puede cruzar la proa de un salto. Los avisos y el sonido del agua acompañan a los saltos. Son encuentros simulados. En **Ajustes → Viento y mar → Fauna** puedes desactivarlos.
@@ -27,6 +77,19 @@ El segundo bloque separa el viento real simulado en ámbar del aparente en azul.
 **Para ver la costa sin mandos**, pulsa **Pausa** y después **Paisaje** junto a los prismáticos. En pantallas estrechas se muestra solo el icono de encuadre. Puedes arrastrar la vista sin mover el barco. **Mandos** o la tecla Escape recuperan el panel y mantienen la pausa. Si no arrastras, se conserva la referencia elegida. Para probarlo frente al granito de Cíes, elige **Cantil · Oeste do Lago** y apunta los prismáticos a **Cantil do Lago** antes de ocultar el panel.
 
 En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. Selecciona **Pilono norte de Rande** o **Pilono sur de Rande** para distinguir las dos torres. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](revisiones/0.5.0/).
+
+## Para explorar la costa de cerca
+
+Abre **Ajustes → Salida → Zona de salida**. Estas opciones corresponden a la rama de desarrollo posterior a 0.12.0. Puedes tocar los prismáticos y elegir una referencia sin cambiar el rumbo.
+
+- En **Illas de San Simón** busca los tres arcos entre San Simón y San Antón. El canal bajo el puente está cerrado para los veleros. La salida **San Simón** sigue en la ensenada y conserva su recorrido.
+- En **Bouzas · Terminal** verás el costado del portacoches *Cíes*. Prueba a cambiar la altura del mar y sigue los cabos del barco hasta los noráis.
+- En **Alcabre · Museo do Mar** elige **Museo do Mar** para ver las cubiertas a dos aguas o **Faro do Museo** para acercar la punta del espigón. El barco sale hacia la boca de la ría, con el museo por babor. Las rocas de la cara exterior pueden dejarte encallado.
+- En **Samil · Praia** miras al este, hacia el puesto entre los pinos. El barco sale a 248° para alejarse del arenal. Busca **Praia de Samil** con los prismáticos. En **Viento y mar** prueba un viento del oeste y sube la marea. Verás avanzar la espuma por la pendiente. La arena cubierta sigue cerrada al paso.
+- Para probar el banco de arena, elige el **ILCA**, deja la marea en 0 m y navega hacia el puesto a 90°. Acerca la carta para ver las rayas claras. Al tocar, sube la **orza** en los ajustes del barco y gira hacia mar abierto. Si la pala se levanta, responderá menos. En un barco con quilla, sube la marea o pulsa **Pedir ayuda**. Si hay otro barco detrás, espera a que pase antes de volver a pedirla. Es un ejercicio del juego sin sondas reales.
+- Desde **Illa de Toralla** sales a 285°. Busca la torre desde el este y cambia los prismáticos a **Ponte de Toralla**. El puente está cerrado a los veleros del juego con cualquier marea. Rodea la isla por el norte. Para reconocerla desde el otro lado, prueba **Toralla · Poñente**. Arrancas a 255° mirando hacia tierra.
+- En **O Vao · Coruxo** busca **Praia do Vao**. La caseta azul y la pasarela central marcan el fondo del arenal. Para probar el banco, acércate desde el norte hacia el sur. Con el viento del norte aumenta la espuma. Si tocas arena, sube la orza del ILCA, cambia la altura del agua o pide ayuda. Aquí la ayuda te lleva al norte y en Samil al oeste. La franja rayada solo representa el banco del juego.
+- En **Coruxo · A Fontaíña**, usa los prismáticos para buscar **Praia da Fontaíña** entre dos puntas de roca. El barco sale a 285°, hacia el oeste. Para acercarte al arenal, gobierna hacia el sur. El rayado de la carta indica dónde el barco podría tocar el banco de arena del juego.
 
 ## Por Rande hasta San Simón y las Cíes
 
@@ -100,7 +163,7 @@ El [relieve del IGN](../GEODATA.md) cubre la ría. La costa es aproximada, los e
 
 **A la boya** arranca con una marca naranja a 100 m, 12° a estribor. Lleva la caña a babor algo menos de un segundo y suelta. Busca una marcación próxima a 0°. Pasar a menos de 15 m completa el ejercicio. Si sigues recto, fallarás por unos seis metros.
 
-Toca **Cambia de amura** para practicar la virada. Cada ejercicio empieza desde la misma salida. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la vista desde ambas cámaras.
+En navegación libre, **Practicar virada** conserva barco, cámara, viento y posición. Elige **Terminar práctica** para ocultar la ayuda. Desde **A la boya** puedes iniciar el ejercicio con las condiciones fijas de la escuela. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la vista desde ambas cámaras.
 
 ## Tu primera virada
 
@@ -111,16 +174,16 @@ Toca **Cambia de amura** para practicar la virada. Cada ejercicio empieza desde 
 
 *Capturas del prototipo 0.1. Toca una imagen para ampliarla.*
 
-Selecciona **Cambia de amura**. Empiezas al **rumbo 285°**, con **12 nudos de viento del 015°**. Te entra por estribor. El desafío es conseguir que te entre por babor sin quedarte parado en mitad de la maniobra.
+Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**. Empiezas al **rumbo 285°**, con **12 nudos de viento del 015°**. Te entra por estribor. El desafío es conseguir que te entre por babor sin quedarte parado en mitad de la maniobra.
 
 1. **Gana velocidad.** Deja la caña centrada seis segundos y observa cómo suben los nudos.
 2. **Lleva la caña a babor.** Arrástrala hasta el extremo izquierdo o mantén pulsada la flecha ←. La proa girará a la derecha. Mantén el giro mientras el rumbo cruza el norte y pasa por 015°.
 3. **Sal por la otra amura.** Suelta la caña al acercarte a 090°. Comprueba que el indicador de viento aparente ha cambiado de «Estr.» a «Bab.» y que la botavara ha cruzado.
 4. **Recupera velocidad.** Prueba distintas aperturas de la mayor sin cambiar de rumbo. ¿Con cuál consigues más nudos?
 
-**Si te quedas aproado**, con las velas flameando, el timón apenas actúa hasta que vuelve a pasar agua por la pala. En navegación libre, deja que el barco tome arrancada atrás. En ese momento el timón responde al revés. Pulsa **Acuartelar foque** en el J/80 o el crucero, o **Empujar botavara** en el ILCA. Cuando la proa caiga a una banda, ajusta la escota y vuelve a gobernar. En calma necesitas viento para volver a navegar a vela.
+**Si te quedas aproado**, con las velas flameando, el timón apenas actúa hasta que vuelve a pasar agua por la pala. En navegación libre, deja que el barco tome arrancada atrás. En ese momento el timón responde al revés. Pulsa **Acuartelar foque** en el J/80, el crucero o el Cat 16, o **Empujar botavara** en el ILCA. Cuando la proa caiga a una banda, ajusta la escota y vuelve a gobernar. En calma necesitas viento para volver a navegar a vela.
 
-**Si tocas tierra o un muelle**, el ángulo y la velocidad de aproximación influyen en el golpe. A baja velocidad, toca **Desencallar** o **Separar el casco** y busca agua libre. El botón **↻** reinicia la salida y repara los daños simulados.
+**Si tocas tierra o un muelle**, el ángulo y la velocidad de aproximación influyen en el golpe. Si varas, el casco queda inmóvil y **Desencallar** permanece disponible. Tras un golpe contra un muelle, usa **Separar el casco** a baja velocidad y busca agua libre. El botón **↻** reinicia la salida y repara los daños simulados.
 
 ## Mandos
 
@@ -134,11 +197,13 @@ Selecciona **Cambia de amura**. Empiezas al **rumbo 285°**, con **12 nudos de v
 Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.
 
 <details>
-<summary>El secreto del capitán</summary>
+<summary>Fariña Express · Planeadora o moto de agua</summary>
 
-En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
+Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Toca el vehículo, activa el sonido si quieres y pulsa **Arrancar**. La partida de vela espera en pausa.
 
-En **Fariña Express** la entrega es en Praia do Rechupe. Pasa por las puertas verdes, esquiva las patrullas y conserva al menos tres fardos. Suelta Turbo antes de los giros. Cuando una patrulla se acerque verás **Gaspar · SOS ×1** encima de Turbo. Tócalo o pulsa **G**. El agente 00 Peixe dispara un par de sardinas torpedo. Solo puedes llamarlo una vez por carrera. La cuenta atrás se detiene durante el rescate. **Volver a vela** recupera tu barco en pausa.
+El atajo sigue disponible. En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
+
+En **Fariña Express** la entrega es en Praia do Rechupe. Busca las boyas verdes, esquiva las bateas y las patrullas y conserva al menos tres fardos. Suelta Turbo antes de los giros. Cuando una patrulla se acerque verás **Gaspar · SOS ×1** encima de Turbo. Tócalo o pulsa **G**. El agente 00 Peixe dispara un par de sardinas torpedo. Solo puedes llamarlo una vez por carrera. La cuenta atrás se detiene durante el rescate. **Volver a vela** recupera tu barco en pausa.
 
 La ría de Augacero y las aventuras del delfín espía son ficción del juego.
 </details>

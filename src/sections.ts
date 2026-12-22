@@ -1,4 +1,5 @@
-import {station} from './hull.ts'
+import {catFrame} from './cat-lines.ts'
+import {station} from './lines-plan.ts'
 import {fleet,type BoatId} from './fleet.ts'
 
 // A fine entry with a low chine widening into a broad, nearly upright stern.
@@ -27,6 +28,10 @@ export function contactStrip(boat:BoatId,cuts:number){
   const length=fleet[boat].length
   return Array.from({length:cuts+1},(_,i)=>{
     const z=length*(.77*i/cuts-.485)
+    if(boat==='cat16'){
+      const {w,edge,bottom}=catFrame(z)
+      return {z,bottom,width:.98*w,chine:.83*edge}
+    }
     if(boat==='ilca'){
       const {w,edge,bottom}=dinghyFrame(z)
       return {z,bottom,width:.938*w,chine:edge-.078}

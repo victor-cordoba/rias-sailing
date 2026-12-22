@@ -4,6 +4,8 @@ import {coveCover} from './nosa'
 import {groundCover,type Cover} from './rodas-cover'
 import {bounds} from './terrain'
 import {stands,type Woodlot} from './woodlots'
+import {baionaWoods} from './baiona-land.ts'
+import {cangasSlopes} from './cangas.ts'
 
 // One cutout for a stand of pines and scrub. Gaps between branches survive
 // up close. Mipmaps merge smaller tufts into a broken skyline at a distance.
@@ -159,7 +161,7 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   sector(-15160,4120,-13880,5536,true)
   sector(3900,-6990,6660,-5040)
   sector(5020,-5040,7400,-3300)
-  for(const [key,sites] of groups){
+  function plant(sites:Woodlot[],key:string){
     const mesh=new T.InstancedMesh(geometry,material,sites.length)
     mesh.name='Arbolado · '+key
     sites.forEach(({x,z,y,h,w,yaw,tint},i)=>{
@@ -174,6 +176,8 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     scene.add(mesh)
     lots.push({mesh,x:sites[0].x,z:sites[0].z})
   }
+  groups.forEach(plant)
+  groups.clear()
   // Defer the island detail until the player reaches the fine tile.
   let cover:T.Group|undefined
   function buildCover(){
@@ -211,9 +215,27 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   }
   // Roots share height()'s fine triangles. Suppress crowns when the coarser
   // terrain replaces them, including transitions on either side of Rodas.
-  let visible=0
+  // Monteferro crosses both a tile row and a column. Approaching from
+  // Panxón can bring the eastern edge into full resolution first.
+  function nearSouth([x,z,east,south]:number[]){
+    return detailAt(x,z).step===32||detailAt(east,z).step===32||
+      detailAt(x,south).step===32||detailAt(east,south).step===32
+  }
+  let visible=0,south=false,cangas=false
   function update(){
     visible=0
+    if(!cangas&&detailAt(-5320,-3200).step===32){
+      for(const rect of cangasSlopes)sector(...rect)
+      groups.forEach(plant)
+      groups.clear()
+      cangas=true
+    }
+    if(!south&&baionaWoods.some(nearSouth)){
+      for(const rect of baionaWoods)sector(...rect)
+      groups.forEach(plant)
+      groups.clear()
+      south=true
+    }
     const local=detailAt(-14736,2264).step===8
     if(local&&!cover)cover=buildCover()
     if(cover)cover.visible=local

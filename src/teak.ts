@@ -85,3 +85,47 @@ export function cockpitSole(boat:T.Group,tiller:T.Group){
   shadow.position.set(0,.742-tiller.position.y,-.82)
   tiller.add(shadow)
 }
+
+// Quarter-sawn teak, a 384 mm × 2.56 m field. R stores reflectance,
+// G a shallow cross-grain slope, B the more open pores. UVs vary per cut.
+let grain:T.DataTexture|undefined
+export function grainTexture(){
+  if(grain)return grain
+  const w=256,h=512,values=new Float32Array(w*h),data=new Uint8Array(w*h*4)
+  let seed=165
+  const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+  // All intervals tile at the edges, including the slow bend of the fibres.
+  const lattice=Float32Array.from({length:w*64},()=>random()-.5)
+  const smooth=(x:number)=>x*x*(3-2*x)
+  function field(u:number,v:number,cols:number,rows:number){
+    const x=u*cols,y=v*rows,a=Math.floor(x),b=Math.floor(y)
+    const left=a&(cols-1),right=(a+1)&(cols-1),t=smooth(x-a)
+    const low=w*(b&(rows-1)),high=w*((b+1)&(rows-1)),s=smooth(y-b)
+    const m=lattice[low+left]*(1-t)+lattice[low+right]*t
+    const n=lattice[high+left]*(1-t)+lattice[high+right]*t
+    return m+(n-m)*s
+  }
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const x=i/w,z=j/h,k=j*w+i
+    const u=x+.028*field(x,z,8,4)+.005*field(x,z,32,8)
+    const bands=field(u,z,32,4),fibre=field(u,z,128,16)
+    const pore=T.MathUtils.smoothstep(field(u,z,256,64),.21,.46)
+    values[k]=.5+.25*bands+.34*fibre-.2*pore+.052*(random()-.5)
+    data[4*k+2]=Math.round(pore*255)
+  }
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const k=j*w+i
+    const slope=values[j*w+(i+w-1)%w]-values[j*w+(i+1)%w]
+    data[4*k]=Math.round(T.MathUtils.clamp(values[k],0,1)*255)
+    data[4*k+1]=Math.round(128+120*slope)
+    data[4*k+3]=255
+  }
+  grain=new T.DataTexture(data,w,h)
+  grain.wrapS=grain.wrapT=T.RepeatWrapping
+  grain.magFilter=T.LinearFilter
+  grain.minFilter=T.LinearMipmapLinearFilter
+  grain.generateMipmaps=true
+  grain.anisotropy=4
+  grain.needsUpdate=true
+  return grain
+}

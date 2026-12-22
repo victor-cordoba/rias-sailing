@@ -2,17 +2,21 @@
 
 Conserva el nombre comercial, el lema y las tildes. Habla en español de España. Este repositorio privado es `victor-cordoba/rias-sailing`, independiente de Learn. El jugador dirige el desarrollo desde el iPad y necesita probar en Safari con el Mac apagado. La prioridad es navegar, leer el mar y reconocer las Rías Baixas desde cubierta.
 
+## Revisión de las peticiones del jugador
+
+Para traspasar a otro hilo, empieza por [el relevo y la comprobación del ejecutor](docs/RELEVO.md). Lee el [plan de acción](docs/PLAN-DE-ACCION.md) completo y cruza sus tareas V01–V32 con el [backlog](docs/BACKLOG.md) y la rama actual. El 22 de diciembre la PR #26 pasó a servir `cfb328a` (0.12.0). Sus seis trabajos de Actions se quedaron sin máquina. El desarrollo posterior continúa en `codex/maniobras-y-tripulacion`, sin PR al iniciar el lote. El titular pidió evitar todo consumo de Actions hasta el 1 de enero de 2027 UTC. Comprobar siempre ramas, revisiones y disparadores antes de escribir. Si otro hilo está trabajando, salir sin tocar referencias. Comprueba ambas referencias, posibles integraciones y la capacidad de revisión antes de agrupar cambios. Mantén la vista estable y evita disparar de nuevo la matriz por cada commit. Los retratos y fotografías particulares son referencia para personajes originales y quedan fuera de Git.
+
 ## Portada y controles de la rama
 
 Mantener [README](README.md) breve, centrado en jugadores, sin instrucciones de infraestructura. Al cambiar la versión o la oferta jugable, revisar el texto alternativo y las cifras de [la insignia](docs/portada/flota.svg), el [cuaderno de mandos](docs/JUGAR.md) y las capturas. La versión de la insignia identifica el repositorio. Confirmar por separado la web. Usar [desarrollo local](docs/DESARROLLO.md) para la instalación y [ASSETS](ASSETS.md) para las licencias.
 
-El tráfico adicional de [harbour-traffic.ts](src/harbour-traffic.ts) se activa al reiniciar una salida libre. Conservar los contactos dinámicos después del índice fijo y los tres del ferri principal al final. Las travesías guiadas conservan un solo ferri, y en escuela se retira el tráfico móvil. Al modificar posiciones, repetir [passage.mjs](scripts/geo/passage.mjs), incluido el barrido de 2400 s. La carta y el escenario usan los mismos discos. La secuencia nocturna usa otro mundo y personajes ficticios.
+El tráfico adicional de [harbour-traffic.ts](src/harbour-traffic.ts) se activa al reiniciar una salida libre. Conservar los contactos dinámicos después del índice fijo y los tres del ferri principal al final. Las travesías guiadas conservan un solo ferri, y en escuela se retira el tráfico móvil. Al modificar posiciones, repetir [passage.mjs](scripts/geo/passage.mjs), incluido el barrido de 2400 s. La carta y las sombras conservan grupos de tres marcadores por embarcación. En el contacto con tráfico y rivales se usan los contornos de las cuadernas proyectadas con la escora, mediante eje separador. Mantener el modelo común al cambiar posiciones. La secuencia nocturna usa otro mundo y personajes ficticios.
 
 ## Ahorro de minutos de GitHub Actions
 
-El propietario ha pedido una publicación agrupada del lote 0.10.0 tras el aviso de consumo de diciembre. Priorizar pruebas fuera de Actions. Revisar el cupo antes de abrir más revisiones y agrupar las siguientes mejoras. No cambiar facturación, presupuestos ni planes.
+El lote 0.10.0 está integrado en `8b12fcf` ([galería](docs/revisiones/0.10.0/)). La verificación de producción quedó sin máquina ni pasos. Antes de repetir el control, consultar el cupo y comprobar si hay una novedad real en el despliegue. Priorizar pruebas fuera de Actions. Revisar el cupo antes de abrir más revisiones y agrupar las siguientes mejoras. No cambiar facturación, presupuestos ni planes.
 
-1. Consultar primero las ramas, PR, SHA y desencadenantes. Durante la preparación de 0.10.0 se trabajó en `codex/ria-siguiente-lote` sin PR abierta. Un push ahí no consume minutos con los workflows comprobados en c30e044. Abrir una PR, incluso en borrador, o empujar a su rama vuelve a ejecutar los seis grupos completos.
+1. Consultar primero las ramas, PR, SHA y desencadenantes. El 22 de diciembre se avanzó `codex/ria-siguiente-lote` al merge de la PR cerrada #25 para continuar sin duplicar ramas. Revisar referencias antes de cada push. Durante la preparación de 0.10.0 se trabajó en `codex/ria-siguiente-lote` sin PR abierta. Un push ahí no consume minutos con los workflows comprobados en c30e044. Abrir una PR, incluso en borrador, o empujar a su rama vuelve a ejecutar los seis grupos completos.
 2. Conservar el trabajo en commits y validar con Node 24, Python y navegador en el entorno de desarrollo cuando esté disponible. Si Cloud falla, avanzar en lo independiente y dejar constancia de las pruebas pendientes. No disparar Actions como sustituto de cada ensayo local ni reintentar automáticamente.
 3. Preparar una sola PR por conjunto de mejoras significativas y un pase completo de revisión visual con todas las pruebas. La comprobación nativa de producción posterior a cada integración permanece obligatoria. No se concede permiso para omitir pruebas, fusionar trabajo sin revisar o desplegar por otro medio.
 
@@ -72,6 +76,10 @@ En Rande, preservar la prueba transversal del vano, las dos bases y las 63 batea
 
 Para Cíes usar [el generador](scripts/geo/cies.py) con --work y los originales verificados. Comparar las huellas con [cies.json](public/geodata/cies.json) antes de reemplazar mallas o texturas. Las franjas de agua coloreada son ilustrativas. Preservar la llegada a Rodas a 8 m y comprobar los tres perfiles desde la boca.
 
+### Fachadas y laderas
+
+Las vistas `?vista=avenidas` y `?vista=paseo-cangas` usan los índices 36 y 37 al final de [landmarks](src/landmarks.ts). Mantener el orden previo y comprobar el selector de Cangas en [crossing](scripts/crossing.mjs). En [frontage](src/frontage.ts), separar los materiales compartidos del atributo de cada sector para que Baiona no reescriba las plantas de Vigo. Conservar el consumo de la secuencia aleatoria al descartar parcelas sobre pendientes. Ver [comparación y límites](docs/revisiones/fachadas/). Repetir las dos vistas con WebGL 2 y WebGPU al disponer de navegador.
+
 ## Referencias de costa
 
 La tesela 1-4 de 0.5.3 se genera con [rodas.py](scripts/geo/rodas.py) después de cies.py, en el mismo directorio temporal. Preservar la relación entre los dos manifiestos de origen, la malla MDT05 y las coordenadas en metros. Validar las UV tanto al llegar el mapa como al aproximarse después. No interpretar la imagen de una roca sumergida como una sonda. El Peirao de Rodas usa el mismo eje para prismáticos, puerto y colisiones. La línea ámbar de la carta solo indica hacia dónde queda una referencia. Conservar marca, destino, derrota y piloto al mirar y cerrar.
@@ -106,13 +114,13 @@ En el oeste del Lago, usar la pendiente de [rodas-cover.ts](src/rodas-cover.ts) 
 
 Si cambia la espuma, mantener separados el primer borde seco y el recorrido sobre la roca en `washProfile`. Al reaparecer un cero del MDT tras terreno positivo, detenerse. Verificar que el índice omita perfiles sin borde, respete discontinuidades de costa y se recupere al bajar el nivel.
 
-En [ridge.ts](src/ridge.ts) descartar solo grupos completos de puerto tras una arista continua de la tesela fina visible, desde el ojo actual. No emplear el descarte para colisiones ni para la carta. Al modificarlo, repetir el ensayo A/B de [voyage.mjs](scripts/voyage.mjs) con reloj detenido, comprobar contrastes y exigir igualdad RGB en cada par. Comparar las cifras redondeadas de [0.7.3](docs/revisiones/0.7.3/README.md) solo en el mismo encuadre. Antes de integrar, consultar el resultado de [Verificar Hostinger](.github/workflows/hostinger.yml) para el SHA de `main` y confirmar la publicación. Si sigue fallando, mantener la PR en borrador. Este control se lanza con cada push a `main` o manualmente tras una novedad en el despliegue. No relanzarlo en cada cambio de rama ni en cada turno horario. Agrupar cambios relacionados y conservar los seis grupos de Prueba de mar y la comprobación de la vista temporal de la rama en la PR.
+En [ridge.ts](src/ridge.ts) descartar solo grupos completos de puerto tras una arista continua de la tesela fina visible, desde el ojo actual. No emplear el descarte para colisiones ni para la carta. Al modificarlo, repetir el ensayo A/B de [voyage.mjs](scripts/voyage.mjs) con reloj detenido, comprobar contrastes y exigir igualdad RGB en cada par. Comparar las cifras redondeadas de [0.7.3](docs/revisiones/0.7.3/README.md) solo en el mismo encuadre. Diferenciar la publicación de la base de la revisión del cambio. Consultar el resultado de [Verificar Hostinger](.github/workflows/hostinger.yml) para el SHA de `main`, guardar el estado real de la web y cumplir los criterios del propietario para cada integración. Mientras falte cupo para la revisión, agrupar en la rama sin PR. Cuando haya una incidencia de publicación, investigar el origen en paralelo al desarrollo sin forzar despliegues ni dar la publicación por hecha. Este control se lanza con cada push a `main` o manualmente tras una novedad en el despliegue. No relanzarlo en cada cambio de rama ni en cada turno horario. Agrupar cambios relacionados y conservar los seis grupos de Prueba de mar y la comprobación de la vista temporal de la rama en la PR.
 
 Para el reflejo de Cangas usar la misma geometría de referencia en [cangas.ts](src/cangas.ts), [port.ts](src/port.ts) y [market-light.ts](src/market-light.ts). Conservar el material de Ahorro sin el cálculo local y la elevación original del agua para la flotación. Al revisar la lonja comprobar la demora, la escala y el ritmo del piloto al salir de Paisaje. Si cambia la cámara o la resolución, revisar la posición del recorte de agua en [crossing.mjs](scripts/crossing.mjs).
 
 Las vistas directas se resuelven en [chart-sight.ts](src/chart-sight.ts) y usan salidas y referencias existentes. Mantener el inicio habitual de Vigo al abrir sin parámetros o con una vista desconocida. `?vista=lonja` debe abrir Cangas en pausa con Paisaje y los prismáticos. Probar la vuelta a los mandos y al gobierno. Los grupos del selector se reconstruyen al abrir los prismáticos, nunca al avanzar. Conservar los índices del catálogo, la opción vacía de mirada libre, el rumbo de la cámara desde la caña y el alcance desde el centro del barco, compartido con la carta. Revisar en los PNG de dist de [browser.mjs](scripts/browser.mjs) la demora y la distancia en móvil, tableta y escritorio.
 
-El logo abre navegación, escuela y reinicio. La tarjeta de ubicación es el único acceso a la carta y sigue disponible con los prismáticos. La flecha señala hacia dónde sopla el viento respecto a la cámara. El número, la carta y el deslizador muestran la procedencia. Usar `reciprocal` solo para calcular el flujo de la flecha y su destino explícito. No sumar 180° al retomar el piloto. Los prismáticos van junto al cambio de vista, cuyo icono indica la perspectiva de destino. `?vista=barco` abre el velero en pausa y permite orbitar. Repetir las vistas de la bañera y los mandos táctiles al cambiar el casco. No confundir geometría visual con física calibrada. Revisar licencias en [ASSETS](ASSETS.md), incluido el ILCA de estudio. El proyecto se plantea gratuito y abierto, sin cambiar permisos o licencia general por iniciativa propia.
+El logo abre navegación, escuela y reinicio. La tarjeta de ubicación abre la carta y Ajustes también podrá abrirla para elegir una salida y sigue disponible con los prismáticos. La flecha señala hacia dónde sopla el viento respecto a la cámara. El número, la carta y el deslizador muestran la procedencia. Usar `reciprocal` solo para calcular el flujo de la flecha y su destino explícito. No sumar 180° al retomar el piloto. Los prismáticos van junto al cambio de vista, cuyo icono indica la perspectiva de destino. `?vista=barco` abre el velero en pausa y permite orbitar. Repetir las vistas de la bañera y los mandos táctiles al cambiar el casco. No confundir geometría visual con física calibrada. Revisar licencias en [ASSETS](ASSETS.md), incluido el ILCA de estudio. El proyecto se plantea gratuito y abierto, sin cambiar permisos o licencia general por iniciativa propia.
 
 ## Flota y perspectiva
 
@@ -138,3 +146,49 @@ Los sonidos se sintetizan en el dispositivo tras un gesto explícito. El volumen
 - Las visitas de [arroaces](src/arroaces.ts) usan el reloj físico y excluyen ejercicios, pilotos y aguas sin margen. Reservar el rescate de Gaspar a la carrera, una vez por partida, con el tiempo de entrega congelado. Comprobar los enlaces `?avistamiento=gaspar` y `?avistamiento=arroaces` en dist.
 - En Equilibrada usar una sola pasada y perfil de costa. **Cine** activa la cámara reflejada con la marea manual y mayor coste. Comparar el mismo segundo y orientación a ambas calidades. El contacto visual del tráfico se calcula tras desplazar el agua, sin diferir la actualización de la carta ni las colisiones. Conservar los límites de detalle de las galerías en las vistas de lejos.
 - La versión de Ajustes se escribe al compilar. Consultar tanto la portada como [version.json](https://sailing.victorcordoba.com/version.json) y los recursos antes de anunciar una publicación.
+
+### Dársena de Cangas
+
+Al tocar los pantalanes o las posiciones de atraque, probar [las ocho rampas](tests/harbours.test.mjs) a 0, 0,44 y 1,20 m, los detalles de ambas marinas al acercar la vista y el giro de los catamaranes junto a cada terminal en [el recorrido completo](scripts/geo/passage.mjs). Conservar la separación de los seis barcos de tráfico y la secuencia de ocupación de los 117 y 179 amarres. Los recorridos son escénicos.
+
+### Frente pesquero de Vigo
+
+Mantén las [referencias PNOA de O Berbés](docs/revisiones/berbes/). Tras mover las naves o las grúas, ensaya la continuidad del canal de astilleros, el borde de la lonja con el ILCA y el paso del Oceanis en `scripts/geo/passage.mjs`. Desde Cangas se alcanzan con prismáticos los portones del astillero. Las balconadas del casco urbano deben permanecer ocultas a esa distancia.
+
+Al modificar la óptica del mar, conservar el avance de fase a paso fijo en [sim.ts](src/sim.ts), la continuidad de UV en [ocean.ts](src/ocean.ts) y la referencia de altura única. Comparar [estas vistas de Cine](docs/revisiones/reflejos/) con los encuadres del navegador, incluido el ILCA. El filtrado del reflejo pertenece a Cine. Equilibrada debe conservar una sola pasada.
+
+En los dos barcos con foque, mantener la unión de la parte móvil de cada escota con la primera vuelta fija. Comparar [el recorrido](docs/revisiones/escotas/) y probar las dos amuras al cambiar poleas, brazolas o tambores. El ILCA conserva su propio aparejo. Al tocar la [cubierta](docs/revisiones/herrajes/), repetir las vistas opcionales `winche` y `gobierno` en ambas API. Mantener una sola referencia de la caña para el timonel y el modelo. El relieve de los cabos es independiente del tinte. El reflejo del aparejo se calcula a partir de los tres puños que ya usa el agua.
+
+El propietario ha pedido acceso directo a Fariña desde el menú del capitán. Mantener `?modo=farina`, el botón y la combinación de toques. Al salir debe quedar la partida anterior en pausa. El modo se carga bajo demanda.
+
+### Regata
+
+Conservar el acceso por el capitán y `?modo=regata`. Mantener las cuatro simulaciones J/80 a 60 pasos por segundo con las mismas condiciones. La proa interpolada determina el cruce y la carta comparte las posiciones de la escena. Probar la [manga completa](tests/regatta.test.mjs), la aproximación en vertical y la vuelta desde Fariña antes de integrar cambios de control, cámara o trimado. Agrupar las comprobaciones en una sola revisión.
+
+### Illas de San Simón
+
+Mantener separadas la salida de la ensenada y la de las islas. La rejilla del [paso](src/simon-site.ts) interpola la superficie de 32 m. No etiquetarla como MDT05. Registrar el puente y el muelle antes de la carta y de la primera carga de los edificios. Mantener el paso cerrado en las tres alturas. Repetir las [vistas de control](docs/revisiones/san-simon/) y las [pruebas del puente](tests/simon.test.mjs) al modificar la costa o los obstáculos.
+
+### Terminal de vehículos de Bouzas
+
+[Pruebas del frente](tests/bouzas.test.mjs) y [encuadres](docs/revisiones/bouzas/). Conservar el casco, los noráis, las defensas y la planta de contacto en el mismo sistema local. En los largos y esprines solo se mueve el extremo que va a bordo. Probar el regreso al mismo nivel y verificar que en vertical cabe la silueta completa a 3×.
+
+## Alcabre
+
+La malla de 8 m y la ortofoto opcional de la tesela 4-4 tienen [un generador fuera de línea](scripts/geo/alcabre.mjs) y [pruebas](tests/alcabre.test.mjs). Conservar los JGW originales fuera del juego. Verificar la huella de la malla descomprimida, los cuatro bordes, el calce de las dos losas y la carga de la foto antes y después de la aproximación. No se debe pintar arena bajo el dique. Probar los tres cascos por ambas caras y repetir las [vistas](docs/revisiones/alcabre/).
+
+## Samil y la malla del mar
+
+[Pruebas de orilla y espuma](tests/samil.test.mjs) y [comparativas](docs/revisiones/samil/). En la tesela 4-4 deben convivir los parches separados de Alcabre y Samil. Probar los cuatro bordes de cada uno, la llegada de la textura antes y después de la geometría y el regreso a Vigo. El faldón del relieve es gráfico. En Samil hay un [banco de arena simulado](src/samil-bank.ts) independiente. No utilizarlo como sonda. Comprobar [orza, pala y salida del banco](tests/samil-bank.test.mjs) en los cuatro niveles manuales y con tráfico. Conservar el cierre de la zona inundada sin sondas. Al modificar `waterGrid`, probar el interior de los triángulos transparentes en la ola, además de las posiciones de los vértices. Mantener el mismo origen relativo del agua para estela, tráfico y espuma.
+
+## Toralla
+
+Las dos salidas apuntan a la misma isla. Mantener un único rótulo en la carta y la tarjeta, sin mover los puntos de salida ni cambiar el nombre de la marca. El eje y las dos rampas usan [la misma geometría](src/toralla-site.ts) para el barco y la carta. No deducir el gálibo de una altura dibujada. Comprobar [los bordes y el cierre](tests/toralla.test.mjs) antes de cargar el detalle y al volver desde Samil. Repetir los [tres encuadres](docs/revisiones/toralla/).
+
+## O Vao, A Fontaíña y Samil
+
+Los [perfiles](src/beach-profile.ts) expresan las distancias a lo largo de la playa y hacia tierra. En O Vao y A Fontaíña se miden en X y Z, en Samil en Z y X. Comprobar ambas orientaciones al cambiar la espuma, el banco, la deriva, el remolque o el rayado de la carta. Usar [las pruebas del Vao](tests/vao.test.mjs) y las de Samil. Validar la superficie de los triángulos además del contorno. Mantener los tres recortes de la tesela 4-4 independientes de la imagen de color. El sector de O Vao incluye las dos puntas de A Fontaíña. Conservar el contacto y la espuma sobre la misma malla. Validar [el sector](tests/coruxo.test.mjs) y repetir la [vista desde Toralla](docs/revisiones/coruxo/) tras cambios en 4-4 o 4-5. Los colores de la ensenada proceden de la foto de 10 m y no intervienen en el cálculo del fondo.
+
+### Cuarta embarcación en pruebas
+
+Conservar `cat16` en navegación libre. Revisar las dos bandas y el movimiento de la cámara con `/?barco=cat16&trapecio=doble`. En `cat-lines.ts` se definen las secciones usadas por malla, desplazamiento y contacto. Evitar rellenar el hueco entre las proas al generar colisiones. Las dos palas pueden tocar el banco. Mantener el indicador de vuelo respecto al nivel medio y la espuma respecto a la superficie local. Separar la referencia visual Hobie 16 del ajuste de juego, sin atribuirle polares medidas. Tras `npm run check` revisar también `node scripts/fleet.mjs --cat16` con la previsualización de Vite en 4173 y los [planos de control](docs/revisiones/cat16/). Las imágenes de software sirven para revisar geometría. Mantener pendiente el control de navegador hasta tener capturas reales.

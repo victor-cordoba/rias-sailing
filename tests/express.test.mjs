@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {alertSide,raceClock,race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight,followX,safeX} from '../src/express.ts'
+import {alertSide,freighterHull,raceClock,race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight,followX,safeX} from '../src/express.ts'
 
 import * as T from 'three/webgpu'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from '../src/express-craft.ts'
-import {town} from '../src/express-town.ts'
+import {expressRia} from '../src/express-ria.ts'
 import {inletFloor,landingBeach} from '../src/express-beach.ts'
 import {nightWater,exhaust} from '../src/express-sea.ts'
 
@@ -190,15 +190,65 @@ test('El reloj arcade da la misma carrera con diferentes cadencias y los avisos 
 })
 
 test('El canal limita el dibujo de casas, luces y grúas al tramo de la carrera visible',()=>{
-  const scene=new T.Scene(),channel=town(scene)
-  assert.ok(scene.children.length>2)
-  for(const block of scene.children)assert.ok(block.count>0&&block.count<=block.instanceMatrix.count)
+  const scene=new T.Scene(),channel=expressRia(scene)
+  const blocks=scene.children[0].children.filter(child=>child.isGroup)
+  assert.ok(blocks.length>2)
   for(let d=0;d<=goal;d+=10){
     channel.draw(d)
-    const visible=scene.children.filter(mesh=>mesh.visible).length
-    if(d===0||d===goal)assert.equal(visible,0)
-    if(d>=980&&d<=3720)assert.ok(visible>=2&&visible<=6)
+    const visible=blocks.filter(block=>block.visible)
+    assert.ok(visible.length>=1&&visible.length<=4)
+    for(const block of visible)for(const mesh of block.children){
+      assert.ok(mesh.count<=mesh.instanceMatrix.count)
+      assert.equal(mesh.visible,mesh.count>0)
+    }
+    if(d===0)assert.ok(blocks[0].visible&&!blocks.at(-1).visible)
+    if(d===goal)assert.ok(!blocks[0].visible&&blocks.at(-1).visible)
   }
   channel.dispose()
   assert.equal(scene.children.length,0)
+})
+
+test('El carguero no atraviesa la lancha ni la cámara si se sale girando a babor',()=>{
+  const side=freighterHull.x+freighterHull.halfBeam
+  const tip=freighterHull.distance+freighterHull.halfLength
+  for(const jet of [false,true])for(const aspect of [390/844,874/402]){
+    const arm=(jet?.52:1)*(14+Math.max(0,1/aspect-1)*4)
+    const s={...race(jet),phase:'countdown'}
+    const tick=raceClock()
+    tick(s,3,-1,false)
+    let contact=false
+    while(s.distance<tip+arm+12&&s.time<4){
+      tick(s,1/60,-1,false)
+      if(s.bump&&s.distance<tip){
+        contact=true
+        assert.ok(s.message.includes('cargueiro'))
+      }
+      if(s.distance<=tip+7)assert.ok(s.x>=side+(jet?1.85:3.53)-1e-6)
+      const eye=followX(s.x,s.distance,arm)
+      for(let i=0;i<=20;i++){
+        if(s.distance-arm*i/20<=tip)assert.ok(s.x+(eye-s.x)*i/20>side)
+      }
+    }
+    assert.ok(contact)
+  }
+})
+
+test('La recogida en turbo se decide en el cruce exacto de la puerta',()=>{
+  for(const side of [-1,1])for(const inside of [true,false]){
+    const steer=inside?side:-side
+    const s={...race(),phase:'run',x:gateX(1)+(inside?12.67:13.33)*side,steer,distance:599.94,speed:396}
+    advance(s,1/60,steer,true)
+    assert.equal(s.gate,2)
+    assert.equal(s.loaded,inside?1:0)
+    assert.equal(Math.abs(s.x-gateX(1))>13,inside)
+  }
+})
+
+test('El eje longitudinal de las patrulleras coincide con la marcha en ambas orillas',()=>{
+  for(let i=0;i<patrols.length;i++)for(let d=patrols[i]-740;d<patrols[i]-120;d+=4){
+    const a=cutter(i,d),b=cutter(i,d+1)
+    const dx=b.x-a.x,dz=a.distance-b.distance
+    const agreement=(-Math.sin(a.yaw)*dx-Math.cos(a.yaw)*dz)/Math.hypot(dx,dz)
+    assert.ok(agreement>.994)
+  }
 })

@@ -1,6 +1,10 @@
+import {lifebuoy} from './lifebuoy.ts'
+import {guards} from './guards.ts'
 import {cruiserFrame as frame} from './sections.ts'
 import * as T from 'three/webgpu'
-import {lines,cord,fairlead,sheetLead,winch} from './ropework.ts'
+import {lines,cord,winch} from './ropework.ts'
+import {blockFeet} from './sheet-blocks.ts'
+import {drum} from './sheet-route.ts'
 import {batch} from './deck.ts'
 
 // Original Oceanis 34.1 study. Local metres, bow -Z, waterline Y=0.
@@ -13,8 +17,10 @@ const caulk=0x49352a,teak=0xab7248,graphite=0x202c33,navy=0x203d50
 
 function surfaces(boat:T.Group){
   const xyz:number[]=[],rgb:number[]=[],indices:number[]=[],paint=new T.Color()
+  const pad=0xbecac8,grip:number[]=[]
   function vertex(x:number,y:number,z:number,color:number){
     xyz.push(x,y,z)
+    grip.push(color===pad?1:0)
     paint.setHex(color)
     rgb.push(paint.r,paint.g,paint.b)
   }
@@ -64,7 +70,7 @@ function surfaces(boat:T.Group){
       [w*.997,y-.116,0xeaf0ed],[w*.998,y-.107,navy],
       [w,y-.065,navy],[w,y-.056,ivory],[w,y-.024,ivory],
       [w*.997,y-.006,ivory],[w*.981,y,ivory],[w*.939,y,ivory],
-      [w*.936,y,0xbecac8],[w*.823,y,0xbecac8],[w*.819,y,ivory])
+      [w*.936,y,pad],[w*.823,y,pad],[w*.819,y,ivory])
     return shape
   })
 
@@ -106,6 +112,7 @@ function surfaces(boat:T.Group){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  geo.setAttribute('deckGrip',new T.Float32BufferAttribute(grip,1))
   geo.setIndex(indices)
   geo.computeVertexNormals()
   const shell=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.045}))
@@ -127,8 +134,8 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     const step=w/count
     deck.box(x,y-.023,z,w,.037,d,caulk)
     for(let i=0;i<count;i++){
-      const shade=[0xae794e,0xb28257,0xa66f49,0xb68359,0xa9764d][(i*3)%5]
-      deck.box(x-w/2+step*(i+.5),y,z,step-.005,.012,d-.014,shade)
+      const shade=[0xaa825e,0xb18d67,0xa47a58,0xb78f6b,0xaa805e][(i*3)%5]
+      deck.box(x-w/2+step*(i+.5),y,z,step-.005,.012,d-.014,shade,'plank')
     }
   }
   // Teak cockpit sole, folding table and a glazed companionway.
@@ -195,21 +202,15 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     const line=side<0?0x9b413b:0x2c7690
     for(const [wx,wy,wz] of [[side*1.345,1.747,2.97],[side*.596,1.655,.87]]){
       deck.disc(wx,wy-.012,wz,.121,.052,ivory)
-      metal.disc(wx,wy+.04,wz,.112,.04,alloy)
+      metal.disc(wx,wy+.04,wz,.112,.03,alloy)
+      metal.disc(wx,wy+.07,wz,.078,.01,steel)
       metal.disc(wx,wy+.08,wz,.073,.122,steel)
-      const lead=sheetLead(true,side)
-      const feed:Point[]=wz>1?
-        [[lead[0],lead[1]-.033,lead[2]],[side*1.463,1.58,1.21],[side*1.488,1.596,1.251],
-          [side*1.49,1.637,1.308],[side*1.484,1.821,1.992]]:
-        [[side*.646,1.695,.322],[side*.646,1.696,.392]]
-      winch(metal,rig,[wx,wy+.08,wz],.073,feed,wz>1?line:0xa24836,4)
+      if(wz>1)winch(metal,rig,drum(true,side),.073,[],line,4)
+      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,.322],[side*.646,1.696,.392]],0xa24836,4)
     }
-    fairlead(metal,sheetLead(true,side),1.648)
-    metal.disc(side*1.488,1.04,1.251,.032,.604,alloy)
-    metal.box(side*1.463,1.51,1.251,.082,.079,.109,ivory)
-    metal.rod([side*1.451,1.631,1.251],[side*1.524,1.631,1.251],.028,graphite)
-    metal.rod([side*1.437,1.631,1.251],[side*1.538,1.631,1.251],.008,steel)
+    blockFeet(metal,true,side)
   }
+  lifebuoy(deck,metal,true)
   // Stowed swim platform and rubber seal on the transom.
   deck.box(0,.622,4.984,2.526,.783,.014,graphite)
   deck.box(0,.622,4.993,2.488,.742,.012,ivory)
@@ -262,26 +263,8 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
     }
     metal.disc(side*.738,1.647,-.02,.055,.065,alloy)
     deck.disc(side*.738,1.712,-.02,.043,.036,graphite)
-    // Stanchions and double lifelines laid along the sheer.
-    let last:Point|undefined
-    for(const z of [-4.87,-4.19,-3.05,-1.605,-.229,1.28,2.743,4.031,4.854]){
-      const f=frame(z),x=side*(f.beam-.054)
-      const post:Point=[x,f.deck+.62,z]
-      metal.disc(x,f.deck,z,.033,.026,alloy)
-      metal.disc(x,f.deck+.026,z,.013,.594,steel)
-      if(last){
-        const radius=(z< -4||z>4.1) ? .014 : .005
-        metal.rod(last,post,radius,steel)
-        metal.rod([last[0],last[1]-.283,last[2]],[x,post[1]-.283,z],radius,steel)
-      }
-      if(z>4.8){
-        const corner:Point=[side*.643,post[1],z]
-        metal.rod(corner,post,.014,steel)
-        metal.rod([side*.643,f.deck,z],corner,.013,steel)
-      }
-      if(z===-4.19)deck.box(x,post[1]-.063,z,.049,.071,.114,side===1?0x17836e:0xb33928)
-      last=post
-    }
+    const [x,y,z]=guards(metal,side,true)
+    deck.box(x,y-.063,z,.049,.071,.114,side===1?0x17836e:0xb33928)
   }
 }
 

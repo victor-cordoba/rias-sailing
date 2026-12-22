@@ -1,4 +1,15 @@
-import {alongDike,cangasHead,market} from './cangas.ts'
+import {coruxoMark} from './coruxo-site.ts'
+import {vaoMark} from './vao-site.ts'
+import {span,tower} from './toralla-site.ts'
+import {samilMark} from './samil-site.ts'
+import {gallery,lantern} from './alcabre-site.ts'
+import {carrier,bouzasPoint} from './bouzas-site.ts'
+import {crossing,sanSimon,sanAnton} from './simon-site.ts'
+import {lightPorta} from './porta.ts'
+import {parador} from './monterreal.ts'
+import {pintaPier,yachtClub} from './baiona.ts'
+import {alongDike,cangasHead,market,promenadePoint} from './cangas.ts'
+import {avenues} from './vigo-front.ts'
 import {innerArm,promenade} from './harbour-arms.ts'
 import {onQuay} from './waterfront.ts'
 import {pierPoint} from './nosa.ts'
@@ -39,7 +50,26 @@ export const landmarks=[
   {name:'Pilono norte de Rande',...pylon(-1),y:56},
   {name:'Pilono sur de Rande',...pylon(1),y:56},
   {name:'Boyas de baño · Rodas',...swimCentre,y:.42},
-  {name:'Morro de Cangas',...cangasHead,y:6}
+  {name:'Morro de Cangas',...cangasHead,y:6},
+  {name:'Faro da Porta',...lightPorta},
+  {name:'Monterreal · Baiona',...parador,y:38},
+  {name:'La Pinta',...pintaPier,y:6},
+  {name:'Monte Real Club de Yates',...yachtClub,y:9},
+  {name:'Monteferro',x:-9568,z:10048,y:138},
+  {name:'As Avenidas · Vigo',...avenues},
+  {name:'Paseo de Cangas',...promenadePoint(22,8),y:15},
+  {name:'Ponte de San Simón',x:crossing.x,z:crossing.z,y:3.7},
+  {name:'San Simón · Lazareto',...sanSimon,y:10},
+  {name:'Illa de San Antón',...sanAnton,y:6.6},
+  {name:'Portacoches de Bouzas',x:carrier.x,z:carrier.z,y:18.6},
+  {name:'Terminal de Bouzas',...bouzasPoint(257,12),y:8.4},
+  {name:'Museo do Mar',x:gallery.x,z:gallery.z,y:13.8},
+  {name:'Faro do Museo',...lantern},
+  {name:'Praia de Samil',...samilMark},
+  {name:'Torre de Toralla',...tower},
+  {name:'Ponte de Toralla',x:span.x,z:span.z,y:5.4},
+  {name:'Praia do Vao',...vaoMark},
+  {name:'Praia da Fontaíña',...coruxoMark}
 ]
 export type Landmark=typeof landmarks[number]
 

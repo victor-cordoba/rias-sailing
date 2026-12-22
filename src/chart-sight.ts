@@ -49,7 +49,26 @@ const views=new Map([
   ['rande',['Puente de Rande','Puente de Rande']],
   ['rodas',['Cíes · Rodas','Playa de Rodas']],
   ['cantil',['Cantil · Oeste do Lago','Cantil do Lago']],
-  ['faro',['Atlántico · Faro de Cíes','Faro de Cíes']]
+  ['faro',['Atlántico · Faro de Cíes','Faro de Cíes']],
+  ['baiona',['Baiona · Monterreal','Monterreal · Baiona']],
+  ['pinta',['Baiona · La Pinta','La Pinta']],
+  ['monteferro',['Monteferro','Monteferro']],
+  ['guixar',['Guixar · Terminal','Guixar']],
+  ['avenidas',['Marina · Vigo','As Avenidas · Vigo']],
+  ['paseo-cangas',['Cangas','Paseo de Cangas']],
+  ['san-simon',['Illas de San Simón','Ponte de San Simón']],
+  ['lazareto',['Illas de San Simón','San Simón · Lazareto']],
+  ['san-anton',['Illas de San Simón','Illa de San Antón']],
+  ['bouzas',['Bouzas · Terminal','Portacoches de Bouzas']],
+  ['terminal',['Bouzas · Terminal','Terminal de Bouzas']],
+  ['alcabre',['Alcabre · Museo do Mar','Museo do Mar']],
+  ['espigon',['Alcabre · Museo do Mar','Faro do Museo']],
+  ['samil',['Samil · Praia','Praia de Samil']],
+  ['toralla',['Illa de Toralla','Torre de Toralla']],
+  ['ponte-toralla',['Illa de Toralla','Ponte de Toralla']],
+  ['poniente',['Toralla · Poñente','Torre de Toralla']],
+  ['vao',['O Vao · Coruxo','Praia do Vao']],
+  ['coruxo',['Coruxo · A Fontaíña','Praia da Fontaíña']]
 ])
 export function openingView(key:string|null){
   const pair=key&&views.get(key)

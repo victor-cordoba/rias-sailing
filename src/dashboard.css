@@ -1,4 +1,4 @@
-/* Separate hull and wind instruments. Only the arrows move with the camera. */
+/* Separate hull and wind instruments. Both arrows and the two north marks follow the camera. */
 #instruments{
   --dial:36px;--num:22px;--gap:8px;
   position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;gap:7px;
@@ -6,7 +6,7 @@
 }
 #hud,#air,#playback{
   display:flex;align-items:center;border:1px solid #ffffff45;border-radius:19px;
-  background:linear-gradient(160deg,#123646f5,#051d29ef);box-shadow:var(--rim);
+  background:linear-gradient(160deg,#094657f5,#0d263ef5);box-shadow:var(--rim);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
 }
 #hud,#air{height:58px}
@@ -122,3 +122,45 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 }
 
 #air .flow-from{color:#8ef5c8;font-weight:600}
+
+#air .dial{position:relative}
+.dial-north{position:absolute;inset:-1px;z-index:1;pointer-events:none}
+.dial-north::before{content:"";position:absolute;top:0;left:50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;
+  background:#ff493f;box-shadow:0 0 0 1px #ffeae0,0 1px 4px #03141e}
+.trim-head{height:20px;display:grid;grid-template-columns:1fr 48px 1fr;align-items:center;column-gap:3px}
+.trim-head label{height:auto;letter-spacing:.065em}
+.trim-head output{text-align:right}
+#quick-trim{position:relative;min-height:0;padding:3px 4px;align-self:center;line-height:1.1;border-radius:12px;
+  border:1px solid #9bc6ce8a;background:#092833a8;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  color:#f0fdff;font:650 11px/1 system-ui;touch-action:manipulation;z-index:2}
+#quick-trim::before{content:"";position:absolute;inset:-11px 0 -9px}
+#quick-trim[aria-pressed=true]{background:#8aeccf;border-color:#bff9df;color:#073534}
+#quick-trim:focus-visible{outline:2px solid #ffcf83}
+#quick-trim[hidden]{display:none}
+.trim-head:has([hidden]){grid-template-columns:1fr 1fr}
+@media(max-width:360px),(max-height:440px){
+  .trim-head{grid-template-columns:1fr 44px 1fr;column-gap:1px}
+  .trim-head label{font-size:10px;letter-spacing:0}
+}
+
+/* Same reach on either side of the boat. The native picker fills the
+   entire touch target and remains operable with an external keyboard. */
+#wire-pad{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);pointer-events:auto;
+  display:flex;gap:8px;align-items:center;padding:6px 11px;min-height:47px;
+  background:linear-gradient(150deg,#0e4555f5,#102438f7);border:1px solid #ffffff45;
+  color:#f4f7eb;border-radius:18px;box-shadow:var(--rim);letter-spacing:0;text-transform:none;
+  font-size:13px;font-weight:550;line-height:1.22;white-space:nowrap
+}
+#wire-pad[hidden],body.scenic #wire-pad,body:has(#settings[open],#game-chart.expanded) #wire-pad{display:none}
+#wire-pad svg:first-child{width:28px;color:#98edda}
+#wire-pad svg:last-of-type{width:12px}
+#wire-level{display:block;color:#a8dfdc;font-size:12px;margin-top:2px}
+#wire-pad:focus-within{outline:2px solid #ffcf83;outline-offset:2px}
+#wire-switch{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media(max-width:742px){
+  #wire-pad{left:0;transform:none;bottom:calc(100% + 8px);font-size:12px;gap:5px;padding:6px 9px}
+}
+@media(max-height:430px) and (min-width:530px){
+  #wire-pad{left:50%;transform:translateX(-50%);bottom:0}
+}

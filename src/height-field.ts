@@ -1,3 +1,10 @@
+import {vaoGrid,vaoSurface} from './vao-site.ts'
+import {torallaSurface} from './toralla-site.ts'
+import {samilGrid,samilSurface} from './samil-site.ts'
+import {breakwater,museumSurface} from './alcabre-site.ts'
+import {terminal,apronSurface} from './bouzas-site.ts'
+import {straitSurface} from './simon-site.ts'
+import {guixarHeight} from './guixar.ts'
 import {dikeHeight,bend,marketHeight} from './cangas.ts'
 import {armHeight,promenadeHeight} from './harbour-arms.ts'
 import {apronHeight,domaio} from './domaio.ts'
@@ -17,13 +24,14 @@ async function decode(encoded:string) {
     throw new Error('Tesela VIG1 inválida')
   }
   const land = new Float32Array(count)
-  let y = 0
+  let y = 0,peak=0
   for (let i = 0; i < count; i++) {
     if (i % width === 0) y = 0
     const v = view.getUint8(20+i) | (view.getUint8(20+count+i) << 8)
     y += (v >>> 1) ^ -(v & 1)
     if(y<0||y>2000)throw Error('Cota VIG1 fuera de rango')
     land[i] = y
+    if(y>peak)peak=y
   }
   const surface=land.slice()
   // A skirt closes each coastal triangle below the water. It is never a sounding.
@@ -31,6 +39,11 @@ async function decode(encoded:string) {
     surface[i]=-Math.max(2,land[i-width]||0,land[i+width]||0,
       i%width?land[i-1]:0,(i+1)%width?land[i+1]:0)
   }
+  return grid(x0,z0,step,width,rows,land,surface,peak)
+}
+
+function grid(x0:number,z0:number,step:number,width:number,rows:number,
+  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'mdt'='mdt'){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
   function sample(x:number,z:number){
@@ -40,24 +53,62 @@ async function decode(encoded:string) {
     return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
       : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
   }
-  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample}
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,interpolated:source!=='mdt'}
 }
 
 export type Grid=Awaited<ReturnType<typeof decode>>
 
+// Refine continuous 32 m triangles. Keep their original sampled heights
+// separate from local edits, just like a measured patch.
+function districtGrid(base:Grid,source:'san-simon'|'samil'|'vao',
+  extent:{x0:number,z0:number,east:number,south:number},
+  shape:(x:number,z:number,original:number)=>number){
+  const {x0,z0,east,south}=extent,step=8,width=(east-x0)/step+1,rows=(south-z0)/step+1
+  const land=new Float32Array(width*rows),surface=new Float32Array(width*rows)
+  let peak=0
+  for(let j=0;j<rows;j++)for(let i=0;i<width;i++){
+    const k=j*width+i,x=x0+i*step,z=z0+j*step
+    const original=base.sample(x,z)
+    land[k]=Math.max(0,original)
+    surface[k]=shape(x,z,original)
+    peak=Math.max(peak,land[k],surface[k])
+  }
+  return grid(x0,z0,step,width,rows,land,surface,peak,source)
+}
+
 export async function coastField(encoded:string,detail:string){
   const [base,...patches]=await Promise.all([encoded,...detail.trim().split(/\s+/)].map(decode))
   if(base.step!==32)throw Error('Paso de la ría inválido')
-  const occupied=new Set<string>()
+  if(base.contains(terminal.x,terminal.z)){
+    for(let z=928;z<=1504;z+=base.step)for(let x=-2912;x<=-1888;x+=base.step){
+      if(!base.contains(x,z))continue
+      const k=(z-base.z0)/base.step*base.width+(x-base.x0)/base.step
+      base.surface[k]=apronSurface(x,z,base.surface[k])
+    }
+  }
+  const isles={x0:7936,z0:-7456,east:8384,south:-6816}
+  const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
+  if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
+  if(covers(samilGrid))patches.push(districtGrid(base,'samil',samilGrid,samilSurface))
+  if(covers(vaoGrid))patches.push(districtGrid(base,'vao',vaoGrid,vaoSurface))
+  // Every fine grid is wholly contained in one 4096 m tile. Index
+  // once when validating, including samples on the south/east boundary.
+  const stride=1+Math.floor((base.east-base.x0)/4096)
+  const index=new Array<Grid[]|undefined>(stride*(1+Math.floor((base.south-base.z0)/4096)))
+  let peak=base.peak
   for(const p of patches){
     const col=Math.floor((p.x0-base.x0)/4096),row=Math.floor((p.z0-base.z0)/4096)
     const west=base.x0+4096*col,north=base.z0+4096*row
-    const key=col+','+row
+    const key=col+stride*row
+    const bucket=index[key]??[]
     if(p.step!==8||!base.contains(p.x0,p.z0)||!base.contains(p.east,p.south)||
       p.x0<=west||p.east>=west+4096||p.z0<=north||p.south>=north+4096||
-      [p.x0,p.z0,p.east,p.south].some(n=>n%base.step)||occupied.has(key))
+      [p.x0,p.z0,p.east,p.south].some(n=>n%base.step)||
+      bucket.some(q=>q.east>=p.x0&&q.x0<=p.east&&q.south>=p.z0&&q.z0<=p.south))
       throw Error('Detalle de puerto fuera de su tesela')
-    occupied.add(key)
+    bucket.push(p)
+    index[key]=bucket
+    peak=Math.max(peak,p.peak)
     // Match every signed edge vertex to the coarser triangle. Blend the
     // first two 32 m cells inside. No second surface under the patch.
     for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
@@ -71,21 +122,29 @@ export async function coastField(encoded:string,detail:string){
     // sampled heights, all patch borders and other ports untouched.
     const vigo=p.contains(front.x,front.z)
     const cangas=p.contains(bend.x,bend.z)
-    if(vigo||cangas||p.contains(domaio.x,domaio.z)){
+    const toralla=p.x0===-6528&&p.z0===4256
+    const alcabre=p.contains(breakwater.x,breakwater.z)
+    if(toralla||vigo||cangas||alcabre||p.contains(domaio.x,domaio.z)){
       for(let j=1;j<p.rows-1;j++)for(let i=1;i<p.width-1;i++){
         const k=j*p.width+i
         const x=p.x0+i*p.step,z=p.z0+j*p.step
         const h=p.surface[k]
-        if(cangas)p.surface[k]=marketHeight(x,z,dikeHeight(x,z,h))
-        else if(vigo)p.surface[k]=promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h)))
+        if(toralla)p.surface[k]=torallaSurface(x,z,h)
+        else if(alcabre)p.surface[k]=museumSurface(x,z,h)
+        else if(cangas)p.surface[k]=marketHeight(x,z,dikeHeight(x,z,h))
+        else if(vigo)p.surface[k]=guixarHeight(x,z,promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h))))
         else p.surface[k]=apronHeight(x,z,h)
       }
     }
   }
   function height(x:number,z:number){
     if(!base.contains(x,z))return NaN
-    for(const p of patches)if(p.contains(x,z))return Math.max(0,p.sample(x,z))
+    const bucket=index[Math.floor((x-base.x0)/4096)+stride*Math.floor((z-base.z0)/4096)]
+    if(bucket)for(let i=0;i<bucket.length;i++){
+      const p=bucket[i]
+      if(p.contains(x,z))return Math.max(0,p.sample(x,z))
+    }
     return Math.max(0,base.sample(x,z))
   }
-  return {base,patches,height}
+  return {base,patches,height,peak}
 }

@@ -112,3 +112,25 @@ test('Deriva de impacto, ETA, viento aparente y VMG usan la misma velocidad late
   step(s,c,dt)
   assert.ok(s.x>0&&s.x<=right*dt)
 })
+
+test('Varada persistente hasta desencallar, incluso con viento, escora y timón a fondo',()=>{
+  for(const [boat,arm] of [['j80',2.6],['ilca',1.39],['oceanis',3.14]]){
+    const land=(x,z)=>z< -arm+.01?1:0
+    const s={...start(boat),heading:0,speed:3,heel:8,yaw:2,sway:.4}
+    const hit=resolveContact(s,{...s,z:.04},land,[])
+    assert.equal(hit.reason,'Encallado')
+    assert.ok(s.grounded)
+    const {x,z,heading,heel,damage}=s
+    for(let i=0;i<600;i++){
+      step(s,{...defaults(),wind:22,from:130,tiller:1},dt)
+      assert.equal(resolveContact(s,{x,z,heading},land,[]),undefined)
+    }
+    assert.deepEqual([s.x,s.z,s.heading,s.heel,s.damage,waterSpeed(s)],[x,z,heading,heel,damage,0])
+    assert.ok(s.time>9.99&&s.chop>1)
+    pushOff(s,hit)
+    assert.equal(s.grounded,false)
+    assert.equal(s.z,z)
+    step(s,defaults(),dt)
+    assert.ok(s.z>z)
+  }
+})

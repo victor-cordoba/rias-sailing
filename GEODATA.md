@@ -263,3 +263,107 @@ El barrido de [passage](scripts/geo/passage.mjs) distingue 2 945 contactos fijos
 La textura de [sombreado del relieve](src/relief.ts) usa el campo terrestre a 32 m, sin faldones sumergidos. Sus 1217 × 961 muestras de un canal ocupan 1 169 537 bytes antes de subir a la GPU. Compara alturas a 64, 192 y 480 m y deja neutras las cotas de hasta 5 m. Se proyecta con metros locales para conservar la posición cuando se sustituye el atlas por la ortofoto de detalle. [La arena](src/sand-profile.ts) tiñe los triángulos del terreno. Ninguno de estos efectos modifica la carta ni la profundidad.
 
 El sector de reflexión de medio grado toma la silueta del terreno y edificios y lee color de la ortofoto reducida. Es una aproximación óptica. El modo Cine dibuja una cámara reflejada sobre el plano de marea y la perturba con las normales de agua. Las dimensiones del carguero, su presencia en Guixar, el detalle de las galerías y los recorridos de fauna son ambientación, sin AIS ni seguimiento zoológico.
+
+### Frente marítimo de Vigo · estudio posterior a 0.10.0
+
+[vigo-front.ts](src/vigo-front.ts) emplea la tesela PNOA 5-3 que ya se sirve en el puerto. La esquina noroeste corresponde a (−1536, −2560) m y cada píxel equivale a 4 m. Las 27 alineaciones trazadas a mano parten de tejados, sombras, espacios abiertos y calles identificados en la ortofoto. Los 85 cuerpos, los pisos, los 68 tejados a cuatro aguas, los bajos porticados y la distribución del arbolado son una interpretación visual. Se preserva el paso de A Laxe, desde la cota 13,7 en el eje local −72 m hasta el encuentro con la ladera cerca de 258 m desde el borde de Trasatlánticos. La superficie procede del MDT, la altura de la pasarela es estimada.
+
+[Comprobación](tests/harbours.test.mjs) en 33 × 9 puntos por alineación. Verificar superficie seca, vaciado del conjunto aleatorio anterior, cruce con las demás manzanas y gálibo en planta. No se alteran el atlas, los pantalanes, la máscara navegable ni los 2945 contactos portuarios fijos previos al puente.
+
+### Estación de Cangas y brazo norte
+
+La tesela [PNOA 4-3](public/geodata/4-3.webp) usa x = −5632 + 4u, z = −2560 + 4v. Se conserva la plataforma central de 235 × 29 m. El antiguo espigón de 201 m sobresalía hacia el este de la punta visible. La nueva [huella](src/cangas-marina.ts) tiene centro (−4630, −1957), eje de 141 m y un ensanche de 24 × 24 m. La coincidencia de la franja rectangular con cotas positivas pasa de 5902/8463 a 5476/5943 muestras a intervalos de 0,5 m. No mide un error topográfico ni la longitud real de la obra. Obstáculos fijos actualizados junto con la geometría, 2940 antes de añadir Rande. La cabina de la cabeza, los miradores, las ventanas y las rampas son interpretación escénica.
+
+Ocho pasarelas tienen un apoyo fijo a 3,48 o 2,98 m y un apoyo sobre la cara superior de los pantalanes a 0,61 m más el nivel manual del juego. Los barcos amarrados y sus herrajes también siguen ese nivel. El circuito de los catamaranes se acerca a Trasatlánticos y entra por el norte del morro de Cangas. Se mantiene una trayectoria de reserva si cambia la costa o los obstáculos. El horario, las curvas y las velocidades están simulados. Sin información de sondas o seguridad de la navegación.
+
+### Canal de O Berbés y explanada industrial
+
+[Planta y cuatro vistas](docs/revisiones/berbes/). Se midieron los ejes sobre las teselas PNOA 4-3 y 5-3, con la 5-4 para los talleres interiores. La máscara se conserva. El frente portuario se sitúa en el terreno y los obstáculos en [berbes.ts](src/berbes.ts). Se retira el antiguo rectángulo de 493 × 115 m en el agua, que quedaba separado de la costa. La nueva explanada de astilleros mide 454 × 115 m. Los seis talleres se apoyan detrás de la franja despejada. En el frente pesquero, siete naves con giro aproximado de 21° respecto al eje del muelle y otra cubierta diáfana en el interior. Se desplaza el borde modelado de la lonja 3 m hacia el agua para evitar que los faldones del terreno sobresalgan del muro. Escala, alzados, posición de grúas y relieves de la fachada son estimaciones de juego. Sin sondas ni balizamiento oficial.
+
+### Índice para las consultas en navegación
+
+Cada detalle de 8 m debe quedar dentro de su tesela de 4096 m. El descodificador impide duplicados y guarda la referencia por fila y columna. La interpolación triangular y el tratamiento de las uniones se mantienen. El máximo de las cotas leídas sirve exclusivamente para interrumpir las consultas de terreno en los perfiles de reflexión. Una cota a más distancia ya no puede elevar el perfil si el rayo sobrepasa ese máximo. Las estructuras se evalúan después.
+
+### Campo de regatas frente a Vigo
+
+Coordenadas locales en metros, X al este y Z al sur. Centro de salida (670, −325), A (340, −490), B (410, −240). La línea perpendicular al primer tramo mide 72 m. El perímetro por los centros es de unos 902 m y aumenta al abrirse en los virajes. Boyas y campo temporales de juego, sin correspondencia con marcas reales. Carta, contacto y render usan [las mismas posiciones](src/regatta.ts).
+
+Los perfiles de los foques son una vista ortográfica hacia poniente de las Cíes. Se avanza desde el sur al norte en 107 cortes transversales con muestreo cada 8 m en X y Z. El segundo perfil conserva solo el terreno al este de X = −14 500 m. [La prueba](tests/sail-art.test.mjs) contrasta las alturas antes de exagerar la escala vertical.
+
+## Ensayo de Baiona y Guixar
+
+[Monterreal](src/monterreal.ts) sigue la ortofoto del juego a 16 m por píxel. Centro de referencia del Parador en (746,1751), posición local (−10080,13168), elevación interpolada de 27,5 m. [Puerto](src/baiona.ts), club, amarre de La Pinta, baliza, yates, torreones, vegetación y detalles de muralla son interpretaciones visuales provisionales. La malla general conserva 32 m. Pendientes MDT05, ortofoto de mayor resolución y comprobación con fotos desde el mar. Las franjas de arena de las calas se tiñen en la misma superficie.
+
+En [Guixar](src/guixar.ts) se recorta la superficie firmada de 8 m sobre el frente portuario sin tocar las alturas originales. Centro (1454,−368), longitud 662 m, 32 defensas y 5 grúas. El contacto estrecho usa las secciones del casco o el rectángulo orientado del muelle. Las cadenas de círculos permanecen para la máscara de paso. El [faro da Porta](src/porta.ts) se sitúa aproximadamente en (−15200,3528) con 54 m de terreno, según el recorte de la tesela 1-4.
+
+### Frentes y zócalos en el lote posterior a 0.12.0
+
+Se han consultado de nuevo [la tesela de Vigo](public/geodata/5-3.webp) y [la de Cangas](public/geodata/4-3.webp). La primera vista mira al centro de la quinta alineación de [Vigo](src/vigo-front.ts) y la segunda al frente de la parcela de índice 22 del [paseo](src/cangas.ts). Son referencias de paisaje sobre el mismo marco local en metros, sin nuevos puntos de navegación. La ortofoto orienta el trazado. El número de viviendas, las alturas, los colores y los huecos son recreaciones.
+
+En las manzanas de contexto se [muestrea la huella girada](src/district-footing.ts) con separación de unos 3 m sobre el campo interpolado del juego. Se descartan los emplazamientos con cota mínima insuficiente, tejado muy cerca del terreno cuesta arriba o más de 4,1 m de zócalo expuesto. Los umbrales son decisiones visuales. Ni el MDT ni la máscara de costa cambian. La comprobación numérica y sus límites están [en la revisión](docs/revisiones/fachadas/).
+
+## San Simón y San Antón
+
+El relieve de 32 m daba 1 m en el centro de la unión de las islas. El [área del puente](src/simon-site.ts) se aproxima a partir de la [tesela 7-1](public/geodata/7-1.webp), con la transformación local x = 6656 + 4u, z = −10752 + 4v. Los 4 m por píxel representan el tamaño de remuestreo. Los [puntos de comparación](docs/revisiones/san-simon/) son orientativos.
+
+Se subdividen los triángulos originales en una rejilla de 57 × 81 vértices cada 8 m, interpolada en el rectángulo x de 7936 a 8384 y z de −7456 a −6816. Se conserva la muestra original y solo se rebaja la superficie firmada alrededor de la unión. El recorte se identifica como interpolado para distinguirlo de los del MDT05. El faldón sumergido únicamente cierra el relieve. Sin sondas ni gálibo acreditados, el puente sigue bloqueado, incluidas las tres aberturas. El desembarco y el puente comparten una planta cada uno con la carta y el motor de contactos.
+
+## Bouzas · Terminal de vehículos
+
+En [el mosaico base](public/geodata/ria.webp), con el origen de pantalla en la esquina noroeste, x = 16u − 22016 y z = 16v − 14848. Las 53 columnas u de 1200 a 1252 cortan el límite exterior del relleno de la terminal. El primer píxel con rojo ≥ 125 entre las filas 985 y 1024 produce por mínimos cuadrados v ≈ 1004,34 − 0,4373(u − 1226). El primer valor positivo del relieve en esas columnas, muestreado cada metro, da v ≈ 1003,29 − 0,4323(u − 1226). El [eje elegido](src/bouzas-site.ts) sigue la segunda línea para que el saliente sea continuo con la costa del juego.
+
+Se limita la envolvente de la malla al pie del muro. Cambian 19 valores de la superficie firmada de 32 m en memoria. Se conserva el vector original de cotas. La planta de la explanada, las 47 defensas y el casco son compartidos por la carta y el contacto. Los extremos del muelle, altura, rampas, pilas de iluminación, coches y ocupación del atraque son aproximaciones. La [comparación](docs/revisiones/bouzas/) documenta el encuadre y la referencia aérea.
+
+## Alcabre y el borde norte de Samil
+
+Origen en los dos GeoTIFF y los JPEG con JGW del lote de Work, con las mismas licencias y atribuciones indicadas arriba. El MDT05 se muestrea por interpolación bilineal a intervalos de 8 m entre (−4544, 1728) y (−3040, 2848). La [malla](src/alcabre.b64) contiene 189 × 141 cotas enteras. El borde se funde con la malla de 32 m. Solo se recortan los triángulos de contacto y dibujo cubiertos por el espigón en [alcabre-site.ts](src/alcabre-site.ts). Las 49 cotas interiores afectadas siguen intactas en el original. Las piedras de adorno se apoyan en la pendiente. La profundidad y el calado real se desconocen.
+
+[4-4.jpg](public/geodata/4-4.jpg) ocupa 199 010 bytes. Cubre 4096 × 4096 m desde (−5632, 1536) con 1024 × 1024 píxeles. Se proyecta la cuadrícula local a ETRS89 / UTM 29N sobre GRS80, tomando el centro de cada píxel JGW. El origen del juego está en E 522440,14 N 4676903,65 m, distinto del origen de los GLB. El JPEG de 4 m da paso al de 10 m entre N 4674170 y 4674010 m. Al sur, el remuestreo no aumenta la resolución de origen. Los píxeles de mar se neutralizan. Como en otras teselas, se pide la imagen al aproximarse a su centro y se conserva el atlas si falla.
+
+El [generador](scripts/geo/alcabre.mjs) comprueba cada una de las seis huellas de origen antes de interpretar su archivo. El lector TIFF se limita a esas dos versiones exactas. El clasificador de color usa la propia tesela y produce [un mapa de candidatos](src/alcabre-cover.ts) cada 16 m. Las manchas oscuras de vegetación y los tonos teja permiten recrear la distribución de copas y viviendas. Ni las especies ni los edificios individuales están verificados.
+
+Después de la extracción con `import_work.py`, usar Node 24 y un directorio temporal. `ORIGEN` señala a la subcarpeta `Ria-de-Vigo` que contiene el manifiesto. El códec queda fuera del repositorio, del navegador y de la compilación ordinaria.
+
+```sh
+TRABAJO=$(mktemp -d)
+npm install --prefix "$TRABAJO/codec" --ignore-scripts --no-audit --no-fund jpeg-js@0.4.4
+node scripts/geo/alcabre.mjs "$ORIGEN" "$TRABAJO/salida" "$TRABAJO/codec/node_modules/jpeg-js"
+cmp "$TRABAJO/salida/4-4.jpg" public/geodata/4-4.jpg
+cmp "$TRABAJO/salida/alcabre-cover.ts" src/alcabre-cover.ts
+node --experimental-strip-types --test tests/alcabre.test.mjs
+```
+
+Comparar las huellas **sin comprimir** que imprime el generador para la malla y **del archivo** para el JPEG con las de la prueba. Las cabeceras y el flujo comprimido pueden variar con zlib. El código de muestreo, la decodificación y la codificación se ejercitaron en V8 con adaptadores. Queda repetir la secuencia con Python y Node 24.
+
+## Praia de Samil
+
+[Contorno](src/samil-site.ts) trazado sobre el JPEG de la ría a 10 m con JGW del paquete de Work. Son 23 puntos cada 64 m desde z = 3056 hasta z = 4464. Entre z = 3216 y 4336 se reconstruye la pendiente de la arena sobre el relieve de 32 m. La cuadrícula local de 93 × 193, con paso de 8 m, interpola ese relieve. Conserva las muestras sin la edición local en `land` y empata los extremos con los triángulos exteriores. En la misma tesela se carga la malla de Alcabre, sin solape. [Ortofoto con retícula de 100 m](docs/revisiones/samil/posicion.png). La resolución de la imagen, la marea y la identificación de la arena clara limitan la precisión.
+
+En cada cambio del selector se recalculan 281 cortes de la malla por bisección. El incremento de +1,2 m provoca un avance horizontal hacia el este de 17,2 a 29,8 m en el juego. El último tramo de ola se suaviza alrededor de esa franja para que no asomen parches de arena durante el paso de una cresta. La pendiente, la línea húmeda, el abrigo y el color del agua no son observaciones ni batimetría.
+
+### Banco de arena del ejercicio
+
+[Modelo local](src/samil-bank.ts) para z entre 3216 y 4336. Se extiende la pendiente ficticia anchura/altura de la playa hacia el oeste, con transición de 72 m en los extremos. El primer toque se calcula con los extremos de quilla u orza del barco adrizado. La carta dibuja el límite para una punta sin eslora. Al elegir una salida se exige margen de giro. La máscara de costa y de orilla inundada sigue cerrando la navegación. No se han incorporado sondas, niveles referidos al cero hidrográfico ni datos de corrientes.
+
+## Illa de Toralla
+
+Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando de [Alcabre](#alcabre-y-el-borde-norte-de-samil) también genera [toralla.b64](src/toralla.b64) y [3-4.jpg](public/geodata/3-4.jpg). La longitud de las franjas TIFF se lee como SHORT y su posición como LONG en estos ficheros. Conservar la comprobación de huellas previa a la lectura. La prueba de regeneración en memoria dio las mismas huellas de malla sin comprimir y foto de Alcabre.
+
+- El recorte local de (−6528, 4256) a (−5664, 5504) contiene 109 × 157 nodos cada 8 m. Se interpola el MDT25 y se empalma el perímetro con la malla de 32 m. La punta rocosa norte se une con [una corrección escénica](src/toralla-site.ts). La interpolación mantiene las limitaciones del original de 25 m.
+- La tesela 3-4 comienza en (−9728, 1536). Ocupa 9587 bytes con 512 × 512 píxeles y 8 m por píxel interpolados desde la ortofoto de 10 m. Se neutralizan los píxeles sobre el agua. La imagen se carga al acercarse. Se conserva el atlas en caso de error.
+- [Contraste de planta](docs/revisiones/toralla/). El eje estimado en 19 cortes de la franja clara de la ortofoto se sitúa en (−5805,4, 4984), con pendiente Δx/Δz de 0,90158. Se han recreado 408 m de tablero, con accesos de 24 y 66 m. El tablero y los dos accesos forman un rectángulo cerrado de 498 × 9,1 m. Las alturas, el número de vanos y los apoyos son ilustrativos. No se ha medido un gálibo ni una profundidad.
+
+Para reproducir tras el generador, comparar `cmp "$TRABAJO/salida/3-4.jpg" public/geodata/3-4.jpg` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
+
+## Praia do Vao en Coruxo
+
+El [perfil](src/vao-site.ts) usa 18 cortes de la franja clara del JPEG de 10 m del lote de Work, en dirección norte a sur y separados 32 m. Se contrastó la altura con los triángulos de 32 m y se interpolaron 101 × 97 vértices cada 8 m en el rectángulo local de (−5600, 4640) a (−4800, 5408). Se conservaron los valores originales y los cuatro bordes. La superficie local de dibujo y colisión modifica 1910 cotas. El relieve y el remate de las dunas son una recreación. No se conocen la altura del mar durante el vuelo ni las sondas.
+
+El perfil dinámico va de x = −5536 a −5120. Al subir el nivel del juego de 0 a 1,2 m la línea de agua avanza hacia el sur entre 21,8 y 33,8 m en las muestras de un metro. La carta usa el calado de la quilla u orza y la misma pendiente simulada que el barco. La sonda de contacto sí considera la longitud de la quilla. Se conserva el cierre por tierra aunque la marea inunde la costa. [Cortes sobre ortofoto](docs/revisiones/vao/). Se reutiliza el JPEG 4-4 del juego sin nuevas peticiones.
+
+### A Fontaíña y la parte baja de Coruxo
+
+- El mismo [proceso de Alcabre](scripts/geo/alcabre.mjs) usa la pareja `ria.jpg` y `ria.jgw` de 10 m y el MDT25 del paquete Work. El fichero adicional `public/geodata/4-5.jpg` tiene 512 × 512 píxeles a paso de 8 m, 76.377 bytes y SHA-256 `da95228d06ea2978522521b40117ff153bf617fa9b6e0824662961acf284d4ca`. Va inmediatamente al sur de 4-4. Remuestrear no añade precisión. Las fotos y la máscara se sirven desde el propio juego.
+- Copiar también `coruxo-index.ts` del directorio de salida a `src/`. Su SHA-256 es `6b5766c90ddb900f2a9404c24594b1ef31a141db5f8ff269f284290e92daa3fe`. Conserva indicios de tejados y copas cada 16 m y una escala de 16 tonos para variar el color del mar según la imagen original. Los píxeles claros no establecen que exista una roca ni dan una profundidad.
+- El recorte de O Vao sobre la malla base se extiende hasta X −4448 y Z 4352. Conserva los valores del modelo y modifica la superficie del juego en 3.841 de 19.285 vértices. Son 40 puntos de control cada 16 m, dos cabos y un arenal. El centro elegido para el encuadre queda a unos 38 m del centro meteorológico de Fontaíña (2071, referencia secundaria [de MeteoGalicia](https://github.com/SDochkin/galicia-praias/blob/d120934a2b5c79fa1fa32b07c6aee3fcf5f48305/catalog.json)). Los límites de la arena, la orilla sureste de Toralla y las pendientes son aproximaciones.
+- [Ortofoto con la costa dibujada](docs/revisiones/coruxo/ortofoto.png). PNOA cedido por © Instituto Geográfico Nacional de España y Xunta de Galicia, CC BY 4.0. Reproyección local, recorte, trazado y cambios de color para el simulador. Sin uso náutico.

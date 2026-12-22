@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {boardRise} from './samil-bank.ts'
 import {cord} from './ropework.ts'
 import {dinghyFrame} from './sections.ts'
 import {batch} from './deck.ts'
@@ -9,7 +10,7 @@ type Point = [number,number,number]
 // illustrative, not measured class lines. Bow at -Z, bare hull 4.23 x 1.37.
 function shell(){
   const pos:number[]=[],rgb:number[]=[],faces:number[]=[]
-  const color=new T.Color()
+  const color=new T.Color(),grip:number[]=[]
   const gel=0xf6f4e9,spray=0xdce8e7,teal=0x087b87,deep=0x144156
   const nonslip=0xa7c3c3,inside=0xd3e0db,foot=0x87a7aa
   const end=2.115
@@ -50,6 +51,7 @@ function shell(){
   function vertex(p:Point,s:number,tint:number){
     pos.push(s*p[0],p[1],p[2])
     color.setHex(tint)
+    grip.push(tint===nonslip||tint===foot?1:0)
     rgb.push(color.r,color.g,color.b)
     return pos.length/3-1
   }
@@ -88,6 +90,7 @@ function shell(){
   const shape=new T.BufferGeometry()
   shape.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   shape.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  shape.setAttribute('deckGrip',new T.Float32BufferAttribute(grip,1))
   shape.setIndex(faces)
   shape.computeVertexNormals()
   return new T.Mesh(shape,new T.MeshStandardMaterial({vertexColors:true,roughness:.36}))
@@ -224,13 +227,55 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     aluminium.disc(0,y-.014,2.15,.021,.028,steel)
   }
   helm.disc(0,-.235,0,.009,.232,steel)
-  helm.loft(foil([[-.062,.055,.155,.014],[-.285,.043,.222,.016],
-    [-.657,.106,.185,.015],[-.732,.148,.124,.01],[-.747,.195,.002,.001]]),white)
-  for(const s of [-1,1]){
-    helm.rod([.024*s,-.012,0],[.024*s,-.121,.104],.021,black)
-    helm.rod([.024*s,-.199,0],[.024*s,-.121,.104],.018,grey)
+  const rudder=new T.Group()
+  rudder.name='Pala abatible'
+  rudder.position.set(0,-.121,.104)
+  tiller.add(rudder)
+  const foilParts=batch(rudder,.15,.36)
+  const rows=foil([[-.062,.055,.155,.014],[-.285,.043,.222,.016],
+    [-.657,.106,.185,.015],[-.732,.148,.124,.01],[-.747,.195,.002,.001]])
+  for(const row of rows)for(const point of row){
+    point[1]-=rudder.position.y
+    point[2]-=rudder.position.z
   }
-  helm.rod([-.052,-.121,.104],[.052,-.121,.104],.013,steel)
+  foilParts.loft(rows,white)
+  const eye=new T.Vector3(-.035,-.144,-.036)
+  foilParts.rod([-.034,-.144,-.036],[.022,-.144,-.036],.0081,steel)
+  foilParts.rod([-.021,-.144,-.036],[-.016,-.144,-.036],.013,grey)
+  foilParts.finish()
+  // Twin anodised cheeks wrap the bolt. Leave room between them for
+  // the head of the moving foil and run the downhaul on the port side.
+  for(const s of [-1,1]){
+    const cheek=(y:number,front:number,back:number):Point[]=>{
+      const l=.026*s-.004,r=.026*s+.004
+      return [[r,y,front],[l,y,front],[l,y,back],[r,y,back]]
+    }
+    helm.loft([cheek(.014,-.024,.013),cheek(.006,-.029,.05),
+      cheek(-.035,-.028,.069),cheek(-.084,-.023,.132),
+      cheek(-.127,-.017,.142),cheek(-.161,-.014,.116),
+      cheek(-.216,-.013,.026),cheek(-.22,-.009,.007)],0x333f42)
+    for(const y of [-.019,-.189]){
+      helm.rod([.029*s,y,.009],[.034*s,y,.009],.009,steel)
+      helm.rod([.034*s,y,.009],[.035*s,y,.009],.0034,black)
+    }
+    helm.rod([.029*s,-.121,.104],[.035*s,-.121,.104],.025,grey)
+    helm.rod([.035*s,-.121,.104],[.039*s,-.121,.104],.022,steel)
+    helm.rod([.039*s,-.121,.104],[.045*s,-.121,.104],.014,grey)
+    helm.rod([.045*s,-.121,.104],[.047*s,-.121,.104],.008,black)
+  }
+  helm.rod([-.039,-.121,.104],[.039,-.121,.104],.009,steel)
+  const guide=new T.Vector3(-.044,-.161,.009)
+  const leader=new T.Vector3(-.043,.014,.037)
+  const cleat=new T.Vector3(-.026,.008,-.344)
+  helm.rod([-.055,-.161,.009],[-.028,-.161,.009],.013,grey)
+  helm.rod([-.056,-.161,.009],[-.055,-.161,.009],.008,steel)
+  helm.rod([-.055,.002,.037],[-.024,.002,.037],.012,black)
+  helm.rod([-.055,.002,.037],[-.052,.002,.037],.016,grey)
+  helm.rod([-.056,.002,.037],[-.055,.002,.037],.005,steel)
+  helm.box(-.022,.013,-.354,.021,.016,.074,black)
+  for(const dz of [-.372,-.334])helm.rod([-.016,.019,dz],[-.016,.023,dz],.0037,steel)
+  helm.rod([-.026,.009,-.383],[-.022,.019,-.57],.0032,red)
+  helm.rod([-.024,.018,-.567],[-.021,.02,-.581],.0052,red)
   helm.rod([0,.009,.04],[0,.057,-.985],.016,black)
   helm.rod([0,.055,-.932],[0,.059,-.99],.0185,grey)
   helm.disc(0,.06,-.96,.011,.037,black)
@@ -259,8 +304,8 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   boat.add(car)
   const segments=6
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.0055,.0055,1,7,1,true),
-    cord(0xffffff,2),6*segments)
-  for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i<2*segments||i>=5*segments?black:sheet))
+    cord(0xffffff,2),9*segments)
+  for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i>=6*segments?red:i<2*segments||i>=5*segments?black:sheet))
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
   boat.add(rope)
@@ -274,16 +319,28 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
       q.y-=4*t*(1-t)*sag
       pose.position.lerpVectors(p,q,.5)
       dir.subVectors(q,p)
-      pose.scale.set(1,dir.length()+.001,1)
+      const radius=id<6?1:.57
+      pose.scale.set(radius,dir.length()+.001,radius)
       pose.quaternion.setFromUnitVectors(up,dir.normalize())
       pose.updateMatrix()
       rope.setMatrixAt(id*segments+j-1,pose.matrix)
       p.copy(q)
     }
   }
-  return (helm:number,load:number,down=1)=>{
+  return (helm:number,load:number,down=1,lift=0)=>{
     // Retain some blade below the hull even at the upper stop to clear the boom.
-    board.position.y=.44*(1-T.MathUtils.clamp(down,0,1))
+    board.position.y=boardRise(down)
+    rudder.rotation.x=-lift
+    start.copy(eye).applyQuaternion(rudder.quaternion).add(rudder.position)
+      .applyQuaternion(tiller.quaternion).add(tiller.position)
+    end.copy(guide).applyQuaternion(tiller.quaternion).add(tiller.position)
+    span(6,.002)
+    start.copy(end)
+    end.copy(leader).applyQuaternion(tiller.quaternion).add(tiller.position)
+    span(7,0)
+    start.copy(end)
+    end.copy(cleat).applyQuaternion(tiller.quaternion).add(tiller.position)
+    span(8,.001)
     start.set(0,.304,mast)
     end.set(0,.367+board.position.y,-.491)
     span(5,0)

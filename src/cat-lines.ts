@@ -1,0 +1,32 @@
+import {fleet} from './fleet.ts'
+
+// Sport catamaran. Metres with Z aft, reference plane at rest with two
+// sailors. Only the principal dimensions and beam stations are references.
+// Rocker, asymmetric sections, scantlings and foil shape are original.
+export const patin=1,rail=1.115,bow=-fleet.cat16.length/2
+export const frontBeam=bow+2.07,aftBeam=bow+4.145,meshY=.51
+export const rudderZ=2.664
+export const front=frontBeam+.041,back=aftBeam-.171
+export const arch=(x:number)=>.10*Math.max(0,1-(x/.925)**2)
+export const frontY=(x:number)=>meshY+arch(x)
+export function fabric(x:number,z:number){
+  const v=Math.min(1,Math.max(0,(z-front)/(back-front)))
+  return meshY+arch(x)*(1-v)**3-.041*Math.sin(Math.PI*v)*(1-(x/1.11)**2)
+}
+export function catFrame(z:number){
+  const r=Math.max(0,z-bow)
+  const fore=Math.max(0,1-r/2.34),aft=Math.max(0,(r-2.34)/2.71)
+  const w=.205-.201*fore**2.73-.053*aft**2.08
+  // Loaded waterline is 35 mm above the profile datum.
+  const bottom=.373-.665*Math.sqrt(1-Math.exp(-1.96*r))+.315*(r/5.05)**2.07
+  const edge=.269+.14*fore**2.27+.072*aft**1.7
+  return {w,bottom,edge}
+}
+
+// Fraction of half-beam from inboard (-1) to outboard (+1). The keel
+// runs outboard of the crown. The outside face is the steeper one.
+export function catSkin(frame:ReturnType<typeof catFrame>,f:number){
+  const {bottom,edge}=frame
+  const u=Math.min(1,Math.abs(f-.37)/(f<.37?1.37:.63))
+  return bottom+(edge-bottom)*(1-Math.sqrt(1-u**(f<.37?1.48:2.32)))
+}

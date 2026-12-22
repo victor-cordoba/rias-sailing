@@ -1,8 +1,8 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="./capitan.svg"><link rel="preload" as="font" type="font/ttf" crossorigin href="./fonts/Outfit.ttf"><title>O Capitán do Carallo - Conquista las Rías Baixas</title>
-<meta name="theme-color" content="#0c2c2d"></head><body>
+<meta name="theme-color" content="#0d263e"></head><body>
 <div id="splash">
-  <img src="./capitan.svg" width="136" height="136" alt="">
-  <h1>O Capitán <span>do Carallo</span></h1>
+  <img class="emblem" src="./capitan.svg" width="136" height="136" alt="" fetchpriority="high">
+  <h1><img src="./rotulo.svg" width="480" height="192" alt="O Capitán do Carallo" fetchpriority="high"></h1>
   <p>Conquista las Rías Baixas</p>
   <img class="signal" src="./vigo.svg" width="300" height="52" alt="" aria-hidden="true">
   <div id="status" role="status"><span>Descargando fardos…</span></div>
@@ -28,12 +28,14 @@
   <div id="air">
     <div id="wind-indicator" class="flow">
       <div class="dial" aria-hidden="true">
+        <span class="dial-north"></span>
         <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V8H-1.5V-2L-6 0Z"/><circle cy="10" r="3.5" fill="#6effbd"/></svg>
       </div>
       <div><strong>Viento real</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-from"></span></div>
     </div>
     <div id="apparent-indicator" class="flow">
       <div class="dial" aria-hidden="true">
+        <span class="dial-north"></span>
         <svg viewBox="-16 -16 32 32"><path fill="currentColor" d="M0-14 6 0 1.5-2V8H-1.5V-2L-6 0Z"/><circle cy="10" r="3.5" fill="#6effbd"/></svg>
       </div>
       <div><strong>Aparente</strong><div class="value"><b class="digits"></b>kn</div><span class="flow-from"></span></div>
@@ -66,9 +68,10 @@
     <label for="place">Zona de salida</label>
     <select id="place" aria-describedby="port-hint"></select>
   </div>
+  <button id="choose-place" type="button">Elegir salida en carta</button>
   <p id="port-hint">Cambiar de zona inicia una nueva salida.</p>
   <div class="itineraries">
-    <button id="tours" type="button" aria-controls="routes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h9a2.75 2.75 0 1 0 0-5.5H8A2.75 2.75 0 1 1 8 6h8.5"/></svg>Paseos guiados<span id="tour-hint">6 rutas</span></button>
+    <button id="tours" type="button" aria-controls="routes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h9a2.75 2.75 0 1 0 0-5.5H8A2.75 2.75 0 1 1 8 6h8.5"/></svg>Paseos guiados<span id="tour-hint">8 rutas</span></button>
 <div id="routes" hidden>
 <button id="passage" type="button">San Simón → Cíes</button>
 <button id="inlet" type="button">Vigo → Rande → San Simón</button>
@@ -76,7 +79,9 @@
 <button id="atlantic" type="button">Rodas → Faro de Cíes</button>
 <button id="homeward" type="button">Faro → Rodas</button>
 <button id="to-vigo" type="button">Rodas → Vigo</button>
-<p>Piloto con J/80. Toca la caña para gobernar. En Cangas, pulsa Seguir para volver.</p>
+<button id="vigo-baiona" type="button">Vigo ⇄ Baiona</button>
+<button id="rodas-baiona" type="button">Rodas ⇄ Baiona</button>
+<p>J/80 con piloto automático. Toca la caña para gobernar. En Cangas o Baiona, pulsa ▶ arriba para volver. La distancia restante se indica en millas náuticas (mn).</p>
 </div>
   </div>
   <div id="free-sail">
@@ -84,7 +89,35 @@
   <label for="boat">Embarcación</label>
   <select id="boat" aria-describedby="boat-info"></select>
   <p id="boat-info" role="status"></p>
-  <p id="condition" hidden></p>
+  <div id="condition" class="hull-health">
+    <span>Casco <strong id="hull-percent">100 %</strong></span><span id="hull-loss">Sin daños</span>
+    <meter id="hull-integrity" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
+    <small id="repair-tip" hidden>Reinicia la salida para reparar todos los barcos.</small>
+  </div>
+  <label for="crew">Tripulante</label>
+  <div class="crew-pick">
+    <select id="crew">
+      <option value="nemo">Capitán Nemo</option>
+      <option value="gabi">Gaby</option>
+      <option value="infiesta">Infiesta</option>
+      <option value="gaspar">Gaspar</option>
+    </select>
+    <button id="crew-view" type="button" aria-pressed="false" aria-label="Ver al tripulante de cerca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M6.8 17a5.8 4.3 0 0 1 10.4 0"/><circle cx="12" cy="9" r="3"/></svg>Ver
+    </button>
+  </div>
+  <div id="trapeze" hidden>
+    <label for="harness">Trapecio</label>
+    <select id="harness" aria-describedby="cat-tip">
+      <option value="auto">Automático</option>
+      <option value="deck">Los dos a bordo</option>
+      <option value="one">Solo el proel fuera</option>
+      <option value="both">Doble trapecio</option>
+    </select>
+    <p id="cat-tip">Saca peso a barlovento para bajar el patín. Si sigue subiendo, amolla la mayor.</p>
+    <button type="button" id="try-cat">Probar al través · 20 kn</button>
+    <small>Viento por estribor, mayor automática y doble trapecio. Conservas tu posición.</small>
+  </div>
   <div id="foil" hidden>
     <label for="board">Orza <output id="travel"></output></label>
     <input id="board" type="range" value="100" min="0" max="100" step="5" aria-describedby="board-tip">
@@ -93,24 +126,32 @@
     <p id="board-tip">Al través, sube la orza y observa cómo abates a sotavento. En el tope superior aún queda pala en el agua.</p>
   </div>
 </div>
-    <label for="assist">Trimado en navegación libre</label>
+    <label for="assist">Trimado en navegación libre y regata</label>
 <select id="assist"><option value="manual">Manual</option><option value="auto">Mayor automática</option></select>
 <p id="coach"></p>
   </div>
 </div>
 <div id="weather-panel" hidden>
-  <label for="wind">Intensidad del viento <output id="kw"></output></label>
+  <p id="race-wind" hidden>Regata · Los cuatro J/80 reciben las mismas rachas y roles</p>
+    <label for="wind">Intensidad del viento <output id="kw"></output></label>
   <input type="range" id="wind" min="0" max="25" value="12">
   <label for="wind-from">Viento del <output id="df"></output></label>
   <input type="range" id="wind-from" min="0" max="359" value="15">
   <p id="wind-report"></p>
-  <p>Los grados indican de dónde viene el viento, desde el norte en sentido horario. El punto verde marca su origen. La flecha sigue el aire al girar la cámara.</p>
   <p id="awa"></p>
-  <button type="button" id="audio" aria-pressed="false">Activar sonido de la ría</button>
-  <div id="sound-panel" hidden>
-    <label for="volume">Mar, viento y gaviotas <output id="sound-level">60 %</output></label>
-    <input id="volume" type="range" value="60" min="0" max="100" step="5">
-    <p>El sonido se detiene en pausa.</p>
+  <div class="sound-controls">
+    <button type="button" id="audio" aria-pressed="false" aria-label="Activar sonido" aria-describedby="sound-state"></button>
+    <div class="sound-body">
+      <div class="sound-head"><strong>Sonido</strong>
+        <button type="button" id="sound-test" hidden>Probar</button>
+      </div>
+      <span id="sound-state" role="status">Mar, viento y gaviotas</span>
+      <div id="sound-panel" hidden>
+        <label for="volume">Volumen <output id="sound-level">60 %</output></label>
+        <input id="volume" type="range" value="60" min="0" max="100" step="5">
+        <div id="sound-signal" aria-hidden="true"></div>
+      </div>
+    </div>
   </div>
   <label for="tide">Marea manual · simulada</label>
 <select id="tide">
@@ -177,22 +218,49 @@
 </button>
 </header>
 <nav id="school" aria-label="Modos y escuela" hidden>
-<button id="ria" aria-pressed="true">Ría · Navegación libre</button>
-<button id="buoy" aria-pressed="false">A la boya</button>
-<button id="tack" aria-pressed="false">Cambia de amura</button>
-<button id="reset">↻ Reiniciar salida</button>
+<button id="ria" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3v13H3L13 3ZM16 7v9h5L16 7ZM3 19l3 2h12l3-2H3Z"/></svg>Ría · Navegación libre</button>
+<button id="buoy" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M5 16l2-4h10l2 4H5ZM10 12l1-6h2l1 6M12 2v1M6 5l1 1M18 5l-1 1"/></svg>A la boya</button>
+<button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg>Practicar virada</button>
+<button id="drill" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t4 0t3 0M3 13l13 3 3-3-13-3-3 3ZM14 12l2-7M6 5a2 2 0 1 0 0 .01"/></svg>Practicar vuelco<span>ILCA</span></button>
+<button id="regatta" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4q4-2 7 0t8 0v10q-4 2-8 0t-7 0M5 9q4-2 7 0t8 0M12 4v10"/></svg>Regata<span aria-hidden="true">4 J/80</span></button>
+<button id="play-express" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h12l7-6h-6l-5 2H3l1 4ZM6 20h7M1 8h6M5 5h6M14 11l-4-3H9"/></svg>Fariña Express<span aria-hidden="true">Arcade</span></button>
+<p id="express-error" role="alert" hidden>No se pudo abrir el modo arcade. Vuelve a intentarlo.</p>
+<button id="reset"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg>Reiniciar salida</button>
 </nav>
 <div id="lesson" hidden><div class="modes">
 <button id="take" hidden>Tomar la caña</button>
 </div>
+<div id="race-status" hidden><b id="race-rank"></b><time id="race-time"></time>
+  <svg id="race-needle" width="24" height="24" viewBox="-12 -12 24 24" fill="currentColor" aria-hidden="true"><path d="M0-11 8 9 0 5-8 9Z"/></svg>
+</div>
 <div id="goal"></div><span role="status" id="result"></span>
+<div id="hull-status" class="hull-health" hidden>
+  <span><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 7h18l-4 6H5zM5 7l2-4h6l2 4"/><path d="M10 1v2"/></svg>Casco</span><strong id="hull-left"></strong>
+  <meter id="hull-meter" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
+</div>
+<button type="button" id="race-restart" hidden>Reiniciar regata</button>
+<progress id="tour-progress" aria-label="Progreso del paseo completo" hidden></progress>
 <button id="recover" type="button" hidden aria-describedby="goal result"></button></div>
+<aside id="rescue" hidden>
+  <div role="status"><strong id="rescue-title"></strong><div id="rescue-tip"></div></div>
+  <button id="rescue-action" type="button" aria-describedby="rescue-note"></button>
+  <small id="rescue-note">Mantén pulsado o toca varias veces</small>
+</aside>
 <footer>
   <div id="playback" role="group" aria-label="Tiempo del paseo" hidden>
     <div><span id="clock-label">Tiempo a bordo</span><time id="clock">00:00:00</time></div>
     <button id="slower" aria-label="Ralentizar el paseo">−</button>
     <button id="rate" aria-label="Acelerar el paseo">×32</button>
   </div>
+  <label id="wire-pad" hidden>
+    <svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">
+      <path d="m3 24 11-3 2 2H5ZM19 20l10-3 1 2-10 3ZM12 20 8 3 18 15M19 19l-1-4 6-5 4-1M24 10l-6-1"/>
+      <circle cx="28" cy="6" r="2" fill="currentColor" stroke="none"/>
+    </svg>
+    <span><strong id="wire-mode">Trapecio · Auto</strong><span id="wire-level"></span></span>
+    <svg viewBox="0 0 14 9" aria-hidden="true"><path d="m2 2 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <select id="wire-switch" aria-label="Cambiar trapecio"></select>
+  </label>
   <section class="helm">
     <label for="tiller"><span id="helm-name">Caña</span> <output id="t"></output></label>
     <div id="arc" aria-hidden="true">
@@ -228,7 +296,11 @@
     <input aria-label="Caña" id="tiller" type="range" min="-100" max="100" value="0">
   </section>
   <section class="mainsheet">
-    <label for="sheet">Mayor <output id="m"></output></label>
+    <div class="trim-head">
+      <label for="sheet">Mayor</label>
+      <button type="button" id="quick-trim" aria-label="Mayor automática" aria-pressed="false">Auto</button>
+      <output for="sheet" id="m"></output>
+    </div>
     <div id="rope" aria-hidden="true">
       <div class="line port"></div><div class="line starboard"></div>
       <div class="block"></div>

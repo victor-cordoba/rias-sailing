@@ -61,16 +61,22 @@ function display(root:HTMLElement,decimal=true){
 
 function flow(root:HTMLElement,angleInView:(from:number)=>number){
   const needle=root.querySelector<SVGSVGElement>('.dial svg')!
+  const north=root.querySelector<HTMLElement>('.dial-north')!
   const label=root.querySelector('.flow-from')!
   const number=display(root)
   return ({from,knots}:{from:number,knots:number})=>{
     const calm=knots<.05
-    const direction=calm?'Calma':'Del '+bearingLabel(from)
+    const direction=calm?'Calma':bearingLabel(from)
+    // The camera transform accepts meteorological FROM angles and
+    // turns them into a flow arrow. 180° therefore points true north.
+    const pole='rotate('+angleInView(180).toFixed(2)+'deg)'
+    if(north.style.transform!==pole)north.style.transform=pole
     const turn='rotate('+angleInView(from).toFixed(2)+'deg)'
     if(needle.style.transform!==turn)needle.style.transform=turn
     if(label.textContent!==direction){
       needle.style.opacity=calm?'0':'1'
       label.textContent=direction
+      label.setAttribute('aria-label',calm?direction:'Procedencia '+direction)
     }
     number(knots.toFixed(1))
   }

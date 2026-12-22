@@ -1,0 +1,43 @@
+import * as T from 'three/webgpu'
+
+type Wave=(x:number,z:number,time:number,chop:number,size:number)=>number
+
+// One water surface for the displayed triangles and the objects floating
+// on them. Update in world metres and read back in camera-relative metres.
+export function waterGrid(){
+  const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
+  const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000
+  for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
+  // The stretched grid is monotonic in X and Z. Interpolate the exact
+  // PlaneGeometry triangle beneath a floating object, including distant cells.
+  const segments=water.parameters.widthSegments, stride=segments+1
+  const spacing=Float32Array.from({length:stride},(_,i)=>
+    Math.max(i?pos.getX(i)-pos.getX(i-1):0,i<segments?pos.getX(i+1)-pos.getX(i):0))
+  const footprint=Float32Array.from({length:pos.count},(_,i)=>
+    Math.max(spacing[i%stride],spacing[Math.floor(i/stride)]))
+  function cell(value:number,axis:'x'|'z'){
+    let lo=0,hi=segments
+    while(hi-lo>1){
+      const mid=(lo+hi)>>1
+      const coord=axis==='x'?pos.getX(mid):pos.getZ(mid*stride)
+      if(coord<=value)lo=mid
+      else hi=mid
+    }
+    return lo
+  }
+  function surfaceY(x:number,z:number){
+    const a=cell(z,'z')*stride+cell(x,'x'), b=a+stride, d=a+1, c=b+1
+    const u=(x-pos.getX(a))/(pos.getX(d)-pos.getX(a))
+    const v=(z-pos.getZ(a))/(pos.getZ(b)-pos.getZ(a))
+    if(u<0 || u>1 || v<0 || v>1)return undefined
+    return u+v<=1
+      ? (1-u-v)*pos.getY(a)+u*pos.getY(d)+v*pos.getY(b)
+      : (u+v-1)*pos.getY(c)+(1-u)*pos.getY(b)+(1-v)*pos.getY(d)
+  }
+  function update(wave:Wave,cx:number,cz:number,time:number,chop:number){
+    for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),time,chop,footprint[i]))
+    pos.needsUpdate=true
+    water.computeVertexNormals()
+  }
+  return {water,pos,stride,footprint,cell,surfaceY,update}
+}

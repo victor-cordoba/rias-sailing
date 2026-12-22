@@ -1,21 +1,25 @@
+import {deckhand,parcel} from './express-watch.ts'
+import {lampBloom,moonRay,nightMoon} from './express-sky.ts'
 import {rescueSequence} from './express-rescue.ts'
 import {cargoMotion} from './express-haul.ts'
 import * as T from 'three/webgpu'
 import {nightSea,nightWater,planing,spray,exhaust} from './express-sea.ts'
+import {expressDriver} from './express-driver.ts'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from './express-craft.ts'
 import {landingBeach} from './express-beach.ts'
-import {town} from './express-town'
-import {helping,followX,gates,gateX,goal,pierX,patrols,cutter,flight,type Run} from './express.ts'
+import {courseMarks} from './express-marks.ts'
+import {expressRia} from './express-ria.ts'
+import {followX,helping,cargoLamps,freighterHull,goal,pierX,visibleCutter,cutter,flight,type Run} from './express.ts'
 
 // Completely separate scene and camera. Reuse the existing WebGPU/WebGL2 device.
 export function expressView(renderer:T.WebGPURenderer){
   const sea=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.12,3200)
-  const channel=town(sea)
+  const channel=expressRia(sea)
   sea.background=new T.Color(0x091732)
-  sea.fog=new T.FogExp2(0x112544,.0034)
-  const key=new T.DirectionalLight(0x8bc8ff,1.65)
-  key.position.set(-5,6,-4)
-  sea.add(key,new T.HemisphereLight(0xbacaff,0x8275aa,1.21))
+  sea.fog=new T.FogExp2(0x1b3453,.00255)
+  const key=new T.DirectionalLight(0x9cd8ff,1.84)
+  key.position.set(-2.2,4.7,-8)
+  sea.add(key,new T.HemisphereLight(0xbacaff,0x5d687a,1.01))
   const ball=new T.SphereGeometry(.5,16,10),box=new T.BoxGeometry()
   const ink=0x162239,red=0xff4521,ice=0xd9fffc,gold=0xffb626
   const paint=new Map<number,T.MeshPhongMaterial>()
@@ -27,8 +31,11 @@ export function expressView(renderer:T.WebGPURenderer){
     p.add(a)
     return a
   }
-  const moon=new T.Mesh(ball,new T.MeshBasicMaterial({color:0xd6ecff,fog:false}))
-  moon.scale.setScalar(94)
+  const moon=nightMoon(),halo=lampBloom()
+  const amberMist=new T.SpriteMaterial({map:halo,color:0xffbc69,transparent:true,depthWrite:false,
+    blending:T.AdditiveBlending})
+  const police=amberMist.clone()
+  police.color.set(0x269bff)
   sea.add(moon)
   const water=nightSea(sea),wake=spray(sea)
   const amber=0xffad42,blue=0x429aff,flare=0xff5324,cyan=0x44ffcd
@@ -49,20 +56,11 @@ export function expressView(renderer:T.WebGPURenderer){
     part(mark,cyan,k*1.3,16,0,.5,4,.5).rotation.z=-k*.77
     for(const l of [-1,1])part(cars,amber,k*4+l*1.032,1.075,2.591,.4,.4,.061,ball)
   }
-  for(let i=1;i<=gates;i++){
-    const x=gateX(i),z=-600*i
-    for(const k of [-1,1]){
-      part(sea,gold,x+k*13.6,5,z,1.2,10,1.2)
-      part(sea,red,x+k*14,1,z,2,2,2)
-    }
-    part(sea,cyan,x,10,z,28,1.3,1.2)
-    for(let k=-2;k<=2;k++)part(sea,ink,x+k*5,10,z+.63,2.5,1.3,.1)
-  }
+  const marks=courseMarks(sea)
   const hats:T.Group[]=[],shades:T.Group[]=[]
   const faces:T.Group[]=[]
   const hulls=[false,true].map(jet=>{
-    const g=new T.Group(),chrome=0xa2c3d6,light=0xfff7ba
-    const trim=jet?0x00d4bc:red
+    const g=new T.Group(),light=0xfff7ba
     ship.add(g)
     if(jet)g.scale.set(.53,.56,.45)
     else g.scale.set(1.42,1.1,1.23)
@@ -70,99 +68,44 @@ export function expressView(renderer:T.WebGPURenderer){
       return part(g,c,x,y,z,w,h,d,ball)
     }
     expressCraft(g,jet)
-    const face=new T.Group(),hat=new T.Group(),visor=new T.Group()
-    g.add(face)
-    face.add(hat,visor)
-    face.position.set(0,2.4,-.012)
+    const {face,hat,visor}=expressDriver(g,jet)
     faces.push(face);hats.push(hat);shades.push(visor)
-    const skin=0xcf895f,hair=0x3b2422
-    function head(c:number,x:number,y:number,z:number,w:number,h:number,d:number){
-      return part(face,c,x,y,z,w,h,d,ball)
-    }
-    oval(ink,0,1.82,.35,1.11,1.31,.84).rotation.x=-.31
-    oval(trim,0,1.88,.37,1.16,.95,.85).rotation.x=-.28
-    oval(gold,0,2.18,.16,1.12,.21,.94)
     for(const k of [-1,1]){
-      oval(ink,k*(jet?.7:.31),1.31,.14,.39,.35,1.15).rotation.x=.17
-      const x=jet?.68:.36,z=jet?-.39:-.24
-      oval(trim,k*.54,2.02,.33,.35,.64,.39).rotation.x=-.54
-      oval(ink,k*(jet?.632:.45),1.88,.024,.26,.32,jet?.94:.65).rotation.x=.18
-      oval(skin,k*x,jet?2:1.89,z,.228,.25,.319)
       oval(light,k*(jet?.78:.64),jet?1.38:1.09,jet?-3.35:-3.96,.42,.13,.48).rotation.y=-k*.36
       oval(k<0?red:0x20ffa7,k*1.32,1.18,-.65,.195,.12,.31)
     }
-    head(hair,0,.29,.11,.91,.94,.84)
-    head(skin,0,.31,-.058,.86,.92,.8)
-    head(hair,0,.632,-.024,.89,.38,.87)
-    for(let i=-2;i<=2;i++)head(0x4d2b22,i*.146,.74-i*i*.021,-.072,.207,.217,.77).rotation.x=-.12
-    head(skin,0,.238,-.46,.191,.201,.213)
-    head(hair,0,-.026,-.16,.669,.275,.53)
-    head(0x593027,0,.068,-.435,.224,.052,.045)
-    for(const k of [-1,1]){
-      head(skin,k*.417,.284,-.019,.14,.222,.132)
-      head(ink,k*.167,.384,-.432,.079,.099,.042)
-      head(hair,k*.19,.491,-.406,.246,.05,.054).rotation.z=.116*k
-      head(hair,k*.124,.148,-.47,.311,.111,.117).rotation.z=-.255*k
-      part(visor,ink,k*.191,0,-.444,.38,.24,.133,ball)
-      part(visor,chrome,k*.174,.041,-.51,.17,.017,.019).rotation.z=.31
-      part(visor,0xd5ac63,k*.385,.047,-.221,.038,.033,.449)
-    }
-    part(visor,0xd5ac63,0,.042,-.481,.17,.029,.031)
-    part(hat,ice,0,.777,.036,1.09,.37,.98,ball)
-    part(hat,ink,0,.634,.037,.925,.196,.867,ball)
-    part(hat,ink,0,.592,-.377,.81,.069,.61,ball)
-    part(hat,gold,0,.742,-.448,.124,.124,.048,ball)
-    part(hat,gold,0,.661,-.407,.64,.025,.039)
     if(jet){
       oval(flare,0,.91,3.9,.92,.14,.22)
       oval(0x243646,0,1.99,-1.92,1.76,.55,1).rotation.x=-.46
     }else{
       for(let i=0;i<6;i++)part(g,flare,(i-2.5)*.522,1.319,4.938,.228,.042,.027)
     }
-    paint.get(chrome)!.specular.set(0xffffff)
     lamp(light)
     return g
   })
-  const cargo=Array.from({length:6},()=>{
-    const a=part(sea,0xddb176,0,0,0,.986,.999,.978)
-    for(const k of [-1,1])part(a,0x613837,k*.295,0,0,.087,1.03,1.03)
-    part(a,0xae4e25,0,.504,0,.321,.024,.334)
-    return a
-  })
+  const pack=parcel()
+  const cargo=Array.from({length:6},()=>pack.clone())
+  sea.add(...cargo)
   const shock=part(ship,ice,0,0,2,1,1,1,new T.TorusGeometry(1,.022,6,48))
   const freighter=new T.Group()
   sea.add(freighter)
-  freighter.position.set(-19,0,-6)
+  freighter.position.set(freighterHull.x,0,-freighterHull.distance)
   deckCrane(freighter)
-  part(freighter,0x22354c,0,.25,0,23,9,88)
-  part(freighter,0xa42c1a,0,.23,0,23.2,1.3,88)
-  part(freighter,ice,0,8.5,26,18,9,12)
-  part(freighter,ink,0,11.2,26,18.2,1.6,12.2)
-  for(let i=0;i<6;i++)for(let j=0;j<2;j++){
-    part(freighter,[0x9f4631,0x215964,0xa3803a][(i+j)%3],-1,6.1+2.7*j,-33+8*i,14,2.55,7.88)
-    if(!j)part(freighter,amber,11.6,4.2,-29+10*i,.21,.3,.9)
+  for(const z of cargoLamps){
+    part(freighter,amber,11.6,4.2,z,.21,.3,.9)
+    const haze=new T.Sprite(amberMist)
+    haze.position.set(11.85,4.22,z)
+    haze.scale.set(6.4,4.3,1)
+    freighter.add(haze)
   }
-  part(freighter,gold,8,10,8,1,12,1)
-  part(freighter,gold,15,16,8,16,.67,.67)
+  part(freighter,flare,0,21.74,23,.24,.26,.24,ball)
   const trolley=part(sea,0xffbd39,0,16,2,.84,.63,.86)
   const hoist=part(sea,ink,0,12,2,.081,7,.081)
   const pulley=part(sea,0xd09434,0,9,2,.339,.417,.296)
   part(pulley,ink,0,0,0,1.011,.23,1.055)
   const bridle=[-1,1].map(()=>part(sea,gold,0,9,2,.046,1,.046))
-  function crew(parent:T.Object3D,x:number,y:number,z:number,c:number){
-    const g=new T.Group()
-    g.position.set(x,y,z);parent.add(g)
-    part(g,c,0,1.11,0,.68,.87,.51,ball)
-    part(g,0xd99b74,0,1.72,0,.43,.47,.42,ball)
-    part(g,ink,0,1.92,0,.52,.19,.48,ball)
-    for(const k of [-1,1]){
-      part(g,ink,k*.14,.45,0,.21,.93,.25)
-      part(g,c,k*.39,1.26,0,.19,.79,.21).rotation.z=k*.58
-    }
-    return g
-  }
-  const mates=[crew(freighter,11,4.78,4,gold),crew(freighter,11,4.78,6,red)]
-  const reception=[crew(cars,-2,.05,2,blue),crew(cars,2,.05,2,gold)]
+  const mates=[deckhand(freighter,11,4.78,4,gold,true),deckhand(freighter,11,4.78,6,red,true)]
+  const reception=[deckhand(cars,-2,.05,2,blue,false),deckhand(cars,2,.05,2,gold,false)]
   const boats=[0,1].map(i=>{
     const p=new T.Group()
     sea.add(p)
@@ -179,25 +122,20 @@ export function expressView(renderer:T.WebGPURenderer){
       part(p,ice,k*1.32,2.19,-1.92,.19,.29,.21,ball)
       part(p,0x89dfea,k*1.42,.07,7,1,.19,7,ball).rotation.y=k*.16
     }
-    return {p,beacon,deck,strobe,mount}
+    const haze=new T.Sprite(police)
+    haze.position.set(0,4.11,-.64)
+    haze.scale.set(14,10,1)
+    p.add(haze)
+    return {p,beacon,deck,strobe,mount,haze}
   })
   const tracers=Array.from({length:3},()=>part(sea,amber,0,0,0,.14,.14,1.8,ball))
   const burst=Array.from({length:16},()=>part(sea,ice,0,0,0,1,1,1,ball))
-  const rescue=rescueSequence(sea)
+  const rescue=rescueSequence(sea,wake.map)
   const plume=exhaust(sea)
   for(const color of [blue,flare,amber,cyan])lamp(color)
   const gun=new T.PointLight(0xff7c32,0,24)
   const fill=new T.PointLight(0xffc184,44,24)
   sea.add(gun,fill)
-  const stars=new T.BufferGeometry()
-  const sky=new Float32Array(900*3)
-  for(let i=0;i<900;i++){
-    const angle=i*2.39996,h=.02+.97*(i*.618%1),r=1200*Math.sqrt(1-h*h)
-    sky.set([Math.sin(angle)*r,h*1200,Math.cos(angle)*r],3*i)
-  }
-  stars.setAttribute('position',new T.BufferAttribute(sky,3))
-  const points=new T.Points(stars,new T.PointsMaterial({color:0xc1dbff,size:1.4,sizeAttenuation:false,fog:false}))
-  sea.add(points)
   const drop=new T.Vector3()
   function draw(s:Run){
     const {x,time:t,jet,finish:f,steer}=s,z=-s.distance,v=Math.min(1,s.speed/100)
@@ -208,17 +146,16 @@ export function expressView(renderer:T.WebGPURenderer){
       cap.position.y=look*1.5
       cap.rotation.z=look*4;cap.visible=look<1
     }
-    for(const visor of shades){visor.visible=look>.48;visor.position.y=.38+.48*(1-look)}
+    for(const visor of shades){visor.visible=look>.48;visor.position.y=.26+.31*(1-look)}
     for(const face of faces)face.rotation.y=loading?-.25+.07*Math.sin(u*4):-.22*steer
     freighter.visible=s.distance<520
     fill.position.set(x+2,5,z+(loading&&u<1.5?-3:3))
-    points.position.z=z
-    mates.forEach((m,i)=>m.rotation.z=.12*Math.sin(i+u*4))
-    reception.forEach((m,i)=>m.position.y=.05+Math.abs(Math.sin(f*5+i))*.41)
+    fill.intensity=loading&&u<1.5?27:loading?62:29
+    mates.forEach((m,i)=>m.rotation.x=.06+.053*Math.sin(i+u*4))
+    reception.forEach((m,i)=>m.rotation.y=(i?-.64:.64)+.22*Math.sin(f*5+i))
     const active=s.lock!==null&&s.phase==='run'
-    boats.forEach(({p,beacon,deck,strobe,mount},i)=>{
-      const index=helping(s)&&s.spy%2===i?s.spy:active&&s.patrol%2===i?s.patrol:
-        patrols.findIndex((d,j)=>j%2===i&&d-s.distance>205&&d-s.distance<1120)
+    boats.forEach(({p,beacon,deck,strobe,mount,haze},i)=>{
+      const index=visibleCutter(s,i)
       p.visible=s.phase==='run'&&index>=0
       if(!p.visible)return
       const boat=cutter(index,s.distance)
@@ -234,6 +171,7 @@ export function expressView(renderer:T.WebGPURenderer){
       }
       beacon.visible=(t*7%1)<.64
       strobe.visible=!beacon.visible
+      haze.visible=strobe.visible
       deck.visible=index===s.patrol&&active&&s.shot<.12
     })
     gun.intensity=0
@@ -259,7 +197,6 @@ export function expressView(renderer:T.WebGPURenderer){
     })
     plume.draw(s)
     const clock=t+u+s.finish
-    water.draw(s,clock)
     const hull=planing(s,clock)
     ship.position.set(x,hull.y,z)
     ship.rotation.set(hull.pitch,hull.yaw,hull.yaw+s.rattle*Math.sin(t*42)*.38,'YXZ')
@@ -270,7 +207,6 @@ export function expressView(renderer:T.WebGPURenderer){
     shock.scale.setScalar(1+(1-s.shock/.6)*10)
     mark.visible=s.phase!=='finish'
     cars.position.set(pierX,1,-goal-19)
-    channel.draw(s.distance)
     beach.draw(s.distance,clock)
     cargoMotion(s,ship,hulls[jet?1:0].scale,cargo,trolley,hoist,pulley,bridle)
     wake.draw(s)
@@ -280,42 +216,51 @@ export function expressView(renderer:T.WebGPURenderer){
     const turn=preview?.76:0,d=b*((preview?11.74:14)+Math.max(0,1/a-1)*(turn?10:4))
     cam.position.set(x+d*Math.sin(turn),d*.4+s.jump*.85,z+d*Math.cos(turn))
     cam.lookAt(x,ship.position.y+1,z-(f?8:turn?0:4*b))
-    moon.position.set(x-205,143,z-1230)
     if(loading){
       if(u<1.5){
-        cam.position.set(1.08*b,(jet?3.42:3.64)*b,-3.23*b)
-        cam.lookAt(0,(jet?2.81:2.98)*b,0)
+        cam.fov=a<.8?49:44
+        cam.updateProjectionMatrix()
+        cam.position.set((.72-.1*u)*b,(jet?3.19:3.21)*b,(-1.88-.18*u)*b)
+        cam.lookAt(0,ship.position.y+(jet?2.77:2.82)*b,.19*b)
       }else{
-        const offset=1+Math.max(0,1/a-1)*.55
+        const offset=1.31+Math.max(0,1/a-1)*.4
         const blend=T.MathUtils.smoothstep(u,7.1,9)
         cam.position.set((8-1.6*Math.sin(.9*u))*offset,7+Math.sin(u*.5)*1.7,14*offset)
         cam.position.lerp(drop.set(0,d*.4,d),blend)
-        cam.lookAt(-4*(1-blend),5.11-4*blend,-4*b*blend)
+        cam.lookAt(-4*(1-blend),5.94-4.83*blend,-4*b*blend)
       }
     }else if(s.phase==='run'){
       cam.position.x=followX(x+Math.sin(t*69)*s.rattle*.57,s.distance,d)
       cam.position.y+=Math.cos(t*97)*s.rattle*.38+Math.sin(s.landing*21)*s.landing*.58
       cam.lookAt(x+steer*2.6,s.jump*.63+1.38*b,z-6*b)
-    }else if(s.phase==='finish'&&s.distance>=goal){
-      cam.position.set(x+7,8,z+11)
-      cam.lookAt(pierX,3,z-10)
+    }else if(s.phase==='finish'&&s.distance>=goal&&Math.abs(x-pierX)<=11){
+      // Frame the line from the stern racks to the cars. At either edge
+      // of the beach the delivery can span eleven metres sideways.
+      const arm=16+Math.max(0,1/a-1)*6,offset=x-pierX
+      const side=(offset<0?-1:1)*Math.min(6,a*3.4)
+      cam.position.set(x+offset*(arm-4)/23.4+side,9,z+arm)
+      cam.lookAt(pierX+offset*.5,3.5,z-7.7)
     }
     rescue.draw(s,cam)
+    moon.position.copy(cam.position).addScaledVector(moonRay,1475)
+    channel.draw(s.distance,cam)
+    marks.draw(s,clock,-cam.position.z)
+    water.draw(s,clock,helping(s)?cam.position:undefined)
     renderer.render(sea,cam)
   }
   function dispose(){
     for(const geo of [ball,box,shock.geometry])geo.dispose()
     for(const mat of paint.values())mat.dispose()
-    for(const hull of [...hulls,cars,freighter,...boats.map(o=>o.p)])for(const mesh of hull.children){
+    pack.geometry.dispose();pack.material.dispose()
+    for(const hull of [...hulls,cars,freighter,...mates,...reception,...boats.map(o=>o.p)])for(const mesh of hull.children){
       if(mesh instanceof T.Mesh&&mesh.material instanceof T.MeshStandardMaterial){
         mesh.geometry.dispose()
         mesh.material.dispose()
       }
     }
     moon.material.dispose()
-    stars.dispose()
-    points.material.dispose()
-    rescue.dispose();channel.dispose();beach.dispose()
+    amberMist.dispose();police.dispose();halo.dispose()
+    rescue.dispose();channel.dispose();marks.dispose();beach.dispose()
     water.dispose();wake.dispose();plume.dispose()
   }
   return {draw,dispose}

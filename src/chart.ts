@@ -2,10 +2,15 @@ import {fingers,pinchView,photoRect,type Photo} from './chart-view'
 import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
-import {localName,locationCard} from './location'
+import {locationCard} from './location'
+import {chartPlace} from './chart-places'
 import './chart.css'
+import './chart-layers.css'
+import {chartLayers,layerTools} from './chart-layers'
+import {departureProblem,footprints,occupied,travelDistance,type ChartTravel} from './chart-travel'
 import {logFix} from './route'
-import type {Tour} from './guide'
+import {course,pins,markGate,signals,type Regatta} from './regatta'
+import {milesLeft,remainingTour,type Tour} from './guide'
 import {reciprocal} from './wind-dial'
 import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
 
@@ -13,14 +18,18 @@ type Point = {x:number,z:number}
 type Height = (x:number,z:number)=>number
 const mile=1852
 import {geographicPoint} from './terrain'
-import {starts} from './navigation'
+import {starts,type Obstacle} from './navigation'
+import {chartBank,bankVisible,keelDraft,shallow} from './samil-bank'
+import {nearSpan,span} from './toralla-site'
+import {samilBeach,vaoBeach,coruxoBeach} from './beach-profile'
+import {sanAnton,sanSimon} from './simon-site'
 import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
 const east=(x:number)=>geographicPoint(x,0).lon
 const bearing=(a:number)=>String(wrap(Math.round(a))).padStart(3,'0')+'°'
 
 // Cache only the static terrain. Unknown cells are hatched, never navigable water.
-function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[],level:number){
+function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:number,photos:readonly Photo[],level:number,draft:number){
   const bitmap=document.createElement('canvas')
   const factor=Math.min(1,720/Math.max(w,h))
   bitmap.width=Math.max(1,Math.floor(w*factor))
@@ -41,17 +50,30 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
   const image=photo?ctx.getImageData(0,0,bitmap.width,bitmap.height):ctx.createImageData(bitmap.width,bitmap.height)
   const dx=w*scale/bitmap.width,dz=h*scale/bitmap.height
   const previous=new Float32Array(bitmap.width)
+  const rows=chartBank(samilBeach,origin.z,dz,bitmap.height,draft,level)
+  const cols=chartBank(vaoBeach,origin.x,dx,bitmap.width,draft,level)
+  const cove=chartBank(coruxoBeach,origin.x,dx,bitmap.width,draft,level)
   const water=mode==='simple'?[22,65,85]:mode==='relief'?[33,102,122]:[185,223,228]
   for(let y=0;y<bitmap.height;y++){
     let left=0
+    const z=origin.z+(y+.5)*dz,limit=rows[2*y],edge=rows[2*y+1]
     for(let x=0;x<bitmap.width;x++){
-      const a=height(origin.x+(x+.5)*dx,origin.z+(y+.5)*dz)
+      const east=origin.x+(x+.5)*dx
+      const a=height(east,z)
       const i=4*(x+y*bitmap.width)
       const above=previous[x]
       const data=image.data
       if(!Number.isFinite(a)){
         const k=(x+y)%12<3?24:0
         data[i]=82+k;data[i+1]=95+k;data[i+2]=106+k
+      }else if(a===0&&((east>=limit&&east<=edge)||(z>=cols[2*x]&&z<=cols[2*x+1])||
+        (z>=cove[2*x]&&z<=cove[2*x+1]))){
+        // This sand is shallow for the selected boat and board setting.
+        const rim=east>=limit&&east<=edge?east-limit<dx*1.3:z-Math.min(cols[2*x],cove[2*x])<dz*1.3
+        const mark=(x-y+720)%6<2
+        data[i]=rim?118:mark?220:255
+        data[i+1]=rim?69:mark?149:219
+        data[i+2]=rim?37:mark?68:132
       }else if(a===0){
         data[i]=water[0];data[i+1]=water[1];data[i+2]=water[2]
       }else if(a<=level){
@@ -82,7 +104,7 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
   return bitmap
 }
 
-export function installChart(height:Height,obstacles:Array<Point & {radius:number}>,photos:readonly Photo[]){
+export function installChart(height:Height,obstacles:readonly Obstacle[],photos:readonly Photo[],travel?:ChartTravel){
   let photoCount=0,level=0,look=0
   const root=document.createElement('div')
   root.id='game-chart'
@@ -104,13 +126,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     </div>
     <dialog id="chart-panel" aria-label="Carta de juego" hidden>
       <div class="chart-row chart-head">
-        <h2>Ría de Vigo</h2>
-        <select id="chart-mode" aria-label="Vista de la carta">
-          <option value="chart">Carta</option>
-          <option value="aerial">Ortofoto</option>
-          <option value="relief">Relieve</option>
-          <option value="simple">Simplificada</option>
-        </select>
+        <h2 id="chart-title">Ría de Vigo</h2>
+        ${layerTools}
         <button id="chart-center" title="Centrar en el barco" aria-label="Centrar en el barco">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/>
@@ -127,9 +144,17 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
         <div class="chart-course"><b id="chart-bow"></b><span id="chart-view"></span><span id="chart-wind"></span></div>
       </div>
       <canvas id="chart-map" tabindex="0" aria-label="Norte arriba. Toca para marcar o arrastra para desplazar. Flechas para mover y Entrar para marcar el centro."></canvas>
-      <div class="chart-row">
+      <div id="chart-navigate" class="chart-row">
         <select id="chart-route" aria-label="Destino de la carta"><option value="">Destino</option></select>
         <span id="chart-target"></span><button id="chart-clear">Borrar</button>
+      </div>
+      <div id="chart-travel-bar" hidden>
+        <div>
+          <b id="chart-travel-status" role="status" aria-live="polite" aria-atomic="true"></b>
+          <span id="chart-travel-note">Al confirmar, pasarás a navegación libre.</span>
+        </div>
+        <button type="button" id="chart-cancel">Cancelar</button>
+        <button type="button" id="chart-confirm" aria-describedby="chart-travel-status chart-travel-note" disabled>Confirmar</button>
       </div>
       <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · PNOA, IGN y Xunta, CC BY 4.0</div>
     </dialog>`
@@ -140,24 +165,33 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
   const observed=()=>optics.value===''?undefined:landmarks[+optics.value]
   let previousZoom:number|undefined
   const route=get('route') as HTMLSelectElement
-  for(const [i,p] of starts.entries())route.add(new Option(localName(p.name),String(i)))
+  for(const [i,p] of starts.entries())route.add(new Option(p.name,String(i)))
   const locate=locationCard(height,openChart)
   const toggle=root.querySelector<HTMLButtonElement>('#location')!
   toggle.setAttribute('aria-expanded','false')
-  const mode=get('mode') as HTMLSelectElement
+  const mode=chartLayers(get,
+    id=>terrain(height,id,{x:-7350,z:-3810},216,124,47,photos,0,0),
+    ()=>photos.length,()=>{cache=undefined;draw()})
+  const pick=get('travel'),status=get('travel-status'),barTravel=get('travel-bar')
+  const confirm=get('confirm') as HTMLButtonElement
+  pick.hidden=!travel
+  let pin:Point|undefined
   const canvas=get('map') as HTMLCanvasElement
   const chartLabel=canvas.getAttribute('aria-label')
+  const pinLabel='Toca el agua para elegir la salida. Flechas para mover, Mayús para afinar y Entrar para elegir el centro.'
   const ctx=canvas.getContext('2d')!
   const footer=document.querySelector('footer')
   const markers=swimBuoys(height)
   const track:Point[]=[]
   let leg:number|undefined
   let passage:Tour['legs']=[]
+  let race:Regatta|undefined
   let boat:State,wind:Input,lastTime=-1
   let zoom=0,scale=1,w=0,h=0
   let center:Point={x:0,z:0},origin:Point={x:0,z:0}
   let follow=true,point:Point|undefined,message=''
   let cache:HTMLCanvasElement|undefined
+  let draft=0
   let drag:{id:number,x:number,y:number,center:Point,moved:boolean}|undefined
   const touches=new Map<number,{x:number,y:number}>()
   let pinch:{start:ReturnType<typeof fingers>,origin:Point,mpp:number,zoom:number}|undefined
@@ -210,7 +244,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     }
     ctx.setTransform(ratio,0,0,ratio,0,0)
     scale=10*mile/(Math.min(w,h)*2**zoom)
-    const description=chartLabel+' Escala de '+scale.toFixed(2).replace('.',',')+' metros por píxel.'
+    const description=(barTravel.hidden?chartLabel:pinLabel)+' Escala de '+scale.toFixed(2).replace('.',',')+' metros por píxel.'
     if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description)
     if(follow && !drag && Math.max(Math.abs(X(boat.x)-w/2)/w,Math.abs(Y(boat.z)-h/2)/h)>.18){
       center={x:boat.x,z:boat.z}
@@ -220,8 +254,14 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     // Drag the existing raster and resample only at the end of a gesture.
     ctx.fillStyle='#52606b';ctx.fillRect(0,0,w,h)
     if(!drag&&mode.value==='aerial'&&photos.length!==photoCount)cache=undefined
+    const nextDraft=keelDraft(boat.boat,boat.board)
+    if(nextDraft!==draft){draft=nextDraft;cache=undefined}
+    const nearSand=level<draft&&zoom>=2.5&&bankVisible(origin.x,origin.z,origin.x+w*scale,origin.z+h*scale)
+    const notice=(level?'Marea simulada +'+level.toFixed(1).replace('.',',')+' m · Ocre = paso cerrado · ':'')+
+      (nearSand?'Rayas claras = banco simulado · ':'')
+    if(get('tide').textContent!==notice)get('tide').textContent=notice
     if(!cache){
-      cache=terrain(height,mode.value,origin,w,h,scale,photos,level)
+      cache=terrain(height,mode.value,origin,w,h,scale,photos,level,draft)
       photoCount=photos.length
     }
     const offset=drag?.moved?drag.center:center
@@ -238,9 +278,9 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       {x:bx,y:by,rx:16,ry:16},
       {x:bx+Math.sin(boat.heading*rad)*25,y:by-Math.cos(boat.heading*rad)*25,rx:9,ry:9},
       {x:42,y:42,rx:36,ry:36},{x:w-30,y:30,rx:22,ry:22},
-      {x:48+bar/2,y:h-22,rx:bar/2+40,ry:14},
-      {x:w-76,y:h-22,rx:68,ry:14}
+      {x:48+bar/2,y:h-22,rx:bar/2+40,ry:14}
     ]
+    if(pin)blocked.push({x:X(pin.x),y:Y(pin.z)-17,rx:17,ry:23})
     // Keep text off the planned route and the active bearing line.
     function reserve(x:number,y:number,a:number,b:number){
       const steps=Math.max(1,Math.ceil(Math.hypot(a-x,b-y)/12))
@@ -262,34 +302,40 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
         x=X(p.x);y=Y(p.z)
       }
     }
-    let swimVisible=false
     if(zoom>=2)for(const marker of markers){
       const x=X(marker.x),y=Y(marker.z)
       if(x<0||y<0||x>w||y>h)continue
       disc(x,y,zoom>3?4:2.5,'#ffca2b')
       ctx.strokeStyle='#433818';ctx.lineWidth=1;ctx.stroke()
       blocked.push({x,y,rx:5,ry:5})
-      swimVisible=true
     }
-    for(const o of obstacles){
-      const x=X(o.x),y=Y(o.z),r=Math.max(zoom>2?3:1.4,o.radius/scale)
-      if(x<-r||x>w+r||y<-r||y>h+r)continue
-      if(zoom>=0)blocked.push({x,y,rx:r,ry:r})
-      if(r<3){disc(x,y,r,'#b33542');continue}
-      // Show the full contact envelope even when zoomed into a single
-      // berth. Preserve the coastline underneath the overlaid disks.
-      disc(x,y,r,r>=6?'#af34445c':'#b33542')
-      if(r>=6){ctx.strokeStyle='#962338ab';ctx.lineWidth=1;ctx.stroke()}
-      ctx.strokeStyle=r>=6?'#761b27':'#fff';ctx.lineWidth=1.5
-      line(x-2,y-2,x+2,y+2);line(x+2,y-2,x-2,y+2)
+    for(const o of footprints(obstacles)){
+      const x=X(o.x),y=Y(o.z),r=o.radius/scale
+      const size=Math.max(zoom>2?3:1.6,r)
+      if(x<-size||x>w+size||y<-size||y>h+size)continue
+      if(zoom>=0)blocked.push({x,y,rx:size,ry:size})
+      if(r<3){disc(x,y,size,'#ab3946');continue}
+      if(o.polygon){
+        ctx.beginPath()
+        const v=o.polygon
+        for(let i=0;i<v.length;i+=2)ctx.lineTo(X(v[i]),Y(v[i+1]))
+        ctx.closePath();ctx.fillStyle='#ad364a72';ctx.fill()
+      }else disc(x,y,r,'#ad364a72')
+      ctx.strokeStyle='#95213b';ctx.lineWidth=1.5;ctx.stroke()
     }
 
     ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
     if(zoom>=0||ref){
-      const towns=starts.slice(0,zoom>=2?starts.length:zoom>=0?5:0).map(p=>{
-        const name=zoom>=2&&p.name==='Cíes · Rodas'?'Rodas':localName(p.name)
-        return {x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12}
+      // The new departure is in the water, 320 m west of the islands.
+      // Anchor names to the actual land on the detailed chart instead.
+      const caption=(p:Point,name:string)=>({x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12})
+      const towns=starts.flatMap((p,i)=>{
+        if(zoom<0||zoom<2&&i>=5&&p.name!=='Monteferro'&&p.name!=='Baiona · Monterreal')return []
+        const place=chartPlace(p,zoom>=2)
+        return place?[caption(place,place.name)]:[]
       })
+      if(zoom>=3.5)towns.unshift(caption(span,'Puente · Paso cerrado'))
+      if(zoom>=2)towns.unshift(caption(sanSimon,'San Simón'),caption(sanAnton,'San Antón'))
       if(ref)towns.unshift({name:ref.name,x:X(ref.x),y:Y(ref.z),width:ctx.measureText(ref.name).width+14})
       for(const {cx,cy,width,name} of placeNames(w,h,towns,blocked)){
         ctx.fillStyle=name===ref?.name?'#714215f5':'#0c3849e6';ctx.fillRect(cx-width/2,cy-9,width,18)
@@ -311,7 +357,44 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     ctx.lineTo(bx,by)
     ctx.lineWidth=3;ctx.strokeStyle='#fff9df';ctx.stroke()
     ctx.lineWidth=1.6;ctx.strokeStyle='#00716e';ctx.stroke()
-    let info='Toca el agua para marcar · Rayado sin datos'
+    let info='Toca para marcar · Leyenda en Capas'
+    if(race){
+      const active=race.player.leg
+      ctx.save()
+      ctx.setLineDash([5,4])
+      ctx.lineWidth=2
+      ctx.strokeStyle='#124967'
+      ctx.beginPath()
+      for(const m of course)ctx.lineTo(X(m.x),Y(m.z))
+      ctx.stroke()
+      ctx.setLineDash([])
+      for(let i=0;i<3;i++){
+        const a=i===0?pins[0]:markGate(i,4),b=i===0?pins[1]:markGate(i,45)
+        ctx.lineWidth=4
+        ctx.strokeStyle='#fff9e9'
+        line(X(a.x),Y(a.z),X(b.x),Y(b.z))
+        ctx.lineWidth=2
+        ctx.strokeStyle=(active===i||active===3&&i===0)?'#006e5f':'#9c4c22'
+        line(X(a.x),Y(a.z),X(b.x),Y(b.z))
+      }
+      ctx.font='bold 12px system-ui'
+      ctx.textAlign='center'
+      ctx.textBaseline='middle'
+      pins.forEach((p,i)=>{
+        const x=X(p.x),y=Y(p.z)
+        disc(x,y,i<2?6:10,'#092e44')
+        disc(x,y,i<2?4:8,i<2?'#ff6331':'#ffce55')
+        if(i>=2){ctx.fillStyle='#092e44';ctx.fillText(i===2?'A':'B',x,y)}
+      })
+      for(const rival of race.rivals){
+        const x=X(rival.s.x),y=Y(rival.s.z)
+        disc(x,y,7,'#102738')
+        needle(x,y,rival.s.heading,'#'+rival.color.toString(16).padStart(6,'0'),7)
+      }
+      ctx.restore()
+      const flag=signals(race,boat)
+      info=flag.title+' · '+flag.hint
+    }
     if(ref){
       const x=X(ref.x),y=Y(ref.z),{range,bearing:azimuth}=visualFix(boat,ref)
       ctx.save()
@@ -333,7 +416,7 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       const dx=point.x-boat.x,dz=point.z-boat.z
       info=chartMark(dx,dz)
     }
-    if(!point&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+lengthNM(Math.hypot(passage[leg].x-boat.x,passage[leg].z-boat.z))
+    if(!point&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+milesLeft(remainingTour(boat,passage,leg))+' hasta '+passage[passage.length-1].card
     target.textContent=message||info
     get('clear').hidden=!point&&!message
     // Camera, bow and north are independent. Keep the chart north up.
@@ -367,19 +450,41 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     ctx.strokeStyle='white';line(16,h-22,16+bar,h-22)
     for(const x of [16,16+bar])line(x,h-26,x,h-18)
     label(zoom>3?Math.round(step)+' m':(step/mile).toString().replace('.',',')+' M',48+bar,h-22)
-    if(mode.value!=='simple' && w>bar+234){
-      ctx.fillStyle='#082735e6';ctx.fillRect(w-143,h-36,135,28)
-      label('× Obstáculo simulado',w-76,h-22)
+    if(!barTravel.hidden){
+      if(canvas.matches(':focus-visible')){
+        // Position selected with the keyboard, distinct from the candidate.
+        ctx.save();ctx.translate(w/2,h/2)
+        for(const color of ['white','#1a3550']){
+          ctx.strokeStyle=color;ctx.lineWidth=color==='white'?4:2
+          line(-12,0,-4,0);line(4,0,12,0);line(0,-12,0,-4);line(0,4,0,12)
+        }
+        ctx.restore()
+      }
+      if(pin)drawPin(X(pin.x),Y(pin.z),confirm.disabled)
     }
-    if(swimVisible&&w>290&&h>148){
-      ctx.fillStyle='#082735e6';ctx.fillRect(w-136,h-60,128,22)
-      disc(w-125,h-49,3.5,'#ffca2b')
-      label('Boyas simuladas',w-69,h-49)
-    }
+    get('title').textContent=boat.z>11000?'Baiona':'Ría de Vigo'
     get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
     get('bow').textContent='Proa '+bearing(boat.heading)+' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':'')
     get('view').textContent='Vista '+bearing(look)
     get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
+  }
+  function drawPin(x:number,y:number,invalid:boolean){
+    const color=invalid?'#a02b3e':'#00695b'
+    ctx.save()
+    ctx.translate(x,y)
+    // Near the top edge turn the pin over so the head stays on the map.
+    if(y<42)ctx.scale(1,-1)
+    disc(0,0,11,invalid?'#ba374536':'#007e7044')
+    disc(0,0,5,'#fff');disc(0,0,3,color)
+    ctx.beginPath();ctx.moveTo(0,-2)
+    ctx.bezierCurveTo(-3,-8,-14,-15,-14,-24)
+    ctx.arc(0,-24,14,Math.PI,Math.PI*2)
+    ctx.bezierCurveTo(14,-15,3,-8,0,-2)
+    ctx.fillStyle=color;ctx.fill()
+    ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke()
+    if(invalid){ctx.lineCap='round';ctx.lineWidth=3;line(-5,-24,5,-24)}
+    else disc(0,-24,5,'white')
+    ctx.restore()
   }
   function recenter(){
     follow=true
@@ -388,12 +493,23 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     draw()
   }
   function mark(p:Point,selection=""){
+    if(!barTravel.hidden){
+      if(travel&&boat){
+        pin=p
+        follow=false
+        validatePin()
+        draw()
+      }
+      return
+    }
     route.value=""
     const a=height(p.x,p.z)
     if(!Number.isFinite(a))message='Zona sin datos · Elige otro punto'
     else if(a>0&&a<=level)message='Orilla inundada · Paso cerrado'
     else if(a!==0)message='Hay tierra · Marca en el agua'
-    else if(obstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius))message='Obstáculo · Elige otro punto'
+    else if(shallow(p,keelDraft(boat.boat,boat.board),level))message='Arena simulada · Sin calado para este barco'
+    else if(nearSpan(p,6))message='Puente de Toralla · Paso cerrado en el juego'
+    else if(occupied(p,obstacles))message='Obstáculo · Elige otro punto'
     else{message='';point=p;route.value=selection}
     draw()
   }
@@ -402,7 +518,44 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     cache=undefined
     draw()
   }
+  function validatePin(){
+    if(!travel||!pin||!boat)return false
+    const reason=departureProblem(pin,boat.boat,height,level,obstacles,race?.contacts,boat.board)||travel.check?.(pin)
+    confirm.disabled=!!reason
+    status.textContent=reason||travelDistance(boat,pin)+' · '+north(pin.z).toFixed(5)+'° N · '+(-east(pin.x)).toFixed(5)+'° O'
+    status.classList.toggle('unsafe',!!reason)
+    return !reason
+  }
+  function choose(active:boolean){
+    pin=undefined
+    confirm.disabled=true
+    status.classList.remove('unsafe')
+    status.textContent=active?'Toca el agua para elegir la salida':''
+    barTravel.hidden=!active
+    get('navigate').hidden=active
+    pick.setAttribute('aria-pressed',String(active))
+    mode.dismiss(false)
+  }
+  function openTravel(notice?:string){
+    if(!travel)return
+    if(panel.hidden)openChart()
+    choose(true)
+    if(notice)status.textContent=notice
+    canvas.focus({preventScroll:true})
+    draw()
+  }
+  function cancelTravel(){
+    choose(false)
+    pick.focus({preventScroll:true})
+    draw()
+  }
+  function back(){
+    if(mode.dismiss())return
+    if(!barTravel.hidden)cancelTravel()
+    else close()
+  }
   function close(){
+    choose(false)
     panel.close()
     panel.hidden=true
     if(previousZoom!==undefined){zoom=previousZoom;previousZoom=undefined}
@@ -429,6 +582,13 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
       follow=false
       cache=undefined
       draw()
+    }else if(race&&boat&&Math.hypot(boat.x-515,boat.z+370)<255){
+      previousZoom=zoom
+      zoom=4.65
+      center={x:515,z:-370}
+      follow=false
+      cache=undefined
+      draw()
     }else recenter()
     get('close').focus({preventScroll:true})
   }
@@ -436,29 +596,45 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     if(route.value!=='')mark(starts[+route.value],route.value)
     else{point=undefined;route.value='';message='';draw()}
   }
-  panel.oncancel=e=>{e.preventDefault();close()}
+  panel.oncancel=e=>{e.preventDefault();back()}
+  pick.onclick=()=>barTravel.hidden?openTravel():cancelTravel()
+  get('cancel').onclick=cancelTravel
+  confirm.onclick=()=>{
+    if(!travel||!pin||barTravel.hidden)return
+    // Validate against the live fleet, even if the chart opened in pause.
+    if(!validatePin()){draw();return}
+    const destination=pin
+    close()
+    travel.move(destination)
+  }
   get('close').onclick=close
   get('center').onclick=recenter
   get('minus').onclick=()=>changeZoom(-1)
   get('plus').onclick=()=>changeZoom(1)
   get('clear').onclick=()=>{point=undefined;route.value='';message='';draw()}
-  mode.onchange=()=>{cache=undefined;draw()}
   panel.onkeydown=e=>{
     e.stopPropagation()
-    if(e.key==='Escape')close()
+    if(e.key==='Escape'){
+      e.preventDefault()
+      if(!e.repeat)back()
+      return
+    }
     if(e.target!==canvas)return
-    if(e.key==='Enter')mark(center)
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();mark(center)}
+    if(e.key==='+'||e.key==='-'){e.preventDefault();changeZoom(e.key==='+'?1:-1)}
     if(e.key.startsWith('Arrow')){
       e.preventDefault()
       const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft')
       const dz=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp')
       follow=false
-      center={x:center.x+dx*w*scale*.1,z:center.z+dz*h*scale*.1}
+      center={x:center.x+dx*(e.shiftKey?1:w*scale*.1),z:center.z+dz*(e.shiftKey?1:h*scale*.1)}
       cache=undefined
       draw()
     }
   }
+  canvas.onfocus=canvas.onblur=()=>draw()
   canvas.onpointerdown=e=>{
+    if(mode.dismiss(false)){e.preventDefault();return}
     if(e.button!==0||touches.size>=2||touches.has(e.pointerId))return
     touches.set(e.pointerId,contact(e))
     canvas.setPointerCapture(e.pointerId)
@@ -514,18 +690,20 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     if(moved){cache=undefined;draw()}
     else if(e.type==='pointerup'){
       const r=canvas.getBoundingClientRect()
-      mark({x:origin.x+(e.clientX-r.left)*scale,z:origin.z+(e.clientY-r.top)*scale})
+      if(e.clientX>=r.left&&e.clientY>=r.top&&e.clientX<r.right&&e.clientY<r.bottom){
+        mark({x:origin.x+(e.clientX-r.left)*scale,z:origin.z+(e.clientY-r.top)*scale})
+      }
     }
   }
   window.addEventListener('resize',resize)
   if(footer)new ResizeObserver(resize).observe(footer)
   resize()
-  return (s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour},metres=0,sight=s.heading)=>{
+  const update=(s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour},metres=0,sight=s.heading,competition?:Regatta)=>{
+    race=competition
     look=sight
     if(level!==metres){
       level=metres
       cache=undefined
-      get('tide').textContent=level?'Marea simulada +'+level.toFixed(1).replace('.',',')+' m · Ocre = paso cerrado · ':''
     }
     leg=pilot?.leg
     passage=pilot?.tour.legs??[]
@@ -540,7 +718,8 @@ export function installChart(height:Height,obstacles:Array<Point & {radius:numbe
     const goal=leg===undefined?undefined:passage[leg]
     const title=point?(route.value===''?'':route.selectedOptions[0].text):
       goal?.card??''
-    locate(boat,point??goal,track,reset,title)
+    locate(boat,point??goal,track,reset,title,race)
     draw()
   }
+  return Object.assign(update,{openTravel})
 }

@@ -251,3 +251,152 @@ El [primer pase completo](https://github.com/victor-cordoba/rias-sailing/actions
 | Costa | Comparar la fachada de [A Laxe](https://commons.wikimedia.org/?curid=186230568) y línea de arena de [Rodas](https://commons.wikimedia.org/?curid=48695675). Las focales y perspectivas diferirán. Distinguir el frente modelado de la foto aérea. |
 
 Pendientes Safari e iOS físicos, GPU Apple, sonido en altavoces, fluidez y coste térmico. La generación de los programas WGSL y GLSL sin dispositivo y la rasterización auxiliar de la geometría solo sirven como pruebas preliminares.
+
+### Resultado de 0.10.0
+
+[Galería y cifras de la ejecución final](docs/revisiones/0.10.0/). 226 capturas generadas, de las que se inspeccionó una selección de cada una de las seis suites, con los tres pares de reflejo, ambos costados de tráfico, las dos mareas en Rodas, los cuatro avistamientos y trece fotogramas del arcade. En la serie `mar-guixar` cambian también el agua y el nivel, por lo que no aísla el efecto del reflejo. El par `mar-reflejo-j80` mantiene la pose. La fachada de piedra junto a A Laxe necesita distintos retranqueos, la ladera de Domaio sigue demasiado lisa y los contornos de Cine bajo el casco se marcan en exceso. La textura del acero no muestra aún el contraste de un tambor pulido. Chrome usó WebGL 2 y avisó de normales ausentes en varias geometrías. Revisar las láminas de espuma en la siguiente pasada.
+
+### Rompientes y estelas en la rama
+
+En 0.10.0 se aprecia una franja de espuma demasiado continua en Cantil do Lago. La corrección posterior deja claros entre crestas del modelo atlántico. En 104 puntos del borde exterior del Lago con paso de 4 m, a los 0, 1,2, 3,8, 6 y 9,4 s del ensayo, 26, 48, 33, 52 y 48 perfiles, respectivamente, muestran un factor de espuma inferior a 0,18. Comprobación numérica del modelo y comparación auxiliar de geometría a los 0 y 3,8 s. Revisar además el encuadre de la galería con nivel cero y +1,2 m en Chrome. La espuma y el remonte son ilustrativos.
+
+En el recorrido auxiliar de escena ya no falta el atributo de normales en las 126 geometrías únicas inspeccionadas al cambiar de barco. En las láminas transparentes sin iluminación se usa la vertical media. Pendiente confirmar en el registro de Three.js que no reaparece el aviso.
+
+### Vela y bañera de los tres cascos
+
+En la rama posterior a 0.10.0 se contrastó el perfil de las tres mayores desde popa con una rasterización auxiliar sin materiales de GPU. Con carga 0,7 y botavara a −41°, +51° y −47° se corrigió la separación del pujamen. El barrido de [aparejo](tests/ropework.test.mjs) cubre 840 posturas de cinco cortes. Las cintas de refuerzo terminan en las costuras. El mapa lineal de relieve de cada vela tiene 512 × 1024 texeles y ocupa un solo canal. La tinta queda fuera de ese mapa.
+
+En el crucero se revisó la veta con una aproximación por CPU desde (0,71, 2,31, 3,34) hacia (0,76, 1,495, 2,91) con campo vertical de 52°. Se atenuó el naranja de las tablas. Verificar en navegador que el relieve no parpadea al navegar, el paño transmite luz por ambas caras y las guías no brillan como el acero. Los programas GLSL y WGSL se han generado en V8, falta probar el compilador de cada dispositivo.
+
+### Cangas desde la dársena
+
+Vistas auxiliares con el puerto y sin el resto de la escena. Fabricación a escala del juego, pendientes de la toma con luz y agua en navegador.
+
+| Ojo (x, y, z) en m | Destino (x, y, z) | Campo vertical | Inspección |
+| --- | --- | --- | --- |
+| (−4490, 4.45, −1905) | (−4648, 6.31, −1818) | 26° | Fachada de la estación y accesos desde la dársena |
+| (−4544, 3.43, −1450) | (−4648, 11, −1808) | 11° | Sur y cubiertas sobre la escollera |
+| (−4494, 15, −1994) | (−4620, 4, −1936) | 28° | Final del brazo norte frente a PNOA 4-3 |
+| (−4491.8, 3.42, −1877.44) | (−4506.8, 2.4, −1879.94) | 35° | Motoras amarradas. Repetir a 12,4 m al sur para ver la variante bimotor |
+
+El recorte por distancia de los equipos de las 296 embarcaciones amarradas se comprueba en [passage.mjs](scripts/geo/passage.mjs). Se conservan cascos y mástiles en la silueta lejana. Revisar los saltos de detalle en un acercamiento continuo y el coste de las 16 808 instancias de primer plano repartidas entre dos puertos.
+
+### Salida de Marina · Vigo
+
+[Comparativa en planta con el norte arriba](docs/revisiones/salida-marina.svg). El rojo termina con la primera colisión de la versión anterior. El verde muestra dos minutos a 064° con viento de serie. Esquema del simulador en metros, sin cartografía para uso real. En el navegador comprobar que se sigue viendo la marina al elegir la zona, la proa apunta hacia la bocana y la cinta del compás marca 064°. Trasatlánticos y Vigo · Náutico mantienen 285°. Repetir después de reiniciar y pasar a vista a bordo. La prueba de navegador de travesía lee los dígitos en las dos primeras zonas de detalle.
+
+### Estela desde popa · 293° y 6,3 kn
+
+[Antes y después en CPU](docs/revisiones/estela/). Mirar desde popa durante una cresta y repetir al cambiar de rumbo y nivel, en móvil vertical y en Cine. No deben aparecer dientes que corten las burbujas cuando el agua sube. La oclusión por una ola más cercana debe mantenerse. Comprobar uso de CPU y de las transferencias de vértices en Safari y WebGPU. No subir la espuma en bloque ni desactivar la prueba de profundidad.
+
+### Entrada de Gaspar
+
+Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamiento=gaspar`. La entrada suena una vez por visita, también si se enciende el audio con el delfín presente. Desactivar la fauna, silenciar o pausar debe cortar el motivo. Contrastar con `?avistamiento=arroaces`, sin canción. En el arcade activar «Con sonido» antes de salir, llamar a Gaspar al aparecer SOS, pausar y continuar. El rescate no debe duplicar las cuatro llamadas ni prolongarlas al volver al velero. Escuchar las consonantes y el bajo sobre el motor de los dos vehículos. La [muestra](docs/revisiones/gaspar.wav) contiene solo el motivo.
+
+### Proa y popa de los dos veleros de quilla
+
+[Posiciones, imágenes de control y límites](docs/revisiones/cubierta/). Comprobar el grátil a contraluz y el borde de la vela al cruzar de amura. Desde cubierta mirar hacia popa con el J/80 a 293° y revisar el giro de los tubos sobre la estela. Vigilar la unión de cada poste con la cubierta y que los salvavidas no invadan el paso central ni se monten en los volantes.
+
+### O Berbés · geometría en revisión
+
+[Antes, después y coordenadas](docs/revisiones/berbes/). Se repasó la explanada desde el canal y se retiraron viviendas generadas sobre las cubiertas industriales. En la vista frontal de la lonja se aprecia la franja de acceso. En Trasatlánticos hay piedra y escala entre defensas en los extremos. Repetir en navegador a ±30° de esos cuatro encuadres y en pleamar. Verificar las jambas, sombras y separación de los tejados con prismáticos. Falta cotejo de las fachadas con fotografía a ras del agua.
+
+### Cine y dirección del oleaje
+
+[Comparación de las tres embarcaciones y de la vista vertical](docs/revisiones/reflejos/). Al virar, el rizado debe seguir el viento y conservar su fase al cruzar el norte, al pausar, al navegar a ritmo acelerado y al recentrar la malla. En Cine comprobar la imagen reflejada a la altura del agua, con ola fuerte y cielo de tarde o niebla. La contribución difusa usa el tono del cielo activo. Se necesitan imágenes reales WebGL 2 y WebGPU, coste de la cadena de mipmaps y repetición en iPhone al rotar entre ambas bandas.
+
+[Escotas del J/80 y Oceanis](docs/revisiones/escotas/). Cuatro vistas diagnósticas y barrido de interferencias en V8. Pendientes primeros planos a bordo con luz rasante y giro del tambor en navegador.
+
+### Salida y viraje en la regata
+
+[Secuencia de encuadres en CPU](docs/revisiones/regata/). Comprobar además `?modo=regata` con las luces, la costa y los mandos activos. A 390 × 844 y 1194 × 834 las dos banderas y cuatro cascos deben quedar visibles desde la salida. En A se debe ver el cambio de amura y el paso marcado a babor. En la carta tienen que caber los tres vértices. Pausar durante el último segundo, girar la cámara, reanudar, volver a salir con el capitán y comprobar que el reloj vuelve a 10 s. Probar la combinación con `?modo=farina` y el regreso al velero anterior.
+
+### Instrumentos y paños
+
+[Vista de los tejidos](docs/revisiones/velas/). En el navegador, comprobar la lectura de ESP por ambas bandas y el horizonte del foque. En pausa mover la cámara a 0°, 90°, 180° y 270°. En ambas esferas el punto rojo debe marcar el mismo norte y moverse con la cámara aunque el viento esté en calma. Verificar el acceso directo Auto con el control de Salida, el regreso al trimado manual y el gesto de cazar. Comparar la carta y el progreso total en los seis paseos.
+
+## Cambio de banda
+
+[Encuadres de las cuatro figuras](docs/revisiones/tripulantes/) y estado de validación. Repetir con botavara cruzando crujía, a ambas amuras y con el mando al tope, en horizontal y vertical. Desde cubierta ninguna figura debe obstruir la vista. El primer plano de escotas y la inspección de la rueda siguen disponibles.
+
+## Vientos, abordaje y vida del casco
+
+Al norte de Vigo, buscar el velero rojo o el azul. Con el tiempo en pausa invertir el viento al través. Las dos velas deben cambiar de banda y el puño del foque debe permanecer tras el estay. Verificar en la cámara exterior que una aproximación oblicua admite pasar junto a la proa. Tocar con el costado, apartarse, volver a tocar en menos de un segundo y comparar la barra bajo la brújula con la de Embarcación. Cambiar a un casco indemne con espacio libre y volver al primero. Registrar el vídeo de navegador aparte del [ensayo matemático](tests/hull-contact.test.mjs).
+
+## Altavoz
+
+Escuchar [la muestra](docs/revisiones/sonido/). En Safari probar altavoz y auriculares, bloqueo y llamada, campanadas con la partida pausada, animación de la señal tras el control de volumen, entrada en Fariña y cambio de vehículo. Comprobar que silenciar y volver a vela no deja un segundo motor activo. El guion táctil comprueba muestras en las dos vistas.
+
+## Mayor abierta
+
+En el J/80, amollar a tope, arrumbar a ambos largos y cambiar de banda con viento flojo y fuerte. Vigilar el borde de la cruceta y el tramo inferior del obenque desde el patrón y desde popa. Las [holguras automáticas](tests/j80-shrouds.test.mjs) complementan esta prueba. El texto del controlador es «Tensión» y el porcentaje sigue siendo una estimación.
+
+## Baiona y terminal
+
+[Comparativa en CPU](docs/revisiones/baiona-guixar/). Repetir en navegador con `?vista=baiona`, `?vista=pinta`, `?vista=monteferro` y `?vista=guixar`. Comprobar ambos niveles de detalle de la carabela, contacto de popa, pantalanes, defensas y discontinuidad de Rande. Aún no hay foto lateral de contraste para Baiona.
+
+## 0.12.0 · Línea de flotación, recuperación y Augacero
+
+[Galería de capturas](docs/revisiones/0.12.0/). Con Vite, dist y Chromium disponible en `CHROME_PATH`, después de los seis grupos de navegador ejecutar también lo siguiente.
+
+```sh
+node scripts/closeups.mjs
+WEBGPU=1 node scripts/closeups.mjs barco
+node scripts/rescue.mjs
+node scripts/chart-departure.mjs
+```
+
+- A 1280 × 735 observar las dos bandas del ILCA a 33°, Oceanis a 23°, J/80 por popa a 18°, 6,3 nudos y rumbo 293°. Comparar el horizonte hacia Rande a 042° en Equilibrada y Cine. El ángulo de cámara es independiente del rumbo. Contrastar con [la guía del jugador](docs/JUGAR.md).
+- En Chromium sin pantalla, el compositor de Vulkan devolvía un solo color después de presentar la textura. Para WebGPU, capturar el lienzo en el mismo turno del último dibujo. Verificar el backend antes de guardar. En el J/80 el resultado permite leer herrajes, velas y contacto de ambas bandas igual que en WebGL 2.
+- En 852 × 393 se corrigieron un panel que tapaba al patrón en el agua y una acción activa al pausar. La nueva prueba mantiene un contacto real en cada fase. En 393 × 852 se probaron dos cierres con Escape, la marca previa, tierra, agua, confirmación, rueda, virada y el inicio del paseo de Vigo a Baiona. La insignia 02 se observó en cuatro tamaños, incluido 1194 × 834 con movimiento reducido.
+- En el primer plano de la carrera se corrigió el solapamiento de pelo, boca y bandas de la chaqueta. Se repitieron los trece encuadres de viaje de los dos vehículos. El contraplano del rescate de Gaspar ahora comparte el mapa de salpicaduras. WebGPU se comprobó también en cuatro vistas nocturnas. La tasa física de 60 Hz no acredita 60 fotogramas por segundo. Falta medir en Safari de iPad y iPhone.
+
+### As Avenidas y paseo de Cangas · Después de 0.12.0
+
+[Comparativas de proyección y encuadres](docs/revisiones/fachadas/). En Vite, ejecutar `node scripts/closeups.mjs avenidas paseo-cangas` con ambas API. En dist, abrir cada vista, cambiar de referencia y volver al gobierno. Verificar que al salir de los prismáticos se conservan posición, destino y reloj. Probar el reflejo a contraluz, la nitidez de las persianas, la franja de agua y la desaparición de detalle al alejarse. Repetir la vuelta desde Baiona. Quedan pendientes el navegador, el contraste fotográfico a la altura de la cubierta y las mediciones en Safari físico.
+
+### Maniobra y reflejos del aparejo
+
+Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego con `node scripts/closeups.mjs winche gobierno` y `WEBGPU=1 node scripts/closeups.mjs winche gobierno`. Son vistas opcionales, fuera de la batería por defecto. Comprobar en el J/80 y el Oceanis la transición del hilo claro al pasar de la polea a la primera vuelta, las sombras y el asiento del brazo fijo. Virar y observar el reflejo sobre los tambores y escotillas. Cambiar a ILCA para comprobar que el foque ausente no se refleja. En el J/80 girar de tope a tope y comprobar la mano. Repetir en móvil en vertical, tableta y escritorio con las tres calidades. Pendientes la revisión de navegador del lote y la comparación con herrajes fotografiados a bordo.
+
+## Illas de San Simón
+
+[Comparar ambas orillas, los tres arcos y el desembarco](docs/revisiones/san-simon/). Las vistas con 393 × 852, 1194 × 834 y 1440 × 900 son proyecciones de CPU. Se ha corregido la unión del desembarco con el primer pabellón y la falta de sotobosque. Repetir en WebGL 2, WebGPU y Safari la llegada desde Rande y desde el este, la vista en los tres niveles de agua y la vuelta al Náutico. Verificar posición de rótulos, paso cerrado bajo las bóvedas y ausencia de oclusión del puente por el relieve. Faltan fotos laterales tomadas en la ría.
+
+## Bouzas · Terminal
+
+[Antes y después](docs/revisiones/bouzas/). Probar `?vista=bouzas` y `?vista=terminal` en las dos API. Revisar que los prismáticos a 3× en vertical no cortan los extremos del barco. En vista oblicua comprobar continua la cara exterior del muelle, defensas por delante del muro y extremos de amarras a flote y en norái. Los niveles de control son 0, 0,44 y 1,20 m. Verificar que nunca se repite la textura del nombre en la rampa. El nombre y el barco son ficticios.
+
+## Alcabre
+
+[Comparación, referencia y vistas de control](docs/revisiones/alcabre/). Repetir `?vista=alcabre` y `?vista=espigon` con WebGL 2 y WebGPU a 393 × 852, 1194 × 834 y 1440 × 900. Recorrer en ambos sentidos la costa desde Bouzas y comprobar el cambio de mapa en la carta y a través de los prismáticos. Bloquear solo la imagen 4-4 y repetir con atlas. En el lado de la playa debe verse el muro hasta el agua y en la cara opuesta, las piedras sobre la pendiente. Comparar la arena con niveles 0, 0,44 y 1,20 m. Buscar una referencia lateral para validar torre, alzados y materiales.
+
+## Samil
+
+[Antes, después y detección del corte de espuma](docs/revisiones/samil/). Repetir `?vista=samil` en móvil, tableta y escritorio con el oleaje de poniente y después con levante. Acercarse por el oeste al puesto central. Pausar, alternar los niveles 0, +0,4, +0,8 y +1,2 m y regresar al inicio. Inspeccionar cortes, cintas suspendidas, charcos separados de la rompiente y halos al pasar de la malla general a la malla local. Cambiar Equilibrada/Cine y WebGL 2/WebGPU. Comprobar también las uniones con Alcabre, la transparencia del follaje y los tiempos de fotograma en iOS.
+
+### Pala y orza del ILCA
+
+[Perfil y comparación de tres cartas](docs/revisiones/orza/). Acercar la cámara a la popa y girar la caña a ambas bandas con la pala arriba y abajo. Verificar en los tres modos de carta el cambio de rayas al modificar orza, barco y marea. Confirmar en pantalla estrecha que se puede leer la alerta y pulsar Pedir ayuda y Parar ayuda. Con el barco parado, levantar la orza y soltar la pausa. Revisar que el buque flota donde estaba, sin salto ni reinicio del daño.
+
+## Illa de Toralla
+
+[Comparativa y referencia en planta](docs/revisiones/toralla/). Se revisaron vistas a nivel del mar, detalle a 3× y tres proporciones de pantalla por software. Desde Samil la torre perdía el puente y los árboles a simple vista. Se amplió la distancia del perfil y se conservaron los pasamanos solo de cerca. Se variaron los tejados y las copas y se revisaron las rampas en la costa baja.
+
+Pendiente en navegador. Con Vite ejecutar `node scripts/closeups.mjs toralla ponte-toralla poniente` y repetir con `WEBGPU=1`. Vigilar reflejos y juntas de las terrazas, contacto con el tablero desde los dos lados, visibilidad del cierre al ampliar la carta y lectura del único rótulo en la isla desde Samil. Contrastar con perfiles laterales autorizados antes de dar por bueno el alzado.
+
+## O Vao · Coruxo
+
+[Comparativa](docs/revisiones/vao/) desde el mismo punto antes y después. Se revisaron por software las vistas de 393 × 852, 1194 × 834 y 1440 × 900. Comprobar con Vite y `node scripts/closeups.mjs vao` en ambos motores. Al pasar por el costado del arenal, vigilar hojas flotantes, la línea de arena seca y los extremos de la pasarela. En los prismáticos, las casetas deben quedar por delante del arbolado. Confirmar la desaparición del detalle de hierba sin salto de color.
+
+Con el barco orientado al sur, alternar vientos de 0° y 180° para comparar el retorno de espuma, y niveles de 0 a +1,2 m. Se analizaron por software 146 880 puntos interiores de los triángulos en tres zonas y cuatro niveles, con rumbos de viento de 334° y 26°. En ellos la espuma quedó por encima del agua y el relieve. Faltan comprobaciones del búfer de profundidad, el mezclado y la imagen final en Safari.
+
+## Cat 16 · trapecio, personas y aparejo
+
+[Retratos anteriores y actuales, carro, cincha, cambio de banda y costa de O Vao](docs/revisiones/cat16/). Se inspeccionaron tres relaciones de aspecto, detalle del tejido, postura y barrido de la botavara. Una primera postura escondía la barbilla del proel detrás del chaleco. Una corrección posterior de la altura dejaba las manos bajo la lona. Ahora las articulaciones se ajustan a la curva del trampolín y se comprueba la holgura en virada y trasluchada.
+
+Con Vite en 5173 repetir `node scripts/closeups.mjs cat16 trapecio arnes barra carro` en WebGL 2 y con `WEBGPU=1`. Con la compilación en 4173 probar `node scripts/fleet.mjs --cat16` y verificar el selector rápido con una mano ocupada en la caña. Comparar 0, 1 y 2 tripulantes fuera al través y ambos sentidos de giro. Mirar la estela a ras de agua, comprobar que el foque conserva su ventana al cambiar de amura y revisar el campo de visión desde el arnés. Quedan por hacer esas pruebas y las de Safari en dispositivos. El diagnóstico por software excluye controles, efectos de GPU y medidas de rendimiento.
+
+### A Fontaíña, Samil y puente de Toralla · 22/12/2026
+
+[Serie de comparación con referencias reales y ortofoto](docs/revisiones/coruxo/). Se inspeccionó el cambio de silueta por la corrección de cota, la línea de pleamar y la unión con O Vao. Ráster de diagnóstico en CPU de las mallas y cámaras, con aproximación de materiales. Los formatos de pantalla prueban encuadres. Quedan pendientes probar la interfaz táctil y el agua con WebGL 2 y WebGPU en hardware y cotejar las aristas del puente. Las fachadas y los árboles siguen lejos de la referencia fotográfica.

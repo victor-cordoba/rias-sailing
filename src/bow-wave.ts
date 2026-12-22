@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {foamSheet} from './spindrift.ts'
 
 // One draw per moving bow. A thin, translucent lip rolls out of each
 // shoulder. Its highest edge sheds drops on short ballistic trajectories.
@@ -25,6 +26,7 @@ export function shoulder(parent:T.Object3D,texture:T.Texture,ferry=false){
     uv.setXY(i+2,.48,.58)
   }
   g.setIndex(indices)
+  foamSheet(g)
   const material=new T.MeshBasicMaterial({map:texture,transparent:true,side:T.DoubleSide,
     depthWrite:false,vertexColors:true,forceSinglePass:true})
   const mesh=new T.Mesh(g,material)
