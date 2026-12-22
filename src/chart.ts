@@ -18,6 +18,7 @@ type Height = (x:number,z:number)=>number
 const mile=1852
 import {geographicPoint} from './terrain'
 import {starts,type Obstacle} from './navigation'
+import {museumWatch,gallery} from './alcabre-site'
 import {bouzasWatch,terminal} from './bouzas-site'
 import {sanAnton,sanSimon,islesWatch} from './simon-site'
 import {swimBuoys} from './rodas'
@@ -309,7 +310,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       const towns=starts.filter((p,i)=>p!==islesWatch&&
         (zoom>=2||zoom>=0&&(i<5||p.name==='Monteferro'||p.name==='Baiona · Monterreal'))).map(p=>{
         const name=zoom>=2&&p.name==='Cíes · Rodas'?'Rodas':localName(p.name)
-        return caption(p===bouzasWatch?terminal:p,zoom>=2&&name==='San Simón'?'Ensenada de San Simón':name)
+        return caption(p===museumWatch?gallery:p===bouzasWatch?terminal:p,zoom>=2&&name==='San Simón'?'Ensenada de San Simón':name)
       })
       if(zoom>=2)towns.unshift(caption(sanSimon,'San Simón'),caption(sanAnton,'San Antón'))
       if(ref)towns.unshift({name:ref.name,x:X(ref.x),y:Y(ref.z),width:ctx.measureText(ref.name).width+14})

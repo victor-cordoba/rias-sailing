@@ -1,4 +1,5 @@
 import {carrierHull,hullCoating,parkedCar} from './ro-ro.ts'
+import {buildAlcabre} from './alcabre.ts'
 import {buildBouzas} from './bouzas.ts'
 import {carrier} from './bouzas-site.ts'
 import {registerSimon} from './simon.ts'
@@ -1443,7 +1444,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     for(const part of batches[kind]){
       const m=part.matrix.elements
       const cell=kind==='fitting'?180:kind==='balcony'?760:5000
-      const sector=districtName==='Bouzas'?'terminal':Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
+      const sector=districtName!=='Puerto'?districtName:Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
       const key=sector+(part.floating?'/float':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
@@ -1471,6 +1472,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // would stretch their culling spheres across the channel to Cangas.
   const updateLines=buildBouzas(area,height,port)
   for(const kind of kinds)upload(kind,4400,'Bouzas')
+  buildAlcabre(area,height)
+  for(const kind of kinds)upload(kind,3100,'Alcabre')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
   let built=false,islesBuilt=false

@@ -24,6 +24,7 @@ import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
+import {museumWatch,alongMuseum} from '../../src/alcabre-site.ts'
 import {bouzasPoint,terminal,carrier,bouzasWatch} from '../../src/bouzas-site.ts'
 import {fairleads} from '../../src/bouzas.ts'
 import {crossing as footbridge,islesWatch} from '../../src/simon-site.ts'
@@ -32,7 +33,8 @@ import {footprints,departureProblem} from '../../src/chart-travel.ts'
 const data=await readFile(new URL('../../src/vigo.b64',import.meta.url),'utf8')
 const sectors=await readFile(new URL('../../src/harbours.b64',import.meta.url),'utf8')
 const islands=await readFile(new URL('../../src/cies.b64',import.meta.url),'utf8')
-const {height,base,patches}=await coastField(data,sectors+'\n'+islands)
+const alcabre=await readFile(new URL('../../src/alcabre.b64',import.meta.url),'utf8')
+const {height,base,patches}=await coastField(data,sectors+'\n'+islands+'\n'+alcabre)
 const {width:w,rows:h,x0,z0,land,step}=base
 const count=w*h
 const col=x=>(x-x0)/step, row=z=>(z-z0)/step
@@ -123,7 +125,11 @@ assert.ok(detailsCangas.length&&detailsCangas.every(m=>!m.visible))
 assert.ok(ramps&&!ramps.visible)
 assert.ok(armour.length>0&&armour.every(mesh=>!mesh.visible))
 assert.ok(fittings.some(m=>m.visible)&&fittings.every(m=>!m.visible||m.boundingSphere.center.x>0))
-assert.equal(visiblePort()+hiddenGear()+[...lagoonRocks,...armour,...detailsCangas,ramps].reduce((n,mesh)=>n+mesh.count,0),all)
+const museum=elevations.filter(m=>m.name.startsWith('Alcabre · '))
+const railings=museum.filter(m=>m.name==='Alcabre · rubble'||m.name==='Alcabre · balcony')
+assert.ok(railings.length>=2&&railings.every(m=>!m.visible))
+assert.ok(museum.length>railings.length&&museum.every(m=>m.visible||railings.includes(m)))
+assert.equal(visiblePort()+hiddenGear()+[...railings,...lagoonRocks,...armour,...detailsCangas,ramps].reduce((n,mesh)=>n+mesh.count,0),all)
 harbour.update(-4380,-1730,false,1.2)
 assert.ok(armour.every(m=>m.visible&&m.position.y===0))
 assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
@@ -143,6 +149,7 @@ harbour.update(-4600,0,true)
 assert.ok(yardsOnly.every(m=>m.visible)&&city.every(m=>!m.visible))
 assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
 assert.ok(fittings.every(m=>!m.visible))
+assert.ok(museum.every(m=>m.visible))
 assert.equal(visiblePort()+hiddenGear()+city.reduce((n,m)=>n+m.count,0),all)
 harbour.update(150,-60,false)
 assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
@@ -232,6 +239,30 @@ const portCount=portObstacles.length
   assert.equal(original.parent.children.length,batches)
   assert.equal(portObstacles.length,portCount)
   harbour.update(150,-60,false)
+}
+// Alcabre. The east face is solid even at high water. The other side
+// is a sloping breakwater. Probe both with the longitudinal axis parallel.
+{
+  harbour.update(museumWatch.x,museumWatch.z,false)
+  assert.ok(museum.every(m=>m.visible))
+  const contacts=new Set(portObstacles.filter(o=>Math.hypot(o.x+3374,o.z-2088)<110).map(o=>o.hull))
+  assert.equal(contacts.size,2)
+  for(const id of Object.keys(fleet)){
+    assert.equal(departureProblem(museumWatch,id,height,1.2,portObstacles),'')
+    const hit=(u,v)=>contact({...start(id),...alongMuseum(u,v),heading:45},height,portObstacles)
+    for(let u=32;u<=115;u+=.5){
+      assert.equal(hit(u,17),'Colisión')
+      assert.equal(hit(u,24),'')
+      assert.equal(hit(u,-8),'Encallado')
+    }
+    for(let u=130;u<=146;u+=.5){
+      assert.equal(hit(u,23.5),'Colisión')
+      assert.equal(hit(u,31),'')
+    }
+  }
+  harbour.update(150,-60,false)
+  assert.equal(portObstacles.length,portCount)
+  console.log('Alcabre · contacto de muro, escollera y ensanche del faro')
 }
 for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
@@ -434,7 +465,8 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   // A clear spawn alone missed the collision 29 s after casting off at Vigo.
   // Exercise the live hull, wind, leeway and both ferries, without steering.
   const scan=nearbyObstacles(all,portObstacles.length)
-  for(const site of [starts[0],starts[11],starts[12],islesWatch,bouzasWatch])for(const id of Object.keys(fleet))for(const auto of [false,true]){
+  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch]
+  for(const site of launches)for(const id of Object.keys(fleet))for(const auto of [false,true]){
     const s=departureState(id,site),input=defaults()
     const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
     move(0,true,1,true)
@@ -449,7 +481,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
     if(site===starts[11])assert.ok(s.x>410&&s.z<68,'Fuera de la bocana en '+label)
   }
   move(0,true,1,true)
-  console.log('Vigo, Bouzas e Illas de San Simón · 30 salidas sin timón durante 120 s con tráfico')
+  console.log('Con tráfico ·',launches.length*Object.keys(fleet).length*2,'salidas sin timón durante 120 s')
   const calls=[{x:132,z:65},{x:-4447,z:-1817}]
   const closest=calls.map(()=>Infinity)
   const last=dynamic.map(({x,z})=>({x,z}))

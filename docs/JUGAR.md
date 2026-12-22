@@ -68,6 +68,14 @@ El segundo bloque separa el viento real simulado en ámbar del aparente en azul.
 
 En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. Selecciona **Pilono norte de Rande** o **Pilono sur de Rande** para distinguir las dos torres. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](revisiones/0.5.0/).
 
+## Tres salidas para explorar la costa de cerca
+
+Abre **Ajustes → Salida → Zona de salida**. Estas opciones corresponden a la rama de desarrollo posterior a 0.12.0. Puedes tocar los prismáticos y elegir una referencia sin cambiar el rumbo.
+
+- En **Illas de San Simón** busca los tres arcos entre San Simón y San Antón. El canal bajo el puente está cerrado para los veleros. La salida **San Simón** sigue en la ensenada y conserva su recorrido.
+- En **Bouzas · Terminal** verás el costado del portacoches *Cíes*. Prueba a cambiar la altura del mar y sigue los cabos del barco hasta los noráis.
+- En **Alcabre · Museo do Mar** elige **Museo do Mar** para ver las cubiertas a dos aguas o **Faro do Museo** para acercar la punta del espigón. El barco sale hacia la boca de la ría, con el museo por babor. Las rocas de la cara exterior pueden dejarte encallado.
+
 ## Por Rande hasta San Simón y las Cíes
 
 1. Abre **Ajustes → Salida → Paseos guiados** y toca **Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **▶▶** junto al reloj para acelerar o toca la caña para gobernar.

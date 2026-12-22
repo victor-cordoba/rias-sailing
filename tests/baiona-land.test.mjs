@@ -12,7 +12,7 @@ import {landmarks,sightline,behindLand} from '../src/landmarks.ts'
 import {buildPort,portObstacles} from '../src/port.ts'
 
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
-const {height}=await coastField(await read('vigo'),await read('harbours')+' '+await read('cies'))
+const {height}=await coastField(await read('vigo'),await read('harbours')+' '+await read('cies')+' '+await read('alcabre'))
 
 test('Prismáticos · la cima se ve desde la salida de Monteferro',()=>{
   const eye={...starts.find(p=>p.name==='Monteferro'),y:2.1}
@@ -81,7 +81,14 @@ test('Puerto · carga diferida al sur sin alterar colisiones ni dibujos en Vigo'
   }
   const initial=new Set(meshes()),contacts=structuredClone(portObstacles)
   const originals=[...initial].filter(m=>m.geometry.hasAttribute('frontage'))
-  assert.equal(originals.length,9)
+  // Maintain all nine original urban grids. Alcabre uses the same material
+  // with a separate geometry, visible in binoculars but culled at 1× in Vigo.
+  const museum=originals.filter(m=>m.name==='Alcabre · house')
+  assert.equal(originals.filter(m=>m.name.startsWith('Puerto · ')).length,9)
+  assert.equal(museum.length,1)
+  assert.equal(new Set(originals.map(m=>m.geometry)).size,originals.length)
+  harbour.update(150,-60,false)
+  assert.ok(!museum[0].visible)
   assert.equal(new Set(originals.map(m=>m.material)).size,3)
   const layouts=originals.map(m=>{
     const grid=m.geometry.getAttribute('frontage')
@@ -90,6 +97,7 @@ test('Puerto · carga diferida al sur sin alterar colisiones ni dibujos en Vigo'
   })
   harbour.update(150,-60,true)
   assert.equal(meshes().length,initial.size)
+  assert.ok(museum[0].visible)
   harbour.update(-9524,13634,true,1.2)
   const added=meshes().filter(m=>!initial.has(m))
   assert.ok(added.length>0&&added.length<=14)

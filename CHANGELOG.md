@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **Alcabre · Museo do Mar**. Mira las naves de la antigua conservera y el faro desde el agua. En la cara del espigón que da a la playa puedes tocar el muro. Del otro lado, la escollera cambia de aspecto con la marea.
+
 - **Bouzas · Terminal** da acceso al frente de vehículos. El portacoches ficticio *Cíes* está amarrado al muelle. Mira las marcas de calado, la rampa de popa y los largos al subir el nivel del mar.
 
 - Nueva salida **Illas de San Simón**. Las dos islas se distinguen desde la ensenada. El puente de tres arcos, el lazareto y San Antón tienen referencias en los prismáticos. El paso bajo el puente está cerrado para los veleros.
