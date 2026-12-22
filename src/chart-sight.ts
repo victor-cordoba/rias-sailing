@@ -1,3 +1,4 @@
+import {bearingLabel} from './wind-dial.ts'
 import {starts} from './navigation.ts'
 import {landmarks,sightline,type Landmark} from './landmarks.ts'
 
@@ -19,6 +20,15 @@ export function visualFix(boat:Spot,target:Landmark){
 }
 
 export const lengthNM=(metres:number)=>(metres/1852).toFixed(2).replace('.',',')+' M'
+
+// Keep short marks readable. At the centre of the hull no unique
+// bearing exists. Continue to use nautical miles for longer legs.
+export function chartMark(dx:number,dz:number){
+  const range=Math.hypot(dx,dz)
+  const distance=range<185.2?Math.round(range)+' m':lengthNM(range)
+  const direction=range<.5?'—':bearingLabel(Math.atan2(dx,-dz)*180/Math.PI)
+  return 'Marca · '+distance+' · Demora '+direction
+}
 
 // Sort a snapshot only at opening so the native touch picker does not
 // move under a finger while the boat sails. Preserve IDs used by the chart.

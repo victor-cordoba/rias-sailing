@@ -2,6 +2,14 @@
 
 Conserva el nombre comercial, el lema y las tildes. Habla en español de España. Este repositorio privado es `victor-cordoba/rias-sailing`, independiente de Learn. El jugador dirige el desarrollo desde el iPad y necesita probar en Safari con el Mac apagado. La prioridad es navegar, leer el mar y reconocer las Rías Baixas desde cubierta.
 
+## Ahorro de minutos de GitHub Actions
+
+El propietario ha solicitado agrupar cambios. Mantener la tarea horaria para desarrollo. Hasta la renovación del 1 de enero de 2027 UTC, evitar nuevos consumos automáticos salvo indicación posterior del propietario. Consultar resultados existentes es suficiente para diagnosticar las revisiones ya realizadas. No cambiar facturación, presupuestos ni planes.
+
+1. Consultar primero las ramas, PR, SHA y desencadenantes. Trabajar en `codex/ria-siguiente-lote` sin PR abierta. Un push ahí no consume minutos con los workflows comprobados en c30e044. Abrir una PR, incluso en borrador, o empujar a su rama vuelve a ejecutar los seis grupos completos.
+2. Conservar el trabajo en commits y validar con Node 24, Python y navegador en el entorno de desarrollo cuando esté disponible. Si Cloud falla, avanzar en lo independiente y dejar constancia de las pruebas pendientes. No disparar Actions como sustituto de cada ensayo local ni reintentar automáticamente.
+3. Tras la renovación, preparar una sola PR por conjunto de mejoras significativas y un pase completo de revisión visual con todas las pruebas. La comprobación nativa de producción posterior a cada integración permanece obligatoria. No se concede permiso para omitir pruebas, fusionar trabajo sin revisar o desplegar por otro medio.
+
 ## Retomar el trabajo
 
 1. Lee [README](README.md), [PROYECTO](PROYECTO.md), [auditoría y hoja de ruta](docs/AUDITORIA.md), [Codex Cloud](docs/CODEX-CLOUD.md), [Hostinger](docs/HOSTINGER.md), [investigación](docs/investigacion/README.md) y los anexos de [gráficos](docs/investigacion/graficos.md), [geografía](docs/investigacion/geografia.md) y [navegación](docs/investigacion/vela.md).
