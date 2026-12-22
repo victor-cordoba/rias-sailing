@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {freighterHull} from './express.ts'
 import {batch} from './deck.ts'
 
 type Point=[number,number,number]
@@ -162,25 +163,100 @@ export function landingParty(cars:T.Group){
   steelwork.finish()
 }
 
+// A continuous bow, flared topsides and a partly immersed transom. The
+// 4.75 m working deck matches the crane sling and the feet of the crew.
+function coastalFreighter(work:Skin){
+  const {halfLength:L,halfBeam:B}=freighterHull
+  const stations=[
+    [-L,.03,1.29],[-43.4,1.38,1.17],[-42,3.82,.93],[-40,6.27,.64],
+    [-37,8.77,.27],[-34,10.31,.12],[-31,11.27,.04],[-28,B-.1,0],
+    [31,B-.1,0],[36,11.35,.09],[40,10.72,.19],[42.6,9.08,.27],[43.9,6.23,.29],[L,.01,.29]
+  ]
+  work.loft(stations.map(([z,w,r]):Point[]=>[
+    [0,4.75+r,z],[w*.99,4.75+r,z],[w,4.61+r,z],[w,3.71,z],[w*.97,.52,z],
+    [w*.85,-1.34,z],[0,-3.7,z],[-w*.85,-1.34,z],[-w*.97,.52,z],
+    [-w,3.71,z],[-w,4.61+r,z],[-w*.99,4.75+r,z]
+  ]),0x283c50)
+  for(const side of [-1,1]){
+    const stripe=stations.map(([z,w]):Point[]=>[
+      [side*w*.963,.64,z],[side*w*.982,.64,z],[side*w*.943,-.31,z],[side*w*.875,-.31,z]
+    ])
+    work.loft(side>0?stripe:stripe.map(row=>row.reverse()),0x9f3f2d)
+    for(let i=1;i<stations.length;i++){
+      const [a,wa,ra]=stations[i-1],[b,wb,rb]=stations[i]
+      work.rod([side*wa,4.69+ra,a],[side*wb,4.69+rb,b],.109,steel)
+      if(a>=-28&&b<=31)continue
+      work.rod([side*wa*.99,4.73+ra,a],[side*wa*.99,5.66+ra,a],.054,steel)
+      for(const h of [5.2,5.66])work.rod([side*wa*.99,h+ra,a],[side*wb*.99,h+rb,b],.04,steel)
+    }
+    for(let i=0;i<15;i++)work.box(side*11.49,4.1,-26+i*3.9,.07,.23,1.08,rubber)
+    for(const z of [-25,-1,19,27]){
+      work.box(side*11.516,2.42,z,.09,1.68,.27,night)
+      for(let i=0;i<6;i++)work.box(side*11.57,1.82+.24*i,z,.02,.073,i%2?.19:.29,white)
+    }
+    for(const z of [-24,-14,14,26]){
+      work.box(side*10.31,4.82,z,1.22,.14,.61,night)
+      for(const d of [-.32,.32])work.disc(side*10.31+d,4.89,z,.171,.36,steel)
+    }
+  }
+  // Chart room, wings, bridge glazing, service decks and funnel.
+  work.box(0,8.65,26,17.38,7.8,12,0xced7d5)
+  for(let k=0;k<3;k++){
+    work.box(0,7.35+k*2.35,26,18.15,.15,12.7,white)
+    for(let j=0;j<7;j++){
+      for(const side of [-1,1])work.box(side*8.71,6.16+k*2.35,21.2+j*1.58,.16,.64,.8,glass)
+    }
+  }
+  work.box(0,13.51,23,15,2.18,6,0xccd6d3)
+  work.box(0,12.47,23,21.57,.22,7,steel)
+  work.box(0,14.73,23,16.09,.26,6.82,white)
+  for(let j=-5;j<=5;j++)work.box(1.324*j,13.8,19.94,1.21,1.12,.17,glass)
+  for(const s of [-1,1])for(let j=0;j<4;j++)work.box(7.52*s,13.8,20.84+j*1.41,.15,1.12,1.29,glass)
+  work.box(0,14.35,30,4.51,4.24,3.84,orange)
+  work.box(0,16.72,30,4.6,.85,3.95,night)
+  work.disc(0,14.85,23,.15,6.8,white)
+  for(const y of [16,18.71,20.2])work.box(0,y,23,5,.16,.27,steel)
+  for(const side of [-1,1])work.rod([0,20.2,23],[side*4,14.85,25],.026,steel)
+  // Six bays of separately coloured stacks. Their aft doors and fittings
+  // face the player during the crane shot.
+  const colours=[0xa14d38,0x276271,0xa38244,0x507567,0x763832]
+  for(let i=0;i<6;i++){
+    const z=-32+i*8
+    for(let j=0;j<2;j++)for(let lane=0;lane<5;lane++){
+      if(j&&lane<2&&i%3===0)continue
+      const x=4.735-lane*2.61,y=6.06+j*2.6
+      work.box(x,y,z,2.56,2.56,7.88,colours[(i+2*j+lane*2)%5])
+      if(i===5){
+        for(const s of [-1,1])work.box(x+s*.75,y,z+3.99,.051,2.42,.065,steel)
+        work.box(x,y,z+3.96,.044,2.46,.06,night)
+      }
+    }
+  }
+}
+
 export function deckCrane(parent:T.Group){
   const work=batch(parent,.22,.51)
-  for(let i=-18;i<=18;i++){
+  coastalFreighter(work)
+  for(let i=-13;i<=14;i++){
     const z=i*2
     work.disc(11.39,4.65,z,.044,1,steel)
     work.box(11.39,5.63,z,.088,.088,2.03,steel)
     work.box(11.39,5.18,z,.05,.05,2.03,steel)
-    if(i%2===0)work.box(11.55,2.3,z,.236,4.48,.34,night)
+    if(i%2===0)work.rod([11.18,.06,z],[11.5,4.54,z],.164,night)
   }
   for(let i=0;i<6;i++){
-    const z=-33+i*8
-    for(let j=0;j<13;j++)work.box(6.01,7.42,z+j*.6-3.6,.116,5.19,.16,0x354654)
-    for(const k of [-1,1])work.box(6.05,7.42,z+k*3.8,.174,5.26,.166,steel)
+    const z=-32+i*8
+    for(let j=0;j<21;j++)work.box(6.012,7.37,z+j*.36-3.6,.082,5.11,.095,0x394856)
+    for(const k of [-1,1])work.box(6.05,7.37,z+k*3.8,.174,5.18,.166,steel)
+    work.box(6.07,7.37,z,.124,.112,7.94,steel)
   }
   for(let i=0;i<14;i++){
     const x=8+i
     work.rod([x,16.25,8],[x+1,17.7,8],.066,brass)
     work.rod([x,17.7,8],[x+1,16.25,8],.066,brass)
   }
+  work.box(8,10.2,8,1,12,1,brass)
+  work.box(15,16,8,16,.67,.67,brass)
   work.box(15,17.66,8,14,.15,.25,brass)
   work.rod([8,16,8],[8,21,8],.32,brass)
   work.rod([8,21,8],[21,17.66,8],.054,night)

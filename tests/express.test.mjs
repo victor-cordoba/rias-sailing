@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {alertSide,raceClock,race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight,followX,safeX} from '../src/express.ts'
+import {alertSide,freighterHull,raceClock,race,advance,gateX,goal,points,sequence,gates,pierX,canal,delivered,patrols,cutter,flight,followX,safeX} from '../src/express.ts'
 
 import * as T from 'three/webgpu'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from '../src/express-craft.ts'
@@ -201,4 +201,49 @@ test('El canal limita el dibujo de casas, luces y grúas al tramo de la carrera 
   }
   channel.dispose()
   assert.equal(scene.children.length,0)
+})
+
+test('El carguero no atraviesa la lancha ni la cámara si se sale girando a babor',()=>{
+  const side=freighterHull.x+freighterHull.halfBeam
+  const tip=freighterHull.distance+freighterHull.halfLength
+  for(const jet of [false,true])for(const aspect of [390/844,874/402]){
+    const arm=(jet?.52:1)*(14+Math.max(0,1/aspect-1)*4)
+    const s={...race(jet),phase:'countdown'}
+    const tick=raceClock()
+    tick(s,3,-1,false)
+    let contact=false
+    while(s.distance<tip+arm+12&&s.time<4){
+      tick(s,1/60,-1,false)
+      if(s.bump&&s.distance<tip){
+        contact=true
+        assert.ok(s.message.includes('cargueiro'))
+      }
+      if(s.distance<=tip+7)assert.ok(s.x>=side+(jet?1.85:3.53)-1e-6)
+      const eye=followX(s.x,s.distance,arm)
+      for(let i=0;i<=20;i++){
+        if(s.distance-arm*i/20<=tip)assert.ok(s.x+(eye-s.x)*i/20>side)
+      }
+    }
+    assert.ok(contact)
+  }
+})
+
+test('La recogida en turbo se decide en el cruce exacto de la puerta',()=>{
+  for(const side of [-1,1])for(const inside of [true,false]){
+    const steer=inside?side:-side
+    const s={...race(),phase:'run',x:gateX(1)+(inside?12.67:13.33)*side,steer,distance:599.94,speed:396}
+    advance(s,1/60,steer,true)
+    assert.equal(s.gate,2)
+    assert.equal(s.loaded,inside?1:0)
+    assert.equal(Math.abs(s.x-gateX(1))>13,inside)
+  }
+})
+
+test('El eje longitudinal de las patrulleras coincide con la marcha en ambas orillas',()=>{
+  for(let i=0;i<patrols.length;i++)for(let d=patrols[i]-740;d<patrols[i]-120;d+=4){
+    const a=cutter(i,d),b=cutter(i,d+1)
+    const dx=b.x-a.x,dz=a.distance-b.distance
+    const agreement=(-Math.sin(a.yaw)*dx-Math.cos(a.yaw)*dz)/Math.hypot(dx,dz)
+    assert.ok(agreement>.994)
+  }
 })

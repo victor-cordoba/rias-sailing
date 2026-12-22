@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- Fariña Express estrena carguero con casco curvo, contenedores, puente y reflejos de cubierta. Ya no se puede atravesar el costado al salir. El turbo puntúa en el plano de la puerta. Las patrulleras apuntan en su sentido de avance y permanecen a la vista hasta pasar. Gaspar libera los mandos al entrar y retira la patrulla interceptada de la escena y el radar.
+
 - El pujamen de la mayor se ajusta a la botavara y el foque gira alrededor de su grátil inclinado. Cintas de carga rematadas en las costuras, relieve de paños separado de los dibujos y teca con fibra longitudinal y tapones en el Oceanis.
 
 - Winches con guía de salida y tres o cuatro vueltas de escota ajustadas al tambor. El acero recoge bandas de luz al rodearlo. Relieve de rombos limitado a las superficies antideslizantes de las tres cubiertas.

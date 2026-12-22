@@ -243,6 +243,26 @@ try{
   await snap('carguero')
   if(await ui('skip-scene').isVisible())await ui('skip-scene').tap()
   await ui('turbo').waitFor({state:'visible'})
+  // Hold throttle and helm during the countdown and cancel both contacts.
+  const thumbs=await page.evaluate(()=>['turbo','starboard'].map((id,i)=>{
+    const rect=document.getElementById(id).getBoundingClientRect()
+    return {id:i+1,x:rect.left+rect.width/2,y:rect.top+rect.height/2}
+  }))
+  await page.evaluate(()=>{
+    const controls=document.getElementById('express-controls')
+    for(const type of ['pointerdown','pointercancel']){
+      for(const id of ['starboard','turbo']){
+        document.getElementById(id).addEventListener(type,e=>{
+          if(e.pointerType==='touch')controls.dataset[type+id]='received'
+        },{once:true})
+      }
+    }
+  })
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:thumbs})
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
+  for(const type of ['pointerdown','pointercancel'])for(const id of ['starboard','turbo']){
+    assert.equal(await ui('express-controls').getAttribute('data-'+type+id),'received',type+' '+id)
+  }
   await page.keyboard.down('Space')
   await page.waitForFunction(()=>document.getElementById('express-score').textContent.match(/· 1[234][0-9]{2} km/),null,{timeout:90000})
   await snap('turbo')

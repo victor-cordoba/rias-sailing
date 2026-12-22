@@ -1,5 +1,5 @@
 import type {WebGPURenderer} from 'three/webgpu'
-import {available,callGaspar,helping,alertSide,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
+import {available,callGaspar,helping,onRadar,alertSide,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
 import {expressView} from './express-view'
 import './express.css'
 
@@ -148,9 +148,9 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     map.fillStyle='#88f4ca'
     for(let i=s.gate;i<=gates;i++)map.fillRect(x(gateX(i))-7,y(600*i)-2,14,5)
     map.fillStyle='#ffaf54';map.fillRect(x(pierX)-9,9,18,12)
-    for(let i=s.patrol;i<patrols.length;i++){
+    for(let i=Math.max(0,s.patrol-1);i<patrols.length;i++){
+      if(!onRadar(s,i))continue
       const boat=cutter(i,s.distance)
-      if(boat.distance<s.distance-85)continue
       map.fillStyle=s.lock!==null&&i===s.patrol?'#ffffff':'#ff6158'
       map.beginPath()
       map.arc(x(boat.x),y(boat.distance),i===s.patrol?6:4,0,Math.PI*2)
@@ -189,6 +189,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   function release(){keys.clear();touches.clear()}
   function sos(){
     if(paused||!callGaspar(s))return
+    release()
     motor?.sonar()
     el('turbo').focus({preventScroll:true})
     el('gaspar').hidden=true
@@ -243,7 +244,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   for(const [id,key] of [['port','ArrowLeft'],['starboard','ArrowRight'],['turbo','Space']]){
     const b=el(id)
     b.onpointerdown=e=>{
-      if(paused||e.button!==0)return
+      if(paused||helping(s)||e.button!==0)return
       b.setPointerCapture(e.pointerId)
       touches.set(e.pointerId,key)
     }
@@ -255,7 +256,8 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     if(e.code==='KeyP'){pause(!paused);return}
     if(e.code==='KeyG'){sos();return}
     if(!el('express-controls').hidden&&['ArrowLeft','ArrowRight','Space'].includes(e.code)){
-      e.preventDefault();keys.add(e.code)
+      e.preventDefault()
+      if(!paused&&!helping(s))keys.add(e.code)
     }
   }
   gui.onkeyup=e=>{e.stopPropagation();keys.delete(e.code)}

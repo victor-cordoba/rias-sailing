@@ -5,7 +5,7 @@ import {nightSea,nightWater,planing,spray,exhaust} from './express-sea.ts'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from './express-craft.ts'
 import {landingBeach} from './express-beach.ts'
 import {town} from './express-town'
-import {helping,followX,gates,gateX,goal,pierX,patrols,cutter,flight,type Run} from './express.ts'
+import {followX,cargoLamps,freighterHull,gates,gateX,goal,pierX,visibleCutter,cutter,flight,type Run} from './express.ts'
 
 // Completely separate scene and camera. Reuse the existing WebGPU/WebGL2 device.
 export function expressView(renderer:T.WebGPURenderer){
@@ -132,18 +132,10 @@ export function expressView(renderer:T.WebGPURenderer){
   const shock=part(ship,ice,0,0,2,1,1,1,new T.TorusGeometry(1,.022,6,48))
   const freighter=new T.Group()
   sea.add(freighter)
-  freighter.position.set(-19,0,-6)
+  freighter.position.set(freighterHull.x,0,-freighterHull.distance)
   deckCrane(freighter)
-  part(freighter,0x22354c,0,.25,0,23,9,88)
-  part(freighter,0xa42c1a,0,.23,0,23.2,1.3,88)
-  part(freighter,ice,0,8.5,26,18,9,12)
-  part(freighter,ink,0,11.2,26,18.2,1.6,12.2)
-  for(let i=0;i<6;i++)for(let j=0;j<2;j++){
-    part(freighter,[0x9f4631,0x215964,0xa3803a][(i+j)%3],-1,6.1+2.7*j,-33+8*i,14,2.55,7.88)
-    if(!j)part(freighter,amber,11.6,4.2,-29+10*i,.21,.3,.9)
-  }
-  part(freighter,gold,8,10,8,1,12,1)
-  part(freighter,gold,15,16,8,16,.67,.67)
+  for(const z of cargoLamps)part(freighter,amber,11.6,4.2,z,.21,.3,.9)
+  part(freighter,flare,0,21.74,23,.24,.26,.24,ball)
   const trolley=part(sea,0xffbd39,0,16,2,.84,.63,.86)
   const hoist=part(sea,ink,0,12,2,.081,7,.081)
   const pulley=part(sea,0xd09434,0,9,2,.339,.417,.296)
@@ -217,8 +209,7 @@ export function expressView(renderer:T.WebGPURenderer){
     reception.forEach((m,i)=>m.position.y=.05+Math.abs(Math.sin(f*5+i))*.41)
     const active=s.lock!==null&&s.phase==='run'
     boats.forEach(({p,beacon,deck,strobe,mount},i)=>{
-      const index=helping(s)&&s.spy%2===i?s.spy:active&&s.patrol%2===i?s.patrol:
-        patrols.findIndex((d,j)=>j%2===i&&d-s.distance>205&&d-s.distance<1120)
+      const index=visibleCutter(s,i)
       p.visible=s.phase==='run'&&index>=0
       if(!p.visible)return
       const boat=cutter(index,s.distance)

@@ -1,5 +1,11 @@
 // Ficción arcade. Esta carrera usa su propio espacio sin coordenadas de la ría.
 export const gates=6,goal=4200,pierX=18,delivery=3
+// Freighter coordinates are shared with the scene. Distance runs along -Z.
+export const freighterHull={x:-19,distance:6,halfBeam:11.6,halfLength:44}
+export const cargoLamps=Array.from({length:7},(_,i)=>-29+10*i)
+export const freeSide=freighterHull.x+freighterHull.halfBeam
+const bow=freighterHull.distance+freighterHull.halfLength
+const cargoLimit=(distance:number)=>freeSide-2*Math.max(0,distance-bow-7)
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n))
 export function canal(d:number){
   // Widen at both ends. Keep enough navigable space around each bend.
@@ -14,7 +20,7 @@ export function safeX(x:number,distance:number,clearance:number){
   const a=canal(distance-8),b=canal(distance+8),middle=canal(distance)
   const left=Math.max(a.x-a.half,b.x-b.half,middle.x-middle.half)
   const right=Math.min(a.x+a.half,b.x+b.half,middle.x+middle.half)
-  return clamp(x,left+clearance,right-clearance)
+  return clamp(x,Math.max(left,cargoLimit(distance))+clearance,right-clearance)
 }
 export function followX(x:number,distance:number,arm:number){
   return safeX(x,distance-arm,3.35)
@@ -32,7 +38,7 @@ export function cutter(index:number,d:number){
   const origin=patrols[index]-310
   const distance=origin+87+clamp((origin-d)*.19,-86,128)
   const x=patrolX(index,distance)
-  return {distance,x,yaw:Math.PI-Math.atan2(patrolX(index,distance-2)-x,2)}
+  return {distance,x,yaw:Math.PI+Math.atan2(patrolX(index,distance-2)-x,2)}
 }
 export const unit=(i:number)=>i%2?'Guardia Civil':'Aduanas'
 export const district=(d:number)=>d<900?'Mar de Augacero':d<1950?'Rúa do Caldo':
@@ -56,6 +62,18 @@ function signal(s:Run,message:string){
 // This is an arcade power-up. The same race tick drives the cinematic
 // and the simulation. Do not lose race time or steer blindly during the cut.
 export const helping=(s:Run)=>s.spy>=0&&s.rescue<spyDuration
+// Keep an ordinary cutter in view until it has passed. The one already
+// taken out by Gaspar must stay off both radar and scene after his shot.
+export function onRadar(s:Run,index:number){
+  if(index<0||index>=patrols.length)return false
+  if(index===s.spy)return helping(s)
+  return index>=s.patrol||index===s.patrol-1&&cutter(index,s.distance).distance>=s.distance-85
+}
+export function visibleCutter(s:Run,team:number){
+  if(helping(s)&&s.spy%2===team)return s.spy
+  if(s.lock!==null&&s.patrol%2===team)return s.patrol
+  return patrols.findIndex((d,j)=>j%2===team&&d-s.distance<1120&&onRadar(s,j))
+}
 export const available=(s:Run)=>s.phase==='run'&&s.spy<0&&
   s.patrol<patrols.length&&patrols[s.patrol]-s.distance<=835
 export function callGaspar(s:Run){
@@ -100,7 +118,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   // cannot give the last few metres to a boat that arrived too late.
   dt=Math.min(dt,Math.max(0,90-s.time))
   s.time+=dt
-  const before=s.speed
+  const before=s.speed,previousX=s.x,previousD=s.distance
   for(const id of ['shock','flash','spill','stun','bump','burst','rattle'] as const)s[id]=Math.max(0,s[id]-dt)
   const demand=turbo||s.time<2.3?(s.jet?405:420):(s.jet?83:91)
   const target=s.stun>0?26:demand*(.58+.0042*s.hull)
@@ -112,16 +130,24 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   s.x+=(s.steer*(left<60?26:s.jet?78:64)*(.68+.0032*s.hull)+s.kick)*dt
   s.kick*=Math.exp(-dt*4)
   s.distance=Math.min(goal,s.distance+s.speed*dt)
-  const allowed=safeX(s.x,s.distance,s.jet?1.85:3.53)
+  const clearance=s.jet?1.85:3.53
+  const allowed=safeX(s.x,s.distance,clearance)
   if(s.x!==allowed){
     s.x=allowed
     if(!s.bump){
       s.speed*=.56;s.bump=.7
-      signal(s,'¡Coidado co peirao!')
+      const cargo=allowed===cargoLimit(s.distance)+clearance
+      signal(s,cargo?'¡O costado do cargueiro!':s.distance>=984&&s.distance<=3736?
+        '¡Coidado co peirao!':'Límite de la carrera')
     }
   }
   if(s.gate<=gates&&s.distance>=s.gate*600){
-    if(Math.abs(s.x-gateX(s.gate))<=13){
+    // Turbo covers seven metres per tick. Evaluate the scoring plane,
+    // not the position after the bow has already passed the gate.
+    const span=s.distance-previousD
+    const t=span>0?clamp((s.gate*600-previousD)/span,0,1):1
+    const crossing=previousX+(s.x-previousX)*t
+    if(Math.abs(crossing-gateX(s.gate))<=13){
       if(s.cargo<6){s.cargo++;signal(s,'+1 · Fariña da boa')}
       else signal(s,'¡Bodega llena!')
       s.loaded++

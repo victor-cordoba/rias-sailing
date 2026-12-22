@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {noise} from './noise.ts'
 import {rippleTexture,facetSpan} from './ocean.ts'
-import {canal,jumpHeight,type Run} from './express.ts'
+import {canal,cargoLamps,freeSide,freighterHull,jumpHeight,type Run} from './express.ts'
 
 // Concentrate the mesh on the hull and the two banks. Keep the phase in
 // world space when the camera moves, including in the loading cinematic.
@@ -70,6 +70,10 @@ export function nightSea(scene:T.Scene){
       const clarity=1-T.MathUtils.smoothstep(Math.abs(dz),25,96)
       const lights=z<-982&&z>-3732
       const lamp=Math.floor((-z-992)/16+.5)
+      const along=z+freighterHull.distance
+      const sideFade=1-T.MathUtils.smoothstep(Math.abs(along),29,freighterHull.halfLength)
+      const berth=Math.round((along-cargoLamps[0])/(cargoLamps[1]-cargoLamps[0]))
+      const dzLamp=along-(cargoLamps[berth]??-120)
       const reach=Math.max(0,14-dz),moon=s.x-reach*.166
       const power=1/(1+Math.max(0,reach-80)*.011)
       for(let j=0;j<=nx;j++,k++){
@@ -84,6 +88,18 @@ export function nightSea(scene:T.Scene){
         const lunar=power*power*(.07+(.46+(sparkle**5-.46)*clarity)*.24)/(1+path*path)
         const value=.83+h*.96+.119*chop*clarity
         let r=.012*value+lunar*.59,g=.067*value+lunar*.81,b=.116*value+lunar*1.11
+        if(sideFade>0&&x<freeSide+14){
+          // The dark ship interrupts the moon path. The moving strips of
+          // amber below the rail originate at the seven real deck lights.
+          const across=Math.max(0,x-freeSide)
+          const fade=sideFade*(1-across/14)
+          const occlusion=1-.74*fade*fade
+          const spot=(dzLamp+warp*.34+chop*.46)/(.81+across*.18)
+          const amber=fade*fade*(.064+sparkle**3*.86)/(1+spot*spot)
+          r=r*occlusion+amber
+          g=g*occlusion+amber*.47
+          b=b*occlusion+amber*.104
+        }
         if(lights){
           const gap=bank.half-Math.abs(x-bank.x),fade=Math.max(0,1-Math.abs(gap-3)*.052)
           const channel=(lamp+(x>bank.x?10:0))%3
