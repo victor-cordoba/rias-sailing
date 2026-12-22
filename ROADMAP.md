@@ -75,3 +75,7 @@ En 0.9.0 comparar el abatimiento del ILCA al través y en popa antes de ajustar 
 ### Regata individual frente a Vigo
 
 Primera manga triangular con cuatro J/80, salida y meta compartidas, señal de salida, dos pasos a babor, carta y resultado. Validar las diferencias de estrategia y la maniobra de los rivales ante un cruce. El multijugador y el arbitraje reglamentario siguen pendientes.
+
+### 0.12.0 · Maniobra y recuperación
+
+La revisión incluye las dos rutas a Baiona, los cinco módulos del relevo y la práctica de vuelco. El siguiente criterio de imagen es reconocer el material y el uso de cada zona de la cubierta al escorar, conservar una línea de flotación continua en ambas amuras y distinguir desde la bañera las fachadas y el cantil próximos de Vigo y Cangas. Comparar con referencias por distancia y luz. El ILCA usa un modelo de entrenamiento y el terreno ofrece posiciones aproximadas. Siguen pendientes la calibración y los ensayos en Safari de iPad.

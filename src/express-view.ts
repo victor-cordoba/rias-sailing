@@ -4,15 +4,16 @@ import * as T from 'three/webgpu'
 import {nightSea,nightWater,planing,spray,exhaust} from './express-sea.ts'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from './express-craft.ts'
 import {landingBeach} from './express-beach.ts'
-import {town} from './express-town'
-import {followX,cargoLamps,freighterHull,gates,gateX,goal,pierX,visibleCutter,cutter,flight,type Run} from './express.ts'
+import {courseMarks} from './express-marks.ts'
+import {expressRia} from './express-ria.ts'
+import {followX,helping,cargoLamps,freighterHull,goal,pierX,visibleCutter,cutter,flight,type Run} from './express.ts'
 
 // Completely separate scene and camera. Reuse the existing WebGPU/WebGL2 device.
 export function expressView(renderer:T.WebGPURenderer){
   const sea=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.12,3200)
-  const channel=town(sea)
+  const channel=expressRia(sea)
   sea.background=new T.Color(0x091732)
-  sea.fog=new T.FogExp2(0x112544,.0034)
+  sea.fog=new T.FogExp2(0x112544,.00235)
   const key=new T.DirectionalLight(0x8bc8ff,1.65)
   key.position.set(-5,6,-4)
   sea.add(key,new T.HemisphereLight(0xbacaff,0x8275aa,1.21))
@@ -49,15 +50,7 @@ export function expressView(renderer:T.WebGPURenderer){
     part(mark,cyan,k*1.3,16,0,.5,4,.5).rotation.z=-k*.77
     for(const l of [-1,1])part(cars,amber,k*4+l*1.032,1.075,2.591,.4,.4,.061,ball)
   }
-  for(let i=1;i<=gates;i++){
-    const x=gateX(i),z=-600*i
-    for(const k of [-1,1]){
-      part(sea,gold,x+k*13.6,5,z,1.2,10,1.2)
-      part(sea,red,x+k*14,1,z,2,2,2)
-    }
-    part(sea,cyan,x,10,z,28,1.3,1.2)
-    for(let k=-2;k<=2;k++)part(sea,ink,x+k*5,10,z+.63,2.5,1.3,.1)
-  }
+  const marks=courseMarks(sea)
   const hats:T.Group[]=[],shades:T.Group[]=[]
   const faces:T.Group[]=[]
   const hulls=[false,true].map(jet=>{
@@ -250,7 +243,6 @@ export function expressView(renderer:T.WebGPURenderer){
     })
     plume.draw(s)
     const clock=t+u+s.finish
-    water.draw(s,clock)
     const hull=planing(s,clock)
     ship.position.set(x,hull.y,z)
     ship.rotation.set(hull.pitch,hull.yaw,hull.yaw+s.rattle*Math.sin(t*42)*.38,'YXZ')
@@ -261,7 +253,6 @@ export function expressView(renderer:T.WebGPURenderer){
     shock.scale.setScalar(1+(1-s.shock/.6)*10)
     mark.visible=s.phase!=='finish'
     cars.position.set(pierX,1,-goal-19)
-    channel.draw(s.distance)
     beach.draw(s.distance,clock)
     cargoMotion(s,ship,hulls[jet?1:0].scale,cargo,trolley,hoist,pulley,bridle)
     wake.draw(s)
@@ -277,21 +268,28 @@ export function expressView(renderer:T.WebGPURenderer){
         cam.position.set(1.08*b,(jet?3.42:3.64)*b,-3.23*b)
         cam.lookAt(0,(jet?2.81:2.98)*b,0)
       }else{
-        const offset=1+Math.max(0,1/a-1)*.55
+        const offset=1.31+Math.max(0,1/a-1)*.4
         const blend=T.MathUtils.smoothstep(u,7.1,9)
         cam.position.set((8-1.6*Math.sin(.9*u))*offset,7+Math.sin(u*.5)*1.7,14*offset)
         cam.position.lerp(drop.set(0,d*.4,d),blend)
-        cam.lookAt(-4*(1-blend),5.11-4*blend,-4*b*blend)
+        cam.lookAt(-4*(1-blend),5.94-4.83*blend,-4*b*blend)
       }
     }else if(s.phase==='run'){
       cam.position.x=followX(x+Math.sin(t*69)*s.rattle*.57,s.distance,d)
       cam.position.y+=Math.cos(t*97)*s.rattle*.38+Math.sin(s.landing*21)*s.landing*.58
       cam.lookAt(x+steer*2.6,s.jump*.63+1.38*b,z-6*b)
-    }else if(s.phase==='finish'&&s.distance>=goal){
-      cam.position.set(x+7,8,z+11)
-      cam.lookAt(pierX,3,z-10)
+    }else if(s.phase==='finish'&&s.distance>=goal&&Math.abs(x-pierX)<=11){
+      // Frame the line from the stern racks to the cars. At either edge
+      // of the beach the delivery can span eleven metres sideways.
+      const arm=16+Math.max(0,1/a-1)*6,offset=x-pierX
+      const side=(offset<0?-1:1)*Math.min(6,a*3.4)
+      cam.position.set(x+offset*(arm-4)/23.4+side,9,z+arm)
+      cam.lookAt(pierX+offset*.5,3.5,z-7.7)
     }
     rescue.draw(s,cam)
+    channel.draw(s.distance,cam)
+    marks.draw(s,clock,-cam.position.z)
+    water.draw(s,clock,helping(s)?cam.position:undefined)
     renderer.render(sea,cam)
   }
   function dispose(){
@@ -306,7 +304,7 @@ export function expressView(renderer:T.WebGPURenderer){
     moon.material.dispose()
     stars.dispose()
     points.material.dispose()
-    rescue.dispose();channel.dispose();beach.dispose()
+    rescue.dispose();channel.dispose();marks.dispose();beach.dispose()
     water.dispose();wake.dispose();plume.dispose()
   }
   return {draw,dispose}

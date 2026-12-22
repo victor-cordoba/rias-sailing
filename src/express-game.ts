@@ -1,5 +1,6 @@
 import type {WebGPURenderer} from 'three/webgpu'
-import {available,callGaspar,helping,onRadar,alertSide,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
+import {available,callGaspar,helping,alertSide,raftWarning,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,pickupRadius} from './express.ts'
+import {plotCourse} from './express-map.ts'
 import {expressView} from './express-view'
 import {speakerIcon,showSound,type GameSound} from './audio-output.ts'
 import {engine} from './express-audio.ts'
@@ -15,10 +16,10 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     <div id="express-title">
       <strong>Fariña <i>Express</i></strong>
       <div>00:00 · Ría ficticia de Augacero</div>
-      <span>3 fardos · Praia do Rechupe · 90 s</span>
+      <span>3 fardos · Praia do Rechupe · 90 s<br>Busca las boyas verdes y esquiva las bateas.</span>
     </div>
     <div id="express-pick">
-      <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Recoge más al cruzar las puertas verdes.</p>
+      <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Busca las boyas verdes y esquiva las bateas.</p>
       <small>Gira con ‹ › o ← → · Mantén Turbo o Espacio</small>
       <div><button id="launch">Planeadora ×6</button><button id="jet">Moto de agua</button></div>
       <button id="express-start">Arrancar</button>
@@ -28,7 +29,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     <div id="briefing" hidden><b></b><p></p><button id="skip-scene">Saltar escena</button></div>
     <div id="express-score" hidden></div>
     <div id="express-nav" hidden>
-      <canvas width="184" height="248" aria-label="Ruta inventada desde mar abierto hasta la playa"></canvas>
+      <canvas width="184" height="248" aria-label="Ruta a la playa con bateas en naranja y boyas de carga en verde"></canvas>
       <b id="express-zone"></b><span id="integrity"></span>
       <div class="hold" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
       <meter min="0" max="100" low="35" high="68" optimum="100" value="100" aria-label="Integridad del casco"></meter>
@@ -52,32 +53,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   const sacks=Array.from(gui.querySelectorAll('.hold i'))
   const map=gui.querySelector('canvas')!.getContext('2d')!
   function course(){
-    const w=184,h=248
-    map.clearRect(0,0,w,h)
-    const x=(n:number)=>w/2+n*.87,y=(n:number)=>h-14-n/goal*(h-34)
-    map.beginPath()
-    for(const side of [-1,1])for(let i=0;i<=84;i++){
-      const d=goal*(side===1?i:84-i)/84,bank=canal(d)
-      map.lineTo(x(bank.x+side*bank.half),y(d))
-    }
-    map.closePath()
-    map.fillStyle='#31565f';map.fill()
-    map.strokeStyle='#91b8b1';map.lineWidth=2;map.stroke()
-    map.fillStyle='#88f4ca'
-    for(let i=s.gate;i<=gates;i++)map.fillRect(x(gateX(i))-7,y(600*i)-2,14,5)
-    map.fillStyle='#ffaf54';map.fillRect(x(pierX)-9,9,18,12)
-    for(let i=Math.max(0,s.patrol-1);i<patrols.length;i++){
-      if(!onRadar(s,i))continue
-      const boat=cutter(i,s.distance)
-      map.fillStyle=s.lock!==null&&i===s.patrol?'#ffffff':'#ff6158'
-      map.beginPath()
-      map.arc(x(boat.x),y(boat.distance),i===s.patrol?6:4,0,Math.PI*2)
-      map.fill()
-    }
-    const px=x(s.x),py=y(s.distance)
-    map.fillStyle='#fff';map.beginPath()
-    map.moveTo(px,py-10);map.lineTo(px-7,py+7);map.lineTo(px,py+4);map.lineTo(px+7,py+7)
-    map.closePath();map.fill()
+    plotCourse(map,s)
     gui.querySelector('meter')!.value=s.hull
     sacks.forEach((icon,i)=>icon.classList.toggle('on',i<s.cargo))
     el('express-zone').textContent=district(s.distance)
@@ -225,7 +201,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     }
     if(!fired&&s.lock!==null)motor?.strike(false)
     if(s.hits>hits)motor?.strike(true)
-    const avoid=alertSide(s)
+    const avoid=alertSide(s),raft=raftWarning(s)
     gui.classList.toggle('struck',s.rattle>0)
     gui.classList.toggle('targeted',avoid!==0)
     el('gaspar').hidden=!available(s)
@@ -261,20 +237,20 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       el('express-nav').hidden=true
       result.hidden=false
       result.querySelector('strong')!.textContent=(delivered(s)?'¡Marchando una empanada!':!s.hull?'Casco inutilizado':s.distance<goal||Math.abs(s.x-pierX)>11?'Se acabó el tiempo':'¡Falta harina!')+' · '+score+' puntos'
-      result.querySelector('p')!.textContent=s.cargo+' de 6 fardos · '+s.time.toFixed(2)+' s · '+s.loaded+'/6 puertas · '+s.hits+' impactos'+record
+      result.querySelector('p')!.textContent=s.cargo+' de 6 fardos · '+s.time.toFixed(2)+' s · '+s.loaded+'/'+gates+' recogidas · '+s.hits+' impactos'+record
       el('again').focus()
     }
     if(s.phase==='select'||s.phase==='finish')return
     const beach=s.gate>gates,dx=(beach?pierX:gateX(s.gate))-s.x
     course()
     el('express-score').textContent=Math.max(0,90-s.time).toFixed(1)+' s · '+Math.round(s.speed*3.6)+' km/h · '+s.cargo+' fardos'
-    const arrow=Math.abs(dx)<=(beach?11:13)?'↑':dx<0?'←':'→'
+    const arrow=Math.abs(dx)<=(beach?11:pickupRadius)?'↑':dx<0?'←':'→'
     const objective=beach?'Praia do Rechupe':'Carga '+s.gate
     const threat=patrols[s.patrol]-s.distance<655
     const metres=Math.ceil((beach?goal:s.gate*600)-s.distance)
     const bearing=beach&&!metres?arrow+' Alineación asistida':arrow+' '+objective+' · '+metres+' m'
     el('express-direction').textContent=s.phase==='countdown'?String(Math.ceil(s.delay)):
       avoid?unit(s.patrol)+' · ¡Fuego! '+(avoid>0?'→':'←'):s.shock>0?'¡MACH 1!':
-      s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+bearing
+      raft&&!s.rattle?'¡Batea! '+(raft>0?'→':'←'):s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+bearing
   }
 }

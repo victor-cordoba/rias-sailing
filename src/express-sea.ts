@@ -1,7 +1,8 @@
 import * as T from 'three/webgpu'
 import {noise} from './noise.ts'
 import {rippleTexture,facetSpan} from './ocean.ts'
-import {canal,cargoLamps,freeSide,freighterHull,jumpHeight,type Run} from './express.ts'
+import {riaBank} from './express-ria.ts'
+import {cargoLamps,freeSide,freighterHull,jumpHeight,type Run} from './express.ts'
 
 // Concentrate the mesh on the hull and the two banks. Keep the phase in
 // world space when the camera moves, including in the loading cinematic.
@@ -22,7 +23,7 @@ export function planing(s:Run,clock:number){
   return {y:s.jump+heave+span*Math.sin(trim),pitch:trim+arc+contact*Math.atan2(fore-aft,2*span),yaw}
 }
 export function nightSea(scene:T.Scene){
-  const nx=128,nz=126,grid=new T.PlaneGeometry(1,1,nx,nz).rotateX(-Math.PI/2)
+  const nx=128,nz=144,grid=new T.PlaneGeometry(1,1,nx,nz).rotateX(-Math.PI/2)
   const pos=grid.attributes.position,colors=new T.BufferAttribute(new Float32Array(3*pos.count),3)
   const offsets=Float32Array.from({length:nx+1},(_,i)=>{
     const q=(i-nx/2)/(nx/2)
@@ -30,7 +31,8 @@ export function nightSea(scene:T.Scene){
   })
   const depths=Float32Array.from({length:nz+1},(_,i)=>{
     const q=(i-90)/90
-    return 29*q+117*q**3+878*q**7
+    // Extend the wake to the horizon for the reverse shots.
+    return 29*q+117*q**3+878*q**7+859*Math.max(0,(i-126)/18)**3
   })
   for(let row=0;row<=nz;row++)for(let i=0;i<=nx;i++){
     pos.setXYZ(row*(nx+1)+i,offsets[i],0,depths[row])
@@ -60,24 +62,24 @@ export function nightSea(scene:T.Scene){
   vault.renderOrder=-2
   scene.add(vault)
   // Wind tears the water into a broken reflection of the moon and lamps.
-  function draw(s:Run,t:number){
-    surface.position.set(s.x,0,-s.distance)
+  function draw(s:Run,t:number,eye?:T.Vector3){
+    const centre=eye?.x??s.x,distance=eye?-eye.z:s.distance
+    surface.position.set(centre,0,-distance)
     vault.position.copy(surface.position)
-    ripples.offset.set((s.x+.4*t)/14,(s.distance+.14*t)/14)
-    detail.offset.set((s.x-.24*t)/facetSpan.x,(s.distance+.61*t)/facetSpan.z)
+    ripples.offset.set((centre+.4*t)/14,(distance+.14*t)/14)
+    detail.offset.set((centre-.24*t)/facetSpan.x,(distance+.61*t)/facetSpan.z)
     for(let row=0,k=0;row<=nz;row++){
-      const dz=depths[row],z=dz-s.distance,bank=canal(-z)
+      const dz=depths[row],z=dz-distance,west=riaBank(-1,-z),east=riaBank(1,-z)
       const clarity=1-T.MathUtils.smoothstep(Math.abs(dz),25,96)
-      const lights=z<-982&&z>-3732
-      const lamp=Math.floor((-z-992)/16+.5)
+      const lamp=z+16-32*Math.round((z+16)/32)
       const along=z+freighterHull.distance
       const sideFade=1-T.MathUtils.smoothstep(Math.abs(along),29,freighterHull.halfLength)
       const berth=Math.round((along-cargoLamps[0])/(cargoLamps[1]-cargoLamps[0]))
       const dzLamp=along-(cargoLamps[berth]??-120)
-      const reach=Math.max(0,14-dz),moon=s.x-reach*.166
+      const reach=Math.max(0,14-dz),moon=centre-reach*.166
       const power=1/(1+Math.max(0,reach-80)*.011)
       for(let j=0;j<=nx;j++,k++){
-        const x=s.x+offsets[j],h=nightWater(x,z,t)
+        const x=centre+offsets[j],h=nightWater(x,z,t)
         pos.setY(k,h)
         // Break up repeated highlights, filtering them before the
         // expanding grid can turn them into solid spots in the distance.
@@ -100,13 +102,16 @@ export function nightSea(scene:T.Scene){
           g=g*occlusion+amber*.47
           b=b*occlusion+amber*.104
         }
-        if(lights){
-          const gap=bank.half-Math.abs(x-bank.x),fade=Math.max(0,1-Math.abs(gap-3)*.052)
-          const channel=(lamp+(x>bank.x?10:0))%3
-          const stripe=fade*fade*(.031+.38*sparkle**3)
-          r+=stripe*(channel===1?.05:1)
-          g+=stripe*(channel===1?.87:channel===2?.39:.099)
-          b+=stripe*(channel===1?1:.1)
+        // Broken amber pools line up with the quay lamps, including in
+        // the two bays where the shore opens beyond the playable lane.
+        const bank=x-west.x<east.x-x?west:east
+        const gap=Math.abs(x-bank.x)
+        if(bank.lit>=.48&&gap<22){
+          const fade=1-gap/22,spot=(lamp+warp*.57+chop*.64)/(1.4+.27*gap)
+          const stripe=bank.lit*fade*fade*(.033+.78*sparkle**3)/(1+spot*spot)
+          r+=stripe
+          g+=stripe*.53
+          b+=stripe*.18
         }
         colors.setXYZ(k,r,g,b)
       }

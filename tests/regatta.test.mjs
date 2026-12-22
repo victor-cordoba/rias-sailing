@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
-import {breeze,countdown,course,crossing,heading,lineUp,markGate,pins,progress,regattaStep,score,separation,signals,startBoat,startLine} from '../src/regatta.ts'
+import {breeze,countdown,course,crossing,heading,lineUp,markGate,pins,progress,raceWind,regattaStep,score,separation,signals,startBoat,startLine} from '../src/regatta.ts'
 import {start,step,rad,signed} from '../src/sim.ts'
 import {coach} from '../src/assistance.ts'
 import {findContact} from '../src/navigation.ts'
@@ -67,14 +67,19 @@ test('Manga completa · las referencias se pueden seguir sin abordar ni tocar un
   let end
   for(let n=0;n<60*420;n++){
     const previous={...s}
+    if(!end)Object.assign(c,raceWind(s.time))
     if(n%10===0){
       const desired=heading(s,signals(race,s).target)
       c.tiller=-Math.max(-1,Math.min(1,signed(desired-s.heading)/22))
       c.sheet=coach(s,c).sheet
     }
     if(!end)step(s,c,regattaStep)
-    race.tick()
+    race.tick(end?undefined:s)
     if(!end){
+      for(const r of race.rivals){
+        assert.equal(r.c.wind,c.wind)
+        assert.equal(r.c.from,c.from)
+      }
       if(findContact(s,()=>0,race.contacts))assert.fail('Contacto del jugador a '+s.time)
       score(race.player,previous,s)
       if(race.player.leg===4)end={...race.player}
@@ -88,6 +93,7 @@ test('Manga completa · las referencias se pueden seguir sin abordar ni tocar un
   assert.ok(end&&end.finish>260&&end.finish<315)
   assert.equal(race.rank(s),2)
   assert.ok(signals(race,s).title.includes('Meta'))
+  assert.equal(signals(race,s).hint,'')
   for(const r of race.rivals){
     assert.equal(r.p.leg,4)
     assert.ok(r.p.finish<350)
@@ -97,6 +103,78 @@ test('Manga completa · las referencias se pueden seguir sin abordar ni tocar un
   assert.deepEqual(race.player,end)
   assert.deepEqual(lineUp().player,progress())
   assert.deepEqual(startBoat(),atStart)
+})
+
+test('Regata · viento suave, compartido y reproducible desde la señal de salida',()=>{
+  assert.deepEqual(raceWind(0),breeze)
+  assert.deepEqual(raceWind(countdown),breeze)
+  let previous=breeze,low=14,high=14,left=15,right=15
+  for(let n=0;n<=60*360;n++){
+    const w=raceWind(n*regattaStep)
+    assert.ok(Math.abs(w.from-previous.from)<.01)
+    assert.ok(Math.abs(w.wind-previous.wind)<.006)
+    low=Math.min(low,w.wind)
+    high=Math.max(high,w.wind)
+    left=Math.min(left,w.from)
+    right=Math.max(right,w.from)
+    previous=w
+  }
+  assert.ok(low>=13.2&&low<13.6&&high>14.4&&high<=14.8)
+  assert.ok(left>=12.5&&left<14&&right>16&&right<=17.5)
+  const a=lineUp(),b=lineUp()
+  for(let n=0;n<60*60;n++){
+    const w=raceWind(a.rivals[0].s.time)
+    a.tick()
+    b.tick()
+    for(const {c,p} of a.rivals){
+      assert.equal(p.recall,false)
+      assert.equal(c.from,w.from)
+      assert.equal(c.wind,w.wind)
+    }
+  }
+  assert.deepEqual(a.rivals,b.rivals)
+  assert.ok(a.rivals.every(r=>r.p.leg===1))
+  assert.ok(a.rivals.some(({c})=>!Number.isInteger(c.sheet)))
+})
+
+function directToB(turn,period){
+  const race=lineUp(),s=startBoat(),c={...breeze,sheet:33,tiller:0}
+  let clear=Infinity,yielded=false
+  for(let n=0;n<60*165;n++){
+    const prev={...s}
+    Object.assign(c,raceWind(s.time))
+    if(n%period===0){
+      const leg=race.player.leg,mark=course[leg]
+      // Continue directly to B when the bow scores A. The regular
+      // sailing aid would keep rounding A on a 16 m tangent.
+      const radius=leg===1?turn:leg===2?16:0
+      const desired=heading(s,mark)+Math.asin(Math.min(1,radius/separation(s,mark)))/rad
+      c.tiller=-Math.max(-1,Math.min(1,signed(desired-s.heading)/22))
+      c.sheet=coach(s,c).sheet
+    }
+    step(s,c,regattaStep)
+    race.tick(s)
+    score(race.player,prev,s)
+    if(findContact(s,()=>0,race.contacts))assert.fail('Contacto al doblar A a '+s.time)
+    if(race.player.leg===1&&race.rivals[0].room>.5)yielded=true
+    for(let i=0;i<race.rivals.length;i++){
+      const other=race.rivals[i].s
+      if(race.player.leg===2)clear=Math.min(clear,separation(s,other))
+      if(findContact(other,()=>0,race.contacts.slice(0,4+3*i)))assert.fail('Solape en A a '+other.time)
+    }
+  }
+  assert.equal(race.player.leg,2)
+  for(const r of race.rivals)assert.equal(r.p.leg,2)
+  return {yielded,clear}
+}
+
+test('Regata · dejar espacio a quien cierra A por dentro y enfila B inmediatamente',()=>{
+  const {yielded,clear}=directToB(10,10)
+  assert.ok(yielded&&clear>8)
+})
+
+test('Regata · cambiar a B al puntuar A con correcciones cada medio segundo',()=>{
+  assert.ok(directToB(16,30).clear>6)
 })
 
 test('Regata 3D · tres cascos sobre la misma marea, paños finitos y puertas de control',()=>{

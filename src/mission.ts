@@ -1,3 +1,4 @@
+import {fleet} from './fleet.ts'
 import {rad,signed,start,type State,type Input} from './sim.ts'
 
 type Point = Pick<State,'x'|'z'>
@@ -64,7 +65,7 @@ export function exercise(mode:'buoy'|'tack'){
         stableSince=-1
       }
       score.hint=crossed?'Centra al través y mantén el rumbo':
-        'Gana velocidad · Caña a '+(angle>=0?'babor':'estribor')
+        'Gana velocidad · '+(fleet[s.boat].wheel?'Rueda a '+(angle>=0?'estribor':'babor'):'Caña a '+(angle>=0?'babor':'estribor'))
     }
     previous={...s}
   }

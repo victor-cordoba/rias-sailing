@@ -47,7 +47,7 @@ export const landmarks=[
   {name:'Monterreal · Baiona',...parador,y:38},
   {name:'La Pinta',...pintaPier,y:6},
   {name:'Monte Real Club de Yates',...yachtClub,y:9},
-  {name:'Monteferro',x:-9320,z:10022,y:135}
+  {name:'Monteferro',x:-9568,z:10048,y:138}
 ]
 export type Landmark=typeof landmarks[number]
 

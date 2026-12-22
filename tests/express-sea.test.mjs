@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene} from 'three/webgpu'
+import {Scene,Vector3} from 'three/webgpu'
+import {riaBank} from '../src/express-ria.ts'
 import {cargoLamps,freeSide,freighterHull,jumpHeight,race} from '../src/express.ts'
 import {nightSea,planing,spray} from '../src/express-sea.ts'
 
@@ -62,6 +63,32 @@ test('El reflejo cálido del carguero pertenece al costado y se queda atrás al 
     assert.ok(counts.every(n=>n>100))
     const contrast=sums[0]/counts[0]-sums[1]/counts[1]
     assert.ok(distance?Math.abs(contrast)<.01:contrast>.075)
+  }
+  sea.dispose()
+})
+
+test('Los reflejos de los muelles siguen la orilla iluminada en los contraplanos de Gaspar',()=>{
+  const scene=new Scene(),sea=nightSea(scene)
+  const surface=scene.children[0],{position:p,color:c}=surface.geometry.attributes
+  for(const distance of [1136,1392])for(const side of [-1,1]){
+    const bank=riaBank(side,distance)
+    const eye=new Vector3(bank.x-4*side,3,-distance)
+    sea.draw(race(),3.44,eye)
+    assert.equal(surface.position.x,eye.x)
+    assert.equal(surface.position.z,eye.z)
+    assert.ok(p.getZ(p.count-1)>750)
+    const sums=[0,0],counts=[0,0]
+    for(let i=0;i<p.count;i++){
+      const dz=p.getZ(i),gap=side*(riaBank(side,distance-dz).x-eye.x-p.getX(i))
+      if(gap<=0||gap>8)continue
+      const a=Math.abs(dz)
+      if(a>13||a>1.75&&a<8)continue
+      const bucket=a<=1.75?0:1
+      sums[bucket]+=c.getX(i)-.5*c.getZ(i)
+      counts[bucket]++
+    }
+    const contrast=sums[0]/counts[0]-sums[1]/counts[1]
+    assert.ok(bank.lit>.48?contrast>.06:Math.abs(contrast)<.02)
   }
   sea.dispose()
 })

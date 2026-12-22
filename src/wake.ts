@@ -10,7 +10,8 @@ type Sample={x:number,z:number,dx:number,dz:number,time:number,power:number,turn
 
 // Keep the wake in world space during a turn. The ribbon samples the exact
 // displaced triangles of the same near grid as the school buoy.
-export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=false){
+export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=false,
+  seal?:(material:T.MeshBasicNodeMaterial)=>void){
   const trail:Sample[]=[],count=rival?28:56
   const cuts=rival?8:16,bow=(cuts+1)*4,points=bow+count*6
   const geometry=new T.BufferGeometry()
@@ -30,9 +31,12 @@ export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=
   geometry.setIndex(faces)
   const projected=waterGrid&&projectWake(waterGrid,geometry)
   const map=foamTexture('wake')
-  const ribbon=new T.Mesh(projected?.geometry??foamSheet(geometry),new T.MeshBasicMaterial({
-    map,transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true
-  }))
+  const settings={map,transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true} as const
+  // Keep projection onto the sea triangles intact. Only the player's foam
+  // needs the same raised deck and dinghy footwell mask as the water.
+  const material=seal?new T.MeshBasicNodeMaterial(settings):new T.MeshBasicMaterial(settings)
+  if(material instanceof T.MeshBasicNodeMaterial)seal?.(material)
+  const ribbon=new T.Mesh(projected?.geometry??foamSheet(geometry),material)
   ribbon.frustumCulled=false
   scene.add(ribbon)
   const spray=rival?undefined:shoulder(ribbon,map)
@@ -68,6 +72,12 @@ export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=
     trail[0]=now
   }
   return (s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,level=0,boat?:T.Object3D)=>{
+    if(s.capsize){
+      trail.length=0
+      ribbon.visible=false
+      return
+    }
+    ribbon.visible=true
     const dx=Math.sin(s.heading*rad),dz=-Math.cos(s.heading*rad)
     const profile=fleet[s.boat],stern=2.15*(profile.length/8),beam=profile.beam/2.51
     const x=s.x-stern*dx,z=s.z-stern*dz
@@ -85,10 +95,11 @@ export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=
     // Sample the animated mesh at the shoulders. Transform each water
     // height to the heeled and pitching hull, then intersect its bilge.
     const pitch=Math.sin(boat?.rotation.x??0)
+    const slope=Math.max(.42,Math.cos(boat?.rotation.x??0))
     const y=boat?.position.y??level
     const water=(u:number,v:number)=>surface(u-cx,v-cz)??level
     let breaking=0
-    const speed=T.MathUtils.clamp(s.speed/3.6,0,1),lean=Math.sin(s.heel*rad)
+    const speed=T.MathUtils.clamp(s.speed/3.6,0,1),lean=boat?-Math.sin(boat.rotation.z):Math.sin(s.heel*rad)
     for(let i=0;i<=cuts;i++){
       const t=i/cuts,section=sections[i],along=-section.z
       const strength=speed**1.35*Math.min(1,t*8)*(1-t*.89)
@@ -97,7 +108,7 @@ export function makeWake(scene:T.Scene|T.Group,waterGrid?:T.PlaneGeometry,rival=
         const k0=2*i+(j<2?0:1)
         if(j%2===0){
           const u=s.x+along*dx-side*section.width*dz,v=s.z+along*dz+side*section.width*dx
-          const h=water(u,v)-y-along*pitch
+          const h=(water(u,v)-y-along*pitch)/slope
           widths[k0]=waterline(section,h,side*lean)
           if(i===3)breaking+=T.MathUtils.smoothstep(h/beam,-.21,.22)
         }
