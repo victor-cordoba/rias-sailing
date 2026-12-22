@@ -1,5 +1,5 @@
 import {coach} from './assistance.ts'
-import {rande,starts} from './navigation.ts'
+import {rande,starts,type Obstacle} from './navigation.ts'
 import {rad,signed,type Input,type State} from './sim.ts'
 
 // Rehearsed game itineraries in prescribed simulated wind.
@@ -95,6 +95,25 @@ export const rodasBaiona:Tour={
   ]
 }
 
+// Seconds of lookahead and clear water in metres, measured to each disc.
+const lookout=40,clear=16
+/** Side on which a moving hull would pass too close, 1 starboard, or 0. */
+export function crossingTraffic(s:State,traffic:readonly Obstacle[]){
+  const course=(s.heading+s.leeway)*rad,sin=Math.sin(course),cos=Math.cos(course)
+  let nearest=clear,side=0
+  for(const o of traffic){
+    if(!o.vx&&!o.vz)continue
+    const x=o.x-s.x,z=o.z-s.z,dx=(o.vx??0)-s.speed*sin,dz=(o.vz??0)+s.speed*cos
+    const t=Math.max(0,Math.min(lookout,-(x*dx+z*dz)/(dx*dx+dz*dz||1)))
+    const east=x+dx*t,south=z+dz*t,gap=Math.hypot(east,south)-o.radius
+    if(gap<nearest){
+      nearest=gap
+      side=east*cos+south*sin<0?-1:1
+    }
+  }
+  return side
+}
+
 export function createGuide(tour=islands){
   const passage=tour.legs
   let index=0
@@ -105,14 +124,16 @@ export function createGuide(tour=islands){
     get done(){return index===passage.length},
     // Command only the helm and the mainsheet. The normal 60 Hz game
     // clock advances the hull and moving traffic and tests all contacts.
-    steer(s:State,c:Input){
+    steer(s:State,c:Input,traffic:readonly Obstacle[]=[]){
       const goal=passage[index]
       if(!goal)return
       const desired=Math.atan2(goal.x-s.x,s.z-goal.z)/rad
       // Steer the track, allowing for the dinghy's signed leeway.
-      const error=signed(desired-s.heading-s.leeway)
+      const other=crossingTraffic(s,traffic)
+      const error=signed(desired-s.heading-s.leeway)-other*30
       c.tiller=Math.round(100*Math.max(-1,Math.min(1,(-error+.45*s.yaw)/15)))/100
-      c.sheet=coach(s,c).sheet
+      // Bear away from a crossing ferry and spill wind instead of racing it.
+      c.sheet=other?88:coach(s,c).sheet
     },
     check(s:State){
       const goal=passage[index]
