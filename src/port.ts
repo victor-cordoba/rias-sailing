@@ -1,3 +1,6 @@
+import {carrierHull,hullCoating,parkedCar} from './ro-ro.ts'
+import {buildBouzas} from './bouzas.ts'
+import {carrier} from './bouzas-site.ts'
 import {registerSimon} from './simon.ts'
 import {crossing} from './simon-site.ts'
 import {bridgeMasonry} from './simon-bridge.ts'
@@ -38,7 +41,7 @@ import * as T from 'three/webgpu'
 export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
-type Kind = 'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
+type Kind = 'carrier'|'car'|'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
 type Instance = {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number}
 
 // Hard eaves and four sloping clay faces. Keep the base at Y=0 for
@@ -97,14 +100,16 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const boulder=outcrop()
   const panels=freightPanels()
   const roof=industrialRoof()
-  const geometries={arcade:bridgeMasonry(),wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,rock:boulder,tree:groveCrown()}
+  const geometries={carrier:carrierHull(),car:parkedCar(),arcade:bridgeMasonry(),wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,rock:boulder,tree:groveCrown()}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
   const finish=quayFinish()
-  const materials={arcade:finish.wall,wall:finish.wall,pad:quayPad(),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
-  const batches: Record<Kind,Instance[]>={arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const coated=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.08})
+  const plated=new T.MeshStandardMaterial({vertexColors:true,map:hullCoating(),roughness:.51,metalness:.13})
+  const materials={carrier:plated,car:coated,arcade:finish.wall,wall:finish.wall,pad:quayPad(),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
+  const batches: Record<Kind,Instance[]>={carrier:[],car:[],arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   function add(kind:Kind,color:number,floating=false,storeys?:number){
@@ -1421,6 +1426,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   pinta.rotation.y=pintaPier.angle
   port.add(pinta)
 
+  const cargo=area(carrier.x,carrier.z,carrier.angle)
+  for(let z=-75;z<=75;z+=15)skyline.push({...cargo.at(0,z),top:28.66,radius:15.6,color:z< -54?0xccd0cc:0xb7bebc})
   const buildIsles=registerSimon(area)
 
   const color=new T.Color()
@@ -1429,14 +1436,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const floaters:T.InstancedMesh[]=[]
   const detail:{mesh:T.InstancedMesh,x:number,z:number,radius:number,range:number}[]=[]
   const kinds=Object.keys(batches) as Kind[]
-  function upload(kind:Kind,limit=Infinity){
+  function upload(kind:Kind,limit=Infinity,districtName='Puerto'){
     // Don't send the marina and forest of the opposite shore to the GPU
     // when looking away from them. One batch per material and sector.
     const groups=new Map<string,Instance[]>()
     for(const part of batches[kind]){
       const m=part.matrix.elements
       const cell=kind==='fitting'?180:kind==='balcony'?760:5000
-      const key=Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)+(part.floating?'/float':'')
+      const sector=districtName==='Bouzas'?'terminal':Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
+      const key=sector+(part.floating?'/float':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
     }
@@ -1445,7 +1453,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         frontageGeometry(list,kind):geometries[kind]
       const mesh=new T.InstancedMesh(geometry,materials[kind],list.length)
       if(list[0].floating)floaters.push(mesh)
-      mesh.name='Puerto · '+kind
+      mesh.name=districtName+' · '+kind
       list.forEach(({matrix,color:tint},i)=>{
         mesh.setMatrixAt(i,matrix)
         mesh.setColorAt(i,color.setHex(tint))
@@ -1453,12 +1461,16 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       mesh.computeBoundingSphere()
       port.add(mesh)
       const {center,radius}=mesh.boundingSphere!
-      const range=kind==='fitting'?150:kind==='balcony'?1160:kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
+      const range=kind==='fitting'?150:(kind==='balcony'||kind==='car')?1160:kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
       detail.push({mesh,x:center.x,z:center.z,radius,range:Math.min(range,limit)})
     }
     batches[kind].length=0
   }
   for(const kind of kinds)upload(kind)
+  // Bouzas straddles the x = −2500 grid line. Sharing the city batches
+  // would stretch their culling spheres across the channel to Cangas.
+  const updateLines=buildBouzas(area,height,port)
+  for(const kind of kinds)upload(kind,4400,'Bouzas')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
   let built=false,islesBuilt=false
@@ -1473,6 +1485,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       for(const kind of kinds)upload(kind,3120)
       islesBuilt=true
     }
+    updateLines(x,z,magnified,level)
     finish.level.value=level
     ramps(x,z,magnified,level)
     pinta.visible=Math.hypot(pintaPier.x-x,pintaPier.z-z)<(magnified?5400:2200)

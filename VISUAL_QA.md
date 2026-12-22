@@ -362,3 +362,7 @@ Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego c
 ## Illas de San Simón
 
 [Comparar ambas orillas, los tres arcos y el desembarco](docs/revisiones/san-simon/). Las vistas con 393 × 852, 1194 × 834 y 1440 × 900 son proyecciones de CPU. Se ha corregido la unión del desembarco con el primer pabellón y la falta de sotobosque. Repetir en WebGL 2, WebGPU y Safari la llegada desde Rande y desde el este, la vista en los tres niveles de agua y la vuelta al Náutico. Verificar posición de rótulos, paso cerrado bajo las bóvedas y ausencia de oclusión del puente por el relieve. Faltan fotos laterales tomadas en la ría.
+
+## Bouzas · Terminal
+
+[Antes y después](docs/revisiones/bouzas/). Probar `?vista=bouzas` y `?vista=terminal` en las dos API. Revisar que los prismáticos a 3× en vertical no cortan los extremos del barco. En vista oblicua comprobar continua la cara exterior del muelle, defensas por delante del muro y extremos de amarras a flote y en norái. Los niveles de control son 0, 0,44 y 1,20 m. Verificar que nunca se repite la textura del nombre en la rampa. El nombre y el barco son ficticios.

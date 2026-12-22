@@ -24,6 +24,8 @@ import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
+import {bouzasPoint,terminal,carrier,bouzasWatch} from '../../src/bouzas-site.ts'
+import {fairleads} from '../../src/bouzas.ts'
 import {crossing as footbridge,islesWatch} from '../../src/simon-site.ts'
 import {footprints,departureProblem} from '../../src/chart-travel.ts'
 
@@ -160,6 +162,49 @@ for(const block of slips)for(let i=0;i<block.count;i++){
 harbour.update(150,-60,false)
 assert.ok(!pinta.visible&&slips.every(m=>!m.visible))
 const portCount=portObstacles.length
+
+// Bouzas. No terrain wedge under the berth and no invisible line before
+// reaching the car carrier. The chart and the narrow phase share outlines.
+{
+  const nearby=portObstacles.filter(o=>Math.hypot(o.x-terminal.x,o.z-terminal.z)<460)
+  const shapes=[...footprints(nearby)]
+  const pads=shapes.filter(o=>o.radius<2)
+  assert.equal(pads.length,47)
+  assert.equal(shapes.length,49)
+  const heading=270-terminal.angle*180/Math.PI
+  for(const id of Object.keys(fleet)){
+    const s={...start(id),heading}
+    assert.equal(departureProblem(bouzasWatch,id,height,1.2,portObstacles),'')
+    assert.ok(departureProblem(carrier,id,height,0,nearby))
+    for(let u=-457;u<=457;u++){
+      assert.equal(contact({...s,...bouzasPoint(u,-41)},height,nearby),'')
+    }
+    for(let u=-137;u<=-53;u++){
+      assert.equal(contact({...s,...bouzasPoint(u,-36)},height,nearby),'')
+      assert.equal(contact({...s,...bouzasPoint(u,-33)},height,nearby),'Colisión')
+    }
+  }
+  for(const pad of pads){
+    const touch={...start('ilca'),x:pad.x,z:pad.z,heading}
+    assert.equal(contact(touch,height,nearby),'Colisión')
+  }
+  const lines=scene.getObjectByName('Bouzas · largos y esprines')
+  const vessel=scene.getObjectByName('Bouzas · carrier')
+  const cable=lines.geometry.attributes.position
+  const count=cable.count/fairleads.length
+  for(const level of [0,.44,1.2,0]){
+    harbour.update(bouzasWatch.x,bouzasWatch.z,true,level)
+    assert.ok(lines.visible&&vessel.visible&&vessel.position.y===level)
+    for(let j=0;j<fairleads.length;j++){
+      assert.ok(Math.abs(cable.getY(j*count)-9.5-level)<1e-5)
+      assert.ok(Math.abs(cable.getY((j+1)*count-6)-terminal.top-.6)<1e-5)
+    }
+  }
+  harbour.update(150,-60,false)
+  assert.ok(!lines.visible)
+  assert.deepEqual(positions,portObstacles)
+  console.log('Bouzas · 47 defensas, costado del portacoches y cinco amarras a tres niveles')
+}
 
 // Check the two footprints before loading any decorative island batches.
 {
@@ -389,7 +434,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   // A clear spawn alone missed the collision 29 s after casting off at Vigo.
   // Exercise the live hull, wind, leeway and both ferries, without steering.
   const scan=nearbyObstacles(all,portObstacles.length)
-  for(const site of [starts[0],starts[11],starts[12],islesWatch])for(const id of Object.keys(fleet))for(const auto of [false,true]){
+  for(const site of [starts[0],starts[11],starts[12],islesWatch,bouzasWatch])for(const id of Object.keys(fleet))for(const auto of [false,true]){
     const s=departureState(id,site),input=defaults()
     const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
     move(0,true,1,true)
@@ -404,7 +449,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
     if(site===starts[11])assert.ok(s.x>410&&s.z<68,'Fuera de la bocana en '+label)
   }
   move(0,true,1,true)
-  console.log('Vigo e Illas de San Simón · 24 salidas sin timón durante 120 s con tráfico')
+  console.log('Vigo, Bouzas e Illas de San Simón · 30 salidas sin timón durante 120 s con tráfico')
   const calls=[{x:132,z:65},{x:-4447,z:-1817}]
   const closest=calls.map(()=>Infinity)
   const last=dynamic.map(({x,z})=>({x,z}))

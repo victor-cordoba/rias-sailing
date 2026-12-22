@@ -1,3 +1,4 @@
+import {terminal,apronSurface} from './bouzas-site.ts'
 import {straitSurface} from './simon-site.ts'
 import {guixarHeight} from './guixar.ts'
 import {dikeHeight,bend,marketHeight} from './cangas.ts'
@@ -72,6 +73,13 @@ function islandGrid(base:Grid){
 export async function coastField(encoded:string,detail:string){
   const [base,...patches]=await Promise.all([encoded,...detail.trim().split(/\s+/)].map(decode))
   if(base.step!==32)throw Error('Paso de la ría inválido')
+  if(base.contains(terminal.x,terminal.z)){
+    for(let z=928;z<=1504;z+=base.step)for(let x=-2912;x<=-1888;x+=base.step){
+      if(!base.contains(x,z))continue
+      const k=(z-base.z0)/base.step*base.width+(x-base.x0)/base.step
+      base.surface[k]=apronSurface(x,z,base.surface[k])
+    }
+  }
   if(base.contains(7936,-7456)&&base.contains(8384,-6816))patches.push(islandGrid(base))
   // Every fine grid is wholly contained in one 4096 m tile. Index
   // once when validating, including samples on the south/east boundary.
