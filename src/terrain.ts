@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {loadOrtho,tileName} from './ortho-tile.ts'
 import {strandMap} from './strand.ts'
 import {groundContact} from './ground-shade.ts'
 import toralla from './toralla.b64?raw'
@@ -280,7 +281,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
 }
 
 // A single surface feeds drawing, collision and the chart. Per-tile texture
-// detail is optional. Navigation remains available while a new WebP loads.
+// detail is optional. Navigation remains available while a new tile loads.
 export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
 const detail=new Set(['5-3','5-4','4-4','4-5','3-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
 export const atlasURL='./geodata/ria.webp'
@@ -426,7 +427,7 @@ export async function loadTerrain(scene:T.Scene) {
       }
       if(requested||distance>4900||!detail.has(name))return
       requested=true
-      loader.load('./geodata/'+name+(name==='4-4'||name==='4-5'||name==='3-4'?'.jpg':'.webp'),map=>{
+      void loadOrtho(loader,name).then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
         // The three LODs share this UV attribute.
@@ -437,9 +438,11 @@ export async function loadTerrain(scene:T.Scene) {
           localUV(mesh.geometry,x0+col*step,z0+row*step)
           mesh.material.map=map;mesh.material.needsUpdate=true
         }
-        photos.push({x:x0+col*step,z:z0+row*step,width:4096,depth:4096,image:map.image as HTMLImageElement})
+        const image=map.image as HTMLImageElement
+        image.dataset.tile=tileName(name)
+        photos.push({x:x0+col*step,z:z0+row*step,width:4096,depth:4096,image})
         loaded++
-      },undefined,()=>console.warn('Se conserva el mosaico base en '+name))
+      },()=>console.warn('Se conserva el mosaico base en '+name))
     }
     tiles.push({cx,cz,update})
   }

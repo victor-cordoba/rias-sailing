@@ -404,3 +404,7 @@ Con Vite en 5173 repetir `node scripts/closeups.mjs cat16 trapecio arnes barra c
 ### Gamelas · A Fontaíña, O Baluarte y Samil
 
 [Serie de revisión](docs/revisiones/gamelas/) del varadoiro. Inspeccionados los perfiles de casco, apoyo y discontinuidades de la textura, con encuadres horizontales y verticales. Primera versión demasiado uniforme. Se añadieron remates, desgaste, cabo y marca en la arena, y se corrigió el anclaje de la boza al espejo. La aproximación en CPU muestra bloques en la arena al muestrear al vecino más próximo. Pendiente contraste con el filtrado real en Safari y comprobación de parpadeo de las sombras en móvil.
+
+## Producción 0.13.0 · 22 de diciembre UTC
+
+[Cuatro capturas reales de Chromium](docs/revisiones/0.13.0/). Cat 16 al arrancar y con los dos fuera, Coruxo vertical y carta de Vigo en ortofoto. Repetir la maniobra desde una aleta. La recompresión se comprobó por separado en [la web pública](docs/HOSTINGER.md). Quedan Safari, WebGPU y pantallas físicas.

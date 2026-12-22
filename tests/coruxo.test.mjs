@@ -22,7 +22,7 @@ const {patches,height}=await coastField(await read('vigo'),await read('toralla')
 const cove=patches.find(p=>p.source==='vao')
 
 test('A Fontaíña · salida en agua libre, etiqueta en la arena y dos puntas de roca',async()=>{
-  const photo=await readFile(new URL('../public/geodata/4-5.jpg',import.meta.url))
+  const photo=await readFile(new URL('../public/geodata/4-5.bin',import.meta.url))
   assert.equal(createHash('sha256').update(photo).digest('hex'),'da95228d06ea2978522521b40117ff153bf617fa9b6e0824662961acf284d4ca')
   const {place,mark}=openingView('coruxo')
   assert.equal(starts[place],coruxoWatch)

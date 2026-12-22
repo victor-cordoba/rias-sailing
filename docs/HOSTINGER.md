@@ -71,4 +71,16 @@ Si Cloud proporciona HTTPS_PROXY, en Node 24 se puede ejecutar el script de cont
 
 A las 22:30 UTC [Hostinger identificó](https://github.com/victor-cordoba/rias-sailing/pull/26#issuecomment-7952463430) la compilación de `2639be5` en la vista previa. A las 22:34:47 UTC se integró la [PR 26](https://github.com/victor-cordoba/rias-sailing/pull/26) en [0a5a9a6](https://github.com/victor-cordoba/rias-sailing/commit/0a5a9a653e0a1c49b7411e6f5ecb9ff4775a0417). Los dos commits tienen el árbol `fc9f1dd754a02c178bfedf0d0b671200fed3446e`. El primer padre recuperable es `8b12fcf`. La vista previa se retira al cerrar la PR. GitHub registró cero ejecuciones de Actions para ambos SHA. La integración de hPanel sigue siendo la única responsable del despliegue.
 
-**Pendiente verificar el dominio**. El ejecutor de este hilo no llegó al shell y no se pudo consultar [version.json](https://sailing.victorcordoba.com/version.json). Se espera `0.13.0`. No reutilizar la huella de la 0.12.0. Contrastar el archivo de versión, la portada y los recursos con el artefacto local de `0a5a9a6` tan pronto haya acceso HTTP, sin relanzar el despliegue. Si hay otra integración, comprobar el nuevo SHA antes de diagnosticar una discrepancia.
+**Dominio comprobado** a las 23:00 UTC. [version.json](https://sailing.victorcordoba.com/version.json) devolvió `{"version":"0.13.0","build":"daf9e8e82cc4"}`. El HTML y las [capturas de Chromium](revisiones/0.13.0/) mostraron la edición v0.13.0. El ejecutor Cloud no llegó al shell. Las capturas se tomaron por HTTPS desde el navegador de una herramienta de revisión de imágenes, sin acceso al repositorio privado.
+
+### Por qué pueden diferir los archivos aunque la portada sea correcta
+
+El 22 de diciembre el servidor `hcdn` sirvió JPEG recomprimidos. Incluso una petición sin caché de 3-4 con `Accept: image/jpeg` recibió un JPEG distinto. Con `Accept` que incluye WebP recibió un WebP. La huella de los 31 archivos HTTP antes de version.json calculada como en `scripts/verify-dist.mjs` fue `f9a599af47f2`, distinta de la indicada por el build. No hubo ejecución de Actions para esta entrega. No atribuir a este hallazgo fallos históricos de cuota.
+
+| Tesela | Píxeles | Bytes en Git | Bytes JPEG por HTTPS | Error RGB medio sobre 255 |
+| --- | --- | ---: | ---: | ---: |
+| 3-4 | 512 × 512 | 9 587 | 3 836 | 0,044 |
+| 4-4 | 1024 × 1024 | 199 010 | 166 208 | 0,762 |
+| 4-5 | 512 × 512 | 76 377 | 64 826 | 1,214 |
+
+Mismo tamaño en píxeles, comparado tras decodificar ambos JPEG con jpeg-js. La rama siguiente conserva los originales de estas teselas con sufijo `.bin`. [El cargador](../src/ortho-tile.ts) declara el formato JPEG en el navegador. Confirmar los bytes en la próxima revisión conjunta y en el control de producción. No se han tocado los workflows, el alojamiento ni sus opciones de caché.

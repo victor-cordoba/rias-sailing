@@ -909,7 +909,7 @@ async function launch(){
   function frame(now:number){
     if(now-sampleStart>=1000){
       // Advertise only maps applied by the loader, never a pending request.
-      get('perf').dataset.maps=photos.map(p=>p.image.src.split('/').pop()).join(' ')
+      get('perf').dataset.maps=photos.map(p=>p.image.dataset.tile??p.image.src.split('/').pop()).join(' ')
       get('perf').textContent=(paused?'En pausa':Math.round(frames*1000/(now-sampleStart))+' FPS')+' · '+loaded()+' teselas de detalle · '+stats()
       sampleStart=now;frames=0
     }
