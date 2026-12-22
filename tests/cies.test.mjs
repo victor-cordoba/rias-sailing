@@ -304,3 +304,16 @@ test('Granito · no reaparecen las dos líneas regulares del primer material',()
     console.log('Granito · amplitud',x,y,peak.toFixed(4))
   }
 })
+
+import {ridgeScreen} from '../src/ridge.ts'
+
+test('Desde el cantil del Lago se oculta Vigo pero queda libre la visual a poniente',()=>{
+  const site=starts.find(s=>s.name==='Cantil · Oeste do Lago')
+  const grid=patches.find(p=>p.contains(site.x,site.z))
+  const vigo={min:{x:-500,y:-5,z:-500},max:{x:600,y:140,z:480}}
+  for(const y of [1.7,2.1,3.3,4.1]){
+    const hidden=ridgeScreen(grid,{...site,y})
+    assert.equal(hidden(vigo,1.2),true)
+    assert.equal(hidden({min:{x:-20500,y:0,z:2500},max:{x:-20050,y:50,z:2550}},0),false)
+  }
+})

@@ -39,6 +39,38 @@ try{
       if(before!==JSON.stringify(s))throw Error('La cámara alteró la llegada')
       return {time:s.time,from:s.chopFrom,load:loadRatio(s,c),stats:env.stats()}
     }
+    // A/B comparison at a fixed instant on the same WebGL 2 canvas.
+    // Read pixels immediately, before the drawing buffer is discarded.
+    window.ridgeStudy=async()=>{
+      const {starts}=await import('/src/navigation.ts')
+      const {landmarks}=await import('/src/landmarks.ts')
+      const pose={...start(),...starts.find(p=>p.name==='Cantil · Oeste do Lago')}
+      const gl=canvas.getContext('webgl2')
+      if(!gl)throw Error('Falta WebGL 2 para comparar los encuadres')
+      const frame=(enabled)=>{
+        env.draw(pose,0,false,false,0,true,enabled)
+        const bytes=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4)
+        gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
+        return {bytes,stats:env.stats()}
+      }
+      const results=[]
+      for(const [name,level] of [['Cantil do Lago',0],['Cantil do Lago',1.2],['Dique do Lago',0]]){
+        const target=landmarks.find(p=>p.name===name)
+        if(!target)throw Error('Falta referencia '+name)
+        env.aim(target)
+        env.tide.set(level)
+        const full=frame(false),clipped=frame(true)
+        let changed=0,light=0,dark=255
+        for(let i=0;i<full.bytes.length;i+=4){
+          light=Math.max(light,full.bytes[i])
+          dark=Math.min(dark,full.bytes[i])
+          if(full.bytes[i]!==clipped.bytes[i]||full.bytes[i+1]!==clipped.bytes[i+1]||
+            full.bytes[i+2]!==clipped.bytes[i+2])changed++
+        }
+        results.push({name,level,changed,contrast:light-dark,full:full.stats,clipped:clipped.stats})
+      }
+      return results
+    }
     window.sample=()=>{
       let name='',look=0,tilt=0,deck=false
       if(pilot.done&&west){
@@ -173,6 +205,13 @@ try{
   }
   assert.deepEqual(errors,[])
   console.log('Crucero en Chrome',prev.tick,'pasos',prev.miles.toFixed(3),'M',tiles.size,'teselas atravesadas',prev.detail.loaded,'texturas de detalle')
+  for(const pair of await page.evaluate(()=>window.ridgeStudy())){
+    console.log('Oclusión',JSON.stringify(pair))
+    assert.ok(pair.contrast>50,'Lienzo vacío')
+    assert.equal(pair.changed,0,'La oclusión cambió píxeles visibles')
+    if(pair.name==='Cantil do Lago')assert.ok(parseInt(pair.clipped)<parseInt(pair.full))
+  }
+  assert.deepEqual(errors,[])
   await page.close()
   await tourWithTouch(browser)
 }finally{await browser.close()}

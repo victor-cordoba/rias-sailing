@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import * as T from 'three/webgpu'
+import {ridgeScreen} from './ridge'
 import type {Photo} from './chart-view'
 import {attribute,materialColor,mix,positionLocal,smoothstep,texture,uniform,uv as texcoord,vec3} from 'three/tsl'
 import {fractureMap,stoneMap} from './granite'
@@ -298,5 +299,10 @@ export async function loadTerrain(scene:T.Scene) {
     const spacing=levels.get(tile)
     return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }
-  return {height,updateTerrain,detailAt,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
+  function ridge(eye:T.Vector3){
+    if(detailAt(eye.x,eye.z).step!==8)return
+    const patch=patches.find(p=>p.contains(eye.x,eye.z))
+    if(patch)return ridgeScreen(patch,eye)
+  }
+  return {height,updateTerrain,detailAt,ridge,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
 }

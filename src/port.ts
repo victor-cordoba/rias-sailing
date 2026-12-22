@@ -1,3 +1,4 @@
+import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market} from './cangas.ts'
 import {domaio} from './domaio.ts'
 import {quayStone,stationSign,streetFoliage} from './quay-detail.ts'
@@ -1077,19 +1078,23 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number){
       })
       mesh.computeBoundingSphere()
       port.add(mesh)
-      // Skip only distant fine decoration. Buildings, beacons, the bridge
-      // and all contact discs continue to exist at every viewing distance.
-      if(kind==='rock'||kind==='tree'||kind==='hull'){
-        const {center,radius}=mesh.boundingSphere!
-        detail.push({mesh,x:center.x,z:center.z,radius,range:kind==='rock'?4200:kind==='tree'?8500:6600})
-      }
+      const {center,radius}=mesh.boundingSphere!
+      const range=kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
+      detail.push({mesh,x:center.x,z:center.z,radius,range})
     }
   }
-  function update(x:number,z:number,magnified:boolean,level=0){
+  function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
     for(const mesh of floaters)mesh.position.y=level
     for(const p of detail){
       const r=p.radius+p.range*(magnified?3:1)
-      p.mesh.visible=(p.x-x)**2+(p.z-z)**2<r*r
+      const mesh=p.mesh
+      mesh.visible=(p.x-x)**2+(p.z-z)**2<r*r
+      if(mesh.visible&&hidden&&p.x+p.radius>x+2900){
+        // Stable world-space instance matrices. Only floating batches
+        // translate, and their actual offset is part of the test.
+        if(!mesh.boundingBox)mesh.computeBoundingBox()
+        if(hidden(mesh.boundingBox!,mesh.position.y))mesh.visible=false
+      }
     }
   }
   return {skyline,update}

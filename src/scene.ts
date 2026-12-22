@@ -44,7 +44,7 @@ export async function makeScene(){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const {height:land,updateTerrain,detailAt,loaded,atlas,photos}=await loadTerrain(scene)
+  const {height:land,updateTerrain,detailAt,ridge,loaded,atlas,photos}=await loadTerrain(scene)
   const tide=manualTide(land),wave=tide.surface
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
@@ -209,12 +209,11 @@ export async function makeScene(){
   }
   // Keep the jib luff attached to its angled forestay.
   const axis=new T.Vector3(0,7.35,3.19).normalize()
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean){
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
     const level=tide.level
-    harbour.update(s.x,s.z,magnified,level)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
     if(pixelCap>1)skyline.update(s.x,s.z,level)
     bridge(s.time)
@@ -292,6 +291,8 @@ export async function makeScene(){
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect)camera.rotateX(pitch)
+    // Use the final eye position, including swell, tide and camera offset.
+    harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     const nearSand=Math.abs(cx+14300)<3600&&Math.abs(cz-3500)<4500
     const range=Math.hypot(cx-rande.x,cz-rande.z)
     const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
