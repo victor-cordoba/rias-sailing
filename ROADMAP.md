@@ -4,6 +4,10 @@
 
 Paseo simplificará el gobierno y automatizará el trimado. Escuela conservará los ejercicios con ayudas graduables. Simulación dará control completo de la misma física. La prioridad es reconocer y navegar toda la ría de Vigo. Cada etapa conserva la escuela de vela, las partidas libres y los controles táctiles. Se publica un avance jugable por PR cuando supera los controles de AGENTS.md. Las tareas futuras de esta página no indican funciones disponibles.
 
+## Entregas jugables y correcciones de navegación
+
+[Plan de acción del jugador, V01–V15](docs/PLAN-DE-ACCION.md). Mantener la regata de Vigo y el acceso desde el capitán a Fariña Express. Revisar los contactos y las velas del tráfico antes de añadir más barcos. Unificar los instrumentos, las distancias de los paseos y las capas de la carta. Comprobar la interacción de cada patrón con la caña, las ruedas y la botavara. Comparar con las referencias la inmersión del costado, el aparejo, el puerto y la persecución por bateas de la ría ficticia.
+
 ## 1 · Vigo, Cangas, Rande y horizonte de las Cíes
 
 - Refinar el primer relieve real. Contrastar los dos modelos Work, MDE, ortofotos y georreferencias. Preferir la costa validada más detallada con licencia suficiente. Conservar áreas externas y alinear niveles, coordenadas y bordes de las mallas.
@@ -38,7 +42,7 @@ La ruta ensayada en 0.5.4 une San Simón, el vano de Rande, Vigo, Rodas y la car
 
 - **Aprendizaje a bordo**. Primera persona y desplazamiento libre. Catálogo de piezas con volumen seleccionable, fuerzas, usos, errores y accionamiento. Cabos por recorridos que unan escotas, drizas, amantillo, contra, pajarín, cunningham, rizos, carro, estay, obenques y backstay con cada extremo. Añadir desafíos y regatas.
 - **Fauna opcional y daños**. Distribución y estacionalidad documentadas, grupos, respiración, inmersión y seguimiento de la estela. Separar datos de los sucesos ficticios con objetos, cabos, casco o pala. Permitir desactivar encuentros. Crear averías por componente y reparación en primera persona con inspección, herramientas y recuperación del gobierno.
-- **Fariña Express**. Módulo arcade aislado de las coordenadas de la ría y oculto de la interfaz habitual. En pausa, cinco toques en el logo del capitán, dos en Rumbo y uno en el logo, sin dejar más de 3,5 s entre toques. Primera versión en 0.9.0. Isla y playa inventadas, fardos y coches ficticios, lancha multimotor y moto de agua, turbo supersónico, saltos, estelas, efectos de sonido, objetos sueltos, descarga cómica, cuenta atrás, tiempos, puntuación y récords locales.
+- **Fariña Express**. Modo arcade del menú del capitán, con espacio propio separado de la ría. También se conserva el atajo en pausa de cinco toques en el logo del capitán, dos en Rumbo y uno en el logo, sin dejar más de 3,5 s entre toques. Primera versión en 0.9.0. Isla y playa inventadas, fardos y coches ficticios, lancha multimotor y moto de agua, turbo supersónico, saltos, estelas, efectos de sonido, objetos sueltos, descarga cómica, cuenta atrás, tiempos, puntuación y récords locales.
 
 Mantener estos modos separados de los datos físicos mediante escenarios opcionales y eventos de simulación. No utilizar recursos de terceros sin revisar licencias ni contratar servicios o modelos sin autorización.
 
@@ -67,3 +71,27 @@ En 0.9.0 comparar el abatimiento del ILCA al través y en popa antes de ajustar 
 1. **Costa y mar**. Contrastar el perfil desde el Náutico con Vigo y Cangas a la misma distancia focal. Mejorar primero los cantiles, las fachadas visibles, el muelle y las sombras junto al agua. Repetir después en Rande, San Simón, Rodas y la cara atlántica. Conservar la travesía sin cortes y documentar la procedencia de cada corrección.
 2. **Barco**. Contrastar recorridos del J/80, tornillería, mordazas, sombras de contacto y paso de la mayor por los motones. Medir el giro y la pérdida de arrancada después de una virada fallida en ambos sentidos. Los tiempos del modelo no son mediciones en el mar.
 3. **Carrera**. Revisar los trece encuadres de los dos recorridos, legibilidad nocturna, sensación de planeo, aviso de disparo y animación de entrega. Medir en iOS los gestos simultáneos y la liberación de recursos al repetir.
+
+### Regata individual frente a Vigo
+
+Primera manga triangular con cuatro J/80, salida y meta compartidas, señal de salida, dos pasos a babor, carta y resultado. Validar las diferencias de estrategia y la maniobra de los rivales ante un cruce. El multijugador y el arbitraje reglamentario siguen pendientes.
+
+### 0.12.0 · Maniobra y recuperación
+
+La revisión incluye las dos rutas a Baiona, los cinco módulos del relevo y la práctica de vuelco. El siguiente criterio de imagen es reconocer el material y el uso de cada zona de la cubierta al escorar, conservar una línea de flotación continua en ambas amuras y distinguir desde la bañera las fachadas y el cantil próximos de Vigo y Cangas. Comparar con referencias por distancia y luz. El ILCA usa un modelo de entrenamiento y el terreno ofrece posiciones aproximadas. Siguen pendientes la calibración y los ensayos en Safari de iPad.
+
+### Reconocimiento desde el agua
+
+Las dos [vistas de la primera línea](docs/revisiones/fachadas/) se incorporan al control de las salidas. En cada sector nuevo contrastar los bajos y las plantas desde cubierta, además de la posición en ortofoto. Aún se requieren comparaciones con fotografía lateral y comprobación en pantalla a la luz de mañana y de tarde.
+
+### A00.7 · Interior de la ensenada
+
+La [primera lectura de San Simón y San Antón](docs/revisiones/san-simon/) añade el paso cerrado y el desembarco. Falta comparar con el perfil desde Cesantes, ensayar la navegación alrededor de las islas y empalmar la costa hacia Redondela y Arcade con la misma máscara y la misma carta.
+
+### Catamarán deportivo de dos plazas · P0, P3 y P6
+
+El Cat 16 permite estudiar cómo varía la escora con uno y dos tripulantes en el trapecio. Mantener una sola física al cambiar de cámara. [Primer corte jugable en rama](docs/revisiones/cat16/). Siguiente hito tras compararlo con fotografías de la clase y validar en WebKit y GPU, ajustar cabeceo, clavada de proa, vuelco y adrizado a dos. Medir las prestaciones frente a referencias de navegación antes de certificar polares. La flota de crucero prevista se mantiene.
+
+### Tramo de Coruxo
+
+En la rama está la salida de A Fontaíña entre dos cabos, con el banco de arena jugable y [vistas reproducibles](docs/revisiones/coruxo/). Antes de cerrar el tramo, comparar desde la costa y la cubierta las fachadas y el tamaño de las copas, terminar las gamelas varadas y enlazar con Canido y Monteferro. Mantener un único relieve de referencia para malla, carta y contactos.

@@ -25,7 +25,7 @@ test('Prismáticos · referencias próximas sin cambiar el catálogo ni sus índ
     assert.ok(other.items.every((p,i,a)=>p.range>=1852&&(!i||a[i-1].id<p.id)))
   }
   const cangas=sightGroups(starts[1])[0].items
-  assert.deepEqual(cangas.map(p=>p.id),[5,6,30,7])
+  assert.deepEqual(cangas.map(p=>p.id),[5,6,37,30,7])
   assert.equal(lengthNM(cangas[1].range),'0,13 M')
   assert.deepEqual(landmarks.map(x=>x.name),initial)
 })

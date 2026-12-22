@@ -11,7 +11,7 @@ export function sailLight(a:V,b:V,c:V){
   const n=cross(u,v),len2=dot(n,n)
   const left=cross(v,n),right=cross(n,u)
   const inv=1/Math.max(1e-10,len2)
-  return (x:number,y:number,z:number,ray:V)=>{
+  function sample(x:number,y:number,z:number,ray:V){
     const den=n.x*ray.x+n.y*ray.y+n.z*ray.z
     if(ray.y<=0||Math.abs(den)<.001)return 0
     x-=a.x;y-=a.y;z-=a.z
@@ -23,4 +23,6 @@ export function sailLight(a:V,b:V,c:V){
     const edge=Math.min(r,s,1-r-s)
     return Math.max(0,Math.min(1,.5+edge*9))*Math.min(1,(100-t)*.04)
   }
+  // The deck optics use the same inverse basis as the water.
+  return Object.assign(sample,{origin:a,u,v,n,left,right,inv})
 }

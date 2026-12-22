@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <title>O Capitán do Carallo</title>
+  <circle cx="60" cy="60" r="58" fill="#ffbd57" stroke="#fff4d9" stroke-width="4"/>
+  <path fill="#f18241" d="M12 82q12-9 24-1h49q13-9 23 1a53 53 0 0 1-96 0"/>
+  <g stroke="#0a2b3c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#faf6e9" d="M30 51Q4 38 18 24q8-8 21-7c10-18 33-15 42-6 20-1 33 17 16 29l-5 7z"/>
+    <path fill="#153c4a" d="M29 42q3-19 58-17l5 23-60 9z"/>
+    <path stroke="#ffc45f" stroke-width="3" d="M36 42q25-12 50-9"/>
+    <path fill="#ffb477" d="M29 59c-13-4-15 18 2 18l10 13h44l7-20c14 2 15-20 1-17L85 39l-54 9z"/>
+    <path fill="#102e3b" d="M29 54q-1 13 9 20l22-3 24-4q7-9 7-18c15 27-3 54-19 56l-6 5-9-4-9 2-5-7C30 98 21 78 29 54z"/>
+    <path fill="#fff9df" d="M49 78q15 2 30-5-8 24-30 5z"/>
+    <path stroke="#ffc45f" stroke-width="2.6" d="m45 92 6 4m29-8-6 7"/>
+    <path fill="#fff7dd" d="M29 44q30-15 62-9l7 7q-10 1-19 7-16-6-36 6z"/>
+    <path fill="#112f3d" d="M29 44q42-12 69-2c-9 10-37 7-55 13z"/>
+    <path d="M40 65q4-7 11-2"/>
+    <path stroke-width="6" d="m74 57 .2 4"/>
+    <path fill="#ef7753" d="M56 60c-13 8-2 19 9 13s-1-17-9-13z"/>
+    <path fill="#102e3b" stroke-width="2" d="M61 74c-16-15-17 9-30-1q6 17 30 3c14 9 30 3 30-11q-7 11-19 3z"/>
+    <circle cx="57" cy="29" r="13" fill="#ffc456"/>
+    <g stroke-width="2.6">
+      <circle cx="57" cy="23" r="2.2"/>
+      <path d="M57 26v10m-4-8h8m-11 2 1 3q6 7 12-1l1-3"/>
+    </g>
+  </g>
+</svg>

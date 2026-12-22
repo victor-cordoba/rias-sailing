@@ -120,3 +120,44 @@ export function streetFoliage(){
   map.needsUpdate=true
   return new T.MeshStandardMaterial({map,roughness:.88,alphaTest:.35,side:T.DoubleSide})
 }
+
+// Both short faces and the slopes share a closed, instanced prism.
+// Painted standing seams, sheet-to-sheet variation and darker runoff
+// along the lower edge. Avoid sub-pixel wire geometry at deck height.
+export function industrialRoof(){
+  const gable=new T.Shape()
+  gable.moveTo(-.5,0)
+  gable.lineTo(.5,0)
+  gable.lineTo(0,1)
+  gable.closePath()
+  const geometry=new T.ExtrudeGeometry(gable,{depth:1,bevelEnabled:false})
+  geometry.translate(0,0,-.5).rotateY(Math.PI/2)
+  const {position,normal,uv}=geometry.attributes
+  for(let i=0;i<position.count;i++){
+    const end=Math.abs(normal.getX(i))>.7
+    uv.setXY(i,(end?position.getZ(i):position.getX(i))+.5,position.getY(i))
+  }
+  const w=512,h=128,data=new Uint8Array(w*h*4)
+  for(let x=0;x<w;x++){
+    const sheet=Math.floor(x/8)
+    const panel=232+Math.round(9*Math.sin(sheet*2.1)+4*Math.cos(sheet*1.03))
+    const fold=[-35,11,4,0,0,0,-3,-11][x%8]
+    const stain=22+16*Math.sin(x*.074)+7*Math.sin(x*2.53)
+    for(let y=0;y<h;y++){
+      const value=panel+fold-Math.round(stain*Math.exp(-y/22))-(y%43===0?17:0)
+      const i=4*(y*w+x)
+      data[i]=value-3
+      data[i+1]=value
+      data[i+2]=value+2
+      data[i+3]=255
+    }
+  }
+  const map=new T.DataTexture(data,w,h)
+  map.colorSpace=T.SRGBColorSpace
+  map.generateMipmaps=true
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.magFilter=T.LinearFilter
+  map.anisotropy=2
+  map.needsUpdate=true
+  return {geometry,material:new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.034,roughness:.64,metalness:.11})}
+}

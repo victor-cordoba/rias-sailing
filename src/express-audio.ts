@@ -1,0 +1,98 @@
+import {gasparPlayer} from './gaspar-song.ts'
+
+// The engine runs only after an explicit tap. The boat itself is fictional.
+export function engine(jet:boolean,ctx:AudioContext,out:AudioNode){
+  const voice=ctx.createOscillator(),level=ctx.createGain()
+  const thrum=ctx.createOscillator(),undertone=ctx.createGain()
+  const siren=ctx.createOscillator(),warning=ctx.createGain()
+  const filter=ctx.createBiquadFilter(),mix=ctx.createGain()
+  mix.gain.value=.94
+  mix.connect(out)
+  const guest=gasparPlayer(ctx,mix)
+  level.gain.value=warning.gain.value=0
+  voice.type='sawtooth';thrum.type='triangle';siren.type='sine'
+  filter.frequency.value=320
+  voice.connect(filter).connect(level).connect(mix)
+  undertone.gain.value=.68
+  thrum.connect(undertone).connect(level)
+  siren.connect(warning).connect(mix)
+  voice.start();thrum.start();siren.start()
+  const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.72),ctx.sampleRate)
+  const samples=noise.getChannelData(0)
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+  const wash=ctx.createBufferSource(),wind=ctx.createBiquadFilter(),foam=ctx.createGain()
+  wash.buffer=noise;wash.loop=true
+  wind.type='bandpass';wind.Q.value=.34;foam.gain.value=0
+  wash.connect(wind).connect(foam).connect(mix);wash.start()
+  function spray(delay:number,length:number,frequency:number,amplitude:number){
+    const source=ctx.createBufferSource(),crack=ctx.createBiquadFilter(),env=ctx.createGain()
+    const t=ctx.currentTime+delay
+    source.buffer=noise
+    crack.type='bandpass';crack.frequency.value=frequency;crack.Q.value=.57
+    source.connect(crack).connect(env).connect(mix)
+    env.gain.setValueAtTime(amplitude,t)
+    env.gain.exponentialRampToValueAtTime(.0001,t+length)
+    source.start(t,0,length)
+  }
+  let boom=false,paused=false
+  return {
+    pause(value:boolean){
+      if(paused===value)return
+      paused=value
+      if(value){
+        mix.disconnect()
+        guest.stop()
+      }else{
+        mix.gain.setValueAtTime(0,ctx.currentTime)
+        mix.gain.setTargetAtTime(.94,ctx.currentTime,.012)
+        mix.connect(out)
+      }
+    },
+    sonar(){
+      guest.signal({})
+      // Two short rising calls, followed by a comic splash.
+      for(const lag of [0,.21]){
+        const t=ctx.currentTime+lag,ping=ctx.createOscillator(),amp=ctx.createGain()
+        ping.frequency.setValueAtTime(724,t)
+        ping.frequency.exponentialRampToValueAtTime(lag?1650:1260,t+.14)
+        amp.gain.setValueAtTime(.045,t)
+        amp.gain.exponentialRampToValueAtTime(.0001,t+.24)
+        ping.connect(amp).connect(mix)
+        ping.start(t);ping.stop(t+.25)
+      }
+      spray(.76,.46,1360,.21)
+      spray(1.85,.68,440,.34)
+      spray(2,.55,1420,.18)
+    },
+    strike(hit:boolean){
+      const t=ctx.currentTime,osc=ctx.createOscillator(),volume=ctx.createGain()
+      osc.type=hit?'sawtooth':'triangle'
+      osc.frequency.setValueAtTime(hit?188:692,t)
+      osc.frequency.exponentialRampToValueAtTime(28,t+.22)
+      volume.gain.setValueAtTime(hit?.21:.14,t)
+      volume.gain.exponentialRampToValueAtTime(.0001,t+.34)
+      osc.connect(volume).connect(mix)
+      osc.start(t);osc.stop(t+.35)
+      if(hit)spray(0,.39,960,.62)
+      else for(let i=0;i<3;i++)spray(.054*i,.136,1890,.51)
+    },
+    update(speed:number,shock:boolean,threat=false){
+      const t=ctx.currentTime,rpm=(jet?94:68)+Math.min(speed,375)*(jet?.56:.39)+2*Math.sin(t*5.2)
+      if(!boom&&shock)spray(0,.67,180,.83)
+      boom=shock
+      voice.frequency.setTargetAtTime(shock?34:rpm,t,.045)
+      filter.frequency.setTargetAtTime(295+speed*1.35,t,.12)
+      thrum.frequency.setTargetAtTime(rpm*.508,t,.071)
+      level.gain.setTargetAtTime(shock?.19:speed?.139:.077,t,.035)
+      wind.frequency.setTargetAtTime(860+speed*2,t,.2)
+      foam.gain.setTargetAtTime(Math.min(.17,.038+speed*.00075),t,.1)
+      warning.gain.setTargetAtTime(threat?.032:0,t,.07)
+      siren.frequency.setTargetAtTime(595+163*Math.sin(t*9.5),t,.045)
+    },
+    stop(){
+      guest.stop()
+      mix.disconnect()
+      for(const source of [voice,thrum,siren,wash])source.stop()
+    }
+  }
+}

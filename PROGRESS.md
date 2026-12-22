@@ -107,3 +107,202 @@ El [primer pase de la PR](https://github.com/victor-cordoba/rias-sailing/actions
 Correcciones agrupadas tras las capturas y revisión de código. Se cerró el lote de herrajes del Oceanis después de incorporar la jarcia y se separaron tiempo de ruta y tiempo de ola en el segundo catamarán. Se han añadido la cámara reflejada opcional, iluminación de velas y acero, máscara de arena sobre el MDT, relieve lejano, fachada del Náutico, A Laxe, Estación Marítima, carguero e interacción con el agua. También encuentros opcionales de arroaces y Gaspar, rescate en el arcade, cinemática de grúa y espuma ligada al planeo.
 
 Con el ejecutor de Cloud sin conexión, el ensayo auxiliar en V8 ha pasado 189 pruebas, los recorridos de geografía y las dos entregas a paso fijo. Los estudios reproducen las poses de cuatro saltos y trece momentos de la carrera con los dos vehículos. Las pruebas de publicación siguen dependiendo del último SHA, la compilación Node 24 y las capturas reales de Chrome. Consultar [revisión visual](VISUAL_QA.md) y [estado de la PR](https://github.com/victor-cordoba/rias-sailing/pull/25) antes de repetirlas.
+
+## 22 de diciembre de 2026 · 0.10.0 en main
+
+- [PR #25](https://github.com/victor-cordoba/rias-sailing/pull/25) integrada a las 10:57 UTC en `8b12fcf9f99aeccdcef541b5965f8c25bb936e18`. Árbol `a88d0516319bafc070e393da2562436ba01dbbbf` idéntico al de `ef4c9d4`. Recuperación desde `c30e044a821948abfd3bf4e215bb96739b6a8ef2`.
+- [Revisión](https://github.com/victor-cordoba/rias-sailing/actions/runs/51037087931) correcta tras corregir los cabos del Oceanis y el reloj del segundo ferri. Node 24, npm ci, npm run check, 189 pruebas del juego, seis de Python, geodatos y seis grupos de Chrome. El recorrido San Simón–Rodas completó 452 991 pasos a 60 Hz sin contactos. [Galería](docs/revisiones/0.10.0/) con 22 de los 226 encuadres generados en móvil, tableta y escritorio, con Vite en 5173 y dist en 4173.
+- [Prueba de Hostinger de la rama](https://github.com/victor-cordoba/rias-sailing/actions/runs/51037087931/job/157575554626) correcta en `0.10.0 · 9d774480046d`. [Control de producción](https://github.com/victor-cordoba/rias-sailing/actions/runs/51039866127) sin máquina ni pasos. Última lectura de `0.8.0 · 6e2d7ae14c57` **anterior** a la integración. Sin confirmación posterior. [Diagnóstico](docs/HOSTINGER.md).
+- Los tiempos de los trabajos de las dos revisiones de #25 suman aproximadamente 51 y 63 minutos respectivamente, redondeando cada trabajo al minuto superior. No se ha podido consultar el saldo. La rama `codex/ria-siguiente-lote` avanzó al commit de integración con la PR cerrada. Mantener el desarrollo ahí con pruebas locales y un solo pase agrupado cuando haya capacidad.
+
+### Estudio de Vigo después de la integración
+
+La rama incorpora alineaciones de PNOA, bajos, miradores, cubiertas y arbolado entre A Laxe y la Alameda. Corregidos dos cruces con la pasarela y un solape de aleros tras el primer trazado. Las 13 pruebas de puertos pasaron en V8 sobre la malla real. La vista geométrica desde (270, 5, 140) hacia (332, 19, 490), campo vertical de 31°, permitió contrastar la escala respecto al club y separar dos cuerpos de balcones. El raster auxiliar oculta el terreno y omite los sombreadores de los materiales. Pendiente el encuadre completo en Chrome. La galería 0.10.0 corresponde al estado previo.
+
+En la misma rama se han modulado la llegada de espuma y el retorno de las olas en el cantil. El ensayo de Cíes, mareas, atmósfera y tráfico en V8 pasó 40 pruebas. [Inspección y siguientes verificaciones](VISUAL_QA.md).
+
+El ajuste del cabo de 12 mm se comprobó en los seis winches de J/80 y crucero. Las 11 pruebas de aparejo y geometría pasaron en V8. Se generó el código de los materiales de las tres cubiertas en GLSL y WGSL. Las vistas de geometría se revisaron sin GPU. Faltan la compilación por el controlador y la comprobación en pantalla del reflejo del inox y el antideslizante.
+
+En la rama posterior a la PR #25 se probaron 840 posturas de las cinco velas y 57 tablas del crucero. Pasaron las 21 pruebas combinadas de geometría, cabos y mar de viento en V8. En Augacero pasaron 27 pruebas. En el arnés de eventos, al pedir SOS con un giro retenido y pulsar turbo durante la toma, el desvío a los 0,2 s de volver bajó de 7,30 m y 8,90 m a menos de 1 mm. Prueba de control sintética, pendiente de repetir en iPad. Vista auxiliar de carga a los 3,41 s revisada con el casco y los reflejos nuevos. Comprobar las dos entregas completas, el primer plano de izado y la cancelación multitáctil en la siguiente revisión agrupada.
+
+### Cangas y circuito de pasajeros
+
+Se rectifica la punta del muelle norte sobre la ortofoto. Se contrastaron las mallas antes y después desde ambas orillas de la dársena. Las 29 pruebas de puertos, Cangas y flota en V8 pasaron junto con el ensayo completo de [travesías](scripts/geo/passage.mjs). Los apoyos de 34 fachadas se comprobaron en el MDT. Se añaden zócalos en las que lo necesitan.
+
+La ruta anterior elegía una alternativa demasiado alejada porque la curva de Vigo cortaba los duques de alba. El nuevo trazado pasa junto a las dos terminales con comprobación de 2401 puntos. En el barrido de 6675 posiciones cada 0,25 s se cumplió el margen estático en todas. La travesía San Simón–Rodas completó 452 991 pasos a 60 Hz. El paseo de Cangas, 193 259 pasos y 5,512 M con separación mínima de 82,07 m hasta el centro de un disco móvil del catamarán. El ensayo de tráfico libre comprobó seis barcos y 39 combinaciones de salida. Ver también [encuadres](VISUAL_QA.md). Faltan navegador y dispositivos.
+
+### Vigo · salida de Marina
+
+El J/80 partía directo al primer duque de alba de Trasatlánticos. Reproducción con el viento de arranque en V8 a 60 Hz, choque a los 28,93 s con J/80 y a los 31,70 s con Oceanis en manual. Ahora [sale a 064°](docs/revisiones/salida-marina.svg), con la botavara a estribor y el mismo encuadre a 152°. No cambian coordenadas, obstáculos, cámara, escuela ni paseos guiados.
+
+Pasaron 207 pruebas en V8, comprobación estricta de tipos y las travesías completas. En V8 se comprobaron cuatro minutos de las tres salidas de Vigo con J/80, Oceanis e ILCA en manual y con trimado de Paseo. Los 18 ensayos terminaron sin contacto. En Marina el margen mínimo entre los discos del casco y los de las estructuras fue 41,47 m. El ensayo integrado protege los primeros 120 s. Faltan la nueva lectura del compás en Chromium y Safari y la publicación.
+
+### Espuma de popa
+
+[Reproducción y comparación](docs/revisiones/estela/) en V8 con geometría, agua y texturas del juego. Se divide cada tira de espuma según las celdas de la malla y sus diagonales. La textura sigue la distancia recorrida y se interpolan las emisiones al acelerar el reloj. En el último ensayo J/80 no quedó bajo el agua ninguna de las 930 416 muestras. Se ensayaron también ILCA en Cíes y Oceanis en San Simón con giro y marea. Comprobación de tipos y 19 pruebas de estela, atmósfera y nivel correctas en V8. Pendiente el coste y la imagen del navegador.
+
+### Gaspar · ría y rescate
+
+[Entrada original de Gaspar](docs/revisiones/gaspar.wav) y disparo único al aparecer con audio activo. Durante el rescate se conserva el sonar y se atenúa la espuma. Se probó la síntesis y la limpieza en V8 con dobles de Web Audio, dos carreras con sonido, una activación por vehículo, 36 pruebas de fauna y Fariña y comprobación de tipos. Queda escuchar la mezcla en Safari y comprobar el cambio de salida de sonido al bloquear y desbloquear el dispositivo.
+
+### Balcones, guardamancebos y foque
+
+[Comparación de cubierta](docs/revisiones/cubierta/). J/80 y Oceanis llevan tubo continuo, pies, tornillos, casquillos y tensores. Se retiran el soporte duplicado del J/80 y dos que invadían el botalón del crucero. La zona baja del foque se acomoda al balcón manteniendo grátil y puños. En V8 se ensayaron 1984 configuraciones de ambos barcos entre 0° y 90° de mayor, en las dos bandas, cuatro cargas y cuatro fases de flameo. Se comprobaron centros de los tubos muestreados a 17 mm contra las caras del paño, sin invasión observada ni inversión de triángulos. No es una garantía para toda posición entre muestras. Nueva herradura de rescate con soportes, bandas y rabiza. El ILCA conserva su aparejo propio.
+
+Revisión acumulada tras cubierta, sonido y estela. 216 pruebas sin fallos en V8 y comprobación estricta con las declaraciones disponibles de Three r180. Pendientes `npm ci`, `npm run check` y revisión de esta rama en navegador antes de integrar.
+
+### Frente pesquero e industrial de Vigo · rama de trabajo
+
+Se despejó el canal de astilleros y se alinearon la lonja y los talleres con PNOA. [Plano y comparación de geometría](docs/revisiones/berbes/). Tras ajustar 3 m el cantil, las 1473 muestras del borde quedan libres de terreno y cubiertas por contacto para el ILCA. En las trece plantas se comprobaron 307 197 puntos en tierra y en los tres tramos de canal 3420 posiciones del crucero sin contacto. La vista ampliada desde Cangas alcanza los talleres, con 159 piezas de detalle y sin activar las galerías del centro.
+
+218 pruebas aprobadas en V8, tipado estricto con las declaraciones disponibles y recorrido completo de [passage.mjs](scripts/geo/passage.mjs). Se mantienen las 18 salidas de Vigo sin timón y el tramo de 13,23 M desde San Simón a Rodas sin contactos. No se ha iniciado otra ejecución de Actions. Pendientes compilación de la rama, navegador y dispositivos físicos.
+
+### Agua, perfil y cámara en pausa · rama de trabajo
+
+[Revisión de reflejos](docs/revisiones/reflejos/). La fase óptica sigue el viento de la mar a 60 Hz. Se han generado los sombreadores GLSL y WGSL de Equilibrada y Cine con Three r180. En Cine se suaviza la proyección y se filtra la imagen reflejada. Falta medir en GPU la generación de niveles de textura y revisar el contraste con la estela.
+
+En V8, 222 pruebas aprobadas, tipado estricto con las declaraciones disponibles y recorrido de `passage.mjs` completo sin fallos. La búsqueda directa de la tesela conserva 3 300 698 consultas de referencia en vértices e interiores. El perfil de costa deja de consultar cotas cuando ninguna puede superar el ángulo alcanzado. En 13 salidas a 0, 0,63 y 1,20 m se conservan 28 080 direcciones, distancias y colores, con 2 187 983 consultas en lugar de 2 611 440. La altura máxima de las mallas de este conjunto es 737 m. Los edificios se calculan aparte. La cámara al apuntar en pausa se memoriza después de asentarse. Con 30 selecciones y dos evaluaciones de la clave por selección, 30 redibujados previstos frente a 60 en el banco de escena. Sin medición de FPS. Quedan pendientes Node 24 y navegador sobre el lote.
+
+### Poleas del foque y paso al winche
+
+[Recorrido](docs/revisiones/escotas/) del puño deformado al tambor mediante dos roldanas orientables por banda. Se han corregido los roces con la base del winche y el soporte del Oceanis. En V8 pasaron 19 pruebas seleccionadas de aparejo, casco y cubierta. Los mandos siguen gobernando la navegación, queda la práctica manual de la virada.
+
+### Acceso a Fariña
+
+Menú del capitán con iconos y Fariña Express a un toque. El acceso `?modo=farina` comparte la carga diferida y la salida con la combinación original. En V8 se ha probado la apertura, doble toque, salida, recuperación tras fallo de carga, atajo y reanudación con el módulo pendiente, usando dobles de interfaz. El [recorrido de flota](scripts/fleet.mjs) comprueba también la selección en móvil y la reapertura por atajo.
+
+## 22 de diciembre de 2026 · 0.11.0 en la rama de trabajo
+
+El capitán abre Fariña Express o una [regata de cuatro J/80](docs/revisiones/regata/). La primera salida tiene 72 m de línea, 10 s de cuenta atrás y dos balizas de paso en el frente de Vigo. En V8 con TypeScript y Three.js, 226 pruebas correctas, comprobación de tipos sin diagnósticos y tres aperturas y retornos del arcade. La manga sintética guiada completó el recorrido en segundo lugar con la mayor automática. La prueba táctil se ha añadido a `scripts/fleet.mjs`. Quedan por comprobar el paquete de Node 24, el navegador y Hostinger para este lote.
+
+### PR #26 y lote dependiente
+
+- [PR #26](https://github.com/victor-cordoba/rias-sailing/pull/26), `b6bf26d`. A las 13:20 UTC el bot oficial de Hostinger identificó esa revisión en [su vista temporal](https://plucky-lightpink-elk-26.hostingersite.com/). No se ha leído aquí su JSON por HTTPS. Las seis tareas de [Prueba de mar](https://github.com/victor-cordoba/rias-sailing/actions/runs/51067790706) terminaron antes de asignar una máquina. Sin registros de ejecución ni resultado de npm. No atribuir el fallo al código ni a una cuota concreta sin la anotación de GitHub. El propietario ha probado la 0.10.0.
+- [V04, V08 y V09](docs/PLAN-DE-ACCION.md) en la rama dependiente. Verificadas 41 pruebas relacionadas en V8 y tipos sin diagnósticos. Los seis paseos completos en la simulación a 60 Hz alcanzan 0,000 mn. San Simón–Rodas empieza a 13,232 mn y Vigo–Cangas–Vigo a 5,506 mn. La distancia restante puede aumentar al separarse durante un giro. Revisadas [las velas](docs/revisiones/velas/) en una proyección auxiliar. Pendientes comprobación con Node 24, Chrome y Safari.
+
+### Tripulación y escuela a bordo
+
+El 22 de diciembre, sobre el lote de velas y mandos `c0f8b01`, se añadieron los [cuatro tripulantes](docs/revisiones/tripulantes/), una cámara que sigue la cabeza y una prueba de pulsaciones. Dos pruebas de figura, con los tres cascos, pasaron en V8. El proyecto pasó el análisis de TypeScript en ese entorno. La revisión de encuadres fue en CPU. Pendientes el guion táctil en navegador y Safari físico.
+
+### Veleros de tráfico e impactos
+
+Ya se ajustan mayor, foque y botavara del tráfico a su viento aparente. Los dos veleros, las dos patrulleras, los dos ferris y los tres rivales de regata comparten perfiles con el detector. Cada casco conserva su daño durante la salida. Pasaron los 36 ensayos de navegación, tráfico, regata, recuperación, casco y guía y tres casos adicionales de impacto en V8. El guion de paso completó 39 salidas y el tramo de San Simón a Rodas en 452 991 pasos sin contacto. Faltan navegador y dispositivos físicos. En estructuras de puerto se mantienen por ahora los círculos de protección.
+
+### Salida de audio de navegador
+
+Un contexto de Web Audio compartido, desbloqueo al tocar, sesión de reproducción si está disponible, campanas de prueba, analizador y ralentí de Fariña Express. [Mezcla de comprobación](docs/revisiones/sonido/) a 44,1 y 48 kHz en V8. Se detectó sonido residual en las pausas, se desconectó la salida de cada mezcla y se repitió el ensayo con silencio efectivo. Faltan comprobación física en Safari, visibilidad, bloqueo de pantalla y rutas Bluetooth.
+
+### Mayor y obenques del J/80
+
+Se ha separado el recorrido de la escota del giro disponible de la botavara. El paño, la flexión de la jarcia, el empuje y la asistencia comparten un límite al amollar. Después de ajustar el efecto de la baluma pasaron en V8 los ensayos de trimado, jarcia y regata y el circuito geográfico completo hasta el Freu. Falta contrastar la vista en Safari. Se registraron además los pedidos de regata, cantil, varada, identidad, carta y fauna en [el plan](docs/PLAN-DE-ACCION.md).
+
+### Relevo por fallo de arranque del entorno
+
+Se guardaron [las dos láminas y los SVG anteriores](docs/opciones-logos/) en `5e568b2`. El propietario elige la 02. Se añaden el horizonte de Cíes, la salida por carta y la extensión a Baiona al [plan](docs/PLAN-DE-ACCION.md). La rama de trabajo posterior a la PR #26 es `codex/maniobras-y-tripulacion`. [Instrucciones completas de arranque y continuidad](docs/RELEVO.md). Consultar el último commit antes de editar. Esta anotación no certifica un despliegue.
+
+### Insignia 02
+
+Se sustituyó el rostro por la vela marfil del [ocaso en Cíes](docs/opciones-logos/). Se proyectó el MDT desde la salida del Náutico para evitar reducir O Faro a un islote. Se ensayó la lectura a 44 px, en vertical y apaisado. [Pruebas de composición](docs/opciones-logos/pruebas/) con contornos de DM Serif Display. Falta comprobar en el navegador el arranque, el cambio de tamaño y la desaparición de la pantalla de carga.
+
+### Relevo listo para continuar
+
+**Señal de transferencia**. Al publicarse el commit de este título, el hilo anterior deja de escribir en la rama. El siguiente hilo puede asumirla tras comprobar el SHA remoto y el entorno. [Encargo completo](docs/RELEVO.md) y [20 ficheros de desarrollo conservados en cinco parches](docs/relevo/README.md). No se han incorporado esos parches al juego servido.
+
+El árbol incluye la 02 de `50eaa2a`, Guixar, perfiles físicos, A Porta, la primera escena de Baiona, su puerto, la fortaleza y La Pinta, y el perfil de reflexión de la costa. [Imágenes de control](docs/revisiones/baiona-guixar/). En V8 se revisaron tipos con 118 unidades incluidas, pasaron 23 ensayos concretos, el trayecto de San Simón a Rodas y el resto del circuito de travesías. Tras añadir la extensión se volvió a probar la conectividad de la malla de 32 m desde Rodas a Monteferro, Monterreal, La Pinta y el Náutico. También se verificaron 51 combinaciones de barco y salida. La conectividad del nuevo tramo no acredita un recorrido bajo vela hasta Baiona. Faltan Node 24, npm ci y check, navegador, Safari, captura y publicación. Main y la PR #26 quedan intactos al traspasar.
+
+### 22 de diciembre de 2026 · Relevo de ceb7a0c y 0.12.0 en pruebas
+
+**Ensayos iniciados a las 14:55 UTC** en `codex/maniobras-y-tripulacion`. Se reservaron las sesiones de Chromium para el mismo lote. El hilo anterior terminó en `ceb7a0c14c39584ef9a174c5473ac8f949650128`. Se comprobó la punta remota antes de escribir y se leyeron los documentos de relevo. Cloud ejecutó Node 24.22.3, npm 11.19, Python 3.12 y Chromium 156 con captura.
+
+- Se reconstruyeron por separado `main` en `8b12fcf` (189 pruebas, 0.10.0, `9d774480046d`) y la PR #26 en `b6bf26d` (226, 0.11.0, `a71c1af9f177`). Coincidieron los 28 recursos de cada versión, incluida la portada, por HTTPS en su dominio y su vista de Hostinger. GitHub indica un problema de pagos o límite de gasto en las anotaciones de las ejecuciones 51067790706 y 51039866127. Sin máquinas ni pasos ejecutados. No hay información para distinguir ambas causas. Se conservan los controles y la publicación nativa.
+- Tras npm ci, el ensayo de guía de la base no cargaba por una importación duplicada. Se corrigió, se conectaron las [cinco entregas](docs/relevo/README.md) y se incorporaron el vuelco del ILCA, la elevación por volumen sumergido, la práctica de virada, el desbloqueo de la varada y los trayectos de Baiona. Cambios en herrajes, gelcoat, sombras, cantiles, arbolado y primera línea de costa. Materiales y emplazamientos aproximados, sin validación fotogramétrica.
+- `npm run check` superó las 307 pruebas, TypeScript, Vite y la verificación estática de 0.12.0, huella `c95e62068ebc`. Malla, seis pruebas del importador y paso a 60 Hz. Ida y vuelta de Vigo y de Rodas a Baiona sin contacto con los tres cascos. En J/80, 26,479 y 13,075 millas respectivamente. Ensayo de juego sin batimetría ni valor náutico.
+- Flota y puertos superaron sus recorridos en Chromium. En el ejercicio `?modo=vuelco` se corrigieron el encuadre horizontal del nadador y la desactivación inmediata del botón en pausa. El segundo recorrido táctil en dist superó aviso, vuelco, pausa, natación, orza y embarque. Se revisan las restantes capturas y pruebas antes de actualizar la vista pública. Rendimiento y sonido de Safari físico pendientes.
+
+### 22 de diciembre de 2026 · Revisión previa de 0.12.0
+
+La rama de trabajo se guardó primero en `2ba697d04bf27eadf450f0b6dc2fb4fda0e5ac92`. Se completaron los seis grupos de Prueba de mar en Cloud y se revisó la [galería](docs/revisiones/0.12.0/). El control inicial no midió rendimiento de Safari. Chromium con Mesa llvmpipe cubrió WebGL 2. WebGPU se comprobó con Dawn por software, con lectura del lienzo en el mismo fotograma.
+
+- **Mandos, tableta e islas**. Pantallas de 390 × 844, 1194 × 834, 1440 × 900 y 874 × 402. Enlace de Cangas, controles de cubierta, escalas de carta y gesto de dos dedos. Comparación de costa y marea en el cantil del Lago a 074°. Ensayo adicional a 393 × 852 con capas, marca, cancelar, costa, confirmación, virada en Oceanis y salida hacia Baiona.
+- **Travesía y puertos**. 623 985 pasos a 60 Hz, 17,208 millas y nueve teselas atravesadas. Ida al faro y regreso enlazados en dist, pausa, reinicio y toma de caña. Vigo, Cangas, San Simón, marina, Trasatlánticos y Rande. Flota comprobó los tres cascos, sonido, regreso a vela, gestos de gobierno, regata, personajes y encuentros.
+- **Fariña Express**. Tras el pase de flota, se mejoraron piloto, materiales, cielo, focos, costa y rociones. Se repitieron los trece encuadres de Augacero con los dos vehículos. Las dos entregas terminaron con seis fardos. También se abrió la entrada directa a tamaño de tableta y se jugó la secuencia de carga, aceleración, pausa y regreso a vela. Se mantuvo unida la cifra del tiempo a su unidad en el selector. [Controles visuales](VISUAL_QA.md).
+- **Resultado**. 315 pruebas de Node 24 sin omisiones, tipos, producción Vite y huella `f9b3af0b1ba4` correctos. Advertencia de tamaño del paquete de entrada. Se agrupa una única actualización para la PR #26 desde `b6bf26d` con base recuperable `8b12fcf`. El estado del dominio se contrasta después por HTTPS.
+
+### 22 de diciembre de 2026 · 0.12.0 jugable por HTTPS en la PR #26
+
+- **Vista pública temporal**. [Hostinger](https://plucky-lightpink-elk-26.hostingersite.com/) confirmó [cfb328a](https://github.com/victor-cordoba/rias-sailing/commit/cfb328adaff8ca95d2e1dc5ac6943c483fe60f02) en el [comentario del bot](https://github.com/victor-cordoba/rias-sailing/pull/26#issuecomment-7952463430) a las 15:11 UTC. Un único avance de `codex/ria-siguiente-lote` desde `b6bf26d`. [Ensayos en el servidor](docs/revisiones/0.12.0/#comprobación-pública-en-hostinger), 30/30 comparaciones de bytes y control de portada, JS, CSS y versión por `scripts/check-preview.mjs`. La compilación limpia del SHA, con npm ci, 315 pruebas, TypeScript y Vite, coincidió con todo el directorio dist. También pasaron la malla, el importador y el recorrido del piloto sobre ese SHA.
+- **Sin sesión en Chromium**. [Fariña Express](https://plucky-lightpink-elk-26.hostingersite.com/?modo=farina) en 1194 × 834 permitió cargar, acelerar, pausar y volver al velero. [El ILCA](https://plucky-lightpink-elk-26.hostingersite.com/?modo=vuelco) en 852 × 393 completó el vuelco y el reembarque con tres acciones táctiles y pausa. Sin errores de consola o red en estos recorridos. El enlace privado de Cloud no se usó para el iPad.
+- **Dominio principal**. [sailing.victorcordoba.com](https://sailing.victorcordoba.com/) conserva `8b12fcf`, 0.10.0 · `9d774480046d`. Verificadas las 28 comparaciones de bytes, la portada y la huella con y sin parámetro. [Prueba de mar de la PR](https://github.com/victor-cordoba/rias-sailing/actions/runs/51092035411) quedó sin máquina en los seis grupos. Todas las anotaciones señalan pagos o límite de gasto. No hay reintentos, fusión ni cambios de facturación. Antes de integrar, comprobar de nuevo estado, capacidad, cabecera y base. Mantener la vista disponible.
+- **Continuidad**. El siguiente commit documental en `codex/maniobras-y-tripulacion` deja constancia de la prueba pública. No trasladar solo ese registro a la PR abierta. Próximo trabajo visual en materiales del J/80, anatomía de los patrones, reflejo bajo crestas y variación de fachadas a corta distancia entre Vigo y Cangas. La comparación con fotografía y el rendimiento de Safari físico siguen abiertos.
+
+### 22 de diciembre de 2026 · Fachadas y apoyos tras 0.12.0
+
+- **Rama**. `codex/maniobras-y-tripulacion`, base `250ac03662fe0d18677247d468f0910b076ad7c3`. La PR #26 permanece en `cfb328a`. Sin publicación, cambios en main ni ejecuciones de Actions.
+- **Juego**. Prismáticos a As Avenidas y al paseo de Cangas. Plantas y galerías a escala, persianas, vidrio, bajos, balconadas y toldos. Zócalos adaptados a las laderas y arbolado menos regular. [Antes y después, límites y medidas](docs/revisiones/fachadas/).
+- **Verificación en memoria**. El ejecutor de este hilo falló antes del shell. Se leyeron los archivos de la rama por el conector de GitHub. En V8, con el compilador de TypeScript 5.9.3, Three.js r180 y adaptadores para pruebas, archivos y descompresión, pasaron 315 casos de partida y 320 del lote. Análisis estricto sin errores en 142 fuentes. Generación de GLSL y WGSL para los tres materiales, sin ejecución en GPU. El guion de paso completó el barrido de 51 salidas, Rande en ambos sentidos y las conexiones de Vigo y Rodas con Baiona con los tres cascos. Las 3610 entradas de obstáculos coinciden con la base.
+- **Pendiente en Cloud operativo**. Node 24, npm ci, npm run check, Vite, WebGL 2 y WebGPU en navegador, Safari físico, fotografías desde el agua y rendimiento. Queda prohibido lanzar la matriz por cambios parciales durante la pausa solicitada por el propietario.
+
+### 22 de diciembre de 2026 · Escotas y puesto de maniobra
+
+Trabajo sobre `34facd3` en `codex/maniobras-y-tripulacion`. La [comparativa en cubierta](docs/revisiones/herrajes/) muestra la caña laminada del J/80 y los winches del J/80 y el Oceanis. El ILCA comparte el trenzado. El acero y las escotillas del J/80 usan la misma base de proyección de las velas que el agua. Los ejercicios de winche y escota individual siguen abiertos.
+
+Pasaron 325 casos de 72 archivos con el adaptador de V8. Análisis estricto de 145 fuentes TypeScript sin errores. Se generaron 58 variantes GLSL y WGSL de los materiales de los tres aparejos, sin compilar en un controlador real. Se inspeccionaron proyecciones por CPU de ambos costados, las dos amuras, la caña y el Oceanis. Pendientes Node 24, `npm ci`, `npm run check`, Vite, navegador, funcionamiento en Safari y comparación con fotografías de cubierta. La batería por defecto de Actions no se ha ampliado. Los nuevos encuadres son opcionales y se indican en [la revisión visual](VISUAL_QA.md).
+
+### 22 de diciembre · Illas de San Simón en rama
+
+- Nueva salida al oeste del estrecho, tres miradores, dos islas distinguibles en la superficie común y en la carta. Puente con bóvedas pasantes, nueve pabellones, masas de vegetación y embarcadero con acceso al jardín. [Comparación y limitaciones](docs/revisiones/san-simon/). El número de salidas pasa de 17 a 18 y se mantienen los índices anteriores.
+- Los obstáculos del muelle y del puente existen incluso antes de cargar los edificios. El gálibo es desconocido y el paso queda cerrado. La malla local interpola el relieve existente. No hay datos nuevos de sondeo.
+- V8 con Three r180 y adaptación de las API de Node en memoria. Pasaron 328 comprobaciones de 73 archivos de pruebas. TypeScript 5.9.3 estricto, 148 archivos de aplicación sin diagnósticos. El recorrido completo de `scripts/geo/passage.mjs` terminó con las 54 combinaciones de salida y barco, 24 pruebas de 120 s sin tocar la caña con tráfico, paso en ambos sentidos por Rande y rutas a Rodas y Baiona. Las seis nuevas pruebas de las islas, con trimado manual y automático para tres veleros, se hicieron con el viento predeterminado.
+- Revisadas las proyecciones de geometría por CPU. Faltan Node 24, `npm ci`, `npm run check`, Vite, renderizado real en navegador y contraste con fotografías laterales. El entorno sigue fallando al arrancar. Sin PR nueva, Actions ni publicación.
+
+### 22 de diciembre · Bouzas y el portacoches Cíes en rama
+
+- [Comparación de la terminal](docs/revisiones/bouzas/) frente a la malla y la ortofoto. Muro de 914 m, defensas, vehículos estacionados, naves y luces de trabajo. La salida **Bouzas · Terminal** es la número 19. Las anteriores mantienen su índice. El portacoches es una recreación original, con calado visual, rampas, alojamientos de ancla y cinco líneas de amarre que siguen el nivel manual. La presencia del buque y las alturas están simuladas.
+- Se corrigió un primer agrupamiento que extendía el volumen de dibujo de Cangas hasta Bouzas. Se repitieron las 9 proyecciones del buque y el muelle con la terminal independiente, sin diferencias de píxeles entre ambas distribuciones. La prueba original de límites de Cangas y Vigo se mantiene.
+- V8 en memoria. Pasaron las 333 pruebas de 74 archivos y la comprobación estricta con TypeScript 5.9.3 de 151 archivos. El recorrido de flota terminó con 57 salidas y 30 ensayos de 120 s sin timón con tráfico, los tres cascos frente al buque y el muelle y las rutas anteriores hasta Baiona. Se generaron GLSL y WGSL para el buque, los coches y las amarras con el constructor de nodos de Three r180. Falta compilarlos en GPU y ejecutar Node 24, Vite y las capturas de navegador. Sin Actions ni publicación.
+
+### 22 de diciembre · Alcabre en la rama de desarrollo
+
+- Se verificaron los dos ZIP por SHA-256, los CRC y las doce huellas del inventario interno. Lectura conjunta en V8 con LZMA y Deflate. Los GLB contienen 303 787 y 180 093 vértices de terreno. Se contrastaron 52 960 muestras de las rejillas previas de 8 m con el MDT05 reproyectado. La diferencia máxima al redondear fue 1 m. Los GeoTIFF, las ortofotos y sus JGW permitieron [reconstruir el sector](GEODATA.md#alcabre-y-el-borde-norte-de-samil). No se han repetido aquí las consultas de red de Work ni la extracción con Python.
+- **Alcabre · Museo do Mar** se añade al final de la lista. [Vistas y cambios de encuadre](docs/revisiones/alcabre/). El generador produce la malla de 8 m, la foto de detalle 4-4 y una cuadrícula de color para los árboles y los tejados. La carta, el terreno y el contacto comparten la superficie corregida y dos losas. Se corrigieron la repetición de escollera, la base del acuario, la extensión de la arena bajo el dique y el recuento independiente de geometrías de fachada.
+- En V8 con adaptadores pasaron 338 pruebas en 75 archivos, el análisis estricto de 154 módulos TypeScript y el recorrido de control con 60 combinaciones de salida y casco, 36 arrancadas de dos minutos, Rande en ambos sentidos, Rodas, Freu da Porta y Baiona. Ensayo de carga temprana y tardía de textura sin error de UV en los vértices de los tres niveles examinados. Se generaron GLSL y WGSL, sin compilación GPU.
+- La instancia Cloud continúa en revisión 2, `environment_startup_failed`, sin registros de diagnóstico. Pendientes Node 24, npm, Vite, navegador, verificación de rendimiento, fotos laterales y publicación. No se ejecutó Actions.
+
+### 22 de diciembre · Samil y rompiente en la rama de desarrollo
+
+- **Samil · Praia** es la salida 21. [Vistas y corte de la espuma](docs/revisiones/samil/). El espacio de playa se ajusta a PNOA con un perfil de pendiente simulado. Se conservan los límites de paso de la carta en la orilla inundada. El pinar, jardines y paseo se cargan al acercarse, en nueve lotes y 32 982 triángulos. Una malla adicional para dos franjas de espuma suma 5 040 triángulos. No se descarga otra ortofoto.
+- La salida original de prueba a 209° perdía la arrancada con la mayor en manual. Se cambió a 248°. En V8 pasaron las 63 combinaciones de salida y casco, 42 recorridos sin tocar el timón durante dos minutos con tráfico y el grafo Vigo → Bouzas → Alcabre → Samil → Monteferro. El grafo solo comprueba conectividad. Volvieron a pasar las travesías simuladas existentes, incluidas Rande, Rodas, Freu y Baiona.
+- Se separó la [malla del agua](src/water-grid.ts) para poder probar los mismos triángulos que dibuja el juego. En el primer ensayo de costa quedaron 2 458 de 16 200 puntos de espuma bajo la superficie. Tras reducir las olas cortas sobre la pendiente, los 16 200 quedaron visibles. Se repitió al nivel alto. El ensayo de proximidad del casco no valida la estela de popa.
+- TypeScript estricto en memoria sin diagnósticos, 344 pruebas en 76 archivos adaptados a V8. Imágenes por software y generación de GLSL y WGSL. Pendientes Node 24, npm ci, npm run check, Vite, navegadores y dispositivos físicos. Sin consumo adicional de Actions ni despliegue.
+
+## 22 de diciembre de 2026 · Orza y fondo en Samil · en rama
+
+- [Vistas del ILCA y tres recortes de la carta](docs/revisiones/orza/). El primer contacto, la resistencia en poca agua, el aviso y el rayado dependen del banco simulado y de la altura elegida. Se conserva el límite de tierra en pleamar. Se ajustó el daño de la arena que el casco puede tocar cuando la orza ya pasa por encima.
+- Probadas cuatro alturas, tres cascos y dos posiciones de la orza del ILCA. Con la orza abajo, el barco se detiene 7,78 m antes que con ella arriba en la aproximación de prueba. El remolque se detuvo ante tráfico, se pudo reanudar y no sumó daño. Gira la pala alrededor del bulón. Se corrigió el recorrido de la retenida roja y se probaron 20 combinaciones de giro y levantamiento.
+- TypeScript estricto en memoria sin errores en 159 archivos. En V8 pasaron 350 pruebas en 77 archivos y las travesías de `scripts/geo/passage.mjs`. El constructor de Three generó 60 variantes de sombreadores de embarcación. Pendientes Node 24, instalación, compilación, interfaz con Vite, GPU y pruebas de dispositivos. Sin despliegue.
+
+## 22 de diciembre de 2026 · Toralla por ambos lados · en rama
+
+- Se incorporan las salidas **Illa de Toralla** y **Toralla · Poñente**, la [torre, calas y puente](docs/revisiones/toralla/) y tres puntos de vista. Se genera un recorte de MDT25 con 17 113 cotas y la tesela de color 3-4 desde las fuentes de Work. La foto se probó en memoria antes y después de la malla en tres niveles de detalle. La carta y el minimapa muestran el mismo centro de la isla.
+- La primera salida de poniente resultaba lenta en el ILCA a 240°. Se probó a 255° y se repitieron las pruebas con tráfico. El contacto del puente alcanza ambas rampas incluso antes de cargar el modelo cercano. Tras revisar los encuadres se corrigieron los huecos bajo el acceso, la repetición de árboles y la desaparición del tablero y las copas desde Samil. La isla suma 11 lotes y 30 532 triángulos en la vista cercana. La prueba de distancia contabiliza por separado los cinco grupos que ahora se ven con prismáticos desde la boca.
+- Pasaron 356 pruebas en 78 archivos con adaptadores de Node en V8 y el análisis estricto de 162 archivos TypeScript en memoria. En el mismo entorno se completó `scripts/geo/passage.mjs`, con 69 combinaciones de barco y salida y 54 ensayos de dos minutos con tráfico sin tocar el timón. La búsqueda de camino de Samil a Monteferro por Toralla solo verifica conectividad sobre la máscara. Pendientes Node 24, `npm ci`, `npm run check`, navegador, GPU, Safari físico y fotografías de través. Sin publicar.
+
+## 22 de diciembre de 2026 · O Vao y la salida del banco · en rama
+
+- Se añade **O Vao · Coruxo**, con [orilla, dunas y tres pasos](docs/revisiones/vao/). Esta salida mira a la abertura central y arranca a 302°. La tesela 4-4 admite el tercer recorte. Se comprobó la correspondencia de la imagen al llegar antes y después de la geometría. El grupo de 8 mallas y 34 620 triángulos solo se construye cerca de la playa. La hierba en primer plano deja de enviarse al alejar la vista.
+- Dos orientaciones de costa en la carta, la espuma y la física. En la aproximación al sur a 180°, con viento simulado del 067° y nivel cero, el ILCA varó a 21,01 m del borde con la orza abajo y a 9,79 m con ella levantada. Las pruebas incluyen la ayuda al norte con obstáculo y el avance del agua al subir la marea. Es un ejercicio sin sondas reales.
+- Pasaron 361 pruebas de 79 archivos en V8 con adaptadores para las APIs de Node. Análisis TypeScript estricto en memoria sin errores en 166 archivos. Pasó el ensayo de travesías, con 72 combinaciones de barco y salida y 60 pruebas con tráfico de 120 s. Generados WGSL y GLSL para relieve, barrón y espuma. Las vistas de geometría son diagnósticos por software. Siguen pendientes Node 24, instalación, compilación de Vite, capturas en navegador, hardware y fotos laterales. Sin publicar.
+
+### Cat 16 y retratos · posterior a 0.12.0, en rama
+
+Cuarto velero en navegación libre, con dos cascos asimétricos, dos palas unidas, mayor de siete sables, ventana de foque y doble trapecio. Se modelaron de nuevo las caras y prendas de tres tripulantes. [Imágenes, fuentes y límites](docs/revisiones/cat16/). En la prueba de 20 kn al través, los dos tripulantes en el arnés reducen la separación del patín elevado de 39,8 a 22,4 cm. La holgura respecto a la botavara se comprueba en 14.514 combinaciones de ángulo, banda, carga del trapecio y puesto.
+
+- TypeScript estricto en memoria, 174 fuentes sin diagnóstico. 372 pruebas en 80 archivos con el adaptador V8. La primera pasada reveló un ensayo de estampación que usaba la curva de otra mayor. Se corrigieron el ensayo y la posición de los gráficos. Comprobada también la sintaxis de los tres guiones de revisión.
+- Guion de paso en V8 con seis embarcaciones de tráfico, 96 combinaciones de barco y salida, 80 salidas de 120 segundos sin gobernar. El Cat 16 completó los dos circuitos a Baiona sin contacto desde Vigo (26,479 mn) y Rodas (13,074 mn). La distancia procede del integrador.
+- Three.js generó WGSL y GLSL para 18 mallas de la prueba. Se inspeccionaron imágenes de software de la costa con el barco, el arnés, la maniobra y las caras. Sin compilación ni ejecución en GPU. Cloud sigue sin ejecutor. Pendientes Node 24, `npm ci`, `npm run check`, Vite, los guiones de navegador y las pruebas de interacción en dispositivos físicos. Sin publicación ni gasto de Actions.
+
+### 22 de diciembre de 2026 · 0.13.0 · A Fontaíña y Coruxo
+
+Entre Samil y O Vao hay una nueva salida (`?vista=coruxo`). La tesela 4-5 de la ortofoto ubica las puntas, la arena, las laderas y el color que se aprecia en el abrigo de Toralla. La batimetría somera, el bosque y las viviendas se aproximan para el juego. El borde de mar, el calado y la carta consultan la misma superficie. Se corrigió una cuña triangular que tapaba la playa desde Toralla y se redujeron los claros de terreno sin vegetación.
+
+En el lote que incluye [el Cat 16](docs/revisiones/cat16/) se comprobaron 381 casos de 82 archivos con un adaptador V8, TypeScript sin diagnósticos y el ensayo de paso por la ría con 100 salidas. [Comparaciones de Coruxo](docs/revisiones/coruxo/). Pruebas del entorno Cloud pendientes por fallo de registro del ejecutor. Comprobar por separado la compilación nativa del SHA de la revisión, su publicación y la sesión de Safari. Recuperación anterior al lote en `8b12fcf9f99aeccdcef541b5965f8c25bb936e18`.

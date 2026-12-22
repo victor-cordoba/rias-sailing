@@ -1,6 +1,80 @@
 # Historial de cambios
 
+## 0.13.0 · Doble trapecio y costa de Coruxo
+
+- **A Fontaíña**. Nueva salida entre O Vao y Samil, con dos puntas rocosas, casas y vegetación en las laderas. La orilla sigue la marea del juego. En el abrigo de Toralla cambia el color del agua con los tonos de la ortofoto.
+
+- **Cat 16**. Cuarto velero en navegación libre. Dos patines asimétricos, dos timones enlazados, mayor de siete sables y foque con ventana. Prueba el doble trapecio con 20 kn al través, cambia cuánto peso llevas fuera y lee la altura del patín de barlovento.
+- **Tripulación**. Nuevo modelado de cara, ojos, barba y ropa de Nemo, Gabi e Infiesta para los cuatro barcos. En el Cat 16 el timonel sujeta la prolongación y el proel trabaja la escota del foque. Los dos recogen el cuerpo al cambiar de banda.
+
+- **O Vao · Coruxo**. Nueva salida entre Samil y Toralla. La orilla, la rompiente, el banco de arena y la ayuda para reflotar el barco comparten la orientación de la playa. La carta ajusta las zonas de poco calado al cambiar de barco, orza o marea.
+
+- **Toralla por ambas bandas**. Dos salidas y tres vistas con prismáticos. La torre, las calas y el puente siguen la ortofoto de la ría. El mapa identifica la isla una sola vez y el puente impide pasar también por las rampas.
+
+- **Orza y pala en Samil**. El banco de arena cambia con la marea y el calado. Prueba a subir la orza del ILCA para salir. La pala pivota hacia atrás al quedarse sin fondo y el timón pierde fuerza. También puedes pedir ayuda y detenerla.
+
+- **Samil · Praia**. Una salida frente al pinar, con el paseo y sus puestos de vigilancia. Al subir la marea queda menos arena seca. Con poniente, la rompiente se ensancha y deja un segundo hilo de espuma al retirarse.
+
+- **Alcabre · Museo do Mar**. Mira las naves de la antigua conservera y el faro desde el agua. En la cara del espigón que da a la playa puedes tocar el muro. Del otro lado, la escollera cambia de aspecto con la marea.
+
+- **Bouzas · Terminal** da acceso al frente de vehículos. El portacoches ficticio *Cíes* está amarrado al muelle. Mira las marcas de calado, la rampa de popa y los largos al subir el nivel del mar.
+
+- Nueva salida **Illas de San Simón**. Las dos islas se distinguen desde la ensenada. El puente de tres arcos, el lazareto y San Antón tienen referencias en los prismáticos. El paso bajo el puente está cerrado para los veleros.
+
+- Los winches del J/80 y del Oceanis tienen alojamiento de ocho puntas, brazo con soporte y tornillería. La funda de los cabos conserva su trenzado al pasar por las poleas.
+- La caña laminada del J/80 comparte su curva con el agarre del patrón. Las velas se reflejan en el acero y en las cinco lunas de la cabina según la amura. [Estudios de cubierta en rama](docs/revisiones/herrajes/).
+
+- Nuevas vistas en prismáticos de As Avenidas desde la marina de Vigo y del paseo de Cangas desde el agua. Los cristales, las persianas y las galerías siguen las plantas de cada edificio. Los balcones tienen remates laterales y los comercios tienen toldos.
+- Las viviendas de las laderas se apoyan sobre el relieve. Se omiten las parcelas de contexto con agua o sin desnivel admisible. [Comparación de geometría](docs/revisiones/fachadas/).
+
+## 0.12.0 · Ría, regata y recuperación del ILCA
+
+- Con viento y la mayor demasiado cazada, el ILCA se tumba. Amolla al aviso o nada hasta la orza, adriza y vuelve a bordo. El capitán permite practicar esta maniobra.
+- El casco se eleva al escorar según el volumen sumergido de sus cuadernas. Cambian los rociones, el agua sobre cubierta y la estela. La varada tiene su propia maniobra para salir.
+- Bañera y herrajes del J/80, trama del gelcoat, sombra del aparejo, marcas de marea en los muelles y nueva vegetación de la costa próxima. Ocho paseos, con ida y vuelta a Baiona desde Vigo y Rodas.
+- Salida elegida en la carta, capas desplegables y práctica de virada en el punto de navegación. Regata con viento compartido, tripulaciones, mapa, posición y tiempos. Fariña Express pasa a una ría ficticia con bateas y carguero.
+
+- Insignia 02 y rótulo de entrada. Primer sector de Baiona con Monterreal, puerto, La Pinta y salidas de Monteferro y Guixar. Faro da Porta en Cíes.
+- Guixar sin la franja de tierra del cantil. Nuevos perfiles de contacto de muelles, cascos y bateas y corrección de la discontinuidad reflejada de Rande.
+
 Las huellas comprobadas y los controles posteriores al despliegue se registran en [PROGRESS](PROGRESS.md) y [Actions](https://github.com/victor-cordoba/rias-sailing/actions/workflows/hostinger.yml).
+
+## En desarrollo
+
+- Mayor automática desde la escota. Punto rojo de norte en cada esfera del viento y procedencia sin prefijo.
+- El paseo muestra el recorrido total restante en millas náuticas con tres decimales. La tarjeta conserva la distancia al punto inmediato.
+- Códigos ESP a ambas bandas, Gaspar en la mayor y silueta de las Cíes en el foque.
+
+## 0.11.0 · Regata de Vigo
+
+- Regata triangular de cuatro J/80. Salida cronometrada entre dos boyas, paso por A y B, llamada por salida anticipada, clasificación y carta con rivales. Se abre desde el capitán o con `?modo=regata`.
+
+- Fariña Express en el menú del capitán y en `?modo=farina`. Al volver, la navegación se queda en pausa en la misma posición. Sigue funcionando el atajo de ocho pulsaciones.
+
+- Dos escotas de foque continuas en el J/80 y el Oceanis. Las roldanas se orientan al virar y el cabo entra tangente al winche.
+
+- El rizado sigue los roles del viento. Reflejos menos recortados junto al casco en Cine. Consulta directa de las teselas y una sola actualización de la cámara al apuntar con prismáticos en pausa.
+
+- Canal de O Berbés libre de la plataforma que invadía el agua. Lonja con siete naves oblicuas, una marquesina interior, seis talleres de astilleros y remates de piedra en Trasatlánticos.
+
+- J/80 y Oceanis con balcones curvados, tensores, placas atornilladas y herradura de rescate. Corrección del foque al amollar junto al pasamanos.
+
+- Con el sonido activo, una fanfarria original corea «Gaspar» cuatro veces al aparecer el delfín o al pedirle ayuda en Fariña Express. Los grupos de arroaces conservan solo sus chapuzones.
+
+- Los pliegues de las olas dejan de recortar la espuma de popa. Burbujas de distintas escalas y estela continua al acelerar los paseos.
+
+- Marina · Vigo sale a 064° entre los duques de alba y el brazo exterior del Náutico. Se conserva la vista del puerto y el contacto con ambos obstáculos.
+
+- El ferri entra por la bocana de Cangas y se acerca a Trasatlánticos. Corrección del espigón norte y el perfil de las fachadas. Ocho pasarelas se inclinan con el nivel del agua. Los barcos amarrados de ambas orillas ganan mandos, obenques, escalas, defensas y motores según su clase.
+
+- Fariña Express estrena carguero con casco curvo, contenedores, puente y reflejos de cubierta. Ya no se puede atravesar el costado al salir. El turbo puntúa en el plano de la puerta. Las patrulleras apuntan en su sentido de avance y permanecen a la vista hasta pasar. Gaspar libera los mandos al entrar y retira la patrulla interceptada de la escena y el radar.
+
+- El pujamen de la mayor se ajusta a la botavara y el foque gira alrededor de su grátil inclinado. Cintas de carga rematadas en las costuras, relieve de paños separado de los dibujos y teca con fibra longitudinal y tapones en el Oceanis.
+
+- Winches con guía de salida y tres o cuatro vueltas de escota ajustadas al tambor. El acero recoge bandas de luz al rodearlo. Relieve de rombos limitado a las superficies antideslizantes de las tres cubiertas.
+- El agua blanca vuelve entre las grietas del granito. Las crestas dejan una película de burbujas que se rompe al retroceder.
+
+- El frente marítimo de Vigo toma la dirección de 27 tramos de calle trazados en PNOA. La pasarela de A Laxe llega a la ladera entre los nuevos edificios, con bajos, galerías y cubiertas a distintas alturas.
 
 ## 0.10.0 · Maniobras, cubierta y noche de Augacero
 

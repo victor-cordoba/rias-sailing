@@ -10,6 +10,7 @@ const browser=await chromium.launch({
 })
 try{
   const page=await browser.newPage({viewport:{width:960,height:540}})
+  page.setDefaultTimeout(90000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.type(),m.text().slice(0,200))
@@ -17,7 +18,7 @@ try{
   page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])})
   await page.route('**/travesia',route=>route.fulfill({contentType:'text/html',body:
     '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}canvas{display:block}</style><body></body>'}))
-  await page.goto('http://127.0.0.1:5173/travesia')
+  await page.goto('http://127.0.0.1:'+(process.env.RIA_DEV_PORT||5173)+'/travesia')
   await page.evaluate(async()=>{
     const [{makeScene},{start,defaults,step,loadRatio},{departure,createGuide,breeze,beyondRodas,beyondFaro},{contact,rande}]=await Promise.all([
       import('/src/scene.ts'),import('/src/sim.ts'),import('/src/guide.ts'),import('/src/navigation.ts')])
@@ -389,6 +390,7 @@ try{
 // the fastest player-selectable rate. Do not mock the clock or any waypoint.
 async function tourWithTouch(browser){
   const page=await browser.newPage({viewport:{width:736,height:414},hasTouch:true,deviceScaleFactor:.6})
+  page.setDefaultTimeout(90000)
   const ui=id=>page.locator('#'+id)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -461,7 +463,7 @@ async function tourWithTouch(browser){
     await page.locator('summary').tap()
     await ui('tours').tap()
     await ui('to-vigo').tap()
-    await wait('Piloto · Náutico de Vigo')
+    await wait('Náutico de Vigo · 1/1')
     assert.equal(await ui('wind-from').inputValue(),'165')
     assert.equal(await ui('place').inputValue(),'3')
     await ui('take').tap()

@@ -1,35 +1,10 @@
 import * as T from 'three/webgpu'
 
-// Original sport keelboat study. Stations measured along local +Z (aft).
-// Beam and draft targets are approximate. These are not builder's lines.
-// Z, half-beam at the deck edge, sheer, bottom of the canoe body.
-const stations=[
-  [-4,.012,.855,.035],[-3.8,.142,.816,-.088],[-3.4,.378,.755,-.189],
-  [-2.7,.719,.676,-.286],[-1.8,.981,.66,-.356],[-1,1.122,.66,-.393],
-  [0,1.224,.66,-.421],[.88,1.255,.66,-.395],[1.8,1.235,.66,-.327],
-  [2.75,1.153,.66,-.217],[3.45,1.045,.677,-.101],[4,.933,.704,.018]
-]
+import {station} from './lines-plan.ts'
+export {station}
 
-export function station(z:number){
-  z=Math.max(-4,Math.min(4,z))
-  let i=0
-  while(i<stations.length-2&&stations[i+1][0]<z)i++
-  const a=stations[i],b=stations[i+1],span=b[0]-a[0],t=(z-a[0])/span
-  // Monotone cubic interpolation. Flatten at extrema to keep the maximum
-  // beam on its station and the cockpit rim level with the existing deck.
-  function curve(k:number){
-    const slope=(j:number)=>(stations[j+1][k]-stations[j][k])/(stations[j+1][0]-stations[j][0])
-    const d=slope(i)
-    const blend=(v:number)=>d*v>0?2*d*v/(d+v):0
-    const left=i===0?d:blend(slope(i-1)),right=i===stations.length-2?d:blend(slope(i+1))
-    return a[k]+t*t*(3-2*t)*(b[k]-a[k])+span*t*(1-t)*((1-t)*left-t*right)
-  }
-  return {beam:curve(1),sheer:curve(2),bottom:curve(3)}
-}
-
-export function hullGeometry(){
+export function hullGeometry(steps=64){
   const pos:number[]=[],rgb:number[]=[],idx:number[]=[],paint=new T.Color()
-  const steps=64
   function point(x:number,y:number,z:number,color:number,shade=1){
     pos.push(x,y,z)
     paint.setHex(color).multiplyScalar(shade)
@@ -74,12 +49,14 @@ export function hullGeometry(){
   }
   // Flat centre under the cockpit joinery, recessed non-slip and bright
   // margin on the side decks. Separate normals at the hull/deck joint.
-  const start=pos.length/3
+  const start=pos.length/3,nonSlip:number[]=[]
   for(let i=0;i<=steps;i++){
     const z=-4+8*i/steps,{beam,sheer}=station(z)
     for(const f of [1,.94,.93,.83,.82,.56,0,-.56,-.82,-.83,-.93,-.94,-1]){
       const q=Math.abs(f)
-      point(f*beam*.985,sheer,z,q===.93||q===.83?0xb8c4c1:ivory,
+      const pad=q===.93||q===.83
+      if(pad)nonSlip.push(pos.length/3)
+      point(f*beam*.985,sheer,z,pad?0xb8c4c1:ivory,
         q<.82&&z> -1.65&&z<2.85?.77:1)
     }
   }
@@ -101,6 +78,9 @@ export function hullGeometry(){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  const grip=new Float32Array(pos.length/3)
+  for(const i of nonSlip)grip[i]=1
+  geo.setAttribute('deckGrip',new T.BufferAttribute(grip,1))
   geo.setIndex(idx)
   geo.computeVertexNormals()
   return geo
@@ -129,9 +109,10 @@ export function fitHull(boat:T.Group){
 
 // Coarser unit geometry shared across all moored boats. Instance scaling
 // sets the length, height and beam. The deck and transom have hard edges.
+export const berthFrames=[[-.5,.011],[-.425,.166],[-.30,.328],[-.14,.439],[.04,.49],[.17,.5],[.30,.487],[.5,.42]] as const
 export function fleetGeometry(){
   const hull=new T.BufferGeometry(),xyz:number[]=[],tints:number[]=[],faces:number[]=[]
-  const frames=[[-.5,.011],[-.425,.166],[-.30,.328],[-.14,.439],[.04,.49],[.17,.5],[.30,.487],[.5,.42]]
+  const frames=berthFrames
   const flank=[[1,.38,1,1,1],[.986,.25,.84,.87,.89],[.952,-.105,1,1,1],
     [.94,-.15,.026,.085,.14],[.926,-.213,.026,.085,.14],[.89,-.265,.17,.245,.28],
     [.72,-.41,.045,.09,.12]]

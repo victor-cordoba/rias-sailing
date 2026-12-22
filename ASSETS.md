@@ -157,7 +157,7 @@ La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego ob
 
 ## Identidad del capitán
 
-[Retrato vectorial](public/capitan.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Vigo](public/vigo.svg) se lee de izquierda a derecha en banderas del Código Internacional de Señales y en morse (`...- .. --. ---`). La animación afecta al texto de carga. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
+[Retrato vectorial del emblema anterior](docs/opciones-logos/historial/02-capitan-activo.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Vigo](public/vigo.svg) se lee de izquierda a derecha en banderas del Código Internacional de Señales y en morse (`...- .. --. ---`). La animación afecta al texto de carga. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
 
 [Barlow Condensed ExtraBold](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) de The Barlow Project Authors. TTF original alojado en el juego, [SIL OFL 1.1](public/fonts/Barlow-OFL.txt). Se usa en los titulares de la portada y el arcade. Outfit sigue en los instrumentos.
 
@@ -171,10 +171,105 @@ Los personajes del arcade y de su escena de carga, los edificios de Augacero y l
 
 El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno reflejado por [los herrajes](src/rig-light.ts) se generan en el juego. El nuevo [catamarán](src/catamaran.ts) combina dos cascos, pasaje y dos estelas. Su forma se inspira en los ferris de la ría. Las dimensiones y la decoración son aproximadas.
 
-[Vehículos](src/express-craft.ts), [espuma y humo](src/express-sea.ts), [callejero](src/express-town.ts), [playa](src/express-beach.ts), personajes y mezcla de audio de la carrera son originales. La carrera no usa imágenes de una serie, retratos de personas públicas, voces ajenas ni material geográfico. No se han incorporado modelos ni grabaciones externos en esta revisión.
+[Vehículos](src/express-power.ts), [carguero](src/express-freighter.ts), [descarga](src/express-craft.ts), [espuma y humo](src/express-sea.ts), [ría ficticia](src/express-ria.ts), [playa](src/express-beach.ts), personajes y mezcla de audio de la carrera son originales. La carrera no usa imágenes de una serie, retratos de personas públicas, voces ajenas ni material geográfico. No se han incorporado modelos ni grabaciones externos en esta revisión.
 
 ### Agua, tráfico y fauna
 
 [Gaspar y los arroaces](src/dolphin.ts) comparten una geometría original articulada por vértices. Gaspar es un homenaje lúdico. Su silueta, sus saltos y las gafas del episodio secreto son interpretaciones del juego. Las sardinas torpedo, la pequeña escena de rescate y los sonidos sintetizados se han creado aquí.
 
 [El casco y los paneles de Guixar](src/coaster.ts), las letras de A Laxe, las nubes, el acero torneado, [los rociones](src/bow-wave.ts) y la espuma se generan por código. Las fotos de [A Laxe](https://commons.wikimedia.org/?curid=186230568), [Cangas](https://commons.wikimedia.org/?curid=19257617) y [Rodas](https://commons.wikimedia.org/?curid=48695675) se usan para comparar encuadres. Ningún píxel de estas fotos se empaqueta en la escena.
+
+### Gaspar · motivo sonoro
+
+[Escuchar o descargar la muestra WAV](docs/revisiones/gaspar.wav) · mono, 24 kHz y 2,65 s. Composición propia de bajo sincopado, teclas, silbido, percusión y cuatro llamadas de síntesis por formantes en [gaspar-song.ts](src/gaspar-song.ts). Las sílabas /gas/ y /par/ se forman con pulsos, ruido filtrado y resonancias variables. Sin muestras musicales, grabaciones de personas ni servicios externos. La muestra de revisión queda fuera de la carga del juego. Se prepara un búfer al activar el sonido. En la ría solo se reproduce para Gaspar y en Fariña Express al aceptar el SOS.
+
+- [Balcones](src/guards.ts) y [salvavidas de herradura](src/lifebuoy.ts) originales. Dimensiones escénicas en metros, integrados en los materiales existentes y sin descargas. Los soportes y tensores son de momento visuales. El material de salvamento todavía no se puede lanzar ni se acredita como equipo homologado.
+
+- [O Berbés](docs/revisiones/berbes/). Plano y comparativas derivados de PNOA y MDT, IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Transformaciones](GEODATA.md#canal-de-o-berbés-y-explanada-industrial). Nave, cubierta de chapa, lucernarios, vanos y escalas de creación propia. Textura de 512 × 128 generada en memoria y compartida por las cubiertas.
+
+Las [cuatro roldanas](src/sheet-blocks.ts), los soportes, las [escotas](src/sheet-tube.ts) y sus vistas de control son geometría y materiales originales. Las medidas de cada herraje son aproximadas.
+
+### Regata de Vigo
+
+Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos subdivisiones. Las boyas hinchables, los gallardetes, la guía, los colores de los equipos y la señal sonora son originales. No se importa ningún modelo nuevo. [Diagnóstico 3D](docs/revisiones/regata/).
+
+### Emblemas de la flota
+
+[Sail-art](src/sail-art.ts) dibuja ESP y un delfín vectorial original sobre los paños. El foque usa dos perfiles del MDT de IGN y Xunta de Galicia, CC BY 4.0. Se toman alturas máximas por franjas de 64 m, se filtran las más próximas al observador y se exagera la escala vertical para impresión. Ver [procedencia](GEODATA.md) y [prueba de la proyección](docs/revisiones/velas/).
+
+## Tripulantes
+
+[Geometría procedural original](src/skipper.ts) con colores por vértice y poses articuladas. Capitán Nemo es un patrón gallego de chubasquero propio del juego. Las referencias particulares aportadas para Gaby y Gaspar se usaron para la indumentaria y los accesorios, sin copiar los ficheros, fotografías de caras, logotipos comerciales ni música externa. Cada selección carga una única malla de tripulante y se conserva localmente. [Vistas de trabajo](docs/revisiones/tripulantes/).
+
+## Jarcia de la mayor
+
+[Envolvente del J/80](src/j80-shrouds.ts) propia del modelo virtual. La tensión y el espacio disponible limitan la apertura. Las cifras de holgura son comprobaciones geométricas en la maqueta, sin certificación del fabricante ni valor para aparejar un barco real.
+
+## Insignia 02 y rótulo
+
+[El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde la salida del Náutico, recrecido para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
+
+El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://github.com/google/fonts/tree/main/ofl/dmserifdisplay) de Google y Adobe. Ajustes de espacios, composición y color, ficheros fuente Regular `bc5ed0cea657f264ea9c2a11a54da62ed619c5da` e Italic `5369414a2df59bf462a88aa0f04a81ff18f1eb80`. [Licencia OFL 1.1](public/fonts/DM-Serif-OFL.txt). El gráfico se sirve localmente. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
+
+## Baiona
+
+[Carabela de La Pinta](src/pinta.ts) procedural original, casco orientativo de 22,8 × 6,6 m, con detalle de proximidad y modelo simplificado a 410 m. Compartir 15 cuadernas de contacto. Quedan fuera del volumen rígido el bauprés alto y la pala. [Vistas](docs/revisiones/baiona-guixar/). No se incorporaron planos ni fotos de terceros.
+
+## 0.12.0 · Acabados y maniobras
+
+[Herrajes](src/deck-hardware.ts), [acabado del casco](src/gelcoat.ts), [entrada de mar](src/green-water.ts), [tripulaciones](src/race-crew.ts), [nadador](src/swimmer.ts) y [mapa táctico](src/regatta-map.ts) son modelos, mapas y dibujos originales del proyecto. Se generan en el navegador. La maniobra de recuperación y el volumen sumergido se estiman a partir de las formas simuladas del casco.
+
+[La primera línea de Baiona](src/baiona-land.ts) y la vegetación de [Monteferro y Cangas](src/woodland.ts) reutilizan el atlas y la máscara de [GEODATA](GEODATA.md). Las agrupaciones de casas y árboles son aproximaciones. El hormigón, el verdín y la chapa del [muelle](src/quay-finish.ts) se generan por procedimiento. No se han incorporado retratos, texturas de pago ni fotografías particulares.
+
+La noche de Augacero comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Los peces de Gaspar y la columna de agua comparten el mapa de rociones de la planeadora.
+
+### Ventanas y galerías de las dos orillas
+
+Tres texturas propias [generadas al cargar](src/frontage.ts) con mampostería, huecos y carpinterías. Cada una mide 432 × 432 píxeles RGBA. El canal alfa controla la respuesta del cristal. La escena comparte las texturas entre sectores. Los toldos, las divisiones de vidrio y las balconadas se dibujan con las instancias de detalle ya existentes. La referencia PNOA y sus atribuciones se mantienen en [GEODATA](GEODATA.md). Sin fotografías nuevas, modelos ajenos ni recursos externos en la partida.
+
+### Funda de cabos, winches y caña
+
+Modelado paramétrico propio. [Braid](src/braid.ts) genera dos texturas de 128 × 128. La de color ocupa 64 KiB y la de relieve monocanal 16 KiB, antes de mipmaps. Los ramales comparten el origen de las texturas y solo varía la transformación cuando cambia el número de repeticiones. La [caña](src/j80-tiller.ts) reutiliza la veta procedural de madera. [El cabezal](src/winch-head.ts) se añade al conjunto metálico de cada cubierta. Las dimensiones y las especies de madera son decisiones de representación. No se ha empleado un modelo de fabricante ni se acredita la homologación del aparejo.
+
+## Illas de San Simón
+
+[Puente de tres arcos](src/simon-bridge.ts), [pabellones, jardines y muelle](src/simon.ts) creados con geometría propia y materiales compartidos con los puertos. Ubicación aproximada a partir de [PNOA y relieve ya documentados](GEODATA.md). La decoración y el volumen de los edificios son interpretaciones. Las [comparativas](docs/revisiones/san-simon/) incluyen color del mosaico derivado de PNOA, IGN y Xunta, CC BY 4.0. No se han añadido modelos de terceros.
+
+## Terminal de vehículos
+
+El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de ficción. El nombre, la pintura y los herrajes se construyen en código, sin fotografías de terceros ni marcas de operadores. La [escena portuaria](src/bouzas.ts) usa la huella aproximada del frente recogida en [GEODATA](GEODATA.md). La [lámina de trabajo](docs/revisiones/bouzas/huella.png) incluye el recorte de PNOA de IGN y Xunta de Galicia, CC BY 4.0, con retícula y borde de terreno superpuestos.
+
+## Alcabre
+
+La [foto de detalle](public/geodata/4-4.jpg), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/revisiones/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.
+
+## Samil
+
+[Recorte de referencia y comparación](docs/revisiones/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.jpg). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.
+
+## Herrajes del ILCA
+
+Las mejillas, el perno, los reenvíos y la retenida son geometría original en [dinghy.ts](src/dinghy.ts). Se reutiliza la textura trenzada del juego. [Perfiles, ampliaciones y carta](docs/revisiones/orza/) calculados a partir de recursos del proyecto. Las proporciones son aproximadas.
+
+## Illa de Toralla
+
+La [torre de viviendas, rampas, tablero y arbolado](src/toralla.ts) son modelos originales aproximados. Las galerías reutilizan el material de fachada del proyecto. La malla, la foto 3-4 y el [recorte de situación](docs/revisiones/toralla/planta.png) proceden del lote de Work. MDT25 del IGN y PNOA Máxima Actualidad del IGN y Xunta de Galicia, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Muestreo, recorte y máscara descritos en [Geodatos](GEODATA.md#illa-de-toralla). No se han distribuido los ZIP, fotos de terceros de la fachada ni datos catastrales.
+
+## O Vao
+
+Pasarelas, postes, cordones, vegetación y puestos de playa de [vao.ts](src/vao.ts) con materiales propios y [hojas de duna](src/dune-grass.ts) instanciadas. Los grupos de vegetación se orientan por las zonas oscuras de la ortofoto. Las especies, casetas y casas son ilustrativas. El recorte de [situación](docs/revisiones/vao/planta.png) procede del PNOA Máxima Actualidad del IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reproyectado con marcas sobre el arenal. Se conserva el crédito en el juego.
+
+### Cat 16 y tripulación
+
+Malla y texturas originales en `cat-hulls.ts`, `cat16.ts`, `cat-crew.ts`, `crew-face.ts`, `skipper.ts` y `sailcloth.ts`. Referente de clase [Hobie 16](https://www.hobie.com/sail/hobie-16/). El nombre de juego es Cat 16. La forma de los cascos, los gráficos náuticos, el aparejo y el cálculo de fuerzas son propios. No hay logotipo ni homologación del fabricante.
+
+- Consultamos [perfil](https://github.com/jdb666/cao_hc16/blob/main/releves/profil.jpg), [proa](https://github.com/jdb666/cao_hc16/blob/main/releves/avant.jpg), [planta](https://github.com/jdb666/cao_hc16/blob/main/releves/dessus.jpg) y [cotas de un ejemplar](https://github.com/jdb666/cao_hc16/blob/main/cotes.yaml). Usamos medidas como la eslora y la posición de las vigas. Los levantamientos particulares tienen incertidumbre. El CAD, los planos y las fotos quedan fuera de la distribución.
+- La [fotografía del Sylter Catamaran Club](https://github.com/cipherpunktexe/scc-entwurf/blob/main/assets/catfestival-2022.webp) sirve para comparar proporción del foque, ventana, paños y altura de los tripulantes. Sin licencia individual acreditada. El [activo parcial de CogniPilot](https://github.com/CogniPilot/ocean_web/blob/main/viewer/assets/hobie-hulls.glb) carece de aparejo completo y no se incorpora.
+- El [doble trapecio en un Whisper](https://github.com/flyinggorilla/whisper-foiling-catamaran/blob/master/whisper.jpg) de flyinggorilla ([licencia declarada en el repositorio](https://github.com/flyinggorilla/whisper-foiling-catamaran/blob/master/LICENSE)) aporta la relación entre rodillas, cadera, hombros y banda de apoyo. Es otra clase de catamarán. No trasladamos sus foils ni sus prestaciones.
+- Las personas son originales. Para Gabi se tuvo en cuenta la referencia aportada por el propietario, especialmente la camiseta clara, la gorra hacia atrás y la barba. Los rostros y la trama de la ropa se generan localmente. No se distribuyen retratos, marcas de prendas ni imágenes de referencia.
+
+### Coruxo y Toralla desde el mar
+
+El recorte, la tesela 4-5 y la tabla de color provienen de PNOA, IGN y Xunta de Galicia, CC BY 4.0. Véanse [proceso y atribución](GEODATA.md). Las rocas, terrazas, árboles y casas son geometría propia. No se ha descargado un modelo comercial ni se atribuye exactitud catastral a las fachadas.
+
+Se consultaron [la vista desde Toralla](https://github.com/LidiaaGP/GaliciaTour/blob/e06089fbeb2dcf339535e455d3c508ba5a549809/app/src/main/res/drawable/playa_o_vao.jpg), [el extremo sur de Samil](https://github.com/kchris099/travel/blob/c5ccadcba94ac27ac4b65959bb57f7447e1fd8db/europe/spain/images/vigo_9.jpg), [O Vao](https://github.com/kchris099/travel/blob/c5ccadcba94ac27ac4b65959bb57f7447e1fd8db/europe/spain/images/vigo_10.jpg) y [Samil hacia el norte](https://github.com/elbenxo/casas-vigo/blob/86ed69d08438457329605ecc3ceeeaeac6ab907c/web/public/images/vigo/samil.jpg). Esta última está atribuida a Alberto en el [inventario externo](https://github.com/elbenxo/casas-vigo/blob/86ed69d08438457329605ecc3ceeeaeac6ab907c/web/src/data/vigo-family.ts#L46). Solo se enlazan las fotografías. No se ha trasladado a los ficheros del juego ninguna licencia de uso de imágenes por el hecho de que su repositorio sea público.

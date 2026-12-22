@@ -2,15 +2,18 @@
   --edge:clamp(14px,3vw,48px);
   --top:max(16px,env(safe-area-inset-top));
   --base:max(18px,env(safe-area-inset-bottom));
-  --ink:#182523;
-  --paper:#fcfaf2;
-  --amber:#ffdc97;
-  --glass:linear-gradient(140deg,#17333ee8,#0b2330c9);
+  --navy:#0d263e;
+  --ocean:#094657;
+  --sunset:#d74b26;
+  --ink:var(--navy);
+  --paper:#fff6e8;
+  --amber:#ffb139;
+  --glass:linear-gradient(140deg,#094657ee,#0d263ee8);
   --rim:inset 0 1px 0 #ffffff40,0 5px 22px #00233928;
   --metal:linear-gradient(90deg,#52656e,#fbffff 13%,#99aab1 32%,#435868 57%,#d2dddf 80%,#657b88);
 }
 *{box-sizing:border-box}
-body{margin:0;font:15px system-ui,-apple-system,sans-serif;color:#fff;background:#163d52;user-select:none;-webkit-user-select:none;overflow:hidden}
+body{margin:0;font:15px system-ui,-apple-system,sans-serif;color:#fff;background:var(--navy);user-select:none;-webkit-user-select:none;overflow:hidden}
 body>canvas{position:fixed;inset:0;z-index:-1;width:100%;height:100%;touch-action:none}
 button,summary,select{cursor:pointer;min-height:44px;font:600 14px system-ui;color:inherit;touch-action:manipulation}
 button,details,#hud,#lesson,section{

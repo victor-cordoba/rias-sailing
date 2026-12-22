@@ -1,94 +1,12 @@
 import type {WebGPURenderer} from 'three/webgpu'
-import {available,callGaspar,helping,alertSide,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,cutter,canal} from './express'
+import {available,callGaspar,helping,alertSide,raftWarning,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,pickupRadius} from './express.ts'
+import {plotCourse} from './express-map.ts'
 import {expressView} from './express-view'
+import {speakerIcon,showSound,type GameSound} from './audio-output.ts'
+import {engine} from './express-audio.ts'
 import './express.css'
 
-// The engine runs only after an explicit tap. The boat itself is fictional.
-function engine(jet:boolean){
-  try{
-    const ctx=new AudioContext(),voice=ctx.createOscillator(),level=ctx.createGain()
-    const thrum=ctx.createOscillator(),undertone=ctx.createGain()
-    const siren=ctx.createOscillator(),warning=ctx.createGain()
-    const filter=ctx.createBiquadFilter(),mix=ctx.createGain()
-    mix.gain.value=.74
-    mix.connect(ctx.destination)
-    level.gain.value=warning.gain.value=0
-    voice.type='sawtooth';thrum.type='triangle';siren.type='sine'
-    filter.frequency.value=320
-    voice.connect(filter).connect(level).connect(mix)
-    undertone.gain.value=.68
-    thrum.connect(undertone).connect(level)
-    siren.connect(warning).connect(mix)
-    voice.start();thrum.start();siren.start()
-    const noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.72),ctx.sampleRate)
-    const samples=noise.getChannelData(0)
-    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
-    const wash=ctx.createBufferSource(),wind=ctx.createBiquadFilter(),foam=ctx.createGain()
-    wash.buffer=noise;wash.loop=true
-    wind.type='bandpass';wind.Q.value=.34;foam.gain.value=0
-    wash.connect(wind).connect(foam).connect(mix);wash.start()
-    void ctx.resume().catch(()=>{})
-    function spray(delay:number,length:number,frequency:number,amplitude:number){
-      const source=ctx.createBufferSource(),crack=ctx.createBiquadFilter(),env=ctx.createGain()
-      const t=ctx.currentTime+delay
-      source.buffer=noise
-      crack.type='bandpass';crack.frequency.value=frequency;crack.Q.value=.57
-      source.connect(crack).connect(env).connect(mix)
-      env.gain.setValueAtTime(amplitude,t)
-      env.gain.exponentialRampToValueAtTime(.0001,t+length)
-      source.start(t,0,length)
-    }
-    let boom=false
-    return {
-      pause(value:boolean){
-        void (value?ctx.suspend():ctx.resume()).catch(()=>{})
-      },
-      sonar(){
-        // Two short rising calls, followed by a comic splash.
-        for(const lag of [0,.21]){
-          const t=ctx.currentTime+lag,ping=ctx.createOscillator(),amp=ctx.createGain()
-          ping.frequency.setValueAtTime(724,t)
-          ping.frequency.exponentialRampToValueAtTime(lag?1650:1260,t+.14)
-          amp.gain.setValueAtTime(.045,t)
-          amp.gain.exponentialRampToValueAtTime(.0001,t+.24)
-          ping.connect(amp).connect(mix)
-          ping.start(t);ping.stop(t+.25)
-        }
-        spray(.76,.46,1360,.36)
-        spray(1.85,.68,440,.58)
-        spray(2,.55,1420,.37)
-      },
-      strike(hit:boolean){
-        const t=ctx.currentTime,osc=ctx.createOscillator(),volume=ctx.createGain()
-        osc.type=hit?'sawtooth':'triangle'
-        osc.frequency.setValueAtTime(hit?188:692,t)
-        osc.frequency.exponentialRampToValueAtTime(28,t+.22)
-        volume.gain.setValueAtTime(hit?.21:.14,t)
-        volume.gain.exponentialRampToValueAtTime(.0001,t+.34)
-        osc.connect(volume).connect(mix)
-        osc.start(t);osc.stop(t+.35)
-        if(hit)spray(0,.39,960,.62)
-        else for(let i=0;i<3;i++)spray(.054*i,.136,1890,.51)
-      },
-      update(speed:number,shock:boolean,threat=false){
-        const t=ctx.currentTime,rpm=(jet?75:44)+Math.min(speed,375)*(jet?.56:.39)
-        if(!boom&&shock)spray(0,.67,180,.83)
-        boom=shock
-        voice.frequency.setTargetAtTime(shock?34:rpm,t,.045)
-        filter.frequency.setTargetAtTime(295+speed*1.35,t,.12)
-        thrum.frequency.setTargetAtTime(rpm*.508,t,.071)
-        level.gain.setTargetAtTime(shock?.16:speed?.062:0,t,.035)
-        wind.frequency.setTargetAtTime(860+speed*2,t,.2)
-        foam.gain.setTargetAtTime(Math.min(.068,speed*.00043),t,.1)
-        warning.gain.setTargetAtTime(threat?.032:0,t,.07)
-        siren.frequency.setTargetAtTime(595+163*Math.sin(t*9.5),t,.045)
-      },
-      stop(){void ctx.close().catch(()=>{})}
-    }
-  }catch{return undefined}
-}
-
-export function expressGame(renderer:WebGPURenderer,leave:()=>void){
+export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>void){
   const view=expressView(renderer),gui=document.createElement('dialog')
   gui.id='express'
   gui.setAttribute('aria-label','Fariña Express')
@@ -98,19 +16,20 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     <div id="express-title">
       <strong>Fariña <i>Express</i></strong>
       <div>00:00 · Ría ficticia de Augacero</div>
-      <span>3 fardos · Praia do Rechupe · 90 s</span>
+      <span>3 fardos · Praia do Rechupe · 90 s<br>Busca las boyas verdes y esquiva las bateas.</span>
     </div>
     <div id="express-pick">
-      <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Recoge más al cruzar las puertas verdes.</p>
+      <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Busca las boyas verdes y esquiva las bateas.</p>
       <small>Gira con ‹ › o ← → · Mantén Turbo o Espacio</small>
       <div><button id="launch">Planeadora ×6</button><button id="jet">Moto de agua</button></div>
       <button id="express-start">Arrancar</button>
-      <button id="express-sound" aria-pressed="false">Motor en silencio</button>
+      <button id="express-sound" aria-label="Activar sonido" aria-pressed="false">${speakerIcon}</button>
     </div>
+    <span id="sound-error" role="status" hidden>Toca el altavoz para reintentar</span>
     <div id="briefing" hidden><b></b><p></p><button id="skip-scene">Saltar escena</button></div>
     <div id="express-score" hidden></div>
     <div id="express-nav" hidden>
-      <canvas width="184" height="248" aria-label="Ruta inventada desde mar abierto hasta la playa"></canvas>
+      <canvas width="184" height="248" aria-label="Ruta a la playa con bateas en naranja y boyas de carga en verde"></canvas>
       <b id="express-zone"></b><span id="integrity"></span>
       <div class="hold" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
       <meter min="0" max="100" low="35" high="68" optimum="100" value="100" aria-label="Integridad del casco"></meter>
@@ -134,32 +53,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   const sacks=Array.from(gui.querySelectorAll('.hold i'))
   const map=gui.querySelector('canvas')!.getContext('2d')!
   function course(){
-    const w=184,h=248
-    map.clearRect(0,0,w,h)
-    const x=(n:number)=>w/2+n*.87,y=(n:number)=>h-14-n/goal*(h-34)
-    map.beginPath()
-    for(const side of [-1,1])for(let i=0;i<=84;i++){
-      const d=goal*(side===1?i:84-i)/84,bank=canal(d)
-      map.lineTo(x(bank.x+side*bank.half),y(d))
-    }
-    map.closePath()
-    map.fillStyle='#31565f';map.fill()
-    map.strokeStyle='#91b8b1';map.lineWidth=2;map.stroke()
-    map.fillStyle='#88f4ca'
-    for(let i=s.gate;i<=gates;i++)map.fillRect(x(gateX(i))-7,y(600*i)-2,14,5)
-    map.fillStyle='#ffaf54';map.fillRect(x(pierX)-9,9,18,12)
-    for(let i=s.patrol;i<patrols.length;i++){
-      const boat=cutter(i,s.distance)
-      if(boat.distance<s.distance-85)continue
-      map.fillStyle=s.lock!==null&&i===s.patrol?'#ffffff':'#ff6158'
-      map.beginPath()
-      map.arc(x(boat.x),y(boat.distance),i===s.patrol?6:4,0,Math.PI*2)
-      map.fill()
-    }
-    const px=x(s.x),py=y(s.distance)
-    map.fillStyle='#fff';map.beginPath()
-    map.moveTo(px,py-10);map.lineTo(px-7,py+7);map.lineTo(px,py+4);map.lineTo(px+7,py+7)
-    map.closePath();map.fill()
+    plotCourse(map,s)
     gui.querySelector('meter')!.value=s.hull
     sacks.forEach((icon,i)=>icon.classList.toggle('on',i<s.cargo))
     el('express-zone').textContent=district(s.distance)
@@ -172,10 +66,25 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     return false
   }
   let tick=raceClock()
-  let s=race(),motor:ReturnType<typeof engine>,sound=false,saved=false,closed=false,paused=false
+  let s=race(),motor:ReturnType<typeof engine>|undefined,saved=false,closed=false,paused=false
+  const speaker=el('express-sound')
+  function audioTools(){
+    showSound(speaker,output)
+    el('sound-error').hidden=!output.failed
+    const graph=output.graph
+    if(!output.enabled||s.phase==='select'||saved||closed){
+      motor?.stop()
+      motor=undefined
+    }else if(output.running&&graph&&!motor){
+      motor=engine(s.jet,graph.ctx,graph.out)
+      motor.pause(paused)
+    }
+  }
   function select(jet:boolean){
     s=race(jet)
     tick=raceClock()
+    el('express-pick').append(speaker)
+    audioTools()
     gui.classList.remove('targeted','struck','boosting','rescue')
     el('gaspar').hidden=true
     el('jet').setAttribute('aria-pressed',String(jet))
@@ -189,6 +98,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   function release(){keys.clear();touches.clear()}
   function sos(){
     if(paused||!callGaspar(s))return
+    release()
     motor?.sonar()
     el('turbo').focus({preventScroll:true})
     el('gaspar').hidden=true
@@ -225,15 +135,17 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   el('jet').onclick=()=>select(true)
   el('launch').onclick=()=>select(false)
   el('again').onclick=()=>select(s.jet)
-  el('express-sound').onclick=()=>{
-    sound=!sound
-    el('express-sound').textContent=sound?'Motor con sonido':'Motor en silencio'
-    el('express-sound').setAttribute('aria-pressed',String(sound))
+  speaker.onclick=async()=>{
+    if(output.starting)return
+    if(output.running&&output.level)output.disable()
+    else await output.enable()
+    if(!closed)audioTools()
   }
   el('express-start').onclick=()=>{
     s.phase='loading'
     el('briefing').hidden=false
-    if(sound)motor=engine(s.jet)
+    gui.append(speaker)
+    audioTools()
     el('express-pick').hidden=el('express-title').hidden=true
     el('skip-scene').focus()
   }
@@ -243,7 +155,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   for(const [id,key] of [['port','ArrowLeft'],['starboard','ArrowRight'],['turbo','Space']]){
     const b=el(id)
     b.onpointerdown=e=>{
-      if(paused||e.button!==0)return
+      if(paused||helping(s)||e.button!==0)return
       b.setPointerCapture(e.pointerId)
       touches.set(e.pointerId,key)
     }
@@ -255,7 +167,8 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     if(e.code==='KeyP'){pause(!paused);return}
     if(e.code==='KeyG'){sos();return}
     if(!el('express-controls').hidden&&['ArrowLeft','ArrowRight','Space'].includes(e.code)){
-      e.preventDefault();keys.add(e.code)
+      e.preventDefault()
+      if(!paused&&!helping(s))keys.add(e.code)
     }
   }
   gui.onkeyup=e=>{e.stopPropagation();keys.delete(e.code)}
@@ -264,12 +177,15 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
   select(false)
   gui.showModal()
   return (dt:number)=>{
+    audioTools()
     if(paused){view.draw(s);return}
+    if(motor&&s.phase!=='select')speaker.dataset.signal=String(output.peak()>0)
     const fired=s.lock!==null,hits=s.hits
     const steer=Number(held('ArrowRight'))-Number(held('ArrowLeft'))
     tick(s,dt,steer,held('Space'))
     view.draw(s)
     if(s.phase==='loading'){
+      motor?.update(0,false)
       const intro=el('briefing')
       intro.querySelector('b')!.textContent=s.loadTime<1.5?'O Capitán · 00:00':s.loadTime<5?'Lina y Nico · Tripulación de Colombia':'O Capitán · '+s.cargo+'/3'
       intro.querySelector('p')!.textContent=s.loadTime<1.5?'Cambio de guardia. Que nadie despierte al patrón.':
@@ -285,7 +201,7 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
     }
     if(!fired&&s.lock!==null)motor?.strike(false)
     if(s.hits>hits)motor?.strike(true)
-    const avoid=alertSide(s)
+    const avoid=alertSide(s),raft=raftWarning(s)
     gui.classList.toggle('struck',s.rattle>0)
     gui.classList.toggle('targeted',avoid!==0)
     el('gaspar').hidden=!available(s)
@@ -321,20 +237,20 @@ export function expressGame(renderer:WebGPURenderer,leave:()=>void){
       el('express-nav').hidden=true
       result.hidden=false
       result.querySelector('strong')!.textContent=(delivered(s)?'¡Marchando una empanada!':!s.hull?'Casco inutilizado':s.distance<goal||Math.abs(s.x-pierX)>11?'Se acabó el tiempo':'¡Falta harina!')+' · '+score+' puntos'
-      result.querySelector('p')!.textContent=s.cargo+' de 6 fardos · '+s.time.toFixed(2)+' s · '+s.loaded+'/6 puertas · '+s.hits+' impactos'+record
+      result.querySelector('p')!.textContent=s.cargo+' de 6 fardos · '+s.time.toFixed(2)+' s · '+s.loaded+'/'+gates+' recogidas · '+s.hits+' impactos'+record
       el('again').focus()
     }
     if(s.phase==='select'||s.phase==='finish')return
     const beach=s.gate>gates,dx=(beach?pierX:gateX(s.gate))-s.x
     course()
     el('express-score').textContent=Math.max(0,90-s.time).toFixed(1)+' s · '+Math.round(s.speed*3.6)+' km/h · '+s.cargo+' fardos'
-    const arrow=Math.abs(dx)<=(beach?11:13)?'↑':dx<0?'←':'→'
+    const arrow=Math.abs(dx)<=(beach?11:pickupRadius)?'↑':dx<0?'←':'→'
     const objective=beach?'Praia do Rechupe':'Carga '+s.gate
     const threat=patrols[s.patrol]-s.distance<655
     const metres=Math.ceil((beach?goal:s.gate*600)-s.distance)
     const bearing=beach&&!metres?arrow+' Alineación asistida':arrow+' '+objective+' · '+metres+' m'
     el('express-direction').textContent=s.phase==='countdown'?String(Math.ceil(s.delay)):
       avoid?unit(s.patrol)+' · ¡Fuego! '+(avoid>0?'→':'←'):s.shock>0?'¡MACH 1!':
-      s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+bearing
+      raft&&!s.rattle?'¡Batea! '+(raft>0?'→':'←'):s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+bearing
   }
 }

@@ -1,5 +1,11 @@
 // Ficción arcade. Esta carrera usa su propio espacio sin coordenadas de la ría.
-export const gates=6,goal=4200,pierX=18,delivery=3
+export const gates=6,goal=4200,pierX=18,delivery=3,pickupRadius=13
+// Freighter coordinates are shared with the scene. Distance runs along -Z.
+export const freighterHull={x:-19,distance:6,halfBeam:11.6,halfLength:44}
+export const cargoLamps=Array.from({length:7},(_,i)=>-29+10*i)
+export const freeSide=freighterHull.x+freighterHull.halfBeam
+const bow=freighterHull.distance+freighterHull.halfLength
+const cargoLimit=(distance:number)=>freeSide-2*Math.max(0,distance-bow-7)
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n))
 export function canal(d:number){
   // Widen at both ends. Keep enough navigable space around each bend.
@@ -7,19 +13,25 @@ export function canal(d:number){
   const x=22*Math.sin((d-990)*.004)+10*Math.sin((d-1300)*.007)
   return {x:x*t,half:80-54*t}
 }
-// The embankment is built in 16 m sections. Check both ends of the
+// Sample a full quay segment ahead and astern. Check both ends of the
 // underlying curve, including the distance to the chase camera. A boat
 // against a quay must never leave the eye inside a corner building.
 export function safeX(x:number,distance:number,clearance:number){
   const a=canal(distance-8),b=canal(distance+8),middle=canal(distance)
   const left=Math.max(a.x-a.half,b.x-b.half,middle.x-middle.half)
   const right=Math.min(a.x+a.half,b.x+b.half,middle.x+middle.half)
-  return clamp(x,left+clearance,right-clearance)
+  return clamp(x,Math.max(left,cargoLimit(distance))+clearance,right-clearance)
 }
 export function followX(x:number,distance:number,arm:number){
   return safeX(x,distance-arm,3.35)
 }
 export const gateX=(i:number)=>canal(i*600).x+12*Math.sin(i*2)
+// Mussel rafts occupy the same rectangles in the race, scene and map.
+// Both sides are passable, even in the larger launch at the tight bends.
+export const rafts=[
+  [-20,480],[31,550],[-17,1050],[17,1120],[15,1650],[7,1740],
+  [-16,2260],[-9,2340],[22,2940],[0,3440],[-12,3540]
+].map(([x,distance])=>({x,distance,halfWidth:6.5,halfLength:10}))
 export const patrols=[1050,1630,2260,2800,3350,3910]
 export const flight=.55,spyDuration=2.75
 export function patrolX(index:number,d:number){
@@ -32,7 +44,7 @@ export function cutter(index:number,d:number){
   const origin=patrols[index]-310
   const distance=origin+87+clamp((origin-d)*.19,-86,128)
   const x=patrolX(index,distance)
-  return {distance,x,yaw:Math.PI-Math.atan2(patrolX(index,distance-2)-x,2)}
+  return {distance,x,yaw:Math.PI+Math.atan2(patrolX(index,distance-2)-x,2)}
 }
 export const unit=(i:number)=>i%2?'Guardia Civil':'Aduanas'
 export const district=(d:number)=>d<900?'Mar de Augacero':d<1950?'Rúa do Caldo':
@@ -42,7 +54,7 @@ type Phase='loading'|'select'|'countdown'|'run'|'finish'
 export const race=(jet=false)=>({
   jet,phase:'select' as Phase,time:0,delay:3,distance:0,speed:0,x:0,steer:0,
   jump:0,landing:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,
-  hull:100,kick:0,rattle:0,team:0,shot:0,burst:0,splashX:0,splashD:0,
+  hull:100,raft:-1,kick:0,rattle:0,team:0,shot:0,burst:0,splashX:0,splashD:0,
   launchX:0,launchD:0,aimD:0,aimX:0,hit:false,
   spy:-1,rescue:0,patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
 })
@@ -56,6 +68,18 @@ function signal(s:Run,message:string){
 // This is an arcade power-up. The same race tick drives the cinematic
 // and the simulation. Do not lose race time or steer blindly during the cut.
 export const helping=(s:Run)=>s.spy>=0&&s.rescue<spyDuration
+// Keep an ordinary cutter in view until it has passed. The one already
+// taken out by Gaspar must stay off both radar and scene after his shot.
+export function onRadar(s:Run,index:number){
+  if(index<0||index>=patrols.length)return false
+  if(index===s.spy)return helping(s)
+  return index>=s.patrol||index===s.patrol-1&&cutter(index,s.distance).distance>=s.distance-85
+}
+export function visibleCutter(s:Run,team:number){
+  if(helping(s)&&s.spy%2===team)return s.spy
+  if(s.lock!==null&&s.patrol%2===team)return s.patrol
+  return patrols.findIndex((d,j)=>j%2===team&&d-s.distance<1120&&onRadar(s,j))
+}
 export const available=(s:Run)=>s.phase==='run'&&s.spy<0&&
   s.patrol<patrols.length&&patrols[s.patrol]-s.distance<=835
 export function callGaspar(s:Run){
@@ -69,6 +93,54 @@ export function callGaspar(s:Run){
 export function jumpHeight(distance:number,speed:number){
   return Math.max(0,Math.sin(distance*Math.PI/270))**2*speed/152
 }
+// Warn before the timbers fill the screen. Prefer the wider route when
+// the shortest turn would squeeze the launch against a quay.
+export function raftWarning(s:Run){
+  const reach=clamp(.88*s.speed,64,300),width=s.jet?1.85:3.53
+  for(const r of rafts){
+    const ahead=r.distance-r.halfLength-s.distance
+    if(ahead>reach)break
+    if(ahead<0||Math.abs(s.x-r.x)>r.halfWidth+width+1)continue
+    const bank=canal(r.distance),side=s.x<r.x?-1:1
+    const gap=bank.half-side*(r.x-bank.x)-r.halfWidth
+    return gap<2*width+4?-side:side
+  }
+  return 0
+}
+
+// Sweep the hull through the part of this tick between the two end beams.
+// A bow strike stops progress until the boat slides clear. Rubbing along
+// the same raft cannot take a second sack, even when holding the helm.
+function checkRafts(s:Run,x:number,d:number,clearance:number,dt:number){
+  const span=s.distance-d,dx=s.x-x
+  if(span<=0)return
+  for(let i=0;i<rafts.length;i++){
+    const r=rafts[i],length=r.halfLength+(s.jet?2.1:6.9)
+    const near=r.distance-length,far=r.distance+length
+    if(s.distance<near)break
+    if(d>far)continue
+    const width=r.halfWidth+clearance
+    const a=x+dx*Math.max(0,(near-d)/span)
+    const b=x+dx*Math.min(1,(far-d)/span)
+    if(Math.min(a,b)>=r.x+width||Math.max(a,b)<=r.x-width)continue
+    if(jumpHeight(s.distance,s.speed)>1.85)continue
+    const side=x<r.x?-1:1
+    const edge=r.x+side*width
+    if(d<=near&&side*(x-edge)<0){
+      s.distance=near
+      s.x=r.x+side*Math.min(width,Math.abs(x-r.x)+dt*35)
+    }else s.x=edge
+    if(s.raft!==i){
+      s.raft=i
+      s.hull=Math.max(0,s.hull-12)
+      s.speed*=.48;s.kick=side*18;s.rattle=.36;s.hits++
+      if(s.cargo){s.cargo--;s.spill=.78}
+      signal(s,'¡Batea! Golpe en el casco')
+    }
+    break
+  }
+}
+
 export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   if(s.phase==='select')return
   if(s.phase==='loading'){
@@ -100,7 +172,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   // cannot give the last few metres to a boat that arrived too late.
   dt=Math.min(dt,Math.max(0,90-s.time))
   s.time+=dt
-  const before=s.speed
+  const before=s.speed,previousX=s.x,previousD=s.distance
   for(const id of ['shock','flash','spill','stun','bump','burst','rattle'] as const)s[id]=Math.max(0,s[id]-dt)
   const demand=turbo||s.time<2.3?(s.jet?405:420):(s.jet?83:91)
   const target=s.stun>0?26:demand*(.58+.0042*s.hull)
@@ -112,16 +184,25 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   s.x+=(s.steer*(left<60?26:s.jet?78:64)*(.68+.0032*s.hull)+s.kick)*dt
   s.kick*=Math.exp(-dt*4)
   s.distance=Math.min(goal,s.distance+s.speed*dt)
-  const allowed=safeX(s.x,s.distance,s.jet?1.85:3.53)
+  const clearance=s.jet?1.85:3.53
+  checkRafts(s,previousX,previousD,clearance,dt)
+  const allowed=safeX(s.x,s.distance,clearance)
   if(s.x!==allowed){
     s.x=allowed
     if(!s.bump){
       s.speed*=.56;s.bump=.7
-      signal(s,'¡Coidado co peirao!')
+      const cargo=allowed===cargoLimit(s.distance)+clearance
+      signal(s,cargo?'¡O costado do cargueiro!':s.distance>=984&&s.distance<=3736?
+        '¡Coidado co peirao!':'Límite de la carrera')
     }
   }
   if(s.gate<=gates&&s.distance>=s.gate*600){
-    if(Math.abs(s.x-gateX(s.gate))<=13){
+    // Turbo covers seven metres per tick. Evaluate the scoring plane,
+    // not the position after the bow has already passed the gate.
+    const span=s.distance-previousD
+    const t=span>0?clamp((s.gate*600-previousD)/span,0,1):1
+    const crossing=previousX+(s.x-previousX)*t
+    if(Math.abs(crossing-gateX(s.gate))<=pickupRadius){
       if(s.cargo<6){s.cargo++;signal(s,'+1 · Fariña da boa')}
       else signal(s,'¡Bodega llena!')
       s.loaded++

@@ -1,8 +1,18 @@
+import {rudderLift} from './samil-bank.ts'
+import {pivot as tillerPivot} from './j80-tiller.ts'
+import {heelLift} from './displacement.ts'
+import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
+import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
 import {batch,buildDeck} from './deck.ts'
 import {fitHull} from './hull.ts'
 import {buildCruiser} from './cruiser.ts'
+import {buildCat} from './cat16.ts'
+import {catCut} from './cat-rig.ts'
+import {catCrew} from './cat-crew.ts'
+import type {SkipperId} from './skipper.ts'
+import {catStop} from './trapeze.ts'
 import {buildDinghy} from './dinghy.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {shapeCloth,sailColumns,sailRows} from './cloth-shape.ts'
@@ -12,7 +22,8 @@ import {rad,type State} from './sim.ts'
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
 // Luff rise, foot and foretriangle rake are visual approximations in metres.
 export const cuts={
-  j80:{main:[1.66,-.65,8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19,.43]},
+  cat16:catCut,
+  j80:{main:[j80Rig.tack[1],j80Rig.tack[2],8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19,.43]},
   oceanis:{main:[2.62,-1.1,11.2,4.25],jib:[1.32,-4.94,11.5,3.65,3.84,.76]},
   ilca:{main:[.90,-1.22,5.1,2.68],jib:null}
 }
@@ -20,9 +31,6 @@ export const cuts={
 function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   fitHull(boat)
   const rig=batch(boat,.41,.29)
-  for(const side of [-1,1]){
-    rig.rod([side, .66,.3],[0,8.4,-.65],.009,0x78858a)
-  }
   rig.rod([0,.6,-.65],[0,10,-.65],.065,0x6d7d85)
   rig.rod([0,.85,-3.84],[0,8.2,-.65],.01,0x728086)
   rig.rod([0,1.12,3.57],[0,9.9,-.65],.007,0x66737b)
@@ -31,9 +39,9 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   rig.rod([.085,.79,-4.15],[.085,.79,-4.21],.058,0x909ba2)
   rig.rod([.085,.82,-4.18],[.11,.88,-3.61],.006,0xc4673f)
   rig.finish()
-  tiller.position.set(0,.83,2.93)
+  tiller.position.set(...tillerPivot)
   const spar=batch(boom,.28,.39)
-  spar.rod([0,0,0],[0,0,3.55],.065,0x334350)
+  spar.rod([0,0,0],[0,0,3.55],j80Rig.boom,0x334350)
   spar.rod([0,0,3.52],[0,0,3.57],.067,0xa1aaac)
   spar.rod([0,-.06,.21],[0,-.06,3.44],.006,0xe2d1ad)
   spar.finish()
@@ -41,10 +49,45 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   return (_helm:number,load:number)=>update(load)
 }
 
-function cloth(parent:T.Group,map:T.CanvasTexture){
+// One draw for both cap shrouds. Keep the mast, spreader tips and
+// chainplates pinned and skip buffer uploads while neither wire bends.
+function movingShrouds(boat:T.Group){
+  const n=j80Rig.segments,part=new T.CylinderGeometry(j80Rig.wire,j80Rig.wire,1,7,1,true)
+  const rig=new T.InstancedMesh(part,new T.MeshStandardMaterial({color:0x95a1a5,metalness:.32,roughness:.29}),4*n)
+  rig.name='Obenques · J/80'
+  rig.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  rig.frustumCulled=false
+  boat.add(rig)
+  const a=new T.Vector3(),b=new T.Vector3(),axis=new T.Vector3(0,1,0)
+  const dir=new T.Vector3(),pose=new T.Object3D()
+  let low=NaN,high=NaN
+  return ({side,bend}:ReturnType<typeof supportJ80>)=>{
+    if(low===side*bend[0]&&high===side*bend[1])return
+    low=side*bend[0]
+    high=side*bend[1]
+    let index=0
+    for(const sign of [-1,1])for(let span=0;span<2;span++){
+      const bow=side===sign?bend[span]:0
+      shroudPoint(a,sign,span,0,bow)
+      for(let i=1;i<=n;i++){
+        shroudPoint(b,sign,span,i/n,bow)
+        pose.position.lerpVectors(a,b,.5)
+        dir.subVectors(b,a)
+        pose.scale.y=dir.length()+.001
+        pose.quaternion.setFromUnitVectors(axis,dir.normalize())
+        pose.updateMatrix()
+        rig.setMatrixAt(index++,pose.matrix)
+        a.copy(b)
+      }
+    }
+    rig.instanceMatrix.needsUpdate=true
+  }
+}
+
+function cloth(parent:T.Group,{map,bump}:ReturnType<typeof sailcloth>){
   const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
   if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
-  const material=new T.MeshStandardMaterial({map,emissiveMap:map,bumpMap:map,bumpScale:.00165,color:0xfffefa,
+  const material=new T.MeshStandardMaterial({map,emissiveMap:map,bumpMap:bump,bumpScale:.006,color:0xfffefa,
     emissive:0xffebc5,emissiveIntensity:0,roughness:.88,side:T.DoubleSide})
   const sail=new T.Mesh(g,material)
   parent.add(sail)
@@ -55,59 +98,97 @@ export function headsailAngle(boom:number,back:number){
   return boom*.74*(1-Math.abs(back))+28*back
 }
 
-function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom){
+function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:ReturnType<typeof skirt>,
+  shrouds?:ReturnType<typeof movingShrouds>){
   const g=sail.geometry
-  shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,angle,load,s.time,cut[5]??0)
+  shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,angle,load,s.time,cut[5]??0,sailColumns,sailRows,cut[6])
+  if(shrouds)shrouds(supportJ80(g.attributes.position,angle,load))
+  if(guard&&sail.parent)guard(g.attributes.position,sail.parent)
   g.attributes.position.needsUpdate=true
   g.computeVertexNormals()
   g.computeBoundingSphere()
 }
 
+// A stranded hull rests at the selected water datum until the crew pushes
+// off. Waves and spray continue moving around it, even at zero boat speed.
+export function placeHull(boat:T.Group,s:State,level:number,
+  wave:(x:number,z:number,time:number,chop:number)=>number){
+  const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
+  const hull=fleet[s.boat],scale=hull.length/8,span=hull.beam/2.51
+  if(s.grounded){
+    boat.position.set(s.x,level+(s.boat==='cat16'?heelLift('cat16',s.heel):0),s.z)
+    boat.rotation.set(0,-h,-s.heel*rad,'YXZ')
+  }else{
+    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
+    const fore=height(2*scale),aft=height(-2*scale)
+    const port=wave(s.x+span*dz,s.z-span*dx,s.time,s.chop)
+    const starboard=wave(s.x-span*dz,s.z+span*dx,s.time,s.chop)
+    const roll=Math.atan2(starboard-port,2*span)
+    boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5+heelLift(s.boat,s.heel),s.z)
+    boat.rotation.set(Math.atan2(fore-aft,4*scale)+s.pitchHit,-h,roll-s.heel*rad+s.rollHit,'YXZ')
+  }
+  return {h,dx,dz,scale,span}
+}
+
 // One floating reference and one active model. Cache fittings by hull so
 // changing the selection never rebuilds the terrain or duplicates obstacles.
 export function boatLocker(root:T.Group){
-  const mainMap=sailcloth(false)
-  let jibMap:T.CanvasTexture|undefined
+  // Only the printed layer depends on the hull. Reuse each relief map
+  // and create the next pair of sails on first selection of that boat.
+  let mainRelief:T.DataTexture|undefined,jibRelief:T.DataTexture|undefined
   function build(id:BoatId){
     const group=new T.Group(),tiller=new T.Group(),boom=new T.Group(),jib=new T.Group()
     group.name=fleet[id].name
     group.add(tiller,boom)
     const cut=cuts[id],front=cut.jib
     boom.position.set(0,cut.main[0],cut.main[1])
-    const update:(helm:number,load:number,board:number)=>void=({j80:sport,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    const update:(helm:number,load:number,board:number,lift:number)=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    const cat=id==='cat16'
+    const mainMap=sailcloth(false,cut.main,cat?undefined:mainRelief)
+    if(!cat)mainRelief=mainMap.bump
     const mainsail=cloth(boom,mainMap)
     const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
-    const foresail=front?cloth(jib,jibMap??=sailcloth(true)):undefined
-    const sheets=front?headsailSheets(group,id==='oceanis'):undefined
+    const jibMap=front?sailcloth(true,front,cat?undefined:jibRelief):undefined
+    if(jibMap&&!cat)jibRelief=jibMap.bump
+    const foresail=jibMap?cloth(jib,jibMap):undefined
+    if(cat&&foresail)foresail.material.transparent=true
+    const crew=cat?catCrew(group):undefined
+    const mast=cat?new T.Vector3(0,cut.main[2],cut.main[4]).normalize():undefined
+    const shrouds=id==='j80'?movingShrouds(group):undefined
+    const guard=front&&!cat?skirt(id==='oceanis'):undefined
+    const sheets=front&&!cat?headsailSheets(group,id==='oceanis'):undefined
     if(front){
       jib.position.set(0,front[0],front[1])
       group.add(jib)
     }
-    function set(s:State,helm:number,load:number){
-      boom.rotation.y=s.boom*rad
-      trim(mainsail,cut.main,s,load)
+    function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean){
+      const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):s.boom
+      if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
+      else boom.rotation.y=angleMain*rad
+      trim(mainsail,cut.main,s,load,angleMain,undefined,shrouds)
       if(foresail&&front&&axis){
-        const angle=headsailAngle(s.boom,s.jibBack)
+        const angle=headsailAngle(angleMain,s.jibBack)
         const tension=Math.max(load,Math.abs(s.jibBack))
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
-        trim(foresail,front,s,tension,angle)
-        sheets!(jib,foresail.geometry.attributes.position,angle,tension)
+        trim(foresail,front,s,tension,angle,guard)
+        sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
       }
-      if(!fleet[id].wheel)tiller.rotation.y=-helm*.76
-      update(helm,load,s.board)
+      if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
+      update(helm,load,s.board,s.capsize?0:rudderLift(s,level))
+      if(crew&&foresail)return crew(s,idCrew,helm,boom,jib,foresail,showHelm,showCrew)
     }
-    return {id,group,tiller,mainsail,foresail,set}
+    return {id,group,tiller,mainsail,foresail,set,face:undefined as ReturnType<typeof set>}
   }
   const cache=new Map<BoatId,ReturnType<typeof build>>()
   let current:ReturnType<typeof build>|undefined
-  return (s:State,helm:number,load:number)=>{
+  return (s:State,helm:number,load:number,level=0,idCrew:SkipperId='nemo',showHelm=true,showCrew=true)=>{
     if(current?.id!==s.boat){
       if(current)root.remove(current.group)
       current=cache.get(s.boat)??build(s.boat)
       cache.set(s.boat,current)
       root.add(current.group)
     }
-    current.set(s,helm,load)
+    current.face=current.set(s,helm,load,level,idCrew,showHelm,showCrew)
     return current
   }
 }

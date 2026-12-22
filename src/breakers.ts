@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {fractureMap,outcrop} from './granite.ts'
-import {foamTexture} from './spindrift.ts'
+import {foamSheet,foamTexture} from './spindrift.ts'
 import {grade,outcropGrade} from './rodas-cover.ts'
 import {atlantic} from './swell.ts'
 import {noise} from './noise.ts'
@@ -93,6 +93,16 @@ export function spray(x:number,z:number,time:number,power:number,phase:number){
   return jet*(.64+.24*Math.sin(phase*4.6+time*3)+.12*Math.cos(phase*7-time*4.3))
 }
 
+// Local faces see the same phase as the hull. Swell arrives in packets,
+// and aerated water drifts back after the immediate lip collapses. Retain
+// some haze in the troughs, not an opaque border around the whole island.
+export function breakerCover(surge:number,previous:number,phase:number,time:number){
+  const fold=.82+.12*Math.sin(phase*2.16-time*.55)+.06*Math.cos(phase*4.7+time*.39)
+  const lip=T.MathUtils.smoothstep(surge*fold,.235,.689)
+  const drain=T.MathUtils.smoothstep(previous,.192,.817)
+  return .036+.77*lip+.19*drain
+}
+
 // Locate the first dry edge of the same outcrop. A second zero after
 // positive ground means open water again. Never move surf to another rock.
 export function washProfile(height:Land,{x,z,west}:Pick<Site,'x'|'z'|'west'>,level:number){
@@ -160,8 +170,10 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
   })
   g.setIndex(index)
   g.setAttribute('position',pos);g.setAttribute('color',colors);g.setAttribute('uv',uv)
-  const foam=new T.Mesh(g,new T.MeshBasicMaterial({map:foamTexture(),transparent:true,
-    vertexColors:true,depthWrite:false,side:T.DoubleSide}))
+  foamSheet(g)
+  const mist=foamTexture(true)
+  const foam=new T.Mesh(g,new T.MeshBasicMaterial({map:mist,transparent:true,
+    vertexColors:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}))
   foam.frustumCulled=false
   group.add(foam)
   scene.add(group)
@@ -173,6 +185,7 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
   return (time:number,cx:number,cz:number,sample:Surface,level:number)=>{
     group.visible=Math.hypot(cx-center.x,cz-center.z)<radius+1910
     if(!group.visible)return
+    mist.offset.y=time*.021
     if(lastLevel!==level){
       // Retain one index buffer on both backends. Break the ribbon at
       // drowned outcrops, discontinuities and the end of each face.
@@ -202,12 +215,14 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
     coast.forEach(({x,z,west,phase},i)=>{
       if(offset[i]<0)return
       const surge=wash(x,z,time,power[i])
+      const previous=wash(x,z,time-1.67,power[i])
+      const cover=breakerCover(surge,previous,phase,time)
       const pulse=Math.cos(phase*2.1+time*.61)
       // The inner breaker curls up and collapses as the longer swell
       // arrives. Keep the separate trailing filaments on the water.
       const impact=surge**2*(.76+.24*Math.sin(phase*3.7+time*2))
-      const width=9+surge*12+3*pulse
-      const spread=13+10*Math.sin(phase*.33+time*.42)+5*surge
+      const width=4.5+surge*9.5+previous*4+2.4*pulse
+      const spread=10+6*Math.sin(phase*.33+time*.42)+9*previous
       const jet=spray(x,z,time,power[i],phase)
       for(let j=0;j<w;j++){
         const k=i*w+j
@@ -228,7 +243,7 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
         const wave=sample(u-cx,v-cz)??level
         const contact=j<=2?Math.max(wave,height(u,v)):wave
         pos.setXYZ(k,u,.085+rise+contact,v)
-        const opacity=j<=6?(.52+.48*surge)*(1-.14*t):(.34+.28*pulse)*(1-.48*t)
+        const opacity=j<=6?cover*(1-.14*t):(.08+.36*previous)*(.66+.34*pulse)*(1-.68*t)
         colors.setXYZW(k,j<=6?.87:.54,j<=6?.97:.89,1,opacity*(.24+.76*power[i]))
       }
     })

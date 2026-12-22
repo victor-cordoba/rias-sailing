@@ -9,38 +9,81 @@ import {manualTide} from '../../src/tide.ts'
 import {innerArm,outerArm,promenade} from '../../src/harbour-arms.ts'
 import {alongDike,dikeCangas,marketPoint,cangasHead} from '../../src/cangas.ts'
 import {apronPoint} from '../../src/domaio.ts'
+import {fromFrame,fishApron,marketHalls,workshops,yards} from '../../src/berbes.ts'
 import {onQuay} from '../../src/waterfront.ts'
 import {pierPoint} from '../../src/nosa.ts'
 import {causewayPoint} from '../../src/rodas.ts'
 import {fleet} from '../../src/fleet.ts'
-import {contact,starts,nearbyObstacles} from '../../src/navigation.ts'
-import {toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,atlantic,beyondRodas,homeward,beyondFaro,crossing,departure,passage as gates,breeze,createGuide} from '../../src/guide.ts'
+import {coach} from '../../src/assistance.ts'
+import {contact,departureState,starts,nearbyObstacles} from '../../src/navigation.ts'
+import {
+  toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,atlantic,beyondRodas,homeward,beyondFaro,
+  crossing,departure,passage as gates,breeze,createGuide,continueAt,remainingTour,vigoBaiona,rodasBaiona
+} from '../../src/guide.ts'
 import {start,defaults,step as advance,knot} from '../../src/sim.ts'
 import {randeRafts} from '../../src/rafts.ts'
 import {buildPort,portObstacles} from '../../src/port.ts'
 import {buildRande} from '../../src/rande.ts'
+import {torallaWatch,westWatch,onSpan} from '../../src/toralla-site.ts'
+import {coruxoWatch} from '../../src/coruxo-site.ts'
+import {vaoWatch,vaoEdge} from '../../src/vao-site.ts'
+import {samilWatch,sandEdge} from '../../src/samil-site.ts'
+import {museumWatch,alongMuseum} from '../../src/alcabre-site.ts'
+import {bouzasPoint,terminal,carrier,bouzasWatch} from '../../src/bouzas-site.ts'
+import {fairleads} from '../../src/bouzas.ts'
+import {crossing as footbridge,islesWatch} from '../../src/simon-site.ts'
+import {footprints,departureProblem} from '../../src/chart-travel.ts'
 
 const data=await readFile(new URL('../../src/vigo.b64',import.meta.url),'utf8')
 const sectors=await readFile(new URL('../../src/harbours.b64',import.meta.url),'utf8')
 const islands=await readFile(new URL('../../src/cies.b64',import.meta.url),'utf8')
-const {height,base,patches}=await coastField(data,sectors+'\n'+islands)
+const toralla=await readFile(new URL('../../src/toralla.b64',import.meta.url),'utf8')
+const alcabre=await readFile(new URL('../../src/alcabre.b64',import.meta.url),'utf8')
+const {height,base,patches}=await coastField(data,sectors+'\n'+islands+'\n'+alcabre+'\n'+toralla)
 const {width:w,rows:h,x0,z0,land,step}=base
 const count=w*h
 const col=x=>(x-x0)/step, row=z=>(z-z0)/step
 const nearest=({x,z})=>Math.round(col(x))+w*Math.round(row(z))
 
 const scene=new T.Scene()
-// The only browser dependency of buildPort is its procedural window atlas.
-globalThis.document={createElement(tag){
-  assert.equal(tag,'canvas')
-  return {getContext(){return {fillRect(){}}}}
-}}
-let harbour
-try{harbour=buildPort(scene,height)}finally{delete globalThis.document}
+const harbour=buildPort(scene,height)
+assert.equal(scene.getObjectByName('Samil · wall'),undefined)
+// Keep the original Vigo to Cíes LOD counts independent of the new
+// southern districts. Test their hulls, tides and culling separately.
+const southern=m=>m.boundingSphere?.center.z>9000
 const visiblePort=()=>{
   let n=0
-  scene.traverseVisible(mesh=>{if(mesh.isInstancedMesh)n+=mesh.count})
+  scene.traverseVisible(mesh=>{if(mesh.isInstancedMesh&&!southern(mesh))n+=mesh.count})
   return n
+}
+// Toralla. Only the tower is needed at long range, but masts must
+// meet the entire span before the forest and the road have been loaded.
+{
+  assert.equal(scene.getObjectByName('Toralla · wall'),undefined)
+  for(const id of Object.keys(fleet)){
+    const s=start(id)
+    for(const watch of [torallaWatch,westWatch]){
+      assert.equal(departureProblem(watch,id,height,1.2,portObstacles),'')
+    }
+    // The low mainland ramp crosses several empty cells in the 25 m DTM.
+    // Preserve the contact there as well, even before the LOD is requested.
+    for(let v=-227;v<270;v+=.5){
+      const centre=onSpan(0,v)
+      assert.equal(contact({...s,...centre,heading:30},()=>0,portObstacles),'Colisión')
+    }
+    for(let v=-130;v<130;v++){
+      const centre=onSpan(0,v)
+      assert.equal(contact({...s,...centre,heading:30},height,portObstacles),'Colisión')
+      if(v%5)continue
+      assert.match(departureProblem(centre,id,height,0,portObstacles),/Toralla/)
+      for(const u of [-34,-12,12,34]){
+        const lateral=onSpan(u,v)
+        if(height(lateral.x,lateral.z)===0){
+          assert.notEqual(contact({...s,...lateral,heading:30},height,portObstacles),'Colisión')
+        }
+      }
+    }
+  }
 }
 const all=visiblePort()
 const positions=structuredClone(portObstacles)
@@ -87,7 +130,19 @@ harbour.update(-16200,3840,true)
 assert.ok(visiblePort()>distant)
 // The new Cíes breakwater has its own rock batch, beyond even the
 // binocular detail range from Vigo. Check both directions independently.
-const balconies=elevations.filter(m=>m.name==='Puerto · balcony')
+const baiona=elevations.filter(southern)
+const slips=baiona.filter(m=>m.name==='Puerto · hull')
+assert.ok(slips.reduce((n,m)=>n+m.count,0)>=24,'Faltan barcos en Baiona')
+assert.ok(slips.every(m=>moving.includes(m)))
+const pinta=scene.getObjectByName('La Pinta · Baiona')
+assert.ok(pinta&&!pinta.visible)
+const balconies=elevations.filter(m=>!southern(m)&&m.name==='Puerto · balcony')
+const fittings=elevations.filter(m=>!southern(m)&&m.name==='Puerto · fitting')
+const quayGear=fittings.filter(m=>!moving.includes(m))
+assert.ok(fittings.length>1&&fittings.every(m=>!m.visible))
+assert.ok(quayGear.length&&quayGear.every(m=>m.boundingSphere.center.x>1400&&m.position.y===0))
+assert.ok(fittings.filter(m=>moving.includes(m)).length>1)
+const hiddenGear=()=>fittings.reduce((n,m)=>n+(m.visible?0:m.count),0)
 assert.ok(balconies.length>0&&balconies.every(m=>!m.visible))
 const lagoonRocks=[],armour=[]
 scene.traverse(node=>{
@@ -97,23 +152,237 @@ scene.traverse(node=>{
 assert.ok(lagoonRocks.length>0)
 harbour.update(150,-60,true)
 assert.ok(lagoonRocks.every(mesh=>!mesh.visible))
-assert.ok(balconies.every(m=>m.visible))
+const detailsCangas=balconies.filter(m=>m.boundingSphere.center.x< -3800)
+const detailsVigo=balconies.filter(m=>m.boundingSphere.center.x>=-3800)
+const ramps=scene.getObjectByName('Cangas · pasarelas articuladas')
+assert.ok(detailsVigo.length&&detailsVigo.every(m=>m.visible))
+assert.ok(detailsCangas.length&&detailsCangas.every(m=>!m.visible))
+assert.ok(ramps&&!ramps.visible)
 assert.ok(armour.length>0&&armour.every(mesh=>!mesh.visible))
-assert.equal(visiblePort()+[...lagoonRocks,...armour].reduce((n,mesh)=>n+mesh.count,0),all)
+assert.ok(fittings.some(m=>m.visible)&&fittings.every(m=>!m.visible||m.boundingSphere.center.x>0))
+const museum=elevations.filter(m=>m.name.startsWith('Alcabre · '))
+const railings=museum.filter(m=>m.name==='Alcabre · rubble'||m.name==='Alcabre · balcony')
+assert.ok(railings.length>=2&&railings.every(m=>!m.visible))
+assert.ok(museum.length>railings.length&&museum.every(m=>m.visible||railings.includes(m)))
+assert.equal(visiblePort()+hiddenGear()+[...railings,...lagoonRocks,...armour,...detailsCangas,ramps].reduce((n,mesh)=>n+mesh.count,0),all)
 harbour.update(-4380,-1730,false,1.2)
 assert.ok(armour.every(m=>m.visible&&m.position.y===0))
+assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
+assert.ok(detailsVigo.every(m=>!m.visible))
+harbour.update(-4490,-1905,false,1.2)
+assert.ok(fittings.some(m=>m.visible)&&fittings.every(m=>!m.visible||m.boundingSphere.center.x< -4000&&m.position.y===1.2))
 harbour.update(-14972,2072,false)
 assert.ok(lagoonRocks.every(mesh=>mesh.visible))
-// From the west the sub-pixel rails alone drop out of the urban
-// batches. Every wall, roof, vessel, rock and quay remains in view.
+// Magnification reaches the closest workshop shutters (3.1 km to
+// the bounding sphere), but not the fish market or city balconies.
+const yardsOnly=detailsVigo.filter(m=>m.boundingSphere.center.x< -1200)
+const city=detailsVigo.filter(m=>!yardsOnly.includes(m))
+assert.ok(yardsOnly.length>0&&city.length>0)
+harbour.update(-4600,0,false)
+assert.ok(detailsVigo.every(m=>!m.visible))
 harbour.update(-4600,0,true)
-assert.ok(balconies.every(m=>!m.visible))
-assert.equal(visiblePort()+balconies.reduce((n,m)=>n+m.count,0),all)
+assert.ok(yardsOnly.every(m=>m.visible)&&city.every(m=>!m.visible))
+assert.ok(ramps.visible&&detailsCangas.every(m=>m.visible))
+assert.ok(fittings.every(m=>!m.visible))
+assert.ok(museum.every(m=>m.visible))
+// From here the binoculars reach the silhouette of Toralla. Count
+// only the expected new groups on top of the original Vigo frame.
+const profile=['tree','wall','house','hip','box'].map(k=>scene.getObjectByName('Toralla · '+k))
+assert.ok(profile.every(m=>m?.visible))
+assert.equal(visiblePort()+hiddenGear()+city.reduce((n,m)=>n+m.count,0),all+profile.reduce((n,m)=>n+m.count,0))
 harbour.update(150,-60,false)
 assert.ok(balconies.some(m=>m.visible)&&balconies.some(m=>!m.visible))
 assert.deepEqual(portObstacles,positions)
 console.log('Puerto desde el Atlántico',distant,'instancias de',all)
+harbour.update(-9524,13634,false,1.2)
+assert.ok(pinta.visible&&pinta.position.y===1.2)
+assert.ok(slips.every(m=>m.visible&&m.position.y===1.2))
+assert.equal(contact({...start(),x:pinta.position.x,z:pinta.position.z},height,portObstacles),'Colisión')
+for(const block of slips)for(let i=0;i<block.count;i++){
+  const m=new T.Matrix4()
+  block.getMatrixAt(i,m)
+  const {x,z}=new T.Vector3().setFromMatrixPosition(m)
+  assert.equal(height(x,z),0,'Velero de Baiona en tierra')
+  assert.equal(contact({...start(),x,z},height,portObstacles),'Colisión')
+}
+harbour.update(150,-60,false)
+assert.ok(!pinta.visible&&slips.every(m=>!m.visible))
 const portCount=portObstacles.length
+
+// Bouzas. No terrain wedge under the berth and no invisible line before
+// reaching the car carrier. The chart and the narrow phase share outlines.
+{
+  const nearby=portObstacles.filter(o=>Math.hypot(o.x-terminal.x,o.z-terminal.z)<460)
+  const shapes=[...footprints(nearby)]
+  const pads=shapes.filter(o=>o.radius<2)
+  assert.equal(pads.length,47)
+  assert.equal(shapes.length,49)
+  const heading=270-terminal.angle*180/Math.PI
+  for(const id of Object.keys(fleet)){
+    const s={...start(id),heading}
+    assert.equal(departureProblem(bouzasWatch,id,height,1.2,portObstacles),'')
+    assert.ok(departureProblem(carrier,id,height,0,nearby))
+    for(let u=-457;u<=457;u++){
+      assert.equal(contact({...s,...bouzasPoint(u,-41)},height,nearby),'')
+    }
+    for(let u=-137;u<=-53;u++){
+      assert.equal(contact({...s,...bouzasPoint(u,-36)},height,nearby),'')
+      assert.equal(contact({...s,...bouzasPoint(u,-33)},height,nearby),'Colisión')
+    }
+  }
+  for(const pad of pads){
+    const touch={...start('ilca'),x:pad.x,z:pad.z,heading}
+    assert.equal(contact(touch,height,nearby),'Colisión')
+  }
+  const lines=scene.getObjectByName('Bouzas · largos y esprines')
+  const vessel=scene.getObjectByName('Bouzas · carrier')
+  const cable=lines.geometry.attributes.position
+  const count=cable.count/fairleads.length
+  for(const level of [0,.44,1.2,0]){
+    harbour.update(bouzasWatch.x,bouzasWatch.z,true,level)
+    assert.ok(lines.visible&&vessel.visible&&vessel.position.y===level)
+    for(let j=0;j<fairleads.length;j++){
+      assert.ok(Math.abs(cable.getY(j*count)-9.5-level)<1e-5)
+      assert.ok(Math.abs(cable.getY((j+1)*count-6)-terminal.top-.6)<1e-5)
+    }
+  }
+  harbour.update(150,-60,false)
+  assert.ok(!lines.visible)
+  assert.deepEqual(positions,portObstacles)
+  console.log('Bouzas · 47 defensas, costado del portacoches y cinco amarras a tres niveles')
+}
+
+// Check the two footprints before loading any decorative island batches.
+{
+  const islands=portObstacles.filter(p=>Math.hypot(p.x-footbridge.x,p.z-footbridge.z)<250)
+  const sites=Array.from(footprints(islands))
+  assert.equal(sites.length,2)
+  assert.ok(sites.every(p=>p.polygon))
+  for(const id of Object.keys(fleet)){
+    assert.equal(departureProblem(islesWatch,id,height,1.2,portObstacles),'')
+    for(const p of sites){
+      assert.equal(contact({...start(id),x:p.x,z:p.z},height,portObstacles),'Colisión')
+      for(const level of [0,1.2])assert.ok(departureProblem(p,id,height,level,portObstacles))
+    }
+  }
+  const arcade=()=>scene.getObjectByName('Puerto · arcade')
+  assert.ok(!arcade())
+  harbour.update(islesWatch.x,islesWatch.z,false,1.2)
+  const original=arcade()
+  assert.ok(original?.visible&&original.count===1)
+  const batches=original.parent.children.length
+  harbour.update(150,-60,true)
+  assert.ok(!original.visible)
+  harbour.update(islesWatch.x,islesWatch.z,true)
+  assert.ok(arcade()===original&&original.visible)
+  assert.equal(original.parent.children.length,batches)
+  assert.equal(portObstacles.length,portCount)
+  harbour.update(150,-60,false)
+}
+// Alcabre. The east face is solid even at high water. The other side
+// is a sloping breakwater. Probe both with the longitudinal axis parallel.
+{
+  harbour.update(museumWatch.x,museumWatch.z,false)
+  assert.ok(museum.every(m=>m.visible))
+  const contacts=new Set(portObstacles.filter(o=>Math.hypot(o.x+3374,o.z-2088)<110).map(o=>o.hull))
+  assert.equal(contacts.size,2)
+  for(const id of Object.keys(fleet)){
+    assert.equal(departureProblem(museumWatch,id,height,1.2,portObstacles),'')
+    const hit=(u,v)=>contact({...start(id),...alongMuseum(u,v),heading:45},height,portObstacles)
+    for(let u=32;u<=115;u+=.5){
+      assert.equal(hit(u,17),'Colisión')
+      assert.equal(hit(u,24),'')
+      assert.equal(hit(u,-8),'Encallado')
+    }
+    for(let u=130;u<=146;u+=.5){
+      assert.equal(hit(u,23.5),'Colisión')
+      assert.equal(hit(u,31),'')
+    }
+  }
+  harbour.update(150,-60,false)
+  assert.equal(portObstacles.length,portCount)
+  console.log('Alcabre · contacto de muro, escollera y ensanche del faro')
+}
+{
+  harbour.update(torallaWatch.x,torallaWatch.z,false)
+  const district=[]
+  scene.traverse(m=>{if(m.name.startsWith('Toralla · ')||m.name.startsWith('Torre de Toralla · '))district.push(m)})
+  assert.ok(district.length<=13&&district.length>=8)
+  assert.ok(district.every(m=>m.visible&&m.isInstancedMesh))
+  const triangles=district.reduce((n,m)=>n+m.count*(m.geometry.index??m.geometry.attributes.position).count/3,0)
+  assert.ok(triangles<32000)
+  harbour.update(samilWatch.x,samilWatch.z,false)
+  for(const kind of ['tree','wall','house','hip','box']){
+    assert.ok(scene.getObjectByName('Toralla · '+kind)?.visible,'Perfil ausente desde Samil · '+kind)
+  }
+  assert.equal(scene.getObjectByName('Toralla · balcony').visible,false)
+  harbour.update(150,-60,false)
+  assert.ok(district.every(m=>m.visible===m.name.startsWith('Torre de Toralla · ')))
+  harbour.update(westWatch.x,westWatch.z,true,1.2)
+  assert.ok(district.every(m=>m.visible&&m.position.y===0))
+  assert.equal(portObstacles.length,portCount)
+  harbour.update(150,-60,false)
+  console.log('Toralla ·',district.length,'lotes y',triangles,'triángulos con la torre')
+}
+// Samil. A visit can also be triggered by approaching from Alcabre.
+// Its boardwalk stays on shore, without adding hidden contacts at sea.
+{
+  harbour.update(samilWatch.x,samilWatch.z,false,1.2)
+  const district=[]
+  scene.traverse(m=>{if(m.name.startsWith('Samil · '))district.push(m)})
+  assert.ok(district.length>=6&&district.length<=12)
+  assert.ok(district.every(m=>m.isInstancedMesh&&m.visible&&m.position.y===0))
+  const triangles=district.reduce((n,m)=>n+m.count*(m.geometry.index??m.geometry.attributes.position).count/3,0)
+  assert.ok(triangles<35000)
+  for(const id of Object.keys(fleet)){
+    assert.equal(departureProblem(samilWatch,id,height,1.2,portObstacles),'')
+    const s=start(id)
+    for(let z=3216;z<=4336;z+=8){
+      const x=sandEdge(z)
+      assert.equal(contact({...s,x:x-60,z,heading:90},height,portObstacles),'')
+      assert.equal(contact({...s,x:x+2,z,heading:90},height,portObstacles),'Encallado')
+    }
+  }
+  harbour.update(150,-60,true)
+  assert.ok(district.every(m=>!m.visible))
+  harbour.update(samilWatch.x,samilWatch.z,true)
+  assert.ok(district.every(m=>m.visible))
+  let count=0
+  scene.traverse(m=>{if(m.name.startsWith('Samil · '))count++})
+  assert.equal(count,district.length)
+  assert.equal(portObstacles.length,portCount)
+  harbour.update(150,-60,false)
+  console.log('Samil ·',count,'lotes y',triangles,'triángulos en tierra')
+}
+{
+  harbour.update(vaoWatch.x,vaoWatch.z,true,1.2)
+  const local=[]
+  scene.traverse(m=>{if(m.name.startsWith('O Vao · '))local.push(m)})
+  assert.ok(local.length>=7&&local.length<=10)
+  assert.ok(local.every(m=>m.visible&&m.isInstancedMesh&&m.position.y===0))
+  const grass=scene.getObjectByName('O Vao · grass')
+  assert.ok(grass.count>200)
+  const triangles=local.reduce((n,m)=>n+m.count*(m.geometry.index??m.geometry.attributes.position).count/3,0)
+  assert.ok(triangles<36000)
+  for(const id of Object.keys(fleet)){
+    assert.equal(departureProblem(vaoWatch,id,height,1.2,portObstacles),'')
+    const s=start(id)
+    for(let x=-5536;x<=-5120;x+=4){
+      const z=vaoEdge(x)
+      assert.equal(contact({...s,x,z:z-75,heading:180},height,portObstacles),'')
+      assert.equal(contact({...s,x,z:z+2,heading:180},height,portObstacles),'Encallado')
+    }
+  }
+  harbour.update(vaoWatch.x,vaoWatch.z,false)
+  assert.ok(!grass.visible)
+  harbour.update(150,-60,true)
+  assert.ok(local.every(m=>!m.visible))
+  harbour.update(vaoWatch.x,vaoWatch.z,true)
+  assert.ok(local.every(m=>m.visible))
+  assert.equal(portObstacles.length,portCount)
+  harbour.update(150,-60,false)
+  console.log('O Vao ·',local.length,'lotes y',triangles,'triángulos con vegetación de duna')
+}
 for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
   assert.ok(portObstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<=o.radius+1.35),'Hueco en la defensa del Lago')
@@ -149,6 +418,35 @@ sampleLine([promenade.start,promenade.end],assertProtected)
 sampleLine(innerArm,assertProtected)
 sampleLine([outerArm,{x:outerArm.endX,z:outerArm.endZ}],assertProtected)
 sampleLine([onQuay(278,0),onQuay(278,56)],assertProtected)
+// O Berbés and the shipyards. Sample each industrial footprint and
+// the face of the quay with the narrowest player hull. Keep the
+// channel where the old misplaced platform used to sit navigable.
+const localPort=nearbyObstacles(portObstacles,portObstacles.length)
+let roofsChecked=0,edgeChecks=0,laneChecks=0
+for(const plot of [...marketHalls,...workshops]){
+  for(let u=-plot.w/2;u<=plot.w/2;u+=.5)for(let v=-plot.d/2;v<=plot.d/2;v+=.5){
+    const p=fromFrame(plot,u,v)
+    assert.ok(height(p.x,p.z)>0,'Nave sobre el agua en '+[p.x,p.z])
+    roofsChecked++
+  }
+}
+for(let u=-368;u<=368;u+=.5){
+  const p=fromFrame(fishApron,u,-57.5)
+  assert.equal(height(p.x,p.z),0,'El terreno oculta la pared en '+u)
+  assert.ok(localPort(p).some(o=>Math.hypot(p.x-o.x,p.z-o.z)<=o.radius+fleet.ilca.radius),'Hueco en la lonja '+u)
+  edgeChecks++
+}
+for(const sign of [-1,1])for(let v=-57.5;v<=57.5;v+=.5){
+  const p=fromFrame(fishApron,368*sign,v)
+  assert.ok(height(p.x,p.z)>0||localPort(p).some(o=>Math.hypot(p.x-o.x,p.z-o.z)<=o.radius+fleet.ilca.radius))
+}
+for(const [frame,span,v] of [[{x:-1510,z:922,angle:.39},246,37],[fishApron,368,-90],[yards,240,-61]]){
+  sampleLine([fromFrame(frame,-span,v),fromFrame(frame,span,v)],p=>{
+    assert.equal(contact({...p,boat:'oceanis'},height,localPort(p)),'','Canal cerrado en '+[p.x,p.z])
+    laneChecks++
+  })
+}
+console.log('O Berbés ·',roofsChecked,'puntos en tierra,',edgeChecks,'en el cantil y',laneChecks,'en las vías de agua')
 const access=[{x:274,z:124},{x:342,z:151},{x:388,z:155},{x:420,z:170},{x:430,z:216}]
 for(const path of [access,access.slice().reverse()]){
   sampleLine(path,p=>{
@@ -281,11 +579,36 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   assert.equal(dynamic.length,18,'Dos ferris, dos patrulleras y dos veleros')
   move(0,true,1,true)
   for(const site of starts)for(const id of Object.keys(fleet)){
-    assert.equal(contact({...start(id),...site},height,all),'',id+' · '+site.name)
+    assert.equal(contact(departureState(id,site),height,all),'',id+' · '+site.name)
   }
+  // A clear spawn alone missed the collision 29 s after casting off at Vigo.
+  // Exercise the live hull, wind, leeway and both ferries, without steering.
+  const scan=nearbyObstacles(all,portObstacles.length)
+  const launches=[starts[0],starts[11],starts[12],islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch,coruxoWatch]
+  for(const site of launches)for(const id of Object.keys(fleet))for(const auto of [false,true]){
+    const s=departureState(id,site),input=defaults()
+    const label=site.name+' · '+id+' · '+(auto?'Paseo':'manual')
+    move(0,true,1,true)
+    for(let tick=0;tick<120*60;tick++){
+      if(auto)input.sheet=coach(s,input).sheet
+      advance(s,input,1/60)
+      move(s.time,false,1,true)
+      const reason=contact(s,height,scan(s))
+      if(reason)assert.fail(label+' · '+reason+' a los '+s.time+' s')
+    }
+    assert.ok(Math.hypot(s.x-site.x,s.z-site.z)>140,'Sin arrancada en '+label)
+    if(site===starts[11])assert.ok(s.x>410&&s.z<68,'Fuera de la bocana en '+label)
+  }
+  move(0,true,1,true)
+  console.log('Con tráfico ·',launches.length*Object.keys(fleet).length*2,'salidas sin timón durante 120 s')
+  const calls=[{x:132,z:65},{x:-4447,z:-1817}]
+  const closest=calls.map(()=>Infinity)
   const last=dynamic.map(({x,z})=>({x,z}))
   for(let t=0;t<=2400;t+=2){
     move(t,false)
+    const cat=dynamic.at(-2)
+    for(const [j,call] of calls.entries())
+      closest[j]=Math.min(closest[j],Math.hypot(cat.x-call.x,cat.z-call.z))
     for(let i=1;i<dynamic.length;i+=3){
       const p=dynamic[i]
       assert.equal(height(p.x,p.z),0,'Tráfico fuera del agua '+[t,i,p.x,p.z])
@@ -299,6 +622,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
       }
     }
   }
+  assert.ok(closest.every(d=>d<5),'El ferri debe visitar ambos extremos del circuito interior')
   move(71,false)
   const contacts=structuredClone(dynamic)
   move(71,true)
@@ -329,7 +653,7 @@ console.log('Discos móviles excluidos solo de la red estática',withTraffic.len
   move(-1)
   assert.ok(trails.every(o=>!o.visible))
   assert.ok(dynamic.every(o=>o.x===1e6))
-  console.log('Tráfico libre · 6 embarcaciones, 39 salidas y modo escuela sin tráfico')
+  console.log('Tráfico libre · 6 embarcaciones,',Object.keys(fleet).length*starts.length,'salidas y modo escuela sin tráfico')
 }
 
 // Keep a one-cell water ring around every accepted node. For a cardinal
@@ -402,7 +726,9 @@ for(const [k,sign] of [[east,-1],[west,1]]){
   assert.ok(local.z*sign>0 && local.length()<=limit,'Cruce del vano fuera de tolerancia')
 }
 const route=[anchor('San Simón'),{name:'Vano este',k:east},{name:'Vano oeste',k:west},
-  anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas')]
+  anchor('Puente de Rande'),anchor('Vigo · Náutico'),anchor('Cangas'),anchor('Cíes · Rodas'),
+  anchor('Monteferro'),anchor('Baiona · Monterreal'),anchor('Baiona · La Pinta'),anchor('Vigo · Náutico'),
+  anchor(bouzasWatch.name),anchor(museumWatch.name),anchor(samilWatch.name),anchor(coruxoWatch.name),anchor(vaoWatch.name),anchor(torallaWatch.name),anchor(westWatch.name),anchor('Monteferro')]
 for(const {k,name} of route)assert.ok(clear[k],'Punto de paso bloqueado '+name)
 for(let i=1;i<route.length;i++){
   const a=route[i-1],b=route[i],steps=passage(a.k,b.k)
@@ -417,7 +743,7 @@ console.log('Conectividad teórica del juego. Sin validar maniobras, tráfico, g
 // every leg outside the no-go zone, with the game's original heading and speed.
 const pilot=createGuide()
 for(const id of Object.keys(fleet))for(const site of starts){
-  assert.equal(contact({...start(id),...site},height,portObstacles),'',id+' · '+site.name)
+  assert.equal(contact(departureState(id,site),height,portObstacles),'',id+' · '+site.name)
 }
 console.log('Salidas de flota verificadas',Object.keys(fleet).length*starts.length)
 const boat={...start(),x:departure.x,z:departure.z}
@@ -511,6 +837,43 @@ function roundTrip(s,originName){
 }
 roundTrip({...start(),x:inlet.start.x,z:inlet.start.z},false)
 
+// Use the same pilot, terrain, fixed obstacles and moving ferry as in Paseo.
+// The UI uses the J/80. Also exercise these tracks with the entire fleet.
+// A stop advances the waypoint index, never the boat, wind or ferry clock.
+function baionaCircuit(tour,s,origin='directo'){
+  const before={...s},pilot=continueAt(s,tour)
+  const c={...defaults(),...tour.wind},nearby=nearbyObstacles(withTraffic,portObstacles.length)
+  const label=tour.start.name+' ⇄ Baiona · '+s.boat+' · '+origin
+  assert.deepEqual(s,before)
+  const distance=remainingTour(tour.start,tour.legs)
+  let n=0,total=0,stops=0
+  while(!pilot.done){
+    const {x,z}=s
+    pilot.steer(s,c)
+    advance(s,c,1/60)
+    ferry(s.time,false,s.chop,undefined,c)
+    const issue=contact(s,height,nearby(s))
+    if(issue||++n>1200000)assert.fail(label+' · '+(issue||'Demora')+' hacia '+pilot.target.name+' en '+[s.x,s.z,s.time])
+    total+=Math.hypot(s.x-x,s.z-z)
+    const reached=pilot.check(s)
+    if(reached?.stop){
+      stops++
+      assert.equal(reached.name,'Baiona · Monterreal')
+      assert.ok(!pilot.done&&s.speed>0)
+      assert.ok(remainingTour(s,tour.legs,pilot.leg)>10000)
+    }
+  }
+  assert.equal(stops,1)
+  assert.ok(Math.abs(total-distance)<200,label+' · recorrido fuera de tolerancia')
+  assert.ok(Math.abs(s.time-before.time-n/60)<.00001)
+  assert.equal(remainingTour(s,tour.legs,pilot.leg),0)
+  assert.equal(continueAt(s,tour).tour,tour)
+  console.log(label,n,'pasos ·',(total/1852).toFixed(3),'mn sin contacto')
+}
+for(const tour of [vigoBaiona,rodasBaiona])for(const id of Object.keys(fleet))
+  baionaCircuit(tour,departureState(id,tour.start))
+baionaCircuit(rodasBaiona,{...boat},'tras San Simón')
+
 // From the club to the Cangas seawall and back. Do not reset heading,
 // speed, ferry time or position at the intermediate stop.
 {
@@ -538,6 +901,7 @@ roundTrip({...start(),x:inlet.start.x,z:inlet.start.z},false)
   assert.equal(stops,1)
   assert.ok(total/1852>5&&total/1852<6)
   console.log('Cangas ida y vuelta ·',n,'pasos',total/1852,'M · distancia mínima al centro de un disco del ferri',closest)
+  baionaCircuit(vigoBaiona,{...s},'tras Cangas')
   roundTrip(s,'tras Cangas')
 }
 
@@ -563,7 +927,7 @@ function eastbound(s,label,direct=false){
   console.log('Rodas a Vigo',label,n,'pasos',(total/1852).toFixed(3),'M')
   return s
 }
-eastbound({...start(),x:toVigo.start.x,z:toVigo.start.z},'directo',true)
+baionaCircuit(vigoBaiona,eastbound({...start(),x:toVigo.start.x,z:toVigo.start.z},'directo',true),'tras Rodas')
 roundTrip(eastbound({...boat},'desde San Simón'),'tras Rodas')
 
 // Both ways to start the Freu extension run the same 60 Hz controls.
@@ -597,4 +961,6 @@ for(const connected of [true,false]){
   eastbound({...s},connected?'tras el circuito completo':'tras el Freu')
   console.log('Freu ida y vuelta · M acumuladas',(west+east+(connected?travelled:0))/1852)
 }
-throughFreu({...start(),x:homeward.start.x,z:homeward.start.z},homeward,null,'salida directa del faro')
+const fromFaro=departureState('j80',homeward.start)
+throughFreu(fromFaro,homeward,null,'salida directa del faro')
+baionaCircuit(rodasBaiona,fromFaro,'tras el faro')

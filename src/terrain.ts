@@ -1,4 +1,11 @@
 /// <reference types="vite/client" />
+import {groundContact} from './ground-shade.ts'
+import toralla from './toralla.b64?raw'
+import {torallaSand} from './toralla-site.ts'
+import {vaoSand,vaoDune} from './vao-site.ts'
+import {samilSand} from './samil-site.ts'
+import {alcabreSand,breakwater} from './alcabre-site.ts'
+import {monterrealSand} from './monterreal.ts'
 import * as T from 'three/webgpu'
 import {reliefShade} from './relief'
 import {beachWeights} from './sand-profile'
@@ -11,6 +18,7 @@ import {noise} from './noise'
 import {market} from './cangas'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
+import alcabre from './alcabre.b64?raw'
 import harbours from './harbours.b64?raw'
 import {coastField,type Grid} from './height-field'
 
@@ -50,9 +58,12 @@ function slopeLight(base:Grid){
   return mix(1,shade,smoothstep(520,1380,positionView.length()))
 }
 
+const anchoredLight=(gain:ReturnType<typeof slopeLight>,contact:ReturnType<typeof groundContact>)=>gain.mul(contact)
+type LightGain=ReturnType<typeof slopeLight>|ReturnType<typeof anchoredLight>
+
 // The replacement grid keeps the exact same atlas UVs as the parent.
 // Most of the harbour is open water, so only index triangles with land.
-function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:ReturnType<typeof slopeLight>){
+function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:LightGain){
   const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
   const triangles:number[]=[]
   function face(a:number,b:number,c:number){
@@ -212,7 +223,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     surface.vertexColors=true
   }
   if(!lake){
-    // Carry the selected tide into the three mainland patches. Feather the
+    // Carry the selected tide into the local patches. Feather the
     // wet sheen at LOD joins. The sand of Rodeira has its own moving wash.
     const edge=new Float32Array(p.surface.length)
     for(let j=0,k=0;j<p.rows;j++)for(let i=0;i<p.width;i++,k++){
@@ -228,16 +239,42 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
     surface.colorNode=materialColor.rgb.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
     surface.roughnessNode=wet.mul(.48).oneMinus()
+    const island=p.x0===-6528&&p.z0===4256
+    if(island||p.source==='vao'||p.source==='samil'||p.contains(breakwater.x,breakwater.z)){
+      const sandAt=island?torallaSand:p.source==='vao'?vaoSand:p.source==='samil'?samilSand:alcabreSand
+      // Colour this same patch on both sides of the waterline. The sand
+      // follows the selected datum even if the photo arrives afterwards.
+      const cover=new Float32Array(p.surface.length)
+      for(let k=0;k<cover.length;k++)cover[k]=edge[k]*sandAt(pos[3*k],pos[3*k+2],p.surface[k])
+      g.setAttribute('coveSand',new T.BufferAttribute(cover,1))
+      const sand=attribute('coveSand','float')
+      const fleck=texture(stoneMap(),vec2(u.div(3.95),v.div(5.8))).r.sub(.8)
+      const pale=mix(vec3(.74,.675,.525),vec3(.32,.303,.241),wet)
+      const beach=pale.mul(fleck.mul(.32).add(grit.mul(.41)).add(1))
+      if(p.source==='vao'){
+        const shoots=new Float32Array(cover.length)
+        for(let k=0;k<shoots.length;k++)shoots[k]=edge[k]*vaoDune(pos[3*k],pos[3*k+2],p.surface[k])
+        g.setAttribute('marram',new T.BufferAttribute(shoots,1))
+        const leaves=vec3(.226,.217,.092).mul(fleck.mul(.45).add(grit.mul(.78)).add(1))
+        const dune=mix(beach,leaves,attribute('marram','float'))
+        surface.colorNode=mix(surface.colorNode,dune.mul(gain),sand)
+      }else surface.colorNode=mix(surface.colorNode,beach.mul(gain),sand)
+      surface.roughnessNode=mix(surface.roughnessNode,wet.mul(-.51).add(.88),sand)
+    }
   }
   const mesh=new T.Mesh(g,surface)
-  mesh.name='MDT05 · '+p.x0+' '+p.z0+' · 8 m'
+  mesh.name=p.x0===-6528&&p.z0===4256?'Toralla · MDT25 a paso de 8 m':
+    p.source==='vao'?'O Vao · A Fontaíña · perfil de playa sobre relieve de 32 m':
+    p.source==='samil'?'Samil · perfil de playa sobre relieve de 32 m':
+    p.source==='san-simon'?'San Simón · interpolación de 32 m y canal recreado':
+    'MDT05 · '+p.x0+' '+p.z0+' · 8 m'
   return mesh
 }
 
 // A single surface feeds drawing, collision and the chart. Per-tile texture
 // detail is optional. Navigation remains available while a new WebP loads.
 export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
-const detail=new Set(['5-3','5-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
+const detail=new Set(['5-3','5-4','4-4','4-5','3-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
 export const atlasURL='./geodata/ria.webp'
 
 export function splashZone(rock:T.MeshStandardNodeMaterial){
@@ -250,7 +287,7 @@ export function splashZone(rock:T.MeshStandardNodeMaterial){
 }
 
 export async function loadTerrain(scene:T.Scene) {
-  const {base,patches,height}=await coastField(encoded,harbours+'\n'+archipelago)
+  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre+'\n'+toralla)
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')
@@ -261,9 +298,10 @@ export async function loadTerrain(scene:T.Scene) {
   atlas.anisotropy=4
   const photos:Photo[]=[{...bounds,image:atlas.image as HTMLImageElement}]
   const gain=slopeLight(base)
-  function ground(map:T.Texture){
+  let contact:ReturnType<typeof groundContact>|undefined
+  function ground(map:T.Texture,illumination:LightGain=gain){
     const m=new T.MeshStandardNodeMaterial({map,roughness:1})
-    m.colorNode=materialColor.rgb.mul(gain)
+    m.colorNode=materialColor.rgb.mul(illumination)
     return m
   }
   const material=ground(atlas)
@@ -277,9 +315,9 @@ export async function loadTerrain(scene:T.Scene) {
   function tile(col:number,row:number){
     const nx=Math.min(span,width-1-col),nz=Math.min(span,rows-1-row)
     const stride=nx+1
-    const patch=patches.find(p=>p.x0>x0+col*step&&p.east<x0+(col+nx)*step&&
+    const inserts=patches.filter(p=>p.x0>x0+col*step&&p.east<x0+(col+nx)*step&&
       p.z0>z0+row*step&&p.south<z0+(row+nz)*step)
-    let fine:ReturnType<typeof harbourSurface>|undefined
+    const fine:ReturnType<typeof harbourSurface>[]=[]
     let present=false
     for(let j=0;j<=nz&&!present;j++){
       for(let i=0;i<=nx;i++)if(land[(row+j)*width+col+i]){present=true;break}
@@ -303,7 +341,10 @@ export async function loadTerrain(scene:T.Scene) {
         if(pos[a*3+1]>0||pos[b*3+1]>0||pos[c*3+1]>0)list.push(a,b,c)
       }
       for(let j=0;j<nz;j+=d)for(let i=0;i<nx;i+=d){
-        if(d===1&&patch&&patch.contains(x0+(col+i+.5)*step,z0+(row+j+.5)*step))continue
+        if(d===1&&inserts.length){
+          const x=x0+(col+i+.5)*step,z=z0+(row+j+.5)*step
+          if(inserts.some(p=>p.contains(x,z)))continue
+        }
         const a=j*stride+i,b=a+d,c=a+d*stride,e=c+d
         if(d===1||(i>0&&j>0&&i+d<nx&&j+d<nz)){
           tri(a,c,b);tri(b,c,e)
@@ -324,7 +365,19 @@ export async function loadTerrain(scene:T.Scene) {
     g.setAttribute('normal',new T.BufferAttribute(normals,3))
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
     const name=col/span+'-'+row/span
-    let tileMaterial=material
+    let tileMaterial=material,light:LightGain=gain
+    if(name==='2-6'){
+      const pale=new Float32Array(count)
+      for(let k=0;k<count;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
+      g.setAttribute('monterrealBeach',new T.BufferAttribute(pale,1))
+      tileMaterial=ground(atlas)
+      const sand=attribute('monterrealBeach','float')
+      const grain=texture(stoneMap(),positionLocal.xz.mul(.19)).r.sub(.8)
+      const dry=smoothstep(.08,1.21,positionLocal.y.sub(datum).add(grain.mul(.32)))
+      const ivory=mix(vec3(.38,.36,.29),vec3(.76,.69,.56),dry).mul(grain.mul(.27).add(1))
+      tileMaterial.colorNode=mix(materialColor.rgb,ivory,sand).mul(gain)
+      tileMaterial.roughnessNode=sand.mul(dry.oneMinus()).mul(.56).oneMinus()
+    }
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
     // Preserve the narrow headlands on the horizon, even at 15 km.
     const isles=col<=span*2&&col>=span&&row>=span*3&&row<=span*5
@@ -336,6 +389,12 @@ export async function loadTerrain(scene:T.Scene) {
     function update(distance:number){
       const d=distance<4600?1:distance<9200||isles?2:4
       if(level!==d){
+        if(d===1&&light===gain&&(name==='4-4'||name==='4-5')){
+          contact??=groundContact(height)
+          light=anchoredLight(gain,contact)
+          tileMaterial=ground(tileMaterial.map??atlas,light)
+          for(const mesh of groups.values())mesh.material=tileMaterial
+        }
         let next=groups.get(d)
         if(!next){
           const geometry=new T.BufferGeometry()
@@ -347,27 +406,28 @@ export async function loadTerrain(scene:T.Scene) {
           groups.set(d,next)
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
-        if(d===1&&patch&&!fine){
-          fine=harbourSurface(patch,tileMaterial,datum,gain)
-          if(tileMaterial!==material)localUV(fine.geometry,x0+col*step,z0+row*step)
-          scene.add(fine)
+        if(d===1&&!fine.length)for(const patch of inserts){
+          const mesh=harbourSurface(patch,tileMaterial,datum,light)
+          if(tileMaterial.map!==atlas)localUV(mesh.geometry,x0+col*step,z0+row*step)
+          fine.push(mesh)
+          scene.add(mesh)
         }
-        if(fine)fine.visible=d===1
+        for(const mesh of fine)mesh.visible=d===1
         level=d
         levels.set(name,d*step)
       }
       if(requested||distance>4900||!detail.has(name))return
       requested=true
-      loader.load('./geodata/'+name+'.webp',map=>{
+      loader.load('./geodata/'+name+(name==='4-4'||name==='4-5'||name==='3-4'?'.jpg':'.webp'),map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
         // The three LODs share this UV attribute.
         localUV(g,x0+col*step,z0+row*step)
-        tileMaterial=ground(map)
+        tileMaterial=ground(map,light)
         for(const mesh of groups.values())mesh.material=tileMaterial
-        if(fine){
-          localUV(fine.geometry,x0+col*step,z0+row*step)
-          fine.material.map=map;fine.material.needsUpdate=true
+        for(const mesh of fine){
+          localUV(mesh.geometry,x0+col*step,z0+row*step)
+          mesh.material.map=map;mesh.material.needsUpdate=true
         }
         photos.push({x:x0+col*step,z:z0+row*step,width:4096,depth:4096,image:map.image as HTMLImageElement})
         loaded++
@@ -393,5 +453,5 @@ export async function loadTerrain(scene:T.Scene) {
     const patch=patches.find(p=>p.contains(eye.x,eye.z))
     if(patch)return ridgeScreen(patch,eye)
   }
-  return {height,updateTerrain,detailAt,ridge,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
+  return {height,peak,updateTerrain,detailAt,ridge,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
 }

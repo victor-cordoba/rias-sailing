@@ -14,36 +14,31 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
   font-display:swap;
 }
 #splash:not([hidden]){
-  position:fixed;inset:0;display:grid;place-content:center;justify-items:center;z-index:30;
-  color:#f6e5b9;text-align:center;overflow:hidden;isolation:isolate;
-  background:repeating-radial-gradient(circle at center,transparent 0 58px,#acceae10 59px,transparent 60px),
-    radial-gradient(ellipse at 50% 38%,#1b4946,#0c2c2d 72%);
+  --separation:clamp(12px,2.7vh,28px);
+  position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;
+  text-align:center;overflow:auto;background:var(--navy);color:var(--paper);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
 }
-#splash::before,#splash::after{
-  content:'';position:absolute;inset:clamp(8px,2.2vmin,26px);pointer-events:none;z-index:-1;
-  border:1px solid #efdaaa59;
-}
-#splash::after{margin:5px;border-style:dashed;border-color:#efdaaa35}
-#splash img:first-child{width:clamp(96px,25vmin,192px);height:auto}
-#splash h1{margin:12px 0 0;font:800 clamp(42px,8vw,98px)/.94 Barlow,Impact,sans-serif;
-  letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 .045em #081c1d}
-#splash h1 span{color:#efbc60}
-#splash p{font-size:clamp(12px,1.65vw,18px);margin:12px 0 0;letter-spacing:.15em;text-transform:uppercase;font-weight:600}
-#splash .signal{margin-top:clamp(14px,3vh,32px);width:clamp(170px,41vmin,254px);height:auto}
-#splash #status{position:static;margin-top:clamp(12px,3vh,36px);width:min(80vw,390px);
-  font:500 15px/1.45 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-ligatures:none}
+#splash .emblem{width:clamp(90px,min(35vw,22vh),194px);height:auto;align-self:center}
+#splash h1{margin:var(--separation) 0 0;width:min(88vw,51vh,461px);line-height:1}
+#splash h1 img{display:block;width:100%;height:auto}
+#splash p{font-size:clamp(13px,3.6vw,20px);line-height:1.32;margin:12px 0 0;letter-spacing:.055em;font-weight:520}
+#splash .signal{margin-top:calc(var(--separation)*1.35);width:clamp(122px,32vmin,181px);height:auto}
+#splash #status{position:static;margin-top:calc(var(--separation)*1.25);width:min(79vw,390px);color:#b8d9d8;
+  font:500 15px/1.5 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-ligatures:none}
 #status span{display:block;width:19ch;margin:auto;white-space:nowrap;overflow:hidden;box-sizing:content-box;
-  border-right:2px solid currentColor;animation:type-in 1.25s steps(19,end),telegraph .72s step-end infinite}
+  border-right:2px solid var(--amber);animation:type-in 1.25s steps(19,end),telegraph .72s step-end infinite}
 @keyframes type-in{from{width:0}to{width:19ch}}
 @keyframes telegraph{50%{border-color:transparent}}
-@media(max-width:660px) and (min-height:481px){#splash h1 span{display:block}#splash h1{font-size:clamp(50px,15vw,76px)}}
-@media(max-height:480px){
-  #splash img:first-child{width:23vh}
-  #splash h1{font-size:min(8vw,12vh);margin-top:5px}
-  #splash p{margin-top:6px;font-size:11px}
-  #splash .signal{width:150px;margin-top:10px}
-  #splash #status{margin-top:8px;font-size:13px}
+@media(max-height:480px) and (orientation:landscape){
+  #splash:not([hidden]){--separation:14px;grid-template-columns:auto auto;column-gap:14px}
+  #splash .emblem{grid-row:1/5;width:min(25vw,32vh,141px)}
+  #splash h1{width:min(54vw,90vh,369px);margin:0}
+  #splash p{margin-top:6px;font-size:clamp(12px,2.8vw,17px)}
+  #splash .signal{margin-top:12px;width:123px}
+  #splash #status{width:min(54vw,90vh,369px);font-size:13px}
 }
+@media(max-height:340px){#splash:not([hidden]){align-content:safe center}}
 @media(prefers-reduced-motion:reduce){#status span{animation:none;border-color:transparent}}
 body header{display:flex;align-items:center;height:44px;justify-content:flex-start;gap:5px}
 #skipper,body #actions button,body #settings summary{
@@ -81,10 +76,32 @@ header #settings,header #settings[open]{
   box-shadow:0 12px 44px #0517205c;overflow:auto;max-height:calc(100dvh - var(--card-y) - var(--base));
   overscroll-behavior:contain;pointer-events:auto;backdrop-filter:blur(20px)
 }
-#school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:220px;padding:7px}
-#school button{display:block;width:100%;border-radius:16px;text-align:left;font-size:14px;background:transparent;border:none;box-shadow:none}
+#school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:min(266px,calc(100vw - 32px));padding:7px}
+#school button{
+  display:flex;gap:12px;align-items:center;width:100%;min-height:46px;padding:9px 12px;
+  border-radius:16px;text-align:left;font-size:15px;background:transparent;border:none;box-shadow:none
+}
+#school button>svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#school button:focus-visible{outline:2px solid #fdd295;outline-offset:-2px}
+#school button:active{background:#214759}
+#school #play-express svg{color:#ffce86}
+#school :is(#regatta,#play-express) span{margin-left:auto;padding:4px 7px;border:1px solid #ffc98066;border-radius:13px;
+  font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:#ffce86;text-transform:uppercase}
+#school #regatta span{color:#8de9d9;border-color:#81eed665}
+#school #regatta[aria-pressed=true] span{color:#07584d;border-color:#20766770}
+#race-wind{font-size:13px;color:#155650}
+body.racing #lesson{border:1px solid #fff3;background:#0b2736f2;border-radius:17px;padding:9px 12px;min-width:0}
+body.racing #lesson :is(#goal,#result){margin:0;padding:0;color:#f6faff;background:none;font-variant-numeric:tabular-nums}
+body.racing #lesson #goal{font-weight:700;font-size:15px}
+body.racing #lesson #result{display:block;color:#95ebda;margin-top:3px;font-size:13px}
+@media (max-width:520px),(max-height:440px){
+  body.racing #lesson{padding:7px 9px;right:auto}
+  body.racing #lesson #goal{font-size:13px}
+  body.racing #lesson #result{font-size:12px}
+}
+#express-error{margin:0 10px;padding:6px;color:#ffe3b1;font-size:14px}
 #school button[aria-pressed=true]{background:#fff7e4;color:#162f3b}
-#school #reset{color:#ffd08b}
+#school #reset{color:#ffdcaa;margin-top:4px;background:#ffffff0b}
 body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;max-width:calc(100vw - 204px)}
 body #lesson .modes:has(#take[hidden]){display:none}
 body #lesson #goal,body #lesson #result{width:auto}
@@ -139,8 +156,107 @@ body #lesson #recover:not([hidden]){
   margin:6px 6px 0;max-width:calc(100% - 12px);padding:6px 13px;border-radius:14px;
   background:#f7d58f;color:#173338;font-weight:700;font-size:13px
 }
-body #lesson #recover[hidden],#condition[hidden]{display:none}
-#condition{color:#ffd591;margin-top:7px;font-variant-numeric:tabular-nums}
+body #lesson #recover[hidden],#hull-status[hidden]{display:none}
+.hull-health{
+  --health:#56deae;
+  display:grid;grid-template-columns:auto auto;align-items:center;gap:5px 10px;
+  font:inherit;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.2;
+}
+.hull-health>:nth-child(2){justify-self:end}
+.hull-health meter{
+  appearance:none;-webkit-appearance:none;display:block;grid-column:1/-1;
+  width:100%;min-width:0;height:8px;overflow:hidden;border:0;border-radius:8px;background:#657c8455;
+}
+.hull-health meter::-webkit-meter-bar{background:transparent;border:0;border-radius:8px}
+.hull-health meter::-webkit-meter-optimum-value,
+.hull-health meter::-webkit-meter-suboptimum-value,
+.hull-health meter::-webkit-meter-even-less-good-value{
+  background:var(--health);border-radius:8px;transition:width .16s ease-out;
+}
+.hull-health meter::-moz-meter-bar{background:var(--health);border-radius:8px}
+#condition{margin:9px 0 2px;border:1px solid #2b4b5d1c;border-radius:12px;background:#11344309;padding:9px 11px}
+#condition small{grid-column:1/-1;font-size:11px;line-height:1.35}
+#hull-status{width:min(100%,165px);min-width:min(128px,100%);padding:7px 9px 1px;color:#e6f4f4}
+#hull-status span{display:inline-flex;gap:5px;align-items:center;font-weight:650}
+#hull-status svg{width:17px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round}
+#hull-status strong{color:var(--health)}
+body #lesson.condition-only{padding:0;border-radius:13px;overflow:hidden;width:142px}
+body #lesson.condition-only :is(#goal,#result){display:none}
+body #lesson.condition-only #hull-status{padding:9px 11px 11px}
+@media(max-width:760px){
+  #hull-status{background:#0b2736ec;border-radius:12px;padding-bottom:8px;margin-top:3px}
+  body #lesson.condition-only #hull-status{margin-top:0}
+}
 @media(max-width:660px){
   body #lesson #recover:not([hidden]){margin:4px 0 0;max-width:100%;font-size:12px}
+}
+
+body #lesson.journey{padding:6px 9px 9px;border:1px solid #e3f8ff33;border-radius:17px;background:#0b2836f2}
+body #lesson.journey #goal,body #lesson.journey #result{display:block;margin:4px 1px 0;padding:0;background:none;line-height:1.25}
+body #lesson.journey #goal{font-size:13px}
+body #lesson.journey #goal.towards::before{
+  content:"";display:inline-block;vertical-align:-1px;margin-right:6px;width:12px;height:12px;
+  background:#7fe3cf;clip-path:polygon(0 42%,100% 0,58% 100%,48% 52%)
+}
+body #lesson.journey #result{font-size:12px;color:#b3eade}
+#tour-progress{display:block;appearance:none;-webkit-appearance:none;margin-top:7px;border:0;border-radius:3px;height:4px;width:100%;background:#426170}
+#tour-progress::-webkit-progress-bar{border-radius:3px;background:#426170}
+#tour-progress::-webkit-progress-value{border-radius:3px;background:#8af0d7}
+#tour-progress::-moz-progress-bar{border-radius:3px;background:#8af0d7}
+#tour-progress[hidden]{display:none}
+@media(max-height:450px),(max-width:360px){
+  body #lesson.journey{padding:3px 7px 7px}
+  body #lesson.journey #goal,body #lesson.journey #result{font-size:11px}
+}
+
+body.racing #game-chart #location::before,body.racing #game-chart #location span{display:none}
+@media(min-width:810px) and (min-height:600px){
+  body.racing{--card-h:148px}
+  body.racing #game-chart:not(.expanded) #location{width:200px}
+}
+#race-status:not([hidden]){display:flex;align-items:center;gap:10px;font-weight:700;
+  font-size:18px;line-height:1.3;font-variant-numeric:tabular-nums;margin:0 0 5px}
+#race-rank{display:flex;align-items:center;gap:5px}
+#race-rank::before{content:'';width:.83em;height:.83em;border-radius:50%;box-sizing:border-box;
+  border:2px solid #fff7;box-shadow:inset 0 0 0 2px #0002}
+#race-rank[data-rank="1"]::before{background:#ffc863}
+#race-rank[data-rank="2"]::before{background:#d0e2ef}
+#race-rank[data-rank="3"]::before{background:#dd8554}
+#race-needle{color:#ffe0a0;flex:none;margin-left:auto}
+#race-status.finished{font-size:clamp(22px,4vw,32px)}
+body.racing #lesson #race-restart:not([hidden]){
+  pointer-events:auto;margin-top:8px;min-height:44px;background:#ffd38e;color:#102936;font-weight:700
+}
+#confetti{position:fixed;pointer-events:none;inset:0;overflow:hidden;z-index:4}
+#confetti i{display:block;position:absolute;top:-18px;width:8px;height:15px;animation:shower 2s ease-in}
+@keyframes shower{to{transform:translate(5vw,110vh) rotate(590deg)}}
+@media(prefers-reduced-motion:reduce){#confetti{display:none}}
+@media(max-width:480px),(max-height:480px){
+  #race-status:not([hidden]){font-size:15px;gap:7px;margin-bottom:1px}
+  #race-status.finished:not([hidden]){font-size:20px}
+}
+
+/* Recovery replaces the helm and sheet while the sailor is in the water. */
+body.overboard :is(footer,#lesson,#settings,#glass,#view,#game-chart,#instruments,#rose){display:none!important}
+body.overboard #actions{margin-left:auto}
+#rescue:not([hidden]){
+  z-index:2;position:fixed;bottom:var(--base);left:50%;transform:translateX(-50%);
+  width:min(94vw,430px);background:#0b2938f2;color:#effafa;text-align:center;
+  padding:13px 16px 11px;border-radius:22px;border:1px solid #fff4;
+  font:500 15px/1.32 Outfit,system-ui;box-shadow:0 7px 24px #001b2555
+}
+#rescue strong{font-size:21px}
+#rescue-action:not([hidden]){
+  display:block;width:100%;min-height:50px;margin:10px 0 5px;background:#ffd188;color:#102936;
+  font-size:17px;font-weight:750;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none
+}
+#rescue-action:active{background:#85e4d0}
+#rescue-note{color:#ccdfdf}
+#rescue [hidden]{display:none}
+@media(max-height:510px){
+  #rescue:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 12px;
+    padding:6px 12px;font-size:13px;width:min(88vw,520px);bottom:max(7px,env(safe-area-inset-bottom))}
+  #rescue [role=status]{grid-row:1/3}
+  #rescue strong{font-size:16px}
+  #rescue-action:not([hidden]){min-height:44px;font-size:14px;margin:0}
 }

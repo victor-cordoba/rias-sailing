@@ -14,7 +14,7 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 #express-title{top:calc(var(--in) + 47px);text-shadow:0 2px 10px #0c304b}
 #express-title strong{display:block;font:800 clamp(43px,7vw,92px)/1 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:.015em;color:#fae9bf}
 #express-pick,#express-result{bottom:var(--low);background:#091c21f2;border-radius:25px;padding:12px;box-shadow:var(--rim)}
-#express p{margin:2px auto 10px;max-width:390px}
+#express p{margin:2px auto 10px;max-width:390px;text-wrap:balance}
 #express-pick>div{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
 #express-score,#express-direction{top:var(--in);border-radius:24px;background:var(--glass);padding:12px}
 #express-direction{top:calc(var(--in) + 54px);color:#ffdc92;font-size:20px}
@@ -75,7 +75,12 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
   color:#f2f1e2;background:var(--night);box-shadow:var(--ring),0 8px 22px #02091248;border-radius:18px
 }
 #express #express-start{min-width:42%}
-#express #express-sound{font-size:13px}
+#express #express-sound{padding:0;width:48px;min-width:48px;vertical-align:middle;font-size:0}
+#express #express-sound svg{width:27px;height:27px;vertical-align:middle}
+#express>#express-sound{position:absolute;top:calc(var(--in) + 54px);right:max(10px,env(safe-area-inset-right));z-index:2}
+#express #sound-error{position:absolute;top:calc(var(--in) + 107px);right:max(10px,env(safe-area-inset-right));max-width:135px;
+  padding:8px;font-size:12px;border-radius:12px;background:var(--night);z-index:2}
+#express #express-direction{max-width:calc(100vw - 135px)}
 #express #express-result strong{display:block;font:800 24px/1.1 Barlow,sans-serif;color:var(--gold);margin:.2em auto .45em}
 #express #express-pause{position:absolute;top:var(--in);left:max(10px,env(safe-area-inset-left));padding:0;width:46px}
 #express #express-score,#express #express-direction,#express #express-nav{
