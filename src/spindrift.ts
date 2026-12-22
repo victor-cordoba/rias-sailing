@@ -26,9 +26,27 @@ export function lace(u:number,v:number){
   const veil=foamAlpha(u,v)
   return Math.min(1,veil*(.22+.76*fill+.34*thread))
 }
-export function foamTexture(breaker=false){
-  const w=breaker?192:96,h=256,bytes=new Uint8Array(4*w*h)
-  const opacity=breaker?lace:foamAlpha
+// A narrower, longer repeat for water leaving the transom. Break up the
+// smooth strips into strands, pockets of clear water and bubble rims.
+// The second noise axis winds around the repeat to keep every octave seamless.
+export function aerated(u:number,v:number){
+  const a=2*Math.PI*v,x=Math.cos(a),z=Math.sin(a)
+  const curl=noise(4.3*u+2.26*x,2.26*z)-.5
+  const w=u+.13*curl
+  const cloud=noise(8.3*w+5.4*x,5.4*z+curl)
+  const pockets=noise(21*w+13*x+2.9*cloud,13*z+curl)
+  const edge=1-Math.min(1,Math.abs(pockets-.53)*7.8)
+  const fine=noise(69*w+42*x,42*z+2.3*pockets)
+  const strand=noise(15*w+5*x+cloud,5*z)
+  const white=Math.max(0,(cloud*.52+strand*.27+fine*.21-.32)*2.57)
+  const trim=Math.max(0,1-(2*u-1+.67*curl)**2)*Math.min(1,12*u,12*(1-u))
+  return Math.min(1,trim*(.09+white*(.44+.62*fine)+edge*(.25+.44*white)))
+}
+
+export function foamTexture(breaker:boolean|'wake'=false){
+  const wake=breaker==='wake'
+  const w=wake?144:breaker?192:96,h=wake?512:256,bytes=new Uint8Array(4*w*h)
+  const opacity=wake?aerated:breaker?lace:foamAlpha
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const i=(x+y*w)*4
     bytes[i]=bytes[i+1]=bytes[i+2]=255

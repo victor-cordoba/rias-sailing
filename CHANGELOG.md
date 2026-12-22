@@ -4,6 +4,8 @@ Las huellas comprobadas y los controles posteriores al despliegue se registran e
 
 ## En desarrollo
 
+- Los pliegues de las olas dejan de recortar la espuma de popa. Burbujas de distintas escalas y estela continua al acelerar los paseos.
+
 - Marina · Vigo sale a 064° entre los duques de alba y el brazo exterior del Náutico. Se conserva la vista del puerto y el contacto con ambos obstáculos.
 
 - El ferri entra por la bocana de Cangas y se acerca a Trasatlánticos. Corrección del espigón norte y el perfil de las fachadas. Ocho pasarelas se inclinan con el nivel del agua. Los barcos amarrados de ambas orillas ganan mandos, obenques, escalas, defensas y motores según su clase.

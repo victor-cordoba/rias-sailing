@@ -284,3 +284,7 @@ El recorte por distancia de los equipos de las 296 embarcaciones amarradas se co
 ### Salida de Marina · Vigo
 
 [Comparativa en planta con el norte arriba](docs/revisiones/salida-marina.svg). El rojo termina con la primera colisión de la versión anterior. El verde muestra dos minutos a 064° con viento de serie. Esquema del simulador en metros, sin cartografía para uso real. En el navegador comprobar que se sigue viendo la marina al elegir la zona, la proa apunta hacia la bocana y la cinta del compás marca 064°. Trasatlánticos y Vigo · Náutico mantienen 285°. Repetir después de reiniciar y pasar a vista a bordo. La prueba de navegador de travesía lee los dígitos en las dos primeras zonas de detalle.
+
+### Estela desde popa · 293° y 6,3 kn
+
+[Antes y después en CPU](docs/revisiones/estela/). Mirar desde popa durante una cresta y repetir al cambiar de rumbo y nivel, en móvil vertical y en Cine. No deben aparecer dientes que corten las burbujas cuando el agua sube. La oclusión por una ola más cercana debe mantenerse. Comprobar uso de CPU y de las transferencias de vértices en Safari y WebGPU. No subir la espuma en bloque ni desactivar la prueba de profundidad.

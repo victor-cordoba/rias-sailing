@@ -136,3 +136,7 @@ La ruta anterior elegía una alternativa demasiado alejada porque la curva de Vi
 El J/80 partía directo al primer duque de alba de Trasatlánticos. Reproducción con el viento de arranque en V8 a 60 Hz, choque a los 28,93 s con J/80 y a los 31,70 s con Oceanis en manual. Ahora [sale a 064°](docs/revisiones/salida-marina.svg), con la botavara a estribor y el mismo encuadre a 152°. No cambian coordenadas, obstáculos, cámara, escuela ni paseos guiados.
 
 Pasaron 207 pruebas en V8, comprobación estricta de tipos y las travesías completas. En V8 se comprobaron cuatro minutos de las tres salidas de Vigo con J/80, Oceanis e ILCA en manual y con trimado de Paseo. Los 18 ensayos terminaron sin contacto. En Marina el margen mínimo entre los discos del casco y los de las estructuras fue 41,47 m. El ensayo integrado protege los primeros 120 s. Faltan la nueva lectura del compás en Chromium y Safari y la publicación.
+
+### Espuma de popa
+
+[Reproducción y comparación](docs/revisiones/estela/) en V8 con geometría, agua y texturas del juego. Se divide cada tira de espuma según las celdas de la malla y sus diagonales. La textura sigue la distancia recorrida y se interpolan las emisiones al acelerar el reloj. En el último ensayo J/80 no quedó bajo el agua ninguna de las 930 416 muestras. Se ensayaron también ILCA en Cíes y Oceanis en San Simón con giro y marea. Comprobación de tipos y 19 pruebas de estela, atmósfera y nivel correctas en V8. Pendiente el coste y la imagen del navegador.

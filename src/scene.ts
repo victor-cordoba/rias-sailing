@@ -134,7 +134,7 @@ export async function makeScene(){
     return cinema
   }
   const waterBase=new T.Color(),deep=new T.Color(0x07394c),rodas=new T.Color(0x156471),martino=new T.Color(0x299b95)
-  const wake=makeWake(scene)
+  const wake=makeWake(scene,water)
   let visitors:ReturnType<typeof bowVisitors>|undefined
   const color=new T.Color(),normal=new T.Vector3(),eye=new T.Vector3()
   const marker=new T.Group()
