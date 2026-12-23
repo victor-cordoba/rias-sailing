@@ -13,6 +13,7 @@ import {course,pins,markGate,signals,type Regatta} from './regatta'
 import {milesLeft,remainingTour,type Tour} from './guide'
 import {reciprocal} from './wind-dial'
 import {swinging} from './anchor.ts'
+import {shelter} from './lee.ts'
 import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
 
 type Point = {x:number,z:number}
@@ -242,6 +243,27 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     ctx.strokeStyle='#0d263e';ctx.lineWidth=1.5;ctx.stroke()
     ctx.restore()
   }
+  // Water in the lee of the land for the wind of the moment, coarse and soft.
+  let breeze:number|undefined,shade:{key:string,canvas:HTMLCanvasElement}|undefined
+  function leeward(){
+    if(breeze===undefined)return
+    const cell=9,cols=Math.ceil(w/cell),rows=Math.ceil(h/cell)
+    const from=Math.round(breeze/3)*3,key=[center.x,center.z,scale,cols,rows,from].join()
+    if(shade?.key!==key&&!drag&&!pinch){
+      const canvas=shade?.canvas??document.createElement('canvas')
+      canvas.width=cols;canvas.height=rows
+      const c=canvas.getContext('2d')!,image=c.createImageData(cols,rows)
+      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+        const x=origin.x+(i+.5)*cell*scale,z=origin.z+(j+.5)*cell*scale,k=4*(j*cols+i)
+        if(height(x,z)!==0)continue
+        image.data[k]=16;image.data[k+1]=38;image.data[k+2]=78
+        image.data[k+3]=Math.round(150*Math.min(1,Math.max(0,shelter(height,x,z,from)-.05)/.5))
+      }
+      c.putImageData(image,0,0)
+      shade={key,canvas}
+    }
+    if(shade?.key===key)ctx.drawImage(shade.canvas,0,0,cols*cell,rows*cell)
+  }
   function draw(){
     if(panel.hidden||!boat)return
     const width=canvas.clientWidth,ht=canvas.clientHeight
@@ -277,6 +299,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     const offset=drag?.moved?drag.center:center
     ctx.drawImage(cache,(offset.x-center.x)/scale,(offset.z-center.z)/scale,w,h)
 
+    leeward()
     const step=mile*2**(-zoom)
     if(mode.value==='chart'){
       ctx.lineWidth=1;ctx.strokeStyle='#11445833'
@@ -780,6 +803,8 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     draw()
   }
   return Object.assign(update,{openTravel,
+    /** Direction of the wind that the land shelters from, if it does. */
+    blow(from?:number){breeze=from},
     /** Heading and distance of the route being followed, for the helm. */
     passage:(s:State)=>plan.marks.length+plan.done>1?passageWords(plan,s):
       s.time>=arrived&&s.time-arrived<8?{title:'Ruta completada',hint:'Has llegado al último punto'}:undefined,

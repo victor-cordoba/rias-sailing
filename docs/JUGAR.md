@@ -103,6 +103,10 @@ Abre la carta y toca el agua para poner una marca. Pulsa **+ Punto** y sigue toc
 
 En el J/80 o el Oceanis, navegando libre, elige **Velas abajo** y para el barco. En el panel del motor pulsa **Fondear** y sigue los avisos: **Largar** da cinco metros de cadena cada vez, y un poco de motor atrás clava el ancla. Con más viento hace falta más cadena. Si se arrastra, verás que garrea: larga más o vuelve a fondear en arena, porque la roca apenas agarra. **Cobrar** recoge cadena y **Levar** sube el ancla. La carta dibuja el círculo en el que puede girar el barco. Fondos y agarre son aproximados.
 
+### Busca o evita el abrigo de la costa
+
+En navegación libre, una isla o un monte a barlovento quita viento, y lo que llega viene a rachas y cambiando de dirección. Entre dos orillas altas y cercanas se encajona y sopla más. La carta oscurece el agua abrigada para el viento que hayas elegido. Para tener el mismo viento en toda la ría, cambia **Abrigo de islas y montes** en los ajustes de viento. Es una aproximación con el relieve del juego, no una previsión.
+
 ### Navega de noche
 
 En **Ajustes → Luz simulada** elige **Noche de luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
