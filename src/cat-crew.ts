@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {cord} from './ropework.ts'
-import {skipperFigure,crewFrames,type SkipperId} from './skipper.ts'
+import {skipperFigure,crewFrames,mate,type SkipperId} from './skipper.ts'
 import type {State} from './sim.ts'
 import {catPose} from './cat-pose.ts'
 import {frontBeam,meshY,fabric} from './cat-lines.ts'
@@ -63,7 +63,7 @@ export function catCrew(group:T.Group){
     const aft=catPose(s,helm,true),forward=catPose(s,helm,false)
     for(const actor of people.values())actor.mesh.visible=false
     if(showHelm)show(id,aft)
-    if(showCrew)show(id==='gabi'?'patoso':'gabi',forward)
+    if(showCrew)show(mate(id),forward)
     const angle=Math.atan2(boom.quaternion.y,boom.quaternion.w)*360/Math.PI
     const car=traveller(angle)
     // Six falls, each offset to the corresponding cheek of a sheave.

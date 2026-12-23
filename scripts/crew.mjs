@@ -23,7 +23,7 @@ const flick=way=>page.evaluate(way=>{
     gui.dispatchEvent(new PointerEvent(type,{pointerId:7,clientX:x+dx,clientY:innerHeight*.35,bubbles:true}))
 },way)
 const ready=()=>page.waitForFunction(()=>document.querySelector('#crew-wait').hidden)
-await page.goto('http://127.0.0.1:4173/?tripulante=nemo')
+await page.goto('http://127.0.0.1:4173/')
 await page.waitForFunction(()=>document.querySelector('#splash').hidden)
 await ui('pause').tap()
 await ui('skipper').tap()
@@ -31,7 +31,7 @@ await snap('menu')
 await ui('pick-crew').tap()
 await ui('crew-select').waitFor()
 await ready()
-assert.equal(await page.locator('#crew-title h2').textContent(),'Capitán Nemo')
+assert.equal(await page.locator('#crew-title h2').textContent(),'O Capitán do Carallo')
 // Every control inside the screen, and none on top of another.
 const boxes=await page.evaluate(()=>['#crew-back','#crew-hello','#crew-go',...Array.from(document.querySelectorAll('#crew-cards button'),b=>`[data-id=${b.dataset.id}]`)].map(q=>{
   const {left,top,right,bottom}=document.querySelector(q).getBoundingClientRect()
@@ -45,7 +45,7 @@ for(const a of boxes){
 await page.locator('[data-id=gaspar]').tap()
 assert.equal(await page.locator('#crew-title h2').textContent(),'Gaspar')
 await page.waitForTimeout(2600);await snap('gaspar')
-for(const name of ['Capitán Nemo','Gabi','Grumete Patoso'])await (async()=>{
+for(const name of ['O Capitán do Carallo','Gabi','Capitán Nemo','Grumete Patoso'])await (async()=>{
   await flick(-1)
   assert.equal(await page.locator('#crew-title h2').textContent(),name)
   await ready()

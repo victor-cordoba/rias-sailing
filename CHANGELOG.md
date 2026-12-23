@@ -2,7 +2,7 @@
 
 ## En desarrollo
 
-- **Elige tripulante en 3D**. Nemo, Gabi, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Sus retratos van en fila sobre el horizonte, como en la insignia. Toca uno, o desliza rápido sobre la persona para pasar a la siguiente. Arrastra despacio para girarla. Está en el menú del logo y en **Ajustes → Salida**.
+- **Elige tripulante en 3D**. O Capitán do Carallo, Gabi, Nemo, Grumete Patoso y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Sus retratos van en fila sobre el horizonte, como en la insignia. Toca uno, o desliza rápido sobre la persona para pasar a la siguiente. Arrastra despacio para girarla. Está en el menú del logo y en **Ajustes → Salida**. O Capitán do Carallo es quien lleva el timón hasta que eliges a otra persona.
 - **Cabezas y cuerpos más reales**. Se suma **Grumete Patoso** y Gabi estrena figura. Llevan cabeza modelada en 3D, con piel, pelo y barba detallados, estaturas reales y ropa simulada de pie y sentada. Las manos abrazan la caña y la escota. Al timón del Oceanis van de pie, y en el catamarán gatean con los brazos por delante al virar.
 - **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
 - **Gaspar tiene canción**. Suena al elegirlo como tripulante o patrón, mientras lleva el timón en la ría y en Fariña Express, y cuando aparece a saludar o lo llamas al rescate. Respeta el altavoz, el volumen y la pausa.

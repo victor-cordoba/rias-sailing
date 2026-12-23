@@ -10,9 +10,15 @@ import type {State} from './sim.ts'
 import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
 import {dinghyPose} from './ilca-pose.ts'
 export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'gaspar'
+// The order the owner wants wherever the crew is listed. The first one sails
+// until the player picks another. Infiesta comes back after Gabi, and Pirata
+// Fracasado goes between him and Nemo.
+export const crewOrder:readonly SkipperId[]=['capitan','gabi','nemo','patoso','gaspar']
 export function skipperId(value:string|null):SkipperId{
-  return value==='gaspar'||value==='patoso'||value==='capitan'||value==='gabi'?value:value==='infiesta'?'capitan':value==='gaby'?'gabi':'nemo'
+  return crewOrder.find(id=>id===value)??(value==='gaby'?'gabi':crewOrder[0])
 }
+// Two aboard: the first of the list who is not already at the helm.
+export const mate=(helm:SkipperId)=>crewOrder.find(id=>id!==helm)!
 type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
 export const crewFrames={turn,at,link,hinge,mix,plus}

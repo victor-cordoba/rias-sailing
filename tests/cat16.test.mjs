@@ -229,14 +229,14 @@ test('Cat 16 · dos timones solidarios, dos personas y aparejo ligados al mismo 
     close(tiller.children[2].position.x,bar(helm)[0])
     const eye=watch(s,'nemo',helm,boom,jib,head,true,true)
     assert.ok(eye.p[0]>2)
-    assert.ok(group.getObjectByName('Gabi').visible)
+    assert.ok(group.getObjectByName('O Capitán do Carallo').visible)
     assert.ok(group.getObjectByName('Capitán Nemo').visible)
     const gear=group.getObjectByName('Cat 16 · Trapecios')
     assert.ok(gear.count>=20&&gear.count<=48)
   }
   watch(s,'gaspar',0,boom,jib,head,false,true)
   assert.equal(group.getObjectByName('Capitán Nemo').visible,false)
-  assert.equal(group.getObjectByName('Gabi').visible,true)
+  assert.equal(group.getObjectByName('O Capitán do Carallo').visible,true)
   group.traverse(o=>{
     if(!o.isMesh)return
     for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite))
