@@ -91,7 +91,7 @@ export function martinoField(height:Height){
     const shoreRock=(1-smooth(inland,reach*.55,reach))*(1-strand(x,z))
     // Bare slabs among the heath of the northwest spur, as in the photos.
     const slope=Math.hypot(ground(x+4,z)-ground(x-4,z),ground(x,z+4)-ground(x,z-4))/8
-    const crag=smooth(noise(x/19,z/15)*.62+noise(x/7,z/6)*.38+.35*slope,.70,.80)*smooth(y,4,9)
+    const crag=smooth(noise(x/19,z/15)*.62+noise(x/7,z/6)*.38+.35*slope,.75,.90)*smooth(y,4,9)
     const burnt=1-smooth(along(x,z),-150,-60)
     return Math.min(1,Math.max(shoreRock,crag*(.35+.65*burnt)))
   }
@@ -103,7 +103,7 @@ export function martinoField(height:Height){
   }
   function seabed(x:number,z:number){
     const d=Math.max(0,offshore(x,z)),b=strand(x,z)
-    const gentle=.052*d+1.5*smooth(d,34,92)+3.2*smooth(d,80,190)+.10*(noise(x/14,z/14)-.5)*Math.min(1,d/8)
+    const gentle=.055*d+1.9*smooth(d,34,92)+4.5*smooth(d,75,170)+.10*(noise(x/14,z/14)-.5)*Math.min(1,d/8)
     const steep=.30*Math.min(d,14)+.09*d+.9*(noise(x/5.5,z/5.5)-.5)*Math.min(1,d/4)
     // The rocky toe gives way to sand further out.
     return mix(steep,gentle,b+(1-b)*.55*smooth(d,30,75))
@@ -111,7 +111,7 @@ export function martinoField(height:Height){
   // Weed and submerged slabs: beside the two ends and in deeper patches.
   function weed(x:number,z:number){
     const d=offshore(x,z),ends=1-strand(x,z),n=.62*noise(x/17,z/15)+.38*noise(x/5,z/5.3)
-    return Math.max(ends*(1-smooth(d,26,62))*smooth(n,.27,.47),smooth(n,.52,.66)*smooth(d,62,120)*.85)
+    return Math.max(ends*(1-smooth(d,26,62))*smooth(n,.27,.47),smooth(n,.42,.80)*smooth(d,62,130)*.8)
   }
   function surface(x:number,z:number,original:number){
     const d=offshore(x,z),inland=-d,edge=Math.min(x-region.x0,region.east-x,z-region.z0,region.south-z)

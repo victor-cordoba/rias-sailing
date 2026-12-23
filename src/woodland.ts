@@ -7,6 +7,7 @@ import {bounds} from './terrain'
 import {stands,type Woodlot} from './woodlots'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
+import {inRegion} from './martino-field.ts'
 
 type Detail=(x:number,z:number)=>{tile:string,step:number|undefined}
 export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
@@ -30,6 +31,8 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
       return rgba[i]<<16|rgba[i+1]<<8|rgba[i+2]
     })
     for(const site of patches){
+      // San Martiño plants its own pines and eucalyptus.
+      if(isles&&inRegion(site.x,site.z))continue
       // Keep trees on the back of each island out of a narrow view
       // across the strait. Batch the two shores independently.
       const key=detailAt(site.x,site.z).tile+(isles&&site.z>4000?'/sur':'')

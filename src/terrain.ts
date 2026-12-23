@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import {loadOrtho,tileName} from './ortho-tile.ts'
-import {landCover} from './land-cover.ts'
+import {landCover,landTile} from './land-cover.ts'
+import {bayMap,graniteColour,heathColour,inRegion,martinoLand,shoreLevel} from './martino-land.ts'
 import {strandMap} from './strand.ts'
 import {groundContact} from './ground-shade.ts'
 import toralla from './toralla.b64?raw'
@@ -14,7 +15,7 @@ import {reliefShade} from './relief'
 import {beachWeights} from './sand-profile'
 import {ridgeScreen} from './ridge'
 import type {Photo} from './chart-view'
-import {positionView,abs,max,attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
+import {positionView,abs,max,normalLocal,attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
 import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
@@ -68,7 +69,7 @@ type LightGain=ReturnType<typeof slopeLight>|ReturnType<typeof anchoredLight>
 // Most of the harbour is open water, so only index triangles with land.
 function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:LightGain){
   const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
-  const triangles:number[]=[]
+  const triangles:number[]=[],lakePatch=p.x0===-15872
   function face(a:number,b:number,c:number){
     if(p.surface[a]>0||p.surface[b]>0||p.surface[c]>0)triangles.push(a,b,c)
   }
@@ -77,7 +78,8 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     pos[3*k]=x;pos[3*k+1]=p.surface[k];pos[3*k+2]=z
     uv[2*k]=(x-bounds.x)/bounds.width
     uv[2*k+1]=1-(z-bounds.z)/bounds.depth
-    if(i+1<p.width&&j+1<p.rows){
+    // San Martiño has its own finer mesh over exactly these cells.
+    if(i+1<p.width&&j+1<p.rows&&!(lakePatch&&inRegion(x+4,z+4))){
       face(k,k+p.width,k+1)
       face(k+1,k+p.width,k+p.width+1)
     }
@@ -185,7 +187,12 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         const grain=texture(stoneMap(),texcoord(1).mul(3.2)).r.sub(.8)
         const moisture=smoothstep(.08,1.17,positionLocal.y.sub(datum).add(grain.mul(.24))).oneMinus()
         const ivory=mix(vec3(.87,.83,.77),vec3(.39,.405,.395),moisture).mul(grain.mul(.23).add(1))
-        surface.colorNode=mix(granite,ivory,sand).mul(gain)
+        // The burnt slopes and orange crags of Illa do Faro close the view
+        // from San Martiño. Same photographed heath and granite as the beach.
+        const south=smoothstep(2760,2960,positionLocal.z)
+        const crag=smoothstep(.10,.30,normalLocal.y.oneMinus().add(texture(landTile('roca'),vec2(positionLocal.x.mul(.8).add(positionLocal.z.mul(.6)),positionLocal.z.mul(.8).sub(positionLocal.x.mul(.6))).div(331)).b.sub(.5).mul(.95)).add(texture(landTile('roca'),positionLocal.xz.div(97)).b.sub(.5).mul(.6))).mul(.85).add(weight.mul(.3)).clamp(0,1)
+        const island=mix(heathColour(),graniteColour(false).colour.mul(vec3(1.05,.93,.78)),crag).mul(wet.mul(.48).oneMinus())
+        surface.colorNode=mix(mix(granite,island,south),ivory,sand).mul(gain)
         surface.roughnessNode=mix(wet.mul(.58).oneMinus(),moisture.mul(-.49).add(.91),sand)
         surface.normalNode=wallCover.normal
         surface.aoNode=mix(1,joints.r.mul(.41).add(.67),weight)
@@ -423,6 +430,16 @@ export async function loadTerrain(scene:T.Scene) {
           if(tileMaterial.map!==atlas)localUV(mesh.geometry,x0+col*step,z0+row*step)
           fine.push(mesh)
           scene.add(mesh)
+          if(patch.x0===-15872){
+            const beach=martinoLand(patch,tileMaterial.map??atlas)
+            if(tileMaterial.map===atlas){
+              const {position,uv}=beach.geometry.attributes
+              for(let i=0;i<uv.count;i++)uv.setXY(i,(position.getX(i)-bounds.x)/bounds.width,1-(position.getZ(i)-bounds.z)/bounds.depth)
+            }
+            bayMap(patch)
+            fine.push(beach)
+            scene.add(beach)
+          }
         }
         for(const mesh of fine)mesh.visible=d===1
         level=d
@@ -452,7 +469,7 @@ export async function loadTerrain(scene:T.Scene) {
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
   let lastX=Infinity,lastZ=Infinity
   function updateTerrain(x:number,z:number,level:number){
-    datum.value=level
+    datum.value=shoreLevel.value=level
     if(Math.abs(lastX-x)+Math.abs(lastZ-z)<64)return
     lastX=x;lastZ=z
     for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z))

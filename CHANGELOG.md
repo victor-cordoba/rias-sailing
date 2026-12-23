@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## Sin publicar · Playa de San Martiño
+
+- Arena, granito, matorral y fachada de la casa de piedra con texturas sacadas de fotos del lugar.
+- Orilla continua: arena seca con rizos, faja firme, arena mojada, restos de marea y lengua de cada ola.
+- Agua con fondo, de transparente a turquesa y azul, con algas y luz ondulada. Se comparte el sombreador del mar.
+- Rocas y árboles modelados en Blender, casa, ruinas, embarcadero viejo, estacas y boyas.
+- Illa do Faro toma el mismo brezal y granito.
+
 ## En desarrollo
 
 - **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).

@@ -50,9 +50,9 @@ def pine(x,y,h,spread,crown=.55,lean=(0,0),pads=17,c=green,dead=6,flat=.55):
             z=b+(e-b)*rng.uniform(.5,1.08)+rng.normal(0,.034*h,3)*[1,1,.45];tube([mid,(mid+z)/2,z],np.array([.0024,.0017,.0008])*h,bark,3);pad(z,h*rng.uniform(.036,.066),13,h*.0175,c,flat)
     pad(P[-1]+[0,0,.0],h*.05,13,h*.0175,c,.6)
 def euca(x,y,h,spread,c=(.105,.128,.062)):
-    t=np.linspace(0,1,9);k=rng.uniform(0,6);P=np.stack([x+.022*h*np.sin(3*t+k)+rng.normal(0,.012)*h*t,y+.02*h*np.cos(3*t+k),h*.95*t],1);tube(P,.0105*h*(1.1-.85*t),(.31,.265,.22),7);at=lambda u:np.array([np.interp(u,t,P[:,j]) for j in range(3)])
+    t=np.linspace(0,1,9);k=rng.uniform(0,6);P=np.stack([x+.022*h*np.sin(3*t+k)+rng.normal(0,.012)*h*t,y+.02*h*np.cos(3*t+k),h*.95*t],1);tube(P,.0105*h*(1.1-.85*t),(.20,.172,.145),7);at=lambda u:np.array([np.interp(u,t,P[:,j]) for j in range(3)])
     for i in range(24):
-        u=.42+.57*(i+rng.random())/24;a=i*2.4+rng.uniform(-.6,.6);w=spread*(1.1-.55*(u-.4)/.6)*rng.uniform(.4,1);b=at(u);e=b+np.array([math.cos(a)*w,math.sin(a)*w,h*rng.uniform(.05,.13)]);tube([b,(b+e)/2,e],np.array([.004,.0028,.0009])*h,(.28,.235,.195),4)
+        u=.42+.57*(i+rng.random())/24;a=i*2.4+rng.uniform(-.6,.6);w=spread*(1.1-.55*(u-.4)/.6)*rng.uniform(.4,1);b=at(u);e=b+np.array([math.cos(a)*w,math.sin(a)*w,h*rng.uniform(.05,.13)]);tube([b,(b+e)/2,e],np.array([.004,.0028,.0009])*h,(.18,.152,.128),4)
         for j in range(4):
             z=b+(e-b)*rng.uniform(.5,1.1)+rng.normal(0,.028*h,3);m=int(rng.uniform(190,330));q=unit(rng.normal(0,1,(m,3)));r=h*rng.uniform(.028,.055);o=z+q*r*rng.uniform(.2,1,(m,1))*[1,1,.8];d=unit(rng.normal(0,.55,(m,3))+[0,0,-1]);s=count
             blades(o,d,h*.020,h*.0027,np.array(c),unit(q+[0,0,.55]));C[-1]*=np.repeat(.66+.5*np.clip(q[:,2:]*.5+.5,0,1),4,0)
