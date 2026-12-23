@@ -1,0 +1,170 @@
+import sys,pickle,json,struct,math,numpy as np
+sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from scipy import ndimage as nd
+from PIL import Image
+import mh
+from mh import TMP,OUTPUT
+from people import people
+id=sys.argv[1];OUT=sys.argv[2] if len(sys.argv)>2 else OUTPUT
+SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03'}
+Z=np.load(f'{TMP}/bake-{id}.npz');D=pickle.load(open(f'/tmp/bake-{id}.pkl','rb'));pid=Z['pid'];SZ=pid.shape[0];part=D['part'];pxm=D['pxm'];rng=np.random.default_rng(3)
+lin=lambda c:np.where(np.array(c)<=.04045,np.array(c)/12.92,((np.array(c)+.055)/1.055)**2.4)
+hexl=lambda h:lin([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
+def ss(a,b,x):
+    t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
+def band(x,a,b,e=.0008):return ss(a-e,a+e,x)*(1-ss(b-e,b+e,x))
+col=np.zeros((SZ,SZ,3),'f4');hgt=np.zeros((SZ,SZ),'f4');rough=np.full((SZ,SZ),.8,'f4')
+def noise(s,seed=0):
+    g=np.random.default_rng(seed).normal(0,1,(max(2,int(SZ/s)+2),)*2).astype('f4');a=nd.zoom(g,s,order=3)[:SZ,:SZ];return a/a.std()
+fine=np.random.default_rng(5).normal(0,1,(SZ,SZ)).astype('f4');n2=noise(3,1);n8=noise(8,2);n40=noise(40,3);n160=noise(160,4)
+cache={}
+def tex(name,uv):
+    if name not in cache:cache[name]=np.asarray(Image.open(mh.A+'textures/'+name).convert('RGB'),'f4')/255
+    T=cache[name];h,w=T.shape[:2];c=np.stack([(1-uv[:,1])*h-.5,uv[:,0]*w-.5]);return np.stack([nd.map_coordinates(T[...,i],c,order=1,mode='nearest') for i in range(3)],1)
+def put(M,c):col[M]=c
+hip,neck=D['hip'],D['neck'];sh,el,wr=D['sh'],D['el'],D['wr'];Lu=np.linalg.norm(el-sh)
+navy=hexl(0x16273a);ink=hexl(0x12171d);white=hexl(0xe3e4dd)
+for k,i in part.items():
+    M=pid==i
+    if not M.any():continue
+    R,q,uv,ex=Z['R'][M],Z['q'][M],Z['mh'][M],Z['extra'][M];x,y,z=R.T;f,a2,a8,a40,a160=fine[M],n2[M],n8[M],n40[M],n160[M]
+    A=np.stack([abs(x),y,z],1);t1=(A-sh)@((el-sh)/Lu);t2=(A-el)@((wr-el)/np.linalg.norm(wr-el));along=np.where(t2>0,Lu+t2,t1);isarm=abs(x)>sh[0]+.012
+    front=y<D['ear'][1] if 0 else y<0
+    if k in('head','arms'):
+        c=lin(np.clip(tex(f"skin_{people[id]['skin']}.jpg",uv),0,1));g=c.mean(1,keepdims=True)
+        tan={'nemo':(.80,.60,.47),'gabi':(.70,.50,.38),'infiesta':(.84,.66,.55)}[id];c=c*np.array(tan)*1.05
+        # wind and sun: blood near the nose, cheeks and ears, freckled pigment
+        if k=='head':
+            w=np.exp(-((q[:,0]/.021)**2+((q[:,2]-D['nose'][2]-.008)/.017)**2+((q[:,1]-D['nose'][1]+.01)/.03)**2))*.55+np.exp(-(((abs(q[:,0])-.045)/.017)**2+((q[:,2]-D['nose'][2]+.002)/.017)**2))*.42*(q[:,1]<-.06)+np.exp(-((abs(q[:,0])-.082)/.012)**2)*.35
+            c=c*(1-w[:,None]*np.array([.03,.26,.24]))
+            hc=np.array({'nemo':(.10,.065,.045),'gabi':(.055,.036,.028),'infiesta':(.52,.50,.47)}[id]);d=np.clip(ex[:,0],0,1)*np.clip(.62+.16*a2,0,.9);c=c*(1-d[:,None])+hc*d[:,None]
+        if k=='head':
+            ax=abs(q[:,0]);t=(ax-.010)/.040;zb=D['eye'][2]+.0165+.0065*np.sin(np.minimum(1,t*1.25)*np.pi*.62)-.0035*t;d=np.clip(1-abs(q[:,2]-zb)/(.0066*(1-.5*np.clip(t,0,1))),0,1)*ss(-.04,.08,t)*(1-ss(.85,1.02,t))*(q[:,1]<D['eye'][1]+.02)*.62;c=c*(1-d[:,None])+hc*.8*d[:,None]
+            c=c*1.10
+        c=c*(1+.035*a8+.03*a40+.022*a2)[:,None]
+        lum=np.zeros((SZ,SZ),'f4');lum[M]=g[:,0];sm=nd.gaussian_filter(lum,3)/np.maximum(.01,nd.gaussian_filter(M.astype('f4'),3));h=np.clip((lum-sm)[M]/np.maximum(.05,sm[M]),-.35,.35)*.0011+a2*.00004
+        ro=np.full(len(x),.50)+.03*a8
+        if k=='head':ro-=.10*np.exp(-((q[:,0]/.03)**2+((q[:,2]-D['nose'][2]-.045)/.06)**2))
+        if k=='arms' and id!='infiesta':
+            m=ss(.46,.54,1-ex[:,0])*ss(.60,.66,ex[:,1]);cuff=ss(.60,.66,ex[:,1])*(1-ss(.72,.78,ex[:,1]))
+            gc=(ink*1.6)[None]*(1+.12*a8+.1*f)[:,None];c=c*(1-m[:,None])+gc*m[:,None];ro=ro*(1-m)+.86*m;h=h*(1-m)+m*(.0009+.00012*a2)
+            edge=np.exp(-((1-ex[:,0]-.56)/.03)**2)*m;c=c*(1-edge[:,None]*.0)
+        put(M,c);hgt[M]=h;rough[M]=ro
+    elif k=='jacket':
+        if id=='nemo':
+            c=np.tile(hexl(0xd99a26),(len(x),1));h=.00005*a2+.00002*f;ro=.50+.03*a40
+            arm=band(along,.105,.160)*isarm;arb=band(along,.098,.167)*isarm;ch=band(z,hip+.300,hip+.352)*~isarm;chb=band(z,hip+.293,hip+.359)*~isarm
+            for m,cc in((np.maximum(arb,chb),navy*1.1),(np.maximum(arm,ch),white)):c=c*(1-m[:,None])+cc*m[:,None]
+            m=np.maximum(arm,ch);h+=m*.0004;ro=ro-.12*m
+            cf=ss(Lu+.182,Lu+.184,along)*isarm;c=c*(1-cf[:,None])+navy*1.1*cf[:,None];hm=1-ss(hip+.004,hip+.006,z);hm*=~isarm;c=c*(1-hm[:,None])+navy*1.1*hm[:,None]
+            fl=(1-ss(.031,.0325,abs(x-.006)))*front*(~isarm);h+=fl*.0011;st=np.exp(-((abs(x-.006)-.027)/.0009)**2)*front*(np.sin(z*2*np.pi/.006)>-.2)*(~isarm);h-=st*.00035;c=c*(1-.25*st[:,None])
+            zp=np.exp(-((x+.027)/.0028)**2)*front*(~isarm);c=c*(1-zp[:,None])+ink*zp[:,None]
+            for s in(-1,1): # pocket flaps
+                px,pz=s*x-.105,z-(hip+.135);m=band(px,-.052,.052)*band(pz,-.028,.028)*front*(~isarm);h+=m*.0010;e=(band(px,-.047,.047,.0005)-band(px,-.0455,.0455,.0005))*band(pz,-.024,.024)*front;h-=np.clip(e,0,1)*.0003
+            col_=ss(neck+.002,neck+.006,z)*(abs(x)<.12);h+=col_*.0006
+            u,v=x/.062,(z-(hip+.236))/.042;m=(1-ss(.94,1.0,np.hypot(u,v)))*(y>.02)*(~isarm);c=c*(1-m[:,None])+white*m[:,None];d=(1-ss(.18,.23,abs(u*.7+v*.7)))*m;c=c*(1-d[:,None])+hexl(0x2f86b8)*d[:,None]
+        elif id=='gabi':
+            c=np.tile(hexl(0xe9d684),(len(x),1));h=.00010*np.sin(uv[:,0]*pxm[k]*0+x*2*np.pi/.0016)*0+.00007*a2+.00005*f;ro=np.full(len(x),.93)
+            rb=ss(neck-.010,neck-.006,z)*0+(abs(along-.0)<0);hem=(abs(along-(.62*Lu-.016))<.0008)*isarm+(abs(z-(hip))<.0008)*~isarm;h-=hem*.0003;c=c*(1-.2*hem[:,None])
+        else:
+            c=np.tile(hexl(0x1b2940),(len(x),1));h=.00016*a2+.00009*f+.00008*a8;ro=np.full(len(x),.96);c=c*(1+.16*f+.12*a2)[:,None]
+            ln=np.exp(-((x-.088)/.0016)**2)*front*(~isarm);h-=ln*.0007;fl=(1-ss(.0865,.088,x))*(x>-.2)*front*(~isarm);h+=fl*.0010
+            for s in(-1,1):
+                px,pz=s*x-.125,z-(hip+.095);m=band(px,-.05,.05)*band(pz,-.018,.018)*front*(~isarm);h+=m*.0012
+            cf=(abs(along-(Lu+.165))<.001)*isarm;h-=cf*.0007
+        c=c*(1+.03*a40+.035*a160+.012*f)[:,None];put(M,c);hgt[M]=h;rough[M]=ro
+    elif k=='trousers':
+        c=np.tile(hexl({'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0x20242b}[id]),(len(x),1));kz=D['knee'][2]
+        kn=band(z,kz-.10,kz+.085,.001)*front;c=c*(1-.0*kn[:,None])+kn[:,None]*hexl(0x26323c)*.55;h=kn*.0008+.00007*a2+.00003*f
+        sm=np.exp(-((y+.01)/.0012)**2)*(z<hip-.1);h-=sm*.0005;c=c*(1+.07*a40+.06*a160+.03*f)[:,None]
+        put(M,np.clip(c,0,1));hgt[M]=h;rough[M]=.78-.06*kn
+    elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest') or k.startswith('gilt'):
+        a=np.arctan2(q[:,0],-(q[:,1]-D['Hc'][1]));e=np.arctan2(q[:,2]-D['Hc'][2],np.hypot(q[:,0],q[:,1]-D['Hc'][1]));h=.00004*a2;ro=np.full(len(x),.95)
+        if k=='hat' and id=='nemo':
+            cw=(np.cos(a*62));row=np.cos(e*.1*2*np.pi/.0048+np.pi*(cw>0));h=.0007*cw+.00028*row*abs(cw)+.00012*a2+.00006*f;c=hexl(0x1d3350)*(1+.30*cw+.10*row+.10*f+.05*a40)[:,None]
+        elif k in('hat','brim','brimlow','button'):
+            c=np.tile(hexl(0x1c2f49),(len(x),1));seam=0*a
+            if k=='hat':
+                for s in np.arange(6)*np.pi/3+np.pi/6:
+                    d=np.angle(np.exp(1j*(a-s)))*.095*np.cos(e);seam=seam+np.exp(-(d/.0009)**2)+.5*np.exp(-((abs(d)-.0045)/.0006)**2)
+                fr=(1-ss(.60,.62,np.hypot(a/.62,(e-.40)/.30)))*0;h-=.0004*np.clip(seam,0,1)
+                st=band(e,.33+.0,.47,.006)*(abs(a)<.55);c=c*(1-st[:,None]*.35);h+=st*.0008
+                bk=band(a,-.09,.09,.004)*band(e,.335,.465,.006);c=c*(1-bk[:,None])+hexl(0xa9b0b4)*bk[:,None];ro=ro*(1-bk)+.35*bk
+            else:
+                rr=np.hypot(q[:,0],q[:,1]-D['Hc'][1]);h-=.0003*np.exp(-((np.mod(rr,.008)-.004)/.0006)**2)
+            h=h+.00006*f;c=c*(1+.06*f+.07*a40+.05*a8)[:,None];ro=np.minimum(ro,.92)
+        elif k=='band':
+            c=hexl(0x101d31)*(1+.22*np.cos(q[:,2]*2*np.pi/.0022))[:,None];h=.0001*np.cos(q[:,2]*2*np.pi/.0022)
+        elif k=='crown':c=hexl(0xe4e4df)*(1+.02*a40+.015*a8+.02*f)[:,None];h=.00005*f+.00005*a2;ro[:]=.85
+        elif k in('visor','visorlow'):c=np.tile(hexl(0x0c0d10),(len(x),1));h=0*x;ro[:]=.22 if k=='visor' else .7
+        elif k=='cord' or k.startswith('gilt'):
+            c=np.tile(hexl(0xc99a3c),(len(x),1));ro[:]=.32;h=.0005*np.sin(a*170+q[:,2]*900) if k=='cord' else -.0004*np.exp(-((np.hypot(q[:,0]-q[:,0].mean(),q[:,2]-q[:,2].mean())-.007)/.0008)**2)*0
+        elif k=='emblem':
+            d=q-D['emb'];rr=np.hypot(d[:,0],d[:,2]);an=np.arctan2(d[:,0],d[:,2]);S=rr.max()/1.0;w=np.pi/5;b=abs(np.mod(an+w,2*w)-w);star=S*.62*np.cos(np.pi/5*1.0)*.52/np.maximum(.2,np.cos(w-b)*.52+np.sin(w-b)*.0+(1-b/w)*-.0)*0
+            pt=S*.66*(.42+.58*np.clip(1-b/w,0,1)**1.35);m=1-ss(-.0004,.0004,rr-pt);c=np.where(m[:,None]>.5,hexl(0x14243a),hexl(0xd0a23e));rm=ss(S*.84,S*.88,rr);h=.0008*rm+.0005*m;ro[:]=.38
+        elif k in('scarf','tail'):
+            w=np.cos(q[:,2]*2*np.pi/.0042+2*np.cos(a*3));h=.0004*w+.0002*a2+.00008*f;c=hexl(0xa32a22)*(1+.14*w+.12*f+.08*a2)[:,None]
+        elif k=='vest':
+            c=np.tile(hexl(0xc92f22),(len(x),1));h=.00006*a2+.00004*f;ro[:]=.62;wb=np.zeros(len(x))
+            for lo in(.115,.245):wb=np.maximum(wb,band(z,hip+lo,hip+lo+.034))
+            up=band(abs(x),.112,.140)*(z>hip+.262);wb=np.maximum(wb,up);weave=np.cos(x*2*np.pi/.0024)*np.cos(z*2*np.pi/.0024);c=c*(1-wb[:,None])+ink*1.35*wb[:,None]*(1+.25*weave[:,None]);h+=wb*(.0012+.00012*weave);ro=ro*(1-wb)+.8*wb
+            zp=np.exp(-((abs(x)-.0075)/.0035)**2)*front*(z<neck-.08);c=c*(1-zp[:,None])+ink*zp[:,None]
+            rf=band(abs(x),.100,.152)*band(z,hip+.352,hip+.384);c=c*(1-rf[:,None])+hexl(0xd9dcd9)*rf[:,None]*(1+.05*weave[:,None]);ro=ro*(1-rf)+.4*rf
+            bk=np.maximum.reduce([band(abs(x),.012,.052)*band(z,hip+lo-.004,hip+lo+.038)*front for lo in(.115,.245)]);c=c*(1-bk[:,None])+hexl(0x20262b)*bk[:,None];h+=bk*.002;ro=ro*(1-bk)+.42*bk;c=c*(1+.035*a40+.03*a160)[:,None]
+        put(M,c);hgt[M]=h;rough[M]=ro
+    elif k=='shoes':
+        c=lin(tex(f'outfit_{SHOE[id]}.jpg',uv));c=c*(.80 if id!='infiesta' else 1.);put(M,c*(1+.06*a40)[:,None]);rough[M]=.62;hgt[M]=.00004*a2
+    elif k=='eyes':
+        c=lin(tex(f"eyes_{people[id]['eye']}.png",uv));w=c.min(1);c=c*np.where(w>.35,.95,1.35)[:,None]*np.where((w>.35)[:,None],np.array([[1,.95,.90]]),1);put(M,c);rough[M]=.07;hgt[M]=0
+valid=pid>=0
+# contact shadow, a little warmer on skin than on cloth
+ao=np.clip(Z['ao'],0,1);sk=np.isin(pid,[part['head'],part['arms']]);eye=pid==part['eyes'];k=np.where(sk,.62,.80)[...,None]*np.where(eye,.35,1)[...,None];A=1-(1-ao[...,None])*k
+A=np.where(sk[...,None],np.stack([A[...,0]**.75,A[...,0]**1.05,A[...,0]**1.08],-1),A);col=np.clip(col*A,0,1)
+# relief: folds plus painted height, in tangent space
+D_=np.zeros((SZ,SZ),'f4')
+for n,i in part.items():D_[pid==i]=pxm[n]
+def grad(ax):
+    d=np.roll(hgt,-1,ax)-np.roll(hgt,1,ax);ok=(np.roll(pid,-1,ax)==pid)&(np.roll(pid,1,ax)==pid);return np.where(ok,d*.5,0)*D_
+gx,gy=grad(1),-grad(0);n=Z['n']*2-1;n[~valid]=(0,0,1);n[np.linalg.norm(n,axis=2)<.3]=(0,0,1)
+lim=lambda g:g/np.sqrt(1+(g/.9)**2)
+n=np.stack([n[...,0]/np.maximum(.25,n[...,2])-lim(gx),n[...,1]/np.maximum(.25,n[...,2])-lim(gy),np.ones((SZ,SZ))],-1);n/=np.linalg.norm(n,axis=2,keepdims=True)
+# bleed the islands outwards so mip levels never pull in the background
+idx=nd.distance_transform_edt(~valid,return_distances=False,return_indices=True);col=col[idx[0],idx[1]];n=n[idx[0],idx[1]];ro=np.clip(rough,.04,1)[idx[0],idx[1]]
+col[:int(SZ*.013)]=1;n[:int(SZ*.013)]=(0,0,1);ro[:int(SZ*.013)]=.55
+sr=np.where(col<=.0031308,col*12.92,1.055*col**(1/2.4)-.055)
+import os;os.makedirs(OUT,exist_ok=True)
+Image.fromarray((sr*255+.5).astype('u1')).save(OUT+id+'-color.webp',quality=82,method=5)
+# red, green: tangent normal; blue: roughness (z is rebuilt in the shader)
+Image.fromarray((np.stack([n[...,0]*.5+.5,n[...,1]*.5+.5,ro],-1)*255+.5).astype('u1')).save(OUT+id+'-relief.webp',quality=84,method=5)
+# geometry
+app=lambda v:np.stack([-v[...,0],v[...,2],v[...,1]],-1)
+P=[];N=[];U=[];C=[];W=[];F=[];o=0;groups={}
+nb=len(D['bones'])
+for k,I in D['info'].items():
+    T=I['T'];u=I['uv'];key=np.concatenate([T.reshape(-1,1).astype(float),np.round(u.reshape(-1,2)*65535)],1);un,inv=np.unique(key,axis=0,return_inverse=True);v=un[:,0].astype(int)
+    P.append(I['q'][v]);N.append(I['N'][v]);U.append(un[:,1:]/65535);C.append(np.full((len(v),4),255));W.append(I['W'][v]);F.append(inv.reshape(-1,3)+o);o+=len(v)
+body=sum(map(len,F))
+head=np.zeros(nb);head[D['bones'].index('head')]=1
+hv=[];hf=[]
+sr1=lambda c:np.where(c<=.0031308,c*12.92,1.055*np.maximum(c,1e-9)**(1/2.4)-.055)
+# sixteen-bit indices: thin the hair if the person would not fit
+room=(65000-o)/sum(len(s['v']) for _,s in D['hs'])
+for k,s in D['hs']:
+    if room<1:
+        ok=np.random.default_rng(9).random(s['r'].max()+1)<room*.99;kv=ok[s['r']];mp=np.cumsum(kv)-1;kf=kv[s['f'][:,0]];rr=np.cumsum(ok)-1
+        s=dict(v=s['v'][kv],n=s['n'][kv],c=s['c'][kv],r=rr[s['r'][kv]],f=mp[s['f'][kf]])
+    v=s['v'];P.append(v);N.append(s['n']);U.append(np.tile([.5,1-.005],(len(v),1)));C.append(np.c_[np.clip(s['c'],0,1)*255,np.full(len(v),255)]);W.append(np.tile(head,(len(v),1)));f=s['f']+o;
+    # shuffle whole strands so a shorter draw range thins the hair evenly
+    r=s['r'][s['f'][:,0]];perm=rng.permutation(r.max()+1);hf.append((f,perm[r]/len(perm)));o+=len(v)
+f=np.concatenate([a for a,_ in hf]);w=np.concatenate([b for _,b in hf]);F.append(f[np.argsort(w,kind='stable')])
+P,N,U,C,W=(np.concatenate(a) for a in(P,N,U,C,W));F=np.concatenate(F)
+print(id,'verts',len(P),'tris',len(F),'body',body)
+assert len(P)<65536
+P=app(P);N=app(N);lo,hi=P.min(0),P.max(0)
+top=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,top,1);w/=w.sum(1,keepdims=True);wi=np.floor(w*255+.5).astype(int);wi[:,0]+=255-wi.sum(1)
+J={k:[round(float(c),5) for c in app(np.asarray(v))] for k,v in D['J'].items()}
+arr={'position':np.round((P-lo)/(hi-lo)*65535).astype('<u2'),'normal':np.c_[np.round(N*127),np.zeros(len(N))].astype('i1'),'uv':np.round(np.clip(U,0,1)*65535).astype('<u2'),'colour':C.astype('u1'),'skin':top.astype('u1'),'weight':wi.astype('u1'),'index':F.astype('<u2')}
+off=0;H={};B=b''
+for k,a in arr.items():b=a.tobytes();b+=b'\0'*(-len(b)%4);H[k]=[off,a.nbytes];off+=len(b);B+=b
+j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
+open(OUT+id+'.bin','wb').write(struct.pack('<II',0x31475254,len(j))+j+B)

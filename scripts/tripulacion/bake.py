@@ -1,0 +1,149 @@
+import sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from compose import *
+from scipy.spatial import cKDTree
+from scipy import ndimage as nd
+from PIL import Image
+import json,struct,time
+id=sys.argv[1];SZ=2048;t0=time.time()
+def log(*a):print(id,*a,round(time.time()-t0,1),flush=True)
+p,H,parts,hs,fn,brim=assemble(id);nb=len(BONES);r=p.rest[:13380];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2]
+# the .blend may predate a change of expression: put the current face on
+setco(parts['skin'],p.body[:13380][:len(parts['skin'].data.vertices)]) if len(parts['skin'].data.vertices)==13380 else None
+low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2}
+def dele(ob,keep):
+    b=bmesh.new();b.from_mesh(ob.data);bad=[f for f in b.faces if not any(keep[v.index] for v in f.verts)]
+    bmesh.ops.delete(b,geom=bad,context='FACES');bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context='VERTS');b.to_mesh(ob.data);b.free()
+def copy(ob,n):
+    o=ob.copy();o.data=ob.data.copy();o.name=n;bpy.context.scene.collection.objects.link(o);return o
+def decimate(ob,tris):
+    b=bmesh.new();b.from_mesh(ob.data);bmesh.ops.triangulate(b,faces=b.faces[:]);b.to_mesh(ob.data);b.free();n=len(ob.data.polygons)
+    if n>tris:
+        active(ob);m=ob.modifiers.new('d','DECIMATE');m.ratio=tris/n;bpy.ops.object.modifier_apply(modifier='d')
+B=p.body[:13380];G=p.G[:13380];gi=lambda *n:G[:,[i for i,x in enumerate(BONES) if x.split('.')[0] in n]].sum(1)
+az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+.20
+h=copy(parts['skin'],'head');dele(h,(gi('head','neck')>.35)&(r[:,2]>neck-.05)&~under)
+arms=(gi('hand')>.02) if id!='gabi' else (gi('hand','fa1','fa2','ua2')>.2)
+a=copy(parts['skin'],'arms');dele(a,arms&(gi('chest','clav')<.2))
+low['head'],low['arms']=h,a
+high={}
+for k,o in list(parts.items()):
+    if k=='skin' or k.startswith('hair'):continue
+    if k in('jacket','trousers','vest'):
+        if k=='jacket' and id=='infiesta':
+            R=attr(o,'rest');dele(o,R[:,2]<neck+.012)
+        l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600}[k]);low[k]=l
+        subdivide(o,1);high[k]=o
+    elif k=='shoes':
+        q=co(o);dele(o,q[:,2]<p.J['foot.L'][2]+.055);decimate(o,1900);low[k]=o
+    else:low[k]=o
+for k,o in low.items():
+    b=bmesh.new();b.from_mesh(o.data);bmesh.ops.triangulate(b,faces=b.faces[:]);b.to_mesh(o.data);b.free()
+for o in bpy.data.objects:
+    if o.name.startswith('hair'):o.hide_render=True;o.hide_set(True)
+parts['skin'].hide_render=True;parts['skin'].hide_set(True)
+def tri(ob):
+    me=ob.data;v=np.zeros(len(me.loops),'i');me.loops.foreach_get('vertex_index',v);return v.reshape(-1,3)
+def getuv(ob,n):
+    a=np.zeros(len(ob.data.loops)*2,'f');ob.data.uv_layers[n].data.foreach_get('uv',a);return a.reshape(-1,3,2).astype(float)
+# atlas: every part starts at true scale times its importance
+for k,o in low.items():
+    q=co(o)[tri(o)];u=getuv(o,'mh');A3=np.linalg.norm(np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]),axis=1)/2;e1,e2=u[:,1]-u[:,0],u[:,2]-u[:,0];Au=abs(e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0])/2
+    f=math.sqrt(A3.sum()/max(1e-12,Au.sum()))*dens.get(k,1);n=o.data.uv_layers.new(name='atlas');n.data.foreach_set('uv',(u*f).astype('f').ravel());o.data.uv_layers.active=n
+    n.active_render=True
+bpy.ops.object.select_all(action='DESELECT')
+for o in low.values():o.select_set(True);bpy.context.view_layer.objects.active=o
+bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.select_all(action='SELECT')
+bpy.ops.uv.pack_islands(rotate=True,rotate_method='CARDINAL',scale=True,margin_method='FRACTION',margin=.0035,shape_method='CONCAVE');bpy.ops.object.mode_set(mode='OBJECT')
+top=0
+for o in low.values():
+    u=getuv(o,'atlas')*.985;o.data.uv_layers['atlas'].data.foreach_set('uv',u.astype('f').ravel());top=max(top,u.max())
+log('packed',top)
+tree=cKDTree(r);part={k:i for i,k in enumerate(low)}
+def weights(R,k,ob=None):
+    if k in('head','arms') :
+        d,i=tree.query(R,1);return G[i]
+    out=np.zeros((len(R),nb))
+    if k in('eyes','hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem'):out[:,BONES.index('head')]=1;return out
+    d,i=tree.query(R,10);w=1/(d+.004)**2;w/=w.sum(1,keepdims=True);out=(G[i]*w[...,None]).sum(1)
+    if k=='vest':
+        for j,b in enumerate(BONES):
+            if b.split('.')[0] not in('pelvis','spine','chest'):out[:,j]*=.0
+        out[:,BONES.index('chest')]+=1e-6
+    if k in('tail',) or k.startswith('gilt'):out[:]=0;out[:,BONES.index('chest')]=1
+    if k=='shoes':
+        for j,b in enumerate(BONES):
+            if not b.startswith(('foot','shin')):out[:,j]=0
+    if k=='jacket':
+        for j,b in enumerate(BONES):
+            if b in('head','hand.L','hand.R'):out[:,j]*=.15
+            if b.startswith('th'):out[:,j]*=.35
+    out/=out.sum(1,keepdims=True)
+    if ob is not None and k!='shoes':out=relax(ob,out,5)
+    return out
+def restof(o,k):
+    if 'rest' in o.data.attributes:
+        R=attr(o,'rest').astype(float)
+        if k in('head','arms') or len(R):
+            return R
+    return None
+info={}
+hirest={}
+for k,o in low.items():
+    q=co(o)
+    if k in('head','arms'):d,i=cKDTree(B).query(q);R=r[i]
+    elif k in high:
+        hq=co(high[k]);hr=attr(high[k],'rest');d,i=cKDTree(hq).query(q);R=hr[i].astype(float)
+    elif k=='shoes':d,i=cKDTree(B).query(q);R=r[i]
+    else:R=q.copy()
+    W=weights(R,k,o)
+    if k=='shoes':
+        s=np.sign(q[:,0]);W[:]=0
+        for sg,b in((1,'.L'),(-1,'.R')):W[s==sg,BONES.index('foot'+b)]=1
+    info[k]=dict(q=q,R=R,W=W,N=normals(o),T=tri(o),uv=getuv(o,'atlas'),mh=getuv(o,'mh'))
+# rasterise parts into the atlas
+pid=np.full((SZ,SZ),-1,'i2');PX={n:np.zeros((SZ,SZ,c),'f4') for n,c in(('R',3),('q',3),('mh',2),('extra',2))};pxm={}
+glove=p.W[:13380,[i for i,b in enumerate(p.names) if b.startswith('finger') and b.split('.')[0][-1] in '23' or b.startswith('finger1-3')]].sum(1)
+hand=p.G[:13380,[BONES.index('hand.L'),BONES.index('hand.R')]].sum(1)
+def bearddens(q,n):return max((fn['beard'](q,n) if fn['beard'] else 0),(1 if fn['moustache'](q,n) else 0),fn['scalp'](q,n))
+for k,I in info.items():
+    ex=np.zeros((len(I['q']),2))
+    if k in('head','arms'):
+        d,i=cKDTree(B).query(I['q']);ex[:,0]=glove[i];ex[:,1]=hand[i]
+        if k=='head':ex[:,0]=[bearddens(x,n) for x,n in zip(I['q'],I['N'])]
+    U=I['uv'];U=np.stack([U[...,0]*SZ-.5,(1-U[...,1])*SZ-.5],-1);T=I['T'];A3=0;A2=0
+    for t in range(len(T)):
+        a,b,c=U[t];x0,y0=np.floor(U[t].min(0)-1).astype(int);x1,y1=np.ceil(U[t].max(0)+1).astype(int);x0,y0=max(0,x0),max(0,y0);x1,y1=min(SZ-1,x1),min(SZ-1,y1)
+        den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1])
+        if abs(den)<1e-9:continue
+        Y,X=np.mgrid[y0:y1+1,x0:x1+1];l1=((b[1]-c[1])*(X-c[0])+(c[0]-b[0])*(Y-c[1]))/den;l2=((c[1]-a[1])*(X-c[0])+(a[0]-c[0])*(Y-c[1]))/den;l3=1-l1-l2
+        m=(l1>=-.02)&(l2>=-.02)&(l3>=-.02)
+        if not m.any():continue
+        L=np.stack([l1[m],l2[m],l3[m]],1);yy,xx=Y[m],X[m];pid[yy,xx]=part[k];v=T[t]
+        PX['R'][yy,xx]=L@I['R'][v];PX['q'][yy,xx]=L@I['q'][v];PX['mh'][yy,xx]=L@I['mh'][t];PX['extra'][yy,xx]=L@ex[v]
+        A2+=abs(den)/2;A3+=np.linalg.norm(np.cross(I['q'][v[1]]-I['q'][v[0]],I['q'][v[2]]-I['q'][v[0]]))/2
+    pxm[k]=math.sqrt(A2/A3)
+log('raster',(pid>=0).mean(),{k:round(v) for k,v in pxm.items()})
+# folds from the simulation and contact shadow
+img=bpy.data.images.new('n',SZ,SZ,float_buffer=True);img.colorspace_settings.name='Non-Color';img.pixels.foreach_set(np.tile(np.array([.5,.5,1,1],'f'),SZ*SZ))
+ao=bpy.data.images.new('ao',SZ,SZ,float_buffer=True);ao.colorspace_settings.name='Non-Color'
+def bakemat(im):
+    m=bpy.data.materials.new('b');m.use_nodes=True;t=m.node_tree.nodes.new('ShaderNodeTexImage');t.image=im;m.node_tree.nodes.active=t;return m
+s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.device='CPU'
+mn,ma=bakemat(img),bakemat(ao)
+for o in bpy.data.objects:
+    if o.type=='MESH':o.data.materials.clear()
+s.cycles.samples=1
+for k,o in high.items():
+    l=low[k];l.data.materials.append(mn);o.data.materials.append(bpy.data.materials.new('x'));bpy.ops.object.select_all(action='DESELECT');o.select_set(True);l.select_set(True);bpy.context.view_layer.objects.active=l
+    bpy.ops.object.bake(type='NORMAL',use_selected_to_active=True,cage_extrusion=.006,max_ray_distance=.014,use_clear=False,margin=6,normal_space='TANGENT')
+    o.hide_render=True;o.hide_set(True);l.data.materials.clear()
+for o in low.values():o.data.materials.append(ma)
+bpy.ops.object.select_all(action='DESELECT')
+for o in low.values():o.select_set(True);bpy.context.view_layer.objects.active=o
+s.cycles.samples=24;w=bpy.data.worlds.new('w2');s.world=w;w.light_settings.distance=.35
+bpy.ops.object.bake(type='AO',use_clear=True,margin=6)
+def px(im):
+    a=np.zeros(SZ*SZ*4,'f');im.pixels.foreach_get(a);return a.reshape(SZ,SZ,4)[::-1,:,:3].copy()
+np.savez(f'{TMP}/bake-{id}.npz',n=px(img),ao=px(ao)[...,0],pid=pid,**PX);
+import pickle;pickle.dump(dict(info=info,pxm=pxm,part=part,hs=[(k,s) for k,s,_ in hs],J=p.J,Hc=H.c,top=H.top,hip=hip,neck=neck,sh=p.h('upperarm01.L'),el=p.h('lowerarm01.L'),wr=p.h('wrist.L'),eye=p.h('eye.L'),bones=BONES,mouth=p.h('oris05'),emb=co(parts['emblem']).mean(0) if 'emblem' in parts else None,knee=p.h('lowerleg01.L'),nose=p.h('levator06.L'),ear=p.h('head')),open(f'{TMP}/bake-{id}.pkl','wb'))
+log('baked')
