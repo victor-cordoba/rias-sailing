@@ -211,7 +211,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/insignia-cies-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres. Si el dibujo cambia de verdad, usar otro nombre de archivo. El del capitán y el de las Cíes compartieron `capitan.svg` y los navegadores pueden conservar la copia antigua.
 
-El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://github.com/google/fonts/tree/main/ofl/dmserifdisplay) de Google y Adobe. Ajustes de espacios, composición y color, ficheros fuente Regular `bc5ed0cea657f264ea9c2a11a54da62ed619c5da` e Italic `5369414a2df59bf462a88aa0f04a81ff18f1eb80`. [Licencia OFL 1.1](public/fonts/DM-Serif-OFL.txt). El gráfico se sirve localmente. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
+El [rótulo](public/rotulo-ocaso.svg) usa contornos de Shrikhand, de Jonny Pinhorn, versión latina de [Fontsource](https://www.npmjs.com/package/@fontsource/shrikhand). [Licencia OFL 1.1](public/fonts/Shrikhand-OFL.txt). El rótulo anterior, en DM Serif Display, sigue en las imágenes de la portada del repositorio, con su [licencia](public/fonts/DM-Serif-OFL.txt). El fondo de la portada, [ocaso-cies.svg](public/ocaso-cies.svg), comparte la silueta de la insignia. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
 
 ## Baiona
 

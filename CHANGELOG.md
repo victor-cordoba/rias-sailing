@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **Portada nueva**. El logo ocupa toda la pantalla: el sol tras las Cíes, la vela y la espuma, que se dibuja mientras carga. El título estrena letra.
+
 - El logo de las Cíes estrena nombre de archivo para que ningún móvil siga mostrando el del capitán que tenía guardado.
 
 - **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
