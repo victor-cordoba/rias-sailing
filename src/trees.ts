@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {attribute,cameraPosition,cameraViewMatrix,floor,mix,mod,positionGeometry,step,texture,uv,varying,vec2,vec3,vec4} from 'three/tsl'
+import {landImage} from './land-cover.ts'
 
 // Stands of maritime pine, eucalyptus and oak rendered from modelled trees
 // (scripts/costa/arboles.py): albedo with its own occlusion, and relief.
@@ -11,8 +12,7 @@ function leaves(atlas:Atlas){
   const known=shared.get(atlas)
   if(known)return known
   const rows=atlas==='arboles'?2:1
-  const loader=new T.TextureLoader()
-  const map=loader.load('./geodata/'+atlas+'.webp'),relief=loader.load('./geodata/'+atlas+'-relieve.webp')
+  const map=landImage(atlas),relief=landImage(atlas+'-relieve')
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=relief.anisotropy=4
   // Root (x, z) and cell of each stand. Cells 4 to 7 mirror 0 to 3.

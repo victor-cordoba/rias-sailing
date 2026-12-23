@@ -20,17 +20,16 @@ def decimate(ob,tris):
     if n>tris:
         active(ob);m=ob.modifiers.new('d','DECIMATE');m.ratio=tris/n;bpy.ops.object.modifier_apply(modifier='d')
 B=p.body[:13380];G=p.G[:13380];gi=lambda *n:G[:,[i for i,x in enumerate(BONES) if x.split('.')[0] in n]].sum(1)
-az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+.20
+az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id not in('infiesta','patoso') else 9)
 h=copy(parts['skin'],'head');dele(h,(gi('head','neck')>.35)&(r[:,2]>neck-.05)&~under)
-arms=(gi('hand')>.02) if id!='gabi' else (gi('hand','fa1','fa2','ua2')>.2)
+arms=(gi('hand')>.02) if id not in('gabi','patoso') else (gi('hand','fa1','fa2','ua2')>.2)
+if id=='patoso':arms|=r[:,2]<p.h('lowerleg01.L')[2]+.13;dens['arms']=.8
 a=copy(parts['skin'],'arms');dele(a,arms&(gi('chest','clav')<.2))
 low['head'],low['arms']=h,a
 high={}
 for k,o in list(parts.items()):
     if k=='skin' or k.startswith('hair'):continue
     if k in('jacket','trousers','vest'):
-        if k=='jacket' and id=='infiesta':
-            R=attr(o,'rest');dele(o,R[:,2]<neck+.012)
         l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600}[k]);low[k]=l
         subdivide(o,1);high[k]=o
     elif k=='shoes':
