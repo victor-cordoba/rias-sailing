@@ -157,7 +157,7 @@ La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego ob
 
 ## Identidad del capitán
 
-[Retrato vectorial del emblema anterior](docs/opciones-logos/historial/02-capitan-activo.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Vigo](public/vigo.svg) se lee de izquierda a derecha en banderas del Código Internacional de Señales y en morse (`...- .. --. ---`). La animación afecta al texto de carga. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
+[Retrato vectorial del emblema anterior](docs/opciones-logos/historial/02-capitan-activo.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Banderas](public/banderas.svg) reúne C, A, R, L y O del Código Internacional de Señales con la paleta de la insignia. En la portada forman «CARALLO»: cada una sale cuando termina una parte real del arranque ([hoist.ts](src/hoist.ts)). Las [banderas de Vigo](docs/opciones-logos/historial/vigo.svg) anteriores se conservan en el historial. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
 
 [Barlow Condensed ExtraBold](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) de The Barlow Project Authors. TTF original alojado en el juego, [SIL OFL 1.1](public/fonts/Barlow-OFL.txt). Se usa en los titulares de la portada y el arcade. Outfit sigue en los instrumentos.
 
@@ -211,7 +211,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/insignia-cies-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres. Si el dibujo cambia de verdad, usar otro nombre de archivo. El del capitán y el de las Cíes compartieron `capitan.svg` y los navegadores pueden conservar la copia antigua.
 
-El [rótulo](public/rotulo-ocaso.svg) usa contornos de Shrikhand, de Jonny Pinhorn, versión latina de [Fontsource](https://www.npmjs.com/package/@fontsource/shrikhand). [Licencia OFL 1.1](public/fonts/Shrikhand-OFL.txt). El rótulo anterior, en DM Serif Display, sigue en las imágenes de la portada del repositorio, con su [licencia](public/fonts/DM-Serif-OFL.txt). El fondo de la portada, [ocaso-cies.svg](public/ocaso-cies.svg), comparte la silueta de la insignia. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
+El [rótulo](public/rotulo-ocaso.svg) usa contornos de Shrikhand, de Jonny Pinhorn, versión latina de [Fontsource](https://www.npmjs.com/package/@fontsource/shrikhand). La misma letra se sirve en [Shrikhand-Latin.woff2](public/fonts/Shrikhand-Latin.woff2) para nombres y titulares, con la variable `--display`. [Licencia OFL 1.1](public/fonts/Shrikhand-OFL.txt). El rótulo anterior, en DM Serif Display, sigue en las imágenes de la portada del repositorio, con su [licencia](public/fonts/DM-Serif-OFL.txt). El fondo de la portada, [ocaso-cies.svg](public/ocaso-cies.svg), comparte la silueta de la insignia. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
 
 ## Baiona
 

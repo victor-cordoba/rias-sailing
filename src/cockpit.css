@@ -13,6 +13,11 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
   font-weight:800;
   font-display:swap;
 }
+@font-face{
+  font-family:Shrikhand;
+  src:url('/fonts/Shrikhand-Latin.woff2') format('woff2');
+  font-display:swap;
+}
 /* La insignia sin su aro ocupa toda la portada. --logo es el lado del dibujo,
    --horizon la altura de la línea del mar y --middle el centro de la vela y el sol. */
 #splash:not([hidden]){
@@ -28,8 +33,7 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
   top:calc(var(--horizon) + var(--logo)*.435);display:flex;flex-direction:column;align-items:flex-start}
 #splash h1{margin:0;line-height:0;rotate:-5deg;transform-origin:0 100%}
 #splash h1 img{display:block;width:min(82vw,50vh);height:auto}
-#splash .signal{width:min(42vw,23vh);height:auto;margin:3vh 0 0 -1.4vh}
-#splash p{margin:1.2vh 0 0;font-size:clamp(15px,2.5vh,28px);font-weight:620;line-height:1.3}
+#splash p{margin:3vh 0 0;font-size:clamp(15px,2.5vh,28px);font-weight:620;line-height:1.3}
 #splash #status{position:static;width:auto;max-width:34em;margin-top:.3em;text-align:left;color:var(--spray);font-size:clamp(14px,2vh,21px);line-height:1.4}
 #status span{display:inline-block;animation:type-in 1.25s steps(19,end)}
 @keyframes type-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -41,22 +45,53 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
 #splash .destellos path{animation:destello 1.7s ease-in-out infinite alternate}
 #splash .destellos path:nth-child(even){animation-delay:-.9s}
 @keyframes destello{to{opacity:.35}}
+/* Cada parte del arranque suelta un fardo y sale su bandera: C, A, R, A, L, L, O.
+   Seis tiras por bandera bastan para que ondee solo con transform, que sigue
+   moviéndose aunque la escena ocupe el hilo principal. */
+#hoist{--w:min(9.8vw,6vh);--strip:calc(var(--w)/6);--h:calc(var(--strip)*5);display:flex;gap:calc(var(--w)*.225);margin-top:2.4vh}
+/* Tiras de píxeles enteros: sin rayas finas entre una y otra. */
+@supports(width:round(down,1px,1px)){#hoist{--strip:round(down,calc(var(--w)/6),1px)}}
+#hoist[hidden]{display:none}
+#hoist i{position:relative;display:block;width:calc(var(--strip)*6);height:var(--h)}
+#hoist i::before{content:'';position:absolute;inset:8% auto 8% 0;width:max(4px,13%);border-radius:9px;background:var(--spray);opacity:.42}
+#hoist .up+i:not(.up)::before{animation:fardo .8s ease-in-out infinite alternate}
+#hoist .up::before{opacity:0;transition:opacity .12s var(--wait,0s)}
+#hoist b{position:absolute;top:0;left:calc(var(--n)*var(--strip));width:calc(var(--strip) + 1px);height:var(--h);opacity:0;
+  background:url('/banderas.svg') calc(var(--n)*var(--strip)*-1) calc(var(--flag)*var(--h)*-34/30)/calc(var(--strip)*6) auto no-repeat}
+#hoist b:last-child{width:var(--strip)}
+#hoist .up b{opacity:1;animation:ondea 1.5s linear infinite;animation-delay:calc((var(--n) - 9)*.17s)}
+#hoist .up{transform-origin:0 50%;animation:suelta .62s cubic-bezier(.2,1.5,.4,1) var(--wait,0s) both}
+#hoist .c{--flag:0}#hoist .a{--flag:1}#hoist .r{--flag:2}#hoist .l{--flag:3}#hoist .o{--flag:4}
+#hoist b:nth-child(1){--n:0}#hoist b:nth-child(2){--n:1}#hoist b:nth-child(3){--n:2}
+#hoist b:nth-child(4){--n:3}#hoist b:nth-child(5){--n:4}#hoist b:nth-child(6){--n:5}
+@keyframes fardo{from{transform:none;opacity:.42}to{transform:translateY(-12%);opacity:1}}
+@keyframes suelta{from{transform:translateY(45%) scaleX(.08);opacity:0}35%{transform:translateY(-14%) scaleX(.12);opacity:1}to{transform:none;opacity:1}}
+@keyframes ondea{
+  0%{transform:translateY(calc(var(--h)*0*(var(--n) + .5))) skewY(calc((0 + -0.0534*(var(--n) + .5))*1rad))}
+  12.5%{transform:translateY(calc(var(--h)*0.0106*(var(--n) + .5))) skewY(calc((0.053 + -0.0378*(var(--n) + .5))*1rad))}
+  25%{transform:translateY(calc(var(--h)*0.015*(var(--n) + .5))) skewY(calc((0.075 + 0*(var(--n) + .5))*1rad))}
+  37.5%{transform:translateY(calc(var(--h)*0.0106*(var(--n) + .5))) skewY(calc((0.053 + 0.0378*(var(--n) + .5))*1rad))}
+  50%{transform:translateY(calc(var(--h)*0*(var(--n) + .5))) skewY(calc((0 + 0.0534*(var(--n) + .5))*1rad))}
+  62.5%{transform:translateY(calc(var(--h)*-0.0106*(var(--n) + .5))) skewY(calc((-0.053 + 0.0378*(var(--n) + .5))*1rad))}
+  75%{transform:translateY(calc(var(--h)*-0.015*(var(--n) + .5))) skewY(calc((-0.075 + 0*(var(--n) + .5))*1rad))}
+  87.5%{transform:translateY(calc(var(--h)*-0.0106*(var(--n) + .5))) skewY(calc((-0.053 + -0.0378*(var(--n) + .5))*1rad))}
+  100%{transform:translateY(calc(var(--h)*0*(var(--n) + .5))) skewY(calc((0 + -0.0534*(var(--n) + .5))*1rad))}
+}
 @media(orientation:landscape){
   #splash:not([hidden]){--horizon:47vh;--middle:73vw;--logo:min(66vw,100vh)}
-  #splash .title{left:max(5vw,env(safe-area-inset-left));right:auto;top:calc(var(--horizon) + 9vh)}
-  #splash h1 img{width:min(44vw,80vh)}
-  #splash .signal{width:min(17vw,31vh);margin-top:4vh}
-  #splash p{font-size:clamp(14px,min(2vw,3.4vh),30px)}
+  #splash .title{left:max(5vw,env(safe-area-inset-left));right:auto;top:calc(var(--horizon) + 6vh)}
+  #splash h1 img{width:min(40vw,74vh)}
+  #hoist{--w:min(4.7vw,8.6vh)}
+  #splash p{margin-top:3vh;font-size:clamp(14px,min(2vw,3.4vh),30px)}
   #splash #status{max-width:44vw;font-size:clamp(12px,min(1.5vw,2.6vh),22px)}
 }
 @media(orientation:landscape) and (max-height:520px){
   #splash:not([hidden]){--horizon:42vh;--logo:min(66vw,96vh)}
   #splash .title{top:calc(var(--horizon) + 8vh)}
   #splash h1 img{width:min(44vw,76vh)}
-  #splash .signal{margin-top:2.6vh}
-  #splash p{margin-top:.6vh}
+  #splash p{margin-top:2.4vh}
 }
-@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#splash *,#splash *::before{animation:none!important}}
 body header{display:flex;align-items:center;height:44px;justify-content:flex-start;gap:5px}
 #skipper,body #actions button,body #settings summary{
   border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;

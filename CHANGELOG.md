@@ -2,7 +2,7 @@
 
 ## En desarrollo
 
-- **Portada nueva**. El logo ocupa toda la pantalla: el sol tras las Cíes, la vela y la espuma, que se dibuja mientras carga. El título estrena letra.
+- **Portada nueva**. El logo ocupa toda la pantalla: el sol tras las Cíes, la vela y la espuma, que se dibuja mientras carga. El título estrena letra. Las banderas náuticas pasan a ser la carga: siete fardos que se abren uno a uno según arranca el juego y deletrean «CARALLO».
 
 - El logo de las Cíes estrena nombre de archivo para que ningún móvil siga mostrando el del capitán que tenía guardado.
 
