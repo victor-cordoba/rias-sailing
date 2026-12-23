@@ -21,4 +21,4 @@ Abre [el juego en local](http://127.0.0.1:5173). La versión actual funciona sin
 | Navegación | [Modelo propio](../src/sim.ts) a 60 pasos por segundo. Viento aparente vectorial, inercia, escora, respuesta del timón y una polar de prueba. |
 | Mar | La superficie, la boya y cinco puntos del casco consultan la misma función de oleaje. |
 | Controles | [Bucle de juego](../src/main.ts) con simulación independiente del ritmo de dibujo. |
-| Pruebas | [Node Test Runner](../tests/sim.test.mjs), comprobación de tipos y compilación de producción con `npm run check`. [Pruebas de escuela](../tests/mission.test.mjs) y [Chrome](../scripts/browser.mjs) en Actions. |
+| Pruebas | [Node Test Runner](../tests/sim.test.mjs), comprobación de tipos y compilación de producción con `npm run check`. [Pruebas de escuela](../tests/mission.test.mjs) y [Chrome](../scripts/browser.mjs) en local. Actions solo arranca a mano. |
