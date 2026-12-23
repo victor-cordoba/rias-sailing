@@ -111,10 +111,15 @@ export function helm(parent:T.Object3D,drawn:T.Object3D[][]){
     people.set(id,made)
     return made
   }
-  function draw(id:PilotId,s:Run,clock:number){
+  let shown:PilotId|undefined
+  const pending=(id:PilotId)=>id==='gaspar'?gasparPending():bodyPending(id)
+  function draw(chosen:PilotId,s:Run,clock:number){
+    // Nobody leaves the wheel until the next one has come aboard.
+    const id=!person(chosen)&&pending(chosen)&&shown?shown:chosen
     const mine=person(id),size=pilotScale(s.jet)
+    if(mine)shown=id
     // The simple figure is only for a download that failed.
-    const spare=!mine&&!(id==='gaspar'?gasparPending():bodyPending(id))
+    const spare=!mine&&!pending(id)
     for(const o of drawn.flat())o.visible=spare
     for(const p of people.values())p.mesh.visible=p===mine
     if(!mine)return
