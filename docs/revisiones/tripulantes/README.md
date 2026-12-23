@@ -11,7 +11,7 @@ Capturas de `dist` en Chromium con WebGL 2 por software, hechas con [crew.mjs](.
 
 ![iPhone apaisado, con la línea del horizonte en el panel](iphone-apaisado.jpg)
 
-La pantalla sigue la portada, con el atardecer arriba, el mar debajo y los retratos en círculo sobre el horizonte, como la insignia. Queda la [versión anterior](../../pruebas/selector-anterior/), con flechas y tarjetas.
+Se pasa de uno en uno, con el nombre en letras enormes detrás de cada persona y su frase debajo. La letra y los colores salen de variables, para ir a juego con la pantalla de inicio. Quedan las versiones anteriores: [flechas y tarjetas](../../pruebas/selector-anterior/) y [retratos en el horizonte](../../pruebas/selector-horizonte/).
 
 El recorrido abre el menú, pasa por varios, repite un saludo, elige y vuelve al barco. Falta medir la fluidez en un iPhone y un iPad reales. `WEBGPU=1` repite el recorrido con WebGPU por software.
 
