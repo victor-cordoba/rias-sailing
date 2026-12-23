@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {normalMap,texture,vec3} from 'three/tsl'
+import {mix as mixed,normalMap,texture,vec3,vec4} from 'three/tsl'
 import {at,cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
 
 // Modelled crew. One skinned mesh per person, bound in a seated pose with
@@ -107,25 +107,36 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const {g,s,k}=q,f=k>0?2:8
       const grip=frames[f+2].p,elbow=frames[f+1].p,own=frames[f+2]
       const rest=inChest(g('ua1'))
-      // Orientation of the fist: around the shaft, knuckles away from the elbow.
-      const axis=unit(shafts[i]??own.x),pull=minus(grip,elbow)
-      const point=unit(plus(pull,axis,-dot(pull,axis)))
-      const about=(sign:number)=>{
-        const t=scale(axis,sign)
-        return compose(basis(t,cross(t,point)),q.hand)
+      const axis=unit(shafts[i]??own.x),limit=q.upper+q.fore
+      // A hand close to the shoulder lets the elbow hang down and outwards.
+      const tuck=1-smooth(.34,.82,length(minus(grip,rest))/limit)
+      const hang=plus(plus(scale(chest[1],-1),chest[0],.42*k),chest[2],.2)
+      const aim=(from:V,to:V)=>mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
+      // Orientation of the fist: around the shaft, knuckles away from the
+      // elbow. The wrist moves the elbow a little, so settle it twice.
+      let joint=mix(elbow,plus(rest,hang,q.upper*.8),tuck),wrist=grip,shoulder=rest
+      let fist=chest,hinge=bend(rest,grip,aim(rest,grip),q.upper,q.fore)
+      for(let pass=0;pass<2;pass++){
+        const pull=minus(grip,joint)
+        const point=unit(plus(pull,axis,-dot(pull,axis)))
+        const about=(sign:number)=>{
+          const t=scale(axis,sign)
+          return compose(basis(t,cross(t,point)),q.hand)
+        }
+        fist=about(1)
+        const other=about(-1),natural=compose(chest,swing(minus(g('hand'),g('fa1')),times(flip(chest),pull)))
+        const near=(m:M)=>dot(m[0],natural[0])+dot(m[1],natural[1])+dot(m[2],natural[2])
+        // Keep the thumb on its side until the other one is clearly easier.
+        const gain=near(fist)-near(other)
+        if(!thumbs[i])thumbs[i]=gain<0?-1:1
+        else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
+        if(thumbs[i]<0)fist=other
+        wrist=minus(grip,times(fist,q.reach))
+        const span=minus(wrist,rest)
+        shoulder=plus(rest,unit(span),.05*smooth(.80,1.16,length(span)/limit))
+        hinge=bend(shoulder,wrist,aim(shoulder,wrist),q.upper,q.fore)
+        joint=hinge.joint
       }
-      let fist=about(1)
-      const other=about(-1),natural=compose(chest,swing(minus(g('hand'),g('fa1')),times(flip(chest),pull)))
-      const near=(m:M)=>dot(m[0],natural[0])+dot(m[1],natural[1])+dot(m[2],natural[2])
-      // Keep the thumb on its side until the other one is clearly easier.
-      const gain=near(fist)-near(other)
-      if(!thumbs[i])thumbs[i]=gain<0?-1:1
-      else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
-      if(thumbs[i]<0)fist=other
-      const wrist=minus(grip,times(fist,q.reach))
-      const stretch=length(minus(wrist,rest)),limit=q.upper+q.fore
-      const shoulder=plus(rest,unit(minus(wrist,rest)),.05*smooth(.80,1.16,stretch/limit))
-      const hinge=bend(shoulder,wrist,minus(elbow,mix(shoulder,wrist,.5)),q.upper,q.fore)
       const ua=compose(basis(minus(hinge.joint,shoulder),hinge.normal),q.ua)
       const fa=compose(basis(minus(wrist,hinge.joint),hinge.normal),q.fa)
       const base=inChest(g('clav'))
@@ -177,8 +188,10 @@ export function parseBody(data:ArrayBuffer){
   return {header,geo}
 }
 
-export type BodyId='nemo'|'gabi'|'infiesta'
-export type Body={geo:T.BufferGeometry,header:Header,material:T.Material}
+// The «equipo» pair is the light version for rival and passing crews. Its
+// dyed panels are pale and take the colour of each boat.
+export type BodyId='nemo'|'gabi'|'infiesta'|'nemo-equipo'|'gabi-equipo'
+export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
 const bodies=new Map<BodyId,{ready?:Body}>()
 
 function clothing(colour:T.Texture,relief:T.Texture){
@@ -187,14 +200,29 @@ function clothing(colour:T.Texture,relief:T.Texture){
     map.anisotropy=4
     map.needsUpdate=true
   }
-  const material=new T.MeshStandardNodeMaterial({map:colour,vertexColors:true,side:T.DoubleSide})
-  // Red and green carry the tangent-space slope, blue the roughness.
-  const packed=texture(relief),slope=packed.rg.mul(2).sub(1)
-  const z=slope.dot(slope).oneMinus().max(.04).sqrt()
-  material.normalNode=normalMap(vec3(packed.r,packed.g,z.mul(.5).add(.5)))
-  material.roughnessNode=packed.b
-  material.name='Tripulante'
-  return material
+  function tailored(team?:number){
+    const material=new T.MeshStandardNodeMaterial({map:colour,vertexColors:true,side:T.DoubleSide})
+    if(team!==undefined){
+      const cloth=texture(colour),dye=new T.Color(team)
+      material.colorNode=vec4(cloth.rgb.mul(mixed(vec3(dye.r,dye.g,dye.b),vec3(1),cloth.a)),1)
+    }
+    // Red and green carry the tangent-space slope, blue the roughness.
+    const packed=texture(relief),slope=packed.rg.mul(2).sub(1)
+    const z=slope.dot(slope).oneMinus().max(.04).sqrt()
+    material.normalNode=normalMap(vec3(packed.r,packed.g,z.mul(.5).add(.5)))
+    material.roughnessNode=packed.b
+    material.name='Tripulante'
+    return material
+  }
+  const plain=new Map<number|undefined,T.Material>()
+  return (team?:number)=>{
+    let material=plain.get(team)
+    if(!material){
+      material=tailored(team)
+      plain.set(team,material)
+    }
+    return material
+  }
 }
 
 // Starts one download per person. Until it lands, or if it fails, the
@@ -221,13 +249,13 @@ export function bodyFor(id:BodyId):Body|undefined{
   return entry.ready
 }
 
-export function dress({geo,header,material}:Body){
+export function dress({geo,header,material}:Body,team?:number){
   const solver=crewSolver(header)
   const skeleton=new T.Skeleton(header.bones.map(()=>new T.Bone()))
   skeleton.boneMatrices=solver.matrices
   // The solver writes the palette itself; there is no bone hierarchy to walk.
   skeleton.update=()=>{}
-  const mesh=new T.SkinnedMesh(geo,material)
+  const mesh=new T.SkinnedMesh(geo,material(team))
   mesh.bindMode=T.DetachedBindMode
   mesh.bind(skeleton,new T.Matrix4())
   mesh.frustumCulled=false
