@@ -41,10 +41,10 @@ Las cifras de navegación y malla son ensayos numéricos del prototipo en V8. No
 
 | Pantalla | Exterior | Bañera |
 | --- | --- | --- |
-| 390 × 844 · desarrollo | ![Exterior en móvil](img/escuela-390x844-exterior.jpg) | ![Bañera en móvil](img/escuela-390x844-banera.jpg) |
-| 874 × 402 · dist | ![Exterior apaisado](img/escuela-874x402-exterior.jpg) | ![Bañera apaisada](img/escuela-874x402-banera.jpg) |
-| 1194 × 834 · desarrollo | ![Exterior en tableta](img/escuela-1194x834-exterior.jpg) | ![Bañera en tableta](img/escuela-1194x834-banera.jpg) |
-| 1440 × 900 · desarrollo | ![Exterior en escritorio](img/escuela-1440x900-exterior.jpg) | ![Bañera en escritorio](img/escuela-1440x900-banera.jpg) |
+| 390 × 844 · desarrollo | ![Exterior en móvil](pruebas/primeras/escuela-390x844-exterior.jpg) | ![Bañera en móvil](pruebas/primeras/escuela-390x844-banera.jpg) |
+| 874 × 402 · dist | ![Exterior apaisado](pruebas/primeras/escuela-874x402-exterior.jpg) | ![Bañera apaisada](pruebas/primeras/escuela-874x402-banera.jpg) |
+| 1194 × 834 · desarrollo | ![Exterior en tableta](pruebas/primeras/escuela-1194x834-exterior.jpg) | ![Bañera en tableta](pruebas/primeras/escuela-1194x834-banera.jpg) |
+| 1440 × 900 · desarrollo | ![Exterior en escritorio](pruebas/primeras/escuela-1440x900-exterior.jpg) | ![Bañera en escritorio](pruebas/primeras/escuela-1440x900-banera.jpg) |
 
 En móvil horizontal, tableta y escritorio se distinguen la boya por estribor y el reflejo solar. Desde la bañera el mástil se cruza con el título en móvil. Las lomas son siluetas sin detalle y falta estela. El reflejo es una aproximación cromática y la vela se deforma en bloque. Estas imágenes sirven para comparar avances futuros.
 
