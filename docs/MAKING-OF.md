@@ -64,7 +64,7 @@ These figures cover `main` up to the release of the new front page, on 23 Decemb
 | **Codex, with GPT Astra 6.3** | Built the foundations: the engine, the ría, the four boats, the race, the sailing school and the first Fariña Express, from 0.1.0 to 0.13.0. Later it came back to model the boats in Blender. |
 | **Claude Opus 5.6** | Took over at 0.14.0: tacking, an upwind race course, light and sea, modelled people, trees, Gaspar, the new Fariña Express and this documentation. |
 
-Claude's commits are signed in Git. Those from the Codex stage do not name a model, so that detail comes from León.
+The commits do not say which GPT model Codex used. That detail comes from León.
 
 ## How we worked
 

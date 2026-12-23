@@ -64,7 +64,7 @@ Son datos de `main` hasta la publicación de esta portada, el 23 de diciembre de
 | **Codex, con GPT Astra 6.3** | Levantó el proyecto: el motor, la ría, los cuatro barcos, la regata, la escuela y el primer Fariña Express, de la 0.1.0 a la 0.13.0. Después volvió para modelar los barcos en Blender. |
 | **Claude Opus 5.6** | Tomó el relevo en la 0.14.0: viradas, regata con ceñida, luz y mar, personas modeladas, arbolado, Gaspar, el nuevo Fariña Express y esta documentación. |
 
-Los commits de Claude llevan su firma en Git. Los de la etapa de Codex no indican el modelo, así que ese dato es de León.
+Los commits no indican qué modelo de GPT usó Codex. Ese dato es de León.
 
 ## Cómo trabajamos
 
