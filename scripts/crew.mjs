@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 const [width=1194,height=834]=process.argv.slice(2).map(Number)
 const browser=await chromium.launch({
   executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',
-  args:process.env.WEBGPU?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--ignore-gpu-blocklist']:
+  ignoreDefaultArgs:process.env.WEBGPU?['--headless']:[],
+  args:process.env.WEBGPU?['--headless=new','--no-sandbox','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=vulkan']:
     ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']
 })
 const page=await browser.newPage({viewport:{width,height},hasTouch:true})
