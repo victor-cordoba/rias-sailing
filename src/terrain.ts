@@ -228,7 +228,19 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     const grit=texture(stoneMap(),vec2(u.div(17),v.div(12))).r.sub(.8)
     const rise=positionLocal.y.sub(datum).add(grit.mul(.54))
     const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
-    surface.colorNode=cover.colour.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
+    let dry:typeof cover.colour|ReturnType<typeof mix>=cover.colour
+    if(p.contains(market.x,market.z)){
+      // PNOA water pixels wrap over the landward root of the Cangas arm.
+      // Give just this 8 m patch a granite footing. Do not repaint the
+      // chart, lower the collision grid or move the selected tide.
+      const dx=positionLocal.x.add(4768),dz=positionLocal.z.add(1618)
+      const bank=smoothstep(38,60,dx.abs()).oneMinus().mul(smoothstep(28,54,dz.abs()).oneMinus())
+        .mul(smoothstep(4.3,8.2,positionLocal.y).oneMinus())
+      const rock=texture(stoneMap(),vec2(u,v).div(4.7)).r
+      const granite=vec3(.205,.192,.163).mul(rock.mul(.92).add(.27).add(grit.mul(.73)))
+      dry=mix(dry,granite,bank)
+    }
+    surface.colorNode=dry.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
     surface.roughnessNode=wet.mul(.48).oneMinus()
     const island=p.x0===-6528&&p.z0===4256
     if(island||p.source==='vao'||p.source==='samil'||p.contains(breakwater.x,breakwater.z)){

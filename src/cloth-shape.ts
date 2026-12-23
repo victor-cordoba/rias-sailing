@@ -1,5 +1,9 @@
-type Grid={setXYZ:(i:number,x:number,y:number,z:number)=>void}
+import {sailMembrane} from './sail-membrane.ts'
+
+export type Grid={setXYZ:(i:number,x:number,y:number,z:number)=>void}
 export const sailColumns=25,sailRows=37
+export const shapeMembrane=sailMembrane(sailColumns,sailRows)
+export const shapeJ80=shapeMembrane
 
 // Chords turn around the inclined luff, in the sail's own frame. The
 // three corners remain on the rig. The sheet load is dimensionless and

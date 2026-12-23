@@ -6,3 +6,5 @@ dist/
 *.log
 /mar-*.png
 __pycache__/
+/art/j80/build/
+*.blend[0-9]*

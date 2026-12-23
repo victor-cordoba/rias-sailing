@@ -1,18 +1,23 @@
 import * as T from 'three/webgpu'
 import {boardRise} from './samil-bank.ts'
-import {cord} from './ropework.ts'
+import {cord,lines} from './ropework.ts'
 import {dinghyFrame} from './sections.ts'
-import {batch} from './deck.ts'
+import {deckBatch} from './deck.ts'
 
 type Point = [number,number,number]
+
+function deckHeight(x:number,z:number){
+  const {w,edge,crown}=dinghyFrame(z)
+  return edge+crown*(1-(x/w)**2)
+}
 
 // Original singlehander study in metres. The sections and hardware are
 // illustrative, not measured class lines. Bow at -Z, bare hull 4.23 x 1.37.
 function shell(){
   const pos:number[]=[],rgb:number[]=[],faces:number[]=[]
   const color=new T.Color(),grip:number[]=[]
-  const gel=0xf6f4e9,spray=0xdce8e7,teal=0x087b87,deep=0x144156
-  const nonslip=0xa7c3c3,inside=0xd3e0db,foot=0x87a7aa
+  const gel=0xf1f1eb,sidewall=0xe9edec,seam=0x8c979a
+  const nonslip=0xdedfd9,inside=0xe4e6e3,foot=0xc6c9c5
   const end=2.115
   // Additional stations around the ends of the recessed footwell.
   const sections=[...Array.from({length:97},(_,i)=>end*(i/48-1)),
@@ -21,7 +26,7 @@ function shell(){
     const {w,edge,bottom,crown}=dinghyFrame(z)
     const deck=(r:number)=>edge+crown*(1-r*r)
     const recess=T.MathUtils.smoothstep(z,.20,.265)*(1-T.MathUtils.smoothstep(z,1.46,1.53))
-    const well=Math.min(.53*w,.285+.046*recess)
+    const well=Math.min(.53*w,.285+.046*recess-.208*(1-T.MathUtils.smoothstep(z,.19,.42)))
     const floor=deck(well/w)-(deck(well/w)-.052)*recess
     const side:Point[]=[]
     const at=(x:number,y:number)=>side.push([x,y,z])
@@ -30,21 +35,22 @@ function shell(){
       at(.938*w*Math.sin(a),bottom+(edge-.078-bottom)*(1-Math.cos(a)))
     }
     at(.951*w,edge-.058)
-    at(.976*w,edge-.036)
-    at(.98*w,edge-.03)
+    at(.963*w,edge-.036)
+    at(.962*w,edge-.032)
     at(.995*w,edge-.027)
     at(w,edge-.018)
     at(.995*w,edge-.008)
     at(.979*w,edge)
     at(.923*w,deck(.923))
     at(.828*w,deck(.828))
-    at(.645*w,deck(.645))
-    at(.58*w,deck(.58))
+    const border=Math.min(.69*w,well+.029)
+    at(border,deck(border/w))
+    at((border+well)/2,deck((border+well)/(2*w)))
     at(well,deck(well/w))
     at(.964*well,T.MathUtils.lerp(deck(.964*well/w),floor,.12*recess))
     at(.887*well,T.MathUtils.lerp(deck(.887*well/w),floor,.89*recess))
-    at(.84*well,floor)
-    at(0,floor+.007*(1-recess))
+    at(.84*well,T.MathUtils.lerp(deck(.84*well/w),.052,recess))
+    at(0,T.MathUtils.lerp(deck(0),.052,recess))
     return side
   }
   const stations=sections.map(section)
@@ -62,7 +68,7 @@ function shell(){
   // Shared vertices along each strip keep the curved bilges smooth.
   // Split normals only at the strakes, gunwale and cockpit lip.
   const bands=[
-    [0,10,spray],[10,11,teal],[11,12,deep],[12,13,0xf29531],
+    [0,12,sidewall],[12,13,seam],
     [13,17,gel],[17,18,gel],[18,20,nonslip],[20,22,gel],
     [22,25,inside],[25,26,foot]
   ]
@@ -72,7 +78,9 @@ function shell(){
       for(let i=0;i<stations.length;i++){
         const row=stations[i]
         for(let j=a;j<=b;j++){
-          const paint=j>=22&&(row[0][2]<.20||row[0][2]>1.53)?gel:tint
+          const z=row[0][2]
+          const paint=Math.abs(z)>2.045&&j>=18?gel:
+            j>=20&&(z<.17||z>1.56)?(j===26?gel:nonslip):tint
           const k=vertex(row[j],s,paint)
           if(i>0&&j>a){
             face(k-stride-1,k-stride,k-1,s)
@@ -93,7 +101,9 @@ function shell(){
   shape.setAttribute('deckGrip',new T.Float32BufferAttribute(grip,1))
   shape.setIndex(faces)
   shape.computeVertexNormals()
-  return new T.Mesh(shape,new T.MeshStandardMaterial({vertexColors:true,roughness:.36}))
+  const hull=new T.Mesh(shape,new T.MeshStandardMaterial({vertexColors:true,roughness:.31}))
+  hull.userData.topsides=true
+  return hull
 }
 
 // Both foils use the same rounded leading edge and thin trailing edge.
@@ -107,9 +117,9 @@ function foil(rows:number[][]){
 export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   boat.add(shell())
   tiller.position.set(0,.242,2.15)
-  const parts=batch(boat,.05,.57),aluminium=batch(boat,.48,.3)
-  const helm=batch(tiller,.15,.36),spar=batch(boom,.36,.34)
-  const grey=0x84979d,black=0x1b2e38,steel=0xc5d4d7,white=0xf5f4e9
+  const parts=deckBatch(boat,.03,.44),aluminium=deckBatch(boat,.57,.28,.012)
+  const helm=deckBatch(tiller,.15,.36),spar=deckBatch(boom,.36,.34)
+  const grey=0x7b8488,black=0x202325,steel=0xc6ccce,white=0xf1f1eb
   const sheet=0xf28a28,red=0xc8362b,blue=0x1c71b1
   // Unstayed two-piece mast, deck collar, gooseneck and vang.
   const mast=-1.22
@@ -129,66 +139,124 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   spar.rod([0,.037,2.68],[0,.037,1.8],.0045,blue)
   spar.rod([0,.037,1.8],[.029,.006,1.7],.0045,blue)
   parts.disc(0,.302,mast,.037,.05,grey)
+  parts.disc(0,.35,mast,.036,.022,black)
 
-  // Low, swept splash guard and paired control lines led aft to cam cleats.
+  // One swept moulding seated on the camber of the foredeck. The lip
+  // blends into the deck at both ends and clears the centreboard elastic.
+  const ridge=Array.from({length:33},(_,i)=>{
+    const u=(i-16)/16,t=Math.abs(u),x=.468*u,z=-1.012+.675*t*t
+    const height=.056*(1-t*t),width=.034+.032*t
+    const at=(dz:number,h:number):Point=>{
+      const p=z+dz*width
+      return [x,deckHeight(x,p)+height*h-.004,p]
+    }
+    return [at(-1,0),at(1,0),at(.76,.19),at(.51,.88),at(.34,.99),
+      at(.1,1),at(-.08,.94),at(-.73,.13)]
+  })
+  parts.loft(ridge,white)
+
+  // The black bridge fittings at the bow and stern have two feet and
+  // an open throat for the painter and traveller respectively.
+  function fairlead(x:number,z:number,aft:boolean){
+    const rise=aft?.03:.024
+    const point=(d:number,h:number):Point=>{
+      const u=x+(aft?0:d),v=z+(aft?d:0)
+      return [u,deckHeight(u,v)+h,v]
+    }
+    for(const sign of [-1,1]){
+      const [u,y,v]=point(.028*sign,0)
+      parts.panel(u,y-.009,v,.018,.015,.019,.007,black)
+      aluminium.screw(u,y+.006,v,.0038)
+      parts.rod(point(.022*sign,.003),point(.01*sign,rise),.006,black)
+    }
+    parts.rod(point(-.012,rise),point(.012,rise),.007,black)
+  }
+  fairlead(0,-1.898,false)
+  parts.rod([0,deckHeight(0,-1.898)+.012,-1.898],[0,.312,mast-.034],.0037,black)
   for(const s of [-1,1]){
-    const guard=(i:number):Point=>{
-      const t=i/15
-      return [s*.475*t,.307-.081*t,-1.014+.49*t*t+.23*t]
+    fairlead(.337*s,1.995,true)
+    // Cunningham and outhaul. Low black cams sit on backing plates,
+    // with the line passing through the wire eye between the jaws.
+    const x=.089*s,line=s>0?red:blue
+    parts.panel(x,.225,-.74,.078,.019,.096,.018,black)
+    aluminium.panel(x,.243,-.74,.073,.004,.087,.014,steel)
+    for(const side of [-1,1]){
+      const jaw=x+.019*side
+      parts.disc(jaw,.247,-.74,.0145,.021,black)
+      aluminium.screw(jaw,.268,-.74,.005)
+      aluminium.rod([jaw,.247,-.767],[x+.01*side,.28,-.767],.0023,steel)
+      aluminium.screw(jaw,.247,-.712,.0042)
     }
-    for(let i=0;i<15;i++){
-      const a=guard(i),b=guard(i+1)
-      parts.rod(a,b,.017,white)
-      parts.rod([a[0],a[1]-.029,a[2]],[b[0],b[1]-.029,b[2]],.022,white)
-    }
-    const line=s>0?red:blue
-    aluminium.box(s*.089,.226,-.74,.083,.025,.121,grey)
-    for(const offset of [-.019,.019])parts.disc(s*.089+offset,.239,-.74,.015,.025,black)
-    parts.rod([s*.024,.363,mast],[s*.089,.254,-.74],.0045,line)
-    parts.rod([s*.089,.254,-.74],[s*.184,.216,-.342],.0045,line)
-    parts.rod([s*.184,.216,-.342],[s*.206,.211,-.075],.0045,line)
-    parts.rod([s*.206,.211,-.075],[s*.209,.208,.056],.0045,line)
-    parts.rod([s*.209,.208,.056],[s*.201,.204,.113],.0045,line)
-    parts.rod([s*.201,.204,.113],[s*.172,.203,.119],.006,line)
-    parts.rod([s*.172,.203,.119],[s*.172,.203,.09],.0055,line)
-    parts.rod([s*.172,.203,.09],[s*.22,.215,.12],.0045,line)
-    parts.rod([s*.22,.215,.12],[s*.23,.215,.132],.0045,white)
-    // Traveler anchors on the stern and inspection ports on the aft deck.
-    aluminium.disc(.337*s,.195,1.995,.027,.021,steel)
-    parts.disc(.337*s,.216,1.995,.016,.016,black)
-    parts.disc(.225*s,.2,1.74,.072,.012,grey)
-    parts.disc(.225*s,.212,1.74,.061,.009,white)
-    parts.box(.225*s,.221,1.74,.062,.005,.013,grey)
+    aluminium.rod([x-.011,.28,-.767],[x+.011,.28,-.767],.0023,steel)
+    parts.rod([s*.024,.364,mast],[x,.258,-.74],.0045,line)
+    parts.rod([x,.258,-.74],[s*.184,.217,-.342],.0045,line)
+    parts.rod([s*.184,.217,-.342],[s*.206,.209,-.075],.0045,line)
+    parts.rod([s*.206,.209,-.075],[s*.209,.208,.056],.0045,line)
+    parts.rod([s*.209,.208,.056],[s*.201,.209,.113],.0045,line)
+    parts.rod([s*.201,.209,.113],[s*.172,.21,.119],.006,line)
+    parts.rod([s*.172,.21,.119],[s*.172,.21,.09],.0055,line)
+    parts.rod([s*.172,.21,.09],[s*.22,.219,.12],.0045,line)
+    parts.rod([s*.22,.219,.12],[s*.23,.215,.132],.0045,white)
+  }
+  // Centreline traveller cleat. Keep the flat aft deck clear of the tiller.
+  parts.rod([.337,.219,1.995],[.175,.221,1.83],.0035,black)
+  parts.rod([.175,.221,1.83],[0,.23,1.614],.0035,black)
+  parts.rod([0,.23,1.614],[0,.228,1.573],.0035,black)
+  parts.panel(0,.209,1.602,.026,.015,.102,.011,black)
+  for(const s of [-1,1]){
+    parts.panel(s*.007,.224,1.598,.008,.012,.058,.003,black)
+    aluminium.screw(0,.224,1.602+s*.04,.0042)
   }
   // Daggerboard and short elastic retainer.
-  parts.box(0,.217,-.34,.115,.042,.463,white)
-  parts.box(0,.238,-.34,.055,.005,.407,black)
+  parts.panel(0,.201,-.34,.111,.036,.462,.023,white)
+  parts.panel(0,.236,-.34,.052,.003,.406,.011,black)
+  for(const s of [-1,1]){
+    parts.panel(s*.033,.236,-.34,.014,.006,.418,.006,grey)
+    for(const z of [-.53,-.15])aluminium.screw(s*.033,.242,z,.004)
+  }
   const board=new T.Group()
   board.name='Orza'
   boat.add(board)
-  const blade=batch(board,.04,.39)
+  const blade=deckBatch(board,.04,.39)
   blade.loft(foil([[.358,-.523,.364,.016],[.242,-.523,.364,.016],
     [-.704,-.521,.362,.016],[-.771,-.484,.289,.014],[-.787,-.44,.204,.009],
     [-.787,-.353,.002,.001]]),white)
-  blade.box(0,.355,-.34,.075,.027,.373,black)
+  blade.panel(0,.341,-.34,.075,.027,.373,.014,black)
+  blade.box(0,.343,-.34,.071,.004,.351,black)
+  for(const z of [-.483,-.197])blade.screw(0,.368,z,.005)
   for(let i=0;i<4;i++)blade.box(0,.245-.11*i,-.4,.034,.009,.088,i===3?red:blue)
   blade.finish()
-  // Padded hiking strap, anti-slip floor and central ratchet base.
-  for(let i=0;i<16;i++)parts.box(0,.054,.34+i*.066,.47,.004,.008,0xb4ccca)
-  parts.box(0,.072,.568,.065,.034,.543,black)
-  // Arched hiking strap. Leave clearance above the instep, not a bar
-  // running through the sole of both boots.
-  const strap=[[.398,.093],[.491,.155],[.637,.184],[.809,.189],[1.015,.186],[1.236,.151],[1.399,.085]]
-  for(let i=1;i<strap.length;i++){
-    const [a,lo]=strap[i-1],[b,hi]=strap[i]
-    for(let j=-3;j<=3;j++){
-      const x=j*.011
-      parts.rod([x,lo,a],[x,hi,b],.0085,j===2||j===-2?grey:black)
+  // One padded hiking strap with rolled edges, stitching and an adjustable
+  // shock cord. Keep the arch clear of both boots as the sailor changes tack.
+  const strap=[[.395,.094,.012],[.435,.121,.028],[.491,.155,.04],[.637,.184,.041],
+    [.809,.189,.041],[1.015,.186,.041],[1.19,.157,.04],[1.226,.153,.025],[1.24,.151,.014]]
+  parts.loft(strap.map(([z,y,w]):Point[]=>[
+    [-w+.005,y+.008,z],[0,y+.009,z],[w-.005,y+.008,z],[w,y+.004,z],
+    [w,y-.004,z],[w-.005,y-.008,z],[-w+.005,y-.008,z],[-w,y-.004,z],[-w,y+.004,z]
+  ]),black)
+  parts.panel(0,.051,.398,.116,.015,.049,.01,grey)
+  parts.rod([0,.063,.398],[0,.094,.395],.014,black)
+  parts.rod([-.016,.094,.395],[.016,.094,.395],.005,steel)
+  parts.rod([-.016,.151,1.24],[.016,.151,1.24],.006,black)
+  for(const s of [-1,1]){
+    aluminium.screw(.042*s,.066,.398,.005)
+    for(let i=1;i<strap.length;i++){
+      const [z,y,w]=strap[i-1],[v,h,b]=strap[i]
+      parts.rod([s*(w-.008),y+.008,z],[s*(b-.008),h+.008,v],.00125,0x8d908a)
     }
-  }
-  for(const z of [.398,1.399]){
-    parts.rod([0,.093,z],[0,.061,z],.023,black)
-    aluminium.box(0,.063,z,.122,.013,.048,steel)
+    const cord:Point=[s*.044,.143,1.505]
+    parts.rod([s*.014,.151,1.24],cord,.0034,0xfb5938)
+    parts.rod(cord,[s*.029,.068,1.437],.0034,0xfb5938)
+    parts.rod([s*.029,.054,1.437],[s*.029,.069,1.437],.009,black)
+    // Long black grab rails on the inboard face, below the glossy lip.
+    const rail=(z:number):Point=>[s*.937*Math.min(.331,.53*dinghyFrame(z).w),.149,z]
+    for(const [a,b] of [[.474,1.14],[1.14,1.255],[1.255,1.397]]){
+      parts.rod(rail(a),rail(b),.013,black)
+    }
+    for(const z of [.482,1.389]){
+      const [x,y]=rail(z)
+      parts.rod([x,y,z],[x+s*.019,y,z],.012,black)
+    }
   }
   // Swivel base, compression spring, flanges and recessed fixing heads.
   parts.disc(0,.055,.29,.053,.012,black)
@@ -203,7 +271,7 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   aluminium.disc(0,.154,.29,.034,.006,grey)
   aluminium.disc(0,.158,.29,.018,.041,steel)
   const rim=.026+.0055
-  function sheave(group:ReturnType<typeof batch>,z:number,y:number){
+  function sheave(group:ReturnType<typeof deckBatch>,z:number,y:number){
     group.rod([-.014,y,z],[.014,y,z],.026,black)
     group.rod([-.022,y,z],[.022,y,z],.009,steel)
     for(const side of [-1,1]){
@@ -215,7 +283,7 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   swivel.name='Motón de carraca'
   swivel.position.z=.29
   boat.add(swivel)
-  const ratchet=batch(swivel,.36,.28)
+  const ratchet=deckBatch(swivel,.36,.28)
   sheave(ratchet,0,.213)
   for(const side of [-1,1]){
     ratchet.rod([side*.015,.211,0],[side*.015,.173,0],.007,grey)
@@ -241,7 +309,7 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   rudder.name='Pala abatible'
   rudder.position.set(0,-.121,.104)
   tiller.add(rudder)
-  const foilParts=batch(rudder,.15,.36)
+  const foilParts=deckBatch(rudder,.15,.36)
   const rows=foil([[-.062,.055,.155,.014],[-.285,.043,.222,.016],
     [-.657,.106,.185,.015],[-.732,.148,.124,.01],[-.747,.195,.002,.001]])
   for(const row of rows)for(const point of row){
@@ -292,7 +360,7 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   const extension=new T.Group()
   extension.position.set(0,.096,-.96)
   tiller.add(extension)
-  const stick=batch(extension,.15,.54)
+  const stick=deckBatch(extension,.15,.54)
   stick.rod([0,0,0],[0,.052,-.965],.01,grey)
   stick.rod([0,.041,-.71],[0,.055,-.981],.014,black)
   stick.rod([0,.05,-.947],[0,.055,-.988],.015,sheet)
@@ -305,16 +373,28 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   // The traveler runs across the stern above the tiller. Two falls lead
   // to the aft boom block. The sheet then runs forward to the ratchet.
   const car=new T.Group()
-  const traveler=batch(car,.19,.33)
+  const traveler=deckBatch(car,.19,.33)
   traveler.rod([0,0,-.014],[0,0,.014],.026,black)
   traveler.rod([0,0,-.021],[0,0,.021],.009,steel)
   traveler.disc(0,.018,0,.011,.028,steel)
   sheave(traveler,0,.058)
   traveler.finish()
   boat.add(car)
+  // The loaded spans end just above the floor. Two and a quarter
+  // stationary turns taper inwards instead of stacking on a circle.
+  const coil=lines(boat),laid:Point[]=[]
+  for(let i=0;i<=90;i++){
+    const a=i*Math.PI/20,t=i/90
+    const x=.157+(.068-.035*t)*Math.cos(a)+.006*Math.sin(2*a)
+    const z=.474+(.103-.039*t)*Math.sin(a)-.024*Math.cos(a)
+    const y=.058+.016*Math.max(0,1-i/10)**2+.0006*Math.sin(3*a)
+    laid.push([x,y,z])
+  }
+  coil.run(laid,sheet,.0055)
+  coil.finish()
   const segments=6
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.0055,.0055,1,7,1,true),
-    cord(0xffffff,2),16*segments)
+    cord(0xffffff,2),13*segments)
   rope.name='ILCA · escota, carro y mandos'
   for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i>=9*segments?sheet:i>=6*segments?red:i<2*segments||i>=5*segments?black:sheet))
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -379,7 +459,7 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     // coming down from the boom and the working hand. The half turn
     // underneath the sheave uses that same swivel axis.
     if(hand)lead.set(...hand)
-    else lead.set(.169,.094,.43)
+    else lead.set(.128,.069,.366)
     end.set(0,-.073,1.51-rim).applyQuaternion(boom.quaternion).add(boom.position)
     const delta=Math.atan2(lead.x-end.x,lead.z-end.z)
     swivel.rotation.y=delta
@@ -398,17 +478,12 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     // Slack drops into the forward footwell. The loose end is illustrative,
     // not yet a simulation of line friction or conserved sheet length.
     start.copy(lead)
-    end.set(.141*Math.tanh(lead.x*8),.157,.384)
-    span(11,.022)
+    if(hand)end.set(.141*Math.tanh(lead.x*8),.157,.384)
+    else end.set(.19,.059,.403)
+    span(11,hand?.022:.001)
     start.copy(end)
-    end.set(.226,.066,.411)
-    span(12,.003)
-    p.copy(end)
-    for(let i=1;i<=3*segments;i++){
-      const a=4*Math.PI*i/(3*segments)
-      q.set(.165+.061*Math.cos(a),.066+.00067*i,.411+.068*Math.sin(a))
-      segment(13*segments+i-1)
-    }
+    end.set(...laid[0])
+    span(12,hand?.006:.001)
     rope.instanceMatrix.needsUpdate=true
   }
 }
