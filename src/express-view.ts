@@ -1,3 +1,4 @@
+import {pilotPose,pilotScale,stand,standPose} from './express-crew.ts'
 import {deckhand,parcel} from './express-watch.ts'
 import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
 import {aside,rescueSequence} from './express-rescue.ts'
@@ -67,7 +68,7 @@ export function expressView(renderer:T.WebGPURenderer){
   }
   const marks=courseMarks(sea)
   const hats:T.Group[]=[],shades:T.Group[]=[]
-  const faces:T.Group[]=[]
+  const faces:T.Group[]=[],drawn:T.Object3D[][]=[]
   const hulls=[false,true].map(jet=>{
     const g=new T.Group(),light=0xfff7ba
     ship.add(g)
@@ -77,7 +78,8 @@ export function expressView(renderer:T.WebGPURenderer){
       return part(g,c,x,y,z,w,h,d,ball)
     }
     expressCraft(g,jet)
-    const {face,hat,visor}=expressDriver(g,jet)
+    const {coat,face,hat,visor}=expressDriver(g,jet)
+    drawn.push([coat,face])
     faces.push(face);hats.push(hat);shades.push(visor)
     for(const k of [-1,1]){
       oval(light,k*(jet?.78:.64),jet?1.38:1.09,jet?-3.35:-3.96,.42,.13,.48).rotation.y=-k*.36
@@ -121,6 +123,10 @@ export function expressView(renderer:T.WebGPURenderer){
   const bridle=[-1,1].map(()=>part(sea,gold,0,9,2,.046,1,.046))
   const mates=[deckhand(freighter,11,4.78,4,gold,true),deckhand(freighter,11,4.78,6,red,true)]
   const reception=[deckhand(cars,-2,.05,2,blue,false),deckhand(cars,2,.05,2,gold,false)]
+  // Modelled people. The skipper rides in metres on the unscaled hull.
+  const pilots=drawn.map(old=>stand(ship,'nemo',old))
+  const hands=[...mates,...reception].map((g,i)=>
+    stand(g,i%2?'gabi-equipo':'nemo-equipo',[...g.children],[0xe0b23a,0xd9502e,0x3f6f9c,0xd98a2b][i]))
   const boats=[0,1].map(i=>{
     const p=new T.Group()
     sea.add(p)
@@ -225,6 +231,16 @@ export function expressView(renderer:T.WebGPURenderer){
     key.position.copy(key.target.position).addScaledVector(overhead,20)
     hulls[0].visible=!jet
     hulls[1].visible=jet
+    pilots.forEach((p,i)=>{
+      const mine=!!i===jet
+      if(mine)p.pose(()=>pilotPose(s,clock),pilotScale(jet))
+      if(p.mesh)p.mesh.visible=mine
+    })
+    hands.forEach((h,i)=>{
+      const deck=i<2
+      if(deck?freighter.visible:s.distance>goal-420)
+        h.pose(()=>standPose(clock+i*2.1,deck?(loading?.55:.1):.5+.5*Math.sin(clock*2.2+i)))
+    })
     shock.visible=s.shock>0
     shock.scale.setScalar(1+(1-s.shock/.6)*10)
     vapour.opacity=.24*s.shock/.6
@@ -300,6 +316,7 @@ export function expressView(renderer:T.WebGPURenderer){
     renderer.toneMappingExposure=toneMappingExposure
     renderer.shadowMap.enabled=shadows
     renderer.shadowMap.type=shadowType
+    for(const p of [...pilots,...hands])p.dispose()
     studio.dispose();key.dispose();beaconMist.dispose()
     for(const geo of [ball,box,shock.geometry])geo.dispose()
     for(const mat of [...paint.values(),vapour])mat.dispose()
