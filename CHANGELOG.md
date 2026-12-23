@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- El logo de las Cíes estrena nombre de archivo para que ningún móvil siga mostrando el del capitán que tenía guardado.
+
 - **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
 - **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
 - **Cabezas y cuerpos más reales**. Infiesta, Gabi y Grumete Patoso estrenan cabeza modelada en 3D, con piel, pelo y barba detallados. Brazos y piernas tienen musculatura. Al timón del Oceanis van de pie con la ropa colgando, y en el catamarán gatean con los brazos por delante al virar.
