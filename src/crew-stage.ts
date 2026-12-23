@@ -14,7 +14,7 @@ import type {SkipperId} from './skipper.ts'
 // badge. It borrows the renderer while the sailing scene waits in memory.
 export const gapBetween=1.42
 // Metres from the boards to the highest fingertip of each greeting.
-const stature:Record<SkipperId,number>={nemo:2.18,gabi:2.16,infiesta:2.72,patoso:2.42,gaspar:2.1}
+const stature:Record<SkipperId,number>={nemo:2.18,gabi:2.16,infiesta:2.72,patoso:2.42,gaspar:2.25}
 type Vec=ReturnType<typeof vec3>
 // The sun hangs low behind the islands, to the right of the line-up.
 export const sunset=new T.Vector3(.50,.075,-1).normalize()
@@ -74,7 +74,7 @@ function teak(){
 }
 
 export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(27,1,.1,4000)
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(27,1,1.4,4000)
   const trash:{dispose():void}[]=[]
   const keep=<X extends {dispose():void}>(x:X)=>{trash.push(x);return x}
   const mesh=(g:T.BufferGeometry,m:T.Material,parent:T.Object3D=scene)=>{
@@ -238,10 +238,10 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
       const q=positionWorld.xz.sub(vec2(pool.position.x,pool.position.z)),r=q.length()
       const beat=sin(r.mul(15).sub(time.mul(3.4))).mul(.5).add(.5)
       const lace=mx_noise_float(vec3(q.mul(9),time.mul(.8))).mul(.5).add(.5)
-      return smoothstep(.24,.30,r).mul(smoothstep(1.05,.34,r)).mul(beat.mul(lace).mul(.55).add(smoothstep(.42,.29,r).mul(lace).mul(.7)))
+      return smoothstep(.16,.24,r).mul(smoothstep(.36,1.05,r).oneMinus()).mul(beat.mul(lace).mul(.6).add(smoothstep(.27,.44,r).oneMinus().mul(lace.add(.35))).min(1))
     })()
     const foam=mesh(new T.PlaneGeometry(2.4,2.4).rotateX(-Math.PI/2),ring,pool)
-    foam.position.y=.012
+    foam.position.y=.03
     foam.castShadow=foam.receiveShadow=false
   }
 
@@ -310,8 +310,8 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     camera.setViewOffset(w,h,-cx,-cy,w,h)
     camera.updateProjectionMatrix()
     const eye=tall/2-.10
-    camera.position.set(x-.04*d,eye+.12-.1*dive,d)
-    camera.lookAt(x,eye-.12*dive,0)
+    camera.position.set(x-.04*d,eye+.12-.42*dive,d)
+    camera.lookAt(x,eye-.52*dive,0)
     key.target.position.set(x,.8,0)
     key.position.set(x-3.6,4.9,6.2)
     renderer.render(scene,camera)

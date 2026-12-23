@@ -49,9 +49,9 @@ function weave(){
 
 export function onFeet(id:Role,body:Body,hands:Hands){
   const {header}=body,frame=build(header.joints,header.box[0][1])
-  // Share everything with the sailor on board except what the fingers move.
+  // Copies: clearing the pontoon must not free what the boat still draws.
   const geo=new T.BufferGeometry()
-  for(const [name,a] of Object.entries(body.geo.attributes))geo.setAttribute(name,a)
+  for(const [name,a] of Object.entries(body.geo.attributes))geo.setAttribute(name,(a as T.BufferAttribute).clone())
   const lap=new Set(hands.lap),faces=body.geo.index!.array,kept=new Uint16Array(faces.length)
   let count=0
   for(let i=0;i<faces.length;i+=3){
@@ -63,9 +63,8 @@ export function onFeet(id:Role,body:Body,hands:Hands){
   geo.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),1.6)
   const first=hands.index[0],last=hands.index[hands.index.length-1]
   const own=(name:'position'|'normal')=>{
-    const a=(body.geo.getAttribute(name) as T.BufferAttribute).clone()
+    const a=geo.getAttribute(name) as T.BufferAttribute
     a.setUsage(T.DynamicDrawUsage)
-    geo.setAttribute(name,a)
     return a
   }
   const p=own('position'),n=own('normal'),at=p.array.slice()

@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
+
 ## 0.15.0 · Tripulación, costa y Fariña de noche
 
 - **Luz de cámara**. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
