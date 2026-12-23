@@ -41,6 +41,8 @@ export function rollCat(s:State,lateral:number,apparent:number,dt:number){
   const target=load<140?0:crossing&&s.wire>.1?s.crewSide:side*(demand?1:unit(load/1100))
   const move=dt*1.65
   s.crewSide+=Math.max(-move,Math.min(move,target-s.crewSide))
+  // With the sails empty they sit one on each hull, not on all fours.
+  s.settle=unit(s.settle+(load<140?dt:-dt)*1.1)
   const reach=!crossing&&Math.abs(s.crewSide)>.85&&load>140?demand:0
   s.wire+=Math.max(-dt*4.5,Math.min(dt*1.6,reach-s.wire))
   const out=.5*(extension(s,true)+extension(s,false))
