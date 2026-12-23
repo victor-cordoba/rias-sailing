@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="275" height="54" viewBox="0 0 275 54" role="img" aria-label="Play in your browser">
+  <rect x="1" y="1" width="273" height="52" rx="26.0" fill="#ffb139"/>
+  <path transform="translate(18 13.5) scale(1.125)" fill="#0d263e" d="M7 4v16l13-8Z"/>
+  <text x="154" y="33.3" text-anchor="middle" fill="#0d263e" font-family="-apple-system,'Segoe UI',Verdana,Arial,sans-serif" font-size="18" font-weight="700" textLength="188" lengthAdjust="spacingAndGlyphs">Play in your browser</text>
+</svg>
