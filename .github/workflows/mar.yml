@@ -1,12 +1,21 @@
 name: Prueba de mar
+# Solo a mano, desde la pestaña Actions y eligiendo la rama. Son seis máquinas,
+# entre 50 y 80 minutos de cupo por pasada.
 on:
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Número de la PR, para contrastar su vista previa
+        required: false
+      visual:
+        description: Volcar miniaturas en el registro
+        type: boolean
+        default: false
 permissions:
   contents: read
   pull-requests: read
 concurrency:
-  group: prueba-de-mar-${{ github.event.pull_request.number }}
+  group: prueba-de-mar-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   comprobar:
@@ -34,12 +43,12 @@ jobs:
       - if: matrix.suite == 'mandos'
         run: node --experimental-strip-types scripts/geo/passage.mjs
       - name: Contrastar la vista HTTPS nativa de la PR con dist
-        if: matrix.suite == 'tableta'
+        if: matrix.suite == 'tableta' && inputs.pr
         # A preview is optional. This never changes the mandatory production check.
         continue-on-error: true
         env:
-          PR_SHA: ${{ github.event.pull_request.head.sha }}
-          NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.sha }}
+          NUMBER: ${{ inputs.pr }}
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" |
@@ -64,7 +73,7 @@ jobs:
             node scripts/browser.mjs "${{ matrix.suite }}"
           fi
       - name: Miniaturas de revisión visual de la PR
-        if: always() && contains(github.event.pull_request.title, '[visual]')
+        if: always() && inputs.visual
         run: |
           node --input-type=module <<'JS'
           import { chromium } from 'playwright-core'

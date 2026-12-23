@@ -370,3 +370,9 @@ En `codex/j80-blender-pbr`, el cambio `b8b316c` incluye el acabado de la tripula
 ### 23 de diciembre de 2026 · 0.16.0 · Percebe Salvaje, Fariña y El Kraken
 
 Une `codex/j80-blender-pbr` hasta `9734f6b`. Quedan fuera, a petición de León, el selector 3D y las figuras nuevas de Infiesta, Gabi y Grumete Patoso. O Capitán do Carallo se puede elegir en los cuatro barcos y ocupa el sitio de quien tuviera guardado a Infiesta. Al abrir, una portada antigua guardada por el navegador se renueva sola. [Comprobaciones y capturas](docs/revisiones/0.16.0/). Versión anterior recuperable: `2d4075c`.
+
+La 0.16.0 se integró en la [PR #32](https://github.com/victor-cordoba/rias-sailing/pull/32) y Hostinger la publicó el 23 de diciembre a las 09:05 UTC con la huella `8b69c9340516`, la misma que en local.
+
+### 23 de diciembre de 2026 · Actions solo a mano
+
+León pidió desactivar el arranque automático de GitHub Actions, porque quien publica es Hostinger. Prueba de mar y Verificar Hostinger conservan sus pasos y solo tienen arranque manual. Entre el 21 y el 22 de diciembre las 189 ejecuciones sumaron unos 2070 minutos, el 94 % en Prueba de mar.
