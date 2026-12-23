@@ -53,7 +53,8 @@ function carry(root:V,a:Hand,b:Hand,t:number,front=0):Hand{
   const arc=far<.02?mix(u,v,t):plus(scale(u,sin((1-t)*angle)/far),v,sin(t*angle)/far)
   const way=unit(plus(arc,[-.2,-.25,-1],front*sin(Math.PI*t)))
   return {at:plus(root,way,length(from)+(length(to)-length(from))*t),pole:mix(a.pole,b.pole,t),
-    shaft:unit(mix(a.shaft!,b.shaft!,t))}
+    // Swung up through the front, the fist turns over with its thumb on top.
+    shaft:unit(plus(mix(a.shaft!,b.shaft!,t),[0,1,0],front*sin(Math.PI*t)))}
 }
 
 // Breathing and the slow shift of weight that nobody can switch off.

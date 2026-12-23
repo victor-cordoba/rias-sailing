@@ -13,8 +13,8 @@ import type {SkipperId} from './skipper.ts'
 // The pontoon at sundown, with the Cíes behind: the same picture as the
 // badge. It borrows the renderer while the sailing scene waits in memory.
 export const gapBetween=1.42
-// Metres from the boards to the highest fingertip of each greeting.
-const stature:Record<SkipperId,number>={nemo:2.18,gabi:2.16,infiesta:2.56,patoso:2.34,capitan:2.2,gaspar:2.25}
+// Metres from the boards to the top of each greeting, with some air.
+const stature:Record<SkipperId,number>={nemo:1.86,gabi:1.88,infiesta:1.94,patoso:1.94,capitan:1.88,gaspar:2.15}
 type Vec=ReturnType<typeof vec3>
 // The sun hangs low behind the islands, to the right of the line-up.
 export const sunset=new T.Vector3(.50,.075,-1).normalize()
@@ -301,7 +301,7 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     const x=T.MathUtils.lerp(berthX(from),berthX(to),part)
     const dive=T.MathUtils.lerp(crew[from]==='gaspar'?1:0,crew[to]==='gaspar'?1:0,part)
     // Frame a person of two metres, arm up, inside the free room.
-    const tall=T.MathUtils.lerp(stature[crew[from]],stature[crew[to]],part),wide=1.55,tan=Math.tan(camera.fov*Math.PI/360)
+    const tall=T.MathUtils.lerp(stature[crew[from]],stature[crew[to]],part),wide=1.5,tan=Math.tan(camera.fov*Math.PI/360)
     const d=Math.max(tall*h/room.height,wide*h/room.width)/(2*tan)*(1+.05*Math.sin(Math.PI*Math.min(1,Math.abs(v.slide-v.chosen))))
     const cx=room.x+room.width/2-w/2,cy=room.y+room.height/2-h/2
     camera.aspect=w/h
