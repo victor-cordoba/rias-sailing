@@ -31,10 +31,28 @@ export const cuts={
   ilca:{main:[.90,-1.22,5.1,2.68],jib:null}
 }
 
+// An extruded spar: a flattened oval with the groove that takes the bolt rope.
+// `frame` places a point of the section, given across, along the groove and
+// by distance from the first end.
+function extrusion(across:number,deep:number,ends:[number,number],frame:(u:number,v:number,t:number)=>[number,number,number]){
+  const outline:[number,number][]=[],steps=30
+  for(let i=0;i<steps;i++){
+    // Start and finish beside the groove, which faces +v.
+    const a=Math.PI/2+.10+(2*Math.PI-.20)*i/(steps-1),c=Math.cos(a),s=Math.sin(a)
+    outline.push([across*Math.sign(c)*Math.abs(c)**.8,deep*Math.sign(s)*Math.abs(s)**.8])
+  }
+  const [first,last]=[outline[0],outline[steps-1]]
+  outline.push([last[0]*.8,deep*.80],[first[0]*.8,deep*.80])
+  return ends.map(t=>outline.map(([u,v])=>frame(u,v,t)))
+}
+
 function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   fitHull(boat)
   const rig=deckBatch(boat,.41,.29)
-  rig.rod([0,.6,-.65],[0,10,-.65],.065,0x8d979b)
+  rig.loft(extrusion(.052,.065,[.6,10],(u,v,t)=>[u,t,-.65+v]),0xa3abad)
+  rig.box(0,10.006,-.65,.092,.014,.128,0x2a2f33)
+  // Collar of the gooseneck, riveted to the aft face.
+  rig.box(0,1.66,-.588,.058,.15,.012,0x2a2f33)
   rig.rod([0,.85,-3.84],[0,8.2,-.65],.01,0x728086)
   rig.rod([0,1.12,3.57],[0,9.9,-.65],.007,0x66737b)
   // Retracted sprit and tack line on the starboard side of the stem.
@@ -44,7 +62,12 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   rig.finish()
   tiller.position.set(...tillerPivot)
   const spar=deckBatch(boom,.28,.39)
-  spar.rod([0,0,0],[0,0,3.55],j80Rig.boom,0x1a1e21)
+  // The boom starts clear of the mast and hangs from a toggle and a pin.
+  spar.loft(extrusion(.046,j80Rig.boom,[.118,3.55],(u,v,t)=>[-u,v,t]),0x1a1e21)
+  spar.box(0,0,.121,.082,.112,.012,0x9aa3a6)
+  spar.box(0,.024,.096,.030,.012,.046,0xa1aaac)
+  spar.box(0,-.024,.096,.030,.012,.046,0xa1aaac)
+  spar.rod([0,-.046,.082],[0,.046,.082],.0095,0xc4cbcc)
   spar.rod([0,0,3.52],[0,0,3.57],.067,0xa1aaac)
   spar.rod([0,-.06,.21],[0,-.06,3.44],.006,0xe2d1ad)
   spar.finish()

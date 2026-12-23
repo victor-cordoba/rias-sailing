@@ -2,6 +2,7 @@
 
 ## En desarrollo
 
+- **J/80 más fiel**. Mástil y botavara son perfiles de aluminio con la ranura de la vela y su pinzote, y la cubierta tiene paneles antideslizantes grises separados por gelcoat liso.
 - **Polar suelto para Infiesta**. Cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
 
 ## 0.16.0 · Elige tripulante
