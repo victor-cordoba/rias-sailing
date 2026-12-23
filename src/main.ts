@@ -929,7 +929,7 @@ async function launch(){
         }
         resume()
         skipper.focus({preventScroll:true})
-      })
+      },shown=>audio.show(shown==='gaspar'))
       document.body.classList.add('crewing')
     }catch(e){
       console.error(e)
@@ -1076,7 +1076,7 @@ async function launch(){
     }
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
-    audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar')
+    audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar',portrait)
     if(settings.open&&now-lastUi>=100)soundTools()
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){

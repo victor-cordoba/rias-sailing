@@ -48,8 +48,9 @@ export function engine(jet:boolean,ctx:AudioContext,out:AudioNode){
         mix.connect(out)
       }
     },
-    sonar(gentle=false){
-      guest.signal({})
+    sonar(gentle=false,call=true){
+      // His short call, unless the whole song is on.
+      if(call)guest.signal({})
       // Two short rising calls, followed by a comic splash.
       for(const lag of [0,.21]){
         const t=ctx.currentTime+lag,ping=ctx.createOscillator(),amp=ctx.createGain()

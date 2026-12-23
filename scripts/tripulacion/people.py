@@ -38,6 +38,14 @@ people={
  'gabi':dict(cabeza=dict(alto=1.75,corte=.021,sombra=.24,piel=0xb98468,gorra=0x9c9484),skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.05),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.0,E_+'eye-right-closure':0.0,E_+'mouth-corner-puller':.10}),
  'infiesta':dict(prenda='sudadera',cabeza=dict(alto=1.80,corte=.034,placas=True),skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.06),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.03,E_+'eye-right-closure':0.03,E_+'mouth-corner-puller':.12}),
  'patoso':dict(cabeza=dict(alto=1.80,corte=.034,pelo=0x33241b,escala=1.10),skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.05),**both({**limbs(1.),'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
+ # Fariña Express: a young smuggler of the eighties. An invented face, set by
+ # hand with these controls; no photograph or measurement of anybody.
+ 'sito':dict(prenda='cazadora',skin='young_caucasian_male',eye='darkbrown',mix={**macro(.13,.04,-.42,.05),**both({**limbs(.35),
+   'head/head-rectangular':.35,'head/head-scale-vert-incr':.42,'head/head-scale-horiz-incr':.38,'head/head-scale-depth-incr':.38,'forehead/forehead-scale-vert-incr':.10,
+   'nose/nose-scale-vert-incr':.22,'nose/nose-hump-incr':.28,'nose/nose-scale-horiz-decr':.12,'nose/nose-point-down':.12,
+   'cheek/lr-cheek-bones-incr':.38,'cheek/lr-cheek-volume-decr':.30,'chin/chin-width-incr':.28,'chin/chin-prominent-incr':.20,'chin/chin-cleft-incr':.35,
+   'eyes/lr-eye-eyefold-angle-down':.30,'eyes/lr-eye-scale-incr':.06,'mouth/mouth-scale-horiz-incr':.14,'ears/lr-ear-scale-incr':.12,'neck/neck-scale-horiz-incr':.22}),
+   E_+'eye-left-closure':.05,E_+'eye-right-closure':.05,E_+'mouth-corner-puller':.16}),
  # The owner, dressed up; agreed too.
  'pirata':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.22,.35),**both({'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
  'capitan':dict(skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
@@ -51,3 +59,6 @@ _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'caras.json')
 if os.path.exists(_f):
     for k,c in json.load(open(_f)).items():
         if k in people:people[k]['mix'].update({n:v for n,v in c['mandos'].items() if not n.startswith('expression')});people[k]['cara']=c
+        shared=c
+    # the landmarks only say where a brow or a lip runs on the common mesh
+    people['sito']['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))
