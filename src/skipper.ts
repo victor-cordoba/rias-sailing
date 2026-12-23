@@ -59,7 +59,7 @@ export function skipperPose(s:Watch,helm:number){
       hand[1]=Math.max(hand[1],base[1]+.042)
       grip=hand
     }else hand=mix(plus(knee,[0,.101,.012]),[seat[0]-.253,1.125,seat[2]-.41],shift)
-    const elbow=hinge(shoulder,hand,[k*.60,-.46,.66],.318,.34)
+    const elbow=hinge(shoulder,hand,[k*(wheel?.42:k===1?.26:.60),-1,wheel?.30:k===1?.36:.10],.318,.34)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,angle),link(hip,knee),
       link(knee,foot),turn(foot,yaw*.5+.14*k))
   }
