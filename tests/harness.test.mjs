@@ -36,3 +36,18 @@ test('Arnés del Cat 16 · a la medida de cada tripulante y con el gancho junto 
     }
   }
 })
+
+test('Cat 16 · sentados, los puños quedan fuera de las piernas',()=>{
+  const p=new T.Vector3(),q=new T.Vector3(),line=new T.Line3()
+  for(const side of [-1,1])for(const steering of [false,true])for(const time of [0,.7,1.5,2.2]){
+    const s=Object.assign(start('cat16'),{crewSide:side,settle:0,wire:0,boom:-20*side,time}),{frames}=catPose(s,0,steering)
+    for(const hand of [4,10])for(const leg of [5,6,11,12]){
+      const {p:from,y}=frames[leg]
+      line.start.fromArray(from)
+      line.end.fromArray(from.map((v,i)=>v+y[i]))
+      p.fromArray(frames[hand].p)
+      const gap=line.closestPointToPoint(p,true,q).distanceTo(p)
+      assert.ok(gap>.08,[side,steering,time,hand,leg,gap].join(' '))
+    }
+  }
+})

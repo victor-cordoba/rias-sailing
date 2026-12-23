@@ -12,6 +12,8 @@ Genera `public/tripulacion/` sin conexión. No interviene en `npm run build`.
    Los pantalones usan `straight()`, que rellena la pernera hasta un radio dado en la rodilla y en el bajo, y `cuff()`, que abre y corta el bajo a escuadra. Una prenda suelta, como el polar de Infiesta, no sigue la cintura: `fall()` (`cloth.py`) mide cuánto sobresale el pecho por encima de cada punto y le da esa holgura. El bajo se deja libre y se corta a nivel. `resting()` lee de la malla densa la posición en reposo, sin confundir las dos capas de un pliegue.
 7. `agarre.py nemo capitan`: centra el punto de agarre en el hueco del puño y lo guarda en la cabecera del `.bin`. Se pasa después de `bake.py`. Los cuerpos con cabeza generada ya salen centrados. `marcas.py`, que usa `paint.py`, borra los logotipos de las zapatillas de MakeHuman, que son fotos de modelos comerciales.
 
+8. `node --experimental-strip-types posturas.mjs <carpeta>` y `capas.py <id> <carpeta>/posturas-<id>.json`: comprueba en 68 posturas del ILCA, el Cat 16 y el J/80 que ninguna capa de ropa atraviesa a la de encima. En Gabi y Patoso ajusta el pantalón y el bajo. En los demás solo recoge el calcetín y el pañuelo. Va siempre al final y una sola vez sobre cada `.bin` recién hecho, porque mueve vértices que `drape.py` necesita en su sitio.
+
 Si se sustituye un `.bin`, borra o regenera su `<id>-manos.bin`: sin él, el selector lo muestra con las manos cerradas. Un modelo de otra procedencia necesita el mismo formato y los mismos huesos. Repite después la miniatura.
 
 Para sumar a alguien al selector: `roster` en `src/crew-select.ts`, su saludo en `src/crew-greet.ts`, su estatura en `src/crew-stage.ts`, el bajo de su ropa en `src/crew-stand.ts` y una miniatura `<id>-cara.webp` de 256 px.
