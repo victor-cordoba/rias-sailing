@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **Polar suelto para Infiesta**. Cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Gabi y Grumete Patoso pierden las arrugas oscuras del pantalón.
+
 ## 0.16.0 · Elige tripulante
 
 - **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).

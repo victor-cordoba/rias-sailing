@@ -9,8 +9,9 @@ hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2];sh=p.h('upperarm01.L');el=p.h('
 q=r*[1,1,1];q=np.stack([abs(r[:,0]),r[:,1],r[:,2]],1)
 L=np.linalg.norm(el-sh);t1=((q-sh)@((el-sh)/L));t2=((q-el)@((wr-el)/np.linalg.norm(wr-el)))
 along=np.where(t2>0,L+t2,t1)
-def go(ob,cut,**k):
+def go(ob,cut,free=None,**k):
     R=attr(ob,'rest');bd=boundary(ob);pin=np.where(bd,1.,0)
+    if free is not None:pin[R[:,2]<free]=0 # an open hem
     if cut is not None:pin=np.maximum(pin,smooth01(cut-.01,cut+.02,R[:,2]-.55*np.minimum(0,R[:,1]+.02)*0)*(abs(R[:,0])<.1))
     t=time.time();simulate(ob,b,pin,frames=N,**k);print(id,ob.name,len(R),round(time.time()-t,1),flush=True)
 # trousers
@@ -37,9 +38,10 @@ if tee:
     if not shirt:even_edge(jk,10) # sleeves and hem come out of the simulation ruffled
 else:
     fleece=id=='infiesta';linen=id in('pirata','gabi');c=wr-(wr-el)*.03
+    if fleece:torso=(abs(r[:,0])<.27)&(r[:,2]>hip-.14);ease=fall(p)
     sel=(torso|(arm>.3))&(r[:,2]<top+.08)
     sel&=(hand<.9)
-    jk=shell(p,sel,'jacket',(lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .015)),(0,0,-1)),neckcut,*mir(c,wr-el)])
+    jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*ease(R)) if fleece else (lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
     if id=='gabi':even_edge(jk,20,lambda R:R[:,2]>neck+.02)
-    go(jk,neck+.01,grow=-.12 if not fleece else -.10,bend=1.6 if linen else 7 if not fleece else 6,gravity=.7,stiff=22,mass=.3)
+    go(jk,neck+.01,free=hip+.02 if fleece else None,grow=-.12 if not fleece else -.03,bend=1.6 if linen else 7 if not fleece else 6,gravity=.7,stiff=22,mass=.3)
 bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/{id}.blend')

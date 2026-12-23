@@ -1,5 +1,6 @@
 import sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from compose import *
+from cloth import resting
 from scipy.spatial import cKDTree
 from scipy import ndimage as nd
 from PIL import Image
@@ -9,7 +10,7 @@ def log(*a):print(id,*a,round(time.time()-t0,1),flush=True)
 p,H,parts,hs,fn,brim=assemble(id);nb=len(BONES);r=p.rest[:13380];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2]
 # the .blend may predate a change of expression: put the current face on
 setco(parts['skin'],p.body[:13380][:len(parts['skin'].data.vertices)]) if len(parts['skin'].data.vertices)==13380 else None
-low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2,'web':.7,'lapel':1.1}
+low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2,'web':.7,'lapel':1.1,'coat':.95,'skirt':.75,'boots':.8,'cuff':1.,'waistcoat':1.1,'sash':1.1,'frame':1.,'lens':.5,'lock':.45,'bead':.8,'gilt':1.2,'knot':.8}
 def dele(ob,keep):
     b=bmesh.new();b.from_mesh(ob.data);bad=[f for f in b.faces if not any(keep[v.index] for v in f.verts)]
     bmesh.ops.delete(b,geom=bad,context='FACES');bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context='VERTS');b.to_mesh(ob.data);b.free()
@@ -59,8 +60,8 @@ low['head'],low['arms']=h,a
 high={}
 for k,o in list(parts.items()):
     if k=='skin' or k.startswith('hair'):continue
-    if k in('jacket','trousers','vest'):
-        l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600}[k]);low[k]=l
+    if k in('jacket','trousers','vest','coat','boots'):
+        l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600,'coat':5200,'boots':2600}[k]);low[k]=l
         if k=='trousers' and 'cara' in p.P:q=co(o);setco(o,relax(o,q,4,boundary(o)));setco(l,relax(l,co(l),1,boundary(l),.3))
         subdivide(o,1);high[k]=o
     elif k=='shoes':
@@ -80,7 +81,7 @@ def getuv(ob,n):
 # cut the jacket like a tailor, front, back and two halves a sleeve: merging
 # the rings of the breast had folded the old layout over itself
 if 'cara' in p.P:
-    o=low['jacket'];hj=high['jacket'];R=attr(hj,'rest')[cKDTree(co(hj)).query(co(o))[1]].astype(float);T_=np.array([list(f.vertices) for f in o.data.polygons]);c=R[T_].mean(1)
+    o=low['jacket'];hj=high['jacket'];R=resting(hj,o);T_=np.array([list(f.vertices) for f in o.data.polygons]);c=R[T_].mean(1)
     s_,e_,w_=p.h('upperarm01.L'),p.h('lowerarm01.L'),p.h('wrist.L');A=np.stack([abs(c[:,0]),c[:,1],c[:,2]],1);d_=(w_-s_)/np.linalg.norm(w_-s_);t_=(A-s_)@d_;axis=np.where((t_<(e_-s_)@d_)[:,None],s_+(e_-s_)*np.clip(t_/((e_-s_)@d_),0,1)[:,None],e_+(w_-e_)*np.clip((t_-(e_-s_)@d_)/((w_-e_)@d_),0,1.2)[:,None])
     arm_=t_>.005;lab=np.where(arm_,2+(A[:,1]>axis[:,1])+2*(c[:,0]>0),(c[:,1]>.012).astype(int))
     b=bmesh.new();b.from_mesh(o.data);b.faces.ensure_lookup_table()
@@ -92,7 +93,8 @@ if 'cara' in p.P:
         lab=new
     for e in b.edges:e.seam=len({lab[f.index] for f in e.link_faces})>1
     b.to_mesh(o.data);b.free()
-    bpy.ops.object.select_all(action='DESELECT');active(o);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.unwrap(method='ANGLE_BASED',margin=0);bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.average_islands_scale();bpy.ops.object.mode_set(mode='OBJECT')
+    q_=co(o);r_=attr(hj,'rest').astype(float);e_=boundary(hj);k_=smooth01(s_[0]-.02,s_[0]+.05,abs(r_[:,0]))[:,None];setco(o,resting(hj,o,relax(hj,r_,26,e_)*(1-k_)+relax(hj,r_,5,e_)*k_)) # flat pieces of the cloth at rest: seated, the hem is bunched up
+    bpy.ops.object.select_all(action='DESELECT');active(o);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.unwrap(method='ANGLE_BASED',margin=0);bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.average_islands_scale();bpy.ops.object.mode_set(mode='OBJECT');setco(o,q_)
 # atlas: every part starts at true scale times its importance
 for k,o in low.items():
     q=co(o)[tri(o)];u=getuv(o,'mh');A3=np.linalg.norm(np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]),axis=1)/2;e1,e2=u[:,1]-u[:,0],u[:,2]-u[:,0];Au=abs(e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0])/2
@@ -111,7 +113,7 @@ def weights(R,k,ob=None):
     if k in('head','arms') :
         d,i=tree.query(R,1);return G[i]
     out=np.zeros((len(R),nb))
-    if k in('eyes','hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem'):out[:,BONES.index('head')]=1;return out
+    if k in('eyes','hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','frame','lens','lock','bead','knot') or(id=='pirata' and k=='scarf'):out[:,BONES.index('head')]=1;return out
     d,i=tree.query(R,10);w=1/(d+.004)**2;w/=w.sum(1,keepdims=True);out=(G[i]*w[...,None]).sum(1)
     if k in('vest','web'):
         for j,b in enumerate(BONES):
@@ -121,12 +123,13 @@ def weights(R,k,ob=None):
     if k=='shoes':
         for j,b in enumerate(BONES):
             if not b.startswith(('foot','shin')):out[:,j]=0
-    if k=='jacket':
+    if k in('jacket','coat'):
         for j,b in enumerate(BONES):
             if b in('head','hand.L','hand.R'):out[:,j]*=.15
             if b.startswith('th'):out[:,j]*=np.where(R[:,1]>-.02,.35*(1-smooth01(-.02,.03,R[:,1])),.35) if 'cara' in p.P else .35 # the seat of a shirt hangs from the hips, whole
+            if id=='infiesta' and b.startswith('th'):out[:,j]*=.3 # and so does the open hem of a fleece
     out/=out.sum(1,keepdims=True)
-    if ob is not None and k!='shoes':out=relax(ob,out,5)
+    if ob is not None and k!='shoes':out=relax(ob,out,14 if id=='infiesta' and k=='jacket' else 5)
     return out
 def restof(o,k):
     if 'rest' in o.data.attributes:
@@ -140,9 +143,9 @@ for k,o in low.items():
     q=co(o)
     if k in('head','arms'):d,i=cKDTree(B).query(q);R=r[i]
     elif k in high:
-        hq=co(high[k]);hr=attr(high[k],'rest');d,i=cKDTree(hq).query(q);R=hr[i].astype(float)
+        R=resting(high[k],o)
     elif k=='shoes':d,i=cKDTree(B).query(q);R=r[i]
-    else:R=attr(o,'rest').astype(float) if k in('lapel','web') else q.copy()
+    else:R=attr(o,'rest').astype(float) if k in('lapel','web') or(id=='pirata' and 'rest' in o.data.attributes) else q.copy()
     W=weights(R,k,o)
     if k=='shoes':
         s=np.sign(q[:,0]);W[:]=0

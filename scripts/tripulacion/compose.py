@@ -1,6 +1,6 @@
 from dress import *
 from hair import groom,strip,STRIP
-SHOE={'pirata':'shoes05','nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
+SHOE={'pirata':'shoes01','nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
 def assemble(id):
     bpy.ops.wm.open_mainfile(filepath=f'{TMP}/{id}.blend')
     p=Person(id);D=bpy.data.objects
@@ -18,7 +18,7 @@ def assemble(id):
     if not made:
         for o in hats(p,H):parts[o.name]=o
     if SHOE[id]:q,a,G=p.proxy('shoes_'+SHOE[id]);o=mesh('shoes',q,*polys(a));parts['shoes']=o
-    if not made:q,a,G=p.proxy('eyes_low-poly');o=mesh('eyes',q,*polys(a));parts['eyes']=o
+    if not made or id=='pirata':q,a,G=p.proxy('eyes_low-poly');o=mesh('eyes',q,*polys(a));parts['eyes']=o
     if id=='pirata':__import__('pirata').wardrobe(p,H,parts)
     if id=='nemo':parts['emblem']=emblem(p,H,parts['hat'],H.c[2]+.045,.019)
     if id in('gabi','infiesta','patoso'):__import__('ropa').dress_up(id,p,parts)

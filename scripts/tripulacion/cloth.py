@@ -88,3 +88,35 @@ def even_edge(ob,n=30,where=None):
         for _ in range(n):
             t=np.zeros_like(A);np.add.at(t,E[:,0],A[E[:,1]]);np.add.at(t,E[:,1],A[E[:,0]]);A[m]=.5*A[m]+.5*t[m]/k[m,None]
     q=relax(ob,q,10,bd,.5);R=relax(ob,R,10,bd,.5);setco(ob,q);ob.data.attributes['rest'].data.foreach_set('vector',R.astype('f').ravel())
+
+def fall(p):
+    """Extra ease for a garment that hangs from the chest instead of following the waist.
+
+    For each direction round the trunk, how far the widest point above stands out from the
+    body here. Returns a function of the resting position, in metres."""
+    r=p.rest[:13380];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2];arm=p.G[:13380][:,[i for i,b in enumerate(BONES) if b.startswith(('ua','fa','hand'))]].sum(1)
+    top=neck-.20;t=r[(arm<.25)&(r[:,2]>hip-.14)&(r[:,2]<top+.02)];cy=t[:,1].mean();na,nz=48,int((top-hip+.12)/.012)
+    a=np.arctan2(t[:,0],-(t[:,1]-cy));d=np.hypot(t[:,0],t[:,1]-cy);A=np.arange(na)*2*np.pi/na-np.pi;Z=top-np.arange(nz)*.012;T=np.zeros((nz,na))
+    for i in range(nz):
+        for j in range(na):
+            w=np.exp(-((t[:,2]-Z[i])/.010)**2-(np.angle(np.exp(1j*(a-A[j])))/.10)**2);T[i,j]=(w@d)/max(1e-9,w.sum())
+    E=np.maximum.accumulate(T,0)-T
+    for _ in range(4):E=.5*E+.25*(np.roll(E,1,1)+np.roll(E,-1,1));E[1:-1]=.5*E[1:-1]+.25*(E[2:]+E[:-2])
+    from scipy.ndimage import map_coordinates
+    def f(R):
+        R=np.asarray(R,float);i=(top-R[:,2])/.012;j=(np.arctan2(R[:,0],-(R[:,1]-cy))+np.pi)*na/(2*np.pi);e=map_coordinates(np.c_[E,E[:,:1]],[np.clip(i,0,nz-1),np.clip(j,0,na)],order=1);return e*smooth01(-1,2,i)*(abs(R[:,0])<.26)
+    return f
+
+def resting(ob,o,R=None):
+    """Rest position (or any R per vertex) of the vertices of `o`, a lighter copy of `ob`.
+
+    Read inside the nearest face that looks the same way, since a fold has another layer
+    right behind it; and hems read from hems."""
+    from mathutils.bvhtree import BVHTree
+    from scipy.spatial import cKDTree
+    S=co(ob);R=attr(ob,'rest').astype(float) if R is None else R;T=np.array([(f.vertices[0],f.vertices[a],f.vertices[a+1]) for f in ob.data.polygons for a in range(1,len(f.vertices)-1)]);t=BVHTree.FromPolygons(S.tolist(),T.tolist());q=co(o);N=normals(o);out=np.zeros_like(q)
+    for i,x in enumerate(q):
+        near=t.find_nearest_range(Vector(x),.010) or [t.find_nearest(Vector(x))];c,_,k,_=min(near,key=lambda h:h[3]+.004*(1-float(np.array(h[1])@N[i])));a,b,e=S[T[k]];u=np.linalg.lstsq(np.stack([b-a,e-a],1),np.array(c)-a,rcond=None)[0];L=np.clip([1-u.sum(),*u],0,1);out[i]=L/L.sum()@R[T[k]]
+    h,l=np.nonzero(boundary(ob))[0],np.nonzero(boundary(o))[0]
+    if len(h) and len(l):d,j=cKDTree(S[h]).query(q[l]);k=d<.02;out[l[k]]=R[h[j[k]]]
+    return out

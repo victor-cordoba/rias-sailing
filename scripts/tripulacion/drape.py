@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 from mathutils.bvhtree import BVHTree
 STEP=2e-5 # metres per unit of the stored position
 id=sys.argv[1];frames=int(sys.argv[2]) if len(sys.argv)>2 else 40
-bare=id=='patoso';neck_=None
+bare=id=='patoso';loose=id=='infiesta' # a fleece hangs straight from the chest
 raw=open(OUTPUT+id+'.bin','rb').read();n=struct.unpack_from('<I',raw,4)[0];H=json.loads(raw[8:8+n]);A=H['arrays']
 get=lambda k,t,c:np.frombuffer(raw,t,A[k][1]//np.dtype(t).itemsize,8+n+A[k][0]).reshape(-1,c)
 lo,hi=map(np.array,H['box']);P=lo+(hi-lo)*get('position','<u2',3)/65535;skin,weight=get('skin','u1',4),get('weight','u1',4)/255.
@@ -28,15 +28,19 @@ def stand(ob,off,smooth,**k):
     R=attr(ob,'rest').astype(float);q=relax(ob,R,smooth,boundary(ob));setco(ob,q);v=relax(ob,normals(ob),6);v/=np.linalg.norm(v,axis=1,keepdims=True)
     setco(ob,q+v*np.reshape(off(R),(-1,1)))
     bd=boundary(ob);pin=np.where(bd,1.,0)
-    if ob.name=='jacket':pin=np.where(R[:,2]<hip+.10,0.,pin);pin=np.maximum(pin,smooth01(hip+.24,hip+.34,R[:,2])) # only the lower half is wanted
+    if ob.name=='jacket':pin=np.where(R[:,2]<hip+.10,0.,pin);pin=np.maximum(pin,smooth01(*((neck-.25,neck-.16) if loose else (hip+.24,hip+.34)),R[:,2])) # above that the seated cloth is good
     simulate(ob,body,pin,frames=frames,**k)
 tr,jk=O['trousers'],O['jacket']
 stand(tr,lambda R:.013+.006*smooth01(hip-.2,hip-.5,R[:,2]),14,grow=-.06,bend=2.5,gravity=.8)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
 if bare:stand(jk,lambda R:.014+.014*smooth01(hip+.22,hip,R[:,2]),14,grow=-.03,bend=1.5,gravity=1,mass=.15)
+elif loose:ease=fall(p);stand(jk,lambda R:.024+(.014-.026*smooth01(.02,.08,R[:,1]))*smooth01(neck-.18,hip+.05,R[:,2])+.95*ease(R),26,grow=-.015,bend=4,gravity=1,stiff=22,mass=.3)
 else:stand(jk,lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2]),26,grow=-.04,bend=4,gravity=.8,stiff=22,mass=.3)
 for o in (tr,jk):setco(o,relax(o,co(o),2,boundary(o)))
 even_edge(jk,10)
+if loose: # cut level: the body it was cut on rises and dips between the legs
+    q=co(jk);R=attr(jk,'rest');e=boundary(jk)&(R[:,2]<hip+.02);cy=q[e][:,1].mean();a=np.arctan2(q[:,0],-(q[:,1]-cy));w=np.exp(-(np.angle(np.exp(1j*(a[:,None]-a[e])))/.10)**2);here=(w@q[e][:,2])/np.maximum(1e-9,w.sum(1))
+    level=q[e][:,2].mean()-.008*np.cos(a)-.004*np.sin(2*a+.6);q[:,2]+=(level-here)*np.clip((hip+.20-R[:,2])/.25,0,1)*(abs(R[:,0])<.26);q[e,2]=level[e];setco(jk,relax(jk,q,3,e))
 # rigid move of every bone from the standing body to the seated one
 B=np.zeros((len(H['bones']),4,4))
 for i,b in enumerate(H['bones']):
@@ -51,15 +55,26 @@ for k in ('trousers','jacket'):
     for i,x in enumerate(q):
         near=tree.find_nearest_range(Vector(x),.012) or [tree.find_nearest(Vector(x))];best=None
         for c,_,t,l in near:
-            a,b,e=S[T[t]];u=np.linalg.lstsq(np.stack([b-a,e-a],1),np.array(c)-a,rcond=None)[0];L=np.clip([1-u.sum(),*u],0,1);L/=L.sum();cost=l+.5*np.linalg.norm(L@R[T[t]]-I['R'][i])
+            a,b,e=S[T[t]];u=np.linalg.lstsq(np.stack([b-a,e-a],1),np.array(c)-a,rcond=None)[0];L=np.clip([1-u.sum(),*u],0,1);L/=L.sum();cost=l+2*np.linalg.norm(L@R[T[t]]-I['R'][i])
             if best is None or cost<best[0]:best=(cost,t,L)
         _,t,L=best;Q[i]=L@stood[T[t]];M[i]=L@N[T[t]]
+    if k=='trousers': # the hollow of the knee was a deep fold on the seat: iron what is left of it
+        from scipy.sparse import coo_matrix,diags
+        F_=I['T'];n_=len(Q);e=np.concatenate([F_[:,[0,1]],F_[:,[1,2]],F_[:,[2,0]]]);e=np.concatenate([e,e[:,::-1]]);A_=(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n_,n_)).tocsr()>0).astype(float);A_=diags(1/np.maximum(1,np.asarray(A_.sum(1)).ravel()))@A_
+        g=np.exp(-((I['R'][:,2]-D['knee'][2])/.07)**4)[:,None]
+        for _ in range(6):Q+=.5*g*(A_@Q-Q)
+        c=np.cross(Q[F_[:,1]]-Q[F_[:,0]],Q[F_[:,2]]-Q[F_[:,0]]);m=np.zeros_like(Q)
+        for a in range(3):np.add.at(m,F_[:,a],c)
+        m/=np.maximum(1e-12,np.linalg.norm(m,axis=1,keepdims=True));M=M*(1-g)+m*g
+    if k=='jacket' and loose: # the hem goes to the hem, or it comes out frayed
+        e,c=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0,return_counts=True);low=np.unique(e[c==1]);low=low[I['R'][low][:,2]<hip+.02]
+        high=np.nonzero(boundary(ob)&(R[:,2]<hip+.02))[0];g=high[cKDTree(R[high]).query(I['R'][low])[1]];Q[low]=stood[g];M[low]=N[g]
     Wm=np.zeros((len(own),4,4))
     for a in range(4):Wm+=weight[own,a,None,None]*inv[skin[own,a]]
     back=np.linalg.inv(Wm);x=np.einsum('vij,vj->vi',back[:,:3,:3],Q[v])+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],M[v]);m/=np.linalg.norm(m,axis=1,keepdims=True)
-    f=np.ones(len(own)) if k=='trousers' else 1-smooth01(hip+.13,hip+.21,I['R'][v][:,2]);f=f*(k=='trousers' or 1)
+    f=np.ones(len(own)) if k=='trousers' else 1-smooth01(*((neck-.27,neck-.18) if loose else (hip+.13,hip+.21)),I['R'][v][:,2]);f=f*(k=='trousers' or 1)
     if k=='jacket':
-        arm=sum(weight[own,a]*np.array([H['bones'][s].startswith(('ua','fa','hand')) for s in skin[own,a]]) for a in range(4));f=f*(arm<.3)
+        arm=sum(weight[own,a]*np.array([H['bones'][s].startswith(('ua','fa','hand')) for s in skin[own,a]]) for a in range(4));f=f*(1-smooth01(.05,.35,arm))
     s=I['q'][v];x=s+(x-s)*f[:,None];ns=I['N'][v];m=ns+(m-ns)*f[:,None];m/=np.maximum(1e-9,np.linalg.norm(m,axis=1,keepdims=True));keep=f>.002
     index.append(own[keep]);pos.append(app(x)[keep]-P[own[keep]]);nor.append(app(m)[keep]);print(k,len(own),'de',len(q),'movidos',int(keep.sum()),'máximo mm',round(abs(pos[-1]).max()*1e3))
 index=np.concatenate(index);o=np.argsort(index);index=index[o];pos=np.concatenate(pos)[o];nor=np.concatenate(nor)[o]
