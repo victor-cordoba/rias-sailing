@@ -135,13 +135,13 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
   const mesh=new T.InstancedMesh(outcrop(),
     new T.MeshStandardMaterial({roughness:.94,map:fractureMap(),vertexColors:true}),rocks.length)
   const up=new T.Vector3(0,1,0),normal=new T.Vector3()
-  const obj=new T.Object3D(),stone=new T.Color()
+  const obj=new T.Object3D(),stone=new T.Color(),face=new T.Color(0xc9c2b6)
   rocks.forEach(({x,y,z,r,tilt,tint},i)=>{
     // Embed slabs in the local tangent plane so they read as part of
     // the cliff. Preserve the original envelope around every root.
     const d=Math.min(4,r)
     normal.set(height(x-d,z)-height(x+d,z),2*d,height(x,z-d)-height(x,z+d)).normalize()
-    obj.position.set(x,y,z).addScaledVector(normal,-.15*r)
+    obj.position.set(x,y,z).addScaledVector(normal,-.3*r)
     obj.quaternion.setFromUnitVectors(up,normal)
     // A long edge follows the inclined joints. Rounded, equally lit
     // blocks here looked detached from the wall through the binoculars.
@@ -149,7 +149,7 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
     obj.scale.set(r*1.49,r*(.69+.41*tilt),r*(.65+.14*Math.cos(z)))
     obj.updateMatrix()
     mesh.setMatrixAt(i,obj.matrix)
-    mesh.setColorAt(i,stone.setHex(tint).multiplyScalar(.45+.37*Math.min(1,y/18)+Math.sin(z)*.08))
+    mesh.setColorAt(i,stone.setHex(tint).lerp(face,.75).multiplyScalar(.62+.42*Math.min(1,y/18)+Math.sin(z)*.1))
   })
   mesh.computeBoundingSphere()
   group.add(mesh)
