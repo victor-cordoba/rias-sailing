@@ -194,7 +194,7 @@ Es la parte más difícil. Una cara que se parece «casi» se nota mucho más qu
 | Peso | 62,6 MB | unos 2 MB |
 | Coste | 12 créditos | — |
 
-El parecido mejoró mucho. A cambio, la nuca es inventada, porque el generador solo vio la cara, y pesa demasiado para un móvil. Después se limpió y se aligeró en Blender. **Aún no está publicada.**
+El parecido mejoró mucho. A cambio, la nuca es inventada, porque el generador solo vio la cara, y pesa demasiado para un móvil. Después se limpió y se aligeró en Blender. Las cabezas salen en la 0.16.0.
 
 ## Fariña Express
 

@@ -61,9 +61,12 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
 }
 import {press} from './press'
 import {makeScene} from './scene'
+import {hoist,painted} from './hoist'
 import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
+  hoist(2)
+  await painted()
   const {renderer,draw,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
@@ -72,7 +75,11 @@ async function launch(){
   let stored:string|null=null
   try{stored=localStorage.getItem('ria-tripulante')}catch{}
   crew.value=skipperId(search.get('tripulante')??stored)
+  const crewFace=document.querySelector<HTMLImageElement>('#meet-crew img')!
+  const showFace=()=>{crewFace.src='./tripulacion/'+crew.value+'-cara.webp'}
+  showFace()
   crew.onchange=()=>{
+    showFace()
     try{localStorage.setItem('ria-tripulante',crew.value)}catch{}
   }
   const guest=!search.has('vista')?previewVisit(search.get('avistamiento')):undefined
@@ -894,6 +901,51 @@ async function launch(){
     }
   }
   play.onclick=()=>void openExpress()
+  // The line-up on the pontoon borrows the renderer in the same way, and
+  // hands the boat back exactly as it was.
+  async function openCrew(){
+    if(arcade||opening)return
+    opening=true
+    const waiting=paused,failure=get('crew-error')
+    settings.open=false
+    schoolMenu(false)
+    rose.show(false)
+    if(scenic)showLandscape(false)
+    release()
+    paused=true
+    pauseTools()
+    failure.hidden=true
+    const resume=()=>{
+      paused=waiting
+      pauseTools()
+      previous=sampleStart=performance.now()
+      frames=0
+      invalidate()
+    }
+    try{
+      const {crewSelect}=await import('./crew-select')
+      arcade=crewSelect(renderer,skipperId(crew.value),chosen=>{
+        arcade=undefined
+        document.body.classList.remove('crewing')
+        if(chosen){
+          crew.value=chosen
+          crew.dispatchEvent(new Event('change'))
+        }
+        resume()
+        skipper.focus({preventScroll:true})
+      },shown=>audio.show(shown==='gaspar'))
+      document.body.classList.add('crewing')
+    }catch(e){
+      console.error(e)
+      resume()
+      failure.hidden=false
+      schoolMenu(true)
+    }finally{
+      opening=false
+    }
+  }
+  get('pick-crew').onclick=get('meet-crew').onclick=()=>void openCrew()
+  if(key==='tripulacion')void openCrew()
   document.addEventListener('click',e=>{
     if(arcade||opening)return
     const node=e.target as Node
@@ -1166,10 +1218,12 @@ async function launch(){
     }
   }
   if(search.get('modo')==='farina')void openExpress()
+  hoist(7)
+  await painted()
   frame(previous)
   get('status').textContent=''
   get('splash').hidden=true
   // El rojo del ocaso solo acompaña a la portada.
   document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content='#0d263e'
 }
-launch().catch(e=>{console.error(e);get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})
+launch().catch(e=>{console.error(e);get('hoist').hidden=true;get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})

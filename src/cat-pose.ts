@@ -13,7 +13,8 @@ const unit=(x:number)=>Math.min(1,Math.max(0,x))
 // A tack unstows the feet at different times. All distances are local metres.
 export function catPose(s:State,helm:number,steering:boolean){
   const out=extension(s,steering)
-  const band=s.crewSide
+  // Idle, the helm keeps to starboard and the crew balances to port.
+  const band=s.crewSide+(1-abs(s.crewSide))*(s.settle*s.settle*(3-2*s.settle))*(steering?.96:-.96)
   const motion=sin(s.time*2.12+(steering?0:1.86))
   const centre=1-abs(band)
   // A gybe can sweep the spar over a sailor *before* the wind

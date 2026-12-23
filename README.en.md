@@ -83,7 +83,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 - **At school.** Tap the badge and choose **A la boya** (reach the buoy), **Practicar virada** (tacking) or **Practicar vuelco** (capsizing).
 - **With company.** Go [sailing with dolphins](https://sailing.victorcordoba.com/?avistamiento=arroaces) or look for [Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
-## Coming soon
+## Choose your crew
 
 <table align="center">
   <tr>
@@ -92,7 +92,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
   </tr>
 </table>
 
-<p align="center"><strong>Choose your crew.</strong> A 3D selector where each character greets you in their own way.<br>It is not on the website yet.</p>
+<p align="center">A 3D selector where each character greets you in their own way.<br>Tap the badge and choose <strong>Tripulantes</strong>.</p>
 
 ## How was it made?
 

@@ -73,6 +73,9 @@ if(import.meta.main){
     .replace('M5.36 146.3H250.64L250.15 149.3H5.85Z','M0 146.3H256V149.3H0Z')
   await writeFile(root+'public/insignia-cies.svg',emblem)
   await writeFile(root+dir+'02-velero-cies.svg',emblem)
+  const dusk=await readFile(root+'public/ocaso-cies.svg','utf8')
+  await writeFile(root+'public/ocaso-cies.svg',dusk.replace(/<path fill="#0D263E" d="[^"]+"\/>/,
+    '<path fill="#0D263E" d="'+logoPath(banks)+'"/>'))
   await writeFile(root+dir+'02-icono-cuadrado.svg',square)
   render('public/insignia-cies.svg',dir+'02-velero-cies.png',640)
   for(const size of [180,192,512])render(dir+'02-icono-cuadrado.svg','public/insignia-cies-'+size+'.png',size)
