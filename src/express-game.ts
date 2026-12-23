@@ -8,6 +8,7 @@ import {gasparTrack,songHook} from './gaspar-track.ts'
 import {bars,craft} from './express-garage.ts'
 import {pilotId,pilots,type PilotId} from './express-crew.ts'
 import {pacer} from './express-pace.ts'
+import {stamped} from './assets.ts'
 import {story} from './express-story.ts'
 import {speech} from './speech.ts'
 import './speech.css'
@@ -27,7 +28,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     </div>
     <div id="express-pick">
       <div id="garage-crew" role="group" aria-label="Elige patrón">${pilots.map(p=>
-        `<button data-pilot="${p.id}" aria-label="Patrón: ${p.name}"><i><img src="./tripulacion/${p.id}-cara.webp" alt="" width="96" height="96" draggable="false"></i><span aria-hidden="true">${p.short}</span></button>`).join('')}</div>
+        `<button data-pilot="${p.id}" aria-label="Patrón: ${p.name}"><i><img src="${stamped(`./tripulacion/${p.id}-cara.webp`)}" alt="" width="96" height="96" draggable="false"></i><span aria-hidden="true">${p.short}</span></button>`).join('')}</div>
       <div id="garage-pilot" role="status"><h2></h2><p></p></div>
       <div id="garage-craft">
         <div id="garage-cards" role="group" aria-label="Elige embarcación">${craft.map(c=>

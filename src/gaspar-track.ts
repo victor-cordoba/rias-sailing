@@ -1,3 +1,4 @@
+import {stamped} from './assets.ts'
 // Gaspar's own song, cut by scripts/cancion: two bars of music, the first
 // chorus and a loop of thirty bars that comes round to his name again.
 export const songFile='./sonido/gaspar.m4a'
@@ -10,7 +11,7 @@ export const songHook=4.93
 
 let song:Promise<AudioBuffer>|undefined
 async function load(ctx:AudioContext){
-  const answer=await fetch(songFile)
+  const answer=await fetch(stamped(songFile))
   if(!answer.ok)throw Error('Canción '+answer.status)
   const data=await answer.arrayBuffer()
   // A minute and a half at 48 kHz takes 34 MB on a phone. At 32 kHz, 23.

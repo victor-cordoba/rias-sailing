@@ -1,3 +1,4 @@
+import {stamped} from './assets.ts'
 import * as T from 'three/webgpu'
 import {attribute,cos,float,Fn,normalGeometry,normalLocal,normalMap,positionGeometry,sin,smoothstep,step,texture,uniform,vec3} from 'three/tsl'
 
@@ -80,7 +81,7 @@ async function load(){
   const base='./gaspar/gaspar',loader=new T.TextureLoader()
   try{
     const [data,colour,relief]=await Promise.all([
-      fetch(base+'.bin').then(r=>{
+      fetch(stamped(base+'.bin')).then(r=>{
         if(!r.ok)throw new Error('Gaspar '+r.status)
         return r.arrayBuffer()
       }),

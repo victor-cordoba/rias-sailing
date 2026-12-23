@@ -63,7 +63,7 @@ if(import.meta.main){
   await writeFile(root+'src/samil-horizon.json',JSON.stringify(banks)+'\n')
   const render=(src,dest,width)=>execFileSync('inkscape',[src,'-w',String(width),'-o',dest],{cwd:root})
   const dir='docs/opciones-logos/'
-  const svg=await readFile(root+'public/capitan.svg','utf8')
+  const svg=await readFile(root+'public/insignia-cies.svg','utf8')
   const emblem=svg.replace(/<path fill="#0D263E" d="[^"]+"\/>/,
     '<path fill="#0D263E" d="'+logoPath(banks)+'"/>')
   const square=emblem.replace('0 0 256 256','5.65 5.65 244.7 244.7')
@@ -71,9 +71,9 @@ if(import.meta.main){
     .replace(/<path fill="#D74B26"[^>]+>/,'<path fill="#D74B26" d="M0 0H256V148H0Z"/>')
     .replace(/<path fill="#094657"[^>]+>/,'<path fill="#094657" d="M0 148H256V256H0Z"/>')
     .replace('M5.36 146.3H250.64L250.15 149.3H5.85Z','M0 146.3H256V149.3H0Z')
-  await writeFile(root+'public/capitan.svg',emblem)
+  await writeFile(root+'public/insignia-cies.svg',emblem)
   await writeFile(root+dir+'02-velero-cies.svg',emblem)
   await writeFile(root+dir+'02-icono-cuadrado.svg',square)
-  render('public/capitan.svg',dir+'02-velero-cies.png',640)
-  for(const size of [180,192,512])render(dir+'02-icono-cuadrado.svg','public/icono-'+size+'.png',size)
+  render('public/insignia-cies.svg',dir+'02-velero-cies.png',640)
+  for(const size of [180,192,512])render(dir+'02-icono-cuadrado.svg','public/insignia-cies-'+size+'.png',size)
 }

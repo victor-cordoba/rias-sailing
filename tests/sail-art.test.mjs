@@ -75,7 +75,7 @@ test('Cíes · perfil desde la playa de Samil para la insignia, el icono y los f
     assert.ok(top>12&&top<16)
   }
   assert.ok(north.some(([x,y])=>x>193&&x<199&&y<1))
-  for(const file of ['public/capitan.svg','docs/opciones-logos/02-velero-cies.svg','docs/opciones-logos/02-icono-cuadrado.svg']){
+  for(const file of ['public/insignia-cies.svg','docs/opciones-logos/02-velero-cies.svg','docs/opciones-logos/02-icono-cuadrado.svg']){
     const svg=await readFile(new URL('../'+file,import.meta.url),'utf8')
     assert.ok(svg.includes('d="'+logoPath(horizon)+'"'),file)
   }
