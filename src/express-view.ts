@@ -171,7 +171,7 @@ export function expressView(renderer:T.WebGPURenderer){
   sea.add(gun,fill)
   const aim=new T.Vector3()
   let primed=false
-  function draw(state:Run,garage={angle:.76,swap:1,near:0},pilot:PilotId='sito',shot:Shot='deck',take=0){
+  function draw(state:Run,garage={angle:.76,swap:1,near:0,shift:{x:0,y:0}},pilot:PilotId='sito',shot:Shot='deck',take=0){
     const s=aside(state.phase==='select'?{...state,x:berth(state.jet,innerWidth/innerHeight)}:state)
     const {x,time:t,jet,finish:f,steer}=s,z=-s.distance,v=Math.min(1,s.speed/100)
     const a=innerWidth/innerHeight,b=jet?.52:1
@@ -269,17 +269,19 @@ export function expressView(renderer:T.WebGPURenderer){
     }
     wake.draw(s)
     cam.aspect=a
+    if(preview)cam.setViewOffset(innerWidth,innerHeight,-garage.shift.x,-garage.shift.y,innerWidth,innerHeight)
+    else if(cam.view?.enabled)cam.clearViewOffset()
     cam.fov=53+v*10+Math.max(0,s.speed-120)*.021
     cam.updateProjectionMatrix()
-    const turn=preview?garage.angle:0,d=b*((preview?11.74-3*Math.sin(Math.PI*garage.swap):14)+Math.max(0,1/a-1)*(preview?9:4))
+    const turn=preview?garage.angle:0,d=b*((preview?11.74-3*Math.sin(Math.PI*garage.swap):14)+Math.max(0,1/a-1)*(preview?11.5:4))
     cam.position.set(x+d*Math.sin(turn),d*(preview?.27:.4)+s.jump*.85,z+d*Math.cos(turn))
-    cam.lookAt(x,ship.position.y+(preview?(a<.8?-.5:.1)*b:1),z-(f?8:preview?0:4*b))
+    cam.lookAt(x,ship.position.y+(preview?.1*b:1),z-(f?8:preview?0:4*b))
     if(preview&&garage.near>0){
       // Step up to whoever has just been given the wheel.
       const q=T.MathUtils.smoothstep(garage.near,0,1),mix=T.MathUtils.lerp,arm=(jet?2.35:2.55)+tallness(a)*.6
       const face=ship.position.y+(jet?1.72:2.86)
       cam.position.lerp(aim.set(x+arm*Math.sin(turn),face+(jet?.35:.5),z+arm*Math.cos(turn)),q)
-      cam.lookAt(x,mix(ship.position.y+(a<.8?-.5:.1)*b,face-(a<.8?.62:.38),q),z+(jet?.2:.05)*q)
+      cam.lookAt(x,mix(ship.position.y+.1*b,face-.3,q),z+(jet?.2:.05)*q)
       cam.fov=mix(53,42,q)
       cam.updateProjectionMatrix()
     }

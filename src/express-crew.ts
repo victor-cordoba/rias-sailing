@@ -84,8 +84,8 @@ export function stand(parent:T.Object3D,id:BodyId,drawn:T.Object3D[],dye?:number
 export type PilotId='sito'|'nemo'|'capitan'|'gaspar'
 export const pilots:readonly {id:PilotId,name:string,short:string,line:string}[]=[
   {id:'sito',name:'Sito Miñanco',short:'Sito',line:'Bigote, cazadora de cuero y ninguna pregunta'},
+  {id:'capitan',name:'O Capitán do Carallo',short:'Carallo',line:'Mil temporales y ninguna multa pagada'},
   {id:'nemo',name:'Capitán Nemo',short:'Nemo',line:'Traje de aguas y ni idea de qué lleva la harina'},
-  {id:'capitan',name:'O Capitán do Carallo',short:'Capitán',line:'Mil temporales y ninguna multa pagada'},
   {id:'gaspar',name:'Gaspar',short:'Gaspar',line:'El patrón más malote de la ría'}
 ]
 export const pilotId=(value:string|null)=>pilots.find(p=>p.id===value)?.id??'sito'

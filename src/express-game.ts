@@ -18,27 +18,24 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   gui.id='express'
   gui.setAttribute('aria-label','Fariña Express')
   gui.innerHTML=`
-    <button id="return-sail">Volver a vela</button>
+    <button id="return-sail" aria-label="Volver a vela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Volver a vela</span></button>
+    <button id="express-sound" aria-label="Activar sonido" aria-pressed="false">${speakerIcon}</button>
     <button id="express-pause" aria-label="Pausar la carrera" hidden>Ⅱ</button>
     <div id="express-title">
       <strong>Fariña <i>Express</i></strong>
       <div>00:00 · Ría do Carallo</div>
     </div>
     <div id="express-pick">
-      <button id="garage-prev" class="step" aria-label="Embarcación anterior">‹</button>
-      <div id="garage">
-        <h2><b></b><em></em></h2>
-        <p></p>
-        <ul id="garage-stats" aria-label="Prestaciones"></ul>
-        <div id="garage-crew" role="group" aria-label="Elige patrón">${pilots.map(p=>
-          `<button data-pilot="${p.id}" aria-label="Patrón: ${p.name}"><img src="./tripulacion/${p.id}-cara.webp" alt="" width="44" height="44"><span>${p.short}</span></button>`).join('')}</div>
+      <div id="garage-crew" role="group" aria-label="Elige patrón">${pilots.map(p=>
+        `<button data-pilot="${p.id}" aria-label="Patrón: ${p.name}"><i><img src="./tripulacion/${p.id}-cara.webp" alt="" width="96" height="96" draggable="false"></i><span aria-hidden="true">${p.short}</span></button>`).join('')}</div>
+      <div id="garage-pilot" role="status"><h2></h2><p></p></div>
+      <div id="garage-craft">
         <div id="garage-cards" role="group" aria-label="Elige embarcación">${craft.map(c=>
           `<button id="${c.id}" aria-label="${c.name}">${c.icon}<span>${c.name}</span></button>`).join('')}</div>
+        <ul id="garage-stats" aria-label="Prestaciones"></ul>
       </div>
-      <button id="garage-next" class="step" aria-label="Embarcación siguiente">›</button>
       <div id="garage-go">
         <button id="express-start">Arrancar</button>
-        <button id="express-sound" aria-label="Activar sonido" aria-pressed="false">${speakerIcon}</button>
         <small>Lleva 3 fardos a Praia do Rechupe en 90 s</small>
       </div>
     </div>
@@ -106,7 +103,19 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   }
   function showCaptain(){
     for(const b of crew)b.setAttribute('aria-pressed',String(b.dataset.pilot===pilot))
-    gui.querySelector('#garage p')!.textContent=visit>0?captain().line:craft[s.jet?1:0].line
+    const title=el('garage-pilot'),{name,line}=captain()
+    if(title.firstElementChild!.textContent===name)return
+    title.firstElementChild!.textContent=name
+    title.lastElementChild!.textContent=line
+    title.classList.remove('new')
+    void title.offsetWidth
+    title.classList.add('new')
+  }
+  // The boat sits in the middle of whatever the panel leaves free.
+  function clearing(){
+    const panel=el('express-pick').getBoundingClientRect(),side=panel.top<1
+    return side?{x:(panel.left-innerWidth)/2,y:0}:
+      {x:0,y:(el('express-title').getBoundingClientRect().bottom+panel.top-innerHeight)/2}
   }
   for(const b of crew)b.onclick=()=>appoint(b.dataset.pilot as PilotId)
   const balloon=speech(el('briefing'))
@@ -145,15 +154,13 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   function select(jet:boolean){
     s=race(jet)
     tick=raceClock()
-    el('express-start').after(speaker)
     audioTools()
     gui.classList.remove('targeted','struck','boosting','rescue')
+    gui.classList.remove('telling')
+    gui.classList.add('choosing')
     el('gaspar').hidden=true
     el('jet').setAttribute('aria-pressed',String(jet))
     el('launch').setAttribute('aria-pressed',String(!jet))
-    const chosen=craft[jet?1:0]
-    gui.querySelector('#garage h2 b')!.textContent=chosen.name
-    gui.querySelector('#garage h2 em')!.textContent=chosen.badge
     visit=0
     showCaptain()
     gui.querySelector('#garage-stats')!.innerHTML=bars(jet)
@@ -221,7 +228,6 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   el('return-sail').onclick=exit
   el('jet').onclick=()=>change(true)
   el('launch').onclick=()=>change(false)
-  el('garage-prev').onclick=el('garage-next').onclick=()=>change(!s.jet)
   gui.addEventListener('pointerdown',e=>{
     if(s.phase==='select'&&!(e.target as Element).closest('button'))grab={id:e.pointerId,x:e.clientX}
   })
@@ -241,9 +247,9 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   }
   el('express-start').onclick=()=>{
     s.phase='loading'
+    gui.classList.replace('choosing','telling')
     tale=story(pilot)
     el('briefing').hidden=false
-    gui.append(speaker)
     audioTools()
     el('express-pick').hidden=el('express-title').hidden=true
     el('story-next').focus({preventScroll:true})
@@ -306,7 +312,6 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       spin*=Math.exp(-dt*4.2)
       if(visit>0&&!grab){
         visit-=dt
-        if(visit<=0)showCaptain()
       }
       const facing=visit>0
       near+=(Number(facing)-near)*(1-Math.exp(-dt*4.5))
@@ -316,7 +321,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
         // Come round to the bow to meet his eyes.
         if(facing&&Math.abs(spin)<.05)angle+=Math.atan2(Math.sin(2.8-angle),Math.cos(2.8-angle))*(1-Math.exp(-dt*3))
       }
-      view.draw(s,{angle,swap,near},pilot)
+      view.draw(s,{angle,swap,near,shift:clearing()},pilot)
       return
     }
     if(paused){view.draw(s,undefined,pilot);return}
@@ -345,6 +350,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     }
     if(!el('briefing').hidden){
       el('briefing').hidden=true
+      gui.classList.remove('telling')
       el('express-score').hidden=el('express-direction').hidden=el('express-controls').hidden=el('express-nav').hidden=false
       el('express-pause').hidden=false
       el('turbo').focus()
