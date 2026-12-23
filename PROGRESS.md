@@ -342,3 +342,5 @@ La 0.14.0 se integró en la [PR #27](https://github.com/victor-cordoba/rias-sail
 Reúne `c34hn3` hasta `e45d200` (Fariña Express) y `nu0hug` hasta `a3d7595` (luz, mar, costa y personas modeladas). León revisó las caras de Infiesta, Gabi y Grumete Patoso y pidió rehacerlas, así que esta versión lleva las figuras originales de Gabi e Infiesta de `42fdea5` y deja fuera a Patoso. Para recuperarlos, revertir el commit «Aplaza las caras» antes de unir los modelos nuevos.
 
 Se añadió después el Gaspar modelado (`5afdb2c`). Se corrigió que una vista en pausa conservara la figura antigua al terminar la descarga del tripulante. [Comprobaciones y capturas](docs/revisiones/0.15.0/). Sin gasto de Actions.
+
+La 0.15.0 se integró en la [PR #28](https://github.com/victor-cordoba/rias-sailing/pull/28), `27b1214`. Hostinger la publicó el 23 de diciembre a las 03:52 UTC con la huella `c23369dbaf17`, la misma que en local. Cero ejecuciones de Actions. Versión anterior recuperable: `51b3988`.
