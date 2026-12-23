@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {attribute,float,materialColor,mix,normalMap,normalWorldGeometry,positionWorld,smoothstep,texture,uv,vec3,vec4} from 'three/tsl'
 import {bounce,graniteColour,mottle,shoreLevel} from './martino-land.ts'
-import {along,region,type MartinoField} from './martino-field.ts'
+import {darkBoulder,along,region,type MartinoField} from './martino-field.ts'
 import {landImage} from './land-cover.ts'
 import {noise} from './noise.ts'
 import {house,ruins} from './martino-woods.ts'
@@ -136,7 +136,7 @@ export function martinoRocks(f:MartinoField,pieces:T.BufferGeometry[]){
       put(x,z,.5+1.3*b*b,b>.6?outcrops+Math.floor(c*4):rubble+Math.floor(c*2),.35)
   }
   // The dark boulder of the photo, washed at its foot, and drowned rubble.
-  list.push({x:-14441,y:ground(-14441,4806)+.06,z:4806,r:1.0,yaw:.5,tilt:.06,roll:-.1,kind:5,tone:.56})
+  list.push({x:darkBoulder[0],y:ground(...darkBoulder)-.2,z:darkBoulder[1],r:1.0,yaw:.5,tilt:.06,roll:-.1,kind:5,tone:.56})
   for(let i=0;i<26;i++)put(-14436+40*random(),4814+13*(random()-.4),.25+.6*random()**2,i%3?rubble+i%2:4,.3)
   // Rubble that remains on top of the old landing.
   for(let i=0;i<16;i++){

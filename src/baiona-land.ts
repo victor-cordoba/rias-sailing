@@ -50,7 +50,8 @@ export function buildBaionaLand(area:Area,height:Ground){
       // by lower, weathered blocks nearer the foot of the slope.
       const {put}=area(x,z,.46+.91*patch+.35*rnd())
       if(scrub)put(pick(green),0,y+.27*h,0,w,h,w,'tree')
-      else put(pick(granite),0,y+.07*h,0,w,h,w*(.48+.49*rnd()),'rock')
+      // Monteferro wears the scanned outcrops of coast-rocks.ts instead.
+      else if(fort)put(pick(granite),0,y+.07*h,0,w,h,w*(.48+.49*rnd()),'rock')
     }
   }
   ledges(monteferro,false)

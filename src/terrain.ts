@@ -2,6 +2,7 @@
 import {loadOrtho,tileName} from './ortho-tile.ts'
 import {landCover,landTile} from './land-cover.ts'
 import {bayMap,graniteColour,heathColour,inRegion,martinoLand,shoreLevel} from './martino-land.ts'
+import {capes} from './coast-rocks.ts'
 import {strandMap} from './strand.ts'
 import {groundContact} from './ground-shade.ts'
 import toralla from './toralla.b64?raw'
@@ -75,6 +76,25 @@ function islandCover(wall:ReturnType<typeof float>){
   const stone=graniteColour(false).colour
   const grey=mix(stone,stone.dot(vec3(.33)).mul(vec3(1.06,1,.91)),.62).mul(1.62)
   return mix(heathColour(),grey,crag)
+}
+
+// Weight of the exposed capes, fading over 300 m towards towns and farmland.
+// Flat pale ground near the water is a beach and stays as photographed.
+function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>){
+  const q=positionLocal
+  let inside:ReturnType<typeof float>=float(0)
+  for(const [west,north,east,south] of capes){
+    const edge=q.x.sub(west).min(float(east).sub(q.x)).min(q.z.sub(north)).min(float(south).sub(q.z))
+    inside=inside.max(smoothstep(0,300,edge)) as typeof inside
+  }
+  const pale=smoothstep(.30,.46,materialColor.rgb.dot(vec3(.3,.6,.1)))
+  const strand=pale.mul(smoothstep(6,11,q.y).oneMinus()).mul(smoothstep(.985,.996,normalLocal.y))
+  // Swell keeps the foot of the slope bare, and the tide keeps it dark.
+  const ragged=texture(landTile('roca'),q.xz.div(61)).b.sub(.5).mul(9)
+  const foot=smoothstep(3,8,q.y.add(ragged)).oneMinus()
+  const tide=smoothstep(.5,2.1,q.y.sub(datum).add(ragged.mul(.12))).oneMinus()
+  const cover=islandCover(foot.mul(3.3)).mul(tide.mul(.5).oneMinus())
+  return mix(photo,cover,inside.mul(strand.oneMinus()))
 }
 
 // The replacement grid keeps the exact same atlas UVs as the parent.
@@ -398,6 +418,12 @@ export async function loadTerrain(scene:T.Scene) {
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
     const name=col/span+'-'+row/span
     let tileMaterial=material,light:LightGain=gain
+    // Only the tiles of the capes pay for the closer ground.
+    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name)
+    if(cape){
+      tileMaterial=ground(atlas)
+      tileMaterial.colorNode=capeCover(landCover(materialColor.rgb).colour,datum).mul(gain)
+    }
     if(name==='2-6'){
       const pale=new Float32Array(count)
       for(let k=0;k<count;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
@@ -407,7 +433,7 @@ export async function loadTerrain(scene:T.Scene) {
       const grain=texture(stoneMap(),positionLocal.xz.mul(.19)).r.sub(.8)
       const dry=smoothstep(.08,1.21,positionLocal.y.sub(datum).add(grain.mul(.32)))
       const ivory=mix(vec3(.38,.36,.29),vec3(.76,.69,.56),dry).mul(grain.mul(.27).add(1))
-      tileMaterial.colorNode=mix(materialColor.rgb,ivory,sand).mul(gain)
+      tileMaterial.colorNode=mix(capeCover(landCover(materialColor.rgb).colour,datum),ivory,sand).mul(gain)
       tileMaterial.roughnessNode=sand.mul(dry.oneMinus()).mul(.56).oneMinus()
     }
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
