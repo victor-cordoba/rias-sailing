@@ -56,13 +56,14 @@ test('plantas, rocas y casa quedan en tierra y dentro del presupuesto',async()=>
   }
   const file=await readFile(new URL('../public/geodata/martino-rocas.bin',import.meta.url))
   const pieces=readRocks(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength))
-  assert.equal(pieces.length,6)
+  assert.equal(pieces.length,8)
   for(const g of pieces){
     const p=g.attributes.position
     for(const i of g.index.array)assert.ok(i<p.count)
+    for(const u of g.attributes.uv.array)assert.ok(u>=0&&u<=1)
     g.computeBoundingSphere();assert.ok(g.boundingSphere.radius<2.2)
   }
-  const stones=martinoRocks(field),group=rockField(pieces,stones,new T.MeshBasicMaterial())
+  const stones=martinoRocks(field,pieces),group=rockField(pieces,stones,new T.MeshBasicMaterial())
   const faces=group.children.reduce((n,m)=>n+m.count*m.geometry.index.count/3,0)
   assert.ok(faces<120000,faces)
   const built=martinoBuildings(field)

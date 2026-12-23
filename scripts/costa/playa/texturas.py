@@ -91,18 +91,6 @@ def sand():
     save('martino-arena',a,(768,768),86)
     print('arena media',a.reshape(-1,3).mean(0))
 
-def granite():
-    im=photo(1763)
-    parts=[]
-    for b in [(10,742,275,802),(100,790,275,850),(385,778,505,838),(600,770,790,830),(290,742,400,802)]:
-        parts.append(np.asarray(im.crop([int(v*S) for v in b])))
-    joint=np.cumsum([p.shape[1] for p in parts])[:-1]*2
-    h=min(p.shape[0] for p in parts);im2=np.concatenate([p[:h] for p in parts],1).astype('f')
-    im2=np.asarray(Image.fromarray(im2.astype('u1')).resize((im2.shape[1]*2,h*2),Image.LANCZOS)).astype('f')
-    cut=np.zeros(im2.shape[:2],bool);cut[:,joint]=True   # no cruzar de una zona de roca a otra
-    a=quilt(flatten(im2,46,.25),768,block=128,lap=64,tries=600,skip=cut)
-    save('martino-granito',a,(768,768),84);print('granito medio',a.reshape(-1,3).mean(0))
-
 def scrub():
     im=photo(1763);b=(1690,380,2000,560)
     a=np.asarray(im.crop([int(v*S) for v in b])).astype('f')
@@ -123,5 +111,5 @@ def house():
     sheet=Image.new('RGB',(1024,672));sheet.paste(front,(0,0));sheet.paste(side,(640,0));sheet.paste(Image.fromarray(r.astype('u1')).resize((1024,256),Image.LANCZOS),(0,416))
     save('martino-casa',sheet.filter(ImageFilter.UnsharpMask(1.2,50,2)),None,86)
 
-jobs=dict(arena=sand,granito=granite,matorral=scrub,casa=house)
+jobs=dict(arena=sand,matorral=scrub,casa=house)
 for n in (sys.argv[3:] or jobs):jobs[n]()
