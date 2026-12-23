@@ -1,13 +1,13 @@
 from dress import *
 from hair import groom,strip,STRIP
-SHOE={'pirata':'shoes05','nemo':'shoes05','gabi':'shoes06','infiesta':None,'patoso':None}
+SHOE={'pirata':'shoes05','nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
 def assemble(id):
     bpy.ops.wm.open_mainfile(filepath=f'{TMP}/{id}.blend')
     p=Person(id);D=bpy.data.objects
     for o in D:
         for m in list(o.modifiers):o.modifiers.remove(m)
     skin,jk,tr=D['skin'],D['jacket'],D['trousers'];H=Head(p,skin);parts={'skin':skin,'jacket':jk,'trousers':tr};bpy.context.view_layer.update()
-    e={'pirata':tilt(23,7,-8),'nemo':tilt(17,3,-13),'gabi':__import__('hair').CAP,'infiesta':HEADBAND,'patoso':HEADBAND}[id]
+    e={'pirata':tilt(23,7,-8),'nemo':tilt(17,3,-13),'gabi':__import__('hair').CAP,'infiesta':COWBOY,'patoso':HEADBAND}[id]
     for o in hats(p,H):parts[o.name]=o
     if SHOE[id]:q,a,G=p.proxy('shoes_'+SHOE[id]);o=mesh('shoes',q,*polys(a));parts['shoes']=o
     q,a,G=p.proxy('eyes_low-poly');o=mesh('eyes',q,*polys(a));parts['eyes']=o
@@ -24,7 +24,7 @@ def assemble(id):
     return p,H,parts,hs,fn,e
 if __name__=='__main__':
     id=sys.argv[1];p,H,parts,hs,fn,e=assemble(id)
-    C={'pirata':(.72,.66,.54),'nemo':(.8,.40,.03),'gabi':(.82,.83,.84),'infiesta':(.10,.32,.36),'patoso':(.8,.8,.78)}[id];navy=(.012,.025,.05)
+    C={'pirata':(.72,.66,.54),'nemo':(.8,.40,.03),'gabi':(.82,.83,.84),'infiesta':(.05,.046,.046),'patoso':(.8,.8,.78)}[id];navy=(.012,.025,.05)
     col=dict(jacket=C,trousers=navy,hat=navy,brim=navy,brimlow=navy,button=navy,emblem=(.75,.5,.15),band=(.01,.018,.035),crown=(.8,.8,.78),visor=(.01,.01,.012),visorlow=(.01,.01,.012),cord=(.75,.5,.15),scarf=(.45,.03,.025),tail=(.45,.03,.025),vest=(.6,.03,.02))
     hm=mat('hair',rough=.5);n=hm.node_tree;t=n.nodes.new('ShaderNodeVertexColor');t.layer_name='Col';n.links.new(t.outputs['Color'],n.nodes['Principled BSDF'].inputs['Base Color'])
     if 'cara' in p.P:
@@ -32,7 +32,7 @@ if __name__=='__main__':
     if id=='gabi':col.update(dict.fromkeys(('hat','brim','brimlow','button'),(.62,.60,.54)),vest=(.02,.02,.022),web=(.03,.03,.033))
     if id=='patoso':col['trousers']=(.62,.23,.20)
     if id=='pirata':col.update(trousers=(.045,.038,.034),hat=(.035,.022,.014),scarf=(.42,.03,.025),knot=(.42,.03,.025),frame=(.01,.01,.012),lens=(.15,.45,.75),lock=(.05,.03,.02),bead=(.6,.35,.1),coat=(.055,.040,.050),skirt=(.055,.040,.050),lapel=(.065,.046,.052),cuff=(.065,.046,.052),waistcoat=(.12,.13,.10),sash=(.40,.10,.05),boots=(.06,.032,.018))
-    if id=='infiesta':col.update(band=(.006,.006,.007),lapel=(.13,.36,.40))
+    if id=='infiesta':col.update(hat=(.80,.77,.69),lapel=(.13,.36,.40))
     for k,o in parts.items():
         o.data.materials.clear()
         if k=='skin':m=mat(k,TX+f"skin_{p.P['skin']}.jpg",sss=.12,rough=.5)

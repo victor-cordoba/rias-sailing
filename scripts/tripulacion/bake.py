@@ -20,16 +20,17 @@ def decimate(ob,tris):
     if n>tris:
         active(ob);m=ob.modifiers.new('d','DECIMATE');m.ratio=tris/n;bpy.ops.object.modifier_apply(modifier='d')
 B=p.body[:13380];G=p.G[:13380];gi=lambda *n:G[:,[i for i,x in enumerate(BONES) if x.split('.')[0] in n]].sum(1)
-az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id not in('infiesta','patoso') else 9)
+az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id!='patoso' else 9)
 if id=='gabi':
     from hair import opening
     under&=~np.array([opening(q,H,.08) for q in B])
 face=(gi('head','neck')>.35)&(r[:,2]>neck-.05)&~under
-if id=='infiesta':face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-.19)&(r[:,2]<neck+.02) # open shirt
+hippie=p.P.get('prenda')=='hippie'
+if hippie:face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-.19)&(r[:,2]<neck+.02) # open shirt
 h=copy(parts['skin'],'head');dele(h,face)
-arms=(gi('hand')>.02) if id not in('infiesta','patoso') else (gi('hand','fa1','fa2','ua2')>.2)
+arms=(gi('hand')>.02) if not hippie and id!='patoso' else (gi('hand','fa1','fa2','ua2')>.2)
 if id=='patoso':arms|=r[:,2]<p.h('lowerleg01.L')[2]+.13;dens['arms']=.8
-if id=='infiesta':arms|=r[:,2]<p.h('foot.L')[2]+.14
+if hippie:arms|=r[:,2]<p.h('foot.L')[2]+.14
 a=copy(parts['skin'],'arms');dele(a,arms&(gi('chest','clav')<.2))
 low['head'],low['arms']=h,a
 high={}
@@ -111,7 +112,7 @@ for k,o in low.items():
 pid=np.full((SZ,SZ),-1,'i2');PX={n:np.zeros((SZ,SZ,c),'f4') for n,c in(('R',3),('q',3),('mh',2),('extra',2))};pxm={}
 glove=p.W[:13380,[i for i,b in enumerate(p.names) if b.startswith('finger') and b.split('.')[0][-1] in '23' or b.startswith('finger1-3')]].sum(1)
 hand=p.G[:13380,[BONES.index('hand.L'),BONES.index('hand.R')]].sum(1)
-def bearddens(q,n):return max((fn['beard'](q,n) if fn['beard'] else 0),(1 if fn['moustache'](q,n) else 0),fn['scalp'](q,n))
+def bearddens(q,n):return max((fn['beard'](q,n) if fn['beard'] else 0),(({'infiesta':.34,'patoso':.75}.get(id,1)) if fn['moustache'](q,n) else 0),fn['scalp'](q,n))
 for k,I in info.items():
     ex=np.zeros((len(I['q']),2))
     if k in('head','arms'):

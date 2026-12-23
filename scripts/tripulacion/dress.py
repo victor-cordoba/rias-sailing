@@ -43,6 +43,30 @@ def tilt(front,side,back):
 HEADBAND=tilt(27,9,-4)
 def rows_between(e0,pts):
     return [((lambda a,t=t:lerp(e0(a),math.pi/2,t)),(o if callable(o) else (lambda a,o=o:o))) for t,o in pts]
+COWBOY=tilt(21,8,-9)
+def cowboy(H):
+    """Felt hat: creased crown, wide brim curled at the sides."""
+    n=112;az=np.arange(n)*2*np.pi/n;t0=H.shell('t',rows_between(COWBOY,[(0,.0075),(.02,.0075)]),n=n,smooth=6);b=co(t0).reshape(2,n,3)[0];bpy.data.objects.remove(t0)
+    out=np.stack([np.sin(az),-np.cos(az),0*az],1);up=np.array([0,0,1.]);side=np.sin(az)**2;k=15;W=.098+.010*side+.006*np.cos(az)**2
+    def brim(lift):
+        q=b.copy();R=[q+up*lift]
+        for i in range(1,k):
+            t=(i-.5)/(k-1);g=np.radians(-9*(1-side)-6*(1-side)*t+side**1.25*(6+74*t**1.35));q=q+(out*np.cos(g)[:,None]+up*np.sin(g)[:,None])*(W/(k-1))[:,None]
+            R.append(q+(up*np.cos(g)[:,None]-out*np.sin(g)[:,None])*lift)
+        return R
+    lo,hi=brim(0),brim(.0032);edge=[(lo[-1]+hi[-1])/2+(hi[-1]-hi[-2])*.25]
+    c0=b.mean(0);C=[];tall=.118
+    for t in np.r_[np.linspace(.03,.86,13),np.linspace(.90,.995,9)]:
+        e=t*np.pi/2;s=max(.012,(1-t**5.5))**.5*(1-.17*min(1,t/.86)) # walls lean in, the rim of the top is round
+        q=c0+(b-c0)*np.array([s*(1-.24*smooth01(.12,.95,t)),s*(1-.04*t),0])+up*(tall*np.sin(min(1,t*1.12)*np.pi/2)**.92)
+        q[:,2]+=(b[:,2]-c0[2])*(1-min(1,t/.7))
+        x,y=q[:,0]-c0[0],q[:,1]-c0[1];h=max(0,(t-.45)/.55)
+        q[:,2]-=.034*np.exp(-(x/.018)**2)*smooth01(.80,.97,t)*(1-.35*smooth01(.0,.09,y)) # crease along the top
+        q[:,2]+=.007*np.clip(-y/.09,-1,1)*h
+        pin=.024*np.exp(-((np.abs(x)-.046)/.026)**2)*np.exp(-((y+.060)/.034)**2)*math.sin(np.pi*min(1,max(0,(t-.30)/.70)))**.8 # finger dents
+        r=np.hypot(x,y)+1e-6;q[:,0]-=x/r*pin;q[:,1]-=y/r*pin*.8;C.append(q)
+    base=[b-out*.006]
+    return grid('hat',np.array(base+lo+edge+hi[::-1]+C))
 def hats(p,H):
     out=[]
     if p.id=='nemo':
@@ -67,8 +91,7 @@ def hats(p,H):
             t=i/9*math.pi/2;b.append([[math.cos(a)*.007*math.cos(t),math.sin(a)*.007*math.cos(t),.004*math.sin(t)] for a in np.arange(12)*math.pi/6])
         o=grid('button',np.array(b)+np.array([0,H.c[1]+.0,co(out[0])[:,2].max()-.0005]));out.append(o)
     elif p.id=='infiesta':
-        # cloth band under the hair, folded once
-        o=H.shell('band',rows_between(HEADBAND,[(0,.0004),(.0,.0026),(.10,.0034),(.24,.0036),(.36,.0030),(.36,.0004)]),n=72);out.append(o)
+        out.append(cowboy(H))
     return out
 def emblem(p,H,ob,z,size):
     q=co(ob);f=q[(abs(q[:,0])<.02)&(q[:,1]<H.c[1])];y=f[abs(f[:,2]-z)<.012][:,1].min()-.0012
