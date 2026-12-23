@@ -7,7 +7,7 @@
 - **Mástiles y botavaras del Oceanis y del Cat 16** con el mismo perfil ovalado y ranura que el J/80. El ILCA conserva sus tubos redondos, como el real.
 - **Nemo y O Capitán do Carallo mejor vestidos**. Chubasquero y chaquetón cuelgan sueltos y los pantalones caen rectos, de pie y sentados.
 - **J/80 más fiel**. El mástil y la botavara son perfiles de aluminio con la ranura de la vela y su pinzote, y la cubierta tiene paneles antideslizantes grises separados por gelcoat liso.
-- **Infiesta se une a la tripulación**, con saludo propio en el pantalán. Va después de Gabi en el selector y en **Ajustes → Salida**. Su polar cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
+- **Infiesta se une a la tripulación**, con saludo propio en el pantalán. La tripulación aparece en este orden: O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Capitán Nemo y Gaspar. Su polar cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
 
 ## 0.18.0 · El mar
 
