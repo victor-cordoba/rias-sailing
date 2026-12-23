@@ -18,6 +18,7 @@ import {sightline,type Landmark} from './landmarks'
 import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
+import {arrivals} from './arrivals.ts'
 import {daylight,shadowReach} from './daylight.ts'
 import {makeWake} from './wake'
 import {makeGreenWater} from './green-water.ts'
@@ -49,6 +50,8 @@ export async function makeScene(){
   document.body.append(renderer.domElement)
   const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()
   let pixelCap=1.5,revision=0
+  // Late textures count too: trees, rock and cloth finish after the first frame.
+  T.DefaultLoadingManager.onProgress=()=>{revision++}
   function quality(cap:number){pixelCap=cap;resize()}
   function resize(){
     revision++
@@ -197,7 +200,7 @@ export async function makeScene(){
   const canvas=renderer.domElement
   let target:Landmark|undefined
   function aim(landmark?:Landmark){target=landmark;revision++}
-  function viewState(){return [revision,orbit,pitch,inspect,loaded(),tide.level]}
+  function viewState(){return [revision,arrivals.count,orbit,pitch,inspect,loaded(),tide.level]}
   canvas.onpointerdown=e=>{
     if(drag!==undefined)return
     if(inspect&&!touchHelm(e))return

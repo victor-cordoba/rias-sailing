@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {gasparKit,nape} from './gaspar-kit.ts'
+import {arrivals} from './arrivals.ts'
+import {gasparModel,gasparRig} from './gaspar-model.ts'
 import {noise} from './noise.ts'
 
 // Original bottlenose dolphin. Metres, -Z to the tip of the rostrum.
@@ -123,9 +124,7 @@ export function dolphin(gaspar=false){
     const [y,a,b,w]=fin[i]
     return [[s*w,y,a+(b-a)*(.5-.5*c)],top]
   })
-  const limbs:[number,number][]=[]
   for(const sign of [-1,1]){
-    const root=p.length/3
     const flukes:number[][]=[
       [0,1.206,1.352,.041,-.071],[.046,1.193,1.416,.044,-.071],
       [.129,1.204,1.441,.035,-.067],[.213,1.244,1.437,.027,-.061],
@@ -142,7 +141,6 @@ export function dolphin(gaspar=false){
       skin.copy(tail).lerp(flank,Math.max(-s,0)*.7)
       return [[sign*x,y+s*w,a+(b-a)*(.5-.5*c)],skin]
     },sign>0)
-    limbs.push([root,p.length/3])
   }
   function oval(x:number,y:number,z:number,w:number,h:number,l:number,col:T.Color){
     loft(9,12,(i,c,s)=>{
@@ -179,7 +177,7 @@ export function dolphin(gaspar=false){
   wet.users++
   const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.42,metalness:0,
     map:wet.shade,roughnessMap:wet.rough,bumpMap:wet.shade,bumpScale:.35})
-  const body=new T.Mesh(geo,mat)
+  const body=new T.Mesh<T.BufferGeometry,T.Material>(geo,mat)
   body.name=gaspar?'Gaspar':'Arroaz'
   const weights=new Float32Array(p.length/3)
   for(let i=0;i<weights.length;i++)weights[i]=blend(p[3*i+2],.024,1.42)
@@ -199,28 +197,30 @@ export function dolphin(gaspar=false){
     }
     verts.needsUpdate=normal.needsUpdate=true
   }
-  // Dolphins with free neck vertebrae, as bottlenoses have, can look down
-  // their own chest. The flippers stay with the shoulders.
-  const neck=new Float32Array(p.length/3)
-  for(let i=0;i<neck.length;i++)neck[i]=limbs.some(([a,b])=>i>=a&&i<b)?0:1-blend(p[3*i+2],nape.from,nape.to)
-  let bowed=0
-  function nod(angle:number){
-    if(angle===bowed)return
-    bowed=angle
-    for(let i=0;i<neck.length;i++){
-      if(!neck[i])continue
-      const k=3*i,c=Math.cos(angle*neck[i]),n=Math.sin(angle*neck[i])
-      const y=p[k+1]-nape.y,z=p[k+2]-nape.z
-      verts.setXYZ(i,p[k],nape.y+y*c+z*n,nape.z-y*n+z*c)
-      normal.setXYZ(i,original[k],original[k+1]*c+original[k+2]*n,original[k+2]*c-original[k+1]*n)
-    }
-    verts.needsUpdate=normal.needsUpdate=true
-    own?.nod(angle)
-  }
-  const own=gaspar?gasparKit():undefined
-  if(own)body.add(own.kit)
-  return {body,flex,nod,music:own?.music,dispose(){
-    own?.dispose()
+  // The modelled Gaspar takes over as soon as his files arrive.
+  const music=new T.Group()
+  music.visible=false
+  let rig:ReturnType<typeof gasparRig>|undefined,gone=false
+  const ready=gaspar?gasparModel().then(model=>{
+    if(!model?.material||gone)return
+    rig=gasparRig(model)
+    body.geometry=rig.shape
+    body.material=model.material
+    const speaker=new T.Mesh(rig.speaker,model.material)
+    music.add(speaker)
+    body.add(music)
+    for(const part of [body,speaker])part.castShadow=part.receiveShadow=true
+    geo.dispose()
+    mat.dispose()
+    arrivals.count++
+  }):Promise.resolve()
+  return {body,music,ready,
+    flex:(phase:number,power=1)=>rig?rig.flex(phase,power):flex(phase,power),
+    gesture:(nod:number,mouth:number)=>rig?.gesture(nod,mouth),
+    dispose(){
+    gone=true
+    rig?.shape.dispose()
+    rig?.speaker.dispose()
     geo.dispose()
     mat.dispose()
     if(--wet.users)return
