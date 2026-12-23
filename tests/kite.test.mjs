@@ -1,0 +1,72 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {start,step,defaults,knot} from '../src/sim.ts'
+import {coach} from '../src/assistance.ts'
+import {kiteWords,stowed} from '../src/kite-trim.ts'
+import {kiteShape,kiteGrid} from '../src/kite.ts'
+
+function sail(twa,wind,up,{side=1,boat='j80',seconds=45,hold=true}={}){
+  const s=start(boat),c={...defaults(),wind},course=s.heading
+  c.from=(course+side*twa+360)%360
+  s.kite.up=up
+  for(let i=0;i<seconds*60;i++){
+    c.sheet=coach(s,c).sheet
+    const off=((s.heading-course+540)%360)-180
+    c.tiller=hold?Math.max(-1,Math.min(1,off*.07+s.yaw*.02)):0
+    step(s,c,1/60)
+  }
+  return {s,c,knots:s.speed/knot,off:((s.heading-course+540)%360)-180}
+}
+test('el spinnaker corre de través largo a aleta y estorba en ceñida',()=>{
+  for(const side of [-1,1]){
+    for(const twa of [120,140])assert.ok(sail(twa,12,true,{side}).knots>sail(twa,12,false,{side}).knots*1.15,twa+' '+side)
+    assert.ok(sail(60,12,true,{side}).knots<sail(60,12,false,{side}).knots-.6)
+    const {s}=sail(130,12,true,{side})
+    assert.ok(s.kite.fill>.9&&s.kite.side*side<-.9,'porta a sotavento')
+  }
+})
+test('en popa cerrada lo tapa la mayor',()=>{
+  const {s,knots}=sail(175,12,true)
+  assert.ok(s.kite.fill<.5&&knots<sail(150,12,true).knots-1)
+})
+test('con mucho viento cerca del través se va de orzada en las dos bandas',()=>{
+  for(const side of [-1,1]){
+    assert.ok(side*sail(110,22,true,{side}).off>6)
+    assert.ok(Math.abs(sail(110,22,false,{side}).off)<3)
+    assert.ok(Math.abs(sail(140,18,true,{side}).off)<4,'abierto se gobierna')
+  }
+})
+test('se iza y se arría en segundos, y arriado no cambia nada',()=>{
+  const {s,c}=sail(130,12,true)
+  s.kite.up=false
+  for(let i=0;i<5*60;i++)step(s,c,1/60)
+  assert.deepEqual(s.kite,stowed())
+  const cat=sail(130,12,true,{boat:'oceanis'}).s
+  assert.equal(cat.kite.hoist,0)
+})
+test('cambia de banda al trasluchar',()=>{
+  const {s,c}=sail(150,10,true)
+  const before=s.kite.side
+  c.from=(s.heading-150+360)%360
+  for(let i=0;i<8*60;i++){c.sheet=coach(s,c).sheet;step(s,c,1/60)}
+  assert.ok(before*s.kite.side<-.8)
+  assert.ok(s.kite.fill>.7)
+})
+test('el paño es finito, simétrico y no baja al agua',()=>{
+  const size=kiteGrid.columns*kiteGrid.rows*3
+  for(const hoist of [.01,.3,.7,1])for(const fill of [0,.5,1])for(const angle of [60,110,170]){
+    const [a,b]=[1,-1].map(side=>{const out=new Float32Array(size);return {out,corners:kiteShape(out,{up:true,hoist,fill,side},angle*-side,3.2)}})
+    for(let n=0;n<size;n+=3){
+      assert.ok(Number.isFinite(a.out[n]+a.out[n+1]+a.out[n+2]))
+      assert.ok(a.out[n+1]>.3,'altura '+a.out[n+1])
+      assert.ok(Math.abs(a.out[n+1]-b.out[n+1])<1e-5&&Math.abs(a.out[n+2]-b.out[n+2])<1e-5)
+    }
+    assert.ok(a.corners.clew[0]>0&&b.corners.clew[0]<0)
+  }
+})
+test('el mando explica qué le pasa',()=>{
+  assert.match(kiteWords(stowed(),60,40),/Abre/)
+  assert.match(kiteWords({up:true,hoist:.5,fill:0,side:1},120,90),/Izando/)
+  assert.match(kiteWords({up:true,hoist:1,fill:.1,side:1},80,50),/Flamea/)
+  assert.match(kiteWords({up:true,hoist:1,fill:.3,side:1},175,170),/mayor/)
+})

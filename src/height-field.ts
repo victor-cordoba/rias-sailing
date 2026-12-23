@@ -20,7 +20,11 @@ async function decode(encoded:string) {
   const x0 = view.getInt32(8, true), z0 = view.getInt32(12, true)
   const step = view.getUint32(16, true)
   const count = width * rows
-  if (view.getUint32(0) !== 0x56494731 || !step || view.byteLength !== 20 + count * 2) {
+  // VIG2 keeps decimetres over -10 m, from the 2 m relief of the Xunta, with
+  // a submerged slope that places the shoreline between two vertices.
+  const fine=view.getUint32(0)===0x56494732,unit=fine?.1:1
+  const signed=fine?new Float32Array(count):undefined
+  if (!fine&&view.getUint32(0) !== 0x56494731 || !step || view.byteLength !== 20 + count * 2) {
     throw new Error('Tesela VIG1 inválida')
   }
   const land = new Float32Array(count)
@@ -29,10 +33,14 @@ async function decode(encoded:string) {
     if (i % width === 0) y = 0
     const v = view.getUint8(20+i) | (view.getUint8(20+count+i) << 8)
     y += (v >>> 1) ^ -(v & 1)
-    if(y<0||y>2000)throw Error('Cota VIG1 fuera de rango')
-    land[i] = y
-    if(y>peak)peak=y
+    if(y<0||y*unit>2000)throw Error('Cota VIG1 fuera de rango')
+    if(signed)signed[i]=y*unit-10
+    land[i] = signed?Math.max(0,signed[i]):y
+    if(land[i]>peak)peak=land[i]
   }
+  // Monterreal has its own photograph and the capes share that of their tile.
+  // The Cíes keep the finish they had with the older relief.
+  if(signed)return grid(x0,z0,step,width,rows,land,signed,peak,x0===-10432?'xunta':x0< -12900?'mdt':'cabo')
   const surface=land.slice()
   // A skirt closes each coastal triangle below the water. It is never a sounding.
   for(let i=0;i<count;i++)if(!land[i]){
@@ -43,7 +51,7 @@ async function decode(encoded:string) {
 }
 
 function grid(x0:number,z0:number,step:number,width:number,rows:number,
-  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'mdt'='mdt'){
+  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'mdt'|'xunta'|'cabo'='mdt'){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
   function sample(x:number,z:number){
@@ -53,7 +61,7 @@ function grid(x0:number,z0:number,step:number,width:number,rows:number,
     return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
       : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
   }
-  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,interpolated:source!=='mdt'}
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,interpolated:!['mdt','xunta','cabo'].includes(source)}
 }
 
 export type Grid=Awaited<ReturnType<typeof decode>>
@@ -86,6 +94,13 @@ export async function coastField(encoded:string,detail:string){
       base.surface[k]=apronSurface(x,z,base.surface[k])
     }
   }
+  // The coarse relief reads the Baiona breakwater as a string of 1 m shoals.
+  // The mole is built in stone, so the ground under it returns to the sea.
+  for(let z=13184;z<=13312;z+=32)for(let x=-9760;x<=-9376;x+=32){
+    if(!base.contains(x,z))continue
+    const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+    if(base.land[k]<=2)base.surface[k]=-2
+  }
   const isles={x0:7936,z0:-7456,east:8384,south:-6816}
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
@@ -113,8 +128,9 @@ export async function coastField(encoded:string,detail:string){
     // first two 32 m cells inside. No second surface under the patch.
     for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
       const d=p.step*Math.min(i,j,p.width-1-i,p.rows-1-j)
-      if(d>=64)continue
-      const t=d/64,weight=t*t*(3-2*t),k=j*p.width+i
+      const band=p.source==='xunta'||p.source==='cabo'?32:64
+      if(d>=band)continue
+      const t=d/band,weight=t*t*(3-2*t),k=j*p.width+i
       const edge=base.sample(p.x0+i*p.step,p.z0+j*p.step)
       p.surface[k]=edge*(1-weight)+p.surface[k]*weight
     }

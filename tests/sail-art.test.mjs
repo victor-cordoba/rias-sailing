@@ -64,7 +64,11 @@ test('Mayor · ESP de estribor arriba, el de babor en su sentido y Gaspar bajo l
 })
 
 test('Cíes · perfil desde la playa de Samil para la insignia, el icono y los foques',async()=>{
-  assert.deepEqual(await skyline(),horizon)
+  // The drawing keeps the MDT05 it was chosen with. The finer relief now in
+  // the game moves the ridges by about a unit out of 320.
+  const now=await skyline()
+  assert.deepEqual(now.map(bank=>bank.length),horizon.map(bank=>bank.length))
+  now.forEach((bank,i)=>bank.forEach(([x,y],k)=>assert.ok(Math.abs(x-horizon[i][k][0])<1&&Math.abs(y-horizon[i][k][1])<1,x+' '+y)))
   const [south,north]=horizon
   assert.equal(horizon.length,2)
   // A low horizon with open water at the Freu, a sand spit at Rodas

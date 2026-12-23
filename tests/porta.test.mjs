@@ -17,7 +17,7 @@ test('A Porta se distingue desde el Freu y queda tras la isla desde Rodas',async
   assert.equal(x,-15760+280*2)
   assert.equal(z,2836+346*2)
   assert.equal(patches.find(p=>p.contains(x,z))?.step,8)
-  assert.equal(y,height(x,z)+6.28)
+  assert.ok(Math.abs(y-height(x,z)-6.28)<.01)
   const eye=point=>({...point,y:2.1})
   assert.equal(behindLand(eye(atlantic.start),target,height),true)
   for(const tour of [atlantic,homeward]){

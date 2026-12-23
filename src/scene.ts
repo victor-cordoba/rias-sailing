@@ -1,7 +1,8 @@
 import {underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
-import {swimPose} from './rescue-view.ts'
+import {berthView} from './berth-view.ts'
+import {rightingLine,swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
 import {bowVisitors} from './pod'
 import {prepareFinishes} from './j80-finish.ts'
@@ -31,6 +32,8 @@ import {playerCrew} from './race-crew.ts'
 import {trafficShade} from './traffic-light'
 import {buildFerry} from './ferry'
 import {raceView} from './rivals.ts'
+import {ghostBoat} from './ghost.ts'
+import type {GhostPose} from './logbook.ts'
 import {countdown,type Regatta} from './regatta.ts'
 import {boatLocker,placeHull,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
@@ -49,7 +52,9 @@ import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
-import {buildSkipper,type SkipperId} from './skipper.ts'
+import {mouthOf} from './mouth.ts'
+import {leap} from './arroaces.ts'
+import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 
 export async function makeScene(){
   T.DefaultLoadingManager.setURLModifier(url=>stamped(url))
@@ -238,13 +243,16 @@ export async function makeScene(){
     drag=undefined
   }
   const boat=new T.Group();scene.add(boat)
-  let person:ReturnType<typeof swimmer>|undefined
+  let mooring:ReturnType<typeof berthView>|undefined
+  let person:ReturnType<typeof swimmer>|undefined,second:ReturnType<typeof swimmer>|undefined
+  let righting:ReturnType<typeof rightingLine>|undefined
   const green=makeGreenWater(boat)
   green.seal(balanced)
   const market=marketLight(balanced,optics,false,green.reflection)
   const wake=makeWake(scene,water,false,green.seal)
   const trimmer=playerCrew(boat)
   const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
+  let shade:ReturnType<typeof ghostBoat>|undefined
   let regattaView:ReturnType<typeof raceView>|undefined
   function planeOf(cloth:Cloth,direct:number,shadow:typeof finishRig.main){
     const points=cloth.geometry.attributes.position
@@ -256,7 +264,7 @@ export async function makeScene(){
     return panel
   }
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
-    crew:SkipperId='nemo',portrait=false,wind?:Input){
+    crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
@@ -271,10 +279,11 @@ export async function makeScene(){
     const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect,wind)
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect&&!(cat&&s.capsize),wind)
     const captain=sailor.update(s,helm,tiller,outside&&!cat,crew,hiker)
     const seatHead=catEye??hiker?.frames[1]
     const face=catEye??captain
+    head=outside?face?.p:undefined
     trimmer(s,!!regatta&&outside&&!portrait)
     active=s.boat
     pivot=tiller.position.z
@@ -298,10 +307,22 @@ export async function makeScene(){
       regattaView.root.visible=true
       regattaView.draw(regatta,cx,cz,(x,z)=>surfaceY(x,z)??wave(x+cx,z+cz,s.time,s.chop),level)
     }else if(regattaView)regattaView.root.visible=false
+    if(ghost||shade){
+      shade??=ghostBoat(scene)
+      shade(ghost,ghost?Math.hypot(ghost.x-s.x,ghost.z-s.z):0,s.time,(x,z)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop))
+    }
     wake(s,cx,cz,surfaceY,level,boat)
     green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
+    if(s.berth&&!mooring)mooring=berthView(scene)
+    mooring?.(s,boat,group,level)
     if(s.capsize&&!person)person=swimmer(scene)
-    person?.(swimPose(s,boat,(x,z)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)),crew)
+    const swell=(x:number,z:number)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)
+    const first=swimPose(s,boat,swell),partner=swimPose(s,boat,swell,true)
+    person?.(first,crew)
+    if(partner&&!second)second=swimmer(scene)
+    second?.(partner,mate(crew))
+    if(partner)righting??=rightingLine(scene)
+    righting?.(s,boat,[first,partner])
     if(visit&&!visitors)visitors=bowVisitors(scene)
     visitors?.(s,visit,cx,cz,surfaceY)
     if(beach.mesh.visible)beach.update(level)
@@ -343,11 +364,11 @@ export async function makeScene(){
     camera.up.set(0,1,0)
     if(s.capsize){
       const side=s.capsize.side,angle=h+side*1.98+orbit
-      const distance=Math.max(5.7,6.15/camera.aspect)
+      const distance=cat?Math.max(8.1,6.8/camera.aspect):Math.max(5.7,6.15/camera.aspect)
       const elevation=T.MathUtils.clamp(.45+pitch,.16,1.25)
       const radius=distance*Math.cos(elevation)
       camera.position.set(s.x-radius*Math.sin(angle),level+distance*Math.sin(elevation),s.z+radius*Math.cos(angle))
-      camera.lookAt(s.x,level-.28,s.z)
+      camera.lookAt(s.x,level+(cat?.75:-.28),s.z)
     }else if(inspect){
       if(cat){
         camera.position.set(0,1.57,3.52)
@@ -427,7 +448,10 @@ export async function makeScene(){
       // Move the eyes with the hull, while stabilising the horizon.
       camera.position.set(...seatHead.p).addScaledVector(focus.set(...seatHead.y),.123)
         .addScaledVector(focus.set(...seatHead.z),-.095)
-        .applyQuaternion(boat.quaternion).add(boat.position)
+      // Two sit shoulder to shoulder on the catamaran. Look over the
+      // forward hand's head, a little aft and towards the trampoline.
+      if(cat)camera.position.add(focus.set(-.3*s.crewSide,.36,.62))
+      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
       eyeY=camera.position.y-boat.position.y
       const range=Math.hypot(8.53*scale,side)
       camera.lookAt(camera.position.x+Math.sin(angle)*range,
@@ -493,7 +517,18 @@ export async function makeScene(){
     calls=renderer.info.render.drawCalls
     return viewBearing(camera.matrixWorld.elements)
   }
+  // Whoever talks on the ría, on the picture that has just been drawn.
+  let head:readonly number[]|undefined
+  const spot=new T.Vector3()
+  function mouth(s:State,visit?:Visit){
+    if(visit){
+      const v=leap(s,visit,0)
+      spot.set(v.x,boat.position.y+Math.max(.1,v.depth+.3),v.z)
+    }else if(head)spot.set(head[0],head[1]+.08,head[2]).applyMatrix4(boat.matrixWorld)
+    else return
+    return mouthOf(spot,camera,.17,canvas.clientWidth,canvas.clientHeight)
+  }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,scene,draw,mouth,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

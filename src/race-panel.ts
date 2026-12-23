@@ -6,7 +6,7 @@ export function racePanel(){
   const position=document.getElementById('race-rank')!
   const time=document.querySelector<HTMLTimeElement>('#race-time')!
   const arrow=document.getElementById('race-needle')!
-  const restart=document.getElementById('race-restart')!
+  const restart=document.getElementById('race-restart')!,watch=document.getElementById('race-watch')!
   let paper:HTMLElement|undefined
   function celebrate(){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -25,7 +25,7 @@ export function racePanel(){
   }
   function reset(){
     paper?.remove()
-    panel.hidden=restart.hidden=true
+    panel.hidden=restart.hidden=watch.hidden=true
     panel.classList.remove('finished')
   }
   function update(race:Regatta,s:State){
@@ -33,7 +33,7 @@ export function racePanel(){
     const elapsed=done?race.player.finish:Math.max(0,s.time-countdown)
     panel.hidden=false
     if(done&&restart.hidden)celebrate()
-    restart.hidden=!done
+    restart.hidden=watch.hidden=!done
     panel.classList.toggle('finished',done)
     position.dataset.rank=String(rank)
     position.textContent=rank+'º / 4'

@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fleet} from '../src/fleet.ts'
 import {defaults,start,step} from '../src/sim.ts'
+import {lineUp,raceLog,raceWind,score,startBoat} from '../src/regatta.ts'
+import {createGuide,tourId,tours} from '../src/guide.ts'
 import {boardAgain,pack,unpack} from '../src/saved.ts'
 
 const extras={place:3,tide:'0.4',light:'noon',assist:'auto'}
@@ -28,4 +30,29 @@ test('Una partida dañada, ajena o muy antigua no se recupera',()=>{
     JSON.stringify({...good,pose:{...good.pose,x:null}}),JSON.stringify({...good,trim:{}})])assert.equal(unpack(text,1),undefined)
   assert.equal(unpack(JSON.stringify(good),61*86400000),undefined)
   assert.ok(unpack(JSON.stringify(good),59*86400000))
+})
+
+test('Una regata a medias sigue igual que si no se hubiera cerrado',()=>{
+  const race=lineUp(),s=startBoat(),c={...defaults(),sheet:13}
+  const go=(race,s,seconds)=>{for(let i=0;i<seconds*60;i++){Object.assign(c,raceWind(s.time));const prev={...s};step(s,c,1/60);race.tick(s);score(race.player,prev,s)}}
+  go(race,s,45)
+  const v=unpack(JSON.stringify(pack(s,c,{...extras,race:raceLog(race)},0)),1),again=lineUp(v.race),back=boardAgain(v)
+  assert.equal(again.player.leg,race.player.leg)
+  assert.ok(race.rivals.some(r=>r.p.leg>0))
+  go(race,s,30);go(again,back,30)
+  race.rivals.forEach((r,i)=>{
+    assert.equal(again.rivals[i].p.leg,r.p.leg)
+    assert.ok(Math.hypot(again.rivals[i].s.x-r.s.x,again.rivals[i].s.z-r.s.z)<3,r.name)
+  })
+})
+
+test('Un paseo a medias recuerda el tramo y los daños, y rechaza tramos inventados',()=>{
+  const s={...start(),damage:12},v=pack(s,defaults(),{...extras,tour:{id:'crossing',leg:2}},0)
+  const back=unpack(JSON.stringify(v),1)
+  assert.equal(boardAgain(back).damage,12)
+  assert.equal(createGuide(tours[back.tour.id],back.tour.leg).target.name,'Sur del dique')
+  for(const tour of [{id:'crossing',leg:4},{id:'toString',leg:0},{id:'crossing',leg:-1}])
+    assert.equal(unpack(JSON.stringify({...v,tour}),1),undefined)
+  assert.equal(unpack(JSON.stringify({...v,race:{player:{}}}),1),undefined)
+  for(const tour of Object.values(tours))assert.ok(tourId(tour))
 })

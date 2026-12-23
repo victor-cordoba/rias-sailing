@@ -115,6 +115,13 @@ export function martinoField(height:Height){
     const d=offshore(x,z),ends=1-strand(x,z),n=.62*noise(x/17,z/15)+.38*noise(x/5,z/5.3)
     return Math.max(ends*(1-smooth(d,26,62))*smooth(n,.27,.47),smooth(n,.42,.80)*smooth(d,62,130)*.8)
   }
+  // Slabs and boulders under the water: thick at the rocky ends, thinning out
+  // for thirty metres over the sand, as at the foot of the old jetty.
+  function reef(x:number,z:number){
+    const d=offshore(x,z),t=along(x,z)+16*(noise(x/11,z/12)-.5)
+    const ends=Math.max(1-smooth(t,-160,-118),smooth(t,150,184))
+    return ends*(1-smooth(d,24,70))
+  }
   function surface(x:number,z:number,original:number){
     const d=offshore(x,z),inland=-d,edge=Math.min(x-region.x0,region.east-x,z-region.z0,region.south-z)
     const own=smooth(edge,0,40)
@@ -133,7 +140,7 @@ export function martinoField(height:Height){
     }
     return mix(original,y,own)
   }
-  return {offshore,ground,strand,sand,rock,seabed,weed,surface,width}
+  return {offshore,ground,strand,sand,rock,seabed,weed,reef,surface,width}
 }
 
 // Waves die on the shelf in front of the sand, so that a coarse triangle of

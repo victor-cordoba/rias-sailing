@@ -114,9 +114,14 @@ export function crossingTraffic(s:State,traffic:readonly Obstacle[],{lookout,cle
   return side
 }
 
-export function createGuide(tour=islands){
+// Names for a voyage put away halfway. Do not rename: they live on devices.
+export const tours={islands,atlantic,homeward,crossing,inlet,toVigo,vigoBaiona,rodasBaiona} as const
+export type TourId=keyof typeof tours
+export const tourId=(tour:Tour)=>(Object.keys(tours) as TourId[]).find(id=>tours[id]===tour)
+
+export function createGuide(tour=islands,leg=0){
   const passage=tour.legs
-  let index=0
+  let index=leg
   return {
     tour,
     get leg(){return index},
