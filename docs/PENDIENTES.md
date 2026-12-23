@@ -41,7 +41,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 ## Base
 
 - Dividir `main.ts` por responsabilidades, una parte cada vez.
-- Dejar en `AGENTS.md` solo las reglas vigentes y archivar la historia.
+- `AGENTS.md` ya tiene solo las reglas vigentes. Las de cada zona están en [CONTRATOS](CONTRATOS.md) y la historia, en el [archivo](archivo/INSTRUCCIONES-2026-12-23.md).
 
 ## Fuera por ahora
 
