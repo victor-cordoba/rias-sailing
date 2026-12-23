@@ -66,9 +66,9 @@ El relieve y las fotos aéreas de la costa son datos reales. También puedes nav
 
 Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes de que acabe el tiempo. Si pierdes uno, llama a Gaspar. **[Arrancar](https://sailing.victorcordoba.com/?modo=farina)**
 
-| ![Selector con la planeadora y la moto de agua](docs/portada/farina-selector.jpg) | ![Cuenta atrás con semáforo y un 3 gigante](docs/portada/farina-salida.jpg) | ![Moto de agua en plena carrera de noche](docs/portada/farina-carrera.jpg) |
+| ![Selector de patrón y embarcación, con Sito al volante de la planeadora](docs/portada/farina-selector.jpg) | ![Cuenta atrás con semáforo, con la planeadora junto al carguero Carallo II](docs/portada/farina-salida.jpg) | ![Planeadora cargada de fardos en plena carrera de noche](docs/portada/farina-carrera.jpg) |
 | :---: | :---: | :---: |
-| Planeadora o moto de agua | Pisa el turbo con el 1 | Esquiva y entrega |
+| Elige patrón y embarcación | Pisa el turbo con el 1 | Esquiva y entrega |
 
 <a name="salida"></a>
 
@@ -81,12 +81,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 
 ## Elige a tu tripulante
 
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/portada/saludo-nemo.webp" width="320" alt="El Capitán Nemo saluda desde el pantalán"></td>
-    <td align="center"><img src="docs/portada/saludo-gaspar.webp" width="320" alt="Gaspar sale del agua y saluda con las aletas"></td>
-  </tr>
-</table>
+<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="Selector en 3D al atardecer: O Capitán do Carallo, Gabi, el Capitán Nemo, Grumete Patoso y Gaspar saludan uno detrás de otro"></a></p>
 
 <p align="center">Un selector en 3D donde cada personaje te saluda a su manera.<br>Toca la insignia y elige <strong>Tripulantes</strong>.</p>
 
