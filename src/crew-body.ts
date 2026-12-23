@@ -185,7 +185,9 @@ export function parseBody(data:ArrayBuffer){
   // The spare fourth byte of the normal says what the surface is made of.
   const facing=new T.InterleavedBuffer(new Int8Array(cut(a.normal)),4)
   geo.setAttribute('normal',new T.InterleavedBufferAttribute(facing,3,0,true))
-  geo.setAttribute('weft',new T.InterleavedBufferAttribute(facing,1,3,true))
+  // Three r180 cannot bind a lone snorm8 at byte offset 3 on WebGPU.
+  // Reuse the aligned snorm8x4 without copying the crew's vertex data.
+  geo.setAttribute('weft',new T.InterleavedBufferAttribute(facing,4,0,true))
   geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(cut(a.uv)),2,true))
   geo.setAttribute('color',new T.BufferAttribute(new Uint8Array(cut(a.colour)),4,true))
   geo.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(cut(a.skin)),4))

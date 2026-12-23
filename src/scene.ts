@@ -240,18 +240,11 @@ export async function makeScene(){
   const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
   let regattaView:ReturnType<typeof raceView>|undefined
   const reflectedCloth=new T.Color(0xd6d9ce)
-  const panelNormal=new T.Vector3(),edge=new T.Vector3()
   function planeOf(cloth:Cloth,direct:number,shadow:typeof finishRig.main){
     const points=cloth.geometry.attributes.position
     cloth.updateWorldMatrix(true,false) // include both the boom and the heel
     const corner=(i:number)=>new T.Vector3().fromBufferAttribute(points,i).applyMatrix4(cloth.matrixWorld)
     const a=corner(0),b=corner(points.count-sailColumns),c=corner(points.count-1)
-    panelNormal.subVectors(b,a).cross(edge.subVectors(c,a)).normalize()
-    const face=panelNormal.dot(edge.subVectors(camera.position,b).normalize())
-    // Approximate light transmitted through woven cloth. Attenuate at a
-    // grazing angle, and only lift the opposite side of a sunlit panel.
-    const light=Math.max(0,-panelNormal.dot(sun)*Math.sign(face))
-    cloth.material.emissiveIntensity=.6*direct*light*Math.min(1,8*Math.abs(face))
     const panel=sailLight(a,b,c)
     shadow.update(panel,sun,direct)
     return panel
@@ -456,10 +449,6 @@ export async function makeScene(){
     const blend=T.MathUtils.smoothstep(range,1550,2000)
     const mainLight=pixelCap>1?planeOf(mainsail,direct,finishRig.main):undefined
     const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
-    if(pixelCap<=1){
-      mainsail.material.emissiveIntensity=0
-      if(foresail)foresail.material.emissiveIntensity=0
-    }
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     if(scene.fog instanceof T.FogExp2)optics.update(camera,s.x,s.z,level,scene.fog,pixelCap)
     const shadeMarket=cinematic?cine().shade:market

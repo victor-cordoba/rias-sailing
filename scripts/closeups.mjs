@@ -57,16 +57,26 @@ try{
         s.speed=7.5*knot
         env.aim({name:'042°',x:s.x+7000*Math.sin(42*rad),z:s.z-7000*Math.cos(42*rad),y:22})
       }
+      const sails=view==='traves'||view==='orza'
+      if(sails){
+        env.orient(view==='traves'?69:-62,-12)
+        s.heading=205
+        wind.from=267
+        wind.wind=14
+        wind.sheet=24
+        s.boom=-24
+        s.speed=(cat?10:boat==='ilca'?4.2:6.3)*knot
+      }
       const stern=view==='popa'
       if(stern){s.heading=293;s.speed=6.3*knot}
-      const close=flank||ride||winch||view==='barco'||view==='costado'
+      const close=sails||flank||ride||winch||view==='barco'||view==='costado'
       const draw=()=>env.draw(s,helm ? .34 : 0,helm||aboard,false,loadRatio(s,wind),!!lens||!!race,true,close,winch,
         undefined,false,race,'nemo',false,wind)
       s.heel=heel
       // Supply a genuine length of wake, using the requested speed and course.
       const frames=stern?18:0
       for(let i=frames;i>=0;i--){
-        s.time=stern?21.5-i*.35:0
+        s.time=sails?2.4:stern?21.5-i*.35:0
         if(stern){
           s.x=150-i*.35*s.speed*Math.sin(s.heading*rad)
           s.z=-60+i*.35*s.speed*Math.cos(s.heading*rad)
@@ -97,6 +107,9 @@ try{
     ['gobierno',1.5,'j80',-19],['gobierno',1.5,'ilca',13],['gobierno',3,'oceanis',13])
   for(const view of ['babor','estribor']){
     if(process.argv.includes(view))for(const id of ['j80','ilca','oceanis','cat16'])studies.push([view,1.5,id])
+  }
+  for(const view of ['traves','orza']){
+    if(process.argv.includes(view))for(const id of ['j80','ilca','oceanis','cat16'])studies.push([view,1.5,id,id==='cat16'?-9:-13])
   }
   for(const params of studies){
     if(process.argv.length>2&&!process.argv.slice(2).includes(params[0]))continue

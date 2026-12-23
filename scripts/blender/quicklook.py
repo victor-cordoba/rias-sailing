@@ -46,6 +46,8 @@ def snapshot(folder):
                 c = np.asarray(p.inputs['Base Color'].default_value[:3])
                 values = tint[v].mean(axis=1) if tint is not None and p.inputs['Base Color'].is_linked else np.tile(c,(len(v),1))
                 tag = 'Acero' if p.inputs['Metallic'].default_value>.4 else 'Pintura'
+                if o.name.startswith('Catavientos'):
+                    tag = 'Catavientos'
                 if m.name.startswith('Metacrilato'):
                     tag = 'Cristal'
                 if o.name=='Cat 16 · Trampolín' or m.name.startswith('Tablas ·'):
@@ -71,11 +73,19 @@ def snapshot(folder):
                             continue
                         name = n.image.name
                         is_color = n.image.colorspace_settings.name=='sRGB'
-                        if tag!='Suelo' and (not is_color or n.outputs[0].links[0].to_node.type=='BSDF_TRANSLUCENT'):
+                        usage = n.outputs[0].links[0].to_node.type
+                        if usage=='BSDF_TRANSLUCENT':
                             continue
-                        suffix = '' if is_color else '-normal' if 'normal' in name else '-rough'
+                        suffix = '' if is_color else '-normal' if usage=='NORMAL_MAP' or 'normal' in name else '-rough'
                         target = folder/(tag+suffix+'.png')
-                        subprocess.run(['convert','-','-alpha','off','-depth','8',str(target)],
+                        # UsdPreviewSurface has a single UV set here. Tile
+                        # only the green channel of the weave at its real
+                        # 4 by 8 scale. Keep sail normals in linear RGB.
+                        ops = ['-alpha','off']
+                        if tag!='Suelo' and suffix=='-rough':
+                            ops += ['-channel','G','-separate','+channel','-write','mpr:weave',
+                                    '+delete','-size','1024x2048','tile:mpr:weave']
+                        subprocess.run(['convert','-',*ops,'-depth','8',str(target)],
                                        input=n.image.packed_file.data,check=True)
                 pieces.setdefault(tag,[]).append((pos[v],norm[loop],values))
         finally:
@@ -125,7 +135,7 @@ def package(folder, dest):
         m.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(idx.ravel().astype('i4')))
         m.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(np.full(len(p),3,dtype='i4')))
         m.CreateSubdivisionSchemeAttr('none')
-        m.CreateDoubleSidedAttr(tag in ('Mayor','Foque','Red'))
+        m.CreateDoubleSidedAttr(tag in ('Mayor','Foque','Red','Catavientos'))
         m.CreateNormalsAttr(Vt.Vec3fArray.FromNumpy(np.ascontiguousarray(points[:,3:6])))
         m.SetNormalsInterpolation('vertex')
         uv = UsdGeom.PrimvarsAPI(m).CreatePrimvar('st',typ.TexCoord2fArray,'vertex')
@@ -134,7 +144,7 @@ def package(folder, dest):
         shader = UsdShade.Shader.Define(stage,base+'/Material/PBR')
         shader.CreateIdAttr('UsdPreviewSurface')
         shader.CreateInput('metallic',typ.Float).Set(.84 if tag=='Acero' else .03)
-        gloss = {'Tablas':.58,'Red':.62,'Acero':.24,'Cristal':.12,'Foque':.85,'Mayor':.85}
+        gloss = {'Catavientos':.84,'Tablas':.58,'Red':.62,'Acero':.24,'Cristal':.12,'Foque':.85,'Mayor':.85}
         shader.CreateInput('roughness',typ.Float).Set(gloss.get(tag,.34))
         uvread = UsdShade.Shader.Define(stage,base+'/Material/UV')
         uvread.CreateIdAttr('UsdPrimvarReader_float2')
@@ -167,7 +177,7 @@ def package(folder, dest):
     scene = Usd.Stage.Open(str(dest))
     assert scene and scene.GetDefaultPrim()
     assert not UsdUtils.ComputeAllDependencies(Sdf.AssetPath(str(dest)))[2]
-    expected = ['Pintura','Mayor']
+    expected = ['Pintura','Mayor','Catavientos']
     if kind!='ilca':
         expected.append('Foque')
     if kind=='j80':

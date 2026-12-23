@@ -42,6 +42,9 @@ else:
     print('Dos bandas', a.data.body)
 for label in (('Mayor',) if kind=='ilca' else ('Mayor','Foque')):
     obj = bpy.data.objects[label]
+    yarn = bpy.data.objects['Catavientos de '+label.lower()]
+    assert len(yarn.data.vertices)==156
+    assert any(n.type=='NORMAL_MAP' for n in obj.data.materials[0].node_tree.nodes)
     keys = obj.data.shape_keys.key_blocks
     a, b = keys['Portando'], keys['Desventada']
     assert len(a.data) == len(b.data)
@@ -54,6 +57,12 @@ for label in (('Mayor',) if kind=='ilca' else ('Mayor','Foque')):
         b.value = value
         bpy.context.view_layer.update()
         pose = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        strip = yarn.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        for side in range(2):
+            for j,(r,c) in enumerate([(10,5),(18,4),(28,3)]):
+                k = 26*(side*3+j)
+                root = strip.data.vertices[k].co.lerp(strip.data.vertices[k+1].co,.5)
+                assert (root-pose.data.vertices[25*r+c].co).length < .0021
         i = offsets.index(max(offsets))
         assert (pose.data.vertices[i].co-a.data[i].co.lerp(b.data[i].co,value)).length < 1e-5
     b.value = 0

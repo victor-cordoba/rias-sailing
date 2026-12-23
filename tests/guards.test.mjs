@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {guards,skirt} from '../src/guards.ts'
 import {lifebuoy} from '../src/lifebuoy.ts'
-import {sailColumns as cols,sailRows as rows,shapeCloth,shapeJ80} from '../src/cloth-shape.ts'
+import {sailColumns as cols,sailRows as rows,shapeCloth,shapeMembrane} from '../src/cloth-shape.ts'
 import {cuts,headsailAngle} from '../src/player-boat.ts'
 import {cruiserFrame} from '../src/sections.ts'
 import {station} from '../src/hull.ts'
@@ -52,7 +52,7 @@ test('El foque cede sobre el balcón sin invertir paños ni perder puños al cam
   const g=new T.PlaneGeometry(1,1,cols-1,rows-1),p=g.attributes.position
   const verts=Array.from({length:p.count},()=>new T.Vector3())
   const tmp=new T.Vector3(),face=new T.Triangle()
-  for(const [id,membrane] of [['j80',true],['j80',false],['oceanis',false]]){
+  for(const [id,membrane] of [['j80',true],['j80',false],['oceanis',false],['oceanis',true]]){
     const [y,z,h,chord,rake,rise]=cuts[id].jib
     const guard=skirt(id==='oceanis'),jib=new T.Group()
     jib.position.set(0,y,z)
@@ -69,7 +69,7 @@ test('El foque cede sobre el balcón sin invertir paños ni perder puños al cam
     for(const boom of [-90,-63,-45,-33,-18,0,18,33,45,63,90])for(const load of [0,.5,1]){
       const angle=headsailAngle(boom,0)
       jib.quaternion.setFromAxisAngle(axis,angle*Math.PI/180)
-      if(membrane)shapeJ80(p,cuts[id].jib,angle,load,3.7,{angle:-Math.sign(angle)*121,speed:load*8+5})
+      if(membrane)shapeMembrane(p,cuts[id].jib,angle,load,3.7,{angle:-Math.sign(angle)*121,speed:load*8+5},id)
       else shapeCloth(p,h,chord,rake,angle,load,3.7,rise)
       const clew=new T.Vector3().fromBufferAttribute(p,p.count-1)
       guard(p,jib)
@@ -77,7 +77,8 @@ test('El foque cede sobre el balcón sin invertir paños ni perder puños al cam
       for(let i=0;i<p.count;i++){
         if(i%cols===0)assert.equal(Math.abs(p.getX(i)),0)
         verts[i].fromBufferAttribute(p,i).applyQuaternion(jib.quaternion).add(jib.position)
-        if(membrane&&i>=p.count-5*cols){
+        if(membrane&&id==='oceanis')assert.ok(verts[i].y>cruiserFrame(verts[i].z).deck,'contacto con la cubierta del crucero')
+        if(membrane&&id==='j80'&&i>=p.count-5*cols){
           const {x,y,z}=verts[i]
           assert.ok(y>station(z).sheer,'contacto con la cubierta')
           if(z>=-1.565&&Math.abs(x)<.66)assert.ok(y>1.036,'contacto con la cabina')

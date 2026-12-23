@@ -71,7 +71,8 @@ let shared:T.DataTexture|undefined
 // negative on cloth and zero on hair, eyes and hard parts.
 export function surfaceDetail(atlas=2048){
   shared??=detailMap()
-  const weft=attribute('weft','float') as unknown as ReturnType<typeof float>,skin=weft.greaterThan(.01).select(float(1),float(0))
+  const weft=attribute('weft','vec4').w
+  const skin=weft.greaterThan(.01).select(float(1),float(0))
   const cloth=weft.lessThan(-.01).select(float(1),float(0))
   const metres=float(atlas/2540).div(weft.abs().max(.05))
   const pore=texture(shared,uv().mul(metres.div(PORES))).rg.mul(2).sub(1)
