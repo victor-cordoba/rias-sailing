@@ -5,6 +5,10 @@ Estudio documental del 21 de diciembre de 2026 · [Proyecto](../PROYECTO.md) · 
 
 **La primera decisión es qué debe notar el patrón al soltar escota en una racha.** Si baja la carga, la vela pierde forma y el barco se adriza antes de recuperar el rumbo, el jugador puede aprender mirando la cubierta. De Sailaway III interesa hacer visible el flujo de aire. De eSail, ensayar y repetir una maniobra completa. De SailorSim, poder hacerlo desde una pantalla táctil en una costa reconocible.
 
+## Aplicación a los modelos editables
+
+En la [revisión de la flota](revisiones/j80-blender/) se contrastan el aparejo y los herrajes con fotografías del fabricante. El J/80 resuelve la curvatura de la mayor y el foque con presión y tensión aproximadas. La prueba distingue una vela cargada, el desvente y el foque acuartelado. Una clave de forma de Blender permite comparar los extremos de la maniobra. La polar del juego sigue sin calibración instrumental.
+
 ## Qué se ha contrastado
 
 Se revisaron fichas comerciales, páginas de los desarrolladores y comentarios publicados. Los enlaces identifican las fuentes de cada comparación. Las capacidades descritas son declaraciones de sus autores. No se ejecutaron los juegos ni se inspeccionó su código. Tampoco se midieron su rendimiento o la precisión de sus fuerzas. Las recomendaciones y los ensayos propuestos al final son propios.
@@ -103,4 +107,10 @@ Ejercicio propio para Escuela. En Cantil · Oeste do Lago, identifica primero un
 
 ### Orientarse por las fachadas
 
-En una futura práctica de demoras, empezar en la marina y localizar las balconadas de As Avenidas. Desde Cangas se puede distinguir el paseo entre la lonja y los pantalanes. Pedir al jugador que identifique primero la orilla a simple vista, después medir la demora y contrastarla con la carta. Las [dos vistas de estudio](revisiones/fachadas/) aportan los encuadres. La evaluación de este ejercicio sigue pendiente.
+En una futura práctica de demoras, empezar en la marina y localizar las balconadas de As Avenidas. Desde Cangas se puede distinguir el paseo entre la lonja y los pantalanes. Pedir al jugador que identifique primero la orilla a simple vista, después medir la demora y contrastarla con la carta. Las [dos vistas de estudio](pruebas/fachadas/) aportan los encuadres. La evaluación de este ejercicio sigue pendiente.
+
+### Leer la escota mirando el foque
+
+Práctica propia para la rama de barcos. En ceñida, mantener rumbo y variar la escota unos grados. Buscar las dos cintas tendidas y repetir en la otra amura. El color que queda a barlovento cambia al virar. Esto permite observar el efecto de cazar o amollar antes de consultar los nudos de la corredera.
+
+El [ejercicio de control](pruebas/flota-velas/) usa la referencia de trimado de la simulación y una tolerancia visual. El viento aparente, la apertura del foque y el lado de la cinta determinan la señal. Las tres alturas comparten el mismo criterio. Queda pendiente representar la diferencia de flujo a lo largo del grátil.

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="72" viewBox="0 0 880 72" role="img" aria-label="">
+  <style>
+    .a{animation:m 7s linear infinite}.b{animation:m 11s linear infinite reverse}
+    .v{animation:v 26s linear infinite}.r{animation:r 3.4s ease-in-out infinite alternate;transform-origin:20px 40px}
+    @keyframes m{to{transform:translateX(-120px)}}
+    @keyframes v{from{transform:translateX(-60px)}to{transform:translateX(900px)}}
+    @keyframes r{from{transform:rotate(-5deg)}to{transform:rotate(4deg)}}
+    @media(prefers-reduced-motion:reduce){.a,.b,.r{animation:none}.v{animation:none;transform:translateX(420px)}}
+  </style>
+  <path class="b" transform="translate(0 0)" fill="#094657" opacity=".45" d="M-120 48q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0q30 -9 60 0q30 9 60 0V80H-120Z"/>
+  <g class="v"><g class="r"><path fill="#d74b26" d="M21 4Q17 26 19 42L36 40Q33 20 21 4Z"/><path fill="#ffb139" d="M17 12Q8 28 4 41L17 42Z"/><path fill="#0d263e" d="M0 45H42Q38 55 31 55H9Q3 53 0 45Z"/></g></g>
+  <path class="a" fill="#094657" d="M-120 56q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0q30 -8 60 0q30 8 60 0V80H-120Z"/>
+</svg>

@@ -37,7 +37,7 @@ Recreación propia con piezas instanciadas, distribución estimada en PNOA y [co
 
 Textura de ramas, troncos y matorral generada localmente en Canvas. Grupo de planos cruzados con recorte alfa, iluminación y color por instancia. La distribución usa los derivados PNOA citados en [FUENTES](public/FUENTES.txt). Sin descargas ni servicios nuevos. Comparación visual con [Rodas](https://commons.wikimedia.org/?curid=48695675) y las referencias del puente ya registradas.
 
-Las bateas de Rande y la plataforma de Domaio son modelos originales de flotadores, vigas, travesaños, defensas, muelle y nave. Ver [procedencia geométrica](GEODATA.md). Las miniaturas de [la galería](docs/revisiones/0.4.0/) son capturas propias del juego.
+Las bateas de Rande y la plataforma de Domaio son modelos originales de flotadores, vigas, travesaños, defensas, muelle y nave. Ver [procedencia geométrica](GEODATA.md). Las miniaturas de [la galería](docs/pruebas/0.4.0/) son capturas propias del juego.
 
 ### Frentes de puerto y prismáticos
 
@@ -45,7 +45,7 @@ Muelle y tres pantalanes de Vigo, nuevos cuerpos del club y A Laxe, explanada de
 
 ### Estrecho de Rande
 
-El recorte de relieve procede del mismo MDT05. La geometría del pantalán y de los barrios es original. Las fotos de Commons se consultaron para comparar formas y materiales. La [galería de 0.5.0](docs/revisiones/0.5.0/) contiene solo capturas del propio proyecto.
+El recorte de relieve procede del mismo MDT05. La geometría del pantalán y de los barrios es original. Las fotos de Commons se consultaron para comparar formas y materiales. La [galería de 0.5.0](docs/pruebas/0.5.0/) contiene solo capturas del propio proyecto.
 
 **Cíes en 0.5.2**. [MDT05 del IGN y PNOA de Work](public/geodata/cies.json), misma licencia CC BY 4.0 y créditos en [FUENTES](public/FUENTES.txt). Cinco superficies reproyectadas y dos WebP con máscara. La coloración del agua es propia. Las fotografías de comparación externas no se incluyen en la aplicación.
 
@@ -67,7 +67,7 @@ Escollera original instanciada, eje estimado a partir de PNOA 1-4. Misma atribuc
 
 Arenal, franja mojada, agua coloreada y espuma en [cies.ts](src/cies.ts). El matorral y las rocas se instancian con los materiales de Rodas, sin descargar contenido adicional. El peirao se construye en [port.ts](src/port.ts) con geometría original y variaciones de color deterministas. La escalera y los herrajes no tienen interacción de amarre. Referencias y estimaciones en [GEODATA](GEODATA.md).
 
-[Granito](src/granite.ts) genera un mapa de 192 × 192 con juntas y vetas para las instancias. La ladera usa un segundo canal de coordenadas de textura para el relieve fino y la oclusión ambiental. Es detalle gráfico sin valor geológico. Ver [revisión anterior](docs/revisiones/0.5.6/README.md).
+[Granito](src/granite.ts) genera un mapa de 192 × 192 con juntas y vetas para las instancias. La ladera usa un segundo canal de coordenadas de textura para el relieve fino y la oclusión ambiental. Es detalle gráfico sin valor geológico. Ver [revisión anterior](docs/pruebas/0.5.6/README.md).
 
 ## 0.6.0 · Nivel de agua
 
@@ -181,11 +181,11 @@ El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno
 
 ### Gaspar · motivo sonoro
 
-[Escuchar o descargar la muestra WAV](docs/revisiones/gaspar.wav) · mono, 24 kHz y 2,65 s. Composición propia de bajo sincopado, teclas, silbido, percusión y cuatro llamadas de síntesis por formantes en [gaspar-song.ts](src/gaspar-song.ts). Las sílabas /gas/ y /par/ se forman con pulsos, ruido filtrado y resonancias variables. Sin muestras musicales, grabaciones de personas ni servicios externos. La muestra de revisión queda fuera de la carga del juego. Se prepara un búfer al activar el sonido. En la ría solo se reproduce para Gaspar y en Fariña Express al aceptar el SOS.
+[Escuchar o descargar la muestra WAV](docs/pruebas/gaspar.wav) · mono, 24 kHz y 2,65 s. Composición propia de bajo sincopado, teclas, silbido, percusión y cuatro llamadas de síntesis por formantes en [gaspar-song.ts](src/gaspar-song.ts). Las sílabas /gas/ y /par/ se forman con pulsos, ruido filtrado y resonancias variables. Sin muestras musicales, grabaciones de personas ni servicios externos. La muestra de revisión queda fuera de la carga del juego. Se prepara un búfer al activar el sonido. En la ría solo se reproduce para Gaspar y en Fariña Express al aceptar el SOS.
 
 - [Balcones](src/guards.ts) y [salvavidas de herradura](src/lifebuoy.ts) originales. Dimensiones escénicas en metros, integrados en los materiales existentes y sin descargas. Los soportes y tensores son de momento visuales. El material de salvamento todavía no se puede lanzar ni se acredita como equipo homologado.
 
-- [O Berbés](docs/revisiones/berbes/). Plano y comparativas derivados de PNOA y MDT, IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Transformaciones](GEODATA.md#canal-de-o-berbés-y-explanada-industrial). Nave, cubierta de chapa, lucernarios, vanos y escalas de creación propia. Textura de 512 × 128 generada en memoria y compartida por las cubiertas.
+- [O Berbés](docs/pruebas/berbes/). Plano y comparativas derivados de PNOA y MDT, IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Transformaciones](GEODATA.md#canal-de-o-berbés-y-explanada-industrial). Nave, cubierta de chapa, lucernarios, vanos y escalas de creación propia. Textura de 512 × 128 generada en memoria y compartida por las cubiertas.
 
 Las [cuatro roldanas](src/sheet-blocks.ts), los soportes, las [escotas](src/sheet-tube.ts) y sus vistas de control son geometría y materiales originales. Las medidas de cada herraje son aproximadas.
 
@@ -195,7 +195,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 ### Emblemas de la flota
 
-[Sail-art](src/sail-art.ts) dibuja ESP y un delfín vectorial original sobre los paños. El foque usa dos perfiles del MDT de IGN y Xunta de Galicia, CC BY 4.0. Se toman alturas máximas por franjas de 64 m, se filtran las más próximas al observador y se exagera la escala vertical para impresión. Ver [procedencia](GEODATA.md) y [prueba de la proyección](docs/revisiones/velas/).
+[Sail-art](src/sail-art.ts) dibuja ESP y un delfín vectorial original sobre los paños. En los foques, el [contorno de las Cíes](src/samil-horizon.json) procede del mismo MDT de IGN y Xunta de Galicia que la insignia, CC BY 4.0. [Procedencia](GEODATA.md), [proyección desde Samil](docs/opciones-logos/) y [resultado en el tejido](docs/revisiones/j80-blender/foque.jpg).
 
 ## Tripulantes
 
@@ -207,7 +207,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 ## Insignia 02 y rótulo
 
-[El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde la salida del Náutico, recrecido para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
+[El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde Samil, proyectado en perspectiva, suavizado y elevado 1,8 veces para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
 
 El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/icono-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres.
 
@@ -215,7 +215,7 @@ El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://gith
 
 ## Baiona
 
-[Carabela de La Pinta](src/pinta.ts) procedural original, casco orientativo de 22,8 × 6,6 m, con detalle de proximidad y modelo simplificado a 410 m. Compartir 15 cuadernas de contacto. Quedan fuera del volumen rígido el bauprés alto y la pala. [Vistas](docs/revisiones/baiona-guixar/). No se incorporaron planos ni fotos de terceros.
+[Carabela de La Pinta](src/pinta.ts) procedural original, casco orientativo de 22,8 × 6,6 m, con detalle de proximidad y modelo simplificado a 410 m. Compartir 15 cuadernas de contacto. Quedan fuera del volumen rígido el bauprés alto y la pala. [Vistas](docs/pruebas/baiona-guixar/). No se incorporaron planos ni fotos de terceros.
 
 ## 0.12.0 · Acabados y maniobras
 
@@ -235,19 +235,19 @@ Modelado paramétrico propio. [Braid](src/braid.ts) genera dos texturas de 128 �
 
 ## Illas de San Simón
 
-[Puente de tres arcos](src/simon-bridge.ts), [pabellones, jardines y muelle](src/simon.ts) creados con geometría propia y materiales compartidos con los puertos. Ubicación aproximada a partir de [PNOA y relieve ya documentados](GEODATA.md). La decoración y el volumen de los edificios son interpretaciones. Las [comparativas](docs/revisiones/san-simon/) incluyen color del mosaico derivado de PNOA, IGN y Xunta, CC BY 4.0. No se han añadido modelos de terceros.
+[Puente de tres arcos](src/simon-bridge.ts), [pabellones, jardines y muelle](src/simon.ts) creados con geometría propia y materiales compartidos con los puertos. Ubicación aproximada a partir de [PNOA y relieve ya documentados](GEODATA.md). La decoración y el volumen de los edificios son interpretaciones. Las [comparativas](docs/pruebas/san-simon/) incluyen color del mosaico derivado de PNOA, IGN y Xunta, CC BY 4.0. No se han añadido modelos de terceros.
 
 ## Terminal de vehículos
 
-El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de ficción. El nombre, la pintura y los herrajes se construyen en código, sin fotografías de terceros ni marcas de operadores. La [escena portuaria](src/bouzas.ts) usa la huella aproximada del frente recogida en [GEODATA](GEODATA.md). La [lámina de trabajo](docs/revisiones/bouzas/huella.png) incluye el recorte de PNOA de IGN y Xunta de Galicia, CC BY 4.0, con retícula y borde de terreno superpuestos.
+El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de ficción. El nombre, la pintura y los herrajes se construyen en código, sin fotografías de terceros ni marcas de operadores. La [escena portuaria](src/bouzas.ts) usa la huella aproximada del frente recogida en [GEODATA](GEODATA.md). La [lámina de trabajo](docs/pruebas/bouzas/huella.png) incluye el recorte de PNOA de IGN y Xunta de Galicia, CC BY 4.0, con retícula y borde de terreno superpuestos.
 
 ## Alcabre
 
-La [foto de detalle](public/geodata/4-4.bin), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/revisiones/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.
+La [foto de detalle](public/geodata/4-4.bin), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/pruebas/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.
 
 ## Samil
 
-[Recorte de referencia y comparación](docs/revisiones/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.bin). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.
+[Recorte de referencia y comparación](docs/pruebas/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.bin). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.
 
 ## Herrajes del ILCA
 
@@ -255,11 +255,11 @@ Las mejillas, el perno, los reenvíos y la retenida son geometría original en [
 
 ## Illa de Toralla
 
-La [torre de viviendas, rampas, tablero y arbolado](src/toralla.ts) son modelos originales aproximados. Las galerías reutilizan el material de fachada del proyecto. La malla, la foto 3-4 y el [recorte de situación](docs/revisiones/toralla/planta.png) proceden del lote de Work. MDT25 del IGN y PNOA Máxima Actualidad del IGN y Xunta de Galicia, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Muestreo, recorte y máscara descritos en [Geodatos](GEODATA.md#illa-de-toralla). No se han distribuido los ZIP, fotos de terceros de la fachada ni datos catastrales.
+La [torre de viviendas, rampas, tablero y arbolado](src/toralla.ts) son modelos originales aproximados. Las galerías reutilizan el material de fachada del proyecto. La malla, la foto 3-4 y el [recorte de situación](docs/pruebas/toralla/planta.png) proceden del lote de Work. MDT25 del IGN y PNOA Máxima Actualidad del IGN y Xunta de Galicia, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Muestreo, recorte y máscara descritos en [Geodatos](GEODATA.md#illa-de-toralla). No se han distribuido los ZIP, fotos de terceros de la fachada ni datos catastrales.
 
 ## O Vao
 
-Pasarelas, postes, cordones, vegetación y puestos de playa de [vao.ts](src/vao.ts) con materiales propios y [hojas de duna](src/dune-grass.ts) instanciadas. Los grupos de vegetación se orientan por las zonas oscuras de la ortofoto. Las especies, casetas y casas son ilustrativas. El recorte de [situación](docs/revisiones/vao/planta.png) procede del PNOA Máxima Actualidad del IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reproyectado con marcas sobre el arenal. Se conserva el crédito en el juego.
+Pasarelas, postes, cordones, vegetación y puestos de playa de [vao.ts](src/vao.ts) con materiales propios y [hojas de duna](src/dune-grass.ts) instanciadas. Los grupos de vegetación se orientan por las zonas oscuras de la ortofoto. Las especies, casetas y casas son ilustrativas. El recorte de [situación](docs/pruebas/vao/planta.png) procede del PNOA Máxima Actualidad del IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reproyectado con marcas sobre el arenal. Se conserva el crédito en el juego.
 
 ### Cat 16 y tripulación
 
@@ -290,8 +290,30 @@ Geometría, guantes y posturas originales. [Referencias fotográficas y vistas p
 
 ## Tripulación modelada
 
-`public/tripulacion/` contiene a Nemo, Gabi, Infiesta y Grumete Patoso y las versiones ligeras para rivales y tráfico. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
+`public/tripulacion/` contiene a Nemo, Gabi, Infiesta, Grumete Patoso y O Capitán do Carallo, y las versiones ligeras para rivales y tráfico. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
 
-Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de Nemo y las de los rivales son originales. Infiesta, Gabi y Grumete Patoso recuerdan a amigos del titular, que el 23-12-2026 confirmó que los tres están de acuerdo en salir reconocibles y con ese nombre. Las fotos solo sirvieron de guía visual: no hay ninguna en Git, en las texturas ni en la web. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. Gaspar conserva su modelo anterior.
+Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de Nemo, la de O Capitán do Carallo y las de los rivales son originales. Infiesta, Gabi y Grumete Patoso recuerdan a amigos del titular, que el 23-12-2026 confirmó que los tres están de acuerdo en salir reconocibles y con ese nombre. No hay ninguna fotografía en Git ni en la web; el color de las tres cabezas lo creó el generador a partir de los recortes. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. O Capitán do Carallo (barba blanca y gorra de capitán) es el primer Infiesta del commit `db3db40`, recuperado sin cambios; sus guiones y parámetros están en ese commit. Gaspar usa en la tripulación el mismo modelo de `public/gaspar/`, articulado en `src/gaspar-crew.ts`.
 
-Límites: manos modeladas cerradas, sin gestos ni parpadeo; la figura anterior aparece mientras se descarga la nueva o si falla la red.
+**La 0.16.0 no incluye todavía estas tres cabezas.** Gabi lleva la figura de la 0.15.0; Infiesta y Grumete Patoso esperan a la siguiente versión. Las cabezas de Infiesta, Gabi y Grumete Patoso se generaron el 23-12-2026 con **Tripo H3.1 a través de Higgsfield**, un servicio de pago que el titular autorizó expresamente (12 créditos cada una), a partir de un recorte privado con una sola persona que dio su conformidad. Después se limpiaron, aligeraron y unieron al cuerpo con `scripts/tripulacion/cabeza.py`. En Git solo está el resultado ligero. Los originales, recortes y puntos medidos se guardan fuera. Son retratos de personas reales: su conformidad vale para este juego y no autoriza a terceros a reutilizar su imagen.
+
+Los archivos `*-manos.bin` se generan con `scripts/tripulacion/hands.py` a partir de los mismos datos CC0: dedos relajados y gesto de la mano derecha para el selector. Las miniaturas `*-cara.webp` son capturas de los propios modelos en el pantalán, no fotografías.
+
+Límites: a bordo, manos cerradas y sin gestos; sin parpadeo; la figura sencilla solo aparece si falla la descarga.
+
+### Flota · modelos de Blender y acabados de cubierta · 23 de diciembre de 2026
+
+[Modelo y proceso de exportación](art/j80/README.md) · [Pruebas](docs/revisiones/j80-blender/)
+
+- El casco, las dos velas, el dibujo de Gaspar, los cabos y los herrajes proceden de los constructores del juego. Las brazolas se modelaron para este proyecto. El J/80 se llama Percebe Salvaje, el ILCA 7 se llama Fariña y el Oceanis 34.1 lleva El Kraken. El dorsal 80 es decorativo. Los rótulos no llevan puerto. El Cat 16 sigue sin nombre. No se incorporan planos ni modelos del fabricante.
+- [Wood Table 001](https://polyhaven.com/a/wood_table_001) de Poly Haven. Fotografía de Dimitrios Savva y tratamiento de Rico Cilliers. Tres JPG 1K originales de color, normales OpenGL y rugosidad, cortados y reordenados en catorce tablas con tapones, calafateado y desgaste en la zona de paso. Fuente CC0, sin afirmación sobre la especie de la madera. [Generador y huellas](scripts/blender/sole.mjs).
+- [Rough Linen](https://polyhaven.com/a/rough_linen), fotografía de colormass y tratamiento de Rico Cilliers. Desaturación, reducción y ajuste de la trama de color, altura y rugosidad para simular una tela revestida. Es una aproximación al tejido de una vela. [Canales y huellas](scripts/blender/weave.mjs).
+- [Studio Small 09](https://polyhaven.com/a/studio_small_09) de Sergej Majboroda, HDR de 1K. Se empaqueta solo en el estudio de Blender. Los recursos de Poly Haven se ofrecen bajo [CC0](https://polyhaven.com/license).
+- [White Oak Veneer](https://polyhaven.com/a/white_oak_veneer), de Jenelle van Heerden, Poly Haven, CC0. JPG 1K de color, normales OpenGL y rugosidad consultados el 23 de diciembre de 2026. [Generador y huellas](scripts/blender/veneer.mjs). Se ha usado la veta de roble como aproximación visual a la tarima del Oceanis. El tono se fija por tabla.
+- [Plastic001](https://ambientcg.com/a/Plastic001) de Lennart Demes, ambientCG, [CC0](https://docs.ambientcg.com/license/). Mapas de normales OpenGL y rugosidad del ZIP JPG 1K consultados el 23 de diciembre de 2026. [Conversión y huellas](scripts/blender/polyester.mjs). Solo se reutilizan la textura superficial y las variaciones de brillo para simular el desgaste del gelcoat.
+- [Metal009 de ambientCG](https://ambientcg.com/a/Metal009) de Lennart Demes, [CC0](https://docs.ambientcg.com/license/). De los JPG 1K se toman color, rugosidad y altura. La versión de 384 px conserva los arañazos del cepillado y añade en el juego el torneado de la corona del winche. [Generador y huellas](scripts/blender/metal.mjs).
+- [Trade Winds](https://github.com/google/fonts/tree/main/ofl/tradewinds) de Sideshow, 2011. El [TTF](public/fonts/TradeWinds-Regular.ttf) se conserva sin modificar con su [licencia SIL OFL 1.1](public/fonts/TradeWinds-OFL.txt). El J/80 lo incluye en Blender junto al texto de licencia. Las letras en USDZ son geometría evaluada. SHA-256 del TTF `bbc4c9a17927d6c5076a1957b0b165fae6c835c1bfa0fb8c07053243097e495b`.
+- [Kaushan Script](https://github.com/google/fonts/tree/main/ofl/kaushanscript) de Pablo Impallari e Igino Marini, 2011, para Fariña. [SIL OFL 1.1](public/fonts/KaushanScript-OFL.txt). SHA-256 del [TTF](public/fonts/KaushanScript-Regular.ttf) `6d8d379d9bba98178bee476d68114c8f83812c18005ecccf679e70f60e03d8f6`.
+- [New Rocker](https://github.com/google/fonts/tree/main/ofl/newrocker) de Pablo Impallari, Brenda Gallo y Rodrigo Fuenzalida, 2011, para El Kraken. [SIL OFL 1.1](public/fonts/NewRocker-OFL.txt). SHA-256 del [TTF](public/fonts/NewRocker-Regular.ttf) `28a499ce5b8bcf0652f8b2e25135183eaddf0c3c8c3e251259b075c71d1ef14c`. Ambos originales se consultaron el 23 de diciembre de 2026 y van sin modificar dentro del juego y del archivo de Blender correspondiente, junto a su licencia.
+- [Referencias de las cuatro clases y candidatos 3D](docs/revisiones/j80-blender/). Las fotografías de fabricantes y los modelos de comparación, incluido el J-80 de BoatUS Foundation, quedan fuera de las mallas, texturas y archivos publicados por el proyecto.
+- La sombra de contacto se hornea localmente con los herrajes y la cubierta propios. Los mapas WebP del juego no requieren conexiones externas. El USDZ deriva de las mallas evaluadas del archivo de trabajo y de sus texturas. La vista de estudio se renderizó con Cycles y se redujo el ruido con Open Image Denoise.
+- Los alzados de Vigo y Cangas son interpretaciones de las alineaciones de las ortofotos ya acreditadas. Teja, galerías, persianas, defensas y escollera se generan en el proyecto. No se incorporan fotos de fachadas ni información nueva de navegación.

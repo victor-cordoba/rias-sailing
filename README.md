@@ -1,49 +1,105 @@
-<p align="center"><img src="public/capitan.svg" width="98" alt=""></p>
-<h1 align="center">O Capitán do Carallo</h1>
-<p align="center"><strong>Conquista las Rías Baixas</strong></p>
+<h1 align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/portada.jpg" alt="O Capitán do Carallo · Conquista las Rías Baixas"></a></h1>
+
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.15.0 del repositorio · 4 veleros · 25 salidas · 8 paseos"></a>
+  <a href="README.md"><img src="docs/proceso/ui/es-on.svg" height="40" alt="Español"></a>
+  <a href="README.en.md"><img src="docs/proceso/ui/en-off.svg" height="40" alt="English"></a>
 </p>
 
 <p align="center">Sal del Náutico de Vigo, cruza a Cangas o pon rumbo a las Cíes.<br>Si el viento te viene de proa, te toca ganar la isla bordo a bordo.</p>
 
 <p align="center">
-  <a href="https://sailing.victorcordoba.com/"><img src="docs/portada/jugar.svg" width="250" alt="Jugar en el navegador"></a><br>
-  <sub>Con pantalla táctil, ratón o teclado · <a href="https://sailing.victorcordoba.com/version.json">Versión en la web</a></sub>
+  <a href="https://sailing.victorcordoba.com/"><img src="docs/proceso/ui/jugar-es.svg" height="54" alt="Jugar en el navegador"></a>
+  <a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a>
 </p>
 
-[![Vista exterior del velero frente a Rodas en el juego](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas)
+<p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
-**Cuatro J/80 en la línea de salida.** Entra en la [Regata de Vigo](https://sailing.victorcordoba.com/?modo=regata), espera la señal y deja las dos balizas a babor. ¿Puedes ganarle a Sálvora?
+<p align="center">
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.16.0 del repositorio · 4 veleros · 25 salidas · 8 paseos"></a>
+</p>
 
-**¿Te apetece una carrera nocturna?** Abre el menú del capitán y juega a [Fariña Express](https://sailing.victorcordoba.com/?modo=farina). Planeadora o moto de agua, seis fardos y una sola llamada a Gaspar.
+<p align="center">
+  <a href="#regata"><img src="docs/proceso/ui/ir-regata.svg" height="36" alt="Regata"></a>
+  <a href="#barcos"><img src="docs/proceso/ui/ir-barcos.svg" height="36" alt="Barcos"></a>
+  <a href="#costa"><img src="docs/proceso/ui/ir-costa.svg" height="36" alt="Costa"></a>
+  <a href="#farina"><img src="docs/proceso/ui/ir-farina.svg" height="36" alt="Fariña Express"></a>
+  <a href="#salida"><img src="docs/proceso/ui/ir-manual.svg" height="36" alt="Primera salida"></a>
+</p>
+
+<p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
+
+<a name="regata"></a>
+
+## Regata en la ría
+
+[![Tres J/80 ciñen hacia la primera boya, con los instrumentos y la carta de la regata en pantalla](docs/portada/regata.jpg)](https://sailing.victorcordoba.com/?modo=regata)
+
+Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así que elige bien tus bordos. ¿Puedes ganarle a Sálvora? **[Entrar en la regata](https://sailing.victorcordoba.com/?modo=regata)**
+
+<a name="barcos"></a>
 
 ## Elige tu barco
 
-| Sube a bordo | Pruébalo así |
+| [![J/80 navegando de tarde, visto desde la aleta](docs/portada/j80.jpg)](https://sailing.victorcordoba.com/?barco=j80) | [![Oceanis 34.1 con la puesta de sol](docs/portada/oceanis.jpg)](https://sailing.victorcordoba.com/?barco=oceanis) |
 | --- | --- |
-| [**J/80**](https://sailing.victorcordoba.com/?barco=j80) · Deportivo | Vira con la caña e intenta recuperar la velocidad al otro lado del viento. |
-| [**Oceanis 34.1**](https://sailing.victorcordoba.com/?barco=oceanis) · Crucero | Ponte a la rueda y enfila el vano central de Rande desde cubierta. |
-| [**ILCA 7**](https://sailing.victorcordoba.com/?barco=ilca) · Vela ligera | Prueba a amollar a tiempo. Si vuelcas, nada hasta la orza y adriza el barco. |
-| [**Cat 16**](docs/revisiones/cat16/) · En pruebas | Dos cascos, dos velas y dos personas al trapecio. Prueba a mantener un patín a un palmo del agua. |
+| **[J/80](https://sailing.victorcordoba.com/?barco=j80)** · Deportivo<br>Vira con la caña y recupera la velocidad al otro lado del viento. | **[Oceanis 34.1](https://sailing.victorcordoba.com/?barco=oceanis)** · Crucero<br>Ponte a la rueda y enfila el vano central de Rande. |
+| [![ILCA 7 con su patrón en la bañera](docs/portada/ilca.jpg)](https://sailing.victorcordoba.com/?barco=ilca) | [![Cat 16 con un patín en el aire y dos tripulantes al trapecio](docs/portada/cat16.jpg)](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble) |
+| **[ILCA 7](https://sailing.victorcordoba.com/?barco=ilca)** · Vela ligera<br>Amolla a tiempo. Si vuelcas, nada hasta la orza y adriza. | **[Cat 16](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble)** · En pruebas<br>Dos personas al trapecio y un patín a un palmo del agua. |
+
+<a name="costa"></a>
+
+## De San Simón a Baiona
+
+| [![Puesta de sol sobre la playa de Rodas](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas) | [![La carabela La Pinta delante de Baiona](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
+| --- | --- |
+| **[Rodas](https://sailing.victorcordoba.com/?vista=rodas)**, en las Cíes | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, en Baiona |
+| [![Frente marítimo de Vigo desde el agua](docs/portada/vigo.jpg)](https://sailing.victorcordoba.com/?vista=vigo) | [![Pared de granito al oeste del Lago dos Nenos](docs/portada/cantil.jpg)](https://sailing.victorcordoba.com/?vista=cantil) |
+| **[Vigo](https://sailing.victorcordoba.com/?vista=vigo)**, desde el Náutico | **[El cantil del Lago](https://sailing.victorcordoba.com/?vista=cantil)**, cara al Atlántico |
+
+El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Rande, San Simón, Bouzas, Alcabre, Samil, Toralla, O Vao y Monteferro.
+
+<a name="farina"></a>
+
+## Fariña Express
+
+[![Gaspar, un delfín con gorra, gafas de sol, cadena y altavoz, se asoma junto a la planeadora](docs/portada/gaspar.jpg)](https://sailing.victorcordoba.com/?modo=farina)
+
+Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes de que acabe el tiempo. Si pierdes uno, llama a Gaspar. **[Arrancar](https://sailing.victorcordoba.com/?modo=farina)**
+
+| ![Selector con la planeadora y la moto de agua](docs/portada/farina-selector.jpg) | ![Cuenta atrás con semáforo y un 3 gigante](docs/portada/farina-salida.jpg) | ![Moto de agua en plena carrera de noche](docs/portada/farina-carrera.jpg) |
+| :---: | :---: | :---: |
+| Planeadora o moto de agua | Pisa el turbo con el 1 | Esquiva y entrega |
+
+<a name="salida"></a>
 
 ## Tu primera salida
 
 - **A tu aire.** Abre **Ajustes → Salida** y elige un puerto o toca un punto en la carta. La caña gira la proa hacia la banda contraria y la rueda hacia la misma. Tira del cabo hacia abajo para cazar la mayor y hacia arriba para amollar.
-- **Con piloto.** Elige **Paseos guiados**. Cruza de Vigo a Cangas y vuelve, pasa bajo Rande hasta San Simón o sigue hasta las Cíes. Desde Rodas puedes ir al faro o volver a Vigo. Ambos puertos tienen paseo de ida y vuelta a Baiona. **▶▶** acelera el tiempo. Toca la caña para tomar el mando.
-- **En la escuela.** Toca al capitán y elige **A la boya**, **Practicar virada** o **Practicar vuelco**. Prueba la virada con la caña del J/80 y con la rueda del Oceanis.
+- **Con piloto.** Elige **Paseos guiados** y deja que el barco te lleve a Cangas, San Simón, las Cíes o Baiona. **▶▶** acelera el tiempo. Toca la caña para tomar el mando.
+- **En la escuela.** Toca la insignia y elige **A la boya**, **Practicar virada** o **Practicar vuelco**.
+- **Con compañía.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
-## De San Simón a Baiona
+## Próximamente
 
-**Vigo y la ría** · Náutico, Marina, Trasatlánticos, Guixar, terminal de Bouzas, Museo do Mar de Alcabre, Samil, A Fontaíña, O Vao, isla y puente de Toralla, Cangas, puente de Rande, ensenada de San Simón, sus islas y boca de la ría.<br>
-**Cíes** · Rodas, faro, playa de San Martiño, oeste del Lago dos Nenos, cantil del lago y cala de Nosa Señora.
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/portada/saludo-nemo.webp" width="320" alt="El Capitán Nemo saluda desde el pantalán"></td>
+    <td align="center"><img src="docs/portada/saludo-gaspar.webp" width="320" alt="Gaspar sale del agua y saluda con las aletas"></td>
+  </tr>
+</table>
 
-**Baiona** · Monteferro, Estelas, fortaleza de Monterreal y la carabela La Pinta.
+<p align="center"><strong>Elige a tu tripulante.</strong> Un selector en 3D donde cada personaje te saluda a su manera.<br>Todavía no está en la web.</p>
 
-Toca tu **ubicación** para ver la derrota sobre la carta o la ortofoto. Pulsa **Rumbo** para ampliar la brújula. Desde cubierta, gira la vista y busca la costa con los prismáticos. En **Viento y mar** puedes cambiar la marea, probar otra brisa y escuchar el oleaje y las gaviotas.
+## ¿Cómo está hecho?
 
-**Mira a estribor.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar). Para ver el barco reflejado en la ría, prueba [Cine](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
+[![Gaspar en tres pasos: malla de alambre, arcilla y acabado](docs/proceso/malla-gaspar.jpg)](docs/COMO-SE-HIZO.md)
 
-[Guía de mandos](docs/JUGAR.md) · [Capturas del juego](docs/revisiones/0.10.0/) · [Créditos](ASSETS.md)
+Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 30 horas de commits. Lo contamos todo, también lo que salió mal.
 
-<sub>Relieve y ortofotos del IGN, PNOA y Xunta de Galicia · <a href="GEODATA.md">Fuentes y licencias</a>. Simulación de entretenimiento sin validez para navegación real.</sub>
+<p align="center"><a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a></p>
+
+<p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
+
+[Guía de mandos](docs/JUGAR.md) · [Novedades](CHANGELOG.md) · [Créditos](ASSETS.md) · [Archivo de pruebas](docs/pruebas/)
+
+Relieve y ortofotos del IGN, PNOA y Xunta de Galicia, CC BY 4.0 · [Fuentes y licencias](GEODATA.md). Simulación de entretenimiento sin validez para navegación real.

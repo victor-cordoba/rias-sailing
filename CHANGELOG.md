@@ -2,6 +2,24 @@
 
 ## En desarrollo
 
+- **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
+- **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
+- **Cabezas y cuerpos más reales**. Infiesta, Gabi y Grumete Patoso estrenan cabeza modelada en 3D, con piel, pelo y barba detallados. Brazos y piernas tienen musculatura. Al timón del Oceanis van de pie con la ropa colgando, y en el catamarán gatean con los brazos por delante al virar.
+
+## 0.16.0 · Percebe Salvaje, Fariña y El Kraken
+
+- Las [siete velas de la flota](docs/pruebas/flota-velas/) toman forma con el viento aparente y la tensión de la escota. Las cintas de babor y estribor ayudan a leer el trimado. Se distinguen las capas de tela a contraluz y el reflejo de cada casco sigue la escora en calidad equilibrada.
+- Los [estudios de Blender](art/flota/) vinculan las cintas a la forma de la vela. Las vistas 3D para iPad incluyen su relieve y rugosidad. Se corrigió la lectura de la trama de ropa de la tripulación en WebGPU.
+- [Cubiertas de la flota](docs/revisiones/j80-blender/). El gelcoat recoge los reflejos al escorar, con roces finos y un brillo distinto en la zona húmeda. Las bolsas del J/80 tienen cinta y ojales. La escota del ILCA descansa en vueltas redondas, el trampolín del Cat 16 deja ver el agua entre los hilos y la madera del Oceanis lleva veta y desgaste en cada tabla.
+- La insignia, los iconos de inicio y los tres foques comparten [el perfil de las Cíes desde Samil](docs/opciones-logos/). **Fariña** se pinta en Kaushan Script y **El Kraken** en New Rocker.
+- El **J/80 Percebe Salvaje** estrena rótulos en Trade Winds, bañera rebajada, apoyapiés, bolsas de drizas, escotilla cuadrada, brazolas curvas y catorce tablas con desgaste. Se ha adaptado el apoyo de los pies del patrón.
+- **Fariña** lleva la cubierta y la bañera del ILCA 7 revisadas. **El Kraken** incorpora las ventanas y las ruedas de tres radios del Oceanis 34.1. El Cat 16 estrena patines, anclajes y trampolín. Los tres rótulos se leen en ambos costados, sin puerto.
+- Los [cuatro barcos](art/flota/) tienen una escena editable en Blender y una copia USDZ para Vista rápida. La trama de los paños, los herrajes y la tarima del J/80 usan fotografías con licencia CC0. Los refuerzos de la vela filtran la luz a contraluz.
+- **Viento y agua**. Mayor y foque del J/80 se deforman con el viento aparente y la carga. La imagen del costado sobre el agua sigue su escora. Se conserva el modelo de velocidad y gobierno.
+- **Desde el agua**. Teja, galerías, ventanas y sombras junto a las defensas de Vigo y Cangas. Mayor detalle en la lonja y el paseo de Cangas.
+- **Vuelve el capitán de barba blanca**. Con gorra, chaquetón azul y pañuelo rojo, es ahora un tripulante aparte: **O Capitán do Carallo**.
+- **Gaspar a bordo**. El tripulante usa el mismo delfín modelado que aparece en la ría, con su gorra de la estrella roja, gafas y placa. Se sienta con la cola recogida, lleva la caña y la escota con las aletas, mira hacia proa y nada de verdad cuando vuelca el ILCA.
+
 ## 0.15.0 · Tripulación, costa y Fariña de noche
 
 - **Luz de cámara**. Con los prismáticos vuelve el camino de brillo del sol. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
@@ -63,7 +81,7 @@
 - La caña laminada del J/80 comparte su curva con el agarre del patrón. Las velas se reflejan en el acero y en las cinco lunas de la cabina según la amura. [Estudios de cubierta en rama](docs/revisiones/herrajes/).
 
 - Nuevas vistas en prismáticos de As Avenidas desde la marina de Vigo y del paseo de Cangas desde el agua. Los cristales, las persianas y las galerías siguen las plantas de cada edificio. Los balcones tienen remates laterales y los comercios tienen toldos.
-- Las viviendas de las laderas se apoyan sobre el relieve. Se omiten las parcelas de contexto con agua o sin desnivel admisible. [Comparación de geometría](docs/revisiones/fachadas/).
+- Las viviendas de las laderas se apoyan sobre el relieve. Se omiten las parcelas de contexto con agua o sin desnivel admisible. [Comparación de geometría](docs/pruebas/fachadas/).
 
 ## 0.12.0 · Ría, regata y recuperación del ILCA
 

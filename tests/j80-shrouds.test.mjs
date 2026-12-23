@@ -1,15 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {BufferAttribute,Triangle,Vector3} from 'three/webgpu'
-import {shapeCloth} from '../src/cloth-shape.ts'
+import {shapeCloth,shapeJ80} from '../src/cloth-shape.ts'
 import {cuts} from '../src/player-boat.ts'
 import {j80Rig,j80Boom,j80BoomLimit,rigSide,shroudPoint,supportJ80} from '../src/j80-shrouds.ts'
 
-function sail(request,load,time,coarse=false){
+function sail(request,load,time,mode='membrane'){
+  const coarse=mode==='rival'
   const angle=j80Boom(request),cols=coarse?13:25,rows=coarse?19:37
   const p=new BufferAttribute(new Float32Array(cols*rows*3),3)
   const [,,height,chord]=cuts.j80.main
-  shapeCloth(p,height,chord,0,angle,load,time,0,cols,rows)
+  if(mode==='membrane')shapeJ80(p,cuts.j80.main,angle,load,time,{angle:-Math.sign(angle)*119,speed:load*8+5})
+  else shapeCloth(p,height,chord,0,angle,load,time,0,cols,rows)
   const free=p.array.slice()
   const {side,bend}=supportJ80(p,angle,load,cols,rows,!coarse)
   return {angle,side,bend,cols,rows,p,free}
@@ -55,9 +57,9 @@ test('J/80 · ambas amuras libran obenques, cruceta y driza con las dos mallas',
   const tri=new Triangle(),tmp=new Vector3(),q=new Vector3()
   const {tip,inner,root,halyard,lead,tack,segments,wire,spreader}=j80Rig
   const origin=new Vector3(...tack),up=new Vector3(0,1,0)
-  for(const coarse of [false,true])for(const request of [-88,-56,-45,-35,35,45,56,88]){
+  for(const mode of ['membrane','fallback','rival'])for(const request of [-88,-56,-45,-35,35,45,56,88]){
     for(const load of [0,.5,1]){
-      const {p,side,bend,angle,cols,rows}=sail(request,load,load*2.73+.41,coarse)
+      const {p,side,bend,angle,cols,rows}=sail(request,load,load*2.73+.41,mode)
       const v=Array.from({length:p.count},(_,k)=>new Vector3().fromBufferAttribute(p,k))
       function check(a,b,r){
         const n=Math.ceil(a.distanceTo(b)/.006),margin=r+a.distanceTo(b)/(2*n)

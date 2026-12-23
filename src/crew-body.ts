@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
-import {mix as mixed,normalMap,texture,vec3,vec4} from 'three/tsl'
+import {faceDirection,float,fwidth,length as span,mix as mixed,normalMap,texture,uv,vec2,vec3,vec4} from 'three/tsl'
 import {arrivals} from './arrivals.ts'
+import {CrewMaterial,surfaceDetail} from './crew-skin.ts'
 import {at,cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
 
 // Modelled crew. One skinned mesh per person, bound in a seated pose with
@@ -8,7 +9,9 @@ import {at,cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from '
 // figures. Right, up, aft, in metres. scripts/tripulacion builds the files.
 type Joints=Record<string,V>
 type Range=[number,number]
-type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],
+// `hair` is the share of the atlas height whose strands come from pelo.webp.
+// `tall` counts the squares of the map: a generated head brings its own.
+type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],hair?:number,tall?:number,
   arrays:{position:Range,normal:Range,uv:Range,colour:Range,skin:Range,weight:Range,index:Range}}
 type M=[V,V,V] // columns
 const names=['ua1','ua2','fa1','fa2','hand','th1','th2','shin','foot'] as const
@@ -83,7 +86,8 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
 
   // A shaft is the axis a closed hand holds. Without one the hand keeps
   // the lateral axis of its frame.
-  function solve(frames:Frame[],shafts:(V|undefined)[]=[]){
+  // Standing, the pelvis stays level under the chest as in the bound pose.
+  function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false){
     const trunk=frames[0],chest:M=[trunk.x,trunk.y,trunk.z],root=trunk.p
     const inChest=(p:V)=>plus(root,times(chest,minus(p,j.pelvis)))
     put('chest',chest,inChest(j.chest),j.chest)
@@ -93,7 +97,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const d=plus(minus(frames[i].p,root),frames[i].y,1)
       fold+=.5*Math.atan2(-dot(d,chest[2]),-dot(d,chest[1]))
     }
-    const round=Math.max(-.42,Math.min(.34,.36*(fold-flex)))
+    const round=standing?0:Math.max(-.42,Math.min(.34,.36*(fold-flex)))
     const pelvis=compose(chest,tilt(round)),waist=compose(chest,tilt(.5*round))
     put('pelvis',pelvis,root,j.pelvis)
     const low=plus(root,times(pelvis,minus(j.spine,j.pelvis)))
@@ -110,7 +114,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const rest=inChest(g('ua1'))
       const axis=unit(shafts[i]??own.x),limit=q.upper+q.fore
       // A hand close to the shoulder lets the elbow hang down and outwards.
-      const tuck=1-smooth(.34,.82,length(minus(grip,rest))/limit)
+      const tuck=.45*(1-smooth(.34,.82,length(minus(grip,rest))/limit))
       const hang=plus(plus(scale(chest[1],-1),chest[0],.42*k),chest[2],.2)
       const aim=(from:V,to:V)=>mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
       // Orientation of the fist: around the shaft, knuckles away from the
@@ -179,7 +183,12 @@ export function parseBody(data:ArrayBuffer){
   const packed=new Uint16Array(cut(a.position)),p=new Float32Array(3*header.vertices)
   for(let i=0;i<p.length;i++)p[i]=lo[i%3]+(hi[i%3]-lo[i%3])*packed[i]/65535
   geo.setAttribute('position',new T.BufferAttribute(p,3))
-  geo.setAttribute('normal',new T.BufferAttribute(new Int8Array(cut(a.normal)),4,true))
+  // The spare fourth byte of the normal says what the surface is made of.
+  const facing=new T.InterleavedBuffer(new Int8Array(cut(a.normal)),4)
+  geo.setAttribute('normal',new T.InterleavedBufferAttribute(facing,3,0,true))
+  // Three r180 cannot bind a lone snorm8 at byte offset 3 on WebGPU.
+  // Reuse the aligned snorm8x4 without copying the crew's vertex data.
+  geo.setAttribute('weft',new T.InterleavedBufferAttribute(facing,4,0,true))
   geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(cut(a.uv)),2,true))
   geo.setAttribute('color',new T.BufferAttribute(new Uint8Array(cut(a.colour)),4,true))
   geo.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(cut(a.skin)),4))
@@ -191,26 +200,48 @@ export function parseBody(data:ArrayBuffer){
 
 // The «equipo» pair is the light version for rival and passing crews. Its
 // dyed panels are pale and take the colour of each boat.
-export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'nemo-equipo'|'gabi-equipo'
+export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'nemo-equipo'|'gabi-equipo'
 export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
-const bodies=new Map<BodyId,{ready?:Body}>()
+type Entry={ready?:Body,failed?:boolean}
+const bodies=new Map<BodyId,Entry>()
+let wisps:Promise<T.Texture>|undefined
 
-function clothing(colour:T.Texture,relief:T.Texture){
+function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0,tall=1){
   colour.colorSpace=T.SRGBColorSpace
-  for(const map of [colour,relief]){
+  for(const map of strands?[colour,relief,strands]:[colour,relief]){
     map.anisotropy=4
     map.needsUpdate=true
   }
   function tailored(team?:number){
-    const material=new T.MeshStandardNodeMaterial({map:colour,vertexColors:true,side:T.DoubleSide})
+    // Strands of hair and the opening of a cap are cut out by the map.
+    const material=new CrewMaterial({map:colour,vertexColors:true,side:T.DoubleSide,alphaTest:.34})
+    if(strands){
+      // Hair keeps its own map, fine enough for single strands. Smaller mip
+      // levels average them away, so their cover is raised with distance.
+      const at=uv(),row=at.y.oneMinus().div(share),own=row.lessThan(1)
+      const lock=vec2(at.x,row.oneMinus()),wisp=texture(strands,lock)
+      const level=span(fwidth(lock.mul(vec2(2048,256)))).max(1).log2()
+      const cover=wisp.a.mul(level.mul(.22).add(1))
+      const crisp=cover.sub(.40).div(fwidth(cover).max(.02)).add(.5).clamp(0,1)
+      const cloth=texture(colour)
+      const cut=cloth.a.sub(.5).div(fwidth(cloth.a).max(.02)).add(.5).clamp(0,1)
+      material.colorNode=vec4(own.select(vec3(wisp.r),cloth.rgb),own.select(crisp,cut))
+      material.alphaTestNode=float(.12)
+      material.alphaToCoverage=true
+    }
     if(team!==undefined){
       const cloth=texture(colour),dye=new T.Color(team)
       material.colorNode=vec4(cloth.rgb.mul(mixed(vec3(dye.r,dye.g,dye.b),vec3(1),cloth.a)),1)
     }
     // Red and green carry the tangent-space slope, blue the roughness.
-    const packed=texture(relief),slope=packed.rg.mul(2).sub(1)
+    const packed=texture(relief),detail=surfaceDetail(tall)
+    material.skinNode=detail.skin
+    const slope=packed.rg.mul(2).sub(1).add(detail.slope)
     const z=slope.dot(slope).oneMinus().max(.04).sqrt()
-    material.normalNode=normalMap(vec3(packed.r,packed.g,z.mul(.5).add(.5)))
+    // At a seam the far side of the cloth can peek through by a hair. It takes
+    // the light of the near side, or it would show as a bright thread.
+    const near=detail.cloth.add(detail.skin).greaterThan(.5).select(faceDirection,float(1))
+    material.normalNode=normalMap(vec3(slope.mul(.5).add(.5),z.mul(.5).add(.5))).mul(near)
     material.roughnessNode=packed.b
     material.name='Tripulante'
     return material
@@ -226,12 +257,23 @@ function clothing(colour:T.Texture,relief:T.Texture){
   }
 }
 
-// Starts one download per person. Until it lands, or if it fails, the
-// procedural figure stays on deck.
+// The deck stays empty while a person is on the way. The simple figure
+// only steps in when the download fails.
+export function bodyPending(id:BodyId){
+  const entry=bodies.get(id)
+  return typeof document!=='undefined'&&!!entry&&!entry.ready&&!entry.failed
+}
+
+// The pontoon has no simple figure to fall back on, so it asks again.
+export function retryBody(id:BodyId){
+  if(bodies.get(id)?.failed)bodies.delete(id)
+}
+
+// Starts one download per person.
 export function bodyFor(id:BodyId):Body|undefined{
   let entry=bodies.get(id)
   if(!entry){
-    const next:{ready?:Body}={}
+    const next:Entry={}
     entry=next
     bodies.set(id,next)
     if(typeof document!=='undefined'){
@@ -242,10 +284,15 @@ export function bodyFor(id:BodyId):Body|undefined{
           return r.arrayBuffer()
         }),
         loader.loadAsync(base+'-color.webp'),loader.loadAsync(base+'-relief.webp')
-      ]).then(([data,colour,relief])=>{
-        next.ready={...parseBody(data),material:clothing(colour,relief)}
+      ]).then(async([data,colour,relief])=>{
+        const body=parseBody(data),{hair,tall}=body.header
+        const strands=hair?await (wisps??=loader.loadAsync('./tripulacion/pelo.webp')):undefined
+        next.ready={...body,material:clothing(colour,relief,strands,hair,tall)}
         arrivals.count++
-      }).catch(()=>{/* The procedural figure remains. */})
+      }).catch(()=>{
+        next.failed=true
+        arrivals.count++
+      })
     }
   }
   return entry.ready

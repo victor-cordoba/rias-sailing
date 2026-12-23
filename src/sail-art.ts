@@ -1,3 +1,5 @@
+import horizon from './samil-horizon.json' with {type:'json'}
+
 // Ink on the sailcloth. PlaneGeometry has its head at canvas y=0 and
 // its luff at u=0. Use metres in the flat sail first, then undo the
 // taper, rake and raised clew in shapeCloth. The finished print bends
@@ -118,50 +120,15 @@ function gaspar(ink:Ink){
     [-74,84,-73,70,-91,74],[-102,78,-105,79,-117,76])
 }
 
-// Cíes seen from the ría looking west. Derived from the game's IGN and
-// Xunta terrain (CC BY 4.0, see FUENTES.txt). Orthographic silhouettes,
-// south to north in 64 m bins. Heights stretched for a small sail print.
-// tests/sail-art.test.mjs resamples both bands from the 3D height field.
-const ridge=[
-  0,40,86,113,122,112,96,90,115,133,160,170,170,143,114,113,114,121,
-  118,104,108,118,100,89,82,77,64,42,30,12,0,0,0,0,0,0,
-  0,35,55,106,150,174,167,159,173,173,153,137,95,95,95,93,71,63,
-  60,39,50,43,33,13,20,51,69,71,94,104,106,106,112,107,107,110,
-  117,105,82,77,89,87,87,82,59,58,71,74,68,75,82,97,122,140,
-  135,171,173,137,134,150,175,187,183,180,178,159,129,101,53,23,3
-]
-
-const nearShore=[
-  0,40,86,113,122,112,96,90,115,133,160,170,170,143,104,70,39,28,
-  7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-  0,0,0,0,0,5,7,25,47,47,48,50,49,38,29,20,8,6,
-  6,6,6,5,5,4,19,51,69,70,94,99,98,87,82,74,70,71,
-  69,70,72,65,66,63,58,53,49,50,52,52,52,43,54,51,62,66,
-  59,54,37,1,0,0,0,0,0,0,0,0,0,0,0,0,0
-]
-
+// The same picture plane as the app icon, looking out from Samil.
+// The sun sets in the Freu da Porta. Break its reflection into calm ripples.
 function islands(ink:Ink){
-  disc(ink,-56,-30,39,sun)
-  function print(profile:number[],exaggeration:number,colour:string){
-    let bank:number[][]=[]
-    for(let i=0;i<profile.length;i++){
-      const x=320*(i/(profile.length-1)-.5)
-      if(profile[i]){
-        if(!bank.length)bank.push([x-2,9])
-        bank.push([x,9-profile[i]*exaggeration])
-      }
-      if(bank.length&&(!profile[i]||i===profile.length-1)){
-        ink(colour,...bank,[x,9])
-        bank=[]
-      }
-    }
-  }
-  print(ridge,.23,blue)
-  print(nearShore,.18,navy)
-  ink(blue,[-152,15],[-86,15],[-104,21])
-  ink(sun,[-83,15],[-32,15],[-50,20],[-74,20])
-  ink(blue,[-10,15],[157,15],[87,21],[37,20])
-  ink(blue,[-122,27],[19,25],[109,29],[-34,33])
-  ink(sun,[-95,38],[-22,38],[-37,44],[-72,43])
-  ink(blue,[-74,50],[53,45],[18,53])
+  ink(sun,[-97,9],[-97,-20,-74,-43,-45,-43],[-16,-43,7,-20,7,9])
+  for(const bank of horizon)ink(navy,...bank.map(([x,y])=>[x-160,9-y]))
+  ink(blue,[-153,15],[-128,13,-91,14,-80,16],[-109,20,-137,18,-153,15])
+  ink(sun,[-76,15],[-59,13,-13,13,0,15],[-16,18,-56,20,-76,15])
+  ink(blue,[9,16],[43,13,111,14,155,15],[113,20,33,19,9,16])
+  ink(blue,[-119,25],[-62,23,44,22,94,26],[33,28,-61,29,-119,25])
+  ink(sun,[-81,33],[-55,31,-22,31,-8,33],[-30,37,-63,37,-81,33])
+  ink(sun,[-57,42],[-39,39,-19,40,-13,41],[-24,44,-45,44,-57,42])
 }

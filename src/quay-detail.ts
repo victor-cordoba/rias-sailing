@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {dot,normalView,positionViewDirection,positionWorld,reflectVector,smoothstep,uniform} from 'three/tsl'
+import {dot,materialColor,normalView,normalWorldGeometry,positionViewDirection,positionWorld,
+  reflectVector,smoothstep,uniform,uv,varying} from 'three/tsl'
 
 // Oblique glass catches more skylight than a straight-on view into the
 // building. Divide the elevation in metres, so a single panel never grows
@@ -9,13 +10,21 @@ export function windowLight(sky:T.Color){
   const ray=reflectVector
   const view=dot(normalView,positionViewDirection).abs().min(1)
   const fresnel=view.oneMinus().pow(5).mul(.68).add(.082)
-  const axis=positionWorld.x.mul(.692).add(positionWorld.z.mul(.507))
-  const bay=axis.floor().mul(2.74).add(positionWorld.y.div(3.2).floor().mul(1.12))
-  const fold=bay.sin().mul(.019)
+  // A projection along the wall avoids stretching one face of a corner.
+  // Slightly different pane angles and room darkness break up long runs.
+  const n=normalWorldGeometry
+  const axis=varying(positionWorld.x.mul(n.z).sub(positionWorld.z.mul(n.x)))
+  const bay=axis.div(1.47).floor().mul(2.74).add(positionWorld.y.div(3.19).floor().mul(1.12))
+  const fold=bay.sin().mul(.025)
   const ridge=ray.x.mul(7.1).add(ray.z.mul(4.7)).sin().mul(.036).add(.039)
-  const horizon=smoothstep(-.022,.026,ray.y.sub(ridge).add(fold))
-  const light=horizon.mul(.9).add(.21).mul(bay.cos().mul(.12).add(.96))
-  pane.emissiveNode=uniform(sky).mul(fresnel).mul(light)
+  const horizon=smoothstep(-.017,.024,ray.y.sub(ridge).add(fold))
+  const jamb=uv().x.min(uv().x.oneMinus())
+  const recess=smoothstep(0,.09,jamb).mul(.41).add(.59)
+    .mul(smoothstep(.72,1,uv().y).mul(.51).oneMinus())
+  const room=bay.cos().mul(.24).add(.79)
+  const light=horizon.mul(1.22).add(.11).mul(room)
+  pane.colorNode=materialColor.rgb.mul(room).mul(recess)
+  pane.emissiveNode=uniform(sky).mul(fresnel).mul(light).mul(recess)
   return pane
 }
 
