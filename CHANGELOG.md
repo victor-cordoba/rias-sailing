@@ -68,7 +68,7 @@
 - La caña laminada del J/80 comparte su curva con el agarre del patrón. Las velas se reflejan en el acero y en las cinco lunas de la cabina según la amura. [Estudios de cubierta en rama](docs/revisiones/herrajes/).
 
 - Nuevas vistas en prismáticos de As Avenidas desde la marina de Vigo y del paseo de Cangas desde el agua. Los cristales, las persianas y las galerías siguen las plantas de cada edificio. Los balcones tienen remates laterales y los comercios tienen toldos.
-- Las viviendas de las laderas se apoyan sobre el relieve. Se omiten las parcelas de contexto con agua o sin desnivel admisible. [Comparación de geometría](docs/revisiones/fachadas/).
+- Las viviendas de las laderas se apoyan sobre el relieve. Se omiten las parcelas de contexto con agua o sin desnivel admisible. [Comparación de geometría](docs/pruebas/fachadas/).
 
 ## 0.12.0 · Ría, regata y recuperación del ILCA
 
