@@ -189,3 +189,17 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
   #deck-pads{left:0;right:0;transform:none;bottom:calc(100% + 8px);justify-content:space-between}
   #deck-pads>div{flex:1 1 0;min-width:0;width:auto}
 }
+
+/* Replay: only the water, the view button and this bar stay on screen. */
+body.replaying :is(footer,#lesson,#settings,#school,#game-chart,#rose,#skipper,#pause,#glass,#crew-view){display:none!important}
+#replay[hidden]{display:none}
+#replay{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 24px));
+  box-sizing:border-box;padding:12px 14px;display:grid;gap:8px;border-radius:20px;color:#f4f7eb;
+  background:linear-gradient(150deg,#094657f5,#0d263ef7);border:1px solid #ffffff45;box-shadow:var(--rim)}
+#replay>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#replay time{font-variant-numeric:tabular-nums;color:var(--spray);font-size:14px}
+#replay input{width:100%;height:32px;margin:0;accent-color:var(--amber)}
+#replay button{flex:1;min-height:46px;border-radius:12px;border:1px solid #9bc6ce66;background:#0d263ea8;color:inherit;font-size:15px;font-weight:600;box-shadow:none}
+#replay #replay-play{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+#replay button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#replay-short{margin:0;padding:4px 14px 8px;font-size:13px}

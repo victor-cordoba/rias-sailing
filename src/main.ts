@@ -8,6 +8,8 @@ import {skipperId} from './skipper'
 import {sequence} from './express'
 import {rescuePress,rescueCue} from './capsize.ts'
 import {racePanel} from './race-panel'
+import {compare,ghostAt,ghostKey,logbook,readGhost,trail} from './logbook'
+import {replayBar} from './replay'
 import {departureProblem} from './chart-travel'
 import {breeze,countdown,lineUp,raceLog,score as scoreRace,raceWind,startBoat,type Regatta} from './regatta'
 import {compassRose} from './compass'
@@ -360,6 +362,58 @@ async function launch(){
     kitePad.setAttribute('aria-pressed',String(s.kite.up))
   }
   // Two winches: hold to haul, tap to let the turns go.
+  // Repetición: coloca cada muestra en el barco y al salir devuelve el de verdad.
+  const log=logbook()
+  let real:{s:typeof s,c:typeof c,rivals:{s:typeof s,tiller:number}[]}|undefined
+  const replay=replayBar(log,{
+    show(at){log.read(at,s,c,race);invalidate()},
+    leave(){
+      if(!real)return
+      Object.assign(s,real.s)
+      Object.assign(c,real.c)
+      real.rivals.forEach((r,i)=>{
+        if(!race)return
+        Object.assign(race.rivals[i].s,r.s)
+        race.rivals[i].c.tiller=r.tiller
+      })
+      real=undefined
+      previous=performance.now()
+      lastUi=-500
+      invalidate()
+    }
+  })
+  function watchBack(){
+    if(replay.active)return
+    schoolMenu(false)
+    settings.open=false
+    get('replay-short').hidden=replay.ready
+    if(!replay.ready){
+      schoolMenu(true)
+      return
+    }
+    keep()
+    release()
+    magnify(false)
+    if(scenic)showLandscape(false)
+    paused=true
+    pauseTools()
+    real={s:{...s},c:{...c},rivals:race?.rivals.map(r=>({s:{...r.s},tiller:r.c.tiller}))??[]}
+    if(onboard||closeUp)showBoat(false)
+    replay.open(race?.player.leg===4?log.length:30)
+  }
+  get('watch').onclick=get('race-watch').onclick=watchBack
+  // La mejor regata de este dispositivo navega al lado como barco fantasma.
+  const run=trail()
+  let best=readGhost(shelved(ghostKey)),verdictLine=''
+  function shelved(key:string){try{return localStorage.getItem(key)}catch{return null}}
+  function raceDone(finish:number){
+    const next=run.finished(finish)
+    verdictLine=next||best?compare(finish,best):''
+    if(!next||best&&best.finish<=finish)return
+    best=next
+    try{localStorage.setItem(ghostKey,JSON.stringify(next))}catch{}
+  }
+  const ghost=()=>race&&best&&get('ghost').value==='on'&&(race.player.leg<4||replay.active)?ghostAt(best,s.time):undefined
   const letGo:Record<Side,boolean>={port:false,starboard:false}
   let hauling:Side|undefined
   for(const side of ['port','starboard'] as const){
@@ -661,6 +715,7 @@ async function launch(){
     orient()
   }
   get('pause').onclick=()=>{
+    if(replay.active){replay.toggle();return}
     paused=!paused
     if(paused)stopStroke()
     if(!paused){clearArrival();stopover=false}
@@ -744,6 +799,10 @@ async function launch(){
   function reset(mode:'buoy'|'tack'|'deck'|'ria'|'regatta',guided?:Tour){
     schoolMenu(false)
     rose.show(false)
+    replay.close()
+    log.clear()
+    run.clear()
+    verdictLine=''
     const site=starts[place.selectedIndex]??custom!
     if(mode==='ria'&&site===custom&&checkDeparture(site,preferred,0,site.course,1)){
       settings.open=false
@@ -944,7 +1003,7 @@ async function launch(){
   const keeps=!location.search
   let welcome=-1,kept=0
   function keep(){
-    if(!keeps||arcade)return
+    if(!keeps||arcade||replay.active)return
     // A finished race has nothing to go back to.
     if(race?.player.leg===4){try{localStorage.removeItem(voyageKey)}catch{}return}
     if(!cruise&&!race||practising||s.capsize||s.grounded)return
@@ -1179,6 +1238,7 @@ async function launch(){
       arcade(dt)
       return
     }
+    replay.tick(dt)
     if(!paused)elapsed+=dt*rate
     while(elapsed>=1/60){
       previousPose.x=s.x
@@ -1252,7 +1312,10 @@ async function launch(){
       }
       if(race){
         const leg=race.player.leg
+        const legs=race.player.leg
         scoreRace(race.player,previousPose,s)
+        run.write(s)
+        if(legs<4&&race.player.leg===4)raceDone(race.player.finish)
         if((before<countdown&&s.time>=countdown)||(leg===3&&race.player.leg===4)){
           if(output.running)audio.horn()
           lastUi=-500
@@ -1265,6 +1328,7 @@ async function launch(){
           if(jump.down>=0&&jump.down<1/60)audio.splash(jump.side,jump.cross)
         }
       }
+      log.write(s,c,race)
       elapsed-=1/60
     }
     const {score}=mission
@@ -1272,7 +1336,7 @@ async function launch(){
     if(!paused||stillKey(buoy)!==still){
       tide.setWind(s.chopFrom)
       if(cruise)ferry(s.time,true,s.chop,undefined,c)
-      sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView,race,skipperId(crew.value),portrait,c)
+      sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView,race,skipperId(crew.value),portrait,c,ghost())
       // Auto-aim settles the azimuth and pitch in draw(). Cache that
       // final view, otherwise each target in pause costs a second frame.
       still=paused?stillKey(buoy):''
@@ -1413,7 +1477,7 @@ async function launch(){
       get('goal').textContent=alert||stage||(cruise&&!practising?'Salida · '+place.selectedOptions[0].text:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : score.mode==='deck'?score.hint:score.done?'Nueva amura · Velocidad recuperada':score.hint)
-      const result=alert?hint:flag?flag.hint:stopover&&guide?'Pulsa ▶ arriba para volver a '+guide.tour.legs.at(-1)!.card:arrived?
+      const result=alert?hint:flag?race?.player.leg===4?verdictLine:flag.hint:stopover&&guide?'Pulsa ▶ arriba para volver a '+guide.tour.legs.at(-1)!.card:arrived?
         '0,000 mn · ▶ Navegar · Paseos → '+(atRodas()?'Faro o Vigo':arrived===atlantic?'Rodas':atVigo()?'Rande':'Cíes'):
         guide?tourReadout:score.mode==='deck'&&!cruise?score.task:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result

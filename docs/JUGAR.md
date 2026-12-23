@@ -57,6 +57,12 @@ En el menú del logo, **Virar desde cubierta** te pone en la bañera del J/80 co
 
 Si largas tarde, el foque se acuartela y frena. Si largas pronto, flamea antes de virar. Al final te dice qué mejorar. La mayor la lleva la tripulación.
 
+### Repetición y barco fantasma
+
+**Ver repetición**, en el menú del logo y al terminar la regata, vuelve a pasar lo navegado: hasta seis minutos. Puedes mover la barra, ir de ×0,25 a ×4, girar la cámara o subir a bordo. Al salir, el barco sigue donde estaba.
+
+Tu mejor regata queda guardada en el dispositivo. En la siguiente navega a tu lado un barco translúcido que repite aquella marca. No choca ni quita viento. Se quita en **Ajustes → Salida → Barco fantasma**.
+
 ### Juega sin red
 
 Abre **Ajustes → Imagen** y toca **Guardar para jugar sin red**. Baja el juego entero, unos 26 MB, así que conviene hacerlo con wifi. Desde entonces se abre también sin cobertura y la copia se pone al día sola cuando sale una versión nueva. El mismo botón la borra.
