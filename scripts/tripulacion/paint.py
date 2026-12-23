@@ -207,6 +207,7 @@ if MADE:
     kz_=D['knee'];front=ss(.05,.0,y_)
     HIDE=np.where(pid==part['jacket'],ss(hip+.16,hip+.08,z_)*(abs(x_)<.26)*front,0)+np.where(pid==part['trousers'],np.maximum(ss(hip-.20,hip-.08,z_)*(.4+.6*front),np.exp(-((z_-kz_[2])/.075)**2)*ss(kz_[1]-.03,kz_[1]+.02,y_)),0)
     ao=ao+(1-ao)*.75*HIDE
+if MADE:ao=np.where(pid==part['head'],ao+(1-ao)*.7,ao) # shaded by a jaw that is no longer there
 eye=pid==part.get('eyes',-9);k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
 A=np.where(sk[...,None],np.stack([A[...,0]**.75,A[...,0]**1.05,A[...,0]**1.08],-1),A);col=np.clip(col*A,0,1)
 # relief: folds plus painted height, in tangent space

@@ -25,20 +25,29 @@ if id=='gabi':
     from hair import opening
     under&=~np.array([opening(q,H,.08) for q in B])
 face=(gi('head','neck')>.35)&(r[:,2]>neck-.05)&~under
+from cuello import scraps
 made=p.P.get('cabeza')
 if made:
-    # only the neck of the body stays, tucked just under the generated skin
+    # The neck of the body stays and is drawn to the generated skin: under it
+    # the two surfaces run together, and outside the pull fades like a membrane.
     from mathutils.bvhtree import BVHTree
-    K=np.load(f'{TMP}/cabeza-{id}.npz');chin=K['marks'][152];slant=lambda q:q[:,2]-chin[2]+made['corte']-(q[:,1]-chin[1])*.62
-    face=(gi('head','neck')>.35)&(r[:,2]>neck-.05)&(slant(B)<.030)&((B[:,2]<chin[2]+(.052 if made.get('placas') else .2))|(B[:,1]<chin[1]+.075))
-    bt=BVHTree.FromPolygons(K['q'].tolist(),K['T'].tolist());sk=parts['skin'];q=co(sk);d=slant(q);todo=np.nonzero((d>-.075)&(q[:,2]>neck+.01)&(np.linalg.norm(q[:,:2]-chin[:2]-[0,.07],axis=1)<.12))[0];mv=np.zeros_like(q)
-    for i in todo:
-        c_,n_,_,l_=bt.find_nearest(Vector(q[i]))
-        if c_ is not None and l_<.03:mv[i]=(np.array(c_)-np.array(n_)*.0014-q[i])*smooth01(-.075,-.004,d[i])
-    A_=adjacency(sk);fix=d>-.004
-    for _ in range(12):
-        w_=A_@mv;mv=np.where(fix[:,None],mv,.5*mv+.5*w_)
-    setco(sk,q+mv)
+    from scipy.sparse import identity
+    from scipy.sparse.linalg import spsolve
+    K=np.load(f'{TMP}/cabeza-{id}.npz');M_=K['marks'];chin=M_[152];Q_,T_=K['q'],K['T'];c_=Q_[T_].mean(1);U_=K['uv'].mean(1);n_=K['colour'].shape[0]
+    tone=K['colour'][np.clip(((1-U_[:,1])*n_).astype(int),0,n_-1),np.clip((U_[:,0]*n_).astype(int),0,n_-1)]/255.
+    T_=T_[~scraps(c_,tone,M_,made)];c_=Q_[T_].mean(1)
+    E_=np.sort(np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]),1);e_,k_=np.unique(E_,axis=0,return_counts=True);e_=e_[k_==1];T_=T_[(c_[:,1]<M_[234][1]+.06)&(c_[:,2]<M_[234][2]+.02)];rim=cKDTree(np.concatenate([Q_[e_[:,0]]*(1-t)+Q_[e_[:,1]]*t for t in (0,.25,.5,.75)]))
+    bt=BVHTree.FromPolygons(Q_.tolist(),T_.tolist());sk=parts['skin'];q=co(sk);nq=normals(sk);zone=(gi('head','neck')>.35)&(r[:,2]>neck-.05);aim_=np.zeros_like(q);under_=np.zeros(len(q),bool);deep=np.zeros(len(q))
+    for i in np.nonzero(zone&(q[:,2]<M_[234][2]))[0]:
+        l_,m_,_,d_=bt.find_nearest(Vector(q[i]))
+        if l_ is None or d_>.035 or np.dot(m_,nq[i])<.3:continue
+        e=rim.query(l_)[0]
+        if e<.0012:continue
+        under_[i]=True;deep[i]=e;aim_[i]=np.array(l_)-np.array(m_)*min(.0026,.0004+.22*e)-q[i]
+    A_=adjacency(sk);free=zone&~under_;D_=np.zeros(len(q));D_[~free]=1;from scipy.sparse import diags as dg
+    L=dg(D_)+dg(1-D_)@(1.002*identity(len(q))-A_);mv=np.stack([spsolve(L.tocsc(),aim_[:,a]*under_) for a in range(3)],1)
+    setco(sk,q+mv);print('cuello: bajo la piel',under_.sum(),'mayor tirón mm',(abs(mv).max()*1e3).round(1))
+    up_=(q+mv)[:,2]-chin[2];face=zone&((under_&(deep<.022)&(up_<.075-.55*np.clip((q[:,1]*-1+chin[1]+.075),0,1)))|(~under_&(up_<(.062 if made.get('placas') else .075))))
 hippie=p.P.get('prenda')=='hippie'
 if hippie:face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-.19)&(r[:,2]<neck+.02) # open shirt
 h=copy(parts['skin'],'head');dele(h,face)

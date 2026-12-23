@@ -61,7 +61,7 @@ def maps():
         k=ok&(warm<.10)&((oval>.96)|(R[...,2]>M[10][2]-.004));w=nd.gaussian_filter(k.astype('f4'),1.5)[...,None];c=c*(1-w)+np.clip(hexa(OWN['pelo'])*(.45+1.5*lum[...,None]),0,1)*w
     # the last centimetre fades into the averaged tone the neck is painted with
     scrap=ok&((gap<.022)|(OWN.get('placas',False)&(R[...,2]<M[1][2]-.012)))&(warm<.10)&(lum>.26)&(R[...,1]>M[172][1]);c[scrap]=np.array([.19,.14,.11])*(.6+.8*lum[scrap][:,None])
-    if OWN.get('placas'):k=ok&(R[...,1]>M[152][1]+.075)&(R[...,2]<M[1][2]-.010)&(lum>.30);c[k]=np.array([.20,.145,.11])*(.6+.6*lum[k][:,None])
+    if OWN.get('placas'):k=ok&(R[...,1]>M[152][1]+.075)&(R[...,2]<M[1][2]-.010)&(lum>.30)&(warm<.12);c[k]=np.array([.20,.145,.11])*(.6+.6*lum[k][:,None])
     k=(gap<.016)&(SKIN|(warm>.19));d,i=tree.query(R[k],400);t=np.clip(1-gap[k]/.016,0,1)[:,None];t=t*t*(3-2*t);m=tone[i].mean(1);m=srgb(m);c[k]=c[k]*(1-.9*t)+m*.9*t
     eye=nd.gaussian_filter(lids().astype('f4'),1.2)
     r=K['rough'].astype('f4')/255;r=np.where(SKIN,.52,np.clip(r,.55,.8));r=r*(1-eye)+.10*eye
@@ -70,6 +70,9 @@ def maps():
     n=n.astype('f4');n[...,:2]=127.5+(n[...,:2]-127.5)*(1-.8*eye[...,None])
     return (c*255+.5).astype('u1'),np.dstack([n[...,0],n[...,1],r*255]).astype('u1')
 def mesh(D):
+    from cuello import scraps
+    global T,uv
+    ce=np.clip((uv.mean(1)*[1,-1]+[0,1])*SZ,0,SZ-1).astype(int);keep=~scraps(q[T].mean(1),S[ce[:,1],ce[:,0]],M,OWN);T,uv=T[keep],uv[keep]
     key=np.concatenate([T.reshape(-1,1).astype(float),np.round(uv.reshape(-1,2)*65535)],1);un,inv=np.unique(key,axis=0,return_inverse=True);v=un[:,0].astype(int);p=q[v];f=inv.reshape(-1,3)
     # rigid with the skull, easing into the neck at the cut
     nb=len(D['bones']);h=np.zeros(nb);h[D['bones'].index('head')]=1;g=D['G'][cKDTree(D['B']).query(p,6)[1]].mean(1);w=np.clip(slant(p)/.06,0,1)[:,None];w=w*w*(3-2*w);w=np.where((p[:,1]<chin[1]+.045)[:,None],np.maximum(w,.0),w);W=h*w+g*(1-w);W/=W.sum(1,keepdims=True)
