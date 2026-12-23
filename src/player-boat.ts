@@ -16,7 +16,9 @@ import {catStop} from './trapeze.ts'
 import {buildDinghy} from './dinghy.ts'
 import {dinghyPose} from './ilca-pose.ts'
 import {fleet,type BoatId} from './fleet.ts'
-import {shapeCloth,shapeJ80,sailColumns,sailRows} from './cloth-shape.ts'
+import {shapeCloth,shapeMembrane,sailColumns,sailRows} from './cloth-shape.ts'
+import {telltales} from './telltales.ts'
+import {SailMaterial} from './sail-material.ts'
 import {sailcloth} from './sailcloth.ts'
 import {apparent,rad,type Input,type State} from './sim.ts'
 
@@ -85,11 +87,11 @@ function movingShrouds(boat:T.Group){
   }
 }
 
-function cloth(parent:T.Group,{map,bump,through,roughnessMap}:ReturnType<typeof sailcloth>){
+function cloth(parent:T.Group,{map,normal,through,roughnessMap}:ReturnType<typeof sailcloth>){
   const g=new T.PlaneGeometry(1,1,sailColumns-1,sailRows-1)
   if(g.attributes.position instanceof T.BufferAttribute)g.attributes.position.setUsage(T.DynamicDrawUsage)
-  const material=new T.MeshStandardMaterial({map,emissiveMap:through,bumpMap:bump,bumpScale:.014,color:0xf4f2ea,
-    emissive:0xfff3dc,emissiveIntensity:0,roughness:roughnessMap?1:.88,roughnessMap:roughnessMap??null,side:T.DoubleSide})
+  const material=new SailMaterial({map,emissiveMap:through,normalMap:normal,color:0xe6e8e5,
+    emissiveIntensity:0,roughness:roughnessMap?1:.88,roughnessMap:roughnessMap??null,side:T.DoubleSide})
   const sail=new T.Mesh(g,material)
   parent.add(sail)
   return sail
@@ -102,7 +104,7 @@ export function headsailAngle(boom:number,back:number){
 function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:ReturnType<typeof skirt>,
   shrouds?:ReturnType<typeof movingShrouds>,air?:ReturnType<typeof apparent>){
   const g=sail.geometry
-  if(air)shapeJ80(g.attributes.position,cut,angle,load,s.time,air)
+  if(air)shapeMembrane(g.attributes.position,cut,angle,load,s.time,air,s.boat)
   else shapeCloth(g.attributes.position,cut[2],cut[3],cut[4]??0,angle,load,s.time,cut[5]??0,sailColumns,sailRows,cut[6])
   if(shrouds)shrouds(supportJ80(g.attributes.position,angle,load))
   if(guard&&sail.parent)guard(g.attributes.position,sail.parent)
@@ -155,6 +157,8 @@ export function boatLocker(root:T.Group){
     if(jibMap&&!cat)jibRelief=jibMap.bump
     const foresail=jibMap?cloth(jib,jibMap):undefined
     if(cat&&foresail)foresail.material.transparent=true
+    const mainYarn=telltales(mainsail,false,cut.main[3],fleet[id].boomStop)
+    const jibYarn=foresail&&front?telltales(foresail,true,front[3],fleet[id].boomStop):undefined
     const crew=cat?catCrew(group):undefined
     const mast=cat?new T.Vector3(0,cut.main[2],cut.main[4]).normalize():undefined
     const shrouds=id==='j80'?movingShrouds(group):undefined
@@ -166,15 +170,17 @@ export function boatLocker(root:T.Group){
     }
     function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean,wind?:Input){
       const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):s.boom
-      const air=shrouds&&wind?apparent(s,wind):undefined
+      const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
       else boom.rotation.y=angleMain*rad
       trim(mainsail,cut.main,s,load,angleMain,undefined,shrouds,air)
+      mainYarn(air,angleMain,s.time,!!s.capsize)
       if(foresail&&front&&axis){
         const angle=headsailAngle(angleMain,s.jibBack)
         const tension=Math.max(load,Math.abs(s.jibBack))
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
         trim(foresail,front,s,tension,angle,guard,undefined,air)
+        jibYarn?.(air,angle,s.time,!!s.capsize)
         sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
       }
       if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76

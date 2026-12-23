@@ -32,7 +32,10 @@ try{
     const set=(load,angle,speed)=>pose(state,0,load,0,'nemo',false,false,wind(angle,speed))
     const {group,mainsail,foresail,tiller}=set(0,23,5.2)
     const positions=mesh=>Array.from(mesh.geometry.attributes.position.array)
-    const slack=new Map([mainsail,foresail].filter(Boolean).map(m=>[m,positions(m)]))
+    const slack=new Map()
+    for(const panel of [mainsail,foresail])panel?.traverse(mesh=>{
+      if(mesh.isMesh)slack.set(mesh,positions(mesh))
+    })
     set(.76,82,8.4)
     group.updateMatrixWorld(true)
     const parts=[],images={},sources=new Map()
@@ -62,10 +65,10 @@ try{
     group.traverseVisible(mesh=>{
       if(!mesh.isMesh||mesh.userData.fromBlender)return
       const g=mesh.geometry,m=mesh.material
-      if(!m.isMeshStandardMaterial)return // local fake shadows do not belong in the studio
-      const wood=!!m.roughnessMap&&!!m.normalMap
+      if(!m.isMeshStandardMaterial&&!m.isMeshStandardNodeMaterial)return // local fake shadows do not belong in the studio
       const sail=mesh===mainsail?'Mayor':mesh===foresail?'Foque':''
-      const rig=mesh.parent===mainsail.parent?'Botavara':mesh.parent===tiller?'Timón':''
+      const wood=!sail&&!!m.roughnessMap&&!!m.normalMap
+      const rig=mesh.parent===mainsail.parent||mesh.parent===mainsail?'Botavara':mesh.parent===tiller?'Timón':''
       const shell=!!mesh.userData.topsides
       const parent=mesh.parent
       const role=parent===group?'':parent?.name||
@@ -90,7 +93,7 @@ try{
         tri:g.index?Array.from(g.index.array):undefined,n:attr('normal'),uv:attr('uv'),
         rgb:attr('color'),glass:attr('acrylic'),grip:attr('deckGrip'),plank:attr('plank'),laminate:attr('laminate'),
         albedo:m.color.toArray(),metallic:m.metalness,rough:m.roughness,
-        through:sail?image(m.emissiveMap):undefined,
+        through:sail?image(m.emissiveMap):undefined,normal:sail?image(m.normalMap):undefined,
         map:wood?undefined:image(m.map),bump:wood?undefined:image(m.bumpMap),repeat:m.map?.repeat.toArray()})
     })
     // Compact intermediate, recording sub-millimetre detail at model scale.

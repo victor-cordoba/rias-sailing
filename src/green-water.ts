@@ -3,7 +3,7 @@ import {foamMaterial} from './sea-surface.ts'
 import {Fn,If,float,positionWorld,smoothstep,texture,uniform,vec2} from 'three/tsl'
 import {catFrame,patin} from './cat-lines.ts'
 import {station} from './hull.ts'
-import {flank,hullLight} from './hull-reflection.ts'
+import {flank,hullLight,writeHullOptics} from './hull-reflection.ts'
 import {cruiserFrame,dinghyFrame} from './sections.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import type {State} from './sim.ts'
@@ -46,8 +46,8 @@ export function writeDeckMask(bytes:Uint8Array,id:BoatId){
 // whole column down to the seabed would leave daylight under a lifted bow.
 // Both the ocean and the world-fixed foam use the same inverse rigid pose.
 function sealDeck(){
-  const count=128,bytes=new Uint8Array(count*4)
-  const plan=new T.DataTexture(bytes,count,1)
+  const count=128,bytes=new Uint8Array(count*8)
+  const plan=new T.DataTexture(bytes,count,2)
   plan.magFilter=plan.minFilter=T.LinearFilter
   const centre=uniform(new T.Vector3()),x=uniform(new T.Vector3())
   const y=uniform(new T.Vector3()),z=uniform(new T.Vector3())
@@ -56,7 +56,9 @@ function sealDeck(){
   function profile(id:BoatId){
     spacing.value=id==='cat16'?patin:0
     footwell.value=id==='ilca'?1:0
-    writeDeckMask(bytes,id)
+    writeDeckMask(bytes.subarray(0,4*count),id)
+    writeHullOptics(bytes.subarray(4*count),id)
+    hull.dimensions(id)
     plan.needsUpdate=true
     scale.value=(count-1)/(count*fleet[id].length)
   }
@@ -65,7 +67,7 @@ function sealDeck(){
       const keep=float(1).toVar(),q=positionWorld.sub(centre)
       If(q.dot(q).lessThan(36),()=>{
         const u=q.dot(z),beam=q.dot(x).abs().sub(spacing).abs(),height=q.dot(y)
-        const frame=texture(plan,vec2(u.mul(scale).add(.5),.5)).level(float(0))
+        const frame=texture(plan,vec2(u.mul(scale).add(.5),.25)).level(float(0))
         const deck=beam.sub(frame.r.mul(2)).max(frame.g.mul(2).sub(height))
         const well=beam.sub(frame.b.mul(footwell)).max(float(.025).sub(height))
         const outside=deck.min(well).max(u.abs().sub(half))
@@ -149,7 +151,7 @@ export function makeGreenWater(boat:T.Group){
     boat.updateMatrix()
     const length=fleet[s.boat].length
     mask.pose(boat,enabled?length:0)
-    mask.speed.value=enabled&&s.boat==='j80'?smooth(s.speed,0,4.2):-1
+    mask.speed.value=enabled?smooth(s.speed,0,4.2):-1
     wash.visible=false
     if(!enabled||s.boat==='cat16')return
     const m=boat.matrix.elements,vertical=Math.max(.42,m[5])

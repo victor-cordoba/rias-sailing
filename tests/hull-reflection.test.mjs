@@ -6,6 +6,10 @@ import {contactStrip,waterline} from '../src/sections.ts'
 import {rippleTexture} from '../src/ocean.ts'
 import {rippleOffset,trains} from '../src/sea-surface.ts'
 
+import {writeHullOptics} from '../src/hull-reflection.ts'
+import {catFrame,catSkin} from '../src/cat-lines.ts'
+import {fleet} from '../src/fleet.ts'
+
 test('J/80 · la línea de contacto óptica coincide con la de la espuma en la banda alta',()=>{
   const mask=new Uint8Array(128*4)
   writeDeckMask(mask,'j80')
@@ -68,4 +72,34 @@ test('Las rachas cortas se repiten sin costura ni deriva al recentrar la malla',
   }
   ripples.dispose()
   detail.dispose()
+})
+
+test('La segunda fila reproduce las secciones sumergidas de los cuatro barcos tras cambiar de modelo',()=>{
+  const row=new Uint8Array(128*4)
+  for(const id of ['j80','oceanis','ilca','cat16','j80']){
+    writeHullOptics(row,id)
+    for(const p of contactStrip(id,58)){
+      const t=127*(p.z/fleet[id].length+.5),k=4*Math.floor(t),f=t%1
+      const at=i=>(row[k+i]*(1-f)+row[k+i+4]*f)/255
+      const width=2*at(0),chine=.5*at(1),rise=.75*at(3)
+      assert.ok(Math.abs(chine-rise-p.bottom)<.005)
+      if(id==='cat16'){
+        const frame=catFrame(p.z)
+        for(const side of [-1,1])for(const fraction of [.18,.45,.84]){
+          const y=chine-rise*fraction
+          const x=width*(.37+side*(side<0?1.37:.63)*(1-fraction*fraction)**(1/(side<0?1.48:2.32)))
+          assert.ok(Math.abs(width-frame.w)<.004)
+          assert.ok(Math.abs(catSkin(frame,x/width)-y)<.005)
+        }
+      }else{
+        assert.ok(Math.abs(width-p.width)<.0042)
+        assert.ok(Math.abs(chine-p.chine)<.0011)
+        for(const depth of [.15,.5,.87]){
+          const y=chine-rise*depth
+          const x=waterline(p,y)
+          assert.ok(Math.abs(x-width*Math.sqrt(1-depth*depth))<.014)
+        }
+      }
+    }
+  }
 })

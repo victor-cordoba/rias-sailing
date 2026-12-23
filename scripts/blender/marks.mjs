@@ -76,7 +76,36 @@ try{
     renderer.render(scene,cam)
     const jib=renderer.domElement.toDataURL('image/png').split(',')[1]
     if(renderer.backend.device)await renderer.backend.device.queue.onSubmittedWorkDone()
-    return {frames,jib,ready:Object.values(lettering).every(({font})=>
+    // Keep the beam, camera and sun still when the wind changes. These
+    // inspection shots show the tab, the yarn and the lower corner together.
+    const studies=[]
+    renderer.setSize(1152,720)
+    for(const id of ['j80','ilca','oceanis','cat16']){
+      const s={...start(id),time:1.8,boom:-23,speed:0,heading:0}
+      const wind={...defaults(),from:48,sheet:23}
+      const {group,foresail,mainsail}=pose(s,0,.5,0,'nemo',false,false,wind)
+      const panel=foresail??mainsail
+      group.traverse(m=>{if(m.isMesh)m.visible=m===panel||m.parent===panel})
+      group.updateMatrixWorld(true)
+      const p=panel.geometry.attributes.position
+      const anchor=panel.localToWorld(new T.Vector3().fromBufferAttribute(p,30*25+8))
+      const q=panel.getWorldQuaternion(new T.Quaternion())
+      const d=id==='ilca'?.98:id==='oceanis'?1.86:id==='cat16'?.96:1.37
+      const lens=new T.OrthographicCamera(-d,d,d/1.6,-d/1.6,.01,30)
+      lens.position.copy(anchor).add(new T.Vector3(-4,-.1,2.25).applyQuaternion(q))
+      lens.lookAt(anchor)
+      sun.position.set(.76,.43,.56).applyQuaternion(q).normalize()
+      for(const from of id==='j80'?[48,77,17,0]:[48]){
+        wind.from=from
+        wind.wind=from?14:0
+        pose(s,0,.5,0,'nemo',false,false,wind)
+        renderer.render(scene,lens)
+        const data=renderer.domElement.toDataURL('image/png').split(',')[1]
+        if(renderer.backend.device)await renderer.backend.device.queue.onSubmittedWorkDone()
+        studies.push({id,from,data})
+      }
+    }
+    return {frames,jib,studies,ready:Object.values(lettering).every(({font})=>
       [...document.fonts].some(face=>face.family.replaceAll('"','')===font&&face.status==='loaded')),gpu:!!renderer.backend.device}
   },gpu)
   assert.equal(result.gpu,gpu)
@@ -89,6 +118,10 @@ try{
   assert.equal(result.frames.length,6)
   assert.ok(result.jib.length>30000)
   await writeFile(join(out,'foque.png'),Buffer.from(result.jib,'base64'))
+  for(const {id,from,data} of result.studies){
+    assert.ok(data.length>30000)
+    await writeFile(join(out,id+'-vela-'+from+'.png'),Buffer.from(data,'base64'))
+  }
   assert.deepEqual(errors,[])
 }finally{
   await browser?.close()

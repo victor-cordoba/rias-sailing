@@ -17,6 +17,9 @@ for file in sys.argv[1:]:
     path = Path(file).resolve()
     with ZipFile(path) as z, path.open('rb') as f:
         assert z.testzip() is None
+        for panel in ['Mayor']+(['Foque'] if 'Foque.png' in z.namelist() else []):
+            for suffix in ['','-normal','-rough']:
+                assert panel+suffix+'.png' in z.namelist()
         assert z.infolist()[0].filename.endswith('.usdc')
         for entry in z.infolist():
             assert entry.compress_type==ZIP_STORED

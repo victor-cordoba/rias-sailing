@@ -207,11 +207,16 @@ def finish(part):
             tint = mix.outputs[0]
         else:
             tint = tex.outputs[0]
-        relief = tex if part['map']==part['bump'] else image(g, work / part['bump'], -950, -110, True)
-        bump = node(g, 'ShaderNodeBump', -480, -175)
-        bump.inputs['Distance'].default_value = .0021 if main else .00067
-        bump.inputs['Strength'].default_value = .64
-        g.links.new(relief.outputs[0], bump.inputs['Height'])
+        if main:
+            relief = image(g, work / part['normal'], -950, -110, True)
+            bump = node(g, 'ShaderNodeNormalMap', -480, -175)
+            g.links.new(relief.outputs[0], bump.inputs['Color'])
+        else:
+            relief = tex if part['map']==part['bump'] else image(g, work / part['bump'], -950, -110, True)
+            bump = node(g, 'ShaderNodeBump', -480, -175)
+            bump.inputs['Distance'].default_value = .00067
+            bump.inputs['Strength'].default_value = .64
+            g.links.new(relief.outputs[0], bump.inputs['Height'])
         g.links.new(bump.outputs[0], p.inputs['Normal'])
         if main:
             woven = image(g, assets / 'weave.webp', -920, -510, True)
@@ -298,7 +303,7 @@ def build(part):
     label = part['name']
     body = label.startswith('Casco')
     sail = bool(part['sail'])
-    dest = sails if sail else hulls if body or label in ('Quilla', 'Timón', 'Pala abatible', 'Orza', 'Pala') else (
+    dest = sails if part.get('slack') else hulls if body or label in ('Quilla', 'Timón', 'Pala abatible', 'Orza', 'Pala') else (
         deck if part['wood'] or part.get('grip') or label in ('Herrajes','Cubierta','Rueda','Cat 16 · Trampolín') else lines)
     me = bpy.data.meshes.new(label)
     points = coords(part['p'])
@@ -367,11 +372,21 @@ def build(part):
             obj.material_slots[0].material = tints[tint]
         m = Matrix([matrix[j:j+4] for j in range(0,16,4)]).transposed()
         obj.matrix_world = C @ m @ C.inverted()
-        if sail:
+        if part.get('slack'):
             obj.shape_key_add(name='Portando')
             key = obj.shape_key_add(name='Desventada', from_mix=False)
             key.data.foreach_set('co', [v for q in coords(part['slack']) for v in q])
             key.value = 0
+            if not sail:
+                panel = bpy.data.objects['Foque' if label.endswith('foque') else 'Mayor']
+                link = key.driver_add('value').driver
+                link.type = 'AVERAGE'
+                control = link.variables.new()
+                control.type = 'SINGLE_PROP'
+                target = control.targets[0]
+                target.id_type = 'KEY'
+                target.id = panel.data.shape_keys
+                target.data_path = 'key_blocks["Desventada"].value'
     return obj
 
 
@@ -475,7 +490,7 @@ guide = bpy.data.texts.new('LEEME · '+title)
 guide.write(f"""O CAPITÁN DO CARALLO   /   {title}   ·   Vigo
 Unidades en metros. Proa +Y. Escena de estudio y medidas aproximadas del juego.
 01 · Ajusta el tinte del casco en el nodo Personalizar color.
-05 · Desliza la clave Desventada de 0 a 1 para descargar el paño.
+05 · Mueve Desventada de 0 a 1 en Mayor o Foque. Los catavientos siguen su paño.
 07 · Para el plano entero usa la cámara {title} entero en vertical.
 Los cabos y el viento de esta instantánea son estáticos.
 Trama CC0 de Rough Linen por colormass y Rico Cilliers, Poly Haven.

@@ -1,3 +1,4 @@
+import type {BoatId} from './fleet.ts'
 import type {Grid} from './cloth-shape.ts'
 
 type Air={angle:number,speed:number}
@@ -12,7 +13,7 @@ function ease(x:number){
 // the luff by the spanwise yarn tension. The leech is a third, tensioned
 // line between head and clew. SI units, with game estimates for the cloth,
 // sheet tension and pressure coefficients. No feedback into the hull polar.
-export function j80Membrane(columns:number,rows:number){
+export function sailMembrane(columns:number,rows:number){
   const row=()=>new Float64Array(rows)
   const width=row(),span=row(),spring=row(),force=row(),upper=row()
   const leech=row(),depth=row(),draft=row()
@@ -40,8 +41,13 @@ export function j80Membrane(columns:number,rows:number){
 
   // The work arrays above hold no history. A seek, camera change or pause
   // with the same simulation state must give exactly the same vertices.
-  return function shapeJ80(grid:Grid,cut:readonly number[],angle:number,load:number,time:number,air:Air){
-    const [,,height,foot,rake=0,rise=0]=cut,jib=rake!==0
+  return function shapeMembrane(grid:Grid,cut:readonly number[],angle:number,load:number,time:number,air:Air,
+    id:BoatId='j80'){
+    const [,,height,foot,rake=0,rise=0,roach]=cut
+    // The cat's fully battened main rotates about a raked mast too.
+    // Only a headsail has a raised (or dropped) clew and a loose foot.
+    const jib=rise!==0,batten=id==='cat16'&&!jib
+    const stiffness=batten?1.46:id==='ilca'?.78:id==='oceanis'?1.24:1
     const luff=Math.hypot(height,rake),y=height/luff,z=rake/luff
     const ds2=(end/luff)**2
     const tension=Math.min(1,Math.max(0,load))
@@ -56,10 +62,10 @@ export function j80Membrane(columns:number,rows:number){
       return pressure*Math.tanh(3.7*incidence)*(.22+.78*ease(Math.abs(incidence)/.43))
     }
     const lead=jib?.81:.62,base=push(normal)
-    const line=110+1030*tension+12*q
+    const line=stiffness*(110+1030*tension)+12*q
     for(let j=0;j<=end;j++){
       const v=1-j/end
-      width[j]=foot*(1-v)*(1+(jib?-.055:.215)*v)
+      width[j]=foot*(1-v)*(1+(roach??(jib?-.055:.215))*v)
       const breadth=width[j]*y-rise*(1-v)*z
       span[j]=line
       spring[j]=0
@@ -78,7 +84,7 @@ export function j80Membrane(columns:number,rows:number){
       // Arc excess of a shallow parabolic section is 8/3 (depth/chord)^2.
       // Estimate the nonlinear tension of each strip before coupling it
       // to its neighbours. Five Newton iterations from the same seed.
-      const preload=9+c*(2.3+21*tension+.21*tension*Math.abs(p))
+      const preload=stiffness*(9+c*(2.3+21*tension))+.21*c*tension*Math.abs(p)
       let d=.14
       for(let i=0;i<5;i++){
         const a=1800*d*d,b=320000*d**4
@@ -100,7 +106,7 @@ export function j80Membrane(columns:number,rows:number){
       const v=1-j/end,c=width[j],lift=rise*(1-v),reach=y*c-z*lift
       const ca=Math.cos(leech[j]),sa=Math.sin(leech[j])
       const phase=(jib?15.7:12.3)*time-11*v
-      const ripple=.047*free*c*(jib?1:ease(v/.2))
+      const ripple=(batten?.017:.047)*free*c*(jib?1:ease(v/.2))
       const sine=ripple*Math.sin(phase),cosine=ripple*Math.cos(phase)
       const step2=(c*c+lift*lift)/(last*last)
       for(let i=1;i<=last;i++){
