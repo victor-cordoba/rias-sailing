@@ -107,7 +107,7 @@ def panel(base,name,ok,puff,rim=.012,hem=.004,smooth=22):
     """Another layer grown over a simulated garment, with a rolled edge."""
     b=bmesh.new();b.from_mesh(base.data);L=b.verts.layers.float_vector['rest']
     bmesh.ops.delete(b,geom=[f for f in b.faces if not all(ok(v[L]) for v in f.verts)],context='FACES');bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context='VERTS')
-    me=bpy.data.meshes.new(name);b.to_mesh(me);E=np.array([[v.index for v in e.verts] for e in b.edges if e.is_boundary]);b.free();ob=bpy.data.objects.new(name,me);bpy.context.scene.collection.objects.link(ob)
+    b.verts.index_update();me=bpy.data.meshes.new(name);b.to_mesh(me);E=np.array([[v.index for v in e.verts] for e in b.edges if e.is_boundary]);b.free();ob=bpy.data.objects.new(name,me);bpy.context.scene.collection.objects.link(ob)
     q=co(ob);bd=boundary(ob);R=attr(ob,'rest').astype(float)
     for A in(q,R):
         for _ in range(smooth):
@@ -122,7 +122,9 @@ def panel(base,name,ok,puff,rim=.012,hem=.004,smooth=22):
             h=tree.find_nearest(Vector(q[i]));a,n=np.array(h[0]),np.array(h[1]);g=(q[i]-a)@n
             if g<want[i]*.9:q[i]=q[i]+n*(want[i]*.9-g)
         q=relax(ob,q,1,None,.4)
-    setco(ob,q);return ob
+    for _ in range(10): # the push outwards leaves the hem saw-toothed
+        t=np.zeros_like(q);k=np.zeros(len(q));np.add.at(t,E[:,0],q[E[:,1]]);np.add.at(t,E[:,1],q[E[:,0]]);np.add.at(k,E.ravel(),1);m=k>0;q[m]=.5*q[m]+.5*t[m]/k[m,None]
+    q=relax(ob,q,3,bd,.5);setco(ob,q);return ob
 def skirts(p,tr,z1):
     """Coat tails: a flared surface around the resting hips, carried by the thighs."""
     r=p.rest[:13380];tree=__import__('scipy.spatial',fromlist=['x']).cKDTree(r);hip=p.h('upperleg01.L')[2];out=[]
