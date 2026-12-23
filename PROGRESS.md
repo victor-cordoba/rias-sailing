@@ -373,6 +373,12 @@ Une `codex/j80-blender-pbr` hasta `9734f6b`. Quedan fuera, a petición de León,
 
 La 0.16.0 se integró en la [PR #32](https://github.com/victor-cordoba/rias-sailing/pull/32) y Hostinger la publicó el 23 de diciembre a las 09:05 UTC con la huella `8b69c9340516`, la misma que en local.
 
+### 23 de diciembre de 2026 · 0.20.0 · La ría de verdad
+
+Une la costa con datos de la Xunta, la segunda vuelta del mar y los bloques del plan que recoge el [historial de cambios](CHANGELOG.md). León pidió quitar los bocadillos de la partida de Fariña, de la ría y del selector porque estorban al jugar: se retiran con una reversión de `18c5231`. La historia inicial de Fariña los conserva.
+
+534 pruebas de Node, tipos y compilación. Las nueve suites de navegador pasaron con WebGL antes de retirar los bocadillos; las que ese cambio toca (flota, rescate, tripulantes, carta, mandos y tableta) se repiten sobre la versión final. Con WebGPU por software: cuatro barcos, regata, vuelco, Fariña, selector y las salidas de Baiona, Cangas, Cíes y el Atlántico. Entre 0,6 y 1,1 millones de triángulos por fotograma en la costa. Sin medir en un iPhone o iPad reales. Versión anterior recuperable: `c92c65b`, huella `66b7e9d40f6d`.
+
 ### 23 de diciembre de 2026 · 0.19.0 · Infiesta a bordo y la historia de Fariña
 
 487 pruebas de Node, tipos y compilación. En Chromium con WebGL pasaron las nueve suites: flota, rescate, tripulantes, travesía, carta, puertos, mandos, tableta e islas. Las siete restantes se pasaron antes de unir los últimos cambios de personas y metales; flota y tripulantes se repitieron después, y el último retoque de texturas solo volvió a pasar por tripulantes. Con WebGPU por software se recorrieron los cuatro barcos, la regata, el vuelco, Fariña y el selector abierto dos veces, sin errores de validación. Sin medir la fluidez en un iPhone o iPad reales: para eso está el enlace `?medir`.

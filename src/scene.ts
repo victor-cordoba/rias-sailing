@@ -55,8 +55,6 @@ import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
-import {mouthOf} from './mouth.ts'
-import {leap} from './arroaces.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 
 export async function makeScene(){
@@ -289,7 +287,6 @@ export async function makeScene(){
     const captain=sailor.update(s,helm,tiller,outside&&!cat,crew,hiker)
     const seatHead=catEye??hiker?.frames[1]
     const face=catEye??captain
-    head=outside?face?.p:undefined
     trimmer(s,!!regatta&&outside&&!portrait)
     active=s.boat
     pivot=tiller.position.z
@@ -526,18 +523,7 @@ export async function makeScene(){
     calls=renderer.info.render.drawCalls
     return viewBearing(camera.matrixWorld.elements)
   }
-  // Whoever talks on the ría, on the picture that has just been drawn.
-  let head:readonly number[]|undefined
-  const spot=new T.Vector3()
-  function mouth(s:State,visit?:Visit){
-    if(visit){
-      const v=leap(s,visit,0)
-      spot.set(v.x,boat.position.y+Math.max(.1,v.depth+.3),v.z)
-    }else if(head)spot.set(head[0],head[1]+.08,head[2]).applyMatrix4(boat.matrixWorld)
-    else return
-    return mouthOf(spot,camera,.17,canvas.clientWidth,canvas.clientHeight)
-  }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,mouth,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,scene,draw,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

@@ -3,7 +3,6 @@ import type {Mouth,Tone} from './speech.ts'
 import {helm,stand,standPose,type PilotId} from './express-crew.ts'
 import {deckhand,parcel} from './express-watch.ts'
 import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
-import {mouthOf} from './mouth.ts'
 import {aside,rescueSequence} from './express-rescue.ts'
 import {cargoMotion} from './express-haul.ts'
 import * as T from 'three/webgpu'
@@ -343,11 +342,12 @@ export function expressView(renderer:T.WebGPURenderer){
   // Head of whoever is talking, on the picture that has just been drawn.
   function mouth(tone:Tone,jet:boolean):Mouth{
     const mate=tone==='nico'?mates[0]:tone==='wilmer'?mates[1]:undefined
-    if(tone==='gaspar')rescue.head(aim)
-    else if(tone==='patrulla')aim.copy(boats.find(b=>b.p.visible)?.p.position??aim.set(0,0,cam.position.z+9)).setY(4.2)
-    else if(mate)aim.set(0,1.63,0).applyMatrix4(mate.matrixWorld)
+    if(mate)aim.set(0,1.63,0).applyMatrix4(mate.matrixWorld)
     else aim.set(0,jet?1.56:2.66,jet?.06:.12).applyMatrix4(ship.matrixWorld)
-    return mouthOf(aim,cam)
+    const far=aim.distanceTo(cam.position)
+    aim.project(cam)
+    return {x:(aim.x+1)*.5*innerWidth,y:(1-aim.y)*.5*innerHeight,
+      r:.17/far/Math.tan(cam.fov*Math.PI/360)*.5*innerHeight,seen:aim.z<1&&Math.abs(aim.x)<1&&Math.abs(aim.y)<1}
   }
   // Build every pipeline before the start, including those of the scenes
   // that only appear later. A phone would otherwise stall in mid-race.
