@@ -13,6 +13,10 @@ En Blender 4.3 abre una copia del estudio y lee el bloque de texto *LEEME*. Enco
 
 Los barcos son interpretaciones propias para el simulador. El [J/80](../j80/) puede devolver el nombre y la geometría de sus brazolas al juego. Para los otros barcos los cambios hechos en Blender se conservan en el archivo local. En el cliente se editan las inscripciones en [hull-names.ts](../../src/hull-names.ts).
 
+## Revisar las velas
+
+El [estudio de los cuatro aparejos](../../docs/pruebas/flota-velas/) compara la forma de los paños en el simulador. En Blender, selecciona *Mayor* o *Foque* y abre **Datos de malla → Claves de forma**. Mueve *Desventada* para ver cómo el controlador del objeto *Catavientos de mayor* o *Catavientos de foque* sigue la transición. Los mapas de normales usan la cuerda del paño en cada fila. La textura de rugosidad de los USDZ lleva las repeticiones del tejido incorporadas.
+
 ## Generar otro estudio
 
 Usa las [dependencias y la luz de estudio](../j80/#regenerar-el-estudio-desde-los-constructores-del-juego). El ejemplo emplea el ILCA. Cambia `id` a `cat16`, `oceanis` o `j80` para las otras escenas.
@@ -63,3 +67,13 @@ Para comparar ambas rutas de dibujo, ejecuta desde la raíz las dos pasadas con 
 WEBGPU=1 node scripts/blender/cockpits.mjs art/j80/build/studio_small_09_1k.hdr art/j80/build/webgpu
 WEBGPU=0 node scripts/blender/cockpits.mjs art/j80/build/studio_small_09_1k.hdr art/j80/build/webgl
 ```
+
+## Ver los cuatro barcos a la misma escala
+
+Desde la raíz del repositorio, con los cuatro estudios de la tabla en su sitio, ejecuta el comando siguiente. Usa una ruta de salida distinta para conservar modificaciones manuales.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python scripts/blender/lineup.py -- art/j80/build/Flota.blend
+```
+
+Cada modelo conserva su escala en metros. La escena coloca la quilla, la orza o los timones sobre el suelo y usa una cámara ortográfica. El objeto vacío con el nombre del barco permite desplazarlo entero. La altura es la de la geometría del juego con los apéndices desplegados. Para guardar también una imagen, añade `art/j80/build/Flota.png 6` al comando. El último número indica las muestras por píxel de Cycles.

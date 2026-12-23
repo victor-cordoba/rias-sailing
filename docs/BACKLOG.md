@@ -194,3 +194,7 @@ Depende de A00.17. Acercarse desde el mar y reconocer las barcas. La marea máxi
 ### A00.19 · Timonel de ILCA · P0 y P3 · En pruebas en rama
 
 Depende de la animación a paso fijo y del aparejo del ILCA. Comprobar que la mano de proa sujeta la escota y la de popa el prolongador, que el regatista se agacha al cruzar y que se mantiene la proa a la vista. [Pruebas](../tests/ilca-pose.test.mjs) y [revisión por software](revisiones/ilca-hiking/). Pendientes el control en Safari con vela completa y el efecto físico del peso sobre la escora.
+
+### Velas y reflejos de los cuatro barcos · En pruebas en rama
+
+[Revisión de la flota](pruebas/flota-velas/) y [pruebas de trimado](../tests/sail-trim.test.mjs). La señal de los catavientos procede del ajuste de la vela y del viento aparente. En una siguiente pasada, contrastar la lectura arriba y abajo del paño al variar la torsión. Medir antes el coste en Safari y comprobar en Vista rápida el relieve de cada vela. Revisar el reflejo entre los dos patines durante el vuelo y al caer sobre una cresta.
