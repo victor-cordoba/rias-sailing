@@ -15,7 +15,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 7 | Escuela: virada completa desde cubierta, con escotas y winches | Hecho en el J/80 (`src/deck-work.ts`) |
 | 8 | Repetición y barco fantasma del mejor intento (C12) | Hecho: repetición en todo el juego, fantasma en la regata (`src/logbook.ts`, `src/replay.ts`, `src/ghost.ts`) |
 | 9 | Rivales que respetan preferencias y salida (V11, B14.0) | Hecho: amura, alcance y barlovento, con falta de 5 s |
-| 10 | Vuelco y adrizado del catamarán | Pendiente |
+| 10 | Vuelco y adrizado del catamarán | Hecho (`src/capsize.ts`, `src/rescue-view.ts`) |
 | 11 | Izar, arriar y tomar rizos (B10.2) | Pendiente |
 | 12 | Motor auxiliar, amarres y atraque (B07, B10.3) | Pendiente |
 | 13 | Persona al agua y averías reparables (C13.1) | Pendiente |

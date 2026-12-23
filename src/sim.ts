@@ -1,4 +1,4 @@
-import {advanceRescue,overpowered,tumble,type Capsize} from './capsize.ts'
+import {advanceRescue,catRisk,overpowered,tumble,type Capsize} from './capsize.ts'
 import {rudderLift,underKeel} from './samil-bank.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {j80Boom} from './j80-shrouds.ts'
@@ -178,9 +178,12 @@ export function step(s:State,c:Input,dt:number,level=0){
   const helm=broach*Math.sign(aw.angle)*.95+sag*Math.sign(aw.angle)*.17*Math.max(0,Math.min(1,s.speed/1.6))
   s.yaw=ease(s.yaw,rudder+helm+cant*model.turn*.53+assisted,dt,model.yawTime)
   s.heading=wrap(s.heading+s.yaw*dt)
-  const risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
+  let risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
   const lean=Math.abs(risk)*49>Math.abs(equilibrium)?risk*49:equilibrium
-  if(s.boat==='cat16')rollCat(s,lateral,aw.speed,dt)
+  if(s.boat==='cat16'){
+    rollCat(s,lateral,aw.speed,dt)
+    risk=catRisk(s,c,aw.angle,dt)
+  }
   else s.heel=ease(s.heel,lean,dt,model.rollTime)
   if(Math.abs(risk)>=1){
     tumble(s)

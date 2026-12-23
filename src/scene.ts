@@ -1,7 +1,7 @@
 import {underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
-import {swimPose} from './rescue-view.ts'
+import {rightingLine,swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
 import {bowVisitors} from './pod'
 import {prepareFinishes} from './j80-finish.ts'
@@ -51,7 +51,7 @@ import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
-import {buildSkipper,type SkipperId} from './skipper.ts'
+import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 
 export async function makeScene(){
   T.DefaultLoadingManager.setURLModifier(url=>stamped(url))
@@ -240,7 +240,8 @@ export async function makeScene(){
     drag=undefined
   }
   const boat=new T.Group();scene.add(boat)
-  let person:ReturnType<typeof swimmer>|undefined
+  let person:ReturnType<typeof swimmer>|undefined,second:ReturnType<typeof swimmer>|undefined
+  let righting:ReturnType<typeof rightingLine>|undefined
   const green=makeGreenWater(boat)
   green.seal(balanced)
   const market=marketLight(balanced,optics,false,green.reflection)
@@ -274,7 +275,7 @@ export async function makeScene(){
     const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect,wind)
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect&&!(cat&&s.capsize),wind)
     const captain=sailor.update(s,helm,tiller,outside&&!cat,crew,hiker)
     const seatHead=catEye??hiker?.frames[1]
     const face=catEye??captain
@@ -308,7 +309,13 @@ export async function makeScene(){
     wake(s,cx,cz,surfaceY,level,boat)
     green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
     if(s.capsize&&!person)person=swimmer(scene)
-    person?.(swimPose(s,boat,(x,z)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)),crew)
+    const swell=(x:number,z:number)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)
+    const first=swimPose(s,boat,swell),partner=swimPose(s,boat,swell,true)
+    person?.(first,crew)
+    if(partner&&!second)second=swimmer(scene)
+    second?.(partner,mate(crew))
+    if(partner)righting??=rightingLine(scene)
+    righting?.(s,boat,[first,partner])
     if(visit&&!visitors)visitors=bowVisitors(scene)
     visitors?.(s,visit,cx,cz,surfaceY)
     if(beach.mesh.visible)beach.update(level)
@@ -350,11 +357,11 @@ export async function makeScene(){
     camera.up.set(0,1,0)
     if(s.capsize){
       const side=s.capsize.side,angle=h+side*1.98+orbit
-      const distance=Math.max(5.7,6.15/camera.aspect)
+      const distance=cat?Math.max(8.1,6.8/camera.aspect):Math.max(5.7,6.15/camera.aspect)
       const elevation=T.MathUtils.clamp(.45+pitch,.16,1.25)
       const radius=distance*Math.cos(elevation)
       camera.position.set(s.x-radius*Math.sin(angle),level+distance*Math.sin(elevation),s.z+radius*Math.cos(angle))
-      camera.lookAt(s.x,level-.28,s.z)
+      camera.lookAt(s.x,level+(cat?.75:-.28),s.z)
     }else if(inspect){
       if(cat){
         camera.position.set(0,1.57,3.52)

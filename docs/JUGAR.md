@@ -42,6 +42,10 @@ Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 
+### Vuelco del Cat 16
+
+Con mucho viento, un patín en el aire y la mayor demasiado cazada, el catamarán acaba volcando. Antes avisa: toca **Amollar** o cae a sotavento. Con la mayor en Auto no vuelca. Para adrizarlo, nadad hasta el patín hundido, poneos de pie en él, colgaos los dos del cabo de adrizar y subid por la proa. Con el Cat 16 elegido, **Practicar vuelco** lo ensaya con 25 nudos.
+
 ### Mueve el peso en el ILCA
 
 Con el ILCA, toca **Peso** junto a la caña. **Automático** cuelga al patrón cuando el viento lo pide. **Dentro** deja escorar el barco: orza, frena y vuelca antes. **Colgado** con poco viento lo escora a barlovento y hace que arribe, así que sirve para gobernar con el cuerpo. **Sentado** queda en medio. Las fuerzas son aproximadas.

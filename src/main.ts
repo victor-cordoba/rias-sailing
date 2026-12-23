@@ -469,6 +469,7 @@ async function launch(){
       (model.wheel?'Doble rueda':s.boat==='ilca'?'Solo mayor':s.boat==='cat16'?'Dos patines · Dos timones':'Caña')+
       (!cruise||guide?' · Cambiar inicia navegación libre':'')
     document.body.classList.toggle('wheeled',model.wheel)
+    get('drill').lastElementChild!.textContent=s.boat==='cat16'?'Cat 16':'ILCA'
     get('rig-view').textContent=rigView?'Volver al exterior':fittingTitle()
     get('helm-name').textContent=helmTitle()
     get('tiller').setAttribute('aria-label',helmTitle())
@@ -637,7 +638,7 @@ async function launch(){
     document.body.classList.toggle('overboard',!!r)
     get('rescue').hidden=!r
     if(!r)return
-    const [title,hint,action]=rescueCue(r)
+    const [title,hint,action]=rescueCue(r,s.boat)
     if(get('rescue-title').textContent!==title){
       get('rescue-title').textContent=title
       get('rescue-tip').textContent=hint
@@ -970,12 +971,13 @@ async function launch(){
   get('tack').onclick=practiceTack
   get('deck').onclick=()=>reset('deck')
   function capsizeDrill(){
-    preferred='ilca'
+    const cat=s.boat==='cat16'
+    preferred=cat?'cat16':'ilca'
     place.selectedIndex=0
     reset('ria')
     get('assist').value='manual'
-    get('wind').value='19'
-    get('sheet').value='5'
+    get('wind').value=cat?'25':'19'
+    get('sheet').value=cat?'22':'5'
     changeAssist()
     orient()
   }
