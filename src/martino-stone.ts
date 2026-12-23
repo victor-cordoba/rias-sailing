@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {attribute,float,materialColor,mix,normalMap,normalWorldGeometry,positionWorld,smoothstep,texture,uv,vec3,vec4} from 'three/tsl'
 import {bounce,graniteColour,mottle,shoreLevel} from './martino-land.ts'
-import {along,region,type MartinoField} from './martino-field.ts'
+import {darkBoulder,along,region,type MartinoField} from './martino-field.ts'
 import {landImage} from './land-cover.ts'
 import {noise} from './noise.ts'
 import {house,ruins} from './martino-woods.ts'
@@ -16,9 +16,10 @@ function granite(){
   return m
 }
 
-// Eight scanned pieces from scripts/costa/playa/escaneos.py: two outcrops
-// seen from the front, four boulders and two of these again for rubble.
-export const outcrops=2,rubble=6
+// Ten scanned pieces from scripts/costa/playa/escaneos.py: two outcrops
+// seen from the front, four boulders, the outcrops again with few faces for
+// the open cliffs, and two small boulders for rubble.
+export const outcrops=2,distant=6,rubble=8
 export function readRocks(buffer:ArrayBuffer){
   const head=new Uint32Array(buffer,0,1)[0],sizes=new Uint32Array(buffer,4,2*head)
   const start=4+8*head,view=new DataView(buffer)
@@ -68,7 +69,30 @@ export function scannedStone(){
   return m
 }
 
-type Stone={x:number,y:number,z:number,r:number,yaw:number,tilt:number,roll:number,kind:number,tone:number}
+// Height at which the given share of an outcrop stays below the slope.
+const v=new T.Vector3(),turn=new T.Euler(0,0,0,'YXZ')
+export function seat(g:T.BufferGeometry,x:number,z:number,r:number,yaw:number,tilt:number,roll:number,ground:(x:number,z:number)=>number,share:number){
+  turn.set(tilt,yaw,roll)
+  const p=g.attributes.position,gaps:number[]=[]
+  for(let i=0;i<p.count;i+=9){
+    v.fromBufferAttribute(p as T.BufferAttribute,i).multiplyScalar(r).applyEuler(turn)
+    gaps.push(ground(x+v.x,z+v.z)-v.y)
+  }
+  gaps.sort((a,b)=>a-b)
+  return gaps[Math.floor(gaps.length*share)]
+}
+
+// One download and one material for every coast that uses the scans.
+let library:Promise<{pieces:T.BufferGeometry[],stone:T.Material}>|undefined
+export function scannedRocks(){
+  library??=fetch('./geodata/martino-rocas.bin').then(async r=>{
+    if(!r.ok)throw Error('HTTP '+r.status)
+    return {pieces:readRocks(await r.arrayBuffer()),stone:scannedStone()}
+  })
+  return library
+}
+
+export type Stone={x:number,y:number,z:number,r:number,yaw:number,tilt:number,roll:number,kind:number,tone:number}
 export const jetty={x:-14419,z:4800,angle:.36,length:11}
 export function martinoRocks(f:MartinoField,pieces:T.BufferGeometry[]){
   let seed=4711
@@ -82,20 +106,12 @@ export function martinoRocks(f:MartinoField,pieces:T.BufferGeometry[]){
   }
   // An outcrop faces the water and rides on the slope behind it: half of its
   // relief stays out, the rest and all of its border go underground.
-  const v=new T.Vector3(),turn=new T.Euler(0,0,0,'YXZ')
   function face(x:number,z:number,r:number,kind:number){
     const gx=f.offshore(x+4,z)-f.offshore(x-4,z),gz=f.offshore(x,z+4)-f.offshore(x,z-4)
     const yaw=Math.atan2(gx,gz)+(random()-.5)*.5
     const run=(ground(x,z)-ground(x+8*Math.sin(yaw),z+8*Math.cos(yaw)))/8
     const tilt=Math.max(-.5,Math.min(.2,Math.atan(run)-.95)),roll=(random()-.5)*.25
-    turn.set(tilt,yaw,roll)
-    const p=pieces[kind].attributes.position,gaps:number[]=[]
-    for(let i=0;i<p.count;i+=9){
-      v.fromBufferAttribute(p as T.BufferAttribute,i).multiplyScalar(r).applyEuler(turn)
-      gaps.push(ground(x+v.x,z+v.z)-v.y)
-    }
-    gaps.sort((a,b)=>a-b)
-    list.push({x,y:gaps[Math.floor(gaps.length*.52)],z,r,yaw,tilt,roll,kind,tone:.78+.3*random()})
+    list.push({x,y:seat(pieces[kind],x,z,r,yaw,tilt,roll,ground,.52),z,r,yaw,tilt,roll,kind,tone:.78+.3*random()})
   }
   const taken:[number,number,number][]=[]
   const clear=(x:number,z:number,r:number)=>taken.every(t=>Math.hypot(t[0]-x,t[1]-z)>(t[2]+r)*.5)
@@ -120,7 +136,7 @@ export function martinoRocks(f:MartinoField,pieces:T.BufferGeometry[]){
       put(x,z,.5+1.3*b*b,b>.6?outcrops+Math.floor(c*4):rubble+Math.floor(c*2),.35)
   }
   // The dark boulder of the photo, washed at its foot, and drowned rubble.
-  list.push({x:-14441,y:ground(-14441,4806)+.06,z:4806,r:1.0,yaw:.5,tilt:.06,roll:-.1,kind:5,tone:.56})
+  list.push({x:darkBoulder[0],y:ground(...darkBoulder)-.2,z:darkBoulder[1],r:1.0,yaw:.5,tilt:.06,roll:-.1,kind:5,tone:.56})
   for(let i=0;i<26;i++)put(-14436+40*random(),4814+13*(random()-.4),.25+.6*random()**2,i%3?rubble+i%2:4,.3)
   // Rubble that remains on top of the old landing.
   for(let i=0;i<16;i++){
@@ -145,7 +161,7 @@ export function rockField(pieces:T.BufferGeometry[],stones:Stone[],m:T.Material)
     mesh.computeBoundingSphere()
     mesh.name='San Martiño · rocas'
     // Beyond this distance the piece is smaller than a couple of pixels.
-    mesh.userData.reach=kind<outcrops?1900:kind<rubble?1100:600
+    mesh.userData.reach=kind<outcrops?1900:kind<distant?1100:600
     group.add(mesh)
   })
   return group

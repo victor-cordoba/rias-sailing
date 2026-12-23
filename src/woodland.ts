@@ -8,6 +8,7 @@ import {stands,type Woodlot} from './woodlots'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
 import {inRegion} from './martino-field.ts'
+import {rubble,scannedRocks} from './martino-stone.ts'
 
 type Detail=(x:number,z:number)=>{tile:string,step:number|undefined}
 export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
@@ -77,7 +78,9 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
         obj.position.set(x,y-h*(rock?.21:.42),z)
         if(rock)obj.rotation.set(.23*Math.sin(x),yaw,.32*Math.cos(z))
         else obj.rotation.set(0,0,0)
-        obj.scale.set(w,h*1.22,w*(rock?.68:1))
+        // Gorse grows as rounded clumps, never as flat shelves on the slope.
+        if(rock)obj.scale.set(w,h*1.22,w*.68)
+        else obj.scale.set(w*.74,h*2.1,w*.74)
         obj.updateMatrix()
         mesh.setMatrixAt(i,obj.matrix)
         mesh.setColorAt(i,color.setHex(tint).multiplyScalar(.94+.23*Math.sin(x-z)))
@@ -88,6 +91,11 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     // Heath and gorse reuse the broadleaf stand, squat and close together.
     add(species(geometry,scrub,()=>3),material,scrub,false)
     add(outcrop(),new T.MeshStandardMaterial({roughness:.96,map:stoneMap(),vertexColors:true}),rocks,true)
+    const boulders=group.children.at(-1) as T.InstancedMesh
+    void scannedRocks().then(({pieces,stone})=>{
+      boulders.geometry=pieces[rubble+1].clone().scale(.48,.6,.48)
+      boulders.material=stone
+    }).catch(()=>undefined)
     scene.add(group)
     return group
   }

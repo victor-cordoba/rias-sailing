@@ -144,19 +144,4 @@ function landscape(area:Area,height:Ground){
       put([0xc4d3c1,0xd7d4bd,0xc3ccac,0xaebeb2][j%4],x,y+.71*h,z,w,h*.91,w,'tree')
     }
   }
-  // Weathered granite at the western and northern edges. Keep the visible
-  // perimeter above the maximum manual tide to avoid uncharted obstacles.
-  for(let i=0;i<860;i++){
-    const {x,z}=atlas(731+24*rnd(),1731+39*rnd()),y=height(x,z)
-    if(y<=1.2||y>8.4||(x> -10108&&z>13055)||monterrealSand(x,z,y)>.08)continue
-    const w=5.4+12.4*rnd(),d=4.6+7.1*rnd()
-    const r=Math.max(w,d)*.6
-    let dry=true
-    for(let n=0;n<8;n++){
-      const turn=Math.PI*n/4
-      if(height(x+r*Math.cos(turn),z+r*Math.sin(turn))<=1.2){dry=false;break}
-    }
-    if(!dry)continue
-    area(x,z,rnd()*Math.PI).put([0x958a75,0x7b7567,0x827d72,0x69655e][i%4],0,y+.42,0,w,w*.53,d,'rock')
-  }
 }

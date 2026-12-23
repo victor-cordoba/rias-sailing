@@ -4,6 +4,8 @@ import {noise} from './noise.ts'
 // owner. Pure numbers: the scene, the sea and the tests share this field.
 // The seabed is a visual estimate for the colour of the water, never a sounding.
 type Height=(x:number,z:number)=>number
+// The lone dark boulder of the photos, at the edge of the swash.
+export const darkBoulder:[number,number]=[-14441,4806]
 export const region={x0:-14976,z0:4256,east:-13920,south:5440}
 export const bay={x0:-14776,z0:4400,size:640}
 const k=Math.SQRT1_2,cx=-14560,cz=4684,cell=4

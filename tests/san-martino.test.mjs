@@ -56,7 +56,7 @@ test('plantas, rocas y casa quedan en tierra y dentro del presupuesto',async()=>
   }
   const file=await readFile(new URL('../public/geodata/martino-rocas.bin',import.meta.url))
   const pieces=readRocks(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength))
-  assert.equal(pieces.length,8)
+  assert.equal(pieces.length,10)
   for(const g of pieces){
     const p=g.attributes.position
     for(const i of g.index.array)assert.ok(i<p.count)

@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {attribute,float,fract,floor,materialColor,mix,normalLocal,positionLocal,positionWorld,sin,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {Grid} from './height-field.ts'
-import {bay,inRegion,martinoField,region,type MartinoField} from './martino-field.ts'
+import {bay,darkBoulder,inRegion,martinoField,region,type MartinoField} from './martino-field.ts'
 import {landImage} from './land-cover.ts'
 import {bubbles} from './bubbles.ts'
 
@@ -150,7 +150,9 @@ export function martinoLand(p:Grid,photo:T.Texture){
   const bits=smoothstep(.10,.20,spot.mul(vec2(1,1.7)).length()).oneMinus().mul(smoothstep(.62,.66,dice(5.3).add(drift.mul(.5))))
   const line=smoothstep(.02,.24,high.add(wander).sub(1.38).abs()).oneMinus()
   const littered=mix(soaked,vec3(.11,.075,.045),bits.mul(line).mul(.75))
-  const strand=mix(littered,vec3(.86,.89,.88),lip.mul(lace.mul(.6).add(.5)).max(trail).clamp(0,1))
+  // The swash scours a damp, shaded ring around the lone boulder.
+  const ring=smoothstep(.55,1.75,q.xz.sub(vec2(...darkBoulder)).length().add(grit.sub(.4).mul(.3))).oneMinus()
+  const strand=mix(littered.mul(ring.mul(.72).oneMinus()),vec3(.86,.89,.88),lip.mul(lace.mul(.6).add(.5)).max(trail).clamp(0,1))
   colour=mix(colour,strand,smoothstep(.35,.65,c.x.add(grit.sub(.4).mul(.25))))
   // Outside the bay the island keeps the palette of its photograph.
   const old=heathColour()
