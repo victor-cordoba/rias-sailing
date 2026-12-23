@@ -34,6 +34,8 @@ import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {weights} from './hiking'
 import {detent,idle,leverWords} from './engine'
+import {anchorWords,letGo as dropAnchor,refusal,windlass} from './anchor.ts'
+import {groundAt} from './seabed.ts'
 import {breakRudder,canMend,kinds,mend,workHalyard} from './faults'
 import {overboardDrill,overboardStart} from './overboard'
 import {berthStart,docking,fendered,lineOrder} from './berth'
@@ -394,7 +396,7 @@ async function launch(){
   const gas=get('gas')
   function motorReadout(){
     const setting=s.rig.plan==='down'||s.rig.main<plans[s.rig.plan].main-.005
-    const room=!!s.berth||sailRoom()&&setting
+    const room=!!s.berth||sailRoom()&&(setting||!!s.anchor)
     if(!room&&s.engine){
       s.engine=undefined
       gas.value='0'
@@ -405,8 +407,14 @@ async function launch(){
     get('engine-state').textContent=leverWords(s.engine)
     gas.setAttribute('aria-valuetext',leverWords(s.engine))
     const order=s.berth&&lineOrder(s)
-    get('line-order').hidden=!order
-    if(order)get('line-order').textContent=order.label
+    const ground=s.berth||s.anchor||s.rig.plan!=='down'?undefined:groundAt(s.x,s.z,tide.level),wait=ground&&refusal(s,ground)
+    get('chain').hidden=!s.anchor
+    const last=!!s.anchor&&s.anchor.goal-5<s.anchor.depth+1
+    get('heave').textContent=last?'Levar':'Cobrar'
+    get('heave').setAttribute('aria-label',last?'Levar el ancla':'Cobrar cinco metros de cadena')
+    get('line-order').hidden=!order&&!ground
+    get('line-order').classList.toggle('off',!!wait)
+    if(order||ground)get('line-order').textContent=order?order.label:wait??'Fondear'
   }
   // The generic handler of every slider claims oninput further down.
   gas.addEventListener('input',()=>{
@@ -416,6 +424,14 @@ async function launch(){
   gas.onchange=()=>{if(!detent(+gas.value/100))gas.value='0'}
   press(get('line-order'),()=>{
     if(!paused&&s.berth)lineOrder(s)?.run()
+    else if(!paused&&!s.anchor&&s.rig.plan==='down'){
+      const ground=groundAt(s.x,s.z,tide.level)
+      if(!refusal(s,ground))dropAnchor(s,ground)
+    }
+    lastUi=-500
+  })
+  for(const [id,metres] of [['heave',-5],['veer',5]] as const)press(get(id),()=>{
+    if(!paused)windlass(s,metres)
     lastUi=-500
   })
   // Two winches: hold to haul, tap to let the turns go.
@@ -1541,7 +1557,8 @@ async function launch(){
         alert='Sigues donde lo dejaste'
         hint=paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
       }
-      const passage=cruise&&!guide&&!arrived&&!practising&&!alert?updateChart.passage(s):undefined
+      const passage=cruise&&!guide&&!arrived&&!practising&&!alert?anchorWords(s,c)??updateChart.passage(s):undefined
+      if(s.anchor?.drag)Object.assign(s.anchor,groundAt(s.anchor.x,s.anchor.z,tide.level))
       if(passage){
         alert=passage.title
         hint=passage.hint

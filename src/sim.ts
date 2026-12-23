@@ -7,6 +7,7 @@ import {drawing,polarSpeed} from './polar.ts'
 import {handleKite,kiteGain,stowed} from './kite-trim.ts'
 import {jibWork,type Deck} from './deck-work.ts'
 import {holdLines,type Berth} from './berth.ts'
+import {rideAnchor,type Anchor} from './anchor.ts'
 import {engineGain,motored,propeller,screwTurn,together,turnShaft,windDrift,type Engine} from './engine.ts'
 import type {Fault} from './faults.ts'
 import type {Overboard} from './overboard.ts'
@@ -19,7 +20,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,strain:0,mending:0,deck:undefined as Deck|undefined,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,anchor:undefined as Anchor|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,strain:0,mending:0,deck:undefined as Deck|undefined,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
@@ -195,6 +196,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   const screw=engine&&motored(s.boat)?screwTurn(s.boat,power,s.speed,c.tiller):0
   s.yaw=ease(s.yaw,rudder+helm+cant*model.turn*.53*(engine?.2:1)+assisted+screw+(adriftBy?.turn??0),dt,model.yawTime)
   if(s.berth)holdLines(s,s.berth,dt)
+  if(s.anchor)rideAnchor(s,c,dt)
   s.heading=wrap(s.heading+s.yaw*dt)
   let risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
   const lean=Math.abs(risk)*49>Math.abs(equilibrium)?risk*49:equilibrium

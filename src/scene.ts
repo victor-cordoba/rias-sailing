@@ -2,6 +2,7 @@ import {underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
 import {berthView} from './berth-view.ts'
+import {anchorView} from './anchor-view.ts'
 import {overboardView} from './overboard-view.ts'
 import {rightingLine,swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
@@ -246,6 +247,7 @@ export async function makeScene(){
     drag=undefined
   }
   const boat=new T.Group();scene.add(boat)
+  let ground:ReturnType<typeof anchorView>|undefined
   let mooring:ReturnType<typeof berthView>|undefined
   let astern:ReturnType<typeof overboardView>|undefined
   let person:ReturnType<typeof swimmer>|undefined,second:ReturnType<typeof swimmer>|undefined
@@ -318,6 +320,8 @@ export async function makeScene(){
     green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
     if(s.berth&&!mooring)mooring=berthView(scene)
     mooring?.(s,boat,group,level)
+    if(s.anchor&&!ground)ground=anchorView(scene)
+    ground?.(s,boat,level)
     if(s.capsize&&!person)person=swimmer(scene)
     const swell=(x:number,z:number)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)
     if(s.overboard&&!astern)astern=overboardView(scene)

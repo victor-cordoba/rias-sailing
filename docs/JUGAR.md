@@ -99,6 +99,10 @@ En navegación libre, un golpe fuerte en la popa o una varada dura pueden averia
 
 Abre la carta y toca el agua para poner una marca. Pulsa **+ Punto** y sigue tocando para añadir hasta doce, en orden. Los tramos que cruzan tierra, un bajo o un obstáculo salen en rojo grueso: añade puntos para rodearlos. **Quitar** borra el último mientras añades; **Borrar**, toda la ruta. Al navegar ves el punto que toca, a qué banda queda, cuánto falta y el tiempo a la velocidad actual. Al llegar a unos 45 metros pasa sola al siguiente. La ruta se guarda con la travesía. No tiene en cuenta bordos ni es válida para navegar de verdad.
 
+### Echa el ancla
+
+En el J/80 o el Oceanis, navegando libre, elige **Velas abajo** y para el barco. En el panel del motor pulsa **Fondear** y sigue los avisos: **Largar** da cinco metros de cadena cada vez, y un poco de motor atrás clava el ancla. Con más viento hace falta más cadena. Si se arrastra, verás que garrea: larga más o vuelve a fondear en arena, porque la roca apenas agarra. **Cobrar** recoge cadena y **Levar** sube el ancla. La carta dibuja el círculo en el que puede girar el barco. Fondos y agarre son aproximados.
+
 ### Navega de noche
 
 En **Ajustes → Luz simulada** elige **Noche de luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.

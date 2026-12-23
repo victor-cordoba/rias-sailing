@@ -12,6 +12,7 @@ import {advance,clearLeg,emptyPassage,logFix,maxMarks,passageLength,passageWords
 import {course,pins,markGate,signals,type Regatta} from './regatta'
 import {milesLeft,remainingTour,type Tour} from './guide'
 import {reciprocal} from './wind-dial'
+import {swinging} from './anchor.ts'
 import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
 
 type Point = {x:number,z:number}
@@ -422,6 +423,13 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       ctx.lineWidth=2;ctx.strokeStyle='#553411';ctx.strokeRect(-6,-6,12,12)
       ctx.restore()
       info='Vista · '+ref.name+' · '+bearing(azimuth)+' · '+lengthNM(range)
+    }
+    const ring=swinging(boat)
+    if(ring&&boat.anchor){
+      const {x,z,drag}=boat.anchor
+      ctx.beginPath();ctx.arc(X(x),Y(z),Math.max(5,ring/scale),0,2*Math.PI)
+      ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.strokeStyle=drag?'#ff3b2f':'#0d263e';ctx.stroke();ctx.setLineDash([])
+      disc(X(x),Y(z),4,drag?'#ff3b2f':'#0d263e')
     }
     if(plan.marks.length){
       const [first]=plan.marks,open=openLegs(),several=plan.marks.length+plan.done>1

@@ -8,7 +8,7 @@ import {bayTexture,photoTile} from './martino-land.ts'
 
 // Depth, kind of bottom and distance to the shore for the whole ría, made by
 // scripts/mar/fondo.py from EMODnet and the relief of the game. It colours the
-// water. It is not a sounding and nothing in the simulation reads it.
+// water and tells the anchor what it finds below. It is not a sounding.
 export const seabedURL='./geodata/fondo.webp'
 const extent={x:-22016,z:-14848,width:38912,depth:30720}
 
@@ -25,6 +25,24 @@ export async function prepareSeabed(){
     image.needsUpdate=true
     map=image
   }catch{console.warn('Sin mapa del fondo: el agua se dibuja como mar abierto')}
+}
+
+// One pixel at a time: the whole image would take eighteen megabytes.
+let probe:CanvasRenderingContext2D|null|undefined
+export function groundAt(x:number,z:number,level=0):{depth:number,bottom:'sand'|'mud'|'rock'}{
+  const image=map.image as HTMLImageElement
+  if(map===chart)return {depth:12+level,bottom:'sand'}
+  if(probe===undefined){
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=1
+    probe=canvas.getContext('2d',{willReadFrequently:true})
+  }
+  if(!probe)return {depth:12+level,bottom:'sand'}
+  const u=Math.floor((x-extent.x)/extent.width*image.width),v=Math.floor((z-extent.z)/extent.depth*image.height)
+  probe.drawImage(image,u,v,1,1,0,0,1,1)
+  const [root,sand]=probe.getImageData(0,0,1,1).data
+  const depth=Math.max(1,(root/255)**2*40)
+  return {depth:depth+level,bottom:sand<97?'rock':x>-9000&&depth>9?'mud':'sand'}
 }
 
 const read=(shift:Flow)=>texture(map,positionWorld.xz.add(shift).sub(vec2(extent.x,extent.z)).div(vec2(extent.width,extent.depth)))
