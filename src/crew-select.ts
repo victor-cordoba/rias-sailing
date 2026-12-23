@@ -7,11 +7,12 @@ import './crew-select.css'
 
 // Looks only: everybody sails the same boat with the same hands.
 export const roster:readonly {id:SkipperId,name:string,badge:string,line:string}[]=[
-  {id:'nemo',name:'Capitán Nemo',badge:'Patrón',line:'Traje de aguas, bigote y saludo de ordenanza'},
-  {id:'gabi',name:'Gabi',badge:'Trimmer',line:'La gorra del revés y todo bajo control'},
-  {id:'infiesta',name:'Infiesta',badge:'Proel',line:'Se le ve saludar desde la otra punta de la ría'},
-  {id:'patoso',name:'Grumete Patoso',badge:'Grumete',line:'Saluda con tantas ganas que casi acaba en el agua'},
-  {id:'gaspar',name:'Gaspar',badge:'Delfín',line:'Trae la gorra, las gafas y la música puestas'}
+  {id:'nemo',name:'Capitán Nemo',badge:'Patrón',line:'Traje de aguas, bigote y saludo de ordenanza.'},
+  {id:'gabi',name:'Gabi',badge:'Trimmer',line:'Si no acatas sus órdenes, terminarás en el fondo de la ría con Gaspar.'},
+  {id:'infiesta',name:'Infiesta',badge:'Proel',line:'Pirata mediterráneo y cazador profesional de pulpos.'},
+  {id:'patoso',name:'Grumete Patoso',badge:'Grumete',line:'Nunca sabes si está dormido en su camarote o preparado para trasluchar.'},
+  {id:'capitan',name:'O Capitán do Carallo',badge:'Capitán',line:'Barba blanca y mil temporales a la espalda.'},
+  {id:'gaspar',name:'Gaspar',badge:'Delfín',line:'Antiguo espía de la KGB, ya jubilado. Ahora se dedica a beber albariño y escuchar a Snoop Dogg.'}
 ]
 const greetings:Record<SkipperId,number>={...greetTime,gaspar:3.6}
 const pause=6.5

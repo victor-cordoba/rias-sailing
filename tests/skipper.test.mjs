@@ -3,8 +3,11 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {skipperPose,buildSkipper} from '../src/skipper.ts'
 import {start} from '../src/sim.ts'
+import {readFileSync} from 'node:fs'
+import {gasparSkin,gasparSolver} from '../src/gaspar-crew.ts'
+import {parseGaspar} from '../src/gaspar-model.ts'
 
-const ids=['nemo','gabi','infiesta','patoso','gaspar']
+const ids=['nemo','gabi','infiesta','patoso','capitan','gaspar']
 const boats=['j80','oceanis','ilca']
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' frente a '+b)
 
@@ -46,7 +49,7 @@ test('Patrones · la figura cambia de banda, se agacha bajo la botavara y conser
   }
 })
 
-test('Cinco patrones · una malla visible, pausa reproducible y retirada de la cámara',()=>{
+test('Seis patrones · una malla visible, pausa reproducible y retirada de la cámara',()=>{
   const boat=new T.Group(),tiller=new T.Group(),extension=new T.Group()
   extension.position.set(0,.096,-.96)
   tiller.add(extension)
@@ -83,7 +86,43 @@ test('Cinco patrones · una malla visible, pausa reproducible y retirada de la c
     assert.ok(boat.children.every(c=>!c.visible))
     if(hull==='ilca')close(extension.rotation.y,.603+helm*.52)
   }
-  assert.equal(meshes.size,5)
+  assert.equal(meshes.size,ids.length)
   crew.dispose()
   assert.equal(boat.children.length,0)
+})
+
+test('Gaspar a bordo · las aletas alcanzan la caña y la rueda sin deformar el cuerpo',()=>{
+  const file=readFileSync(new URL('../public/gaspar/gaspar.bin',import.meta.url))
+  const model=parseGaspar(file.buffer.slice(file.byteOffset,file.byteOffset+file.length))
+  const {skin,speaker}=gasparSkin(model),{matrices,solve}=gasparSolver(model.header.hinge)
+  const {position,skinIndex,skinWeight}=skin.attributes
+  assert.equal(skin.drawRange.count+speaker.drawRange.count,skin.index.count)
+  for(let i=0;i<position.count;i++){
+    close(skinWeight.getX(i)+skinWeight.getY(i)+skinWeight.getZ(i)+skinWeight.getW(i),1)
+    for(let k=0;k<4;k++)assert.ok(16*skinIndex.getComponent(i,k)<matrices.length)
+  }
+  const m=new T.Matrix4(),v=new T.Vector3(),q=new T.Vector3()
+  const at=i=>{
+    q.set(0,0,0)
+    for(let k=0;k<4;k++){
+      const w=skinWeight.getComponent(i,k)
+      if(w)q.addScaledVector(v.fromBufferAttribute(position,i).applyMatrix4(m.fromArray(matrices,16*skinIndex.getComponent(i,k))),w)
+    }
+    return q
+  }
+  for(const boat of boats)for(const boom of [-60,-25,25,60]){
+    const s=Object.assign(start(boat),{boom,heel:-Math.sign(boom)*12,time:3.7})
+    const {frames}=skipperPose(s,.2)
+    solve(frames)
+    assert.ok(matrices.every(Number.isFinite))
+    const near=[1,1],box=new T.Box3()
+    for(let i=0;i<position.count;i+=3){
+      const p=at(i)
+      box.expandByPoint(p)
+      for(const k of [0,1])near[k]=Math.min(near[k],p.distanceTo(new T.Vector3(...frames[k?10:4].p)))
+    }
+    const size=box.getSize(new T.Vector3())
+    assert.ok(size.length()<2.5&&size.y>.5)
+    assert.ok(Math.min(...near)<.09,boat+' '+boom+' '+near)
+  }
 })

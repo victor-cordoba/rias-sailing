@@ -192,7 +192,7 @@ export function parseBody(data:ArrayBuffer){
 
 // The «equipo» pair is the light version for rival and passing crews. Its
 // dyed panels are pale and take the colour of each boat.
-export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'nemo-equipo'|'gabi-equipo'
+export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'nemo-equipo'|'gabi-equipo'
 export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
 type Entry={ready?:Body,failed?:boolean}
 const bodies=new Map<BodyId,Entry>()
@@ -234,6 +234,11 @@ function clothing(colour:T.Texture,relief:T.Texture){
 export function bodyPending(id:BodyId){
   const entry=bodies.get(id)
   return typeof document!=='undefined'&&!!entry&&!entry.ready&&!entry.failed
+}
+
+// The pontoon has no simple figure to fall back on, so it asks again.
+export function retryBody(id:BodyId){
+  if(bodies.get(id)?.failed)bodies.delete(id)
 }
 
 // Starts one download per person.
