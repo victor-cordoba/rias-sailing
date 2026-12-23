@@ -3,7 +3,9 @@ import {Fn,attribute,cameraPosition,float,mix,positionLocal,positionWorld,select
 import {foamTile} from './express-foam.ts'
 import {rippleTexture} from './ocean.ts'
 import {moonRay} from './express-sky.ts'
-import {cargoLamps,freeSide,freighterHull,type Run} from './express.ts'
+import {beacons} from './express-beach.ts'
+import {flareLight} from './express-scenery.ts'
+import {cargoLamps,freeSide,freighterHull,goal,pierX,type Run} from './express.ts'
 
 type F=ReturnType<typeof float>
 type V2=ReturnType<typeof vec2>
@@ -94,6 +96,14 @@ export function nightOptics(sky:T.Texture){
     const deck=berth.div(blur.mul(.85)).pow(2).negate().exp().mul(rise.sub(4.1).div(blur).pow(2).negate().exp())
     light.assign(mix(light,vec3(.034,.022,.014),hull))
     light.addAssign(vec3(3.2,1.7,.6).mul(deck).mul(hull))
+
+    // Both flares of the final beach leave a red path towards the boat.
+    const shoreZ=-goal-beacons[0][1],ahead=float(shoreZ).sub(p.y).div(r.z.min(-.004)).toVar()
+    const offset=p.x.add(r.x.mul(ahead)).sub(pierX).abs().sub(beacons[1][0])
+    const haze=blur.mul(.9).add(ahead.mul(.012))
+    const flame=offset.div(haze).pow(2).negate().exp().mul(r.y.mul(ahead).sub(1.8).div(haze.mul(1.6)).pow(2).negate().exp())
+    light.addAssign(vec3(4.6,.42,.2).mul(flame).mul(flareLight).mul(smoothstep(0,4,ahead)).mul(smoothstep(520,900,ahead).oneMinus())
+      .mul(smoothstep(goal-900,goal-700,boat.y)))
 
     // The disc itself, spread by facets too small to see at that distance.
     const aim=r.dot(vec3(moonRay.x,moonRay.y,moonRay.z)).max(0).toVar()

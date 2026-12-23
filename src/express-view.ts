@@ -50,7 +50,7 @@ export function expressView(renderer:T.WebGPURenderer){
   // Film response. The free sailing scene gets its own back on exit.
   const {toneMapping,toneMappingExposure}=renderer,{enabled:shadows,type:shadowType}=renderer.shadowMap
   renderer.toneMapping=T.ACESFilmicToneMapping
-  renderer.toneMappingExposure=1.32
+  renderer.toneMappingExposure=1.5
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFShadowMap
   const amber=0xffad42,blue=0x429aff,flare=0xff5324
@@ -268,7 +268,7 @@ export function expressView(renderer:T.WebGPURenderer){
         cam.fov=a<.8?49:44
         cam.updateProjectionMatrix()
         cam.position.set((.72-.1*u)*b,(jet?3.19:3.21)*b,(-1.88-.18*u)*b)
-        cam.lookAt(0,ship.position.y+(jet?2.77:2.82)*b,.19*b)
+        cam.lookAt(0,ship.position.y+(jet?2.77:2.6)*b,.15*b)
       }else{
         const offset=1.31+Math.max(0,1/a-1)*.4
         cam.position.set((8-1.6*Math.sin(.9*u))*offset,7+Math.sin(u*.5)*1.7,14*offset)
