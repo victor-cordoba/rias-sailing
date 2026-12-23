@@ -15,7 +15,7 @@
 - **Sigue donde lo dejaste**. Los paseos y las regatas se guardan y vuelven en pausa.
 - **Jugar sin red**, con una copia opcional que se guarda desde Ajustes.
 - **Todos hablan con bocadillos**. En la carrera de Fariña gritan el patrón, la patrulla y Gaspar, cada uno desde su sitio y sin tapar el rumbo. En la ría, el tripulante comenta la navegación con su carácter, saluda a los arroaces y contesta a Gaspar cuando aparece.
-- **El selector de tripulantes, más de videojuego**. Se pasa de uno en uno con flechas, con el nombre enorme detrás de cada persona y su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
+- **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
 - **Avisos más ligeros**. Los de seguridad y navegación siguen en su sitio, en una sola tarjeta translúcida con lo que pasa y qué hacer.
 - Rocas escaneadas en 3D en el fondo de las calas y de las playas de Cíes, con algas, luz ondulada y la forma rota por las ondas.
 - El agua profunda y la lejana son de un azul más oscuro, y la orilla pasa antes a turquesa.

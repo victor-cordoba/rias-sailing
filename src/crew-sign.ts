@@ -1,85 +1,115 @@
 import * as T from 'three/webgpu'
-import {materialOpacity,pow,texture,vec3} from 'three/tsl'
+import {color,materialOpacity,mix,positionLocal,pow,sin,smoothstep,texture,vec3} from 'three/tsl'
 
-// The name of each sailor in huge letters, standing on the pontoon behind
-// them, so a head or a raised hand passes in front.
-const px=1024,widest=1.56,tallest=.55,lowest=.27
+// The name of each sailor on slanted racing bands that slam in from both sides
+// and stand still behind them, so a head or a raised hand passes in front.
+const paper='#fff6e8',navy='#0d263e',coral=0xd74b26,amber=0xffb139,dark=0x0d263e
+const font='900 200px Kanit',px=640,wide=1.62,long=14
+export const signTop=2.5,signWidth=wide
 
-// Short words ride small over the start of the next one: O CAPITÁN, DO CARALLO.
+// Short words ride at the start of the next one: O CAPITÁN, DO CARALLO.
 export function signRows(name:string){
-  const rows:{lead:string,word:string}[]=[]
+  const rows:string[]=[]
   let lead=''
   for(const word of name.toUpperCase().split(' ')){
-    if(word.length<3){lead=word;continue}
-    rows.push({lead,word})
+    if(word.length<3){lead=word+' ';continue}
+    rows.push(lead+word)
     lead=''
   }
   return rows
 }
-const css=(name:string,otherwise:string)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||otherwise
+// Undo what the tone curve of the scene takes from flat paint.
+const flat=(c:ReturnType<typeof vec3>)=>pow(c,vec3(1.3)).mul(2)
+const spring=(t:number)=>t<=0?0:1-Math.exp(-t*7)*Math.cos(t*6)
 
-export function crewSign(name:string){
-  const canvas=document.createElement('canvas'),pen=canvas.getContext('2d')!
+// One word stretched to its box, with a solid block of shade below.
+function lettering(word:string,h:number,ink:string,edge:string){
+  const pad=.05,block=.026,canvas=document.createElement('canvas'),pen=canvas.getContext('2d')!
+  canvas.width=Math.round(wide*px)
+  canvas.height=Math.round(h*px)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=8
-  const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false})
-  // Undo what the tone curve of the scene takes from flat paint.
-  const ink=texture(map)
-  material.colorNode=pow(ink.rgb,vec3(1.3)).mul(2)
-  material.opacityNode=ink.a.mul(materialOpacity)
-  const mesh=new T.Mesh(new T.PlaneGeometry(1,1),material)
-  const rows=signRows(name),font=css('--sign-font','italic 800 200px Barlow, Impact, sans-serif')
-  const inks=[css('--paper','#fff6e8'),css('--amber','#ffb139')],edge=css('--navy','#0d263e')
-  const per=px/widest,rim=.018*per,gap=.05*per
-  const sign={mesh,height:.5,width:widest,dispose(){gone=true;mesh.geometry.dispose();material.dispose();map.dispose()}}
-  let gone=false
   function paint(){
+    pen.setTransform(1,0,0,1,0,0)
+    pen.clearRect(0,0,canvas.width,canvas.height)
     pen.font=font
-    const lines=rows.map(({lead,word})=>{
-      const m=pen.measureText(word),left=m.actualBoundingBoxLeft,w=left+m.actualBoundingBoxRight,h=pen.measureText('H').actualBoundingBoxAscent
-      // Every word fills the width; short ones grow until the ceiling.
-      const across=(px-4*rim)/w,up=T.MathUtils.clamp(across*h,lowest*per,tallest*per)/h
-      const sx=Math.min(across,up*1.22)
-      return {lead,word,left,x:(px-w*sx)/2,h:up*h,up,across:sx,hat:Math.max(0,m.actualBoundingBoxAscent-h)*up}
-    })
-    const leads=lines.map(l=>l.lead?.105*per:0)
-    const height=lines.reduce((s,l,i)=>s+l.h+Math.max(l.hat,leads[i])+gap,0)+4*rim
-    canvas.width=px
-    canvas.height=Math.ceil(height)
-    sign.height=canvas.height/per
     pen.lineJoin='round'
-    let y=2*rim
-    lines.forEach((l,i)=>{
-      const ink=inks[lines.length===1||i?1:0],over=Math.max(l.hat,leads[i])
-      const write=(word:string,x:number,base:number,sx:number,sy:number,fill:string)=>{
-        // A solid block of shade below, as if cut out of thick board.
-        for(let k=7;k>=0;k--){
-          pen.setTransform(sx,0,0,sy,x+k*rim*.16,base+k*rim*.26)
-          pen.font=font
-          pen.strokeStyle=pen.fillStyle=edge
-          pen.lineWidth=rim*1.5/Math.sqrt(sx*sy)
-          pen.strokeText(word,0,0)
-        }
-        pen.fillStyle=fill
-        pen.fillText(word,0,0)
-      }
-      const base=y+over+l.h
-      write(l.word,l.x+l.left*l.across,base,l.across,l.up,ink)
-      if(l.lead){
-        const k=.1*per/(l.h/l.up)
-        write(l.lead,l.x+.4*rim,y+.09*per,k,k,inks[1-inks.indexOf(ink)])
-      }
-      y=base+gap
-    })
+    const m=pen.measureText(word),cap=pen.measureText('H').actualBoundingBoxAscent
+    // An accent needs its own room above.
+    const hat=/[ÁÉÍÓÚ]/.test(word)?.16*h:0
+    const sx=(wide-2*pad-block)*px/(m.actualBoundingBoxLeft+m.actualBoundingBoxRight),sy=(h-2*pad-hat-block)*px/cap
+    const write=(d:number,fill:string,line:number)=>{
+      pen.setTransform(sx,0,0,sy,(pad+d)*px+m.actualBoundingBoxLeft*sx,(h-pad-block+d)*px)
+      pen.fillStyle=pen.strokeStyle=fill
+      if(line){pen.lineWidth=line*px/Math.sqrt(sx*sy);pen.strokeText(word,0,0)}
+      pen.fillText(word,0,0)
+    }
+    for(let k=8;k>=0;k--)write(block*k/8,edge,.03)
+    write(0,ink,0)
     map.needsUpdate=true
   }
   paint()
+  return {map,paint}
+}
+
+export function crewSign(name:string){
+  const object=new T.Group(),rows=signRows(name),paints:(()=>void)[]=[],maps:T.Texture[]=[]
+  const runs:{mesh:T.Mesh,material:T.Material,from:number,late:number}[]=[]
+  const add=(w:number,h:number,y:number,z:number,order:number,from:number,late:number)=>{
+    const material=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false})
+    const mesh=new T.Mesh(new T.PlaneGeometry(w,h),material)
+    mesh.position.set(0,y,z)
+    mesh.renderOrder=order
+    object.add(mesh)
+    runs.push({mesh,material,from,late})
+    return material
+  }
+  // The stripes are paint on the band: they arrive with it and then rest.
+  const band=(y:number,h:number,ink:number,side:number,late:number,z:number,stripe=0)=>{
+    const material=add(long,h,y,z,2,side*(long/2+4),late),p=positionLocal
+    const rib=smoothstep(.8,.82,sin(p.x.mul(9).add(p.y.mul(9)))).mul(stripe)
+    material.colorNode=flat(mix(color(ink),color(0xfff6e8),rib) as unknown as ReturnType<typeof vec3>)
+  }
+  const word=(text:string,y:number,h:number,ink:string,side:number,late:number)=>{
+    const tall=h+(/Á/.test(text)?.17:0),{map,paint}=lettering(text,tall+.06,ink,ink===navy?paper:navy)
+    const material=add(wide,tall+.06,y+(tall-h)/2,.03,4,side*4,late),dye=texture(map)
+    material.colorNode=flat(dye.rgb as unknown as ReturnType<typeof vec3>)
+    material.opacityNode=dye.a.mul(materialOpacity)
+    maps.push(map)
+    paints.push(paint)
+  }
+  if(rows.length>1){
+    band(.36,.7,coral,-1,0,-.04,.08)
+    band(-.3,.7,amber,1,.06,-.05,.14)
+    band(-.72,.1,dark,-1,.12,-.03)
+    band(.78,.09,dark,1,.12,-.03)
+    word(rows[0],.34,.5,paper,-1,.1)
+    word(rows[1],-.31,.52,navy,1,.17)
+  }else{
+    band(0,1,coral,-1,0,-.04,.08)
+    band(-.62,.18,amber,1,.06,-.05)
+    band(.6,.14,dark,1,.12,-.03)
+    word(rows[0],-.01,.74,paper,-1,.1)
+  }
+  object.rotation.z=.13
   // Measure and paint again once the letters arrive: the stand-in is wider.
-  if(!document.fonts.check(font))void document.fonts.load(font,name.toUpperCase()).then(()=>{
-    if(gone)return
-    map.dispose()
-    paint()
-  },()=>{})
-  return sign
+  let gone=false
+  if(!document.fonts.check(font))void document.fonts.load(font,'CAPITÁN').then(()=>{if(!gone)for(const paint of paints)paint()},()=>{})
+  return {
+    object,
+    height:rows.length>1?1.88:1.92,
+    update(t:number,lit:number){
+      object.visible=lit>0
+      for(const r of runs){
+        r.mesh.position.x=r.from*(1-spring((t+.12-r.late)*1.5))
+        r.material.opacity=lit
+      }
+    },
+    dispose(){
+      gone=true
+      for(const r of runs){r.mesh.geometry.dispose();r.material.dispose()}
+      for(const m of maps)m.dispose()
+    }
+  }
 }

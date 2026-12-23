@@ -1,4 +1,4 @@
-/* Character select: one sailor at a time, their name in huge letters behind
+/* Character select: one sailor at a time, their name on racing bands behind
    (crew-sign.ts), what they are famous for, and one big button. */
 body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,body.crewing.glass::after{display:none}
 #crew-select{
@@ -27,24 +27,24 @@ body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,b
 
 #crew-panel{position:absolute;left:0;right:0;bottom:0;padding:0 var(--star) var(--low) var(--port);display:grid;grid-template-columns:minmax(0,1fr);
   justify-items:center;background:linear-gradient(#0d263e00,#0d263ed9 74px,var(--navy) 62%)}
-#crew-title{justify-self:stretch;text-align:center;padding:30px 4px 0}
+#crew-title{justify-self:stretch;text-align:center;padding:30px 4px 0;font-family:Kanit,Outfit,sans-serif}
 /* The eye reads the sign on the pontoon; this copy is for screen readers. */
 #crew-title h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-#crew-title p{margin:0 auto;max-width:34ch;min-height:2.6em;display:grid;align-content:center;font-size:19px;font-weight:650;line-height:1.3;text-wrap:balance}
+#crew-title p{margin:0 auto;max-width:34ch;min-height:2.6em;display:grid;align-content:center;font-size:18px;font-weight:900;line-height:1.25;text-wrap:balance}
 #crew-title.new{animation:crew-name .3s cubic-bezier(.2,1.5,.4,1)}
 @keyframes crew-name{from{opacity:0;transform:translateY(12px) scale(.96)}}
 
 #crew-cards{display:flex;justify-content:center;gap:var(--gap);width:100%;max-width:470px;margin-top:14px}
-#crew-select #crew-cards button{flex:1 1 0;min-width:0;max-width:74px;border-radius:14px;transition:transform .22s cubic-bezier(.2,1.6,.4,1)}
+#crew-select #crew-cards button{flex:1 1 0;min-width:0;max-width:74px;border-radius:5px;transform:skewX(-9deg);transition:transform .22s cubic-bezier(.2,1.6,.4,1)}
 #crew-cards i{display:block}
-#crew-cards img{display:block;width:100%;height:auto;aspect-ratio:1/1.12;border-radius:13px;object-fit:cover;background:var(--ocean);filter:saturate(.7) brightness(.72);
+#crew-cards img{display:block;width:100%;height:auto;aspect-ratio:1/1.12;border-radius:4px;object-fit:cover;background:var(--ocean);filter:saturate(.7) brightness(.72);
   box-shadow:0 0 0 2px #fff6e84d;transition:filter .18s,box-shadow .18s}
-#crew-select #crew-cards button[aria-pressed=true]{transform:translateY(-6px) scale(1.12);z-index:1}
+#crew-select #crew-cards button[aria-pressed=true]{transform:skewX(-9deg) translateY(-6px) scale(1.14);z-index:1}
 #crew-cards button[aria-pressed=true] img{filter:none;box-shadow:0 0 0 3.5px var(--amber),0 8px 18px #000a}
 
-#crew-select #crew-go{width:100%;max-width:470px;min-height:62px;margin:18px 0 6px;padding:0 22px;border-radius:18px;
-  font:var(--go-font,italic 800 30px/1 Barlow,sans-serif);letter-spacing:.02em;text-transform:uppercase;color:var(--navy);background:var(--amber);box-shadow:0 6px 0 #a8641a}
-#crew-select #crew-go:active{transform:translateY(5px);box-shadow:0 1px 0 #a8641a}
+#crew-select #crew-go{width:calc(100% - 20px);max-width:470px;min-height:62px;margin:18px 0 6px;padding:0 22px;border-radius:5px;transform:skewX(-9deg);
+  font:900 31px/1 Kanit,Outfit,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--paper);background:var(--sunset);box-shadow:7px 7px 0 var(--amber)}
+#crew-select #crew-go:active{transform:skewX(-9deg) translate(5px,5px);box-shadow:2px 2px 0 var(--amber)}
 
 /* A tablet: the line-up fills the screen and the controls stay in the middle. */
 @media(min-width:700px) and (min-height:541px){
