@@ -9,6 +9,7 @@ Genera `public/tripulacion/` sin conexión. No interviene en `npm run build`.
 
 5. `hands.py <nemo firme|gabi pulgar|infiesta abierta|patoso abierta|capitan firme>`: dedos sueltos y gesto para el selector (`<id>-manos.bin`). Se repite cada vez que se regenera el `.bin` de esa persona. Solo necesita NumPy, SciPy y `MAKEHUMAN`.
 6. `drape.py <infiesta|gabi|patoso>`: vuelve a simular el pantalón y el bajo de la prenda con el cuerpo de pie y lo añade a `<id>-manos.bin`. La ropa del `.bin` se arrugó sentada; de pie se usa esta. Va siempre después de `hands.py`, que escribe el archivo desde cero.
+7. `agarre.py nemo capitan`: centra el punto de agarre en el hueco del puño y lo guarda en la cabecera del `.bin`. Se pasa después de `bake.py`. Los cuerpos con cabeza generada ya salen centrados.
    Los pantalones usan `straight()`, que rellena la pernera hasta un radio dado en la rodilla y en el bajo, y `cuff()`, que abre y corta el bajo a escuadra. Una prenda suelta, como el polar de Infiesta, no sigue la cintura: `fall()` (`cloth.py`) mide cuánto sobresale el pecho por encima de cada punto y le da esa holgura. El bajo se deja libre y se corta a nivel. `resting()` lee de la malla densa la posición en reposo, sin confundir las dos capas de un pliegue.
 
 Si se sustituye un `.bin`, borra o regenera su `<id>-manos.bin`: sin él, el selector lo muestra con las manos cerradas. Un modelo de otra procedencia necesita el mismo formato y los mismos huesos. Repite después la miniatura.

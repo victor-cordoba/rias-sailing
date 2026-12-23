@@ -16,7 +16,9 @@ test('La extensión alcanza la mano del timonel y se articula en la caña de cad
     const d=1.14,rise=.014+.21*d-.038*d*d
     for(let i=0;i<3;i++){
       assert.ok(Math.abs(base[i]-(shaft.p[i]+rise*shaft.y[i]-d*shaft.z[i]))<1e-8)
-      assert.ok(Math.abs(grip[i]-(stick.p[i]+stick.y[i]))<1e-8)
+      // The fist closes 5.5 cm before the end, on the axis of the stick.
+      const part=1-.055/Math.hypot(...stick.y)
+      assert.ok(Math.abs(grip[i]-(stick.p[i]+part*stick.y[i]))<1e-8)
       assert.equal(grip[i],frames[10].p[i])
     }
     assert.ok(tiller===0?Math.abs(base[0])<1e-8:base[0]*tiller>0)
