@@ -305,6 +305,8 @@ export function expressView(renderer:T.WebGPURenderer){
   }
   // Build every pipeline before the start, including those of the scenes
   // that only appear later. A phone would otherwise stall in mid-race.
+  let closed=false
+  void rescue.ready.then(()=>{if(!closed)warm()})
   function warm(){
     const hidden:T.Object3D[]=[],culled:T.Object3D[]=[]
     sea.traverse(o=>{
@@ -316,6 +318,7 @@ export function expressView(renderer:T.WebGPURenderer){
     for(const o of culled)o.frustumCulled=true
   }
   function dispose(){
+    closed=true
     renderer.toneMapping=toneMapping
     renderer.toneMappingExposure=toneMappingExposure
     renderer.shadowMap.enabled=shadows

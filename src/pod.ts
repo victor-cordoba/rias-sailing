@@ -52,7 +52,7 @@ export function bowVisitors(scene:T.Scene){
     const y=(x:number,z:number)=>surfaceY(x-cx,z-cz)??0
     let arcs=0
     for(let i=0;i<visit.count;i++){
-      const {body,flex}=pod[visit.kind==='gaspar'?3:i]
+      const {body,flex,gesture}=pod[visit.kind==='gaspar'?3:i]
       const v=leap(s,visit,i)
       body.visible=v.depth> -1.58
       if(body.visible){
@@ -60,6 +60,7 @@ export function bowVisitors(scene:T.Scene){
         body.rotation.set(v.pitch,v.yaw,v.roll,'YXZ')
         body.scale.setScalar(v.scale)
         flex(v.phase,v.depth<.1?1:.45)
+        gesture(0,v.depth>0?.5+.2*Math.sin(3*v.phase):.12)
       }
       for(let j=0;j<2;j++){
         const age=j?v.down:v.up
