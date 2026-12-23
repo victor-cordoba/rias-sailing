@@ -28,7 +28,8 @@ const hems:Partial<Record<Role,Hem>>={
   nemo:{colour:0xd59a2c,rough:.55,top:.10,bottom:-.105,edge:0x1d2f45},
   gabi:{colour:0x182750,rough:.9,top:.11,bottom:-.085},
   infiesta:{colour:0x4b4744,rough:.97,top:.10,bottom:-.07,edge:0x2b2a2a},
-  patoso:{colour:0xd9d9d4,rough:.9,top:.11,bottom:-.095}
+  patoso:{colour:0xd9d9d4,rough:.9,top:.11,bottom:-.095},
+  capitan:{colour:0x1b2740,rough:.92,top:.11,bottom:-.12}
 }
 
 function weave(){

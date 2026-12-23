@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {Fn,abs,cameraPosition,clamp,color,dot,exp,float,max,mix,mx_fractal_noise_float,mx_noise_float,normalize,
   positionWorld,pow,reflect,sin,smoothstep,time,vec2,vec3} from 'three/tsl'
-import {bodyFor} from './crew-body.ts'
+import {bodyFor,retryBody} from './crew-body.ts'
 import {greetTime,type Role} from './crew-greet.ts'
 import {onFeet,parseHands,type Hands,type Standing} from './crew-stand.ts'
 import {dolphin} from './dolphin.ts'
@@ -14,7 +14,7 @@ import type {SkipperId} from './skipper.ts'
 // badge. It borrows the renderer while the sailing scene waits in memory.
 export const gapBetween=1.42
 // Metres from the boards to the highest fingertip of each greeting.
-const stature:Record<SkipperId,number>={nemo:2.18,gabi:2.16,infiesta:2.72,patoso:2.42,gaspar:2.25}
+const stature:Record<SkipperId,number>={nemo:2.18,gabi:2.16,infiesta:2.72,patoso:2.42,capitan:2.2,gaspar:2.25}
 type Vec=ReturnType<typeof vec3>
 // The sun hangs low behind the islands, to the right of the line-up.
 export const sunset=new T.Vector3(.50,.075,-1).normalize()
@@ -245,7 +245,7 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     foam.castShadow=foam.receiveShadow=false
   }
 
-  const people=new Map<Role,Standing>(),hands=new Map<Role,Hands|'pending'>()
+  const people=new Map<Role,Standing>(),hands=new Map<Role,Hands|'pending'>(),asked=new Set<Role>()
   function person(id:Role){
     const ready=people.get(id)
     if(ready)return ready
@@ -256,6 +256,10 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
         if(!r.ok)throw new Error('Manos '+r.status)
         return r.arrayBuffer()
       }).then(data=>hands.set(id,parseHands(data))).catch(()=>{setTimeout(()=>hands.delete(id),2500)})
+    }
+    if(!body&&!asked.has(id)){
+      asked.add(id)
+      setTimeout(()=>{asked.delete(id);retryBody(id)},2500)
     }
     if(!body||!own||own==='pending')return
     const made=onFeet(id,body,own)
