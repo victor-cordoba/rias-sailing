@@ -1,6 +1,6 @@
 # Siguientes tareas
 
-**23 de diciembre · rama paralela `codex/j80-blender-pbr`**. [Revisar las velas y la línea de agua](docs/pruebas/flota-velas/) junto con las [cubiertas, las Cíes y la costa de Vigo y Cangas](docs/revisiones/j80-blender/). La rama incluye la portada de `23256e6`, la tripulación de `5636206` y el selector de `67c5645`. Medir memoria y fluidez al cambiar de barco en Safari de iPad y abrir los cuatro [USDZ](art/flota/) en Vista rápida. Revisar con el otro hilo antes de unir y mantener el ahorro de Actions.
+**23 de diciembre · 0.16.0.** Los barcos, las velas y la costa de `codex/j80-blender-pbr` (`98d07c2`) están en `main`. [Comprobaciones](docs/revisiones/0.16.0/). El selector 3D y las personas nuevas esperan a que León los revise. El commit «Aplaza el selector 3D y las personas nuevas» los separa, pero no hay que recuperar los saludos antiguos: llegarán corregidos en otra rama. Pendientes: rendimiento en Safari de iPhone y iPad, abrir los cuatro [USDZ](art/flota/) en Vista rápida y la postura en el Cat 16.
 
 **Reanudado el 22 de diciembre de 2026 UTC.** La 0.14.0 reúne las viradas, las curvas de velocidad, la [regata con ceñida](docs/pruebas/0.14.0/), las gamelas, las tres ortofotos y el timonel del ILCA. La 0.15.0 añade la luz, la costa y la tripulación modeladas y la nueva Fariña Express. Para la siguiente versión se preparan Pirata Fracasado y el selector 3D de tripulantes. Falta medir el rendimiento en un iPhone y un iPad reales. Pendiente de física: par adrizante según el peso en el ILCA, spinnaker y guardar la partida.
 
