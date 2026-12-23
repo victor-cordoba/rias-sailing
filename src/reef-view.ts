@@ -67,18 +67,16 @@ export function stowage(boom:T.Group,hull:T.Group,main:readonly number[],jib:rea
     uv.needsUpdate=true
   }
   return (mainsail:Cloth,foresail:Cloth|undefined,up:number,out:number)=>{
-    const shown={main:up>.06,jib:out>.06}
-    mainsail.visible=shown.main
+    mainsail.visible=up>.06
     print(mainsail,0,Math.max(.05,up))
     flakes.visible=up<.995
     if(flakes.visible)bundle.pack(1-up)
     if(foresail){
-      foresail.visible=shown.jib
+      foresail.visible=out>.06
       print(foresail,1,Math.max(.05,out))
     }
     roll.visible=out<.995
     const r=.018+.052*Math.sqrt(1-out)
     roll.scale.set(r,axis.length()*.97,r)
-    return shown
   }
 }

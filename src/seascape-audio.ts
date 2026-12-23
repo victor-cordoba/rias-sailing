@@ -45,6 +45,37 @@ function mix(ctx:AudioContext,out:AudioNode){
     voice.start(at)
     voice.stop(at+.5)
   }
+  // Auxiliary diesel: a low firing note with its harmonics and exhaust splutter.
+  let diesel:{notes:OscillatorNode[],level:GainNode,throb:GainNode}|undefined
+  function engine(power?:number){
+    const t=ctx.currentTime
+    if(power===undefined){
+      diesel?.level.gain.setTargetAtTime(0,t,.25)
+      return
+    }
+    if(!diesel){
+      const level=ctx.createGain(),throb=ctx.createGain(),tone=ctx.createBiquadFilter()
+      level.gain.value=0
+      throb.gain.value=.6
+      tone.type='lowpass'
+      tone.frequency.value=420
+      const notes=[1,2,3.02,.5].map((_,i)=>{
+        const note=ctx.createOscillator(),part=ctx.createGain()
+        note.type=i<2?'sawtooth':'triangle'
+        part.gain.value=[.5,.26,.2,.35][i]
+        note.connect(part)
+        if(i===3)part.connect(throb.gain)
+        else part.connect(throb)
+        note.start()
+        return note
+      })
+      throb.connect(tone).connect(level).connect(master)
+      diesel={notes,level,throb}
+    }
+    const hz=27+31*Math.abs(power)
+    diesel.notes.forEach((n,i)=>n.frequency.setTargetAtTime(hz*[1,2,3.02,.5][i],t,.2))
+    diesel.level.gain.setTargetAtTime(.1+.13*Math.abs(power),t,.2)
+  }
   let next=ctx.currentTime+2.3,last=-1
   function play(volume:number,speed:number,wind:number,time:number){
     const t=ctx.currentTime
@@ -150,7 +181,7 @@ function mix(ctx:AudioContext,out:AudioNode){
     connected=false
     last=-1
   }
-  return {play,mute,knock,splash,guest,song,horn}
+  return {play,engine,mute,knock,splash,guest,song,horn}
 }
 
 export class SeascapeAudio{
@@ -177,7 +208,7 @@ export class SeascapeAudio{
   horn(){
     if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)this.sound?.horn()
   }
-  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false,portrait=false){
+  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false,portrait=false,engine?:number){
     const graph=this.output.graph,starring=this.star||portrait&&gasparAboard
     const silent=document.hidden||!this.output.running||!this.output.level||!graph
     if(silent||paused&&!starring){
@@ -204,6 +235,7 @@ export class SeascapeAudio{
     }
     this.active=true
     this.sound.play(1,speedKnots,windKnots,time)
+    this.sound.engine(engine)
     guest.signal(song.failed?this.aboard??visitor:undefined)
   }
 }

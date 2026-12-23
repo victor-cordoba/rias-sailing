@@ -11,7 +11,9 @@ import {overlap,shapeOf,type Overlap,type WaterShape} from './hull-contact.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {defaults,rad,signed,start,type State} from './sim.ts'
 
-export type Obstacle={x:number,z:number,radius:number,vx?:number,vz?:number,hull?:WaterShape}
+export type Obstacle={x:number,z:number,radius:number,vx?:number,vz?:number,hull?:WaterShape,
+  /** The crew has fenders out on this side. */
+  soft?:boolean}
 export type Sounding=(x:number,z:number)=>number
 
 // Bearings describe what the camera initially looks at, independently of heading.
