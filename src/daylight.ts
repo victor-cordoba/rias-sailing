@@ -9,7 +9,11 @@ const filmic=Fn(([colour,exposure]:[Tone,Tone])=>{
   // Deep water has hardly any red. Pushing it below zero cut grey islands
   // out of the blue, so let the extra colour fade out there.
   const least=print.r.min(print.g).min(print.b).div(grey.add(.0001))
-  return mix(vec3(grey),print,smoothstep(.05,.6,least).mul(.2).add(1.06)).clamp(0,1)
+  const vivid=mix(vec3(grey),print,smoothstep(.05,.6,least).mul(.2).add(1.06)).clamp(0,2)
+  // Roll the brightest tones off like film. A hard cut burnt the glitter
+  // and the sunlit sails into flat white.
+  const over=vivid.sub(.78).max(0)
+  return vivid.min(.78).add(over.div(over.mul(4.6).add(1)))
 })
 
 // Foam is drawn without shading. Its whiteness follows the hour.
@@ -74,7 +78,14 @@ export function daylight(renderer:T.WebGPURenderer,scene:T.Scene,light:T.Directi
     // compiled materials still sample, and the next frame fails.
     light.shadow.intensity=active?1:0
     light.shadow.autoUpdate=active
-    if(!active)return
+    if(!active){
+      // Without a boat in view the rays still need their direction: a change
+      // of hour moves the light but not the point it looks at.
+      light.target.position.copy(boat.position)
+      light.position.copy(boat.position).addScaledVector(sun,40)
+      light.target.updateMatrixWorld()
+      return
+    }
     if(lens.right!==reach){
       lens.left=lens.bottom=-reach
       lens.right=lens.top=reach
