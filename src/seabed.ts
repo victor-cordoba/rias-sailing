@@ -60,7 +60,10 @@ export function seabed({at,own,depth:plumb}:ReturnType<typeof coastAt>,slope:Flo
       const face=bank.mul(mix(.17,.045,seen.g)).add(smoothstep(.1,.6,seen.g).oneMinus().mul(1.6))
       const far=seen.r.mul(seen.r).mul(40)
       const coast=mix(face,far,smoothstep(22,60,bank))
-      const depth=mix(coast,close.r.mul(close.r).mul(12),mine).add(positionWorld.y).max(0).toVar()
+      // The cove of San Martiño has its own finer map, estimated from photos.
+      // Its colour asks for a steeper step beyond the first two metres.
+      const metre=close.r.mul(close.r).mul(12),inlet=metre.mul(smoothstep(1.2,4.5,metre).mul(.5).add(1))
+      const depth=mix(coast,inlet,mine).add(positionWorld.y).max(0).toVar()
       const floor=metres.add(shift)
       const patch=texture(rippleTile(),floor.div(131)).level(fit(256,131)).a.mul(.45).add(texture(rippleTile(),floor.div(37)).level(fit(256,37)).a.mul(.35)).add(texture(bubbles(),floor.div(29)).level(fit(256,29)).r.mul(.16))
       // Weed holds on to rock: thick beside the headlands, in patches on sand.
@@ -73,7 +76,7 @@ export function seabed({at,own,depth:plumb}:ReturnType<typeof coastAt>,slope:Flo
       const net=a.min(b).mul(near).mul(smoothstep(.1,.9,depth)).mul(smoothstep(2.5,7,depth).oneMinus())
       const pale=mix(vec3(.255,.198,.132),vec3(.205,.17,.115),cloudy)
       const bottom=mix(pale.mul(sand),vec3(.034,.040,.022),weed.mul(.86)).mul(net.mul(1.5).add(.92))
-      const wet=mix(mix(bottom,pale.mul(.86),smoothstep(.2,.7,seen.g).max(mine)),bottom,smoothstep(0,.6,depth))
+      const wet=mix(mix(bottom,mix(pale.mul(.86),vec3(.33,.236,.150),mine),smoothstep(.2,.7,seen.g).max(mine)),bottom,smoothstep(0,.6,depth))
       const through=mix(vec3(-.60,-.122,-.110),vec3(-.80,-.35,-.39),cloudy).mul(depth).exp()
       const glow=body.mul(depth.mul(mix(-.16,-.5,cloudy)).exp().oneMinus())
       // Light scattered between pale sand and surface is what makes a cove shine.
