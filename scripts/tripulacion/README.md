@@ -28,7 +28,7 @@ Para sumar a alguien al selector: `roster` en `src/crew-select.ts`, su saludo en
 Para los tres amigos, la cabeza parte de un modelo 3D hecho por el generador Tripo H3.1 dentro de Higgsfield a partir de un recorte de foto con una sola persona, con su permiso. El original (unos 60 MB), el recorte, los puntos de la cara y los archivos de Blender son privados: no están en Git ni en la web. Lo que sí está es el resultado ligero y estos pasos:
 
 1. `sim.py <id>` y `compose.py <id>`: cuerpo, postura y ropa, sin pelo ni ojos (`MADE`).
-2. `cabeza.py <id> <cabeza.glb> <puntos.npy> [triángulos] [lado en px de la imagen de los puntos]`: suelda las costuras, gira y escala la cabeza hasta que sus 468 puntos coinciden con los del cuerpo, quita placas y restos, aligera cara y pelo por separado y reparte de nuevo la textura. `--frente <glb> <png>` saca la vista de frente para medir los puntos.
+2. `cabeza.py <id> <cabeza.glb> <puntos.npy> [triángulos] [lado en px de la imagen de los puntos]`: suelda las costuras, gira y escala la cabeza hasta que sus 468 puntos coinciden con los del cuerpo, quita placas y restos, aligera cara y pelo por separado y reparte de nuevo la textura. `--frente <glb> <png>` saca la vista de frente para medir los puntos. En `people.py`, `corte` es la altura del corte en la garganta y `tope` donde se nivela por detrás: siempre por debajo del pelo de la nuca. Con `gorra`, la visera generada llega en varias hojas rotas y `cuello.sheet` cose una sola encima, con la misma forma.
 3. `cabeza_piel.py` (lo usa el anterior): iguala el tono con el cuello y pasa color, relieve y rugosidad al atlas.
 4. `bake.py`, `paint.py`, `hands.py` y `drape.py`, como siempre. El atlas mide 2048 × 4096: arriba el cuerpo, abajo la cabeza (`tall: 2`).
 

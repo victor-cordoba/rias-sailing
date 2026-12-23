@@ -2,6 +2,9 @@
 
 ## En desarrollo
 
+- **Nucas enteras**. Gabi recupera la visera de la gorra, que lleva hacia atrás, y el pelo de Grumete Patoso acaba suave en el cuello en vez de cortarse. Repasado también Infiesta.
+- **Gaspar se sienta de verdad**. La cola dobla sobre el banco y descansa en el suelo en los cuatro barcos. En el Oceanis usa el asiento del timonel. Al cambiar de banda la barre por la cubierta sin atravesar la bañera.
+- **Pantalones rematados**. Bajos rectos y sin mellas, entrepierna continua y pliegues irregulares en la espinilla.
 - **Mástiles y botavaras del Oceanis y del Cat 16** con el mismo perfil ovalado y ranura que el J/80. El ILCA conserva sus tubos redondos, como el real.
 - **Nemo y O Capitán do Carallo mejor vestidos**. Chubasquero y chaquetón cuelgan sueltos y los pantalones caen rectos, de pie y sentados.
 - **J/80 más fiel**. El mástil y la botavara son perfiles de aluminio con la ranura de la vela y su pinzote, y la cubierta tiene paneles antideslizantes grises separados por gelcoat liso.
