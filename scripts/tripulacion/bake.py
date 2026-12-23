@@ -36,7 +36,7 @@ if made:
     K=np.load(f'{TMP}/cabeza-{id}.npz');M_=K['marks'];chin=M_[152];Q_,T_=K['q'],K['T'];c_=Q_[T_].mean(1);U_=K['uv'].mean(1);n_=K['colour'].shape[0]
     tone=K['colour'][np.clip(((1-U_[:,1])*n_).astype(int),0,n_-1),np.clip((U_[:,0]*n_).astype(int),0,n_-1)]/255.
     T_=T_[~scraps(c_,tone,M_,made)];c_=Q_[T_].mean(1)
-    E_=np.sort(np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]),1);e_,k_=np.unique(E_,axis=0,return_counts=True);e_=e_[k_==1];T_=T_[(c_[:,1]<M_[234][1]+.06)&(c_[:,2]<M_[234][2]+.02)];rim=cKDTree(np.concatenate([Q_[e_[:,0]]*(1-t)+Q_[e_[:,1]]*t for t in (0,.25,.5,.75)]))
+    E_=np.sort(np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]),1);e_,k_=np.unique(E_,axis=0,return_counts=True);e_=e_[k_==1];T_=T_[(c_[:,1]<M_[234][1]+(.06 if made.get('placas') else .012))&(c_[:,2]<M_[234][2]+.02)];rim=cKDTree(np.concatenate([Q_[e_[:,0]]*(1-t)+Q_[e_[:,1]]*t for t in (0,.25,.5,.75)]))
     bt=BVHTree.FromPolygons(Q_.tolist(),T_.tolist());sk=parts['skin'];q=co(sk);nq=normals(sk);zone=(gi('head','neck')>.35)&(r[:,2]>neck-.05);aim_=np.zeros_like(q);under_=np.zeros(len(q),bool);deep=np.zeros(len(q))
     for i in np.nonzero(zone&(q[:,2]<M_[234][2]))[0]:
         l_,m_,_,d_=bt.find_nearest(Vector(q[i]))
@@ -47,7 +47,7 @@ if made:
     A_=adjacency(sk);free=zone&~under_;D_=np.zeros(len(q));D_[~free]=1;from scipy.sparse import diags as dg
     L=dg(D_)+dg(1-D_)@(1.002*identity(len(q))-A_);mv=np.stack([spsolve(L.tocsc(),aim_[:,a]*under_) for a in range(3)],1)
     setco(sk,q+mv);print('cuello: bajo la piel',under_.sum(),'mayor tirón mm',(abs(mv).max()*1e3).round(1))
-    up_=(q+mv)[:,2]-chin[2];face=zone&((under_&(deep<.022)&(up_<.075-.55*np.clip((q[:,1]*-1+chin[1]+.075),0,1)))|(~under_&(up_<(.062 if made.get('placas') else .075))))
+    up_=(q+mv)[:,2]-chin[2];face=zone&((under_&(deep<.022)&(up_<.075-.55*np.clip((q[:,1]*-1+chin[1]+.075),0,1)))|(~under_&((up_<.062) if made.get('placas') else (up_+made['corte']-((q+mv)[:,1]-chin[1])*.62<.030))))
 hippie=p.P.get('prenda')=='hippie'
 if hippie:face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-.19)&(r[:,2]<neck+.02) # open shirt
 h=copy(parts['skin'],'head');dele(h,face)

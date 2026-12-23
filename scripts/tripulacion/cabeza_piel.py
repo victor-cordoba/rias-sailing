@@ -29,9 +29,9 @@ if 'piel' in OWN:
     # sunburn and the cast of the photograph, eased on everything warm
     now=np.median(lin(S[SKIN&(oval<1)]),0);w=nd.gaussian_filter((np.clip((S[...,0]-S[...,1]-.03)/.06,0,1)*ok).astype('f4'),1.5)[...,None];S=np.clip(srgb(lin(S)*(1+w*(lin(hexa(OWN['piel']))/now-1))),0,1)
 # tone along the open edge of the neck, and of the whole face
-E=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1);e_,n_=np.unique(E,axis=0,return_counts=True);rim=np.unique(e_[n_==1]);rim=rim[q[rim,2]<M[1][2]];edge=cKDTree(q[rim])
-gap=np.full((SZ,SZ),9.,'f4');k=ok&(R[...,2]<M[1][2]);gap[k]=edge.query(R[k])[0]
-bright=.72*np.median(S.mean(2)[SKIN&(oval<1)]);near=SKIN&(gap<.030)&(gap>.0015)&(S.mean(2)>bright);print('borde',near.sum());tree=cKDTree(R[near]);tone=lin(S[near]);face=np.median(lin(S[SKIN&(oval<1)]),0);neck=.55*np.median(tone,0)+.45*face*[.92,.86,.83]
+E=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1);e_,n_=np.unique(E,axis=0,return_counts=True);rim=np.unique(e_[n_==1]);TOP=M[1][2]+(0 if OWN.get('placas') else .035);rim=rim[q[rim,2]<TOP];edge=cKDTree(q[rim])
+gap=np.full((SZ,SZ),9.,'f4');k=ok&(R[...,2]<TOP);gap[k]=edge.query(R[k])[0]
+bright=.72*np.median(S.mean(2)[SKIN&(oval<1)]);TAN=SKIN|(ok&(warm>.11)&(R[...,2]<TOP)&(not OWN.get('placas')));near=TAN&(gap<.030)&(gap>.0015)&(S.mean(2)>bright);print('borde',near.sum());tree=cKDTree(R[near]);tone=lin(S[near]);face=np.median(lin(S[SKIN&(oval<1)]),0);neck=.55*np.median(tone,0)+.45*face*[.92,.86,.83]
 def match(c,p,rel):
     """Stock skin keeps its detail and takes the tone of the head."""
     rel=1+(rel-1)*.55
@@ -62,7 +62,7 @@ def maps():
     # the last centimetre fades into the averaged tone the neck is painted with
     scrap=ok&((gap<.022)|(OWN.get('placas',False)&(R[...,2]<M[1][2]-.012)))&(warm<.10)&(lum>.26)&(R[...,1]>M[172][1]);c[scrap]=np.array([.19,.14,.11])*(.6+.8*lum[scrap][:,None])
     if OWN.get('placas'):k=ok&(R[...,1]>M[152][1]+.075)&(R[...,2]<M[1][2]-.010)&(lum>.30)&(warm<.12);c[k]=np.array([.20,.145,.11])*(.6+.6*lum[k][:,None])
-    k=(gap<.016)&(SKIN|(warm>.19));d,i=tree.query(R[k],400);t=np.clip(1-gap[k]/.016,0,1)[:,None];t=t*t*(3-2*t);m=tone[i].mean(1);m=srgb(m);c[k]=c[k]*(1-.9*t)+m*.9*t
+    W_=.016 if OWN.get('placas') else .026;k=(gap<W_)&(TAN|(warm>.19))&((S.mean(2)>bright)|OWN.get('placas',False));d,i=tree.query(R[k],400);t=np.clip(1-gap[k]/W_,0,1)[:,None];t=t*t*(3-2*t);m=tone[i].mean(1);m=srgb(m);c[k]=c[k]*(1-.9*t)+m*.9*t
     eye=nd.gaussian_filter(lids().astype('f4'),1.2)
     r=K['rough'].astype('f4')/255;r=np.where(SKIN,.52,np.clip(r,.55,.8));r=r*(1-eye)+.10*eye
     i=nd.distance_transform_edt(~ok,return_distances=False,return_indices=True)
