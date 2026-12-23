@@ -198,7 +198,10 @@ for k,i in part.items():
 valid=pid>=0
 # contact shadow, a little warmer on skin than on cloth
 ao=np.clip(Z['ao'],0,1);ao=.30+.70*ao # arms move away: what was hidden must not stay black
-sk=np.isin(pid,[part['head'],part['arms']]);eye=pid==part.get('eyes',-9);k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
+sk=np.isin(pid,[part['head'],part['arms']])
+# the fist the model was baked with leaves bars across the fingers once it opens
+q_=Z['R'];A_=np.stack([abs(q_[...,0]),q_[...,1],q_[...,2]],-1);f_=ss(.035,.075,(A_-wr)@((wr-el)/np.linalg.norm(wr-el)))*(pid==part['arms'])*(q_[...,2]>hip-.25)*(abs(q_[...,0])>sh[0]+.1);ao=ao+(1-ao)*.72*f_
+eye=pid==part.get('eyes',-9);k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
 A=np.where(sk[...,None],np.stack([A[...,0]**.75,A[...,0]**1.05,A[...,0]**1.08],-1),A);col=np.clip(col*A,0,1)
 # relief: folds plus painted height, in tangent space
 D_=np.zeros((SZ,SZ),'f4')

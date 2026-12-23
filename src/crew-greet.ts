@@ -120,5 +120,5 @@ export function greeting(id:Role,b:Build,t:number,clock:number):Pose{
   const up=hold(t,.15,.7,2.1,2.7),swing=sin((t-.6)*9.5)*up,shy=hold(t,2.3,2.75,3.2,3.75)
   return figure(b,{...r,hip:plus(r.hip,[.02*shy,0,0]),roll:r.roll-.02*up,yaw:r.yaw-.05*shy,
     look:[.05*swing*.3-.10*shy,-.02*up+.14*shy,.07*up-.09*shy],
-    hands:[port,lift(star,wave(.80,.52,.06+.27*swing),up)],open:up})
+    hands:[port,lift(star,wave(.82,.52,.06+.27*swing),up)],open:up})
 }
