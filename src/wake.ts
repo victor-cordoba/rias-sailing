@@ -148,6 +148,7 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
     for(let i=0;i<size;i++){
       const p=trail[i+skip],age=Math.max(0,s.time-p.time)
       const fade=Math.max(0,1-age/8)**2*p.power*Math.min(1,(size-i-1)/6)
+      const birth=T.MathUtils.smoothstep(age,0,.38)
       for(let j=0;j<4;j++){
         const sign=j<2?-1:1
         const scallop=Math.sin(p.time*5+sign*.8)+.28*Math.cos(age*9)
@@ -156,7 +157,8 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
         const index=bow+i*6+j
         pos.setXYZ(index,u,projected?0:water(u,v)+.028,v)
         uv.setXY(index,j%2,p.distance/4.76-sideTile+sign*.21+age*.023)
-        color.setXYZW(index,.76,.91,.91,fade*(.67+scallop*.19)*(j%2?.72:1))
+        // Rise from the quarter: the ribbon must not begin with a straight cut.
+        color.setXYZW(index,.76,.91,.91,birth*fade*(.67+scallop*.19)*(j%2?.72:1))
       }
       // Each packet keeps the turning rate at emission.
       const aft=profile.length*.21

@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.17.0 · 4 boats · 25 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.18.0 · 4 boats · 25 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -106,4 +106,4 @@ Two AIs, Blender, real Galician terrain and about 30 hours of commits. We tell t
 
 [Controls (Spanish)](docs/JUGAR.md) · [Changelog (Spanish)](CHANGELOG.md) · [Asset credits (Spanish)](ASSETS.md) · [Test archive (Spanish)](docs/pruebas/)
 
-Terrain and aerial photos from IGN, PNOA and Xunta de Galicia, CC BY 4.0 · [Sources and licences](GEODATA.md). This is a game. Do not use it for real navigation.
+Terrain and aerial photos from IGN, PNOA and Xunta de Galicia, and seabed from EMODnet Bathymetry, CC BY 4.0 · [Sources and licences](GEODATA.md). This is a game. Do not use it for real navigation.

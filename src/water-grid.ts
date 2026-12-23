@@ -8,6 +8,9 @@ export function waterGrid(){
   const water=new T.PlaneGeometry(1,1,170,170),pos=water.attributes.position
   const stretch=(v:number)=>v*(85+Math.pow(v,4)*22000)+Math.sign(v)*Math.max(0,(Math.abs(v)-.39)/.11)**3*30000
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,stretch(pos.getX(i)),0,-stretch(pos.getY(i)))
+  // The material solves the slope of the same waves at every pixel. The
+  // mesh only keeps a constant upward normal for the pipeline.
+  for(let i=0;i<pos.count;i++)water.attributes.normal.setXYZ(i,0,1,0)
   // The stretched grid is monotonic in X and Z. Interpolate the exact
   // PlaneGeometry triangle beneath a floating object, including distant cells.
   const segments=water.parameters.widthSegments, stride=segments+1
@@ -37,7 +40,6 @@ export function waterGrid(){
   function update(wave:Wave,cx:number,cz:number,time:number,chop:number){
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),time,chop,footprint[i]))
     pos.needsUpdate=true
-    water.computeVertexNormals()
   }
   return {water,pos,stride,footprint,cell,surfaceY,update}
 }
