@@ -13,10 +13,27 @@ Si se sustituye un `.bin`, borra o regenera su `<id>-manos.bin`: sin él, el sel
 
 Para sumar a alguien al selector: `roster` en `src/crew-select.ts`, su saludo en `src/crew-greet.ts`, su estatura en `src/crew-stage.ts`, el bajo de su ropa en `src/crew-stand.ts` y una miniatura `<id>-cara.webp` de 256 px.
 
-`compose.py <id>` hace una vista previa. `MAKEHUMAN` apunta a los datos CC0 y `TRIPULACION_TMP` a la carpeta de trabajo. Nemo es una cara original. Infiesta, Gabi y Patoso se modelan con los parámetros de `people.py` a partir de cómo son los amigos de León, que dieron su conformidad el 23 de diciembre de 2026. Ninguna fotografía entra en las texturas, en Git ni en la web.
+`compose.py <id>` hace una vista previa. `MAKEHUMAN` apunta a los datos CC0 y `TRIPULACION_TMP` a la carpeta de trabajo. Nemo es una cara original. Infiesta, Gabi y Patoso se modelan con los parámetros de `people.py` a partir de cómo son los amigos de León, que dieron su conformidad el 23 de diciembre de 2026. Ninguna fotografía entra en Git ni en la web.
 
 ## Caras medidas, pelo y manos
 
 - `ajuste.py <id> <marcas.pkl> <base.npz> <base_lm.npy>` ajusta los mandos de MakeHuman a 468 puntos medidos en fotografías privadas con MediaPipe (Apache 2.0), en local. Las fotos y sus puntos quedan fuera del repositorio. `caras.json` guarda solo los mandos resultantes y un desplazamiento suave.
 - `hair.py` hace pelo, barba, cejas y pestañas con tiras estrechas. La franja superior del atlas lleva los mechones, con transparencia; `alphaTest` los recorta en el juego.
 - `rig.py` cierra la mano sobre un cilindro de 14,5 mm de radio, el de la caña y la escota. `grip` y `thumb` son su centro y su eje.
+
+## Cabezas generadas (Infiesta, Gabi y Grumete Patoso)
+
+Para los tres amigos, la cabeza parte de un modelo 3D hecho por el generador Tripo H3.1 dentro de Higgsfield a partir de un recorte de foto con una sola persona, con su permiso. El original (unos 60 MB), el recorte, los puntos de la cara y los archivos de Blender son privados: no están en Git ni en la web. Lo que sí está es el resultado ligero y estos pasos:
+
+1. `sim.py <id>` y `compose.py <id>`: cuerpo, postura y ropa, sin pelo ni ojos (`MADE`).
+2. `cabeza.py <id> <cabeza.glb> <puntos.npy> [triángulos] [lado en px de la imagen de los puntos]`: suelda las costuras, gira y escala la cabeza hasta que sus 468 puntos coinciden con los del cuerpo, quita placas y restos, aligera cara y pelo por separado y reparte de nuevo la textura. `--frente <glb> <png>` saca la vista de frente para medir los puntos.
+3. `cabeza_piel.py` (lo usa el anterior): iguala el tono con el cuello y pasa color, relieve y rugosidad al atlas.
+4. `bake.py`, `paint.py` y `hands.py`, como siempre. El atlas mide 2048 × 4096: arriba el cuerpo, abajo la cabeza (`tall: 2`).
+
+En `people.py`, `cabeza` guarda los ajustes de cada persona. El sombrero vaquero de Infiesta está en `dress.py`, sin usar. Sin los archivos privados no se pueden repetir los pasos 2 y 3; el juego no los necesita.
+
+## Cuerpos
+
+El esqueleto tiene 163 huesos con pesos profesionales de MakeHuman (CC0), agrupados en 23, con huesos de torsión en brazo, antebrazo y muslo. Es la misma base que usa Anny, de Naver. `limbs()` en `people.py` da musculatura de quien navega: hombro, brazo, antebrazo, muslo y gemelo. `paint.py` añade rótula, tendón, tibia y pliegues del codo.
+
+De pie en el Oceanis, `src/crew-stand.ts` cambia el bajo arrugado de la postura sentada por uno que cuelga; necesita `<id>-manos.bin`. Mientras llega se ve el cuerpo sentado normal.

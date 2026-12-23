@@ -98,7 +98,7 @@ export function gasparSolver(hinge:[number,number]){
     const hands=[-1,1].map(side=>vector(frames[side<0?4:10].p))
     if(!afloat){
       origin.y+=.12-.07*ramp(frames[0].y[1],.25,.8)
-      // Lean over a little when both fins would fall short.
+      // Lean over and stoop a little when both fins would fall short.
       const short=new T.Vector3()
       hands.forEach((hand,i)=>{
         const gap=hand.clone().sub(new T.Vector3((2*i-1)*root.x,root.y,root.z).multiplyScalar(size)
@@ -106,7 +106,7 @@ export function gasparSolver(hinge:[number,number]){
         short.addScaledVector(gap,Math.max(0,far-1.2*size*root.distanceTo(tip))/far)
       })
       short.multiplyScalar(.5)
-      short.y=0
+      short.y=Math.min(0,1.5*short.y)
       origin.add(short.clampLength(0,.16))
     }
     stations.forEach((z,i)=>put(i,turns[i],line[i].add(origin),new T.Vector3(0,0,z)))
