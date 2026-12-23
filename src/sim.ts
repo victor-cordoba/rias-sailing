@@ -5,14 +5,14 @@ import {j80Boom} from './j80-shrouds.ts'
 import {catStop,rollCat,spill,type Trapeze} from './trapeze.ts'
 import {drawing,polarSpeed} from './polar.ts'
 import {windSea} from './wind-sea.ts'
-import {crossDinghy,type Hiker} from './hiking.ts'
+import {ballasted,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
 
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
 export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
@@ -114,8 +114,20 @@ export function step(s:State,c:Input,dt:number,level=0){
   s.aback=Math.sign(s.aback)*Math.max(0,Math.abs(s.aback)-dt)
   if(s.jibBack||backed)s.jibBack=ease(s.jibBack,backed,dt,.31)
   if(Math.abs(s.jibBack)<.001)s.jibBack=0
+  // The dinghy answers to its sailor. Heeled to leeward it drags and luffs,
+  // hiked flat it runs free, and too much weight in a lull bears it away.
+  const rest=-force*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised)
+  let equilibrium=rest,sag=0
+  if(s.boat==='ilca'){
+    const gain=dt*1.5,goal=hikeGoal(s.weight,rest)
+    s.hike+=Math.max(-gain,Math.min(gain,goal-s.hike))
+    if(s.weight!=='auto'){
+      equilibrium=ballasted(rest,s.hiker?.side??0,s.hike)
+      sag=(equilibrium-rest)*-Math.sign(aw.angle)
+    }
+  }
   const windage=bare*trapped*pressure*(s.boat==='ilca' ? .72 : .59)
-  const desired=Math.min(model.cap*knot,target*(1-.08*c.tiller**2)*drag)*(1-s.damage*.0025)-windage
+  const desired=Math.min(model.cap*knot,target*(1-.08*c.tiller**2)*drag*(sag?heelDrag(equilibrium,rest):1))*(1-s.damage*.0025)-windage
   // Signed leeway in degrees, positive to starboard. Through-water
   // speed remains the magnitude, heading is still the bow direction.
   if(s.boat==='ilca'){
@@ -149,9 +161,9 @@ export function step(s:State,c:Input,dt:number,level=0){
   const adrift=Math.max(0,Math.min(1,(56-twa)/11))
   const cant=-Math.sin(signed(c.from-s.heading)*rad)*bare*adrift*pressure
   const assisted=backed*pressure*(s.boat==='oceanis'?5.8:s.boat==='ilca'?10:7.2)
-  s.yaw=ease(s.yaw,rudder+cant*model.turn*.53+assisted,dt,model.yawTime)
+  const helm=sag*Math.sign(aw.angle)*.17*Math.max(0,Math.min(1,s.speed/1.6))
+  s.yaw=ease(s.yaw,rudder+helm+cant*model.turn*.53+assisted,dt,model.yawTime)
   s.heading=wrap(s.heading+s.yaw*dt)
-  const equilibrium=-force*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised)
   const risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
   const lean=Math.abs(risk)*49>Math.abs(equilibrium)?risk*49:equilibrium
   if(s.boat==='cat16')rollCat(s,lateral,aw.speed,dt)

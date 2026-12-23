@@ -16,7 +16,7 @@ export function overpowered(s:State,c:Input,angle:number,knots:number,dt:number)
   const drive=load>.31&&c.wind>=10&&Math.abs(s.boom)<=c.sheet+8
   // Store the direction as well as time under load. A tack cannot
   // reuse the heeling impulse built up on the opposite side.
-  if(drive&&side*s.risk>=0)s.risk=side*Math.min(1,Math.abs(s.risk)+dt*load*.44)
+  if(drive&&side*s.risk>=0)s.risk=side*Math.min(1,Math.abs(s.risk)+dt*load*.44*(s.weight==='auto'?1:1.45-.45*s.hike))
   else s.risk=Math.sign(s.risk)*Math.max(0,Math.abs(s.risk)-dt*1.1)
   return s.risk
 }

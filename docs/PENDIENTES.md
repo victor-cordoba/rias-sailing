@@ -7,8 +7,8 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | | Qué | Estado |
 | --- | --- | --- |
 | 1 | Fluidez en el móvil: oleaje más barato, resolución que se ajusta sola y medidor con `?medir` | Hecho, sin medir en un iPhone |
-| 2 | Cámara y postura de la tripulación en el Cat 16 | Pendiente |
-| 3 | El peso del patrón cuenta en el ILCA | Pendiente |
+| 2 | Cámara y postura de la tripulación en el Cat 16 | Hecho: a bordo se mira por encima del proel |
+| 3 | El peso del patrón cuenta en el ILCA | Hecho |
 | 4 | Guardar también paseos y regatas a medias | Pendiente |
 | 5 | Spinnaker | Pendiente |
 | 6 | Instalar el juego y seguir sin red | Pendiente |

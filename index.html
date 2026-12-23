@@ -137,6 +137,14 @@
     <small>Viento por estribor, mayor automática y doble trapecio. Conservas tu posición.</small>
   </div>
   <div id="foil" hidden>
+    <label for="weight">Peso del patrón</label>
+    <select id="weight" aria-describedby="weight-tip">
+      <option value="auto">Automático</option>
+      <option value="in">Dentro, en el centro</option>
+      <option value="seat">Sentado en la banda</option>
+      <option value="out">Colgado fuera</option>
+    </select>
+    <p id="weight-tip">En automático se cuelga cuando el viento lo pide. Si lo dejas dentro con viento, el barco escora, orza y puede volcar. Con poco viento, colgarse escora a barlovento y el barco arriba.</p>
     <label for="board">Orza <output id="travel"></output></label>
     <input id="board" type="range" value="100" min="0" max="100" step="5" aria-describedby="board-tip">
     <div class="ends"><span>Subir</span><span>Bajar</span></div>
