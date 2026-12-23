@@ -2,6 +2,10 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Si va a tirones
+
+El juego baja solo la resolución cuando el móvil va justo y la recupera cuando sobra. En **Ajustes → Imagen** se lee cómo está. Para medirlo, abre `/?medir`, deja el móvil quieto algo más de dos minutos y pulsa **Compartir**. Con la batería en ahorro, el iPhone no pasa de 30 imágenes por segundo.
+
 ### Leer los catavientos · En pruebas en la rama de barcos
 
 Acércate con **Imagen** y mira las cintas cerca del borde delantero de la vela. Las rojas están a babor y las verdes a estribor. En ceñida, busca que ambas apunten a popa. Si se levanta la de barlovento, prueba a cazar un poco. Si se levanta la de sotavento, amolla. Al virar cambia el color que queda a barlovento.
@@ -34,9 +38,58 @@ En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso
 
 ### ¿Quién lleva el barco?
 
-Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Capitán Nemo**, **Grumete Patoso** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
+Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Infiesta**, **Grumete Patoso**, **Capitán Nemo** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
+
+### Vuelco del Cat 16
+
+Con mucho viento, un patín en el aire y la mayor demasiado cazada, el catamarán acaba volcando. Antes avisa: toca **Amollar** o cae a sotavento. Con la mayor en Auto no vuelca. Para adrizarlo, nadad hasta el patín hundido, poneos de pie en él, colgaos los dos del cabo de adrizar y subid por la proa. Con el Cat 16 elegido, **Practicar vuelco** lo ensaya con 25 nudos.
+
+### Mueve el peso en el ILCA
+
+Con el ILCA, toca **Peso** junto a la caña. **Automático** cuelga al patrón cuando el viento lo pide. **Dentro** deja escorar el barco: orza, frena y vuelca antes. **Colgado** con poco viento lo escora a barlovento y hace que arribe, así que sirve para gobernar con el cuerpo. **Sentado** queda en medio. Las fuerzas son aproximadas.
+
+### Vira desde cubierta
+
+En el menú del logo, **Virar desde cubierta** te pone en la bañera del J/80 con las dos escotas del foque en las manos. Son dos viradas, una por cada amura, y las indicaciones de arriba te llevan paso a paso:
+
+1. Ciñe con velocidad y mete la caña.
+2. Cuando la proa llega al viento, toca **Largar** en la escota que trabajaba.
+3. Mantén pulsado **Cazar** en la otra antes de que el foque coja viento. Si tardas, las últimas vueltas cuestan mucho más.
+4. Centra la caña y recupera velocidad.
+
+Si largas tarde, el foque se acuartela y frena. Si largas pronto, flamea antes de virar. Al final te dice qué mejorar. La mayor la lleva la tripulación.
+
+### Repetición y barco fantasma
+
+**Ver repetición**, en el menú del logo y al terminar la regata, vuelve a pasar lo navegado: hasta seis minutos. Puedes mover la barra, ir de ×0,25 a ×4, girar la cámara o subir a bordo. Al salir, el barco sigue donde estaba.
+
+Tu mejor regata queda guardada en el dispositivo. En la siguiente navega a tu lado un barco translúcido que repite aquella marca. No choca ni quita viento. Se quita en **Ajustes → Salida → Barco fantasma**.
+
+### Juega sin red
+
+Abre **Ajustes → Imagen** y toca **Guardar para jugar sin red**. Baja el juego entero, unos 26 MB, así que conviene hacerlo con wifi. Desde entonces se abre también sin cobertura y la copia se pone al día sola cuando sale una versión nueva. El mismo botón la borra.
+
+En el iPhone, añádelo antes a la pantalla de inicio (**Compartir → Añadir a pantalla de inicio**) y guarda la copia desde ese icono, porque no comparte los datos con Safari.
+
+### Toma rizos, iza y arría
+
+En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y elige **Todo el trapo**, **Primer rizo**, **Segundo rizo**, **Solo foque** o **Velas abajo**. La mayor se pliega sobre la botavara y el foque se enrolla en su estay. Con menos vela el barco escora y abate menos. Con poco viento pierde velocidad; por encima de unos 20 nudos, en ceñida, un rizo lo hace más rápido, porque deja de arrastrar la regala por el agua. Para subir la mayor hay que ponerse cerca del viento: si no puede subir, el propio botón avisa con «Aproa al viento para izar». Las velas elegidas se guardan con la travesía. En los paseos, la regata y las prácticas se navega siempre con todo el trapo. Las áreas y las fuerzas son aproximadas.
+
+### Atraca a motor
+
+En el menú del logo, **Atracar a motor** te deja con el Oceanis frente a un pantalán de prácticas, con las velas abajo y las defensas puestas. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
+
+1. Acércate a unos 2 nudos, en ángulo, y frena dando atrás. Al ir atrás la hélice lleva la popa a babor, justo hacia el pantalán.
+2. Casi parado y pegado, pulsa **Dar cabos**. La tripulación da el esprín de proa, los dos largos y el esprín de popa, y los cobra.
+3. Para salir, pulsa **Largar cabos**. Queda el esprín de proa: con avante despacio y la rueda a babor, la popa se abre. Punto muerto, **Largar esprín** y atrás.
+
+El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Puedes cambiarlo en Ajustes. En navegación libre, el J/80 y el Oceanis también tienen motor: aparece con **Velas abajo** y mientras se iza la mayor, y así puedes aproarte. Las fuerzas son aproximadas y el pantalán no existe en la ría.
+
+### Iza el spinnaker del J/80
+
+En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
 
 ### Vuelco en vela ligera
 
@@ -56,6 +109,8 @@ Toca **Capitán → Regata** o abre [la salida](https://sailing.victorcordoba.co
 2. La boya A está justo contra el viento, así que hay que ceñir y virar. Sigue la flecha. Cuando ponga **Vira**, lleva la caña a fondo hacia la vela y céntrala al llegar a la otra amura. Con **Deja paso**, cae un poco y pasa por la popa del rival.
 3. Deja las boyas amarillas **A** y **B** a babor, por ese orden. Cruza el tramo verde junto a cada boya. La flecha te indica cuánto debes cambiar tu rumbo, hacia la izquierda o hacia la derecha. La caña se empuja hacia la banda contraria al giro.
 4. De A a B y de B a la meta se navega abierto, con una trasluchada en B. Abre la carta para localizar a los tres rivales. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
+
+Hay preferencias de paso. Amurado a babor cedes a quien viene a estribor. En la misma amura se aparta quien alcanza y, si vais en paralelo, quien navega a barlovento. Los rivales también las cumplen: con preferencia mantienen el rumbo. Si obligas a uno a esquivarte, es falta y suma cinco segundos a tu tiempo.
 
 Sales con escota manual. La mayor automática que usabas en el paseo se recupera al salir de la regata. Durante la cuenta atrás soplan 14 nudos del 015°. Después los cuatro J/80 reciben las mismas rachas y cambios de dirección. El recorrido y las reglas son de juego. La clasificación durante la manga es provisional. La bocina de salida y llegada necesita el sonido activado.
 
@@ -206,7 +261,7 @@ Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar co
 <details>
 <summary>Fariña Express · Planeadora o moto de agua</summary>
 
-Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con las flechas o con su icono, arrastra para girarla, elige patrón entre **Sito Miñanco**, **Nemo**, **O Capitán do Carallo** y **Gaspar**, activa el sonido si quieres (Gaspar trae su canción) y pulsa **Arrancar**. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
+Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con su icono o con las flechas del teclado, arrastra para girarla, elige patrón entre **Sito Miñanco**, **Nemo**, **O Capitán do Carallo** y **Gaspar**, activa el sonido si quieres (Gaspar trae su canción) y pulsa **Arrancar**. Durante la historia, un toque completa la frase o pasa a la siguiente. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
 
 El atajo sigue disponible. En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
 

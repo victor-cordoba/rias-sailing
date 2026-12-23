@@ -5,8 +5,7 @@ import {build,greeting,greetTime} from '../src/crew-greet.ts'
 import {parseBody,crewSolver} from '../src/crew-body.ts'
 import {parseHands} from '../src/crew-stand.ts'
 
-// Infiesta waits outside the site, and still has to greet well.
-const file=name=>new URL((name.startsWith('infiesta')?'../art/tripulacion/infiesta/':'../public/tripulacion/')+name,import.meta.url)
+const file=name=>new URL('../public/tripulacion/'+name,import.meta.url)
 const read=name=>{
   const b=readFileSync(file(name))
   return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)

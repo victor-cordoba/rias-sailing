@@ -1,0 +1,52 @@
+# Lo que falta
+
+Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el plan de ataque inicial, [las siguientes tareas](../NEXT_TASKS.md), [la hoja de ruta](../ROADMAP.md), [el plan de acción](PLAN-DE-ACCION.md), [el backlog](BACKLOG.md) y [el relevo](RELEVO.md). Si algo contradice a esos documentos, manda esta lista. El orden es lo que más nota quien juega.
+
+## Navegar
+
+| | Qué | Estado |
+| --- | --- | --- |
+| 1 | Fluidez en el móvil: oleaje más barato, resolución que se ajusta sola y medidor con `?medir` | Hecho, sin medir en un iPhone |
+| 2 | Cámara y postura de la tripulación en el Cat 16 | Hecho: a bordo se mira por encima del proel |
+| 3 | El peso del patrón cuenta en el ILCA | Hecho |
+| 4 | Guardar también paseos y regatas a medias, con los daños | Hecho |
+| 5 | Spinnaker | Hecho: J/80 en navegación libre (`src/kite-trim.ts`, `src/kite.ts`). Falta en regata |
+| 6 | Instalar el juego y seguir sin red | Hecho: copia opcional desde Ajustes (`src/offline.ts`, `public/sw.js`) |
+| 7 | Escuela: virada completa desde cubierta, con escotas y winches | Hecho en el J/80 (`src/deck-work.ts`) |
+| 8 | Repetición y barco fantasma del mejor intento (C12) | Hecho: repetición en todo el juego, fantasma en la regata (`src/logbook.ts`, `src/replay.ts`, `src/ghost.ts`) |
+| 9 | Rivales que respetan preferencias y salida (V11, B14.0) | Hecho: amura, alcance y barlovento, con falta de 5 s |
+| 10 | Vuelco y adrizado del catamarán | Hecho (`src/capsize.ts`, `src/rescue-view.ts`) |
+| 11 | Izar, arriar y tomar rizos (B10.2) | Hecho en el J/80 y el Oceanis, en navegación libre (`src/reef.ts`, `src/reef-view.ts`) |
+| 12 | Motor auxiliar, amarres y atraque (B07, B10.3) | Hecho: atraque de costado con el Oceanis y motor en navegación libre (`src/engine.ts`, `src/berth.ts`). Falta amarrar en los puertos reales, atracar de popa y por la otra banda |
+| 13 | Persona al agua y averías reparables (C13.1) | Pendiente |
+| 14 | Varios puntos de ruta en la carta (B05.3) | Pendiente |
+| 15 | Noche, luces y luna (A01.3) | Pendiente |
+| 16 | Fondeo con cadena, borneo y garreo (B08) | Pendiente |
+| 17 | Sombra de viento de islas y montes (B02.2) | Pendiente |
+
+## Lo llevan otros hilos
+
+- **Costa**: Canido, Monteferro, Coruxo, Baiona y Panxón, fachadas de Vigo y Cangas, San Simón, Rande de noche y Aldán (A00).
+- **Mar**: espuma, rompientes, estelas y reflejos (A01.1 y A01.2, V02, V03 y V19).
+- **Personas y barcos**: Pirata Fracasado, herrajes y proporciones (B03.1, V04 y V05).
+- **Fariña Express**: persecución, bocadillos y sonido (C13.3, V12 y V13).
+- **Pantalla de inicio** (V31) y **selector de tripulantes**.
+
+## Necesita a León
+
+- Abrir `?medir` en el iPhone y el iPad y compartir el resultado. Tarda algo más de dos minutos.
+- Viento y mareas reales con MeteoSIX: pide una clave personal y un servidor que la guarde.
+- Licencia del proyecto. GitHub enseña MIT porque lee la de Three.js.
+
+## Base
+
+- Dividir `main.ts` por responsabilidades, una parte cada vez.
+- Dejar en `AGENTS.md` solo las reglas vigentes y archivar la historia.
+
+## Fuera por ahora
+
+Multijugador, mundo persistente, astillero, VHF, navegación astronómica, orcas y más barcos (C13.2, C14 a C16, B03.4, B05.4 y B09.2). El plan inicial los dejaba para después y ninguno tiene la base que necesita.
+
+## Hecho desde el plan inicial
+
+Viradas de los cuatro barcos en las dos amuras, curvas de velocidad, abatimiento de J/80 y Oceanis, regata con ceñida, color del mar en la gráfica, guardado de la navegación libre, minutos de Actions, tripulación y costa nuevas. El detalle está en los [cambios](../CHANGELOG.md).

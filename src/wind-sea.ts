@@ -23,7 +23,7 @@ export function trochoid(theta:number,k:number,amplitude:number){
 
 // Fade oscillations before there are fewer than two vertices per cycle.
 // A footprint below one metre retains every local wave at full strength.
-function band(size:number,k:number){
+export function band(size:number,k:number){
   const phase=size*k
   return phase<=1.6?1:phase>=Math.PI?0:(Math.PI-phase)/(Math.PI-1.6)
 }

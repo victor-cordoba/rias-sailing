@@ -1,3 +1,5 @@
+import {homes} from './homes.ts'
+import {homeTiles} from './coast-tiles.ts'
 import {buildCoruxo,beachBoulder} from './coruxo.ts'
 import {carrierHull,hullCoating,parkedCar} from './ro-ro.ts'
 import {buildVao} from './vao.ts'
@@ -19,6 +21,7 @@ import {pintaSections,createPinta} from './pinta.ts'
 import {varadoiro} from './gamelas.ts'
 import {pintaPier,buildBaiona} from './baiona.ts'
 import {buildBaionaLand} from './baiona-land.ts'
+import {monterrealWalls} from './monterreal-walls.ts'
 import type {Obstacle} from './navigation.ts'
 import type {Sections,WaterShape} from './hull-contact.ts'
 import {outcrop,stoneMap} from './granite.ts'
@@ -68,6 +71,10 @@ function hippedRoof(){
 
 export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=new T.Color(0x79a9c8)){
   const skyline:Skyline[]=[]
+  // Bodies modelled one by one. The seeded districts only shade the water:
+  // what one sees there comes from homes.ts, building by building.
+  const built:{x:number,z:number,r:number}[]=[]
+  let traced=false
   const port=new T.Group()
   port.name='Ría de Vigo · recreación portuaria aproximada'
   scene.add(port)
@@ -113,7 +120,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const q=at(x,z)
       if((kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box'||kind==='wall')&&h>=3&&w>=6&&d>=5){
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53,color})
+        if(!traced)built.push({x:q.x,z:q.z,r:Math.sqrt(w*d)*.53})
       }
+      if(traced)return
       pose.position.set(q.x,y,q.z)
       pose.rotation.set(0,kind==='tree'||kind==='grass'?a+Math.PI*noise(q.x/7,q.z/7):a,0)
       if(kind==='cargo'&&w<d){
@@ -1165,6 +1174,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       }
     }
   }
+  traced=true
   district(140,1110,976,644,.28,true)    // Vigo
   district(1762,526,662,409,.28,true)    // Guixar
   district(-1360,1640,630,452,.34,false) // Bouzas
@@ -1210,6 +1220,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   village(493,657,395,236,.63)
   village(590,566,374,174,.46)
   village(121,332,362,89,.24)
+  traced=false
   // Narrow two-section industrial jetty to the east. Height and trusses
   // are scenic. The footprint participates in the same contacts as the chart.
   function jetty(a:number,b:number,c:number,d:number){
@@ -1499,12 +1510,18 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(const kind of kinds)upload(kind,3100,'Alcabre')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
-  let built=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false
+  let fort:T.Mesh|undefined
+  // The Parador and its walls have their own plans in monterreal.ts.
+  for(const [x,z,r] of [[-10070,13130,150],[-10040,13300,150],[-9930,13180,110],[-9850,13230,110]])built.push({x,z,r})
+  const casario=homes(scene,height,sky,homeTiles,built)
+  let baionaBuilt=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
-    if(!built&&Math.hypot(x+9850,z-12000)<10500){
+    if(!baionaBuilt&&Math.hypot(x+9850,z-12000)<10500){
       buildBaionaLand(area,height)
+      fort=monterrealWalls(height)
+      scene.add(fort)
       for(const kind of kinds)upload(kind,2400)
-      built=true
+      baionaBuilt=true
     }
     if(!islesBuilt&&Math.hypot(x-crossing.x,z-crossing.z)<10100){
       buildIsles(height)
@@ -1545,6 +1562,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     ramps(x,z,magnified,level)
     pinta.visible=Math.hypot(pintaPier.x-x,pintaPier.z-z)<(magnified?5400:2200)
     pinta.position.y=level
+    casario(x,z,magnified)
+    if(fort)fort.visible=Math.hypot(x+10100,z-13200)<(magnified?9000:4200)
     for(const mesh of floaters)mesh.position.y=level
     for(const p of detail){
       const r=p.radius+p.range*(magnified?3:1)

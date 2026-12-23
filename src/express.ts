@@ -54,20 +54,24 @@ export const unit=(i:number)=>i%2?'Guardia Civil':'Aduanas'
 export const district=(d:number)=>d<900?'Mar do Carallo':d<1950?'Rúa do Caldo':
   d<2900?'Canle da Sardiña':d<3750?'Peirao do Polbo':'Forno do Rechupe'
 
+export type Cue='salida'|'fardo'|'llena'|'falla'|'batea'|'peirao'|'cargueiro'|'tiro'|'grazas'|'aborda'
 type Phase='loading'|'select'|'countdown'|'run'|'finish'
 export const race=(jet=false)=>({
   jet,phase:'select' as Phase,time:0,delay:3,distance:0,speed:0,x:0,steer:0,
-  jump:0,landing:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,
+  jump:0,landing:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,wait:0,
   hull:100,raft:-1,kick:0,rattle:0,team:0,shot:0,burst:0,splashX:0,splashD:0,
   launchX:0,launchD:0,aimD:0,aimX:0,hit:false,
-  spy:-1,rescue:0,fetch:-1,overboard:0,lostX:0,lostD:0,start:0,patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
+  spy:-1,rescue:0,fetch:-1,overboard:0,lostX:0,lostD:0,start:0,patrol:0,lock:null as number|null,stun:0,flash:0,message:'',cue:'' as Cue|'',cues:0,bump:0
 })
 export type Run=ReturnType<typeof race>
 export const delivered=(s:Run)=>s.time<=90&&s.hull>0&&s.distance>=goal&&Math.abs(s.x-pierX)<=11&&s.cargo>=delivery
 export const points=(s:Run)=>delivered(s)?Math.max(0,Math.round(11000-s.time*100+s.cargo*1000+s.loaded*275-s.hits*350)):0
-function signal(s:Run,message:string){
+// `cue` is what the skipper has to say about it.
+function signal(s:Run,message:string,cue:Cue|''=''){
   s.flash=.95
   s.message=message
+  s.cue=cue
+  s.cues++
 }
 // This is an arcade power-up. The same race tick drives the cinematic
 // and the simulation. Do not lose race time or steer blindly during the cut.
@@ -156,7 +160,7 @@ function checkRafts(s:Run,x:number,d:number,clearance:number,dt:number){
       s.hull=Math.max(0,s.hull-12)
       s.speed*=.48;s.kick=side*18;s.rattle=.36;s.hits++
       lose(s)
-      signal(s,'¡Batea! Golpe en el casco')
+      signal(s,'¡Batea! Golpe en el casco','batea')
     }
     break
   }
@@ -186,7 +190,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
       s.delay=0;s.phase='run';s.speed=s.jet?43:39
       if(s.start>0){
         s.speed+=62
-        signal(s,'¡Saída a tope!')
+        signal(s,'¡Saída a tope!','salida')
       }
     }
     return
@@ -195,7 +199,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
     s.rescue=Math.min(spyDuration,s.rescue+dt)
     if(s.rescue>=spyDuration-1e-8){
       s.rescue=spyDuration
-      signal(s,'¡Grazas, Gaspar!')
+      signal(s,'¡Grazas, Gaspar!','grazas')
     }
     return
   }
@@ -205,7 +209,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
     if(before<fetchLand&&s.fetch>=fetchLand)s.cargo++
     if(s.fetch>=fetchDuration-1e-8){
       s.fetch=fetchDuration
-      signal(s,'¡Fardo a bordo!')
+      signal(s,'¡Fardo a bordo!','aborda')
     }
     return
   }
@@ -233,8 +237,9 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
     if(!s.bump){
       s.speed*=.56;s.bump=.7
       const cargo=allowed===cargoLimit(s.distance)+clearance
-      signal(s,cargo?'¡O costado do cargueiro!':s.distance>=984&&s.distance<=3736?
-        '¡Coidado co peirao!':'Límite de la carrera')
+      const quay=s.distance>=984&&s.distance<=3736
+      signal(s,cargo?'¡O costado do cargueiro!':quay?'¡Coidado co peirao!':'Límite de la carrera',
+        cargo?'cargueiro':quay?'peirao':'')
     }
   }
   if(s.gate<=gates&&s.distance>=s.gate*600){
@@ -244,10 +249,10 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
     const t=span>0?clamp((s.gate*600-previousD)/span,0,1):1
     const crossing=previousX+(s.x-previousX)*t
     if(Math.abs(crossing-gateX(s.gate))<=pickupRadius){
-      if(s.cargo<6){s.cargo++;signal(s,'+1 · Fariña da boa')}
-      else signal(s,'¡Bodega llena!')
+      if(s.cargo<6){s.cargo++;signal(s,'+1 · Fariña da boa','fardo')}
+      else signal(s,'¡Bodega llena!','llena')
       s.loaded++
-    }else signal(s,'¡Pasó de largo el pedido!')
+    }else signal(s,'¡Pasó de largo el pedido!','falla')
     s.gate++
   }
   // An arcade volley has a fixed launch point and a visible impact.
@@ -279,7 +284,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
         s.stun=.66;s.speed*=.53;s.hits++;s.rattle=.43
         s.kick=s.launchX<s.x?27:-27
         s.hull=Math.max(0,s.hull-(s.team?22:18))
-        signal(s,s.team?'Impacto en el motor':'Impacto en el casco')
+        signal(s,s.team?'Impacto en el motor':'Impacto en el casco','tiro')
       }
       s.patrol++;s.lock=null
     }

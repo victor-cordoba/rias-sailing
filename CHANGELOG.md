@@ -1,5 +1,44 @@
 # Historial de cambios
 
+## 0.20.0 · La ría de verdad
+
+- **Edificios y relieve reales**. Vigo y su Náutico, Cangas, Moaña, Samil, Toralla, Coruxo, Nigrán y Baiona llevan los edificios de su sitio, con su planta, altura y color de tejado, sobre la foto aérea de 2023 de la Xunta. Se cargan solo al acercarse.
+- **Baiona rehecha**. Monterreal, su muralla, el puerto, los pantalanes y La Pinta están donde les toca, con el relieve de la Xunta. La salida «Baiona · La Pinta» cambia de sitio.
+- **Costa da Vela, Cabo Home, Punta Couso y las Cíes** con relieve de 2 m en laderas y cantiles.
+- **Spinnaker asimétrico en el J/80**, con su botalón y sus escotas, en navegación libre.
+- **Izar, arriar y tomar rizos** en el J/80 y el Oceanis.
+- **Motor auxiliar y práctica de atraque** con el Oceanis, con cabos y defensas.
+- **El Cat 16 vuelca y se adriza entre dos**, y desde a bordo la vista pasa por encima del proel.
+- **Virada desde cubierta**, con las dos escotas del foque a mano. El foque acuartelado ya se dibuja por su lado.
+- **El peso cuenta en el ILCA**, con su mando junto a la caña.
+- **Regata**: los rivales respetan las preferencias de paso, las faltas suman tiempo y puedes ver la repetición con un barco fantasma.
+- **Sigue donde lo dejaste**. Los paseos y las regatas se guardan y vuelven en pausa.
+- **Jugar sin red**, con una copia opcional que se guarda desde Ajustes.
+- **Todos hablan con bocadillos**. En la carrera de Fariña gritan el patrón, la patrulla y Gaspar, cada uno desde su sitio y sin tapar el rumbo. En la ría, el tripulante comenta la navegación con su carácter, saluda a los arroaces y contesta a Gaspar cuando aparece. En el selector, cada uno saluda con su frase.
+- **Avisos más ligeros**. Los de seguridad y navegación siguen en su sitio, en una sola tarjeta translúcida con lo que pasa y qué hacer.
+- Rocas escaneadas en 3D en el fondo de las calas y de las playas de Cíes, con algas, luz ondulada y la forma rota por las ondas.
+- El agua profunda y la lejana son de un azul más oscuro, y la orilla pasa antes a turquesa.
+- El mar visto desde lo alto suaviza el dibujo regular de olas.
+- Las manchas del fondo ya no se repiten en cuadrícula vistas desde el aire.
+- El agua lee menos texturas por píxel en todas las calidades.
+
+## 0.19.0 · Infiesta a bordo y la historia de Fariña
+
+- **Nucas enteras**. Gabi recupera la visera de la gorra, que lleva hacia atrás, y el pelo de Grumete Patoso acaba suave en el cuello en vez de cortarse. Repasado también Infiesta.
+- **Gaspar se sienta de verdad**. La cola dobla sobre el banco y descansa en el suelo en los cuatro barcos. En el Oceanis usa el asiento del timonel. Al cambiar de banda la barre por la cubierta sin atravesar la bañera.
+- **Pantalones rematados**. Bajos rectos y sin mellas, entrepierna continua y pliegues irregulares en la espinilla.
+- **Manos que agarran**. En el J/80 el puño rodea el prolongador de la caña, que asoma por el otro lado, y la mano libre descansa abierta en el muslo. Nemo y O Capitán do Carallo agarran también centrada la rueda.
+- **Calzado sin marcas**. Las zapatillas de Gabi, Nemo y Sito pierden los distintivos deportivos que traía la textura, y el calcetín ya no asoma por la espinilla al sentarse.
+- **Metal que parece metal**. Barandillas, mástiles, botavaras y herrajes de los cuatro barcos dejan el tono azulado y toman el gris del acero y del aluminio. Los winches del techo del Oceanis llevan cabo claro.
+- **Selector de Fariña Express, a juego con el de tripulantes**. Los cuatro patrones y los dos barcos están a la vista, con un solo botón para arrancar. La cámara centra el barco en el hueco libre, también en horizontal y en tableta.
+- **La historia de Fariña Express, con bocadillos**. Cada uno habla desde su sitio y la cámara va con él. Nico y Wílmer reciben desde la cubierta y cada patrón les contesta a su manera. Un toque completa la frase o pasa a la siguiente. Los peones de cubierta y de la playa ya miran al barco.
+- **Mástiles y botavaras del Oceanis y del Cat 16** con el mismo perfil ovalado y ranura que el J/80. El ILCA conserva sus tubos redondos, como el real.
+- **Nemo y O Capitán do Carallo mejor vestidos**. Chubasquero y chaquetón cuelgan sueltos y los pantalones caen rectos, de pie y sentados.
+- **J/80 más fiel**. El mástil y la botavara son perfiles de aluminio con la ranura de la vela y su pinzote, y la cubierta tiene paneles antideslizantes grises separados por gelcoat liso.
+- **Infiesta se une a la tripulación**, con saludo propio en el pantalán. La tripulación aparece en este orden: O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Capitán Nemo y Gaspar. Su polar cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
+- **Más fluido en el móvil**. Las alturas del mar se calculan unas cuatro veces más rápido, y la resolución baja sola si la imagen va lenta y vuelve a subir cuando sobra.
+- El enlace `?medir` recorre Vigo, Rodas y la regata en tres calidades y muestra una tabla con la fluidez, lista para compartir.
+
 ## 0.18.0 · El mar
 
 - El color, las olas y la espuma del agua se resuelven en cada píxel. La luz sigue la misma ola que mueve el barco, también lejos de él, sin facetas ni cortes entre triángulos.

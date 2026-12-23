@@ -373,11 +373,17 @@ Une `codex/j80-blender-pbr` hasta `9734f6b`. Quedan fuera, a petición de León,
 
 La 0.16.0 se integró en la [PR #32](https://github.com/victor-cordoba/rias-sailing/pull/32) y Hostinger la publicó el 23 de diciembre a las 09:05 UTC con la huella `8b69c9340516`, la misma que en local.
 
+### 23 de diciembre de 2026 · 0.19.0 · Infiesta a bordo y la historia de Fariña
+
+487 pruebas de Node, tipos y compilación. En Chromium con WebGL pasaron las nueve suites: flota, rescate, tripulantes, travesía, carta, puertos, mandos, tableta e islas. Las siete restantes se pasaron antes de unir los últimos cambios de personas y metales; flota y tripulantes se repitieron después, y el último retoque de texturas solo volvió a pasar por tripulantes. Con WebGPU por software se recorrieron los cuatro barcos, la regata, el vuelco, Fariña y el selector abierto dos veces, sin errores de validación. Sin medir la fluidez en un iPhone o iPad reales: para eso está el enlace `?medir`.
+
+La 0.18.0, con el mar nuevo, se publicó a las 14:43 UTC con huella `a71d325e9fe5`. Versión anterior recuperable: `2b59e9f`.
+
 ### 23 de diciembre de 2026 · 0.17.0 · Portada, tripulantes, Sito y las Cíes
 
 Une la portada nueva, el selector 3D con Gabi y Grumete Patoso, Fariña Express con Sito Miñanco y la canción de Gaspar, y la costa rehecha. Infiesta espera en `art/tripulacion/infiesta/` hasta que León vea la ropa corregida. La navegación libre se guarda y se retoma con `src/saved.ts`.
 
-475 pruebas de Node y las suites flota, rescate, carta, travesía, mandos, tableta, islas, puertos y tripulantes, con WebGL por software. Con WebGPU por software: ILCA, J/80, Oceanis, la regata, el vuelco, el selector abierto dos veces y Fariña, sin errores de validación. El Cat 16 se recorrió en la 0.16.1. Sin medir la fluidez en iPhone o iPad: el recorrido marcó entre 3,2 y 4,8 millones de triángulos por fotograma. Versión anterior recuperable: `8c55cee`.
+475 pruebas de Node y las suites flota, rescate, carta, travesía, mandos, tableta, islas, puertos y tripulantes, con WebGL por software. Con WebGPU por software: ILCA, J/80, Oceanis, la regata, el vuelco, el selector abierto dos veces y Fariña, sin errores de validación. El Cat 16 se recorrió en la 0.16.1. Sin medir la fluidez en iPhone o iPad: el recorrido marcó entre 0,2 y 0,9 millones de triángulos por fotograma. Versión anterior recuperable: `8c55cee`.
 
 ### 23 de diciembre de 2026 · 0.16.1 · Arreglos para el móvil
 

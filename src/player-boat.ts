@@ -1,10 +1,15 @@
+import {extrusion} from './extrusion.ts'
 import {rudderLift} from './samil-bank.ts'
 import {pivot as tillerPivot} from './j80-tiller.ts'
 import {heelLift} from './displacement.ts'
 import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
+import {jibWork} from './deck-work.ts'
+import {spinnaker} from './kite.ts'
 import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
+import {reefedMain,reefs,rolledJib} from './reef.ts'
+import {stowage} from './reef-view.ts'
 import {deckBatch,buildDeck} from './deck.ts'
 import {fitHull} from './hull.ts'
 import {buildCruiser} from './cruiser.ts'
@@ -34,7 +39,10 @@ export const cuts={
 function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   fitHull(boat)
   const rig=deckBatch(boat,.41,.29)
-  rig.rod([0,.6,-.65],[0,10,-.65],.065,0x8d979b)
+  rig.loft(extrusion(.052,.065,[.6,10],(u,v,t)=>[u,t,-.65+v]),0xa3abad)
+  rig.box(0,10.006,-.65,.092,.014,.128,0x2a2f33)
+  // Collar of the gooseneck, riveted to the aft face.
+  rig.box(0,1.66,-.588,.058,.15,.012,0x2a2f33)
   rig.rod([0,.85,-3.84],[0,8.2,-.65],.01,0x728086)
   rig.rod([0,1.12,3.57],[0,9.9,-.65],.007,0x66737b)
   // Retracted sprit and tack line on the starboard side of the stem.
@@ -44,7 +52,12 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   rig.finish()
   tiller.position.set(...tillerPivot)
   const spar=deckBatch(boom,.28,.39)
-  spar.rod([0,0,0],[0,0,3.55],j80Rig.boom,0x1a1e21)
+  // The boom starts clear of the mast and hangs from a toggle and a pin.
+  spar.loft(extrusion(.046,j80Rig.boom,[.118,3.55],(u,v,t)=>[-u,v,t]),0x1a1e21)
+  spar.box(0,0,.121,.082,.112,.012,0x9aa3a6)
+  spar.box(0,.024,.096,.030,.012,.046,0xa1aaac)
+  spar.box(0,-.024,.096,.030,.012,.046,0xa1aaac)
+  spar.rod([0,-.046,.082],[0,.046,.082],.0095,0xc4cbcc)
   spar.rod([0,0,3.52],[0,0,3.57],.067,0xa1aaac)
   spar.rod([0,-.06,.21],[0,-.06,3.44],.006,0xe2d1ad)
   spar.finish()
@@ -98,7 +111,8 @@ function cloth(parent:T.Group,{map,normal,through,roughnessMap}:ReturnType<typeo
 }
 export type Cloth=ReturnType<typeof cloth>
 export function headsailAngle(boom:number,back:number){
-  return boom*.74*(1-Math.abs(back))+28*back
+  // Held to windward, on the opposite side to where the bow should go.
+  return boom*.74*(1-Math.abs(back))-28*back
 }
 
 function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:ReturnType<typeof skirt>,
@@ -146,6 +160,7 @@ export function boatLocker(root:T.Group){
     group.add(tiller,boom)
     const cut=cuts[id],front=cut.jib
     boom.position.set(0,cut.main[0],cut.main[1])
+    const stow=reefs(id)&&front?stowage(boom,group,cut.main,front):undefined
     let hiker:ReturnType<typeof dinghyPose>|undefined
     const update:(helm:number,load:number,board:number,lift:number,hand?:[number,number,number])=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
     const cat=id==='cat16'
@@ -161,6 +176,7 @@ export function boatLocker(root:T.Group){
     const jibYarn=foresail&&front?telltales(foresail,true,front[3],fleet[id].boomStop):undefined
     const crew=cat?catCrew(group):undefined
     const mast=cat?new T.Vector3(0,cut.main[2],cut.main[4]).normalize():undefined
+    let kite:ReturnType<typeof spinnaker>|undefined
     const shrouds=id==='j80'?movingShrouds(group):undefined
     const guard=front&&!cat?skirt(id==='oceanis'):undefined
     const sheets=front&&!cat?headsailSheets(group,id==='oceanis'):undefined
@@ -173,15 +189,28 @@ export function boatLocker(root:T.Group){
       const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
       else boom.rotation.y=angleMain*rad
-      trim(mainsail,cut.main,s,load,angleMain,undefined,shrouds,air)
-      mainYarn(air,angleMain,s.time,!!s.capsize)
+      const up=stow?s.rig.main:1,out=stow?s.rig.jib:1
+      stow?.(mainsail,foresail,up,out)
+      // The yarns need a few whole panels of cloth to lie on.
+      trim(mainsail,up<1?reefedMain(cut.main,Math.max(.05,up)):cut.main,s,load,angleMain,undefined,shrouds,air)
+      mainYarn(air,angleMain,s.time,!!s.capsize||up<.45)
       if(foresail&&front&&axis){
-        const angle=headsailAngle(angleMain,s.jibBack)
-        const tension=Math.max(load,Math.abs(s.jibBack))
+        let angle=headsailAngle(angleMain,s.jibBack)
+        let tension=Math.max(load,Math.abs(s.jibBack))
+        if(s.deck&&air){
+          // A freed jib streams with the wind and shakes.
+          const {loose}=jibWork(s.deck,air.angle)
+          angle+=(Math.max(-48,Math.min(48,-air.angle*.9))-angle)*loose
+          tension*=1-loose
+        }
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
-        trim(foresail,front,s,tension,angle,guard,undefined,air)
-        jibYarn?.(air,angle,s.time,!!s.capsize)
+        trim(foresail,out<1?rolledJib(front,Math.max(.05,out)):front,s,tension,angle,guard,undefined,air)
+        jibYarn?.(air,angle,s.time,!!s.capsize||out<.45)
         sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
+      }
+      if(id==='j80'&&(kite||s.kite.hoist)){
+        kite??=spinnaker(group)
+        kite(s.kite,air?.angle??-s.boom*2,s.time)
       }
       if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
       if(id==='ilca')hiker=s.capsize?undefined:dinghyPose(s,helm)

@@ -154,7 +154,7 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
   }
 
   function sos(s:Run,cam:T.PerspectiveCamera,tall:number){
-    const t=s.rescue,clock=s.time+t+s.loadTime,{target,ahead,side,near,lane}=charge(s)
+    const t=s.rescue,clock=s.time+t+s.loadTime+s.wait,{target,ahead,side,near,lane}=charge(s)
     const z=-s.distance,tz=-target.distance
     if(t<1.38){
       // Alongside, against the moon path, with the boat for scale.
@@ -213,7 +213,7 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
   }
 
   function fetch(s:Run,cam:T.PerspectiveCamera,tall:number,bale:T.Object3D){
-    const t=s.fetch,clock=s.time+t+s.loadTime,slot=eye.copy(bale.position).clone()
+    const t=s.fetch,clock=s.time+t+s.loadTime+s.wait,slot=eye.copy(bale.position).clone()
     const {side,arc}=delivery(s,slot),deep=bale.scale.y
     // The cut hides the change from the lift to the free leap.
     const leaves=arc.from+cut
@@ -358,7 +358,9 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     }else sos(s,cam,tall)
     water.instanceMatrix.needsUpdate=fade.needsUpdate=true
   }
-  return {draw,group,ready:gaspar.ready,dispose(){
+  // Eyes of the dolphin, for his balloon.
+  const head=(out:T.Vector3)=>out.set(0,.35,-.7).applyEuler(body.rotation).multiplyScalar(size).add(body.position)
+  return {draw,head,group,ready:gaspar.ready,dispose(){
     scene.remove(group)
     gaspar.dispose()
     quad.dispose()

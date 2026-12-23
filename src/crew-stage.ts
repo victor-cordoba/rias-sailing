@@ -8,6 +8,7 @@ import {dolphin} from './dolphin.ts'
 import {noise} from './noise.ts'
 import {boatLocker} from './player-boat.ts'
 import {start} from './sim.ts'
+import {mouthOf} from './mouth.ts'
 import type {SkipperId} from './skipper.ts'
 
 // The pontoon at sundown, with the Cíes behind: the same picture as the
@@ -322,6 +323,13 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     renderer.render(scene,camera)
     return ready
   }
+  // Head of the one on show, for the balloon.
+  const head=new T.Vector3()
+  function mouth(i:number,w:number,h:number){
+    if(crew[i]==='gaspar'&&guest)head.set(0,.62,-.25).applyMatrix4(guest.body.matrixWorld)
+    else head.set(berthX(i),1.66,.05)
+    return mouthOf(head,camera,.15,w,h)
+  }
   // The other pages of the wardrobe leave the graphics memory with the scene.
   function dispose(){
     renderer.toneMappingExposure=toneMappingExposure
@@ -335,6 +343,6 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     key.dispose()
     for(const t of trash)t.dispose()
   }
-  return {draw,dispose,warm:person}
+  return {draw,mouth,dispose,warm:person}
 }
 export type Stage=ReturnType<typeof crewStage>

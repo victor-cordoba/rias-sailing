@@ -56,6 +56,16 @@ export function deckContact(id:BoatId,wood:boolean){
   return shade.r.mul(coverage).min(.68).oneMinus()
 }
 
+// Steel and anodised aluminium have no hue of their own: the blue of a
+// fitting is the sky it mirrors. Tinting it as well turns it to plastic.
+// Painted and coloured parts keep their pigment.
+export function bareMetal(){
+  const raw=attribute('color','vec3')
+  const high=raw.r.max(raw.g).max(raw.b),low=raw.r.min(raw.g).min(raw.b)
+  const bare=smoothstep(.43,.62,high.sub(low).div(high.max(.001))).oneMinus().mul(smoothstep(.03,.10,high))
+  return mix(raw,vec3(1.045,1,.93).mul(raw.dot(vec3(.2126,.7152,.0722))),bare)
+}
+
 // Satin stainless steel, dark anodised jaws and machined crowns share
 // one metal batch. Use physical radii in the frame of each winch. Suppress
 // the fine turning marks beyond their Nyquist limit.
@@ -68,8 +78,12 @@ export function stainless(surface:T.MeshStandardNodeMaterial,sport:boolean){
   const rings=turned.mul(2*Math.PI).sin().mul(smoothstep(.13,.52,fwidth(turned)).oneMinus())
   const dust=texture(wearTexture(),p.xz.mul(5).add(p.y.mul(2.7))).r.sub(.5)
   const silver=smoothstep(.042,.37,attribute('color','vec3').g)
+  // Spars are extruded and anodised: even in tone, with no scuffs of a
+  // fitting that people step on. Everything above the coachroof is one.
+  const spar=smoothstep(1.05,1.3,p.y)
   const gloss=float(.27).sub(silver.mul(.112)).add(dust.mul(.18))
     .add(sport?top.mul(rings.mul(.054).add(.028)):0).clamp(.107,.42)
+  const tint=bareMetal()
   surface.roughnessNode=gloss
   surface.metalnessNode=silver.mul(.44).add(.48)
   if(metal){
@@ -79,8 +93,8 @@ export function stainless(surface:T.MeshStandardNodeMaterial,sport:boolean){
     const coord=vec2(p.x.add(p.z.mul(.56)),mix(p.z,p.y,side)).mul(3.6)
     const finish=texture(metal,coord)
     surface.vertexColors=false
-    surface.colorNode=vec4(attribute('color','vec3').mul(finish.b.sub(.5).mul(.77).add(1)),1)
-    surface.normalNode=bumpMap(finish.r,float(.11))
-    surface.roughnessNode=gloss.add(finish.g.sub(.5).mul(.52)).clamp(.095,.5)
+    surface.colorNode=vec4(tint.mul(finish.b.sub(.5).mul(mix(float(.77),float(.10),spar)).add(1)),1)
+    surface.normalNode=bumpMap(finish.r,mix(float(.11),float(.012),spar))
+    surface.roughnessNode=mix(gloss.add(finish.g.sub(.5).mul(.52)).clamp(.095,.5),float(.36).add(finish.g.sub(.5).mul(.12)),spar)
   }
 }

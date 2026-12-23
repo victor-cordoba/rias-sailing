@@ -21,6 +21,8 @@ export function coach(s:State,c:Input):{sheet:number,advice:string,vmg:number}{
   if(s.aback)advice=s.boat==='ilca'?'Botavara empujada. Deja caer la proa':'Foque acuartelado. Deja caer la proa'
   else if(s.speed<-.06)advice='Vas atrás. El timón actúa al revés'
   else if(drawing(s.boat,twa)<.5)advice='Busca '+beatAngle(s.boat,c.wind)+'° respecto al viento real'
+  else if(s.kite.up&&twa<90)advice='Con el spinnaker, abre el rumbo a más de 95°'
+  else if(s.kite.fill>.5&&Math.abs(s.heel)>30)advice='El spinnaker te tumba. Cae a sotavento'
   else if(c.sheet>sheet+2)advice='Caza la mayor hasta '+sheet+'°'
   else if(c.sheet<sheet-2)advice='Amolla la mayor hasta '+sheet+'°'
   else if(twa>165)advice='Viento de popa. Vigila la botavara'

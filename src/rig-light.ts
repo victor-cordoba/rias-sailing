@@ -1,5 +1,5 @@
 import {identification} from './hull-names.ts'
-import {deckContact,polish,stainless,veneer} from './j80-finish.ts'
+import {bareMetal,deckContact,polish,stainless,veneer} from './j80-finish.ts'
 import type {sailLight} from './sail-light.ts'
 import {wearTexture} from './weather-wear.ts'
 import {gelcoat} from './gelcoat.ts'
@@ -69,6 +69,22 @@ function contact(id:BoatId){
   return values.reduce((a,b)=>a.max(b))
 }
 
+// Moulded nonslip of the J/80: separate panels with rounded corners. Smooth
+// gelcoat is left for water to run along the gunwale, the centreline and the
+// joints. Distances in metres, in the frame of the boat.
+const joints=[-3.42,-2.32,-1.18,.02,1.22,2.42,3.62]
+function nonslip(){
+  const half=attribute('deckHalf','float'),{x,z}=positionLocal
+  const across=float(.034).sub(x.abs()).max(x.abs().sub(half).add(.088))
+  const along=joints.map(j=>z.sub(j).abs()).reduce((a,b)=>a.min(b)).oneMinus().sub(1-.026)
+    .max(z.abs().sub(3.62-.026))
+  const r=.045,q=vec2(across,along).add(r).max(0)
+  const outside=q.length().sub(r).add(across.max(along).add(r).min(0))
+  const soft=fwidth(outside).max(.002)
+  return smoothstep(soft.negate(),soft,outside).oneMinus()
+    .mul(smoothstep(.9,.97,normalLocal.y)).mul(smoothstep(.2,.3,half))
+}
+
 export function rigLight(){
   const sky=uniform(new T.Vector3()),seen=new WeakSet<T.Group>()
   const main=projectedShade(),jib=projectedShade()
@@ -90,7 +106,8 @@ export function rigLight(){
     const sole=j80&&!!base.roughnessMap&&!!base.normalMap
     if(typeof document!=='undefined'&&base.metalness>.4&&base.vertexColors&&!base.map)
       stainless(surface,base.name==='Inox J/80')
-    const grip=mesh.geometry.hasAttribute('deckGrip')?attribute('deckGrip','float'):undefined
+    else if(metal&&base.vertexColors&&!base.map){surface.vertexColors=false;surface.colorNode=vec4(bareMetal(),1)}
+    const grip=mesh.geometry.hasAttribute('deckHalf')?nonslip():mesh.geometry.hasAttribute('deckGrip')?attribute('deckGrip','float'):undefined
     const wood=mesh.geometry.hasAttribute('plank')?attribute('plank','vec4'):undefined
     const acrylic=mesh.geometry.hasAttribute('acrylic')?attribute('acrylic','float'):undefined
     const ash=mesh.geometry.hasAttribute('laminate')?attribute('laminate','vec2'):undefined
@@ -153,6 +170,8 @@ export function rigLight(){
         surface.normalNode=mix(surface.normalNode??normalView,sanded,covered)
       }
     }
+    // Nonslip is moulded in a second gelcoat, greyer than the borders.
+    if(grip&&deck&&surface.colorNode)surface.colorNode=vec4((surface.colorNode as unknown as ReturnType<typeof vec4>).rgb.mul(mix(vec3(1),vec3(.60,.635,.65),grip)),1)
     if(grip)surface.roughnessNode=mix(surface.roughnessNode??float(base.roughness),float(.73),grip)
     if(acrylic){
       const rough=surface.roughnessNode??float(base.roughness)

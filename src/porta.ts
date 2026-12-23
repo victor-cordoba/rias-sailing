@@ -5,7 +5,7 @@ import type {batch} from './deck.ts'
 // The silhouette and gallery are scenic. No surveyed focal height,
 // signal colour, flash pattern or usable aid to navigation is implied.
 const focus=6.28
-export const lightPorta={x:-15200,z:3528,y:54+focus}
+export const lightPorta={x:-15200,z:3528,y:53.4+focus}
 
 export function buildPorta(site:ReturnType<typeof batch>,height:(x:number,z:number)=>number){
   const {x,z}=lightPorta,h=height(x,z)

@@ -1,3 +1,4 @@
+import {extrusion} from './extrusion.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
 import {cruiserFrame as frame} from './sections.ts'
@@ -280,7 +281,7 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
       metal.disc(wx,wy+.07,wz,.078,.01,steel)
       metal.disc(wx,wy+.08,wz,.073,.122,steel)
       if(wz>1)winch(metal,rig,drum(true,side),.073,[],line,4)
-      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,.322],[side*.646,1.696,.392]],0xa24836,4)
+      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,.322],[side*.646,1.696,.392]],0xcdc6b6,4)
     }
     blockFeet(metal,true,side)
   }
@@ -301,18 +302,21 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
 function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof lines>){
   // Fractional sloop with two pairs of swept spreaders and split backstay.
   metal.disc(0,1.647,-1.1,.14,.076,alloy)
-  metal.disc(0,1.723,-1.1,.086,12.192,steel)
-  deck.disc(0,13.915,-1.1,.091,.05,graphite)
+  metal.loft(extrusion(.071,.105,[1.723,13.915],(u,v,t)=>[u,t,-1.1+v]),steel)
+  deck.box(0,13.94,-1.1,.15,.05,.222,graphite)
   metal.disc(0,13.965,-1.1,.008,.277,alloy)
   metal.rod([0,1.32,-4.94],[0,12.82,-1.1],.012,alloy)
   metal.rod([0,3.82,4.05],[0,13.91,-1.1],.008,alloy)
   const spar=deckBatch(boom,.39,.33)
-  spar.box(0,0,2.131,.127,.13,4.26,steel)
-  spar.rod([0,.056,.059],[0,.056,4.24],.027,alloy)
+  // The boom starts clear of the mast, on a toggle and its pin.
+  spar.loft(extrusion(.056,.074,[.19,4.22],(u,v,t)=>[-u,v,t]),steel)
+  spar.box(0,0,.193,.10,.13,.014,graphite)
+  for(const y of [-.03,.03])spar.box(0,y,.148,.036,.014,.09,alloy)
+  spar.rod([0,-.056,.134],[0,.056,.134],.011,alloy)
   spar.rod([0,-.815,0],[0,-.064,1.045],.032,alloy)
   spar.rod([0,-.815,0],[0,-.491,.449],.046,steel)
   spar.box(0,-.101,1.08,.118,.13,.116,graphite)
-  spar.box(0,0,4.242,.129,.132,.057,graphite)
+  spar.box(0,0,4.242,.118,.152,.057,graphite)
   spar.finish()
   // Tapered moulding over the anchor roller. Stations run aft, ending
   // between the pulpit feet. The bobstay keeps its existing stem fitting.
