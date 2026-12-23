@@ -284,10 +284,14 @@ Modelos originales en [gamelas.ts](src/gamelas.ts) con [carpintería compartida]
 
 Geometría, guantes y posturas originales. [Referencias fotográficas y vistas propias](docs/revisiones/ilca-hiking/). Se consultaron las fotos de ILCA como referencia visual y se mantuvieron fuera de la distribución conforme a las [exclusiones de licencia](https://github.com/morgan3d/sailing/blob/f08b1501e1c22047690da6755db33e38b310a6fa/LICENSE.txt#L2). Los JPEG de diagnóstico del repositorio se generaron a partir de las mallas del juego.
 
+## Arbolado, monte y granito
+
+`public/geodata/{arboles,copas}*.webp`, `monte.webp` y `roca.webp` son trabajo propio, generado el 23-12-2026 con `scripts/costa/` (Blender `bpy` y NumPy como herramientas). No contienen fotografías ni recursos de terceros. Especies, alturas, copas y grietas son escénicas: el color general sigue viniendo de la ortofoto del PNOA y ni el relieve ni las colisiones cambian.
+
 ## Tripulación modelada
 
-`public/tripulacion/` contiene a Nemo, Gaby e Infiesta y las versiones ligeras para rivales y tráfico. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
+`public/tripulacion/` contiene a Nemo, Gabi, Infiesta y Grumete Patoso y las versiones ligeras para rivales y tráfico. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
 
-Las tres caras son originales y se definen por parámetros en `scripts/tripulacion/people.py`. No se han usado fotografías ni medidas de personas reales. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. Gaspar conserva su modelo anterior.
+Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de Nemo y las de los rivales son originales. Infiesta, Gabi y Grumete Patoso recuerdan a amigos del titular, que el 23-12-2026 confirmó que los tres están de acuerdo en salir reconocibles y con ese nombre. Las fotos solo sirvieron de guía visual: no hay ninguna en Git, en las texturas ni en la web. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. Gaspar conserva su modelo anterior.
 
 Límites: manos modeladas cerradas, sin gestos ni parpadeo; la figura anterior aparece mientras se descarga la nueva o si falla la red.

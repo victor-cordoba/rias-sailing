@@ -11,7 +11,7 @@ const smile=(id:Person)=>id==='gabi'?1:id==='nemo'?.41:.15
 
 // Shape in millimetres. Horizontal sections from chin to crown. The
 // anterior surface is continuous across the eye sockets, cheeks and nose.
-// Three original faces share topology, but not jaw, bridge or colouring.
+// Original faces share topology, but not jaw, bridge or colouring.
 const rows=[
   [6,16,22,-54],[10,28,28,-51],[15,39,37,-45],[22,49,48,-37],
   [29,57,58,-28],[36,63,66,-21],[41,66,70,-18],[46,68,74,-15],
@@ -25,8 +25,8 @@ const rows=[
 ]
 
 export function cranium(id:Person,add:(p:Point,skin:boolean)=>number,tri:number[]){
-  const n=40,older=id==='infiesta',gabi=id==='gabi'
-  const width=gabi?.989:older?.979:1.045
+  const n=40,gabi=id==='gabi'
+  const width=gabi?.989:1.02
   const smileLine=smile(id)
   for(const [i,[y,w,d,cz]] of rows.entries()){
     for(let j=0;j<n;j++){
@@ -49,7 +49,7 @@ export function cranium(id:Person,add:(p:Point,skin:boolean)=>number,tri:number[
         const mouth=spot(a/31,(y-51)/14)
         const lip=spot(a/21,(y-48)/4)+.67*spot(a/20,(y-56)/4)
         const crease=spot((a-19-.42*(75-y))/4.2,(y-60)/17)
-        z+=-10*cheek+4.2*eye-5.2*brow-(older?21:17.5)*bridge-
+        z+=-10*cheek+4.2*eye-5.2*brow-17.5*bridge-
           (gabi?18:21)*nose-9*wing-6*chin-6*mouth-2.4*lip+(2.2+smileLine)*crease
         z-=bell((y-108)/64)*s*s*k*14
       }
@@ -73,10 +73,10 @@ export function crewFinish(id:Person){
   const saved=maps.get(id)
   if(saved)return saved
   const bytes=new Uint8Array(512*512*4),relief=new Uint8Array(512*512)
-  const old=id==='infiesta',gabi=id==='gabi',nemo=id==='nemo'
-  const smileLine=smile(id),tan=gabi?[183,115,82]:old?[204,145,113]:[209,139,95]
-  const hair=old?[176,170,157]:gabi?[52,37,33]:[71,43,31]
-  let seed=gabi?135:old?241:792
+  const shaved=id==='infiesta',gabi=id==='gabi',nemo=id==='nemo'
+  const smileLine=smile(id),tan=gabi?[183,115,82]:[209,139,95]
+  const hair=gabi?[52,37,33]:[71,43,31]
+  let seed=gabi?135:792
   function noise(){
     seed=(Math.imul(1664525,seed)+1013904223)>>>0
     return seed/4294967296-.5
@@ -111,19 +111,19 @@ export function crewFinish(id:Person){
     const warmth=spot((a-43)/24,(y-88)/18)+.87*spot(a/14,(y-82)/9)
     const cavity=.23*spot((a-33)/23,(y-118)/15)+.27*spot(a/16,(y-73)/5)
     const shade=1-.18*side-cavity-.084*spot((a-17)/5,(y-91)/13)
-      -(old?.49:.37)*soft((y-120)/33)-.14*soft((26-y)/13)
+      -.37*soft((y-120)/33)-.14*soft((26-y)/13)
     red=tan[0]*shade+warmth*11+pore*13
     green=tan[1]*shade-warmth*9+pore*11
     blue=tan[2]*shade-warmth*6+pore*12
     const groove=bell((a-19-.42*(75-y))/1.73)*bell((y-59)/16)
-    tint(82,42,33,groove*(old?.33:.22))
+    tint(82,42,33,groove*.22)
     // Salt-and-pepper stubble and a softer transition towards the ear.
     const bristle=5*fuzz+2*Math.sin(3.7*a+.52*y)
     const beard=soft((30+.56*a+17*bell((a-40)/22)+.018*(a-24)**2-y+bristle)/8)
     const sideburn=soft((a-61+bristle)/11)*soft((146-y)/20)
     const whisker=soft((72-11*(a/31)**2-y+bristle*.4)/3)*soft((y-54+.005*a*a)/4)*soft((33-a)/5)
-    const coverage=Math.max(sideburn,beard*(nemo?.19:1),whisker)
-    const grey=pore*(old?102:46)+(fuzz>.33?old?15:29:0)
+    const coverage=shaved?0:Math.max(sideburn,beard*(nemo?.19:1),whisker)
+    const grey=pore*46+(fuzz>.33?29:0)
     tint(hair[0]+grey,hair[1]+grey,hair[2]+grey,coverage)
     // Curved mouth, darker corners and a narrow band of enamel.
     const lip=51+smileLine*7*(a/26)**2,span=gabi?27:nemo?22:21
@@ -163,7 +163,7 @@ export function crewFinish(id:Person){
       const brow=135.4-5.3*((a-36)/20)**2-1.07*k
       const b=soft((21.6-Math.abs(a-34))/6)*soft((4.28-.074*(a-25)-Math.abs(y-brow)+noise()*2.5)/2)
       tint(hair[0]+grey,hair[1]+grey,hair[2]+grey,b)
-      if(old||nemo){
+      if(nemo){
         for(let j=0;j<3;j++){
           const crow=107+3*j+(j-1)*.32*(a-45)
           tint(86,44,33,.35*spot((a-53)/8,(y-crow)/.64))

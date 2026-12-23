@@ -4,7 +4,7 @@ import * as T from 'three/webgpu'
 import {skipperPose,buildSkipper} from '../src/skipper.ts'
 import {start} from '../src/sim.ts'
 
-const ids=['nemo','gabi','infiesta','gaspar']
+const ids=['nemo','gabi','infiesta','patoso','gaspar']
 const boats=['j80','oceanis','ilca']
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' frente a '+b)
 
