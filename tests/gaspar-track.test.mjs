@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {statSync} from 'node:fs'
 import {forgetSong,gasparTrack,songFile,songHook,songLoop,songStart} from '../src/gaspar-track.ts'
-import {engine} from '../src/express-audio.ts'
 import {SeascapeAudio} from '../src/seascape-audio.ts'
 
 function context(){
@@ -14,7 +13,7 @@ function context(){
     createBuffer:(_,n)=>({getChannelData:()=>new Float32Array(n)}),
     createBufferSource(){const s=node();sources.push(s);return s},
     decodeAudioData:async()=>({song:true})}
-  return {ctx,songs:()=>sources.filter(s=>s.buffer?.song),calls:()=>sources.filter(s=>s.buffer&&!s.buffer.song&&!s.loop&&s.from===undefined).length,on:()=>sources.filter(s=>s.buffer?.song&&!s.stopped).length}
+  return {ctx,songs:()=>sources.filter(s=>s.buffer?.song),on:()=>sources.filter(s=>s.buffer?.song&&!s.stopped).length}
 }
 const settle=()=>new Promise(r=>setTimeout(r,5))
 const withFetch=async(answer,run)=>{
@@ -66,22 +65,6 @@ test('Canción de Gaspar · un solo bucle, que se para y sigue por donde iba',()
   assert.equal(songs()[2].from,songHook)
 }))
 
-test('Canción de Gaspar · en Fariña acompaña al patrón, y a los demás solo en el rescate',()=>withFetch(served,async()=>{
-  for(const aboard of [false,true]){
-    const {ctx,on,songs,calls}=context(),motor=engine(false,ctx,ctx.destination,aboard),n=Number(aboard)
-    if(!aboard){motor.sonar();assert.equal(calls(),1,'llamada corta mientras descarga')}
-    await settle()
-    assert.equal(on(),n)
-    motor.pause(true);assert.equal(on(),0)
-    motor.pause(false);assert.equal(on(),n)
-    const before=songs().length
-    motor.sonar()
-    assert.equal(songs().length,before+1-n)
-    if(!aboard)assert.equal(songs().at(-1).from,songHook)
-    motor.stop();assert.equal(on(),0)
-  }
-}))
-
 test('Canción de Gaspar · en la ría calla con la pausa, el silencio o la pestaña oculta',()=>withFetch(served,async()=>{
   const doc=globalThis.document
   globalThis.document={hidden:false}
@@ -93,6 +76,11 @@ test('Canción de Gaspar · en la ría calla con la pausa, el silencio o la pest
     for(let i=0;i<60;i++)step()
     assert.equal(on(),1)
     step(true,false,gaspar);assert.equal(songs().length,1,'ya está a bordo')
+    step(true,true);assert.equal(on(),0)
+    mix.update(true,5,12,0,undefined,true,true);assert.equal(on(),1,'al verlo de tripulante, aunque esté en pausa')
+    mix.update(true,5,12,0,undefined,false,true);assert.equal(on(),0,'otro tripulante')
+    mix.show(true);step(false,true);assert.equal(on(),1,'en el selector')
+    const same=songs().length;step();mix.show(false);step();assert.equal(songs().length,same,'sigue sin corte a bordo')
     step(true,true);assert.equal(on(),0)
     step();assert.equal(on(),1)
     output.level=0;step();assert.equal(on(),0)

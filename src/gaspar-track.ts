@@ -22,7 +22,7 @@ export const forgetSong=()=>{song=undefined}
 
 export function gasparTrack(ctx:AudioContext,target:AudioNode,level:number){
   let track:AudioBuffer|undefined,failed=false,asked=false
-  let current:object|undefined,last:object|undefined,place=0,limit=Infinity
+  let current:object|undefined,last:object|undefined,place=0
   let live:{source:AudioBufferSourceNode,volume:GainNode,at:number,from:number}|undefined
   function preload(){
     if(asked)return
@@ -30,9 +30,6 @@ export function gasparTrack(ctx:AudioContext,target:AudioNode,level:number){
     song??=load(ctx)
     // Nobody waits for the music. Without it he falls back on his short call.
     song.then(ready=>{track=ready;begin()},()=>{song=undefined;failed=true})
-  }
-  function fade(volume:GainNode,at:number){
-    volume.gain.setTargetAtTime(0,at,.07)
   }
   function begin(){
     if(!current||live||!track)return
@@ -46,10 +43,6 @@ export function gasparTrack(ctx:AudioContext,target:AudioNode,level:number){
     source.connect(volume).connect(target)
     source.onended=()=>volume.disconnect()
     source.start(at,from)
-    if(limit<Infinity){
-      fade(volume,at+limit)
-      source.stop(at+limit+.5)
-    }
     live={source,volume,at,from}
   }
   function end(){
@@ -58,17 +51,17 @@ export function gasparTrack(ctx:AudioContext,target:AudioNode,level:number){
     place=heard<songStart+songLoop?heard:songStart+(heard-songStart)%songLoop
     live=undefined
     volume.gain.cancelScheduledValues(t)
-    fade(volume,t)
+    volume.gain.setTargetAtTime(0,t,.07)
     source.stop(t+.5)
   }
   // One cue per reason to play. Repeating it changes nothing, dropping it
   // stops the song, and the same reason later carries on where it was.
-  function cue(why?:object,from=0,length=Infinity){
+  function cue(why?:object,from=0){
     if(why===current)return
     end()
     current=why
     if(!why)return
-    if(why!==last){place=from;limit=length;last=why}
+    if(why!==last){place=from;last=why}
     preload()
     begin()
   }

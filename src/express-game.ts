@@ -4,6 +4,7 @@ import {plotCourse} from './express-map.ts'
 import {expressView} from './express-view'
 import {speakerIcon,showSound,type GameSound} from './audio-output.ts'
 import {engine} from './express-audio.ts'
+import {gasparTrack,songHook} from './gaspar-track.ts'
 import {bars,craft} from './express-garage.ts'
 import {pilotId,pilots,type PilotId} from './express-crew.ts'
 import {pacer} from './express-pace.ts'
@@ -108,6 +109,20 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   const sharpen=()=>{if(!closed)renderer.setPixelRatio(pace.ratio)}
   const resharpen=()=>requestAnimationFrame(sharpen)
   const speaker=el('express-sound')
+  // Gaspar's song: with him at the wheel, from the selector to the beach,
+  // and with anybody else for as long as he is out helping.
+  const atHelm={}
+  let song:ReturnType<typeof gasparTrack>|undefined,cameo:object|undefined
+  function music(){
+    const graph=output.graph,on=output.running&&output.level>0&&!paused&&!closed
+    if(on&&graph&&!song){
+      song=gasparTrack(graph.ctx,graph.out,.62)
+      song.preload()
+    }
+    if(!staged(s))cameo=undefined
+    const helm=pilot==='gaspar'&&!saved
+    song?.cue(!on?undefined:helm?atHelm:cameo,helm?0:songHook)
+  }
   function audioTools(){
     showSound(speaker,output)
     el('sound-error').hidden=!output.failed
@@ -116,9 +131,10 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       motor?.stop()
       motor=undefined
     }else if(output.running&&graph&&!motor){
-      motor=engine(s.jet,graph.ctx,graph.out,pilot==='gaspar')
+      motor=engine(s.jet,graph.ctx,graph.out)
       motor.pause(paused)
     }
+    music()
   }
   function select(jet:boolean){
     s=race(jet)
@@ -155,7 +171,9 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   function sos(){
     if(paused||staged(s)||!(fetchBale(s)||callGaspar(s)))return
     release()
-    motor?.sonar(fetching(s))
+    if(song?.ready&&pilot!=='gaspar')cameo={}
+    motor?.sonar(fetching(s),!song?.ready)
+    music()
     el('turbo').focus({preventScroll:true})
     el('gaspar').hidden=true
   }
@@ -168,6 +186,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     if(s.phase!=='run'&&s.phase!=='countdown')return
     paused=value
     motor?.pause(value)
+    music()
     if(paused)el('express-pause').focus({preventScroll:true})
     el('express-pause').textContent=paused?'▶':'Ⅱ'
     el('express-pause').setAttribute('aria-label',paused?'Continuar la carrera':'Pausar la carrera')
@@ -184,6 +203,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     if(closed)return
     closed=true
     motor?.stop()
+    music()
     window.removeEventListener('resize',resharpen)
     window.removeEventListener('blur',suspend)
     document.removeEventListener('visibilitychange',suspend)
