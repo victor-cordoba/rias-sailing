@@ -46,7 +46,7 @@ Augacero, sus patrullas y los personajes son ficticios. Son escenas del juego a 
 
 ## Comprobación pública en Hostinger
 
-La [vista de la PR #26](https://plucky-lightpink-elk-26.hostingersite.com/) sirvió `cfb328a` con huella `f9b3af0b1ba4` el 22 de diciembre de 2026. Imágenes obtenidas directamente desde el sitio por HTTPS sin sesión en Chromium. La URL de la PR es temporal.
+La [vista de la PR #26](https://plucky-lightpink-elk-26.hostingersite.com/) sirvió `9ee6abd` con huella `f9b3af0b1ba4` el 22 de diciembre de 2026. Imágenes obtenidas directamente desde el sitio por HTTPS sin sesión en Chromium. La URL de la PR es temporal.
 
 | [Fariña Express](https://plucky-lightpink-elk-26.hostingersite.com/?modo=farina) | Turbo y gas |
 | --- | --- |
