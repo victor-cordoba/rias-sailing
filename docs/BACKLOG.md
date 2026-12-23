@@ -6,6 +6,8 @@
 
 ## Revisión de las instrucciones más recientes
 
+En la [rama de modelos](revisiones/j80-blender/), revisar B03 y V32 desde las dos amuras con el ILCA rotulado y la nueva bañera del J/80. Verificar en iPad el coste de tener las cuatro velas de mayor en memoria al cambiar de barco. Conservar los apoyos de la tripulación y del carro al modificar la caña y la pala. Las alturas de la escollera de Cangas y de la primera línea de Vigo requieren contraste con imágenes a nivel del agua.
+
 [Plan de acción V01–V32](PLAN-DE-ACCION.md). Incluye desarrollo, límites, dependencias, pruebas y siguiente paso para los cambios de la costa, los controles, la tripulación y ambos modos. El acceso visible desde el capitán prevalece sobre la petición original de ocultar Fariña Express.
 
 **0.12.0**. Revisar antes el casco escorado y la maniobra de recuperación (B03, V32). Después, agua sobre cubierta y reflejos próximos. En tierra dar prioridad a la primera línea de Vigo y Cangas (A00). Mantener la [prueba de paso](../scripts/geo/passage.mjs) de ambas rutas de Baiona y los escenarios de [primer plano](../scripts/closeups.mjs).

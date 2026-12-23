@@ -36,7 +36,9 @@ try{
       const winch=view==='winche'||view==='carro',helm=view==='gobierno'||view==='barra'
       const cat=boat==='cat16',ride=view==='trapecio',aboard=view==='arnes'
       env.helmView(helm,()=>{})
-      env.orient(winch?-27:view==='barco'?53:view==='costado'?102:0)
+      const flank=view==='babor'||view==='estribor'
+      if(flank)env.orient(view==='babor'?74:-74,-9)
+      else env.orient(winch?-27:view==='barco'?53:view==='costado'?102:0)
       if(helm||winch)s.boom=heel>0?-29:29
       if(cat){
         const side=heel>0?-1:1
@@ -57,7 +59,7 @@ try{
       }
       const stern=view==='popa'
       if(stern){s.heading=293;s.speed=6.3*knot}
-      const close=ride||winch||view==='barco'||view==='costado'
+      const close=flank||ride||winch||view==='barco'||view==='costado'
       const draw=()=>env.draw(s,helm ? .34 : 0,helm||aboard,false,loadRatio(s,wind),!!lens||!!race,true,close,winch,
         undefined,false,race,'nemo',false,wind)
       s.heel=heel
@@ -93,6 +95,9 @@ try{
     ['trapecio',1.5,'cat16',-16],['trapecio',1.5,'cat16',16],['cat16',1.5,'cat16',-16],
     ['carro',1.5,'cat16',-16],['barra',1.5,'cat16',-16],['arnes',1.5,'cat16',-16],
     ['gobierno',1.5,'j80',-19],['gobierno',1.5,'ilca',13],['gobierno',3,'oceanis',13])
+  for(const view of ['babor','estribor']){
+    if(process.argv.includes(view))for(const id of ['j80','ilca','oceanis','cat16'])studies.push([view,1.5,id])
+  }
   for(const params of studies){
     if(process.argv.length>2&&!process.argv.slice(2).includes(params[0]))continue
     const result=await page.evaluate(params=>window.picture(params),params)

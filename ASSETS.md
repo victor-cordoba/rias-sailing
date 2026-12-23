@@ -195,7 +195,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 ### Emblemas de la flota
 
-[Sail-art](src/sail-art.ts) dibuja ESP y un delfín vectorial original sobre los paños. El foque usa dos perfiles del MDT de IGN y Xunta de Galicia, CC BY 4.0. Se toman alturas máximas por franjas de 64 m, se filtran las más próximas al observador y se exagera la escala vertical para impresión. Ver [procedencia](GEODATA.md) y [prueba de la proyección](docs/revisiones/velas/).
+[Sail-art](src/sail-art.ts) dibuja ESP y un delfín vectorial original sobre los paños. En los foques, el [contorno de las Cíes](src/samil-horizon.json) procede del mismo MDT de IGN y Xunta de Galicia que la insignia, CC BY 4.0. [Procedencia](GEODATA.md), [proyección desde Samil](docs/opciones-logos/) y [resultado en el tejido](docs/revisiones/j80-blender/foque.jpg).
 
 ## Tripulantes
 
@@ -207,7 +207,7 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 ## Insignia 02 y rótulo
 
-[El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde la salida del Náutico, recrecido para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
+[El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde Samil, proyectado en perspectiva, suavizado y elevado 1,8 veces para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
 
 El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/icono-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres.
 
@@ -297,3 +297,21 @@ Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de N
 Los archivos `*-manos.bin` se generan con `scripts/tripulacion/hands.py` a partir de los mismos datos CC0: dedos relajados y gesto de la mano derecha para el selector. Las miniaturas `*-cara.webp` son capturas de los propios modelos en el pantalán, no fotografías.
 
 Límites: a bordo, manos cerradas y sin gestos; sin parpadeo; la figura sencilla solo aparece si falla la descarga.
+
+### Flota · modelos de Blender y acabados de cubierta · 23 de diciembre de 2026
+
+[Modelo y proceso de exportación](art/j80/README.md) · [Pruebas](docs/revisiones/j80-blender/)
+
+- El casco, las dos velas, el dibujo de Gaspar, los cabos y los herrajes proceden de los constructores del juego. Las brazolas se modelaron para este proyecto. El J/80 se llama Percebe Salvaje, el ILCA 7 se llama Fariña y el Oceanis 34.1 lleva El Kraken. El dorsal 80 es decorativo. Los rótulos no llevan puerto. El Cat 16 sigue sin nombre. No se incorporan planos ni modelos del fabricante.
+- [Wood Table 001](https://polyhaven.com/a/wood_table_001) de Poly Haven. Fotografía de Dimitrios Savva y tratamiento de Rico Cilliers. Tres JPG 1K originales de color, normales OpenGL y rugosidad, cortados y reordenados en catorce tablas con tapones, calafateado y desgaste en la zona de paso. Fuente CC0, sin afirmación sobre la especie de la madera. [Generador y huellas](scripts/blender/sole.mjs).
+- [Rough Linen](https://polyhaven.com/a/rough_linen), fotografía de colormass y tratamiento de Rico Cilliers. Desaturación, reducción y ajuste de la trama de color, altura y rugosidad para simular una tela revestida. Es una aproximación al tejido de una vela. [Canales y huellas](scripts/blender/weave.mjs).
+- [Studio Small 09](https://polyhaven.com/a/studio_small_09) de Sergej Majboroda, HDR de 1K. Se empaqueta solo en el estudio de Blender. Los recursos de Poly Haven se ofrecen bajo [CC0](https://polyhaven.com/license).
+- [White Oak Veneer](https://polyhaven.com/a/white_oak_veneer), de Jenelle van Heerden, Poly Haven, CC0. JPG 1K de color, normales OpenGL y rugosidad consultados el 23 de diciembre de 2026. [Generador y huellas](scripts/blender/veneer.mjs). Se ha usado la veta de roble como aproximación visual a la tarima del Oceanis. El tono se fija por tabla.
+- [Plastic001](https://ambientcg.com/a/Plastic001) de Lennart Demes, ambientCG, [CC0](https://docs.ambientcg.com/license/). Mapas de normales OpenGL y rugosidad del ZIP JPG 1K consultados el 23 de diciembre de 2026. [Conversión y huellas](scripts/blender/polyester.mjs). Solo se reutilizan la textura superficial y las variaciones de brillo para simular el desgaste del gelcoat.
+- [Metal009 de ambientCG](https://ambientcg.com/a/Metal009) de Lennart Demes, [CC0](https://docs.ambientcg.com/license/). De los JPG 1K se toman color, rugosidad y altura. La versión de 384 px conserva los arañazos del cepillado y añade en el juego el torneado de la corona del winche. [Generador y huellas](scripts/blender/metal.mjs).
+- [Trade Winds](https://github.com/google/fonts/tree/main/ofl/tradewinds) de Sideshow, 2011. El [TTF](public/fonts/TradeWinds-Regular.ttf) se conserva sin modificar con su [licencia SIL OFL 1.1](public/fonts/TradeWinds-OFL.txt). El J/80 lo incluye en Blender junto al texto de licencia. Las letras en USDZ son geometría evaluada. SHA-256 del TTF `bbc4c9a17927d6c5076a1957b0b165fae6c835c1bfa0fb8c07053243097e495b`.
+- [Kaushan Script](https://github.com/google/fonts/tree/main/ofl/kaushanscript) de Pablo Impallari e Igino Marini, 2011, para Fariña. [SIL OFL 1.1](public/fonts/KaushanScript-OFL.txt). SHA-256 del [TTF](public/fonts/KaushanScript-Regular.ttf) `6d8d379d9bba98178bee476d68114c8f83812c18005ecccf679e70f60e03d8f6`.
+- [New Rocker](https://github.com/google/fonts/tree/main/ofl/newrocker) de Pablo Impallari, Brenda Gallo y Rodrigo Fuenzalida, 2011, para El Kraken. [SIL OFL 1.1](public/fonts/NewRocker-OFL.txt). SHA-256 del [TTF](public/fonts/NewRocker-Regular.ttf) `28a499ce5b8bcf0652f8b2e25135183eaddf0c3c8c3e251259b075c71d1ef14c`. Ambos originales se consultaron el 23 de diciembre de 2026 y van sin modificar dentro del juego y del archivo de Blender correspondiente, junto a su licencia.
+- [Referencias de las cuatro clases y candidatos 3D](docs/revisiones/j80-blender/). Las fotografías de fabricantes y los modelos de comparación, incluido el J-80 de BoatUS Foundation, quedan fuera de las mallas, texturas y archivos publicados por el proyecto.
+- La sombra de contacto se hornea localmente con los herrajes y la cubierta propios. Los mapas WebP del juego no requieren conexiones externas. El USDZ deriva de las mallas evaluadas del archivo de trabajo y de sus texturas. La vista de estudio se renderizó con Cycles y se redujo el ruido con Open Image Denoise.
+- Los alzados de Vigo y Cangas son interpretaciones de las alineaciones de las ortofotos ya acreditadas. Teja, galerías, persianas, defensas y escollera se generan en el proyecto. No se incorporan fotos de fachadas ni información nueva de navegación.

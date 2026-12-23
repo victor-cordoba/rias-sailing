@@ -4,6 +4,10 @@ import {swimmer} from './swimmer.ts'
 import {swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
 import {bowVisitors} from './pod'
+import {prepareFinishes} from './j80-finish.ts'
+import {prepareLettering} from './hull-names.ts'
+import {prepareWeave} from './sailcloth.ts'
+import {prepareSole} from './teak.ts'
 import {rigLight} from './rig-light'
 import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
@@ -72,7 +76,7 @@ export async function makeScene(){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const {height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}=await loadTerrain(scene)
+  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}]=await Promise.all([loadTerrain(scene),prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes()])
   const tide=manualTide(land),wave=tide.surface
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
@@ -115,13 +119,12 @@ export async function makeScene(){
   // A separate material is necessary: a disabled uniform would still
   // schedule the reflector pass. Standard quality renders only once.
   const balanced=sea.material
-  const market=marketLight(balanced,optics)
   let cinema:{mat:T.MeshPhysicalNodeMaterial,shade:ReturnType<typeof marketLight>}|undefined
   function cine(){
     if(!cinema){
       const mat=surface.material()
       green.seal(mat)
-      cinema={mat,shade:marketLight(mat,optics,true)}
+      cinema={mat,shade:marketLight(mat,optics,true,green.reflection)}
     }
     return cinema
   }
@@ -231,6 +234,7 @@ export async function makeScene(){
   let person:ReturnType<typeof swimmer>|undefined
   const green=makeGreenWater(boat)
   green.seal(balanced)
+  const market=marketLight(balanced,optics,false,green.reflection)
   const wake=makeWake(scene,water,false,green.seal)
   const trimmer=playerCrew(boat)
   const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
@@ -267,7 +271,7 @@ export async function makeScene(){
     const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect)
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect,wind)
     const captain=sailor.update(s,helm,tiller,outside&&!cat,crew,hiker)
     const seatHead=catEye??hiker?.frames[1]
     const face=catEye??captain
