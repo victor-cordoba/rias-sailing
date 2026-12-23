@@ -5,6 +5,7 @@ import {expressView} from './express-view'
 import {speakerIcon,showSound,type GameSound} from './audio-output.ts'
 import {engine} from './express-audio.ts'
 import {bars,craft} from './express-garage.ts'
+import {pilotId,pilots,type PilotId} from './express-crew.ts'
 import {pacer} from './express-pace.ts'
 import './express.css'
 
@@ -25,6 +26,8 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
         <h2><b></b><em></em></h2>
         <p></p>
         <ul id="garage-stats" aria-label="Prestaciones"></ul>
+        <div id="garage-crew" role="group" aria-label="Elige patrón">${pilots.map(p=>
+          `<button data-pilot="${p.id}" aria-label="Patrón: ${p.name}"><img src="./tripulacion/${p.id}-cara.webp" alt="" width="44" height="44"><span>${p.short}</span></button>`).join('')}</div>
         <div id="garage-cards" role="group" aria-label="Elige embarcación">${craft.map(c=>
           `<button id="${c.id}" aria-label="${c.name}">${c.icon}<span>${c.name}</span></button>`).join('')}</div>
       </div>
@@ -83,7 +86,24 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   let tick=raceClock()
   let s=race(),motor:ReturnType<typeof engine>|undefined,saved=false,closed=false,paused=false
   // Turntable of the selector. A drag moves it, otherwise it drifts.
-  let angle=.76,spin=0,swap=1,grab:{id:number,x:number}|undefined,called=''
+  let angle=.76,spin=0,swap=1,near=0,visit=0,grab:{id:number,x:number}|undefined,called=''
+  let pilot:PilotId='sito'
+  try{pilot=pilotId(localStorage.getItem('farina-patron'))}catch{}
+  const crew=Array.from(gui.querySelectorAll<HTMLButtonElement>('#garage-crew button'))
+  const captain=()=>pilots.find(p=>p.id===pilot)!
+  function appoint(id:PilotId){
+    if(s.phase!=='select')return
+    pilot=id
+    try{localStorage.setItem('farina-patron',id)}catch{}
+    // Long enough to have a good look, then back to the boat.
+    visit=5.5
+    showCaptain()
+  }
+  function showCaptain(){
+    for(const b of crew)b.setAttribute('aria-pressed',String(b.dataset.pilot===pilot))
+    gui.querySelector('#garage p')!.textContent=visit>0?captain().line:craft[s.jet?1:0].line
+  }
+  for(const b of crew)b.onclick=()=>appoint(b.dataset.pilot as PilotId)
   const pace=pacer(devicePixelRatio),ratio=renderer.getPixelRatio()
   const sharpen=()=>{if(!closed)renderer.setPixelRatio(pace.ratio)}
   const resharpen=()=>requestAnimationFrame(sharpen)
@@ -112,7 +132,8 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     const chosen=craft[jet?1:0]
     gui.querySelector('#garage h2 b')!.textContent=chosen.name
     gui.querySelector('#garage h2 em')!.textContent=chosen.badge
-    gui.querySelector('#garage p')!.textContent=chosen.line
+    visit=0
+    showCaptain()
     gui.querySelector('#garage-stats')!.innerHTML=bars(jet)
     el('express-count').hidden=true
     called=''
@@ -132,12 +153,15 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   }
   function release(){keys.clear();touches.clear()}
   function sos(){
-    if(paused||!(fetchBale(s)||callGaspar(s)))return
+    if(paused||staged(s)||!(fetchBale(s)||callGaspar(s)))return
     release()
     motor?.sonar(fetching(s))
     el('turbo').focus({preventScroll:true})
     el('gaspar').hidden=true
   }
+  // A second finger never produces a click on iOS while the first one is
+  // holding the turbo or the helm, so the call goes out on contact.
+  el('gaspar').onpointerdown=e=>{e.preventDefault();sos()}
   el('gaspar').onclick=sos
   function pause(value:boolean){
     release()
@@ -252,20 +276,31 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     if(s.phase==='select'){
       swap=Math.min(1,swap+dt*2.2)
       spin*=Math.exp(-dt*4.2)
-      if(!grab)angle+=(.11+spin)*dt
-      view.draw(s,{angle,swap})
+      if(visit>0&&!grab){
+        visit-=dt
+        if(visit<=0)showCaptain()
+      }
+      const facing=visit>0
+      near+=(Number(facing)-near)*(1-Math.exp(-dt*4.5))
+      if(near<.002)near=0
+      if(!grab){
+        angle+=(.11*(1-near)+spin)*dt
+        // Come round to the bow to meet his eyes.
+        if(facing&&Math.abs(spin)<.05)angle+=Math.atan2(Math.sin(2.8-angle),Math.cos(2.8-angle))*(1-Math.exp(-dt*3))
+      }
+      view.draw(s,{angle,swap,near},pilot)
       return
     }
-    if(paused){view.draw(s);return}
+    if(paused){view.draw(s,undefined,pilot);return}
     if(motor)speaker.dataset.signal=String(output.peak()>0)
     const fired=s.lock!==null,hits=s.hits,before=s.fetch
     const steer=Number(held('ArrowRight'))-Number(held('ArrowLeft'))
     tick(s,dt,steer,held('Space'))
-    view.draw(s)
+    view.draw(s,undefined,pilot)
     if(s.phase==='loading'){
       motor?.update(0,false)
       const intro=el('briefing')
-      intro.querySelector('b')!.textContent=s.loadTime<1.5?'O Capitán · 00:00':s.loadTime<5?'Lina y Nico · Tripulación de Colombia':'O Capitán · '+s.cargo+'/3'
+      intro.querySelector('b')!.textContent=s.loadTime<1.5?captain().name+' · 00:00':s.loadTime<5?'Lina y Nico · Tripulación de Colombia':captain().name+' · '+s.cargo+'/3'
       intro.querySelector('p')!.textContent=s.loadTime<1.5?'Cambio de guardia. Que nadie despierte al patrón.':
         s.loadTime<5?'Capitán, tres fardos de harina. En la playa esperan los todoterrenos.':
         '¡Pois veña! A toda máquina hasta Praia do Rechupe.'

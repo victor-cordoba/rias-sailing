@@ -1,7 +1,8 @@
 import * as T from 'three/webgpu'
-import {bodyFor,dress,type BodyId} from './crew-body.ts'
+import {bodyFor,bodyPending,dress,type BodyId} from './crew-body.ts'
+import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {at,hinge,link,turn,unit,type Frame,type V} from './crew-frames.ts'
-import type {Run} from './express.ts'
+import {staged,type Run} from './express.ts'
 
 const {sin,cos,PI}=Math
 
@@ -75,4 +76,56 @@ export function stand(parent:T.Object3D,id:BodyId,drawn:T.Object3D[],dye?:number
     return true
   }
   return {pose,get mesh(){return person?.mesh},dispose(){person?.mesh.removeFromParent()}}
+}
+
+// Who can take the helm. Sito belongs to this game only.
+export type PilotId='sito'|'nemo'|'capitan'|'gaspar'
+export const pilots:readonly {id:PilotId,name:string,short:string,line:string}[]=[
+  {id:'sito',name:'Sito Miñanco',short:'Sito',line:'Bigote, cazadora de cuero y ninguna pregunta'},
+  {id:'nemo',name:'Capitán Nemo',short:'Nemo',line:'Traje de aguas y ni idea de qué lleva la harina'},
+  {id:'capitan',name:'O Capitán do Carallo',short:'Capitán',line:'Mil temporales y ninguna multa pagada'},
+  {id:'gaspar',name:'Gaspar',short:'Gaspar',line:'El patrón más malote de la ría'}
+]
+export const pilotId=(value:string|null)=>pilots.find(p=>p.id===value)?.id??'sito'
+
+// One person per name, kept while the game is open, on whichever hull is out.
+export function helm(parent:T.Object3D,drawn:T.Object3D[][]){
+  type Person={mesh:T.Object3D,solve:(frames:Frame[],shafts:(V|undefined)[])=>void}
+  const people=new Map<PilotId,Person>()
+  function person(id:PilotId){
+    let made=people.get(id)
+    if(made)return made
+    if(id==='gaspar'){
+      const suit=gasparFor()
+      if(!suit)return
+      const {mesh,solve}=gasparAboard(suit)
+      made={mesh,solve:frames=>solve(frames)}
+    }else{
+      const body=bodyFor(id)
+      if(!body)return
+      made=dress(body)
+    }
+    made.mesh.name='Augacero · '+id
+    made.mesh.castShadow=made.mesh.receiveShadow=true
+    parent.add(made.mesh)
+    people.set(id,made)
+    return made
+  }
+  function draw(id:PilotId,s:Run,clock:number){
+    const mine=person(id),size=pilotScale(s.jet)
+    // The simple figure is only for a download that failed.
+    const spare=!mine&&!(id==='gaspar'?gasparPending():bodyPending(id))
+    for(const o of drawn.flat())o.visible=spare
+    for(const p of people.values())p.mesh.visible=p===mine
+    if(!mine)return
+    // Gaspar leaves the wheel to do his own errands.
+    if(id==='gaspar'&&staged(s)){mine.mesh.visible=false;return}
+    const {frames,shafts}=pilotPose(s,clock)
+    // Unused stations of the sailing pose, then the deck under his speaker.
+    const deck:V=s.jet?[-.42/size,.62/size,.95/size]:[-.95/size,1.02/size,.9/size]
+    if(id==='gaspar')for(let i=0;i<4;i++)frames.push(turn(deck))
+    mine.mesh.scale.setScalar(size)
+    mine.solve(frames,shafts)
+  }
+  return {draw,dispose(){for(const p of people.values())p.mesh.removeFromParent()}}
 }
