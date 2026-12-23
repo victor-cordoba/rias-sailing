@@ -2,6 +2,10 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Si va a tirones
+
+El juego baja solo la resolución cuando el móvil va justo y la recupera cuando sobra. En **Ajustes → Imagen** se lee cómo está. Para medirlo, abre `/?medir`, deja el móvil quieto algo más de dos minutos y pulsa **Compartir**. Con la batería en ahorro, el iPhone no pasa de 30 imágenes por segundo.
+
 ### Leer los catavientos · En pruebas en la rama de barcos
 
 Acércate con **Imagen** y mira las cintas cerca del borde delantero de la vela. Las rojas están a babor y las verdes a estribor. En ceñida, busca que ambas apunten a popa. Si se levanta la de barlovento, prueba a cazar un poco. Si se levanta la de sotavento, amolla. Al virar cambia el color que queda a barlovento.
@@ -34,7 +38,7 @@ En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso
 
 ### ¿Quién lleva el barco?
 
-Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Capitán Nemo**, **Grumete Patoso** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
+Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Infiesta**, **Grumete Patoso**, **Capitán Nemo** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 

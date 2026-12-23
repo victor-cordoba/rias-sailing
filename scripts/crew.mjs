@@ -7,7 +7,8 @@ import assert from 'node:assert/strict'
 const [width=1194,height=834]=process.argv.slice(2).map(Number)
 const browser=await chromium.launch({
   executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',
-  args:process.env.WEBGPU?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--ignore-gpu-blocklist']:
+  ignoreDefaultArgs:process.env.WEBGPU?['--headless']:[],
+  args:process.env.WEBGPU?['--headless=new','--no-sandbox','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=vulkan']:
     ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']
 })
 const page=await browser.newPage({viewport:{width,height},hasTouch:true})
@@ -45,16 +46,16 @@ for(const a of boxes){
 await page.locator('[data-id=gaspar]').tap()
 assert.equal(await page.locator('#crew-title h2').textContent(),'Gaspar')
 await page.waitForTimeout(2600);await snap('gaspar')
-for(const name of ['O Capitán do Carallo','Gabi','Capitán Nemo','Grumete Patoso'])await (async()=>{
+for(const name of ['O Capitán do Carallo','Gabi','Infiesta'])await (async()=>{
   await flick(-1)
   assert.equal(await page.locator('#crew-title h2').textContent(),name)
   await ready()
 })()
-await snap('patoso')
+await snap('infiesta')
 await ui('crew-go').tap()
 await page.waitForFunction(()=>!document.querySelector('#crew-select'))
-assert.equal(await page.evaluate(()=>localStorage.getItem('ria-tripulante')),'patoso')
-assert.equal(await ui('crew').inputValue(),'patoso')
+assert.equal(await page.evaluate(()=>localStorage.getItem('ria-tripulante')),'infiesta')
+assert.equal(await ui('crew').inputValue(),'infiesta')
 assert.equal(await ui('pause').textContent(),'Seguir')
 await page.waitForTimeout(1500)
 await snap('a-bordo')
@@ -69,7 +70,7 @@ await ready()
 await page.keyboard.press('ArrowLeft')
 await page.keyboard.press('Escape')
 await page.waitForFunction(()=>!document.querySelector('#crew-select'))
-assert.equal(await ui('crew').inputValue(),'patoso')
+assert.equal(await ui('crew').inputValue(),'infiesta')
 await page.locator('#settings summary').tap()
 await ui('crew').selectOption('nemo')
 await ui('crew-view').tap()

@@ -11,9 +11,9 @@ import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Fram
 import {dinghyPose} from './ilca-pose.ts'
 export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'gaspar'
 // The order the owner wants wherever the crew is listed. The first one sails
-// until the player picks another. Infiesta comes back after Gabi, and Pirata
-// Fracasado goes between him and Nemo.
-export const crewOrder:readonly SkipperId[]=['capitan','gabi','nemo','patoso','gaspar']
+// until the player picks another. Pirata Fracasado will go between Patoso and
+// Nemo.
+export const crewOrder:readonly SkipperId[]=['capitan','gabi','infiesta','patoso','nemo','gaspar']
 export function skipperId(value:string|null):SkipperId{
   return crewOrder.find(id=>id===value)??(value==='gaby'?'gabi':crewOrder[0])
 }

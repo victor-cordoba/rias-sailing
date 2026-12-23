@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.18.0 · 4 boats · 25 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.19.0 · 4 boats · 25 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -68,9 +68,9 @@ The terrain and aerial photos are real data. You can also sail around Cangas, Ra
 
 A night race through a made-up ría. Get the bales to the beach before time runs out. If you drop one, call Gaspar. He is a dolphin and he brings his own music. **[Start your engines](https://sailing.victorcordoba.com/?modo=farina)**
 
-| ![Selector with the speedboat and the jet ski](docs/portada/farina-selector.jpg) | ![Countdown with traffic light and a giant 3](docs/portada/farina-salida.jpg) | ![Jet ski racing at night](docs/portada/farina-carrera.jpg) |
+| ![Skipper and boat selector, with Sito at the wheel of the speedboat](docs/portada/farina-selector.jpg) | ![Countdown with traffic light, the speedboat waiting beside the freighter Carallo II](docs/portada/farina-salida.jpg) | ![Speedboat loaded with bales racing at night](docs/portada/farina-carrera.jpg) |
 | :---: | :---: | :---: |
-| Speedboat or jet ski | Hit the turbo on 1 | Dodge and deliver |
+| Choose your skipper and boat | Hit the turbo on 1 | Dodge and deliver |
 
 > **The joke.** *Fariña* is Galician for "flour". It is also slang for the other white powder that made this coast famous in the 1980s. Hence the bales, the six outboards and the hurry. Places and people in this mode are fictional.
 
@@ -85,12 +85,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 
 ## Choose your crew
 
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/portada/saludo-nemo.webp" width="320" alt="Captain Nemo salutes from the dock"></td>
-    <td align="center"><img src="docs/portada/saludo-gaspar.webp" width="320" alt="Gaspar rises from the water and waves his flippers"></td>
-  </tr>
-</table>
+<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="3D selector at sunset: O Capitán do Carallo, Gabi, Captain Nemo, Grumete Patoso and Gaspar greet you one after another"></a></p>
 
 <p align="center">A 3D selector where each character greets you in their own way.<br>Tap the badge and choose <strong>Tripulantes</strong>.</p>
 

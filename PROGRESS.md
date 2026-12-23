@@ -377,7 +377,7 @@ La 0.16.0 se integró en la [PR #32](https://github.com/victor-cordoba/rias-sail
 
 Une la portada nueva, el selector 3D con Gabi y Grumete Patoso, Fariña Express con Sito Miñanco y la canción de Gaspar, y la costa rehecha. Infiesta espera en `art/tripulacion/infiesta/` hasta que León vea la ropa corregida. La navegación libre se guarda y se retoma con `src/saved.ts`.
 
-475 pruebas de Node y las suites flota, rescate, carta, travesía, mandos, tableta, islas, puertos y tripulantes, con WebGL por software. Con WebGPU por software: ILCA, J/80, Oceanis, la regata, el vuelco, el selector abierto dos veces y Fariña, sin errores de validación. El Cat 16 se recorrió en la 0.16.1. Sin medir la fluidez en iPhone o iPad: el recorrido marcó entre 3,2 y 4,8 millones de triángulos por fotograma. Versión anterior recuperable: `8c55cee`.
+475 pruebas de Node y las suites flota, rescate, carta, travesía, mandos, tableta, islas, puertos y tripulantes, con WebGL por software. Con WebGPU por software: ILCA, J/80, Oceanis, la regata, el vuelco, el selector abierto dos veces y Fariña, sin errores de validación. El Cat 16 se recorrió en la 0.16.1. Sin medir la fluidez en iPhone o iPad: el recorrido marcó entre 0,2 y 0,9 millones de triángulos por fotograma. Versión anterior recuperable: `8c55cee`.
 
 ### 23 de diciembre de 2026 · 0.16.1 · Arreglos para el móvil
 

@@ -60,14 +60,15 @@ export async function makeScene(){
   hoist(3)
   document.body.append(renderer.domElement)
   const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()
-  let pixelCap=1.5,revision=0
+  let pixelCap=1.5,share=1,revision=0
   // Late textures count too: trees, rock and cloth finish after the first frame.
   T.DefaultLoadingManager.onProgress=()=>{revision++}
   guardRenderer(renderer,()=>{revision++})
-  function quality(cap:number){pixelCap=cap;resize()}
+  // The share trims the resolution alone. Materials follow the quality.
+  function quality(cap:number,part=1){pixelCap=cap;share=part;resize()}
   function resize(){
     revision++
-    renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap>2?1.5:pixelCap))
+    renderer.setPixelRatio(share*Math.min(devicePixelRatio,pixelCap>2?1.5:pixelCap))
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
     // Leave the starting mark and the rig in frame on portrait screens.
@@ -102,7 +103,7 @@ export async function makeScene(){
   await painted()
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
-  const {water,pos,stride,footprint,cell,surfaceY,update:updateSea}=waterGrid()
+  const {water,pos,stride,footprint,cell,surfaceY,lines}=waterGrid(),updateSea=tide.grid(lines)
   // The ferry's clock immediately updates the chart and collisions.
   // Commit visual poses and wash once, when this frame's grid is ready.
   // A near analytic wave can diverge from a coarse triangle at 100 m.
@@ -290,7 +291,8 @@ export async function makeScene(){
     sea.position.set(cx,0,cz)
     const caps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.3):0
     surface.update(cx,cz,s.rippleX,s.rippleZ,s.chopFrom,s.chop,s.time,sun,direct,level,caps)
-    updateSea(wave,cx,cz,s.time,s.chop)
+    updateSea(pos.array as Float32Array,s.time,s.chop,cx,cz)
+    pos.needsUpdate=true
     grid=true
     waterX=cx;waterZ=cz
     placeFerries(trafficTime,true,trafficChop,undefined,wind)
