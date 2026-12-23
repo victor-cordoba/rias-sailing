@@ -21,8 +21,10 @@ an=p.h('foot.L')
 sel=(r[:,2]<hip+.14)&(r[:,2]>an[2]-.03)&(hand<.1)&(arm<.1)
 hippie=p.P.get('prenda')=='hippie';bare=id=='patoso';hem=p.h('lowerleg01.L')[2]+.045 if bare else an[2]+(.055 if hippie else .012)
 if bare:sel&=r[:,2]>hem-.05
-tr=shell(p,sel,'trousers',lambda R:.013+(.016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2]),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
-go(tr,None,grow=-.11,bend=1.2,gravity=.8)
+loose=id in('infiesta','gabi','patoso');leg=straight(p,*((.092,.092) if bare else ())) if loose else lambda R:0
+tr=shell(p,sel,'trousers',lambda R:.013+(.016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
+if loose:go(tr,None,free=hip,grow=-.06,bend=2.5,gravity=1,stiff=24);even_edge(tr,3);bare or cuff(tr,p,True) # denim, open at the hem
+else:go(tr,None,grow=-.11,bend=1.2,gravity=.8)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
 tee=hippie or id=='patoso';top=neck+{'infiesta':.022 if hippie else .058,'patoso':.008,'gabi':.066}.get(id,.058)
 neckcut=((0,-.02,top),U(np.array([0,-.55 if not tee else -.75,1])))
@@ -43,5 +45,7 @@ else:
     sel&=(hand<.9)
     jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*ease(R)) if fleece else (lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
     if id=='gabi':even_edge(jk,20,lambda R:R[:,2]>neck+.02)
-    go(jk,neck+.01,free=hip+.02 if fleece else None,grow=-.12 if not fleece else -.03,bend=1.6 if linen else 7 if not fleece else 6,gravity=.7,stiff=22,mass=.3)
+    go(jk,neck+.01,free=hip+.02 if fleece else None,grow=-.12 if not fleece else -.03,bend=1.6 if linen else 7 if not fleece else 9,gravity=.7,stiff=22,mass=.3)
+    if fleece: # thick cloth bunches in soft rolls, not in creases
+        q=co(jk);k=smooth01(hip+.16,hip+.06,attr(jk,'rest')[:,2])[:,None];setco(jk,q+(relax(jk,q,10,boundary(jk))-q)*k)
 bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/{id}.blend')

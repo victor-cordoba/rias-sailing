@@ -107,6 +107,26 @@ def fall(p):
         R=np.asarray(R,float);i=(top-R[:,2])/.012;j=(np.arctan2(R[:,0],-(R[:,1]-cy))+np.pi)*na/(2*np.pi);e=map_coordinates(np.c_[E,E[:,:1]],[np.clip(i,0,nz-1),np.clip(j,0,na)],order=1);return e*smooth01(-1,2,i)*(abs(R[:,0])<.26)
     return f
 
+def straight(p,knee=.076,hem=.082):
+    """Extra ease for a straight trouser leg, which hides the calf instead of drawing it.
+
+    Below mid thigh every section grows towards a circle round the leg, of the radius given
+    at the knee and at the hem, in metres. Returns a function of the resting position."""
+    r=p.rest[:13380];leg=p.G[:13380][:,[i for i,b in enumerate(BONES) if b.startswith(('th','shin','foot'))]].sum(1)>.6;hip=p.h('upperleg01.L')[2];kz=p.h('lowerleg01.L')[2];an=p.h('foot.L')[2]
+    Z=np.linspace(an-.02,hip-.08,50);t=r[leg&(r[:,0]>.01)];C=np.array([(lambda s:(s[:,:2].min(0)+s[:,:2].max(0))/2)(t[abs(t[:,2]-z)<.032]) for z in np.maximum(Z,an+.05)])
+    for _ in range(3):C[1:-1]=.5*C[1:-1]+.25*(C[2:]+C[:-2])
+    def f(R):
+        R=np.asarray(R,float);z=R[:,2];c=np.stack([np.interp(z,Z,C[:,i]) for i in(0,1)],1);d=np.hypot(abs(R[:,0])-c[:,0],R[:,1]-c[:,1]);want=np.interp(z,[an,kz,hip-.15],[hem,knee,.080]);return np.clip(want-d-.012,0,.05)*smooth01(hip-.12,hip-.26,z)
+    return f
+def cuff(ob,p,posed):
+    """Open the end of both trouser legs: as wide as a hand above it, and cut square to the shin."""
+    q=co(ob);R=attr(ob,'rest').astype(float);B=p.body if posed else p.rest;e=boundary(ob)
+    J=lambda n:B[p.m['joints'][p.bone_(n)['head']]].mean(0)
+    for s,x in((1,'.L'),(-1,'.R')):
+        k,a=J('lowerleg01'+x),J('foot'+x);u=(k-a)/np.linalg.norm(k-a);m=(R[:,0]*s>0)&(R[:,2]<p.h('lowerleg01'+x)[2]-.05);i=np.nonzero(m)[0];d=q[i]-a;t=d@u;v=d-t[:,None]*u
+        ref=(t>.10)&(t<.16);c=(v[ref].min(0)+v[ref].max(0))/2;v=v-c;r=np.linalg.norm(v,axis=1);n=v/np.maximum(1e-9,r)[:,None];w=np.exp((n@n[ref].T-1)/.03);want=(w@r[ref])/w.sum(1)
+        g=smooth01(.12,.05,t);r=r+(np.maximum(r,want*.99)-r)*g;end=e[i];t=np.where(end&(t<.08),np.median(t[end&(t<.08)]) if (end&(t<.08)).any() else t,t);q[i]=a+c+t[:,None]*u+n*r[:,None]
+    setco(ob,relax(ob,q,2,e))
 def resting(ob,o,R=None):
     """Rest position (or any R per vertex) of the vertices of `o`, a lighter copy of `ob`.
 

@@ -136,6 +136,14 @@ for k,i in part.items():
         c=np.tile(hexl({'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0xb9a988 if people[id].get('prenda')=='hippie' else 0x26344a,'patoso':0xc77f78}[id]),(len(x),1));kz=D['knee'][2]
         kn=band(z,kz-.10,kz+.085,.001)*front*(id not in('patoso','infiesta'));c=c*(1-.0*kn[:,None])+kn[:,None]*hexl(0x26323c if id!='infiesta' else 0x2f302a)*.55;h=kn*.0008+.00007*a2+.00003*f
         sm=np.exp(-((y+.01)/.0012)**2)*(z<hip-.1);h-=sm*.0005;c=c*(1+.07*a40+.06*a160+.03*f)[:,None]
+        if MADE:
+            # worn cloth: pale on the thigh and the knee, darker along seams, with a stitched hem and soft folds
+            J_=D['J'];az_=D['J']['foot.L'][2];hz_=az_+.012 if id!='patoso' else kz+.045;t_=np.arctan2(y-D['knee'][1],abs(x)-D['knee'][0]);jean=id=='infiesta'
+            wear=(np.exp(-((z-(hip-.17))/.13)**2)*.8+np.exp(-((z-kz-.01)/.06)**2))*ss(.02,-.05,y)*np.clip(.7+.25*a40+.2*a160,0,1.2);c=c*(1+(.55 if jean else .22)*wear)[:,None]
+            wv=z+.010*np.sin(t_*2+.6)+.006*np.sin(t_*3+z*21);fold=np.sin(wv*2*np.pi/.047)*np.clip(.5+.6*np.sin(z*23+t_*1.7),0,1)
+            low_=ss(hz_+.16,hz_+.02,z)*(id!='patoso')+.8*np.exp(-((z-kz)/.06)**2)*ss(-.02,.03,y-D['knee'][1]);h+=.0016*fold*low_;c=c*(1+.05*fold*low_)[:,None]
+            st=np.exp(-((z-hz_-.022)/.0008)**2)+np.exp(-((z-hz_-.026)/.0007)**2)*(id!='infiesta')*0;h-=st*.0005;c=c*(1-.22*st)[:,None]
+            if jean:tw=np.cos((x+y+z*1.6)*2*np.pi/.0021);h+=.00005*tw;c=c*(1+.07*tw)[:,None];s2=np.exp(-((y+.017)/.0008)**2)*(z<hip-.1);c=c*(1-.25*s2)[:,None]+hexl(0x9a7440)*(.25*s2)[:,None]
         put(M,np.clip(c,0,1));hgt[M]=h;rough[M]=.78-.06*kn
     elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest','web','lapel') or k.startswith('gilt'):
         a=np.arctan2(q[:,0],-(q[:,1]-D['Hc'][1]));e=np.arctan2(q[:,2]-D['Hc'][2],np.hypot(q[:,0],q[:,1]-D['Hc'][1]));h=.00004*a2;ro=np.full(len(x),.95)
@@ -209,7 +217,7 @@ HIDE=np.zeros(ao.shape);x_,y_,z_=(q_[...,i] for i in range(3))
 if MADE:
     kz_=D['knee'];front=ss(.05,.0,y_)
     HIDE=np.where(pid==part['jacket'],(1.25*ss(neck-.16,neck-.26,z_) if id=='infiesta' else ss(hip+.16,hip+.08,z_))*(abs(x_)<.26)*front,0)+np.where(pid==part['trousers'],np.maximum(ss(hip-.20,hip-.08,z_)*(.4+.6*front),np.exp(-((z_-kz_[2])/.075)**2)*ss(kz_[1]-.03,kz_[1]+.02,y_)),0)
-    ao=ao+(1-ao)*.75*HIDE
+    ao=ao+(1-ao)*np.minimum(1,.9*HIDE)
 if MADE:ao=np.where(pid==part['head'],ao+(1-ao)*.7,ao) # shaded by a jaw that is no longer there
 eye=pid==part.get('eyes',-9);k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
 A=np.where(sk[...,None],np.stack([A[...,0]**.75,A[...,0]**1.05,A[...,0]**1.08],-1),A);col=np.clip(col*A,0,1)
@@ -218,7 +226,7 @@ D_=np.zeros((SZ,SZ),'f4')
 for n,i in part.items():D_[pid==i]=pxm[n]
 def grad(ax):
     d=np.roll(hgt,-1,ax)-np.roll(hgt,1,ax);ok=(np.roll(pid,-1,ax)==pid)&(np.roll(pid,1,ax)==pid);return np.where(ok,d*.5,0)*D_
-gx,gy=grad(1),-grad(0);n=Z['n']*2-1;n[~valid]=(0,0,1);n[np.linalg.norm(n,axis=2)<.3]=(0,0,1);n[...,:2]*=1-.7*HIDE[...,None]
+gx,gy=grad(1),-grad(0);n=Z['n']*2-1;n[~valid]=(0,0,1);n[np.linalg.norm(n,axis=2)<.3]=(0,0,1);n[...,:2]*=1-np.minimum(1,.8*HIDE)[...,None]
 lim=lambda g:g/np.sqrt(1+(g/.9)**2)
 n=np.stack([n[...,0]/np.maximum(.25,n[...,2])-lim(gx),n[...,1]/np.maximum(.25,n[...,2])-lim(gy),np.ones((SZ,SZ))],-1);n/=np.linalg.norm(n,axis=2,keepdims=True)
 # bleed the islands outwards so mip levels never pull in the background

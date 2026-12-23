@@ -28,10 +28,13 @@ def stand(ob,off,smooth,**k):
     R=attr(ob,'rest').astype(float);q=relax(ob,R,smooth,boundary(ob));setco(ob,q);v=relax(ob,normals(ob),6);v/=np.linalg.norm(v,axis=1,keepdims=True)
     setco(ob,q+v*np.reshape(off(R),(-1,1)))
     bd=boundary(ob);pin=np.where(bd,1.,0)
+    if ob.name=='trousers' and id!='pirata':pin[R[:,2]<hip]=0
     if ob.name=='jacket':pin=np.where(R[:,2]<hip+.10,0.,pin);pin=np.maximum(pin,smooth01(*((neck-.25,neck-.16) if loose else (hip+.24,hip+.34)),R[:,2])) # above that the seated cloth is good
     simulate(ob,body,pin,frames=frames,**k)
 tr,jk=O['trousers'],O['jacket']
-stand(tr,lambda R:.013+.006*smooth01(hip-.2,hip-.5,R[:,2]),14,grow=-.06,bend=2.5,gravity=.8)
+leg=(lambda R:0) if id=='pirata' else straight(p,*((.092,.092) if bare else ()))
+stand(tr,lambda R:.013+.006*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),14,**(dict(grow=-.06,bend=2.5,gravity=.8) if id=='pirata' else dict(grow=-.045,bend=2.5,gravity=1,stiff=24)));even_edge(tr,3)
+if not bare and id!='pirata':cuff(tr,p,False)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
 if bare:stand(jk,lambda R:.014+.014*smooth01(hip+.22,hip,R[:,2]),14,grow=-.03,bend=1.5,gravity=1,mass=.15)
 elif loose:ease=fall(p);stand(jk,lambda R:.024+(.014-.026*smooth01(.02,.08,R[:,1]))*smooth01(neck-.18,hip+.05,R[:,2])+.95*ease(R),26,grow=-.015,bend=4,gravity=1,stiff=22,mass=.3)
@@ -66,9 +69,10 @@ for k in ('trousers','jacket'):
         c=np.cross(Q[F_[:,1]]-Q[F_[:,0]],Q[F_[:,2]]-Q[F_[:,0]]);m=np.zeros_like(Q)
         for a in range(3):np.add.at(m,F_[:,a],c)
         m/=np.maximum(1e-12,np.linalg.norm(m,axis=1,keepdims=True));M=M*(1-g)+m*g
-    if k=='jacket' and loose: # the hem goes to the hem, or it comes out frayed
-        e,c=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0,return_counts=True);low=np.unique(e[c==1]);low=low[I['R'][low][:,2]<hip+.02]
-        high=np.nonzero(boundary(ob)&(R[:,2]<hip+.02))[0];g=high[cKDTree(R[high]).query(I['R'][low])[1]];Q[low]=stood[g];M[low]=N[g]
+    if (k=='jacket' and loose) or (k=='trousers' and id!='pirata'): # the hem goes to the hem, or it comes out frayed
+        end=hip+.02 if k=='jacket' else D['knee'][2]+.10
+        e,c=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0,return_counts=True);low=np.unique(e[c==1]);low=low[I['R'][low][:,2]<end]
+        high=np.nonzero(boundary(ob)&(R[:,2]<end))[0];g=high[cKDTree(R[high]).query(I['R'][low])[1]];Q[low]=stood[g];M[low]=N[g]
     Wm=np.zeros((len(own),4,4))
     for a in range(4):Wm+=weight[own,a,None,None]*inv[skin[own,a]]
     back=np.linalg.inv(Wm);x=np.einsum('vij,vj->vi',back[:,:3,:3],Q[v])+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],M[v]);m/=np.linalg.norm(m,axis=1,keepdims=True)

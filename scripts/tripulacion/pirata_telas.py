@@ -11,7 +11,7 @@ def cloth(k,x,y,z,q,uv,along,isarm,front,f,a2,a8,a40,a160,D,Lu,tex,hexl,ss,band)
     def braid(c,h,d,w): # tarnished gold braid, two cords plaited
         m=band(d,-w,w,.0005);t=np.cos(d*np.pi/w)*S(x+y+z,.0055);return mix(c,hexl(0x9a7a3a)*(1+.45*t+.10*f)[:,None],m),h+m*(.0009+.0004*t),m
     if k in('coat','skirt','lapel','cuff'):
-        c,h=wool(flat(0x3b2f3a if k in('coat','skirt') else 0x4a3527));c=mix(c,0x5d4c4a,.30*worn);m=0*x
+        c,h=wool(flat(0x35302f if k in('coat','skirt') else 0x4a3527));c=mix(c,0x5b5149,.34*worn);m=0*x
         if k=='coat':
             fr=front*~isarm;c,h,m=braid(c,h,np.where(fr,ax-wide-.011,9),.0042)
             # tailored seams: shoulder, princess lines at the back, elbow of the sleeve
@@ -48,7 +48,7 @@ def cloth(k,x,y,z,q,uv,along,isarm,front,f,a2,a8,a40,a160,D,Lu,tex,hexl,ss,band)
         if shoe:c=c*np.clip(l,.25,1.5)[:,None]
         c=mix(c,0x8a6a4a,.30*sc*np.clip(.4+.6*a2*.4+.5*a8,0,1));h=.00010*a2+.00016*a8+.00006*f;ro=.52+.16*sc+.05*a8
         if not shoe:
-            an=D['J']['foot.L'][2];low=an+.12;d_=ss(low+.10,low-.02,z);wv=z+.010*np.sin(np.arctan2(y,ax-D['knee'][0])*2)+.003*a40;h+=.0030*S(wv,.028)*d_+.0009*S(wv*1.7,.030)*(1-d_)*.6;c=c*(1+.22*S(wv,.028)*d_)[:,None]
+            an=D['J']['foot.L'][2];low=an+.12;d_=ss(low+.10,low-.02,z);th=np.arctan2(y-D['knee'][1],ax-D['knee'][0]);wv=z+.012*np.sin(th*2+1)+.007*np.sin(th*3+z*40);cr=np.clip(S(wv,.041)*.6+S(wv*1.3+.01*np.sin(th),.029)*.5,-1,1)*np.clip(.6+.5*np.sin(z*37+th*1.5),.1,1);h+=.0026*cr*d_+.0007*cr*(1-d_);c=c*(1+.12*cr*d_)[:,None]
             top=kz-.052;st=g(z-top,.0008)+g(z-top-.004,.0008);h-=.0005*st;c=mix(c,0xb59a6c,.6*np.clip(st,0,1)*(np.sin((np.arctan2(y,ax-D['knee'][0]))*110)>-.2))
             bs=g(np.arctan2(ax-D['knee'][0],y-D['knee'][1]),.05)*(y>D['knee'][1]);h-=.0006*bs;c=c*(1-.3*bs)[:,None]
             bz=kz-.115+.02*x*0;b=band(z,bz-.011,bz+.011,.0008);h+=b*.0016;c=mix(c,0x2a1a11,.8*b);bk=b*band(ax-D['knee'][0],.022,.050,.0008)*front;inn=band(ax-D['knee'][0],.027,.045,.0008)*band(z,bz-.006,bz+.006,.0006)*front;m=np.clip(bk-inn,0,1);c=mix(c,0xa88742,m);h+=m*.0012;ro=ro*(1-m)+.35*m

@@ -255,6 +255,7 @@ function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0,t
     const near=detail.cloth.add(detail.skin).greaterThan(.5).select(faceDirection,float(1))
     material.normalNode=normalMap(vec3(slope.mul(.5).add(.5),z.mul(.5).add(.5))).mul(near)
     material.roughnessNode=packed.b
+    material.metalnessNode=detail.metal
     material.name='Tripulante'
     return material
   }
