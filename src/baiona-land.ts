@@ -31,7 +31,6 @@ export function buildBaionaLand(area:Area,height:Ground){
   let seed=2325
   const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
   const pick=(tones:number[])=>tones[Math.floor(rnd()*tones.length)]
-  const granite=[0x887c6d,0x978f83,0x78756b,0xaca291,0x686665]
   const green=[0x94a690,0xabb295,0xc2bd8c,0xabbba9]
   function ledges(rect:number[],fort:boolean){
     const [west,north,east,south]=rect
@@ -42,16 +41,13 @@ export function buildBaionaLand(area:Area,height:Ground){
       if(fort&&x< -10108&&z<13055)continue
       const patch=noise(x/43,z/26)
       const scrub=y>(fort?6:12)+4*patch
-      if(scrub&&patch<.32)continue
-      const w=(fort?5:8)*(scrub?.61+.75*rnd():.79+1.24*rnd())
+      // The bare rock below comes from the scans of coast-rocks.ts.
+      if(!scrub||patch<.32)continue
+      const w=(fort?5:8)*(.61+.75*rnd())
       if(!dry(height,x,z,w*.66))continue
-      const h=w*(scrub?.34+.38*rnd():.32+.45*rnd())
-      // Slabs share oblique joint directions within each exposure, broken
-      // by lower, weathered blocks nearer the foot of the slope.
+      const h=w*(.34+.38*rnd())
       const {put}=area(x,z,.46+.91*patch+.35*rnd())
-      if(scrub)put(pick(green),0,y+.27*h,0,w,h,w,'tree')
-      // Monteferro wears the scanned outcrops of coast-rocks.ts instead.
-      else if(fort)put(pick(granite),0,y+.07*h,0,w,h,w*(.48+.49*rnd()),'rock')
+      put(pick(green),0,y+.27*h,0,w,h,w,'tree')
     }
   }
   ledges(monteferro,false)

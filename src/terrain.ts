@@ -78,14 +78,14 @@ function islandCover(wall:ReturnType<typeof float>){
   return mix(heathColour(),grey,crag)
 }
 
-// Weight of the exposed capes, fading over 300 m towards towns and farmland.
+// Weight of the exposed capes, fading towards towns and farmland.
 // Flat pale ground near the water is a beach and stays as photographed.
 function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>){
   const q=positionLocal
   let inside:ReturnType<typeof float>=float(0)
-  for(const [west,north,east,south] of capes){
+  for(const [west,north,east,south,fade] of capes){
     const edge=q.x.sub(west).min(float(east).sub(q.x)).min(q.z.sub(north)).min(float(south).sub(q.z))
-    inside=inside.max(smoothstep(0,300,edge)) as typeof inside
+    inside=inside.max(smoothstep(0,fade,edge)) as typeof inside
   }
   const pale=smoothstep(.30,.46,materialColor.rgb.dot(vec3(.3,.6,.1)))
   const strand=pale.mul(smoothstep(6,11,q.y).oneMinus()).mul(smoothstep(.985,.996,normalLocal.y))

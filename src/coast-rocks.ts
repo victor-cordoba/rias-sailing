@@ -1,14 +1,26 @@
 import * as T from 'three/webgpu'
 import {distant,scannedRocks,seat,type Stone} from './martino-stone.ts'
 import {inRegion} from './martino-field.ts'
+import {monterrealSand,rampart} from './monterreal.ts'
 import {noise} from './noise.ts'
 
 type Height=(x:number,z:number)=>number
 // Exposed coasts, in metres: west, north, east, south. The three islands,
-// then the cape north of the entrance and the Estelas with Monteferro.
+// then the cape north of the entrance, the Estelas with Monteferro and the
+// foot of the Monterreal walls, with the width of the fade at their edges.
 export const isles=[[-15880,-1190,-13940,1490],[-15850,1580,-13880,5570]]
-export const capes=[[-12300,-7400,-10200,-1300],[-12600,8400,-8600,11900]]
+export const capes=[[-12300,-7400,-10200,-1300,300],[-12600,8400,-8600,11900,300],[-10370,12830,-9790,13560,70]]
 const cell=400
+
+function wallGap(x:number,z:number){
+  let gap=Infinity
+  rampart.forEach((p,i)=>{
+    const q=rampart[(i+1)%rampart.length],dx=q.x-p.x,dz=q.z-p.z
+    const t=Math.max(0,Math.min(1,((x-p.x)*dx+(z-p.z)*dz)/(dx*dx+dz*dz)))
+    gap=Math.min(gap,Math.hypot(p.x+t*dx-x,p.z+t*dz-z))
+  })
+  return gap
+}
 
 // Outcrops ride on the steep faces of the relief, larger and closer where
 // the slope is stronger. They are scenery: contacts stay with the relief.
@@ -17,16 +29,17 @@ export function cliffStones(height:Height,pieces:T.BufferGeometry[],cliffs=isles
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
   const list:Stone[]=[],near=new Map<string,Stone[]>()
   const key=(x:number,z:number)=>Math.floor(x/24)+','+Math.floor(z/24)
-  for(const zone of cliffs)for(let [west,north,east,south]=zone,exposed=capes.includes(zone),k=0,n=(east-west)*(south-north)/240;k<n;k++){
+  for(const zone of cliffs)for(let [west,north,east,south,fade]=zone,exposed=capes.includes(zone),k=0,n=(east-west)*(south-north)/(fade===70?45:240);k<n;k++){
     const x=west+random()*(east-west),z=north+random()*(south-north),a=random(),b=random(),c=random()
     const y=height(x,z)
-    if(!(y>.8)||y>125||inRegion(x,z))continue
+    if(!(y>.8)||y>125||inRegion(x,z)||monterrealSand(x,z,y)>.05)continue
     const gx=(height(x+8,z)-height(x-8,z))/16,gz=(height(x,z+8)-height(x,z-8))/16,rise=Math.hypot(gx,gz)
     const patch=noise(x/61,z/53)*.6+noise(x/19,z/23)*.4
     // The coarser relief of the capes flattens the broken foot of the slope.
     const foot=exposed&&y<7&&rise>.09
     if(foot?a>.12+.5*patch:rise<.36||a>(rise-.32)*1.5*(.1+1.5*patch))continue
     const r=foot?2.6+4.2*b:5+9*b*Math.min(1,rise)
+    if(fade===70&&(x> -10108&&z>13055||wallGap(x,z)<r))continue
     let free=true
     for(let i=-1;i<2&&free;i++)for(let j=-1;j<2&&free;j++)
       for(const s of near.get(key(x+24*i,z+24*j))??[])if(Math.hypot(s.x-x,s.z-z)<(s.r+r)*.72){free=false;break}
