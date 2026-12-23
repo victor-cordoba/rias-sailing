@@ -16,7 +16,7 @@ assert(/^\d+\.\d+\.\d+$/.test(version) && html.includes(edition), 'Falta el iden
 const marks = {}
 for (const path of (await readdir(out, { recursive: true })).sort()) {
   const name = path.replaceAll('\\', '/')
-  if (/^(?:assets|fonts)\/|\.(html|json|txt)$/.test(name) || !(await stat(resolve(out, path))).isFile()) continue
+  if (/^(?:assets|fonts)\/|^sw\.js$|\.(html|json|txt)$/.test(name) || !(await stat(resolve(out, path))).isFile()) continue
   marks[name] = createHash('sha256').update(await readFile(resolve(out, path))).digest('hex').slice(0, 8)
 }
 const page = html.replace(edition, '<small id="edition">v' + version + '</small>')
@@ -33,6 +33,19 @@ for (const ref of refs) {
   const info = await stat(file)
   assert(info.isFile() && info.size > 0, 'Recurso vacío: ' + ref)
 }
+// Lista para guardar el juego entero y jugar sin red (src/offline.ts).
+const pack = { id: '', bytes: 0, files: [] }
+const trace = createHash('sha256').update(page)
+for (const path of (await readdir(out, { recursive: true })).sort()) {
+  const name = path.replaceAll('\\', '/')
+  const info = await stat(resolve(out, path))
+  if (!info.isFile() || /^(?:index\.html|sw\.js|version\.json|sin-red\.json)$|\.txt$|\.map$/.test(name)) continue
+  pack.files.push(marks[name] ? name + '?v=' + marks[name] : name)
+  pack.bytes += info.size
+  trace.update(name + '\0').update(await readFile(resolve(out, path)))
+}
+pack.id = trace.digest('hex').slice(0, 12)
+await writeFile(resolve(out, 'sin-red.json'), JSON.stringify(pack) + '\n')
 await copyFile('THREE-LICENSE.txt', resolve(out, 'THREE-LICENSE.txt'))
 const files = await readdir(out, { recursive: true })
 const hash = createHash('sha256')

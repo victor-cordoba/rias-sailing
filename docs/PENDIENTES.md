@@ -11,7 +11,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 3 | El peso del patrón cuenta en el ILCA | Hecho |
 | 4 | Guardar también paseos y regatas a medias, con los daños | Hecho |
 | 5 | Spinnaker | Hecho: J/80 en navegación libre (`src/kite-trim.ts`, `src/kite.ts`). Falta en regata |
-| 6 | Instalar el juego y seguir sin red | Pendiente |
+| 6 | Instalar el juego y seguir sin red | Hecho: copia opcional desde Ajustes (`src/offline.ts`, `public/sw.js`) |
 | 7 | Escuela: virada completa desde cubierta, con escotas y winches | Pendiente |
 | 8 | Repetición y barco fantasma del mejor intento (C12) | Pendiente |
 | 9 | Rivales que respetan preferencias y salida (V11, B14.0) | Pendiente |

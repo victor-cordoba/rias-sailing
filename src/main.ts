@@ -3,6 +3,7 @@ import './cockpit.css'
 import './settings.css'
 import './dashboard.css'
 import {freshStart} from './fresh'
+import {offlineCopy} from './offline'
 import {skipperId} from './skipper'
 import {sequence} from './express'
 import {rescuePress,rescueCue} from './capsize.ts'
@@ -338,6 +339,7 @@ async function launch(){
     get('wire-mode').textContent='Peso · '+weightLabels[s.weight]
     lastUi=-500
   }
+  offlineCopy(get('offline') as unknown as HTMLButtonElement,get('offline-note'))
   weightList.onchange=()=>trimWeight(weightList.value)
   // Free sailing on the J/80 only. Tours, races and drills keep to two sails.
   const kitePad=get('kite-pad')
