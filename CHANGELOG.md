@@ -1,6 +1,17 @@
 # Historial de cambios
 
-## Sin publicar · Playa de San Martiño
+## 0.17.0 · Portada, tripulantes, Sito y las Cíes
+
+- **Portada nueva**. El logo ocupa toda la pantalla: el sol tras las Cíes, la vela y la espuma, que se dibuja mientras carga. El título estrena letra. Las banderas náuticas pasan a ser la carga: siete fardos que se abren uno a uno según arranca el juego y deletrean «CARALLO».
+- **Elige tripulante en 3D**. O Capitán do Carallo, Gabi, Nemo, Grumete Patoso y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Sus retratos van en fila sobre el horizonte, como en la insignia. Toca uno, o desliza rápido sobre la persona para pasar a la siguiente. Arrastra despacio para girarla. Está en el menú del logo y en **Ajustes → Salida**. O Capitán do Carallo es quien lleva el timón hasta que eliges a otra persona.
+- **Cabezas y cuerpos más reales**. Se suma **Grumete Patoso** y Gabi estrena figura. Llevan cabeza modelada en 3D, con piel, pelo y barba detallados, estaturas reales y ropa simulada de pie y sentada. Las manos abrazan la caña y la escota. Al timón del Oceanis van de pie, y en el catamarán gatean con los brazos por delante al virar.
+- **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
+- **Gaspar tiene canción**. Suena al elegirlo como tripulante o patrón, mientras lleva el timón en la ría y en Fariña Express, y cuando aparece a saludar o lo llamas al rescate. Respeta el altavoz, el volumen y la pausa.
+- **Ría do Carallo**. Así se llama ahora la ría de Fariña Express. El carguero es el **Carallo II**.
+- **La cámara de inicio ya no entra en el carguero**. El barco espera en agua abierta y se puede rodear entero, también con el móvil en vertical.
+- **Gaspar, más ligero en el móvil**. La cola, el cuello y la boca se mueven en la gráfica, sin reenviar la malla en cada fotograma. La espuma se desvanece antes de tapar la pantalla, las texturas se preparan antes de la carrera y el botón de rescate responde aunque otro dedo mantenga el turbo.
+
+**Costa**
 
 - Arena, matorral y fachada de la casa de piedra con texturas sacadas de fotos del lugar.
 - Orilla continua: arena seca con rizos, faja firme, arena mojada, restos de marea y lengua de cada ola.
@@ -11,19 +22,6 @@
 - Cabo Home, las Estelas y Monteferro siguen el mismo método, con el pie de roca desnudo y la banda oscura de la marea. Los bolos antiguos de Monteferro se retiran.
 - Pie de la muralla de Monterreal con granito y rocas escaneadas. Tono de brezal en las laderas altas de la ría.
 - Arboledas en los montes de Vigo, Cangas, Morrazo y Baiona, situadas según el color de la ortofoto. Dos triángulos por arboleda y la mitad de ellas a distancia.
-
-## En desarrollo
-
-- **Portada nueva**. El logo ocupa toda la pantalla: el sol tras las Cíes, la vela y la espuma, que se dibuja mientras carga. El título estrena letra. Las banderas náuticas pasan a ser la carga: siete fardos que se abren uno a uno según arranca el juego y deletrean «CARALLO».
-- El logo de las Cíes estrena nombre de archivo para que ningún móvil siga mostrando el del capitán que tenía guardado.
-- **Elige tripulante en 3D**. O Capitán do Carallo, Gabi, Nemo, Grumete Patoso y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Sus retratos van en fila sobre el horizonte, como en la insignia. Toca uno, o desliza rápido sobre la persona para pasar a la siguiente. Arrastra despacio para girarla. Está en el menú del logo y en **Ajustes → Salida**. O Capitán do Carallo es quien lleva el timón hasta que eliges a otra persona.
-- **Cabezas y cuerpos más reales**. Se suma **Grumete Patoso** y Gabi estrena figura. Llevan cabeza modelada en 3D, con piel, pelo y barba detallados, estaturas reales y ropa simulada de pie y sentada. Las manos abrazan la caña y la escota. Al timón del Oceanis van de pie, y en el catamarán gatean con los brazos por delante al virar.
-- **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
-- **Gaspar tiene canción**. Suena al elegirlo como tripulante o patrón, mientras lleva el timón en la ría y en Fariña Express, y cuando aparece a saludar o lo llamas al rescate. Respeta el altavoz, el volumen y la pausa.
-- **La imagen ya no se congela en el móvil**. Con WebGPU, un error en el sombreado de Gaspar descartaba el fotograma entero y Fariña Express se paraba al arrancar.
-- **Ría do Carallo**. Así se llama ahora la ría de Fariña Express. El carguero es el **Carallo II**.
-- **La cámara de inicio ya no entra en el carguero**. El barco espera en agua abierta y se puede rodear entero, también con el móvil en vertical.
-- **Gaspar, más ligero en el móvil**. La cola, el cuello y la boca se mueven en la gráfica, sin reenviar la malla en cada fotograma. La espuma se desvanece antes de tapar la pantalla, las texturas se preparan antes de la carrera y el botón de rescate responde aunque otro dedo mantenga el turbo.
 
 ## 0.16.1 · Arreglos para el móvil
 
