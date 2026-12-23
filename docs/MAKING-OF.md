@@ -230,7 +230,7 @@ Twelve sketches made with AI help. The winner was **02, "A toda vela"** ("Full s
 | **The boats would not tack.** They got stuck facing the wind. | Separate speed curves and enough momentum for all four. | Test the whole manoeuvre, not just that the rudder turns. |
 | **Toy people.** | Three generations of figures. | If the background is realistic, the people have to be too. |
 | **Faces that did not convince.** They were pulled on the day they were due out. | 0.15.0 was released without them. | You can ship what is good and hold back what is not. |
-| **Almost out of GitHub Actions minutes.** We had used 1,809 of 2,000. | Local tests and commits marked `[skip ci]`. | An AI that saves often burns through continuous integration. |
+| **Almost out of GitHub Actions minutes.** We had used 1,809 of 2,000. | Local tests, with Actions started only by hand. | An AI that saves often burns through continuous integration. |
 | **The cloud environment would not start.** | For a while the work went through GitHub without a terminal, with a written list of what was untested. | Saying "I have not checked this" prevents nasty surprises. |
 | **The server recompressed the map photos.** | Those tiles are now stored with a `.bin` extension. | Check what reaches the browser, not just what you upload. |
 | **The old crew member showed up when paused.** The new one finished downloading and nothing redrew the scene. | The scene redraws as each model arrives. | Pause needs testing too. |

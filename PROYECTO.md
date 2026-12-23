@@ -16,13 +16,13 @@ La prueba de mar 0.2 parte del relieve del IGN de la ría. Conserva la escuela, 
 
 [Auditoría y criterios de aceptación](docs/AUDITORIA.md) · [PR #1](https://github.com/victor-cordoba/rias-sailing/pull/1)
 
-La primera compilación publicada fue `e1a11d4f8675`. La PR #1 llegó a producción con huella `ebb582c1f95b`. Para la versión en servicio consulta [version.json](https://sailing.victorcordoba.com/version.json) y el último workflow de main.
+La primera compilación publicada fue `e1a11d4f8675`. La PR #1 llegó a producción con huella `ebb582c1f95b`. Para la versión en servicio consulta [version.json](https://sailing.victorcordoba.com/version.json) y el último despliegue de main en Hostinger.
 
 - [Reglas de los ejercicios](src/mission.ts) independientes de Three.js. El paso de la boya se mide por segmento. La virada exige arrancada, cruce por proa, pérdida de velocidad, cambio de banda de la botavara y la escora, y recuperación. Los umbrales son de juego. Al cambiar el viento manual se descarta la maniobra en curso.
 - Auditoría de 0.1. La escora pasaba grados a una función trigonométrica en radianes. Se corrige el signo y se introduce resistencia al meter caña. Se conserva la polar sintética. El porcentaje de carga de la escota es relativo y carece de calibración en newtons.
 - Escena. Una única altura en coordenadas de mundo alimenta la superficie, la boya y cinco muestras de flotación. El oleaje corto responde gradualmente a la intensidad del viento y conserva una dirección fija. Se aproxima el reflejo del cielo por vértice con Fresnel y se varía la bolsa de la vela con la carga. La boya y los mandos son geometría y CSS propios sin activos externos nuevos.
 - Siguiente prueba gráfica. Comparar el coste del cálculo de normales y color por vértice en CPU con una implementación TSL en ambos motores. Contrastar altura en cada punto del casco antes de añadir ondulación fina y espuma. Faltan orientación dinámica del oleaje, estela, atmósfera física y mediciones en Safari real.
-- Verificación. [Prueba de mar](.github/workflows/mar.yml) comprueba la PR en Node 24 y ejecuta [Chrome](scripts/browser.mjs) con WebGL 2 por software. Las capturas de cada ejecución se guardan como artefactos durante siete días. El servidor 5173 solo dura lo que dura la prueba. Hostinger tiene activada la publicación automática de main mediante su integración Git.
+- Verificación. [Prueba de mar](.github/workflows/mar.yml) arranca solo a mano. Comprueba la rama en Node 24 y ejecuta [Chrome](scripts/browser.mjs) con WebGL 2 por software. Las capturas de cada ejecución se guardan como artefactos durante siete días. El servidor 5173 solo dura lo que dura la prueba. Hostinger tiene activada la publicación automática de main mediante su integración Git.
 
 ### Registro de validación inicial de la PR
 
