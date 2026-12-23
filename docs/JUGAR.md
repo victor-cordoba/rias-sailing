@@ -77,7 +77,7 @@ El segundo bloque separa el viento real simulado en ámbar del aparente en azul.
 
 **Para ver la costa sin mandos**, pulsa **Pausa** y después **Paisaje** junto a los prismáticos. En pantallas estrechas se muestra solo el icono de encuadre. Puedes arrastrar la vista sin mover el barco. **Mandos** o la tecla Escape recuperan el panel y mantienen la pausa. Si no arrastras, se conserva la referencia elegida. Para probarlo frente al granito de Cíes, elige **Cantil · Oeste do Lago** y apunta los prismáticos a **Cantil do Lago** antes de ocultar el panel.
 
-En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. Selecciona **Pilono norte de Rande** o **Pilono sur de Rande** para distinguir las dos torres. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](revisiones/0.5.0/).
+En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. Selecciona **Pilono norte de Rande** o **Pilono sur de Rande** para distinguir las dos torres. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](pruebas/0.5.0/).
 
 ## Para explorar la costa de cerca
 

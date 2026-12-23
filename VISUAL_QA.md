@@ -21,10 +21,10 @@ La suite cambia además Rande a bruma, Rodas a mediodía y la boca a puesta de s
 
 | Zona | Imagen real del juego | Referencia consultada y diferencias |
 | --- | --- | --- |
-| Vigo | ![Puerto](docs/img/pr2-vigo.jpg) | [A Laxe desde tierra](https://commons.wikimedia.org/?curid=186230568). Acristalamiento horizontal y pasarela. Se recolocaron instalaciones y grúas de Guixar con la ortofoto. Las fachadas se repiten, falta una toma comparable desde el mar. |
-| Cangas | ![Cangas](docs/img/pr2-zona-1.jpg) | [Ferry y dique](https://commons.wikimedia.org/?curid=19257617). En la foto se distinguen el escollado, el barco blanco y azul oscuro y la bruma de fondo. La ladera del juego muestra textura estirada y faltan cantos en el dique. |
-| Rande | ![Puente](docs/img/pr2-zona-2.jpg) | [Pilonos y bosque](https://commons.wikimedia.org/?curid=156108808). Corregido el eje con PNOA. Faltan detalle en los pórticos claros, vegetación y viviendas de ladera. Revisar el encuentro del tablero con tierra. |
-| Rodas | ![Rodas](docs/img/pr2-zona-3.jpg) | [Arenal y cabos](https://commons.wikimedia.org/?curid=48695675). Se desplazó la salida a agua libre. Faltan arco de arena, arbolado y transparencia sobre fondos claros. El brillo anterior domina el encuadre. |
+| Vigo | ![Puerto](docs/pruebas/primeras/pr2-vigo.jpg) | [A Laxe desde tierra](https://commons.wikimedia.org/?curid=186230568). Acristalamiento horizontal y pasarela. Se recolocaron instalaciones y grúas de Guixar con la ortofoto. Las fachadas se repiten, falta una toma comparable desde el mar. |
+| Cangas | ![Cangas](docs/pruebas/primeras/pr2-zona-1.jpg) | [Ferry y dique](https://commons.wikimedia.org/?curid=19257617). En la foto se distinguen el escollado, el barco blanco y azul oscuro y la bruma de fondo. La ladera del juego muestra textura estirada y faltan cantos en el dique. |
+| Rande | ![Puente](docs/pruebas/primeras/pr2-zona-2.jpg) | [Pilonos y bosque](https://commons.wikimedia.org/?curid=156108808). Corregido el eje con PNOA. Faltan detalle en los pórticos claros, vegetación y viviendas de ladera. Revisar el encuentro del tablero con tierra. |
+| Rodas | ![Rodas](docs/pruebas/primeras/pr2-zona-3.jpg) | [Arenal y cabos](https://commons.wikimedia.org/?curid=48695675). Se desplazó la salida a agua libre. Faltan arco de arena, arbolado y transparencia sobre fondos claros. El brillo anterior domina el encuadre. |
 
 Las fotografías externas solo sirven como referencia visual. Anotar licencia y atribución individual antes de redistribuir cualquier imagen. En la salida de la boca la silueta fue casi invisible. Revisar precisión de profundidad y luz a distancia. Repetir después de cada corrección.
 
@@ -40,9 +40,9 @@ Las fotografías externas solo sirven como referencia visual. Anotar licencia y 
 
 | Rande con bruma | Rodas al mediodía |
 | --- | --- |
-| ![Rande](docs/img/020-luz-2.jpg) | ![Rodas](docs/img/020-luz-3.jpg) |
+| ![Rande](docs/pruebas/primeras/020-luz-2.jpg) | ![Rodas](docs/pruebas/primeras/020-luz-3.jpg) |
 | **Islas al atardecer** | **Ortofoto de la carta** |
-| ![Siluetas](docs/img/020-luz-5.jpg) | ![Carta](docs/img/020-ortofoto.jpg) |
+| ![Siluetas](docs/pruebas/primeras/020-luz-5.jpg) | ![Carta](docs/pruebas/primeras/020-ortofoto.jpg) |
 
 Se distingue el perfil de Cíes con la puesta de sol después de ajustar la cámara exterior. Al cambiar de salida el primer fotograma aún muestra cambios de detalle. En Cangas se estira la ortofoto. La espuma del velero se corta en ángulo. El color de Rodas es una decisión artística. En comparación con la fotografía faltan árboles y textura de arena. La revisión 0.2.1 debe repetir con prismáticos, dar tiempo al cambio de teselas y comprobar la legibilidad de la demora.
 
@@ -64,7 +64,7 @@ Los grupos de Actions son **mandos**, **tableta** y **travesia**. Los dos primer
 
 En [las vistas anteriores](https://github.com/victor-cordoba/rias-sailing/actions/runs/50878384315) con prismáticos en Cíes se distinguen líneas de troncos con copas esféricas. En la foto 48695675 se ven manchas densas, huecos irregulares y árboles bajos en el borde de la playa. En 52986598 se ve la vegetación continua de las márgenes del puente. Contrastar las nuevas capturas de llegada, aproximación, salida y lente-3 con esos encuadres. Vigilar textura recortada, contacto con la arena y el salto de detalle a 4,6 km del centro de la tesela. La prueba de viaje cuenta las instancias activas en las dos zonas y su desactivación en Vigo. Queda medir el coste en Safari real y suavizar los cambios de vegetación lejana.
 
-[Comparación de la versión publicada con el primer ensayo de vegetación](docs/revisiones/0.4.0/). En c67055a había 33 754 grupos activos en el vano y una ladera de color demasiado uniforme. Se redujo la densidad en tierra firme y se introdujo variación espacial en altura y color. El contador de rendimiento ahora se reinicia antes de cada renderizado para no sumar muestras entre ciclos de animación. Revisar el nuevo encuadre **bateas** a 1070 m del centro de Rande antes de la aproximación. Se amplían a ocho las vistas del paseo.
+[Comparación de la versión publicada con el primer ensayo de vegetación](docs/pruebas/0.4.0/). En c67055a había 33 754 grupos activos en el vano y una ladera de color demasiado uniforme. Se redujo la densidad en tierra firme y se introdujo variación espacial en altura y color. El contador de rendimiento ahora se reinicia antes de cada renderizado para no sumar muestras entre ciclos de animación. Revisar el nuevo encuadre **bateas** a 1070 m del centro de Rande antes de la aproximación. Se amplían a ocho las vistas del paseo.
 
 ## Vigo ⇄ Cangas · 0.5.0
 
@@ -76,9 +76,9 @@ El trabajo puertos ejecuta [crossing.mjs](scripts/crossing.mjs) sobre dist con p
 
 ## Estrecho y carta compacta · 0.5.1
 
-[Antes de la revisión](docs/revisiones/0.5.0/) y [PR #8](https://github.com/victor-cordoba/rias-sailing/pull/8). La captura de aproximación del [paseo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50890485317) muestra unas laderas muy claras y una casa aislada en la punta. En [la foto 52986598](https://commons.wikimedia.org/?curid=52986598) destacan piedras, arbolado y claros. [La vista 156108808](https://commons.wikimedia.org/?curid=156108808) ayuda a distinguir tonos y forma de las cubiertas. Los encuadres son distintos. Para ubicar los núcleos y el pantalán se utilizó el recorte PNOA, sin deducir alturas de las fotos.
+[Antes de la revisión](docs/pruebas/0.5.0/) y [PR #8](https://github.com/victor-cordoba/rias-sailing/pull/8). La captura de aproximación del [paseo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50890485317) muestra unas laderas muy claras y una casa aislada en la punta. En [la foto 52986598](https://commons.wikimedia.org/?curid=52986598) destacan piedras, arbolado y claros. [La vista 156108808](https://commons.wikimedia.org/?curid=156108808) ayuda a distinguir tonos y forma de las cubiertas. Los encuadres son distintos. Para ubicar los núcleos y el pantalán se utilizó el recorte PNOA, sin deducir alturas de las fotos.
 
-Repetir las vistas zona-2, lente-2, aproximacion, bateas y salida. Revisar las nuevas referencias de prismáticos domaio y pantalan. Comparar mar-puertos-carta con [esta imagen](docs/revisiones/0.5.0/carta.jpg). En 736 × 414 los dos nombres del interior se superponían. Deben separarse u ocultarse si no caben.
+Repetir las vistas zona-2, lente-2, aproximacion, bateas y salida. Revisar las nuevas referencias de prismáticos domaio y pantalan. Comparar mar-puertos-carta con [esta imagen](docs/pruebas/0.5.0/carta.jpg). En 736 × 414 los dos nombres del interior se superponían. Deben separarse u ocultarse si no caben.
 
 La [primera vista con el nuevo recorte](https://github.com/victor-cordoba/rias-sailing/actions/runs/50892595640) recuperó roca y vegetación baja junto al apoyo norte. En el perfil del eje se detectó la intersección de la rasante antigua con la ladera. Comprobar de nuevo los accesos curvos y el tráfico desde la salida y desde el interior. La luz proyectada sobre el agua sigue siendo una aproximación. [Método de contraste](GEODATA.md).
 
@@ -88,7 +88,7 @@ Comparar las vistas 3 y 4 de la [ortofoto](https://github.com/victor-cordoba/ria
 
 ## Rodas y cara atlántica · 0.5.3
 
-- [Versión de comparación 0.5.2](https://github.com/victor-cordoba/rias-sailing/actions/runs/50896231234). Desde X −14016, Z 2368 a 278°, el promontorio del fondo era una mancha gris detrás del Lago dos Nenos. En la [galería](docs/revisiones/0.5.3/) de la [primera revisión](https://github.com/victor-cordoba/rias-sailing/actions/runs/50899875706), la llegada del paseo con luz de mediodía muestra una banda de arena clara y roca entre manchas de vegetación. El dibujo pasó de unos 345 mil a 372 mil triángulos y de 145 a 147 llamadas en esa muestra. Comprobar de nuevo tras el cambio de cielo. No equivalen a FPS.
+- [Versión de comparación 0.5.2](https://github.com/victor-cordoba/rias-sailing/actions/runs/50896231234). Desde X −14016, Z 2368 a 278°, el promontorio del fondo era una mancha gris detrás del Lago dos Nenos. En la [galería](docs/pruebas/0.5.3/) de la [primera revisión](https://github.com/victor-cordoba/rias-sailing/actions/runs/50899875706), la llegada del paseo con luz de mediodía muestra una banda de arena clara y roca entre manchas de vegetación. El dibujo pasó de unos 345 mil a 372 mil triángulos y de 145 a 147 llamadas en esa muestra. Comprobar de nuevo tras el cambio de cielo. No equivalen a FPS.
 - Comparar [foto de las islas](docs/img/rodas.webp) y [puesta de sol](docs/img/solpor.webp) con la duna, la entrada del lago y el horizonte. Los encuadres y la fecha de las fotos no son idénticos a los del juego. Contrastar contra PNOA con la [rejilla de la nueva tesela](GEODATA.md). La textura de color se carga al acercarse.
 - Con los prismáticos en Rodas, mirar Peirao de Rodas a unos 345° y Faro de Cíes a unos 235°. La loma se eleva unos 22 m por encima de la línea al faro. Se espera el aviso **Tras el relieve**. En **Atlántico · Faro de Cíes** mirar el mismo hito a unos 57°. La torre debe verse por encima de los acantilados.
 - En móvil, seleccionar Náutico de Vigo y abrir Carta desde los prismáticos. En tableta repetir con Illa do Faro desde la boca. El rombo y la línea ámbar son una visual. Al elegir Cangas como destino se conserva la marca y el piloto. Cerrar y volver a abrir. Borrar la marca debe recuperar los datos de la visual.
@@ -98,7 +98,7 @@ Resultados del último SHA y comparación de producción en [PR #10](https://git
 
 ## Revisión 0.5.3 y continuación por el Freu
 
-[Capturas de la versión integrada](docs/revisiones/0.5.3/README.md) · [Ensayo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50901618565). En tableta se ve la torre desde el oeste, a unos 58°. Desde el este se ve la ladera arbolada y el aviso a 235°. El color del cielo de poniente conserva la separación entre las tres siluetas. Todavía falta textura a la roca de la vertiente occidental. Se distingue el peirao de Rodas a 345°. En 390 × 844 la carta conserva los controles de caña y escota y muestra la demora al Náutico, 149°. Los mandos en pantalla, la escala de Cangas y la llegada a Vigo se comprobaron en Chrome con WebGL 2 por software. Faltan dispositivos Apple reales.
+[Capturas de la versión integrada](docs/pruebas/0.5.3/README.md) · [Ensayo](https://github.com/victor-cordoba/rias-sailing/actions/runs/50901618565). En tableta se ve la torre desde el oeste, a unos 58°. Desde el este se ve la ladera arbolada y el aviso a 235°. El color del cielo de poniente conserva la separación entre las tres siluetas. Todavía falta textura a la roca de la vertiente occidental. Se distingue el peirao de Rodas a 345°. En 390 × 844 la carta conserva los controles de caña y escota y muestra la demora al Náutico, 149°. Los mandos en pantalla, la escala de Cangas y la llegada a Vigo se comprobaron en Chrome con WebGL 2 por software. Faltan dispositivos Apple reales.
 
 ### Repetir en 0.5.4
 
@@ -120,7 +120,7 @@ Además del muestreo físico de Vite, el ensayo en dist opera la interfaz tácti
 2. En pausa con la misma referencia, abrir Carta y Ortofoto. Juntar dos dedos para alejar un nivel, separar para recuperar la escala. Mirar si permanecen la visual y el destino. La prueba de tableta registra las peticiones a geodata y el cambio de escala de la carta.
 3. Revisar el mar de fondo en las salidas de la cara oeste y el abrigo de San Martiño y Rodas. Los ensayos numéricos controlan la exposición y que el modelo interior en Vigo se conserve. Revisar balance y cabeceo en movimiento en dispositivos reales.
 
-[Comparación anterior del Freu](docs/revisiones/0.5.4/README.md) · [Nueva verificación y publicación](https://github.com/victor-cordoba/rias-sailing/pull/12).
+[Comparación anterior del Freu](docs/pruebas/0.5.4/README.md) · [Nueva verificación y publicación](https://github.com/victor-cordoba/rias-sailing/pull/12).
 
 ## 0.5.6 · Cantil y regreso por el Freu
 
@@ -142,47 +142,47 @@ Comparar las vistas de 0.6.0 y 0.6.1 de la estación y el club desde la salida o
 
 ## 0.6.2 · Bocana del Náutico
 
-[Antes](docs/revisiones/0.6.1/README.md) · repetir `zona-11`, `amarres`, `marina`, `marina-alta`, `rotulo`, `zona-12`, `vigo` y `estacion`. Comparar el hueco de agua entre los diques con [PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867), la cabeza interior con `bocana` y el rótulo con el trazado anterior. Contrastar las puertas y el ritmo del vidrio con la [referencia urbana de A Laxe](https://commons.wikimedia.org/?curid=186230568). Faltan referencias de alzado desde el mar.
+[Antes](docs/pruebas/0.6.1/README.md) · repetir `zona-11`, `amarres`, `marina`, `marina-alta`, `rotulo`, `zona-12`, `vigo` y `estacion`. Comparar el hueco de agua entre los diques con [PNOA](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867), la cabeza interior con `bocana` y el rótulo con el trazado anterior. Contrastar las puertas y el ritmo del vidrio con la [referencia urbana de A Laxe](https://commons.wikimedia.org/?curid=186230568). Faltan referencias de alzado desde el mar.
 
 ## 0.6.3 · Paseo y estación
 
-[Comparativa inicial](docs/revisiones/0.6.2/README.md). Desde Marina repetir `zona-11`, `paseo` a unos 198° y `amarres`. Comprobar continuidad del cantil junto al dique interior y el agua libre en la carta. Comparar la alineación con PNOA y la cadencia de mobiliario y árboles con la [panorámica terrestre de A Laxe](https://commons.wikimedia.org/?curid=186230568). En `rotulo` buscar aristas abiertas en G y O. Verificar que cambiar entre referencias con demoras parecidas mueve realmente la cámara. Pendiente cotejo a nivel del agua.
+[Comparativa inicial](docs/pruebas/0.6.2/README.md). Desde Marina repetir `zona-11`, `paseo` a unos 198° y `amarres`. Comprobar continuidad del cantil junto al dique interior y el agua libre en la carta. Comparar la alineación con PNOA y la cadencia de mobiliario y árboles con la [panorámica terrestre de A Laxe](https://commons.wikimedia.org/?curid=186230568). En `rotulo` buscar aristas abiertas en G y O. Verificar que cambiar entre referencias con demoras parecidas mueve realmente la cámara. Pendiente cotejo a nivel del agua.
 
 ## 0.7.0 · Desde Vigo hacia Rande
 
-[Antes](docs/revisiones/0.6.3/README.md). Desde la salida Puente de Rande, comparar `pilono-norte` y `pilono-sur` a 3× y `zona-2` a 1×. El [encuadre de referencia](https://commons.wikimedia.org/?curid=156108808) es oblicuo y terrestre. Buscar el arco blanco, los soportes grises y dos planos de cable. Revisar sombra y reflejos en `aproximacion`, cielo bajo el tablero en `cruce` y el contacto del muelle industrial con el agua en `domaio` frente a PNOA. Comparar la entrada al vano `desde-vigo` y la carta al llegar a San Simón `escala-simon`. La prueba táctil se ejecuta en Chromium. Quedan pendientes una foto desde la misma derrota y pruebas de Safari físico.
+[Antes](docs/pruebas/0.6.3/README.md). Desde la salida Puente de Rande, comparar `pilono-norte` y `pilono-sur` a 3× y `zona-2` a 1×. El [encuadre de referencia](https://commons.wikimedia.org/?curid=156108808) es oblicuo y terrestre. Buscar el arco blanco, los soportes grises y dos planos de cable. Revisar sombra y reflejos en `aproximacion`, cielo bajo el tablero en `cruce` y el contacto del muelle industrial con el agua en `domaio` frente a PNOA. Comparar la entrada al vano `desde-vigo` y la carta al llegar a San Simón `escala-simon`. La prueba táctil se ejecuta en Chromium. Quedan pendientes una foto desde la misma derrota y pruebas de Safari físico.
 
 Repetir también `paseo` y `laxe`. La referencia urbana de A Laxe muestra luz entre las ramas y huecos entre árboles. Verificar los bordes de los nuevos recortes de copa y la legibilidad de las barandillas a la misma distancia.
 
 ## 0.7.1 · Cíes, maniobra y mar de viento
 
-Comparar con [0.7.0](docs/revisiones/0.7.0/README.md). Repetir el paso por Rande, la llegada a Vigo y la entrada en Rodas. Contrastar ondulación y contraste con las fotos de [Rodas](https://commons.wikimedia.org/?curid=48695675) y [Cangas](https://commons.wikimedia.org/?curid=19257617). Son otras condiciones y posiciones. En `boyas-rodas` y `boyas-carta` buscar la referencia amarilla al oeste y el balizamiento paralelo al arenal.
+Comparar con [0.7.0](docs/pruebas/0.7.0/README.md). Repetir el paso por Rande, la llegada a Vigo y la entrada en Rodas. Contrastar ondulación y contraste con las fotos de [Rodas](https://commons.wikimedia.org/?curid=48695675) y [Cangas](https://commons.wikimedia.org/?curid=19257617). Son otras condiciones y posiciones. En `boyas-rodas` y `boyas-carta` buscar la referencia amarilla al oeste y el balizamiento paralelo al arenal.
 
 En la pausa tras regresar del faro, comparar `rodas-ahorro` con `rodas-vela` sin adelantar la física, a 101° de giro de cámara y −8° de inclinación respecto al encuadre exterior. Mirar la forma de las crestas, el sombreado junto al casco y las discontinuidades en el reflejo. En `panos` revisar uniones del grátil, torsión, costuras y bandas de calado desde la bañera. Verificar la carga de la escota y que la prueba de caña sigue respondiendo. El número de dibujos de la escena no mide la velocidad en Safari.
 
 ## 0.7.2 · Escollera de Cangas
 
-En el paseo a Cangas, esperar la escala y comparar `dique`, `morro` y `lonja` en 736 × 414. En [la vista real](https://commons.wikimedia.org/?curid=19257617) se ven rocas hasta el agua y una barandilla clara continua. La posición y el día no son idénticos. Verificar que el selector no tape la base del dique ni los controles. Abrir la carta después de cerrar los prismáticos. Repetir `abrigo`, `rodas-ahorro` y `rodas-vela` frente a [0.7.1](docs/revisiones/0.7.1/README.md) y comprobar a contraluz que los brillos no se cortan con el cambio de malla.
+En el paseo a Cangas, esperar la escala y comparar `dique`, `morro` y `lonja` en 736 × 414. En [la vista real](https://commons.wikimedia.org/?curid=19257617) se ven rocas hasta el agua y una barandilla clara continua. La posición y el día no son idénticos. Verificar que el selector no tape la base del dique ni los controles. Abrir la carta después de cerrar los prismáticos. Repetir `abrigo`, `rodas-ahorro` y `rodas-vela` frente a [0.7.1](docs/pruebas/0.7.1/README.md) y comprobar a contraluz que los brillos no se cortan con el cambio de malla.
 
-[Primera inspección del dique y del patrón del agua](docs/revisiones/0.7.2/README.md). Para repetir el contraste tras la corrección comparar `vigo` y `rodas-vela` de la suite de travesía con los mismos encuadres de la primera revisión. Buscar filas repetidas en el agua, bandas coincidentes con la rejilla y pérdida de contraste en el reflejo del barco.
+[Primera inspección del dique y del patrón del agua](docs/pruebas/0.7.2/README.md). Para repetir el contraste tras la corrección comparar `vigo` y `rodas-vela` de la suite de travesía con los mismos encuadres de la primera revisión. Buscar filas repetidas en el agua, bandas coincidentes con la rejilla y pérdida de contraste en el reflejo del barco.
 
 ## 0.7.3 · Lonja de Cangas
 
-En la pausa de Cangas seleccionar la lonja en los prismáticos, a unos 261°. Comparar con [la revisión anterior](docs/revisiones/0.7.2/README.md). Comprobar la banda de humedad del muelle, las sombras bajo los aleros, las defensas y el pie de la nave. La ortofoto permite comparar orientación y superficie de las cubiertas. Falta comprobar el alzado de la fachada contra una vista desde el mar.
+En la pausa de Cangas seleccionar la lonja en los prismáticos, a unos 261°. Comparar con [la revisión anterior](docs/pruebas/0.7.2/README.md). Comprobar la banda de humedad del muelle, las sombras bajo los aleros, las defensas y el pie de la nave. La ortofoto permite comparar orientación y superficie de las cubiertas. Falta comprobar el alzado de la fachada contra una vista desde el mar.
 
 ### Cantil occidental del Lago
 
-Abrir **Cantil · Oeste do Lago**, pausar y elegir **Prismáticos → Cantil do Lago**. La posición inicial es (−15090, 2420) y el objetivo a 3× está al 074°. La panorámica de [Rodas](docs/img/rodas.webp) mira desde el norte y desde mayor altura. Se distinguen fracturas oblicuas, pie oscuro lavado y manto vegetal sobre las repisas. La vista [anterior a 074°](docs/revisiones/0.6.0/cantil.jpg) mostraba matas redondas también sobre las pendientes más fuertes. Revisar grietas, alineación del granito y repetición del material. Falta una foto desde el agua con el mismo ángulo.
+Abrir **Cantil · Oeste do Lago**, pausar y elegir **Prismáticos → Cantil do Lago**. La posición inicial es (−15090, 2420) y el objetivo a 3× está al 074°. La panorámica de [Rodas](docs/img/rodas.webp) mira desde el norte y desde mayor altura. Se distinguen fracturas oblicuas, pie oscuro lavado y manto vegetal sobre las repisas. La vista [anterior a 074°](docs/pruebas/0.6.0/cantil.jpg) mostraba matas redondas también sobre las pendientes más fuertes. Revisar grietas, alineación del granito y repetición del material. Falta una foto desde el agua con el mismo ángulo.
 
 En la suite `islas`, comparar `zona-9`, `cantil-lago` y `cantil-alta` en tableta 1194 × 834 (desarrollo), móvil apaisado 874 × 402 y escritorio 1440 × 900 (dist). Las dos últimas vistas requieren la ortofoto 1-4 aplicada y la referencia 19 dibujada, primero a 0 y luego a +1,2 m de nivel simulado. Comprobar el borde húmedo y la espuma en cada captura. El ojo del patrón también sube con el agua. No atribuir la diferencia completa de píxeles a la inundación.
 
-[Primera comparación de lonja y cantil](docs/revisiones/0.7.3/README.md). En la revisión posterior, comprobar la ausencia de líneas cruzadas periódicas a 074° y la transición a la pared del faro a 058°. En la vista del cantil, el contador de triángulos y llamadas se registra al final de cada render. El ensayo de Chrome comprueba valores positivos sin imponer una tasa de fotogramas.
+[Primera comparación de lonja y cantil](docs/pruebas/0.7.3/README.md). En la revisión posterior, comprobar la ausencia de líneas cruzadas periódicas a 074° y la transición a la pared del faro a 058°. En la vista del cantil, el contador de triángulos y llamadas se registra al final de cada render. El ensayo de Chrome comprueba valores positivos sin imponer una tasa de fotogramas.
 
 ### Oclusión y rompiente atlántica
 
 En `travesia`, [voyage.mjs](scripts/voyage.mjs) renderiza dos veces la misma vista en WebGL 2 a 960 × 540 y compara los canales RGB en memoria, antes de comprimir. Apunta desde Cantil al propio cantil a 0 y +1,2 m y al dique a 0 m. Repite el dique desde Lago dos Nenos. El contraste del canal rojo debe superar 50 en cada vista y la reducción de triángulos es obligatoria en las dos de Cantil do Lago. Las capturas de las tres pantallas se revisan aparte.
 
-Comparar con las [miniaturas anteriores](docs/revisiones/0.7.3/README.md). Revisar continuidad entre lajas y textura a 074°, cambios de escala a 058° y la espuma desde el exterior en `mar-paseo-cantiles`. El agua pulverizada solo aparece tras las crestas suficientemente expuestas. Las capturas de una pausa pueden mostrar fases distintas del mar entre ejecuciones.
+Comparar con las [miniaturas anteriores](docs/pruebas/0.7.3/README.md). Revisar continuidad entre lajas y textura a 074°, cambios de escala a 058° y la espuma desde el exterior en `mar-paseo-cantiles`. El agua pulverizada solo aparece tras las crestas suficientemente expuestas. Las capturas de una pausa pueden mostrar fases distintas del mar entre ejecuciones.
 
 En `paisaje-vigo` y `paisaje-cantil` verificar que la vista limpia mantiene el crédito cartográfico y el botón **Mandos**. En vertical y apaisado, salir con un toque. En escritorio, usar Escape y comprobar que los prismáticos conservan la referencia. La tecla de trimado no debe modificar la escota mientras los mandos estén ocultos. Probar el arrastre para soltar una referencia por separado.
 
@@ -204,7 +204,7 @@ En `mandos` y `tableta`, abrir `/?vista=lonja` en dist. Esperar la imagen 4-3 y 
 
 Contrastar `arranque` de dist con la vista de Vigo. El título y el mensaje «Descargando fardos…» se retiran al iniciar la escena. La prueba bloquea temporalmente el módulo de entrada, espera el icono y la hoja de estilos, y captura el fotograma mediante CDP. El logo en partida abre la escuela. Verificar la lectura del viento y el acceso único a la carta desde la tarjeta de ubicación. Revisar `barco` en Paisaje, el espejo de popa, los candeleros y la sombra de la caña en `cana` y `gobierno`. Contrastar los paños de Rodas en Ahorro y Equilibrada. Ninguna de estas pruebas mide la polar ni sustituye un iPhone real.
 
-[Capturas revisadas de 160e4d4](docs/revisiones/0.7.3/README.md#puesto-de-gobierno-y-velero). En 390 × 844 se distinguen el viento, el acceso a la escuela y la caña. En 874 × 402 la tarjeta de Cangas y los prismáticos no cubren el selector de referencias. En 1440 × 900 se ve la cubierta y el ferri por la aleta. La prueba de arranque ya alcanza la vuelta a los mandos. Queda validar la interacción y las áreas seguras en Safari físico.
+[Capturas revisadas de 160e4d4](docs/pruebas/0.7.3/README.md#puesto-de-gobierno-y-velero). En 390 × 844 se distinguen el viento, el acceso a la escuela y la caña. En 874 × 402 la tarjeta de Cangas y los prismáticos no cubren el selector de referencias. En 1440 × 900 se ve la cubierta y el ferri por la aleta. La prueba de arranque ya alcanza la vuelta a los mandos. Queda validar la interacción y las áreas seguras en Safari físico.
 
 ### 0.8.0 · Flota y rosa de viento
 
@@ -212,7 +212,7 @@ Repetir `node scripts/fleet.mjs` en dist. Comparar las capturas de 390 × 844, 8
 
 En pausa inicial se esperan 4,4 kn al 285°, viento real simulado de 12 kn hacia 195° y aparente de 12,8 kn hacia 175°. Al girar la vista deben girar ambas flechas y permanecer fijos los grados y la brújula. Abrir un paseo y comprobar que con ×128 el reloj avanza sin multiplicar la corredera. Verificar la separación del avance y los mandos en vertical y apaisado. En pausa, reducir y acelerar sin mover el reloj. Al retomar la caña debe desaparecer la barra de tiempo.
 
-[Comparativa de Cangas y primeras vistas de las bañeras](docs/revisiones/0.8.0/README.md). La vegetación y el sombreado reducen el salto de color que producía el tejado sobre el terreno. La cota del muro y la calle detrás de la lonja siguen pendientes de una referencia a nivel del agua.
+[Comparativa de Cangas y primeras vistas de las bañeras](docs/pruebas/0.8.0/README.md). La vegetación y el sombreado reducen el salto de color que producía el tejado sobre el terreno. La cota del muro y la calle detrás de la lonja siguen pendientes de una referencia a nivel del agua.
 
 En las capturas `brujula` y `giro`, comprobar que el sector verde se desplaza mientras la silueta y el eje del viento permanecen inmóviles en pausa. La rosa debe poder cerrarse desde la cara del instrumento y con Escape. Revisar que las cotas 000, 090, 180 y 270 queden junto a N, E, S y O y que la escota siga accesible en las cuatro resoluciones.
 
@@ -222,7 +222,7 @@ En la [PR #23](https://github.com/victor-cordoba/rias-sailing/pull/23) la carta 
 
 En pausa, comprobar la secuencia de ROADMAP. Revisar lancha, moto, turbo y regreso con posición y mandos intactos. Confirmar en un dispositivo con altavoz que se oyen las capas de agua y viento, que las llamadas de gaviota son intermitentes y que la pausa silencia la escena. Chrome automático solo permite validar el grafo y los controles.
 
-[Galería de referencia de 0.9.0](docs/revisiones/0.9.0/README.md). Reutilizar estos resultados al investigar esa compilación. Guardar futuras capturas del entorno de desarrollo y agrupar varios cambios antes de la revisión de conjunto.
+[Galería de referencia de 0.9.0](docs/pruebas/0.9.0/README.md). Reutilizar estos resultados al investigar esa compilación. Guardar futuras capturas del entorno de desarrollo y agrupar varios cambios antes de la revisión de conjunto.
 
 ## 0.10.0 · Revisión conjunta
 
@@ -254,7 +254,7 @@ Pendientes Safari e iOS físicos, GPU Apple, sonido en altavoces, fluidez y cost
 
 ### Resultado de 0.10.0
 
-[Galería y cifras de la ejecución final](docs/revisiones/0.10.0/). 226 capturas generadas, de las que se inspeccionó una selección de cada una de las seis suites, con los tres pares de reflejo, ambos costados de tráfico, las dos mareas en Rodas, los cuatro avistamientos y trece fotogramas del arcade. En la serie `mar-guixar` cambian también el agua y el nivel, por lo que no aísla el efecto del reflejo. El par `mar-reflejo-j80` mantiene la pose. La fachada de piedra junto a A Laxe necesita distintos retranqueos, la ladera de Domaio sigue demasiado lisa y los contornos de Cine bajo el casco se marcan en exceso. La textura del acero no muestra aún el contraste de un tambor pulido. Chrome usó WebGL 2 y avisó de normales ausentes en varias geometrías. Revisar las láminas de espuma en la siguiente pasada.
+[Galería y cifras de la ejecución final](docs/pruebas/0.10.0/). 226 capturas generadas, de las que se inspeccionó una selección de cada una de las seis suites, con los tres pares de reflejo, ambos costados de tráfico, las dos mareas en Rodas, los cuatro avistamientos y trece fotogramas del arcade. En la serie `mar-guixar` cambian también el agua y el nivel, por lo que no aísla el efecto del reflejo. El par `mar-reflejo-j80` mantiene la pose. La fachada de piedra junto a A Laxe necesita distintos retranqueos, la ladera de Domaio sigue demasiado lisa y los contornos de Cine bajo el casco se marcan en exceso. La textura del acero no muestra aún el contraste de un tambor pulido. Chrome usó WebGL 2 y avisó de normales ausentes en varias geometrías. Revisar las láminas de espuma en la siguiente pasada.
 
 ### Rompientes y estelas en la rama
 
@@ -283,7 +283,7 @@ El recorte por distancia de los equipos de las 296 embarcaciones amarradas se co
 
 ### Salida de Marina · Vigo
 
-[Comparativa en planta con el norte arriba](docs/revisiones/salida-marina.svg). El rojo termina con la primera colisión de la versión anterior. El verde muestra dos minutos a 064° con viento de serie. Esquema del simulador en metros, sin cartografía para uso real. En el navegador comprobar que se sigue viendo la marina al elegir la zona, la proa apunta hacia la bocana y la cinta del compás marca 064°. Trasatlánticos y Vigo · Náutico mantienen 285°. Repetir después de reiniciar y pasar a vista a bordo. La prueba de navegador de travesía lee los dígitos en las dos primeras zonas de detalle.
+[Comparativa en planta con el norte arriba](docs/pruebas/salida-marina.svg). El rojo termina con la primera colisión de la versión anterior. El verde muestra dos minutos a 064° con viento de serie. Esquema del simulador en metros, sin cartografía para uso real. En el navegador comprobar que se sigue viendo la marina al elegir la zona, la proa apunta hacia la bocana y la cinta del compás marca 064°. Trasatlánticos y Vigo · Náutico mantienen 285°. Repetir después de reiniciar y pasar a vista a bordo. La prueba de navegador de travesía lee los dígitos en las dos primeras zonas de detalle.
 
 ### Estela desde popa · 293° y 6,3 kn
 
@@ -291,7 +291,7 @@ El recorte por distancia de los equipos de las 296 embarcaciones amarradas se co
 
 ### Entrada de Gaspar
 
-Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamiento=gaspar`. La entrada suena una vez por visita, también si se enciende el audio con el delfín presente. Desactivar la fauna, silenciar o pausar debe cortar el motivo. Contrastar con `?avistamiento=arroaces`, sin canción. En el arcade activar «Con sonido» antes de salir, llamar a Gaspar al aparecer SOS, pausar y continuar. El rescate no debe duplicar las cuatro llamadas ni prolongarlas al volver al velero. Escuchar las consonantes y el bajo sobre el motor de los dos vehículos. La [muestra](docs/revisiones/gaspar.wav) contiene solo el motivo.
+Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamiento=gaspar`. La entrada suena una vez por visita, también si se enciende el audio con el delfín presente. Desactivar la fauna, silenciar o pausar debe cortar el motivo. Contrastar con `?avistamiento=arroaces`, sin canción. En el arcade activar «Con sonido» antes de salir, llamar a Gaspar al aparecer SOS, pausar y continuar. El rescate no debe duplicar las cuatro llamadas ni prolongarlas al volver al velero. Escuchar las consonantes y el bajo sobre el motor de los dos vehículos. La [muestra](docs/pruebas/gaspar.wav) contiene solo el motivo.
 
 ### Proa y popa de los dos veleros de quilla
 
@@ -299,11 +299,11 @@ Activar el sonido de la ría en Ajustes y elegir Boca de la ría con `?avistamie
 
 ### O Berbés · geometría en revisión
 
-[Antes, después y coordenadas](docs/revisiones/berbes/). Se repasó la explanada desde el canal y se retiraron viviendas generadas sobre las cubiertas industriales. En la vista frontal de la lonja se aprecia la franja de acceso. En Trasatlánticos hay piedra y escala entre defensas en los extremos. Repetir en navegador a ±30° de esos cuatro encuadres y en pleamar. Verificar las jambas, sombras y separación de los tejados con prismáticos. Falta cotejo de las fachadas con fotografía a ras del agua.
+[Antes, después y coordenadas](docs/pruebas/berbes/). Se repasó la explanada desde el canal y se retiraron viviendas generadas sobre las cubiertas industriales. En la vista frontal de la lonja se aprecia la franja de acceso. En Trasatlánticos hay piedra y escala entre defensas en los extremos. Repetir en navegador a ±30° de esos cuatro encuadres y en pleamar. Verificar las jambas, sombras y separación de los tejados con prismáticos. Falta cotejo de las fachadas con fotografía a ras del agua.
 
 ### Cine y dirección del oleaje
 
-[Comparación de las tres embarcaciones y de la vista vertical](docs/revisiones/reflejos/). Al virar, el rizado debe seguir el viento y conservar su fase al cruzar el norte, al pausar, al navegar a ritmo acelerado y al recentrar la malla. En Cine comprobar la imagen reflejada a la altura del agua, con ola fuerte y cielo de tarde o niebla. La contribución difusa usa el tono del cielo activo. Se necesitan imágenes reales WebGL 2 y WebGPU, coste de la cadena de mipmaps y repetición en iPhone al rotar entre ambas bandas.
+[Comparación de las tres embarcaciones y de la vista vertical](docs/pruebas/reflejos/). Al virar, el rizado debe seguir el viento y conservar su fase al cruzar el norte, al pausar, al navegar a ritmo acelerado y al recentrar la malla. En Cine comprobar la imagen reflejada a la altura del agua, con ola fuerte y cielo de tarde o niebla. La contribución difusa usa el tono del cielo activo. Se necesitan imágenes reales WebGL 2 y WebGPU, coste de la cadena de mipmaps y repetición en iPhone al rotar entre ambas bandas.
 
 [Escotas del J/80 y Oceanis](docs/revisiones/escotas/). Cuatro vistas diagnósticas y barrido de interferencias en V8. Pendientes primeros planos a bordo con luz rasante y giro del tambor en navegador.
 
@@ -325,7 +325,7 @@ Al norte de Vigo, buscar el velero rojo o el azul. Con el tiempo en pausa invert
 
 ## Altavoz
 
-Escuchar [la muestra](docs/revisiones/sonido/). En Safari probar altavoz y auriculares, bloqueo y llamada, campanadas con la partida pausada, animación de la señal tras el control de volumen, entrada en Fariña y cambio de vehículo. Comprobar que silenciar y volver a vela no deja un segundo motor activo. El guion táctil comprueba muestras en las dos vistas.
+Escuchar [la muestra](docs/pruebas/sonido/). En Safari probar altavoz y auriculares, bloqueo y llamada, campanadas con la partida pausada, animación de la señal tras el control de volumen, entrada en Fariña y cambio de vehículo. Comprobar que silenciar y volver a vela no deja un segundo motor activo. El guion táctil comprueba muestras en las dos vistas.
 
 ## Mayor abierta
 
@@ -333,11 +333,11 @@ En el J/80, amollar a tope, arrumbar a ambos largos y cambiar de banda con vient
 
 ## Baiona y terminal
 
-[Comparativa en CPU](docs/revisiones/baiona-guixar/). Repetir en navegador con `?vista=baiona`, `?vista=pinta`, `?vista=monteferro` y `?vista=guixar`. Comprobar ambos niveles de detalle de la carabela, contacto de popa, pantalanes, defensas y discontinuidad de Rande. Aún no hay foto lateral de contraste para Baiona.
+[Comparativa en CPU](docs/pruebas/baiona-guixar/). Repetir en navegador con `?vista=baiona`, `?vista=pinta`, `?vista=monteferro` y `?vista=guixar`. Comprobar ambos niveles de detalle de la carabela, contacto de popa, pantalanes, defensas y discontinuidad de Rande. Aún no hay foto lateral de contraste para Baiona.
 
 ## 0.12.0 · Línea de flotación, recuperación y Augacero
 
-[Galería de capturas](docs/revisiones/0.12.0/). Con Vite, dist y Chromium disponible en `CHROME_PATH`, después de los seis grupos de navegador ejecutar también lo siguiente.
+[Galería de capturas](docs/pruebas/0.12.0/). Con Vite, dist y Chromium disponible en `CHROME_PATH`, después de los seis grupos de navegador ejecutar también lo siguiente.
 
 ```sh
 node scripts/closeups.mjs
@@ -353,7 +353,7 @@ node scripts/chart-departure.mjs
 
 ### As Avenidas y paseo de Cangas · Después de 0.12.0
 
-[Comparativas de proyección y encuadres](docs/revisiones/fachadas/). En Vite, ejecutar `node scripts/closeups.mjs avenidas paseo-cangas` con ambas API. En dist, abrir cada vista, cambiar de referencia y volver al gobierno. Verificar que al salir de los prismáticos se conservan posición, destino y reloj. Probar el reflejo a contraluz, la nitidez de las persianas, la franja de agua y la desaparición de detalle al alejarse. Repetir la vuelta desde Baiona. Quedan pendientes el navegador, el contraste fotográfico a la altura de la cubierta y las mediciones en Safari físico.
+[Comparativas de proyección y encuadres](docs/pruebas/fachadas/). En Vite, ejecutar `node scripts/closeups.mjs avenidas paseo-cangas` con ambas API. En dist, abrir cada vista, cambiar de referencia y volver al gobierno. Verificar que al salir de los prismáticos se conservan posición, destino y reloj. Probar el reflejo a contraluz, la nitidez de las persianas, la franja de agua y la desaparición de detalle al alejarse. Repetir la vuelta desde Baiona. Quedan pendientes el navegador, el contraste fotográfico a la altura de la cubierta y las mediciones en Safari físico.
 
 ### Maniobra y reflejos del aparejo
 
@@ -361,19 +361,19 @@ Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego c
 
 ## Illas de San Simón
 
-[Comparar ambas orillas, los tres arcos y el desembarco](docs/revisiones/san-simon/). Las vistas con 393 × 852, 1194 × 834 y 1440 × 900 son proyecciones de CPU. Se ha corregido la unión del desembarco con el primer pabellón y la falta de sotobosque. Repetir en WebGL 2, WebGPU y Safari la llegada desde Rande y desde el este, la vista en los tres niveles de agua y la vuelta al Náutico. Verificar posición de rótulos, paso cerrado bajo las bóvedas y ausencia de oclusión del puente por el relieve. Faltan fotos laterales tomadas en la ría.
+[Comparar ambas orillas, los tres arcos y el desembarco](docs/pruebas/san-simon/). Las vistas con 393 × 852, 1194 × 834 y 1440 × 900 son proyecciones de CPU. Se ha corregido la unión del desembarco con el primer pabellón y la falta de sotobosque. Repetir en WebGL 2, WebGPU y Safari la llegada desde Rande y desde el este, la vista en los tres niveles de agua y la vuelta al Náutico. Verificar posición de rótulos, paso cerrado bajo las bóvedas y ausencia de oclusión del puente por el relieve. Faltan fotos laterales tomadas en la ría.
 
 ## Bouzas · Terminal
 
-[Antes y después](docs/revisiones/bouzas/). Probar `?vista=bouzas` y `?vista=terminal` en las dos API. Revisar que los prismáticos a 3× en vertical no cortan los extremos del barco. En vista oblicua comprobar continua la cara exterior del muelle, defensas por delante del muro y extremos de amarras a flote y en norái. Los niveles de control son 0, 0,44 y 1,20 m. Verificar que nunca se repite la textura del nombre en la rampa. El nombre y el barco son ficticios.
+[Antes y después](docs/pruebas/bouzas/). Probar `?vista=bouzas` y `?vista=terminal` en las dos API. Revisar que los prismáticos a 3× en vertical no cortan los extremos del barco. En vista oblicua comprobar continua la cara exterior del muelle, defensas por delante del muro y extremos de amarras a flote y en norái. Los niveles de control son 0, 0,44 y 1,20 m. Verificar que nunca se repite la textura del nombre en la rampa. El nombre y el barco son ficticios.
 
 ## Alcabre
 
-[Comparación, referencia y vistas de control](docs/revisiones/alcabre/). Repetir `?vista=alcabre` y `?vista=espigon` con WebGL 2 y WebGPU a 393 × 852, 1194 × 834 y 1440 × 900. Recorrer en ambos sentidos la costa desde Bouzas y comprobar el cambio de mapa en la carta y a través de los prismáticos. Bloquear solo la imagen 4-4 y repetir con atlas. En el lado de la playa debe verse el muro hasta el agua y en la cara opuesta, las piedras sobre la pendiente. Comparar la arena con niveles 0, 0,44 y 1,20 m. Buscar una referencia lateral para validar torre, alzados y materiales.
+[Comparación, referencia y vistas de control](docs/pruebas/alcabre/). Repetir `?vista=alcabre` y `?vista=espigon` con WebGL 2 y WebGPU a 393 × 852, 1194 × 834 y 1440 × 900. Recorrer en ambos sentidos la costa desde Bouzas y comprobar el cambio de mapa en la carta y a través de los prismáticos. Bloquear solo la imagen 4-4 y repetir con atlas. En el lado de la playa debe verse el muro hasta el agua y en la cara opuesta, las piedras sobre la pendiente. Comparar la arena con niveles 0, 0,44 y 1,20 m. Buscar una referencia lateral para validar torre, alzados y materiales.
 
 ## Samil
 
-[Antes, después y detección del corte de espuma](docs/revisiones/samil/). Repetir `?vista=samil` en móvil, tableta y escritorio con el oleaje de poniente y después con levante. Acercarse por el oeste al puesto central. Pausar, alternar los niveles 0, +0,4, +0,8 y +1,2 m y regresar al inicio. Inspeccionar cortes, cintas suspendidas, charcos separados de la rompiente y halos al pasar de la malla general a la malla local. Cambiar Equilibrada/Cine y WebGL 2/WebGPU. Comprobar también las uniones con Alcabre, la transparencia del follaje y los tiempos de fotograma en iOS.
+[Antes, después y detección del corte de espuma](docs/pruebas/samil/). Repetir `?vista=samil` en móvil, tableta y escritorio con el oleaje de poniente y después con levante. Acercarse por el oeste al puesto central. Pausar, alternar los niveles 0, +0,4, +0,8 y +1,2 m y regresar al inicio. Inspeccionar cortes, cintas suspendidas, charcos separados de la rompiente y halos al pasar de la malla general a la malla local. Cambiar Equilibrada/Cine y WebGL 2/WebGPU. Comprobar también las uniones con Alcabre, la transparencia del follaje y los tiempos de fotograma en iOS.
 
 ### Pala y orza del ILCA
 
@@ -381,13 +381,13 @@ Repetir [los encuadres de diagnóstico](docs/revisiones/herrajes/) en el juego c
 
 ## Illa de Toralla
 
-[Comparativa y referencia en planta](docs/revisiones/toralla/). Se revisaron vistas a nivel del mar, detalle a 3× y tres proporciones de pantalla por software. Desde Samil la torre perdía el puente y los árboles a simple vista. Se amplió la distancia del perfil y se conservaron los pasamanos solo de cerca. Se variaron los tejados y las copas y se revisaron las rampas en la costa baja.
+[Comparativa y referencia en planta](docs/pruebas/toralla/). Se revisaron vistas a nivel del mar, detalle a 3× y tres proporciones de pantalla por software. Desde Samil la torre perdía el puente y los árboles a simple vista. Se amplió la distancia del perfil y se conservaron los pasamanos solo de cerca. Se variaron los tejados y las copas y se revisaron las rampas en la costa baja.
 
 Pendiente en navegador. Con Vite ejecutar `node scripts/closeups.mjs toralla ponte-toralla poniente` y repetir con `WEBGPU=1`. Vigilar reflejos y juntas de las terrazas, contacto con el tablero desde los dos lados, visibilidad del cierre al ampliar la carta y lectura del único rótulo en la isla desde Samil. Contrastar con perfiles laterales autorizados antes de dar por bueno el alzado.
 
 ## O Vao · Coruxo
 
-[Comparativa](docs/revisiones/vao/) desde el mismo punto antes y después. Se revisaron por software las vistas de 393 × 852, 1194 × 834 y 1440 × 900. Comprobar con Vite y `node scripts/closeups.mjs vao` en ambos motores. Al pasar por el costado del arenal, vigilar hojas flotantes, la línea de arena seca y los extremos de la pasarela. En los prismáticos, las casetas deben quedar por delante del arbolado. Confirmar la desaparición del detalle de hierba sin salto de color.
+[Comparativa](docs/pruebas/vao/) desde el mismo punto antes y después. Se revisaron por software las vistas de 393 × 852, 1194 × 834 y 1440 × 900. Comprobar con Vite y `node scripts/closeups.mjs vao` en ambos motores. Al pasar por el costado del arenal, vigilar hojas flotantes, la línea de arena seca y los extremos de la pasarela. En los prismáticos, las casetas deben quedar por delante del arbolado. Confirmar la desaparición del detalle de hierba sin salto de color.
 
 Con el barco orientado al sur, alternar vientos de 0° y 180° para comparar el retorno de espuma, y niveles de 0 a +1,2 m. Se analizaron por software 146 880 puntos interiores de los triángulos en tres zonas y cuatro niveles, con rumbos de viento de 334° y 26°. En ellos la espuma quedó por encima del agua y el relieve. Faltan comprobaciones del búfer de profundidad, el mezclado y la imagen final en Safari.
 
@@ -399,15 +399,15 @@ Con Vite en 5173 repetir `node scripts/closeups.mjs cat16 trapecio arnes barra c
 
 ### A Fontaíña, Samil y puente de Toralla · 22/12/2026
 
-[Serie de comparación con referencias reales y ortofoto](docs/revisiones/coruxo/). Se inspeccionó el cambio de silueta por la corrección de cota, la línea de pleamar y la unión con O Vao. Ráster de diagnóstico en CPU de las mallas y cámaras, con aproximación de materiales. Los formatos de pantalla prueban encuadres. Quedan pendientes probar la interfaz táctil y el agua con WebGL 2 y WebGPU en hardware y cotejar las aristas del puente. Las fachadas y los árboles siguen lejos de la referencia fotográfica.
+[Serie de comparación con referencias reales y ortofoto](docs/pruebas/coruxo/). Se inspeccionó el cambio de silueta por la corrección de cota, la línea de pleamar y la unión con O Vao. Ráster de diagnóstico en CPU de las mallas y cámaras, con aproximación de materiales. Los formatos de pantalla prueban encuadres. Quedan pendientes probar la interfaz táctil y el agua con WebGL 2 y WebGPU en hardware y cotejar las aristas del puente. Las fachadas y los árboles siguen lejos de la referencia fotográfica.
 
 ### Gamelas · A Fontaíña, O Baluarte y Samil
 
-[Serie de revisión](docs/revisiones/gamelas/) del varadoiro. Inspeccionados los perfiles de casco, apoyo y discontinuidades de la textura, con encuadres horizontales y verticales. Primera versión demasiado uniforme. Se añadieron remates, desgaste, cabo y marca en la arena, y se corrigió el anclaje de la boza al espejo. La aproximación en CPU muestra bloques en la arena al muestrear al vecino más próximo. Pendiente contraste con el filtrado real en Safari y comprobación de parpadeo de las sombras en móvil.
+[Serie de revisión](docs/pruebas/gamelas/) del varadoiro. Inspeccionados los perfiles de casco, apoyo y discontinuidades de la textura, con encuadres horizontales y verticales. Primera versión demasiado uniforme. Se añadieron remates, desgaste, cabo y marca en la arena, y se corrigió el anclaje de la boza al espejo. La aproximación en CPU muestra bloques en la arena al muestrear al vecino más próximo. Pendiente contraste con el filtrado real en Safari y comprobación de parpadeo de las sombras en móvil.
 
 ## Producción 0.13.0 · 22 de diciembre UTC
 
-[Cuatro capturas reales de Chromium](docs/revisiones/0.13.0/). Cat 16 al arrancar y con los dos fuera, Coruxo vertical y carta de Vigo en ortofoto. Repetir la maniobra desde una aleta. La recompresión se comprobó por separado en [la web pública](docs/HOSTINGER.md). Quedan Safari, WebGPU y pantallas físicas.
+[Cuatro capturas reales de Chromium](docs/pruebas/0.13.0/). Cat 16 al arrancar y con los dos fuera, Coruxo vertical y carta de Vigo en ortofoto. Repetir la maniobra desde una aleta. La recompresión se comprobó por separado en [la web pública](docs/HOSTINGER.md). Quedan Safari, WebGPU y pantallas físicas.
 
 ## ILCA · Maniobra en la rama de trabajo
 
