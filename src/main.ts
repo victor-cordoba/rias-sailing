@@ -33,6 +33,8 @@ import {watches,previewVisit,leap,type Visit} from './arroaces'
 import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {weights} from './hiking'
+import {detent,idle,leverWords} from './engine'
+import {berthStart,docking,fendered,lineOrder} from './berth'
 import {kiteWords} from './kite-trim'
 import {hoisted,planOf,plans,reefs,rigWords} from './reef'
 import {apparent,signed,backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
@@ -262,7 +264,7 @@ async function launch(){
     liftClear(0)
     lastSight=lastUi=-500
   }
-  let mission:ReturnType<typeof exercise>|ReturnType<typeof deckTack>=exercise('buoy')
+  let mission:ReturnType<typeof exercise>|ReturnType<typeof deckTack>|ReturnType<typeof docking>=exercise('buoy')
   const scoreboard=racePanel()
   let race:Regatta|undefined
   let freeTrim=get('assist').value
@@ -347,7 +349,7 @@ async function launch(){
   weightList.onchange=()=>trimWeight(weightList.value)
   // Free sailing on the J/80 only. Tours, races and drills keep to two sails.
   const kitePad=get('kite-pad')
-  const kiteRoom=()=>s.boat==='j80'&&cruise&&!guide&&!race&&!practising
+  const kiteRoom=()=>s.boat==='j80'&&!s.engine&&cruise&&!guide&&!race&&!practising
   kitePad.onclick=()=>{
     s.kite.up=!s.kite.up&&kiteRoom()
     lastUi=-500
@@ -372,7 +374,7 @@ async function launch(){
   function sailReadout(){
     if(!reefs(s.boat))return
     const room=sailRoom()
-    if(!room&&s.rig.plan!=='full')s.rig=hoisted()
+    if(!room&&!s.berth&&s.rig.plan!=='full')s.rig=hoisted()
     get('wire-pad').hidden=!room
     if(!room)return
     if(quickHarness.dataset.list!=='sails'){
@@ -385,6 +387,35 @@ async function launch(){
     get('wire-mode').textContent='Velas · '+plans[s.rig.plan].label
     get('wire-level').textContent=rigWords(s.rig,air.angle,c.wind,s.heel,fleet[s.boat].maxHeel)
   }
+  // Engine: in the docking lesson, and whenever the sails are down or on
+  // their way up, since the main needs the bow close to the wind.
+  const gas=get('gas')
+  function motorReadout(){
+    const setting=s.rig.plan==='down'||s.rig.main<plans[s.rig.plan].main-.005
+    const room=!!s.berth||sailRoom()&&setting
+    if(!room&&s.engine){
+      s.engine=undefined
+      gas.value='0'
+    }
+    if(room&&!s.engine)s.engine={...idle(),lever:detent(+gas.value/100)}
+    get('engine-pad').hidden=!room
+    if(!room)return
+    get('engine-state').textContent=leverWords(s.engine)
+    gas.setAttribute('aria-valuetext',leverWords(s.engine))
+    const order=s.berth&&lineOrder(s)
+    get('line-order').hidden=!order
+    if(order)get('line-order').textContent=order.label
+  }
+  // The generic handler of every slider claims oninput further down.
+  gas.addEventListener('input',()=>{
+    if(s.engine)s.engine.lever=detent(+gas.value/100)
+    lastUi=-500
+  })
+  gas.onchange=()=>{if(!detent(+gas.value/100))gas.value='0'}
+  press(get('line-order'),()=>{
+    if(!paused&&s.berth)lineOrder(s)?.run()
+    lastUi=-500
+  })
   // Two winches: hold to haul, tap to let the turns go.
   // Repetición: coloca cada muestra en el barco y al salir devuelve el de verdad.
   const log=logbook()
@@ -505,7 +536,7 @@ async function launch(){
   get('device').textContent=backend+' · Modelo experimental'
   let guide:ReturnType<typeof createGuide>|undefined
   let rate=1,arrived:Tour|undefined,stopover=false
-  const auto=()=>!s.capsize&&(!!guide||!!s.deck||(cruise||!!race)&&get('assist').value==='auto')
+  const auto=()=>!s.capsize&&(!!guide||!!s.deck||!!s.berth||(cruise||!!race)&&get('assist').value==='auto')
   const trimButton=get('quick-trim')
   function assistance(){
     get('assist').disabled=!!guide
@@ -518,7 +549,7 @@ async function launch(){
     trimButton.title=guide?'El piloto trima la mayor':auto()?'Volver al trimado manual':'Activar mayor automática'
     get('playback').hidden=get('take').hidden=!guide
     rateTools()
-    for(const id of ['ria','buoy','tack','deck'])get(id).hidden=!!guide
+    for(const id of ['ria','buoy','tack','deck','dock'])get(id).hidden=!!guide
     document.body.classList.toggle('auto',auto())
   }
   function changeAssist(){
@@ -822,7 +853,8 @@ async function launch(){
     settings.open=false
     updateChart.openTravel()
   }
-  function reset(mode:'buoy'|'tack'|'deck'|'ria'|'regatta',guided?:Tour){
+  let pier:ReturnType<typeof fendered>|undefined
+  function reset(mode:'buoy'|'tack'|'deck'|'dock'|'ria'|'regatta',guided?:Tour){
     schoolMenu(false)
     rose.show(false)
     replay.close()
@@ -846,8 +878,8 @@ async function launch(){
     lastPush=hitTime=-Infinity
     get('recover').hidden=true
     release()
-    mission=mode==='deck'?deckTack():exercise(mode==='tack'?'tack':'buoy')
-    for(const id of ['ria','buoy','tack','deck','regatta'])get(id).setAttribute('aria-pressed',String(id===mode))
+    mission=mode==='dock'?docking():mode==='deck'?deckTack():exercise(mode==='tack'?'tack':'buoy')
+    for(const id of ['ria','buoy','tack','deck','dock','regatta'])get(id).setAttribute('aria-pressed',String(id===mode))
     get('result').textContent=''
     get('goal').textContent=''
     document.querySelector('details')!.open=false
@@ -858,7 +890,8 @@ async function launch(){
     elapsed=0
     previous=performance.now()
     lastUi=-500
-    Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):{})
+    Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):mode==='dock'?berthStart(+get('wind-from').defaultValue):{})
+    pier=s.berth&&fendered(s.berth)
     letGo.port=letGo.starboard=false
     hauling=undefined
     const showGuest=guest&&cruise&&!guided&&site===starts[5]&&fauna.value==='on'
@@ -873,6 +906,11 @@ async function launch(){
     guide=guided?createGuide(guided):undefined
     // From the cockpit, where both winches and the jib are in sight.
     if(mode==='deck')get('view').click()
+    if(s.engine){
+      get('wind').value='7'
+      gas.value='28'
+      orient(18)
+    }
     boatDetails()
     rate=guided?32:1
     if(guided||race){
@@ -995,6 +1033,7 @@ async function launch(){
   }
   get('tack').onclick=practiceTack
   get('deck').onclick=()=>reset('deck')
+  get('dock').onclick=()=>reset('dock')
   function capsizeDrill(){
     const cat=s.boat==='cat16'
     preferred=cat?'cat16':'ilca'
@@ -1274,7 +1313,7 @@ async function launch(){
       const before=s.time
       if(race)Object.assign(c,raceWind(s.time))
       if(guide)guide.steer(s,c,nearby(s))
-      else if(auto())c.sheet=coach(s,c).sheet
+      else if(auto())c.sheet=s.rig.main<.05?4:coach(s,c).sheet
       const inWater=!!s.capsize
       deckWork(1/60)
       step(s,c,1/60,tide.level)
@@ -1304,12 +1343,13 @@ async function launch(){
       race?.tick(s)
       const objects=nearby(s)
       liftClear(1/60)
-      const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):objects,impacts,tide.level)
+      const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):pier?objects.concat(pier):objects,impacts,tide.level)
       if(hit){
         if(hit.loss||!lastStrike)lastUi=-500
+        if(hit.loss&&'knock' in mission)mission.knock()
         if(hit.loss&&output.running)
           audio.knock(hit.reason==='Encallado',hit.closing)
-        hitTime=s.time
+        if(!pier||hit.loss)hitTime=s.time
         lastStrike=hit
         if(guide){
           takeOver()
@@ -1371,7 +1411,7 @@ async function launch(){
     }
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
-    audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar',portrait)
+    audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power)
     if(settings.open&&now-lastUi>=100)soundTools()
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
@@ -1390,6 +1430,7 @@ async function launch(){
       }
       kiteReadout()
       sailReadout()
+      motorReadout()
       deckReadout()
       if(s.boat==='cat16'){
         const cm=Math.round(100*catClearance(s.heel))
@@ -1447,12 +1488,12 @@ async function launch(){
         }else if(s.aback){
           alert=s.boat==='ilca'?'Botavara empujada':'Foque acuartelado'
           hint='Deja caer la proa a '+(s.aback>0?'estribor':'babor')
-        }else if(inIrons(s,c)){
+        }else if(!s.engine&&inIrons(s,c)){
           alert=s.speed<-.05?'Arrancada atrás':'Proa al viento'
           hint=s.speed<-.05?'El timón responde al revés':'Sin arrancada, el timón apenas actúa'
           action='back'
           label=s.boat==='ilca'?'Empujar botavara':'Acuartelar foque'
-        }else if(waterSpeed(s)<.35){
+        }else if(!s.engine&&waterSpeed(s)<.35){
           if(!c.wind){
             alert='Calma · Sin arrancada'
             hint='Espera una brisa o ajusta el viento'
@@ -1481,6 +1522,7 @@ async function launch(){
       hullReadout(s.damage)
       const quiet=!!(cruise&&!guide&&!alert&&!arrived&&!practising)
       get('lesson').hidden=quiet&&!s.damage
+      get('lesson').classList.toggle('coached',!cruise&&(mission.score.mode==='deck'||mission.score.mode==='dock'))
       get('lesson').classList.toggle('condition-only',quiet&&!!s.damage)
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
@@ -1504,10 +1546,10 @@ async function launch(){
         arrived?'Llegada · '+arrived.legs[arrived.legs.length-1].card:''
       get('goal').textContent=alert||stage||(cruise&&!practising?'Salida · '+place.selectedOptions[0].text:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
-        : score.mode==='deck'?score.hint:score.done?'Nueva amura · Velocidad recuperada':score.hint)
+        : score.mode==='deck'||score.mode==='dock'?score.hint:score.done?'Nueva amura · Velocidad recuperada':score.hint)
       const result=alert?hint:flag?race?.player.leg===4?verdictLine:flag.hint:stopover&&guide?'Pulsa ▶ arriba para volver a '+guide.tour.legs.at(-1)!.card:arrived?
         '0,000 mn · ▶ Navegar · Paseos → '+(atRodas()?'Faro o Vigo':arrived===atlantic?'Rodas':atVigo()?'Rande':'Cíes'):
-        guide?tourReadout:score.mode==='deck'&&!cruise?score.task:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+        guide?tourReadout:(score.mode==='deck'||score.mode==='dock')&&!cruise?score.task:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now

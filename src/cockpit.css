@@ -158,6 +158,9 @@ body.racing #lesson #result{display:block;color:var(--spray);margin-top:3px;font
 body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;max-width:calc(100vw - 204px)}
 body #lesson .modes:has(#take[hidden]){display:none}
 body #lesson #goal,body #lesson #result{width:auto}
+/* Step-by-step lessons are useless without the order. Keep it on short screens. */
+body #lesson.coached #result{display:block;font-size:12px;max-width:min(290px,38vw)}
+@media(max-width:529px){body #lesson.coached #result{max-width:52vw}}
 body #lesson .modes{width:auto}
 body footer::before,body.scenic footer::before{
   display:block;bottom:-17px;max-width:none;letter-spacing:.14px;font-size:9px;line-height:12px;white-space:nowrap;

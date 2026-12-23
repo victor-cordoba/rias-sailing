@@ -190,9 +190,10 @@ export function boatLocker(root:T.Group){
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
       else boom.rotation.y=angleMain*rad
       const up=stow?s.rig.main:1,out=stow?s.rig.jib:1
-      const aloft=stow?.(mainsail,foresail,up,out)
+      stow?.(mainsail,foresail,up,out)
+      // The yarns need a few whole panels of cloth to lie on.
       trim(mainsail,up<1?reefedMain(cut.main,Math.max(.05,up)):cut.main,s,load,angleMain,undefined,shrouds,air)
-      mainYarn(air,angleMain,s.time,!!s.capsize||aloft?.main===false)
+      mainYarn(air,angleMain,s.time,!!s.capsize||up<.45)
       if(foresail&&front&&axis){
         let angle=headsailAngle(angleMain,s.jibBack)
         let tension=Math.max(load,Math.abs(s.jibBack))
@@ -204,7 +205,7 @@ export function boatLocker(root:T.Group){
         }
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
         trim(foresail,out<1?rolledJib(front,Math.max(.05,out)):front,s,tension,angle,guard,undefined,air)
-        jibYarn?.(air,angle,s.time,!!s.capsize||aloft?.jib===false)
+        jibYarn?.(air,angle,s.time,!!s.capsize||out<.45)
         sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
       }
       if(id==='j80'&&(kite||s.kite.hoist)){

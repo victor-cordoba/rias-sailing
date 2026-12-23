@@ -77,6 +77,16 @@ En el iPhone, añádelo antes a la pantalla de inicio (**Compartir → Añadir a
 
 En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y elige **Todo el trapo**, **Primer rizo**, **Segundo rizo**, **Solo foque** o **Velas abajo**. La mayor se pliega sobre la botavara y el foque se enrolla en su estay. Con menos vela el barco escora y abate menos. Con poco viento pierde velocidad; por encima de unos 20 nudos, en ceñida, un rizo lo hace más rápido, porque deja de arrastrar la regala por el agua. Para subir la mayor hay que ponerse cerca del viento: si no puede subir, el propio botón avisa con «Aproa al viento para izar». Las velas elegidas se guardan con la travesía. En los paseos, la regata y las prácticas se navega siempre con todo el trapo. Las áreas y las fuerzas son aproximadas.
 
+### Atraca a motor
+
+En el menú del logo, **Atracar a motor** te deja con el Oceanis frente a un pantalán de prácticas, con las velas abajo y las defensas puestas. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
+
+1. Acércate a unos 2 nudos, en ángulo, y frena dando atrás. Al ir atrás la hélice lleva la popa a babor, justo hacia el pantalán.
+2. Casi parado y pegado, pulsa **Dar cabos**. La tripulación da el esprín de proa, los dos largos y el esprín de popa, y los cobra.
+3. Para salir, pulsa **Largar cabos**. Queda el esprín de proa: con avante despacio y la rueda a babor, la popa se abre. Punto muerto, **Largar esprín** y atrás.
+
+El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Puedes cambiarlo en Ajustes. En navegación libre, el J/80 y el Oceanis también tienen motor: aparece con **Velas abajo** y mientras se iza la mayor, y así puedes aproarte. Las fuerzas son aproximadas y el pantalán no existe en la ría.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
