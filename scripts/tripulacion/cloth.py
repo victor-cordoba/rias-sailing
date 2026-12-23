@@ -47,7 +47,12 @@ def relax(ob,q,n,fix=None,f=.5):
         q=r
     return q
 def shell(p,sel,name,off,smooth=14,sub=1,cuts=()):
-    ob=region(p,sel,name,cuts);subdivide(ob,sub)
+    ob=region(p,sel,name,cuts)
+    # the body has tight rings of faces on the breast; cloth would knot there
+    b=bmesh.new();b.from_mesh(ob.data);L=b.verts.layers.float_vector['rest'];n=p.h('neck01')[2]
+    g=[v for v in b.verts if v[L][1]<-.04 and .04<abs(v[L][0])<.19 and n-.30<v[L][2]<n-.06]
+    bmesh.ops.remove_doubles(b,verts=g,dist=.014);b.to_mesh(ob.data);b.free();ob.data.polygons.foreach_set('use_smooth',[True]*len(ob.data.polygons))
+    subdivide(ob,sub)
     q=co(ob);b=boundary(ob)
     q=relax(ob,q,smooth,b);setco(ob,q);n=normals(ob)
     n=relax(ob,n,6);n/=np.linalg.norm(n,axis=1,keepdims=True)
@@ -72,3 +77,14 @@ def simulate(ob,body,pin,frames=36,grow=-.08,stiff=18,bend=1.5,gravity=.6,mass=.
     ob.modifiers.remove(m);setco(ob,a.reshape(-1,3));s.frame_set(1)
 def smooth01(a,b,x):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
+
+def even_edge(ob,n=30,where=None):
+    """Turn the stepped outline of a cut into a clean line, posed and at rest."""
+    b=bmesh.new();b.from_mesh(ob.data);b.verts.index_update();E=np.array([[v.index for v in e.verts] for e in b.edges if e.is_boundary]);b.free()
+    R=attr(ob,'rest').astype(float);q=co(ob);bd=boundary(ob)
+    if where is not None:E=E[where(R)[E].all(1)]
+    k=np.zeros(len(q));np.add.at(k,E.ravel(),1);m=k>1
+    for A in(q,R):
+        for _ in range(n):
+            t=np.zeros_like(A);np.add.at(t,E[:,0],A[E[:,1]]);np.add.at(t,E[:,1],A[E[:,0]]);A[m]=.5*A[m]+.5*t[m]/k[m,None]
+    q=relax(ob,q,10,bd,.5);R=relax(ob,R,10,bd,.5);setco(ob,q);ob.data.attributes['rest'].data.foreach_set('vector',R.astype('f').ravel())

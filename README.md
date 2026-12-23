@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.15.0 del repositorio · 4 veleros · 25 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.16.0 del repositorio · 4 veleros · 25 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -79,7 +79,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 - **En la escuela.** Toca la insignia y elige **A la boya**, **Practicar virada** o **Practicar vuelco**.
 - **Con compañía.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
-## Próximamente
+## Elige a tu tripulante
 
 <table align="center">
   <tr>
@@ -88,7 +88,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
   </tr>
 </table>
 
-<p align="center"><strong>Elige a tu tripulante.</strong> Un selector en 3D donde cada personaje te saluda a su manera.<br>Todavía no está en la web.</p>
+<p align="center">Un selector en 3D donde cada personaje te saluda a su manera.<br>Toca la insignia y elige <strong>Tripulantes</strong>.</p>
 
 ## ¿Cómo está hecho?
 

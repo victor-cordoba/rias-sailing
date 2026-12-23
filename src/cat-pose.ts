@@ -25,7 +25,7 @@ export function catPose(s:State,helm:number,steering:boolean){
   const side=band+centre*(steering?.28:-.22)
   const high=steering?.34:.218
   const z=(steering?1.123:.243)+(steering?.166:.096)*crawl+.037*out*motion
-  const rise=.107+(out*high+.035*sin(Math.PI*out))*(1-crawl)+.183*crawl**2.53
+  const rise=.107+(out*high+.035*sin(Math.PI*out))*(1-crawl)+.228*crawl**2.53
   const seat:V=[side*(.831-.102*crawl**2+out*(steering?.936:1.055)),meshY+rise,z]
   const yaw=side*(.958+.43*out)
   const pitch=.11+1.585*crawl-.17*crawl**9-out*(1-crawl)*(steering?.89:1.135)+.015*motion
@@ -50,7 +50,7 @@ export function catPose(s:State,helm:number,steering:boolean){
     // Boots are nearly in line with the rail while hanging from the wire.
     const rail:V=[side*strapX,meshY+.111,z-spread*k*side]
     const foot=mix(start,rail,Math.sqrt(out)*(1-crawl))
-    const bend=mix([-.23*side+.29*k,1,-.36+.16*k],at(direction,.207*k,-.458,-1),crawl)
+    const bend=mix([-.23*side+.29*k,1,-.36+.16*k],at(direction,.62*k,-.458,-1),crawl)
     const knee=hinge(hip,foot,bend,.442,.43)
     const shoulder=at(body,k*.194,.47,0)
     const aft=side?k*side<0:k<0
@@ -60,7 +60,7 @@ export function catPose(s:State,helm:number,steering:boolean){
     const working=steering&&aft?at(body,k*.284,.164+reach,-.375):
       !steering&&aft?at(body,k*.056,.237,-.258):
         at(body,k*(steering?.088:.181),(steering?.216:.101)+reach,-.402-(steering?.08:.026)*out)
-    const brace=at(flat,k*(aft?.27:.139),0,aft?-.362:-.593)
+    const brace=at(flat,k*(aft?.31:.23),0,aft?-.66:-.86)
     brace[1]=fabric(brace[0],brace[2])+(aft?.194:.115)
     const target=mix(working,brace,crawl)
     target[1]=Math.max(target[1],fabric(target[0],target[2])+.109)
@@ -68,7 +68,7 @@ export function catPose(s:State,helm:number,steering:boolean){
     const hand=mix(shoulder,target,unit(.636/reachTo))
     if(aft)grip=hand
     else sheet=hand
-    const arm=mix([k*(aft?.45:.73),-.99+.13*out,steering?.48:.36],at(direction,k,.475,.51),crawl)
+    const arm=mix([k*(aft?.45:.73),-.99+.13*out,steering?.48:.36],at(direction,k,.16,.24),crawl)
     const elbow=hinge(shoulder,hand,arm,.316,.327)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,yaw),link(hip,knee),
       link(knee,foot),turn(foot,yaw*(.85-.042*out)+k*(.115+.093*out+2.793*crawl),.26*crawl))
