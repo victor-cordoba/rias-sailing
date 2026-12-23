@@ -71,8 +71,8 @@ for k in ('trousers','jacket'):
     if k=='trousers': # the hollow of the knee was a deep fold on the seat: iron what is left of it
         from scipy.sparse import coo_matrix,diags
         F_=I['T'];n_=len(Q);e=np.concatenate([F_[:,[0,1]],F_[:,[1,2]],F_[:,[2,0]]]);e=np.concatenate([e,e[:,::-1]]);A_=(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n_,n_)).tocsr()>0).astype(float);A_=diags(1/np.maximum(1,np.asarray(A_.sum(1)).ravel()))@A_
-        g=np.exp(-((I['R'][:,2]-D['knee'][2])/.07)**4)[:,None]
-        for _ in range(6):Q+=.5*g*(A_@Q-Q)
+        g=np.maximum(np.exp(-((I['R'][:,2]-D['knee'][2])/.07)**4),smooth01(hip-.17,hip-.10,I['R'][:,2])*(I['R'][:,1]<.03))[:,None] # and so was the groin
+        for _ in range(14):Q+=.5*g*(A_@Q-Q)
         c=np.cross(Q[F_[:,1]]-Q[F_[:,0]],Q[F_[:,2]]-Q[F_[:,0]]);m=np.zeros_like(Q)
         for a in range(3):np.add.at(m,F_[:,a],c)
         m/=np.maximum(1e-12,np.linalg.norm(m,axis=1,keepdims=True));M=M*(1-g)+m*g
@@ -81,6 +81,12 @@ for k in ('trousers','jacket'):
         end=hip+.02 if k=='jacket' else D['knee'][2]+.10
         e,c=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0,return_counts=True);low=np.unique(e[c==1]);low=low[I['R'][low][:,2]<end]
         high=np.nonzero(boundary(ob)&(R[:,2]<end))[0];g=high[cKDTree(R[high]).query(I['R'][low])[1]];Q[low]=stood[g];M[low]=N[g]
+        if k=='trousers': # a sewn hem: level, and round without dents
+            for s_ in(1,-1):
+                rim=low[I['R'][low][:,0]*s_>0];z0=I['R'][rim][:,2].mean();c=(Q[rim][:,:2].min(0)+Q[rim][:,:2].max(0))/2;zq=np.median(Q[rim][:,2]);near=np.nonzero((I['R'][:,0]*s_>0)&(I['R'][:,2]<z0+.055))[0]
+                o_=Q[near][:,:2]-c;a=np.arctan2(o_[:,1],o_[:,0]);e=Q[rim][:,:2]-c;b=np.arctan2(e[:,1],e[:,0]);w=np.exp(-(np.angle(np.exp(1j*(a[:,None]-b)))/.42)**2);rr=(w@np.linalg.norm(e,axis=1))/w.sum(1)
+                up=np.clip(I['R'][near][:,2]-z0,0,1);up[np.isin(near,rim)]=0;t=smooth01(.052,.018,up)[:,None];d=np.stack([np.cos(a),np.sin(a)],1)
+                goal=np.c_[c+d*rr[:,None],zq+up];Q[near]+=t*(goal-Q[near]);M[near]=M[near]*(1-t)+np.c_[d,0*a]*t
     Wm=np.zeros((len(own),4,4))
     for a in range(4):Wm+=weight[own,a,None,None]*inv[skin[own,a]]
     back=np.linalg.inv(Wm);x=np.einsum('vij,vj->vi',back[:,:3,:3],Q[v])+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],M[v]);m/=np.linalg.norm(m,axis=1,keepdims=True)

@@ -161,17 +161,7 @@ function coastline(area:Area,height:Ground){
     if(z<2254&&x> -3510&&x< -3350)continue
     const y=height(x,z)
     if(y<4||alcabreSand(x,z,y)>0)continue
-    if(cell==='r'){
-      const r=noise(i*3,j*5),w=11.8,d=9.79,h=r<.3?6.22:9.14
-      const angle=-.43+.19*r
-      const base=districtFooting(height,x,z,angle,w,d,y,h)
-      if(base===undefined)continue
-      const {put}=area(x,z,angle)
-      put(granite,0,(base+y)/2,0,w+.1,y-base+.1,d+.1,'ashlar')
-      put(r<.6?paint:limestone,0,y+h/2,0,w,h,d,'house',h<8?2:3)
-      put(r<.5?0x9a5c42:0xaf7258,0,y+h-.04,0,w+.5,2.11,d+.5,'hip')
-      continue
-    }
+    if(cell==='r')continue
     for(let t=0;t<(cell==='T'?3:1);t++){
       const east=x+13*(noise(i*4.1+t,j*5.7)-.5),south=z+13*(noise(i*7.19,j*9.16+t)-.5)
       const ground=height(east,south)

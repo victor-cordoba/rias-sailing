@@ -1,3 +1,4 @@
+import {grounds} from './gaspar-crew.ts'
 import * as T from 'three/webgpu'
 import {cord} from './ropework.ts'
 import {skipperFigure,crewFrames,mate,type SkipperId} from './skipper.ts'
@@ -53,7 +54,7 @@ export function catCrew(group:T.Group){
       people.set(id,actor)
       group.add(actor.mesh)
     }
-    actor.apply(pose.frames,false)
+    actor.apply(pose.frames,false,undefined,undefined,false,grounds.cat16)
     actor.mesh.visible=true
   }
   const clew=new T.Vector3(),tip=new T.Vector3()

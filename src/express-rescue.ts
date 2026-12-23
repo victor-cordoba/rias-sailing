@@ -358,7 +358,9 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     }else sos(s,cam,tall)
     water.instanceMatrix.needsUpdate=fade.needsUpdate=true
   }
-  return {draw,group,ready:gaspar.ready,dispose(){
+  // Eyes of the dolphin, for his balloon.
+  const head=(out:T.Vector3)=>out.set(0,.35,-.7).applyEuler(body.rotation).multiplyScalar(size).add(body.position)
+  return {draw,head,group,ready:gaspar.ready,dispose(){
     scene.remove(group)
     gaspar.dispose()
     quad.dispose()

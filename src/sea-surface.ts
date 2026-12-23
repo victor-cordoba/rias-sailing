@@ -74,18 +74,21 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const coast=coastAt()
     // The wash of a beach and the lee of a wall flatten the open waves.
     const calm=mix(smoothstep(-6,34,coast.shore).mul(.88).add(.12),smoothstep(.1,4.2,coast.depth).mul(.9).add(.1),coast.own)
-    const afar=smoothstep(110,480,range)
+    const afar=smoothstep(66,310,range)
     const swell=waves.sample(metres,toward,rise,reach,calm,afar.oneMinus())
     // Averaged over a pixel longer than the tile, only its rows aligned
     // with the view would survive, as lines that run to the horizon.
     const hide=(span:number):Flow=>smoothstep(.6,3.2,reach.div(rise).div(span)).oneMinus()
-    const maps=layers.map((train,i)=>{
+    const turned=layers.map((train,i)=>{
       const c=Math.cos(train.turn),s=Math.sin(train.turn),p=vec2(positionLocal.x,positionLocal.z.negate())
-      const at=vec2(p.x.mul(c).sub(p.y.mul(s)),p.x.mul(s).add(p.y.mul(c))).div(train.span).add(offsets[i])
-      // Ripples that are not read still count as roughness.
-      if(plain&&i===3)return vec4(.5,.5,1/squares,.5)
-      return texture(tile,at).bias(float(-.8))
+      return vec2(p.x.mul(c).sub(p.y.mul(s)),p.x.mul(s).add(p.y.mul(c))).div(train.span).add(offsets[i])
     })
+    // The finest tile is gone before the long one begins: one read serves both.
+    // Ripples that are not read still count as roughness.
+    const unread=vec4(.5,.5,1/squares,.5),beyond=range.greaterThan(64)
+    const either=texture(tile,plain?turned[4]:beyond.select(turned[4],turned[3])).bias(float(-.8)).toVar()
+    const maps:Flow[]=[0,1,2].map(i=>texture(tile,turned[i]).bias(float(-.8)))
+    maps.push(plain?unread:beyond.select(unread,either),plain?either:beyond.select(either,unread))
     // Cat's paws: patches of ruffled and smooth water drifting downwind,
     // from a boat length up to the streaks seen across the ría.
     const wide=texture(bubbles(),metres.div(vec2(410,290))).g
@@ -95,7 +98,7 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     layers.forEach((train,i)=>{
       const c=Math.cos(train.turn),s=Math.sin(train.turn)
       const share=train===distant?afar.mul(steep):float(train.weight)
-      const weight=share.mul(hide(train.span))
+      const weight=share.mul(hide(train.span)).mul(i===3?smoothstep(38,64,range).oneMinus():float(1))
       const n=maps[i].xy.mul(2*spread).sub(spread).mul(weight)
       fine=fine.add(vec2(n.x.mul(c).add(n.y.mul(s)),n.x.mul(s).sub(n.y.mul(c))))
       mess=mess.add(maps[i].z.mul(squares).mul(share).mul(share).sub(n.dot(n)).max(0))
@@ -104,7 +107,11 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const slope=swell.slope.add(fine.mul(amplitude)).toVar()
     const lost=swell.lost.add(mess.mul(amplitude).mul(amplitude)).add(ruffle.mul(.0005))
     // A facet turned away from the eye hides behind its neighbour.
-    const facet=vec3(slope.x.negate(),1,slope.y.negate()).normalize()
+    const mean=vec3(slope.x.negate(),1,slope.y.negate()).normalize()
+    // Far off, the slopes that lean to the eye are the ones that show. They
+    // mirror higher, darker sky and let more of the deep blue through.
+    const tipped=lost.sqrt().mul(smoothstep(.04,.42,rise).oneMinus()).mul(calm.mul(.5).add(.5))
+    const facet=mean.sub(vec3(toward.x,0,toward.y).mul(tipped)).normalize()
     const facing=facet.dot(view).negate()
     const normal=facet.sub(view.mul(facing.sub(.03).min(0).negate())).normalize().toVar()
     // With a low sun ahead, a facet leaning to the eye loses all its light at

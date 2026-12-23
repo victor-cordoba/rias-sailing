@@ -34,7 +34,7 @@ export function bubbles(){
   lace.magFilter=T.LinearFilter
   lace.minFilter=T.LinearMipmapLinearFilter
   lace.generateMipmaps=true
-  lace.anisotropy=4
+  lace.anisotropy=2
   lace.needsUpdate=true
   return lace
 }

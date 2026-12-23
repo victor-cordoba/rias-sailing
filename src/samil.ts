@@ -147,17 +147,5 @@ export function buildSamil(area:Area,height:Ground){
       }
       continue
     }
-    const front=i===0&&z<3600,w=front?24:12+5*r,d=front?16:10+r*3
-    const storeys=front?(r>.8?6:4):r<.78?2:3,angle=1.28+.28*r
-    const foundation=districtFooting(height,x,z,angle,w,d,h,storeys*3)
-    if(foundation===undefined)continue
-    const {put}=area(x,z,angle)
-    put(0xb5afa1,0,(foundation+h)/2,0,w+.1,h-foundation+.17,d+.1,'ashlar')
-    put(r>.76?0xd0c4aa:paint,0,h+1.5*storeys,0,w,3*storeys,d,front?'facade':'house',storeys)
-    put(front?0xc0c2c1:r>.8?0xa36b54:0x9c6144,0,h+3*storeys-.06,0,w+.58,front?.46:2.34,d+.6,'hip')
-    if(front)for(let n=1;n<storeys;n++){
-      put(paint,0,h+3*n,-d/2-.76,w,.3,2.13,'balcony')
-      put(glass,0,h+3*n+.51,-d/2-1.67,w,.8,.11,'balcony')
-    }
   }
 }

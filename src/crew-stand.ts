@@ -74,13 +74,8 @@ function weave(){
   return map
 }
 
-// At the wheel the fists stay closed and only the hem changes.
-export function onFeet(id:Role,body:Body,given:Hands,steering=false){
-  // Hands of another version of the model would tear this one.
-  const reach=given.index.length?given.index[given.index.length-1]:-1
-  const fits=reach<body.header.vertices?given:fists,hands=steering?{...fists,lap:fits.lap,drape:fits.drape}:fits
-  const {header}=body,frame=build(header.joints,header.box[0][1])
-  // Copies: clearing the pontoon must not free what the boat still draws.
+// Copies: clearing the pontoon must not free what the boat still draws.
+function copied(body:Body){
   const geo=new T.BufferGeometry()
   const packs=new Map<T.InterleavedBuffer,T.InterleavedBuffer>()
   for(const [name,a] of Object.entries(body.geo.attributes)){
@@ -93,6 +88,40 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
     packs.set(a.data,pack)
     geo.setAttribute(name,new T.InterleavedBufferAttribute(pack,a.itemSize,a.offset,a.normalized))
   }
+  return geo
+}
+
+// Seated at a tiller extension only one hand has something to hold. The
+// other one opens and lies on the thigh.
+export function atEase(body:Body,{index,ease,easeNormal}:Hands,bone='hand.L'):Body|undefined{
+  if(!index.length||index[index.length-1]>=body.header.vertices)return
+  const geo=copied(body),side=body.header.bones.indexOf(bone)
+  geo.setIndex(body.geo.index!.clone())
+  const skin=geo.getAttribute('skinIndex'),weight=geo.getAttribute('skinWeight')
+  const raw=(name:'position'|'normal')=>{
+    const a=geo.getAttribute(name)
+    return a instanceof T.InterleavedBufferAttribute?{array:a.data.array,stride:a.data.stride,from:a.offset}:{array:a.array,stride:a.itemSize,from:0}
+  }
+  const p=raw('position'),n=raw('normal')
+  index.forEach((q,i)=>{
+    let held=false
+    for(let k=0;k<4;k++)held||=skin.getComponent(q,k)===side&&weight.getComponent(q,k)>0
+    if(held)for(let k=0;k<3;k++){
+      p.array[p.stride*q+p.from+k]+=ease[3*i+k]*5e-6
+      n.array[n.stride*q+n.from+k]=easeNormal[4*i+k]
+    }
+  })
+  geo.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),1.6)
+  return {...body,geo}
+}
+
+// At the wheel the fists stay closed and only the hem changes.
+export function onFeet(id:Role,body:Body,given:Hands,steering=false){
+  // Hands of another version of the model would tear this one.
+  const reach=given.index.length?given.index[given.index.length-1]:-1
+  const fits=reach<body.header.vertices?given:fists,hands=steering?{...fists,lap:fits.lap,drape:fits.drape}:fits
+  const {header}=body,frame=build(header.joints,header.box[0][1])
+  const geo=copied(body)
   // Clothes without a drape of their own get a ring of cloth for a hem.
   const {drape}=hands,cut=drape?undefined:hems[id]
   // Only the front crumples on a lap: the back already hangs as it should.

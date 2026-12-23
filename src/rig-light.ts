@@ -1,5 +1,5 @@
 import {identification} from './hull-names.ts'
-import {deckContact,polish,stainless,veneer} from './j80-finish.ts'
+import {bareMetal,deckContact,polish,stainless,veneer} from './j80-finish.ts'
 import type {sailLight} from './sail-light.ts'
 import {wearTexture} from './weather-wear.ts'
 import {gelcoat} from './gelcoat.ts'
@@ -106,6 +106,7 @@ export function rigLight(){
     const sole=j80&&!!base.roughnessMap&&!!base.normalMap
     if(typeof document!=='undefined'&&base.metalness>.4&&base.vertexColors&&!base.map)
       stainless(surface,base.name==='Inox J/80')
+    else if(metal&&base.vertexColors&&!base.map){surface.vertexColors=false;surface.colorNode=vec4(bareMetal(),1)}
     const grip=mesh.geometry.hasAttribute('deckHalf')?nonslip():mesh.geometry.hasAttribute('deckGrip')?attribute('deckGrip','float'):undefined
     const wood=mesh.geometry.hasAttribute('plank')?attribute('plank','vec4'):undefined
     const acrylic=mesh.geometry.hasAttribute('acrylic')?attribute('acrylic','float'):undefined

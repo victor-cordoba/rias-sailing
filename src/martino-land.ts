@@ -167,6 +167,7 @@ export function martinoLand(p:Grid,photo:T.Texture){
 
 // Depth of the bay for the sea shader. R: metres/12 under a square root,
 // G: weed and slabs, B: weight of the bay against the open sea.
+// A: rocks on the bottom.
 let chart:T.DataTexture|undefined
 export function bayMap(p:Grid){
   const f=fieldFor(p),n=320,data=new Uint8Array(n*n*4)
@@ -178,7 +179,7 @@ export function bayMap(p:Grid){
     data[o]=Math.round(255*Math.sqrt(Math.min(1,Math.max(0,depth)/12)))
     data[o+1]=Math.round(255*f.weed(x,z))
     data[o+2]=Math.round(255*T.MathUtils.smoothstep(edge,0,110)*(1-T.MathUtils.smoothstep(off,210,330)))
-    data[o+3]=255
+    data[o+3]=Math.round(255*f.reef(x,z))
   }
   const map=bayTexture()
   map.image={data,width:n,height:n}
