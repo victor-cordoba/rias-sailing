@@ -1,6 +1,6 @@
 /* Capas, leyenda y selección de salida dentro del diálogo de carta. */
 #chart-panel [hidden]{display:none!important}
-#chart-panel :is(button,canvas,select):focus-visible{outline:3px solid #007d76;outline-offset:2px}
+#chart-panel :is(button,canvas,select):focus-visible{outline:3px solid var(--sunset);outline-offset:2px}
 #chart-panel #chart-map:focus-visible{outline-offset:-3px}
 #chart-panel :is(#chart-layers,#chart-travel){
   display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;
@@ -8,13 +8,13 @@
 }
 #chart-layers{text-align:left}
 #chart-layer-current{display:block;font-size:11px;opacity:.8}
-#chart-panel #chart-travel{background:#113e49;color:white}
+#chart-panel #chart-travel{background:var(--ocean);color:var(--paper)}
 #chart-panel :is(#chart-layers[aria-expanded=true],#chart-travel[aria-pressed=true]){
-  background:#00685d;color:white;box-shadow:0 2px 6px #053b3e26
+  background:var(--navy);color:var(--amber);box-shadow:0 2px 6px #0d263e26
 }
 #chart-layer-panel{
   position:absolute;z-index:2;right:16px;top:65px;
-  background:#fbfcfa;color:#132e39;
+  background:#fffaf2;color:var(--navy);
   width:min(500px,calc(100% - 32px));max-height:calc(100% - 78px);
   padding:6px 14px 14px;border:1px solid #163d5024;border-radius:22px;
   box-shadow:0 12px 38px #021d3440,0 3px 10px #021d3414;
@@ -26,20 +26,20 @@
 .chart-layer-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:5px}
 #chart-panel .chart-layer-options button{
   display:block;padding:4px 4px 6px;border:2px solid transparent;
-  background:#edf2f1;color:#23414c;border-radius:15px;
+  background:#f6ecdb;color:var(--navy);border-radius:15px;
   font-size:13px;position:relative;line-height:1.2;box-shadow:none
 }
 .chart-layer-options canvas{display:block;width:100%;height:auto;border-radius:9px;margin-bottom:6px}
-#chart-panel .chart-layer-options button[aria-pressed=true]{background:#e2f5ed;color:#00584f;border-color:#007268}
+#chart-panel .chart-layer-options button[aria-pressed=true]{background:var(--sand);color:var(--navy);border-color:var(--sunset)}
 .chart-layer-options button[aria-pressed=true]::after{
   content:'✓';position:absolute;top:7px;right:7px;
   height:18px;width:18px;line-height:18px;font-size:13px;
-  border-radius:50%;background:#00685d;color:white;border:2px solid white
+  border-radius:50%;background:var(--sunset);color:white;border:2px solid white
 }
-#chart-layer-panel h4{margin:13px 0 8px;border-top:1px solid #d9e4e5;padding-top:12px;font-size:14px}
+#chart-layer-panel h4{margin:13px 0 8px;border-top:1px solid #eadcc5;padding-top:12px;font-size:14px}
 .chart-legend{
   display:grid;grid-template-columns:repeat(3,1fr);gap:9px 6px;
-  margin:0;padding:0;list-style:none;font-size:13px;color:#26444c
+  margin:0;padding:0;list-style:none;font-size:13px;color:#3c4e5e
 }
 .chart-legend li{display:flex;align-items:center;gap:7px}
 .chart-legend i{display:block;width:16px;height:13px;border-radius:3px;flex-shrink:0}
@@ -52,15 +52,15 @@
 .chart-legend .key-unknown{background:repeating-linear-gradient(135deg,#6a7782 0 3px,#525f6a 3px 9px)}
 #chart-travel-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
 #chart-travel-bar>div{padding-left:5px;font-size:14px}
-#chart-travel-status{display:block;color:#006257}
+#chart-travel-status{display:block;color:var(--ocean)}
 #chart-travel-status.unsafe{color:#9a233c}
-#chart-travel-note{display:block;font-size:12px;margin-top:2px;color:#415d66}
+#chart-travel-note{display:block;font-size:12px;margin-top:2px;color:#4b5d6b}
 #chart-panel #chart-travel-bar button{padding:0 18px}
-#chart-panel #chart-confirm{background:#00685d;color:white}
-#chart-panel #chart-confirm:disabled{background:#dce6e5;color:#435e63;cursor:default}
+#chart-panel #chart-confirm{background:var(--ocean);color:white}
+#chart-panel #chart-confirm:disabled{background:#eee0c9;color:#4b5d6b;cursor:default}
 @media(hover:hover){
-  #chart-panel .chart-layer-options button:hover{background:#e0edeb;border-color:#679c9c}
-  #chart-panel #chart-travel:hover,#chart-panel #chart-confirm:enabled:hover{background:#035248}
+  #chart-panel .chart-layer-options button:hover{background:var(--sand);border-color:#d74b2688}
+  #chart-panel #chart-travel:hover,#chart-panel #chart-confirm:enabled:hover{background:var(--navy)}
 }
 @media(max-width:800px),(max-height:525px){
   #chart-layer-panel{top:57px;right:8px;width:min(500px,calc(100% - 16px));max-height:calc(100% - 64px)}

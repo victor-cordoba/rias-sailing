@@ -209,6 +209,8 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 [El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde la salida del Náutico, recrecido para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
 
+El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/icono-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres.
+
 El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://github.com/google/fonts/tree/main/ofl/dmserifdisplay) de Google y Adobe. Ajustes de espacios, composición y color, ficheros fuente Regular `bc5ed0cea657f264ea9c2a11a54da62ed619c5da` e Italic `5369414a2df59bf462a88aa0f04a81ff18f1eb80`. [Licencia OFL 1.1](public/fonts/DM-Serif-OFL.txt). El gráfico se sirve localmente. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
 
 ## Baiona

@@ -771,7 +771,7 @@ for(const goal of gates){
       nearby=portObstacles.filter(o=>Math.abs(boat.x-o.x)<o.radius+16 &&
         Math.abs(boat.z-o.z)<o.radius+16).concat(mobile)
     }
-    pilot.steer(boat,input)
+    pilot.steer(boat,input,mobile)
     advance(boat,input,1/60)
     pilot.check(boat)
     ticks++
@@ -811,7 +811,7 @@ function roundTrip(s,originName){
     }
     let passed=false
     while(!guide.done){
-      guide.steer(s,c)
+      guide.steer(s,c,mobile)
       advance(s,c,1/60)
       n++
       ferry(s.time,false)
@@ -849,7 +849,7 @@ function baionaCircuit(tour,s,origin='directo'){
   let n=0,total=0,stops=0
   while(!pilot.done){
     const {x,z}=s
-    pilot.steer(s,c)
+    pilot.steer(s,c,mobile)
     advance(s,c,1/60)
     ferry(s.time,false,s.chop,undefined,c)
     const issue=contact(s,height,nearby(s))
@@ -883,7 +883,7 @@ baionaCircuit(rodasBaiona,{...boat},'tras San Simón')
   while(!guide.done){
     if(n%60===0)candidates=portObstacles.filter(o=>Math.abs(s.x-o.x)<o.radius+16&&
       Math.abs(s.z-o.z)<o.radius+16).concat(mobile)
-    guide.steer(s,controls)
+    guide.steer(s,controls,mobile)
     advance(s,controls,1/60)
     ferry(s.time,false)
     const issue=contact(s,height,candidates)
@@ -914,7 +914,7 @@ function eastbound(s,label,direct=false){
   const c={...defaults(),...g.tour.wind}
   let n=0,total=0
   while(!g.done){
-    g.steer(s,c)
+    g.steer(s,c,mobile)
     advance(s,c,1/60)
     ferry(s.time,false)
     const issue=contact(s,height,nearby(s))
@@ -939,7 +939,7 @@ function throughFreu(s,tour,connect,label){
   while(!g.done){
     if(n%60===0)candidates=portObstacles.filter(o=>Math.abs(s.x-o.x)<o.radius+16&&
       Math.abs(s.z-o.z)<o.radius+16).concat(mobile)
-    g.steer(s,c)
+    g.steer(s,c,mobile)
     advance(s,c,1/60)
     ferry(s.time,false)
     const reason=contact(s,height,candidates)
