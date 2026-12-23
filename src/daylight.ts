@@ -1,12 +1,15 @@
 import * as T from 'three/webgpu'
-import {Fn,agxToneMapping,mix,pow,uniform,vec3} from 'three/tsl'
+import {Fn,agxToneMapping,mix,pow,smoothstep,uniform,vec3} from 'three/tsl'
 
 type Tone=ReturnType<typeof agxToneMapping>
 const filmic=Fn(([colour,exposure]:[Tone,Tone])=>{
   const flat=agxToneMapping(colour,exposure)
   const print=pow(flat.max(0),vec3(1.22)).mul(1.1)
   const grey=print.dot(vec3(.2126,.7152,.0722))
-  return mix(vec3(grey),print,1.26).clamp(0,1)
+  // Deep water has hardly any red. Pushing it below zero cut grey islands
+  // out of the blue, so let the extra colour fade out there.
+  const least=print.r.min(print.g).min(print.b).div(grey.add(.0001))
+  return mix(vec3(grey),print,smoothstep(.05,.6,least).mul(.2).add(1.06)).clamp(0,1)
 })
 
 // Foam is drawn without shading. Its whiteness follows the hour.
