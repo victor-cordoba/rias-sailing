@@ -30,7 +30,8 @@ import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {domaio} from './domaio.ts'
 import {quayFinish,quayPad,shutter} from './quay-finish.ts'
-import {industrialRoof,quayStone,stationSign,streetFoliage,windowLight} from './quay-detail.ts'
+import {crown,species} from './trees.ts'
+import {industrialRoof,quayStone,stationSign,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
 import {buildBerbes,inWorkingPort} from './berbes.ts'
 import {front} from './waterfront.ts'
@@ -64,29 +65,6 @@ function hippedRoof(){
   return g
 }
 
-// Three crossed leaf clusters give the Monte do Castro and the banks of
-// Rande a ragged silhouette without a separate mesh for each tree.
-function groveCrown(){
-  const xyz:number[]=[],uv:number[]=[],faces:number[]=[],normals:number[]=[]
-  for(let i=0;i<3;i++){
-    const a=i*Math.PI/3,x=.585*Math.cos(a),z=.585*Math.sin(a),k=i*4
-    const h=[.56,.48,.415][i]
-    xyz.push(-x,-.55,-z,x,-.55,z,-x+.055,h,-z,x+.055,h,z)
-    uv.push(0,0,1,0,0,1,1,1)
-    for(const rise of [.04,.96])for(const side of [-1,1]){
-      const d=Math.hypot(x,rise,z)
-      normals.push(side*x/d,rise/d,side*z/d)
-    }
-    faces.push(k,k+1,k+2,k+2,k+1,k+3)
-  }
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
-  g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
-  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  g.setIndex(faces)
-  return g
-}
-
 export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=new T.Color(0x79a9c8)){
   const skyline:Skyline[]=[]
   const port=new T.Group()
@@ -108,9 +86,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const boulder=outcrop()
   const panels=freightPanels()
   const roof=industrialRoof()
-  const geometries={ledge:beachBoulder(28),slab:beachBoulder(3),cobble:beachBoulder(5),grass:duneGrass(),carrier:carrierHull(),car:parkedCar(),arcade:bridgeMasonry(),wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:new T.PlaneGeometry(),ashlar:box,box,hull,rock:boulder,tree:groveCrown()}
+  const foliage=crown(),leaves=foliage.material
+  const geometries={ledge:beachBoulder(28),slab:beachBoulder(3),cobble:beachBoulder(5),grass:duneGrass(),carrier:carrierHull(),car:parkedCar(),arcade:bridgeMasonry(),wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:foliage.geometry,ashlar:box,box,hull,rock:boulder,tree:foliage.geometry}
   const matte=new T.MeshStandardMaterial({roughness:.85})
-  const leaves=streetFoliage()
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
   const finish=quayFinish()
@@ -1454,6 +1432,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const floaters:T.InstancedMesh[]=[]
   const detail:{mesh:T.InstancedMesh,x:number,z:number,radius:number,range:number}[]=[]
   const kinds=Object.keys(batches) as Kind[]
+  // Crowns face the eye in the shader, so their own turn is dropped.
+  const root=new T.Vector3(),size=new T.Vector3(),still=new T.Quaternion()
+  function upright(part:Instance){
+    part.matrix.decompose(root,new T.Quaternion(),size)
+    const w=Math.max(size.x,size.z)
+    part.matrix.compose(root,still,size.set(w,size.y,w))
+    return {x:root.x,z:root.z}
+  }
   function upload(kind:Kind,limit=Infinity,districtName='Puerto'){
     // Don't send the marina and forest of the opposite shore to the GPU
     // when looking away from them. One batch per material and sector.
@@ -1468,7 +1454,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     }
     for(const list of groups.values()){
       const geometry=kind==='house'||kind==='facade'||kind==='gallery'?
-        frontageGeometry(list,kind):geometries[kind]
+        frontageGeometry(list,kind):kind==='tree'||kind==='crown'?
+        species(geometries[kind],list.map(upright),({x,z})=>Math.abs(Math.round(x+z))%2):geometries[kind]
       const mesh=new T.InstancedMesh(geometry,materials[kind],list.length)
       if(list[0].floating)floaters.push(mesh)
       mesh.name=districtName+' · '+kind

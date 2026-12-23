@@ -1,4 +1,5 @@
-"""Atlas of four stands (maritime pine twice, eucalyptus, oak) for src/woodland.ts. Blender bpy."""
+"""Atlas of four stands (maritime pine twice, eucalyptus, oak) and, with "copas", of two
+single street-tree crowns, for src/trees.ts. Blender bpy."""
 import bpy,math,os,sys,numpy as np
 from PIL import Image
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/geodata/');TMP=os.environ.get('COSTA_TMP','/tmp');N=512;rng=np.random.default_rng(11)
@@ -40,6 +41,11 @@ sets=[lambda:(pine(-.27,.05,.80,.17),pine(-.02,-.1,.97,.2),pine(.24,.08,.86,.18)
       lambda:(pine(-.12,0,.93,.21),pine(.2,.1,.72,.17),euca(-.33,.1,.78,.1),scrub(-.42,.42,.16)),
       lambda:(euca(-.27,0,.88,.13),euca(-.05,.1,.98,.14),euca(.15,-.1,.83,.12),euca(.33,.1,.73,.1),scrub(-.42,.42,.14)),
       lambda:(oak(-.2,.05,.72,.26),oak(.19,-.05,.88,.27),scrub(-.44,.44,.24,(.14,.17,.05)))]
+def crown(flat):
+    for i in range(64):
+        q=rng.normal(0,1,3);q/=np.linalg.norm(q);q*=rng.uniform(.2,1)**.4;clump(np.array([.5*q[0]*.74,.5*q[1]*.74,.5+.5*q[2]*.74*flat]),rng.uniform(.07,.125),190,.0165,(.125,.185,.06),.85)
+name,rows='arboles',2
+if 'copas' in sys.argv:name,rows,N,sets='copas',1,256,[lambda:crown(1),lambda:crown(.9)]
 bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene
 def build(name):
     me=bpy.data.meshes.new(name);me.from_pydata(np.concatenate(V).tolist(),[],F)
@@ -57,7 +63,7 @@ for kind in('col','nrm'):
 s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=20;s.cycles.use_denoising=False;s.render.film_transparent=True;s.render.resolution_x=s.render.resolution_y=N;s.view_settings.view_transform='Raw';s.cycles.transparent_max_bounces=2
 s.render.image_settings.file_format='OPEN_EXR' if 0 else 'PNG';s.render.image_settings.color_mode='RGBA';s.render.image_settings.color_depth='16'
 c=bpy.data.objects.new('c',bpy.data.cameras.new('c'));c.data.type='ORTHO';c.data.ortho_scale=1.04;c.location=(0,-3,.5);c.rotation_euler=(math.pi/2,0,0);s.collection.objects.link(c);s.camera=c
-A=np.zeros((2*N,2*N,4));B=np.zeros((2*N,2*N,3))
+A=np.zeros((rows*N,2*N,4));B=np.zeros((rows*N,2*N,3))
 for i,f in enumerate(sets):
     V.clear();F.clear();C.clear();M.clear();f();o=build(str(i));R=[]
     for m in mats:
@@ -69,5 +75,5 @@ al=A[...,3];idx=nd.distance_transform_edt(al<.5,return_distances=False,return_in
 # camera looks along +y: right x, up z, towards the viewer -y
 n=np.stack([nn[...,0],nn[...,2],-nn[...,1]],-1);n[...,2]=np.abs(n[...,2])+.25;n/=np.linalg.norm(n,axis=2,keepdims=True)
 sr=np.where(col<=.0031308,col*12.92,1.055*np.clip(col,1e-6,1)**(1/2.4)-.055)
-Image.fromarray((np.dstack([np.clip(sr,0,1),al])*255+.5).astype('u1'),'RGBA').save(OUT+'arboles.webp',quality=82,alpha_quality=85,exact=True,method=6)
-Image.fromarray(((n*.5+.5)*255+.5).astype('u1')).save(OUT+'arboles-relieve.webp',quality=75,method=6)
+Image.fromarray((np.dstack([np.clip(sr,0,1),al])*255+.5).astype('u1'),'RGBA').save(OUT+name+'.webp',quality=82,alpha_quality=85,exact=True,method=6)
+Image.fromarray(((n*.5+.5)*255+.5).astype('u1')).save(OUT+name+'-relieve.webp',quality=75,method=6)

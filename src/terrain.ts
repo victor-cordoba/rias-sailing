@@ -14,7 +14,7 @@ import {reliefShade} from './relief'
 import {beachWeights} from './sand-profile'
 import {ridgeScreen} from './ridge'
 import type {Photo} from './chart-view'
-import {dFdx,dFdy,normalView,positionView,cross,dot,sign,abs,max,normalize,attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
+import {positionView,abs,max,attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
 import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
@@ -172,19 +172,13 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         g.setAttribute('cliffWeight',new T.BufferAttribute(wall,1))
         const strata=fractureMap()
         const joints=texture(strata,texcoord(1)).rgb
-        // A separate oblique projection breaks up the long western wall
-        // into inclined, split faces at a much larger scale than the grit.
-        const east=positionLocal.x.add(15000),south=positionLocal.z.sub(2360)
-        const along=south.add(east.mul(.33)).sub(positionLocal.y.mul(1.07))
-        const up=positionLocal.y.add(east.mul(.28)).sub(south.mul(.13))
-        const plane=vec2(along.div(74),up.div(82)).add(joints.r.sub(.48).mul(.008))
-        const relief=texture(strata,plane).a
         const weight=attribute('cliffWeight','float')
         // The wash leaves a darker, smoother fringe. It moves with the
         // selected waterline even while the camera and clock are paused.
         const dry=smoothstep(.25,1.85,positionLocal.y.sub(datum).add(joints.r.mul(.55)))
         const wet=weight.mul(dry.oneMinus())
-        const granite=cover.colour.mul(mix(vec3(1),joints.mul(relief.mul(2.65).add(.045)),weight))
+        const wallCover=landCover(materialColor.rgb,weight)
+        const granite=wallCover.colour
           .mul(wet.mul(.48).oneMinus())
         g.setAttribute('sandWeight',new T.BufferAttribute(beachWeights(p),1))
         const sand=attribute('sandWeight','float')
@@ -193,15 +187,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         const ivory=mix(vec3(.87,.83,.77),vec3(.39,.405,.395),moisture).mul(grain.mul(.23).add(1))
         surface.colorNode=mix(granite,ivory,sand).mul(gain)
         surface.roughnessNode=mix(wet.mul(.58).oneMinus(),moisture.mul(-.49).add(.91),sand)
-        // Surface gradient of the two *same* projected fracture fields
-        // used for the albedo. No stretching along the orthophoto UVs.
-        const h=relief.mul(.47).add(joints.r.mul(.105))
-        const a=dFdx(positionView),b=dFdy(positionView)
-        const r=cross(b,normalView),s=cross(normalView,a),det=dot(a,r)
-        const grad=r.mul(dFdx(h)).add(s.mul(dFdy(h))).mul(sign(det)).div(max(abs(det),1e-7))
-        const fade=smoothstep(750,1450,positionView.length()).oneMinus()
-        const scale=weight.mul(fade).div(dot(grad,grad).add(1).sqrt())
-        surface.normalNode=normalize(cover.normal.sub(grad.mul(scale)))
+        surface.normalNode=wallCover.normal
         surface.aoNode=mix(1,joints.r.mul(.41).add(.67),weight)
       }
     }
