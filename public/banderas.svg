@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 170">
+  <title>Banderas C, A, R, L y O del Código Internacional de Señales</title>
+  <g transform="translate(0 0)"><path fill="#2f86ad" d="M0 0h36v30H0z"/><path fill="#fff6e8" d="M0 6h36v18H0z"/><path fill="#d74b26" d="M0 12h36v6H0z"/></g>
+  <g transform="translate(0 34)"><path fill="#fff6e8" d="M0 0h18v30H0z"/><path fill="#2f86ad" d="M18 0h18l-9 15 9 15H18z"/></g>
+  <g transform="translate(0 68)"><path fill="#d74b26" d="M0 0h36v30H0z"/><path fill="#ffb139" d="M14.5 0h7v11.5H36v7H21.5V30h-7V18.5H0v-7h14.5z"/></g>
+  <g transform="translate(0 102)"><path fill="#ffb139" d="M0 0h36v30H0z"/><path fill="#07161f" d="M18 0h18v15H0v15h18z"/></g>
+  <g transform="translate(0 136)"><path fill="#ffb139" d="M0 0h36v30H0z"/><path fill="#d74b26" d="M0 0h36v30z"/></g>
+</svg>

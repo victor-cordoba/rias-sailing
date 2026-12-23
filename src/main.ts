@@ -60,9 +60,12 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
   return release
 }
 import {makeScene} from './scene'
+import {hoist,painted} from './hoist'
 import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
+  hoist(2)
+  await painted()
   const {renderer,draw,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
@@ -1208,10 +1211,12 @@ async function launch(){
     requestAnimationFrame(frame)
   }
   if(search.get('modo')==='farina')void openExpress()
+  hoist(7)
+  await painted()
   frame(previous)
   get('status').textContent=''
   get('splash').hidden=true
   // El rojo del ocaso solo acompaña a la portada.
   document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content='#0d263e'
 }
-launch().catch(e=>{console.error(e);get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})
+launch().catch(e=>{console.error(e);get('hoist').hidden=true;get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})
