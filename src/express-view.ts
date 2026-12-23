@@ -1,3 +1,5 @@
+import type {Shot} from './express-story.ts'
+import type {Mouth,Tone} from './speech.ts'
 import {helm,stand,standPose,type PilotId} from './express-crew.ts'
 import {deckhand,parcel} from './express-watch.ts'
 import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
@@ -169,11 +171,11 @@ export function expressView(renderer:T.WebGPURenderer){
   sea.add(gun,fill)
   const aim=new T.Vector3()
   let primed=false
-  function draw(state:Run,garage={angle:.76,swap:1,near:0},pilot:PilotId='sito'){
+  function draw(state:Run,garage={angle:.76,swap:1,near:0},pilot:PilotId='sito',shot:Shot='deck',take=0){
     const s=aside(state.phase==='select'?{...state,x:berth(state.jet,innerWidth/innerHeight)}:state)
     const {x,time:t,jet,finish:f,steer}=s,z=-s.distance,v=Math.min(1,s.speed/100)
     const a=innerWidth/innerHeight,b=jet?.52:1
-    const preview=s.phase==='select',loading=s.phase==='loading',u=s.loadTime
+    const preview=s.phase==='select',loading=s.phase==='loading',u=s.loadTime,close=loading&&shot==='patron'
     const look=Math.min(1,Math.max(0,(u-.35)*1.8))
     for(const cap of hats){
       cap.position.y=look*1.5
@@ -182,8 +184,10 @@ export function expressView(renderer:T.WebGPURenderer){
     for(const visor of shades){visor.visible=look>.48;visor.position.y=.26+.31*(1-look)}
     for(const face of faces)face.rotation.y=loading?-.25+.07*Math.sin(u*4):-.22*steer
     freighter.visible=s.distance<520
-    fill.position.set(x+2,5,z+(loading&&u<1.5?-3:3))
-    fill.intensity=loading&&u<1.5?27:loading?62:29
+    const talker=!loading?undefined:shot==='nico'?mates[0]:shot==='wilmer'?mates[1]:undefined
+    if(talker)fill.position.set(2.4,1.9,shot==='nico'?-.9:.9).add(talker.getWorldPosition(aim))
+    else fill.position.set(x+2,5,z+(close?-3:3))
+    fill.intensity=talker?13:close?27:loading?62:29
     mates.forEach((m,i)=>m.rotation.x=.06+.053*Math.sin(i+u*4))
     reception.forEach((m,i)=>m.rotation.y=(i?-.64:.64)+.22*Math.sin(f*5+i))
     const active=s.lock!==null&&s.phase==='run'
@@ -233,7 +237,7 @@ export function expressView(renderer:T.WebGPURenderer){
       if(s.hit&&q<.48){gun.position.set(x,3,z+2);gun.intensity=390*(1-q)}
     })
     plume.draw(s)
-    const clock=t+u+s.finish
+    const clock=t+u+s.wait+s.finish
     const hull=planing(s,clock)
     ship.position.set(x,hull.y,z)
     ship.rotation.set(hull.pitch,hull.yaw,hull.yaw+s.rattle*Math.sin(t*42)*.38,'YXZ')
@@ -246,7 +250,7 @@ export function expressView(renderer:T.WebGPURenderer){
     hands.forEach((h,i)=>{
       const deck=i<2
       if(deck?freighter.visible:s.distance>goal-420)
-        h.pose(()=>standPose(clock+i*2.1,deck?(loading?.55:.1):.5+.5*Math.sin(clock*2.2+i)))
+        h.pose(()=>standPose(clock+i*2.1,deck?(!loading?.1:mates[i]===talker?.42+.3*Math.sin(clock*5.3):.12):.5+.5*Math.sin(clock*2.2+i)))
     })
     shock.visible=s.shock>0
     shock.scale.setScalar(1+(1-s.shock/.6)*10)
@@ -280,10 +284,19 @@ export function expressView(renderer:T.WebGPURenderer){
       cam.updateProjectionMatrix()
     }
     if(loading){
-      if(u<1.5){
+      if(talker){
+        // Over the rail, a little below his eyes and slowly closer.
+        const side=shot==='nico'?-1:1
+        aim.set(0,1.62,0).applyMatrix4(talker.matrixWorld)
+        cam.fov=a<.8?40:32
+        cam.updateProjectionMatrix()
+        cam.position.set(aim.x+3-.07*Math.min(4,take),aim.y+.1,aim.z+side*.95)
+        cam.lookAt(aim.x,aim.y-.1,aim.z)
+      }else if(close){
         cam.fov=a<.8?49:44
         cam.updateProjectionMatrix()
-        cam.position.set((.72-.1*u)*b,(jet?3.19:3.21)*b,(-1.88-.18*u)*b)
+        const q=Math.min(3,take)
+        cam.position.set((.72-.1*q)*b,(jet?3.19:3.21)*b,(-1.88-.18*q)*b)
         cam.lookAt(0,ship.position.y+(jet?2.77:2.6)*b,.15*b)
       }else{
         const offset=1.31+Math.max(0,1/a-1)*.4
@@ -323,6 +336,16 @@ export function expressView(renderer:T.WebGPURenderer){
       restore()
     }
     renderer.render(sea,cam)
+  }
+  // Head of whoever is talking, on the picture that has just been drawn.
+  function mouth(tone:Tone,jet:boolean):Mouth{
+    const mate=tone==='nico'?mates[0]:tone==='wilmer'?mates[1]:undefined
+    if(mate)aim.set(0,1.63,0).applyMatrix4(mate.matrixWorld)
+    else aim.set(0,jet?1.56:2.66,jet?.06:.12).applyMatrix4(ship.matrixWorld)
+    const far=aim.distanceTo(cam.position)
+    aim.project(cam)
+    return {x:(aim.x+1)*.5*innerWidth,y:(1-aim.y)*.5*innerHeight,
+      r:.17/far/Math.tan(cam.fov*Math.PI/360)*.5*innerHeight,seen:aim.z<1&&Math.abs(aim.x)<1&&Math.abs(aim.y)<1}
   }
   // Build every pipeline before the start, including those of the scenes
   // that only appear later. A phone would otherwise stall in mid-race.
@@ -371,5 +394,5 @@ export function expressView(renderer:T.WebGPURenderer){
     rescue.dispose();channel.dispose();marks.dispose();beach.dispose()
     water.dispose();wake.dispose();plume.dispose()
   }
-  return {draw,warm,dispose}
+  return {draw,mouth,warm,dispose}
 }

@@ -67,6 +67,8 @@ export function stand(parent:T.Object3D,id:BodyId,drawn:T.Object3D[],dye?:number
       person=dress(body,dye)
       person.mesh.name='Augacero · '+id
       person.mesh.castShadow=person.mesh.receiveShadow=true
+      // The drawn figures look along +Z and the modelled ones along -Z.
+      person.mesh.rotation.y=PI
       parent.add(person.mesh)
     }
     for(const o of drawn)o.visible=false

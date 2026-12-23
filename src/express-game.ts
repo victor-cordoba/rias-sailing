@@ -1,5 +1,5 @@
 import type {WebGPURenderer} from 'three/webgpu'
-import {adrift,available,callGaspar,fetchBale,fetchLand,fetching,helping,staged,alertSide,raftWarning,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,pickupRadius} from './express.ts'
+import {advance,adrift,available,callGaspar,fetchBale,fetchLand,fetching,helping,staged,alertSide,raftWarning,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,pickupRadius} from './express.ts'
 import {plotCourse} from './express-map.ts'
 import {expressView} from './express-view'
 import {speakerIcon,showSound,type GameSound} from './audio-output.ts'
@@ -8,6 +8,9 @@ import {gasparTrack,songHook} from './gaspar-track.ts'
 import {bars,craft} from './express-garage.ts'
 import {pilotId,pilots,type PilotId} from './express-crew.ts'
 import {pacer} from './express-pace.ts'
+import {story} from './express-story.ts'
+import {speech} from './speech.ts'
+import './speech.css'
 import './express.css'
 
 export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>void){
@@ -45,7 +48,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       <span>Pisa el turbo con el 1</span>
     </div>
     <span id="sound-error" role="status" hidden>Toca el altavoz para reintentar</span>
-    <div id="briefing" hidden><b></b><p></p><button id="skip-scene">Saltar escena</button></div>
+    <div id="briefing" hidden><button id="story-next" aria-label="Siguiente"></button><button id="skip-scene">Saltar escena ››</button></div>
     <div id="express-score" hidden></div>
     <div id="express-nav" hidden>
       <canvas width="184" height="248" aria-label="Ruta a la playa con bateas en naranja y boyas de carga en verde"></canvas>
@@ -106,6 +109,8 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     gui.querySelector('#garage p')!.textContent=visit>0?captain().line:craft[s.jet?1:0].line
   }
   for(const b of crew)b.onclick=()=>appoint(b.dataset.pilot as PilotId)
+  const balloon=speech(el('briefing'))
+  let tale=story(pilot)
   const pace=pacer(devicePixelRatio),ratio=renderer.getPixelRatio()
   const sharpen=()=>{if(!closed)renderer.setPixelRatio(pace.ratio)}
   const resharpen=()=>requestAnimationFrame(sharpen)
@@ -236,14 +241,16 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   }
   el('express-start').onclick=()=>{
     s.phase='loading'
+    tale=story(pilot)
     el('briefing').hidden=false
     gui.append(speaker)
     audioTools()
     el('express-pick').hidden=el('express-title').hidden=true
-    el('skip-scene').focus()
+    el('story-next').focus({preventScroll:true})
   }
+  el('story-next').onclick=()=>{if(!paused)tale.tap()}
   el('skip-scene').onclick=()=>{
-    if(s.phase==='loading')s.loadTime=9
+    if(s.phase==='loading')tale.skip()
   }
   for(const [id,key] of [['port','ArrowLeft'],['starboard','ArrowRight'],['turbo','Space']]){
     const b=el(id)
@@ -316,15 +323,24 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     if(motor)speaker.dataset.signal=String(output.peak()>0)
     const fired=s.lock!==null,hits=s.hits,before=s.fetch
     const steer=Number(held('ArrowRight'))-Number(held('ArrowLeft'))
-    tick(s,dt,steer,held('Space'))
-    view.draw(s,undefined,pilot)
+    if(s.phase==='loading'){
+      // The talk sets the pace of the crane and the sea never stops.
+      tale.step(dt)
+      const move=tale.at-s.loadTime
+      s.wait+=Math.max(0,dt-move)
+      advance(s,move,0,false)
+    }else tick(s,dt,steer,held('Space'))
+    view.draw(s,undefined,pilot,tale.beat?.shot,tale.time)
     if(s.phase==='loading'){
       motor?.update(0,false)
-      const intro=el('briefing')
-      intro.querySelector('b')!.textContent=s.loadTime<1.5?captain().name+' · 00:00':s.loadTime<5?'Lina y Nico · Tripulación de Colombia':captain().name+' · '+s.cargo+'/3'
-      intro.querySelector('p')!.textContent=s.loadTime<1.5?'Cambio de guardia. Que nadie despierte al patrón.':
-        s.loadTime<5?'Capitán, tres fardos de harina. En la playa esperan los todoterrenos.':
-        '¡Pois veña! A toda máquina hasta Praia do Rechupe.'
+      const beat=tale.beat
+      if(!beat){balloon.hush();return}
+      balloon.say(beat,tale.time)
+      const area=el('briefing').getBoundingClientRect(),skip=el('skip-scene').getBoundingClientRect()
+      // Low screens: beside the buttons. Tall ones: under them.
+      const low=area.height<540,tools=speaker.getBoundingClientRect()
+      balloon.place(view.mouth(beat.tone,s.jet),{left:14,right:low?tools.left-12:area.width-14,
+        top:low?30:tools.bottom+24,bottom:skip.top-20})
       return
     }
     if(!el('briefing').hidden){

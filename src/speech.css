@@ -1,0 +1,32 @@
+/* Comic balloon shared by everybody who talks in the game. */
+.speech{--voice:var(--amber,#ffb139);position:absolute;left:0;top:0;width:max-content;max-width:min(330px,calc(100% - 28px));
+  padding:19px 18px 14px;border-radius:22px;background:var(--paper,#fff6e8);color:var(--navy,#0d263e);
+  text-align:left;pointer-events:none;filter:drop-shadow(0 6px 14px #02091266);transform-origin:var(--tail,50%) 100%}
+.speech[hidden]{display:none}
+.speech[data-tone=nico]{--voice:#ffce3d}
+.speech[data-tone=wilmer]{--voice:#ff8d6b}
+.speech b{position:absolute;left:14px;top:-13px;padding:4px 11px 5px;border-radius:13px;background:var(--voice);
+  font-synthesis:none;font:800 15px/1.1 var(--display,Barlow),sans-serif;letter-spacing:.02em;white-space:nowrap}
+#express .speech p,.speech p{margin:0;font:600 18px/1.28 Outfit,system-ui,sans-serif;text-wrap:pretty;color:inherit}
+.speech p span+span{visibility:hidden}
+/* The tail leans away from the edge, like one drawn by hand. */
+.speech i{position:absolute;left:calc(var(--tail,50%) - 13px);bottom:-20px;width:26px;height:21px;background:inherit;
+  clip-path:polygon(0 0,100% 0,42% 100%)}
+.speech.below{transform-origin:var(--tail,50%) 0}
+.speech.below i{bottom:auto;top:-20px;clip-path:polygon(0 100%,100% 100%,42% 0)}
+.speech.below b{top:auto;bottom:-13px}
+.speech.below{padding:14px 18px 19px}
+.speech.off i{display:none}
+.speech.pop{animation:speech-pop .24s cubic-bezier(.2,1.5,.4,1)}
+@keyframes speech-pop{from{opacity:0;scale:.72}}
+.speech-aloud{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:540px){
+  .speech{padding:15px 15px 10px}
+  #express .speech p,.speech p{font-size:16px}
+}
+@media(min-width:900px) and (min-height:700px){
+  .speech{max-width:430px;padding:24px 24px 18px}
+  #express .speech p,.speech p{font-size:23px}
+  .speech b{font-size:18px;top:-16px}
+}
+@media(prefers-reduced-motion:reduce){.speech.pop{animation:none}}

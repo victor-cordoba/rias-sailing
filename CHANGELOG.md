@@ -5,6 +5,7 @@
 - **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
 - **Gaspar tiene canción**. Suena al elegirlo como tripulante o patrón, mientras lleva el timón en la ría y en Fariña Express, y cuando aparece a saludar o lo llamas al rescate. Respeta el altavoz, el volumen y la pausa.
 - **La imagen ya no se congela en el móvil**. Con WebGPU, un error en el sombreado de Gaspar descartaba el fotograma entero y Fariña Express se paraba al arrancar.
+- **La historia de Fariña Express, con bocadillos**. Cada uno habla desde su sitio y la cámara va con él. Nico y Wílmer reciben desde la cubierta y cada patrón les contesta a su manera. Un toque completa la frase o pasa a la siguiente. Los peones de cubierta y de la playa ya miran al barco.
 - **Ría do Carallo**. Así se llama ahora la ría de Fariña Express. El carguero es el **Carallo II**.
 - **La cámara de inicio ya no entra en el carguero**. El barco espera en agua abierta y se puede rodear entero, también con el móvil en vertical.
 - **Gaspar, más ligero en el móvil**. La cola, el cuello y la boca se mueven en la gráfica, sin reenviar la malla en cada fotograma. La espuma se desvanece antes de tapar la pantalla, las texturas se preparan antes de la carrera y el botón de rescate responde aunque otro dedo mantenga el turbo.
