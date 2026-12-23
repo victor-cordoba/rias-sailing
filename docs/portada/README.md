@@ -1,6 +1,8 @@
 # Imágenes de la portada
 
-El [README principal](../../README.md) usa solo los archivos de esta carpeta. Para cambiar una imagen, guarda la nueva con el mismo nombre y proporción.
+El [README en español](../../README.md) y el [README en inglés](../../README.en.md) toman sus capturas de esta carpeta. Para cambiar una, guarda la nueva con el mismo nombre y proporción.
+
+Los botones y las imágenes de [Cómo se hizo](../COMO-SE-HIZO.md) y [The making of](../MAKING-OF.md) están en `docs/proceso/`. Cada documento tiene dos idiomas: si cambias uno, cambia también el otro.
 
 | Archivo | Contenido | Origen |
 | --- | --- | --- |
