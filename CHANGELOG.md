@@ -5,6 +5,7 @@
 - Rocas escaneadas en 3D en el fondo de las calas y de las playas de Cíes, con algas, luz ondulada y la forma rota por las ondas.
 - El agua profunda y la lejana son de un azul más oscuro, y la orilla pasa antes a turquesa.
 - El mar visto desde lo alto suaviza el dibujo regular de olas.
+- Las manchas del fondo ya no se repiten en cuadrícula vistas desde el aire.
 - El agua lee menos texturas por píxel en todas las calidades.
 
 ## 0.18.0 · El mar

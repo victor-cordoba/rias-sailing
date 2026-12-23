@@ -90,7 +90,12 @@ export function seabed({at,own,here,depth:plumb}:ReturnType<typeof coastAt>,slop
       const floor=metres.add(shift)
       const broad=texture(rippleTile(),floor.div(131)).level(fit(256,131)).a
       const stones=texture(reef,floor.div(34)).level(fit(1024,34))
-      const patch=broad.mul(.45).add(stones.b.mul(.5))
+      // From the air the tile would repeat as a grid of dark squares. A longer
+      // one, turned, takes over from the rocks, too small to be seen there.
+      const aloft=smoothstep(170,330,away)
+      const stretch=float(.5).toVar()
+      If(aloft.greaterThan(0),()=>{stretch.assign(texture(rippleTile(),vec2(floor.x.mul(.83).sub(floor.y.mul(.557)),floor.x.mul(.557).add(floor.y.mul(.83))).div(487)).level(fit(256,487)).a)})
+      const patch=mix(broad.mul(.45),broad.mul(.17).add(stretch.mul(.28)),aloft).add(stones.b.mul(.5))
       // Weed holds on to rock: thick beside the headlands, in patches on sand.
       const weed=mix(smoothstep(.42,.74,patch.add(seen.g.oneMinus().mul(.5)).sub(seen.g.mul(.14))),close.g,mine)
       const near=smoothstep(26,120,away).oneMinus()
