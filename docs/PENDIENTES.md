@@ -20,7 +20,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 12 | Motor auxiliar, amarres y atraque (B07, B10.3) | Hecho: atraque de costado con el Oceanis y motor en navegación libre (`src/engine.ts`, `src/berth.ts`). Falta amarrar en los puertos reales, atracar de popa y por la otra banda |
 | 13 | Persona al agua y averías reparables (C13.1) | Hecho: práctica con el J/80 o el Oceanis (`src/overboard.ts`), timón y driza de mayor que se averían y se reparan (`src/faults.ts`). Faltan vía de agua, fallo eléctrico y niebla súbita |
 | 14 | Varios puntos de ruta en la carta (B05.3) | Hecho: hasta doce puntos, con aviso si un tramo cruza tierra o bajos (`src/route.ts`, `src/chart.ts`) |
-| 15 | Noche, luces y luna (A01.3) | Pendiente |
+| 15 | Noche, luces y luna (A01.3) | Hecho: luna y estrellas calculadas para una fecha, faros con su ritmo, ciudad y barcos encendidos, reflejos en el agua (`src/night-lights.ts`, `src/beacons.ts`, `src/stars.ts`). Faltan niebla, tormenta y elegir la hora |
 | 16 | Fondeo con cadena, borneo y garreo (B08) | Pendiente |
 | 17 | Sombra de viento de islas y montes (B02.2) | Pendiente |
 

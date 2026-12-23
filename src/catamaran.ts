@@ -1,3 +1,4 @@
+import {moonlit} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {shoulder} from './bow-wave.ts'
 import {foamSheet,foamTexture} from './spindrift.ts'
@@ -168,9 +169,9 @@ export function propellerWash(scene:T.Scene,sample:Sample){
   trail.setIndex(indices)
   foamSheet(trail)
   const map=foamTexture()
-  const wake=new T.Mesh(trail,new T.MeshBasicMaterial({
+  const wake=new T.Mesh(trail,moonlit(new T.MeshBasicMaterial({
     map,transparent:true,vertexColors:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true
-  }))
+  })))
   wake.name='Estela · Vigo–Cangas'
   wake.frustumCulled=false
   wake.visible=false

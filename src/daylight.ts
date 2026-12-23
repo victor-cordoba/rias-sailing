@@ -19,6 +19,29 @@ const filmic=Fn(([colour,exposure]:[Tone,Tone])=>{
 // Foam is drawn without shading. Its whiteness follows the hour.
 export const foamLight=uniform(new T.Color(1,1,1))
 
+// Everything else that shines by itself in daylight: thin leaves, bounced
+// light on rock and unlit paint. At night only a trace of it remains.
+export const skyShare=uniform(1)
+export const nightfall=uniform(0)
+type Unlit=T.MeshBasicMaterial|T.MeshStandardMaterial
+const unlit=new Map<Unlit,()=>void>()
+export function moonlit<M extends Unlit>(material:M){
+  const base=material.color.clone(),own=material instanceof T.MeshStandardMaterial?material.emissiveIntensity:0
+  const apply=()=>{
+    if(material instanceof T.MeshStandardMaterial)material.emissiveIntensity=own*skyShare.value
+    else material.color.copy(base).multiplyScalar(skyShare.value)
+  }
+  apply()
+  unlit.set(material,apply)
+  material.addEventListener('dispose',()=>unlit.delete(material))
+  return material
+}
+export function nightLevel(night:boolean){
+  nightfall.value=night?1:0
+  skyShare.value=night?.05:1
+  for(const apply of unlit.values())apply()
+}
+
 // Image based light, camera response and the sun's shadow. The sky dome is
 // the only light source besides the sun, so gelcoat, steel, cloth and skin
 // all receive the colour of the same clouds that the player sees.

@@ -1,3 +1,4 @@
+import {moonlit,skyShare} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {attribute,float,materialColor,mix,normalMap,normalWorldGeometry,positionWorld,smoothstep,texture,uv,vec3,vec4} from 'three/tsl'
 import {bounce,graniteColour,mottle,shoreLevel} from './martino-land.ts'
@@ -10,7 +11,7 @@ function granite(){
   const m=new T.MeshStandardNodeMaterial({roughness:1})
   const {colour,damp}=graniteColour()
   m.colorNode=vec4(colour.mul(attribute('shade','float')).mul(materialColor.rgb),1)
-  m.emissiveNode=colour.mul(attribute('shade','float')).mul(bounce)
+  m.emissiveNode=colour.mul(attribute('shade','float')).mul(bounce).mul(skyShare)
   m.roughnessNode=damp.mul(-.42).add(float(.97))
   m.name='San Martiño · granito'
   return m
@@ -63,7 +64,7 @@ export function scannedStone(){
   const cavity=bump.b.mul(.85).add(.15)
   const colour=mix(dry.mul(mix(vec3(1),vec3(.40,.37,.33),damp)),grain.mul(vec3(.42,.43,.15)),moss.mul(.7)).mul(cavity).mul(materialColor.rgb)
   m.colorNode=vec4(colour,1)
-  m.emissiveNode=colour.mul(bounce)
+  m.emissiveNode=colour.mul(bounce).mul(skyShare)
   m.roughnessNode=damp.mul(-.4).add(float(.95))
   m.name='San Martiño · roca escaneada'
   return m
@@ -242,7 +243,7 @@ function stoneHouse(ground:number){
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   g.setIndex(index);g.computeVertexNormals()
-  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.96,side:T.DoubleSide,emissiveMap:map,emissive:0x6e665a}))
+  const mesh=new T.Mesh(g,moonlit(new T.MeshStandardMaterial({map,roughness:.96,side:T.DoubleSide,emissiveMap:map,emissive:0x6e665a})))
   mesh.name='San Martiño · casa de piedra'
   group.add(mesh)
   group.position.set(house.x,ground,house.z)

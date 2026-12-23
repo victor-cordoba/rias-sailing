@@ -244,7 +244,7 @@ async function launch(){
   const previousPose={x:0,z:0,heading:0}
   get('light').onchange=()=>{
     const light=get('light').value
-    document.body.classList.toggle('dusk',light==='sunset')
+    document.body.classList.toggle('dusk',light==='sunset'||light==='night')
     change(light)
   }
   // Below the last share, Equilibrada and above also borrow the lighter sea.

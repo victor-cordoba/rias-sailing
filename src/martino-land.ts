@@ -1,3 +1,4 @@
+import {skyShare} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {attribute,float,fract,floor,materialColor,mix,normalLocal,positionLocal,positionWorld,sin,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {Grid} from './height-field.ts'
@@ -157,7 +158,7 @@ export function martinoLand(p:Grid,photo:T.Texture){
   // Outside the bay the island keeps the palette of its photograph.
   const old=heathColour()
   material.colorNode=vec4(mix(old,colour,c.w),1)
-  material.emissiveNode=stone.colour.mul(bounce).mul(boulder).mul(c.x.oneMinus()).mul(c.w)
+  material.emissiveNode=stone.colour.mul(bounce).mul(skyShare).mul(boulder).mul(c.x.oneMinus()).mul(c.w)
   material.roughnessNode=mix(mix(float(1),float(.55),stone.damp.mul(boulder)),mix(mix(float(.95),float(.34),damp),float(.07),film),c.x)
   const mesh=new T.Mesh(g,material)
   mesh.name='San Martiño · arenal, rocas y monte'
