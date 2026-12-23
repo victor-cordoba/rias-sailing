@@ -36,11 +36,11 @@ export function pilotPose(s:Run,clock:number){
     // Hands follow the rim through the turn at ten to two.
     const a=PI/2-k*1.08-steer*.42
     const rim:V=[.462*cos(a),1.98+.338*sin(a),-.357-.115*sin(a)]
-    return {hand:p(...rim),foot:p(k*.27,1.03,-.02),pole:[k*.6,-.75,.25] as V,knee:[k*.25,.9,-.7] as V,
+    return {hand:p(...rim),foot:p(k*.3,1.02,.3-.16*k),pole:[k*.7,-.6,.3] as V,knee:[k*.25,.1,-1] as V,
       shaft:unit([-.462*sin(a),.338*cos(a),-.115*cos(a)])}
   })
-  const hip=jet?p(.06*steer,.87+bounce,.43):p(0,1.47+bounce,.42)
-  return figure(hip,-.08*steer,(jet?.5:.3)+.12*speed,-.16*steer,[glance,.02+.05*speed],limbs)
+  const hip=jet?p(.06*steer,.87+bounce,.43):p(0,1.87+bounce,.38)
+  return figure(hip,-.08*steer,(jet?.5:.27)+.12*speed,-.16*steer,[glance,.02+.05*speed],limbs)
 }
 
 // Standing on deck or on the sand. One hand works, the other balances.

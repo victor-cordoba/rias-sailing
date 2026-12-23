@@ -1,19 +1,36 @@
 import * as T from 'three/webgpu'
-import {attribute,materialColor,mix,positionWorld,smoothstep,vec3} from 'three/tsl'
+import {attribute,bumpMap,float,materialColor,mix,normalWorldGeometry,positionWorld,smoothstep,texture as sample,uniform,vec3} from 'three/tsl'
 import {stoneMap} from './granite.ts'
 import {noise} from './noise.ts'
+
+// Flicker of the two flares on the final beach, shared by sand and stone.
+export const flareLight=uniform(1)
+type N=ReturnType<typeof float>
+
+// Break the smooth surface of a boulder or a hillside with the joints of the
+// stone map at two scales, in metres and on the three axes of the world.
+function weathered(map:T.Texture,span:number){
+  const p=positionWorld.div(span),n=normalWorldGeometry.abs()
+  const w=n.mul(n).mul(n),sum=w.x.add(w.y).add(w.z)
+  return sample(map,p.zy).r.mul(w.x).add(sample(map,p.xz).r.mul(w.y)).add(sample(map,p.xy).r.mul(w.z)).div(sum) as unknown as N
+}
 
 // Use the same height in metres for the coves and both sides of Augacero.
 // Mineral seams break up the damp line. The underlying grain belongs to
 // free sailing, while each race owns its materials.
 export function wetStone(){
   const grain=stoneMap()
-  const rock=new T.MeshStandardNodeMaterial({vertexColors:true,map:grain,bumpMap:grain,bumpScale:.081})
-  const h=positionWorld.y.add(materialColor.r.sub(.76).mul(1.3))
+  const rock=new T.MeshStandardNodeMaterial({vertexColors:true,map:grain})
+  const broad=weathered(grain,5.3),relief=broad.sub(.6)
+  const h=positionWorld.y.add(relief.mul(1.3))
   const dry=smoothstep(.12,1.27,h)
   const tide=smoothstep(.8,1.05,h).mul(smoothstep(1.05,1.37,h).oneMinus())
-  rock.colorNode=materialColor.rgb.mul(mix(vec3(.29,.45,.39),vec3(1),dry).add(tide.mul(.13)))
-  rock.roughnessNode=dry.mul(.5).add(.31)
+  // Dark joints, pale lichen on top and a black, polished foot.
+  const seams=smoothstep(.36,.74,broad).mul(.85).add(.2)
+  const lichen=smoothstep(.5,.95,normalWorldGeometry.y).mul(smoothstep(.62,.78,broad)).mul(dry)
+  rock.colorNode=materialColor.rgb.mul(seams).mul(mix(vec3(.17,.23,.2),vec3(.62,.63,.62),dry).add(tide.mul(.08)).add(lichen.mul(.16)))
+  rock.normalNode=bumpMap(broad.mul(.5),float(1))
+  rock.roughnessNode=dry.mul(.55).add(.24)
   return rock
 }
 
@@ -25,11 +42,15 @@ export function shoreFinish(sand?:T.DataTexture){
   const h=positionWorld.y.add(materialColor.r.sub(.77).mul(.96))
   const foam=smoothstep(.019,.19,h.abs()).oneMinus()
   const dry=smoothstep(.17,.92,h)
-  coast.colorNode=materialColor.rgb.mul(mix(vec3(.49,.63,.62),vec3(1.14),dry).add(foam.mul(1.44)))
+  const ground=weathered(stoneMap(),sand?9.7:6.1),patches=sample(stoneMap(),positionWorld.xz.div(47)).r
+  const scrub=smoothstep(.34,.8,ground).mul(.8).add(patches.mul(.55)).mul(smoothstep(.4,3,h))
+    .add(smoothstep(.4,3,h).oneMinus())
+  coast.colorNode=materialColor.rgb.mul(mix(vec3(.3,.37,.37),vec3(.78,.8,.82),dry).add(foam.mul(1.1))).mul(scrub)
   if(coast instanceof T.MeshStandardNodeMaterial){
-    coast.roughnessNode=dry.mul(.46).add(.41)
-    coast.emissiveNode=vec3(.69,.39,.125).mul(attribute('headlights','float')).mul(materialColor.r)
-  }
+    coast.roughnessNode=dry.mul(.5).add(.36)
+    coast.emissiveNode=vec3(1.05,.6,.2).mul(attribute('headlights','float')).mul(materialColor.r)
+      .add(vec3(1.55,.115,.05).mul(attribute('signal','float')).mul(flareLight).mul(materialColor.r))
+  }else coast.normalNode=bumpMap(ground.mul(.7),float(1))
   return coast
 }
 

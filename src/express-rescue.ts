@@ -42,7 +42,7 @@ export function delivery(s:Run,slot:T.Vector3){
     ax:s.x+side*reach,az:slot.z+1.4,bx:s.x-side*reach,bz:slot.z-.5}
   return {side,reach,arc}
 }
-export const toss=2.18
+export const toss=2.18,cut=.06
 
 const drops=900
 export function rescueSequence(scene:T.Scene,spray:T.Texture){
@@ -63,16 +63,16 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
   group.add(water)
   const pose=new T.Object3D(),p=new T.Vector3(),v=new T.Vector3(),eye=new T.Vector3()
   const right=new T.Vector3(),up=new T.Vector3()
-  function puff(w:number,h:number,a:number,roll:number){
+  function puff(w:number,h:number,a:number,roll:number,flat=false){
     if(a<=.004||water.count>=drops)return
     pose.position.copy(p)
-    pose.quaternion.copy(eyeTurn).multiply(spin.setFromAxisAngle(front,roll))
+    pose.quaternion.copy(flat?afloat:eyeTurn).multiply(spin.setFromAxisAngle(front,roll))
     pose.scale.set(w,h,1)
     pose.updateMatrix()
     fade.setX(water.count,a)
     water.setMatrixAt(water.count++,pose.matrix)
   }
-  const eyeTurn=new T.Quaternion(),spin=new T.Quaternion(),front=new T.Vector3(0,0,1)
+  const afloat=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2),eyeTurn=new T.Quaternion(),spin=new T.Quaternion(),front=new T.Vector3(0,0,1)
   const rnd=(i:number,k:number)=>{const n=Math.sin(i*12.9898+k*78.233)*43758.5453;return n-Math.floor(n)}
   // A crown of torn sheets, a slower veil of mist and drops that keep the
   // forward speed of the body. All of it falls with the same gravity.
@@ -110,7 +110,7 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     for(let i=0;i<20;i++){
       const a=i*2.39996,r=power*(.18+.62*Math.sqrt(age))*Math.sqrt(rnd(i,7))*1.5
       p.set(x+r*Math.cos(a),.12+.07*rnd(i,8),z+r*Math.sin(a))
-      puff(power*(.5+.3*rnd(i,9)),power*.17,.5*(1-age/2.6),0)
+      puff(power*(.6+.4*rnd(i,9)),power*(.45+.3*rnd(i,10)),.55*(1-age/2.6),a*3,true)
     }
   }
   const spot=new T.PointLight(0xa9c9e6,0,30)
@@ -171,11 +171,11 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
       const u=t-1.38,run=mix(46,15,u/1.04)*ahead
       const x=target.x+near*mix(2.6,1.2,u),d=tz+run
       const h=nightWater(x,d,clock)
-      place({x,y:h-.42+.1*Math.sin(u*9),z:d,pitch:.02*Math.sin(9*u),yaw:ahead>0?0:Math.PI},.05*Math.sin(5*u))
+      place({x,y:h-.2+.07*Math.sin(u*9),z:d,pitch:.02*Math.sin(9*u),yaw:ahead>0?0:Math.PI},.05*Math.sin(5*u))
       gaspar.flex(15*t,1)
       body.visible=true
-      cam.position.set(safeX(x+near*1.1,-d-6*ahead,.7),1.25+tall*.5,d+ahead*(5.6+tall*2.2))
-      look(cam,mix(x,target.x,.5),1.15,d-ahead*7,43+tall*7)
+      cam.position.set(safeX(x+near*1.1,-d-6*ahead,.7),1.05+tall*.5,d+ahead*(4.3+tall*2))
+      look(cam,mix(x,target.x,.5),.95,d-ahead*7,41+tall*7)
       for(let i=0;i<150;i++){
         const back=(i+.7*rnd(i,3))/150*11,k=i%2?1:-1,q=rnd(i,5)
         const wide=(.16+back*.21)*k
@@ -183,8 +183,8 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
         const w=.16+.05*back+.16*q
         puff(w*1.5,w*.62,.62*(1-back/11)*(.5+.5*q),0)
       }
-      spot.position.set(x+near*2,3,d+ahead*3)
-      spot.intensity=18
+      spot.position.set(x+near*1.6,2.4,d+ahead*2.6)
+      spot.intensity=42
     }else{
       // He clears the foredeck. The sea he drags with him does the rest.
       const w=target.x,arc={from:2.45,to:3.72,apex:6.1,floor:-.8,
@@ -210,13 +210,15 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
   function fetch(s:Run,cam:T.PerspectiveCamera,tall:number,bale:T.Object3D){
     const t=s.fetch,clock=s.time+t+s.loadTime,slot=eye.copy(bale.position).clone()
     const {side,arc}=delivery(s,slot),deep=bale.scale.y
+    // The cut hides the change from the lift to the free leap.
+    const leaves=arc.from+cut
     const float={x:arc.ax+side*.7,z:arc.az+1.1}
     // Keep the packed orientation for the landing, wherever the hull lies.
     const level=bale.quaternion.clone()
     if(t<toss){
-      const lift=ease(t,.62,1.5),swell=nightWater(float.x,float.z,clock)
+      const lift=ease(t,.62,1.62),swell=nightWater(float.x,float.z,clock)
       let a
-      if(t<arc.from+.06){
+      if(t<leaves){
         const came=ease(t,.12,.95),yaw=Math.atan2(side,1.1)
         const pitch=mix(.05,.72,lift)
         // Rise under the parcel until the beak touches its lower face.
@@ -252,9 +254,9 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
         gaspar.flex(6*t,.8)
       }else{
         // Up again beside the boat to check that it holds.
-        const up=ease(t,3.62,4.02),x=s.x-side*(s.jet?2.7:4.7),d=slot.z-1.7
+        const up=ease(t,3.62,4.02),x=s.x-side*(s.jet?2.5:4.3),d=slot.z-(s.jet?.6:3.6)
         const pitch=1.02+.13*Math.sin(9*t)*up
-        place({x,y:mix(-2.6,-.62,up)+nightWater(x,d,clock),z:d,pitch,yaw:Math.atan2(-side,.15)},.08*Math.sin(7*t))
+        place({x,y:mix(-2.6,s.jet?-.1:.55,up)+nightWater(x,d,clock),z:d,pitch,yaw:Math.atan2(-side,.15)},.08*Math.sin(7*t))
         gaspar.flex(5*t,.5)
         churn(x,d,t-3.7,.95)
         splash(x,d,t-3.72,.55,0,0,44)
@@ -286,7 +288,7 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
       if(p.y>0)puff(.045,.09+.4*age,.75*(1-2*age),0)
     }
     const wide=1+tall*.62
-    if(t<1.5){
+    if(t<leaves){
       const x=float.x+side*(2.1+tall*.7),z=float.z+(4.6+tall*2.1-t*.5)
       cam.position.set(safeX(x,-z,.6),.72+.3*t,z)
       look(cam,float.x+side*.2,.62,float.z,40+tall*5)
@@ -294,14 +296,14 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
       spot.intensity=17
     }else if(t<fetchLand+.12){
       const b=s.jet?.72:1
-      cam.position.set(safeX(s.x+side*1.5*b,s.distance-12*b,1),2.15+tall*1.3,slot.z+11.6*b*wide)
-      look(cam,s.x+side*mix(1.1,-.5,ease(t,1.6,3.2)),2.1*b+.25,slot.z-1.5,46+tall*4)
+      cam.position.set(safeX(s.x+side*1.5*b,s.distance-12*b,1),4.7*Math.max(.72,b)+tall*1.5,slot.z+9.4*b*wide)
+      look(cam,s.x+side*mix(1.3,-.5,ease(t,1.6,3.2)),2.35*b,slot.z-1.2,50+tall*4)
       spot.position.set(s.x+side*3,6,slot.z+6)
       spot.intensity=64
     }else{
       const b=s.jet?.62:1
-      cam.position.set(safeX(s.x+side*4.1*b*wide,s.distance-7*b,1),3.5*Math.max(.8,b)+tall*1.2,slot.z+4.5*b*wide)
-      look(cam,s.x-side*1.5*b,1.05*b+.15,slot.z-1,45+tall*7)
+      cam.position.set(safeX(s.x+side*3.6*b*wide,s.distance-7*b,1),4.7*Math.max(.72,b)+tall*1.4,slot.z+5*b*wide)
+      look(cam,s.x-side*1.7*b,1.1*b+.1,slot.z-.6,46+tall*7)
       spot.position.set(s.x,5,slot.z+3)
       spot.intensity=44
     }
