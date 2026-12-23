@@ -326,9 +326,13 @@ export function expressView(renderer:T.WebGPURenderer){
   }
   // Build every pipeline before the start, including those of the scenes
   // that only appear later. A phone would otherwise stall in mid-race.
+  // WebGPU throws if a frame uses a pipeline that compileAsync has not finished,
+  // so there the complete frame builds everything by itself.
+  const gpu='isWebGPUBackend' in renderer.backend
   let closed=false
   void rescue.ready.then(()=>{if(!closed)warm()})
   function warm(){
+    if(gpu){primed=true;return}
     const restore=reveal()
     void renderer.compileAsync(sea,cam).then(()=>{primed=!closed}).catch(()=>{})
     restore()

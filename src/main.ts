@@ -921,10 +921,11 @@ async function launch(){
     const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now
     if(document.hidden){requestAnimationFrame(frame);return}
     if(arcade){
+      // Ask for the next frame first: one failed draw must not stop the game.
+      requestAnimationFrame(frame)
       invalidate()
       audio.update(true,0,0,0)
       arcade(dt)
-      requestAnimationFrame(frame)
       return
     }
     if(!paused)elapsed+=dt*rate

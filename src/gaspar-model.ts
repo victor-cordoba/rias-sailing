@@ -24,7 +24,7 @@ export function parseGaspar(data:ArrayBuffer):GasparModel{
   geo.setAttribute('normal',new T.BufferAttribute(n,3))
   geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(cut(a.uv)),2,true))
   // Share of the neck, share of the lower jaw, metal, and the speaker.
-  geo.setAttribute('trait',new T.BufferAttribute(new Uint8Array(cut(a.trait)),4,true))
+  geo.setAttribute('feature',new T.BufferAttribute(new Uint8Array(cut(a.trait)),4,true))
   geo.setIndex(new T.BufferAttribute(new Uint16Array(cut(a.index)),1))
   return {header,geo}
 }
@@ -36,7 +36,7 @@ type Pose=ReturnType<typeof gasparPose>
 
 function bent({sway,fluke,bow,shut}:Pose,hinge:[number,number]){
   return Fn(()=>{
-    const p=positionGeometry.toVar(),n=normalGeometry.toVar(),trait=attribute('trait','vec4')
+    const p=positionGeometry.toVar(),n=normalGeometry.toVar(),trait=attribute('feature','vec4')
     // Travelling wave of the tail, with its own angle of attack on the flukes.
     const own=trait.w.oneMinus(),front=step(p.z,.024).toVar(),w=smoothstep(.024,1.42,p.z).mul(own),t=smoothstep(1.14,1.32,p.z).mul(own)
     const slope=w.sqrt().mul(w.sqrt().oneMinus()).mul(4.29).mul(sway).add(t.mul(fluke))
@@ -66,7 +66,7 @@ function paint(colour:T.Texture,relief:T.Texture,pose?:Pose,hinge:[number,number
   if(pose)material.positionNode=bent(pose,hinge)
   material.normalNode=normalMap(vec3(packed.r,packed.g,z.mul(.5).add(.5)))
   material.roughnessNode=packed.b
-  material.metalnessNode=attribute('trait','vec4').z
+  material.metalnessNode=attribute('feature','vec4').z
   material.name='Gaspar'
   return material
 }
@@ -106,7 +106,7 @@ export const nape={y:-.13,z:-.47}
 export function gasparRig({header,geo}:GasparModel){
   const shape=new T.BufferGeometry(),speaker=new T.BufferGeometry(),pose=gasparPose()
   for(const g of [shape,speaker]){
-    for(const name of ['position','normal','uv','trait'])g.setAttribute(name,geo.getAttribute(name))
+    for(const name of ['position','normal','uv','feature'])g.setAttribute(name,geo.getAttribute(name))
     g.setIndex(geo.getIndex())
     g.boundingSphere=new T.Sphere(new T.Vector3(),1.75)
   }
