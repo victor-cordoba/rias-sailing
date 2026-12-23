@@ -221,8 +221,33 @@ function advance(r:Rival,wind:typeof breeze,others:readonly State[]){
   return prev
 }
 
-export function lineUp(){
-  const player=progress(),rivals=crews.map(opponent)
+// The state of a race put away halfway. Everything else is rebuilt.
+const sea=['x','z','heading','speed','yaw','heel','boom','leeway','sway','time','chop','chopFrom'] as const
+const crew=['steerTo','room','hold','dodge'] as const
+type Tally=Omit<Progress,'finish'>&{finish:number|null}
+export type RaceLog={player:Tally,rivals:{s:Record<typeof sea[number],number>,p:Tally,crew:Record<typeof crew[number],number>}[]}
+const numbers=<K extends string>(from:Record<K,number>,keys:readonly K[])=>
+  Object.fromEntries(keys.map(k=>[k,from[k]])) as Record<K,number>
+const tally=(p:Progress):Tally=>({...p,finish:Number.isFinite(p.finish)?p.finish:null})
+const recount=(p:Tally):Progress=>({leg:p.leg,finish:p.finish??Infinity,recall:!!p.recall,missed:!!p.missed,rounding:p.rounding})
+export function raceLog(race:Pick<Regatta,'player'|'rivals'>):RaceLog{
+  return {player:tally(race.player),
+    rivals:race.rivals.map(r=>({s:numbers(r.s,sea),p:tally(r.p),crew:numbers(r,crew)}))}
+}
+export function validLog(log:unknown):log is RaceLog{
+  const v=log as RaceLog
+  const whole=(p:Tally)=>[0,1,2,3,4].includes(p.leg)&&[0,1,2].includes(p.rounding)&&(p.leg===4)===(typeof p.finish==='number')
+  return !!v&&whole(v.player)&&v.player.leg<4&&v.rivals.length===crews.length&&v.rivals.every(r=>whole(r.p)
+    &&sea.every(k=>Number.isFinite(r.s[k]))&&crew.every(k=>Number.isFinite(r.crew[k])))
+}
+
+export function lineUp(log?:RaceLog){
+  const player=log?recount(log.player):progress(),rivals=crews.map(opponent)
+  log?.rivals.forEach((old,i)=>{
+    Object.assign(rivals[i].s,old.s)
+    Object.assign(rivals[i],old.crew)
+    rivals[i].p=recount(old.p)
+  })
   const {arm,radius}=fleet.j80
   const contacts:Obstacle[]=pins.map(({x,z})=>({x,z,radius:.65}))
   for(const r of rivals){

@@ -8,13 +8,13 @@ import {sequence} from './express'
 import {rescuePress,rescueCue} from './capsize.ts'
 import {racePanel} from './race-panel'
 import {departureProblem} from './chart-travel'
-import {breeze,countdown,lineUp,score as scoreRace,raceWind,startBoat,type Regatta} from './regatta'
+import {breeze,countdown,lineUp,raceLog,score as scoreRace,raceWind,startBoat,type Regatta} from './regatta'
 import {compassRose} from './compass'
 import {changeRate,dashboard} from './dashboard'
 import {bearingLabel,flowLabel} from './wind-dial'
 import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
-import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
+import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,tourId,tours as itineraries,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,departureState,starts} from './navigation'
 import {nearSpan} from './toralla-site'
@@ -885,11 +885,17 @@ async function launch(){
   const keeps=!location.search
   let welcome=-1,kept=0
   function keep(){
-    if(!keeps||arcade||!cruise||guide||race||practising||s.capsize||s.grounded)return
+    if(!keeps||arcade)return
+    // A finished race has nothing to go back to.
+    if(race?.player.leg===4){try{localStorage.removeItem(voyageKey)}catch{}return}
+    if(!cruise&&!race||practising||s.capsize||s.grounded)return
+    const id=guide&&tourId(guide.tour)
+    if(guide&&!id)return
     kept=performance.now()
     try{
       localStorage.setItem(voyageKey,JSON.stringify(pack(s,c,{place:place.selectedIndex,tide:get('tide').value,
-        light:get('light').value,assist:get('assist').value})))
+        light:get('light').value,assist:race?freeTrim:get('assist').value,
+        tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race)})))
     }catch{}
   }
   function resume(){
@@ -906,6 +912,32 @@ async function launch(){
     }
     choose('tide',voyage.tide)
     const back=boardAgain(voyage)
+    if(voyage.race||voyage.tour){
+      if(voyage.race){
+        get('assist').value=voyage.assist==='auto'?'auto':'manual'
+        reset('regatta')
+        enterRace(lineUp(voyage.race))
+      }else{
+        const tour=itineraries[voyage.tour!.id]
+        place.selectedIndex=starts.indexOf(tour.start)
+        reset('ria',tour)
+        guide=createGuide(tour,voyage.tour!.leg)
+      }
+      Object.assign(s,back)
+      choose('light',voyage.light)
+      ferry(race?-1:back.time,true,back.chop)
+      get('sheet').value=String(voyage.trim.sheet)
+      // Leave the helm waiting: nobody should find the race already running.
+      // The notice goes as soon as the clock runs, to free the race signals.
+      paused=true
+      welcome=s.time+.05
+      pauseTools()
+      assistance()
+      boatDetails()
+      sync()
+      updateChart(s,c,true,guide,tide.level,s.heading,race)
+      return
+    }
     ferry(back.time,true,back.chop,true,c)
     // El tráfico o la costa pueden ocupar ahora ese sitio.
     if(contact(back,land,obstacles,tide.level)){
@@ -1286,7 +1318,7 @@ async function launch(){
       }
       if(!alert&&s.time<welcome){
         alert='Sigues donde lo dejaste'
-        hint='«Reiniciar salida», en el menú del logo, vuelve al inicio'
+        hint=paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
       }
       if(!paused&&now-kept>=5000)keep()
       recover.hidden=!action||paused&&!s.grounded
