@@ -2,6 +2,14 @@
 
 ## En desarrollo
 
+## 0.15.0 · Tripulación, costa y Fariña de noche
+
+- **Luz de cámara**. Con los prismáticos vuelve el camino de brillo del sol. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
+
+- **Tripulación modelada**. Nemo, Infiesta y Gabi tienen cuerpo, ropa con pliegues, manos y pelo propios en los cuatro barcos. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Rivales y tráfico llevan marineros con el color de su equipo.
+
+- **Costa**. Pinos, eucaliptos y robles modelados en los montes y en el paseo, textura de monte bajo en las laderas y granito en los acantilados de Cíes. [Antes y después](docs/revisiones/fotorrealismo/).
+
 - **Fariña Express, de noche y de verdad**. El mar refleja la luna, las farolas, el carguero y las casas. Hay sombras, estela con espuma, roca con relieve y patrones modelados. El agua se calcula en la gráfica y la resolución se adapta al teléfono.
 
 - **Elige tu máquina**. Selector con la planeadora y la moto girando en el agua, sus iconos y sus prestaciones. Arrastra para verlas por todos lados.
