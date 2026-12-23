@@ -223,13 +223,13 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
 
   // Gaspar treads water off the end of the pontoon, chest to the player.
   const guest=crew.includes('gaspar')?dolphin(true):undefined
+  let surfaced=false
   const pool=new T.Group(),ring=keep(new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false}))
   const berthX=(i:number)=>crew[i]==='gaspar'?right+1.12:i*gapBetween
   if(guest){
-    guest.body.castShadow=guest.body.receiveShadow=true
-    guest.body.traverse(o=>{o.castShadow=o.receiveShadow=true})
     guest.body.rotation.order='YXZ'
-    if(guest.music)guest.music.visible=true
+    guest.music.visible=true
+    void guest.ready.finally(()=>surfaced=true)
     pool.position.set(berthX(crew.indexOf('gaspar')),level,.35)
     scene.add(pool)
     pool.add(guest.body)
@@ -275,18 +275,19 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
       const mine=i===v.chosen,near=Math.abs(i-v.slide)
       if(id==='gaspar'){
         if(!guest)return
-        pool.visible=near<2.4||v.company
-        if(mine)ready=true
+        pool.visible=surfaced&&(near<2.4||v.company)
+        if(mine)ready=surfaced
         // Up out of the water with the greeting, then bobbing.
         const t=mine?v.since:9,rise=mine?T.MathUtils.smoothstep(t,0,.75):.72
         const over=mine?Math.exp(-Math.max(0,t-.6)*2.4)*Math.sin(Math.max(0,t-.6)*6)*.12:0
         const hail=mine?T.MathUtils.smoothstep(t,.7,1)*(1-T.MathUtils.smoothstep(t,2.9,3.4)):0
         const y=-1.25+1.78*rise+over+.03*Math.sin(v.clock*1.7)
         guest.body.position.set(0,y,0)
-        guest.body.rotation.set(Math.PI/2-.10+.03*Math.sin(v.clock*1.1),Math.PI+(mine?v.turn:0)+.16*hail*Math.sin(t*7),0)
+        guest.body.rotation.set(1.02+.03*Math.sin(v.clock*1.1),Math.PI+(mine?v.turn:0)+.16*hail*Math.sin(t*7),0)
         guest.body.rotation.z=.05*Math.sin(v.clock*.9)+.12*hail*Math.sin(t*7)
         guest.flex(v.clock*2.4,.55)
-        guest.nod(1.12+.2*hail*Math.sin(t*9.5)+.03*Math.sin(v.clock*1.3))
+        // Nods to show the cap and laughs while he waves the flippers.
+        guest.gesture(.8+.1*hail*Math.sin(t*9.5)+.03*Math.sin(v.clock*1.3),.8+.2*hail*Math.sin(t*14)+.06*Math.sin(v.clock*.8))
         return
       }
       // A phone never holds more people than it shows.
