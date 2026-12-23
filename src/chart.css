@@ -9,7 +9,7 @@
   position:fixed;
   left:50%;
   transform:translateX(-50%);
-  background:#082735f5;
+  background:var(--panel);
   border:1px solid #ffffff42;
   box-shadow:0 5px 24px #02182436;
 }
@@ -29,7 +29,7 @@
   min-height:44px;
   border-radius:13px;
 }
-#chart-tools button[aria-pressed=true] {background:#ffd089;color:#0b3243}
+#chart-tools button[aria-pressed=true] {background:var(--amber);color:var(--navy)}
 #optics {display:none}
 body.glass #game-chart:not(.expanded) #optics {
   display:flex;
@@ -42,12 +42,12 @@ body.glass #game-chart:not(.expanded) #optics {
   transform:translateX(-50%);
   white-space:nowrap;
   border-radius:24px;
-  background:#092637ec;
+  background:#0d263eec;
   padding:3px 3px 3px 15px;
   box-shadow:var(--rim);
 }
 #bearing {white-space:pre-line;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:.35px;font-size:12px}
-#landmark {border:0;background:#fff3d6;color:var(--ink);border-radius:22px;max-width:min(60vw,268px);min-height:44px;font-size:14px;padding:6px 10px}
+#landmark {border:0;background:var(--paper);color:var(--ink);border-radius:22px;max-width:min(60vw,268px);min-height:44px;font-size:14px;padding:6px 10px}
 @media (max-width:410px) {
   body.glass #game-chart:not(.expanded) #optics {
     flex-direction:column;
@@ -99,43 +99,43 @@ body.glass::before {
   width:min(1020px,calc(100vw - 2 * var(--gutter)));
   height:min(790px,calc(100dvh - 2 * max(10px,env(safe-area-inset-top),env(safe-area-inset-bottom))));
   max-height:none;max-width:none;
-  border:1px solid #ffffffaa;border-radius:26px;background:#f7f9f6;color:#122f39;
+  border:1px solid #ffffffaa;border-radius:26px;background:#fffaf2;color:var(--navy);
   box-shadow:0 20px 65px #031a2b59;padding:13px 16px 10px;
   display:flex;flex-direction:column;gap:9px;overflow:hidden;font:inherit
 }
-#chart-panel::backdrop{background:#021e328a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#chart-panel::backdrop{background:#0d263e99;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .chart-row,.chart-zoom,.chart-course{display:flex;align-items:center;gap:8px}
 .chart-head h2{margin:0 auto 0 4px;font-size:22px;letter-spacing:-.035em}
 #chart-panel :is(button,select){
   display:grid;place-items:center;font:600 14px Outfit,system-ui;
   min-height:44px;min-width:44px;border:1px solid #163d5019;padding:0 12px;
-  border-radius:14px;background:#fff;color:#123f4f;
+  border-radius:14px;background:#fff;color:var(--navy);
   backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 1px 4px #0f3d4b0f
 }
 #chart-panel button{touch-action:manipulation;padding:0}
-#chart-panel button:active{background:#c2e5e3}
+#chart-panel button:active{background:var(--sand)}
 #chart-panel select{display:block;appearance:none;-webkit-appearance:none;
   padding-right:28px;text-overflow:ellipsis;
-  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23104b54' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 7px center no-repeat
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23d74b26' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 7px center no-repeat
 }
-.chart-zoom{border-radius:14px;background:#dce9ea;gap:1px;overflow:hidden}
+.chart-zoom{border-radius:14px;background:#eee0c9;gap:1px;overflow:hidden}
 #chart-panel .chart-zoom button{border:none;border-radius:0;font-size:21px}
-#chart-panel #chart-close{border-radius:50%;background:#e3eaeb;border:0;font-size:24px}
-#chart-panel #chart-center{background:#ddf2eb;color:#14625c;border:0}
+#chart-panel #chart-close{border-radius:50%;background:#eee0c9;border:0;font-size:24px}
+#chart-panel #chart-center{background:var(--sand);color:var(--navy);border:0}
 .chart-data{
-  justify-content:space-between;background:linear-gradient(120deg,#153947,#071e2b);color:#e8f5f4;
+  justify-content:space-between;background:linear-gradient(120deg,#094657,#0d263e);color:#e8f5f4;
   padding:10px 15px;border-radius:15px;font-size:14px;line-height:1.4
 }
 .chart-course{gap:16px}
-#chart-view{color:#81f2de}
-#chart-wind{color:#ffda94}
+#chart-view{color:var(--spray)}
+#chart-wind{color:var(--amber)}
 #chart-map{display:block;position:static;z-index:auto;width:100%;height:0;min-height:0;
   flex:1 1 0;border-radius:16px;touch-action:none;cursor:crosshair}
 #chart-map:active{cursor:grabbing}
 #chart-route{width:28%}
 #chart-target{flex:1;font-size:14px;text-align:center;font-weight:560}
 #chart-panel #chart-clear{color:#953042;padding:0 12px}
-.chart-note{color:#415d66;font-size:12px;text-align:center}
+.chart-note{color:#4b5d6b;font-size:12px;text-align:center}
 #game-chart.expanded #location{display:none}
 @media(max-width:800px),(max-height:525px){
   #chart-panel{border-radius:20px;padding:8px;gap:5px}
@@ -149,7 +149,7 @@ body.glass::before {
 @media(max-width:620px){
   .chart-head h2{display:none}
   .chart-data{flex-direction:column;gap:2px}
-  #chart-position{font-size:11px;color:#c2dbe2}
+  #chart-position{font-size:11px;color:#c9dcdf}
   .chart-course{justify-content:space-between;width:100%;font-size:clamp(10px,3.05vw,14px);gap:3px}
   #chart-panel #chart-clear{padding:0 6px;font-size:12px}
   #chart-panel select{padding-left:7px;font-size:13px}
@@ -161,10 +161,10 @@ body.glass::before {
   .chart-data{padding:3px 10px}
   .chart-note{font-size:10px}
 }
-#game-chart #chart-tools{border-radius:32px;background:linear-gradient(140deg,#163743ee,#0b2431db);backdrop-filter:blur(16px);box-shadow:0 4px 20px #07202d33,inset 0 1px #fff4}
+#game-chart #chart-tools{border-radius:32px;background:linear-gradient(140deg,#094657ee,#0d263edb);backdrop-filter:blur(16px);box-shadow:0 4px 20px #07202d33,inset 0 1px #fff4}
 #game-chart #chart-tools button{border-radius:26px;box-shadow:none;background:transparent;backdrop-filter:none}
-#game-chart #chart-tools button[aria-pressed=true],#game-chart #chart-tools #chart-toggle{background:linear-gradient(#fff,#e8eeeb);color:#172724;box-shadow:0 2px 6px #0003}
-#game-chart #chart-tools button[aria-pressed=true]{background:#ffdb96}
+#game-chart #chart-tools button[aria-pressed=true],#game-chart #chart-tools #chart-toggle{background:linear-gradient(#fff,var(--paper));color:var(--navy);box-shadow:0 2px 6px #0003}
+#game-chart #chart-tools button[aria-pressed=true]{background:var(--amber)}
 
 #behind-land {
   position:absolute;
@@ -172,8 +172,8 @@ body.glass::before {
   left:50%;
   transform:translateX(-50%);
   border-radius:1em;
-  color:#ffe2ab;
-  background:#092637ed;
+  color:var(--sand);
+  background:#0d263eed;
   font-size:12px;
   font-weight:600;
   padding:4px 10px;

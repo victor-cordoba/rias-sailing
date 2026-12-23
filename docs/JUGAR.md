@@ -46,9 +46,10 @@ También puedes mantener **Espacio** con el botón enfocado. Esta maniobra es un
 
 Toca **Capitán → Regata** o abre [la salida](https://sailing.victorcordoba.com/?modo=regata). Compites en un J/80 contra Sálvora, Ons y Arousa. En la primera manga puedes activar **Ajustes → Salida → Mayor automática** para concentrarte en la caña.
 
-1. Tienes diez segundos de preparación. Ya llevas arrancada. Mantén el rumbo hasta que la línea entre las dos boyas rojas cambie de ámbar a verde. Si tu proa cruza antes, vuelve al lado de salida y cruza otra vez.
-2. Deja las boyas amarillas **A** y **B** a babor, por ese orden. Cruza el tramo verde junto a cada boya. La flecha te indica cuánto debes cambiar tu rumbo, hacia la izquierda o hacia la derecha. La caña se empuja hacia la banda contraria al giro.
-3. Abre la carta para localizar a los tres rivales. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
+1. Tienes diez segundos de preparación. Ya llevas arrancada. El barco sale ciñendo. Mantén el rumbo hasta que la línea entre las dos boyas rojas cambie de ámbar a verde. Si tu proa cruza antes, vuelve al lado de salida y cruza otra vez.
+2. La boya A está justo contra el viento, así que hay que ceñir y virar. Sigue la flecha. Cuando ponga **Vira**, lleva la caña a fondo hacia la vela y céntrala al llegar a la otra amura. Con **Deja paso**, cae un poco y pasa por la popa del rival.
+3. Deja las boyas amarillas **A** y **B** a babor, por ese orden. Cruza el tramo verde junto a cada boya. La flecha te indica cuánto debes cambiar tu rumbo, hacia la izquierda o hacia la derecha. La caña se empuja hacia la banda contraria al giro.
+4. De A a B y de B a la meta se navega abierto, con una trasluchada en B. Abre la carta para localizar a los tres rivales. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
 
 Sales con escota manual. La mayor automática que usabas en el paseo se recupera al salir de la regata. Durante la cuenta atrás soplan 14 nudos del 015°. Después los cuatro J/80 reciben las mismas rachas y cambios de dirección. El recorrido y las reglas son de juego. La clasificación durante la manga es provisional. La bocina de salida y llegada necesita el sonido activado.
 

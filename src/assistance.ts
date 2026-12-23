@@ -1,5 +1,6 @@
 import {catStop} from './trapeze.ts'
 import {j80BoomLimit} from './j80-shrouds.ts'
+import {beatAngle,drawing} from './polar.ts'
 import {apparent,knot,rad,signed,type Input,type State} from './sim.ts'
 
 /** Pure recommendation. Only the caller in Paseo applies the suggested angle. */
@@ -19,7 +20,7 @@ export function coach(s:State,c:Input):{sheet:number,advice:string,vmg:number}{
   let advice='Mayor ajustada. Mantén el rumbo'
   if(s.aback)advice=s.boat==='ilca'?'Botavara empujada. Deja caer la proa':'Foque acuartelado. Deja caer la proa'
   else if(s.speed<-.06)advice='Vas atrás. El timón actúa al revés'
-  else if(twa<=34)advice='Busca 45° respecto al viento real'
+  else if(drawing(s.boat,twa)<.5)advice='Busca '+beatAngle(s.boat,c.wind)+'° respecto al viento real'
   else if(c.sheet>sheet+2)advice='Caza la mayor hasta '+sheet+'°'
   else if(c.sheet<sheet-2)advice='Amolla la mayor hasta '+sheet+'°'
   else if(twa>165)advice='Viento de popa. Vigila la botavara'

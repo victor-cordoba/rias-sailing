@@ -326,3 +326,11 @@ En `codex/maniobras-y-tripulacion`, tras las gamelas (`56869c5`) y las ortofotos
 Pasaron 389 pruebas de 85 archivos en V8 con adaptadores, incluidas las [cuatro específicas](tests/ilca-pose.test.mjs). TypeScript 5.9.3 sin diagnósticos. El ensayo de paso con 100 salidas incluyó Rodas a Baiona y vuelta. Por el fallo del ejecutor Cloud quedan pendientes `npm ci`, `npm run check` con Node 24 y la revisión de este lote en navegador, Safari físico y WebGPU. Las capturas de producción corresponden a la 0.13.0.
 
 El propietario pidió una pausa. Se desactivó la tarea horaria y se dejó [el relevo](NEXT_TASKS.md). Sin nueva publicación del lote. La referencia pública es `main` en `0a5a9a6`, versión 0.13.0, huella `daf9e8e82cc4`.
+
+### 22 de diciembre de 2026 · 0.14.0 · Viradas, ceñida y regata
+
+En la 0.13.0 ningún barco completaba la virada desde 45° con 12 nudos. La fuerza vélica desaparecía demasiado lejos del viento y la arrancada se perdía antes de cruzar la proa. Ahora la velocidad estable sale de [polar.ts](src/polar.ts), la arrancada se frena menos a baja velocidad y el casco parado sigue cayendo hasta que las velas portan. El J/80 y el Oceanis abaten. [Medidas y capturas](docs/revisiones/0.14.0/).
+
+La boya A de la regata pasa a barlovento de la línea, con dos largos abiertos después. Con trimado correcto el piloto de prueba gana en 6:08. Con la mayor nueve grados pasada de cazada acaba cuarto. El piloto de los paseos evita al ferri, porque al cambiar la velocidad del barco coincidían frente al Náutico.
+
+Pasaron 403 pruebas, TypeScript, la compilación y el ensayo de las ocho travesías con los cuatro barcos. Sin gasto de Actions. No se ha probado en Safari físico ni en WebGPU.
