@@ -23,12 +23,20 @@ export function trochoid(theta:number,k:number,amplitude:number){
 
 // Fade oscillations before there are fewer than two vertices per cycle.
 // A footprint below one metre retains every local wave at full strength.
-function band(size:number,k:number){
+export function band(size:number,k:number){
   const phase=size*k
   return phase<=1.6?1:phase>=Math.PI?0:(Math.PI-phase)/(Math.PI-1.6)
 }
 
-export function windSea(from:number){
+// Residual crossing waves: wave numbers east and south, pulse and height of
+// a sine. The sea shader reads the same table as the hull.
+export const crossSea=[
+  {kx:.165,kz:-.071,omega:1.327,amplitude:.052,filter:.18},
+  {kx:.43,kz:.28,omega:-2.24,amplitude:.124,filter:.513},
+  {kx:.24,kz:-.94,omega:3.1,amplitude:.057,filter:.97}
+] as const
+
+export function activeTrains(from:number){
   const sector=((from%360)+360)%360/30
   const first=Math.floor(sector)-1
   const active:Array<(typeof trains)[number] & {gain:number}> = []
@@ -37,17 +45,24 @@ export function windSea(from:number){
     const gain=Math.cos((i-sector)*Math.PI/4)**2/Math.sqrt(1.5)
     active.push({...trains[(i+12)%12],gain})
   }
+  return active
+}
+export const trainHeight=(chop:number,gain:number)=>.135*Math.min(2.1,Math.max(0,chop))*gain
+
+export function windSea(from:number){
+  const active=activeTrains(from),[long,middle,short]=crossSea
+  const ripple=(w:typeof crossSea[number],x:number,z:number,t:number,size:number)=>
+    w.amplitude*band(size,w.filter)*Math.sin(x*w.kx+z*w.kz-t*w.omega)
   return (x:number,z:number,t:number,chop=1,size=0)=>{
     // Residual crossing waves survive a calm after the wind sea decays.
     if(size>=18)return 0
-    let y=.052*band(size,.18)*Math.sin(x*.165-z*.071-t*1.327)
+    let y=ripple(long,x,z,t,size)
     if(size>=6.2)return y
-    y+=.124*band(size,.513)*Math.sin(x*.43+z*.28+t*2.24)
-      +.057*band(size,.97)*Math.sin(x*.24-z*.94-t*3.1)
+    y+=ripple(middle,x,z,t,size)+ripple(short,x,z,t,size)
     if(chop<=0)return y
     for(let i=0;i<4;i++){
       const w=active[i]
-      const a=.135*Math.min(2.1,chop)*w.gain*band(size,w.k)
+      const a=trainHeight(chop,w.gain)*band(size,w.k)
       if(a>0)y+=trochoid(w.kx*x+w.kz*z-w.omega*t+w.phase,w.k,a)
     }
     return y

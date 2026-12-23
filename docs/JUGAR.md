@@ -2,6 +2,10 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Si va a tirones
+
+El juego baja solo la resolución cuando el móvil va justo y la recupera cuando sobra. En **Ajustes → Imagen** se lee cómo está. Para medirlo, abre `/?medir`, deja el móvil quieto algo más de dos minutos y pulsa **Compartir**. Con la batería en ahorro, el iPhone no pasa de 30 imágenes por segundo.
+
 ### Leer los catavientos · En pruebas en la rama de barcos
 
 Acércate con **Imagen** y mira las cintas cerca del borde delantero de la vela. Las rojas están a babor y las verdes a estribor. En ceñida, busca que ambas apunten a popa. Si se levanta la de barlovento, prueba a cazar un poco. Si se levanta la de sotavento, amolla. Al virar cambia el color que queda a barlovento.
@@ -34,7 +38,7 @@ En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso
 
 ### ¿Quién lleva el barco?
 
-Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Capitán Nemo**, **Grumete Patoso** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
+Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Infiesta**, **Grumete Patoso**, **Capitán Nemo** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 
@@ -65,7 +69,7 @@ En navegación libre, mantén arrancada en aguas despejadas y mira a ambas banda
 
 - [Salir con los arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o [con Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar). Los enlaces preparan un encuentro en la boca de la ría. Deja que el velero avance sin girar. El primer salto llega hacia el segundo 3 y Gaspar cruza hacia el 9. Para repetir, toca el capitán y reinicia.
 - **Imagen → Mirar desde la amura de estribor** te lleva al costado. Arrastra para buscar la otra banda. **Volver a la bañera** te devuelve al gobierno.
-- **Imagen → Calidad gráfica → Cine** añade el reflejo en movimiento de la escena 3D sobre el mar. Si el movimiento pierde fluidez vuelve a **Equilibrada**. [Comparar desde el J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
+- **Imagen → Calidad gráfica → Cine** añade el reflejo en movimiento de la escena 3D sobre el mar. Si el movimiento pierde fluidez vuelve a **Equilibrada**, o a **Ahorro** en un móvil justo. [Comparar desde el J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
 
 ### Salir a navegar
 
@@ -206,7 +210,7 @@ Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar co
 <details>
 <summary>Fariña Express · Planeadora o moto de agua</summary>
 
-Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con las flechas o con su icono, arrastra para girarla, elige patrón entre **Sito Miñanco**, **Nemo**, **O Capitán do Carallo** y **Gaspar**, activa el sonido si quieres (Gaspar trae su canción) y pulsa **Arrancar**. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
+Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con su icono o con las flechas del teclado, arrastra para girarla, elige patrón entre **Sito Miñanco**, **Nemo**, **O Capitán do Carallo** y **Gaspar**, activa el sonido si quieres (Gaspar trae su canción) y pulsa **Arrancar**. Durante la historia, un toque completa la frase o pasa a la siguiente. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
 
 El atajo sigue disponible. En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
 

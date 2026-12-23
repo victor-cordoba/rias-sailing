@@ -262,7 +262,7 @@ try{
   await ui('express-start').tap()
   await ui('briefing').waitFor({state:'visible'})
   await snap('guardia')
-  await page.waitForFunction(()=>document.querySelector('#briefing b').textContent.includes('Lina'),null,{timeout:60000})
+  await page.waitForFunction(()=>document.querySelector('#briefing .speech b').textContent.includes('Nico'),null,{timeout:60000})
   await page.locator('#express-sound[data-signal="true"]').waitFor({state:'visible'})
   await snap('carguero')
   if(await ui('skip-scene').isVisible())await ui('skip-scene').tap()
@@ -402,7 +402,7 @@ try{
   assert.equal(await ui('wind-from').isDisabled(),false)
   console.log('Regata · menú táctil, salida, pausa, carta, reinicio y regreso a libre OK')
   await ui('pause').tap()
-  for(const id of ['nemo','gabi','patoso','capitan','gaspar']){
+  for(const id of ['nemo','gabi','infiesta','patoso','capitan','gaspar']){
     await gear()
     await ui('departure').tap()
     await ui('crew').selectOption(id)

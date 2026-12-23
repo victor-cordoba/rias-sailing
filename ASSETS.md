@@ -296,7 +296,7 @@ Geometría, guantes y posturas originales. [Referencias fotográficas y vistas p
 
 ## Tripulación modelada
 
-`public/tripulacion/` contiene a Nemo, Gabi, Grumete Patoso, O Capitán do Carallo y Sito Miñanco, y las versiones ligeras para rivales y tráfico. La figura de Infiesta espera en `art/tripulacion/infiesta/`, fuera de la web. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
+`public/tripulacion/` contiene a Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Sito Miñanco, y las versiones ligeras para rivales y tráfico. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
 
 Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de Nemo, la de O Capitán do Carallo y las de los rivales son originales. Sito Miñanco, patrón de Fariña Express, evoca por el bigote, el peinado y la ropa al protagonista de una serie de televisión. Su cara es inventada con los mandos de MakeHuman: no parte de fotografías ni de medidas de ningún actor o persona real. Infiesta, Gabi y Grumete Patoso recuerdan a amigos del titular, que el 23-12-2026 confirmó que los tres están de acuerdo en salir reconocibles y con ese nombre. No hay ninguna fotografía en Git ni en la web; el color de las tres cabezas lo creó el generador a partir de los recortes. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. O Capitán do Carallo (barba blanca y gorra de capitán) es el primer Infiesta del commit `b6b8185`, recuperado sin cambios; sus guiones y parámetros están en ese commit. Gaspar usa en la tripulación el mismo modelo de `public/gaspar/`, articulado en `src/gaspar-crew.ts`.
 
@@ -334,3 +334,11 @@ Límites: a bordo, manos cerradas y sin gestos; sin parpadeo; la figura sencilla
 | `martino-granito` (.webp) | Textura [rock_face_03](https://polyhaven.com/a/rock_face_03) de Poly Haven. Autores: Dario Barresi, Rico Cilliers. Tono ajustado al granito de la playa. Mismo proceso. | [CC0](https://polyhaven.com/license). |
 
 El relieve parte del MDT05 ya acreditado, sin sus escalones de un metro, con detalle añadido por procedimiento. El fondo es una estimación visual para el color del agua, nunca una sonda. La casa, las ruinas, el embarcadero y el arbolado se sitúan a partir de las fotos y son aproximaciones.
+
+## Fondo de la ría
+
+| Archivo | Origen y proceso | Licencia |
+| --- | --- | --- |
+| `fondo.webp` | [EMODnet Bathymetry](https://emodnet.ec.europa.eu/en/bathymetry), [DTM 2024](https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1), cobertura `emodnet__mean`, 1/16 de minuto de arco (unos 115 m), leída el 23 de diciembre de 2026. Se une al relieve del juego y a las orillas claras de la ortofoto con [costa.mjs](scripts/mar/costa.mjs) y [fondo.py](scripts/mar/fondo.py). | CC BY 4.0 · EMODnet Bathymetry Consortium. Datos modificados. |
+
+El rizado, las algas y la espuma son originales del proyecto y se generan en el dispositivo.

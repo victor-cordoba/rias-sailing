@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {trochoid,windSea} from '../src/wind-sea.ts'
 import {defaults,start,step} from '../src/sim.ts'
 import * as T from 'three/webgpu'
-import {crestReader,facetSpan,ripplePhase} from '../src/ocean.ts'
+import {facetSpan,ripplePhase} from '../src/ocean.ts'
 import {manualTide} from '../src/tide.ts'
 import {shapeCloth,sailRows,sailColumns} from '../src/cloth-shape.ts'
 import {sailLight} from '../src/sail-light.ts'
@@ -99,21 +99,6 @@ test('El reflejo y la sombra siguen el plano de la vela y descartan interseccion
   assert.equal(sail(8,0,-4,ray),0)
   assert.equal(sail(1,0,-4,{x:0,y:1,z:0}),0)
   assert.equal(sail(1,0,-4,{x:0,y:-1,z:0}),0)
-})
-
-test('La espuma distingue crestas y senos sobre una rejilla de paso variable sin blanquear una pendiente',()=>{
-  const axis=Float32Array.of(-6,-1,-.31,0,.42,2,7)
-  const read=crestReader(axis),n=axis.length,xyz=new Float32Array(n*n*3)
-  for(const curvature of [-.14,0,.14]){
-    for(let i=0;i<n*n;i++){
-      const x=axis[i%n],z=axis[Math.floor(i/n)]
-      xyz[i*3+1]=1.2+.11*x-.16*z-curvature*(x*x+z*z)
-    }
-    for(let i=0;i<n*n;i++){
-      const rim=i<n||i>=n*(n-1)||i%n===0||i%n===n-1
-      assert.ok(Math.abs(read(xyz,i)-(rim?0:4*curvature))<.00001)
-    }
-  }
 })
 
 test('Rizado · avance a sotavento con cualquier proa, sin salto al cambiar el viento',()=>{

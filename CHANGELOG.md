@@ -1,14 +1,26 @@
 # Historial de cambios
 
-## En desarrollo
+## 0.19.0 · Infiesta a bordo y la historia de Fariña
 
 - **Nucas enteras**. Gabi recupera la visera de la gorra, que lleva hacia atrás, y el pelo de Grumete Patoso acaba suave en el cuello en vez de cortarse. Repasado también Infiesta.
 - **Gaspar se sienta de verdad**. La cola dobla sobre el banco y descansa en el suelo en los cuatro barcos. En el Oceanis usa el asiento del timonel. Al cambiar de banda la barre por la cubierta sin atravesar la bañera.
 - **Pantalones rematados**. Bajos rectos y sin mellas, entrepierna continua y pliegues irregulares en la espinilla.
+- **Selector de Fariña Express, a juego con el de tripulantes**. Los cuatro patrones y los dos barcos están a la vista, con un solo botón para arrancar. La cámara centra el barco en el hueco libre, también en horizontal y en tableta.
+- **La historia de Fariña Express, con bocadillos**. Cada uno habla desde su sitio y la cámara va con él. Nico y Wílmer reciben desde la cubierta y cada patrón les contesta a su manera. Un toque completa la frase o pasa a la siguiente. Los peones de cubierta y de la playa ya miran al barco.
 - **Mástiles y botavaras del Oceanis y del Cat 16** con el mismo perfil ovalado y ranura que el J/80. El ILCA conserva sus tubos redondos, como el real.
 - **Nemo y O Capitán do Carallo mejor vestidos**. Chubasquero y chaquetón cuelgan sueltos y los pantalones caen rectos, de pie y sentados.
 - **J/80 más fiel**. El mástil y la botavara son perfiles de aluminio con la ranura de la vela y su pinzote, y la cubierta tiene paneles antideslizantes grises separados por gelcoat liso.
-- **Polar suelto para Infiesta**. Cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
+- **Infiesta se une a la tripulación**, con saludo propio en el pantalán. La tripulación aparece en este orden: O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Capitán Nemo y Gaspar. Su polar cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
+- **Más fluido en el móvil**. Las alturas del mar se calculan unas cuatro veces más rápido, y la resolución baja sola si la imagen va lenta y vuelve a subir cuando sobra.
+- El enlace `?medir` recorre Vigo, Rodas y la regata en tres calidades y muestra una tabla con la fluidez, lista para compartir.
+
+## 0.18.0 · El mar
+
+- El color, las olas y la espuma del agua se resuelven en cada píxel. La luz sigue la misma ola que mueve el barco, también lejos de él, sin facetas ni cortes entre triángulos.
+- Fondo en toda la ría con la batimetría de EMODnet: arena clara y algas en Cíes, turquesa en las playas, azul mar adentro y agua más verde y turbia hacia San Simón.
+- Rizado nuevo con rachas, destellos del sol más anchos cuando hay viento y reflejo de velas y casco roto por las ondas.
+- Borreguillos rasgados que dejan encaje tras la cresta, estela que se abre en hebras y agua blanca en la costa según el mar que llega.
+- Ahorro tiene su propio mar, con las mismas olas y colores y menos cálculo, para los móviles más justos. El fondo solo se calcula donde se ve.
 
 ## 0.17.0 · Portada, tripulantes, Sito y las Cíes
 

@@ -1,4 +1,5 @@
 import {beachAt} from './beach-profile.ts'
+import {seaGrid,type SeaLines} from './sea-grid.ts'
 import {islandSea} from './swell.ts'
 import {martinoShelter} from './martino-field.ts'
 
@@ -31,7 +32,14 @@ export function manualTide(height:Height){
     const wash=0.18*Math.tanh(incoming/0.18)
     return level+y+(wash-y)*gain
   }
-  return {get level(){return level},set,surface,setWind:waves.setWind,exposure:waves.exposure}
+  // Heights of a whole grid. Only the beaches need the point by point wash.
+  function grid(lines:SeaLines){
+    const fill=seaGrid(lines)
+    return (out:Float32Array,time:number,chop:number,cx:number,cz:number)=>
+      fill(out,waves.direction,chop,time,cx,cz,level,waves.exposure,shelter,
+        (x,z,size)=>beachAt(x,z)?surface(x,z,time,chop,size):undefined)
+  }
+  return {get level(){return level},set,surface,grid,setWind:waves.setWind,exposure:waves.exposure}
 }
 
 // Distance from a reference shoreline towards land, in local metres.

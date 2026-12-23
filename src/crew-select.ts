@@ -10,8 +10,9 @@ import './crew-select.css'
 export const roster:readonly {id:SkipperId,name:string,line:string}[]=[
   {id:'capitan',name:'O Capitán do Carallo',line:'Barba blanca y mil temporales a la espalda.'},
   {id:'gabi',name:'Gabi',line:'Si no acatas sus órdenes, terminarás en el fondo de la ría con Gaspar.'},
-  {id:'nemo',name:'Capitán Nemo',line:'El auténtico Capitán Pescanova de toda la vida, pero con nombre de pez.'},
+  {id:'infiesta',name:'Infiesta',line:'Pirata mediterráneo y cazador profesional de pulpos.'},
   {id:'patoso',name:'Grumete Patoso',line:'Nunca sabes si está dormido en su camarote o preparado para trasluchar.'},
+  {id:'nemo',name:'Capitán Nemo',line:'El auténtico Capitán Pescanova de toda la vida, pero con nombre de pez.'},
   {id:'gaspar',name:'Gaspar',line:'Antiguo espía de la KGB, ya jubilado. Ahora se dedica a beber albariño y escuchar a Snoop Dogg.'}
 ]
 const greetings:Record<SkipperId,number>={...greetTime,gaspar:3.6}

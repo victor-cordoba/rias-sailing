@@ -61,6 +61,8 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
 }
 import {boardAgain,pack,unpack,voyageKey} from './saved'
 import {press} from './press'
+import {pace as keepPace,shares} from './pace'
+import {bench,type Leg} from './bench'
 import {makeScene} from './scene'
 import {hoist,painted} from './hoist'
 import {start,defaults,step} from './sim'
@@ -234,11 +236,20 @@ async function launch(){
     document.body.classList.toggle('dusk',light==='sunset')
     change(light)
   }
-  get('quality').onchange=()=>quality(+get('quality').value)
-  if(search.get('calidad')==='cine'){
-    get('quality').value='3'
-    quality(3)
+  // Below the last share, Equilibrada and above also borrow the lighter sea.
+  const rhythm=keepPace(shares.length)
+  function applyQuality(level:number){
+    const cap=+get('quality').value
+    if(level<shares.length)quality(cap,shares[level])
+    else quality(1,Math.min(1,shares[level-1]*cap))
+    get('resolution').textContent=level?'Resolución al '+Math.round(100*shares[Math.min(level,shares.length-1)])+' % para ir fluido':'Resolución completa'
   }
+  get('quality').onchange=()=>{rhythm.reset(0);applyQuality(0)}
+  if(search.get('calidad')==='cine')get('quality').value='3'
+  applyQuality(0)
+  // Automated captures compare pixels on a software renderer. Only there
+  // the size stays fixed, unless the test itself asks for the adjustment.
+  const adapts=!search.has('medir')&&(!navigator.webdriver||search.get('resolucion')==='auto')
   get('tide').onchange=()=>{
     tide.set(+get('tide').value)
     liftClear(0)
@@ -1018,11 +1029,32 @@ async function launch(){
   canvas.addEventListener('webglcontextrestored',invalidate)
   // Un fallo en un fotograma no puede impedir que llegue el siguiente.
   let stumble=''
+  let measure:ReturnType<typeof bench>|undefined
+  if(search.has('medir')){
+    const legs:Leg[]=[]
+    for(const [value,label] of [['1','Ahorro'],['1.5','Equilibrada'],['3','Cine']])
+      for(const [site,index] of [['Vigo',0],['Rodas',3],['Regata',-1]] as const)legs.push({site,quality:label,open(){
+        get('quality').value=value
+        applyQuality(0)
+        if(index<0)reset('regatta')
+        else{place.selectedIndex=index;reset('ria')}
+      }})
+    measure=bench(legs,()=>backend+' · '+innerWidth+'×'+innerHeight+' ×'+devicePixelRatio+' · '+navigator.userAgent,
+      ()=>stats().split(' · ')[0],()=>{get('quality').value='1.5';applyQuality(0)},
+      1000*Math.min(300,Math.max(1,+search.get('medir')!||11)))
+  }
   function frame(now:number){
     requestAnimationFrame(frame)
+    const began=performance.now(),drawn=frames
     try{advance(now)}catch(e){
       if(stumble!==(stumble=String(e)))console.error(e)
     }
+    if(measure){
+      if(!measure(now,performance.now()-began))measure=undefined
+    }else if(adapts&&!arcade&&!paused&&frames!==drawn){
+      const level=rhythm.tick(now)
+      if(level!==undefined)applyQuality(level)
+    }else if(paused||arcade)rhythm.reset()
   }
   function advance(now:number){
     if(now-sampleStart>=1000){

@@ -1,6 +1,8 @@
 import {windSea} from './wind-sea.ts'
 
 type Land=(x:number,z:number)=>number
+// Extent of the shelter grid, also sampled by the sea shader.
+export const shelterGrid={west:-17408,north:-5120,step:64,cols:145,rows:225}
 const west=-17408,north=-5120,step=64,cols=145,rows=225
 const tau=2*Math.PI
 const smooth=(v:number)=>v<=0?0:v>=1?1:v*v*(3-2*v)
@@ -8,9 +10,14 @@ const smooth=(v:number)=>v<=0?0:v>=1?1:v*v*(3-2*v)
 // Deep water dispersion, in world coordinates. Both hull and breakers
 // query these phases. Only the coarse ocean grid filters short waves.
 const w=tau/7.6,w2=tau/5.3,k=w*w/9.81,k2=w2*w2/9.81
+export const swells=[
+  {kx:k,kz:0,omega:w,amplitude:.38},
+  {kx:k2*.96,kz:k2*.28,omega:w2,amplitude:.115}
+] as const
+export const swellFade=(train:number,size:number)=>train?smooth((21-size)/11):smooth((44-size)/24)
 export function atlantic(x:number,z:number,t:number,size=0){
-  return .38*smooth((44-size)/24)*Math.sin(k*x-w*t)+
-    .115*smooth((21-size)/11)*Math.sin(k2*(.96*x+.28*z)-w2*t)
+  return swells[0].amplitude*swellFade(0,size)*Math.sin(k*x-w*t)+
+    swells[1].amplitude*swellFade(1,size)*Math.sin(k2*(.96*x+.28*z)-w2*t)
 }
 
 // Simulated Atlantic swell travelling east. March energy downwind on a
@@ -51,5 +58,5 @@ export function islandSea(height:Land){
     if(e===0)return local
     return local+e*atlantic(x,z,t,size)
   }
-  return {surface,exposure,setWind}
+  return {surface,exposure,setWind,get direction(){return direction}}
 }
