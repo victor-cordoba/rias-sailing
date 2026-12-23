@@ -9,6 +9,7 @@ import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
 import {swash as beachClock} from './martino-land.ts'
 import {martinoScene} from './martino-scene.ts'
+import {coastRocks} from './coast-rocks.ts'
 
 // Rodas: the coastline is queried on the same 8 m grid
 // as the hull. The extent of the sandy reach was estimated from PNOA 1-4.
@@ -99,7 +100,7 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
 
   // Re-evaluate cross-shore distances on level changes only. The beach
   // mesh stays fixed as the water advances over the lower part of the sand.
-  let lastLevel=0,martino:ReturnType<typeof martinoScene>|undefined
+  let lastLevel=0,martino:ReturnType<typeof martinoScene>|undefined,cliffs:ReturnType<typeof coastRocks>|undefined
   const live=edges.slice(),martinoEdges=south.edges.slice(),cala=cove.line.map(p=>p.z)
   function setShore(level:number){
     for(let i=0;i<edges.length;i++){
@@ -117,7 +118,9 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     const distance=Math.hypot(x+14300,z-2400)
     island.visible=distance<4700
     beachClock.value=time
+    cliffs?.(x,z)
     if(!island.visible)return
+    cliffs??=coastRocks(scene,height)
     martino??=martinoScene(island,height)
     martino(x,z,cx,cz,time,level,surface)
     porta.visible=Math.hypot(x-lightPorta.x,z-lightPorta.z)<2400

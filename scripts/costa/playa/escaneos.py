@@ -20,7 +20,7 @@ SIZE=2048
 PIECES=[('namaqualand_cliff_02',(0,0,1024),900),('namaqualand_cliff_01',(0,1024,1024),700),
         ('namaqualand_boulder_03',(1024,1024,512),300),('namaqualand_boulder_04',(1536,1024,512),300),
         ('namaqualand_boulder_05',(1024,1536,512),260),('namaqualand_boulder_06',(1024,0,1024),300)]
-SMALL=[('namaqualand_boulder_05',70),('namaqualand_boulder_06',70)]
+SMALL=[('namaqualand_cliff_02',120),('namaqualand_cliff_01',100),('namaqualand_boulder_05',70),('namaqualand_boulder_06',70)]
 
 # Los frentes de roca son láminas: se despliegan de una vez, vistos de cara.
 SHEETS={p[0] for p in PIECES[:2]}

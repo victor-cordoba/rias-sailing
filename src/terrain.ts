@@ -15,7 +15,7 @@ import {reliefShade} from './relief'
 import {beachWeights} from './sand-profile'
 import {ridgeScreen} from './ridge'
 import type {Photo} from './chart-view'
-import {positionView,abs,max,normalLocal,attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
+import {positionView,abs,max,float,normalLocal,attribute,materialColor,mix,positionLocal,positionWorld,smoothstep,texture,uniform,uv as texcoord,vec2,vec3} from 'three/tsl'
 import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
@@ -65,6 +65,18 @@ function slopeLight(base:Grid){
 const anchoredLight=(gain:ReturnType<typeof slopeLight>,contact:ReturnType<typeof groundContact>)=>gain.mul(contact)
 type LightGain=ReturnType<typeof slopeLight>|ReturnType<typeof anchoredLight>
 
+// Photographed heath and weathered granite over a whole island. Rock comes
+// out on the steep faces, along edges broken by two sizes of joints.
+function islandCover(wall:ReturnType<typeof float>){
+  const q=positionLocal,roca=landTile('roca')
+  const turned=vec2(q.x.mul(.8).add(q.z.mul(.6)),q.z.mul(.8).sub(q.x.mul(.6)))
+  const joints=texture(roca,turned.div(331)).b.sub(.5).mul(.7).add(texture(roca,q.xz.div(97)).b.sub(.5).mul(.6))
+  const crag=smoothstep(.05,.21,normalLocal.y.oneMinus().add(joints.mul(.42))).mul(.95).add(wall.mul(.3)).clamp(0,1)
+  const stone=graniteColour(false).colour
+  const grey=mix(stone,stone.dot(vec3(.33)).mul(vec3(1.06,1,.91)),.62).mul(1.62)
+  return mix(heathColour(),grey,crag)
+}
+
 // The replacement grid keeps the exact same atlas UVs as the parent.
 // Most of the harbour is open water, so only index triangles with land.
 function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:LightGain){
@@ -96,6 +108,11 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
   const cover=landCover(materialColor.rgb)
   surface.colorNode=cover.colour.mul(gain)
   surface.normalNode=cover.normal
+  // Monteagudo shares the heath and granite. Its pale beaches keep the photo.
+  if(p.x0===-15904){
+    const strand=smoothstep(.30,.46,materialColor.rgb.dot(vec3(.3,.6,.1))).mul(smoothstep(5,9,positionLocal.y).oneMinus())
+    surface.colorNode=mix(islandCover(float(0)),cover.colour,strand).mul(gain)
+  }
   // Smoothly bound the added rock texture to the Atlantic face, keeping
   // the original colour and mapping at the edges and in the lagoon.
   const land=(x:number,z:number)=>Math.max(0,p.sample(x,z))
@@ -180,8 +197,6 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         const dry=smoothstep(.25,1.85,positionLocal.y.sub(datum).add(joints.r.mul(.55)))
         const wet=weight.mul(dry.oneMinus())
         const wallCover=landCover(materialColor.rgb,weight)
-        const granite=wallCover.colour
-          .mul(wet.mul(.48).oneMinus())
         g.setAttribute('sandWeight',new T.BufferAttribute(beachWeights(p),1))
         const sand=attribute('sandWeight','float')
         const grain=texture(stoneMap(),texcoord(1).mul(3.2)).r.sub(.8)
@@ -189,10 +204,8 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         const ivory=mix(vec3(.87,.83,.77),vec3(.39,.405,.395),moisture).mul(grain.mul(.23).add(1))
         // The burnt slopes and orange crags of Illa do Faro close the view
         // from San Martiño. Same photographed heath and granite as the beach.
-        const south=smoothstep(2760,2960,positionLocal.z)
-        const crag=smoothstep(.04,.24,normalLocal.y.oneMinus().add(texture(landTile('roca'),vec2(positionLocal.x.mul(.8).add(positionLocal.z.mul(.6)),positionLocal.z.mul(.8).sub(positionLocal.x.mul(.6))).div(331)).b.sub(.5).mul(.95)).add(texture(landTile('roca'),positionLocal.xz.div(97)).b.sub(.5).mul(.6))).mul(.85).add(weight.mul(.3)).clamp(0,1)
-        const island=mix(heathColour(),graniteColour(false).colour.mul(vec3(.80,.68,.55)),crag).mul(wet.mul(.48).oneMinus())
-        surface.colorNode=mix(mix(granite,island,south),ivory,sand).mul(gain)
+        const island=islandCover(weight).mul(wet.mul(.48).oneMinus())
+        surface.colorNode=mix(island,ivory,sand).mul(gain)
         surface.roughnessNode=mix(wet.mul(.58).oneMinus(),moisture.mul(-.49).add(.91),sand)
         surface.normalNode=wallCover.normal
         surface.aoNode=mix(1,joints.r.mul(.41).add(.67),weight)

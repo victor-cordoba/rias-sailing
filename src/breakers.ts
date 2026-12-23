@@ -4,6 +4,7 @@ import {foamSheet,foamTexture} from './spindrift.ts'
 import {grade,outcropGrade} from './rodas-cover.ts'
 import {atlantic} from './swell.ts'
 import {noise} from './noise.ts'
+import {rubble,scannedRocks} from './martino-stone.ts'
 
 type Land=(x:number,z:number)=>number
 type Site={x:number,z:number,west:boolean,phase:number}
@@ -132,7 +133,7 @@ type Surface=(x:number,z:number)=>number|undefined
 function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Rock[]},name:string,lake:boolean,exposure:Land){
   const group=new T.Group()
   group.name=name+' · acantilado atlántico'
-  const mesh=new T.InstancedMesh(outcrop(),
+  const mesh=new T.InstancedMesh<T.BufferGeometry,T.Material>(outcrop(),
     new T.MeshStandardMaterial({roughness:.94,map:fractureMap(),vertexColors:true}),rocks.length)
   const up=new T.Vector3(0,1,0),normal=new T.Vector3()
   const obj=new T.Object3D(),stone=new T.Color(),face=new T.Color(0xc9c2b6)
@@ -153,6 +154,11 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
   })
   mesh.computeBoundingSphere()
   group.add(mesh)
+  // Scanned boulders take the place of the slabs, within the same envelope.
+  void scannedRocks().then(({pieces,stone})=>{
+    mesh.geometry=pieces[rubble].clone().scale(.46,.62,.46)
+    mesh.material=stone
+  }).catch(()=>undefined)
   const g=new T.BufferGeometry(),w=17
   const pos=new T.Float32BufferAttribute(new Float32Array(coast.length*w*3),3)
   const colors=new T.Float32BufferAttribute(new Float32Array(coast.length*w*4),4)
