@@ -5,6 +5,7 @@
 - **Nucas enteras**. Gabi recupera la visera de la gorra, que lleva hacia atrás, y el pelo de Grumete Patoso acaba suave en el cuello en vez de cortarse. Repasado también Infiesta.
 - **Gaspar se sienta de verdad**. La cola dobla sobre el banco y descansa en el suelo en los cuatro barcos. En el Oceanis usa el asiento del timonel. Al cambiar de banda la barre por la cubierta sin atravesar la bañera.
 - **Pantalones rematados**. Bajos rectos y sin mellas, entrepierna continua y pliegues irregulares en la espinilla.
+- **Metal que parece metal**. Barandillas, mástiles, botavaras y herrajes de los cuatro barcos dejan el tono azulado y toman el gris del acero y del aluminio. Los winches del techo del Oceanis llevan cabo claro.
 - **Selector de Fariña Express, a juego con el de tripulantes**. Los cuatro patrones y los dos barcos están a la vista, con un solo botón para arrancar. La cámara centra el barco en el hueco libre, también en horizontal y en tableta.
 - **La historia de Fariña Express, con bocadillos**. Cada uno habla desde su sitio y la cámara va con él. Nico y Wílmer reciben desde la cubierta y cada patrón les contesta a su manera. Un toque completa la frase o pasa a la siguiente. Los peones de cubierta y de la playa ya miran al barco.
 - **Mástiles y botavaras del Oceanis y del Cat 16** con el mismo perfil ovalado y ranura que el J/80. El ILCA conserva sus tubos redondos, como el real.
