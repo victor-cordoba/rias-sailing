@@ -2,6 +2,12 @@
 
 ## En desarrollo
 
+## 0.15.0 · Fariña Express de noche
+
+- **Personas de verdad a bordo**. Nemo, Gabi e Infiesta son figuras modeladas, con manos, pliegues y ropa. También hay gente modelada en los rivales y en el tráfico. Las caras son originales.
+
+- **Luz, mar y barco**. El cielo ilumina la escena, hay sombras reales y el mar se calcula por píxel. El casco tiene desgaste y las velas, relieve.
+
 - **Fariña Express, de noche y de verdad**. El mar refleja la luna, las farolas, el carguero y las casas. Hay sombras, estela con espuma, roca con relieve y patrones modelados. El agua se calcula en la gráfica y la resolución se adapta al teléfono.
 
 - **Elige tu máquina**. Selector con la planeadora y la moto girando en el agua, sus iconos y sus prestaciones. Arrastra para verlas por todos lados.
