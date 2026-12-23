@@ -10,6 +10,7 @@ import {boatLocker} from './player-boat.ts'
 import {start} from './sim.ts'
 import type {SkipperId} from './skipper.ts'
 import {crewSign} from './crew-sign.ts'
+import {lookNumber,looks} from './crew-looks.ts'
 
 // The pontoon at sundown, with the Cíes behind: the same picture as the
 // badge. It borrows the renderer while the sailing scene waits in memory.
@@ -254,7 +255,14 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[],na
   }
 
   // Each name stands at its own berth and only the one on show is lit.
-  const signs=names.map((name,i)=>{
+  const look=looks[lookNumber()]
+  const shown=look?names.map((name,i)=>{
+    const sign=look.sign(i,name,berthX(i))
+    scene.add(sign.object)
+    return sign
+  }):[]
+  if(look)berth.visible=look.boat
+  const signs=look?[]:names.map((name,i)=>{
     const sign=crewSign(name)
     sign.mesh.position.set(berthX(i)+.05,0,-.95)
     sign.mesh.renderOrder=2
@@ -262,7 +270,7 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[],na
     return sign
   })
   const foot=(id:SkipperId)=>id==='gaspar'?1.06:stature[id]-.22
-  const crown=(i:number)=>Math.max(crew[i]==='gaspar'?2.03:stature[crew[i]],foot(crew[i])+signs[i].height+.02)
+  const crown=(i:number)=>look?look.top(i):Math.max(crew[i]==='gaspar'?2.03:stature[crew[i]],foot(crew[i])+signs[i].height+.02)
 
   const people=new Map<Role,Standing>(),asked=new Set<Role>()
   function person(id:Role){
@@ -316,6 +324,11 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[],na
       it.pose(mine&&v.since<greetTime[id]?v.since:-1,v.clock)
       if(mine)ready=true
     })
+    shown.forEach((sign,i)=>{
+      const lit=T.MathUtils.clamp(1.6-Math.abs(i-v.slide)*2.6,0,1)
+      sign.object.visible=lookNumber()===3?i===Math.round(v.slide):lit>0
+      sign.update(i===v.chosen?v.since+.3:9,lit)
+    })
     signs.forEach((sign,i)=>{
       const near=Math.abs(i-v.slide),lit=T.MathUtils.clamp(1.6-near*2.6,0,1)
       sign.mesh.visible=lit>0
@@ -326,10 +339,10 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[],na
       sign.mesh.position.y=foot(crew[i])+sign.height*(.5-.30*(1-rise))
     })
     const from=Math.floor(v.slide),to=Math.min(crew.length-1,from+1),part=v.slide-from
-    const x=T.MathUtils.lerp(berthX(from),berthX(to),part)
+    const x=T.MathUtils.lerp(berthX(from),berthX(to),part)-(look?.aside??0)
     const dive=T.MathUtils.lerp(crew[from]==='gaspar'?1:0,crew[to]==='gaspar'?1:0,part)
     // Frame a person of two metres, arm up, inside the free room.
-    const tall=T.MathUtils.lerp(crown(from),crown(to),part),wide=1.6+.12*dive,tan=Math.tan(camera.fov*Math.PI/360)
+    const tall=T.MathUtils.lerp(crown(from),crown(to),part),wide=(look?.wide??1.6)+.12*dive,tan=Math.tan(camera.fov*Math.PI/360)
     const d=Math.max(tall*h/room.height,wide*h/room.width)/(2*tan)*(1+.05*Math.sin(Math.PI*Math.min(1,Math.abs(v.slide-v.chosen))))
     const cx=room.x+room.width/2-w/2,cy=room.y+room.height/2-h/2
     camera.aspect=w/h
@@ -349,6 +362,7 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[],na
     for(const p of people.values())p.dispose()
     guest?.dispose()
     for(const s of signs)s.dispose()
+    for(const s of shown)s.dispose()
     berth.traverse(o=>{
       if(!(o instanceof T.Mesh))return
       o.geometry.dispose()

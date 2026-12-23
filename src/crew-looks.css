@@ -1,0 +1,34 @@
+/* The controls that go with each of the five trial looks. */
+#crew-select[data-look="1"]{--go-font:400 32px/1 Anton,sans-serif}
+#crew-select[data-look="1"] #crew-title p{font:400 21px/1.25 Anton,sans-serif;text-transform:uppercase;letter-spacing:.015em}
+#crew-select[data-look="1"] #crew-cards img{border-radius:3px}
+#crew-select[data-look="1"] #crew-cards button[aria-pressed=true]{transform:translateY(-6px) scale(1.14) rotate(-4deg)}
+#crew-select[data-look="1"] #crew-go{width:calc(100% + var(--port) + var(--star));max-width:none;border-radius:0;box-shadow:none;margin-bottom:calc(-1*var(--low));padding-bottom:12px;min-height:84px}
+
+#crew-select[data-look="2"]{--go-font:900 21px/1 Unbounded,sans-serif}
+#crew-select[data-look="2"] #crew-title p{font-size:17px;font-weight:500}
+#crew-select[data-look="2"] #crew-go{border-radius:32px;box-shadow:none;text-transform:none;letter-spacing:-.02em}
+#crew-select[data-look="2"] #crew-cards img{border-radius:18px}
+#crew-select[data-look="2"] .step svg{stroke-width:3}
+
+#crew-select[data-look="3"]{--go-font:400 27px/1 "Gasoek One",sans-serif}
+#crew-select[data-look="3"] #crew-panel{background:var(--paper);color:var(--navy);padding-top:0}
+#crew-select[data-look="3"] #crew-title{padding-top:14px}
+#crew-select[data-look="3"] #crew-cards img{border-radius:0;box-shadow:none;filter:none;opacity:.62}
+#crew-select[data-look="3"] #crew-cards button[aria-pressed=true]{transform:scale(1.12)}
+#crew-select[data-look="3"] #crew-cards button[aria-pressed=true] img{opacity:1;box-shadow:0 0 0 4px var(--sunset)}
+#crew-select[data-look="3"] #crew-go{border-radius:0;color:var(--paper);background:var(--navy);box-shadow:none}
+#crew-select[data-look="3"] .step{color:var(--paper);filter:none}
+
+#crew-select[data-look="4"]{--go-font:italic 900 31px/1 Kanit,sans-serif}
+#crew-select[data-look="4"] #crew-title p{font:italic 900 18px/1.25 Kanit,sans-serif}
+#crew-select[data-look="4"] #crew-cards button{transform:skewX(-9deg)}
+#crew-select[data-look="4"] #crew-cards img{border-radius:4px}
+#crew-select[data-look="4"] #crew-cards button[aria-pressed=true]{transform:skewX(-9deg) translateY(-6px) scale(1.14)}
+#crew-select[data-look="4"] #crew-go{width:calc(100% - 14px);border-radius:5px;transform:skewX(-9deg);color:var(--paper);background:var(--sunset);box-shadow:7px 7px 0 var(--amber)}
+
+#crew-select[data-look="5"]{--go-font:400 25px/1 "Bowlby One",sans-serif}
+#crew-select[data-look="5"] #crew-title p{font-size:18px}
+#crew-select[data-look="5"] #crew-cards img{aspect-ratio:1;border-radius:50%}
+#crew-select[data-look="5"] .step{top:54%}
+#crew-select[data-look="5"] #crew-go{border-radius:32px}
