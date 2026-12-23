@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {detail} from './coast-tiles.ts'
 import {loadOrtho,tileName} from './ortho-tile.ts'
 import {landCover,landImage,landTile} from './land-cover.ts'
 import {bayMap,graniteColour,heathColour,inRegion,martinoLand,shoreLevel} from './martino-land.ts'
@@ -362,7 +363,6 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
 // A single surface feeds drawing, collision and the chart. Per-tile texture
 // detail is optional. Navigation remains available while a new tile loads.
 export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
-const detail=new Set(['5-3','5-4','4-4','4-5','3-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
 export const atlasURL='./geodata/ria.webp'
 
 export function splashZone(rock:T.MeshStandardNodeMaterial){
@@ -384,6 +384,21 @@ export async function loadTerrain(scene:T.Scene) {
   const atlas=await loader.loadAsync(atlasURL)
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
+  // Full photographs, handed from tile to tile. three 0.180 breaks materials
+  // that share a shader when one of their textures is disposed: never do it.
+  type Sheet={map:T.Texture,size:number,free:boolean}
+  const sheets:Sheet[]=[]
+  function sheet(image:HTMLImageElement){
+    let s=sheets.find(s=>s.free&&s.size===image.width)
+    if(!s){
+      s={map:sheets[0].map.clone(),size:image.width,free:false}
+      sheets.push(s)
+    }
+    s.free=false
+    s.map.source=new T.Source(image)
+    s.map.needsUpdate=true
+    return s
+  }
   const photos:Photo[]=[{...bounds,image:atlas.image as HTMLImageElement}]
   const gain=slopeLight(base)
   let contact:ReturnType<typeof groundContact>|undefined
@@ -455,25 +470,30 @@ export async function loadTerrain(scene:T.Scene) {
     g.setAttribute('normal',new T.BufferAttribute(normals,3))
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
     const name=col/span+'-'+row/span
-    let tileMaterial=material,light:LightGain=gain
+    let light:LightGain=gain
     // Only the tiles of the capes pay for the closer ground.
-    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name)
-    if(cape){
-      tileMaterial=ground(atlas)
-      tileMaterial.colorNode=capeCover(landCover(materialColor.rgb).colour,datum).mul(gain)
-    }
-    if(name==='2-6'){
+    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name),fort=name==='2-6'
+    if(fort){
       const pale=new Float32Array(count)
       for(let k=0;k<count;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
       g.setAttribute('monterrealBeach',new T.BufferAttribute(pale,1))
-      tileMaterial=ground(atlas)
+    }
+    // The same finish before and after the photograph of the tile arrives.
+    function dress(map:T.Texture){
+      const m=ground(map,light)
+      if(!cape)return m
+      const bare=capeCover(landCover(materialColor.rgb).colour,datum)
+      m.colorNode=bare.mul(light)
+      if(!fort)return m
       const sand=attribute('monterrealBeach','float')
       const grain=texture(stoneMap(),positionLocal.xz.mul(.19)).r.sub(.8)
       const dry=smoothstep(.08,1.21,positionLocal.y.sub(datum).add(grain.mul(.32)))
       const ivory=mix(vec3(.38,.36,.29),vec3(.76,.69,.56),dry).mul(grain.mul(.27).add(1))
-      tileMaterial.colorNode=mix(capeCover(landCover(materialColor.rgb).colour,datum),ivory,sand).mul(gain)
-      tileMaterial.roughnessNode=sand.mul(dry.oneMinus()).mul(.56).oneMinus()
+      m.colorNode=mix(bare,ivory,sand).mul(light)
+      m.roughnessNode=sand.mul(dry.oneMinus()).mul(.56).oneMinus()
+      return m
     }
+    let tileMaterial=cape?dress(atlas):material
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
     // Preserve the narrow headlands on the horizon, even at 15 km.
     const isles=col<=span*2&&col>=span&&row>=span*3&&row<=span*5
@@ -481,14 +501,26 @@ export async function loadTerrain(scene:T.Scene) {
     // already rendered by the WebGL fallback could leave its old draw range
     // cached until the next material / lighting change.
     const groups=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardNodeMaterial>>()
-    let level=0,requested=false
+    let level=0,requested=false,photo:{image:HTMLImageElement,near?:Sheet,far:T.Texture}|undefined
+    // A tile left behind keeps a small copy and lends its sheet to the next
+    // one, so that a long passage does not pile up photographs in a phone.
+    function sharpen(distance:number){
+      if(!photo)return
+      if(distance<6800===!!photo.near)return
+      if(photo.near){photo.near.free=true;photo.near=undefined}
+      else photo.near=sheet(photo.image)
+      const map=photo.near?.map??photo.far
+      tileMaterial.map=map
+      for(const mesh of fine)mesh.material.map=map
+    }
     function update(distance:number){
+      sharpen(distance)
       const d=distance<4600?1:distance<9200||isles?2:4
       if(level!==d){
         if(d===1&&light===gain&&(name==='4-4'||name==='4-5')){
           contact??=groundContact(height)
           light=anchoredLight(gain,contact)
-          tileMaterial=ground(tileMaterial.map??atlas,light)
+          tileMaterial=dress(tileMaterial.map??atlas)
           for(const mesh of groups.values())mesh.material=tileMaterial
         }
         let next=groups.get(d)
@@ -522,14 +554,14 @@ export async function loadTerrain(scene:T.Scene) {
         level=d
         levels.set(name,d*step)
       }
-      if(requested||distance>4900||!detail.has(name))return
+      if(requested||distance>4900||!detail.includes(name))return
       requested=true
       void loadOrtho(loader,name).then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
         // The three LODs share this UV attribute.
         localUV(g,x0+col*step,z0+row*step)
-        tileMaterial=ground(map,light)
+        tileMaterial=dress(map)
         for(const mesh of groups.values())mesh.material=tileMaterial
         for(const mesh of fine){
           localUV(mesh.geometry,x0+col*step,z0+row*step)
@@ -537,6 +569,14 @@ export async function loadTerrain(scene:T.Scene) {
         }
         const image=map.image as HTMLImageElement
         image.dataset.tile=tileName(name)
+        const small=document.createElement('canvas')
+        small.width=small.height=384
+        small.getContext('2d')!.drawImage(image,0,0,384,384)
+        const far=new T.CanvasTexture(small)
+        far.colorSpace=T.SRGBColorSpace
+        const own={map,size:image.width,free:false}
+        sheets.push(own)
+        photo={image,near:own,far}
         photos.push({x:x0+col*step,z:z0+row*step,width:4096,depth:4096,image})
         loaded++
       },()=>console.warn('Se conserva el mosaico base en '+name))

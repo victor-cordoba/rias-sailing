@@ -38,6 +38,8 @@ python3 scripts/geo/verify.py output/vigo.b64 --geojson /tmp/ruta-qa.geojson
 
 Los parches `VIG2` parten del relieve de 2 m y de la ortofoto de 2023 (15 cm) del Instituto de Estudos do Territorio. [fuentes.py](scripts/costa/relieve/fuentes.py) los descarga por zonas en la rejilla del juego y [baiona.py](scripts/costa/relieve/baiona.py) deriva cada parche. `VIG2` guarda decímetros sobre −10 m, con una pendiente sumergida inventada que solo sirve para situar la orilla. No es batimetría.
 
+Los edificios de 36 teselas de costa salen de [casas.py](scripts/costa/relieve/casas.py): cada cuerpo de las alturas de objetos se ajusta a un rectángulo de 10 bytes con su altura y el color de su tejado. Se descartan copas de árbol y peñascos, así que puede faltar alguna casa aislada y sobrar alguna roca. Las ventanas y fachadas son inventadas. [teselas.py](scripts/costa/relieve/teselas.py) prepara la foto de cada tesela a 1536 píxeles y [coruxo.py](scripts/costa/relieve/coruxo.py) el mapa de vegetación de Coruxo. Estas fotos sustituyen a los antiguos `3-4.bin`, `4-4.bin` y `4-5.bin`, cuyos procesos se conservan abajo como referencia histórica.
+
 Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.
 
 ### Licencia y atribución
@@ -324,7 +326,7 @@ Se limita la envolvente de la malla al pie del muro. Cambian 19 valores de la su
 
 Origen en los dos GeoTIFF y los JPEG con JGW del lote de Work, con las mismas licencias y atribuciones indicadas arriba. El MDT05 se muestrea por interpolación bilineal a intervalos de 8 m entre (−4544, 1728) y (−3040, 2848). La [malla](src/alcabre.b64) contiene 189 × 141 cotas enteras. El borde se funde con la malla de 32 m. Solo se recortan los triángulos de contacto y dibujo cubiertos por el espigón en [alcabre-site.ts](src/alcabre-site.ts). Las 49 cotas interiores afectadas siguen intactas en el original. Las piedras de adorno se apoyan en la pendiente. La profundidad y el calado real se desconocen.
 
-[4-4.bin](public/geodata/4-4.bin) ocupa 199 010 bytes. Cubre 4096 × 4096 m desde (−5632, 1536) con 1024 × 1024 píxeles. Se proyecta la cuadrícula local a ETRS89 / UTM 29N sobre GRS80, tomando el centro de cada píxel JGW. El origen del juego está en E 522440,14 N 4676903,65 m, distinto del origen de los GLB. El JPEG de 4 m da paso al de 10 m entre N 4674170 y 4674010 m. Al sur, el remuestreo no aumenta la resolución de origen. Los píxeles de mar se neutralizan. Como en otras teselas, se pide la imagen al aproximarse a su centro y se conserva el atlas si falla.
+[4-4.bin](public/geodata/4-4.webp) ocupa 199 010 bytes. Cubre 4096 × 4096 m desde (−5632, 1536) con 1024 × 1024 píxeles. Se proyecta la cuadrícula local a ETRS89 / UTM 29N sobre GRS80, tomando el centro de cada píxel JGW. El origen del juego está en E 522440,14 N 4676903,65 m, distinto del origen de los GLB. El JPEG de 4 m da paso al de 10 m entre N 4674170 y 4674010 m. Al sur, el remuestreo no aumenta la resolución de origen. Los píxeles de mar se neutralizan. Como en otras teselas, se pide la imagen al aproximarse a su centro y se conserva el atlas si falla.
 
 El [generador](scripts/geo/alcabre.mjs) comprueba cada una de las seis huellas de origen antes de interpretar su archivo. El lector TIFF se limita a esas dos versiones exactas. El clasificador de color usa la propia tesela y produce [un mapa de candidatos](src/alcabre-cover.ts) cada 16 m. Las manchas oscuras de vegetación y los tonos teja permiten recrear la distribución de copas y viviendas. Ni las especies ni los edificios individuales están verificados.
 

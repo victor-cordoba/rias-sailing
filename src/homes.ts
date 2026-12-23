@@ -1,0 +1,201 @@
+import * as T from 'three/webgpu'
+import {attribute,float,floor,fract,fwidth,mix,positionWorld,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
+import {stamped} from './assets.ts'
+import {landTile} from './land-cover.ts'
+
+// Every building of the coast, one body per roof in the LiDAR flight of the
+// Xunta (scripts/costa/relieve/casas.py): place, plan, turn, height and the
+// colour of its roof on the photograph. Doors and windows are scenery.
+export type Home={x:number,z:number,w:number,d:number,a:number,h:number,roof:[number,number,number]}
+type Height=(x:number,z:number)=>number
+type Built={x:number,z:number,r:number}
+const cell=1024,span=4096,west=-22016,north=-14848
+
+export function readHomes(data:ArrayBuffer,key:string):Home[]{
+  const view=new DataView(data),n=view.getUint32(4,true)
+  if(view.getUint32(0)!==0x43415331||view.byteLength!==8+10*n)throw Error('Casas de la tesela '+key)
+  const [col,row]=key.split('-').map(Number),x0=west+span*col,z0=north+span*row
+  return Array.from({length:n},(_,i)=>{
+    const o=8+10*i,c=view.getUint16(o+8,true)
+    return {x:x0+view.getUint16(o,true)/10,z:z0+view.getUint16(o+2,true)/10,w:view.getUint8(o+4)/2,d:view.getUint8(o+5)/2,
+      a:view.getUint8(o+6)*Math.PI/256,h:view.getUint8(o+7)/4,roof:[(c>>11)*8.2,(c>>5&63)*4.05,(c&31)*8.2]}
+  })
+}
+
+const large=(p:Home)=>p.h>9.5||p.w*p.d>420
+const plaster=[0xe9e4d8,0xdfd6c4,0xefece4,0xd6c5a8,0xc9c4ba,0xe3d3bb,0xb9aea0,0xd9b99c,0xcfd3d0,0xc7a98a]
+const tone=new T.Color(),linear=(v:number)=>Math.min(255,Math.max(0,Math.round(255*v)))
+
+/** One mesh per cell. Large bodies come first, so that a distant cell draws
+ *  only the opening range of its index. */
+export function homesGeometry(list:Home[],height:Height){
+  const sorted=[...list].sort((p,q)=>+large(q)-+large(p))
+  const pos:number[]=[],nor:number[]=[],col:number[]=[],st:number[]=[],idx:number[]=[]
+  let far=0
+  for(const p of sorted){
+    const c=Math.cos(p.a),s=Math.sin(p.a),w=p.w/2,d=p.d/2
+    const at=(u:number,v:number)=>[p.x+c*u-s*v,p.z+s*u+c*v]
+    const ring=[at(-w,-d),at(w,-d),at(w,d),at(-w,d)],ground=height(p.x,p.z)
+    if(!(ground>.5))continue
+    const low=Math.min(ground,...ring.map(q=>height(q[0],q[1])))-.6
+    if(!Number.isFinite(low))continue
+    const [r,g,b]=p.roof,warm=r-b,light=(r+g+b)/3
+    const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=!tiled&&p.w*p.d>520&&p.h<13
+    const seed=Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1
+    const eaves=ground+(tiled?Math.max(2.5,p.h-Math.min(1.5,p.d*.12)):p.h)
+    // Walls: bays across and storeys up, so windows are never cut.
+    tone.setHex(shed?[0xb9bfc0,0xd4d4cf,0x9fa9ad][Math.floor(seed*3)]:plaster[Math.floor(seed*plaster.length)])
+    const wall=[linear(tone.r),linear(tone.g),linear(tone.b),shed?40:255]
+    const floors=Math.max(1,Math.round((eaves-ground)/3))
+    const push=(q:number[],n:number[],colour:number[],u:number,v:number)=>{
+      pos.push(q[0],q[1],q[2]);nor.push(n[0],n[1],n[2]);col.push(...colour);st.push(u,v)
+      return pos.length/3-1
+    }
+    for(let i=0;i<4;i++){
+      const q=ring[i],e=ring[(i+1)%4],length=i%2?p.d:p.w,n=[(e[1]-q[1])/length,0,(q[0]-e[0])/length]
+      const bays=Math.max(1,Math.round(length/3.3)),v0=(low-ground)/(eaves-ground)*floors
+      const k=push([q[0],low,q[1]],n,wall,0,v0)
+      push([e[0],low,e[1]],n,wall,bays,v0);push([e[0],eaves,e[1]],n,wall,bays,floors);push([q[0],eaves,q[1]],n,wall,0,floors)
+      idx.push(k,k+2,k+1,k,k+3,k+2)
+    }
+    const shade=light<20?90:light,k=shade>150?150/shade:1
+    tone.setRGB(r*k/255,g*k/255,b*k/255,T.SRGBColorSpace)
+    if(tiled){
+      // Galician tile: lift the red that haze and shade took from the photo.
+      tone.r=tone.r*.62+.115;tone.g=tone.g*.52+.028;tone.b=tone.b*.45+.012
+    }
+    const top=[linear(tone.r),linear(tone.g),linear(tone.b),tiled?120:80]
+    if(tiled){
+      const o=.45,W=w+o,D=d+o,rise=Math.min(3.4,D*.42),y=eaves-.12,ridge=Math.max(0,W-D*(seed>.35?1:.02))
+      const e=[at(-W,-D),at(W,-D),at(W,D),at(-W,D)],m=at(-ridge,0),n=at(ridge,0)
+      const slope=Math.hypot(D,rise),face=(corners:number[][],nx:number,nz:number,ny:number,lengths:number[][])=>{
+        const f=corners.map((q,i)=>push(q,[c*nx-s*nz,ny,s*nx+c*nz],top,lengths[i][0],lengths[i][1]))
+        for(let i=2;i<f.length;i++)idx.push(f[0],f[i],f[i-1])
+      }
+      const up=(q:number[],h:number)=>[q[0],h,q[1]],ny=D/slope,side=rise/slope
+      face([up(e[0],y),up(e[1],y),up(n,y+rise),up(m,y+rise)],0,-side,ny,[[0,0],[2*W,0],[W+ridge,slope],[W-ridge,slope]])
+      face([up(e[2],y),up(e[3],y),up(m,y+rise),up(n,y+rise)],0,side,ny,[[0,0],[2*W,0],[W+ridge,slope],[W-ridge,slope]])
+      const run=Math.max(.1,W-ridge),long=Math.hypot(run,rise)
+      face([up(e[1],y),up(e[2],y),up(n,y+rise)],rise/long,0,run/long,[[0,0],[2*D,0],[D,long]])
+      face([up(e[3],y),up(e[0],y),up(m,y+rise)],-rise/long,0,run/long,[[0,0],[2*D,0],[D,long]])
+    }else{
+      const f=ring.map(q=>push([q[0],eaves,q[1]],[0,1,0],top,q[0]%64,q[1]%64))
+      idx.push(f[0],f[2],f[1],f[0],f[3],f[2])
+      if(p.h>11&&p.w>11&&p.d>9){
+        // Lift housing on the flat roofs of the blocks.
+        const o=(seed-.5)*p.w*.4,b=[at(o-2.6,-2),at(o+2.6,-2),at(o+2.6,2),at(o-2.6,2)],plain=[...wall.slice(0,3),20]
+        for(let i=0;i<4;i++){
+          const q=b[i],e=b[(i+1)%4],l=i%2?4:5.2,n=[(e[1]-q[1])/l,0,(q[0]-e[0])/l]
+          const k=push([q[0],eaves,q[1]],n,plain,0,0)
+          push([e[0],eaves,e[1]],n,plain,0,0);push([e[0],eaves+2.7,e[1]],n,plain,0,0);push([q[0],eaves+2.7,q[1]],n,plain,0,0)
+          idx.push(k,k+2,k+1,k,k+3,k+2)
+        }
+        const f=b.map(q=>push([q[0],eaves+2.7,q[1]],[0,1,0],plain,0,0))
+        idx.push(f[0],f[2],f[1],f[0],f[3],f[2])
+      }
+    }
+    if(large(p))far=idx.length
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(st,2))
+  g.setAttribute('tint',new T.BufferAttribute(new Uint8Array(col),4,true))
+  g.setIndex(idx)
+  return {geometry:pos.length?g:undefined,far}
+}
+
+export function homesMaterial(sky:T.Color){
+  const material=new T.MeshStandardNodeMaterial({roughness:.93})
+  const tint=attribute('tint','vec4'),at=uv(),kind=tint.a
+  const wall=step(.9,kind),tiled=step(.4,kind).mul(wall.oneMinus()),shed=step(.12,kind).mul(step(kind,.2))
+  const u=fract(at.x),v=fract(at.y),soft=fwidth(at).add(.012)
+  type Value=T.Node&{sub:unknown}
+  const rise=(edge:number,x:Value,s:Value)=>smoothstep(float(edge).sub(s),float(edge).add(s),x)
+  const bar=(a:number,b:number,x:Value,s:Value)=>rise(a,x,s).mul(rise(b,x,s).oneMinus())
+  const near=smoothstep(.22,.7,soft.x.max(soft.y)).oneMinus()
+  // Openings, their pale surround and the slab line. All blend into one
+  // even tone before they get thinner than a pixel.
+  const above=step(0,at.y)
+  const pane=bar(.31,.69,u,soft.x).mul(bar(.26,.8,v,soft.y)),frame=bar(.25,.75,u,soft.x).mul(bar(.2,.86,v,soft.y))
+  const seed=fract(sin(floor(at.x).mul(12.98).add(floor(at.y).mul(78.23)).add(tint.r.mul(91))).mul(4375.5))
+  const glass=mix(vec3(uniform(sky)).mul(.055).add(vec3(.020,.022,.024)),tint.rgb.mul(vec3(.62,.60,.55)),step(.72,seed))
+  const slab=bar(.0,.07,v,soft.y)
+  const p=positionWorld,stain=texture(landTile('roca'),vec2(p.x.add(p.z),p.y.mul(.7)).div(19)).b
+  // Warm lime against the blue of the open shade.
+  const plaster=tint.rgb.mul(vec3(1.05,.985,.87)).mul(stain.mul(.34).add(.80)).mul(smoothstep(-.4,.6,at.y).mul(.25).add(.75))
+  const detailed=mix(mix(mix(plaster,plaster.mul(1.1),frame),glass,pane),plaster.mul(.74),slab.mul(.55))
+  const facade=mix(plaster.mul(.86),mix(plaster,detailed,above),near)
+  // Rows of clay tile, 0.24 m wide, and weathering in patches.
+  const course=sin(at.x.mul(26)).mul(.5).add(.5),fine=smoothstep(.02,.12,fwidth(at.x)).oneMinus()
+  const moss=texture(landTile('monte'),p.xz.div(27)).b
+  const clay=tint.rgb.mul(mix(1,course.mul(.5).add(.75),fine)).mul(moss.mul(.7).add(.62))
+  const flat=tint.rgb.mul(moss.mul(.4).add(.8))
+  const ribs=tint.rgb.mul(mix(1,sin(at.x.mul(60)).mul(.12).add(.94),near)).mul(stain.mul(.3).add(.82))
+  material.colorNode=mix(mix(mix(flat,clay,tiled),facade,wall),ribs,shed)
+  material.roughnessNode=mix(float(.93),float(.28),pane.mul(above).mul(wall).mul(near).mul(step(.72,seed).oneMinus()))
+  return material
+}
+
+export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly string[],built:readonly Built[]){
+  const cells:{x:number,z:number,list:Home[],mesh?:T.Mesh,far:number,all:number,seen:number}[]=[],asked=new Set<string>()
+  let material:T.Material|undefined
+  async function load(key:string){
+    asked.add(key)
+    try{
+      const r=await fetch(stamped('./geodata/casas-'+key+'.bin'))
+      if(!r.ok)throw Error(String(r.status))
+      const groups=new Map<number,Home[]>()
+      for(const p of readHomes(await r.arrayBuffer(),key)){
+        const id=Math.floor((p.x-west)/cell)+64*Math.floor((p.z-north)/cell),g=groups.get(id)
+        g?g.push(p):groups.set(id,[p])
+      }
+      for(const [id,list] of groups)cells.push({x:west+cell*(id%64+.5),z:north+cell*(Math.floor(id/64)+.5),list,far:0,all:0,seen:0})
+    }catch{console.warn('Sin edificios en la tesela '+key)}
+  }
+  let total=0
+  const clear=(c:typeof cells[number])=>{
+    const by=built.slice(c.seen).filter(q=>Math.abs(q.x-c.x)<cell*.6&&Math.abs(q.z-c.z)<cell*.6)
+    return by.length?c.list.filter(p=>!by.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<q.r+.32*(p.w+p.d))):c.list
+  }
+  return (x:number,z:number,magnified:boolean)=>{
+    const reach=magnified?9000:6500,detail=magnified?6000:3000
+    for(const key of tiles)if(!asked.has(key)){
+      const [i,j]=key.split('-').map(Number),a=west+span*i,b=north+span*j
+      if(Math.hypot(Math.max(a-x,0,x-a-span),Math.max(b-z,0,z-b-span))<reach-900)void load(key)
+    }
+    let busy=false
+    // Samil, Toralla and the islands are modelled on approach: give way.
+    if(built.length!==total){
+      total=built.length
+      for(const c of cells)if(c.mesh&&clear(c).length<c.list.length){
+        scene.remove(c.mesh);c.mesh.geometry.dispose();c.mesh=undefined
+      }
+    }
+    cells.sort((p,q)=>+!!p.mesh-+!!q.mesh||Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))
+    for(const c of cells){
+      const away=Math.hypot(c.x-x,c.z-z)
+      if(!c.mesh&&away<reach&&!busy){
+        // Quays, markets and streets modelled one by one keep their place.
+        c.list=clear(c)
+        c.seen=built.length
+        const {geometry,far}=homesGeometry(c.list,height)
+        busy=true
+        if(!geometry){cells.splice(cells.indexOf(c),1);break}
+        c.mesh=new T.Mesh(geometry,material??=homesMaterial(sky))
+        c.mesh.name='Casas · Xunta'
+        c.far=far;c.all=geometry.index!.count
+        c.mesh.matrixAutoUpdate=false
+        scene.add(c.mesh)
+      }
+      if(!c.mesh)continue
+      if(away>reach+3000){
+        scene.remove(c.mesh);c.mesh.geometry.dispose();c.mesh=undefined
+        continue
+      }
+      const count=away<detail+cell*.7?c.all:c.far
+      c.mesh.visible=away<reach&&count>0
+      if(c.mesh.visible)c.mesh.geometry.setDrawRange(0,count)
+    }
+  }
+}
