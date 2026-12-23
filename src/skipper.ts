@@ -1,11 +1,12 @@
 import * as T from 'three/webgpu'
+import {bodyFor,dress} from './crew-body.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {handleHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
 import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
 import {dinghyPose} from './ilca-pose.ts'
-export type SkipperId='nemo'|'gabi'|'infiesta'|'gaspar'
+export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'gaspar'
 export function skipperId(value:string|null):SkipperId{
   return value==='gaspar'||value==='infiesta'||value==='gabi'?value:value==='gaby'?'gabi':'nemo'
 }
@@ -34,6 +35,8 @@ export function skipperPose(s:Watch,helm:number){
   const base:V=[-sin(yawT)*reach,pivot[1]+handleHeight(reach),
     pivot[2]-cos(yawT)*reach]
   let grip:V=[0,0,0]
+  // Axis inside each closed hand: the rim of the wheel or the extension.
+  const shafts:(V|undefined)[]=[undefined,undefined]
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
     const foot:V=wheel?[seat[0]+.184*k,1.175+.065*shift*Math.max(0,k*sin(8*side)),4.24+.109*k*cos(8*side)]:
@@ -49,6 +52,7 @@ export function skipperPose(s:Watch,helm:number){
       const release=smooth(.49+.11*k*band,.93,Math.abs(side))
       hand=mix(at(body,.244*k,.23,-.345),rim,release)
       angle=0
+      if(release>.5)shafts[k<0?0:1]=[rim[1]-1.70,.99*band-rim[0],0]
     }else if(k===1){
       hand=at(body,.132,.305,-.385)
       hand[1]=Math.max(hand[1],base[1]+.042)
@@ -59,9 +63,10 @@ export function skipperPose(s:Watch,helm:number){
       link(knee,foot),turn(foot,yaw*.5+.14*k))
   }
   frames.push(link(base,grip))
+  if(!wheel)shafts[1]=frames[14].y
   const tail:V=[seat[0],wheel?1.13:.78,seat[2]+(wheel?.19:.24)]
   frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,.741,2.52]))
-  return {frames,base,grip,duck}
+  return {frames,base,grip,duck,shafts}
 }
 
 // Parts are authored once in joint coordinates. Rigid ranges share one
@@ -71,10 +76,10 @@ function tailor(id:SkipperId,harness=false){
   const uv:number[]=[],vertices:number[]=[],faces:number[]=[],colors:number[]=[],joints:number[]=[]
   const gabi=id==='gabi',nemo=id==='nemo',fish=id==='gaspar'
   const navy=0x132b43,ink=0x101a26,tread=0x263945,ice=0xe8eee6,gold=0xe4ae44,steel=0xaabcc2
-  const rain=0xe4a02c,tee=0xf9e38b,red=0xc54132,slate=0x40556a
+  const rain=0xe4a02c,tee=0x232f4d,red=0xc54132,slate=0x40556a
   const suit=nemo?rain:gabi?tee:navy,trim=nemo?0xbb6615:gabi?0x1e7791:0x344b5d
-  const skin=gabi?0xb9714a:nemo?0xd58a5b:0xd99c73,hair=gabi?0x251b1c:nemo?0x402a24:0xaba297
-  const beard=gabi?0x382522:nemo?0x39241e:0xd4cbc0
+  const skin=gabi?0xb9714a:nemo?0xd58a5b:0xd99c73,hair=gabi?0x251b1c:0x402a24
+  const beard=gabi?0x382522:id==='infiesta'?0xd99c73:0x39241e
   let joint=0
   const origin=turn([0,0,0])
   const channel=(a:number)=>a<11?a/3294.6:((a/255+.055)/1.055)**2.4
@@ -440,6 +445,7 @@ function tailor(id:SkipperId,harness=false){
     cord([.138,.28,0],[.138,.309,0],.016,gold,.016,12)
     for(const k of [-1,1])oval(.138,.107,k*.039,.021,.024,.003,0xa48b36)
   }
+  const harnessStart=faces.length
   if(harness){
     joint=0
     // Low padded seat harness. Keep the stainless spreader bar and hook
@@ -466,11 +472,11 @@ function tailor(id:SkipperId,harness=false){
       [.85,.014,.014],[1.018,.014,.014]],tread,8)
     stripe(.57,.011,.011,.04,steel)
   }
-  return {vertices,uv,faces,colors,joints,trimCount}
+  return {vertices,uv,faces,colors,joints,harnessStart,trimCount}
 }
 
 function figure(id:SkipperId,harness=false){
-  const {vertices,uv,faces,colors,joints,trimCount}=tailor(id,harness)
+  const {vertices,uv,faces,colors,joints,harnessStart,trimCount}=tailor(id,harness)
   const geo=new T.BufferGeometry()
   const p=new T.Float32BufferAttribute(vertices,3).setUsage(T.DynamicDrawUsage)
   geo.setAttribute('position',p)
@@ -480,17 +486,27 @@ function figure(id:SkipperId,harness=false){
   const n=geo.getAttribute('normal') as T.BufferAttribute
   n.setUsage(T.DynamicDrawUsage)
   const rest=n.array.slice()
+  const own=harnessStart<faces.length?Math.min(...faces.slice(harnessStart)):0
   geo.boundingSphere=new T.Sphere(new T.Vector3(0,1.5,2.2),4.6)
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   const material=new T.MeshStandardMaterial(id==='gaspar'?{vertexColors:true,roughness:.41}:
     {vertexColors:true,roughness:.786,bumpScale:.00063,...crewFinish(id)})
   const mesh=new T.Mesh(geo,material)
-  mesh.name={gabi:'Gaby',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
-  function apply(frames:Frame[],extension:boolean){
+  mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
+  let body:ReturnType<typeof dress>|undefined
+  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[]){
+    const ready=body||id==='gaspar'?undefined:bodyFor(id)
+    if(ready){
+      body=dress(ready)
+      mesh.add(body.mesh)
+    }
+    body?.solve(frames,shafts)
     // Transform rigid ranges in boat coordinates. The axial scale changes
     // with joint separation, so normals take the inverse-transpose.
-    geo.setDrawRange(0,extension?faces.length:trimCount)
-    let from=0
+    // Only the harness and the extension are left once the person is modelled.
+    const first=body?harnessStart:0
+    geo.setDrawRange(first,(extension?faces.length:trimCount)-first)
+    let from=body?own:0
     while(from<joints.length){
       const index=joints[from],{p:o,x,y,z}=frames[index]
       const inv=1/Math.max(1e-8,dot(y,y))
@@ -522,7 +538,7 @@ export function buildSkipper(boat:T.Group){
       if(stick)stick.rotation.set(0,.603+helm*.52,0,'YXZ')
       return
     }
-    const pose=prepared??skipperPose(s,helm)
+    const pose:ReturnType<typeof dinghyPose>|ReturnType<typeof skipperPose>=prepared??skipperPose(s,helm)
     if(stick){
       const d=unit(minus(pose.grip,pose.base))
       const pitch=Math.asin(Math.min(1,Math.max(-1,d[1])))-Math.atan2(.055,.981)
@@ -542,7 +558,7 @@ export function buildSkipper(boat:T.Group){
       head.y=unit(y)
       head.z=cross(head.x,head.y)
     }
-    current.apply(pose.frames,s.boat==='j80')
+    current.apply(pose.frames,s.boat==='j80','shafts' in pose?pose.shafts:undefined)
     current.mesh.visible=true
     return pose.frames[1]
   }

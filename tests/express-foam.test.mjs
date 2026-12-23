@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {foamTile} from '../src/express-foam.ts'
 import {nightSea,nightWater} from '../src/express-sea.ts'
-import {race,jumpHeight} from '../src/express.ts'
+import {riaBank} from '../src/express-ria.ts'
+import {swell} from '../src/express-water.ts'
+import {race} from '../src/express.ts'
 
 test('Augacero · textura de espuma, burbujas y destellos reproducible y filtrada',()=>{
   const map=foamTile(),other=foamTile()
@@ -22,40 +24,31 @@ test('Augacero · textura de espuma, burbujas y destellos reproducible y filtrad
   other.dispose()
 })
 
-test('Augacero · los dos cascos dejan estela continua, sin alterar olas ni encenderla al saltar',()=>{
-  const scene=new T.Scene(),sea=nightSea(scene)
-  const surface=scene.children[0],{position:p,wash}=surface.geometry.attributes
-  assert.ok(surface.material.outputNode)
-  assert.equal(wash.count,p.count)
-  const t=8.19
-  for(const jet of [false,true])for(const distance of [378,135]){
-    const s={...race(jet),phase:'run',speed:360,distance,x:3,steer:.6}
-    s.jump=jumpHeight(distance,s.speed)
-    sea.draw({...s,speed:0},t)
-    const idle=wash.array.slice()
-    sea.draw(s,t)
-    const trail=wash.array.slice()
-    assert.ok(trail.every(Number.isFinite))
-    const rows=new Map()
-    let caps=0
-    for(let i=0;i<p.count;i++){
-      const z=p.getZ(i),x=p.getX(i)
-      assert.ok(Math.abs(p.getY(i)-nightWater(x+s.x,z-distance,t))<1e-6)
-      if(idle[i*3]>.15&&Math.abs(x)<10&&Math.abs(z)<25){
-        assert.ok(p.getY(i)>.10,'la espuma libre debe estar en una cresta')
-        caps++
-      }
-      const wake=wash.getX(i)-idle[3*i]
-      if(z<=0||z>=58||s.jump>1)assert.equal(wake,0)
-      if(z>7&&z<22&&Math.abs(x+s.steer*z*.268)<1){
-        rows.set(z,Math.max(rows.get(z)??0,wake))
-      }
-    }
-    assert.ok(caps>5&&rows.size>8)
-    if(!s.jump)for(const peak of rows.values())assert.ok(peak>.67)
-    sea.draw(s,t)
-    assert.deepEqual(wash.array,trail)
+test('Augacero · la gráfica y los cascos flotan sobre las mismas cuatro olas',()=>{
+  for(const [x,z,t] of [[0,0,0],[3.2,-378,8.19],[-41,-2600,63.4],[17,-4190,91]]){
+    const h=swell.reduce((sum,[a,kx,kz,w,phase])=>sum+a*Math.sin(kx*x+kz*z+w*t+phase),0)
+    assert.ok(Math.abs(h-nightWater(x,z,t))<1e-9)
   }
+})
+
+test('Augacero · el agua sigue a cada orilla, también en los contraplanos, y libera sus recursos',()=>{
+  const scene=new T.Scene(),sea=nightSea(scene)
+  const surface=scene.getObjectByName('Augacero · agua'),{position:p,shore}=surface.geometry.attributes
+  assert.ok(surface.material.colorNode&&surface.material.positionNode)
+  assert.ok(p.getZ(p.count-1)>750)
+  for(const jet of [false,true])for(const [distance,eye] of [[378],[2050],[1136,new T.Vector3(9,3,-1190)]]){
+    sea.draw({...race(jet),phase:'run',speed:360,distance,x:3},8.19,eye)
+    const centre=eye?-eye.z:distance
+    assert.equal(surface.position.z,-centre)
+    for(let i=0;i<p.count;i+=61){
+      const west=riaBank(-1,centre-p.getZ(i)),east=riaBank(1,centre-p.getZ(i))
+      for(const [value,expected] of [[shore.getX(i),west.x],[shore.getY(i),east.x],[shore.getZ(i),west.lit],[shore.getW(i),east.lit]])
+        assert.ok(Math.abs(value-expected)<1e-3)
+    }
+  }
+  let released=false
+  surface.material.addEventListener('dispose',()=>released=true)
   sea.dispose()
+  assert.ok(released)
   assert.equal(scene.children.length,0)
 })

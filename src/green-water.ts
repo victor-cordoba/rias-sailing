@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {foamMaterial} from './sea-surface.ts'
 import {Fn,If,float,positionWorld,smoothstep,texture,uniform,vec2} from 'three/tsl'
 import {catFrame,patin} from './cat-lines.ts'
 import {station} from './hull.ts'
@@ -117,7 +118,7 @@ export function makeGreenWater(boat:T.Group){
       rise:i*.312371%1,size:i*.574971%1}
   })
   g.setIndex(indices)
-  const wash=new T.Mesh(foamSheet(g),new T.MeshBasicMaterial({map:laceMap(),transparent:true,
+  const wash=new T.Mesh(foamSheet(g),foamMaterial({map:laceMap(),transparent:true,
     vertexColors:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true}))
   wash.name='Agua embarcada · regala'
   wash.visible=wash.frustumCulled=false

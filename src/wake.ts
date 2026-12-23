@@ -3,6 +3,7 @@ import {contactStrip,waterline} from './sections.ts'
 import {projectWake} from './wake-projection.ts'
 import {shoulder} from './bow-wave.ts'
 import {fleet,type BoatId} from './fleet.ts'
+import {foamMaterial} from './sea-surface.ts'
 import {foamSheet,foamTexture} from './spindrift.ts'
 import * as T from 'three/webgpu'
 import {rad,type State} from './sim.ts'
@@ -51,8 +52,8 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
   const settings={map,transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true} as const
   // Keep projection onto the sea triangles intact. Only the player's foam
   // needs the same raised deck and dinghy footwell mask as the water.
-  const material=seal?new T.MeshBasicNodeMaterial(settings):new T.MeshBasicMaterial(settings)
-  if(material instanceof T.MeshBasicNodeMaterial)seal?.(material)
+  const material=foamMaterial(settings,true)
+  seal?.(material)
   const ribbon=new T.Mesh(projected?.geometry??foamSheet(geometry),material)
   ribbon.frustumCulled=false
   scene.add(ribbon)

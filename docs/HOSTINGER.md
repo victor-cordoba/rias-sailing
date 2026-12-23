@@ -73,6 +73,10 @@ A las 22:30 UTC [Hostinger identificó](https://github.com/victor-cordoba/rias-s
 
 **Dominio comprobado** a las 23:00 UTC. [version.json](https://sailing.victorcordoba.com/version.json) devolvió `{"version":"0.13.0","build":"daf9e8e82cc4"}`. El HTML y las [capturas de Chromium](revisiones/0.13.0/) mostraron la edición v0.13.0. El ejecutor Cloud no llegó al shell. Las capturas se tomaron por HTTPS desde el navegador de una herramienta de revisión de imágenes, sin acceso al repositorio privado.
 
+### 23 de diciembre · integración de 0.14.0
+
+La [PR 27](https://github.com/victor-cordoba/rias-sailing/pull/27) se integró en `51b3988` con `[skip ci]` y cero ejecuciones de Actions. Hostinger compiló ese commit con Node 24 y terminó a las 00:16 UTC. [version.json](https://sailing.victorcordoba.com/version.json) devolvió `{"version":"0.14.0","build":"0135d2489e94"}`, la misma huella que la compilación local. No se compararon los recursos byte por byte.
+
 ### Por qué pueden diferir los archivos aunque la portada sea correcta
 
 El 22 de diciembre el servidor `hcdn` sirvió JPEG recomprimidos. Incluso una petición sin caché de 3-4 con `Accept: image/jpeg` recibió un JPEG distinto. Con `Accept` que incluye WebP recibió un WebP. La huella de los 31 archivos HTTP antes de version.json calculada como en `scripts/verify-dist.mjs` fue `f9a599af47f2`, distinta de la indicada por el build. No hubo ejecución de Actions para esta entrega. No atribuir a este hallazgo fallos históricos de cuota.

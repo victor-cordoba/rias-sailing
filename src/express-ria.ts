@@ -146,7 +146,7 @@ export function expressRia(scene:T.Scene){
   const block=new T.BoxGeometry(),paint=new T.MeshLambertMaterial()
   const styles={
     stone:[outcrop(),wetStone()],
-    trees:[groveShape(),new T.MeshLambertMaterial({map:pine,side:T.DoubleSide,alphaTest:.29})],
+    trees:[groveShape(),new T.MeshLambertMaterial({map:pine,color:0x8d99a6,side:T.DoubleSide,alphaTest:.29})],
     wall:[block,new T.MeshLambertMaterial({map:lime})],
     roof:[roof(),paint],
     tower:[new T.CylinderGeometry(.45,.5,1,16),paint],

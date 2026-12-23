@@ -2,6 +2,24 @@
 
 ## En desarrollo
 
+## 0.15.0 · Tripulación, costa y Fariña de noche
+
+- **Luz de cámara**. Con los prismáticos vuelve el camino de brillo del sol. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
+
+- **Tripulación modelada**. Nemo, Infiesta y Gabi tienen cuerpo, ropa con pliegues, manos y pelo propios en los cuatro barcos. Rivales y tráfico llevan marineros con el color de su equipo.
+
+- **Costa**. Pinos, eucaliptos y robles modelados en los montes y en el paseo, textura de monte bajo en las laderas y granito en los acantilados de Cíes. [Antes y después](docs/revisiones/fotorrealismo/).
+
+- **Fariña Express, de noche y de verdad**. El mar refleja la luna, las farolas, el carguero y las casas. Hay sombras, estela con espuma, roca con relieve y patrones modelados. El agua se calcula en la gráfica y la resolución se adapta al teléfono.
+
+- **Elige tu máquina**. Selector con la planeadora y la moto girando en el agua, sus iconos y sus prestaciones. Arrastra para verlas por todos lados.
+
+- **3, 2, 1, ¡YA!** Semáforo, números gigantes y sonido. Pisa el turbo justo con el 1 y sales disparado.
+
+- **Gaspar, modelado de nuevo**. Piel mojada con pliegues y marcas, boca abierta con lengua y dientes, gorra de tela con la estrella roja bordada, gafas de sol, cadena de eslabones con su placa y altavoz. En el SOS salta por encima de la patrulla y la deja inundada. Si pierdes un fardo, llámalo. Lo levanta con el morro, salta sobre la popa, lo deja en su sitio y se asoma riendo. También te lo cruzas navegando.
+
+- **Praia do Rechupe**. Dos bengalas con humo marcan la entrega. La flecha ha desaparecido.
+
 ## 0.14.0 · Virar y ceñir
 
 - **Viradas**. Los cuatro barcos cruzan el viento desde la ceñida si llevan arrancada y metes bien la caña. Con poca caña o sin velocidad te sigues quedando proa al viento.

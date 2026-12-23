@@ -2,10 +2,15 @@ import * as T from 'three/webgpu'
 import {batch} from './deck.ts'
 import {outcrop} from './granite.ts'
 import {noise} from './noise.ts'
-import {lampFalloff,pineMap,sandMap,shoreFinish,wetStone} from './express-scenery.ts'
+import {attribute,texture} from 'three/tsl'
+import {lampBloom} from './express-sky.ts'
+import {flareLight,lampFalloff,pineMap,sandMap,shoreFinish,wetStone} from './express-scenery.ts'
 import {goal,pierX} from './express.ts'
 
 const smooth=T.MathUtils.smoothstep
+// Hand flares planted by the reception mark both ends of the landing. Beach
+// coordinates: metres along the sand and inland from the finish.
+export const beacons=[[-10.4,12.6],[10.4,12.6]] as const
 
 // Invented cove, independent of the terrain and sea level in free sailing.
 // Local x runs along the beach, d inland from the end of the race.
@@ -32,6 +37,7 @@ export function landingBeach(scene:T.Scene){
   const grey=new T.Color(0x736857),sand=new T.Color(0xd4ab78),foam=new T.Color(0xc4d9d9)
   const turf=new T.Color(0x375645),c=new T.Color()
   const headlights=new T.BufferAttribute(new Float32Array(pos.count),1)
+  const signal=new T.BufferAttribute(new Float32Array(pos.count),1)
   for(let j=0,k=0;j<=ny;j++){
     const v=1-j/ny
     for(let i=0;i<=nx;i++,k++){
@@ -53,10 +59,14 @@ export function landingBeach(scene:T.Scene){
         headlights.setX(k,(beam(lateral-1.032)+beam(lateral+1.032))*smooth(reach,0,1.9)*(1-smooth(reach,2.5,9)))
       }
       colour.setXYZ(k,c.r,c.g,c.b)
+      let red=0
+      for(const [fx,fd] of beacons)red+=1/(1+.34*((x-fx)**2+(d-fd)**2))**1.35
+      signal.setX(k,red*smooth(y,-.35,.05))
     }
   }
   bed.setAttribute('color',colour)
   bed.setAttribute('headlights',headlights)
+  bed.setAttribute('signal',signal)
   bed.computeVertexNormals()
   const grit=sandMap(),pine=pineMap()
   const ground=new T.Mesh(bed,shoreFinish(grit))
@@ -64,7 +74,7 @@ export function landingBeach(scene:T.Scene){
   const pose=new T.Object3D()
   const reef=new T.InstancedMesh(outcrop(),wetStone(),240)
   const scrub=new T.InstancedMesh(new T.PlaneGeometry(),
-    new T.MeshLambertMaterial({map:pine,side:T.DoubleSide,alphaTest:.29}),960)
+    new T.MeshLambertMaterial({map:pine,color:0x8d99a6,side:T.DoubleSide,alphaTest:.29}),960)
   scrub.count=0
   let seed=281712
   const rnd=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
@@ -138,9 +148,65 @@ export function landingBeach(scene:T.Scene){
     glow(sign*4+offset*1.032,2.075,-16.31,4.62,3.44)
   }
   group.add(flare)
+  // Two burning sticks, the heart of the flame and its red smoke. The smoke
+  // drifts to leeward and is lit from below, visible from the last bend.
+  const sticks=batch(group,.1,.7)
+  const feet=beacons.map(([x,d])=>[x,inletFloor(x,d),-d] as const)
+  for(const [x,h,z] of feet)sticks.rod([x,h-.1,z],[x+.07,h+.86,z+.05],.028,0x7c1f1a)
+  sticks.finish()
+  const bloom=lampBloom(),puffs=26
+  const smokeShape=new T.PlaneGeometry(),density=new T.InstancedBufferAttribute(new Float32Array(2*puffs),1)
+  smokeShape.setAttribute('density',density)
+  const smokeSkin=new T.MeshBasicNodeMaterial({transparent:true,depthWrite:false,fog:false})
+  smokeSkin.opacityNode=texture(falloff).a.mul(attribute('density','float'))
+  const smoke=new T.InstancedMesh(smokeShape,smokeSkin,2*puffs)
+  smoke.name='Rechupe · humo de bengala'
+  smoke.frustumCulled=false
+  const fire=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
+    map:bloom,transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}),4)
+  fire.name='Rechupe · bengalas'
+  fire.frustumCulled=false
+  group.add(smoke,fire)
+  function burn(distance:number,t:number){
+    // Keep the flame legible at half a mile without a marker on the screen.
+    const away=Math.max(0,goal-distance),far=smooth(away,60,700)
+    let level=0
+    feet.forEach(([x,h,z],i)=>{
+      const pulse=.82+.12*Math.sin(t*23+i*2)+.1*Math.sin(t*41+i*5)*Math.sin(t*7+i)
+      level+=pulse*.5
+      for(let j=0;j<2;j++){
+        pose.position.set(x+.07,h+.98,z+.06+j*.02)
+        pose.rotation.set(0,0,.13*Math.sin(t*31+i))
+        const w=(j?1.35:5.6)*pulse*(1+far*(j?4.6:5.4))
+        pose.scale.set(w,w,1)
+        pose.updateMatrix()
+        fire.setMatrixAt(2*i+j,pose.matrix)
+        fire.setColorAt(2*i+j,c.setRGB(...(j?[7,3.3,2.5]:[2.9,.31,.12]) as [number,number,number]).multiplyScalar(pulse))
+      }
+      for(let j=0;j<puffs;j++){
+        const u=(t*.075+j/puffs)%1,k=i*puffs+j,s=.7+u*7.8
+        const wind=u*u*9+.6*Math.sin(j*2.4+u*5)*u*3
+        pose.position.set(x+.07+wind,h+1.1+u*15-u*u*4,z-.12-.05*j/puffs)
+        pose.rotation.set(0,0,j*2.4+u*1.7)
+        pose.scale.set(s,s*1.1,1)
+        pose.updateMatrix()
+        smoke.setMatrixAt(k,pose.matrix)
+        const glow=(1-u)**3
+        smoke.setColorAt(k,c.setRGB(.055+1.15*glow*pulse,.032+.13*glow,.034+.07*glow))
+        density.setX(k,.72*smooth(u,0,.05)*(1-u)**1.2)
+      }
+    })
+    flareLight.value=level
+    for(const mesh of [smoke,fire]){
+      mesh.instanceMatrix.needsUpdate=true
+      mesh.instanceColor!.needsUpdate=true
+    }
+    density.needsUpdate=true
+  }
   function draw(distance:number,t:number){
     group.visible=goal-distance<920
     if(!group.visible)return
+    burn(distance,t)
     const pulse=Math.max(0,Math.cos(2.1*t))**16
     lantern.material.color.setHex(0xffdb9a).multiplyScalar(.52+2.27*pulse)
     flare.setColorAt(0,c.setHex(0xffc97a).multiplyScalar(.43+1.17*pulse))
@@ -152,9 +218,10 @@ export function landingBeach(scene:T.Scene){
     for(const mesh of group.children){
       if(mesh instanceof T.Mesh){
         mesh.geometry.dispose()
-        mesh.material.dispose()
+        for(const m of [mesh.material].flat())m.dispose()
       }
     }
+    smoke.dispose();fire.dispose();bloom.dispose()
     pine.dispose()
     grit.dispose()
     falloff.dispose()
