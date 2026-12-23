@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import {loadOrtho,tileName} from './ortho-tile.ts'
+import {landCover} from './land-cover.ts'
 import {strandMap} from './strand.ts'
 import {groundContact} from './ground-shade.ts'
 import toralla from './toralla.b64?raw'
@@ -90,7 +91,9 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
   // white fringe from coarse coastal pixels. Preserve the atlas elsewhere.
   const lake=p.x0===-15872
   const surface=new T.MeshStandardNodeMaterial({map:material.map,roughness:1})
-  surface.colorNode=materialColor.rgb.mul(gain)
+  const cover=landCover(materialColor.rgb)
+  surface.colorNode=cover.colour.mul(gain)
+  surface.normalNode=cover.normal
   // Smoothly bound the added rock texture to the Atlantic face, keeping
   // the original colour and mapping at the edges and in the lagoon.
   const land=(x:number,z:number)=>Math.max(0,p.sample(x,z))
@@ -181,7 +184,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         // selected waterline even while the camera and clock are paused.
         const dry=smoothstep(.25,1.85,positionLocal.y.sub(datum).add(joints.r.mul(.55)))
         const wet=weight.mul(dry.oneMinus())
-        const granite=materialColor.rgb.mul(mix(vec3(1),joints.mul(relief.mul(2.65).add(.045)),weight))
+        const granite=cover.colour.mul(mix(vec3(1),joints.mul(relief.mul(2.65).add(.045)),weight))
           .mul(wet.mul(.48).oneMinus())
         g.setAttribute('sandWeight',new T.BufferAttribute(beachWeights(p),1))
         const sand=attribute('sandWeight','float')
@@ -198,7 +201,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         const grad=r.mul(dFdx(h)).add(s.mul(dFdy(h))).mul(sign(det)).div(max(abs(det),1e-7))
         const fade=smoothstep(750,1450,positionView.length()).oneMinus()
         const scale=weight.mul(fade).div(dot(grad,grad).add(1).sqrt())
-        surface.normalNode=normalize(normalView.sub(grad.mul(scale)))
+        surface.normalNode=normalize(cover.normal.sub(grad.mul(scale)))
         surface.aoNode=mix(1,joints.r.mul(.41).add(.67),weight)
       }
     }
@@ -239,7 +242,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     const grit=texture(stoneMap(),vec2(u.div(17),v.div(12))).r.sub(.8)
     const rise=positionLocal.y.sub(datum).add(grit.mul(.54))
     const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
-    surface.colorNode=materialColor.rgb.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
+    surface.colorNode=cover.colour.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
     surface.roughnessNode=wet.mul(.48).oneMinus()
     const island=p.x0===-6528&&p.z0===4256
     if(island||p.source==='vao'||p.source==='samil'||p.contains(breakwater.x,breakwater.z)){
@@ -310,7 +313,9 @@ export async function loadTerrain(scene:T.Scene) {
   let contact:ReturnType<typeof groundContact>|undefined
   function ground(map:T.Texture,illumination:LightGain=gain){
     const m=new T.MeshStandardNodeMaterial({map,roughness:1})
-    m.colorNode=materialColor.rgb.mul(illumination)
+    const cover=landCover(materialColor.rgb)
+    m.colorNode=cover.colour.mul(illumination)
+    m.normalNode=cover.normal
     return m
   }
   const material=ground(atlas)
