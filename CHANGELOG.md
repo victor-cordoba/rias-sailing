@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.21.0 · Noche en la ría
+
+- **Noche de luna llena**, una opción nueva en «Luz simulada», con las farolas de la costa reflejadas en el agua.
+- **Práctica de persona al agua**.
+- **Averías de timón y de driza**, que la tripulación repara con el barco parado.
+- **Rutas de hasta doce puntos** trazadas en la carta.
+- **Arnés de trapecio de verdad en el Cat 16**. Asiento acolchado, cincha, perneras y barra con gancho de acero, cortados a la medida de la ropa de cada tripulante. Se mueven con el cuerpo, sentado y colgado del cable.
+- **Espuma de proa en V**. Nace en la roda y se abre hacia los lados hasta deshacerse. Antes terminaba en un corte recto, muy visible en el Cat 16.
+
 ## 0.20.0 · La ría de verdad
 
 - **Edificios y relieve reales**. Vigo y su Náutico, Cangas, Moaña, Samil, Toralla, Coruxo, Nigrán y Baiona llevan los edificios de su sitio, con su planta, altura y color de tejado, sobre la foto aérea de 2023 de la Xunta. Se cargan solo al acercarse.

@@ -58,13 +58,16 @@ export function shoulder(parent:T.Object3D,texture:T.Texture,ferry=false){
         const strength=crest*(.84+.17*Math.sin(flow*7.71)+.093*Math.cos(flow*15))
         for(let j=0;j<rows;j++){
           const k=side*band+i*rows+j
-          const spread=j===0?-.098:j===1?.054:j===2?.214:.52+.48*q
+          // The sheet opens from the stem like a V and thins out to nothing,
+          // so neither its front nor its outer side shows as a cut.
+          const open=ferry?1:.16+.84*T.MathUtils.smoothstep(q,0,.42)
+          const spread=j===0?-.098:open*(j===1?.054:j===2?.2:ferry?.52+.48*q:.43+.45*q)
           const distance=sign*(width+spread*scale*(.5+.65*pressure))
           const u=x+dx*along-dz*distance,v=z+dz*along+dx*distance
           const lift=(j===1?.152:j===2?.092:0)*strength*scale
           p.setXYZ(k,u,surface(u,v)+lift+(ferry?.081:.024),v)
-          uv.setXY(k,j===0?0:j===1?.36:j===2?.63:1,flow)
-          const opacity=Math.min(1,(j===1?2.31:j===2?1.35:.44)*strength)
+          uv.setXY(k,j===0?0:j===1?.36:j===2?.63:1,ferry?flow:.36*flow)
+          const opacity=Math.min(1,(j===1?2.31:j===2?1.35:ferry?.44:0)*strength)
           c.setXYZW(k,j===2?.71:.94,.98,1,opacity)
         }
       }
