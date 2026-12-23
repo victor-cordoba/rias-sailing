@@ -16,6 +16,12 @@ const errors=[],ui=id=>page.locator('#'+id)
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|destroyed|Invalid|validation/i.test(m.text()))errors.push(m.text())})
 const snap=key=>page.screenshot({path:`mar-tripulacion-${width}-${key}.jpg`,type:'jpeg',quality:86,timeout:90000})
+// Un gesto rápido sobre la persona pasa a la siguiente.
+const flick=way=>page.evaluate(way=>{
+  const gui=document.querySelector('#crew-select'),x=innerWidth*.25
+  for(const [type,dx] of [['pointerdown',0],['pointermove',60*way],['pointerup',90*way]])
+    gui.dispatchEvent(new PointerEvent(type,{pointerId:7,clientX:x+dx,clientY:innerHeight*.35,bubbles:true}))
+},way)
 const ready=()=>page.waitForFunction(()=>document.querySelector('#crew-wait').hidden)
 await page.goto('http://127.0.0.1:4173/?tripulante=nemo')
 await page.waitForFunction(()=>document.querySelector('#splash').hidden)
@@ -25,9 +31,9 @@ await snap('menu')
 await ui('pick-crew').tap()
 await ui('crew-select').waitFor()
 await ready()
-assert.equal(await page.locator('#crew-title b').textContent(),'Capitán Nemo')
+assert.equal(await page.locator('#crew-title h2').textContent(),'Capitán Nemo')
 // Every control inside the screen, and none on top of another.
-const boxes=await page.evaluate(()=>['#crew-back','#crew-prev','#crew-next','#crew-hello','#crew-go','#crew-cards'].map(q=>{
+const boxes=await page.evaluate(()=>['#crew-back','#crew-hello','#crew-go',...Array.from(document.querySelectorAll('#crew-cards button'),b=>`[data-id=${b.dataset.id}]`)].map(q=>{
   const {left,top,right,bottom}=document.querySelector(q).getBoundingClientRect()
   return {q,left,top,right,bottom}
 }))
@@ -36,12 +42,12 @@ for(const a of boxes){
   assert(a.bottom-a.top>=44,a.q+' demasiado bajo para el dedo')
   for(const b of boxes)if(a!==b)assert(a.right<=b.left+.5||b.right<=a.left+.5||a.bottom<=b.top+.5||b.bottom<=a.top+.5,a.q+' pisa '+b.q)
 }
-await ui('crew-prev').tap()
-assert.equal(await page.locator('#crew-title b').textContent(),'Gaspar')
+await page.locator('[data-id=gaspar]').tap()
+assert.equal(await page.locator('#crew-title h2').textContent(),'Gaspar')
 await page.waitForTimeout(2600);await snap('gaspar')
 for(const name of ['Capitán Nemo','Gabi','Infiesta'])await (async()=>{
-  await ui('crew-next').tap()
-  assert.equal(await page.locator('#crew-title b').textContent(),name)
+  await flick(-1)
+  assert.equal(await page.locator('#crew-title h2').textContent(),name)
   await ready()
 })()
 await snap('infiesta')

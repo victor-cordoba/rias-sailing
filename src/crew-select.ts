@@ -6,39 +6,38 @@ import type {SkipperId} from './skipper.ts'
 import './crew-select.css'
 
 // Looks only: everybody sails the same boat with the same hands.
-export const roster:readonly {id:SkipperId,name:string,badge:string,line:string}[]=[
-  {id:'nemo',name:'Capitán Nemo',badge:'Patrón',line:'El auténtico Capitán Pescanova de toda la vida, pero con nombre de pez.'},
-  {id:'gabi',name:'Gabi',badge:'Trimmer',line:'Si no acatas sus órdenes, terminarás en el fondo de la ría con Gaspar.'},
-  {id:'infiesta',name:'Infiesta',badge:'Proel',line:'Pirata mediterráneo y cazador profesional de pulpos.'},
-  {id:'patoso',name:'Grumete Patoso',badge:'Grumete',line:'Nunca sabes si está dormido en su camarote o preparado para trasluchar.'},
-  {id:'capitan',name:'O Capitán do Carallo',badge:'Capitán',line:'Barba blanca y mil temporales a la espalda.'},
-  {id:'gaspar',name:'Gaspar',badge:'Delfín',line:'Antiguo espía de la KGB, ya jubilado. Ahora se dedica a beber albariño y escuchar a Snoop Dogg.'}
+export const roster:readonly {id:SkipperId,name:string,line:string}[]=[
+  {id:'nemo',name:'Capitán Nemo',line:'El auténtico Capitán Pescanova de toda la vida, pero con nombre de pez.'},
+  {id:'gabi',name:'Gabi',line:'Si no acatas sus órdenes, terminarás en el fondo de la ría con Gaspar.'},
+  {id:'infiesta',name:'Infiesta',line:'Pirata mediterráneo y cazador profesional de pulpos.'},
+  {id:'patoso',name:'Grumete Patoso',line:'Nunca sabes si está dormido en su camarote o preparado para trasluchar.'},
+  {id:'capitan',name:'O Capitán do Carallo',line:'Barba blanca y mil temporales a la espalda.'},
+  {id:'gaspar',name:'Gaspar',line:'Antiguo espía de la KGB, ya jubilado. Ahora se dedica a beber albariño y escuchar a Snoop Dogg.'}
 ]
 const greetings:Record<SkipperId,number>={...greetTime,gaspar:3.6}
 const pause=6.5
 
-export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chosen?:SkipperId)=>void){
+// `heed` hears who is on show, and nobody once it closes: Gaspar brings a song.
+export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chosen?:SkipperId)=>void,heed?:(shown?:SkipperId)=>void){
   const stage=crewStage(renderer,roster.map(r=>r.id)),gui=document.createElement('dialog')
   gui.id='crew-select'
+  gui.tabIndex=-1
   gui.setAttribute('aria-label','Elige tripulante')
   gui.innerHTML=`
-    <button id="crew-back" class="plain">Volver</button>
-    <div id="crew-title"><small>Elige tripulante</small><h2><b></b><em></em></h2><p role="status"></p></div>
     <span id="crew-wait" hidden>Subiendo a bordo…</span>
+    <button id="crew-back" class="round" aria-label="Volver sin cambiar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="crew-hello" class="round" aria-label="Que salude otra vez"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12.5 5.700 9.300a1.300 1.300 0 0 1 2.300-1.300l2.200 3.700L7.600 6.900a1.300 1.300 0 0 1 2.300-1.300l2.700 4.700-1.900-4.100a1.300 1.300 0 0 1 2.400-1l2.600 5.600.6-2.600a1.300 1.300 0 0 1 2.600.4c-.2 3.800-.2 7.300-3.200 9.300-3 1.900-6 .6-7.900-2.700ZM3.500 15.500a8 8 0 0 0 3 4M17 3.500a7 7 0 0 1 3 2.500"/></svg></button>
     <div id="crew-panel">
-      <button id="crew-prev" class="step" aria-label="Tripulante anterior">‹</button>
       <div id="crew-cards" role="group" aria-label="Tripulantes">${roster.map(r=>
-        `<button data-id="${r.id}" aria-label="${r.name}"><img src="./tripulacion/${r.id}-cara.webp" alt="" width="96" height="96"><span>${r.name.split(' ').pop()}</span></button>`).join('')}</div>
-      <button id="crew-next" class="step" aria-label="Tripulante siguiente">›</button>
-      <button id="crew-hello" class="plain" aria-label="Que salude otra vez">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12.5 5.700 9.300a1.300 1.300 0 0 1 2.300-1.300l2.200 3.700L7.600 6.900a1.300 1.300 0 0 1 2.300-1.300l2.700 4.700-1.900-4.100a1.300 1.300 0 0 1 2.400-1l2.600 5.600.6-2.600a1.300 1.300 0 0 1 2.600.4c-.2 3.800-.2 7.300-3.200 9.300-3 1.900-6 .6-7.900-2.700ZM3.500 15.500a8 8 0 0 0 3 4M17 3.500a7 7 0 0 1 3 2.500"/></svg><span>Saludar</span></button>
-      <button id="crew-go">A bordo</button>
+        `<button data-id="${r.id}" aria-label="${r.name}"><i><img src="./tripulacion/${r.id}-cara.webp" alt="" width="96" height="96" draggable="false"></i><span aria-hidden="true">${r.name.split(' ').pop()}</span></button>`).join('')}</div>
+      <div id="crew-title" role="status"><h2></h2><p></p></div>
+      <button id="crew-go"></button>
     </div>`
   document.body.append(gui)
   const el=(id:string)=>gui.querySelector<HTMLButtonElement>('#'+id)!
   const cards=Array.from(gui.querySelectorAll<HTMLButtonElement>('#crew-cards button'))
   let chosen=Math.max(0,roster.findIndex(r=>r.id===current)),slide=chosen,clock=0,since=-.35
-  let turn=0,spin=0,grab:{id:number,x:number,from:number,moved:boolean}|undefined,closed=false,waited=0
+  let turn=0,spin=0,grab:{id:number,x:number,from:number,at:number,moved:boolean}|undefined,closed=false,waited=0
   const pace=pacer(devicePixelRatio),ratio=renderer.getPixelRatio(),canvas=renderer.domElement
   const sharpen=()=>{if(!closed)renderer.setPixelRatio(pace.ratio)}
   const resharpen=()=>requestAnimationFrame(sharpen)
@@ -46,12 +45,15 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
 
   function choose(i:number){
     chosen=(i+roster.length)%roster.length
-    const {name,badge,line}=roster[chosen]
-    gui.querySelector('h2 b')!.textContent=name
-    gui.querySelector('h2 em')!.textContent=badge
-    gui.querySelector('p')!.textContent=line
+    const {id,name,line}=roster[chosen],title=gui.querySelector<HTMLElement>('#crew-title')!
+    title.querySelector('h2')!.textContent=name
+    title.querySelector('p')!.textContent=line
+    title.classList.remove('new')
+    void title.offsetWidth
+    title.classList.add('new')
+    el('crew-go').textContent=(id===current?'Seguir con ':'Elegir a ')+name
     cards.forEach((c,j)=>c.setAttribute('aria-pressed',String(j===chosen)))
-    cards[chosen].scrollIntoView({block:'nearest',inline:'center',behavior:calm?'auto':'smooth'})
+    heed?.(id)
     turn=spin=0
     // Start the greeting as the camera arrives.
     since=calm?0:-.3
@@ -64,18 +66,18 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     window.removeEventListener('resize',resharpen)
     gui.close();gui.remove();stage.dispose()
     renderer.setPixelRatio(ratio)
+    heed?.()
     leave(id)
   }
   gui.oncancel=e=>{e.preventDefault();exit()}
   el('crew-back').onclick=()=>exit()
   el('crew-go').onclick=()=>exit(roster[chosen].id)
   el('crew-hello').onclick=hello
-  el('crew-prev').onclick=()=>choose(chosen-1)
-  el('crew-next').onclick=()=>choose(chosen+1)
   cards.forEach((c,i)=>{c.onclick=()=>i===chosen?hello():choose(i)})
-  // A drag turns the sailor, a tap asks for the greeting again.
+  // A flick calls the next one, a slow drag turns the sailor, a tap asks
+  // for the greeting again.
   gui.addEventListener('pointerdown',e=>{
-    if(!grab&&!(e.target as Element).closest('button'))grab={id:e.pointerId,x:e.clientX,from:e.clientX,moved:false}
+    if(!grab&&!(e.target as Element).closest('button'))grab={id:e.pointerId,x:e.clientX,from:e.clientX,at:e.timeStamp,moved:false}
   })
   gui.addEventListener('pointermove',e=>{
     if(grab?.id!==e.pointerId)return
@@ -86,13 +88,17 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     grab.x=e.clientX
   })
   gui.addEventListener('pointerup',e=>{
-    if(grab?.id===e.pointerId&&!grab.moved)hello()
-    if(grab?.id===e.pointerId)grab=undefined
+    if(grab?.id!==e.pointerId)return
+    const {from,at,moved}=grab,way=e.clientX-from
+    grab=undefined
+    if(!moved)hello()
+    else if(e.timeStamp-at<280&&Math.abs(way)>44)choose(chosen-Math.sign(way))
   })
   gui.addEventListener('pointercancel',()=>{grab=undefined})
   gui.onkeydown=e=>{
     e.stopPropagation()
     if(e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.code==='Enter'&&e.target===gui)return exit(roster[chosen].id)
     const way=e.code==='ArrowRight'?1:e.code==='ArrowLeft'?-1:0
     if(!way)return
     e.preventDefault()
@@ -101,16 +107,17 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
   gui.onkeyup=e=>e.stopPropagation()
   window.addEventListener('resize',resharpen)
   gui.showModal()
-  el('crew-go').focus({preventScroll:true})
+  // Focus on the dialog itself: no ring until somebody uses the keyboard.
+  gui.focus({preventScroll:true})
   choose(chosen)
   sharpen()
 
   // The panels leave a window; the person has to fit inside it.
   function room(w:number,h:number){
-    const panel=el('crew-panel').getBoundingClientRect(),title=el('crew-title').getBoundingClientRect()
-    if(h<=540)return {x:Math.min(w*.3,title.right),y:4,width:w*.4,height:h+18}
-    const top=title.bottom+2
-    return {x:0,y:top,width:w,height:Math.max(120,panel.top-top-4)}
+    const panel=el('crew-panel').getBoundingClientRect(),cards=el('crew-cards').getBoundingClientRect()
+    if(h<=540)return {x:0,y:8,width:panel.left,height:h-14}
+    const top=el('crew-back').offsetTop
+    return {x:0,y:top,width:w,height:Math.max(120,cards.top-top-6)}
   }
   function tick(dt:number){
     if(closed)return
