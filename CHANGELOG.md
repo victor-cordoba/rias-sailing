@@ -6,6 +6,7 @@
 - Fondo en toda la ría con la batimetría de EMODnet: arena clara y algas en Cíes, turquesa en las playas, azul mar adentro y agua más verde y turbia hacia San Simón.
 - Rizado nuevo con rachas, destellos del sol más anchos cuando hay viento y reflejo de velas y casco roto por las ondas.
 - Borreguillos rasgados que dejan encaje tras la cresta, estela que se abre en hebras y agua blanca en la costa según el mar que llega.
+- Ahorro tiene su propio mar, con las mismas olas y colores y menos cálculo, para los móviles más justos. El fondo solo se calcula donde se ve.
 
 ## Sin publicar · Playa de San Martiño
 

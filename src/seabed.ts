@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import type {Flow} from './shader-node.ts'
-import {Fn,If,float,mix,positionWorld,smoothstep,texture,vec2,vec3} from 'three/tsl'
+import {Fn,If,float,mix,positionWorld,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl'
 import {bubbles} from './bubbles.ts'
 import {rippleTile} from './ripple-tile.ts'
 import {bay} from './martino-field.ts'
@@ -32,7 +32,13 @@ export function coastAt(){
   const metres=positionWorld.xz
   const at=metres.sub(vec2(bay.x0,bay.z0)).div(bay.size)
   const inside=smoothstep(0,.002,at.x.min(at.y).min(at.x.oneMinus()).min(at.y.oneMinus()))
-  const here=read(vec2(0,0)),fine=texture(bayTexture(),at)
+  const here=read(vec2(0,0))
+  // Only the cove of San Martiño pays for its own map.
+  const fine=Fn(()=>{
+    const uv=vec2(at).toVar(),texel=vec4(1,0,0,1).toVar()
+    If(float(inside).greaterThan(0),()=>{texel.assign(texture(bayTexture(),uv).level(float(0)))})
+    return texel
+  })().toVar()
   const own=fine.b.mul(inside)
   const shore=here.b.mul(255).sub(128)
   const depth=mix(here.r.mul(here.r).mul(40),fine.r.mul(fine.r).mul(12),own)
@@ -41,20 +47,23 @@ export function coastAt(){
 // The bottom seen through the surface: light is lost on the way down and up
 // again, and the water itself sends back some of its own colour. Clear and
 // blue around Cíes, greener and cloudier towards San Simón.
-export function seabed({at,own,depth:plumb}:ReturnType<typeof coastAt>,slope:Flow,range:Flow,clock:Flow,smear:Flow){
+export function seabed({at,own,depth:plumb}:ReturnType<typeof coastAt>,slope:Flow,range:Flow,clock:Flow,smear:Flow,lean=false){
   return Fn(()=>{
     const metres=vec2(positionWorld.xz).toVar(),tilt=vec2(slope).toVar(),deepest=float(plumb).toVar()
     const place=vec2(at).toVar(),mine=float(own).toVar(),away=float(range).toVar(),blur=float(smear).toVar()
     const cloudy=smoothstep(-12500,-1500,metres.x).toVar()
     const body=mix(vec3(.0016,.0235,.040),vec3(.0040,.0215,.0265),cloudy).toVar()
     const light=vec3(body).toVar()
-    // No daylight comes back from deeper bottoms. Explicit levels let both
-    // graphics APIs skip these reads over most of the ría.
+    // No daylight comes back from deeper bottoms, sooner in cloudy water.
+    // Explicit levels let both graphics APIs skip these reads over most of
+    // the ría.
+    const murk=mix(28,16,cloudy).toVar()
     const fit=(size:number,span:number)=>blur.mul(size/span).max(1).log2()
-    If(deepest.lessThan(34),()=>{
+    If(deepest.lessThan(murk),()=>{
       // Refraction bends the view of the bottom with the slope of the waves.
       const shift=tilt.mul(deepest.min(3)).mul(.8)
-      const seen=read(shift).level(float(0)),close=texture(bayTexture(),place.add(shift.div(bay.size))).level(float(0))
+      const seen=read(shift).level(float(0)).toVar(),close=vec4(1,0,0,1).toVar()
+      If(mine.greaterThan(0),()=>{close.assign(texture(bayTexture(),place.add(shift.div(bay.size))).level(float(0)))})
       const bank=seen.b.mul(255).sub(128)
       // The root is too coarse for the first metres: use the beach face there.
       const face=bank.mul(mix(.17,.045,seen.g)).add(smoothstep(.1,.6,seen.g).oneMinus().mul(1.6))
@@ -65,23 +74,32 @@ export function seabed({at,own,depth:plumb}:ReturnType<typeof coastAt>,slope:Flo
       const metre=close.r.mul(close.r).mul(12),inlet=metre.mul(smoothstep(1.2,4.5,metre).mul(.5).add(1))
       const depth=mix(coast,inlet,mine).add(positionWorld.y).max(0).toVar()
       const floor=metres.add(shift)
-      const patch=texture(rippleTile(),floor.div(131)).level(fit(256,131)).a.mul(.45).add(texture(rippleTile(),floor.div(37)).level(fit(256,37)).a.mul(.35)).add(texture(bubbles(),floor.div(29)).level(fit(256,29)).r.mul(.16))
+      const broad=texture(rippleTile(),floor.div(131)).level(fit(256,131)).a
+      const patch=lean?broad.mul(.8).add(.08):broad.mul(.45).add(texture(rippleTile(),floor.div(37)).level(fit(256,37)).a.mul(.35)).add(texture(bubbles(),floor.div(29)).level(fit(256,29)).r.mul(.16))
       // Weed holds on to rock: thick beside the headlands, in patches on sand.
       const weed=mix(smoothstep(.42,.74,patch.add(seen.g.oneMinus().mul(.5)).sub(seen.g.mul(.14))),close.g,mine)
       const near=smoothstep(26,120,away).oneMinus()
-      const sand=texture(photoTile('arena'),floor.div(6.1)).level(fit(768,6.1)).g.div(.454).mul(.5).add(.5)
-      const a=texture(bubbles(),floor.div(5.3).add(vec2(clock.mul(.021),clock.mul(.013)))).level(fit(256,5.3)).r
-      const b=texture(bubbles(),floor.div(4.1).sub(vec2(clock.mul(.017),clock.mul(.024))).add(.37)).level(fit(256,4.1)).r
-      // Sunlight gathered by the ripples into a net on the sand.
-      const net=a.min(b).mul(near).mul(smoothstep(.1,.9,depth)).mul(smoothstep(2.5,7,depth).oneMinus())
+      const grain=float(1).toVar(),net=float(0).toVar(),gather=near.mul(smoothstep(.1,.9,depth)).mul(smoothstep(2.5,7,depth).oneMinus()).toVar()
+      // Grains of sand and the net of sunlight that the ripples gather on
+      // them only show through a few metres of water.
+      If(depth.lessThan(9),()=>{
+        if(!lean)grain.assign(mix(texture(photoTile('arena'),floor.div(6.1)).level(fit(768,6.1)).g.div(.454).mul(.5).add(.5),float(1),smoothstep(6,9,depth)))
+        If(gather.greaterThan(.004),()=>{
+          const a=texture(bubbles(),floor.div(5.3).add(vec2(clock.mul(.021),clock.mul(.013)))).level(fit(256,5.3)).r
+          // The saving quality makes do with one read of the net.
+          if(lean){net.assign(a.mul(a).mul(1.3).mul(gather));return}
+          const b=texture(bubbles(),floor.div(4.1).sub(vec2(clock.mul(.017),clock.mul(.024))).add(.37)).level(fit(256,4.1)).r
+          net.assign(a.min(b).mul(gather))
+        })
+      })
       const pale=mix(vec3(.255,.198,.132),vec3(.205,.17,.115),cloudy)
-      const bottom=mix(pale.mul(sand),vec3(.034,.040,.022),weed.mul(.86)).mul(net.mul(1.5).add(.92))
+      const bottom=mix(pale.mul(grain),vec3(.034,.040,.022),weed.mul(.86)).mul(net.mul(1.5).add(.92))
       const wet=mix(mix(bottom,mix(pale.mul(.86),vec3(.33,.236,.150),mine),smoothstep(.2,.7,seen.g).max(mine)),bottom,smoothstep(0,.6,depth))
       const through=mix(vec3(-.60,-.122,-.110),vec3(-.80,-.35,-.39),cloudy).mul(depth).exp()
       const glow=body.mul(depth.mul(mix(-.16,-.5,cloudy)).exp().oneMinus())
       // Light scattered between pale sand and surface is what makes a cove shine.
       const shine=vec3(.004,.047,.052).mul(depth.mul(-.42).exp().mul(depth.mul(-.9).exp().oneMinus())).mul(mix(1.15,.22,cloudy)).mul(weed.mul(.7).oneMinus())
-      light.assign(mix(body,wet.mul(through).add(glow).add(shine),smoothstep(20,34,deepest).oneMinus()))
+      light.assign(mix(body,wet.mul(through).add(glow).add(shine),smoothstep(murk.mul(.6),murk,deepest).oneMinus()))
     })
     return light
   })()

@@ -57,7 +57,10 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
   const offsets=layers.map(()=>uniform(new T.Vector2())),variance=uniform(.02),steep=uniform(.9),breaking=uniform(0)
   const sun=uniform(new T.Vector3(0,1,0)),level=uniform(0),glow=uniform(1),clock=uniform(0)
   const waves=waveLight(exposure),shade=seaShade(),tile=rippleTile()
-  function material(cinematic=false){
+  // lean: the sea of the saving quality, for devices that cannot keep up.
+  // Same waves and colours, without the finest ripples and sparkles.
+  function material(look:'lean'|'balanced'|'cinematic'='balanced'){
+    const cinematic=look==='cinematic',plain=look==='lean'
     const mat=new T.MeshPhysicalNodeMaterial({side:T.DoubleSide,ior:1.333,roughness:.2})
     const metres=positionWorld.xz
     const eye=positionWorld.sub(cameraPosition)
@@ -73,9 +76,15 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const calm=mix(smoothstep(-6,34,coast.shore).mul(.88).add(.12),smoothstep(.1,4.2,coast.depth).mul(.9).add(.1),coast.own)
     const afar=smoothstep(110,480,range)
     const swell=waves.sample(metres,toward,rise,reach,calm,afar.oneMinus())
+    // Averaged over a pixel longer than the tile, only its rows aligned
+    // with the view would survive, as lines that run to the horizon.
+    const hide=(span:number):Flow=>smoothstep(.6,3.2,reach.div(rise).div(span)).oneMinus()
     const maps=layers.map((train,i)=>{
       const c=Math.cos(train.turn),s=Math.sin(train.turn),p=vec2(positionLocal.x,positionLocal.z.negate())
-      return texture(tile,vec2(p.x.mul(c).sub(p.y.mul(s)),p.x.mul(s).add(p.y.mul(c))).div(train.span).add(offsets[i])).bias(float(-.8))
+      const at=vec2(p.x.mul(c).sub(p.y.mul(s)),p.x.mul(s).add(p.y.mul(c))).div(train.span).add(offsets[i])
+      // Ripples that are not read still count as roughness.
+      if(plain&&i===3)return vec4(.5,.5,1/squares,.5)
+      return texture(tile,at).bias(float(-.8))
     })
     // Cat's paws: patches of ruffled and smooth water drifting downwind,
     // from a boat length up to the streaks seen across the ría.
@@ -86,10 +95,7 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     layers.forEach((train,i)=>{
       const c=Math.cos(train.turn),s=Math.sin(train.turn)
       const share=train===distant?afar.mul(steep):float(train.weight)
-      // Averaged over a pixel longer than the tile, only its rows aligned
-      // with the view would survive, as lines that run to the horizon.
-      const clear=smoothstep(.6,3.2,reach.div(rise).div(train.span)).oneMinus()
-      const weight=share.mul(clear)
+      const weight=share.mul(hide(train.span))
       const n=maps[i].xy.mul(2*spread).sub(spread).mul(weight)
       fine=fine.add(vec2(n.x.mul(c).add(n.y.mul(s)),n.x.mul(s).sub(n.y.mul(c))))
       mess=mess.add(maps[i].z.mul(squares).mul(share).mul(share).sub(n.dot(n)).max(0))
@@ -103,7 +109,7 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const normal=facet.sub(view.mul(facing.sub(.03).min(0).negate())).normalize().toVar()
     mat.normalNode=cameraViewMatrix.transformDirection(normal)
 
-    const colour=seabed(coast,slope,range,float(clock),smear)
+    const colour=seabed(coast,slope,range,float(clock),smear,plain)
     // Whitecaps: only the sharpest crests, torn by the bubbles, with a
     // thinner lace left behind on the back of the wave.
     const patch=texture(bubbles(),metres.div(17)).g
@@ -121,7 +127,7 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
       const at=vec2(metres).toVar(),blur=float(smear).toVar(),haze=smoothstep(30,160,range).toVar()
       If(cap.max(web).max(shore).greaterThan(.02),()=>{
         const read=(span:number)=>texture(bubbles(),at.div(span)).level(blur.mul(256/span).max(1).log2()).r
-        const grain=read(3.1).mul(.55).add(read(.93).mul(.45)).mul(haze.mul(-.55).add(1)).add(haze.mul(.24))
+        const grain=(plain?read(3.1):read(3.1).mul(.55).add(read(.93).mul(.45))).mul(haze.mul(-.55).add(1)).add(haze.mul(.24))
         const over=(edge:Flow,soft:number,more:number)=>smoothstep(edge.oneMinus(),edge.oneMinus().add(soft),grain.add(edge.mul(more)))
         white.assign(over(cap,.46,0).max(over(web,.5,0).mul(.55)).max(over(shore,.4,.18).mul(smoothstep(.02,.2,shore))))
       })
@@ -131,7 +137,7 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const cosine=normal.dot(view).negate().clamp(0,1)
     const fresnel=cosine.oneMinus().pow(5).mul(.98).add(.02)
     const dim=attribute('color','vec3').x
-    const water=shade.apply(colour.mul(dim),view.reflect(normal),fresnel,cinematic)
+    const water=shade.apply(colour.mul(dim),view.reflect(normal),fresnel,cinematic,!plain)
     mat.colorNode=vec4(mix(water,vec3(.80,.85,.85).mul(dim),froth),1)
     // GGX width of the slopes below one pixel.
     mat.roughnessNode=mix(lost.min(.05).mul(1.1).sqrt().sqrt(),float(.9),froth)

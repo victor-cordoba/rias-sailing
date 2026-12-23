@@ -117,14 +117,16 @@ export async function makeScene(){
   // A separate material is necessary: a disabled uniform would still
   // schedule the reflector pass. Standard quality renders only once.
   const balanced=sea.material
-  let cinema:{mat:T.MeshPhysicalNodeMaterial,shade:ReturnType<typeof marketLight>}|undefined
-  function cine(){
-    if(!cinema){
-      const mat=surface.material(true)
+  type Water={mat:T.MeshPhysicalNodeMaterial,shade:ReturnType<typeof marketLight>}
+  const others:Partial<Record<'lean'|'cinematic',Water>>={}
+  function otherSea(look:'lean'|'cinematic'){
+    let made=others[look]
+    if(!made){
+      const mat=surface.material(look)
       green.seal(mat)
-      cinema={mat,shade:marketLight(mat,optics,true,green.reflection)}
+      made=others[look]={mat,shade:marketLight(mat,optics,look==='cinematic',green.reflection)}
     }
-    return cinema
+    return made
   }
   let visitors:ReturnType<typeof bowVisitors>|undefined
   const eye=new T.Vector3()
@@ -254,7 +256,8 @@ export async function makeScene(){
     wetRock(level)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
     const cinematic=pixelCap>2
-    sea.material=cinematic?cine().mat:balanced
+    const other=cinematic?otherSea('cinematic'):pixelCap>1?undefined:otherSea('lean')
+    sea.material=other?.mat??balanced
     bridge(s.time)
     const {h,dx,dz,scale,span}=placeHull(boat,s,level,wave)
     const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
@@ -446,7 +449,7 @@ export async function makeScene(){
     const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     if(scene.fog instanceof T.FogExp2)optics.update(camera,s.x,s.z,level,scene.fog,pixelCap)
-    const shadeMarket=cinematic?cine().shade:market
+    const shadeMarket=other?.shade??market
     shadeMarket(s.x,s.z,sun,direct,pixelCap>1)
     surface.shade.panel(0,mainLight)
     surface.shade.panel(1,jibLight)

@@ -25,15 +25,15 @@ export function seaShade(){
         .mul(t.greaterThan(0).select(float(1),float(0))).mul(ray.y.greaterThan(0).select(float(1),float(0))).mul(s.on)
     }).reduce((a,b)=>a.max(b))
   }
-  function apply(water:Flow,mirrored:Flow,fresnel:Flow,cinematic:boolean){
+  function apply(water:Flow,mirrored:Flow,fresnel:Flow,cinematic:boolean,cloth=true){
     return Fn(()=>{
       // Resolve shared terms before the branch: a value first written inside
       // it would stay undefined for the rest of the sea.
       const rgb=vec3(water).toVar(),look=vec3(mirrored).toVar(),share=float(fresnel).toVar()
       const q=positionWorld.xz.sub(place.xz),d2=q.dot(q)
       If(d2.lessThan(8100),()=>{
-        rgb.mulAssign(cover(vec3(sun)).mul(direct).mul(.37).oneMinus())
-        if(!cinematic){
+        if(cloth)rgb.mulAssign(cover(vec3(sun)).mul(direct).mul(.37).oneMinus())
+        if(cloth&&!cinematic){
           // Each facet mirrors its own point of the sail, so the image breaks
           // up with the ripples instead of lying on the water like a decal.
           rgb.assign(mix(rgb,vec3(.672,.694,.617),cover(look).mul(share).mul(mirror).mul(.68)))
