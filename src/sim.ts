@@ -8,6 +8,7 @@ import {handleKite,kiteGain,stowed} from './kite-trim.ts'
 import {jibWork,type Deck} from './deck-work.ts'
 import {holdLines,type Berth} from './berth.ts'
 import {engineGain,motored,propeller,screwTurn,together,turnShaft,windDrift,type Engine} from './engine.ts'
+import type {Overboard} from './overboard.ts'
 import {area,excess,hoisted,reefs,workRig} from './reef.ts'
 import {windSea} from './wind-sea.ts'
 import {ballasted,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
@@ -17,7 +18,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,deck:undefined as Deck|undefined,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,overboard:undefined as Overboard|undefined,deck:undefined as Deck|undefined,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
