@@ -1,19 +1,20 @@
 import {beachAt} from './beach-profile.ts'
 import {islandSea} from './swell.ts'
+import {martinoShelter} from './martino-field.ts'
 
 type Height=(x:number,z:number)=>number
 
 // Offset from the game's reference surface. The sea mask has no depth,
 // so the selector must neither uncover its skirt nor open new channels.
 export function manualTide(height:Height){
-  const waves=islandSea(height)
+  const waves=islandSea(height),shelter=martinoShelter(height)
   let level=0
   function set(metres:number){
     if(!Number.isFinite(metres)||metres<0||metres>1.2)throw RangeError('Nivel fuera del escenario')
     level=metres
   }
   function surface(x:number,z:number,time:number,chop=1,size=0){
-    const y=waves.surface(x,z,time,chop,size)
+    const y=waves.surface(x,z,time,chop,size)*shelter(x,z)
     const beach=beachAt(x,z)
     if(!beach)return level+y
     // Spread the last crest over the shallow slope. Keep the same

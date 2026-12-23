@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## Sin publicar · Playa de San Martiño
+
+- Arena, matorral y fachada de la casa de piedra con texturas sacadas de fotos del lugar.
+- Orilla continua: arena seca con rizos, faja firme, arena mojada, restos de marea y lengua de cada ola.
+- Agua con fondo, de transparente a turquesa y azul, con algas y luz ondulada. Se comparte el sombreador del mar.
+- Bolos y afloramientos de granito a partir de rocas reales escaneadas en 3D, con líquenes y franja de marea.
+- Árboles modelados en Blender, casa, ruinas, embarcadero viejo, estacas y boyas.
+- Las tres islas toman el mismo brezal y granito. Afloramientos y bolos escaneados en los acantilados, solo cerca del barco.
+- Cabo Home, las Estelas y Monteferro siguen el mismo método, con el pie de roca desnudo y la banda oscura de la marea. Los bolos antiguos de Monteferro se retiran.
+- Pie de la muralla de Monterreal con granito y rocas escaneadas. Tono de brezal en las laderas altas de la ría.
+- Arboledas en los montes de Vigo, Cangas, Morrazo y Baiona, situadas según el color de la ortofoto. Dos triángulos por arboleda y la mitad de ellas a distancia.
+
 ## En desarrollo
 
 - **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
