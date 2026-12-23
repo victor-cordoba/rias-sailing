@@ -8,7 +8,7 @@ const plain=['x','z','speed','yaw','heel','boom','leeway','sway','time','chop','
 const angles=['heading','chopFrom'] as const
 const trims=['tiller','sheet','wind'] as const
 const rivalKeys=['x','z','speed','heel','boom','jibBack','time'] as const
-const own=plain.length+angles.length+trims.length+1+5,each=rivalKeys.length+2
+const own=plain.length+angles.length+trims.length+1+7,each=rivalKeys.length+2
 export const every=6
 
 export function logbook(minutes=6,crews=3){
@@ -33,6 +33,7 @@ export function logbook(minutes=6,crews=3){
     for(const k of trims)data[n++]=c[k]
     data[n++]=c.from
     data[n++]=s.kite.hoist;data[n++]=s.kite.fill;data[n++]=s.kite.side
+    data[n++]=s.rig.main;data[n++]=s.rig.jib
     data[n++]=s.deck?.port??-1;data[n++]=s.deck?.starboard??-1
     race?.rivals.forEach(r=>{
       for(const k of rivalKeys)data[n++]=r.s[k]
@@ -56,6 +57,7 @@ export function logbook(minutes=6,crews=3){
     for(const k of trims)c[k]=line()
     c.from=arc()
     s.kite={...s.kite,hoist:line(),fill:line(),side:line()}
+    s.rig={...s.rig,main:line(),jib:line()}
     const port=line(),starboard=line()
     s.deck=port<0?undefined:{port,starboard}
     s.hiker=hand

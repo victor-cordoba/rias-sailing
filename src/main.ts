@@ -34,6 +34,7 @@ import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {weights} from './hiking'
 import {kiteWords} from './kite-trim'
+import {hoisted,planOf,plans,reefs,rigWords} from './reef'
 import {apparent,signed,backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
 
 void freshStart()
@@ -361,6 +362,29 @@ async function launch(){
     get('kite-state').textContent=kiteWords(s.kite,twa,awa)
     kitePad.setAttribute('aria-pressed',String(s.kite.up))
   }
+  // Main and jib together, on the same pad as the trapeze of the small boats.
+  // Tours, races and drills go with everything up.
+  const sailRoom=()=>reefs(s.boat)&&cruise&&!guide&&!race&&!practising
+  function trimSails(value:string){
+    s.rig.plan=planOf(value)
+    lastUi=-500
+  }
+  function sailReadout(){
+    if(!reefs(s.boat))return
+    const room=sailRoom()
+    if(!room&&s.rig.plan!=='full')s.rig=hoisted()
+    get('wire-pad').hidden=!room
+    if(!room)return
+    if(quickHarness.dataset.list!=='sails'){
+      quickHarness.replaceChildren(...Object.entries(plans).map(([id,p])=>new Option(p.label,id)))
+      quickHarness.setAttribute('aria-label','Izar, arriar o tomar rizos')
+      quickHarness.dataset.list='sails'
+    }
+    if(quickHarness.value!==s.rig.plan)quickHarness.value=s.rig.plan
+    const air=apparent(s,c)
+    get('wire-mode').textContent='Velas · '+plans[s.rig.plan].label
+    get('wire-level').textContent=rigWords(s.rig,air.angle,c.wind,s.heel,fleet[s.boat].maxHeel)
+  }
   // Two winches: hold to haul, tap to let the turns go.
   // Repetición: coloca cada muestra en el barco y al salir devuelve el de verdad.
   const log=logbook()
@@ -449,9 +473,10 @@ async function launch(){
   function quickList(from:HTMLElement,label:string){
     quickHarness.replaceChildren(...Array.from(from.children,option=>option.cloneNode(true)))
     quickHarness.setAttribute('aria-label',label)
+    quickHarness.dataset.list='body'
   }
   harness.onchange=()=>trimWire(harness.value)
-  quickHarness.onchange=()=>s.boat==='ilca'?trimWeight(quickHarness.value):trimWire(quickHarness.value)
+  quickHarness.onchange=()=>reefs(s.boat)?trimSails(quickHarness.value):s.boat==='ilca'?trimWeight(quickHarness.value):trimWire(quickHarness.value)
   const fittingTitle=()=>s.boat==='cat16'?'Ver carro y aparejo':s.boat==='ilca'?'Ver polea y escota':'Ver winche y escota'
   const helmTitle=()=>fleet[s.boat].wheel?'Rueda':'Caña'
   function boatDetails(){
@@ -460,7 +485,7 @@ async function launch(){
     selectBoat.value=s.boat
     get('foil').hidden=s.boat!=='ilca'
     get('trapeze').hidden=s.boat!=='cat16'
-    get('wire-pad').hidden=s.boat!=='cat16'&&s.boat!=='ilca'
+    get('wire-pad').hidden=reefs(s.boat)&&!sailRoom()
     if(s.boat==='cat16'){quickList(harness,'Cambiar trapecio');trimWire(harness.value)}
     if(s.boat==='ilca'){quickList(weightList,'Mover el peso');trimWeight(weightList.value)}
     trimBoard()
@@ -1364,6 +1389,7 @@ async function launch(){
         lensBearing.dataset.target=marks.value
       }
       kiteReadout()
+      sailReadout()
       deckReadout()
       if(s.boat==='cat16'){
         const cm=Math.round(100*catClearance(s.heel))

@@ -73,6 +73,10 @@ Abre **Ajustes → Imagen** y toca **Guardar para jugar sin red**. Baja el juego
 
 En el iPhone, añádelo antes a la pantalla de inicio (**Compartir → Añadir a pantalla de inicio**) y guarda la copia desde ese icono, porque no comparte los datos con Safari.
 
+### Toma rizos, iza y arría
+
+En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y elige **Todo el trapo**, **Primer rizo**, **Segundo rizo**, **Solo foque** o **Velas abajo**. La mayor se pliega sobre la botavara y el foque se enrolla en su estay. Con menos vela el barco escora y abate menos. Con poco viento pierde velocidad; por encima de unos 20 nudos, en ceñida, un rizo lo hace más rápido, porque deja de arrastrar la regala por el agua. Para subir la mayor hay que ponerse cerca del viento: si no puede subir, el propio botón avisa con «Aproa al viento para izar». Las velas elegidas se guardan con la travesía. En los paseos, la regata y las prácticas se navega siempre con todo el trapo. Las áreas y las fuerzas son aproximadas.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.

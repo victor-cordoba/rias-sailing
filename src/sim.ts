@@ -6,6 +6,7 @@ import {catStop,rollCat,spill,type Trapeze} from './trapeze.ts'
 import {drawing,polarSpeed} from './polar.ts'
 import {handleKite,kiteGain,stowed} from './kite-trim.ts'
 import {jibWork,type Deck} from './deck-work.ts'
+import {area,excess,hoisted,reefs,workRig} from './reef.ts'
 import {windSea} from './wind-sea.ts'
 import {ballasted,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
 
@@ -14,7 +15,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),deck:undefined as Deck|undefined,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),deck:undefined as Deck|undefined,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
@@ -97,7 +98,13 @@ export function step(s:State,c:Input,dt:number,level=0){
     Math.max(0,1-((twa-116)/51)**2):0
   // Hand-worked jib sheets, only in the deck lesson.
   const work=s.deck&&s.boat==='j80'?jibWork(s.deck,aw.angle):undefined
-  const target = knot*Math.min(model.cap,polarSpeed(s.boat,flow,c.wind)+c.wind*surf*drive)*trim*(work?.drive??1)
+  // Less sail acts like less wind, and lower down. Above its limit a keelboat
+  // heels no further: the rest only drags.
+  const canvas=reefs(s.boat)
+  if(canvas)workRig(s.rig,aw.angle,c.wind,dt)
+  const canvasArea=canvas?area(s.rig):1
+  const over=canvas?excess(aw.speed**2*model.heel*canvasArea**1.5*drive*(.8*Math.max(0,Math.cos(aw.angle*rad))+.6*Math.abs(Math.sin(aw.angle*rad))),model.maxHeel):0
+  const target = knot*(1-.3*over)*Math.min(model.cap,polarSpeed(s.boat,flow,c.wind*Math.sqrt(canvasArea))+c.wind*surf*drive)*trim*(work?.drive??1)
   // The spinnaker adds drive off the wind and only drags when it flogs.
   const kite=s.kite
   if(s.boat==='j80'&&(kite.up||kite.hoist))handleKite(kite,twa,aw.angle,aw.speed,dt)
@@ -127,7 +134,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   if(Math.abs(s.jibBack)<.001)s.jibBack=0
   // The dinghy answers to its sailor. Heeled to leeward it drags and luffs,
   // hiked flat it runs free, and too much weight in a lull bears it away.
-  const rest=-force*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised)
+  const rest=-force*Math.min(model.maxHeel,aw.speed**2*model.heel*canvasArea**1.5)*(1-.32*raised)
   const press=kite.fill*Math.sin(Math.min(Math.PI,awa*rad))*Math.min(24,aw.speed**2*.26)
   let equilibrium=rest-Math.sign(aw.angle)*press,sag=0
   // Pressed too far over, the rudder lifts out and the bow luffs by itself.
@@ -153,7 +160,7 @@ export function step(s:State,c:Input,dt:number,level=0){
     // Keels need way on to grip. Close-hauled side force is highest, so
     // these hulls crab a few degrees upwind and hardly at all on a run.
     const grip=Math.min(1,Math.max(0,s.speed/1.2))*(.45+.55*Math.max(0,Math.cos(aw.angle*rad)))
-    s.leeway=ease(s.leeway,-force*grip*model.leeway*Math.min(1.3,aw.speed/(15*knot)),dt,.65)
+    s.leeway=ease(s.leeway,-force*grip*Math.sqrt(canvasArea)*model.leeway*Math.min(1.3,aw.speed/(15*knot)),dt,.65)
   }
   // Hull drag grows with the square of speed, so way carries further as it
   // drops. This is what takes the bow through the wind with flogging sails.
@@ -232,7 +239,7 @@ function evolveSea(s:State,c:Input,dt:number){
 export function loadRatio(s:State,c:Input){
   const a=apparent(s,c)
   const {incidence,taut}=sailContact(s,c,Math.abs(a.angle))
-  return Math.min(1,taut*Math.sin(incidence*rad)*(a.speed/(16*knot))**2)
+  return Math.min(1,taut*Math.sin(incidence*rad)*(a.speed/(16*knot))**2)*(reefs(s.boat)?Math.sqrt(s.rig.main):1)
 }
 
 // Standalone reference used by the school and sea tests.
