@@ -3,6 +3,8 @@
 ## En desarrollo
 
 - **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
+- **Vuelve el capitán de barba blanca**. Con gorra, chaquetón azul y pañuelo rojo, es ahora un tripulante aparte: **O Capitán do Carallo**.
+- **Gaspar a bordo**. El tripulante usa el mismo delfín modelado que aparece en la ría, con su gorra de la estrella roja, gafas y placa. Se sienta con la cola recogida, lleva la caña y la escota con las aletas, mira hacia proa y nada de verdad cuando vuelca el ILCA.
 
 ## 0.15.0 · Tripulación, costa y Fariña de noche
 
