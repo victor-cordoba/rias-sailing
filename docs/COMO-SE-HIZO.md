@@ -131,7 +131,7 @@ El proceso completo está en [Geodatos](../GEODATA.md).
 
 ## Los barcos
 
-**No descargamos ningún barco.** No encontramos un modelo externo con la licencia adecuada y no se compró ninguno. Los cuatro cascos se construyen con código TypeScript propio, a partir de medidas públicas y fotos que solo sirvieron para mirar.
+**Los barcos del juego son propios.** No se compró ninguno. Sí descargamos un modelo libre, el [ILCA 7 de olli tuunanen](../assets/ilca7/), con licencia MIT. Sirve para comparar proporciones y no aparece en el juego. Los cuatro cascos se construyen con código TypeScript propio, a partir de medidas públicas y fotos que solo sirvieron para mirar.
 
 | Barco | Referencia |
 | --- | --- |
