@@ -346,7 +346,7 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     // He rises laughing, chin down, to see that the load holds.
     const hello=fetching(s)&&s.fetch>3.55,t=fetching(s)?s.fetch:s.rescue
     gaspar.music.visible=hello
-    gaspar.gesture(hello?.89*ease(t,3.7,4.1):0,hello?.82+.18*Math.sin(17*t):.34+.12*Math.sin(5*t))
+    gaspar.gesture(hello?.89*ease(t,3.65,3.95)-.19*ease(t,4.05,4.4):0,hello?.82+.18*Math.sin(17*t):.34+.12*Math.sin(5*t))
     if(fetching(s)){
       bale.visible=true
       fetch(s,cam,tall,bale)
