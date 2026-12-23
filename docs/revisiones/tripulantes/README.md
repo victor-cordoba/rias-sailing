@@ -27,3 +27,11 @@ Estas vistas proceden de los triángulos de la escena y la cámara de tripulante
 | ![Gaspar](gaspar.png) | J/80, 33°, mirando el nombre de la cadena. |
 
 En la rama de desarrollo, usar **Ajustes → Salida → Tripulante → Ver**. El encuadre sigue a la figura. Los [ensayos de postura](../../../tests/skipper.test.mjs) barren vela, caña y escora, comprueban las manos en ambas ruedas y la altura de la cabeza bajo la botavara. El [guion táctil](../../../scripts/fleet.mjs) recorre las cuatro opciones.
+
+## Selector Regata
+
+Elegido entre los de [cinco opciones](../../pruebas/cinco-opciones/README.md), con las rayas de las bandas quietas.
+
+![Los seis tripulantes en iPhone](regata-iphone.jpg)
+
+![Infiesta en iPad](regata-ipad.jpg)
