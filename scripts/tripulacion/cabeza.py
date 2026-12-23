@@ -8,7 +8,9 @@ that `python cabeza.py --frente <model.glb> <picture.png>` renders."""
 import sys,time;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from rig import *
 import bmesh
+from scipy.spatial import cKDTree
 from mathutils.bvhtree import BVHTree
+from cuello import slant,visor,layers,sheet,fill
 SPAN=1.05;SIZE=2048;FACE,HAIR=1.6,1.;t0=time.time()
 def log(*a):print(*a,round(time.time()-t0,1),flush=True)
 def load(path):
@@ -44,7 +46,15 @@ M=np.eye(4);M[:3,:3]=s*R;M[:3,3]=t;me.transform(Matrix(M.tolist()));Q=P@(s*R).T+
 W_=np.array([1+.4*(g(0)-1),1,1+.4*(g(2)-1)]);c0=B[1]*[0,1,1];M=np.diag([*W_,1.]);M[:3,3]=c0-c0*W_;me.transform(Matrix(M.tolist()));Q=(Q-c0)*W_+c0;A=(A@(s*R).T+t-c0)*W_+c0
 # what the crop left behind: collar, shirt and chain
 chin=A[152];warm=C[:,0]-C[:,2];up=Q[:,2]-chin[2];lum=C.mean(1)
-own=p.P['cabeza'];bad=(up+own['corte']-(Q[:,1]-chin[1])*.62<0)
+own=p.P['cabeza'];peak=visor(Q,C,p.body[:13380],A,own)
+if 'tope' in own and not own.get('placas'):
+    # the photograph guessed a thicker neck: under the hair it closes in on the body's own
+    skin_=BVHTree.FromPolygons(p.body[:13380].tolist(),p.a['faceVerts'].reshape(-1,4)[:13378].astype(int).tolist());w_=np.clip((own['tope']+.040-up)/.036,0,1);w_=w_*w_*(3-2*w_)*np.clip((Q[:,1]-chin[1]-.075)/.04,0,1)*(up>-.03)*~peak
+    for i in np.nonzero(w_>0)[0]:
+        l_,n_,_,d_=skin_.find_nearest(Vector(Q[i]))
+        if l_ is not None and d_<.05:Q[i]+=w_[i]*(np.array(l_)+.0012*np.array(n_)-Q[i])
+    me.vertices.foreach_set('co',Q.astype('f').ravel());up=Q[:,2]-chin[2]
+bad=(slant(Q,chin,own)<0)&~peak
 if own.get('placas'):bad|=((up<.046)&(warm<.12))|((up<.088)&(C[:,2]>C[:,0]*.90)&(Q[:,1]>A[234][1]))|((up<.054)&(Q[:,1]>chin[1]+.095))
 # nobody sees the inside of the hair: keep what shows from some direction
 def seen_from(Q,n=90,cell=.0013,slack=.0018):
@@ -56,7 +66,7 @@ def seen_from(Q,n=90,cell=.0013,slack=.0018):
 show=seen_from(Q);log('a la vista',show.mean());E_=np.zeros(len(me.edges)*2,'i');me.edges.foreach_get('vertices',E_);E_=E_.reshape(-1,2)
 for _ in range(3):
     k=show[E_].any(1);show[E_[k].ravel()]=True
-bad|=~show
+bad|=~(show|peak)
 b=bmesh.new();b.from_mesh(me);b.verts.ensure_lookup_table();bmesh.ops.delete(b,geom=[b.verts[i] for i in np.nonzero(bad)[0]],context='VERTS')
 # crumbs: keep pieces of some size
 seen=set();drop=[]
@@ -78,8 +88,14 @@ def thin(target,mask):
     q=points(low);k=mask(q);vg=low.vertex_groups.new(name='z');vg.add(np.nonzero(k)[0].tolist(),1.,'REPLACE');T=np.zeros(len(low.data.loops),'i');low.data.loops.foreach_get('vertex_index',T);part_=k[T.reshape(-1,3)].all(1).sum();n=len(low.data.polygons)
     m=low.modifiers.new('d','DECIMATE');m.ratio=max(.001,(n-part_+target)/n);m.vertex_group='z';m.vertex_group_factor=1000.;m.use_collapse_triangulate=True;bpy.ops.object.modifier_apply(modifier='d');low.vertex_groups.clear()
     log('piezas',n,part_,'->',len(low.data.polygons))
+if peak.any():
+    q=points(low);k=layers(q,peak[cKDTree(Q).query(q)[1]],chin)|(slant(q,chin,own)<0);b=bmesh.new();b.from_mesh(low.data);b.verts.ensure_lookup_table();bmesh.ops.delete(b,geom=[b.verts[i] for i in np.nonzero(k)[0]],context='VERTS');b.to_mesh(low.data);b.free();log('hojas de visera fuera',k.sum())
 face_=lambda q:(np.linalg.norm((q-(A[1]+[0,.050,.012]))/[.080,.078,.082],axis=1)<1)&(q[:,2]<A[10][2]-.004)
 thin(int(tris*.66),lambda q:~face_(q));thin(int(tris*.34),face_)
+if peak.any(): # sewn on after thinning, so that its edge stays whole
+    T=np.zeros(len(me.loops),'i');me.loops.foreach_get('vertex_index',T);vs,fs,plain=sheet(BVHTree.FromPolygons(points(o).tolist(),T.reshape(-1,3).tolist()),chin);n0=len(low.data.vertices);b=bmesh.new();w=[b.verts.new(x) for x in vs];[b.faces.new([w[i] for i in f]) for f in fs];bmesh.ops.triangulate(b,faces=b.faces[:]);bmesh.ops.recalc_face_normals(b,faces=b.faces[:])
+    if sum(f.normal.dot(f.calc_center_median()-Vector(chin+[0,.105,.08]))*f.calc_area() for f in b.faces if all(v.index<45*13 for v in f.verts))<0:bmesh.ops.reverse_faces(b,faces=b.faces[:])
+    x=bpy.data.meshes.new('visera');b.to_mesh(x);b.free();x.polygons.foreach_set('use_smooth',[True]*len(x.polygons));x=bpy.data.objects.new('visera',x);bpy.context.scene.collection.objects.link(x);bpy.ops.object.select_all(action='DESELECT');x.select_set(True);low.select_set(True);bpy.context.view_layer.objects.active=low;bpy.ops.object.join();log('visera',len(vs))
 log('ligera',len(low.data.vertices),len(low.data.polygons))
 # a layout of its own: the face in one piece and larger than the hair
 l=low.data;q=points(low);T=np.zeros(len(l.loops),'i');l.loops.foreach_get('vertex_index',T);T=T.reshape(-1,3);n_=np.cross(q[T[:,1]]-q[T[:,0]],q[T[:,2]]-q[T[:,0]]);n_/=np.maximum(1e-12,np.linalg.norm(n_,axis=1,keepdims=True));fc=q[T].mean(1)
@@ -109,5 +125,11 @@ for name,kind,src in(('relief','NORMAL',im),('colour','EMIT',im),('rough','EMIT'
 def pix(i):
     a=np.zeros(i.size[0]*i.size[1]*4,'f');i.pixels.foreach_get(a);return a.reshape(i.size[1],i.size[0],4)[::-1,:,:3]
 l=low.data;T=np.zeros(len(l.loops),'i');l.loops.foreach_get('vertex_index',T);uv=np.zeros(len(l.loops)*2,'f');l.uv_layers[0].data.foreach_get('uv',uv);N=np.zeros(len(l.vertices)*3,'f');l.vertices.foreach_get('normal',N)
-np.savez(f'{TMP}/cabeza-{id}.npz',q=points(low),N=N.reshape(-1,3),T=T.reshape(-1,3),uv=uv.reshape(-1,3,2),colour=(pix(out['colour'])*255).astype('u1'),rough=(pix(out['rough'])[...,1]*255).astype('u1'),relief=(pix(out['relief'])*255).astype('u1'),marks=A,hq=points(o)[::6])
+if peak.any(): # the edge and the underside face torn sheets: plain cloth instead
+    t=T.reshape(-1,3);mask=fill(uv.reshape(-1,3,2)[(t.min(1)>=n0)&plain[np.maximum(0,t-n0)].any(1)],SIZE)[::1]
+else:mask=None
+def patch(a,v):
+    if mask is not None:a[mask]=v
+    return a
+np.savez(f'{TMP}/cabeza-{id}.npz',q=points(low),N=N.reshape(-1,3),T=T.reshape(-1,3),uv=uv.reshape(-1,3,2),colour=(patch(pix(out['colour']),[.36,.40,.42])*255).astype('u1'),rough=(patch(pix(out['rough']),.8)[...,1]*255).astype('u1'),relief=(patch(pix(out['relief']),[.5,.5,1.])*255).astype('u1'),marks=A,hq=points(o)[::6],**({'visera':n0} if peak.any() else {}))
 bpy.data.objects.remove(o);bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/cabeza-{id}.blend');log('lista')

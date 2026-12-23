@@ -2,9 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {skipperPose,buildSkipper} from '../src/skipper.ts'
+import {catPose} from '../src/cat-pose.ts'
 import {start} from '../src/sim.ts'
 import {readFileSync} from 'node:fs'
-import {gasparSkin,gasparSolver} from '../src/gaspar-crew.ts'
+import {gasparSkin,gasparSolver,grounds} from '../src/gaspar-crew.ts'
 import {parseGaspar} from '../src/gaspar-model.ts'
 
 const ids=['nemo','gabi','infiesta','patoso','capitan','gaspar']
@@ -124,5 +125,31 @@ test('Gaspar a bordo · las aletas alcanzan la caña y la rueda sin deformar el 
     const size=box.getSize(new T.Vector3())
     assert.ok(size.length()<2.5&&size.y>.5)
     assert.ok(Math.min(...near)<.09,boat+' '+boom+' '+near)
+  }
+})
+
+test('Gaspar a bordo · la cola descansa en los cuatro barcos y cambia de banda sin saltos',()=>{
+  const file=readFileSync(new URL('../public/gaspar/gaspar.bin',import.meta.url))
+  const model=parseGaspar(file.buffer.slice(file.byteOffset,file.byteOffset+file.length))
+  const {matrices,solve}=gasparSolver(model.header.hinge),m=new T.Matrix4()
+  const spine=[.41,.55,.7,.85,1,1.15,1.29],bone=z=>[0,.13,.27,.41,.55,.7,.85,1,1.15,1.29].indexOf(z)
+  for(const boat of [...boats,'cat16']){
+    let before
+    for(let boom=-60;boom<=60;boom+=.5){
+      const s=Object.assign(start(boat),{boom,heel:-boom*.35,time:3})
+      if(boat==='cat16')Object.assign(s,{crewSide:-Math.max(-1,Math.min(1,boom/18)),settle:0})
+      const {frames}=boat==='cat16'?catPose(s,0,true):skipperPose(s,0),{height}=grounds[boat]
+      solve(frames,undefined,grounds[boat])
+      const points=spine.map(z=>new T.Vector3(0,0,z).applyMatrix4(m.fromArray(matrices,16*bone(z))))
+      const gaps=points.map(p=>p.y-height(p.x,p.z))
+      // Nothing sinks into the boat, and he stays close to it even while crossing.
+      assert.ok(Math.min(...gaps)>-.01,boat+' '+boom+' '+gaps.map(g=>g.toFixed(2)))
+      assert.ok(Math.min(...gaps)<(Math.abs(boom)>30?.2:.35),boat+' '+boom+' '+gaps.map(g=>g.toFixed(2)))
+      // Settled on a side, the flukes lie on the sole.
+      if(Math.abs(boom)>40&&boat!=='cat16')assert.ok(gaps.at(-1)<.12,boat+' '+boom+' '+gaps.at(-1))
+      const tail=points.at(-1)
+      if(before)assert.ok(tail.distanceTo(before)<.45,boat+' '+boom+' '+tail.distanceTo(before))
+      before=tail
+    }
   }
 })

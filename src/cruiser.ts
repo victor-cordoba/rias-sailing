@@ -281,7 +281,7 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
       metal.disc(wx,wy+.07,wz,.078,.01,steel)
       metal.disc(wx,wy+.08,wz,.073,.122,steel)
       if(wz>1)winch(metal,rig,drum(true,side),.073,[],line,4)
-      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,.322],[side*.646,1.696,.392]],0xa24836,4)
+      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,.322],[side*.646,1.696,.392]],0xcdc6b6,4)
     }
     blockFeet(metal,true,side)
   }

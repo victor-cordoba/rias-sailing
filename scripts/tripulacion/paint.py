@@ -75,6 +75,8 @@ for k,i in part.items():
         if MADE:
             # the body takes the skin of the head, and near the cut its local tone
             import cabeza_piel as cp;c=cp.match(c,q if k=='head' else None,g/g.mean())
+        if MADE and MADE.get('placas') and k=='head':
+                M_=cp.M;m=ss(.061,.067,q[:,2]-M_[152][2]+.0012*a8)*ss(.085,.105,q[:,1]-M_[152][1]);c=c*(1-m[:,None])+np.array([.030,.019,.013])*(1+.5*a2)[:,None]*m[:,None]
         lum=np.zeros((SZ,SZ),'f4');lum[M]=g[:,0];sm=nd.gaussian_filter(lum,3)/np.maximum(.01,nd.gaussian_filter(M.astype('f4'),3));h=np.clip((lum-sm)[M]/np.maximum(.05,sm[M]),-.35,.35)*.0011+a2*.00004
         ro=np.full(len(x),.50)+.03*a8
         if k=='head':ro-=.10*np.exp(-((q[:,0]/.03)**2+((q[:,2]-D['nose'][2]-.045)/.06)**2))
@@ -150,20 +152,24 @@ for k,i in part.items():
         c=c*(1+.03*a40+.035*a160+.012*f)[:,None];put(M,c);hgt[M]=h;rough[M]=ro
     elif k=='trousers':
         c=np.tile(hexl({'sito':0x35547c,'capitan':0x20242b,'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0xb9a988 if people[id].get('prenda')=='hippie' else 0x26344a,'patoso':0xc77f78}[id]),(len(x),1));kz=D['knee'][2]
-        kn=band(z,kz-.10,kz+.085,.001)*front*(id not in('patoso','infiesta','nemo','capitan','sito'));c=c*(1-.0*kn[:,None])+kn[:,None]*hexl(0x26323c if id!='infiesta' else 0x2f302a)*.55;h=kn*.0008+.00007*a2+.00003*f
+        h=.00007*a2+.00003*f
         sm=np.exp(-((y+.01)/.0012)**2)*(z<hip-.1);h-=sm*.0005;c=c*(1+.07*a40+.06*a160+.03*f)[:,None]
         if MADE or id in HANG:
             # worn cloth: pale on the thigh and the knee, darker along seams, with a stitched hem and soft folds
             J_=D['J'];az_=D['J']['foot.L'][2];hz_=az_+.012 if id!='patoso' else kz+.045;t_=np.arctan2(y-D['knee'][1],abs(x)-D['knee'][0]);jean=id=='infiesta'
             wear=(np.exp(-((z-(hip-.17))/.13)**2)*.8+np.exp(-((z-kz-.01)/.06)**2))*ss(.02,-.05,y)*np.clip(.7+.25*a40+.2*a160,0,1.2);c=c*(1+(.55 if jean else .22)*wear)[:,None]
-            wv=z+.010*np.sin(t_*2+.6)+.006*np.sin(t_*3+z*21);fold=np.sin(wv*2*np.pi/.047)*np.clip(.5+.6*np.sin(z*23+t_*1.7),0,1)
-            low_=ss(hz_+.16,hz_+.02,z)*(id!='patoso')+.8*np.exp(-((z-kz)/.06)**2)*ss(-.02,.03,y-D['knee'][1]);h+=.0016*fold*low_;c=c*(1+.05*fold*low_)[:,None]
+            # folds that start and die at different heights on each leg: evenly spaced they read as rings
+            sd=np.sign(x);fold=0*z
+            for n_,(zf,tf,lean,wide,amp) in enumerate(((.045,.4,.022,.010,1.),(.078,-1.7,-.030,.013,.8),(.112,2.3,.026,.012,.7),(.150,-.6,-.020,.016,.45))):
+                zf=hz_+zf+.011*sd*(-1)**n_;dt=np.angle(np.exp(1j*(t_-tf*sd)));u_=(z-zf-lean*np.sin(dt)-.004*np.sin(3*dt+n_))/wide;fold=fold+amp*np.exp(-(dt/.95)**2)*(1.5*np.exp(-u_**2)-.9*np.exp(-((u_-1.5)/1.1)**2))
+            wv=z+.010*np.sin(t_*2+.6);fold=fold+.6*np.sin(wv*2*np.pi/.047)*np.clip(.5+.6*np.sin(z*23+t_*1.7),0,1)*np.exp(-((z-kz)/.06)**2)
+            low_=ss(hz_+.24,hz_+.17,z)*(id!='patoso')+.8*np.exp(-((z-kz)/.06)**2)*ss(-.02,.03,y-D['knee'][1]);h+=.0016*fold*low_;c=c*(1+.05*fold*low_)[:,None]
             st=np.exp(-((z-hz_-.022)/.0008)**2)+np.exp(-((z-hz_-.026)/.0007)**2)*(id!='infiesta')*0;h-=st*.0005;c=c*(1-.22*st)[:,None]
             if jean:tw=np.cos((x+y+z*1.6)*2*np.pi/.0021);h+=.00005*tw;c=c*(1+.07*tw)[:,None];s2=np.exp(-((y+.017)/.0008)**2)*(z<hip-.1);c=c*(1-.25*s2)[:,None]+hexl(0x9a7440)*(.25*s2)[:,None]
         if id=='sito': # washed denim: twill, pale thighs, double seams
             tw=np.sin((x*1.6+z)*2*np.pi/.0019);wash=np.exp(-((z-(kz+.13))/.13)**2)*front*np.clip(.55+.25*a40,0,1)+.45*np.exp(-((z-kz)/.05)**2)*front;c=c*(1+.10*tw+.07*a2)[:,None]*(1+.75*wash)[:,None];h+=.00006*tw
             for o_ in(.0055,.0085):st=np.exp(-((y+.01-o_)/.0005)**2)*(np.sin(z*2*np.pi/.004)>-.3)*(z<hip-.05);c=c*(1-st[:,None])+hexl(0xc68a45)*st[:,None]
-        put(M,np.clip(c,0,1));hgt[M]=h;rough[M]=.78-.06*kn
+        put(M,np.clip(c,0,1));hgt[M]=h;rough[M]=.78
     elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest','web','lapel','coat') or k.startswith('gilt'):
         a=np.arctan2(q[:,0],-(q[:,1]-D['Hc'][1]));e=np.arctan2(q[:,2]-D['Hc'][2],np.hypot(q[:,0],q[:,1]-D['Hc'][1]));h=.00004*a2;ro=np.full(len(x),.95)
         if k=='hat' and id=='nemo':
@@ -242,8 +248,10 @@ q_=Z['R'];A_=np.stack([abs(q_[...,0]),q_[...,1],q_[...,2]],-1);f_=ss(.035,.075,(
 HIDE=np.zeros(ao.shape);x_,y_,z_=(q_[...,i] for i in range(3))
 if MADE or id in HANG:
     kz_=D['knee'];front=ss(.05,.0,y_)
-    HIDE=np.where(pid==part['jacket'],(1.25*ss(neck-.16,neck-.26,z_) if id in HANG else ss(hip+.16,hip+.08,z_))*(abs(x_)<.26)*front,0)+np.where(pid==part['trousers'],np.maximum(ss(hip-.20,hip-.08,z_)*(.4+.6*front),np.exp(-((z_-kz_[2])/.075)**2)*ss(kz_[1]-.03,kz_[1]+.02,y_)),0)
-    if id in('nemo','capitan'):HIDE=np.maximum(HIDE,np.where(pid==part['jacket'],np.maximum(np.exp(-(((A_-el)**2).sum(-1)/.065**2)**2)*.95,1.3*np.exp(-((A_-sh-np.array([-.015,0,-.085]))**2).sum(-1)/.085**2)),0));HIDE=np.where(pid==part['trousers'],np.maximum(HIDE,2.2*np.exp(-((z_-kz_[2])/.085)**4)*ss(kz_[1]-.045,kz_[1]+.0,y_)),HIDE) # the arm was baked bent
+    end_=D['J']['foot.L'][2]+.012 if id!='patoso' else kz_[2]+.045 # hems
+    HIDE=np.where(pid==part['jacket'],(1.25*ss(neck-.16,neck-.26,z_) if id in HANG else ss(hip+.16,hip+.08,z_))*(abs(x_)<.26)*front,0)+np.where(pid==part['trousers'],np.maximum(1.4*ss(hip-.25,hip-.13,z_),np.exp(-((z_-kz_[2])/.075)**2)*ss(kz_[1]-.03,kz_[1]+.02,y_)+1.3*ss(end_+.075,end_+.045,z_)),0)
+    if id in('nemo','capitan'):HIDE=np.maximum(HIDE,np.where(pid==part['jacket'],np.maximum(np.exp(-(((A_-el)**2).sum(-1)/.065**2)**2)*.95,1.3*np.exp(-((A_-sh-np.array([-.015,0,-.085]))**2).sum(-1)/.085**2)),0)) # the arm was baked bent
+    if id!='patoso':HIDE=np.where(pid==part['trousers'],np.maximum(HIDE,2.2*np.exp(-((z_-kz_[2])/.085)**4)*ss(kz_[1]-.045,kz_[1]+.0,y_)),HIDE)
     ao=ao+(1-ao)*np.minimum(1,.9*HIDE)
 if MADE:ao=np.where(pid==part['head'],ao+(1-ao)*.7,ao) # shaded by a jaw that is no longer there
 eye=pid==part.get('eyes',-9);k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
