@@ -1,21 +1,22 @@
 import * as T from 'three/webgpu'
 import {catFrame,catSkin,patin,bow,frontBeam,aftBeam,meshY,front,back,fabric,frontY} from './cat-lines.ts'
 export {frontY} from './cat-lines.ts'
-import {batch} from './deck.ts'
+import {deckBatch} from './deck.ts'
 import type {Point} from './cat-rig.ts'
 
-const china=0xeeeade,ink=0x122f45,metal=0x89949c
-type Parts=ReturnType<typeof batch>
+const china=0xf4f3ed,ink=0x18262f,metal=0x89949c
+type Parts=ReturnType<typeof deckBatch>
 
 // Two continuous shells. The waterline solver and the visible immersed
 // skin call the same function. Split the deck lip from the topsides so its
 // narrow turned edge can catch the low sun without rounding off the bow.
 export function catHulls(group:T.Group){
-  const pos:number[]=[],colors:number[]=[],tri:number[]=[],tint=new T.Color()
+  const pos:number[]=[],colors:number[]=[],grip:number[]=[],tri:number[]=[],tint=new T.Color()
   const n=72,m=22
   const stations=Array.from({length:n+1},(_,i)=>bow*(1-2*(i/n)**1.36))
-  function point(p:Point,c:number){
+  function point(p:Point,c:number,tread=0){
     pos.push(...p)
+    grip.push(tread)
     tint.setHex(c)
     colors.push(tint.r,tint.g,tint.b)
     return pos.length/3-1
@@ -36,15 +37,19 @@ export function catHulls(group:T.Group){
         point([side*(patin+w*f),catSkin(frame,f),z],china)
       }
       const cap=pos.length/3
-      for(const [f,h] of [[-1,0],[-1.03,.003],[-1.03,.013],[-1,.018],[-.84,.022],
-        [-.52,.028],[0,.032],[.52,.028],[.84,.022],[1,.018],[1.03,.013],[1.03,.003],[1,0]]){
-        point([side*(patin+w*f),edge+h,z],0xfaf7eb)
+      // The rolled flange stays polished around the moulded tread. Its
+      // lower return traps a little shade even without a shadow map.
+      for(const [f,h] of [[-1,0],[-1.03,.003],[-1.03,.013],[-1,.018],[-.88,.022],[-.81,.023],
+        [-.52,.028],[0,.032],[.52,.028],[.81,.023],[.88,.022],[1,.018],[1.03,.013],[1.03,.003],[1,0]]){
+        const tread=Math.abs(f)<=.81&&Math.abs(z)<2.4
+        point([side*(patin+w*f),edge+h,z],h<.005?0xbabcb6:tread?0xe6e6dd:0xfbfaf4,tread?1:0)
       }
-      if(i){strip(lower,start,m+1,side<0);strip(upper,cap,13,side<0)}
+      const capSize=pos.length/3-cap
+      if(i){strip(lower,start,m+1,side<0);strip(upper,cap,capSize,side<0)}
       if(!i||i===n){
         const ring:number[]=[]
         const center=point([side*patin,(edge+frame.bottom)*.5,z],china)
-        for(let k=start;k<cap+12;k++)ring.push(point([pos[k*3],pos[k*3+1],z],china))
+        for(let k=start;k<cap+capSize-1;k++)if(k!==cap)ring.push(point([pos[k*3],pos[k*3+1],z],china))
         for(let k=0;k<ring.length;k++){
           const j=(k+1)%ring.length
           if((i===n)===(side>0))tri.push(center,ring[j],ring[k])
@@ -54,28 +59,57 @@ export function catHulls(group:T.Group){
       lower=start
       upper=cap
     }
-    // Three original waterline tapes follow the sheer instead of a plane.
-    // Recover the outboard ordinate of the same curved section at each height.
-    for(const [top,depth,c] of [[.03,.029,ink],[.061,.012,0x29979f],[.076,.014,0xc45239]]){
-      for(let i=0;i<=56;i++){
-        const j=pos.length/3
-        for(const h of [top+depth,top]){
-          const z=bow+.225+(4.715*i/56)-.39*h
+    // Four faired sockets at the pylon roots. Sink the skirt into the
+    // crowned top so its rim meets the deck around the whole ellipse.
+    for(const z of [frontBeam,aftBeam]){
+      const y=catFrame(z).edge
+      let prev=0
+      for(const [h,r,c] of [[.024,.089,0xabb2b1],[.033,.087,0xe2e3df],[.036,.074,china],
+        [.046,.060,china],[.065,.046,china],[.082,.042,china],[.084,.036,0xc6c8c3]]){
+        const start=pos.length/3
+        for(let i=0;i<=20;i++){
+          const a=i*Math.PI/10
+          point([side*patin+r*Math.cos(a),y+h,z+r*1.17*Math.sin(a)],c)
+        }
+        if(prev)strip(prev,start,21,false)
+        prev=start
+      }
+    }
+    // The paint sits on the steep outboard face, tucked below the lip.
+    // Leave the bow clear. The two fans aft pick up the sail colours.
+    function panel(from:number,to:number,top:number,base:number,c:number){
+      const cuts=Math.ceil((to-from)*18),rows=8
+      for(let i=0;i<=cuts;i++){
+        const start=pos.length/3
+        const t=from+(to-from)*i/cuts
+        for(let j=0;j<=rows;j++){
+          const v=base+(top-base)*j/rows
+          const z=t+(.27-.09*t)*v
+          const h=.042+v*(.224-.052*(t/2.5)**2)
           const {w,edge,bottom}=catFrame(z)
           const u=(1-(h/(edge-bottom))**2)**(1/2.32)
           point([side*(patin+w*(.37+.63*u)+.0016),edge-h,z],c)
         }
-        if(i)strip(j-2,j,2,side>0)
+        if(i)strip(start-rows-1,start,rows+1,side>0)
       }
     }
+    panel(.01,.12,0,1,0xdb5942)
+    panel(.15,.32,0,1,0xe8a342)
+    panel(.35,.65,0,1,0x279aa7)
+    panel(.68,1.52,0,.69,0x155069)
+    panel(.68,1.52,.74,1,0x243845)
+    panel(1.57,2.31,0,.69,0x203848)
+    panel(1.57,2.31,.74,1,0x188499)
   }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  g.setAttribute('deckGrip',new T.Float32BufferAttribute(grip,1))
   g.setIndex(tri)
   g.computeVertexNormals()
   const hulls=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.255}))
   hulls.name='Cat 16 · Patines'
+  hulls.userData.topsides=true
   group.add(hulls)
 }
 
@@ -87,7 +121,11 @@ function cloth(group:T.Group){
     const x=side*(.073+.999*j/16),z=front+(back-front)*i/18
     const k=verts.length/3
     verts.push(x,fabric(x,z),z)
-    uv.push(3*x,3*z)
+    // Strain fans away from the lacing. Bend only the yarn coordinates,
+    // leaving the crew contact surface and the toe straps on fabric().
+    const load=Math.exp(-11*(Math.abs(x)-.073))
+    const phase=(z-front-.045)*Math.PI*31/(back-front-.104)
+    uv.push(3*x,3*z+load*Math.sin(phase)*.017*side)
     if(i&&j){
       if(side===1)faces.push(k-18,k-1,k,k,k-17,k-18)
       else faces.push(k-18,k,k-1,k,k-18,k-17)
@@ -97,27 +135,35 @@ function cloth(group:T.Group){
   g.setAttribute('position',new T.Float32BufferAttribute(verts,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   g.computeVertexNormals()
-  const pixels=new Uint8Array(256*256*4)
-  for(let i=0;i<256;i++)for(let j=0;j<256;j++){
-    const h=Math.cos(Math.PI*i/2)*Math.cos(Math.PI*j/2)
-    const v=(i%4&&j%4?217:132)+34*h
-    pixels.set([v,v,v,255],(256*i+j)*4)
+  // One cell is 5.2 mm. Round vinyl yarns cross in alternating order.
+  // Mipmaps close the subpixel holes rather than flickering at distance.
+  const n=512,pixels=new Uint8Array(n*n*4)
+  let seed=2387
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const span=(u:number)=>Math.sqrt(Math.max(0,1-((u%8-3.5)/2.86)**2))
+    const a=span(i),b=span(j)
+    const over=(i>>3)%2===(j>>3)%2
+    const crown=over?a:b,under=over?b:a
+    seed=Math.imul(seed,16807)>>>0
+    const v=Math.round(43+124*Math.max(a,b)+44*crown+14*under+18*seed/4294967296)
+    pixels.set([v,v,v,a||b?255:0],(n*i+j)*4)
   }
-  const map=new T.DataTexture(pixels,256,256)
+  const map=new T.DataTexture(pixels,n,n)
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.minFilter=T.LinearMipMapLinearFilter
   map.magFilter=T.LinearFilter
+  map.anisotropy=4
   map.generateMipmaps=map.needsUpdate=true
   const bed=new T.Mesh(g,new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.0017,
-    color:0x953b43,roughness:.855,side:T.DoubleSide}))
+    color:0x485963,roughness:.62,alphaTest:.46,side:T.DoubleSide}))
   bed.name='Cat 16 · Trampolín'
   group.add(bed)
 }
 
 export function trampoline(group:T.Group,frame:Parts){
   cloth(group)
-  const sewn=batch(group,.04,.83)
-  const cord=0xf1ead4,seam=0x682332
+  const sewn=deckBatch(group,.04,.83)
+  const cord=0xe4dfd1,seam=0x19212a
   for(let i=0;i<20;i++){
     const x=-1.04+.104*i
     frame.rod([x,frontY(x),frontBeam],[x+.104,frontY(x+.104),frontBeam],.032,ink)
@@ -127,11 +173,20 @@ export function trampoline(group:T.Group,frame:Parts){
   for(const side of [-1,1]){
     const x=side*1.093
     frame.rod([x,meshY,frontBeam],[x,meshY,aftBeam],.023,ink)
+    // Thin grip tape wound over the rail where the crew braces its feet.
+    for(const start of [-.34,.58]){
+      sewn.loft(Array.from({length:145},(_,i)=>{
+        const a=i*Math.PI/6,z=start+i*.067/12
+        return [[-.011,.024],[.011,.024],[.011,.022],[-.011,.022]]
+          .map(([d,r])=>[x+r*Math.cos(a),meshY+r*Math.sin(a),z+d])
+      }),0x566268)
+    }
     for(const z of [frontBeam,aftBeam]){
       const y=catFrame(z).edge
-      frame.disc(side,y+.023,z,.061,.027,metal)
-      frame.disc(side,y+.05,z,.036,meshY-y-.05,0xaeb9bb)
-      frame.panel(1.02*side,meshY-.046,z,.215,.091,.137,.032,0x34434c)
+      frame.disc(side,y+.079,z,.036,meshY-y-.079,ink)
+      frame.disc(side,y+.084,z,.039,.008,0x303840)
+      frame.panel(1.02*side,meshY-.046,z,.215,.091,.137,.032,0x28313a)
+      frame.rod([side*1.126,meshY,z],[side*1.132,meshY,z],.016,metal)
       for(const d of [-.045,.045])frame.screw(1.02*side+d,meshY+.046,z,.009)
     }
     // Straps run fore and aft, raised off the fabric at the arches.
@@ -167,9 +222,18 @@ export function trampoline(group:T.Group,frame:Parts){
   function lace(points:Point[]){
     for(let j=0;j<points.length;j++){
       const [x,y,z]=points[j]
-      sewn.disc(x,y-.007,z,.014,.019,0xadb5b0)
-      sewn.disc(x,y+.012,z,.007,.002,ink)
-      if(j)sewn.rod(points[j-1],points[j],.0041,cord)
+      sewn.disc(x,y-.012,z,.014,.011,0x858f96)
+      sewn.disc(x,y-.001,z,.011,.002,0xc9cdc8)
+      sewn.disc(x,y+.001,z,.006,.001,ink)
+      if(j){
+        const [u,h,w]=points[j-1]
+        const step=Math.hypot(u-x,w-z)
+        const dx=(x-u)*.012/step,dz=(z-w)*.012/step
+        const a:Point=[u+dx,h+.007,w+dz],b:Point=[x-dx,y+.007,z-dz]
+        sewn.rod(points[j-1],a,.0038,cord)
+        sewn.rod(a,b,.0038,cord)
+        sewn.rod(b,points[j],.0038,cord)
+      }
     }
   }
   lace(Array.from({length:32},(_,i)=>{

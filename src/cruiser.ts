@@ -5,22 +5,23 @@ import * as T from 'three/webgpu'
 import {lines,cord,winch} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
 import {drum} from './sheet-route.ts'
-import {batch} from './deck.ts'
+import {deckBatch} from './deck.ts'
 
 // Original Oceanis 34.1 study. Local metres, bow -Z, waterline Y=0.
 // The hull lines, cabin and fittings are illustrative, not builder's plans.
 type Point=[number,number,number]
 type Section=[number,number,number][]
-const ivory=0xf2f0e9,glass=0x142d3a,steel=0xb6c5c9,alloy=0x69767e
+const ivory=0xf2f0e9,glass=0x101b29,steel=0xb6c5c9,alloy=0x69767e
 const caulk=0x49352a,teak=0xab7248,graphite=0x202c33,navy=0x203d50
-
+const pearl=0xc7c4c0,carbon=0x181c22
 
 function surfaces(boat:T.Group){
   const xyz:number[]=[],rgb:number[]=[],indices:number[]=[],paint=new T.Color()
-  const pad=0xbecac8,grip:number[]=[]
-  function vertex(x:number,y:number,z:number,color:number){
+  const pad=0xbecac8,grip:number[]=[],acrylic:number[]=[]
+  function vertex(x:number,y:number,z:number,color:number,glazed=false){
     xyz.push(x,y,z)
     grip.push(color===pad?1:0)
+    acrylic.push(glazed?1:0)
     paint.setHex(color)
     rgb.push(paint.r,paint.g,paint.b)
   }
@@ -55,6 +56,11 @@ function surfaces(boat:T.Group){
       }
     }
   }
+  // The moulded step at the waterline leaves the immersed sections intact.
+  // Above the chine use the very same slope for the gelcoat and portlights.
+  function flank(w:number,y:number,h:number){
+    return w*(.97+.027*(h-.49*y)/(.51*y-.116))
+  }
   skin(-4.98,4.98,96,z=>{
     const {beam:w,deck:y,bottom:h}=frame(z)
     const shape:Section=[]
@@ -63,64 +69,84 @@ function surfaces(boat:T.Group){
       const a=i*Math.PI/18
       shape.push([w*chine*Math.sin(a),h+(.12-h)*(1-Math.cos(a)),navy])
     }
+    const cove=(z> -4.45&&z<3.91)||(z>4.58&&z<4.85)?0x9b2328:pearl
     shape.push([w*chine,.12,navy],[w*(chine+.006),.139,navy],
-      [w*(chine+.012),.15,ivory],[w*(chine+.02),.19,ivory],
-      [w*(chine+.025),.195,0x607f88],[w*(chine+.028),.215,0x607f88],
-      [w*(chine+.032),.22,0xc9d7d7],[w*.97,y*.49,0xd7e1e1],
-      [w*.997,y-.116,0xeaf0ed],[w*.998,y-.107,navy],
-      [w,y-.065,navy],[w,y-.056,ivory],[w,y-.024,ivory],
+      [w*(chine+.008),.143,ivory],[w*(chine+.019),.189,ivory],
+      [w*(chine+.020),.192,0x9a9896],[w*(chine+.024),.224,0x8e8d8d],
+      [w*(chine+.04),.252,0xb5b4b2],[w*.97,y*.49,pearl],
+      [flank(w,y,y-.165),y-.165,pearl],[flank(w,y,y-.161),y-.161,cove],
+      [flank(w,y,y-.138),y-.138,cove],[flank(w,y,y-.134),y-.134,pearl],
+      [w*.997,y-.116,pearl],[w,y-.065,pearl],[w,y-.03,ivory],
       [w*.997,y-.006,ivory],[w*.981,y,ivory],[w*.939,y,ivory],
       [w*.936,y,pad],[w*.823,y,pad],[w*.819,y,ivory])
     return shape
   })
 
-  // The coachroof narrows towards the foredeck. Its glazing is inset between
-  // two moulded lips and interrupted by structural mullions.
-  skin(-3.38,1.07,76,z=>{
+  function cabin(z:number){
     const w=.754+.47*Math.sin((z+3.38)*.39)
     const rise=Math.min(1,(z+3.38)*1.19+.11)
-    const y=frame(z).deck,h=.607*rise
-    const port=z> -2.78&&z<.95&&Math.abs(z+1.52)>.048&&Math.abs(z-.12)>.05
-    const lower=port?glass:ivory,upper=port?0x2d5361:ivory
+    return {w,y:frame(z).deck,h:.607*rise}
+  }
+  skin(-3.38,1.07,76,z=>{
+    const {w,y,h}=cabin(z)
     return [[0,y-.055,ivory],[w,y-.055,ivory],[w,y+.042*h,ivory],
-      [.965*w,y+.28*h,ivory],[.96*w,y+.31*h,lower],[.894*w,y+.736*h,upper],
+      [.965*w,y+.28*h,ivory],[.96*w,y+.31*h,ivory],[.894*w,y+.736*h,ivory],
       [.89*w,y+.765*h,ivory],[.88*w,y+.80*h,ivory],[.863*w,y+.86*h,ivory],
       [.825*w,y+.924*h,ivory],[.78*w,y+.972*h,ivory],[.704*w,y+h,ivory]]
   })
 
-  // Flush hull windows follow the curvature of the topsides.
-  for(const side of [-1,1]){
-    for(const [front,rear] of [[-3.07,-2.12],[-1.42,-.09],[.02,.87],[2.02,3.13]]){
-      const start=xyz.length/3
-      for(let j=0;j<=24;j++){
-        const t=j/24,z=front+(rear-front)*t
-        const {beam,deck}=frame(z)
-        const round=.048*Math.max(0,1-12*Math.min(t,1-t))
-        const edge=j===0||j===24
-        for(const [v,color] of [[.595+round,graphite],[.622+round,glass],[.753-round,0x345667],[.78-round,graphite]]){
-          const w=beam*(.97+.027*(v-.49)/(.51-.116/deck))+.006
-          vertex(side*w,v*deck,z,edge?graphite:color)
+  // Each strip runs aft along the curved surface. The outer lip stands
+  // proud of the seal and lens, catching a highlight even from the helm.
+  function pane(side:number,front:number,rear:number,roof:boolean){
+    const first=xyz.length/3,n=roof?52:22
+    const lip=roof?carbon:0xa8a6a2
+    const rows=[[0,.002,lip],[.038,.013,lip],[.081,.015,0xe3dfd9],
+      [.113,.008,carbon],[.164,.007,glass],[.836,.007,0x243543],
+      [.887,.008,carbon],[.919,.015,alloy],[.962,.013,lip],[1,.002,lip]]
+    const stride=rows.length
+    for(let i=0;i<=n;i++){
+      const t=i/n,edge=Math.min(t,1-t),radius=Math.max(0,1-edge*25)**2
+      for(let j=0;j<stride;j++){
+        const [v,offset,tint]=rows[j]
+        const z=front+t*(rear-front)-(roof?v*(.11+.128*t):0)
+        const glazed=i>0&&i<n&&j>=4&&j<=5
+        const color=!i||i===n?lip:roof&&!glazed?carbon:tint
+        if(roof){
+          const {w,y,h}=cabin(z)
+          const opening=(.12+.88*Math.min(1,t*4))*(1-.21*radius)
+          const f=.517+(v-.5)*.412*opening
+          vertex(side*(w*(.96-.066*(f-.31)/.426)+offset),y+f*h,z,color,glazed)
+        }else{
+          const {beam,deck}=frame(z),y=.686+(v-.5)*.248*(1-.27*radius)
+          vertex(side*(flank(beam,deck,y)+offset),y,z,color,glazed)
         }
-        if(j)for(let k=0;k<3;k++){
-          const p=start+4*(j-1)+k
-          if(side>0)indices.push(p,p+1,p+4,p+1,p+5,p+4)
-          else indices.push(p,p+4,p+1,p+1,p+4,p+5)
+        if(i&&j){
+          const p=first+(i-1)*stride+j-1,q=p+stride
+          if(side>0)indices.push(p,p+1,q,p+1,q+1,q)
+          else indices.push(p,q,p+1,p+1,q,q+1)
         }
       }
     }
+  }
+  for(const side of [-1,1]){
+    pane(side,-3.19,-2.36,false)
+    pane(side,-1.11,.04,false)
+    pane(side,-2.46,.99,true)
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
   geo.setAttribute('deckGrip',new T.Float32BufferAttribute(grip,1))
+  geo.setAttribute('acrylic',new T.Float32BufferAttribute(acrylic,1))
   geo.setIndex(indices)
   geo.computeVertexNormals()
   const shell=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.045}))
   shell.name='Crucero · carena y cubierta'
+  shell.userData.topsides=true
   boat.add(shell)
 }
 
-type Parts=ReturnType<typeof batch>
+type Parts=ReturnType<typeof deckBatch>
 function foil(parts:Parts,rings:number[][]){
   parts.loft(rings.map(([y,lead,chord,width])=>
     Array.from({length:22},(_,i):Point=>{
@@ -141,52 +167,100 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
   // Teak cockpit sole, folding table and a glazed companionway.
   boards(0,1.078,2.91,1.21,3.62,14)
   for(const side of [-1,1])boards(.973*side,1.078,4.081,.716,1.253,8)
-  for(const z of [1.76,2.51]){
-    metal.disc(0,1.084,z,.093,.02,alloy)
-    metal.disc(0,1.1,z,.035,.54,steel)
-  }
+  metal.disc(0,1.084,1.76,.093,.02,alloy)
+  metal.disc(0,1.1,1.76,.035,.54,steel)
+  // Moulded aft support, teak pocket and hand rail of the folding table.
+  deck.panel(0,1.081,2.54,.388,.568,.394,.047,ivory)
+  deck.panel(0,1.437,2.734,.256,.012,.152,.023,alloy,'aft')
+  deck.panel(0,1.437,2.745,.235,.009,.127,.018,ivory,'aft')
+  deck.panel(0,1.399,2.753,.227,.024,.049,.01,teak,'aft')
+  for(const s of [-1,1])metal.disc(s*.151,1.649,2.734,.012,.068,steel)
+  metal.rod([-.151,1.716,2.734],[.151,1.716,2.734],.012,steel)
   boards(0,1.657,2.13,.423,1.27,5)
-  deck.box(0,1.632,2.13,.463,.033,1.308,teak)
-  deck.box(0,1.356,1.086,.796,.619,.045,graphite)
-  deck.box(0,1.36,1.117,.701,.544,.034,glass)
-  deck.box(0,1.692,.692,.82,.08,.924,ivory)
-  deck.box(0,1.742,.692,.76,.022,.84,glass)
-  deck.box(0,1.747,1.12,.789,.042,.057,teak)
+  deck.box(0,1.615,2.13,.437,.012,1.28,teak)
+  deck.panel(0,1.61,2.13,.463,.039,1.308,.021,teak)
+  deck.panel(0,1.356,1.062,.796,.048,.619,.046,graphite,'aft')
+  deck.panel(0,1.36,1.109,.701,.019,.544,.034,glass,'aft',true)
+  deck.panel(0,1.644,.692,.82,.072,.924,.048,ivory)
+  deck.panel(0,1.715,.692,.76,.022,.84,.036,glass,'top',true)
+  deck.panel(0,1.732,1.092,.751,.04,.06,.023,teak)
+  metal.panel(0,1.624,1.126,.093,.012,.064,.015,alloy,'aft')
+  metal.rod([0,1.621,1.137],[0,1.621,1.151],.017,steel)
   for(const [z,w,d] of [[-2.07,.69,.64],[-.5,.52,.53]]){
-    deck.box(0,1.672,z,w,.054,d,alloy)
-    deck.box(0,1.706,z,w-.054,.024,d-.054,glass)
+    deck.panel(0,1.64,z,w,.038,d,.047,alloy)
+    deck.panel(0,1.676,z,w-.045,.016,d-.045,.034,glass,'top',true)
+    for(const side of [-1,1]){
+      const x=side*w*.31
+      metal.rod([x-.043,1.68,z-d*.46],[x+.043,1.68,z-d*.46],.014,steel)
+      deck.panel(x,1.691,z+d*.34,.082,.014,.028,.011,graphite)
+    }
   }
 
   for(const side of [-1,1]){
     const x=side*.96
     deck.box(side*.411,1.372,1.118,.035,.61,.044,teak)
-    metal.rod([side*.24,1.757,1.146],[side*.24,1.57,1.146],.013,steel)
+    metal.rod([side*.24,1.745,1.116],[side*.24,1.745,1.174],.012,steel)
+    metal.rod([side*.24,1.745,1.174],[side*.24,1.57,1.174],.013,steel)
+    metal.rod([side*.24,1.57,1.174],[side*.24,1.57,1.125],.012,steel)
+    // Matching opening ports on the aft face of the coachroof.
+    deck.panel(side*.844,1.558,1.067,.307,.019,.126,.033,carbon,'aft')
+    deck.panel(side*.844,1.558,1.084,.269,.01,.092,.026,0x1c3046,'aft',true)
+    for(const dx of [-.085,.085])metal.box(side*.844+dx,1.596,1.097,.038,.012,.012,steel)
     deck.box(side*.22,1.516,2.13,.022,.218,1.215,teak)
     for(let i=0;i<2;i++)deck.box(side*.232,1.47+i*.074,2.13,.005,.004,1.209,caulk)
     // Bench lids, rounded coamings and a pad for the sheet winch.
-    deck.box(x,1.255,2.242,.702,.44,2.36,ivory)
+    deck.panel(x,1.032,2.242,.702,.44,2.36,.063,ivory)
     boards(x,1.495,2.242,.635,2.33,8)
-    deck.box(side*1.345,1.36,2.235,.225,.642,2.42,ivory)
-    deck.rod([side*1.345,1.665,1.11],[side*1.345,1.665,3.32],.115,ivory)
-    deck.box(side*1.224,1.62,2.23,.036,.167,2.206,0x4c6370)
-    for(const z of [1.35,2.21,3.11])metal.box(side*1.222,1.503,z,.069,.01,.09,steel)
+    deck.panel(side*1.345,1.031,2.235,.234,.706,2.42,.101,ivory)
+    const inward=side>0?'port':'starboard'
+    for(const z of [1.676,2.791]){
+      deck.panel(side*1.231,1.605,z,.193,.043,1.103,.041,0xada99f,inward)
+      deck.panel(side*1.194,1.605,z,.18,.022,1.089,.038,0xcbc7bf,inward)
+      metal.panel(side*.61,1.369,z,.075,.007,.072,.028,alloy,inward)
+      metal.rod([side*.605,1.369,z],[side*.59,1.369,z],.021,steel)
+      metal.box(side*.588,1.368,z,.006,.011,.022,graphite)
+    }
+    for(const z of [1.35,2.21,3.11])metal.box(side*1.147,1.503,z,.068,.01,.092,steel)
     for(const z of [-1.84,-.84,.17])metal.disc(side*.779,1.604,z,.019,.102,steel)
     metal.rod([side*.779,1.706,-1.84],[side*.779,1.706,.17],.017,steel)
     // Wheel pedestal and recessed instrument display.
     const hx=.99*side
-    deck.box(hx,1.41,3.544,.232,.755,.24,ivory)
-    metal.box(hx,1.701,3.668,.203,.162,.055,alloy)
+    deck.panel(hx,1.034,3.544,.312,.061,.337,.053,ivory)
+    deck.panel(hx,1.089,3.544,.245,.686,.254,.058,ivory)
+    metal.panel(hx,1.701,3.67,.203,.026,.162,.035,alloy,'aft')
     metal.rod([hx,1.7,3.68],[hx,1.7,3.825],.042,steel)
-    deck.box(hx,1.813,3.55,.322,.195,.183,graphite)
-    deck.box(hx,1.821,3.645,.272,.133,.012,0x377686)
+    deck.panel(hx,1.745,3.55,.288,.127,.144,.036,ivory)
+    deck.panel(hx,1.815,3.614,.253,.022,.145,.021,carbon,'aft')
+    deck.panel(hx,1.824,3.634,.219,.006,.095,.01,0x274551,'aft',true)
+    deck.panel(hx,1.883,3.645,.243,.012,.053,.006,graphite)
     for(const offset of [-.11,-.07,-.03,.01,.05,.09]){
-      deck.box(hx+offset,1.734,3.646,.019,.01,.012,steel)
+      deck.box(hx+offset,1.761,3.638,.019,.01,.007,steel)
     }
-    metal.disc(hx,1.91,3.55,.079,.019,alloy)
-    deck.disc(hx,1.93,3.55,.065,.031,glass)
+    // The fixed stainless binnacle arch sits clear of the rotating rim.
+    for(const k of [-1,1])metal.disc(hx+k*.102,1.864,3.531,.012,.107,steel)
+    metal.loft(Array.from({length:15},(_,i)=>{
+      const a=Math.PI*i/14
+      return Array.from({length:10},(_,j):Point=>{
+        const t=Math.PI*j/5,r=.102+.012*Math.cos(t)
+        return [hx+r*Math.cos(a),1.971+r*Math.sin(a),3.531+.012*Math.sin(t)]
+      })
+    }),steel)
+    metal.disc(hx,1.869,3.54,.065,.019,alloy)
+    deck.disc(hx,1.888,3.54,.056,.026,glass)
     // Aft lockers and stainless mooring cleats.
-    deck.box(side*1.446,1.243,4.402,.236,.407,.698,ivory)
+    deck.panel(side*1.446,1.03,4.402,.236,.409,.698,.042,ivory)
     boards(side*1.446,1.464,4.402,.21,.679,3)
+    // Leave the split backstay clear as it descends to its chainplate.
+    metal.panel(side*1.284,1.038,4.764,.057,.042,.095,.012,alloy)
+    deck.box(side*1.056,1.423,4.388,.561,.031,.312,ivory)
+    deck.panel(side*1.056,1.435,4.388,.561,.021,.312,.025,ivory)
+    for(let j=0;j<4;j++){
+      deck.panel(side*1.056,1.455,4.283+j*.07,.533,.012,.066,.008,j%2?0xb18d67:0xaa825e)
+    }
+    for(const z of [4.285,4.491]){
+      metal.disc(side*.826,1.081,z,.019,.331,steel)
+      metal.disc(side*.826,1.084,z,.034,.008,alloy)
+    }
     for(const z of [-3.82,.26,3.842]){
       const f=frame(z),px=side*(f.beam-.193),y=f.deck
       metal.box(px,y+.015,z,.097,.031,.31,alloy)
@@ -212,10 +286,16 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
   }
   lifebuoy(deck,metal,true)
   // Stowed swim platform and rubber seal on the transom.
-  deck.box(0,.622,4.984,2.526,.783,.014,graphite)
-  deck.box(0,.622,4.993,2.488,.742,.012,ivory)
-  for(const side of [-1,1])metal.box(side*.893,.262,5,.239,.071,.024,alloy)
-  metal.box(0,.899,5,.32,.028,.026,steel)
+  deck.panel(0,.622,4.978,2.526,.013,.783,.064,graphite,'aft')
+  deck.panel(0,.622,4.99,2.488,.018,.742,.053,ivory,'aft')
+  for(const side of [-1,1]){
+    const x=side*.893
+    metal.panel(x,.267,5.006,.239,.014,.072,.013,alloy,'aft')
+    metal.rod([x-.096,.25,5.023],[x+.096,.25,5.023],.018,steel)
+    for(const dx of [-.093,.093])metal.rod([x+dx,.284,5.017],[x+dx,.284,5.023],.006,steel)
+    metal.rod([side*.16,.899,5.006],[side*.16,.899,5.043],.013,steel)
+  }
+  metal.rod([-.16,.899,5.042],[.16,.899,5.042],.013,steel)
 }
 
 function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof lines>){
@@ -226,7 +306,7 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
   metal.disc(0,13.965,-1.1,.008,.277,alloy)
   metal.rod([0,1.32,-4.94],[0,12.82,-1.1],.012,alloy)
   metal.rod([0,3.82,4.05],[0,13.91,-1.1],.008,alloy)
-  const spar=batch(boom,.39,.33)
+  const spar=deckBatch(boom,.39,.33)
   spar.box(0,0,2.131,.127,.13,4.26,steel)
   spar.rod([0,.056,.059],[0,.056,4.24],.027,alloy)
   spar.rod([0,-.815,0],[0,-.064,1.045],.032,alloy)
@@ -234,10 +314,20 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
   spar.box(0,-.101,1.08,.118,.13,.116,graphite)
   spar.box(0,0,4.242,.129,.132,.057,graphite)
   spar.finish()
-  // Bowsprit, anchor roller and locker.
-  metal.box(0,1.26,-5.19,.164,.115,1.20,alloy)
+  // Tapered moulding over the anchor roller. Stations run aft, ending
+  // between the pulpit feet. The bobstay keeps its existing stem fitting.
+  deck.loft([[-5.79,.001,1.239,1.241],[-5.785,.067,1.19,1.294],
+    [-5.762,.078,1.177,1.306],[-5.707,.084,1.168,1.311],
+    [-5.14,.132,1.087,1.312],[-4.906,.16,1.066,1.312],
+    [-4.685,.117,1.064,1.263],[-4.59,.08,1.062,1.187]].map(([z,w,b,h]):Point[]=>[
+      [.86*w,h,z],[w,h-(h-b)*.12,z],[w,b+(h-b)*.14,z],[.75*w,b,z],
+      [-.75*w,b,z],[-w,b+(h-b)*.14,z],[-w,h-(h-b)*.12,z],[-.86*w,h,z]
+    ]),pearl)
   metal.rod([0,.69,-4.961],[0,1.205,-5.711],.022,steel)
-  metal.rod([-.087,1.266,-5.69],[.087,1.266,-5.69],.045,steel)
+  metal.rod([-.097,1.26,-5.69],[.097,1.26,-5.69],.034,alloy)
+  metal.rod([-.103,1.26,-5.69],[.103,1.26,-5.69],.012,steel)
+  metal.rod([-.056,1.338,-5.617],[.056,1.338,-5.617],.031,steel)
+  for(const side of [-1,1])metal.panel(side*.058,1.305,-5.512,.012,.073,.343,.005,alloy)
   metal.disc(0,1.17,-4.213,.085,.154,alloy)
   for(const side of [-1,1]){
     const lower:Point=[side*1.163,6.05,-.651],upper:Point=[side*.826,9.55,-.761]
@@ -273,24 +363,35 @@ function steering(parent:T.Group,side:number){
   parent.add(wheel,blade)
   wheel.position.set(side*.99,1.70,3.82)
   blade.position.set(side*.908,0,4.133)
-  const helm=batch(wheel,.25,.37),rudder=batch(blade,.08,.42)
-  // Closed leather rim, centre reference tape and eight stainless spokes.
+  const helm=deckBatch(wheel,.16,.31),rudder=deckBatch(blade,.08,.42)
+  // Three swept Y spokes and a black rim. The fork section flattens
+  // toward the hub and each stem overlaps its two outer blades.
   const rim=(a:number,r:number):Point[]=>Array.from({length:10},(_,j):Point=>{
     const t=j*Math.PI/5,rho=.435+r*Math.cos(t)
     return [rho*Math.cos(a),rho*Math.sin(a),r*Math.sin(t)]
   })
-  helm.loft(Array.from({length:73},(_,i)=>rim(i*Math.PI/36,.016)),graphite)
-  helm.loft([rim(Math.PI/2-.052,.017),rim(Math.PI/2+.052,.017)],0xe0a45b)
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4
-    helm.rod([0,0,-.015],[.435*Math.cos(a),.435*Math.sin(a),0],.0085,steel)
+  helm.loft(Array.from({length:73},(_,i)=>rim(i*Math.PI/36,.014)),carbon)
+  helm.loft([rim(Math.PI/2-.037,.015),rim(Math.PI/2+.037,.015)],0xc6b396)
+  function spoke(a:number,b:number,r0:number,r1:number,w0:number,w1:number){
+    const x=r0*Math.cos(a),y=r0*Math.sin(a)
+    const dx=r1*Math.cos(b)-x,dy=r1*Math.sin(b)-y,length=Math.hypot(dx,dy)
+    helm.loft([0,.14,.8,1].map(t=>Array.from({length:8},(_,j):Point=>{
+      const angle=j*Math.PI/4,d=(w0+t*(w1-w0))*Math.cos(angle)/length
+      return [x+dx*t-d*dy,y+dy*t+d*dx,-.01*Math.sin(angle)-.018*(1-(r0+(r1-r0)*t)/.435)]
+    })),carbon)
+  }
+  for(let i=0;i<3;i++){
+    const a=Math.PI/2+i*2*Math.PI/3
+    spoke(a,a,.041,.259,.023,.012)
+    for(const k of [-1,1])spoke(a,a+k*.345,.246,.435,.013,.009)
   }
   helm.rod([0,0,-.037],[0,0,.028],.068,alloy)
   helm.rod([0,0,.028],[0,0,.033],.054,steel)
   helm.rod([0,0,.033],[0,0,.036],.033,graphite)
   for(let i=0;i<6;i++){
     const x=.043*Math.cos(i*Math.PI/3),y=.043*Math.sin(i*Math.PI/3)
-    helm.rod([x,y,.033],[x,y,.036],.004,alloy)
+    helm.rod([x,y,.033],[x,y,.036],.006,carbon)
+    helm.box(x,y,.036,.007,.002,.0015,steel)
   }
   helm.finish()
   rudder.disc(0,-.313,0,.046,.45,alloy)
@@ -341,7 +442,7 @@ function sheet(boat:T.Group,boom:T.Group){
 
 export function buildCruiser(boat:T.Group,tiller:T.Group,boom:T.Group){
   surfaces(boat)
-  const deck=batch(boat,.035,.57),metal=batch(boat,.47,.3)
+  const deck=deckBatch(boat,.035,.57),metal=deckBatch(boat,.47,.3,.013)
   foil(deck,[[-.33,-1.09,1.66,.147],[-.57,-1.03,1.59,.121],
     [-1.735,-.513,1.071,.091],[-1.757,-.797,1.612,.165],
     [-1.89,-.826,1.752,.188],[-1.978,-.775,1.664,.13],[-2,-.662,1.477,.018]])

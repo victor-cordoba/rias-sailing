@@ -64,7 +64,7 @@ Son datos de `main` hasta la publicación de esta portada, el 23 de diciembre de
 | **Codex, con GPT Astra 6.3** | Levantó el proyecto: el motor, la ría, los cuatro barcos, la regata, la escuela y el primer Fariña Express, de la 0.1.0 a la 0.13.0. Después volvió para modelar los barcos en Blender. |
 | **Claude Opus 5.6** | Tomó el relevo en la 0.14.0: viradas, regata con ceñida, luz y mar, personas modeladas, arbolado, Gaspar, el nuevo Fariña Express y esta documentación. |
 
-Los commits de Claude llevan su firma en Git. Los de la etapa de Codex no indican el modelo, así que ese dato es de León.
+Los commits no indican qué modelo de GPT usó Codex. Ese dato es de León.
 
 ## Cómo trabajamos
 
@@ -146,11 +146,11 @@ El código dibuja el casco, la cubierta, los cabos y las poleas. También las ve
 
 ![Los cuatro barcos en el estudio de Blender](proceso/blender-flota.jpg)
 
-El paso siguiente va al revés de lo habitual. Los barcos nacieron en código y de ahí **se exportaron a Blender**, donde Codex está modelando brazolas, desgaste y sombras de contacto. Las maderas, telas y metales parten de texturas CC0 de Poly Haven y ambientCG. Ya tienen nombre: *Percebe Salvaje*, *Fariña* y *El Kraken*. El Cat 16 sigue esperando el suyo.
+El paso siguiente va al revés de lo habitual. Los barcos nacieron en código y de ahí **se exportaron a Blender**, donde Codex modeló brazolas, desgaste y sombras de contacto. Las maderas, telas y metales parten de texturas CC0 de Poly Haven y ambientCG. Ya tienen nombre: *Percebe Salvaje*, *Fariña* y *El Kraken*. El Cat 16 sigue esperando el suyo.
 
 ![Detalle de las cuatro cubiertas](proceso/blender-cubiertas.jpg)
 
-> 🚧 **En marcha.** Estas dos imágenes son de una rama de trabajo. Aún no están en la web.
+Están en la web desde la 0.16.0.
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -184,7 +184,7 @@ Gaspar es un delfín con gorra, gafas y altavoz. El primero era un muñeco. El s
 
 ### Personajes con cara de amigo
 
-Algunos tripulantes se inspiran en amigos de León, que aceptaron salir. Sus fotos no están en este repositorio, ni en las texturas, ni en la web.
+Algunos tripulantes se inspiran en amigos de León, que aceptaron salir. Sus fotos originales no están en este repositorio ni en la web. Las cabezas nuevas las creó un generador a partir de esas fotos, así que su color y su forma derivan de ellas.
 
 Es la parte más difícil. Una cara que se parece «casi» se nota mucho más que una inventada. Tras varios intentos con medidas y Blender, probamos **Higgsfield**, que genera un modelo 3D a partir de una imagen:
 
@@ -194,7 +194,7 @@ Es la parte más difícil. Una cara que se parece «casi» se nota mucho más qu
 | Peso | 62,6 MB | unos 2 MB |
 | Coste | 12 créditos | — |
 
-El parecido mejoró mucho. A cambio, la nuca es inventada, porque el generador solo vio la cara, y pesa demasiado para un móvil. Ahora toca limpiarla y aligerarla en Blender. **Aún no está publicada.**
+El parecido mejoró mucho. A cambio, la nuca es inventada, porque el generador solo vio la cara, y pesa demasiado para un móvil. Después se limpió y se aligeró en Blender. **Aún no está publicada.**
 
 ## Fariña Express
 
@@ -260,7 +260,7 @@ Necesitas Node 24. Blender y Python solo hacen falta para regenerar modelos o te
 | [IGN, PNOA y Xunta de Galicia](../GEODATA.md) | Relieve y fotos aéreas | CC BY 4.0 |
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) | Cuerpos de la tripulación | CC0 |
 | [Three.js](https://threejs.org/) | Motor 3D | MIT |
-| [Poly Haven](https://polyhaven.com/license) y [ambientCG](https://docs.ambientcg.com/license/) | Texturas de los barcos en Blender, sin publicar aún | CC0 |
+| [Poly Haven](https://polyhaven.com/license) y [ambientCG](https://docs.ambientcg.com/license/) | Texturas de los barcos | CC0 |
 | [Blender](https://www.blender.org/) | Modelado, simulación de ropa y pintura | GPL, solo como herramienta |
 | [Simple Icons](https://simpleicons.org/) | Iconos de esta página | CC0. Las marcas son de sus dueños |
 

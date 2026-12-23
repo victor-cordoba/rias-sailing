@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {cuts} from '../src/player-boat.ts'
 import {shapeCloth,sailColumns,sailRows} from '../src/cloth-shape.ts'
-import {coastField} from '../src/height-field.ts'
+import {logoPath,skyline} from '../scripts/geo/samil-horizon.mjs'
+import horizon from '../src/samil-horizon.json' with {type:'json'}
 import {paintSailArt} from '../src/sail-art.ts'
 
 // Capture vector commands in Node. Project each point through the actual
@@ -62,33 +63,36 @@ test('Mayor · ESP de estribor arriba, el de babor en su sentido y Gaspar bajo l
   }
 })
 
-test('Foque · el horizonte de las Cíes sigue horizontal en ambos cortes y coincide con el MDT',async()=>{
-  const file=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
-  const {height}=await coastField(await file('vigo'),await file('cies'))
-  // Orthographic view from the east. Eight 8 m samples per 64 m column.
-  const peaks=[],near=[]
-  for(let z=5952;z>=-832;z-=64){
-    let high=0,low=0
-    for(let dz=-24;dz<=32;dz+=8)for(let x=-16000;x<=-12960;x+=8){
-      const y=height(x,z+dz)
-      high=Math.max(high,y)
-      if(x> -14500)low=Math.max(low,y)
-    }
-    if(high)peaks.push(Math.round(high))
-    if(low)near.push(Math.round(low))
+test('Cíes · perfil desde la playa de Samil para la insignia, el icono y los foques',async()=>{
+  assert.deepEqual(await skyline(),horizon)
+  const [south,north]=horizon
+  assert.equal(horizon.length,2)
+  // A low horizon with open water at the Freu, a sand spit at Rodas
+  // and three distinct ridges, each under five percent of the span.
+  assert.ok(south.at(-1)[0]<=105&&north[0][0]>=126)
+  for(const [a,b] of [[0,104],[127,194],[199,320]]){
+    const top=Math.max(...horizon.flat().filter(([x])=>x>=a&&x<=b).map(([,y])=>y))
+    assert.ok(top>12&&top<16)
   }
+  assert.ok(north.some(([x,y])=>x>193&&x<199&&y<1))
+  for(const file of ['public/capitan.svg','docs/opciones-logos/02-velero-cies.svg','docs/opciones-logos/02-icono-cuadrado.svg']){
+    const svg=await readFile(new URL('../'+file,import.meta.url),'utf8')
+    assert.ok(svg.includes('d="'+logoPath(horizon)+'"'),file)
+  }
+})
+
+test('Foque · la inclinación del grátil no deforma el contorno de las islas',()=>{
   for(const {jib} of Object.values(cuts)){
     if(!jib)continue
-    const [,south,north,foreSouth,foreNorth]=print(jib,true)
-    const horizon=south[0][1]
-    for(const [a,b,heights,k] of [[south,north,peaks,.23],[foreSouth,foreNorth,near,.18]]){
-      const edge=[]
-      for(const strip of [a,b]){
-        for(const [,y] of [strip[0],strip.at(-1)])assert.ok(Math.abs(y-horizon)<.001)
-        for(const [,y] of strip.slice(1,-1))edge.push((horizon-y)*320/(k*.45*jib[3]))
+    const [,south,north]=print(jib,true)
+    const [left,level]=south[0],scale=.45*jib[3]/320
+    for(const [bank,expected] of [[south,horizon[0]],[north,horizon[1]]]){
+      assert.equal(bank.length,expected.length)
+      for(const [i,[x,y]] of bank.entries()){
+        const [u,h]=expected[i]
+        assert.ok(Math.abs(x-left-u*scale)<.001)
+        assert.ok(Math.abs(level-y-h*scale)<.001)
       }
-      assert.equal(edge.length,heights.length)
-      for(const [i,n] of heights.entries())assert.ok(Math.abs(edge[i]-n)<.5)
     }
   }
 })
