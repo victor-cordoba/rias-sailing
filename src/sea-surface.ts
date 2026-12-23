@@ -107,7 +107,10 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const facet=vec3(slope.x.negate(),1,slope.y.negate()).normalize()
     const facing=facet.dot(view).negate()
     const normal=facet.sub(view.mul(facing.sub(.03).min(0).negate())).normalize().toVar()
-    mat.normalNode=cameraViewMatrix.transformDirection(normal)
+    // With a low sun ahead, a facet leaning to the eye loses all its light at
+    // once and cuts a hard hole in the glitter. Let it graze instead.
+    const lit=normal.add(sun.mul(float(.06).sub(normal.dot(sun)).max(0))).normalize()
+    mat.normalNode=cameraViewMatrix.transformDirection(lit)
 
     const colour=seabed(coast,slope,range,float(clock),smear,plain)
     // Whitecaps: only the sharpest crests, torn by the bubbles, with a
@@ -139,8 +142,11 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const dim=attribute('color','vec3').x
     const water=shade.apply(colour.mul(dim),view.reflect(normal),fresnel,cinematic,!plain)
     mat.colorNode=vec4(mix(water,vec3(.80,.85,.85).mul(dim),froth),1)
-    // GGX width of the slopes below one pixel.
-    mat.roughnessNode=mix(lost.min(.05).mul(1.1).sqrt().sqrt(),float(.9),froth)
+    // GGX width of the slopes below one pixel. Its long tails would burn half
+    // the sea white around a low sun, where real slopes stop: narrow it there.
+    const ahead=toward.dot(sun.xz.div(sun.xz.length().max(.001)))
+    const narrow=smoothstep(.5,.93,ahead).mul(smoothstep(.35,.7,sun.y).oneMinus())
+    mat.roughnessNode=mix(lost.min(.05).mul(narrow.mul(-.94).add(1.1)).sqrt().sqrt(),float(.9),froth)
     // Low sun through the thin upper part of a wave, seen against it.
     const against=view.dot(sun).max(0).pow(3).mul(1.55).add(.46)
     const top=smoothstep(.02,.75,positionWorld.y.sub(level))
