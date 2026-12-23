@@ -40,6 +40,8 @@ export function coruxoSurface(x:number,z:number,original:number){
 export function coruxoSand(x:number,z:number,y:number){
   if(x<=west||x>=-4592||y>6.4)return 0
   const d=z-coruxoEdge(x)
-  const cover=Math.max(coruxoFade(x),smooth(Math.min(x+4720,-4600-x)/26))
+  // Pale sand in the little gap west of the rocks at O Baluarte.
+  const cove=smooth((19-Math.abs(x+5030-.25*(z-4965)))/10)*smooth((38-d)/11)
+  const cover=Math.max(cove,coruxoFade(x),smooth(Math.min(x+4720,-4600-x)/26))
   return cover*smooth((d+19)/15)*smooth((coruxoWidth(x)+10-d)/18)*smooth((6.4-y)/1.85)
 }

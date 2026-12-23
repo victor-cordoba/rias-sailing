@@ -14,6 +14,7 @@ import {catCrew} from './cat-crew.ts'
 import type {SkipperId} from './skipper.ts'
 import {catStop} from './trapeze.ts'
 import {buildDinghy} from './dinghy.ts'
+import {dinghyPose} from './ilca-pose.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {shapeCloth,sailColumns,sailRows} from './cloth-shape.ts'
 import {sailcloth} from './sailcloth.ts'
@@ -142,7 +143,8 @@ export function boatLocker(root:T.Group){
     group.add(tiller,boom)
     const cut=cuts[id],front=cut.jib
     boom.position.set(0,cut.main[0],cut.main[1])
-    const update:(helm:number,load:number,board:number,lift:number)=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
+    let hiker:ReturnType<typeof dinghyPose>|undefined
+    const update:(helm:number,load:number,board:number,lift:number,hand?:[number,number,number])=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
     const cat=id==='cat16'
     const mainMap=sailcloth(false,cut.main,cat?undefined:mainRelief)
     if(!cat)mainRelief=mainMap.bump
@@ -174,10 +176,11 @@ export function boatLocker(root:T.Group){
         sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
       }
       if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
-      update(helm,load,s.board,s.capsize?0:rudderLift(s,level))
+      if(id==='ilca')hiker=s.capsize?undefined:dinghyPose(s,helm)
+      update(helm,load,s.board,s.capsize?0:rudderLift(s,level),hiker?.sheet)
       if(crew&&foresail)return crew(s,idCrew,helm,boom,jib,foresail,showHelm,showCrew)
     }
-    return {id,group,tiller,mainsail,foresail,set,face:undefined as ReturnType<typeof set>}
+    return {id,group,tiller,mainsail,foresail,set,get hiker(){return hiker},face:undefined as ReturnType<typeof set>}
   }
   const cache=new Map<BoatId,ReturnType<typeof build>>()
   let current:ReturnType<typeof build>|undefined

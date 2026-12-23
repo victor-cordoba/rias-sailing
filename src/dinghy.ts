@@ -176,10 +176,18 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   // Padded hiking strap, anti-slip floor and central ratchet base.
   for(let i=0;i<16;i++)parts.box(0,.054,.34+i*.066,.47,.004,.008,0xb4ccca)
   parts.box(0,.072,.568,.065,.034,.543,black)
-  parts.box(0,.108,.898,.077,.022,.962,black)
-  parts.box(0,.122,.898,.053,.006,.935,grey)
+  // Arched hiking strap. Leave clearance above the instep, not a bar
+  // running through the sole of both boots.
+  const strap=[[.398,.093],[.491,.155],[.637,.184],[.809,.189],[1.015,.186],[1.236,.151],[1.399,.085]]
+  for(let i=1;i<strap.length;i++){
+    const [a,lo]=strap[i-1],[b,hi]=strap[i]
+    for(let j=-3;j<=3;j++){
+      const x=j*.011
+      parts.rod([x,lo,a],[x,hi,b],.0085,j===2||j===-2?grey:black)
+    }
+  }
   for(const z of [.398,1.399]){
-    parts.rod([0,.115,z],[0,.061,z],.023,black)
+    parts.rod([0,.093,z],[0,.061,z],.023,black)
     aluminium.box(0,.063,z,.122,.013,.048,steel)
   }
   // Swivel base, compression spring, flanges and recessed fixing heads.
@@ -203,24 +211,26 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
       group.rod([side*.019,y,z],[side*.023,y,z],.008,steel)
     }
   }
-  sheave(parts,.29,.213)
+  const swivel=new T.Group()
+  swivel.name='Motón de carraca'
+  swivel.position.z=.29
+  boat.add(swivel)
+  const ratchet=batch(swivel,.36,.28)
+  sheave(ratchet,0,.213)
   for(const side of [-1,1]){
-    aluminium.rod([side*.015,.211,.29],[side*.015,.173,.29],.007,grey)
+    ratchet.rod([side*.015,.211,0],[side*.015,.173,0],.007,grey)
     for(let i=0;i<6;i++){
       const a=i*Math.PI/3
-      const cy=.213+.023*Math.cos(a),cz=.29+.023*Math.sin(a)
-      parts.rod([side*.017,cy,cz],[side*.019,cy,cz],.004,black)
+      const cy=.213+.023*Math.cos(a),cz=.023*Math.sin(a)
+      ratchet.rod([side*.017,cy,cz],[side*.019,cy,cz],.004,black)
     }
   }
+  ratchet.finish()
   for(const z of [1.51,2.62]){
     spar.disc(0,-.062,z,.009,.038,grey)
     sheave(spar,z,-.073)
   }
   spar.rod([0,-.073-rim,1.51],[0,-.073-rim,2.62],.0055,sheet)
-  parts.rod([0,.213,.29+rim],[.198,.06,.66],.0055,sheet)
-  const coil=(i:number):Point=>[.148+.068*Math.cos(i*Math.PI/9),.061+i*.00038,.66+.109*Math.sin(i*Math.PI/9)]
-  for(let i=0;i<45;i++)parts.rod(coil(i),coil(i+1),.0055,sheet)
-
   // Transom stock, kick-up rudder cheeks, tiller and hinged extension.
   for(const y of [.031,.145]){
     aluminium.rod([0,y,2.109],[0,y,2.15],.016,grey)
@@ -304,30 +314,35 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   boat.add(car)
   const segments=6
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.0055,.0055,1,7,1,true),
-    cord(0xffffff,2),9*segments)
-  for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i>=6*segments?red:i<2*segments||i>=5*segments?black:sheet))
+    cord(0xffffff,2),16*segments)
+  rope.name='ILCA · escota, carro y mandos'
+  for(let i=0;i<rope.count;i++)rope.setColorAt(i,new T.Color(i>=9*segments?sheet:i>=6*segments?red:i<2*segments||i>=5*segments?black:sheet))
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
   boat.add(rope)
   const pose=new T.Object3D(),up=new T.Vector3(0,1,0),dir=new T.Vector3()
   const start=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3()
+  function segment(index:number){
+    pose.position.lerpVectors(p,q,.5)
+    dir.subVectors(q,p)
+    const radius=index>=6*segments&&index<9*segments?.57:1
+    pose.scale.set(radius,dir.length()+.001,radius)
+    pose.quaternion.setFromUnitVectors(up,dir.normalize())
+    pose.updateMatrix()
+    rope.setMatrixAt(index,pose.matrix)
+    p.copy(q)
+  }
   function span(id:number,sag:number){
     p.copy(start)
     for(let j=1;j<=segments;j++){
       const t=j/segments
       q.lerpVectors(start,end,t)
       q.y-=4*t*(1-t)*sag
-      pose.position.lerpVectors(p,q,.5)
-      dir.subVectors(q,p)
-      const radius=id<6?1:.57
-      pose.scale.set(radius,dir.length()+.001,radius)
-      pose.quaternion.setFromUnitVectors(up,dir.normalize())
-      pose.updateMatrix()
-      rope.setMatrixAt(id*segments+j-1,pose.matrix)
-      p.copy(q)
+      segment(id*segments+j-1)
     }
   }
-  return (helm:number,load:number,down=1,lift=0)=>{
+  const lead=new T.Vector3()
+  return (helm:number,load:number,down=1,lift=0,hand?:Point)=>{
     // Retain some blade below the hull even at the upper stop to clear the boom.
     board.position.y=boardRise(down)
     rudder.rotation.x=-lift
@@ -360,9 +375,40 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
       end.set(0,-.073,2.62+side*rim).applyQuaternion(boom.quaternion).add(boom.position)
       span(i+2,loose)
     }
-    start.set(0,.213,.29-rim)
+    // Bisect the change in horizontal direction between the sheet
+    // coming down from the boom and the working hand. The half turn
+    // underneath the sheave uses that same swivel axis.
+    if(hand)lead.set(...hand)
+    else lead.set(.169,.094,.43)
     end.set(0,-.073,1.51-rim).applyQuaternion(boom.quaternion).add(boom.position)
+    const delta=Math.atan2(lead.x-end.x,lead.z-end.z)
+    swivel.rotation.y=delta
+    const dx=rim*Math.sin(delta),dz=rim*Math.cos(delta)
+    start.set(-dx,.213,.29-dz)
     span(4,loose)
+    p.copy(start)
+    for(let i=1;i<=segments;i++){
+      const a=Math.PI*i/segments
+      q.set(-dx*Math.cos(a),.213-rim*Math.sin(a),.29-dz*Math.cos(a))
+      segment(9*segments+i-1)
+    }
+    start.copy(p)
+    end.copy(lead)
+    span(10,hand?.019*(1-load):.004)
+    // Slack drops into the forward footwell. The loose end is illustrative,
+    // not yet a simulation of line friction or conserved sheet length.
+    start.copy(lead)
+    end.set(.141*Math.tanh(lead.x*8),.157,.384)
+    span(11,.022)
+    start.copy(end)
+    end.set(.226,.066,.411)
+    span(12,.003)
+    p.copy(end)
+    for(let i=1;i<=3*segments;i++){
+      const a=4*Math.PI*i/(3*segments)
+      q.set(.165+.061*Math.cos(a),.066+.00067*i,.411+.068*Math.sin(a))
+      segment(13*segments+i-1)
+    }
     rope.instanceMatrix.needsUpdate=true
   }
 }

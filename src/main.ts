@@ -697,6 +697,8 @@ async function launch(){
       const wind=guided?.wind??breeze
       get('wind').value=String(wind.wind)
       get('wind-from').value=String(wind.from)
+      // The race starts close-hauled, with the mainsheet already hardened.
+      if(race)get('sheet').value='13'
     }
     assistance()
     sync()
@@ -909,7 +911,7 @@ async function launch(){
   function frame(now:number){
     if(now-sampleStart>=1000){
       // Advertise only maps applied by the loader, never a pending request.
-      get('perf').dataset.maps=photos.map(p=>p.image.src.split('/').pop()).join(' ')
+      get('perf').dataset.maps=photos.map(p=>p.image.dataset.tile??p.image.src.split('/').pop()).join(' ')
       get('perf').textContent=(paused?'En pausa':Math.round(frames*1000/(now-sampleStart))+' FPS')+' · '+loaded()+' teselas de detalle · '+stats()
       sampleStart=now;frames=0
     }
@@ -929,7 +931,7 @@ async function launch(){
       previousPose.heading=s.heading
       const before=s.time
       if(race)Object.assign(c,raceWind(s.time))
-      if(guide)guide.steer(s,c)
+      if(guide)guide.steer(s,c,nearby(s))
       else if(auto())c.sheet=coach(s,c).sheet
       const inWater=!!s.capsize
       step(s,c,1/60,tide.level)
@@ -1157,5 +1159,7 @@ async function launch(){
   frame(previous)
   get('status').textContent=''
   get('splash').hidden=true
+  // El rojo del ocaso solo acompaña a la portada.
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content='#0d263e'
 }
 launch().catch(e=>{console.error(e);get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})

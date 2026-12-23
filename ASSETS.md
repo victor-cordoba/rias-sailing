@@ -209,6 +209,8 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 [El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde la salida del Náutico, recrecido para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
 
+El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/icono-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres.
+
 El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://github.com/google/fonts/tree/main/ofl/dmserifdisplay) de Google y Adobe. Ajustes de espacios, composición y color, ficheros fuente Regular `bc5ed0cea657f264ea9c2a11a54da62ed619c5da` e Italic `5369414a2df59bf462a88aa0f04a81ff18f1eb80`. [Licencia OFL 1.1](public/fonts/DM-Serif-OFL.txt). El gráfico se sirve localmente. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
 
 ## Baiona
@@ -241,11 +243,11 @@ El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de 
 
 ## Alcabre
 
-La [foto de detalle](public/geodata/4-4.jpg), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/revisiones/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.
+La [foto de detalle](public/geodata/4-4.bin), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/revisiones/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.
 
 ## Samil
 
-[Recorte de referencia y comparación](docs/revisiones/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.jpg). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.
+[Recorte de referencia y comparación](docs/revisiones/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.bin). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.
 
 ## Herrajes del ILCA
 
@@ -273,3 +275,11 @@ Malla y texturas originales en `cat-hulls.ts`, `cat16.ts`, `cat-crew.ts`, `crew-
 El recorte, la tesela 4-5 y la tabla de color provienen de PNOA, IGN y Xunta de Galicia, CC BY 4.0. Véanse [proceso y atribución](GEODATA.md). Las rocas, terrazas, árboles y casas son geometría propia. No se ha descargado un modelo comercial ni se atribuye exactitud catastral a las fachadas.
 
 Se consultaron [la vista desde Toralla](https://github.com/LidiaaGP/GaliciaTour/blob/e06089fbeb2dcf339535e455d3c508ba5a549809/app/src/main/res/drawable/playa_o_vao.jpg), [el extremo sur de Samil](https://github.com/kchris099/travel/blob/c5ccadcba94ac27ac4b65959bb57f7447e1fd8db/europe/spain/images/vigo_9.jpg), [O Vao](https://github.com/kchris099/travel/blob/c5ccadcba94ac27ac4b65959bb57f7447e1fd8db/europe/spain/images/vigo_10.jpg) y [Samil hacia el norte](https://github.com/elbenxo/casas-vigo/blob/86ed69d08438457329605ecc3ceeeaeac6ab907c/web/public/images/vigo/samil.jpg). Esta última está atribuida a Alberto en el [inventario externo](https://github.com/elbenxo/casas-vigo/blob/86ed69d08438457329605ecc3ceeeaeac6ab907c/web/src/data/vigo-family.ts#L46). Solo se enlazan las fotografías. No se ha trasladado a los ficheros del juego ninguna licencia de uso de imágenes por el hecho de que su repositorio sea público.
+
+### Gamelas y arena
+
+Modelos originales en [gamelas.ts](src/gamelas.ts) con [carpintería compartida](src/timber.ts) y textura de desgaste. Referencia de color y proporción de los espejos en las imágenes de [Insuiña](https://github.com/clubalagua/clubalagua.github.io/blob/713660f92b5f9b799ed573d2334f192b591fdba3/img/insuinha.jpg) y [la Festa do Mar](https://github.com/clubalagua/clubalagua.github.io/blob/713660f92b5f9b799ed573d2334f192b591fdba3/img/festa-do-mar-combarro-2026.jpg). Se han observado las imágenes sin redistribuirlas ni reproducir nombres o matrículas. La embarcación de referencia es guardesa, de modo que el fondo se modeló según la documentación de Coruxo en [GEODATA](GEODATA.md). [Arena](src/strand.ts) y sombras de contacto generadas en ejecución. Sin fotos externas, compras ni nuevas descargas.
+
+## ILCA · Regatista y cincha
+
+Geometría, guantes y posturas originales. [Referencias fotográficas y vistas propias](docs/revisiones/ilca-hiking/). Se consultaron las fotos de ILCA como referencia visual y se mantuvieron fuera de la distribución conforme a las [exclusiones de licencia](https://github.com/morgan3d/sailing/blob/f08b1501e1c22047690da6755db33e38b310a6fa/LICENSE.txt#L2). Los JPEG de diagnóstico del repositorio se generaron a partir de las mallas del juego.

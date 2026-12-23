@@ -400,3 +400,15 @@ Con Vite en 5173 repetir `node scripts/closeups.mjs cat16 trapecio arnes barra c
 ### A Fontaíña, Samil y puente de Toralla · 22/12/2026
 
 [Serie de comparación con referencias reales y ortofoto](docs/revisiones/coruxo/). Se inspeccionó el cambio de silueta por la corrección de cota, la línea de pleamar y la unión con O Vao. Ráster de diagnóstico en CPU de las mallas y cámaras, con aproximación de materiales. Los formatos de pantalla prueban encuadres. Quedan pendientes probar la interfaz táctil y el agua con WebGL 2 y WebGPU en hardware y cotejar las aristas del puente. Las fachadas y los árboles siguen lejos de la referencia fotográfica.
+
+### Gamelas · A Fontaíña, O Baluarte y Samil
+
+[Serie de revisión](docs/revisiones/gamelas/) del varadoiro. Inspeccionados los perfiles de casco, apoyo y discontinuidades de la textura, con encuadres horizontales y verticales. Primera versión demasiado uniforme. Se añadieron remates, desgaste, cabo y marca en la arena, y se corrigió el anclaje de la boza al espejo. La aproximación en CPU muestra bloques en la arena al muestrear al vecino más próximo. Pendiente contraste con el filtrado real en Safari y comprobación de parpadeo de las sombras en móvil.
+
+## Producción 0.13.0 · 22 de diciembre UTC
+
+[Cuatro capturas reales de Chromium](docs/revisiones/0.13.0/). Cat 16 al arrancar y con los dos fuera, Coruxo vertical y carta de Vigo en ortofoto. Repetir la maniobra desde una aleta. La recompresión se comprobó por separado en [la web pública](docs/HOSTINGER.md). Quedan Safari, WebGPU y pantallas físicas.
+
+## ILCA · Maniobra en la rama de trabajo
+
+[Ocho imágenes de diagnóstico y secuencia para repetir](docs/revisiones/ilca-hiking/). El brazo de proa ahora recoge la escota y el prolongador queda separado de las piernas. En vertical se conserva la proa en ambos bordos. Verificar aún el paso bajo la vela con escora, la vista real de Safari y el cambio entre cámara exterior y a bordo en WebGL 2 y WebGPU.

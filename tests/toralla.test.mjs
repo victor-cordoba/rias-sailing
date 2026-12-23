@@ -36,7 +36,7 @@ test('El GeoTIFF usa offsets de cuatro bytes y longitudes de dos, sin concatenar
 
 test('Toralla · derivado MDT25 y textura de 3-4',async()=>{
   const hash=v=>createHash('sha256').update(v).digest('hex')
-  const photo=await readFile(new URL('../public/geodata/3-4.jpg',import.meta.url))
+  const photo=await readFile(new URL('../public/geodata/3-4.bin',import.meta.url))
   assert.equal(hash(photo),'d88c0274d2df6353f4a1a8b382f60ca45f0e1ed75566bd2fd2bf1e6e21562fb0')
   assert.equal(hash(gunzipSync(Uint8Array.from(atob(island),c=>c.charCodeAt(0)))),'daa0dd4e79d533163f3dad5188d7ed5bfa27d50cdc087010083d0537f15a7fbf')
   assert.deepEqual([p.width,p.rows,p.step,p.peak],[109,157,8,18])
