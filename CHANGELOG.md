@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## Sin publicar · Rocas bajo el agua
+
+- Rocas escaneadas en 3D en el fondo de las calas y de las playas de Cíes, con algas, luz ondulada y la forma rota por las ondas.
+- El agua profunda y la lejana son de un azul más oscuro, y la orilla pasa antes a turquesa.
+- El mar visto desde lo alto pierde casi todo el dibujo regular de olas.
+- El agua lee menos texturas por píxel en todas las calidades.
+
 ## 0.18.0 · El mar
 
 - El color, las olas y la espuma del agua se resuelven en cada píxel. La luz sigue la misma ola que mueve el barco, también lejos de él, sin facetas ni cortes entre triángulos.
