@@ -4,9 +4,9 @@ Uso: python texturas.py <carpeta con IMG_17xx> [carpeta de salida]
 Solo se leen zonas sin personas. El resultado sale sin metadatos y las
 fotos originales nunca entran en el repositorio.
 """
-import glob,os,sys
+import glob,io,os,sys
 import numpy as np
-from PIL import Image,ImageDraw,ImageFilter
+from PIL import Image,ImageCms,ImageDraw,ImageFilter,ImageOps
 from scipy import ndimage as nd
 
 SRC=sys.argv[1]
@@ -15,7 +15,11 @@ S=1.288  # las coordenadas se midieron sobre la foto reducida a 2000 px
 rng=np.random.default_rng(17)
 
 def photo(n):
-    return Image.open(glob.glob(f'{SRC}/*IMG_{n}*')[0]).convert('RGB')
+    # El iPhone guarda en Display P3: sin convertir, los colores salen apagados.
+    im=Image.open(glob.glob(f'{SRC}/*IMG_{n}*')[0]);icc=im.info.get('icc_profile')
+    im=ImageOps.exif_transpose(im).convert('RGB')
+    if icc:im=ImageCms.profileToProfile(im,ImageCms.ImageCmsProfile(io.BytesIO(icc)),ImageCms.createProfile('sRGB'))
+    return im
 
 def quad(im,corners,w,h,scale=S):
     """Endereza un cuadrilátero (sup. izq., sup. der., inf. der., inf. izq.)."""
@@ -104,7 +108,7 @@ def scrub():
     a=np.asarray(im.crop([int(v*S) for v in b])).astype('f')
     b=(20,585,480,690);c=np.asarray(im.crop([int(v*S) for v in b])).astype('f')
     w=min(a.shape[1],c.shape[1]);src=np.concatenate([a[:,:w],c[:,:w]],0);cut=np.zeros(src.shape[:2],bool);cut[a.shape[0]-1:a.shape[0]+1]=True
-    red=(src[...,0]>src[...,1]*1.35)&(src[...,0]>120);cut|=nd.binary_dilation(red,iterations=4)
+    red=(src[...,0]>src[...,1]*1.55)&(src[...,0]>120);cut|=nd.binary_dilation(red,iterations=4)
     t=quilt(flatten(src,40,.2),640,block=96,lap=32,tries=500,skip=cut)
     save('martino-matorral',t,(640,640),80);print('matorral medio',t.reshape(-1,3).mean(0))
 

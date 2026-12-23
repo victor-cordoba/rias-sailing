@@ -66,7 +66,7 @@ export function heathColour(){
   const near=upright(9.4),far=upright(41).dot(vec3(.33)).mul(6.4).add(.32)
   const patch=texture(bubbles(),q.xz.div(67)).g.mul(.6).add(texture(bubbles(),q.xz.div(19)).g.mul(.4))
   const light=materialColor.rgb.dot(vec3(.3,.6,.1))
-  return near.mul(far).mul(mix(vec3(.74,.68,.62),vec3(.56,.68,.60),smoothstep(.30,.56,patch))).mul(light.mul(1.1).add(.52))
+  return near.mul(far).mul(mix(vec3(.60,.45,.36),vec3(.40,.42,.32),smoothstep(.34,.62,patch))).mul(light.mul(.95).add(.46))
 }
 
 // One tensor grid: 2.67 m on the strand and its rocky ends, 8 m elsewhere.
@@ -118,12 +118,12 @@ export function martinoLand(p:Grid,photo:T.Texture){
   const s=q.x.add(q.z).mul(Math.SQRT1_2),d=q.x.sub(q.z).mul(Math.SQRT1_2)
   const ripples=texture(photoTile('arena'),vec2(s,d).div(2.33)).rgb
   const wide=texture(photoTile('arena'),vec2(d.mul(.9).add(s.mul(.43)),s.mul(.9).sub(d.mul(.43))).div(13.7)).g
-  const mean=vec3(.571,.463,.338)
+  const mean=vec3(.595,.454,.320)
   const drift=texture(bubbles(),vec2(s,d).div(vec2(31,9))).g.sub(.5)
   const wander=drift.mul(.34).add(sin(s.mul(.21)).mul(.05)).add(sin(s.mul(.53).add(1.7)).mul(.03))
   const firm=smoothstep(1.32,1.52,high.add(wander)).oneMinus()
   const loose=ripples.div(mean).sub(1).mul(1.25).add(1)
-  const relief=mix(loose,vec3(loose.g.sub(1).mul(.35).add(1)),firm).mul(wide.div(.463).sub(1).mul(.7).add(1))
+  const relief=mix(loose,vec3(loose.g.sub(1).mul(.35).add(1)),firm).mul(wide.div(.454).sub(1).mul(.7).add(1))
   const dry=mix(vec3(.60,.462,.312),vec3(.44,.315,.195),firm).mul(relief)
   // Run-up of each wave, in metres of height over the still water.
   const phase=swash.mul(.62)
@@ -196,7 +196,7 @@ export function shallows(open:ReturnType<typeof vec3>,slope:ReturnType<typeof ve
   const seen=texture(bayTexture(),at.add(slope.mul(deep.min(3)).mul(.9/bay.size)))
   const depth=seen.r.mul(seen.r).mul(12).add(positionWorld.y).max(0)
   const floor=metres.add(slope.mul(depth.min(3)).mul(.7))
-  const sand=texture(photoTile('arena'),floor.div(6.1)).g.div(.463).mul(.5).add(.5)
+  const sand=texture(photoTile('arena'),floor.div(6.1)).g.div(.454).mul(.5).add(.5)
   const t=swash
   const a=texture(bubbles(),floor.div(5.3).add(vec2(t.mul(.021),t.mul(.013)))).r
   const b=texture(bubbles(),floor.div(4.1).sub(vec2(t.mul(.017),t.mul(.024))).add(.37)).r
@@ -204,8 +204,8 @@ export function shallows(open:ReturnType<typeof vec3>,slope:ReturnType<typeof ve
   const net=a.min(b).mul(near).mul(smoothstep(.1,.9,depth)).mul(smoothstep(2,6,depth).oneMinus())
   const bottom=mix(vec3(.235,.185,.122).mul(sand),vec3(.042,.044,.026),seen.g.mul(.82)).mul(net.mul(1.5).add(.92))
   const wet=mix(vec3(.27,.195,.122),bottom,smoothstep(0,.6,depth))
-  const through=vec3(-.50,-.165,-.185).mul(depth).exp()
-  const glow=vec3(.005,.032,.057).mul(depth.mul(-.36).exp().oneMinus())
+  const through=vec3(-.62,-.105,-.150).mul(depth).exp()
+  const glow=vec3(.003,.062,.066).mul(depth.mul(-.36).exp().oneMinus())
   const colour=wet.mul(through).add(glow)
   return {colour:mix(open,colour,raw.b.mul(inside)),amount:raw.b.mul(inside),depth}
 }

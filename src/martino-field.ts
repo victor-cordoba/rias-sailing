@@ -91,7 +91,7 @@ export function martinoField(height:Height){
     const shoreRock=(1-smooth(inland,reach*.55,reach))*(1-strand(x,z))
     // Bare slabs among the heath of the northwest spur, as in the photos.
     const slope=Math.hypot(ground(x+4,z)-ground(x-4,z),ground(x,z+4)-ground(x,z-4))/8
-    const crag=smooth(noise(x/19,z/15)*.62+noise(x/7,z/6)*.38+.35*slope,.75,.90)*smooth(y,4,9)
+    const crag=smooth(noise(x/19,z/15)*.62+noise(x/7,z/6)*.38+.42*slope,.68,.85)*smooth(y,4,9)
     const burnt=1-smooth(along(x,z),-150,-60)
     return Math.min(1,Math.max(shoreRock,crag*(.35+.65*burnt)))
   }

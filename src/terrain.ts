@@ -190,8 +190,8 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         // The burnt slopes and orange crags of Illa do Faro close the view
         // from San Martiño. Same photographed heath and granite as the beach.
         const south=smoothstep(2760,2960,positionLocal.z)
-        const crag=smoothstep(.10,.30,normalLocal.y.oneMinus().add(texture(landTile('roca'),vec2(positionLocal.x.mul(.8).add(positionLocal.z.mul(.6)),positionLocal.z.mul(.8).sub(positionLocal.x.mul(.6))).div(331)).b.sub(.5).mul(.95)).add(texture(landTile('roca'),positionLocal.xz.div(97)).b.sub(.5).mul(.6))).mul(.85).add(weight.mul(.3)).clamp(0,1)
-        const island=mix(heathColour(),graniteColour(false).colour.mul(vec3(1.05,.93,.78)),crag).mul(wet.mul(.48).oneMinus())
+        const crag=smoothstep(.04,.24,normalLocal.y.oneMinus().add(texture(landTile('roca'),vec2(positionLocal.x.mul(.8).add(positionLocal.z.mul(.6)),positionLocal.z.mul(.8).sub(positionLocal.x.mul(.6))).div(331)).b.sub(.5).mul(.95)).add(texture(landTile('roca'),positionLocal.xz.div(97)).b.sub(.5).mul(.6))).mul(.85).add(weight.mul(.3)).clamp(0,1)
+        const island=mix(heathColour(),graniteColour(false).colour.mul(vec3(.80,.68,.55)),crag).mul(wet.mul(.48).oneMinus())
         surface.colorNode=mix(mix(granite,island,south),ivory,sand).mul(gain)
         surface.roughnessNode=mix(wet.mul(.58).oneMinus(),moisture.mul(-.49).add(.91),sand)
         surface.normalNode=wallCover.normal
