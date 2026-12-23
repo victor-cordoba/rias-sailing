@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {adrift,advance,available,afloat,callGaspar,fetchBale,fetchDuration,fetching,fetchLand,launchWindow,race,raceClock,rafts} from '../src/express.ts'
 import {aside,charge,delivery,flight,cut,rescueSequence,toss} from '../src/express-rescue.ts'
-import {dolphin} from '../src/dolphin.ts'
+import {readFileSync} from 'node:fs'
+import {gasparRig,parseGaspar} from '../src/gaspar-model.ts'
 import {pacer,ladder} from '../src/express-pace.ts'
 import {bars,craft} from '../src/express-garage.ts'
 import {pilotPose,standPose} from '../src/express-crew.ts'
@@ -132,15 +133,28 @@ test('Patrón y marineros conservan proporciones humanas al gobernar',()=>{
   for(let t=0;t<6;t+=.3)assert.equal(standPose(t,1).frames.length,14)
 })
 
-test('Gaspar mueve la cabeza con la gorra y vuelve a su postura exacta',()=>{
-  const g=dolphin(true),wild=dolphin()
-  const at=g.body.geometry.getAttribute('position'),rest=at.array.slice()
-  g.nod(.68)
-  assert.ok(at.array.some((v,i)=>Math.abs(v-rest[i])>.2),'la cabeza baja')
+test('El modelo de Gaspar llega íntegro, gesticula y vuelve a su postura exacta',()=>{
+  const file=readFileSync(new URL('../public/gaspar/gaspar.bin',import.meta.url))
+  const model=parseGaspar(file.buffer.slice(file.byteOffset,file.byteOffset+file.length)),{header,geo}=model
+  const {position,normal,trait}=geo.attributes
+  assert.ok(geo.index.count===header.indices&&geo.index.array.every(i=>i<header.vertices))
+  assert.ok(position.array.every(Number.isFinite)&&position.count===header.vertices)
+  const rig=gasparRig(model),at=rig.shape.getAttribute('position'),rest=position.array
+  rig.gesture(.76,.1)
+  let far=0,still=0
+  for(let i=0;i<at.count;i++){
+    const d=Math.hypot(at.getY(i)-position.getY(i),at.getZ(i)-position.getZ(i))
+    far=Math.max(far,d)
+    if(trait.getW(i)>.5)still=Math.max(still,d)
+  }
+  assert.ok(far>.3,'la cabeza baja')
+  assert.equal(still,0,'el altavoz no sigue al cuello')
   assert.ok(at.array.every(Number.isFinite))
-  g.nod(0)
-  for(let i=0;i<rest.length;i++)assert.ok(Math.abs(at.array[i]-rest[i])<1e-6)
-  assert.ok(g.body.children.length>0)
-  assert.equal(wild.body.children.length,0,'los arroaces no llevan accesorios')
-  g.dispose();wild.dispose()
+  rig.gesture(0,1)
+  assert.deepEqual(Array.from(at.array),Array.from(rest))
+  rig.flex(1.2)
+  for(let i=0;i<at.count;i++)if(position.getZ(i)<0)assert.equal(at.getY(i),position.getY(i))
+  // The shared model stays at rest for the next scene.
+  assert.ok(Array.from(normal.array).every(v=>Math.abs(v)<=1.01))
+  assert.equal(rig.shape.drawRange.count+rig.speaker.drawRange.count,header.indices)
 })

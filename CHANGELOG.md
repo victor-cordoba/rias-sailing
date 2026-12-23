@@ -18,7 +18,7 @@
 
 - **3, 2, 1, ¡YA!** Semáforo, números gigantes y sonido. Pisa el turbo justo con el 1 y sales disparado.
 
-- **Gaspar, con gorra, gafas de sol, cadena y altavoz**. En el SOS salta por encima de la patrulla y la deja inundada. Si pierdes un fardo, llámalo. Lo levanta con el morro, salta sobre la popa, lo deja en su sitio y se asoma a saludar.
+- **Gaspar, modelado de nuevo**. Piel mojada con pliegues y marcas, boca abierta con lengua y dientes, gorra de tela con la estrella roja bordada, gafas de sol, cadena de eslabones con su placa y altavoz. En el SOS salta por encima de la patrulla y la deja inundada. Si pierdes un fardo, llámalo. Lo levanta con el morro, salta sobre la popa, lo deja en su sitio y se asoma riendo. También te lo cruzas navegando.
 
 - **Praia do Rechupe**. Dos bengalas con humo marcan la entrega. La flecha ha desaparecido.
 
