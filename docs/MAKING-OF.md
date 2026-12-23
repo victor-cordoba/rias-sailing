@@ -148,7 +148,7 @@ The code draws the hull, the deck, the ropes and the blocks. It also draws the s
 
 ![The four boats in the Blender studio](proceso/blender-flota.jpg)
 
-The next step goes the opposite way to most projects. The boats were born in code and then **exported to Blender**, where Codex is modelling coamings, wear and contact shadows. Wood, cloth and metal start from CC0 textures by Poly Haven and ambientCG. Three of them already have names:
+The next step goes the opposite way to most projects. The boats were born in code and then **exported to Blender**, where Codex modelled coamings, wear and contact shadows. Wood, cloth and metal start from CC0 textures by Poly Haven and ambientCG. Three of them already have names:
 
 - ***Percebe Salvaje*** means "Wild Barnacle". Goose barnacles are a Galician delicacy, and people risk their necks on the rocks to get them.
 - ***Fariña*** is "flour". Yes, that kind of flour. See [the joke](../README.en.md#farina).
@@ -158,7 +158,7 @@ The Cat 16 is still waiting for a name.
 
 ![Close-up of the four decks](proceso/blender-cubiertas.jpg)
 
-> 🚧 **Work in progress.** These two pictures come from a working branch. They are not on the website yet.
+They have been on the website since 0.16.0.
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -192,7 +192,7 @@ Gaspar is a dolphin with a cap, sunglasses and a speaker. The first one was a pu
 
 ### Characters with a friend's face
 
-Some crew members are inspired by friends of León, who agreed to appear. Their photos are not in this repository, in the textures or on the website.
+Some crew members are inspired by friends of León, who agreed to appear. Their original photos are not in this repository or on the website. The new heads were made by a generator from those photos, so their colour and shape derive from them.
 
 This is the hardest part. A face that is "almost" right stands out far more than an invented one. After several attempts with measurements and Blender, we tried **Higgsfield**, which generates a 3D model from an image:
 
@@ -268,7 +268,7 @@ You need Node 24. Blender and Python are only required to regenerate models or t
 | [IGN, PNOA and Xunta de Galicia](../GEODATA.md) | Terrain and aerial photos | CC BY 4.0 |
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) | Crew bodies | CC0 |
 | [Three.js](https://threejs.org/) | 3D engine | MIT |
-| [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/) | Boat textures in Blender, not released yet | CC0 |
+| [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/) | Boat textures | CC0 |
 | [Blender](https://www.blender.org/) | Modelling, cloth simulation and painting | GPL, only as a tool |
 | [Simple Icons](https://simpleicons.org/) | Icons on this page | CC0. Trademarks belong to their owners |
 
