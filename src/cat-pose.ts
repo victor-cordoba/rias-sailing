@@ -39,7 +39,7 @@ export function catPose(s:State,helm:number,steering:boolean){
   const head=turn(at(body,0,.547+.024*tilt,-.054*tilt),side*(.46+.09*out)+.13*sin(s.time*.78),
     .05+.356*crawl-.142*out+.028*motion,lean+.0075*s.heel)
   const frames=[body,head]
-  const base=bar(helm),hook=at(body,0,.115,-.183)
+  const base=bar(helm),hook=at(body,0,.115,-.2)
   let grip:V=[0,0,0],sheet:V=[0,0,0]
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)

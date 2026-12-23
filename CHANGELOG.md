@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.20.0 · En preparación
+
+- **Arnés de trapecio de verdad en el Cat 16**. Asiento acolchado, cincha, perneras y barra con gancho de acero, cortados a la medida de la ropa de cada tripulante. Se mueven con el cuerpo, sentado y colgado del cable.
+- **Espuma de proa en V**. Nace en la roda y se abre hacia los lados hasta deshacerse. Antes terminaba en un corte recto, muy visible en el Cat 16.
+
 ## 0.19.0 · Infiesta a bordo y la historia de Fariña
 
 - **Nucas enteras**. Gabi recupera la visera de la gorra, que lleva hacia atrás, y el pelo de Grumete Patoso acaba suave en el cuello en vez de cortarse. Repasado también Infiesta.
