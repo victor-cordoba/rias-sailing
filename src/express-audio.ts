@@ -1,14 +1,17 @@
 import {gasparPlayer} from './gaspar-song.ts'
+import {gasparTrack,songHook} from './gaspar-track.ts'
 
 // The engine runs only after an explicit tap. The boat itself is fictional.
-export function engine(jet:boolean,ctx:AudioContext,out:AudioNode){
+export function engine(jet:boolean,ctx:AudioContext,out:AudioNode,gasparAboard=false){
   const voice=ctx.createOscillator(),level=ctx.createGain()
   const thrum=ctx.createOscillator(),undertone=ctx.createGain()
   const siren=ctx.createOscillator(),warning=ctx.createGain()
   const filter=ctx.createBiquadFilter(),mix=ctx.createGain()
   mix.gain.value=.94
   mix.connect(out)
-  const guest=gasparPlayer(ctx,mix)
+  const guest=gasparPlayer(ctx,mix),song=gasparTrack(ctx,mix,.62),aboard=gasparAboard?{}:undefined
+  song.preload()
+  song.cue(aboard)
   level.gain.value=warning.gain.value=0
   voice.type='sawtooth';thrum.type='triangle';siren.type='sine'
   filter.frequency.value=320
@@ -39,6 +42,7 @@ export function engine(jet:boolean,ctx:AudioContext,out:AudioNode){
     pause(value:boolean){
       if(paused===value)return
       paused=value
+      song.cue(value?undefined:aboard)
       if(value){
         mix.disconnect()
         guest.stop()
@@ -49,7 +53,11 @@ export function engine(jet:boolean,ctx:AudioContext,out:AudioNode){
       }
     },
     sonar(gentle=false){
-      guest.signal({})
+      // At the helm his song is already on. Otherwise he brings it along.
+      if(!aboard){
+        if(song.ready)song.cue({},songHook,4.2)
+        else guest.signal({})
+      }
       // Two short rising calls, followed by a comic splash.
       for(const lag of [0,.21]){
         const t=ctx.currentTime+lag,ping=ctx.createOscillator(),amp=ctx.createGain()
@@ -124,6 +132,7 @@ export function engine(jet:boolean,ctx:AudioContext,out:AudioNode){
       siren.frequency.setTargetAtTime(595+163*Math.sin(t*9.5),t,.045)
     },
     stop(){
+      song.cue()
       guest.stop()
       mix.disconnect()
       for(const source of [voice,thrum,siren,wash])source.stop()

@@ -85,6 +85,10 @@ test('En la ría solo se oye a Gaspar con sonido activo y sin duplicarlo tras el
     assert.equal(count(),0)
     out.setLevel(.4)
     mix.update(false,5,12,0,gaspar)
+    // The short call is only for a song that cannot be downloaded.
+    assert.equal(count(),0)
+    await new Promise(r=>setTimeout(r,20))
+    mix.update(false,5,12,0,gaspar)
     assert.equal(count(),1)
     globalThis.document.hidden=true
     listener.visibilitychange()

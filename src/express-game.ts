@@ -116,7 +116,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       motor?.stop()
       motor=undefined
     }else if(output.running&&graph&&!motor){
-      motor=engine(s.jet,graph.ctx,graph.out)
+      motor=engine(s.jet,graph.ctx,graph.out,pilot==='gaspar')
       motor.pause(paused)
     }
   }

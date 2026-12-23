@@ -1,4 +1,5 @@
 import {gasparPlayer} from './gaspar-song.ts'
+import {gasparTrack,songHook} from './gaspar-track.ts'
 import type {GameSound} from './audio-output.ts'
 import type {Visit} from './arroaces.ts'
 
@@ -7,7 +8,7 @@ function mix(ctx:AudioContext,out:AudioNode){
   const master=ctx.createGain()
   master.gain.value=0
   let connected=false
-  const guest=gasparPlayer(ctx,master)
+  const guest=gasparPlayer(ctx,master),song=gasparTrack(ctx,master,.62)
   const noise=ctx.createBuffer(2,ctx.sampleRate*5,ctx.sampleRate)
   for(let channel=0;channel<2;channel++){
     const a=noise.getChannelData(channel)
@@ -139,6 +140,7 @@ function mix(ctx:AudioContext,out:AudioNode){
     signal?.disconnect()
     signal=undefined
     guest.stop()
+    song.cue()
     splashBus?.disconnect()
     splashBus=undefined
     strike?.disconnect()
@@ -149,7 +151,7 @@ function mix(ctx:AudioContext,out:AudioNode){
     connected=false
     last=-1
   }
-  return {play,mute,knock,splash,guest,horn}
+  return {play,mute,knock,splash,guest,song,horn}
 }
 
 export class SeascapeAudio{
@@ -158,7 +160,7 @@ export class SeascapeAudio{
   private active=false
   private output:GameSound
   constructor(output:GameSound){this.output=output}
-  private readonly aboard={}
+  private aboard?:object
 
   knock(ground:boolean,closing:number){
     if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)
@@ -186,6 +188,11 @@ export class SeascapeAudio{
     }
     this.active=true
     this.sound.play(1,speedKnots,windKnots,time)
-    this.sound.guest.signal(gasparAboard?this.aboard:visit?.kind==='gaspar'?visit:undefined)
+    // His song plays for as long as he steers or swims alongside. Each time
+    // he takes the helm it starts again from the top.
+    this.aboard=gasparAboard?this.aboard??{}:undefined
+    const visitor=visit?.kind==='gaspar'&&!gasparAboard?visit:undefined,{song,guest}=this.sound
+    song.cue(this.aboard??visitor,this.aboard?0:songHook)
+    guest.signal(song.failed?this.aboard??visitor:undefined)
   }
 }

@@ -179,7 +179,13 @@ El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno
 
 [El casco y los paneles de Guixar](src/coaster.ts), las letras de A Laxe, las nubes, el acero torneado, [los rociones](src/bow-wave.ts) y la espuma se generan por código. Las fotos de [A Laxe](https://commons.wikimedia.org/?curid=186230568), [Cangas](https://commons.wikimedia.org/?curid=19257617) y [Rodas](https://commons.wikimedia.org/?curid=48695675) se usan para comparar encuadres. Ningún píxel de estas fotos se empaqueta en la escena.
 
+### Gaspar · canción
+
+`public/sonido/gaspar.m4a` es un corte de la canción de Gaspar, creada por el titular con una suscripción de pago a Suno (v4.5, 27-06-2026). El titular confirmó el 23-12-2026 que tiene los derechos. El [guion del corte](scripts/cancion/corte.py) toma dos compases de música, el primer estribillo y un bucle de treinta compases. El original se guarda fuera de Git. No se autoriza a terceros a reutilizar la canción.
+
 ### Gaspar · motivo sonoro
+
+Solo suena si la canción no se ha podido descargar.
 
 [Escuchar o descargar la muestra WAV](docs/pruebas/gaspar.wav) · mono, 24 kHz y 2,65 s. Composición propia de bajo sincopado, teclas, silbido, percusión y cuatro llamadas de síntesis por formantes en [gaspar-song.ts](src/gaspar-song.ts). Las sílabas /gas/ y /par/ se forman con pulsos, ruido filtrado y resonancias variables. Sin muestras musicales, grabaciones de personas ni servicios externos. La muestra de revisión queda fuera de la carga del juego. Se prepara un búfer al activar el sonido. En la ría solo se reproduce para Gaspar y en Fariña Express al aceptar el SOS.
 
