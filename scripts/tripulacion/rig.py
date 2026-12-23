@@ -36,6 +36,7 @@ class Person:
             for i,b in enumerate(s.names):
                 if group(b)=='head':G+=s.W[:,i]
             c=s.rest[s.m['joints'][s.bone_('head')['head']]].mean(0);s.rest+=(s.rest-c)*(G*(P['cabeza'].get('escala',1.08)-1))[:,None]
+            s.rest*=P['cabeza']['alto']/s.rest[:13380,2].max() # barefoot height, in metres
         s.joint={k:s.rest[i].mean(0) for k,i in s.m['joints'].items()}
         s.G=np.zeros((n,len(BONES)))
         for i,b in enumerate(s.names):s.G[:,BONES.index(group(b))]+=s.W[:,i]

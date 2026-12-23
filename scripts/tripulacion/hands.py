@@ -57,10 +57,16 @@ skin,weight=get('skin','u1',4),get('weight','u1',4)
 held=(np.isin(skin,bones)*weight.astype(int)).sum(1)>40
 v=np.where(held&(d<.0006)&(fingers[i]>.004))[0];i=i[v]
 print(id,gesture,len(v),'vértices, ajuste máximo en mm',round(float(d[v].max()*1e3),3),'sin pareja',int((held&(d>=.0006)).sum()))
+quads=p.a['faceVerts'].reshape(-1,4).astype(int);quads=quads[(quads<13380).all(1)]
+def surface(x):
+    n=np.zeros((len(x),3));f=np.cross(x[quads[:,2]]-x[quads[:,0]],x[quads[:,3]]-x[quads[:,1]])
+    for k in range(4):np.add.at(n,quads[:,k],f)
+    return n/np.maximum(1e-12,np.linalg.norm(n,axis=1,keepdims=True))
 out=[]
 for g in ('suelta',gesture):
     RB,TB=pose(g);q=app(np.einsum('vij,vj->vi',RB[i],p.rest[i])+TB[i])
-    turn=M@(RB[i]@np.linalg.inv(p.RB[i]))@M.T;m=np.einsum('vij,vj->vi',turn,N[v]);m/=np.linalg.norm(m,axis=1,keepdims=True)
+    # the skin of the open hand has its own normals: turning those of the fist leaves dark bars at the knuckles
+    m=app(surface(np.einsum('vij,vj->vi',RB,p.rest)+TB))[i]
     out+=[np.round((q-P[v])*2e5).astype('<i2'),np.c_[np.round(m*127),np.zeros(len(m))].astype('i1')]
 assert max(abs(out[0]).max(),abs(out[2]).max())<32700
 # El bajo de la prenda se arrugó sobre el regazo. De pie lo sustituye un faldón que cuelga.

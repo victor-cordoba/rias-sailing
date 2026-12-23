@@ -7,7 +7,10 @@ import {noise} from './noise.ts'
 // One of the modelled crew on their feet. The file on board has the fists
 // closed around a tiller; `<id>-manos.bin` brings the fingers at ease and,
 // on the right hand, open for the greeting. See scripts/tripulacion/hands.py.
-export type Hands={index:Uint16Array,ease:Int16Array,easeNormal:Int8Array,greet:Int16Array,greetNormal:Int8Array,lap:Uint16Array}
+// The clothes creased on a seat too: `drape` holds the same cloth simulated
+// on the standing body, from scripts/tripulacion/drape.py.
+export type Hands={index:Uint16Array,ease:Int16Array,easeNormal:Int8Array,greet:Int16Array,greetNormal:Int8Array,lap:Uint16Array,
+  drape?:{index:Uint16Array,offset:Int16Array,normal:Int8Array}}
 
 // A new model can come aboard before its hands: the fists stay closed.
 export const fists:Hands={index:new Uint16Array(),ease:new Int16Array(),easeNormal:new Int8Array(),
@@ -23,7 +26,11 @@ export function parseHands(data:ArrayBuffer):Hands{
     greet:new Int16Array(take(6*n)),greetNormal:new Int8Array(take(4*n))}
   const lap=view.getUint32(o,true)
   o+=4
-  return {...hands,lap:new Uint16Array(take(2*lap))}
+  const front={...hands,lap:new Uint16Array(take(2*lap))}
+  if(o>=data.byteLength)return front
+  const m=view.getUint32(o,true)
+  o+=4
+  return {...front,drape:{index:new Uint16Array(take(2*m)),offset:new Int16Array(take(6*m)),normal:new Int8Array(take(4*m))}}
 }
 
 // Starts one download per person; a failure is tried again a little later.
@@ -70,7 +77,7 @@ function weave(){
 export function onFeet(id:Role,body:Body,given:Hands,steering=false){
   // Hands of another version of the model would tear this one.
   const reach=given.index.length?given.index[given.index.length-1]:-1
-  const fits=reach<body.header.vertices?given:fists,hands=steering?{...fists,lap:fits.lap}:fits
+  const fits=reach<body.header.vertices?given:fists,hands=steering?{...fists,lap:fits.lap,drape:fits.drape}:fits
   const {header}=body,frame=build(header.joints,header.box[0][1])
   // Copies: clearing the pontoon must not free what the boat still draws.
   const geo=new T.BufferGeometry()
@@ -85,12 +92,14 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
     packs.set(a.data,pack)
     geo.setAttribute(name,new T.InterleavedBufferAttribute(pack,a.itemSize,a.offset,a.normalized))
   }
+  // Clothes without a drape of their own get a ring of cloth for a hem.
+  const {drape}=hands,cut=drape?undefined:hems[id]
   // Only the front crumples on a lap: the back already hangs as it should.
   const seated=body.geo.getAttribute('position')
   const lap=new Set(Array.from(hands.lap).filter(i=>seated.getZ(i)<.015)),faces=body.geo.index!.array,kept=new Uint16Array(faces.length)
   let count=0
   for(let i=0;i<faces.length;i+=3){
-    if(hems[id]&&lap.has(faces[i])&&lap.has(faces[i+1])&&lap.has(faces[i+2]))continue
+    if(cut&&lap.has(faces[i])&&lap.has(faces[i+1])&&lap.has(faces[i+2]))continue
     kept.set([faces[i],faces[i+1],faces[i+2]],count)
     count+=3
   }
@@ -102,7 +111,12 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
     store.setUsage(T.DynamicDrawUsage)
     return {store,array:store.array,stride:store instanceof T.InterleavedBuffer?store.stride:store.itemSize}
   }
-  const p=own('position'),n=own('normal'),at=p.array.slice()
+  const p=own('position'),n=own('normal')
+  if(drape)drape.index.forEach((q,i)=>{for(let k=0;k<3;k++){
+    p.array[p.stride*q+k]+=drape.offset[3*i+k]*2e-5
+    n.array[n.stride*q+k]=drape.normal[4*i+k]
+  }})
+  const at=p.array.slice()
   let opened=-1
   function finger(open:number){
     if(!hands.index.length||Math.abs(open-opened)<.004)return
@@ -131,7 +145,6 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
   }
   const pose=(t:number,clock:number)=>apply(greeting(id,frame,t,clock))
   pose(-1,0)
-  const cut=hems[id]
   if(cut){
     const cloth=hem(cut),map=weave()
     const material=new T.MeshStandardNodeMaterial({vertexColors:true,roughness:cut.rough,bumpMap:map,bumpScale:.25,side:T.DoubleSide})

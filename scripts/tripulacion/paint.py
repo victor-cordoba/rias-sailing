@@ -201,6 +201,12 @@ ao=np.clip(Z['ao'],0,1);ao=.30+.70*ao # arms move away: what was hidden must not
 sk=np.isin(pid,[part['head'],part['arms']])
 # the fist the model was baked with leaves bars across the fingers once it opens
 q_=Z['R'];A_=np.stack([abs(q_[...,0]),q_[...,1],q_[...,2]],-1);f_=ss(.035,.075,(A_-wr)@((wr-el)/np.linalg.norm(wr-el)))*(pid==part['arms'])*(q_[...,2]>hip-.25)*(abs(q_[...,0])>sh[0]+.1);ao=ao+(1-ao)*.72*f_
+# the lap, the groin and the hollow of the knee open when the person stands: keep only a hint of their folds
+HIDE=np.zeros(ao.shape);x_,y_,z_=(q_[...,i] for i in range(3))
+if MADE:
+    kz_=D['knee'];front=ss(.05,.0,y_)
+    HIDE=np.where(pid==part['jacket'],ss(hip+.16,hip+.08,z_)*(abs(x_)<.26)*front,0)+np.where(pid==part['trousers'],np.maximum(ss(hip-.20,hip-.08,z_)*(.4+.6*front),np.exp(-((z_-kz_[2])/.075)**2)*ss(kz_[1]-.03,kz_[1]+.02,y_)),0)
+    ao=ao+(1-ao)*.75*HIDE
 eye=pid==part.get('eyes',-9);k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
 A=np.where(sk[...,None],np.stack([A[...,0]**.75,A[...,0]**1.05,A[...,0]**1.08],-1),A);col=np.clip(col*A,0,1)
 # relief: folds plus painted height, in tangent space
@@ -208,7 +214,7 @@ D_=np.zeros((SZ,SZ),'f4')
 for n,i in part.items():D_[pid==i]=pxm[n]
 def grad(ax):
     d=np.roll(hgt,-1,ax)-np.roll(hgt,1,ax);ok=(np.roll(pid,-1,ax)==pid)&(np.roll(pid,1,ax)==pid);return np.where(ok,d*.5,0)*D_
-gx,gy=grad(1),-grad(0);n=Z['n']*2-1;n[~valid]=(0,0,1);n[np.linalg.norm(n,axis=2)<.3]=(0,0,1)
+gx,gy=grad(1),-grad(0);n=Z['n']*2-1;n[~valid]=(0,0,1);n[np.linalg.norm(n,axis=2)<.3]=(0,0,1);n[...,:2]*=1-.7*HIDE[...,None]
 lim=lambda g:g/np.sqrt(1+(g/.9)**2)
 n=np.stack([n[...,0]/np.maximum(.25,n[...,2])-lim(gx),n[...,1]/np.maximum(.25,n[...,2])-lim(gy),np.ones((SZ,SZ))],-1);n/=np.linalg.norm(n,axis=2,keepdims=True)
 # bleed the islands outwards so mip levels never pull in the background
