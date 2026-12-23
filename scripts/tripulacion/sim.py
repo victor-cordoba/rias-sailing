@@ -23,7 +23,7 @@ if bare:sel&=r[:,2]>hem-.05
 tr=shell(p,sel,'trousers',lambda R:.013+(.016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2]),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
 go(tr,None,grow=-.11,bend=1.2,gravity=.8)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
-tee=hippie or id=='patoso';top=neck+{'infiesta':.022 if hippie else .058,'patoso':.008,'gabi':.066}.get(id,.058)
+open_=hippie or id=='sito';tee=hippie or id=='patoso';top=neck+{'infiesta':.022 if hippie else .058,'sito':.026,'patoso':.008,'gabi':.066}.get(id,.058)
 neckcut=((0,-.02,top),U(np.array([0,-.55 if not tee else -.75,1])))
 torso=(abs(r[:,0])<.27)&(r[:,2]>hip-.09)
 if tee:
@@ -34,11 +34,14 @@ if tee:
     jk=shell(p,sel,'jacket',(lambda R:.017+.010*smooth01(hip+.2,hip-.05,R[:,2])) if shirt else .012,smooth=20 if shirt else 14,cuts=[((0,0,hip-(.05 if shirt else .02)),(0,0,-1)),neckcut,*mir(c,el-sh)])
     if shirt:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.2))
     go(jk,None,grow=-.13 if shirt else -.10,bend=.5,gravity=1,mass=.15)
+    if not shirt:even_edge(jk,10) # sleeves and hem come out of the simulation ruffled
 else:
-    fleece=id=='infiesta';linen=id in('pirata','gabi');c=wr-(wr-el)*.03
+    fleece=id=='infiesta';linen=id in('pirata','gabi','sito');c=wr-(wr-el)*.03
     sel=(torso|(arm>.3))&(r[:,2]<top+.08)
     sel&=(hand<.9)
-    jk=shell(p,sel,'jacket',(lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .015)),(0,0,-1)),neckcut,*mir(c,wr-el)])
+    if open_:sel&=~((r[:,1]<0)&(abs(r[:,0])<.012+.052*np.clip((r[:,2]-(neck-.165))/.16,0,1.2))&(r[:,2]>neck-.165))
+    jk=shell(p,sel,'jacket',(lambda R:(.012 if id=='sito' else .021)+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .015)),(0,0,-1)),neckcut,*mir(c,wr-el)])
+    if open_:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.23))
     if id=='gabi':even_edge(jk,20,lambda R:R[:,2]>neck+.02)
     go(jk,neck+.01,grow=-.12 if not fleece else -.10,bend=1.6 if linen else 7 if not fleece else 6,gravity=.7,stiff=22,mass=.3)
 bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/{id}.blend')

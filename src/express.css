@@ -149,6 +149,11 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
   background:linear-gradient(90deg,var(--gold),var(--hot)) 0 0/calc(var(--v)*100%) 100% no-repeat,#ffffff1c;
   -webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,#0000 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,#0000 7px 9px);
   transition:background-size .45s cubic-bezier(.2,.9,.3,1.2)}
+#garage-crew{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
+#express #garage-crew button{display:flex;flex-direction:column;align-items:center;gap:3px;height:auto;min-height:0;padding:5px 2px 6px;
+  border-radius:13px;color:var(--pale);font:800 12px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+#garage-crew img{width:44px;height:44px;border-radius:50%;background:linear-gradient(#4b7690,#17344a);object-fit:cover}
+#express #garage-crew button[aria-pressed=true]{background:linear-gradient(#1c4460f5,#0c2438f5);color:var(--gold);box-shadow:inset 0 0 0 2.5px var(--gold)}
 #garage-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #express #garage-cards button{height:auto;padding:9px 10px 8px;border-radius:14px;color:var(--pale);
   font:800 14px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;transition:transform .18s,box-shadow .18s}
@@ -174,6 +179,9 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
   #express #garage p{position:fixed;left:max(15px,env(safe-area-inset-left));top:calc(var(--in) + 82px);margin:0;font-size:12.5px}
   #garage-stats{position:fixed;left:max(15px,env(safe-area-inset-left));top:calc(var(--in) + 106px);width:178px;
     grid-template-columns:1fr;padding:8px 10px;gap:5px;font-size:11px;margin:0}
+  #garage-crew{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(var(--in) + 56px);grid-template-columns:repeat(2,64px);gap:6px;margin:0}
+  #garage-crew img{width:34px;height:34px}
+  #express #garage-crew button{font-size:11px;padding:4px 2px 5px}
   #express #garage-prev{order:0}#garage-cards{order:1}#express #garage-next{order:2}#garage-go{order:3;grid-column:auto;justify-content:flex-end}
   #garage-cards svg{max-height:40px;margin-bottom:4px}
   #express #garage-cards button{padding:6px 8px;font-size:12px}

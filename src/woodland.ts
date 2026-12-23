@@ -4,9 +4,10 @@ import {outcrop,stoneMap} from './granite'
 import {coveCover} from './nosa'
 import {groundCover,type Cover} from './rodas-cover'
 import {bounds} from './terrain'
-import {stands,type Woodlot} from './woodlots'
+import {groves,stands,type Woodlot} from './woodlots'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
+import {capes} from './coast-rocks.ts'
 import {inRegion} from './martino-field.ts'
 import {rubble,scannedRocks} from './martino-stone.ts'
 
@@ -20,17 +21,20 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   const obj=new T.Object3D(),color=new T.Color()
   const lots:{mesh:T.InstancedMesh,x:number,z:number}[]=[]
   // PNOA colour is sampled once on the 16 m base layer. Canvas origin is NW.
-  function sector(west:number,north:number,east:number,south:number,isles=false){
+  function sampler(west:number,north:number,east:number,south:number){
     const sx=Math.floor((west-bounds.x)/16),sy=Math.floor((north-bounds.z)/16)
     const w=canvas.width=Math.ceil((east-west)/16)+3
     const h=canvas.height=Math.ceil((south-north)/16)+3
     ctx.drawImage(atlas,sx,sy,w,h,0,0,w,h)
     const rgba=ctx.getImageData(0,0,w,h).data
-    const patches=stands([west,north,east,south],isles,height,(x,z)=>{
+    return (x:number,z:number)=>{
       const dx=Math.floor((x-bounds.x)/16)-sx,dz=Math.floor((z-bounds.z)/16)-sy
       const i=(dz*w+dx)*4
       return rgba[i]<<16|rgba[i+1]<<8|rgba[i+2]
-    })
+    }
+  }
+  function sector(west:number,north:number,east:number,south:number,isles=false){
+    const patches=stands([west,north,east,south],isles,height,sampler(west,north,east,south))
     for(const site of patches){
       // San Martiño plants its own pines and eucalyptus.
       if(isles&&inRegion(site.x,site.z))continue
@@ -43,8 +47,14 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   }
   sector(-15020,1090,-14110,3220,true)
   sector(-15160,4120,-13880,5536,true)
-  sector(3900,-6990,6660,-5040)
-  sector(5020,-5040,7400,-3300)
+  const rande:[number,number,number,number][]=[[3900,-6990,6660,-5040],[5020,-5040,7400,-3300]]
+  for(const rect of rande)sector(...rect)
+  // Hills of the mainland, one tile of the relief at a time.
+  const closed=[...rande,...cangasSlopes,...baionaWoods,...capes]
+  const taken=(x:number,z:number)=>x< -12600||closed.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south)
+  const hills:{mesh?:T.InstancedMesh,total:number,x:number,z:number}[]=[]
+  for(let z=bounds.z;z<bounds.z+bounds.depth-1;z+=4096)for(let x=bounds.x;x<bounds.x+bounds.width-1;x+=4096)
+    if(x+4096> -12600)hills.push({x,z,total:-1})
   function plant(sites:Woodlot[],key:string){
     const mesh=new T.InstancedMesh(species(geometry,sites,({x,z,h,w})=>
       h<8.4||w>h*1.75?3:Math.abs(Math.round(x*7+z*3))%3),material,sites.length)
@@ -59,10 +69,33 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     })
     mesh.computeBoundingSphere()
     scene.add(mesh)
-    lots.push({mesh,x:sites[0].x,z:sites[0].z})
+    return mesh
   }
-  groups.forEach(plant)
-  groups.clear()
+  function settle(){
+    groups.forEach((sites,key)=>lots.push({mesh:plant(sites,key),x:sites[0].x,z:sites[0].z}))
+    groups.clear()
+  }
+  function dress(){
+    let built=false
+    for(const hill of hills){
+      const step=detailAt(hill.x+2048,hill.z+2048).step,close=step===8||step===32
+      const shown=close||step===64
+      if(hill.total<0){
+        // One tile per frame: no visible pause when a new shore comes near.
+        if(!shown||built)continue
+        built=true
+        const east=Math.min(hill.x+4096,bounds.x+bounds.width),south=Math.min(hill.z+4096,bounds.z+bounds.depth)
+        const sites=groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
+        hill.total=sites.length
+        if(sites.length)hill.mesh=plant(sites,'monte '+hill.x+' '+hill.z)
+      }
+      if(!hill.mesh)continue
+      hill.mesh.visible=shown
+      hill.mesh.count=close?hill.total:Math.ceil(hill.total/2)
+      // count() solo suma las copas cercanas, que es lo que vigila la travesía.
+    }
+  }
+  settle()
   // Defer the island detail until the player reaches the fine tile.
   let cover:T.Group|undefined
   function buildCover(){
@@ -112,14 +145,12 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     visible=0
     if(!cangas&&detailAt(-5320,-3200).step===32){
       for(const rect of cangasSlopes)sector(...rect)
-      groups.forEach(plant)
-      groups.clear()
+      settle()
       cangas=true
     }
     if(!south&&baionaWoods.some(nearSouth)){
       for(const rect of baionaWoods)sector(...rect)
-      groups.forEach(plant)
-      groups.clear()
+      settle()
       south=true
     }
     const local=detailAt(-14736,2264).step===8
@@ -130,6 +161,7 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
       mesh.visible=step===8||step===32
       if(mesh.visible)visible+=mesh.count
     }
+    dress()
   }
   return {update,count:()=>visible}
 }

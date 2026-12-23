@@ -200,13 +200,14 @@ export function dolphin(gaspar=false){
   // The modelled Gaspar takes over as soon as his files arrive.
   const music=new T.Group()
   music.visible=false
-  let rig:ReturnType<typeof gasparRig>|undefined,gone=false
+  let rig:ReturnType<typeof gasparRig>|undefined,paint:T.Material|undefined,gone=false
   const ready=gaspar?gasparModel().then(model=>{
-    if(!model?.material||gone)return
+    if(!model?.swimming||gone)return
     rig=gasparRig(model)
+    paint=model.swimming(rig.pose)
     body.geometry=rig.shape
-    body.material=model.material
-    const speaker=new T.Mesh(rig.speaker,model.material)
+    body.material=paint
+    const speaker=new T.Mesh(rig.speaker,paint)
     music.add(speaker)
     body.add(music)
     for(const part of [body,speaker])part.castShadow=part.receiveShadow=true
@@ -221,6 +222,7 @@ export function dolphin(gaspar=false){
     gone=true
     rig?.shape.dispose()
     rig?.speaker.dispose()
+    paint?.dispose()
     geo.dispose()
     mat.dispose()
     if(--wet.users)return

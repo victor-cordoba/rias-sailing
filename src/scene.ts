@@ -24,6 +24,7 @@ import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
 import {arrivals} from './arrivals.ts'
 import {daylight,shadowReach} from './daylight.ts'
+import {hoist,painted} from './hoist'
 import {makeWake} from './wake'
 import {makeGreenWater} from './green-water.ts'
 import {playerCrew} from './race-crew.ts'
@@ -54,6 +55,7 @@ export async function makeScene(){
   T.DefaultLoadingManager.setURLModifier(url=>stamped(url))
   const renderer = new T.WebGPURenderer({antialias:true,forceWebGL:wantsWebGL()})
   await renderer.init()
+  hoist(3)
   document.body.append(renderer.domElement)
   const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()
   let pixelCap=1.5,revision=0
@@ -80,7 +82,10 @@ export async function makeScene(){
     const o=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
     o.position.set(x,y,z);parent.add(o);return o
   }
-  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}]=await Promise.all([loadTerrain(scene),prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes(),prepareSeabed()])
+  let parts=0
+  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}]=await Promise.all([loadTerrain(scene),...[prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes(),prepareSeabed()].map(part=>part.then(()=>{if(++parts===2)hoist(4)}))])
+  hoist(5)
+  await painted()
   const tide=manualTide(land),wave=tide.surface
   const woods=woodlands(scene,atlas,land,detailAt)
   const shore=buildCies(scene,land)
@@ -91,6 +96,8 @@ export async function makeScene(){
   const wetRock=splashZone(harbour.rock)
   const skyline=coastLight(land,harbour.skyline,peak)
   const optics=waterOptics(atlas,skyline)
+  hoist(6)
+  await painted()
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
   const {water,pos,stride,footprint,cell,surfaceY,update:updateSea}=waterGrid()

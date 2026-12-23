@@ -2,7 +2,7 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
-### Leer los catavientos
+### Leer los catavientos · En pruebas en la rama de barcos
 
 Acércate con **Imagen** y mira las cintas cerca del borde delantero de la vela. Las rojas están a babor y las verdes a estribor. En ceñida, busca que ambas apunten a popa. Si se levanta la de barlovento, prueba a cazar un poco. Si se levanta la de sotavento, amolla. Al virar cambia el color que queda a barlovento.
 
@@ -34,7 +34,7 @@ En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso
 
 ### ¿Quién lleva el barco?
 
-En **Ajustes → Salida → Tripulante** puedes embarcar a **Capitán Nemo**, **Gabi**, **O Capitán do Carallo** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
+Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Capitán Nemo**, **Grumete Patoso** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 
@@ -206,11 +206,11 @@ Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar co
 <details>
 <summary>Fariña Express · Planeadora o moto de agua</summary>
 
-Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con las flechas o con su icono, arrastra para girarla, activa el sonido si quieres y pulsa **Arrancar**. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
+Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con las flechas o con su icono, arrastra para girarla, elige patrón entre **Sito Miñanco**, **Nemo**, **O Capitán do Carallo** y **Gaspar**, activa el sonido si quieres (Gaspar trae su canción) y pulsa **Arrancar**. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
 
 El atajo sigue disponible. En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
 
 En **Fariña Express** la entrega es en Praia do Rechupe. Busca las boyas verdes, esquiva las bateas y las patrullas y conserva al menos tres fardos. Suelta Turbo antes de los giros. Cuando una patrulla se acerque verás **Gaspar · SOS ×1** encima de Turbo. Tócalo o pulsa **G**. Gaspar salta por encima de la patrulla y la deja inundada. Solo puedes pedir este SOS una vez por carrera. Si un golpe tira un fardo, el botón cambia a **Fardo al agua** y Gaspar te lo devuelve a bordo, también una vez por carrera. El reloj se detiene en ambos rescates. En la playa, busca las dos bengalas. **Volver a vela** recupera tu barco en pausa.
 
-La ría de Augacero y las aventuras del delfín espía son ficción del juego.
+La Ría do Carallo y las aventuras del delfín espía son ficción del juego.
 </details>

@@ -13,8 +13,8 @@ import type {SkipperId} from './skipper.ts'
 // The pontoon at sundown, with the Cíes behind: the same picture as the
 // badge. It borrows the renderer while the sailing scene waits in memory.
 export const gapBetween=1.42
-// Metres from the boards to the highest fingertip of each greeting.
-const stature:Record<SkipperId,number>={nemo:2.18,gabi:2.16,infiesta:2.56,patoso:2.34,capitan:2.2,gaspar:2.25}
+// Metres from the boards to the top of each greeting, with some air.
+const stature:Record<SkipperId,number>={nemo:1.86,gabi:1.88,infiesta:1.96,patoso:1.94,capitan:1.88,gaspar:2.15}
 type Vec=ReturnType<typeof vec3>
 // The sun hangs low behind the islands, to the right of the line-up.
 export const sunset=new T.Vector3(.50,.075,-1).normalize()
@@ -129,7 +129,14 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     const body=mix(color(0x0b2b33),color(0x1c4a4d),clamp(h.add(.4),0,1))
     return mix(body,heaven(up,float(0)),fresnel).add(color(0xffc587).mul(glint))
   })()
-  const sea=mesh(new T.PlaneGeometry(3400,3400).rotateX(-Math.PI/2),water)
+  // Small triangles by the pontoon: across a single huge one the depth loses
+  // the few centimetres between the water and Gaspar's foam.
+  const lake=new T.RingGeometry(.5,1,40,26).rotateX(-Math.PI/2),spots=lake.attributes.position
+  for(let i=0;i<spots.count;i++){
+    const x=spots.getX(i),z=spots.getZ(i),r=Math.hypot(x,z),k=(r-.5)*2,far=k<.001?0:1700**k
+    spots.setXYZ(i,x/r*far+3,0,z/r*far+2)
+  }
+  const sea=mesh(lake,water)
   sea.castShadow=sea.receiveShadow=false
   const level=-.46
   sea.position.y=level
@@ -301,13 +308,13 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     const x=T.MathUtils.lerp(berthX(from),berthX(to),part)
     const dive=T.MathUtils.lerp(crew[from]==='gaspar'?1:0,crew[to]==='gaspar'?1:0,part)
     // Frame a person of two metres, arm up, inside the free room.
-    const tall=T.MathUtils.lerp(stature[crew[from]],stature[crew[to]],part),wide=1.55,tan=Math.tan(camera.fov*Math.PI/360)
+    const tall=T.MathUtils.lerp(stature[crew[from]],stature[crew[to]],part),wide=1.5+.22*dive,tan=Math.tan(camera.fov*Math.PI/360)
     const d=Math.max(tall*h/room.height,wide*h/room.width)/(2*tan)*(1+.05*Math.sin(Math.PI*Math.min(1,Math.abs(v.slide-v.chosen))))
     const cx=room.x+room.width/2-w/2,cy=room.y+room.height/2-h/2
     camera.aspect=w/h
     camera.setViewOffset(w,h,-cx,-cy,w,h)
     camera.updateProjectionMatrix()
-    const eye=tall/2-.10
+    const eye=tall/2-.03-.07*dive
     camera.position.set(x-.04*d,eye+.12-.42*dive,d)
     camera.lookAt(x,eye-.52*dive,0)
     key.target.position.set(x,.8,0)

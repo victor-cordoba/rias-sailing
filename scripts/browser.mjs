@@ -563,6 +563,8 @@ async function check(width, height, built = false, extra = false) {
         })
         assert.equal(await ui('status').textContent(),'Descargando fardos…')
         assert.equal(await ui('status').isVisible(),true)
+        // The entry module is still held: only the first signal flag may fly.
+        assert.equal(await page.locator('#hoist .up').count(),1)
         // page.screenshot waits for document.fonts.ready, which depends
         // on the blocked deferred module. Capture the painted frame now.
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
@@ -575,6 +577,7 @@ async function check(width, height, built = false, extra = false) {
       await page.waitForFunction(()=>document.querySelector('#bearing')?.dataset.target==='6'&&
         document.querySelector('#perf')?.dataset.maps?.includes('4-3.webp'))
       assert.equal(await ui('status').textContent(),'')
+      assert.equal(await page.locator('#hoist .up').count(),7)
       assert.equal(await ui('place').inputValue(),'1')
       assert.equal(await ui('pause').textContent(),'Seguir')
       assert.equal(await ui('scenic').getAttribute('aria-label'),'Mostrar mandos')

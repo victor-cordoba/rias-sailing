@@ -2,18 +2,19 @@
 
 Genera `public/tripulacion/` sin conexión. No interviene en `npm run build`.
 
-1. `sim.py <nemo|gabi|infiesta|patoso>`: cuerpo, postura sentada y simulación de la ropa (Blender `bpy` 5.3.1).
+1. `sim.py <nemo|gabi|infiesta|patoso|sito>`: cuerpo, postura sentada y simulación de la ropa (Blender `bpy` 5.3.1).
 2. `bake.py <id>`: gorro, pelo, chaleco, reducción de malla, atlas, pliegues y sombra de contacto.
 3. `paint.py <id>`: color, relieve, rugosidad y archivo binario.
 4. `lite.py nemo`: versión ligera para las tripulaciones de regata y tráfico. `gabi-equipo.*` conserva el personaje original del commit 797bd88 y no se regenera: los rivales no llevan caras de amigos.
 
 5. `hands.py <nemo firme|gabi pulgar|infiesta abierta|patoso abierta|capitan firme>`: dedos sueltos y gesto para el selector (`<id>-manos.bin`). Se repite cada vez que se regenera el `.bin` de esa persona. Solo necesita NumPy, SciPy y `MAKEHUMAN`.
+6. `drape.py <infiesta|gabi|patoso>`: vuelve a simular el pantalón y el bajo de la prenda con el cuerpo de pie y lo añade a `<id>-manos.bin`. La ropa del `.bin` se arrugó sentada; de pie se usa esta. Va siempre después de `hands.py`, que escribe el archivo desde cero.
 
 Si se sustituye un `.bin`, borra o regenera su `<id>-manos.bin`: sin él, el selector lo muestra con las manos cerradas. Un modelo de otra procedencia necesita el mismo formato y los mismos huesos. Repite después la miniatura.
 
 Para sumar a alguien al selector: `roster` en `src/crew-select.ts`, su saludo en `src/crew-greet.ts`, su estatura en `src/crew-stage.ts`, el bajo de su ropa en `src/crew-stand.ts` y una miniatura `<id>-cara.webp` de 256 px.
 
-`compose.py <id>` hace una vista previa. `MAKEHUMAN` apunta a los datos CC0 y `TRIPULACION_TMP` a la carpeta de trabajo. Nemo es una cara original. Infiesta, Gabi y Patoso se modelan con los parámetros de `people.py` a partir de cómo son los amigos de León, que dieron su conformidad el 23 de diciembre de 2026. Ninguna fotografía entra en Git ni en la web.
+`compose.py <id>` hace una vista previa. `MAKEHUMAN` apunta a los datos CC0 y `TRIPULACION_TMP` a la carpeta de trabajo. Nemo y Sito son caras originales. Sito solo sale en Fariña Express: se elige en `pilots`, en `src/express-crew.ts`. Infiesta, Gabi y Patoso se modelan con los parámetros de `people.py` a partir de cómo son los amigos de León, que dieron su conformidad el 23 de diciembre de 2026. Ninguna fotografía entra en Git ni en la web.
 
 ## Caras medidas, pelo y manos
 
@@ -28,12 +29,12 @@ Para los tres amigos, la cabeza parte de un modelo 3D hecho por el generador Tri
 1. `sim.py <id>` y `compose.py <id>`: cuerpo, postura y ropa, sin pelo ni ojos (`MADE`).
 2. `cabeza.py <id> <cabeza.glb> <puntos.npy> [triángulos] [lado en px de la imagen de los puntos]`: suelda las costuras, gira y escala la cabeza hasta que sus 468 puntos coinciden con los del cuerpo, quita placas y restos, aligera cara y pelo por separado y reparte de nuevo la textura. `--frente <glb> <png>` saca la vista de frente para medir los puntos.
 3. `cabeza_piel.py` (lo usa el anterior): iguala el tono con el cuello y pasa color, relieve y rugosidad al atlas.
-4. `bake.py`, `paint.py` y `hands.py`, como siempre. El atlas mide 2048 × 4096: arriba el cuerpo, abajo la cabeza (`tall: 2`).
+4. `bake.py`, `paint.py`, `hands.py` y `drape.py`, como siempre. El atlas mide 2048 × 4096: arriba el cuerpo, abajo la cabeza (`tall: 2`).
 
 En `people.py`, `cabeza` guarda los ajustes de cada persona. El sombrero vaquero de Infiesta está en `dress.py`, sin usar. Sin los archivos privados no se pueden repetir los pasos 2 y 3; el juego no los necesita.
 
 ## Cuerpos
 
-El esqueleto tiene 163 huesos con pesos profesionales de MakeHuman (CC0), agrupados en 23, con huesos de torsión en brazo, antebrazo y muslo. Es la misma base que usa Anny, de Naver. `limbs()` en `people.py` da musculatura de quien navega: hombro, brazo, antebrazo, muslo y gemelo. `paint.py` añade rótula, tendón, tibia y pliegues del codo.
+El esqueleto tiene 163 huesos con pesos profesionales de MakeHuman (CC0), agrupados en 23, con huesos de torsión en brazo, antebrazo y muslo. Es la misma base que usa Anny, de Naver. `limbs()` en `people.py` marca un poco el antebrazo y el brazo. En `rig.py`, quien tiene `cabeza` recibe proporciones humanas: cabeza mayor, hombros más estrechos, menos glúteo y la estatura de `alto`. `paint.py` añade rótula, tendón, tibia y pliegues del codo.
 
-De pie en el Oceanis, `src/crew-stand.ts` cambia el bajo arrugado de la postura sentada por uno que cuelga; necesita `<id>-manos.bin`. Mientras llega se ve el cuerpo sentado normal.
+De pie en el Oceanis, `src/crew-stand.ts` cambia por delante el bajo arrugado de la postura sentada por uno que cuelga; necesita `<id>-manos.bin`. Mientras llega se ve el cuerpo sentado normal.

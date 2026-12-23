@@ -9,7 +9,7 @@ def log(*a):print(id,*a,round(time.time()-t0,1),flush=True)
 p,H,parts,hs,fn,brim=assemble(id);nb=len(BONES);r=p.rest[:13380];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2]
 # the .blend may predate a change of expression: put the current face on
 setco(parts['skin'],p.body[:13380][:len(parts['skin'].data.vertices)]) if len(parts['skin'].data.vertices)==13380 else None
-low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2,'web':.7,'lapel':1.1}
+low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2,'web':.7,'coat':1,'gilt0':.6,'lapel':1.1}
 def dele(ob,keep):
     b=bmesh.new();b.from_mesh(ob.data);bad=[f for f in b.faces if not any(keep[v.index] for v in f.verts)]
     bmesh.ops.delete(b,geom=bad,context='FACES');bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context='VERTS');b.to_mesh(ob.data);b.free()
@@ -25,22 +25,31 @@ if id=='gabi':
     from hair import opening
     under&=~np.array([opening(q,H,.08) for q in B])
 face=(gi('head','neck')>.35)&(r[:,2]>neck-.05)&~under
+from cuello import scraps
 made=p.P.get('cabeza')
 if made:
-    # only the neck of the body stays, tucked just under the generated skin
+    # The neck of the body stays and is drawn to the generated skin: under it
+    # the two surfaces run together, and outside the pull fades like a membrane.
     from mathutils.bvhtree import BVHTree
-    K=np.load(f'{TMP}/cabeza-{id}.npz');chin=K['marks'][152];slant=lambda q:q[:,2]-chin[2]+made['corte']-(q[:,1]-chin[1])*.62
-    face=(gi('head','neck')>.35)&(r[:,2]>neck-.05)&(slant(B)<.030)&((B[:,2]<chin[2]+(.052 if made.get('placas') else .2))|(B[:,1]<chin[1]+.075))
-    bt=BVHTree.FromPolygons(K['q'].tolist(),K['T'].tolist());sk=parts['skin'];q=co(sk);d=slant(q);todo=np.nonzero((d>-.075)&(q[:,2]>neck+.01)&(np.linalg.norm(q[:,:2]-chin[:2]-[0,.07],axis=1)<.12))[0];mv=np.zeros_like(q)
-    for i in todo:
-        c_,n_,_,l_=bt.find_nearest(Vector(q[i]))
-        if c_ is not None and l_<.03:mv[i]=(np.array(c_)-np.array(n_)*.0014-q[i])*smooth01(-.075,-.004,d[i])
-    A_=adjacency(sk);fix=d>-.004
-    for _ in range(12):
-        w_=A_@mv;mv=np.where(fix[:,None],mv,.5*mv+.5*w_)
-    setco(sk,q+mv)
+    from scipy.sparse import identity
+    from scipy.sparse.linalg import spsolve
+    K=np.load(f'{TMP}/cabeza-{id}.npz');M_=K['marks'];chin=M_[152];Q_,T_=K['q'],K['T'];c_=Q_[T_].mean(1);U_=K['uv'].mean(1);n_=K['colour'].shape[0]
+    tone=K['colour'][np.clip(((1-U_[:,1])*n_).astype(int),0,n_-1),np.clip((U_[:,0]*n_).astype(int),0,n_-1)]/255.
+    T_=T_[~scraps(c_,tone,M_,made)];c_=Q_[T_].mean(1)
+    E_=np.sort(np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]),1);e_,k_=np.unique(E_,axis=0,return_counts=True);e_=e_[k_==1];T_=T_[(c_[:,1]<M_[234][1]+(.06 if made.get('placas') else .012))&(c_[:,2]<M_[234][2]+.02)];rim=cKDTree(np.concatenate([Q_[e_[:,0]]*(1-t)+Q_[e_[:,1]]*t for t in (0,.25,.5,.75)]))
+    bt=BVHTree.FromPolygons(Q_.tolist(),T_.tolist());sk=parts['skin'];q=co(sk);nq=normals(sk);zone=(gi('head','neck')>.35)&(r[:,2]>neck-.05);aim_=np.zeros_like(q);under_=np.zeros(len(q),bool);deep=np.zeros(len(q))
+    for i in np.nonzero(zone&(q[:,2]<M_[234][2]))[0]:
+        l_,m_,_,d_=bt.find_nearest(Vector(q[i]))
+        if l_ is None or d_>.035 or np.dot(m_,nq[i])<.3:continue
+        e=rim.query(l_)[0]
+        if e<.0012:continue
+        under_[i]=True;deep[i]=e;aim_[i]=np.array(l_)-np.array(m_)*min(.0026,.0004+.22*e)-q[i]
+    A_=adjacency(sk);free=zone&~under_;D_=np.zeros(len(q));D_[~free]=1;from scipy.sparse import diags as dg
+    L=dg(D_)+dg(1-D_)@(1.002*identity(len(q))-A_);mv=np.stack([spsolve(L.tocsc(),aim_[:,a]*under_) for a in range(3)],1)
+    setco(sk,q+mv);print('cuello: bajo la piel',under_.sum(),'mayor tirón mm',(abs(mv).max()*1e3).round(1))
+    up_=(q+mv)[:,2]-chin[2];face=zone&((under_&(deep<.022)&(up_<.075-.55*np.clip((q[:,1]*-1+chin[1]+.075),0,1)))|(~under_&((up_<.062) if made.get('placas') else (up_+made['corte']-((q+mv)[:,1]-chin[1])*.62<.030))))
 hippie=p.P.get('prenda')=='hippie'
-if hippie:face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-.19)&(r[:,2]<neck+.02) # open shirt
+if hippie or id=='sito':face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-(.19 if hippie else .23))&(r[:,2]<neck+.02) # open shirt
 h=copy(parts['skin'],'head');dele(h,face)
 arms=(gi('hand')>.02) if not hippie and id!='patoso' else (gi('hand','fa1','fa2','ua2')>.2)
 if id=='patoso':arms|=r[:,2]<p.h('lowerleg01.L')[2]+.13;dens['arms']=.8
@@ -50,8 +59,13 @@ low['head'],low['arms']=h,a
 high={}
 for k,o in list(parts.items()):
     if k=='skin' or k.startswith('hair'):continue
-    if k in('jacket','trousers','vest'):
-        l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600}[k]);low[k]=l
+    if k in('jacket','trousers','vest','coat'):
+        l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600,'coat':4600}[k]);low[k]=l
+        if k=='jacket' and id=='sito': # the coat hides most of the shirt
+            R_=attr(o,'rest')[cKDTree(co(o)).query(co(l))[1]];al_,Lu_,sh_=__import__('ropa').shape(p);g_=.034+.036*smooth01(neck-.30,neck-.02,R_[:,2]);sleeve=abs(R_[:,0])>sh_[0]+.012
+            dele(l,np.where(sleeve,False,(R_[:,2]<hip+.05)|(R_[:,2]>neck-.02)|((R_[:,1]<0)&(abs(R_[:,0])<g_+.030))))
+            q=co(l);R_=attr(o,'rest')[cKDTree(co(o)).query(q)[1]];g_=.034+.036*smooth01(neck-.30,neck-.02,R_[:,2]);n_=np.array([v.normal for v in l.data.vertices]) # tuck what runs under the leather, or it shows through in a lean
+            setco(l,q-n_*(.010*np.where(R_[:,1]<0,smooth01(-.004,.012,abs(R_[:,0])-g_),1.)*(R_[:,2]<neck-.005))[:,None])
         if k=='trousers' and 'cara' in p.P:q=co(o);setco(o,relax(o,q,4,boundary(o)));setco(l,relax(l,co(l),1,boundary(l),.3))
         subdivide(o,1);high[k]=o
     elif k=='shoes':
@@ -112,7 +126,7 @@ def weights(R,k,ob=None):
     if k=='shoes':
         for j,b in enumerate(BONES):
             if not b.startswith(('foot','shin')):out[:,j]=0
-    if k=='jacket':
+    if k in('jacket','coat'):
         for j,b in enumerate(BONES):
             if b in('head','hand.L','hand.R'):out[:,j]*=.15
             if b.startswith('th'):out[:,j]*=np.where(R[:,1]>-.02,.35*(1-smooth01(-.02,.03,R[:,1])),.35) if 'cara' in p.P else .35 # the seat of a shirt hangs from the hips, whole
@@ -143,7 +157,7 @@ for k,o in low.items():
 pid=np.full((SZ,SZ),-1,'i2');PX={n:np.zeros((SZ,SZ,c),'f4') for n,c in(('R',3),('q',3),('mh',2),('extra',2))};pxm={}
 glove=p.W[:13380,[i for i,b in enumerate(p.names) if b.startswith('finger') and b.split('.')[0][-1] in '23' or b.startswith('finger1-3')]].sum(1)
 hand=p.G[:13380,[BONES.index('hand.L'),BONES.index('hand.R')]].sum(1)
-def bearddens(q,n):return max((fn['beard'](q,n) if fn['beard'] else 0),(({'infiesta':.34,'patoso':.75}.get(id,1)) if fn['moustache'](q,n) else 0),fn['scalp'](q,n))
+def bearddens(q,n):return max((fn['beard'](q,n) if fn['beard'] else 0),(({'infiesta':.34,'patoso':.75,'sito':.8}.get(id,1)) if fn['moustache'](q,n) else 0),fn['scalp'](q,n))
 for k,I in info.items():
     ex=np.zeros((len(I['q']),2))
     if k in('head','arms'):
