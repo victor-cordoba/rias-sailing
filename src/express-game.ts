@@ -95,6 +95,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   function appoint(id:PilotId){
     if(s.phase!=='select')return
     pilot=id
+    atHelm={}
     try{localStorage.setItem('farina-patron',id)}catch{}
     // Long enough to have a good look, then back to the boat.
     visit=5.5
@@ -111,7 +112,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   const speaker=el('express-sound')
   // Gaspar's song: with him at the wheel, from the selector to the beach,
   // and with anybody else for as long as he is out helping.
-  const atHelm={}
+  let atHelm={}
   let song:ReturnType<typeof gasparTrack>|undefined,cameo:object|undefined
   function music(){
     const graph=output.graph,on=output.running&&output.level>0&&!paused&&!closed
