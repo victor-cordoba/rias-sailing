@@ -12,6 +12,8 @@
 
 - **Paseos guiados**. El piloto cede el paso al ferri que cruza su rumbo.
 
+- **Los colores de la insignia en todo el juego**. La portada prolonga el horizonte del logo de lado a lado, con el cielo rojo y el mar petróleo. Menú, instrumentos, ajustes, carta y rosa usan rojo ocaso, ámbar, petróleo, azul noche y marfil. Al guardar el juego en la pantalla de inicio aparece su propio icono.
+
 - En el ILCA el timonel apoya los pies en la cincha, da banda y se agacha al virar. La escota llega a su guante, cambia de mano el prolongador y la vista a bordo acompaña la cabeza.
 
 - Las ortofotos de detalle de Toralla, Alcabre y Coruxo se entregan como datos binarios para evitar otra compresión del JPEG al servir la página.
