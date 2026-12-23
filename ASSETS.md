@@ -37,7 +37,7 @@ Recreación propia con piezas instanciadas, distribución estimada en PNOA y [co
 
 Textura de ramas, troncos y matorral generada localmente en Canvas. Grupo de planos cruzados con recorte alfa, iluminación y color por instancia. La distribución usa los derivados PNOA citados en [FUENTES](public/FUENTES.txt). Sin descargas ni servicios nuevos. Comparación visual con [Rodas](https://commons.wikimedia.org/?curid=48695675) y las referencias del puente ya registradas.
 
-Las bateas de Rande y la plataforma de Domaio son modelos originales de flotadores, vigas, travesaños, defensas, muelle y nave. Ver [procedencia geométrica](GEODATA.md). Las miniaturas de [la galería](docs/revisiones/0.4.0/) son capturas propias del juego.
+Las bateas de Rande y la plataforma de Domaio son modelos originales de flotadores, vigas, travesaños, defensas, muelle y nave. Ver [procedencia geométrica](GEODATA.md). Las miniaturas de [la galería](docs/pruebas/0.4.0/) son capturas propias del juego.
 
 ### Frentes de puerto y prismáticos
 
@@ -45,7 +45,7 @@ Muelle y tres pantalanes de Vigo, nuevos cuerpos del club y A Laxe, explanada de
 
 ### Estrecho de Rande
 
-El recorte de relieve procede del mismo MDT05. La geometría del pantalán y de los barrios es original. Las fotos de Commons se consultaron para comparar formas y materiales. La [galería de 0.5.0](docs/revisiones/0.5.0/) contiene solo capturas del propio proyecto.
+El recorte de relieve procede del mismo MDT05. La geometría del pantalán y de los barrios es original. Las fotos de Commons se consultaron para comparar formas y materiales. La [galería de 0.5.0](docs/pruebas/0.5.0/) contiene solo capturas del propio proyecto.
 
 **Cíes en 0.5.2**. [MDT05 del IGN y PNOA de Work](public/geodata/cies.json), misma licencia CC BY 4.0 y créditos en [FUENTES](public/FUENTES.txt). Cinco superficies reproyectadas y dos WebP con máscara. La coloración del agua es propia. Las fotografías de comparación externas no se incluyen en la aplicación.
 
@@ -67,7 +67,7 @@ Escollera original instanciada, eje estimado a partir de PNOA 1-4. Misma atribuc
 
 Arenal, franja mojada, agua coloreada y espuma en [cies.ts](src/cies.ts). El matorral y las rocas se instancian con los materiales de Rodas, sin descargar contenido adicional. El peirao se construye en [port.ts](src/port.ts) con geometría original y variaciones de color deterministas. La escalera y los herrajes no tienen interacción de amarre. Referencias y estimaciones en [GEODATA](GEODATA.md).
 
-[Granito](src/granite.ts) genera un mapa de 192 × 192 con juntas y vetas para las instancias. La ladera usa un segundo canal de coordenadas de textura para el relieve fino y la oclusión ambiental. Es detalle gráfico sin valor geológico. Ver [revisión anterior](docs/revisiones/0.5.6/README.md).
+[Granito](src/granite.ts) genera un mapa de 192 × 192 con juntas y vetas para las instancias. La ladera usa un segundo canal de coordenadas de textura para el relieve fino y la oclusión ambiental. Es detalle gráfico sin valor geológico. Ver [revisión anterior](docs/pruebas/0.5.6/README.md).
 
 ## 0.6.0 · Nivel de agua
 
@@ -181,11 +181,11 @@ El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno
 
 ### Gaspar · motivo sonoro
 
-[Escuchar o descargar la muestra WAV](docs/revisiones/gaspar.wav) · mono, 24 kHz y 2,65 s. Composición propia de bajo sincopado, teclas, silbido, percusión y cuatro llamadas de síntesis por formantes en [gaspar-song.ts](src/gaspar-song.ts). Las sílabas /gas/ y /par/ se forman con pulsos, ruido filtrado y resonancias variables. Sin muestras musicales, grabaciones de personas ni servicios externos. La muestra de revisión queda fuera de la carga del juego. Se prepara un búfer al activar el sonido. En la ría solo se reproduce para Gaspar y en Fariña Express al aceptar el SOS.
+[Escuchar o descargar la muestra WAV](docs/pruebas/gaspar.wav) · mono, 24 kHz y 2,65 s. Composición propia de bajo sincopado, teclas, silbido, percusión y cuatro llamadas de síntesis por formantes en [gaspar-song.ts](src/gaspar-song.ts). Las sílabas /gas/ y /par/ se forman con pulsos, ruido filtrado y resonancias variables. Sin muestras musicales, grabaciones de personas ni servicios externos. La muestra de revisión queda fuera de la carga del juego. Se prepara un búfer al activar el sonido. En la ría solo se reproduce para Gaspar y en Fariña Express al aceptar el SOS.
 
 - [Balcones](src/guards.ts) y [salvavidas de herradura](src/lifebuoy.ts) originales. Dimensiones escénicas en metros, integrados en los materiales existentes y sin descargas. Los soportes y tensores son de momento visuales. El material de salvamento todavía no se puede lanzar ni se acredita como equipo homologado.
 
-- [O Berbés](docs/revisiones/berbes/). Plano y comparativas derivados de PNOA y MDT, IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Transformaciones](GEODATA.md#canal-de-o-berbés-y-explanada-industrial). Nave, cubierta de chapa, lucernarios, vanos y escalas de creación propia. Textura de 512 × 128 generada en memoria y compartida por las cubiertas.
+- [O Berbés](docs/pruebas/berbes/). Plano y comparativas derivados de PNOA y MDT, IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Transformaciones](GEODATA.md#canal-de-o-berbés-y-explanada-industrial). Nave, cubierta de chapa, lucernarios, vanos y escalas de creación propia. Textura de 512 × 128 generada en memoria y compartida por las cubiertas.
 
 Las [cuatro roldanas](src/sheet-blocks.ts), los soportes, las [escotas](src/sheet-tube.ts) y sus vistas de control son geometría y materiales originales. Las medidas de cada herraje son aproximadas.
 
@@ -215,7 +215,7 @@ El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://gith
 
 ## Baiona
 
-[Carabela de La Pinta](src/pinta.ts) procedural original, casco orientativo de 22,8 × 6,6 m, con detalle de proximidad y modelo simplificado a 410 m. Compartir 15 cuadernas de contacto. Quedan fuera del volumen rígido el bauprés alto y la pala. [Vistas](docs/revisiones/baiona-guixar/). No se incorporaron planos ni fotos de terceros.
+[Carabela de La Pinta](src/pinta.ts) procedural original, casco orientativo de 22,8 × 6,6 m, con detalle de proximidad y modelo simplificado a 410 m. Compartir 15 cuadernas de contacto. Quedan fuera del volumen rígido el bauprés alto y la pala. [Vistas](docs/pruebas/baiona-guixar/). No se incorporaron planos ni fotos de terceros.
 
 ## 0.12.0 · Acabados y maniobras
 
@@ -235,19 +235,19 @@ Modelado paramétrico propio. [Braid](src/braid.ts) genera dos texturas de 128 �
 
 ## Illas de San Simón
 
-[Puente de tres arcos](src/simon-bridge.ts), [pabellones, jardines y muelle](src/simon.ts) creados con geometría propia y materiales compartidos con los puertos. Ubicación aproximada a partir de [PNOA y relieve ya documentados](GEODATA.md). La decoración y el volumen de los edificios son interpretaciones. Las [comparativas](docs/revisiones/san-simon/) incluyen color del mosaico derivado de PNOA, IGN y Xunta, CC BY 4.0. No se han añadido modelos de terceros.
+[Puente de tres arcos](src/simon-bridge.ts), [pabellones, jardines y muelle](src/simon.ts) creados con geometría propia y materiales compartidos con los puertos. Ubicación aproximada a partir de [PNOA y relieve ya documentados](GEODATA.md). La decoración y el volumen de los edificios son interpretaciones. Las [comparativas](docs/pruebas/san-simon/) incluyen color del mosaico derivado de PNOA, IGN y Xunta, CC BY 4.0. No se han añadido modelos de terceros.
 
 ## Terminal de vehículos
 
-El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de ficción. El nombre, la pintura y los herrajes se construyen en código, sin fotografías de terceros ni marcas de operadores. La [escena portuaria](src/bouzas.ts) usa la huella aproximada del frente recogida en [GEODATA](GEODATA.md). La [lámina de trabajo](docs/revisiones/bouzas/huella.png) incluye el recorte de PNOA de IGN y Xunta de Galicia, CC BY 4.0, con retícula y borde de terreno superpuestos.
+El [portacoches Cíes y los vehículos](src/ro-ro.ts) son modelos originales de ficción. El nombre, la pintura y los herrajes se construyen en código, sin fotografías de terceros ni marcas de operadores. La [escena portuaria](src/bouzas.ts) usa la huella aproximada del frente recogida en [GEODATA](GEODATA.md). La [lámina de trabajo](docs/pruebas/bouzas/huella.png) incluye el recorte de PNOA de IGN y Xunta de Galicia, CC BY 4.0, con retícula y borde de terreno superpuestos.
 
 ## Alcabre
 
-La [foto de detalle](public/geodata/4-4.bin), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/revisiones/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.
+La [foto de detalle](public/geodata/4-4.bin), las cotas y el mapa de vegetación derivan de PNOA Máxima Actualidad, MDT05 y MDT25. IGN y Xunta de Galicia, CC BY 4.0 scne.es, consulta de Work de 22-12-2026. [Cambios y regeneración](GEODATA.md#alcabre-y-el-borde-norte-de-samil). La lámina de [Alcabre](docs/pruebas/alcabre/) marca la costa sobre la misma ortofoto. El generador opcional utiliza [jpeg-js 0.4.4](https://github.com/jpeg-js/jpeg-js/tree/v0.4.4) como herramienta externa. No se distribuye su código en el juego. El museo, la torre de celosía, los edificios y las piedras son geometría propia. Falta comprobar el alzado, color, dimensiones y linterna con vistas desde el mar.
 
 ## Samil
 
-[Recorte de referencia y comparación](docs/revisiones/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.bin). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.
+[Recorte de referencia y comparación](docs/pruebas/samil/) de PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Se reutiliza la [textura de Alcabre](public/geodata/4-4.bin). Los pinos, galerías, cafeterías, mobiliario y puestos de vigilancia son modelos propios e ilustrativos. El dibujo de la espuma procede de las funciones de ruido del juego.
 
 ## Herrajes del ILCA
 
@@ -255,11 +255,11 @@ Las mejillas, el perno, los reenvíos y la retenida son geometría original en [
 
 ## Illa de Toralla
 
-La [torre de viviendas, rampas, tablero y arbolado](src/toralla.ts) son modelos originales aproximados. Las galerías reutilizan el material de fachada del proyecto. La malla, la foto 3-4 y el [recorte de situación](docs/revisiones/toralla/planta.png) proceden del lote de Work. MDT25 del IGN y PNOA Máxima Actualidad del IGN y Xunta de Galicia, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Muestreo, recorte y máscara descritos en [Geodatos](GEODATA.md#illa-de-toralla). No se han distribuido los ZIP, fotos de terceros de la fachada ni datos catastrales.
+La [torre de viviendas, rampas, tablero y arbolado](src/toralla.ts) son modelos originales aproximados. Las galerías reutilizan el material de fachada del proyecto. La malla, la foto 3-4 y el [recorte de situación](docs/pruebas/toralla/planta.png) proceden del lote de Work. MDT25 del IGN y PNOA Máxima Actualidad del IGN y Xunta de Galicia, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Muestreo, recorte y máscara descritos en [Geodatos](GEODATA.md#illa-de-toralla). No se han distribuido los ZIP, fotos de terceros de la fachada ni datos catastrales.
 
 ## O Vao
 
-Pasarelas, postes, cordones, vegetación y puestos de playa de [vao.ts](src/vao.ts) con materiales propios y [hojas de duna](src/dune-grass.ts) instanciadas. Los grupos de vegetación se orientan por las zonas oscuras de la ortofoto. Las especies, casetas y casas son ilustrativas. El recorte de [situación](docs/revisiones/vao/planta.png) procede del PNOA Máxima Actualidad del IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reproyectado con marcas sobre el arenal. Se conserva el crédito en el juego.
+Pasarelas, postes, cordones, vegetación y puestos de playa de [vao.ts](src/vao.ts) con materiales propios y [hojas de duna](src/dune-grass.ts) instanciadas. Los grupos de vegetación se orientan por las zonas oscuras de la ortofoto. Las especies, casetas y casas son ilustrativas. El recorte de [situación](docs/pruebas/vao/planta.png) procede del PNOA Máxima Actualidad del IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reproyectado con marcas sobre el arenal. Se conserva el crédito en el juego.
 
 ### Cat 16 y tripulación
 
