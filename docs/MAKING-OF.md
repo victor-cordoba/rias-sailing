@@ -133,7 +133,7 @@ The full process is in [Geodata (Spanish)](../GEODATA.md).
 
 ## The boats
 
-**We did not download a single boat.** We found no external model with a suitable licence, and none was bought. All four hulls are built by our own TypeScript code, from public measurements and photos that were only used for looking.
+**The boats in the game are our own.** None was bought. We did download one free model, the [ILCA 7 by olli tuunanen](../assets/ilca7/), under the MIT licence. It is there to compare proportions and does not appear in the game. All four hulls are built by our own TypeScript code, from public measurements and photos that were only used for looking.
 
 | Boat | Reference |
 | --- | --- |
