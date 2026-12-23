@@ -59,6 +59,7 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
   window.addEventListener('blur',release)
   return release
 }
+import {boardAgain,pack,unpack,voyageKey} from './saved'
 import {press} from './press'
 import {makeScene} from './scene'
 import {hoist,painted} from './hoist'
@@ -853,6 +854,54 @@ async function launch(){
   if(!view&&search.get('modo')==='vuelco')capsizeDrill()
   else reset(search.get('modo')==='regata'&&!view?'regatta':'ria')
   if(!view&&search.get('trapecio')==='doble')tryCat()
+  // Los enlaces con parámetros abren siempre lo que indican y no tocan la travesía.
+  const keeps=!location.search
+  let welcome=-1,kept=0
+  function keep(){
+    if(!keeps||arcade||!cruise||guide||race||practising||s.capsize||s.grounded)return
+    kept=performance.now()
+    try{
+      localStorage.setItem(voyageKey,JSON.stringify(pack(s,c,{place:place.selectedIndex,tide:get('tide').value,
+        light:get('light').value,assist:get('assist').value})))
+    }catch{}
+  }
+  function resume(){
+    let text:string|null=null
+    try{text=localStorage.getItem(voyageKey)}catch{}
+    const voyage=unpack(text)
+    if(!voyage)return
+    if(starts[voyage.place])place.selectedIndex=voyage.place
+    const choose=(id:string,value:string)=>{
+      const list=document.getElementById(id) as HTMLSelectElement
+      if(list.value===value||![...list.options].some(o=>o.value===value))return
+      list.value=value
+      list.dispatchEvent(new Event('change'))
+    }
+    choose('tide',voyage.tide)
+    const back=boardAgain(voyage)
+    ferry(back.time,true,back.chop,true,c)
+    // El tráfico o la costa pueden ocupar ahora ese sitio.
+    if(contact(back,land,obstacles,tide.level)){
+      preferred=voyage.boat
+      reset('ria')
+      return
+    }
+    preferred=back.boat
+    Object.assign(s,back)
+    choose('light',voyage.light)
+    get('wind').value=String(voyage.trim.wind)
+    get('wind-from').value=String(voyage.trim.from)
+    get('board').value=String(Math.round(back.board*100))
+    get('assist').value=voyage.assist==='auto'?'auto':'manual'
+    get('sheet').value=String(voyage.trim.sheet)
+    harness.value=back.trapeze
+    welcome=s.time+7
+    orient()
+    boatDetails()
+    assistance()
+    sync()
+    updateChart(s,c,true,undefined,tide.level,s.heading)
+  }
   if(view||key==='barco'||key==='aparejo'||key==='tripulante'){
     paused=true
     pauseTools()
@@ -961,6 +1010,9 @@ async function launch(){
   let sampleStart=performance.now(),frames=0,sight=0,still=''
   const stillKey=(buoy:boolean)=>JSON.stringify([viewState(),s,c,onboard,buoy,!!race,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
   function invalidate(){still=''}
+  if(keeps)resume()
+  window.addEventListener('pagehide',keep)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()})
   window.addEventListener('pageshow',invalidate)
   document.addEventListener('visibilitychange',invalidate)
   canvas.addEventListener('webglcontextrestored',invalidate)
@@ -1179,6 +1231,11 @@ async function launch(){
         alert=visit.kind==='gaspar'?'¡Ha aparecido el delfín Gaspar!':'¡Arroaces a proa!'
         hint=visit.play?'Atento a la proa':visit.kind==='gaspar'?'Viene a jugar':'Nadan a ambas bandas'
       }
+      if(!alert&&s.time<welcome){
+        alert='Sigues donde lo dejaste'
+        hint='«Reiniciar salida», en el menú del logo, vuelve al inicio'
+      }
+      if(!paused&&now-kept>=5000)keep()
       recover.hidden=!action||paused&&!s.grounded
       recover.dataset.action=action
       if(recover.textContent!==label)recover.textContent=label

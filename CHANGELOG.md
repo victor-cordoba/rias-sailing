@@ -10,6 +10,7 @@
 - **Ría do Carallo**. Así se llama ahora la ría de Fariña Express. El carguero es el **Carallo II**.
 - **La cámara de inicio ya no entra en el carguero**. El barco espera en agua abierta y se puede rodear entero, también con el móvil en vertical.
 - **Gaspar, más ligero en el móvil**. La cola, el cuello y la boca se mueven en la gráfica, sin reenviar la malla en cada fotograma. La espuma se desvanece antes de tapar la pantalla, las texturas se preparan antes de la carrera y el botón de rescate responde aunque otro dedo mantenga el turbo.
+- **Sigue donde lo dejaste**. La navegación libre se guarda sola en el dispositivo: barco, sitio, rumbo, viento, marea, luz y trimado. **Reiniciar salida** vuelve al punto de partida. La regata, los paseos y los ejercicios no se guardan, y un enlace con parámetros abre siempre lo que indica.
 
 **Costa**
 
