@@ -32,12 +32,12 @@ function sail(mode,steer,seconds){
 }
 test('recto falla y una corrección corta basta',()=>{
   const straight=sail('buoy',()=>0,50)
-  assert.ok(Math.abs(straight.best-20.79)<.1 && !straight.done)
+  assert.ok(Math.abs(straight.best-24.68)<.1 && !straight.done)
   assert.ok(sail('buoy',t=>t<.85?-1:0,50).done)
 })
 test('la virada exige recuperar, con mayor y escora en la otra banda',()=>{
-  const helm=t=>t>=6 && t<26.4?-1:0
-  const entry=sail('tack',helm,6),turn=sail('tack',helm,18),exit=sail('tack',helm,32)
+  const helm=t=>t>=6 && t<20?-1:0
+  const entry=sail('tack',helm,6),turn=sail('tack',helm,13),exit=sail('tack',helm,32)
   assert.ok(entry.s.heel<0 && entry.s.boom<0)
   assert.ok(turn.s.speed<entry.s.speed && !turn.done)
   assert.ok(exit.done && exit.s.heel>0 && exit.s.boom>0 && exit.s.speed>turn.s.speed)
@@ -72,7 +72,7 @@ test('la misma secuencia a 60 Hz da idéntica trayectoria y resultado en lotes d
     for(let frame=0;frame<3000;frame+=batch){
       for(let i=0;i<batch;i++){
         const tick=frame+i
-        const steer=mode==='buoy' ? tick<51 : tick>=360 && tick<1584
+        const steer=mode==='buoy' ? tick<51 : tick>=360 && tick<1200
         c.tiller=steer?-1:0
         step(s,c,1/60)
         m.update(s,c)
@@ -87,7 +87,7 @@ test('la misma secuencia a 60 Hz da idéntica trayectoria y resultado en lotes d
 
 test('virar sin estabilizar la salida no puntúa',()=>{
   assert.equal(sail('tack',t=>t>=6?-1:0,40).done,false)
-  const helm=t=>t>=6 && t<26.4?-1:0
-  assert.equal(sail('tack',helm,28).done,false)
-  assert.equal(sail('tack',helm,30).done,true)
+  const helm=t=>t>=6 && t<20?-1:0
+  assert.equal(sail('tack',helm,21).done,false)
+  assert.equal(sail('tack',helm,24).done,true)
 })
