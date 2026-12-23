@@ -8,9 +8,11 @@ type Direct=Parameters<T.PhysicalLightingModel['direct']>
 // the sun colour, cloud attenuation and the shadows of spars and sails.
 class ClothLighting extends T.PhysicalLightingModel{
   private readonly through:T.Texture
-  constructor(through:T.Texture){
+  private readonly share:number
+  constructor(through:T.Texture,share:number){
     super()
     this.through=through
+    this.share=share
   }
   direct(input:Direct[0],builder:Direct[1]){
     super.direct(input,builder)
@@ -20,12 +22,14 @@ class ClothLighting extends T.PhysicalLightingModel{
     const incidence=normalView.dot(lightDirection).negate().clamp(0,1)
     const exit=smoothstep(.015,.24,normalView.dot(positionViewDirection).abs())
     const transmitted=texture(this.through).rgb.mul(lightColor).mul(incidence).mul(exit)
-    reflectedLight.directDiffuse.addAssign(transmitted.mul(.35/Math.PI))
+    reflectedLight.directDiffuse.addAssign(transmitted.mul(this.share/Math.PI))
   }
 }
 
 export class SailMaterial extends T.MeshStandardNodeMaterial{
+  /** Light that crosses the cloth. Spinnaker nylon is far thinner. */
+  translucence=.35
   setupLightingModel(){
-    return new ClothLighting(this.emissiveMap!)
+    return new ClothLighting(this.emissiveMap!,this.translucence)
   }
 }
