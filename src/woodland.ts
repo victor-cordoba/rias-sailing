@@ -92,7 +92,7 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
       if(!hill.mesh)continue
       hill.mesh.visible=shown
       hill.mesh.count=close?hill.total:Math.ceil(hill.total/2)
-      if(shown)visible+=hill.mesh.count
+      // count() solo suma las copas cercanas, que es lo que vigila la travesía.
     }
   }
   settle()
