@@ -24,6 +24,7 @@ import {keelDraft,rudderLift,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
+import {deckStart,deckTack,haul,leeSide,runOut,type Side} from './deck-work'
 import {wires,catClearance} from './trapeze.ts'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
@@ -258,7 +259,7 @@ async function launch(){
     liftClear(0)
     lastSight=lastUi=-500
   }
-  let mission=exercise('buoy')
+  let mission:ReturnType<typeof exercise>|ReturnType<typeof deckTack>=exercise('buoy')
   const scoreboard=racePanel()
   let race:Regatta|undefined
   let freeTrim=get('assist').value
@@ -358,6 +359,39 @@ async function launch(){
     get('kite-state').textContent=kiteWords(s.kite,twa,awa)
     kitePad.setAttribute('aria-pressed',String(s.kite.up))
   }
+  // Two winches: hold to haul, tap to let the turns go.
+  const letGo:Record<Side,boolean>={port:false,starboard:false}
+  let hauling:Side|undefined
+  for(const side of ['port','starboard'] as const){
+    const pull=get('haul-'+side)
+    const end=()=>{if(hauling===side)hauling=undefined}
+    pull.addEventListener('pointerdown',e=>{
+      pull.setPointerCapture(e.pointerId)
+      letGo[side]=false
+      hauling=side
+    })
+    for(const type of ['pointerup','pointercancel','lostpointercapture','blur'])pull.addEventListener(type,end)
+    pull.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();letGo[side]=false;hauling=side}})
+    pull.addEventListener('keyup',end)
+    press(get('ease-'+side),()=>{letGo[side]=true})
+  }
+  function deckWork(dt:number){
+    if(!s.deck)return
+    const wind=apparent(s,c).angle
+    if(hauling&&!letGo[hauling])haul(s.deck,hauling,wind,dt)
+    runOut(s.deck,letGo,dt)
+  }
+  function deckReadout(){
+    get('deck-pads').hidden=!s.deck
+    if(!s.deck)return
+    const lee=leeSide(apparent(s,c).angle)
+    for(const side of ['port','starboard'] as const){
+      const pull=s.deck[side],pad=get('pad-'+side)
+      get('sheet-'+side).textContent=pull<.05?'Suelta':side!==lee&&pull>.4?'Acuartela':pull>.8?'Cazada':'A medias'
+      pad.style.setProperty('--pull',String(pull))
+      pad.classList.toggle('lee',side===lee)
+    }
+  }
   function quickList(from:HTMLElement,label:string){
     quickHarness.replaceChildren(...Array.from(from.children,option=>option.cloneNode(true)))
     quickHarness.setAttribute('aria-label',label)
@@ -391,7 +425,7 @@ async function launch(){
   get('device').textContent=backend+' · Modelo experimental'
   let guide:ReturnType<typeof createGuide>|undefined
   let rate=1,arrived:Tour|undefined,stopover=false
-  const auto=()=>!s.capsize&&(!!guide||(cruise||!!race)&&get('assist').value==='auto')
+  const auto=()=>!s.capsize&&(!!guide||!!s.deck||(cruise||!!race)&&get('assist').value==='auto')
   const trimButton=get('quick-trim')
   function assistance(){
     get('assist').disabled=!!guide
@@ -404,7 +438,7 @@ async function launch(){
     trimButton.title=guide?'El piloto trima la mayor':auto()?'Volver al trimado manual':'Activar mayor automática'
     get('playback').hidden=get('take').hidden=!guide
     rateTools()
-    for(const id of ['ria','buoy','tack'])get(id).hidden=!!guide
+    for(const id of ['ria','buoy','tack','deck'])get(id).hidden=!!guide
     document.body.classList.toggle('auto',auto())
   }
   function changeAssist(){
@@ -707,7 +741,7 @@ async function launch(){
     settings.open=false
     updateChart.openTravel()
   }
-  function reset(mode:'buoy'|'tack'|'ria'|'regatta',guided?:Tour){
+  function reset(mode:'buoy'|'tack'|'deck'|'ria'|'regatta',guided?:Tour){
     schoolMenu(false)
     rose.show(false)
     const site=starts[place.selectedIndex]??custom!
@@ -727,8 +761,8 @@ async function launch(){
     lastPush=hitTime=-Infinity
     get('recover').hidden=true
     release()
-    mission=exercise(mode==='tack'?'tack':'buoy')
-    for(const id of ['ria','buoy','tack','regatta'])get(id).setAttribute('aria-pressed',String(id===mode))
+    mission=mode==='deck'?deckTack():exercise(mode==='tack'?'tack':'buoy')
+    for(const id of ['ria','buoy','tack','deck','regatta'])get(id).setAttribute('aria-pressed',String(id===mode))
     get('result').textContent=''
     get('goal').textContent=''
     document.querySelector('details')!.open=false
@@ -739,7 +773,9 @@ async function launch(){
     elapsed=0
     previous=performance.now()
     lastUi=-500
-    Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start())
+    Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):{})
+    letGo.port=letGo.starboard=false
+    hauling=undefined
     const showGuest=guest&&cruise&&!guided&&site===starts[5]&&fauna.value==='on'
     watch.reset(showGuest?guest:undefined)
     visit=undefined
@@ -750,6 +786,8 @@ async function launch(){
     else orient(race?12:guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue
     guide=guided?createGuide(guided):undefined
+    // From the cockpit, where both winches and the jib are in sight.
+    if(mode==='deck')get('view').click()
     boatDetails()
     rate=guided?32:1
     if(guided||race){
@@ -871,6 +909,7 @@ async function launch(){
     lastUi=-500
   }
   get('tack').onclick=practiceTack
+  get('deck').onclick=()=>reset('deck')
   function capsizeDrill(){
     preferred='ilca'
     place.selectedIndex=0
@@ -1150,6 +1189,7 @@ async function launch(){
       if(guide)guide.steer(s,c,nearby(s))
       else if(auto())c.sheet=coach(s,c).sheet
       const inWater=!!s.capsize
+      deckWork(1/60)
       step(s,c,1/60,tide.level)
       if(inWater!==!!s.capsize){
         if(s.capsize){
@@ -1258,6 +1298,7 @@ async function launch(){
         lensBearing.dataset.target=marks.value
       }
       kiteReadout()
+      deckReadout()
       if(s.boat==='cat16'){
         const cm=Math.round(100*catClearance(s.heel))
         const side=s.wire<.4?'A bordo':s.wire<1.45?'1 fuera':'2 fuera'
@@ -1371,10 +1412,10 @@ async function launch(){
         arrived?'Llegada · '+arrived.legs[arrived.legs.length-1].card:''
       get('goal').textContent=alert||stage||(cruise&&!practising?'Salida · '+place.selectedOptions[0].text:score.mode==='buoy'
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
-        : score.done?'Nueva amura · Velocidad recuperada':score.hint)
+        : score.mode==='deck'?score.hint:score.done?'Nueva amura · Velocidad recuperada':score.hint)
       const result=alert?hint:flag?flag.hint:stopover&&guide?'Pulsa ▶ arriba para volver a '+guide.tour.legs.at(-1)!.card:arrived?
         '0,000 mn · ▶ Navegar · Paseos → '+(atRodas()?'Faro o Vigo':arrived===atlantic?'Rodas':atVigo()?'Rande':'Cíes'):
-        guide?tourReadout:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
+        guide?tourReadout:score.mode==='deck'&&!cruise?score.task:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now

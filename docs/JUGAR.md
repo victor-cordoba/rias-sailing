@@ -46,6 +46,17 @@ El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón
 
 Con el ILCA, toca **Peso** junto a la caña. **Automático** cuelga al patrón cuando el viento lo pide. **Dentro** deja escorar el barco: orza, frena y vuelca antes. **Colgado** con poco viento lo escora a barlovento y hace que arribe, así que sirve para gobernar con el cuerpo. **Sentado** queda en medio. Las fuerzas son aproximadas.
 
+### Vira desde cubierta
+
+En el menú del logo, **Virar desde cubierta** te pone en la bañera del J/80 con las dos escotas del foque en las manos. Son dos viradas, una por cada amura, y las indicaciones de arriba te llevan paso a paso:
+
+1. Ciñe con velocidad y mete la caña.
+2. Cuando la proa llega al viento, toca **Largar** en la escota que trabajaba.
+3. Mantén pulsado **Cazar** en la otra antes de que el foque coja viento. Si tardas, las últimas vueltas cuestan mucho más.
+4. Centra la caña y recupera velocidad.
+
+Si largas tarde, el foque se acuartela y frena. Si largas pronto, flamea antes de virar. Al final te dice qué mejorar. La mayor la lleva la tripulación.
+
 ### Juega sin red
 
 Abre **Ajustes → Imagen** y toca **Guardar para jugar sin red**. Baja el juego entero, unos 26 MB, así que conviene hacerlo con wifi. Desde entonces se abre también sin cobertura y la copia se pone al día sola cuando sale una versión nueva. El mismo botón la borra.

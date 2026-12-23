@@ -171,3 +171,21 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 @media(max-height:430px) and (min-width:530px){
   #wire-pad,#kite-pad{left:50%;transform:translateX(-50%);bottom:0}
 }
+
+/* Jib sheets of the deck lesson, one winch on each side of the thumb arc. */
+#deck-pads{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
+#deck-pads[hidden],body.scenic #deck-pads,body:has(#settings[open],#game-chart.expanded) #deck-pads{display:none}
+#deck-pads>div{pointer-events:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:176px;padding:8px;
+  background:linear-gradient(150deg,#094657f5,#0d263ef7);border:1px solid #ffffff45;border-radius:18px;color:#f4f7eb;box-shadow:var(--rim);font-size:13px}
+#deck-pads>.lee{border-color:var(--amber)}
+#deck-pads>div>span{grid-column:1/-1;display:flex;justify-content:space-between;padding:0 4px 5px;border-bottom:3px solid;
+  border-image:linear-gradient(90deg,var(--amber) calc(100%*var(--pull,0)),#ffffff2e 0) 1}
+#deck-pads strong{font-weight:600}
+#deck-pads button{min-height:46px;padding:0 6px;border-radius:12px;border:1px solid #9bc6ce66;background:#0d263ea8;color:inherit;
+  font-size:14px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:none}
+#deck-pads button:active{background:var(--amber);color:var(--navy)}
+#deck-pads button:focus-visible{outline:2px solid var(--amber)}
+@media(max-width:742px){
+  #deck-pads{left:0;right:0;transform:none;bottom:calc(100% + 8px);justify-content:space-between}
+  #deck-pads>div{flex:1 1 0;min-width:0;width:auto}
+}

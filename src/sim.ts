@@ -5,6 +5,7 @@ import {j80Boom} from './j80-shrouds.ts'
 import {catStop,rollCat,spill,type Trapeze} from './trapeze.ts'
 import {drawing,polarSpeed} from './polar.ts'
 import {handleKite,kiteGain,stowed} from './kite-trim.ts'
+import {jibWork,type Deck} from './deck-work.ts'
 import {windSea} from './wind-sea.ts'
 import {ballasted,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
 
@@ -13,7 +14,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),deck:undefined as Deck|undefined,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
@@ -94,7 +95,9 @@ export function step(s:State,c:Input,dt:number,level=0){
   // Broad reach planing allowance for the dinghy in a fresh simulated breeze.
   const surf=s.boat==='ilca'?Math.min(.21,Math.max(0,(c.wind-13)*.023))*
     Math.max(0,1-((twa-116)/51)**2):0
-  const target = knot*Math.min(model.cap,polarSpeed(s.boat,flow,c.wind)+c.wind*surf*drive)*trim
+  // Hand-worked jib sheets, only in the deck lesson.
+  const work=s.deck&&s.boat==='j80'?jibWork(s.deck,aw.angle):undefined
+  const target = knot*Math.min(model.cap,polarSpeed(s.boat,flow,c.wind)+c.wind*surf*drive)*trim*(work?.drive??1)
   // The spinnaker adds drive off the wind and only drags when it flogs.
   const kite=s.kite
   if(s.boat==='j80'&&(kite.up||kite.hoist))handleKite(kite,twa,aw.angle,aw.speed,dt)
@@ -118,7 +121,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   const trapped=Math.max(0,Math.min(1,(39-twa)/11))
   const pressure=Math.min(1.6,c.wind/12)
   if(twa>=49||!c.wind)s.aback=0
-  const backed=Math.sign(s.aback)*Math.min(1,Math.abs(s.aback)*2)
+  const backed=Math.sign(s.aback)*Math.min(1,Math.abs(s.aback)*2)||(work?.back??0)
   s.aback=Math.sign(s.aback)*Math.max(0,Math.abs(s.aback)-dt)
   if(s.jibBack||backed)s.jibBack=ease(s.jibBack,backed,dt,.31)
   if(Math.abs(s.jibBack)<.001)s.jibBack=0
