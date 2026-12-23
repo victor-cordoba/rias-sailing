@@ -9,6 +9,7 @@
 - **Izar, arriar y tomar rizos** en el J/80 y el Oceanis.
 - **Motor auxiliar y práctica de atraque** con el Oceanis, con cabos y defensas.
 - **El Cat 16 vuelca y se adriza entre dos**, y desde a bordo la vista pasa por encima del proel.
+- **Virada desde cubierta**, con las dos escotas del foque a mano. El foque acuartelado ya se dibuja por su lado.
 - **El peso cuenta en el ILCA**, con su mando junto a la caña.
 - **Regata**: los rivales respetan las preferencias de paso, las faltas suman tiempo y puedes ver la repetición con un barco fantasma.
 - **Sigue donde lo dejaste**. Los paseos y las regatas se guardan y vuelven en pausa.
