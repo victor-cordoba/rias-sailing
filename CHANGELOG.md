@@ -2,7 +2,7 @@
 
 ## En desarrollo
 
-- **Luz de cámara**. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
+- **Luz de cámara**. Con los prismáticos vuelve el camino de brillo del sol. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
 
 - **Tripulación modelada**. Nemo, Infiesta y Gabi tienen cuerpo, ropa con pliegues, manos y pelo propios en los cuatro barcos. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Rivales y tráfico llevan marineros con el color de su equipo.
 
