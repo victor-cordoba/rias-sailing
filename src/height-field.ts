@@ -38,7 +38,9 @@ async function decode(encoded:string) {
     land[i] = signed?Math.max(0,signed[i]):y
     if(land[i]>peak)peak=land[i]
   }
-  if(signed)return grid(x0,z0,step,width,rows,land,signed,peak,'xunta')
+  // Monterreal has its own photograph and the capes share that of their tile.
+  // The Cíes keep the finish they had with the older relief.
+  if(signed)return grid(x0,z0,step,width,rows,land,signed,peak,x0===-10432?'xunta':x0< -12900?'mdt':'cabo')
   const surface=land.slice()
   // A skirt closes each coastal triangle below the water. It is never a sounding.
   for(let i=0;i<count;i++)if(!land[i]){
@@ -49,7 +51,7 @@ async function decode(encoded:string) {
 }
 
 function grid(x0:number,z0:number,step:number,width:number,rows:number,
-  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'mdt'|'xunta'='mdt'){
+  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'mdt'|'xunta'|'cabo'='mdt'){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
   function sample(x:number,z:number){
@@ -59,7 +61,7 @@ function grid(x0:number,z0:number,step:number,width:number,rows:number,
     return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
       : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
   }
-  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,interpolated:source!=='mdt'&&source!=='xunta'}
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,interpolated:!['mdt','xunta','cabo'].includes(source)}
 }
 
 export type Grid=Awaited<ReturnType<typeof decode>>
@@ -126,7 +128,7 @@ export async function coastField(encoded:string,detail:string){
     // first two 32 m cells inside. No second surface under the patch.
     for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
       const d=p.step*Math.min(i,j,p.width-1-i,p.rows-1-j)
-      const band=p.source==='xunta'?32:64
+      const band=p.source==='xunta'||p.source==='cabo'?32:64
       if(d>=band)continue
       const t=d/band,weight=t*t*(3-2*t),k=j*p.width+i
       const edge=base.sample(p.x0+i*p.step,p.z0+j*p.step)

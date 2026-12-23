@@ -10,7 +10,7 @@ import {nosaSenora} from '../../src/nosa.ts'
 
 const out=process.argv[2]
 const read=name=>readFile(new URL('../../src/'+name+'.b64',import.meta.url),'utf8')
-const patches=(await Promise.all(['harbours','cies','alcabre','toralla','baiona'].map(read))).join('\n')
+const patches=(await Promise.all(['harbours','cies','alcabre','toralla','baiona','cabos'].map(read))).join('\n')
 const {base,height}=await coastField(await read('vigo'),patches)
 const beaches=[samilBeach,vaoBeach,coruxoBeach].map(b=>{const w=samilWater(height,b);w.setLevel(0);return w.tint})
 beaches.push(sanMartino(height).tint,nosaSenora(height).tint,coveLight)

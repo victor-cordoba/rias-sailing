@@ -38,6 +38,8 @@ python3 scripts/geo/verify.py output/vigo.b64 --geojson /tmp/ruta-qa.geojson
 
 Los parches `VIG2` parten del relieve de 2 m y de la ortofoto de 2023 (15 cm) del Instituto de Estudos do Territorio. [fuentes.py](scripts/costa/relieve/fuentes.py) los descarga por zonas en la rejilla del juego y [baiona.py](scripts/costa/relieve/baiona.py) deriva cada parche. `VIG2` guarda decímetros sobre −10 m, con una pendiente sumergida inventada que solo sirve para situar la orilla. No es batimetría.
 
+Costa da Vela, Cabo Home y Punta Couso tienen tres parches de 8 m en `src/cabos.b64`, y las laderas de las Cíes por encima de 4 m pasan al mismo relieve de 2 m. Se conservan la orilla de las islas, el Lago y San Martiño. [cabos.py](scripts/costa/relieve/cabos.py) genera ambos.
+
 Los edificios de 36 teselas de costa salen de [casas.py](scripts/costa/relieve/casas.py): cada cuerpo de las alturas de objetos se ajusta a un rectángulo de 10 bytes con su altura y el color de su tejado. Se descartan copas de árbol y peñascos, así que puede faltar alguna casa aislada y sobrar alguna roca. Las ventanas y fachadas son inventadas. [teselas.py](scripts/costa/relieve/teselas.py) prepara la foto de cada tesela a 1536 píxeles y [coruxo.py](scripts/costa/relieve/coruxo.py) el mapa de vegetación de Coruxo. Estas fotos sustituyen a los antiguos `3-4.bin`, `4-4.bin` y `4-5.bin`, cuyos procesos se conservan abajo como referencia histórica.
 
 Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.
