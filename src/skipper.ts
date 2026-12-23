@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {bodyFor,bodyPending,dress} from './crew-body.ts'
 import {handsFor,onFeet,type Standing} from './crew-stand.ts'
-import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
+import {gasparAboard,gasparFor,gasparPending,grounds,type Ground} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {cockpit} from './j80-cockpit.ts'
 import {handleHeight,pivot} from './j80-tiller.ts'
@@ -505,13 +505,13 @@ function figure(id:SkipperId,harness=false){
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
   let body:ReturnType<typeof dress>|undefined,standing:Standing|undefined
   let dolphin:ReturnType<typeof gasparAboard>|undefined
-  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false){
+  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
     if(guest){
       dolphin=gasparAboard(guest)
       mesh.add(dolphin.mesh)
     }
-    dolphin?.solve(frames,swim)
+    dolphin?.solve(frames,swim,ground)
     const hands=ready&&upright&&id!=='gaspar'?handsFor(id):undefined
     if(ready&&hands&&id!=='gaspar'){
       standing=onFeet(id,ready,hands,true)
@@ -584,7 +584,7 @@ export function buildSkipper(boat:T.Group){
       head.y=unit(y)
       head.z=cross(head.x,head.y)
     }
-    current.apply(pose.frames,s.boat==='j80','shafts' in pose?pose.shafts:undefined,undefined,s.boat==='oceanis')
+    current.apply(pose.frames,s.boat==='j80','shafts' in pose?pose.shafts:undefined,undefined,s.boat==='oceanis',grounds[s.boat])
     current.mesh.visible=true
     return pose.frames[1]
   }

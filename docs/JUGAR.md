@@ -2,6 +2,10 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Si va a tirones
+
+El juego baja solo la resolución cuando el móvil va justo y la recupera cuando sobra. En **Ajustes → Imagen** se lee cómo está. Para medirlo, abre `/?medir`, deja el móvil quieto algo más de dos minutos y pulsa **Compartir**. Con la batería en ahorro, el iPhone no pasa de 30 imágenes por segundo.
+
 ### Leer los catavientos · En pruebas en la rama de barcos
 
 Acércate con **Imagen** y mira las cintas cerca del borde delantero de la vela. Las rojas están a babor y las verdes a estribor. En ceñida, busca que ambas apunten a popa. Si se levanta la de barlovento, prueba a cazar un poco. Si se levanta la de sotavento, amolla. Al virar cambia el color que queda a barlovento.
