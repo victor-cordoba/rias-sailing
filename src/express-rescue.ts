@@ -254,9 +254,9 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
         gaspar.flex(6*t,.8)
       }else{
         // Up again beside the boat to check that it holds.
-        const up=ease(t,3.62,4.02),x=s.x-side*(s.jet?2.5:4.3),d=slot.z-(s.jet?.6:3.6)
+        const up=ease(t,3.62,4.02),x=s.x-side*(s.jet?2.5:4.1),d=slot.z-(s.jet?.6:1.1)
         const pitch=1.02+.13*Math.sin(9*t)*up
-        place({x,y:mix(-2.6,s.jet?-.1:.55,up)+nightWater(x,d,clock),z:d,pitch,yaw:Math.atan2(-side,.15)},.08*Math.sin(7*t))
+        place({x,y:mix(-2.6,s.jet?.4:.95,up)+nightWater(x,d,clock),z:d,pitch,yaw:Math.atan2(side*.62,-1)},.08*Math.sin(7*t))
         gaspar.flex(5*t,.5)
         churn(x,d,t-3.7,.95)
         splash(x,d,t-3.72,.55,0,0,44)
@@ -300,6 +300,13 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
       look(cam,s.x+side*mix(1.3,-.5,ease(t,1.6,3.2)),2.35*b,slot.z-1.2,50+tall*4)
       spot.position.set(s.x+side*3,6,slot.z+6)
       spot.intensity=64
+    }else if(t>3.6){
+      // The last word is his: close by, with the recovered load behind.
+      const x=s.x-side*(s.jet?2.5:4.1),z=slot.z-(s.jet?.6:1.1)
+      cam.position.set(safeX(x-side*(1.5+tall*.3),-z-3.6,.6),1.75+tall*.5,z+3.5+tall*2.2)
+      look(cam,x+side*(s.jet?.75:1.1)*(1-tall*.4),s.jet?.85:1.25,z-.3,45+tall*5)
+      spot.position.set(cam.position.x-side*.8,3.4,cam.position.z+.4)
+      spot.intensity=26
     }else{
       const b=s.jet?.62:1
       cam.position.set(safeX(s.x+side*3.6*b*wide,s.distance-7*b,1),4.7*Math.max(.72,b)+tall*1.4,slot.z+5*b*wide)
@@ -336,6 +343,8 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     if(!group.visible)return
     water.count=0
     const tall=Math.max(0,1/cam.aspect-1)
+    gaspar.music!.visible=fetching(s)&&s.fetch>3.55
+    gaspar.nod(gaspar.music!.visible?.68*ease(s.fetch,3.7,4.1):0)
     if(fetching(s)){
       bale.visible=true
       fetch(s,cam,tall,bale)

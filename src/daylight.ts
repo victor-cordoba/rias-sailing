@@ -30,6 +30,7 @@ export function daylight(renderer:T.WebGPURenderer,scene:T.Scene,light:T.Directi
   const lens=light.shadow.camera
   lens.near=1
   lens.far=80
+  light.castShadow=true
   scene.add(light.target)
 
   // A private copy of the dome, closed underneath by the colour of the sea.
@@ -66,7 +67,10 @@ export function daylight(renderer:T.WebGPURenderer,scene:T.Scene,light:T.Directi
   // Follow the boat in steps of whole texels: a sliding map would shimmer.
   const right=new T.Vector3(),up=new T.Vector3(),focus=new T.Vector3()
   function follow(boat:T.Object3D,sun:T.Vector3,reach:number,height:number,active:boolean){
-    light.castShadow=active
+    // Keep the light casting: switching it off frees the depth map that the
+    // compiled materials still sample, and the next frame fails.
+    light.shadow.intensity=active?1:0
+    light.shadow.autoUpdate=active
     if(!active)return
     if(lens.right!==reach){
       lens.left=lens.bottom=-reach

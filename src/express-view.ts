@@ -4,6 +4,7 @@ import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
 import {aside,rescueSequence} from './express-rescue.ts'
 import {cargoMotion} from './express-haul.ts'
 import * as T from 'three/webgpu'
+import {atan,positionLocal,sin,smoothstep,uniform} from 'three/tsl'
 import {nightSea,nightWater,planing,spray,exhaust} from './express-sea.ts'
 import {expressDriver} from './express-driver.ts'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from './express-craft.ts'
@@ -100,9 +101,12 @@ export function expressView(renderer:T.WebGPURenderer){
   beaconMist.color.set(0x59ffb4)
   sea.add(...cargo,lost,marker)
   for(const o of [ship,...cargo])o.traverse(m=>{m.castShadow=m.receiveShadow=true})
-  const shock=part(ship,ice,0,0,2,1,1,1,new T.TorusGeometry(1,.11,8,48))
+  const shock=part(ship,ice,0,0,2,1,1,1,new T.RingGeometry(.55,1.25,64,1))
   // Condensation around the hull for an instant, not a solid ring.
-  const vapour=new T.MeshBasicMaterial({color:0xbfd6e6,transparent:true,opacity:.2,depthWrite:false,blending:T.AdditiveBlending})
+  const vapour=new T.MeshBasicNodeMaterial({color:0xbfd6e6,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending})
+  const damp=uniform(0),bearing=atan(positionLocal.y,positionLocal.x),rim=positionLocal.xy.length().sub(.95).mul(4.6)
+  const torn=sin(bearing.mul(7)).mul(.28).add(sin(bearing.mul(17).add(1.3)).mul(.22)).add(.55)
+  vapour.opacityNode=rim.mul(rim).negate().exp().mul(torn).mul(damp).mul(smoothstep(.55,.72,positionLocal.xy.length())).mul(smoothstep(1.1,1.25,positionLocal.xy.length()).oneMinus())
   shock.material=vapour as unknown as T.MeshPhongMaterial
   const freighter=new T.Group()
   sea.add(freighter)
@@ -243,7 +247,7 @@ export function expressView(renderer:T.WebGPURenderer){
     })
     shock.visible=s.shock>0
     shock.scale.setScalar(1+(1-s.shock/.6)*10)
-    vapour.opacity=.24*s.shock/.6
+    damp.value=.3*s.shock/.6
     cars.position.set(pierX,1,-goal-19)
     beach.draw(s.distance,clock)
     cargoMotion(s,ship,hulls[jet?1:0].scale,cargo,trolley,hoist,pulley,bridle)
