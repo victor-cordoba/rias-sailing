@@ -90,8 +90,8 @@ header #settings,header #settings[open]{
 #school button>svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #school button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 #school button:active{background:var(--ocean)}
-#school #play-express svg{color:var(--amber)}
-#school :is(#drill,#regatta,#play-express) span{margin-left:auto;padding:4px 7px;border:1px solid #ffb13966;border-radius:13px;
+#school :is(#play-express,#pick-crew) svg{color:var(--amber)}
+#school :is(#drill,#regatta,#play-express,#pick-crew) span{margin-left:auto;padding:4px 7px;border:1px solid #ffb13966;border-radius:13px;
   font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:var(--amber);text-transform:uppercase}
 #school :is(#drill,#regatta) span{color:var(--spray);border-color:#bfe0e266}
 #school button[aria-pressed=true] span{color:var(--navy);border-color:#0d263e70}
@@ -105,7 +105,7 @@ body.racing #lesson #result{display:block;color:var(--spray);margin-top:3px;font
   body.racing #lesson #goal{font-size:13px}
   body.racing #lesson #result{font-size:12px}
 }
-#express-error{margin:0 10px;padding:6px;color:var(--sand);font-size:14px}
+:is(#express-error,#crew-error){margin:0 10px;padding:6px;color:var(--sand);font-size:14px}
 #school button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
 #school #reset{color:var(--sand);margin-top:4px;background:#ffffff0b}
 body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;max-width:calc(100vw - 204px)}

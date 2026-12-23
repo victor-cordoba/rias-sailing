@@ -36,6 +36,11 @@ people={
  'patoso':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.2),**both({'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.15,E_+'eye-right-closure':0.15,E_+'mouth-corner-puller':.34}),
  # The owner, dressed up; agreed too.
  'pirata':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.22,.35),**both({'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
+ 'capitan':dict(skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
+   'nose/nose-scale-vert-incr':.3,'nose/nose-hump-incr':.45,'nose/nose-point-width-incr':.3,'head/head-rectangular':.5,
+   'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,
+   'ears/lr-ear-scale-incr':.5,'ears/lr-ear-lobe-incr':.5,'mouth/mouth-laugh-lines-in':.3,'chin/chin-prominent-incr':.15}),
+   E_+'mouth-corner-puller':.22,E_+'eye-left-slit':.18,E_+'eye-right-slit':.18}),
 }
 import json,os
 _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'caras.json')

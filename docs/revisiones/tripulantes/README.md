@@ -1,4 +1,17 @@
-# Cuatro maneras de llevar el timón
+# Tripulantes
+
+## Selector en 3D
+
+Capturas de `dist` en Chromium con WebGL 2 por software, hechas con [crew.mjs](../../../scripts/crew.mjs). Todo sale de los modelos del juego, sin fotografías.
+
+| iPhone, 393 × 852 | iPad, 1194 × 834 |
+| --- | --- |
+| <img src="iphone-infiesta.jpg" alt="Infiesta saluda en el pantalán" width="240"> | ![Infiesta en el pantalán, con el J/80 amarrado](ipad-infiesta.jpg) |
+| <img src="iphone-gaspar.jpg" alt="Gaspar asomado junto al pantalán" width="240"> | ![Gaspar asomado junto al pantalán](ipad-gaspar.jpg) |
+
+El recorrido abre el menú, pasa por los seis, repite un saludo, elige y vuelve al barco. Falta medir la fluidez en un iPhone y un iPad reales. Con WebGPU solo se ha comprobado el dibujo fuera de pantalla.
+
+## Cuatro maneras de llevar el timón
 
 Estas vistas proceden de los triángulos de la escena y la cámara de tripulante. Se han rasterizado en CPU en V8 con fondo plano, luz aproximada y sin interfaz ni mar. Sirven para ver encuadres y gestos. La luz de los materiales, las sombras y los dispositivos físicos requieren una comprobación aparte.
 

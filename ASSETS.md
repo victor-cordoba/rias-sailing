@@ -294,4 +294,6 @@ Geometría, guantes y posturas originales. [Referencias fotográficas y vistas p
 
 Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de Nemo, la de O Capitán do Carallo y las de los rivales son originales. Infiesta, Gabi y Grumete Patoso recuerdan a amigos del titular, que el 23-12-2026 confirmó que los tres están de acuerdo en salir reconocibles y con ese nombre. Las fotos solo sirvieron de guía visual: no hay ninguna en Git, en las texturas ni en la web. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. O Capitán do Carallo (barba blanca y gorra de capitán) es el primer Infiesta del commit `db3db40`, recuperado sin cambios; sus guiones y parámetros están en ese commit. Gaspar usa en la tripulación el mismo modelo de `public/gaspar/`, articulado en `src/gaspar-crew.ts`.
 
-Límites: manos modeladas cerradas, sin gestos ni parpadeo; la figura sencilla solo aparece si falla la descarga.
+Los archivos `*-manos.bin` se generan con `scripts/tripulacion/hands.py` a partir de los mismos datos CC0: dedos relajados y gesto de la mano derecha para el selector. Las miniaturas `*-cara.webp` son capturas de los propios modelos en el pantalán, no fotografías.
+
+Límites: a bordo, manos cerradas y sin gestos; sin parpadeo; la figura sencilla solo aparece si falla la descarga.
