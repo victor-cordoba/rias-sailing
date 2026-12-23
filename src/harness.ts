@@ -158,7 +158,7 @@ export function harnessGeometry({geo,header}:Pick<Body,'geo'|'header'>){
   })
   // Load strap from hip to hip through the spreader bar.
   const span=1.92
-  const belt=panel(35,3,false,(u,v)=>around(pi+span*(2*u-1),.104+.034*v+.018*Math.abs(2*u-1)),trunk,u=>.017-.012*Math.abs(2*u-1)**6,.27,()=>web)
+  const belt=panel(35,3,false,(u,v)=>around(pi+span*(2*u-1),.104+.034*v+.018*Math.abs(2*u-1)),trunk,()=>.0165,.27,()=>web)
   // One strap around the top of each thigh keeps the seat down.
   for(const s of ['.L','.R']){
     const hip=j['th1'+s],knee=j['shin'+s],axis=unit(minus(knee,hip))
