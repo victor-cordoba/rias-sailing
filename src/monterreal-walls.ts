@@ -127,7 +127,7 @@ export function monterrealWalls(height:Height){
   const p=positionWorld,broad=mottle(vec2(p.x.add(p.z).mul(.31),p.y.mul(.5)))
   const runs=mottle(vec2(p.x.add(p.z.mul(.7)).mul(1.7),p.y.mul(.4)))
   const far=texture(map,uv().div(7.3)).rgb.dot(vec3(.33)).div(.45)
-  const base=materialColor.rgb.mul(mix(1.7,2.3,broad)).mul(vec3(1.06,1,.88)).mul(far.mul(.45).add(.55))
+  const base=materialColor.rgb.mul(mix(1.7,2.3,broad)).mul(vec3(1.13,1,.82)).mul(far.mul(.45).add(.55))
   const damp=smoothstep(.45,.75,runs).mul(.2)
   const spot=smoothstep(.62,.8,mottle(vec2(p.x.sub(p.z).mul(1.9),p.y.mul(2.3))))
   const lichen=spot.mul(smoothstep(.4,.7,broad)).mul(.35)

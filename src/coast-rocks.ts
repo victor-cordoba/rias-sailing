@@ -29,7 +29,7 @@ export function cliffStones(height:Height,pieces:T.BufferGeometry[],cliffs=isles
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
   const list:Stone[]=[],near=new Map<string,Stone[]>()
   const key=(x:number,z:number)=>Math.floor(x/24)+','+Math.floor(z/24)
-  for(const zone of cliffs)for(let [west,north,east,south,fade]=zone,exposed=capes.includes(zone),k=0,n=(east-west)*(south-north)/(fade===70?16:240);k<n;k++){
+  for(const zone of cliffs)for(let [west,north,east,south,fade]=zone,exposed=capes.includes(zone),k=0,n=(east-west)*(south-north)/(fade===70?52:240);k<n;k++){
     const x=west+random()*(east-west),z=north+random()*(south-north),a=random(),b=random(),c=random()
     const y=height(x,z)
     if(!(y>.8)||y>125||inRegion(x,z)||monterrealSand(x,z,y)>.05)continue
@@ -38,7 +38,7 @@ export function cliffStones(height:Height,pieces:T.BufferGeometry[],cliffs=isles
     // The coarser relief of the capes flattens the broken foot of the slope.
     const swept=fade===70,foot=exposed&&y<(swept?9:7)&&rise>(swept?.06:.09)
     if(foot?a>(swept?.3+.9*patch:.12+.5*patch):rise<.36||a>(rise-.32)*1.5*(.1+1.5*patch))continue
-    const r=foot?swept?1.5+3.6*b*b:2.6+4.2*b:5+9*b*Math.min(1,rise)
+    const r=foot?swept?1.7+4.4*b*b:2.6+4.2*b:5+9*b*Math.min(1,rise)
     if(fade===70&&(x> -9990&&z>13250||wallGap(x,z)<r+2))continue
     let free=true
     for(let i=-1;i<2&&free;i++)for(let j=-1;j<2&&free;j++)
