@@ -60,7 +60,7 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 #express{--gold:var(--amber,#ffb139);--night:#0a1d30ed;--ring:inset 0 0 0 1px #b2dcf438;--hot:var(--sunset,#d74b26);
   --cream:var(--paper,#fff6e8);--pale:var(--sand,#fbe7c6);--wash:var(--spray,#bfe0e2);--ink:var(--navy,#0d263e);
   padding:0;font-variant-numeric:tabular-nums}
-#express-title strong{font-family:var(--display,Shrikhand,Barlow),sans-serif;font-weight:400;font-synthesis:none;text-transform:none;letter-spacing:0;rotate:-3deg;text-shadow:0 .045em var(--hot),0 6px 24px #031927}
+#express-title strong{font-family:var(--display);font-weight:400;font-synthesis:none;text-transform:none;letter-spacing:0;rotate:-3deg;text-shadow:0 .045em var(--hot),0 6px 24px #031927}
 #express-title i{font-style:normal;color:var(--gold)}
 #express-title div{margin-top:.65em;font-size:12px;letter-spacing:.15em;text-transform:uppercase}
 #express button{background:var(--night);box-shadow:var(--ring);color:#f6f1df;white-space:nowrap}
@@ -164,7 +164,7 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 #garage-crew button[aria-pressed=true] span{margin-top:7px;opacity:0}
 
 #garage-pilot{text-align:left}
-#garage-pilot h2{margin:8px 0 0;font:400 clamp(22px,7.7vw,38px)/1.2 var(--display,Shrikhand,Georgia,serif);rotate:-3deg;transform-origin:0 100%;color:var(--cream)}
+#garage-pilot h2{margin:8px 0 0;font:400 clamp(22px,7.7vw,38px)/1.2 var(--display);rotate:-3deg;transform-origin:0 100%;color:var(--cream)}
 #express #garage-pilot p{margin:7px 0 0;max-width:42ch;font-weight:500;color:var(--cream)}
 #garage-pilot.new{animation:garage-name .26s ease-out}
 @keyframes garage-name{from{opacity:0;transform:translateY(8px)}}

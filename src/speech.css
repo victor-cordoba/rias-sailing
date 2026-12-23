@@ -6,7 +6,7 @@
 .speech[data-tone=nico]{--voice:#ffce3d}
 .speech[data-tone=wilmer]{--voice:#ff8d6b}
 .speech b{position:absolute;left:14px;top:-13px;padding:4px 11px 5px;border-radius:13px;background:var(--voice);
-  font-synthesis:none;font:800 15px/1.1 var(--display,Shrikhand,Barlow),sans-serif;letter-spacing:.02em;white-space:nowrap}
+  font-synthesis:none;font:800 15px/1.1 var(--display);letter-spacing:.02em;white-space:nowrap}
 #express .speech p,.speech p{margin:0;font:600 18px/1.28 Outfit,system-ui,sans-serif;text-wrap:pretty;color:inherit}
 .speech p span+span{visibility:hidden}
 /* The tail leans away from the edge, like one drawn by hand. */
