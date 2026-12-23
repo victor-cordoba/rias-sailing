@@ -11,7 +11,7 @@ import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Fram
 import {dinghyPose} from './ilca-pose.ts'
 export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'gaspar'
 export function skipperId(value:string|null):SkipperId{
-  return value==='gaspar'||value==='infiesta'||value==='patoso'||value==='capitan'||value==='gabi'?value:value==='gaby'?'gabi':'nemo'
+  return value==='gaspar'||value==='capitan'||value==='gabi'?value:value==='infiesta'?'capitan':value==='gaby'?'gabi':'nemo'
 }
 type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
