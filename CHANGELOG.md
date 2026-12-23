@@ -2,6 +2,8 @@
 
 ## En desarrollo
 
+- **Caras y manos nuevas**. Infiesta, Gabi y Grumete Patoso tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
+
 ## 0.15.0 · Tripulación, costa y Fariña de noche
 
 - **Luz de cámara**. Con los prismáticos vuelve el camino de brillo del sol. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
