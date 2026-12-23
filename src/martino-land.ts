@@ -192,29 +192,4 @@ export function bayTexture(){
   return chart
 }
 
-// Colour of the water over pale sand: Beer-Lambert on the way down and up,
-// plus the light that the water itself scatters back.
-export function shallows(open:ReturnType<typeof vec3>,slope:ReturnType<typeof vec2>,span:Scalar){
-  const metres=positionWorld.xz
-  const at=metres.sub(vec2(bay.x0,bay.z0)).div(bay.size)
-  const inside=smoothstep(.0,.002,at.x.min(at.y).min(at.x.oneMinus()).min(at.y.oneMinus()))
-  const raw=texture(bayTexture(),at)
-  const deep=raw.r.mul(raw.r).mul(12)
-  // Refraction bends the view of the bottom with the slope of the ripples.
-  const seen=texture(bayTexture(),at.add(slope.mul(deep.min(3)).mul(.9/bay.size)))
-  const depth=seen.r.mul(seen.r).mul(12).add(positionWorld.y).max(0)
-  const floor=metres.add(slope.mul(depth.min(3)).mul(.7))
-  const sand=texture(photoTile('arena'),floor.div(6.1)).g.div(.454).mul(.5).add(.5)
-  const t=swash
-  const a=texture(bubbles(),floor.div(5.3).add(vec2(t.mul(.021),t.mul(.013)))).r
-  const b=texture(bubbles(),floor.div(4.1).sub(vec2(t.mul(.017),t.mul(.024))).add(.37)).r
-  const near=smoothstep(26,120,span).oneMinus()
-  const net=a.min(b).mul(near).mul(smoothstep(.1,.9,depth)).mul(smoothstep(2,6,depth).oneMinus())
-  const bottom=mix(vec3(.235,.185,.122).mul(sand),vec3(.042,.044,.026),seen.g.mul(.82)).mul(net.mul(1.5).add(.92))
-  const wet=mix(vec3(.27,.195,.122),bottom,smoothstep(0,.6,depth))
-  const through=vec3(-.62,-.105,-.150).mul(depth).exp()
-  const glow=vec3(.003,.062,.066).mul(depth.mul(-.36).exp().oneMinus())
-  const colour=wet.mul(through).add(glow)
-  return {colour:mix(open,colour,raw.b.mul(inside)),amount:raw.b.mul(inside),depth}
-}
 export {inRegion}

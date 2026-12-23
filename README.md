@@ -102,4 +102,4 @@ Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 30 horas
 
 [Guía de mandos](docs/JUGAR.md) · [Novedades](CHANGELOG.md) · [Créditos](ASSETS.md) · [Archivo de pruebas](docs/pruebas/)
 
-Relieve y ortofotos del IGN, PNOA y Xunta de Galicia, CC BY 4.0 · [Fuentes y licencias](GEODATA.md). Simulación de entretenimiento sin validez para navegación real.
+Relieve y ortofotos del IGN, PNOA y Xunta de Galicia, y fondo de EMODnet Bathymetry, CC BY 4.0 · [Fuentes y licencias](GEODATA.md). Simulación de entretenimiento sin validez para navegación real.

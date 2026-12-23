@@ -88,7 +88,9 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile){
       const edge=projected.min(projected.oneMinus())
       // If the reflected ray leaves the screen or hits another wave,
       // keep the prefiltered sky already present in the sea material.
-      const visible=smoothstep(.005,.078,edge.x.min(edge.y)).mul(positive)
+      // Far away a pixel holds many facets. One sharp sample of the mirror
+      // would leave dark flecks there, so the filtered sky takes over.
+      const visible=smoothstep(.005,.078,edge.x.min(edge.y)).mul(positive).mul(smoothstep(25,210,distance).mul(.86).oneMinus())
       // Approximate unresolved slope variance across a pixel with the
       // curvature of the fifth-power Fresnel term. Fade its contribution
       // near grazing incidence to keep the reflected fraction below one.

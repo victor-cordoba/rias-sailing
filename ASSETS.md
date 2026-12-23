@@ -328,3 +328,11 @@ Límites: a bordo, manos cerradas y sin gestos; sin parpadeo; la figura sencilla
 | `martino-granito` (.webp) | Textura [rock_face_03](https://polyhaven.com/a/rock_face_03) de Poly Haven. Autores: Dario Barresi, Rico Cilliers. Tono ajustado al granito de la playa. Mismo proceso. | [CC0](https://polyhaven.com/license). |
 
 El relieve parte del MDT05 ya acreditado, sin sus escalones de un metro, con detalle añadido por procedimiento. El fondo es una estimación visual para el color del agua, nunca una sonda. La casa, las ruinas, el embarcadero y el arbolado se sitúan a partir de las fotos y son aproximaciones.
+
+## Fondo de la ría
+
+| Archivo | Origen y proceso | Licencia |
+| --- | --- | --- |
+| `fondo.webp` | [EMODnet Bathymetry](https://emodnet.ec.europa.eu/en/bathymetry), cobertura `emodnet__mean`, 1/16 de minuto de arco (unos 115 m), leída el 23 de diciembre de 2026. Se une al relieve del juego y a las orillas claras de la ortofoto con [costa.mjs](scripts/mar/costa.mjs) y [fondo.py](scripts/mar/fondo.py). | CC BY 4.0 · EMODnet Bathymetry Consortium. Datos modificados. |
+
+El rizado, las algas y la espuma son originales del proyecto y se generan en el dispositivo.

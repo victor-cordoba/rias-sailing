@@ -1,96 +1,160 @@
 import * as T from 'three/webgpu'
+import type {Flow} from './shader-node.ts'
 import {foamLight} from './daylight.ts'
 import {bubbles} from './bubbles.ts'
-import {shallows} from './martino-land.ts'
-import {attribute,cameraPosition,float,mix,normalMap,normalWorldGeometry,positionWorld,
-  smoothstep,texture,uniform,uv,vec2,vec3,vec4} from 'three/tsl'
+import {rippleTile,spread,squares} from './ripple-tile.ts'
+import {waveLight} from './sea-waves.ts'
+import {coastAt,seabed} from './seabed.ts'
+import {seaShade} from './sea-shade.ts'
+import {Fn,If,attribute,cameraPosition,cameraViewMatrix,float,int,mix,positionLocal,positionWorld,screenSize,
+  cameraProjectionMatrix,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 
 // Four scales of the same baked spectrum, turned against each other so
-// their tiles never line up. Metres per tile, turn, weight of the slope and
+// their tiles never line up. Metres per tile, turn, share of the slope and
 // drift relative to the wind ripples. World anchored, like the buoyancy.
 export const trains=[
-  {span:14,turn:0,weight:1,drift:1},
-  {span:4.37,turn:.61,weight:.62,drift:.71},
-  {span:53,turn:-.43,weight:.85,drift:1.63},
-  {span:1.37,turn:1.13,weight:.5,drift:.48}
+  {span:14,turn:0,weight:.58,drift:1},
+  {span:4.37,turn:.61,weight:.52,drift:.71},
+  {span:53,turn:-.43,weight:.40,drift:1.63},
+  {span:1.37,turn:1.13,weight:.48,drift:.48}
 ] as const
+// Seen from afar, a dozen regular waves would draw a fan of parallel lines.
+// A long tile with the same steepness takes over from them.
+const distant={span:233,turn:.27,weight:0,drift:2.6}
 
-export function rippleOffset(train:typeof trains[number],cx:number,cz:number,dx:number,dz:number){
+export function rippleOffset(train:{span:number,turn:number,drift:number},cx:number,cz:number,dx:number,dz:number){
   const x=cx-dx*train.drift,y=dz*train.drift-cz
   const c=Math.cos(train.turn),s=Math.sin(train.turn)
   return [((c*x-s*y)/train.span)%1,((s*x+c*y)/train.span)%1] as const
 }
 
 // Unlit decals over the sea, lit by the hour and broken into bubbles that
-// stay put in the world while the boat draws away from them.
+// stay put in the world while the boat draws away from them. As the foam
+// dies it opens into strands instead of fading like smoke.
 export function foamMaterial(settings:T.MeshBasicMaterialParameters&{map:T.Texture},torn=false){
   const mat=new T.MeshBasicNodeMaterial(settings as T.MeshBasicNodeMaterialParameters)
   const paint=texture(settings.map)
-  const near=texture(bubbles(),positionWorld.xz.div(1.15)).r,wide=texture(bubbles(),positionWorld.xz.div(4.3)).r
-  const net=smoothstep(.12,.72,near.mul(.62).add(wide.mul(.6)))
-  mat.colorNode=vec4(paint.rgb.mul(foamLight),torn?paint.a.mul(net.mul(.95).add(.22)).min(1):paint.a)
+  let cover:Flow=paint.a
+  if(torn){
+    const near=texture(bubbles(),positionWorld.xz.div(1.15)).r,wide=texture(bubbles(),positionWorld.xz.div(4.3)).r
+    const net=near.mul(.56).add(wide.mul(.62))
+    const density=paint.a.mul(attribute('color','vec4').a)
+    // The vertex opacity is applied afterwards: divide it out of the edge.
+    const edge=density.mul(2.5).min(1.05).oneMinus()
+    const strands=smoothstep(edge,edge.add(.4),net)
+    cover=strands.mul(.92).add(paint.a.mul(.16)).mul(density.add(.45).min(1)).clamp(0,1)
+  }
+  mat.colorNode=vec4(paint.rgb.mul(foamLight),cover)
   return mat
 }
 
-// Water is almost black from above and a mirror at the horizon. The body
-// colour stays in the vertices. Sky, sun and foam are resolved per pixel.
-export function seaSurface(ripples:T.Texture){
-  const offsets=trains.map(()=>uniform(new T.Vector2())),strength=uniform(.5),rough=uniform(.07)
-  const sun=uniform(new T.Vector3(0,1,0)),level=uniform(0),glow=uniform(1)
-  function material(){
-    const mat=new T.MeshPhysicalNodeMaterial({side:T.DoubleSide,vertexColors:true,ior:1.333,roughness:.08})
-    const metres=uv().mul(14)
+
+// Every pixel of the sea: the slope of the waves that move the boat, the
+// ripples over them, the bottom, the foam and the shade of hulls and sails.
+// What a pixel cannot resolve widens the reflection instead of sparkling.
+export function seaSurface(exposure:(x:number,z:number)=>number){
+  const layers=[...trains,distant]
+  const offsets=layers.map(()=>uniform(new T.Vector2())),variance=uniform(.02),steep=uniform(.9),breaking=uniform(0)
+  const sun=uniform(new T.Vector3(0,1,0)),level=uniform(0),glow=uniform(1),clock=uniform(0)
+  const waves=waveLight(exposure),shade=seaShade(),tile=rippleTile()
+  function material(cinematic=false){
+    const mat=new T.MeshPhysicalNodeMaterial({side:T.DoubleSide,ior:1.333,roughness:.2})
+    const metres=positionWorld.xz
     const eye=positionWorld.sub(cameraPosition)
-    const range=eye.length()
-    const trainMaps=trains.map((train,i)=>{
-      const c=Math.cos(train.turn),s=Math.sin(train.turn)
-      const p=vec2(metres.x.mul(c).sub(metres.y.mul(s)),metres.x.mul(s).add(metres.y.mul(c))).div(train.span)
-      return texture(ripples,p.add(offsets[i]))
+    const range=eye.length().toVar()
+    const view=eye.div(range).toVar()
+    const rise=view.y.negate().max(.004)
+    const toward=view.xz.div(view.xz.length().max(.001))
+    const reach=range.mul(2).div(cameraProjectionMatrix.element(int(1)).y.mul(screenSize.y))
+    // Texel size for the reads that sit behind a branch.
+    const smear=reach.div(rise.sqrt())
+    const coast=coastAt()
+    // The wash of a beach and the lee of a wall flatten the open waves.
+    const calm=mix(smoothstep(-6,34,coast.shore).mul(.88).add(.12),smoothstep(.1,4.2,coast.depth).mul(.9).add(.1),coast.own)
+    const afar=smoothstep(110,480,range)
+    const swell=waves.sample(metres,toward,rise,reach,calm,afar.oneMinus())
+    const maps=layers.map((train,i)=>{
+      const c=Math.cos(train.turn),s=Math.sin(train.turn),p=vec2(positionLocal.x,positionLocal.z.negate())
+      return texture(tile,vec2(p.x.mul(c).sub(p.y.mul(s)),p.x.mul(s).add(p.y.mul(c))).div(train.span).add(offsets[i])).bias(float(-.8))
     })
-    // A local gust roughens the capillaries more than the long waves.
-    // Cross the envelopes at different drifts to leave moving patches of
-    // smooth water between broken highlights. Keep the far sea unchanged.
-    const gust=trainMaps[0].a.mul(.54).add(trainMaps[1].a.mul(.28)).add(trainMaps[2].a.mul(.18))
-      .sub(.5).mul(smoothstep(9,92,range).oneMinus())
-    const slope=trains.map((train,i)=>{
+    // Cat's paws: patches of ruffled and smooth water drifting downwind,
+    // from a boat length up to the streaks seen across the ría.
+    const wide=texture(bubbles(),metres.div(vec2(410,290))).g
+    const gust=maps[0].a.mul(.3).add(maps[2].a.mul(.45)).add(wide.mul(.5)).sub(.62)
+    const ruffle=gust.mul(1.25).add(1).clamp(.35,1.8)
+    let fine:Flow=vec2(0,0),mess:Flow=float(0)
+    layers.forEach((train,i)=>{
       const c=Math.cos(train.turn),s=Math.sin(train.turn)
-      const n=trainMaps[i].xy.mul(2).sub(1)
-      const amplitude=gust.mul(train.span<5?1.62:train.span<20?.93:.29).add(1)
-      const fade=train.span<2?smoothstep(4,34,range).oneMinus().mul(train.weight):float(train.weight)
-      return vec2(n.x.mul(c).add(n.y.mul(s)),n.y.mul(c).sub(n.x.mul(s))).mul(fade).mul(amplitude)
-    }).reduce((a,b)=>vec2(a.add(b)) as typeof a)
-    // Slopes smaller than a pixel become gloss: widen the reflection with
-    // distance instead of letting single ripples sparkle.
-    const far=smoothstep(12,900,range)
-    const tilt=slope.mul(strength).mul(far.mul(.45).oneMinus())
-    mat.normalNode=normalMap(vec3(tilt,1).normalize().mul(.5).add(.5))
-    const metresWorld=positionWorld.xz
-    const cap=attribute('foam','float')
-    const net=texture(bubbles(),metresWorld.div(3.1)),patch=texture(bubbles(),metresWorld.div(17))
-    const cover=cap.mul(patch.g.mul(.5).add(.75))
-    const froth=smoothstep(cover.oneMinus(),cover.oneMinus().add(.42),net.r.add(patch.r.mul(.25))).mul(smoothstep(0,.12,cap))
-    const bay=shallows(attribute('color','vec3') as never,slope.mul(strength) as never,range as never)
-    const base=bay.colour
-    mat.vertexColors=false
-    mat.colorNode=vec4(mix(base,vec3(.83,.88,.88),froth),1)
-    mat.roughnessNode=mix(rough.add(gust.mul(.052)).add(far.mul(.2)),float(.85),froth)
+      const share=train===distant?afar.mul(steep):float(train.weight)
+      // Averaged over a pixel longer than the tile, only its rows aligned
+      // with the view would survive, as lines that run to the horizon.
+      const clear=smoothstep(.6,3.2,reach.div(rise).div(train.span)).oneMinus()
+      const weight=share.mul(clear)
+      const n=maps[i].xy.mul(2*spread).sub(spread).mul(weight)
+      fine=fine.add(vec2(n.x.mul(c).add(n.y.mul(s)),n.x.mul(s).sub(n.y.mul(c))))
+      mess=mess.add(maps[i].z.mul(squares).mul(share).mul(share).sub(n.dot(n)).max(0))
+    })
+    const amplitude=variance.sqrt().mul(ruffle).mul(calm.mul(.45).add(.55))
+    const slope=swell.slope.add(fine.mul(amplitude)).toVar()
+    const lost=swell.lost.add(mess.mul(amplitude).mul(amplitude)).add(ruffle.mul(.0005))
+    // A facet turned away from the eye hides behind its neighbour.
+    const facet=vec3(slope.x.negate(),1,slope.y.negate()).normalize()
+    const facing=facet.dot(view).negate()
+    const normal=facet.sub(view.mul(facing.sub(.03).min(0).negate())).normalize().toVar()
+    mat.normalNode=cameraViewMatrix.transformDirection(normal)
+
+    const colour=seabed(coast,slope,range,float(clock),smear)
+    // Whitecaps: only the sharpest crests, torn by the bubbles, with a
+    // thinner lace left behind on the back of the wave.
+    const patch=texture(bubbles(),metres.div(17)).g
+    const uneven=patch.sub(.5).mul(.34).add(maps[1].a.sub(.5).mul(.2)).sub(.03)
+    const crest=smoothstep(.22,.52,swell.bend.add(uneven)).mul(breaking).mul(.86)
+    const lace=smoothstep(.17,.48,swell.trail.add(uneven)).mul(breaking).mul(.66)
+    // White water against the shore, as wide as the sea that reaches it.
+    const rock=coast.sand.oneMinus()
+    const surge=clock.mul(.83).add(coast.shore.mul(.19)).add(patch.mul(7)).sin().mul(.5).add(.5)
+    const width=swell.open.mul(rock.mul(30).add(11)).add(rock.mul(1.2)).add(breaking.mul(1.2)).add(.6)
+    const wash=smoothstep(0,width,coast.shore.add(patch.sub(.5).mul(width))).oneMinus()
+      .mul(surge.mul(.5).add(.5)).mul(coast.own.oneMinus()).mul(swell.open.mul(1.2).add(coast.sand.mul(.4)).add(.12).min(1))
+    const froth=Fn(()=>{
+      const cap=float(crest).toVar(),web=float(lace).toVar(),shore=float(wash).toVar(),white=float(0).toVar()
+      const at=vec2(metres).toVar(),blur=float(smear).toVar(),haze=smoothstep(30,160,range).toVar()
+      If(cap.max(web).max(shore).greaterThan(.02),()=>{
+        const read=(span:number)=>texture(bubbles(),at.div(span)).level(blur.mul(256/span).max(1).log2()).r
+        const grain=read(3.1).mul(.55).add(read(.93).mul(.45)).mul(haze.mul(-.55).add(1)).add(haze.mul(.24))
+        const over=(edge:Flow,soft:number,more:number)=>smoothstep(edge.oneMinus(),edge.oneMinus().add(soft),grain.add(edge.mul(more)))
+        white.assign(over(cap,.46,0).max(over(web,.5,0).mul(.55)).max(over(shore,.4,.18).mul(smoothstep(.02,.2,shore))))
+      })
+      return white.clamp(0,1)
+    })().toVar()
+
+    const cosine=normal.dot(view).negate().clamp(0,1)
+    const fresnel=cosine.oneMinus().pow(5).mul(.98).add(.02)
+    const dim=attribute('color','vec3').x
+    const water=shade.apply(colour.mul(dim),view.reflect(normal),fresnel,cinematic)
+    mat.colorNode=vec4(mix(water,vec3(.80,.85,.85).mul(dim),froth),1)
+    // GGX width of the slopes below one pixel.
+    mat.roughnessNode=mix(lost.min(.05).mul(1.1).sqrt().sqrt(),float(.9),froth)
     // Low sun through the thin upper part of a wave, seen against it.
-    const view=eye.normalize()
     const against=view.dot(sun).max(0).pow(3).mul(1.55).add(.46)
-    const crest=smoothstep(.02,.75,positionWorld.y.sub(level))
-    const lean=normalWorldGeometry.xz.dot(sun.xz).negate().max(0)
-    const scatter=vec3(.008,.075,.062).mul(crest.mul(.55).add(lean.mul(1.3))).mul(glow).mul(against)
-    const body=vec3(.001,.014,.012).mul(foamLight).mul(normalWorldGeometry.dot(view).abs()).mul(gust.add(1))
-    mat.emissiveNode=scatter.add(body).mul(froth.oneMinus()).mul(smoothstep(60,420,range).oneMinus())
+    const top=smoothstep(.02,.75,positionWorld.y.sub(level))
+    const lean=normal.xz.dot(sun.xz).negate().max(0)
+    const scatter=vec3(.006,.064,.056).mul(top.mul(.5).add(lean.mul(1.1))).mul(glow).mul(against)
+    mat.emissiveNode=scatter.mul(foamLight).mul(dim).mul(froth.oneMinus()).mul(smoothstep(60,620,range).oneMinus())
     return mat
   }
-  function update(cx:number,cz:number,dx:number,dz:number,breeze:number,light:T.Vector3,direct:number,tide:number){
-    trains.forEach((train,i)=>offsets[i].value.set(...rippleOffset(train,cx,cz,dx,dz)))
-    strength.value=.26+.34*breeze
-    rough.value=.055+.03*breeze
+  function update(cx:number,cz:number,dx:number,dz:number,from:number,chop:number,time:number,light:T.Vector3,direct:number,tide:number,foam:number){
+    layers.forEach((train,i)=>offsets[i].value.set(...rippleOffset(train,cx,cz,dx,dz)))
+    waves.update(from,chop,time,cx,cz)
+    // Slope variance grows with the wind as Cox and Munk measured from the
+    // glitter. The longer waves above already carry their part.
+    variance.value=.005+.018*Math.min(1.6,Math.max(0,chop))
+    steep.value=.72+.2*Math.min(1.6,Math.max(0,chop))
+    breaking.value=foam
     sun.value.copy(light)
     level.value=tide
     glow.value=direct
+    clock.value=time%3600
   }
-  return {material,update}
+  return {material,update,shade}
 }

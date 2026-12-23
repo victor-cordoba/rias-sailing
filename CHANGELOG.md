@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## Sin publicar · El mar
+
+- El color, las olas y la espuma del agua se resuelven en cada píxel. La luz sigue la misma ola que mueve el barco, también lejos de él, sin facetas ni cortes entre triángulos.
+- Fondo en toda la ría con la batimetría de EMODnet: arena clara y algas en Cíes, turquesa en las playas, azul mar adentro y agua más verde y turbia hacia San Simón.
+- Rizado nuevo con rachas, destellos del sol más anchos cuando hay viento y reflejo de velas y casco roto por las ondas.
+- Borreguillos rasgados que dejan encaje tras la cresta, estela que se abre en hebras y agua blanca en la costa según el mar que llega.
+
 ## Sin publicar · Playa de San Martiño
 
 - Arena, matorral y fachada de la casa de piedra con texturas sacadas de fotos del lugar.
