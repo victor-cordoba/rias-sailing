@@ -158,29 +158,3 @@ test('El modelo de Gaspar llega íntegro, gesticula y vuelve a su postura exacta
   assert.ok(Array.from(normal.array).every(v=>Math.abs(v)<=1.01))
   assert.equal(rig.shape.drawRange.count+rig.speaker.drawRange.count,header.indices)
 })
-
-test('Las aletas de Gaspar apuntan a su mando por separado, también con la cabeza baja',()=>{
-  const file=readFileSync(new URL('../public/gaspar/gaspar.bin',import.meta.url))
-  const model=parseGaspar(file.buffer.slice(file.byteOffset,file.byteOffset+file.length))
-  const rest=model.geo.getAttribute('position'),trait=model.geo.getAttribute('trait')
-  const tip=[0,0]
-  for(let i=0;i<rest.count;i++){
-    if(trait.getW(i)>.5||trait.getZ(i)||rest.getZ(i)>0||rest.getY(i)>-.2)continue
-    if(rest.getX(i)<rest.getX(tip[0]))tip[0]=i
-    if(rest.getX(i)>rest.getX(tip[1]))tip[1]=i
-  }
-  const rig=gasparRig(model),at=rig.shape.getAttribute('position'),q=new T.Vector3(),r=new T.Vector3()
-  for(const [nod,right] of [[0,{x:.45,y:-.6,z:-.7}],[.6,{x:.2,y:-.7,z:-.4}]]){
-    rig.gesture(nod,.4)
-    rig.fins(undefined,right)
-    const a=.24*nod,y=-.135+.13,z=-.5+.47
-    r.set(.215,-.13+y*Math.cos(a)+z*Math.sin(a),-.47-y*Math.sin(a)+z*Math.cos(a))
-    q.fromBufferAttribute(at,tip[1]).sub(r).normalize()
-    assert.ok(q.dot(new T.Vector3(right.x,right.y,right.z).sub(r).normalize())>.999)
-    assert.equal(at.getX(tip[0]),rest.getX(tip[0]),'la otra aleta no se mueve')
-    assert.ok(at.array.every(Number.isFinite))
-  }
-  rig.fins()
-  rig.gesture(0,1)
-  assert.deepEqual(Array.from(at.array),Array.from(rest.array))
-})

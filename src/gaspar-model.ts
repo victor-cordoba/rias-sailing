@@ -109,27 +109,15 @@ export function gasparRig({header,geo}:GasparModel){
     }
     pos.needsUpdate=normal.needsUpdate=true
   }
-  // Flippers turn about the shoulder. Left is -X and right is +X. The share
-  // grows from the root, so the skin there stretches instead of tearing.
-  const paddles=[-1,1].map(side=>{
-    const list:number[]=[],share:number[]=[],tip=new T.Vector3()
-    for(const i of head){
-      const x=side*rest[3*i],y=rest[3*i+1],z=rest[3*i+2]
-      if(trait[4*i+2]||z<-.76)continue
-      const w=ramp(x,.235,.33)*ramp(-y,.09,.13)
-      if(!w)continue
-      list.push(i)
-      share.push(w)
-      if(x>Math.abs(tip.x))tip.fromArray(rest,3*i)
-    }
-    return {list,share,tip,root:new T.Vector3(side*.215,-.135,-.5),aim:undefined as T.Vector3|undefined}
-  })
   const [hy,hz]=header.hinge
   let bowed=0,open=1
   // The file has the mouth open. Closing turns the jaw back on its hinge.
-  function bend(list:number[]){
-    for(const i of list){
-      const k=3*i,shut=(1-open)*header.gape*trait[4*i+1]/255,turn=bowed*trait[4*i]/255
+  function gesture(nod:number,mouth:number){
+    if(nod===bowed&&mouth===open)return
+    bowed=nod
+    open=mouth
+    for(const i of head){
+      const k=3*i,shut=(1-mouth)*header.gape*trait[4*i+1]/255,bend=nod*trait[4*i]/255
       let y=rest[k+1],z=rest[k+2],v=flat[k+1],w=flat[k+2]
       if(shut){
         const c=Math.cos(shut),s=Math.sin(shut),dy=y-hy,dz=z-hz
@@ -137,61 +125,18 @@ export function gasparRig({header,geo}:GasparModel){
         z=hz+dy*s+dz*c
         ;[v,w]=[v*c-w*s,v*s+w*c]
       }
-      if(turn){
-        const c=Math.cos(turn),s=Math.sin(turn),dy=y-nape.y,dz=z-nape.z
+      if(bend){
+        const c=Math.cos(bend),s=Math.sin(bend),dy=y-nape.y,dz=z-nape.z
         y=nape.y+dy*c+dz*s
         z=nape.z-dy*s+dz*c
         ;[v,w]=[v*c+w*s,w*c-v*s]
       }
-      pos.array[k]=rest[k]
       pos.array[k+1]=y
       pos.array[k+2]=z
-      normal.array[k]=flat[k]
       normal.array[k+1]=v
       normal.array[k+2]=w
     }
-  }
-  const from=new T.Vector3(),to=new T.Vector3(),root=new T.Vector3(),axis=new T.Vector3(),p=new T.Vector3()
-  // Shoulder and tip follow the little that the neck gives the flippers.
-  const carried=(v:T.Vector3)=>{
-    const a=.24*bowed,c=Math.cos(a),s=Math.sin(a),y=v.y-nape.y,z=v.z-nape.z
-    return v.set(v.x,nape.y+y*c+z*s,nape.z-y*s+z*c)
-  }
-  function swing({list,share,tip,root:rooted,aim}:typeof paddles[number]){
-    if(!aim)return
-    carried(root.copy(rooted))
-    carried(from.copy(tip)).sub(root).normalize()
-    if(to.copy(aim).sub(root).lengthSq()<1e-6)return
-    to.normalize()
-    axis.crossVectors(from,to)
-    const angle=Math.atan2(axis.length(),from.dot(to))
-    if(axis.lengthSq()<1e-10)axis.set(0,1,0).addScaledVector(from,-from.y)
-    axis.normalize()
-    for(let j=0;j<list.length;j++){
-      const k=3*list[j],a=angle*share[j]
-      p.fromArray(pos.array,k).sub(root).applyAxisAngle(axis,a).add(root).toArray(pos.array,k)
-      p.fromArray(normal.array,k).applyAxisAngle(axis,a).toArray(normal.array,k)
-    }
-  }
-  function gesture(nod:number,mouth:number){
-    if(nod===bowed&&mouth===open)return
-    bowed=nod
-    open=mouth
-    bend(head)
-    for(const paddle of paddles)swing(paddle)
     pos.needsUpdate=normal.needsUpdate=true
   }
-  // Point each flipper at a place in the dolphin's own frame. Without one
-  // it goes back to rest. Only the direction counts: the length is fixed.
-  function fins(left?:T.Vector3Like,right?:T.Vector3Like){
-    for(const [i,aim] of [left,right].entries()){
-      const paddle=paddles[i],old=paddle.aim
-      if(!aim&&!old||aim&&old&&aim.x===old.x&&aim.y===old.y&&aim.z===old.z)continue
-      paddle.aim=aim&&new T.Vector3(aim.x,aim.y,aim.z)
-      bend(paddle.list)
-      swing(paddle)
-      pos.needsUpdate=normal.needsUpdate=true
-    }
-  }
-  return {shape,speaker,flex,gesture,fins}
+  return {shape,speaker,flex,gesture}
 }
