@@ -110,7 +110,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const rest=inChest(g('ua1'))
       const axis=unit(shafts[i]??own.x),limit=q.upper+q.fore
       // A hand close to the shoulder lets the elbow hang down and outwards.
-      const tuck=1-smooth(.34,.82,length(minus(grip,rest))/limit)
+      const tuck=.45*(1-smooth(.34,.82,length(minus(grip,rest))/limit))
       const hang=plus(plus(scale(chest[1],-1),chest[0],.42*k),chest[2],.2)
       const aim=(from:V,to:V)=>mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
       // Orientation of the fist: around the shaft, knuckles away from the
