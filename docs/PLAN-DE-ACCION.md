@@ -6,7 +6,7 @@ El hito principal es ir del interior de San Simón hasta Cíes sin interrupcione
 
 [0.13.0 en producción](https://sailing.victorcordoba.com/) · [capturas](revisiones/0.13.0/) · [cómo jugar](JUGAR.md). Incluye el [Cat 16](revisiones/cat16/), Coruxo, [As Avenidas y Cangas](revisiones/fachadas/), las maniobras y el ejercicio de vuelco de la 0.12.0. Desde el capitán se entra en Regata o Fariña Express. Se conserva la combinación como atajo. El historial de vistas temporales se consulta en [progreso](../PROGRESS.md).
 
-En la rama se preparan las [gamelas](revisiones/gamelas/) y el transporte de las teselas JPEG sin recompresión.
+Después se publicaron la [0.14.0](revisiones/0.14.0/), con las gamelas y las teselas `.bin`, y la 0.15.0, con el [fotorrealismo](revisiones/fotorrealismo/) y la nueva Fariña Express. El estado comprobado de cada entrega está en [progreso](../PROGRESS.md).
 
 ## Orden de trabajo inmediato
 
