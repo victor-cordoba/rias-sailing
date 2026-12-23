@@ -9,8 +9,9 @@ hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2];sh=p.h('upperarm01.L');el=p.h('
 q=r*[1,1,1];q=np.stack([abs(r[:,0]),r[:,1],r[:,2]],1)
 L=np.linalg.norm(el-sh);t1=((q-sh)@((el-sh)/L));t2=((q-el)@((wr-el)/np.linalg.norm(wr-el)))
 along=np.where(t2>0,L+t2,t1)
-def go(ob,cut,**k):
+def go(ob,cut,free=None,**k):
     R=attr(ob,'rest');bd=boundary(ob);pin=np.where(bd,1.,0)
+    if free is not None:pin[R[:,2]<free]=0 # an open hem
     if cut is not None:pin=np.maximum(pin,smooth01(cut-.01,cut+.02,R[:,2]-.55*np.minimum(0,R[:,1]+.02)*0)*(abs(R[:,0])<.1))
     t=time.time();simulate(ob,b,pin,frames=N,**k);print(id,ob.name,len(R),round(time.time()-t,1),flush=True)
 # trousers
@@ -20,8 +21,10 @@ an=p.h('foot.L')
 sel=(r[:,2]<hip+.14)&(r[:,2]>an[2]-.03)&(hand<.1)&(arm<.1)
 hippie=p.P.get('prenda')=='hippie';bare=id=='patoso';hem=p.h('lowerleg01.L')[2]+.045 if bare else an[2]+(.055 if hippie else .012)
 if bare:sel&=r[:,2]>hem-.05
-tr=shell(p,sel,'trousers',lambda R:.013+(.016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2]),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
-go(tr,None,grow=-.11,bend=1.2,gravity=.8)
+loose=id in('infiesta','gabi','patoso','nemo','capitan');leg=straight(p,*((.092,.092) if bare else ())) if loose else lambda R:0
+tr=shell(p,sel,'trousers',lambda R:.013+(.016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
+if loose:go(tr,None,free=hip,grow=-.06,bend=2.5,gravity=1,stiff=24);even_edge(tr,3);bare or cuff(tr,p,True) # denim, open at the hem
+else:go(tr,None,grow=-.11,bend=1.2,gravity=.8)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
 open_=hippie or id=='sito';tee=hippie or id=='patoso';top=neck+{'infiesta':.022 if hippie else .058,'sito':.026,'patoso':.008,'gabi':.066}.get(id,.058)
 neckcut=((0,-.02,top),U(np.array([0,-.55 if not tee else -.75,1])))
@@ -36,12 +39,19 @@ if tee:
     go(jk,None,grow=-.13 if shirt else -.10,bend=.5,gravity=1,mass=.15)
     if not shirt:even_edge(jk,10) # sleeves and hem come out of the simulation ruffled
 else:
-    fleece=id=='infiesta';linen=id in('pirata','gabi','sito');c=wr-(wr-el)*.03
+    fleece=id in HANG;linen=id in('pirata','gabi','sito');c=wr-(wr-el)*.03
+    if fleece:torso=(abs(r[:,0])<.27)&(r[:,2]>hip-.14);ease=fall(p)
     sel=(torso|(arm>.3))&(r[:,2]<top+.08)
     sel&=(hand<.9)
     if open_:sel&=~((r[:,1]<0)&(abs(r[:,0])<.012+.052*np.clip((r[:,2]-(neck-.165))/.16,0,1.2))&(r[:,2]>neck-.165))
-    jk=shell(p,sel,'jacket',(lambda R:(.012 if id=='sito' else .021)+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .015)),(0,0,-1)),neckcut,*mir(c,wr-el)])
+    jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*HANG[id]*ease(R)) if fleece else (lambda R:(.012 if id=='sito' else .021)+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
     if open_:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.23))
     if id=='gabi':even_edge(jk,20,lambda R:R[:,2]>neck+.02)
-    go(jk,neck+.01,grow=-.12 if not fleece else -.10,bend=1.6 if linen else 7 if not fleece else 6,gravity=.7,stiff=22,mass=.3)
+    go(jk,neck+.01,free=hip+.02 if fleece else None,grow=-.12 if not fleece else -.03,bend=1.6 if linen else 7 if not fleece else 9,gravity=.7,stiff=22,mass=.3)
+    if fleece: # thick cloth bunches in soft rolls, not in creases
+        q=co(jk);k=smooth01(hip+.16,hip+.06,attr(jk,'rest')[:,2])[:,None];setco(jk,q+(relax(jk,q,10,boundary(jk))-q)*k)
+if id in('nemo','capitan'):
+    # stiff cloth does not crumple under the arm nor at the elbow, and its cuffs are sewn
+    R=attr(jk,'rest').astype(float);q=co(jk);X=np.stack([abs(R[:,0]),R[:,1],R[:,2]],1);k=np.exp(-(((X-(sh+np.array([-.015,0,-.085])))/.075)**2).sum(1))[:,None];k=np.clip(1.5*k+1.3*np.exp(-(((X-el)/.065)**2).sum(1))[:,None],0,1);q=q+(relax(jk,q,24,boundary(jk))-q)*k;setco(jk,q)
+    even_edge(jk,14)
 bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/{id}.blend')

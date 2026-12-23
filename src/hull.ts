@@ -50,7 +50,7 @@ export function hullGeometry(steps=64){
   }
   // Preserve the gunwale stations, with two extra cuts for the cockpit.
   // Only the central bays are open. The continuous shell stays underneath.
-  const start=pos.length/3,nonSlip:number[]=[]
+  const start=pos.length/3,nonSlip:number[]=[],halves:number[]=[]
   const stations=[...new Set([...Array.from({length:steps+1},(_,i)=>-4+8*i/steps),cockpit.front,cockpit.aft])].sort((a,b)=>a-b)
   for(const [i,z] of stations.entries()){
     const {beam,sheer}=station(z),edge=beam*.985
@@ -59,7 +59,8 @@ export function hullGeometry(steps=64){
       const q=Math.abs(f)
       const pad=q===.93||q===.83
       if(pad)nonSlip.push(pos.length/3)
-      point(f*edge,sheer,z,pad?0xdcdeda:ivory,q<.82&&z> -1.65&&z<2.85?.82:1)
+      halves.push(edge)
+      point(f*edge,sheer,z,ivory,q<.82&&z> -1.65&&z<2.85?.82:1)
     }
     if(!i)continue
     const left=start+(i-1)*13
@@ -89,6 +90,11 @@ export function hullGeometry(steps=64){
   const grip=new Float32Array(pos.length/3)
   for(const i of nonSlip)grip[i]=1
   geo.setAttribute('deckGrip',new T.BufferAttribute(grip,1))
+  // Half-width of the deck at each station, so the shader can lay out the
+  // nonslip panels at a constant distance from the gunwale.
+  const half=new Float32Array(pos.length/3)
+  half.set(halves,start)
+  geo.setAttribute('deckHalf',new T.BufferAttribute(half,1))
   geo.setIndex(idx)
   geo.computeVertexNormals()
   return geo

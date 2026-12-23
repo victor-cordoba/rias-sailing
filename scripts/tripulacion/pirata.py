@@ -135,11 +135,11 @@ def skirts(p,tr,z1):
         for i in range(m):
             t=i/(m-1);z=lerp(z1,hip-.285,t)
             for j in range(n):
-                a=lerp(.72+.30*t,math.pi-.012-.05*t*t,j/(n-1))*s;d=np.array([math.sin(a),-math.cos(a),0])
+                a=lerp(.60+.34*t,math.pi-.012-.05*t*t,j/(n-1))*s;d=np.array([math.sin(a),-math.cos(a),0])
                 zz=max(z,hip-.05);h=b.ray_cast(Vector(c0+d*.5+np.array([0,0,zz])),Vector(-d),.5);R=np.linalg.norm(np.array(h[0])-c0-np.array([0,0,zz])) if h[0] else .16
-                P[i,j]=c0+d*(R+.024+.040*t+.007*t*math.sin(j*.9+s))+np.array([0,0,z])
+                P[i,j]=c0+d*(R+.022+.030*t+.007*t*math.sin(j*.9+s))+np.array([0,0,z])
         for _ in range(3):P[1:-1]=.5*P[1:-1]+.25*(P[2:]+P[:-2]);P[:,1:-1]=.5*P[:,1:-1]+.25*(P[:,2:]+P[:,:-2])
-        o=grid('skirt',P if s<0 else P[:,::-1],closed=False);q=co(o);dd,ii=tree.query(q,24);w=1/(dd+.02)**2;w/=w.sum(1,keepdims=True)
+        o=grid('skirt',P if s<0 else P[:,::-1],closed=False);q=co(o);o.data.attributes.new('rest','FLOAT_VECTOR','POINT').data.foreach_set('vector',q.astype('f').ravel());dd,ii=tree.query(q,24);w=1/(dd+.02)**2;w/=w.sum(1,keepdims=True)
         RB=(p.RB[ii]*w[...,None,None]).sum(1);TB=(p.TB[ii]*w[...,None]).sum(1);q=p.apply(q,RB,TB);T=bvh(tr)
         for _ in range(6):
             q=relax(o,q,2,None,.4)
@@ -167,12 +167,20 @@ def wardrobe(p,H,parts):
     vee=lambda z:.010+.075*float(smooth01(neck-.23,neck-.03,z))
     O['waistcoat']=panel(jk,'waistcoat',lambda v:hip+.075<v[2]<neck-.015 and v[1]<.035 and abs(v[0])<.150 and abs(v[0])>vee(v[2])*(v[1]<0),.0055,hem=.003)
     O['sash']=panel(jk,'sash',lambda v:hip+.050<v[2]<hip+.150 and not(arm(v) and al(v)>.05),.0095,hem=.004)
-    O['coat']=panel(jk,'coat',lambda v:v[2]>hip+.045 and v[2]<neck+.040 and not(v[1]<0 and abs(v[0])<wide(v[2])) and not(arm(v) and al(v)>Lu+.120),lambda v:.0125+.006*float(smooth01(hip+.22,hip+.06,v[2])),hem=.009)
+    O['coat']=panel(jk,'coat',lambda v:v[2]>hip+.045 and v[2]<neck+.040 and not(v[1]<0 and abs(v[0])<wide(v[2])) and not(arm(v) and al(v)>Lu+.120),lambda v:.0125+.003*float(smooth01(hip+.22,hip+.06,v[2])),hem=.009)
     c=O['coat']
     O['lapel']=panel(c,'lapel',lambda v:v[2]>hip+.215 and v[1]<.03 and abs(v[0])<wide(v[2])+.050+.03*float(smooth01(neck-.10,neck-.02,v[2])) and not arm(v),.0045,rim=.006,hem=.003,smooth=14)
     O['cuff']=panel(c,'cuff',lambda v:arm(v) and Lu+.018<al(v),lambda v:.007+.009*float(smooth01(Lu+.11,Lu+.03,al(v))),rim=.006,hem=.005)
-    O['skirt']=skirts(p,tr,hip+.085)
-    O['boots']=panel(tr,'boots',lambda v:v[2]<knee-.030,lambda v:.007+.010*float(smooth01(knee-.10,knee-.04,v[2])),rim=.006,hem=.005)
+    O['skirt']=skirts(p,tr,hip+.115)
+    O['boots']=panel(tr,'boots',lambda v:v[2]<knee-.030,lambda v:.008+.010*float(smooth01(knee-.10,knee-.04,v[2])),rim=.006,hem=.005)
+    # what another layer hides goes: it would only eat texture and poke through
+    def drop(o,gone):
+        b=bmesh.new();b.from_mesh(o.data);L=b.verts.layers.float_vector['rest']
+        bmesh.ops.delete(b,geom=[f for f in b.faces if all(gone(v[L]) for v in f.verts)],context='FACES');bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context='VERTS');b.to_mesh(o.data);b.free()
+    sleeve=lambda v:arm(v) and al(v)>.05
+    drop(jk,lambda v:(al(v)<Lu+.075) if sleeve(v) else (v[2]<hip+.080 or (v[2]<neck-.01 and (v[1]>0 or abs(v[0])>wide(v[2])+.030))))
+    drop(O['waistcoat'],lambda v:v[1]>0 or abs(v[0])>wide(v[2])+.030)
+    drop(tr,lambda v:v[2]<knee-.075)
     b=bvh(c);G=[];n=0
     for s in(1,-1):
         for z in np.linspace(hip+.085,hip+.205,4):

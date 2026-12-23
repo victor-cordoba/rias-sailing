@@ -206,7 +206,7 @@ Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar co
 <details>
 <summary>Fariña Express · Planeadora o moto de agua</summary>
 
-Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con las flechas o con su icono, arrastra para girarla, elige patrón entre **Sito Miñanco**, **Nemo**, **O Capitán do Carallo** y **Gaspar**, activa el sonido si quieres (Gaspar trae su canción) y pulsa **Arrancar**. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
+Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con su icono o con las flechas del teclado, arrastra para girarla, elige patrón entre **Sito Miñanco**, **Nemo**, **O Capitán do Carallo** y **Gaspar**, activa el sonido si quieres (Gaspar trae su canción) y pulsa **Arrancar**. Durante la historia, un toque completa la frase o pasa a la siguiente. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
 
 El atajo sigue disponible. En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
 

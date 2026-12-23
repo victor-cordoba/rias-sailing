@@ -118,7 +118,7 @@ export function spray(scene:T.Scene){
       const previous=jumpHeight(Math.max(0,-pz),s.speed)
       const contact=1-T.MathUtils.smoothstep(previous,.12,s.jet?.52:1.03)
       const size=(.37+.96*random[912+i])*scale*contact*start*(1-q*q)
-      pose.position.set(px,nightWater(px,pz,t+s.loadTime+s.finish)+.063+high,pz)
+      pose.position.set(px,nightWater(px,pz,t+s.loadTime+s.wait+s.finish)+.063+high,pz)
       if(flying){
         pose.scale.set(mist?.49:.081,(mist?1.02:.39)*(1+.53*boost),1).multiplyScalar(size)
         pose.rotation.set(-.45,k*.18-drift,-k*Math.atan2(1.37+fan*2.52,arc*(1-2*q)+1.3),'YXZ')

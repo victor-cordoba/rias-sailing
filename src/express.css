@@ -32,11 +32,14 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
   #express #express-score{left:8px;transform:none;max-width:calc(100% - 145px);font-size:12px}
 }
 
-#express #briefing{
-  background:#08191ced;bottom:var(--low);border-top:2px solid var(--hot);
-  padding:12px 18px;box-shadow:0 8px 18px #030f1b45
-}
-#briefing b{color:#ffce8a;font:800 18px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+/* The story: a tap anywhere moves on, and the talk is over each head. */
+#express #briefing{inset:0;transform:none;width:auto;max-width:none;padding:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#express #story-next{position:absolute;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;inset:0;width:100%;height:100%;background:none;box-shadow:none;border-radius:0}
+#express #story-next:is(:active,:focus-visible){background:none;outline:none}
+#express>:is(#return-sail,#express-sound){z-index:1}
+#express.telling #express-sound{top:var(--in);right:calc(max(12px,env(safe-area-inset-right)) + 134px)}
+@media(max-width:650px){#express.telling #express-sound{right:calc(max(12px,env(safe-area-inset-right)) + 98px)}}
+#express #skip-scene{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:var(--low);min-height:44px;padding:0 18px;border-radius:22px;font-size:15px}
 #express #express-nav{left:max(10px,env(safe-area-inset-left));top:calc(var(--in) + 60px);transform:none;
   width:119px;background:#05161cd9;border-radius:15px;padding:8px;font-size:12px}
 #express-nav canvas{display:block;width:92px;height:124px;position:static;margin:auto}
@@ -52,15 +55,13 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 @media(max-height:540px){
   #express #express-nav{width:88px;font-size:10px;top:calc(var(--in) + 45px)}
   #express-nav canvas{width:47px;height:63px}
-  #express #briefing{padding:5px 10px}
-  #express #briefing p{margin-bottom:3px}
   #express #express-direction{max-width:55%;font-size:16px}
 }
 #express{--gold:var(--amber,#ffb139);--night:#0a1d30ed;--ring:inset 0 0 0 1px #b2dcf438;--hot:var(--sunset,#d74b26);
   --cream:var(--paper,#fff6e8);--pale:var(--sand,#fbe7c6);--wash:var(--spray,#bfe0e2);--ink:var(--navy,#0d263e);
   padding:0;font-variant-numeric:tabular-nums}
-#express-title strong{letter-spacing:-.018em;text-shadow:0 .045em var(--hot),0 6px 24px #031927}
-#express-title i{color:var(--gold)}
+#express-title strong{font-family:var(--display);font-weight:400;font-synthesis:none;text-transform:none;letter-spacing:0;rotate:-3deg;text-shadow:0 .045em var(--hot),0 6px 24px #031927}
+#express-title i{font-style:normal;color:var(--gold)}
 #express-title div{margin-top:.65em;font-size:12px;letter-spacing:.15em;text-transform:uppercase}
 #express button{background:var(--night);box-shadow:var(--ring);color:#f6f1df;white-space:nowrap}
 #express button:is(:active,[aria-pressed=true]),#express #express-start,#express #again,#express #turbo{
@@ -68,7 +69,7 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 }
 #express #turbo{padding:0 26px;text-transform:uppercase;font-family:Barlow,sans-serif;letter-spacing:.065em}
 #express #turbo:active{background:var(--hot);color:#fff}
-#express #express-result,#express #briefing{
+#express #express-result{
   color:#f2f1e2;background:var(--night);box-shadow:var(--ring),0 8px 22px #02091248;border-radius:18px
 }
 #express #express-sound{padding:0;width:48px;min-width:48px;vertical-align:middle;font-size:0}
@@ -131,69 +132,100 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
   #express #express-controls #turbo{padding:0 17px}
 }
 
-/* Selector: the craft turns on the water, the panel stays below it. */
-#express #express-pick{bottom:var(--low);left:0;right:0;transform:none;width:auto;max-width:none;
-  padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));
-  display:grid;grid-template-columns:auto minmax(0,430px) auto;justify-content:center;align-items:center;gap:10px 14px}
-#express .step{width:52px;height:64px;padding:0 0 5px;font:800 40px/1 Barlow,sans-serif;border-radius:16px}
-#garage h2{margin:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:10px;
-  font:800 italic clamp(27px,6vw,44px)/1 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;
-  color:var(--cream);text-shadow:0 2px 14px #020a14}
-#garage em{font:800 13px/1 Barlow,sans-serif;letter-spacing:.05em;padding:5px 8px;border-radius:6px;
-  background:var(--hot);color:#fff;text-shadow:none}
-#express #garage p{margin:5px 0 9px;max-width:none;font-size:14px;color:var(--wash);text-shadow:0 1px 8px #020a14}
-#garage-stats{list-style:none;margin:0 0 10px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;
-  background:var(--night);box-shadow:var(--ring);border-radius:14px;font-size:12px;text-align:left}
-#garage-stats li{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;color:var(--pale)}
-#garage-stats i{height:8px;border-radius:2px;
-  background:linear-gradient(90deg,var(--gold),var(--hot)) 0 0/calc(var(--v)*100%) 100% no-repeat,#ffffff1c;
-  -webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,#0000 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,#0000 7px 9px);
-  transition:background-size .45s cubic-bezier(.2,.9,.3,1.2)}
-#garage-crew{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
-#express #garage-crew button{display:flex;flex-direction:column;align-items:center;gap:3px;height:auto;min-height:0;padding:5px 2px 6px;
-  border-radius:13px;color:var(--pale);font:800 12px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em}
-#garage-crew img{width:44px;height:44px;border-radius:50%;background:linear-gradient(#4b7690,#17344a);object-fit:cover}
-#express #garage-crew button[aria-pressed=true]{background:linear-gradient(#1c4460f5,#0c2438f5);color:var(--gold);box-shadow:inset 0 0 0 2.5px var(--gold)}
-#garage-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#express #garage-cards button{height:auto;padding:9px 10px 8px;border-radius:14px;color:var(--pale);
-  font:800 14px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;transition:transform .18s,box-shadow .18s}
-#express #garage-cards button[aria-pressed=true]{background:linear-gradient(#1c4460f5,#0c2438f5);color:var(--gold);
-  box-shadow:inset 0 0 0 2.5px var(--gold),0 6px 24px #0009;transform:translateY(-3px)}
-#express #garage-cards button:not([aria-pressed=true]) svg{opacity:.62}
-#garage-cards svg{display:block;width:100%;max-height:66px;margin:0 auto 6px}
+/* Selector: sisters with the crew selector. The craft turns on the water and
+   its pilots stand in round badges along the line where the panel begins. */
+#return-sail svg{display:none;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#express.choosing{--face:min(52px,13vw);--big:min(80px,20vw);--port:max(16px,env(safe-area-inset-left));--star:max(16px,env(safe-area-inset-right))}
+#express.choosing :is(#return-sail,#express-sound){position:absolute;top:var(--in);width:48px;min-width:48px;height:48px;padding:0;
+  display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--cream);box-shadow:0 0 0 1px #ffffff2e}
+#express.choosing #return-sail{left:var(--port);right:auto}
+#express.choosing #express-sound{right:var(--star)}
+#express.choosing #return-sail svg{display:block}
+#express.choosing #return-sail span{display:none}
+#express.choosing #sound-error{top:calc(var(--in) + 56px)}
+#express.choosing #express-title{top:calc(var(--in) + 4px);max-width:calc(100% - 144px)}
+#express.choosing #express-title strong{font-size:clamp(18px,(100vw - 144px)*.114,54px);white-space:nowrap}
+#express.choosing #express-title div{font-size:10.5px;letter-spacing:.06em}
+#express.choosing button{border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+#express button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+
+#express #express-pick{left:0;right:0;bottom:0;transform:none;width:auto;max-width:none;border-top:2px solid var(--cream);
+  background:linear-gradient(var(--ocean),var(--ink) 85%);padding:0 var(--star) var(--low) var(--port);
+  display:grid;grid-template-columns:minmax(0,440px);justify-content:center}
+#garage-crew{display:flex;justify-content:center;margin-top:calc(var(--big)/-2 - 1px)}
+#express #garage-crew button{flex:1 1 0;min-width:0;min-height:0;padding:0;display:grid;justify-items:center;align-content:start;
+  font-size:12px;line-height:1.2;color:var(--wash);background:none;box-shadow:none;border-radius:14px;transition:flex-grow .28s cubic-bezier(.2,.8,.2,1)}
+#garage-crew i{height:var(--big);display:grid;place-items:center}
+#garage-crew img{display:block;width:var(--face);height:var(--face);border-radius:50%;object-fit:cover;background:var(--ocean);
+  box-shadow:0 0 0 2px var(--cream);transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1)}
+#garage-crew span{margin-top:calc((var(--face) - var(--big))/2 + 7px);transition:margin-top .28s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#express #garage-crew button[aria-pressed=true]{flex-grow:1.4}
+#garage-crew button[aria-pressed=true] img{width:var(--big);height:var(--big);box-shadow:0 0 0 4px var(--gold)}
+#garage-crew button[aria-pressed=true] span{margin-top:7px;opacity:0}
+
+#garage-pilot{text-align:left}
+#garage-pilot h2{margin:8px 0 0;font:400 clamp(22px,7.7vw,38px)/1.2 var(--display);rotate:-3deg;transform-origin:0 100%;color:var(--cream)}
+#express #garage-pilot p{margin:7px 0 0;max-width:42ch;font-weight:500;color:var(--cream)}
+#garage-pilot.new{animation:garage-name .26s ease-out}
+@keyframes garage-name{from{opacity:0;transform:translateY(8px)}}
+
+/* One switch with two ends: the powerboat and the jet ski. */
+#garage-cards{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding:4px;border-radius:22px;background:#0003}
+#express #garage-cards button{height:auto;padding:7px 10px 8px;border-radius:18px;font-size:14px;line-height:1.2;color:var(--wash);background:none;
+  box-shadow:none;transition:background .2s,color .2s}
+#express #garage-cards button[aria-pressed=true]{color:var(--ink);background:var(--cream)}
+#garage-cards svg{display:block;width:100%;height:42px;margin:0 auto 3px}
+#garage-cards button:not([aria-pressed=true]) svg{opacity:.7}
 #garage-cards :is(path,circle,g){stroke:none}
-#garage-cards .hull{fill:#5c7185}#garage-cards .tube{fill:#a5b6c2}#garage-cards .dark{fill:#101b27}
+#garage-cards .hull{fill:#5c7185}#garage-cards .tube{fill:#8498a6}#garage-cards .dark{fill:#101b27}
 #garage-cards .hot{fill:var(--hot)}#garage-cards .mint{fill:#25d3bb}#garage-cards .load{fill:#d2a267}
 #garage-cards .glass{fill:#8fd0ea}#garage-cards .man{fill:#d79a78}
 #garage-cards #jet .hull{fill:#1f5a74}#garage-cards #jet .tube{fill:#3b7f98}
-#garage-go{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
-#garage-go small{flex-basis:100%;font-size:12.5px;color:var(--pale);text-shadow:0 1px 8px #020a14}
-#express #express-start{min-width:min(280px,62vw);height:56px;font:800 italic 24px/1 Barlow,sans-serif;text-transform:uppercase;
-  letter-spacing:.03em;border-radius:14px;box-shadow:0 5px 0 #a8641a,0 12px 26px #0008}
-#express #express-start:active{transform:translateY(4px);box-shadow:0 1px 0 #a8641a}
+#garage-stats{list-style:none;margin:12px 4px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;font-size:13px;font-weight:500;text-align:left}
+#garage-stats li{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;color:var(--wash)}
+#garage-stats i{height:5px;border-radius:3px;background:linear-gradient(var(--gold),var(--gold)) 0 0/calc(var(--v)*100%) 100% no-repeat,#ffffff24;
+  transition:background-size .45s cubic-bezier(.2,.9,.3,1)}
+#garage-go small{display:block;margin-top:8px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--wash)}
+#express #express-start{width:100%;min-height:54px;margin-top:14px;border-radius:27px;font-size:18px;font-weight:650;box-shadow:none}
+#express #express-start:active{filter:brightness(.93)}
+@media(min-width:700px) and (min-height:541px){
+  #express.choosing{--face:72px;--big:112px;--in:max(24px,env(safe-area-inset-top));--low:max(26px,env(safe-area-inset-bottom));
+    --port:max(28px,env(safe-area-inset-left));--star:max(28px,env(safe-area-inset-right))}
+  #express #express-pick{grid-template-columns:minmax(0,520px)}
+  #express #garage-crew button{font-size:15px}
+  #garage-pilot h2{font-size:46px}
+  #express #garage-pilot p{font-size:18px}
+}
+/* A wide tablet: who at port, what and go at starboard. */
+@media(min-width:1000px) and (min-height:541px){
+  #express #express-pick{grid-template-columns:minmax(0,400px) minmax(0,440px);column-gap:56px;align-items:center}
+  #garage-crew{grid-column:1/-1;justify-self:center;width:620px}
+  #garage-craft{grid-column:2;grid-row:2/4}
+  #garage-go{grid-column:1;text-align:left}
+}
+/* A phone on its side: the panel stands at starboard, the boat at port. */
 @media(max-height:540px){
-  #express #express-pick{grid-template-columns:auto minmax(0,300px) auto minmax(150px,1fr);gap:8px 10px;justify-content:stretch}
-  #garage{display:contents}
-  #garage h2{position:fixed;left:max(15px,env(safe-area-inset-left));top:calc(var(--in) + 48px);font-size:30px}
-  #garage h2 em{font-size:11px}
-  #express #garage p{position:fixed;left:max(15px,env(safe-area-inset-left));top:calc(var(--in) + 82px);margin:0;font-size:12.5px}
-  #garage-stats{position:fixed;left:max(15px,env(safe-area-inset-left));top:calc(var(--in) + 106px);width:178px;
-    grid-template-columns:1fr;padding:8px 10px;gap:5px;font-size:11px;margin:0}
-  #garage-crew{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(var(--in) + 56px);grid-template-columns:repeat(2,64px);gap:6px;margin:0}
-  #garage-crew img{width:34px;height:34px}
-  #express #garage-crew button{font-size:11px;padding:4px 2px 5px}
-  #express #garage-prev{order:0}#garage-cards{order:1}#express #garage-next{order:2}#garage-go{order:3;grid-column:auto;justify-content:flex-end}
-  #garage-cards svg{max-height:40px;margin-bottom:4px}
-  #express #garage-cards button{padding:6px 8px;font-size:12px}
-  #express .step{width:44px;height:56px}
-  #express #express-start{min-width:130px;height:52px;font-size:21px}
-  #garage-go small{text-align:right;font-size:11.5px}
+  #express.choosing{--face:min(42px,5.4vw);--big:min(62px,8vw)}
+  #express #express-pick{left:auto;top:0;width:46vw;border:0;padding-left:20px;align-content:center}
+  #garage-crew{margin:0;position:relative}
+  #garage-crew::before{content:'';position:absolute;left:-20px;right:calc(-1*var(--star));top:calc(var(--big)/2 - 1px);height:2px;background:var(--cream)}
+  #garage-crew button{position:relative}
+  #garage-pilot h2{font-size:26px}
+  #express #garage-pilot p{font-size:14px;margin-top:2px}
+  #garage-cards{margin-top:8px}
+  #garage-cards svg{height:30px;margin-bottom:0}
+  #express #garage-cards button{min-height:0;padding:4px 8px 5px;font-size:13px}
+  #garage-stats{margin-top:8px;gap:4px 18px;font-size:12px}
+  #express #express-start{min-height:46px;margin-top:9px}
+  #garage-go small{display:none}
+  #express.choosing #express-sound{right:calc(46vw + 14px)}
+  #express.choosing #sound-error{right:calc(46vw + 14px)}
+  #express.choosing #express-title{left:calc(var(--port) + 60px)}
+  #express.choosing #express-title strong{font-size:min(28px,3.3vw)}
 }
-@media(max-width:650px) and (min-height:541px){
-  #express #express-pick{grid-template-columns:minmax(0,440px)}
-  #express .step{position:absolute;bottom:calc(100% + 13vh);left:10px;width:46px}
-  #express #garage-next{left:auto;right:10px}
-}
+@media(max-height:640px){#garage-go small{display:none}}
+@media(max-height:360px){#garage-crew span,#garage-stats{display:none}#garage-pilot{margin-top:6px}}
+@media(prefers-reduced-motion:reduce){#express-pick *{transition:none!important;animation:none!important}}
 
 /* Starting lights, one number for each and a flash on the way out. */
 #express #express-count{inset:0;left:0;transform:none;width:auto;max-width:none;pointer-events:none;

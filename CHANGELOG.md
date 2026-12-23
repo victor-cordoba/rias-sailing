@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## En desarrollo
+
+- **Selector de Fariña Express, a juego con el de tripulantes**. Los cuatro patrones y los dos barcos están a la vista, con un solo botón para arrancar. La cámara centra el barco en el hueco libre, también en horizontal y en tableta.
+- **La historia de Fariña Express, con bocadillos**. Cada uno habla desde su sitio y la cámara va con él. Nico y Wílmer reciben desde la cubierta y cada patrón les contesta a su manera. Un toque completa la frase o pasa a la siguiente. Los peones de cubierta y de la playa ya miran al barco.
+- **Mástiles y botavaras del Oceanis y del Cat 16** con el mismo perfil ovalado y ranura que el J/80. El ILCA conserva sus tubos redondos, como el real.
+- **Nemo y O Capitán do Carallo mejor vestidos**. Chubasquero y chaquetón cuelgan sueltos y los pantalones caen rectos, de pie y sentados.
+- **J/80 más fiel**. El mástil y la botavara son perfiles de aluminio con la ranura de la vela y su pinzote, y la cubierta tiene paneles antideslizantes grises separados por gelcoat liso.
+- **Infiesta se une a la tripulación**, con saludo propio en el pantalán. Va después de Gabi en el selector y en **Ajustes → Salida**. Su polar cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
+
 ## 0.18.0 · El mar
 
 - El color, las olas y la espuma del agua se resuelven en cada píxel. La luz sigue la misma ola que mueve el barco, también lejos de él, sin facetas ni cortes entre triángulos.
@@ -7,9 +16,6 @@
 - Rizado nuevo con rachas, destellos del sol más anchos cuando hay viento y reflejo de velas y casco roto por las ondas.
 - Borreguillos rasgados que dejan encaje tras la cresta, estela que se abre en hebras y agua blanca en la costa según el mar que llega.
 - Ahorro tiene su propio mar, con las mismas olas y colores y menos cálculo, para los móviles más justos. El fondo solo se calcula donde se ve.
-- **Infiesta se une a la tripulación**. Polar suelto que cae recto y se abre sobre la cadera, pantalón de pernera recta y saludo propio en el pantalán. Va después de Gabi en el selector y en **Ajustes → Salida**.
-- **Nemo y O Capitán do Carallo mejor vestidos**. Chubasquero y chaquetón cuelgan sueltos y los pantalones caen rectos, de pie y sentados.
-- Gabi lleva los pantalones con la pernera recta y Grumete Patoso, las bermudas más sueltas.
 
 ## 0.17.0 · Portada, tripulantes, Sito y las Cíes
 
