@@ -26,6 +26,7 @@ import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
 import alcabre from './alcabre.b64?raw'
 import monterreal from './baiona.b64?raw'
+import headlands from './cabos.b64?raw'
 import harbours from './harbours.b64?raw'
 import {coastField,type Grid} from './height-field'
 
@@ -82,7 +83,7 @@ function islandCover(wall:ReturnType<typeof float>){
 
 // Weight of the exposed capes, fading towards towns and farmland.
 // Flat pale ground near the water is a beach and stays as photographed.
-function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>){
+function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>,cliffs=false){
   const q=positionLocal
   let inside:ReturnType<typeof float>=float(0)
   for(const [west,north,east,south,fade] of capes){
@@ -96,6 +97,9 @@ function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType
   const foot=smoothstep(3,8,q.y.add(ragged)).oneMinus()
   const tide=smoothstep(.5,2.1,q.y.sub(datum).add(ragged.mul(.12))).oneMinus()
   const cover=islandCover(foot.mul(3.3)).mul(tide.mul(.5).oneMinus())
+  // South of the heath the photograph has pines and paths. Only the swept
+  // foot and the steep faces, where it stretches, turn to rock.
+  if(cliffs)inside=inside.max(foot).max(smoothstep(.09,.2,normalLocal.y.oneMinus())) as typeof inside
   return mix(photo,cover,inside.mul(strand.oneMinus()))
 }
 
@@ -172,6 +176,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     surface.colorNode=cover.colour.mul(gain)
     surface.roughnessNode=cover.wet.mul(.5).oneMinus()
   }
+  if(p.source==='cabo')surface.colorNode=capeCover(cover.colour,datum,true).mul(gain)
   // Smoothly bound the added rock texture to the Atlantic face, keeping
   // the original colour and mapping at the edges and in the lagoon.
   const land=(x:number,z:number)=>Math.max(0,p.sample(x,z))
@@ -292,7 +297,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     g.setAttribute('color',new T.BufferAttribute(shades,3))
     surface.vertexColors=true
   }
-  if(!lake&&p.source!=='xunta'){
+  if(!lake&&p.source!=='xunta'&&p.source!=='cabo'){
     // Carry the selected tide into the local patches. Feather the
     // wet sheen at LOD joins. The sand of Rodeira has its own moving wash.
     const edge=new Float32Array(p.surface.length)
@@ -375,7 +380,7 @@ export function splashZone(rock:T.MeshStandardNodeMaterial){
 }
 
 export async function loadTerrain(scene:T.Scene) {
-  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre+'\n'+toralla+'\n'+monterreal)
+  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre+'\n'+toralla+'\n'+monterreal+'\n'+headlands)
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')

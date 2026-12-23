@@ -129,10 +129,14 @@ def escribe(nombre, lista):
                          round(a / np.pi * 256) % 256, min(255, round(h * 4)), int(r) >> 3 << 11 | int(g) >> 2 << 5 | int(l) >> 3)
     (RAIZ / f'public/geodata/casas-{nombre}.bin').write_bytes(b)
 
+# Al oeste de aquí, en la Costa da Vela, solo hay peñas (metros en la tesela).
+ACANTILADO = {'2-2': 3040}
+
 if __name__ == '__main__':
     datos = pathlib.Path(sys.argv[1])
     for t in sys.argv[2:]:
         foto = np.asarray(Image.open(datos / f'{t}-foto.jpg'))
         l = casas(clases(datos / f'{t}-alturas.png'), foto, np.load(datos / f'{t}-relieve.npy'))
+        l = [q for q in l if q[0] > ACANTILADO.get(t, 0)]
         escribe(t, l)
         print(t, len(l), 'cuerpos')
