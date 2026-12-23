@@ -4,6 +4,8 @@
 
 [![J/80 y Láser arriba, Cat 16 y Oceanis abajo](cubiertas.jpg)](cubiertas.jpg)
 
+[Revisión posterior de las siete velas, sus catavientos y la línea de agua](../../pruebas/flota-velas/).
+
 ## Qué cambia de cerca
 
 [Comparación a la misma distancia y con la misma luz](comparacion.jpg). En cada fila, la primera versión de esta rama queda a la izquierda y el último acabado a la derecha. Son capturas del código de los barcos en Chromium con WebGPU. La luz de estudio permite distinguir las superficies sin el vaivén del mar ni la sombra del patrón. Las [instrucciones para repetirlas](../../../art/flota/#acabados-y-sombras-de-las-cuatro-cubiertas) incluyen también WebGL 2.
@@ -33,7 +35,7 @@ Estos encuadres con WebGL 2 corresponden a la revisión de proporciones y nombre
 | [Cat 16](cat16.md) | [El Kraken](oceanis.md) |
 | [![Cat 16 por babor](cat16.jpg)](cat16.jpg) | [![Oceanis por babor](oceanis.jpg)](oceanis.jpg) |
 
-En el J/80 la [mayor y el foque](../../../src/j80-membrane.ts) se deforman con la presión del viento aparente y la tensión estimada. La solución es cuasiestática y conserva la polar de navegación. El [reflejo del costado](../../../src/hull-reflection.ts) se calcula en el sistema de coordenadas del casco y sigue la escora. [Detalle de escotas y winche](winche.jpg).
+En el J/80 la [mayor y el foque](../../../src/sail-membrane.ts) se deforman con la presión del viento aparente y la tensión estimada. La solución es cuasiestática y conserva la polar de navegación. El [reflejo del costado](../../../src/hull-reflection.ts) se calcula en el sistema de coordenadas del casco y sigue la escora. [Detalle de escotas y winche](winche.jpg).
 
 En la compilación final de la rama, [el gobierno del ILCA](ilca-mando.png) y [el del Cat 16](cat16-mando.png) se probaron en la misma salida, en pausa y cambiando de barco desde el selector.
 

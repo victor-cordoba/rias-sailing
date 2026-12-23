@@ -14,7 +14,7 @@ Abre el archivo y guarda una copia con otro nombre. Las colecciones están numer
 2. **Cubierta y herrajes**. El suelo usa fotografía de madera, normal OpenGL y rugosidad. Conserva el UV al ajustar las tablas. La base de tres vueltas de la escota está calculada para un tambor de 67 mm de radio.
 3. **Brazolas**. Entra en modo Edición en *Brazola · estribor*. La de babor comparte la malla. En el atributo *Acabado* el rojo controla la luz de contacto y el verde la zona antideslizante.
 4. **Jarcia y maniobra**. Los cabos proceden de la misma geometría que en el juego. Se han fijado con la mayor a −33°.
-5. **Velas**. Selecciona *Mayor* o *Foque* y abre Datos de malla → Claves de forma. Mueve *Desventada* entre 0 y 1 para pasar del paño lleno al descargado. Son dos estados resueltos en el juego. Los cabos de la escena de estudio conservan su pose.
+5. **Velas**. Selecciona *Mayor* o *Foque* y abre Datos de malla → Claves de forma. Mueve *Desventada* entre 0 y 1 para pasar del paño lleno al descargado. Las cintas de ambas caras siguen la clave de su vela. Son dos estados resueltos en el juego. Los cabos de la escena de estudio conservan su pose.
 6. **Rotulación**. Edita el texto *Nombre de costado* con Tab. Se proyecta sobre ambas bandas. Para el juego usa una línea de hasta 18 caracteres. Comprueba que el texto siga dentro de la zona del adhesivo.
 7. **Estudio**. Hay cuatro cámaras y un fondo curvo. La cámara *J/80 entero* está pensada para un render vertical. Oculta el estudio para reutilizar el barco sin luces, suelo ni cámaras.
 

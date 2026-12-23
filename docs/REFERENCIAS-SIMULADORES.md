@@ -108,3 +108,9 @@ Ejercicio propio para Escuela. En Cantil · Oeste do Lago, identifica primero un
 ### Orientarse por las fachadas
 
 En una futura práctica de demoras, empezar en la marina y localizar las balconadas de As Avenidas. Desde Cangas se puede distinguir el paseo entre la lonja y los pantalanes. Pedir al jugador que identifique primero la orilla a simple vista, después medir la demora y contrastarla con la carta. Las [dos vistas de estudio](pruebas/fachadas/) aportan los encuadres. La evaluación de este ejercicio sigue pendiente.
+
+### Leer la escota mirando el foque
+
+Práctica propia para la rama de barcos. En ceñida, mantener rumbo y variar la escota unos grados. Buscar las dos cintas tendidas y repetir en la otra amura. El color que queda a barlovento cambia al virar. Esto permite observar el efecto de cazar o amollar antes de consultar los nudos de la corredera.
+
+El [ejercicio de control](pruebas/flota-velas/) usa la referencia de trimado de la simulación y una tolerancia visual. El viento aparente, la apertura del foque y el lado de la cinta determinan la señal. Las tres alturas comparten el mismo criterio. Queda pendiente representar la diferencia de flujo a lo largo del grátil.

@@ -2,6 +2,9 @@
 
 ## En desarrollo
 
+- Las [siete velas de la flota](docs/pruebas/flota-velas/) toman forma con el viento aparente y la tensión de la escota. Las cintas de babor y estribor ayudan a leer el trimado. Se distinguen las capas de tela a contraluz y el reflejo de cada casco sigue la escora en calidad equilibrada.
+- Los [estudios de Blender](art/flota/) vinculan las cintas a la forma de la vela. Las vistas 3D para iPad incluyen su relieve y rugosidad. Se corrigió la lectura de la trama de ropa de la tripulación en WebGPU.
+
 - [Cubiertas de la flota](docs/revisiones/j80-blender/). El gelcoat recoge los reflejos al escorar, con roces finos y un brillo distinto en la zona húmeda. Las bolsas del J/80 tienen cinta y ojales. La escota del ILCA descansa en vueltas redondas, el trampolín del Cat 16 deja ver el agua entre los hilos y la madera del Oceanis lleva veta y desgaste en cada tabla.
 
 - La insignia, los iconos de inicio y los tres foques comparten [el perfil de las Cíes desde Samil](docs/opciones-logos/). **Fariña** se pinta en Kaushan Script y **El Kraken** en New Rocker.
