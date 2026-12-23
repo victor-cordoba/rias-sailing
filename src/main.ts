@@ -102,12 +102,12 @@ async function launch(){
     return {left:14,right:innerWidth-14,top:Math.max(box('#lesson').bottom,box('#location').bottom)+22,bottom:box('footer').top-40}
   }
   function talkAloud(dt:number){
+    // A pause stops the boat, not the conversation.
+    talk.step(dt)
     const line=talk.line
-    // An arrival stops the clock, not the conversation.
-    if(!paused||arrived)talk.step(dt)
-    if(!line||!talk.line||magnified||rigView){balloon.hush();return}
-    balloon.say(talk.line,talk.time)
-    const room=talkRoom(),at=mouth(s,talk.line.tone==='gaspar'?visit:undefined)
+    if(!line||magnified||rigView){balloon.hush();return}
+    balloon.say(line,talk.time)
+    const room=talkRoom(),at=mouth(s,line.tone==='gaspar'?visit:undefined)
     // On your own feet at the helm, the voice is right beside you.
     balloon.place(at?.seen?at:{x:innerWidth/2,y:room.bottom+26,r:0,seen:false},room)
   }

@@ -127,8 +127,10 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   const helm=speech(el('express-talk'),true),siren=speech(el('express-talk'),true)
   const crewChat=chatter(),patrolChat=chatter(),turns=new Map<string,number>()
   const calm=new Set(['fardo','llena','falla'])
+  const spokenAt=new Map<string,number>()
   let heard=0,hailed=-1,ashore=false,unloading=false,shot:Line|undefined
   function mute(){
+    spokenAt.clear()
     crewChat.hush();patrolChat.hush();helm.hush();siren.hush()
     heard=s.cues
   }
@@ -156,7 +158,12 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     if(shot){shot=undefined;helm.hush()}
     if(s.cues!==heard){
       heard=s.cues
-      if(s.cue&&!(calm.has(s.cue)&&crewChat.line))call(s.cue)
+      // Rubbing along a quay is one complaint, not ten.
+      const again=s.cue!=='peirao'||s.time-(spokenAt.get(s.cue)??-99)>9
+      if(s.cue&&again&&!(calm.has(s.cue)&&crewChat.line)){
+        spokenAt.set(s.cue,s.time)
+        call(s.cue)
+      }
     }
     const gap=patrols[s.patrol]-s.distance
     if(gap<560&&gap>120&&s.patrol>hailed){

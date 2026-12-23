@@ -352,7 +352,8 @@ try{
     await page.setViewportSize({width,height})
     await page.goto('http://127.0.0.1:4173/?avistamiento='+kind)
     await page.waitForFunction(key=>document.querySelector('#splash').hidden&&
-      document.getElementById('goal').textContent.toLowerCase().includes(key),kind,{timeout:60000})
+      // Se anuncia de viva voz: Gaspar desde el agua, los arroaces el tripulante.
+      document.querySelector('#deck-talk .speech:not([hidden]) em')?.textContent.toLowerCase().includes(key),kind,{timeout:60000})
     await ui('pause').tap()
     await snap('avistamiento-'+kind)
     await gear()
