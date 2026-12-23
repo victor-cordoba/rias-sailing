@@ -1,0 +1,282 @@
+<h1 align="center">The making of<br>O Capitán do Carallo</h1>
+
+<p align="center">
+  <a href="COMO-SE-HIZO.md"><img src="proceso/ui/es-off.svg" height="40" alt="Español"></a>
+  <a href="MAKING-OF.md"><img src="proceso/ui/en-on.svg" height="40" alt="English"></a>
+</p>
+
+<p align="center">A 3D sailing game set in the real Ría de Vigo, built by two AIs,<br>one person giving orders and a fair number of do-overs.</p>
+
+<p align="center">
+  <a href="../README.en.md"><img src="proceso/ui/portada-en.svg" height="54" alt="Front page"></a>
+  <a href="https://sailing.victorcordoba.com/"><img src="proceso/ui/jugar-en.svg" height="54" alt="Play in your browser"></a>
+</p>
+
+<p align="center">
+  <img src="proceso/ui/t-astra.svg" height="34" alt="GPT Astra 6.3 · Codex">
+  <img src="proceso/ui/t-claude.svg" height="34" alt="Claude Opus 5.6">
+  <img src="proceso/ui/t-blender.svg" height="34" alt="Blender">
+  <img src="proceso/ui/t-higgsfield.svg" height="34" alt="Higgsfield · Tripo H3.1">
+  <img src="proceso/ui/t-makehuman.svg" height="34" alt="MakeHuman CC0">
+  <img src="proceso/ui/t-ign.svg" height="34" alt="IGN · PNOA · Xunta">
+  <img src="proceso/ui/t-three.svg" height="34" alt="Three.js">
+  <img src="proceso/ui/t-webgpu.svg" height="34" alt="WebGPU">
+  <img src="proceso/ui/t-ts.svg" height="34" alt="TypeScript">
+  <img src="proceso/ui/t-vite.svg" height="34" alt="Vite">
+  <img src="proceso/ui/t-node.svg" height="34" alt="Node.js">
+  <img src="proceso/ui/t-python.svg" height="34" alt="Python">
+  <img src="proceso/ui/t-github.svg" height="34" alt="GitHub">
+  <img src="proceso/ui/t-hostinger.svg" height="34" alt="Hostinger">
+</p>
+
+<p align="center">
+  <a href="#cifras"><img src="proceso/ui/ir-numbers.svg" height="36" alt="In numbers"></a>
+  <a href="#mapa"><img src="proceso/ui/ir-ria.svg" height="36" alt="The ría"></a>
+  <a href="#flota"><img src="proceso/ui/ir-fleet.svg" height="36" alt="The boats"></a>
+  <a href="#gente"><img src="proceso/ui/ir-crew.svg" height="36" alt="The crew"></a>
+  <a href="#errores"><img src="proceso/ui/ir-wrong.svg" height="36" alt="What went wrong"></a>
+  <a href="#creditos"><img src="proceso/ui/ir-credits.svg" height="36" alt="Credits"></a>
+</p>
+
+<p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
+
+![The same boat in versions 0.1.0, 0.4.0, 0.10.0 and 0.15.0](proceso/evolucion-barco.jpg)
+
+<p align="center">From the first prototype to 0.15.0 in under two days.</p>
+
+<a name="cifras"></a>
+
+## In numbers
+
+<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="221 commits on main, 29 pull requests, 30 versions, 412 automated tests, 27,800 lines of TypeScript and about 30 hours of activity"></p>
+
+These figures cover `main` up to the release of the new front page, on 23 December 2026.
+
+> **Where the 30 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 202 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 29.7 hours. A 45-minute limit gives 25.4 and a 90-minute limit gives 30.9.
+>
+> They show when the repository was active, not hours of a person typing. The AIs also worked at night, sometimes on several tasks at once. Anything before the first commit, such as the research, is not included.
+
+## Who did what
+
+| | Role |
+| --- | --- |
+| **León** | Had the idea, ran the project from an iPad, tested, chose and sent things back. His friends kept adding requests in a group chat. |
+| **Codex, with GPT Astra 6.3** | Built the foundations: the engine, the ría, the four boats, the race, the sailing school and the first Fariña Express, from 0.1.0 to 0.13.0. Later it came back to model the boats in Blender. |
+| **Claude Opus 5.6** | Took over at 0.14.0: tacking, an upwind race course, light and sea, modelled people, trees, Gaspar, the new Fariña Express and this documentation. |
+
+Claude's commits are signed in Git. Those from the Codex stage do not name a model, so that detail comes from León.
+
+## How we worked
+
+```mermaid
+flowchart LR
+    A["💬 León asks for something<br>from the iPad"] --> B["🧵 One thread per topic:<br>physics, people, night…"]
+    B --> C["🌿 Each thread<br>has its own branch"]
+    C --> D["🧪 Tests and screenshots"]
+    D --> E["🧩 A single thread<br>merges everything"]
+    E --> F["🚀 main goes live<br>on Hostinger"]
+    F --> A
+```
+
+1. **One request, one thread.** With Claude, each topic had its own conversation and branch. Physics, people and the night game could move forward at the same time.
+2. **One place to merge.** A single thread collected the branches, fixed conflicts, ran the tests and published.
+3. **Everything in writing.** One AI does not remember another one's conversation. That is why the repository has [instructions for agents](../AGENTS.md), a [progress log](../PROGRESS.md) and a [handover note](RELEVO.md) used to pass the work from one conversation to the next. They are in Spanish.
+4. **Look, don't assume.** Every visual change is captured and compared with the previous one. That is where the pictures on this page and the whole [test archive](pruebas/) come from.
+
+<a name="fases"></a>
+
+## The stages
+
+| When (UTC) | Versions | What happened |
+| --- | --- | --- |
+| 21 Dec, 16:09 | 0.1.0 | First commit. A sailing boat, a sea and some made-up islands. |
+| 21 Dec, 17:11 | 0.2.0 → 0.7.3 | Real terrain arrives. Vigo, Cangas, Rande, San Simón and the Cíes, with chart, binoculars, tide and piloted trips. |
+| 22 Dec, 06:49 | 0.8.0 → 0.12.0 | J/80, Oceanis and ILCA. Sound, dolphins, Fariña Express, racing, crew, logo and Baiona. |
+| 22 Dec, 17:23 | 0.13.0 | Cat 16 with trapeze and the coast from Bouzas to Coruxo. |
+| 22 Dec, 23:38 | 0.14.0 | Claude joins. All four boats can tack and the race gets an upwind leg. |
+| 23 Dec, 01:07 | 0.15.0 | Modelled people, forests, new light and a rebuilt Fariña Express. |
+
+📒 **[All 221 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
+
+<p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
+
+<a name="mapa"></a>
+
+## The ría is real
+
+![In-game chart with the aerial photo of the Ría de Vigo](proceso/carta-ortofoto.jpg)
+
+The terrain comes from the **MDT05 and MDT25** elevation models and the colour from **PNOA** aerial photos. This is public data from Spain's mapping agency (IGN) and the Galician government (Xunta de Galicia), under CC BY 4.0.
+
+```mermaid
+flowchart LR
+    A["🛰️ MDT05 · MDT25<br>elevation"] --> C["🐍 Python + GDAL<br>one shared grid"]
+    B["📷 PNOA<br>aerial photo"] --> C
+    C --> D["⛰️ 32 m mesh<br>with 8 m patches"]
+    C --> E["🖼️ WebP tiles"]
+    D --> F["⛵ Game, chart<br>and collisions"]
+    E --> F
+```
+
+- The map covers **38.9 × 30.7 km**. The base mesh has 1217 × 961 points, one every 32 metres, and goes down to 8 metres in nearby areas.
+- Chart, camera and collisions share the same terrain. If you can see a rock, you can hit it.
+- Buildings, bridges, cranes and docks are our own models, placed over the aerial photo. Heights and façades are approximate.
+- Pines, eucalyptus, oaks, scrub and granite were generated later with Blender and NumPy, with no third-party photos.
+
+![Rodas, the west side of the Cíes and Vigo, before (antes) and after (ahora) the trees and light of 0.15.0](proceso/costa-antes-despues.jpg)
+
+<p align="center"><sub>Antes = before · Ahora = now</sub></p>
+
+The full process is in [Geodata (Spanish)](../GEODATA.md).
+
+<a name="flota"></a>
+
+## The boats
+
+**We did not download a single boat.** We found no external model with a suitable licence, and none was bought. All four hulls are built by our own TypeScript code, from public measurements and photos that were only used for looking.
+
+| Boat | Reference |
+| --- | --- |
+| J/80 | [Manufacturer's specs](https://jboats.com/j80-tech-specs) |
+| Oceanis 34.1 | [Beneteau's figures](https://www.beneteau.com/oceanis/oceanis-341) |
+| ILCA 7 | Class photos, consulted and not included |
+| Cat 16 | Inspired by the [Hobie 16](https://www.hobie.com/sail/hobie-16/), without its brand or measured speed data |
+
+The code draws the hull, the deck, the ropes and the blocks. It also draws the sails, which change shape with the wind. The physics runs at 60 steps per second and each boat has its own speed curve. This is a game: those curves were not measured on real boats.
+
+### Then, into Blender
+
+![The four boats in the Blender studio](proceso/blender-flota.jpg)
+
+The next step goes the opposite way to most projects. The boats were born in code and then **exported to Blender**, where Codex is modelling coamings, wear and contact shadows. Wood, cloth and metal start from CC0 textures by Poly Haven and ambientCG. Three of them already have names:
+
+- ***Percebe Salvaje*** means "Wild Barnacle". Goose barnacles are a Galician delicacy, and people risk their necks on the rocks to get them.
+- ***Fariña*** is "flour". Yes, that kind of flour. See [the joke](../README.en.md#farina).
+- ***El Kraken*** needs no translation.
+
+The Cat 16 is still waiting for a name.
+
+![Close-up of the four decks](proceso/blender-cubiertas.jpg)
+
+> 🚧 **Work in progress.** These two pictures come from a working branch. They are not on the website yet.
+
+<p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
+
+<a name="gente"></a>
+
+## The crew
+
+### Captain Nemo, third time lucky
+
+![Three versions of Nemo: a rounded puppet, a more detailed figure and a modelled person](proceso/evolucion-nemo.jpg)
+
+The first two Nemos were figures made with code. They had charm, but next to a coast made from real photos they looked like they belonged in another game. The third was made with Blender.
+
+![Nemo as wireframe, clay and final finish](proceso/malla-nemo.jpg)
+
+1. **Body.** It starts from [MakeHuman](https://github.com/makehumancommunity/mpfb2), which offers bodies, skin and a skeleton under CC0.
+2. **Face.** Adjusted with numbers in a file, not by hand.
+3. **Clothes.** Blender simulates how the fabric falls on a body that is already sitting.
+4. **Paint.** Colour, relief and shadows are saved as images.
+5. **Slimming down.** Nemo ends up with 49,686 triangles and about 2 MB. He is only downloaded if you pick him.
+
+You can repeat the steps with the [crew scripts (Spanish)](../scripts/tripulacion/README.md).
+
+### Gaspar
+
+![Gaspar before and after](proceso/evolucion-gaspar.jpg)
+
+![Gaspar as wireframe, clay and final finish](proceso/malla-gaspar.jpg)
+
+Gaspar is a dolphin with a cap, sunglasses and a speaker. The first one was a puppet. The second was sculpted with formulas: each part of the body is a mathematical distance, and the result is turned into a mesh and finished in Blender. He has 50,560 triangles and takes up 1.6 MB. [How he is generated (Spanish)](../scripts/gaspar/README.md).
+
+### Characters with a friend's face
+
+Some crew members are inspired by friends of León, who agreed to appear. Their photos are not in this repository, in the textures or on the website.
+
+This is the hardest part. A face that is "almost" right stands out far more than an invented one. After several attempts with measurements and Blender, we tried **Higgsfield**, which generates a 3D model from an image:
+
+| | Higgsfield head (Tripo H3.1) | All of Nemo in the game |
+| --- | --- | --- |
+| Triangles | 1.48 million | 49,686 |
+| Size | 62.6 MB | about 2 MB |
+| Cost | 12 credits | — |
+
+The likeness improved a lot. On the other hand, the back of the head is invented, because the generator only saw the face, and the file is far too heavy for a phone. The next job is to clean it up and slim it down in Blender. **It has not been released yet.**
+
+## Fariña Express
+
+![Three versions of the night game](proceso/evolucion-farina.jpg)
+
+It started as a hidden joke and ended up with its own menu entry. In 0.10.0 it was all neon. In 0.12.0 it gained shores and foam. In 0.15.0 the sea reflects the moon and the street lamps, there is a countdown and you can choose your machine. The resolution adapts to your phone.
+
+## The logo
+
+![Twelve numbered sketches](proceso/logos.jpg)
+
+Twelve sketches made with AI help. The winner was **02, "A toda vela"** ("Full sail"), later redrawn as vector art with the real outline of the Cíes. The game's colours come from it too. [See the brand notebook (Spanish)](opciones-logos/).
+
+<p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
+
+<a name="errores"></a>
+
+## What went wrong
+
+![The Cíes cliff in three versions: polka-dot bushes, cracks and granite](proceso/evolucion-cies.jpg)
+
+| What happened | What we did | What we learned |
+| --- | --- | --- |
+| **A polka-dot cliff.** The bushes were spread like cake decorations. | Bare rock, bushes only on the ledges and cracks that follow a direction. | Repetition gives the computer away faster than ugliness. |
+| **The boats would not tack.** They got stuck facing the wind. | Separate speed curves and enough momentum for all four. | Test the whole manoeuvre, not just that the rudder turns. |
+| **Toy people.** | Three generations of figures. | If the background is realistic, the people have to be too. |
+| **Faces that did not convince.** They were pulled on the day they were due out. | 0.15.0 was released without them. | You can ship what is good and hold back what is not. |
+| **Almost out of GitHub Actions minutes.** We had used 1,809 of 2,000. | Local tests and commits marked `[skip ci]`. | An AI that saves often burns through continuous integration. |
+| **The cloud environment would not start.** | For a while the work went through GitHub without a terminal, with a written list of what was untested. | Saying "I have not checked this" prevents nasty surprises. |
+| **The server recompressed the map photos.** | Those tiles are now stored with a `.bin` extension. | Check what reaches the browser, not just what you upload. |
+| **The old crew member showed up when paused.** The new one finished downloading and nothing redrew the scene. | The scene redraws as each model arrives. | Pause needs testing too. |
+
+## How we tested it
+
+- **412 automated tests** for physics, coast, collisions, racing and models.
+- **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
+- **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
+- **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.
+
+## Try it yourself
+
+```sh
+npm ci
+npm run dev
+```
+
+You need Node 24. Blender and Python are only required to regenerate models or terrain. More in [Development (Spanish)](DESARROLLO.md).
+
+**If you want to build something like this with AI**, here is what helped us most:
+
+1. Ask for one thing per conversation.
+2. Make every visual change come with a screenshot.
+3. Keep decisions in the repository, not in the chat.
+4. Let a single task merge and publish.
+5. Check the licence before using a model, not after.
+
+<a name="creditos"></a>
+
+## Credits
+
+| Resource | Use | Licence |
+| --- | --- | --- |
+| [IGN, PNOA and Xunta de Galicia](../GEODATA.md) | Terrain and aerial photos | CC BY 4.0 |
+| [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) | Crew bodies | CC0 |
+| [Three.js](https://threejs.org/) | 3D engine | MIT |
+| [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/) | Boat textures in Blender, not released yet | CC0 |
+| [Blender](https://www.blender.org/) | Modelling, cloth simulation and painting | GPL, only as a tool |
+| [Simple Icons](https://simpleicons.org/) | Icons on this page | CC0. Trademarks belong to their owners |
+
+The full list is in [Assets and rights (Spanish)](../ASSETS.md).
+
+<p align="center">
+  <a href="../README.en.md"><img src="proceso/ui/portada-en.svg" height="54" alt="Front page"></a>
+  <a href="https://sailing.victorcordoba.com/"><img src="proceso/ui/jugar-en.svg" height="54" alt="Play in your browser"></a>
+</p>
+
+This is a game. Do not use it for real navigation.
