@@ -6,9 +6,9 @@ import type {State} from './sim.ts'
 
 import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
 import {dinghyPose} from './ilca-pose.ts'
-export type SkipperId='nemo'|'gabi'|'infiesta'|'gaspar'
+export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'gaspar'
 export function skipperId(value:string|null):SkipperId{
-  return value==='gaspar'||value==='infiesta'||value==='gabi'?value:value==='gaby'?'gabi':'nemo'
+  return value==='gaspar'||value==='infiesta'||value==='patoso'||value==='gabi'?value:value==='gaby'?'gabi':'nemo'
 }
 type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
@@ -76,10 +76,10 @@ function tailor(id:SkipperId,harness=false){
   const uv:number[]=[],vertices:number[]=[],faces:number[]=[],colors:number[]=[],joints:number[]=[]
   const gabi=id==='gabi',nemo=id==='nemo',fish=id==='gaspar'
   const navy=0x132b43,ink=0x101a26,tread=0x263945,ice=0xe8eee6,gold=0xe4ae44,steel=0xaabcc2
-  const rain=0xe4a02c,tee=0xf9e38b,red=0xc54132,slate=0x40556a
+  const rain=0xe4a02c,tee=0x232f4d,red=0xc54132,slate=0x40556a
   const suit=nemo?rain:gabi?tee:navy,trim=nemo?0xbb6615:gabi?0x1e7791:0x344b5d
-  const skin=gabi?0xb9714a:nemo?0xd58a5b:0xd99c73,hair=gabi?0x251b1c:nemo?0x402a24:0xaba297
-  const beard=gabi?0x382522:nemo?0x39241e:0xd4cbc0
+  const skin=gabi?0xb9714a:nemo?0xd58a5b:0xd99c73,hair=gabi?0x251b1c:0x402a24
+  const beard=gabi?0x382522:id==='infiesta'?0xd99c73:0x39241e
   let joint=0
   const origin=turn([0,0,0])
   const channel=(a:number)=>a<11?a/3294.6:((a/255+.055)/1.055)**2.4
@@ -492,7 +492,7 @@ function figure(id:SkipperId,harness=false){
   const material=new T.MeshStandardMaterial(id==='gaspar'?{vertexColors:true,roughness:.41}:
     {vertexColors:true,roughness:.786,bumpScale:.00063,...crewFinish(id)})
   const mesh=new T.Mesh(geo,material)
-  mesh.name={gabi:'Gaby',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
+  mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   let body:ReturnType<typeof dress>|undefined
   function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[]){
     const ready=body||id==='gaspar'?undefined:bodyFor(id)
