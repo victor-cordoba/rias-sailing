@@ -2,6 +2,12 @@
 
 [Volver a la portada](../README.md) · [Jugar](https://sailing.victorcordoba.com/)
 
+### Leer los catavientos · En pruebas en la rama de barcos
+
+Acércate con **Imagen** y mira las cintas cerca del borde delantero de la vela. Las rojas están a babor y las verdes a estribor. En ceñida, busca que ambas apunten a popa. Si se levanta la de barlovento, prueba a cazar un poco. Si se levanta la de sotavento, amolla. Al virar cambia el color que queda a barlovento.
+
+Cuando el viento aparente cae, las dos cintas cuelgan. Con el viento muy de popa la lectura pierde utilidad. La señal del juego depende del viento aparente y la apertura de la vela. Se puede [comparar el mismo foque en varias condiciones](pruebas/flota-velas/).
+
 ### Volar sobre un patín · Cat 16 en pruebas
 
 En navegación libre abre **Ajustes → Salida → Embarcación**. Elige **Cat 16**. Deja mar por delante y pulsa **Probar al través · 20 kn**. La prueba mantiene tu posición y pone viento por estribor, la mayor en automático y los dos tripulantes en el trapecio. Cierra ajustes para navegar. También puedes abrir `/?barco=cat16&trapecio=doble`.

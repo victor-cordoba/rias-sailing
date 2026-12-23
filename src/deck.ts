@@ -1,3 +1,6 @@
+import {edgeStrip} from './soft-edge.ts'
+import {cockpit,cockpitTub,sheetBag} from './j80-cockpit.ts'
+import {coamings} from './j80-coaming.ts'
 import {tillerHandle} from './j80-tiller.ts'
 import {j80Rig,rigSide} from './j80-shrouds.ts'
 import {lifebuoy} from './lifebuoy.ts'
@@ -12,14 +15,21 @@ import * as T from 'three/webgpu'
 
 type Point=[number,number,number]
 
+// Only the four playable sailboats need rounded edges at arm's length.
+// Traffic, coastline and the arcade share the lighter geometry.
+export function deckBatch(parent:T.Group,metalness:number,roughness:number,arc=0){
+  return batch(parent,metalness,roughness,arc,true)
+}
+
 // Bake all fixed fittings within each moving group once.
-export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
+export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,close=false){
   const positions:number[]=[],normals:number[]=[],colors:number[]=[],indices:number[]=[]
   const pose=new T.Object3D(),v=new T.Vector3(),normal=new T.Matrix3()
   const up=new T.Vector3(0,1,0),tint=new T.Color()
   const nonSlip:number[]=[],planks:[number,number,number][]=[]
   const tread:number[]=[],panes:[number,number][]=[]
   const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,12)
+  const spar=close?new T.CylinderGeometry(1,1,1,24):undefined
   const round=new T.CylinderGeometry(1,1,1,32)
   const fittings=new Map<string,T.LatheGeometry>()
   // A real turned shoulder catches a moving highlight at grazing views.
@@ -55,6 +65,13 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
     for(let i=0;i<index.count;i++)indices.push(offset+index.getX(i))
   }
   function box(x:number,y:number,z:number,w:number,h:number,d:number,color:number,finish?:'grip'|'plank'){
+    // Leave the fine slot of a screw and the registered board UVs intact.
+    if(close&&!finish&&Math.min(w,h,d)>=.008&&Math.max(w,h,d)>.048){
+      edgeStrip(positions,normals,indices,x,y,z,w,h,d)
+      tint.setHex(color)
+      for(let i=0;i<24;i++)colors.push(tint.r,tint.g,tint.b)
+      return
+    }
     if(finish==='grip')nonSlip.push(positions.length/3)
     if(finish==='plank')planks.push([positions.length/3,w/2,d/2])
     pose.position.set(x,y,z)
@@ -72,7 +89,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
     if(metalness>=.24&&r>=.025&&r<=.135&&length<.29&&length>.002){
       pose.scale.setScalar(1)
       add(shoulder(r,length),color)
-    }else add(r<.009?wire:r>=.024&&r<=.135&&length<.29?round:tube,color)
+    }else add(r<.009?wire:r>=.024&&r<=.135&&length<.29?round:spar&&r>=.023&&length>=.29?spar:tube,color)
   }
   function disc(x:number,y:number,z:number,r:number,h:number,color:number){
     rod([x,y,z],[x,y+h,z],r,color)
@@ -141,7 +158,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
     if(centre)laminate={start,end:positions.length/3,height:centre}
     shape.dispose()
   }
-  function finish(){
+  function finish(name=''){
     const geometry=new T.BufferGeometry()
     for(const [key,data] of [['position',positions],['normal',normals],['color',colors]] as const){
       geometry.setAttribute(key,new T.Float32BufferAttribute(data,3))
@@ -183,9 +200,11 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
     }
     geometry.setIndex(indices)
     const material=new T.MeshStandardMaterial({vertexColors:true,metalness,roughness})
+    material.name=name
     parent.add(new T.Mesh(geometry,material))
     cube.dispose()
     tube.dispose()
+    spar?.dispose()
     round.dispose()
     for(const part of fittings.values())part.dispose()
     fittings.clear()
@@ -196,13 +215,12 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0){
 }
 
 // Original 8 m dayboat study, dimensions in local metres. Forward is -Z.
-// The existing deck ends at Y=.66, cockpit floor at .725 and boom at 1.66.
+// The existing deck ends at Y=.66, cockpit floor at .407 and boom at 1.66.
 export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
-  const deck=batch(boat,.02,.37), metal=batch(boat,.46,.28,.013), helm=batch(tiller,.12,.43)
-  const ivory=0xecece2, caulk=0x47392e
+  const deck=deckBatch(boat,.02,.37), metal=deckBatch(boat,.46,.28,.013), helm=deckBatch(tiller,.12,.43)
+  const ivory=0xf1f0eb
   const inox=0xc1cdd1, alloy=0x63727c, rubber=0x263237
-  deck.panel(0,.657,1.61,1.224,.068,2.46,.038,ivory)
-  deck.panel(0,.724,1.61,1.215,.0155,2.44,.011,caulk)
+  cockpitTub(deck,metal)
   cockpitSole(boat,tiller)
   const running=lines(boat)
   // The stock, foil and forward-facing tiller share one vertical pivot.
@@ -233,6 +251,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   tillerHandle(helm)
 
   joinery(deck,metal)
+  boat.add(coamings())
   metal.disc(0,1.036,-.65,.127,.042,alloy)
   metal.disc(0,1.078,-.65,.088,.074,inox)
 
@@ -261,10 +280,19 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     }
     running.run([top,lead,
       [side*.113,1.121,lead[2]],[side*.141,1.109,lead[2]+.007],[side*.44,1.067,-.48],
-      [side*.44,1.067,.1],[side*.44,1.063,.14],[side*.441,1.031,.17],[side*.45,.759,.23],[side*.45,.747,.51],
-      [side*.432,.747,.56],[side*.405,.747,.579],[side*.375,.747,.56],
-      [side*.374,.749,.525],[side*.418,.761,.508],[side*.474,.761,.532]],halyard)
-    deck.rod([side*.469,.761,.53],[side*.487,.761,.537],.007,ivory)
+      [side*.44,1.067,.1],[side*.44,1.063,.14],[side*.441,1.031,.17],
+      [side*.45,.979,.175],[side*.465,.935,.172],[side*.48,.905,.155]],halyard)
+    sheetBag(deck,metal,side)
+    for(let i=0;i<3;i++){
+      const x=side*(.52+.013*i)
+      const bight:Point[]=[]
+      for(let j=0;j<=16;j++){
+        const t=j*Math.PI/16
+        bight.push([x+side*(.032-.041*Math.cos(t)),.939+(.078-.009*i)*Math.sin(t),
+          .162+.014*i-.009*Math.cos(2*t+i)])
+      }
+      running.run(bight,halyard)
+    }
     // The cheek plates straddle the halyard, with the sheave inside
     // the turn and 7 mm to the centre of the rope on both tangents.
     const pivot=side*.4065
@@ -331,10 +359,10 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     metal.disc(.259,.796,z,.026,.032,rubber)
     metal.disc(.259,.828,z,.014,.006,inox)
   }
-  const tail:Point[]=[[.202,.811,1.2],[.34,.811,1.2],[.418,.772,1.241]]
+  const tail:Point[]=[[.202,.811,1.2],[.34,.811,1.2],[.418,.75,1.265],[.43,.468,1.297],[.439,.428,1.316]]
   for(let i=0;i<=90;i++){
     const a=i*Math.PI/15
-    tail.push([.342+.103*Math.cos(a),.749+i*.00045,1.31+.13*Math.sin(a)])
+    tail.push([.342+.103*Math.cos(a),cockpit.sole+.008+i*.00045,1.316+.13*Math.sin(a)])
   }
   running.run(tail,sheet)
   running.finish()
@@ -343,12 +371,12 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   const upper=new T.Group(),lower=new T.Group()
   boat.add(upper,lower)
   lower.position.set(0,.855,1.14)
-  const collar=batch(boom,.42,.27)
+  const collar=deckBatch(boom,.42,.27)
   collar.rod([0,0,1.75],[0,0,1.83],.069,inox)
   collar.disc(0,-.097,1.79,.023,.034,alloy)
   collar.finish()
   for(const [group,sign] of [[lower,1],[upper,-1]] as const){
-    const block=batch(group,.22,.38)
+    const block=deckBatch(group,.22,.38)
     const y=.095*sign
     block.rod([0,0,0],[0,y,0],.014,inox)
     // Each line turns around a grooved wheel, not through its axle.
@@ -378,7 +406,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     block.finish()
   }
   deck.finish()
-  metal.finish()
+  metal.finish('Inox J/80')
   helm.finish()
 
   // Four falls and the lead to the cleat share a single dynamic draw.

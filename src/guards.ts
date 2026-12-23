@@ -66,14 +66,14 @@ export function guards(m:Parts,side:number,cruiser:boolean){
       m.disc(x,y+.05,z,.012,top-y-.05,steel)
       m.disc(x,top-.024,z,.016,.037,alloy)
     }
-    m.disc(x,top-spacing-.014,z,.015,.028,alloy)
+    if(cruiser||z<=-2.45||z>=3.15)m.disc(x,top-spacing-.014,z,.015,.028,alloy)
   }
   for(const p of posts)foot(p,true)
   if(!cruiser)foot(bow[1],true)
   foot(f,false);foot(c,false)
   const k=.135/(b[2]-a[2])
   foot([b[0]+k*(a[0]-b[0]),b[1]+k*(a[1]-b[1]),b[2]-.135],true)
-  for(let i=1;i<posts.length;i++)for(const h of [0,spacing]){
+  for(let i=1;i<posts.length;i++)for(const h of cruiser?[0,spacing]:[0]){
     const p=drop(posts[i-1],h),q=drop(posts[i],h)
     m.rod(p,q,h?.003:.0035,steel)
     // Swaged end, paired fork and locking collars. Keep the threaded

@@ -1,12 +1,25 @@
 # Cuaderno de insignias · O Capitán do Carallo
 
-Los números corresponden a las dos láminas. El propietario eligió la **02 · A toda vela**. La insignia en la rama de desarrollo se redibujó con la proyección del relieve del juego desde Vigo. Se conservaron todos los bocetos.
+Los números corresponden a las dos láminas. El propietario eligió la **02 · A toda vela**. La insignia en la rama de desarrollo se redibujó con la proyección del relieve del juego desde la playa de Samil. Se conservaron todos los bocetos.
 
 [![Vela blanca ante las Cíes](02-velero-cies.png)](02-velero-cies.svg)
 
 [Vector editable](02-velero-cies.svg) · [PNG transparente](02-velero-cies.png) · [Pruebas de silueta y maquetas de inicio](pruebas/)
 
-El abanico del MDT desde (150, −60) cubre aproximadamente 246,18°–272,77°. Se miden 150 columnas de azimut, con muestreo de 8 m y resolución de perspectiva. El paso al norte de San Martiño ocupa una abertura, O Faro recupera su altura y Rodas queda como un paso bajo hacia Monteagudo. Cotas máximas de referencia en el modelo, aproximadamente 170, 174 y 187 m. Se amplía la escala vertical para conservar el perfil. Son valores del modelo, no una carta náutica. IGN y Xunta de Galicia, CC BY 4.0. [Fuentes](../../public/FUENTES.txt).
+## El horizonte de Samil
+
+El perfil de la [insignia](../../public/capitan.svg), el [icono cuadrado](02-icono-cuadrado.svg) y los [foques](../revisiones/j80-blender/foque.jpg) procede de una misma proyección desde la playa. La [comparación](../revisiones/j80-blender/insignia.png) muestra la propuesta anterior desde el Náutico, la nueva y el icono de inicio.
+
+El observador está doce metros playa adentro, en las coordenadas locales X −3955,48 y Z 3670. El arco abarca de 256,61° a 291,57°. El [generador](../../scripts/geo/samil-horizon.mjs) proyecta la malla de 8 m en un plano vertical. Muestrea la altura aparente máxima en 321 columnas, suaviza por separado cada margen del Freu da Porta y eleva el dibujo 1,8 veces para el botón de 44 px. El punto más alto queda por debajo del 5 % del ancho. La depresión de Rodas separa las lomas de O Faro y Monteagudo. Se conserva el relieve original del simulador.
+
+Comparación visual con [Islas Cíes](https://commons.wikimedia.org/wiki/File:Islas_C%C3%ADes_(66848381).jpg), [Las Cíes tras las rocas](https://commons.wikimedia.org/wiki/File:Vigo-Samil._Las_C%C3%ADes_tras_las_rocas_(6879703029).jpg) y [Anochece en Samil](https://commons.wikimedia.org/wiki/File:Anochece_en_Samil_-_panoramio_-_nito.jpg). Las fotografías son referencias externas. IGN y Xunta de Galicia, CC BY 4.0. [Fuentes del relieve](../../public/FUENTES.txt).
+
+Para regenerar los vectores, los PNG de 180, 192, 512 y 640 px y el contorno del foque, instala Inkscape y ejecuta desde la raíz con Node 24.
+
+```sh
+node scripts/geo/samil-horizon.mjs
+node --test tests/sail-art.test.mjs
+```
 
 El rótulo marca el primer verso en redonda marfil y el segundo en cursiva ámbar. Las maquetas de orientación son ensayos de composición con los contornos del rótulo y una aproximación a la tipografía secundaria. Falta cotejo en navegador.
 

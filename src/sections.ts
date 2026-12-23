@@ -24,24 +24,28 @@ export function dinghyFrame(z:number){
 
 // Metres from the centreline to the elliptical bilge at a given height.
 // Keep this lookup outside the animation loop. The same stations loft the hull.
+export function contactSection(boat:BoatId,z:number){
+  if(boat==='cat16'){
+    const {w,edge,bottom}=catFrame(z)
+    return {z,bottom,width:.98*w,chine:.83*edge}
+  }
+  if(boat==='ilca'){
+    const {w,edge,bottom}=dinghyFrame(z)
+    return {z,bottom,width:.938*w,chine:edge-.078}
+  }
+  if(boat==='oceanis'){
+    const {beam,bottom}=cruiserFrame(z)
+    return {z,bottom,width:beam*(.77+.157*(z+4.98)/9.96),chine:.12}
+  }
+  const {beam,bottom}=station(z)
+  return {z,bottom,width:beam*(.84+.055*z/4),chine:.06}
+}
+
 export function contactStrip(boat:BoatId,cuts:number){
   const length=fleet[boat].length
   return Array.from({length:cuts+1},(_,i)=>{
     const z=length*(.77*i/cuts-.485)
-    if(boat==='cat16'){
-      const {w,edge,bottom}=catFrame(z)
-      return {z,bottom,width:.98*w,chine:.83*edge}
-    }
-    if(boat==='ilca'){
-      const {w,edge,bottom}=dinghyFrame(z)
-      return {z,bottom,width:.938*w,chine:edge-.078}
-    }
-    if(boat==='oceanis'){
-      const {beam,bottom}=cruiserFrame(z)
-      return {z,bottom,width:beam*(.77+.157*(z+4.98)/9.96),chine:.12}
-    }
-    const {beam,bottom}=station(z)
-    return {z,bottom,width:beam*(.84+.055*z/4),chine:.06}
+    return contactSection(boat,z)
   })
 }
 

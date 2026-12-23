@@ -11,6 +11,8 @@ https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&
 https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.82,-8.71)&SUBSET=Lat(42.21,42.32)&FORMAT=image/tiff
 https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.71,-8.60)&SUBSET=Lat(42.21,42.32)&FORMAT=image/tiff
 
+Insignia y foques · Perspectiva de las Cíes desde Samil, con suavizado y escala vertical 1,8. IGN y Xunta de Galicia, CC BY 4.0. Dibujo del 23-12-2026.
+
 Cíes · MDT05 de IGN consultado el 21 de diciembre de 2026 y ortofotos PNOA del paquete Work. Reproyección, máscaras y compresión WebP. Mismos créditos CC BY 4.0. Ver geodata/cies.json.
 https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4258_5&SUBSET=Long(-8.935,-8.875)&SUBSET=Lat(42.184,42.262)&FORMAT=image/tiff
 Work 58c8107 / ria.jpg
@@ -18,3 +20,10 @@ Work 58c8107 / ria.jgw
 
 Rodas · nueva ortofoto PNOA sobre la tesela 1-4 consultada el 21-12-2026. EPSG:25829, reproyección, máscara y WebP. CC BY 4.0 scne.es · IGN y Xunta de Galicia.
 https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=504481,4671245,508593,4675340&WIDTH=2048&HEIGHT=2048&FORMAT=image/jpeg
+
+Acabados de los barcos · 23-12-2026
+Mapas CC0 de Poly Haven y ambientCG adaptados para el simulador.
+Wood Table 001 · Dimitrios Savva y Rico Cilliers · https://polyhaven.com/a/wood_table_001
+White Oak Veneer · Jenelle van Heerden · https://polyhaven.com/a/white_oak_veneer
+Rough Linen · colormass y Rico Cilliers · https://polyhaven.com/a/rough_linen
+Metal009 y Plastic001 · Lennart Demes · https://ambientcg.com/a/Metal009 · https://ambientcg.com/a/Plastic001

@@ -3,7 +3,7 @@ import {cord} from './ropework.ts'
 import {skipperFigure,crewFrames,type SkipperId} from './skipper.ts'
 import type {State} from './sim.ts'
 import {catPose} from './cat-pose.ts'
-import {frontBeam,meshY} from './cat-lines.ts'
+import {frontBeam,meshY,fabric} from './cat-lines.ts'
 import {hounds,traveller,type Point} from './cat-rig.ts'
 
 const {mix,plus}=crewFrames
@@ -59,6 +59,7 @@ export function catCrew(group:T.Group){
   const clew=new T.Vector3(),tip=new T.Vector3()
   function update(s:State,id:SkipperId,helm:number,boom:T.Group,jib:T.Group,head:T.Mesh,
     showHelm:boolean,showCrew:boolean){
+    const aboard=showHelm||showCrew
     const aft=catPose(s,helm,true),forward=catPose(s,helm,false)
     for(const actor of people.values())actor.mesh.visible=false
     if(showHelm)show(id,aft)
@@ -73,7 +74,15 @@ export function catCrew(group:T.Group){
     }
     const fair=plus(car,[0,.025,-.067])
     sheet.line(plus(car,[0,.057,-.022]),fair,.0047,orange)
-    sheet.line(fair,aft.sheet,.0047,orange)
+    // Without sailors, lay the loose ends on the curved trampoline.
+    const rest=(x:number,z:number):Point=>[x,fabric(x,z)+.005,z]
+    if(aboard)sheet.line(fair,aft.sheet,.0047,orange)
+    else{
+      const x=car[0]<0?-.34:.34
+      const land=rest(x,1.18)
+      sheet.line(fair,land,.0047,orange)
+      sheet.line(land,rest(x*.8,.926),.0047,orange)
+    }
     const attr=head.geometry.attributes.position
     clew.fromBufferAttribute(attr,attr.count-1).applyQuaternion(jib.quaternion).add(jib.position)
     for(const side of [-1,1]){
@@ -86,9 +95,15 @@ export function catCrew(group:T.Group){
       sheet.line(mid,guide,.0044,colour)
       const exit=plus(guide,[0,0,.072])
       sheet.line(guide,exit,.0044,colour)
-      sheet.line(exit,active?forward.sheet:[side*.45,meshY+.017,.068],.0044,colour)
+      if(aboard)sheet.line(exit,active?forward.sheet:[side*.45,meshY+.017,.068],.0044,colour)
+      else{
+        const land=rest(.48*side,-.085),end=rest(.39*side,.145)
+        sheet.line(exit,land,.0044,colour)
+        sheet.line(land,end,.0044,colour)
+        sheet.line(end,rest(.398*side,.24),.0044,colour)
+      }
       for(const pose of [forward,aft]){
-        const out=side*s.crewSide>0?Math.min(1,pose.out*7):0
+        const out=aboard&&side*s.crewSide>0?Math.min(1,pose.out*7):0
         const z=pose===aft?.018:-.135
         const rest:Point=[side*1.086,1.177,z]
         const hook=mix(rest,pose.hook,out)
@@ -100,11 +115,14 @@ export function catCrew(group:T.Group){
         gear.line(plus(adjust,[0,0,-.073]),plus(adjust,[0,0,.073]),.012,pose===aft?orange:black)
       }
     }
-    sheet.line(forward.sheet,forward.grip,.0044,0x287887)
-    sheet.line(forward.grip,plus(forward.grip,[-.031*s.crewSide,-.16,.048]),.0044,0x287887)
-    const grip=mix(aft.base,aft.grip,.84)
+    if(aboard){
+      sheet.line(forward.sheet,forward.grip,.0044,0x287887)
+      sheet.line(forward.grip,plus(forward.grip,[-.031*s.crewSide,-.16,.048]),.0044,0x287887)
+    }
+    const handle=aboard?aft.grip:plus(rest(.64,1.15),[0,.012,0])
+    const grip=mix(aft.base,handle,.84)
     gear.line(aft.base,grip,.009,black)
-    gear.line(grip,mix(aft.base,aft.grip,1.055),.015,0x34444a)
+    gear.line(grip,mix(aft.base,handle,1.055),.015,0x34444a)
     gear.finish()
     sheet.finish()
     return aft.head
