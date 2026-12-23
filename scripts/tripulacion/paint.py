@@ -7,7 +7,7 @@ from mh import TMP,OUTPUT
 from people import people
 id=sys.argv[1];OUT=sys.argv[2] if len(sys.argv)>2 else OUTPUT
 SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03'}
-Z=np.load(f'{TMP}/bake-{id}.npz');D=pickle.load(open(f'/tmp/bake-{id}.pkl','rb'));pid=Z['pid'];SZ=pid.shape[0];part=D['part'];pxm=D['pxm'];rng=np.random.default_rng(3)
+Z=np.load(f'{TMP}/bake-{id}.npz');D=pickle.load(open(f'{TMP}/bake-{id}.pkl','rb'));pid=Z['pid'];SZ=pid.shape[0];part=D['part'];pxm=D['pxm'];rng=np.random.default_rng(3)
 lin=lambda c:np.where(np.array(c)<=.04045,np.array(c)/12.92,((np.array(c)+.055)/1.055)**2.4)
 hexl=lambda h:lin([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
 def ss(a,b,x):
