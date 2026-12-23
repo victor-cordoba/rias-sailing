@@ -317,3 +317,13 @@ Límites: a bordo, manos cerradas y sin gestos; sin parpadeo; la figura sencilla
 - [Referencias de las cuatro clases y candidatos 3D](docs/revisiones/j80-blender/). Las fotografías de fabricantes y los modelos de comparación, incluido el J-80 de BoatUS Foundation, quedan fuera de las mallas, texturas y archivos publicados por el proyecto.
 - La sombra de contacto se hornea localmente con los herrajes y la cubierta propios. Los mapas WebP del juego no requieren conexiones externas. El USDZ deriva de las mallas evaluadas del archivo de trabajo y de sus texturas. La vista de estudio se renderizó con Cycles y se redujo el ruido con Open Image Denoise.
 - Los alzados de Vigo y Cangas son interpretaciones de las alineaciones de las ortofotos ya acreditadas. Teja, galerías, persianas, defensas y escollera se generan en el proyecto. No se incorporan fotos de fachadas ni información nueva de navegación.
+
+### Playa de San Martiño
+
+| Archivo | Origen | Derechos |
+| --- | --- | --- |
+| `martino-arena`, `martino-granito`, `martino-matorral`, `martino-casa` (.webp) | Recortes enderezados, sin sombras amplias y sin costuras de las fotos que hizo el propietario en la playa. [Proceso](scripts/costa/playa/texturas.py). Solo zonas sin personas y sin metadatos. | Fotos propias del propietario del proyecto. Las originales no se guardan aquí. |
+| `martino-arboles` y su relieve (.webp) | Pinos, eucaliptos, tojo y cañas modelados en Blender. [Proceso](scripts/costa/playa/vegetacion.py). | Original del proyecto. |
+| `martino-rocas.bin` | Seis rocas modeladas en Blender. [Proceso](scripts/costa/playa/rocas.py). | Original del proyecto. |
+
+El relieve parte del MDT05 ya acreditado, sin sus escalones de un metro, con detalle añadido por procedimiento. El fondo es una estimación visual para el color del agua, nunca una sonda. La casa, las ruinas, el embarcadero y el arbolado se sitúan a partir de las fotos y son aproximaciones.
