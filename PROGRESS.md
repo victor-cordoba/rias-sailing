@@ -221,7 +221,7 @@ El árbol incluye la 02 de `50eaa2a`, Guixar, perfiles físicos, A Porta, la pri
 
 ### 22 de diciembre de 2026 · Revisión previa de 0.12.0
 
-La rama de trabajo se guardó primero en `2ba697d04bf27eadf450f0b6dc2fb4fda0e5ac92`. Se completaron los seis grupos de Prueba de mar en Cloud y se revisó la [galería](docs/pruebas/0.12.0/). El control inicial no midió rendimiento de Safari. Chromium con Mesa llvmpipe cubrió WebGL 2. WebGPU se comprobó con Dawn por software, con lectura del lienzo en el mismo fotograma.
+La rama de trabajo se guardó primero en `a1931776807ad74d00e81ea096d8a2ad5e8d198c`. Se completaron los seis grupos de Prueba de mar en Cloud y se revisó la [galería](docs/pruebas/0.12.0/). El control inicial no midió rendimiento de Safari. Chromium con Mesa llvmpipe cubrió WebGL 2. WebGPU se comprobó con Dawn por software, con lectura del lienzo en el mismo fotograma.
 
 - **Mandos, tableta e islas**. Pantallas de 390 × 844, 1194 × 834, 1440 × 900 y 874 × 402. Enlace de Cangas, controles de cubierta, escalas de carta y gesto de dos dedos. Comparación de costa y marea en el cantil del Lago a 074°. Ensayo adicional a 393 × 852 con capas, marca, cancelar, costa, confirmación, virada en Oceanis y salida hacia Baiona.
 - **Travesía y puertos**. 623 985 pasos a 60 Hz, 17,208 millas y nueve teselas atravesadas. Ida al faro y regreso enlazados en dist, pausa, reinicio y toma de caña. Vigo, Cangas, San Simón, marina, Trasatlánticos y Rande. Flota comprobó los tres cascos, sonido, regreso a vela, gestos de gobierno, regata, personajes y encuentros.
@@ -230,21 +230,21 @@ La rama de trabajo se guardó primero en `2ba697d04bf27eadf450f0b6dc2fb4fda0e5ac
 
 ### 22 de diciembre de 2026 · 0.12.0 jugable por HTTPS en la PR #26
 
-- **Vista pública temporal**. [Hostinger](https://plucky-lightpink-elk-26.hostingersite.com/) confirmó [cfb328a](https://github.com/victor-cordoba/rias-sailing/commit/cfb328adaff8ca95d2e1dc5ac6943c483fe60f02) en el [comentario del bot](https://github.com/victor-cordoba/rias-sailing/pull/26#issuecomment-7952463430) a las 15:11 UTC. Un único avance de `codex/ria-siguiente-lote` desde `b6bf26d`. [Ensayos en el servidor](docs/pruebas/0.12.0/#comprobación-pública-en-hostinger), 30/30 comparaciones de bytes y control de portada, JS, CSS y versión por `scripts/check-preview.mjs`. La compilación limpia del SHA, con npm ci, 315 pruebas, TypeScript y Vite, coincidió con todo el directorio dist. También pasaron la malla, el importador y el recorrido del piloto sobre ese SHA.
+- **Vista pública temporal**. [Hostinger](https://plucky-lightpink-elk-26.hostingersite.com/) confirmó [9ee6abd](https://github.com/victor-cordoba/rias-sailing/commit/9ee6abd4a861e135bbef9a1585b17781c8d2369f) en el [comentario del bot](https://github.com/victor-cordoba/rias-sailing/pull/26#issuecomment-7952463430) a las 15:11 UTC. Un único avance de `codex/ria-siguiente-lote` desde `b6bf26d`. [Ensayos en el servidor](docs/pruebas/0.12.0/#comprobación-pública-en-hostinger), 30/30 comparaciones de bytes y control de portada, JS, CSS y versión por `scripts/check-preview.mjs`. La compilación limpia del SHA, con npm ci, 315 pruebas, TypeScript y Vite, coincidió con todo el directorio dist. También pasaron la malla, el importador y el recorrido del piloto sobre ese SHA.
 - **Sin sesión en Chromium**. [Fariña Express](https://plucky-lightpink-elk-26.hostingersite.com/?modo=farina) en 1194 × 834 permitió cargar, acelerar, pausar y volver al velero. [El ILCA](https://plucky-lightpink-elk-26.hostingersite.com/?modo=vuelco) en 852 × 393 completó el vuelco y el reembarque con tres acciones táctiles y pausa. Sin errores de consola o red en estos recorridos. El enlace privado de Cloud no se usó para el iPad.
 - **Dominio principal**. [sailing.victorcordoba.com](https://sailing.victorcordoba.com/) conserva `8b12fcf`, 0.10.0 · `9d774480046d`. Verificadas las 28 comparaciones de bytes, la portada y la huella con y sin parámetro. [Prueba de mar de la PR](https://github.com/victor-cordoba/rias-sailing/actions/runs/51092035411) quedó sin máquina en los seis grupos. Todas las anotaciones señalan pagos o límite de gasto. No hay reintentos, fusión ni cambios de facturación. Antes de integrar, comprobar de nuevo estado, capacidad, cabecera y base. Mantener la vista disponible.
 - **Continuidad**. El siguiente commit documental en `codex/maniobras-y-tripulacion` deja constancia de la prueba pública. No trasladar solo ese registro a la PR abierta. Próximo trabajo visual en materiales del J/80, anatomía de los patrones, reflejo bajo crestas y variación de fachadas a corta distancia entre Vigo y Cangas. La comparación con fotografía y el rendimiento de Safari físico siguen abiertos.
 
 ### 22 de diciembre de 2026 · Fachadas y apoyos tras 0.12.0
 
-- **Rama**. `codex/maniobras-y-tripulacion`, base `250ac03662fe0d18677247d468f0910b076ad7c3`. La PR #26 permanece en `cfb328a`. Sin publicación, cambios en main ni ejecuciones de Actions.
+- **Rama**. `codex/maniobras-y-tripulacion`, base `d2294fa38ca90aaf226ce3d48cb27841a32f7d9f`. La PR #26 permanece en `9ee6abd`. Sin publicación, cambios en main ni ejecuciones de Actions.
 - **Juego**. Prismáticos a As Avenidas y al paseo de Cangas. Plantas y galerías a escala, persianas, vidrio, bajos, balconadas y toldos. Zócalos adaptados a las laderas y arbolado menos regular. [Antes y después, límites y medidas](docs/pruebas/fachadas/).
 - **Verificación en memoria**. El ejecutor de este hilo falló antes del shell. Se leyeron los archivos de la rama por el conector de GitHub. En V8, con el compilador de TypeScript 5.9.3, Three.js r180 y adaptadores para pruebas, archivos y descompresión, pasaron 315 casos de partida y 320 del lote. Análisis estricto sin errores en 142 fuentes. Generación de GLSL y WGSL para los tres materiales, sin ejecución en GPU. El guion de paso completó el barrido de 51 salidas, Rande en ambos sentidos y las conexiones de Vigo y Rodas con Baiona con los tres cascos. Las 3610 entradas de obstáculos coinciden con la base.
 - **Pendiente en Cloud operativo**. Node 24, npm ci, npm run check, Vite, WebGL 2 y WebGPU en navegador, Safari físico, fotografías desde el agua y rendimiento. Queda prohibido lanzar la matriz por cambios parciales durante la pausa solicitada por el propietario.
 
 ### 22 de diciembre de 2026 · Escotas y puesto de maniobra
 
-Trabajo sobre `34facd3` en `codex/maniobras-y-tripulacion`. La [comparativa en cubierta](docs/revisiones/herrajes/) muestra la caña laminada del J/80 y los winches del J/80 y el Oceanis. El ILCA comparte el trenzado. El acero y las escotillas del J/80 usan la misma base de proyección de las velas que el agua. Los ejercicios de winche y escota individual siguen abiertos.
+Trabajo sobre `2a72ab1` en `codex/maniobras-y-tripulacion`. La [comparativa en cubierta](docs/revisiones/herrajes/) muestra la caña laminada del J/80 y los winches del J/80 y el Oceanis. El ILCA comparte el trenzado. El acero y las escotillas del J/80 usan la misma base de proyección de las velas que el agua. Los ejercicios de winche y escota individual siguen abiertos.
 
 Pasaron 325 casos de 72 archivos con el adaptador de V8. Análisis estricto de 145 fuentes TypeScript sin errores. Se generaron 58 variantes GLSL y WGSL de los materiales de los tres aparejos, sin compilar en un controlador real. Se inspeccionaron proyecciones por CPU de ambos costados, las dos amuras, la caña y el Oceanis. Pendientes Node 24, `npm ci`, `npm run check`, Vite, navegador, funcionamiento en Safari y comparación con fotografías de cubierta. La batería por defecto de Actions no se ha ampliado. Los nuevos encuadres son opcionales y se indican en [la revisión visual](VISUAL_QA.md).
 
@@ -309,7 +309,7 @@ En el lote que incluye [el Cat 16](docs/revisiones/cat16/) se comprobaron 381 ca
 
 ### Publicación solicitada · PR 26
 
-La revisión de código de `2639be5` terminó sin hallazgos. Hostinger confirmó ese commit en la vista de la PR. [Fusión en main](https://github.com/victor-cordoba/rias-sailing/pull/26) a las 22:34 UTC del 22 de diciembre de 2026. Árbol idéntico en `0a5a9a6`, cero ejecuciones nuevas de Actions. El dominio sirvió la 0.13.0, huella `daf9e8e82cc4`. [Capturas y comprobaciones](docs/pruebas/0.13.0/) y [diferencias de tres JPEG](docs/HOSTINGER.md). El siguiente lote parte de esa fusión en la misma rama de trabajo.
+La revisión de código de `e2a6420` terminó sin hallazgos. Hostinger confirmó ese commit en la vista de la PR. [Fusión en main](https://github.com/victor-cordoba/rias-sailing/pull/26) a las 22:34 UTC del 22 de diciembre de 2026. Árbol idéntico en `c3b6323`, cero ejecuciones nuevas de Actions. El dominio sirvió la 0.13.0, huella `daf9e8e82cc4`. [Capturas y comprobaciones](docs/pruebas/0.13.0/) y [diferencias de tres JPEG](docs/HOSTINGER.md). El siguiente lote parte de esa fusión en la misma rama de trabajo.
 
 ### 22 de diciembre · Gamelas en la arena · posterior a la 0.13.0
 
@@ -321,11 +321,11 @@ Se observaron tres JPEG distintos en la red de distribución. En la rama se pres
 
 ### 22 de diciembre de 2026 · ILCA y pausa del desarrollo
 
-En `codex/maniobras-y-tripulacion`, tras las gamelas (`56869c5`) y las ortofotos (`d341ddd`), se ajustaron la postura del regatista, la transferencia de la caña, el recorrido de la escota y la cámara del ILCA. [Vistas antes y después](docs/revisiones/ilca-hiking/). El cambio es de postura y representación. Falta modelar la contribución del desplazamiento del peso al par adrizante.
+En `codex/maniobras-y-tripulacion`, tras las gamelas (`c3c41f0`) y las ortofotos (`75a4900`), se ajustaron la postura del regatista, la transferencia de la caña, el recorrido de la escota y la cámara del ILCA. [Vistas antes y después](docs/revisiones/ilca-hiking/). El cambio es de postura y representación. Falta modelar la contribución del desplazamiento del peso al par adrizante.
 
 Pasaron 389 pruebas de 85 archivos en V8 con adaptadores, incluidas las [cuatro específicas](tests/ilca-pose.test.mjs). TypeScript 5.9.3 sin diagnósticos. El ensayo de paso con 100 salidas incluyó Rodas a Baiona y vuelta. Por el fallo del ejecutor Cloud quedan pendientes `npm ci`, `npm run check` con Node 24 y la revisión de este lote en navegador, Safari físico y WebGPU. Las capturas de producción corresponden a la 0.13.0.
 
-El propietario pidió una pausa. Se desactivó la tarea horaria y se dejó [el relevo](NEXT_TASKS.md). Sin nueva publicación del lote. La referencia pública es `main` en `0a5a9a6`, versión 0.13.0, huella `daf9e8e82cc4`.
+El propietario pidió una pausa. Se desactivó la tarea horaria y se dejó [el relevo](NEXT_TASKS.md). Sin nueva publicación del lote. La referencia pública es `main` en `c3b6323`, versión 0.13.0, huella `daf9e8e82cc4`.
 
 ### 22 de diciembre de 2026 · 0.14.0 · Viradas, ceñida y regata
 
@@ -335,19 +335,19 @@ La boya A de la regata pasa a barlovento de la línea, con dos largos abiertos d
 
 Pasaron 403 pruebas, TypeScript, la compilación y el ensayo de las ocho travesías con los cuatro barcos. Sin gasto de Actions. No se ha probado en Safari físico ni en WebGPU.
 
-La 0.14.0 se integró en la [PR #27](https://github.com/victor-cordoba/rias-sailing/pull/27), `51b3988`, junto con el logo y la paleta 02. Hostinger la compiló y publicó el 23 de diciembre a las 00:16 UTC con la huella `0135d2489e94`, la misma que en local. Cero ejecuciones de Actions. Versión anterior recuperable: `0a5a9a6`.
+La 0.14.0 se integró en la [PR #27](https://github.com/victor-cordoba/rias-sailing/pull/27), `e254e92`, junto con el logo y la paleta 02. Hostinger la compiló y publicó el 23 de diciembre a las 00:16 UTC con la huella `0135d2489e94`, la misma que en local. Cero ejecuciones de Actions. Versión anterior recuperable: `c3b6323`.
 
 ### 23 de diciembre de 2026 · 0.15.0 · Luz, costa, tripulación y Fariña Express
 
-Reúne `c34hn3` hasta `e45d200` (Fariña Express) y `nu0hug` hasta `a3d7595` (luz, mar, costa y personas modeladas). León revisó las caras de Infiesta, Gabi y Grumete Patoso y pidió rehacerlas, así que esta versión lleva las figuras originales de Gabi e Infiesta de `42fdea5` y deja fuera a Patoso. Para recuperarlos, revertir el commit «Aplaza las caras» antes de unir los modelos nuevos.
+Reúne `c34hn3` hasta `c548396` (Fariña Express) y `nu0hug` hasta `8a01202` (luz, mar, costa y personas modeladas). León revisó las caras de Infiesta, Gabi y Grumete Patoso y pidió rehacerlas, así que esta versión lleva las figuras originales de Gabi e Infiesta de `c195b03` y deja fuera a Patoso. Para recuperarlos, revertir el commit «Aplaza las caras» antes de unir los modelos nuevos.
 
-Se añadió después el Gaspar modelado (`5afdb2c`). Se corrigió que una vista en pausa conservara la figura antigua al terminar la descarga del tripulante. [Comprobaciones y capturas](docs/revisiones/0.15.0/). Sin gasto de Actions.
+Se añadió después el Gaspar modelado (`35704e2`). Se corrigió que una vista en pausa conservara la figura antigua al terminar la descarga del tripulante. [Comprobaciones y capturas](docs/revisiones/0.15.0/). Sin gasto de Actions.
 
-La 0.15.0 se integró en la [PR #28](https://github.com/victor-cordoba/rias-sailing/pull/28), `27b1214`. Hostinger la publicó el 23 de diciembre a las 03:52 UTC con la huella `c23369dbaf17`, la misma que en local. Cero ejecuciones de Actions. Versión anterior recuperable: `51b3988`.
+La 0.15.0 se integró en la [PR #28](https://github.com/victor-cordoba/rias-sailing/pull/28), `a65342f`. Hostinger la publicó el 23 de diciembre a las 03:52 UTC con la huella `c23369dbaf17`, la misma que en local. Cero ejecuciones de Actions. Versión anterior recuperable: `e254e92`.
 
 ### 23 de diciembre de 2026 · Astillero, rótulos, Cíes y primera línea de costa
 
-Trabajo en paralelo en `codex/j80-blender-pbr`. Integra `main` en `69ed2f3` y el trabajo de Claude en `145c867`, incluida la ropa de `4bab8d3`. [Galería y referencias](docs/revisiones/j80-blender/) · [Archivos editables y USDZ](art/flota/).
+Trabajo en paralelo en `codex/j80-blender-pbr`. Integra `main` en `6c1abd9` y el trabajo de Claude en `f9f8f88`, incluida la ropa de `a04664a`. [Galería y referencias](docs/revisiones/j80-blender/) · [Archivos editables y USDZ](art/flota/).
 
 - El J/80 Percebe Salvaje tiene bañera rebajada con brazolas editables, apoyapiés, bolsas, cierres y tarima. El Láser Fariña incorpora la bañera, la cincha y la aduja revisadas. El Oceanis 34.1 El Kraken lleva dos portillos por banda, ruedas de tres radios y 57 tablas con veta y rugosidad. El Cat 16 estrena patines y trampolín perforado. Los tres nombres se leen en ambas bandas. La insignia y los foques comparten el perfil de las Cíes desde Samil.
 - La mayor y el foque del J/80 responden a la presión y la tensión estimadas. Su reflejo de casco acompaña la escora. El frente de Vigo y Cangas gana detalle en ventanas, galerías, tejas, muelles, defensas y lonja. Se conservan las limitaciones de la polar y las alturas de los edificios son aproximadas.
@@ -358,7 +358,7 @@ Trabajo en paralelo en `codex/j80-blender-pbr`. Integra `main` en `69ed2f3` y el
 
 ### 23 de diciembre de 2026 · Siete velas y línea de agua
 
-En `codex/j80-blender-pbr`, el cambio `877e603` incluye el acabado de la tripulación de `5636206` y el selector de `67c5645`. La rama recoge también la referencia del ILCA 7 de `main` en `23256e6`. [Galería, vídeo del foque y mediciones de las mallas](docs/pruebas/flota-velas/) · [Modelos y reproducción del estudio](art/flota/).
+En `codex/j80-blender-pbr`, el cambio `b8b316c` incluye el acabado de la tripulación de `0d754bb` y el selector de `ac62a25`. La rama recoge también la referencia del ILCA 7 de `main` en `2d4075c`. [Galería, vídeo del foque y mediciones de las mallas](docs/pruebas/flota-velas/) · [Modelos y reproducción del estudio](art/flota/).
 
 - Las siete velas de los cuatro barcos se deforman según su corte, el viento aparente y la tensión estimada. Un total de 42 catavientos se anclan a la malla deformada, tres pares por vela. La señal de ajuste es común a las tres alturas y se invierte al cambiar de amura. Se conservan las polares de juego. A contraluz se distinguen las costuras, los refuerzos y los pliegues de los puños.
 - En calidad equilibrada, el reflejo del costado toma las secciones de cada casco y deja libre el hueco entre los patines del Cat 16. Se corrigió el atributo de trama de la ropa de la tripulación que impedía dibujarla con WebGPU.
@@ -369,4 +369,4 @@ En `codex/j80-blender-pbr`, el cambio `877e603` incluye el acabado de la tripula
 
 ### 23 de diciembre de 2026 · 0.16.0 · Percebe Salvaje, Fariña y El Kraken
 
-Une `codex/j80-blender-pbr` hasta `98d07c2`. Quedan fuera, a petición de León, el selector 3D y las figuras nuevas de Infiesta, Gabi y Grumete Patoso. O Capitán do Carallo se puede elegir en los cuatro barcos y ocupa el sitio de quien tuviera guardado a Infiesta. Al abrir, una portada antigua guardada por el navegador se renueva sola. [Comprobaciones y capturas](docs/revisiones/0.16.0/). Versión anterior recuperable: `23256e6`.
+Une `codex/j80-blender-pbr` hasta `9734f6b`. Quedan fuera, a petición de León, el selector 3D y las figuras nuevas de Infiesta, Gabi y Grumete Patoso. O Capitán do Carallo se puede elegir en los cuatro barcos y ocupa el sitio de quien tuviera guardado a Infiesta. Al abrir, una portada antigua guardada por el navegador se renueva sola. [Comprobaciones y capturas](docs/revisiones/0.16.0/). Versión anterior recuperable: `2d4075c`.

@@ -8,7 +8,7 @@
 
 [![El mismo J/80 de babor antes y después de ajustar el contraluz, las costuras y el tejido](contraluz.jpg)](contraluz.jpg)
 
-El recorte de la izquierda pertenece al punto de partida de esta revisión, con el acabado de tripulación integrado en `a807d03`. A la derecha se ve el aparejo nuevo. Las tomas mantienen encuadre, hora, posición y escora. La primera se hizo con WebGL 2 y la segunda con WebGPU en Chromium por software. Las dos usan los materiales del juego.
+El recorte de la izquierda pertenece al punto de partida de esta revisión, con el acabado de tripulación integrado en `19b1a0f`. A la derecha se ve el aparejo nuevo. Las tomas mantienen encuadre, hora, posición y escora. La primera se hizo con WebGL 2 y la segunda con WebGPU en Chromium por software. Las dos usan los materiales del juego.
 
 El paso de luz por [el tejido](../../../src/sail-material.ts) se calcula según la orientación de cada zona del paño. La doble tela de los refuerzos transmite menos luz. La [textura de normales](../../../src/sailcloth.ts) recoge las costuras, los pliegues de los puños y el relieve de la trama. La anchura física de un píxel de tejido se reduce hacia el puño de driza.
 

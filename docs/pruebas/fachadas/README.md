@@ -1,6 +1,6 @@
 # Desde la marina de Vigo y la escollera de Cangas
 
-Comparación de geometría de la base `250ac03` y el lote de fachadas. Son proyecciones de diagnóstico por software de las mallas de Three.js. Se utilizó el mismo campo de alturas, el mismo encuadre y muestreo 3 × 3 en cada par. Cielo, agua, vegetación e iluminación tienen una representación simplificada. La comparación de brillos, sombras, reflejos y nitidez de los niveles lejanos requiere el navegador.
+Comparación de geometría de la base `d2294fa` y el lote de fachadas. Son proyecciones de diagnóstico por software de las mallas de Three.js. Se utilizó el mismo campo de alturas, el mismo encuadre y muestreo 3 × 3 en cada par. Cielo, agua, vegetación e iluminación tienen una representación simplificada. La comparación de brillos, sombras, reflejos y nitidez de los niveles lejanos requiere el navegador.
 
 ## As Avenidas desde la marina
 
