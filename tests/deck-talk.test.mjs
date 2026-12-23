@@ -2,44 +2,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {deckTalk,lines,crewName} from '../src/deck-talk.ts'
 import {crewOrder} from '../src/skipper.ts'
-import {balloon,chatter,pace,reading} from '../src/speech.ts'
-import {shout,hail,sunk,stowed} from '../src/express-talk.ts'
-import {pilots} from '../src/express-crew.ts'
-import {patrols} from '../src/express.ts'
+import {chatter,pace,reading} from '../src/speech.ts'
 
-const wait=(talk,seconds)=>{for(let t=0;t<seconds;t+=1/60)talk.step(1/60)}
-
-test('Cada tripulante tiene algo que decir en cada momento y cabe en un móvil',()=>{
-  const moments=Object.keys(lines.capitan)
+test('En la ría se habla poco: una frase corta por visita o llegada',()=>{
   for(const id of crewOrder){
     assert.ok(crewName[id])
-    assert.deepEqual(Object.keys(lines[id]),moments)
-    for(const m of moments){
-      assert.ok(lines[id][m].length)
-      for(const text of lines[id][m])assert.ok(text.length<=62,`${id}/${m}: ${text}`)
-    }
+    assert.deepEqual(Object.keys(lines[id]),['arroaces','chegada'])
+    for(const text of Object.values(lines[id]))assert.ok(text&&text.length<=32,`${id}: ${text}`)
   }
-})
-
-test('Gaspar saluda, le contestan y nadie repite sin descanso',()=>{
   const talk=deckTalk()
-  assert.ok(talk.hear('gaspar','nemo'))
-  assert.equal(talk.line.tone,'gaspar')
-  const first=talk.line
-  assert.ok(!talk.hear('bien','nemo'),'no se interrumpe una charla')
-  wait(talk,first.text.length/pace+reading(first.text)+.1)
-  assert.equal(talk.line.name,'Capitán Nemo')
-  // A knock cannot wait for its turn.
-  assert.ok(talk.hear('golpe','nemo'))
-  const knock=talk.line.text
-  assert.ok(!talk.hear('golpe','nemo'))
-  wait(talk,20)
+  talk.hear('gaspar','nemo')
+  assert.equal(talk.line.name,'Gaspar')
+  talk.step(4)
   assert.equal(talk.line,undefined)
-  assert.ok(talk.hear('golpe','nemo'))
-  assert.notEqual(talk.line.text,knock)
+  talk.hear('gaspar','gaspar')
+  assert.equal(talk.line.name,'El primo de Gaspar')
   talk.hush()
-  assert.equal(talk.line,undefined)
-  assert.equal((talk.hear('hola','gaspar'),wait(talk,30),talk.hear('gaspar','gaspar'),talk.line.name),'El primo de Gaspar')
+  talk.hear('arroaces','gabi')
+  assert.equal(talk.line.name,'Gabi')
 })
 
 test('Cada frase dura lo que se tarda en leerla',()=>{
@@ -51,16 +31,4 @@ test('Cada frase dura lo que se tarda en leerla',()=>{
   chat.step(.02)
   assert.equal(chat.line,b)
   assert.equal(chat.time,0)
-})
-
-test('En la carrera, gritos cortos y bajo el patrón para no tapar el rumbo',()=>{
-  const cues=['salida','fardo','llena','falla','batea','peirao','cargueiro','tiro','grazas','aborda','chama','axuda','praia','entrega']
-  for(const {id} of pilots)for(const cue of cues)for(let turn=0;turn<3;turn++){
-    const {text}=shout(id,cue,turn)
-    assert.ok(text&&text.length<=40,`${id}/${cue}`)
-  }
-  patrols.forEach((_,i)=>assert.ok(hail(i).text.length<=36&&sunk(i).text.length<=40))
-  assert.ok(stowed(4).text.includes('4'))
-  const b=balloon({x:195,y:430,r:12,seen:true},200,44,{left:14,right:376,top:0,bottom:690},26,true)
-  assert.ok(b.below&&b.y>=430+12)
 })

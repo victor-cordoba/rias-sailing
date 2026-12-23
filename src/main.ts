@@ -96,16 +96,15 @@ async function launch(){
   crew.onchange=()=>{
     showFace()
     talk.hush()
-    hear('hola')
     try{localStorage.setItem('ria-tripulante',crew.value)}catch{}
   }
   // The crew talks from the boat and Gaspar from the water.
   const talk=deckTalk(),deck=document.createElement('div')
   deck.id='deck-talk'
   canvas.after(deck)
-  const balloon=speech(deck)
-  const hear=(moment:Moment,play=false)=>talk.hear(moment,skipperId(crew.value),play)
-  let heardHit=-Infinity,lastRemark=0,met:Visit|undefined,aboard=false
+  const balloon=speech(deck,true)
+  const hear=(moment:Moment)=>talk.hear(moment,skipperId(crew.value))
+  let met:Visit|undefined
   function talkRoom():Room{
     const box=(q:string)=>document.querySelector(q)!.getBoundingClientRect()
     if(innerHeight<520)return {left:box('footer section:first-of-type').right+12,right:box('footer section:last-of-type').left-12,
@@ -1360,7 +1359,6 @@ async function launch(){
           lastStrike=undefined
           visit=undefined
         }else{
-          hear('arriba')
           get('board').value='100'
           trimBoard()
           orient()
@@ -1538,27 +1536,10 @@ async function launch(){
           }
         }
       }
-      if(!paused){
-        lastRemark=Math.min(lastRemark,s.time)
-        if(!aboard){
-          aboard=true
-          if(cruise&&!guide&&!guest&&s.time>=welcome)hear('hola')
-        }
-        if(hit&&heardHit!==hitTime){
-          heardHit=hitTime
-          if(hit.reason==='Encallado')hear('varada')
-          else if(hit.reason==='Colisión')hear('golpe')
-        }else if(Math.abs(s.risk)>.2)hear('escora')
-        else if(cruise&&!guide&&!arrived){
-          if(visit&&visit!==met){
-            // He says hello once he is out of the water.
-            if(s.time-visit.start>2.3&&hear(visit.kind,visit.play))met=visit
-          }else if(!alert&&s.time-lastRemark>45&&waterSpeed(s)>3.5*knot){
-            lastRemark=s.time
-            hear('bien')
-          }else if(inIrons(s,c))hear('proa')
-          else if(!c.wind&&waterSpeed(s)<.35)hear('calma')
-        }
+      // Said once, when they are out of the water and no warning is up.
+      if(visit&&visit!==met&&!paused&&!alert&&s.time-visit.start>2.3){
+        met=visit
+        hear(visit.kind)
       }
       if(!alert&&s.time<welcome){
         alert='Sigues donde lo dejaste'
