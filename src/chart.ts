@@ -229,7 +229,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     ctx.beginPath();ctx.moveTo(0,-size);ctx.lineTo(size*.6,size*.75)
     ctx.lineTo(0,size*.44);ctx.lineTo(-size*.6,size*.75);ctx.closePath()
     ctx.fillStyle=color;ctx.fill()
-    ctx.strokeStyle='#082735';ctx.lineWidth=1.5;ctx.stroke()
+    ctx.strokeStyle='#0d263e';ctx.lineWidth=1.5;ctx.stroke()
     ctx.restore()
   }
   function draw(){
@@ -382,9 +382,9 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       ctx.textBaseline='middle'
       pins.forEach((p,i)=>{
         const x=X(p.x),y=Y(p.z)
-        disc(x,y,i<2?6:10,'#092e44')
+        disc(x,y,i<2?6:10,'#0d263e')
         disc(x,y,i<2?4:8,i<2?'#ff6331':'#ffce55')
-        if(i>=2){ctx.fillStyle='#092e44';ctx.fillText(i===2?'A':'B',x,y)}
+        if(i>=2){ctx.fillStyle='#0d263e';ctx.fillText(i===2?'A':'B',x,y)}
       })
       for(const rival of race.rivals){
         const x=X(rival.s.x),y=Y(rival.s.z)
@@ -427,13 +427,13 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     ctx.fillStyle='#007b7966';ctx.fill()
     ctx.strokeStyle='#00716e';ctx.lineWidth=1.5;ctx.stroke()
     ctx.restore()
-    ctx.strokeStyle='#092e44';ctx.lineWidth=2.5
+    ctx.strokeStyle='#0d263e';ctx.lineWidth=2.5
     line(bx,by,bx+Math.sin(boat.heading*rad)*38,by-Math.cos(boat.heading*rad)*38)
-    disc(bx,by,16,'#ffffffed');disc(bx,by,14,'#082735')
+    disc(bx,by,16,'#ffffffed');disc(bx,by,14,'#0d263e')
     needle(bx,by,boat.heading,'white',12)
 
     ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
-    disc(42,42,36,'#082735f2')
+    disc(42,42,36,'#0d263ef2')
     ctx.strokeStyle='#cee9fa';ctx.lineWidth=1
     for(let i=0;i<360;i+=15){
       const x=Math.sin(i*rad),y=-Math.cos(i*rad),r=i%45===0?29:32
@@ -442,11 +442,11 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     needle(42,42,0,'#ff9475',12)
     label('N',42,20);label('S',42,64);label('O',20,42);label('E',64,42)
     if(wind.wind>0){
-      disc(w-30,30,22,'#082735e6')
-      needle(w-30,30,reciprocal(wind.from),'#ffce78',15)
-      disc(w-30+Math.sin(wind.from*rad)*14,30-Math.cos(wind.from*rad)*14,3.5,'#70ffb8')
+      disc(w-30,30,22,'#0d263ee6')
+      needle(w-30,30,reciprocal(wind.from),'#ffb139',15)
+      disc(w-30+Math.sin(wind.from*rad)*14,30-Math.cos(wind.from*rad)*14,3.5,'#fff6e8')
     }
-    ctx.fillStyle='#082735e6';ctx.fillRect(8,h-36,bar+80,28)
+    ctx.fillStyle='#0d263ee6';ctx.fillRect(8,h-36,bar+80,28)
     ctx.strokeStyle='white';line(16,h-22,16+bar,h-22)
     for(const x of [16,16+bar])line(x,h-26,x,h-18)
     label(zoom>3?Math.round(step)+' m':(step/mile).toString().replace('.',',')+' M',48+bar,h-22)
