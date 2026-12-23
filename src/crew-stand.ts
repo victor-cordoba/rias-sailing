@@ -44,7 +44,6 @@ export function handsFor(id:Role):Hands|undefined{
 type Hem={colour:number,rough:number,top:number,bottom:number,edge?:number}
 const hems:Partial<Record<Role,Hem>>={
   nemo:{colour:0xd59a2c,rough:.55,top:.10,bottom:-.105,edge:0x1d2f45},
-  gabi:{colour:0xd3d5d6,rough:.75,top:.11,bottom:-.085},
   infiesta:{colour:0x46423f,rough:.95,top:.10,bottom:-.085},
   patoso:{colour:0xd9d9d4,rough:.9,top:.11,bottom:-.095},
   capitan:{colour:0x1b2740,rough:.92,top:.11,bottom:-.12}
