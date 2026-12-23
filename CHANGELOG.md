@@ -10,6 +10,7 @@
 - Las tres islas toman el mismo brezal y granito. Afloramientos y bolos escaneados en los acantilados, solo cerca del barco.
 - Cabo Home, las Estelas y Monteferro siguen el mismo método, con el pie de roca desnudo y la banda oscura de la marea. Los bolos antiguos de Monteferro se retiran.
 - Pie de la muralla de Monterreal con granito y rocas escaneadas. Tono de brezal en las laderas altas de la ría.
+- Arboledas en los montes de Vigo, Cangas, Morrazo y Baiona, situadas según el color de la ortofoto. Dos triángulos por arboleda y la mitad de ellas a distancia.
 
 ## En desarrollo
 
