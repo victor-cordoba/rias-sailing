@@ -46,7 +46,14 @@ function bake(){
     const dx=sample(x+1,y)-sample(x-1,y),dy=sample(x,y+1)-sample(x,y-1)
     slopes[k/4]=.7*dy-.45*dx+.18*(sample(x,y+4)-sample(x,y-4))
     const inv=127/Math.hypot(dx,dy,1)
-    bytes[k]=128-dx*inv;bytes[k+1]=128-dy*inv;bytes[k+2]=128+inv;bytes[k+3]=255
+    bytes[k]=128-dx*inv;bytes[k+1]=128-dy*inv;bytes[k+2]=128+inv
+    // Pack the envelope of a wind patch into the unused alpha channel.
+    // Integer frequencies keep both its value and its slope continuous at
+    // the join. It drifts with each train without another texture fetch.
+    const u=x*2*Math.PI/size,v=y*2*Math.PI/size
+    const turn=.55*Math.sin(3*u-v)+.73*Math.cos(u+3*v)
+    const gust=.45*Math.sin(2*u+v+turn)+.31*Math.cos(4*v-u+turn)+.24*Math.sin(6*u-3*v+.85*Math.cos(3*v-u))
+    bytes[k+3]=Math.round(127.5*(1+gust))
   }
   // Cross three trains at different scales. Integer cycles and a periodic
   // warp retain the same phase on both sides of the texture. Bake once,

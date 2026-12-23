@@ -1,9 +1,9 @@
 import * as T from 'three/webgpu'
 import {foamLight} from './daylight.ts'
-import {attribute,cameraPosition,float,mix,normalMap,normalWorldGeometry,positionViewDirection,positionWorld,
+import {attribute,cameraPosition,float,mix,normalMap,normalWorldGeometry,positionWorld,
   smoothstep,texture,uniform,uv,vec2,vec3,vec4} from 'three/tsl'
 
-// Three scales of the same baked spectrum, turned against each other so
+// Four scales of the same baked spectrum, turned against each other so
 // their tiles never line up. Metres per tile, turn, weight of the slope and
 // drift relative to the wind ripples. World anchored, like the buoyancy.
 export const trains=[
@@ -77,12 +77,24 @@ export function seaSurface(ripples:T.Texture){
   function material(){
     const mat=new T.MeshPhysicalNodeMaterial({side:T.DoubleSide,vertexColors:true,ior:1.333,roughness:.08})
     const metres=uv().mul(14)
-    const range=positionWorld.sub(cameraPosition).length()
-    const slope=trains.map((train,i)=>{
+    const eye=positionWorld.sub(cameraPosition)
+    const range=eye.length()
+    const trainMaps=trains.map((train,i)=>{
       const c=Math.cos(train.turn),s=Math.sin(train.turn)
       const p=vec2(metres.x.mul(c).sub(metres.y.mul(s)),metres.x.mul(s).add(metres.y.mul(c))).div(train.span)
-      const n=texture(ripples,p.add(offsets[i])).xy.mul(2).sub(1)
-      return vec2(n.x.mul(c).add(n.y.mul(s)),n.y.mul(c).sub(n.x.mul(s))).mul(train.span<2?smoothstep(4,34,range).oneMinus().mul(train.weight):float(train.weight))
+      return texture(ripples,p.add(offsets[i]))
+    })
+    // A local gust roughens the capillaries more than the long waves.
+    // Cross the envelopes at different drifts to leave moving patches of
+    // smooth water between broken highlights. Keep the far sea unchanged.
+    const gust=trainMaps[0].a.mul(.54).add(trainMaps[1].a.mul(.28)).add(trainMaps[2].a.mul(.18))
+      .sub(.5).mul(smoothstep(9,92,range).oneMinus())
+    const slope=trains.map((train,i)=>{
+      const c=Math.cos(train.turn),s=Math.sin(train.turn)
+      const n=trainMaps[i].xy.mul(2).sub(1)
+      const amplitude=gust.mul(train.span<5?1.62:train.span<20?.93:.29).add(1)
+      const fade=train.span<2?smoothstep(4,34,range).oneMinus().mul(train.weight):float(train.weight)
+      return vec2(n.x.mul(c).add(n.y.mul(s)),n.y.mul(c).sub(n.x.mul(s))).mul(fade).mul(amplitude)
     }).reduce((a,b)=>vec2(a.add(b)) as typeof a)
     // Slopes smaller than a pixel become gloss: widen the reflection with
     // distance instead of letting single ripples sparkle.
@@ -97,13 +109,15 @@ export function seaSurface(ripples:T.Texture){
     const base=attribute('color','vec3')
     mat.vertexColors=false
     mat.colorNode=vec4(mix(base,vec3(.83,.88,.88),froth),1)
-    mat.roughnessNode=mix(rough.add(far.mul(.2)),float(.85),froth)
+    mat.roughnessNode=mix(rough.add(gust.mul(.052)).add(far.mul(.2)),float(.85),froth)
     // Low sun through the thin upper part of a wave, seen against it.
-    const against=positionViewDirection.dot(vec3(0,0,1)).abs().oneMinus().mul(.35).add(.65)
+    const view=eye.normalize()
+    const against=view.dot(sun).max(0).pow(3).mul(1.55).add(.46)
     const crest=smoothstep(.02,.75,positionWorld.y.sub(level))
     const lean=normalWorldGeometry.xz.dot(sun.xz).negate().max(0)
-    mat.emissiveNode=vec3(.008,.075,.062).mul(crest.mul(.55).add(lean.mul(1.3))).mul(glow).mul(against).mul(froth.oneMinus())
-      .mul(smoothstep(60,420,range).oneMinus())
+    const scatter=vec3(.008,.075,.062).mul(crest.mul(.55).add(lean.mul(1.3))).mul(glow).mul(against)
+    const body=vec3(.001,.014,.012).mul(foamLight).mul(normalWorldGeometry.dot(view).abs()).mul(gust.add(1))
+    mat.emissiveNode=scatter.add(body).mul(froth.oneMinus()).mul(smoothstep(60,420,range).oneMinus())
     return mat
   }
   function update(cx:number,cz:number,dx:number,dz:number,breeze:number,light:T.Vector3,direct:number,tide:number){

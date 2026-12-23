@@ -1,5 +1,7 @@
 # Siguientes tareas
 
+**23 de diciembre · rama paralela `codex/j80-blender-pbr`**. [Revisar las velas y la línea de agua](docs/pruebas/flota-velas/) junto con las [cubiertas, las Cíes y la costa de Vigo y Cangas](docs/revisiones/j80-blender/). La rama incluye la portada de `23256e6`, la tripulación de `5636206` y el selector de `67c5645`. Medir memoria y fluidez al cambiar de barco en Safari de iPad y abrir los cuatro [USDZ](art/flota/) en Vista rápida. Revisar con el otro hilo antes de unir y mantener el ahorro de Actions.
+
 **Reanudado el 22 de diciembre de 2026 UTC.** La 0.14.0 reúne las viradas, las curvas de velocidad, la [regata con ceñida](docs/pruebas/0.14.0/), las gamelas, las tres ortofotos y el timonel del ILCA. La 0.15.0 añade la luz, la costa y la tripulación modeladas y la nueva Fariña Express. Para la siguiente versión se preparan Pirata Fracasado y el selector 3D de tripulantes. Falta medir el rendimiento en un iPhone y un iPad reales. Pendiente de física: par adrizante según el peso en el ILCA, spinnaker y guardar la partida.
 
 Al retomar, comprobar el SHA remoto y cualquier trabajo paralelo antes de editar. Validar primero el lote pendiente con Node 24 y en navegador, incluida la maniobra del ILCA, la carga de las tres teselas y las gamelas desde el agua. Después, continuar por [el abrigo de Canido](GEODATA.md#canido--referencias-para-retomar), sus rocas, rampa y club, con la misma costa en 3D y carta. Seguir hacia Monteferro y Baiona. Mantener la revisión conjunta para ahorrar Actions.

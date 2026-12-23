@@ -26,6 +26,7 @@ const files = await readdir(out, { recursive: true })
 const hash = createHash('sha256')
 for (const path of files.sort()) {
   if (path === 'version.json') continue
+  assert(!/\.(blend[0-9]*|usdz)$/i.test(path), 'Escena de estudio en el juego: ' + path)
   assert(!/(^|[\\/])(?:\.env(?:\..*)?|\.git|node_modules|AGENTS\.md|PROYECTO\.md)(?:[\\/]|$)/i.test(path),
     'Se ha colado un archivo privado en dist: ' + path)
   const file = resolve(out, path)

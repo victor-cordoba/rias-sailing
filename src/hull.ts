@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 
+import {cockpit} from './j80-cockpit.ts'
 import {station} from './lines-plan.ts'
 export {station}
 
@@ -17,7 +18,7 @@ export function hullGeometry(steps=64){
       else idx.push(a,b,c,b,d,c)
     }
   }
-  const ivory=0xf1efe7,navy=0x153f55,pale=0xc8d5d1
+  const ivory=0xf4f4f0,navy=0x153f55,pale=0xe7eae3
   // Use separate bands along the waterline and top strake. Cut the
   // topsides with the sheer, and keep the boot stripe parallel to the sea.
   for(const sign of [-1,1]){
@@ -36,31 +37,38 @@ export function hullGeometry(steps=64){
       section(width+.007*beam,.089,ivory)
       section(width+.022*beam,.13,pale)
       section(beam*.968,sheer*.56,ivory)
-      section(beam*.992,sheer-.128,ivory)
-      section(beam*.994,sheer-.116,0xb78c51)
-      section(beam*.995,sheer-.094,navy)
-      section(beam*.998,sheer-.048,navy)
-      section(beam,sheer-.042,ivory)
+      section(beam*.992,sheer-.077,ivory)
+      section(beam*.994,sheer-.071,0xc2c7c5)
+      section(beam*.995,sheer-.067,navy)
+      section(beam*.998,sheer-.05,navy)
+      section(beam,sheer-.047,ivory)
       section(beam,sheer-.012,ivory)
       section(beam*.994,sheer-0.002,ivory)
       section(beam*.985,sheer,ivory)
     }
     join(start,steps,20,sign<0)
   }
-  // Flat centre under the cockpit joinery, recessed non-slip and bright
-  // margin on the side decks. Separate normals at the hull/deck joint.
+  // Preserve the gunwale stations, with two extra cuts for the cockpit.
+  // Only the central bays are open. The continuous shell stays underneath.
   const start=pos.length/3,nonSlip:number[]=[]
-  for(let i=0;i<=steps;i++){
-    const z=-4+8*i/steps,{beam,sheer}=station(z)
-    for(const f of [1,.94,.93,.83,.82,.56,0,-.56,-.82,-.83,-.93,-.94,-1]){
+  const stations=[...new Set([...Array.from({length:steps+1},(_,i)=>-4+8*i/steps),cockpit.front,cockpit.aft])].sort((a,b)=>a-b)
+  for(const [i,z] of stations.entries()){
+    const {beam,sheer}=station(z),edge=beam*.985
+    const inner=Math.min(cockpit.half,edge*.67)
+    for(const f of [1,.94,.93,.83,.82,inner/edge,0,-inner/edge,-.82,-.83,-.93,-.94,-1]){
       const q=Math.abs(f)
       const pad=q===.93||q===.83
       if(pad)nonSlip.push(pos.length/3)
-      point(f*beam*.985,sheer,z,pad?0xb8c4c1:ivory,
-        q<.82&&z> -1.65&&z<2.85?.77:1)
+      point(f*edge,sheer,z,pad?0xdcdeda:ivory,q<.82&&z> -1.65&&z<2.85?.82:1)
+    }
+    if(!i)continue
+    const left=start+(i-1)*13
+    for(let j=0;j<12;j++){
+      if((j===5||j===6)&&z>cockpit.front&&z<=cockpit.aft)continue
+      const a=left+j
+      idx.push(a,a+1,a+13,a+1,a+14,a+13)
     }
   }
-  join(start,steps,13)
   // End plates follow the same section. Skip the common bottom vertex.
   for(const end of [0,steps]){
     const offset=pos.length/3
@@ -90,6 +98,7 @@ export function fitHull(boat:T.Group){
   const hull=new T.Mesh(hullGeometry(),new T.MeshStandardMaterial({
     vertexColors:true,roughness:.27,metalness:.035
   }))
+  hull.userData.topsides=true
   hull.name='Casco · gelcoat, cinta y regala'
   boat.add(hull)
   // Streamlined fin with a lead foot. Pure geometry, not a sounding.

@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import type {waterOptics} from './water-optics'
+import type {hullLight} from './hull-reflection'
 import {Fn,If,normalView,output,positionViewDirection,positionWorld,reflectVector,
   mix,smoothstep,uniform,vec3,vec4} from 'three/tsl'
 import {landing,market,marketSun,marketSideSun,shed} from './cangas.ts'
@@ -7,7 +8,9 @@ import {landing,market,marketSun,marketSideSun,shed} from './cangas.ts'
 // Local, analytic light transport for the quay and market buildings.
 // The solar ray and the reflected view ray meet the same vertical planes.
 // This only affects shading, never water elevation or collision geometry.
-export function marketLight(material:T.MeshStandardNodeMaterial,optics?:ReturnType<typeof waterOptics>,cinematic=false){
+export function marketLight(material:T.MeshStandardNodeMaterial,optics?:ReturnType<typeof waterOptics>,cinematic=false,
+  reflection?:ReturnType<typeof hullLight>['reflection']){
+  const hull=reflection?.(cinematic)
   const strength=uniform(0),solar=uniform(new T.Vector3())
   const sideSun=uniform(new T.Vector3())
   const ca=Math.cos(market.angle),sa=Math.sin(market.angle)
@@ -98,10 +101,15 @@ export function marketLight(material:T.MeshStandardNodeMaterial,optics?:ReturnTy
       const amount=visible.mul(zone).mul(fresnel).mul(.79)
       rgb.assign(mix(rgb,reflection,amount))
     })
+    if(hull){
+      const side=hull.light.toVar()
+      rgb.assign(rgb.mul(side.a).add(side.rgb))
+    }
     // The renderer applies one camera response to the whole picture.
     return vec4(rgb,output.a)
   })()
   return (x:number,z:number,sun:T.Vector3,contrast:number,enabled:boolean)=>{
+    hull?.update(sun,contrast,enabled)
     strength.value=enabled?1-T.MathUtils.smoothstep(Math.hypot(x-market.x,z-market.z),430,710):0
     if(!strength.value)return
     const side=marketSideSun(sun)

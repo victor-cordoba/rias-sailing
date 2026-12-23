@@ -12,7 +12,7 @@ import {registerSimon} from './simon.ts'
 import {crossing} from './simon-site.ts'
 import {bridgeMasonry} from './simon-bridge.ts'
 import {districtFooting} from './district-footing.ts'
-import {frontageGeometry,frontageMaterial} from './frontage.ts'
+import {clayRoof,frontageGeometry,frontageMaterial} from './frontage.ts'
 import {buildGuixar,guixarFrame,guixarFenders} from './guixar.ts'
 import {buildMonterreal} from './monterreal.ts'
 import {pintaSections,createPinta} from './pinta.ts'
@@ -27,9 +27,10 @@ import {berthFrames,fleetGeometry} from './hull.ts'
 import {noise} from './noise.ts'
 import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
+import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {domaio} from './domaio.ts'
-import {quayFinish,quayPad,shutter} from './quay-finish.ts'
+import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows} from './quay-finish.ts'
 import {crown,species} from './trees.ts'
 import {industrialRoof,quayStone,stationSign,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
@@ -51,7 +52,7 @@ export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
 type Kind = 'ledge'|'slab'|'cobble'|'grass'|'carrier'|'car'|'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
-type Instance = {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number}
+type Instance = FenderRows & {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number}
 
 // Hard eaves and four sloping clay faces. Keep the base at Y=0 for
 // the masonry cornice. The same roof is instanced over the old town.
@@ -94,7 +95,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const finish=quayFinish()
   const coated=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.08})
   const plated=new T.MeshStandardMaterial({vertexColors:true,map:hullCoating(),roughness:.51,metalness:.13})
-  const materials={ledge:rock,slab:rock,cobble:rock,grass:new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}),carrier:plated,car:coated,arcade:finish.wall,wall:finish.wall,pad:quayPad(),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:matte,balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
+  const materials={ledge:rock,slab:rock,cobble:rock,grass:new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}),carrier:plated,car:coated,arcade:finish.plain,wall:finish.wall,pad:quayPad(finish.level),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:clayRoof(),balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
   const batches: Record<Kind,Instance[]>={ledge:[],slab:[],cobble:[],grass:[],carrier:[],car:[],arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
@@ -150,15 +151,20 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         portObstacles.push({...at(x+(w>d?delta:0),z+(w>d?0:delta)),radius,hull})
       }
     }
-    function quay(x:number,z:number,w:number,d:number,top=2.8){
+    function quay(x:number,z:number,w:number,d:number,top=2.8,returnPads=false){
       solid(x,z,w,d)
       put(dressed?0xe9e6da:0x6a6962,x,(top-3)/2,z,w,top+3,d,dressed?'wall':'box')
+      if(dressed){
+        const wall=batches.wall[batches.wall.length-1]
+        if(w>30)wall.front=w
+        if(returnPads)wall.returnHalf=d/2
+      }
       put(stone,x,top+.09,z,w+.3,.18,d+.3)
       // The remaining sites use the original moving strip. The new walls
       // change reflectance in place, with a single datum for both ports.
       if(!dressed)area(x0,z0,a,true).put(0x494d43,x,.12,z,w+.08,.83,d+.08)
       if(w>30){
-        for(let i=8;i<w;i+=15){
+        for(let i=padStart;i<w;i+=padPitch){
           put(0x313a3b,x-w/2+i,top*.51,z-d/2-.2,.72,top,.42,dressed?'pad':'box')
           put(steel,x-w/2+i,top+.48,z-d/2+1,.55,.65,.6)
         }
@@ -743,6 +749,12 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // The entrance is north of the eastern head, not south of the marina.
   seed=41219
   for(const {a,b} of dikeCangas)breakwater(a.x,a.z,b.x,b.z,true)
+  for(const {x,y,z,a,b} of abutment(height)){
+    pose.position.set(x,y,z)
+    pose.rotation.set(b,a*4.6,1.18*b-.5)
+    pose.scale.set(1.73+a,.89+.68*b,1.62+b)
+    add('rubble',y<.9?0x363932:a<.4?0x847b69:b<.49?0x4e4941:0x686156)
+  }
   // Broader platform inside the bend, on top of the retained dry patch.
   const elbow=area(-4484,-1627,Math.atan2(211,156))
   elbow.quay(0,0,51,36,3.91)
@@ -813,7 +825,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
   const fish=area(market.x,market.z,market.angle)
-  fish.quay(0,0,2*landing.edge,2*landing.half,landing.top)
+  fish.quay(0,0,2*landing.edge,2*landing.half,landing.top,true)
   fish.solid(52,0,2,132)
   fish.solid(0,65,106,2)
   fish.solid(0,-65,106,2)
@@ -896,9 +908,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     }
   }
   for(let j=-4;j<=4;j++){
-    fish.put(0x333d3c,53.46,1.78,j*13,1.15,3.64,2)
-    fish.put(0x3b4344,54,1.72,j*13,.31,3.26,1.64,'pad')
+    fish.put(0x333d3c,53.46,1.78,j*fishPitch,1.15,3.64,2)
+    fish.put(0x3b4344,54,1.72,j*fishPitch,.31,3.26,1.64,'pad')
   }
+  marketDetails(fish.put)
   for(const z of [-49,49]){
     fish.put(steel,44,9.95,z,.28,12.56,.28)
     fish.put(0xb6b8b5,44,16.38,z,.86,.43,2.9)
@@ -907,6 +920,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // A row of narrow façades along the promenade behind the marina. Heights,
   // individual balconies and roof colours are illustrative.
   const street=area(promenadeRow.x,promenadeRow.z,promenadeRow.angle)
+  streetBase(street.put,height)
   const tones=[0xf1e4cf,0xfff8e6,0xead3b7,0xd6e1dd,0xc0b8ad,0xe0c6b9,0xebb794]
   for(let i=0;i<34;i++){
     const home=plot(i,height)
@@ -926,7 +940,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     // district layout. Shop windows face local +X towards the harbour.
     const paint=[0x466877,0x825047,0x496757,0xb2946c,0x646869][(i*7+Math.floor(i/5))%5]
     const first=floor+step
-    street.put(0x41545a,8.057,first-1.56,z,.106,2.72,13.39,'balcony')
+    promenadeDetails(street.put,i,z,top,first,covered)
+    street.put(0x41545a,8.057,first-1.56,z,.106,2.72,13.39,'pane')
     for(let n=-2;n<=2;n++)street.put(0xb5afa1,8.17,first-1.53,z+n*3.3,.38,2.95,.34,'balcony')
     if(i%4!==2){
       const centre=z+(i%3-1)*1.77
@@ -937,6 +952,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     for(let level=1;level<floors;level++){
       const y=floor+level*step
       street.put(i%3?white:stone,8.61,y,z+offset,glassed?1.18:1.49,.24,width+.19)
+      street.put(0x625f59,8.59,y-.19,z+offset,glassed?1.15:1.42,.16,width+.12,'balcony')
       if(glassed){
         if(level===1)for(const side of [-1,1]){
           street.put(white,8.55,(top+first)*.5,z+offset+side*width*.5,1.18,top-first,.25,'balcony')
@@ -948,12 +964,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       if(open){
         for(const rail of [.39,.71])street.put(shade,9.32,y+rail,z+offset,.08,.081,width,'balcony')
       }else{
-        street.put(shade,9.32,y+.65,z+offset,.08,.88,width)
+        const shadePanel=(i+level*3)%7===1?0x92958b:shade
+        street.put(shadePanel,9.32,y+.65,z+offset,.08,.88,width)
         for(const sign of [-1,1])street.put(shade,8.69,y+.65,z+offset+sign*width*.5,1.33,.88,.086,'balcony')
       }
       street.put(0xd7dbd6,9.36,y+1.13,z+offset,.137,.087,width+.07,'balcony')
       for(let n=-2;n<=2;n++)street.put(white,9.361,y+.66,z+offset+n*width/4,.088,.93,.079,'balcony')
-      if((i+level*3)%5===1){
+      if((i+level*3)%5===1||(i+level*7)%8===3){
         const near=z+offset+(level%2?1:-1)*width*.189
         street.put(paint,8.71,y+2.61,near,1.49,.119,width*.53,'balcony')
         street.put(paint,9.41,y+2.43,near,.104,.34,width*.53,'balcony')
@@ -1453,7 +1470,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       groups.get(key)!.push(part)
     }
     for(const list of groups.values()){
-      const geometry=kind==='house'||kind==='facade'||kind==='gallery'?
+      const geometry=kind==='wall'?wallGeometry(list):kind==='house'||kind==='facade'||kind==='gallery'?
         frontageGeometry(list,kind):kind==='tree'||kind==='crown'?
         species(geometries[kind],list.map(upright),({x,z})=>Math.abs(Math.round(x+z))%2):geometries[kind]
       const mesh=new T.InstancedMesh(geometry,materials[kind],list.length)

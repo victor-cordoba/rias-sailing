@@ -2,10 +2,10 @@ import * as T from 'three/webgpu'
 import {catHulls,trampoline,frontY} from './cat-hulls.ts'
 import {aftBeam,catFrame,frontBeam,meshY,patin} from './cat-lines.ts'
 import {axle,barY,bridle,carX,hounds,mastHead,mastY,mastZ,shaft,steeringAngle,type Point} from './cat-rig.ts'
-import {batch} from './deck.ts'
+import {deckBatch} from './deck.ts'
 
 const alloy=0xa1acaf,graphite=0x233640,black=0x182127,hook=0xc3caca
-type Parts=ReturnType<typeof batch>
+type Parts=ReturnType<typeof deckBatch>
 
 // Three-sheave mainsheet tackle. Local origin is the sheave axis.
 // The shells and the pins rotate with the boom or travel along the aft track.
@@ -25,7 +25,7 @@ function blocks(p:Parts,y:number,z:number,sign:number){
 }
 
 function rudder(parent:T.Group,side:number){
-  const stock=new T.Group(),p=batch(stock,.2,.31)
+  const stock=new T.Group(),p=deckBatch(stock,.2,.31)
   stock.position.x=side*patin
   parent.add(stock)
   // Elliptical blade sections around a rounded leading edge, narrowing
@@ -41,7 +41,15 @@ function rudder(parent:T.Group,side:number){
     blade.push(loop)
   }
   p.loft(blade,0xede4d5)
-  p.disc(0,-.18,0,.026,.166,alloy)
+  // The cast cheeks and the head of the blade move together. The fixed
+  // gudgeons remain on the transom, concentric with this vertical pin.
+  p.disc(0,-.18,0,.026,.166,graphite)
+  for(const sign of [-1,1]){
+    p.panel(sign*.013,-.134,.065,.122,.009,.126,.026,black,sign<0?'port':'starboard')
+    p.rod([sign*.019,-.104,.095],[sign*.019,-.033,.01],.011,graphite)
+  }
+  p.rod([-.027,-.146,.073],[.027,-.146,.073],.009,hook)
+  p.rod([-.029,-.146,.073],[.029,-.146,.073],.005,alloy)
   p.rod([0,-.105,.104],[0,-.012,.008],.034,graphite)
   p.rod([-.037,-.079,.047],[.037,-.079,.047],.013,hook)
   p.rod([0,-.019,.032],[0,.112,-.212],.024,graphite)
@@ -53,7 +61,7 @@ function rudder(parent:T.Group,side:number){
 
 export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   catHulls(group)
-  const rig=batch(group,.31,.35,.009)
+  const rig=deckBatch(group,.31,.35,.009)
   trampoline(group,rig)
   rig.disc(0,frontY(0)+.015,frontBeam,.066,.035,alloy)
   rig.rod([0,mastY,frontBeam],[0,mastHead,mastZ(mastHead)],.041,graphite)
@@ -61,17 +69,31 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   for(const y of [mastY+.19,hounds[1],mastHead-.058])
     rig.rod([0,y-.024,mastZ(y-.024)],[0,y+.024,mastZ(y+.024)],.044,alloy)
   rig.rod(bridle,hounds,.004,alloy)
+  rig.rod([-.025,bridle[1],bridle[2]],[.025,bridle[1],bridle[2]],.008,hook)
   rig.rod([0,meshY-.094,frontBeam],[0,meshY+.079,frontBeam],.009,hook)
   for(const side of [-1,1]){
     const x=side*patin
     const stem:Point=[x,catFrame(-2.275).edge+.04,-2.275]
     rig.rod(stem,bridle,.0034,hook)
-    rig.disc(stem[0],stem[1]-.019,stem[2],.018,.024,alloy)
+    rig.panel(x,stem[1]-.013,stem[2],.046,.008,.091,.012,alloy)
+    for(const dz of [-.03,.03])rig.screw(x,stem[1]-.005,stem[2]+dz,.005)
+    rig.rod([x,stem[1],stem[2]-.013],[x,stem[1],stem[2]+.013],.007,graphite)
+    rig.rod(stem,[x*.943,stem[1]+.057*(bridle[1]-stem[1]),stem[2]+.057*(bridle[2]-stem[2])],.006,alloy)
     rig.rod([x,meshY-.013,frontBeam],[0,meshY-.094,frontBeam],.006,alloy)
     const heel:Point=[1.142*side,.302,-.275]
-    rig.box(side*1.139,.263,-.275,.029,.134,.043,alloy)
+    rig.panel(heel[0],.29,heel[2],.053,.009,.082,.011,alloy)
     rig.rod(heel,hounds,.0042,0x838b8e)
-    rig.rod(heel,[1.111*side,.47,-.265],.01,hook)
+    // Shroud adjuster, swage and clevis pins lie on the stay itself.
+    const link=(h:number,d=0):Point=>{
+      const t=h/(hounds[1]-heel[1])
+      return [heel[0]*(1-t)+d,heel[1]+h,heel[2]+t*(hounds[2]-heel[2])]
+    }
+    for(const d of [-.006,.006])rig.rod(link(0,d),link(.132,d),.006,hook)
+    rig.rod(link(.126),link(.191),.007,alloy)
+    for(let j=0;j<7;j++){
+      const h=.012+j*.018,pin=j===0||j===6
+      rig.rod(link(h,-.013),link(h,.013),pin?.006:.0036,pin?alloy:black)
+    }
     // Black jib track, cheek block, red and blue cam jaws.
     rig.box(.592*side,meshY+.082,frontBeam,.716,.026,.064,black)
     const fair=side*.532
@@ -82,7 +104,9 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
       rig.disc(fair+.023*k,meshY+.094,frontBeam+.068,.019,.029,side<0?0xab4025:0x1a657c)
       rig.screw(fair+.023*k,meshY+.124,frontBeam+.068)
     }
+    rig.panel(x,.207,2.523,.066,.011,.194,.018,graphite,'aft')
     for(const y of [.148,.269]){
+      for(const d of [-.021,.021])rig.rod([x+d,y,2.531],[x+d,y,2.538],.006,hook)
       rig.rod([x,y,2.51],[x,y,axle[2]],.013,hook)
       rig.disc(x,y-.009,axle[2],.022,.018,black)
     }
@@ -90,13 +114,13 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   }
   rig.finish()
 
-  const spar=batch(boom,.32,.32,.008)
+  const spar=deckBatch(boom,.32,.32,.008)
   spar.rod([0,0,0],[0,0,2.752],.035,graphite)
   spar.rod([0,-.044,.072],[0,-.044,2.698],.0048,0xcba360)
   spar.rod([0,0,2.7],[0,0,2.765],.036,alloy)
   blocks(spar,-.096,2.531,1)
   spar.finish()
-  const car=new T.Group(),lower=batch(car,.3,.31,.008)
+  const car=new T.Group(),lower=deckBatch(car,.3,.31,.008)
   group.add(car)
   lower.panel(0,-.032,0,.129,.035,.092,.016,graphite)
   blocks(lower,.057,0,-1)
@@ -108,7 +132,7 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   lower.finish()
   tiller.position.set(...axle)
   const port=rudder(tiller,-1),star=rudder(tiller,1)
-  const cross=new T.Group(),p=batch(cross,.36,.32)
+  const cross=new T.Group(),p=deckBatch(cross,.36,.32)
   tiller.add(cross)
   p.rod([-patin,0,0],[patin,0,0],.016,graphite)
   p.disc(0,-.017,0,.024,.054,alloy)
