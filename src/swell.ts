@@ -14,9 +14,10 @@ export const swells=[
   {kx:k,kz:0,omega:w,amplitude:.38},
   {kx:k2*.96,kz:k2*.28,omega:w2,amplitude:.115}
 ] as const
+export const swellFade=(train:number,size:number)=>train?smooth((21-size)/11):smooth((44-size)/24)
 export function atlantic(x:number,z:number,t:number,size=0){
-  return swells[0].amplitude*smooth((44-size)/24)*Math.sin(k*x-w*t)+
-    swells[1].amplitude*smooth((21-size)/11)*Math.sin(k2*(.96*x+.28*z)-w2*t)
+  return swells[0].amplitude*swellFade(0,size)*Math.sin(k*x-w*t)+
+    swells[1].amplitude*swellFade(1,size)*Math.sin(k2*(.96*x+.28*z)-w2*t)
 }
 
 // Simulated Atlantic swell travelling east. March energy downwind on a
@@ -57,5 +58,5 @@ export function islandSea(height:Land){
     if(e===0)return local
     return local+e*atlantic(x,z,t,size)
   }
-  return {surface,exposure,setWind}
+  return {surface,exposure,setWind,get direction(){return direction}}
 }
