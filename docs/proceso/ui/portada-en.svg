@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="54" viewBox="0 0 180 54" role="img" aria-label="Front page">
+  <rect x="1" y="1" width="178" height="52" rx="26.0" fill="#094657"/>
+  <path transform="translate(18 13.5) scale(1.125)" fill="#fff6e8" d="M14.5 4 6.5 12l8 8 2-2-6-6 6-6Z"/>
+  <text x="106" y="33.3" text-anchor="middle" fill="#fff6e8" font-family="-apple-system,'Segoe UI',Verdana,Arial,sans-serif" font-size="18" font-weight="700" textLength="99" lengthAdjust="spacingAndGlyphs">Front page</text>
+</svg>
