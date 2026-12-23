@@ -336,3 +336,7 @@ La boya A de la regata pasa a barlovento de la línea, con dos largos abiertos d
 Pasaron 403 pruebas, TypeScript, la compilación y el ensayo de las ocho travesías con los cuatro barcos. Sin gasto de Actions. No se ha probado en Safari físico ni en WebGPU.
 
 La 0.14.0 se integró en la [PR #27](https://github.com/victor-cordoba/rias-sailing/pull/27), `51b3988`, junto con el logo y la paleta 02. Hostinger la compiló y publicó el 23 de diciembre a las 00:16 UTC con la huella `0135d2489e94`, la misma que en local. Cero ejecuciones de Actions. Versión anterior recuperable: `0a5a9a6`.
+
+### 23 de diciembre de 2026 · 0.15.0 · Luz, costa, tripulación y Fariña Express
+
+Reúne `c34hn3` hasta `e45d200` (Fariña Express) y `nu0hug` hasta `a3d7595` (luz, mar, costa y personas modeladas). León revisó las caras de Infiesta, Gabi y Grumete Patoso y pidió rehacerlas, así que esta versión lleva las figuras originales de Gabi e Infiesta de `42fdea5` y deja fuera a Patoso. Para recuperarlos, revertir el commit «Aplaza las caras» antes de unir los modelos nuevos.
