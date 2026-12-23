@@ -9,6 +9,10 @@ import {noise} from './noise.ts'
 // on the right hand, open for the greeting. See scripts/tripulacion/hands.py.
 export type Hands={index:Uint16Array,ease:Int16Array,easeNormal:Int8Array,greet:Int16Array,greetNormal:Int8Array,lap:Uint16Array}
 
+// A new model can come aboard before its hands: the fists stay closed.
+export const fists:Hands={index:new Uint16Array(),ease:new Int16Array(),easeNormal:new Int8Array(),
+  greet:new Int16Array(),greetNormal:new Int8Array(),lap:new Uint16Array()}
+
 export function parseHands(data:ArrayBuffer):Hands{
   const view=new DataView(data)
   if(view.getUint32(0,true)!==0x314f4e4d)throw new Error('Manos ilegibles')
@@ -48,7 +52,10 @@ function weave(){
   return map
 }
 
-export function onFeet(id:Role,body:Body,hands:Hands){
+export function onFeet(id:Role,body:Body,given:Hands){
+  // Hands of another version of the model would tear this one.
+  const reach=given.index.length?given.index[given.index.length-1]:-1
+  const hands=reach<body.header.vertices?given:fists
   const {header}=body,frame=build(header.joints,header.box[0][1])
   // Copies: clearing the pontoon must not free what the boat still draws.
   const geo=new T.BufferGeometry()
@@ -71,7 +78,7 @@ export function onFeet(id:Role,body:Body,hands:Hands){
   const p=own('position'),n=own('normal'),at=p.array.slice()
   let opened=-1
   function finger(open:number){
-    if(Math.abs(open-opened)<.004)return
+    if(!hands.index.length||Math.abs(open-opened)<.004)return
     opened=open
     const {index,ease,easeNormal,greet,greetNormal}=hands
     for(let i=0;i<index.length;i++)for(let k=0;k<3;k++){
