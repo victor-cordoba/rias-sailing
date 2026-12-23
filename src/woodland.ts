@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {species,stand} from './trees.ts'
-import {stoneMap} from './granite'
+import {outcrop,stoneMap} from './granite'
 import {coveCover} from './nosa'
 import {groundCover,type Cover} from './rodas-cover'
 import {bounds} from './terrain'
@@ -84,7 +84,7 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     }
     // Heath and gorse reuse the broadleaf stand, squat and close together.
     add(species(geometry,scrub,()=>3),material,scrub,false)
-    add(new T.DodecahedronGeometry(.58),new T.MeshStandardMaterial({roughness:.96,map:stoneMap()}),rocks,true)
+    add(outcrop(),new T.MeshStandardMaterial({roughness:.96,map:stoneMap(),vertexColors:true}),rocks,true)
     scene.add(group)
     return group
   }

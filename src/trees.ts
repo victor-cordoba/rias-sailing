@@ -4,19 +4,24 @@ import {attribute,cameraPosition,cameraViewMatrix,floor,mix,mod,positionGeometry
 // Stands of maritime pine, eucalyptus and oak rendered from modelled trees
 // (scripts/costa/arboles.py): albedo with its own occlusion, and relief.
 // Cells: 0 pines, 1 pines and a eucalyptus, 2 eucalyptus, 3 oaks.
-let shared:T.MeshStandardNodeMaterial|undefined
-function bark(){
-  if(shared)return shared
+// The second atlas holds two single crowns for streets and gardens.
+type Atlas='arboles'|'copas'
+const shared=new Map<Atlas,T.MeshStandardNodeMaterial>()
+function leaves(atlas:Atlas){
+  const known=shared.get(atlas)
+  if(known)return known
+  const rows=atlas==='arboles'?2:1
   const loader=new T.TextureLoader()
-  const map=loader.load('./geodata/arboles.webp'),relief=loader.load('./geodata/arboles-relieve.webp')
+  const map=loader.load('./geodata/'+atlas+'.webp'),relief=loader.load('./geodata/'+atlas+'-relieve.webp')
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=relief.anisotropy=4
   // Root (x, z) and cell of each stand. Cells 4 to 7 mirror 0 to 3.
   const root=attribute('stand','vec3')
   const cell=varying(mod(root.z,4)),side=varying(step(3.5,root.z))
+  const index=cell.add(.5).floor()
   // Stay clear of the neighbouring cells, also in the smaller mipmaps.
   const u=mix(uv().x,uv().x.oneMinus(),side),v=uv().y
-  const st=vec2(u,v).mul(.98).add(.01).add(vec2(mod(cell.add(.5).floor(),2),floor(cell.add(.5).floor().div(2)).oneMinus())).mul(.5)
+  const st=vec2(u,v).mul(.98).add(.01).add(vec2(mod(index,2),floor(index.div(2)).negate().add(rows-1))).div(vec2(2,rows))
   const leaf=texture(map,st),bump=texture(relief,st).rgb.mul(2).sub(1)
   const material=new T.MeshStandardNodeMaterial({alphaTest:.4,roughness:1})
   material.colorNode=vec4(leaf.rgb.mul(1.32),leaf.a)
@@ -34,12 +39,18 @@ function bark(){
   // Thin leaves let through a little light from the sky behind them.
   material.emissiveNode=leaf.rgb.mul(vec3(.05,.06,.03))
   material.name='Arbolado'
-  return shared=material
+  shared.set(atlas,material)
+  return material
 }
 
 export function stand(){
   const geometry=new T.PlaneGeometry(1,1).translate(0,.5,0)
-  return {geometry,material:bark()}
+  return {geometry,material:leaves('arboles')}
+}
+
+// Centred on the crown, like the solids of the port.
+export function crown(){
+  return {geometry:new T.PlaneGeometry(1.14,1.1) as T.BufferGeometry,material:leaves('copas')}
 }
 
 type Root={x:number,z:number}
