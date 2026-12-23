@@ -7,6 +7,9 @@
 - Rizado nuevo con rachas, destellos del sol más anchos cuando hay viento y reflejo de velas y casco roto por las ondas.
 - Borreguillos rasgados que dejan encaje tras la cresta, estela que se abre en hebras y agua blanca en la costa según el mar que llega.
 - Ahorro tiene su propio mar, con las mismas olas y colores y menos cálculo, para los móviles más justos. El fondo solo se calcula donde se ve.
+- **Infiesta se une a la tripulación**. Polar suelto que cae recto y se abre sobre la cadera, pantalón de pernera recta y saludo propio en el pantalán. Va después de Gabi en el selector y en **Ajustes → Salida**.
+- **Nemo y O Capitán do Carallo mejor vestidos**. Chubasquero y chaquetón cuelgan sueltos y los pantalones caen rectos, de pie y sentados.
+- Gabi lleva los pantalones con la pernera recta y Grumete Patoso, las bermudas más sueltas.
 
 ## 0.17.0 · Portada, tripulantes, Sito y las Cíes
 
