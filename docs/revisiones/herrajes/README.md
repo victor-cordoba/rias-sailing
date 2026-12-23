@@ -1,6 +1,6 @@
 # El puesto de maniobra
 
-Estudios de las mallas de Three.js en la rama de desarrollo. La referencia anterior es `34facd3`. Se proyectaron por software con dos muestras por eje y los mismos encuadres en cada par. Se usaron las posiciones, normales, UV y materiales del modelo. La luz, el reflejo y la teca del suelo son aproximaciones para inspeccionar las piezas. No son capturas del navegador. Estas vistas no permiten juzgar la tasa de fotogramas, el filtrado de texturas en movimiento ni las sombras finales.
+Estudios de las mallas de Three.js en la rama de desarrollo. La referencia anterior es `2a72ab1`. Se proyectaron por software con dos muestras por eje y los mismos encuadres en cada par. Se usaron las posiciones, normales, UV y materiales del modelo. La luz, el reflejo y la teca del suelo son aproximaciones para inspeccionar las piezas. No son capturas del navegador. Estas vistas no permiten juzgar la tasa de fotogramas, el filtrado de texturas en movimiento ni las sombras finales.
 
 ## J/80 · escota de babor
 
