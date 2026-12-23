@@ -217,6 +217,7 @@ export function dolphin(gaspar=false){
   return {body,music,ready,
     flex:(phase:number,power=1)=>rig?rig.flex(phase,power):flex(phase,power),
     gesture:(nod:number,mouth:number)=>rig?.gesture(nod,mouth),
+    fins:(left?:T.Vector3Like,right?:T.Vector3Like)=>rig?.fins(left,right),
     dispose(){
     gone=true
     rig?.shape.dispose()
