@@ -2,17 +2,32 @@
 
 ## En desarrollo
 
-- **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
-- **Gaspar tiene canción**. Suena al elegirlo como tripulante o patrón, mientras lleva el timón en la ría y en Fariña Express, y cuando aparece a saludar o lo llamas al rescate. Respeta el altavoz, el volumen y la pausa.
-- **La imagen ya no se congela en el móvil**. Con WebGPU, un error en el sombreado de Gaspar descartaba el fotograma entero y Fariña Express se paraba al arrancar.
 - **Selector de Fariña Express, a juego con el de tripulantes**. Los cuatro patrones y los dos barcos están a la vista, con un solo botón para arrancar. La cámara centra el barco en el hueco libre, también en horizontal y en tableta.
 - **La historia de Fariña Express, con bocadillos**. Cada uno habla desde su sitio y la cámara va con él. Nico y Wílmer reciben desde la cubierta y cada patrón les contesta a su manera. Un toque completa la frase o pasa a la siguiente. Los peones de cubierta y de la playa ya miran al barco.
+
+## 0.17.0 · Portada, tripulantes, Sito y las Cíes
+
+- **Portada nueva**. El logo ocupa toda la pantalla: el sol tras las Cíes, la vela y la espuma, que se dibuja mientras carga. El título estrena letra. Las banderas náuticas pasan a ser la carga: siete fardos que se abren uno a uno según arranca el juego y deletrean «CARALLO».
+- **Elige tripulante en 3D**. O Capitán do Carallo, Gabi, Nemo, Grumete Patoso y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Sus retratos van en fila sobre el horizonte, como en la insignia. Toca uno, o desliza rápido sobre la persona para pasar a la siguiente. Arrastra despacio para girarla. Está en el menú del logo y en **Ajustes → Salida**. O Capitán do Carallo es quien lleva el timón hasta que eliges a otra persona.
+- **Cabezas y cuerpos más reales**. Se suma **Grumete Patoso** y Gabi estrena figura. Llevan cabeza modelada en 3D, con piel, pelo y barba detallados, estaturas reales y ropa simulada de pie y sentada. Las manos abrazan la caña y la escota. Al timón del Oceanis van de pie, y en el catamarán gatean con los brazos por delante al virar.
+- **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
+- **Gaspar tiene canción**. Suena al elegirlo como tripulante o patrón, mientras lleva el timón en la ría y en Fariña Express, y cuando aparece a saludar o lo llamas al rescate. Respeta el altavoz, el volumen y la pausa.
 - **Ría do Carallo**. Así se llama ahora la ría de Fariña Express. El carguero es el **Carallo II**.
 - **La cámara de inicio ya no entra en el carguero**. El barco espera en agua abierta y se puede rodear entero, también con el móvil en vertical.
 - **Gaspar, más ligero en el móvil**. La cola, el cuello y la boca se mueven en la gráfica, sin reenviar la malla en cada fotograma. La espuma se desvanece antes de tapar la pantalla, las texturas se preparan antes de la carrera y el botón de rescate responde aunque otro dedo mantenga el turbo.
-- **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
-- **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
-- **Cabezas y cuerpos más reales**. Infiesta, Gabi y Grumete Patoso estrenan cabeza modelada en 3D, con piel, pelo y barba detallados. Brazos y piernas tienen musculatura. Al timón del Oceanis van de pie con la ropa colgando, y en el catamarán gatean con los brazos por delante al virar.
+- **Sigue donde lo dejaste**. La navegación libre se guarda sola en el dispositivo: barco, sitio, rumbo, viento, marea, luz y trimado. **Reiniciar salida** vuelve al punto de partida. La regata, los paseos y los ejercicios no se guardan, y un enlace con parámetros abre siempre lo que indica.
+
+**Costa**
+
+- Arena, matorral y fachada de la casa de piedra con texturas sacadas de fotos del lugar.
+- Orilla continua: arena seca con rizos, faja firme, arena mojada, restos de marea y lengua de cada ola.
+- Agua con fondo, de transparente a turquesa y azul, con algas y luz ondulada. Se comparte el sombreador del mar.
+- Bolos y afloramientos de granito a partir de rocas reales escaneadas en 3D, con líquenes y franja de marea.
+- Árboles modelados en Blender, casa, ruinas, embarcadero viejo, estacas y boyas.
+- Las tres islas toman el mismo brezal y granito. Afloramientos y bolos escaneados en los acantilados, solo cerca del barco.
+- Cabo Home, las Estelas y Monteferro siguen el mismo método, con el pie de roca desnudo y la banda oscura de la marea. Los bolos antiguos de Monteferro se retiran.
+- Pie de la muralla de Monterreal con granito y rocas escaneadas. Tono de brezal en las laderas altas de la ría.
+- Arboledas en los montes de Vigo, Cangas, Morrazo y Baiona, situadas según el color de la ortofoto. Dos triángulos por arboleda y la mitad de ellas a distancia.
 
 ## 0.16.1 · Arreglos para el móvil
 

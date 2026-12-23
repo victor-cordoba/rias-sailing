@@ -1,5 +1,7 @@
 # Siguientes tareas
 
+**23 de diciembre · 0.17.0.** Guarda y retoma la navegación libre (`src/saved.ts`). Los cuatro barcos viran desde las dos amuras con 8, 12 y 16 nudos, con la mayor en Auto o fija. Quedan guardar un paseo o una regata a medias, el peso del patrón en el ILCA, el spinnaker y la cámara del Cat 16.
+
 **23 de diciembre · 0.16.1.** Arregla la imagen congelada en el móvil. Falta confirmarlo en un iPhone real y medir allí la fluidez.
 
 **23 de diciembre · 0.16.0.** Los barcos, las velas y la costa de `codex/j80-blender-pbr` (`9734f6b`) están en `main`. [Comprobaciones](docs/revisiones/0.16.0/). El selector 3D y las personas nuevas esperan a que León los revise. El commit «Aplaza el selector 3D y las personas nuevas» los separa, pero no hay que recuperar los saludos antiguos: llegarán corregidos en otra rama. Pendientes: rendimiento en Safari de iPhone y iPad, abrir los cuatro [USDZ](art/flota/) en Vista rápida y la postura en el Cat 16.

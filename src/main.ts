@@ -59,11 +59,15 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
   window.addEventListener('blur',release)
   return release
 }
+import {boardAgain,pack,unpack,voyageKey} from './saved'
 import {press} from './press'
 import {makeScene} from './scene'
+import {hoist,painted} from './hoist'
 import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
+  hoist(2)
+  await painted()
   const {renderer,draw,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
@@ -72,7 +76,11 @@ async function launch(){
   let stored:string|null=null
   try{stored=localStorage.getItem('ria-tripulante')}catch{}
   crew.value=skipperId(search.get('tripulante')??stored)
+  const crewFace=document.querySelector<HTMLImageElement>('#meet-crew img')!
+  const showFace=()=>{crewFace.src='./tripulacion/'+crew.value+'-cara.webp'}
+  showFace()
   crew.onchange=()=>{
+    showFace()
     try{localStorage.setItem('ria-tripulante',crew.value)}catch{}
   }
   const guest=!search.has('vista')?previewVisit(search.get('avistamiento')):undefined
@@ -846,6 +854,54 @@ async function launch(){
   if(!view&&search.get('modo')==='vuelco')capsizeDrill()
   else reset(search.get('modo')==='regata'&&!view?'regatta':'ria')
   if(!view&&search.get('trapecio')==='doble')tryCat()
+  // Los enlaces con parámetros abren siempre lo que indican y no tocan la travesía.
+  const keeps=!location.search
+  let welcome=-1,kept=0
+  function keep(){
+    if(!keeps||arcade||!cruise||guide||race||practising||s.capsize||s.grounded)return
+    kept=performance.now()
+    try{
+      localStorage.setItem(voyageKey,JSON.stringify(pack(s,c,{place:place.selectedIndex,tide:get('tide').value,
+        light:get('light').value,assist:get('assist').value})))
+    }catch{}
+  }
+  function resume(){
+    let text:string|null=null
+    try{text=localStorage.getItem(voyageKey)}catch{}
+    const voyage=unpack(text)
+    if(!voyage)return
+    if(starts[voyage.place])place.selectedIndex=voyage.place
+    const choose=(id:string,value:string)=>{
+      const list=document.getElementById(id) as HTMLSelectElement
+      if(list.value===value||![...list.options].some(o=>o.value===value))return
+      list.value=value
+      list.dispatchEvent(new Event('change'))
+    }
+    choose('tide',voyage.tide)
+    const back=boardAgain(voyage)
+    ferry(back.time,true,back.chop,true,c)
+    // El tráfico o la costa pueden ocupar ahora ese sitio.
+    if(contact(back,land,obstacles,tide.level)){
+      preferred=voyage.boat
+      reset('ria')
+      return
+    }
+    preferred=back.boat
+    Object.assign(s,back)
+    choose('light',voyage.light)
+    get('wind').value=String(voyage.trim.wind)
+    get('wind-from').value=String(voyage.trim.from)
+    get('board').value=String(Math.round(back.board*100))
+    get('assist').value=voyage.assist==='auto'?'auto':'manual'
+    get('sheet').value=String(voyage.trim.sheet)
+    harness.value=back.trapeze
+    welcome=s.time+7
+    orient()
+    boatDetails()
+    assistance()
+    sync()
+    updateChart(s,c,true,undefined,tide.level,s.heading)
+  }
   if(view||key==='barco'||key==='aparejo'||key==='tripulante'){
     paused=true
     pauseTools()
@@ -894,6 +950,51 @@ async function launch(){
     }
   }
   play.onclick=()=>void openExpress()
+  // The line-up on the pontoon borrows the renderer in the same way, and
+  // hands the boat back exactly as it was.
+  async function openCrew(){
+    if(arcade||opening)return
+    opening=true
+    const waiting=paused,failure=get('crew-error')
+    settings.open=false
+    schoolMenu(false)
+    rose.show(false)
+    if(scenic)showLandscape(false)
+    release()
+    paused=true
+    pauseTools()
+    failure.hidden=true
+    const resume=()=>{
+      paused=waiting
+      pauseTools()
+      previous=sampleStart=performance.now()
+      frames=0
+      invalidate()
+    }
+    try{
+      const {crewSelect}=await import('./crew-select')
+      arcade=crewSelect(renderer,skipperId(crew.value),chosen=>{
+        arcade=undefined
+        document.body.classList.remove('crewing')
+        if(chosen){
+          crew.value=chosen
+          crew.dispatchEvent(new Event('change'))
+        }
+        resume()
+        skipper.focus({preventScroll:true})
+      },shown=>audio.show(shown==='gaspar'))
+      document.body.classList.add('crewing')
+    }catch(e){
+      console.error(e)
+      resume()
+      failure.hidden=false
+      schoolMenu(true)
+    }finally{
+      opening=false
+    }
+  }
+  get('pick-crew').onclick=get('meet-crew').onclick=()=>void openCrew()
+  if(key==='tripulacion')void openCrew()
   document.addEventListener('click',e=>{
     if(arcade||opening)return
     const node=e.target as Node
@@ -909,6 +1010,9 @@ async function launch(){
   let sampleStart=performance.now(),frames=0,sight=0,still=''
   const stillKey=(buoy:boolean)=>JSON.stringify([viewState(),s,c,onboard,buoy,!!race,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
   function invalidate(){still=''}
+  if(keeps)resume()
+  window.addEventListener('pagehide',keep)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()})
   window.addEventListener('pageshow',invalidate)
   document.addEventListener('visibilitychange',invalidate)
   canvas.addEventListener('webglcontextrestored',invalidate)
@@ -1127,6 +1231,11 @@ async function launch(){
         alert=visit.kind==='gaspar'?'¡Ha aparecido el delfín Gaspar!':'¡Arroaces a proa!'
         hint=visit.play?'Atento a la proa':visit.kind==='gaspar'?'Viene a jugar':'Nadan a ambas bandas'
       }
+      if(!alert&&s.time<welcome){
+        alert='Sigues donde lo dejaste'
+        hint='«Reiniciar salida», en el menú del logo, vuelve al inicio'
+      }
+      if(!paused&&now-kept>=5000)keep()
       recover.hidden=!action||paused&&!s.grounded
       recover.dataset.action=action
       if(recover.textContent!==label)recover.textContent=label
@@ -1166,10 +1275,12 @@ async function launch(){
     }
   }
   if(search.get('modo')==='farina')void openExpress()
+  hoist(7)
+  await painted()
   frame(previous)
   get('status').textContent=''
   get('splash').hidden=true
   // El rojo del ocaso solo acompaña a la portada.
   document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content='#0d263e'
 }
-launch().catch(e=>{console.error(e);get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})
+launch().catch(e=>{console.error(e);get('hoist').hidden=true;get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})

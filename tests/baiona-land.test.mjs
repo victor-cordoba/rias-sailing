@@ -34,7 +34,7 @@ test('Monteferro · el arbolado sigue la malla y deja claros los píxeles de roc
 test('Baiona · granito, copas y fachadas quedan en seco a +1,20 m y detrás del amarre',()=>{
   const eye=starts.find(p=>p.name==='Baiona · La Pinta')
   const dx=pintaPier.x-eye.x,dz=pintaPier.z-eye.z
-  let coast=0,fort=0,homes=0,behind=0,total=0
+  let scrub=0,homes=0,behind=0,total=0
   buildBaionaLand((x,z,angle)=>{
     const c=Math.cos(angle),s=Math.sin(angle)
     return {put(colour,u,y,v,w,h,d,kind){
@@ -49,10 +49,8 @@ test('Baiona · granito, copas y fachadas quedan en seco a +1,20 m y detrás del
           const a=j*Math.PI/12
           assert.ok(height(px+.6*w*Math.cos(a),pz+.6*w*Math.sin(a))>1.2)
         }
-        if(kind==='rock'){
-          if(pz<11000)coast++
-          else fort++
-        }
+        if(kind==='tree'&&pz<11000)scrub++
+        assert.notEqual(kind,'rock')
       }else{
         for(const a of [-w/2,w/2])for(const b of [-d/2,d/2]){
           assert.ok(height(px+c*a+s*b,pz-s*a+c*b)>1.2)
@@ -68,7 +66,8 @@ test('Baiona · granito, copas y fachadas quedan en seco a +1,20 m y detrás del
       }
     }}
   },height)
-  assert.ok(coast>450&&fort>130&&homes>140&&behind>30&&total<4000)
+  // The bare rock comes from the scans, checked in coast-rocks.test.mjs.
+  assert.ok(scrub>100&&homes>140&&behind>30&&total<4000)
 })
 
 test('Puerto · carga diferida al sur sin alterar colisiones ni dibujos en Vigo',()=>{
@@ -116,7 +115,7 @@ test('Puerto · carga diferida al sur sin alterar colisiones ni dibujos en Vigo'
   harbour.update(150,-60,true)
   assert.ok(added.every(m=>!m.visible))
   harbour.update(-9880,11360,false)
-  assert.ok(added.some(m=>m.visible&&m.name==='Puerto · rock'&&m.boundingSphere.center.z<11000))
+  assert.ok(added.some(m=>m.visible&&m.name==='Puerto · tree'&&m.boundingSphere.center.z<11000))
   assert.equal(meshes().length,initial.size+added.length)
   assert.deepEqual(portObstacles,contacts)
 })

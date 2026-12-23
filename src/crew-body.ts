@@ -41,6 +41,11 @@ function tilt(a:number):M{
   const c=Math.cos(a),s=Math.sin(a)
   return [[1,0,0],[0,c,s],[0,-s,c]]
 }
+function around(a:V,angle:number):M{
+  const c=Math.cos(angle),s=Math.sin(angle)
+  return ([[1,0,0],[0,1,0],[0,0,1]] as M).map(v=>
+    plus(plus(scale(v,c),cross(a,v),s),a,dot(a,v)*(1-c))) as M
+}
 // Middle joint of a two-segment limb. Both segments stretch evenly when
 // the pose asks for a little more reach than this person has.
 function bend(a:V,b:V,pole:V,r:number,q:number){
@@ -80,10 +85,6 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       ua:flip(basis(minus(g('fa1'),g('ua1')),arm)),fa:flip(basis(minus(g('hand'),g('fa1')),arm)),
       th:flip(basis(minus(g('shin'),g('th1')),leg)),sh:flip(basis(minus(g('foot'),g('shin')),leg))}
   })
-  const flex=(()=>{
-    const d=minus(j['shin.L'],j['th1.L'])
-    return Math.atan2(-d[2],-d[1])
-  })()
 
   // A shaft is the axis a closed hand holds. Without one the hand keeps
   // the lateral axis of its frame.
@@ -98,7 +99,9 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const d=plus(minus(frames[i].p,root),frames[i].y,1)
       fold+=.5*Math.atan2(-dot(d,chest[2]),-dot(d,chest[1]))
     }
-    const round=standing?0:Math.max(-.42,Math.min(.34,.36*(fold-flex)))
+    // Upright it keeps the curve of the bound pose; at a right angle the
+    // pelvis has rolled back some thirty degrees, as it does on any bench.
+    const round=standing?0:Math.max(-.05,Math.min(.62,.36*fold))
     const pelvis=compose(chest,tilt(round)),waist=compose(chest,tilt(.5*round))
     put('pelvis',pelvis,root,j.pelvis)
     const low=plus(root,times(pelvis,minus(j.spine,j.pelvis)))
@@ -137,6 +140,15 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
         if(!thumbs[i])thumbs[i]=gain<0?-1:1
         else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
         if(thumbs[i]<0)fist=other
+        // With nothing to hold, no forearm turns the palm further than this.
+        if(standing){
+          const bone=unit(minus(minus(grip,times(fist,q.reach)),joint))
+          const own=compose(basis(bone,hinge.normal),q.fa)
+          const flat=(v:V)=>unit(plus(v,bone,-dot(v,bone)))
+          const from=flat(times(own,q.thumb)),to=flat(times(fist,q.thumb))
+          const twist=Math.atan2(dot(cross(from,to),bone),dot(from,to))
+          fist=compose(around(bone,Math.max(-1.3,Math.min(1.3,twist))-twist),fist)
+        }
         wrist=minus(grip,times(fist,q.reach))
         const span=minus(wrist,rest)
         shoulder=plus(rest,unit(span),.05*smooth(.80,1.16,length(span)/limit))

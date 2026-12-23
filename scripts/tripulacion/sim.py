@@ -34,6 +34,7 @@ if tee:
     jk=shell(p,sel,'jacket',(lambda R:.017+.010*smooth01(hip+.2,hip-.05,R[:,2])) if shirt else .012,smooth=20 if shirt else 14,cuts=[((0,0,hip-(.05 if shirt else .02)),(0,0,-1)),neckcut,*mir(c,el-sh)])
     if shirt:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.2))
     go(jk,None,grow=-.13 if shirt else -.10,bend=.5,gravity=1,mass=.15)
+    if not shirt:even_edge(jk,10) # sleeves and hem come out of the simulation ruffled
 else:
     fleece=id=='infiesta';linen=id in('pirata','gabi','sito');c=wr-(wr-el)*.03
     sel=(torso|(arm>.3))&(r[:,2]<top+.08)

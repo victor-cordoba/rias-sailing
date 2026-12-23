@@ -312,11 +312,6 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
       metal.screw(foot[0],foot[1]+.032,foot[2]+d,.009)
       metal.screw(inner[0],.713,inner[2]+d)
     }
-    metal.panel(side*.812,.764,1.88,.123,.026,.24,.032,alloy)
-    for(const d of [-.041,.041]){
-      metal.disc(side*.812,.79,1.88+d,.022,.046,inox)
-    }
-    metal.rod([side*.812,.84,1.765],[side*.812,.84,1.995],.016,inox)
 
     // Moulded toe rail tracks all the stations including the raked stem.
     // One continuous sweep replaces the overlapping end caps at each joint.

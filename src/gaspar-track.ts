@@ -1,6 +1,6 @@
-import {stamped} from './assets.ts'
 // Gaspar's own song, cut by scripts/cancion: two bars of music, the first
 // chorus and a loop of thirty bars that comes round to his name again.
+import {stamped} from './assets.ts'
 export const songFile='./sonido/gaspar.m4a'
 export const songLoop=81.817868
 // The file repeats its first moments after the loop, so the padding that an
