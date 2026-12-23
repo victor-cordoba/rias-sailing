@@ -16,6 +16,7 @@ import {frontageGeometry,frontageMaterial} from './frontage.ts'
 import {buildGuixar,guixarFrame,guixarFenders} from './guixar.ts'
 import {buildMonterreal} from './monterreal.ts'
 import {pintaSections,createPinta} from './pinta.ts'
+import {varadoiro} from './gamelas.ts'
 import {pintaPier,buildBaiona} from './baiona.ts'
 import {buildBaionaLand} from './baiona-land.ts'
 import type {Obstacle} from './navigation.ts'
@@ -1435,6 +1436,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
 
   buildMonterreal(area,height)
   buildBaiona(area,pontoon)
+  const gamelas=varadoiro(port,height)
   const pinta=createPinta()
   const dock=area(pintaPier.x,pintaPier.z,pintaPier.angle,true)
   dock.solid(0,0,6.6,22.8,pintaSections)
@@ -1533,6 +1535,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       for(const kind of kinds)upload(kind,kind==='balcony'||kind==='pane'?1160:2900,'Coruxo')
       coruxoBuilt=true
     }
+    gamelas(x,z,magnified,inland)
     updateLines(x,z,magnified,level)
     finish.level.value=level
     ramps(x,z,magnified,level)

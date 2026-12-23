@@ -1,5 +1,25 @@
 # Historial de cambios
 
+## En desarrollo
+
+## 0.14.0 · Virar y ceñir
+
+- **Viradas**. Los cuatro barcos cruzan el viento desde la ceñida si llevan arrancada y metes bien la caña. Con poca caña o sin velocidad te sigues quedando proa al viento.
+
+- **Ceñida**. Cada barco tiene su propia curva de velocidad. El J/80 y el Oceanis abaten unos grados al ceñir. El consejo indica el ángulo que conviene buscar.
+
+- **Regata con barlovento**. La boya A queda contra el viento, así que hay que hacer bordos. Los rivales eligen su bordada, respetan el paso y dejan sitio en la boya. Los avisos **Vira** y **Deja paso** te guían. Después, dos tramos abiertos con una trasluchada en B.
+
+- **Paseos guiados**. El piloto cede el paso al ferri que cruza su rumbo.
+
+- **Los colores de la insignia en todo el juego**. La portada prolonga el horizonte del logo de lado a lado, con el cielo rojo y el mar petróleo. Menú, instrumentos, ajustes, carta y rosa usan rojo ocaso, ámbar, petróleo, azul noche y marfil. Al guardar el juego en la pantalla de inicio aparece su propio icono.
+
+- En el ILCA el timonel apoya los pies en la cincha, da banda y se agacha al virar. La escota llega a su guante, cambia de mano el prolongador y la vista a bordo acompaña la cabeza.
+
+- Las ortofotos de detalle de Toralla, Alcabre y Coruxo se entregan como datos binarios para evitar otra compresión del JPEG al servir la página.
+
+- En A Fontaíña y O Baluarte hay gamelas varadas con remos, bancos, escálamos y cabos. En Samil se ven dos barcas más pequeñas. Busca en la arena cómo la marea deja atrás la línea de algas.
+
 ## 0.13.0 · Doble trapecio y costa de Coruxo
 
 - **A Fontaíña**. Nueva salida entre O Vao y Samil, con dos puntas rocosas, casas y vegetación en las laderas. La orilla sigue la marea del juego. En el abrigo de Toralla cambia el color del agua con los tonos de la ortofoto.

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {
   remainingTour,milesLeft,crossing,islands,atlantic,inlet,homeward,toVigo,
-  breeze,createGuide,departure,passage,beyondRodas,beyondFaro,returnToVigo,beyondVigo,beyondSimon,
+  breeze,createGuide,crossingTraffic,departure,passage,beyondRodas,beyondFaro,returnToVigo,beyondVigo,beyondSimon,
   vigoBaiona,rodasBaiona,continueAt
 } from '../src/guide.ts'
 import {halfSpan,pylon,rande,starts} from '../src/navigation.ts'
@@ -36,10 +36,27 @@ test('El mismo piloto a ritmo normal y agrupado llega a la misma posición',()=>
       step(s,c,1/60)
       pilot.check(s)
     }
-    assert.equal(pilot.leg,1)
+    assert.equal(pilot.leg,2)
     return s
   }
   assert.deepEqual(run(1),run(480))
+})
+
+test('El piloto cede el paso a un ferri que cruza y no reacciona a los muelles ni al que se aleja',()=>{
+  const s={...start(),heading:0,speed:3}
+  const ferry={x:-110,z:-60,radius:4.65,vx:4.4,vz:0}
+  assert.equal(crossingTraffic(s,[ferry]),-1)
+  assert.equal(crossingTraffic(s,[{...ferry,x:110,vx:-4.4}]),1)
+  assert.equal(crossingTraffic(s,[{...ferry,vx:-4.4}]),0)
+  assert.equal(crossingTraffic(s,[{x:0,z:-60,radius:4.65}]),0)
+  const free=createGuide(),warned=createGuide(),a={...defaults(),...breeze},b={...a}
+  Object.assign(s,{x:passage[0].x,z:passage[0].z+900})
+  Object.assign(ferry,{x:s.x-110,z:s.z-60})
+  free.steer(s,a)
+  warned.steer(s,b,[ferry])
+  assert.equal(b.sheet,88)
+  // Away from the ferry to port: the bow goes to starboard.
+  assert.ok(b.tiller<a.tiller)
 })
 
 test('La derrota conserva la salida hasta Cíes y limita la memoria en viajes largos',()=>{

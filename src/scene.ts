@@ -186,8 +186,9 @@ export async function makeScene(){
   function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
   const seatOffset=(id:BoatId)=>id==='cat16'?.86:id==='ilca'?.44:id==='oceanis'?.99:.76
   const chaseDistance=(id:BoatId)=>Math.max(20,12/camera.aspect)*(id==='cat16'?.758:id==='ilca'?.6:id==='oceanis'?1.36:1)
+  let dinghyOffset=0
   const viewOffset=(id:BoatId,onboard:boolean)=>onboard?
-    Math.atan2(seatOffset(id),8.53*(fleet[id].length/8)):Math.atan2(5,chaseDistance(id))
+    id==='ilca'?dinghyOffset:Math.atan2(seatOffset(id),8.53*(fleet[id].length/8)):Math.atan2(5,chaseDistance(id))
   function changeHullView(before:BoatId,after:BoatId,onboard:boolean){
     orbit+=viewOffset(after,onboard)-viewOffset(before,onboard)
   }
@@ -261,8 +262,9 @@ export async function makeScene(){
     const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect)
-    const captain=sailor.update(s,helm,tiller,outside&&!cat,crew)
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect)
+    const captain=sailor.update(s,helm,tiller,outside&&!cat,crew,hiker)
+    const seatHead=catEye??hiker?.frames[1]
     const face=catEye??captain
     trimmer(s,!!regatta&&outside&&!portrait)
     active=s.boat
@@ -324,6 +326,9 @@ export async function makeScene(){
     }
     const view=h+orbit
     const distance=chaseDistance(active)
+    // Looking over the bow keeps the stem visible on a portrait phone,
+    // including after changing sides. Binoculars share this azimuth.
+    if(hiker)dinghyOffset=Math.atan2(hiker.frames[1].p[0],3.18)
     const offset=viewOffset(active,onboard)
     let angle=view-offset
     boat.visible=!magnified
@@ -409,15 +414,16 @@ export async function makeScene(){
       const rail=dinghy?.65:cruiser?1.49:1.09
       camera.position.set(s.x+dx*fore-dz*rail,eyeY+boat.position.y,s.z+dz*fore+dx*rail)
       camera.lookAt(camera.position.x+Math.sin(view)*10,eyeY+level-.55,camera.position.z-Math.cos(view)*10)
-    }else if(onboard&&catEye){
-      // Follow the moving harness. Look forward from the high hull, with
-      // the head stabilised against heel. Crossing the trampoline is continuous.
-      camera.position.set(...catEye.p).addScaledVector(focus.set(...catEye.y),.123)
-        .addScaledVector(focus.set(...catEye.z),-.095)
+    }else if(onboard&&seatHead){
+      // Follow the sailor across the trampoline or under the ILCA boom.
+      // Move the eyes with the hull, while stabilising the horizon.
+      camera.position.set(...seatHead.p).addScaledVector(focus.set(...seatHead.y),.123)
+        .addScaledVector(focus.set(...seatHead.z),-.095)
         .applyQuaternion(boat.quaternion).add(boat.position)
       eyeY=camera.position.y-boat.position.y
-      camera.lookAt(camera.position.x+Math.sin(view)*8.53*scale-Math.cos(view)*side,
-        camera.position.y-.37,camera.position.z-Math.cos(view)*8.53*scale-Math.sin(view)*side)
+      const range=Math.hypot(8.53*scale,side)
+      camera.lookAt(camera.position.x+Math.sin(angle)*range,
+        camera.position.y-.37,camera.position.z-Math.cos(angle)*range)
     }else if(onboard){
       // Rotate the view around the helmsman's eyes, never around the boat.
       camera.position.set(s.x-seat*dx-side*dz,eyeY+boat.position.y,s.z-seat*dz+side*dx)

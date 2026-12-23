@@ -3,77 +3,41 @@ import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {handleHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
+import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
+import {dinghyPose} from './ilca-pose.ts'
 export type SkipperId='nemo'|'gabi'|'infiesta'|'gaspar'
 export function skipperId(value:string|null):SkipperId{
   return value==='gaspar'||value==='infiesta'||value==='gabi'?value:value==='gaby'?'gabi':'nemo'
 }
-type V=[number,number,number]
-type Frame={p:V,x:V,y:V,z:V}
-type Watch=Pick<State,'boat'|'heel'|'time'|'boom'>
+type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
-const plus=(a:V,b:V,k=1):V=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
-const minus=(a:V,b:V)=>plus(a,b,-1)
-const dot=(a:V,b:V)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
-const length=(a:V)=>Math.hypot(...a)
-const unit=(a:V):V=>{const d=length(a)||1;return [a[0]/d,a[1]/d,a[2]/d]}
-const cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
-const mix=(a:V,b:V,t:number)=>plus(a,minus(b,a),t)
-function smooth(a:number,b:number,value:number){
-  const t=Math.max(0,Math.min(1,(value-a)/(b-a)))
-  return t*t*(3-2*t)
-}
-
-// Right, up, aft. All joint positions are in the heeling boat's local metres.
-function turn(p:V,yaw=0,bow=0,lean=0):Frame{
-  const x:V=[cos(yaw),0,-sin(yaw)],z:V=[sin(yaw)*cos(bow),sin(bow),cos(yaw)*cos(bow)]
-  const y=cross(z,x)
-  return {p,x:plus([cos(lean)*x[0],0,cos(lean)*x[2]],y,sin(lean)),
-    y:plus([cos(lean)*y[0],cos(lean)*y[1],cos(lean)*y[2]],x,-sin(lean)),z}
-}
-function at(f:Frame,x:number,y:number,z:number){
-  return plus(plus(plus(f.p,f.x,x),f.y,y),f.z,z)
-}
-function link(a:V,b:V):Frame{
-  const y=minus(b,a),n=unit(y)
-  const z=unit(cross(Math.abs(n[0])<.94?[1,0,0]:[0,0,1],n))
-  return {p:a,x:cross(n,z),y,z}
-}
-// Intersection of two spheres. The pole selects the elbow or knee side.
-function hinge(a:V,b:V,pole:V,r:number,s:number):V{
-  const ab=minus(b,a),d=length(ab),axis=unit(ab)
-  const t=d>r+s||d<Math.abs(r-s)?d*r/(r+s):(d*d+r*r-s*s)/(2*Math.max(.0001,d))
-  const offset=plus(pole,axis,-dot(pole,axis))
-  return plus(plus(a,axis,t),unit(offset),Math.sqrt(Math.max(.0004,r*r-t*t)))
-}
-
 export const crewFrames={turn,at,link,hinge,mix,plus}
 
 // Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
 export function skipperPose(s:Watch,helm:number){
-  const small=s.boat==='ilca',wheel=s.boat==='oceanis',time=s.time
+  if(s.boat==='ilca')return dinghyPose(s,helm)
+  const wheel=s.boat==='oceanis',time=s.time
   const side=-Math.tanh(s.boom/(wheel?9:12)),shift=1-side*side
-  const duck=small?1-smooth(4,27,Math.abs(s.boom)):0
-  const yaw=side*(small?.74:wheel?.1:.63)
+  const duck=0
+  const yaw=side*(wheel?.1:.63)
   const bob=.005*sin(time*2.7)*sin(time*.93)
   const seat:V=wheel?[.99*side,1.95-.064*shift,4.195]:
-    small?[.50*side,.282-.054*shift,1.035-.18*shift]:
-      [.723*side,.866+.135*shift,2.11+1.03*shift]
-  const lean=s.heel*rad*.42+side*(small?.13:.03)
-  const pitch=small?.15+1.02*duck:wheel?.122:.21+.94*shift
+    [.723*side,.866+.135*shift,2.11+1.03*shift]
+  const lean=s.heel*rad*.42+side*.03
+  const pitch=wheel?.122:.21+.94*shift
   const body=turn(seat,yaw,pitch+bob,lean)
   const neck=at(body,0,.546,0)
-  const head=turn(neck,.42*yaw+.22*sin(time*.73)+.1*sin(time*1.17),.065+.32*duck+(wheel||small?0:.24*shift)+bob,lean*.45)
+  const head=turn(neck,.42*yaw+.22*sin(time*.73)+.1*sin(time*1.17),.065+(wheel?0:.24*shift)+bob,lean*.45)
   const frames:Frame[]=[body,head]
   const yawT=-helm*.76
-  const reach=small?.96:1.14
-  const base:V=[-sin(yawT)*reach,small?.338:pivot[1]+handleHeight(reach),
-    (small?2.15:pivot[2])-cos(yawT)*reach]
+  const reach=1.14
+  const base:V=[-sin(yawT)*reach,pivot[1]+handleHeight(reach),
+    pivot[2]-cos(yawT)*reach]
   let grip:V=[0,0,0]
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
     const foot:V=wheel?[seat[0]+.184*k,1.175+.065*shift*Math.max(0,k*sin(8*side)),4.24+.109*k*cos(8*side)]:
-      small?[.10*side+.154*k,.14,.411-.098*k*side]:
-        [.244*side+.153*k,.827,seat[2]-.564-.081*k*side]
+      [.244*side+.153*k,.827,seat[2]-.564-.081*k*side]
     const knee=hinge(hip,foot,[-.21*side+(.43+shift)*k,wheel?.04:1,-1],.447,.429)
     const shoulder=at(body,k*.195,.474,0)
     let hand:V,angle=yaw
@@ -86,29 +50,17 @@ export function skipperPose(s:Watch,helm:number){
       hand=mix(at(body,.244*k,.23,-.345),rim,release)
       angle=0
     }else if(k===1){
-      if(small){
-        // The hinged stock is at (0,.096,-.96) in tiller space. Slide the
-        // hand along the last part of the real extension, never off its end.
-        const d=length(minus(shoulder,base))
-        const stick=Math.min(.951,Math.max(.731,d-.47))
-        const raw=hinge(base,shoulder,[.8*duck+.1,.04,-1+.65*duck],stick,.54)
-        const flat=unit([raw[0]-base[0],0,raw[2]-base[2]])
-        const rise=Math.min(.29,Math.max(.052,raw[1]-base[1]))
-        hand=plus(base,flat,Math.sqrt(stick*stick-rise*rise))
-        hand[1]+=rise
-      }else{
-        hand=at(body,.132,.305,-.385)
-        hand[1]=Math.max(hand[1],base[1]+.042)
-      }
+      hand=at(body,.132,.305,-.385)
+      hand[1]=Math.max(hand[1],base[1]+.042)
       grip=hand
-    }else hand=mix(plus(knee,[0,.071,.023]),[seat[0]-.253,small?.358:1.125,seat[2]-.41],small?duck:shift)
-    const elbow=hinge(shoulder,hand,[k*(.60+.8*duck),-.46+.66*duck,.66],.318,.34)
+    }else hand=mix(plus(knee,[0,.071,.023]),[seat[0]-.253,1.125,seat[2]-.41],shift)
+    const elbow=hinge(shoulder,hand,[k*.60,-.46,.66],.318,.34)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,angle),link(hip,knee),
       link(knee,foot),turn(foot,yaw*.5+.14*k))
   }
   frames.push(link(base,grip))
-  const tail:V=[seat[0],wheel?1.13:small?.22:.78,seat[2]+(wheel?.19:.24)]
-  frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:small?[-.19,.052,1.16]:[-.49,.741,2.52]))
+  const tail:V=[seat[0],wheel?1.13:.78,seat[2]+(wheel?.19:.24)]
+  frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,.741,2.52]))
   return {frames,base,grip,duck}
 }
 
@@ -365,9 +317,24 @@ function tailor(id:SkipperId,harness=false){
       if(!gabi)stripe(.87,.046,.047,.066,nemo?ice:navy)
       if(k<0)oval(0,.80,-.049,.025,.074,.006,steel,10)
       joint++
-      oval(0,0,0,.049,.044,.062,ink,12)
-      oval(-k*.041,.008,-.024,.019,.022,.042,skin)
-      for(let i=0;i<4;i++)oval((i-1.5)*.019,-.006,-.046,.011,.026,.021,skin,8)
+      // Cut-off sailing glove. Knuckles turn around the shaft (local X),
+      // exposed fingertips tuck back in and the thumb crosses the palm.
+      profile([[-.041,.028,.012,.014],[-.037,.041,.021,.012],
+        [-.024,.047,.033,.011],[-.008,.048,.037,.009],
+        [.018,.045,.033,.008],[.036,.038,.029,.006],
+        [.055,.032,.024,.003]],ink,12)
+      profile([[.026,.04,.032,.006],[.032,.04,.032,.006],
+        [.036,.038,.031,.006]],tread,10)
+      const widths=[.0093,.0103,.0108,.0105]
+      for(let i=0;i<4;i++){
+        const w=widths[i],x=(1.5-i)*.020*k,d=i===0?.005:0
+        profile([[-.033+d,.78*w,.006,-.011,x],[-.029+d,w,.011,-.02,x],
+          [-.017,w,.011,-.031,x],[.002,w,.011,-.034,x],
+          [.012,.88*w,.009,-.031,x],[.017,.55*w,.006,-.025,x]],skin,7)
+      }
+      profile([[-.016,.007,.006,-.041,-.005*k],[-.011,.012,.009,-.043,-.013*k],
+        [-.002,.015,.011,-.04,-.022*k],[.011,.013,.015,-.034,-.034*k],
+        [.024,.014,.016,-.018,-.037*k],[.035,.009,.009,-.011,-.031*k]],skin,8)
       joint++
       profile([[-.15,.082,.079],[.02,.104,.099],[.28,.102,.094],[.69,.09,.081],
         [.94,.078,.069],[1.09,.057,.059]],navy)
@@ -546,21 +513,22 @@ function figure(id:SkipperId,harness=false){
 export function buildSkipper(boat:T.Group){
   const cache=new Map<SkipperId,ReturnType<typeof figure>>()
   let current:ReturnType<typeof figure>|undefined
-  function update(s:Watch,helm:number,tiller:T.Group,visible:boolean,id:SkipperId='nemo'){
+  function update(s:Watch,helm:number,tiller:T.Group,visible:boolean,id:SkipperId='nemo',prepared?:ReturnType<typeof dinghyPose>){
     if(current)current.mesh.visible=false
-    // The ILCA stick is a hinged child of the stock. Other views retain
-    // its original pose, including while operating the tiller in close-up.
+    // One pose drives the hinge, the hand and the sheet even when the
+    // cockpit camera hides the sailor.
     const stick=s.boat==='ilca'?tiller.children.find(o=>o instanceof T.Group&&o.position.z===-.96):undefined
-    if(!visible){
+    if(!visible&&!prepared){
       if(stick)stick.rotation.set(0,.603+helm*.52,0,'YXZ')
       return
     }
-    const pose=skipperPose(s,helm)
+    const pose=prepared??skipperPose(s,helm)
     if(stick){
       const d=unit(minus(pose.grip,pose.base))
       const pitch=Math.asin(Math.min(1,Math.max(-1,d[1])))-Math.atan2(.055,.981)
       stick.rotation.set(pitch,Math.atan2(-d[0],-d[2])-tiller.rotation.y,0,'YXZ')
     }
+    if(!visible)return
     current=cache.get(id)
     if(!current){
       current=figure(id)

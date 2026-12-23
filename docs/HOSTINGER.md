@@ -66,3 +66,21 @@ El [control de 8b12fcf](https://github.com/victor-cordoba/rias-sailing/actions/r
 El 22 de diciembre a las 15:11 UTC, el [bot de Hostinger](https://github.com/victor-cordoba/rias-sailing/pull/26#issuecomment-7952463430) confirmó `cfb328a` en la [vista pública de la PR](https://plucky-lightpink-elk-26.hostingersite.com/). Verificados 30/30 recursos de 0.12.0 · `f9b3af0b1ba4` y las dos [pruebas públicas](revisiones/0.12.0/#comprobación-pública-en-hostinger). [Producción](https://sailing.victorcordoba.com/) seguía en `8b12fcf`, 0.10.0 · `9d774480046d`, 28/28 recursos verificados. Se pudieron leer las anotaciones del control anterior y de la nueva [Prueba de mar](https://github.com/victor-cordoba/rias-sailing/actions/runs/51092035411). GitHub comunica problemas de pago o límite de gasto, sin distinguir la causa. Ningún paso llegó a empezar. No se tocaron los workflows ni la facturación.
 
 Si Cloud proporciona HTTPS_PROXY, en Node 24 se puede ejecutar el script de contraste con `NODE_USE_ENV_PROXY=1`. El navegador de pruebas también necesita usar el proxy del entorno para la URL pública. No hace falta desactivar TLS, compartir credenciales ni cambiar la red del sitio. La disponibilidad de la vista independiente de Hostinger quedó confirmada. El acceso administrativo a hPanel no se verificó en este hilo.
+
+### 22 de diciembre · integración de 0.13.0
+
+A las 22:30 UTC [Hostinger identificó](https://github.com/victor-cordoba/rias-sailing/pull/26#issuecomment-7952463430) la compilación de `2639be5` en la vista previa. A las 22:34:47 UTC se integró la [PR 26](https://github.com/victor-cordoba/rias-sailing/pull/26) en [0a5a9a6](https://github.com/victor-cordoba/rias-sailing/commit/0a5a9a653e0a1c49b7411e6f5ecb9ff4775a0417). Los dos commits tienen el árbol `fc9f1dd754a02c178bfedf0d0b671200fed3446e`. El primer padre recuperable es `8b12fcf`. La vista previa se retira al cerrar la PR. GitHub registró cero ejecuciones de Actions para ambos SHA. La integración de hPanel sigue siendo la única responsable del despliegue.
+
+**Dominio comprobado** a las 23:00 UTC. [version.json](https://sailing.victorcordoba.com/version.json) devolvió `{"version":"0.13.0","build":"daf9e8e82cc4"}`. El HTML y las [capturas de Chromium](revisiones/0.13.0/) mostraron la edición v0.13.0. El ejecutor Cloud no llegó al shell. Las capturas se tomaron por HTTPS desde el navegador de una herramienta de revisión de imágenes, sin acceso al repositorio privado.
+
+### Por qué pueden diferir los archivos aunque la portada sea correcta
+
+El 22 de diciembre el servidor `hcdn` sirvió JPEG recomprimidos. Incluso una petición sin caché de 3-4 con `Accept: image/jpeg` recibió un JPEG distinto. Con `Accept` que incluye WebP recibió un WebP. La huella de los 31 archivos HTTP antes de version.json calculada como en `scripts/verify-dist.mjs` fue `f9a599af47f2`, distinta de la indicada por el build. No hubo ejecución de Actions para esta entrega. No atribuir a este hallazgo fallos históricos de cuota.
+
+| Tesela | Píxeles | Bytes en Git | Bytes JPEG por HTTPS | Error RGB medio sobre 255 |
+| --- | --- | ---: | ---: | ---: |
+| 3-4 | 512 × 512 | 9 587 | 3 836 | 0,044 |
+| 4-4 | 1024 × 1024 | 199 010 | 166 208 | 0,762 |
+| 4-5 | 512 × 512 | 76 377 | 64 826 | 1,214 |
+
+Mismo tamaño en píxeles, comparado tras decodificar ambos JPEG con jpeg-js. La rama siguiente conserva los originales de estas teselas con sufijo `.bin`. [El cargador](../src/ortho-tile.ts) declara el formato JPEG en el navegador. Confirmar los bytes en la próxima revisión conjunta y en el control de producción. No se han tocado los workflows, el alojamiento ni sus opciones de caché.

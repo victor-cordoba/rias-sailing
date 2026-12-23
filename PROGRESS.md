@@ -306,3 +306,31 @@ Cuarto velero en navegación libre, con dos cascos asimétricos, dos palas unida
 Entre Samil y O Vao hay una nueva salida (`?vista=coruxo`). La tesela 4-5 de la ortofoto ubica las puntas, la arena, las laderas y el color que se aprecia en el abrigo de Toralla. La batimetría somera, el bosque y las viviendas se aproximan para el juego. El borde de mar, el calado y la carta consultan la misma superficie. Se corrigió una cuña triangular que tapaba la playa desde Toralla y se redujeron los claros de terreno sin vegetación.
 
 En el lote que incluye [el Cat 16](docs/revisiones/cat16/) se comprobaron 381 casos de 82 archivos con un adaptador V8, TypeScript sin diagnósticos y el ensayo de paso por la ría con 100 salidas. [Comparaciones de Coruxo](docs/revisiones/coruxo/). Pruebas del entorno Cloud pendientes por fallo de registro del ejecutor. Comprobar por separado la compilación nativa del SHA de la revisión, su publicación y la sesión de Safari. Recuperación anterior al lote en `8b12fcf9f99aeccdcef541b5965f8c25bb936e18`.
+
+### Publicación solicitada · PR 26
+
+La revisión de código de `2639be5` terminó sin hallazgos. Hostinger confirmó ese commit en la vista de la PR. [Fusión en main](https://github.com/victor-cordoba/rias-sailing/pull/26) a las 22:34 UTC del 22 de diciembre de 2026. Árbol idéntico en `0a5a9a6`, cero ejecuciones nuevas de Actions. El dominio sirvió la 0.13.0, huella `daf9e8e82cc4`. [Capturas y comprobaciones](docs/revisiones/0.13.0/) y [diferencias de tres JPEG](docs/HOSTINGER.md). El siguiente lote parte de esa fusión en la misma rama de trabajo.
+
+### 22 de diciembre · Gamelas en la arena · posterior a la 0.13.0
+
+Ocho barcas varadas. Se cargan por grupos al acercarse a la playa, con dos niveles de geometría y sombras de contacto. Dos texturas procedurales comunes, sin archivos de imagen adicionales en `dist`. Se conservan los dos niveles de La Pinta con índices y atributos idénticos antes y después de extraer la carpintería compartida. [Comparación](docs/revisiones/gamelas/) y [origen de las dimensiones](GEODATA.md). Pasaron 384 casos de 83 archivos en V8, con TypeScript 5.9.3 sin diagnósticos. El generador de Three produjo GLSL y WGSL para las superficies y los modelos. Pendientes navegador y GPU. En rama sin PR ni despliegue.
+
+### 22 de diciembre · Transporte de las ortofotos tras la 0.13.0
+
+Se observaron tres JPEG distintos en la red de distribución. En la rama se preservan los bytes verificados de las tres teselas como ficheros binarios y el navegador las abre como JPEG. No se modifican los controles ni el presupuesto de Actions. 385 pruebas de 84 archivos en V8 con adaptadores, generación de sombreadores de Three en GLSL y WGSL y TypeScript 5.9.3 sin diagnósticos. Se comprobó el ciclo de URL temporal y dibujo en el navegador con las imágenes de producción. Pendiente comprobar de extremo a extremo el cambio de sufijo en la siguiente entrega.
+
+### 22 de diciembre de 2026 · ILCA y pausa del desarrollo
+
+En `codex/maniobras-y-tripulacion`, tras las gamelas (`56869c5`) y las ortofotos (`d341ddd`), se ajustaron la postura del regatista, la transferencia de la caña, el recorrido de la escota y la cámara del ILCA. [Vistas antes y después](docs/revisiones/ilca-hiking/). El cambio es de postura y representación. Falta modelar la contribución del desplazamiento del peso al par adrizante.
+
+Pasaron 389 pruebas de 85 archivos en V8 con adaptadores, incluidas las [cuatro específicas](tests/ilca-pose.test.mjs). TypeScript 5.9.3 sin diagnósticos. El ensayo de paso con 100 salidas incluyó Rodas a Baiona y vuelta. Por el fallo del ejecutor Cloud quedan pendientes `npm ci`, `npm run check` con Node 24 y la revisión de este lote en navegador, Safari físico y WebGPU. Las capturas de producción corresponden a la 0.13.0.
+
+El propietario pidió una pausa. Se desactivó la tarea horaria y se dejó [el relevo](NEXT_TASKS.md). Sin nueva publicación del lote. La referencia pública es `main` en `0a5a9a6`, versión 0.13.0, huella `daf9e8e82cc4`.
+
+### 22 de diciembre de 2026 · 0.14.0 · Viradas, ceñida y regata
+
+En la 0.13.0 ningún barco completaba la virada desde 45° con 12 nudos. La fuerza vélica desaparecía demasiado lejos del viento y la arrancada se perdía antes de cruzar la proa. Ahora la velocidad estable sale de [polar.ts](src/polar.ts), la arrancada se frena menos a baja velocidad y el casco parado sigue cayendo hasta que las velas portan. El J/80 y el Oceanis abaten. [Medidas y capturas](docs/revisiones/0.14.0/).
+
+La boya A de la regata pasa a barlovento de la línea, con dos largos abiertos después. Con trimado correcto el piloto de prueba gana en 6:08. Con la mayor nueve grados pasada de cazada acaba cuarto. El piloto de los paseos evita al ferri, porque al cambiar la velocidad del barco coincidían frente al Náutico.
+
+Pasaron 403 pruebas, TypeScript, la compilación y el ensayo de las ocho travesías con los cuatro barcos. Sin gasto de Actions. No se ha probado en Safari físico ni en WebGPU.
