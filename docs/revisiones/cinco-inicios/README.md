@@ -16,3 +16,4 @@ Pruebas de la mezcla de «La ría» (escena 3D) y «Marejada» (letras gigantes)
 - Los selectores están en la rama `leon/project-thread-dvyvfl`, con `?estilo=1…5`.
 - Vídeos y letras: carpeta del proyecto `logo-colores/cinco-opciones/`.
 - Grabado a tamaño iPhone con WebGL por software. Faltan iPad, apaisado, WebGPU y fluidez en un iPhone real.
+- `opts4b.js` y `4-regata-sin-bandas.jpg`: variante de la 4 con letras rectas que flotan, sin bandas, según lo que León pidió para el selector.
