@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {bodyFor,bodyPending,dress} from './crew-body.ts'
-import {handsFor,onFeet,type Standing} from './crew-stand.ts'
+import {atEase,handsFor,onFeet,type Standing} from './crew-stand.ts'
 import {gasparAboard,gasparFor,gasparPending,grounds,type Ground} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {cockpit} from './j80-cockpit.ts'
@@ -66,12 +66,13 @@ export function skipperPose(s:Watch,helm:number){
       hand=at(body,.132,.305,-.385)
       hand[1]=Math.max(hand[1],base[1]+.042)
       grip=hand
-    }else hand=mix(plus(knee,[0,.101,.012]),[seat[0]-.253,1.125,seat[2]-.41],shift)
+    }else hand=mix(plus(knee,[0,.085,.030]),[seat[0]-.253,1.125,seat[2]-.41],shift)
     const elbow=hinge(shoulder,hand,[k*(wheel?.42:k===1?.26:.60),-1,wheel?.30:k===1?.36:.10],.318,.34)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,angle),link(hip,knee),
       link(knee,foot),turn(foot,yaw*.5+.14*k))
   }
-  frames.push(link(base,grip))
+  // The end of the extension comes out past the fist that holds it.
+  frames.push(link(base,plus(grip,unit(minus(grip,base)),.055)))
   if(!wheel)shafts[1]=frames[14].y
   const tail:V=[seat[0],wheel?1.13:.78,seat[2]+(wheel?.19:.24)]
   frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,cockpit.sole,2.52]))
@@ -503,7 +504,7 @@ function figure(id:SkipperId,harness=false){
   const mesh=new T.Mesh(geo,material)
   mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
-  let body:ReturnType<typeof dress>|undefined,standing:Standing|undefined
+  let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined
   let dolphin:ReturnType<typeof gasparAboard>|undefined
   function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
@@ -521,8 +522,17 @@ function figure(id:SkipperId,harness=false){
       body=dress(ready)
       mesh.add(body.mesh)
     }
-    const person=upright&&standing||body
+    if(extension&&loose===undefined&&id!=='gaspar'){
+      const model=bodyFor(id),hands=model&&handsFor(id)
+      if(model&&hands){
+        const eased=atEase(model,hands)
+        loose=eased?{...dress(eased),geo:eased.geo}:null
+        if(loose)mesh.add(loose.mesh)
+      }
+    }
+    const person=upright&&standing||extension&&loose||body
     if(body)body.mesh.visible=person===body
+    if(loose)loose.mesh.visible=person===loose
     if(standing)standing.group.visible=person===standing
     person?.solve(frames,shafts)
     // Transform rigid ranges in boat coordinates. The axial scale changes
@@ -549,7 +559,7 @@ function figure(id:SkipperId,harness=false){
     }
     p.needsUpdate=n.needsUpdate=true
   }
-  return {mesh,apply,dispose(){standing?.dispose()}}
+  return {mesh,apply,dispose(){standing?.dispose();loose?.geo.dispose()}}
 }
 
 export function buildSkipper(boat:T.Group){
