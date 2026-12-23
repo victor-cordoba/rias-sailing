@@ -7,7 +7,7 @@ from mh import TMP,OUTPUT
 from people import people
 CARA='cara' in people[sys.argv[1]]
 id=sys.argv[1];OUT=sys.argv[2] if len(sys.argv)>2 else OUTPUT
-SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
+SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':None,'patoso':None}
 Z=np.load(f'{TMP}/bake-{id}.npz');D=pickle.load(open(f'{TMP}/bake-{id}.pkl','rb'));pid=Z['pid'];SZ=pid.shape[0];part=D['part'];pxm=D['pxm'];rng=np.random.default_rng(3)
 lin=lambda c:np.where(np.array(c)<=.04045,np.array(c)/12.92,((np.array(c)+.055)/1.055)**2.4)
 hexl=lambda h:lin([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
@@ -19,6 +19,16 @@ def noise(s,seed=0):
     g=np.random.default_rng(seed).normal(0,1,(max(2,int(SZ/s)+2),)*2).astype('f4');a=nd.zoom(g,s,order=3)[:SZ,:SZ];return a/a.std()
 fine=np.random.default_rng(5).normal(0,1,(SZ,SZ)).astype('f4');n2=noise(3,1);n8=noise(8,2);n40=noise(40,3);n160=noise(160,4)
 cache={}
+def tiedye(x,y,z,a8,a40,a160,arm,along):
+    """Faded spiral of a hand-dyed shirt, turning about the breastbone."""
+    rg=np.random.default_rng(8);P_=np.stack([x,y,z],1)
+    def soft(s,k=14):
+        w=rg.normal(0,1,(k,3))*2*np.pi/s;return np.sin(P_@w.T+rg.uniform(0,6.28,k)).sum(1)/math.sqrt(k/2)
+    a160,a40,a8=soft(.30),soft(.085),soft(.022)
+    cx,cz=.035,D['neck']-.235;dx,dz=(x-cx)*np.where(y<0,1,-1),z-cz;rr=np.hypot(dx,dz)+.004*a40;th=np.arctan2(dz,dx)
+    u=np.where(arm,along*11+.10*a40+.5*(z>0)*0,th*2/(2*np.pi)+rr*7.5+.055*a40+.05*a160+.012*a8);u=np.mod(u,1)*6
+    dye=np.stack([hexl(h) for h in(0x2c5a78,0x3f9a9a,0xe6dcc0,0xd9a441,0xc2623f,0x7d3f63)]+[hexl(0x2c5a78)]);i=np.floor(u).astype(int);f=ss(.18,.82,u-i)[:,None]
+    c=dye[i]*(1-f)+dye[i+1]*f;bleach=np.clip(.16+.13*a8*.5+.16*np.cos(rr*150+th*2+a40)*(~arm),0,.5)[:,None];return c*(1-bleach)+hexl(0xe9e2cf)*bleach
 def tex(name,uv):
     if name not in cache:cache[name]=np.asarray(Image.open(mh.A+'textures/'+name).convert('RGB'),'f4')/255
     T=cache[name];h,w=T.shape[:2];c=np.stack([(1-uv[:,1])*h-.5,uv[:,0]*w-.5]);return np.stack([nd.map_coordinates(T[...,i],c,order=1,mode='nearest') for i in range(3)],1)
@@ -56,7 +66,7 @@ for k,i in part.items():
         lum=np.zeros((SZ,SZ),'f4');lum[M]=g[:,0];sm=nd.gaussian_filter(lum,3)/np.maximum(.01,nd.gaussian_filter(M.astype('f4'),3));h=np.clip((lum-sm)[M]/np.maximum(.05,sm[M]),-.35,.35)*.0011+a2*.00004
         ro=np.full(len(x),.50)+.03*a8
         if k=='head':ro-=.10*np.exp(-((q[:,0]/.03)**2+((q[:,2]-D['nose'][2]-.045)/.06)**2))
-        if k=='arms' and id not in('infiesta','patoso'):
+        if k=='arms' and id=='nemo':
             m=ss(.46,.54,1-ex[:,0])*ss(.60,.66,ex[:,1]);cuff=ss(.60,.66,ex[:,1])*(1-ss(.72,.78,ex[:,1]))
             gc=(ink*1.6)[None]*(1+.12*a8+.1*f)[:,None];c=c*(1-m[:,None])+gc*m[:,None];ro=ro*(1-m)+.86*m;h=h*(1-m)+m*(.0009+.00012*a2)
             edge=np.exp(-((1-ex[:,0]-.56)/.03)**2)*m;c=c*(1-edge[:,None]*.0)
@@ -77,13 +87,17 @@ for k,i in part.items():
         elif id=='patoso': # plain cotton tee
             c=np.tile(hexl(0xdedfdc),(len(x),1));h=.00006*a2+.00004*f;ro=np.full(len(x),.95)
             hem=(abs(along-(.62*Lu-.016))<.0008)*isarm+(abs(z-hip)<.0008)*~isarm;cl=np.exp(-((z+.35*np.maximum(0,-y-.02)-(neck-.012))/.0010)**2)*(abs(x)<.11)*~isarm;h-=(hem+cl)*.0004;c=c*(1-.12*np.clip(hem+cl,0,1)[:,None])
-        elif id=='gabi':
-            # pique polo: ribbed collar, short placket and two buttons
-            c=np.tile(hexl(0x232f4d),(len(x),1));h=.00010*np.sin(x*2*np.pi/.0021)*np.sin(z*2*np.pi/.0021)+.00005*a2+.00004*f;ro=np.full(len(x),.93);zc=neck-.012-.55*np.minimum(0,y+.02)*0
-            hem=(abs(along-(.62*Lu-.016))<.0008)*isarm+(abs(z-hip)<.0008)*~isarm;h-=hem*.0003;c=c*(1-.2*hem[:,None])
-            cl=ss(zc-.0015,zc+.0015,z+.55*np.maximum(0,-y-.02)*.6)*(abs(x)<.12)*~isarm;h+=cl*.0011;c=c*(1+cl*(.10+.10*np.cos(z*2*np.pi/.0024)))[:,None]
-            pl=band(x,-.015,.015)*front*(z>neck-.17)*(1-cl);h+=pl*.0008;st=np.exp(-((abs(x)-.0135)/.0006)**2)*pl;h-=st*.0004;c=c*(1-.25*st[:,None])
-            for zb in(neck-.075,neck-.115):m=(1-ss(.0042,.0048,np.hypot(x,z-zb)))*front;c=c*(1-m[:,None])+hexl(0xd8d4c8)*m[:,None];h+=m*.0008;ro=ro*(1-m)+.35*m
+        elif id=='infiesta': # hand-dyed cotton shirt with wooden buttons
+            c=tiedye(x,y,z,a8,a40,a160,isarm,along);h=.00007*np.sin(x*2*np.pi/.0016)*np.sin(z*2*np.pi/.0016)+.00005*a2+.00005*f;ro=np.full(len(x),.94);zv=neck-.135
+            hem=(abs(along-(.80*Lu-.018))<.0008)*isarm+(abs(z-(hip-.032))<.0008)*~isarm;h-=hem*.0003;c=c*(1-.18*hem[:,None])
+            pl=band(x,-.014,.014)*front*(z<zv+.01)*~isarm;h+=pl*.0007;st=np.exp(-((abs(x)-.0125)/.0006)**2)*pl;h-=st*.0004;c=c*(1-.18*st[:,None])
+            for zb in np.arange(zv-.012,hip,-.082):m=(1-ss(.0050,.0056,np.hypot(x,z-zb)))*front*~isarm;hole=(np.hypot(abs(x)-.0014,z-zb)<.0007)*m;c=c*(1-m[:,None])+hexl(0x6b4526)*(1+.1*a2)[:,None]*(1-.8*hole)[:,None]*m[:,None];h+=m*.0011;ro=ro*(1-m)+.45*m
+        elif id=='gabi': # white windbreaker: taped seams, zip and elastic cuffs
+            c=np.tile(hexl(0xe4e6e6),(len(x),1));h=.00010*a40+.00003*a2;ro=.56+.03*a8;zl=neck-.24
+            for q_ in((abs(y-.012)<.0010)*(~isarm),(abs(along-.012)<.0010)*isarm):h-=q_*.0005;c=c*(1-.16*q_[:,None])
+            zp=band(x,-.0055,.0055,.0006)*front*~isarm;c=c*(1-zp[:,None])+hexl(0x8e9498)*zp[:,None]*(1-.35*(np.sin(z*2*np.pi/.0026)>0)*(abs(x)<.003))[:,None];h-=zp*.0004;fl=np.exp(-((abs(x)-.010)/.0007)**2)*front*~isarm;h-=fl*.0005;c=c*(1-.20*fl[:,None])
+            co_=ss(neck+.018,neck+.022,z)*(abs(x)<.13)*~isarm;c=c*(1-co_[:,None])+hexl(0xa9aeb3)*co_[:,None]
+            cf=band(along,Lu+.205,Lu+.40)*isarm;hm=(1-ss(hip+.018,hip+.021,z))*~isarm;rb=np.maximum(cf,hm);h+=rb*.0007*np.cos(np.where(isarm,np.arctan2(y-wr[1],z-wr[2])*26,x*2*np.pi/.007));c=c*(1-.06*rb)[:,None]
         else: # half-zip fleece with a short pile
             c=np.tile(hexl(0x46423f),(len(x),1));h=.00022*a2+.00012*f+.00016*a8;ro=np.full(len(x),.98);c=c*(1+.13*f+.13*a2+.05*a8)[:,None];zl=neck-.125
             zp=np.exp(-(x/.0042)**4)*front*(z>zl);c=c*(1-zp[:,None])+ink*1.3*zp[:,None]*(1+.5*(np.sin(z*2*np.pi/.0024)>0))[:,None];h-=zp*.0006;ro=ro-.45*zp
@@ -97,16 +111,16 @@ for k,i in part.items():
             m=nd.map_coordinates(T,np.stack([(.5-(z-(neck-.115))/.0105)*150,(x-.062)/.062*900]),order=1)*front*~isarm;c=c*(1-m[:,None])+hexl(0xc9d65a)*(1+.2*np.sin((x+z)*2*np.pi/.0011))[:,None]*m[:,None];h+=m*.0006
         c=c*(1+.03*a40+.035*a160+.012*f)[:,None];put(M,c);hgt[M]=h;rough[M]=ro
     elif k=='trousers':
-        c=np.tile(hexl({'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0x34352f,'patoso':0xc77f78}[id]),(len(x),1));kz=D['knee'][2]
-        kn=band(z,kz-.10,kz+.085,.001)*front*(id!='patoso');c=c*(1-.0*kn[:,None])+kn[:,None]*hexl(0x26323c if id!='infiesta' else 0x2f302a)*.55;h=kn*.0008+.00007*a2+.00003*f
+        c=np.tile(hexl({'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0xb9a988,'patoso':0xc77f78}[id]),(len(x),1));kz=D['knee'][2]
+        kn=band(z,kz-.10,kz+.085,.001)*front*(id not in('patoso','infiesta'));c=c*(1-.0*kn[:,None])+kn[:,None]*hexl(0x26323c if id!='infiesta' else 0x2f302a)*.55;h=kn*.0008+.00007*a2+.00003*f
         sm=np.exp(-((y+.01)/.0012)**2)*(z<hip-.1);h-=sm*.0005;c=c*(1+.07*a40+.06*a160+.03*f)[:,None]
         put(M,np.clip(c,0,1));hgt[M]=h;rough[M]=.78-.06*kn
-    elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest') or k.startswith('gilt'):
+    elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest','web','lapel') or k.startswith('gilt'):
         a=np.arctan2(q[:,0],-(q[:,1]-D['Hc'][1]));e=np.arctan2(q[:,2]-D['Hc'][2],np.hypot(q[:,0],q[:,1]-D['Hc'][1]));h=.00004*a2;ro=np.full(len(x),.95)
         if k=='hat' and id=='nemo':
             cw=(np.cos(a*62));row=np.cos(e*.1*2*np.pi/.0048+np.pi*(cw>0));h=.0007*cw+.00028*row*abs(cw)+.00012*a2+.00006*f;c=hexl(0x1d3350)*(1+.30*cw+.10*row+.10*f+.05*a40)[:,None]
         elif k in('hat','brim','brimlow','button'):
-            c=np.tile(hexl(0xb3a589),(len(x),1));seam=0*a
+            c=np.tile(hexl(0xb3a589 if id!='gabi' else 0xd6d2c4),(len(x),1));seam=0*a
             if k=='hat':
                 for s in np.arange(6)*np.pi/3+np.pi/6:
                     d=np.angle(np.exp(1j*(a-s)))*.095*np.cos(e);seam=seam+np.exp(-(d/.0009)**2)+.5*np.exp(-((abs(d)-.0045)/.0006)**2)
@@ -130,6 +144,15 @@ for k,i in part.items():
             pt=S*.66*(.42+.58*np.clip(1-b/w,0,1)**1.35);m=1-ss(-.0004,.0004,rr-pt);c=np.where(m[:,None]>.5,hexl(0x14243a),hexl(0xd0a23e));rm=ss(S*.84,S*.88,rr);h=.0008*rm+.0005*m;ro[:]=.38
         elif k in('scarf','tail'):
             w=np.cos(q[:,2]*2*np.pi/.0042+2*np.cos(a*3));h=.0004*w+.0002*a2+.00008*f;c=hexl(0xa32a22)*(1+.14*w+.12*f+.08*a2)[:,None]
+        elif k=='lapel':
+            c=tiedye(x,y,z,a8,a40,a160,isarm&False,along);h=.00007*np.sin(x*2*np.pi/.0016)*np.sin(z*2*np.pi/.0016)+.00005*a2;ro[:]=.94
+        elif k=='web':
+            wv=np.cos(x*2*np.pi/.0024)*np.cos(z*2*np.pi/.0024);c=hexl(0x15171a)*(1+.3*wv+.1*a8)[:,None];h=.00016*wv;ro[:]=.72;m=band(abs(x),.0,.026)*band(z,hip+.150,hip+.200)*front;c=c*(1-m[:,None])+hexl(0x2a2d30)*m[:,None];h+=m*.0016;ro=ro*(1-m)+.38*m
+        elif k=='vest' and id=='gabi': # black gas jacket: piped cover, webbing loop and red pull
+            c=hexl(0x17191c)*(1+.05*a40+.07*f+.05*a8)[:,None];h=.00007*np.sin(x*2*np.pi/.0018)*np.sin(z*2*np.pi/.0018)+.00004*a2;ro[:]=.74;cc=.070+.012*ss(neck-.20,neck-.02,z);e_=abs(abs(x)-cc)
+            pp=np.exp(-((e_-.031)/.0013)**2)*front;h+=pp*.0009;c=c*(1-pp[:,None])+hexl(0x3a3f45)*pp[:,None]
+            for zb in(neck-.12,hip+.215):m=band(z,zb-.010,zb+.010)*front;h+=m*.0008;c=c*(1+.5*m*np.cos(x*2*np.pi/.0024))[:,None]
+            rt=band(z,neck-.165,neck-.160)*front*(e_<.024)*(x>0);c=c*(1-rt[:,None])+hexl(0xd7dadb)*rt[:,None];pull=(1-ss(.006,.007,np.hypot(x+.082,(z-(hip+.185))*.6)))*front;c=c*(1-pull[:,None])+hexl(0xc8281e)*pull[:,None];ro=ro*(1-pull)+.4*pull
         elif k=='vest':
             c=np.tile(hexl(0xc92f22),(len(x),1));h=.00006*a2+.00004*f;ro[:]=.62;wb=np.zeros(len(x))
             for lo in(.115,.245):wb=np.maximum(wb,band(z,hip+lo,hip+lo+.034))
@@ -146,7 +169,8 @@ for k,i in part.items():
         put(M,c);rough[M]=.07;hgt[M]=0
 valid=pid>=0
 # contact shadow, a little warmer on skin than on cloth
-ao=np.clip(Z['ao'],0,1);sk=np.isin(pid,[part['head'],part['arms']]);eye=pid==part['eyes'];k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
+ao=np.clip(Z['ao'],0,1);ao=.30+.70*ao # arms move away: what was hidden must not stay black
+sk=np.isin(pid,[part['head'],part['arms']]);eye=pid==part['eyes'];k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
 A=np.where(sk[...,None],np.stack([A[...,0]**.75,A[...,0]**1.05,A[...,0]**1.08],-1),A);col=np.clip(col*A,0,1)
 # relief: folds plus painted height, in tangent space
 D_=np.zeros((SZ,SZ),'f4')
