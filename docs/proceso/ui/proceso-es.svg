@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="206" height="54" viewBox="0 0 206 54" role="img" aria-label="Cómo se hizo">
+  <rect x="1" y="1" width="204" height="52" rx="26.0" fill="#d74b26"/>
+  <path transform="translate(18 13.5) scale(1.125)" fill="#fff6e8" d="M12 2a3 3 0 0 0-1.2 5.75V9H7v2.4h3.8v8.1A6.6 6.6 0 0 1 5.6 15l1.6-.4L4 11l-1.6 5 1.5-.3A9 9 0 0 0 12 22a9 9 0 0 0 8.1-6.3l1.5.3L20 11l-3.2 3.6 1.6.4a6.6 6.6 0 0 1-5.2 4.5v-8.1H17V9h-3.8V7.75A3 3 0 0 0 12 2Zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/>
+  <text x="120" y="33.3" text-anchor="middle" fill="#fff6e8" font-family="-apple-system,'Segoe UI',Verdana,Arial,sans-serif" font-size="18" font-weight="700" textLength="123" lengthAdjust="spacingAndGlyphs">Cómo se hizo</text>
+</svg>

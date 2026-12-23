@@ -1,9 +1,15 @@
 <h1 align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/portada.jpg" alt="O Capitán do Carallo · Conquista las Rías Baixas"></a></h1>
 
+<p align="center">
+  <a href="README.md"><img src="docs/proceso/ui/es-on.svg" height="40" alt="Español"></a>
+  <a href="README.en.md"><img src="docs/proceso/ui/en-off.svg" height="40" alt="English"></a>
+</p>
+
 <p align="center">Sal del Náutico de Vigo, cruza a Cangas o pon rumbo a las Cíes.<br>Si el viento te viene de proa, te toca ganar la isla bordo a bordo.</p>
 
 <p align="center">
-  <a href="https://sailing.victorcordoba.com/"><img src="docs/portada/jugar.svg" width="270" alt="Jugar en el navegador"></a>
+  <a href="https://sailing.victorcordoba.com/"><img src="docs/proceso/ui/jugar-es.svg" height="54" alt="Jugar en el navegador"></a>
+  <a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a>
 </p>
 
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
@@ -12,11 +18,25 @@
   <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.15.0 del repositorio · 4 veleros · 25 salidas · 8 paseos"></a>
 </p>
 
+<p align="center">
+  <a href="#regata"><img src="docs/proceso/ui/ir-regata.svg" height="36" alt="Regata"></a>
+  <a href="#barcos"><img src="docs/proceso/ui/ir-barcos.svg" height="36" alt="Barcos"></a>
+  <a href="#costa"><img src="docs/proceso/ui/ir-costa.svg" height="36" alt="Costa"></a>
+  <a href="#farina"><img src="docs/proceso/ui/ir-farina.svg" height="36" alt="Fariña Express"></a>
+  <a href="#salida"><img src="docs/proceso/ui/ir-manual.svg" height="36" alt="Primera salida"></a>
+</p>
+
+<p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
+
+<a name="regata"></a>
+
 ## Regata en la ría
 
 [![Tres J/80 ciñen hacia la primera boya, con los instrumentos y la carta de la regata en pantalla](docs/portada/regata.jpg)](https://sailing.victorcordoba.com/?modo=regata)
 
 Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así que elige bien tus bordos. ¿Puedes ganarle a Sálvora? **[Entrar en la regata](https://sailing.victorcordoba.com/?modo=regata)**
+
+<a name="barcos"></a>
 
 ## Elige tu barco
 
@@ -25,6 +45,8 @@ Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así
 | **[J/80](https://sailing.victorcordoba.com/?barco=j80)** · Deportivo<br>Vira con la caña y recupera la velocidad al otro lado del viento. | **[Oceanis 34.1](https://sailing.victorcordoba.com/?barco=oceanis)** · Crucero<br>Ponte a la rueda y enfila el vano central de Rande. |
 | [![ILCA 7 con su patrón en la bañera](docs/portada/ilca.jpg)](https://sailing.victorcordoba.com/?barco=ilca) | [![Cat 16 con un patín en el aire y dos tripulantes al trapecio](docs/portada/cat16.jpg)](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble) |
 | **[ILCA 7](https://sailing.victorcordoba.com/?barco=ilca)** · Vela ligera<br>Amolla a tiempo. Si vuelcas, nada hasta la orza y adriza. | **[Cat 16](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble)** · En pruebas<br>Dos personas al trapecio y un patín a un palmo del agua. |
+
+<a name="costa"></a>
 
 ## De San Simón a Baiona
 
@@ -36,6 +58,8 @@ Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así
 
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Rande, San Simón, Bouzas, Alcabre, Samil, Toralla, O Vao y Monteferro.
 
+<a name="farina"></a>
+
 ## Fariña Express
 
 [![Gaspar, un delfín con gorra, gafas de sol, cadena y altavoz, se asoma junto a la planeadora](docs/portada/gaspar.jpg)](https://sailing.victorcordoba.com/?modo=farina)
@@ -45,6 +69,8 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 | ![Selector con la planeadora y la moto de agua](docs/portada/farina-selector.jpg) | ![Cuenta atrás con semáforo y un 3 gigante](docs/portada/farina-salida.jpg) | ![Moto de agua en plena carrera de noche](docs/portada/farina-carrera.jpg) |
 | :---: | :---: | :---: |
 | Planeadora o moto de agua | Pisa el turbo con el 1 | Esquiva y entrega |
+
+<a name="salida"></a>
 
 ## Tu primera salida
 
@@ -64,7 +90,15 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 
 <p align="center"><strong>Elige a tu tripulante.</strong> Un selector en 3D donde cada personaje te saluda a su manera.<br>Todavía no está en la web.</p>
 
----
+## ¿Cómo está hecho?
+
+[![Gaspar en tres pasos: malla de alambre, arcilla y acabado](docs/proceso/malla-gaspar.jpg)](docs/COMO-SE-HIZO.md)
+
+Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 30 horas de commits. Lo contamos todo, también lo que salió mal.
+
+<p align="center"><a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a></p>
+
+<p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 
 [Guía de mandos](docs/JUGAR.md) · [Novedades](CHANGELOG.md) · [Créditos](ASSETS.md) · [Archivo de pruebas](docs/pruebas/)
 
