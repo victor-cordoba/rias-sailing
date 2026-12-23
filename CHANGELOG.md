@@ -1,6 +1,6 @@
 # Historial de cambios
 
-## Sin publicar · El mar
+## 0.18.0 · El mar
 
 - El color, las olas y la espuma del agua se resuelven en cada píxel. La luz sigue la misma ola que mueve el barco, también lejos de él, sin facetas ni cortes entre triángulos.
 - Fondo en toda la ría con la batimetría de EMODnet: arena clara y algas en Cíes, turquesa en las playas, azul mar adentro y agua más verde y turbia hacia San Simón.
