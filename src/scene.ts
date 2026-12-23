@@ -46,16 +46,20 @@ import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
+import {stamped} from './assets.ts'
+import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,type SkipperId} from './skipper.ts'
 
 export async function makeScene(){
-  const renderer = new T.WebGPURenderer({antialias:true})
+  T.DefaultLoadingManager.setURLModifier(url=>stamped(url))
+  const renderer = new T.WebGPURenderer({antialias:true,forceWebGL:wantsWebGL()})
   await renderer.init()
   document.body.append(renderer.domElement)
   const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()
   let pixelCap=1.5,revision=0
   // Late textures count too: trees, rock and cloth finish after the first frame.
   T.DefaultLoadingManager.onProgress=()=>{revision++}
+  guardRenderer(renderer,()=>{revision++})
   function quality(cap:number){pixelCap=cap;resize()}
   function resize(){
     revision++

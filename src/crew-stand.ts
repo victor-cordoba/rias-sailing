@@ -1,3 +1,4 @@
+import {stamped} from './assets.ts'
 import * as T from 'three/webgpu'
 import {dress,type Body} from './crew-body.ts'
 import {build,greeting,type Pose,type Role} from './crew-greet.ts'
@@ -33,7 +34,7 @@ export function handsFor(id:Role):Hands|undefined{
   if(known)return known.hands
   const store:{hands?:Hands}={}
   stores.set(id,store)
-  if(typeof document!=='undefined')void fetch('./tripulacion/'+id+'-manos.bin').then(r=>{
+  if(typeof document!=='undefined')void fetch(stamped('./tripulacion/'+id+'-manos.bin')).then(r=>{
     if(r.status===404)return
     if(!r.ok)throw new Error('Manos '+r.status)
     return r.arrayBuffer()

@@ -136,7 +136,7 @@ test('Patrón y marineros conservan proporciones humanas al gobernar',()=>{
 test('El modelo de Gaspar llega íntegro, gesticula y vuelve a su postura exacta',()=>{
   const file=readFileSync(new URL('../public/gaspar/gaspar.bin',import.meta.url))
   const model=parseGaspar(file.buffer.slice(file.byteOffset,file.byteOffset+file.length)),{header,geo}=model
-  const {position,normal,trait}=geo.attributes
+  const {position,normal,feature:trait}=geo.attributes
   assert.ok(geo.index.count===header.indices&&geo.index.array.every(i=>i<header.vertices))
   assert.ok(position.array.every(Number.isFinite)&&position.count===header.vertices)
   const rig=gasparRig(model),at=rig.shape.getAttribute('position'),rest=position.array

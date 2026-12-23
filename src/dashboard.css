@@ -127,19 +127,23 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 .dial-north{position:absolute;inset:-1px;z-index:1;pointer-events:none}
 .dial-north::before{content:"";position:absolute;top:0;left:50%;transform:translate(-50%,-50%);width:5px;height:5px;border-radius:50%;
   background:#ff493f;box-shadow:0 0 0 1px #ffeae0,0 1px 4px #03141e}
-.trim-head{height:20px;display:grid;grid-template-columns:1fr 48px 1fr;align-items:center;column-gap:3px}
+.trim-head{height:20px;display:grid;grid-template-columns:1fr 66px 1fr;align-items:center;column-gap:3px}
 .trim-head label{height:auto;letter-spacing:.065em}
 .trim-head output{text-align:right}
-#quick-trim{position:relative;min-height:0;padding:3px 4px;align-self:center;line-height:1.1;border-radius:12px;
+#quick-trim{position:relative;min-height:0;height:32px;margin:-6px 0;padding:0 6px;align-self:center;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;gap:5px;
   border:1px solid #9bc6ce8a;background:#0d263ea8;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
-  color:#f0fdff;font:650 11px/1 system-ui;touch-action:manipulation;z-index:2}
-#quick-trim::before{content:"";position:absolute;inset:-11px 0 -9px}
+  color:#f0fdff;font:650 13px/1 system-ui;touch-action:manipulation;z-index:2}
+#quick-trim::before{content:"";position:absolute;inset:-8px -5px}
+#quick-trim::after{content:"";order:-1;width:8px;height:8px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%}
+#quick-trim[aria-pressed=true]::after{background:currentColor}
+#quick-trim:disabled{opacity:.75}
 #quick-trim[aria-pressed=true]{background:var(--amber);border-color:var(--sand);color:var(--navy)}
 #quick-trim:focus-visible{outline:2px solid var(--amber)}
 #quick-trim[hidden]{display:none}
 .trim-head:has([hidden]){grid-template-columns:1fr 1fr}
 @media(max-width:360px),(max-height:440px){
-  .trim-head{grid-template-columns:1fr 44px 1fr;column-gap:1px}
+  .trim-head{grid-template-columns:1fr 62px 1fr;column-gap:1px}
   .trim-head label{font-size:10px;letter-spacing:0}
 }
 

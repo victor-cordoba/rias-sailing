@@ -53,6 +53,9 @@ Asigna el esfuerzo aproximadamente en proporción 60/30/10 entre geografía y re
 
 ## Antes de entregar
 
+- El iPhone dibuja con WebGPU y las suites de `scripts/` usan WebGL. Antes de publicar, recorre también con WebGPU las vistas exteriores y a bordo, los cuatro barcos, la regata y Fariña con Gaspar a la vista. Un error de validación anula el fotograma entero.
+- Pide los archivos de `public/` con `stamped()` o con un cargador de Three.
+
 - Node 24, `npm ci`, `npm run check`. Valida desarrollo en 5173 y la compilación de `dist`. Revisa las dos cámaras, caña, mayor, viento, pausa y reinicio. Repite en móvil, tableta y escritorio. Consulta [el procedimiento](docs/CODEX-CLOUD.md) si falla Cloud.
 - Distingue pruebas de simulación, Chrome con WebGL 2 por software, WebGPU y Safari en dispositivos físicos. No inventes FPS ni enlaces. Ofrece la vista HTTPS verificada de la rama si existe y explica qué probar. Una captura o el dominio público no sustituyen la vista de la PR.
 - Tras una integración autorizada, confirma el commit en `main`, el resultado de la integración nativa de Hostinger y la coincidencia de `/version.json` y los recursos con el build. Registra las evidencias y cualquier comprobación pendiente.

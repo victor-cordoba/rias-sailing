@@ -373,6 +373,12 @@ Une `codex/j80-blender-pbr` hasta `9734f6b`. Quedan fuera, a petición de León,
 
 La 0.16.0 se integró en la [PR #32](https://github.com/victor-cordoba/rias-sailing/pull/32) y Hostinger la publicó el 23 de diciembre a las 09:05 UTC con la huella `8b69c9340516`, la misma que en local.
 
+### 23 de diciembre de 2026 · 0.16.1 · Arreglos para el móvil
+
+León vio congelada la 0.16.0 en su móvil, salvo en la vista del timón, y a Gaspar invisible en Fariña. El atributo `trait` de su modelo es palabra reservada en WGSL: el sombreado no compilaba y WebGPU descartaba el fotograma entero. Las suites usan WebGL y no lo detectaban. Ahora se llama `feature`, lo vigila `tests/webgpu-names.test.mjs`, y `src/draw-guard.ts` deja sin pintar cualquier objeto que la tarjeta rechace. Se comprobó dejando el fallo a propósito: la imagen siguió en movimiento.
+
+`src/press.ts` atiende al dedo que no es el primero, que no genera `click`. `src/assets.ts` y `verify-dist.mjs` añaden a cada archivo de `public/` la huella de su contenido, porque el servidor los deja guardar siete días. Chromium con WebGPU y WebGL por software. Pendiente de confirmar en el iPhone de León.
+
 ### 23 de diciembre de 2026 · Actions solo a mano
 
 León pidió desactivar el arranque automático de GitHub Actions, porque quien publica es Hostinger. Prueba de mar y Verificar Hostinger conservan sus pasos y solo tienen arranque manual. Entre el 21 y el 22 de diciembre las 189 ejecuciones sumaron unos 2070 minutos, el 94 % en Prueba de mar.

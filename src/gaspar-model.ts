@@ -1,3 +1,4 @@
+import {stamped} from './assets.ts'
 import * as T from 'three/webgpu'
 import {attribute,normalMap,texture,vec3} from 'three/tsl'
 
@@ -23,7 +24,7 @@ export function parseGaspar(data:ArrayBuffer):GasparModel{
   geo.setAttribute('normal',new T.BufferAttribute(n,3))
   geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(cut(a.uv)),2,true))
   // Share of the neck, share of the lower jaw, metal, and the speaker.
-  geo.setAttribute('trait',new T.BufferAttribute(new Uint8Array(cut(a.trait)),4,true))
+  geo.setAttribute('feature',new T.BufferAttribute(new Uint8Array(cut(a.trait)),4,true))
   geo.setIndex(new T.BufferAttribute(new Uint16Array(cut(a.index)),1))
   return {header,geo}
 }
@@ -40,7 +41,7 @@ function paint(colour:T.Texture,relief:T.Texture){
   const z=slope.dot(slope).oneMinus().max(.04).sqrt()
   material.normalNode=normalMap(vec3(packed.r,packed.g,z.mul(.5).add(.5)))
   material.roughnessNode=packed.b
-  material.metalnessNode=attribute('trait','vec4').z
+  material.metalnessNode=attribute('feature','vec4').z
   material.name='Gaspar'
   return material
 }
@@ -54,7 +55,7 @@ async function load(){
   const base='./gaspar/gaspar',loader=new T.TextureLoader()
   try{
     const [data,colour,relief]=await Promise.all([
-      fetch(base+'.bin').then(r=>{
+      fetch(stamped(base+'.bin')).then(r=>{
         if(!r.ok)throw new Error('Gaspar '+r.status)
         return r.arrayBuffer()
       }),
@@ -74,14 +75,14 @@ const ramp=T.MathUtils.smoothstep
 // A posable copy: tail, neck and jaw move over the shared rest shape.
 export function gasparRig({header,geo}:GasparModel){
   const rest=geo.getAttribute('position').array as Float32Array,flat=geo.getAttribute('normal').array as Float32Array
-  const trait=geo.getAttribute('trait').array as Uint8Array
+  const trait=geo.getAttribute('feature').array as Uint8Array
   const shape=new T.BufferGeometry(),speaker=new T.BufferGeometry()
   const pos=new T.BufferAttribute(rest.slice(),3),normal=new T.BufferAttribute(flat.slice(),3)
   for(const g of [shape,speaker]){
     g.setAttribute('position',pos)
     g.setAttribute('normal',normal)
     g.setAttribute('uv',geo.getAttribute('uv'))
-    g.setAttribute('trait',geo.getAttribute('trait'))
+    g.setAttribute('feature',geo.getAttribute('feature'))
     g.setIndex(geo.getIndex())
     g.boundingSphere=new T.Sphere(new T.Vector3(),1.75)
   }

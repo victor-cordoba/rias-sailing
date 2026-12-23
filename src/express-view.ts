@@ -301,19 +301,29 @@ export function expressView(renderer:T.WebGPURenderer){
     channel.draw(s.distance,cam)
     marks.draw(s,clock,-cam.position.z)
     water.draw(s,clock,staged(s)?cam.position:undefined)
+    if(cold)build()
     renderer.render(sea,cam)
   }
   // Build every pipeline before the start, including those of the scenes
   // that only appear later. A phone would otherwise stall in mid-race.
-  let closed=false
+  // WebGPU throws if a frame uses a pipeline that compileAsync has not finished,
+  // so there one complete frame is drawn just before the visible one.
+  const gpu='isWebGPUBackend' in renderer.backend
+  let closed=false,cold=false
   void rescue.ready.then(()=>{if(!closed)warm()})
   function warm(){
+    if(gpu)cold=true
+    else build()
+  }
+  function build(){
+    cold=false
     const hidden:T.Object3D[]=[],culled:T.Object3D[]=[]
     sea.traverse(o=>{
       if(!o.visible){o.visible=true;hidden.push(o)}
       if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}
     })
-    void renderer.compileAsync(sea,cam).catch(()=>{})
+    if(gpu)renderer.render(sea,cam)
+    else void renderer.compileAsync(sea,cam).catch(()=>{})
     for(const o of hidden)o.visible=false
     for(const o of culled)o.frustumCulled=true
   }

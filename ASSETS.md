@@ -129,7 +129,7 @@ En [hull.ts](src/hull.ts) la carena y la quilla son originales. Objetivos de pro
 
 ## Identidad y tipografía
 
-Icono [capitan.svg](public/capitan.svg) original. Referencia funcional del propietario, [Archivo visual](https://victorcordoba.com/inspiracion/#widget-mapa), tarjeta de ubicación, marfil y pestañas acristaladas. [Outfit variable](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/outfit), Copyright 2021 The Outfit Project Authors, [SIL OFL 1.1](public/fonts/OFL.txt). TTF original alojada con el juego, blob `466d6245f9582df39bf73da91a8b3c938fd061cd`, sin peticiones a Google en partida.
+Icono [insignia-cies.svg](public/insignia-cies.svg) original. Referencia funcional del propietario, [Archivo visual](https://victorcordoba.com/inspiracion/#widget-mapa), tarjeta de ubicación, marfil y pestañas acristaladas. [Outfit variable](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/outfit), Copyright 2021 The Outfit Project Authors, [SIL OFL 1.1](public/fonts/OFL.txt). TTF original alojada con el juego, blob `466d6245f9582df39bf73da91a8b3c938fd061cd`, sin peticiones a Google en partida.
 
 ## Flota de 0.8.0
 
@@ -207,9 +207,9 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 ## Insignia 02 y rótulo
 
-[El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde Samil, proyectado en perspectiva, suavizado y elevado 1,8 veces para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
+[El velero de las Cíes](public/insignia-cies.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde Samil, proyectado en perspectiva, suavizado y elevado 1,8 veces para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
 
-El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/icono-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres.
+El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/insignia-cies-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres. Si el dibujo cambia de verdad, usar otro nombre de archivo. El del capitán y el de las Cíes compartieron `capitan.svg` y los navegadores pueden conservar la copia antigua.
 
 El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://github.com/google/fonts/tree/main/ofl/dmserifdisplay) de Google y Adobe. Ajustes de espacios, composición y color, ficheros fuente Regular `bc5ed0cea657f264ea9c2a11a54da62ed619c5da` e Italic `5369414a2df59bf462a88aa0f04a81ff18f1eb80`. [Licencia OFL 1.1](public/fonts/DM-Serif-OFL.txt). El gráfico se sirve localmente. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
 
