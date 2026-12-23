@@ -29,7 +29,8 @@ import {watches,previewVisit,leap,type Visit} from './arroaces'
 import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {weights} from './hiking'
-import {backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
+import {kiteWords} from './kite-trim'
+import {apparent,signed,backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
 
 void freshStart()
 
@@ -338,6 +339,23 @@ async function launch(){
     lastUi=-500
   }
   weightList.onchange=()=>trimWeight(weightList.value)
+  // Free sailing on the J/80 only. Tours, races and drills keep to two sails.
+  const kitePad=get('kite-pad')
+  const kiteRoom=()=>s.boat==='j80'&&cruise&&!guide&&!race&&!practising
+  kitePad.onclick=()=>{
+    s.kite.up=!s.kite.up&&kiteRoom()
+    lastUi=-500
+  }
+  function kiteReadout(){
+    const room=kiteRoom()
+    if(!room)s.kite.up=false
+    kitePad.hidden=!room
+    if(!room)return
+    const twa=Math.abs(signed(c.from-s.heading)),awa=Math.abs(apparent(s,c).angle)
+    get('kite-order').textContent=(s.kite.up?'Arriar':'Izar')+' spinnaker'
+    get('kite-state').textContent=kiteWords(s.kite,twa,awa)
+    kitePad.setAttribute('aria-pressed',String(s.kite.up))
+  }
   function quickList(from:HTMLElement,label:string){
     quickHarness.replaceChildren(...Array.from(from.children,option=>option.cloneNode(true)))
     quickHarness.setAttribute('aria-label',label)
@@ -1237,6 +1255,7 @@ async function launch(){
         lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'+range
         lensBearing.dataset.target=marks.value
       }
+      kiteReadout()
       if(s.boat==='cat16'){
         const cm=Math.round(100*catClearance(s.heel))
         const side=s.wire<.4?'A bordo':s.wire<1.45?'1 fuera':'2 fuera'

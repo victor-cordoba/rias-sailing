@@ -149,22 +149,25 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 
 /* Same reach on either side of the boat. The native picker fills the
    entire touch target and remains operable with an external keyboard. */
-#wire-pad{
+#wire-pad,#kite-pad{
   position:absolute;left:50%;bottom:0;transform:translateX(-50%);pointer-events:auto;
   display:flex;gap:8px;align-items:center;padding:6px 11px;min-height:47px;
   background:linear-gradient(150deg,#094657f5,#0d263ef7);border:1px solid #ffffff45;
   color:#f4f7eb;border-radius:18px;box-shadow:var(--rim);letter-spacing:0;text-transform:none;
   font-size:13px;font-weight:550;line-height:1.22;white-space:nowrap
 }
-#wire-pad[hidden],body.scenic #wire-pad,body:has(#settings[open],#game-chart.expanded) #wire-pad{display:none}
-#wire-pad svg:first-child{width:28px;color:var(--amber)}
+:is(#wire-pad,#kite-pad)[hidden],body.scenic :is(#wire-pad,#kite-pad),body:has(#settings[open],#game-chart.expanded) :is(#wire-pad,#kite-pad){display:none}
+#wire-pad svg:first-child,#kite-pad svg{width:28px;color:var(--amber)}
 #wire-pad svg:last-of-type{width:12px}
-#wire-level{display:block;color:var(--spray);font-size:12px;margin-top:2px}
-#wire-pad:focus-within{outline:2px solid var(--amber);outline-offset:2px}
+#wire-level,#kite-state{display:block;color:var(--spray);font-size:12px;margin-top:2px}
+#wire-pad:focus-within,#kite-pad:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#kite-pad{text-align:left;cursor:pointer}
+#kite-pad strong{font-weight:550}
+#kite-pad[aria-pressed=true]{border-color:var(--amber)}
 #wire-switch{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media(max-width:742px){
-  #wire-pad{left:0;transform:none;bottom:calc(100% + 8px);font-size:12px;gap:5px;padding:6px 9px}
+  #wire-pad,#kite-pad{left:0;transform:none;bottom:calc(100% + 8px);font-size:12px;gap:5px;padding:6px 9px}
 }
 @media(max-height:430px) and (min-width:530px){
-  #wire-pad{left:50%;transform:translateX(-50%);bottom:0}
+  #wire-pad,#kite-pad{left:50%;transform:translateX(-50%);bottom:0}
 }
