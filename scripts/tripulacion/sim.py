@@ -1,0 +1,37 @@
+import sys,time;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from cloth import *
+id=sys.argv[1];N=int(sys.argv[2]) if len(sys.argv)>2 else 30
+reset();p=Person(id);b=p.skin();b.data.materials.append(mat('skin',TX+f"skin_{p.P['skin']}.jpg"))
+r=p.rest;G=p.G;w=lambda *n:G[:,[i for i,x in enumerate(BONES) if x.split('.')[0] in n]].sum(1)
+hand=w('hand');foot=w('foot');arm=w('ua1','ua2','fa1','fa2');legs=w('th1','th2','shin')
+hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2];sh=p.h('upperarm01.L');el=p.h('lowerarm01.L');wr=p.h('wrist.L')
+# distance along the arm from shoulder, metres (rest)
+q=r*[1,1,1];q=np.stack([abs(r[:,0]),r[:,1],r[:,2]],1)
+L=np.linalg.norm(el-sh);t1=((q-sh)@((el-sh)/L));t2=((q-el)@((wr-el)/np.linalg.norm(wr-el)))
+along=np.where(t2>0,L+t2,t1)
+def go(ob,cut,**k):
+    R=attr(ob,'rest');bd=boundary(ob);pin=np.where(bd,1.,0)
+    if cut is not None:pin=np.maximum(pin,smooth01(cut-.01,cut+.02,R[:,2]-.55*np.minimum(0,R[:,1]+.02)*0)*(abs(R[:,0])<.1))
+    t=time.time();simulate(ob,b,pin,frames=N,**k);print(id,ob.name,len(R),round(time.time()-t,1),flush=True)
+# trousers
+U=lambda v:tuple(v/np.linalg.norm(v))
+mir=lambda c,n:[(tuple(c),U(n)),((-c[0],c[1],c[2]),U(n*np.array([-1,1,1])))]
+an=p.h('foot.L')
+sel=(r[:,2]<hip+.14)&(r[:,2]>an[2]-.03)&(hand<.1)&(arm<.1)
+tr=shell(p,sel,'trousers',lambda R:.013+.006*smooth01(hip-.2,hip-.5,R[:,2]),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,an[2]+.012),(0,0,-1))])
+go(tr,None,grow=-.11,bend=1.2,gravity=.8)
+active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
+top=neck+(.058 if id!='gabi' else .012)
+neckcut=((0,-.02,top),U(np.array([0,-.55 if id!='gabi' else -.75,1])))
+torso=(abs(r[:,0])<.27)&(r[:,2]>hip-.09)
+if id=='gabi':
+    c=sh+(el-sh)*.62
+    sel=(torso|(arm>.3))&(hand<.1)&(r[:,2]<top+.08)
+    jk=shell(p,sel,'jacket',.012,cuts=[((0,0,hip-.02),(0,0,-1)),neckcut,*mir(c,el-sh)]);go(jk,None,grow=-.10,bend=.5,gravity=1,mass=.15)
+else:
+    old=id=='infiesta';c=wr-(wr-el)*.03
+    sel=(torso|(arm>.3))&(r[:,2]<top+.08)
+    sel&=(hand<.9)
+    jk=shell(p,sel,'jacket',(lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not old else .05)),(0,0,-1)),neckcut,*mir(c,wr-el)])
+    go(jk,neck+.01,grow=-.12 if not old else -.085,bend=7 if not old else 16,gravity=.7,stiff=22,mass=.3)
+bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/{id}.blend')
