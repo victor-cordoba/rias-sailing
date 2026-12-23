@@ -44,7 +44,7 @@ export function delivery(s:Run,slot:T.Vector3){
 }
 export const toss=2.18
 
-const drops=520
+const drops=900
 export function rescueSequence(scene:T.Scene,spray:T.Texture){
   const group=new T.Group(),gaspar=dolphin(true)
   group.name='Gaspar'
@@ -80,22 +80,27 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     if(age<=0||age>1.9)return
     for(let i=0;i<count;i++){
       const kind=i%5,a=i*2.39996,r=rnd(i,1),k=rnd(i,2)
-      const out=power*(kind<2?.55+.7*r:.9+1.9*r),lift=power*(kind<2?1.7+1.9*k:2.2+3.8*k)
-      const late=age-.09*rnd(i,4)
+      // Two fifths veil, one fifth ragged jets, two fifths loose drops.
+      const out=power*(kind<2?.5+1.5*r:kind===2?.35+.8*r:.7+2.1*r)
+      const lift=power*(kind<2?.7+2.4*k:kind===2?2.2+2.5*k:1.9+3.6*k)
+      const late=age-.16*rnd(i,4)
       if(late<=0)continue
-      const drag=kind<2?(1-Math.exp(-1.9*late))/1.9:late
-      const y=lift*drag-4.9*late*late*(kind<2?.55:1)
-      if(y<-.25)continue
+      const drag=kind<2?(1-Math.exp(-2.1*late))/1.5:late
+      const y=lift*drag-4.9*late*late*(kind<2?.45:1)
+      if(y<-.2)continue
       p.set(x+(Math.cos(a)*out+dx*.36)*drag,y+.05,z+(Math.sin(a)*out+dz*.36)*drag)
-      const life=1-ease(late,.35,kind<2?1.5:1.7)
+      const life=1-ease(late,.3,kind<2?1.35:1.6)
+      v.set(Math.cos(a)*out,lift-9.8*late,Math.sin(a)*out)
+      const roll=Math.atan2(-v.dot(right),v.dot(up))
       if(kind<2){
-        const w=power*(.17+.5*late)*(.7+k)
-        puff(w,w*1.35,.5*life,a+late)
+        const w=power*(.16+.62*late)*(.6+k)
+        puff(w,w*1.2,.17*life,a+late)
+      }else if(kind===2){
+        const w=power*(.07+.13*late)*(.6+r)
+        puff(w,w*(2.6+.28*v.length()),.42*life,roll)
       }else{
-        // Stretch each drop along its own velocity on the screen.
-        v.set(Math.cos(a)*out,lift-9.8*late,Math.sin(a)*out)
-        const roll=Math.atan2(-v.dot(right),v.dot(up)),w=.035+.05*r*power*.4
-        puff(w,w*(1.6+.42*v.length()),.95*life,roll)
+        const w=.024+.034*r*power*.5
+        puff(w,w*(1.5+.3*v.length()),.8*life,roll)
       }
     }
   }
@@ -155,12 +160,12 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
       body.visible=true
       cam.position.set(safeX(lane+side*(1.9+tall*.4),s.distance,.8),.95+.25*t,z+ahead*(6.6+tall*3.4-t*.7))
       look(cam,mix(lane,s.x,.16),1.25,z-ahead*1.6,44+tall*5)
-      splash(arc.ax,arc.az-ahead*.9,t-.05,1.25,0,-ahead*4)
+      splash(arc.ax,arc.az-ahead*.9,t-.05,1.25,0,-ahead*4,170)
       churn(arc.ax,arc.az-ahead*.9,t-.05,1.6)
       dripping(t,arc.from+.1,arc.to,arc)
       splash(arc.bx,arc.bz,t-1.2,1.1,0,-ahead*4,70)
-      spot.position.set(cam.position.x+side*2,3.4,cam.position.z)
-      spot.intensity=26
+      spot.position.set(cam.position.x+side*2.6,2.6,cam.position.z-ahead*2.4)
+      spot.intensity=70
     }else if(t<2.42){
       // Only the notched fin and his pressure wave show on the attack run.
       const u=t-1.38,run=mix(46,15,u/1.04)*ahead
@@ -192,13 +197,13 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
       const d=target.distance-ahead*arm*.72
       cam.position.set(safeX(w+near*arm*.72,d,1.2),1.6+tall*.7+.3*(t-2.4),-d)
       look(cam,w-near*.5,3.05,tz,49+tall*4)
-      splash(arc.ax,arc.az,t-2.44,2.2,-near*5,0,150)
+      splash(arc.ax,arc.az,t-2.44,2.2,-near*5,0,260)
       churn(arc.ax,arc.az,t-2.44,2.6)
       dripping(t,2.55,3.72,arc)
-      splash(w-near*1.4,tz,t-3.12,2.3,-near*3,0,140)
-      splash(arc.bx,arc.bz,t-3.62,2.9,-near*4,0,150)
+      splash(w-near*.6,tz,t-3.02,2.5,-near*3,0,300)
+      splash(arc.bx,arc.bz,t-3.62,2.9,-near*4,0,260)
       spot.position.set(w+near*4,7.5,tz+ahead*4)
-      spot.intensity=95
+      spot.intensity=210
     }
   }
 
@@ -300,10 +305,10 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
       spot.position.set(s.x,5,slot.z+3)
       spot.intensity=44
     }
-    splash(arc.ax,arc.az,t-arc.from+.02,1.7,-side*5,-1,130)
+    splash(arc.ax,arc.az,t-arc.from+.02,1.7,-side*5,-1,220)
     churn(arc.ax,arc.az,t-arc.from+.02,2)
     dripping(t,arc.from+.08,arc.to,arc)
-    splash(arc.bx,arc.bz,t-3.3,1.6,-side*5,0,110)
+    splash(arc.bx,arc.bz,t-3.3,1.6,-side*5,0,190)
     churn(arc.bx,arc.bz,t-3.3,2)
     if(t>fetchLand){
       const age=t-fetchLand
