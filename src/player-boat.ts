@@ -1,3 +1,4 @@
+import {extrusion} from './extrusion.ts'
 import {rudderLift} from './samil-bank.ts'
 import {pivot as tillerPivot} from './j80-tiller.ts'
 import {heelLift} from './displacement.ts'
@@ -29,21 +30,6 @@ export const cuts={
   j80:{main:[j80Rig.tack[1],j80Rig.tack[2],8.15,3.48],jib:[.85,-3.84,7.35,2.6,3.19,.43]},
   oceanis:{main:[2.62,-1.1,11.2,4.25],jib:[1.32,-4.94,11.5,3.65,3.84,.76]},
   ilca:{main:[.90,-1.22,5.1,2.68],jib:null}
-}
-
-// An extruded spar: a flattened oval with the groove that takes the bolt rope.
-// `frame` places a point of the section, given across, along the groove and
-// by distance from the first end.
-function extrusion(across:number,deep:number,ends:[number,number],frame:(u:number,v:number,t:number)=>[number,number,number]){
-  const outline:[number,number][]=[],steps=30
-  for(let i=0;i<steps;i++){
-    // Start and finish beside the groove, which faces +v.
-    const a=Math.PI/2+.10+(2*Math.PI-.20)*i/(steps-1),c=Math.cos(a),s=Math.sin(a)
-    outline.push([across*Math.sign(c)*Math.abs(c)**.8,deep*Math.sign(s)*Math.abs(s)**.8])
-  }
-  const [first,last]=[outline[0],outline[steps-1]]
-  outline.push([last[0]*.8,deep*.80],[first[0]*.8,deep*.80])
-  return ends.map(t=>outline.map(([u,v])=>frame(u,v,t)))
 }
 
 function sport(boat:T.Group,tiller:T.Group,boom:T.Group){

@@ -1,3 +1,4 @@
+import {extrusion} from './extrusion.ts'
 import * as T from 'three/webgpu'
 import {catHulls,trampoline,frontY} from './cat-hulls.ts'
 import {aftBeam,catFrame,frontBeam,meshY,patin} from './cat-lines.ts'
@@ -64,10 +65,9 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   const rig=deckBatch(group,.31,.35,.009)
   trampoline(group,rig)
   rig.disc(0,frontY(0)+.015,frontBeam,.066,.035,alloy)
-  rig.rod([0,mastY,frontBeam],[0,mastHead,mastZ(mastHead)],.041,graphite)
-  rig.rod([0,mastY+.022,frontBeam+.04],[0,mastHead,mastZ(mastHead)+.04],.009,0x627681)
+  rig.loft(extrusion(.034,.052,[mastY,mastHead],(u,v,y)=>[u,y,mastZ(y)+v]),graphite)
   for(const y of [mastY+.19,hounds[1],mastHead-.058])
-    rig.rod([0,y-.024,mastZ(y-.024)],[0,y+.024,mastZ(y+.024)],.044,alloy)
+    rig.loft(extrusion(.037,.055,[y-.024,y+.024],(u,v,t)=>[u,t,mastZ(t)+v]),alloy)
   rig.rod(bridle,hounds,.004,alloy)
   rig.rod([-.025,bridle[1],bridle[2]],[.025,bridle[1],bridle[2]],.008,hook)
   rig.rod([0,meshY-.094,frontBeam],[0,meshY+.079,frontBeam],.009,hook)
@@ -115,7 +115,8 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   rig.finish()
 
   const spar=deckBatch(boom,.32,.32,.008)
-  spar.rod([0,0,0],[0,0,2.752],.035,graphite)
+  spar.loft(extrusion(.027,.038,[.06,2.752],(u,v,t)=>[-u,v,t]),graphite)
+  spar.rod([0,0,0],[0,0,.075],.012,alloy)
   spar.rod([0,-.044,.072],[0,-.044,2.698],.0048,0xcba360)
   spar.rod([0,0,2.7],[0,0,2.765],.036,alloy)
   blocks(spar,-.096,2.531,1)
