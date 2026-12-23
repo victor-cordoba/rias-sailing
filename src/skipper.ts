@@ -1,14 +1,15 @@
 import * as T from 'three/webgpu'
-import {bodyFor,dress} from './crew-body.ts'
+import {bodyFor,bodyPending,dress} from './crew-body.ts'
+import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {handleHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
 import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
 import {dinghyPose} from './ilca-pose.ts'
-export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'gaspar'
+export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'gaspar'
 export function skipperId(value:string|null):SkipperId{
-  return value==='gaspar'||value==='infiesta'||value==='gabi'?value:value==='gaby'?'gabi':'nemo'
+  return value==='gaspar'||value==='infiesta'||value==='patoso'||value==='capitan'||value==='gabi'?value:value==='gaby'?'gabi':'nemo'
 }
 type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
@@ -57,8 +58,8 @@ export function skipperPose(s:Watch,helm:number){
       hand=at(body,.132,.305,-.385)
       hand[1]=Math.max(hand[1],base[1]+.042)
       grip=hand
-    }else hand=mix(plus(knee,[0,.071,.023]),[seat[0]-.253,1.125,seat[2]-.41],shift)
-    const elbow=hinge(shoulder,hand,[k*.60,-.46,.66],.318,.34)
+    }else hand=mix(plus(knee,[0,.101,.012]),[seat[0]-.253,1.125,seat[2]-.41],shift)
+    const elbow=hinge(shoulder,hand,[k*(wheel?.42:k===1?.26:.60),-1,wheel?.30:k===1?.36:.10],.318,.34)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,angle),link(hip,knee),
       link(knee,foot),turn(foot,yaw*.5+.14*k))
   }
@@ -78,8 +79,8 @@ function tailor(id:SkipperId,harness=false){
   const navy=0x132b43,ink=0x101a26,tread=0x263945,ice=0xe8eee6,gold=0xe4ae44,steel=0xaabcc2
   const rain=0xe4a02c,tee=0x232f4d,red=0xc54132,slate=0x40556a
   const suit=nemo?rain:gabi?tee:navy,trim=nemo?0xbb6615:gabi?0x1e7791:0x344b5d
-  const skin=gabi?0xb9714a:nemo?0xd58a5b:0xd99c73,hair=gabi?0x251b1c:0x402a24
-  const beard=gabi?0x382522:id==='infiesta'?0xd99c73:0x39241e
+  const skin=gabi?0xb9714a:nemo?0xd58a5b:0xd99c73,hair=gabi?0x251b1c:id==='capitan'?0xaba297:0x402a24
+  const beard=gabi?0x382522:id==='infiesta'?0xd99c73:id==='capitan'?0xd4cbc0:0x39241e
   let joint=0
   const origin=turn([0,0,0])
   const channel=(a:number)=>a<11?a/3294.6:((a/255+.055)/1.055)**2.4
@@ -492,10 +493,16 @@ function figure(id:SkipperId,harness=false){
   const material=new T.MeshStandardMaterial(id==='gaspar'?{vertexColors:true,roughness:.41}:
     {vertexColors:true,roughness:.786,bumpScale:.00063,...crewFinish(id)})
   const mesh=new T.Mesh(geo,material)
-  mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
+  mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   let body:ReturnType<typeof dress>|undefined
-  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[]){
-    const ready=body||id==='gaspar'?undefined:bodyFor(id)
+  let dolphin:ReturnType<typeof gasparAboard>|undefined
+  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number){
+    const ready=body||id==='gaspar'?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
+    if(guest){
+      dolphin=gasparAboard(guest)
+      mesh.add(dolphin.mesh)
+    }
+    dolphin?.solve(frames,swim)
     if(ready){
       body=dress(ready)
       mesh.add(body.mesh)
@@ -504,9 +511,11 @@ function figure(id:SkipperId,harness=false){
     // Transform rigid ranges in boat coordinates. The axial scale changes
     // with joint separation, so normals take the inverse-transpose.
     // Only the harness and the extension are left once the person is modelled.
-    const first=body?harnessStart:0
-    geo.setDrawRange(first,(extension?faces.length:trimCount)-first)
-    let from=body?own:0
+    const modelled=body||dolphin||(id==='gaspar'?gasparPending():bodyPending(id))
+    // Gaspar has no hips to buckle it to.
+    const first=dolphin?trimCount:modelled?harnessStart:0
+    geo.setDrawRange(first,Math.max(0,(extension?faces.length:trimCount)-first))
+    let from=modelled?own:0
     while(from<joints.length){
       const index=joints[from],{p:o,x,y,z}=frames[index]
       const inv=1/Math.max(1e-8,dot(y,y))
