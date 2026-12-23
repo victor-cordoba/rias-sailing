@@ -30,20 +30,13 @@ people={
    'eyes/lr-eye-eyefold-angle-down':.4,'neck/neck-scale-horiz-incr':.3,'ears/lr-ear-scale-incr':.3,'mouth/mouth-scale-horiz-incr':.2}),
    E_+'mouth-corner-puller':.32,E_+'eye-left-slit':.08,E_+'eye-right-slit':.08}),
  # Infiesta, Gabi and Patoso are friends of the owner and agreed to appear.
- 'gabi':dict(skin='young_caucasian_male',eye='darkbrown',brow='eyebrow006',mix={**macro(.16,.25,.22,.1),**both({
-   'nose/nose-scale-vert-incr':.25,'nose/nose-width2-incr':.25,'nose/nose-point-width-incr':.2,'nose/nose-curve-concave':.1,'head/head-oval':.5,'head/head-scale-vert-incr':.15,
-   'cheek/lr-cheek-volume-incr':.2,'cheek/lr-cheek-bones-incr':.2,'chin/chin-width-incr':.2,'chin/chin-height-incr':.15,'eyes/lr-eye-eyefold-angle-down':.45,'eyes/lr-eye-bag-incr':.2,'eyes/lr-eye-corner2-down':.2,
-   'eyebrows/eyebrows-trans-down':.35,'mouth/mouth-lowerlip-volume-incr':.35,'neck/neck-scale-horiz-incr':.45,'forehead/forehead-scale-vert-incr':.1}),
-   E_+'mouth-corner-puller':.22,E_+'eye-left-slit':.12,E_+'eye-right-slit':.12}),
- 'infiesta':dict(skin='young_caucasian_male',eye='green',brow='eyebrow006',mix={**macro(.16,.2,-.12,.35),**both({
-   'nose/nose-scale-vert-incr':.2,'nose/nose-point-width-incr':.35,'nose/nose-width3-incr':.15,'nose/nose-hump-incr':.12,'head/head-rectangular':.5,'head/head-scale-vert-incr':.2,'head/head-fat-decr':.25,
-   'cheek/lr-cheek-bones-incr':.3,'cheek/lr-cheek-inner-decr':.2,'chin/chin-width-incr':.45,'chin/chin-prominent-incr':.15,'chin/chin-height-incr':.15,'chin/chin-cleft-incr':.2,
-   'eyes/lr-eye-height2-decr':.2,'eyes/lr-eye-eyefold-angle-down':.35,'eyes/lr-eye-push1-in':.2,'eyebrows/eyebrows-trans-down':.4,'mouth/mouth-scale-horiz-incr':.1,'mouth/mouth-upperlip-height-decr':.2,
-   'neck/neck-scale-horiz-incr':.3,'neck/neck-scale-vert-incr':.2,'ears/lr-ear-scale-incr':.15}),
-   E_+'mouth-corner-puller':.14,E_+'eye-left-slit':.10,E_+'eye-right-slit':.10}),
- 'patoso':dict(skin='young_caucasian_male',eye='brown',brow='eyebrow006',mix={**macro(.18,.05,.32,.2),**both({
-   'nose/nose-scale-vert-incr':.1,'nose/nose-point-width-incr':.2,'nose/nose-width2-incr':.1,'head/head-oval':.25,'head/head-square':.25,'head/head-fat-incr':.2,'forehead/forehead-scale-vert-incr':.35,
-   'cheek/lr-cheek-volume-incr':.35,'chin/chin-width-incr':.3,'chin/chin-prominent-incr':.1,'eyes/lr-eye-eyefold-angle-down':.3,'eyebrows/eyebrows-trans-down':.2,
-   'mouth/mouth-scale-horiz-incr':.1,'mouth/mouth-lowerlip-volume-incr':.2,'neck/neck-scale-horiz-incr':.4}),
-   E_+'mouth-corner-puller':.38,E_+'eye-left-slit':.10,E_+'eye-right-slit':.10}),
+ # Their faces come from caras.json, fitted by ajuste.py to measurements.
+ 'gabi':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.1),**both({'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.1,E_+'eye-right-closure':0.1,E_+'mouth-corner-puller':.10}),
+ 'infiesta':dict(skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.35),**both({'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.17,E_+'eye-right-closure':0.17,E_+'mouth-corner-puller':.12}),
+ 'patoso':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.2),**both({'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.15,E_+'eye-right-closure':0.15,E_+'mouth-corner-puller':.34}),
 }
+import json,os
+_f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'caras.json')
+if os.path.exists(_f):
+    for k,c in json.load(open(_f)).items():
+        if k in people:people[k]['mix'].update({n:v for n,v in c['mandos'].items() if not n.startswith('expression')});people[k]['cara']=c

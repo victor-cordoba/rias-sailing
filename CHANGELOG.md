@@ -3,6 +3,7 @@
 ## En desarrollo
 
 - **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
+- **Caras y manos nuevas**. Infiesta, Gabi y Grumete Patoso tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
 
 ## 0.15.0 · Tripulación, costa y Fariña de noche
 

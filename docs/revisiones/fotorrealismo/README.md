@@ -2,7 +2,7 @@
 
 Capturas propias del juego con WebGL 2 por software, 23 de diciembre de 2026. Sirven para revisar imagen y geometría, no rendimiento.
 
-- ![Infiesta, Gabi y Grumete Patoso](infiesta-gabi-patoso.jpg)
+- ![Grumete Patoso, Gabi e Infiesta](caras-nuevas.jpg)
 - ![Tripulación antes y después](tripulacion-antes-y-despues.jpg) (el Infiesta y la ropa de Gabi de esta imagen son anteriores a la versión definitiva)
 - ![Costa antes y después](costa-antes-y-despues.jpg)
 
