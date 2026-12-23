@@ -51,7 +51,7 @@ else:
     if fleece: # thick cloth bunches in soft rolls, not in creases
         q=co(jk);k=smooth01(hip+.16,hip+.06,attr(jk,'rest')[:,2])[:,None];setco(jk,q+(relax(jk,q,10,boundary(jk))-q)*k)
 if id in('nemo','capitan'):
-    # stiff cloth does not crumple under the arm, and its cuffs are sewn
-    R=attr(jk,'rest').astype(float);q=co(jk);X=np.stack([abs(R[:,0]),R[:,1],R[:,2]],1);k=np.exp(-(((X-(sh+np.array([-.015,0,-.085])))/.075)**2).sum(1))[:,None];k=np.clip(1.5*k,0,1);q=q+(relax(jk,q,24,boundary(jk))-q)*k;setco(jk,q)
+    # stiff cloth does not crumple under the arm nor at the elbow, and its cuffs are sewn
+    R=attr(jk,'rest').astype(float);q=co(jk);X=np.stack([abs(R[:,0]),R[:,1],R[:,2]],1);k=np.exp(-(((X-(sh+np.array([-.015,0,-.085])))/.075)**2).sum(1))[:,None];k=np.clip(1.5*k+1.3*np.exp(-(((X-el)/.065)**2).sum(1))[:,None],0,1);q=q+(relax(jk,q,24,boundary(jk))-q)*k;setco(jk,q)
     even_edge(jk,14)
 bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/{id}.blend')

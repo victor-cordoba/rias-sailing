@@ -44,6 +44,13 @@ even_edge(jk,10)
 if loose: # cut level: the body it was cut on rises and dips between the legs
     q=co(jk);R=attr(jk,'rest');e=boundary(jk)&(R[:,2]<hip+.02);cy=q[e][:,1].mean();a=np.arctan2(q[:,0],-(q[:,1]-cy));w=np.exp(-(np.angle(np.exp(1j*(a[:,None]-a[e])))/.10)**2);here=(w@q[e][:,2])/np.maximum(1e-9,w.sum(1))
     level=q[e][:,2].mean()-.008*np.cos(a)-.004*np.sin(2*a+.6);q[:,2]+=(level-here)*np.clip((hip+.20-R[:,2])/.25,0,1)*(abs(R[:,0])<.26);q[e,2]=level[e];setco(jk,relax(jk,q,3,e))
+if id in('nemo','capitan'): # room for the thigh when the weight goes to one leg
+    t_=BVHTree.FromObject(tr,bpy.context.evaluated_depsgraph_get());R=attr(jk,'rest');q=co(jk);add=np.zeros((len(q),3))
+    for i in np.nonzero(R[:,2]<hip+.10)[0]:
+        c,n_,_,d=t_.find_nearest(Vector(q[i]));n_=np.array([n_[0],n_[1],0]);g=float((q[i]-np.array(c))@n_)
+        if d<.05 and g<.024:add[i]=n_*(.024-g)
+    for _ in range(3):add=relax(jk,add,2,None,.5)
+    setco(jk,q+add)
 # rigid move of every bone from the standing body to the seated one
 B=np.zeros((len(H['bones']),4,4))
 for i,b in enumerate(H['bones']):
@@ -69,11 +76,11 @@ for k in ('trousers','jacket'):
         c=np.cross(Q[F_[:,1]]-Q[F_[:,0]],Q[F_[:,2]]-Q[F_[:,0]]);m=np.zeros_like(Q)
         for a in range(3):np.add.at(m,F_[:,a],c)
         m/=np.maximum(1e-12,np.linalg.norm(m,axis=1,keepdims=True));M=M*(1-g)+m*g
+    e=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0);Q,M=mend(I['R'],Q,e,M)
     if (k=='jacket' and loose) or (k=='trousers' and id!='pirata'): # the hem goes to the hem, or it comes out frayed
         end=hip+.02 if k=='jacket' else D['knee'][2]+.10
         e,c=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0,return_counts=True);low=np.unique(e[c==1]);low=low[I['R'][low][:,2]<end]
         high=np.nonzero(boundary(ob)&(R[:,2]<end))[0];g=high[cKDTree(R[high]).query(I['R'][low])[1]];Q[low]=stood[g];M[low]=N[g]
-    e=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0);Q,M=mend(I['R'],Q,e,M)
     Wm=np.zeros((len(own),4,4))
     for a in range(4):Wm+=weight[own,a,None,None]*inv[skin[own,a]]
     back=np.linalg.inv(Wm);x=np.einsum('vij,vj->vi',back[:,:3,:3],Q[v])+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],M[v]);m/=np.linalg.norm(m,axis=1,keepdims=True)
