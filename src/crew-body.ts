@@ -190,7 +190,7 @@ export function parseBody(data:ArrayBuffer){
 
 // The «equipo» pair is the light version for rival and passing crews. Its
 // dyed panels are pale and take the colour of each boat.
-export type BodyId='nemo'|'gabi'|'infiesta'|'nemo-equipo'|'gabi-equipo'
+export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'nemo-equipo'|'gabi-equipo'
 export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
 const bodies=new Map<BodyId,{ready?:Body}>()
 
