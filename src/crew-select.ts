@@ -5,8 +5,6 @@ import {greetTime} from './crew-greet.ts'
 import {pacer} from './express-pace.ts'
 import type {SkipperId} from './skipper.ts'
 import './crew-select.css'
-import './crew-looks.css'
-import {lookNumber} from './crew-looks.ts'
 
 // Looks only: everybody sails the same boat with the same hands.
 export const roster:readonly {id:SkipperId,name:string,line:string}[]=[
@@ -25,7 +23,6 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
   const stage=crewStage(renderer,roster.map(r=>r.id),roster.map(r=>r.name)),gui=document.createElement('dialog')
   gui.id='crew-select'
   gui.tabIndex=-1
-  if(lookNumber())gui.dataset.look=String(lookNumber())
   gui.setAttribute('aria-label','Elige tripulante')
   gui.innerHTML=`
     <span id="crew-wait" hidden>Subiendo a bordo…</span>
