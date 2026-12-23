@@ -46,7 +46,7 @@ test('Patrones · la figura cambia de banda, se agacha bajo la botavara y conser
   }
 })
 
-test('Cuatro patrones · una malla visible, pausa reproducible y retirada de la cámara',()=>{
+test('Cinco patrones · una malla visible, pausa reproducible y retirada de la cámara',()=>{
   const boat=new T.Group(),tiller=new T.Group(),extension=new T.Group()
   extension.position.set(0,.096,-.96)
   tiller.add(extension)
@@ -83,7 +83,7 @@ test('Cuatro patrones · una malla visible, pausa reproducible y retirada de la 
     assert.ok(boat.children.every(c=>!c.visible))
     if(hull==='ilca')close(extension.rotation.y,.603+helm*.52)
   }
-  assert.equal(meshes.size,4)
+  assert.equal(meshes.size,5)
   crew.dispose()
   assert.equal(boat.children.length,0)
 })
