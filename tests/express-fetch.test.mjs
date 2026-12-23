@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {adrift,advance,available,afloat,callGaspar,fetchBale,fetchDuration,fetching,fetchLand,launchWindow,race,raceClock,rafts} from '../src/express.ts'
 import {aside,charge,delivery,flight,cut,rescueSequence,toss} from '../src/express-rescue.ts'
+import {dolphin} from '../src/dolphin.ts'
 import {pacer,ladder} from '../src/express-pace.ts'
 import {bars,craft} from '../src/express-garage.ts'
 import {pilotPose,standPose} from '../src/express-crew.ts'
@@ -129,4 +130,17 @@ test('Patrón y marineros conservan proporciones humanas al gobernar',()=>{
     for(const i of [2,8])assert.ok(Math.hypot(...frames[i].p.map((v,k)=>v-frames[i+2].p[k]))<.72)
   }
   for(let t=0;t<6;t+=.3)assert.equal(standPose(t,1).frames.length,14)
+})
+
+test('Gaspar mueve la cabeza con la gorra y vuelve a su postura exacta',()=>{
+  const g=dolphin(true),wild=dolphin()
+  const at=g.body.geometry.getAttribute('position'),rest=at.array.slice()
+  g.nod(.68)
+  assert.ok(at.array.some((v,i)=>Math.abs(v-rest[i])>.2),'la cabeza baja')
+  assert.ok(at.array.every(Number.isFinite))
+  g.nod(0)
+  for(let i=0;i<rest.length;i++)assert.ok(Math.abs(at.array[i]-rest[i])<1e-6)
+  assert.ok(g.body.children.length>0)
+  assert.equal(wild.body.children.length,0,'los arroaces no llevan accesorios')
+  g.dispose();wild.dispose()
 })
