@@ -172,6 +172,16 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
   #wire-pad,#kite-pad{left:50%;transform:translateX(-50%);bottom:0}
 }
 
+#wire-pad:has([data-list=sails]) svg:first-child{display:none}
+/* Sails and spinnaker side by side on the J/80. */
+#wire-pad:not([hidden]):has(+#kite-pad:not([hidden])){transform:translateX(calc(-100% - 4px))}
+#wire-pad:not([hidden])+#kite-pad{transform:translateX(4px)}
+@media(max-width:742px) and (min-height:431px),(max-width:529px){
+  #wire-pad:not([hidden]):has(+#kite-pad:not([hidden])){transform:none}
+  #wire-pad:not([hidden])+#kite-pad{left:auto;right:0;transform:none}
+}
+@media(max-width:900px){#wire-pad:not([hidden])+#kite-pad svg{display:none}}
+
 /* Jib sheets of the deck lesson, one winch on each side of the thumb arc. */
 #deck-pads{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
 #deck-pads[hidden],body.scenic #deck-pads,body:has(#settings[open],#game-chart.expanded) #deck-pads{display:none}

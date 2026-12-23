@@ -42,6 +42,10 @@ Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 
+### Vuelco del Cat 16
+
+Con mucho viento, un patín en el aire y la mayor demasiado cazada, el catamarán acaba volcando. Antes avisa: toca **Amollar** o cae a sotavento. Con la mayor en Auto no vuelca. Para adrizarlo, nadad hasta el patín hundido, poneos de pie en él, colgaos los dos del cabo de adrizar y subid por la proa. Con el Cat 16 elegido, **Practicar vuelco** lo ensaya con 25 nudos.
+
 ### Mueve el peso en el ILCA
 
 Con el ILCA, toca **Peso** junto a la caña. **Automático** cuelga al patrón cuando el viento lo pide. **Dentro** deja escorar el barco: orza, frena y vuelca antes. **Colgado** con poco viento lo escora a barlovento y hace que arribe, así que sirve para gobernar con el cuerpo. **Sentado** queda en medio. Las fuerzas son aproximadas.
@@ -69,6 +73,10 @@ Abre **Ajustes → Imagen** y toca **Guardar para jugar sin red**. Baja el juego
 
 En el iPhone, añádelo antes a la pantalla de inicio (**Compartir → Añadir a pantalla de inicio**) y guarda la copia desde ese icono, porque no comparte los datos con Safari.
 
+### Toma rizos, iza y arría
+
+En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y elige **Todo el trapo**, **Primer rizo**, **Segundo rizo**, **Solo foque** o **Velas abajo**. La mayor se pliega sobre la botavara y el foque se enrolla en su estay. Con menos vela el barco escora y abate menos. Con poco viento pierde velocidad; por encima de unos 20 nudos, en ceñida, un rizo lo hace más rápido, porque deja de arrastrar la regala por el agua. Para subir la mayor hay que ponerse cerca del viento: si no puede subir, el propio botón avisa con «Aproa al viento para izar». Las velas elegidas se guardan con la travesía. En los paseos, la regata y las prácticas se navega siempre con todo el trapo. Las áreas y las fuerzas son aproximadas.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
@@ -91,6 +99,8 @@ Toca **Capitán → Regata** o abre [la salida](https://sailing.victorcordoba.co
 2. La boya A está justo contra el viento, así que hay que ceñir y virar. Sigue la flecha. Cuando ponga **Vira**, lleva la caña a fondo hacia la vela y céntrala al llegar a la otra amura. Con **Deja paso**, cae un poco y pasa por la popa del rival.
 3. Deja las boyas amarillas **A** y **B** a babor, por ese orden. Cruza el tramo verde junto a cada boya. La flecha te indica cuánto debes cambiar tu rumbo, hacia la izquierda o hacia la derecha. La caña se empuja hacia la banda contraria al giro.
 4. De A a B y de B a la meta se navega abierto, con una trasluchada en B. Abre la carta para localizar a los tres rivales. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
+
+Hay preferencias de paso. Amurado a babor cedes a quien viene a estribor. En la misma amura se aparta quien alcanza y, si vais en paralelo, quien navega a barlovento. Los rivales también las cumplen: con preferencia mantienen el rumbo. Si obligas a uno a esquivarte, es falta y suma cinco segundos a tu tiempo.
 
 Sales con escota manual. La mayor automática que usabas en el paseo se recupera al salir de la regata. Durante la cuenta atrás soplan 14 nudos del 015°. Después los cuatro J/80 reciben las mismas rachas y cambios de dirección. El recorrido y las reglas son de juego. La clasificación durante la manga es provisional. La bocina de salida y llegada necesita el sonido activado.
 

@@ -8,6 +8,8 @@ import {jibWork} from './deck-work.ts'
 import {spinnaker} from './kite.ts'
 import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
+import {reefedMain,reefs,rolledJib} from './reef.ts'
+import {stowage} from './reef-view.ts'
 import {deckBatch,buildDeck} from './deck.ts'
 import {fitHull} from './hull.ts'
 import {buildCruiser} from './cruiser.ts'
@@ -158,6 +160,7 @@ export function boatLocker(root:T.Group){
     group.add(tiller,boom)
     const cut=cuts[id],front=cut.jib
     boom.position.set(0,cut.main[0],cut.main[1])
+    const stow=reefs(id)&&front?stowage(boom,group,cut.main,front):undefined
     let hiker:ReturnType<typeof dinghyPose>|undefined
     const update:(helm:number,load:number,board:number,lift:number,hand?:[number,number,number])=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
     const cat=id==='cat16'
@@ -186,8 +189,10 @@ export function boatLocker(root:T.Group){
       const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
       else boom.rotation.y=angleMain*rad
-      trim(mainsail,cut.main,s,load,angleMain,undefined,shrouds,air)
-      mainYarn(air,angleMain,s.time,!!s.capsize)
+      const up=stow?s.rig.main:1,out=stow?s.rig.jib:1
+      const aloft=stow?.(mainsail,foresail,up,out)
+      trim(mainsail,up<1?reefedMain(cut.main,Math.max(.05,up)):cut.main,s,load,angleMain,undefined,shrouds,air)
+      mainYarn(air,angleMain,s.time,!!s.capsize||aloft?.main===false)
       if(foresail&&front&&axis){
         let angle=headsailAngle(angleMain,s.jibBack)
         let tension=Math.max(load,Math.abs(s.jibBack))
@@ -198,8 +203,8 @@ export function boatLocker(root:T.Group){
           tension*=1-loose
         }
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
-        trim(foresail,front,s,tension,angle,guard,undefined,air)
-        jibYarn?.(air,angle,s.time,!!s.capsize)
+        trim(foresail,out<1?rolledJib(front,Math.max(.05,out)):front,s,tension,angle,guard,undefined,air)
+        jibYarn?.(air,angle,s.time,!!s.capsize||aloft?.jib===false)
         sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
       }
       if(id==='j80'&&(kite||s.kite.hoist)){

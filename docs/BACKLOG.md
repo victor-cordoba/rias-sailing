@@ -169,7 +169,7 @@ Cada maniobra tendrá demostración, ejecución guiada, ejecución libre y evalu
 
 ### B14.0 · Regata local · En prueba
 
-Depende de J/80, instructor, colisiones y carta. Aceptar al salir entre dos boyas a la señal, corregir una llamada, franquear A y B y cruzar la meta en orden contra tres veleros. [Pruebas de paso y clasificación](../tests/regatta.test.mjs) y [encuadres](revisiones/regata/). El piloto de cada rival sigue su propia línea y todavía no negocia derechos de paso. Siguiente paso, prueba táctil completa y maniobras de evasión al converger.
+Depende de J/80, instructor, colisiones y carta. Aceptar al salir entre dos boyas a la señal, corregir una llamada, franquear A y B y cruzar la meta en orden contra tres veleros. [Pruebas de paso y clasificación](../tests/regatta.test.mjs) y [encuadres](revisiones/regata/). Los rivales aplican preferencias por amura, alcance y barlovento, y una falta suma cinco segundos. Siguiente paso, prueba táctil completa.
 
 ### A00.3–4 · Primeras filas de Vigo y Cangas · En prueba
 

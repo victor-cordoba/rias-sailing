@@ -25,7 +25,7 @@ export function handleKite(k:Kite,twa:number,apparentAngle:number,apparentSpeed:
   k.fill+=(goal-k.fill)*(1-Math.exp(-dt/(goal>k.fill?1:.45)))
 }
 export function kiteWords(k:Kite,twa:number,awa:number){
-  if(!k.hoist)return twa>95?'Buen rumbo para izarlo':'Abre el rumbo a más de 95°'
+  if(!k.hoist)return twa>95?'Buen rumbo para izarlo':'Abre a más de 95°'
   if(k.up&&k.hoist<1)return 'Izando'
   if(!k.up)return 'Arriando'
   if(k.fill>.6)return 'Portando'

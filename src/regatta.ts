@@ -98,7 +98,7 @@ export function crossing(prev:Point,next:Point,leg:number){
   return {f,side,valid}
 }
 export function progress(){
-  return {leg:0,finish:Infinity,recall:false,missed:false,rounding:0}
+  return {leg:0,finish:Infinity,recall:false,missed:false,rounding:0,penalty:0}
 }
 type Progress=ReturnType<typeof progress>
 export function score(p:Progress,prev:Pose,s:State){
@@ -117,7 +117,7 @@ export function score(p:Progress,prev:Pose,s:State){
   if(p.leg===1||p.leg===2)p.rounding=p.leg
   p.leg++
   p.missed=p.recall=false
-  if(p.leg===4)p.finish=time
+  if(p.leg===4)p.finish=time+p.penalty
 }
 
 // Stagger the run-up, never the gun. The inside boat judges the line
@@ -128,7 +128,7 @@ const crews=[
   {name:'Arousa',color:0xf2b536,lane:25,radius:28,setback:27,corner:-8,slack:8.5}
 ]
 function opponent(team:typeof crews[number]){
-  return {...team,s:startBoat(team.lane,team.setback),c:{...breeze,sheet:13,tiller:0},p:progress(),steerTo:0,room:0,hold:0,dodge:0}
+  return {...team,s:startBoat(team.lane,team.setback),c:{...breeze,sheet:13,tiller:0},p:progress(),steerTo:0,room:0,hold:0,dodge:0,wronged:-Infinity,shout:false}
 }
 export type Rival=ReturnType<typeof opponent>
 
@@ -137,9 +137,22 @@ function yieldFor(r:Rival,side:number,duration:number){
   r.hold=Math.max(r.hold,r.s.time+duration)
 }
 
+/** Who keeps clear: port tack, then the boat astern, then the windward one. */
+export function keepsClear(a:Pose,b:Pose,from:number){
+  const side=signed(from-a.heading)>0?1:-1,theirs=signed(from-b.heading)>0?1:-1
+  if(side!==theirs)return side<0
+  // Seen along the mean course, so that both crews reach the same answer.
+  const h=(a.heading+signed(b.heading-a.heading)/2)*rad,x=b.x-a.x,z=b.z-a.z
+  const ahead=x*Math.sin(h)-z*Math.cos(h),beam=x*Math.cos(h)+z*Math.sin(h)
+  if(Math.abs(ahead)>8)return ahead>0
+  // Wind over this side: a boat on the other side lies to leeward.
+  return beam*side<0
+}
+export const foulTime=5,foulPause=20
+
 // Predict the closest approach in a boat-aligned ellipse. Hold a decision
 // through the turn instead of changing side every time the bows cross.
-function giveRoom(r:Rival,player:State){
+function giveRoom(r:Rival,player:State,from:number,human=false){
   const {s}=r
   const x=player.x-s.x,z=player.z-s.z
   if(x*x+z*z>42*42)return
@@ -170,9 +183,18 @@ function giveRoom(r:Rival,player:State){
   if(risk>=1||along<0&&closing<=0&&risk>.55||along< -5||along>13&&da>=0)return
   // On starboard, hold course for a port-tack boat ducking the stern.
   if(r.steerTo===1&&sa>.7&&time>2.5)return
+  // With right of way, hold the course and let the other boat go astern.
+  // Only turn away when it is plainly not going to.
+  if(!rounding&&r.steerTo<3&&!keepsClear(s,player,from)){
+    if(time>2.2)return
+    if(human&&along>0&&s.time>countdown&&s.time>r.wronged+foulPause){
+      r.wronged=s.time
+      r.shout=true
+    }
+  }
   yieldFor(r,side,3)
 }
-function advance(r:Rival,wind:typeof breeze,others:readonly State[]){
+function advance(r:Rival,wind:typeof breeze,others:readonly State[],all:readonly State[],human?:State){
   const {s,c,p,radius}=r
   const prev={x:s.x,z:s.z,heading:s.heading}
   let wanted=initialHeading
@@ -197,7 +219,7 @@ function advance(r:Rival,wind:typeof breeze,others:readonly State[]){
       wanted=wrap(wind.from+closeHauled)
   }else if(!r.steerTo)wanted=wrap(wind.from-closeHauled)
   Object.assign(c,wind)
-  if(r.steerTo<4)for(const other of others)giveRoom(r,other)
+  if(r.steerTo<4)for(const other of all)if(other!==s)giveRoom(r,other,wind.from,other===human)
   // Ease back to racing trim more gradually than we spill drive. No
   // position or velocity overrides, all boats use the same J/80 physics.
   const yielding=s.time<r.hold
@@ -229,7 +251,7 @@ export type RaceLog={player:Tally,rivals:{s:Record<typeof sea[number],number>,p:
 const numbers=<K extends string>(from:Record<K,number>,keys:readonly K[])=>
   Object.fromEntries(keys.map(k=>[k,from[k]])) as Record<K,number>
 const tally=(p:Progress):Tally=>({...p,finish:Number.isFinite(p.finish)?p.finish:null})
-const recount=(p:Tally):Progress=>({leg:p.leg,finish:p.finish??Infinity,recall:!!p.recall,missed:!!p.missed,rounding:p.rounding})
+const recount=(p:Tally):Progress=>({leg:p.leg,finish:p.finish??Infinity,recall:!!p.recall,missed:!!p.missed,rounding:p.rounding,penalty:p.penalty>0?p.penalty:0})
 export function raceLog(race:Pick<Regatta,'player'|'rivals'>):RaceLog{
   return {player:tally(race.player),
     rivals:race.rivals.map(r=>({s:numbers(r.s,sea),p:tally(r.p),crew:numbers(r,crew)}))}
@@ -254,14 +276,22 @@ export function lineUp(log?:RaceLog){
     const hull=shapeOf(r.s)
     for(let k=-1;k<=1;k++)contacts.push({x:r.s.x+arm*k*hull.dx,z:r.s.z+arm*k*hull.dz,radius,vx:0,vz:0,hull})
   }
+  let foul:{name:string,time:number}|undefined
   function tick(boat?:State){
     const wind=raceWind(rivals[0].s.time)
     let i=pins.length
     // Crews further down the list also keep clear of the ones above.
-    const ahead=boat?[boat]:[]
+    const ahead=boat?[boat]:[],all=[...ahead,...rivals.map(r=>r.s)]
     for(const r of rivals){
-      const s=r.s,prev=advance(r,wind,ahead),axis=direction(s.heading),back=direction(prev.heading)
+      const s=r.s,prev=advance(r,wind,ahead,all,boat),axis=direction(s.heading),back=direction(prev.heading)
       ahead.push(s)
+      if(r.shout){
+        r.shout=false
+        if(player.leg<4){
+          player.penalty+=foulTime
+          foul={name:r.name,time:s.time}
+        }
+      }
       const hull=contacts[i].hull!
       hull.x=s.x
       hull.z=s.z
@@ -290,7 +320,7 @@ export function lineUp(log?:RaceLog){
     }
     return position
   }
-  return {player,rivals,contacts,tick,rank}
+  return {player,rivals,contacts,tick,rank,get foul(){return foul}}
 }
 export type Regatta=ReturnType<typeof lineUp>
 
@@ -349,6 +379,11 @@ export function signals(race:Regatta,s:State){
   if(p.recall||p.missed){
     title=p.recall?'Salida anticipada':'Paso fuera de puerta'
     hint='Vuelve atrás · '+turn+' · '+Math.round(separation(s,target))+' m'
+  }
+  const {foul}=race
+  if(foul&&s.time-foul.time<5){
+    title='Falta a '+foul.name+' · +'+foulTime+' s'
+    hint='Tenía preferencia. Suma '+p.penalty+' s'
   }
   return {title,hint,target,card:name,beating:!!beating}
 }

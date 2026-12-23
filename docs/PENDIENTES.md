@@ -14,9 +14,9 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 6 | Instalar el juego y seguir sin red | Hecho: copia opcional desde Ajustes (`src/offline.ts`, `public/sw.js`) |
 | 7 | Escuela: virada completa desde cubierta, con escotas y winches | Hecho en el J/80 (`src/deck-work.ts`) |
 | 8 | Repetición y barco fantasma del mejor intento (C12) | Hecho: repetición en todo el juego, fantasma en la regata (`src/logbook.ts`, `src/replay.ts`, `src/ghost.ts`) |
-| 9 | Rivales que respetan preferencias y salida (V11, B14.0) | Pendiente |
-| 10 | Vuelco y adrizado del catamarán | Pendiente |
-| 11 | Izar, arriar y tomar rizos (B10.2) | Pendiente |
+| 9 | Rivales que respetan preferencias y salida (V11, B14.0) | Hecho: amura, alcance y barlovento, con falta de 5 s |
+| 10 | Vuelco y adrizado del catamarán | Hecho (`src/capsize.ts`, `src/rescue-view.ts`) |
+| 11 | Izar, arriar y tomar rizos (B10.2) | Hecho en el J/80 y el Oceanis, en navegación libre (`src/reef.ts`, `src/reef-view.ts`) |
 | 12 | Motor auxiliar, amarres y atraque (B07, B10.3) | Pendiente |
 | 13 | Persona al agua y averías reparables (C13.1) | Pendiente |
 | 14 | Varios puntos de ruta en la carta (B05.3) | Pendiente |
