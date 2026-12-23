@@ -165,7 +165,7 @@ La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego ob
 
 [Patrulleras y veleros](src/harbour-traffic.ts), segundo catamarán, [carguero y amarres](src/port.ts) de creación propia. El carguero de 120 × 24 m se sitúa como ambientación junto a la cuarta grúa de Guixar. El color identifica dos servicios marítimos simulados sin reproducir escudos ni embarcaciones concretas. Ocupación, circuitos y horarios son ficticios. La posición de las bateas se explica en [GEODATA](GEODATA.md).
 
-Los personajes del arcade y de su escena de carga, los edificios de Augacero y los vehículos son originales. No se han incorporado rostros, metraje, audio ni gráficos de televisión. El escenario de la carrera está aislado de las coordenadas de la ría.
+Los personajes del arcade y de su escena de carga, los edificios de la Ría do Carallo y los vehículos son originales. No se han incorporado rostros, metraje, audio ni gráficos de televisión. El escenario de la carrera está aislado de las coordenadas de la ría.
 
 ## Materiales y vehículos de 0.10.0
 
@@ -229,7 +229,7 @@ El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://gith
 
 [La primera línea de Baiona](src/baiona-land.ts) y la vegetación de [Monteferro y Cangas](src/woodland.ts) reutilizan el atlas y la máscara de [GEODATA](GEODATA.md). Las agrupaciones de casas y árboles son aproximaciones. El hormigón, el verdín y la chapa del [muelle](src/quay-finish.ts) se generan por procedimiento. No se han incorporado retratos, texturas de pago ni fotografías particulares.
 
-La noche de Augacero comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Las salpicaduras de Gaspar comparten el mapa de rociones de la planeadora.
+La noche de la Ría do Carallo comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Las salpicaduras de Gaspar comparten el mapa de rociones de la planeadora.
 
 ### Ventanas y galerías de las dos orillas
 

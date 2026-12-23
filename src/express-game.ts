@@ -19,7 +19,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     <button id="express-pause" aria-label="Pausar la carrera" hidden>Ⅱ</button>
     <div id="express-title">
       <strong>Fariña <i>Express</i></strong>
-      <div>00:00 · Ría ficticia de Augacero</div>
+      <div>00:00 · Ría do Carallo</div>
     </div>
     <div id="express-pick">
       <button id="garage-prev" class="step" aria-label="Embarcación anterior">‹</button>

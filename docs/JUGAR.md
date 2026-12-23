@@ -212,5 +212,5 @@ El atajo sigue disponible. En **Pausa**, toca cinco veces el logo del capitán, 
 
 En **Fariña Express** la entrega es en Praia do Rechupe. Busca las boyas verdes, esquiva las bateas y las patrullas y conserva al menos tres fardos. Suelta Turbo antes de los giros. Cuando una patrulla se acerque verás **Gaspar · SOS ×1** encima de Turbo. Tócalo o pulsa **G**. Gaspar salta por encima de la patrulla y la deja inundada. Solo puedes pedir este SOS una vez por carrera. Si un golpe tira un fardo, el botón cambia a **Fardo al agua** y Gaspar te lo devuelve a bordo, también una vez por carrera. El reloj se detiene en ambos rescates. En la playa, busca las dos bengalas. **Volver a vela** recupera tu barco en pausa.
 
-La ría de Augacero y las aventuras del delfín espía son ficción del juego.
+La Ría do Carallo y las aventuras del delfín espía son ficción del juego.
 </details>
