@@ -100,3 +100,19 @@ export function lampBloom(){
   }
   return texture(rgba,64,64)
 }
+
+// Night light for steel, wet rubber and skin: the same clouds, the disc of
+// the moon and a black sea underneath, prefiltered just once.
+export function nightStudio(renderer:T.WebGPURenderer,vault:T.Mesh){
+  const studio=new T.Scene(),dome=new T.Mesh(vault.geometry,vault.material)
+  dome.scale.setScalar(.01)
+  const floor=new T.Mesh(new T.CircleGeometry(30,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x04090e,fog:false}))
+  floor.position.y=-.7
+  const disc=new T.Mesh(new T.SphereGeometry(.62,20,12),new T.MeshBasicMaterial({color:new T.Color(26,30,36),fog:false}))
+  disc.position.copy(moonRay).multiplyScalar(15)
+  studio.add(dome,floor,disc)
+  const filter=new T.PMREMGenerator(renderer),target=filter.fromScene(studio,.02,.1,100)
+  for(const m of [floor,disc]){m.geometry.dispose();m.material.dispose()}
+  filter.dispose()
+  return {texture:target.texture,dispose:()=>target.dispose()}
+}

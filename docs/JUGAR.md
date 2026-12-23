@@ -200,11 +200,11 @@ Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar co
 <details>
 <summary>Fariña Express · Planeadora o moto de agua</summary>
 
-Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Toca el vehículo, activa el sonido si quieres y pulsa **Arrancar**. La partida de vela espera en pausa.
+Toca el **capitán** arriba a la izquierda y elige **Fariña Express**. También puedes [entrar directamente](https://sailing.victorcordoba.com/?modo=farina). Pasa de la planeadora a la moto con las flechas o con su icono, arrastra para girarla, activa el sonido si quieres y pulsa **Arrancar**. Pisa **Turbo** justo cuando salga el **1** para una salida turbo. La partida de vela espera en pausa.
 
 El atajo sigue disponible. En **Pausa**, toca cinco veces el logo del capitán, dos veces **Rumbo** y una vez el logo. Deja menos de 3,5 segundos entre pulsaciones. Elige la planeadora o la moto de agua y toca **Arrancar**.
 
-En **Fariña Express** la entrega es en Praia do Rechupe. Busca las boyas verdes, esquiva las bateas y las patrullas y conserva al menos tres fardos. Suelta Turbo antes de los giros. Cuando una patrulla se acerque verás **Gaspar · SOS ×1** encima de Turbo. Tócalo o pulsa **G**. El agente 00 Peixe dispara un par de sardinas torpedo. Solo puedes llamarlo una vez por carrera. La cuenta atrás se detiene durante el rescate. **Volver a vela** recupera tu barco en pausa.
+En **Fariña Express** la entrega es en Praia do Rechupe. Busca las boyas verdes, esquiva las bateas y las patrullas y conserva al menos tres fardos. Suelta Turbo antes de los giros. Cuando una patrulla se acerque verás **Gaspar · SOS ×1** encima de Turbo. Tócalo o pulsa **G**. Gaspar salta por encima de la patrulla y la deja inundada. Solo puedes pedir este SOS una vez por carrera. Si un golpe tira un fardo, el botón cambia a **Fardo al agua** y Gaspar te lo devuelve a bordo, también una vez por carrera. El reloj se detiene en ambos rescates. En la playa, busca las dos bengalas. **Volver a vela** recupera tu barco en pausa.
 
 La ría de Augacero y las aventuras del delfín espía son ficción del juego.
 </details>
