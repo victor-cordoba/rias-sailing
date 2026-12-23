@@ -29,10 +29,16 @@ for(const id of Object.keys(greetTime))test(id+' saluda de pie, sin saltos, y vu
     most=Math.max(most,open)
     solve(frames,shafts,true)
     assert(matrices.every(Number.isFinite))
-    // Heels on the boards, or above them when he trips. Never below.
+    // An arm never folds up against its shoulder, and no elbow goes above it.
+    for(const i of [2,8]){
+      const root=frames[i].p,hand=frames[i+2].p,elbow=frames[i+1].p
+      assert(Math.hypot(...root.map((v,k)=>v-hand[k]))>b.arm*.3,id+' brazo encogido t='+t.toFixed(2))
+      assert(elbow[1]<root[1]+.02,id+' codo alto t='+t.toFixed(2))
+    }
+    // Heels on the boards.
     assert(frames[7].p[1]>b.ankle-.01&&frames[13].p[1]>b.ankle-.01)
     if(before)for(const i of [0,1,4,10])for(let k=0;k<3;k++)
-      assert(Math.abs(frames[i].p[k]-before[i][k])<.16,id+' '+i+' t='+t.toFixed(2))
+      assert(Math.abs(frames[i].p[k]-before[i][k])<.09,id+' '+i+' t='+t.toFixed(2))
     before=frames.map(f=>[...f.p])
   }
   assert(most>.95)
