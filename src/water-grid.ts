@@ -41,5 +41,8 @@ export function waterGrid(){
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),time,chop,footprint[i]))
     pos.needsUpdate=true
   }
-  return {water,pos,stride,footprint,cell,surfaceY,update}
+  const lines={xs:Float64Array.from({length:stride},(_,i)=>pos.getX(i)),
+    zs:Float64Array.from({length:stride},(_,i)=>pos.getZ(i*stride)),
+    wide:Float64Array.from(spacing),deep:Float64Array.from(spacing)}
+  return {water,pos,stride,footprint,cell,surfaceY,update,lines}
 }

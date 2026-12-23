@@ -133,3 +133,15 @@
 #trapeze #cat-tip{margin:7px 0 10px}
 #trapeze #try-cat{width:100%;font-weight:670;background:var(--ocean);color:var(--paper);min-height:44px}
 #trapeze small{display:block;margin-top:7px;line-height:1.4;font-size:12px}
+
+#bench{position:fixed;z-index:60;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);
+  width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:14px 16px;border-radius:18px;
+  background:#0e2433ee;color:#fff4e0;font-variant-numeric:tabular-nums}
+#bench h2{margin:0;font-size:1.05rem}
+#bench p{margin:.35em 0 .6em;font-size:.86rem}
+#bench table{width:100%;border-collapse:collapse;font-size:.82rem}
+#bench th,#bench td{padding:3px 4px;text-align:right}
+#bench th:nth-child(-n+2),#bench td:nth-child(-n+2){text-align:left}
+#bench div{display:flex;gap:10px;margin-top:10px}
+#bench button{min-height:44px;flex:1;border:0;border-radius:12px;background:#f2a33a;color:#1c2430;font:inherit;font-weight:700}
+#bench button[hidden]{display:none}
