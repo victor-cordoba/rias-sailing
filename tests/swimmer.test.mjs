@@ -67,7 +67,7 @@ test('ILCA · patrón elegido, chaleco y espuma siguen el reloj físico y desapa
   assert.ok(!root.visible)
   assert.equal(root.children.length,0)
   const active=new Set()
-  for(const crew of ['nemo','gabi','infiesta','gaspar']){
+  for(const crew of ['nemo','gabi','infiesta','patoso','gaspar']){
     const swim={...pose,time:.013,heading:Math.PI/2}
     draw(swim,crew)
     scene.updateMatrixWorld()

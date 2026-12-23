@@ -6,12 +6,16 @@ import {cameraViewMatrix,float,materialColor,max,mix,normalLocal,normalView,posi
 // tiles (scripts/costa/suelo.py): slope in red and green, shade in blue.
 // Their mipmaps average to a flat, neutral tone, so the photo takes over
 // with distance and no pattern repeats on the skyline.
+// The geometry is also built without a page, to check contacts and counts.
+export function landImage(name:string){
+  return typeof document==='undefined'?new T.Texture():new T.TextureLoader().load('./geodata/'+name+'.webp')
+}
+
 const tiles=new Map<string,T.Texture>()
 export function landTile(name:'monte'|'roca'){
   let map=tiles.get(name)
   if(!map){
-    // A neutral pixel stands in until the file lands.
-    map=new T.TextureLoader().load('./geodata/'+name+'.webp')
+    map=landImage(name)
     map.wrapS=map.wrapT=T.RepeatWrapping
     map.anisotropy=4
     tiles.set(name,map)

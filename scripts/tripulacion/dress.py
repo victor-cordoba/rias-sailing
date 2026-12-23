@@ -2,7 +2,7 @@ import sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path
 from cloth import *
 from mathutils.bvhtree import BVHTree
 rng=np.random.default_rng(7)
-HAIR={'nemo':((.16,.10,.065),.0),'gabi':((.075,.045,.032),.0),'infiesta':((.72,.70,.66),.12)}
+HAIR={'nemo':((.16,.10,.065),.0),'gabi':((.040,.024,.017),.0),'patoso':((.055,.032,.021),.0),'infiesta':((.078,.043,.024),.0)}
 def grid(name,P,closed=True,uvbox=None,cap=False):
     """rows x cols of points -> mesh with its own cylindrical UV (metres)."""
     m,n=P.shape[:2];f=[];uv=[]
@@ -40,6 +40,7 @@ def tilt(front,side,back):
     def f(a):
         c=math.cos(a);return math.radians(side+(front-side)*max(0,c)**1.6+(back-side)*max(0,-c)**1.4)
     return f
+HEADBAND=tilt(27,9,-4)
 def rows_between(e0,pts):
     return [((lambda a,t=t:lerp(e0(a),math.pi/2,t)),(o if callable(o) else (lambda a,o=o:o))) for t,o in pts]
 def hats(p,H):
@@ -65,34 +66,9 @@ def hats(p,H):
         for i in range(10):
             t=i/9*math.pi/2;b.append([[math.cos(a)*.007*math.cos(t),math.sin(a)*.007*math.cos(t),.004*math.sin(t)] for a in np.arange(12)*math.pi/6])
         o=grid('button',np.array(b)+np.array([0,H.c[1]+.0,co(out[0])[:,2].max()-.0005]));out.append(o)
-    else:
-        e=tilt(14,7,0);n=72;az=np.arange(n)*2*np.pi/n
-        base=co(H.shell('tmp',rows_between(e,[(0,.004)]),n=n));bpy.data.objects.remove(bpy.data.objects['tmp'])
-        c=base.mean(0);d=base-c;up=np.array([0,-.10,1.]);up/=np.linalg.norm(up)
-        def ring(h,add,lift=0,scale=1):
-            u=d/np.linalg.norm(d,axis=1,keepdims=True);return c+d*scale+u*add+up*(h+lift*np.cos(az)[:,None])
-        band=np.stack([ring(-.006,-.004),ring(-.006,.002),ring(.0,.003),ring(.018,.0035),ring(.034,.0035),ring(.036,.0015)])
-        o=grid('band',band);out.append(o)
-        k=(H.top+.013-(c[2]+.034))/.040 # clear the crown of the head
-        cr=np.stack([ring(.033,.002),ring(.034+.004*k,.014,.002),ring(.034+.012*k,.029,.005),ring(.034+.019*k,.034,.008),ring(.034+.026*k,.032,.010),ring(.034+.032*k,.020,.011),ring(.034+.036*k,.0,.011,.94),ring(.034+.039*k,0,.008,.72),ring(.034+.040*k,0,.006,.45),ring(.034+.040*k,0,.003,.2),ring(.034+.040*k,0,0,.001)])
-        fold=np.sin(9*az+1.3)*.6+np.sin(14*az)*.4
-        for i,k in ((1,.4),(2,1),(3,1),(4,.8),(5,.5)):cr[i]+=(d/np.linalg.norm(d,axis=1,keepdims=True))*(fold*.0016*k)[:,None]
-        o=grid('crown',cr);subdivide(o,1);out.append(o)
-        V=np.zeros((7,33,3))
-        for j in range(33):
-            s=(j/32-.5)*2;a=s*1.12;k=a/(2*np.pi)*n;k0=int(math.floor(k));f=k-k0
-            q=lerp(base[k0%n],base[(k0+1)%n],f)+np.array([0,0,.002]);w=max(0,1-abs(s)**2.6)
-            for i in range(7):
-                t=i/6;V[i,j]=q+np.array([math.sin(a)*.25,-1,-.62-.10*t])*.052*w*t+np.array([0,0,-.012*abs(s)**2*t])
-        for nme,dz in (('visor',.0),('visorlow',-.003)):
-            W=V.copy();W[...,2]+=dz;o=grid(nme,W[::-1] if not dz else W,closed=False);out.append(o)
-        # braided cord and two brass buttons
-        P=[]
-        for j in range(41):
-            s=(j/40-.5)*2;a=s*1.12;k=a/(2*np.pi)*n;k0=int(math.floor(k));f=k-k0
-            u=d/np.linalg.norm(d,axis=1,keepdims=True);q=lerp(base[k0%n],base[(k0+1)%n],f)+lerp(u[k0%n],u[(k0+1)%n],f)*.0055+up*.006
-            P.append([q+np.array([math.cos(b)*math.sin(a)*.003,-math.cos(b)*math.cos(a)*.003,math.sin(b)*.0035]) for b in np.arange(8)*math.pi/4])
-        out.append(grid('cord',np.array(P)[::-1]))
+    elif p.id=='infiesta':
+        # cloth band under the hair, folded once
+        o=H.shell('band',rows_between(HEADBAND,[(0,.0004),(.0,.0026),(.10,.0034),(.24,.0036),(.36,.0030),(.36,.0004)]),n=72);out.append(o)
     return out
 def emblem(p,H,ob,z,size):
     q=co(ob);f=q[(abs(q[:,0])<.02)&(q[:,1]<H.c[1])];y=f[abs(f[:,2]-z)<.012][:,1].min()-.0012
@@ -124,7 +100,15 @@ def vest(p,jk):
     t=np.clip(D/.028,0,1);puff=.007+.026*np.sqrt(1-(1-t)**2)
     for z in (hip+.17,hip+.29,hip+.40):puff-=.009*np.exp(-((R[:,2]-z)/.0075)**2)*(D>.012)
     puff*=1-.45*smooth01(neck-.10,neck-.03,R[:,2])
-    q=q+N*puff[:,None];setco(ob,q);setco(ob,relax(ob,q,2,None,.4));return ob
+    q=q+N*puff[:,None];setco(ob,q);q=relax(ob,q,2,None,.4)
+    # the smoothed rim must not sink into the shirt: that drew a saw edge
+    tree=bvh(jk)
+    for _ in range(3):
+        for i in range(len(q)):
+            h=tree.find_nearest(Vector(q[i]));a,n=np.array(h[0]),np.array(h[1]);g=(q[i]-a)@n
+            if g<.010:q[i]=q[i]+n*(.010-g)
+        q[bd]=relax(ob,q,1,None,.5)[bd]
+    setco(ob,q);return ob
 def bvh(ob):
     return BVHTree.FromObject(ob,bpy.context.evaluated_depsgraph_get())
 def strands(name,roots,nrm,flow,length,width,colour,seg=3,curl=.25,lift=.35,jitter=.25):
@@ -176,6 +160,8 @@ def hairs(p,skin,H,brim):
         if x[2]<neck:return 0
         soft=min(1,(line-x[2])/.012)*min(1,(x[2]-neck)/.010)
         if ax<.012 and x[2]>mouth[2]-.022 and x[2]<mouth[2]:soft*=.5
+        if id=='patoso': # moustache and goatee; only stubble on the cheeks
+            return soft*(1. if ax<.024 and x[2]<mouth[2]+.004 else .22)
         return .12+.88*soft
     zb=lambda x:brim(math.atan2(x[0],-(x[1]-H.c[1])))
     def scalp(x,n):
@@ -194,51 +180,71 @@ def hairs(p,skin,H,brim):
         return max(0,1-abs(x[2]-z)/h)
     V=lambda *a:np.array(a,float)
     s=lambda P:np.sign(P[:,:1]+1e-9)
+    look=dict(beard=None,moustache=lambda x,n:0,scalp=lambda x,n:max(crop(p,H,x),0))
+    if id=='infiesta':return mane(p,skin,H,col,scatter,brow,s,out),look
+    if id=='patoso':mane(p,skin,H,col,scatter,brow,s,out)
     big=id=='nemo'
     P,N=scatter(p,skin,moustache,2300 if big else 1000)
-    fl=np.concatenate([s(P)*(.95+0*P[:,:1]),0*P[:,:1],-.62-.0*P[:,:1]],1);k=np.clip(abs(P[:,:1])/cx,0,1);fl=fl*np.array([[1,0,1]])*(np.concatenate([.35+.62*k,k,1.25+.05*k],1) if big else np.concatenate([.25+.3*k,k,1.5+0*k],1))
-    out.append(('face',strands('m',P,N,fl,(.016+.008*k[:,0]) if big else .0085,.00045,col,lift=.55 if big else .4,curl=.18,jitter=.16),1))
+    fl=np.concatenate([s(P)*(.95+0*P[:,:1]),0*P[:,:1],-.62-.0*P[:,:1]],1);k=np.clip(abs(P[:,:1])/cx,0,1);fl=fl*np.array([[1,0,1]])*(np.concatenate([.35+.62*k,k,1.25+.05*k],1) if big else np.concatenate([.12+.22*k,k,1.9+0*k],1))
+    out.append(('face',strands('m',P,N,fl,(.016+.008*k[:,0]) if big else .0068,.0004,col,lift=.55 if big else .4,curl=.18,jitter=.16),1))
     if id!='nemo':
-        long=id=='infiesta'
-        P,N=scatter(p,skin,beard,3900 if long else 4200)
+        P,N=scatter(p,skin,beard,{'gabi':5600}.get(id,3000))
         fl=np.concatenate([s(P)*.10,-.35+0*P[:,:1],-1+0*P[:,:1]],1)
         k=smooth01(.02,-.03,P[:,2]-mouth[2])
-        out.append(('face',strands('b',P,N,fl,(.012+.013*k) if long else (.0065+.004*k),.00045 if long else .0004,col,seg=3 if long else 2,lift=.62,curl=.3,jitter=.3),1))
+        out.append(('face',strands('b',P,N,fl,.0062+(.0065 if id=='gabi' else .004)*k,.0004,col,seg=2,lift=.62,curl=.3,jitter=.3),1))
+    if id=='patoso':return out,dict(look,beard=beard,moustache=moustache)
     P,N=scatter(p,skin,scalp,2000)
     fl=np.stack([0*P[:,0],.42+0*P[:,0],-1+0*P[:,0]],1)
-    out.append(('scalp',strands('h',P,N,fl,.017 if id!='infiesta' else .021,.0006,col,seg=2,lift=.2,curl=.12,jitter=.12),1))
+    out.append(('scalp',strands('h',P,N,fl,.017,.0006,col,seg=2,lift=.2,curl=.12,jitter=.12),1))
     P,N=scatter(p,skin,brow,1300)
     fl=np.concatenate([s(P),.1+0*P[:,:1],.32-14*np.clip(abs(P[:,:1])-.022,0,1)],1)
-    out.append(('brow',strands('e',P,N,fl,.0085 if id!='infiesta' else .011,.00026,np.array(col)*(.62 if id!='infiesta' else .9),seg=2,lift=.22,curl=.1,jitter=.12),1))
+    out.append(('brow',strands('e',P,N,fl,.0085,.00026,np.array(col)*.9,seg=2,lift=.22,curl=.1,jitter=.12),1))
     return out,dict(beard=beard if id!='nemo' else None,moustache=moustache,scalp=scalp)
-def neckerchief(p,jk,skin):
-    """Knitted scarf wound twice about the neck."""
-    N=p.h('neck01');b=bvh(skin);j=bvh(jk);n=96;P=[];c=np.array([0,N[1]+.004,0])
-    rows=22
-    for i in range(rows):
-        t=i/(rows-1);a=t*2*math.pi-math.pi/2;row=[]
-        for k in range(n):
-            az=k/n*2*math.pi;d=Vector((math.sin(az),-math.cos(az),0));z=N[2]+.026-.030*math.cos(az)+.0;o=Vector((0,c[1],z))
-            h=b.ray_cast(o+d*.3,-d,.3);r=(h[0]-o).length if h[0] else .07
-            # two coils with creases running around them
-            fold=.0032*math.sin(5*a+1.7*math.sin(az+.6)+2*az)+.0018*math.sin(11*a-3*az)
-            rr=min(r,.098)+.013+.019*math.cos(a)*(1)+fold;zz=z+(.031+.004*math.sin(2*az))*math.sin(a)+fold*.5
-            row.append((math.sin(az)*rr,c[1]-math.cos(az)*rr,zz))
-        P.append(row)
-    P=np.array(P)
-    for _ in range(3):P=.5*P+.25*(np.roll(P,1,1)+np.roll(P,-1,1))
-    a=grid('scarf',P)
-    # short tail tucked down the chest
-    T=[];
-    for i in range(15):
-        t=i/14;z=N[2]-.012-.15*t;x0=-.026-.022*t;row=[]
-        for k in range(12):
-            u=k/11-.5;x=x0+u*(.062+.016*t);h=j.ray_cast(Vector((x,-.6,z)),Vector((0,1,0)),1);y=(h[0].y if h[0] else -.12)-.006-.004*math.cos(u*3.1)-.0025*math.sin(u*17+t*3)-.012*(1-t)**2
-            row.append((x,y,z+.004*math.sin(u*9)))
-        T.append(row)
-    T=np.array(T)
-    for _ in range(4):T[1:-1]=.5*T[1:-1]+.25*(T[2:]+T[:-2])
-    return [a,grid('tail',T[::-1],closed=False)]
+def crop(p,H,x):
+    """Hairline: high on the forehead, in front of the ears and down to the nape."""
+    ear=p.h('head');eye=p.h('eye.L');chin=p.t('jaw');d=x-H.c;az=abs(math.atan2(d[0],-d[1]));el=math.degrees(math.atan2(d[2],math.hypot(d[0],d[1])))
+    if p.id=='patoso' and az<.95: # brushed back, thinner at the temples
+        return float(smooth01(31,36,el-6*math.exp(-((az-.62)/.22)**2)))
+    if az<.95:return float(smooth01(39,43,el-3*math.cos(az*3)))
+    if x[1]<ear[1]+.020:
+        if abs(x[0])>.066 and x[2]<eye[2]+.018:return 1. if x[1]<ear[1]-.018 and x[2]>eye[2]-.018 else 0
+        return float(smooth01(.93,1.12,az)) if el>4 else (1. if x[1]<ear[1]-.018 and x[2]>eye[2]-.018 else 0)
+    low=lerp(eye[2]-.020,chin[2]+.022,np.clip((x[1]-ear[1])/.075,0,1));return float(smooth01(low,low+.012,x[2]))
+def mane(p,skin,H,col,scatter,brow,s,out):
+    """Loose waves: strands gathered into locks that lift, turn over and fall."""
+    P,N=scatter(p,skin,lambda x,n:crop(p,H,x),3200 if p.id=='patoso' else 2900);m=len(P);L=150;short=p.id=='patoso';ctr=P[rng.choice(m,L,replace=False)]
+    k=((P[:,None]-ctr[None])**2).sum(2).argmin(1);d=P-H.c;az=np.arctan2(d[:,0],-d[:,1]);el=np.arctan2(d[:,2],np.hypot(d[:,0],d[:,1]))
+    out_=np.stack([np.sin(az),-np.cos(az),0*az],1);top=smooth01(.25,.95,el);front=np.clip(np.cos(az),0,1)
+    ln=rng.uniform(.8,1.2,L);ph=rng.uniform(0,6.28,L);wl=rng.uniform(.075,.115,L);am=rng.uniform(.006,.011,L)*(.35 if short else 1);tw=rng.normal(0,.55,(L,3));tone=rng.normal(0,.26,L)
+    length=((.036+.040*top) if short else (.060+.070*top))*ln[k]*rng.uniform(.82,1.1,m);seg=7;q=P-N*.001
+    # start off the scalp, swept back from the forehead
+    v=N*((.45 if not short else .75)+.25*top-.12*front*top)[:,None]+out_*(.12-.42*front*top)[:,None]+np.array([0,.95,0])*((front if not short else .45+.75*front)*top)[:,None]+np.array([0,0,-.55])*(1-top)[:,None]+tw[k]*(.25+.55*top)[:,None]*(.35 if short else 1)+rng.normal(0,.07,(m,3))
+    v/=np.linalg.norm(v,axis=1,keepdims=True);path=[q.copy()];step=length/seg
+    side=np.cross(v,out_+1e-4);side/=np.linalg.norm(side,axis=1,keepdims=True);binorm=np.cross(v,side)
+    tree=H.b
+    for i in range(seg):
+        t=(i+1)/seg;fall=np.array([0,0,-1.])*(.30+.50*t)+out_*(.22-.20*t)[...,None] if np.ndim(t) else np.array([0,0,-1.])*(.30+.50*t)+out_*(.20-.18*t)
+        v=v+fall;v/=np.linalg.norm(v,axis=1,keepdims=True);q=q+v*step[:,None]
+        # locks close towards the tip
+        c=np.zeros((L,3));n=np.zeros(L);np.add.at(c,k,q);np.add.at(n,k,1);c/=np.maximum(1,n)[:,None];q=q+(c[k]-q)*.30*t
+        for j in range(m):
+            h=tree.find_nearest(Vector(q[j]));u=np.array(q[j])-np.array(h[0]);g=u@np.array(h[1])
+            if g<.0045+.004*t:q[j]=np.array(h[0])+np.array(h[1])*(.0045+.004*t)
+        a=ph[k]+(i+1)*step/wl[k]*6.28;path.append(q+(side*np.sin(a)[:,None]+binorm*np.cos(a*1.0)[:,None]*.7)*(am[k]*min(1,t*1.8))[:,None])
+    Q=np.stack(path,1);V=[];F=[];Nn=[];C=[];R=[];o=0;w=np.array([.9,1.2,1.3,1.25,1.1,.9,.55,0])*.0021
+    T=np.gradient(Q,axis=1);T/=np.maximum(1e-9,np.linalg.norm(T,axis=2,keepdims=True));O=Q-H.c;O/=np.linalg.norm(O,axis=2,keepdims=True);S=np.cross(O,T);S/=np.maximum(1e-9,np.linalg.norm(S,axis=2,keepdims=True))
+    deep=np.linalg.norm(Q-P[:,None],axis=2);C0=np.array(col)*(1+tone[k]+rng.normal(0,.13,m))[:,None]
+    for i in range(m):
+        for j in range(seg):
+            V+=[Q[i,j]-S[i,j]*w[j],Q[i,j]+S[i,j]*w[j]];c=C0[i]*(.30+1.0*min(1,deep[i,j]/(.022 if short else .05)))*np.array([1+.25*j/seg,1+.12*j/seg,1])
+            for z in(-1,1):
+                r=O[i,j]*.8+S[i,j]*z*.5+T[i,j]*.1;Nn.append(r/np.linalg.norm(r));C.append(c);R.append(i)
+        V.append(Q[i,seg]);Nn.append(O[i,seg]);C.append(C0[i]*1.35);R.append(i)
+        for j in range(seg-1):a=o+2*j;F+=[(a,a+1,a+3),(a,a+3,a+2)]
+        F.append((o+2*seg-2,o+2*seg-1,o+2*seg));o+=2*seg+1
+    out.append(('mane',dict(v=np.array(V),f=np.array(F),n=np.array(Nn),c=np.clip(np.array(C),.004,1),r=np.array(R)),1))
+    P,N=scatter(p,skin,brow,1300);fl=np.concatenate([s(P),.1+0*P[:,:1],.32-14*np.clip(abs(P[:,:1])-.022,0,1)],1)
+    out.append(('brow',strands('e',P,N,fl,.0085,.00026,np.array(col)*.9,seg=2,lift=.22,curl=.1,jitter=.12),1));return out
 def studs(p,jk,spots,r,name,depth=.5):
     b=bvh(jk);out=[]
     for i,(x,z) in enumerate(spots):

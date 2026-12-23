@@ -29,14 +29,21 @@ people={
    'head/head-square':.35,'head/head-fat-incr':.18,'eyes/lr-eye-bag-incr':.35,'eyes/lr-eye-scale-decr':.1,
    'eyes/lr-eye-eyefold-angle-down':.4,'neck/neck-scale-horiz-incr':.3,'ears/lr-ear-scale-incr':.3,'mouth/mouth-scale-horiz-incr':.2}),
    E_+'mouth-corner-puller':.32,E_+'eye-left-slit':.08,E_+'eye-right-slit':.08}),
- 'gabi':dict(skin='young_caucasian_male',eye='darkbrown',brow='eyebrow006',mix={**macro(.12,.35,.12,.05),**both({
-   'nose/nose-scale-vert-incr':.15,'nose/nose-hump-incr':.2,'nose/nose-width2-incr':.2,'head/head-oval':.45,
-   'cheek/lr-cheek-bones-incr':.45,'chin/chin-prominent-incr':.2,'chin/chin-width-incr':.15,'eyes/lr-eye-scale-incr':.1,
-   'mouth/mouth-lowerlip-volume-incr':.25,'mouth/mouth-scale-horiz-incr':.3,'neck/neck-scale-horiz-incr':.25,'forehead/forehead-scale-vert-decr':.2}),
-   E_+'mouth-corner-puller':.5,E_+'eye-left-slit':.05,E_+'eye-right-slit':.05}),
- 'infiesta':dict(skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
-   'nose/nose-scale-vert-incr':.3,'nose/nose-hump-incr':.45,'nose/nose-point-width-incr':.3,'head/head-rectangular':.5,
-   'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,
-   'ears/lr-ear-scale-incr':.5,'ears/lr-ear-lobe-incr':.5,'mouth/mouth-laugh-lines-in':.3,'chin/chin-prominent-incr':.15}),
-   E_+'mouth-corner-puller':.22,E_+'eye-left-slit':.18,E_+'eye-right-slit':.18}),
+ # Infiesta, Gabi and Patoso are friends of the owner and agreed to appear.
+ 'gabi':dict(skin='young_caucasian_male',eye='darkbrown',brow='eyebrow006',mix={**macro(.16,.25,.22,.1),**both({
+   'nose/nose-scale-vert-incr':.25,'nose/nose-width2-incr':.25,'nose/nose-point-width-incr':.2,'nose/nose-curve-concave':.1,'head/head-oval':.5,'head/head-scale-vert-incr':.15,
+   'cheek/lr-cheek-volume-incr':.2,'cheek/lr-cheek-bones-incr':.2,'chin/chin-width-incr':.2,'chin/chin-height-incr':.15,'eyes/lr-eye-eyefold-angle-down':.45,'eyes/lr-eye-bag-incr':.2,'eyes/lr-eye-corner2-down':.2,
+   'eyebrows/eyebrows-trans-down':.35,'mouth/mouth-lowerlip-volume-incr':.35,'neck/neck-scale-horiz-incr':.45,'forehead/forehead-scale-vert-incr':.1}),
+   E_+'mouth-corner-puller':.22,E_+'eye-left-slit':.12,E_+'eye-right-slit':.12}),
+ 'infiesta':dict(skin='young_caucasian_male',eye='green',brow='eyebrow006',mix={**macro(.16,.2,-.12,.35),**both({
+   'nose/nose-scale-vert-incr':.2,'nose/nose-point-width-incr':.35,'nose/nose-width3-incr':.15,'nose/nose-hump-incr':.12,'head/head-rectangular':.5,'head/head-scale-vert-incr':.2,'head/head-fat-decr':.25,
+   'cheek/lr-cheek-bones-incr':.3,'cheek/lr-cheek-inner-decr':.2,'chin/chin-width-incr':.45,'chin/chin-prominent-incr':.15,'chin/chin-height-incr':.15,'chin/chin-cleft-incr':.2,
+   'eyes/lr-eye-height2-decr':.2,'eyes/lr-eye-eyefold-angle-down':.35,'eyes/lr-eye-push1-in':.2,'eyebrows/eyebrows-trans-down':.4,'mouth/mouth-scale-horiz-incr':.1,'mouth/mouth-upperlip-height-decr':.2,
+   'neck/neck-scale-horiz-incr':.3,'neck/neck-scale-vert-incr':.2,'ears/lr-ear-scale-incr':.15}),
+   E_+'mouth-corner-puller':.14,E_+'eye-left-slit':.10,E_+'eye-right-slit':.10}),
+ 'patoso':dict(skin='young_caucasian_male',eye='brown',brow='eyebrow006',mix={**macro(.18,.05,.32,.2),**both({
+   'nose/nose-scale-vert-incr':.1,'nose/nose-point-width-incr':.2,'nose/nose-width2-incr':.1,'head/head-oval':.25,'head/head-square':.25,'head/head-fat-incr':.2,'forehead/forehead-scale-vert-incr':.35,
+   'cheek/lr-cheek-volume-incr':.35,'chin/chin-width-incr':.3,'chin/chin-prominent-incr':.1,'eyes/lr-eye-eyefold-angle-down':.3,'eyebrows/eyebrows-trans-down':.2,
+   'mouth/mouth-scale-horiz-incr':.1,'mouth/mouth-lowerlip-volume-incr':.2,'neck/neck-scale-horiz-incr':.4}),
+   E_+'mouth-corner-puller':.38,E_+'eye-left-slit':.10,E_+'eye-right-slit':.10}),
 }
