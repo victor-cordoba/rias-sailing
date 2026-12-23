@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="191" height="40" viewBox="0 0 191 40" role="img" aria-label="The making of">
+  <rect x="1" y="1" width="189" height="38" rx="19.0" fill="#d74b26"/>
+  <path transform="translate(18 10.0) scale(0.833)" fill="#fff6e8" d="M14.5 4 6.5 12l8 8 2-2-6-6 6-6Z"/>
+  <text x="108" y="25.6" text-anchor="middle" fill="#fff6e8" font-family="-apple-system,'Segoe UI',Verdana,Arial,sans-serif" font-size="16" font-weight="700" textLength="116" lengthAdjust="spacingAndGlyphs">The making of</text>
+</svg>
