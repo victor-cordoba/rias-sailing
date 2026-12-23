@@ -57,7 +57,7 @@ export const district=(d:number)=>d<900?'Mar do Carallo':d<1950?'Rúa do Caldo':
 type Phase='loading'|'select'|'countdown'|'run'|'finish'
 export const race=(jet=false)=>({
   jet,phase:'select' as Phase,time:0,delay:3,distance:0,speed:0,x:0,steer:0,
-  jump:0,landing:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,
+  jump:0,landing:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,wait:0,
   hull:100,raft:-1,kick:0,rattle:0,team:0,shot:0,burst:0,splashX:0,splashD:0,
   launchX:0,launchD:0,aimD:0,aimX:0,hit:false,
   spy:-1,rescue:0,fetch:-1,overboard:0,lostX:0,lostD:0,start:0,patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
