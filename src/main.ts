@@ -34,6 +34,7 @@ import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {weights} from './hiking'
 import {detent,idle,leverWords} from './engine'
+import {breakRudder,canMend,kinds,mend,workHalyard} from './faults'
 import {overboardDrill,overboardStart} from './overboard'
 import {berthStart,docking,fendered,lineOrder} from './berth'
 import {kiteWords} from './kite-trim'
@@ -386,7 +387,7 @@ async function launch(){
     if(quickHarness.value!==s.rig.plan)quickHarness.value=s.rig.plan
     const air=apparent(s,c)
     get('wire-mode').textContent='Velas · '+plans[s.rig.plan].label
-    get('wire-level').textContent=rigWords(s.rig,air.angle,c.wind,s.heel,fleet[s.boat].maxHeel)
+    get('wire-level').textContent=s.fault==='halyard'?'Driza de mayor rota':rigWords(s.rig,air.angle,c.wind,s.heel,fleet[s.boat].maxHeel)
   }
   // Engine: in the docking lesson, and whenever the sails are down or on
   // their way up, since the main needs the bow close to the wind.
@@ -854,6 +855,7 @@ async function launch(){
     settings.open=false
     updateChart.openTravel()
   }
+  let mending=false
   const stepped=()=>['deck','dock','mob'].includes(mission.score.mode)
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta',guided?:Tour){
@@ -895,6 +897,7 @@ async function launch(){
     Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):mode==='dock'?berthStart(+get('wind-from').defaultValue):
       mode==='mob'?overboardStart(+get('wind-from').defaultValue,preferred==='oceanis'?preferred:'j80'):{})
     pier=s.berth&&fendered(s.berth)
+    mending=false
     letGo.port=letGo.starboard=false
     hauling=undefined
     const showGuest=guest&&cruise&&!guided&&site===starts[5]&&fauna.value==='on'
@@ -1010,6 +1013,9 @@ async function launch(){
         get('sheet').value=String(s.boat==='ilca'?33:Math.min(27,c.sheet))
         sync()
       }
+    }else if(recover.dataset.action==='mend'){
+      mending=!mending&&canMend(s)
+      s.mending=0
     }else if(recover.dataset.action==='trim'){
       get('sheet').value=String(coach(s,c).sheet)
       sync()
@@ -1321,6 +1327,10 @@ async function launch(){
       const inWater=!!s.capsize
       deckWork(1/60)
       step(s,c,1/60,tide.level)
+      if(cruise&&!guide&&!race){
+        workHalyard(s,apparent(s,c).speed,1/60)
+        if(mending)mending=mend(s,1/60)
+      }
       if(inWater!==!!s.capsize){
         if(s.capsize){
           takeOver()
@@ -1350,6 +1360,7 @@ async function launch(){
       const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):pier?objects.concat(pier):objects,impacts,tide.level)
       if(hit){
         if(hit.loss||!lastStrike)lastUi=-500
+        if(cruise&&!guide&&!race&&breakRudder(s,hit))audio.knock(true,3)
         if(hit.loss&&'knock' in mission)mission.knock()
         if(hit.loss&&output.running)
           audio.knock(hit.reason==='Encallado',hit.closing)
@@ -1511,6 +1522,16 @@ async function launch(){
           }
         }
       }
+      if(cruise&&!guide&&!race&&!arrived&&(!alert||action==='back')&&(s.fault||s.damage&&canMend(s))){
+        const share=s.fault?Math.round(s.mending*100)+' %':s.damage+' % por reparar'
+        alert=mending?'Reparando · '+share:s.fault?kinds[s.fault].title:'Casco dañado'
+        hint=mending?'Sigue parado':s.fault?kinds[s.fault].tip:'Parado, la tripulación puede repararlo'
+        action=canMend(s)?'mend':''
+        label=mending?'Dejar de reparar':s.fault?'Reparar':'Reparar el casco'
+      }else if(cruise&&!guide&&!alert&&s.strain>.35){
+        alert='La driza de mayor sufre'
+        hint='Demasiado viento para todo el trapo. Toma un rizo'
+      }
       if(visit&&!alert&&s.time-visit.start<4.8){
         alert=visit.kind==='gaspar'?'¡Ha aparecido el delfín Gaspar!':'¡Arroaces a proa!'
         hint=visit.play?'Atento a la proa':visit.kind==='gaspar'?'Viene a jugar':'Nadan a ambas bandas'
@@ -1526,7 +1547,7 @@ async function launch(){
       hullReadout(s.damage)
       const quiet=!!(cruise&&!guide&&!alert&&!arrived&&!practising)
       get('lesson').hidden=quiet&&!s.damage
-      get('lesson').classList.toggle('coached',!cruise&&stepped())
+      get('lesson').classList.toggle('coached',!cruise&&stepped()||cruise&&(!!s.fault||s.strain>.35))
       get('lesson').classList.toggle('condition-only',quiet&&!!s.damage)
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')

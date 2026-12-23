@@ -91,6 +91,10 @@ El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Pued
 
 En el menú del logo, **Persona al agua** empieza de través con el J/80, o con el Oceanis si es tu barco elegido. A los cinco segundos alguien cae y la tripulación le lanza un aro y una percha con bandera. Arriba verás siempre a cuántos metros está y hacia qué banda. Aléjate de través para tener sitio, vira, pasa por sotavento, pon la proa hacia él y amolla la mayor del todo. Si te quedas casi parado a su lado, lo suben. Al terminar ves el tiempo y si fue a la primera. Es un ejercicio de juego, no formación de rescate.
 
+### Averías y reparaciones
+
+En navegación libre, un golpe fuerte en la popa o una varada dura pueden averiar el timón: el barco gobierna mucho peor. Si navegas varios minutos con todo el trapo y más de 27 nudos de viento aparente, el juego avisa de que la driza de mayor sufre; si no tomas un rizo, se rompe y la mayor cae. Para arreglarlo, para el barco (por ejemplo, con **Velas abajo**) y pulsa **Reparar**. Primero se arregla la avería y después, poco a poco, el casco. Las averías se guardan con la travesía. En los paseos, la regata y las prácticas no aparecen.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.

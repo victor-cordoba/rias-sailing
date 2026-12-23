@@ -20,9 +20,11 @@ const towards=(a:number,b:number,step:number)=>a+Math.max(-step,Math.min(step,b-
 
 /** The slides jam with the wind in the main: it only goes up near the wind. */
 export const canHoist=(apparentAngle:number,wind:number)=>Math.abs(apparentAngle)<62||wind<4
-export function workRig(r:Rig,apparentAngle:number,wind:number,dt:number){
+export function workRig(r:Rig,apparentAngle:number,wind:number,dt:number,parted=false){
   const goal=plans[r.plan]
-  if(goal.main<r.main||canHoist(apparentAngle,wind))r.main=towards(r.main,goal.main,dt/9)
+  // With its halyard gone the main comes down at once and stays there.
+  if(parted)r.main=towards(r.main,0,dt/1.6)
+  else if(goal.main<r.main||canHoist(apparentAngle,wind))r.main=towards(r.main,goal.main,dt/9)
   r.jib=towards(r.jib,goal.jib,dt/6)
 }
 /** Share of the full sail area. Both sails are triangles, reduced in both directions. */
