@@ -87,7 +87,7 @@ export function greeting(id:Role,b:Build,t:number,clock:number):Pose{
   if(id==='nemo'){
     // A crisp naval salute: heels together, chest out, a nod at the end.
     const up=hold(t,.15,.55,2.05,2.5),nod=hold(t,2.2,2.45,2.6,3)
-    const brim:Hand={at:[.135+r.hip[0],eyes+.005,-.17],pole:[1.15,-1,-.35],shaft:unit([.25,-.3,1])}
+    const brim:Hand={at:[.135+r.hip[0],eyes+.005,-.17],pole:[.75,-1,-.45],shaft:unit([.25,-.3,1])}
     const stiff:Hand={at:[-side-.05,top-b.arm*.985,.0],pole:[-.4,0,1],shaft:unit([.1,0,-1])}
     return figure(b,{...r,roll:r.roll*(1-up),yaw:r.yaw*(1-up),lean:r.lean-.05*up,look:[r.look[0]*(1-up),.02-.05*up+.26*nod,0],
       hands:[still(stiff,up),lift(star,brim,up,.9)],open:up,
@@ -96,7 +96,7 @@ export function greeting(id:Role,b:Build,t:number,clock:number):Pose{
   if(id==='capitan'){
     // An old hand: two fingers to the peak, a nod, and a small flick away.
     const up=hold(t,.15,.65,2.5,3.2),flick=hold(t,1.35,1.6,1.95,2.6),nod=hold(t,.75,1,1.05,1.4)
-    const peak:Hand={at:[.14+r.hip[0],eyes+.005,-.20],pole:[1.15,-1,-.35],shaft:unit([.3,-.35,1])}
+    const peak:Hand={at:[.14+r.hip[0],eyes+.005,-.20],pole:[.75,-1,-.45],shaft:unit([.3,-.35,1])}
     const away:Hand={at:[side+.05,eyes-.07,-.36],pole:[.8,-1,-.1],shaft:unit([-.1,-.5,1])}
     return figure(b,{...r,yaw:r.yaw+.10*up,lean:r.lean-.05*up,look:[-.08*up,.10*nod-.07*flick,.07*up],
       hands:[port,lift(star,lift(peak,away,flick),up,.9)],open:up})
