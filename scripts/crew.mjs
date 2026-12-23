@@ -1,18 +1,20 @@
 // Selector de tripulantes sobre dist: abrir, saludar, elegir y volver al barco.
 // Uso, con `npm run preview` en marcha: node scripts/crew.mjs [ancho alto]
+// WEBGPU=1 lo repite con WebGPU por software, lo más parecido a Safari que hay aquí.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 
 const [width=1194,height=834]=process.argv.slice(2).map(Number)
 const browser=await chromium.launch({
   executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',
-  args:['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']
+  args:process.env.WEBGPU?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--ignore-gpu-blocklist']:
+    ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']
 })
 const page=await browser.newPage({viewport:{width,height},hasTouch:true})
 page.setDefaultTimeout(90000)
 const errors=[],ui=id=>page.locator('#'+id)
 page.on('pageerror',e=>errors.push(e.message))
-page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|destroyed/.test(m.text()))errors.push(m.text())})
+page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|destroyed|Invalid|validation/i.test(m.text()))errors.push(m.text())})
 const snap=key=>page.screenshot({path:`mar-tripulacion-${width}-${key}.jpg`,type:'jpeg',quality:86,timeout:90000})
 const ready=()=>page.waitForFunction(()=>document.querySelector('#crew-wait').hidden)
 await page.goto('http://127.0.0.1:4173/?tripulante=nemo')
@@ -36,6 +38,7 @@ for(const a of boxes){
 }
 await ui('crew-prev').tap()
 assert.equal(await page.locator('#crew-title b').textContent(),'Gaspar')
+await page.waitForTimeout(2600);await snap('gaspar')
 for(const name of ['Capitán Nemo','Gabi','Infiesta'])await (async()=>{
   await ui('crew-next').tap()
   assert.equal(await page.locator('#crew-title b').textContent(),name)
