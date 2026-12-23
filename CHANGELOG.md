@@ -6,6 +6,14 @@
 - **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
 - **Cabezas y cuerpos más reales**. Infiesta, Gabi y Grumete Patoso estrenan cabeza modelada en 3D, con piel, pelo y barba detallados. Brazos y piernas tienen musculatura. Al timón del Oceanis van de pie con la ropa colgando, y en el catamarán gatean con los brazos por delante al virar.
 
+## 0.16.1 · Arreglos para el móvil
+
+- **La imagen ya no se congela en el móvil**. Cuando aparecía Gaspar, el motor gráfico WebGPU rechazaba uno de sus datos y descartaba el fotograma entero en las vistas exteriores. En Fariña Express pasaba lo mismo, y además se dibujaba con materiales a medio preparar.
+- Un objeto que falle al dibujarse se queda sin pintar y el resto de la imagen sigue. Si la tarjeta gráfica deja de responder, el juego se vuelve a abrir solo con WebGL.
+- **Mayor en Auto**. El botón es más grande, muestra con una luz si está activado y responde aunque haya otro dedo en la caña.
+- Cada modelo, textura e icono viaja con la huella de su contenido. El navegador ya no mezcla archivos guardados de una versión con el código de otra.
+- El logo de las Cíes estrena nombre de archivo para que ningún móvil siga mostrando el del capitán que tenía guardado.
+
 ## 0.16.0 · Percebe Salvaje, Fariña y El Kraken
 
 - Las [siete velas de la flota](docs/pruebas/flota-velas/) toman forma con el viento aparente y la tensión de la escota. Las cintas de babor y estribor ayudan a leer el trimado. Se distinguen las capas de tela a contraluz y el reflejo de cada casco sigue la escora en calidad equilibrada.

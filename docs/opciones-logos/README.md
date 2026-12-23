@@ -8,7 +8,7 @@ Los números corresponden a las dos láminas. El propietario eligió la **02 · 
 
 ## El horizonte de Samil
 
-El perfil de la [insignia](../../public/capitan.svg), el [icono cuadrado](02-icono-cuadrado.svg) y los [foques](../revisiones/j80-blender/foque.jpg) procede de una misma proyección desde la playa. La [comparación](../revisiones/j80-blender/insignia.png) muestra la propuesta anterior desde el Náutico, la nueva y el icono de inicio.
+El perfil de la [insignia](../../public/insignia-cies.svg), el [icono cuadrado](02-icono-cuadrado.svg) y los [foques](../revisiones/j80-blender/foque.jpg) procede de una misma proyección desde la playa. La [comparación](../revisiones/j80-blender/insignia.png) muestra la propuesta anterior desde el Náutico, la nueva y el icono de inicio.
 
 El observador está doce metros playa adentro, en las coordenadas locales X −3955,48 y Z 3670. El arco abarca de 256,61° a 291,57°. El [generador](../../scripts/geo/samil-horizon.mjs) proyecta la malla de 8 m en un plano vertical. Muestrea la altura aparente máxima en 321 columnas, suaviza por separado cada margen del Freu da Porta y eleva el dibujo 1,8 veces para el botón de 44 px. El punto más alto queda por debajo del 5 % del ancho. La depresión de Rodas separa las lomas de O Faro y Monteagudo. Se conserva el relieve original del simulador.
 

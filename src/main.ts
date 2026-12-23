@@ -59,6 +59,7 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
   window.addEventListener('blur',release)
   return release
 }
+import {press} from './press'
 import {makeScene} from './scene'
 import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
@@ -358,11 +359,11 @@ async function launch(){
     lastUi=-500
   }
   get('assist').onchange=changeAssist
-  trimButton.onclick=()=>{
+  press(trimButton,()=>{
     if(guide||!cruise&&!race)return
     get('assist').value=auto()?'manual':'auto'
     changeAssist()
-  }
+  })
   function sync(){
     const control=+get('tiller').value/100
     c.tiller=control*steeringSign(s.boat)
@@ -911,20 +912,27 @@ async function launch(){
   window.addEventListener('pageshow',invalidate)
   document.addEventListener('visibilitychange',invalidate)
   canvas.addEventListener('webglcontextrestored',invalidate)
+  // Un fallo en un fotograma no puede impedir que llegue el siguiente.
+  let stumble=''
   function frame(now:number){
+    requestAnimationFrame(frame)
+    try{advance(now)}catch(e){
+      if(stumble!==(stumble=String(e)))console.error(e)
+    }
+  }
+  function advance(now:number){
     if(now-sampleStart>=1000){
       // Advertise only maps applied by the loader, never a pending request.
-      get('perf').dataset.maps=photos.map(p=>p.image.dataset.tile??p.image.src.split('/').pop()).join(' ')
+      get('perf').dataset.maps=photos.map(p=>p.image.dataset.tile??p.image.src.split('/').pop()?.split('?')[0]).join(' ')
       get('perf').textContent=(paused?'En pausa':Math.round(frames*1000/(now-sampleStart))+' FPS')+' · '+loaded()+' teselas de detalle · '+stats()
       sampleStart=now;frames=0
     }
     const dt=Math.max(0,Math.min((now-previous)/1000,.15));previous=now
-    if(document.hidden){requestAnimationFrame(frame);return}
+    if(document.hidden)return
     if(arcade){
       invalidate()
       audio.update(true,0,0,0)
       arcade(dt)
-      requestAnimationFrame(frame)
       return
     }
     if(!paused)elapsed+=dt*rate
@@ -1156,7 +1164,6 @@ async function launch(){
       get('load').textContent='Tensión '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now
     }
-    requestAnimationFrame(frame)
   }
   if(search.get('modo')==='farina')void openExpress()
   frame(previous)

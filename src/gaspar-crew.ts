@@ -16,7 +16,7 @@ const root=new T.Vector3(.2,-.14,-.52),tip=new T.Vector3(.47,-.3,-.3),sit=.36
 const ramp=T.MathUtils.smoothstep,clamp=T.MathUtils.clamp
 
 export function gasparSkin({header,geo}:GasparModel){
-  const p=geo.getAttribute('position').array,trait=geo.getAttribute('trait').array as Uint8Array
+  const p=geo.getAttribute('position').array,trait=geo.getAttribute('feature').array as Uint8Array
   const index=new Uint8Array(4*header.vertices),weight=new Float32Array(4*header.vertices)
   for(let i=0;i<header.vertices;i++){
     const x=Math.abs(p[3*i]),y=p[3*i+1],z=p[3*i+2],own:[number,number][]=[]
@@ -43,7 +43,7 @@ export function gasparSkin({header,geo}:GasparModel){
   }
   const skin=new T.BufferGeometry(),speaker=new T.BufferGeometry()
   for(const g of [skin,speaker]){
-    for(const name of ['position','normal','uv','trait'])g.setAttribute(name,geo.getAttribute(name))
+    for(const name of ['position','normal','uv','feature'])g.setAttribute(name,geo.getAttribute(name))
     g.setIndex(geo.getIndex())
     g.boundingSphere=new T.Sphere(new T.Vector3(),1.75)
   }

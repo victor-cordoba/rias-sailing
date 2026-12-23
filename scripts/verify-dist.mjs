@@ -11,7 +11,19 @@ const { version } = JSON.parse(await readFile('package.json', 'utf8'))
 // while the page is still running. Include the label in the release hash.
 const edition = '<small id="edition">Local</small>'
 assert(/^\d+\.\d+\.\d+$/.test(version) && html.includes(edition), 'Falta el identificador de versión')
-await writeFile(resolve(out, 'index.html'), html.replace(edition, '<small id="edition">v' + version + '</small>'))
+// Los archivos de public/ conservan su nombre y el navegador los guarda una semana.
+// La página lleva la huella de cada uno para pedir siempre el de su versión.
+const marks = {}
+for (const path of (await readdir(out, { recursive: true })).sort()) {
+  const name = path.replaceAll('\\', '/')
+  if (/^(?:assets|fonts)\/|\.(html|json|txt)$/.test(name) || !(await stat(resolve(out, path))).isFile()) continue
+  marks[name] = createHash('sha256').update(await readFile(resolve(out, path))).digest('hex').slice(0, 8)
+}
+const page = html.replace(edition, '<small id="edition">v' + version + '</small>')
+  .replace(/(\s(?:src|href)=")\.\/([^"?#]+)"/g, (all, start, name) => marks[name] ? start + './' + name + '?v=' + marks[name] + '"' : all)
+  .replace('</head>', () => '<script type="application/json" id="huellas">' + JSON.stringify(marks) + '</script></head>')
+assert(page.includes('id="huellas"'), 'Faltan las huellas de los archivos')
+await writeFile(resolve(out, 'index.html'), page)
 const refs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi)]
   .map(([, ref]) => ref).filter(ref => !/^(?:data:|https?:|\/\/|#)/.test(ref))
 assert(refs.some(ref => /\.m?js(?:[?#]|$)/.test(ref)), 'Falta el módulo JavaScript de producción')
