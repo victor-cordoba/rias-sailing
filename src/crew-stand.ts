@@ -27,13 +27,30 @@ export function parseHands(data:ArrayBuffer):Hands{
 }
 
 // The hem of a jacket or a shirt that hangs instead of folding on a lap.
-type Hem={colour:number,rough:number,top:number,bottom:number,edge?:number}
+type Hem={colour:number,rough:number,top:number,bottom:number,edge?:number,print?:boolean}
 const hems:Partial<Record<Role,Hem>>={
   nemo:{colour:0xd59a2c,rough:.55,top:.10,bottom:-.105,edge:0x1d2f45},
-  gabi:{colour:0x182750,rough:.9,top:.11,bottom:-.085},
-  infiesta:{colour:0x4b4744,rough:.97,top:.10,bottom:-.07,edge:0x2b2a2a},
+  gabi:{colour:0xd3d5d6,rough:.75,top:.11,bottom:-.085},
+  infiesta:{colour:0xb09a78,rough:.92,top:.10,bottom:-.085,print:true},
   patoso:{colour:0xd9d9d4,rough:.9,top:.11,bottom:-.095},
   capitan:{colour:0x1b2740,rough:.92,top:.11,bottom:-.12}
+}
+
+// Reads the colour map of a model, to carry the print of a shirt further down.
+function palette(body:Body){
+  const map=(body.material() as T.MeshStandardMaterial).map,image=map?.image as ImageBitmap|undefined
+  if(!map||!image)return
+  const canvas=document.createElement('canvas')
+  canvas.width=image.width
+  canvas.height=image.height
+  const pen=canvas.getContext('2d',{willReadFrequently:true})
+  if(!pen)return
+  pen.drawImage(image,0,0)
+  const {data,width,height}=pen.getImageData(0,0,image.width,image.height)
+  return (u:number,v:number,out:Uint8Array,at:number)=>{
+    const x=Math.min(width-1,Math.floor(u*width)),y=Math.min(height-1,Math.floor((map.flipY?1-v:v)*height)),k=4*(y*width+x)
+    out.set([data[k],data[k+1],data[k+2],255],at)
+  }
 }
 
 function weave(){
@@ -106,8 +123,8 @@ export function onFeet(id:Role,body:Body,given:Hands){
   pose(-1,0)
   const cut=hems[id]
   if(cut){
-    const cloth=hem(cut),map=weave()
-    const material=new T.MeshStandardNodeMaterial({vertexColors:true,roughness:cut.rough,bumpMap:map,bumpScale:.25,side:T.DoubleSide})
+    const {cloth,pattern}=hem(cut),map=weave()
+    const material=new T.MeshStandardNodeMaterial({vertexColors:true,roughness:cut.rough,bumpMap:map,bumpScale:.25,side:T.DoubleSide,map:pattern??null})
     const skirt=new T.SkinnedMesh(cloth,material)
     skirt.name='Bajo · '+id
     skirt.bindMode=T.DetachedBindMode
@@ -116,11 +133,12 @@ export function onFeet(id:Role,body:Body,given:Hands){
     skirt.castShadow=skirt.receiveShadow=true
     group.add(skirt)
     parts.push(cloth,material,map)
+    if(pattern)parts.push(pattern)
   }
 
   // Fit a ring of cloth around the hips as they stand, then carry it back
   // to the seated file so the same bones move both.
-  function hem({colour,top,bottom,edge}:Hem){
+  function hem({colour,top,bottom,edge,print}:Hem){
     const around=144,rows=15,{bones}=header,m=mesh.skeleton.boneMatrices!
     const skin=geo.getAttribute('skinIndex').array,weight=geo.getAttribute('skinWeight').array
     const limb=bones.map(b=>/^(ua|fa|hand|clav)/.test(b)),spot=new T.Vector3(),sum=new T.Matrix4()
@@ -129,6 +147,8 @@ export function onFeet(id:Role,body:Body,given:Hands){
       bone.forEach((b,i)=>{for(let k=0;k<16;k++)sum.elements[k]+=m[16*b+k]*share[i]})
       return sum
     }
+    // Angle, mirrored height and radius of the cloth that the print comes from.
+    const read=print?palette(body):undefined,spots=read?new Float32Array(3*p.count).fill(NaN):undefined
     const reach=Array.from({length:rows},()=>new Float32Array(around)),hip=frame.hip,deep=.012
     for(let i=0;i<p.count;i++){
       if(lap.has(i))continue
@@ -136,8 +156,9 @@ export function onFeet(id:Role,body:Body,given:Hands){
       if(b.reduce((t,j,k)=>t+(limb[j]?s[k]:0),0)>.15)continue
       spot.fromBufferAttribute(p,i).applyMatrix4(mixed(b,s))
       const h=(spot.y-hip-bottom)/(top-bottom)*(rows-1)
-      if(h<-1||h>rows)continue
       const a=(Math.atan2(spot.x,-(spot.z-deep))/(2*Math.PI)+1)%1*around,r=Math.hypot(spot.x,spot.z-deep)
+      spots?.set([a/around,2-h/(rows-1),r],3*i)
+      if(h<-1||h>rows)continue
       for(const row of [Math.floor(h),Math.ceil(h)])for(const c of [Math.floor(a),Math.ceil(a)]){
         if(row>=0&&row<rows)reach[row][c%around]=Math.max(reach[row][c%around],r)
       }
@@ -185,7 +206,9 @@ export function onFeet(id:Role,body:Body,given:Hands){
       xyz.push(...spot.toArray() as V)
       uv.push(i/around*16,v*4)
       const dark=(.80+.2*Math.min(1,Math.max(0,fold*70+.65)))*(row<0?.5:1)*(row===rows-1?.45:row===rows-2?.8:1)
-      tone.copy(edge!==undefined&&row<2?new T.Color(edge):plain).multiplyScalar(dark)
+      tone.copy(edge!==undefined&&row<2?new T.Color(edge):plain)
+      if(read)tone.set(0xffffff)
+      tone.multiplyScalar(dark)
       rgb.push(tone.r,tone.g,tone.b)
       si.push(...bone);sw.push(...share)
       if(row<0)continue
@@ -200,7 +223,39 @@ export function onFeet(id:Role,body:Body,given:Hands){
     g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4))
     g.setIndex(index)
     g.computeVertexNormals()
-    return g
+    return {cloth:g,pattern:read&&spots?unroll(read,spots):undefined}
+  }
+  // Draws the band above the hem upside down on a strip around the hips.
+  function unroll(read:NonNullable<ReturnType<typeof palette>>,spots:Float32Array){
+    const w=1024,h=160,data=new Uint8Array(4*w*h),front=new Float32Array(w*h),uvs=geo.getAttribute('uv')
+    for(let f=0;f<faces.length;f+=3){
+      const c=[faces[f],faces[f+1],faces[f+2]],x=c.map(i=>spots[3*i]*w),y=c.map(i=>spots[3*i+1]*h),r=c.map(i=>spots[3*i+2])
+      if([...x,...y].some(Number.isNaN)||Math.max(...y)<0||Math.min(...y)>h)continue
+      if(Math.max(...x)-Math.min(...x)>w/2)x.forEach((v,k)=>{if(v<w/2)x[k]+=w})
+      const area=(x[1]-x[0])*(y[2]-y[0])-(x[2]-x[0])*(y[1]-y[0])
+      if(Math.abs(area)<1e-6)continue
+      for(let py=Math.max(0,Math.floor(Math.min(...y)));py<Math.min(h,Math.max(...y));py++)
+        for(let px=Math.floor(Math.min(...x));px<Math.max(...x);px++){
+          const b=((px+.5-x[0])*(y[2]-y[0])-(x[2]-x[0])*(py+.5-y[0]))/area
+          const e=((x[1]-x[0])*(py+.5-y[0])-(px+.5-x[0])*(y[1]-y[0]))/area,a=1-b-e
+          if(a<-.02||b<-.02||e<-.02)continue
+          const q=py*w+px%w,near=a*r[0]+b*r[1]+e*r[2]
+          if(near<=front[q])continue
+          front[q]=near
+          const mix=(get:(i:number)=>number)=>a*get(c[0])+b*get(c[1])+e*get(c[2])
+          read(mix(i=>uvs.getX(i)),mix(i=>uvs.getY(i)),data,4*q)
+        }
+    }
+    // Gaps between panels take the colour beside them.
+    for(let pass=0;pass<2;pass++)for(let q=1;q<w*h;q++)if(!data[4*q+3])data.copyWithin(4*q,4*q-4,4*q)
+    const map=new T.DataTexture(data,w,h)
+    map.colorSpace=T.SRGBColorSpace
+    map.wrapS=T.RepeatWrapping
+    map.repeat.set(1/16,1/4)
+    map.magFilter=T.LinearFilter
+    map.minFilter=T.LinearMipmapLinearFilter
+    map.generateMipmaps=map.needsUpdate=true
+    return map
   }
   return {group,pose,height:frame.hip+frame.head+.24,dispose(){
     group.removeFromParent()
