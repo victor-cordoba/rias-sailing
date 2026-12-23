@@ -334,3 +334,5 @@ En la 0.13.0 ningún barco completaba la virada desde 45° con 12 nudos. La fuer
 La boya A de la regata pasa a barlovento de la línea, con dos largos abiertos después. Con trimado correcto el piloto de prueba gana en 6:08. Con la mayor nueve grados pasada de cazada acaba cuarto. El piloto de los paseos evita al ferri, porque al cambiar la velocidad del barco coincidían frente al Náutico.
 
 Pasaron 403 pruebas, TypeScript, la compilación y el ensayo de las ocho travesías con los cuatro barcos. Sin gasto de Actions. No se ha probado en Safari físico ni en WebGPU.
+
+La 0.14.0 se integró en la [PR #27](https://github.com/victor-cordoba/rias-sailing/pull/27), `51b3988`, junto con el logo y la paleta 02. Hostinger la compiló y publicó el 23 de diciembre a las 00:16 UTC con la huella `0135d2489e94`, la misma que en local. Cero ejecuciones de Actions. Versión anterior recuperable: `0a5a9a6`.
