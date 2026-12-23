@@ -62,8 +62,11 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
   water.frustumCulled=false
   group.add(water)
   const pose=new T.Object3D(),p=new T.Vector3(),v=new T.Vector3(),eye=new T.Vector3()
-  const right=new T.Vector3(),up=new T.Vector3()
+  const lens=new T.Vector3(),sight=new T.Vector3(0,0,-1),v2=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3()
   function puff(w:number,h:number,a:number,roll:number,flat=false){
+    // A veil against the lens is a whole screen of blending on a phone, and
+    // nothing to look at. Fade it out before it gets there.
+    a*=ease(v2.copy(p).sub(lens).dot(sight),.55+.5*Math.max(w,h),1.6+Math.max(w,h))
     if(a<=.004||water.count>=drops)return
     pose.position.copy(p)
     pose.quaternion.copy(flat?afloat:eyeTurn).multiply(spin.setFromAxisAngle(front,roll))
@@ -144,6 +147,8 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld()
     eyeTurn.copy(cam.quaternion)
+    lens.copy(cam.position)
+    sight.set(0,0,-1).applyQuaternion(eyeTurn)
     right.set(1,0,0).applyQuaternion(eyeTurn)
     up.set(0,1,0).applyQuaternion(eyeTurn)
   }

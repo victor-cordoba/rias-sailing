@@ -125,6 +125,7 @@ function shipyard(){
   const glyphs:Record<string,number[]>={
     A:[14,17,17,31,17,17,17],U:[17,17,17,17,17,17,14],G:[14,17,16,23,17,17,14],
     C:[14,17,16,16,16,17,14],E:[31,16,16,30,16,16,31],R:[30,17,17,30,20,18,17],
+    L:[16,16,16,16,16,16,31],I:[14,4,4,4,4,4,14],' ':[0,0,0,0,0,0,0],
     O:[14,17,17,17,17,17,14],2:[14,17,1,2,4,8,31],4:[2,6,10,18,31,2,2],
     6:[14,16,16,30,17,17,14],8:[14,17,17,14,17,17,14]
   }
@@ -138,7 +139,7 @@ function shipyard(){
       x+=6*size
     }
   }
-  sign('AUGACERO',519,54,2)
+  sign('CARALLO II',507,54,2)
   for(let j=0;j<4;j++)sign('2468'[j],876,289+52*j,6)
   function texture(data:typeof paint,size:number,srgb=false){
     const map=new T.DataTexture(new Uint8Array(data.buffer),width/size,height/size)

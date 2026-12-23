@@ -1,4 +1,4 @@
-import {pilotPose,pilotScale,stand,standPose} from './express-crew.ts'
+import {helm,stand,standPose,type PilotId} from './express-crew.ts'
 import {deckhand,parcel} from './express-watch.ts'
 import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
 import {aside,rescueSequence} from './express-rescue.ts'
@@ -11,9 +11,15 @@ import {expressCraft,landingParty,deckCrane,patrolCraft} from './express-craft.t
 import {landingBeach} from './express-beach.ts'
 import {courseMarks} from './express-marks.ts'
 import {expressRia} from './express-ria.ts'
-import {followX,staged,cargoLamps,freighterHull,goal,fetchLand,pierX,visibleCutter,cutter,flight,type Run} from './express.ts'
+import {followX,freeSide,staged,cargoLamps,freighterHull,goal,fetchLand,pierX,visibleCutter,cutter,flight,type Run} from './express.ts'
 
 // Completely separate scene and camera. Reuse the existing WebGPU/WebGL2 device.
+// Screens taller than wide step back to fit the boat.
+const tallness=(aspect:number)=>Math.max(0,1/aspect-1)
+// The selector turns all the way round the boat, so it waits in open
+// water with the freighter behind it, a full orbit clear of her side.
+export const orbit=(jet:boolean,aspect:number)=>(jet?.52:1)*(11.74+tallness(aspect)*9)
+export const berth=(jet:boolean,aspect:number)=>freeSide+orbit(jet,aspect)+3
 export function expressView(renderer:T.WebGPURenderer){
   const sea=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.12,3200)
   const channel=expressRia(sea)
@@ -128,7 +134,7 @@ export function expressView(renderer:T.WebGPURenderer){
   const mates=[deckhand(freighter,11,4.78,4,gold,true),deckhand(freighter,11,4.78,6,red,true)]
   const reception=[deckhand(cars,-2,.05,2,blue,false),deckhand(cars,2,.05,2,gold,false)]
   // Modelled people. The skipper rides in metres on the unscaled hull.
-  const pilots=drawn.map(old=>stand(ship,'nemo',old))
+  const skipper=helm(ship,drawn)
   const hands=[...mates,...reception].map((g,i)=>
     stand(g,i%2?'gabi-equipo':'nemo-equipo',[...g.children],[0xe0b23a,0xd9502e,0x3f6f9c,0xd98a2b][i]))
   const boats=[0,1].map(i=>{
@@ -161,9 +167,10 @@ export function expressView(renderer:T.WebGPURenderer){
   const gun=new T.PointLight(0xff7c32,0,24)
   const fill=new T.PointLight(0xffc184,44,24)
   sea.add(gun,fill)
-  const tallness=(aspect:number)=>Math.max(0,1/aspect-1)
-  function draw(state:Run,garage={angle:.76,swap:1}){
-    const s=aside(state)
+  const aim=new T.Vector3()
+  let primed=false
+  function draw(state:Run,garage={angle:.76,swap:1,near:0},pilot:PilotId='sito'){
+    const s=aside(state.phase==='select'?{...state,x:berth(state.jet,innerWidth/innerHeight)}:state)
     const {x,time:t,jet,finish:f,steer}=s,z=-s.distance,v=Math.min(1,s.speed/100)
     const a=innerWidth/innerHeight,b=jet?.52:1
     const preview=s.phase==='select',loading=s.phase==='loading',u=s.loadTime
@@ -235,11 +242,7 @@ export function expressView(renderer:T.WebGPURenderer){
     key.position.copy(key.target.position).addScaledVector(overhead,20)
     hulls[0].visible=!jet
     hulls[1].visible=jet
-    pilots.forEach((p,i)=>{
-      const mine=!!i===jet
-      if(mine)p.pose(()=>pilotPose(s,clock),pilotScale(jet))
-      if(p.mesh)p.mesh.visible=mine
-    })
+    skipper.draw(pilot,s,clock)
     hands.forEach((h,i)=>{
       const deck=i<2
       if(deck?freighter.visible:s.distance>goal-420)
@@ -267,6 +270,15 @@ export function expressView(renderer:T.WebGPURenderer){
     const turn=preview?garage.angle:0,d=b*((preview?11.74-3*Math.sin(Math.PI*garage.swap):14)+Math.max(0,1/a-1)*(preview?9:4))
     cam.position.set(x+d*Math.sin(turn),d*(preview?.27:.4)+s.jump*.85,z+d*Math.cos(turn))
     cam.lookAt(x,ship.position.y+(preview?(a<.8?-.5:.1)*b:1),z-(f?8:preview?0:4*b))
+    if(preview&&garage.near>0){
+      // Step up to whoever has just been given the wheel.
+      const q=T.MathUtils.smoothstep(garage.near,0,1),mix=T.MathUtils.lerp,arm=(jet?2.35:2.55)+tallness(a)*.6
+      const face=ship.position.y+(jet?1.72:2.86)
+      cam.position.lerp(aim.set(x+arm*Math.sin(turn),face+(jet?.35:.5),z+arm*Math.cos(turn)),q)
+      cam.lookAt(x,mix(ship.position.y+(a<.8?-.5:.1)*b,face-(a<.8?.62:.38),q),z+(jet?.2:.05)*q)
+      cam.fov=mix(53,42,q)
+      cam.updateProjectionMatrix()
+    }
     if(loading){
       if(u<1.5){
         cam.fov=a<.8?49:44
@@ -301,31 +313,40 @@ export function expressView(renderer:T.WebGPURenderer){
     channel.draw(s.distance,cam)
     marks.draw(s,clock,-cam.position.z)
     water.draw(s,clock,staged(s)?cam.position:undefined)
-    if(cold)build()
+    if(primed&&(preview||loading)){
+      // One frame with everything in it, painted over at once by the real
+      // one: textures, buffers and shadow pipelines reach the card here and
+      // not when Gaspar jumps.
+      primed=false
+      const restore=reveal()
+      renderer.render(sea,cam)
+      restore()
+    }
     renderer.render(sea,cam)
   }
   // Build every pipeline before the start, including those of the scenes
   // that only appear later. A phone would otherwise stall in mid-race.
   // WebGPU throws if a frame uses a pipeline that compileAsync has not finished,
-  // so there one complete frame is drawn just before the visible one.
+  // so there the complete frame builds everything by itself.
   const gpu='isWebGPUBackend' in renderer.backend
-  let closed=false,cold=false
+  let closed=false
   void rescue.ready.then(()=>{if(!closed)warm()})
   function warm(){
-    if(gpu)cold=true
-    else build()
+    if(gpu){primed=true;return}
+    const restore=reveal()
+    void renderer.compileAsync(sea,cam).then(()=>{primed=!closed}).catch(()=>{})
+    restore()
   }
-  function build(){
-    cold=false
+  function reveal(){
     const hidden:T.Object3D[]=[],culled:T.Object3D[]=[]
     sea.traverse(o=>{
       if(!o.visible){o.visible=true;hidden.push(o)}
       if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}
     })
-    if(gpu)renderer.render(sea,cam)
-    else void renderer.compileAsync(sea,cam).catch(()=>{})
-    for(const o of hidden)o.visible=false
-    for(const o of culled)o.frustumCulled=true
+    return ()=>{
+      for(const o of hidden)o.visible=false
+      for(const o of culled)o.frustumCulled=true
+    }
   }
   function dispose(){
     closed=true
@@ -333,7 +354,8 @@ export function expressView(renderer:T.WebGPURenderer){
     renderer.toneMappingExposure=toneMappingExposure
     renderer.shadowMap.enabled=shadows
     renderer.shadowMap.type=shadowType
-    for(const p of [...pilots,...hands])p.dispose()
+    skipper.dispose()
+    for(const p of hands)p.dispose()
     studio.dispose();key.dispose();beaconMist.dispose()
     for(const geo of [ball,box,shock.geometry])geo.dispose()
     for(const mat of [...paint.values(),vapour])mat.dispose()

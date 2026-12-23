@@ -51,7 +51,7 @@ export function cutter(index:number,d:number){
   return {distance,x,yaw:Math.PI+Math.atan2(patrolX(index,distance-2)-x,2)}
 }
 export const unit=(i:number)=>i%2?'Guardia Civil':'Aduanas'
-export const district=(d:number)=>d<900?'Mar de Augacero':d<1950?'Rúa do Caldo':
+export const district=(d:number)=>d<900?'Mar do Carallo':d<1950?'Rúa do Caldo':
   d<2900?'Canle da Sardiña':d<3750?'Peirao do Polbo':'Forno do Rechupe'
 
 type Phase='loading'|'select'|'countdown'|'run'|'finish'
