@@ -28,7 +28,7 @@ En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso
 
 ### ¿Quién lleva el barco?
 
-En **Ajustes → Salida → Tripulante** puedes embarcar a **Capitán Nemo**, **Gabi**, **Infiesta** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
+Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Pasa de uno a otro con las flechas o las tarjetas. Arrastra para girar al tripulante y tócalo para que salude otra vez. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **Capitán Nemo**, **Gabi**, **Infiesta**, **Grumete Patoso**, **O Capitán do Carallo** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 

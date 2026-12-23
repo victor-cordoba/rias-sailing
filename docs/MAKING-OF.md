@@ -202,7 +202,7 @@ This is the hardest part. A face that is "almost" right stands out far more than
 | Size | 62.6 MB | about 2 MB |
 | Cost | 12 credits | — |
 
-The likeness improved a lot. On the other hand, the back of the head is invented, because the generator only saw the face, and the file is far too heavy for a phone. The next job is to clean it up and slim it down in Blender. **It has not been released yet.**
+The likeness improved a lot. On the other hand, the back of the head is invented, because the generator only saw the face, and the file is far too heavy for a phone. It was then cleaned up and slimmed down in Blender. The heads arrive in 0.16.0.
 
 ## Fariña Express
 

@@ -9,7 +9,7 @@ def log(*a):print(id,*a,round(time.time()-t0,1),flush=True)
 p,H,parts,hs,fn,brim=assemble(id);nb=len(BONES);r=p.rest[:13380];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2]
 # the .blend may predate a change of expression: put the current face on
 setco(parts['skin'],p.body[:13380][:len(parts['skin'].data.vertices)]) if len(parts['skin'].data.vertices)==13380 else None
-low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2}
+low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2,'web':.7,'lapel':1.1}
 def dele(ob,keep):
     b=bmesh.new();b.from_mesh(ob.data);bad=[f for f in b.faces if not any(keep[v.index] for v in f.verts)]
     bmesh.ops.delete(b,geom=bad,context='FACES');bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context='VERTS');b.to_mesh(ob.data);b.free()
@@ -20,10 +20,31 @@ def decimate(ob,tris):
     if n>tris:
         active(ob);m=ob.modifiers.new('d','DECIMATE');m.ratio=tris/n;bpy.ops.object.modifier_apply(modifier='d')
 B=p.body[:13380];G=p.G[:13380];gi=lambda *n:G[:,[i for i,x in enumerate(BONES) if x.split('.')[0] in n]].sum(1)
-az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id not in('infiesta','patoso') else 9)
-h=copy(parts['skin'],'head');dele(h,(gi('head','neck')>.35)&(r[:,2]>neck-.05)&~under)
-arms=(gi('hand')>.02) if id not in('gabi','patoso') else (gi('hand','fa1','fa2','ua2')>.2)
+az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id!='patoso' else 9)
+if id=='gabi':
+    from hair import opening
+    under&=~np.array([opening(q,H,.08) for q in B])
+face=(gi('head','neck')>.35)&(r[:,2]>neck-.05)&~under
+made=p.P.get('cabeza')
+if made:
+    # only the neck of the body stays, tucked just under the generated skin
+    from mathutils.bvhtree import BVHTree
+    K=np.load(f'{TMP}/cabeza-{id}.npz');chin=K['marks'][152];slant=lambda q:q[:,2]-chin[2]+made['corte']-(q[:,1]-chin[1])*.62
+    face=(gi('head','neck')>.35)&(r[:,2]>neck-.05)&(slant(B)<.030)&((B[:,2]<chin[2]+(.052 if made.get('placas') else .2))|(B[:,1]<chin[1]+.075))
+    bt=BVHTree.FromPolygons(K['q'].tolist(),K['T'].tolist());sk=parts['skin'];q=co(sk);d=slant(q);todo=np.nonzero((d>-.075)&(q[:,2]>neck+.01)&(np.linalg.norm(q[:,:2]-chin[:2]-[0,.07],axis=1)<.12))[0];mv=np.zeros_like(q)
+    for i in todo:
+        c_,n_,_,l_=bt.find_nearest(Vector(q[i]))
+        if c_ is not None and l_<.03:mv[i]=(np.array(c_)-np.array(n_)*.0014-q[i])*smooth01(-.075,-.004,d[i])
+    A_=adjacency(sk);fix=d>-.004
+    for _ in range(12):
+        w_=A_@mv;mv=np.where(fix[:,None],mv,.5*mv+.5*w_)
+    setco(sk,q+mv)
+hippie=p.P.get('prenda')=='hippie'
+if hippie:face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-.19)&(r[:,2]<neck+.02) # open shirt
+h=copy(parts['skin'],'head');dele(h,face)
+arms=(gi('hand')>.02) if not hippie and id!='patoso' else (gi('hand','fa1','fa2','ua2')>.2)
 if id=='patoso':arms|=r[:,2]<p.h('lowerleg01.L')[2]+.13;dens['arms']=.8
+if hippie:arms|=r[:,2]<p.h('foot.L')[2]+.14
 a=copy(parts['skin'],'arms');dele(a,arms&(gi('chest','clav')<.2))
 low['head'],low['arms']=h,a
 high={}
@@ -31,10 +52,13 @@ for k,o in list(parts.items()):
     if k=='skin' or k.startswith('hair'):continue
     if k in('jacket','trousers','vest'):
         l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600}[k]);low[k]=l
+        if k=='trousers' and 'cara' in p.P:q=co(o);setco(o,relax(o,q,4,boundary(o)));setco(l,relax(l,co(l),1,boundary(l),.3))
         subdivide(o,1);high[k]=o
     elif k=='shoes':
         q=co(o);dele(o,q[:,2]<p.J['foot.L'][2]+.055);decimate(o,1900);low[k]=o
-    else:low[k]=o
+    else:
+        if k in('lapel','web'):decimate(o,1500)
+        low[k]=o
 for k,o in low.items():
     b=bmesh.new();b.from_mesh(o.data);bmesh.ops.triangulate(b,faces=b.faces[:]);b.to_mesh(o.data);b.free()
 for o in bpy.data.objects:
@@ -44,6 +68,22 @@ def tri(ob):
     me=ob.data;v=np.zeros(len(me.loops),'i');me.loops.foreach_get('vertex_index',v);return v.reshape(-1,3)
 def getuv(ob,n):
     a=np.zeros(len(ob.data.loops)*2,'f');ob.data.uv_layers[n].data.foreach_get('uv',a);return a.reshape(-1,3,2).astype(float)
+# cut the jacket like a tailor, front, back and two halves a sleeve: merging
+# the rings of the breast had folded the old layout over itself
+if 'cara' in p.P:
+    o=low['jacket'];hj=high['jacket'];R=attr(hj,'rest')[cKDTree(co(hj)).query(co(o))[1]].astype(float);T_=np.array([list(f.vertices) for f in o.data.polygons]);c=R[T_].mean(1)
+    s_,e_,w_=p.h('upperarm01.L'),p.h('lowerarm01.L'),p.h('wrist.L');A=np.stack([abs(c[:,0]),c[:,1],c[:,2]],1);d_=(w_-s_)/np.linalg.norm(w_-s_);t_=(A-s_)@d_;axis=np.where((t_<(e_-s_)@d_)[:,None],s_+(e_-s_)*np.clip(t_/((e_-s_)@d_),0,1)[:,None],e_+(w_-e_)*np.clip((t_-(e_-s_)@d_)/((w_-e_)@d_),0,1.2)[:,None])
+    arm_=t_>.005;lab=np.where(arm_,2+(A[:,1]>axis[:,1])+2*(c[:,0]>0),(c[:,1]>.012).astype(int))
+    b=bmesh.new();b.from_mesh(o.data);b.faces.ensure_lookup_table()
+    for _ in range(3): # no crumbs along the cuts
+        new=lab.copy()
+        for f in b.faces:
+            n_=[lab[g.index] for e in f.edges for g in e.link_faces if g is not f]
+            if n_ and n_.count(lab[f.index])*2<len(n_):new[f.index]=max(set(n_),key=n_.count)
+        lab=new
+    for e in b.edges:e.seam=len({lab[f.index] for f in e.link_faces})>1
+    b.to_mesh(o.data);b.free()
+    bpy.ops.object.select_all(action='DESELECT');active(o);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.uv.unwrap(method='ANGLE_BASED',margin=0);bpy.ops.uv.select_all(action='SELECT');bpy.ops.uv.average_islands_scale();bpy.ops.object.mode_set(mode='OBJECT')
 # atlas: every part starts at true scale times its importance
 for k,o in low.items():
     q=co(o)[tri(o)];u=getuv(o,'mh');A3=np.linalg.norm(np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]),axis=1)/2;e1,e2=u[:,1]-u[:,0],u[:,2]-u[:,0];Au=abs(e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0])/2
@@ -55,7 +95,7 @@ bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bp
 bpy.ops.uv.pack_islands(rotate=True,rotate_method='CARDINAL',scale=True,margin_method='FRACTION',margin=.0035,shape_method='CONCAVE');bpy.ops.object.mode_set(mode='OBJECT')
 top=0
 for o in low.values():
-    u=getuv(o,'atlas')*.985;o.data.uv_layers['atlas'].data.foreach_set('uv',u.astype('f').ravel());top=max(top,u.max())
+    u=getuv(o,'atlas')*((1-STRIP*1.03) if 'cara' in p.P else .985);o.data.uv_layers['atlas'].data.foreach_set('uv',u.astype('f').ravel());top=max(top,u.max())
 log('packed',top)
 tree=cKDTree(r);part={k:i for i,k in enumerate(low)}
 def weights(R,k,ob=None):
@@ -64,7 +104,7 @@ def weights(R,k,ob=None):
     out=np.zeros((len(R),nb))
     if k in('eyes','hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem'):out[:,BONES.index('head')]=1;return out
     d,i=tree.query(R,10);w=1/(d+.004)**2;w/=w.sum(1,keepdims=True);out=(G[i]*w[...,None]).sum(1)
-    if k=='vest':
+    if k in('vest','web'):
         for j,b in enumerate(BONES):
             if b.split('.')[0] not in('pelvis','spine','chest'):out[:,j]*=.0
         out[:,BONES.index('chest')]+=1e-6
@@ -75,7 +115,7 @@ def weights(R,k,ob=None):
     if k=='jacket':
         for j,b in enumerate(BONES):
             if b in('head','hand.L','hand.R'):out[:,j]*=.15
-            if b.startswith('th'):out[:,j]*=.35
+            if b.startswith('th'):out[:,j]*=np.where(R[:,1]>-.02,.35*(1-smooth01(-.02,.03,R[:,1])),.35) if 'cara' in p.P else .35 # the seat of a shirt hangs from the hips, whole
     out/=out.sum(1,keepdims=True)
     if ob is not None and k!='shoes':out=relax(ob,out,5)
     return out
@@ -93,7 +133,7 @@ for k,o in low.items():
     elif k in high:
         hq=co(high[k]);hr=attr(high[k],'rest');d,i=cKDTree(hq).query(q);R=hr[i].astype(float)
     elif k=='shoes':d,i=cKDTree(B).query(q);R=r[i]
-    else:R=q.copy()
+    else:R=attr(o,'rest').astype(float) if k in('lapel','web') else q.copy()
     W=weights(R,k,o)
     if k=='shoes':
         s=np.sign(q[:,0]);W[:]=0
@@ -103,7 +143,7 @@ for k,o in low.items():
 pid=np.full((SZ,SZ),-1,'i2');PX={n:np.zeros((SZ,SZ,c),'f4') for n,c in(('R',3),('q',3),('mh',2),('extra',2))};pxm={}
 glove=p.W[:13380,[i for i,b in enumerate(p.names) if b.startswith('finger') and b.split('.')[0][-1] in '23' or b.startswith('finger1-3')]].sum(1)
 hand=p.G[:13380,[BONES.index('hand.L'),BONES.index('hand.R')]].sum(1)
-def bearddens(q,n):return max((fn['beard'](q,n) if fn['beard'] else 0),(1 if fn['moustache'](q,n) else 0),fn['scalp'](q,n))
+def bearddens(q,n):return max((fn['beard'](q,n) if fn['beard'] else 0),(({'infiesta':.34,'patoso':.75}.get(id,1)) if fn['moustache'](q,n) else 0),fn['scalp'](q,n))
 for k,I in info.items():
     ex=np.zeros((len(I['q']),2))
     if k in('head','arms'):
@@ -144,5 +184,5 @@ bpy.ops.object.bake(type='AO',use_clear=True,margin=6)
 def px(im):
     a=np.zeros(SZ*SZ*4,'f');im.pixels.foreach_get(a);return a.reshape(SZ,SZ,4)[::-1,:,:3].copy()
 np.savez(f'{TMP}/bake-{id}.npz',n=px(img),ao=px(ao)[...,0],pid=pid,**PX);
-import pickle;pickle.dump(dict(info=info,pxm=pxm,part=part,hs=[(k,s) for k,s,_ in hs],J=p.J,Hc=H.c,top=H.top,hip=hip,neck=neck,sh=p.h('upperarm01.L'),el=p.h('lowerarm01.L'),wr=p.h('wrist.L'),eye=p.h('eye.L'),bones=BONES,mouth=p.h('oris05'),emb=co(parts['emblem']).mean(0) if 'emblem' in parts else None,knee=p.h('lowerleg01.L'),nose=p.h('levator06.L'),ear=p.h('head')),open(f'{TMP}/bake-{id}.pkl','wb'))
+import pickle;pickle.dump(dict(info=info,pxm=pxm,part=part,hs=[(k,s) for k,s,_ in hs],J=p.J,Hc=H.c,top=H.top,hip=hip,neck=neck,sh=p.h('upperarm01.L'),el=p.h('lowerarm01.L'),wr=p.h('wrist.L'),eye=p.h('eye.L'),bones=BONES,mouth=p.h('oris05'),emb=co(parts['emblem']).mean(0) if 'emblem' in parts else None,G=G,B=B,knee=p.h('lowerleg01.L'),nose=p.h('levator06.L'),ear=p.h('head'),edges=fn.get('edges'),lids=fn.get('lids')),open(f'{TMP}/bake-{id}.pkl','wb'))
 log('baked')

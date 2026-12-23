@@ -41,10 +41,17 @@ export function dinghyPose(s:Watch,helm:number){
   const base:V=[.96*sin(a),.338,2.15-.96*cos(a)]
   const aft:V=at(body,-hold*.192,.474,0)
   const shoulder=at(body,hold*.192,.474,0)
-  const centre=mix([side*(.426+.341*hike),.573-.026*hike,1.278-.172*hike],
-    [side*.322-.156*hold,.448,1.163],Math.max(shift,across))
+  // Once settled, the extension comes up in front of the ribs so the elbow
+  // can hang. Crossing, or with the helm hard over, it stays aft, clear of
+  // the knees.
+  const settled=smooth(.93,.995,Math.abs(side))*(1-smooth(0,.35,across))
+    *(1-smooth(.22,.62,Math.abs(helm)))
+  const centre=mix(mix([side*(.426+.341*hike),.573-.026*hike,1.278-.172*hike],
+    [side*.322-.156*hold,.448,1.163],Math.max(shift,across)),
+    at(body,-hold*.32,.28,-.31),settled)
   const direction=minus(centre,base)
-  const minimum=s.hiker ? .731-.45*Math.max(shift,across,.74*duck) : .731
+  // Close to the tiller the hand slides down the tube, as it does afloat.
+  const minimum=.731-.271*settled-(s.hiker?.45*Math.max(shift,across,.74*duck)*(1-settled):0)
   const stick=clamp(length(direction),minimum,.922)
   let grip=plus(base,unit(direction),stick)
   const reachLimit=.63-.162*exchange
