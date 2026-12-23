@@ -63,7 +63,7 @@ export function catCrew(group:T.Group){
     const aft=catPose(s,helm,true),forward=catPose(s,helm,false)
     for(const actor of people.values())actor.mesh.visible=false
     if(showHelm)show(id,aft)
-    if(showCrew)show(id==='gabi'?'infiesta':'gabi',forward)
+    if(showCrew)show(id==='gabi'?'patoso':'gabi',forward)
     const angle=Math.atan2(boom.quaternion.y,boom.quaternion.w)*360/Math.PI
     const car=traveller(angle)
     // Six falls, each offset to the corresponding cheek of a sheave.
