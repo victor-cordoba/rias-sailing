@@ -22,6 +22,11 @@ ZONAS = {  # oeste, norte, este, sur
     'cies': (-15960, -1300, -13660, 5700),
 }
 
+def tesela(nombre):
+    c, f = map(int, nombre.split('-'))
+    x, z = -22016 + 4096 * c, -14848 + 4096 * f
+    return x, z, x + 4096, z + 4096
+
 def utm(x, z):
     return UTM.transform(-8.728 + x / ESCALA, 42.244 - z / GRADO)
 
@@ -61,8 +66,9 @@ def cuadricula(zona, paso):
 if __name__ == '__main__':
     nombre, destino = sys.argv[1], pathlib.Path(sys.argv[2])
     destino.mkdir(parents=True, exist_ok=True)
-    zona = ZONAS[nombre]
-    foto = {'baiona': .5, 'coruxo': 1, 'cies': 1}[nombre]
+    # Una tesela del juego se pide por columna y fila, por ejemplo «4-4».
+    zona = ZONAS.get(nombre) or tesela(nombre)
+    foto = .5 if nombre == 'baiona' else 1
     ex, ny = utm(*(a.ravel() for a in np.meshgrid([zona[0], zona[2]], [zona[1], zona[3]])))
     caja = [math.floor(min(ex) / 10 - 2) * 10, math.floor(min(ny) / 10 - 2) * 10, math.ceil(max(ex) / 10 + 2) * 10, math.ceil(max(ny) / 10 + 2) * 10]
     def lleva(r, paso, xs, zs, orden):
@@ -77,5 +83,6 @@ if __name__ == '__main__':
     alt = recorte('Elevacions/AlturaObxectos_PNOA09_10/MapServer', caja, 1, 'png', transparent='false')
     Image.fromarray(lleva(alt, 1, *cuadricula(zona, 1), 0).astype('u1')).save(destino / f'{nombre}-alturas.png')
     pnoa = recorte('Raster/PNOA_2023/ImageServer', caja, foto, 'jpg')
-    Image.fromarray(lleva(pnoa, foto, *cuadricula(zona, foto), 1).astype('u1')).save(destino / f'{nombre}-foto.png')
+    imagen = Image.fromarray(lleva(pnoa, foto, *cuadricula(zona, foto), 1).astype('u1'))
+    imagen.save(destino / f'{nombre}-foto.png') if nombre in ZONAS else imagen.save(destino / f'{nombre}-foto.jpg', quality=93, subsampling=0)
     print(nombre, caja, 'relieve', float(mdt.min()), float(mdt.max()))

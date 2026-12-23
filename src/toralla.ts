@@ -139,32 +139,6 @@ function viaduct({put,beam,at,slope}:Site,height:Ground){
 function gardens(area:Area,height:Ground){
   const land=area(0,0,0)
   const houses:{x:number,z:number}[]=[]
-  for(let i=0;i<12;i++)for(let j=0;j<11;j++){
-    const x=-6304+34*i+noise(i*3,j)*8,z=4616+j*33+noise(i*3,j*7)*9
-    if(z<4720&&x> -6070||x> -5960||nearSpan({x,z},31)||noise(x,z)<.4)continue
-    const h=height(x,z),angle=.51*noise(z,x)-.16
-    const w=12+6*noise(i,j),d=10+4*noise(j,i)
-    const style=noise(z*.12,x*.21),levels=style<.28?1:2
-    const top=3.26*levels
-    const foot=districtFooting(height,x,z,angle,w,d,h,top)
-    if(foot===undefined||h<3.1||torallaSand(x,z,h)>.1)continue
-    houses.push({x,z})
-    const {put}=area(x,z,angle)
-    put(stone,0,(foot+h)/2,0,w+.15,h-foot+.2,d+.15,'ashlar')
-    put(i%3?pale:0xcbb699,0,h+.5*top,0,w,top,d,'house',levels)
-    if(style>.82){
-      put(0xbbbbb3,0,h+top-.07,0,w+1.8,.38,d+1.8)
-      put(stone,w*.13,h+top+.53,1,w*.41,.96,d*.61)
-    }else{
-      put(style<.25?0x595353:j%2?0x925846:0xb07657,0,h+top-.13,0,w+1,1.76+style,d+.96,'hip')
-      put(pale,-w*.27,h+top+1.32,.93,.85,2.87,.87,'balcony')
-    }
-    if(levels===2){
-      put(pale,0,h+3.3,-d*.5-.71,w*.83,.25,1.54,'balcony')
-      put(shade,0,h+4.09,-d*.5-1.42,w*.83,.078,.084,'balcony')
-      for(const r of [-.39,0,.39])put(stone,w*r,h+3.71,-d*.5-1.42,.074,.82,.083,'balcony')
-    }
-  }
   for(let x=-6344;x< -5844;x+=13)for(let z=4450;z<5000;z+=13){
     const a=x+8*noise(x/3,z),b=z+7*noise(x,z/3),h=height(a,b)
     if(h<.35||torallaSand(a,b,h)>.04||nearSpan({x:a,z:b},14))continue

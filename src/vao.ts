@@ -141,23 +141,4 @@ export function buildVao(area:Area,height:Ground){
     sand.beam(timber,[x,h+.86,left],middle,.049,'balcony')
     sand.beam(timber,middle,[x+5,next+.86,right],.049,'balcony')
   }
-  for(let i=0;i<21;i++){
-    const x=-5510+i*29,z=back(x)+84+noise(i,3)*116,h=height(x,z)
-    if(noise(i,26)<.43)continue
-    if(groves.some(([a,b,w,d])=>Math.hypot((x-a)/(w+9),(z-b)/(d+9))<1))continue
-    const angle=.26+noise(i,15)*.34,w=11+noise(x,z)*9
-    const floors=noise(i,32)<.34?1:2,top=floors*(3.17+.23*noise(x,z))
-    const foot=districtFooting(height,x,z,angle,w,12,h,top)
-    if(foot===undefined)continue
-    const {put}=area(x,z,angle)
-    put(0xb29d82,0,(foot+h)/2,0,w+.3,h-foot+.2,12.3,'ashlar')
-    put(i%4?white:0xcebc91,0,h+top*.5,0,w,top,12,'house',floors)
-    if(noise(i,19)<.24){
-      put(0xd8d3c3,0,h+top,0,w+.6,.36,12.58)
-      put(white,w*.22,h+top+.68,2.16,w*.38,1.27,5.86)
-    }else{
-      put(i%3?0x995d47:0x736a60,0,h+top-.13,0,w+.7,1.96,12.7,'hip')
-      put(white,w*.23,h+top+.99,0,.91,2.84,.91)
-    }
-  }
 }

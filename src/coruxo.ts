@@ -1,6 +1,5 @@
 import * as T from 'three/webgpu'
 import {noise} from './noise.ts'
-import {districtFooting} from './district-footing.ts'
 import {plots} from './coruxo-index.ts'
 import {coruxoEdge,coruxoSand} from './coruxo-site.ts'
 import {vaoEdge,vaoWidth} from './vao-site.ts'
@@ -10,61 +9,24 @@ type Kind='box'|'hip'|'house'|'ashlar'|'tree'|'balcony'|'pane'|'ledge'|'slab'|'c
 type Area=(x:number,z:number,a:number)=>{
   put:(tint:number,x:number,y:number,z:number,w:number,h:number,d:number,kind?:Kind,storeys?:number)=>void
 }
-type House={x:number,z:number,y:number,w:number,d:number,h:number,a:number,lo:number,floors:number}
 type Stone={x:number,z:number,y:number,w:number,h:number,d:number,a:number,kind:'ledge'|'slab'|'cobble'}
 type Plants={x:number,z:number,y:number,h:number,w:number}
 const cache=new WeakMap<Height,ReturnType<typeof inspect>>()
 
-// Group roof candidates by cell. Reject touching plots, plots that would
-// hide the access to O Vao, break the skyline or cut into an upper storey.
+// Pines, dune scrub and granite. The houses come from homes.ts.
 function inspect(height:Height){
-  const homes:House[]=[],trees:Plants[]=[],stones:Stone[]=[]
-  const cells=new Map<number,House[]>()
-  const key=(x:number,z:number)=>Math.floor(x/40)+Math.floor(z/40)*512
-  function overlaps(x:number,z:number,r:number){
-    const k=key(x,z)
-    for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){
-      const block=cells.get(k+u+v*512)
-      if(!block)continue
-      for(const p of block)if((x-p.x)**2+(z-p.z)**2<(r+.5*Math.hypot(p.w,p.d))**2)return true
-    }
-    return false
-  }
-  function plan(x:number,z:number,w:number,d:number,floors:number,a:number){
-    const y=height(x,z),h=floors*3.08
-    if(y<3.8||overlaps(x,z,.5*Math.hypot(w,d)+1))return
-    const lo=districtFooting(height,x,z,a,w,d,y,h)
-    if(lo===undefined)return
-    const p={x,z,y,w,d,h,a,lo,floors}
-    homes.push(p)
-    const k=key(x,z),block=cells.get(k)??[]
-    block.push(p)
-    cells.set(k,block)
-  }
-  // Pale, stepped wings seen in the views from Samil and O Vao. The
-  // orientation, heights and balcony spacing are inferred, not surveyed.
-  plan(-4751,4919,23,15,8,.82)
-  plan(-4727,4899,22,15,8,.72)
+  const trees:Plants[]=[],stones:Stone[]=[]
   const {rows,step,west,north}=plots
   function field(x:number,z:number){
     // The previous sector already owns these cottages and pines.
     if(x< -5056&&z<vaoEdge(x)+vaoWidth(x)+219)return false
-    if(x>=-5056&&x< -4448&&z<coruxoEdge(x)+59)return false
-    if(x>=-4448&&z<4624)return false
-    return true
-  }
-  for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){
-    if(rows[j][i]!=='r')continue
-    const x=west+step*i,z=north+step*j
-    if(!field(x,z))continue
-    const floors=noise(i,j)<.36?1:noise(i+4,j-3)>.85?3:2
-    plan(x,z,10+7*noise(i*7,j),8+4*noise(i,j*4),floors,.18+.83*noise(x/88,z/90))
+    return x< -5056||x>=-4448||z>coruxoEdge(x)+59
   }
   for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){
     const c=rows[j][i],s=noise(i*3,j*7)
     if(c==='T'?s<.31:c!=='t'||s<.77)continue
     const x=west+i*step+(noise(i,17*j)-.5)*15,z=north+j*step+(noise(j,5*i)-.5)*15
-    if(!field(x,z)||overlaps(x,z,4.44))continue
+    if(!field(x,z))continue
     const y=height(x,z)
     if(y<2.9)continue
     const h=(c==='T'?10:4.7)+noise(i+7,j)*7+noise(x/94,z/85)*6
@@ -76,10 +38,10 @@ function inspect(height:Height){
     const x=-5069+i*5.24+noise(i,j)*4.64
     const d=42+j*5.1+noise(j,i)*4.15
     const z=coruxoEdge(x)+d,y=height(x,z)
-    if(y<2.8||x< -5056||x> -4448||overlaps(x,z,1.58))continue
+    if(y<2.8||x< -5056||x> -4448)continue
     if(d<101&&Math.abs(x+4851-(d-48)*.42)<4.25)continue
     const patch=noise(x/25,z/18),r=noise(i,7*j)
-    if((d>75&&r<.58)||patch<.23||d<55&&r<.53)continue
+    if((d>75&&r<.58)||patch<.5||r<.8)continue
     const h=(.82+patch*patch*6.1)*Math.min(1.83,.35+(d-42)/46)*(.74+r*.67)
     trees.push({x,z,y,h,w:Math.min(h*2.4,2.8+1.17*h)})
   }
@@ -91,7 +53,7 @@ function inspect(height:Height){
       const z=q-7+j*3.44+1.9*noise(i,j),y=height(x,z)
       if(y<=.18||y>4.2||coruxoSand(x,z,y)>.16)continue
       const s=noise(i+33,j)
-      if(y>2.28&&noise(x/7,z/4)>.44){
+      if(y>2.28&&noise(x/7,z/4)>.78){
         const h=.87+3.84*noise(j,15*i)
         trees.push({x,z,y,h,w:h*1.4})
         continue
@@ -106,7 +68,7 @@ function inspect(height:Height){
       stones.push({x,z,y,w,d,h,a,kind:s>.82?'ledge':s>.64?'slab':'cobble'})
     }
   }
-  return {homes,trees,stones}
+  return {trees,stones}
 }
 export function coruxoPlots(height:Height){
   const sites=cache.get(height)??inspect(height)
@@ -115,42 +77,7 @@ export function coruxoPlots(height:Height){
 }
 
 export function buildCoruxo(area:Area,height:Height){
-  const {homes,trees,stones}=coruxoPlots(height)
-  const whites=[0xddd5c6,0xcbbda9,0xe8e2d6,0xc6ac92,0xd1c2b8]
-  for(const {x,y,z,a,w,d,h,lo,floors} of homes){
-    const {put}=area(x,z,a),top=y+h
-    if(z<5190){
-      // Align the terrace wall with each house. Planting hides short
-      // steps at the slope breaks. Leave both paths through the dunes.
-      const v=-d*.5-2.3
-      const left=height(x+v*Math.sin(a)-.52*w*Math.cos(a),z+v*Math.cos(a)+.52*w*Math.sin(a))
-      const right=height(x+v*Math.sin(a)+.52*w*Math.cos(a),z+v*Math.cos(a)-.52*w*Math.sin(a))
-      const base=Math.min(y,left,right),head=Math.max(left,right,y)+.63
-      if(base>2&&head-base<2.68){
-        put(0xafaaa0,0,(head+base)/2-.32,v,w*1.09,head-base+.64,.54,'ashlar')
-        put(0xe2ddd0,0,head,v,w*1.09,.154,.69,'balcony')
-        for(const side of [-1,1])put(0xe6dfd1,side*w*.51,head+.12,v,.52,.74,.61)
-      }
-    }
-    put(0x8e8273,0,(lo+y)/2,0,w+.2,y-lo+.08,d+.2,'ashlar')
-    put(floors>6?0xe3e0d4:whites[Math.floor(noise(x,z)*whites.length)],0,y+h/2,0,w,h,d,'house',floors)
-    if(floors>6){
-      const cream=0xe3dccc
-      put(cream,0,top,0,w+.4,.51,d+.4)
-      put(0xc4bfb1,-2,top+.94,0,6,2.8,7)
-      for(let i=1;i<=floors;i++){
-        const k=y+i*3.08
-        put(cream,0,k,-d/2-.82,w+.34,.32,1.93,'balcony')
-        put(0xb6c7c3,0,k-2.46,-d/2-1.6,w,.94,.11,'pane')
-        put(0x676761,0,k-1.94,-d/2-1.64,w,.075,.08,'balcony')
-      }
-      for(let i=-2;i<=2;i++)put(cream,i*w*.245,y+h/2,-d/2-.8,.4,h+.35,1.97,'balcony')
-      continue
-    }
-    const red=noise(z,x)
-    put(red<.15?0x81766c:red<.5?0x9f5c41:0x934c32,0,top-.19,0,w+.62,1.52+red*.86,d+.57,'hip')
-    if(red>.41)put(0xe3dac5,-w*.24,top+.86,1,.8,2.76,.82)
-  }
+  const {trees,stones}=coruxoPlots(height)
   const land=area(0,0,0)
   for(const {x,y,z,h,w} of trees){
     land.put(h<5?0xc6bf91:h>15?0x94abad:0xd6cfab,x,y+h*.414,z,w,h,w,'tree')

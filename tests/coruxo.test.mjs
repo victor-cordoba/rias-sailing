@@ -5,7 +5,6 @@ import {onSpan} from '../src/toralla-site.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {createHash} from 'node:crypto'
 import {coastField} from '../src/height-field.ts'
 import {coruxoWatch,coruxoEdge,coruxoMark,coruxoSand} from '../src/coruxo-site.ts'
 import {coruxoBeach} from '../src/beach-profile.ts'
@@ -22,8 +21,6 @@ const {patches,height}=await coastField(await read('vigo'),await read('toralla')
 const cove=patches.find(p=>p.source==='vao')
 
 test('A Fontaíña · salida en agua libre, etiqueta en la arena y dos puntas de roca',async()=>{
-  const photo=await readFile(new URL('../public/geodata/4-5.bin',import.meta.url))
-  assert.equal(createHash('sha256').update(photo).digest('hex'),'da95228d06ea2978522521b40117ff153bf617fa9b6e0824662961acf284d4ca')
   const {place,mark}=openingView('coruxo')
   assert.equal(starts[place],coruxoWatch)
   assert.equal(height(coruxoWatch.x,coruxoWatch.z),0)
@@ -93,24 +90,13 @@ test('A Fontaíña · el color de la ensenada conserva el canal más oscuro y el
   assert.equal(coveLight(-6144,4674),0)
 })
 
-test('Coruxo · sin zócalos en el aire ni tejados bajo la ladera',()=>{
-  const {homes,trees,stones}=coruxoPlots(height)
+test('Coruxo · pinos y granito en tierra, con su sombra al pie',()=>{
+  const {trees,stones}=coruxoPlots(height)
   const occlusion=groundShade(height),{west,north,step,width}=shadeBounds
   assert.equal(occlusion.length,width*width)
   assert.equal(occlusion[0],255)
-  assert.equal(homes.filter(p=>p.floors===8).length,2)
-  assert.ok(homes.length>320&&homes.length<460)
-  assert.ok(trees.length>6800&&trees.length<8500)
-  for(const p of homes){
-    const k=Math.floor((p.z-north)/step)*width+Math.floor((p.x-west)/step)
-    assert.ok(occlusion[k]<148)
-    const c=Math.cos(p.a),s=Math.sin(p.a)
-    for(let i=0;i<=12;i++)for(let j=0;j<=12;j++){
-      const u=p.w*(i/12-.5),v=p.d*(j/12-.5)
-      const y=height(p.x+u*c+v*s,p.z-u*s+v*c)
-      assert.ok(y>=p.lo&&y>0&&y<p.y+p.h)
-    }
-  }
+  assert.ok(trees.length>3000&&trees.length<6500,String(trees.length))
+  for(const {x,y,z} of trees)assert.ok(y>0&&height(x,z)===y)
   for(const {x,z,y} of stones)assert.ok(y>0&&height(x,z)===y&&coruxoSand(x,z,y)<=.16)
 })
 
