@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync} from 'node:fs'
+import {build,greeting,greetTime} from '../src/crew-greet.ts'
+import {parseBody,crewSolver} from '../src/crew-body.ts'
+import {parseHands} from '../src/crew-stand.ts'
+
+const read=name=>{
+  const b=readFileSync(new URL('../public/tripulacion/'+name,import.meta.url))
+  return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)
+}
+for(const id of Object.keys(greetTime))test(id+' saluda de pie, sin saltos, y vuelve al reposo',()=>{
+  const {header,geo}=parseBody(read(id+'.bin')),hands=parseHands(read(id+'-manos.bin'))
+  const b=build(header.joints,header.box[0][1]),{solve,matrices}=crewSolver(header)
+  let before,most=0
+  for(let t=-1;t<greetTime[id]+.5;t+=1/60){
+    const {frames,shafts,open}=greeting(id,b,t,t+1)
+    assert.equal(frames.length,14)
+    assert(open>=0&&open<=1)
+    for(const f of frames)for(const v of [f.p,f.x,f.y,f.z])assert(v.every(Number.isFinite),'t='+t)
+    most=Math.max(most,open)
+    solve(frames,shafts,true)
+    assert(matrices.every(Number.isFinite))
+    // Heels on the boards, or above them when he trips. Never below.
+    assert(frames[7].p[1]>b.ankle-.01&&frames[13].p[1]>b.ankle-.01)
+    if(before)for(const i of [0,1,4,10])for(let k=0;k<3;k++)
+      assert(Math.abs(frames[i].p[k]-before[i][k])<.16,id+' '+i+' t='+t.toFixed(2))
+    before=frames.map(f=>[...f.p])
+  }
+  assert(most>.95)
+  const calm=greeting(id,b,-1,9),done=greeting(id,b,greetTime[id]+.01,9)
+  calm.frames.forEach((f,i)=>f.p.forEach((v,k)=>assert(Math.abs(v-done.frames[i].p[k])<.02)))
+  // The finger file belongs to this very model.
+  const count=geo.getAttribute('position').count
+  assert(hands.index.length>3000&&hands.index.every(i=>i<count))
+  assert(hands.lap.length&&hands.lap.every(i=>i<count))
+  assert.equal(hands.greetNormal.length,4*hands.index.length)
+  assert(existsSync(new URL('../public/tripulacion/'+id+'-cara.webp',import.meta.url)))
+})
