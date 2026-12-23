@@ -46,6 +46,29 @@ El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón
 
 Con el ILCA, toca **Peso** junto a la caña. **Automático** cuelga al patrón cuando el viento lo pide. **Dentro** deja escorar el barco: orza, frena y vuelca antes. **Colgado** con poco viento lo escora a barlovento y hace que arribe, así que sirve para gobernar con el cuerpo. **Sentado** queda en medio. Las fuerzas son aproximadas.
 
+### Vira desde cubierta
+
+En el menú del logo, **Virar desde cubierta** te pone en la bañera del J/80 con las dos escotas del foque en las manos. Son dos viradas, una por cada amura, y las indicaciones de arriba te llevan paso a paso:
+
+1. Ciñe con velocidad y mete la caña.
+2. Cuando la proa llega al viento, toca **Largar** en la escota que trabajaba.
+3. Mantén pulsado **Cazar** en la otra antes de que el foque coja viento. Si tardas, las últimas vueltas cuestan mucho más.
+4. Centra la caña y recupera velocidad.
+
+Si largas tarde, el foque se acuartela y frena. Si largas pronto, flamea antes de virar. Al final te dice qué mejorar. La mayor la lleva la tripulación.
+
+### Repetición y barco fantasma
+
+**Ver repetición**, en el menú del logo y al terminar la regata, vuelve a pasar lo navegado: hasta seis minutos. Puedes mover la barra, ir de ×0,25 a ×4, girar la cámara o subir a bordo. Al salir, el barco sigue donde estaba.
+
+Tu mejor regata queda guardada en el dispositivo. En la siguiente navega a tu lado un barco translúcido que repite aquella marca. No choca ni quita viento. Se quita en **Ajustes → Salida → Barco fantasma**.
+
+### Juega sin red
+
+Abre **Ajustes → Imagen** y toca **Guardar para jugar sin red**. Baja el juego entero, unos 26 MB, así que conviene hacerlo con wifi. Desde entonces se abre también sin cobertura y la copia se pone al día sola cuando sale una versión nueva. El mismo botón la borra.
+
+En el iPhone, añádelo antes a la pantalla de inicio (**Compartir → Añadir a pantalla de inicio**) y guarda la copia desde ese icono, porque no comparte los datos con Safari.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.

@@ -31,6 +31,8 @@ import {playerCrew} from './race-crew.ts'
 import {trafficShade} from './traffic-light'
 import {buildFerry} from './ferry'
 import {raceView} from './rivals.ts'
+import {ghostBoat} from './ghost.ts'
+import type {GhostPose} from './logbook.ts'
 import {countdown,type Regatta} from './regatta.ts'
 import {boatLocker,placeHull,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
@@ -245,6 +247,7 @@ export async function makeScene(){
   const wake=makeWake(scene,water,false,green.seal)
   const trimmer=playerCrew(boat)
   const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
+  let shade:ReturnType<typeof ghostBoat>|undefined
   let regattaView:ReturnType<typeof raceView>|undefined
   function planeOf(cloth:Cloth,direct:number,shadow:typeof finishRig.main){
     const points=cloth.geometry.attributes.position
@@ -256,7 +259,7 @@ export async function makeScene(){
     return panel
   }
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
-    crew:SkipperId='nemo',portrait=false,wind?:Input){
+    crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
@@ -298,6 +301,10 @@ export async function makeScene(){
       regattaView.root.visible=true
       regattaView.draw(regatta,cx,cz,(x,z)=>surfaceY(x,z)??wave(x+cx,z+cz,s.time,s.chop),level)
     }else if(regattaView)regattaView.root.visible=false
+    if(ghost||shade){
+      shade??=ghostBoat(scene)
+      shade(ghost,ghost?Math.hypot(ghost.x-s.x,ghost.z-s.z):0,s.time,(x,z)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop))
+    }
     wake(s,cx,cz,surfaceY,level,boat)
     green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
     if(s.capsize&&!person)person=swimmer(scene)

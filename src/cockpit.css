@@ -138,9 +138,9 @@ header #settings,header #settings[open]{
 #school button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 #school button:active{background:var(--ocean)}
 #school :is(#play-express,#pick-crew) svg{color:var(--amber)}
-#school :is(#drill,#regatta,#play-express,#pick-crew) span{margin-left:auto;padding:4px 7px;border:1px solid #ffb13966;border-radius:13px;
+#school :is(#deck,#drill,#regatta,#play-express,#pick-crew) span{margin-left:auto;padding:4px 7px;border:1px solid #ffb13966;border-radius:13px;
   font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:var(--amber);text-transform:uppercase}
-#school :is(#drill,#regatta) span{color:var(--spray);border-color:#bfe0e266}
+#school :is(#deck,#drill,#regatta) span{color:var(--spray);border-color:#bfe0e266}
 #school button[aria-pressed=true] span{color:var(--navy);border-color:#0d263e70}
 #race-wind{font-size:13px;color:var(--ocean)}
 body.racing #lesson{border:1px solid #fff3;background:#0d263ef2;border-radius:17px;padding:9px 12px;min-width:0}
@@ -277,7 +277,7 @@ body.racing #game-chart #location::before,body.racing #game-chart #location span
 #race-rank[data-rank="3"]::before{background:#dd8554}
 #race-needle{color:var(--amber);flex:none;margin-left:auto}
 #race-status.finished{font-size:clamp(22px,4vw,32px)}
-body.racing #lesson #race-restart:not([hidden]){
+body.racing #lesson :is(#race-restart,#race-watch):not([hidden]){
   pointer-events:auto;margin-top:8px;min-height:44px;background:var(--amber);color:var(--navy);font-weight:700
 }
 #confetti{position:fixed;pointer-events:none;inset:0;overflow:hidden;z-index:4}

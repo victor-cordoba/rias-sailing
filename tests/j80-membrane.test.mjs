@@ -128,7 +128,8 @@ test('J/80 · la virada del simulador y el foque acuartelado arrastran las dos e
     assert.ok(backSail(s,c,1))
     for(let i=0;i<40;i++)step(s,c,1/60)
     const held=draw()
-    assert.ok(held.tip.x>0&&held.b.getX(mid+10)<0,'presión contra la escota retenida')
+    // La proa cae a estribor: el foque se retiene a babor, por donde entra el viento.
+    assert.ok(s.yaw>0&&held.tip.x<0&&held.b.getX(mid+10)>0,'presión contra la escota retenida')
     Object.assign(s,start())
     assert.deepEqual(draw().a.array,p)
   }finally{
