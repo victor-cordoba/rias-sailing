@@ -170,7 +170,7 @@ export function swimmer(scene:T.Scene){
     root.position.set(pose.x,pose.y,pose.z)
     root.rotation.y=-pose.heading
     const frames=swimmerFrames(pose)
-    current.apply(frames,false)
+    current.apply(frames,false,undefined,1.4*cycle*pose.time)
     current.mesh.visible=true
     vest.visible=crew!=='gaspar'
     const {p,x,y,z}=frames[0]

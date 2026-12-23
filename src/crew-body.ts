@@ -83,7 +83,8 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
 
   // A shaft is the axis a closed hand holds. Without one the hand keeps
   // the lateral axis of its frame.
-  function solve(frames:Frame[],shafts:(V|undefined)[]=[]){
+  // Standing, the pelvis stays level under the chest as in the bound pose.
+  function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false){
     const trunk=frames[0],chest:M=[trunk.x,trunk.y,trunk.z],root=trunk.p
     const inChest=(p:V)=>plus(root,times(chest,minus(p,j.pelvis)))
     put('chest',chest,inChest(j.chest),j.chest)
@@ -93,7 +94,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const d=plus(minus(frames[i].p,root),frames[i].y,1)
       fold+=.5*Math.atan2(-dot(d,chest[2]),-dot(d,chest[1]))
     }
-    const round=Math.max(-.42,Math.min(.34,.36*(fold-flex)))
+    const round=standing?0:Math.max(-.42,Math.min(.34,.36*(fold-flex)))
     const pelvis=compose(chest,tilt(round)),waist=compose(chest,tilt(.5*round))
     put('pelvis',pelvis,root,j.pelvis)
     const low=plus(root,times(pelvis,minus(j.spine,j.pelvis)))
@@ -110,7 +111,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const rest=inChest(g('ua1'))
       const axis=unit(shafts[i]??own.x),limit=q.upper+q.fore
       // A hand close to the shoulder lets the elbow hang down and outwards.
-      const tuck=1-smooth(.34,.82,length(minus(grip,rest))/limit)
+      const tuck=.45*(1-smooth(.34,.82,length(minus(grip,rest))/limit))
       const hang=plus(plus(scale(chest[1],-1),chest[0],.42*k),chest[2],.2)
       const aim=(from:V,to:V)=>mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
       // Orientation of the fist: around the shaft, knuckles away from the
@@ -191,9 +192,10 @@ export function parseBody(data:ArrayBuffer){
 
 // The «equipo» pair is the light version for rival and passing crews. Its
 // dyed panels are pale and take the colour of each boat.
-export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'nemo-equipo'|'gabi-equipo'
+export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'nemo-equipo'|'gabi-equipo'
 export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
-const bodies=new Map<BodyId,{ready?:Body}>()
+type Entry={ready?:Body,failed?:boolean}
+const bodies=new Map<BodyId,Entry>()
 
 function clothing(colour:T.Texture,relief:T.Texture){
   colour.colorSpace=T.SRGBColorSpace
@@ -202,7 +204,8 @@ function clothing(colour:T.Texture,relief:T.Texture){
     map.needsUpdate=true
   }
   function tailored(team?:number){
-    const material=new T.MeshStandardNodeMaterial({map:colour,vertexColors:true,side:T.DoubleSide})
+    // Strands of hair and the opening of a cap are cut out by the map.
+    const material=new T.MeshStandardNodeMaterial({map:colour,vertexColors:true,side:T.DoubleSide,alphaTest:.34})
     if(team!==undefined){
       const cloth=texture(colour),dye=new T.Color(team)
       material.colorNode=vec4(cloth.rgb.mul(mixed(vec3(dye.r,dye.g,dye.b),vec3(1),cloth.a)),1)
@@ -226,12 +229,23 @@ function clothing(colour:T.Texture,relief:T.Texture){
   }
 }
 
-// Starts one download per person. Until it lands, or if it fails, the
-// procedural figure stays on deck.
+// The deck stays empty while a person is on the way. The simple figure
+// only steps in when the download fails.
+export function bodyPending(id:BodyId){
+  const entry=bodies.get(id)
+  return typeof document!=='undefined'&&!!entry&&!entry.ready&&!entry.failed
+}
+
+// The pontoon has no simple figure to fall back on, so it asks again.
+export function retryBody(id:BodyId){
+  if(bodies.get(id)?.failed)bodies.delete(id)
+}
+
+// Starts one download per person.
 export function bodyFor(id:BodyId):Body|undefined{
   let entry=bodies.get(id)
   if(!entry){
-    const next:{ready?:Body}={}
+    const next:Entry={}
     entry=next
     bodies.set(id,next)
     if(typeof document!=='undefined'){
@@ -245,7 +259,10 @@ export function bodyFor(id:BodyId):Body|undefined{
       ]).then(([data,colour,relief])=>{
         next.ready={...parseBody(data),material:clothing(colour,relief)}
         arrivals.count++
-      }).catch(()=>{/* The procedural figure remains. */})
+      }).catch(()=>{
+        next.failed=true
+        arrivals.count++
+      })
     }
   }
   return entry.ready

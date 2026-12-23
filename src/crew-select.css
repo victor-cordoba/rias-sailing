@@ -1,0 +1,75 @@
+body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,body.crewing.glass::after{display:none}
+#crew-select{
+  position:fixed;inset:0;margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;
+  background:none;border:0;overflow:hidden;font:600 15px Outfit,system-ui;color:var(--paper);touch-action:none;
+  --in:max(12px,env(safe-area-inset-top));--low:max(14px,env(safe-area-inset-bottom));
+  --port:max(14px,env(safe-area-inset-left));--star:max(14px,env(safe-area-inset-right));
+  --night:#0a1d30ed;--ring:inset 0 0 0 1px #b2dcf438
+}
+#crew-select::backdrop{background:linear-gradient(#0a1d3057,transparent 26%,transparent 62%,#0a1d3080)}
+#crew-select [hidden]{display:none!important}
+#crew-select button{border:0;font:inherit;color:var(--paper);background:var(--night);box-shadow:var(--ring);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+#crew-select button:focus-visible{outline:3px solid var(--spray);outline-offset:2px}
+#crew-back{position:absolute;top:var(--in);right:var(--star);min-height:46px;padding:0 17px;border-radius:24px;font-size:14px}
+#crew-title{position:absolute;top:var(--in);left:var(--port);right:calc(var(--star) + 96px);pointer-events:none}
+#crew-title small{display:block;font:800 13px/1 Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);
+  text-shadow:0 1px 8px #020a14b0}
+#crew-title h2{margin:5px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;
+  font:800 italic clamp(33px,8.600vw,58px)/.95 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.012em;
+  text-shadow:0 .04em 0 var(--sunset),0 4px 18px #020a14a0}
+#crew-title em{font:800 13px/1 Barlow,sans-serif;letter-spacing:.05em;padding:5px 8px;border-radius:6px;background:var(--sunset);text-shadow:none}
+#crew-title p{margin:7px 0 0;font-size:15px;line-height:1.3;max-width:31ch;text-wrap:balance;text-shadow:0 1px 3px #0a1d30,0 1px 12px #0a1d30}
+#crew-wait{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);padding:9px 16px;border-radius:20px;background:var(--night);box-shadow:var(--ring)}
+#crew-panel{position:absolute;left:0;right:0;bottom:var(--low);padding:0 var(--star) 0 var(--port);
+  display:grid;grid-template-columns:auto minmax(0,auto) auto;justify-content:center;align-items:center;gap:12px}
+#crew-select .step{width:52px;height:64px;padding:0 0 5px;font:800 54px/1 Barlow,sans-serif;border-radius:16px}
+#crew-cards{display:flex;gap:9px;padding:6px 3px 3px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#crew-cards::-webkit-scrollbar{display:none}
+#crew-select #crew-cards button{flex:none;width:104px;padding:0 0 8px;border-radius:14px;overflow:hidden;
+  font:800 14px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--sand);transition:transform .18s,box-shadow .18s}
+#crew-cards img{display:block;width:100%;height:84px;object-fit:cover;object-position:50% 30%;margin-bottom:8px;
+  background:linear-gradient(#ffb37a,#7a6f78);filter:saturate(.75) brightness(.8)}
+#crew-select #crew-cards button[aria-pressed=true]{color:var(--amber);transform:translateY(-3px);
+  background:linear-gradient(#1c4460f5,#0c2438f5);box-shadow:inset 0 0 0 2.5px var(--amber),0 6px 18px #0009}
+#crew-cards button[aria-pressed=true] img{filter:none;clip-path:inset(2.5px 2.5px 0 round 12px 12px 0 0)}
+#crew-select #crew-hello{grid-column:1;display:flex;align-items:center;justify-content:center;gap:7px;height:58px;width:52px;padding:0;border-radius:15px}
+#crew-hello svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#crew-hello span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#crew-select #crew-go{grid-column:2/4;height:58px;border-radius:15px;font:800 italic 25px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em;
+  color:var(--navy);background:var(--amber);box-shadow:0 5px 0 #a8641a,0 12px 26px #0008}
+#crew-select #crew-go:active{transform:translateY(4px);box-shadow:0 1px 0 #a8641a}
+@media(min-width:900px) and (min-height:541px){
+  #crew-title{left:max(34px,env(safe-area-inset-left));top:max(28px,env(safe-area-inset-top))}
+  #crew-cards{gap:11px}
+  #crew-select #crew-cards button{width:128px;font-size:15px}
+  #crew-cards img{height:104px}
+  #crew-panel{gap:14px;grid-template-columns:auto auto auto auto minmax(190px,250px)}
+  #crew-select #crew-hello,#crew-select #crew-go{grid-column:auto;height:64px}
+}
+@media(max-width:560px){
+  #crew-panel{grid-template-columns:52px minmax(0,1fr);gap:11px}
+  #crew-select .step{position:absolute;bottom:calc(100% + 15vh);width:46px;z-index:1}
+  #crew-select #crew-prev{left:var(--port)}#crew-select #crew-next{right:var(--star)}
+  #crew-cards{grid-column:1/-1}
+  #crew-select #crew-cards button{width:calc((100% - 28px)/4.45);min-width:78px;font-size:13px}
+  #crew-cards img{height:74px}
+  #crew-select #crew-go{grid-column:2}
+}
+/* Phone on its side: the person stands in the middle, the panels beside. */
+@media(max-height:540px){
+  #crew-title{right:auto;max-width:33vw}
+  #crew-title h2{font-size:33px}
+  #crew-title p{font-size:13px}
+  #crew-panel{position:static;display:contents}
+  #crew-select :is(.step,#crew-cards,#crew-hello,#crew-go){position:absolute}
+  #crew-select .step{bottom:calc(var(--low) + 2px);height:52px;width:46px}
+  #crew-select #crew-prev{left:var(--port)}
+  #crew-select #crew-next{left:calc(var(--port) + 54px)}
+  #crew-select #crew-hello{left:calc(var(--port) + 108px);bottom:calc(var(--low) + 2px);height:52px}
+  #crew-select #crew-go{right:var(--star);bottom:calc(var(--low) + 4px);width:min(238px,29vw);height:52px;font-size:22px}
+  #crew-cards{right:var(--star);bottom:calc(var(--low) + 68px);width:min(238px,29vw);flex-wrap:wrap;gap:7px;padding:3px 0;justify-content:flex-end}
+  #crew-select #crew-cards button{width:calc((100% - 14px)/3);min-height:0;padding-bottom:6px;font-size:11.5px;letter-spacing:0}
+  #crew-cards img{height:52px;margin-bottom:5px}
+}
+@media(prefers-reduced-motion:reduce){#crew-select *{transition:none!important}}
