@@ -12,3 +12,9 @@ Genera `public/tripulacion/` sin conexión. No interviene en `npm run build`.
 Para sumar a alguien al selector: `roster` en `src/crew-select.ts`, su saludo en `src/crew-greet.ts`, su estatura en `src/crew-stage.ts`, el bajo de su ropa en `src/crew-stand.ts` y una miniatura `<id>-cara.webp` de 256 px.
 
 `compose.py <id>` hace una vista previa. `MAKEHUMAN` apunta a los datos CC0 y `TRIPULACION_TMP` a la carpeta de trabajo. Nemo es una cara original. Infiesta, Gabi y Patoso se modelan con los parámetros de `people.py` a partir de cómo son los amigos de León, que dieron su conformidad el 23 de diciembre de 2026. Ninguna fotografía entra en las texturas, en Git ni en la web.
+
+## Caras medidas, pelo y manos
+
+- `ajuste.py <id> <marcas.pkl> <base.npz> <base_lm.npy>` ajusta los mandos de MakeHuman a 468 puntos medidos en fotografías privadas con MediaPipe (Apache 2.0), en local. Las fotos y sus puntos quedan fuera del repositorio. `caras.json` guarda solo los mandos resultantes y un desplazamiento suave.
+- `hair.py` hace pelo, barba, cejas y pestañas con tiras estrechas. La franja superior del atlas lleva los mechones, con transparencia; `alphaTest` los recorta en el juego.
+- `rig.py` cierra la mano sobre un cilindro de 14,5 mm de radio, el de la caña y la escota. `grip` y `thumb` son su centro y su eje.

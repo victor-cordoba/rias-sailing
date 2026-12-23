@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {bodyFor,dress} from './crew-body.ts'
+import {bodyFor,bodyPending,dress} from './crew-body.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {handleHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
@@ -57,7 +57,7 @@ export function skipperPose(s:Watch,helm:number){
       hand=at(body,.132,.305,-.385)
       hand[1]=Math.max(hand[1],base[1]+.042)
       grip=hand
-    }else hand=mix(plus(knee,[0,.071,.023]),[seat[0]-.253,1.125,seat[2]-.41],shift)
+    }else hand=mix(plus(knee,[0,.101,.012]),[seat[0]-.253,1.125,seat[2]-.41],shift)
     const elbow=hinge(shoulder,hand,[k*.60,-.46,.66],.318,.34)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,angle),link(hip,knee),
       link(knee,foot),turn(foot,yaw*.5+.14*k))
@@ -504,9 +504,10 @@ function figure(id:SkipperId,harness=false){
     // Transform rigid ranges in boat coordinates. The axial scale changes
     // with joint separation, so normals take the inverse-transpose.
     // Only the harness and the extension are left once the person is modelled.
-    const first=body?harnessStart:0
+    const modelled=body||id!=='gaspar'&&bodyPending(id)
+    const first=modelled?harnessStart:0
     geo.setDrawRange(first,(extension?faces.length:trimCount)-first)
-    let from=body?own:0
+    let from=modelled?own:0
     while(from<joints.length){
       const index=joints[from],{p:o,x,y,z}=frames[index]
       const inv=1/Math.max(1e-8,dot(y,y))

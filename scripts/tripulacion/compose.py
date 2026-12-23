@@ -1,4 +1,5 @@
 from dress import *
+from hair import groom,strip,STRIP
 SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
 def assemble(id):
     bpy.ops.wm.open_mainfile(filepath=f'{TMP}/{id}.blend')
@@ -6,16 +7,19 @@ def assemble(id):
     for o in D:
         for m in list(o.modifiers):o.modifiers.remove(m)
     skin,jk,tr=D['skin'],D['jacket'],D['trousers'];H=Head(p,skin);parts={'skin':skin,'jacket':jk,'trousers':tr};bpy.context.view_layer.update()
-    e={'nemo':tilt(17,3,-13),'gabi':tilt(22,8,-7),'infiesta':HEADBAND,'patoso':HEADBAND}[id]
+    e={'nemo':tilt(17,3,-13),'gabi':__import__('hair').CAP,'infiesta':HEADBAND,'patoso':HEADBAND}[id]
     for o in hats(p,H):parts[o.name]=o
     if SHOE[id]:q,a,G=p.proxy('shoes_'+SHOE[id]);o=mesh('shoes',q,*polys(a));parts['shoes']=o
     q,a,G=p.proxy('eyes_low-poly');o=mesh('eyes',q,*polys(a));parts['eyes']=o
     if id=='nemo':parts['emblem']=emblem(p,H,parts['hat'],H.c[2]+.045,.019)
     if id in('gabi','patoso'):
         parts['vest']=vest(p,jk)
-    hs,fn=hairs(p,skin,H,e)
+    hs,fn=groom(p,skin,H,e) if 'cara' in p.P else hairs(p,skin,H,e)
     for i,(k,s,_) in enumerate(hs):
-        me=bpy.data.meshes.new('hair');me.from_pydata(s['v'].tolist(),[],s['f'].tolist());o=bpy.data.objects.new('hair%d'%i,me);bpy.context.scene.collection.objects.link(o);parts['hair%d'%i]=o
+        me=bpy.data.meshes.new('hair');me.from_pydata(s['v'].tolist(),[],s['f'].tolist());
+        if 'uv' in s:
+            u=s['uv'][s['f']].reshape(-1,2).copy();solid=u[:,1]<0;u[:,1]=1-(u[:,1]*.92);u[solid]=(.5,.02);me.uv_layers.new(name='pelo').data.foreach_set('uv',u.astype('f').ravel())
+        o=bpy.data.objects.new('hair%d'%i,me);bpy.context.scene.collection.objects.link(o);parts['hair%d'%i]=o
         c=me.color_attributes.new('Col','FLOAT_COLOR','POINT');c.data.foreach_set('color',np.c_[s['c'],np.ones(len(s['c']))].astype('f').ravel());me.normals_split_custom_set_from_vertices(s['n'].tolist())
     return p,H,parts,hs,fn,e
 if __name__=='__main__':
@@ -23,6 +27,8 @@ if __name__=='__main__':
     C={'nemo':(.8,.40,.03),'gabi':(.018,.028,.07),'infiesta':(.05,.046,.046),'patoso':(.8,.8,.78)}[id];navy=(.012,.025,.05)
     col=dict(jacket=C,trousers=navy,hat=navy,brim=navy,brimlow=navy,button=navy,emblem=(.75,.5,.15),band=(.01,.018,.035),crown=(.8,.8,.78),visor=(.01,.01,.012),visorlow=(.01,.01,.012),cord=(.75,.5,.15),scarf=(.45,.03,.025),tail=(.45,.03,.025),vest=(.6,.03,.02))
     hm=mat('hair',rough=.5);n=hm.node_tree;t=n.nodes.new('ShaderNodeVertexColor');t.layer_name='Col';n.links.new(t.outputs['Color'],n.nodes['Principled BSDF'].inputs['Base Color'])
+    if 'cara' in p.P:
+        v,a=strip();im=bpy.data.images.new('pelo',v.shape[1],v.shape[0],alpha=True,float_buffer=True);im.colorspace_settings.name='Non-Color';im.pixels.foreach_set(np.stack([v,v,v,a],-1)[::-1].astype('f').ravel());x=n.nodes.new('ShaderNodeTexImage');x.image=im;g=n.nodes.new('ShaderNodeMix');g.data_type='RGBA';g.blend_type='MULTIPLY';g.inputs[0].default_value=1;n.links.new(t.outputs['Color'],g.inputs[6]);n.links.new(x.outputs['Color'],g.inputs[7]);n.links.new(g.outputs[2],n.nodes['Principled BSDF'].inputs['Base Color']);n.links.new(x.outputs['Alpha'],n.nodes['Principled BSDF'].inputs['Alpha'])
     if id=='gabi':col.update(dict.fromkeys(('hat','brim','brimlow','button'),(.45,.38,.26)))
     if id=='patoso':col['trousers']=(.62,.23,.20)
     if id=='infiesta':col['band']=(.006,.006,.007)

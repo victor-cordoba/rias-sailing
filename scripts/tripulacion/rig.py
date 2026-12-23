@@ -20,7 +20,9 @@ def rot(ax,deg):
     return np.array(Matrix.Rotation(math.radians(deg),3,Vector(ax)))
 class Person:
     def __init__(s,id):
-        P=s.P=people[id];s.id=id;s.raw=v=mh.body(P['mix']);s.m,a=mh.pack('base.pack');s.a=a
+        P=s.P=people[id];s.id=id;v=mh.body(P['mix'])
+        if 'cara' in P:v=s.warp(v,P['cara'])
+        s.raw=v;s.m,a=mh.pack('base.pack');s.a=a
         s.g=v[:13380,1].min();s.rest=s.conv(v)
         s.joint={k:s.rest[i].mean(0) for k,i in s.m['joints'].items()}
         s.names=[b['name'] for b in s.m['bones']];n=len(v)
@@ -29,6 +31,15 @@ class Person:
         s.G=np.zeros((n,len(BONES)))
         for i,b in enumerate(s.names):s.G[:,BONES.index(group(b))]+=s.W[:,i]
         s.pose()
+    def warp(s,v,c):
+        # finish the fitted face: each landmark drags its surroundings
+        V=np.array(c['marcas']);W=np.array(c['pesos'])[...,None];m=(v[V]*W).sum(1);d=np.array(c['resto'])*.01;d=np.stack([d[:,0],d[:,2],-d[:,1]],1)
+        out=v.copy()
+        for i in range(0,len(v),2000):
+            D=((v[i:i+2000,None]-m[None])**2).sum(2);k=np.exp(-D/(2*.085**2));out[i:i+2000]+=.85*(k@d)/(k.sum(1,keepdims=True)+.6)
+        return out
+    def mark(s,i,posed=True):
+        c=s.P['cara'];return ((s.body if posed else s.rest)[np.array(c['marcas'])[i]]*np.array(c['pesos'])[i][...,None]).sum(-2)
     def conv(s,p):return np.stack([p[:,0]*S,-p[:,2]*S,(p[:,1]-s.g)*S],1)
     def h(s,b):return s.joint[b+'____head'] if b+'____head' in s.joint else s.rest[s.m['joints'][s.bone(b)['head']]].mean(0)
     def t(s,b):return s.rest[s.m['joints'][s.bone(b)['tail']]].mean(0)
@@ -44,6 +55,26 @@ class Person:
             lat=i-p;lat/=np.linalg.norm(lat);f=m-w;f/=np.linalg.norm(f);n=np.cross(f,lat)
             th=s.h('finger1-3'+sd)-w
             if th@n<0:n=-n   # palm side
+            if 'cara' in s.P:
+                # the closed hand wraps a real cylinder: palm, fingers and thumb
+                from scipy.optimize import minimize
+                rad=.0145;lat=lat-f*(lat@f);lat/=np.linalg.norm(lat);n=np.cross(f,lat);n*=np.sign(th@n)
+                M=[s.h(f'finger{q}-1{sd}') for q in range(2,6)];c=np.mean(M,axis=0)+n*(rad+.0115)+f*.006;s.axis=getattr(s,'axis',{});s.axis[sd]=(c,lat)
+                for q,m0 in zip(range(2,6),M):
+                    J=[s.h(f'finger{q}-{j}{sd}') for j in (1,2,3)]+[s.t(f'finger{q}-3{sd}')];Ls=[np.linalg.norm(b-a) for a,b in zip(J,J[1:])];o=np.array([(m0-c)@f,(m0-c)@n]);thick=(.0100,.0085,.0075) if q<5 else (.0088,.0074,.0066)
+                    t0=np.array([.85,1.25,.75] if q<5 else [.05,1.35,1.0])
+                    def cost(t):
+                        x=o.copy();e=0
+                        for a,l,k in zip(np.cumsum(t),Ls,thick):
+                            d=np.array([math.cos(a),math.sin(a)]);
+                            for u in(.3,.6,.95):e+=(np.linalg.norm(x+d*l*u)-rad-k)**2*1e4*(4 if np.linalg.norm(x+d*l*u)<rad+k else 1)
+                            x=x+d*l
+                        return e+.10*((t-t0)**2).sum()
+                    t=minimize(cost,t0,method='Nelder-Mead',options=dict(maxiter=600)).x;t=np.clip(t,-.25,[1.55,1.85,1.3])
+                    for j,a in zip((1,2,3),np.cumsum(t)):want[f'finger{q}-{j}{sd}']=(f'finger{q}-{j}{sd}',f'finger{q}-{j+1}{sd}' if j<3 else None,('hand',math.cos(a)*f+math.sin(a)*n))
+                k0=s.h('finger1-1'+sd);P1=c+lat*.040+n*(rad+.006)*.75-f*(rad+.012)*.9;P2=c+lat*.046+n*(rad+.0105)-f*.004;P3=c+lat*.036+n*(rad+.008)*.75+f*(rad+.012)
+                want['finger1-1'+sd]=('finger1-1'+sd,'finger1-2'+sd,('hand',P1-k0));want['finger1-2'+sd]=('finger1-2'+sd,'finger1-3'+sd,('hand',P2-P1));want['finger1-3'+sd]=('finger1-3'+sd,None,('hand',P3-P2))
+                continue
             ax=np.cross(f,n) # rotates fingers towards the palm
             for q in range(2,6):
                 for j,d in ((1,62),(2,82),(3,48)):curl[f'finger{q}-{j}{sd}']=rot(ax,d-(q==5)*4+(5-q)*-1.5)
@@ -79,6 +110,7 @@ class Person:
             tip=R[f'finger3-2{sd}']@s.h(f'finger3-3{sd}')+T[f'finger3-2{sd}']
             s.J['grip'+sd]=(m+tip+(R[f'finger3-1{sd}']@s.h(f'finger3-2{sd}')+T[f'finger3-1{sd}']))/3
             s.J['thumb'+sd]=(i-p)/np.linalg.norm(i-p)
+            if 'cara' in s.P:c,a=s.axis[sd];W='wrist'+sd;s.J['grip'+sd]=R[W]@c+T[W];s.J['thumb'+sd]=R[W]@a
     def apply(s,p,RB,TB):return np.einsum('vij,vj->vi',RB,p)+TB
     def proxy(s,name):
         p,a=fit(name,s.raw);r=a['refs'].reshape(-1,3).astype(int);w=np.clip(a['weights'].reshape(-1,3),0,None);w/=w.sum(1,keepdims=True)
