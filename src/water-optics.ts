@@ -79,16 +79,21 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile){
   const delta=uv.sub(flat)
   const limit=delta.dot(delta).mul(1/(.145*.145)).add(1).sqrt()
   const projected=flat.add(delta.mul(bend).div(limit))
-  mirror.uvNode=projected.clamp(.001,.999)
+  // Past the sides of the picture the image folds back on itself. Fading it
+  // out there drew a dark band down both edges of an upright phone.
+  const folded=vec2(projected.x.abs().oneMinus().abs().oneMinus(),projected.y)
+  mirror.uvNode=folded.clamp(.001,.999)
   function sample(cinematic:boolean){
     const view=normalView.dot(positionViewDirection).abs().min(1)
     const fresnel=view.oneMinus().pow(5).mul(.979).add(.021)
     const positive=cinematic?smoothstep(-.095,.038,reflectVector.y):smoothstep(-.048,.017,reflectVector.y)
     if(cinematic){
-      const edge=projected.min(projected.oneMinus())
+      const edge=projected.y.min(projected.y.oneMinus())
       // If the reflected ray leaves the screen or hits another wave,
       // keep the prefiltered sky already present in the sea material.
-      const visible=smoothstep(.005,.078,edge.x.min(edge.y)).mul(positive)
+      // Far away a pixel holds many facets. One sharp sample of the mirror
+      // would leave dark flecks there, so the filtered sky takes over.
+      const visible=smoothstep(.005,.078,edge).mul(positive).mul(smoothstep(25,210,distance).mul(.86).oneMinus())
       // Approximate unresolved slope variance across a pixel with the
       // curvature of the fifth-power Fresnel term. Fade its contribution
       // near grazing incidence to keep the reflected fraction below one.

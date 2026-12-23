@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.17.0 del repositorio · 4 veleros · 25 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.18.0 del repositorio · 4 veleros · 25 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -102,4 +102,4 @@ Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 30 horas
 
 [Guía de mandos](docs/JUGAR.md) · [Novedades](CHANGELOG.md) · [Créditos](ASSETS.md) · [Archivo de pruebas](docs/pruebas/)
 
-Relieve y ortofotos del IGN, PNOA y Xunta de Galicia, CC BY 4.0 · [Fuentes y licencias](GEODATA.md). Simulación de entretenimiento sin validez para navegación real.
+Relieve y ortofotos del IGN, PNOA y Xunta de Galicia, y fondo de EMODnet Bathymetry, CC BY 4.0 · [Fuentes y licencias](GEODATA.md). Simulación de entretenimiento sin validez para navegación real.

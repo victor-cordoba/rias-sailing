@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.18.0 · El mar
+
+- El color, las olas y la espuma del agua se resuelven en cada píxel. La luz sigue la misma ola que mueve el barco, también lejos de él, sin facetas ni cortes entre triángulos.
+- Fondo en toda la ría con la batimetría de EMODnet: arena clara y algas en Cíes, turquesa en las playas, azul mar adentro y agua más verde y turbia hacia San Simón.
+- Rizado nuevo con rachas, destellos del sol más anchos cuando hay viento y reflejo de velas y casco roto por las ondas.
+- Borreguillos rasgados que dejan encaje tras la cresta, estela que se abre en hebras y agua blanca en la costa según el mar que llega.
+- Ahorro tiene su propio mar, con las mismas olas y colores y menos cálculo, para los móviles más justos. El fondo solo se calcula donde se ve.
+
 ## 0.17.0 · Portada, tripulantes, Sito y las Cíes
 
 - **Portada nueva**. El logo ocupa toda la pantalla: el sol tras las Cíes, la vela y la espuma, que se dibuja mientras carga. El título estrena letra. Las banderas náuticas pasan a ser la carga: siete fardos que se abren uno a uno según arranca el juego y deletrean «CARALLO».

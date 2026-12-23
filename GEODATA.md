@@ -389,3 +389,13 @@ Reconocimiento previo, pendiente de modelar. PNOA Máxima Actualidad, IGN y Xunt
 En el detalle de 1200 × 1000 píxeles el origen superior izquierdo es E 516320, N 4671470 m. Como guía de redigitalización, el eje del abrigo pasa aproximadamente por (450,530), (290,268) y (465,80) en píxeles. La rampa se distingue entre (610,546), (630,406), (745,423) y (723,560). Revisar el contorno de escollera, la rampa y los fondeos antes de definir obstáculos para el barco y la carta. La ortofoto no da cotas ni calados.
 
 Contrastar con las fotografías de Turismo de Vigo del [club y la escuela de vela](https://www.turismodevigo.org/sites/turismodevigo/files/lug330.jpg), [la playa de Canido](https://www.turismodevigo.org/sites/turismodevigo/files/lug204.jpg), [Fuchiños](https://www.turismodevigo.org/sites/turismodevigo/files/lug203.jpg) y [A Sobreira](https://www.turismodevigo.org/sites/turismodevigo/files/lug233.jpg). Referencias de consulta sin redistribución. La fachada blanca del club, la terraza, los ventanales oscuros y las rocas del abrigo son las primeras referencias para reconocerlo desde cubierta.
+
+## Fondo para el color del agua
+
+`fondo.webp` cubre el atlas a 16 m por píxel. R guarda la raíz de la profundidad entre 40 m, G la parte de arena y B la distancia a la orilla en metros más 128. Se dibuja, pero ninguna colisión, calado ni medida de la simulación lo consulta.
+
+- Mar adentro manda EMODnet, de unos 115 m por celda. Sus celdas de tierra se rellenan con el mar vecino.
+- A menos de 50 m de la orilla manda un perfil supuesto: 4,5 % en playa y 16 % en roca. Entre 50 y 240 m se funden los dos.
+- Las playas salen de los perfiles que ya usa el juego y de los píxeles claros de la ortofoto junto al agua.
+- San Martiño conserva su propio fondo de 2 m por píxel.
+- Las algas, la turbidez y el tono son una interpretación visual. No es una carta ni sirve para navegar.
