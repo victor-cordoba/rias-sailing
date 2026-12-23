@@ -24,10 +24,19 @@ class Person:
         if 'cara' in P:v=s.warp(v,P['cara'])
         s.raw=v;s.m,a=mh.pack('base.pack');s.a=a
         s.g=v[:13380,1].min();s.rest=s.conv(v)
-        s.joint={k:s.rest[i].mean(0) for k,i in s.m['joints'].items()}
         s.names=[b['name'] for b in s.m['bones']];n=len(v)
         s.W=np.zeros((n,len(s.names)))
         o=a['wOff'].astype(int);row=np.repeat(np.arange(n),np.diff(o));np.add.at(s.W,(row,a['wBone'].astype(int)),a['wVal']);s.W/=np.maximum(1e-9,s.W.sum(1,keepdims=True))
+        if 'cabeza' in P: # a sailor's back, not a mannequin's: less seat and less hollow above it
+            x,y,z=s.rest.T;hz=s.rest[s.m['joints'][s.bone_('upperleg01.L')['head']]].mean(0)[2];back=np.clip(y/.05,0,1)*(abs(x)<.26)*(np.arange(len(x))<13380)
+            y+=back*(.012*np.exp(-((z-hz-.155)/.060)**2)-.009*np.exp(-((z-hz-.01)/.075)**2));side=np.clip((abs(x)-.06)/.06,0,1)*(abs(x)<.2);x+=np.sign(x)*side*.012*np.exp(-((z-hz-.17)/.075)**2)
+            # seven heads and a half from chin to crown, and shoulders to match: the average mesh has eight
+            sh=np.clip((abs(x)-.07)/.10,0,1);sh=sh*sh*(3-2*sh)*np.clip((z-hz-.18)/.12,0,1);x-=np.sign(x)*.016*sh
+            G=np.zeros(len(v))
+            for i,b in enumerate(s.names):
+                if group(b)=='head':G+=s.W[:,i]
+            c=s.rest[s.m['joints'][s.bone_('head')['head']]].mean(0);s.rest+=(s.rest-c)*(G*(P['cabeza'].get('escala',1.08)-1))[:,None]
+        s.joint={k:s.rest[i].mean(0) for k,i in s.m['joints'].items()}
         s.G=np.zeros((n,len(BONES)))
         for i,b in enumerate(s.names):s.G[:,BONES.index(group(b))]+=s.W[:,i]
         s.pose()
@@ -43,6 +52,7 @@ class Person:
     def conv(s,p):return np.stack([p[:,0]*S,-p[:,2]*S,(p[:,1]-s.g)*S],1)
     def h(s,b):return s.joint[b+'____head'] if b+'____head' in s.joint else s.rest[s.m['joints'][s.bone(b)['head']]].mean(0)
     def t(s,b):return s.rest[s.m['joints'][s.bone(b)['tail']]].mean(0)
+    def bone_(s,b):return next(q for q in s.m['bones'] if q['name']==b)
     def bone(s,b):return s.m['bones'][s.names.index(b)]
     def pose(s):
         want={};curl={}

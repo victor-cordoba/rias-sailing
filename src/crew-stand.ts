@@ -44,9 +44,9 @@ export function handsFor(id:Role):Hands|undefined{
 type Hem={colour:number,rough:number,top:number,bottom:number,edge?:number}
 const hems:Partial<Record<Role,Hem>>={
   nemo:{colour:0xd59a2c,rough:.55,top:.10,bottom:-.105,edge:0x1d2f45},
-  gabi:{colour:0xd3d5d6,rough:.75,top:.11,bottom:-.085},
-  infiesta:{colour:0x46423f,rough:.95,top:.10,bottom:-.085},
-  patoso:{colour:0xd9d9d4,rough:.9,top:.11,bottom:-.095},
+  gabi:{colour:0xd3d5d6,rough:.75,top:.11,bottom:-.055},
+  infiesta:{colour:0x46423f,rough:.95,top:.10,bottom:-.050},
+  patoso:{colour:0xd9d9d4,rough:.9,top:.11,bottom:-.068},
   capitan:{colour:0x1b2740,rough:.92,top:.11,bottom:-.12}
 }
 
@@ -85,7 +85,9 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
     packs.set(a.data,pack)
     geo.setAttribute(name,new T.InterleavedBufferAttribute(pack,a.itemSize,a.offset,a.normalized))
   }
-  const lap=new Set(hands.lap),faces=body.geo.index!.array,kept=new Uint16Array(faces.length)
+  // Only the front crumples on a lap: the back already hangs as it should.
+  const seated=body.geo.getAttribute('position')
+  const lap=new Set(Array.from(hands.lap).filter(i=>seated.getZ(i)<.015)),faces=body.geo.index!.array,kept=new Uint16Array(faces.length)
   let count=0
   for(let i=0;i<faces.length;i+=3){
     if(hems[id]&&lap.has(faces[i])&&lap.has(faces[i+1])&&lap.has(faces[i+2]))continue
@@ -189,7 +191,7 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
       soften(ring,6,false)
     }
     for(let row=rows-2;row>=0;row--)for(let i=0;i<around;i++)
-      reach[row][i]=Math.max(reach[row][i],reach[row+1][i]-.003)
+      reach[row][i]=Math.max(reach[row][i],reach[row+1][i]-.006)
     const xyz:number[]=[],uv:number[]=[],rgb:number[]=[],index:number[]=[],si:number[]=[],sw:number[]=[]
     const bone=['pelvis','th1.L','th1.R','spine'].map(b=>bones.indexOf(b)),tone=new T.Color(),plain=new T.Color(colour)
     // An extra row turns the edge inwards, so the hem has a thickness.
@@ -200,10 +202,12 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
       const crease=(noise(u*5+17+3*v,v*9)-.5)*Math.sin(Math.PI*Math.min(1,v*1.15))
       const seam=T.MathUtils.smoothstep(i,0,12)*T.MathUtils.smoothstep(around-i,0,12)
       const fold=seam*(.024*free*pleat+.011*crease)
-      let r=reach[q][i]+.007+.010*free+Math.max(-.004,fold)
+      let r=reach[q][i]+.005+.006*free+Math.max(-.004,fold)
       if(row===rows-1)r-=.022
       else if(row===rows-2)r-=.004
       if(row<0)r-=.012
+      // Behind, the ring slips under the cloth that is kept.
+      r-=.030*T.MathUtils.smoothstep(-Math.cos(u),-.25,.35)
       const x=r*Math.sin(u),z=deep-r*Math.cos(u),y=hip+bottom+(top-bottom)*v+.006*Math.sin(3*u)*free+(row<0?.004:0)
       const legs=.42*free,left=legs*T.MathUtils.smoothstep(-x,-.09,.09),back=.5*v
       const share=[1-legs-back,left,legs-left,back]
