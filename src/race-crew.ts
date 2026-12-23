@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {bodyFor,dress} from './crew-body.ts'
 import {crewFrames,skipperPose} from './skipper.ts'
 import type {State} from './sim.ts'
 
@@ -203,8 +204,31 @@ function assemble(parent:T.Group,styles:Uniform[],name:string,local=true){
   mesh.visible=false
   parent.add(mesh)
   const bone=new T.Matrix4(),world=new T.Matrix4()
+  // Modelled sailors take over as soon as they arrive. The extension, the
+  // tiller and the benches (joints 14 to 16) stay in the shared batch.
+  const people:(ReturnType<typeof dress>|undefined)[]=styles.map(()=>undefined)
+  function sailor(index:number){
+    if(!people[index]){
+      const {style,colour}=styles[index],body=bodyFor(style%4%3?'nemo-equipo':'gabi-equipo')
+      if(!body)return
+      const person=dress(body,colour)
+      person.mesh.name='Regatista'
+      person.mesh.matrixAutoUpdate=false
+      mesh.add(person.mesh)
+      people[index]=person
+      for(const part of pieces[index])if(part.bone<14)for(let i=part.start;i<part.end;i++)p.setXYZ(i,0,0,0)
+    }
+    return people[index]
+  }
   function place(index:number,frames:Frame[],pose?:T.Matrix4){
+    const person=sailor(index)
+    if(person){
+      person.solve(frames,styles[index].helm?[undefined,frames[14].y]:[])
+      if(pose)person.mesh.matrix.copy(pose)
+      person.mesh.matrixWorldNeedsUpdate=true
+    }
     for(const part of pieces[index]){
+      if(person&&part.bone<14)continue
       const {x,y,z,p:o}=frames[part.bone]
       bone.set(x[0],y[0],z[0],o[0],x[1],y[1],z[1],o[1],x[2],y[2],z[2],o[2],0,0,0,1)
       const m=pose?world.multiplyMatrices(pose,bone).elements:bone.elements

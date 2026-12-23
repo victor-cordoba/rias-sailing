@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {delivered,goal,pierX,type Run} from './express.ts'
+import {delivered,fetching,goal,pierX,type Run} from './express.ts'
 
 const smooth=T.MathUtils.smoothstep
 const quay=new T.Vector3(-8.78,4.769,2)
@@ -30,8 +30,8 @@ export function cargoMotion(s:Run,ship:T.Object3D,scale:T.Vector3,boxes:T.Object
   for(const sling of slings)sling.visible=false
   for(let i=0;i<boxes.length;i++){
     const box=boxes[i],side=i%2?1:-1,row=Math.floor(i/2)
-    const lost=i===s.cargo&&s.spill>0
-    box.visible=i===slot||i<(phase==='select'?6:s.cargo)||lost
+    const lost=i===s.cargo&&s.spill>0,returning=i===s.cargo&&fetching(s)
+    box.visible=i===slot||i<(phase==='select'?6:s.cargo)||lost||returning
     if(!box.visible)continue
     // Match the local deck height, pitch and bank of each hull.
     box.scale.set(jet?.438:1.32,jet?.285:.61,jet?.31:.837)

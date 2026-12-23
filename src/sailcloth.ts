@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {noise} from './noise.ts'
 import {paintSailArt} from './sail-art.ts'
 
 // UVs run along the chord, so vertical seams converge towards the head.
@@ -6,7 +7,8 @@ import {paintSailArt} from './sail-art.ts'
 // with the same mesh and share a single draw call per sail.
 export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTexture){
   const canvas=document.createElement('canvas')
-  const w=canvas.width=512,h=canvas.height=1024,c=canvas.getContext('2d')!
+  const w=512,h=1024,sharp=2,W=canvas.width=w*sharp,H=canvas.height=h*sharp,c=canvas.getContext('2d')!
+  c.scale(sharp,sharp)
   const shade=c.createLinearGradient(0,0,w,0)
   shade.addColorStop(0,'#dad8cb')
   shade.addColorStop(.12,'#f6f5ee')
@@ -119,9 +121,9 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   }
   c.restore()
   paintSailArt(c,jib,cut)
-  const pixels=c.getImageData(0,0,w,h),data=pixels.data
+  const pixels=c.getImageData(0,0,W,H),data=pixels.data
   let seed=jib?892:481
-  for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
+  for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
     const grain=(seed>>>29)-4+((x^y)&1)*3-2
     for(let ch=0;ch<3;ch++)data[k+ch]+=grain
@@ -129,8 +131,20 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   c.putImageData(pixels,0,0)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
-  map.anisotropy=4
-  return {map,bump:relief??seamRelief(jib,w,h,panels)}
+  map.anisotropy=8
+  return {map,bump:relief??used(seamRelief(jib,w,h,panels))}
+}
+
+// Creases left by folding and flogging. Long in the direction of the
+// weft, shallower than the stitched seams.
+function used(map:T.DataTexture){
+  const {data,width:w,height:h}=map.image as {data:Uint8Array,width:number,height:number}
+  for(let j=0,p=0;j<h;j++)for(let i=0;i<w;i++,p++){
+    const u=i/w,v=j/h
+    const crease=(noise(u*3.1+4*v,v*23)-.5)*17+(noise(u*17-9*v,v*61+u*5)-.5)*8
+    data[p]=Math.max(0,Math.min(255,Math.round(data[p]+crease)))
+  }
+  return map
 }
 
 // Linear height field independent of the printed insignia, draft strips

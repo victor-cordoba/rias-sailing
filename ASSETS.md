@@ -175,7 +175,7 @@ El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno
 
 ### Agua, tráfico y fauna
 
-[Gaspar y los arroaces](src/dolphin.ts) comparten una geometría original articulada por vértices. Gaspar es un homenaje lúdico. Su silueta, sus saltos y las gafas del episodio secreto son interpretaciones del juego. Las sardinas torpedo, la pequeña escena de rescate y los sonidos sintetizados se han creado aquí.
+[Gaspar y los arroaces](src/dolphin.ts) comparten una geometría original articulada por vértices. Gaspar es un homenaje lúdico. Su silueta, sus saltos y las gafas del episodio secreto son interpretaciones del juego. El [modelo de Gaspar](scripts/gaspar/README.md), su gorra, gafas, cadena y altavoz se generan con código propio y sin marcas comerciales. Las dos escenas de rescate y los sonidos sintetizados se han creado aquí.
 
 [El casco y los paneles de Guixar](src/coaster.ts), las letras de A Laxe, las nubes, el acero torneado, [los rociones](src/bow-wave.ts) y la espuma se generan por código. Las fotos de [A Laxe](https://commons.wikimedia.org/?curid=186230568), [Cangas](https://commons.wikimedia.org/?curid=19257617) y [Rodas](https://commons.wikimedia.org/?curid=48695675) se usan para comparar encuadres. Ningún píxel de estas fotos se empaqueta en la escena.
 
@@ -223,7 +223,7 @@ El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://gith
 
 [La primera línea de Baiona](src/baiona-land.ts) y la vegetación de [Monteferro y Cangas](src/woodland.ts) reutilizan el atlas y la máscara de [GEODATA](GEODATA.md). Las agrupaciones de casas y árboles son aproximaciones. El hormigón, el verdín y la chapa del [muelle](src/quay-finish.ts) se generan por procedimiento. No se han incorporado retratos, texturas de pago ni fotografías particulares.
 
-La noche de Augacero comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Los peces de Gaspar y la columna de agua comparten el mapa de rociones de la planeadora.
+La noche de Augacero comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Las salpicaduras de Gaspar comparten el mapa de rociones de la planeadora.
 
 ### Ventanas y galerías de las dos orillas
 
@@ -283,3 +283,15 @@ Modelos originales en [gamelas.ts](src/gamelas.ts) con [carpintería compartida]
 ## ILCA · Regatista y cincha
 
 Geometría, guantes y posturas originales. [Referencias fotográficas y vistas propias](docs/revisiones/ilca-hiking/). Se consultaron las fotos de ILCA como referencia visual y se mantuvieron fuera de la distribución conforme a las [exclusiones de licencia](https://github.com/morgan3d/sailing/blob/f08b1501e1c22047690da6755db33e38b310a6fa/LICENSE.txt#L2). Los JPEG de diagnóstico del repositorio se generaron a partir de las mallas del juego.
+
+## Arbolado, monte y granito
+
+`public/geodata/{arboles,copas}*.webp`, `monte.webp` y `roca.webp` son trabajo propio, generado el 23-12-2026 con `scripts/costa/` (Blender `bpy` y NumPy como herramientas). No contienen fotografías ni recursos de terceros. Especies, alturas, copas y grietas son escénicas: el color general sigue viniendo de la ortofoto del PNOA y ni el relieve ni las colisiones cambian.
+
+## Tripulación modelada
+
+`public/tripulacion/` contiene a Nemo, Gabi, Infiesta y Grumete Patoso y las versiones ligeras para rivales y tráfico. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
+
+Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de Nemo y las de los rivales son originales. Infiesta, Gabi y Grumete Patoso recuerdan a amigos del titular, que el 23-12-2026 confirmó que los tres están de acuerdo en salir reconocibles y con ese nombre. Las fotos solo sirvieron de guía visual: no hay ninguna en Git, en las texturas ni en la web. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. Gaspar conserva su modelo anterior.
+
+Límites: manos modeladas cerradas, sin gestos ni parpadeo; la figura anterior aparece mientras se descarga la nueva o si falla la red.

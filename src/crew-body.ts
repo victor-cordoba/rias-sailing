@@ -1,0 +1,265 @@
+import * as T from 'three/webgpu'
+import {mix as mixed,normalMap,texture,vec3,vec4} from 'three/tsl'
+import {arrivals} from './arrivals.ts'
+import {at,cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
+
+// Modelled crew. One skinned mesh per person, bound in a seated pose with
+// both hands closed, driven by the same joint frames as the procedural
+// figures. Right, up, aft, in metres. scripts/tripulacion builds the files.
+type Joints=Record<string,V>
+type Range=[number,number]
+type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],
+  arrays:{position:Range,normal:Range,uv:Range,colour:Range,skin:Range,weight:Range,index:Range}}
+type M=[V,V,V] // columns
+const names=['ua1','ua2','fa1','fa2','hand','th1','th2','shin','foot'] as const
+
+const times=(a:M,v:V):V=>plus(plus([a[0][0]*v[0],a[0][1]*v[0],a[0][2]*v[0]],a[1],v[1]),a[2],v[2])
+const compose=(a:M,b:M):M=>[times(a,b[0]),times(a,b[1]),times(a,b[2])]
+const flip=(a:M):M=>[[a[0][0],a[1][0],a[2][0]],[a[0][1],a[1][1],a[2][1]],[a[0][2],a[1][2],a[2][2]]]
+const scale=(a:V,k:number):V=>[a[0]*k,a[1]*k,a[2]*k]
+function basis(y:V,x:V):M{
+  const b=unit(y),a=unit(plus(x,b,-dot(x,b)))
+  return [a,b,cross(a,b)]
+}
+// Shortest rotation that carries one direction to another.
+function swing(from:V,to:V):M{
+  const a=unit(from),b=unit(to),axis=cross(a,b),c=dot(a,b)
+  if(c<-.9999)return [[1,0,0],[0,1,0],[0,0,1]]
+  const k=1/(1+c),[x,y,z]=axis
+  return [[c+k*x*x,z+k*x*y,-y+k*x*z],[-z+k*x*y,c+k*y*y,x+k*y*z],[y+k*x*z,-x+k*y*z,c+k*z*z]]
+}
+// Blend two nearby rotations by their columns and square them up again.
+function blend(a:M,b:M,t:number):M{
+  const y=unit(mix(a[1],b[1],t)),x=mix(a[0],b[0],t)
+  return length(x)<.05?a:basis(y,x)
+}
+function tilt(a:number):M{
+  const c=Math.cos(a),s=Math.sin(a)
+  return [[1,0,0],[0,c,s],[0,-s,c]]
+}
+// Middle joint of a two-segment limb. Both segments stretch evenly when
+// the pose asks for a little more reach than this person has.
+function bend(a:V,b:V,pole:V,r:number,q:number){
+  const span=minus(b,a),d=Math.max(.02,length(span)),axis=scale(span,1/d)
+  const k=Math.max(1,d/((r+q)*.998)),t=(d*d+(r*r-q*q)*k*k)/(2*d)
+  const side=unit(plus(pole,axis,-dot(pole,axis)))
+  return {joint:plus(plus(a,axis,t),side,Math.sqrt(Math.max(0,r*r*k*k-t*t))),normal:cross(side,axis)}
+}
+
+export function crewSolver(header:Pick<Header,'bones'|'joints'>){
+  const {bones,joints:j}=header,matrices=new Float32Array(16*bones.length)
+  const slot=new Map(bones.map((n,i)=>[n,i]))
+  const thumbs=[0,0]
+  function put(name:string,r:M,p:V,pivot:V){
+    const o=(slot.get(name)??0)*16,t=minus(p,times(r,pivot))
+    for(let c=0;c<3;c++){
+      for(let i=0;i<3;i++)matrices[o+4*c+i]=r[c][i]
+      matrices[o+4*c+3]=0
+    }
+    matrices.set(t,o+12)
+    matrices[o+15]=1
+  }
+  const sides=[1,-1].map((k,i)=>{
+    const s=i?'.R':'.L',g=(n:string)=>j[n+s]
+    const upper=length(minus(g('fa1'),g('ua1'))),fore=length(minus(g('hand'),g('fa1')))
+    const thigh=length(minus(g('shin'),g('th1'))),shin=length(minus(g('foot'),g('shin')))
+    // Reference planes of the elbow and the knee in the bound pose.
+    const plane=(a:V,m:V,b:V)=>{
+      const axis=unit(minus(b,a)),p=minus(m,a)
+      return cross(unit(plus(p,axis,-dot(p,axis))),axis)
+    }
+    const arm=plane(g('ua1'),g('fa1'),g('hand')),leg=plane(g('th1'),g('shin'),g('foot'))
+    const thumb=unit(g('thumb')),reach=minus(g('grip'),g('hand'))
+    const fingers=unit(plus(reach,thumb,-dot(reach,thumb)))
+    return {k,s,g,upper,fore,thigh,shin,thumb,reach,
+      hand:flip(basis(thumb,cross(thumb,fingers))),
+      ua:flip(basis(minus(g('fa1'),g('ua1')),arm)),fa:flip(basis(minus(g('hand'),g('fa1')),arm)),
+      th:flip(basis(minus(g('shin'),g('th1')),leg)),sh:flip(basis(minus(g('foot'),g('shin')),leg))}
+  })
+  const flex=(()=>{
+    const d=minus(j['shin.L'],j['th1.L'])
+    return Math.atan2(-d[2],-d[1])
+  })()
+
+  // A shaft is the axis a closed hand holds. Without one the hand keeps
+  // the lateral axis of its frame.
+  function solve(frames:Frame[],shafts:(V|undefined)[]=[]){
+    const trunk=frames[0],chest:M=[trunk.x,trunk.y,trunk.z],root=trunk.p
+    const inChest=(p:V)=>plus(root,times(chest,minus(p,j.pelvis)))
+    put('chest',chest,inChest(j.chest),j.chest)
+    // The lower back rounds as the thighs come up.
+    let fold=0
+    for(const i of [5,11]){
+      const d=plus(minus(frames[i].p,root),frames[i].y,1)
+      fold+=.5*Math.atan2(-dot(d,chest[2]),-dot(d,chest[1]))
+    }
+    const round=Math.max(-.42,Math.min(.34,.36*(fold-flex)))
+    const pelvis=compose(chest,tilt(round)),waist=compose(chest,tilt(.5*round))
+    put('pelvis',pelvis,root,j.pelvis)
+    const low=plus(root,times(pelvis,minus(j.spine,j.pelvis)))
+    put('spine',waist,mix(low,inChest(j.spine),.5),j.spine)
+    // The pose places the head relative to the collar.
+    const skull:M=[frames[1].x,frames[1].y,frames[1].z]
+    const shift=minus(frames[1].p,at(trunk,0,.546,0))
+    const neck=blend(chest,skull,.5),collar=plus(inChest(j.neck),shift,.45)
+    put('neck',neck,collar,j.neck)
+    put('head',skull,plus(plus(collar,times(neck,minus(j.head,j.neck))),shift,.55),j.head)
+    for(const [i,q] of sides.entries()){
+      const {g,s,k}=q,f=k>0?2:8
+      const grip=frames[f+2].p,elbow=frames[f+1].p,own=frames[f+2]
+      const rest=inChest(g('ua1'))
+      const axis=unit(shafts[i]??own.x),limit=q.upper+q.fore
+      // A hand close to the shoulder lets the elbow hang down and outwards.
+      const tuck=1-smooth(.34,.82,length(minus(grip,rest))/limit)
+      const hang=plus(plus(scale(chest[1],-1),chest[0],.42*k),chest[2],.2)
+      const aim=(from:V,to:V)=>mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
+      // Orientation of the fist: around the shaft, knuckles away from the
+      // elbow. The wrist moves the elbow a little, so settle it twice.
+      let joint=mix(elbow,plus(rest,hang,q.upper*.8),tuck),wrist=grip,shoulder=rest
+      let fist=chest,hinge=bend(rest,grip,aim(rest,grip),q.upper,q.fore)
+      for(let pass=0;pass<2;pass++){
+        const pull=minus(grip,joint)
+        const point=unit(plus(pull,axis,-dot(pull,axis)))
+        const about=(sign:number)=>{
+          const t=scale(axis,sign)
+          return compose(basis(t,cross(t,point)),q.hand)
+        }
+        fist=about(1)
+        const other=about(-1),natural=compose(chest,swing(minus(g('hand'),g('fa1')),times(flip(chest),pull)))
+        const near=(m:M)=>dot(m[0],natural[0])+dot(m[1],natural[1])+dot(m[2],natural[2])
+        // Keep the thumb on its side until the other one is clearly easier.
+        const gain=near(fist)-near(other)
+        if(!thumbs[i])thumbs[i]=gain<0?-1:1
+        else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
+        if(thumbs[i]<0)fist=other
+        wrist=minus(grip,times(fist,q.reach))
+        const span=minus(wrist,rest)
+        shoulder=plus(rest,unit(span),.05*smooth(.80,1.16,length(span)/limit))
+        hinge=bend(shoulder,wrist,aim(shoulder,wrist),q.upper,q.fore)
+        joint=hinge.joint
+      }
+      const ua=compose(basis(minus(hinge.joint,shoulder),hinge.normal),q.ua)
+      const fa=compose(basis(minus(wrist,hinge.joint),hinge.normal),q.fa)
+      const base=inChest(g('clav'))
+      const clav=compose(swing(minus(rest,base),minus(shoulder,base)),chest)
+      put('clav'+s,clav,base,g('clav'))
+      const arm=compose(swing(times(clav,minus(g('fa1'),g('ua1'))),minus(hinge.joint,shoulder)),clav)
+      put('ua1'+s,blend(arm,ua,.45),shoulder,g('ua1'))
+      const along=(a:string,m:string,b:string,p:V,e:V)=>mix(p,e,length(minus(g(m),g(a)))/length(minus(g(b),g(a))))
+      put('ua2'+s,ua,along('ua1','ua2','fa1',shoulder,hinge.joint),g('ua2'))
+      put('fa1'+s,fa,hinge.joint,g('fa1'))
+      const roll=compose(swing(times(fist,minus(g('hand'),g('fa1'))),minus(wrist,hinge.joint)),fist)
+      put('fa2'+s,blend(fa,roll,.6),along('fa1','fa2','hand',hinge.joint,wrist),g('fa2'))
+      put('hand'+s,fist,wrist,g('hand'))
+      const hip=plus(root,times(pelvis,minus(g('th1'),j.pelvis)))
+      const knee=frames[f+4].p,ankle=frames[f+5].p
+      const leg=bend(hip,ankle,minus(knee,mix(hip,ankle,.5)),q.thigh,q.shin)
+      const th=compose(basis(minus(leg.joint,hip),leg.normal),q.th)
+      const top=compose(swing(times(pelvis,minus(g('shin'),g('th1'))),minus(leg.joint,hip)),pelvis)
+      put('th1'+s,blend(top,th,.5),hip,g('th1'))
+      put('th2'+s,th,along('th1','th2','shin',hip,leg.joint),g('th2'))
+      put('shin'+s,compose(basis(minus(ankle,leg.joint),leg.normal),q.sh),leg.joint,g('shin'))
+      const sole=frames[f+5]
+      put('foot'+s,[sole.x,sole.y,sole.z],ankle,g('foot'))
+    }
+    return matrices
+  }
+  return {matrices,solve}
+}
+
+export function parseBody(data:ArrayBuffer){
+  const view=new DataView(data)
+  if(view.getUint32(0,true)!==0x31475254)throw new Error('Tripulante ilegible')
+  const size=view.getUint32(4,true)
+  const header=JSON.parse(new TextDecoder().decode(new Uint8Array(data,8,size))) as Header
+  const start=8+size,{arrays:a,box:[lo,hi]}=header
+  const geo=new T.BufferGeometry()
+  const cut=([o,n]:Range)=>data.slice(start+o,start+o+n)
+  // Positions are 16-bit fractions of the bounding box.
+  const packed=new Uint16Array(cut(a.position)),p=new Float32Array(3*header.vertices)
+  for(let i=0;i<p.length;i++)p[i]=lo[i%3]+(hi[i%3]-lo[i%3])*packed[i]/65535
+  geo.setAttribute('position',new T.BufferAttribute(p,3))
+  geo.setAttribute('normal',new T.BufferAttribute(new Int8Array(cut(a.normal)),4,true))
+  geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(cut(a.uv)),2,true))
+  geo.setAttribute('color',new T.BufferAttribute(new Uint8Array(cut(a.colour)),4,true))
+  geo.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(cut(a.skin)),4))
+  geo.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(cut(a.weight)),4,true))
+  geo.setIndex(new T.BufferAttribute(new Uint16Array(cut(a.index)),1))
+  geo.boundingSphere=new T.Sphere(new T.Vector3(0,1.5,2.2),4.6)
+  return {header,geo}
+}
+
+// The «equipo» pair is the light version for rival and passing crews. Its
+// dyed panels are pale and take the colour of each boat.
+export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'nemo-equipo'|'gabi-equipo'
+export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
+const bodies=new Map<BodyId,{ready?:Body}>()
+
+function clothing(colour:T.Texture,relief:T.Texture){
+  colour.colorSpace=T.SRGBColorSpace
+  for(const map of [colour,relief]){
+    map.anisotropy=4
+    map.needsUpdate=true
+  }
+  function tailored(team?:number){
+    const material=new T.MeshStandardNodeMaterial({map:colour,vertexColors:true,side:T.DoubleSide})
+    if(team!==undefined){
+      const cloth=texture(colour),dye=new T.Color(team)
+      material.colorNode=vec4(cloth.rgb.mul(mixed(vec3(dye.r,dye.g,dye.b),vec3(1),cloth.a)),1)
+    }
+    // Red and green carry the tangent-space slope, blue the roughness.
+    const packed=texture(relief),slope=packed.rg.mul(2).sub(1)
+    const z=slope.dot(slope).oneMinus().max(.04).sqrt()
+    material.normalNode=normalMap(vec3(packed.r,packed.g,z.mul(.5).add(.5)))
+    material.roughnessNode=packed.b
+    material.name='Tripulante'
+    return material
+  }
+  const plain=new Map<number|undefined,T.Material>()
+  return (team?:number)=>{
+    let material=plain.get(team)
+    if(!material){
+      material=tailored(team)
+      plain.set(team,material)
+    }
+    return material
+  }
+}
+
+// Starts one download per person. Until it lands, or if it fails, the
+// procedural figure stays on deck.
+export function bodyFor(id:BodyId):Body|undefined{
+  let entry=bodies.get(id)
+  if(!entry){
+    const next:{ready?:Body}={}
+    entry=next
+    bodies.set(id,next)
+    if(typeof document!=='undefined'){
+      const base='./tripulacion/'+id,loader=new T.TextureLoader()
+      void Promise.all([
+        fetch(base+'.bin').then(r=>{
+          if(!r.ok)throw new Error('Tripulante '+r.status)
+          return r.arrayBuffer()
+        }),
+        loader.loadAsync(base+'-color.webp'),loader.loadAsync(base+'-relief.webp')
+      ]).then(([data,colour,relief])=>{
+        next.ready={...parseBody(data),material:clothing(colour,relief)}
+        arrivals.count++
+      }).catch(()=>{/* The procedural figure remains. */})
+    }
+  }
+  return entry.ready
+}
+
+export function dress({geo,header,material}:Body,team?:number){
+  const solver=crewSolver(header)
+  const skeleton=new T.Skeleton(header.bones.map(()=>new T.Bone()))
+  skeleton.boneMatrices=solver.matrices
+  // The solver writes the palette itself; there is no bone hierarchy to walk.
+  skeleton.update=()=>{}
+  const mesh=new T.SkinnedMesh(geo,material(team))
+  mesh.bindMode=T.DetachedBindMode
+  mesh.bind(skeleton,new T.Matrix4())
+  mesh.frustumCulled=false
+  return {mesh,solve:solver.solve}
+}

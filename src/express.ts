@@ -33,7 +33,11 @@ export const rafts=[
   [-16,2260],[-9,2340],[22,2940],[0,3440],[-12,3540]
 ].map(([x,distance])=>({x,distance,halfWidth:6.5,halfLength:10}))
 export const patrols=[1050,1630,2260,2800,3350,3910]
-export const flight=.55,spyDuration=2.75
+export const launchWindow=1
+export const flight=.55,spyDuration=4.1
+// A lost bale floats for a few seconds. Gaspar's return follows one clock
+// for the race, the pictures and the captions. The sack counts on landing.
+export const afloat=5.5,fetchDuration=4.6,fetchLand=3.2
 export function patrolX(index:number,d:number){
   const edge=canal(d)
   return edge.x+(index%2?1:-1)*(edge.half-6)
@@ -56,7 +60,7 @@ export const race=(jet=false)=>({
   jump:0,landing:0,finish:0,gate:1,shock:0,spill:0,cargo:0,loaded:0,hits:0,loadTime:0,
   hull:100,raft:-1,kick:0,rattle:0,team:0,shot:0,burst:0,splashX:0,splashD:0,
   launchX:0,launchD:0,aimD:0,aimX:0,hit:false,
-  spy:-1,rescue:0,patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
+  spy:-1,rescue:0,fetch:-1,overboard:0,lostX:0,lostD:0,start:0,patrol:0,lock:null as number|null,stun:0,flash:0,message:'',bump:0
 })
 export type Run=ReturnType<typeof race>
 export const delivered=(s:Run)=>s.time<=90&&s.hull>0&&s.distance>=goal&&Math.abs(s.x-pierX)<=11&&s.cargo>=delivery
@@ -68,6 +72,23 @@ function signal(s:Run,message:string){
 // This is an arcade power-up. The same race tick drives the cinematic
 // and the simulation. Do not lose race time or steer blindly during the cut.
 export const helping=(s:Run)=>s.spy>=0&&s.rescue<spyDuration
+export const fetching=(s:Run)=>s.fetch>=0&&s.fetch<fetchDuration
+export const staged=(s:Run)=>helping(s)||fetching(s)
+// Gaspar takes on one patrol and returns one bale in each race.
+export const adrift=(s:Run)=>s.phase==='run'&&!staged(s)&&s.fetch<0&&s.overboard>0&&s.cargo<6
+export function fetchBale(s:Run){
+  if(!adrift(s))return false
+  s.fetch=s.overboard=s.spill=s.rattle=s.shock=s.flash=0
+  return true
+}
+function lose(s:Run){
+  if(!s.cargo)return
+  s.cargo--
+  s.spill=.78
+  s.overboard=afloat
+  s.lostX=s.x
+  s.lostD=s.distance-(s.jet?3:7)
+}
 // Keep an ordinary cutter in view until it has passed. The one already
 // taken out by Gaspar must stay off both radar and scene after his shot.
 export function onRadar(s:Run,index:number){
@@ -80,7 +101,7 @@ export function visibleCutter(s:Run,team:number){
   if(s.lock!==null&&s.patrol%2===team)return s.patrol
   return patrols.findIndex((d,j)=>j%2===team&&d-s.distance<1120&&onRadar(s,j))
 }
-export const available=(s:Run)=>s.phase==='run'&&s.spy<0&&
+export const available=(s:Run)=>s.phase==='run'&&!fetching(s)&&s.spy<0&&
   s.patrol<patrols.length&&patrols[s.patrol]-s.distance<=835
 export function callGaspar(s:Run){
   if(!available(s))return false
@@ -134,7 +155,7 @@ function checkRafts(s:Run,x:number,d:number,clearance:number,dt:number){
       s.raft=i
       s.hull=Math.max(0,s.hull-12)
       s.speed*=.48;s.kick=side*18;s.rattle=.36;s.hits++
-      if(s.cargo){s.cargo--;s.spill=.78}
+      lose(s)
       signal(s,'¡Batea! Golpe en el casco')
     }
     break
@@ -156,8 +177,18 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
     return
   }
   if(s.phase==='countdown'){
+    // Open the throttle on the last light for a flying start. Holding it
+    // from the beginning floods the engines and gains nothing.
+    if(!turbo)s.start=0
+    else if(!s.start)s.start=s.delay<=launchWindow&&s.delay>.05?1:-1
     s.delay-=dt
-    if(s.delay<=1e-8){s.delay=0;s.phase='run';s.speed=s.jet?43:39}
+    if(s.delay<=1e-8){
+      s.delay=0;s.phase='run';s.speed=s.jet?43:39
+      if(s.start>0){
+        s.speed+=62
+        signal(s,'¡Saída a tope!')
+      }
+    }
     return
   }
   if(helping(s)){
@@ -168,12 +199,22 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
     }
     return
   }
+  if(fetching(s)){
+    const before=s.fetch
+    s.fetch=Math.min(fetchDuration,before+dt)
+    if(before<fetchLand&&s.fetch>=fetchLand)s.cargo++
+    if(s.fetch>=fetchDuration-1e-8){
+      s.fetch=fetchDuration
+      signal(s,'¡Fardo a bordo!')
+    }
+    return
+  }
   // Stop exactly on the deadline. A slow frame that straddles 90 s
   // cannot give the last few metres to a boat that arrived too late.
   dt=Math.min(dt,Math.max(0,90-s.time))
   s.time+=dt
   const before=s.speed,previousX=s.x,previousD=s.distance
-  for(const id of ['shock','flash','spill','stun','bump','burst','rattle'] as const)s[id]=Math.max(0,s[id]-dt)
+  for(const id of ['shock','flash','spill','stun','bump','burst','rattle','overboard'] as const)s[id]=Math.max(0,s[id]-dt)
   const demand=turbo||s.time<2.3?(s.jet?405:420):(s.jet?83:91)
   const target=s.stun>0?26:demand*(.58+.0042*s.hull)
   const approach=clamp((goal-s.distance)*.65,6,420)
@@ -234,7 +275,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
       s.hit=lateral<(s.jet?3.4:4.6)&&Math.abs(s.distance-s.aimD)<9&&s.jump<1.85
       s.burst=.55;s.splashX=s.aimX;s.splashD=s.aimD
       if(s.hit){
-        if(s.cargo){s.cargo--;s.spill=.78}
+        lose(s)
         s.stun=.66;s.speed*=.53;s.hits++;s.rattle=.43
         s.kick=s.launchX<s.x?27:-27
         s.hull=Math.max(0,s.hull-(s.team?22:18))
@@ -246,7 +287,7 @@ export function advance(s:Run,dt:number,helm:number,turbo:boolean){
   if(s.distance>=goal)s.speed=0
   if((s.distance===goal&&Math.abs(s.x-pierX)<=11)||s.time>=90||!s.hull){
     s.phase='finish'
-    s.speed=s.steer=s.jump=s.shock=s.spill=s.landing=0
+    s.speed=s.steer=s.jump=s.shock=s.spill=s.landing=s.overboard=0
     s.lock=null
   }
 }
