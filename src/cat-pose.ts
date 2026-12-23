@@ -55,12 +55,14 @@ export function catPose(s:State,helm:number,steering:boolean){
     const knee=hinge(hip,foot,bend,.442,.43)
     const shoulder=at(body,k*.194,.47,0)
     const aft=side?k*side<0:k<0
-    const reach=steering?.032*motion:.071*motion
+    const reach=steering?.032*motion:(.022+.049*out)*motion
     // The helm carries the extension aft. The crew gathers the free
     // part of the sheet close to the vest, with the working arm forward.
+    // Sitting, both fists stay above the drawn-up knees.
+    const lift=(steering?.1:.28)*(1-out)
     const working=steering&&aft?at(body,k*.284,.164+reach,-.375):
-      !steering&&aft?at(body,k*.056,.237,-.258):
-        at(body,k*(steering?.088:.181),(steering?.216:.101)+reach,-.402-(steering?.08:.026)*out)
+      !steering&&aft?at(body,k*.056,.237+.45*lift,-.258):
+        at(body,k*(steering?.088:.181-.06*(1-out)),(steering?.216:.101)+lift+reach,-.402-(steering?.08:.026)*out)
     const brace=at(flat,k*(aft?.31:.23),0,aft?-.66:-.86)
     brace[1]=fabric(brace[0],brace[2])+(aft?.194:.115)
     const target=mix(working,brace,crawl)
