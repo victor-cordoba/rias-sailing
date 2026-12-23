@@ -29,6 +29,8 @@ test('Bouzas tiene mar al pie del muro y tierra bajo la plataforma',()=>{
   for(let k=0;k<base.land.length;k++){
     if(!base.land[k]||base.land[k]===base.surface[k])continue
     const x=base.x0+k%base.width*base.step,z=base.z0+Math.floor(k/base.width)*base.step
+    // The built mole of Baiona also replaces its coarse shoals.
+    if(z>13000)continue
     assert.ok(Math.hypot(x-terminal.x,z-terminal.z)<490)
     assert.ok(base.land[k]>base.surface[k])
     changes++

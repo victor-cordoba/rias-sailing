@@ -51,7 +51,6 @@ export function buildBaionaLand(area:Area,height:Ground){
     }
   }
   ledges(monteferro,false)
-  ledges(bounds(744,1734,766,1752),true)
 
   // Break the waterfront into short terraces following the red-grey band
   // behind the pier. Foundations extend to the lowest sampled corner of

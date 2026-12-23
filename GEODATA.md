@@ -34,6 +34,12 @@ python3 scripts/geo/verify.py output/vigo.b64 --geojson /tmp/ruta-qa.geojson
 5. La textura común WebP tiene 16 m por píxel. Las once teselas adicionales de 4096 m de lado usan 4 u 8 m por píxel de salida según zona. Algunas remuestrean originales de 10 m y no crean detalle nuevo. Se solicita cada tesela cuando su centro queda a 4,9 km o menos, reutilizándola en memoria. Se sustituye el mar de la ortofoto por agua simulada. Faltan texturas comprimidas para GPU, gestión de memoria por distancia, origen flotante y transición visual gradual.
 6. El 42,6 % de los vértices de la rejilla son agua. La prueba del 21-12 enlazó San Simón → Rande → Vigo → Cangas → Rodas con una celda de margen. Es conectividad geométrica de la máscara del terreno, sin acreditar batimetría ni la travesía jugada.
 
+### Relieve y foto de la Xunta
+
+Los parches `VIG2` parten del relieve de 2 m y de la ortofoto de 2023 (15 cm) del Instituto de Estudos do Territorio. [fuentes.py](scripts/costa/relieve/fuentes.py) los descarga por zonas en la rejilla del juego y [baiona.py](scripts/costa/relieve/baiona.py) deriva cada parche. `VIG2` guarda decímetros sobre −10 m, con una pendiente sumergida inventada que solo sirve para situar la orilla. No es batimetría.
+
+Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.
+
 ### Licencia y atribución
 
 Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN consultados el 22-12-2026 según el manifiesto de Work. CC BY 4.0 scne.es · IGN y Xunta de Galicia. [Condiciones IGN](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf) revisadas en la [ejecución de referencias](https://github.com/victor-cordoba/rias-sailing/actions/runs/50856629867). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) permite uso comercial con reconocimiento, enlace y declaración de cambios. Se incluyen créditos de la obra derivada en la ventana del juego, la carta y [FUENTES.txt](public/FUENTES.txt). Los elementos portuarios y el eje de Rande se apoyan en esta imagen, sin precisión topográfica certificada.

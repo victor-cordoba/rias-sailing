@@ -40,7 +40,7 @@ export const starts:Departure[]=[
   {name:'Marina · Vigo',x:274,z:124,look:152,course:64},
   {name:'Trasatlánticos · Vigo',x:-114,z:220,look:143},
   {name:'Baiona · Monterreal',x:-9568,z:12812,look:236},
-  {name:'Baiona · La Pinta',x:-9524,z:13634,look:238,course:67},
+  {name:'Baiona · La Pinta',x:-9562,z:13668,look:279,course:28},
   {name:'Monteferro',x:-9880,z:11360,look:20},
   {name:'Guixar · Terminal',x:1164,z:-262,look:70,course:299},
   islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch,coruxoWatch
