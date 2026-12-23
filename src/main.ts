@@ -1157,5 +1157,7 @@ async function launch(){
   frame(previous)
   get('status').textContent=''
   get('splash').hidden=true
+  // El rojo del ocaso solo acompaña a la portada.
+  document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content='#0d263e'
 }
 launch().catch(e=>{console.error(e);get('status').textContent='No se pudo iniciar el 3D. Prueba con WebGPU o WebGL 2 habilitado.'})
