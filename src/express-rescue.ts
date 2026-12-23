@@ -7,7 +7,7 @@ import {nightWater} from './express-sea.ts'
 const unit=(n:number)=>Math.min(1,Math.max(0,n))
 const ease=T.MathUtils.smoothstep
 const mix=T.MathUtils.lerp
-const size=1.24,tip=new T.Vector3(0,-.07,-1.41).multiplyScalar(size)
+const size=1.24,tip=new T.Vector3(0,-.02,-1.27).multiplyScalar(size)
 
 // While Gaspar works the skipper closes the throttle. The race itself is
 // frozen, only this copy for the pictures settles down in the swell.
@@ -303,10 +303,10 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     }else if(t>3.6){
       // The last word is his: close by, with the recovered load behind.
       const x=s.x-side*(s.jet?2.5:4.1),z=slot.z-(s.jet?.6:1.1)
-      cam.position.set(safeX(x-side*(1.5+tall*.3),-z-3.6,.6),1.75+tall*.5,z+3.5+tall*2.2)
-      look(cam,x+side*(s.jet?.75:1.1)*(1-tall*.4),s.jet?.85:1.25,z-.3,45+tall*5)
-      spot.position.set(cam.position.x-side*.8,3.4,cam.position.z+.4)
-      spot.intensity=26
+      cam.position.set(safeX(x-side*(1.15+tall*.25),-z-2.9,.6),1.72+tall*.3,z+2.75+tall*1.1)
+      look(cam,x+side*(s.jet?.62:.75)*(1-tall*.62),s.jet?.86:1.3,z-.1,43+tall*4)
+      spot.position.set(cam.position.x-side*1.1,2.7,cam.position.z-.2)
+      spot.intensity=44
     }else{
       const b=s.jet?.62:1
       cam.position.set(safeX(s.x+side*3.6*b*wide,s.distance-7*b,1),4.7*Math.max(.72,b)+tall*1.4,slot.z+5*b*wide)
@@ -343,15 +343,17 @@ export function rescueSequence(scene:T.Scene,spray:T.Texture){
     if(!group.visible)return
     water.count=0
     const tall=Math.max(0,1/cam.aspect-1)
-    gaspar.music!.visible=fetching(s)&&s.fetch>3.55
-    gaspar.nod(gaspar.music!.visible?.68*ease(s.fetch,3.7,4.1):0)
+    // He rises laughing, chin down, to see that the load holds.
+    const hello=fetching(s)&&s.fetch>3.55,t=fetching(s)?s.fetch:s.rescue
+    gaspar.music.visible=hello
+    gaspar.gesture(hello?.89*ease(t,3.65,3.95)-.19*ease(t,4.05,4.4):0,hello?.82+.18*Math.sin(17*t):.34+.12*Math.sin(5*t))
     if(fetching(s)){
       bale.visible=true
       fetch(s,cam,tall,bale)
     }else sos(s,cam,tall)
     water.instanceMatrix.needsUpdate=fade.needsUpdate=true
   }
-  return {draw,group,dispose(){
+  return {draw,group,ready:gaspar.ready,dispose(){
     scene.remove(group)
     gaspar.dispose()
     quad.dispose()
