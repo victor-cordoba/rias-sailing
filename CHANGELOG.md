@@ -2,13 +2,13 @@
 
 ## En desarrollo
 
-- **Caras y manos nuevas**. Infiesta, Gabi y Grumete Patoso tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
+- **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
 
 ## 0.15.0 · Tripulación, costa y Fariña de noche
 
 - **Luz de cámara**. Con los prismáticos vuelve el camino de brillo del sol. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
 
-- **Tripulación modelada**. Nemo, Infiesta y Gabi tienen cuerpo, ropa con pliegues, manos y pelo propios en los cuatro barcos. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Rivales y tráfico llevan marineros con el color de su equipo.
+- **Tripulación modelada**. Nemo, Infiesta y Gabi tienen cuerpo, ropa con pliegues, manos y pelo propios en los cuatro barcos. Rivales y tráfico llevan marineros con el color de su equipo.
 
 - **Costa**. Pinos, eucaliptos y robles modelados en los montes y en el paseo, textura de monte bajo en las laderas y granito en los acantilados de Cíes. [Antes y después](docs/revisiones/fotorrealismo/).
 
@@ -18,7 +18,7 @@
 
 - **3, 2, 1, ¡YA!** Semáforo, números gigantes y sonido. Pisa el turbo justo con el 1 y sales disparado.
 
-- **Gaspar, con gorra, gafas de sol, cadena y altavoz**. En el SOS salta por encima de la patrulla y la deja inundada. Si pierdes un fardo, llámalo. Lo levanta con el morro, salta sobre la popa, lo deja en su sitio y se asoma a saludar.
+- **Gaspar, modelado de nuevo**. Piel mojada con pliegues y marcas, boca abierta con lengua y dientes, gorra de tela con la estrella roja bordada, gafas de sol, cadena de eslabones con su placa y altavoz. En el SOS salta por encima de la patrulla y la deja inundada. Si pierdes un fardo, llámalo. Lo levanta con el morro, salta sobre la popa, lo deja en su sitio y se asoma riendo. También te lo cruzas navegando.
 
 - **Praia do Rechupe**. Dos bengalas con humo marcan la entrega. La flecha ha desaparecido.
 
