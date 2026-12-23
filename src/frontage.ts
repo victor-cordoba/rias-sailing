@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
-import {attribute,dot,mix,normalGeometry,normalView,normalWorldGeometry,positionViewDirection,positionWorld,
+import {attribute,dot,mix,normalGeometry,normalView,normalWorldGeometry,hash,positionViewDirection,positionWorld,
   reflectVector,smoothstep,texture,uniform,uv,varying,vec2,vec3} from 'three/tsl'
+import {nightfall} from './daylight.ts'
 import {noise} from './noise.ts'
 
 type Style='house'|'facade'|'gallery'
@@ -134,8 +135,13 @@ export function frontageMaterial(style:Style,sky:T.Color){
   const eaves=smoothstep(.91,1,uv().y).mul(.34).oneMinus()
   const occlusion=mix(1,base.mul(eaves),layout.z)
   material.colorNode=mix(vec3(.84,.83,.8),paint.rgb,layout.z).mul(occlusion)
+  // One window in three is lit after dark, each with its own bulb.
+  const room=layout.xy.mul(tiles).floor(),own=varying(cells.w.add(cells.y.mul(37))).round()
+  const dice=hash(room.x.add(room.y.mul(157)).add(own.mul(8191)))
+  const lamps=mix(vec3(1,.53,.2),vec3(1,.8,.52),dice.mul(41).fract()).mul(smoothstep(.62,.68,dice)).mul(dice.mul(17).fract().mul(.7).add(.3))
+    .mul(paint.a).mul(layout.z).mul(nightfall)
   material.roughnessNode=glass.mul(-.61).add(.84)
-  material.emissiveNode=uniform(sky).mul(glass).mul(edge.mul(.38).add(.065)).mul(light).mul(occlusion)
+  material.emissiveNode=uniform(sky).mul(glass).mul(edge.mul(.38).add(.065)).mul(light).mul(occlusion).add(lamps)
   return material
 }
 

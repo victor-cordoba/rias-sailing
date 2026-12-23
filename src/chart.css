@@ -135,6 +135,9 @@ body.glass::before {
 #chart-route{width:28%}
 #chart-target{flex:1;font-size:14px;text-align:center;font-weight:560}
 #chart-panel #chart-clear{color:#953042;padding:0 12px}
+#chart-panel #chart-add{padding:0 12px;white-space:nowrap}
+#chart-panel #chart-add[hidden]{display:none}
+#chart-panel #chart-add[aria-pressed=true]{background:var(--navy);color:#fff}
 .chart-note{color:#4b5d6b;font-size:12px;text-align:center}
 #game-chart.expanded #location{display:none}
 @media(max-width:800px),(max-height:525px){
@@ -151,7 +154,7 @@ body.glass::before {
   .chart-data{flex-direction:column;gap:2px}
   #chart-position{font-size:11px;color:#c9dcdf}
   .chart-course{justify-content:space-between;width:100%;font-size:clamp(10px,3.05vw,14px);gap:3px}
-  #chart-panel #chart-clear{padding:0 6px;font-size:12px}
+  #chart-panel :is(#chart-clear,#chart-add){padding:0 6px;font-size:12px}
   #chart-panel select{padding-left:7px;font-size:13px}
   #chart-route{width:31%}
   #chart-target{font-size:11px}

@@ -4,12 +4,16 @@ import {reflector,reflectVector,reflectView,screenUV,cameraViewMatrix,
   texture,uniform,smoothstep,mix,vec2,vec3,vec4} from 'three/tsl'
 import type {coastLight} from './coast-light'
 import {bounds} from './terrain'
+import {nightfall,skyShare} from './daylight.ts'
+import type {Lamp} from './night-lights.ts'
 
+// The strip holds bytes. At night they span a wider range, for the lamps.
+const gain=6
 type Profile=ReturnType<typeof coastLight>
 
 // An azimuth ring anchored to true north. Read the orthophoto once,
 // downsampled to 64 m, never read the GPU on the rendering path.
-function coastline(atlas:HTMLImageElement,profile:Profile){
+function coastline(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[]){
   const canvas=document.createElement('canvas')
   const w=canvas.width=bounds.width/64,h=canvas.height=bounds.depth/64
   const ctx=canvas.getContext('2d')!
@@ -24,13 +28,41 @@ function coastline(atlas:HTMLImageElement,profile:Profile){
   strip.needsUpdate=true
   const tint=new T.Color()
   let density=-1
+  const shine=new Float32Array(top.length*layers*3)
+  const sines=Array.from({length:layers},(_,j)=>profile.curve*j/((layers-1)*(1+profile.curve)-j)).filter(v=>v<.3)
+  // Town lamps join the strip that the waves already reflect: every facet
+  // then draws its own broken streak of light under the shore.
+  function lightUp(x:number,z:number,level:number){
+    shine.fill(0)
+    for(const l of lamps){
+      const dx=l.x-x,dz=l.z-z,d=Math.hypot(dx,dz)
+      if(d>9000||d<20)continue
+      const i=(Math.round(Math.atan2(dx,-dz)*top.length/(2*Math.PI))+top.length)%top.length
+      const sine=(l.y-level)/Math.hypot(d,l.y-level),curve=profile.curve
+      const row=Math.min(layers-1,Math.max(0,Math.round(sine*(layers-1)*(1+curve)/(sine+curve))))
+      const k=i+top.length*row
+      if(depth[k]<d-140)continue
+      // Slopes too small for a pixel smear each lamp up and down, and a
+      // little sideways. That smear is what the eye reads as a streak.
+      for(let side=-1;side<=1;side++)for(let n=0;n<sines.length;n++){
+        const power=(side?.25:.5)*200*l.size/(d+60)*Math.exp(-(((sines[n]-sine)/.085)**2))
+        if(power<.004)continue
+        const j=3*((i+side+top.length)%top.length+top.length*n)
+        shine[j]+=l.r*power;shine[j+1]+=l.g*power;shine[j+2]+=l.b*power
+      }
+    }
+  }
   function update(x:number,z:number,level:number,fog:T.FogExp2){
     const moved=profile.update(x,z,level)
     if(!moved&&density===fog.density)return
     density=fog.density
+    const night=nightfall.value>0,share=night?skyShare.value:1
+    if(night)lightUp(x,z,level)
     for(let i=0;i<top.length;i++){
+      // By night the band of streaks climbs above the skyline.
+      const rise=night?Math.max(top[i],top[i]>0?.2:0):top[i]
       // Alpha still carries the exact silhouette, including thin headlands.
-      const alpha=Math.round(255*Math.sqrt(top[i]/Math.hypot(top[i],1)))
+      const alpha=Math.round(255*Math.sqrt(rise/Math.hypot(rise,1)))
       let last=Infinity,paint=0,red=0,green=0,blue=0
       for(let n=i;n<depth.length;n+=top.length){
         const d=depth[n],k=4*n
@@ -47,10 +79,20 @@ function coastline(atlas:HTMLImageElement,profile:Profile){
             else tint.setHex(0x375549)
             tint.multiplyScalar(.71)
           }
-          tint.lerp(fog.color,1-Math.exp(-((d*density)**2)))
+          tint.multiplyScalar(share).lerp(fog.color,1-Math.exp(-((d*density)**2)))
           red=Math.round(255*tint.r);green=Math.round(255*tint.g);blue=Math.round(255*tint.b)
         }
-        bytes[k]=red;bytes[k+1]=green;bytes[k+2]=blue;bytes[k+3]=alpha
+        bytes[k+3]=alpha
+        if(night){
+          const j=3*n
+          // Over the hills there is sky, not more hill.
+          if((n-i)/top.length>0&&sines[(n-i)/top.length]>top[i]){red=255*fog.color.r;green=255*fog.color.g;blue=255*fog.color.b}
+          bytes[k]=Math.min(255,red/gain+255*shine[j]/gain)
+          bytes[k+1]=Math.min(255,green/gain+255*shine[j+1]/gain)
+          bytes[k+2]=Math.min(255,blue/gain+255*shine[j+2]/gain)
+        }else{
+          bytes[k]=red;bytes[k+1]=green;bytes[k+2]=blue
+        }
       }
     }
     strip.needsUpdate=true
@@ -60,8 +102,8 @@ function coastline(atlas:HTMLImageElement,profile:Profile){
 
 // The normal from the PBR sea includes both the geometric wave and the
 // short ripples. The same ray samples either a skyline or a mirrored camera.
-export function waterOptics(atlas:HTMLImageElement,profile:Profile){
-  const coast=coastline(atlas,profile)
+export function waterOptics(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[]=[]){
+  const coast=coastline(atlas,profile,lamps)
   const focal=uniform(new T.Vector2()),strength=uniform(0)
   const mirror=reflector({resolutionScale:.38,samples:0,generateMipmaps:true,bounces:true})
   mirror.target.rotation.x=-Math.PI/2
@@ -110,7 +152,7 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile){
     const slope=sector.a.mul(sector.a)
     const land=smoothstep(-.09,.06,slope.sub(reflectVector.y))
       .mul(smoothstep(.001,.008,slope)).mul(positive)
-    return vec4(sector.rgb,land.mul(fresnel).mul(strength))
+    return vec4(sector.rgb.mul(nightfall.mul(gain-1).add(1)),land.mul(fresnel).mul(strength))
   }
   function update(camera:T.PerspectiveCamera,x:number,z:number,level:number,fog:T.FogExp2,quality:number){
     strength.value=quality>1?.36:0

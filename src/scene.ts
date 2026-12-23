@@ -2,6 +2,7 @@ import {underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
 import {berthView} from './berth-view.ts'
+import {overboardView} from './overboard-view.ts'
 import {rightingLine,swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
 import {bowVisitors} from './pod'
@@ -38,6 +39,8 @@ import {countdown,type Regatta} from './regatta.ts'
 import {boatLocker,placeHull,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
 import {bridgeLight} from './bridge-light'
+import {nightLights,townLamps} from './night-lights.ts'
+import {nightfall} from './daylight.ts'
 import {nearbyObstacles,rande} from './navigation'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
@@ -101,7 +104,8 @@ export async function makeScene(){
   const harbour=buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
   const skyline=coastLight(land,harbour.skyline,peak)
-  const optics=waterOptics(atlas,skyline)
+  const lamps=townLamps(atlas,harbour.skyline,land)
+  const optics=waterOptics(atlas,skyline,lamps)
   hoist(6)
   await painted()
   const bridge=buildRande(scene,portObstacles)
@@ -149,6 +153,7 @@ export async function makeScene(){
   mesh(marker,new T.CylinderGeometry(.56,.6,.21,24),0xfff4da,0,.72)
   mesh(marker,new T.CylinderGeometry(.065,.065,1.35),0x243748,0,1.55)
   mesh(marker,new T.SphereGeometry(.27),0xffb000,0,2.25)
+  const night=nightLights(scene,lamps,land,portObstacles.slice(fixedCount))
   let inspect=false
   let tillerInput:(n:number)=>void=()=>{}
   const pointer=new T.Vector2(),ray=new T.Raycaster()
@@ -244,6 +249,7 @@ export async function makeScene(){
   }
   const boat=new T.Group();scene.add(boat)
   let mooring:ReturnType<typeof berthView>|undefined
+  let astern:ReturnType<typeof overboardView>|undefined
   let person:ReturnType<typeof swimmer>|undefined,second:ReturnType<typeof swimmer>|undefined
   let righting:ReturnType<typeof rightingLine>|undefined
   const green=makeGreenWater(boat)
@@ -317,6 +323,8 @@ export async function makeScene(){
     mooring?.(s,boat,group,level)
     if(s.capsize&&!person)person=swimmer(scene)
     const swell=(x:number,z:number)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)
+    if(s.overboard&&!astern)astern=overboardView(scene)
+    astern?.(s,boat,crew,swell)
     const first=swimPose(s,boat,swell),partner=swimPose(s,boat,swell,true)
     person?.(first,crew)
     if(partner&&!second)second=swimmer(scene)
@@ -505,6 +513,7 @@ export async function makeScene(){
     shadeTraffic(cx,cz)
     tint.needsUpdate=true
     bg.position.copy(camera.position)
+    night.update(nightfall.value>0,camera,s,boat,s.time,level,scene.fog instanceof T.FogExp2?scene.fog.density:0,buoyY===undefined?undefined:marker.position)
     // Close views need finer texels on the deck and the faces.
     const reach=portrait||inspect||rigView||onboard?4.2:closeUp?8.5*scale:shadowReach*scale
     day.follow(boat,sun,reach,portrait||inspect||rigView||onboard?1.2:reach*.55,pixelCap>1&&direct>.5&&boat.visible)

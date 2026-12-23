@@ -1,3 +1,4 @@
+import {moonlit} from './daylight.ts'
 import {batch} from './deck.ts'
 import {buildPorta,lightPorta} from './porta.ts'
 import {sanMartino,place} from './san-martino'
@@ -61,8 +62,8 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       uv[2*k+1]=Math.floor(k/width)*.173
     }
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
-    const material=new T.MeshBasicMaterial({map:foamMap,vertexColors:true,
-      transparent:true,depthWrite:false,side:T.DoubleSide})
+    const material=moonlit(new T.MeshBasicMaterial({map:foamMap,vertexColors:true,
+      transparent:true,depthWrite:false,side:T.DoubleSide}))
     const mesh=new T.Mesh(g,material)
     island.add(mesh)
     return g.getAttribute('position')

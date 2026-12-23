@@ -1,3 +1,4 @@
+import {moonlit} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {fractureMap,outcrop} from './granite.ts'
 import {foamSheet,foamTexture} from './spindrift.ts'
@@ -178,8 +179,8 @@ function surfZone(scene:T.Scene,height:Land,{coast,rocks}:{coast:Site[],rocks:Ro
   g.setAttribute('position',pos);g.setAttribute('color',colors);g.setAttribute('uv',uv)
   foamSheet(g)
   const mist=foamTexture(true)
-  const foam=new T.Mesh(g,new T.MeshBasicMaterial({map:mist,transparent:true,
-    vertexColors:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true}))
+  const foam=new T.Mesh(g,moonlit(new T.MeshBasicMaterial({map:mist,transparent:true,
+    vertexColors:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true})))
   foam.frustumCulled=false
   group.add(foam)
   scene.add(group)

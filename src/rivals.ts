@@ -1,3 +1,4 @@
+import {moonlit} from './daylight.ts'
 import {j80Rig,j80Boom,supportJ80,rigSide} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
 import {makeWake} from './wake.ts'
@@ -190,11 +191,11 @@ function markers(root:T.Group){
   flags.setIndex(triangles)
   flags.setAttribute('position',pos)
   flags.setAttribute('color',new T.Float32BufferAttribute(tone,3))
-  const pennants=new T.Mesh(flags,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
+  const pennants=new T.Mesh(flags,moonlit(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
   pennants.frustumCulled=false
-  const guide=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({
+  const guide=new T.InstancedMesh(new T.BoxGeometry(1,1,1),moonlit(new T.MeshBasicMaterial({
     transparent:true,opacity:.77,depthWrite:false,color:0x91fce4
-  }),36)
+  })),36)
   guide.name='Puerta activa'
   guide.frustumCulled=false
   root.add(pennants,guide)
