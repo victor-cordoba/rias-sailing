@@ -2,6 +2,9 @@
 
 ## En desarrollo
 
+- **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
+- **La cámara de inicio ya no entra en el carguero**. El barco espera en agua abierta y se puede rodear entero, también con el móvil en vertical.
+- **Gaspar, más ligero en el móvil**. La cola, el cuello y la boca se mueven en la gráfica, sin reenviar la malla en cada fotograma. La espuma se desvanece antes de tapar la pantalla, las texturas se preparan antes de la carrera y el botón de rescate responde aunque otro dedo mantenga el turbo.
 - **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
 - **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
 - **Cabezas y cuerpos más reales**. Infiesta, Gabi y Grumete Patoso estrenan cabeza modelada en 3D, con piel, pelo y barba detallados. Brazos y piernas tienen musculatura. Al timón del Oceanis van de pie con la ropa colgando, y en el catamarán gatean con los brazos por delante al virar.
