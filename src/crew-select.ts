@@ -7,7 +7,7 @@ import './crew-select.css'
 
 // Looks only: everybody sails the same boat with the same hands.
 export const roster:readonly {id:SkipperId,name:string,badge:string,line:string}[]=[
-  {id:'nemo',name:'Capitán Nemo',badge:'Patrón',line:'Traje de aguas, bigote y saludo de ordenanza.'},
+  {id:'nemo',name:'Capitán Nemo',badge:'Patrón',line:'El auténtico Capitán Pescanova de toda la vida, pero con nombre de pez.'},
   {id:'gabi',name:'Gabi',badge:'Trimmer',line:'Si no acatas sus órdenes, terminarás en el fondo de la ría con Gaspar.'},
   {id:'infiesta',name:'Infiesta',badge:'Proel',line:'Pirata mediterráneo y cazador profesional de pulpos.'},
   {id:'patoso',name:'Grumete Patoso',badge:'Grumete',line:'Nunca sabes si está dormido en su camarote o preparado para trasluchar.'},

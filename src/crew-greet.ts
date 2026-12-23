@@ -1,4 +1,4 @@
-import {at,hinge,length,link,minus,mix,plus,smooth,turn,unit,type Frame,type V} from './crew-frames.ts'
+import {at,dot,hinge,length,link,minus,mix,plus,smooth,turn,unit,type Frame,type V} from './crew-frames.ts'
 
 // The crew on their feet, for the line-up on the pontoon. Metres from the
 // spot between the heels, with the same axes as on board: right, up, aft.
@@ -6,6 +6,7 @@ import {at,hinge,length,link,minus,mix,plus,smooth,turn,unit,type Frame,type V} 
 export type Build={hip:number,shoulder:V,arm:number,head:number,ankle:number,thigh:number,shin:number}
 type Joints=Record<string,V>
 const {sin,cos,exp}=Math
+const scale=(v:V,k:number):V=>[v[0]*k,v[1]*k,v[2]*k]
 
 export function build(joints:Joints,floor:number):Build{
   const span=(a:string,b:string)=>length(minus(joints[b],joints[a]))
@@ -44,8 +45,16 @@ function figure(b:Build,s:Stance):Pose{
 
 // Rises between a and b, holds, and falls between c and d.
 const hold=(t:number,a:number,b:number,c:number,d:number)=>smooth(a,b,t)*(1-smooth(c,d,t))
-const blend=(a:Hand,b:Hand,t:number):Hand=>({at:mix(a.at,b.at,t),pole:mix(a.pole,b.pole,t),
-  shaft:unit(mix(a.shaft!,b.shaft!,t))})
+// Carries a hand round its shoulder instead of straight through it, or the
+// arm would fold up and seem to vanish on the way.
+function carry(root:V,a:Hand,b:Hand,t:number,front=0):Hand{
+  const from=minus(a.at,root),to=minus(b.at,root),u=unit(from),v=unit(to)
+  const angle=Math.acos(Math.max(-1,Math.min(1,dot(u,v)))),far=sin(angle)
+  const arc=far<.02?mix(u,v,t):plus(scale(u,sin((1-t)*angle)/far),v,sin(t*angle)/far)
+  const way=unit(plus(arc,[-.2,-.25,-1],front*sin(Math.PI*t)))
+  return {at:plus(root,way,length(from)+(length(to)-length(from))*t),pole:mix(a.pole,b.pole,t),
+    shaft:unit(mix(a.shaft!,b.shaft!,t))}
+}
 
 // Breathing and the slow shift of weight that nobody can switch off.
 function rest(b:Build,clock:number,seed:number){
@@ -60,37 +69,43 @@ function rest(b:Build,clock:number,seed:number){
 }
 
 export type Role='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'
-export const greetTime:Record<Role,number>={nemo:3.1,gabi:3.3,infiesta:3.4,patoso:5.2,capitan:3.5}
+export const greetTime:Record<Role,number>={nemo:3.1,gabi:3.3,infiesta:3.4,patoso:3.9,capitan:3.5}
 
 export function greeting(id:Role,b:Build,t:number,clock:number):Pose{
   const seed={nemo:0,gabi:2,infiesta:4,patoso:5.5,capitan:7}[id],r=rest(b,clock,seed)
   const side=b.shoulder[0],top=r.top,eyes=b.hip+b.head+.08
   const [port,star]=r.hands
+  const root=(k:number):V=>[k*side+r.hip[0],top,b.shoulder[2]]
+  const lift=(a:Hand,c:Hand,t:number,front=0)=>carry(root(1),a,c,t,front),still=(c:Hand,t:number)=>carry(root(-1),port,c,t)
+  // A wave from the elbow, which stays under the shoulder. The palm looks at
+  // the player and the wrist follows the forearm.
+  const wave=(low:number,out:number,angle:number):Hand=>{
+    const upper=b.arm*.44,fore=b.arm*.56,elbow=plus(root(1),[upper*out,-upper*low,-upper*.28])
+    return {at:plus(elbow,[fore*sin(angle),fore*cos(angle)*.985,-fore*.17]),
+      pole:unit(plus(minus(elbow,root(1)),[.2,-.5,0])),shaft:unit([-cos(angle),sin(angle),-.08])}
+  }
   if(id==='nemo'){
     // A crisp naval salute: heels together, chest out, a nod at the end.
     const up=hold(t,.15,.55,2.05,2.5),nod=hold(t,2.2,2.45,2.6,3)
-    const brim:Hand={at:[.105+r.hip[0],eyes+.055,-.15],pole:[1,-.32,.12],shaft:unit([.25,-.3,1])}
+    const brim:Hand={at:[.135+r.hip[0],eyes+.005,-.17],pole:[1.15,-1,-.35],shaft:unit([.25,-.3,1])}
     const stiff:Hand={at:[-side-.05,top-b.arm*.985,.0],pole:[-.4,0,1],shaft:unit([.1,0,-1])}
     return figure(b,{...r,roll:r.roll*(1-up),yaw:r.yaw*(1-up),lean:r.lean-.05*up,look:[r.look[0]*(1-up),.02-.05*up+.26*nod,0],
-      hands:[blend(port,stiff,up),blend(star,brim,up)],open:up,
+      hands:[still(stiff,up),lift(star,brim,up,.9)],open:up,
       feet:[[-.125+.045*up,0,-.045*(1-up)],[.125-.045*up,0,.045*(1-up)]]})
   }
   if(id==='capitan'){
-    // An old hand: fist on the hip, fingers to the peak, and a flick away.
+    // An old hand: two fingers to the peak, a nod, and a small flick away.
     const up=hold(t,.15,.65,2.5,3.2),flick=hold(t,1.35,1.6,1.95,2.6),nod=hold(t,.75,1,1.05,1.4)
-    const peak:Hand={at:[.12+r.hip[0],eyes+.045,-.19],pole:[1,-.42,.15],shaft:unit([.3,-.35,1])}
-    const away:Hand={at:[side+.16,eyes+.10,-.36],pole:[1,-.7,.3],shaft:unit([-.35,-1,.35])}
-    const belt:Hand={at:[-side-.075,b.hip+.10,-.03],pole:[-1,.05,.5],shaft:unit([.55,-.1,-1])}
+    const peak:Hand={at:[.14+r.hip[0],eyes+.005,-.20],pole:[1.15,-1,-.35],shaft:unit([.3,-.35,1])}
+    const away:Hand={at:[side+.05,eyes-.07,-.36],pole:[.8,-1,-.1],shaft:unit([-.1,-.5,1])}
     return figure(b,{...r,yaw:r.yaw+.10*up,lean:r.lean-.05*up,look:[-.08*up,.10*nod-.07*flick,.07*up],
-      hands:[blend(port,belt,up),blend(star,blend(peak,away,flick),up)],open:up})
+      hands:[port,lift(star,lift(peak,away,flick),up,.9)],open:up})
   }
   if(id==='infiesta'){
-    // The big wave of somebody hailing a boat from the end of the pontoon.
-    const up=hold(t,.1,.6,2.6,3.2),swing=sin((t-.5)*9.2)*up
-    const hail:Hand={at:[side+.17+.17*swing+r.hip[0],top+b.arm*(.84-.05*Math.abs(swing)),-.13],pole:[1,-.2,.5],
-      shaft:unit([-1,.34*swing,-.12])}
-    return figure(b,{...r,hip:plus(r.hip,[-.035*up,0,0]),roll:r.roll+.055*up+.018*swing,look:[-.02*swing,-.07*up,.05*up],
-      hands:[port,blend(star,hail,up)],open:up})
+    // The wide wave of somebody hailing a boat from the end of the pontoon.
+    const up=hold(t,.1,.7,2.5,3.2),swing=sin((t-.5)*8.2)*up
+    return figure(b,{...r,hip:plus(r.hip,[-.02*up,0,0]),roll:r.roll+.03*up+.012*swing,look:[-.02*swing,-.04*up,.05*up],
+      hands:[port,lift(star,wave(.42,.86,.10+.36*swing),up)],open:up})
   }
   if(id==='gabi'){
     // Points at the player, then the thumb goes up.
@@ -99,26 +114,11 @@ export function greeting(id:Role,b:Build,t:number,clock:number):Pose{
     const belt:Hand={at:[-side-.055,b.hip+.075,-.055],pole:[-1,.05,.5],shaft:unit([.55,-.1,-1])}
     const nod=.10*hold(t,.7,.9,1,1.25)
     return figure(b,{...r,yaw:r.yaw+.15*up,lean:r.lean+.05*up,look:[-.13*up,nod-.03*up,.09*up],
-      hands:[blend(port,belt,up),blend(star,thumb,up)],open:up})
+      hands:[still(belt,up),lift(star,thumb,up)],open:up})
   }
-  // Grumete Patoso waves so hard that he goes over his own feet. Arms go
-  // round like mills, one foot comes off the planks and he saves it.
-  const wave=hold(t,.1,.45,1.35,1.75),swing=sin((t-.4)*13)*wave
-  const trip=hold(t,1.35,1.85,2.45,3.15),reel=trip*sin((t-1.35)*8.2),sheepish=hold(t,3.05,3.5,4.45,5)
-  const mill=(k:number,phase:number):Hand=>{
-    const a=(t-1.35)*10.5*k+phase
-    return {at:[k*(side+b.arm*.55)+.12*reel,top+.10+b.arm*.42*sin(a),-.05+b.arm*.4*cos(a)],pole:[k,-.4,.4],
-      shaft:unit([-k*.3,.4,-1])}
-  }
-  const hail:Hand={at:[side+.16+.21*swing,top+b.arm*.72,-.2],pole:[1,-.3,.4],shaft:unit([-1,.4*swing,-.1])}
-  const nape:Hand={at:[.085,eyes+.035,.10],pole:[1,.15,-.25],shaft:unit([-.5,-1,.1])}
-  const lost=[1.35,3.15].every((x,i)=>i?t<x:t>x)?trip:0
-  const hands:[Hand,Hand]=[blend(port,mill(-1,.4),lost),
-    blend(blend(blend(star,hail,wave),mill(1,1.9),lost),nape,sheepish)]
-  return figure(b,{...r,hip:plus(r.hip,[-.10*trip-.03*reel,-.045*trip,-.05*trip*sin((t-1.35)*4)]),
-    roll:r.roll+.05*swing*wave-.20*trip-.10*reel,lean:r.lean+.16*trip*sin((t-1.35)*6)+.06*sheepish,
-    yaw:r.yaw+.10*reel,look:[-.10*trip-.22*sheepish,.10*trip+.17*sheepish,.12*reel+.08*sheepish],
-    hands,open:Math.max(wave,lost,sheepish),
-    feet:[[-.125-.05*trip,0,-.045],[.125+.20*trip,.23*trip,.045-.12*trip*sin((t-1.35)*7)]]})
+  // Grumete Patoso: a shy little wave, a shrug and a smile with the head.
+  const up=hold(t,.15,.7,2.1,2.7),swing=sin((t-.6)*9.5)*up,shy=hold(t,2.3,2.75,3.2,3.75)
+  return figure(b,{...r,hip:plus(r.hip,[.02*shy,0,0]),roll:r.roll-.02*up,yaw:r.yaw-.05*shy,
+    look:[.05*swing*.3-.10*shy,-.02*up+.14*shy,.07*up-.09*shy],
+    hands:[port,lift(star,wave(.80,.52,.06+.27*swing),up)],open:up})
 }
-
