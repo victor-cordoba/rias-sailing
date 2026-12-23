@@ -4,6 +4,9 @@ import {crewStage} from './crew-stage.ts'
 import {greetTime} from './crew-greet.ts'
 import {pacer} from './express-pace.ts'
 import type {SkipperId} from './skipper.ts'
+import {speech,type Line} from './speech.ts'
+import {crewName,lines} from './deck-talk.ts'
+import './speech.css'
 import './crew-select.css'
 
 // Looks only: everybody sails the same boat with the same hands.
@@ -25,6 +28,7 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
   gui.tabIndex=-1
   gui.setAttribute('aria-label','Elige tripulante')
   gui.innerHTML=`
+    <div id="crew-talk"></div>
     <span id="crew-wait" hidden>Subiendo a bordo…</span>
     <button id="crew-back" class="round" aria-label="Volver sin cambiar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="crew-hello" class="round" aria-label="Que salude otra vez"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12.5 5.700 9.300a1.300 1.300 0 0 1 2.300-1.300l2.200 3.700L7.600 6.900a1.300 1.300 0 0 1 2.300-1.300l2.700 4.700-1.900-4.100a1.300 1.300 0 0 1 2.400-1l2.600 5.600.6-2.600a1.300 1.300 0 0 1 2.600.4c-.2 3.800-.2 7.300-3.200 9.300-3 1.900-6 .6-7.900-2.700ZM3.500 15.500a8 8 0 0 0 3 4M17 3.500a7 7 0 0 1 3 2.500"/></svg></button>
@@ -36,6 +40,8 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     </div>`
   document.body.append(gui)
   const el=(id:string)=>gui.querySelector<HTMLButtonElement>('#'+id)!
+  const balloon=speech(gui.querySelector<HTMLElement>('#crew-talk')!,true)
+  const hellos=roster.map(({id}):Line=>({tone:id==='gaspar'?'gaspar':'patron',name:crewName[id],text:lines[id].hola[0]}))
   const cards=Array.from(gui.querySelectorAll<HTMLButtonElement>('#crew-cards button'))
   let chosen=Math.max(0,roster.findIndex(r=>r.id===current)),slide=chosen,clock=0,since=-.35
   let turn=0,spin=0,grab:{id:number,x:number,from:number,at:number,moved:boolean}|undefined,closed=false,waited=0
@@ -116,8 +122,8 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
   // The panels leave a window; the person has to fit inside it.
   function room(w:number,h:number){
     const panel=el('crew-panel').getBoundingClientRect(),cards=el('crew-cards').getBoundingClientRect()
-    if(h<=540)return {x:0,y:8,width:panel.left,height:h-14}
-    const top=el('crew-back').offsetTop
+    if(h<=540)return {x:0,y:100,width:panel.left,height:h-106}
+    const top=el('crew-back').offsetTop+(h<640?92:100)
     return {x:0,y:top,width:w,height:Math.max(120,cards.top-top-6)}
   }
   function tick(dt:number){
@@ -138,6 +144,12 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     // Nobody greets an empty pontoon: hold the clock until the file lands.
     if(ready)since+=dt
     waited=ready?0:waited+dt
+    // The greeting comes with its words, over the head and between the buttons.
+    if(ready&&since>.15&&since<greetings[roster[chosen].id]+2.2&&Math.abs(goal)<.3){
+      balloon.say(hellos[chosen],since-.15)
+      const side=el('crew-back').getBoundingClientRect(),low=h<=540
+      balloon.place(stage.mouth(chosen,w,h),{left:side.right+8,right:el('crew-hello').getBoundingClientRect().left-8,top:side.top+(low?0:6),bottom:h})
+    }else balloon.hush()
     el('crew-wait').hidden=waited<.35
     if(since>greetings[roster[chosen].id]+pause&&!grab)since=0
   }

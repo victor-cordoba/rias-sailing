@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## En desarrollo
+
+- **Todos hablan con bocadillos**. En la carrera de Fariña gritan el patrón, la patrulla y Gaspar, cada uno desde su sitio y sin tapar el rumbo. En la ría, el tripulante comenta la navegación con su carácter, saluda a los arroaces y contesta a Gaspar cuando aparece. En el selector, cada uno saluda con su frase.
+- **Avisos más ligeros**. Los de seguridad y navegación siguen en su sitio, en una sola tarjeta translúcida con lo que pasa y qué hacer.
+
 ## 0.19.0 · Infiesta a bordo y la historia de Fariña
 
 - **Selector de Fariña Express, a juego con el de tripulantes**. Los cuatro patrones y los dos barcos están a la vista, con un solo botón para arrancar. La cámara centra el barco en el hueco libre, también en horizontal y en tableta.
