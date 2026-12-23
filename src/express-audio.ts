@@ -48,7 +48,7 @@ export function engine(jet:boolean,ctx:AudioContext,out:AudioNode){
         mix.connect(out)
       }
     },
-    sonar(){
+    sonar(gentle=false){
       guest.signal({})
       // Two short rising calls, followed by a comic splash.
       for(const lag of [0,.21]){
@@ -60,9 +60,43 @@ export function engine(jet:boolean,ctx:AudioContext,out:AudioNode){
         ping.connect(amp).connect(mix)
         ping.start(t);ping.stop(t+.25)
       }
-      spray(.76,.46,1360,.21)
-      spray(1.85,.68,440,.34)
-      spray(2,.55,1420,.18)
+      if(gentle){
+        spray(.42,.5,2100,.09)
+        spray(1.62,.5,1150,.27)
+        spray(3.34,.6,820,.24)
+        return
+      }
+      spray(.05,.5,1360,.2)
+      spray(1.34,.42,900,.16)
+      spray(2.45,.55,980,.3)
+      spray(3.06,.7,420,.42)
+      spray(3.62,.66,620,.38)
+    },
+    // Starting lights: three low notes and a long one an octave above.
+    beep(go:boolean){
+      const t=ctx.currentTime,length=go?.95:.26
+      for(const [ratio,gain] of [[1,.13],[2,.055],[3,.02]]){
+        const osc=ctx.createOscillator(),amp=ctx.createGain()
+        osc.type='square'
+        osc.frequency.value=(go?880:440)*ratio
+        amp.gain.setValueAtTime(.0001,t)
+        amp.gain.exponentialRampToValueAtTime(gain,t+.008)
+        amp.gain.setValueAtTime(gain,t+length*.62)
+        amp.gain.exponentialRampToValueAtTime(.0001,t+length)
+        osc.connect(amp).connect(mix)
+        osc.start(t);osc.stop(t+length+.02)
+      }
+      if(go)spray(0,.8,520,.4)
+    },
+    thump(){
+      const t=ctx.currentTime,osc=ctx.createOscillator(),amp=ctx.createGain()
+      osc.frequency.setValueAtTime(132,t)
+      osc.frequency.exponentialRampToValueAtTime(41,t+.16)
+      amp.gain.setValueAtTime(.42,t)
+      amp.gain.exponentialRampToValueAtTime(.0001,t+.27)
+      osc.connect(amp).connect(mix)
+      osc.start(t);osc.stop(t+.3)
+      spray(.02,.22,1500,.16)
     },
     strike(hit:boolean){
       const t=ctx.currentTime,osc=ctx.createOscillator(),volume=ctx.createGain()
