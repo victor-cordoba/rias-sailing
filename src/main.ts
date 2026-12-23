@@ -1088,7 +1088,7 @@ async function launch(){
     kept=performance.now()
     try{
       localStorage.setItem(voyageKey,JSON.stringify(pack(s,c,{place:place.selectedIndex,tide:get('tide').value,
-        light:get('light').value,assist:race?freeTrim:get('assist').value,
+        light:get('light').value,assist:race?freeTrim:get('assist').value,marks:cruise&&!guide?updateChart.marks():undefined,
         tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race)})))
     }catch{}
   }
@@ -1155,6 +1155,7 @@ async function launch(){
     assistance()
     sync()
     updateChart(s,c,true,undefined,tide.level,s.heading)
+    updateChart.follow(voyage.marks)
   }
   if(view||key==='barco'||key==='aparejo'||key==='tripulante'){
     paused=true
@@ -1540,6 +1541,11 @@ async function launch(){
         alert='Sigues donde lo dejaste'
         hint=paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
       }
+      const passage=cruise&&!guide&&!arrived&&!practising&&!alert?updateChart.passage(s):undefined
+      if(passage){
+        alert=passage.title
+        hint=passage.hint
+      }
       if(!paused&&now-kept>=5000)keep()
       recover.hidden=!action||paused&&!s.grounded
       recover.dataset.action=action
@@ -1547,7 +1553,7 @@ async function launch(){
       hullReadout(s.damage)
       const quiet=!!(cruise&&!guide&&!alert&&!arrived&&!practising)
       get('lesson').hidden=quiet&&!s.damage
-      get('lesson').classList.toggle('coached',!cruise&&stepped()||cruise&&(!!s.fault||s.strain>.35))
+      get('lesson').classList.toggle('coached',!cruise&&stepped()||cruise&&(!!passage||!!s.fault||s.strain>.35))
       get('lesson').classList.toggle('condition-only',quiet&&!!s.damage)
       const {distance,bearing}=approach(s)
       const mark=Math.round(Math.abs(bearing))+'° '+(bearing<0?'Bab.':'Estr.')
