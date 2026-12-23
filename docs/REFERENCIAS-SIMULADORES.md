@@ -103,4 +103,4 @@ Ejercicio propio para Escuela. En Cantil · Oeste do Lago, identifica primero un
 
 ### Orientarse por las fachadas
 
-En una futura práctica de demoras, empezar en la marina y localizar las balconadas de As Avenidas. Desde Cangas se puede distinguir el paseo entre la lonja y los pantalanes. Pedir al jugador que identifique primero la orilla a simple vista, después medir la demora y contrastarla con la carta. Las [dos vistas de estudio](revisiones/fachadas/) aportan los encuadres. La evaluación de este ejercicio sigue pendiente.
+En una futura práctica de demoras, empezar en la marina y localizar las balconadas de As Avenidas. Desde Cangas se puede distinguir el paseo entre la lonja y los pantalanes. Pedir al jugador que identifique primero la orilla a simple vista, después medir la demora y contrastarla con la carta. Las [dos vistas de estudio](pruebas/fachadas/) aportan los encuadres. La evaluación de este ejercicio sigue pendiente.
