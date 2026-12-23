@@ -5,6 +5,7 @@ from PIL import Image
 import mh
 from mh import TMP,OUTPUT
 from people import people
+from marcas import unbranded
 from cloth import HANG
 CARA='cara' in people[sys.argv[1]];MADE=people[sys.argv[1]].get('cabeza')
 id=sys.argv[1];OUT=sys.argv[2] if len(sys.argv)>2 else OUTPUT
@@ -35,7 +36,8 @@ def shirt(x,y,z,a2,a8):
     s=np.mod(x+.0*y,.0125)/.0125;w=ss(.10,.16,s)*(1-ss(.34,.40,s));t=ss(.62,.66,s)*(1-ss(.70,.74,s));m=np.clip(w*.92+t*.7,0,1)[:,None]
     return (hexl(0xe8dcc0)*(1-m)+hexl(0x7a2430)*m)*(1+.03*a8)[:,None]
 def tex(name,uv):
-    if name not in cache:cache[name]=np.asarray(Image.open(mh.A+'textures/'+name).convert('RGB'),'f4')/255
+    if name not in cache:
+        T=np.asarray(Image.open(mh.A+'textures/'+name).convert('RGB'),'f4')/255;cache[name]=unbranded(name,T) if name.startswith('outfit_shoes') else T
     T=cache[name];h,w=T.shape[:2];c=np.stack([(1-uv[:,1])*h-.5,uv[:,0]*w-.5]);return np.stack([nd.map_coordinates(T[...,i],c,order=1,mode='nearest') for i in range(3)],1)
 def put(M,c):col[M]=c
 hip,neck=D['hip'],D['neck'];sh,el,wr=D['sh'],D['el'],D['wr'];Lu=np.linalg.norm(el-sh)

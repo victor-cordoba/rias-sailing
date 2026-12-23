@@ -81,7 +81,10 @@ for k,o in list(parts.items()):
         if k=='trousers' and 'cara' in p.P:q=co(o);setco(o,relax(o,q,4,boundary(o)));setco(l,relax(l,co(l),1,boundary(l),.3))
         subdivide(o,1);high[k]=o
     elif k=='shoes':
-        q=co(o);dele(o,q[:,2]<p.J['foot.L'][2]+.055);decimate(o,1900);low[k]=o
+        # the sock follows the foot: tall or wide, it comes out through the shin of a seated trouser leg
+        q=co(o);an=p.J['foot.L'];dele(o,q[:,2]<an[2]+.040);q=co(o);side=np.sign(q[:,0]);t_=smooth01(an[2]+.002,an[2]+.040,q[:,2])[:,None]
+        for a_,c_ in((0,side*abs(an[0])),(1,an[1])):q[:,a_:a_+1]+=(np.reshape(c_,(-1,1))-q[:,a_:a_+1])*.16*t_
+        setco(o,q);decimate(o,1900);low[k]=o
     else:
         if k in('lapel','web'):decimate(o,1500)
         low[k]=o
