@@ -52,6 +52,7 @@ for k,o in list(parts.items()):
     if k=='skin' or k.startswith('hair'):continue
     if k in('jacket','trousers','vest'):
         l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600}[k]);low[k]=l
+        if k=='trousers' and 'cara' in p.P:q=co(o);setco(o,relax(o,q,4,boundary(o)));setco(l,relax(l,co(l),1,boundary(l),.3))
         subdivide(o,1);high[k]=o
     elif k=='shoes':
         q=co(o);dele(o,q[:,2]<p.J['foot.L'][2]+.055);decimate(o,1900);low[k]=o
@@ -114,7 +115,7 @@ def weights(R,k,ob=None):
     if k=='jacket':
         for j,b in enumerate(BONES):
             if b in('head','hand.L','hand.R'):out[:,j]*=.15
-            if b.startswith('th'):out[:,j]*=.35
+            if b.startswith('th'):out[:,j]*=np.where(R[:,1]>-.02,.35*(1-smooth01(-.02,.03,R[:,1])),.35) if 'cara' in p.P else .35 # the seat of a shirt hangs from the hips, whole
     out/=out.sum(1,keepdims=True)
     if ob is not None and k!='shoes':out=relax(ob,out,5)
     return out

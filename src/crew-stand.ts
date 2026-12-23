@@ -26,6 +26,20 @@ export function parseHands(data:ArrayBuffer):Hands{
   return {...hands,lap:new Uint16Array(take(2*lap))}
 }
 
+// Starts one download per person; a failure is tried again a little later.
+const stores=new Map<Role,{hands?:Hands}>()
+export function handsFor(id:Role):Hands|undefined{
+  const known=stores.get(id)
+  if(known)return known.hands
+  const store:{hands?:Hands}={}
+  stores.set(id,store)
+  if(typeof document!=='undefined')void fetch('./tripulacion/'+id+'-manos.bin').then(r=>{
+    if(r.status===404)return
+    if(!r.ok)throw new Error('Manos '+r.status)
+    return r.arrayBuffer()
+  }).then(data=>{store.hands=data?parseHands(data):fists}).catch(()=>{setTimeout(()=>stores.delete(id),2500)})
+}
+
 // The hem of a jacket or a shirt that hangs instead of folding on a lap.
 type Hem={colour:number,rough:number,top:number,bottom:number,edge?:number}
 const hems:Partial<Record<Role,Hem>>={
@@ -52,10 +66,11 @@ function weave(){
   return map
 }
 
-export function onFeet(id:Role,body:Body,given:Hands){
+// At the wheel the fists stay closed and only the hem changes.
+export function onFeet(id:Role,body:Body,given:Hands,steering=false){
   // Hands of another version of the model would tear this one.
   const reach=given.index.length?given.index[given.index.length-1]:-1
-  const hands=reach<body.header.vertices?given:fists
+  const fits=reach<body.header.vertices?given:fists,hands=steering?{...fists,lap:fits.lap}:fits
   const {header}=body,frame=build(header.joints,header.box[0][1])
   // Copies: clearing the pontoon must not free what the boat still draws.
   const geo=new T.BufferGeometry()
@@ -185,7 +200,7 @@ export function onFeet(id:Role,body:Body,given:Hands){
       const crease=(noise(u*5+17+3*v,v*9)-.5)*Math.sin(Math.PI*Math.min(1,v*1.15))
       const seam=T.MathUtils.smoothstep(i,0,12)*T.MathUtils.smoothstep(around-i,0,12)
       const fold=seam*(.024*free*pleat+.011*crease)
-      let r=reach[q][i]+.006+.005*free+Math.max(-.004,fold)
+      let r=reach[q][i]+.007+.010*free+Math.max(-.004,fold)
       if(row===rows-1)r-=.022
       else if(row===rows-2)r-=.004
       if(row<0)r-=.012
@@ -214,7 +229,7 @@ export function onFeet(id:Role,body:Body,given:Hands){
     g.computeVertexNormals()
     return g
   }
-  return {group,pose,height:frame.hip+frame.head+.24,dispose(){
+  return {group,pose,solve,height:frame.hip+frame.head+.24,dispose(){
     group.removeFromParent()
     for(const part of parts)part.dispose()
   }}

@@ -76,11 +76,19 @@ for k,i in part.items():
             edge=np.exp(-((1-ex[:,0]-.56)/.03)**2)*m;c=c*(1-edge[:,None]*.0)
         if k=='arms' and CARA:
             # sun on the forearm, blood at elbow and knuckles, faint veins
+            t2=np.where(z<hip,-1,t2) # what follows is for arms: the calves lie on their line too
             ta=ss(-.06,.10,t2);c=c*(1-ta[:,None]*np.array([.10,.17,.21]))
             back_=ss(-.2,.6,(z-(el+(wr-el)*np.clip(t2/np.linalg.norm(wr-el),0,1)[:,None])[:,2])/.03)
             eb=np.exp(-((A-el)**2).sum(1)/.045**2)*.8;hl=np.linalg.norm(wr-el);kn=np.exp(-((t2-hl-.092)/.014)**2)*back_*.9+np.exp(-((t2-hl-.128)/.010)**2)*back_*.5;bl=np.clip(eb+kn,0,1)[:,None];c=c*(1-bl*np.array([.06,.22,.20]))
             vn=np.exp(-(np.sin(y*48+z*20+t2*9+1.3*a160)/.10)**2)*ss(.08,.16,t2)*(1-ss(hl+.05,hl+.09,t2))*back_;h+=vn*.00035;c=c*(1-vn[:,None]*np.array([.045,.015,.0]))
             ro=ro+.06
+            if id=='patoso': # bare legs: kneecap, shin bone and the creases that bend them
+                kc=D['knee'];X=abs(x)-kc[0];Zk=z-kc[2];leg=z<kc[2]+.16;fr=ss(.01,-.03,y-kc[1])*leg
+                cap=np.exp(-((X/.024)**2+((Zk-.012)/.027)**2)**1.5)*fr;ten=np.exp(-(X/.011)**2)*band(Zk,-.075,-.018,.012)*fr;side_=np.exp(-((abs(X)-.031)/.008)**2)*band(Zk,-.03,.03,.012)*fr
+                h+=.0060*cap+.0022*ten-.0022*side_-.00030*np.exp(-(np.sin((Zk+.12*X*X/.03)*2*np.pi/.0105)/.35)**2)*band(Zk,.012,.050,.006)*np.exp(-(X/.034)**2)*fr
+                sh_=np.exp(-((X-.004)/.012)**2)*band(Zk,-.34,-.08,.03)*fr;h+=.0020*sh_
+                c=c*(1-(.9*cap+.35*side_)[:,None]*np.array([.05,.17,.17]));pale=ss(kc[2]-.05,kc[2]+.10,z)*leg;c=c*(1+pale[:,None]*np.array([.05,.09,.11]))
+            tn=np.exp(-((np.sin(y*150+3*a160))/.35)**2)*band(t2,hl-.075,hl-.01,.012)*(1-back_);h+=tn*.0006;ec=np.exp(-((A-el)**2).sum(1)/.030**2);h+=ec*(-.00035*np.exp(-(np.sin(t2*2*np.pi/.0075)/.4)**2)+.0025)
         put(M,c);hgt[M]=h;rough[M]=ro
     elif k=='jacket':
         if id=='nemo':
