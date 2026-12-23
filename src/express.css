@@ -262,5 +262,3 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 @media(prefers-reduced-motion:reduce){
   #express-number,#express-count::before,#express-count span,#express.overboard #gaspar{animation:none!important}
 }
-/* Voices under the controls, over the picture. */
-#express>#express-talk{inset:0;transform:none;width:auto;max-width:none;pointer-events:none;overflow:hidden}
