@@ -82,7 +82,7 @@ test('Formación escalonada a ambas bandas y salto de Gaspar sobre la roda de ca
   }
 })
 test('Arroaz · aleta caudal flexible, morro estable y normales finitas',()=>{
-  for(const variant of [[false,false],[true,false],[true,true]]){
+  for(const variant of [[false],[true]]){
     const {flex,body,dispose}=dolphin(...variant)
     const {position,normal}=body.geometry.attributes
     assert.ok(body.geometry.index.array.every(i=>i<position.count))

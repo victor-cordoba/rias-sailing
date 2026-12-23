@@ -1,25 +1,32 @@
+import {pilotPose,pilotScale,stand,standPose} from './express-crew.ts'
 import {deckhand,parcel} from './express-watch.ts'
-import {lampBloom,moonRay,nightMoon} from './express-sky.ts'
-import {rescueSequence} from './express-rescue.ts'
+import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
+import {aside,rescueSequence} from './express-rescue.ts'
 import {cargoMotion} from './express-haul.ts'
 import * as T from 'three/webgpu'
+import {atan,positionLocal,sin,smoothstep,uniform} from 'three/tsl'
 import {nightSea,nightWater,planing,spray,exhaust} from './express-sea.ts'
 import {expressDriver} from './express-driver.ts'
 import {expressCraft,landingParty,deckCrane,patrolCraft} from './express-craft.ts'
 import {landingBeach} from './express-beach.ts'
 import {courseMarks} from './express-marks.ts'
 import {expressRia} from './express-ria.ts'
-import {followX,helping,cargoLamps,freighterHull,goal,pierX,visibleCutter,cutter,flight,type Run} from './express.ts'
+import {followX,staged,cargoLamps,freighterHull,goal,fetchLand,pierX,visibleCutter,cutter,flight,type Run} from './express.ts'
 
 // Completely separate scene and camera. Reuse the existing WebGPU/WebGL2 device.
 export function expressView(renderer:T.WebGPURenderer){
   const sea=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.12,3200)
   const channel=expressRia(sea)
   sea.background=new T.Color(0x091732)
-  sea.fog=new T.FogExp2(0x1b3453,.00255)
-  const key=new T.DirectionalLight(0x9cd8ff,1.84)
-  key.position.set(-2.2,4.7,-8)
-  sea.add(key,new T.HemisphereLight(0xbacaff,0x5d687a,1.01))
+  sea.fog=new T.FogExp2(0x101c2b,.00235)
+  // The moon is the only sun of the night. It throws the shadow of the
+  // skipper, the engines and the bales across the deck.
+  const key=new T.DirectionalLight(0xb9d3f2,2.5),overhead=new T.Vector3(-.42,.74,-.52).normalize()
+  key.castShadow=true
+  key.shadow.mapSize.set(1024,1024)
+  key.shadow.bias=-.0006;key.shadow.normalBias=.03
+  Object.assign(key.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:44})
+  sea.add(key,key.target,new T.HemisphereLight(0x8fa8cc,0x1a222b,.5))
   const ball=new T.SphereGeometry(.5,16,10),box=new T.BoxGeometry()
   const ink=0x162239,red=0xff4521,ice=0xd9fffc,gold=0xffb626
   const paint=new Map<number,T.MeshPhongMaterial>()
@@ -38,7 +45,16 @@ export function expressView(renderer:T.WebGPURenderer){
   police.color.set(0x269bff)
   sea.add(moon)
   const water=nightSea(sea),wake=spray(sea)
-  const amber=0xffad42,blue=0x429aff,flare=0xff5324,cyan=0x44ffcd
+  const studio=nightStudio(renderer,water.vault)
+  sea.environment=studio.texture
+  sea.environmentIntensity=1.5
+  // Film response. The free sailing scene gets its own back on exit.
+  const {toneMapping,toneMappingExposure}=renderer,{enabled:shadows,type:shadowType}=renderer.shadowMap
+  renderer.toneMapping=T.ACESFilmicToneMapping
+  renderer.toneMappingExposure=1.5
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFShadowMap
+  const amber=0xffad42,blue=0x429aff,flare=0xff5324
   function lamp(c:number){
     const mat=paint.get(c)!
     mat.emissive.set(c)
@@ -47,18 +63,13 @@ export function expressView(renderer:T.WebGPURenderer){
   const ship=new T.Group(),cars=new T.Group()
   sea.add(ship,cars)
   const beach=landingBeach(sea)
-  // A fixed target, independent of the player's horizontal movement.
-  const mark=new T.Group()
-  cars.add(mark)
-  part(mark,cyan,0,11,.3,.42,21,.42)
   landingParty(cars)
   for(const k of [-1,1]){
-    part(mark,cyan,k*1.3,16,0,.5,4,.5).rotation.z=-k*.77
     for(const l of [-1,1])part(cars,amber,k*4+l*1.032,1.075,2.591,.4,.4,.061,ball)
   }
   const marks=courseMarks(sea)
   const hats:T.Group[]=[],shades:T.Group[]=[]
-  const faces:T.Group[]=[]
+  const faces:T.Group[]=[],drawn:T.Object3D[][]=[]
   const hulls=[false,true].map(jet=>{
     const g=new T.Group(),light=0xfff7ba
     ship.add(g)
@@ -68,7 +79,8 @@ export function expressView(renderer:T.WebGPURenderer){
       return part(g,c,x,y,z,w,h,d,ball)
     }
     expressCraft(g,jet)
-    const {face,hat,visor}=expressDriver(g,jet)
+    const {coat,face,hat,visor}=expressDriver(g,jet)
+    drawn.push([coat,face])
     faces.push(face);hats.push(hat);shades.push(visor)
     for(const k of [-1,1]){
       oval(light,k*(jet?.78:.64),jet?1.38:1.09,jet?-3.35:-3.96,.42,.13,.48).rotation.y=-k*.36
@@ -85,8 +97,17 @@ export function expressView(renderer:T.WebGPURenderer){
   })
   const pack=parcel()
   const cargo=Array.from({length:6},()=>pack.clone())
-  sea.add(...cargo)
-  const shock=part(ship,ice,0,0,2,1,1,1,new T.TorusGeometry(1,.022,6,48))
+  const lost=pack.clone(),beaconMist=amberMist.clone(),marker=new T.Sprite(beaconMist)
+  beaconMist.color.set(0x59ffb4)
+  sea.add(...cargo,lost,marker)
+  for(const o of [ship,...cargo])o.traverse(m=>{m.castShadow=m.receiveShadow=true})
+  const shock=part(ship,ice,0,0,2,1,1,1,new T.RingGeometry(.55,1.25,64,1))
+  // Condensation around the hull for an instant, not a solid ring.
+  const vapour=new T.MeshBasicNodeMaterial({color:0xbfd6e6,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending})
+  const damp=uniform(0),bearing=atan(positionLocal.y,positionLocal.x),rim=positionLocal.xy.length().sub(.95).mul(4.6)
+  const torn=sin(bearing.mul(7)).mul(.28).add(sin(bearing.mul(17).add(1.3)).mul(.22)).add(.55)
+  vapour.opacityNode=rim.mul(rim).negate().exp().mul(torn).mul(damp).mul(smoothstep(.55,.72,positionLocal.xy.length())).mul(smoothstep(1.1,1.25,positionLocal.xy.length()).oneMinus())
+  shock.material=vapour as unknown as T.MeshPhongMaterial
   const freighter=new T.Group()
   sea.add(freighter)
   freighter.position.set(freighterHull.x,0,-freighterHull.distance)
@@ -106,6 +127,10 @@ export function expressView(renderer:T.WebGPURenderer){
   const bridle=[-1,1].map(()=>part(sea,gold,0,9,2,.046,1,.046))
   const mates=[deckhand(freighter,11,4.78,4,gold,true),deckhand(freighter,11,4.78,6,red,true)]
   const reception=[deckhand(cars,-2,.05,2,blue,false),deckhand(cars,2,.05,2,gold,false)]
+  // Modelled people. The skipper rides in metres on the unscaled hull.
+  const pilots=drawn.map(old=>stand(ship,'nemo',old))
+  const hands=[...mates,...reception].map((g,i)=>
+    stand(g,i%2?'gabi-equipo':'nemo-equipo',[...g.children],[0xe0b23a,0xd9502e,0x3f6f9c,0xd98a2b][i]))
   const boats=[0,1].map(i=>{
     const p=new T.Group()
     sea.add(p)
@@ -132,12 +157,13 @@ export function expressView(renderer:T.WebGPURenderer){
   const burst=Array.from({length:16},()=>part(sea,ice,0,0,0,1,1,1,ball))
   const rescue=rescueSequence(sea,wake.map)
   const plume=exhaust(sea)
-  for(const color of [blue,flare,amber,cyan])lamp(color)
+  for(const color of [blue,flare,amber])lamp(color)
   const gun=new T.PointLight(0xff7c32,0,24)
   const fill=new T.PointLight(0xffc184,44,24)
   sea.add(gun,fill)
-  const drop=new T.Vector3()
-  function draw(s:Run){
+  const tallness=(aspect:number)=>Math.max(0,1/aspect-1)
+  function draw(state:Run,garage={angle:.76,swap:1}){
+    const s=aside(state)
     const {x,time:t,jet,finish:f,steer}=s,z=-s.distance,v=Math.min(1,s.speed/100)
     const a=innerWidth/innerHeight,b=jet?.52:1
     const preview=s.phase==='select',loading=s.phase==='loading',u=s.loadTime
@@ -164,13 +190,17 @@ export function expressView(renderer:T.WebGPURenderer){
       mount.rotation.y=Math.atan2(boat.x-(aim?s.aimX:x),(aim?s.aimD:s.distance)-boat.distance)-boat.yaw
       p.rotation.set(.04,boat.yaw,.05*Math.sin(t*3))
       if(s.spy===index){
-        const spin=T.MathUtils.smoothstep(s.rescue,1.87,2.75)
-        p.rotation.y+=spin*Math.PI*2
-        p.rotation.z+=Math.sin(spin*8)*.28
-        p.position.y+=Math.sin(spin*Math.PI)*.78
+        // Tonnes of water on the foredeck: she buries the bow, rolls and
+        // slews round while the electrics give up.
+        const hit=T.MathUtils.smoothstep(s.rescue,3.1,3.5),after=Math.max(0,s.rescue-3.1)
+        p.rotation.x-=.17*hit*Math.exp(-after*1.3)*Math.cos(after*5)
+        p.rotation.z+=.33*hit*Math.exp(-after*.9)*Math.sin(after*4.6)
+        p.rotation.y+=.5*T.MathUtils.smoothstep(s.rescue,3.1,4.6)
+        p.position.y-=.5*hit*Math.exp(-after*1.7)
       }
-      beacon.visible=(t*7%1)<.64
-      strobe.visible=!beacon.visible
+      const drowned=s.spy===index&&s.rescue>3.32&&(s.rescue>3.75||s.rescue*13%1<.6)
+      beacon.visible=(t*7%1)<.64&&!drowned
+      strobe.visible=(t*7%1)>=.64&&!drowned
       haze.visible=strobe.visible
       deck.visible=index===s.patrol&&active&&s.shot<.12
     })
@@ -201,34 +231,59 @@ export function expressView(renderer:T.WebGPURenderer){
     ship.position.set(x,hull.y,z)
     ship.rotation.set(hull.pitch,hull.yaw,hull.yaw+s.rattle*Math.sin(t*42)*.38,'YXZ')
     ship.updateMatrix()
+    key.target.position.set(x,1,z)
+    key.position.copy(key.target.position).addScaledVector(overhead,20)
     hulls[0].visible=!jet
     hulls[1].visible=jet
+    pilots.forEach((p,i)=>{
+      const mine=!!i===jet
+      if(mine)p.pose(()=>pilotPose(s,clock),pilotScale(jet))
+      if(p.mesh)p.mesh.visible=mine
+    })
+    hands.forEach((h,i)=>{
+      const deck=i<2
+      if(deck?freighter.visible:s.distance>goal-420)
+        h.pose(()=>standPose(clock+i*2.1,deck?(loading?.55:.1):.5+.5*Math.sin(clock*2.2+i)))
+    })
     shock.visible=s.shock>0
     shock.scale.setScalar(1+(1-s.shock/.6)*10)
-    mark.visible=s.phase!=='finish'
+    damp.value=.3*s.shock/.6
     cars.position.set(pierX,1,-goal-19)
     beach.draw(s.distance,clock)
     cargoMotion(s,ship,hulls[jet?1:0].scale,cargo,trolley,hoist,pulley,bridle)
+    lost.visible=marker.visible=state.overboard>0&&state.spill<=0&&!staged(state)
+    if(lost.visible){
+      const {lostX:lx,lostD:ld}=state,h=nightWater(lx,-ld,clock)
+      lost.scale.set(jet?.438:1.32,jet?.285:.61,jet?.31:.837)
+      lost.position.set(lx,h+.08,-ld)
+      lost.rotation.set(.14*Math.sin(clock*2.1),.6+.1*clock,.12*Math.cos(clock*2.7))
+      marker.position.set(lx,h+.95,-ld)
+      marker.scale.setScalar(3+1.3*Math.sin(clock*9))
+    }
     wake.draw(s)
     cam.aspect=a
     cam.fov=53+v*10+Math.max(0,s.speed-120)*.021
     cam.updateProjectionMatrix()
-    const turn=preview?.76:0,d=b*((preview?11.74:14)+Math.max(0,1/a-1)*(turn?10:4))
-    cam.position.set(x+d*Math.sin(turn),d*.4+s.jump*.85,z+d*Math.cos(turn))
-    cam.lookAt(x,ship.position.y+1,z-(f?8:turn?0:4*b))
+    const turn=preview?garage.angle:0,d=b*((preview?11.74-3*Math.sin(Math.PI*garage.swap):14)+Math.max(0,1/a-1)*(preview?9:4))
+    cam.position.set(x+d*Math.sin(turn),d*(preview?.27:.4)+s.jump*.85,z+d*Math.cos(turn))
+    cam.lookAt(x,ship.position.y+(preview?(a<.8?-.5:.1)*b:1),z-(f?8:preview?0:4*b))
     if(loading){
       if(u<1.5){
         cam.fov=a<.8?49:44
         cam.updateProjectionMatrix()
         cam.position.set((.72-.1*u)*b,(jet?3.19:3.21)*b,(-1.88-.18*u)*b)
-        cam.lookAt(0,ship.position.y+(jet?2.77:2.82)*b,.19*b)
+        cam.lookAt(0,ship.position.y+(jet?2.77:2.6)*b,.15*b)
       }else{
         const offset=1.31+Math.max(0,1/a-1)*.4
-        const blend=T.MathUtils.smoothstep(u,7.1,9)
         cam.position.set((8-1.6*Math.sin(.9*u))*offset,7+Math.sin(u*.5)*1.7,14*offset)
-        cam.position.lerp(drop.set(0,d*.4,d),blend)
-        cam.lookAt(-4*(1-blend),5.94-4.83*blend,-4*b*blend)
+        cam.lookAt(-4,5.94,0)
       }
+    }else if(s.phase==='countdown'){
+      // Sweep from the bow, along the open side, to the seat behind.
+      const q=T.MathUtils.smoothstep(3-s.delay,.1,2.35),swing=2.55*(1-q)
+      const arm=T.MathUtils.lerp(9.2*b+tallness(a)*3,d,q)
+      cam.position.set(x+arm*Math.sin(swing),T.MathUtils.lerp(1.5*b+.5,d*.4,q),z+arm*Math.cos(swing))
+      cam.lookAt(x+steer*2.6*q,T.MathUtils.lerp(1.5*b,1.38*b,q),z-6*b*q*q)
     }else if(s.phase==='run'){
       cam.position.x=followX(x+Math.sin(t*69)*s.rattle*.57,s.distance,d)
       cam.position.y+=Math.cos(t*97)*s.rattle*.38+Math.sin(s.landing*21)*s.landing*.58
@@ -241,16 +296,34 @@ export function expressView(renderer:T.WebGPURenderer){
       cam.position.set(x+offset*(arm-4)/23.4+side,9,z+arm)
       cam.lookAt(pierX+offset*.5,3.5,z-7.7)
     }
-    rescue.draw(s,cam)
+    rescue.draw(s,cam,cargo[Math.min(5,s.fetch>=fetchLand?s.cargo-1:s.cargo)])
     moon.position.copy(cam.position).addScaledVector(moonRay,1475)
     channel.draw(s.distance,cam)
     marks.draw(s,clock,-cam.position.z)
-    water.draw(s,clock,helping(s)?cam.position:undefined)
+    water.draw(s,clock,staged(s)?cam.position:undefined)
     renderer.render(sea,cam)
   }
+  // Build every pipeline before the start, including those of the scenes
+  // that only appear later. A phone would otherwise stall in mid-race.
+  function warm(){
+    const hidden:T.Object3D[]=[],culled:T.Object3D[]=[]
+    sea.traverse(o=>{
+      if(!o.visible){o.visible=true;hidden.push(o)}
+      if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}
+    })
+    void renderer.compileAsync(sea,cam).catch(()=>{})
+    for(const o of hidden)o.visible=false
+    for(const o of culled)o.frustumCulled=true
+  }
   function dispose(){
+    renderer.toneMapping=toneMapping
+    renderer.toneMappingExposure=toneMappingExposure
+    renderer.shadowMap.enabled=shadows
+    renderer.shadowMap.type=shadowType
+    for(const p of [...pilots,...hands])p.dispose()
+    studio.dispose();key.dispose();beaconMist.dispose()
     for(const geo of [ball,box,shock.geometry])geo.dispose()
-    for(const mat of paint.values())mat.dispose()
+    for(const mat of [...paint.values(),vapour])mat.dispose()
     pack.geometry.dispose();pack.material.dispose()
     for(const hull of [...hulls,cars,freighter,...mates,...reception,...boats.map(o=>o.p)])for(const mesh of hull.children){
       if(mesh instanceof T.Mesh&&mesh.material instanceof T.MeshStandardMaterial){
@@ -263,5 +336,5 @@ export function expressView(renderer:T.WebGPURenderer){
     rescue.dispose();channel.dispose();marks.dispose();beach.dispose()
     water.dispose();wake.dispose();plume.dispose()
   }
-  return {draw,dispose}
+  return {draw,warm,dispose}
 }

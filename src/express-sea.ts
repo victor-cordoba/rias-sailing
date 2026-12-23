@@ -1,10 +1,9 @@
 import {nightVault} from './express-sky.ts'
 import * as T from 'three/webgpu'
 import {noise} from './noise.ts'
-import {rippleTexture,facetSpan} from './ocean.ts'
 import {riaBank} from './express-ria.ts'
-import {nightOptics} from './express-foam.ts'
-import {cargoLamps,freeSide,freighterHull,jumpHeight,type Run} from './express.ts'
+import {nightOptics} from './express-water.ts'
+import {jumpHeight,type Run} from './express.ts'
 
 // Concentrate the mesh on the hull and the two banks. Keep the phase in
 // world space when the camera moves, including in the loading cinematic.
@@ -24,136 +23,52 @@ export function planing(s:Run,clock:number){
   const arc=.1*Math.sin(2*Math.PI*s.distance/270)*Math.min(1,s.jump/.28)
   return {y:s.jump+heave+span*Math.sin(trim),pitch:trim+arc+contact*Math.atan2(fore-aft,2*span),yaw}
 }
+// The mesh only carries the swell. Everything with an edge smaller than a
+// cell, from the capillaries to the wake, is resolved per pixel in
+// express-water. The processor only fills two bank distances per row.
 export function nightSea(scene:T.Scene){
-  const nx=128,nz=144,grid=new T.PlaneGeometry(1,1,nx,nz).rotateX(-Math.PI/2)
-  const pos=grid.attributes.position,colors=new T.BufferAttribute(new Float32Array(3*pos.count),3)
-  const offsets=Float32Array.from({length:nx+1},(_,i)=>{
-    const q=(i-nx/2)/(nx/2)
-    return 19*q+44*q**3+437*q**9
-  })
+  const nx=96,nz=144,grid=new T.PlaneGeometry(1,1,nx,nz).rotateX(-Math.PI/2)
+  const pos=grid.attributes.position,shore=new T.BufferAttribute(new Float32Array(4*pos.count),4)
   const depths=Float32Array.from({length:nz+1},(_,i)=>{
     const q=(i-90)/90
     // Extend the wake to the horizon for the reverse shots.
     return 29*q+117*q**3+878*q**7+859*Math.max(0,(i-126)/18)**3
   })
   for(let row=0;row<=nz;row++)for(let i=0;i<=nx;i++){
-    pos.setXYZ(row*(nx+1)+i,offsets[i],0,depths[row])
-    grid.attributes.uv.setXY(row*(nx+1)+i,offsets[i]/14,-depths[row]/14)
+    const q=(i-nx/2)/(nx/2)
+    pos.setXYZ(row*(nx+1)+i,19*q+44*q**3+437*q**9,0,depths[row])
   }
-  grid.setAttribute('color',colors)
-  const wash=new T.BufferAttribute(new Float32Array(3*pos.count),3)
-  for(const attr of [wash,colors,pos,grid.attributes.normal]){
-    if(attr instanceof T.BufferAttribute)attr.setUsage(T.DynamicDrawUsage)
-  }
-  grid.setAttribute('wash',wash)
-  const material=new T.MeshPhongNodeMaterial({vertexColors:true,specular:0x597885,shininess:105})
-  const optics=nightOptics(material)
-  const {ripples,detail}=rippleTexture()
-  material.normalMap=ripples
-  material.normalScale.setScalar(.36)
-  material.map=detail
-  material.color.setScalar(255/191)
-  const surface=new T.Mesh(grid,material)
-  surface.frustumCulled=false
-  scene.add(surface)
+  shore.setUsage(T.DynamicDrawUsage)
+  grid.setAttribute('shore',shore)
   const {dome,skyMat}=nightVault()
   const vault=new T.Mesh(dome,skyMat)
   vault.renderOrder=-2
-  scene.add(vault)
-  // Wind tears the water into a broken reflection of the moon and lamps.
+  const optics=nightOptics(skyMat.map!)
+  const surface=new T.Mesh(grid,optics.material)
+  surface.name='Augacero · agua'
+  surface.frustumCulled=false
+  scene.add(surface,vault)
+  let last=NaN
   function draw(s:Run,t:number,eye?:T.Vector3){
     const centre=eye?.x??s.x,distance=eye?-eye.z:s.distance
-    optics.clock.value=t
-    const smooth=T.MathUtils.smoothstep
-    const scale=s.jet?.53:1,stern=s.jet?2.03:6.015
-    const speed=smooth(s.speed,2,68),turbo=smooth(s.speed,94,360)
     surface.position.set(centre,0,-distance)
     vault.position.copy(surface.position)
-    ripples.offset.set((centre+.4*t)/14,(distance+.14*t)/14)
-    detail.offset.set((centre-.24*t)/facetSpan.x,(distance+.61*t)/facetSpan.z)
+    optics.update(s,t,centre,-distance)
+    if(distance===last)return
+    last=distance
+    const data=shore.array as Float32Array
     for(let row=0,k=0;row<=nz;row++){
-      const dz=depths[row],z=dz-distance,west=riaBank(-1,-z),east=riaBank(1,-z)
-      const clarity=1-T.MathUtils.smoothstep(Math.abs(dz),25,96)
-      const lamp=z+16-32*Math.round((z+16)/32)
-      const along=z+freighterHull.distance
-      const sideFade=1-T.MathUtils.smoothstep(Math.abs(along),29,freighterHull.halfLength)
-      const berth=Math.round((along-cargoLamps[0])/(cargoLamps[1]-cargoLamps[0]))
-      const dzLamp=along-(cargoLamps[berth]??-120)
-      // A wake at a fixed world position remembers whether the chine or
-      // propeller touched down there. Leave the airborne interval clear.
-      const tail=z+s.distance
-      const contact=tail>0&&tail<58&&speed>0?
-        speed*(1-smooth(jumpHeight(Math.max(0,-z),s.speed),.12,s.jet?.52:1.03)):0
-      const axis=s.x-s.steer*tail*.268
-      const rim=1.78*scale+tail*(.305-.083*turbo)
-      const edge=contact*smooth(tail,.08,1.24)*(1-smooth(tail,5,29+8*turbo))
-      const prop=contact*smooth(tail,stern-.36,stern+.62)*(1-smooth(tail,stern+3,42+16*turbo))
-      const spread=scale*1.51+Math.max(0,tail-stern)*.092
-      // The more distant slopes have a broad, dark reflection compared
-      // with the low lit quay. Use the same ridge noise as the two banks.
-      const westHill=1-.37*west.lit+.42*noise(2.52,(-z-3500)/367)
-      const eastHill=1-.37*east.lit+.42*noise(2.52,(-z+3500)/367)
-      for(let j=0;j<=nx;j++,k++){
-        const x=centre+offsets[j],h=nightWater(x,z,t)
-        pos.setY(k,h)
-        // Break up repeated highlights, filtering them before the
-        // expanding grid can turn them into solid spots in the distance.
-        const warp=(noise(x*.61-t*.19,z*.72+t*.22)-.5)*5.8
-        const chop=Math.sin(.94*x+z*1.33+t*1.61+warp+4*h)+Math.cos(3.57*x-.91*z-3.2*t-.82*warp+5*h)
-        const sparkle=Math.max(0,chop*.58+.28)
-        const left=x-west.x<east.x-x,bank=left?west:east
-        const gap=Math.abs(x-bank.x)
-        const hill=left?westHill:eastHill
-        const shore=(1-smooth(gap+warp*.96+chop*1.41,0,18*hill))*hill
-        const value=(.86+h*1.04+.138*chop*clarity)*(1-.41*shore)
-        let r=.014*value,g=.073*value,b=.139*value
-        let mirror=1-.58*shore,glow=0
-        if(sideFade>0&&x<freeSide+14){
-          // The dark ship interrupts the moon path. The moving strips of
-          // amber below the rail originate at the seven real deck lights.
-          const across=Math.max(0,x-freeSide)
-          const fade=sideFade*(1-across/14)
-          const occlusion=1-.74*fade*fade
-          const spot=(dzLamp+warp*.34+chop*.46)/(.81+across*.18)
-          const amber=fade*fade*(.064+sparkle**3*.86)/(1+spot*spot)
-          r=r*occlusion+amber
-          g=g*occlusion+amber*.47
-          b=b*occlusion+amber*.104
-          mirror*=occlusion
-          glow=amber
-        }
-        // Broken amber pools line up with the quay lamps, including in
-        // the two bays where the shore opens beyond the playable lane.
-        if(bank.lit>=.48&&gap<28){
-          const fade=1-gap/28,spot=(lamp+warp*.57+chop*.64)/(1.4+.24*gap)
-          const stripe=bank.lit*fade*fade*(.064+1.06*sparkle**3)/(1+spot*spot)
-          r+=stripe
-          g+=stripe*.56
-          b+=stripe*.20
-          glow+=stripe
-        }
-        // Whitecaps only form on positive peaks. Filter both stretched
-        // grid axes. Broken waves also feather the foot of the rocks.
-        const focus=clarity*(1-smooth(Math.abs(offsets[j]),13,42))
-        let foam=focus*(smooth(h+.026*chop,.167,.267)*.49+
-          (1-smooth(gap,0,2.2))*(1-bank.lit)*smooth(h,-.13,.156)*.57)
-        if(contact&&Math.abs(x-axis)<rim+4){
-          const lateral=Math.abs(x-axis+.117*warp+.08*chop)
-          const lip=1-smooth(Math.abs(lateral-rim),.09,.84*scale+.047*tail)
-          const washout=1-smooth(lateral,.24*spread,1.36*spread)
-          const jet=smooth(Math.abs(lateral-.57*spread),0,.53*spread)
-          foam+=edge*lip*(.91+.35*s.landing)+prop*washout*(1.35-.39*jet+.08*chop)
-        }
-        colors.setXYZ(k,r,g,b)
-        wash.setXYZ(k,foam,mirror,Math.min(.72,glow))
+      const west=riaBank(-1,distance-depths[row]),east=riaBank(1,distance-depths[row])
+      for(let i=0;i<=nx;i++,k+=4){
+        data[k]=west.x;data[k+1]=east.x
+        data[k+2]=west.lit;data[k+3]=east.lit
       }
     }
-    wash.needsUpdate=colors.needsUpdate=pos.needsUpdate=true
-    grid.computeVertexNormals()
+    shore.needsUpdate=true
   }
-  return {draw,dispose(){
+  return {draw,vault,dispose(){
     scene.remove(surface,vault)
-    for(const resource of [grid,material,dome,skyMat,ripples,detail,optics.map])resource.dispose()
+    for(const resource of [grid,dome,skyMat,optics])resource.dispose()
   }}
 }
 

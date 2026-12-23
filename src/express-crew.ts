@@ -1,0 +1,78 @@
+import * as T from 'three/webgpu'
+import {bodyFor,dress,type BodyId} from './crew-body.ts'
+import {at,hinge,link,turn,unit,type Frame,type V} from './crew-frames.ts'
+import type {Run} from './express.ts'
+
+const {sin,cos,PI}=Math
+
+type Limb={hand:V,foot:V,pole:V,knee:V,shaft?:V}
+// The 14 frames shared with free sailing: trunk, head and two sets of
+// arm, forearm, fist, thigh, shin and foot, port side first.
+function figure(hip:V,yaw:number,lean:number,roll:number,look:[number,number],limbs:Limb[]){
+  const body=turn(hip,yaw,lean,roll)
+  const frames:Frame[]=[body,turn(at(body,0,.546,0),yaw+look[0],look[1],roll*.3)]
+  limbs.forEach(({hand,foot,pole,knee},i)=>{
+    const k=i?1:-1,shoulder=at(body,k*.195,.474,0),root=at(body,k*.102,0,0)
+    const elbow=hinge(shoulder,hand,pole,.318,.34),bend=hinge(root,foot,knee,.447,.429)
+    frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,yaw),link(root,bend),
+      link(bend,foot),turn(foot,yaw))
+  })
+  return {frames,shafts:limbs.map(l=>l.shaft)}
+}
+
+// Metres on the hull. The wheel, the bars, the bench and the foot wells
+// are those of express-power after its scale.
+export const pilotScale=(jet:boolean)=>jet?1.02:1.14
+export function pilotPose(s:Run,clock:number){
+  const {jet,steer}=s,size=pilotScale(jet)
+  const speed=Math.min(1,s.speed/110),bounce=.012*sin(clock*17)*speed-.1*s.landing
+  const p=(x:number,y:number,z:number):V=>[x/size,y/size,z/size]
+  const glance=s.phase==='loading'?-.32+.1*sin(clock*1.7):-.3*steer+.05*sin(clock*.9)
+  const limbs=[-1,1].map(k=>{
+    if(jet)return {
+      hand:p(k*.375,1.13,-.215+.05*k*steer),foot:p(k*.455,.47,.13),
+      pole:[k*.75,-.3,.4] as V,knee:[k*.75,.8,-.7] as V,shaft:[1,0,0] as V
+    }
+    // Hands follow the rim through the turn at ten to two.
+    const a=PI/2-k*1.08-steer*.42
+    const rim:V=[.462*cos(a),1.98+.338*sin(a),-.357-.115*sin(a)]
+    return {hand:p(...rim),foot:p(k*.3,1.02,.3-.16*k),pole:[k*.7,-.6,.3] as V,knee:[k*.25,.1,-1] as V,
+      shaft:unit([-.462*sin(a),.338*cos(a),-.115*cos(a)])}
+  })
+  const hip=jet?p(.06*steer,.87+bounce,.43):p(0,1.87+bounce,.38)
+  return figure(hip,-.08*steer,(jet?.5:.27)+.12*speed,-.16*steer,[glance,.02+.05*speed],limbs)
+}
+
+// Standing on deck or on the sand. One hand works, the other balances.
+export function standPose(time:number,wave:number){
+  const sway=.03*sin(time*1.3),limbs=[-1,1].map(k=>{
+    const lift=k>0?wave:0
+    return {
+      hand:[k*(.31+.12*lift),.93+.92*lift+.06*lift*sin(time*7),-.16-.16*lift+.03*sin(time*1.7+k)] as V,
+      foot:[k*.15,.085,k*.07] as V,pole:[k*.9,-.5+.9*lift,.35] as V,knee:[k*.12,0,-1] as V
+    }
+  })
+  return figure([sway,.955,0],.05*sin(time*.7),.06+.03*sin(time*1.1),sway,[.3*sin(time*.8),.03],limbs)
+}
+
+// A person takes the place of the drawn figure once the file has landed.
+// Nobody waits for it, and a failed download leaves the old one on board.
+export function stand(parent:T.Object3D,id:BodyId,drawn:T.Object3D[],dye?:number){
+  let person:ReturnType<typeof dress>|undefined
+  function pose(make:()=>{frames:Frame[],shafts:(V|undefined)[]},size=1){
+    if(!person){
+      const body=bodyFor(id)
+      if(!body)return false
+      person=dress(body,dye)
+      person.mesh.name='Augacero · '+id
+      person.mesh.castShadow=person.mesh.receiveShadow=true
+      parent.add(person.mesh)
+    }
+    for(const o of drawn)o.visible=false
+    person.mesh.scale.setScalar(size)
+    const {frames,shafts}=make()
+    person.solve(frames,shafts)
+    return true
+  }
+  return {pose,get mesh(){return person?.mesh},dispose(){person?.mesh.removeFromParent()}}
+}
