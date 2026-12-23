@@ -82,7 +82,8 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
 
   // A shaft is the axis a closed hand holds. Without one the hand keeps
   // the lateral axis of its frame.
-  function solve(frames:Frame[],shafts:(V|undefined)[]=[]){
+  // Standing, the pelvis stays level under the chest as in the bound pose.
+  function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false){
     const trunk=frames[0],chest:M=[trunk.x,trunk.y,trunk.z],root=trunk.p
     const inChest=(p:V)=>plus(root,times(chest,minus(p,j.pelvis)))
     put('chest',chest,inChest(j.chest),j.chest)
@@ -92,7 +93,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const d=plus(minus(frames[i].p,root),frames[i].y,1)
       fold+=.5*Math.atan2(-dot(d,chest[2]),-dot(d,chest[1]))
     }
-    const round=Math.max(-.42,Math.min(.34,.36*(fold-flex)))
+    const round=standing?0:Math.max(-.42,Math.min(.34,.36*(fold-flex)))
     const pelvis=compose(chest,tilt(round)),waist=compose(chest,tilt(.5*round))
     put('pelvis',pelvis,root,j.pelvis)
     const low=plus(root,times(pelvis,minus(j.spine,j.pelvis)))

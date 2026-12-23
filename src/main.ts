@@ -68,7 +68,11 @@ async function launch(){
   let stored:string|null=null
   try{stored=localStorage.getItem('ria-tripulante')}catch{}
   crew.value=skipperId(search.get('tripulante')??stored)
+  const crewFace=document.querySelector<HTMLImageElement>('#meet-crew img')!
+  const showFace=()=>{crewFace.src='./tripulacion/'+crew.value+'-cara.webp'}
+  showFace()
   crew.onchange=()=>{
+    showFace()
     try{localStorage.setItem('ria-tripulante',crew.value)}catch{}
   }
   const guest=!search.has('vista')?previewVisit(search.get('avistamiento')):undefined
@@ -890,6 +894,51 @@ async function launch(){
     }
   }
   play.onclick=()=>void openExpress()
+  // The line-up on the pontoon borrows the renderer in the same way, and
+  // hands the boat back exactly as it was.
+  async function openCrew(){
+    if(arcade||opening)return
+    opening=true
+    const waiting=paused,failure=get('crew-error')
+    settings.open=false
+    schoolMenu(false)
+    rose.show(false)
+    if(scenic)showLandscape(false)
+    release()
+    paused=true
+    pauseTools()
+    failure.hidden=true
+    const resume=()=>{
+      paused=waiting
+      pauseTools()
+      previous=sampleStart=performance.now()
+      frames=0
+      invalidate()
+    }
+    try{
+      const {crewSelect}=await import('./crew-select')
+      arcade=crewSelect(renderer,skipperId(crew.value),chosen=>{
+        arcade=undefined
+        document.body.classList.remove('crewing')
+        if(chosen){
+          crew.value=chosen
+          crew.dispatchEvent(new Event('change'))
+        }
+        resume()
+        skipper.focus({preventScroll:true})
+      })
+      document.body.classList.add('crewing')
+    }catch(e){
+      console.error(e)
+      resume()
+      failure.hidden=false
+      schoolMenu(true)
+    }finally{
+      opening=false
+    }
+  }
+  get('pick-crew').onclick=get('meet-crew').onclick=()=>void openCrew()
+  if(key==='tripulacion')void openCrew()
   document.addEventListener('click',e=>{
     if(arcade||opening)return
     const node=e.target as Node
