@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
-import {adrift,advance,available,afloat,callGaspar,fetchBale,fetchDuration,fetching,fetchLand,launchWindow,race,raceClock,rafts} from '../src/express.ts'
+import {adrift,advance,available,afloat,callGaspar,fetchBale,fetchDuration,fetching,fetchLand,freighterHull,launchWindow,race,raceClock,rafts} from '../src/express.ts'
 import {aside,charge,delivery,flight,cut,rescueSequence,toss} from '../src/express-rescue.ts'
-import {readFileSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {gasparRig,parseGaspar} from '../src/gaspar-model.ts'
 import {pacer,ladder} from '../src/express-pace.ts'
 import {bars,craft} from '../src/express-garage.ts'
-import {pilotPose,standPose} from '../src/express-crew.ts'
+import {berth,orbit} from '../src/express-view.ts'
+import {pilotId,pilotPose,pilots,standPose} from '../src/express-crew.ts'
 
 const running=(jet,extra={})=>({...race(jet),phase:'run',time:12,distance:1200,speed:90,cargo:3,...extra})
 
@@ -136,25 +137,47 @@ test('Patrón y marineros conservan proporciones humanas al gobernar',()=>{
 test('El modelo de Gaspar llega íntegro, gesticula y vuelve a su postura exacta',()=>{
   const file=readFileSync(new URL('../public/gaspar/gaspar.bin',import.meta.url))
   const model=parseGaspar(file.buffer.slice(file.byteOffset,file.byteOffset+file.length)),{header,geo}=model
-  const {position,normal,trait}=geo.attributes
+  const {position,normal,feature:trait}=geo.attributes
   assert.ok(geo.index.count===header.indices&&geo.index.array.every(i=>i<header.vertices))
   assert.ok(position.array.every(Number.isFinite)&&position.count===header.vertices)
-  const rig=gasparRig(model),at=rig.shape.getAttribute('position'),rest=position.array
+  // The figure bends on the graphics card: a pose only changes four numbers,
+  // and not one vertex is written or sent again.
+  const rig=gasparRig(model),{pose}=rig,rest=Array.from(position.array),sent=position.version
+  assert.equal(rig.shape.getAttribute('position'),position)
   rig.gesture(.76,.1)
-  let far=0,still=0
-  for(let i=0;i<at.count;i++){
-    const d=Math.hypot(at.getY(i)-position.getY(i),at.getZ(i)-position.getZ(i))
-    far=Math.max(far,d)
-    if(trait.getW(i)>.5)still=Math.max(still,d)
-  }
-  assert.ok(far>.3,'la cabeza baja')
-  assert.equal(still,0,'el altavoz no sigue al cuello')
-  assert.ok(at.array.every(Number.isFinite))
+  assert.equal(pose.bow.value,.76)
+  assert.ok(Math.abs(pose.shut.value-.9*header.gape)<1e-9)
+  rig.flex(1.2,.8)
+  assert.ok(Math.abs(pose.sway.value)>.1&&Math.abs(pose.fluke.value)>.05)
+  assert.equal(position.version,sent)
+  assert.deepEqual(Array.from(position.array),rest)
   rig.gesture(0,1)
-  assert.deepEqual(Array.from(at.array),Array.from(rest))
-  rig.flex(1.2)
-  for(let i=0;i<at.count;i++)if(position.getZ(i)<0)assert.equal(at.getY(i),position.getY(i))
+  assert.equal(pose.bow.value,0)
+  assert.equal(pose.shut.value,0)
+  // The speaker does not follow the neck, nor the tail the jaw.
+  for(let i=rig.speaker.drawRange.start;i<header.indices;i++)assert.equal(trait.getW(geo.index.getX(i)),1)
   // The shared model stays at rest for the next scene.
   assert.ok(Array.from(normal.array).every(v=>Math.abs(v)<=1.01))
   assert.equal(rig.shape.drawRange.count+rig.speaker.drawRange.count,header.indices)
+})
+
+test('Fariña · la cámara de inicio da la vuelta entera sin tocar el carguero',()=>{
+  const {x,distance,halfBeam,halfLength}=freighterHull,{distance:d}=race(false)
+  for(const jet of [false,true])for(const aspect of [320/568,390/844,1,844/390,16/9,21/9])for(let i=0;i<72;i++){
+    const a=i*Math.PI/36,r=orbit(jet,aspect),cx=berth(jet,aspect)+r*Math.sin(a),cd=d-r*Math.cos(a)
+    const gap=Math.max(Math.abs(cx-x)-halfBeam,Math.abs(cd-distance)-halfLength)
+    assert.ok(gap>2.9,`${jet?'moto':'planeadora'} ${aspect.toFixed(2)} a ${i*5}°: ${gap.toFixed(2)} m`)
+  }
+})
+
+test('Fariña · Sito es el patrón de la casa y hay retrato y cuerpo de cada uno',()=>{
+  assert.equal(pilots[0].id,'sito')
+  assert.equal(pilots[0].name,'Sito Miñanco')
+  for(const value of [null,'','desconocido'])assert.equal(pilotId(value),'sito')
+  for(const {id} of pilots){
+    assert.equal(pilotId(id),id)
+    assert.ok(existsSync(new URL(`../public/tripulacion/${id}-cara.webp`,import.meta.url)),id)
+    if(id!=='gaspar')for(const end of ['.bin','-color.webp','-relief.webp'])
+      assert.ok(existsSync(new URL(`../public/tripulacion/${id}${end}`,import.meta.url)),id+end)
+  }
 })

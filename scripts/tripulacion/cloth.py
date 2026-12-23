@@ -129,6 +129,24 @@ def cuff(ob,p,posed):
         ref=(t>.10)&(t<.16);c=(v[ref].min(0)+v[ref].max(0))/2;v=v-c;r=np.linalg.norm(v,axis=1);n=v/np.maximum(1e-9,r)[:,None];w=np.exp((n@n[ref].T-1)/.03);want=(w@r[ref])/w.sum(1)
         g=smooth01(.12,.05,t);r=r+(np.maximum(r,want*.99)-r)*g;end=e[i];t=np.where(end&(t<.08),np.median(t[end&(t<.08)]) if (end&(t<.08)).any() else t,t);q[i]=a+c+t[:,None]*u+n*r[:,None]
     setco(ob,relax(ob,q,2,e))
+def mend(q,R,E,*more):
+    """Put right the vertices of `R` that were read from another fold of the cloth.
+
+    Neighbours lie about as far apart in `R` as in `q`; one that jumped away takes the mean
+    of the neighbours that did not. `more` holds arrays that follow the same repair."""
+    R=R.copy();more=[m.copy() for m in more];E=np.concatenate([E,E[:,::-1]]);n=len(q);d=np.linalg.norm(q[E[:,0]]-q[E[:,1]],axis=1)+1e-6;nb=[[] for _ in range(n)]
+    for (a,b),l in zip(E,d):nb[a].append((b,l))
+    for _ in range(4):
+        gap=np.linalg.norm(R[E[:,0]]-R[E[:,1]],axis=1);odd=(gap>2.2*d)&(gap-d>.015);share=np.bincount(E[:,0],odd,n)/np.maximum(1,np.bincount(E[:,0],minlength=n));bad=share>.6
+        if not bad.any():break
+        for i in np.nonzero(bad)[0]:
+            g=[(b,1/l) for b,l in nb[i] if not bad[b]]
+            if not g:continue
+            j=[b for b,_ in g];w=np.array([k for _,k in g]);w/=w.sum()
+            for A in(R,*more):A[i]=w@A[j]
+    return (R,*more) if more else R
+def edges(ob):
+    e=np.zeros(len(ob.data.edges)*2,'i');ob.data.edges.foreach_get('vertices',e);return e.reshape(-1,2)
 def resting(ob,o,R=None):
     """Rest position (or any R per vertex) of the vertices of `o`, a lighter copy of `ob`.
 
@@ -141,4 +159,4 @@ def resting(ob,o,R=None):
         near=t.find_nearest_range(Vector(x),.010) or [t.find_nearest(Vector(x))];c,_,k,_=min(near,key=lambda h:h[3]+.004*(1-float(np.array(h[1])@N[i])));a,b,e=S[T[k]];u=np.linalg.lstsq(np.stack([b-a,e-a],1),np.array(c)-a,rcond=None)[0];L=np.clip([1-u.sum(),*u],0,1);out[i]=L/L.sum()@R[T[k]]
     h,l=np.nonzero(boundary(ob))[0],np.nonzero(boundary(o))[0]
     if len(h) and len(l):d,j=cKDTree(S[h]).query(q[l]);k=d<.02;out[l[k]]=R[h[j[k]]]
-    return out
+    return mend(q,out,edges(o)) if out.shape[1]==3 else out

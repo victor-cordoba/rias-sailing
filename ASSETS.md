@@ -129,7 +129,7 @@ En [hull.ts](src/hull.ts) la carena y la quilla son originales. Objetivos de pro
 
 ## Identidad y tipografía
 
-Icono [capitan.svg](public/capitan.svg) original. Referencia funcional del propietario, [Archivo visual](https://victorcordoba.com/inspiracion/#widget-mapa), tarjeta de ubicación, marfil y pestañas acristaladas. [Outfit variable](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/outfit), Copyright 2021 The Outfit Project Authors, [SIL OFL 1.1](public/fonts/OFL.txt). TTF original alojada con el juego, blob `466d6245f9582df39bf73da91a8b3c938fd061cd`, sin peticiones a Google en partida.
+Icono [insignia-cies.svg](public/insignia-cies.svg) original. Referencia funcional del propietario, [Archivo visual](https://victorcordoba.com/inspiracion/#widget-mapa), tarjeta de ubicación, marfil y pestañas acristaladas. [Outfit variable](https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/outfit), Copyright 2021 The Outfit Project Authors, [SIL OFL 1.1](public/fonts/OFL.txt). TTF original alojada con el juego, blob `466d6245f9582df39bf73da91a8b3c938fd061cd`, sin peticiones a Google en partida.
 
 ## Flota de 0.8.0
 
@@ -157,7 +157,7 @@ La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego ob
 
 ## Identidad del capitán
 
-[Retrato vectorial del emblema anterior](docs/opciones-logos/historial/02-capitan-activo.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Vigo](public/vigo.svg) se lee de izquierda a derecha en banderas del Código Internacional de Señales y en morse (`...- .. --. ---`). La animación afecta al texto de carga. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
+[Retrato vectorial del emblema anterior](docs/opciones-logos/historial/02-capitan-activo.svg) original del patrón ficticio con gorra, gafas, bigote y orla de cabo. [Banderas](public/banderas.svg) reúne C, A, R, L y O del Código Internacional de Señales con la paleta de la insignia. En la portada forman «CARALLO»: cada una sale cuando termina una parte real del arranque ([hoist.ts](src/hoist.ts)). Las [banderas de Vigo](docs/opciones-logos/historial/vigo.svg) anteriores se conservan en el historial. Respeta la preferencia de movimiento reducido. El juego conserva el mismo mensaje de error si falla el arranque.
 
 [Barlow Condensed ExtraBold](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) de The Barlow Project Authors. TTF original alojado en el juego, [SIL OFL 1.1](public/fonts/Barlow-OFL.txt). Se usa en los titulares de la portada y el arcade. Outfit sigue en los instrumentos.
 
@@ -165,7 +165,7 @@ La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego ob
 
 [Patrulleras y veleros](src/harbour-traffic.ts), segundo catamarán, [carguero y amarres](src/port.ts) de creación propia. El carguero de 120 × 24 m se sitúa como ambientación junto a la cuarta grúa de Guixar. El color identifica dos servicios marítimos simulados sin reproducir escudos ni embarcaciones concretas. Ocupación, circuitos y horarios son ficticios. La posición de las bateas se explica en [GEODATA](GEODATA.md).
 
-Los personajes del arcade y de su escena de carga, los edificios de Augacero y los vehículos son originales. No se han incorporado rostros, metraje, audio ni gráficos de televisión. El escenario de la carrera está aislado de las coordenadas de la ría.
+Los personajes del arcade y de su escena de carga, los edificios de la Ría do Carallo y los vehículos son originales. No se han incorporado rostros, metraje, audio ni gráficos de televisión. El escenario de la carrera está aislado de las coordenadas de la ría.
 
 ## Materiales y vehículos de 0.10.0
 
@@ -179,7 +179,13 @@ El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno
 
 [El casco y los paneles de Guixar](src/coaster.ts), las letras de A Laxe, las nubes, el acero torneado, [los rociones](src/bow-wave.ts) y la espuma se generan por código. Las fotos de [A Laxe](https://commons.wikimedia.org/?curid=186230568), [Cangas](https://commons.wikimedia.org/?curid=19257617) y [Rodas](https://commons.wikimedia.org/?curid=48695675) se usan para comparar encuadres. Ningún píxel de estas fotos se empaqueta en la escena.
 
+### Gaspar · canción
+
+`public/sonido/gaspar.m4a` es un corte de la canción de Gaspar, creada por el titular con una suscripción de pago a Suno (v4.5, 27-06-2026). El titular confirmó el 23-12-2026 que tiene los derechos. El [guion del corte](scripts/cancion/corte.py) toma dos compases de música, el primer estribillo y un bucle de treinta compases. El original se guarda fuera de Git. No se autoriza a terceros a reutilizar la canción.
+
 ### Gaspar · motivo sonoro
+
+Solo suena si la canción no se ha podido descargar.
 
 [Escuchar o descargar la muestra WAV](docs/pruebas/gaspar.wav) · mono, 24 kHz y 2,65 s. Composición propia de bajo sincopado, teclas, silbido, percusión y cuatro llamadas de síntesis por formantes en [gaspar-song.ts](src/gaspar-song.ts). Las sílabas /gas/ y /par/ se forman con pulsos, ruido filtrado y resonancias variables. Sin muestras musicales, grabaciones de personas ni servicios externos. La muestra de revisión queda fuera de la carga del juego. Se prepara un búfer al activar el sonido. En la ría solo se reproduce para Gaspar y en Fariña Express al aceptar el SOS.
 
@@ -207,11 +213,11 @@ Los tres J/80 de apoyo reutilizan formas, aparejo y tejidos propios con menos su
 
 ## Insignia 02 y rótulo
 
-[El velero de las Cíes](public/capitan.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde Samil, proyectado en perspectiva, suavizado y elevado 1,8 veces para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
+[El velero de las Cíes](public/insignia-cies.svg) es un diseño vectorial propio a partir de la [propuesta seleccionada](docs/opciones-logos/). El perfil representa el relieve desde Samil, proyectado en perspectiva, suavizado y elevado 1,8 veces para una lectura a 44 px. Datos de elevación de IGN y Xunta de Galicia, CC BY 4.0, cambios de escala, muestreo angular y simplificación. [Fuentes completas](public/FUENTES.txt).
 
-El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/icono-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres.
+El [icono cuadrado](docs/opciones-logos/02-icono-cuadrado.svg) recorta la misma insignia sin el aro. De él salen `public/insignia-cies-180.png` para iPad y iPhone y los de 192 y 512 px de [app.webmanifest](public/app.webmanifest). Al cambiar la insignia, regenerar los tres. Si el dibujo cambia de verdad, usar otro nombre de archivo. El del capitán y el de las Cíes compartieron `capitan.svg` y los navegadores pueden conservar la copia antigua.
 
-El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://github.com/google/fonts/tree/main/ofl/dmserifdisplay) de Google y Adobe. Ajustes de espacios, composición y color, ficheros fuente Regular `bc5ed0cea657f264ea9c2a11a54da62ed619c5da` e Italic `5369414a2df59bf462a88aa0f04a81ff18f1eb80`. [Licencia OFL 1.1](public/fonts/DM-Serif-OFL.txt). El gráfico se sirve localmente. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
+El [rótulo](public/rotulo-ocaso.svg) usa contornos de Shrikhand, de Jonny Pinhorn, versión latina de [Fontsource](https://www.npmjs.com/package/@fontsource/shrikhand). La misma letra se sirve en [Shrikhand-Latin.woff2](public/fonts/Shrikhand-Latin.woff2) para nombres y titulares, con la variable `--display`. [Licencia OFL 1.1](public/fonts/Shrikhand-OFL.txt). El rótulo anterior, en DM Serif Display, sigue en las imágenes de la portada del repositorio, con su [licencia](public/fonts/DM-Serif-OFL.txt). El fondo de la portada, [ocaso-cies.svg](public/ocaso-cies.svg), comparte la silueta de la insignia. El titular mantiene el nombre accesible. Se mantienen Outfit y Barlow para interfaz e instrumentos y el arcade.
 
 ## Baiona
 
@@ -223,7 +229,7 @@ El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://gith
 
 [La primera línea de Baiona](src/baiona-land.ts) y la vegetación de [Monteferro y Cangas](src/woodland.ts) reutilizan el atlas y la máscara de [GEODATA](GEODATA.md). Las agrupaciones de casas y árboles son aproximaciones. El hormigón, el verdín y la chapa del [muelle](src/quay-finish.ts) se generan por procedimiento. No se han incorporado retratos, texturas de pago ni fotografías particulares.
 
-La noche de Augacero comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Las salpicaduras de Gaspar comparten el mapa de rociones de la planeadora.
+La noche de la Ría do Carallo comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Las salpicaduras de Gaspar comparten el mapa de rociones de la planeadora.
 
 ### Ventanas y galerías de las dos orillas
 
@@ -290,9 +296,9 @@ Geometría, guantes y posturas originales. [Referencias fotográficas y vistas p
 
 ## Tripulación modelada
 
-`public/tripulacion/` contiene a Nemo, Gabi, Infiesta, Grumete Patoso y O Capitán do Carallo, y las versiones ligeras para rivales y tráfico. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
+`public/tripulacion/` contiene a Nemo, Gabi, Grumete Patoso, O Capitán do Carallo y Sito Miñanco, y las versiones ligeras para rivales y tráfico. La figura de Infiesta espera en `art/tripulacion/infiesta/`, fuera de la web. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
 
-Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de Nemo, la de O Capitán do Carallo y las de los rivales son originales. Infiesta, Gabi y Grumete Patoso recuerdan a amigos del titular, que el 23-12-2026 confirmó que los tres están de acuerdo en salir reconocibles y con ese nombre. No hay ninguna fotografía en Git ni en la web; el color de las tres cabezas lo creó el generador a partir de los recortes. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. O Capitán do Carallo (barba blanca y gorra de capitán) es el primer Infiesta del commit `db3db40`, recuperado sin cambios; sus guiones y parámetros están en ese commit. Gaspar usa en la tripulación el mismo modelo de `public/gaspar/`, articulado en `src/gaspar-crew.ts`.
+Las caras se definen por parámetros en `scripts/tripulacion/people.py`. La de Nemo, la de O Capitán do Carallo y las de los rivales son originales. Sito Miñanco, patrón de Fariña Express, evoca por el bigote, el peinado y la ropa al protagonista de una serie de televisión. Su cara es inventada con los mandos de MakeHuman: no parte de fotografías ni de medidas de ningún actor o persona real. Infiesta, Gabi y Grumete Patoso recuerdan a amigos del titular, que el 23-12-2026 confirmó que los tres están de acuerdo en salir reconocibles y con ese nombre. No hay ninguna fotografía en Git ni en la web; el color de las tres cabezas lo creó el generador a partir de los recortes. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. O Capitán do Carallo (barba blanca y gorra de capitán) es el primer Infiesta del commit `b6b8185`, recuperado sin cambios; sus guiones y parámetros están en ese commit. Gaspar usa en la tripulación el mismo modelo de `public/gaspar/`, articulado en `src/gaspar-crew.ts`.
 
 Las cabezas de Infiesta, Gabi y Grumete Patoso se generaron el 23-12-2026 con **Tripo H3.1 a través de Higgsfield**, un servicio de pago que el titular autorizó expresamente (12 créditos cada una), a partir de un recorte privado con una sola persona que dio su conformidad. Después se limpiaron, aligeraron y unieron al cuerpo con `scripts/tripulacion/cabeza.py`. En Git solo está el resultado ligero. Los originales, recortes y puntos medidos se guardan fuera. Son retratos de personas reales: su conformidad vale para este juego y no autoriza a terceros a reutilizar su imagen.
 
@@ -317,3 +323,14 @@ Límites: a bordo, manos cerradas y sin gestos; sin parpadeo; la figura sencilla
 - [Referencias de las cuatro clases y candidatos 3D](docs/revisiones/j80-blender/). Las fotografías de fabricantes y los modelos de comparación, incluido el J-80 de BoatUS Foundation, quedan fuera de las mallas, texturas y archivos publicados por el proyecto.
 - La sombra de contacto se hornea localmente con los herrajes y la cubierta propios. Los mapas WebP del juego no requieren conexiones externas. El USDZ deriva de las mallas evaluadas del archivo de trabajo y de sus texturas. La vista de estudio se renderizó con Cycles y se redujo el ruido con Open Image Denoise.
 - Los alzados de Vigo y Cangas son interpretaciones de las alineaciones de las ortofotos ya acreditadas. Teja, galerías, persianas, defensas y escollera se generan en el proyecto. No se incorporan fotos de fachadas ni información nueva de navegación.
+
+### Playa de San Martiño
+
+| Archivo | Origen | Derechos |
+| --- | --- | --- |
+| `martino-arena`, `martino-matorral`, `martino-casa` (.webp) | Recortes enderezados, sin sombras amplias y sin costuras de las fotos que hizo el propietario en la playa. [Proceso](scripts/costa/playa/texturas.py). Solo zonas sin personas y sin metadatos. | Fotos propias del propietario del proyecto. Las originales no se guardan aquí. |
+| `martino-arboles` y su relieve (.webp) | Pinos, eucaliptos, tojo y cañas modelados en Blender. [Proceso](scripts/costa/playa/vegetacion.py). | Original del proyecto. |
+| `martino-rocas.bin`, `martino-roca` y su relieve (.webp) | Seis escaneos de roca de Poly Haven: [namaqualand_cliff_01](https://polyhaven.com/a/namaqualand_cliff_01), [namaqualand_cliff_02](https://polyhaven.com/a/namaqualand_cliff_02), [namaqualand_boulder_03](https://polyhaven.com/a/namaqualand_boulder_03), [namaqualand_boulder_04](https://polyhaven.com/a/namaqualand_boulder_04), [namaqualand_boulder_05](https://polyhaven.com/a/namaqualand_boulder_05), [namaqualand_boulder_06](https://polyhaven.com/a/namaqualand_boulder_06). Autores: Dario Barresi, Greg Zaal, Jenelle van Heerden, Rico Cilliers. Reducidos a pocas caras, color agrisado y relieve horneado en Blender. [Proceso](scripts/costa/playa/escaneos.py). | [CC0](https://polyhaven.com/license). Permite uso comercial, cambios y redistribución sin atribución. Descarga del 2026-12-23. |
+| `martino-granito` (.webp) | Textura [rock_face_03](https://polyhaven.com/a/rock_face_03) de Poly Haven. Autores: Dario Barresi, Rico Cilliers. Tono ajustado al granito de la playa. Mismo proceso. | [CC0](https://polyhaven.com/license). |
+
+El relieve parte del MDT05 ya acreditado, sin sus escalones de un metro, con detalle añadido por procedimiento. El fondo es una estimación visual para el color del agua, nunca una sonda. La casa, las ruinas, el embarcadero y el arbolado se sitúan a partir de las fotos y son aproximaciones.

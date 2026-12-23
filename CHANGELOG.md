@@ -7,25 +7,52 @@
 - **J/80 más fiel**. El mástil y la botavara son perfiles de aluminio con la ranura de la vela y su pinzote, y la cubierta tiene paneles antideslizantes grises separados por gelcoat liso.
 - **Polar suelto para Infiesta**. Cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
 
-## 0.16.0 · Elige tripulante
+## 0.17.0 · Portada, tripulantes, Sito y las Cíes
 
-- **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso, O Capitán do Carallo y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
-- **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
-- **Cabezas y cuerpos más reales**. Infiesta, Gabi y Grumete Patoso estrenan cabeza modelada en 3D, con piel, pelo y barba detallados. Cuerpos con proporciones y estaturas reales. La ropa cae de otra manera sentados y de pie. Al timón del Oceanis van de pie con la ropa colgando, y en el catamarán gatean con los brazos por delante al virar. Con el catamarán parado se sientan uno en cada banda.
-- **Vuelve el capitán de barba blanca**. Con gorra, chaquetón azul y pañuelo rojo, es ahora un tripulante aparte: **O Capitán do Carallo**.
-- **Gaspar a bordo**. El tripulante usa el mismo delfín modelado que aparece en la ría, con su gorra de la estrella roja, gafas y placa. Se sienta con la cola recogida, lleva la caña y la escota con las aletas, mira hacia proa y nada de verdad cuando vuelca el ILCA.
+- **Portada nueva**. El logo ocupa toda la pantalla: el sol tras las Cíes, la vela y la espuma, que se dibuja mientras carga. El título estrena letra. Las banderas náuticas pasan a ser la carga: siete fardos que se abren uno a uno según arranca el juego y deletrean «CARALLO».
+- **Elige tripulante en 3D**. O Capitán do Carallo, Gabi, Nemo, Grumete Patoso y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Sus retratos van en fila sobre el horizonte, como en la insignia. Toca uno, o desliza rápido sobre la persona para pasar a la siguiente. Arrastra despacio para girarla. Está en el menú del logo y en **Ajustes → Salida**. O Capitán do Carallo es quien lleva el timón hasta que eliges a otra persona.
+- **Cabezas y cuerpos más reales**. Se suma **Grumete Patoso** y Gabi estrena figura. Llevan cabeza modelada en 3D, con piel, pelo y barba detallados, estaturas reales y ropa simulada de pie y sentada. Las manos abrazan la caña y la escota. Al timón del Oceanis van de pie, y en el catamarán gatean con los brazos por delante al virar.
+- **Elige patrón en Fariña Express**. Se estrena **Sito Miñanco**, joven, con bigote, melena hacia atrás y cazadora de cuero. También pueden llevar la planeadora o la moto Nemo, O Capitán do Carallo y Gaspar. La cámara se acerca a saludar y el juego recuerda la elección.
+- **Gaspar tiene canción**. Suena al elegirlo como tripulante o patrón, mientras lleva el timón en la ría y en Fariña Express, y cuando aparece a saludar o lo llamas al rescate. Respeta el altavoz, el volumen y la pausa.
+- **Ría do Carallo**. Así se llama ahora la ría de Fariña Express. El carguero es el **Carallo II**.
+- **La cámara de inicio ya no entra en el carguero**. El barco espera en agua abierta y se puede rodear entero, también con el móvil en vertical.
+- **Gaspar, más ligero en el móvil**. La cola, el cuello y la boca se mueven en la gráfica, sin reenviar la malla en cada fotograma. La espuma se desvanece antes de tapar la pantalla, las texturas se preparan antes de la carrera y el botón de rescate responde aunque otro dedo mantenga el turbo.
+- **Sigue donde lo dejaste**. La navegación libre se guarda sola en el dispositivo: barco, sitio, rumbo, viento, marea, luz y trimado. **Reiniciar salida** vuelve al punto de partida. La regata, los paseos y los ejercicios no se guardan, y un enlace con parámetros abre siempre lo que indica.
+
+**Costa**
+
+- Arena, matorral y fachada de la casa de piedra con texturas sacadas de fotos del lugar.
+- Orilla continua: arena seca con rizos, faja firme, arena mojada, restos de marea y lengua de cada ola.
+- Agua con fondo, de transparente a turquesa y azul, con algas y luz ondulada. Se comparte el sombreador del mar.
+- Bolos y afloramientos de granito a partir de rocas reales escaneadas en 3D, con líquenes y franja de marea.
+- Árboles modelados en Blender, casa, ruinas, embarcadero viejo, estacas y boyas.
+- Las tres islas toman el mismo brezal y granito. Afloramientos y bolos escaneados en los acantilados, solo cerca del barco.
+- Cabo Home, las Estelas y Monteferro siguen el mismo método, con el pie de roca desnudo y la banda oscura de la marea. Los bolos antiguos de Monteferro se retiran.
+- Pie de la muralla de Monterreal con granito y rocas escaneadas. Tono de brezal en las laderas altas de la ría.
+- Arboledas en los montes de Vigo, Cangas, Morrazo y Baiona, situadas según el color de la ortofoto. Dos triángulos por arboleda y la mitad de ellas a distancia.
+
+## 0.16.1 · Arreglos para el móvil
+
+- **La imagen ya no se congela en el móvil**. Cuando aparecía Gaspar, el motor gráfico WebGPU rechazaba uno de sus datos y descartaba el fotograma entero en las vistas exteriores. En Fariña Express pasaba lo mismo, y además se dibujaba con materiales a medio preparar.
+- Un objeto que falle al dibujarse se queda sin pintar y el resto de la imagen sigue. Si la tarjeta gráfica deja de responder, el juego se vuelve a abrir solo con WebGL.
+- **Mayor en Auto**. El botón es más grande, muestra con una luz si está activado y responde aunque haya otro dedo en la caña.
+- Cada modelo, textura e icono viaja con la huella de su contenido. El navegador ya no mezcla archivos guardados de una versión con el código de otra.
+- El logo de las Cíes estrena nombre de archivo para que ningún móvil siga mostrando el del capitán que tenía guardado.
+
+## 0.16.0 · Percebe Salvaje, Fariña y El Kraken
 
 - Las [siete velas de la flota](docs/pruebas/flota-velas/) toman forma con el viento aparente y la tensión de la escota. Las cintas de babor y estribor ayudan a leer el trimado. Se distinguen las capas de tela a contraluz y el reflejo de cada casco sigue la escora en calidad equilibrada.
 - Los [estudios de Blender](art/flota/) vinculan las cintas a la forma de la vela. Las vistas 3D para iPad incluyen su relieve y rugosidad. Se corrigió la lectura de la trama de ropa de la tripulación en WebGPU.
-
 - [Cubiertas de la flota](docs/revisiones/j80-blender/). El gelcoat recoge los reflejos al escorar, con roces finos y un brillo distinto en la zona húmeda. Las bolsas del J/80 tienen cinta y ojales. La escota del ILCA descansa en vueltas redondas, el trampolín del Cat 16 deja ver el agua entre los hilos y la madera del Oceanis lleva veta y desgaste en cada tabla.
-
 - La insignia, los iconos de inicio y los tres foques comparten [el perfil de las Cíes desde Samil](docs/opciones-logos/). **Fariña** se pinta en Kaushan Script y **El Kraken** en New Rocker.
 - El **J/80 Percebe Salvaje** estrena rótulos en Trade Winds, bañera rebajada, apoyapiés, bolsas de drizas, escotilla cuadrada, brazolas curvas y catorce tablas con desgaste. Se ha adaptado el apoyo de los pies del patrón.
 - **Fariña** lleva la cubierta y la bañera del ILCA 7 revisadas. **El Kraken** incorpora las ventanas y las ruedas de tres radios del Oceanis 34.1. El Cat 16 estrena patines, anclajes y trampolín. Los tres rótulos se leen en ambos costados, sin puerto.
 - Los [cuatro barcos](art/flota/) tienen una escena editable en Blender y una copia USDZ para Vista rápida. La trama de los paños, los herrajes y la tarima del J/80 usan fotografías con licencia CC0. Los refuerzos de la vela filtran la luz a contraluz.
 - **Viento y agua**. Mayor y foque del J/80 se deforman con el viento aparente y la carga. La imagen del costado sobre el agua sigue su escora. Se conserva el modelo de velocidad y gobierno.
 - **Desde el agua**. Teja, galerías, ventanas y sombras junto a las defensas de Vigo y Cangas. Mayor detalle en la lonja y el paseo de Cangas.
+- **Siempre la última versión**. Al abrir el juego se comprueba si el navegador guardaba una portada antigua y, si es así, se renueva sola.
+- **Vuelve el capitán de barba blanca**. Con gorra, chaquetón azul y pañuelo rojo, es ahora un tripulante aparte: **O Capitán do Carallo**.
+- **Gaspar a bordo**. El tripulante usa el mismo delfín modelado que aparece en la ría, con su gorra de la estrella roja, gafas y placa. Se sienta con la cola recogida, lleva la caña y la escota con las aletas, mira hacia proa y nada de verdad cuando vuelca el ILCA.
 
 ## 0.15.0 · Tripulación, costa y Fariña de noche
 

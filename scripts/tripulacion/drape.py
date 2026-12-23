@@ -73,6 +73,7 @@ for k in ('trousers','jacket'):
         end=hip+.02 if k=='jacket' else D['knee'][2]+.10
         e,c=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0,return_counts=True);low=np.unique(e[c==1]);low=low[I['R'][low][:,2]<end]
         high=np.nonzero(boundary(ob)&(R[:,2]<end))[0];g=high[cKDTree(R[high]).query(I['R'][low])[1]];Q[low]=stood[g];M[low]=N[g]
+    e=np.unique(np.sort(np.concatenate([I['T'][:,[0,1]],I['T'][:,[1,2]],I['T'][:,[2,0]]]),1),axis=0);Q,M=mend(I['R'],Q,e,M)
     Wm=np.zeros((len(own),4,4))
     for a in range(4):Wm+=weight[own,a,None,None]*inv[skin[own,a]]
     back=np.linalg.inv(Wm);x=np.einsum('vij,vj->vi',back[:,:3,:3],Q[v])+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],M[v]);m/=np.linalg.norm(m,axis=1,keepdims=True)
@@ -81,6 +82,12 @@ for k in ('trousers','jacket'):
         arm=sum(weight[own,a]*np.array([H['bones'][s].startswith(('ua','fa','hand')) for s in skin[own,a]]) for a in range(4));f=f*(1-smooth01(.05,.35,arm))
     s=I['q'][v];x=s+(x-s)*f[:,None];ns=I['N'][v];m=ns+(m-ns)*f[:,None];m/=np.maximum(1e-9,np.linalg.norm(m,axis=1,keepdims=True));keep=f>.002
     index.append(own[keep]);pos.append(app(x)[keep]-P[own[keep]]);nor.append(app(m)[keep]);print(k,len(own),'de',len(q),'movidos',int(keep.sum()),'máximo mm',round(abs(pos[-1]).max()*1e3))
+if id=='capitan': # buttons go where their cloth goes
+    file=lambda I:cKDTree(app(I['q'])).query(P);d,_=file(D['info']['jacket']);cloth=np.nonzero(d<.0004)[0];move=np.zeros((len(P),3));move[index[1]]=pos[1];under=cKDTree(P[cloth])
+    for k,I in D['info'].items():
+        if not k.startswith('gilt'):continue
+        d,i=under.query(app(I['q']).mean(0),5);w=1/(d+.004);w/=w.sum();d,v=file(I);own=np.nonzero(d<.0004)[0];own=own[~np.isin(own,index[1])]
+        index.append(own);pos.append(np.repeat((w@move[cloth[i]])[None],len(own),0));nor.append(app(I['N'][v[own]]))
 index=np.concatenate(index);o=np.argsort(index);index=index[o];pos=np.concatenate(pos)[o];nor=np.concatenate(nor)[o]
 assert abs(pos).max()/STEP<32700 and (np.diff(index)>0).all()
 pad=lambda b:b+b'\0'*(-len(b)%4);path=OUTPUT+id+'-manos.bin';old=open(path,'rb').read()

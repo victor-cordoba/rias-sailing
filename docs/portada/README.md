@@ -6,7 +6,7 @@ Los botones y las imágenes de [Cómo se hizo](../COMO-SE-HIZO.md) y [The making
 
 | Archivo | Contenido | Origen |
 | --- | --- | --- |
-| `portada.jpg` | Cabecera, 1600 × 720 | J/80 en Cine con puesta de sol, más la insignia y el rótulo de `public/` |
+| `portada.jpg` | Cabecera, 1600 × 720 | La portada del juego en apaisado: `ocaso-cies.svg`, `rotulo-ocaso.svg` y la vela de `index.html`. La [cabecera anterior](../pruebas/portada/cabecera-j80.jpg), con el J/80, se conserva |
 | `regata.jpg` | Primer tramo de la regata | `?modo=regata` |
 | `j80.jpg`, `oceanis.jpg`, `ilca.jpg`, `cat16.jpg` | Los cuatro barcos | `?barco=…&vista=barco&calidad=cine`. El Cat 16, con `trapecio=doble` |
 | `rodas.jpg`, `pinta.jpg`, `vigo.jpg`, `cantil.jpg` | Costa | `?vista=…&calidad=cine` |

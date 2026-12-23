@@ -31,9 +31,15 @@ export function landCover(photo:typeof materialColor.rgb,wall?:Scalar){
   const green=smoothstep(.19,.34,light).oneMinus()
     .mul(smoothstep(-.012,.012,photo.g.sub(max(photo.r.mul(.93),photo.b))))
   const slope=smoothstep(.10,.30,n.y.oneMinus())
-  const steep=wall?slope.max(wall):slope
   const crowns=texture(landTile('monte'),p.xz.div(83))
   const groves=texture(landTile('monte'),vec2(p.x.mul(.8).add(p.z.mul(.6)),p.z.mul(.8).sub(p.x.mul(.6))).div(391))
+  // Hills above the towns read as heath and gorse, not as pale lawn.
+  // South of the ría the wooded slopes start right behind the houses.
+  const south=smoothstep(9500,10500,p.z).mul(smoothstep(-8600,-7600,p.x).oneMinus())
+  const hill=smoothstep(mix(45,14,south),mix(110,48,south),p.y).mul(green.oneMinus()).mul(.88)
+  // Heath also covers their slopes; only the steepest faces stay bare.
+  const gentle=slope.mul(hill.mul(smoothstep(.28,.42,n.y.oneMinus()).oneMinus()).oneMinus())
+  const steep=wall?gentle.max(wall):gentle
   // Two upright projections. Blend the samples, never the coordinates:
   // fifteen kilometres from the origin that would draw fine stripes.
   const side=smoothstep(.35,.65,n.x.abs().div(n.x.abs().add(n.z.abs()).add(.001)))
@@ -47,7 +53,9 @@ export function landCover(photo:typeof materialColor.rgb,wall?:Scalar){
   // Seen from above, a cliff is only a few smeared pixels wide. Keep their
   // tone and take the grey of weathered granite from there on.
   const tone=light.mul(.55).add(.13)
-  const bare=mix(photo,vec3(1.03,.98,.90).mul(tone),steep.mul(green.mul(.55).oneMinus()).mul(.85))
+  const moor=mix(vec3(1.02,.86,.50),vec3(.70,.78,.42),smoothstep(.35,.65,groves.b)).mul(light.mul(.40).add(.075)).mul(crowns.b.mul(.8).add(.62))
+  const field=mix(photo,moor,hill)
+  const bare=mix(field,vec3(1.03,.98,.90).mul(tone),steep.mul(green.mul(.55).oneMinus()).mul(.85))
   const tint=mix(vec3(1),vec3(1.0,.98,.72),wood)
   const colour=bare.mul(tint).mul(mix(1,canopy,wood)).mul(mix(1,stone,steep))
   // Tilt the shading normal by both reliefs in world axes.

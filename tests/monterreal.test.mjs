@@ -27,7 +27,7 @@ test('Monterreal sigue el promontorio del MDT y conserva las calas laterales',()
   assert.equal(monterrealSand(-9900,13160,1),0)
 })
 
-test('El arbolado y el granito quedan en tierra y dejan el club libre',()=>{
+test('El arbolado y los muros quedan en tierra y dejan el club libre',()=>{
   const counts={}
   let total=0
   const area=(x,z,a)=>({
@@ -36,20 +36,11 @@ test('El arbolado y el granito quedan en tierra y dejan el club libre',()=>{
       assert.ok([color,px,pz,y,w,h,d].every(Number.isFinite))
       assert.ok(w>0&&h>0&&d>0&&height(px,pz)>0)
       if(kind==='tree')assert.ok(Math.hypot(px-parador.x,pz-parador.z)>=60)
-      if(kind==='rock'){
-        assert.ok(px<=-10108||pz<=13055)
-        const r=Math.max(w,d)*.55
-        assert.ok(height(px,pz)>1.2)
-        for(const sign of [-1,1]){
-          assert.ok(height(px+r*sign,pz)>1.2)
-          assert.ok(height(px,pz+r*sign)>1.2)
-        }
-      }
       counts[kind]=(counts[kind]||0)+1
       total++
     }
   })
   buildMonterreal(area,height)
-  assert.ok(counts.tree>300&&counts.rock>100&&counts.ashlar>250)
+  assert.ok(counts.tree>300&&!counts.rock&&counts.ashlar>250)
   assert.ok(total<2600)
 })

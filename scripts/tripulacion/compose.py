@@ -1,6 +1,6 @@
 from dress import *
 from hair import groom,strip,STRIP
-SHOE={'capitan':'shoes03','pirata':'shoes01','nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
+SHOE={'sito':'shoes06','capitan':'shoes03','pirata':'shoes01','nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
 def assemble(id):
     bpy.ops.wm.open_mainfile(filepath=f'{TMP}/{id}.blend')
     p=Person(id);D=bpy.data.objects
@@ -13,7 +13,7 @@ def assemble(id):
         for _ in range(60):q=q+k*.6*(A@q-q)
         setco(jk,q)
     parts={'skin':skin,'jacket':jk,'trousers':tr};bpy.context.view_layer.update()
-    e={'capitan':tilt(20,7,-6),'pirata':tilt(23,7,-8),'nemo':tilt(17,3,-13),'gabi':__import__('hair').CAP,'infiesta':COWBOY,'patoso':HEADBAND}[id]
+    e={'sito':HEADBAND,'capitan':tilt(20,7,-6),'pirata':tilt(23,7,-8),'nemo':tilt(17,3,-13),'gabi':__import__('hair').CAP,'infiesta':COWBOY,'patoso':HEADBAND}[id]
     made=p.P.get('cabeza') # a generated head brings its own hair, hat and eyes
     if not made:
         for o in hats(p,H):parts[o.name]=o
@@ -26,7 +26,7 @@ def assemble(id):
         for o in neckerchief(p,jk,skin):parts[o.name]=o
         z=p.h('neck01')[2]
         for o in studs(p,jk,[(s*.055,z-d) for s in (-1,1) for d in (.19,.28,.37)],.0105,'gilt'):parts[o.name]=o
-    if id in('gabi','infiesta','patoso'):__import__('ropa').dress_up(id,p,parts)
+    if id in('gabi','infiesta','patoso','sito'):__import__('ropa').dress_up(id,p,parts)
     hs,fn=([],dict(beard=None,moustache=lambda x,n:0,scalp=lambda x,n:0)) if made else groom(p,skin,H,e) if 'cara' in p.P else hairs(p,skin,H,e)
     for i,(k,s,_) in enumerate(hs):
         me=bpy.data.meshes.new('hair');me.from_pydata(s['v'].tolist(),[],s['f'].tolist());
@@ -37,12 +37,13 @@ def assemble(id):
     return p,H,parts,hs,fn,e
 if __name__=='__main__':
     id=sys.argv[1];p,H,parts,hs,fn,e=assemble(id)
-    C={'capitan':(.012,.02,.04),'pirata':(.72,.66,.54),'nemo':(.8,.40,.03),'gabi':(.82,.83,.84),'infiesta':(.05,.046,.046),'patoso':(.8,.8,.78)}[id];navy=(.012,.025,.05)
+    C={'sito':(.60,.50,.38),'capitan':(.012,.02,.04),'pirata':(.72,.66,.54),'nemo':(.8,.40,.03),'gabi':(.82,.83,.84),'infiesta':(.05,.046,.046),'patoso':(.8,.8,.78)}[id];navy=(.012,.025,.05)
     col=dict(jacket=C,trousers=navy,hat=navy,brim=navy,brimlow=navy,button=navy,emblem=(.75,.5,.15),band=(.01,.018,.035),crown=(.8,.8,.78),visor=(.01,.01,.012),visorlow=(.01,.01,.012),cord=(.75,.5,.15),scarf=(.45,.03,.025),tail=(.45,.03,.025),vest=(.6,.03,.02))
     hm=mat('hair',rough=.5);n=hm.node_tree;t=n.nodes.new('ShaderNodeVertexColor');t.layer_name='Col';n.links.new(t.outputs['Color'],n.nodes['Principled BSDF'].inputs['Base Color'])
     if 'cara' in p.P:
         v,a=strip();im=bpy.data.images.new('pelo',v.shape[1],v.shape[0],alpha=True,float_buffer=True);im.colorspace_settings.name='Non-Color';im.pixels.foreach_set(np.stack([v,v,v,a],-1)[::-1].astype('f').ravel());x=n.nodes.new('ShaderNodeTexImage');x.image=im;g=n.nodes.new('ShaderNodeMix');g.data_type='RGBA';g.blend_type='MULTIPLY';g.inputs[0].default_value=1;n.links.new(t.outputs['Color'],g.inputs[6]);n.links.new(x.outputs['Color'],g.inputs[7]);n.links.new(g.outputs[2],n.nodes['Principled BSDF'].inputs['Base Color']);n.links.new(x.outputs['Alpha'],n.nodes['Principled BSDF'].inputs['Alpha'])
     if id=='gabi':col.update(dict.fromkeys(('hat','brim','brimlow','button'),(.62,.60,.54)),vest=(.02,.02,.022),web=(.03,.03,.033))
+    if id=='sito':col.update(trousers=(.10,.17,.30),coat=(.10,.045,.022),lapel=(.60,.50,.38))
     if id=='patoso':col['trousers']=(.62,.23,.20)
     if id=='pirata':col.update(trousers=(.045,.038,.034),hat=(.035,.022,.014),scarf=(.42,.03,.025),knot=(.42,.03,.025),frame=(.01,.01,.012),lens=(.15,.45,.75),lock=(.05,.03,.02),bead=(.6,.35,.1),coat=(.055,.040,.050),skirt=(.055,.040,.050),lapel=(.065,.046,.052),cuff=(.065,.046,.052),waistcoat=(.12,.13,.10),sash=(.40,.10,.05),boots=(.06,.032,.018))
     if id=='infiesta':col.update(hat=(.80,.77,.69),lapel=(.13,.36,.40))

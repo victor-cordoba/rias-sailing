@@ -7,6 +7,9 @@ import {rodasEdge,swimBuoys} from './rodas'
 import {foamSheet,foamTexture} from './spindrift'
 import {sandWater} from './sand-water'
 import * as T from 'three/webgpu'
+import {swash as beachClock} from './martino-land.ts'
+import {martinoScene} from './martino-scene.ts'
+import {coastRocks} from './coast-rocks.ts'
 
 // Rodas: the coastline is queried on the same 8 m grid
 // as the hull. The extent of the sandy reach was estimated from PNOA 1-4.
@@ -78,7 +81,9 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       if(i&&j)ripples.push(n-4,n-3,n-1,n-1,n-3,n)
     }
   }
-  const southWash=strip(swash,mist,ripples,3)
+  // The strand of San Martiño draws its own run-up. The strip only serves
+  // its coarse distant model, before the fine tile arrives.
+  const southWash=strip(swash,mist,ripples,3),southStrip=island.children.at(-1)!
 
   // The cove runs east-west. Its two rocky shoulders stop the wash.
   const cove=nosaSenora(height)
@@ -95,7 +100,7 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
 
   // Re-evaluate cross-shore distances on level changes only. The beach
   // mesh stays fixed as the water advances over the lower part of the sand.
-  let lastLevel=0
+  let lastLevel=0,martino:ReturnType<typeof martinoScene>|undefined,cliffs=coastRocks(scene,height)
   const live=edges.slice(),martinoEdges=south.edges.slice(),cala=cove.line.map(p=>p.z)
   function setShore(level:number){
     for(let i=0;i<edges.length;i++){
@@ -112,7 +117,11 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
     surface:(x:number,z:number)=>number|undefined,level=0){
     const distance=Math.hypot(x+14300,z-2400)
     island.visible=distance<4700
+    beachClock.value=time
+    cliffs(x,z)
     if(!island.visible)return
+    martino??=martinoScene(island,height)
+    martino(x,z,cx,cz,time,level,surface)
     porta.visible=Math.hypot(x-lightPorta.x,z-lightPorta.z)<2400
     if(lastLevel!==level)setShore(level)
     foamMap.offset.y=time*.13
@@ -145,6 +154,7 @@ export function buildCies(scene:T.Scene,height:(x:number,z:number)=>number){
       }
     }
     southWash.needsUpdate=true
+    southStrip.visible=distance>4400
     for(const [i,{x:u}] of cove.line.entries()){
       const pulse=.93*Math.sin(1.32*time+.076*u)+.49*Math.sin(.21*u-.86*time)
       for(let j=0;j<4;j++){

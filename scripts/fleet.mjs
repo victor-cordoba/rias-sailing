@@ -402,7 +402,7 @@ try{
   assert.equal(await ui('wind-from').isDisabled(),false)
   console.log('Regata · menú táctil, salida, pausa, carta, reinicio y regreso a libre OK')
   await ui('pause').tap()
-  for(const id of ['nemo','gabi','infiesta','capitan','gaspar']){
+  for(const id of ['nemo','gabi','patoso','capitan','gaspar']){
     await gear()
     await ui('departure').tap()
     await ui('crew').selectOption(id)

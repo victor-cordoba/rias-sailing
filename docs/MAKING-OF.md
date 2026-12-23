@@ -64,7 +64,7 @@ These figures cover `main` up to the release of the new front page, on 23 Decemb
 | **Codex, with GPT Astra 6.3** | Built the foundations: the engine, the ría, the four boats, the race, the sailing school and the first Fariña Express, from 0.1.0 to 0.13.0. Later it came back to model the boats in Blender. |
 | **Claude Opus 5.6** | Took over at 0.14.0: tacking, an upwind race course, light and sea, modelled people, trees, Gaspar, the new Fariña Express and this documentation. |
 
-Claude's commits are signed in Git. Those from the Codex stage do not name a model, so that detail comes from León.
+The commits do not say which GPT model Codex used. That detail comes from León.
 
 ## How we worked
 
@@ -230,7 +230,7 @@ Twelve sketches made with AI help. The winner was **02, "A toda vela"** ("Full s
 | **The boats would not tack.** They got stuck facing the wind. | Separate speed curves and enough momentum for all four. | Test the whole manoeuvre, not just that the rudder turns. |
 | **Toy people.** | Three generations of figures. | If the background is realistic, the people have to be too. |
 | **Faces that did not convince.** They were pulled on the day they were due out. | 0.15.0 was released without them. | You can ship what is good and hold back what is not. |
-| **Almost out of GitHub Actions minutes.** We had used 1,809 of 2,000. | Local tests and commits marked `[skip ci]`. | An AI that saves often burns through continuous integration. |
+| **Almost out of GitHub Actions minutes.** We had used 1,809 of 2,000. | Local tests, with Actions started only by hand. | An AI that saves often burns through continuous integration. |
 | **The cloud environment would not start.** | For a while the work went through GitHub without a terminal, with a written list of what was untested. | Saying "I have not checked this" prevents nasty surprises. |
 | **The server recompressed the map photos.** | Those tiles are now stored with a `.bin` extension. | Check what reaches the browser, not just what you upload. |
 | **The old crew member showed up when paused.** The new one finished downloading and nothing redrew the scene. | The scene redraws as each model arrives. | Pause needs testing too. |

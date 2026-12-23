@@ -54,6 +54,8 @@ def curve(p,ids,n=60):
     P=p.mark(np.array(ids));s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];t=np.linspace(0,s[-1],n);from_=__import__('scipy.interpolate',fromlist=['x']).CubicSpline(s,P);return from_(t)
 CAP=tilt(19,6,-9)
 STYLE={
+ # combed back with volume, over the top of the ears and long on the nape
+ 'sito':dict(col=(.021,.0115,.0075),az=(0,.30,.55,.78,.98,1.10),z=(.000,.004,.010,.004,-.016,-.040),count=4200,width=.0078),
  # hairline: height over the upper forehead landmark at several bearings
  'patoso':dict(col=(.092,.054,.036),az=(0,.30,.55,.78,.98,1.10),z=(.012,.017,.022,.002,-.034,-.066),count=3300,width=.0085),
  'infiesta':dict(col=(.205,.106,.052),az=(0,.30,.60,.85,1.05,1.18),z=(.026,.026,.022,.006,-.022,-.040),count=2300,width=.0105),
@@ -88,12 +90,13 @@ def groom(p,skin,H,brim):
     cx=abs(cornerL[0])
     def moustache(x,n):
         ax=abs(x[0]);low=np.interp(ax,[0,cx,cx+.010],[mouth[2]+.004,cornerL[2]-.001,cornerL[2]-.010]);hi=nose[2]-.0015-.30*max(0,ax-.004)
-        return 0 if x[1]>cornerL[1]+.014 or lip(x) or not low-.002<x[2]<hi or ax>cx+(.010 if id!='patoso' else .003) else float(np.clip((hi-x[2])/.004,0,1))*(1 if ax>.003 else .55)
+        return 0 if x[1]>cornerL[1]+.014 or lip(x) or not low-.002<x[2]<hi or ax>cx+(.007 if id=='sito' else .010 if id!='patoso' else .003) else float(np.clip((hi-x[2])/.004,0,1))*(1 if ax>.003 else .85 if id=='sito' else .55)
     def beard(x,n):
         ax=abs(x[0])
         if x[1]>earj[1]+.004 or n[2]>.75 or lip(x) or ear.query(x)[0]<.0:return 0
         t=np.clip((x[1]-cornerL[1])/(earj[1]-.012-cornerL[1]),0,1);line=lerp(cornerL[2]+.004,eye[2]-.012,t**1.25);low=lerp(chin[2]-.010,chin[2]+.016,t)
         if not low<x[2]<line:return 0
+        if id=='sito':return .30*min(1,(line-x[2])/.020)*min(1,(x[2]-low)/.012) # a day without shaving
         if id=='infiesta':return .46*min(1,(line-x[2])/.020)*min(1,(x[2]-low)/.012)
         s=min(1,(line-x[2])/.014)*min(1,(x[2]-low)/.012)
         if ax<cx-.004 and mouth[2]-.016<x[2]<mouth[2] and ax>.007:s*=.45
@@ -114,6 +117,8 @@ def groom(p,skin,H,brim):
     else:
         if id=='patoso': # short, brushed up and back with a slight side sweep
             seg=4;L=(.027+.030*up+.008*up*front)*rng.uniform(.8,1.15,n);v=back*(.75*up+.45*(1-up)+.45*front)[:,None]+np.array([0,0,.75])*(front*(1-up))[:,None]+down*((1-up)*(1-front)**.6)[:,None]*1.05+np.array([.22,0,.0])*up[:,None]+N*(.14+.34*front+.06*up)[:,None]+tw[k]*.13+J(.06);fall=.20;amp,wl=.0022,.045;gap=.0040;hug=.30
+        elif id=='sito': # a wave off the forehead that falls behind the ears
+            seg=7;nape=np.clip(-np.cos(az),0,1);L=(.052+.040*up+.020*nape+.016*front*(1-up))*rng.uniform(.8,1.12,n);v=back*(.85*up+.55*(1-up)+.55*front)[:,None]+np.array([0,0,.95])*(front*(1-.55*up))[:,None]+down*((1-up)*(1-front)**.6)[:,None]*1.15+np.array([.26,0,0])*(up*front)[:,None]+N*(.18+1.05*front*(1-.5*up)+.16*up)[:,None]+tw[k]*.12+J(.05);fall=.30;amp,wl=.0030,.075;gap=.0062;hug=.05
         elif id=='pirata': # tight curls that swell out below the bandana
             seg=8;L=(.050+.018*rng.uniform(0,1,n))*rng.uniform(.75,1.15,n);v=N*.85+radial*.35+down*.55+back*.25+tw[k]*.42+J(.06);fall=.34;amp,wl=.0066,.030;gap=.0045;hug=.0
         else: # loose waves that tumble over the band
@@ -131,12 +136,13 @@ def groom(p,skin,H,brim):
     O=Q-(H.c+np.array([0,0,-.01]));O/=np.linalg.norm(O,axis=2,keepdims=True);O=O*.7+N[:,None]*.5;c=col*(1+tone[k])[:,None]
     if id=='pirata':g=np.clip((rng.random(K)<.16)[k]*rng.uniform(.3,.8,n)+(rng.random(n)<.05)*.7,0,1)[:,None];c=c*(1-g)+np.array([.30,.27,.24])*g
     h=cards(Q,O,st['width']*rng.uniform(.75,1.2,n),c,0,tip=.85)
-    s1=Q.shape[1];deep=np.linalg.norm(Q-P[:,None],axis=2)/(np.maximum(1e-4,np.linalg.norm(Q[:,-1]-P,axis=1))[:,None]);shade=np.repeat((.62+.62*np.clip(deep,0,1)).reshape(-1),2);h['c']=np.clip(h['c']*shade[:,None],.003,1);out.append(('scalp',h,1))
-    if id!='infiesta':
+    s1=Q.shape[1];deep=np.linalg.norm(Q-P[:,None],axis=2)/(np.maximum(1e-4,np.linalg.norm(Q[:,-1]-P,axis=1))[:,None]);shade=np.repeat(((.40+1.0*np.clip(deep,0,1)) if id=='sito' else (.62+.62*np.clip(deep,0,1))).reshape(-1),2);h['c']=np.clip(h['c']*shade[:,None],.003,1);out.append(('scalp',h,1))
+    if id not in('infiesta','sito'):
         hard=(lambda x,n:beard(x,n)*(beard(x,n)>.37)) if id=='patoso' else beard;P,N=scatter(p,skin,hard,{'gabi':3000,'patoso':1100,'pirata':4600}[id]);lowf=smooth01(.01,-.03,P[:,2]-mouth[2]);F=np.concatenate([side(P)*.12*(1-lowf[:,None]),-.30+0*P[:,:1],-1+0*P[:,:1]],1)+rng.normal(0,.22,(len(P),3))
         L=({'gabi':.0075,'patoso':.0042,'pirata':.0030}[id]+{'gabi':.0060,'patoso':.0028,'pirata':.0012}[id]*lowf)*rng.uniform(.7,1.2,len(P));out.append(('beard',cards(lay(P,N,F,L,2 if id=='gabi' else 1,.42,.25),N,{'gabi':.0034,'patoso':.0026,'pirata':.0020}[id],col*{'gabi':1.15,'patoso':1.2,'pirata':1.1}[id],1,tip=.7),1))
-        P,N=scatter(p,skin,moustache,{'gabi':520,'patoso':620,'pirata':2300}[id]);kx=np.clip(abs(P[:,:1])/cx,0,1);F=np.concatenate([side(P)*(.25+.75*kx),0*kx,-1.0+.15*kx],1)+rng.normal(0,.10,(len(P),3));out.append(('beard',cards(lay(P,N,F,({'pirata':.0118}.get(id,.0072))*rng.uniform(.7,1.15,len(P)),2 if id=='pirata' else 1,.34,.15),N,.0026,col*(.75 if id=='pirata' else 1.1),1,tip=.6),1))
-    P,N=scatter(p,skin,brow,1500 if id=='pirata' else 620);t=np.clip((abs(P[:,:1])-abs(E[0][0][0,0]))/.040,0,1);F=np.concatenate([side(P)*(.55+.6*t),0*t,.75-1.25*t],1)+rng.normal(0,.10,(len(P),3));out.append(('brow',cards(lay(P,N,F,.0078*rng.uniform(.7,1.15,len(P)),1,.20,.08,.0004),N,.0011,col*(1.25 if id!='infiesta' else .9),1,tip=.4),1))
+    if id!='infiesta':
+        P,N=scatter(p,skin,moustache,{'sito':2600,'gabi':520,'patoso':620,'pirata':2300}[id]);kx=np.clip(abs(P[:,:1])/cx,0,1);F=np.concatenate([side(P)*(.25+.75*kx),0*kx,-1.0+.15*kx],1)+rng.normal(0,.10,(len(P),3));out.append(('beard',cards(lay(P,N,F,({'pirata':.0118,'sito':.0076}.get(id,.0072))*rng.uniform(.7,1.15,len(P)),2 if id in('pirata','sito') else 1,.34,.15),N,.0017 if id=='sito' else .0026,col*(.75 if id=='pirata' else 1.1),1,tip=.6),1))
+    P,N=scatter(p,skin,brow,1500 if id in('pirata','sito') else 620);t=np.clip((abs(P[:,:1])-abs(E[0][0][0,0]))/.040,0,1);F=np.concatenate([side(P)*(.55+.6*t),0*t,.75-1.25*t],1)+rng.normal(0,.10,(len(P),3));out.append(('brow',cards(lay(P,N,F,.0078*rng.uniform(.7,1.15,len(P)),1,.20,.08,.0004),N,.0011,col*(1.25 if id!='infiesta' else .9),1,tip=.4),1))
     for ids,up_ in((LID_R,1),(LID_L,1),(LOW_R,0),(LOW_L,0)):
         C=curve(p,ids,64 if up_ else 34);n=len(C);cen=C.mean(0);t=np.linspace(0,1,n);sg=np.sign(cen[0]);O=np.tile(np.array([0,-1.,0]),(n,1));L=(.0082 if up_ else .0045)*(.55+.45*np.sin(np.pi*np.clip(t*.85+.12,0,1)))*rng.uniform(.8,1.12,n)
         F=np.stack([sg*(-.35+1.05*t),-1+0*t,(.02 if up_ else -.45)+0*t],1)+rng.normal(0,.07,(n,3));F/=np.linalg.norm(F,axis=1,keepdims=True);C=C+np.array([0,-.0006,0]);s=np.linspace(0,1,4)

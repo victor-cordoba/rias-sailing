@@ -1,3 +1,4 @@
+import {stamped} from './assets.ts'
 import type {Texture} from 'three/webgpu'
 
 // Preserve the exact PNOA pixels across CDNs that re-encode .jpg responses.
@@ -14,7 +15,7 @@ export async function loadOrtho(loader:Loader,id:string){
   const url='./geodata/'+tileName(id)
   if(!jpegTiles.has(id))return loader.loadAsync(url)
 
-  const response=await fetch(url)
+  const response=await fetch(stamped(url))
   if(!response.ok)throw Error('HTTP '+response.status+' en '+url)
   const bytes=new Uint8Array(await response.arrayBuffer())
   if(bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)

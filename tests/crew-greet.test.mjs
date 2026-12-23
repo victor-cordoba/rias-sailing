@@ -5,8 +5,10 @@ import {build,greeting,greetTime} from '../src/crew-greet.ts'
 import {parseBody,crewSolver} from '../src/crew-body.ts'
 import {parseHands} from '../src/crew-stand.ts'
 
+// Infiesta waits outside the site, and still has to greet well.
+const file=name=>new URL((name.startsWith('infiesta')?'../art/tripulacion/infiesta/':'../public/tripulacion/')+name,import.meta.url)
 const read=name=>{
-  const b=readFileSync(new URL('../public/tripulacion/'+name,import.meta.url))
+  const b=readFileSync(file(name))
   return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)
 }
 for(const id of Object.keys(greetTime))test(id+' saluda de pie, sin saltos, y vuelve al reposo',()=>{
@@ -49,5 +51,5 @@ for(const id of Object.keys(greetTime))test(id+' saluda de pie, sin saltos, y vu
   assert(hands.index.length>3000&&hands.index.every(i=>i<count))
   assert(hands.lap.length&&hands.lap.every(i=>i<count))
   assert.equal(hands.greetNormal.length,4*hands.index.length)
-  assert(existsSync(new URL('../public/tripulacion/'+id+'-cara.webp',import.meta.url)))
+  assert(existsSync(file(id+'-cara.webp')))
 })

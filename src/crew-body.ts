@@ -1,3 +1,4 @@
+import {stamped} from './assets.ts'
 import * as T from 'three/webgpu'
 import {faceDirection,float,fwidth,length as span,mix as mixed,normalMap,texture,uv,vec2,vec3,vec4} from 'three/tsl'
 import {arrivals} from './arrivals.ts'
@@ -212,7 +213,7 @@ export function parseBody(data:ArrayBuffer){
 
 // The «equipo» pair is the light version for rival and passing crews. Its
 // dyed panels are pale and take the colour of each boat.
-export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'nemo-equipo'|'gabi-equipo'
+export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'sito'|'nemo-equipo'|'gabi-equipo'
 export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
 type Entry={ready?:Body,failed?:boolean}
 const bodies=new Map<BodyId,Entry>()
@@ -292,7 +293,7 @@ export function bodyFor(id:BodyId):Body|undefined{
     if(typeof document!=='undefined'){
       const base='./tripulacion/'+id,loader=new T.TextureLoader()
       void Promise.all([
-        fetch(base+'.bin').then(r=>{
+        fetch(stamped(base+'.bin')).then(r=>{
           if(!r.ok)throw new Error('Tripulante '+r.status)
           return r.arrayBuffer()
         }),

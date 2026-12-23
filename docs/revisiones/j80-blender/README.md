@@ -61,6 +61,6 @@ Los tres foques, la insignia y los iconos de inicio comparten el [perfil visto d
 
 ## Vigo y Cangas desde el agua
 
-La columna izquierda parte de `49de130`. La derecha muestra las ventanas, persianas, tejas, defensas, apoyos y escollera de esta rama. Arriba están las Avenidas de Vigo, en el centro la lonja y abajo el paseo de Cangas. Son aproximaciones visuales a la primera línea de costa, con emplazamientos estimados a partir de las ortofotos. Faltan fotografías a nivel de mar para contrastar cada alzado.
+La columna izquierda parte de `a6ed80c`. La derecha muestra las ventanas, persianas, tejas, defensas, apoyos y escollera de esta rama. Arriba están las Avenidas de Vigo, en el centro la lonja y abajo el paseo de Cangas. Son aproximaciones visuales a la primera línea de costa, con emplazamientos estimados a partir de las ortofotos. Faltan fotografías a nivel de mar para contrastar cada alzado.
 
 [![Frentes de las Avenidas, lonja y paseo de Cangas](costa.jpg)](costa.jpg)
