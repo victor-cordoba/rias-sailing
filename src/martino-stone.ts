@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
-import {attribute,float,materialColor,vec4} from 'three/tsl'
-import {bounce,graniteColour} from './martino-land.ts'
+import {attribute,float,materialColor,mix,normalMap,normalWorldGeometry,positionWorld,smoothstep,texture,uv,vec3,vec4} from 'three/tsl'
+import {bounce,graniteColour,mottle,shoreLevel} from './martino-land.ts'
 import {along,region,type MartinoField} from './martino-field.ts'
 import {landImage} from './land-cover.ts'
 import {noise} from './noise.ts'
@@ -16,60 +16,116 @@ function granite(){
   return m
 }
 
-// Six pieces from scripts/costa/playa/rocas.py.
+// Eight scanned pieces from scripts/costa/playa/escaneos.py: two outcrops
+// seen from the front, four boulders and two of these again for rubble.
+export const outcrops=2,rubble=6
 export function readRocks(buffer:ArrayBuffer){
   const head=new Uint32Array(buffer,0,1)[0],sizes=new Uint32Array(buffer,4,2*head)
-  let at=4+8*head
-  const view=new DataView(buffer)
+  const start=4+8*head,view=new DataView(buffer)
+  let at=start
   return Array.from({length:head},(_,k)=>{
     const n=sizes[2*k],m=sizes[2*k+1]
-    const p=new Float32Array(3*n),q=new Float32Array(3*n),s=new Float32Array(n)
-    for(let i=0;i<n;i++,at+=10){
-      for(let j=0;j<3;j++){p[3*i+j]=view.getInt16(at+2*j,true)/16383.5;q[3*i+j]=view.getInt8(at+6+j)/127}
-      s[i]=view.getUint8(at+9)/255
+    const p=new Float32Array(3*n),q=new Float32Array(3*n),t=new Float32Array(2*n)
+    for(let i=0;i<n;i++,at+=16){
+      for(let j=0;j<3;j++){p[3*i+j]=view.getInt16(at+2*j,true)/16383.5;q[3*i+j]=view.getInt8(at+10+j)/127}
+      for(let j=0;j<2;j++)t[2*i+j]=view.getUint16(at+6+2*j,true)/65535
     }
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.BufferAttribute(p,3))
     g.setAttribute('normal',new T.BufferAttribute(q,3))
-    g.setAttribute('shade',new T.BufferAttribute(s,1))
+    g.setAttribute('uv',new T.BufferAttribute(t,2))
     g.setIndex(new T.BufferAttribute(new Uint16Array(buffer.slice(at,at+2*m)),1))
-    at+=2*m;at+=(4-(at-4-8*head)%4)%4
+    at+=2*m;at+=(4-(at-start)%4)%4
     return g
   })
 }
 
+// The scan brings its own cracks and grain. The beach adds the lichen of the
+// dry shoulders, the dark belt of the tide and its green foot.
+export function scannedStone(){
+  const m=new T.MeshStandardNodeMaterial({roughness:1})
+  const map=landImage('martino-roca'),relief=landImage('martino-roca-relieve')
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=relief.anisotropy=8
+  const p=positionWorld,skin=texture(map,uv()).rgb,bump=texture(relief,uv())
+  const slope=bump.xy.mul(2).sub(1)
+  m.normalNode=normalMap(vec3(slope,slope.dot(slope).oneMinus().max(.04).sqrt()).mul(.5).add(.5))
+  const high=p.y.sub(shoreLevel)
+  const stain=mottle(p.xz.add(p.y.mul(.7))),spot=mottle(p.xz.add(p.y.mul(.5)).mul(4.1))
+  const grain=skin.dot(vec3(.33))
+  const up=normalWorldGeometry.y
+  const lichen=smoothstep(.62,.92,stain.add(spot.mul(.34))).mul(smoothstep(1.8,3.2,high)).mul(smoothstep(.1,.6,up))
+  const pale=smoothstep(.35,.75,spot.oneMinus().mul(stain)).mul(smoothstep(1.2,2.4,high)).mul(smoothstep(.2,.8,up))
+  const dry=mix(mix(skin.mul(vec3(1,.93,.83)),grain.mul(vec3(1.35,1.27,1.12)),pale.mul(.55)),grain.mul(vec3(2.1,1.02,.36)),lichen.mul(.6))
+  const damp=smoothstep(.3,1.5,high.add(stain.mul(.7)).sub(.25)).oneMinus()
+  const moss=smoothstep(-.1,.7,high.add(spot.mul(.3))).oneMinus()
+  const cavity=bump.b.mul(.85).add(.15)
+  const colour=mix(dry.mul(mix(vec3(1),vec3(.40,.37,.33),damp)),grain.mul(vec3(.42,.43,.15)),moss.mul(.7)).mul(cavity).mul(materialColor.rgb)
+  m.colorNode=vec4(colour,1)
+  m.emissiveNode=colour.mul(bounce)
+  m.roughnessNode=damp.mul(-.4).add(float(.95))
+  m.name='San Martiño · roca escaneada'
+  return m
+}
+
 type Stone={x:number,y:number,z:number,r:number,yaw:number,tilt:number,roll:number,kind:number,tone:number}
 export const jetty={x:-14419,z:4800,angle:.36,length:11}
-export function martinoRocks(f:MartinoField){
+export function martinoRocks(f:MartinoField,pieces:T.BufferGeometry[]){
   let seed=4711
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
   const list:Stone[]=[]
-  function put(x:number,z:number,r:number,kind:number,sink=.22,free=false){
-    const y=f.surface(x,z,f.ground(x,z))
-    // Slabs share the dip of the strata. Loose blocks lie anyhow.
-    list.push({x,y:y+r*(.40-sink)*(kind<3?.5:.7),z,r,yaw:free?random()*6.28:.62+.5*(random()-.5),
-      tilt:free?(random()-.5)*.7:.34+.22*(random()-.5),roll:(random()-.5)*(free?.7:.3),kind,tone:.74+.42*random()})
+  const ground=(x:number,z:number)=>f.surface(x,z,f.ground(x,z))
+  const heights=pieces.map(g=>{g.computeBoundingBox();return g.boundingBox!.max.y})
+  function put(x:number,z:number,r:number,kind:number,sink:number){
+    list.push({x,y:ground(x,z)+r*heights[kind]*(1-2*sink),z,r,yaw:random()*6.28,
+      tilt:(random()-.5)*.5,roll:(random()-.5)*.5,kind,tone:.72+.42*random()})
+  }
+  // An outcrop faces the water and rides on the slope behind it: half of its
+  // relief stays out, the rest and all of its border go underground.
+  const v=new T.Vector3(),turn=new T.Euler(0,0,0,'YXZ')
+  function face(x:number,z:number,r:number,kind:number){
+    const gx=f.offshore(x+4,z)-f.offshore(x-4,z),gz=f.offshore(x,z+4)-f.offshore(x,z-4)
+    const yaw=Math.atan2(gx,gz)+(random()-.5)*.5
+    const run=(ground(x,z)-ground(x+8*Math.sin(yaw),z+8*Math.cos(yaw)))/8
+    const tilt=Math.max(-.5,Math.min(.2,Math.atan(run)-.95)),roll=(random()-.5)*.25
+    turn.set(tilt,yaw,roll)
+    const p=pieces[kind].attributes.position,gaps:number[]=[]
+    for(let i=0;i<p.count;i+=9){
+      v.fromBufferAttribute(p as T.BufferAttribute,i).multiplyScalar(r).applyEuler(turn)
+      gaps.push(ground(x+v.x,z+v.z)-v.y)
+    }
+    gaps.sort((a,b)=>a-b)
+    list.push({x,y:gaps[Math.floor(gaps.length*.52)],z,r,yaw,tilt,roll,kind,tone:.78+.3*random()})
+  }
+  const taken:[number,number,number][]=[]
+  const clear=(x:number,z:number,r:number)=>taken.every(t=>Math.hypot(t[0]-x,t[1]-z)>(t[2]+r)*.5)
+  for(let k=0;k<9000;k++){
+    const x=region.x0+40+random()*(region.east-region.x0-80),z=region.z0+40+random()*(region.south-region.z0-80)
+    const a=random(),b=random(),d=f.offshore(x,z),near=Math.max(0,1-Math.hypot(x+14470,z-4740)/420)
+    if(d>1||f.strand(x,z)>.4||Math.hypot(x-house.x,z-house.z)<14||Math.hypot(x-ruins.x,z-ruins.z)<9)continue
+    const shore=d>-24,r=shore?4.2+4.2*b:2.4+3.2*b
+    if(!shore&&(d<-120||f.rock(x,z)<.45||a>.5))continue
+    if(a>.10+near||!clear(x,z,r))continue
+    taken.push([x,z,r]);face(x,z,r,Math.floor(random()*outcrops))
   }
   for(let v=region.z0+40;v<region.south-40;v+=3.6)for(let u=region.x0+40;u<region.east-40;u+=3.6){
     const x=u+random()*3.6,z=v+random()*3.6,a=random(),b=random(),c=random()
     const d=f.offshore(x,z)
-    if(d>7||d<-110)continue
-    const end=1-f.strand(x,z),near=Math.max(0,1-Math.hypot(x+14470,z-4740)/360)
-    if(end<.5||Math.hypot(x-house.x,z-house.z)<8)continue
-    const clump=noise(x/14,z/12)
+    if(d>7||d<-110||f.strand(x,z)>.5||Math.hypot(x-house.x,z-house.z)<8)continue
+    const near=Math.max(0,1-Math.hypot(x+14470,z-4740)/360),clump=noise(x/14,z/12)
     if(d>-24){
-      if(a<(.10+.34*clump)*(.35+near))put(x,z,1.3+3.1*b*b+1.1*clump,Math.floor(c*3),.25)
-      else if(a>.86)put(x,z,.5+.8*b,5,.2,true)
-    }else if(f.rock(x,z)>.5?a<.16*(.3+near):along(x,z)<-60&&a<.05+.22*Math.max(0,clump-.45))put(x,z,.5+1.9*b*b,5,.3,true)
+      if(a<(.03+.16*clump)*(.25+near))put(x,z,.7+1.5*b*b+.6*clump,outcrops+Math.floor(c*4),.3)
+      else if(a>1-.10*(.3+near))put(x,z,.35+.6*b,rubble+Math.floor(c*2),.25)
+    }else if(f.rock(x,z)>.5?a<.10*(.3+near):along(x,z)<-60&&a<.03+.2*Math.max(0,clump-.45))
+      put(x,z,.5+1.3*b*b,b>.6?outcrops+Math.floor(c*4):rubble+Math.floor(c*2),.35)
   }
-  // Foot of the retaining wall, the boulder of the photo and drowned slabs.
-  const place=(x:number,z:number,r:number,kind:number)=>put(x,z,r,kind,.3,true)
-  place(-14441,4806,1.35,3)
-  for(let i=0;i<26;i++)place(-14436+40*random(),4814+13*(random()-.4),.35+.9*random()**2,i%2?5:3)
+  // The dark boulder of the photo, washed at its foot, and drowned rubble.
+  list.push({x:-14441,y:ground(-14441,4806)+.06,z:4806,r:1.0,yaw:.5,tilt:.06,roll:-.1,kind:5,tone:.56})
+  for(let i=0;i<26;i++)put(-14436+40*random(),4814+13*(random()-.4),.25+.6*random()**2,i%3?rubble+i%2:4,.3)
   // Rubble that remains on top of the old landing.
-  for(let i=0;i<22;i++){
-    const u=.4+random()*7.4,v=(random()-.5)*2,s=Math.sin(jetty.angle),c=Math.cos(jetty.angle)
-    list.push({x:jetty.x+s*u+c*v,y:1.12+random()*.16,z:jetty.z-c*u+s*v,r:.32+.42*random(),yaw:random()*6,tilt:.2*(random()-.5),roll:.2*(random()-.5),kind:i%2?5:4,tone:.7+.5*random()})
+  for(let i=0;i<16;i++){
+    const u=.4+random()*7.4,v=(random()-.5)*1.4,s=Math.sin(jetty.angle),c=Math.cos(jetty.angle),r=.38+.42*random(),kind=outcrops+i%4
+    list.push({x:jetty.x+s*u+c*v,y:1.02+r*heights[kind]*.55,z:jetty.z-c*u+s*v,r,yaw:random()*6,tilt:.2*(random()-.5),roll:.2*(random()-.5),kind,tone:.6+.4*random()})
   }
   return list
 }
@@ -88,6 +144,8 @@ export function rockField(pieces:T.BufferGeometry[],stones:Stone[],m:T.Material)
     })
     mesh.computeBoundingSphere()
     mesh.name='San Martiño · rocas'
+    // Beyond this distance the piece is smaller than a couple of pixels.
+    mesh.userData.reach=kind<outcrops?1900:kind<rubble?1100:600
     group.add(mesh)
   })
   return group

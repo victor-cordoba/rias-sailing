@@ -2,10 +2,11 @@
 
 ## Sin publicar · Playa de San Martiño
 
-- Arena, granito, matorral y fachada de la casa de piedra con texturas sacadas de fotos del lugar.
+- Arena, matorral y fachada de la casa de piedra con texturas sacadas de fotos del lugar.
 - Orilla continua: arena seca con rizos, faja firme, arena mojada, restos de marea y lengua de cada ola.
 - Agua con fondo, de transparente a turquesa y azul, con algas y luz ondulada. Se comparte el sombreador del mar.
-- Rocas y árboles modelados en Blender, casa, ruinas, embarcadero viejo, estacas y boyas.
+- Bolos y afloramientos de granito a partir de rocas reales escaneadas en 3D, con líquenes y franja de marea.
+- Árboles modelados en Blender, casa, ruinas, embarcadero viejo, estacas y boyas.
 - Illa do Faro toma el mismo brezal y granito.
 
 ## En desarrollo

@@ -31,6 +31,14 @@ export function fieldFor(p:Grid){
 // Warm light that sand and rock throw back into the shaded faces.
 export const bounce=vec3(.24,.185,.125)
 
+// Irregular patches for stains and edges: the photographed scrub read twice,
+// blurred, at sizes without a common period.
+export function mottle(at:ReturnType<typeof vec2>|T.Node){
+  const map=photoTile('matorral'),q=vec2(at as never)
+  const big=texture(map,q.div(47)).bias(float(3.2)).g,small=texture(map,vec2(q.y,q.x.negate()).div(17.3)).bias(float(2.4)).g
+  return smoothstep(.055,.24,big.mul(.55).add(small.mul(.45)))
+}
+
 // Granite from three upright projections of the photographed slabs. A large
 // and a small copy cross, so that no crack repeats at a constant distance.
 export function graniteColour(wet=true){
@@ -42,14 +50,14 @@ export function graniteColour(wet=true){
     mix(texture(map,vec2(p.x.add(p.y.mul(lean)),p.y).div(size)).rgb,texture(map,vec2(p.z.sub(p.y.mul(lean)),p.y).div(size)).rgb,side),
     texture(map,vec2(p.x.mul(.8).add(p.z.mul(.6)),p.z.mul(.8).sub(p.x.mul(.6))).div(size)).rgb,top)
   const fine=at(4.6,.22),broad=at(23,-.31)
-  const stain=texture(bubbles(),p.xz.add(p.y.mul(.7)).div(9.3)).g
+  const stain=mottle(p.xz.add(p.y.mul(.7)))
   const grey=fine.mul(broad.dot(vec3(.33)).mul(3.1).add(.36))
   // Orange lichen on the dry shoulders, never where the swell washes.
-  const spot=texture(bubbles(),p.xz.mul(vec2(.8,1)).add(p.y.mul(.5)).div(5.1)).r
+  const spot=mottle(p.xz.mul(vec2(.8,1)).add(p.y.mul(.5)).mul(2.3))
   const high=p.y.sub(shoreLevel)
-  const lichen=smoothstep(.66,.90,stain.add(spot.mul(.26))).mul(smoothstep(1.9,3.4,high)).mul(smoothstep(.05,.45,normalLocal.y)).mul(smoothstep(14,26,high).oneMinus())
-  const pale=mix(grey,grey.dot(vec3(.33)).mul(vec3(1.02,.92,.78)),.4).mul(mix(.62,1.05,stain))
-  const dry=mix(pale,grey.dot(vec3(.33)).mul(vec3(1.95,1.08,.46)),lichen.mul(.62))
+  const lichen=smoothstep(.72,1.02,stain.add(spot.mul(.5))).mul(smoothstep(1.9,3.4,high)).mul(smoothstep(.05,.45,normalLocal.y)).mul(smoothstep(14,26,high).oneMinus())
+  const pale=mix(grey,grey.dot(vec3(.33)).mul(vec3(1.02,.92,.78)),.4).mul(mix(.46,.86,stain))
+  const dry=mix(pale,grey.dot(vec3(.33)).mul(vec3(1.95,1.08,.46)),lichen.mul(.45))
   if(!wet)return {colour:dry,damp:float(0) as Scalar}
   // Dark belt of the tides with a green foot.
   const damp=smoothstep(.25,1.55,high.add(stain.mul(.8)).sub(.3)).oneMinus()
@@ -109,8 +117,8 @@ export function martinoLand(p:Grid,photo:T.Texture){
   const q=positionLocal,c=attribute('cover','vec4'),high=q.y.sub(shoreLevel)
   const heath=heathColour()
   const stone=graniteColour()
-  const grit=texture(bubbles(),q.xz.div(3.7)).r
-  const patch=texture(bubbles(),q.xz.div(19)).g
+  const grit=mottle(q.xz.mul(3.1))
+  const patch=mottle(q.xz)
   const boulder=smoothstep(.30,.86,c.y.mul(.8).add(grit.sub(.4).mul(.55)).add(patch.sub(.5).mul(.7)).add(.04))
   let colour=mix(heath,stone.colour,boulder)
   // Sand: ripples blown along the strand, a firm belt under the wrack line
