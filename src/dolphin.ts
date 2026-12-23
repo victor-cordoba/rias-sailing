@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {arrivals} from './arrivals.ts'
 import {gasparModel,gasparRig} from './gaspar-model.ts'
 import {noise} from './noise.ts'
 
@@ -211,6 +212,7 @@ export function dolphin(gaspar=false){
     for(const part of [body,speaker])part.castShadow=part.receiveShadow=true
     geo.dispose()
     mat.dispose()
+    arrivals.count++
   }):Promise.resolve()
   return {body,music,ready,
     flex:(phase:number,power=1)=>rig?rig.flex(phase,power):flex(phase,power),

@@ -3,13 +3,13 @@
 ## En desarrollo
 
 - **Elige tripulante en 3D**. Nemo, Gabi, Infiesta, Grumete Patoso y Gaspar esperan en el pantalán al atardecer, con el J/80 amarrado y las Cíes detrás. Cada uno saluda a su manera. Arrastra para girarlos, tócalos para que repitan y pulsa **A bordo**. Está en el menú del logo y en **Ajustes → Salida → Tripulante**. [Capturas](docs/revisiones/tripulantes/).
-- **Caras y manos nuevas**. Infiesta, Gabi y Grumete Patoso tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
+- **Caras y manos nuevas**. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Infiesta, Gabi y él tienen rasgos ajustados a medidas reales, con cejas, pestañas, pelo y barba por mechones. Las manos abrazan la caña y la escota. Mientras llega el modelo ya no aparece la figura antigua.
 
 ## 0.15.0 · Tripulación, costa y Fariña de noche
 
 - **Luz de cámara**. Con los prismáticos vuelve el camino de brillo del sol. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
 
-- **Tripulación modelada**. Nemo, Infiesta y Gabi tienen cuerpo, ropa con pliegues, manos y pelo propios en los cuatro barcos. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Rivales y tráfico llevan marineros con el color de su equipo.
+- **Tripulación modelada**. Nemo, Infiesta y Gabi tienen cuerpo, ropa con pliegues, manos y pelo propios en los cuatro barcos. Rivales y tráfico llevan marineros con el color de su equipo.
 
 - **Costa**. Pinos, eucaliptos y robles modelados en los montes y en el paseo, textura de monte bajo en las laderas y granito en los acantilados de Cíes. [Antes y después](docs/revisiones/fotorrealismo/).
 
