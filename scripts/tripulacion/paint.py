@@ -148,11 +148,11 @@ for k,i in part.items():
             c=tiedye(x,y,z,a8,a40,a160,isarm&False,along);h=.00007*np.sin(x*2*np.pi/.0016)*np.sin(z*2*np.pi/.0016)+.00005*a2;ro[:]=.94
         elif k=='web':
             wv=np.cos(x*2*np.pi/.0024)*np.cos(z*2*np.pi/.0024);c=hexl(0x15171a)*(1+.3*wv+.1*a8)[:,None];h=.00016*wv;ro[:]=.72;m=band(abs(x),.0,.026)*band(z,hip+.150,hip+.200)*front;c=c*(1-m[:,None])+hexl(0x2a2d30)*m[:,None];h+=m*.0016;ro=ro*(1-m)+.38*m
-        elif k=='vest' and id=='gabi': # black gas jacket: piped cover, webbing loop and red pull
-            c=hexl(0x17191c)*(1+.05*a40+.07*f+.05*a8)[:,None];h=.00007*np.sin(x*2*np.pi/.0018)*np.sin(z*2*np.pi/.0018)+.00004*a2;ro[:]=.74;cc=.070+.012*ss(neck-.20,neck-.02,z);e_=abs(abs(x)-cc)
-            pp=np.exp(-((e_-.031)/.0013)**2)*front;h+=pp*.0009;c=c*(1-pp[:,None])+hexl(0x3a3f45)*pp[:,None]
+        elif k=='vest' and id in('gabi','patoso'): # gas jacket, black or red: piped cover, webbing loop and red pull
+            c=hexl(0x17191c if id=='gabi' else 0xb3202a)*(1+.05*a40+.07*f+.05*a8)[:,None];h=.00007*np.sin(x*2*np.pi/.0018)*np.sin(z*2*np.pi/.0018)+.00004*a2;ro[:]=.74;cc=.070+.012*ss(neck-.20,neck-.02,z);e_=abs(abs(x)-cc)
+            pp=np.exp(-((e_-.031)/.0013)**2)*front;h+=pp*.0009;c=c*(1-pp[:,None])+hexl(0x3a3f45 if id=='gabi' else 0x17191c)*pp[:,None]
             for zb in(neck-.12,hip+.215):m=band(z,zb-.010,zb+.010)*front;h+=m*.0008;c=c*(1+.5*m*np.cos(x*2*np.pi/.0024))[:,None]
-            rt=band(z,neck-.165,neck-.160)*front*(e_<.024)*(x>0);c=c*(1-rt[:,None])+hexl(0xd7dadb)*rt[:,None];pull=(1-ss(.006,.007,np.hypot(x+.082,(z-(hip+.185))*.6)))*front;c=c*(1-pull[:,None])+hexl(0xc8281e)*pull[:,None];ro=ro*(1-pull)+.4*pull
+            rt=band(z,neck-.165,neck-.160)*front*(e_<.024)*(x>0);c=c*(1-rt[:,None])+hexl(0xd7dadb)*rt[:,None];pull=(1-ss(.006,.007,np.hypot(x+.082,(z-(hip+.185))*.6)))*front;c=c*(1-pull[:,None])+hexl(0xc8281e if id=='gabi' else 0xe0b13a)*pull[:,None];ro=ro*(1-pull)+.4*pull
         elif k=='vest':
             c=np.tile(hexl(0xc92f22),(len(x),1));h=.00006*a2+.00004*f;ro[:]=.62;wb=np.zeros(len(x))
             for lo in(.115,.245):wb=np.maximum(wb,band(z,hip+lo,hip+lo+.034))
@@ -165,7 +165,14 @@ for k,i in part.items():
         c=lin(tex(f'outfit_{SHOE[id]}.jpg',uv));c=c*(.80 if id!='infiesta' else 1.);put(M,c*(1+.06*a40)[:,None]);rough[M]=.62;hgt[M]=.00004*a2
     elif k=='eyes':
         c=lin(tex(f"eyes_{people[id]['eye']}.png",uv));w=c.min(1);c=c*np.where(w>.35,.66 if CARA else .95,1.15 if CARA else 1.35)[:,None]*np.where((w>.35)[:,None],np.array([[1,.95,.90]]),1)
-        if id=='infiesta':g=c.mean(1,keepdims=True);c=np.where(w[:,None]>.35,c,g+(c-g)*.22*np.array([[1.1,1,.85]]))
+        if CARA:
+            # the stock brown is a red one: calm it, then ring, depth and a glint
+            g=c.mean(1,keepdims=True);iris=w[:,None]<=.35;k_,tn=(.22,(1.1,1,.85)) if id=='infiesta' else (.42,(1.02,.92,.70));c=np.where(iris,g+(c-g)*k_*np.array([tn]),np.clip(c*1.22,0,.80))
+            c=np.where(iris,c*np.array([tn if id!='infiesta' else (1,1,1)])*1.15,c)
+            for s_ in(-1,1):
+                E_=(q[:,0]*s_>0);j=E_&(w<=.30)&(q[:,1]<np.quantile(q[E_,1],.35));o_=q[j].mean(0);r_=np.hypot(q[:,0]-o_[0],q[:,2]-o_[2])
+                R_=np.quantile(r_[j],.97);lb=np.exp(-((r_-R_*.96)/(R_*.10))**2)*E_*(q[:,1]<o_[1]+.004);c=c*(1-.55*lb[:,None])
+                gl=(1-ss(R_*.13,R_*.22,np.hypot(q[:,0]-o_[0]-R_*.30,q[:,2]-o_[2]-R_*.38)))*E_*(q[:,1]<o_[1]+.004);c=c*(1-gl[:,None])+.95*gl[:,None]
         put(M,c);rough[M]=.07;hgt[M]=0
 valid=pid>=0
 # contact shadow, a little warmer on skin than on cloth

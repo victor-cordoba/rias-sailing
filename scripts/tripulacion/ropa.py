@@ -29,4 +29,4 @@ def lifejacket(p,jk):
 def dress_up(id,p,parts):
     jk=parts['jacket']
     if id=='infiesta':parts['lapel']=camp_collar(p,jk)
-    if id=='gabi':parts['vest'],parts['web']=lifejacket(p,jk)
+    if id in('gabi','patoso'):parts['vest'],parts['web']=lifejacket(p,jk)

@@ -13,8 +13,7 @@ def assemble(id):
     q,a,G=p.proxy('eyes_low-poly');o=mesh('eyes',q,*polys(a));parts['eyes']=o
     if id=='pirata':__import__('pirata').wardrobe(p,H,parts)
     if id=='nemo':parts['emblem']=emblem(p,H,parts['hat'],H.c[2]+.045,.019)
-    if id=='patoso':parts['vest']=vest(p,jk)
-    if id in('gabi','infiesta'):__import__('ropa').dress_up(id,p,parts)
+    if id in('gabi','infiesta','patoso'):__import__('ropa').dress_up(id,p,parts)
     hs,fn=groom(p,skin,H,e) if 'cara' in p.P else hairs(p,skin,H,e)
     for i,(k,s,_) in enumerate(hs):
         me=bpy.data.meshes.new('hair');me.from_pydata(s['v'].tolist(),[],s['f'].tolist());
