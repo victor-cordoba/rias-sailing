@@ -16,24 +16,29 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
 #splash:not([hidden]){
   --separation:clamp(12px,2.7vh,28px);
   position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;
-  text-align:center;overflow:auto;background:var(--navy);color:var(--paper);
+  text-align:center;overflow:auto;background:linear-gradient(var(--ocean) 45%,var(--navy));color:var(--paper);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
 }
-#splash .emblem{width:clamp(90px,min(35vw,22vh),194px);height:auto;align-self:center}
+#splash .emblem{position:relative;width:clamp(90px,min(35vw,22vh),194px)}
+#splash .emblem img{position:relative;display:block;width:100%;height:auto}
+/* El horizonte de la insignia sigue de lado a lado. Las sombras no crean desplazamiento. */
+#splash .emblem::before{content:'';position:absolute;left:50%;top:57.7%;box-shadow:0 -100vmax 0 100vmax var(--sunset),0 calc(-100vmax + 2px) 0 100vmax var(--paper)}
+#splash :is(h1,p,.signal,#status){position:relative}
 #splash h1{margin:var(--separation) 0 0;width:min(88vw,51vh,461px);line-height:1}
 #splash h1 img{display:block;width:100%;height:auto}
 #splash p{font-size:clamp(13px,3.6vw,20px);line-height:1.32;margin:12px 0 0;letter-spacing:.055em;font-weight:520}
 #splash .signal{margin-top:calc(var(--separation)*1.35);width:clamp(122px,32vmin,181px);height:auto}
-#splash #status{position:static;margin-top:calc(var(--separation)*1.25);width:min(79vw,390px);color:#b8d9d8;
+#splash #status{position:static;margin-top:calc(var(--separation)*1.25);width:min(79vw,390px);color:var(--spray);
   font:500 15px/1.5 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-ligatures:none}
 #status span{display:block;width:19ch;margin:auto;white-space:nowrap;overflow:hidden;box-sizing:content-box;
   border-right:2px solid var(--amber);animation:type-in 1.25s steps(19,end),telegraph .72s step-end infinite}
 @keyframes type-in{from{width:0}to{width:19ch}}
 @keyframes telegraph{50%{border-color:transparent}}
 @media(max-height:480px) and (orientation:landscape){
-  #splash:not([hidden]){--separation:14px;grid-template-columns:auto auto;column-gap:14px}
-  #splash .emblem{grid-row:1/5;width:min(25vw,32vh,141px)}
-  #splash h1{width:min(54vw,90vh,369px);margin:0}
+  /* El rótulo empieza bajo el horizonte para no cruzarlo. */
+  #splash:not([hidden]){--separation:14px;grid-template-columns:auto auto;column-gap:22px}
+  #splash .emblem{grid-row:1/5;align-self:start;width:min(25vw,36vh,150px)}
+  #splash h1{width:min(50vw,78vh,330px);margin:calc(min(25vw,36vh,150px)*.62) 0 0}
   #splash p{margin-top:6px;font-size:clamp(12px,2.8vw,17px)}
   #splash .signal{margin-top:12px;width:123px}
   #splash #status{width:min(54vw,90vh,369px);font-size:13px}
@@ -48,7 +53,7 @@ body header{display:flex;align-items:center;height:44px;justify-content:flex-sta
 }
 #skipper{border:0;overflow:visible;background:none}
 #skipper img{width:44px;height:44px;display:block}
-#skipper[aria-expanded=true]{outline:2px solid #fff;outline-offset:2px}
+#skipper[aria-expanded=true]{outline:2px solid var(--amber);outline-offset:2px}
 body #actions{display:flex;align-items:center;height:44px;gap:5px;margin-left:auto}
 body #actions button{font-size:0;color:white;position:relative}
 #actions button:not(#glass)::before{position:absolute;inset:0;margin:auto;content:'';width:21px;height:21px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
@@ -60,9 +65,10 @@ body #actions button{font-size:0;color:white;position:relative}
 #view.outside{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1v13H3Q9 9 12 1m2 3v10h7L14 4ZM1 16h22l-4 4H6z'/%3E%3Cpath d='M2 22q3-2 6 0t6 0 6 0' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
 body.inspect #view{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12Q12-2 22 12 12 26 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.1'/%3E%3C/svg%3E")}
 body #actions #view::before{width:24px;height:24px}
-body #actions #glass[aria-pressed=true]{background:#ffda98;color:#153248}
+body #actions #glass[aria-pressed=true]{background:var(--amber);color:var(--navy)}
 body #game-chart #chart-tools:has(#scenic[hidden]),body:has(#settings[open]) #game-chart #chart-tools{display:none}
-body #actions #view.outside,body #actions #pause.resume,body #settings[open] summary{color:#153248;background:#ffda98}
+body #actions #view.outside,body #settings[open] summary{color:var(--navy);background:var(--amber)}
+body #actions #pause.resume{color:var(--paper);background:var(--sunset);border-color:#fff6e899}
 header #settings,header #settings[open]{
   padding:0;position:static;border:none;box-shadow:none;border-radius:50%;background:none;
   width:44px;height:44px;max-height:none;overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none;flex:none
@@ -71,9 +77,9 @@ header #settings,header #settings[open]{
 #settings summary::-webkit-details-marker{display:none}
 #settings summary svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round}
 .settings-panel,#school{
-  position:fixed;z-index:6;top:var(--card-y);right:var(--right);background:#0b2836f7;
+  position:fixed;z-index:6;top:var(--card-y);right:var(--right);background:var(--panel);
   padding:12px 17px 20px;width:min(345px,calc(100vw - 32px));border:1px solid #fff3;border-radius:23px;
-  box-shadow:0 12px 44px #0517205c;overflow:auto;max-height:calc(100dvh - var(--card-y) - var(--base));
+  box-shadow:0 12px 44px #0d263e5c;overflow:auto;max-height:calc(100dvh - var(--card-y) - var(--base));
   overscroll-behavior:contain;pointer-events:auto;backdrop-filter:blur(20px)
 }
 #school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:min(266px,calc(100vw - 32px));padding:7px}
@@ -82,33 +88,33 @@ header #settings,header #settings[open]{
   border-radius:16px;text-align:left;font-size:15px;background:transparent;border:none;box-shadow:none
 }
 #school button>svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#school button:focus-visible{outline:2px solid #fdd295;outline-offset:-2px}
-#school button:active{background:#214759}
-#school #play-express svg{color:#ffce86}
-#school :is(#regatta,#play-express) span{margin-left:auto;padding:4px 7px;border:1px solid #ffc98066;border-radius:13px;
-  font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:#ffce86;text-transform:uppercase}
-#school #regatta span{color:#8de9d9;border-color:#81eed665}
-#school #regatta[aria-pressed=true] span{color:#07584d;border-color:#20766770}
-#race-wind{font-size:13px;color:#155650}
-body.racing #lesson{border:1px solid #fff3;background:#0b2736f2;border-radius:17px;padding:9px 12px;min-width:0}
+#school button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+#school button:active{background:var(--ocean)}
+#school #play-express svg{color:var(--amber)}
+#school :is(#drill,#regatta,#play-express) span{margin-left:auto;padding:4px 7px;border:1px solid #ffb13966;border-radius:13px;
+  font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:var(--amber);text-transform:uppercase}
+#school :is(#drill,#regatta) span{color:var(--spray);border-color:#bfe0e266}
+#school button[aria-pressed=true] span{color:var(--navy);border-color:#0d263e70}
+#race-wind{font-size:13px;color:var(--ocean)}
+body.racing #lesson{border:1px solid #fff3;background:#0d263ef2;border-radius:17px;padding:9px 12px;min-width:0}
 body.racing #lesson :is(#goal,#result){margin:0;padding:0;color:#f6faff;background:none;font-variant-numeric:tabular-nums}
 body.racing #lesson #goal{font-weight:700;font-size:15px}
-body.racing #lesson #result{display:block;color:#95ebda;margin-top:3px;font-size:13px}
+body.racing #lesson #result{display:block;color:var(--spray);margin-top:3px;font-size:13px}
 @media (max-width:520px),(max-height:440px){
   body.racing #lesson{padding:7px 9px;right:auto}
   body.racing #lesson #goal{font-size:13px}
   body.racing #lesson #result{font-size:12px}
 }
-#express-error{margin:0 10px;padding:6px;color:#ffe3b1;font-size:14px}
-#school button[aria-pressed=true]{background:#fff7e4;color:#162f3b}
-#school #reset{color:#ffdcaa;margin-top:4px;background:#ffffff0b}
+#express-error{margin:0 10px;padding:6px;color:var(--sand);font-size:14px}
+#school button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
+#school #reset{color:var(--sand);margin-top:4px;background:#ffffff0b}
 body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;max-width:calc(100vw - 204px)}
 body #lesson .modes:has(#take[hidden]){display:none}
 body #lesson #goal,body #lesson #result{width:auto}
 body #lesson .modes{width:auto}
 body footer::before,body.scenic footer::before{
   display:block;bottom:-17px;max-width:none;letter-spacing:.14px;font-size:9px;line-height:12px;white-space:nowrap;
-  padding:0 3px;text-transform:none;background:#0b263578;text-shadow:0 1px 2px #061a20
+  padding:0 3px;text-transform:none;background:#0d263e78;text-shadow:0 1px 2px #061a20
 }
 body #game-chart:not(.expanded) #location{display:block;width:150px;top:var(--card-y);height:var(--card-h);border-radius:18px}
 body #game-chart #location .place{font-size:13px;bottom:20px;left:9px;max-width:calc(100% - 73px)}
@@ -154,7 +160,7 @@ body.wheeled #arc #wheel{display:block;filter:drop-shadow(0 3px 3px #001825)}
 body #lesson #recover:not([hidden]){
   display:block;pointer-events:auto;touch-action:manipulation;min-height:44px;
   margin:6px 6px 0;max-width:calc(100% - 12px);padding:6px 13px;border-radius:14px;
-  background:#f7d58f;color:#173338;font-weight:700;font-size:13px
+  background:var(--amber);color:var(--navy);font-weight:700;font-size:13px
 }
 body #lesson #recover[hidden],#hull-status[hidden]{display:none}
 .hull-health{
@@ -184,25 +190,25 @@ body #lesson.condition-only{padding:0;border-radius:13px;overflow:hidden;width:1
 body #lesson.condition-only :is(#goal,#result){display:none}
 body #lesson.condition-only #hull-status{padding:9px 11px 11px}
 @media(max-width:760px){
-  #hull-status{background:#0b2736ec;border-radius:12px;padding-bottom:8px;margin-top:3px}
+  #hull-status{background:#0d263eec;border-radius:12px;padding-bottom:8px;margin-top:3px}
   body #lesson.condition-only #hull-status{margin-top:0}
 }
 @media(max-width:660px){
   body #lesson #recover:not([hidden]){margin:4px 0 0;max-width:100%;font-size:12px}
 }
 
-body #lesson.journey{padding:6px 9px 9px;border:1px solid #e3f8ff33;border-radius:17px;background:#0b2836f2}
+body #lesson.journey{padding:6px 9px 9px;border:1px solid #e3f8ff33;border-radius:17px;background:#0d263ef2}
 body #lesson.journey #goal,body #lesson.journey #result{display:block;margin:4px 1px 0;padding:0;background:none;line-height:1.25}
 body #lesson.journey #goal{font-size:13px}
 body #lesson.journey #goal.towards::before{
   content:"";display:inline-block;vertical-align:-1px;margin-right:6px;width:12px;height:12px;
-  background:#7fe3cf;clip-path:polygon(0 42%,100% 0,58% 100%,48% 52%)
+  background:var(--amber);clip-path:polygon(0 42%,100% 0,58% 100%,48% 52%)
 }
-body #lesson.journey #result{font-size:12px;color:#b3eade}
+body #lesson.journey #result{font-size:12px;color:var(--spray)}
 #tour-progress{display:block;appearance:none;-webkit-appearance:none;margin-top:7px;border:0;border-radius:3px;height:4px;width:100%;background:#426170}
 #tour-progress::-webkit-progress-bar{border-radius:3px;background:#426170}
-#tour-progress::-webkit-progress-value{border-radius:3px;background:#8af0d7}
-#tour-progress::-moz-progress-bar{border-radius:3px;background:#8af0d7}
+#tour-progress::-webkit-progress-value{border-radius:3px;background:var(--amber)}
+#tour-progress::-moz-progress-bar{border-radius:3px;background:var(--amber)}
 #tour-progress[hidden]{display:none}
 @media(max-height:450px),(max-width:360px){
   body #lesson.journey{padding:3px 7px 7px}
@@ -222,10 +228,10 @@ body.racing #game-chart #location::before,body.racing #game-chart #location span
 #race-rank[data-rank="1"]::before{background:#ffc863}
 #race-rank[data-rank="2"]::before{background:#d0e2ef}
 #race-rank[data-rank="3"]::before{background:#dd8554}
-#race-needle{color:#ffe0a0;flex:none;margin-left:auto}
+#race-needle{color:var(--amber);flex:none;margin-left:auto}
 #race-status.finished{font-size:clamp(22px,4vw,32px)}
 body.racing #lesson #race-restart:not([hidden]){
-  pointer-events:auto;margin-top:8px;min-height:44px;background:#ffd38e;color:#102936;font-weight:700
+  pointer-events:auto;margin-top:8px;min-height:44px;background:var(--amber);color:var(--navy);font-weight:700
 }
 #confetti{position:fixed;pointer-events:none;inset:0;overflow:hidden;z-index:4}
 #confetti i{display:block;position:absolute;top:-18px;width:8px;height:15px;animation:shower 2s ease-in}
@@ -241,17 +247,17 @@ body.overboard :is(footer,#lesson,#settings,#glass,#view,#game-chart,#instrument
 body.overboard #actions{margin-left:auto}
 #rescue:not([hidden]){
   z-index:2;position:fixed;bottom:var(--base);left:50%;transform:translateX(-50%);
-  width:min(94vw,430px);background:#0b2938f2;color:#effafa;text-align:center;
+  width:min(94vw,430px);background:var(--panel);color:#effafa;text-align:center;
   padding:13px 16px 11px;border-radius:22px;border:1px solid #fff4;
   font:500 15px/1.32 Outfit,system-ui;box-shadow:0 7px 24px #001b2555
 }
 #rescue strong{font-size:21px}
 #rescue-action:not([hidden]){
-  display:block;width:100%;min-height:50px;margin:10px 0 5px;background:#ffd188;color:#102936;
+  display:block;width:100%;min-height:50px;margin:10px 0 5px;background:var(--amber);color:var(--navy);
   font-size:17px;font-weight:750;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none
 }
-#rescue-action:active{background:#85e4d0}
-#rescue-note{color:#ccdfdf}
+#rescue-action:active{background:var(--sand)}
+#rescue-note{color:#c9dcdf}
 #rescue [hidden]{display:none}
 @media(max-height:510px){
   #rescue:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 12px;

@@ -1,7 +1,9 @@
 import {shapeOf} from './hull-contact.ts'
 import {coach} from './assistance.ts'
 import {fleet} from './fleet.ts'
+import {crossingTraffic} from './guide.ts'
 import type {Obstacle} from './navigation.ts'
+import {beatAngle} from './polar.ts'
 import {rad,signed,start,step,wrap,type State} from './sim.ts'
 
 type Point={x:number,z:number}
@@ -19,20 +21,41 @@ export function raceWind(time:number){
   return {from:breeze.from+gain*shift,wind:breeze.wind+gain*gust}
 }
 
-export const startLine={x:670,z:-325},alpha={x:340,z:-490},bravo={x:410,z:-240}
+// An upwind leg, then two broad reaches with a gybe between them. The
+// line lies square to the mean wind, and is crossed downwind to finish.
+export const startLine={x:670,z:-325},alpha={x:768,z:-692},bravo={x:535,z:-558}
 export const course=[startLine,alpha,bravo,startLine]
 export const heading=(a:Point,b:Point)=>wrap(Math.atan2(b.x-a.x,a.z-b.z)/rad)
 export const separation=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z)
-export const initialHeading=heading(startLine,alpha)
+// Two degrees below the best angle, easier to hold. The leeway that keeps
+// the track a little lower still decides when a mark can be laid.
+export const closeHauled=beatAngle('j80',breeze.wind)+2
+const layline=closeHauled+4
+export const initialHeading=wrap(breeze.from-closeHauled)
+/** Course to steer for a bearing. Beats, and tacks once the mark is laid. */
+export function windward(s:Pick<State,'heading'>,aim:number,from:number,tack=false){
+  const bearing=signed(aim-from),side=signed(s.heading-from)>0?1:-1
+  // Bearing seen from this tack: positive while the mark is still ahead.
+  const seen=bearing*side
+  if(seen>=closeHauled||!tack&&seen<=-layline-2)return aim
+  return wrap(from+(tack?-side:side)*closeHauled)
+}
 const half=36
 function direction(a:number){return {x:Math.sin(a*rad),z:-Math.cos(a*rad)}}
 function through(p:Point,n:Point){return (p.x-startLine.x)*n.x+(p.z-startLine.z)*n.z}
-const normal=direction(initialHeading),right={x:-normal.z,z:normal.x}
+const normal=direction(heading(startLine,alpha)),right={x:-normal.z,z:normal.x}
 function station(along:number,side:number){
   return {x:startLine.x+normal.x*along+right.x*side,z:startLine.z+normal.z*along+right.z*side}
 }
 export const pins=[station(0,-half),station(0,half),alpha,bravo]
-export const startBoat=(lane=0,setback=42)=>({...start(),...station(-setback,lane),heading:initialHeading})
+// Close-hauled on starboard, on a track that meets the line at this lane.
+export const startBoat=(lane=0,setback=25)=>({...start(),
+  ...station(-setback,lane+setback*Math.tan(layline*rad)),heading:initialHeading,boom:-13})
+// Upwind the ladder of the wind counts, not the straight line to the mark.
+function remaining(s:Point,leg:number){
+  const far=separation(s,course[leg])
+  return leg===1?Math.max(far*.7,separation(startLine,alpha)-through(s,normal)):far
+}
 function gate(i:number){
   const inCourse=heading(course[i-1],course[i]),outCourse=heading(course[i],course[i+1])
   return direction(inCourse+signed(outCourse-inCourse)/2)
@@ -44,6 +67,21 @@ export function markGate(leg:number,distance:number){
 function along(p:Point,leg:number){
   const m=course[leg],n=axes[leg]
   return (p.x-m.x)*n.x+(p.z-m.z)*n.z
+}
+// Tack on the way out to the left, still well short of the first mark.
+function early(s:Pose,from:number,corner:number){
+  return signed(s.heading-from)<0&&(s.x-startLine.x)*right.x+(s.z-startLine.z)*right.z<corner
+    &&through(s,normal)<separation(startLine,alpha)*.7
+}
+// Turning left through the wind stops the boat in the path of whoever sails
+// a parallel course on that side, or meets a crew already on the new tack.
+function blocked(s:Pose,others:readonly Pose[],yields:boolean){
+  const d=direction(s.heading)
+  return others.some(o=>{
+    const x=o.x-s.x,z=o.z-s.z,ahead=x*d.x+z*d.z,side=x*-d.z+z*d.x
+    if(Math.hypot(x,z)>36)return false
+    return Math.abs(signed(o.heading-s.heading))<35?side<0&&(yields||ahead> -14):ahead> -6&&ahead<22&&side> -20&&side<12
+  })
 }
 // Score a swept bow crossing in one direction only. A and B must be
 // rounded outside the buoy, through a 41 m sector leaving it to port.
@@ -85,12 +123,12 @@ export function score(p:Progress,prev:Pose,s:State){
 // Stagger the run-up, never the gun. The inside boat judges the line
 // about two seconds earlier, still with its bow behind it at t=10 s.
 const crews=[
-  {name:'Sálvora',color:0xda5137,lane:-18,radius:10,setback:35},
-  {name:'Ons',color:0x167d85,lane:12,radius:22,setback:42},
-  {name:'Arousa',color:0xf2b536,lane:24,radius:28,setback:42}
+  {name:'Sálvora',color:0xda5137,lane:-18,radius:10,setback:24,corner:-105,slack:3},
+  {name:'Ons',color:0x167d85,lane:12,radius:22,setback:27,corner:-42,slack:6},
+  {name:'Arousa',color:0xf2b536,lane:25,radius:28,setback:27,corner:-8,slack:8.5}
 ]
 function opponent(team:typeof crews[number]){
-  return {...team,s:startBoat(team.lane,team.setback),c:{...breeze,sheet:33,tiller:0},p:progress(),steerTo:0,room:0,hold:0,dodge:0}
+  return {...team,s:startBoat(team.lane,team.setback),c:{...breeze,sheet:13,tiller:0},p:progress(),steerTo:0,room:0,hold:0,dodge:0}
 }
 export type Rival=ReturnType<typeof opponent>
 
@@ -111,6 +149,8 @@ function giveRoom(r:Rival,player:State){
   const ca=Math.cos(angle),sa=Math.sin(angle)
   const da=player.speed*ca-player.sway*sa-s.speed
   const ds=player.speed*sa+player.sway*ca
+  // Do not run into the transom of a boat slowing down at a mark.
+  if(along>4&&along<16&&Math.abs(side)<4.5&&da< -.1)return yieldFor(r,side,1.5)
   // A straight-line extrapolation across a buoy predicts a collision
   // even in two concentric lanes. Shorten the horizon through the turn.
   const rounding=separation(s,alpha)<36||separation(s,bravo)<36
@@ -119,7 +159,7 @@ function giveRoom(r:Rival,player:State){
   if(!rounding&&(r.steerTo===1||r.steerTo===2)&&r.p.leg===r.steerTo){
     const m=course[r.steerTo],dist=separation(s,m),h=player.heading*rad
     const projected=(player.x-m.x)*Math.cos(h)+(player.z-m.z)*Math.sin(h)
-    if(dist<160&&Math.abs(projected-r.radius)<5.9&&along> -10&&along<19&&ca>.94)
+    if(dist<160&&Math.abs(projected-r.radius)<5.9&&along>(r.steerTo===1?-3:-10)&&along<19&&ca>.94)
       return yieldFor(r,side,4.5)
   }
   const beam=(rounding?3.28:4.56)+2.1*Math.abs(sa)
@@ -128,9 +168,11 @@ function giveRoom(r:Rival,player:State){
   const time=Math.max(0,Math.min(rounding?1.1:13,closing/(da*da*wa+ds*ds*ws+.00001)))
   const risk=(along+time*da)**2*wa+(side+time*ds)**2*ws
   if(risk>=1||along<0&&closing<=0&&risk>.55||along< -5||along>13&&da>=0)return
+  // On starboard, hold course for a port-tack boat ducking the stern.
+  if(r.steerTo===1&&sa>.7&&time>2.5)return
   yieldFor(r,side,3)
 }
-function advance(r:Rival,wind:typeof breeze,player?:State){
+function advance(r:Rival,wind:typeof breeze,others:readonly State[]){
   const {s,c,p,radius}=r
   const prev={x:s.x,z:s.z,heading:s.heading}
   let wanted=initialHeading
@@ -148,8 +190,14 @@ function advance(r:Rival,wind:typeof breeze,player?:State){
     wanted=p.leg<4?heading(s,station(0,-r.lane*.66)):heading(s,station(-66,-r.lane*1.35))
     if(p.leg===4&&through(s,normal)<-49)r.steerTo=4
   }else if(r.steerTo===4)wanted=80
+  // Each crew picks a side of the course for its first tack.
+  if(r.steerTo===1){
+    wanted=windward(s,wanted,wind.from,early(s,wind.from,r.corner))
+    if(signed(s.heading-wind.from)>closeHauled-6&&signed(wanted-wind.from)<0&&blocked(s,others,true))
+      wanted=wrap(wind.from+closeHauled)
+  }else if(!r.steerTo)wanted=wrap(wind.from-closeHauled)
   Object.assign(c,wind)
-  if(player&&r.steerTo<4)giveRoom(r,player)
+  if(r.steerTo<4)for(const other of others)giveRoom(r,other)
   // Ease back to racing trim more gradually than we spill drive. No
   // position or velocity overrides, all boats use the same J/80 physics.
   const yielding=s.time<r.hold
@@ -157,9 +205,17 @@ function advance(r:Rival,wind:typeof breeze,player?:State){
   const phase=r.lane*.131
   const error=.49*Math.sin(s.time*.219+phase)+.22*Math.sin(s.time*.48+2*phase)
   const trim=.23*Math.sin(s.time*.152+phase)+.12*Math.sin(s.time*.243-phase)
-  wanted+=error+3.6*r.dodge*r.room
+  wanted+=error+(r.steerTo===1?8:3.6)*r.dodge*r.room
+  // The windward boat keeps clear: luff along with a boat close to leeward.
+  if(r.steerTo===1&&signed(s.heading-wind.from)<0)for(const o of others){
+    const h=s.heading*rad,x=o.x-s.x,z=o.z-s.z
+    const along=x*Math.sin(h)-z*Math.cos(h),side=x*Math.cos(h)+z*Math.sin(h)
+    if(side>0||side< -9||Math.abs(along)>9||Math.abs(signed(o.heading-s.heading))>40)continue
+    const up=Math.min(-27,signed(o.heading+6-wind.from))
+    if(signed(wanted-wind.from)<up)wanted=wrap(wind.from+up)
+  }
   c.tiller=-Math.max(-1,Math.min(1,signed(wanted-s.heading)/22))
-  c.sheet=r.steerTo===4?88:Math.max(4,coach(s,c).sheet+trim-23*r.room)
+  c.sheet=r.steerTo===4?88:Math.max(4,coach(s,c).sheet+trim-(p.leg===1?r.slack:.5*r.slack)-23*r.room)
   step(s,c,regattaStep)
   score(p,prev,s)
   return prev
@@ -176,8 +232,11 @@ export function lineUp(){
   function tick(boat?:State){
     const wind=raceWind(rivals[0].s.time)
     let i=pins.length
+    // Crews further down the list also keep clear of the ones above.
+    const ahead=boat?[boat]:[]
     for(const r of rivals){
-      const s=r.s,prev=advance(r,wind,boat),axis=direction(s.heading),back=direction(prev.heading)
+      const s=r.s,prev=advance(r,wind,ahead),axis=direction(s.heading),back=direction(prev.heading)
+      ahead.push(s)
       const hull=contacts[i].hull!
       hull.x=s.x
       hull.z=s.z
@@ -202,7 +261,7 @@ export function lineUp(){
       if(r.p.leg>player.leg){position++;continue}
       if(r.p.leg!==player.leg)continue
       if(player.leg===4?r.p.finish<player.finish:
-        separation(r.s,course[player.leg])<separation(s,course[player.leg]))position++
+        remaining(r.s,player.leg)<remaining(s,player.leg))position++
     }
     return position
   }
@@ -218,18 +277,34 @@ export function watchTime(seconds:number){
 export function signals(race:Regatta,s:State){
   const {player:p}=race,leg=p.leg,t=Math.round((s.time-countdown)*60)/60
   const place=race.rank(s)+'º/4'
-  if(leg===4)return {title:'Meta · '+place+' · '+watchTime(p.finish),hint:'',target:startLine,card:'Meta'}
+  if(leg===4)return {title:'Meta · '+place+' · '+watchTime(p.finish),hint:'',target:startLine,card:'Meta',beating:false}
   const guide=p.rounding||leg
   const name=['Salida','Boya A','Boya B','Meta'][guide]
   const round=guide===1||guide===2
   const mark=course[guide],d=separation(s,mark)
-  let target={...startLine}
+  let target={...startLine},beating=''
   if(round){
     // Approach on a tangent. Aiming at the centre of the scoring gate
     // converges with the inside lane long before reaching the actual buoy.
     const aim=heading(s,mark)+Math.asin(Math.min(1,16/d))/rad
     const ray=direction(aim),ahead=Math.max(7,Math.sqrt(Math.max(0,d*d-16*16)))
     target={x:s.x+ray.x*ahead,z:s.z+ray.z*ahead}
+    if(guide===1&&!p.rounding){
+      const from=raceWind(s.time).from,port=signed(s.heading-from)>0
+      let steer=windward(s,aim,from,early(s,from,-60))
+      const tack=signed(steer-from)>0!==port&&d>30
+      const crowd=tack&&blocked(s,race.rivals.map(r=>r.s),false)
+      const other=crossingTraffic(s,race.contacts,{lookout:12,clear:5})
+      // Port tack gives way under the stern. Wait for clear water to tack.
+      if(port&&(other||crowd))steer=wrap(from+(other?Math.min(115,signed(s.heading-from)+30):closeHauled))
+      else if(other&&!tack)steer=wrap(steer-other*16)
+      if(steer!==aim){
+        const h=direction(steer)
+        target={x:s.x+h.x*60,z:s.z+h.z*60}
+        beating=other?'Deja paso':'Ceñida'
+      }
+      if(signed(steer-from)>0!==port&&d>30)beating='Vira'
+    }
   }
   if(p.missed||p.recall){
     // The bow must get back to the approach side before another pass.
@@ -241,7 +316,7 @@ export function signals(race:Regatta,s:State){
   const turn=Math.abs(delta)<3?'Recto':(delta<0?'← ':'→ ')+Math.round(Math.abs(delta))+'°'
   const distance=Math.round(d)+' m'
   let title=place+' · '+name+' · '+watchTime(Math.max(0,t))
-  let hint=turn+' · '+distance+(round?' · Baliza a babor':'')
+  let hint=turn+' · '+distance+(beating?' · '+beating:round?' · Baliza a babor':'')
   if(t<0){
     title='Salida en '+Math.ceil(-t)+' s · J/80'
     hint='Cruza entre las boyas rojas'
@@ -250,5 +325,5 @@ export function signals(race:Regatta,s:State){
     title=p.recall?'Salida anticipada':'Paso fuera de puerta'
     hint='Vuelve atrás · '+turn+' · '+Math.round(separation(s,target))+' m'
   }
-  return {title,hint,target,card:name}
+  return {title,hint,target,card:name,beating:!!beating}
 }
