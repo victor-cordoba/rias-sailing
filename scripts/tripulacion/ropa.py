@@ -28,5 +28,5 @@ def lifejacket(p,jk):
     return L,panel(jk,'web',web,.0075,rim=.003,hem=.0055,smooth=30)
 def dress_up(id,p,parts):
     jk=parts['jacket']
-    if id=='infiesta':parts['lapel']=camp_collar(p,jk)
+    if p.P.get('prenda')=='hippie':parts['lapel']=camp_collar(p,jk)
     if id in('gabi','patoso'):parts['vest'],parts['web']=lifejacket(p,jk)
