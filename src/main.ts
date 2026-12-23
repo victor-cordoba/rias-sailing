@@ -2,6 +2,7 @@ import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import './dashboard.css'
+import {freshStart} from './fresh'
 import {skipperId} from './skipper'
 import {sequence} from './express'
 import {rescuePress,rescueCue} from './capsize.ts'
@@ -28,6 +29,8 @@ import {watches,previewVisit,leap,type Visit} from './arroaces'
 import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
+
+void freshStart()
 
 function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{}){
   const el=document.getElementById(id)!

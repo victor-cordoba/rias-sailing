@@ -17,6 +17,7 @@
 - Los [cuatro barcos](art/flota/) tienen una escena editable en Blender y una copia USDZ para Vista rápida. La trama de los paños, los herrajes y la tarima del J/80 usan fotografías con licencia CC0. Los refuerzos de la vela filtran la luz a contraluz.
 - **Viento y agua**. Mayor y foque del J/80 se deforman con el viento aparente y la carga. La imagen del costado sobre el agua sigue su escora. Se conserva el modelo de velocidad y gobierno.
 - **Desde el agua**. Teja, galerías, ventanas y sombras junto a las defensas de Vigo y Cangas. Mayor detalle en la lonja y el paseo de Cangas.
+- **Siempre la última versión**. Al abrir el juego se comprueba si el navegador guardaba una portada antigua y, si es así, se renueva sola.
 - **Vuelve el capitán de barba blanca**. Con gorra, chaquetón azul y pañuelo rojo, es ahora un tripulante aparte: **O Capitán do Carallo**.
 - **Gaspar a bordo**. El tripulante usa el mismo delfín modelado que aparece en la ría, con su gorra de la estrella roja, gafas y placa. Se sienta con la cola recogida, lleva la caña y la escota con las aletas, mira hacia proa y nada de verdad cuando vuelca el ILCA.
 
