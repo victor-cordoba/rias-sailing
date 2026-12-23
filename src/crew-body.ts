@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {mix as mixed,normalMap,texture,vec3,vec4} from 'three/tsl'
+import {arrivals} from './arrivals.ts'
 import {at,cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
 
 // Modelled crew. One skinned mesh per person, bound in a seated pose with
@@ -243,6 +244,7 @@ export function bodyFor(id:BodyId):Body|undefined{
         loader.loadAsync(base+'-color.webp'),loader.loadAsync(base+'-relief.webp')
       ]).then(([data,colour,relief])=>{
         next.ready={...parseBody(data),material:clothing(colour,relief)}
+        arrivals.count++
       }).catch(()=>{/* The procedural figure remains. */})
     }
   }
