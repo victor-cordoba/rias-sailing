@@ -2,7 +2,7 @@
 
 En la rama de desarrollo elige **Samil · Praia** y abre los prismáticos en **Praia de Samil**. El enlace de prueba es `?vista=samil`. La vista apunta al puesto central, con el paseo y las copas de los pinos detrás. El rumbo inicial de 248° se aleja de la costa.
 
-| En a67bd4f | Con el paseo y el pinar |
+| En 0effda9 | Con el paseo y el pinar |
 | --- | --- |
 | ![Anterior, con la ortofoto sobre el relieve](antes.png) | ![Actual, con la misma posición, hora y escala](despues.png) |
 

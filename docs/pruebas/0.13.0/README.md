@@ -1,6 +1,6 @@
 # 0.13.0 en sailing.victorcordoba.com
 
-Capturas de la web pública del 22 de diciembre de 2026 entre las 23:00 y las 23:09 UTC. [PR 26](https://github.com/victor-cordoba/rias-sailing/pull/26) · [main al publicar](https://github.com/victor-cordoba/rias-sailing/commit/0a5a9a653e0a1c49b7411e6f5ecb9ff4775a0417). El [JSON](https://sailing.victorcordoba.com/version.json) indicó `0.13.0` y `daf9e8e82cc4`. La portada y las cuatro vistas indicaron `v0.13.0`.
+Capturas de la web pública del 22 de diciembre de 2026 entre las 23:00 y las 23:09 UTC. [PR 26](https://github.com/victor-cordoba/rias-sailing/pull/26) · [main al publicar](https://github.com/victor-cordoba/rias-sailing/commit/c3b63235c3aa2dd909ca63caa861a3c4dd90d8ca). El [JSON](https://sailing.victorcordoba.com/version.json) indicó `0.13.0` y `daf9e8e82cc4`. La portada y las cuatro vistas indicaron `v0.13.0`.
 
 Chromium sin interfaz con Playwright y SwiftShader. Píxeles CSS, densidad 1. Sin errores de página o peticiones HTTP fallidas registradas en las capturas. No se midió rendimiento en hardware Apple.
 

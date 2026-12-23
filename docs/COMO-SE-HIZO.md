@@ -64,7 +64,7 @@ Son datos de `main` hasta la publicación de esta portada, el 23 de diciembre de
 | **Codex, con GPT Astra 6.3** | Levantó el proyecto: el motor, la ría, los cuatro barcos, la regata, la escuela y el primer Fariña Express, de la 0.1.0 a la 0.13.0. Después volvió para modelar los barcos en Blender. |
 | **Claude Opus 5.6** | Tomó el relevo en la 0.14.0: viradas, regata con ceñida, luz y mar, personas modeladas, arbolado, Gaspar, el nuevo Fariña Express y esta documentación. |
 
-Los commits de Claude llevan su firma en Git. Los de la etapa de Codex no indican el modelo, así que ese dato es de León.
+Los commits no indican qué modelo de GPT usó Codex. Ese dato es de León.
 
 ## Cómo trabajamos
 
@@ -222,7 +222,7 @@ Doce bocetos hechos con ayuda de IA. Ganó el **02, «A toda vela»**, que despu
 | **Los barcos no viraban.** Se quedaban clavados de proa al viento. | Curvas de velocidad propias y arrancada suficiente en los cuatro. | Probar la maniobra completa, no solo que el timón gire. |
 | **Personas de juguete.** | Tres generaciones de figuras. | Si el fondo es realista, la gente también tiene que serlo. |
 | **Caras que no convencían.** Se aplazaron el mismo día que iban a salir. | La 0.15.0 se publicó sin ellas. | Se puede publicar lo bueno y dejar fuera lo que falta. |
-| **Casi sin minutos de GitHub Actions.** Llevábamos 1809 de 2000. | Pruebas en local y commits con `[skip ci]`. | Una IA que guarda a menudo gasta mucha integración continua. |
+| **Casi sin minutos de GitHub Actions.** Llevábamos 1809 de 2000. | Pruebas en local y Actions solo con arranque manual. | Una IA que guarda a menudo gasta mucha integración continua. |
 | **El entorno en la nube no arrancaba.** | Se trabajó un tiempo desde GitHub, sin terminal, y se dejó escrito qué faltaba por probar. | Decir «esto no lo he comprobado» ahorra sustos. |
 | **El servidor recomprimía las fotos del mapa.** | Esas teselas se guardan con extensión `.bin`. | Comprobar lo que llega al navegador, no solo lo que subes. |
 | **En pausa salía el tripulante antiguo.** El nuevo terminaba de bajar y nadie repintaba. | La escena se repinta cuando llega cada modelo. | La pausa también hay que probarla. |

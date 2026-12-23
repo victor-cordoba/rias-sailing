@@ -5,7 +5,7 @@ Genera `public/tripulacion/` sin conexión. No interviene en `npm run build`.
 1. `sim.py <nemo|gabi|infiesta|patoso>`: cuerpo, postura sentada y simulación de la ropa (Blender `bpy` 5.3.1).
 2. `bake.py <id>`: gorro, pelo, chaleco, reducción de malla, atlas, pliegues y sombra de contacto.
 3. `paint.py <id>`: color, relieve, rugosidad y archivo binario.
-4. `lite.py nemo`: versión ligera para las tripulaciones de regata y tráfico. `gabi-equipo.*` conserva el personaje original del commit 3c491f9 y no se regenera: los rivales no llevan caras de amigos.
+4. `lite.py nemo`: versión ligera para las tripulaciones de regata y tráfico. `gabi-equipo.*` conserva el personaje original del commit 797bd88 y no se regenera: los rivales no llevan caras de amigos.
 
 5. `hands.py <nemo firme|gabi pulgar|infiesta abierta|patoso abierta|capitan firme>`: dedos sueltos y gesto para el selector (`<id>-manos.bin`). Se repite cada vez que se regenera el `.bin` de esa persona. Solo necesita NumPy, SciPy y `MAKEHUMAN`.
 6. `drape.py <infiesta|gabi|patoso>`: vuelve a simular el pantalón y el bajo de la prenda con el cuerpo de pie y lo añade a `<id>-manos.bin`. La ropa del `.bin` se arrugó sentada; de pie se usa esta. Va siempre después de `hands.py`, que escribe el archivo desde cero.

@@ -2,7 +2,7 @@
 
 ## Reproducción
 
-Con Node 24 ejecutar `npm ci` y `npm run check`. Usar el [procedimiento de CI](.github/workflows/mar.yml) para arrancar Vite en 5173 y la compilación en 4173 y lanzar [browser.mjs](scripts/browser.mjs) con Chrome. [Prueba de mar](https://github.com/victor-cordoba/rias-sailing/actions/workflows/mar.yml) guarda PNG durante siete días. Con `[visual]` en el título de la PR se incluyen miniaturas JPEG en el registro privado. Seleccionar una salida en los ajustes reinicia la cámara, el barco y el reloj. Los valores de [navigation.ts](src/navigation.ts) son metros desde 42,244° N y 8,728° O, eje X este y Z sur. La dirección inicial exterior se aproxima al ángulo de la tabla. Para comprobar un encuadre desde cubierta elegir A bordo y arrastrar hasta alinear el elemento. Aún faltan vistas laterales exactamente calibradas.
+Con Node 24 ejecutar `npm ci` y `npm run check`. Usar el [procedimiento de CI](.github/workflows/mar.yml) para arrancar Vite en 5173 y la compilación en 4173 y lanzar [browser.mjs](scripts/browser.mjs) con Chrome. [Prueba de mar](https://github.com/victor-cordoba/rias-sailing/actions/workflows/mar.yml) guarda PNG durante siete días. Solo arranca a mano. Con la opción `visual` se incluyen miniaturas JPEG en el registro privado. Seleccionar una salida en los ajustes reinicia la cámara, el barco y el reloj. Los valores de [navigation.ts](src/navigation.ts) son metros desde 42,244° N y 8,728° O, eje X este y Z sur. La dirección inicial exterior se aproxima al ángulo de la tabla. Para comprobar un encuadre desde cubierta elegir A bordo y arrastrar hasta alinear el elemento. Aún faltan vistas laterales exactamente calibradas.
 
 | Salida | X, Z | Dirección | Comparación |
 | --- | --- | --- | --- |
