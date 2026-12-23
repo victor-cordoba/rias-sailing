@@ -2,7 +2,7 @@ import sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path
 from cloth import *
 from mathutils.bvhtree import BVHTree
 rng=np.random.default_rng(7)
-HAIR={'nemo':((.16,.10,.065),.0),'gabi':((.040,.024,.017),.0),'patoso':((.055,.032,.021),.0),'infiesta':((.078,.043,.024),.0)}
+HAIR={'capitan':((.72,.70,.66),.12),'nemo':((.16,.10,.065),.0),'gabi':((.040,.024,.017),.0),'patoso':((.055,.032,.021),.0),'infiesta':((.078,.043,.024),.0)}
 def grid(name,P,closed=True,uvbox=None,cap=False):
     """rows x cols of points -> mesh with its own cylindrical UV (metres)."""
     m,n=P.shape[:2];f=[];uv=[]
@@ -92,6 +92,34 @@ def hats(p,H):
         o=grid('button',np.array(b)+np.array([0,H.c[1]+.0,co(out[0])[:,2].max()-.0005]));out.append(o)
     elif p.id=='infiesta':
         out.append(cowboy(H))
+    elif p.id=='capitan': # a peaked cap
+        e=tilt(14,7,0);n=72;az=np.arange(n)*2*np.pi/n
+        base=co(H.shell('tmp',rows_between(e,[(0,.004)]),n=n));bpy.data.objects.remove(bpy.data.objects['tmp'])
+        c=base.mean(0);d=base-c;up=np.array([0,-.10,1.]);up/=np.linalg.norm(up)
+        def ring(h,add,lift=0,scale=1):
+            u=d/np.linalg.norm(d,axis=1,keepdims=True);return c+d*scale+u*add+up*(h+lift*np.cos(az)[:,None])
+        band=np.stack([ring(-.006,-.004),ring(-.006,.002),ring(.0,.003),ring(.018,.0035),ring(.034,.0035),ring(.036,.0015)])
+        o=grid('band',band);out.append(o)
+        k=(H.top+.013-(c[2]+.034))/.040 # clear the crown of the head
+        cr=np.stack([ring(.033,.002),ring(.034+.004*k,.014,.002),ring(.034+.012*k,.029,.005),ring(.034+.019*k,.034,.008),ring(.034+.026*k,.032,.010),ring(.034+.032*k,.020,.011),ring(.034+.036*k,.0,.011,.94),ring(.034+.039*k,0,.008,.72),ring(.034+.040*k,0,.006,.45),ring(.034+.040*k,0,.003,.2),ring(.034+.040*k,0,0,.001)])
+        fold=np.sin(9*az+1.3)*.6+np.sin(14*az)*.4
+        for i,k in ((1,.4),(2,1),(3,1),(4,.8),(5,.5)):cr[i]+=(d/np.linalg.norm(d,axis=1,keepdims=True))*(fold*.0016*k)[:,None]
+        o=grid('crown',cr);subdivide(o,1);out.append(o)
+        V=np.zeros((7,33,3))
+        for j in range(33):
+            s=(j/32-.5)*2;a=s*1.12;k=a/(2*np.pi)*n;k0=int(math.floor(k));f=k-k0
+            q=lerp(base[k0%n],base[(k0+1)%n],f)+np.array([0,0,.002]);w=max(0,1-abs(s)**2.6)
+            for i in range(7):
+                t=i/6;V[i,j]=q+np.array([math.sin(a)*.25,-1,-.62-.10*t])*.052*w*t+np.array([0,0,-.012*abs(s)**2*t])
+        for nme,dz in (('visor',.0),('visorlow',-.003)):
+            W=V.copy();W[...,2]+=dz;o=grid(nme,W[::-1] if not dz else W,closed=False);out.append(o)
+        # braided cord and two brass buttons
+        P=[]
+        for j in range(41):
+            s=(j/40-.5)*2;a=s*1.12;k=a/(2*np.pi)*n;k0=int(math.floor(k));f=k-k0
+            u=d/np.linalg.norm(d,axis=1,keepdims=True);q=lerp(base[k0%n],base[(k0+1)%n],f)+lerp(u[k0%n],u[(k0+1)%n],f)*.0055+up*.006
+            P.append([q+np.array([math.cos(b)*math.sin(a)*.003,-math.cos(b)*math.cos(a)*.003,math.sin(b)*.0035]) for b in np.arange(8)*math.pi/4])
+        out.append(grid('cord',np.array(P)[::-1]))
     return out
 def emblem(p,H,ob,z,size):
     q=co(ob);f=q[(abs(q[:,0])<.02)&(q[:,1]<H.c[1])];y=f[abs(f[:,2]-z)<.012][:,1].min()-.0012
@@ -211,10 +239,10 @@ def hairs(p,skin,H,brim):
     fl=np.concatenate([s(P)*(.95+0*P[:,:1]),0*P[:,:1],-.62-.0*P[:,:1]],1);k=np.clip(abs(P[:,:1])/cx,0,1);fl=fl*np.array([[1,0,1]])*(np.concatenate([.35+.62*k,k,1.25+.05*k],1) if big else np.concatenate([.12+.22*k,k,1.9+0*k],1))
     out.append(('face',strands('m',P,N,fl,(.016+.008*k[:,0]) if big else .0068,.0004,col,lift=.55 if big else .4,curl=.18,jitter=.16),1))
     if id!='nemo':
-        P,N=scatter(p,skin,beard,{'gabi':5600}.get(id,3000))
+        P,N=scatter(p,skin,beard,{'gabi':5600,'capitan':3900}.get(id,3000))
         fl=np.concatenate([s(P)*.10,-.35+0*P[:,:1],-1+0*P[:,:1]],1)
         k=smooth01(.02,-.03,P[:,2]-mouth[2])
-        out.append(('face',strands('b',P,N,fl,.0062+(.0065 if id=='gabi' else .004)*k,.0004,col,seg=2,lift=.62,curl=.3,jitter=.3),1))
+        out.append(('face',strands('b',P,N,fl,(.012+.013*k) if id=='capitan' else .0062+(.0065 if id=='gabi' else .004)*k,.00045 if id=='capitan' else .0004,col,seg=3 if id=='capitan' else 2,lift=.62,curl=.3,jitter=.3),1))
     if id=='patoso':return out,dict(look,beard=beard,moustache=moustache)
     P,N=scatter(p,skin,scalp,2000)
     fl=np.stack([0*P[:,0],.42+0*P[:,0],-1+0*P[:,0]],1)
@@ -268,6 +296,34 @@ def mane(p,skin,H,col,scatter,brow,s,out):
     out.append(('mane',dict(v=np.array(V),f=np.array(F),n=np.array(Nn),c=np.clip(np.array(C),.004,1),r=np.array(R)),1))
     P,N=scatter(p,skin,brow,1300);fl=np.concatenate([s(P),.1+0*P[:,:1],.32-14*np.clip(abs(P[:,:1])-.022,0,1)],1)
     out.append(('brow',strands('e',P,N,fl,.0085,.00026,np.array(col)*.9,seg=2,lift=.22,curl=.1,jitter=.12),1));return out
+def neckerchief(p,jk,skin):
+    """Knitted scarf wound twice about the neck."""
+    N=p.h('neck01');b=bvh(skin);j=bvh(jk);n=96;P=[];c=np.array([0,N[1]+.004,0])
+    rows=22
+    for i in range(rows):
+        t=i/(rows-1);a=t*2*math.pi-math.pi/2;row=[]
+        for k in range(n):
+            az=k/n*2*math.pi;d=Vector((math.sin(az),-math.cos(az),0));z=N[2]+.026-.030*math.cos(az)+.0;o=Vector((0,c[1],z))
+            h=b.ray_cast(o+d*.3,-d,.3);r=(h[0]-o).length if h[0] else .07
+            # two coils with creases running around them
+            fold=.0032*math.sin(5*a+1.7*math.sin(az+.6)+2*az)+.0018*math.sin(11*a-3*az)
+            rr=min(r,.098)+.013+.019*math.cos(a)*(1)+fold;zz=z+(.031+.004*math.sin(2*az))*math.sin(a)+fold*.5
+            row.append((math.sin(az)*rr,c[1]-math.cos(az)*rr,zz))
+        P.append(row)
+    P=np.array(P)
+    for _ in range(3):P=.5*P+.25*(np.roll(P,1,1)+np.roll(P,-1,1))
+    a=grid('scarf',P)
+    # short tail tucked down the chest
+    T=[];
+    for i in range(15):
+        t=i/14;z=N[2]-.012-.15*t;x0=-.026-.022*t;row=[]
+        for k in range(12):
+            u=k/11-.5;x=x0+u*(.062+.016*t);h=j.ray_cast(Vector((x,-.6,z)),Vector((0,1,0)),1);y=(h[0].y if h[0] else -.12)-.006-.004*math.cos(u*3.1)-.0025*math.sin(u*17+t*3)-.012*(1-t)**2
+            row.append((x,y,z+.004*math.sin(u*9)))
+        T.append(row)
+    T=np.array(T)
+    for _ in range(4):T[1:-1]=.5*T[1:-1]+.25*(T[2:]+T[:-2])
+    return [a,grid('tail',T[::-1],closed=False)]
 def studs(p,jk,spots,r,name,depth=.5):
     b=bvh(jk);out=[]
     for i,(x,z) in enumerate(spots):

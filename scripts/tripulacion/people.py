@@ -31,7 +31,7 @@ people={
    'nose/nose-scale-horiz-incr':.45,'nose/nose-volume-incr':.35,'nose/nose-hump-incr':.3,'nose/nose-point-down':.15,
    'cheek/lr-cheek-volume-incr':.45,'cheek/lr-cheek-bones-incr':.3,'chin/chin-width-incr':.35,'chin/chin-jaw-drop-incr':.1,
    'head/head-square':.35,'head/head-fat-incr':.18,'eyes/lr-eye-bag-incr':.35,'eyes/lr-eye-scale-decr':.1,
-   'eyes/lr-eye-eyefold-angle-down':.4,'neck/neck-scale-horiz-incr':.3,'ears/lr-ear-scale-incr':.3,'mouth/mouth-scale-horiz-incr':.2}),
+   'eyes/lr-eye-eyefold-angle-down':.4,'neck/neck-scale-horiz-incr':.3,'ears/lr-ear-scale-incr':.3,'mouth/mouth-scale-horiz-incr':.2,**limbs(.7)}),
    E_+'mouth-corner-puller':.32,E_+'eye-left-slit':.08,E_+'eye-right-slit':.08}),
  # Infiesta, Gabi and Patoso are friends of the owner and agreed to appear.
  # Their faces come from caras.json, fitted by ajuste.py to measurements.
@@ -43,7 +43,7 @@ people={
  'capitan':dict(skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
    'nose/nose-scale-vert-incr':.3,'nose/nose-hump-incr':.45,'nose/nose-point-width-incr':.3,'head/head-rectangular':.5,
    'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,
-   'ears/lr-ear-scale-incr':.5,'ears/lr-ear-lobe-incr':.5,'mouth/mouth-laugh-lines-in':.3,'chin/chin-prominent-incr':.15}),
+   'ears/lr-ear-scale-incr':.5,'ears/lr-ear-lobe-incr':.5,'mouth/mouth-laugh-lines-in':.3,'chin/chin-prominent-incr':.15,**limbs(.5)}),
    E_+'mouth-corner-puller':.22,E_+'eye-left-slit':.18,E_+'eye-right-slit':.18}),
 }
 import json,os

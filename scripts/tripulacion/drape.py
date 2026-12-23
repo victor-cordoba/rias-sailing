@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 from mathutils.bvhtree import BVHTree
 STEP=2e-5 # metres per unit of the stored position
 id=sys.argv[1];frames=int(sys.argv[2]) if len(sys.argv)>2 else 40
-bare=id=='patoso';loose=id=='infiesta' # a fleece hangs straight from the chest
+bare=id=='patoso';loose=id in HANG # a fleece hangs straight from the chest
 raw=open(OUTPUT+id+'.bin','rb').read();n=struct.unpack_from('<I',raw,4)[0];H=json.loads(raw[8:8+n]);A=H['arrays']
 get=lambda k,t,c:np.frombuffer(raw,t,A[k][1]//np.dtype(t).itemsize,8+n+A[k][0]).reshape(-1,c)
 lo,hi=map(np.array,H['box']);P=lo+(hi-lo)*get('position','<u2',3)/65535;skin,weight=get('skin','u1',4),get('weight','u1',4)/255.
@@ -37,7 +37,7 @@ stand(tr,lambda R:.013+.006*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),14,**(dict(gro
 if not bare and id!='pirata':cuff(tr,p,False)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
 if bare:stand(jk,lambda R:.014+.014*smooth01(hip+.22,hip,R[:,2]),14,grow=-.03,bend=1.5,gravity=1,mass=.15)
-elif loose:ease=fall(p);stand(jk,lambda R:.024+(.014-.026*smooth01(.02,.08,R[:,1]))*smooth01(neck-.18,hip+.05,R[:,2])+.95*ease(R),26,grow=-.015,bend=4,gravity=1,stiff=22,mass=.3)
+elif loose:ease=fall(p);stand(jk,lambda R:.024+(.014-.026*smooth01(.02,.08,R[:,1]))*smooth01(neck-.18,hip+.05,R[:,2])+.95*HANG[id]*ease(R),26,grow=-.015,bend=4,gravity=1,stiff=22,mass=.3)
 else:stand(jk,lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2]),26,grow=-.04,bend=4,gravity=.8,stiff=22,mass=.3)
 for o in (tr,jk):setco(o,relax(o,co(o),2,boundary(o)))
 even_edge(jk,10)

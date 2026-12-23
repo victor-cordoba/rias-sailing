@@ -61,6 +61,7 @@ high={}
 for k,o in list(parts.items()):
     if k=='skin' or k.startswith('hair'):continue
     if k in('jacket','trousers','vest','coat','boots'):
+        if k=='jacket' and id=='capitan':dele(o,attr(o,'rest')[:,2]<neck+.012) # the scarf covers its collar
         l=copy(o,k+'_low');decimate(l,{'jacket':5200,'trousers':3400,'vest':2600,'coat':5200,'boots':2600}[k]);low[k]=l
         if k=='trousers' and 'cara' in p.P:q=co(o);setco(o,relax(o,q,4,boundary(o)));setco(l,relax(l,co(l),1,boundary(l),.3))
         subdivide(o,1);high[k]=o
@@ -127,9 +128,9 @@ def weights(R,k,ob=None):
         for j,b in enumerate(BONES):
             if b in('head','hand.L','hand.R'):out[:,j]*=.15
             if b.startswith('th'):out[:,j]*=np.where(R[:,1]>-.02,.35*(1-smooth01(-.02,.03,R[:,1])),.35) if 'cara' in p.P else .35 # the seat of a shirt hangs from the hips, whole
-            if id=='infiesta' and b.startswith('th'):out[:,j]*=.3 # and so does the open hem of a fleece
+            if id in HANG and b.startswith('th'):out[:,j]*=.3 # and so does the open hem of a fleece
     out/=out.sum(1,keepdims=True)
-    if ob is not None and k!='shoes':out=relax(ob,out,14 if id=='infiesta' and k=='jacket' else 5)
+    if ob is not None and k!='shoes':out=relax(ob,out,14 if id in HANG and k=='jacket' else 5)
     return out
 def restof(o,k):
     if 'rest' in o.data.attributes:

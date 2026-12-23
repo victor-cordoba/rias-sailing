@@ -89,6 +89,8 @@ def even_edge(ob,n=30,where=None):
             t=np.zeros_like(A);np.add.at(t,E[:,0],A[E[:,1]]);np.add.at(t,E[:,1],A[E[:,0]]);A[m]=.5*A[m]+.5*t[m]/k[m,None]
     q=relax(ob,q,10,bd,.5);R=relax(ob,R,10,bd,.5);setco(ob,q);ob.data.attributes['rest'].data.foreach_set('vector',R.astype('f').ravel())
 
+# how much each upper garment hangs clear of the waist: a fleece all of it
+HANG={'infiesta':1.,'nemo':.75,'capitan':.6}
 def fall(p):
     """Extra ease for a garment that hangs from the chest instead of following the waist.
 
