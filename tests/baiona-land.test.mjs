@@ -12,7 +12,7 @@ import {landmarks,sightline,behindLand} from '../src/landmarks.ts'
 import {buildPort,portObstacles} from '../src/port.ts'
 
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
-const {height}=await coastField(await read('vigo'),await read('harbours')+' '+await read('cies')+' '+await read('alcabre'))
+const {height}=await coastField(await read('vigo'),await read('harbours')+' '+await read('cies')+' '+await read('alcabre')+' '+await read('baiona'))
 
 test('Prismáticos · la cima se ve desde la salida de Monteferro',()=>{
   const eye={...starts.find(p=>p.name==='Monteferro'),y:2.1}
@@ -97,7 +97,7 @@ test('Puerto · carga diferida al sur sin alterar colisiones ni dibujos en Vigo'
   harbour.update(150,-60,true)
   assert.equal(meshes().length,initial.size)
   assert.ok(museum[0].visible)
-  harbour.update(-9524,13634,true,1.2)
+  harbour.update(-9562,13668,true,1.2)
   const added=meshes().filter(m=>!initial.has(m))
   assert.ok(added.length>0&&added.length<=14)
   const houses=added.filter(m=>m.name==='Puerto · house')

@@ -19,6 +19,7 @@ import {pintaSections,createPinta} from './pinta.ts'
 import {varadoiro} from './gamelas.ts'
 import {pintaPier,buildBaiona} from './baiona.ts'
 import {buildBaionaLand} from './baiona-land.ts'
+import {monterrealWalls} from './monterreal-walls.ts'
 import type {Obstacle} from './navigation.ts'
 import type {Sections,WaterShape} from './hull-contact.ts'
 import {outcrop,stoneMap} from './granite.ts'
@@ -1499,10 +1500,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(const kind of kinds)upload(kind,3100,'Alcabre')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
+  let fort:T.Mesh|undefined
   let built=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
     if(!built&&Math.hypot(x+9850,z-12000)<10500){
       buildBaionaLand(area,height)
+      fort=monterrealWalls(height)
+      scene.add(fort)
       for(const kind of kinds)upload(kind,2400)
       built=true
     }
@@ -1545,6 +1549,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     ramps(x,z,magnified,level)
     pinta.visible=Math.hypot(pintaPier.x-x,pintaPier.z-z)<(magnified?5400:2200)
     pinta.position.y=level
+    if(fort)fort.visible=Math.hypot(x+10100,z-13200)<(magnified?9000:4200)
     for(const mesh of floaters)mesh.position.y=level
     for(const p of detail){
       const r=p.radius+p.range*(magnified?3:1)

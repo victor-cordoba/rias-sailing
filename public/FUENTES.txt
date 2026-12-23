@@ -27,3 +27,7 @@ Wood Table 001 · Dimitrios Savva y Rico Cilliers · https://polyhaven.com/a/woo
 White Oak Veneer · Jenelle van Heerden · https://polyhaven.com/a/white_oak_veneer
 Rough Linen · colormass y Rico Cilliers · https://polyhaven.com/a/rough_linen
 Metal009 y Plastic001 · Lennart Demes · https://ambientcg.com/a/Metal009 · https://ambientcg.com/a/Plastic001
+
+Monterreal y puerto de Baiona · Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia. Relieve de 2 m y alturas de 2009-2010 y ortofoto de 2023, consultados el 23-12-2026. Remuestreados y sin mar.
+https://ideg.xunta.gal/servizos/rest/services
+Muralla · Medieval Wall 02 · Rob Tuytel · CC0 · https://polyhaven.com/a/medieval_wall_02
