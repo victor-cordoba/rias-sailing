@@ -4,6 +4,10 @@
 
 - **Selector de Fariña Express, a juego con el de tripulantes**. Los cuatro patrones y los dos barcos están a la vista, con un solo botón para arrancar. La cámara centra el barco en el hueco libre, también en horizontal y en tableta.
 - **La historia de Fariña Express, con bocadillos**. Cada uno habla desde su sitio y la cámara va con él. Nico y Wílmer reciben desde la cubierta y cada patrón les contesta a su manera. Un toque completa la frase o pasa a la siguiente. Los peones de cubierta y de la playa ya miran al barco.
+- **Mástiles y botavaras del Oceanis y del Cat 16** con el mismo perfil ovalado y ranura que el J/80. El ILCA conserva sus tubos redondos, como el real.
+- **Nemo y O Capitán do Carallo mejor vestidos**. Chubasquero y chaquetón cuelgan sueltos y los pantalones caen rectos, de pie y sentados.
+- **J/80 más fiel**. El mástil y la botavara son perfiles de aluminio con la ranura de la vela y su pinzote, y la cubierta tiene paneles antideslizantes grises separados por gelcoat liso.
+- **Polar suelto para Infiesta**. Cae recto desde el pecho y se abre sobre la cadera, de pie, sentado y al saludar. Los pantalones de Infiesta y Gabi tienen ahora la pernera recta, y las bermudas de Grumete Patoso van sueltas.
 
 ## 0.18.0 · El mar
 

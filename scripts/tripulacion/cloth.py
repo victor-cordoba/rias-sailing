@@ -88,3 +88,75 @@ def even_edge(ob,n=30,where=None):
         for _ in range(n):
             t=np.zeros_like(A);np.add.at(t,E[:,0],A[E[:,1]]);np.add.at(t,E[:,1],A[E[:,0]]);A[m]=.5*A[m]+.5*t[m]/k[m,None]
     q=relax(ob,q,10,bd,.5);R=relax(ob,R,10,bd,.5);setco(ob,q);ob.data.attributes['rest'].data.foreach_set('vector',R.astype('f').ravel())
+
+# how much each upper garment hangs clear of the waist: a fleece all of it
+HANG={'infiesta':1.,'nemo':.75,'capitan':.6}
+def fall(p):
+    """Extra ease for a garment that hangs from the chest instead of following the waist.
+
+    For each direction round the trunk, how far the widest point above stands out from the
+    body here. Returns a function of the resting position, in metres."""
+    r=p.rest[:13380];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2];arm=p.G[:13380][:,[i for i,b in enumerate(BONES) if b.startswith(('ua','fa','hand'))]].sum(1)
+    top=neck-.20;t=r[(arm<.25)&(r[:,2]>hip-.14)&(r[:,2]<top+.02)];cy=t[:,1].mean();na,nz=48,int((top-hip+.12)/.012)
+    a=np.arctan2(t[:,0],-(t[:,1]-cy));d=np.hypot(t[:,0],t[:,1]-cy);A=np.arange(na)*2*np.pi/na-np.pi;Z=top-np.arange(nz)*.012;T=np.zeros((nz,na))
+    for i in range(nz):
+        for j in range(na):
+            w=np.exp(-((t[:,2]-Z[i])/.010)**2-(np.angle(np.exp(1j*(a-A[j])))/.10)**2);T[i,j]=(w@d)/max(1e-9,w.sum())
+    E=np.maximum.accumulate(T,0)-T
+    for _ in range(4):E=.5*E+.25*(np.roll(E,1,1)+np.roll(E,-1,1));E[1:-1]=.5*E[1:-1]+.25*(E[2:]+E[:-2])
+    from scipy.ndimage import map_coordinates
+    def f(R):
+        R=np.asarray(R,float);i=(top-R[:,2])/.012;j=(np.arctan2(R[:,0],-(R[:,1]-cy))+np.pi)*na/(2*np.pi);e=map_coordinates(np.c_[E,E[:,:1]],[np.clip(i,0,nz-1),np.clip(j,0,na)],order=1);return e*smooth01(-1,2,i)*(abs(R[:,0])<.26)
+    return f
+
+def straight(p,knee=.076,hem=.082):
+    """Extra ease for a straight trouser leg, which hides the calf instead of drawing it.
+
+    Below mid thigh every section grows towards a circle round the leg, of the radius given
+    at the knee and at the hem, in metres. Returns a function of the resting position."""
+    r=p.rest[:13380];leg=p.G[:13380][:,[i for i,b in enumerate(BONES) if b.startswith(('th','shin','foot'))]].sum(1)>.6;hip=p.h('upperleg01.L')[2];kz=p.h('lowerleg01.L')[2];an=p.h('foot.L')[2]
+    Z=np.linspace(an-.02,hip-.08,50);t=r[leg&(r[:,0]>.01)];C=np.array([(lambda s:(s[:,:2].min(0)+s[:,:2].max(0))/2)(t[abs(t[:,2]-z)<.032]) for z in np.maximum(Z,an+.05)])
+    for _ in range(3):C[1:-1]=.5*C[1:-1]+.25*(C[2:]+C[:-2])
+    def f(R):
+        R=np.asarray(R,float);z=R[:,2];c=np.stack([np.interp(z,Z,C[:,i]) for i in(0,1)],1);d=np.hypot(abs(R[:,0])-c[:,0],R[:,1]-c[:,1]);want=np.interp(z,[an,kz,hip-.15],[hem,knee,.080]);return np.clip(want-d-.012,0,.05)*smooth01(hip-.12,hip-.26,z)
+    return f
+def cuff(ob,p,posed):
+    """Open the end of both trouser legs: as wide as a hand above it, and cut square to the shin."""
+    q=co(ob);R=attr(ob,'rest').astype(float);B=p.body if posed else p.rest;e=boundary(ob)
+    J=lambda n:B[p.m['joints'][p.bone_(n)['head']]].mean(0)
+    for s,x in((1,'.L'),(-1,'.R')):
+        k,a=J('lowerleg01'+x),J('foot'+x);u=(k-a)/np.linalg.norm(k-a);m=(R[:,0]*s>0)&(R[:,2]<p.h('lowerleg01'+x)[2]-.05);i=np.nonzero(m)[0];d=q[i]-a;t=d@u;v=d-t[:,None]*u
+        ref=(t>.10)&(t<.16);c=(v[ref].min(0)+v[ref].max(0))/2;v=v-c;r=np.linalg.norm(v,axis=1);n=v/np.maximum(1e-9,r)[:,None];w=np.exp((n@n[ref].T-1)/.03);want=(w@r[ref])/w.sum(1)
+        g=smooth01(.12,.05,t);r=r+(np.maximum(r,want*.99)-r)*g;end=e[i];t=np.where(end&(t<.08),np.median(t[end&(t<.08)]) if (end&(t<.08)).any() else t,t);q[i]=a+c+t[:,None]*u+n*r[:,None]
+    setco(ob,relax(ob,q,2,e))
+def mend(q,R,E,*more):
+    """Put right the vertices of `R` that were read from another fold of the cloth.
+
+    Neighbours lie about as far apart in `R` as in `q`; one that jumped away takes the mean
+    of the neighbours that did not. `more` holds arrays that follow the same repair."""
+    R=R.copy();more=[m.copy() for m in more];E=np.concatenate([E,E[:,::-1]]);n=len(q);d=np.linalg.norm(q[E[:,0]]-q[E[:,1]],axis=1)+1e-6;nb=[[] for _ in range(n)]
+    for (a,b),l in zip(E,d):nb[a].append((b,l))
+    for _ in range(4):
+        gap=np.linalg.norm(R[E[:,0]]-R[E[:,1]],axis=1);odd=(gap>2.2*d)&(gap-d>.015);share=np.bincount(E[:,0],odd,n)/np.maximum(1,np.bincount(E[:,0],minlength=n));bad=share>.6
+        if not bad.any():break
+        for i in np.nonzero(bad)[0]:
+            g=[(b,1/l) for b,l in nb[i] if not bad[b]]
+            if not g:continue
+            j=[b for b,_ in g];w=np.array([k for _,k in g]);w/=w.sum()
+            for A in(R,*more):A[i]=w@A[j]
+    return (R,*more) if more else R
+def edges(ob):
+    e=np.zeros(len(ob.data.edges)*2,'i');ob.data.edges.foreach_get('vertices',e);return e.reshape(-1,2)
+def resting(ob,o,R=None):
+    """Rest position (or any R per vertex) of the vertices of `o`, a lighter copy of `ob`.
+
+    Read inside the nearest face that looks the same way, since a fold has another layer
+    right behind it; and hems read from hems."""
+    from mathutils.bvhtree import BVHTree
+    from scipy.spatial import cKDTree
+    S=co(ob);R=attr(ob,'rest').astype(float) if R is None else R;T=np.array([(f.vertices[0],f.vertices[a],f.vertices[a+1]) for f in ob.data.polygons for a in range(1,len(f.vertices)-1)]);t=BVHTree.FromPolygons(S.tolist(),T.tolist());q=co(o);N=normals(o);out=np.zeros_like(q)
+    for i,x in enumerate(q):
+        near=t.find_nearest_range(Vector(x),.010) or [t.find_nearest(Vector(x))];c,_,k,_=min(near,key=lambda h:h[3]+.004*(1-float(np.array(h[1])@N[i])));a,b,e=S[T[k]];u=np.linalg.lstsq(np.stack([b-a,e-a],1),np.array(c)-a,rcond=None)[0];L=np.clip([1-u.sum(),*u],0,1);out[i]=L/L.sum()@R[T[k]]
+    h,l=np.nonzero(boundary(ob))[0],np.nonzero(boundary(o))[0]
+    if len(h) and len(l):d,j=cKDTree(S[h]).query(q[l]);k=d<.02;out[l[k]]=R[h[j[k]]]
+    return mend(q,out,edges(o)) if out.shape[1]==3 else out

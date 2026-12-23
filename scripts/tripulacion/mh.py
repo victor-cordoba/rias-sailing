@@ -3,7 +3,7 @@ import os
 # Carpeta con base.pack, targets.pack, proxies/ y textures/ (datos CC0 de MakeHuman)
 A=os.environ.get('MAKEHUMAN','datos/')
 TMP=os.environ.get('TRIPULACION_TMP','/tmp')
-OUTPUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/tripulacion/')
+OUTPUT=os.environ.get('TRIPULACION_SALIDA') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/tripulacion/')
 @functools.lru_cache(None)
 def pack(p):
     b=gzip.open(A+p).read();n=struct.unpack_from('<I',b,4)[0];j=json.loads(b[8:8+n])
