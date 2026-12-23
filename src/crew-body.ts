@@ -10,7 +10,8 @@ import {at,cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from '
 type Joints=Record<string,V>
 type Range=[number,number]
 // `hair` is the share of the atlas height whose strands come from pelo.webp.
-type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],hair?:number,
+// `tall` counts the squares of the map: a generated head brings its own.
+type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],hair?:number,tall?:number,
   arrays:{position:Range,normal:Range,uv:Range,colour:Range,skin:Range,weight:Range,index:Range}}
 type M=[V,V,V] // columns
 const names=['ua1','ua2','fa1','fa2','hand','th1','th2','shin','foot'] as const
@@ -203,7 +204,7 @@ type Entry={ready?:Body,failed?:boolean}
 const bodies=new Map<BodyId,Entry>()
 let wisps:Promise<T.Texture>|undefined
 
-function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0){
+function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0,tall=1){
   colour.colorSpace=T.SRGBColorSpace
   for(const map of strands?[colour,relief,strands]:[colour,relief]){
     map.anisotropy=4
@@ -231,7 +232,7 @@ function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0){
       material.colorNode=vec4(cloth.rgb.mul(mixed(vec3(dye.r,dye.g,dye.b),vec3(1),cloth.a)),1)
     }
     // Red and green carry the tangent-space slope, blue the roughness.
-    const packed=texture(relief),detail=surfaceDetail()
+    const packed=texture(relief),detail=surfaceDetail(tall)
     material.skinNode=detail.skin
     const slope=packed.rg.mul(2).sub(1).add(detail.slope)
     const z=slope.dot(slope).oneMinus().max(.04).sqrt()
@@ -282,9 +283,9 @@ export function bodyFor(id:BodyId):Body|undefined{
         }),
         loader.loadAsync(base+'-color.webp'),loader.loadAsync(base+'-relief.webp')
       ]).then(async([data,colour,relief])=>{
-        const body=parseBody(data),{hair}=body.header
+        const body=parseBody(data),{hair,tall}=body.header
         const strands=hair?await (wisps??=loader.loadAsync('./tripulacion/pelo.webp')):undefined
-        next.ready={...body,material:clothing(colour,relief,strands,hair)}
+        next.ready={...body,material:clothing(colour,relief,strands,hair,tall)}
         arrivals.count++
       }).catch(()=>{
         next.failed=true

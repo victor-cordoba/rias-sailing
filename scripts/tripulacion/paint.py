@@ -5,7 +5,7 @@ from PIL import Image
 import mh
 from mh import TMP,OUTPUT
 from people import people
-CARA='cara' in people[sys.argv[1]]
+CARA='cara' in people[sys.argv[1]];MADE=people[sys.argv[1]].get('cabeza')
 id=sys.argv[1];OUT=sys.argv[2] if len(sys.argv)>2 else OUTPUT
 SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
 Z=np.load(f'{TMP}/bake-{id}.npz');D=pickle.load(open(f'{TMP}/bake-{id}.pkl','rb'));pid=Z['pid'];SZ=pid.shape[0];part=D['part'];pxm=D['pxm'];rng=np.random.default_rng(3)
@@ -43,6 +43,7 @@ for k,i in part.items():
     front=y<D['ear'][1] if 0 else y<0
     if k in('head','arms'):
         c=lin(np.clip(tex(f"skin_{people[id]['skin']}.jpg",uv),0,1));g=c.mean(1,keepdims=True)
+        if MADE:stock=c.mean(0)
         tan={'nemo':(.80,.60,.47),'gabi':(.72,.52,.40),'infiesta':(.80,.59,.46),'patoso':(.80,.61,.48)}[id];c=c*np.array(tan)*1.05
         # wind and sun: blood near the nose, cheeks and ears, freckled pigment
         if k=='head':
@@ -50,7 +51,7 @@ for k,i in part.items():
             c=c*(1-w[:,None]*np.array([.03,.26,.24]))
             hc=np.array({'nemo':(.10,.065,.045),'gabi':(.038,.025,.019),'patoso':(.045,.029,.021),'infiesta':(.075,.045,.030)}[id]);d=np.clip(ex[:,0]*(1.5 if CARA else 1),0,1)*np.clip((({'gabi':.86,'infiesta':.92}.get(id,.74)+.2*(q[:,2]>D['eye'][2]+.02)) if CARA and k=='head' else {'gabi':.80}.get(id,.62))+.12*a2,0,.96);c=c*(1-d[:,None])+hc*d[:,None]
         if k=='head':
-            if CARA:
+            if CARA and not MADE:
                 # brows between their measured edges, lash line and a soft lid shadow
                 from scipy.spatial import cKDTree
                 hc=np.array({'gabi':(.040,.025,.019),'infiesta':(.085,.05,.032)}.get(id,(.055,.034,.024)))
@@ -59,10 +60,13 @@ for k,i in part.items():
                     d=np.clip(1.5-abs(q[:,2]-cc)/hh,0,1)*ss(0,.12,t)*(1-ss(.84,1,t))*(q[:,1]<D['eye'][1]+.03)*np.clip(.40+.16*a2,0,.8);c=c*(1-d[:,None])+hc*d[:,None]
                 for L_,wd,am in zip(D['lids'],(.0011,.0011,.0007,.0007),(.85,.85,.45,.45)):
                     d=cKDTree(L_).query(q)[0];m=am*np.exp(-(d/wd)**2)+.16*np.exp(-(d/.0045)**2);c=c*(1-m[:,None]*np.array([.80,.88,.90]))
-            else:
+            elif not MADE:
                 ax=abs(q[:,0]);t=(ax-.010)/.040;zb=D['eye'][2]+.0165+.0065*np.sin(np.minimum(1,t*1.25)*np.pi*.62)-.0035*t;d=np.clip(1-abs(q[:,2]-zb)/(.0066*(1-.5*np.clip(t,0,1))),0,1)*ss(-.04,.08,t)*(1-ss(.85,1.02,t))*(q[:,1]<D['eye'][1]+.02)*.62;c=c*(1-d[:,None])+hc*.8*d[:,None]
             c=c*1.10
         c=c*(1+.035*a8+.03*a40+.022*a2)[:,None]
+        if MADE:
+            # the body takes the skin of the head, and near the cut its local tone
+            import cabeza_piel as cp;c=cp.match(c,q if k=='head' else None,g/g.mean())
         lum=np.zeros((SZ,SZ),'f4');lum[M]=g[:,0];sm=nd.gaussian_filter(lum,3)/np.maximum(.01,nd.gaussian_filter(M.astype('f4'),3));h=np.clip((lum-sm)[M]/np.maximum(.05,sm[M]),-.35,.35)*.0011+a2*.00004
         ro=np.full(len(x),.50)+.03*a8
         if k=='head':ro-=.10*np.exp(-((q[:,0]/.03)**2+((q[:,2]-D['nose'][2]-.045)/.06)**2))
@@ -186,7 +190,7 @@ for k,i in part.items():
 valid=pid>=0
 # contact shadow, a little warmer on skin than on cloth
 ao=np.clip(Z['ao'],0,1);ao=.30+.70*ao # arms move away: what was hidden must not stay black
-sk=np.isin(pid,[part['head'],part['arms']]);eye=pid==part['eyes'];k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
+sk=np.isin(pid,[part['head'],part['arms']]);eye=pid==part.get('eyes',-9);k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
 A=np.where(sk[...,None],np.stack([A[...,0]**.75,A[...,0]**1.05,A[...,0]**1.08],-1),A);col=np.clip(col*A,0,1)
 # relief: folds plus painted height, in tangent space
 D_=np.zeros((SZ,SZ),'f4')
@@ -198,20 +202,22 @@ lim=lambda g:g/np.sqrt(1+(g/.9)**2)
 n=np.stack([n[...,0]/np.maximum(.25,n[...,2])-lim(gx),n[...,1]/np.maximum(.25,n[...,2])-lim(gy),np.ones((SZ,SZ))],-1);n/=np.linalg.norm(n,axis=2,keepdims=True)
 # bleed the islands outwards so mip levels never pull in the background
 idx=nd.distance_transform_edt(~valid,return_distances=False,return_indices=True);col=col[idx[0],idx[1]];n=n[idx[0],idx[1]];ro=np.clip(rough,.04,1)[idx[0],idx[1]];alpha=alpha[idx[0],idx[1]]
-if CARA:
+if CARA and not MADE:
     from hair import strip,STRIP
     nr=int(SZ*STRIP);n[:nr]=(0,0,1);ro[:nr]=.60;alpha[:nr]=1
-else:col[:int(SZ*.013)]=1;n[:int(SZ*.013)]=(0,0,1);ro[:int(SZ*.013)]=.55
+elif not CARA:col[:int(SZ*.013)]=1;n[:int(SZ*.013)]=(0,0,1);ro[:int(SZ*.013)]=.55
 sr=np.where(col<=.0031308,col*12.92,1.055*col**(1/2.4)-.055)
 import os;os.makedirs(OUT,exist_ok=True)
 rgb=(sr*255+.5).astype('u1')
-if CARA:
+if CARA and not MADE:
     # strands live in their own small map, shared by everybody
     v_,a_=strip();L_=(np.clip(v_,0,1)*255+.5).astype('u1');Image.fromarray(np.dstack([L_,L_,L_,(a_*255+.5).astype('u1')])).save(OUT+'pelo.webp',quality=88,method=5,exact=True)
-if CARA:rgb=np.dstack([rgb,(np.clip(alpha,0,1)*255+.5).astype('u1')])
+if CARA and not MADE:rgb=np.dstack([rgb,(np.clip(alpha,0,1)*255+.5).astype('u1')])
+rel=(np.stack([n[...,0]*.5+.5,n[...,1]*.5+.5,ro],-1)*255+.5).astype('u1')
+if MADE:hr,hn=cp.maps();rgb=np.concatenate([rgb,hr]);rel=np.concatenate([rel,hn]) # body above, head below
 Image.fromarray(rgb).save(OUT+id+'-color.webp',quality=82,method=5,exact=True)
 # red, green: tangent normal; blue: roughness (z is rebuilt in the shader)
-Image.fromarray((np.stack([n[...,0]*.5+.5,n[...,1]*.5+.5,ro],-1)*255+.5).astype('u1')).save(OUT+id+'-relief.webp',quality=84,method=5)
+Image.fromarray(rel).save(OUT+id+'-relief.webp',quality=84,method=5)
 # geometry
 app=lambda v:np.stack([-v[...,0],v[...,2],v[...,1]],-1)
 P=[];N=[];U=[];C=[];W=[];F=[];K=[];o=0;groups={}
@@ -222,12 +228,14 @@ nb=len(D['bones'])
 for k,I in D['info'].items():
     T=I['T'];u=I['uv'];key=np.concatenate([T.reshape(-1,1).astype(float),np.round(u.reshape(-1,2)*65535)],1);un,inv=np.unique(key,axis=0,return_inverse=True);v=un[:,0].astype(int)
     P.append(I['q'][v]);N.append(I['N'][v]);U.append(un[:,1:]/65535);C.append(np.full((len(v),4),255));W.append(I['W'][v]);K.append(np.full(len(v),weft(k)));F.append(inv.reshape(-1,3)+o);o+=len(v)
+if MADE:
+    U=[np.c_[u[:,0],.5+.5*u[:,1]] for u in U];q_,n_,u_,f_,w_,k_=cp.mesh(D);P.append(q_);N.append(n_);U.append(np.c_[u_[:,0],.5*u_[:,1]]);C.append(np.full((len(q_),4),255));W.append(w_);K.append(k_);F.append(f_+o);o+=len(q_)
 body=sum(map(len,F))
 head=np.zeros(nb);head[D['bones'].index('head')]=1
 hv=[];hf=[]
 sr1=lambda c:np.where(c<=.0031308,c*12.92,1.055*np.maximum(c,1e-9)**(1/2.4)-.055)
 # sixteen-bit indices: thin the hair if the person would not fit
-room=(65000-o)/sum(len(s['v']) for _,s in D['hs'])
+room=(65000-o)/max(1,sum(len(s['v']) for _,s in D['hs']))
 for k,s in D['hs']:
     if room<1:
         ok=np.random.default_rng(9).random(s['r'].max()+1)<room*.99;kv=ok[s['r']];mp=np.cumsum(kv)-1;kf=kv[s['f'][:,0]];rr=np.cumsum(ok)-1
@@ -235,7 +243,7 @@ for k,s in D['hs']:
     v=s['v'];P.append(v);N.append(s['n']);U.append(np.where(s['uv'][:,1:]<0,[[.5,1-STRIP*.965]],np.c_[s['uv'][:,0],1-s['uv'][:,1]*.92*STRIP]) if CARA else np.tile([.5,1-.005],(len(v),1)));C.append(np.c_[np.clip(s['c'],0,1)*255,np.full(len(v),255)]);W.append(np.tile(head,(len(v),1)));K.append(np.zeros(len(v)));f=s['f']+o;
     # shuffle whole strands so a shorter draw range thins the hair evenly
     r=s['r'][s['f'][:,0]];perm=rng.permutation(r.max()+1);hf.append((f,perm[r]/len(perm)));o+=len(v)
-f=np.concatenate([a for a,_ in hf]);w=np.concatenate([b for _,b in hf]);F.append(f[np.argsort(w,kind='stable')])
+if hf:f=np.concatenate([a for a,_ in hf]);w=np.concatenate([b for _,b in hf]);F.append(f[np.argsort(w,kind='stable')])
 P,N,U,C,W=(np.concatenate(a) for a in(P,N,U,C,W));K=np.concatenate(K);F=np.concatenate(F)
 print(id,'verts',len(P),'tris',len(F),'body',body)
 assert len(P)<65536
@@ -245,5 +253,5 @@ J={k:[round(float(c),5) for c in app(np.asarray(v))] for k,v in D['J'].items()}
 arr={'position':np.round((P-lo)/(hi-lo)*65535).astype('<u2'),'normal':np.c_[np.round(N*127),K].astype('i1'),'uv':np.round(np.clip(U,0,1)*65535).astype('<u2'),'colour':C.astype('u1'),'skin':top.astype('u1'),'weight':wi.astype('u1'),'index':F.astype('<u2')}
 off=0;H={};B=b''
 for k,a in arr.items():b=a.tobytes();b+=b'\0'*(-len(b)%4);H[k]=[off,a.nbytes];off+=len(b);B+=b
-j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,**({'hair':STRIP} if CARA else {}),'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
+j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,**({'tall':2} if MADE else {'hair':STRIP} if CARA else {}),'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
 open(OUT+id+'.bin','wb').write(struct.pack('<II',0x31475254,len(j))+j+B)

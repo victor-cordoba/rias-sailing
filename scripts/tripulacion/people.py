@@ -22,6 +22,8 @@ def both(d):
         else:o[k]=v
     return o
 E_='expression/units/caucasian/'
+# `cabeza` marks a generated head: how far below the chin its neck is cut,
+# whether scraps of a collar hang from it, and colours to put right.
 people={
  'nemo':dict(skin='middleage_caucasian_male',eye='brown',brow='eyebrow010',mix={**macro(.42,.15,.32,-.05),**both({
    'nose/nose-scale-horiz-incr':.45,'nose/nose-volume-incr':.35,'nose/nose-hump-incr':.3,'nose/nose-point-down':.15,
@@ -31,9 +33,9 @@ people={
    E_+'mouth-corner-puller':.32,E_+'eye-left-slit':.08,E_+'eye-right-slit':.08}),
  # Infiesta, Gabi and Patoso are friends of the owner and agreed to appear.
  # Their faces come from caras.json, fitted by ajuste.py to measurements.
- 'gabi':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.1),**both({'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.0,E_+'eye-right-closure':0.0,E_+'mouth-corner-puller':.10}),
- 'infiesta':dict(prenda='sudadera',skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.35),**both({'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.03,E_+'eye-right-closure':0.03,E_+'mouth-corner-puller':.12}),
- 'patoso':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.2),**both({'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
+ 'gabi':dict(cabeza=dict(corte=.021,sombra=.24,piel=0xb98468,gorra=0x9c9484),skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.1),**both({'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.0,E_+'eye-right-closure':0.0,E_+'mouth-corner-puller':.10}),
+ 'infiesta':dict(prenda='sudadera',cabeza=dict(corte=.034,placas=True),skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.35),**both({'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.03,E_+'eye-right-closure':0.03,E_+'mouth-corner-puller':.12}),
+ 'patoso':dict(cabeza=dict(corte=.034,pelo=0x33241b),skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.2),**both({'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
  # The owner, dressed up; agreed too.
  'pirata':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.22,.35),**both({'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
  'capitan':dict(skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({

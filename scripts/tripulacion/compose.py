@@ -6,15 +6,23 @@ def assemble(id):
     p=Person(id);D=bpy.data.objects
     for o in D:
         for m in list(o.modifiers):o.modifiers.remove(m)
-    skin,jk,tr=D['skin'],D['jacket'],D['trousers'];H=Head(p,skin);parts={'skin':skin,'jacket':jk,'trousers':tr};bpy.context.view_layer.update()
+    from cloth import adjacency
+    skin,jk,tr=D['skin'],D['jacket'],D['trousers'];H=Head(p,skin);
+    if id=='infiesta': # the cloth still knots on the breast: iron it there
+        R=attr(jk,'rest');q=co(jk);k=np.exp(-(((abs(R[:,0])-.105)/.055)**2+((R[:,2]-p.h('neck01')[2]+.185)/.060)**2))*(R[:,1]<-.02);k=np.clip(k*1.6,0,1)[:,None];A=adjacency(jk)
+        for _ in range(60):q=q+k*.6*(A@q-q)
+        setco(jk,q)
+    parts={'skin':skin,'jacket':jk,'trousers':tr};bpy.context.view_layer.update()
     e={'pirata':tilt(23,7,-8),'nemo':tilt(17,3,-13),'gabi':__import__('hair').CAP,'infiesta':COWBOY,'patoso':HEADBAND}[id]
-    for o in hats(p,H):parts[o.name]=o
+    made=p.P.get('cabeza') # a generated head brings its own hair, hat and eyes
+    if not made:
+        for o in hats(p,H):parts[o.name]=o
     if SHOE[id]:q,a,G=p.proxy('shoes_'+SHOE[id]);o=mesh('shoes',q,*polys(a));parts['shoes']=o
-    q,a,G=p.proxy('eyes_low-poly');o=mesh('eyes',q,*polys(a));parts['eyes']=o
+    if not made:q,a,G=p.proxy('eyes_low-poly');o=mesh('eyes',q,*polys(a));parts['eyes']=o
     if id=='pirata':__import__('pirata').wardrobe(p,H,parts)
     if id=='nemo':parts['emblem']=emblem(p,H,parts['hat'],H.c[2]+.045,.019)
     if id in('gabi','infiesta','patoso'):__import__('ropa').dress_up(id,p,parts)
-    hs,fn=groom(p,skin,H,e) if 'cara' in p.P else hairs(p,skin,H,e)
+    hs,fn=([],dict(beard=None,moustache=lambda x,n:0,scalp=lambda x,n:0)) if made else groom(p,skin,H,e) if 'cara' in p.P else hairs(p,skin,H,e)
     for i,(k,s,_) in enumerate(hs):
         me=bpy.data.meshes.new('hair');me.from_pydata(s['v'].tolist(),[],s['f'].tolist());
         if 'uv' in s:

@@ -69,13 +69,15 @@ let shared:T.DataTexture|undefined
 
 // `weft` holds texels per metre of each piece over 2540: positive on skin,
 // negative on cloth and zero on hair, eyes and hard parts.
-export function surfaceDetail(atlas=2048){
+export function surfaceDetail(tall=1,atlas=2048){
   shared??=detailMap()
   const weft=attribute('weft','float') as unknown as ReturnType<typeof float>,skin=weft.greaterThan(.01).select(float(1),float(0))
   const cloth=weft.lessThan(-.01).select(float(1),float(0))
   const metres=float(atlas/2540).div(weft.abs().max(.05))
-  const pore=texture(shared,uv().mul(metres.div(PORES))).rg.mul(2).sub(1)
-  const thread=texture(shared,uv().mul(metres.div(WEAVE))).ba.mul(2).sub(1)
+  // A map with a second square below for the head is twice as tall.
+  const at=uv().mul(vec2(1,tall))
+  const pore=texture(shared,at.mul(metres.div(PORES))).rg.mul(2).sub(1)
+  const thread=texture(shared,at.mul(metres.div(WEAVE))).ba.mul(2).sub(1)
   return {skin,cloth,slope:pore.mul(skin).mul(.42).add(thread.mul(cloth).mul(.34)) as unknown as ReturnType<typeof vec2>}
 }
 

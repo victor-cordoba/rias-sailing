@@ -44,7 +44,8 @@ M=np.eye(4);M[:3,:3]=s*R;M[:3,3]=t;me.transform(Matrix(M.tolist()));Q=P@(s*R).T+
 W_=np.array([1+.4*(g(0)-1),1,1+.4*(g(2)-1)]);c0=B[1]*[0,1,1];M=np.diag([*W_,1.]);M[:3,3]=c0-c0*W_;me.transform(Matrix(M.tolist()));Q=(Q-c0)*W_+c0;A=(A@(s*R).T+t-c0)*W_+c0
 # what the crop left behind: collar, shirt and chain
 chin=A[152];warm=C[:,0]-C[:,2];up=Q[:,2]-chin[2];lum=C.mean(1)
-bad=((up<.046)&(warm<.12))|((up<.088)&(C[:,2]>C[:,0]*.90)&(Q[:,1]>A[234][1]))|(up+.034-(Q[:,1]-chin[1])*.62<0)
+own=p.P['cabeza'];bad=(up+own['corte']-(Q[:,1]-chin[1])*.62<0)
+if own.get('placas'):bad|=((up<.046)&(warm<.12))|((up<.088)&(C[:,2]>C[:,0]*.90)&(Q[:,1]>A[234][1]))|((up<.054)&(Q[:,1]>chin[1]+.095))
 # nobody sees the inside of the hair: keep what shows from some direction
 def seen_from(Q,n=90,cell=.0013,slack=.0018):
     k=np.arange(n)+.5;h=1-2*k/n;a=k*math.pi*(3-math.sqrt(5));r_=np.sqrt(1-h*h);D=np.stack([r_*np.cos(a),r_*np.sin(a),h],1);v=np.zeros(len(Q),bool)
@@ -67,7 +68,7 @@ for v in b.verts:
             w=e.other_vert(q[k])
             if w not in seen:seen.add(w);q.append(w)
         k+=1
-    if len(q)<800:drop+=q
+    if len(q)<(4000 if own.get('placas') else 800):drop+=q
 b.verts.index_update();drop_idx=[v.index for v in drop];bmesh.ops.delete(b,geom=drop,context='VERTS');b.to_mesh(me);b.free();log('limpia',len(me.vertices))
 me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.materials.clear()
 low=o.copy();low.data=me.copy();low.name='cabeza';bpy.context.scene.collection.objects.link(low)
