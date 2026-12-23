@@ -129,7 +129,14 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     const body=mix(color(0x0b2b33),color(0x1c4a4d),clamp(h.add(.4),0,1))
     return mix(body,heaven(up,float(0)),fresnel).add(color(0xffc587).mul(glint))
   })()
-  const sea=mesh(new T.PlaneGeometry(3400,3400).rotateX(-Math.PI/2),water)
+  // Small triangles by the pontoon: across a single huge one the depth loses
+  // the few centimetres between the water and Gaspar's foam.
+  const lake=new T.RingGeometry(.5,1,40,26).rotateX(-Math.PI/2),spots=lake.attributes.position
+  for(let i=0;i<spots.count;i++){
+    const x=spots.getX(i),z=spots.getZ(i),r=Math.hypot(x,z),k=(r-.5)*2,far=k<.001?0:1700**k
+    spots.setXYZ(i,x/r*far+3,0,z/r*far+2)
+  }
+  const sea=mesh(lake,water)
   sea.castShadow=sea.receiveShadow=false
   const level=-.46
   sea.position.y=level
@@ -301,7 +308,7 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     const x=T.MathUtils.lerp(berthX(from),berthX(to),part)
     const dive=T.MathUtils.lerp(crew[from]==='gaspar'?1:0,crew[to]==='gaspar'?1:0,part)
     // Frame a person of two metres, arm up, inside the free room.
-    const tall=T.MathUtils.lerp(stature[crew[from]],stature[crew[to]],part),wide=1.5,tan=Math.tan(camera.fov*Math.PI/360)
+    const tall=T.MathUtils.lerp(stature[crew[from]],stature[crew[to]],part),wide=1.5+.22*dive,tan=Math.tan(camera.fov*Math.PI/360)
     const d=Math.max(tall*h/room.height,wide*h/room.width)/(2*tan)*(1+.05*Math.sin(Math.PI*Math.min(1,Math.abs(v.slide-v.chosen))))
     const cx=room.x+room.width/2-w/2,cy=room.y+room.height/2-h/2
     camera.aspect=w/h

@@ -73,4 +73,5 @@ body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,b
   #crew-hello{right:calc(47vw + 14px)}
   #crew-wait{left:26vw}
 }
+@media(max-height:540px) and (max-width:620px){#crew-cards span{display:none}#crew-title{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){#crew-select *{transition:none!important;animation:none!important}}

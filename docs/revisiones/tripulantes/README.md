@@ -9,6 +9,10 @@ Capturas de `dist` en Chromium con WebGL 2 por software, hechas con [crew.mjs](.
 | <img src="iphone-infiesta.jpg" alt="Infiesta saluda en el pantalán" width="240"> | ![Infiesta en el pantalán, con el J/80 amarrado](ipad-infiesta.jpg) |
 | <img src="iphone-gaspar.jpg" alt="Gaspar asomado junto al pantalán" width="240"> | ![Gaspar asomado junto al pantalán](ipad-gaspar.jpg) |
 
+![iPhone apaisado, con la línea del horizonte en el panel](iphone-apaisado.jpg)
+
+La pantalla sigue la portada, con el atardecer arriba, el mar debajo y los retratos en círculo sobre el horizonte, como la insignia. Queda la [versión anterior](../../pruebas/selector-anterior/), con flechas y tarjetas.
+
 El recorrido abre el menú, pasa por los seis, repite un saludo, elige y vuelve al barco. Falta medir la fluidez en un iPhone y un iPad reales. Con WebGPU solo se ha comprobado el dibujo fuera de pantalla.
 
 ## Cuatro maneras de llevar el timón
