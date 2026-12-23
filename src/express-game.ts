@@ -1,9 +1,11 @@
 import type {WebGPURenderer} from 'three/webgpu'
-import {available,callGaspar,helping,alertSide,raftWarning,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,pickupRadius} from './express.ts'
+import {adrift,available,callGaspar,fetchBale,fetchLand,fetching,helping,staged,alertSide,raftWarning,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,pickupRadius} from './express.ts'
 import {plotCourse} from './express-map.ts'
 import {expressView} from './express-view'
 import {speakerIcon,showSound,type GameSound} from './audio-output.ts'
 import {engine} from './express-audio.ts'
+import {bars,craft} from './express-garage.ts'
+import {pacer} from './express-pace.ts'
 import './express.css'
 
 export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>void){
@@ -16,14 +18,27 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     <div id="express-title">
       <strong>Fariña <i>Express</i></strong>
       <div>00:00 · Ría ficticia de Augacero</div>
-      <span>3 fardos · Praia do Rechupe · 90 s<br>Busca las boyas verdes y esquiva las bateas.</span>
     </div>
     <div id="express-pick">
-      <p>Entrega al menos 3 fardos en Praia do Rechupe. Tienes 90 s. Busca las boyas verdes y esquiva las bateas.</p>
-      <small>Gira con ‹ › o ← → · Mantén Turbo o Espacio</small>
-      <div><button id="launch">Planeadora ×6</button><button id="jet">Moto de agua</button></div>
-      <button id="express-start">Arrancar</button>
-      <button id="express-sound" aria-label="Activar sonido" aria-pressed="false">${speakerIcon}</button>
+      <button id="garage-prev" class="step" aria-label="Embarcación anterior">‹</button>
+      <div id="garage">
+        <h2><b></b><em></em></h2>
+        <p></p>
+        <ul id="garage-stats" aria-label="Prestaciones"></ul>
+        <div id="garage-cards" role="group" aria-label="Elige embarcación">${craft.map(c=>
+          `<button id="${c.id}" aria-label="${c.name}">${c.icon}<span>${c.name}</span></button>`).join('')}</div>
+      </div>
+      <button id="garage-next" class="step" aria-label="Embarcación siguiente">›</button>
+      <div id="garage-go">
+        <button id="express-start">Arrancar</button>
+        <button id="express-sound" aria-label="Activar sonido" aria-pressed="false">${speakerIcon}</button>
+        <small>Lleva 3 fardos a Praia do Rechupe en 90 s</small>
+      </div>
+    </div>
+    <div id="express-count" aria-hidden="true" hidden>
+      <div id="express-lights"><i></i><i></i><i></i></div>
+      <b id="express-number"></b>
+      <span>Pisa el turbo con el 1</span>
     </div>
     <span id="sound-error" role="status" hidden>Toca el altavoz para reintentar</span>
     <div id="briefing" hidden><b></b><p></p><button id="skip-scene">Saltar escena</button></div>
@@ -67,6 +82,11 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   }
   let tick=raceClock()
   let s=race(),motor:ReturnType<typeof engine>|undefined,saved=false,closed=false,paused=false
+  // Turntable of the selector. A drag moves it, otherwise it drifts.
+  let angle=.76,spin=0,swap=1,grab:{id:number,x:number}|undefined,called=''
+  const pace=pacer(devicePixelRatio),ratio=renderer.getPixelRatio()
+  const sharpen=()=>{if(!closed)renderer.setPixelRatio(pace.ratio)}
+  const resharpen=()=>requestAnimationFrame(sharpen)
   const speaker=el('express-sound')
   function audioTools(){
     showSound(speaker,output)
@@ -83,23 +103,38 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   function select(jet:boolean){
     s=race(jet)
     tick=raceClock()
-    el('express-pick').append(speaker)
+    el('express-start').after(speaker)
     audioTools()
     gui.classList.remove('targeted','struck','boosting','rescue')
     el('gaspar').hidden=true
     el('jet').setAttribute('aria-pressed',String(jet))
     el('launch').setAttribute('aria-pressed',String(!jet))
+    const chosen=craft[jet?1:0]
+    gui.querySelector('#garage h2 b')!.textContent=chosen.name
+    gui.querySelector('#garage h2 em')!.textContent=chosen.badge
+    gui.querySelector('#garage p')!.textContent=chosen.line
+    gui.querySelector('#garage-stats')!.innerHTML=bars(jet)
+    el('express-count').hidden=true
+    called=''
     el('express-pick').hidden=el('express-title').hidden=false
     el('express-result').hidden=el('express-score').hidden=el('express-direction').hidden=true
     el('briefing').hidden=el('express-nav').hidden=true
     saved=paused=false
+    gui.classList.remove('counting','overboard')
     el('express-pause').hidden=true
+  }
+  function change(jet:boolean){
+    if(s.phase!=='select'||jet===s.jet)return
+    spin=jet?2.6:-2.6
+    swap=0
+    motor?.stop();motor=undefined
+    select(jet)
   }
   function release(){keys.clear();touches.clear()}
   function sos(){
-    if(paused||!callGaspar(s))return
+    if(paused||!(fetchBale(s)||callGaspar(s)))return
     release()
-    motor?.sonar()
+    motor?.sonar(fetching(s))
     el('turbo').focus({preventScroll:true})
     el('gaspar').hidden=true
   }
@@ -125,15 +160,28 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     if(closed)return
     closed=true
     motor?.stop()
+    window.removeEventListener('resize',resharpen)
     window.removeEventListener('blur',suspend)
     document.removeEventListener('visibilitychange',suspend)
     gui.close();gui.remove();view.dispose()
+    renderer.setPixelRatio(ratio)
     leave()
   }
   gui.oncancel=e=>{e.preventDefault();exit()}
   el('return-sail').onclick=exit
-  el('jet').onclick=()=>select(true)
-  el('launch').onclick=()=>select(false)
+  el('jet').onclick=()=>change(true)
+  el('launch').onclick=()=>change(false)
+  el('garage-prev').onclick=el('garage-next').onclick=()=>change(!s.jet)
+  gui.addEventListener('pointerdown',e=>{
+    if(s.phase==='select'&&!(e.target as Element).closest('button'))grab={id:e.pointerId,x:e.clientX}
+  })
+  gui.addEventListener('pointermove',e=>{
+    if(grab?.id!==e.pointerId)return
+    spin=(grab.x-e.clientX)*.35
+    angle+=(grab.x-e.clientX)*.009
+    grab.x=e.clientX
+  })
+  for(const end of ['pointerup','pointercancel'] as const)gui.addEventListener(end,()=>{grab=undefined})
   el('again').onclick=()=>select(s.jet)
   speaker.onclick=async()=>{
     if(output.starting)return
@@ -155,7 +203,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   for(const [id,key] of [['port','ArrowLeft'],['starboard','ArrowRight'],['turbo','Space']]){
     const b=el(id)
     b.onpointerdown=e=>{
-      if(paused||helping(s)||e.button!==0)return
+      if(paused||staged(s)||e.button!==0)return
       b.setPointerCapture(e.pointerId)
       touches.set(e.pointerId,key)
     }
@@ -164,23 +212,53 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   gui.onkeydown=e=>{
     e.stopPropagation()
     if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+    if(s.phase==='select'&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){change(!s.jet);return}
     if(e.code==='KeyP'){pause(!paused);return}
     if(e.code==='KeyG'){sos();return}
     if(!el('express-controls').hidden&&['ArrowLeft','ArrowRight','Space'].includes(e.code)){
       e.preventDefault()
-      if(!paused&&!helping(s))keys.add(e.code)
+      if(!paused&&!staged(s))keys.add(e.code)
     }
   }
   gui.onkeyup=e=>{e.stopPropagation();keys.delete(e.code)}
   window.addEventListener('blur',suspend)
   document.addEventListener('visibilitychange',suspend)
+  window.addEventListener('resize',resharpen)
   select(false)
   gui.showModal()
+  el('express-start').focus({preventScroll:true})
+  sharpen()
+  view.warm()
+  // The number belongs to the race clock, so a pause also freezes it.
+  function countdown(){
+    const n=s.phase==='countdown'?String(Math.ceil(s.delay-1e-6)):s.phase==='run'&&s.time<.95&&!staged(s)?'¡YA!':''
+    if(n===called)return
+    called=n
+    const box=el('express-count')
+    box.hidden=!n
+    gui.classList.toggle('counting',!!n)
+    if(!n)return
+    const lit=n==='¡YA!'?3:4-Number(n)
+    box.dataset.step=String(n==='¡YA!'?0:n)
+    gui.querySelectorAll('#express-lights i').forEach((lamp,i)=>lamp.classList.toggle('on',i<lit))
+    const old=el('express-number'),fresh=old.cloneNode() as HTMLElement
+    fresh.textContent=n
+    old.replaceWith(fresh)
+    motor?.beep(lit===3&&n==='¡YA!')
+  }
   return (dt:number)=>{
     audioTools()
+    if(pace.frame(dt,s.phase==='select'||s.phase==='loading'))sharpen()
+    if(s.phase==='select'){
+      swap=Math.min(1,swap+dt*2.2)
+      spin*=Math.exp(-dt*4.2)
+      if(!grab)angle+=(.11+spin)*dt
+      view.draw(s,{angle,swap})
+      return
+    }
     if(paused){view.draw(s);return}
-    if(motor&&s.phase!=='select')speaker.dataset.signal=String(output.peak()>0)
-    const fired=s.lock!==null,hits=s.hits
+    if(motor)speaker.dataset.signal=String(output.peak()>0)
+    const fired=s.lock!==null,hits=s.hits,before=s.fetch
     const steer=Number(held('ArrowRight'))-Number(held('ArrowLeft'))
     tick(s,dt,steer,held('Space'))
     view.draw(s)
@@ -199,18 +277,29 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       el('express-pause').hidden=false
       el('turbo').focus()
     }
+    countdown()
     if(!fired&&s.lock!==null)motor?.strike(false)
     if(s.hits>hits)motor?.strike(true)
     const avoid=alertSide(s),raft=raftWarning(s)
     gui.classList.toggle('struck',s.rattle>0)
     gui.classList.toggle('targeted',avoid!==0)
-    el('gaspar').hidden=!available(s)
-    gui.classList.toggle('boosting',s.phase==='run'&&!helping(s)&&held('Space'))
-    gui.classList.toggle('rescue',helping(s))
+    const bale=adrift(s)
+    el('gaspar').hidden=!bale&&!available(s)
+    gui.classList.toggle('overboard',bale)
+    gui.querySelector('#gaspar small')!.textContent=bale?'Fardo al agua':'SOS · ×1'
+    gui.classList.toggle('boosting',s.phase==='run'&&!staged(s)&&held('Space'))
+    gui.classList.toggle('rescue',staged(s))
+    if(fetching(s)){
+      motor?.update(0,false)
+      if(before<fetchLand&&s.fetch>=fetchLand)motor?.thump()
+      el('express-direction').textContent=s.fetch<1.5?'¡Gaspar, o fardo!':
+        s.fetch<fetchLand?'¡Alá vai!':'¡Colocado! '+s.cargo+' fardos'
+      return
+    }
     if(helping(s)){
       motor?.update(0,s.shock>0)
-      el('express-direction').textContent=s.rescue<.8?'¡Gaspar, axuda!':
-        s.rescue<1.86?'Agente 00 Peixe · ¡Torpedos!':'¡Patrulla al agua!'
+      el('express-direction').textContent=s.rescue<1.38?'¡Gaspar, axuda!':
+        s.rescue<3.1?'Gaspar vai por eles':'¡Patrulla afogada!'
       return
     }
     motor?.update(s.speed,s.shock>0,s.phase==='run'&&patrols[s.patrol]-s.distance<662)
@@ -240,7 +329,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       result.querySelector('p')!.textContent=s.cargo+' de 6 fardos · '+s.time.toFixed(2)+' s · '+s.loaded+'/'+gates+' recogidas · '+s.hits+' impactos'+record
       el('again').focus()
     }
-    if(s.phase==='select'||s.phase==='finish')return
+    if(s.phase==='finish')return
     const beach=s.gate>gates,dx=(beach?pierX:gateX(s.gate))-s.x
     course()
     el('express-score').textContent=Math.max(0,90-s.time).toFixed(1)+' s · '+Math.round(s.speed*3.6)+' km/h · '+s.cargo+' fardos'
@@ -249,7 +338,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     const threat=patrols[s.patrol]-s.distance<655
     const metres=Math.ceil((beach?goal:s.gate*600)-s.distance)
     const bearing=beach&&!metres?arrow+' Alineación asistida':arrow+' '+objective+' · '+metres+' m'
-    el('express-direction').textContent=s.phase==='countdown'?String(Math.ceil(s.delay)):
+    el('express-direction').textContent=s.phase==='countdown'?'':
       avoid?unit(s.patrol)+' · ¡Fuego! '+(avoid>0?'→':'←'):s.shock>0?'¡MACH 1!':
       raft&&!s.rattle?'¡Batea! '+(raft>0?'→':'←'):s.flash>0?s.message:(threat?unit(s.patrol)+' · ':'')+bearing
   }

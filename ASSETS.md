@@ -175,7 +175,7 @@ El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno
 
 ### Agua, tráfico y fauna
 
-[Gaspar y los arroaces](src/dolphin.ts) comparten una geometría original articulada por vértices. Gaspar es un homenaje lúdico. Su silueta, sus saltos y las gafas del episodio secreto son interpretaciones del juego. Las sardinas torpedo, la pequeña escena de rescate y los sonidos sintetizados se han creado aquí.
+[Gaspar y los arroaces](src/dolphin.ts) comparten una geometría original articulada por vértices. Gaspar es un homenaje lúdico. Su silueta, sus saltos y las gafas del episodio secreto son interpretaciones del juego. Su [gorra, gafas, cadena y altavoz](src/gaspar-kit.ts) son diseños propios sin marcas. Las dos escenas de rescate y los sonidos sintetizados se han creado aquí.
 
 [El casco y los paneles de Guixar](src/coaster.ts), las letras de A Laxe, las nubes, el acero torneado, [los rociones](src/bow-wave.ts) y la espuma se generan por código. Las fotos de [A Laxe](https://commons.wikimedia.org/?curid=186230568), [Cangas](https://commons.wikimedia.org/?curid=19257617) y [Rodas](https://commons.wikimedia.org/?curid=48695675) se usan para comparar encuadres. Ningún píxel de estas fotos se empaqueta en la escena.
 
@@ -223,7 +223,7 @@ El [rótulo](public/rotulo.svg) usa contornos de [DM Serif Display](https://gith
 
 [La primera línea de Baiona](src/baiona-land.ts) y la vegetación de [Monteferro y Cangas](src/woodland.ts) reutilizan el atlas y la máscara de [GEODATA](GEODATA.md). Las agrupaciones de casas y árboles son aproximaciones. El hormigón, el verdín y la chapa del [muelle](src/quay-finish.ts) se generan por procedimiento. No se han incorporado retratos, texturas de pago ni fotografías particulares.
 
-La noche de Augacero comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Los peces de Gaspar y la columna de agua comparten el mapa de rociones de la planeadora.
+La noche de Augacero comparte la función de nubes del cielo de navegación. La [luna y los halos](src/express-sky.ts), [espuma](src/express-foam.ts), [acabados de las orillas](src/express-scenery.ts), [patrón ficticio](src/express-driver.ts) y [guardia, trincas y carga](src/express-watch.ts) son originales. La textura del tejido, los reflejos de las gafas y el relieve lunar se generan en código. Los focos de la llegada, el granito mojado y las luces de los caseríos son efectos visuales del escenario imaginario. Las salpicaduras de Gaspar comparten el mapa de rociones de la planeadora.
 
 ### Ventanas y galerías de las dos orillas
 

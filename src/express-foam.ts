@@ -1,7 +1,4 @@
 import * as T from 'three/webgpu'
-import {moonRay} from './express-sky.ts'
-import {Fn,attribute,cameraPosition,mix,output,positionWorld,reflectVector,
-  smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 
 // One tile for the torn edges, the walls of adjacent bubbles and the
 // shorter ripples that split a reflected light. Periodic at every scale.
@@ -41,28 +38,4 @@ export function foamTile(){
   map.generateMipmaps=true
   map.needsUpdate=true
   return map
-}
-
-// Finish the existing water draw. The lunar reflection uses the eye of
-// each shot, so a reverse view cannot keep the silver path behind the boat.
-export function nightOptics(material:T.MeshPhongNodeMaterial){
-  const map=foamTile(),clock=uniform(0)
-  material.outputNode=Fn(()=>{
-    const masks=attribute('wash','vec3')
-    const uv=positionWorld.xz.mul(vec2(.163,.107)).add(vec2(clock.mul(.065),clock.mul(-.093)))
-    const grain=texture(map,uv)
-    const froth=texture(map,uv.yx.mul(vec2(2.31,-1.64)).add(grain.rb.mul(.092)))
-    const view=positionWorld.sub(cameraPosition)
-    const near=smoothstep(85,240,view.length()).oneMinus()
-    const gleam=reflectVector.dot(vec3(moonRay.x,moonRay.y,moonRay.z)).max(0).pow(117)
-    const moon=gleam.mul(grain.b.mul(.85).add(.23)).mul(masks.y).mul(near)
-    const warm=grain.b.sub(.48).mul(masks.z).mul(near)
-    const water=output.rgb.add(vec3(.40,.59,.84).mul(moon))
-      .add(vec3(.93,.55,.22).mul(warm)).max(vec3(0))
-    const lace=grain.r.mul(.65).add(froth.b.mul(.53)).add(grain.g.mul(.23)).add(.24)
-    const cover=smoothstep(.12,.98,lace.mul(masks.x)).mul(near)
-    const air=vec3(.52,.77,.89).mul(grain.g.mul(.18).add(froth.r.mul(.43)).add(grain.r.mul(.47)).add(.21))
-    return vec4(mix(water,air,cover),output.a)
-  })()
-  return {map,clock}
 }

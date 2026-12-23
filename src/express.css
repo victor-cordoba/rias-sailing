@@ -12,10 +12,9 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 #return-sail{position:absolute;top:var(--in);right:max(12px,env(safe-area-inset-right));font-size:13px}
 #express>div{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:94%}
 #express-title{top:calc(var(--in) + 47px);text-shadow:0 2px 10px #0c304b}
-#express-title strong{display:block;font:800 clamp(43px,7vw,92px)/1 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:.015em;color:#fae9bf}
-#express-pick,#express-result{bottom:var(--low);background:#091c21f2;border-radius:25px;padding:12px;box-shadow:var(--rim)}
+#express-title strong{display:block;font:800 clamp(43px,7vw,92px)/1 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:.015em;color:var(--cream)}
+#express-result{bottom:var(--low);background:#091c21f2;border-radius:25px;padding:12px;box-shadow:var(--rim)}
 #express p{margin:2px auto 10px;max-width:390px;text-wrap:balance}
-#express-pick>div{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
 #express-score,#express-direction{top:var(--in);border-radius:24px;background:var(--glass);padding:12px}
 #express-direction{top:calc(var(--in) + 54px);color:#ffdc92;font-size:20px}
 #express>#express-controls{
@@ -27,9 +26,6 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 @media(max-height:540px){
   #express #express-title{top:var(--in);left:max(15px,env(safe-area-inset-left));transform:none;text-align:left}
   #express-title strong{font-size:30px}
-  #express #express-pick{display:flex;align-items:center;padding:6px;gap:5px;font-size:13px}
-  #express-pick>div{margin:0}
-  #express-pick p{display:none}
   #express #express-direction{font-size:14px;top:calc(var(--in) + 45px)}
 }
 @media(max-width:650px){
@@ -37,7 +33,7 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 }
 
 #express #briefing{
-  background:#08191ced;bottom:var(--low);border-top:2px solid #e68754;
+  background:#08191ced;bottom:var(--low);border-top:2px solid var(--hot);
   padding:12px 18px;box-shadow:0 8px 18px #030f1b45
 }
 #briefing b{color:#ffce8a;font:800 18px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase}
@@ -60,21 +56,21 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
   #express #briefing p{margin-bottom:3px}
   #express #express-direction{max-width:55%;font-size:16px}
 }
-#express{--gold:#f7c066;--night:#071726ed;--ring:inset 0 0 0 1px #b2dcf438;
+#express{--gold:var(--amber,#ffb139);--night:#0a1d30ed;--ring:inset 0 0 0 1px #b2dcf438;--hot:var(--sunset,#d74b26);
+  --cream:var(--paper,#fff6e8);--pale:var(--sand,#fbe7c6);--wash:var(--spray,#bfe0e2);--ink:var(--navy,#0d263e);
   padding:0;font-variant-numeric:tabular-nums}
-#express-title strong{letter-spacing:-.018em;text-shadow:0 .045em #a33326,0 6px 24px #031927}
+#express-title strong{letter-spacing:-.018em;text-shadow:0 .045em var(--hot),0 6px 24px #031927}
 #express-title i{color:var(--gold)}
 #express-title div{margin-top:.65em;font-size:12px;letter-spacing:.15em;text-transform:uppercase}
 #express button{background:var(--night);box-shadow:var(--ring);color:#f6f1df;white-space:nowrap}
 #express button:is(:active,[aria-pressed=true]),#express #express-start,#express #again,#express #turbo{
-  background:var(--gold);color:#1b2130
+  background:var(--gold);color:var(--ink)
 }
 #express #turbo{padding:0 26px;text-transform:uppercase;font-family:Barlow,sans-serif;letter-spacing:.065em}
-#express #turbo:active{background:#f76241;color:#fff}
-#express #express-pick,#express #express-result,#express #briefing{
+#express #turbo:active{background:var(--hot);color:#fff}
+#express #express-result,#express #briefing{
   color:#f2f1e2;background:var(--night);box-shadow:var(--ring),0 8px 22px #02091248;border-radius:18px
 }
-#express #express-start{min-width:42%}
 #express #express-sound{padding:0;width:48px;min-width:48px;vertical-align:middle;font-size:0}
 #express #express-sound svg{width:27px;height:27px;vertical-align:middle}
 #express>#express-sound{position:absolute;top:calc(var(--in) + 54px);right:max(10px,env(safe-area-inset-right));z-index:2}
@@ -93,8 +89,6 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 #express #express-direction:empty{visibility:hidden}
 @media(max-height:540px){
   #express #express-nav{top:calc(var(--in) + 55px)}
-  #express #express-start{min-width:0}
-  #express #express-pick button{padding:0 11px}
   #express #express-direction{top:calc(var(--in) + 51px)}
 }
 @media(max-width:660px){
@@ -103,30 +97,21 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
     max-width:calc(100% - 142px - max(10px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right)));font-size:15px;letter-spacing:0;padding:8px;min-height:45px;
     display:grid;place-items:center}
   #express #express-score[hidden]{display:none}
-  #express #express-pick{font-size:13px}
-  #express #express-pick button{padding:0 11px}
   #express #express-title{font-size:12px}
 }
-@media(max-width:580px) and (max-height:540px){
-  #express #express-pick{flex-wrap:wrap;justify-content:center}
-  #express-title div{display:none}
-}
 
-#express-pick small{display:block;font-size:12px;color:#c6e2e2;margin:0 auto 11px}
 #express-nav .hold{display:flex;gap:3px;justify-content:center;margin:6px 1px}
 #express-nav .hold i{display:block;flex:1;max-width:12px;height:8px;border-radius:2px;background:#e8e1cb32}
 #express-nav .hold i.on{background:linear-gradient(90deg,#ebbb7f 35%,#7d513e 35% 55%,#ebbb7f 55%)}
 #express-nav .hold i.on:nth-child(-n+3){background:linear-gradient(90deg,#7ce9ce 35%,#187b71 35% 55%,#7ce9ce 55%)}
 #express.targeted #express-direction{background:#982f27;color:#fff;box-shadow:inset 0 0 0 2px #ffd3a3}
-#express.boosting #turbo{color:#fff;background:#c3412a;box-shadow:inset 0 0 0 2px #ffb379,0 0 32px #ea67205c}
+#express.boosting #turbo{color:#fff;background:var(--hot);box-shadow:inset 0 0 0 2px #ffb379,0 0 32px #ea67205c}
 @media(max-height:540px){
-  #express-pick small{display:none}
   #express-nav .hold{margin:3px 0}
   #express-nav .hold i{height:5px}
   #express #express-controls :is(#port,#starboard,#turbo){height:54px}
 }
 
-#express-title span{display:none}
 #express #gaspar{
   position:absolute;right:0;bottom:73px;display:flex;gap:6px;align-items:center;
   font:800 16px/1.1 Barlow,sans-serif;text-align:left;text-transform:uppercase;
@@ -139,10 +124,101 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
 #express.rescue :is(#express-score,#express-nav,#express-controls){opacity:0;pointer-events:none}
 @media(max-height:540px){
   #express #gaspar{bottom:62px}
-  #express-title span{display:block;font:700 15px Barlow,sans-serif;margin-top:4px;color:#f9d988}
   #express-title div{display:none}
 }
 @media(max-width:375px){
   #express #express-controls :is(#port,#starboard){width:52px}
   #express #express-controls #turbo{padding:0 17px}
+}
+
+/* Selector: the craft turns on the water, the panel stays below it. */
+#express #express-pick{bottom:var(--low);left:0;right:0;transform:none;width:auto;max-width:none;
+  padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));
+  display:grid;grid-template-columns:auto minmax(0,430px) auto;justify-content:center;align-items:center;gap:10px 14px}
+#express .step{width:52px;height:64px;padding:0 0 5px;font:800 40px/1 Barlow,sans-serif;border-radius:16px}
+#garage h2{margin:0;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:10px;
+  font:800 italic clamp(27px,6vw,44px)/1 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.01em;
+  color:var(--cream);text-shadow:0 2px 14px #020a14}
+#garage em{font:800 13px/1 Barlow,sans-serif;letter-spacing:.05em;padding:5px 8px;border-radius:6px;
+  background:var(--hot);color:#fff;text-shadow:none}
+#express #garage p{margin:5px 0 9px;max-width:none;font-size:14px;color:var(--wash);text-shadow:0 1px 8px #020a14}
+#garage-stats{list-style:none;margin:0 0 10px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;
+  background:var(--night);box-shadow:var(--ring);border-radius:14px;font-size:12px;text-align:left}
+#garage-stats li{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;color:var(--pale)}
+#garage-stats i{height:8px;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold),var(--hot)) 0 0/calc(var(--v)*100%) 100% no-repeat,#ffffff1c;
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,#0000 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,#0000 7px 9px);
+  transition:background-size .45s cubic-bezier(.2,.9,.3,1.2)}
+#garage-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#express #garage-cards button{height:auto;padding:9px 10px 8px;border-radius:14px;color:var(--pale);
+  font:800 14px/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;transition:transform .18s,box-shadow .18s}
+#express #garage-cards button[aria-pressed=true]{background:linear-gradient(#1c4460f5,#0c2438f5);color:var(--gold);
+  box-shadow:inset 0 0 0 2.5px var(--gold),0 6px 24px #0009;transform:translateY(-3px)}
+#express #garage-cards button:not([aria-pressed=true]) svg{opacity:.62}
+#garage-cards svg{display:block;width:100%;max-height:66px;margin:0 auto 6px}
+#garage-cards :is(path,circle,g){stroke:none}
+#garage-cards .hull{fill:#5c7185}#garage-cards .tube{fill:#a5b6c2}#garage-cards .dark{fill:#101b27}
+#garage-cards .hot{fill:var(--hot)}#garage-cards .mint{fill:#25d3bb}#garage-cards .load{fill:#d2a267}
+#garage-cards .glass{fill:#8fd0ea}#garage-cards .man{fill:#d79a78}
+#garage-cards #jet .hull{fill:#1f5a74}#garage-cards #jet .tube{fill:#3b7f98}
+#garage-go{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+#garage-go small{flex-basis:100%;font-size:12.5px;color:var(--pale);text-shadow:0 1px 8px #020a14}
+#express #express-start{min-width:min(280px,62vw);height:56px;font:800 italic 24px/1 Barlow,sans-serif;text-transform:uppercase;
+  letter-spacing:.03em;border-radius:14px;box-shadow:0 5px 0 #a8641a,0 12px 26px #0008}
+#express #express-start:active{transform:translateY(4px);box-shadow:0 1px 0 #a8641a}
+@media(max-height:540px){
+  #express #express-pick{grid-template-columns:auto minmax(0,300px) auto minmax(150px,1fr);gap:8px 10px;justify-content:stretch}
+  #garage{display:contents}
+  #garage h2{position:fixed;left:max(15px,env(safe-area-inset-left));top:calc(var(--in) + 48px);font-size:30px}
+  #garage h2 em{font-size:11px}
+  #express #garage p{position:fixed;left:max(15px,env(safe-area-inset-left));top:calc(var(--in) + 82px);margin:0;font-size:12.5px}
+  #garage-stats{position:fixed;left:max(15px,env(safe-area-inset-left));top:calc(var(--in) + 106px);width:178px;
+    grid-template-columns:1fr;padding:8px 10px;gap:5px;font-size:11px;margin:0}
+  #express #garage-prev{order:0}#garage-cards{order:1}#express #garage-next{order:2}#garage-go{order:3;grid-column:auto;justify-content:flex-end}
+  #garage-cards svg{max-height:40px;margin-bottom:4px}
+  #express #garage-cards button{padding:6px 8px;font-size:12px}
+  #express .step{width:44px;height:56px}
+  #express #express-start{min-width:130px;height:52px;font-size:21px}
+  #garage-go small{text-align:right;font-size:11.5px}
+}
+@media(max-width:650px) and (min-height:541px){
+  #express #express-pick{grid-template-columns:minmax(0,440px)}
+  #express .step{position:absolute;bottom:calc(100% + 13vh);left:10px;width:46px}
+  #express #garage-next{left:auto;right:10px}
+}
+
+/* Starting lights, one number for each and a flash on the way out. */
+#express #express-count{inset:0;left:0;transform:none;width:auto;max-width:none;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vmin;padding-bottom:9vh}
+#express-lights{display:flex;gap:12px;padding:10px 16px;border-radius:40px;background:linear-gradient(#26313d,#0c131b);
+  box-shadow:0 6px 24px #000a,inset 0 1px #ffffff3d,inset 0 -3px 6px #0009}
+#express-lights i{width:clamp(30px,9vmin,58px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#54606c,#131a22 70%);
+  box-shadow:inset 0 3px 7px #000c}
+#express-lights i.on{background:radial-gradient(circle at 36% 28%,#fff,#ff6a4a 24%,#c61d10 72%);box-shadow:0 0 34px 6px #ff3a1fb0}
+#express-count[data-step='0'] #express-lights i.on{background:radial-gradient(circle at 36% 28%,#fff,#6dff8c 24%,#0b9c3b 72%);box-shadow:0 0 44px 10px #2dff74b8}
+#express-number{--a:#ffd9a6;--b:#ff5a2e;--c:#b1200f;position:relative;display:block;
+  font:800 italic clamp(150px,52vmin,400px)/.86 Barlow,Impact,sans-serif;letter-spacing:-.04em;padding:0 .12em;
+  background:linear-gradient(#fff 12%,var(--a) 34%,var(--b) 58%,var(--c) 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 1px #fff) drop-shadow(0 .035em 0 #0b1826) drop-shadow(0 .05em .09em #000b);
+  animation:count-in .98s both}
+#express-count[data-step='2'] #express-number{--a:#ffe9a6;--b:#ffab1f;--c:#c05a00}
+#express-count[data-step='1'] #express-number{--a:#fffbc4;--b:#ffdf2b;--c:#c48a00}
+#express-count[data-step='0'] #express-number{--a:#d8ffd9;--b:#37e06b;--c:#067a35;font-size:clamp(120px,42vmin,330px);animation:count-go .95s both}
+#express-count span{font:800 italic clamp(16px,4vmin,26px)/1 Barlow,sans-serif;color:var(--cream);text-transform:uppercase;letter-spacing:.03em;
+  text-shadow:0 2px 0 #0b1826,0 3px 14px #000}
+#express-count[data-step='1'] span{color:var(--gold);animation:count-hint .24s infinite alternate}
+#express-count[data-step='0'] span{visibility:hidden}
+#express-count::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#0000 35%,#020a1480)}
+#express-count[data-step='0']::before{background:radial-gradient(circle,#e9ffe9,#c9ffd500 62%);animation:count-flash .5s both}
+@keyframes count-in{0%{transform:scale(3.4) rotate(-9deg);opacity:0}16%{transform:scale(.88) rotate(2deg);opacity:1}
+  27%{transform:scale(1.07) rotate(-1deg)}38%,78%{transform:none;opacity:1}100%{transform:scale(.5);opacity:0}}
+@keyframes count-go{0%{transform:scale(.3)}17%{transform:scale(1.24) rotate(-4deg)}30%,62%{transform:rotate(-3deg);opacity:1}
+  100%{transform:scale(2.6) rotate(-3deg);opacity:0}}
+@keyframes count-flash{from{opacity:.85}to{opacity:0}}
+@keyframes count-hint{to{transform:scale(1.07)}}
+#express.counting #express-direction{visibility:hidden}
+#express.overboard #gaspar{background:var(--hot);color:#fff;animation:count-hint .3s infinite alternate}
+@media(max-height:540px){#express #express-count{padding-bottom:4vh}}
+@media(prefers-reduced-motion:reduce){
+  #express-number,#express-count::before,#express-count span,#express.overboard #gaspar{animation:none!important}
 }
