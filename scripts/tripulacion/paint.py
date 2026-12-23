@@ -7,7 +7,7 @@ from mh import TMP,OUTPUT
 from people import people
 CARA='cara' in people[sys.argv[1]]
 id=sys.argv[1];OUT=sys.argv[2] if len(sys.argv)>2 else OUTPUT
-SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':None,'patoso':None}
+SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
 Z=np.load(f'{TMP}/bake-{id}.npz');D=pickle.load(open(f'{TMP}/bake-{id}.pkl','rb'));pid=Z['pid'];SZ=pid.shape[0];part=D['part'];pxm=D['pxm'];rng=np.random.default_rng(3)
 lin=lambda c:np.where(np.array(c)<=.04045,np.array(c)/12.92,((np.array(c)+.055)/1.055)**2.4)
 hexl=lambda h:lin([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
@@ -43,7 +43,7 @@ for k,i in part.items():
     front=y<D['ear'][1] if 0 else y<0
     if k in('head','arms'):
         c=lin(np.clip(tex(f"skin_{people[id]['skin']}.jpg",uv),0,1));g=c.mean(1,keepdims=True)
-        tan={'nemo':(.80,.60,.47),'gabi':(.70,.50,.38),'infiesta':(.80,.59,.46),'patoso':(.80,.61,.48)}[id];c=c*np.array(tan)*1.05
+        tan={'nemo':(.80,.60,.47),'gabi':(.72,.52,.40),'infiesta':(.80,.59,.46),'patoso':(.80,.61,.48)}[id];c=c*np.array(tan)*1.05
         # wind and sun: blood near the nose, cheeks and ears, freckled pigment
         if k=='head':
             w=np.exp(-((q[:,0]/.021)**2+((q[:,2]-D['nose'][2]-.008)/.017)**2+((q[:,1]-D['nose'][1]+.01)/.03)**2))*.55+np.exp(-(((abs(q[:,0])-.045)/.017)**2+((q[:,2]-D['nose'][2]+.002)/.017)**2))*.42*(q[:,1]<-.06)+np.exp(-((abs(q[:,0])-.082)/.012)**2)*.35
@@ -56,7 +56,7 @@ for k,i in part.items():
                 hc=np.array({'gabi':(.040,.025,.019),'infiesta':(.085,.05,.032)}.get(id,(.055,.034,.024)))
                 for (Ue,Le) in D['edges']:
                     sg=np.sign(Ue[0,0]);ax=q[:,0]*sg;u,l=Ue[:,0]*sg,Le[:,0]*sg;i0,i1=min(u[0],l[0])-.001,u[-1]+.002;t=(ax-i0)/(i1-i0);hi=np.interp(ax,u,Ue[:,2]);lo=np.interp(ax,l,Le[:,2]);cc,hh=(hi+lo)/2,(hi-lo)/2*(1.05-.35*np.clip(t,0,1))+.0006
-                    d=np.clip(1.5-abs(q[:,2]-cc)/hh,0,1)*ss(0,.12,t)*(1-ss(.84,1,t))*(q[:,1]<D['eye'][1]+.03)*np.clip(.62+.14*a2,0,.9);c=c*(1-d[:,None])+hc*d[:,None]
+                    d=np.clip(1.5-abs(q[:,2]-cc)/hh,0,1)*ss(0,.12,t)*(1-ss(.84,1,t))*(q[:,1]<D['eye'][1]+.03)*np.clip(.40+.16*a2,0,.8);c=c*(1-d[:,None])+hc*d[:,None]
                 for L_,wd,am in zip(D['lids'],(.0011,.0011,.0007,.0007),(.85,.85,.45,.45)):
                     d=cKDTree(L_).query(q)[0];m=am*np.exp(-(d/wd)**2)+.16*np.exp(-(d/.0045)**2);c=c*(1-m[:,None]*np.array([.80,.88,.90]))
             else:
@@ -70,6 +70,13 @@ for k,i in part.items():
             m=ss(.46,.54,1-ex[:,0])*ss(.60,.66,ex[:,1]);cuff=ss(.60,.66,ex[:,1])*(1-ss(.72,.78,ex[:,1]))
             gc=(ink*1.6)[None]*(1+.12*a8+.1*f)[:,None];c=c*(1-m[:,None])+gc*m[:,None];ro=ro*(1-m)+.86*m;h=h*(1-m)+m*(.0009+.00012*a2)
             edge=np.exp(-((1-ex[:,0]-.56)/.03)**2)*m;c=c*(1-edge[:,None]*.0)
+        if k=='arms' and CARA:
+            # sun on the forearm, blood at elbow and knuckles, faint veins
+            ta=ss(-.06,.10,t2);c=c*(1-ta[:,None]*np.array([.10,.17,.21]))
+            back_=ss(-.2,.6,(z-(el+(wr-el)*np.clip(t2/np.linalg.norm(wr-el),0,1)[:,None])[:,2])/.03)
+            eb=np.exp(-((A-el)**2).sum(1)/.045**2)*.8;hl=np.linalg.norm(wr-el);kn=np.exp(-((t2-hl-.092)/.014)**2)*back_*.9+np.exp(-((t2-hl-.128)/.010)**2)*back_*.5;bl=np.clip(eb+kn,0,1)[:,None];c=c*(1-bl*np.array([.06,.22,.20]))
+            vn=np.exp(-(np.sin(y*48+z*20+t2*9+1.3*a160)/.10)**2)*ss(.08,.16,t2)*(1-ss(hl+.05,hl+.09,t2))*back_;h+=vn*.00035;c=c*(1-vn[:,None]*np.array([.045,.015,.0]))
+            ro=ro+.06
         put(M,c);hgt[M]=h;rough[M]=ro
     elif k=='jacket':
         if id=='nemo':
@@ -87,7 +94,7 @@ for k,i in part.items():
         elif id=='patoso': # plain cotton tee
             c=np.tile(hexl(0xdedfdc),(len(x),1));h=.00006*a2+.00004*f;ro=np.full(len(x),.95)
             hem=(abs(along-(.62*Lu-.016))<.0008)*isarm+(abs(z-hip)<.0008)*~isarm;cl=np.exp(-((z+.35*np.maximum(0,-y-.02)-(neck-.012))/.0010)**2)*(abs(x)<.11)*~isarm;h-=(hem+cl)*.0004;c=c*(1-.12*np.clip(hem+cl,0,1)[:,None])
-        elif id=='infiesta': # hand-dyed cotton shirt with wooden buttons
+        elif people[id].get('prenda')=='hippie': # hand-dyed cotton shirt with wooden buttons
             c=tiedye(x,y,z,a8,a40,a160,isarm,along);h=.00007*np.sin(x*2*np.pi/.0016)*np.sin(z*2*np.pi/.0016)+.00005*a2+.00005*f;ro=np.full(len(x),.94);zv=neck-.135
             hem=(abs(along-(.80*Lu-.018))<.0008)*isarm+(abs(z-(hip-.032))<.0008)*~isarm;h-=hem*.0003;c=c*(1-.18*hem[:,None])
             pl=band(x,-.014,.014)*front*(z<zv+.01)*~isarm;h+=pl*.0007;st=np.exp(-((abs(x)-.0125)/.0006)**2)*pl;h-=st*.0004;c=c*(1-.18*st[:,None])
@@ -111,7 +118,7 @@ for k,i in part.items():
             m=nd.map_coordinates(T,np.stack([(.5-(z-(neck-.115))/.0105)*150,(x-.062)/.062*900]),order=1)*front*~isarm;c=c*(1-m[:,None])+hexl(0xc9d65a)*(1+.2*np.sin((x+z)*2*np.pi/.0011))[:,None]*m[:,None];h+=m*.0006
         c=c*(1+.03*a40+.035*a160+.012*f)[:,None];put(M,c);hgt[M]=h;rough[M]=ro
     elif k=='trousers':
-        c=np.tile(hexl({'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0xb9a988,'patoso':0xc77f78}[id]),(len(x),1));kz=D['knee'][2]
+        c=np.tile(hexl({'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0xb9a988 if people[id].get('prenda')=='hippie' else 0x26344a,'patoso':0xc77f78}[id]),(len(x),1));kz=D['knee'][2]
         kn=band(z,kz-.10,kz+.085,.001)*front*(id not in('patoso','infiesta'));c=c*(1-.0*kn[:,None])+kn[:,None]*hexl(0x26323c if id!='infiesta' else 0x2f302a)*.55;h=kn*.0008+.00007*a2+.00003*f
         sm=np.exp(-((y+.01)/.0012)**2)*(z<hip-.1);h-=sm*.0005;c=c*(1+.07*a40+.06*a160+.03*f)[:,None]
         put(M,np.clip(c,0,1));hgt[M]=h;rough[M]=.78-.06*kn
@@ -119,6 +126,8 @@ for k,i in part.items():
         a=np.arctan2(q[:,0],-(q[:,1]-D['Hc'][1]));e=np.arctan2(q[:,2]-D['Hc'][2],np.hypot(q[:,0],q[:,1]-D['Hc'][1]));h=.00004*a2;ro=np.full(len(x),.95)
         if k=='hat' and id=='nemo':
             cw=(np.cos(a*62));row=np.cos(e*.1*2*np.pi/.0048+np.pi*(cw>0));h=.0007*cw+.00028*row*abs(cw)+.00012*a2+.00006*f;c=hexl(0x1d3350)*(1+.30*cw+.10*row+.10*f+.05*a40)[:,None]
+        elif k=='hat' and id=='infiesta': # off-white felt with a bound edge
+            c=hexl(0xe9e2d2)*(1+.020*a40+.018*a160+.03*f+.015*a8)[:,None];h=.00006*f+.00008*a2+.00005*a8;ro[:]=.93
         elif k in('hat','brim','brimlow','button'):
             c=np.tile(hexl(0xb3a589 if id!='gabi' else 0xd6d2c4),(len(x),1));seam=0*a
             if k=='hat':
@@ -188,25 +197,31 @@ gx,gy=grad(1),-grad(0);n=Z['n']*2-1;n[~valid]=(0,0,1);n[np.linalg.norm(n,axis=2)
 lim=lambda g:g/np.sqrt(1+(g/.9)**2)
 n=np.stack([n[...,0]/np.maximum(.25,n[...,2])-lim(gx),n[...,1]/np.maximum(.25,n[...,2])-lim(gy),np.ones((SZ,SZ))],-1);n/=np.linalg.norm(n,axis=2,keepdims=True)
 # bleed the islands outwards so mip levels never pull in the background
-idx=nd.distance_transform_edt(~valid,return_distances=False,return_indices=True);col=col[idx[0],idx[1]];n=n[idx[0],idx[1]];ro=np.clip(rough,.04,1)[idx[0],idx[1]]
+idx=nd.distance_transform_edt(~valid,return_distances=False,return_indices=True);col=col[idx[0],idx[1]];n=n[idx[0],idx[1]];ro=np.clip(rough,.04,1)[idx[0],idx[1]];alpha=alpha[idx[0],idx[1]]
 if CARA:
     from hair import strip,STRIP
-    v_,a_=strip(SZ);nr=len(v_);col[:nr]=v_[...,None];alpha[:nr]=a_;alpha[nr:]=np.where(pid[nr:]>=0,alpha[nr:],1);n[:nr]=(0,0,1);ro[:nr]=.52
+    nr=int(SZ*STRIP);n[:nr]=(0,0,1);ro[:nr]=.60;alpha[:nr]=1
 else:col[:int(SZ*.013)]=1;n[:int(SZ*.013)]=(0,0,1);ro[:int(SZ*.013)]=.55
 sr=np.where(col<=.0031308,col*12.92,1.055*col**(1/2.4)-.055)
 import os;os.makedirs(OUT,exist_ok=True)
 rgb=(sr*255+.5).astype('u1')
+if CARA:
+    # strands live in their own small map, shared by everybody
+    v_,a_=strip();L_=(np.clip(v_,0,1)*255+.5).astype('u1');Image.fromarray(np.dstack([L_,L_,L_,(a_*255+.5).astype('u1')])).save(OUT+'pelo.webp',quality=88,method=5,exact=True)
 if CARA:rgb=np.dstack([rgb,(np.clip(alpha,0,1)*255+.5).astype('u1')])
 Image.fromarray(rgb).save(OUT+id+'-color.webp',quality=82,method=5,exact=True)
 # red, green: tangent normal; blue: roughness (z is rebuilt in the shader)
 Image.fromarray((np.stack([n[...,0]*.5+.5,n[...,1]*.5+.5,ro],-1)*255+.5).astype('u1')).save(OUT+id+'-relief.webp',quality=84,method=5)
 # geometry
 app=lambda v:np.stack([-v[...,0],v[...,2],v[...,1]],-1)
-P=[];N=[];U=[];C=[];W=[];F=[];o=0;groups={}
+P=[];N=[];U=[];C=[];W=[];F=[];K=[];o=0;groups={}
+# fourth byte of the normal: texels per metre over 20, + skin, - cloth, 0 the rest
+SOFT=('jacket','trousers','hat','vest','web','lapel','scarf','tail','band','crown','brim','brimlow')
+def weft(k):return max(1,min(127,round(pxm[k]/20)))*(1 if k in('head','arms') else -1 if k in SOFT and not(k=='hat' and id=='infiesta') else 0)
 nb=len(D['bones'])
 for k,I in D['info'].items():
     T=I['T'];u=I['uv'];key=np.concatenate([T.reshape(-1,1).astype(float),np.round(u.reshape(-1,2)*65535)],1);un,inv=np.unique(key,axis=0,return_inverse=True);v=un[:,0].astype(int)
-    P.append(I['q'][v]);N.append(I['N'][v]);U.append(un[:,1:]/65535);C.append(np.full((len(v),4),255));W.append(I['W'][v]);F.append(inv.reshape(-1,3)+o);o+=len(v)
+    P.append(I['q'][v]);N.append(I['N'][v]);U.append(un[:,1:]/65535);C.append(np.full((len(v),4),255));W.append(I['W'][v]);K.append(np.full(len(v),weft(k)));F.append(inv.reshape(-1,3)+o);o+=len(v)
 body=sum(map(len,F))
 head=np.zeros(nb);head[D['bones'].index('head')]=1
 hv=[];hf=[]
@@ -217,18 +232,18 @@ for k,s in D['hs']:
     if room<1:
         ok=np.random.default_rng(9).random(s['r'].max()+1)<room*.99;kv=ok[s['r']];mp=np.cumsum(kv)-1;kf=kv[s['f'][:,0]];rr=np.cumsum(ok)-1
         s=dict(uv=s['uv'][kv] if 'uv' in s else None,v=s['v'][kv],n=s['n'][kv],c=s['c'][kv],r=rr[s['r'][kv]],f=mp[s['f'][kf]])
-    v=s['v'];P.append(v);N.append(s['n']);U.append(np.where(s['uv'][:,1:]<0,[[.5,1-STRIP*.965]],np.c_[s['uv'][:,0],1-s['uv'][:,1]*.92*STRIP]) if CARA else np.tile([.5,1-.005],(len(v),1)));C.append(np.c_[np.clip(s['c'],0,1)*255,np.full(len(v),255)]);W.append(np.tile(head,(len(v),1)));f=s['f']+o;
+    v=s['v'];P.append(v);N.append(s['n']);U.append(np.where(s['uv'][:,1:]<0,[[.5,1-STRIP*.965]],np.c_[s['uv'][:,0],1-s['uv'][:,1]*.92*STRIP]) if CARA else np.tile([.5,1-.005],(len(v),1)));C.append(np.c_[np.clip(s['c'],0,1)*255,np.full(len(v),255)]);W.append(np.tile(head,(len(v),1)));K.append(np.zeros(len(v)));f=s['f']+o;
     # shuffle whole strands so a shorter draw range thins the hair evenly
     r=s['r'][s['f'][:,0]];perm=rng.permutation(r.max()+1);hf.append((f,perm[r]/len(perm)));o+=len(v)
 f=np.concatenate([a for a,_ in hf]);w=np.concatenate([b for _,b in hf]);F.append(f[np.argsort(w,kind='stable')])
-P,N,U,C,W=(np.concatenate(a) for a in(P,N,U,C,W));F=np.concatenate(F)
+P,N,U,C,W=(np.concatenate(a) for a in(P,N,U,C,W));K=np.concatenate(K);F=np.concatenate(F)
 print(id,'verts',len(P),'tris',len(F),'body',body)
 assert len(P)<65536
 P=app(P);N=app(N);lo,hi=P.min(0),P.max(0)
 top=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,top,1);w/=w.sum(1,keepdims=True);wi=np.floor(w*255+.5).astype(int);wi[:,0]+=255-wi.sum(1)
 J={k:[round(float(c),5) for c in app(np.asarray(v))] for k,v in D['J'].items()}
-arr={'position':np.round((P-lo)/(hi-lo)*65535).astype('<u2'),'normal':np.c_[np.round(N*127),np.zeros(len(N))].astype('i1'),'uv':np.round(np.clip(U,0,1)*65535).astype('<u2'),'colour':C.astype('u1'),'skin':top.astype('u1'),'weight':wi.astype('u1'),'index':F.astype('<u2')}
+arr={'position':np.round((P-lo)/(hi-lo)*65535).astype('<u2'),'normal':np.c_[np.round(N*127),K].astype('i1'),'uv':np.round(np.clip(U,0,1)*65535).astype('<u2'),'colour':C.astype('u1'),'skin':top.astype('u1'),'weight':wi.astype('u1'),'index':F.astype('<u2')}
 off=0;H={};B=b''
 for k,a in arr.items():b=a.tobytes();b+=b'\0'*(-len(b)%4);H[k]=[off,a.nbytes];off+=len(b);B+=b
-j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
+j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,**({'hair':STRIP} if CARA else {}),'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
 open(OUT+id+'.bin','wb').write(struct.pack('<II',0x31475254,len(j))+j+B)

@@ -3,7 +3,7 @@ import {Fn,abs,cameraPosition,clamp,color,dot,exp,float,max,mix,mx_fractal_noise
   positionWorld,pow,reflect,sin,smoothstep,time,vec2,vec3} from 'three/tsl'
 import {bodyFor,retryBody} from './crew-body.ts'
 import {greetTime,type Role} from './crew-greet.ts'
-import {onFeet,parseHands,type Hands,type Standing} from './crew-stand.ts'
+import {onFeet,parseHands,fists,type Hands,type Standing} from './crew-stand.ts'
 import {dolphin} from './dolphin.ts'
 import {noise} from './noise.ts'
 import {boatLocker} from './player-boat.ts'
@@ -253,9 +253,10 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     if(!own){
       hands.set(id,'pending')
       void fetch('./tripulacion/'+id+'-manos.bin').then(r=>{
+        if(r.status===404)return
         if(!r.ok)throw new Error('Manos '+r.status)
         return r.arrayBuffer()
-      }).then(data=>hands.set(id,parseHands(data))).catch(()=>{setTimeout(()=>hands.delete(id),2500)})
+      }).then(data=>hands.set(id,data?parseHands(data):fists)).catch(()=>{setTimeout(()=>hands.delete(id),2500)})
     }
     if(!body&&!asked.has(id)){
       asked.add(id)
