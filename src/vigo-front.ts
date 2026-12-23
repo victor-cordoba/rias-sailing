@@ -65,7 +65,7 @@ type Site={
 }
 
 export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,height:(x:number,z:number)=>number){
-  const wall=[0xd2c3ae,0xc8baa5,0xc2b9a8,0xe0d9c9,0xd7ccbf,0xbeb8b0,0xe8e5dc]
+  const wall=[0xd9cab1,0xc9b6a5,0xc1bdb6,0xf1eadb,0xe4cdb9,0xbeb8b0,0xf2f1e9]
   const clay=[0x83584a,0xa66348,0x875144,0x9c634d,0x614d46]
   const trim=0xd6cdbb,granite=0xafa99b,soffit=0x766f66
   for(const [i,row] of terraces.entries()){
@@ -74,6 +74,7 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
     for(const [k,f] of row.floors.entries()){
       const id=13*i+k*7,tone=wall[(id+k)%wall.length]
       const court=(i%7===1||k%3===1)&&i>5
+      const near=i<6||i>=13&&i<17
       const tall=f>7,enclosed=tall||(f>=5&&id%5!==2)
       const x=span*(k+.5),w=span-.12,d=row.depth
       const q=at(x,0),g=height(q.x,q.z)
@@ -99,16 +100,36 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
         put(clay[(id+k)%clay.length],x,eaves+.11,d/2,w+.24,2.43+(id%4)*.27,d+.74,'hip')
         put(tone,x-w*.33,eaves+1.94,d*.54,1.07,3.59,1.15)
         put(soffit,x-w*.33,eaves+3.8,d*.54,1.32,.25,1.47,'balcony')
+        if(near){
+          const ridge=eaves+2.54+(id%4)*.27
+          put(0x6d493e,x,ridge,d/2,.54*w,.19,.29,'balcony')
+          if(id%3!==2){
+            const offset=x+(id%2?-1:1)*w*.145
+            put(trim,offset,eaves+1.1,d*.29,2.47,1.88,d*.24,'balcony')
+            put(0x2a3c43,offset,eaves+1.38,d*.17,1.88,1.13,.16,'balcony')
+            put(granite,offset,eaves+1.38,d*.16,.107,1.14,.14,'balcony')
+            put(0x674e49,offset,eaves+2.11,d*.29,2.86,.21,d*.31,'balcony')
+          }
+        }
       }else{
         put(granite,x+.09*w,eaves+1.77,d*.58,.47*w,3.32,d*.53,'house')
         put(soffit,x+.09*w,eaves+3.54,d*.58,.49*w,.39,d*.56)
+        if(near){
+          put(trim,x,eaves+.56,.06,w,.89,.29,'balcony')
+          put(soffit,x,eaves+1.01,.06,w+.14,.14,.46,'balcony')
+          if(id%3!==0){
+            const pole=x-.085*w
+            put(0x414747,pole,eaves+5.51,d*.43,.12,3.77,.12,'balcony')
+            for(const side of [-1,1])put(0x414747,pole+side*.56,eaves+6.9+side*.25,d*.43,1.37,.083,.09,'balcony')
+          }
+        }
       }
       // Tall west wing with twin recessed stacks of smoked-glass
       // balconies and a cap independent from the lower blocks.
       if(f>9){
         for(const dir of [-1,1]){
           const end=x+dir*w*.318
-          put(0x365059,end,shop+h*.5,-.29,w*.245,h-.27,.9,'pane')
+          put(0x33484e,end,shop+h*.5,-.29,w*.245,h-.27,.9,'pane')
           // Three lights per recessed stack. Unequal curtains sit behind
           // the parapets, so the glazing still reads through the corners.
           for(const rib of [-1,1]){
@@ -116,13 +137,18 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
           }
           for(let j=1;j<f-1;j++){
             const y=shop+j*3.19
-            if((j*3+dir+1)%5<2){
-              const left=(j%3)-1
-              put(j%2?0x9f9d91:0x909895,end+left*w*.245/3,y+2.47,-.764,w*.245/3-.14,1.16,.045,'balcony')
+            const module=w*.245/3
+            if((j*3+dir+1)%5<3){
+              const left=((j+dir+1)%3)-1
+              const drop=[.76,1.36,2.48,1.91][(j+dir)%4]
+              put(j%2?0xc1b9a7:0x929789,end+left*module,y+3.02-drop/2,-.766,module-.14,drop,.045,'balcony')
             }
+            put(0x293739,end,y+2.91,-.855,w*.245,.38,.22,'balcony')
+            put(0x837d6c,end,y+2.67,-.859,w*.245,.094,.18,'balcony')
             put(soffit,end,y,-1.14,w*.26,.24,1.26,'balcony')
             put(trim,end,y+.09,-1.68,w*.26,.25,.23,'balcony')
-            put(0x718084,end,y+.61,-1.72,w*.26,.91,.116,'balcony')
+            put((j+dir)%3?0x677574:0x7f8983,end,y+.61,-1.72,w*.26,.91,.116,'balcony')
+            for(const step of [-1,1])put(0xa9aaa3,end+step*module*.5,y+.61,-1.79,.093,.92,.12,'balcony')
             put(0xedeae1,end,y+1.1,-1.73,w*.26,.067,.15,'balcony')
             for(const side of [-1,1])put(0x566164,end+side*w*.128,y+.61,-1.24,.1,.91,.95,'balcony')
           }
@@ -138,7 +164,7 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
       }
       // Short returns and valances on the first two seaward rows.
       // Keep all extra pieces in the existing near-detail sector.
-      if((i<6||i>=13&&i<17)&&!tall){
+      if(near&&!tall){
         const blind=[0x44695f,0x987561,0xb6a781,0x4d6675][id%4]
         if(id%3!==2){
           const u=x+(id%2?-1:1)*w*.14
@@ -153,6 +179,8 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
             put(j%4===id%4?0xa6a296:0x51646b,edge,y+1.64,-.96,w*.209,2.71,.09,'balcony')
             put(0xdedbd0,edge,y+1.64,-1.025,.122,2.75,.115,'balcony')
             put(0xdedbd0,edge,y+.46,-1.03,w*.22,.19,.12,'balcony')
+            put(0x373e3c,edge,y+2.83,-1.06,w*.215,.27,.08,'balcony')
+            if((id+j)%3===1)put(0xb7b2a1,edge+w*.05,y+2.22,-1.04,w*.093,.95,.082,'balcony')
           }
         }
       }

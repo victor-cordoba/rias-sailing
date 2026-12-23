@@ -11,6 +11,14 @@ const read=name=>{
 }
 for(const id of Object.keys(greetTime))test(id+' saluda de pie, sin saltos, y vuelve al reposo',()=>{
   const {header,geo}=parseBody(read(id+'.bin')),hands=parseHands(read(id+'-manos.bin'))
+  const {normal,weft}=geo.attributes
+  assert.equal(weft.data,normal.data)
+  assert.equal(weft.offset,0)
+  assert.equal(weft.itemSize,4)
+  assert.equal(weft.normalized,true)
+  for(let i=0;i<header.vertices;i+=127){
+    assert.ok(Math.abs(weft.getW(i)-Math.max(-1,normal.array[4*i+3]/127))<1e-6)
+  }
   const b=build(header.joints,header.box[0][1]),{solve,matrices}=crewSolver(header)
   let before,most=0
   for(let t=-1;t<greetTime[id]+.5;t+=1/60){

@@ -3,6 +3,7 @@ import {foamMaterial} from './sea-surface.ts'
 import {Fn,If,float,positionWorld,smoothstep,texture,uniform,vec2} from 'three/tsl'
 import {catFrame,patin} from './cat-lines.ts'
 import {station} from './hull.ts'
+import {flank,hullLight,writeHullOptics} from './hull-reflection.ts'
 import {cruiserFrame,dinghyFrame} from './sections.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import type {State} from './sim.ts'
@@ -27,37 +28,48 @@ function rail(id:BoatId,z:number){
   return {w:.985*beam,y:sheer,crown:0,well:0}
 }
 
+// One static lookup per boat. The dinghy uses B for its footwell. On
+// the J/80, BA instead describe the tangent and depth of the round bilge.
+export function writeDeckMask(bytes:Uint8Array,id:BoatId){
+  const count=bytes.length/4
+  for(let i=0;i<count;i++){
+    const aft=fleet[id].length*(i/(count-1)-.5),p=rail(id,aft)
+    const side=id==='j80'?flank(aft):undefined
+    bytes[4*i]=Math.round(p.w*127.5)
+    bytes[4*i+1]=Math.round((p.y-.024)*127.5)
+    bytes[4*i+2]=Math.round((side?.taper??p.well)*255)
+    bytes[4*i+3]=Math.round((side?.rise??1)*255)
+  }
+}
+
 // Cut only water that has risen into the deck or footwell. Removing a
 // whole column down to the seabed would leave daylight under a lifted bow.
 // Both the ocean and the world-fixed foam use the same inverse rigid pose.
 function sealDeck(){
-  const count=128,bytes=new Uint8Array(count*4)
-  const plan=new T.DataTexture(bytes,count,1)
+  const count=128,bytes=new Uint8Array(count*8)
+  const plan=new T.DataTexture(bytes,count,2)
   plan.magFilter=plan.minFilter=T.LinearFilter
   const centre=uniform(new T.Vector3()),x=uniform(new T.Vector3())
   const y=uniform(new T.Vector3()),z=uniform(new T.Vector3())
   const half=uniform(0),scale=uniform(0),spacing=uniform(0)
+  const footwell=uniform(0),hull=hullLight(plan,centre,x,y,z)
   function profile(id:BoatId){
     spacing.value=id==='cat16'?patin:0
-    const length=fleet[id].length
-    for(let i=0;i<count;i++){
-      const p=rail(id,length*(i/(count-1)-.5))
-      bytes[4*i]=Math.round(p.w*127.5)
-      bytes[4*i+1]=Math.round((p.y-.024)*127.5)
-      bytes[4*i+2]=Math.round(p.well*255)
-      bytes[4*i+3]=255
-    }
+    footwell.value=id==='ilca'?1:0
+    writeDeckMask(bytes.subarray(0,4*count),id)
+    writeHullOptics(bytes.subarray(4*count),id)
+    hull.dimensions(id)
     plan.needsUpdate=true
-    scale.value=(count-1)/(count*length)
+    scale.value=(count-1)/(count*fleet[id].length)
   }
   function seal(material:T.MeshStandardNodeMaterial|T.MeshBasicNodeMaterial){
     material.opacityNode=Fn(()=>{
       const keep=float(1).toVar(),q=positionWorld.sub(centre)
       If(q.dot(q).lessThan(36),()=>{
         const u=q.dot(z),beam=q.dot(x).abs().sub(spacing).abs(),height=q.dot(y)
-        const frame=texture(plan,vec2(u.mul(scale).add(.5),.5)).level(float(0))
+        const frame=texture(plan,vec2(u.mul(scale).add(.5),.25)).level(float(0))
         const deck=beam.sub(frame.r.mul(2)).max(frame.g.mul(2).sub(height))
-        const well=beam.sub(frame.b).max(float(.025).sub(height))
+        const well=beam.sub(frame.b.mul(footwell)).max(float(.025).sub(height))
         const outside=deck.min(well).max(u.abs().sub(half))
         keep.assign(smoothstep(-.002,0,outside))
       })
@@ -72,7 +84,7 @@ function sealDeck(){
     y.value.setFromMatrixColumn(boat.matrix,1)
     z.value.setFromMatrixColumn(boat.matrix,2)
   }
-  return {profile,seal,pose}
+  return {profile,seal,pose,...hull}
 }
 
 // A translucent body with broken strands of white water towards the
@@ -139,6 +151,7 @@ export function makeGreenWater(boat:T.Group){
     boat.updateMatrix()
     const length=fleet[s.boat].length
     mask.pose(boat,enabled?length:0)
+    mask.speed.value=enabled?smooth(s.speed,0,4.2):-1
     wash.visible=false
     if(!enabled||s.boat==='cat16')return
     const m=boat.matrix.elements,vertical=Math.max(.42,m[5])
@@ -219,5 +232,5 @@ export function makeGreenWater(boat:T.Group){
     p.needsUpdate=c.needsUpdate=uv.needsUpdate=true
     wash.visible=true
   }
-  return {seal:mask.seal,update}
+  return {seal:mask.seal,reflection:mask.reflection,update}
 }

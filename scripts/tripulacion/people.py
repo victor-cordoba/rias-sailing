@@ -23,7 +23,7 @@ def both(d):
     return o
 E_='expression/units/caucasian/'
 # limbs of somebody who sails: the average body has them as smooth as hoses
-def limbs(k):return {'armslegs/lr-lowerarm-muscle-incr':.75*k,'armslegs/lr-upperarm-muscle-incr':.50*k,'armslegs/lr-upperarm-shoulder-muscle-incr':.35*k,'armslegs/lr-lowerleg-muscle-incr':.80*k,'armslegs/lr-upperleg-muscle-incr':.45*k,'torso/torso-muscle-pectoral-incr':.25*k,'armslegs/lr-lowerarm-fat-decr':.20*k}
+def limbs(k):return {'armslegs/lr-lowerarm-muscle-incr':.60*k,'armslegs/lr-upperarm-muscle-incr':.35*k,'armslegs/lr-upperarm-shoulder-muscle-incr':.10*k,'armslegs/lr-lowerleg-muscle-incr':.05*k,'armslegs/lr-upperleg-muscle-incr':.05*k,'armslegs/lr-lowerarm-fat-decr':.20*k,'torso/torso-vshape-decr':.5,'buttocks/buttocks-volume-decr':.7}
 # `cabeza` marks a generated head: how far below the chin its neck is cut,
 # whether scraps of a collar hang from it, and colours to put right.
 people={
@@ -35,9 +35,9 @@ people={
    E_+'mouth-corner-puller':.32,E_+'eye-left-slit':.08,E_+'eye-right-slit':.08}),
  # Infiesta, Gabi and Patoso are friends of the owner and agreed to appear.
  # Their faces come from caras.json, fitted by ajuste.py to measurements.
- 'gabi':dict(cabeza=dict(corte=.021,sombra=.24,piel=0xb98468,gorra=0x9c9484),skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.05),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.0,E_+'eye-right-closure':0.0,E_+'mouth-corner-puller':.10}),
- 'infiesta':dict(prenda='sudadera',cabeza=dict(corte=.034,placas=True),skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.12),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.03,E_+'eye-right-closure':0.03,E_+'mouth-corner-puller':.12}),
- 'patoso':dict(cabeza=dict(corte=.034,pelo=0x33241b),skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.05),**both({**limbs(1.),'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
+ 'gabi':dict(cabeza=dict(alto=1.75,corte=.021,sombra=.24,piel=0xb98468,gorra=0x9c9484),skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.05),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.0,E_+'eye-right-closure':0.0,E_+'mouth-corner-puller':.10}),
+ 'infiesta':dict(prenda='sudadera',cabeza=dict(alto=1.80,corte=.034,placas=True),skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.06),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.03,E_+'eye-right-closure':0.03,E_+'mouth-corner-puller':.12}),
+ 'patoso':dict(cabeza=dict(alto=1.80,corte=.034,pelo=0x33241b,escala=1.10),skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.05),**both({**limbs(1.),'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
  # The owner, dressed up; agreed too.
  'pirata':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.22,.35),**both({'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
  'capitan':dict(skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
