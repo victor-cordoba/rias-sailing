@@ -309,5 +309,5 @@ export function expressDriver(parent:T.Group,jet:boolean){
     }
     texture.dispose()
   })
-  return {face,hat,visor}
+  return {coat,face,hat,visor}
 }
