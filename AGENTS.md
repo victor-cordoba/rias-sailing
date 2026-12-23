@@ -1,6 +1,6 @@
 # O Capitán do Carallo - Conquista las Rías Baixas
 
-**Desarrollo reanudado el 22 de diciembre de 2026 (UTC)** por indicación del propietario, con Claude como relevo de Codex. Sigue vigente gastar el mínimo de Actions: `[skip ci]` en los commits y las comprobaciones en local. Al retomar, comprobar [el punto de relevo](NEXT_TASKS.md), la rama y las PR por si otro hilo ha avanzado. La tarea horaria sigue pausada.
+**Desarrollo reanudado el 22 de diciembre de 2026 (UTC)** por indicación del propietario, con relevo de Codex. Sigue vigente gastar el mínimo de Actions: `[skip ci]` en los commits y las comprobaciones en local. Firmar los commits como `victor-cordoba <hola@victorcordoba.com>`, sin coautores, enlaces de sesión ni textos de «generado por» en commits, PR o documentos. Al retomar, comprobar [el punto de relevo](NEXT_TASKS.md), la rama y las PR por si otro hilo ha avanzado. La tarea horaria sigue pausada.
 
 Conserva el nombre comercial, el lema y las tildes. Habla en español de España. Este repositorio privado es `victor-cordoba/rias-sailing`, independiente de Learn. El jugador dirige el desarrollo desde el iPad y necesita probar en Safari con el Mac apagado. La prioridad es navegar, leer el mar y reconocer las Rías Baixas desde cubierta.
 

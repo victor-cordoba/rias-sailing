@@ -2,9 +2,9 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 221 commits de `main` hasta la publicación de la portada, en orden y en hora UTC. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que firma Claude en Git.
+Los 221 commits de `main` hasta la publicación de la portada, en orden y en hora UTC. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude Opus 5.6.
 
-All 221 commits on `main` up to the new front page, in order, UTC times. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits authored by Claude in Git.
+All 221 commits on `main` up to the new front page, in order, UTC times. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude Opus 5.6.
 
 <details>
 <summary><strong>0.15.0</strong> · 17 commits · 23/12 01:07 → 23/12 04:00</summary>
