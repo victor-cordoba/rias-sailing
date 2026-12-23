@@ -281,3 +281,11 @@ Modelos originales en [gamelas.ts](src/gamelas.ts) con [carpintería compartida]
 ## ILCA · Regatista y cincha
 
 Geometría, guantes y posturas originales. [Referencias fotográficas y vistas propias](docs/revisiones/ilca-hiking/). Se consultaron las fotos de ILCA como referencia visual y se mantuvieron fuera de la distribución conforme a las [exclusiones de licencia](https://github.com/morgan3d/sailing/blob/f08b1501e1c22047690da6755db33e38b310a6fa/LICENSE.txt#L2). Los JPEG de diagnóstico del repositorio se generaron a partir de las mallas del juego.
+
+## Tripulación modelada
+
+`public/tripulacion/` contiene a Nemo, Gaby e Infiesta y las versiones ligeras para rivales y tráfico. Cuerpo, objetivos de forma, esqueleto, pieles, ojos y calzado parten de los datos de [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) y de su paquete de recursos de sistema, publicados bajo **CC0 1.0**, sin atribución obligatoria. Se obtuvieron el 22-12-2026 del paquete npm `ara3d-data`, que los redistribuye con la misma licencia. Solo se incorporan resultados derivados: el paquete original y su programa no forman parte de la app.
+
+Las tres caras son originales y se definen por parámetros en `scripts/tripulacion/people.py`. No se han usado fotografías ni medidas de personas reales. Ropa, gorros, chaleco, pelo, colores y emblemas son propios, simulados y pintados con Blender (GPL, solo como herramienta) y los guiones de esa carpeta. Gaspar conserva su modelo anterior.
+
+Límites: manos modeladas cerradas, sin gestos ni parpadeo; la figura anterior aparece mientras se descarga la nueva o si falla la red.
