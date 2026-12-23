@@ -21,6 +21,9 @@ def decimate(ob,tris):
         active(ob);m=ob.modifiers.new('d','DECIMATE');m.ratio=tris/n;bpy.ops.object.modifier_apply(modifier='d')
 B=p.body[:13380];G=p.G[:13380];gi=lambda *n:G[:,[i for i,x in enumerate(BONES) if x.split('.')[0] in n]].sum(1)
 az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id not in('infiesta','patoso') else 9)
+if id=='gabi':
+    from hair import opening
+    under&=~np.array([opening(q,H,.08) for q in B])
 h=copy(parts['skin'],'head');dele(h,(gi('head','neck')>.35)&(r[:,2]>neck-.05)&~under)
 arms=(gi('hand')>.02) if id not in('gabi','patoso') else (gi('hand','fa1','fa2','ua2')>.2)
 if id=='patoso':arms|=r[:,2]<p.h('lowerleg01.L')[2]+.13;dens['arms']=.8
@@ -55,7 +58,7 @@ bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bp
 bpy.ops.uv.pack_islands(rotate=True,rotate_method='CARDINAL',scale=True,margin_method='FRACTION',margin=.0035,shape_method='CONCAVE');bpy.ops.object.mode_set(mode='OBJECT')
 top=0
 for o in low.values():
-    u=getuv(o,'atlas')*.985;o.data.uv_layers['atlas'].data.foreach_set('uv',u.astype('f').ravel());top=max(top,u.max())
+    u=getuv(o,'atlas')*((1-STRIP*1.03) if 'cara' in p.P else .985);o.data.uv_layers['atlas'].data.foreach_set('uv',u.astype('f').ravel());top=max(top,u.max())
 log('packed',top)
 tree=cKDTree(r);part={k:i for i,k in enumerate(low)}
 def weights(R,k,ob=None):
@@ -144,5 +147,5 @@ bpy.ops.object.bake(type='AO',use_clear=True,margin=6)
 def px(im):
     a=np.zeros(SZ*SZ*4,'f');im.pixels.foreach_get(a);return a.reshape(SZ,SZ,4)[::-1,:,:3].copy()
 np.savez(f'{TMP}/bake-{id}.npz',n=px(img),ao=px(ao)[...,0],pid=pid,**PX);
-import pickle;pickle.dump(dict(info=info,pxm=pxm,part=part,hs=[(k,s) for k,s,_ in hs],J=p.J,Hc=H.c,top=H.top,hip=hip,neck=neck,sh=p.h('upperarm01.L'),el=p.h('lowerarm01.L'),wr=p.h('wrist.L'),eye=p.h('eye.L'),bones=BONES,mouth=p.h('oris05'),emb=co(parts['emblem']).mean(0) if 'emblem' in parts else None,knee=p.h('lowerleg01.L'),nose=p.h('levator06.L'),ear=p.h('head')),open(f'{TMP}/bake-{id}.pkl','wb'))
+import pickle;pickle.dump(dict(info=info,pxm=pxm,part=part,hs=[(k,s) for k,s,_ in hs],J=p.J,Hc=H.c,top=H.top,hip=hip,neck=neck,sh=p.h('upperarm01.L'),el=p.h('lowerarm01.L'),wr=p.h('wrist.L'),eye=p.h('eye.L'),bones=BONES,mouth=p.h('oris05'),emb=co(parts['emblem']).mean(0) if 'emblem' in parts else None,knee=p.h('lowerleg01.L'),nose=p.h('levator06.L'),ear=p.h('head'),edges=fn.get('edges'),lids=fn.get('lids')),open(f'{TMP}/bake-{id}.pkl','wb'))
 log('baked')
