@@ -1,5 +1,8 @@
-type Grid={setXYZ:(i:number,x:number,y:number,z:number)=>void}
+import {j80Membrane} from './j80-membrane.ts'
+
+export type Grid={setXYZ:(i:number,x:number,y:number,z:number)=>void}
 export const sailColumns=25,sailRows=37
+export const shapeJ80=j80Membrane(sailColumns,sailRows)
 
 // Chords turn around the inclined luff, in the sail's own frame. The
 // three corners remain on the rig. The sheet load is dimensionless and

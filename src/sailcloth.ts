@@ -2,6 +2,24 @@ import * as T from 'three/webgpu'
 import {noise} from './noise.ts'
 import {paintSailArt} from './sail-art.ts'
 
+// Three photographic channels, one shared 256² tile. Integrate the
+// albedo and relief into the two maps already drawn in the loft.
+let sample:Uint8ClampedArray|undefined,clothFinish:T.Texture|undefined
+let loading:Promise<void>|undefined
+export function prepareWeave(){
+  return loading??=new T.TextureLoader().loadAsync('./j80/weave.webp').then(tex=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=256
+    const ctx=canvas.getContext('2d')!
+    ctx.drawImage(tex.image,0,0)
+    sample=ctx.getImageData(0,0,256,256).data
+    tex.wrapS=tex.wrapT=T.RepeatWrapping
+    tex.repeat.set(4,8)
+    tex.anisotropy=4
+    clothFinish=tex
+  }).catch(()=>{ /* Keep the stitched procedural cloth when offline. */ })
+}
+
 // UVs run along the chord, so vertical seams converge towards the head.
 // Draw the panel layout once. Camber, seams and corner patches then move
 // with the same mesh and share a single draw call per sail.
@@ -125,14 +143,44 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   let seed=jib?892:481
   for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0
-    const grain=(seed>>>29)-4+((x^y)&1)*3-2
+    const fibre=sample?(sample[4*((x&255)+256*(y&255))]-128)*.17:0
+    const grain=fibre+(seed>>>29)-4+((x^y)&1)*3-2
     for(let ch=0;ch<3;ch++)data[k+ch]+=grain
   }
   c.putImageData(pixels,0,0)
   const map=new T.CanvasTexture(canvas)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=8
-  return {map,bump:relief??used(seamRelief(jib,w,h,panels))}
+  // A second layer of sailcloth blocks more sunlight. The printing
+  // stays registered, but the patches and folded seams transmit less.
+  const back=document.createElement('canvas')
+  back.width=256;back.height=512
+  const b=back.getContext('2d')!
+  b.scale(.5,.5)
+  b.drawImage(canvas,0,0,w,h)
+  b.globalCompositeOperation='source-atop'
+  b.strokeStyle='rgba(39,44,50,.24)'
+  b.lineWidth=9
+  b.strokeRect(3,0,w-6,h-3)
+  for(let row=1;row<panels;row++){
+    const y=h*row/panels
+    b.beginPath()
+    b.moveTo(0,y)
+    b.lineTo(w,y+(sport?0:(jib?18:-9)*row/11))
+    b.stroke()
+  }
+  for(const x of [0,w]){
+    const layers=b.createRadialGradient(x,h,0,x,h,.38*w)
+    layers.addColorStop(0,'rgba(39,44,50,.72)')
+    layers.addColorStop(.52,'rgba(39,44,50,.39)')
+    layers.addColorStop(.54,'rgba(39,44,50,.21)')
+    layers.addColorStop(1,'rgba(39,44,50,0)')
+    b.fillStyle=layers
+    b.fillRect(0,h-.38*w,w,.38*w)
+  }
+  const through=new T.CanvasTexture(back)
+  through.colorSpace=T.SRGBColorSpace
+  return {map,through,roughnessMap:clothFinish,bump:relief??used(seamRelief(jib,w,h,panels))}
 }
 
 // Creases left by folding and flogging. Long in the direction of the
@@ -142,7 +190,14 @@ function used(map:T.DataTexture){
   for(let j=0,p=0;j<h;j++)for(let i=0;i<w;i++,p++){
     const u=i/w,v=j/h
     const crease=(noise(u*3.1+4*v,v*23)-.5)*17+(noise(u*17-9*v,v*61+u*5)-.5)*8
-    data[p]=Math.max(0,Math.min(255,Math.round(data[p]+crease)))
+    // DataTexture begins at the foot. Average the four finer colour
+    // texels per relief texel so the weave stays in register.
+    let fibre=0
+    if(sample){
+      const k=4*((2*i&255)+256*(2*(h-1-j)&255))+2
+      fibre=(sample[k]+sample[k+4]+sample[k+1024]+sample[k+1028]-512)*.083
+    }
+    data[p]=Math.max(0,Math.min(255,Math.round(data[p]+crease+fibre)))
   }
   return map
 }

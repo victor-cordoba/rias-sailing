@@ -1,0 +1,6 @@
+{
+  "j80":     {"width":352,"height":1024,"span":2.75,"length":8,"top":1.32,"bottom":0.37,"reach":0.33},
+  "oceanis": {"width":384,"height":1024,"span":3.84,"length":10.24,"top":2.18,"bottom":0.88,"reach":0.4},
+  "ilca":    {"width":224,"height":640,"span":1.54,"length":4.4,"top":0.48,"bottom":0.02,"reach":0.19},
+  "cat16":   {"width":320,"height":640,"span":2.7,"length":5.4,"top":0.72,"bottom":0.12,"reach":0.22}
+}

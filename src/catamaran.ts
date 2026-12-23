@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {shoulder} from './bow-wave.ts'
 import {foamSheet,foamTexture} from './spindrift.ts'
-import {batch} from './deck.ts'
+import {deckBatch} from './deck.ts'
 
 type Point=[number,number,number]
 
@@ -19,7 +19,7 @@ export const ferryLines=stations.map(([z,w,y]):[number,number,number]=>[z,2.66+w
 export function catamaran(){
   const boat=new T.Group()
   boat.name='Vigo–Cangas · tráfico simulado'
-  const {box,rod,disc,loft,finish}=batch(boat,.045,.43)
+  const {box,rod,disc,loft,finish}=deckBatch(boat,.045,.43)
   const paint=0xf4f3eb,ink=0x10263b,glazing=0x153849,trim=0x859299
   const rail=0xc4c8c6,rubber=0x1c242a,orange=0xd74d14
   // Stations include the sheer. Each demi-hull flares at the shoulder,

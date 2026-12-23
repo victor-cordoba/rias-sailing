@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {bodyFor,bodyPending,dress} from './crew-body.ts'
 import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
+import {cockpit} from './j80-cockpit.ts'
 import {handleHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
@@ -41,7 +42,7 @@ export function skipperPose(s:Watch,helm:number){
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
     const foot:V=wheel?[seat[0]+.184*k,1.175+.065*shift*Math.max(0,k*sin(8*side)),4.24+.109*k*cos(8*side)]:
-      [.244*side+.153*k,.827,seat[2]-.564-.081*k*side]
+      [.305*side+.145*k,cockpit.sole+.086,seat[2]-.5-.067*k*side]
     const knee=hinge(hip,foot,[-.21*side+(.43+shift)*k,wheel?.04:1,-1],.447,.429)
     const shoulder=at(body,k*.195,.474,0)
     let hand:V,angle=yaw
@@ -66,7 +67,7 @@ export function skipperPose(s:Watch,helm:number){
   frames.push(link(base,grip))
   if(!wheel)shafts[1]=frames[14].y
   const tail:V=[seat[0],wheel?1.13:.78,seat[2]+(wheel?.19:.24)]
-  frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,.741,2.52]))
+  frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,cockpit.sole,2.52]))
   return {frames,base,grip,duck,shafts}
 }
 

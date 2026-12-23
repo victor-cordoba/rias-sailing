@@ -121,4 +121,3 @@ export function greeting(id:Role,b:Build,t:number,clock:number):Pose{
     hands,open:Math.max(wave,lost,sheepish),
     feet:[[-.125-.05*trip,0,-.045],[.125+.20*trip,.23*trip,.045-.12*trip*sin((t-1.35)*7)]]})
 }
-

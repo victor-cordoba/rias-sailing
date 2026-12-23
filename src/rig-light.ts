@@ -1,3 +1,5 @@
+import {identification} from './hull-names.ts'
+import {deckContact,polish,stainless,veneer} from './j80-finish.ts'
 import type {sailLight} from './sail-light.ts'
 import {wearTexture} from './weather-wear.ts'
 import {gelcoat} from './gelcoat.ts'
@@ -5,7 +7,7 @@ import * as T from 'three/webgpu'
 import {grainTexture} from './teak.ts'
 import {gripTexture} from './deck-grip.ts'
 import {Fn,attribute,cameraPosition,mix,float,fwidth,texture,output,positionLocal,positionWorld,positionViewDirection,
-  reflectVector,smoothstep,normalView,normalLocal,uniform,vec2,vec3,vec4} from 'three/tsl'
+  reflectVector,transformNormalToView,smoothstep,normalView,normalLocal,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {BoatId} from './fleet.ts'
 
 // Project a deformed panel's actual head, tack and clew towards the deck.
@@ -56,7 +58,7 @@ const feet={
   j80:[[.779,.8,.26,.094],[0,1.036,-.65,.127],[0,.66,2.93,.109]],
   oceanis:[[1.345,1.787,2.97,.112],[.596,1.695,.87,.112],[0,1.084,1.76,.093],[0,1.084,2.51,.093]],
   cat16:[[1,.314,-.455,.078],[1,.36,1.62,.078],[0,.61,-.455,.086]],
-  ilca:[[0,.055,.29,.053],[0,.24,-1.22,.071],[.225,.2,1.74,.072]]
+  ilca:[[0,.055,.29,.053],[0,.24,-1.22,.071],[.089,.235,-.74,.044]]
 }
 function contact(id:BoatId){
   const p=vec3(positionLocal.x.abs(),positionLocal.y,positionLocal.z)
@@ -76,9 +78,18 @@ export function rigLight(){
   const azimuth=uniform(new T.Vector3(1,0,0)),incident=uniform(new T.Vector3())
   function finish(mesh:T.Mesh,base:T.MeshStandardMaterial,id:BoatId,deck:boolean){
     const metal=base.metalness>=.24
-    const surface=new T.MeshStandardNodeMaterial({vertexColors:base.vertexColors,side:base.side,
+    const hull=typeof document!=='undefined'&&mesh.userData.topsides===true
+    // Only the exterior shell needs a second specular lobe. Small
+    // fittings keep the standard shader and all existing draw batches.
+    const Material=hull?T.MeshPhysicalNodeMaterial:T.MeshStandardNodeMaterial
+    const surface=new Material({vertexColors:base.vertexColors,side:base.side,alphaTest:base.alphaTest,
       roughness:base.roughness,metalness:base.metalness,map:base.map,
-      color:base.color,bumpMap:base.bumpMap,bumpScale:base.bumpScale})
+      color:base.color,bumpMap:base.bumpMap,bumpScale:base.bumpScale,
+      normalMap:base.normalMap,roughnessMap:base.roughnessMap})
+    const j80=id==='j80'&&typeof document!=='undefined'
+    const sole=j80&&!!base.roughnessMap&&!!base.normalMap
+    if(typeof document!=='undefined'&&base.metalness>.4&&base.vertexColors&&!base.map)
+      stainless(surface,base.name==='Inox J/80')
     const grip=mesh.geometry.hasAttribute('deckGrip')?attribute('deckGrip','float'):undefined
     const wood=mesh.geometry.hasAttribute('plank')?attribute('plank','vec4'):undefined
     const acrylic=mesh.geometry.hasAttribute('acrylic')?attribute('acrylic','float'):undefined
@@ -97,7 +108,6 @@ export function rigLight(){
       surface.roughnessNode=mix(float(base.roughness),float(.245),ash.y)
       surface.metalnessNode=mix(float(base.metalness),float(0),ash.y)
     }
-    if(wood)surface.roughnessNode=mix(float(base.roughness),float(.76),smoothstep(0,.01,wood.z))
     if(deck){
       // Polyester is never optically flat: long waves in the mould bend the
       // horizon, dust dulls the gloss and rain draws runs down the topsides.
@@ -106,16 +116,42 @@ export function rigLight(){
       const flat=texture(wearTexture(),positionLocal.xz.mul(.71)).mul(flank.oneMinus())
       const tall=texture(wearTexture(),vec2(positionLocal.z.mul(.83).add(side),positionLocal.y.mul(.31))).mul(flank)
       const wear=flat.add(tall)
-      const paint=base.vertexColors?attribute('color','vec3'):vec3(base.color.r,base.color.g,base.color.b)
+      const paint=hull?identification(id):base.vertexColors?attribute('color','vec3'):vec3(base.color.r,base.color.g,base.color.b)
       const soil=wear.b.sub(.42).max(0).mul(.55).add(tall.g.mul(.2)).add(wear.r.sub(.5).mul(.07))
       const scum=smoothstep(.02,.3,positionLocal.y).oneMinus().mul(flank).mul(wear.r.add(.4)).mul(.34)
       surface.vertexColors=false
       surface.colorNode=vec4(paint.mul(mix(vec3(1),vec3(.62,.55,.42),soil.add(scum).clamp(0,.6))),1)
       const gloss=float(id==='cat16'||id==='ilca'?.2:.15).add(wear.r.mul(.16)).add(soil.mul(.5))
-      surface.roughnessNode=gloss.max(float(base.roughness).sub(.27).max(0).add(.12))
+      const baseGloss=gloss.max(float(base.roughness).sub(.27).max(0).add(.12))
       const p=positionLocal.mul(vec3(3.1,4.3,2.2))
       const fair=vec3(p.z.add(p.y).sin(),p.x.add(p.z.mul(1.7)).sin(),p.y.sub(p.z.mul(.6)).cos()).mul(.007)
-      surface.normalNode=normalView.add(fair).normalize()
+      const finish=polish()
+      const formed=normalLocal.add(fair)
+      const detail=finish?formed.add(finish.slope):formed
+      surface.normalNode=transformNormalToView(detail.normalize())
+      surface.roughnessNode=finish?baseGloss.add(finish.haze.mul(.28)).clamp(.135,.87):baseGloss
+      if(surface instanceof T.MeshPhysicalNodeMaterial){
+        const buffed=grip?grip.oneMinus():float(1)
+        const wet=smoothstep(.02,.29,positionWorld.y.sub(datum)).oneMinus()
+        surface.clearcoatNode=buffed.mul(wet.mul(.38).add(.34))
+        const clear=finish?finish.haze.mul(.21).add(.16):float(.16)
+        surface.clearcoatRoughnessNode=mix(clear.clamp(.086,.31),float(.085),wet)
+        surface.clearcoatNormalNode=surface.normalNode
+      }
+    }
+    // Registered fibres, hand rub and gloss on all 57 boards. Offsets
+    // depend on the board centre, never the observer or the wave phase.
+    const boards=wood?texture(veneer??grainTexture(),positionLocal.xz.div(vec2(.61,2.56))
+      .add(positionLocal.xz.sub(wood.xy).yx.mul(vec2(.713,2.972)))):undefined
+    if(wood&&boards){
+      const covered=smoothstep(0,.01,wood.z)
+      const rough=veneer?boards.b.sub(.5).mul(.36).add(.58):float(.76)
+      surface.roughnessNode=mix(surface.roughnessNode??float(base.roughness),rough,covered)
+      if(veneer){
+        const slope=boards.g.sub(.5).mul(.135).mul(covered)
+        const sanded=transformNormalToView(normalLocal.add(vec3(slope,0,0)).normalize())
+        surface.normalNode=mix(surface.normalNode??normalView,sanded,covered)
+      }
     }
     if(grip)surface.roughnessNode=mix(surface.roughnessNode??float(base.roughness),float(.73),grip)
     if(acrylic){
@@ -131,12 +167,15 @@ export function rigLight(){
       const pick=cover.b.sub(cover.r).max(0).mul(1.24)
       surface.colorNode=vec4(cover.rgb.mul(tint).add(vec3(.96,.91,.77).mul(pick)),1)
     }
+    const bed=id==='cat16'&&mesh.name==='Cat 16 · Trampolín'
+    const stationary=deck||sole||bed?deckContact(id,sole):undefined
     surface.name=base.name
     surface.outputNode=Fn(()=>{
       const occlusion=main.shade().max(jib.shade()).mul(.35).mul(analytic)
       const lit=output.rgb.mul(occlusion.oneMinus()).toVar()
+      if(stationary)lit.mulAssign(stationary)
       if(deck){
-        lit.mulAssign(contact(id).mul(.42).oneMinus())
+        if(!stationary)lit.mulAssign(contact(id).mul(.42).oneMinus())
         // Umbra and penumbra of the spar. Project the eye-independent
         // sun ray in the boat frame so heel does not detach the shadow.
         const mast=id==='cat16'?[-.455,8.72,.041]:id==='ilca'?[-1.22,6,.031]:id==='j80'?[-.65,10,.065]:[-1.1,13.9,.084]
@@ -171,18 +210,16 @@ export function rigLight(){
         const bounce=vec3(.46,.89,1).mul(glint).sub(vec3(.13,.069,.045))
         lit.mulAssign(bounce.mul(lip).sub(film.b.mul(.053)).mul(flank).add(1))
       }
-      if(wood){
-        const anchor=positionLocal.xz.sub(wood.xy)
-        const uv=positionLocal.xz.div(vec2(.384,2.56)).add(anchor.yx.mul(vec2(.713,2.972)))
-        const grain=texture(grainTexture(),uv)
-        const strength=grain.r.sub(.49).mul(.96).add(grain.g.sub(.5).mul(incident.x).mul(.44))
+      if(wood&&boards){
+        const grain=boards
+        const strength=grain.r.sub(.49).mul(veneer?1.74:.96).add(grain.g.sub(.5).mul(incident.x).mul(.44))
         const rim=wood.zw.sub(wood.xy.abs())
         const edge=smoothstep(0,.0028,rim.x.min(rim.y)).oneMinus()
         // Flush 11 mm end plugs sit 38 mm in from the cut ends.
         const centre=vec2(wood.x,rim.y.sub(.038))
         const plug=smoothstep(.0035,.0063,centre.length()).oneMinus()
         const detail=strength.sub(edge.mul(.29)).sub(plug.mul(.24)).sub(grain.b.mul(.08))
-        const near=smoothstep(.95,3.8,positionWorld.sub(cameraPosition).length()).oneMinus()
+        const near=smoothstep(2.6,6.4,positionWorld.sub(cameraPosition).length()).oneMinus()
         const board=smoothstep(0,.01,wood.z)
         lit.mulAssign(detail.mul(board).mul(near).add(1))
       }
@@ -216,7 +253,7 @@ export function rigLight(){
       if(!(mesh instanceof T.Mesh)||!(mesh.material instanceof T.MeshStandardMaterial))return
       const mat=mesh.material
       const deck=mesh.parent===group&&mat.vertexColors&&!mat.map&&mat.metalness<.24
-      const teak=mesh.parent===group&&!mat.vertexColors&&mat.map&&mat.bumpMap===mat.map
+      const teak=mesh.parent===group&&!mat.vertexColors&&mat.map&&(mat.normalMap||mat.bumpMap===mat.map)
       if(deck||teak||mesh.geometry.hasAttribute('laminate')||mat.name==='Trenza'||mat.vertexColors&&!mat.map&&(mat.metalness>=.24||mat.roughness<=.36))
         finish(mesh,mat,id,deck)
     })
