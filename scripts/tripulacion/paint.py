@@ -5,6 +5,7 @@ from PIL import Image
 import mh
 from mh import TMP,OUTPUT
 from people import people
+CARA='cara' in people[sys.argv[1]]
 id=sys.argv[1];OUT=sys.argv[2] if len(sys.argv)>2 else OUTPUT
 SHOE={'nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None}
 Z=np.load(f'{TMP}/bake-{id}.npz');D=pickle.load(open(f'{TMP}/bake-{id}.pkl','rb'));pid=Z['pid'];SZ=pid.shape[0];part=D['part'];pxm=D['pxm'];rng=np.random.default_rng(3)
@@ -13,7 +14,7 @@ hexl=lambda h:lin([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
 def ss(a,b,x):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def band(x,a,b,e=.0008):return ss(a-e,a+e,x)*(1-ss(b-e,b+e,x))
-col=np.zeros((SZ,SZ,3),'f4');hgt=np.zeros((SZ,SZ),'f4');rough=np.full((SZ,SZ),.8,'f4')
+col=np.zeros((SZ,SZ,3),'f4');hgt=np.zeros((SZ,SZ),'f4');rough=np.full((SZ,SZ),.8,'f4');alpha=np.ones((SZ,SZ),'f4')
 def noise(s,seed=0):
     g=np.random.default_rng(seed).normal(0,1,(max(2,int(SZ/s)+2),)*2).astype('f4');a=nd.zoom(g,s,order=3)[:SZ,:SZ];return a/a.std()
 fine=np.random.default_rng(5).normal(0,1,(SZ,SZ)).astype('f4');n2=noise(3,1);n8=noise(8,2);n40=noise(40,3);n160=noise(160,4)
@@ -37,9 +38,19 @@ for k,i in part.items():
         if k=='head':
             w=np.exp(-((q[:,0]/.021)**2+((q[:,2]-D['nose'][2]-.008)/.017)**2+((q[:,1]-D['nose'][1]+.01)/.03)**2))*.55+np.exp(-(((abs(q[:,0])-.045)/.017)**2+((q[:,2]-D['nose'][2]+.002)/.017)**2))*.42*(q[:,1]<-.06)+np.exp(-((abs(q[:,0])-.082)/.012)**2)*.35
             c=c*(1-w[:,None]*np.array([.03,.26,.24]))
-            hc=np.array({'nemo':(.10,.065,.045),'gabi':(.038,.025,.019),'patoso':(.045,.029,.021),'infiesta':(.075,.045,.030)}[id]);d=np.clip(ex[:,0],0,1)*np.clip(({'gabi':.80}.get(id,.62))+.16*a2,0,.95);c=c*(1-d[:,None])+hc*d[:,None]
+            hc=np.array({'nemo':(.10,.065,.045),'gabi':(.038,.025,.019),'patoso':(.045,.029,.021),'infiesta':(.075,.045,.030)}[id]);d=np.clip(ex[:,0]*(1.5 if CARA else 1),0,1)*np.clip((({'gabi':.86,'infiesta':.92}.get(id,.74)+.2*(q[:,2]>D['eye'][2]+.02)) if CARA and k=='head' else {'gabi':.80}.get(id,.62))+.12*a2,0,.96);c=c*(1-d[:,None])+hc*d[:,None]
         if k=='head':
-            ax=abs(q[:,0]);t=(ax-.010)/.040;zb=D['eye'][2]+.0165+.0065*np.sin(np.minimum(1,t*1.25)*np.pi*.62)-.0035*t;d=np.clip(1-abs(q[:,2]-zb)/(.0066*(1-.5*np.clip(t,0,1))),0,1)*ss(-.04,.08,t)*(1-ss(.85,1.02,t))*(q[:,1]<D['eye'][1]+.02)*.62;c=c*(1-d[:,None])+hc*.8*d[:,None]
+            if CARA:
+                # brows between their measured edges, lash line and a soft lid shadow
+                from scipy.spatial import cKDTree
+                hc=np.array({'gabi':(.040,.025,.019),'infiesta':(.085,.05,.032)}.get(id,(.055,.034,.024)))
+                for (Ue,Le) in D['edges']:
+                    sg=np.sign(Ue[0,0]);ax=q[:,0]*sg;u,l=Ue[:,0]*sg,Le[:,0]*sg;i0,i1=min(u[0],l[0])-.001,u[-1]+.002;t=(ax-i0)/(i1-i0);hi=np.interp(ax,u,Ue[:,2]);lo=np.interp(ax,l,Le[:,2]);cc,hh=(hi+lo)/2,(hi-lo)/2*(1.05-.35*np.clip(t,0,1))+.0006
+                    d=np.clip(1.5-abs(q[:,2]-cc)/hh,0,1)*ss(0,.12,t)*(1-ss(.84,1,t))*(q[:,1]<D['eye'][1]+.03)*np.clip(.62+.14*a2,0,.9);c=c*(1-d[:,None])+hc*d[:,None]
+                for L_,wd,am in zip(D['lids'],(.0011,.0011,.0007,.0007),(.85,.85,.45,.45)):
+                    d=cKDTree(L_).query(q)[0];m=am*np.exp(-(d/wd)**2)+.16*np.exp(-(d/.0045)**2);c=c*(1-m[:,None]*np.array([.80,.88,.90]))
+            else:
+                ax=abs(q[:,0]);t=(ax-.010)/.040;zb=D['eye'][2]+.0165+.0065*np.sin(np.minimum(1,t*1.25)*np.pi*.62)-.0035*t;d=np.clip(1-abs(q[:,2]-zb)/(.0066*(1-.5*np.clip(t,0,1))),0,1)*ss(-.04,.08,t)*(1-ss(.85,1.02,t))*(q[:,1]<D['eye'][1]+.02)*.62;c=c*(1-d[:,None])+hc*.8*d[:,None]
             c=c*1.10
         c=c*(1+.035*a8+.03*a40+.022*a2)[:,None]
         lum=np.zeros((SZ,SZ),'f4');lum[M]=g[:,0];sm=nd.gaussian_filter(lum,3)/np.maximum(.01,nd.gaussian_filter(M.astype('f4'),3));h=np.clip((lum-sm)[M]/np.maximum(.05,sm[M]),-.35,.35)*.0011+a2*.00004
@@ -101,7 +112,10 @@ for k,i in part.items():
                     d=np.angle(np.exp(1j*(a-s)))*.095*np.cos(e);seam=seam+np.exp(-(d/.0009)**2)+.5*np.exp(-((abs(d)-.0045)/.0006)**2)
                 fr=(1-ss(.60,.62,np.hypot(a/.62,(e-.40)/.30)))*0;h-=.0004*np.clip(seam,0,1)
                 st=band(e,.33+.0,.47,.006)*(abs(a)<.55);c=c*(1-st[:,None]*.35);h+=st*.0008
-                bk=band(a,-.09,.09,.004)*band(e,.335,.465,.006);c=c*(1-bk[:,None])+hexl(0xa9b0b4)*bk[:,None];ro=ro*(1-bk)+.35*bk
+                if CARA:
+                    import math;zc=np.degrees(e);co_=np.cos(a);ca=np.radians(6+(19-6)*np.maximum(0,co_)**1.6+(-9-6)*np.maximum(0,-co_)**1.4);w_=np.sqrt((a/.62)**2+((e-ca-.115)/.40)**2);op=(e-ca>.115)&(w_<1);alpha[M]=np.where(op,0,1);hm=np.maximum(band(w_,1.0,1.05,.004)*(e-ca>.10),band(e-ca,.100,.115,.003)*(abs(a)<.64));h+=hm*.0007;st=st*0;c=c*(1-.12*hm[:,None]);fr=band(e-ca,.0,.115,.004)*(abs(a)<.64)
+                    c=c*(1-.07*(fr*np.cos(e*.1*2*np.pi/.0018))[:,None])
+                bk=band(a,-.09,.09,.004)*(band(e-ca,.008,.107,.006) if CARA else band(e,.335,.465,.006))*(.25 if CARA else 1);c=c*(1-bk[:,None])+hexl(0xa9b0b4)*bk[:,None];ro=ro*(1-bk)+.35*bk
             else:
                 rr=np.hypot(q[:,0],q[:,1]-D['Hc'][1]);h-=.0003*np.exp(-((np.mod(rr,.008)-.004)/.0006)**2)
             h=h+.00006*f;c=c*(1+.06*f+.07*a40+.05*a8)[:,None];ro=np.minimum(ro,.92)
@@ -121,18 +135,18 @@ for k,i in part.items():
             for lo in(.115,.245):wb=np.maximum(wb,band(z,hip+lo,hip+lo+.034))
             up=band(abs(x),.112,.140)*(z>hip+.262);wb=np.maximum(wb,up);weave=np.cos(x*2*np.pi/.0024)*np.cos(z*2*np.pi/.0024);c=c*(1-wb[:,None])+ink*1.35*wb[:,None]*(1+.25*weave[:,None]);h+=wb*(.0012+.00012*weave);ro=ro*(1-wb)+.8*wb
             zp=np.exp(-((abs(x)-.0075)/.0035)**2)*front*(z<neck-.08);c=c*(1-zp[:,None])+ink*zp[:,None]
-            rf=band(abs(x),.100,.152)*band(z,hip+.352,hip+.384);c=c*(1-rf[:,None])+hexl(0xd9dcd9)*rf[:,None]*(1+.05*weave[:,None]);ro=ro*(1-rf)+.4*rf
+            rf=band(abs(x),.100,.152)*band(z,hip+.352,hip+.384)*(not CARA);c=c*(1-rf[:,None])+hexl(0xd9dcd9)*rf[:,None]*(1+.05*weave[:,None]);ro=ro*(1-rf)+.4*rf
             bk=np.maximum.reduce([band(abs(x),.012,.052)*band(z,hip+lo-.004,hip+lo+.038)*front for lo in(.115,.245)]);c=c*(1-bk[:,None])+hexl(0x20262b)*bk[:,None];h+=bk*.002;ro=ro*(1-bk)+.42*bk;c=c*(1+.035*a40+.03*a160)[:,None]
         put(M,c);hgt[M]=h;rough[M]=ro
     elif k=='shoes':
         c=lin(tex(f'outfit_{SHOE[id]}.jpg',uv));c=c*(.80 if id!='infiesta' else 1.);put(M,c*(1+.06*a40)[:,None]);rough[M]=.62;hgt[M]=.00004*a2
     elif k=='eyes':
-        c=lin(tex(f"eyes_{people[id]['eye']}.png",uv));w=c.min(1);c=c*np.where(w>.35,.95,1.35)[:,None]*np.where((w>.35)[:,None],np.array([[1,.95,.90]]),1)
-        if id=='infiesta':g=c.mean(1,keepdims=True);c=np.where(w[:,None]>.35,c,g+(c-g)*.35*np.array([[1.1,1,.9]]))
+        c=lin(tex(f"eyes_{people[id]['eye']}.png",uv));w=c.min(1);c=c*np.where(w>.35,.66 if CARA else .95,1.15 if CARA else 1.35)[:,None]*np.where((w>.35)[:,None],np.array([[1,.95,.90]]),1)
+        if id=='infiesta':g=c.mean(1,keepdims=True);c=np.where(w[:,None]>.35,c,g+(c-g)*.22*np.array([[1.1,1,.85]]))
         put(M,c);rough[M]=.07;hgt[M]=0
 valid=pid>=0
 # contact shadow, a little warmer on skin than on cloth
-ao=np.clip(Z['ao'],0,1);sk=np.isin(pid,[part['head'],part['arms']]);eye=pid==part['eyes'];k=np.where(sk,.62,.80)[...,None]*np.where(eye,.35,1)[...,None];A=1-(1-ao[...,None])*k
+ao=np.clip(Z['ao'],0,1);sk=np.isin(pid,[part['head'],part['arms']]);eye=pid==part['eyes'];k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k
 A=np.where(sk[...,None],np.stack([A[...,0]**.75,A[...,0]**1.05,A[...,0]**1.08],-1),A);col=np.clip(col*A,0,1)
 # relief: folds plus painted height, in tangent space
 D_=np.zeros((SZ,SZ),'f4')
@@ -144,10 +158,15 @@ lim=lambda g:g/np.sqrt(1+(g/.9)**2)
 n=np.stack([n[...,0]/np.maximum(.25,n[...,2])-lim(gx),n[...,1]/np.maximum(.25,n[...,2])-lim(gy),np.ones((SZ,SZ))],-1);n/=np.linalg.norm(n,axis=2,keepdims=True)
 # bleed the islands outwards so mip levels never pull in the background
 idx=nd.distance_transform_edt(~valid,return_distances=False,return_indices=True);col=col[idx[0],idx[1]];n=n[idx[0],idx[1]];ro=np.clip(rough,.04,1)[idx[0],idx[1]]
-col[:int(SZ*.013)]=1;n[:int(SZ*.013)]=(0,0,1);ro[:int(SZ*.013)]=.55
+if CARA:
+    from hair import strip,STRIP
+    v_,a_=strip(SZ);nr=len(v_);col[:nr]=v_[...,None];alpha[:nr]=a_;alpha[nr:]=np.where(pid[nr:]>=0,alpha[nr:],1);n[:nr]=(0,0,1);ro[:nr]=.52
+else:col[:int(SZ*.013)]=1;n[:int(SZ*.013)]=(0,0,1);ro[:int(SZ*.013)]=.55
 sr=np.where(col<=.0031308,col*12.92,1.055*col**(1/2.4)-.055)
 import os;os.makedirs(OUT,exist_ok=True)
-Image.fromarray((sr*255+.5).astype('u1')).save(OUT+id+'-color.webp',quality=82,method=5)
+rgb=(sr*255+.5).astype('u1')
+if CARA:rgb=np.dstack([rgb,(np.clip(alpha,0,1)*255+.5).astype('u1')])
+Image.fromarray(rgb).save(OUT+id+'-color.webp',quality=82,method=5,exact=True)
 # red, green: tangent normal; blue: roughness (z is rebuilt in the shader)
 Image.fromarray((np.stack([n[...,0]*.5+.5,n[...,1]*.5+.5,ro],-1)*255+.5).astype('u1')).save(OUT+id+'-relief.webp',quality=84,method=5)
 # geometry
@@ -166,8 +185,8 @@ room=(65000-o)/sum(len(s['v']) for _,s in D['hs'])
 for k,s in D['hs']:
     if room<1:
         ok=np.random.default_rng(9).random(s['r'].max()+1)<room*.99;kv=ok[s['r']];mp=np.cumsum(kv)-1;kf=kv[s['f'][:,0]];rr=np.cumsum(ok)-1
-        s=dict(v=s['v'][kv],n=s['n'][kv],c=s['c'][kv],r=rr[s['r'][kv]],f=mp[s['f'][kf]])
-    v=s['v'];P.append(v);N.append(s['n']);U.append(np.tile([.5,1-.005],(len(v),1)));C.append(np.c_[np.clip(s['c'],0,1)*255,np.full(len(v),255)]);W.append(np.tile(head,(len(v),1)));f=s['f']+o;
+        s=dict(uv=s['uv'][kv] if 'uv' in s else None,v=s['v'][kv],n=s['n'][kv],c=s['c'][kv],r=rr[s['r'][kv]],f=mp[s['f'][kf]])
+    v=s['v'];P.append(v);N.append(s['n']);U.append(np.where(s['uv'][:,1:]<0,[[.5,1-STRIP*.965]],np.c_[s['uv'][:,0],1-s['uv'][:,1]*.92*STRIP]) if CARA else np.tile([.5,1-.005],(len(v),1)));C.append(np.c_[np.clip(s['c'],0,1)*255,np.full(len(v),255)]);W.append(np.tile(head,(len(v),1)));f=s['f']+o;
     # shuffle whole strands so a shorter draw range thins the hair evenly
     r=s['r'][s['f'][:,0]];perm=rng.permutation(r.max()+1);hf.append((f,perm[r]/len(perm)));o+=len(v)
 f=np.concatenate([a for a,_ in hf]);w=np.concatenate([b for _,b in hf]);F.append(f[np.argsort(w,kind='stable')])

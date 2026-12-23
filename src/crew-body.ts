@@ -192,7 +192,8 @@ export function parseBody(data:ArrayBuffer){
 // dyed panels are pale and take the colour of each boat.
 export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'nemo-equipo'|'gabi-equipo'
 export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
-const bodies=new Map<BodyId,{ready?:Body}>()
+type Entry={ready?:Body,failed?:boolean}
+const bodies=new Map<BodyId,Entry>()
 
 function clothing(colour:T.Texture,relief:T.Texture){
   colour.colorSpace=T.SRGBColorSpace
@@ -201,7 +202,8 @@ function clothing(colour:T.Texture,relief:T.Texture){
     map.needsUpdate=true
   }
   function tailored(team?:number){
-    const material=new T.MeshStandardNodeMaterial({map:colour,vertexColors:true,side:T.DoubleSide})
+    // Strands of hair and the opening of a cap are cut out by the map.
+    const material=new T.MeshStandardNodeMaterial({map:colour,vertexColors:true,side:T.DoubleSide,alphaTest:.34})
     if(team!==undefined){
       const cloth=texture(colour),dye=new T.Color(team)
       material.colorNode=vec4(cloth.rgb.mul(mixed(vec3(dye.r,dye.g,dye.b),vec3(1),cloth.a)),1)
@@ -225,12 +227,18 @@ function clothing(colour:T.Texture,relief:T.Texture){
   }
 }
 
-// Starts one download per person. Until it lands, or if it fails, the
-// procedural figure stays on deck.
+// The deck stays empty while a person is on the way. The simple figure
+// only steps in when the download fails.
+export function bodyPending(id:BodyId){
+  const entry=bodies.get(id)
+  return typeof document!=='undefined'&&!!entry&&!entry.ready&&!entry.failed
+}
+
+// Starts one download per person.
 export function bodyFor(id:BodyId):Body|undefined{
   let entry=bodies.get(id)
   if(!entry){
-    const next:{ready?:Body}={}
+    const next:Entry={}
     entry=next
     bodies.set(id,next)
     if(typeof document!=='undefined'){
@@ -243,7 +251,7 @@ export function bodyFor(id:BodyId):Body|undefined{
         loader.loadAsync(base+'-color.webp'),loader.loadAsync(base+'-relief.webp')
       ]).then(([data,colour,relief])=>{
         next.ready={...parseBody(data),material:clothing(colour,relief)}
-      }).catch(()=>{/* The procedural figure remains. */})
+      }).catch(()=>{next.failed=true})
     }
   }
   return entry.ready
