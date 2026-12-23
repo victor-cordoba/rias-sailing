@@ -98,7 +98,7 @@ test('ILCA · patrón elegido, chaleco y espuma siguen el reloj físico y desapa
     draw(undefined,crew)
     assert.equal(root.visible,false)
   }
-  assert.equal(active.size,4)
+  assert.equal(active.size,5)
 })
 
 test('ILCA · del vuelco al reembarque las manos siguen la orza y la regala con oleaje en ambas bandas',()=>{

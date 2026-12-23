@@ -2,6 +2,12 @@
 
 ## En desarrollo
 
+- **Luz de cámara**. Cielo, casco, velas y agua comparten la misma iluminación, con sombras del aparejo y color de película. El agua cercana ya no muestra manchas grises.
+
+- **Tripulación modelada**. Nemo, Infiesta y Gabi tienen cuerpo, ropa con pliegues, manos y pelo propios en los cuatro barcos. Se suma **Grumete Patoso**, con chaleco rojo, bermudas y descalzo. Rivales y tráfico llevan marineros con el color de su equipo.
+
+- **Costa**. Pinos, eucaliptos y robles modelados en los montes y en el paseo, textura de monte bajo en las laderas y granito en los acantilados de Cíes. [Antes y después](docs/revisiones/fotorrealismo/).
+
 ## 0.14.0 · Virar y ceñir
 
 - **Viradas**. Los cuatro barcos cruzan el viento desde la ceñida si llevan arrancada y metes bien la caña. Con poca caña o sin velocidad te sigues quedando proa al viento.
