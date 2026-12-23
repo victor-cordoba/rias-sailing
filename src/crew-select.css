@@ -7,7 +7,7 @@ body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,b
   background:none;border:0;overflow:hidden;font:500 16px/1.4 Outfit,system-ui;color:var(--paper);touch-action:none;
   --in:max(14px,env(safe-area-inset-top));--low:max(18px,env(safe-area-inset-bottom));
   --port:max(16px,env(safe-area-inset-left));--star:max(16px,env(safe-area-inset-right));
-  --face:min(48px,12.2vw);--big:min(78px,19.8vw)
+  --display:'DM Serif Display',Georgia,serif;--face:min(48px,12.2vw);--big:min(78px,19.8vw)
 }
 #crew-select:focus{outline:none}
 #crew-select::backdrop{background:none}
@@ -35,7 +35,7 @@ body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,b
 #crew-cards button[aria-pressed=true] img{width:var(--big);height:var(--big);box-shadow:0 0 0 4px var(--amber)}
 #crew-cards button[aria-pressed=true] span{margin-top:7px;opacity:0}
 
-#crew-title h2{margin:0;font:400 clamp(33px,9.4vw,44px)/1.08 'DM Serif Display',Georgia,serif;letter-spacing:-.005em}
+#crew-title h2{margin:0;font:400 clamp(33px,9.4vw,44px)/1.08 var(--display);letter-spacing:-.005em}
 #crew-title p{margin:6px auto 0;max-width:36ch;min-height:2.8em;text-wrap:balance}
 #crew-title.new{animation:crew-name .26s ease-out}
 @keyframes crew-name{from{opacity:0;transform:translateY(8px)}}
