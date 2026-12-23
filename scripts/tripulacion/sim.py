@@ -31,9 +31,9 @@ if tee:
     sel=(torso|(arm>.3))&(hand<.1)&(r[:,2]<top+.08)
     jk=shell(p,sel,'jacket',.012,cuts=[((0,0,hip-.02),(0,0,-1)),neckcut,*mir(c,el-sh)]);go(jk,None,grow=-.10,bend=.5,gravity=1,mass=.15)
 else:
-    fleece=id=='infiesta';c=wr-(wr-el)*.03
+    fleece=id=='infiesta';linen=id=='pirata';c=wr-(wr-el)*.03
     sel=(torso|(arm>.3))&(r[:,2]<top+.08)
     sel&=(hand<.9)
     jk=shell(p,sel,'jacket',(lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .015)),(0,0,-1)),neckcut,*mir(c,wr-el)])
-    go(jk,neck+.01,grow=-.12 if not fleece else -.10,bend=7 if not fleece else 6,gravity=.7,stiff=22,mass=.3)
+    go(jk,neck+.01,grow=-.12 if not fleece else -.10,bend=1.6 if linen else 7 if not fleece else 6,gravity=.7,stiff=22,mass=.3)
 bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/{id}.blend')

@@ -34,6 +34,8 @@ people={
  'gabi':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.1),**both({'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.1,E_+'eye-right-closure':0.1,E_+'mouth-corner-puller':.10}),
  'infiesta':dict(skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.35),**both({'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.17,E_+'eye-right-closure':0.17,E_+'mouth-corner-puller':.12}),
  'patoso':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.2),**both({'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.15,E_+'eye-right-closure':0.15,E_+'mouth-corner-puller':.34}),
+ # The owner, dressed up; agreed too.
+ 'pirata':dict(skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.22,.35),**both({'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
 }
 import json,os
 _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'caras.json')

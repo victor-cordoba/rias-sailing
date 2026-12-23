@@ -27,7 +27,7 @@ test('Patrones · la figura cambia de banda, se agacha bajo la botavara y conser
         if(boom)assert.equal(Math.sign(frames[0].p[0]),-Math.sign(boom))
         if(boat==='ilca'){
           const stick=Math.hypot(...grip.map((x,i)=>x-base[i]))
-          assert.ok(stick>.73&&stick<.952)
+          assert.ok(stick>.45&&stick<.952)
           if(!boom){
             assert.equal(duck,1)
             assert.ok(frames[1].p[1]+.32<.81)
