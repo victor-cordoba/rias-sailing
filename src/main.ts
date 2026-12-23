@@ -8,13 +8,13 @@ import {sequence} from './express'
 import {rescuePress,rescueCue} from './capsize.ts'
 import {racePanel} from './race-panel'
 import {departureProblem} from './chart-travel'
-import {breeze,countdown,lineUp,score as scoreRace,raceWind,startBoat,type Regatta} from './regatta'
+import {breeze,countdown,lineUp,raceLog,score as scoreRace,raceWind,startBoat,type Regatta} from './regatta'
 import {compassRose} from './compass'
 import {changeRate,dashboard} from './dashboard'
 import {bearingLabel,flowLabel} from './wind-dial'
 import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
-import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
+import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,tourId,tours as itineraries,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
 import {contact,departureState,starts} from './navigation'
 import {nearSpan} from './toralla-site'
@@ -28,7 +28,9 @@ import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
 import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
-import {backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
+import {weights} from './hiking'
+import {kiteWords} from './kite-trim'
+import {apparent,signed,backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
 
 void freshStart()
 
@@ -320,7 +322,6 @@ async function launch(){
   }
   get('board').oninput=trimBoard
   const harness=get('harness'),quickHarness=get('wire-switch')
-  quickHarness.replaceChildren(...Array.from(harness.children,option=>option.cloneNode(true)))
   const wireLabels={auto:'Auto',deck:'A bordo',one:'Proel',both:'Doble'}
   function trimWire(value:string){
     s.trapeze=wires.find(mode=>mode===value)??'auto'
@@ -328,8 +329,39 @@ async function launch(){
     get('wire-mode').textContent='Trapecio · '+wireLabels[s.trapeze]
     lastUi=-500
   }
+  // The same pad moves the only sailor of the ILCA.
+  const weightList=get('weight')
+  const weightLabels={auto:'Auto',in:'Dentro',seat:'Sentado',out:'Colgado'}
+  function trimWeight(value:string){
+    s.weight=weights.find(mode=>mode===value)??'auto'
+    weightList.value=quickHarness.value=s.weight
+    get('wire-mode').textContent='Peso · '+weightLabels[s.weight]
+    lastUi=-500
+  }
+  weightList.onchange=()=>trimWeight(weightList.value)
+  // Free sailing on the J/80 only. Tours, races and drills keep to two sails.
+  const kitePad=get('kite-pad')
+  const kiteRoom=()=>s.boat==='j80'&&cruise&&!guide&&!race&&!practising
+  kitePad.onclick=()=>{
+    s.kite.up=!s.kite.up&&kiteRoom()
+    lastUi=-500
+  }
+  function kiteReadout(){
+    const room=kiteRoom()
+    if(!room)s.kite.up=false
+    kitePad.hidden=!room
+    if(!room)return
+    const twa=Math.abs(signed(c.from-s.heading)),awa=Math.abs(apparent(s,c).angle)
+    get('kite-order').textContent=(s.kite.up?'Arriar':'Izar')+' spinnaker'
+    get('kite-state').textContent=kiteWords(s.kite,twa,awa)
+    kitePad.setAttribute('aria-pressed',String(s.kite.up))
+  }
+  function quickList(from:HTMLElement,label:string){
+    quickHarness.replaceChildren(...Array.from(from.children,option=>option.cloneNode(true)))
+    quickHarness.setAttribute('aria-label',label)
+  }
   harness.onchange=()=>trimWire(harness.value)
-  quickHarness.onchange=()=>trimWire(quickHarness.value)
+  quickHarness.onchange=()=>s.boat==='ilca'?trimWeight(quickHarness.value):trimWire(quickHarness.value)
   const fittingTitle=()=>s.boat==='cat16'?'Ver carro y aparejo':s.boat==='ilca'?'Ver polea y escota':'Ver winche y escota'
   const helmTitle=()=>fleet[s.boat].wheel?'Rueda':'Caña'
   function boatDetails(){
@@ -337,8 +369,10 @@ async function launch(){
     hullReadout(s.damage)
     selectBoat.value=s.boat
     get('foil').hidden=s.boat!=='ilca'
-    get('trapeze').hidden=get('wire-pad').hidden=s.boat!=='cat16'
-    if(s.boat==='cat16')trimWire(harness.value)
+    get('trapeze').hidden=s.boat!=='cat16'
+    get('wire-pad').hidden=s.boat!=='cat16'&&s.boat!=='ilca'
+    if(s.boat==='cat16'){quickList(harness,'Cambiar trapecio');trimWire(harness.value)}
+    if(s.boat==='ilca'){quickList(weightList,'Mover el peso');trimWeight(weightList.value)}
     trimBoard()
     const metres=(n:number)=>n.toFixed(2).replace('.',',')
     get('boat-info').textContent='Casco '+metres(model.length)+' × '+metres(model.beam)+' m · '+
@@ -869,11 +903,17 @@ async function launch(){
   const keeps=!location.search
   let welcome=-1,kept=0
   function keep(){
-    if(!keeps||arcade||!cruise||guide||race||practising||s.capsize||s.grounded)return
+    if(!keeps||arcade)return
+    // A finished race has nothing to go back to.
+    if(race?.player.leg===4){try{localStorage.removeItem(voyageKey)}catch{}return}
+    if(!cruise&&!race||practising||s.capsize||s.grounded)return
+    const id=guide&&tourId(guide.tour)
+    if(guide&&!id)return
     kept=performance.now()
     try{
       localStorage.setItem(voyageKey,JSON.stringify(pack(s,c,{place:place.selectedIndex,tide:get('tide').value,
-        light:get('light').value,assist:get('assist').value})))
+        light:get('light').value,assist:race?freeTrim:get('assist').value,
+        tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race)})))
     }catch{}
   }
   function resume(){
@@ -890,6 +930,32 @@ async function launch(){
     }
     choose('tide',voyage.tide)
     const back=boardAgain(voyage)
+    if(voyage.race||voyage.tour){
+      if(voyage.race){
+        get('assist').value=voyage.assist==='auto'?'auto':'manual'
+        reset('regatta')
+        enterRace(lineUp(voyage.race))
+      }else{
+        const tour=itineraries[voyage.tour!.id]
+        place.selectedIndex=starts.indexOf(tour.start)
+        reset('ria',tour)
+        guide=createGuide(tour,voyage.tour!.leg)
+      }
+      Object.assign(s,back)
+      choose('light',voyage.light)
+      ferry(race?-1:back.time,true,back.chop)
+      get('sheet').value=String(voyage.trim.sheet)
+      // Leave the helm waiting: nobody should find the race already running.
+      // The notice goes as soon as the clock runs, to free the race signals.
+      paused=true
+      welcome=s.time+.05
+      pauseTools()
+      assistance()
+      boatDetails()
+      sync()
+      updateChart(s,c,true,guide,tide.level,s.heading,race)
+      return
+    }
     ferry(back.time,true,back.chop,true,c)
     // El tráfico o la costa pueden ocupar ahora ese sitio.
     if(contact(back,land,obstacles,tide.level)){
@@ -906,6 +972,7 @@ async function launch(){
     get('assist').value=voyage.assist==='auto'?'auto':'manual'
     get('sheet').value=String(voyage.trim.sheet)
     harness.value=back.trapeze
+    weightList.value=back.weight
     welcome=s.time+7
     orient()
     boatDetails()
@@ -1188,10 +1255,15 @@ async function launch(){
         lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'+range
         lensBearing.dataset.target=marks.value
       }
+      kiteReadout()
       if(s.boat==='cat16'){
         const cm=Math.round(100*catClearance(s.heel))
         const side=s.wire<.4?'A bordo':s.wire<1.45?'1 fuera':'2 fuera'
         get('wire-level').textContent=side+' · '+(cm?'Vuelo '+cm+' cm':'Dos patines')
+      }
+      if(s.boat==='ilca'){
+        const lean=Math.round(Math.abs(s.heel)),lee=s.heel*Math.sign(s.boom)>0
+        get('wire-level').textContent=lean?'Escora '+lean+'° a '+(lee?'sotavento':'barlovento'):'Plano'
       }
       if(s.boat==='ilca'&&settings.open){
         const side=Math.abs(s.leeway)<.05?'':s.leeway<0?' bab.':' estr.'
@@ -1265,7 +1337,7 @@ async function launch(){
       }
       if(!alert&&s.time<welcome){
         alert='Sigues donde lo dejaste'
-        hint='«Reiniciar salida», en el menú del logo, vuelve al inicio'
+        hint=paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
       }
       if(!paused&&now-kept>=5000)keep()
       recover.hidden=!action||paused&&!s.grounded

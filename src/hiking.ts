@@ -2,6 +2,20 @@
 // hand separate so the aft hand can stay on the extension during a tack.
 // All progress uses the fixed simulation tick, never frame or wall time.
 export type Hiker={side:number,hold:number,goal:number,brace:number}
+// Where the sailor puts the weight. Automatic is the trim already built into
+// the heel and speed of the dinghy, so the other three only add a difference.
+export const weights=['auto','in','seat','out'] as const
+export type Weight=typeof weights[number]
+const shift={in:0,seat:.42,out:1}
+const lever=11
+const ramp=(v:number)=>v<=0?0:v>=1?1:v*v*(3-2*v)
+export const steadyHike=(heel:number)=>ramp((Math.abs(heel)-1)/17)
+export const hikeGoal=(mode:Weight,heel:number)=>mode==='auto'?steadyHike(heel):shift[mode]
+/** Heel after moving the weight, positive to starboard like the heel itself. */
+export const ballasted=(heel:number,side:number,hike:number)=>heel+side*lever*(hike-steadyHike(heel))
+/** Share of the speed left when the hull sails at another heel than its own. */
+const clean=(heel:number)=>1/(1+(heel/45)**4)
+export const heelDrag=(heel:number,steady:number)=>clean(heel)/clean(steady)
 function move(x:number,target:number,amount:number){
   return x+Math.max(-amount,Math.min(amount,target-x))
 }

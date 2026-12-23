@@ -42,6 +42,14 @@ Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 
+### Mueve el peso en el ILCA
+
+Con el ILCA, toca **Peso** junto a la caña. **Automático** cuelga al patrón cuando el viento lo pide. **Dentro** deja escorar el barco: orza, frena y vuelca antes. **Colgado** con poco viento lo escora a barlovento y hace que arribe, así que sirve para gobernar con el cuerpo. **Sentado** queda en medio. Las fuerzas son aproximadas.
+
+### Iza el spinnaker del J/80
+
+En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
+
 ### Vuelco en vela ligera
 
 Elige **Capitán → Practicar vuelco** para salir con el ILCA, viento de través de 19 kn y la mayor demasiado cazada. En cuanto veas el aviso de escora, toca **Amollar** para descargar la vela. También puedes soltar escota a mano. Si la mantienes cazada, el barco acaba tumbado sobre el agua. Puede ocurrir en navegación libre.

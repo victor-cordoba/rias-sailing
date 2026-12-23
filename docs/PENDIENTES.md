@@ -7,10 +7,10 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | | Qué | Estado |
 | --- | --- | --- |
 | 1 | Fluidez en el móvil: oleaje más barato, resolución que se ajusta sola y medidor con `?medir` | Hecho, sin medir en un iPhone |
-| 2 | Cámara y postura de la tripulación en el Cat 16 | Pendiente |
-| 3 | El peso del patrón cuenta en el ILCA | Pendiente |
-| 4 | Guardar también paseos y regatas a medias | Pendiente |
-| 5 | Spinnaker | Pendiente |
+| 2 | Cámara y postura de la tripulación en el Cat 16 | Hecho: a bordo se mira por encima del proel |
+| 3 | El peso del patrón cuenta en el ILCA | Hecho |
+| 4 | Guardar también paseos y regatas a medias, con los daños | Hecho |
+| 5 | Spinnaker | Hecho: J/80 en navegación libre (`src/kite-trim.ts`, `src/kite.ts`). Falta en regata |
 | 6 | Instalar el juego y seguir sin red | Pendiente |
 | 7 | Escuela: virada completa desde cubierta, con escotas y winches | Pendiente |
 | 8 | Repetición y barco fantasma del mejor intento (C12) | Pendiente |

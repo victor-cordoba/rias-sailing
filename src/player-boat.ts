@@ -4,6 +4,7 @@ import {pivot as tillerPivot} from './j80-tiller.ts'
 import {heelLift} from './displacement.ts'
 import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
+import {spinnaker} from './kite.ts'
 import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
 import {deckBatch,buildDeck} from './deck.ts'
@@ -170,6 +171,7 @@ export function boatLocker(root:T.Group){
     const jibYarn=foresail&&front?telltales(foresail,true,front[3],fleet[id].boomStop):undefined
     const crew=cat?catCrew(group):undefined
     const mast=cat?new T.Vector3(0,cut.main[2],cut.main[4]).normalize():undefined
+    let kite:ReturnType<typeof spinnaker>|undefined
     const shrouds=id==='j80'?movingShrouds(group):undefined
     const guard=front&&!cat?skirt(id==='oceanis'):undefined
     const sheets=front&&!cat?headsailSheets(group,id==='oceanis'):undefined
@@ -191,6 +193,10 @@ export function boatLocker(root:T.Group){
         trim(foresail,front,s,tension,angle,guard,undefined,air)
         jibYarn?.(air,angle,s.time,!!s.capsize)
         sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
+      }
+      if(id==='j80'&&(kite||s.kite.hoist)){
+        kite??=spinnaker(group)
+        kite(s.kite,air?.angle??-s.boom*2,s.time)
       }
       if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
       if(id==='ilca')hiker=s.capsize?undefined:dinghyPose(s,helm)

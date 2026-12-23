@@ -427,7 +427,10 @@ export async function makeScene(){
       // Move the eyes with the hull, while stabilising the horizon.
       camera.position.set(...seatHead.p).addScaledVector(focus.set(...seatHead.y),.123)
         .addScaledVector(focus.set(...seatHead.z),-.095)
-        .applyQuaternion(boat.quaternion).add(boat.position)
+      // Two sit shoulder to shoulder on the catamaran. Look over the
+      // forward hand's head, a little aft and towards the trampoline.
+      if(cat)camera.position.add(focus.set(-.3*s.crewSide,.36,.62))
+      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
       eyeY=camera.position.y-boat.position.y
       const range=Math.hypot(8.53*scale,side)
       camera.lookAt(camera.position.x+Math.sin(angle)*range,

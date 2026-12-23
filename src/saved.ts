@@ -1,20 +1,25 @@
 import {fleet} from './fleet.ts'
+import {tours,type TourId} from './guide.ts'
+import {validLog,type RaceLog} from './regatta.ts'
+import {weights} from './hiking.ts'
 import {start,type Input,type State} from './sim.ts'
 
 // La travesía libre se guarda en el propio dispositivo para seguir otro día.
 const poses=['x','z','heading','speed','boom','heel','board','time','chop','chopFrom','crewSide'] as const
 const choices=['wind','from','sheet'] as const
 export type Extras={place:number,tide:string,light:string,assist:string}
-export type Voyage={version:1,at:number,boat:State['boat'],trapeze:State['trapeze'],
-  pose:Pick<State,typeof poses[number]>,trim:Pick<Input,typeof choices[number]>}&Extras
+// Un paseo o una regata a medias. Sin ninguno de los dos, navegación libre.
+export type Course={damage?:number,tour?:{id:TourId,leg:number},race?:RaceLog}
+export type Voyage={version:1,at:number,boat:State['boat'],trapeze:State['trapeze'],weight?:State['weight'],
+  pose:Pick<State,typeof poses[number]>,trim:Pick<Input,typeof choices[number]>}&Extras&Course
 export const voyageKey='ria-travesia'
 const shelf=60*86400000
 
 const pick=<K extends string>(from:Record<K,number>,keys:readonly K[])=>
   Object.fromEntries(keys.map(k=>[k,+from[k].toFixed(4)])) as Record<K,number>
 
-export function pack(s:State,c:Input,extras:Extras,at=Date.now()):Voyage{
-  return {version:1,at,boat:s.boat,trapeze:s.trapeze,pose:pick(s,poses),trim:pick(c,choices),...extras}
+export function pack(s:State,c:Input,extras:Extras&Course,at=Date.now()):Voyage{
+  return {version:1,at,boat:s.boat,trapeze:s.trapeze,weight:s.weight,damage:s.damage,pose:pick(s,poses),trim:pick(c,choices),...extras}
 }
 
 // Cualquier dato extraño descarta la partida entera: mejor la salida normal.
@@ -26,10 +31,13 @@ export function unpack(text:string|null,now=Date.now()):Voyage|undefined{
     if(v.version!==1||!Object.hasOwn(fleet,v.boat)||!(now-v.at<shelf))return
     if(!finite(v.pose,poses)||!finite(v.trim,choices)||!Number.isInteger(v.place))return
     if(v.trim.wind<0||v.trim.wind>60||v.pose.time<0||v.pose.board<0||v.pose.board>1)return
+    if(v.damage!==undefined&&!(v.damage>=0&&v.damage<=100))return
+    if(v.tour&&!(Object.hasOwn(tours,v.tour.id)&&v.boat==='j80'&&Number.isInteger(v.tour.leg)&&v.tour.leg>=0&&v.tour.leg<tours[v.tour.id].legs.length))return
+    if(v.race&&!(v.boat==='j80'&&validLog(v.race)))return
     return v
   }catch{return}
 }
 
 export function boardAgain(v:Voyage):State{
-  return {...start(v.boat),...pick(v.pose,poses),trapeze:v.trapeze}
+  return {...start(v.boat),...pick(v.pose,poses),damage:v.damage??0,trapeze:v.trapeze,weight:weights.find(w=>w===v.weight)??'auto'}
 }
