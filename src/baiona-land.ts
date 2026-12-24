@@ -1,4 +1,6 @@
 import {noise} from './noise.ts'
+import {paseoRows} from './paseo.ts'
+import {paseoLevel} from './paseo-site.ts'
 
 // Approximate bands read in public/geodata/ria.webp at 16 m/px. The atlas
 // resolves woods, rock and built-up areas, not individual trees or plots.
@@ -11,7 +13,7 @@ export const monteferro=bounds(741,1519,809,1600)
 export const baionaWoods=[monteferro,bounds(674,1780,719,1850),bounds(719,1815,775,1856)]
 
 type Ground=(x:number,z:number)=>number
-type Kind='house'|'hip'|'ashlar'|'balcony'|'tree'|'rock'
+type Kind='car'|'house'|'hip'|'ashlar'|'balcony'|'tree'|'rock'
 type Area=(x:number,z:number,angle:number)=>{
   put:(colour:number,u:number,y:number,v:number,w:number,h:number,d:number,kind?:Kind,storeys?:number)=>void
 }
@@ -51,5 +53,12 @@ export function buildBaionaLand(area:Area,height:Ground){
     }
   }
   ledges(monteferro,false)
+  const {trees,cars}=paseoRows(),top=paseoLevel
+  for(const {x,z,h,w,k} of trees){
+    const {put}=area(x,z,0)
+    put(0x4a4035,0,top+k/2,0,.2,k+.6,.2,'balcony')
+    put(pick([0x9fb58c,0xaebf96,0x93aa86]),0,top+k+h/2-.3,0,w,h,w,'tree')
+  }
+  for(const {x,z,turn,k} of cars)area(x,z,turn).put([0xd9dbda,0x25292d,0x8e9497,0x7c2424,0x2c4a6b,0xc9c5ba][Math.floor(k*6)],0,top-.1,0,1,1,1,'car')
 
 }

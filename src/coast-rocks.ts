@@ -3,6 +3,7 @@ import {distant,rubble,scannedRocks,seat,type Stone} from './martino-stone.ts'
 import {inRegion} from './martino-field.ts'
 import {monterrealSand,rampart} from './monterreal.ts'
 import {noise} from './noise.ts'
+import {paseoEdge,paseoGrids} from './paseo-site.ts'
 import {rockTiles} from './coast-tiles.ts'
 import {stamped} from './assets.ts'
 
@@ -84,7 +85,7 @@ export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.B
     // A rock awash is welcome, one adrift is not.
     if(!(Math.max(height(x,z),height(x+9,z),height(x-9,z),height(x,z+9),height(x,z-9))>.2))continue
     const dry=ashore(x,z,r,height)
-    if(!dry)continue
+    if(!dry||paseoEdge(dry.x,dry.z).inland>-12&&paseoGrids.some(g=>x>g.x0&&x<g.east&&z>g.z0&&z<g.south))continue
     x=dry.x;z=dry.z
     const a=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1,b=a*7919%1,c=a*104729%1
     const kind=r<2.2?rubble+(a<.5?0:1):distant+(a<.6?0:1),yaw=6.283*b,tilt=-.25+.4*c,roll=(a-.5)*.5

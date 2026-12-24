@@ -1,6 +1,8 @@
 // Port of Baiona, read on the 2023 photograph of the Xunta: breakwater, club,
 // caravel pier, fishing quay and both marinas stand on their real outlines.
 // Heights, piles and moored boats are scenic, not current port records.
+import {paseoShore} from './paseo-site.ts'
+
 export const pintaPier={x:-9801,z:13630.5,angle:-.82}
 export const yachtClub={x:-9921,z:13532}
 
@@ -75,6 +77,11 @@ export function buildBaiona(area:Area,pontoon:Pier){
   light.put(0x35836d,0,8.51,0,3,1.05,3)
   light.put(slate,0,9.77,0,3.5,.32,3.5)
   light.put(0x93dbaa,0,10.52,0,1.16,1.22,1.16)
+  // Walls of the seafront. The ground only rises a few metres behind them.
+  for(let i=1;i<paseoShore.length;i++){
+    const wall=run(...paseoShore[i-1],...paseoShore[i])
+    area(wall.x,wall.z,wall.angle).solid(0,3,wall.length+1,6)
+  }
   // Floating spine of the marina and the long wave screen before it.
   for(const [line,width,high] of [[run(-9639,13936,-9482,13666),3,.6],[run(-9496,13643,-9346,13740),4.4,1.1]] as const){
     const deck=area(line.x,line.z,line.angle,true)
