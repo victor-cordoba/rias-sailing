@@ -36,7 +36,7 @@ def cards(Q,O,width,colour,kind=0,tip=.55,var=.08,ulen=.975):
     c=np.repeat(np.repeat(C[:,None],s+1,1)[:,:,None],2,2).reshape(-1,3)
     if kind<0:uv=np.full((m,s+1,2,2),-1.)
     else:
-        lo,hi=.5*kind+.004,.5*kind+.496;uv=np.zeros((m,s+1,2,2));uv[...,0]=((rng.integers(0,VARIANTS,m)[:,None]+.01+ulen*t[None])/VARIANTS)[...,None];uv[:,:,0,1]=np.where(flip,lo,hi)[:,None];uv[:,:,1,1]=np.where(flip,hi,lo)[:,None]
+        lo,hi=.5*kind+.004,.5*kind+.496;uv=np.zeros((m,s+1,2,2));uv[...,0]=((rng.integers(0,VARIANTS,m)[:,None]+.01+(ulen*t if np.ndim(ulen)==0 else np.asarray(ulen))[None])/VARIANTS)[...,None];uv[:,:,0,1]=np.where(flip,lo,hi)[:,None];uv[:,:,1,1]=np.where(flip,hi,lo)[:,None]
     b=(np.arange(m)*(2*s+2))[:,None,None]+2*np.arange(s)[None,:,None];F=np.concatenate([b+np.array([0,1,3]),b+np.array([0,3,2])],1).reshape(-1,3)
     return dict(v=V,n=n.reshape(-1,3),c=np.clip(c,.003,1),uv=uv.reshape(-1,2),f=F,r=np.repeat(np.arange(m),2*s+2))
 def ears(p):
@@ -65,7 +65,7 @@ STYLE={
  'infiesta':dict(col=(.205,.106,.052),az=(0,.30,.60,.85,1.05,1.18),z=(.026,.026,.022,.006,-.022,-.040),count=2300,width=.0105),
  'pirata':dict(col=(.082,.049,.033),az=(0,.30,.60,.85,1.05,1.18),z=(.02,.02,.016,.0,-.026,-.05),count=2500,width=.0062),
  # long and light brown with fairer locks, parted in the middle
- 'sobrina':dict(col=(.300,.185,.090),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=2600,width=.0135),
+ 'sobrina':dict(col=(.235,.142,.070),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=1500,width=.0200,melena=True),
  'gabi':dict(col=(.050,.031,.023),az=(0,.30,.60,.85,1.02,1.14),z=(.006,.006,.004,-.006,-.020,-.046),count=1700,width=.0075)}
 def opening(x,H,g=0):
     """Half-moon over the strap of a cap worn backwards."""
@@ -108,7 +108,7 @@ def groom(p,skin,H,brim):
         if ax<cx-.004 and mouth[2]-.016<x[2]<mouth[2] and ax>.007:s*=.45
         if id=='patoso':s*=1. if ax<.030 and x[2]<mouth[2]+.002 else .36
         return s
-    look=dict(brow=brow,beard=beard,moustache=moustache,scalp=scalp);long=id=='sobrina'
+    look=dict(brow=brow,beard=beard,moustache=moustache,scalp=scalp);long=st.get('melena') # hair that reaches the chest
     if p.P.get('mujer'):look.update(beard=None,moustache=lambda x,n:0)
     side=lambda P:np.sign(P[:,:1]+1e-9)
     def lay(P,N,F,L,seg,lift,curl=0,rise=-.0004):
@@ -131,8 +131,8 @@ def groom(p,skin,H,brim):
         elif id=='wilmer': # springy curls, higher on the crown
             seg=8;nape=np.clip(-np.cos(az),0,1);L=(.040+.016*up+.026*nape)*rng.uniform(.7,1.15,n);v=N*.95+radial*.25+back*.20+down*(.25+.55*nape)[:,None]+tw[k]*.40+J(.06);fall=.22;amp,wl=.0058,.026;gap=.0045;hug=.0
         elif long: # parted in the middle, over the skull and down in locks to the chest
-            seg=18;neckz=p.J['neck'][2];tipz=neckz-.17;L=np.maximum(.10,(P[:,2]-tipz)*1.02+.075*up+.015)*rng.uniform(.84,1.06,n);sgn=np.where(np.abs(P[:,:1])<.003,rng.choice([-1.,1.],(n,1)),side(P))
-            v=np.concatenate([sgn,0*sgn,0*sgn],1)*(1.1*up)[:,None]+back*(.18+.30*up*(1-front))[:,None]+down*(1-up)[:,None]+tw[k]*.07+J(.03);fall=.42;amp,wl=.0100,.105;gap=.0075;hug=1.;k=((P[:,None]+sgn[:,None]*np.array([1.,0,0])-(ctr+np.sign(ctr[:,:1])*np.array([1.,0,0]))[None])**2).sum(2).argmin(1) # no lock gathers hair from both sides of the parting
+            seg=12;neckz=p.J['neck'][2];tipz=neckz-.17;L=np.maximum(.10,(P[:,2]-tipz)*1.02+.075*up+.015)*rng.uniform(.84,1.06,n);sgn=np.where(np.abs(P[:,:1])<.003,rng.choice([-1.,1.],(n,1)),side(P))
+            v=np.concatenate([sgn,0*sgn,0*sgn],1)*(1.1*up)[:,None]+back*(.18+.30*up*(1-front))[:,None]+down*(1-up)[:,None]+tw[k]*.07+J(.03);fall=.42;amp,wl=.0060,.105;gap=.0075;hug=1.;fb=np.where(np.abs(az)<1.15,-1.,1.);k=((P[:,None]+sgn[:,None]*np.array([1.,0,0])-(ctr+np.sign(ctr[:,:1])*np.array([1.,0,0]))[None])**2).sum(2).argmin(1) # no lock gathers hair from both sides of the parting
         else: # loose waves that tumble over the band
             seg=7;nape=np.clip(-np.cos(az),0,1);L=(.052+.020*nape)*rng.uniform(.62,1.15,n);v=N*.30+back*(.50*(1-nape))[:,None]+down+tw[k]*.24+J(.05);fall=.55;amp,wl=.0058,.052;gap=.0055;hug=.0
         ff=0*up[:,None];v=v+ff*(back*.55+np.array([0,0,.12])+np.array([.25,0,0]));v/=np.linalg.norm(v,axis=1,keepdims=True);q=P-N*.0008;path=[q.copy()];step=(L/seg)[:,None]
@@ -140,7 +140,11 @@ def groom(p,skin,H,brim):
         for i in range(seg):
             t=(i+1)/seg;v=v+down*fall*(.4+t)*(1-.45*ff);
             if long:v=v+back*(.5*smooth01(H.c[1]-.02,H.c[1]-.07,q[:,1])*smooth01(chin[2]-.02,chin[2]+.02,q[:,2]))[:,None] # off the face
+            if long: # nor does it pile on the shoulders: the front locks go to the chest, the rest down the back
+                lw=smooth01(chin[2]+.01,chin[2]-.05,q[:,2]);over=lw*smooth01(neckz-.10,neckz-.04,q[:,2]);v=v+np.c_[-np.sign(q[:,0])*.25*smooth01(.09,.13,abs(q[:,0])),fb*.55*smooth01(.045,.09,abs(q[:,0])),0*lw]*over[:,None]
+                v=v+(down-v)*(.5*smooth01(neckz-.03,neckz-.09,q[:,2]))[:,None] # past the shoulders it only hangs
             near=[tree.find_nearest(Vector(x)) for x in q];b=np.array([h[0] for h in near]);nn=np.array([h[1] for h in near]);v=v-nn*(np.maximum(0,(v*nn).sum(1,keepdims=True))*(hug*smooth01(eye[2]-.015,eye[2]+.03,q[:,2])[:,None] if long else hug));v/=np.linalg.norm(v,axis=1,keepdims=True);q=q+v*step
+            if long:q[:,0]+=sgn[:,0]*np.maximum(0,.042-abs(q[:,0]))*lw*(q[:,1]<H.c[1]+.01) # in front, the locks frame the neck and do not cross it
             c=np.zeros((K,3));w=np.zeros(K);np.add.at(c,k,q);np.add.at(w,k,1);c/=np.maximum(1,w)[:,None];q=q+(c[k]-q)*(.09 if id in('patoso','nico') else .15)*t
             near=[tree.find_nearest(Vector(x)) for x in q];b=np.array([h[0] for h in near]);nn=np.array([h[1] for h in near]);g=((q-b)*nn).sum(1);need=gap*(.5+.8*t)*(1+.9*((np.arange(n)%5)/5))+(.022*smooth01(neckz+.02,neckz-.04,q[:,2]) if long else 0);q=q+nn*np.maximum(0,need-g)[:,None]
             if id=='infiesta':q=q-nn*(np.maximum(0,g-.030)*.65)[:,None]
@@ -149,9 +153,11 @@ def groom(p,skin,H,brim):
     O=Q-(H.c+np.array([0,0,-.01]));O/=np.linalg.norm(O,axis=2,keepdims=True);O=O*.7+N[:,None]*.5;c=col*(1+tone[k])[:,None]
     if long: # below the head the locks face outwards from the neck; some are fairer
         R_=Q-np.array([0,H.c[1]+.01,0]);R_[...,2]=0;R_/=np.maximum(1e-9,np.linalg.norm(R_,axis=2,keepdims=True));w_=smooth01(H.c[2]-.02,H.c[2]-.10,Q[...,2])[...,None];O=O*(1-w_)+R_*w_
-        g=((rng.random(K)<.40)*rng.uniform(.45,1.,K))[k][:,None];c=c*(1-g)+np.array([.62,.45,.24])*(1+tone[k])[:,None]*g
+        g=((rng.random(K)<.33)*rng.uniform(.45,1.,K))[k][:,None];c=c*(1-g)+np.array([.50,.355,.185])*(1+tone[k])[:,None]*g
     if id=='pirata':g=np.clip((rng.random(K)<.16)[k]*rng.uniform(.3,.8,n)+(rng.random(n)<.05)*.7,0,1)[:,None];c=c*(1-g)+np.array([.30,.27,.24])*g
-    h=cards(Q,O,st['width']*rng.uniform(.75,1.2,n),c,0,tip=.85,ulen=.80 if long else .975) # long hair stops before the painted locks thin out
+    if long: # no lock may end up across the throat
+        ok=~((abs(Q[...,0])<.036)&(Q[...,1]<H.c[1]+.01)&(Q[...,2]<chin[2]+.005)&(Q[...,2]>neckz-.07)).any(1);Q,O,c,P=Q[ok],O[ok],c[ok],P[ok];n=len(Q)
+    h=cards(Q,O,st['width']*rng.uniform(.75,1.2,n),c,1 if long else 0,tip=.85,ulen=np.array([0,.2,.4,.6,.4,.2,.4,.6,.4,.2,.4,.6,.8]) if long else .975) # a painted lock is a hand long: long hair runs it back and forth, and ends before it thins out
     s1=Q.shape[1];deep=np.linalg.norm(Q-P[:,None],axis=2)/(np.maximum(1e-4,np.linalg.norm(Q[:,-1]-P,axis=1))[:,None]);shade=np.repeat(((.40+1.0*np.clip(deep,0,1)) if id=='sito' else (.62+.62*np.clip(deep,0,1))).reshape(-1),2);h['c']=np.clip(h['c']*shade[:,None],.003,1)
     if long:h['c']=h['c']*np.repeat(np.tile(.62+.50*smooth01(.0,.45,np.linspace(0,1,s1)),n),2)[:,None] # darker at the root, bleached along the length
     out.append(('scalp',h,1))
@@ -160,7 +166,7 @@ def groom(p,skin,H,brim):
         L=({'gabi':.0075,'patoso':.0042,'pirata':.0030}[id]+{'gabi':.0060,'patoso':.0028,'pirata':.0012}[id]*lowf)*rng.uniform(.7,1.2,len(P));out.append(('beard',cards(lay(P,N,F,L,2 if id=='gabi' else 1,.42,.25),N,{'gabi':.0034,'patoso':.0026,'pirata':.0020}[id],col*{'gabi':1.15,'patoso':1.2,'pirata':1.1}[id],1,tip=.7),1))
     if id not in('infiesta','sobrina'):
         P,N=scatter(p,skin,moustache,{'sito':2600,'nico':2900,'wilmer':420,'gabi':520,'patoso':620,'pirata':2300}[id]);kx=np.clip(abs(P[:,:1])/cx,0,1);F=np.concatenate([side(P)*(.25+.75*kx),0*kx,-1.0+.15*kx],1)+rng.normal(0,.10,(len(P),3));out.append(('beard',cards(lay(P,N,F,({'pirata':.0118,'sito':.0076}.get(id,.0072))*rng.uniform(.7,1.15,len(P)),2 if id in('pirata','sito','nico') else 1,.34,.15),N,.0017 if id in('sito','nico') else .0020 if id=='wilmer' else .0026,col*(.75 if id=='pirata' else 1.1),1,tip=.6),1))
-    P,N=scatter(p,skin,brow,1500 if id in('pirata','sito','nico','wilmer') else 620);t=np.clip((abs(P[:,:1])-abs(E[0][0][0,0]))/.040,0,1);F=np.concatenate([side(P)*(.55+.6*t),0*t,.75-1.25*t],1)+rng.normal(0,.10,(len(P),3));out.append(('brow',cards(lay(P,N,F,.0078*rng.uniform(.7,1.15,len(P)),1,.20,.08,.0004),N,.0011,np.array((.105,.066,.042)) if long else col*(1.25 if id!='infiesta' else .9),1,tip=.4),1))
+    P,N=scatter(p,skin,brow,1500 if id in('pirata','sito','nico','wilmer') else 360 if long else 620);t=np.clip((abs(P[:,:1])-abs(E[0][0][0,0]))/.040,0,1);F=np.concatenate([side(P)*(.55+.6*t),0*t,.75-1.25*t],1)+rng.normal(0,.10,(len(P),3));out.append(('brow',cards(lay(P,N,F,.0078*rng.uniform(.7,1.15,len(P)),1,.20,.08,.0004),N,.0011,np.array((.105,.066,.042)) if long else col*(1.25 if id!='infiesta' else .9),1,tip=.4),1))
     for ids,up_ in((LID_R,1),(LID_L,1),(LOW_R,0),(LOW_L,0)):
         C=curve(p,ids,64 if up_ else 34);n=len(C);cen=C.mean(0);t=np.linspace(0,1,n);sg=np.sign(cen[0]);O=np.tile(np.array([0,-1.,0]),(n,1));L=(.0082 if up_ else .0045)*(.55+.45*np.sin(np.pi*np.clip(t*.85+.12,0,1)))*rng.uniform(.8,1.12,n)
         F=np.stack([sg*(-.35+1.05*t),-1+0*t,(.02 if up_ else -.45)+0*t],1)+rng.normal(0,.07,(n,3));F/=np.linalg.norm(F,axis=1,keepdims=True);C=C+np.array([0,-.0006,0]);s=np.linspace(0,1,4)
