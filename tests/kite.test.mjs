@@ -6,7 +6,7 @@ import {kiteWords,stowed} from '../src/kite-trim.ts'
 import * as T from 'three/webgpu'
 import {afloat,placeHull} from '../src/player-boat.ts'
 import {kiteShape,kiteGrid} from '../src/kite.ts'
-import {girth,isDesign} from '../src/kite-art.ts'
+import {attic,designs,girth,isDesign,locker} from '../src/kite-art.ts'
 
 function sail(twa,wind,up,{side=1,boat='j80',seconds=45,hold=true}={}){
   const s=start(boat),c={...defaults(),wind},course=s.heading
@@ -113,4 +113,10 @@ test('con mar, escora y trasluchada el paño no toca el agua',()=>{
     }
     if(wind===18)assert.ok(heel>35,'debe probarse muy escorado')
   }
+})
+test('se ofrecen seis velas, sale la Cruz de Santiago y las guardadas no se eligen',()=>{
+  assert.deepEqual(Object.keys(designs),['santiago','pinta','sol','polbo','marejada','verbena'])
+  assert.equal(locker.design,'santiago')
+  assert.equal(Object.keys(attic).length,5)
+  for(const [id,{draw}] of Object.entries(attic))assert.ok(!isDesign(id)&&typeof draw==='function')
 })
