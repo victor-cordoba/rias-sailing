@@ -1,6 +1,6 @@
 import {extrusion} from './extrusion.ts'
 import * as T from 'three/webgpu'
-import {catHulls,trampoline,frontY} from './cat-hulls.ts'
+import {catHulls,trampoline,frontY,deckTop} from './cat-hulls.ts'
 import {aftBeam,catFrame,frontBeam,meshY,patin} from './cat-lines.ts'
 import {axle,barY,bridle,carX,hounds,mastHead,mastY,mastZ,shaft,steeringAngle,type Point} from './cat-rig.ts'
 import {deckBatch} from './deck.ts'
@@ -9,15 +9,13 @@ const alloy=0xa1acaf,graphite=0x233640,black=0x182127,hook=0xc3caca
 type Parts=ReturnType<typeof deckBatch>
 
 // Three-sheave mainsheet tackle. Local origin is the sheave axis.
-// The shells and the pins rotate with the boom or travel along the aft track.
+// The plates and the pins rotate with the boom or travel along the aft track.
 function blocks(p:Parts,y:number,z:number,sign:number){
-  for(const i of [-1,0,1]){
-    const x=i*.016
-    p.rod([x-.006,y,z],[x+.006,y,z],.023,0x434d53)
-  }
+  // Thin plates between the wheels, with the faces of the wheels in view.
+  // The three wheels turn with the sheet and are drawn by the crew module.
   for(const i of [-3,-1,1,3]){
     const x=i*.008
-    p.rod([x-.002,y,z],[x+.002,y,z],.027,black)
+    p.rod([x-.0012,y,z],[x+.0012,y,z],.009,black)
     p.rod([x,y,z],[x,y+sign*.036,z],.007,alloy)
   }
   p.rod([-.031,y,z],[.031,y,z],.007,hook)
@@ -79,15 +77,17 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   rig.rod([0,meshY-.094,frontBeam],[0,meshY+.079,frontBeam],.009,hook)
   for(const side of [-1,1]){
     const x=side*patin
-    const stem:Point=[x,catFrame(-2.275).edge+.04,-2.275]
+    const stem:Point=[x,catFrame(-2.275).edge+deckTop+.014,-2.275]
     rig.rod(stem,bridle,.0034,hook)
     rig.panel(x,stem[1]-.013,stem[2],.046,.008,.091,.012,alloy)
     for(const dz of [-.03,.03])rig.screw(x,stem[1]-.005,stem[2]+dz,.005)
     rig.rod([x,stem[1],stem[2]-.013],[x,stem[1],stem[2]+.013],.007,graphite)
     rig.rod(stem,[x*.943,stem[1]+.057*(bridle[1]-stem[1]),stem[2]+.057*(bridle[2]-stem[2])],.006,alloy)
     rig.rod([x,meshY-.013,frontBeam],[0,meshY-.094,frontBeam],.006,alloy)
-    const heel:Point=[1.142*side,.302,-.275]
-    rig.panel(heel[0],.29,heel[2],.053,.009,.082,.011,alloy)
+    // The chainplate sits on the flat deck, just inside the rim.
+    const plate=catFrame(-.275).edge+deckTop
+    const heel:Point=[1.142*side,plate+.008,-.275]
+    rig.panel(heel[0],plate-.0015,heel[2],.053,.009,.082,.011,alloy)
     rig.rod(heel,hounds,.0042,0x838b8e)
     // Shroud adjuster, swage and clevis pins lie on the stay itself.
     const link=(h:number,d=0):Point=>{
@@ -103,8 +103,12 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
     // Black jib track, cheek block, red and blue cam jaws.
     rig.box(.592*side,meshY+.082,frontBeam,.716,.026,.064,black)
     const fair=side*.532
-    rig.disc(fair,meshY+.098,frontBeam,.028,.029,0xdee1d6)
-    rig.disc(fair,meshY+.126,frontBeam,.031,.005,graphite)
+    // Car on the track, with the sprung eye of the block and the eye
+    // strap where the sheet is made fast. The block follows the sheet.
+    rig.box(fair+side*.018,meshY+.095,frontBeam,.092,.014,.052,alloy)
+    rig.disc(fair,meshY+.106,frontBeam,.013,.01,graphite)
+    rig.disc(fair,meshY+.111,frontBeam,.005,.012,hook)
+    rig.disc(fair+side*.04,meshY+.103,frontBeam,.006,.008,hook)
     rig.box(fair,meshY+.081,frontBeam+.062,.105,.024,.056,graphite)
     for(const k of [-1,1]){
       rig.disc(fair+.023*k,meshY+.094,frontBeam+.068,.019,.029,side<0?0xab4025:0x1a657c)

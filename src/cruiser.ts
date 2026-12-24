@@ -5,6 +5,7 @@ import {cruiserFrame as frame} from './sections.ts'
 import * as T from 'three/webgpu'
 import {lines,cord,winch} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
+import {sheaves,shells,turnOf} from './sheaves.ts'
 import {drum} from './sheet-route.ts'
 import {sheetBag} from './j80-cockpit.ts'
 import {dryWell} from './dry-well.ts'
@@ -355,6 +356,8 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
   spar.rod([0,-.815,0],[0,-.064,1.045],.032,alloy)
   spar.rod([0,-.815,0],[0,-.491,.449],.046,steel)
   spar.box(0,-.101,1.08,.118,.13,.116,graphite)
+  // Eyes for the two blocks of the mainsheet, which hang and swivel in `sheet`.
+  for(const x of [-.039,.039])spar.rod([x,-.16,1.08],[x,-.178,1.08],.008,alloy)
   spar.box(0,0,4.242,.118,.152,.057,graphite)
   spar.finish()
   // Tapered moulding over the anchor roller. Stations run aft, ending
@@ -394,7 +397,8 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
       metal.box(x,1.738,bulk-.768,.03,.017,.16,alloy)
     }
     metal.disc(side*.738,1.647,-.02,.055,.065,alloy)
-    deck.disc(side*.738,1.712,-.02,.043,.036,graphite)
+    // Post of the stand-up block. Its wheel and plates are in `sheet`.
+    deck.disc(side*.738,1.712,-.02,.017,.05,graphite)
     const [x,y,z]=guards(metal,side,true)
     deck.box(x,y-.063,z,.049,.071,.114,side===1?0x17836e:0xb33928)
   }
@@ -448,36 +452,86 @@ function steering(parent:T.Group,side:number){
   }
 }
 
-// One dynamic draw for the four falls of the mainsheet. Use the local
-// boom rotation only, as the boat group already carries heel and pitch.
+// One dynamic draw for the mainsheet. On each side the rope leaves the
+// becket of the deck block, turns over the wheel under the boom, comes
+// back down, turns under the deck wheel and leads aft to the roof winch.
+// Use the local boom rotation only: the boat group carries heel and pitch.
+const groove=.027,lay=groove+.007
 function sheet(boat:T.Group,boom:T.Group){
-  const steps=7
+  const steps=7,over=6,under=5,each=2*steps+over+under+1
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.007,.007,1,7,1,true),
-    cord(0xd8b369,3),4*steps)
+    cord(0xd8b369,3),2*each)
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
   boat.add(rope)
+  const wheels=sheaves(boat,4,'Roldanas de la mayor Oceanis'),cases=shells(boat,4,'Motones de la mayor Oceanis')
+  const braid=rope.material as T.MeshStandardMaterial
   const pose=new T.Object3D(),axis=new T.Vector3(0,1,0),delta=new T.Vector3()
-  const start=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3()
-  return (load:number)=>{
-    let index=0
-    for(const side of [-1,1])for(const d of [-.025,.025]){
-      start.set(side*.738,1.747,-.02+d)
-      end.set(side*.039,-.155,1.08+d).applyQuaternion(boom.quaternion).add(boom.position)
-      p.copy(start)
-      for(let i=1;i<=steps;i++){
-        const f=i/steps
-        q.lerpVectors(start,end,f)
-        q.y-=.27*f*(1-f)*Math.max(0,1-4*load)
-        delta.subVectors(q,p)
-        pose.position.lerpVectors(p,q,.5)
-        pose.scale.set(1,delta.length()+.001,1)
-        pose.quaternion.setFromUnitVectors(axis,delta.normalize())
-        pose.updateMatrix()
-        rope.setMatrixAt(index++,pose.matrix)
-        p.copy(q)
-      }
+  const p=new T.Vector3(),q=new T.Vector3(),low=new T.Vector3(),high=new T.Vector3()
+  const u=new T.Vector3(),e=new T.Vector3(),pin=new T.Vector3(),lead=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
+  let index=0
+  function segment(flip=false){
+    if(flip)delta.subVectors(p,q)
+    else delta.subVectors(q,p)
+    pose.position.lerpVectors(p,q,.5)
+    pose.scale.set(1,delta.length()+.001,1)
+    pose.quaternion.setFromUnitVectors(axis,delta.normalize())
+    pose.updateMatrix()
+    rope.setMatrixAt(index++,pose.matrix)
+    p.copy(q)
+  }
+  function fall(from:T.Vector3,to:T.Vector3,sag:number,flip:boolean){
+    p.copy(from)
+    for(let i=1;i<=steps;i++){
+      const f=i/steps
+      q.lerpVectors(from,to,f)
+      q.y-=sag*f*(1-f)
+      segment(flip)
     }
+  }
+  return (load:number)=>{
+    index=0
+    const sag=.27*Math.max(0,1-4*load)
+    let run=0
+    for(const side of [-1,1]){
+      low.set(side*.738,1.8,-.02)
+      high.set(side*.039,-.215,1.08).applyQuaternion(boom.quaternion).add(boom.position)
+      const gap=high.distanceTo(low)
+      u.subVectors(high,low).divideScalar(gap)
+      // Both wheels lie in the plane of the falls, one fall ahead of the other.
+      e.set(0,0,1).addScaledVector(u,-u.z).normalize()
+      pin.crossVectors(u,e)
+      a.copy(low).addScaledVector(u,1.62*groove)
+      b.copy(high).addScaledVector(e,lay)
+      fall(a,b,sag,false)
+      for(let i=1;i<=over;i++){
+        const t=Math.PI*i/over
+        q.copy(high).addScaledVector(e,lay*Math.cos(t)).addScaledVector(u,lay*Math.sin(t))
+        segment()
+      }
+      a.copy(low).addScaledVector(e,-lay)
+      b.copy(p)
+      fall(b,a,sag,true)
+      // Leave the deck wheel where the rope already points at the winch.
+      lead.set(side*.678,1.775,.87).sub(low)
+      const turn=Math.atan2(lead.dot(e),-lead.dot(u))
+      for(let i=1;i<=under;i++){
+        const t=turn*i/under
+        q.copy(low).addScaledVector(e,-lay*Math.cos(t)).addScaledVector(u,-lay*Math.sin(t))
+        segment(true)
+      }
+      q.set(side*.678,1.775,.87)
+      segment(true)
+      const k=side<0?0:2
+      wheels.set(k,high,pin,groove,turnOf(gap,groove),.02)
+      wheels.set(k+1,low,pin,groove,-turnOf(2*gap,groove),.02)
+      cases.set(k,high,pin,u,groove,.02)
+      cases.set(k+1,low,pin,u,groove,.02)
+      run+=gap
+    }
+    // The rope runs through as the boom swings: one texture offset, with
+    // the falls that come down laid the other way round.
+    braid.map!.offset.y=braid.bumpMap!.offset.y=(run/.1)%1
     rope.instanceMatrix.needsUpdate=true
   }
 }

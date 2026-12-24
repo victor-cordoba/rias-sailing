@@ -6,9 +6,10 @@ import {tillerHandle,pivot as rudder} from './j80-tiller.ts'
 import {j80Rig,rigSide} from './j80-shrouds.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
-import {kiteTackle} from './kite-sheets.ts'
+import {kiteTackle,kiteWheels} from './kite-sheets.ts'
 import {lines,cord,winch} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
+import {sheaves,turnOf} from './sheaves.ts'
 import {drum} from './sheet-route.ts'
 import {station} from './hull.ts'
 import {cockpitSole} from './teak.ts'
@@ -357,10 +358,6 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   }
   lifebuoy(deck,metal,false)
   metal.rod([-.888,.711,3.985],[.888,.711,3.985],.017,alloy)
-  for(const z of [3.12,3.72]){
-    metal.box(0,.712,z,.82,.033,.033,inox)
-    for(const x of [-.36,.36])metal.disc(x,.709,z,.016,.032,alloy)
-  }
   // Fixed centre car, cam cleat and the tail of the mainsheet.
   const sheet=0xe8ad4a,tz=traveller.z,ty=traveller.drop
   metal.box(0,.77+ty,tz,1.16,.047,.056,alloy)
@@ -380,6 +377,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   }
   running.run(tail,sheet)
   kiteTackle(deck,metal,running)
+  kiteWheels.build(boat)
   running.finish()
   tails.finish('Chicotes de las escotas')
 
@@ -398,12 +396,13 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     block.rod([0,0,0],[0,y,0],.014,inox)
     // Each line turns around a grooved wheel, not through its axle.
     function wheel(x:number){
-      block.rod([x-.009,y,0],[x+.009,y,0],.032,rubber)
+      // The wheel itself is drawn by `sheaves`, so that it can turn. Open
+      // cheeks leave its face in view: a hub cap and one strap per side.
       block.rod([x-.016,y,0],[x+.016,y,0],.009,inox)
       for(const side of [-1,1]){
         const edge=x+.012*side
         block.rod([edge,y,0],[edge,.045*sign,0],.008,alloy)
-        block.rod([edge-.002,y,0],[edge+.002,y,0],.041,alloy)
+        block.rod([edge-.002,y,0],[edge+.002,y,0],.017,alloy)
       }
       const rim=(i:number):Point=>[x,y-.038*sign*Math.sin(i*Math.PI/12),.038*Math.cos(i*Math.PI/12)]
       for(let i=0;i<12;i++)block.rod(rim(i),rim(i+1),.006,sheet)
@@ -415,7 +414,6 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
       wheel(0)
       block.rod([0,.058,0],[-.026,y,-.038],.012,inox)
       block.rod([0,.058,0],[.064,y,.038],.009,inox)
-      block.rod([.064,y,.029],[.064,y,.047],.032,rubber)
       block.rod([.064,y,.02],[.064,y,.056],.009,inox)
       const exit=(i:number):Point=>[.064-.038*Math.cos(i*Math.PI/12),y-.038*Math.sin(i*Math.PI/12),.038]
       for(let i=0;i<6;i++)block.rod(exit(i),exit(i+1),.006,sheet)
@@ -437,9 +435,15 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   const axis=new T.Vector3(0,1,0),direction=new T.Vector3(),pose=new T.Object3D()
   const start=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3()
   const runs=[[-.026,-.026,-.038],[0,-.026,.038],[0,.026,-.038],[.026,.026,.038]]
-  function segment(i:number){
+  // The rope runs over the two wheels of the boom, the wheel of the car
+  // and the turning wheel towards the cleat, in that order from the becket.
+  const wheels=sheaves(boat,4,'Roldanas de la mayor J/80'),hub=new T.Vector3(),pin=new T.Vector3()
+  const order:[T.Group,number,number,number][]=[[upper,-.026,-.095,0],[lower,0,.095,0],[upper,.026,-.095,0],[lower,.064,.095,.038]]
+  const braid=rope.material as T.MeshStandardMaterial
+  function segment(i:number,flip=false){
     pose.position.lerpVectors(p,q,.5)
-    direction.subVectors(q,p)
+    if(flip)direction.subVectors(p,q)
+    else direction.subVectors(q,p)
     pose.scale.set(1,direction.length()+.001,1)
     pose.quaternion.setFromUnitVectors(axis,direction.normalize())
     pose.updateMatrix()
@@ -464,13 +468,27 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
         const sag=slack*4*t*(1-t)
         q.y-=sag
         q.z+=Math.sign(z)*vertical**4*sag*.35
-        segment(index++)
+        // Falls going down are laid the other way round, so that one
+        // texture offset makes the rope run up one fall and down the next.
+        segment(index++,z>0)
         p.copy(q)
       }
     }
     p.set(.064,.057,.038).applyQuaternion(lower.quaternion).add(lower.position)
     q.set(.202,.811+ty,tz+.06)
     segment(index)
+    // Easing the boom pays out one length of the gap per fall. Each wheel
+    // turns by the rope that has passed over it, with no stored state.
+    const gap=upper.position.distanceTo(lower.position)
+    for(let i=0;i<4;i++){
+      const [group,x,y,z]=order[i]
+      hub.set(x,y,z).applyQuaternion(group.quaternion).add(group.position)
+      pin.set(i===3?0:1,0,i===3?1:0).applyQuaternion(group.quaternion)
+      wheels.set(i,hub,pin,.032,(i%2?-1:1)*turnOf((i+1)*gap,.032),.018)
+    }
+    const run=(2*gap/.075)%1
+    braid.map!.offset.y=run
+    braid.bumpMap!.offset.y=run
     rope.instanceMatrix.needsUpdate=true
   }
 }

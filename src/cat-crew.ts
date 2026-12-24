@@ -1,6 +1,8 @@
 import {grounds} from './gaspar-crew.ts'
 import * as T from 'three/webgpu'
 import {cord} from './ropework.ts'
+import {sheaves,shells,turnOf} from './sheaves.ts'
+import {jibSheet,jibRope,jibRun,carWheel,clewWheel} from './cat-jib-sheet.ts'
 import {skipperFigure,crewFrames,mate,type SkipperId} from './skipper.ts'
 import type {State} from './sim.ts'
 import {catPose} from './cat-pose.ts'
@@ -15,7 +17,7 @@ const steel=0x899ca8,black=0x192934,orange=0xd96233,ivory=0xefe6c9
 function strands(group:T.Group,braid:boolean){
   const tube=new T.CylinderGeometry(1,1,1,braid?9:6,1,true)
   const material=braid?cord(0xffffff,10):new T.MeshStandardMaterial({roughness:.37,metalness:.29})
-  const mesh=new T.InstancedMesh(tube,material,48)
+  const mesh=new T.InstancedMesh(tube,material,braid?104:56)
   mesh.name=braid?'Cat 16 · Escotas':'Cat 16 · Trapecios'
   mesh.frustumCulled=false
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -58,6 +60,13 @@ export function catCrew(group:T.Group){
     actor.mesh.visible=true
   }
   const clew=new T.Vector3(),tip=new T.Vector3()
+  // Six wheels of the mainsheet and, for each jib sheet, the block on the
+  // car and the one at the clew, with their side plates.
+  const wheels=sheaves(group,10,'Cat 16 · Roldanas'),lay=.022
+  const cases=shells(group,4,'Cat 16 · Motones')
+  const routes=[jibSheet(-1),jibSheet(1)]
+  const high=new T.Vector3(),low=new T.Vector3(),pull=new T.Vector3(),hub=new T.Vector3()
+  const fore=new T.Vector3(),pin=new T.Vector3()
   function update(s:State,id:SkipperId,helm:number,boom:T.Group,jib:T.Group,head:T.Mesh,
     showHelm:boolean,showCrew:boolean){
     const aboard=showHelm||showCrew
@@ -67,11 +76,39 @@ export function catCrew(group:T.Group){
     if(showCrew)show(mate(id),forward)
     const angle=Math.atan2(boom.quaternion.y,boom.quaternion.w)*360/Math.PI
     const car=traveller(angle)
-    // Six falls, each offset to the corresponding cheek of a sheave.
-    for(let i=-1;i<=1;i++)for(const k of [-1,1]){
-      const z=k*.022
-      tip.set(.016*i,-.096,2.531+z).applyQuaternion(boom.quaternion).add(boom.position)
-      sheet.line(plus(car,[.016*i,.057,z]),tip.toArray(),.0047,orange)
+    // Six falls, tangent to the three wheels of each block, joined by half
+    // a turn over the boom wheels and under the ones on the car.
+    high.set(0,-.096,2.531).applyQuaternion(boom.quaternion).add(boom.position)
+    low.set(car[0],car[1]+.057,car[2])
+    const gap=high.distanceTo(low)
+    pull.subVectors(high,low).divideScalar(gap)
+    for(let i=-1;i<=1;i++){
+      for(const k of [-1,1]){
+        tip.set(.016*i,-.096,2.531+k*lay).applyQuaternion(boom.quaternion).add(boom.position)
+        sheet.line(plus(car,[.016*i,.057,k*lay]),tip.toArray(),.0047,orange)
+      }
+      for(const top of [true,false]){
+        hub.set(.016*i,top?-.096:0,top?2.531:0)
+        if(top){
+          hub.applyQuaternion(boom.quaternion).add(boom.position)
+          fore.set(0,0,1).applyQuaternion(boom.quaternion)
+          pin.set(1,0,0).applyQuaternion(boom.quaternion)
+        }else{
+          hub.add(low)
+          fore.set(0,0,1)
+          pin.set(1,0,0)
+        }
+        let from=hub.clone().addScaledVector(fore,-lay).toArray()
+        for(let j=1;j<=4;j++){
+          const a=Math.PI*j/4
+          const to=hub.clone().addScaledVector(fore,-lay*Math.cos(a)).addScaledVector(pull,(top?lay:-lay)*Math.sin(a)).toArray()
+          sheet.line(from,to,.0047,orange)
+          from=to
+        }
+        // The rope reaches the boom wheels after an odd number of falls.
+        const n=2*(i+1)+(top?1:2)
+        wheels.set((i+1)*2+(top?0:1),hub,pin,lay-.0047,(top?1:-1)*turnOf(n*gap,lay-.0047),.011)
+      }
     }
     const fair=plus(car,[0,.025,-.067])
     sheet.line(plus(car,[0,.057,-.022]),fair,.0047,orange)
@@ -87,21 +124,26 @@ export function catCrew(group:T.Group){
     const attr=head.geometry.attributes.position
     clew.fromBufferAttribute(attr,attr.count-1).applyQuaternion(jib.quaternion).add(jib.position)
     for(const side of [-1,1]){
-      const guide:Point=[side*.532,meshY+.112,frontBeam]
-      const active=side*clew.x>=0
+      const route=routes[side<0?0:1],{points,car,top}=route,n=side<0?0:1
+      // The load passes from one sheet to the other as the clew crosses.
+      const load=T.MathUtils.smoothstep(side*clew.x,-.1,.1),active=load>=.5
       const colour=active?0x2d8e99:0x50707c
-      const a:Point=clew.toArray()
-      const mid=plus(mix(a,guide,.52),[0,active?0:-.074,0])
-      sheet.line(a,mid,.0044,colour)
-      sheet.line(mid,guide,.0044,colour)
-      const exit=plus(guide,[0,0,.072])
-      sheet.line(guide,exit,.0044,colour)
-      if(aboard)sheet.line(exit,active?forward.sheet:[side*.45,meshY+.017,.068],.0044,colour)
+      const span=route.update(clew,load)
+      for(let j=1;j<jibRun;j++)sheet.line(points[j-1].toArray(),points[j].toArray(),jibRope,colour)
+      wheels.set(6+n,car.hub,car.axis,carWheel,-turnOf(2*span,carWheel),.016)
+      wheels.set(8+n,top.hub,top.axis,clewWheel,-turnOf(span,clewWheel),.013)
+      cases.set(n,car.hub,car.axis,tip.subVectors(route.eye,car.hub),carWheel,.016)
+      cases.set(2+n,top.hub,top.axis,tip.subVectors(clew,top.hub),clewWheel,.013)
+      // Shackles from the eye of the car and from the clew plate.
+      gear.line(route.eye.toArray(),hub.copy(car.hub).addScaledVector(route.stand,-1.5*carWheel).toArray(),.0034,steel)
+      gear.line(clew.toArray(),hub.copy(top.hub).addScaledVector(tip.normalize(),1.5*clewWheel).toArray(),.003,steel)
+      const exit=points[jibRun-1].toArray()
+      if(aboard)sheet.line(exit,active?forward.sheet:[side*.45,meshY+.017,.068],jibRope,colour)
       else{
         const land=rest(.48*side,-.085),end=rest(.39*side,.145)
-        sheet.line(exit,land,.0044,colour)
-        sheet.line(land,end,.0044,colour)
-        sheet.line(end,rest(.398*side,.24),.0044,colour)
+        sheet.line(exit,land,jibRope,colour)
+        sheet.line(land,end,jibRope,colour)
+        sheet.line(end,rest(.398*side,.24),jibRope,colour)
       }
       for(const pose of [forward,aft]){
         const out=aboard&&side*s.crewSide>0?Math.min(1,pose.out*7):0

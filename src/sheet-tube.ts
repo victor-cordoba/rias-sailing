@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {joinTangent,ropeRadius,samplesPerSheet} from './sheet-route.ts'
+import {joinTangent,ropeRadius,samplesOf} from './sheet-route.ts'
 
 const sides=8
 export const ring=sides+1
@@ -9,6 +9,7 @@ const sin=Array.from({length:ring},(_,i)=>Math.sin(i*2*Math.PI/sides))
 // One tube per tack, in a single fixed-capacity buffer. Both sides share
 // an index layout and a physical cover pitch with the static winch turns.
 export function sheetTube(port:number,starboard:number,cruiser:boolean){
+  const samplesPerSheet=samplesOf(cruiser)
   const end=new T.Vector3(...joinTangent((cruiser ? .073 : .067)+.00645)).normalize()
   const geometry=new T.BufferGeometry()
   const count=2*samplesPerSheet*ring

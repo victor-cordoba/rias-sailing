@@ -55,13 +55,13 @@ export function hullGeometry(steps=64){
   const stations=[...new Set([...Array.from({length:steps+1},(_,i)=>-4+8*i/steps),cockpit.well,cockpit.front-.006,cockpit.front,cockpit.aft])].sort((a,b)=>a-b)
   for(const [i,z] of stations.entries()){
     const {beam,sheer}=station(z),edge=beam*.985
-    const inner=Math.min(z<cockpit.front?.58:cockpit.half,edge*.67)
+    const inner=z>=cockpit.front&&z<=cockpit.aft?cockpit.half:Math.min(z<cockpit.front?.58:cockpit.half,edge*.67)
     for(const f of [1,.94,.93,.83,.82,inner/edge,0,-inner/edge,-.82,-.83,-.93,-.94,-1]){
       const q=Math.abs(f)
       const pad=q===.93||q===.83
       if(pad)nonSlip.push(pos.length/3)
       halves.push(edge)
-      point(f*edge,sheer,z,ivory,q<.82&&z> -1.65&&z<2.85?.82:1)
+      point(f*edge,sheer,z,ivory,q<.82&&z> -1.65&&z<cockpit.aft-.01?.82:1)
     }
     if(!i)continue
     const left=start+(i-1)*13

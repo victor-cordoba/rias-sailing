@@ -6,7 +6,7 @@ import {shapeCloth,sailColumns,sailRows} from '../src/cloth-shape.ts'
 import {batch} from '../src/deck.ts'
 import {braidMaps} from '../src/braid.ts'
 import {headsailSheets,lines,braid,winch,cord} from '../src/ropework.ts'
-import {barrel,bracket,drum,firstTurn,secondTurn,samplesPerSheet,sheaveRadius} from '../src/sheet-route.ts'
+import {barrelOf,bracket,drum,leadArm,leadEye,samplesOf,sheaveRadius,sheetTurns,turnStart} from '../src/sheet-route.ts'
 import {ring} from '../src/sheet-tube.ts'
 
 test('La funda trenzada repite en las dos direcciones y comparte textura',()=>{
@@ -79,6 +79,7 @@ for(const boat of ['j80','oceanis'])test(boat+' Â· las dos escotas siguen el puÃ
   const sail=new T.BufferAttribute(new Float32Array(sailRows*sailColumns*3),3)
   const hull=new T.Group(),jib=new T.Group(),cruiser=boat==='oceanis'
   const move=headsailSheets(hull,cruiser)
+  const samplesPerSheet=samplesOf(cruiser),barrel=barrelOf(cruiser),turns=sheetTurns(cruiser)
   const ropes=hull.getObjectByName('Escotas de foque')
   const axis=new T.Vector3(0,rise,rake).normalize()
   const mat=new T.Matrix4(),v=new T.Vector3(),tip=new T.Vector3(),end=new T.Vector3()
@@ -87,7 +88,8 @@ for(const boat of ['j80','oceanis'])test(boat+' Â· las dos escotas siguen el puÃ
   const {position,normal,uv}=ropes.geometry.attributes
   const a=new T.Vector3(),b=new T.Vector3(),radial=new T.Vector3()
   assert.equal(position.count,2*samplesPerSheet*ring)
-  assert.equal(blocks.count,4)
+  assert.equal(blocks.count,2*turns)
+  const sky=new T.Vector3(0,1,0),aft=new T.Vector3(0,0,1)
   const fixed=[-1,1].map(side=>{
     const group=new T.Group(),rig=lines(group)
     const metal={loft(){},screw(){},panel(){},disc(){},rod(){}}
@@ -106,11 +108,23 @@ for(const boat of ['j80','oceanis'])test(boat+' Â· las dos escotas siguen el puÃ
       const [x,,z]=drum(cruiser,side)
       const wheels=[false,true].map((lower,i)=>{
         const {x,y,z,foot,postX:u,postZ:w}=bracket(cruiser,side,lower)
-        blocks.getMatrixAt(2*row+i,mat)
+        blocks.getMatrixAt(turns*row+turns-2+i,mat)
         const hub=new T.Vector3(x,y,z)
         assert.ok(hub.distanceTo(v.setFromMatrixPosition(mat))<1e-6)
         return {hub,axis:new T.Vector3(0,1,0).transformDirection(mat),foot,u,w}
       })
+      if(!cruiser){
+        // El motÃ³n del carro cuelga de su ojo, de pie, y se mece sin tumbarse.
+        blocks.getMatrixAt(turns*row,mat)
+        const eye=new T.Vector3(...leadEye(side)),hub=new T.Vector3().setFromMatrixPosition(mat)
+        const axis=new T.Vector3(0,1,0).transformDirection(mat),arm=a.subVectors(hub,eye)
+        assert.ok(Math.abs(arm.length()-leadArm)<1e-6,'motÃ³n suelto de su ojo')
+        assert.ok(Math.abs(arm.dot(axis))<1e-6,'el ojo no queda en el plano de la roldana')
+        assert.ok(arm.angleTo(sky)<46*Math.PI/180,'motÃ³n tumbado '+arm.angleTo(sky)*180/Math.PI)
+        assert.ok(Math.abs(axis.dot(aft))<.12,'la roldana no mira a popa')
+        // El carro queda bajo la escota; su ojo no es un poste junto a la roldana.
+        wheels.unshift({hub,axis,foot:eye.y,u:1e3,w:1e3})
+      }
       for(let i=0;i<samplesPerSheet;i++){
         const start=(row*samplesPerSheet+i)*ring
         // Opposite vertices recover the centre of the actual rendered tube.
@@ -151,8 +165,8 @@ for(const boat of ['j80','oceanis'])test(boat+' Â· las dos escotas siguen el puÃ
             }
           }
         }
-        if(i>=firstTurn&&i<barrel){
-          const wheel=wheels[i<secondTurn?0:1]
+        if(i>=turnStart(0)&&i<barrel){
+          const wheel=wheels[Math.floor((i-turnStart(0))/(turnStart(1)-turnStart(0)))]
           assert.ok(Math.abs(a.subVectors(end,wheel.hub).dot(wheel.axis))<1e-6,'salida de la garganta')
         }
         b.copy(end)

@@ -7,7 +7,7 @@ import {rippleTexture} from '../src/ocean.ts'
 import {rippleOffset,trains} from '../src/sea-surface.ts'
 
 import {writeHullOptics} from '../src/hull-reflection.ts'
-import {catFrame,catSkin} from '../src/cat-lines.ts'
+import {catFrame,catSkin,catFlank,keelAt} from '../src/cat-lines.ts'
 import {fleet} from '../src/fleet.ts'
 
 test('J/80 · la línea de contacto óptica coincide con la de la espuma en la banda alta',()=>{
@@ -87,7 +87,8 @@ test('La segunda fila reproduce las secciones sumergidas de los cuatro barcos tr
         const frame=catFrame(p.z)
         for(const side of [-1,1])for(const fraction of [.18,.45,.84]){
           const y=chine-rise*fraction
-          const x=width*(.37+side*(side<0?1.37:.63)*(1-fraction*fraction)**(1/(side<0?1.48:2.32)))
+          const [power,deep]=catFlank[side<0?0:1]
+          const x=width*(keelAt+side*(side<0?1+keelAt:1-keelAt)*(1-fraction**deep)**(1/power))
           assert.ok(Math.abs(width-frame.w)<.004)
           assert.ok(Math.abs(catSkin(frame,x/width)-y)<.005)
         }
