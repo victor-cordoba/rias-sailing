@@ -80,6 +80,7 @@ Se combinan con `&`: `?barco=j80&vista=barco&calidad=cine`.
 | Para | Guion |
 | --- | --- |
 | Galería | `scripts/galeria/fotos.mjs`, `juego.mjs` e `indice.mjs`. Pasos en [PUBLICAR](PUBLICAR.md#galería) |
+| Amanecer, niebla y tormenta | `scripts/tiempo/video.mjs` saca los fotogramas de cada cielo con cámara libre; `WEBGPU=1` lo pasa con WebGPU. `TOMAS=archivo.json` da a `fotos.mjs` otra lista de tomas para pruebas |
 | Fotos de las salidas en Ajustes | [scripts/ajustes/fotos.mjs](../scripts/ajustes/fotos.mjs) |
 | Banco de pruebas de un modelo de terceros | [scripts/modelos/prueba.mjs](../scripts/modelos/prueba.mjs), con `CHROMIUM`, `ESPERA` y `WEBGPU`. Pasos en [su guía](../scripts/modelos/README.md) |
 | Bañeras y marcas de los barcos | [scripts/blender/cockpits.mjs](../scripts/blender/cockpits.mjs) y [marks.mjs](../scripts/blender/marks.mjs) |
