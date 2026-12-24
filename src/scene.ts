@@ -62,7 +62,7 @@ import * as T from 'three/webgpu'
 import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
-import {bowMount,helmMount,shoulder,wideField,winchMount,winchField} from './cameras.ts'
+import {bowMount,helmMount,shoulder,steadyEye,wideField,winchMount,winchField} from './cameras.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 
@@ -170,7 +170,7 @@ export async function makeScene(){
   const pointer=new T.Vector2(),ray=new T.Raycaster()
   const inverse=new T.Matrix4(),touch=new T.Vector3()
   const plane=new T.Plane(new T.Vector3(0,1,0),-1.02)
-  const focus=new T.Vector3()
+  const focus=new T.Vector3(),point=new T.Vector3(),steady=new T.Quaternion(),tilted=new T.Euler(),eyeSway=steadyEye()
   let active:BoatId='j80',pivot=2.93,eyeY=2.1
   let wheelSide=1,wheelAngle=0,wheelTurn=0,grab=0,catHelm=0
   function helmView(active:boolean,steer:(n:number)=>void){
@@ -311,7 +311,7 @@ export async function makeScene(){
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     const fleetNear=ships(s,regatta?.rivals),own=fleetNear[0]
     surface.ships.update(fleetNear,cx,cz)
-    const {h,dx,dz,scale,span}=placeHull(boat,s,level,(x,z,time,chop)=>wave(x,z,time,chop)+surface.ships.height(x,z,own))
+    const {h,dx,dz,scale,span,free}=placeHull(boat,s,level,(x,z,time,chop)=>wave(x,z,time,chop)+surface.ships.height(x,z,own))
     // The crew stays aboard in every view. Only the binoculars leave the boat out.
     const aboard=!s.capsize&&!magnified
     const cat=s.boat==='cat16'
@@ -405,6 +405,9 @@ export async function makeScene(){
     let angle=view-offset
     boat.visible=!magnified
     camera.up.set(0,1,0)
+    // The eye rocks less than the deck in a breeze. Its place stays aboard.
+    const sway=eyeSway(ride,s.time,s.chop)
+    steady.setFromEuler(tilted.set(boat.rotation.x+free*sway.pitch,boat.rotation.y+free*sway.yaw,boat.rotation.z+free*sway.roll,'YXZ'))
     if(s.capsize){
       const side=s.capsize.side,angle=h+side*1.98+orbit
       const distance=cat?Math.max(8.1,6.8/camera.aspect):Math.max(5.7,6.15/camera.aspect)
@@ -419,11 +422,9 @@ export async function makeScene(){
       const {eye,pitch:tilt}=lesson?winchMount(camera.aspect):helmMount(active,s.boom)
       if(drag===undefined||looking)wheelSide=eye[0]<0?-1:1
       const rise=T.MathUtils.clamp(tilt+pitch,-1.45,1.45)
-      camera.position.set(...eye)
-      focus.set(Math.sin(orbit)*Math.cos(rise),Math.sin(rise),-Math.cos(orbit)*Math.cos(rise)).add(camera.position)
-      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
-      focus.applyQuaternion(boat.quaternion).add(boat.position)
-      camera.up.applyQuaternion(boat.quaternion)
+      camera.position.set(...eye).applyQuaternion(boat.quaternion).add(boat.position)
+      focus.set(Math.sin(orbit)*Math.cos(rise),Math.sin(rise),-Math.cos(orbit)*Math.cos(rise)).applyQuaternion(steady).add(camera.position)
+      camera.up.applyQuaternion(steady)
       camera.lookAt(focus)
     }else if(magnified){
       // Centre the binoculars on the existing azimuth. Give the observer
@@ -445,10 +446,9 @@ export async function makeScene(){
       const reach=(dinghy?1.28:1.48)*Math.cos(elevation)
       focus.set(...face.p)
       focus.y-=.14
-      camera.position.set(-reach*Math.sin(yaw),reach*Math.tan(elevation),-reach*Math.cos(yaw)).add(focus)
-      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
       focus.applyQuaternion(boat.quaternion).add(boat.position)
-      camera.up.applyQuaternion(boat.quaternion)
+      camera.position.set(-reach*Math.sin(yaw),reach*Math.tan(elevation),-reach*Math.cos(yaw)).applyQuaternion(steady).add(focus)
+      camera.up.applyQuaternion(steady)
       camera.lookAt(focus)
     }else if(rigView){
       // Local orbit about the working winch or ratchet. The pivot follows
@@ -460,10 +460,9 @@ export async function makeScene(){
       const elevation=T.MathUtils.clamp(.64+pitch,.31,1.39)
       const radius=(cat?.50:dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)
       const reach=radius*Math.cos(elevation)
-      camera.position.set(-reach*Math.sin(orbit),radius*Math.sin(elevation),reach*Math.cos(orbit)).add(focus)
-      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
       focus.applyQuaternion(boat.quaternion).add(boat.position)
-      camera.up.applyQuaternion(boat.quaternion)
+      camera.position.set(-reach*Math.sin(orbit),radius*Math.sin(elevation),reach*Math.cos(orbit)).applyQuaternion(steady).add(focus)
+      camera.up.applyQuaternion(steady)
       camera.lookAt(focus)
     }else if(closeUp){
       // Orbit the real hull without changing heading, time, heel or helm.
@@ -478,7 +477,7 @@ export async function makeScene(){
       // The horizon stays level. Drag to turn round towards the bow.
       const {eye,aim}=bowMount(active,s.boom)
       camera.position.set(...eye).applyQuaternion(boat.quaternion).add(boat.position)
-      focus.set(...aim).applyQuaternion(boat.quaternion).add(boat.position).sub(camera.position)
+      focus.set(...aim).sub(point.set(...eye)).applyQuaternion(steady)
       focus.applyAxisAngle(camera.up,-orbit).add(camera.position)
       camera.lookAt(focus)
     }else if(onboard&&face){
