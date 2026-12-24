@@ -43,6 +43,16 @@ body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,b
 #crew-select #crew-cards button[aria-pressed=true]{transform:translateY(-6px) scale(1.12);z-index:1}
 #crew-cards button[aria-pressed=true] img{filter:none;box-shadow:0 0 0 3.5px var(--amber),0 8px 18px #000a}
 
+/* Two aboard: whose place the cards fill. */
+#crew-role{display:flex;gap:8px;margin-top:12px;transform:skewX(-9deg);font:900 17px/1 Kanit,Outfit,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+#crew-select #crew-role button{min-width:128px;min-height:44px;padding:0 16px;border-radius:5px;color:var(--paper);background:#fff6e81f;box-shadow:inset 0 0 0 2px #fff6e84d}
+#crew-select #crew-role button[aria-pressed=true]{color:var(--navy);background:var(--amber);box-shadow:none}
+#crew-cards button{position:relative}
+#crew-cards b{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%) skewX(-9deg);padding:2px 5px 3px;border-radius:3px;font:900 11px/1 Kanit,Outfit,sans-serif;text-transform:uppercase;white-space:nowrap;color:var(--navy);background:var(--paper)}
+#crew-cards b:empty{display:none}
+#crew-cards button.taken img{filter:saturate(.9) brightness(.9);box-shadow:0 0 0 2.5px var(--paper)}
+#crew-cards button:disabled img{filter:saturate(.25) brightness(.5)}
+
 #crew-select #crew-go{width:calc(100% - 20px);max-width:470px;min-height:62px;margin:18px 0 6px;padding:0 22px;border-radius:5px;transform:skewX(-9deg);
   font:900 31px/1 Kanit,Outfit,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--paper);background:var(--sunset);box-shadow:7px 7px 0 var(--amber)}
 #crew-select #crew-go:active{transform:skewX(-9deg) translate(5px,5px);box-shadow:2px 2px 0 var(--amber)}
@@ -56,7 +66,8 @@ body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,b
   #crew-select .step svg{width:66px;height:66px}
   #crew-title p{font-size:24px;max-width:46ch;min-height:0}
   #crew-panel{grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr);column-gap:36px;align-items:center;max-width:none;padding-left:max(var(--port),calc(50vw - 460px));padding-right:max(var(--star),calc(50vw - 460px))}
-  #crew-title{grid-column:1/-1}
+  #crew-title,#crew-role{grid-column:1/-1}
+  #crew-role{margin-top:16px;font-size:19px}
   #crew-cards{margin-top:22px;max-width:none}
   #crew-select #crew-cards button{max-width:92px}
   #crew-select #crew-go{margin:18px 0 4px;min-height:74px;font-size:36px}
@@ -67,6 +78,8 @@ body.crewing>:is(header,footer,#lesson,#game-chart),body.crewing.glass::before,b
   #crew-title{padding:0}
   #crew-title p{font-size:17px}
   #crew-cards{margin-top:14px}
+  #crew-role{margin-top:10px;font-size:15px}
+  #crew-select #crew-role button{min-width:0}
   #crew-select #crew-go{min-height:52px;margin-top:16px;font-size:26px}
   #crew-hello{right:calc(46vw + 6px)}
   #crew-select .step{top:auto;bottom:var(--low);height:60px}

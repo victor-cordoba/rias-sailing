@@ -2,6 +2,7 @@
 
 ## 0.24.0 · En preparación
 
+- **Elige también al segundo**. En el Cat 16 y en el ejercicio de hombre al agua van dos: el selector de tripulación enseña «Al timón» y «De segundo», y un solo «¡A bordo!» embarca a los dos. Nadie va dos veces, la pareja se recuerda y, si no eliges, acompaña quien acompañaba.
 - **Pirata Fracasado sube a bordo**. Tricornio, pañuelo, casaca y gafas de glaciar de espejo azul. Saluda con la mano en el sombrero y una reverencia. Va entre Grumete Patoso y Nemo.
 
 ## 0.23.0 · Ajustes nuevos, varadas y Fariña
