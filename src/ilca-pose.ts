@@ -39,15 +39,18 @@ export function dinghyPose(s:Watch,helm:number){
   const t=s.time,bob=.006*sin(t*2.7)*sin(t*.93)
   // Lower the hips as the thighs slide across the rounded deck edge.
   // Crossing, the weight is on the feet and the hips come off the deck.
-  const seat:V=[(s.hiker?ease(side):side)*(.529+.389*hike-.118*reach),.297+(.13*(1-duck)-.016)*shift-.12*smooth(.25,.89,hike),
+  // Under the boom the weight is on the feet too: hips up and the back flat
+  // below the spar, never sat in the well with the knees above the head.
+  const crouch=s.hiker?duck:0
+  const seat:V=[(s.hiker?ease(side):side)*(.529+.389*hike-.118*reach),.297+.22*crouch**3+(.13*(1-duck)-.016)*shift-.12*smooth(.25,.89,hike),
     .936-ahead-.072*shift-.012*across-.064*hike]
   const yaw=side*(1.127+.236*hike-.23*across)
-  const bow=.137+1.23*duck-1.036*hike+.19*reach+bob
+  const bow=.137+(1.23+.22*crouch)*duck-1.036*hike+.19*reach+bob
   const body=turn(seat,yaw,bow,.18*s.heel*rad)
   // The eyes rest on the bow, the sail and the water to windward in turn.
   const look=gaze(t)
   const head=turn(at(body,0,.546,0),.436*yaw+(1-duck)*side*.62*look.yaw,
-    .075+.321*duck-.064*hike+bob+(1-duck)*.7*look.pitch,.132*s.heel*rad)
+    .075+.321*duck+.75*crouch-.064*hike+bob+(1-duck)*.7*look.pitch,.132*s.heel*rad)
   const frames:Frame[]=[body,head]
   // Pivot at (0,.096,-.96) in the local stock. The actual tube continues
   // 98 cm from the hinge. During a handover the hand can slide inboard.
@@ -81,7 +84,9 @@ export function dinghyPose(s:Watch,helm:number){
   // Half way between the two, keep it under the thigh that crosses.
   grip[1]-=.3*settled*(1-settled)*Math.max(0,helm*side)
   // Standing up to step across, the stick is carried over the knees.
-  grip[1]+=.16*crossing*(1-duck)*(1-settled)
+  grip[1]+=.16*crossing*(1-duck)*(1-settled)-.07*crouch*(1-settled)
+  // Folded, the hand carries the stick outboard of the shin.
+  grip[0]+=.03*side*crouch*(1-settled)
   const direct:V=[(.353+.285*hike)*side,.58+.055*duck+.039*hike+.015*sin(t*1.79),.516-ahead-.104*shift-.032*duck]
   const vector=minus(direct,shoulder)
   const trim=plus(shoulder,unit(vector),clamp(length(vector),.242,.603))
