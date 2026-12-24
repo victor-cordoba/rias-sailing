@@ -170,4 +170,5 @@ Conservar `cat16` en navegación libre. Revisar las dos bandas y el movimiento d
 - **Abrigo** ([lee.ts](../src/lee.ts)). Solo en navegación libre, para que la escuela, los paseos y las regatas sigan siendo repetibles. Es una estimación por la altura del relieve, no una previsión.
 - **Averías** y **persona al agua**. No aparecen en la escuela ni en los paseos guiados.
 - **Copia sin red**. Es opcional desde Ajustes. Sin pulsar el botón no se registra ningún service worker, para que nadie se quede con una versión vieja.
+- **Velas del ILCA** ([dinghy-sail-art.ts](../src/dinghy-sail-art.ts)). Dibujos propios en metros sobre el paño plano; `dyeSail` los lleva a la textura y el pañol de Ajustes los pinta con el mismo código. No copiar velas, escudos de clubes ni marcas reales. La Clásica la sigue pintando `sail-art.ts`.
 - **Spinnaker** ([kite-art.ts](../src/kite-art.ts)). Los diseños son propios y se dibujan en metros sobre el paño abierto. No copiar velas ni marcas reales. En la trasluchada los dos lados deben coincidir a mitad de giro, y lo comprueba [kite.test.mjs](../tests/kite.test.mjs).

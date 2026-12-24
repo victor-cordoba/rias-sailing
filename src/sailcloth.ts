@@ -3,6 +3,7 @@ import {tabs} from './telltales.ts'
 import {sailColumns,sailRows} from './cloth-shape.ts'
 import {noise} from './noise.ts'
 import {paintSailArt} from './sail-art.ts'
+import {dyeSail,type Livery} from './dinghy-sail-art.ts'
 
 // Three photographic channels, one shared 256² tile. Integrate the
 // albedo and relief into the two maps already drawn in the loft.
@@ -25,7 +26,9 @@ export function prepareWeave(){
 // UVs run along the chord, so vertical seams converge towards the head.
 // Draw the panel layout once. Camber, seams and corner patches then move
 // with the same mesh and share a single draw call per sail.
-export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTexture){
+// A dyed livery replaces the white cloth, its draft stripes and its print.
+export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTexture,livery?:Livery){
+  const dyed=livery&&livery!=='clasica'
   const canvas=document.createElement('canvas')
   const w=512,h=1024,sharp=2,W=canvas.width=w*sharp,H=canvas.height=h*sharp,c=canvas.getContext('2d')!
   c.scale(sharp,sharp)
@@ -37,6 +40,7 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   shade.addColorStop(1,'#c5cac7')
   c.fillStyle=shade
   c.fillRect(0,0,w,h)
+  if(dyed)dyeSail(c,livery)
   const sport=cut?.[6]!==undefined
   const panels=sport?jib?5:8:11
   if(sport){
@@ -128,9 +132,9 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   // Draft stripes and batten pockets. Dark leech tabs break up the edge.
   for(const v of [.23,.48,.73]){
     const y=(1-v)*h
-    if(!sport)seam(3,y,w-5,y,'#273e47',3.4)
+    if(!sport&&!dyed)seam(3,y,w-5,y,'#273e47',3.4)
     if(!jib&&!sport){
-      const reach=v>.6?4:w*.56
+      const reach=dyed?w*.7:v>.6?4:w*.56
       seam(reach,y-9,w,y-9,'#c4c3b6',8)
       seam(reach,y-10,w,y-10,'#f9f8f2',4)
       seam(w-23,y-9,w,y-9,'#456373',9)
@@ -183,7 +187,7 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
     c.restore()
   }
   tapes(c)
-  paintSailArt(c,jib,cut)
+  if(!dyed)paintSailArt(c,jib,cut)
   const bump=relief??used(seamRelief(jib,w,h,panels),jib)
   const heights=bump.image.data as Uint8Array
   const pixels=c.getImageData(0,0,W,H),data=pixels.data

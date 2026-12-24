@@ -111,6 +111,10 @@ En navegación libre, una isla o un monte a barlovento quita viento, y lo que ll
 
 En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
 
+### Cambia la vela del ILCA
+
+Con el ILCA, en **Ajustes → Barco → Vela** eliges el paño: León (rampante y coronado, con el aspa de Borgoña), Percebe, Solpor (la puesta de sol tras las Cíes) o la Clásica blanca con Gaspar. Solo cambia el aspecto, y el juego recuerda la última.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.

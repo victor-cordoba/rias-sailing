@@ -25,6 +25,7 @@ import {shapeCloth,shapeMembrane,sailColumns,sailRows} from './cloth-shape.ts'
 import {telltales} from './telltales.ts'
 import {SailMaterial} from './sail-material.ts'
 import {sailcloth} from './sailcloth.ts'
+import {sailLocker} from './dinghy-sail-art.ts'
 import {apparent,rad,type Input,type State} from './sim.ts'
 
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
@@ -164,7 +165,8 @@ export function boatLocker(root:T.Group){
     let hiker:ReturnType<typeof dinghyPose>|undefined
     const update:(helm:number,load:number,board:number,lift:number,hand?:[number,number,number])=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
     const cat=id==='cat16'
-    const mainMap=sailcloth(false,cut.main,cat?undefined:mainRelief)
+    let worn=id==='ilca'?sailLocker.livery:undefined
+    const mainMap=sailcloth(false,cut.main,cat?undefined:mainRelief,worn)
     if(!cat)mainRelief=mainMap.bump
     const mainsail=cloth(boom,mainMap)
     const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
@@ -185,6 +187,14 @@ export function boatLocker(root:T.Group){
       group.add(jib)
     }
     function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean,wind?:Input){
+      if(worn&&worn!==sailLocker.livery){
+        // Another sail from the locker: same cloth and relief, new dye.
+        worn=sailLocker.livery
+        const next=sailcloth(false,cut.main,mainRelief,worn),{material}=mainsail
+        next.normal.dispose();material.map?.dispose();material.emissiveMap?.dispose()
+        material.map=next.map;material.emissiveMap=next.through
+        material.needsUpdate=true
+      }
       const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):s.boom
       const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
