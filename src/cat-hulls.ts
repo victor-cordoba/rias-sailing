@@ -5,6 +5,8 @@ import {deckBatch} from './deck.ts'
 import type {Point} from './cat-rig.ts'
 
 const china=0xf4f3ed,ink=0x18262f,metal=0x89949c
+// Height of the flat deck over the sheer. The rim stands 12 mm proud.
+export const deckTop=.03
 type Parts=ReturnType<typeof deckBatch>
 
 // Two continuous shells. The waterline solver and the visible immersed
@@ -37,12 +39,18 @@ export function catHulls(group:T.Group){
         point([side*(patin+w*f),catSkin(frame,f),z],china)
       }
       const cap=pos.length/3
-      // The rolled flange stays polished around the moulded tread. Its
-      // lower return traps a little shade even without a shadow map.
-      for(const [f,h] of [[-1,0],[-1.03,.003],[-1.03,.013],[-1,.018],[-.88,.022],[-.81,.023],
-        [-.52,.028],[0,.032],[.52,.028],[.81,.023],[.88,.022],[1,.018],[1.03,.013],[1.03,.003],[1,0]]){
-        const tread=Math.abs(f)<=.81&&Math.abs(z)<2.4
-        point([side*(patin+w*f),edge+h,z],h<.005?0xbabcb6:tread?0xe6e6dd:0xfbfaf4,tread?1:0)
+      // A flat deck inside a rolled rim, like a shallow tray. The rim keeps
+      // its section to the stem. Only the deck between narrows with it.
+      // Its lower return traps a little shade even without a shadow map.
+      // At the stem the tray fills up to the rim and the roll thins out.
+      const open=Math.min(1,Math.max(0,(w-.01)/.045)),rim=.3+.7*open,floor=deckTop+(.041-deckTop)*(1-open)
+      const inner=(d:number,part:number)=>-Math.min(d,part*w)
+      const half:[number,number,number][]=[[0,0,0],[.012*rim,.002,0],[.017*rim,.011,0],[.017*rim,.027,0],[.012*rim,.038,0],
+        [.003*rim,.042,0],[inner(.008,.1),Math.max(.040,floor),0],[inner(.016,.2),Math.max(.034,floor),0],
+        [inner(.022,.3),floor,0],[inner(.045,.4),floor,1],[-.5*w,floor+.001,1],[-w,floor+.002,1]]
+      for(const [d,h,flat,mirror] of [...half.map(q=>[...q,-1]),...half.slice(0,-1).reverse().map(q=>[...q,1])]){
+        const tread=flat===1&&Math.abs(z)<2.4&&w>.07
+        point([side*(patin+mirror*(w+d)),edge+h,z],h<.005?0xbabcb6:tread?0xe6e6dd:0xfbfaf4,tread?1:0)
       }
       const capSize=pos.length/3-cap
       if(i){strip(lower,start,m+1,side<0);strip(upper,cap,capSize,side<0)}
@@ -59,17 +67,17 @@ export function catHulls(group:T.Group){
       lower=start
       upper=cap
     }
-    // Four faired sockets at the pylon roots. Sink the skirt into the
-    // crowned top so its rim meets the deck around the whole ellipse.
+    // Four faired mounds at the pylon roots, longer fore and aft than
+    // across. Sink the skirt into the deck so its rim meets it all round.
     for(const z of [frontBeam,aftBeam]){
       const y=catFrame(z).edge
       let prev=0
-      for(const [h,r,c] of [[.024,.089,0xabb2b1],[.033,.087,0xe2e3df],[.036,.074,china],
-        [.046,.060,china],[.065,.046,china],[.082,.042,china],[.084,.036,0xc6c8c3]]){
+      for(const [h,r,k,c] of [[deckTop-.002,.112,1.75,0xabb2b1],[deckTop+.004,.106,1.72,0xe2e3df],[.042,.086,1.6,china],
+        [.052,.066,1.4,china],[.066,.048,1.22,china],[.082,.042,1.17,china],[.084,.036,1.17,0xc6c8c3]]){
         const start=pos.length/3
         for(let i=0;i<=20;i++){
           const a=i*Math.PI/10
-          point([side*patin+r*Math.cos(a),y+h,z+r*1.17*Math.sin(a)],c)
+          point([side*patin+r*Math.cos(a),y+h,z+r*k*Math.sin(a)],c)
         }
         if(prev)strip(prev,start,21,false)
         prev=start

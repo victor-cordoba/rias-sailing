@@ -143,7 +143,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
   // Join cross-sections, closed unless they are said to be open. The two end
   // rings taper into their fittings.
   let laminate:{start:number,end:number,height:(d:number)=>number}|undefined
-  function loft(rings:Point[][],color:number,centre?:(d:number)=>number,open=false){
+  function loft(rings:Point[][],color:number,centre?:(d:number)=>number,open=false,glazed=false){
     const start=positions.length/3
     const shape=new T.BufferGeometry(),faces:number[]=[]
     const n=rings[0].length
@@ -158,6 +158,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     pose.quaternion.identity()
     pose.scale.set(1,1,1)
     add(shape,color)
+    if(glazed)panes.push([start,positions.length/3])
     if(centre)laminate={start,end:positions.length/3,height:centre}
     shape.dispose()
   }

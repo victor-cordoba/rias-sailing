@@ -1,6 +1,6 @@
 import {extrusion} from './extrusion.ts'
 import * as T from 'three/webgpu'
-import {catHulls,trampoline,frontY} from './cat-hulls.ts'
+import {catHulls,trampoline,frontY,deckTop} from './cat-hulls.ts'
 import {aftBeam,catFrame,frontBeam,meshY,patin} from './cat-lines.ts'
 import {axle,barY,bridle,carX,hounds,mastHead,mastY,mastZ,shaft,steeringAngle,type Point} from './cat-rig.ts'
 import {deckBatch} from './deck.ts'
@@ -79,15 +79,17 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   rig.rod([0,meshY-.094,frontBeam],[0,meshY+.079,frontBeam],.009,hook)
   for(const side of [-1,1]){
     const x=side*patin
-    const stem:Point=[x,catFrame(-2.275).edge+.04,-2.275]
+    const stem:Point=[x,catFrame(-2.275).edge+deckTop+.014,-2.275]
     rig.rod(stem,bridle,.0034,hook)
     rig.panel(x,stem[1]-.013,stem[2],.046,.008,.091,.012,alloy)
     for(const dz of [-.03,.03])rig.screw(x,stem[1]-.005,stem[2]+dz,.005)
     rig.rod([x,stem[1],stem[2]-.013],[x,stem[1],stem[2]+.013],.007,graphite)
     rig.rod(stem,[x*.943,stem[1]+.057*(bridle[1]-stem[1]),stem[2]+.057*(bridle[2]-stem[2])],.006,alloy)
     rig.rod([x,meshY-.013,frontBeam],[0,meshY-.094,frontBeam],.006,alloy)
-    const heel:Point=[1.142*side,.302,-.275]
-    rig.panel(heel[0],.29,heel[2],.053,.009,.082,.011,alloy)
+    // The chainplate sits on the flat deck, just inside the rim.
+    const plate=catFrame(-.275).edge+deckTop
+    const heel:Point=[1.142*side,plate+.008,-.275]
+    rig.panel(heel[0],plate-.0015,heel[2],.053,.009,.082,.011,alloy)
     rig.rod(heel,hounds,.0042,0x838b8e)
     // Shroud adjuster, swage and clevis pins lie on the stay itself.
     const link=(h:number,d=0):Point=>{

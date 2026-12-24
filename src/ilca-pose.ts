@@ -5,6 +5,10 @@ import type {Hiker} from './hiking.ts'
 type Watch={hike?:number,heel:number,boom:number,time:number,hiker?:Hiker}
 const sin=Math.sin,cos=Math.cos,rad=Math.PI/180
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b))
+// The sailor works at the front of the footwell, with the forward knee
+// close to the ratchet. Everything below is measured from the old seat.
+// Ducking under the boom slides the hips aft again, clear of the sheet.
+export const fore=.28
 
 // Fingers wrap the grip along X. Let the palm face the inside of the
 // forearm instead of locking the whole hand to the hull's heading.
@@ -26,10 +30,11 @@ export function dinghyPose(s:Watch,helm:number){
   // full rudder. The feet remain under the centreline strap.
   const reach=smooth(.08,.89,-helm*side)*(1-shift)
   const hike=(1-duck)*(s.hike??smooth(1,18,Math.abs(s.heel)))*(1-.92*reach)
+  const ahead=fore*(1-.8*duck)
   const t=s.time,bob=.006*sin(t*2.7)*sin(t*.93)
   // Lower the hips as the thighs slide across the rounded deck edge.
   const seat:V=[side*(.529+.389*hike-.118*reach),.297-.016*shift-.12*smooth(.25,.89,hike),
-    .936-.072*shift-.012*across-.064*hike]
+    .936-ahead-.072*shift-.012*across-.064*hike]
   const yaw=side*(1.127+.236*hike-.23*across)
   const bow=.137+1.23*duck-1.036*hike+.19*reach+bob
   const body=turn(seat,yaw,bow,.18*s.heel*rad)
@@ -48,8 +53,8 @@ export function dinghyPose(s:Watch,helm:number){
   const settled=smooth(.93,.995,Math.abs(side))*(1-smooth(0,.35,across))
   const minimum=.731-.271*settled-(s.hiker?.45*Math.max(shift,across,.74*duck)*(1-settled):0)
   const reachLimit=.63-.162*exchange
-  const centre=mix(mix([side*(.426+.341*hike),.573-.026*hike,1.278-.172*hike],
-    [side*.322-.156*hold,.448,1.163],Math.max(shift,across)),
+  const centre=mix(mix([side*(.426+.341*hike),.573-.026*hike,1.278-ahead-.172*hike],
+    [side*.322-.156*hold,.448,1.163-ahead],Math.max(shift,across)),
     at(body,-hold*.32,.28,-.31),settled)
   // Close to the tiller the hand slides down the tube, as it does afloat.
   const along=(from:V)=>{
@@ -67,7 +72,7 @@ export function dinghyPose(s:Watch,helm:number){
     steerHand(along(straight),base,straight,aft,at(body,0,.25,0),reachLimit,.455),settled)
   // Half way between the two, keep it under the thigh that crosses.
   grip[1]-=.3*settled*(1-settled)*Math.max(0,helm*side)
-  const direct:V=[(.353+.285*hike)*side,.58+.055*duck+.039*hike+.015*sin(t*1.79),.516-.104*shift-.032*duck]
+  const direct:V=[(.353+.285*hike)*side,.58+.055*duck+.039*hike+.015*sin(t*1.79),.516-ahead-.104*shift-.032*duck]
   const vector=minus(direct,shoulder)
   const trim=plus(shoulder,unit(vector),clamp(length(vector),.242,.603))
   const shaft=unit(minus(grip,base))
@@ -90,7 +95,7 @@ export function dinghyPose(s:Watch,helm:number){
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
     const foot:V=[.121*side+.104*k*shift,.143+.087*shift*Math.max(0,-k*side),
-      .82-.134*k*side+.061*k*shift+.012*shift]
+      .82-ahead-.134*k*side+.061*k*shift+.012*shift]
     const knee=hinge(hip,foot,[.51*k*shift,1,-.26-.13*k*side-shift],.448,.421)
     const {palm:hand,steer}=k<0?port:starboard
     const top=at(body,k*.192,.474,0)
