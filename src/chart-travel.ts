@@ -5,7 +5,9 @@ import {outlines,type WaterShape} from './hull-contact.ts'
 import type {Obstacle,Sounding} from './navigation.ts'
 
 type Point={x:number,z:number}
-export type ChartTravel={check?:(p:Point)=>string,move:(p:Point)=>void}
+export type ChartTravel={check?:(p:Point)=>string,move:(p:Point)=>void,
+  /** Leaves from one of the listed departures, by its place in the list. */
+  start:(site:number)=>void}
 
 type Footprint=Point & {radius:number,polygon?:Float64Array}
 type ShapeCache=Point & Pick<WaterShape,'dx'|'dz'|'heel'|'sections'|'halfSpacing'> & {parts:Footprint[]}

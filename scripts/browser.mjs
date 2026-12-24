@@ -404,8 +404,8 @@ async function check(width, height, built = false, extra = false) {
       await page.locator('summary').click()
     }
     if(built){
-      await page.locator('summary').tap()
-      await ui('departure').tap()
+      await ui('skipper').tap()
+      await ui('open-tours').tap()
       await ui('atlantic').tap()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
       await ui('pause').tap()
@@ -425,8 +425,8 @@ async function check(width, height, built = false, extra = false) {
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Salida · Cíes'))
     }
     if(width===390||built){
-      await page.locator('summary').click()
-      await ui('departure').click()
+      await ui('skipper').click()
+      await ui('open-tours').click()
       await ui('passage').click()
       await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Vano de Rande'))
       assert.equal(await ui('wind-from').inputValue(),'345')

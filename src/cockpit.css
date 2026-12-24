@@ -141,19 +141,28 @@ header #settings,header #settings[open]{
   box-shadow:0 12px 44px #0d263e5c;overflow:auto;max-height:calc(100dvh - var(--card-y) - var(--base));
   overscroll-behavior:contain;pointer-events:auto;backdrop-filter:blur(20px)
 }
-#school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:min(266px,calc(100vw - 32px));padding:7px}
+#school{right:auto;left:max(var(--edge),env(safe-area-inset-left));width:min(340px,calc(100vw - 28px));padding:12px 10px 10px}
+#school h2{margin:0 8px 8px;font-size:20px;letter-spacing:-.03em}
+#school h3{margin:14px 8px 6px;font-size:14px;font-weight:680;color:var(--spray)}
 #school button{
-  display:flex;gap:12px;align-items:center;width:100%;min-height:46px;padding:9px 12px;
+  display:flex;gap:13px;align-items:center;width:100%;min-height:58px;padding:7px 12px;
   border-radius:16px;text-align:left;font-size:15px;background:transparent;border:none;box-shadow:none
 }
 #school button>svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#school>button>svg{width:28px;height:28px;color:var(--amber)}
+#school>button strong{display:block;font-size:16.500px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+#school>button small{display:block;margin-top:2px;font-size:13px;font-weight:450;line-height:1.25;text-transform:none;letter-spacing:0;color:var(--spray)}
 #school button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 #school button:active{background:var(--ocean)}
-#school :is(#play-express,#pick-crew) svg{color:var(--amber)}
-#school :is(#deck,#drill,#regatta,#play-express,#pick-crew) span{margin-left:auto;padding:4px 7px;border:1px solid #ffb13966;border-radius:13px;
-  font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:var(--amber);text-transform:uppercase}
-#school :is(#deck,#drill,#regatta) span{color:var(--spray);border-color:#bfe0e266}
-#school button[aria-pressed=true] span{color:var(--navy);border-color:#0d263e70}
+#school button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
+#school button[aria-pressed=true] :is(svg,small){color:var(--navy)}
+.lessons,.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#school .lessons button{min-height:48px;gap:8px;padding:6px 9px;font-size:13.500px;line-height:1.2;background:#ffffff12}
+#school .lessons button[aria-pressed=true]{background:var(--amber)}
+#school .lessons button>svg{width:20px;height:20px}
+#school .lessons span{display:none}
+#school .tools{grid-template-columns:repeat(3,1fr);margin-top:12px;padding-top:10px;border-top:1px solid #ffffff2b}
+#school .tools button{flex-direction:column;justify-content:center;gap:4px;min-height:58px;padding:6px 2px;font-size:12.500px;text-align:center}
 #race-wind{font-size:13px;color:var(--ocean)}
 body.racing #lesson{border:1px solid #fff3;background:#0d263ef2;border-radius:17px;padding:9px 12px;min-width:0}
 body.racing #lesson :is(#goal,#result){margin:0;padding:0;color:#f6faff;background:none;font-variant-numeric:tabular-nums}
@@ -165,10 +174,9 @@ body.racing #lesson #result{display:block;color:var(--spray);margin-top:3px;font
   body.racing #lesson #result{font-size:12px}
 }
 :is(#express-error,#crew-error){margin:0 10px;padding:6px;color:var(--sand);font-size:14px}
-#school button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
-#school #reset{color:var(--sand);margin-top:4px;background:#ffffff0b}
 body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;max-width:calc(100vw - 204px)}
-body #lesson .modes:has(#take[hidden]){display:none}
+body #lesson .modes:has(#take[hidden]):has(#next-leg[hidden]){display:none}
+body #lesson #next-leg{justify-content:center;background:var(--sunset);color:#fff;font-weight:700}
 body #lesson #goal,body #lesson #result{width:auto}
 /* Step-by-step lessons are useless without the order. Keep it on short screens. */
 body #lesson.coached #result{display:block;font-size:12px;max-width:min(290px,38vw)}

@@ -186,5 +186,4 @@ body:has(details[open]) #location{display:none}
   #location .place{font-size:11px}
 }
 
-#passage,#crossing,#atlantic,#homeward{width:100%;background:var(--sand);color:var(--navy);margin-top:6px}
 #lesson #take{color:var(--navy);background:var(--amber)}

@@ -3,6 +3,8 @@ import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import {settingsControls} from './settings'
+import {picture} from './places'
+import './tours.css'
 import './dashboard.css'
 import {freshStart} from './fresh'
 import {offlineCopy} from './offline'
@@ -95,14 +97,7 @@ async function launch(){
   let stored:string|null=null
   try{stored=localStorage.getItem('ria-tripulante')}catch{}
   crew.value=skipperId(search.get('tripulante')??stored)
-  const crewFace=document.querySelector<HTMLImageElement>('#meet-crew img')!
-  const showFace=()=>{
-    crewFace.src='./tripulacion/'+crew.value+'-cara.webp'
-    get('crew-name').textContent=(crew as unknown as HTMLSelectElement).selectedOptions[0]?.text??''
-  }
-  showFace()
   crew.onchange=()=>{
-    showFace()
     try{localStorage.setItem('ria-tripulante',crew.value)}catch{}
   }
   // A choice from another day, only if the list still offers it.
@@ -124,7 +119,7 @@ async function launch(){
     }
   }
   const journey=document.querySelector<HTMLProgressElement>('#tour-progress')!
-  const updateChart=installChart(land,obstacles,photos,{check:checkDeparture,move:moveTo})
+  const updateChart=installChart(land,obstacles,photos,{check:checkDeparture,move:moveTo,start:startFrom})
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
   const school=get('school'),skipper=get('skipper')
   const instruments=dashboard(windInView)
@@ -135,7 +130,23 @@ async function launch(){
     if(open){settings.open=false;rose.show(false)}
   }
   skipper.onclick=()=>schoolMenu(school.hidden)
-  const routes=get('routes')
+  const routes=get('routes'),toursScreen=document.querySelector<HTMLDialogElement>('#tours-screen')!
+  function openTours(){
+    settings.open=false
+    schoolMenu(false)
+    rose.show(false)
+    for(const image of routes.querySelectorAll<HTMLImageElement>('img[data-photo]')){
+      image.src=picture(image.dataset.photo!).src
+      delete image.dataset.photo
+    }
+    toursScreen.showModal()
+    toursScreen.querySelector('.tours-body')!.scrollTop=0
+  }
+  for(const id of ['tours','open-tours','next-leg'])get(id).onclick=openTours
+  get('tours-close').onclick=()=>toursScreen.close()
+  toursScreen.addEventListener('click',e=>{if(e.target===toursScreen)toursScreen.close()})
+  // The game listens to the arrows and the space bar behind it.
+  toursScreen.onkeydown=toursScreen.onkeyup=e=>e.stopPropagation()
   const scroll=settings.querySelector<HTMLElement>('.settings-body')!
   const summary=settings.querySelector('summary')!
   // 'image' holds the page called Juego: picture, sound and the app itself.
@@ -166,9 +177,7 @@ async function launch(){
     schoolMenu(false)
     rose.show(false)
     settings.open=true
-    // A stop on a tour offers the next leg. Otherwise, back to the last page.
-    showPage(arrived?'departure':page)
-    if(arrived)routes.scrollIntoView({block:'nearest'})
+    showPage(page)
     soundTools()
   }
   document.addEventListener('pointerdown',e=>{
@@ -876,18 +885,20 @@ async function launch(){
     previous=performance.now()
     pauseTools()
   }
-  const routeLabels=Array.from(routes.querySelectorAll('button'),b=>[b,b.textContent??''] as const)
+  const routeLabels=Array.from(routes.querySelectorAll('button'),b=>[b,b.querySelector('strong')!.textContent??''] as const)
   function clearArrival(){
     arrived=undefined
+    get('next-leg').hidden=true
     for(const [button,label] of routeLabels){
-      button.textContent=label
+      button.querySelector('strong')!.textContent=label
       button.classList.remove('next-leg')
     }
   }
   function continuation(id:string,label:string){
     const button=get(id)
-    button.textContent=label
+    button.querySelector('strong')!.textContent=label
     button.classList.add('next-leg')
+    get('next-leg').hidden=false
   }
   function setPractice(active:boolean){
     practising=active
@@ -944,6 +955,10 @@ async function launch(){
     ferry(s.time,true,s.chop,true,c)
     updateChart(s,c,true,undefined,tide.level,s.heading)
   }
+  function startFrom(site:number){
+    place.value=String(site)
+    reset('ria')
+  }
   get('choose-place').onclick=()=>{
     settings.open=false
     updateChart.openTravel()
@@ -979,7 +994,8 @@ async function launch(){
     for(const id of ['ria','buoy','tack','deck','dock','mob','regatta'])get(id).setAttribute('aria-pressed',String(id===mode))
     get('result').textContent=''
     get('goal').textContent=''
-    document.querySelector('details')!.open=false
+    settings.open=false
+    if(toursScreen.open)toursScreen.close()
     magnify(false)
     paused=onboard=false
     inspection(false)
@@ -1056,6 +1072,8 @@ async function launch(){
     sync()
     lastUi=lastSight=-500
     settings.open=false
+    if(toursScreen.open)toursScreen.close()
+    get('next-leg').hidden=true
   }
   function sail(tour:Tour){
     place.selectedIndex=starts.indexOf(tour.start)
@@ -1072,6 +1090,7 @@ async function launch(){
   get('atlantic').onclick=()=>paused&&atRodas()?resumeTour(beyondRodas(s)):sail(atlantic)
   get('homeward').onclick=()=>paused&&arrived===atlantic?resumeTour(beyondFaro(s)):sail(homeward)
   function resumeTour(next:ReturnType<typeof createGuide>){
+    if(toursScreen.open)toursScreen.close()
     guide=next
     const tour=next.tour
     // Only an explicit reset restarts the exercise from this new origin.
@@ -1676,7 +1695,7 @@ async function launch(){
         ? distance.toFixed(1)+' m · '+mark+' · Mejor '+score.best.toFixed(1)+' m'
         : stepped()?score.hint:score.done?'Nueva amura · Velocidad recuperada':score.hint)
       const result=alert?hint:flag?race?.player.leg===4?verdictLine:flag.hint:stopover&&guide?'Pulsa ▶ arriba para volver a '+guide.tour.legs.at(-1)!.card:arrived?
-        '0,000 mn · ▶ Navegar · Paseos → '+(atRodas()?'Faro o Vigo':arrived===atlantic?'Rodas':atVigo()?'Rande':'Cíes'):
+        'Fin del paseo · ▶ para navegar o sigue hacia '+(atRodas()?'Faro o Vigo':arrived===atlantic?'Rodas':atVigo()?'Rande':'Cíes'):
         guide?tourReadout:'task' in score&&!cruise?score.task:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
       get('load').textContent='Tensión '+Math.round(loadRatio(s,c)*100)+'%'
