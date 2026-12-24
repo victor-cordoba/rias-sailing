@@ -373,6 +373,12 @@ Une `codex/j80-blender-pbr` hasta `9734f6b`. Quedan fuera, a petición de León,
 
 La 0.16.0 se integró en la [PR #32](https://github.com/victor-cordoba/rias-sailing/pull/32) y Hostinger la publicó el 23 de diciembre a las 09:05 UTC con la huella `8b69c9340516`, la misma que en local.
 
+### 24 de diciembre de 2026 · 0.23.0 · Ajustes nuevos, varadas y Fariña
+
+La 0.22.0 se publicó a las 07:45 UTC con huella `9d4c19dbb2ad`. Esta versión une seis ramas ya terminadas: plan del juego (`b9e8dd3`), ajustes y paseos (`4b0d83d`), barcos y personas (`1812de7`), varadas (`393764a`), costa (`bfc2347`) y Fariña Express (`ad79ed9`). Los bocadillos de la ría siguen fuera. La salida «Ante las Cíes» no estaba en la lista de Ajustes: se añade con su foto.
+
+622 pruebas de Node, tipos y compilación. Con WebGL pasaron las once suites de navegador: inicio, rescate, carta, tripulantes, cámaras, puertos, flota, travesía, mandos, tableta e islas. Flota agotó los 30 s al tocar por segunda vez la entrada de Fariña con tres suites a la vez y pasó entera al repetirla con 150 s de espera, sin cambiar el juego. Con WebGPU por software: inicio, selector (con esperas de 300 s), los cuatro barcos por fuera y a bordo, regata, vuelco, Gaspar a bordo, ajustes, noche y Fariña, sin errores de consola. Sin probar en iPhone ni iPad reales, y sin oír el golpe de la varada. León aún no ha visto los cuerpos con músculo, el menú de ajustes, la virada con mordazas, las varadas, el paseo de Baiona ni lo nuevo de Fariña. Versión anterior recuperable: `1f6e9e1`.
+
 ### 24 de diciembre de 2026 · 0.22.0 · Cámaras, regata y arbolado
 
 La 0.21.0 se publicó a las 05:33 UTC con huella `eb1b435a4a3a`. León pidió que el spinnaker de serie fuera el Sol de Cíes.

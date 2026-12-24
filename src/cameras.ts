@@ -14,7 +14,7 @@ export type Mount={eye:[number,number,number],aim:[number,number,number]}
 const bow:Record<BoatId,Mount&{ahead:number}>={
   j80:{eye:[1.36,2.15,-2.2],aim:[.1,1.25,1.9],ahead:-4.7},
   cat16:{eye:[1.55,1.8,-2.35],aim:[1.42,1.1,.8],ahead:-3.5},
-  ilca:{eye:[1.02,1.4,-1.8],aim:[.15,.62,1],ahead:-2.8},
+  ilca:{eye:[1.02,1.4,-1.8],aim:[.15,.62,.72],ahead:-2.8},
   oceanis:{eye:[1.95,3.3,-2.4],aim:[.25,2.1,4],ahead:-6.6}
 }
 /** Windward side of the boom, from -1 to 1. Zero as it crosses overhead. */
