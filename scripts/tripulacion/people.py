@@ -1,11 +1,11 @@
 import mh,numpy as np
-M='macrodetails/';U=M+'universal-male-';C=M+'caucasian-male-';H=M+'height/male-'
-def macro(old,muscle,weight,height):
+M='macrodetails/';U=M+'universal-male-';H=M+'height/male-'
+def macro(old,muscle,weight,height,roots=(('caucasian',1),)):
     # muscle, weight, height in -1..1 about the average; old 0..1
     o={}
     for age,wa in (('young',1-old),('old',old)):
         if not wa:continue
-        o[C+age]=wa
+        for k,share in roots:o[M+f'{k}-male-{age}']=wa*share
         for m,wm in (('averagemuscle',1-abs(muscle)),('maxmuscle',max(0,muscle)),('minmuscle',max(0,-muscle))):
             for f,wf in (('averageweight',1-abs(weight)),('maxweight',max(0,weight)),('minweight',max(0,-weight))):
                 w=wa*wm*wf
@@ -46,6 +46,18 @@ people={
    'cheek/lr-cheek-bones-incr':.38,'cheek/lr-cheek-volume-decr':.30,'chin/chin-width-incr':.28,'chin/chin-prominent-incr':.20,'chin/chin-cleft-incr':.35,
    'eyes/lr-eye-eyefold-angle-down':.30,'eyes/lr-eye-scale-incr':.06,'mouth/mouth-scale-horiz-incr':.14,'ears/lr-ear-scale-incr':.12,'neck/neck-scale-horiz-incr':.22}),
    E_+'eye-left-closure':.05,E_+'eye-right-closure':.05,E_+'mouth-corner-puller':.16}),
+ # Nico and Wílmer, the two Colombians on the freighter. Invented faces too:
+ # mixed ancestry, sun on the skin and clothes for the heat of the hold.
+ 'nico':dict(prenda='hippie',skin='middleage_caucasian_male',eye='darkbrown',mix={**macro(.36,.10,.34,-.35,(('caucasian',.40),('asian',.38),('african',.22))),**both({**limbs(.9),
+   'head/head-round':.30,'head/head-scale-vert-incr':.10,'head/head-scale-horiz-incr':.30,'head/head-scale-depth-incr':.25,
+   'nose/nose-scale-horiz-incr':.30,'nose/nose-volume-incr':.20,'nose/nose-hump-incr':.22,'cheek/lr-cheek-bones-incr':.40,'cheek/lr-cheek-volume-incr':.25,
+   'chin/chin-width-incr':.30,'eyes/lr-eye-bag-incr':.20,'eyes/lr-eye-eyefold-angle-down':.25,'neck/neck-scale-horiz-incr':.35}),
+   E_+'eye-left-closure':.12,E_+'eye-right-closure':.12,E_+'mouth-corner-puller':.10}),
+ 'wilmer':dict(prenda='tirantes',skin='young_caucasian_male',eye='darkbrown',mix={**macro(.10,.42,-.28,.05,(('caucasian',.34),('asian',.22),('african',.44))),**both({**limbs(1.2),
+   'head/head-oval':.30,'head/head-scale-vert-incr':.25,'head/head-scale-horiz-incr':.24,'head/head-scale-depth-incr':.28,
+   'nose/nose-scale-vert-incr':.10,'nose/nose-hump-incr':.12,'cheek/lr-cheek-bones-incr':.45,'cheek/lr-cheek-volume-decr':.25,
+   'chin/chin-prominent-incr':.18,'chin/chin-jaw-drop-incr':.10,'ears/lr-ear-scale-incr':.10,'neck/neck-scale-horiz-incr':.15}),
+   E_+'eye-left-closure':.08,E_+'eye-right-closure':.08,E_+'mouth-corner-puller':.05}),
  # The owner, dressed up; agreed too.
  'pirata':dict(cabeza=dict(alto=1.80,corte=.034),skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.05,.10),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
  'capitan':dict(skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
@@ -61,4 +73,4 @@ if os.path.exists(_f):
         if k in people:people[k]['mix'].update({n:v for n,v in c['mandos'].items() if not n.startswith('expression')});people[k]['cara']=c
         shared=c
     # the landmarks only say where a brow or a lip runs on the common mesh
-    people['sito']['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))
+    for k in('sito','nico','wilmer'):people[k]['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))

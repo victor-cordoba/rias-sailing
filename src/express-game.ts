@@ -91,7 +91,10 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   let tick=raceClock()
   let s=race(),motor:ReturnType<typeof engine>|undefined,saved=false,closed=false,paused=false
   // Turntable of the selector. A drag moves it, otherwise it drifts.
-  let angle=.76,spin=0,swap=1,near=0,visit=0,since=0,grab:{id:number,x:number}|undefined,called=''
+  // The selector looks at the skipper from the bow. `tour` counts the seconds
+  // spent walking round the boat instead, after a new craft or a drag.
+  const bow=2.8
+  let angle=bow,spin=0,swap=1,near=1,tour=0,since=0,grab:{id:number,x:number}|undefined,called=''
   let pilot:PilotId='sito'
   try{pilot=pilotId(localStorage.getItem('farina-patron'))}catch{}
   const crew=Array.from(gui.querySelectorAll<HTMLButtonElement>('#garage-crew button'))
@@ -101,8 +104,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     pilot=id
     atHelm={}
     try{localStorage.setItem('farina-patron',id)}catch{}
-    // Long enough to have a good look, then back to the boat.
-    visit=5.5
+    tour=0
     since=0
     showCaptain()
   }
@@ -120,7 +122,8 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   function clearing(){
     const panel=el('express-pick').getBoundingClientRect(),side=panel.top<1
     const top=el('express-title').getBoundingClientRect().bottom+6,low=side?innerHeight:el('garage-pilot').getBoundingClientRect().top+18
-    const width=side?panel.left:innerWidth,height=low-top,drop=height*.17
+    // Beside the skipper it only needs room for a head.
+    const width=side?panel.left:innerWidth,height=low-top,drop=height*(.17-.12*near)
     return {shift:{x:(width-innerWidth)/2,y:(top+low-innerHeight)/2+drop},room:{width,height,drop}}
   }
   for(const b of crew)b.onclick=()=>appoint(b.dataset.pilot as PilotId)
@@ -170,7 +173,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     el('gaspar').hidden=true
     el('jet').setAttribute('aria-pressed',String(jet))
     el('launch').setAttribute('aria-pressed',String(!jet))
-    visit=0
+    if(el('express-pick').hidden){angle=bow;near=1;tour=0}
     // Changing craft leaves the name where it stands.
     if(el('express-pick').hidden)since=0
     showCaptain()
@@ -190,6 +193,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     swap=0
     motor?.stop();motor=undefined
     select(jet)
+    tour=3.2
   }
   function release(){keys.clear();touches.clear()}
   function sos(){
@@ -347,16 +351,16 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       swap=Math.min(1,swap+dt*2.2)
       since=entering<0?since+dt:-1
       spin*=Math.exp(-dt*4.2)
-      if(visit>0&&!grab){
-        visit-=dt
-      }
-      const facing=visit>0
+      if(grab&&Math.abs(spin)>.05)tour=Math.max(tour,2)
+      else if(!grab)tour=Math.max(0,tour-dt)
+      const facing=!tour
       near+=(Number(facing)-near)*(1-Math.exp(-dt*4.5))
       if(near<.002)near=0
       if(!grab){
-        angle+=((entering<0?.11:-.34)*(1-near)+spin)*dt
-        // Come round to the bow to meet his eyes.
-        if(facing&&Math.abs(spin)<.05)angle+=Math.atan2(Math.sin(2.8-angle),Math.cos(2.8-angle))*(1-Math.exp(-dt*3))
+        angle+=(.11*(1-near)+spin)*dt
+        // Come round to the bow to meet his eyes, and never stand quite still.
+        const meet=bow+.09*Math.sin(since*.5)
+        if(facing&&Math.abs(spin)<.05)angle+=Math.atan2(Math.sin(meet-angle),Math.cos(meet-angle))*(1-Math.exp(-dt*3))
       }
       view.draw(s,{angle,swap,near,since,...clearing()},pilot)
       return

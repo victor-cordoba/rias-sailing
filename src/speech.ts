@@ -1,4 +1,4 @@
-export type Tone='patron'|'nico'|'wilmer'|'gaspar'
+export type Tone='patron'|'nico'|'wilmer'
 export type Line={name:string,text:string,tone:Tone}
 // Centre and radius of the head in CSS pixels, and whether the camera sees it.
 export type Mouth={x:number,y:number,r:number,seen:boolean}
@@ -19,30 +19,10 @@ export function balloon(mouth:Mouth,w:number,h:number,room:Room,gap=26){
   return {x,y,below:!above,tail:clamp(mouth.x-x,30,w-30)}
 }
 
-// Lines wait for their turn, and each stays long enough to be read.
-export function chatter(){
-  let queue:Line[]=[],time=0
-  return {
-    say(...lines:Line[]){queue=lines;time=0},
-    step(dt:number){
-      const line=queue[0]
-      if(!line)return
-      time+=dt
-      if(time<line.text.length/pace+reading(line.text))return
-      queue.shift()
-      time=0
-    },
-    get line():Line|undefined{return queue[0]},
-    get time(){return time},
-    hush(){queue=[]}
-  }
-}
-
 // One comic balloon that belongs to whoever is talking.
-export function speech(parent:HTMLElement,brief=false){
+export function speech(parent:HTMLElement){
   const box=document.createElement('div')
   box.className='speech'
-  box.classList.toggle('brief',brief)
   box.hidden=true
   // Screen readers get the complete line once, never letter by letter.
   box.innerHTML='<b aria-hidden="true"></b><p aria-hidden="true"><span></span><span></span></p><i></i><em class="speech-aloud" role="status"></em>'
@@ -77,10 +57,6 @@ export function speech(parent:HTMLElement,brief=false){
     box.classList.toggle('below',at.below)
     box.classList.toggle('off',!mouth.seen)
   }
-  function hush(){
-    if(box.hidden)return
-    line=undefined
-    box.hidden=true
-  }
+  function hush(){line=undefined;box.hidden=true}
   return {say,place,hush}
 }

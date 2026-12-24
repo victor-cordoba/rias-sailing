@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {bumpMap,float,materialColor,materialEmissive,mix,normalWorldGeometry,positionWorld,smoothstep,texture as sample,vec2,vec3} from 'three/tsl'
+import {bumpMap,float,materialColor,materialEmissive,mix,normalWorldGeometry,positionGeometry,positionWorld,smoothstep,texture as sample,vec2,vec3} from 'three/tsl'
 import {batch} from './deck.ts'
 import {landTile} from './land-cover.ts'
 import {cargoLamps,freighterHull} from './express.ts'
@@ -11,11 +11,13 @@ const edge=halfBeam-.10,deck=4.75
 const steel=0x9caeb9,iron=0x394853,tar=0x131d25,warm=0xd69334
 const ivory=0xe4e6dd,orange=0xe25828,glass=0x518099
 const width=1024,height=512
+// Draught marks stand at these frames, on both sides of the hull.
+const draughts=[-26,-12,13,25]
 const stack:Tile=[5,139,376,121],doors:Tile=[779,139,240,121]
 const walkway:Tile=[6,277,500,90],pane:Tile=[520,277,212,90],lamp:Tile=[748,277,80,90]
-const house:Tile=[5,382,500,125],scale:Tile=[868,279,58,226]
+const house:Tile=[5,382,500,125]
 
-function weathered(mat:T.MeshStandardNodeMaterial,relief:ReturnType<typeof float>,dent=.006){
+function weathered(mat:T.MeshStandardNodeMaterial,relief:ReturnType<typeof float>,dent=.006,marks?:T.Texture){
   // The atlas gives plates and ribs a texel every few centimetres. Seen from
   // the wheel it needs a second scale: chalky paint, chips, rust that bleeds
   // from them and plating dished between its frames.
@@ -23,13 +25,89 @@ function weathered(mat:T.MeshStandardNodeMaterial,relief:ReturnType<typeof float
   const chalk=sample(landTile('roca'),mix(p.xz,vec2(reach,p.y),upright).div(4.3)).b
   const chip=sample(landTile('roca'),mix(p.xz,vec2(reach,p.y.mul(.8)),upright).div(1.13)).b
   const run=sample(landTile('roca'),vec2(reach.div(1.7),p.y.div(19))).b
-  const rust=smoothstep(.6,.86,chip.mul(.55).add(run.mul(.62).mul(upright)).add(chalk.mul(.18)))
+  const eaten=chip.mul(.55).add(run.mul(.62).mul(upright)).add(chalk.mul(.18))
+  const rust=smoothstep(.52,.82,eaten)
   const worn=chalk.mul(.5).add(chip.mul(.28)).add(.58)
-  const age=mix(vec3(worn),vec3(.95,.47,.25).mul(chip.mul(.6).add(.45)),rust.mul(.75))
+  const age=mix(vec3(worn),vec3(.95,.47,.25).mul(chip.mul(.6).add(.45)),rust.mul(.88))
   const dish=reach.mul(2*Math.PI/2.4).cos().mul(p.y.mul(2*Math.PI/2.1).cos()).mul(upright)
-  mat.colorNode=materialColor.mul(age)
-  mat.emissiveNode=materialEmissive.mul(age)
-  mat.normalNode=bumpMap(relief.add(dish.mul(dent)).add(chip.mul(.006)),float(1))
+  // Letters were outlined in weld bead and painted by hand years ago. The
+  // paint has gone where the plate rusts; the bead still shows the shape.
+  const letter=marks?stencil(marks):float(0)
+  const flake=sample(landTile('roca'),vec2(reach,p.y).div(.47)).b
+  const left=smoothstep(.56,.76,eaten.mul(.6).add(flake.mul(.42))).oneMinus().mul(run.mul(.3).add(.7))
+  mat.colorNode=mix(materialColor as unknown as ReturnType<typeof vec3>,vec3(.86,.83,.72),letter.mul(left)).mul(age)
+  mat.emissiveNode=materialEmissive.mul(age).mul(letter.mul(left).mul(1.5).add(1))
+  mat.normalNode=bumpMap(relief.add(dish.mul(dent)).add(chip.mul(.006)).add(letter.mul(.012)),float(1))
+}
+
+// Where the painted marks fall on the hull, read from the ship's own metres.
+// Both sides read from left to right for whoever looks at them.
+const markWide=11,markPx=93,nameFoot=1.86,nameRow=150,scaleFoot=.4
+function stencil(marks:T.Texture){
+  const p=positionGeometry,hull=p.x.abs().greaterThan(10.9),way=p.x.sign()
+  const along=(z:number,w:number)=>p.z.sub(z).mul(way).negate().add(w/2)
+  const at=(x:ReturnType<typeof along>,y:ReturnType<typeof along>,row:number)=>
+    sample(marks,vec2(x.mul(markPx/1024),y.mul(markPx).add(row).div(512))).r
+  const inside=(x:ReturnType<typeof along>,y:ReturnType<typeof along>,w:number,h:number)=>
+    float(x.greaterThan(0).and(x.lessThan(w)).and(y.greaterThan(0)).and(y.lessThan(h)))
+  const x=along(-4,markWide),y=p.y.sub(nameFoot)
+  let mark=at(x,y,0).mul(inside(x,y,markWide,1.5))
+  const up=p.y.sub(scaleFoot)
+  for(const z of draughts){
+    const x=along(z,1)
+    mark=mark.add(at(x,up,nameRow).mul(inside(x,up,1,2.9)))
+  }
+  return mark.mul(float(hull))
+}
+
+// Name and draught figures as brush strokes, with a wavering hand.
+function paintedMarks(){
+  const data=new Uint8Array(1024*512),ring=(cy:number,h:number,from=0,to=2*Math.PI):number[][]=>
+    Array.from({length:19},(_,i)=>{const a=from+(to-from)*i/18;return [.5+.42*Math.cos(a),cy+h*Math.sin(a)]})
+  const glyphs:Record<string,number[][][]>={
+    A:[[[.02,0],[.5,1],[.98,0]],[[.2,.34],[.8,.34]]],
+    C:[[[.92,.76],...ring(.5,.5,.25*Math.PI,1.75*Math.PI),[.92,.24]]],
+    R:[[[.1,0],[.1,1],[.6,1],[.88,.88],[.9,.68],[.62,.5],[.1,.5]],[[.52,.5],[.95,0]]],
+    L:[[[.12,1],[.12,0],[.9,0]]],O:[ring(.5,.5)],I:[[[.5,0],[.5,1]]],
+    2:[[[.1,.74],[.25,.95],[.55,1],[.85,.86],[.86,.64],[.1,0],[.92,0]]],
+    4:[[[.7,0],[.7,1],[.06,.32],[.96,.32]]],
+    6:[[[.82,.92],[.45,.96],[.16,.62],[.1,.3],[.3,.03],[.65,0],[.9,.2],[.82,.48],[.5,.58],[.14,.42]]],
+    8:[ring(.26,.26),ring(.76,.23)]
+  }
+  function stroke(points:number[][],r:number,seed:number){
+    for(let k=1;k<points.length;k++){
+      const [ax,ay]=points[k-1],[bx,by]=points[k],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1
+      for(let y=Math.floor(Math.min(ay,by)-r-2);y<=Math.max(ay,by)+r+2;y++)for(let x=Math.floor(Math.min(ax,bx)-r-2);x<=Math.max(ax,bx)+r+2;x++){
+        if(x<0||y<0||x>1023||y>511)continue
+        const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l))
+        const wave=.9*Math.sin(x*.23+seed)+.7*Math.sin(y*.31+seed*2)
+        const v=Math.max(0,Math.min(1,r+wave-Math.hypot(x-ax-dx*t,y-ay-dy*t)+.5))
+        data[y*1024+x]=Math.max(data[y*1024+x],v*255)
+      }
+    }
+  }
+  function write(ch:string,x:number,y:number,w:number,h:number,r:number,seed:number){
+    const lean=.012*Math.sin(seed*7)*h,rise=.014*Math.sin(seed*5)*h
+    for(const line of glyphs[ch]??[])stroke(line.map(([a,b])=>[x+a*w+b*lean,y+rise+b*h]),r,seed)
+  }
+  let x=24
+  for(const [i,ch] of [...'CARALLO II'].entries()){
+    const w=ch==='I'?34:ch===' '?44:78
+    write(ch,x,18,w,104,8.4,i+1)
+    x+=w+(ch===' '?0:23)
+  }
+  for(let i=0;i<4;i++){
+    const y=nameRow+14+i*64
+    write('2468'[i],8,y,30,36,4,i+3)
+    for(let k=0;k<4;k++)stroke([[k?62:50,y+k*16],[82,y+k*16]],2,i+k)
+  }
+  const map=new T.DataTexture(data,1024,512,T.RedFormat)
+  map.generateMipmaps=true
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.magFilter=T.LinearFilter
+  map.anisotropy=8
+  map.needsUpdate=true
+  return map
 }
 
 // Paint and packed surface relief (height, roughness, metalness). The
@@ -82,7 +160,7 @@ function shipyard(){
       texel(x,y,((red?152:lip?148:55)+salt+oxide*110)*ao,
         ((red?52:lip?152:79)+salt-oxide*13)*ao,
         ((red?35:lip?147:95)+salt-oxide*62)*ao,
-        122+noise*6+seam*27+oxide*15,186+oxide*48-104*water+noise*24,43,beam*87)
+        122+noise*6+seam*27+oxide*15,214+oxide*36-52*water+noise*24,12,beam*87)
     }
   }
   // Two steel box side panels with pressed ribs and rusted sill plates.
@@ -102,7 +180,7 @@ function shipyard(){
     const ink=paper&&(j%5===1||j%5===2)&&x%11<8&&u>(end?.56:.065)&&u<(end?.7:.196)
     const label=ink?68:250
     texel(x,135+j,paper?label:value+chip*38,paper?label*.95:value,paper?label*.75:value-chip*42,
-      128+rib*84+grit()*6-(bar?22:0),178+grit()*20,26)
+      128+rib*84+grit()*6-(bar?22:0),212+grit()*20,8)
   }
   for(let y=272;y<height;y++)for(let x=0;x<width;x++){
     const gritLine=along(x)*.5+along(y*3)*.5
@@ -114,8 +192,8 @@ function shipyard(){
       const tread=(x+y)%8===1||(x-y)%8===1
       const weld=x%64===3
       const shade=1-.35*Math.min(1,(d/42)**6)
-      const steel=(82+noise+(tread?13:0)-(weld?24:0))*shade
-      texel(x,y,line?231:steel*.83,line?184:steel,line?82:steel*1.03,tread?160:weld?86:128,147,52)
+      const steel=(74+noise+(tread?13:0)-(weld?24:0))*shade
+      texel(x,y,line?231:steel*.83,line?184:steel,line?82:steel*1.03,tread?160:weld?86:128,205,16)
       continue
     }
     if(x<514){
@@ -139,27 +217,6 @@ function shipyard(){
     }
     texel(x,y,value,value,value,bump,rough,18,light)
   }
-  // Stencilled owner and draught graduations. The hull belongs only
-  // to the fictional arcade. Markings have no hydrographic meaning.
-  const glyphs:Record<string,number[]>={
-    A:[14,17,17,31,17,17,17],U:[17,17,17,17,17,17,14],G:[14,17,16,23,17,17,14],
-    C:[14,17,16,16,16,17,14],E:[31,16,16,30,16,16,31],R:[30,17,17,30,20,18,17],
-    L:[16,16,16,16,16,16,31],I:[14,4,4,4,4,4,14],' ':[0,0,0,0,0,0,0],
-    O:[14,17,17,17,17,17,14],2:[14,17,1,2,4,8,31],4:[2,6,10,18,31,2,2],
-    6:[14,16,16,30,17,17,14],8:[14,17,17,14,17,17,14]
-  }
-  function sign(text:string,x:number,y:number,size:number){
-    for(const ch of text){
-      for(let j=0;j<7*size;j++)for(let i=0;i<5*size;i++){
-        if(!(glyphs[ch][6-Math.floor(j/size)]&(16>>Math.floor(i/size))))continue
-        const v=220+grit()*29
-        texel(x+i,y+j,v,v*.98,v*.86,143,157,19)
-      }
-      x+=6*size
-    }
-  }
-  sign('CARALLO II',507,54,2)
-  for(let j=0;j<4;j++)sign('2468'[j],876,289+52*j,6)
   function texture(data:typeof paint,size:number,srgb=false){
     const map=new T.DataTexture(new Uint8Array(data.buffer),width/size,height/size)
     if(srgb)map.colorSpace=T.SRGBColorSpace
@@ -176,8 +233,9 @@ function shipyard(){
     roughnessMap:surface,roughness:1,metalnessMap:surface,metalness:1,
     emissiveMap,emissive:0xffffff
   })
-  weathered(mat,sample(surface).r.mul(.021))
-  mat.addEventListener('dispose',()=>{map.dispose();surface.dispose();emissiveMap.dispose()})
+  const marks=paintedMarks()
+  weathered(mat,sample(surface).r.mul(.021),.011,marks)
+  mat.addEventListener('dispose',()=>{map.dispose();surface.dispose();emissiveMap.dispose();marks.dispose()})
   return mat
 }
 
@@ -263,11 +321,6 @@ export function deckCrane(parent:T.Group){
       const z=-26+j*3.9
       box(s*11.517,4.074,z,.039,.232,1.09,tar)
       box(s*11.548,4.196,z,.088,.038,1.18,steel)
-    }
-    for(const z of [-26,-12,13,25]){
-      const p=(y:number,d:number):Point=>[s*(skin(edge,y)+.024),y,z+d]
-      panel(p(.58,.257),p(.58,-.257),p(2.91,-.257),p(2.91,.257),scale)
-      for(let i=0;i<8;i++)box(s*(skin(edge,.79+i*.26)+.042),.79+i*.26,z-.33,.033,.051,i%2?.34:.24,ivory)
     }
     for(const z of [-23,-15,15,29]){
       box(s*10.39,4.82,z,1.22,.14,.68,tar)
@@ -459,7 +512,7 @@ export function deckCrane(parent:T.Group){
   work.finish()
   // Crane, rails and hatches rust with the rest of the ship.
   const fittings=parent.children.at(-1) as T.Mesh,old=fittings.material as T.Material
-  const coat=new T.MeshStandardNodeMaterial({vertexColors:true,metalness:.18,roughness:.55})
+  const coat=new T.MeshStandardNodeMaterial({vertexColors:true,metalness:.05,roughness:.84})
   weathered(coat,float(0),0)
   old.dispose()
   fittings.material=coat

@@ -134,12 +134,13 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
   const pulley=part(sea,0xd09434,0,9,2,.339,.417,.296)
   part(pulley,ink,0,0,0,1.011,.23,1.055)
   const bridle=[-1,1].map(()=>part(sea,gold,0,9,2,.046,1,.046))
+  // Nico and Wílmer. The two men on the beach wait in caps and vests.
   const mates=[deckhand(freighter,11,4.78,4,gold,true),deckhand(freighter,11,4.78,6,red,true)]
   const reception=[deckhand(cars,-2,.05,2,blue,false),deckhand(cars,2,.05,2,gold,false)]
   // Modelled people. The skipper rides in metres on the unscaled hull.
   const skipper=helm(ship,drawn)
   const hands=[...mates,...reception].map((g,i)=>
-    stand(g,i%2?'gabi-equipo':'nemo-equipo',[...g.children],[0xe0b23a,0xd9502e,0x3f6f9c,0xd98a2b][i]))
+    i<2?stand(g,i?'wilmer':'nico',[...g.children]):stand(g,'gabi-equipo',[...g.children],i<3?0x3f5f7c:0x7c6a45))
   const boats=[0,1].map(i=>{
     const p=new T.Group()
     sea.add(p)
@@ -283,7 +284,7 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
       // Step up to whoever has just been given the wheel.
       const q=T.MathUtils.smoothstep(garage.near,0,1),mix=T.MathUtils.lerp,arm=(jet?2.35:2.55)+tallness(a)*.6
       const face=ship.position.y+(jet?1.72:2.86)
-      cam.position.lerp(aim.set(x+arm*Math.sin(turn),face+(jet?.35:.5),z+arm*Math.cos(turn)),q)
+      cam.position.lerp(aim.set(x+arm*Math.sin(turn),face+(jet?.2:.12),z+arm*Math.cos(turn)),q)
       cam.lookAt(x,mix(ship.position.y+.1*b,face-.3,q),z+(jet?.2:.05)*q)
       cam.fov=mix(53,42,q)
       cam.updateProjectionMatrix()

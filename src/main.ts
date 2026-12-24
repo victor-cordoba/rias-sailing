@@ -2,9 +2,6 @@ import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import './dashboard.css'
-import './speech.css'
-import {speech,type Room} from './speech'
-import {deckTalk,type Moment} from './deck-talk'
 import {freshStart} from './fresh'
 import {offlineCopy} from './offline'
 import {skipperId} from './skipper'
@@ -82,7 +79,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,draw,mouth,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {renderer,draw,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -95,31 +92,7 @@ async function launch(){
   showFace()
   crew.onchange=()=>{
     showFace()
-    talk.hush()
     try{localStorage.setItem('ria-tripulante',crew.value)}catch{}
-  }
-  // The crew talks from the boat and Gaspar from the water.
-  const talk=deckTalk(),deck=document.createElement('div')
-  deck.id='deck-talk'
-  canvas.after(deck)
-  const balloon=speech(deck,true)
-  const hear=(moment:Moment)=>talk.hear(moment,skipperId(crew.value))
-  let met:Visit|undefined
-  function talkRoom():Room{
-    const box=(q:string)=>document.querySelector(q)!.getBoundingClientRect()
-    if(innerHeight<520)return {left:box('footer section:first-of-type').right+12,right:box('footer section:last-of-type').left-12,
-      top:box('header').bottom+20,bottom:innerHeight-22}
-    return {left:14,right:innerWidth-14,top:Math.max(box('#lesson').bottom,box('#location').bottom)+22,bottom:box('footer').top-40}
-  }
-  function talkAloud(dt:number){
-    // A pause stops the boat, not the conversation.
-    talk.step(dt)
-    const line=talk.line
-    if(!line||magnified||rigView){balloon.hush();return}
-    balloon.say(line,talk.time)
-    const room=talkRoom(),at=mouth(s,line.tone==='gaspar'?visit:undefined)
-    // On your own feet at the helm, the voice is right beside you.
-    balloon.place(at?.seen?at:{x:innerWidth/2,y:room.bottom+26,r:0,seen:false},room)
   }
   const guest=!search.has('vista')?previewVisit(search.get('avistamiento')):undefined
   try{if(localStorage.getItem('ria-fauna')==='off'&&!guest)fauna.value='off'}catch{}
@@ -1388,7 +1361,6 @@ async function launch(){
       if(guide&&reached&&(reached.stop||guide.done)){
         if(guide.done){
           arrived=guide.tour
-          hear('chegada')
           if(atRodas())continuation('to-vigo','Volver a Vigo')
           if(atVigo())continuation('vigo-baiona','Desde Vigo a Baiona')
           if(atRodas())continuation('rodas-baiona','Desde Rodas a Baiona')
@@ -1438,7 +1410,6 @@ async function launch(){
       still=paused?stillKey(buoy):''
       frames++
     }
-    talkAloud(dt)
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
     audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power)
@@ -1537,10 +1508,9 @@ async function launch(){
           }
         }
       }
-      // Said once, when they are out of the water and no warning is up.
-      if(visit&&visit!==met&&!paused&&!alert&&s.time-visit.start>2.3){
-        met=visit
-        hear(visit.kind)
+      if(visit&&!alert&&s.time-visit.start<4.8){
+        alert=visit.kind==='gaspar'?'¡Ha aparecido el delfín Gaspar!':'¡Arroaces a proa!'
+        hint=visit.play?'Atento a la proa':visit.kind==='gaspar'?'Viene a jugar':'Nadan a ambas bandas'
       }
       if(!alert&&s.time<welcome){
         alert='Sigues donde lo dejaste'

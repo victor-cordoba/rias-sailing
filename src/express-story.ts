@@ -28,7 +28,7 @@ export function script(pilot:PilotId):Beat[]{
     b('nico','nico',1.9,'¡Quiubo, parcero! ¿Vino solo o me trajo a la Guardia Civil, hijueputa?'),
     b('patron','patron',2.9,reply),
     b('wilmer','deck',4.9,'¡Suave con ese fardo, gonorrea! ¡Que vale más que usted!'),
-    b('nico','nico',5.6,'¡Relájese, Wílmer, hijo de puta! Es harina. ¿Qué se va a romper?'),
+    b('nico','nico',5.6,'¡Relájese, Wílmer, hijoeputa! Es harina. ¿Qué se va a romper?'),
     b('patron','patron',6.4,flour),
     b('wilmer','wilmer',7.5,'Tres fardos, parce. Y si me pierde uno, piérdase usted también.'),
     b('patron','deck',9,away)
