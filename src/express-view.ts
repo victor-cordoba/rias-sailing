@@ -11,7 +11,7 @@ import * as T from 'three/webgpu'
 import {atan,positionLocal,sin,smoothstep,uniform} from 'three/tsl'
 import {nightSea,nightWater,planing,spray,exhaust} from './express-sea.ts'
 import {expressDriver} from './express-driver.ts'
-import {expressCraft,landingParty,deckCrane,patrolLaunch,launchDecks} from './express-craft.ts'
+import {expressCraft,landingParty,deckCrane,patrolLaunch,launchDecks,runabout,afloat,berths} from './express-craft.ts'
 import {landingBeach} from './express-beach.ts'
 import {courseMarks} from './express-marks.ts'
 import {expressRia} from './express-ria.ts'
@@ -105,6 +105,8 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     lamp(light)
     return g
   })
+  // The modelled hulls ride in metres beside the drawn ones.
+  const real=[false,true].map(jet=>runabout(ship,jet))
   const pack=bale()
   const cargo=Array.from({length:6},()=>pack.clone())
   const lost=pack.clone(),beaconMist=amberMist.clone(),marker=new T.Sprite(beaconMist)
@@ -250,8 +252,11 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     ship.updateMatrix()
     key.target.position.set(x,1,z)
     key.position.copy(key.target.position).addScaledVector(overhead,20)
-    hulls[0].visible=!jet
-    hulls[1].visible=jet
+    hulls.forEach((g,i)=>{
+      g.visible=jet===!!i&&!afloat[i]
+      real[i].visible=jet===!!i
+    })
+    const fit=afloat[jet?1:0]?berths[jet?1:0]:undefined
     skipper.draw(pilot,s,clock)
     hands.forEach((h,i)=>{
       const deck=i<2
@@ -267,7 +272,8 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     lost.visible=marker.visible=state.overboard>0&&state.spill<=0&&!staged(state)
     if(lost.visible){
       const {lostX:lx,lostD:ld}=state,h=nightWater(lx,-ld,clock)
-      lost.scale.set(jet?.438:1.32,jet?.285:.61,jet?.31:.837)
+      if(fit)lost.scale.set(...fit.bale)
+      else lost.scale.set(jet?.438:1.32,jet?.285:.61,jet?.31:.837)
       lost.position.set(lx,h+.08,-ld)
       lost.rotation.set(.14*Math.sin(clock*2.1),.6+.1*clock,.12*Math.cos(clock*2.7))
       marker.position.set(lx,h+.95,-ld)
@@ -279,13 +285,14 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     else if(cam.view?.enabled)cam.clearViewOffset()
     cam.fov=53+v*10+Math.max(0,s.speed-120)*.021
     cam.updateProjectionMatrix()
-    const turn=preview?garage.angle:0,d=b*((preview?11.74-3*Math.sin(Math.PI*garage.swap):14)+Math.max(0,1/a-1)*(preview?11.5:4))
+    // The modelled hulls are shorter than the drawn ones: the camera closes in.
+    const turn=preview?garage.angle:0,d=(fit?.8:1)*b*((preview?11.74-3*Math.sin(Math.PI*garage.swap):14)+Math.max(0,1/a-1)*(preview?11.5:4))
     cam.position.set(x+d*Math.sin(turn),d*(preview?.27:.4)+s.jump*.85,z+d*Math.cos(turn))
     cam.lookAt(x,ship.position.y+(preview?.1*b:1),z-(f?8:preview?0:4*b))
     if(preview&&garage.near>0){
       // Step up to whoever has just been given the wheel.
       const q=T.MathUtils.smoothstep(garage.near,0,1),mix=T.MathUtils.lerp,arm=(jet?2.35:2.55)+tallness(a)*.6
-      const face=ship.position.y+(jet?1.72:2.86)
+      const face=ship.position.y+(fit?fit.face:jet?1.72:2.86)
       cam.position.lerp(aim.set(x+arm*Math.sin(turn),face+(jet?.2:.12),z+arm*Math.cos(turn)),q)
       cam.lookAt(x,mix(ship.position.y+.1*b,face-.3,q),z+(jet?.2:.05)*q)
       cam.fov=mix(53,42,q)

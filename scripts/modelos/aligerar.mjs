@@ -70,6 +70,8 @@ bake([k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1])
 b=getBounds(scene)
 const suelo=receta.suelo?.(b)??b.min[1]
 bake([1,0,0,0,0,1,0,0,0,0,1,0,-(b.min[0]+b.max[0])/2,-suelo,-(b.min[2]+b.max[2])/2,1])
+// Remate sobre el modelo ya en su sitio: bandas de color pegadas al casco.
+await receta.rematar?.(doc)
 await doc.transform(prune(),dedup(),meshopt({encoder:MeshoptEncoder,level:'medium'}))
 root.getAsset().copyright=receta.credito
 await io.write(salida,doc)
