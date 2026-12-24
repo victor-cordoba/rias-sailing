@@ -83,12 +83,18 @@ export function shoulder(parent:T.Object3D,texture:T.Texture,ferry=false){
       const py=p.getY(k)+dt*(v0-4.905*dt)
       const r=scale*(.004+.012*a.length)*(.65+.51*power)
       const j=start+3*i
-      const leanX=(v0-9.81*dt)*r*1.52
-      p.setXYZ(j,px-r*dx,py-r,pz-r*dz)
-      p.setXYZ(j+1,px+r*dz*sign,py+r,pz-r*dx*sign)
-      p.setXYZ(j+2,px+r*(dx-dz*sign),py+leanX,pz+r*(dz+dx*sign))
-      const alpha=c.getW(k)*Math.min(1,age*6,(1-age)*3.2)
-      for(let m=j;m<j+3;m++)c.setXYZW(m,.91,.98,1,alpha)
+      // A drop in flight reads as a short streak: a narrow head that fades
+      // to nothing along its own path, never a flat chip on the waterline.
+      const along=speed*(.39+.42*a.offset),across=sign*(.74+v0*.58+a.tilt*.34)
+      const vx=-along*dx-across*dz,vy=v0-9.81*dt,vz=-along*dz+across*dx
+      const flat=Math.hypot(vx,vz)||1,tail=r*3.4/Math.hypot(flat,vy),w=r*.42/flat
+      p.setXYZ(j,px-vx*tail,py-vy*tail,pz-vz*tail)
+      p.setXYZ(j+1,px-vz*w,py,pz+vx*w)
+      p.setXYZ(j+2,px+vz*w,py,pz-vx*w)
+      const alpha=.8*c.getW(k)*Math.min(1,age*6,(1-age)*3.2)
+      c.setXYZW(j,.91,.98,1,0)
+      c.setXYZW(j+1,.91,.98,1,alpha)
+      c.setXYZW(j+2,.91,.98,1,alpha)
     }
     uv.needsUpdate=p.needsUpdate=c.needsUpdate=true
   }
