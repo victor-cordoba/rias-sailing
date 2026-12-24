@@ -25,7 +25,7 @@ export function script(pilot:PilotId):Beat[]{
     ({tone,shot,until,text,name:tone==='patron'?who:tone==='nico'?'Nico':'Wílmer'})
   return [
     b('patron','patron',1.4,hello),
-    b('nico','nico',1.9,'¡Quiubo, parcero! ¿Vino solo o me trajo a la Guardia Civil, hijueputa?'),
+    b('nico','nico',1.9,'¡Quiubo, parcero! ¿Vino solo o me trajo a la Guardia Civil, hijoeputa?'),
     b('patron','patron',2.9,reply),
     b('wilmer','deck',4.9,'¡Suave con ese fardo, gonorrea! ¡Que vale más que usted!'),
     b('nico','nico',5.6,'¡Relájese, Wílmer, hijoeputa! Es harina. ¿Qué se va a romper?'),
