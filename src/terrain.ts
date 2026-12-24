@@ -108,13 +108,15 @@ function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType
 // the open sand keeps its own colour. Flat quays are left alone.
 function shoreCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>){
   const q=positionLocal,light=materialColor.rgb.dot(vec3(.3,.6,.1))
-  const ragged=texture(landTile('roca'),q.xz.div(61)).b.sub(.5).mul(5)
+  // Every town pixel runs this: two samples of rock, never the full granite.
+  const broad=texture(landTile('roca'),q.xz.div(61)).b,fine=texture(landTile('roca'),q.xz.div(13)).b
+  const ragged=broad.sub(.5).mul(5)
   const rise=normalLocal.y.oneMinus()
   const lawn=smoothstep(-.004,.022,materialColor.g.sub(max(materialColor.r,materialColor.b)))
   const sand=smoothstep(.27,.36,light).mul(smoothstep(.012,.03,rise).oneMinus())
   const foot=smoothstep(4.5,10,q.y.add(ragged)).oneMinus().mul(smoothstep(.0012,.006,rise)).mul(lawn.oneMinus())
   const tide=smoothstep(.4,1.9,q.y.sub(datum).add(ragged.mul(.16))).oneMinus()
-  const stone=islandCover(foot.mul(3.3)).mul(vec3(.80,.70,.57)).mul(tide.mul(.6).oneMinus())
+  const stone=vec3(.47,.375,.275).mul(broad.mul(.9).add(.42)).mul(fine.mul(1.05).add(.38)).mul(tide.mul(.6).oneMinus())
   // Flown at noon, the photograph is paler than the fields seen from a boat.
   const grey=photo.dot(vec3(.3,.6,.1)),deep=mix(vec3(grey),photo,1.22).max(.004).mul(mix(.60,.86,smoothstep(.25,.6,light)))
   return mix(mix(deep,photo,sand),stone,foot.mul(sand.oneMinus()))
@@ -444,7 +446,11 @@ export async function loadTerrain(scene:T.Scene) {
     const stride=nx+1
     const inserts=patches.filter(p=>p.x0>x0+col*step&&p.east<x0+(col+nx)*step&&
       p.z0>z0+row*step&&p.south<z0+(row+nz)*step)
-    const fine:ReturnType<typeof harbourSurface>[]=[]
+    const fine:T.Mesh<T.BufferGeometry,T.MeshStandardNodeMaterial|T.MeshStandardNodeMaterial[]>[]=[]
+    // San Martiño splits its ground in three materials with one photograph.
+    const repaint=(map:T.Texture,fresh=false)=>{
+      for(const {material} of fine)for(const m of Array.isArray(material)?material:[material]){m.map=map;if(fresh)m.needsUpdate=true}
+    }
     let present=false
     for(let j=0;j<=nz&&!present;j++){
       for(let i=0;i<=nx;i++)if(land[(row+j)*width+col+i]){present=true;break}
@@ -537,7 +543,7 @@ export async function loadTerrain(scene:T.Scene) {
       else photo.near=sheet(photo.image)
       const map=photo.near?.map??photo.far
       tileMaterial.map=map
-      for(const mesh of fine)mesh.material.map=map
+      repaint(map)
     }
     function update(distance:number){
       sharpen(distance)
@@ -591,8 +597,8 @@ export async function loadTerrain(scene:T.Scene) {
         for(const mesh of groups.values())mesh.material=tileMaterial
         for(const mesh of fine){
           localUV(mesh.geometry,x0+col*step,z0+row*step)
-          mesh.material.map=map;mesh.material.needsUpdate=true
         }
+        repaint(map,true)
         const image=map.image as HTMLImageElement
         image.dataset.tile=tileName(name)
         const small=document.createElement('canvas')
