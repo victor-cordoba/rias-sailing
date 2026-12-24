@@ -10,7 +10,9 @@ export function blockFeet(metal:Parts,cruiser:boolean,side:number){
   for(const lower of [false,true]){
     const {x,y,z,foot,postX:u,postZ:v}=bracket(cruiser,side,lower)
     if(!lower&&!cruiser){
-      metal.box(side*.652,1.026,z,.143,.019,.138,alloy)
+      // A shelf bolted to the level roof that reaches out over the soft
+      // shoulder, on two struts.
+      metal.box(side*.612,1.026,z,.226,.019,.138,alloy)
       for(const t of [-1,1])metal.rod([side*.626,.976,z+t*.044],[x,1.031,z+t*.044],.009,inox)
     }
     if(lower&&cruiser){
