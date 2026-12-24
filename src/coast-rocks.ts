@@ -46,6 +46,7 @@ export function cliffStones(height:Height,pieces:T.BufferGeometry[],cliffs=isles
     for(let i=-1;i<2&&free;i++)for(let j=-1;j<2&&free;j++)
       for(const s of near.get(key(x+24*i,z+24*j))??[])if(Math.hypot(s.x-x,s.z-z)<(s.r+r)*.72){free=false;break}
     if(!free)continue
+    if(y<6){const dry=ashore(x,z,r,height);if(dry?.x!==x||dry.z!==z)continue}
     const yaw=Math.atan2(-gx,-gz)+(random()-.5)*.7,roll=(random()-.5)*.5
     const tilt=Math.max(-.5,Math.min(.25,Math.atan(rise)-.95)),kind=distant+(c<.6?0:1)
     const stone={x,y:seat(pieces[kind],x,z,r,yaw,tilt,roll,height,.45),z,r,yaw,tilt,roll,kind,tone:.80+.3*random()}
@@ -55,6 +56,22 @@ export function cliffStones(height:Height,pieces:T.BufferGeometry[],cliffs=isles
   return list
 }
 
+/** Boats run aground on the relief, not on the stones. Move a stone inland
+ *  until hardly any of it stands over open water; undefined if it cannot. */
+export function ashore(x:number,z:number,r:number,height:Height){
+  for(let k=0;k<12;k++){
+    let dx=0,dz=0,wet=0
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a)
+      if(!(height(x+c*r*.8,z+s*r*.8)>0)){wet++;dx-=c;dz-=s}
+    }
+    if(!wet)return {x,z}
+    const l=Math.hypot(dx,dz)
+    if(l<.1)return
+    x+=dx/l*1.5;z+=dz/l*1.5
+  }
+}
+
 // The rocks of the other shores stand where the 2 m relief of the Xunta is
 // rough (scripts/costa/relieve/rocas.py): 5 bytes for place and radius.
 export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.BufferGeometry[]){
@@ -62,10 +79,13 @@ export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.B
   if(view.getUint32(0)!==0x52434131||view.byteLength!==8+5*n)throw Error('Rocas de la tesela '+key)
   const [col,row]=key.split('-').map(Number),x0=-22016+4096*col,z0=-14848+4096*row
   for(let i=0;i<n;i++){
-    const o=8+5*i,x=x0+view.getUint16(o,true)/10,z=z0+view.getUint16(o+2,true)/10,r=view.getUint8(o+4)/10
+    const o=8+5*i;let x=x0+view.getUint16(o,true)/10,z=z0+view.getUint16(o+2,true)/10;const r=view.getUint8(o+4)/10
     if(capes.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south))continue
     // A rock awash is welcome, one adrift is not.
     if(!(Math.max(height(x,z),height(x+9,z),height(x-9,z),height(x,z+9),height(x,z-9))>.2))continue
+    const dry=ashore(x,z,r,height)
+    if(!dry)continue
+    x=dry.x;z=dry.z
     const a=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1,b=a*7919%1,c=a*104729%1
     const kind=r<2.2?rubble+(a<.5?0:1):distant+(a<.6?0:1),yaw=6.283*b,tilt=-.25+.4*c,roll=(a-.5)*.5
     list.push({x,y:seat(pieces[kind],x,z,r,yaw,tilt,roll,height,.5),z,r,yaw,tilt,roll,kind,tone:.72+.3*b})

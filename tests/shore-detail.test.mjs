@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
 import {coastField} from '../src/height-field.ts'
 import {readTrees} from '../src/real-trees.ts'
-import {capes,shoreStones} from '../src/coast-rocks.ts'
+import {capes,ashore,shoreStones} from '../src/coast-rocks.ts'
 import {homeTiles,rockTiles} from '../src/coast-tiles.ts'
 import {readRocks} from '../src/martino-stone.ts'
 
@@ -37,4 +37,13 @@ test('Rocas de la orilla · junto a tierra, a poca cota y fuera de los cabos',as
   }
   assert.ok(total>12000,String(total))
   assert.throws(()=>shoreStones(new ArrayBuffer(16),'3-5',height,pieces),/Rocas/)
+})
+
+test('las piedras de la orilla no asoman donde el barco navega', () => {
+  // Land lies to the west of x = 0.
+  const height = x => x < 0 ? Math.min(6, -x) : 0
+  const moved = ashore(3, 0, 4, height)
+  assert.ok(moved.x <= -3.2 && moved.x > -6, String(moved.x))
+  assert.deepEqual(ashore(-20, 5, 4, height), {x: -20, z: 5})
+  assert.equal(ashore(60, 0, 4, height), undefined)
 })
