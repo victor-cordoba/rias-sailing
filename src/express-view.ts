@@ -1,5 +1,6 @@
 import type {Shot} from './express-story.ts'
 import type {Mouth,Tone} from './speech.ts'
+import {pilotSign} from './express-sign.ts'
 import {helm,stand,standPose,type PilotId} from './express-crew.ts'
 import {deckhand,parcel} from './express-watch.ts'
 import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
@@ -170,8 +171,10 @@ export function expressView(renderer:T.WebGPURenderer){
   const fill=new T.PointLight(0xffc184,44,24)
   sea.add(gun,fill)
   const aim=new T.Vector3()
+  sea.add(cam)
+  const sign=pilotSign(cam,ship)
   let primed=false
-  function draw(state:Run,garage={angle:.76,swap:1,near:0,shift:{x:0,y:0}},pilot:PilotId='sito',shot:Shot='deck',take=0){
+  function draw(state:Run,garage={angle:.76,swap:1,near:0,shift:{x:0,y:0},room:{width:innerWidth,height:innerHeight,drop:0},since:9},pilot:PilotId='sito',shot:Shot='deck',take=0){
     const s=aside(state.phase==='select'?{...state,x:berth(state.jet,innerWidth/innerHeight)}:state)
     const {x,time:t,jet,finish:f,steer}=s,z=-s.distance,v=Math.min(1,s.speed/100)
     const a=innerWidth/innerHeight,b=jet?.52:1
@@ -323,6 +326,9 @@ export function expressView(renderer:T.WebGPURenderer){
       cam.position.set(x+offset*(arm-4)/23.4+side,9,z+arm)
       cam.lookAt(pierX+offset*.5,3.5,z-7.7)
     }
+    // The haze of her lamps comes after the bands and would shine through.
+    amberMist.visible=!preview
+    sign.draw(preview?pilot:undefined,garage.since,garage.room)
     rescue.draw(s,cam,cargo[Math.min(5,s.fetch>=fetchLand?s.cargo-1:s.cargo)])
     moon.position.copy(cam.position).addScaledVector(moonRay,1475)
     channel.draw(s.distance,cam)
@@ -380,6 +386,7 @@ export function expressView(renderer:T.WebGPURenderer){
     renderer.shadowMap.enabled=shadows
     renderer.shadowMap.type=shadowType
     skipper.dispose()
+    sign.dispose()
     for(const p of hands)p.dispose()
     studio.dispose();key.dispose();beaconMist.dispose()
     for(const geo of [ball,box,shock.geometry])geo.dispose()
