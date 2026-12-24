@@ -18,6 +18,14 @@ type Section=[number,number,number][]
 const ivory=0xf2f0e9,glass=0x101b29,steel=0xb6c5c9,alloy=0x69767e
 const caulk=0x49352a,teak=0xab7248,graphite=0x202c33,navy=0x203d50
 const pearl=0xc7c4c0,carbon=0x181c22
+const oak=0xcfae84,cushion=0xa9adb0
+const bulk=saloon.bulk
+// Where the coachroof leaves the foredeck, and its height over the deck.
+const prow=-3.75
+export function roofRise(z:number){
+  const t=Math.min(1,Math.max(0,(z-prow)/(saloon.front-prow)))
+  return .607*(.02+.98*(1-(1-t)**1.6))
+}
 
 function surfaces(boat:T.Group){
   const xyz:number[]=[],rgb:number[]=[],indices:number[]=[],paint=new T.Color()
@@ -90,12 +98,15 @@ function surfaces(boat:T.Group){
     return shape
   },z=>z>saloon.front&&z<saloon.aft)
 
+  // The coachroof grows out of the foredeck: a rounded nose in plan and a
+  // crown that climbs ever more gently, level from the saloon aft.
   function cabin(z:number){
-    const w=.754+.47*Math.sin((z+3.38)*.39)
-    const rise=Math.min(1,(z+3.38)*1.19+.11)
-    return {w,y:frame(z).deck,h:.607*rise}
+    const nose=Math.min(1,Math.max(0,(z-prow)/.95))
+    const w=(.754+.47*Math.sin((Math.max(z,-3.38)+3.38)*.39))*Math.max(.03,Math.sqrt(1-(1-nose)**2))
+    const t=Math.min(1,Math.max(0,(z-prow)/(saloon.front-prow)))
+    return {w,y:frame(z).deck,h:.607*(.02+.98*(1-(1-t)**1.6))}
   }
-  skin(-3.38,1.07,76,z=>{
+  skin(prow,bulk,96,z=>{
     const {w,y,h}=cabin(z)
     return [[0,y-.055,ivory],[w,y-.055,ivory],[w,y+.042*h,ivory],
       [.965*w,y+.28*h,ivory],[.96*w,y+.31*h,ivory],[.894*w,y+.736*h,ivory],
@@ -103,14 +114,14 @@ function surfaces(boat:T.Group){
       [.825*w,y+.924*h,ivory],[.78*w,y+.972*h,ivory],[.704*w,y+h,ivory],[Math.min(saloon.door,.6*w),y+h,ivory]]
   },z=>z>saloon.roof,true)
   // Aft bulkhead of the coachroof, moulded round the companionway.
-  const {w,y,h}=cabin(1.07),{door,sill,lintel}=saloon
+  const {w,y,h}=cabin(bulk),{door,sill,lintel}=saloon
   const rim=[[w,y-.055],[w,y+.042*h],[.965*w,y+.28*h],[.96*w,y+.31*h],[.894*w,y+.736*h],[.88*w,y+.80*h],
     [.863*w,y+.86*h],[.825*w,y+.924*h],[.78*w,y+.972*h],[.704*w,y+h],[door,y+h]]
   for(const side of [-1,1]){
     const first=xyz.length/3
     for(const [x,v] of rim){
-      vertex(side*x,v,1.07,ivory)
-      vertex(side*door,Math.min(lintel,Math.max(sill,v)),1.07,ivory)
+      vertex(side*x,v,bulk,ivory)
+      vertex(side*door,Math.min(lintel,Math.max(sill,v)),bulk,ivory)
     }
     for(let i=0;i<rim.length-1;i++){
       const p=first+2*i
@@ -119,7 +130,7 @@ function surfaces(boat:T.Group){
     }
   }
   const foot=xyz.length/3
-  for(const [x,v] of [[-w,y-.055],[w,y-.055],[door,sill],[-door,sill]])vertex(x,v,1.07,ivory)
+  for(const [x,v] of [[-w,y-.055],[w,y-.055],[door,sill],[-door,sill]])vertex(x,v,bulk,ivory)
   indices.push(foot,foot+1,foot+2,foot,foot+2,foot+3)
 
   // Each strip runs aft along the curved surface. The outer lip stands
@@ -158,7 +169,7 @@ function surfaces(boat:T.Group){
   for(const side of [-1,1]){
     pane(side,-3.19,-2.36,false)
     pane(side,-1.11,.04,false)
-    pane(side,-2.46,.99,true)
+    pane(side,-1.62,bulk-.08,true)
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
@@ -182,7 +193,7 @@ function foil(parts:Parts,rings:number[][]){
     })),navy)
 }
 
-function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
+function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
   function boards(x:number,y:number,z:number,w:number,d:number,count:number){
     const step=w/count
     deck.box(x,y-.023,z,w,.037,d,caulk)
@@ -192,62 +203,71 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     }
   }
   // Teak cockpit sole, folding table and the way below.
-  boards(0,1.078,2.91,1.21,3.62,14)
+  boards(0,1.078,3.27,1.21,2.9,14)
   for(const side of [-1,1])boards(.973*side,1.078,4.081,.716,1.253,8)
-  metal.disc(0,1.084,1.76,.093,.02,alloy)
-  metal.disc(0,1.1,1.76,.035,.54,steel)
+  metal.disc(0,1.084,2.14,.093,.02,alloy)
+  metal.disc(0,1.1,2.14,.035,.54,steel)
   // Moulded aft support, teak pocket and hand rail of the folding table.
-  deck.panel(0,1.081,2.54,.388,.568,.394,.047,ivory)
-  deck.panel(0,1.437,2.734,.256,.012,.152,.023,alloy,'aft')
-  deck.panel(0,1.437,2.745,.235,.009,.127,.018,ivory,'aft')
-  deck.panel(0,1.399,2.753,.227,.024,.049,.01,teak,'aft')
-  for(const s of [-1,1])metal.disc(s*.151,1.649,2.734,.012,.068,steel)
-  metal.rod([-.151,1.716,2.734],[.151,1.716,2.734],.012,steel)
-  boards(0,1.657,2.13,.423,1.27,5)
-  deck.box(0,1.615,2.13,.437,.012,1.28,teak)
-  deck.panel(0,1.61,2.13,.463,.039,1.308,.021,teak)
+  deck.panel(0,1.081,2.68,.388,.568,.394,.047,ivory)
+  deck.panel(0,1.437,2.874,.256,.012,.152,.023,alloy,'aft')
+  deck.panel(0,1.437,2.885,.235,.009,.127,.018,ivory,'aft')
+  deck.panel(0,1.399,2.893,.227,.024,.049,.01,teak,'aft')
+  for(const s of [-1,1])metal.disc(s*.151,1.649,2.874,.012,.068,steel)
+  metal.rod([-.151,1.716,2.874],[.151,1.716,2.874],.012,steel)
+  // White moulded top with a board let into it, as on the real boat.
+  deck.panel(0,1.61,2.45,.463,.05,.95,.021,ivory)
+  deck.box(0,1.661,2.45,.3,.006,.66,oak)
   // Hatch slid forward on its runners, as far as the next one lets it.
-  const slid=-.43
+  const slid=bulk-1.5
   deck.panel(0,1.644,.692+slid,.82,.072,.924,.048,ivory)
   deck.panel(0,1.715,.692+slid,.76,.022,.84,.036,glass,'top',true)
-  deck.panel(0,1.732,1.092+slid,.751,.04,.06,.023,teak)
+  deck.panel(0,1.732,1.092+slid,.751,.04,.06,.023,graphite)
   metal.panel(0,1.664,1.156+slid,.093,.012,.04,.012,alloy,'aft')
-  for(const side of [-1,1])metal.box(side*.392,1.653,.89,.02,.022,.35,alloy)
+  for(const side of [-1,1])metal.box(side*.392,1.653,bulk-.18,.02,.022,.35,alloy)
   saloonJoinery(deck,metal)
-  for(const [z,w,d] of [[-2.07,.69,.64],[-.5,.52,.53]]){
-    deck.panel(0,1.64,z,w,.038,d,.047,alloy)
-    deck.panel(0,1.676,z,w-.045,.016,d-.045,.034,glass,'top',true)
+  // The forward hatch lies on the slope of the coachroof, so it is built
+  // level in a frame of its own and then laid on the moulding.
+  const bed=new T.Group(),step=.3
+  bed.position.set(0,1.04+roofRise(-2.07)-.007,-2.07)
+  bed.rotation.x=-Math.atan((roofRise(-2.07+step)-roofRise(-2.07-step))/(2*step))
+  boat.add(bed)
+  const sloped=deckBatch(bed,.035,.57)
+  for(const [on,level,z,w,d] of [[sloped,0,0,.69,.64],[deck,1.64,-.5,.52,.53]] as [Parts,number,number,number,number][]){
+    on.panel(0,level,z,w,.038,d,.047,alloy)
+    on.panel(0,level+.036,z,w-.045,.016,d-.045,.034,glass,'top',true)
     for(const side of [-1,1]){
       const x=side*w*.31
-      metal.rod([x-.043,1.68,z-d*.46],[x+.043,1.68,z-d*.46],.014,steel)
-      deck.panel(x,1.691,z+d*.34,.082,.014,.028,.011,graphite)
+      on.rod([x-.043,level+.04,z-d*.46],[x+.043,level+.04,z-d*.46],.014,steel)
+      on.panel(x,level+.051,z+d*.34,.082,.014,.028,.011,graphite)
     }
   }
+  sloped.finish()
 
   for(const side of [-1,1]){
     const x=side*.96
-    deck.panel(side*.392,1.18,1.09,.044,.465,.044,.012,teak)
+    deck.panel(side*.392,1.18,bulk+.02,.044,.465,.044,.012,ivory)
     // Matching opening ports on the aft face of the coachroof.
-    deck.panel(side*.844,1.558,1.067,.307,.019,.126,.033,carbon,'aft')
-    deck.panel(side*.844,1.558,1.084,.269,.01,.092,.026,0x1c3046,'aft',true)
-    for(const dx of [-.085,.085])metal.box(side*.844+dx,1.596,1.097,.038,.012,.012,steel)
-    deck.box(side*.22,1.516,2.13,.022,.218,1.215,teak)
-    for(let i=0;i<2;i++)deck.box(side*.232,1.47+i*.074,2.13,.005,.004,1.209,caulk)
+    deck.panel(side*.844,1.558,bulk-.003,.307,.019,.126,.033,carbon,'aft')
+    deck.panel(side*.844,1.558,bulk+.014,.269,.01,.092,.026,0x1c3046,'aft',true)
+    for(const dx of [-.085,.085])metal.box(side*.844+dx,1.596,bulk+.027,.038,.012,.012,steel)
+    // Folded leaf of the table, in pale oak.
+    deck.box(side*.225,1.475,2.45,.02,.3,.87,oak)
     // Bench lids, rounded coamings and a pad for the sheet winch.
-    deck.panel(x,1.032,2.242,.702,.44,2.36,.063,ivory)
-    boards(x,1.495,2.242,.635,2.33,8)
-    deck.panel(side*1.345,1.031,2.235,.234,.706,2.42,.101,ivory)
+    deck.panel(x,1.032,2.602,.702,.44,1.64,.063,ivory)
+    // White moulded bench under a grey cushion, not a teak lid.
+    deck.panel(x,1.46,2.602,.6,.041,1.56,.034,cushion)
+    deck.panel(side*1.345,1.031,2.573,.234,.706,1.745,.101,ivory)
     const inward=side>0?'port':'starboard'
-    for(const z of [1.676,2.791]){
-      deck.panel(side*1.231,1.605,z,.193,.043,1.103,.041,0xada99f,inward)
-      deck.panel(side*1.194,1.605,z,.18,.022,1.089,.038,0xcbc7bf,inward)
+    for(const z of [2.16,2.95]){
+      deck.panel(side*1.231,1.605,z,.193,.043,.78,.041,0xada99f,inward)
+      deck.panel(side*1.194,1.605,z,.18,.022,.766,.038,0xcbc7bf,inward)
       metal.panel(side*.61,1.369,z,.075,.007,.072,.028,alloy,inward)
       metal.rod([side*.605,1.369,z],[side*.59,1.369,z],.021,steel)
       metal.box(side*.588,1.368,z,.006,.011,.022,graphite)
     }
-    for(const z of [1.35,2.21,3.11])metal.box(side*1.147,1.503,z,.068,.01,.092,steel)
-    for(const z of [-1.84,-.84,.17])metal.disc(side*.779,1.604,z,.019,.102,steel)
-    metal.rod([side*.779,1.706,-1.84],[side*.779,1.706,.17],.017,steel)
+    for(const z of [1.98,2.6,3.2])metal.box(side*1.147,1.503,z,.068,.01,.092,steel)
+    for(const z of [-1.5,-.3,.89])metal.disc(side*.779,1.604,z,.019,.102,steel)
+    metal.rod([side*.779,1.706,-1.5],[side*.779,1.706,.89],.017,steel)
     // Wheel pedestal and recessed instrument display.
     const hx=.99*side
     deck.panel(hx,1.034,3.544,.312,.061,.337,.053,ivory)
@@ -274,9 +294,6 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     deck.disc(hx,1.888,3.54,.056,.026,glass)
     // Aft lockers and stainless mooring cleats.
     deck.panel(side*1.446,1.03,4.402,.236,.409,.698,.042,ivory)
-    boards(side*1.446,1.464,4.402,.21,.679,3)
-    // Leave the split backstay clear as it descends to its chainplate.
-    metal.panel(side*1.284,1.038,4.764,.057,.042,.095,.012,alloy)
     // The seat starts behind the calves of whoever stands at the wheel.
     deck.box(side*1.056,1.423,4.492,.561,.031,.252,ivory)
     deck.panel(side*1.056,1.435,4.492,.561,.021,.252,.025,ivory)
@@ -292,16 +309,18 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
       metal.rod([px,y+.094,z-.183],[px,y+.094,z+.183],.019,steel)
     }
     // Open cloth bag below the bank of rope clutches.
-    sheetBag(deck,metal,side,side*.528,.55,.976,.62)
+    sheetBag(deck,metal,side,side*.528,.55,bulk-.094,.62)
     // Two self-tailing winches each side.
     const line=side<0?0x9b413b:0x2c7690
-    for(const [wx,wy,wz] of [[side*1.345,1.747,2.97],[side*.596,1.655,.87]]){
+    for(const [wx,wy,wz] of [[side*1.345,1.747,2.97],[side*.596,1.655,bulk-.2]]){
       deck.disc(wx,wy-.012,wz,.121,.052,ivory)
-      metal.disc(wx,wy+.04,wz,.112,.03,alloy)
-      metal.disc(wx,wy+.07,wz,.078,.01,steel)
-      metal.disc(wx,wy+.08,wz,.073,.122,steel)
-      if(wz>1)winch(metal,rig,drum(true,side),.073,[],line,4)
-      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,.322],[side*.646,1.696,.392]],0xcdc6b6,4)
+      metal.disc(wx,wy+.04,wz,.112,.03,0x1c2023)
+      metal.disc(wx,wy+.07,wz,.078,.01,0x2a2f33)
+      metal.disc(wx,wy+.08,wz,.073,.122,0x1c2023)
+      // Red line between the jaws of the self-tailer.
+      metal.disc(wx,wy+.186,wz,.083,.014,0xb3261e)
+      if(wz>bulk)winch(metal,rig,drum(true,side),.073,[],line,4,true)
+      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,bulk-.748],[side*.646,1.696,bulk-.678]],0xcdc6b6,4,true)
     }
     blockFeet(metal,true,side)
   }
@@ -320,13 +339,13 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
 }
 
 function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof lines>){
-  // Fractional sloop with two pairs of swept spreaders and split backstay.
+  // Fractional sloop with two pairs of swept spreaders. As on the real
+  // boat there is no backstay, which leaves the helms clear.
   metal.disc(0,1.647,-1.1,.14,.076,alloy)
   metal.loft(extrusion(.071,.105,[1.723,13.915],(u,v,t)=>[u,t,-1.1+v]),steel)
   deck.box(0,13.94,-1.1,.15,.05,.222,graphite)
   metal.disc(0,13.965,-1.1,.008,.277,alloy)
   metal.rod([0,1.32,-4.94],[0,12.82,-1.1],.012,alloy)
-  metal.rod([0,3.82,4.05],[0,13.91,-1.1],.008,alloy)
   const spar=deckBatch(boom,.39,.33)
   // The boom starts clear of the mast, on a toggle and its pin.
   spar.loft(extrusion(.056,.074,[.19,4.22],(u,v,t)=>[-u,v,t]),steel)
@@ -363,17 +382,16 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
     metal.rod(upper,[0,12.82,-1.1],.008,alloy)
     metal.rod(base,[0,6.04,-1.1],.007,alloy)
     metal.rod(lower,[0,9.55,-1.1],.007,alloy)
-    metal.rod([side*1.284,1.075,4.74],[0,3.82,4.05],.008,alloy)
     for(let i=0;i<3;i++){
       const x=side*(.49+i*.078),line=[0xc3b36f,0x347c92,0xa24836][i]
       const end:Point[]=[[side*.092,13.7-i*.49,-1.1+i*.017],[side*.125,1.804,-1.1+i*.066],
-        [side*.155,1.787,-1.064+i*.066],[x,1.687,-.419],[x,1.695,.322]]
-      if(i!==2)end.push([x,1.691,.434],[x,1.659,.475],[x,1.656,.506])
+        [side*.155,1.787,-1.064+i*.066],[x,1.687,-.419],[x,1.695,bulk-.748]]
+      if(i!==2)end.push([x,1.691,bulk-.636],[x,1.659,bulk-.595],[x,1.656,bulk-.564])
       rig.run(end,line)
       metal.disc(x,1.647,-.419,.028,.064,alloy)
       metal.disc(side*.127,1.647,-1.1+i*.066,.023,.135,alloy)
-      deck.box(x,1.697,.302,.052,.08,.204,graphite)
-      metal.box(x,1.738,.302,.03,.017,.16,alloy)
+      deck.box(x,1.697,bulk-.768,.052,.08,.204,graphite)
+      metal.box(x,1.738,bulk-.768,.03,.017,.16,alloy)
     }
     metal.disc(side*.738,1.647,-.02,.055,.065,alloy)
     deck.disc(side*.738,1.712,-.02,.043,.036,graphite)
@@ -471,11 +489,11 @@ export function buildCruiser(boat:T.Group,tiller:T.Group,boom:T.Group){
     [-1.735,-.513,1.071,.091],[-1.757,-.797,1.612,.165],
     [-1.89,-.826,1.752,.188],[-1.978,-.775,1.664,.13],[-2,-.662,1.477,.018]])
   const running=lines(boat)
-  joinery(deck,metal,running)
+  joinery(boat,deck,metal,running)
   standingRig(deck,metal,boom,running)
   running.finish()
   const {door,sill,lintel,roof}=saloon
-  dryWell(boat,[deck.finish(),metal.finish()],{door,sill,top:lintel+.02,face:1.05,roof:roof-.02})
+  dryWell(boat,[deck.finish(),metal.finish()],{door,sill,top:lintel+.02,face:bulk-.02,roof:roof-.02})
   tiller.position.set(0,0,0)
   tiller.rotation.set(0,0,0)
   const port=steering(tiller,-1),starboard=steering(tiller,1),trim=sheet(boat,boom)
