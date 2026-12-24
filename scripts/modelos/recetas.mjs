@@ -98,5 +98,29 @@ export const recetas={
       }
     },
     lado:()=>1024
+  },
+  // Crane Harbour de jhervianto (CC BY 4.0): pórtico de patio sobre ruedas.
+  // Llega sin texturas; la pintura se pone en el juego. La viga, a lo largo de Z.
+  grua:{
+    credito:'Crane Harbour, jhervianto, CC BY 4.0, modificado',
+    // 58,2 m de viga dejan 27 m entre patas: tres calles de contenedores.
+    eslora:58.2,
+    reducir:.16,error:.004,
+    material(mat){
+      // Amarillo de maquinaria de puerto, en valores lineales.
+      if(mat.getName()==='Paint_Rusted.001')mat.setBaseColorFactor([.66,.36,.05,1]).setRoughnessFactor(.62).setMetallicFactor(.25)
+      if(mat.getName()==='Paint_Rusted')mat.setBaseColorFactor([.3,.32,.32,1]).setRoughnessFactor(.55).setMetallicFactor(.5)
+      if(mat.getName()==='Material.002')mat.setBaseColorFactor([.05,.06,.07,1]).setRoughnessFactor(.5)
+    },
+    lado:()=>256
+  },
+  // Fishing boat de aurelien.d (CC BY 4.0): arrastrero pequeño de madera.
+  pesquero:{
+    credito:'Fishing boat, aurelien.d, CC BY 4.0, modificado',
+    eslora:15,giro:-Math.PI/2,
+    reducir:1,
+    // El suelo es la línea de flotación, donde empieza el verdín del casco.
+    suelo:b=>b.min[1]+1.6,
+    lado:(tex,root)=>de(tex,root).some(n=>/coque/.test(n))?1024:512
   }
 }

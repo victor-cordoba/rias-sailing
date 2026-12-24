@@ -26,6 +26,10 @@ for(const node of root.listNodes()){
   const mesh=node.getMesh()
   if(mesh&&receta.quitar?.some(r=>r.test(mesh.getName())||r.test(node.getName())))node.setMesh(null)
 }
+// Las piezas sin material reciben uno propio, de nombre `base`.
+let base
+for(const mesh of root.listMeshes())for(const prim of mesh.listPrimitives())
+  if(!prim.getMaterial())prim.setMaterial(base??=doc.createMaterial('base'))
 // Retoque por material: color, brillo o quitar mapas que no se aprecian.
 for(const mat of root.listMaterials())receta.material?.(mat,doc)
 await doc.transform(prune(),dedup())

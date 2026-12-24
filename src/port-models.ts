@@ -1,0 +1,44 @@
+// Third-party models in the working port: trawlers alongside the fish
+// quay of O Berbés and yard gantries over the container rows of Guixar.
+// Illustrative berths and poses. Credits in ASSETS.md.
+import * as T from 'three/webgpu'
+import {model} from './models.ts'
+import {fishApron,fromFrame} from './berbes.ts'
+import {guixarFrame,guixarPoint} from './guixar.ts'
+
+// Along the seaward face of the fish quay, 57.5 m from its axis. U runs
+// along the quay; a negative turn leaves the bow the other way.
+const beam=5.5,length=15
+export const trawlerBerths=[[-214,1],[-196,-1],[-58,1],[96,-1],[114,-1],[252,1]]
+  .map(([u,way])=>({...fromFrame(fishApron,u,-57.5-1.1-beam/2),yaw:fishApron.angle+Math.PI/2*way,beam,length}))
+// Legs in the lanes at 41.5 and 68.5 m from the berth line; the
+// cantilever reaches the last row. Travel is along the rows.
+export const yardGantries=[-210,-45,135,270]
+  .map(u=>({...guixarPoint(u,65.6),y:guixarFrame.top,yaw:guixarFrame.angle+Math.PI}))
+
+// `afloat` follows the tide. Both groups hide beyond sight of the docks.
+export function portModels(port:T.Group){
+  const afloat=new T.Group(),ashore=new T.Group()
+  port.add(afloat,ashore)
+  if(typeof document!=='undefined'){
+    const shade=(o:T.Object3D)=>o.traverse(m=>{m.castShadow=m.receiveShadow=true})
+    for(const [i,b] of trawlerBerths.entries())model('pesquero').then(boat=>{
+      boat.position.set(b.x,0,b.z)
+      boat.rotation.set(0,b.yaw,(i%3-1)*.012)
+      shade(boat)
+      afloat.add(boat)
+    },()=>{})
+    for(const g of yardGantries)model('grua').then(crane=>{
+      crane.position.set(g.x,g.y,g.z)
+      crane.rotation.y=g.yaw
+      shade(crane)
+      ashore.add(crane)
+    },()=>{})
+  }
+  const near=(x:number,z:number,f:{x:number,z:number},reach:number)=>Math.hypot(f.x-x,f.z-z)<reach
+  return (x:number,z:number,magnified:boolean,level:number)=>{
+    afloat.position.y=level
+    afloat.visible=near(x,z,fishApron,magnified?5200:1900)
+    ashore.visible=near(x,z,guixarFrame,magnified?9000:4200)
+  }
+}
