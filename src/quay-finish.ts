@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {attribute,materialColor,mix,normalGeometry,normalWorldGeometry,positionWorld,smoothstep,texture,uniform,uv,varying,vec2,vec3} from 'three/tsl'
+import {landTile} from './land-cover.ts'
 import {noise} from './noise.ts'
 
 // Original procedural finishes in linear space. One tile for a stretch of
@@ -129,4 +130,19 @@ export function shutter(){
     return [tone+35*rust,tone-98*rust,tone-161*rust]
   })
   return new T.MeshStandardMaterial({map,roughness:.72,metalness:.09})
+}
+
+/** Painted walls of the working port. Dust and rain streaks on the coat, and
+ *  the warm light of the apron on upright faces, which otherwise see only sky. */
+export function portPaint(sky:T.Color){
+  const material=new T.MeshStandardNodeMaterial({roughness:.85})
+  const p=positionWorld,n=normalWorldGeometry,upright=smoothstep(.3,.8,n.y.abs()).oneMinus()
+  const along=p.x.add(p.z)
+  const broad=texture(landTile('roca'),vec2(along,p.y.mul(.7)).div(23)).b
+  const streak=texture(landTile('roca'),vec2(along.div(8),p.y.div(70))).b
+  const worn=mix(vec3(1),vec3(.80,.68,.56),smoothstep(.50,.82,streak).mul(.55))
+  const coat=mix(vec3(1),worn.mul(broad.mul(.42).add(.78)).mul(vec3(1.04,.99,.91)),upright)
+  material.colorNode=materialColor.rgb.mul(coat)
+  material.emissiveNode=coat.mul(vec3(.085,.062,.033)).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(upright)
+  return material
 }

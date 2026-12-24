@@ -45,7 +45,7 @@ export function homesGeometry(list:Home[],height:Height){
     const seed=Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1
     const eaves=ground+(tiled?Math.max(2.5,p.h-Math.min(1.5,p.d*.12)):p.h)
     // Walls: bays across and storeys up, so windows are never cut.
-    tone.setHex(shed?[0xb9bfc0,0xd4d4cf,0x9fa9ad][Math.floor(seed*3)]:plaster[Math.floor(seed*plaster.length)])
+    tone.setHex(shed?[0xd2cfc4,0xe0ddd2,0xb8b6ab,0xc9bfa8,0xa9b1ad][Math.floor(seed*5)]:plaster[Math.floor(seed*plaster.length)])
     const wall=[linear(tone.r),linear(tone.g),linear(tone.b),shed?40:255]
     const floors=Math.max(1,Math.round((eaves-ground)/3))
     const push=(q:number[],n:number[],colour:number[],u:number,v:number)=>{
@@ -163,11 +163,22 @@ export function homesMaterial(sky:T.Color){
   const moss=texture(landTile('monte'),p.xz.div(27)).b
   const clay=tint.rgb.mul(mix(1,course.mul(.5).add(.75),fine)).mul(moss.mul(.7).add(.62))
   const flat=tint.rgb.mul(moss.mul(.4).add(.8))
-  const ribs=tint.rgb.mul(mix(1,sin(at.x.mul(60)).mul(.12).add(.94),near)).mul(stain.mul(.3).add(.82))
+  // Sheds: ribbed sheet on a concrete base, a strip of skylight under the
+  // eaves, roller doors in pairs of bays, and rust running from the gutter.
+  const sheet=tint.rgb.mul(vec3(1.03,.985,.90)).mul(mix(1,sin(at.x.mul(60)).mul(.12).add(.94),near)).mul(stain.mul(.42).add(.74))
+  const streak=texture(landTile('roca'),vec2(p.x.add(p.z).div(7),p.y.div(90))).b
+  const rusty=mix(sheet,sheet.mul(vec3(.74,.55,.40)),smoothstep(.52,.80,streak).mul(.6))
+  const pair=at.x.div(2),gate=hash(floor(pair),5.3),reach=soft.x.mul(.5)
+  const roller=bar(.14,.86,fract(pair),reach).mul(smoothstep(float(1.35).sub(soft.y),float(1.35).add(soft.y),at.y).oneMinus()).mul(step(.45,gate))
+  const slats=sin(at.y.mul(75)).mul(.10).mul(near).add(.92)
+  const paint=mix(mix(vec3(.30,.31,.29),vec3(.13,.21,.20),step(.65,gate)),vec3(.33,.13,.075),step(.86,gate)).mul(slats)
+  const strip=bar(.35,.72,v,soft.y).mul(bar(.04,.96,u,soft.x)).mul(step(2,at.y)).mul(step(at.y,3)).mul(step(.4,taste))
+  const base=smoothstep(.16,.24,at.y).oneMinus()
+  const ribs=mix(mix(mix(rusty,vec3(.31,.29,.255).mul(stain.mul(.7).add(.6)),base),vec3(.10,.115,.115),strip),paint,roller)
   material.colorNode=mix(mix(mix(flat,clay,tiled),facade,wall),ribs,shed)
   // Warm light bounced off streets and gardens. The open sky alone turns
   // every wall in the shade blue.
-  material.emissiveNode=facade.mul(vec3(.20,.145,.075)).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(wall)
+  material.emissiveNode=mix(facade,ribs,shed).mul(vec3(.20,.145,.075)).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(wall.max(shed))
   material.roughnessNode=mix(float(.93),float(.28),pane.mul(above).mul(wall).mul(near).mul(step(.72,seed).oneMinus()))
   // After dark one open window in three has its lamp on. Where the openings
   // blend, the wall keeps their average glow, so a town never goes out.
