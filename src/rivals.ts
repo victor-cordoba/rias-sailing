@@ -7,6 +7,7 @@ import {batch} from './deck.ts'
 import {hullGeometry,station} from './hull.ts'
 import {cuts,headsailAngle} from './player-boat.ts'
 import {loadRatio,rad} from './sim.ts'
+import {takeSea} from './seaway.ts'
 import {countdown,markGate,pins,type Regatta,type Rival} from './regatta.ts'
 
 // Build once, on first use. Share the player's cloth textures. All three
@@ -122,16 +123,15 @@ export function raceView(scene:T.Scene,teams:Rival[],mainMap:T.Texture|null,jibM
   function draw(race:Regatta,cx:number,cz:number,height:Height,level=0){
     root.position.set(cx,0,cz)
     for(let i=0;i<race.rivals.length;i++){
-      const {s,c}=race.rivals[i],h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
+      const {s,c}=race.rivals[i],h=s.heading*rad
       const x=s.x-cx,z=s.z-cz
-      const fore=height(x+2*dx,z+2*dz),aft=height(x-2*dx,z-2*dz)
-      const port=height(x+dz,z-dx),star=height(x-dz,z+dx)
-      pose.position.set(x,(height(x,z)+fore+aft+port+star)/5,z)
-      pose.rotation.set(Math.atan2(fore-aft,4),-h,Math.atan2(star-port,2)-s.heel*rad,'YXZ')
+      const ride=takeSea(race.rivals[i],s,(u,v)=>height(u-cx,v-cz))
+      pose.position.set(x,ride.y,z)
+      pose.rotation.set(ride.pitch,ride.yaw-h,ride.roll-s.heel*rad,'YXZ')
       pose.updateMatrix()
       const trail=trails[i]
       trail.foam.visible=x*x+z*z<160*160
-      if(trail.foam.visible)trail.update?.(s,cx,cz,height,level,pose)
+      if(trail.foam.visible)trail.update?.(s,cx,cz,height,level,pose,race.rivals[i])
       hull.setMatrixAt(i,pose.matrix)
       rig.setMatrixAt(i,pose.matrix)
       sailors(i,pose.matrix,s,c.tiller)

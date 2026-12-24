@@ -25,6 +25,7 @@ import {shapeCloth,shapeMembrane,sailColumns,sailRows} from './cloth-shape.ts'
 import {telltales} from './telltales.ts'
 import {SailMaterial} from './sail-material.ts'
 import {sailcloth} from './sailcloth.ts'
+import {takeSea} from './seaway.ts'
 import {apparent,rad,type Input,type State} from './sim.ts'
 
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
@@ -137,13 +138,9 @@ export function placeHull(boat:T.Group,s:State,level:number,
     boat.position.set(s.x,level+(s.boat==='cat16'?heelLift('cat16',s.heel):0),s.z)
     boat.rotation.set(0,-h,-s.heel*rad,'YXZ')
   }else{
-    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
-    const fore=height(2*scale),aft=height(-2*scale)
-    const port=wave(s.x+span*dz,s.z-span*dx,s.time,s.chop)
-    const starboard=wave(s.x-span*dz,s.z+span*dx,s.time,s.chop)
-    const roll=Math.atan2(starboard-port,2*span)
-    boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5+heelLift(s.boat,s.heel),s.z)
-    boat.rotation.set(Math.atan2(fore-aft,4*scale)+s.pitchHit,-h,roll-s.heel*rad+s.rollHit,'YXZ')
+    const {y,pitch,roll,yaw}=takeSea(boat,s,(x,z)=>wave(x,z,s.time,s.chop))
+    boat.position.set(s.x,y+heelLift(s.boat,s.heel),s.z)
+    boat.rotation.set(pitch+s.pitchHit,yaw-h,roll-s.heel*rad+s.rollHit,'YXZ')
   }
   return {h,dx,dz,scale,span}
 }

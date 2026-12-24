@@ -1,3 +1,5 @@
+import {groupAt} from './sea-groups.ts'
+
 // Short wind sea in world coordinates. Each of the twelve directions
 // has a fixed frequency and phase. Redistribute energy instead of rotating
 // a wave pattern around the map origin as the wind veers.
@@ -51,19 +53,20 @@ export const trainHeight=(chop:number,gain:number)=>.135*Math.min(2.1,Math.max(0
 
 export function windSea(from:number){
   const active=activeTrains(from),[long,middle,short]=crossSea
-  const ripple=(w:typeof crossSea[number],x:number,z:number,t:number,size:number)=>
-    w.amplitude*band(size,w.filter)*Math.sin(x*w.kx+z*w.kz-t*w.omega)
+  const ripple=(w:typeof crossSea[number],x:number,z:number,t:number,size:number,turn=0)=>
+    w.amplitude*band(size,w.filter)*Math.sin(x*w.kx+z*w.kz-t*w.omega+turn)
   return (x:number,z:number,t:number,chop=1,size=0)=>{
     // Residual crossing waves survive a calm after the wind sea decays.
     if(size>=18)return 0
     let y=ripple(long,x,z,t,size)
     if(size>=6.2)return y
-    y+=ripple(middle,x,z,t,size)+ripple(short,x,z,t,size)
+    const group=groupAt(x,z,t),turn=2*Math.atan(group.bend)
+    y+=group.cross*(ripple(middle,x,z,t,size,-turn)+ripple(short,x,z,t,size,-turn))
     if(chop<=0)return y
     for(let i=0;i<4;i++){
       const w=active[i]
-      const a=trainHeight(chop,w.gain)*band(size,w.k)
-      if(a>0)y+=trochoid(w.kx*x+w.kz*z-w.omega*t+w.phase,w.k,a)
+      const a=trainHeight(chop,w.gain)*group.wind*band(size,w.k)
+      if(a>0)y+=trochoid(w.kx*x+w.kz*z-w.omega*t+w.phase+turn,w.k,a)
     }
     return y
   }

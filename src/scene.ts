@@ -27,6 +27,7 @@ import {arrivals} from './arrivals.ts'
 import {daylight,shadowReach} from './daylight.ts'
 import {hoist,painted} from './hoist'
 import {makeWake} from './wake'
+import {shipFinder} from './ship-finder'
 import {makeGreenWater} from './green-water.ts'
 import {playerCrew} from './race-crew.ts'
 import {trafficShade} from './traffic-light'
@@ -104,7 +105,7 @@ export async function makeScene(){
   await painted()
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
-  const {water,pos,stride,footprint,cell,surfaceY,lines}=waterGrid(),updateSea=tide.grid(lines)
+  const {water,pos,stride,footprint,cell,surfaceY,raiseWakes,lines}=waterGrid(),updateSea=tide.grid(lines)
   // The ferry's clock immediately updates the chart and collisions.
   // Commit visual poses and wash once, when this frame's grid is ready.
   // A near analytic wave can diverge from a coarse triangle at 100 m.
@@ -117,7 +118,7 @@ export async function makeScene(){
     if(visual)trafficChop=chop
     placeFerries(time,false,chop,free,wind)
   }
-  const surface=seaSurface(tide.exposure)
+  const surface=seaSurface(tide.exposure),ships=shipFinder(portObstacles.slice(fixedCount))
   const sea=new T.Mesh(water,surface.material())
   sea.add(optics.target)
   scene.add(sea)
@@ -273,7 +274,10 @@ export async function makeScene(){
     const other=cinematic?otherSea('cinematic'):pixelCap>1?undefined:otherSea('lean')
     sea.material=other?.mat??balanced
     bridge(s.time)
-    const {h,dx,dz,scale,span}=placeHull(boat,s,level,wave)
+    const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
+    const fleetNear=ships(s,regatta?.rivals),own=fleetNear[0]
+    surface.ships.update(fleetNear,cx,cz)
+    const {h,dx,dz,scale,span}=placeHull(boat,s,level,(x,z,time,chop)=>wave(x,z,time,chop)+surface.ships.height(x,z,own))
     const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
     const cat=s.boat==='cat16'
     catHelm=helm
@@ -290,11 +294,11 @@ export async function makeScene(){
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
     finishRig.attach(group,sky,s.boat,sun,s.time,level,direct,pixelCap>1&&direct>.5)
-    const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     const caps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.3):0
     surface.update(cx,cz,s.rippleX,s.rippleZ,s.chopFrom,s.chop,s.time,sun,direct,level,caps)
     updateSea(pos.array as Float32Array,s.time,s.chop,cx,cz)
+    raiseWakes(cx,cz,surface.ships.height)
     pos.needsUpdate=true
     grid=true
     waterX=cx;waterZ=cz

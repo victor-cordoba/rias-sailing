@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## Sin publicar
+
+- **El barco tiene peso en la mar**. Cabecea, cae en el seno y se balancea con retraso, en vez de copiar la ola que tiene debajo. Cada casco responde a su manera, también los rivales. La velocidad, el rumbo y la escora no cambian.
+- **Rociones a golpes**. La proa revienta en espuma cuando se clava en una ola y casi se queda limpia entre golpe y golpe. Cada mancha corre por el costado y queda suelta en la estela.
+- **La estela levanta olas**, abiertas en V y más largas cuanto más rápido vas. También las de los rivales, los ferris y el tráfico, y tu barco las nota al cruzarlas.
+- **Mar menos regular**. Las olas llegan por series, con ratos más tranquilos, y las crestas se curvan y se cortan.
+
 ## 0.20.0 · La ría de verdad
 
 - **Edificios y relieve reales**. Vigo y su Náutico, Cangas, Moaña, Samil, Toralla, Coruxo, Nigrán y Baiona llevan los edificios de su sitio, con su planta, altura y color de tejado, sobre la foto aérea de 2023 de la Xunta. Se cargan solo al acercarse.
