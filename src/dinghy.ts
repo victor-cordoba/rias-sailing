@@ -21,12 +21,12 @@ function shell(){
   const end=2.115
   // Additional stations around the ends of the recessed footwell.
   const sections=[...Array.from({length:97},(_,i)=>end*(i/48-1)),
-    .199,.205,.22,.24,.262,.29,1.445,1.47,1.49,1.508,1.52,1.535].sort((a,b)=>a-b)
+    .192,.196,.199,.202,.205,.208,.212,.22,.24,.262,.29,1.445,1.47,1.49,1.508,1.52,1.535].sort((a,b)=>a-b)
   function section(z:number){
     const {w,edge,bottom,crown}=dinghyFrame(z)
     const deck=(r:number)=>edge+crown*(1-r*r)
-    const recess=T.MathUtils.smoothstep(z,.20,.265)*(1-T.MathUtils.smoothstep(z,1.46,1.53))
-    const well=Math.min(.53*w,.285+.046*recess-.208*(1-T.MathUtils.smoothstep(z,.19,.42)))
+    const recess=T.MathUtils.smoothstep(z,.208,.265)*(1-T.MathUtils.smoothstep(z,1.46,1.53))
+    const well=Math.min(.53*w,.285+.046*recess-.208*(1-T.MathUtils.smoothstep(z,.188,.212)))
     const floor=deck(well/w)-(deck(well/w)-.052)*recess
     const side:Point[]=[]
     const at=(x:number,y:number)=>side.push([x,y,z])
@@ -80,7 +80,9 @@ function shell(){
         for(let j=a;j<=b;j++){
           const z=row[0][2]
           const paint=Math.abs(z)>2.045&&j>=18?gel:
-            j>=20&&(z<.17||z>1.56)?(j===26?gel:nonslip):tint
+            j>=20&&(z<.186||z>1.56)?(j===26?gel:nonslip):
+            // The upright forward wall of the footwell is smooth gelcoat.
+            tint===foot&&z<.27?inside:tint
           const k=vertex(row[j],s,paint)
           if(i>0&&j>a){
             face(k-stride-1,k-stride,k-1,s)
@@ -123,6 +125,9 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   const sheet=0xf28a28,red=0xc8362b,blue=0x1c71b1
   // Unstayed two-piece mast, deck collar, gooseneck and vang.
   const mast=-1.22
+  // The ratchet stands on the deck at the front lip of the footwell, with
+  // the forward boom block plumb above it when the sail is sheeted home.
+  const ratchetZ=.1,lift=deckHeight(0,ratchetZ)-.052,boomBlock=ratchetZ-mast
   aluminium.disc(0,.24,mast,.071,.043,grey)
   parts.disc(0,.28,mast,.054,.022,black)
   aluminium.disc(0,.30,mast,.033,2.57,steel)
@@ -131,7 +136,7 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   parts.disc(0,6.045,mast,.031,.025,black)
   aluminium.disc(0,.855,mast,.042,.069,grey)
   spar.rod([0,0,.023],[0,0,2.72],.031,steel)
-  for(const z of [.044,.68,1.51,2.62,2.705])spar.rod([0,0,z-.02],[0,0,z+.02],.035,black)
+  for(const z of [.044,.68,boomBlock,2.62,2.705])spar.rod([0,0,z-.02],[0,0,z+.02],.035,black)
   spar.rod([0,-.576,0],[0,-.042,.68],.009,black)
   spar.rod([.014,-.565,0],[.014,-.042,.68],.005,red)
   spar.rod([-.014,-.565,0],[-.014,-.042,.68],.005,red)
@@ -228,18 +233,18 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   blade.finish()
   // One padded hiking strap with rolled edges, stitching and an adjustable
   // shock cord. Keep the arch clear of both boots as the sailor changes tack.
-  const strap=[[.395,.094,.012],[.435,.121,.028],[.491,.155,.04],[.637,.184,.041],
+  const strap=[[.245,.15,.012],[.275,.158,.028],[.34,.168,.04],[.637,.184,.041],
     [.809,.189,.041],[1.015,.186,.041],[1.19,.157,.04],[1.226,.153,.025],[1.24,.151,.014]]
   parts.loft(strap.map(([z,y,w]):Point[]=>[
     [-w+.005,y+.008,z],[0,y+.009,z],[w-.005,y+.008,z],[w,y+.004,z],
     [w,y-.004,z],[w-.005,y-.008,z],[-w+.005,y-.008,z],[-w,y-.004,z],[-w,y+.004,z]
   ]),black)
-  parts.panel(0,.051,.398,.116,.015,.049,.01,grey)
-  parts.rod([0,.063,.398],[0,.094,.395],.014,black)
-  parts.rod([-.016,.094,.395],[.016,.094,.395],.005,steel)
+  // The forward end is shackled to an eye on the front wall of the footwell.
+  parts.panel(0,.15,.236,.074,.034,.012,.005,grey)
+  parts.rod([-.016,.15,.245],[.016,.15,.245],.005,steel)
   parts.rod([-.016,.151,1.24],[.016,.151,1.24],.006,black)
   for(const s of [-1,1]){
-    aluminium.screw(.042*s,.066,.398,.005)
+    aluminium.rod([.027*s,.15,.236],[.027*s,.15,.244],.005,steel)
     for(let i=1;i<strap.length;i++){
       const [z,y,w]=strap[i-1],[v,h,b]=strap[i]
       parts.rod([s*(w-.008),y+.008,z],[s*(b-.008),h+.008,v],.00125,0x8d908a)
@@ -259,17 +264,17 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     }
   }
   // Swivel base, compression spring, flanges and recessed fixing heads.
-  parts.disc(0,.055,.29,.053,.012,black)
-  aluminium.disc(0,.067,.29,.044,.008,steel)
-  parts.disc(0,.075,.29,.019,.083,black)
+  parts.disc(0,lift+.055,ratchetZ,.053,.012,black)
+  aluminium.disc(0,lift+.067,ratchetZ,.044,.008,steel)
+  parts.disc(0,lift+.075,ratchetZ,.019,.083,black)
   for(let i=0;i<6;i++){
     const a=i*Math.PI/3
-    aluminium.disc(.034*Math.cos(a),.075,.29+.034*Math.sin(a),.005,.003,grey)
-    aluminium.disc(0,.081+.012*i,.29,.024,.004,grey)
-    parts.disc(0,.084+.012*i,.29,.022,.004,black)
+    aluminium.disc(.034*Math.cos(a),lift+.075,ratchetZ+.034*Math.sin(a),.005,.003,grey)
+    aluminium.disc(0,lift+.081+.012*i,ratchetZ,.024,.004,grey)
+    parts.disc(0,lift+.084+.012*i,ratchetZ,.022,.004,black)
   }
-  aluminium.disc(0,.154,.29,.034,.006,grey)
-  aluminium.disc(0,.158,.29,.018,.041,steel)
+  aluminium.disc(0,lift+.154,ratchetZ,.034,.006,grey)
+  aluminium.disc(0,lift+.158,ratchetZ,.018,.041,steel)
   const rim=.026+.0055
   function sheave(group:ReturnType<typeof deckBatch>,z:number,y:number){
     group.rod([-.014,y,z],[.014,y,z],.026,black)
@@ -281,7 +286,7 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   }
   const swivel=new T.Group()
   swivel.name='Motón de carraca'
-  swivel.position.z=.29
+  swivel.position.set(0,lift,ratchetZ)
   boat.add(swivel)
   const ratchet=deckBatch(swivel,.36,.28)
   sheave(ratchet,0,.213)
@@ -294,11 +299,11 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     }
   }
   ratchet.finish()
-  for(const z of [1.51,2.62]){
+  for(const z of [boomBlock,2.62]){
     spar.disc(0,-.062,z,.009,.038,grey)
     sheave(spar,z,-.073)
   }
-  spar.rod([0,-.073-rim,1.51],[0,-.073-rim,2.62],.0055,sheet)
+  spar.rod([0,-.073-rim,boomBlock],[0,-.073-rim,2.62],.0055,sheet)
   // Transom stock, kick-up rudder cheeks, tiller and hinged extension.
   for(const y of [.031,.145]){
     aluminium.rod([0,y,2.109],[0,y,2.15],.016,grey)
@@ -460,16 +465,16 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     // underneath the sheave uses that same swivel axis.
     if(hand)lead.set(...hand)
     else lead.set(.128,.069,.366)
-    end.set(0,-.073,1.51-rim).applyQuaternion(boom.quaternion).add(boom.position)
+    end.set(0,-.073,boomBlock-rim).applyQuaternion(boom.quaternion).add(boom.position)
     const delta=Math.atan2(lead.x-end.x,lead.z-end.z)
     swivel.rotation.y=delta
     const dx=rim*Math.sin(delta),dz=rim*Math.cos(delta)
-    start.set(-dx,.213,.29-dz)
+    start.set(-dx,lift+.213,ratchetZ-dz)
     span(4,loose)
     p.copy(start)
     for(let i=1;i<=segments;i++){
       const a=Math.PI*i/segments
-      q.set(-dx*Math.cos(a),.213-rim*Math.sin(a),.29-dz*Math.cos(a))
+      q.set(-dx*Math.cos(a),lift+.213-rim*Math.sin(a),ratchetZ-dz*Math.cos(a))
       segment(9*segments+i-1)
     }
     start.copy(p)

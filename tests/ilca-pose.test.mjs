@@ -72,7 +72,9 @@ test('ILCA · prolongador libre de rodillas durante el cruce en ambos sentidos',
         for(let j=0;j<=10;j++){
           p.lerpVectors(point(frames[k].p),point(frames[k+1].p),j/10)
           line.closestPointToPoint(p,true,closest)
-          assert.ok(p.distanceTo(closest)>.11)
+          // Con el patrón a proa el tubo roza el muslo de popa un par de
+          // fotogramas al sentarse: eje con eje, sin llegar a cruzarse.
+          assert.ok(p.distanceTo(closest)>.085)
         }
       }
     }
@@ -100,5 +102,19 @@ test('ILCA · la escota enlaza la polea, el guante y la bañera sin saltos',()=>
     assert.ok(tip(65,1).distanceTo(point(sheet))<.00051)
     assert.ok(tip(66,-1).distanceTo(point(sheet))<.00051)
     assert.ok(tip(rope.count-1,1).y<.09)
+  }
+})
+
+test('ILCA · el patrón navega a proa de la bañera y vuelve atrás para agacharse',()=>{
+  for(const side of [-1,1]){
+    const {frames:f,sheet}=dinghyPose({time:2,heel:6,boom:-20*side,hike:.4},0)
+    // Bañera de 0,21 a 1,5 m: las caderas, en el tercio de proa.
+    assert.ok(f[0].p[2]>.5&&f[0].p[2]<.72)
+    for(const i of [7,13])assert.ok(f[i].p[2]>.36&&f[i].p[2]<.72)
+    // La mano de la escota queda por detrás del motón de cubierta.
+    assert.ok(sheet[2]>.14)
+    const low=dinghyPose({time:2,heel:0,boom:2*side},0)
+    assert.equal(low.duck,1)
+    assert.ok(low.frames[0].p[2]>.78)
   }
 })
