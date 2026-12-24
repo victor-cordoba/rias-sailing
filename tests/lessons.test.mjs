@@ -37,3 +37,20 @@ for(const [name,make,from] of all){
     assert.ok(!obey(make(),from(15),{asleep:true,seconds:120}).score.done)
   })
 }
+
+test('el curso guarda lo superado y propone la siguiente lección',async()=>{
+  const {lessons,nextLesson,progress}=await import('../src/course.ts')
+  const saved=new Map(),store={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)}
+  const marks=progress(store)
+  assert.equal(nextLesson(marks.passed).id,'sail')
+  marks.pass('gybe')
+  marks.pass('sail')
+  marks.pass('sail')
+  assert.deepEqual(progress(store).passed,['sail','gybe'])
+  assert.equal(nextLesson(progress(store).passed).id,'beat')
+  assert.equal(nextLesson(lessons.map(l=>l.id)),undefined)
+  // Un valor estropeado no impide abrir la escuela.
+  saved.set('ria-escuela','{')
+  assert.deepEqual(progress(store).passed,[])
+  assert.deepEqual(progress(undefined).passed,[])
+})
