@@ -15,7 +15,7 @@ type Sample={x:number,z:number,dx:number,dz:number,time:number,power:number,turn
 // White water born at the stem when the bow drops into a wave. It stays in
 // the sea and the hull leaves it behind: a patch runs aft along the side
 // and then becomes one more lump of the trail. 1 is the steady foam.
-function lump(ride:Ride|undefined,born:number,width=.26){
+export function lump(ride:Ride|undefined,born:number,width=.26){
   if(!ride)return 1
   let sum=0
   for(const hit of ride.impacts)sum+=hit.strength*Math.exp(-(((born-hit.time-.12)/width)**2))

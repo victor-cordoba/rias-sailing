@@ -14,8 +14,8 @@ export type Ride={
   impacts:Impact[]
 }
 type Body={ride:Ride,time:number,boat:BoatId,x:number,z:number,
-  vy:number,vp:number,vr:number,last:Load,peak:number,quiet:number}
-type Load={y:number,pitch:number,roll:number}
+  vy:number,vp:number,vr:number,vw:number,last:Load,peak:number,quiet:number}
+type Load={y:number,pitch:number,roll:number,twist:number}
 type Sea=(x:number,z:number)=>number
 export type Rider={boat:BoatId,time:number,x:number,z:number,speed:number,heel:number,heading:number}
 
@@ -38,10 +38,15 @@ function load(s:Rider,dx:number,dz:number,sea:Sea):Load{
     y+=h;tilt+=q*h
   }
   // Sails and keel hold her: she follows only part of the side slope.
-  let roll=0
-  for(const q of [-.2,.2])roll+=sea(s.x+q*length*dx-half*dz,s.z+q*length*dz+half*dx)-
-    sea(s.x+q*length*dx+half*dz,s.z+q*length*dz-half*dx)
-  return {y:y/stations.length,pitch:Math.atan(tilt/spread/length),roll:.6*Math.atan(roll/4/half)}
+  let roll=0,twist=0
+  for(const q of [-.3,.3]){
+    const slope=sea(s.x+q*length*dx-half*dz,s.z+q*length*dz+half*dx)-
+      sea(s.x+q*length*dx+half*dz,s.z+q*length*dz-half*dx)
+    roll+=slope
+    // A wave that takes the bow one way while the stern is still on the last.
+    twist+=slope*Math.sign(q)
+  }
+  return {y:y/stations.length,pitch:Math.atan(tilt/spread/length),roll:.6*Math.atan(roll/4/half),twist:Math.atan(twist/4/half)}
 }
 
 const bodies=new WeakMap<object,Body>()
@@ -61,7 +66,7 @@ export function takeSea(key:object,s:Rider,sea:Sea):Ride{
   // So does a level that no wave could reach in that time: the tide slider.
   if(!was||Math.abs(now.y-was.last.y)>.12+5*dt||was.boat!==s.boat||dt<0||dt>1||Math.hypot(s.x-was.x,s.z-was.z)>4+12*dt){
     const ride={...now,yaw:0,dip:0,plunge:0,impacts:[]}
-    bodies.set(key,{ride,time:s.time,boat:s.boat,x:s.x,z:s.z,vy:0,vp:0,vr:0,last:now,peak:0,quiet:9})
+    bodies.set(key,{ride,time:s.time,boat:s.boat,x:s.x,z:s.z,vy:0,vp:0,vr:0,vw:0,last:now,peak:0,quiet:9})
     return ride
   }
   const b=was,r=b.ride,own=nature[s.boat]
@@ -72,6 +77,7 @@ export function takeSea(key:object,s:Rider,sea:Sea):Ride{
     return r
   }
   const n=Math.max(1,Math.ceil(dt*60)),step=dt/n,way=Math.min(1,s.speed/2.6)
+  const ww=tau/(1.45*own.pitch)
   const wh=tau/own.heave,wp=tau/own.pitch,wr=tau/own.roll,scale=length/8
   const rate={y:(now.y-b.last.y)/dt,pitch:(now.pitch-b.last.pitch)/dt,roll:(now.roll-b.last.roll)/dt}
   const stem=.46*length
@@ -82,13 +88,17 @@ export function takeSea(key:object,s:Rider,sea:Sea):Ride{
     b.vy+=(wh*wh*(ty-r.y)-2*damping.heave*wh*(b.vy-rate.y))*step
     b.vp+=(wp*wp*(tp-r.pitch)-2*damping.pitch*wp*(b.vp-rate.pitch))*step
     b.vr+=(wr*wr*(tr-r.roll)-2*damping.roll*wr*(b.vr-rate.roll))*step
+    // Slewing: she swings about her keel and the helm brings her back.
+    const tw=(.35+.65*way)*(.55*now.twist+.2*r.roll)+way*.012*puff(s)
+    b.vw+=(ww*ww*(tw-r.yaw)-2*.32*ww*b.vw)*step
+    r.yaw+=b.vw*step
     r.y+=b.vy*step;r.pitch+=b.vp*step;r.roll+=b.vr*step
   }
   // Never out of the water, nor under it.
   const reach=.3*scale
   r.y=Math.max(now.y-reach,Math.min(now.y+reach,r.y))
+  r.yaw=Math.max(-.085,Math.min(.085,r.yaw))
   r.pitch=Math.max(-.24,Math.min(.24,r.pitch))
-  r.yaw+=(way*(.16*r.roll-.05*b.vr)-r.yaw)*Math.min(1,dt*2.2)
   // The stem against the water it meets.
   const dip=front-(r.y+Math.sin(r.pitch)*stem),plunge=(dip-r.dip)/dt
   r.dip=dip
@@ -104,6 +114,8 @@ export function takeSea(key:object,s:Rider,sea:Sea):Ride{
       // Buoyancy of the flared bow checks the fall and shakes the hull.
       b.vp+=.16*strength/scale
       b.vr+=(s.heel<0?1:-1)*.05*strength
+      // Never square on: each blow knocks the bow to one side.
+      b.vw+=.1*strength*Math.sin(37*s.time+s.x)/scale
       b.quiet=0
     }
     b.peak=0

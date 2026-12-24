@@ -26,7 +26,9 @@ import {atmosphere} from './atmosphere'
 import {arrivals} from './arrivals.ts'
 import {daylight,shadowReach} from './daylight.ts'
 import {hoist,painted} from './hoist'
-import {makeWake} from './wake'
+import {lump,makeWake} from './wake'
+import {hullLap} from './hull-lap'
+import {rideOf} from './seaway'
 import {shipFinder} from './ship-finder'
 import {makeGreenWater} from './green-water.ts'
 import {playerCrew} from './race-crew.ts'
@@ -248,7 +250,7 @@ export async function makeScene(){
   const green=makeGreenWater(boat)
   green.seal(balanced)
   const market=marketLight(balanced,optics,false,green.reflection)
-  const wake=makeWake(scene,water,false,green.seal)
+  const wake=makeWake(scene,water,false,green.seal),lap=hullLap(scene,green.seal)
   const trimmer=playerCrew(boat)
   const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
   let shade:ReturnType<typeof ghostBoat>|undefined
@@ -313,6 +315,8 @@ export async function makeScene(){
       shade(ghost,ghost?Math.hypot(ghost.x-s.x,ghost.z-s.z):0,s.time,(x,z)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop))
     }
     wake(s,cx,cz,surfaceY,level,boat)
+    const ride=rideOf(boat)
+    lap.draw(s,cx,cz,surfaceY,level,boat,sea.material,ahead=>lump(ride,s.time-(.46*8*scale-ahead)/Math.max(1,s.speed),.28))
     green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
     if(s.berth&&!mooring)mooring=berthView(scene)
     mooring?.(s,boat,group,level)

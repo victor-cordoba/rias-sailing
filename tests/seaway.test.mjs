@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {takeSea,rideOf} from '../src/seaway.ts'
+import * as T from 'three/webgpu'
+import {hullLap} from '../src/hull-lap.ts'
 import {windSea} from '../src/wind-sea.ts'
 import {groupAt} from '../src/sea-groups.ts'
 import {shipHeight,wakeSize} from '../src/ship-waves.ts'
@@ -78,4 +80,39 @@ test('Olas de la estela · en V, iguales por las dos bandas y solo detrás',()=>
   // Longer waves for a faster hull, higher ones for a bigger one.
   assert.ok(wakeSize({...ship,speed:4}).k<wakeSize(ship).k)
   assert.ok(wakeSize({speed:9,length:30}).height>wakeSize(ship).height)
+})
+
+test('Casco en la mar · pivota a los dos lados, sin perder el rumbo',()=>{
+  let port=0,starboard=0
+  sail('j80',90,14,r=>{port=Math.min(port,r.yaw);starboard=Math.max(starboard,r.yaw)})
+  assert.ok(port<-.02&&starboard>.02,`${port} ${starboard}`)
+  assert.ok(port>=-.085&&starboard<=.085)
+})
+
+test('Agua contra el casco · línea deforme que trepa al hundirse y vuelve a bajar',()=>{
+  for(const boat of ['j80','oceanis','ilca','cat16']){
+    const root=new T.Group(),lap=hullLap(root),pose=new T.Object3D(),sea=new T.MeshBasicMaterial()
+    const s={boat,time:1,x:40,z:-70,speed:3,heel:0,heading:0,chop:1,capsize:false,grounded:false}
+    const at=y=>{
+      pose.position.set(40,y,-70)
+      lap.draw(s,40,-70,()=>0,0,pose,sea,()=>.6)
+      const p=root.getObjectByName('Agua contra el casco').geometry.attributes.position,n=boat==='cat16'?p.count:p.count/2
+      const ys=[]
+      for(let i=1;i<n;i+=6)ys.push(p.getY(i))
+      assert.ok(ys.every(Number.isFinite))
+      return ys
+    }
+    at(0)
+    for(let i=0;i<30;i++){s.time+=1/60;at(0)}
+    const calm=at(0)
+    for(let i=0;i<20;i++){s.time+=1/60;at(-.012*i)}
+    const sunk=at(-.228)
+    assert.ok(Math.max(...calm)-Math.min(...calm)>.01,boat+': línea recta')
+    assert.ok(Math.max(...sunk)>Math.max(...calm)+.03,boat+': no trepa')
+    assert.ok(Math.max(...sunk)<.8,boat)
+    for(let i=0;i<240;i++){s.time+=1/60;at(-.228)}
+    assert.ok(Math.max(...at(-.228))<Math.max(...sunk),boat+': no baja')
+    s.capsize=true;at(0)
+    assert.equal(root.getObjectByName('Agua contra el casco').visible,false)
+  }
 })

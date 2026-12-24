@@ -109,7 +109,8 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const slope=Fn(()=>{
       const sum=vec2(0,0).toVar(),blur=float(smear).toVar()
       ships.add(sum,blur,plain?2:undefined)
-      return sum.mul(calm.mul(ruffle.mul(.45).add(.55))).add(swell.slope).add(fine.mul(amplitude))
+      // The normals of the mesh are upright, but for the lip around a hull.
+      return sum.sub(attribute('normal','vec3').xz).mul(calm.mul(ruffle.mul(.45).add(.55))).add(swell.slope).add(fine.mul(amplitude))
     })().toVar()
     const lost=swell.lost.add(mess.mul(amplitude).mul(amplitude)).add(ruffle.mul(.0005))
     // A facet turned away from the eye hides behind its neighbour.
