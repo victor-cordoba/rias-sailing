@@ -296,9 +296,9 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   select(false)
   gui.showModal()
   // The title comes in big over the ria and makes way for the selector. It
-  // waits for the first frames, which build the scene.
+  // waits for the scene to be built and to run, or it would be missed.
   const opening=el('express-intro'),still=matchMedia('(prefers-reduced-motion:reduce)').matches
-  let entering=0,curtain=0
+  let entering=0,smooth=0,last=0,curtain=0
   function settle(){
     if(entering<0)return
     entering=-1
@@ -333,9 +333,15 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   return (dt:number)=>{
     audioTools()
     if(pace.frame(dt,s.phase==='select'||s.phase==='loading'))sharpen()
-    if(entering>=0&&++entering===4){
-      opening.classList.add('go')
-      curtain=window.setTimeout(settle,still?1400:2550)
+    if(entering>=0&&!curtain&&view.ready()){
+      const now=performance.now()
+      smooth=now-last<90?smooth+1:0
+      last=now
+      entering++
+      if(smooth>2||entering>7){
+        opening.classList.add('go')
+        curtain=window.setTimeout(settle,still?1400:2550)
+      }
     }
     if(s.phase==='select'){
       swap=Math.min(1,swap+dt*2.2)

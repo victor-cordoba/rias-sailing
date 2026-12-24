@@ -240,7 +240,8 @@ try{
   await ui('skipper').tap()
   await snap('modos')
   await ui('play-express').tap()
-  await ui('express-start').waitFor({state:'visible'})
+  // The first time the title plays to its end.
+  await ui('express-start').waitFor({state:'visible',timeout:90000})
   assert.equal(await page.locator('#express').count(),1)
   await ui('return-sail').tap()
   await page.locator('#express').waitFor({state:'detached'})
@@ -252,6 +253,8 @@ try{
     for(const id of ['skipper','skipper','skipper','skipper','skipper','course','course','skipper'])
       document.getElementById(id).click()
   })
+  // The second time a touch skips it.
+  await ui('express-intro').tap()
   await ui('express-start').waitFor({state:'visible'})
   await snap('express')
   await ui('jet').tap()

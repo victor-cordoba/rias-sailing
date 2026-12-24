@@ -173,7 +173,7 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
   const aim=new T.Vector3()
   sea.add(cam)
   const sign=pilotSign(cam,ship)
-  let primed=false
+  let primed=false,built=false
   function draw(state:Run,garage={angle:.76,swap:1,near:0,shift:{x:0,y:0},room:{width:innerWidth,height:innerHeight,drop:0},since:9},pilot:PilotId='sito',shot:Shot='deck',take=0){
     const s=aside(state.phase==='select'?{...state,x:berth(state.jet,innerWidth/innerHeight)}:state)
     const {x,time:t,jet,finish:f,steer}=s,z=-s.distance,v=Math.min(1,s.speed/100)
@@ -338,7 +338,7 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
       // One frame with everything in it, painted over at once by the real
       // one: textures, buffers and shadow pipelines reach the card here and
       // not when Gaspar jumps.
-      primed=false
+      primed=false;built=true
       const restore=reveal()
       renderer.render(sea,cam)
       restore()
@@ -403,5 +403,5 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     rescue.dispose();channel.dispose();marks.dispose();beach.dispose()
     water.dispose();wake.dispose();plume.dispose()
   }
-  return {draw,mouth,warm,dispose}
+  return {draw,mouth,warm,ready:()=>built,dispose}
 }
