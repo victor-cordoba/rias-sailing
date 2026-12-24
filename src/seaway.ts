@@ -12,9 +12,12 @@ export type Ride={
   // Metres of water over its usual line at the stem, and how fast it rises.
   dip:number,plunge:number,
   impacts:Impact[]
+  // The same for the transom, when the stern sits down into the sea.
+  sterns:Impact[]
 }
 type Body={ride:Ride,time:number,boat:BoatId,x:number,z:number,
-  vy:number,vp:number,vr:number,vw:number,last:Load,peak:number,quiet:number}
+  vy:number,vp:number,vr:number,vw:number,last:Load,peak:number,quiet:number,
+  heel:{dip:number,rate:number,peak:number,quiet:number}}
 type Load={y:number,pitch:number,roll:number,twist:number}
 type Sea=(x:number,z:number)=>number
 export type Rider={boat:BoatId,time:number,x:number,z:number,speed:number,heel:number,heading:number}
@@ -26,7 +29,7 @@ const nature:Record<BoatId,{heave:number,pitch:number,roll:number}>={
   j80:{heave:1.65,pitch:1.75,roll:2.5},oceanis:{heave:2.2,pitch:2.3,roll:3.3},
   ilca:{heave:1.1,pitch:1.15,roll:1.5},cat16:{heave:1.05,pitch:1.5,roll:1.1}
 }
-const damping={heave:.34,pitch:.3,roll:.5}
+const damping={heave:.34,pitch:.3,roll:.34}
 const stations=[-.46,-.31,-.155,0,.155,.31,.46],spread=stations.reduce((s,q)=>s+q*q,0)
 const memory=6
 
@@ -46,7 +49,7 @@ function load(s:Rider,dx:number,dz:number,sea:Sea):Load{
     // A wave that takes the bow one way while the stern is still on the last.
     twist+=slope*Math.sign(q)
   }
-  return {y:y/stations.length,pitch:Math.atan(tilt/spread/length),roll:.6*Math.atan(roll/4/half),twist:Math.atan(twist/4/half)}
+  return {y:y/stations.length,pitch:Math.atan(tilt/spread/length),roll:(s.boat==='ilca'?.62:.78)*Math.atan(roll/4/half),twist:Math.atan(twist/4/half)}
 }
 
 const bodies=new WeakMap<object,Body>()
@@ -65,8 +68,8 @@ export function takeSea(key:object,s:Rider,sea:Sea):Ride{
   // A new game, a jump on the chart or a replay starts at rest on the water.
   // So does a level that no wave could reach in that time: the tide slider.
   if(!was||Math.abs(now.y-was.last.y)>.12+5*dt||was.boat!==s.boat||dt<0||dt>1||Math.hypot(s.x-was.x,s.z-was.z)>4+12*dt){
-    const ride={...now,yaw:0,dip:0,plunge:0,impacts:[]}
-    bodies.set(key,{ride,time:s.time,boat:s.boat,x:s.x,z:s.z,vy:0,vp:0,vr:0,vw:0,last:now,peak:0,quiet:9})
+    const ride={...now,yaw:0,dip:0,plunge:0,impacts:[],sterns:[]}
+    bodies.set(key,{ride,time:s.time,boat:s.boat,x:s.x,z:s.z,vy:0,vp:0,vr:0,vw:0,last:now,peak:0,quiet:9,heel:{dip:0,rate:0,peak:0,quiet:0}})
     return ride
   }
   const b=was,r=b.ride,own=nature[s.boat]
@@ -84,12 +87,12 @@ export function takeSea(key:object,s:Rider,sea:Sea):Ride{
   const front=sea(s.x+stem*dx,s.z+stem*dz)
   for(let i=1;i<=n;i++){
     const f=i/n,ty=b.last.y+f*(now.y-b.last.y),tp=b.last.pitch+f*(now.pitch-b.last.pitch)
-    const tr=b.last.roll+f*(now.roll-b.last.roll)+puff(s)*s.heel*.0021
+    const tr=b.last.roll+f*(now.roll-b.last.roll)+puff(s)*(s.heel*.0024+Math.sign(s.heel||1)*.011*Math.min(1,s.speed/2.6))
     b.vy+=(wh*wh*(ty-r.y)-2*damping.heave*wh*(b.vy-rate.y))*step
     b.vp+=(wp*wp*(tp-r.pitch)-2*damping.pitch*wp*(b.vp-rate.pitch))*step
     b.vr+=(wr*wr*(tr-r.roll)-2*damping.roll*wr*(b.vr-rate.roll))*step
     // Slewing: she swings about her keel and the helm brings her back.
-    const tw=(.35+.65*way)*(.55*now.twist+.2*r.roll)+way*.012*puff(s)
+    const tw=(.35+.65*way)*(.75*now.twist+.24*r.roll)+way*.012*puff(s)
     b.vw+=(ww*ww*(tw-r.yaw)-2*.32*ww*b.vw)*step
     r.yaw+=b.vw*step
     r.y+=b.vy*step;r.pitch+=b.vp*step;r.roll+=b.vr*step
@@ -97,7 +100,7 @@ export function takeSea(key:object,s:Rider,sea:Sea):Ride{
   // Never out of the water, nor under it.
   const reach=.3*scale
   r.y=Math.max(now.y-reach,Math.min(now.y+reach,r.y))
-  r.yaw=Math.max(-.085,Math.min(.085,r.yaw))
+  r.yaw=Math.max(-.11,Math.min(.11,r.yaw))
   r.pitch=Math.max(-.24,Math.min(.24,r.pitch))
   // The stem against the water it meets.
   const dip=front-(r.y+Math.sin(r.pitch)*stem),plunge=(dip-r.dip)/dt
@@ -120,6 +123,16 @@ export function takeSea(key:object,s:Rider,sea:Sea):Ride{
     }
     b.peak=0
   }else if(r.plunge<0)b.peak=0
+  const t=b.heel,rest=-.47*length,sink=sea(s.x+rest*dx,s.z+rest*dz)-(r.y+Math.sin(r.pitch)*rest)
+  t.rate+=((sink-t.dip)/dt-t.rate)*Math.min(1,dt*18)
+  t.dip=sink;t.quiet+=dt
+  t.peak=Math.max(t.peak,t.rate)
+  if(t.peak>.34*root&&t.rate<t.peak*.88&&t.quiet>.5){
+    const strength=Math.min(1,(t.peak/root-.24)/1.25)*Math.min(1,.3+s.speed/3.4)
+    r.sterns.unshift({time:s.time,x:s.x+rest*dx,z:s.z+rest*dz,dx,dz,speed:s.speed,strength,side:r.roll-s.heel*Math.PI/180})
+    t.quiet=0;t.peak=0
+  }else if(t.rate<0)t.peak=0
+  while(r.sterns.length&&(r.sterns.length>3||s.time-r.sterns[r.sterns.length-1].time>memory))r.sterns.pop()
   while(r.impacts.length&&(r.impacts.length>6||s.time-r.impacts[r.impacts.length-1].time>memory))r.impacts.pop()
   b.last=now;b.time=s.time;b.x=s.x;b.z=s.z
   return r

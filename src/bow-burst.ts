@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {attribute,cameraWorldMatrix,positionLocal,smoothstep,texture,uv,vec2,vec4} from 'three/tsl'
+import {attribute,cameraWorldMatrix,positionLocal,smoothstep,texture,uv,vec2,vec3,vec4} from 'three/tsl'
 import {bubbles} from './bubbles.ts'
 import {foamLight} from './daylight.ts'
 import {foamSheet} from './spindrift.ts'
@@ -9,8 +9,10 @@ import type {Impact} from './seaway.ts'
 // footage it is a cloud that opens to both sides, taller to leeward, and
 // is gone within a second. Between two blows the bow runs almost clean.
 // Each blow keeps its own seeds, so a paused game holds the same spray.
-export function bowBurst(parent:T.Object3D,rival=false){
-  const blows=rival?2:4,puffs=rival?20:96,count=blows*puffs
+// The stern does the same with less strength: it sits down, and the water
+// spills out across the whole transom instead of flying off a sharp stem.
+export function bowBurst(parent:T.Object3D,rival=false,stern=false){
+  const blows=stern?2:rival?2:4,puffs=stern?64:rival?20:96,count=blows*puffs
   const g=new T.BufferGeometry(),faces:number[]=[]
   const buffer=(size:number)=>new T.BufferAttribute(new Float32Array(count*4*size),size).setUsage(T.DynamicDrawUsage)
   const p=buffer(3),puff=buffer(4),corner=buffer(2)
@@ -37,9 +39,9 @@ export function bowBurst(parent:T.Object3D,rival=false){
   // It tears from the rim inwards as it thins out: rags, never round balls.
   const torn=data.z.oneMinus().mul(.62).add(.3)
   const cover=smoothstep(torn,torn.add(.3),body.mul(.62).add(grain.mul(.62))).mul(data.z.mul(.7).add(.3)).mul(smoothstep(0,.25,body)).mul(smoothstep(0,.05,data.z))
-  material.colorNode=vec4(foamLight.mul(grain.mul(.16).add(.82)),cover)
+  material.colorNode=vec4(foamLight.mul(vec3(.9,.97,.98)).mul(grain.mul(.2).add(.8)),cover)
   const mesh=new T.Mesh(foamSheet(g),material)
-  mesh.name='Golpe de mar · proa'
+  mesh.name=stern?'Golpe de mar · popa':'Golpe de mar · proa'
   mesh.frustumCulled=false
   mesh.visible=false
   parent.add(mesh)
@@ -68,6 +70,20 @@ export function bowBurst(parent:T.Object3D,rival=false){
         // The hull keeps coming: the water is pushed out by its side.
         const wall=entry(Math.max(0,hit.speed*t-along),side)+.45*radius
         const out=side*(wall+(.4+1.9*r)*force*lee*root*drag)
+        if(stern){
+          // Across the transom, lower to windward, left behind by the boat.
+          const wide=entry(0,side),at=side*wide*Math.sqrt(q)*1.04,low=Math.min(1.35,lee)
+          const back=.2*scale+(.4+1.6*r)*force*root*drag,ride=hit.speed*drag
+          const spill=side*(.25+.7*w)*force*root*drag*Math.sqrt(q)
+          const px=hit.x+hit.dx*(ride*.72-back)-hit.dz*(at+spill+offset),pz=hit.z+hit.dz*(ride*.72-back)+hit.dx*(at+spill+offset)
+          const rise=.7*up*low**.5,py=surface(px,pz)+.17*scale*(1-f)+Math.max(-.05,rise*t-4.9*t*t)
+          const size=radius*(fine?1.15:.62),cover=wide<.02?0:Math.min(1,t*14)*(1-f)**.9*(fine?1:.8)*Math.min(1,.35+hit.strength)*low/1.35
+          for(let j=0;j<4;j++){
+            p.setXYZ(k+j,px,py,pz)
+            puff.setXYZ(k+j,size,size*(fine?1.6:.85+.4*luck),cover)
+          }
+          continue
+        }
         const x=hit.x+hit.dx*along-hit.dz*(out+offset),z=hit.z+hit.dz*along+hit.dx*(out+offset)
         const y=surface(x,z)+.03+Math.max(0,up*lee**.5*t-4.9*t*t)
         const alpha=Math.min(1,t*16)*(1-f)**.9*(fine?1:.85)*Math.min(1,.6+hit.strength)

@@ -86,7 +86,7 @@ test('Casco en la mar · pivota a los dos lados, sin perder el rumbo',()=>{
   let port=0,starboard=0
   sail('j80',90,14,r=>{port=Math.min(port,r.yaw);starboard=Math.max(starboard,r.yaw)})
   assert.ok(port<-.02&&starboard>.02,`${port} ${starboard}`)
-  assert.ok(port>=-.085&&starboard<=.085)
+  assert.ok(port>=-.11&&starboard<=.11)
 })
 
 test('Agua contra el casco · línea deforme que trepa al hundirse y vuelve a bajar',()=>{
@@ -115,4 +115,18 @@ test('Agua contra el casco · línea deforme que trepa al hundirse y vuelve a ba
     s.capsize=true;at(0)
     assert.equal(root.getObjectByName('Agua contra el casco').visible,false)
   }
+})
+
+test('Casco en la mar · la popa también salpica, menos veces cuanto más en calma',()=>{
+  const count=wind=>{
+    let n=0,seen
+    sail('j80',60,wind,r=>{
+      assert.ok(r.sterns.length<=3)
+      if(r.sterns[0]&&r.sterns[0]!==seen){seen=r.sterns[0];n++;assert.ok(seen.strength>0&&seen.strength<=1)}
+    })
+    return n
+  }
+  const calm=count(3),fresh=count(16)
+  assert.ok(fresh>8&&fresh<70,String(fresh))
+  assert.ok(calm<fresh,`${calm} ${fresh}`)
 })

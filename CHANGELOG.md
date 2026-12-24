@@ -13,7 +13,9 @@
 - **El barco tiene peso en la mar**. Cabecea, cae en el seno y se balancea con retraso, en vez de copiar la ola que tiene debajo. Cada casco responde a su manera, también los rivales. La velocidad, el rumbo y la escora no cambian.
 - **Rociones a golpes**. La proa revienta en espuma cuando se clava en una ola y casi se queda limpia entre golpe y golpe. Cada mancha corre por el costado y queda suelta en la estela.
 - **El agua abraza el casco**. La línea de flotación ya no es un corte recto: el agua trepa por la popa y los costados cuando el barco se hunde, resbala al salir y se rompe en encaje de espuma.
-- **El barco pivota** a babor y a estribor con cada ola, además de cabecear.
+- **La popa salpica** al sentarse en el agua, con menos fuerza que la proa.
+- **El barco pivota y se balancea** a babor y a estribor con cada ola, además de cabecear.
+- **Reflejos según la mar**. En calidad Cine, la costa se refleja nítida con el agua en calma y deja de verse a lo lejos cuando hay oleaje.
 - **La estela levanta olas**, abiertas en V y más largas cuanto más rápido vas. También las de los rivales, los ferris y el tráfico, y tu barco las nota al cruzarlas.
 - **Mar menos regular**. Las olas llegan por series, con ratos más tranquilos, y las crestas se curvan y se cortan.
 - **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
