@@ -254,6 +254,8 @@ La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la ref
 
 ## Escuela de vela
 
+En el menú del logo, **Escuela de vela** abre el curso: **Rumbos y velas**, **Trasluchar** y **Ceñir hasta la boya**. Cada lección da las órdenes una a una, arriba a la izquierda, y pasa a la siguiente cuando la cumples. Al terminar bien ofrece la lección siguiente; si acaba con aviso, **Repetir la lección**. El curso recuerda en tu dispositivo las que ya has hecho.
+
 En **Ajustes → Barco**, activa **Mayor automática** para que la mayor se ajuste sola, o déjala apagada para llevar tú la escota. La escuela siempre usa trimado manual. El consejo de trimado y la VMG al viento se calculan con el modelo actual. Puedes cambiar la iluminación y la resolución de la imagen.
 
 **Carta** muestra el relieve, la trayectoria, el rumbo, la posición y el viento manual. Cambia a **Ortofoto**, **Relieve** o **Simplificada**. Toca el agua para marcar un destino y ver su demora y distancia en millas. Ante una colisión o varada, **↻** vuelve a tu salida. **Ría** recupera la navegación libre desde la escuela.

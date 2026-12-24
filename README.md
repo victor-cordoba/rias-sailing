@@ -112,7 +112,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 
 - **A tu aire.** Abre **Ajustes → Salida** y elige un puerto o toca un punto en la carta. La caña gira la proa hacia la banda contraria y la rueda hacia la misma. Tira del cabo hacia abajo para cazar la mayor y hacia arriba para amollar.
 - **Con piloto.** Toca la insignia, elige **Paseos con piloto** y deja que el barco te lleve a Cangas, San Simón, las Cíes o Baiona. **▶▶** acelera el tiempo. Toca la caña para tomar el mando.
-- **En la escuela.** Toca la insignia y elige **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** o **Practicar vuelco**.
+- **En la escuela.** Toca la insignia y abre **Escuela de vela**, un curso de tres lecciones guiadas paso a paso: rumbos y velas, trasluchar y ceñir hasta la boya. O practica suelto **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** o **Practicar vuelco**.
 - **Con parada.** El juego guarda la travesía en tu dispositivo para que sigas otro día. En **Ajustes → Imagen** puedes guardar una copia para jugar sin red.
 - **Con compañía.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
@@ -133,11 +133,11 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
 - **26 salidas** de San Simón a Baiona y las Cíes, y **8 paseos con piloto**.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, repetición y fantasma.
-- **Escuela**: a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
+- **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
 - **Maniobras**: izar y arriar, rizos, spinnaker con seis diseños, fondeo con borneo, motor y atraque.
 - **El mar manda**: viento por procedencia, abrigo de los montes, marea, poco fondo donde se encalla y un aparejo que choca con muelles y puentes.
 - **Averías y rescates**: vuelco y adrizado, persona al agua y averías a bordo.
-- **Luz**: mediodía, tarde, puesta de sol, niebla y noche de luna llena con faros y ciudades encendidas.
+- **Luz y tiempo**: amanecer, mediodía, tarde, puesta de sol y noche de luna llena con faros y ciudades encendidas; bruma, niebla que tapa la otra orilla y tormenta con lluvia, rachas, rayos y truenos.
 - **Cámaras a bordo**: timón, proa, tripulación, aparejo y vista libre.
 - **Carta** con capas, rumbo y teletransporte a cualquier punto del agua.
 - **Siete tripulantes** con saludo propio, velas de color y visitas de arroaces y de Gaspar.
