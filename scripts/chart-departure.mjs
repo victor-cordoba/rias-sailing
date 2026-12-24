@@ -33,6 +33,8 @@ try{
   await page.locator('summary').tap()
   await tap('departure')
   await page.locator('.photos [data-place="Vigo · Náutico"]').tap()
+  // A new start sets sail; the rest is checked at a standstill.
+  await tap('pause')
   assert.equal(await ui('place').inputValue(),'0')
   await tap('location')
   await ui('chart-route').selectOption('1')

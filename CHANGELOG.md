@@ -5,7 +5,11 @@
 - **Cuatro apartados claros**: Barco, Salida, Tiempo y Juego. Cada cosa está donde se busca, y al volver a abrir sigue el último que usaste.
 - **Se elige tocando**. Los barcos, el cielo, la marea y la calidad son botones a la vista, y lo que solo se enciende o se apaga es un interruptor.
 - **Rosa de viento**. La flecha se gira con el dedo, y la dirección y la fuerza se leen con su nombre: nornoreste, bonancible.
-- **Los ocho paseos**, a la vista en Salida. En una escala, Ajustes se abre ahí con el tramo siguiente.
+- **Barcos y tripulantes con foto**, juntos en Barco.
+- **Veinticinco salidas con foto**, por zonas: Vigo, Playas, Ría, Cíes y Baiona.
+- **Paseos con piloto**, en su propia pantalla: qué se ve en cada ruta, cuánto mide y cuánto dura. Al llegar, **Seguir el paseo** ofrece el tramo siguiente.
+- **Teletransporte en la carta**. Toca un sitio o cualquier punto del agua y pulsa **Teletransportarme**.
+- **Menú del logo ordenado**: qué quieres hacer, escuela y herramientas.
 - Se recuerdan la calidad gráfica, el abrigo de los montes y el barco fantasma.
 
 ## Sin publicar · Cámaras

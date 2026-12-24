@@ -99,7 +99,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 ## Tu primera salida
 
 - **A tu aire.** Abre **Ajustes → Salida** y elige un puerto o toca un punto en la carta. La caña gira la proa hacia la banda contraria y la rueda hacia la misma. Tira del cabo hacia abajo para cazar la mayor y hacia arriba para amollar.
-- **Con piloto.** Elige **Paseos guiados** y deja que el barco te lleve a Cangas, San Simón, las Cíes o Baiona. **▶▶** acelera el tiempo. Toca la caña para tomar el mando.
+- **Con piloto.** Toca la insignia, elige **Paseos con piloto** y deja que el barco te lleve a Cangas, San Simón, las Cíes o Baiona. **▶▶** acelera el tiempo. Toca la caña para tomar el mando.
 - **En la escuela.** Toca la insignia y elige **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** o **Practicar vuelco**.
 - **Con parada.** El juego guarda la travesía en tu dispositivo para que sigas otro día. En **Ajustes → Imagen** puedes guardar una copia para jugar sin red.
 - **Con compañía.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
