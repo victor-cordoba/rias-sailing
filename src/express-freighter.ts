@@ -1,5 +1,7 @@
 import * as T from 'three/webgpu'
+import {bumpMap,float,materialColor,materialEmissive,mix,normalWorldGeometry,positionWorld,smoothstep,texture as sample,vec2,vec3} from 'three/tsl'
 import {batch} from './deck.ts'
+import {landTile} from './land-cover.ts'
 import {cargoLamps,freighterHull} from './express.ts'
 
 type Point=[number,number,number]
@@ -12,6 +14,23 @@ const width=1024,height=512
 const stack:Tile=[5,139,376,121],doors:Tile=[779,139,240,121]
 const walkway:Tile=[6,277,500,90],pane:Tile=[520,277,212,90],lamp:Tile=[748,277,80,90]
 const house:Tile=[5,382,500,125],scale:Tile=[868,279,58,226]
+
+function weathered(mat:T.MeshStandardNodeMaterial,relief:ReturnType<typeof float>,dent=.006){
+  // The atlas gives plates and ribs a texel every few centimetres. Seen from
+  // the wheel it needs a second scale: chalky paint, chips, rust that bleeds
+  // from them and plating dished between its frames.
+  const p=positionWorld,reach=p.x.add(p.z),upright=smoothstep(.4,.7,normalWorldGeometry.y.abs()).oneMinus()
+  const chalk=sample(landTile('roca'),mix(p.xz,vec2(reach,p.y),upright).div(4.3)).b
+  const chip=sample(landTile('roca'),mix(p.xz,vec2(reach,p.y.mul(.8)),upright).div(1.13)).b
+  const run=sample(landTile('roca'),vec2(reach.div(1.7),p.y.div(19))).b
+  const rust=smoothstep(.6,.86,chip.mul(.55).add(run.mul(.62).mul(upright)).add(chalk.mul(.18)))
+  const worn=chalk.mul(.5).add(chip.mul(.28)).add(.58)
+  const age=mix(vec3(worn),vec3(.95,.47,.25).mul(chip.mul(.6).add(.45)),rust.mul(.75))
+  const dish=reach.mul(2*Math.PI/2.4).cos().mul(p.y.mul(2*Math.PI/2.1).cos()).mul(upright)
+  mat.colorNode=materialColor.mul(age)
+  mat.emissiveNode=materialEmissive.mul(age)
+  mat.normalNode=bumpMap(relief.add(dish.mul(dent)).add(chip.mul(.006)),float(1))
+}
 
 // Paint and packed surface relief (height, roughness, metalness). The
 // local pools of light are baked into a smaller emissive layer so the
@@ -152,11 +171,12 @@ function shipyard(){
     return map
   }
   const map=texture(paint,1,true),surface=texture(detail,1),emissiveMap=texture(glow,2)
-  const mat=new T.MeshStandardMaterial({
+  const mat=new T.MeshStandardNodeMaterial({
     map,vertexColors:true,side:T.DoubleSide,bumpMap:surface,bumpScale:.021,
     roughnessMap:surface,roughness:1,metalnessMap:surface,metalness:1,
     emissiveMap,emissive:0xffffff
   })
+  weathered(mat,sample(surface).r.mul(.021))
   mat.addEventListener('dispose',()=>{map.dispose();surface.dispose();emissiveMap.dispose()})
   return mat
 }
@@ -437,6 +457,12 @@ export function deckCrane(parent:T.Group){
   box(6.78,16,8,1.49,1.49,1.51,iron)
   for(let j=0;j<6;j++)box(22.81,16.57+j*.19,8,.376,.19,1.27,j%2?tar:warm)
   work.finish()
+  // Crane, rails and hatches rust with the rest of the ship.
+  const fittings=parent.children.at(-1) as T.Mesh,old=fittings.material as T.Material
+  const coat=new T.MeshStandardNodeMaterial({vertexColors:true,metalness:.18,roughness:.55})
+  weathered(coat,float(0),0)
+  old.dispose()
+  fittings.material=coat
   const shape=new T.BufferGeometry()
   shape.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   shape.setAttribute('color',new T.Float32BufferAttribute(colours,3))
