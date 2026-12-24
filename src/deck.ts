@@ -138,14 +138,15 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     const cap=positions.length/3-n
     for(let i=1;i<n-1;i++)indices.push(cap,cap+i+1,cap+i)
   }
-  // Join closed cross-sections. The two end rings taper into their fittings.
+  // Join cross-sections, closed unless they are said to be open. The two end
+  // rings taper into their fittings.
   let laminate:{start:number,end:number,height:(d:number)=>number}|undefined
-  function loft(rings:Point[][],color:number,centre?:(d:number)=>number){
+  function loft(rings:Point[][],color:number,centre?:(d:number)=>number,open=false){
     const start=positions.length/3
     const shape=new T.BufferGeometry(),faces:number[]=[]
     const n=rings[0].length
     shape.setAttribute('position',new T.Float32BufferAttribute(rings.flat(2),3))
-    for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){
+    for(let i=0;i<rings.length-1;i++)for(let j=0;j<(open?n-1:n);j++){
       const a=i*n+j,b=i*n+(j+1)%n
       faces.push(a,a+n,b,b,a+n,b+n)
     }

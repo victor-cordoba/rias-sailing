@@ -32,11 +32,11 @@ export function prepareSole(){
 }
 
 export function cockpitSole(boat:T.Group,tiller:T.Group){
-  const wood=new T.Mesh(new T.PlaneGeometry(1.204,2.42),
+  const wood=new T.Mesh(new T.PlaneGeometry(1.204,cockpit.aft-cockpit.front-.08),
     timber?.clone()??new T.MeshStandardMaterial({color:0x977257,roughness:.64}))
   wood.name='Bañera · catorce tablas'
   wood.rotation.x=-Math.PI/2
-  wood.position.set(0,cockpit.sole,1.61)
+  wood.position.set(0,cockpit.sole,(cockpit.front+cockpit.aft)/2)
   boat.add(wood)
 
   // Soft contact beneath the tiller follows its real pivot. This is

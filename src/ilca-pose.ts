@@ -1,4 +1,5 @@
 import {plus,minus,cross,unit,length,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
+import {steerHand} from './steer-hand.ts'
 import type {Hiker} from './hiking.ts'
 
 type Watch={hike?:number,heel:number,boom:number,time:number,hiker?:Hiker}
@@ -38,30 +39,34 @@ export function dinghyPose(s:Watch,helm:number){
   // Pivot at (0,.096,-.96) in the local stock. The actual tube continues
   // 98 cm from the hinge. During a handover the hand can slide inboard.
   const a=helm*.76
-  const base:V=[.96*sin(a),.338,2.15-.96*cos(a)]
+  const base:V=[.96*sin(a),.338,2.15-.96*cos(a)],straight:V=[0,.338,1.19]
   const aft:V=at(body,-hold*.192,.474,0)
   const shoulder=at(body,hold*.192,.474,0)
   // Once settled, the extension comes up in front of the ribs so the elbow
-  // can hang. Crossing, or with the helm hard over, it stays aft, clear of
-  // the knees.
+  // can hang. Crossing, it stays aft, clear of the knees. All of this is
+  // with the tiller amidships: the hand then goes where the tiller takes it.
   const settled=smooth(.93,.995,Math.abs(side))*(1-smooth(0,.35,across))
-    *(1-smooth(.22,.62,Math.abs(helm)))
+  const minimum=.731-.271*settled-(s.hiker?.45*Math.max(shift,across,.74*duck)*(1-settled):0)
+  const reachLimit=.63-.162*exchange
   const centre=mix(mix([side*(.426+.341*hike),.573-.026*hike,1.278-.172*hike],
     [side*.322-.156*hold,.448,1.163],Math.max(shift,across)),
     at(body,-hold*.32,.28,-.31),settled)
-  const direction=minus(centre,base)
   // Close to the tiller the hand slides down the tube, as it does afloat.
-  const minimum=.731-.271*settled-(s.hiker?.45*Math.max(shift,across,.74*duck)*(1-settled):0)
-  const stick=clamp(length(direction),minimum,.922)
-  let grip=plus(base,unit(direction),stick)
-  const reachLimit=.63-.162*exchange
-  for(let i=0;i<3;i++){
-    const v=minus(grip,aft)
-    if(length(v)<=reachLimit)break
-    grip=plus(aft,unit(v),reachLimit)
-    const aim=minus(grip,base)
-    grip=plus(base,unit(aim),clamp(length(aim),minimum,.922))
+  const along=(from:V)=>{
+    let hand=plus(from,unit(minus(centre,from)),clamp(length(minus(centre,from)),minimum,.922))
+    for(let i=0;i<3;i++){
+      const v=minus(hand,aft)
+      if(length(v)<=reachLimit)break
+      hand=plus(aft,unit(v),reachLimit)
+      const aim=minus(hand,from)
+      hand=plus(from,unit(aim),clamp(length(aim),minimum,.922))
+    }
+    return hand
   }
+  const grip=mix(along(base),
+    steerHand(along(straight),base,straight,aft,at(body,0,.25,0),reachLimit,.455),settled)
+  // Half way between the two, keep it under the thigh that crosses.
+  grip[1]-=.3*settled*(1-settled)*Math.max(0,helm*side)
   const direct:V=[(.353+.285*hike)*side,.58+.055*duck+.039*hike+.015*sin(t*1.79),.516-.104*shift-.032*duck]
   const vector=minus(direct,shoulder)
   const trim=plus(shoulder,unit(vector),clamp(length(vector),.242,.603))
