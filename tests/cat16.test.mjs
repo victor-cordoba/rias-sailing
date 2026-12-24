@@ -258,3 +258,28 @@ test('Rostros · textura local, relieve y coordenadas fijadas a la ropa y la pie
     assert.ok(g.attributes.uv.array.every(x=>x>=0&&x<=1))
   }
 })
+
+test('Cat 16 · los dos cruzan a su ritmo, agachados solo bajo la botavara',()=>{
+  const c={...defaults(),from:90,wind:12}
+  const s=advance(cat(),c,25)
+  assert.ok(s.crew.helm>.9&&s.crew.mate>.9&&s.crew.helmLow===0&&s.crew.mateLow===0)
+  c.from=270
+  let low=0,first=0,kneeling=false
+  for(let i=0;i<600;i++){
+    const before=s.crew
+    c.sheet=coach(s,c).sheet
+    step(s,c,1/60)
+    // Nadie cruza más deprisa de lo que se gatea por una lona.
+    assert.ok(Math.abs(s.crew.helm-before.helm)<=1.15/60+1e-9)
+    assert.ok(Math.abs(s.crew.mate-before.mate)<=1.45/60+1e-9)
+    low=Math.max(low,s.crew.helmLow)
+    if(!first&&s.crew.mate<-.9)first=s.crew.helm
+    const {frames}=catPose(s,0,true)
+    // Fuera de la sombra de la botavara va de rodillas, con el tronco levantado.
+    if(Math.abs(s.crew.helm)<.6&&s.crew.helmLow<.05&&frames[1].p[1]>frames[0].p[1]+.3)kneeling=true
+  }
+  assert.equal(low,1)
+  assert.ok(first>-.9,'el proel llega antes que el patrón')
+  assert.ok(kneeling)
+  assert.ok(s.crew.helm<-.9&&s.crew.mate<-.9&&s.crew.helmLow===0)
+})
