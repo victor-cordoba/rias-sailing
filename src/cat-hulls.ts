@@ -1,12 +1,13 @@
 import * as T from 'three/webgpu'
-import {catFrame,catSkin,patin,bow,frontBeam,aftBeam,meshY,front,back,fabric,frontY} from './cat-lines.ts'
+import {catFrame,catSkin,catSide,patin,bow,frontBeam,aftBeam,meshY,front,back,fabric,frontY} from './cat-lines.ts'
 export {frontY} from './cat-lines.ts'
 import {deckBatch} from './deck.ts'
 import type {Point} from './cat-rig.ts'
 
 const china=0xf4f3ed,ink=0x18262f,metal=0x89949c
-// Height of the flat deck over the sheer. The rim stands 12 mm proud.
-export const deckTop=.03
+// Height of the flat deck over the sheer. The deck is a lid: its rim
+// turns down outside the hull and overhangs the topsides.
+export const deckTop=.042
 type Parts=ReturnType<typeof deckBatch>
 
 // Two continuous shells. The waterline solver and the visible immersed
@@ -39,18 +40,18 @@ export function catHulls(group:T.Group){
         point([side*(patin+w*f),catSkin(frame,f),z],china)
       }
       const cap=pos.length/3
-      // A flat deck inside a rolled rim, like a shallow tray. The rim keeps
-      // its section to the stem. Only the deck between narrows with it.
-      // Its lower return traps a little shade even without a shadow map.
-      // At the stem the tray fills up to the rim and the roll thins out.
-      const open=Math.min(1,Math.max(0,(w-.01)/.045)),rim=.3+.7*open,floor=deckTop+(.041-deckTop)*(1-open)
+      // The deck is an upturned tray. A flat top rounds over at the
+      // shoulder and comes down outside the hull as a lip that hides the
+      // joint. Offsets are metres out from the sheer and up from it.
+      // At the stem the lip thins out so the tip closes without a notch.
+      const open=Math.min(1,Math.max(0,(w-.01)/.045)),rim=.3+.7*open
       const inner=(d:number,part:number)=>-Math.min(d,part*w)
-      const half:[number,number,number][]=[[0,0,0],[.012*rim,.002,0],[.017*rim,.011,0],[.017*rim,.027,0],[.012*rim,.038,0],
-        [.003*rim,.042,0],[inner(.008,.1),Math.max(.040,floor),0],[inner(.016,.2),Math.max(.034,floor),0],
-        [inner(.022,.3),floor,0],[inner(.045,.4),floor,1],[-.5*w,floor+.001,1],[-w,floor+.002,1]]
+      const half:[number,number,number][]=[[-.004*rim,-.026,0],[.006*rim,-.0285,0],[.014*rim,-.027,0],[.018*rim,-.021,0],
+        [.0195*rim,-.008,0],[.0185*rim,.010,0],[.015*rim,.024,0],[.008*rim,.034,0],[inner(.004,.1),.039,0],
+        [inner(.018,.2),deckTop-.0008,0],[inner(.04,.3),deckTop,1],[-.5*w,deckTop+.0012,1],[-w,deckTop+.002,1]]
       for(const [d,h,flat,mirror] of [...half.map(q=>[...q,-1]),...half.slice(0,-1).reverse().map(q=>[...q,1])]){
         const tread=flat===1&&Math.abs(z)<2.4&&w>.07
-        point([side*(patin+mirror*(w+d)),edge+h,z],h<.005?0xbabcb6:tread?0xe6e6dd:0xfbfaf4,tread?1:0)
+        point([side*(patin+mirror*(w+d)),edge+h,z],h<-.02?0xbabcb6:tread?0xe6e6dd:0xfbfaf4,tread?1:0)
       }
       const capSize=pos.length/3-cap
       if(i){strip(lower,start,m+1,side<0);strip(upper,cap,capSize,side<0)}
@@ -72,8 +73,8 @@ export function catHulls(group:T.Group){
     for(const z of [frontBeam,aftBeam]){
       const y=catFrame(z).edge
       let prev=0
-      for(const [h,r,k,c] of [[deckTop-.002,.112,1.75,0xabb2b1],[deckTop+.004,.106,1.72,0xe2e3df],[.042,.086,1.6,china],
-        [.052,.066,1.4,china],[.066,.048,1.22,china],[.082,.042,1.17,china],[.084,.036,1.17,0xc6c8c3]]){
+      for(const [h,r,k,c] of [[deckTop-.002,.112,1.75,0xabb2b1],[deckTop+.004,.106,1.72,0xe2e3df],[.054,.086,1.6,china],
+        [.060,.066,1.4,china],[.066,.048,1.22,china],[.082,.042,1.17,china],[.084,.036,1.17,0xc6c8c3]]){
         const start=pos.length/3
         for(let i=0;i<=20;i++){
           const a=i*Math.PI/10
@@ -94,9 +95,8 @@ export function catHulls(group:T.Group){
           const v=base+(top-base)*j/rows
           const z=t+(.27-.09*t)*v
           const h=.042+v*(.224-.052*(t/2.5)**2)
-          const {w,edge,bottom}=catFrame(z)
-          const u=(1-(h/(edge-bottom))**2)**(1/2.32)
-          point([side*(patin+w*(.37+.63*u)+.0016),edge-h,z],c)
+          const frame=catFrame(z)
+          point([side*(patin+frame.w*catSide(frame,frame.edge-h,1)+.0016),frame.edge-h,z],c)
         }
         if(i)strip(start-rows-1,start,rows+1,side>0)
       }

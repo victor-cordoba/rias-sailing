@@ -16,19 +16,21 @@ test('Cat 16 · carenas intactas, dibujo sobre ambas aletas y relieve solo en cu
   const {position:p,normal:n,deckGrip:grip,color:c}=hulls.geometry.attributes
   assert.equal(grip.count,p.count)
   for(const side of [-1,1]){
-    let deck=0,skin=0,paint=0
+    let deck=0,skin=0,paint=0,lip=0
     for(let i=0;i<p.count;i++){
       const z=p.getZ(i),x=side*p.getX(i),y=p.getY(i)
       if(x<0)continue
       const frame=catFrame(z)
       if(grip.getX(i)){
         assert.ok(y>frame.edge+.02&&Math.abs(x-patin)<.82*frame.w)
-        // A flat tray: the tread stays level and below the rolled rim.
+        // The top of the lid: the tread stays level.
         assert.ok(Math.abs(y-frame.edge-deckTop)<.0025)
         assert.ok(n.getY(i)>Math.cos(Math.PI/6))
         deck++
       }
-      if(y>frame.edge-.01||Math.abs(z)>=-bow-1e-4)continue
+      // The lid comes down outside the hull and overhangs the topsides.
+      if(Math.abs(z)<2&&y>frame.edge-.03&&y<frame.edge)lip=Math.max(lip,Math.abs(x-patin)-frame.w)
+      if(y>frame.edge-.03||Math.abs(z)>=-bow-1e-4)continue
       const vinyl=c.getZ(i)<.7
       const f=(x-patin-(vinyl?.0016:0))/frame.w
       assert.ok(Math.abs(catSkin(frame,f)-y)<.00005)
@@ -38,6 +40,7 @@ test('Cat 16 · carenas intactas, dibujo sobre ambas aletas y relieve solo en cu
       }else skin++
     }
     assert.ok(deck>200&&skin>1000&&paint>200)
+    assert.ok(lip>.015&&lip<.025)
   }
 })
 

@@ -49,7 +49,8 @@ test('Cat 16 · volumen conjunto, casco asimétrico y curva de estabilidad',()=>
     if(i>0)assert.ok(catRightingArm(i)>0)
   }
   assert.equal(catClearance(5),0)
-  assert.ok(catClearance(16)>.2)
+  // The V keel sits 3 cm deeper, so the hull leaves the water a degree later.
+  assert.ok(catClearance(16)>.18)
   assert.ok(catRightingArm(10)>.95&&catRightingArm(24)<catRightingArm(10))
 })
 

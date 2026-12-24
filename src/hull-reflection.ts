@@ -5,7 +5,7 @@ import {foamLight} from './daylight.ts'
 import {station} from './lines-plan.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {contactSection} from './sections.ts'
-import {catFrame,patin} from './cat-lines.ts'
+import {catFrame,patin,keelAt,catFlank} from './cat-lines.ts'
 
 // The J/80 has no dinghy footwell. Use the spare BA channels in its deck
 // mask for d(half beam)/dz and the rise from the keel to the chine.
@@ -80,13 +80,14 @@ export function hullLight(plan:T.DataTexture,centre:Axis,x:Axis,y:Axis,z:Axis){
         If(spacing.greaterThan(0),()=>{
           // Work about each keel, not the midpoint between the two hulls.
           // Invert catSkin on the appropriate flank of each float.
-          const local=lateral.abs().sub(spacing).sub(chine.mul(.37))
+          const local=lateral.abs().sub(spacing).sub(chine.mul(keelAt))
           const outward=local.greaterThanEqual(0)
           outer.assign(outward.select(float(1),float(0)))
           across.assign(local.abs())
           side.assign(lateral.sign().mul(local.sign()))
-          shoulder.assign(chine.mul(outward.select(float(.63),float(1.37))))
-          width.assign(shoulder.mul(section.pow(outward.select(float(1/2.32),float(1/1.48)))))
+          shoulder.assign(chine.mul(outward.select(float(1-keelAt),float(1+keelAt))))
+          const vee=depth.abs().pow(outward.select(float(catFlank[1][1]),float(catFlank[0][1]))).oneMinus().max(0)
+          width.assign(shoulder.mul(vee.pow(outward.select(float(1/catFlank[1][0]),float(1/catFlank[0][0])))))
         })
         const gap=across.sub(width).max(0).div(size.z)
         const run=aft.div(half)
