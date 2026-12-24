@@ -51,15 +51,33 @@ function cabin(deck:Parts,metal:Parts){
   deck.panel(0,1.071,-.318,.69,.007,.36,.032,seal)
   deck.panel(0,1.077,-.318,.67,.009,.34,.022,glass,'top',true)
   deck.panel(0,1.041,-.104,.76,.046,.044,.019,teak)
-  // Fore hatch, rubber bed, smoked acrylic and twin opening dogs.
-  deck.panel(0,.654,-2.08,.54,.0285,.54,.071,grip,'grip')
-  deck.panel(0,.682,-2.08,.495,.014,.495,.055,seal)
-  metal.panel(0,.694,-2.08,.477,.0305,.477,.045,alloy)
-  deck.panel(0,.723,-2.08,.42,.015,.42,.033,glass,'top',true)
+  // The coachroof is born at deck level ahead of the fore hatch and climbs
+  // to full height at the mast, narrowing towards the bow: no front wall.
+  const nose={aft:-1.45,front:-2.46}
+  const crown=(z:number)=>{
+    const t=Math.min(1,Math.max(0,(nose.aft-.1-z)/(nose.aft-.1-nose.front)))
+    // Ease out of the flat roof, then run straight down to the deck.
+    return 1.036-(1.036-station(z).sheer-.012)*(t*t*(3-2*t)*.35+t*.65)
+  }
+  const half=(z:number)=>.649-.3*((nose.aft-z)/(nose.aft-nose.front))**1.35
+  type Point=[number,number,number]
+  deck.loft(Array.from({length:14},(_,i)=>{
+    const z=nose.aft+(nose.front-nose.aft)*i/13,top=crown(z),w=half(z),foot=station(z).sheer-.04
+    return Array.from({length:29},(_,j):Point=>{
+      const a=j*Math.PI/28,c=Math.cos(a),u=Math.sin(a)
+      return [w*Math.sign(c)*Math.abs(c)**.42,foot+(top-foot)*u**.42,z]
+    })
+  }),ivory)
+  // Fore hatch on the slope: frame, rubber bed and smoked acrylic.
+  const slab=(w:number,from:number,to:number,lift:number,thick:number,color:number)=>
+    deck.loft([from,from,to,to].map((z,i):Point[]=>{
+      const y=crown(z)+lift,k=i%3?1:0
+      return [[-w*k,y,z],[w*k,y,z],[w*k,y+thick*k,z],[-w*k,y+thick*k,z]]
+    }),color)
+  slab(.262,-1.66,-2.2,-.004,.022,alloy)
+  slab(.245,-1.677,-2.183,.014,.012,seal)
+  slab(.226,-1.696,-2.164,.022,.012,glass)
   for(const side of [-1,1]){
-    metal.rod([side*.085,.72,-2.318],[side*.184,.72,-2.318],.013,inox)
-    metal.panel(side*.142,.737,-1.918,.096,.011,.026,.011,alloy)
-    metal.screw(side*.171,.748,-1.918)
     const face=side<0?'port':'starboard'
     deck.panel(side*.623,.857,-.74,.119,.009,1.116,.058,seal,face)
     metal.panel(side*.631,.857,-.74,.103,.005,1.095,.05,alloy,face)
