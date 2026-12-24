@@ -29,6 +29,8 @@ import {keelDraft,rudderLift,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
+import {beating,beatStart,gybing,gybeStart,trimming,trimStart} from './lessons'
+import {installCourse,isLesson,type LessonId} from './course'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -290,7 +292,8 @@ async function launch(){
     liftClear(0)
     lastSight=lastUi=-500
   }
-  let mission:ReturnType<typeof exercise>|ReturnType<typeof deckTack>|ReturnType<typeof docking>|ReturnType<typeof overboardDrill>=exercise('buoy')
+  let mission:ReturnType<typeof exercise>|ReturnType<typeof deckTack>|ReturnType<typeof docking>|ReturnType<typeof overboardDrill>
+    |ReturnType<typeof trimming>|ReturnType<typeof gybing>|ReturnType<typeof beating>=exercise('buoy')
   const scoreboard=racePanel()
   let race:Regatta|undefined
   let freeTrim=get('assist').value
@@ -581,7 +584,7 @@ async function launch(){
     trimButton.title=guide?'El piloto trima la mayor':auto()?'Volver al trimado manual':'Activar mayor automática'
     get('playback').hidden=get('take').hidden=!guide
     rateTools()
-    for(const id of ['ria','buoy','tack','deck','dock','mob'])get(id).hidden=!!guide
+    for(const id of ['ria','open-course','buoy','tack','deck','dock','mob'])get(id).hidden=!!guide
     document.body.classList.toggle('auto',auto())
   }
   function changeAssist(){
@@ -944,9 +947,14 @@ async function launch(){
     updateChart.openTravel()
   }
   let mending=false
-  const stepped=()=>['deck','dock','mob'].includes(mission.score.mode)
+  const stepped=()=>['deck','dock','mob'].includes(mission.score.mode)||isLesson(mission.score.mode)
+  const course=installCourse(id=>reset(id))
+  get('open-course').onclick=()=>{
+    schoolMenu(false)
+    course.open()
+  }
   let pier:ReturnType<typeof fendered>|undefined
-  function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta',guided?:Tour){
+  function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
     rose.show(false)
     replay.close()
@@ -970,8 +978,12 @@ async function launch(){
     lastPush=hitTime=-Infinity
     get('recover').hidden=true
     release()
-    mission=mode==='dock'?docking():mode==='mob'?overboardDrill():mode==='deck'?deckTack():exercise(mode==='tack'?'tack':'buoy')
+    const windFrom=+get('wind-from').defaultValue
+    mission=mode==='dock'?docking():mode==='mob'?overboardDrill():mode==='deck'?deckTack():mode==='sail'?trimming():mode==='gybe'?gybing():
+      mode==='beat'?beating(windFrom):exercise(mode==='tack'?'tack':'buoy')
     for(const id of ['ria','buoy','tack','deck','dock','mob','regatta'])get(id).setAttribute('aria-pressed',String(id===mode))
+    get('open-course').setAttribute('aria-pressed',String(isLesson(mode)))
+    get('course-next').hidden=true
     get('result').textContent=''
     get('goal').textContent=''
     document.querySelector('details')!.open=false
@@ -983,7 +995,8 @@ async function launch(){
     previous=performance.now()
     lastUi=-500
     Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):mode==='dock'?berthStart(+get('wind-from').defaultValue):
-      mode==='mob'?overboardStart(+get('wind-from').defaultValue,preferred==='oceanis'?preferred:'j80'):{})
+      mode==='mob'?overboardStart(+get('wind-from').defaultValue,preferred==='oceanis'?preferred:'j80'):
+      mode==='sail'?trimStart(windFrom):mode==='gybe'?gybeStart(windFrom):mode==='beat'?beatStart(windFrom):{})
     pier=s.berth&&fendered(s.berth)
     mending=false
     letGo.port=letGo.starboard=false
@@ -1356,7 +1369,7 @@ async function launch(){
   // instruments and touch targets keep their own refresh cadence. Never
   // suppress direct draws made by the scene or its QA harness.
   let sampleStart=performance.now(),frames=0,sight=0,still=''
-  const stillKey=(buoy:boolean)=>JSON.stringify([viewState(),s,c,onboard,buoy,!!race,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
+  const stillKey=(buoy:boolean|Point)=>JSON.stringify([viewState(),s,c,onboard,buoy,!!race,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
   function invalidate(){still=''}
   // Inicio: la cámara rodea una copia del barco. La partida espera intacta y
   // vuelve cuando el barrido tapa la pantalla.
@@ -1562,7 +1575,7 @@ async function launch(){
       elapsed-=1/60
     }
     const {score}=mission
-    const buoy=!cruise&&!race&&score.mode==='buoy'
+    const buoy=!cruise&&!race&&(score.mode==='buoy'||'mark' in mission&&mission.mark)
     if(!paused||stillKey(buoy)!==still){
       tide.setWind(s.chopFrom)
       if(cruise)ferry(s.time,true,s.chop,undefined,c)
@@ -1734,6 +1747,16 @@ async function launch(){
         '0,000 mn · ▶ Navegar · Paseos → '+(atRodas()?'Faro o Vigo':arrived===atlantic?'Rodas':atVigo()?'Rande':'Cíes'):
         guide?tourReadout:'task' in score&&!cruise?score.task:practising?(score.done?'✓ Maniobra lograda':'Pasa la proa por el viento, centra y recupera velocidad'):inspecting?(fleet[s.boat].wheel?'Gira la rueda para gobernar':'Arrastra la caña para gobernar'):cruise?'Arrastra para mirar':score.done?'✓ Maniobra lograda':score.mode==='buoy'?'Pasa a menos de 15 m':''
       if(get('result').textContent!==result)get('result').textContent=result
+      const passed=!cruise&&!race&&isLesson(score.mode)&&score.done&&score.mode
+      if(passed&&get('course-next').hidden){
+        // A lesson that ends with a warning has to be sailed again.
+        const well='task' in score&&score.task.startsWith('✓'),following=well?course.after(passed):undefined
+        if(well)course.pass(passed)
+        const button=get('course-next')
+        button.textContent=!well?'Repetir la lección':following?'Siguiente: '+following.title:'Volver a la escuela'
+        button.onclick=()=>!well?reset(passed):following?reset(following.id):course.open()
+        button.hidden=false
+      }
       get('load').textContent='Tensión '+Math.round(loadRatio(s,c)*100)+'%'
       lastUi=now
     }

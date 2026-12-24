@@ -110,9 +110,9 @@ header #settings,header #settings[open]{
 #school button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 #school button:active{background:var(--ocean)}
 #school :is(#play-express,#pick-crew) svg{color:var(--amber)}
-#school :is(#deck,#drill,#regatta,#play-express,#pick-crew) span{margin-left:auto;padding:4px 7px;border:1px solid #ffb13966;border-radius:13px;
+#school :is(#open-course,#deck,#drill,#regatta,#play-express,#pick-crew) span{margin-left:auto;padding:4px 7px;border:1px solid #ffb13966;border-radius:13px;
   font:800 13px/1 Barlow,sans-serif;letter-spacing:.08em;color:var(--amber);text-transform:uppercase}
-#school :is(#deck,#drill,#regatta) span{color:var(--spray);border-color:#bfe0e266}
+#school :is(#open-course,#deck,#drill,#regatta) span{color:var(--spray);border-color:#bfe0e266}
 #school button[aria-pressed=true] span{color:var(--navy);border-color:#0d263e70}
 #race-wind{font-size:13px;color:var(--ocean)}
 body.racing #lesson{border:1px solid #fff3;background:#0d263ef2;border-radius:17px;padding:9px 12px;min-width:0}
@@ -288,3 +288,29 @@ body.overboard #actions{margin-left:auto}
   #rescue strong{font-size:16px}
   #rescue-action:not([hidden]){min-height:44px;font-size:14px;margin:0}
 }
+
+/* Sailing course: the list of lessons and the step to the next one. */
+#course-screen{
+  width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:16px 14px 14px;overflow:auto;
+  color:var(--sand);background:var(--panel);border:1px solid #fff3;border-radius:23px;box-shadow:0 12px 44px #0d263e5c
+}
+#course-screen::backdrop{background:#0d263e99;backdrop-filter:blur(5px)}
+#course-screen header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+#course-screen h2{margin:0;font-size:22px;line-height:1.1}
+#course-close{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:17px}
+#course-progress{margin:2px 4px 12px;color:var(--spray);font-size:14px}
+#course-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#course-list button{
+  display:grid;grid-template-columns:38px 1fr auto;gap:2px 12px;align-items:center;width:100%;min-height:74px;padding:11px 12px;
+  text-align:left;border-radius:17px;border:1px solid #fff2;background:#ffffff0b;box-shadow:none;color:inherit
+}
+#course-list b{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #bfe0e266;font-size:17px}
+#course-list strong{font-size:17px}
+#course-list em{font-style:normal;font-size:12px;padding:4px 8px;border-radius:13px;border:1px solid #bfe0e266;color:var(--spray);white-space:nowrap}
+#course-list span{grid-column:2/4;font-size:13.5px;line-height:1.3;color:var(--spray)}
+#course-list .next{border-color:var(--amber);background:#ffb13918}
+#course-list .next :is(b,em){border-color:var(--amber);color:var(--amber)}
+#course-list .done b{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+#course-list button:focus-visible,#course-close:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#course-list button:active{background:var(--ocean)}
+body #lesson #course-next:not([hidden]){display:block;pointer-events:auto;margin:7px 0 0;min-height:44px;padding:0 14px;border-radius:14px;background:var(--amber);color:var(--navy);font-weight:700}

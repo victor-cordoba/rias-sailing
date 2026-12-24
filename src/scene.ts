@@ -286,7 +286,7 @@ export async function makeScene(){
   // El inicio coloca la cámara por su cuenta mientras está en pantalla.
   let shoot:((camera:T.PerspectiveCamera,s:State,level:number)=>void)|undefined
   const film=(next?:typeof shoot)=>{shoot=next}
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean|{x:number,z:number},load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
     crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
@@ -372,9 +372,10 @@ export async function makeScene(){
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
-    const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
+    const mark=showBuoy===true?buoy:showBuoy||undefined
+    const buoyY=mark?surfaceY(mark.x-cx,mark.z-cz):undefined
     marker.visible=buoyY!==undefined
-    if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
+    if(mark&&buoyY!==undefined)marker.position.set(mark.x,buoyY,mark.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
