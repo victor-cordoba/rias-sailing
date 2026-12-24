@@ -11,7 +11,7 @@ import * as T from 'three/webgpu'
 import {atan,positionLocal,sin,smoothstep,uniform} from 'three/tsl'
 import {nightSea,nightWater,planing,spray,exhaust} from './express-sea.ts'
 import {expressDriver} from './express-driver.ts'
-import {expressCraft,landingParty,deckCrane,patrolLaunch,launchDeck} from './express-craft.ts'
+import {expressCraft,landingParty,deckCrane,patrolLaunch,launchDecks} from './express-craft.ts'
 import {landingBeach} from './express-beach.ts'
 import {courseMarks} from './express-marks.ts'
 import {expressRia} from './express-ria.ts'
@@ -146,7 +146,7 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     const p=new T.Group()
     sea.add(p)
     patrolLaunch(p,!!i)
-    const [,deckY,deckZ]=launchDeck.mount,[,archY,archZ]=launchDeck.arch
+    const {side,bow}=launchDecks[i],[,deckY,deckZ]=launchDecks[i].mount,[,archY,archZ]=launchDecks[i].arch
     const mount=new T.Group()
     mount.position.set(0,deckY,deckZ);p.add(mount)
     part(mount,ink,0,.12,0,.81,.49,.76)
@@ -155,8 +155,8 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     const beacon=part(p,blue,0,archY+.08,archZ,.9,.24,.36)
     const strobe=part(p,blue,0,archY+.14,archZ,.6,.6,.45,ball)
     for(const k of [-1,1]){
-      part(p,blue,k*1.02,archY-.3,archZ,.24,.22,.4)
-      part(p,ice,k*.8,1.3,-4.25,.19,.2,.21,ball)
+      part(p,blue,k*side[0],archY+side[1],archZ,.24,.22,.4)
+      part(p,ice,k*bow[0],bow[1],bow[2],.19,.2,.21,ball)
       part(p,0x89dfea,k*1.42,.07,7,1,.19,7,ball).rotation.y=k*.16
     }
     const haze=new T.Sprite(police)

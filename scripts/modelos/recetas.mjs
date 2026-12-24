@@ -29,6 +29,69 @@ async function tapar(sharp,buffer,cajas){
   })
   return img.composite(parches).png().toBuffer()
 }
+// Trozos sueltos de una pieza, con su caja en coordenadas de la escena.
+function trozos(prim,wm){
+  const pos=prim.getAttribute('POSITION'),idx=prim.getIndices(),n=pos.getCount(),total=idx.getCount()/3
+  const pts=[],visto=new Map(),igual=new Int32Array(n),padre=Int32Array.from({length:n},(_,i)=>i)
+  const raiz=x=>{while(padre[x]!==x)x=padre[x]=padre[padre[x]];return x}
+  for(let i=0;i<n;i++){
+    const [x,y,z]=pos.getElement(i,[])
+    const p=[wm[0]*x+wm[4]*y+wm[8]*z+wm[12],wm[1]*x+wm[5]*y+wm[9]*z+wm[13],wm[2]*x+wm[6]*y+wm[10]*z+wm[14]]
+    const clave=p.map(v=>v.toFixed(4)).join()
+    if(!visto.has(clave))visto.set(clave,i)
+    igual[i]=visto.get(clave);pts.push(p)
+  }
+  const en=(t,j)=>idx.getScalar(3*t+j)
+  for(let t=0;t<total;t++){const a=raiz(igual[en(t,0)]);padre[raiz(igual[en(t,1)])]=a;padre[raiz(igual[en(t,2)])]=a}
+  const lista=new Map()
+  for(let t=0;t<total;t++){
+    const r=raiz(igual[en(t,0)])
+    let c=lista.get(r)
+    if(!c)lista.set(r,c={caras:[],min:[1e9,1e9,1e9],max:[-1e9,-1e9,-1e9],puntos:[]})
+    c.caras.push(en(t,0),en(t,1),en(t,2))
+    for(let j=0;j<3;j++){const p=pts[en(t,j)];c.puntos.push(p);for(let k=0;k<3;k++){c.min[k]=Math.min(c.min[k],p[k]);c.max[k]=Math.max(c.max[k],p[k])}}
+  }
+  return [...lista.values()]
+}
+// Reparte los trozos de una pieza: `destino` devuelve `null` para quitar el
+// trozo, un material para cambiarle la pintura o nada para dejarlo.
+function repartir(doc,nodo,destino){
+  const malla=nodo.getMesh(),wm=nodo.getWorldMatrix(),fuera=[]
+  for(const prim of malla.listPrimitives()){
+    const queda=[],otros=new Map()
+    for(const trozo of trozos(prim,wm)){
+      const a=destino(trozo)
+      if(a===undefined)queda.push(...trozo.caras)
+      else if(a===null)fuera.push(trozo)
+      else otros.set(a,[...(otros.get(a)??[]),...trozo.caras])
+    }
+    const indices=caras=>doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(caras)).setBuffer(doc.getRoot().listBuffers()[0])
+    for(const [mat,caras] of otros)malla.addPrimitive(prim.clone().setMaterial(mat).setIndices(indices(caras)))
+    if(queda.length)prim.setIndices(indices(queda));else malla.removePrimitive(prim)
+  }
+  return fuera
+}
+// Placa plana de cuatro esquinas: arriba izquierda, arriba derecha, abajo
+// derecha y abajo izquierda, vistas desde fuera. Coordenadas de la escena.
+function placa(doc,esquinas,material){
+  const buffer=doc.getRoot().listBuffers()[0]
+  const dato=(tipo,valores)=>doc.createAccessor().setType(tipo).setArray(valores).setBuffer(buffer)
+  const [a,b,,d]=esquinas,u=b.map((v,i)=>v-a[i]),w=d.map((v,i)=>v-a[i])
+  let nor=[w[1]*u[2]-w[2]*u[1],w[2]*u[0]-w[0]*u[2],w[0]*u[1]-w[1]*u[0]]
+  const largo=Math.hypot(...nor);nor=nor.map(v=>v/largo)
+  const prim=doc.createPrimitive().setMaterial(material)
+    .setAttribute('POSITION',dato('VEC3',new Float32Array(esquinas.flat())))
+    .setAttribute('NORMAL',dato('VEC3',new Float32Array([...nor,...nor,...nor,...nor])))
+    .setAttribute('TEXCOORD_0',dato('VEC2',new Float32Array([0,0,1,0,1,1,0,1])))
+    .setIndices(dato('SCALAR',new Uint32Array([0,3,2,0,2,1])))
+  doc.getRoot().listScenes()[0].addChild(doc.createNode('placa').setMesh(doc.createMesh('placa').addPrimitive(prim)))
+}
+// Rótulo en negrita cursiva sobre fondo transparente, como PNG.
+const rotulo=(sharp,texto,color,ancho,alto)=>sharp(Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}"><text x="50%" y="${alto*.83}" text-anchor="middle" `+
+  `textLength="${ancho*.97}" lengthAdjust="spacingAndGlyphs" font-family="FreeSans" font-weight="bold" font-style="oblique" `+
+  `font-size="${alto*1.08}" fill="${color}">${texto}</text></svg>`)).png().toBuffer()
+
 const pinturas={azul:{de:[5,42],a:216,saturacion:.62,brillo:.4},verde:{de:[5,42],a:152,saturacion:.6,brillo:.36}}
 const rotulos={mako_655_03:[[.4,.755,.065,.06]],mako_655_01:[[.585,.775,.085,.06]],mako_655_02:[[.14,.145,.09,.05]]}
 async function lancha(sharp,tex,root,pintura){
@@ -98,6 +161,60 @@ export const recetas={
       }
     },
     lado:()=>1024
+  },
+  // Police Boat de agt14032013 (CC BY 4.0), elegida por León, como lancha del
+  // Servicio Marítimo de la Guardia Civil: verde donde era negra, «GUARDIA
+  // CIVIL» en las bandas y en el espejo, franjas rojas y amarillas, y sin el
+  // sello de cubierta. Popa en +X en el original.
+  'guardia-civil':{
+    credito:'Police Boat, agt14032013, CC BY 4.0, modificado',
+    eslora:9.8,giro:Math.PI/2,
+    reducir:.3,error:.001,
+    // La línea de flotación, algo por debajo del canto de la pintura verde.
+    suelo:b=>b.min[1]+.95,
+    async retocar(doc,sharp){
+      const root=doc.getRoot(),nodo=n=>root.listNodes().find(o=>o.getName()===n)
+      // Las chapas del original se ven por las dos caras.
+      const liso=(nombre,[r,g,b],rugoso=.42)=>doc.createMaterial(nombre).setBaseColorFactor([r,g,b,1]).setRoughnessFactor(rugoso)
+        .setMetallicFactor(0).setDoubleSided(true)
+      // Verde del Cuerpo, en valores lineales.
+      const verde=liso('verde',[.004,.105,.042])
+      // El casco, el techo y la bañera eran el trozo grande de la pintura negra.
+      repartir(doc,nodo('Object_19'),t=>t.max[0]-t.min[0]>8?verde:undefined)
+      // Las letras de POLICE, en relieve: fuera. Con las del espejo se mide su caída.
+      const letras=repartir(doc,nodo('Object_18'),t=>
+        t.max[1]<0&&t.min[1]>-.31&&(Math.abs(t.min[2])>1.62||t.min[0]>4.37)?null:undefined)
+      const espejo=letras.filter(t=>t.min[0]>4.37).flatMap(t=>t.puntos)
+      const my=espejo.reduce((s,p)=>s+p[1],0)/espejo.length,mx=espejo.reduce((s,p)=>s+p[0],0)/espejo.length
+      const caida=espejo.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0)/espejo.reduce((s,p)=>s+(p[1]-my)**2,0)
+      const tex=doc.createTexture('rotulo').setImage(await rotulo(sharp,'GUARDIA CIVIL','#0b5b36',1024,112)).setMimeType('image/png')
+      const letra=doc.createMaterial('rotulo').setBaseColorTexture(tex).setAlphaMode('MASK').setAlphaCutoff(.5)
+        .setRoughnessFactor(.42).setMetallicFactor(0).setDoubleSided(true)
+      const ancho=1.95,alto=ancho*112/1024,y=-.155,sale=.006
+      for(const k of [1,-1]){
+        // Banda del costado: el texto se lee de izquierda a derecha desde fuera.
+        const z=k*(1.65+sale),x0=3.275-k*ancho/2,x1=3.275+k*ancho/2
+        placa(doc,[[x0,y+alto/2,z],[x1,y+alto/2,z],[x1,y-alto/2,z],[x0,y-alto/2,z]],letra)
+        // Franjas de la bandera, inclinadas hacia proa, delante del rótulo.
+        const rojo=root.listMaterials().find(m=>m.getName()==='rojo')??liso('rojo',[.56,.012,.02])
+        const amarillo=root.listMaterials().find(m=>m.getName()==='amarillo')??liso('amarillo',[.9,.52,.0])
+        const franjas=[[rojo,.07],[amarillo,.14],[rojo,.07]]
+        let x=2.13
+        for(const [mat,grosor] of franjas){
+          const cara=[[x-grosor-.17,.03,z],[x-.17,.03,z],[x,-.34,z],[x-grosor,-.34,z]]
+          placa(doc,k>0?cara:[cara[1],cara[0],cara[3],cara[2]],mat)
+          x-=grosor
+        }
+      }
+      const x=v=>mx+caida*(v-my)+sale,z0=.095+ancho/2,z1=.095-ancho/2,a=my+alto/2,b=my-alto/2
+      placa(doc,[[x(a),a,z0],[x(a),a,z1],[x(b),b,z1],[x(b),b,z0]],letra)
+    },
+    // El panel de proa traía el sello de una ciudad: queda liso.
+    async pintar(tex,sharp,root){
+      if(!de(tex,root).includes('acmat_19'))return
+      return sharp({create:{width:64,height:64,channels:3,background:'#e6e6e3'}}).png().toBuffer()
+    },
+    lado:(tex,root)=>de(tex,root).some(n=>/rotulo|acmat_1$/.test(n))?1024:256
   },
   // Crane Harbour de jhervianto (CC BY 4.0): pórtico de patio sobre ruedas.
   // Llega sin texturas; la pintura se pone en el juego. La viga, a lo largo de Z.

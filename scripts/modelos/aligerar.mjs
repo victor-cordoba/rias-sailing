@@ -20,6 +20,8 @@ const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'
 const doc=await io.read(origen)
 const root=doc.getRoot()
 await doc.transform(metalRough())
+// Retoque de la malla: quitar rótulos en relieve, repartir pinturas, añadir placas.
+await receta.retocar?.(doc,sharp)
 
 // Piezas fuera: insignias, matrículas, bultos.
 for(const node of root.listNodes()){
