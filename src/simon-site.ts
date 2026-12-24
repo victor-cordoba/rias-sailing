@@ -23,3 +23,5 @@ export function straitSurface(x:number,z:number,original:number){
 export const sanAnton=tile(357,864)
 export const sanSimon=tile(370,932)
 export const islesWatch={name:'Illas de San Simón',...alongBridge(-320,0),look:70,course:245}
+// A handful of warm lamps at the quays, the doors and the bridge.
+export const isleLamps=[[8066,-7006],[8094,-7024],[8140,-7020],[8170,-7128],[8200,-7060],[8232,-7090],[8254,-7104],[8120,-7068],[8112,-7240],[8148,-7176],[8104,-7296]] as const

@@ -117,6 +117,13 @@ export async function coastField(encoded:string,detail:string){
     const k=(z-base.z0)/32*base.width+(x-base.x0)/32
     if(base.land[k]<=2)base.surface[k]=-2
   }
+  // Aldán: the coarse relief fills the basin behind the jetty and the foot
+  // of the quay with a flat shelf. The stone is built, so they are sea again.
+  for(const [x,z] of [[-7840,-4288],[-7808,-4288],[-7776,-4288],[-7808,-4320],[-7744,-4256],[-7712,-4224]]){
+    if(!base.contains(x,z))continue
+    const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+    if(base.land[k]<=2)base.surface[k]=-2
+  }
   const isles={x0:7936,z0:-7456,east:8384,south:-6816}
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))

@@ -2,7 +2,8 @@ import * as T from 'three/webgpu'
 import {cameraPosition,float,instancedBufferAttribute,mix,uniform,uv,vec4,screenSize} from 'three/tsl'
 import {approach} from './approach.ts'
 import {beacons,shining,vesselLight} from './beacons.ts'
-import {rande,type Obstacle} from './navigation.ts'
+import {rande,halfSpan,type Obstacle} from './navigation.ts'
+import {isleLamps} from './simon-site.ts'
 import {fleet} from './fleet.ts'
 import {bounds} from './terrain.ts'
 import {rad,type State} from './sim.ts'
@@ -49,12 +50,16 @@ export function townLamps(atlas:CanvasImageSource,skyline:Skyline[],height:Sound
     const angle=random()*2*Math.PI,x=b.x+Math.cos(angle)*(b.radius+3),z=b.z+Math.sin(angle)*(b.radius+3)
     add(x,Math.min(b.top,Math.max(0,height(x,z))+5.5),z,.7)
   }
-  // Rande carries a double row of lamps on both carriageways.
+  // Rande has no columns: its road lights sit in the parapets. Steady red
+  // obstacle lights mark the head of each pylon.
   const c=Math.cos((90-rande.bearing)*rad),s=Math.sin((90-rande.bearing)*rad)
-  for(let u=-774;u<=774;u+=36)for(const side of [-1,1]){
-    const q=approach(u,side*11.6)
-    lamps.push({x:rande.x+q.x*c+q.z*s,y:57+q.rise,z:rande.z-q.x*s+q.z*c,size:1,r:1,g:.78,b:.5})
+  const span=(u:number,v:number,y:number,size:number,r:number,g:number,b:number)=>{
+    const q=approach(u,v)
+    lamps.push({x:rande.x+q.x*c+q.z*s,y:y+q.rise,z:rande.z-q.x*s+q.z*c,size,r,g,b})
   }
+  for(let u=-774;u<=774;u+=12)for(const side of [-1,1])span(u,side*21.6,49.7,.3,.62,.56,.45)
+  for(const u of [-halfSpan,halfSpan])for(const side of [-1,1])span(u,side*11.8,120.2,1.5,1.5,.1,.06)
+  for(const [x,z] of isleLamps)lamps.push({x,y:Math.max(height(x,z),2)+4.2,z,size:.7,r:1,g:.74,b:.42})
   return lamps
 }
 
