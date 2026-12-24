@@ -46,7 +46,9 @@ test('J/80 · bañera abierta, apoyapiés debajo del carril y pies sobre la tari
     for(const i of [7,13]){
       const [x,y,z]=frames[i].p
       assert.ok(Math.abs(x)<.6&&z>cockpit.front&&z<cockpit.aft)
-      assert.ok(Math.abs(y-cockpit.sole-.086)<1e-6)
+      // Seated, both feet are on the boards. Crossing, one of them is in the air.
+      const lift=y-cockpit.sole-.086
+      assert.ok(Math.abs(boom)>30?Math.abs(lift)<1e-6:lift>-1e-6&&lift<.08)
     }
   }
 })

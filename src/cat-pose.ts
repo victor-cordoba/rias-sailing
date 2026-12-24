@@ -3,6 +3,7 @@ import {crewFrames} from './skipper.ts'
 import {extension} from './trapeze.ts'
 import {meshY,fabric} from './cat-lines.ts'
 import {steerHand} from './steer-hand.ts'
+import {gaze} from './crew-gaze.ts'
 import {bar,strapX,tack,type Point as V} from './cat-rig.ts'
 
 const {turn,at,link,hinge,mix,plus}=crewFrames
@@ -42,8 +43,10 @@ export function catPose(s:State,helm:number,steering:boolean){
   // Flex at the base of the neck while hiking. Keep the chin clear
   // of the buoyancy aid and the eyes looking forward along the hull.
   const tilt=out*(steering?.65:1)
-  const head=turn(at(body,0,.547+.024*tilt,-.054*tilt),side*(.46+.09*out)+.13*sin(s.time*.78),
-    .05+.356*crawl-.142*out+.028*motion,lean+.0075*s.heel)
+  // Each of the two looks at one thing at a time, and not at the same one.
+  const look=gaze(s.time,steering?0:1)
+  const head=turn(at(body,0,.547+.024*tilt,-.054*tilt),side*(.46+.09*out)+(1-crawl)*side*.5*look.yaw,
+    .05+.356*crawl-.142*out+.028*motion+(1-crawl)*.5*look.pitch,lean+.0075*s.heel)
   const frames=[body,head]
   const hook=at(body,0,.115,-.2)
   let grip:V=[0,0,0],sheet:V=[0,0,0]
