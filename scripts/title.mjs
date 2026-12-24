@@ -22,7 +22,18 @@ const stored=page=>page.evaluate(()=>localStorage.getItem('ria-travesia'))
 const landed=page=>page.locator('#title').waitFor({state:'detached'})
 try{
   const page=await open()
-  if(gpu)assert.match(await page.locator('#backend').textContent().catch(()=>'WebGPU'),/WebGPU/)
+  if(gpu){
+    assert.match(await page.locator('#device').textContent(),/WebGPU/)
+    // La captura de página sale sin lienzo con estas opciones: mirar sus píxeles.
+    const tones=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
+      const small=document.createElement('canvas'),g=small.getContext('2d')
+      small.width=small.height=24
+      g.drawImage(document.querySelector('body>canvas'),0,0,24,24)
+      const px=g.getImageData(0,0,24,24).data
+      resolve(new Set(Array.from({length:576},(_,i)=>px[i*4]>>3)).size)
+    })))
+    assert.ok(tones>8,'Lienzo vacío: '+tones)
+  }
   for(const id of ['instruments','location','arc','pause'])assert.equal(await page.locator('#'+id).isVisible(),false,id)
   for(const part of ['.alta .voz','.alta .nota','.baja .voz','.baja .nota','em','.zarpar']){
     const box=await page.locator('#title '+part).evaluate(async e=>{
