@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {buildDinghy} from '../src/dinghy.ts'
-import {dinghyFrame} from '../src/sections.ts'
+import {dinghyBilge,dinghyFrame} from '../src/sections.ts'
 
 function assemble(){
   const boat=new T.Group(),tiller=new T.Group(),boom=new T.Group()
@@ -32,13 +32,14 @@ test('ILCA · gelcoat continuo en las dos bandas y contacto con las cuadernas al
         }
       }
     }
-    // Horizontal cuts through the immersed elliptical part, including
+    // Horizontal cuts through the immersed bilge, fuller toward the stern, including
     // the chine that touches the sea as the hull rolls.
     for(const z of [-1.6,-.75,0,.48,1.5,1.9]){
       const {w,bottom,edge}=dinghyFrame(z)
+      const power=2/dinghyBilge(z)
       for(const a of [.1,.2,.3,.4,.5].map(f=>f*Math.PI)){
-        const y=bottom+(edge-.078-bottom)*(1-Math.cos(a))
-        assert.ok(Math.abs(side(y,z).point.x*s-.938*w*Math.sin(a))<.001)
+        const y=bottom+(edge-.078-bottom)*(1-Math.cos(a)**power)
+        assert.ok(Math.abs(side(y,z).point.x*s-.938*w*Math.sin(a)**power)<.001)
       }
     }
   }

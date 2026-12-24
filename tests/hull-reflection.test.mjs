@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {writeDeckMask} from '../src/green-water.ts'
-import {station} from '../src/lines-plan.ts'
+import {station,unraked} from '../src/lines-plan.ts'
 import {contactStrip,waterline} from '../src/sections.ts'
 import {rippleTexture} from '../src/ocean.ts'
 import {rippleOffset,trains} from '../src/sea-surface.ts'
@@ -24,7 +24,8 @@ test('J/80 · la línea de contacto óptica coincide con la de la espuma en la b
     for(const roll of [-.38,-.12,0,.024]){
       const side=waterline(p,0,Math.sin(roll))
       const x=side*Math.cos(roll),y=side*Math.sin(roll)
-      const wet=beam*(.84+.055*p.z/4)*Math.sqrt(Math.max(0,1-((.06-y)/rise)**2))
+      // The stem is raked: the waterline belongs to a station farther forward.
+      const wet=station(unraked(p.z)).beam*(.84+.055*p.z/4)*Math.sqrt(Math.max(0,1-((.06-y)/rise)**2))
       assert.ok(Math.abs(wet-x)<.005)
     }
   }

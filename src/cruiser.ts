@@ -82,6 +82,9 @@ function surfaces(boat:T.Group){
     const {beam:w,deck:y,bottom:h}=frame(z)
     const shape:Section=[]
     const chine=.77+.157*(z+4.98)/9.96
+    // Hard chine along the whole topside: low at the quarters and climbing
+    // toward the stem. The slab above it is flat, the panel below turns in.
+    const knuckle=.28+.2*(1-(z+4.98)/9.96)**1.5,edge=flank(w,y,knuckle)
     for(let i=0;i<9;i++){
       const a=i*Math.PI/18
       shape.push([w*chine*Math.sin(a),h+(.12-h)*(1-Math.cos(a)),navy])
@@ -90,7 +93,7 @@ function surfaces(boat:T.Group){
     shape.push([w*chine,.12,navy],[w*(chine+.006),.139,navy],
       [w*(chine+.008),.143,ivory],[w*(chine+.019),.189,ivory],
       [w*(chine+.020),.192,0x9a9896],[w*(chine+.024),.224,0x8e8d8d],
-      [w*(chine+.04),.252,0xb5b4b2],[w*.97,y*.49,pearl],
+      [edge-.004,knuckle-.006,pearl],[edge,knuckle+.003,pearl],
       [flank(w,y,y-.165),y-.165,pearl],[flank(w,y,y-.161),y-.161,cove],
       [flank(w,y,y-.138),y-.138,cove],[flank(w,y,y-.134),y-.134,pearl],
       [w*.997,y-.116,pearl],[w,y-.065,pearl],[w,y-.03,ivory],
