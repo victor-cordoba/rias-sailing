@@ -145,6 +145,8 @@ function keepDry(out:Float32Array,{up,over}:Water){
     }
   }
 }
+// cos and sin of 7u: the ripple of a puff needs no sine per vertex.
+const ripple=Float32Array.from({length:2*columns},(_,n)=>(n%2?Math.sin:Math.cos)(7*(n>>1)/(columns-1)))
 /** Vertices for a state. Pure: the same state always gives the same sail. */
 export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number,water?:Water){
   const soft=T.MathUtils.smoothstep,sign=Math.sign(k.side)||1,across=soft(Math.abs(k.side),0,1),h=raised(k.hoist),full=k.fill
@@ -167,6 +169,7 @@ export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number,water
   // Both boards meet at mid-turn: one flapping sheet, no jump.
   const flap=across+(1-across)*sign*.5
   const corners={tack,top,clew:[0,0,0] as Corner}
+  const slack=loose>.004,sway=.6*Math.sin(1.1*time)
   for(let j=0;j<rows;j++){
     const v=1-j/(rows-1),belly=4*v*(1-v)
     const bulge=belly*(.95*full+.12)
@@ -182,25 +185,31 @@ export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number,water
     const held=Math.min(1,4*(1-v)),fold=curl*soft(v,.18,.5)*(1-soft(v,.78,.98))
     // Cloth that is not spread has to go somewhere: it gathers in deep
     // folds, as deep as the width that the sail has lost.
-    const gather=loose*held*Math.min(girth(v)*Math.sqrt(Math.max(0,1-open*open))/15,.3*width)
+    // Low on the hoist it is still a bundle too narrow to show them.
+    const gather=loose*held*soft(h,.08,.5)*Math.min(girth(v)*Math.sqrt(Math.max(0,1-open*open))/15,.3*width)
     const skirt=Math.max(0,1-v/.1)**2
+    const gust=full*belly*.03*(.5+.5*Math.sin(.47*time+1.3))**2,rowSin=Math.sin(5.2*time-2.5*v),rowCos=Math.cos(5.2*time-2.5*v)
     for(let i=0;i<columns;i++){
       const u=i/(columns-1)
       const camber=depth*4*u*(1-u)*(1+.55*(1-2*u))*across
       // Unloaded cloth hangs in pleats and shakes from the luff back.
       const edges=Math.min(1,6*u,5*(1-u))
-      const pleat=.2*Math.sin(19*u+2.2*v+.6*Math.sin(1.1*time))*Math.min(1,6*u)
-      const folds=gather*edges*(.78+.22*Math.sin(6.3*u+7.1*v+.9))*(Math.sin(19*u+2.2*v+.6*Math.sin(1.1*time))+.55*Math.sin(31*u-5.2*v+1.3+.5*Math.sin(.8*time+2*v)))
-      const shake=loose*open*held*(pleat+u*(.32*Math.sin(8.2*time-5.5*u-3.1*v)+.17*Math.sin(14.7*time-9*u+5*v)))+folds
+      // A set sail has none of this: a millimetre of it is not worth the sums.
+      let shake=0
+      if(slack){
+        const wave=Math.sin(19*u+2.2*v+sway)
+        const folds=gather*edges*(.78+.22*Math.sin(6.3*u+7.1*v+.9))*(wave+.55*Math.sin(31*u-5.2*v+1.3+.5*Math.sin(.8*time+2*v)))
+        shake=loose*open*held*(.2*wave*Math.min(1,6*u)+u*(.32*Math.sin(8.2*time-5.5*u-3.1*v)+.17*Math.sin(14.7*time-9*u+5*v)))+folds
+      }
       // Set, only the last hand's breadth of the leech trembles.
       const hem=Math.max(0,(u-.84)/.16)**2
-      const buzz=hem*held*(.045*full+.06*loose)*(Math.sin(23*time-17*v)+.45*Math.sin(34*time-26*v+1))*(.6+.4*Math.sin(2.7*time+5*v))
+      const buzz=hem&&hem*held*(.045*full+.06*loose)*(Math.sin(23*time-17*v)+.45*Math.sin(34*time-26*v+1))*(.6+.4*Math.sin(2.7*time+5*v))
       // The foot hangs free between its corners and flutters too. A puff
       // now and then sends a soft ripple from the luff to the leech.
-      const flutter=skirt*4*u*(1-u)*(.04*full+.06*loose)*Math.sin(19*time-13*u)*(.55+.45*Math.sin(3.1*time+4*u))
-      const puff=full*belly*4*u*(1-u)*.03*Math.sin(5.2*time-7*u-2.5*v)*(.5+.5*Math.sin(.47*time+1.3))**2
+      const flutter=skirt&&skirt*4*u*(1-u)*(.04*full+.06*loose)*Math.sin(19*time-13*u)*(.55+.45*Math.sin(3.1*time+4*u))
+      const puff=gust*4*u*(1-u)*(rowSin*ripple[2*i]-rowCos*ripple[2*i+1])
       // Before the luff folds in, its edge lifts and shivers.
-      const shiver=full*Math.max(0,1-u/.13)**2*held*soft(v,.12,.4)*(.02+.05*edge)*Math.sin(17*time-11*v)*(.5+.5*Math.sin(1.9*time+3*v))
+      const shiver=u<.13&&full?full*(1-u/.13)**2*held*soft(v,.12,.4)*(.02+.05*edge)*Math.sin(17*time-11*v)*(.5+.5*Math.sin(1.9*time+3*v)):0
       const lip=Math.max(0,1-u/.2)**2*fold,off=camber+(shake+buzz+flutter+shiver)*flap+puff*across-.62*lip*open*across
       const along=width*u+.42*lip*open
       const n=3*(i+j*columns)

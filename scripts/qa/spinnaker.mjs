@@ -44,10 +44,13 @@ const backend=await page.evaluate(async()=>{
       if(c===cam&&o.eye){
         let hull;scene.traverse(n=>{if(!hull&&/Brazolas|Winches J|Inox J/.test(n.name))hull=n.parent})
         if(hull){
+          // Level with the sea and turned with the bow: a camera fixed
+          // to the hull would roll with it and dip under the waves.
           hull.updateWorldMatrix(true,false)
-          c.position.set(...o.eye).applyMatrix4(hull.matrixWorld)
-          const f=c.position.clone().set(...o.aim).applyMatrix4(hull.matrixWorld)
-          c.up.set(0,1,0);c.lookAt(f);c.fov=o.fov??45;c.updateProjectionMatrix();c.updateMatrixWorld()
+          const m=hull.matrixWorld.elements,turn=Math.atan2(m[8],m[10])
+          const place=([x,y,z])=>c.position.clone().set(m[12]+x*Math.cos(turn)+z*Math.sin(turn),y,m[14]-x*Math.sin(turn)+z*Math.cos(turn))
+          c.position.copy(place(o.eye))
+          c.up.set(0,1,0);c.lookAt(place(o.aim));c.fov=o.fov??45;c.updateProjectionMatrix();c.updateMatrixWorld()
         }
       }
       return plain(scene,c)
