@@ -113,7 +113,7 @@ En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las e
 
 ### Cambia la vela del ILCA
 
-Con el ILCA, en **Ajustes → Barco → Vela** eliges el paño: León (roja, con el león blanco coronado y el aspa de Borgoña arriba), Percebe, Solpor (la puesta de sol tras las Cíes), Regata (negra de carbono con rojo y gualda) o la Clásica blanca con Gaspar. Solo cambia el aspecto, y el juego recuerda la última.
+Con el ILCA, en **Ajustes → Barco → Vela** eliges el paño: León (roja, con el león blanco coronado y el aspa de Borgoña arriba), Percebe, Solpor (la puesta de sol tras las Cíes), Regata (negra de carbono con rojo y gualda), Galicia (blanca con la banda azul y una cruz de Santiago) o la Clásica blanca con Gaspar. Solo cambia el aspecto, y el juego recuerda la última.
 
 ### Iza el spinnaker del J/80
 

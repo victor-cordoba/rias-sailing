@@ -8,7 +8,7 @@ export const sailTall=5.1,sailFoot=2.68
 /** Cuerda del paño plano, de la driza (0) a la botavara (1). */
 export const chord=(t:number)=>sailFoot*t*(1+.215*(1-t))
 
-export type Livery='leon'|'percebe'|'solpor'|'regata'|'clasica'
+export type Livery='leon'|'percebe'|'solpor'|'regata'|'galicia'|'clasica'
 type Brush=CanvasRenderingContext2D
 type Point=[number,number]
 export const liveries:Record<Livery,{name:string,draw:(c:Brush)=>void}>={
@@ -16,6 +16,7 @@ export const liveries:Record<Livery,{name:string,draw:(c:Brush)=>void}>={
   percebe:{name:'Percebe',draw:barnacleSail},
   solpor:{name:'Solpor',draw:sunsetSail},
   regata:{name:'Regata',draw:racingSail},
+  galicia:{name:'Galicia',draw:galicianSail},
   // La blanca de siempre, con ESP y Gaspar, la pinta sail-art.ts.
   clasica:{name:'Clásica',draw:plainSail}
 }
@@ -175,6 +176,32 @@ function racingSail(c:Brush){
     })
   }
   sleeve(c,red)
+}
+
+// La bandera de Galicia: paño blanco y la banda azul que baja del gratil
+// a la baluma. En el blanco, una cruz de Santiago pequeña.
+function galicianSail(c:Brush){
+  const white='#f4f2ea',blue='#1a8fd0',red='#b3151d'
+  flood(c,white)
+  shape(c,[[-1,.42],[4,5.92],[4,6.72],[-1,1.22]],blue)
+  c.save()
+  c.translate(.6,3.52);c.scale(.0078,.0078)
+  c.fillStyle=red
+  for(const side of [1,-1]){
+    c.save();c.scale(side,1)
+    c.beginPath();c.moveTo(0,0)
+    // Pomo en corazón, brazo en flor de lis y hoja de espada.
+    c.bezierCurveTo(3,6,12.5,6,12.5,12.5);c.bezierCurveTo(12.5,18,7,19.5,5,16.5)
+    c.lineTo(5,29.5);c.lineTo(24,29.5)
+    c.bezierCurveTo(24,25,27,20,31,20);c.bezierCurveTo(34.5,20,35.5,23.5,33,25);c.bezierCurveTo(31,26,30,27.5,30,29.5)
+    c.lineTo(32,29.5);c.bezierCurveTo(35,30,38,32,39.5,34);c.bezierCurveTo(38,36,35,38,32,38.5);c.lineTo(30,38.5)
+    c.bezierCurveTo(30,40.5,31,42,33,43);c.bezierCurveTo(35.5,44.5,34.5,48,31,48);c.bezierCurveTo(27,48,24,43,24,38.5)
+    c.lineTo(5.5,38.5);c.bezierCurveTo(7,58,7,78,0,100);c.lineTo(-.5,100);c.lineTo(-.5,0)
+    c.fill()
+    c.restore()
+  }
+  c.restore()
+  sleeve(c,blue)
 }
 
 // El sol se pone tras las Cíes vistas desde Samil, por el Freu da Porta.
