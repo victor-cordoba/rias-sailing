@@ -7,48 +7,55 @@ export const pivot:Point=[0,.83,4.045]
 export const handleHeight=(d:number)=>.014+.21*d-.038*d*d
 const handle=(d:number):Point=>[0,handleHeight(d),-d]
 
-// Boat-local metres. The lay-up follows the bend of the centreline. Keep
-// the section changes at the cheeks and the rubber grip, even at full lock.
+// Boat-local metres. A laminated tiller: deep where the cheeks clamp it,
+// slimmer and rounder towards the hand, with eased edges all the way and a
+// rounded end. The extension hinges on top, close to the end.
+export const hinge=1.29,tip=1.36
+const lay:[number,number,number][]=[[.034,.02,.021],[.05,.027,.031],[.09,.03,.034],[.20,.029,.034],
+  [.32,.027,.031],[.60,.022,.0245],[.95,.019,.02],[1.2,.018,.0182],[tip-.02,.018,.0182]]
+/** Half width and half height of the wood at `d` metres from the stock. */
+export function tillerSection(d:number):[number,number]{
+  if(d>=tip-.02){
+    // A quarter round closes the end.
+    const t=Math.min(1,(d-(tip-.02))/.02),k=Math.sqrt(Math.max(0,1-t*t))
+    return [.018*k,.0182*k]
+  }
+  let i=1
+  while(i<lay.length-1&&lay[i][0]<d)i++
+  const [a,w,h]=lay[i-1],[b,u,v]=lay[i]
+  const t=Math.max(0,Math.min(1,(d-a)/(b-a))),e=t*t*(3-2*t)
+  return [w+(u-w)*e,h+(v-h)*e]
+}
+/** Height of the pin of the extension joint over the tiller's own pivot. */
+export const hingeHeight=()=>handleHeight(hinge)+tillerSection(hinge)[1]+.013
 export function tillerHandle(helm:ReturnType<typeof batch>){
-  const inox=0xc1cdd1,alloy=0x63727c,rubber=0x263237
+  const inox=0xc1cdd1,alloy=0x63727c,rubber=0x1c2226
   for(const sign of [-1,1]){
-    const x=sign*.044
-    helm.rod([x,0,0],[x,.056,-.225],.017,inox)
-    helm.rod([x,-.036,0],[x,.021,-.222],.014,alloy)
-    helm.rod([x,0,0],[x+.015*sign,0,0],.037,inox)
+    const x=sign*.036
+    helm.rod([x,0,0],[x,.056,-.225],.015,inox)
+    helm.rod([x,-.036,0],[x,.021,-.222],.012,alloy)
+    helm.rod([x,0,0],[x+.012*sign,0,0],.034,inox)
   }
   for(const d of [0,.105,.194]){
     const y=d===0?0:handle(d)[1]
-    helm.rod([-.065,y,-d],[.065,y,-d],.011,alloy)
-    for(const side of [-1,1])helm.rod([side*.06,y,-d],[side*.068,y,-d],.015,inox)
+    helm.rod([-.052,y,-d],[.052,y,-d],.009,alloy)
+    for(const side of [-1,1])helm.rod([side*.048,y,-d],[side*.055,y,-d],.013,inox)
   }
-  const shaft=[
-    [.036,.025,.021],[.046,.041,.046],[.20,.04,.045],[.29,.039,.044],
-    [.59,.032,.039],[.94,.027,.032],[1.07,.025,.027]
-  ]
   const rings:Point[][]=[]
-  function section(d:number,w:number,h:number){
-    rings.push(Array.from({length:20},(_,i):Point=>{
-      const a=i*Math.PI/10
-      return [w*Math.cos(a),handleHeight(d)+h*Math.sin(a),-d]
+  // Rounded rectangle: flat laminations on the sides, eased corners.
+  function section(d:number){
+    const [w,h]=tillerSection(d)
+    rings.push(Array.from({length:24},(_,i):Point=>{
+      const a=i*Math.PI/12,c=Math.cos(a),s=Math.sin(a)
+      return [w*Math.sign(c)*Math.abs(c)**.7,handleHeight(d)+h*Math.sign(s)*Math.abs(s)**.7,-d]
     }))
   }
-  for(let i=1;i<shaft.length;i++){
-    const [a,w,h]=shaft[i-1],[b,u,v]=shaft[i]
-    const n=Math.ceil((b-a)/.05)
-    for(let j=0;j<n;j++){
-      const t=j/n
-      section(a+(b-a)*t,w+(u-w)*t,h+(v-h)*t)
-    }
-  }
-  const [end,w,h]=shaft[shaft.length-1]
-  section(end,w,h)
+  for(let d=lay[0][0];d<tip-.0201;d+=.04)section(d)
+  for(const t of [0,.3,.55,.75,.9,.97,.999])section(tip-.02+.02*t)
   helm.loft(rings,0xd69e62,handleHeight)
-  helm.rod(handle(1.05),handle(1.36),.028,rubber)
-  for(let i=0;i<19;i++){
-    const d=1.077+i*.014
-    helm.rod(handle(d),handle(d+.008),.0295,0x39464a)
-  }
-  for(const d of [1.048,1.34])helm.rod(handle(d),handle(d+.017),.032,inox)
-  helm.rod(handle(1.357),handle(1.37),.033,rubber)
+  // Steel saddle and pin of the extension joint, let into the top.
+  const [,top]=tillerSection(hinge),y=handleHeight(hinge)+top
+  helm.box(0,y+.001,-hinge,.024,.004,.052,inox)
+  for(const dz of [-.019,.019])helm.rod([0,y+.002,-hinge+dz],[0,y+.0045,-hinge+dz],.0042,alloy)
+  helm.rod([0,y+.002,-hinge],[0,y+.009,-hinge],.0085,rubber)
 }

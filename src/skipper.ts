@@ -5,11 +5,11 @@ import {atEase,handsFor,onFeet,type Standing} from './crew-stand.ts'
 import {gasparAboard,gasparFor,gasparPending,grounds,type Ground} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {cockpit} from './j80-cockpit.ts'
-import {handleHeight,pivot} from './j80-tiller.ts'
+import {hinge as stickHinge,hingeHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
-import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
-import {rimHand,steerHand} from './steer-hand.ts'
+import {dot,plus,minus,cross,unit,length,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
+import {rimHand} from './steer-hand.ts'
 import {dinghyPose} from './ilca-pose.ts'
 import {gaze} from './crew-gaze.ts'
 export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'pirata'|'capitan'|'gaspar'
@@ -30,6 +30,9 @@ const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b))
 // Milliseconds a helmsman on foot waits for the clothes that hang.
 const patience=4000
+// Metres from the joint on the tiller to the middle of the fist on the foam
+// grip, and from the rudder stock forward to the helmsman's bench.
+export const stickLength=.95,helmSeat=1.72
 export const crewFrames={turn,at,link,hinge,mix,plus}
 
 // Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
@@ -56,19 +59,19 @@ export function skipperPose(s:Watch,helm:number,slide=false){
   // of the tiller's tip and behind the mainsheet, low under the boom,
   // one foot first and the other after it.
   const step=(k:number)=>smooth(-.55-.25*k,.55-.25*k,side)
-  // With the tiller pulled right over to his own bench he sits further
-  // forward, so that it swings behind him and not into his side.
-  const yawT=-helm*.76,reach=1.14
-  const room=wheel||slide?0:.34*smooth(.25,.62,-sin(yawT)*side)*(1-shift)
+  // He sits ahead of the end of the tiller, as on the class boats: it
+  // swings behind him and the extension comes forward to his hand.
+  const yawT=-helm*.76,reach=stickHinge
   const seat:V=wheel?[.99*side,2.065-.05*shift+.012*pace*cos(2*stride(1)),4.165]:
-    slide?[.723*side,.866+.135*shift,pivot[2]-.82+1.03*shift]:[.723*side,.866-.1*shift,pivot[2]-.82-.5*shift-room]
+    slide?[.723*side,.866+.135*shift,pivot[2]-helmSeat+(helmSeat+.21)*shift]:
+      [.723*side,.866-.1*shift,pivot[2]-helmSeat+(helmSeat-1.32)*shift]
   // The trunk goes with the arm: it leans in when the tiller is pushed away
   // and sits back when it is pulled. At the wheel it turns with the hands.
   const push=wheel?0:clamp(sin(yawT)*reach*side,-.7,.7)*(1-shift)
   const lean=s.heel*rad*.42+side*.03-(wheel?.05*Math.sin(helm*2.36):0)
   const forward=wheel?.225:.21+(slide?.94:.45)*shift
-  const pitch=forward+.42*push
-  const body=turn(seat,yaw+(wheel?.07*Math.sin(helm*2.36):.22*side*push),pitch+bob,lean)
+  const pitch=forward+(push>0?.58:.3)*push
+  const body=turn(seat,yaw+(wheel?.07*Math.sin(helm*2.36):.34*side*push),pitch+bob,lean)
   const neck=at(body,0,.546,0)
   // The eyes go from the bow to the sail and to the water to windward, and
   // into the turn when the helm goes over.
@@ -76,22 +79,51 @@ export function skipperPose(s:Watch,helm:number,slide=false){
   const ahead=clamp(side*look.yaw+.25*helm,yaw-.8,yaw+.8)*(1-.6*shift)
   const head=turn(neck,wheel?.42*yaw+.7*ahead:ahead,.065+look.pitch*(1-shift)+(wheel?0:.1*shift)+bob,lean*.45)
   const frames:Frame[]=[body,head]
-  const base:V=[-sin(yawT)*reach,pivot[1]+handleHeight(reach),
+  const base:V=[-sin(yawT)*reach,pivot[1]+hingeHeight(),
     pivot[2]-cos(yawT)*reach]
   // The hand nearer the stern steers. Each one has the stick on its own
   // bench and for a moment, in the middle, both do.
   const holds=(k:number)=>wheel?0:smooth(-.35,.1,-k*side)
   const idle=turn(seat,yaw,forward+bob,lean)
   const centre:V=[0,base[1],pivot[2]-reach]
+  const waist=at(body,0,.17,0)
   const steer=(k:number)=>{
-    // Crossing, the stick goes round behind the back, by the hip, and so it
-    // does when the tiller comes right over to him.
-    const hip=at(idle,.29*k,.09,.07)
-    const rest=mix(at(idle,.132*k,.305,-.385),hip,shift)
-    const hand=steerHand(rest,base,centre,at(body,k*.195,.474,0),at(body,0,.3,0))
-    hand[1]=Math.max(hand[1],base[1]+.042*(1-shift))
-    // There the fist stays by the hip and the stick turns in it.
-    return mix(hand,hip,room/.34)
+    // Seated, the fist holds the foam grip in front of the chest and the
+    // stick keeps its length. Crossing, it goes round behind the back and
+    // the fist slides down the tube as far as it has to.
+    const rest=at(idle,.03*k,.44,-.27),behind:V=[seat[0]+.15*k,seat[1]+.21,seat[2]+.2]
+    const aim=mix(rest,behind,shift)
+    const slid=clamp(length(minus(behind,base)),.4,stickLength),long=stickLength+(slid-stickLength)*shift
+    let hand=plus(base,unit(minus(aim,base)),long)
+    const shoulder=at(body,k*.195,.474,0)
+    for(let i=0;i<4;i++){
+      const arm=minus(hand,shoulder),d=length(arm)
+      if(d>.61)hand=plus(shoulder,unit(arm),.61)
+      hand=plus(base,unit(minus(hand,base)),long)
+    }
+    // Pulled towards him, the stick passes in front of his ribs and never
+    // through them.
+    const to=minus(waist,base),far=Math.hypot(to[0],to[2]),h=minus(hand,base),run=Math.hypot(h[0],h[2])
+    const wrap=(a:number)=>a-2*pi*Math.round(a/(2*pi))
+    const middle=Math.atan2(to[0],to[2]),front=Math.sign(wrap(Math.atan2(rest[0]-base[0],rest[2]-base[2])-middle))||1
+    const need=Math.asin(Math.min(1,.27/Math.max(.27,far)))*(1-smooth(.15,.5,shift))*smooth(far-.32,far-.1,run)
+    const off=wrap(Math.atan2(h[0],h[2])-middle)*front
+    if(off<need){
+      const a=middle+front*need
+      hand=[base[0]+run*sin(a),hand[1],base[2]+run*cos(a)]
+    }
+    // and he lifts it over his thigh.
+    hand[1]=Math.max(hand[1],base[1]+(.042+.22*smooth(.3,.8,base[0]*side))*(1-shift))
+    hand=plus(base,unit(minus(hand,base)),long)
+    // Past the reach of the arm, the nearest point he can still hold.
+    const span=minus(shoulder,base),gap=length(span),most=.64
+    if(gap>=long+most)hand=plus(shoulder,unit(span),-most)
+    else if(length(minus(hand,shoulder))>most){
+      const u=unit(span),along=(long*long-most*most+gap*gap)/(2*gap)
+      const v=minus(hand,base),out=plus(v,u,-dot(v,u))
+      hand=plus(plus(base,u,along),unit(out),Math.sqrt(Math.max(0,long*long-along*along)))
+    }
+    return hand
   }
   const grip:V=wheel?[0,0,0]:mix(steer(1),steer(-1),smooth(-.2,.2,side))
   const stick=wheel?[0,1,0] as V:unit(minus(grip,base))
@@ -101,7 +133,7 @@ export function skipperPose(s:Watch,helm:number,slide=false){
     const hip=at(body,k*.102,0,0)
     const lift=wheel?.05*pace*(1-cos(stride(k)))*.5:.075*sin(pi*step(k))
     const foot:V=wheel?[.99*(side-pace*sin(stride(k))/(2*pi))+.184*k,1.175+lift,4.24+.109*k*cos(8*side)]:
-      [.305*(2*step(k)-1)+.145*k,cockpit.sole+.086+lift,seat[2]-(slide?.5:.58-.45*shift)-.067*k*side]
+      [.305*(2*step(k)-1)+.145*k,cockpit.sole+.086+lift,seat[2]-(slide?.5:.25*shift-.12)-.067*k*side]
     const knee=hinge(hip,foot,[-.21*side+(wheel?.12+.1*shift:.43-.12*shift)*k,wheel?.04:1,-1],.447,.429)
     const shoulder=at(body,k*.195,.474,0)
     const held=holds(k)
@@ -131,7 +163,7 @@ export function skipperPose(s:Watch,helm:number,slide=false){
       link(knee,foot),turn(foot,yaw*.5+.14*k))
   }
   // The end of the extension comes out past the fist that holds it.
-  frames.push(link(base,plus(grip,stick,.055)))
+  frames.push(link(base,wheel?plus(grip,stick,.055):plus(base,stick,stickLength+.055)))
     const tail:V=[seat[0],wheel?1.13:.78-(slide?0:.3*shift),seat[2]+(wheel?.19:.24)]
   frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,cockpit.sole,1.72]))
   return {frames,base,grip,duck,shafts}
@@ -534,11 +566,24 @@ function tailor(id:SkipperId,harness=false){
   }
   const trimCount=faces.length
   {
-    // J/80: a telescoping tiller extension with a swivel in the rubber grip.
+    // J/80: a telescoping tiller extension. Heights are fractions of the
+    // distance from the hinge to the end, radii are metres: rubber joint,
+    // 20 mm outer tube, locking collar, 16 mm inner tube and a 32 mm foam
+    // grip with shallow grooves and a rounded end.
     joint=14
-    profile([[0,.009,.009],[.6,.009,.009],[.61,.007,.007],[.84,.007,.007],
-      [.85,.014,.014],[1.018,.014,.014]],tread,8)
-    stripe(.57,.011,.011,.04,steel)
+    const anodised=0x22282c,rubber=0x15191c,foam=0x2e383d
+    profile([[-.004,.0118,.0118],[.014,.0122,.0122],[.022,.0066,.0066],
+      [.03,.0066,.0066],[.038,.0122,.0122],[.076,.0118,.0118]],rubber,12)
+    profile([[.074,.01,.01],[.52,.01,.01]],anodised,12)
+    profile([[.512,.0102,.0102],[.518,.0128,.0128],[.554,.0128,.0128],[.562,.0082,.0082]],steel,12)
+    profile([[.56,.008,.008],[.672,.008,.008]],0x9aa7ab,12)
+    const rows:Row[]=[[.664,.0082,.0082],[.67,.013,.013],[.68,.016,.016]]
+    for(let i=0;i<7;i++){
+      const y=.7+i*.042
+      rows.push([y+.036,.016,.016],[y+.042,.0146,.0146],[y+.048,.016,.016])
+    }
+    rows.push([1.004,.0155,.0155],[1.013,.012,.012],[1.018,.004,.004])
+    profile(rows,foam,12)
   }
   return {vertices,uv,faces,colors,joints,harnessStart,trimCount}
 }
@@ -595,7 +640,9 @@ function figure(id:SkipperId,harness=false){
         if(loose)mesh.add(loose.mesh)
       }
     }
-    const person=upright&&standing||extension&&loose||body
+    // The eased model has its left hand open, for the knee. When that is
+    // the hand on the stick, the one with both fists closed sails.
+    const person=upright&&standing||extension&&!shafts?.[0]&&loose||body
     if(body)body.mesh.visible=person===body
     if(fitted)fitted.visible=person===body
     if(loose)loose.mesh.visible=person===loose

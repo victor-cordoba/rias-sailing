@@ -3,6 +3,7 @@ import * as T from 'three/webgpu'
 import {cord} from './ropework.ts'
 import {sheaves,shells,turnOf} from './sheaves.ts'
 import {jibSheet,jibRope,jibRun,carWheel,clewWheel} from './cat-jib-sheet.ts'
+import {gripRows,jointRows} from './turned.ts'
 import {skipperFigure,crewFrames,mate,type SkipperId} from './skipper.ts'
 import type {State} from './sim.ts'
 import {catPose} from './cat-pose.ts'
@@ -46,8 +47,38 @@ function strands(group:T.Group,braid:boolean){
   return {line,finish}
 }
 
+// The tiller extension: rubber joint on the crossbar, 19 mm anodised tube
+// and a 26 mm foam grip that the hand holds near its end. Only the tube
+// stretches as the hand slides.
+function extensionStick(group:T.Group){
+  const lathe=(rows:[number,number][])=>new T.LatheGeometry(rows.map(([y,r])=>new T.Vector2(r,y)),16)
+  const dark=new T.MeshStandardMaterial({color:0x1d2327,roughness:.36,metalness:.32})
+  const soft=new T.MeshStandardMaterial({color:0x30393e,roughness:.92})
+  const root=new T.Group()
+  root.name='Cat 16 · Prolongador'
+  const joint=new T.Mesh(lathe([[.012,.0001],[.012,.011],...jointRows(.014,.011),[.062,.0095]]),soft)
+  const tube=new T.Mesh(lathe([[0,.0095],[1,.0095]]),dark)
+  const grip=new T.Mesh(lathe(gripRows(0,.39,.013,.0096)),soft)
+  for(const part of [joint,tube,grip])part.frustumCulled=false
+  root.add(joint,tube,grip)
+  group.add(root)
+  const from=new T.Vector3(),to=new T.Vector3(),up=new T.Vector3(0,1,0)
+  function set(base:Point,hand:Point){
+    from.fromArray(base)
+    to.fromArray(hand).sub(from)
+    const length=to.length()
+    root.position.copy(from)
+    root.quaternion.setFromUnitVectors(up,to.normalize())
+    const start=Math.max(.2,length-.3)
+    tube.position.y=.06
+    tube.scale.y=start-.058
+    grip.position.y=start
+  }
+  return {set}
+}
+
 export function catCrew(group:T.Group){
-  const gear=strands(group,false),sheet=strands(group,true)
+  const gear=strands(group,false),sheet=strands(group,true),stick=extensionStick(group)
   const people=new Map<SkipperId,ReturnType<typeof skipperFigure>>()
   function show(id:SkipperId,pose:ReturnType<typeof catPose>){
     let actor=people.get(id)
@@ -163,9 +194,7 @@ export function catCrew(group:T.Group){
       sheet.line(forward.grip,plus(forward.grip,[-.031*s.crewSide,-.16,.048]),.0044,0x287887)
     }
     const handle=aboard?aft.grip:plus(rest(.64,1.15),[0,.012,0])
-    const grip=mix(aft.base,handle,.84)
-    gear.line(aft.base,grip,.009,black)
-    gear.line(grip,mix(aft.base,handle,1.055),.015,0x34444a)
+    stick.set(aft.base,handle)
     gear.finish()
     sheet.finish()
     return aft.head

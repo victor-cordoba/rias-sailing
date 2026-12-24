@@ -4,6 +4,7 @@ import {boardRise} from './samil-bank.ts'
 import {cord,lines} from './ropework.ts'
 import {dinghyBilge,dinghyFrame} from './sections.ts'
 import {deckBatch} from './deck.ts'
+import {turned,gripRows,jointRows} from './turned.ts'
 
 type Point = [number,number,number]
 
@@ -360,16 +361,21 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   for(const dz of [-.372,-.334])helm.rod([-.016,.019,dz],[-.016,.023,dz],.0037,steel)
   helm.rod([-.026,.009,-.383],[-.022,.019,-.57],.0032,red)
   helm.rod([-.024,.018,-.567],[-.021,.02,-.581],.0052,red)
-  helm.rod([0,.009,.04],[0,.057,-.985],.016,black)
-  helm.rod([0,.055,-.932],[0,.059,-.99],.0185,grey)
-  helm.disc(0,.06,-.96,.011,.037,black)
+  // Anodised tube with plugged ends, the wear sleeve and the rubber joint.
+  helm.loft(turned([0,.009,.04],[0,.059,-.99],[[0,.002],[.003,.011],[.008,.0148],[.016,.016],
+    [1.014,.016],[1.022,.0148],[1.028,.011],[1.0312,.002]]),black)
+  helm.loft(turned([0,.055,-.932],[0,.059,-.99],[[0,.0162],[.003,.0178],[.007,.0186],
+    [.05,.0186],[.054,.0178],[.057,.0162]]),grey)
+  helm.loft(turned([0,.066,-.96],[0,.112,-.96],[[0,.002],[.002,.0105],...jointRows(.004,.0105),[.05,.002]]),0x15191c)
   const extension=new T.Group()
   extension.position.set(0,.096,-.96)
   tiller.add(extension)
   const stick=deckBatch(extension,.15,.54)
-  stick.rod([0,0,0],[0,.052,-.965],.01,grey)
-  stick.rod([0,.041,-.71],[0,.055,-.981],.014,black)
-  stick.rod([0,.05,-.947],[0,.055,-.988],.015,sheet)
+  // 22 mm carbon tube and a 30 mm foam grip, as on the class extensions.
+  const cap:[number,number,number]=[0,.0555,-.9884]
+  stick.loft(turned([0,0,0],cap,[[0,.002],[.004,.0085],[.03,.0085],[.034,.0124],[.058,.0124],
+    [.063,.011],[.672,.011]]),0x1b1f22)
+  stick.loft(turned([0,0,0],cap,gripRows(.664,.99,.015,.0112)),0x353e42)
   stick.finish()
   helm.finish()
   parts.finish()

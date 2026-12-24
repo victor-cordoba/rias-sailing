@@ -104,7 +104,7 @@ test('J/80 · el canal de las mordazas deja pasar las drizas de 12 mm',()=>{
   }
 })
 
-import {tillerHandle,pivot,handleHeight} from '../src/j80-tiller.ts'
+import {tillerHandle,pivot,handleHeight,hingeHeight} from '../src/j80-tiller.ts'
 import {skipperPose} from '../src/skipper.ts'
 import {sailLight} from '../src/sail-light.ts'
 import {rigLight} from '../src/rig-light.ts'
@@ -153,7 +153,7 @@ test('J/80 · la lámina recorre la caña y la mano sigue el mango en los dos to
     if(!laminate.getY(i))continue
     sections.add(d)
     assert.ok(Math.abs(position.getY(i)-handleHeight(d)-laminate.getX(i))<1e-6)
-    assert.ok(d>.034&&d<1.071)
+    assert.ok(d>.033&&d<1.3601)
   }
   const cuts=[...sections].sort((a,b)=>a-b)
   assert.ok(cuts.length>20)
@@ -165,7 +165,9 @@ test('J/80 · la lámina recorre la caña y la mano sigue el mango en los dos to
     const hand=tiller.worldToLocal(grip)
     assert.ok(Math.abs(hand.x)<1e-6)
     assert.ok(-hand.z>1.076&&-hand.z<1.34)
-    assert.ok(Math.abs(hand.y-handleHeight(-hand.z))<1e-6)
+    // La junta del prolongador va encima de la madera, no en su eje.
+    assert.ok(Math.abs(hand.y-hingeHeight())<1e-6)
+    assert.ok(hand.y-handleHeight(-hand.z)>.025)
   }
 })
 

@@ -28,14 +28,19 @@ test('Timonel · la mano, el codo y el hombro acompañan la caña en los tres ba
         // Goes the way of the tiller, and never jumps ahead of it. Hard
         // over in the dinghy the fist slides back a little along the tube.
         const moved=grip[0]-before.grip[0],led=base[0]-before.base[0]
-        assert.ok(moved*Math.sign(led)>(boat==='ilca'&&Math.abs(i)>31?-.045:-.012),[boat,side,i,moved].join(' '))
+        // Con la caña hacia él, el prolongador largo del J/80 gira por delante
+        // de las costillas y el puño vuelve un poco hacia dentro.
+        assert.ok(moved*Math.sign(led)>(boat==='ilca'&&Math.abs(i)>31?-.045:boat==='j80'?-.02:-.012),[boat,side,i,moved].join(' '))
         assert.ok(apart(grip,before.grip)<.075,[boat,side,i,apart(grip,before.grip)].join(' '))
         assert.ok(apart(arm[1].p,before.elbow)<.12,[boat,side,i,'codo',apart(arm[1].p,before.elbow)].join(' '))
       }
       before={grip,base,elbow:arm[1].p}
     }
     const [a,b]=[-.35,.35].map(h=>pose(boat,side,h,wire))
-    assert.ok(Math.abs(b.grip[0]-a.grip[0])>.45*Math.abs(b.base[0]-a.base[0]),boat+' '+side)
+    // El prolongador largo del J/80 corre de popa a proa: la mano acompaña
+    // a la caña sobre todo hacia delante y hacia atrás.
+    const travel=boat==='j80'?apart(b.grip,a.grip):Math.abs(b.grip[0]-a.grip[0])
+    assert.ok(travel>.45*Math.abs(b.base[0]-a.base[0]),boat+' '+side)
   }
 })
 
