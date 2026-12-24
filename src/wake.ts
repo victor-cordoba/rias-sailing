@@ -168,12 +168,12 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
     for(let i=0;i<size;i++){
       const p=trail[i+skip],age=Math.max(0,s.time-p.time)
       const fade=Math.max(0,1-age/8)**2*p.power*Math.min(1,(size-i-1)/6)
-      const birth=T.MathUtils.smoothstep(age,0,.38)
+      const birth=T.MathUtils.smoothstep(age,0,ride?.2:.38)
       for(let j=0;j<4;j++){
         const sign=j<2?-1:1
         const scallop=Math.sin(p.time*5+sign*.8)+.28*Math.cos(age*9)
         const loose=Math.min(2.2,p.hit)
-        const width=1.04*beam+age*(.32+.39*p.power)*(.72+.28*loose)+(j%2?1:-1)*((.29+.095*scallop)*beam+age*.115)
+        const width=1.04*beam+age*(.32+.39*p.power)*(.72+.28*loose)+(j%2?1:-1)*((.29+.095*scallop)*beam*(ride?.75+.42*loose:1)+age*.115)
         const u=p.x-sign*p.dz*width,v=p.z+sign*p.dx*width
         const index=bow+i*6+j
         pos.setXYZ(index,u,projected?0:water(u,v)+.028,v)
@@ -191,7 +191,11 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
         pos.setXYZ(k,u,projected?0:water(u,v)+.021,v)
         uv.setXY(k,j,p.distance/3.97-centerTile-age*.017)
         const aeration=T.MathUtils.smoothstep(age,0,.29)*(.41+.13*Math.sin(p.time*3.8))
-        color.setXYZW(k,.36,.75,.79,Math.min(1,fade*p.power*aeration*(.45+.55*Math.min(2,p.hit))/(1+.24*age)))
+        // Right behind the transom the water boils white. It goes green as
+        // the big bubbles burst, in lumps like everything else.
+        const boil=ride?Math.exp(-age/(.55+.5*Math.min(2,p.hit)))*Math.min(1,age*7)*p.power:0
+        const green=aeration*(.45+.55*Math.min(2,p.hit))/(1+.24*age)
+        color.setXYZW(k,.36+.42*boil,.75+.17*boil,.79+.14*boil,Math.min(1,fade*(p.power*green+boil*(.42+.3*Math.min(1.6,p.hit)))))
       }
     }
     if(projected)projected.update(cx,cz)
