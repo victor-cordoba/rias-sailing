@@ -273,6 +273,8 @@ Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**
 
 **Si tocas tierra o un muelle**, el ángulo y la velocidad de aproximación influyen en el golpe. Si varas, el casco queda inmóvil y **Desencallar** permanece disponible. Tras un golpe contra un muelle, usa **Separar el casco** a baja velocidad y busca agua libre. El botón **↻** reinicia la salida y repara los daños simulados.
 
+**El aparejo también choca.** Si la botavara o la vela tocan un muelle, un pilar o una pared de roca, la botavara se mete hacia dentro, la vela pierde el viento y el barco se frena: caza la escota y sepárate. El palo no cede: contra un tablero bajo o un pilar, el barco se para y puede haber daños.
+
 ## Mandos
 
 | Mando | Pantalla táctil o ratón | Teclado |

@@ -13,7 +13,11 @@ import {defaults,rad,signed,start,type State} from './sim.ts'
 
 export type Obstacle={x:number,z:number,radius:number,vx?:number,vz?:number,hull?:WaterShape,
   /** The crew has fenders out on this side. */
-  soft?:boolean}
+  soft?:boolean,
+  /** Metres over the datum up to which it stops a boom or a mast. */
+  top?:number,
+  /** A span: the hull passes below and only the rig above this height meets it. */
+  clear?:number}
 export type Sounding=(x:number,z:number)=>number
 
 // Bearings describe what the camera initially looks at, independently of heading.
@@ -84,6 +88,7 @@ export function solidContact(s:State,land:Sounding,objects:Obstacle[]):Touch|und
     if(!Number.isFinite(h))return {reason:'Límite de la zona',x,z,arm:k,offset}
     if(h>0)return {reason:'Encallado',x,z,arm:k,offset}
     for(const o of objects){
+      if(o.clear!==undefined)continue
       if(o.hull){
         const hull=o.hull
         if(i!==0||offset>0||hull===checked)continue

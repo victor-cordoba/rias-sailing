@@ -29,6 +29,7 @@ import {nearSpan} from './toralla-site'
 import {beachAt} from './beach-profile'
 import {keelDraft,rudderLift,sandy,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
+import {resolveRig} from './rig-contact'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
@@ -253,7 +254,7 @@ async function launch(){
   let custom:typeof starts[number]|undefined
   const chartPlace=new Option('Salida en carta','chart')
   let cruise=true,extraTraffic=false,practising=false
-  let lastStrike:Strike|undefined,hitTime=-Infinity,lastPush=-Infinity
+  let lastStrike:Strike|undefined,hitTime=-Infinity,lastPush=-Infinity,rigTime=-Infinity
   const impacts=impactHistory()
   let shownLoss=-1
   const health=document.querySelectorAll<HTMLMeterElement>('.hull-health meter')
@@ -1526,8 +1527,19 @@ async function launch(){
       race?.tick(s)
       const objects=nearby(s)
       liftClear(1/60)
-      const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):pier?objects.concat(pier):objects,impacts,tide.level)
-      if(hit){
+      const around=race?objects.concat(race.contacts):pier?objects.concat(pier):objects
+      // The hull first. Under the guide the rig is left alone, as it steers by the hull.
+      const hit=resolveContact(s,previousPose,land,around,impacts,tide.level)??(guide?undefined:resolveRig(s,previousPose,land,around,tide.level,impacts))
+      if(hit?.rig){
+        // A spar resting on a wall is one touch, however long it rubs.
+        const fresh=s.time-rigTime>.3
+        rigTime=s.time
+        if(hit.loss||fresh)lastUi=-500
+        if(hit.loss&&'knock' in mission)mission.knock()
+        if((hit.loss||fresh&&hit.closing>.25)&&output.running)audio.knock(false,Math.max(1.2,hit.closing))
+        hitTime=s.time
+        lastStrike=hit
+      }else if(hit){
         if(hit.loss||!lastStrike)lastUi=-500
         if(cruise&&!guide&&!race&&breakRudder(s,hit))audio.knock(true,3)
         if(hit.loss&&'knock' in mission)mission.knock()
@@ -1653,6 +1665,10 @@ async function launch(){
         const obstacle=hit.traffic?'Abordaje':hit.reason==='Encallado'?'Varada':hit.reason
         alert=obstacle+(hit.reason==='Límite de la zona'||s.damage?'':' · Sin daños')
         hint=hit.reason==='Límite de la zona'?'Vuelve a la zona de juego':hit.traffic?'Deja pasar la embarcación':'Busca agua libre'
+        if(hit.rig){
+          alert=(hit.rig==='mast'?'¡El palo ha tocado!':hit.rig==='sail'?'¡La vela roza!':'¡La botavara ha tocado!')+(s.damage?'':' · Sin daños')
+          hint=hit.held?'El aparejo no pasa por ahí. Da la vuelta':'Caza la escota y sepárate'
+        }
         if(s.grounded||!hit.traffic&&waterSpeed(s)<1.45&&s.time-lastPush>=1.5){
           action='push'
           label=hit.reason==='Encallado'?'Desencallar':'Separar el casco'
