@@ -171,6 +171,7 @@ async function check(width, height, built = false, extra = false) {
     async function shoreReview(indices){
       for(const i of indices){
         await page.locator('summary').click()
+        await ui('departure').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
         await page.waitForFunction(name=>document.querySelector('#goal').textContent.includes(name),label)
@@ -317,14 +318,14 @@ async function check(width, height, built = false, extra = false) {
         }
         if(!extra&&[2,3,5].includes(i)){
           await page.locator('summary').click()
-          await ui('image').click()
+          await ui('weather').click()
           await ui('light').selectOption(i===2?'mist':i===3?'noon':'sunset')
           await page.locator('summary').click()
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
           await capture('luz-'+i)
           assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('dusk')),i===5)
           await page.locator('summary').click()
-          await ui('image').click()
+          await ui('weather').click()
           await ui('light').selectOption('afternoon')
           await page.locator('summary').click()
         }
@@ -389,13 +390,15 @@ async function check(width, height, built = false, extra = false) {
     }
     if(width===1194 && await ui('ria').getAttribute('aria-pressed')==='true'){
       await page.locator('summary').click()
-      await ui('assist').selectOption('auto')
+      await ui('craft').click()
+      await page.locator('[data-for=assist]').click()
+      assert.equal(await ui('assist').inputValue(),'auto')
       assert.equal(await ui('sheet').isDisabled(),true)
       await page.locator('summary').click()
     }
     if(built){
       await page.locator('summary').tap()
-      await ui('tours').tap()
+      await ui('departure').tap()
       await ui('atlantic').tap()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
       await ui('pause').tap()
@@ -416,7 +419,7 @@ async function check(width, height, built = false, extra = false) {
     }
     if(width===390||built){
       await page.locator('summary').click()
-      await ui('tours').click()
+      await ui('departure').click()
       await ui('passage').click()
       await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Vano de Rande'))
       assert.equal(await ui('wind-from').inputValue(),'345')

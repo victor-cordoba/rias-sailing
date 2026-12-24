@@ -72,6 +72,7 @@ await page.keyboard.press('Escape')
 await page.waitForFunction(()=>!document.querySelector('#crew-select'))
 assert.equal(await ui('crew').inputValue(),'infiesta')
 await page.locator('#settings summary').tap()
+await ui('craft').tap()
 await ui('crew').selectOption('nemo')
 await ui('crew-view').tap()
 if(await ui('crew-view').getAttribute('aria-pressed')==='false'){
