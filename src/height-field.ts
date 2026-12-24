@@ -1,6 +1,7 @@
 import {vaoGrid,vaoSurface} from './vao-site.ts'
 import {torallaSurface} from './toralla-site.ts'
 import {samilGrid,samilSurface} from './samil-site.ts'
+import {lagaresSurface} from './lagares-site.ts'
 import {breakwater,museumSurface} from './alcabre-site.ts'
 import {terminal,apronSurface} from './bouzas-site.ts'
 import {straitSurface} from './simon-site.ts'
@@ -119,7 +120,8 @@ export async function coastField(encoded:string,detail:string){
   const isles={x0:7936,z0:-7456,east:8384,south:-6816}
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
-  if(covers(samilGrid))patches.push(districtGrid(base,'samil',samilGrid,samilSurface))
+  if(covers(samilGrid))patches.push(districtGrid(base,'samil',samilGrid,
+    (x,z,original)=>lagaresSurface(x,z,samilSurface(x,z,original))))
   if(covers(vaoGrid))patches.push(districtGrid(base,'vao',vaoGrid,vaoSurface))
   // The seafront of Baiona lies across the corner of three tiles. Its coarse
   // vertices change too, so that all three fine grids share their edges.

@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 import * as T from 'three/webgpu'
 import {coastField} from '../src/height-field.ts'
 import {samilGrid,samilMark,samilWatch,sandEdge,samilSand} from '../src/samil-site.ts'
+import {lagaresBank} from '../src/lagares-site.ts'
 import {samilWater,samilSurf} from '../src/samil-surf.ts'
 import {waterGrid} from '../src/water-grid.ts'
 import {manualTide} from '../src/tide.ts'
@@ -20,7 +21,7 @@ test('Samil y Alcabre comparten tesela sin tocarse ni perder la interpolación e
   const measured=patches.find(p=>!p.interpolated)
   assert.equal(measured.step,8)
   assert.equal(patch.step,8)
-  assert.equal(patch.width*patch.rows,17949)
+  assert.equal(patch.width*patch.rows,23901)
   assert.ok(measured.south<patch.z0)
   for(const p of [patch,measured]){
     let changed=0
@@ -30,13 +31,13 @@ test('Samil y Alcabre comparten tesela sin tocarse ni perder la interpolación e
       if(p===patch)assert.equal(p.land[k],Math.max(0,original))
       if(p.surface[k]!==original){
         assert.ok(i>0&&i<p.width-1&&j>0&&j<p.rows-1)
-        if(p===patch)assert.ok(z>3136&&z<4416&&x>sandEdge(z)-54&&x<sandEdge(z)+140)
+        if(p===patch)assert.ok(z>3136&&z<4416&&x>sandEdge(z)-54&&x<sandEdge(z)+140||lagaresBank(x,z)<=40)
         changed++
       }
     }
     assert.ok(changed>0)
   }
-  for(const [x,z] of [[samilGrid.x0-2,3497],[-3962,2904],[-3804,4500]]){
+  for(const [x,z] of [[samilGrid.x0-2,3497],[-3962,2904],[-3804,5000]]){
     assert.equal(height(x,z),Math.max(0,base.sample(x,z)))
   }
   let error

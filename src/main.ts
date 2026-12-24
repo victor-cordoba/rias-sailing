@@ -26,6 +26,7 @@ import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnT
 import {coach} from './assistance'
 import {contact,departureState,firstStart,starts} from './navigation'
 import {nearSpan} from './toralla-site'
+import {nearLagaresBridge} from './lagares-site'
 import {beachAt} from './beach-profile'
 import {keelDraft,rudderLift,sandy,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
@@ -1690,6 +1691,9 @@ async function launch(){
         if(nearSpan(s,90)){
           alert='Puente de Toralla'
           hint='Paso cerrado al mástil · Rodea la isla'
+        }else if(nearLagaresBridge(s,45)){
+          alert='Ponte do Lagares'
+          hint='El palo no pasa bajo el tablero'
         }else if(underKeel(s,tide.level)<(s.boat==='j80'||s.boat==='oceanis'?.8:.4)){
           const place=beachAt(s.x,s.z)?.name??(sandy(s.x,s.z)?'Arena':'Roca')
           alert='Poco fondo · '+place

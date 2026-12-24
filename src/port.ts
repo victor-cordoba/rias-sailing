@@ -5,6 +5,8 @@ import {carrierHull,hullCoating,parkedCar} from './ro-ro.ts'
 import {buildVao} from './vao.ts'
 import {duneGrass} from './dune-grass.ts'
 import {registerToralla} from './toralla.ts'
+import {registerLagares,lagaresPads} from './lagares.ts'
+import {lagaresHeadroom} from './lagares-site.ts'
 import {tower} from './toralla-site.ts'
 import {buildSamil} from './samil.ts'
 import {samilPads} from './samil-leisure.ts'
@@ -1503,6 +1505,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const updateLines=buildBouzas(area,height,port)
   for(const kind of kinds)upload(kind,4400,'Bouzas')
   const detailToralla=registerToralla(area)
+  const spanFrom=portObstacles.length
+  const detailLagares=registerLagares(area)
+  // The deck is a span and the two piers stay solid. `clear` is read by the
+  // rig contact: until it exists here, the deck stops the hull as well.
+  for(const o of portObstacles.slice(spanFrom))if(o.radius>1)(o as Obstacle&{clear?:number}).clear=lagaresHeadroom
   for(const kind of kinds)upload(kind,8200,'Torre de Toralla')
   buildAlcabre(area,height)
   for(const kind of kinds)upload(kind,3100,'Alcabre')
@@ -1514,7 +1521,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   let fort:T.Mesh|undefined
   // The Parador and its walls have their own plans in monterreal.ts.
   for(const [x,z,r] of [[-10070,13130,150],[-10040,13300,150],[-9930,13180,110],[-9850,13230,110]])built.push({x,z,r})
-  built.push(...samilPads,...panxonPads)
+  built.push(...samilPads,...panxonPads,...lagaresPads)
   const casario=homes(scene,height,sky,homeTiles,built)
   let seafront:ReturnType<typeof paseo>|undefined
   let baionaBuilt=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false
@@ -1535,6 +1542,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     }
     if(!samilBuilt&&Math.hypot(x+3900,z-3776)<3580){
       buildSamil(area,height)
+      detailLagares(height)
       for(const kind of kinds)upload(kind,902,'Samil')
       samilBuilt=true
     }
