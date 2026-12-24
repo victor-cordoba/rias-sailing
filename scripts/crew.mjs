@@ -24,7 +24,7 @@ const flick=way=>page.evaluate(way=>{
     gui.dispatchEvent(new PointerEvent(type,{pointerId:7,clientX:x+dx,clientY:innerHeight*.35,bubbles:true}))
 },way)
 const ready=()=>page.waitForFunction(()=>document.querySelector('#crew-wait').hidden)
-await page.goto('http://127.0.0.1:4173/')
+await page.goto('http://127.0.0.1:4173/?barco=j80')
 await page.waitForFunction(()=>document.querySelector('#splash').hidden)
 await ui('pause').tap()
 await ui('skipper').tap()

@@ -2,6 +2,7 @@
 
 ## 0.20.0 · La ría de verdad
 
+- **Inicio nuevo, «Regata»**. El juego abre con tu barco navegando en 3D, el nombre en bandas inclinadas y un toque para zarpar. La primera vez sales ante las Cíes con la puesta de sol, y si tenías una partida a medias, el inicio la enseña donde la dejaste. La salida de Vigo sigue en Ajustes. Las banderas acompañan solo a la carga y los titulares pasan a la letra Kanit.
 - **Edificios y relieve reales**. Vigo y su Náutico, Cangas, Moaña, Samil, Toralla, Coruxo, Nigrán y Baiona llevan los edificios de su sitio, con su planta, altura y color de tejado, sobre la foto aérea de 2023 de la Xunta. Se cargan solo al acercarse.
 - **Baiona rehecha**. Monterreal, su muralla, el puerto, los pantalanes y La Pinta están donde les toca, con el relieve de la Xunta. La salida «Baiona · La Pinta» cambia de sitio.
 - **Costa da Vela, Cabo Home, Punta Couso y las Cíes** con relieve de 2 m en laderas y cantiles.

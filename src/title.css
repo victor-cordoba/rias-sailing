@@ -1,0 +1,110 @@
+/* Inicio «Regata»: bandas inclinadas sobre la ría. --u es una unidad del dibujo,
+   pensado en 390 de ancho. En apaisado manda el alto. */
+#splash:not([hidden]),#title{--u:calc(min(100vw,52vh)/390);--tilt:-9deg}
+@media(orientation:landscape){#splash:not([hidden]){--u:calc(min(70vw,90vh)/390)!important}#splash:not([hidden]),#title{--u:calc(min(60vw,52vh)/390);--tilt:-5deg}}
+
+/* Carga: el muro coral, la banda marina y los fardos que se abren en ella. */
+#splash:not([hidden]){position:fixed;inset:0;z-index:30;overflow:hidden;color:var(--paper);background:var(--sunset)}
+#splash .tira{top:52%}
+#splash h1{position:absolute;left:max(calc(var(--u)*34),env(safe-area-inset-left));bottom:calc(100% + var(--u)*16);margin:0;
+  font:400 calc(var(--u)*29)/1 var(--display);text-transform:uppercase;white-space:nowrap}
+#splash .faja{padding:calc(var(--u)*24) 0 calc(var(--u)*20) max(calc(var(--u)*24),env(safe-area-inset-left))}
+#splash #status{position:relative;top:0;width:auto;margin:calc(var(--u)*18) 0 0;text-align:left;min-height:1.4em;
+  color:var(--paper);font:400 max(16px,calc(var(--u)*21))/1.4 var(--display)}
+#splash.fallo #status{max-width:min(86vw,34em)}
+#status span{display:inline-block;animation:type-in 1.25s steps(19,end)}
+@keyframes type-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+
+.tira{position:absolute;left:0;width:100%;height:0;rotate:var(--tilt)}
+.tira>:is(span,div){position:absolute;left:0;right:0;display:block;transform:translateY(-50%)}
+.tira>:is(span,div)::before{content:'';position:absolute;inset:0 -30vw;background:var(--band);
+  border-top:calc(var(--u)*var(--sill)) solid var(--amber);border-bottom:calc(var(--u)*var(--keel)) solid var(--navy)}
+.tira{--sill:0;--keel:0}
+.tira.alta{--band:var(--sunset);--keel:12}
+.tira.baja{--band:var(--navy);--sill:12}
+.tira>*>*{position:relative}
+
+#title{position:fixed;inset:0;z-index:29;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;
+  background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--paper);text-align:left;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;font-family:var(--display)}
+#title:active{filter:none}
+#title:focus-visible{outline:none}
+#title:focus-visible .zarpar{outline:3px solid var(--amber);outline-offset:8px;border-radius:8px}
+#title img{display:block;pointer-events:none}
+body.titling>*:not(canvas,#title,#splash,script){visibility:hidden}
+body:has(#title)>:is(header,footer,#lesson,#location,#deck-talk){transition:opacity .45s}
+body.titling>:is(header,footer,#lesson,#location,#deck-talk){opacity:0}
+
+/* Dos golpes de letra, uno por plano. */
+#title .golpe{position:absolute;visibility:hidden}
+#title .una{width:calc(var(--u)*234);left:calc(50% - var(--u)*150);top:20%}
+#title .dos{width:calc(var(--u)*344);left:calc(50% - var(--u)*172);top:54%}
+#title[data-act=una] .una,#title[data-act=dos] .dos{visibility:visible;animation:golpe .56s linear both}
+@keyframes golpe{from{transform:rotate(var(--tilt)) scale(1.16)}14%{transform:rotate(var(--tilt))}to{transform:rotate(var(--tilt)) translateX(calc(var(--u)*24))}}
+
+#title .tira{visibility:hidden}
+#title:is([data-act=nombre],[data-act=fuera]) .tira{visibility:visible}
+#title .alta{top:30%}
+#title .baja{top:75%}
+#title .alta>span{height:calc(var(--u)*182)}
+#title .baja>span{height:calc(var(--u)*164)}
+#title b{position:absolute;display:block}
+#title .voz{width:calc(var(--u)*373)}
+#title .alta b{left:max(calc(var(--u)*12),env(safe-area-inset-left));bottom:calc(var(--u)*23)}
+#title .baja b{left:max(calc(var(--u)*12),env(safe-area-inset-left));top:calc(var(--u)*26)}
+#title .nota{position:absolute;left:max(calc(var(--u)*48),env(safe-area-inset-left));bottom:calc(100% + var(--u)*8);height:calc(var(--u)*42)}
+#title .baja .nota{height:calc(var(--u)*38);left:calc(var(--u)*34)}
+#title em{position:absolute;left:max(calc(var(--u)*18),env(safe-area-inset-left));top:calc(100% + var(--u)*10);font:400 max(15px,calc(var(--u)*20))/1.3 var(--display);
+  white-space:nowrap;text-shadow:0 1px 10px var(--navy),0 0 3px var(--navy)}
+@media(orientation:landscape){
+  #title .alta{top:20%}
+  #title .baja{top:78%}
+  #title .alta b{left:max(5vw,env(safe-area-inset-left))}
+  #title .alta .nota{left:calc(var(--u)*30 + max(5vw,env(safe-area-inset-left)))}
+  #title .baja b{left:auto;right:max(5vw,env(safe-area-inset-right))}
+  #title .baja .nota{left:auto;right:calc(max(5vw,env(safe-area-inset-right)) + var(--u)*300)}
+  #title em{left:max(5vw,env(safe-area-inset-left));top:auto;bottom:calc(var(--u)*14)}
+}
+#title .zarpar{position:absolute;left:0;right:0;width:max-content;margin:auto;bottom:max(34px,calc(env(safe-area-inset-bottom) + 14px));
+  font:400 max(17px,calc(var(--u)*22))/1.2 var(--display);text-transform:uppercase;text-shadow:0 1px 12px var(--navy),0 0 3px var(--navy);opacity:0}
+@media(orientation:landscape) and (max-height:520px){#title .zarpar{bottom:max(12px,env(safe-area-inset-bottom))}}
+
+#title[data-act=nombre] .alta>span{animation:entra .32s cubic-bezier(.1,.9,.2,1) both;--from:135vw}
+#title[data-act=nombre] .baja>span{animation:entra .32s .3s cubic-bezier(.1,.9,.2,1) both;--from:-145vw}
+@keyframes entra{from{transform:translate(var(--from),-50%)}to{transform:translate(0,-50%)}}
+#title[data-act=nombre] :is(.nota,em){animation:asoma .25s .75s both}
+#title[data-act=nombre] .zarpar{animation:asoma .4s 1.2s both,late 1.6s 1.6s ease-in-out infinite alternate}
+@keyframes asoma{from{opacity:0}to{opacity:1}}
+@keyframes late{from{opacity:1}to{opacity:.62}}
+
+/* Tres hilos de viento, lentos y casi transparentes. */
+#title .estelas i{position:absolute;left:0;width:calc(var(--u)*110);height:1px;rotate:var(--tilt);background:linear-gradient(90deg,transparent,var(--paper),transparent);
+  opacity:0;animation:brisa 9s linear infinite}
+#title .estelas i:nth-child(1){top:14%}
+#title .estelas i:nth-child(2){top:49%;animation-delay:-3.4s}
+#title .estelas i:nth-child(3){top:90%;animation-delay:-6.2s}
+@keyframes brisa{from{transform:translateX(105vw);opacity:0}20%,75%{opacity:.26}to{transform:translateX(-40vw);opacity:0}}
+
+/* Al zarpar las bandas salen cada una por su lado y un barrido tapa el cambio. */
+#title[data-act=fuera]{pointer-events:none}
+#title[data-act=fuera] .alta>span{transform:translate(150vw,-50%);transition:transform .34s cubic-bezier(.6,0,.9,.4)}
+#title[data-act=fuera] .baja>span{transform:translate(-160vw,-50%);transition:transform .34s .04s cubic-bezier(.6,0,.9,.4)}
+#title[data-act=fuera] :is(.estelas,.zarpar){display:none}
+#title .barrido{position:absolute;inset:-30vh -10vw;transform:skewX(-14deg);visibility:hidden}
+#title[data-act=fuera] .barrido{visibility:visible}
+#title .barrido i{position:absolute;inset:0 -20vw;transform:translateX(150%)}
+#title .barrido i:nth-child(1){background:var(--sunset)}
+#title .barrido i:nth-child(2){background:var(--amber)}
+#title .barrido i:nth-child(3){background:var(--navy)}
+#title[data-act=fuera] .barrido i{animation:barre .78s cubic-bezier(.45,.05,.55,.95) both}
+#title[data-act=fuera] .barrido i:nth-child(2){animation-delay:.05s}
+#title[data-act=fuera] .barrido i:nth-child(3){animation-delay:.1s}
+@keyframes barre{from{transform:translateX(130%)}45%,55%{transform:none}to{transform:translateX(-130%)}}
+
+@media(prefers-reduced-motion:reduce){
+  #splash *,#splash *::before,#title *{animation:none!important;transition:none!important}
+  #title .zarpar{opacity:1}
+  #title .estelas,#title .barrido{display:none}
+  #title[data-act=fuera] .tira{visibility:hidden}
+}
+@media(orientation:portrait) and (max-height:640px){#title .baja{top:72%}#title .zarpar{bottom:max(14px,env(safe-area-inset-bottom))}}

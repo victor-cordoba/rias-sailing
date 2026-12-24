@@ -45,8 +45,12 @@ export const starts:Departure[]=[
   {name:'Baiona · La Pinta',x:-9562,z:13668,look:279,course:28},
   {name:'Monteferro',x:-9880,z:11360,look:20},
   {name:'Guixar · Terminal',x:1164,z:-262,look:70,course:299},
-  islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch,coruxoWatch
+  islesWatch,bouzasWatch,museumWatch,samilWatch,torallaWatch,westWatch,vaoWatch,coruxoWatch,
+  // Primera salida del juego: agua libre, con las Cíes y el sol por la proa.
+  {name:'Ante las Cíes',x:-11200,z:2700,look:275}
 ]
+
+export const firstStart=starts.length-1
 
 export function departureState(boat:BoatId,site:typeof starts[number]){
   const s=start(boat)

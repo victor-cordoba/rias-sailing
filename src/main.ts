@@ -3,6 +3,7 @@ import './cockpit.css'
 import './settings.css'
 import './dashboard.css'
 import './speech.css'
+import './title.css'
 import {speech,type Room} from './speech'
 import {deckTalk,type Moment} from './deck-talk'
 import {freshStart} from './fresh'
@@ -22,7 +23,7 @@ import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
 import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,tourId,tours as itineraries,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
-import {contact,departureState,starts} from './navigation'
+import {contact,departureState,firstStart,starts} from './navigation'
 import {nearSpan} from './toralla-site'
 import {beachAt} from './beach-profile'
 import {keelDraft,rudderLift,underKeel} from './samil-bank'
@@ -77,12 +78,13 @@ import {pace as keepPace,shares} from './pace'
 import {bench,type Leg} from './bench'
 import {makeScene} from './scene'
 import {hoist,painted} from './hoist'
+import {clearSide,covered,film as roll,landed,titleCard,type TitleCard} from './title'
 import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,draw,mouth,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {renderer,draw,film,mouth,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -1097,7 +1099,7 @@ async function launch(){
   const keeps=!location.search
   let welcome=-1,kept=0
   function keep(){
-    if(!keeps||arcade||replay.active)return
+    if(!keeps||title||arcade||replay.active)return
     // A finished race has nothing to go back to.
     if(race?.player.leg===4){try{localStorage.removeItem(voyageKey)}catch{}return}
     if(!cruise&&!race||practising||s.capsize||s.grounded)return
@@ -1110,11 +1112,12 @@ async function launch(){
         tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race)})))
     }catch{}
   }
+  /** Devuelve si había una partida que seguir. */
   function resume(){
     let text:string|null=null
     try{text=localStorage.getItem(voyageKey)}catch{}
     const voyage=unpack(text)
-    if(!voyage)return
+    if(!voyage)return false
     if(starts[voyage.place])place.selectedIndex=voyage.place
     const choose=(id:string,value:string)=>{
       const list=document.getElementById(id) as HTMLSelectElement
@@ -1148,14 +1151,14 @@ async function launch(){
       boatDetails()
       sync()
       updateChart(s,c,true,guide,tide.level,s.heading,race)
-      return
+      return true
     }
     ferry(back.time,true,back.chop,true,c)
     // El tráfico o la costa pueden ocupar ahora ese sitio.
     if(contact(back,land,obstacles,tide.level)){
       preferred=voyage.boat
       reset('ria')
-      return
+      return true
     }
     preferred=back.boat
     Object.assign(s,back)
@@ -1173,6 +1176,7 @@ async function launch(){
     assistance()
     sync()
     updateChart(s,c,true,undefined,tide.level,s.heading)
+    return true
   }
   if(view||key==='barco'||key==='aparejo'||key==='tripulante'){
     paused=true
@@ -1282,7 +1286,56 @@ async function launch(){
   let sampleStart=performance.now(),frames=0,sight=0,still=''
   const stillKey=(buoy:boolean)=>JSON.stringify([viewState(),s,c,onboard,buoy,!!race,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
   function invalidate(){still=''}
-  if(keeps)resume()
+  // Inicio: la cámara rodea una copia del barco. La partida espera intacta y
+  // vuelve cuando el barrido tapa la pantalla.
+  let title:TitleCard|undefined,double:typeof s|undefined
+  function openTitle(){
+    const turn=clearSide(s,land),card=title=titleCard()
+    double=structuredClone(s)
+    film((camera,at,level)=>roll(camera,at,level,card.t,card.out,turn,card.calm))
+  }
+  /** Devuelve true mientras la partida tenga que seguir esperando. */
+  function playTitle(card:TitleCard,dt:number){
+    const lap=card.lap
+    card.tick(dt)
+    if(!double||card.out>=(card.calm?0:covered)){
+      if(double){
+        double=undefined
+        elapsed=0
+        lastUi=-500
+      }
+      invalidate()
+      if(card.calm||card.out>=landed){
+        card.remove()
+        film()
+        title=undefined
+      }
+      return false
+    }
+    // En navegación libre el barco avanza. Vuelve al principio con cada corte.
+    if(cruise&&!guide&&!card.calm){
+      if(lap!==card.lap||contact(double,land,obstacles,tide.level))double=structuredClone(s)
+      const wind={...c,tiller:0}
+      for(elapsed+=dt;elapsed>=1/60;elapsed-=1/60){
+        wind.sheet=coach(double,wind).sheet
+        step(double,wind,1/60,tide.level)
+      }
+    }else double.time+=dt
+    tide.setWind(double.chopFrom)
+    if(cruise)ferry(double.time,true,double.chop,undefined,c)
+    sight=draw(double,0,false,false,loadRatio(double,c),false,true,false,false,undefined,false,race,skipperId(crew.value),false,c)
+    frames++
+    return true
+  }
+  if(keeps){
+    if(!resume()){
+      place.selectedIndex=firstStart
+      get('light').value='sunset'
+      get('light').dispatchEvent(new Event('change'))
+      reset('ria')
+    }
+    openTitle()
+  }
   window.addEventListener('pagehide',keep)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()})
   window.addEventListener('pageshow',invalidate)
@@ -1330,6 +1383,10 @@ async function launch(){
       invalidate()
       audio.update(true,0,0,0)
       arcade(dt)
+      return
+    }
+    if(title&&playTitle(title,dt)){
+      audio.update(true,0,0,0)
       return
     }
     replay.tick(dt)

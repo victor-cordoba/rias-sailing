@@ -26,7 +26,7 @@ async function check(width, height, built = false, extra = false) {
   }
   const capture = name => page.screenshot({ path: 'mar-' + label + '-' + name + '.png' })
   try {
-    await page.goto('http://127.0.0.1:' + (built ? 4173 : process.env.RIA_DEV_PORT || 5173) + '/')
+    await page.goto('http://127.0.0.1:' + (built ? 4173 : process.env.RIA_DEV_PORT || 5173) + '/?barco=j80')
     await page.waitForFunction(() => document.querySelector('#goal')?.textContent.includes('Vigo'))
     await page.waitForFunction(()=>document.querySelector('#perf')?.textContent.match(/[1-9]\d* teselas/))
     if(!extra){
