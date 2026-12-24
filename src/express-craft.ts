@@ -84,6 +84,7 @@ export const berths=[{
   // Four on the aft platform and two strapped on top of them.
   slot:(side:number,row:number):P3=>row<2?[side*.23,.34-.03*row,1.42+row*.32]:[side*.23,.6,1.58]
 }] as const
+const band='Banda',glow=.22
 export function runabout(ship:T.Group,jet:boolean){
   const berth=new T.Group()
   ship.add(berth)
@@ -94,6 +95,13 @@ export function runabout(ship:T.Group,jet:boolean){
       o.castShadow=o.receiveShadow=true
       const mat=(o as T.Mesh).material as T.Material|undefined
       if(mat?.transparent)mat.depthWrite=true
+      // The rubbing band is fluorescent paint: it keeps some colour of its
+      // own on a moonless run, on purpose, so the boat can be told apart.
+      if(mat?.name===band){
+        const paint=mat as T.MeshStandardMaterial
+        paint.emissive.copy(paint.color)
+        paint.emissiveIntensity=glow
+      }
     })
     berth.add(boat)
     afloat[jet?1:0]=true

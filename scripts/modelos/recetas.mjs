@@ -125,6 +125,105 @@ async function lancha(sharp,tex,root,pintura){
   return tapar(sharp,await sharp(data,{raw:info}).png().toBuffer(),rotulos[mat.getName()]??[])
 }
 
+// Una banda de goma de color pegada al casco, ya en metros y con la proa
+// hacia +Z. Corta el modelo con planos verticales que giran alrededor de
+// (0,`zc`) y, en cada corte, sigue la piel de los materiales `sobre` a `alto`
+// metros por encima y por debajo de la línea `eje`, separada `fuera` metros.
+// Con `tubo`, el radio de un flotador redondo, la banda lo abraza entre los
+// dos ángulos de `arco`: 0 mira hacia fuera y 90 hacia arriba.
+// `eje(cortes)` recibe los tramos del corte como [[r,y],[r,y],material] y
+// devuelve la altura del centro de la banda, o nada donde no hay banda.
+const naranja=[1,.1,0,1],turquesa=[0,.75,.6,1]
+function banda(doc,{nombre,color,sobre,zc=0,paso=1.5,desde=-180,hasta=180,alto,tubo,arco,filas=6,fuera=.008,eje,aspero=.5}){
+  const root=doc.getRoot(),tris=[]
+  for(const node of root.listNodes())for(const prim of node.getMesh()?.listPrimitives()??[]){
+    const material=prim.getMaterial().getName()
+    if(!sobre.includes(material))continue
+    const pos=prim.getAttribute('POSITION'),idx=prim.getIndices()
+    for(let i=0;i<idx.getCount();i+=3)tris.push([0,1,2].map(k=>pos.getElement(idx.getScalar(i+k),[])).concat(material))
+  }
+  const radio=(cortes,y)=>{
+    let r
+    for(const [a,b] of cortes){
+      if((a[1]-y)*(b[1]-y)>0||a[1]===b[1])continue
+      const v=a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0])
+      if(v>0&&!(v<r))r=v
+    }
+    return r
+  }
+  // Tramos seguidos de cortes con banda: cada uno es una tira.
+  const tiras=[[]]
+  for(let grados=desde;grados<=hasta+1e-6;grados+=paso){
+    const t=grados*Math.PI/180,d=[Math.sin(t),Math.cos(t)],n=[Math.cos(t),-Math.sin(t)],cortes=[]
+    for(const tri of tris){
+      const pts=[]
+      for(let a=0;a<3;a++){
+        const p=tri[a],q=tri[(a+1)%3],sp=n[0]*p[0]+n[1]*(p[2]-zc),sq=n[0]*q[0]+n[1]*(q[2]-zc)
+        if(sp*sq>0||sp===sq)continue
+        const f=sp/(sp-sq)
+        pts.push([(p[0]+f*(q[0]-p[0]))*d[0]+(p[2]+f*(q[2]-p[2])-zc)*d[1],p[1]+f*(q[1]-p[1])])
+      }
+      if(pts.length>1&&(pts[0][0]>0||pts[1][0]>0))cortes.push([pts[0],pts[1],tri[3]])
+    }
+    const y=eje(cortes,radio,grados),fila=[]
+    if(y!==undefined)for(let j=0;j<filas;j++){
+      let r,h
+      if(tubo){
+        // Flotador redondo: rayos desde su centro, de `arco[0]` a `arco[1]` grados.
+        const a=(arco[0]+(arco[1]-arco[0])*j/(filas-1))*Math.PI/180,u=[Math.cos(a),Math.sin(a)]
+        const c=[radio(cortes,y)-tubo,y]
+        let lejos
+        for(const [p,q] of cortes){
+          const e=[q[0]-p[0],q[1]-p[1]],det=e[0]*u[1]-e[1]*u[0]
+          if(!det)continue
+          const w=[p[0]-c[0],p[1]-c[1]],k=(e[0]*w[1]-e[1]*w[0])/det,f=(u[0]*w[1]-u[1]*w[0])/det
+          if(f>=0&&f<=1&&k>0&&k<tubo*1.6&&!(k<lejos))lejos=k
+        }
+        if(lejos===undefined)break
+        r=c[0]+(lejos+fuera)*u[0]-fuera;h=c[1]+(lejos+fuera)*u[1]
+      }else{
+        h=y+alto*(2*j/(filas-1)-1);r=radio(cortes,h)
+        if(r===undefined)break
+      }
+      fila.push([(r+fuera)*d[0],h,zc+(r+fuera)*d[1]])
+    }
+    if(fila.length===filas)tiras.at(-1).push(fila)
+    else if(tiras.at(-1).length)tiras.push([])
+  }
+  // Un anillo completo se cierra sobre sí mismo.
+  if(tiras.length===1&&hasta-desde>=360-paso-1e-6)tiras[0].push(tiras[0][0])
+  const pos=[],nor=[],ind=[]
+  for(const tira of tiras){
+    if(tira.length<2)continue
+    const base=pos.length/3,m=tira.length
+    // Suaviza la altura a lo largo: los cortes de una malla simplificada tiemblan.
+    for(let i=0;i<m;i++)for(let j=0;j<filas;j++){
+      const p=tira[i][j],a=tira[Math.max(i-1,0)][j],b=tira[Math.min(i+1,m-1)][j]
+      const u=tira[i][Math.min(j+1,filas-1)],v=tira[i][Math.max(j-1,0)]
+      const e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],g=[u[0]-v[0],u[1]-v[1],u[2]-v[2]]
+      let k=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]]
+      if(k[0]*p[0]+k[2]*(p[2]-zc)<0)k=k.map(x=>-x)
+      const l=Math.hypot(...k)||1
+      pos.push(...p);nor.push(k[0]/l,k[1]/l,k[2]/l)
+    }
+    for(let i=0;i<m-1;i++)for(let j=0;j<filas-1;j++){
+      const a=base+i*filas+j,b=a+filas
+      // `desde` a `hasta` gira de proa a estribor: visto desde fuera, a derechas.
+      ind.push(a,a+1,b, b,a+1,b+1)
+    }
+  }
+  const buffer=root.listBuffers()[0]
+  // Si el modelo ya trae un material con ese nombre, la banda es de la misma goma.
+  const pintura=root.listMaterials().find(m=>m.getName()===nombre)??doc.createMaterial(nombre).setDoubleSided(true)
+  const prim=doc.createPrimitive()
+    .setAttribute('POSITION',doc.createAccessor().setType('VEC3').setArray(new Float32Array(pos)).setBuffer(buffer))
+    .setAttribute('NORMAL',doc.createAccessor().setType('VEC3').setArray(new Float32Array(nor)).setBuffer(buffer))
+    .setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint16Array(ind)).setBuffer(buffer))
+    .setMaterial(pintura.setBaseColorFactor(color).setRoughnessFactor(aspero).setMetallicFactor(0))
+  root.listScenes()[0].addChild(doc.createNode(nombre).setMesh(doc.createMesh(nombre).addPrimitive(prim)))
+  return ind.length/3
+}
+
 export const recetas={
   // Zodiac de DenisGLabrecque (CC BY 4.0): semirrígida de consola central,
   // como planeadora de Fariña Express. Al doble de su tamaño (9,3 m) la
@@ -164,6 +263,24 @@ export const recetas={
       // Parabrisas ahumado: el patrón se ve a través.
       if(n==='Glass')mat.setBaseColorFactor([.03,.05,.065,.32]).setAlphaMode('BLEND').setRoughnessFactor(.08).setMetallicFactor(0)
       if(n==='Shiny_Black_Metal')mat.setBaseColorFactor([.016,.017,.019,1]).setRoughnessFactor(.38).setMetallicFactor(.3)
+      // El cintón de goma, con sus dos nervios, en naranja fosforito.
+      if(n==='LightRubber')mat.setBaseColorFactor(naranja).setRoughnessFactor(.5).setMetallicFactor(0)
+    },
+    // Entre los nervios y a los dos lados, una banda ancha del mismo naranja
+    // sobre el flotador: de noche el barco negro se perdía.
+    rematar(doc){
+      doc.getRoot().listMaterials().find(m=>m.getName()==='LightRubber').setName('Banda')
+      banda(doc,{nombre:'Banda',color:naranja,sobre:['Rubber','Banda'],zc:1.5,tubo:.32,arco:[-28,96],filas:16,
+        eje:(cortes,radio,grados)=>{
+          // El centro del cintón: los tramos de nervio más salientes.
+          const nervio=cortes.filter(c=>c[2]==='Banda'),tope=Math.max(...nervio.map(c=>c[0][0]))
+          const cerca=nervio.filter(c=>c[0][0]>tope-.05&&c[0][1]<1.2)
+          if(cerca.length)return cerca.reduce((s,c)=>s+c[0][1]+c[1][1],0)/cerca.length/2
+          // A popa el cintón se acaba antes que el flotador: la banda sigue
+          // a su altura hasta donde empieza el cono.
+          const r=radio(cortes,.733)
+          return r&&1.5+r*Math.cos(grados*Math.PI/180)>-3.95&&Math.abs(grados)>90?.733:undefined
+        }})
     },
     lado:()=>512
   },
@@ -175,6 +292,10 @@ export const recetas={
     reducir:1,
     suelo:b=>b.min[1]+.2,
     material(mat){mat.setRoughnessFactor(.35).setMetallicFactor(0)},
+    // La defensa que rodea el casco y el canto de encima, en turquesa fosforito.
+    rematar(doc){
+      banda(doc,{nombre:'Banda',color:turquesa,sobre:['StingrayPBS1SG'],alto:.075,filas:9,eje:()=>.262})
+    },
     lado:()=>1024
   },
   // Land Rover Series III de m8mazay (CC BY 4.0). Sin insignia, sin matrícula
