@@ -6,37 +6,6 @@ type Parts=ReturnType<typeof batch>
 const ivory=0xf4f3ee,grip=0xdadeda,seal=0x394345,glass=0x183342
 const inox=0xc1cdd1,alloy=0x63727c,teak=0xa0653e
 
-// A pair of removable lids between the aft rails and the mooring cleats.
-// The raised sill starts below the sheer, which climbs towards the transom.
-function locker(deck:Parts,metal:Parts,side:number){
-  const x=side*.609,z=3.33
-  deck.panel(x,.655,z,.378,.044,.86,.047,ivory)
-  deck.panel(x,.698,z,.356,.004,.834,.039,seal)
-  deck.panel(x,.701,z,.344,.011,.822,.034,ivory)
-  deck.panel(x,.711,z,.297,.0035,.775,.023,grip,'grip')
-  // The two leaves straddle the gasket. The pin passes through three
-  // alternating knuckles and the pull on the inboard edge folds flat.
-  for(const offset of [-.278,.278]){
-    const hinge=x+side*.171,v=z+offset
-    for(const sign of [-1,1]){
-      const u=hinge+side*sign*.017
-      metal.box(u,sign<0?.712:.706,v,.028,sign<0?.006:.016,.061,alloy)
-      for(const t of [-.019,.019])metal.screw(u,.715,v+t,.0045)
-    }
-    metal.rod([hinge,.716,v-.037],[hinge,.716,v+.037],.0035,alloy)
-    for(const d of [-.022,0,.022]){
-      metal.rod([hinge,.716,v+d-.01],[hinge,.716,v+d+.01],.006,inox)
-    }
-  }
-  const u=x-side*.114
-  metal.panel(u,.713,z,.064,.004,.093,.021,inox)
-  deck.panel(u,.716,z,.049,.003,.074,.016,seal)
-  metal.rod([u,.722,z-.022],[u,.722,z+.022],.004,inox)
-  for(const t of [-.022,.022]){
-    metal.rod([u,.722,z+t],[u+side*.021,.718,z+t],.004,inox)
-  }
-}
-
 // The coachroof of the J/80 is one soft moulding: level from the bulkhead to
 // the mast, then sinking into the foredeck in a single curve. Its sides lean
 // inboard and turn into the roof through a wide shoulder. Measured on the
@@ -188,13 +157,8 @@ export function joinery(deck:Parts,metal:Parts){
     metal.rod([u-.034,1.087,.096],[u+.034,1.087,.096],.008,inox)
     metal.rod([u,1.094,.1],[u,1.113,-.036],.013,alloy)
     deck.rod([u,1.107,.01],[u,1.113,-.036],.015,seal)
-    locker(deck,metal,side)
     // Bed the anchor plates on the rising aft deck.
     const v=station(3.9).sheer
     deck.panel(side*.75,v-.008,3.9,.124,.712-v,.129,.034,seal)
-    for(const z of [3.12,3.72]){
-      const base=station(z).sheer-.005
-      metal.disc(side*.36,base,z,.022,.703-base,alloy)
-    }
   }
 }

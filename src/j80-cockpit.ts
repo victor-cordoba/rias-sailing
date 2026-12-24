@@ -1,10 +1,12 @@
 import type {batch} from './deck.ts'
+import {station} from './lines-plan.ts'
 
 // The sole and the seats have distinct heights. The opening is cut into
 // the hull itself. The upper return overlaps its edge under both seats.
 // `door` is half the width of the way below and `sill` the top of its step.
 // The deck is open from `well` aft, under the coachroof first.
-export const cockpit={front:.10,aft:2.86,half:.656,sole:.407,sill:.53,door:.285,well:-.8}
+// The class boat has a 3.7 m cockpit that runs to a low wall at the transom.
+export const cockpit={front:.10,aft:3.8,half:.656,sole:.407,sill:.53,door:.285,well:-.8}
 // The mainsheet traveller crosses the sole just ahead of the tiller. `drop`
 // lowers the old seat-height fittings on to its moulded bridge.
 export const traveller={z:2.2,drop:-.2755}
@@ -19,17 +21,19 @@ export function cockpitTub(deck:Parts,metal:Parts){
   // the sill, closed under it.
   const ring=([x,y]:number[]):Point[]=>{
     const r=.055,front=middle-x-extra
+    // The lip follows the sheer, which climbs towards the transom.
+    const lip=Math.max(0,(y-sill)/(.657-sill))
     return [[door,y,front],...Array.from({length:28},(_,i):Point=>{
       const k=(Math.floor(i/7)+3)%4,a=(k+(i%7)/6)*Math.PI/2
-      return [(k===0||k===3?1:-1)*(x-r)+r*Math.cos(a),y,
-        middle+(k<2?1:-1)*(x+extra-r)+r*Math.sin(a)]
+      const z=middle+(k<2?1:-1)*(x+extra-r)+r*Math.sin(a)
+      return [(k===0||k===3?1:-1)*(x-r)+r*Math.cos(a),y+lip*(station(z).sheer-.66),z]
     }),[-door,y,front]]
   }
   deck.loft([[.668,.657],[.664,.663],[.649,.669],[.641,.667],[.635,.661],
     [.629,.642],[.625,sill]].map(ring),ivory,undefined,true)
   deck.loft([[.625,sill],[.621,sole+.036],[.619,sole+.015],[.614,sole+.005],[.606,sole],
     [.599,sole-.003],[.57,sole-.012]].map(ring),ivory)
-  deck.panel(0,sole-.031,middle,1.229,.029,2.71,.034,rubber)
+  deck.panel(0,sole-.031,middle,1.229,.029,cockpit.aft-cockpit.front-.05,.034,rubber)
   // Chamfered centreline foot braces either side of the mainsheet track.
   for(const [z,len] of [[1.27,1.47],[2.5,.26]]){
     deck.panel(0,sole-.006,z,.119,.066,len,.046,ivory)
@@ -38,7 +42,7 @@ export function cockpitTub(deck:Parts,metal:Parts){
   // The traveller lands on a low bridge moulded across the sole.
   deck.panel(0,sole-.004,traveller.z,1.2,.068,.12,.03,ivory)
   for(const side of [-1,1]){
-    for(const z of [.46,2.755]){
+    for(const z of [.46,cockpit.aft-.105]){
       metal.panel(side*.526,sole,z,.058,.003,.058,.027,0x9ca7a9)
       metal.disc(side*.526,sole+.003,z,.017,.001,0x202a31)
       for(const offset of [-.007,.007])

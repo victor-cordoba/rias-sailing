@@ -280,7 +280,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     anodised.disc(x,.8,wz,.094,.019,0x1c2023)
     anodised.disc(x,.819,wz,.072,.01,0x2a2f33)
     anodised.disc(x,.829,wz,.067,.116,0x1c2023)
-    blockFeet(metal,false,side)
+    blockFeet(metal,false,side,deck)
     winch(anodised,tails,drum(false,side),.067,[],rope,3,true)
     const halyard=side<0?0xd1ac58:0x729585
     const top=rigSide(j80Rig.halyard,side),lead=rigSide(j80Rig.lead,side)
@@ -357,10 +357,6 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   }
   lifebuoy(deck,metal,false)
   metal.rod([-.888,.711,3.985],[.888,.711,3.985],.017,alloy)
-  for(const z of [3.12,3.72]){
-    metal.box(0,.712,z,.82,.033,.033,inox)
-    for(const x of [-.36,.36])metal.disc(x,.709,z,.016,.032,alloy)
-  }
   // Fixed centre car, cam cleat and the tail of the mainsheet.
   const sheet=0xe8ad4a,tz=traveller.z,ty=traveller.drop
   metal.box(0,.77+ty,tz,1.16,.047,.056,alloy)

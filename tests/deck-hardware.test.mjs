@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {batch} from '../src/deck.ts'
-import {joinery} from '../src/deck-hardware.ts'
+import {joinery,roofAt} from '../src/deck-hardware.ts'
+import {cockpit} from '../src/j80-cockpit.ts'
+import {blockFeet} from '../src/sheet-blocks.ts'
 import {station} from '../src/lines-plan.ts'
 import {bracket} from '../src/sheet-route.ts'
 
@@ -48,29 +50,36 @@ test('J/80 · tapas, ventanas y jambas con normales exteriores y biseles continu
   assert.ok(color.getX(0)<color.getX(color.count-1),'sombra de contacto')
 })
 
-test('J/80 · cofres por encima del arrufo, con la junta, el cierre y las bisagras en su sitio',()=>{
-  const {group,down}=assemble()
-  const [deck,metal]=group.children
+test('J/80 · la bañera llega al espejo, sin cofres ni barras encima',()=>{
+  const {down}=assemble()
+  // 3,7 m de bañera, como el barco de la clase, con un muro bajo a popa.
+  assert.ok(Math.abs(cockpit.aft-cockpit.front-3.7)<.01&&cockpit.aft<3.9)
+  for(const x of [-.6,-.36,0,.36,.6])for(const z of [2.2,2.91,3.12,3.33,3.72]){
+    const hit=down(x,z)
+    assert.ok(!hit||hit.point.y<cockpit.sole+.3,'algo flota sobre la bañera')
+  }
   for(const side of [-1,1]){
-    const x=side*.609
-    const lid=down(x,3.33)
-    assert.equal(lid.object,deck)
-    assert.equal(deck.geometry.attributes.deckGrip.getX(lid.face.a),1)
-    assert.ok(down(x+side*.175,3.33).point.y<lid.point.y)
-    for(const z of [3.052,3.608]){
-      const hinge=down(x+side*.171,z)
-      assert.equal(hinge.object,metal)
-      assert.ok(hinge.point.y>lid.point.y)
-    }
-    assert.equal(down(x-side*.114,3.33).object,metal)
-    for(const z of [2.91,3.33,3.75]){
-      assert.ok(down(x,z).point.y>station(z).sheer)
-    }
     const {postX,postZ,foot}=bracket(false,side,true)
     for(const u of [-.034,.034])for(const v of [-.058,.058]){
       const p=down(postX+u,postZ+v).point
       assert.ok(Math.abs(p.y-foot)<1e-6,'soporte suspendido')
     }
+  }
+})
+
+test('J/80 · el reenvío alto de la escota asienta en el hombro de la caseta',()=>{
+  const group=new T.Group(),metal=batch(group,.46,.28,.013)
+  for(const side of [-1,1])blockFeet(metal,false,side)
+  metal.finish()
+  for(const side of [-1,1]){
+    const {z,postX,foot}=bracket(false,side,false)
+    // El pie baja hasta la caseta por dentro y por fuera del poste.
+    for(const u of [.6,.66]){
+      const ray=new T.Raycaster(new T.Vector3(side*u,.5,z),new T.Vector3(0,1,0))
+      const hits=ray.intersectObjects(group.children)
+      assert.ok(hits.length&&hits[0].point.y<roofAt(u,z),'placa en el aire')
+    }
+    assert.ok(Math.abs(postX)<.728&&foot>1.03)
   }
 })
 
