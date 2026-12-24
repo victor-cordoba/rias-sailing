@@ -98,7 +98,8 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     roles.forEach((r,j)=>r.setAttribute('aria-pressed',String(j===i)))
     choose(places[i])
   }})
-  const aboard=()=>exit(roster[places[0]].id,partner&&roster[places[1]].id)
+  // With one aboard only `chosen` moves: `places` belongs to the pair.
+  const aboard=()=>partner?exit(roster[places[0]].id,roster[places[1]].id):exit(roster[chosen].id)
   function exit(id?:SkipperId,second?:SkipperId){
     if(closed)return
     closed=true
