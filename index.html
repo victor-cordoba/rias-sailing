@@ -74,22 +74,74 @@
   <button type="button" id="dismiss" aria-label="Cerrar ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
 </div>
 <div id="options" role="group" aria-label="Apartados de ajustes">
-  <button id="departure" aria-controls="departure-panel" aria-pressed="true">Salida</button>
-  <button id="weather" aria-controls="weather-panel" aria-pressed="false">Viento y mar</button>
-  <button id="image" aria-controls="image-panel" aria-pressed="false">Imagen</button>
+  <button type="button" id="craft" aria-controls="craft-panel" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13H4zM15 7l5 9h-5M3 19h18l-3 2H6z"/></svg>Barco</button>
+  <button type="button" id="departure" aria-controls="departure-panel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.300 7-11.500a7 7 0 0 0-14 0C5 14.700 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.400"/></svg>Salida</button>
+  <button type="button" id="weather" aria-controls="weather-panel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.500 2.500 0 1 1-2.500 2.500"/></svg>Tiempo</button>
+  <button type="button" id="image" aria-controls="image-panel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.700"/><circle cx="10" cy="17" r="2.700"/></svg>Juego</button>
 </div>
 <div class="settings-body">
-<div id="departure-panel">
+<div id="craft-panel">
+  <label for="boat">Barco</label>
+  <select id="boat" class="native" data-cards aria-describedby="boat-info"></select>
+  <p id="boat-info" role="status"></p>
+  <div id="condition" class="hull-health" hidden>
+    <span>Casco <strong id="hull-percent">100 %</strong></span><span id="hull-loss">Sin daños</span>
+    <meter id="hull-integrity" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
+    <small id="repair-tip" hidden>Con el barco parado, pulsa Reparar. Reiniciar la salida repara todos los barcos.</small>
+  </div>
+  <button id="meet-crew" type="button" aria-haspopup="dialog"><img src="./tripulacion/capitan-cara.webp" width="52" height="52" alt=""><span><small>Al timón</small><strong id="crew-name"></strong></span><em>Cambiar</em></button>
+  <select id="crew" class="native" aria-label="Tripulante">
+      <option value="capitan">O Capitán do Carallo</option>
+      <option value="gabi">Gabi</option>
+      <option value="infiesta">Infiesta</option>
+      <option value="patoso">Grumete Patoso</option>
+      <option value="nemo">Capitán Nemo</option>
+      <option value="gaspar">Gaspar</option>
+    </select>
+  <button type="button" class="toggle" role="switch" data-for="assist" data-on="auto" data-off="manual"><span><strong>Mayor automática</strong><small>La vela grande se ajusta sola. Tú solo llevas el rumbo.</small></span></button>
+  <select id="assist" class="native" aria-label="Mayor"><option value="manual">Manual</option><option value="auto">Mayor automática</option></select>
+  <p id="coach"></p>
+  <div id="kite-locker" hidden>
+    <strong id="kite-locker-name">Spinnaker</strong>
+    <div class="kites" role="group" aria-labelledby="kite-locker-name"></div>
+  </div>
+  <div id="trapeze" hidden>
+    <label for="harness">Trapecio</label>
+    <select id="harness" class="native" aria-describedby="cat-tip">
+      <option value="auto">Automático</option>
+      <option value="deck">Los dos a bordo</option>
+      <option value="one">Solo el proel fuera</option>
+      <option value="both">Los dos fuera</option>
+    </select>
+    <p id="cat-tip">Cuelga peso a barlovento para bajar el patín. Si sigue subiendo, amolla la mayor.</p>
+    <button type="button" id="try-cat">Probar con 20 kn de viento</button>
+  </div>
+  <div id="foil" hidden>
+    <label for="weight">Dónde te sientas</label>
+    <select id="weight" class="native" aria-describedby="weight-tip">
+      <option value="auto">Automático</option>
+      <option value="in">En el centro</option>
+      <option value="seat">En la banda</option>
+      <option value="out">Colgado fuera</option>
+    </select>
+    <p id="weight-tip">En automático te cuelgas cuando el viento lo pide.</p>
+    <label for="board">Orza <output id="travel"></output></label>
+    <input id="board" type="range" value="100" min="0" max="100" step="5" aria-describedby="board-tip">
+    <div class="ends"><span>Subir</span><span>Bajar</span></div>
+    <strong id="drift"></strong>
+    <p id="board-tip"></p>
+  </div>
+</div>
+<div id="departure-panel" hidden>
   <div class="port">
     <canvas id="port-map" width="660" height="192" aria-hidden="true"></canvas>
-    <label for="place">Zona de salida</label>
+    <label for="place">Salir desde</label>
     <select id="place" aria-describedby="port-hint"></select>
   </div>
-  <button id="choose-place" type="button">Elegir salida en carta</button>
-  <p id="port-hint">Cambiar de zona inicia una nueva salida.</p>
-  <div class="itineraries">
-    <button id="tours" type="button" aria-controls="routes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17h9a2.75 2.75 0 1 0 0-5.5H8A2.75 2.75 0 1 1 8 6h8.5"/></svg>Paseos guiados<span id="tour-hint">8 rutas</span></button>
-<div id="routes" hidden>
+  <button id="choose-place" type="button">Elegir otro punto en la carta</button>
+  <p id="port-hint">Al cambiar de sitio empiezas una salida nueva.</p>
+  <h3 id="tours">Paseos con piloto</h3>
+  <div id="routes" role="group" aria-labelledby="tours">
 <button id="passage" type="button">San Simón → Cíes</button>
 <button id="inlet" type="button">Vigo → Rande → San Simón</button>
 <button id="crossing" type="button">Vigo ⇄ Cangas</button>
@@ -98,83 +150,39 @@
 <button id="to-vigo" type="button">Rodas → Vigo</button>
 <button id="vigo-baiona" type="button">Vigo ⇄ Baiona</button>
 <button id="rodas-baiona" type="button">Rodas ⇄ Baiona</button>
-<p>J/80 con piloto automático. Toca la caña para gobernar. En Cangas o Baiona, pulsa ▶ arriba para volver. La distancia restante se indica en millas náuticas (mn).</p>
-</div>
   </div>
-  <div id="free-sail">
-    <div class="fleet">
-  <label for="boat">Embarcación</label>
-  <select id="boat" aria-describedby="boat-info"></select>
-  <p id="boat-info" role="status"></p>
-  <div id="condition" class="hull-health">
-    <span>Casco <strong id="hull-percent">100 %</strong></span><span id="hull-loss">Sin daños</span>
-    <meter id="hull-integrity" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
-    <small id="repair-tip" hidden>Con el barco parado, pulsa Reparar. Reiniciar la salida repara todos los barcos.</small>
-  </div>
-  <label for="crew">Tripulante</label>
-  <button id="meet-crew" type="button" aria-haspopup="dialog"><img src="./tripulacion/capitan-cara.webp" width="52" height="52" alt=""><span>Elegir en 3D<small>Conócelos en el pantalán</small></span></button>
-  <div class="crew-pick">
-    <select id="crew">
-      <option value="capitan">O Capitán do Carallo</option>
-      <option value="gabi">Gabi</option>
-      <option value="infiesta">Infiesta</option>
-      <option value="patoso">Grumete Patoso</option>
-      <option value="nemo">Capitán Nemo</option>
-      <option value="gaspar">Gaspar</option>
-    </select>
-    <button id="crew-view" type="button" aria-pressed="false" aria-label="Ver al tripulante de cerca">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M6.8 17a5.8 4.3 0 0 1 10.4 0"/><circle cx="12" cy="9" r="3"/></svg>Ver
-    </button>
-  </div>
-  <div id="kite-locker" hidden>
-    <strong id="kite-locker-name">Spinnaker</strong>
-    <div class="kites" role="group" aria-labelledby="kite-locker-name"></div>
-  </div>
-  <div id="trapeze" hidden>
-    <label for="harness">Trapecio</label>
-    <select id="harness" aria-describedby="cat-tip">
-      <option value="auto">Automático</option>
-      <option value="deck">Los dos a bordo</option>
-      <option value="one">Solo el proel fuera</option>
-      <option value="both">Doble trapecio</option>
-    </select>
-    <p id="cat-tip">Saca peso a barlovento para bajar el patín. Si sigue subiendo, amolla la mayor.</p>
-    <button type="button" id="try-cat">Probar al través · 20 kn</button>
-    <small>Viento por estribor, mayor automática y doble trapecio. Conservas tu posición.</small>
-  </div>
-  <div id="foil" hidden>
-    <label for="weight">Peso del patrón</label>
-    <select id="weight" aria-describedby="weight-tip">
-      <option value="auto">Automático</option>
-      <option value="in">Dentro, en el centro</option>
-      <option value="seat">Sentado en la banda</option>
-      <option value="out">Colgado fuera</option>
-    </select>
-    <p id="weight-tip">En automático se cuelga cuando el viento lo pide. Si lo dejas dentro con viento, el barco escora, orza y puede volcar. Con poco viento, colgarse escora a barlovento y el barco arriba.</p>
-    <label for="board">Orza <output id="travel"></output></label>
-    <input id="board" type="range" value="100" min="0" max="100" step="5" aria-describedby="board-tip">
-    <div class="ends"><span>Subir</span><span>Bajar</span></div>
-    <strong id="drift"></strong>
-    <p id="board-tip">Al través, sube la orza y observa cómo abates a sotavento. En el tope superior aún queda pala en el agua.</p>
-  </div>
-</div>
-    <label for="assist">Trimado en navegación libre y regata</label>
-<select id="assist"><option value="manual">Manual</option><option value="auto">Mayor automática</option></select>
-<label for="ghost">Barco fantasma en la regata</label>
-<select id="ghost"><option value="on">Tu mejor marca</option><option value="off">No mostrar</option></select>
-<p id="coach"></p>
-  </div>
+  <p>El piloto lleva el J/80. Toca la caña cuando quieras gobernar tú. En Cangas o Baiona, pulsa ▶ arriba para volver.</p>
 </div>
 <div id="weather-panel" hidden>
-  <p id="race-wind" hidden>Regata · Los cuatro J/80 reciben las mismas rachas y roles</p>
-    <label for="wind">Intensidad del viento <output id="kw"></output></label>
+  <p id="race-wind" hidden>En regata el viento es el mismo para los cuatro barcos y no se puede cambiar.</p>
+  <div class="wind-card">
+    <div id="wind-rose" aria-hidden="true">
+      <svg viewBox="-60 -60 120 120">
+        <circle r="56"/><path class="ticks" d="M0-55v7M0 55v-7M55 0h-7M-55 0h7"/>
+        <text y="-29">N</text><text x="34" y="5">E</text><text y="39">S</text><text x="-34" y="5">O</text>
+        <g id="wind-arrow"><circle class="knob" cy="-55" r="8"/><path d="M0-44V16M-7 7 0 17 7 7"/></g>
+      </svg>
+    </div>
+    <div>
+      <label for="wind-from">Viento del <output id="df"></output></label>
+      <strong id="wind-point"></strong>
+      <p>Gira la flecha con el dedo.</p>
+      <input type="range" id="wind-from" class="native" min="0" max="359" value="15">
+    </div>
+  </div>
+  <label for="wind">Fuerza <span id="wind-word"></span><output id="kw"></output></label>
   <input type="range" id="wind" min="0" max="25" value="12">
-  <label for="wind-from">Viento del <output id="df"></output></label>
-  <input type="range" id="wind-from" min="0" max="359" value="15">
-  <p id="wind-report"></p>
-  <label for="relief-wind">Abrigo de islas y montes</label>
-  <select id="relief-wind"><option value="on">La tierra quita o encajona el viento</option><option value="off">Viento igual en toda la ría</option></select>
-  <p id="awa"></p>
+  <div class="ends"><span>Calma</span><span>Fresco</span></div>
+  <button type="button" class="toggle" role="switch" data-for="relief-wind" data-on="on" data-off="off"><span><strong>Montes e islas quitan viento</strong><small>Como en la ría de verdad. Apagado, sopla igual en todas partes.</small></span></button>
+  <select id="relief-wind" class="native" aria-label="Abrigo de islas y montes"><option value="on">Sí</option><option value="off">No</option></select>
+  <label for="light">Hora y cielo</label>
+  <select id="light" class="native" data-sky><option value="noon">Mediodía</option><option value="afternoon" selected>Tarde</option><option value="sunset">Puesta de sol</option><option value="night">Luna llena</option><option value="mist">Bruma</option></select>
+  <label for="tide">Marea</label>
+  <select id="tide" class="native"><option value="0">Normal</option><option value="0.4">+0,4 m</option><option value="0.8">+0,8 m</option><option value="1.2">+1,2 m</option></select>
+  <button type="button" class="toggle" role="switch" data-for="fauna" data-on="on" data-off="off"><span><strong>Delfines y Gaspar</strong><small>Aparecen de vez en cuando en aguas abiertas.</small></span></button>
+  <select id="fauna" class="native" aria-label="Fauna"><option value="on">Encuentros ocasionales</option><option value="off">Sin encuentros</option></select>
+</div>
+<div id="image-panel" hidden>
   <div class="sound-controls">
     <button type="button" id="audio" aria-pressed="false" aria-label="Activar sonido" aria-describedby="sound-state"></button>
     <div class="sound-body">
@@ -189,35 +197,25 @@
       </div>
     </div>
   </div>
-  <label for="tide">Marea manual · simulada</label>
-<select id="tide">
-  <option value="0">Nivel de partida</option>
-  <option value="0.4">+0,4 m</option>
-  <option value="0.8">+0,8 m</option>
-  <option value="1.2">+1,2 m</option>
-</select>
-<p>Altura sobre el nivel del juego. Las zonas inundadas siguen cerradas al paso.</p>
-  <label for="fauna">Fauna en navegación libre</label>
-  <select id="fauna">
-    <option value="on">Encuentros ocasionales</option>
-    <option value="off">Sin encuentros</option>
-  </select>
-  <p>Arroaces y Gaspar · apariciones simuladas en aguas abiertas.</p>
-</div>
-<div id="image-panel" hidden>
-  <label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option><option value="night">Noche de luna llena</option></select>
-<label for="quality">Calidad gráfica</label>
-<select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option><option value="3">Cine · reflejos 3D</option></select>
-<p id="resolution" role="status">Resolución completa</p>
-<p>En Cine se dibuja la escena reflejada en el agua. Requiere más potencia gráfica.</p>
-<button id="offline" type="button">Guardar para jugar sin red</button>
+  <label for="quality">Calidad gráfica</label>
+  <select id="quality" class="native"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option><option value="3">Cine</option></select>
+  <p id="quality-note"></p>
+  <p id="resolution" role="status">Resolución completa</p>
+  <button type="button" class="toggle" role="switch" data-for="ghost" data-on="on" data-off="off"><span><strong>Barco fantasma en regata</strong><small>Tu mejor marca navega a tu lado.</small></span></button>
+  <select id="ghost" class="native" aria-label="Barco fantasma"><option value="on">Tu mejor marca</option><option value="off">No mostrar</option></select>
+  <button id="offline" type="button">Guardar para jugar sin red</button>
 <p id="offline-note" role="status">Baja el juego entero a este dispositivo</p>
-<button id="technical" aria-controls="diagnostics" aria-expanded="false">Datos técnicos y fuentes</button>
-<div id="diagnostics" hidden>
-<p id="device"></p>
-<p id="perf"></p>
-<p>El juego usa costa aproximada, viento y tráfico simulados. Sin validez náutica.</p>
-<p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Fondo del mar: EMODnet Bathymetry Consortium, CC BY 4.0, modificado. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p></div></div>
+  <button id="technical" type="button" aria-controls="diagnostics" aria-expanded="false">Datos técnicos y fuentes</button>
+  <div id="diagnostics" hidden>
+    <p id="device"></p>
+    <p id="perf"></p>
+    <p id="wind-report"></p>
+    <p id="awa"></p>
+    <p id="vmg"></p>
+    <p>El juego usa costa aproximada, viento y tráfico simulados. Sin validez náutica.</p>
+    <p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Fondo del mar: EMODnet Bathymetry Consortium, CC BY 4.0, modificado. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p>
+  </div>
+</div>
 </div>
 </div></details>
 <button type="button" id="rose" aria-label="Cerrar brújula" aria-describedby="directions" hidden>
@@ -291,6 +289,18 @@
   <input id="replay-track" type="range" min="0" max="1" step="0.1" value="0" aria-label="Momento de la repetición">
   <div><button type="button" id="replay-play">Ver</button><button type="button" id="replay-rate" aria-label="Velocidad de la repetición">×1</button><button type="button" id="replay-exit">Salir</button></div>
 </div>
+<div id="deck-pads" hidden>
+  <button type="button" id="grab-port" aria-label="Escota de babor. Flecha arriba, soltar la mordaza. Flecha abajo, cazar" aria-describedby="sheet-port">
+    <i aria-hidden="true"></i>
+    <span class="sheet-tip" aria-hidden="true"></span>
+    <span class="sheet-name"><strong>Babor</strong> <span id="sheet-port" class="sheet-state"></span></span>
+  </button>
+  <button type="button" id="grab-starboard" aria-label="Escota de estribor. Flecha arriba, soltar la mordaza. Flecha abajo, cazar" aria-describedby="sheet-starboard">
+    <i aria-hidden="true"></i>
+    <span class="sheet-tip" aria-hidden="true"></span>
+    <span class="sheet-name"><strong>Estribor</strong> <span id="sheet-starboard" class="sheet-state"></span></span>
+  </button>
+</div>
 <footer>
   <div id="playback" role="group" aria-label="Tiempo del paseo" hidden>
     <div><span id="clock-label">Tiempo a bordo</span><time id="clock">00:00:00</time></div>
@@ -318,18 +328,6 @@
     <span class="ends" aria-hidden="true"><span>Atrás</span><span>Avante</span></span>
     <button id="line-order" type="button" hidden></button>
     <div id="chain" role="group" aria-label="Cadena del ancla" hidden><button type="button" id="heave" aria-label="Cobrar cinco metros de cadena">Cobrar</button><button type="button" id="veer" aria-label="Largar cinco metros de cadena">Largar</button></div>
-  </div>
-  <div id="deck-pads" hidden>
-    <div id="pad-port" role="group" aria-label="Escota de babor">
-      <span><strong>Babor</strong><span id="sheet-port"></span></span>
-      <button type="button" id="ease-port">Largar</button>
-      <button type="button" id="haul-port">Cazar</button>
-    </div>
-    <div id="pad-starboard" role="group" aria-label="Escota de estribor">
-      <span><strong>Estribor</strong><span id="sheet-starboard"></span></span>
-      <button type="button" id="ease-starboard">Largar</button>
-      <button type="button" id="haul-starboard">Cazar</button>
-    </div>
   </div>
   <section class="helm">
     <label for="tiller"><span id="helm-name">Caña</span> <output id="t"></output></label>

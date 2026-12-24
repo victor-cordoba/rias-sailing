@@ -5,6 +5,8 @@ import {coach} from '../src/assistance.ts'
 import {kiteWords,stowed} from '../src/kite-trim.ts'
 import * as T from 'three/webgpu'
 import {afloat,placeHull} from '../src/player-boat.ts'
+import {leeSheet,lazySheet,sheetEnd} from '../src/kite-sheets.ts'
+import {station} from '../src/hull.ts'
 import {kiteShape,kiteGrid} from '../src/kite.ts'
 import {attic,designs,girth,isDesign,locker} from '../src/kite-art.ts'
 
@@ -114,9 +116,28 @@ test('con mar, escora y trasluchada el paño no toca el agua',()=>{
     if(wind===18)assert.ok(heel>35,'debe probarse muy escorado')
   }
 })
-test('se ofrecen seis velas, sale la Cruz de Santiago y las guardadas no se eligen',()=>{
+test('se ofrecen seis velas, sale el Sol de Cíes y las guardadas no se eligen',()=>{
   assert.deepEqual(Object.keys(designs),['sol','santiago','pinta','polbo','marejada','verbena'])
   assert.equal(locker.design,'sol')
   assert.equal(Object.keys(attic).length,5)
   for(const [id,{draw}] of Object.entries(attic))assert.ok(!isDesign(id)&&typeof draw==='function')
+})
+test('las dos escotas van del puño a su polea de popa por fuera del casco',()=>{
+  const out=new Float32Array(kiteGrid.columns*kiteGrid.rows*3)
+  for(const side of [-1,1])for(const [hoist,fill] of [[.3,0],[1,0],[1,1]]){
+    const {clew}=kiteShape(out,{up:true,hoist,fill,side},-side*130,2)
+    const row=3*(kiteGrid.rows-1)*kiteGrid.columns,foot=[]
+    for(let i=11;i>=0;i--){const n=row+3*Math.round((kiteGrid.columns-1)*i/11);foot.push([out[n],out[n+1],out[n+2]])}
+    const lee=leeSheet(side,clew,.02),lazy=lazySheet(-side,foot)
+    assert.deepEqual(lee[0],clew)
+    assert.ok(Math.hypot(...lazy[0].map((v,i)=>v-clew[i]))<1e-6,'sale del mismo puño')
+    for(const [path,at] of [[lee,side],[lazy,-side]])assert.ok(Math.hypot(...path.at(-1).map((v,i)=>v-sheetEnd(at)[i]))<1e-9,'acaba en su polea')
+    assert.ok(Math.min(...lazy.map(p=>p[2]))<Math.min(...foot.map(p=>p[2])),'rodea la vela por proa')
+    for(const [x,y,z] of [...lee,...lazy]){
+      assert.ok(Number.isFinite(x+y+z))
+      if(z<-3.9||z>2.2||y>1.5)continue
+      const {beam,sheer}=station(z)
+      assert.ok(Math.abs(x)>=beam-.001&&y>sheer,`cruza la cubierta en ${z}`)
+    }
+  }
 })

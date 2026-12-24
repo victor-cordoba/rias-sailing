@@ -185,23 +185,30 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 }
 @media(max-width:900px){#wire-pad:not([hidden])+#kite-pad svg{display:none}}
 
-/* Jib sheets of the deck lesson, one winch on each side of the thumb arc. */
-#deck-pads{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
-#deck-pads[hidden],body.scenic #deck-pads,body:has(#settings[open],#game-chart.expanded) #deck-pads{display:none}
-#deck-pads>div{pointer-events:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:176px;padding:8px;
-  background:linear-gradient(150deg,#094657f5,#0d263ef7);border:1px solid #ffffff45;border-radius:18px;color:#f4f7eb;box-shadow:var(--rim);font-size:13px}
-#deck-pads>.lee{border-color:var(--amber)}
-#deck-pads>div>span{grid-column:1/-1;display:flex;justify-content:space-between;padding:0 4px 5px;border-bottom:3px solid;
-  border-image:linear-gradient(90deg,var(--amber) calc(100%*var(--pull,0)),#ffffff2e 0) 1}
-#deck-pads strong{font-weight:600}
-#deck-pads button{min-height:46px;padding:0 6px;border-radius:12px;border:1px solid #9bc6ce66;background:#0d263ea8;color:inherit;
-  font-size:14px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:none}
-#deck-pads button:active{background:var(--amber);color:var(--navy)}
-#deck-pads button:focus-visible{outline:2px solid var(--amber)}
-@media(max-width:742px){
-  #deck-pads{left:0;right:0;transform:none;bottom:calc(100% + 8px);justify-content:space-between}
-  #deck-pads>div{flex:1 1 0;min-width:0;width:auto}
-}
+/* Jib sheets of the tacking lesson: a ring over each winch, on the boat. */
+#deck-pads{position:fixed;inset:0;pointer-events:none;z-index:1}
+#deck-pads[hidden],body.scenic #deck-pads,body.replaying #deck-pads,body:has(#settings[open],#game-chart.expanded) #deck-pads{display:none}
+#deck-pads button{--size:clamp(92px,13vmin,124px);position:absolute;left:0;top:0;width:var(--size);height:var(--size);margin:calc(var(--size)/-2) 0 0 calc(var(--size)/-2);
+  padding:0;border:0;border-radius:50%;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--paper);
+  pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:visible}
+/* Out of view, at the side of the screen it belongs to. */
+#deck-pads button.away{translate:calc(var(--edge) + 56px) 58vh;background:#0d263ecc}
+#deck-pads #grab-starboard.away{translate:calc(100vw - var(--edge) - 56px) 58vh}
+#deck-pads i{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(var(--amber) calc(360deg*var(--pull,0)),#fff6e85c 0);
+  -webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));
+  filter:drop-shadow(0 1px 2px #0008)}
+#deck-pads .working i{background:conic-gradient(var(--amber) calc(360deg*var(--pull,0)),#fff6e8a6 0)}
+#deck-pads .wanted::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--amber);animation:sheet-call 1.1s ease-out infinite}
+@keyframes sheet-call{from{opacity:.95;scale:.9}to{opacity:0;scale:1.16}}
+#deck-pads .sheet-name{position:absolute;left:50%;top:calc(100% + 5px);translate:-50% 0;white-space:nowrap;padding:3px 10px;border-radius:12px;background:#0d263ed9;font-size:13px}
+@media(max-width:560px){#deck-pads .sheet-name{display:grid;justify-items:center;line-height:1.2}}
+#deck-pads .sheet-tip{position:absolute;left:50%;bottom:calc(100% + 7px);translate:-50% 0;white-space:nowrap;padding:6px 12px;border-radius:15px;background:var(--amber);color:var(--navy);font-size:15px;font-weight:650}
+#deck-pads .sheet-tip:empty{display:none}
+#deck-pads .sheet-tip::before{content:"↓ "}
+#deck-pads .up .sheet-tip::before{content:"↑ "}
+#deck-pads button:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#deck-pads .wanted::before{animation:none}}
 
 /* Engine lever, with a notch at neutral, and the mooring lines button. */
 /* It takes the place of the mainsheet, idle with the sails down. */
@@ -223,7 +230,7 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 #line-order:focus-visible,#chain button:focus-visible,#gas:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
 /* Replay: only the water, the view button and this bar stay on screen. */
-body.replaying :is(footer,#lesson,#settings,#school,#game-chart,#rose,#skipper,#pause,#glass,#crew-view){display:none!important}
+body.replaying :is(footer,#lesson,#settings,#school,#game-chart,#rose,#skipper,#pause,#glass){display:none!important}
 #replay[hidden]{display:none}
 #replay{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 24px));
   box-sizing:border-box;padding:12px 14px;display:grid;gap:8px;border-radius:20px;color:#f4f7eb;

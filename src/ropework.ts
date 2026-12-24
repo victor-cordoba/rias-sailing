@@ -68,15 +68,16 @@ export function lines(group:T.Group){
       previous.copy(p)
     }
   }
-  function finish(){
+  function finish(name='Cabos de labor'){
     const geometry=new T.BufferGeometry()
     for(const [key,values,size] of [['position',xyz,3],['normal',normals,3],['uv',uv,2],['color',rgb,3]] as const){
       geometry.setAttribute(key,new T.Float32BufferAttribute(values,size))
     }
     geometry.setIndex(faces)
     const mesh=new T.Mesh(geometry,ropeMaterial(0xffffff,true))
-    mesh.name='Cabos de labor'
+    mesh.name=name
     group.add(mesh)
+    return mesh
   }
   return {run,finish}
 }

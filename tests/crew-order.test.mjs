@@ -12,7 +12,7 @@ test('O Capitán do Carallo lleva el timón hasta que se elige a otra persona',(
 })
 test('El selector y Ajustes siguen el mismo orden',()=>{
   const roster=[...text('src/crew-select.ts').matchAll(/\{id:'(\w+)',name:/g)].map(m=>m[1])
-  const list=text('index.html').match(/<select id="crew">([\s\S]*?)<\/select>/)[1]
+  const list=text('index.html').match(/<select id="crew"[^>]*>([\s\S]*?)<\/select>/)[1]
   assert.deepEqual(roster,[...crewOrder])
   assert.deepEqual([...list.matchAll(/value="(\w+)"/g)].map(m=>m[1]),[...crewOrder])
 })

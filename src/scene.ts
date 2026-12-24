@@ -61,7 +61,7 @@ import * as T from 'three/webgpu'
 import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
-import {bowMount,helmMount,shoulder,wideField} from './cameras.ts'
+import {bowMount,helmMount,shoulder,wideField,winchMount,winchField} from './cameras.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 
@@ -227,12 +227,22 @@ export async function makeScene(){
   }
   const canvas=renderer.domElement
   let target:Landmark|undefined
+  let lesson=false
+  const spot=new T.Vector3()
+  /** Screen pixels of a point of the boat, or nothing if out of view. */
+  function onScreen(p:readonly [number,number,number]){
+    spot.set(...p).applyMatrix4(boat.matrixWorld).project(camera)
+    if(!boat.visible||spot.z>1||Math.abs(spot.x)>1||Math.abs(spot.y)>1)return
+    const r=canvas.getBoundingClientRect()
+    return {x:r.left+(spot.x+1)*r.width/2,y:r.top+(1-spot.y)*r.height/2}
+  }
   function aim(landmark?:Landmark){target=landmark;revision++}
   function viewState(){return [revision,arrivals.count,orbit,pitch,inspect,loaded(),tide.level]}
   canvas.onpointerdown=e=>{
     if(drag!==undefined)return
     // Off the tiller or the wheel, the same finger looks around.
-    looking=!inspect||!touchHelm(e)
+    // In the tacking lesson the tiller is behind the eye.
+    looking=!inspect||lesson||!touchHelm(e)
     if(target){
       target=undefined
       canvas.dispatchEvent(new Event('freeview'))
@@ -376,7 +386,7 @@ export async function makeScene(){
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
-    const zoom=magnified?3:1,lens=inspect?wideField(camera.aspect):railView?Math.max(66,field):field
+    const zoom=magnified?3:1,lens=inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field
     if(camera.near!==near||camera.zoom!==zoom||camera.fov!==lens){
       camera.fov=lens
       camera.near=near
@@ -401,7 +411,8 @@ export async function makeScene(){
     }else if(inspect){
       // A wide lens fixed to the hull, so the tiller stays under the finger
       // and the heel shows. The horizon, the sails and the way ahead all fit.
-      const {eye,pitch:tilt}=helmMount(active,s.boom)
+      lesson=!!s.deck
+      const {eye,pitch:tilt}=lesson?winchMount(camera.aspect):helmMount(active,s.boom)
       if(drag===undefined||looking)wheelSide=eye[0]<0?-1:1
       const rise=T.MathUtils.clamp(tilt+pitch,-1.45,1.45)
       camera.position.set(...eye)
@@ -532,5 +543,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,scene,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }
