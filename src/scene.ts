@@ -324,7 +324,7 @@ export async function makeScene(){
     }
     wake(s,cx,cz,surfaceY,level,boat)
     const ride=rideOf(boat)
-    lap.draw(s,cx,cz,surfaceY,level,boat,sea.material,ahead=>lump(ride,s.time-(.46*8*scale-ahead)/Math.max(1,s.speed),.28))
+    lap.draw(s,cx,cz,surfaceY,level,boat,sea.material,ahead=>lump(ride,s.time-(.46*8*scale-ahead)/Math.max(1,s.speed),.28),ride?.sterns)
     green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
     if(s.berth&&!mooring)mooring=berthView(scene)
     mooring?.(s,boat,group,level)
@@ -498,7 +498,7 @@ export async function makeScene(){
     const mainLight=pixelCap>1?planeOf(mainsail,direct,finishRig.main):undefined
     const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
-    if(scene.fog instanceof T.FogExp2)optics.update(camera,s.x,s.z,level,scene.fog,pixelCap)
+    if(scene.fog instanceof T.FogExp2)optics.update(camera,s.x,s.z,level,scene.fog,pixelCap,s.chop)
     const shadeMarket=other?.shade??market
     shadeMarket(s.x,s.z,sun,direct,pixelCap>1)
     surface.shade.panel(0,mainLight)

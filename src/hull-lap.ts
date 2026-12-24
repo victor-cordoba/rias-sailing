@@ -1,5 +1,7 @@
 import * as T from 'three/webgpu'
 import {attribute,cameraPosition,positionWorld,smoothstep,texture,vec4} from 'three/tsl'
+import {bowBurst} from './bow-burst.ts'
+import type {Impact} from './seaway.ts'
 import {bubbles} from './bubbles.ts'
 import {foamLight} from './daylight.ts'
 import {patin} from './cat-lines.ts'
@@ -61,6 +63,7 @@ export function hullLap(parent:T.Object3D,seal?:(material:T.MeshBasicNodeMateria
   sea.visible=false
   sea.add(foam)
   parent.add(sea)
+  const bursts=[0,1].map(()=>bowBurst(parent,false,true))
 
   let boat:BoatId|undefined,sections:Section[]=[],last=-1
   const climb=new Float32Array(2*loop),sunk=new Float32Array(2*loop),next=new Float32Array(loop)
@@ -68,10 +71,13 @@ export function hullLap(parent:T.Object3D,seal?:(material:T.MeshBasicNodeMateria
   const px=new Float32Array(loop),pz=new Float32Array(loop),nx=new Float32Array(loop),nz=new Float32Array(loop)
   const lift=new Float32Array(loop),dry=new Float32Array(loop),ground=new Float32Array(loop),white=new Float32Array(loop)
 
-  function clear(){sea.visible=false;last=-1}
+  function clear(){
+    if(sea.visible)for(const burst of bursts)burst([],0,1,0,()=>0,()=>0)
+    sea.visible=false;last=-1
+  }
   // packet: strength of the foam born at the stem that passes a station.
   function draw(s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,level:number,
-    pose:T.Object3D,material:T.Material,packet:(ahead:number)=>number){
+    pose:T.Object3D,material:T.Material,packet:(ahead:number)=>number,sterns:readonly Impact[]=[]){
     if(s.capsize||s.grounded)return clear()
     const length=fleet[s.boat].length,scale=length/8,cat=s.boat==='cat16'
     if(boat!==s.boat){
@@ -102,6 +108,7 @@ export function hullLap(parent:T.Object3D,seal?:(material:T.MeshBasicNodeMateria
         return waterline(q,water(x,z)-oy-along*pitch,sign*lean)
       }
       const tail=sections[side-1],port=width(tail,-1),starboard=width(tail,1)
+      bursts[hull](sterns,t,wide,shift*Math.cos(angle),water,(_,sign)=>sign<0?port:starboard)
       for(let i=0;i<loop;i++){
         // Down the port side, across the transom, and up to the bow again.
         const onPort=i<side,onStern=!onPort&&i<side+aft

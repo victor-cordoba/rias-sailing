@@ -125,7 +125,7 @@ function coastline(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[])
 // short ripples. The same ray samples either a skyline or a mirrored camera.
 export function waterOptics(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[]=[]){
   const coast=coastline(atlas,profile,lamps)
-  const focal=uniform(new T.Vector2()),strength=uniform(0)
+  const focal=uniform(new T.Vector2()),strength=uniform(0),rough=uniform(0)
   const mirror=reflector({resolutionScale:.38,samples:0,generateMipmaps:true,bounces:true})
   mirror.target.rotation.x=-Math.PI/2
   const up=transformDirection(cameraViewMatrix,vec3(0,1,0))
@@ -156,7 +156,10 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile,lamps:readonl
       // keep the prefiltered sky already present in the sea material.
       // Far away a pixel holds many facets. One sharp sample of the mirror
       // would leave dark flecks there, so the filtered sky takes over.
-      const visible=smoothstep(.005,.078,edge).mul(positive).mul(smoothstep(25,210,distance).mul(.86).oneMinus())
+      // In a seaway those facets lean every way and no image of the shore is
+      // left. Calm water keeps the long reflections of the towns.
+      const blur=mix(smoothstep(25,210,distance).mul(.86),smoothstep(14,120,distance),rough)
+      const visible=smoothstep(.005,.078,edge).mul(positive).mul(blur.oneMinus())
       // Approximate unresolved slope variance across a pixel with the
       // curvature of the fifth-power Fresnel term. Fade its contribution
       // near grazing incidence to keep the reflected fraction below one.
@@ -175,8 +178,9 @@ export function waterOptics(atlas:HTMLImageElement,profile:Profile,lamps:readonl
       .mul(smoothstep(.001,.008,slope)).mul(positive)
     return vec4(sector.rgb.mul(nightfall.mul(gain-1).add(1)),land.mul(fresnel).mul(strength))
   }
-  function update(camera:T.PerspectiveCamera,x:number,z:number,level:number,fog:T.FogExp2,quality:number){
-    strength.value=quality>1?.36:0
+  function update(camera:T.PerspectiveCamera,x:number,z:number,level:number,fog:T.FogExp2,quality:number,chop=0){
+    rough.value=T.MathUtils.smoothstep(chop,.3,1)
+    strength.value=quality>1?.36*(1-.6*rough.value):0
     if(quality>2){
       const projection=camera.projectionMatrix.elements
       focal.value.set(projection[0],projection[5])
