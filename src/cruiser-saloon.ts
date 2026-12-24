@@ -7,12 +7,15 @@ type Parts=ReturnType<typeof deckBatch>
 type Point=[number,number,number]
 export const saloon={
   // Opening in the bulkhead, and how far aft the roof is cut for the hatch.
-  door:.365,sill:1.19,lintel:1.632,roof:.72,
+  door:.365,sill:1.19,lintel:1.632,roof:1.44,
+  // Aft face of the coachroof, 68 % of the hull length from the stem as on
+  // the builder's accommodation plan.
+  bulk:1.79,
   // Hole in the moulded deck under the coachroof.
-  half:.98,front:-1.46,aft:1.045
+  half:.98,front:-1.46,aft:1.765
 }
 const {door,sill,lintel,half,front}=saloon
-const sole=-.2,bulkhead=1.066,inner=1.0
+const sole=-.2,bulkhead=saloon.bulk-.004,inner=saloon.bulk-.07
 // Daylight does not reach far below, so the colours are those of the shade.
 const oak=0x7f6044,pale=0x9a7c5c,white=0xa39f96,fabric=0x55646c,shade=0x4d443a,steel=0xb6c5c9
 
@@ -26,7 +29,7 @@ export function saloonJoinery(deck:Parts,metal:Parts){
     deck.loft([from,to].map(z=>points.map(([x,y]):Point=>[x,y,z])),color,undefined,true)
   along(profile.slice(0,2),front,inner,oak)
   along(profile.slice(2,6),front,inner,white)
-  along(profile.slice(5,7),front,.22,white)
+  along(profile.slice(5,7),front,saloon.roof-.5,white)
   along(profile.slice(6,10),front,inner,white)
   along(profile.slice(10),front,inner,oak)
   // Daylight in the long side windows and in the ports of the topsides.
@@ -49,19 +52,19 @@ export function saloonJoinery(deck:Parts,metal:Parts){
   deck.panel(-.38,sole+.06,front+.016,.5,.024,1.5,.05,oak,'aft')
   metal.disc(-.19,.62,front+.04,.012,.09,steel)
   // Cabin sole and the table round the compression post.
-  deck.box(0,sole-.012,-.23,2*half,.024,2.5,0x6d4f36)
-  for(let i=-3;i<=3;i++)deck.box(i*.12,sole+.001,-.23,.005,.004,2.5,0x9c8a6c)
+  deck.box(0,sole-.012,.13,2*half,.024,3.22,0x6d4f36)
+  for(let i=-3;i<=3;i++)deck.box(i*.12,sole+.001,.13,.005,.004,3.22,0x9c8a6c)
   metal.disc(0,sole,-1.1,.04,1.775,steel)
   deck.panel(0,.5,-.62,.5,.035,.85,.05,pale)
   deck.panel(0,sole,-.62,.12,.7,.4,.02,oak)
   // Companionway steps over the engine box. Round noses, a rail each side.
-  deck.panel(0,sole,.78,.62,.5,.4,.05,white)
-  for(const [y,z] of [[.02,.27],[.27,.45],[.52,.61],[.77,.76],[1,.9]]){
+  deck.panel(0,sole,1.5,.62,.5,.4,.05,white)
+  for(const [y,z] of [[.02,.99],[.27,1.17],[.52,1.33],[.77,1.48],[1,1.62]]){
     deck.panel(0,y,z,.56,.034,.2,.022,oak)
     deck.panel(0,y+.034,z-.055,.49,.004,.022,.002,0x3c3a36)
   }
   for(const s of [-1,1]){
-    metal.rod([s*.3,sole,.2],[s*.3,1.02,.95],.016,steel)
+    metal.rod([s*.3,sole,.92],[s*.3,1.02,1.67],.016,steel)
     // Lining between the bulkhead and the cabin side, seen past the jamb.
     const face:Point[]=s>0?[[half,0,inner],[door,0,inner]]:[[-door,0,inner],[-half,0,inner]]
     deck.loft([sole,1.575].map(y=>face.map(([x,,z]):Point=>[x,y,z])),shade,undefined,true)
@@ -70,10 +73,10 @@ export function saloonJoinery(deck:Parts,metal:Parts){
     deck.loft([lintel,sill].map(y=>jamb.map(([x,,z]):Point=>[x,y,z])),white,undefined,true)
     // Stainless grab handle beside the way below.
     const x=s*.434
-    metal.rod([x,1.36,1.108],[x,1.57,1.108],.011,steel)
-    for(const y of [1.36,1.57])metal.rod([x,y,1.068],[x,y,1.108],.011,steel)
+    metal.rod([x,1.36,bulkhead+.042],[x,1.57,bulkhead+.042],.011,steel)
+    for(const y of [1.36,1.57])metal.rod([x,y,bulkhead+.002],[x,y,bulkhead+.042],.011,steel)
   }
   // Sill to step on, capped in teak.
-  deck.panel(0,sill-.03,1.035,2*door,.03,.1,.012,0xf2f0e9)
-  deck.panel(0,sill,1.04,2*door-.04,.014,.08,.008,0xab7248)
+  deck.panel(0,sill-.03,bulkhead-.031,2*door,.03,.1,.012,0xf2f0e9)
+  deck.panel(0,sill,bulkhead-.026,2*door-.04,.014,.08,.008,0xab7248)
 }
