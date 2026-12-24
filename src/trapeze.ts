@@ -37,9 +37,10 @@ export function crossTrampoline(c:CatCrew|undefined,crewSide:number,settle:numbe
   // Only after a while with the sails empty do they sit one on each hull.
   const lull=settle<1?0:c?c.lull+dt:9
   const idle=unit((lull-.5)/.6),spare=(1-Math.abs(crewSide))*idle*idle*(3-2*idle)*.96
-  // Through a tack they keep their seats until the sails fill on the other
-  // side, and then go across in one move instead of waiting in the middle.
-  const from=Math.abs(crewSide)>=.35?Math.sign(crewSide):c?.from??0
+  // Through a tack they keep their seats until the sail comes over, and then go across in one move instead of waiting in the middle.
+  // The boom coming over to their own side is the cue to go.
+  const kept=c?.from??0
+  const from=Math.abs(crewSide)>=.35?Math.sign(crewSide):boom*kept>4?-kept:kept
   const held=Math.abs(crewSide)>=.35?crewSide:from*.9*(1-idle)
   const follow=(x:number|undefined,goal:number,pace:number)=>
     x===undefined?goal:x+Math.max(-pace,Math.min(pace,(goal-x)*5))*dt
