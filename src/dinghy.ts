@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {boardRise} from './samil-bank.ts'
 import {cord,lines} from './ropework.ts'
-import {dinghyFrame} from './sections.ts'
+import {dinghyBilge,dinghyFrame} from './sections.ts'
 import {deckBatch} from './deck.ts'
 
 type Point = [number,number,number]
@@ -28,11 +28,11 @@ function shell(){
     const recess=T.MathUtils.smoothstep(z,.208,.265)*(1-T.MathUtils.smoothstep(z,1.46,1.53))
     const well=Math.min(.53*w,.285+.046*recess-.208*(1-T.MathUtils.smoothstep(z,.188,.212)))
     const floor=deck(well/w)-(deck(well/w)-.052)*recess
-    const side:Point[]=[]
+    const side:Point[]=[],power=2/dinghyBilge(z)
     const at=(x:number,y:number)=>side.push([x,y,z])
     for(let i=0;i<=10;i++){
       const a=i*Math.PI/20
-      at(.938*w*Math.sin(a),bottom+(edge-.078-bottom)*(1-Math.cos(a)))
+      at(.938*w*Math.sin(a)**power,bottom+(edge-.078-bottom)*(1-Math.cos(a)**power))
     }
     at(.951*w,edge-.058)
     at(.963*w,edge-.036)

@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {station,hullGeometry,fleetGeometry,fitHull} from '../src/hull.ts'
+import {raked,unraked} from '../src/lines-plan.ts'
 
 test('Las cuadernas perfilan proa y popa, con manga y calado de un velero de ocho metros',()=>{
   for(let i=0;i<=800;i++){
     const z=-4+i*.01,{beam,sheer,bottom}=station(z)
     assert.ok(beam>0&&beam<=1.255001&&sheer>=.65999&&bottom<.04)
-    if(z>=-1.55&&z<=2.7)assert.ok(Math.abs(sheer-.66)<1e-6)
+    if(z>=-1&&z<=2.7)assert.ok(Math.abs(sheer-.66)<1e-6)
   }
   const boat=new T.Group()
   fitHull(boat)
@@ -34,4 +35,27 @@ test('Cascos · superficies válidas, colores en cada vértice y presupuesto de 
     geo.dispose()
   }
   assert.ok(fleetGeometry().index.count/3<288)
+})
+
+test('J/80 · la roda cae hacia popa hasta la flotación y la quilla acaba en bulbo',()=>{
+  // Stem head at the bow, waterline about 0.38 m farther aft, bands level.
+  assert.equal(raked(-4,station(-4).sheer),-4)
+  assert.ok(Math.abs(raked(-4,0)+3.62)<.001)
+  assert.equal(raked(-2.4,0),-2.4)
+  for(let z=-4;z<-2.4;z+=.05)assert.ok(raked(z+.05,0)>raked(z,0))
+  for(const z of [-3.9,-3.5,-3,-2.5,0])assert.ok(Math.abs(raked(unraked(z),0)-z)<.001||unraked(z)===-4)
+  const position=hullGeometry().attributes.position
+  let nose=0
+  for(let i=0;i<position.count;i++)if(Math.abs(position.getY(i)-.06)<.001)nose=Math.min(nose,position.getZ(i))
+  assert.ok(nose>-3.7&&nose<-3.55)
+  const boat=new T.Group()
+  fitHull(boat)
+  const keel=boat.children.find(part=>part.name.startsWith('Quilla'))
+  const p=keel.geometry.attributes.position
+  const width=level=>{
+    let w=0
+    for(let i=0;i<p.count;i++)if(Math.abs(p.getY(i)-level)<.001)w=Math.max(w,Math.abs(p.getX(i)))
+    return w
+  }
+  assert.ok(width(-1.39)>2*width(-.95))
 })

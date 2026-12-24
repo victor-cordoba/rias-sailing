@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 
 import {cockpit} from './j80-cockpit.ts'
-import {station} from './lines-plan.ts'
+import {raked,station} from './lines-plan.ts'
 export {station}
 
 export function hullGeometry(steps=64){
@@ -27,7 +27,7 @@ export function hullGeometry(steps=64){
       const z=-4+8*i/steps,{beam,sheer,bottom}=station(z)
       const chine=.06-bottom
       const width=beam*(.84+.055*z/4)
-      const section=(x:number,y:number,c:number)=>point(sign*x,y,z,c)
+      const section=(x:number,y:number,c:number)=>point(sign*x,y,raked(z,y),c)
       for(let j=0;j<7;j++){
         const a=j*Math.PI/14
         section(width*Math.sin(a),bottom+chine*(1-Math.cos(a)),j<5?0x203e4b:0x305561)
@@ -108,19 +108,28 @@ export function fitHull(boat:T.Group){
   hull.userData.topsides=true
   hull.name='Casco · gelcoat, cinta y regala'
   boat.add(hull)
-  // Streamlined fin with a lead foot. Pure geometry, not a sounding.
-  const keel=new T.SphereGeometry(1,20,12),p=keel.attributes.position
-  for(let i=0;i<p.count;i++){
-    const t=(1-p.getY(i))*.5
-    p.setXYZ(i,p.getX(i)*(.109-.044*t),-.24-1.2*t,p.getZ(i)*(.79-.3*t)-.33+t*.25)
+  // Swept fin that swells into a lead bulb at its foot, lofted from foil
+  // sections: level, leading edge, chord, half thickness. Not a sounding.
+  const rows=[[-.2,-.76,1.06,.062],[-.55,-.66,.93,.054],[-.95,-.56,.82,.05],
+    [-1.18,-.53,.8,.058],[-1.3,-.56,.88,.094],[-1.39,-.6,.97,.128],
+    [-1.45,-.58,.94,.112],[-1.482,-.48,.74,.06],[-1.49,-.3,.4,.004]]
+  const ring=28,xyz:number[]=[],faces:number[]=[]
+  for(const [level,lead,chord,thick] of rows)for(let i=0;i<ring;i++){
+    const a=i*2*Math.PI/ring,u=(1-Math.cos(a))*.5
+    // Blunt entry and a fine run aft, like the section of a foil.
+    xyz.push(thick*Math.sin(a)*(1.3-.92*u)*Math.sqrt(Math.min(1,u*9+.04)),level,lead+u*chord)
   }
+  for(let r=0;r<rows.length-1;r++)for(let i=0;i<ring;i++){
+    const a=r*ring+i,b=r*ring+(i+1)%ring
+    faces.push(a,a+ring,b,b,a+ring,b+ring)
+  }
+  const keel=new T.BufferGeometry()
+  keel.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  keel.setIndex(faces)
   keel.computeVertexNormals()
-  const coating=new T.MeshStandardMaterial({color:0x234254,roughness:.47})
-  boat.add(new T.Mesh(keel,coating))
-  const foot=new T.Mesh(new T.SphereGeometry(1,20,10),coating)
-  foot.position.set(0,-1.366,-.05)
-  foot.scale.set(.168,.124,.67)
-  boat.add(foot)
+  const fin=new T.Mesh(keel,new T.MeshStandardMaterial({color:0x234254,roughness:.47}))
+  fin.name='Quilla · aleta y bulbo'
+  boat.add(fin)
 }
 
 // Coarser unit geometry shared across all moored boats. Instance scaling

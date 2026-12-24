@@ -1,5 +1,5 @@
 import {catFrame} from './cat-lines.ts'
-import {station} from './lines-plan.ts'
+import {station,unraked} from './lines-plan.ts'
 import {fleet,type BoatId} from './fleet.ts'
 
 // A fine entry with a low chine widening into a broad, nearly upright stern.
@@ -22,6 +22,13 @@ export function dinghyFrame(z:number){
   return {w,edge,bottom,crown}
 }
 
+// Exponent of the dinghy's bilge. The forward sections stay elliptical and
+// the run aft flattens into a broad floor with a firm turn, as on the class.
+export function dinghyBilge(z:number){
+  const t=Math.min(1,Math.max(0,(z/2.115+.4)/1.1))
+  return 2+.9*t*t*(3-2*t)
+}
+
 // Metres from the centreline to the elliptical bilge at a given height.
 // Keep this lookup outside the animation loop. The same stations loft the hull.
 export function contactSection(boat:BoatId,z:number){
@@ -31,13 +38,16 @@ export function contactSection(boat:BoatId,z:number){
   }
   if(boat==='ilca'){
     const {w,edge,bottom}=dinghyFrame(z)
-    return {z,bottom,width:.938*w,chine:edge-.078}
+    // Ellipse that crosses the level waterline where the fuller bilge does.
+    const n=dinghyBilge(z),d=Math.min(.999,(edge-.078)/(edge-.078-bottom))
+    return {z,bottom,width:.938*w*(1-d**n)**(1/n)/Math.sqrt(1-d*d),chine:edge-.078}
   }
   if(boat==='oceanis'){
     const {beam,bottom}=cruiserFrame(z)
     return {z,bottom,width:beam*(.77+.157*(z+4.98)/9.96),chine:.12}
   }
-  const {beam,bottom}=station(z)
+  // The waterline of the sport boat starts aft of the stem head.
+  const {beam,bottom}=station(unraked(z))
   return {z,bottom,width:beam*(.84+.055*z/4),chine:.06}
 }
 

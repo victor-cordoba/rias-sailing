@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {Fn,If,float,mix,normalView,positionViewDirection,positionWorld,reflectVector,
   smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import {foamLight} from './daylight.ts'
-import {station} from './lines-plan.ts'
+import {station,unraked} from './lines-plan.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {contactSection} from './sections.ts'
 import {catFrame,patin} from './cat-lines.ts'
@@ -12,7 +12,7 @@ import {catFrame,patin} from './cat-lines.ts'
 export function flank(z:number){
   const lo=Math.max(-4,z-.05),hi=Math.min(4,z+.05)
   const slope=(station(hi).beam-station(lo).beam)/(hi-lo)
-  return {taper:(1+slope)*.5,rise:(.06-station(z).bottom)*2}
+  return {taper:(1+slope)*.5,rise:(.06-station(unraked(z)).bottom)*2}
 }
 
 // The second scan line stores half-width at the chine, its height,
