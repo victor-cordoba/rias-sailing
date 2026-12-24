@@ -30,7 +30,9 @@ if 'piel' in OWN:
     # sunburn and the cast of the photograph, eased on everything warm
     now=np.median(lin(S[SKIN&(oval<1)]),0);w=nd.gaussian_filter((np.clip((S[...,0]-S[...,1]-.03)/.06,0,1)*ok).astype('f4'),1.5)[...,None];S=np.clip(srgb(lin(S)*(1+w*(lin(hexa(OWN['piel']))/now-1))),0,1)
 # tone along the open edge of the neck, and of the whole face
-E=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1);e_,n_=np.unique(E,axis=0,return_counts=True);rim=np.unique(e_[n_==1]);TOP=M[1][2]+(0 if OWN.get('placas') else .035);rim=rim[q[rim,2]<TOP];edge=cKDTree(q[rim])
+E=np.sort(np.concatenate([T[:,[0,1]],T[:,[1,2]],T[:,[2,0]]]),1);e_,n_=np.unique(E,axis=0,return_counts=True);rim=np.unique(e_[n_==1]);TOP=M[1][2]+(0 if OWN.get('placas') else .035);rim=rim[q[rim,2]<TOP]
+if 'bajo' in OWN:rim=rim[slant(q[rim])<.012] # the hair is cut open under the hat, and so are the lips: only the throat counts
+edge=cKDTree(q[rim])
 gap=np.full((SZ,SZ),9.,'f4');k=ok&(R[...,2]<TOP);gap[k]=edge.query(R[k])[0]
 bright=.72*np.median(S.mean(2)[SKIN&(oval<1)]);TAN=SKIN|(ok&(warm>.11)&(R[...,2]<TOP)&(not OWN.get('placas')));near=TAN&(gap<.030)&(gap>.0015)&(S.mean(2)>bright);print('borde',near.sum());tree=cKDTree(R[near]);tone=lin(S[near]);face=np.median(lin(S[SKIN&(oval<1)]),0);neck=.55*np.median(tone,0)+.45*face*[.92,.86,.83]
 def match(c,p,rel):
@@ -59,9 +61,9 @@ def maps():
         # the temple faded to grey: skin again
         pale=ok&~cap&~side&(R[...,1]>M[10][1]+.02)&(R[...,2]>M[0][2])&(R[...,2]<z_)&(lum>.20);w=(nd.gaussian_filter(pale.astype('f4'),3.)*np.clip((lum-.18)/.16,0,1)*np.clip((.20-(c[...,0]-c[...,2]))/.10,0,1))[...,None];t=hexa(OWN['piel']);c=c*(1-w)+np.clip(t*(lum[...,None]/np.median(lum[SKIN&(oval<1)])),0,1)*w
     if 'pelo' in OWN:
-        k=ok&(warm<.10)&((oval>.96)|(R[...,2]>M[10][2]-.004));w=nd.gaussian_filter(k.astype('f4'),1.5)[...,None];c=c*(1-w)+np.clip(hexa(OWN['pelo'])*(.45+1.5*lum[...,None]),0,1)*w
+        k=ok&(warm<.10)&((oval>.96)|(R[...,2]>M[10][2]-.004))&(('bajo' not in OWN)|(R[...,1]>M[234][1])|(lum<.30)&(R[...,2]>chin[2]+.03));w=nd.gaussian_filter(k.astype('f4'),1.5)[...,None];c=c*(1-w)+np.clip(hexa(OWN['pelo'])*(.45+1.5*lum[...,None]),0,1)*w
     # the last centimetre fades into the averaged tone the neck is painted with
-    scrap=ok&((gap<.022)|(OWN.get('placas',False)&(R[...,2]<M[1][2]-.012)))&(warm<.10)&(lum>.26)&(R[...,1]>M[172][1])&~VISOR;c[scrap]=np.array([.19,.14,.11])*(.6+.8*lum[scrap][:,None])
+    scrap=ok&((gap<.022)|(OWN.get('placas',False)&(R[...,2]<M[1][2]-.012)))&(warm<.10)&(lum>.26)&(R[...,1]>M[172][1])&~VISOR&('bajo' not in OWN);c[scrap]=np.array([.19,.14,.11])*(.6+.8*lum[scrap][:,None])
     if OWN.get('placas'):k=ok&(R[...,1]>M[152][1]+.075)&(R[...,2]<M[1][2]-.010)&(lum>.30)&(warm<.12);c[k]=np.array([.20,.145,.11])*(.6+.6*lum[k][:,None])
     W_=.016 if OWN.get('placas') else .026;k=(gap<W_)&(TAN|(warm>.19))&((S.mean(2)>bright)|OWN.get('placas',False));d,i=tree.query(R[k],400);t=np.clip(1-gap[k]/W_,0,1)[:,None];t=t*t*(3-2*t);m=tone[i].mean(1);m=srgb(m);c[k]=c[k]*(1-.9*t)+m*.9*t
     if OWN.get('placas'): # behind the ear the tone of the neck, and shade between the locks of the nape

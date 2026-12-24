@@ -1,0 +1,12 @@
+{
+"inicio":{"grupo": "Pantallas", "pie": "La pantalla de inicio"},
+"selector-capitan":{"grupo": "Pantallas", "pie": "El selector de tripulantes: O Capitán do Carallo"},
+"selector-gabi":{"grupo": "Pantallas", "pie": "Gabi saluda en el pantalán"},
+"selector-infiesta":{"grupo": "Pantallas", "pie": "Infiesta"},
+"selector-patoso":{"grupo": "Pantallas", "pie": "Grumete Patoso"},
+"farina-entrada":{"grupo": "Fariña Express", "pie": "La entrada: Sito Miñanco en la planeadora"},
+"farina-patron":{"grupo": "Fariña Express", "pie": "Elegir patrón y barco"},
+"farina-carguero":{"grupo": "Fariña Express", "pie": "Nico recibe al patrón en la cubierta del carguero"},
+"farina-salida":{"grupo": "Fariña Express", "pie": "Recién salidos, con la ría por delante"},
+"farina-carrera":{"grupo": "Fariña Express", "pie": "A toda máquina, pegados al muelle"}
+}

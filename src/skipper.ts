@@ -11,11 +11,12 @@ import type {State} from './sim.ts'
 import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
 import {rimHand,steerHand} from './steer-hand.ts'
 import {dinghyPose} from './ilca-pose.ts'
-export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'gaspar'
+import {gaze} from './crew-gaze.ts'
+export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'pirata'|'capitan'|'gaspar'
 // The order the owner wants wherever the crew is listed. The first one sails
 // until the player picks another. Pirata Fracasado will go between Patoso and
 // Nemo.
-export const crewOrder:readonly SkipperId[]=['capitan','gabi','infiesta','patoso','nemo','gaspar']
+export const crewOrder:readonly SkipperId[]=['capitan','gabi','infiesta','patoso','pirata','nemo','gaspar']
 export function skipperId(value:string|null):SkipperId{
   return crewOrder.find(id=>id===value)??(value==='gaby'?'gabi':crewOrder[0])
 }
@@ -29,65 +30,106 @@ const patience=4000
 export const crewFrames={turn,at,link,hinge,mix,plus}
 
 // Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
-export function skipperPose(s:Watch,helm:number){
+// `slide` is for the dolphin, who has no legs to step across the sole with:
+// he goes over the deck abaft the tiller, on his belly.
+export function skipperPose(s:Watch,helm:number,slide=false){
   if(s.boat==='ilca')return dinghyPose(s,helm)
   const wheel=s.boat==='oceanis',time=s.time
   // The wheel has two posts and nobody steers from between them: the boat
-  // remembers which one is manned, also with the sails down.
-  const post=wheel?s.post??(s.rig&&!s.rig.main&&!s.rig.jib?1:undefined):undefined
-  const side=post??-Math.tanh(s.boom/(wheel?9:12)),shift=1-side*side
+  // remembers which one is manned, also with the sails down. The keelboat
+  // remembers the bench in the same way.
+  const post=wheel?s.post??(s.rig&&!s.rig.main&&!s.rig.jib?1:undefined):s.post
+  // The crossing starts and ends gently.
+  const side=post===undefined?-Math.tanh(s.boom/(wheel?9:12)):post*(1.5-.5*post*post),shift=1-side*side
   const duck=0
   const yaw=side*(wheel?.1:.63)
-  const bob=.005*sin(time*2.7)*sin(time*.93)
-  const seat:V=wheel?[.99*side,2.065-.05*shift,4.165]:
-    // Abreast of the tiller. The rudder hangs on the transom, so he crosses
-    // ahead of its tip, between the tiller and the mainsheet.
-    [.723*side,.866-.1*shift,pivot[2]-.82-.5*shift]
+  // The chest rises with each breath, a little more than the sea moves it.
+  const bob=.005*sin(time*2.7)*sin(time*.93)+.009*sin(time*1.46)
+  // Walking between the wheels, each foot stays planted while the other
+  // one travels. Four short steps each, never a slide.
+  const stride=(k:number)=>2*pi*side+(k>0?0:pi)
+  const pace=wheel?shift**.25:0
+  // The rudder hangs on the transom, so on the keelboat he goes across ahead
+  // of the tiller's tip and behind the mainsheet, low under the boom,
+  // one foot first and the other after it.
+  const step=(k:number)=>smooth(-.55-.25*k,.55-.25*k,side)
+  // With the tiller pulled right over to his own bench he sits further
+  // forward, so that it swings behind him and not into his side.
+  const yawT=-helm*.76,reach=stickHinge
+  const room=wheel||slide?0:.34*smooth(.25,.62,-sin(yawT)*side)*(1-shift)
+  const seat:V=wheel?[.99*side,2.065-.05*shift+.012*pace*cos(2*stride(1)),4.165]:
+    slide?[.723*side,.866+.135*shift,pivot[2]-.82+1.03*shift]:[.723*side,.866-.1*shift,pivot[2]-.82-.5*shift-room]
   // The trunk goes with the arm: it leans in when the tiller is pushed away
   // and sits back when it is pulled. At the wheel it turns with the hands.
-  const yawT=-helm*.76,reach=stickHinge
   const push=wheel?0:clamp(sin(yawT)*reach*side,-.7,.7)*(1-shift)
   const lean=s.heel*rad*.42+side*.03-(wheel?.05*Math.sin(helm*2.36):0)
-  const pitch=(wheel?.225:.21+.45*shift)+.42*push
+  const forward=wheel?.225:.21+(slide?.94:.45)*shift
+  const pitch=forward+.42*push
   const body=turn(seat,yaw+(wheel?.07*Math.sin(helm*2.36):.22*side*push),pitch+bob,lean)
   const neck=at(body,0,.546,0)
-  const head=turn(neck,.42*yaw+.22*sin(time*.73)+.1*sin(time*1.17),.065+(wheel?0:.24*shift)+bob,lean*.45)
+  // The eyes go from the bow to the sail and to the water to windward, and
+  // into the turn when the helm goes over.
+  const look=gaze(time)
+  const ahead=clamp(side*look.yaw+.25*helm,yaw-.8,yaw+.8)*(1-.6*shift)
+  const head=turn(neck,wheel?.42*yaw+.7*ahead:ahead,.065+look.pitch*(1-shift)+(wheel?0:.1*shift)+bob,lean*.45)
   const frames:Frame[]=[body,head]
   const base:V=[-sin(yawT)*reach,pivot[1]+hingeHeight(),
     pivot[2]-cos(yawT)*reach]
-  let grip:V=[0,0,0]
+  // The hand nearer the stern steers. Each one has the stick on its own
+  // bench and for a moment, in the middle, both do.
+  const holds=(k:number)=>wheel?0:smooth(-.35,.1,-k*side)
+  const idle=turn(seat,yaw,forward+bob,lean)
+  const centre:V=[0,base[1],pivot[2]-reach]
+  const steer=(k:number)=>{
+    // Crossing, the stick goes round behind the back, by the hip, and so it
+    // does when the tiller comes right over to him.
+    const hip=at(idle,.29*k,.09,.07)
+    const rest=mix(at(idle,.132*k,.305,-.385),hip,shift)
+    const hand=steerHand(rest,base,centre,at(body,k*.195,.474,0),at(body,0,.3,0))
+    hand[1]=Math.max(hand[1],base[1]+.042*(1-shift))
+    // There the fist stays by the hip and the stick turns in it.
+    return mix(hand,hip,room/.34)
+  }
+  const grip:V=wheel?[0,0,0]:mix(steer(1),steer(-1),smooth(-.2,.2,side))
+  const stick=wheel?[0,1,0] as V:unit(minus(grip,base))
   // Axis inside each closed hand: the rim of the wheel or the extension.
   const shafts:(V|undefined)[]=[undefined,undefined]
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
-    const foot:V=wheel?[seat[0]+.184*k,1.175+.065*shift*Math.max(0,k*sin(8*side)),4.24+.109*k*cos(8*side)]:
-      [.305*side+.145*k,cockpit.sole+.086,seat[2]-.58+.45*shift-.067*k*side]
-    const knee=hinge(hip,foot,[-.21*side+(wheel?.12+.1*shift:.43+shift)*k,wheel?.04:1,-1],.447,.429)
+    const lift=wheel?.05*pace*(1-cos(stride(k)))*.5:.075*sin(pi*step(k))
+    const foot:V=wheel?[.99*(side-pace*sin(stride(k))/(2*pi))+.184*k,1.175+lift,4.24+.109*k*cos(8*side)]:
+      [.305*(2*step(k)-1)+.145*k,cockpit.sole+.086+lift,seat[2]-(slide?.5:.58-.45*shift)-.067*k*side]
+    const knee=hinge(hip,foot,[-.21*side+(wheel?.12+.1*shift:.43-.12*shift)*k,wheel?.04:1,-1],.447,.429)
     const shoulder=at(body,k*.195,.474,0)
-    let hand:V,angle=yaw
+    const held=holds(k)
+    let hand:V,angle=yaw,out=.42,back=.30
     if(wheel){
       // Transfer the outside hand first. The coloured spoke still follows
       // the whole wheel turn as the palms slide around its leather rim.
       const band=Math.sign(side),a=pi/2-k*.60+rimHand(helm*2.36,k)
       const rim:V=[.99*band+.435*cos(a),1.70+.435*sin(a),3.82]
       const release=smooth(.49+.11*k*band,.93,Math.abs(side))
-      hand=mix(at(body,.244*k,.23,-.345),rim,release)
+      // Between the wheels the arms hang and swing a little with the opposite leg.
+      hand=mix(at(body,.27*k,.03,-.09-.08*pace*sin(stride(-k))),rim,release)
       angle=0
+      // Off the rim the elbows drop to the sides.
+      out=.14+.28*release
+      back=.5-.2*release
       if(release>.5)shafts[k<0?0:1]=[rim[1]-1.70,.99*band-rim[0],0]
-    }else if(k===1){
-      const idle=turn(seat,yaw,.21+.45*shift+bob,lean)
-      hand=steerHand(at(idle,.132,.305,-.385),base,[0,base[1],pivot[2]-reach],shoulder,at(body,0,.3,0))
-      hand[1]=Math.max(hand[1],base[1]+.042)
-      grip=hand
-    }else hand=mix(plus(knee,[0,.085,.030]),[seat[0]-.253,1.125,seat[2]-.41],shift)
-    const elbow=hinge(shoulder,hand,[k*(wheel?.42:k===1?.26:.60),-1,wheel?.30:k===1?.36:.10],.318,.34)
+    }else{
+      // The free hand rests on its knee. Two fists on the stick sit side by side.
+      const free=plus(knee,[0,.085,.030])
+      const apart=.05*k*smooth(.15,.6,shift)
+      hand=held<1?mix(free,plus(grip,stick,-apart),held):apart?plus(grip,stick,-apart):grip
+      if(held>.5)shafts[k<0?0:1]=stick
+    }
+    const elbow=hinge(shoulder,hand,wheel?[k*out,-1,back]:[k*(.60-.34*held),-1,.10+.26*held],.318,.34)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,angle),link(hip,knee),
       link(knee,foot),turn(foot,yaw*.5+.14*k))
   }
   // The end of the extension comes out past the fist that holds it.
-  frames.push(link(base,plus(grip,unit(minus(grip,base)),.055)))
-  if(!wheel)shafts[1]=frames[14].y
-  const tail:V=[seat[0],wheel?1.13:.78,seat[2]+(wheel?.19:.24)]
+  frames.push(link(base,plus(grip,stick,.055)))
+    const tail:V=[seat[0],wheel?1.13:.78-(slide?0:.3*shift),seat[2]+(wheel?.19:.24)]
   frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,cockpit.sole,1.72]))
   return {frames,base,grip,duck,shafts}
 }
@@ -528,7 +570,7 @@ function figure(id:SkipperId,harness=false){
   const material=new T.MeshStandardMaterial(id==='gaspar'?{vertexColors:true,roughness:.41}:
     {vertexColors:true,roughness:.786,bumpScale:.00063,...crewFinish(id)})
   const mesh=new T.Mesh(geo,material)
-  mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
+  mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',pirata:'Pirata Fracasado',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
   let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined,asked:number|undefined
   let dolphin:ReturnType<typeof gasparAboard>|undefined,fitted:T.SkinnedMesh|undefined
@@ -608,7 +650,7 @@ export function buildSkipper(boat:T.Group){
       if(stick)stick.rotation.set(0,.603+helm*.52,0,'YXZ')
       return
     }
-    const pose:ReturnType<typeof dinghyPose>|ReturnType<typeof skipperPose>=prepared??skipperPose(s,helm)
+    const pose:ReturnType<typeof dinghyPose>|ReturnType<typeof skipperPose>=prepared??skipperPose(s,helm,id==='gaspar')
     if(stick){
       const d=unit(minus(pose.grip,pose.base))
       const pitch=Math.asin(Math.min(1,Math.max(-1,d[1])))-Math.atan2(.055,.981)

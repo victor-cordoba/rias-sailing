@@ -111,6 +111,12 @@ En navegación libre, una isla o un monte a barlovento quita viento, y lo que ll
 
 En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
 
+### Cambia la vela del ILCA
+
+Con el ILCA, en **Ajustes → Barco → Vela** eliges el paño: León (roja, con el león blanco coronado y el aspa de Borgoña arriba), Percebe, Solpor (la puesta de sol tras las Cíes), Regata (negra de carbono con rojo y gualda), Galicia (blanca con la banda azul y una cruz de Santiago) o la Clásica blanca con Gaspar. Solo cambia el aspecto, y el juego recuerda la última.
+
+El J/80 y el Oceanis también tienen **Vela** en Ajustes: la Clásica o la de Regata, que viste la mayor y el foque.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Primero sale el botalón y después sube la vela, en unos ocho segundos. El J/80 lleva un spinnaker asimétrico: no usa tangón, y al trasluchar la vela pasa por delante de la proa. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
@@ -176,6 +182,7 @@ Abre **Ajustes → Salida**. Estas opciones corresponden a la rama de desarrollo
 - En **Samil · Praia** miras al este, hacia el puesto entre los pinos. El barco sale a 248° para alejarse del arenal. Busca **Praia de Samil** con los prismáticos. En **Viento y mar** prueba un viento del oeste y sube la marea. Verás avanzar la espuma por la pendiente. La arena cubierta sigue cerrada al paso.
 - Para probar el banco de arena, elige el **ILCA**, deja la marea en 0 m y navega hacia el puesto a 90°. Acerca la carta para ver las rayas claras. Al tocar, sube la **orza** en los ajustes del barco y gira hacia mar abierto. Si la pala se levanta, responderá menos. En un barco con quilla, sube la marea o pulsa **Pedir ayuda**. Si hay otro barco detrás, espera a que pase antes de volver a pedirla. Es un ejercicio del juego sin sondas reales.
 - Desde **Illa de Toralla** sales a 285°. Busca la torre desde el este y cambia los prismáticos a **Ponte de Toralla**. El puente está cerrado a los veleros del juego con cualquier marea. Rodea la isla por el norte. Para reconocerla desde el otro lado, prueba **Toralla · Poñente**. Arrancas a 255° mirando hacia tierra.
+- Al sur de Samil se abre el **río Lagares**. Entra por la boca, junto a las casas de A Foz, y navega la cuenca hasta el puente de la avenida. El tablero es bajo y ningún palo pasa: da la vuelta ahí. Para navegar el tramo de río arriba, trasládate con la carta. El fondo del río es del juego; el de verdad casi se seca en bajamar.
 - En **O Vao · Coruxo** busca **Praia do Vao**. La caseta azul y la pasarela central marcan el fondo del arenal. Para probar el banco, acércate desde el norte hacia el sur. Con el viento del norte aumenta la espuma. Si tocas arena, sube la orza del ILCA, cambia la altura del agua o pide ayuda. Aquí la ayuda te lleva al norte y en Samil al oeste. La franja rayada solo representa el banco del juego.
 - En **Coruxo · A Fontaíña**, usa los prismáticos para buscar **Praia da Fontaíña** entre dos puntas de roca. El barco sale a 285°, hacia el oeste. Para acercarte al arenal, gobierna hacia el sur. El rayado de la carta indica dónde el barco podría tocar el banco de arena del juego.
 
@@ -272,6 +279,8 @@ Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**
 **Si te quedas aproado**, con las velas flameando, el timón apenas actúa hasta que vuelve a pasar agua por la pala. En navegación libre, deja que el barco tome arrancada atrás. En ese momento el timón responde al revés. Pulsa **Acuartelar foque** en el J/80, el crucero o el Cat 16, o **Empujar botavara** en el ILCA. Cuando la proa caiga a una banda, ajusta la escota y vuelve a gobernar. En calma necesitas viento para volver a navegar a vela.
 
 **Si tocas tierra o un muelle**, el ángulo y la velocidad de aproximación influyen en el golpe. Si varas, el casco queda inmóvil y **Desencallar** permanece disponible. Tras un golpe contra un muelle, usa **Separar el casco** a baja velocidad y busca agua libre. El botón **↻** reinicia la salida y repara los daños simulados.
+
+**El aparejo también choca.** Si la botavara o la vela tocan un muelle, un pilar o una pared de roca, la botavara se mete hacia dentro, la vela pierde el viento y el barco se frena: caza la escota y sepárate. El palo no cede: contra un tablero bajo o un pilar, el barco se para y puede haber daños.
 
 ## Mandos
 

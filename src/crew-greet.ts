@@ -69,11 +69,11 @@ function rest(b:Build,clock:number,seed:number){
     look:[.10*glance,.02*breath,0] as V,hands:[hand(-1),hand(1)] as [Hand,Hand],top}
 }
 
-export type Role='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'
-export const greetTime:Record<Role,number>={nemo:3.1,gabi:3.3,infiesta:3.4,patoso:3.9,capitan:3.5}
+export type Role='nemo'|'gabi'|'infiesta'|'patoso'|'pirata'|'capitan'
+export const greetTime:Record<Role,number>={nemo:3.1,gabi:3.3,infiesta:3.4,patoso:3.9,pirata:4,capitan:3.5}
 
 export function greeting(id:Role,b:Build,t:number,clock:number):Pose{
-  const seed={nemo:0,gabi:2,infiesta:4,patoso:5.5,capitan:7}[id],r=rest(b,clock,seed)
+  const seed={nemo:0,gabi:2,infiesta:4,patoso:5.5,pirata:6.3,capitan:7}[id],r=rest(b,clock,seed)
   const side=b.shoulder[0],top=r.top,eyes=b.hip+b.head+.08
   const [port,star]=r.hands
   const root=(k:number):V=>[k*side+r.hip[0],top,b.shoulder[2]]
@@ -101,6 +101,15 @@ export function greeting(id:Role,b:Build,t:number,clock:number):Pose{
     const away:Hand={at:[side+.05,eyes-.07,-.36],pole:[.8,-1,-.1],shaft:unit([-.1,-.5,1])}
     return figure(b,{...r,yaw:r.yaw+.10*up,lean:r.lean-.05*up,look:[-.08*up,.10*nod-.07*flick,.07*up],
       hands:[port,lift(star,lift(peak,away,flick),up,.9)],open:up})
+  }
+  if(id==='pirata'){
+    // A hand to the brim of the tricorn, then the flourish and bow of somebody
+    // who has rehearsed it in front of a mirror.
+    const up=hold(t,.15,.65,3,3.7),bow=hold(t,1.05,1.6,2.3,2.95)
+    const brim:Hand={at:[.15+r.hip[0],eyes+.03,-.19],pole:[.6,-1.35,-.45],shaft:unit([.3,-.35,1])}
+    const sweep:Hand={at:[side+.20,top-.34,-.30],pole:[.8,-1,-.1],shaft:unit([-.3,.25,-1])}
+    return figure(b,{...r,yaw:r.yaw+.08*up,lean:r.lean+.20*bow,look:[-.06*up,.16*bow-.03*up,.05*up],
+      hands:[port,lift(star,lift(brim,sweep,bow),up,.9)],open:up})
   }
   if(id==='infiesta'){
     // The wide wave of somebody hailing a boat from the end of the pontoon.

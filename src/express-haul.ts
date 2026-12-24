@@ -4,6 +4,8 @@ import {delivered,fetching,goal,pierX,type Run} from './express.ts'
 const smooth=T.MathUtils.smoothstep
 const quay=new T.Vector3(-8.78,4.769,2)
 const hook=new T.Vector3(0,16,2)
+// Floor and rows of the roof rack, in metres from the car origin on the sand.
+export const rack={y:1.98,z:-.95,step:.8}
 const roof=new T.Vector3(),level=new T.Quaternion()
 const vertical=new T.Vector3(0,1,0)
 const end=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
@@ -65,7 +67,7 @@ export function cargoMotion(s:Run,ship:T.Object3D,scale:T.Vector3,boxes:T.Object
       }
     }else if(beach){
       const time=(s.finish-i*.27)*.84,r=smooth(time,0,1)
-      roof.set(pierX+side*4,3.62+box.scale.y*.5,-goal-19.4+(row-1)*.93)
+      roof.set(pierX+side*4,1+rack.y+box.scale.y*.5,-goal-19+rack.z+(row-1)*rack.step)
       box.position.lerp(roof,r)
       box.position.y+=Math.sin(r*Math.PI)*(6.3+row*.65)
       box.quaternion.slerp(level,r)

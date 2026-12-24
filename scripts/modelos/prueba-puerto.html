@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Banco de pruebas del puerto de Vigo, solo para desarrollo. Lo usa prueba.mjs. -->
+<meta charset="utf-8"><base href="/"><link rel="icon" href="data:,">
+<style>body{margin:0}canvas{display:block}</style><body>
+<script type="module">
+import * as T from 'three/webgpu'
+import {makeScene} from '/src/scene.ts'
+import {defaults,loadRatio} from '/src/sim.ts'
+import {departureState,starts} from '/src/navigation.ts'
+import {fishApron,fromFrame,yards} from '/src/berbes.ts'
+import {guixarPoint} from '/src/guixar.ts'
+const env=await makeScene(),wind=defaults()
+env.change('afternoon')
+const cam=new T.PerspectiveCamera(40,innerWidth/innerHeight,.5,20000)
+const frames={berbes:(u,v)=>fromFrame(fishApron,u,v),astillero:(u,v)=>fromFrame(yards,u,v),guixar:guixarPoint}
+// El barco se deja en `boat` para que el puerto cargue esa zona; la cámara
+// es propia. Todo en metros del muelle: U a lo largo, V hacia tierra.
+window.shot=async(dock,boat,from,to,fov=40)=>{
+  const at=frames[dock],s=departureState('j80',starts[0]),b=at(...boat)
+  Object.assign(s,{x:b.x,z:b.z,speed:0})
+  const draw=()=>env.draw(s,0,false,false,loadRatio(s,wind),false,true,false,false,undefined,false,undefined,'nemo',false,wind)
+  for(let i=0;i<3;i++){env.ferry(0,true,1,true,wind);draw();await new Promise(r=>setTimeout(r,200))}
+  const p=at(from[0],from[2]),q=at(to[0],to[2])
+  cam.position.set(p.x,from[1],p.z)
+  cam.lookAt(q.x,to[1],q.z)
+  cam.fov=fov
+  cam.updateProjectionMatrix()
+  env.renderer.render(env.scene,cam)
+  return env.renderer.domElement.toDataURL('image/jpeg',.9)
+}
+window.ready=true
+</script>

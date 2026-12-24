@@ -9,7 +9,7 @@ import {readFileSync} from 'node:fs'
 import {gasparSkin,gasparSolver,grounds} from '../src/gaspar-crew.ts'
 import {parseGaspar} from '../src/gaspar-model.ts'
 
-const ids=['nemo','gabi','infiesta','patoso','capitan','gaspar']
+const ids=['nemo','gabi','infiesta','patoso','pirata','capitan','gaspar']
 const boats=['j80','oceanis','ilca']
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' frente a '+b)
 
@@ -115,7 +115,7 @@ test('Gaspar a bordo · las aletas alcanzan la caña y la rueda sin deformar el 
   }
   for(const boat of boats)for(const boom of [-60,-25,25,60]){
     const s=Object.assign(start(boat),{boom,heel:-Math.sign(boom)*12,time:3.7})
-    const {frames}=skipperPose(s,.2)
+    const {frames}=skipperPose(s,.2,true)
     solve(frames)
     assert.ok(matrices.every(Number.isFinite))
     const near=[1,1],box=new T.Box3()
@@ -140,7 +140,7 @@ test('Gaspar a bordo · la cola descansa en los cuatro barcos y cambia de banda 
     for(let boom=-60;boom<=60;boom+=.5){
       const s=Object.assign(start(boat),{boom,heel:-boom*.35,time:3})
       if(boat==='cat16')Object.assign(s,{crewSide:-Math.max(-1,Math.min(1,boom/18)),settle:0})
-      const {frames}=boat==='cat16'?catPose(s,0,true):skipperPose(s,0),{height}=grounds[boat]
+      const {frames}=boat==='cat16'?catPose(s,0,true):skipperPose(s,0,true),{height}=grounds[boat]
       solve(frames,undefined,grounds[boat])
       const points=spine.map(z=>new T.Vector3(0,0,z).applyMatrix4(m.fromArray(matrices,16*bone(z))))
       const gaps=points.map(p=>p.y-height(p.x,p.z))

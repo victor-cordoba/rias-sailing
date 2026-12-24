@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.23.0 del repositorio · 4 veleros · 25 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.25.0 del repositorio · 4 veleros · 26 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -117,6 +117,8 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 40 horas de commits. Lo contamos todo, también lo que salió mal.
 
 <p align="center"><a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a></p>
+
+<p align="center"><a href="docs/galeria/README.md"><strong>Galería de fotos</strong></a></p>
 
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 

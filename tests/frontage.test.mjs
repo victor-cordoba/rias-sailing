@@ -68,7 +68,7 @@ test('La máscara del vidrio deja jambas y persianas opacas y se filtra a distan
   assert.ok(bytes*4/3<3*1024*1024)
 })
 
-test('Vigo · una sola elevación por parcela sobre el bajo, incluso en la torre de once plantas altas',()=>{
+test('Vigo · una sola elevación por parcela sobre el bajo, incluso en el hotel de diecisiete plantas altas',()=>{
   const floors=[]
   buildOldWaterfront((x,z,a)=>({
     at:(u,v)=>({x:x+u*Math.cos(a)+v*Math.sin(a),z:z-u*Math.sin(a)+v*Math.cos(a)}),
@@ -80,7 +80,7 @@ test('Vigo · una sola elevación por parcela sobre el bajo, incluso en la torre
     }
   }),height)
   assert.deepEqual(floors,terraces.flatMap(row=>row.floors.map(n=>n-1)))
-  assert.ok(floors.includes(11))
+  assert.ok(floors.includes(17))
 })
 
 test('Prismáticos · el MDT deja ver la fachada elegida desde cada salida de agua',()=>{

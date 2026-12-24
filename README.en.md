@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.23.0 · 4 boats · 25 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.25.0 · 4 boats · 26 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -121,6 +121,8 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 Two AIs, Blender, real Galician terrain and about 40 hours of commits. We tell the whole story, including what went wrong.
 
 <p align="center"><a href="docs/MAKING-OF.md"><img src="docs/proceso/ui/proceso-en.svg" height="54" alt="The making of"></a></p>
+
+<p align="center"><a href="docs/galeria/README.md"><strong>Photo gallery (in Spanish)</strong></a></p>
 
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 

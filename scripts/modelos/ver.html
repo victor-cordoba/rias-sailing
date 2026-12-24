@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Visor de un modelo suelto. Solo para desarrollo: npm run dev y abrir
+     /scripts/modelos/ver.html?m=/modelos/lancha.glb. Lo usa ver.mjs. -->
+<meta charset="utf-8"><base href="/"><body style="margin:0;background:#8fa6b8">
+<script type="module">
+import * as T from 'three/webgpu'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+const q=new URLSearchParams(location.search)
+const renderer=new T.WebGPURenderer({antialias:true,forceWebGL:true})
+await renderer.init()
+renderer.setSize(innerWidth,innerHeight)
+renderer.toneMapping=T.ACESFilmicToneMapping
+document.body.append(renderer.domElement)
+const scene=new T.Scene()
+scene.background=new T.Color(0x8fa6b8)
+scene.add(new T.HemisphereLight(0xdfeaff,0x4a5560,1.6))
+const sun=new T.DirectionalLight(0xfff2dd,2.6)
+sun.position.set(6,9,4);scene.add(sun)
+const file=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('m'))
+scene.add(file.scene)
+const box=new T.Box3().setFromObject(file.scene),size=box.getSize(new T.Vector3()),mid=box.getCenter(new T.Vector3())
+const cam=new T.PerspectiveCamera(32,innerWidth/innerHeight,.05,5000)
+window.parts=()=>{const out=[];file.scene.traverse(o=>{if(o.isMesh)out.push(o.name+'|'+o.material.name)});return out}
+// Oculta piezas o materiales cuyo nombre case con la expresión.
+window.hide=re=>file.scene.traverse(o=>{if(o.isMesh)o.visible=!new RegExp(re).test(o.name+'|'+o.material.name)})
+// Dirección de la cámara en unidades del tamaño del modelo; `zoom` acerca.
+window.shot=async(dir,zoom=1,at=[0,0,0])=>{
+  const r=size.length()*.95/zoom
+  const d=new T.Vector3(...dir).normalize()
+  const to=mid.clone().add(new T.Vector3(at[0]*size.x,at[1]*size.y,at[2]*size.z))
+  cam.position.copy(to).addScaledVector(d,r*1.9)
+  cam.lookAt(to)
+  await renderer.renderAsync(scene,cam)
+  return renderer.domElement.toDataURL('image/jpeg',.9)
+}
+window.size=size.toArray()
+window.ready=true
+</script>

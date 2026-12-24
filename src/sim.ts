@@ -236,7 +236,8 @@ export function step(s:State,c:Input,dt:number,level=0){
   const lastBoom=s.boom
   s.boom=ease(s.boat==='j80'?j80Boom(s.boom):s.boom,angle,dt,.5)
   if(s.boat==='ilca')s.hiker=crossDinghy(s.hiker,lastBoom,s.boom,dt)
-  if(s.boat==='oceanis')s.post=crossCockpit(s.post,s.boom,canvasArea,dt)
+  if(s.boat==='oceanis')s.post=crossCockpit(s.post,s.boom,canvasArea,dt,.85)
+  if(s.boat==='j80')s.post=crossCockpit(s.post,s.boom,canvasArea,dt,1.25)
   const course=(s.heading+s.leeway)*rad
   s.x+=Math.sin(course)*s.speed*dt
   s.z-=Math.cos(course)*s.speed*dt

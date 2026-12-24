@@ -44,6 +44,8 @@ Los edificios de 36 teselas de costa salen de [casas.py](scripts/costa/relieve/c
 
 El arbolado de esas teselas sale de [arboles.py](scripts/costa/relieve/arboles.py): copas del vuelo de alturas de 2009-2010 y verde oscuro de la foto de 2023. La altura de las plantas posteriores al vuelo es estimada. [rocas.py](scripts/costa/relieve/rocas.py) marca roca donde el relieve de 2 m es rugoso y arena donde es liso; el tamaño y el giro de cada piedra son aproximados.
 
+El cauce del Lagares, su puente y el muro del campo de fútbol se trazaron a mano sobre un recorte de la misma foto a 20 cm y sobre el relieve de 2 m, que da la lámina del río a 0,5 m y los viales a unos 4,9 m. La profundidad del cauce es inventada.
+
 Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.
 
 ### Licencia y atribución
@@ -388,6 +390,20 @@ El [plan de conservación de O Vao y O Baluarte](https://github.com/oscarotero/d
 
 En la rama posterior a 0.13.0, la extensión de transporte `.bin` conserva exactamente los bytes JPEG de 3-4, 4-4 y 4-5. El generador, la reproyección, la codificación y las huellas originales se conservan. Para abrir el derivado fuera del juego se puede renombrar una copia a `.jpg`. [Motivo y mediciones](docs/HOSTINGER.md). El resto del atlas usa WebP. El juego sigue mostrando el mosaico general si un archivo de detalle falta o se interrumpe su descarga.
 
+## Abrigo de Canido
+
+- El relieve de 25 m dibujaba el dique como un montículo 60 m al oeste y rellenaba la dársena. [canido-site.ts](src/canido-site.ts) devuelve el agua en la malla de 32 m y en el parche de Toralla, y [canido.ts](src/canido.ts) levanta la obra sobre su trazado: codo en (−6047, 5490), morro en (−6006, 5443) y arranque en (−6008, 5557), leídos en la ortofoto PNOA 2023 y en el relieve de 2 m de la Xunta (coronación de 4 a 6 m). © Instituto de Estudos do Territorio. Xunta de Galicia.
+- La rampa, el muro hacia la playa y el club ocupan su sitio en la foto. Las alturas, la baliza, las farolas, la escollera y las 18 barcas fondeadas son de ambientación. No es una carta ni sirve para navegar.
+- El fondo del agua se rehízo solo en la ventana (−6400, 5248) a (−5664, 5760) con `scripts/mar/costa.mjs`, `fondo.py` y [ventana.py](scripts/mar/ventana.py). El resto de `fondo.webp` no cambia.
+- En A Fontaíña, [teselas.py](scripts/costa/relieve/teselas.py) cubre la cubierta negra del bloque alto y sus sombras (`CUBIERTAS`), que salían como manchas en la ladera; su fachada gris se lee en la misma foto (`fronts` en [homes.ts](src/homes.ts)).
+
+## Frente de Vigo · Náutico, Estación Marítima y hotel
+
+- [nautico.ts](src/nautico.ts) dibuja la sede del Real Club Náutico (Castro Represas y Alonso Pérez, 1945) como el barco blanco que es: tres cubiertas escalonadas, proa redonda hacia la marina, toldo plano, puente y mástil. La planta se leyó en la ortofoto PNOA 2023 (© Instituto de Estudos do Territorio. Xunta de Galicia). El muelle y sus contactos no cambian; el edificio real queda unos 40 m al este del muelle del juego.
+- La Estación Marítima lleva arcos de granito en el bajo, plantas azul marino, terraza con barandilla y sala acristalada en el extremo suroeste. El rótulo «VIGO» se conserva.
+- El hotel de Cánovas del Castillo pasa de 12 a 18 plantas y es claro; los bloques vecinos, de ladrillo.
+- Alturas, número de ventanas, banderas y colores son una reconstrucción escénica a partir de fotografías de [Turismo de Vigo](https://turismodevigo.org/en/node/2255) y de prensa local, consultadas sin redistribuir.
+
 ## Canido · Referencias para retomar
 
 Reconocimiento previo, pendiente de modelar. PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Dos consultas WMS en ETRS89 / UTM 29N (EPSG:25829) del 22 de diciembre de 2026. [Ensenada a 1 m por píxel](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=516000,4670940,517200,4671840&WIDTH=1200&HEIGHT=900&FORMAT=image/jpeg) y [dique a 0,25 m por píxel](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=516320,4671220,516620,4671470&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg). Son escalas de consulta. La capa de máxima actualidad puede cambiar.
@@ -409,3 +425,21 @@ Contrastar con las fotografías de Turismo de Vigo del [club y la escuela de vel
 ## Faros de noche
 
 Ritmos, colores y alturas focales tomados de [The Lighthouse Directory](https://ibiblio.org/lighthouse/esgas.htm), de Russ Rowlett (Universidad de Carolina del Norte), consultado el 23 de diciembre de 2026. Las posiciones de Monte Agudo, Cabo Vicos, Boeiro, Cabo Home, Subrido, Robaleira y A Guía son aproximadas. Los sectores de Robaleira se resumen en luz roja. Las farolas se reparten por las zonas claras de la ortofoto y no representan alumbrado real.
+
+## Panxón y la cima de Monteferro
+
+Dique, muelle, club, barcas, Templo Votivo do Mar y Monumento á Mariña Universal van en [panxon.ts](src/panxon.ts). Las plantas se leen en la ortofoto de 2023 de la Xunta (© Instituto de Estudos do Territorio); el templo y el monumento se sitúan además por sus coordenadas publicadas (42,145667 N, 8,82331 O y 42,153756 N, 8,844387 O). El relieve de 32 m extendía el dique en un bajo llano: esos vértices vuelven al mar en [height-field.ts](src/height-field.ts) y `fondo.webp` se rehízo solo en la ventana X −8160 a −7840, Z 11248 a 11456 con [ventana.py](scripts/mar/ventana.py).
+
+Alturas, huecos, colores, baliza verde, barcas y la orientación del monumento son estimaciones a partir de fotografías públicas, consultadas sin redistribuirlas: el [monumento](https://es.wikipedia.org/wiki/Monumento_a_la_Marina_Universal) y [Panxón](https://es.wikipedia.org/wiki/Panj%C3%B3n) en Wikipedia y Commons, y [Monteferro](https://www.galiciamaxica.eu/galicia/pontevedra/monteferro/) en Galicia Máxica. No es una ayuda a la navegación: la baliza y los fondeos son decorado.
+
+## San Simón con la foto de 2023 y Rande de noche
+
+Los once edificios de las islas, el muelle principal en L, el muelle del este y el de San Antón se leen de la ortofoto PNOA de 2023 de la Xunta a 0,5 m por píxel, y las plantas, de las alturas de objetos de 2009-2010 (mismos servicios y atribución que el resto de la costa: «Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia»). Las [posiciones, giros y tonos de cubierta](src/simon.ts) son lecturas de esa imagen. La orilla del juego sigue viniendo del relieve de 32 m y queda hasta unos 20 m al oeste de la real, así que los muelles se apoyan en la orilla del juego y no en la medida. El muro perimetral sigue esa misma orilla y deja libres la punta sur, el estrecho y los muelles. Ventanas, cornisas, espadaña, farolas y arbolado son interpretación.
+
+Rande de noche: el alumbrado va integrado en el pretil, sin columnas ([Thorn Lighting, caso del puente de Rande](https://www.thornlighting.es/es-es/soluciones/case-studies/road-and-tunnel/puente-de-rande/TLG_CaseStudy_Puente_de_Rande.pdf)); los pórticos llevan luces rojas de obstáculo y los tirantes exteriores se iluminan con proyectores desde el tablero ([nota de Audasa sobre la autorización de AESA, 22-04-2020](https://www.audasa.es/storage/NP-AESA-autoriza-el-balizamiento-de-los-cuatro-tirantes-exteriores-de-Rande.pdf)). Solo se consultaron los resúmenes de ambas fuentes. El número de luces, su separación, el color y la intensidad con que se bañan los tirantes y los pórticos en el [puente](src/rande.ts) y en las [luces](src/night-lights.ts) son interpretación.
+
+## Ría de Aldán
+
+Las 114 bateas, el puerto de Aldán (espigón, muelles, explanadas y tres naves) y el muelle con pantalán del fondo de la ría van en [aldan.ts](src/aldan.ts). Posiciones y contornos se leen en la ortofoto PNOA de 2023 de la Xunta (© Instituto de Estudos do Territorio. Xunta de Galicia) a 1 m por píxel; las bateas se localizaron automáticamente sobre esa foto y reflejan solo la fecha del vuelo, no un registro de acuicultura. El relieve de 32 m rellenaba la dársena del espigón y el pie del muelle: seis vértices vuelven al mar en [height-field.ts](src/height-field.ts) y `fondo.webp` se rehízo solo en las ventanas X −7904 a −7616, Z −4416 a −3968 y X −8064 a −7808, Z −3712 a −3488.
+
+Alturas, colores, puertas, la luz del morro, coches y barcas son decorado: no aparecieron fotografías útiles del puerto visto desde el agua. No es una ayuda a la navegación.

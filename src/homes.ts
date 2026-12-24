@@ -24,18 +24,25 @@ export function readHomes(data:ArrayBuffer,key:string):Home[]{
 }
 
 const large=(p:Home)=>p.h>9.5||p.w*p.d>420
+// Blocks whose real front is known from the photograph: x, z, reach and wall.
+const fronts=[{x:-4508,z:4759,r:46,wall:0x8d9398}]
 const plaster=[0xe9e4d8,0xdfd6c4,0xefece4,0xd6c5a8,0xc9c4ba,0xe3d3bb,0xb9aea0,0xd9b99c,0xcfd3d0,0xc7a98a]
 const tone=new T.Color(),linear=(v:number)=>Math.min(255,Math.max(0,Math.round(255*v)))
 
 /** The heights merge the old town of Baiona in long blocks. Narrow houses
  *  wall to wall, each with its own height, stand on the same outline. */
 export function terrace(p:Home):Home[]{
-  if(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190)return [p]
-  const n=Math.max(1,Math.round(p.w/10.5)),m=p.d>19?Math.round(p.d/13):1,c=Math.cos(p.a),s=Math.sin(p.a),houses:Home[]=[]
+  // Behind the harbour of Cangas the same happens with whole street blocks.
+  // The photograph of 2023 shows houses of four to six storeys under tile
+  // where the flight gives single bodies of up to 23 m: split and lower them.
+  const cangas=p.x> -5060&&p.x< -4690&&p.z> -2060&&p.z< -1480&&p.w*p.d>=600
+  if(!cangas&&(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190))return [p]
+  const pitch=cangas?13.5:10.5,high=cangas?Math.min(p.h,p.w*p.d>1500?16.5:19.5):p.h
+  const n=Math.max(1,Math.round(p.w/pitch)),m=p.d>19?Math.round(p.d/13):1,c=Math.cos(p.a),s=Math.sin(p.a),houses:Home[]=[]
   if(n*m<2)return [p]
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){
     const u=((i+.5)/n-.5)*p.w,v=((j+.5)/m-.5)*p.d,k=Math.abs(Math.sin(p.x*3.1+p.z*7.7+i*12.9+j*4.1)*43758.5)%1
-    houses.push({...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,p.h+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]})
+    houses.push({...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,high+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]})
   }
   return houses
 }
@@ -58,6 +65,8 @@ export function homesGeometry(list:Home[],height:Height){
     const eaves=ground+(tiled?Math.max(2.5,p.h-Math.min(1.5,p.d*.12)):p.h)
     // Walls: bays across and storeys up, so windows are never cut.
     tone.setHex(shed?[0xd2cfc4,0xe0ddd2,0xb8b6ab,0xc9bfa8,0xa9b1ad][Math.floor(seed*5)]:plaster[Math.floor(seed*plaster.length)])
+    const front=p.h>12?fronts.find(f=>Math.hypot(p.x-f.x,p.z-f.z)<f.r):undefined
+    if(front)tone.setHex(front.wall)
     const wall=[linear(tone.r),linear(tone.g),linear(tone.b),shed?40:255]
     const floors=Math.max(1,Math.round((eaves-ground)/3))
     const push=(q:number[],n:number[],colour:number[],u:number,v:number)=>{

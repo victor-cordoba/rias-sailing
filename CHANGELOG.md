@@ -1,5 +1,33 @@
 # Historial de cambios
 
+## 0.25.0 · Pirata Fracasado, velas de color y barcos afinados
+
+- **Pirata Fracasado sube a bordo**. Tricornio, pañuelo, casaca y gafas de glaciar de espejo azul. Saluda con la mano en el sombrero y una reverencia. Va entre Grumete Patoso y Nemo.
+- **Velas de color en el láser**: León, Percebe, Galicia y la de Regata, que se eligen en el pañol de Ajustes. La de Regata llega también al J/80 y al Oceanis.
+- **La tripulación se mueve con naturalidad**. El patrón del J/80 cruza agachado por delante de la caña, un pie tras otro, y gobierna con la mano de popa. El del Oceanis camina de una rueda a otra. La mirada se fija en la proa, la vela y el agua.
+- **J/80**: timón colgado del espejo, winches a media bañera, carro de la mayor en el suelo y caseta de una sola pieza, con costados inclinados y hombros redondos.
+- **Oceanis**: bañera más corta, como en el barco real, winches negros e interior con aseo y cocina.
+- **Láser y Cat 16**: el patrón del láser se sienta a proa de la bañera, y las proas del catamarán salen más lanzadas y finas.
+- **Cámaras a bordo más tranquilas con mucho viento**: desde 13 nudos se suaviza el balanceo rápido.
+- **Baiona**: el club de yates queda rodeado por su muralla, con la batería en punta, la garita, el muro almenado de la playa y el muelle bajo.
+- **Ría de Aldán**, con sus bateas, su puerto y su pantalán. **San Simón** se rehace con la foto aérea de 2023 y el **puente de Rande se ilumina de noche**.
+- **Gotas de proa** como trazos finos que se desvanecen, y sombras de contacto del J/80 recalculadas.
+- **Galería de fotos** del juego en `docs/galeria/`.
+
+## 0.24.0 · Más costa, barcos de verdad y el aparejo choca
+
+- **Canido**: la dársena vuelve a tener agua, con su dique en L, la escollera, la rampa, el club y las barcas fondeadas.
+- **Vigo**: el Náutico toma su forma de barco, y la Estación Marítima y el hotel llevan sus colores.
+- **Cangas**: se abre el muelle del dique con sus casetas y naves azules, y el casco se reparte en casas.
+- **Samil y Toralla**: piscinas, aparcamientos y pistas en Samil; en Toralla, el pinar en su sitio y el embarcadero del este.
+- **Río Lagares**: se abre al sur de Samil y se navega desde la boca hasta el puente de la avenida, con el muro del campo y la escollera. El casco cabe bajo el tablero; el palo, no. El fondo del río es del juego.
+- **Panxón y Monteferro**: puerto con dique, baliza, muelle y club; sobre el pueblo, el Templo Votivo do Mar, y en la cima, el Monumento á Mariña Universal.
+- **Baiona**: banderas a lo largo de todo el paseo y el club de yates con su mástil de señales.
+- **Pesqueros reales en O Berbés**, con barcas varadas en la rampa, **grúas pórtico en Guixar** y grúas de astillero, a partir de modelos 3D.
+- **Fariña Express**: Land Rover real en la playa, en verde y en arena; lancha rápida de la Guardia Civil y patrullera de Aduanas de 22 m.
+- **La botavara, la vela y el palo chocan** con muelles, pilares y tableros de puente, no solo el casco.
+- **J/80 más fiel al barco real**: suelo de la bañera de fibra gris con antideslizante, tubo blanco del botalón en la amura de estribor, botavara anodizada clara y winches oscuros.
+
 ## 0.23.0 · Ajustes nuevos, varadas y Fariña
 
 - **Cuatro apartados claros**: Barco, Salida, Tiempo y Juego. Cada cosa está donde se busca, y al volver a abrir sigue el último que usaste.

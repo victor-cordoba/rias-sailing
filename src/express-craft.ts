@@ -1,14 +1,37 @@
 import * as T from 'three/webgpu'
 import {batch} from './deck.ts'
+import {model,repaint} from './models.ts'
+import {patrolCraft} from './express-power.ts'
 export {expressCraft,patrolCraft} from './express-power.ts'
 export {deckCrane} from './express-freighter.ts'
 
 const night=0x172331,rubber=0x111926,steel=0xa9bdc5,white=0xefeadd
 const orange=0xfb4824,glass=0x15425a,brass=0xf4a936
 
-// A fictional delivery crew. The roof racks take the actual cargo
-// during the scoring animation.
+// A fictional delivery crew in two Series III station wagons, one in the
+// original green and one in sand. The roof racks take the actual cargo
+// during the scoring animation, at `rack` in express-haul.ts.
 export function landingParty(cars:T.Group){
+  if(typeof document==='undefined'){boxCars(cars);return}
+  for(const side of [-1,1]){
+    model('land-rover').then(car=>{
+      if(side===1)repaint(car,'base_material','land-rover-arena')
+      car.position.x=side*4
+      car.traverse(o=>{o.castShadow=o.receiveShadow=true})
+      cars.add(car)
+    },()=>{
+      // No model: the earlier box cars, brought down to the same roof line.
+      if(side===1)return
+      const spare=new T.Group()
+      spare.scale.set(.6,.75,.9)
+      spare.position.x=0
+      cars.add(spare)
+      boxCars(spare)
+    })
+  }
+}
+
+function boxCars(cars:T.Group){
   const steelwork=batch(cars,.28,.44)
   for(const side of [-1,1]){
     const x=side*4,body=side===1?orange:brass
@@ -36,4 +59,26 @@ export function landingParty(cars:T.Group){
     }
   }
   steelwork.finish()
+}
+
+// The two services that chase the run. Vigilancia Aduanera sends a 22 m
+// patrol vessel in navy and white; the Guardia Civil, a cabin launch in
+// green and white. Bow towards -Z, origin on the waterline. The lights,
+// the mount and the wake of express-view.ts sit on `launchDecks`.
+export const launchDecks=[
+  {mount:[0,1.55,-7.2],arch:[0,3.74,.4],side:[.95,-.04],bow:[.9,1.72,-9.1],wake:[1.9,14.2]},
+  {mount:[0,.8,-2.9],arch:[0,1.8,.68],side:[.62,-.04],bow:[.42,.95,-3.7],wake:[1.42,7]}
+] as const
+export function patrolLaunch(g:T.Group,green:boolean){
+  if(typeof document==='undefined'){patrolCraft(g,green);return}
+  model(green?'guardia-civil':'aduanas').then(boat=>{
+    boat.rotation.y=Math.PI
+    boat.traverse(o=>{
+      o.castShadow=o.receiveShadow=true
+      // The screen shares a blended material with solid parts.
+      const mat=(o as T.Mesh).material as T.Material|undefined
+      if(mat?.transparent)mat.depthWrite=true
+    })
+    g.add(boat)
+  },()=>patrolCraft(g,green))
 }

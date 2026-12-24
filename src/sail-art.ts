@@ -6,7 +6,7 @@ import horizon from './samil-horizon.json' with {type:'json'}
 // with the cloth and gets the same weave and seam relief as the panels.
 type Canvas=CanvasRenderingContext2D
 type Point=[number,number]
-type Ink=(colour:string,...segments:number[][])=>void
+export type Ink=(colour:string,...segments:number[][])=>void
 
 const navy='#15384d',blue='#336678',foam='#e3ebe6',sun='#cd5639'
 
@@ -63,7 +63,7 @@ export function paintSailArt(c:Canvas,jib:boolean,cut?:readonly number[]){
 }
 
 // Hand-cut block letters with open spacing. No font download or fallback.
-function letters(ink:Ink){
+export function letters(ink:Ink){
   ink(navy,[-112,-50],[-50,-50],[-50,-33],[-93,-33],[-93,-9],[-56,-9],
     [-56,8],[-93,8],[-93,33],[-50,33],[-50,50],[-112,50])
   ink(navy,[32,-22],[32,-42,19,-51,-1,-51],[-22,-51,-34,-40,-34,-22],

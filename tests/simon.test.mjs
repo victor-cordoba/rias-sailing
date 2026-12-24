@@ -80,3 +80,16 @@ test('Las tres referencias arrancan en la misma salida sin sustituir la ensenada
     assert.equal(landmarks[mark].z,target.z)
   }
 })
+
+test('Los edificios leídos de la foto de 2023 caen en tierra y las farolas, en las islas',async()=>{
+  const {houses}=await import('../src/simon.ts')
+  const {isleLamps}=await import('../src/simon-site.ts')
+  assert.equal(houses.length,11)
+  for(const [x,z,w,d] of houses){
+    assert.ok(height(x,z)>.3,`edificio en ${x},${z}`)
+    assert.ok(w>=d&&w<40)
+  }
+  for(const [x,z] of isleLamps){
+    assert.ok(Math.min(Math.hypot(x-sanSimon.x,z-sanSimon.z),Math.hypot(x-sanAnton.x,z-sanAnton.z))<150)
+  }
+})

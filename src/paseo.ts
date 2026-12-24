@@ -1,17 +1,19 @@
 import * as T from 'three/webgpu'
-import {attribute,float,floor,fract,fwidth,max,mix,positionGeometry,positionWorld,sin,smoothstep,step,texture,uniform,uv,varying,vec2,vec3} from 'three/tsl'
+import {attribute,float,floor,fract,fwidth,max,mix,positionWorld,sin,smoothstep,step,texture,uv,vec2,vec3} from 'three/tsl'
+import {clubHoists} from './baiona.ts'
 import {nightfall} from './daylight.ts'
+import {americas,cloth,flag,type Hoist} from './flags.ts'
 import {landTile} from './land-cover.ts'
 import {paseoFlags,paseoLevel as top,paseoShore,paseoWalk,paseoYardEdges,paseoYards} from './paseo-site.ts'
 
 // The walk of Baiona: granite parapet with its rail, paving, bay of parked
-// cars and road, the row of tall white flagpoles over the inner harbour and
-// the columns of light between them. Outline measured, fittings by eye from
-// photographs. Which flags fly each day is scenery.
+// cars and road, the row of tall white flagpoles that follows the whole
+// seafront with the flags of the Americas, the columns of light between them
+// and the banners on the lamps of the street. Outline measured, fittings by
+// eye from photographs. Which flags fly each day is scenery.
 type V=[number,number,number]
 type Line=readonly [number,number][]
-/** Direction the air moves to, in x and z, and the game clock. */
-export const breeze=uniform(new T.Vector2(0,1)),clock=uniform(0)
+export {breeze,clock} from './flags.ts'
 
 /** Points every few metres along a line, with the mitred normal inland. */
 export function stations(line:Line,every:number){
@@ -150,44 +152,6 @@ function slabs(parts:readonly [V,V,number][]){
   return g
 }
 
-// Galicia, Spain, Europe and the quartered blue and red of the town.
-function flagAtlas(){
-  if(typeof document==='undefined')return new T.Texture()
-  const canvas=document.createElement('canvas'),w=192,h=128
-  canvas.width=4*w;canvas.height=h
-  const p=canvas.getContext('2d')!,box=(c:string,x:number,y:number,a:number,b:number)=>{p.fillStyle=c;p.fillRect(x,y,a,b)}
-  const path=(c:string,...q:number[])=>{p.fillStyle=c;p.beginPath();for(let i=0;i<q.length;i+=2)p.lineTo(q[i],q[i+1]);p.fill()}
-  box('#f3f3ef',0,0,w,h);path('#4f9fd6',0,0,34,0,w,h-22,w,h,w-34,h,0,22)
-  box('#b3121d',w,0,w,h);box('#f2b705',w,h/4,w,h/2);box('#9b2a1c',w+44,h/2-17,24,32)
-  box('#133a94',2*w,0,w,h)
-  for(let i=0;i<12;i++){
-    const x=2.5*w+38*Math.sin(i*Math.PI/6),y=h/2-38*Math.cos(i*Math.PI/6),q:number[]=[]
-    for(let k=0;k<10;k++){const r=k%2?3:7.6;q.push(x+r*Math.sin(k*Math.PI/5),y-r*Math.cos(k*Math.PI/5))}
-    path('#f7cf1b',...q)
-  }
-  box('#b81f2b',3*w,0,w,h);path('#1c4fa1',3*w,0,4*w,0,3.5*w,h/2);path('#1c4fa1',3*w,h,4*w,h,3.5*w,h/2)
-  const map=new T.CanvasTexture(canvas)
-  map.colorSpace=T.SRGBColorSpace
-  map.anisotropy=4
-  return map
-}
-
-function cloth(){
-  // The fly runs along the wind in the shader; only the roots are instanced.
-  const g=new T.PlaneGeometry(1,1,10,3).translate(.5,-.5,0)
-  const m=new T.MeshStandardNodeMaterial({side:T.DoubleSide,roughness:.9}),root=attribute('root','vec4')
-  // The raw attribute: positionLocal already holds the displaced cloth.
-  const u=positionGeometry.x,v=positionGeometry.y,air=vec2(breeze),strength=air.length().clamp(0,1),along=air.normalize()
-  const phase=clock.mul(5.2).add(root.w.mul(7.3)),wave=sin(u.mul(6.5).sub(phase).add(v.mul(1.4))).mul(.17).add(sin(u.mul(11).sub(phase.mul(1.7))).mul(.05)).mul(u)
-  const reach=u.mul(2.9).mul(strength.mul(.45).add(.55)),drop=u.mul(u).mul(strength.oneMinus().mul(1.5).add(.16))
-  m.positionNode=root.xyz.add(vec3(along.x.mul(reach).sub(along.y.mul(wave)),v.mul(1.9).sub(drop),along.y.mul(reach).add(along.x.mul(wave))))
-  const fold=varying(sin(u.mul(6.5).sub(phase).add(v.mul(1.4)).add(1.57)).mul(u).mul(.33))
-  const dye=texture(flagAtlas(),vec2(uv().x.mul(.98).add(.01).add(varying(root.w.mod(4).floor())).div(4),uv().y)).rgb
-  m.colorNode=dye.mul(fold.add(.9))
-  m.emissiveNode=dye.mul(.10).mul(nightfall.oneMinus()).add(dye.mul(.03).mul(nightfall))
-  return {geometry:g,material:m}
-}
-
 export function paseo(){
   const root=new T.Group()
   root.name='Baiona · paseo marítimo'
@@ -217,7 +181,8 @@ export function paseo(){
   }
   const [first,last]=paseoFlags,flagged=(leg:number)=>leg>=first&&leg<last
   const open=(leg:number)=>!paseoYards.some(([a,b])=>leg>=a&&leg<b)
-  const poles=every(9.6,6,.28,flagged),height=13.4
+  // Close set before the bay of the caravel, wider along the rest of the street.
+  const poles=[...every(9.6,6,.28,flagged),...every(14.4,10,.28,leg=>!flagged(leg))],height=13.4
   row('mástiles',turned([[.085,.5,height,0xf0f0ec,.042],[.075,height,height+.13,0xd9dad6],[.17,.5,.72,0x9da2a2]],6),poles)
   row('columnas de luz',turned([[.52,0,1.15,0x9d9689,.5,0,4],[.24,1.15,2.5,0x22292c],[.16,2.5,5.5,0xe9e8df,.16,1],
     ...[2.9,3.4,3.9,4.4,4.9].map(y=>[.21,y,y+.07,0x3a4144] as [number,number,number,number]),[.21,5.5,5.62,0x22292c]]),every(38.4,20.4,.3,flagged))
@@ -225,18 +190,14 @@ export function paseo(){
   row('barandilla',turned([[.035,.5,1.17,0x232b2e]],4),every(2.4,1,.27,open),true)
   const wood=0x75543a,frame=0x3b4447
   row('bancos',slabs([[[0,.45,0],[2,.06,.42],wood],[[0,.78,.24],[2,.34,.05],wood],[[-.8,.22,0],[.07,.45,.4],frame],[[.8,.22,0],[.07,.45,.4],frame]]),every(13.5,10,4.9,()=>true),true)
-  const {geometry,material}=cloth(),roots=new Float32Array(4*poles.length)
-  // Hoisted just under the truck. The town and Galicia repeat the most.
-  poles.forEach((p,i)=>roots.set([p.x,top+height-.25,p.z,[0,3,1,0,2,3][i%6]+4*(i%5)],4*i))
-  const cloths=new T.InstancedBufferGeometry()
-  cloths.index=geometry.index
-  for(const [key,a] of Object.entries(geometry.attributes))cloths.setAttribute(key,a)
-  cloths.setAttribute('root',new T.InstancedBufferAttribute(roots,4))
-  cloths.instanceCount=poles.length
-  const flags=new T.Mesh(cloths,material)
-  flags.name='Baiona · banderas'
-  flags.frustumCulled=false
-  root.add(flags)
+  // Red and white banners across the street, on the lamps of the house side.
+  const lamp=0x2b3436,banner=[[.45,0xc3202b],[-.45,0xc3202b]].flatMap(([z,c])=>[[[0,5.05,z],[.04,.8,.58],c],[[0,4.25,z],[.04,.8,.58],0xf1efe8]] as [V,V,number][])
+  row('banderolas',slabs([[[0,3.3,0],[.14,6.6,.14],lamp],[[0,5.5,0],[.06,.06,1.5],lamp],[[0,6.68,0],[.5,.16,.5],0xf0e6cc],...banner]),every(19.2,8,15.3,()=>true))
+  // Hoisted just under the truck: Spain, Galicia, the town, Europe and
+  // Portugal open the row, and the republics of the Americas follow.
+  const order=[...['espana','galicia','baiona','europa','portugal'].map(flag),...americas]
+  const hoists:Hoist[]=poles.map((p,i)=>({x:p.x,y:top+height-.25,z:p.z,flag:order[i%order.length]}))
+  root.add(cloth([...hoists,...clubHoists],'Baiona · banderas'))
   return {root,update(x:number,z:number,magnified:boolean){
     const range=Math.hypot(x+9640,z-14050)
     for(const mesh of root.children)mesh.visible=range<(near.includes(mesh)?magnified?2700:1100:magnified?7500:4400)

@@ -1,0 +1,33 @@
+# Cómo se describe una toma
+
+Cada entrada de [tomas.json](tomas.json) es una foto de la [galería](README.md). El nombre de la entrada es el nombre del archivo. [fotos.mjs](../../scripts/galeria/fotos.mjs) coloca el barco, lo deja navegar hasta que coge su escora y dispara desde una cámara libre.
+
+| Clave | Qué es |
+| --- | --- |
+| `grupo`, `pie` | Apartado de la galería y texto bajo la foto |
+| `salida` | Nombre de una salida del juego, tal como aparece en `src/navigation.ts` |
+| `x`, `z` | Posición en metros, si no vale la de la salida (X este, Z sur) |
+| `barco` | `j80`, `oceanis`, `ilca` o `cat16` |
+| `patron` | `capitan`, `gabi`, `infiesta`, `patoso`, `pirata`, `nemo` o `gaspar` |
+| `rumbo` | Rumbo del barco, en grados |
+| `twa` | Ángulo del viento respecto a la proa. Positivo: entra por estribor y la tripulación va a estribor |
+| `viento` | Nudos de viento, 12 si no se dice |
+| `luz` | `noon`, `afternoon`, `sunset`, `night` o `mist` |
+| `vela` | Vela del pañol: `leon`, `percebe`, `solpor`, `regata`, `galicia` o `clasica` |
+| `spi` | Spinnaker izado, por su diseño: `sol`, `santiago`, `pinta`, `polbo`, `marejada` o `verbena` |
+| `trapecio` | En el Cat 16: `deck`, `one` o `both` |
+| `gaspar` | Visita de Gaspar. `salto` son los segundos que lleva de visita: a los 8,65 salta por encima del barco |
+| `regata` | Dibuja la línea de salida, las boyas y los rivales |
+| `fondeado` | El barco está parado |
+| `estado` | Valores que se fuerzan en el estado del barco justo antes de la foto |
+| `az` | Hacia dónde mira la cámara, en grados. Igual que `rumbo`: desde popa. `rumbo` + 90: desde babor |
+| `dist`, `alto` | Distancia de la cámara al barco y altura sobre el agua, en metros |
+| `mira` | Altura a la que apunta la cámara |
+| `lado`, `proa` | Desplazan el punto al que apunta, a un lado o hacia proa |
+| `fov` | Campo de visión, en grados |
+| `pendiente` | Aviso que sale en la galería sobre esa foto |
+| `pausa` | La toma se salta cuando se hacen todas |
+
+Para que se vea a la tripulación, la cámara va a barlovento: con `twa` positivo, `az` cerca de `rumbo` − 90. Para lucir un spinnaker, a sotavento.
+
+En el Cat 16 el segundo tripulante lo pone el juego: O Capitán do Carallo, o Gabi si el patrón es el capitán.

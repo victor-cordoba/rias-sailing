@@ -48,7 +48,8 @@ for(const id of Object.keys(greetTime))test(id+' saluda de pie, sin saltos, y vu
   // The finger file belongs to this very model.
   const count=geo.getAttribute('position').count
   assert(hands.index.length>3000&&hands.index.every(i=>i<count))
-  assert(hands.lap.length&&hands.lap.every(i=>i<count))
+  // The pirate tucks his shirt under the sash: no hem to hang.
+  assert((id==='pirata'||hands.lap.length)&&hands.lap.every(i=>i<count))
   assert.equal(hands.greetNormal.length,4*hands.index.length)
   assert(existsSync(file(id+'-cara.webp')))
 })

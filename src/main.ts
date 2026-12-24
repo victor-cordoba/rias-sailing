@@ -26,9 +26,11 @@ import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnT
 import {coach} from './assistance'
 import {contact,departureState,firstStart,starts} from './navigation'
 import {nearSpan} from './toralla-site'
+import {nearLagaresBridge} from './lagares-site'
 import {beachAt} from './beach-profile'
 import {keelDraft,rudderLift,sandy,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
+import {resolveRig} from './rig-contact'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
@@ -49,6 +51,8 @@ import {overboardDrill,overboardStart} from './overboard'
 import {berthStart,docking,fendered,lineOrder} from './berth'
 import {kiteWords} from './kite-trim'
 import {kiteLocker} from './kite-locker'
+import {sailChooser} from './sail-locker'
+import {isRigged} from './dinghy-sail-art'
 import {hoisted,planOf,plans,reefs,rigWords} from './reef'
 import {apparent,signed,backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
 
@@ -253,7 +257,7 @@ async function launch(){
   let custom:typeof starts[number]|undefined
   const chartPlace=new Option('Salida en carta','chart')
   let cruise=true,extraTraffic=false,practising=false
-  let lastStrike:Strike|undefined,hitTime=-Infinity,lastPush=-Infinity
+  let lastStrike:Strike|undefined,hitTime=-Infinity,lastPush=-Infinity,rigTime=-Infinity
   const impacts=impactHistory()
   let shownLoss=-1
   const health=document.querySelectorAll<HTMLMeterElement>('.hull-health meter')
@@ -387,6 +391,7 @@ async function launch(){
   // Free sailing on the J/80 only. Tours, races and drills keep to two sails.
   const kitePad=get('kite-pad')
   kiteLocker(document.querySelector<HTMLElement>('#kite-locker .kites')!,()=>{lastUi=-500})
+  const showSails=sailChooser(document.querySelector<HTMLElement>('#sail-locker .kites')!,()=>{lastUi=-500})
   const kiteRoom=()=>s.boat==='j80'&&!s.engine&&cruise&&!guide&&!race&&!practising
   kitePad.onclick=()=>{
     s.kite.up=!s.kite.up&&kiteRoom()
@@ -558,6 +563,8 @@ async function launch(){
     selectBoat.value=s.boat
     get('foil').hidden=s.boat!=='ilca'
     get('kite-locker').hidden=s.boat!=='j80'
+    get('sail-locker').hidden=!isRigged(s.boat)
+    showSails(s.boat)
     get('trapeze').hidden=s.boat!=='cat16'
     get('wire-pad').hidden=reefs(s.boat)&&!sailRoom()
     if(s.boat==='cat16'){quickList(harness,'Cambiar trapecio');trimWire(harness.value)}
@@ -1526,8 +1533,19 @@ async function launch(){
       race?.tick(s)
       const objects=nearby(s)
       liftClear(1/60)
-      const hit=resolveContact(s,previousPose,land,race?objects.concat(race.contacts):pier?objects.concat(pier):objects,impacts,tide.level)
-      if(hit){
+      const around=race?objects.concat(race.contacts):pier?objects.concat(pier):objects
+      // The hull first. Under the guide the rig is left alone, as it steers by the hull.
+      const hit=resolveContact(s,previousPose,land,around,impacts,tide.level)??(guide?undefined:resolveRig(s,previousPose,land,around,tide.level,impacts))
+      if(hit?.rig){
+        // A spar resting on a wall is one touch, however long it rubs.
+        const fresh=s.time-rigTime>.3
+        rigTime=s.time
+        if(hit.loss||fresh)lastUi=-500
+        if(hit.loss&&'knock' in mission)mission.knock()
+        if((hit.loss||fresh&&hit.closing>.25)&&output.running)audio.knock(false,Math.max(1.2,hit.closing))
+        hitTime=s.time
+        lastStrike=hit
+      }else if(hit){
         if(hit.loss||!lastStrike)lastUi=-500
         if(cruise&&!guide&&!race&&breakRudder(s,hit))audio.knock(true,3)
         if(hit.loss&&'knock' in mission)mission.knock()
@@ -1653,6 +1671,10 @@ async function launch(){
         const obstacle=hit.traffic?'Abordaje':hit.reason==='Encallado'?'Varada':hit.reason
         alert=obstacle+(hit.reason==='Límite de la zona'||s.damage?'':' · Sin daños')
         hint=hit.reason==='Límite de la zona'?'Vuelve a la zona de juego':hit.traffic?'Deja pasar la embarcación':'Busca agua libre'
+        if(hit.rig){
+          alert=(hit.rig==='mast'?'¡El palo ha tocado!':hit.rig==='sail'?'¡La vela roza!':'¡La botavara ha tocado!')+(s.damage?'':' · Sin daños')
+          hint=hit.held?'El aparejo no pasa por ahí. Da la vuelta':'Caza la escota y sepárate'
+        }
         if(s.grounded||!hit.traffic&&waterSpeed(s)<1.45&&s.time-lastPush>=1.5){
           action='push'
           label=hit.reason==='Encallado'?'Desencallar':'Separar el casco'
@@ -1674,6 +1696,9 @@ async function launch(){
         if(nearSpan(s,90)){
           alert='Puente de Toralla'
           hint='Paso cerrado al mástil · Rodea la isla'
+        }else if(nearLagaresBridge(s,45)){
+          alert='Ponte do Lagares'
+          hint='El palo no pasa bajo el tablero'
         }else if(underKeel(s,tide.level)<(s.boat==='j80'||s.boat==='oceanis'?.8:.4)){
           const place=beachAt(s.x,s.z)?.name??(sandy(s.x,s.z)?'Arena':'Roca')
           alert='Poco fondo · '+place

@@ -12,6 +12,9 @@ from rocas import penas
 
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
 LADO = 1536
+# Cubiertas negras de bloques altos, que el juego levanta en 3D: sobre la
+# ladera se veían como una mancha. Tesela: cajas oeste, norte, este, sur.
+CUBIERTAS = {'4-4': [(-4545, 4730, -4462, 4808), (-4610, 4750, -4545, 4815), (-4510, 4695, -4455, 4738)]}
 
 def tesela(datos, t):
     foto = Image.open(datos / f'{t}-foto.jpg').crop((0, 0, 4096, 4096)).resize((LADO, LADO), Image.LANCZOS)
@@ -24,6 +27,11 @@ def tesela(datos, t):
     m = penas(np.load(datos / f'{t}-relieve.npy'), np.asarray(Image.open(datos / f'{t}-foto.jpg')))[0]
     cerca = zoom(binary_dilation(m, iterations=14).astype('f4'), LADO / 2048, order=0)[:LADO, :LADO] > .5
     malo |= cerca & (y < 3) & (im.min(2) > 150) & (np.ptp(im, axis=2) < 34)
+    c, f = map(int, t.split('-'))
+    for oeste, norte, este, sur in CUBIERTAS.get(t, []):
+        i0, j0, i1, j1 = (round((v - o) * LADO / 4096) for v, o in zip((oeste, norte, este, sur), (c * 4096 - 22016, f * 4096 - 14848) * 2))
+        caja = np.zeros(malo.shape, bool); caja[j0:j1, i0:i1] = True
+        malo |= binary_dilation(caja & (im.mean(2) < 78), iterations=1) & caja
     # El vuelo es de mediodía: se recupera algo de contraste y de color.
     lin = (im / 255) ** 2.2
     gris = lin @ np.array([.3, .6, .1], 'f4')

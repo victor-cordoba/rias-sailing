@@ -58,7 +58,7 @@ export function projectedShade(){
 import {winchZ} from './sheet-route.ts'
 const feet={
   j80:[[.779,.8,winchZ,.094],[0,1.036,-.65,.127]],
-  oceanis:[[1.345,1.787,2.97,.112],[.596,1.695,.87,.112],[0,1.084,1.76,.093],[0,1.084,2.51,.093]],
+  oceanis:[[1.345,1.787,2.97,.112],[.596,1.695,1.59,.112],[0,1.084,2.14,.093],[0,1.084,2.68,.093]],
   cat16:[[1,.314,-.455,.078],[1,.36,1.62,.078],[0,.61,-.455,.086]],
   ilca:[[0,.207,.1,.053],[0,.24,-1.22,.071],[.089,.235,-.74,.044]]
 }
@@ -271,7 +271,12 @@ export function rigLight(){
       const edge=view.oneMinus().pow(5)
       const cloth=main.mirror().max(jib.mirror())
       const canvas=sky.mul(vec3(1.43,1.28,1.04)).mul(sunlight.mul(.56).add(.58))
-      const weight=acrylic?acrylic.mul(edge.mul(.9).add(.05)):edge.mul(.3).add(.5)
+      // Black anodising returns a small part of what bright steel does, so
+      // the sail overhead must not paint a dark crown white.
+      const tone=attribute('color','vec3')
+      const sheen=base.vertexColors&&mesh.geometry.hasAttribute('color')
+        ?smoothstep(.03,.10,tone.r.max(tone.g).max(tone.b)).mul(.92).add(.08):float(1)
+      const weight=acrylic?acrylic.mul(edge.mul(.9).add(.05)):edge.mul(.3).add(.5).mul(sheen)
       return vec4(mix(lit,canvas,cloth.mul(weight)),output.a)
     })()
     mesh.material=surface

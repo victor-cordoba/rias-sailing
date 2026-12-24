@@ -81,11 +81,13 @@ export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.B
   const [col,row]=key.split('-').map(Number),x0=-22016+4096*col,z0=-14848+4096*row
   for(let i=0;i<n;i++){
     const o=8+5*i;let x=x0+view.getUint16(o,true)/10,z=z0+view.getUint16(o+2,true)/10;const r=view.getUint8(o+4)/10
-    if(capes.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south))continue
+    const exposed=(x:number,z:number)=>capes.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south)
+    if(exposed(x,z))continue
     // A rock awash is welcome, one adrift is not.
     if(!(Math.max(height(x,z),height(x+9,z),height(x-9,z),height(x,z+9),height(x,z-9))>.2))continue
     const dry=ashore(x,z,r,height)
-    if(!dry||paseoEdge(dry.x,dry.z).inland>-12&&paseoGrids.some(g=>x>g.x0&&x<g.east&&z>g.z0&&z<g.south))continue
+    // The capes lay their own stones: none is pushed in from their edge.
+    if(!dry||exposed(dry.x,dry.z)||paseoEdge(dry.x,dry.z).inland>-12&&paseoGrids.some(g=>x>g.x0&&x<g.east&&z>g.z0&&z<g.south))continue
     x=dry.x;z=dry.z
     const a=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1,b=a*7919%1,c=a*104729%1
     const kind=r<2.2?rubble+(a<.5?0:1):distant+(a<.6?0:1),yaw=6.283*b,tilt=-.25+.4*c,roll=(a-.5)*.5

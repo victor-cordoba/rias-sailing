@@ -10,6 +10,8 @@ export type Strike={
   reason:Touch['reason'],traffic:boolean,loss:number
   /** Aground. `keel`: her foils met the bottom, not the hull dry land. */
   bank?:Bank
+  /** The rig struck, not the hull. `held`: it could not give way and she stopped. */
+  rig?:'boom'|'sail'|'mast',held?:boolean
 }
 type Bank={offset:number,keel:boolean,sand:boolean,towing:boolean,blocked:boolean,
   /** Metres hauled, speed of the haul and seconds since it began. */

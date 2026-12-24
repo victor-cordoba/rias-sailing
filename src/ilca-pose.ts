@@ -1,5 +1,6 @@
 import {plus,minus,cross,unit,length,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
 import {steerHand} from './steer-hand.ts'
+import {gaze} from './crew-gaze.ts'
 import type {Hiker} from './hiking.ts'
 
 type Watch={hike?:number,heel:number,boom:number,time:number,hiker?:Hiker}
@@ -38,8 +39,10 @@ export function dinghyPose(s:Watch,helm:number){
   const yaw=side*(1.127+.236*hike-.23*across)
   const bow=.137+1.23*duck-1.036*hike+.19*reach+bob
   const body=turn(seat,yaw,bow,.18*s.heel*rad)
-  const head=turn(at(body,0,.546,0),.436*yaw+.139*sin(t*.73)+.095*sin(t*1.17),
-    .075+.321*duck-.064*hike+bob,.132*s.heel*rad)
+  // The eyes rest on the bow, the sail and the water to windward in turn.
+  const look=gaze(t)
+  const head=turn(at(body,0,.546,0),.436*yaw+(1-duck)*side*.62*look.yaw,
+    .075+.321*duck-.064*hike+bob+(1-duck)*.7*look.pitch,.132*s.heel*rad)
   const frames:Frame[]=[body,head]
   // Pivot at (0,.096,-.96) in the local stock. The actual tube continues
   // 98 cm from the hinge. During a handover the hand can slide inboard.
