@@ -289,6 +289,18 @@
   <input id="replay-track" type="range" min="0" max="1" step="0.1" value="0" aria-label="Momento de la repetición">
   <div><button type="button" id="replay-play">Ver</button><button type="button" id="replay-rate" aria-label="Velocidad de la repetición">×1</button><button type="button" id="replay-exit">Salir</button></div>
 </div>
+<div id="deck-pads" hidden>
+  <button type="button" id="grab-port" aria-label="Escota de babor. Flecha arriba, soltar la mordaza. Flecha abajo, cazar" aria-describedby="sheet-port">
+    <i aria-hidden="true"></i>
+    <span class="sheet-tip" aria-hidden="true"></span>
+    <span class="sheet-name"><strong>Babor</strong> <span id="sheet-port" class="sheet-state"></span></span>
+  </button>
+  <button type="button" id="grab-starboard" aria-label="Escota de estribor. Flecha arriba, soltar la mordaza. Flecha abajo, cazar" aria-describedby="sheet-starboard">
+    <i aria-hidden="true"></i>
+    <span class="sheet-tip" aria-hidden="true"></span>
+    <span class="sheet-name"><strong>Estribor</strong> <span id="sheet-starboard" class="sheet-state"></span></span>
+  </button>
+</div>
 <footer>
   <div id="playback" role="group" aria-label="Tiempo del paseo" hidden>
     <div><span id="clock-label">Tiempo a bordo</span><time id="clock">00:00:00</time></div>
@@ -316,18 +328,6 @@
     <span class="ends" aria-hidden="true"><span>Atrás</span><span>Avante</span></span>
     <button id="line-order" type="button" hidden></button>
     <div id="chain" role="group" aria-label="Cadena del ancla" hidden><button type="button" id="heave" aria-label="Cobrar cinco metros de cadena">Cobrar</button><button type="button" id="veer" aria-label="Largar cinco metros de cadena">Largar</button></div>
-  </div>
-  <div id="deck-pads" hidden>
-    <div id="pad-port" role="group" aria-label="Escota de babor">
-      <span><strong>Babor</strong><span id="sheet-port"></span></span>
-      <button type="button" id="ease-port">Largar</button>
-      <button type="button" id="haul-port">Cazar</button>
-    </div>
-    <div id="pad-starboard" role="group" aria-label="Escota de estribor">
-      <span><strong>Estribor</strong><span id="sheet-starboard"></span></span>
-      <button type="button" id="ease-starboard">Largar</button>
-      <button type="button" id="haul-starboard">Cazar</button>
-    </div>
   </div>
   <section class="helm">
     <label for="tiller"><span id="helm-name">Caña</span> <output id="t"></output></label>

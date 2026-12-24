@@ -32,6 +32,13 @@ export function shoulder(head:readonly number[]):[number,number,number]{
 const rad=Math.PI/180
 /** Vertical field of the wide lens at the helm: 116° across, up to 100° tall. */
 export const wideField=(aspect:number)=>Math.min(100,Math.max(68,2*Math.atan(Math.tan(58*rad)/aspect)/rad))
+/** Seated amidships, under the boom, with a winch at either hand. */
+export function winchMount(aspect:number):{eye:[number,number,number],pitch:number}{
+  const tall=Math.max(0,Math.min(1,(1-aspect)/.45))
+  return {eye:[0,1.5,1.92+.42*tall],pitch:-.33+.07*tall}
+}
+/** Both winches across, 78° wide where the screen allows it. */
+export const winchField=(aspect:number)=>Math.min(100,Math.max(56,2*Math.atan(Math.tan(39*rad)/aspect)/rad))
 /** Behind the tiller, or beside the helmsman on the boat with two wheels. */
 export function helmMount(boat:BoatId,boom:number):{eye:[number,number,number],pitch:number}{
   if(boat==='cat16')return {eye:[.5*windward(boom),1.95,3.9],pitch:-.42}

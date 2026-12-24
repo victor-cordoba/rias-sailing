@@ -14,8 +14,8 @@ function obey(lesson,at,{wind=12,seconds=420,slow=1,asleep=false}={}){
     texts.add(text)
     if(asleep||i%(42*slow))continue
     c.tiller=/a babor/.test(text)?-1:/a estribor/.test(text)?1:0
-    c.tiller*=/[Vv]ira|girando/.test(text)?-.9:-.4
-    // Interno positivo: caña a babor lleva la proa a estribor.
+    c.tiller*=/[Vv]ira|girando/.test(text)?.9:.4
+    // Interno negativo: caña a babor, y la proa se va a estribor.
     const set=/a (\d+)°/.exec(text)
     if(set)c.sheet+=Math.max(-20,Math.min(20,+set[1]-c.sheet))
     else if(/flamee/.test(text))c.sheet=Math.min(88,c.sheet+12)

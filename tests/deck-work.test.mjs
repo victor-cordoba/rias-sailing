@@ -71,7 +71,7 @@ test('siguiendo solo las indicaciones escritas se termina la práctica',()=>{
     for(let i=0;i<200*60&&!m.score.done;i++){
       // Quien juega lee y responde unas dos veces por segundo.
       if(i%30===0)task=m.score.task
-      const helm=/aña a (babor|estribor)/.exec(task),ease=/arga (?:la escota de )?(babor|estribor)/.exec(task),pull=/(?:Cazar en|Caza la escota de) (babor|estribor)/.exec(task)
+      const helm=/aña a (babor|estribor)/.exec(task),ease=/uelta la mordaza de (babor|estribor)/.exec(task),pull=/Tira de la escota de (babor|estribor)/.exec(task)
       c.tiller=helm?(helm[1]==='babor'?-.55:.55):0
       c.sheet=coach(s,c).sheet
       if(ease)letGo[which(ease[1])]=true

@@ -4,7 +4,8 @@ import {pivot as tillerPivot} from './j80-tiller.ts'
 import {heelLift} from './displacement.ts'
 import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
-import {jibWork} from './deck-work.ts'
+import {jibWork,leeSide} from './deck-work.ts'
+import {deckGear} from './deck-gear.ts'
 import {spinnaker,type Water} from './kite.ts'
 import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
@@ -185,7 +186,8 @@ export function boatLocker(root:T.Group){
     const jibYarn=foresail&&front?telltales(foresail,true,front[3],fleet[id].boomStop):undefined
     const crew=cat?catCrew(group):undefined
     const mast=cat?new T.Vector3(0,cut.main[2],cut.main[4]).normalize():undefined
-    let kite:ReturnType<typeof spinnaker>|undefined
+    let kite:ReturnType<typeof spinnaker>|undefined,gear:ReturnType<typeof deckGear>|undefined
+    const tails=id==='j80'?group.getObjectByName('Chicotes de las escotas'):undefined
     const shrouds=id==='j80'?movingShrouds(group):undefined
     const guard=front&&!cat?skirt(id==='oceanis'):undefined
     const sheets=front&&!cat?headsailSheets(group,id==='oceanis'):undefined
@@ -216,6 +218,12 @@ export function boatLocker(root:T.Group){
         trim(foresail,out<1?rolledJib(front,Math.max(.05,out)):front,s,tension,angle,guard,undefined,air)
         jibYarn?.(air,angle,s.time,!!s.capsize||out<.45)
         sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
+      }
+      // In the tacking lesson the tails are worked by hand.
+      if(tails&&(gear||s.deck)){
+        gear??=deckGear(group)
+        gear(s.deck,leeSide(air?.angle??-s.boom))
+        tails.visible=!s.deck
       }
       if(id==='j80'&&(kite||s.kite.hoist)){
         kite??=spinnaker(group)

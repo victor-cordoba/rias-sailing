@@ -62,7 +62,7 @@ export function deckTack(){
         if(s.time-since>1.5){phase='turn';side=Math.sign(angle);entry=least=s.speed}
       }else since=-1
       score.hint=(reviews.length?'Otra vez, por la otra amura':'Ciñe y coge velocidad')
-      score.task=deck[other(lee)]>=.2?'Larga la escota de '+sideName(other(lee)):deck[lee]<=.7?'Caza la escota de '+sideName(lee)
+      score.task=deck[other(lee)]>=.2?'Suelta la mordaza de '+sideName(other(lee)):deck[lee]<=.7?'Tira de la escota de '+sideName(lee)
         :Math.abs(angle)>=72?'Orza: caña a '+helm(-angle):Math.abs(angle)<=34?'Arriba un poco: caña a '+helm(-angle):'Mantén el rumbo'
       return
     }
@@ -72,7 +72,7 @@ export function deckTack(){
     if(phase==='turn'){
       entry=Math.max(entry,s.speed)
       score.hint='1 · Vira'
-      score.task=into<14&&freed===undefined?'¡Larga '+sideName(old)+'!':'Caña a '+helm(side)
+      score.task=into<14&&freed===undefined?'¡Suelta la mordaza de '+sideName(old)+'!':'Caña a '+helm(side)
       if(into>80||s.time-since>90&&into>30&&s.speed<1)begin()
       else if(into<-3){phase='across';crossed=s.time}
       return
@@ -80,7 +80,7 @@ export function deckTack(){
     if(phase==='across'){
       if(hauled===undefined&&deck[fresh]>.8)hauled=s.time-crossed
       score.hint='2 · Cambia el foque'
-      score.task=freed===undefined?'¡Larga '+sideName(old)+'!':hauled===undefined?'Mantén pulsado Cazar en '+sideName(fresh):'Centra la caña'
+      score.task=freed===undefined?'¡Suelta la mordaza de '+sideName(old)+'!':hauled===undefined?'Tira de la escota de '+sideName(fresh):'Centra la caña'
       if(into>8)begin()
       else if(freed!==undefined&&hauled!==undefined){phase='steady';since=-1}
       return

@@ -137,7 +137,7 @@ export function beating(from=15){
     }
     if(tacking){
       if(tack===tacking||wide<best-7){
-        score.task='Sigue virando: '+turnWords(s,-tacking)
+        score.task='Sigue virando: '+turnWords(s,tacking)
         return
       }
       tacking=0

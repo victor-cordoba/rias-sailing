@@ -29,7 +29,9 @@ import {keelDraft,rudderLift,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
-import {deckStart,deckTack,haul,leeSide,runOut,type Side} from './deck-work'
+import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
+import {deckTouch} from './deck-touch'
+import {cleatAt} from './deck-gear'
 import {wires,catClearance} from './trapeze.ts'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
@@ -89,7 +91,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,draw,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {renderer,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -511,19 +513,11 @@ async function launch(){
   const ghost=()=>race&&best&&get('ghost').value==='on'&&(race.player.leg<4||replay.active)?ghostAt(best,s.time):undefined
   const letGo:Record<Side,boolean>={port:false,starboard:false}
   let hauling:Side|undefined
-  for(const side of ['port','starboard'] as const){
-    const pull=get('haul-'+side)
-    const end=()=>{if(hauling===side)hauling=undefined}
-    pull.addEventListener('pointerdown',e=>{
-      pull.setPointerCapture(e.pointerId)
-      letGo[side]=false
-      hauling=side
-    })
-    for(const type of ['pointerup','pointercancel','lostpointercapture','blur'])pull.addEventListener(type,end)
-    pull.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();letGo[side]=false;hauling=side}})
-    pull.addEventListener('keyup',end)
-    press(get('ease-'+side),()=>{letGo[side]=true})
-  }
+  const deckHands=deckTouch(get('deck-pads'),{
+    free(side){letGo[side]=true},
+    haul(side){if(side)letGo[side]=false;hauling=side},
+    bitten:side=>!!s.deck&&s.deck[side]>=.05
+  })
   function deckWork(dt:number){
     if(!s.deck)return
     const wind=apparent(s,c).angle
@@ -533,12 +527,11 @@ async function launch(){
   function deckReadout(){
     get('deck-pads').hidden=!s.deck
     if(!s.deck)return
-    const lee=leeSide(apparent(s,c).angle)
+    const lee=leeSide(apparent(s,c).angle),order='task' in mission.score?mission.score.task:''
     for(const side of ['port','starboard'] as const){
-      const pull=s.deck[side],pad=get('pad-'+side)
-      get('sheet-'+side).textContent=pull<.05?'Suelta':side!==lee&&pull>.4?'Acuartela':pull>.8?'Cazada':'A medias'
-      pad.style.setProperty('--pull',String(pull))
-      pad.classList.toggle('lee',side===lee)
+      const pull=s.deck[side],mine=order.includes(sideName(side))
+      deckHands.show(side,pull,pull<.05?'suelta':side!==lee&&pull>.4?'acuartela':pull>.8?'cazada':'a medias',
+        mine&&order.includes('mordaza')?'Suelta':mine&&order.includes('Tira')?'Tira y aguanta':'')
     }
   }
   function quickList(from:HTMLElement,label:string){
@@ -1008,8 +1001,8 @@ async function launch(){
     else orient(race?12:guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue
     guide=guided?createGuide(guided):undefined
-    // From the cockpit, where both winches and the jib are in sight.
-    if(mode==='deck')look('aboard')
+    // From the cockpit, with a winch at either hand and the jib ahead.
+    if(mode==='deck')look('helm')
     if(s.engine){
       get('wind').value='7'
       gas.value='28'
@@ -1579,6 +1572,11 @@ async function launch(){
       still=paused?stillKey(buoy):''
       frames++
     }
+    if(s.deck)deckHands.place(side=>{
+      if(!inspecting)return
+      const [x,y,z]=cleatAt(side)
+      return onScreen([x-Math.sign(x)*.02,y,z-.03])
+    })
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
     if(race)scoreboard.point(race,s,sight)

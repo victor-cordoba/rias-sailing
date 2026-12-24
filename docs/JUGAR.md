@@ -55,8 +55,8 @@ Con el ILCA, toca **Peso** junto a la caña. **Automático** cuelga al patrón c
 En el menú del logo, **Virar desde cubierta** te pone en la bañera del J/80 con las dos escotas del foque en las manos. Son dos viradas, una por cada amura, y las indicaciones de arriba te llevan paso a paso:
 
 1. Ciñe con velocidad y mete la caña.
-2. Cuando la proa llega al viento, toca **Largar** en la escota que trabajaba.
-3. Mantén pulsado **Cazar** en la otra antes de que el foque coja viento. Si tardas, las últimas vueltas cuestan mucho más.
+2. Cuando la proa llega al viento, suelta la mordaza de la escota que trabajaba: toca su aro, sobre el winche, o desliza el dedo hacia arriba. Verás abrirse las levas y caer las vueltas.
+3. En la otra banda, tira hacia abajo y aguanta antes de que el foque coja viento. El aro se llena según entra la escota. Si tardas, las últimas vueltas cuestan mucho más.
 4. Centra la caña y recupera velocidad.
 
 Si largas tarde, el foque se acuartela y frena. Si largas pronto, flamea antes de virar. Al final te dice qué mejorar. La mayor la lleva la tripulación.

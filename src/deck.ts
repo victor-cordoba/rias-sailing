@@ -223,7 +223,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   const inox=0xc1cdd1, alloy=0x63727c, rubber=0x263237
   cockpitTub(deck,metal)
   cockpitSole(boat,tiller)
-  const running=lines(boat)
+  const running=lines(boat),tails=lines(boat)
   // The stock, foil and forward-facing tiller share one vertical pivot.
   // The blade trails the stock, so tiller and trailing edge move oppositely.
   metal.disc(0,.66,2.93,.109,.024,alloy)
@@ -264,7 +264,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     metal.disc(x,.819,.26,.072,.01,inox)
     metal.disc(x,.829,.26,.067,.116,inox)
     blockFeet(metal,false,side)
-    winch(metal,running,drum(false,side),.067,[],rope,3)
+    winch(metal,tails,drum(false,side),.067,[],rope,3)
     const halyard=side<0?0xd1ac58:0x729585
     const top=rigSide(j80Rig.halyard,side),lead=rigSide(j80Rig.lead,side)
     metal.rod([side*.04,top[1],-.69],top,.012,inox)
@@ -363,6 +363,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   running.run(tail,sheet)
   kiteTackle(deck,metal,running)
   running.finish()
+  tails.finish('Chicotes de las escotas')
 
   // Two swivelling blocks, one on the boom and one on the traveller.
   const upper=new T.Group(),lower=new T.Group()
