@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
-import {detail} from './coast-tiles.ts'
+import {region} from './martino-field.ts'
+import {detail,isleTiles} from './coast-tiles.ts'
 import {loadOrtho,tileName} from './ortho-tile.ts'
 import {landCover,landImage,landTile} from './land-cover.ts'
 import {bayMap,graniteColour,heathColour,inRegion,martinoLand,shoreLevel} from './martino-land.ts'
@@ -79,6 +80,22 @@ function islandCover(wall:ReturnType<typeof float>){
   const stone=graniteColour(false).colour
   const grey=mix(stone,stone.dot(vec3(.33)).mul(vec3(1.06,1,.91)),.62).mul(1.62)
   return mix(heathColour(),grey,crag)
+}
+
+// The ground of San Martiño ends in plain heath along the edges of its box.
+// Rock comes back over the next hundred metres, along a broken line.
+function besideMartino(){
+  const q=positionLocal,cx=(region.x0+region.east)/2,cz=(region.z0+region.south)/2
+  const out=vec2(q.x.sub(cx).abs().sub((region.east-region.x0)/2),q.z.sub(cz).abs().sub((region.south-region.z0)/2)).max(0).length()
+  return smoothstep(8,120,out.add(texture(landTile('roca'),q.xz.div(83)).b.sub(.5).mul(90))).oneMinus()
+}
+// The Cíes, on every side of the seams between their fine grids and tiles.
+function isleCover(photo:ReturnType<typeof landCover>['colour']){
+  const strand=smoothstep(.30,.46,materialColor.rgb.dot(vec3(.3,.6,.1))).mul(smoothstep(5,9,positionLocal.y).oneMinus())
+    .mul(smoothstep(.97,.99,normalLocal.y))
+  // Woods and heath are dark on the photograph, and hide the rock below.
+  const light=materialColor.rgb.dot(vec3(.3,.6,.1))
+  return mix(islandCover(smoothstep(.10,.34,light).oneMinus().mul(-2.4).sub(.55).sub(besideMartino().mul(3.5))),photo,strand)
 }
 
 // Weight of the exposed capes, fading towards towns and farmland.
@@ -186,10 +203,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
   surface.colorNode=cover.colour.mul(gain)
   surface.normalNode=cover.normal
   // Monteagudo shares the heath and granite. Its pale beaches keep the photo.
-  if(p.x0===-15904){
-    const strand=smoothstep(.30,.46,materialColor.rgb.dot(vec3(.3,.6,.1))).mul(smoothstep(5,9,positionLocal.y).oneMinus())
-    surface.colorNode=mix(islandCover(float(0)),cover.colour,strand).mul(gain)
-  }
+  if(p.x0===-15904)surface.colorNode=isleCover(cover.colour).mul(gain)
   // Monterreal has its own photograph, 0.75 m to the pixel. Rock and lawn
   // come out of it; only the belt of the tides is ours.
   if(p.source==='xunta'){
@@ -297,7 +311,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
         const ivory=mix(vec3(.87,.83,.77),vec3(.39,.405,.395),moisture).mul(grain.mul(.23).add(1))
         // The burnt slopes and orange crags of Illa do Faro close the view
         // from San Martiño. Same photographed heath and granite as the beach.
-        const island=islandCover(weight).mul(wet.mul(.48).oneMinus())
+        const island=islandCover(weight.sub(besideMartino().mul(3.5))).mul(wet.mul(.48).oneMinus())
         surface.colorNode=mix(island,ivory,sand).mul(gain)
         surface.roughnessNode=mix(wet.mul(.58).oneMinus(),moisture.mul(-.49).add(.91),sand)
         surface.normalNode=wallCover.normal
@@ -342,8 +356,8 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     const rise=positionLocal.y.sub(datum).add(grit.mul(.54))
     const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
     // Harbours keep the shore of the tile around them. In Vigo it is rubble.
-    const town=p.source==='mdt'&&p.x0!==-15904&&p.x0!==4320
-    let dry:typeof cover.colour|ReturnType<typeof mix>=town?shoreCover(cover.colour,datum,p.contains(-480,560)):cover.colour
+    const isle=p.x0< -12900,town=p.source==='mdt'&&!isle&&p.x0!==4320
+    let dry:typeof cover.colour|ReturnType<typeof mix>=town?shoreCover(cover.colour,datum,p.contains(-480,560)):isle?isleCover(cover.colour):cover.colour
     if(p.contains(market.x,market.z)){
       // PNOA water pixels wrap over the landward root of the Cangas arm.
       // Give just this 8 m patch a granite footing. Do not repaint the
@@ -512,7 +526,7 @@ export async function loadTerrain(scene:T.Scene) {
     const name=col/span+'-'+row/span
     let light:LightGain=gain
     // Only the tiles of the capes pay for the closer ground.
-    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name),fort=name==='2-6'
+    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name),fort=name==='2-6',isle=name==='1-3'||isleTiles.includes(name)
     if(fort){
       const pale=new Float32Array(count)
       for(let k=0;k<count;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
@@ -523,7 +537,8 @@ export async function loadTerrain(scene:T.Scene) {
       const m=ground(map,light)
       if(!cape){
         // Before its photograph, a tile has no detail to tell rock from sand.
-        if(map!==atlas)m.colorNode=shoreCover(landCover(materialColor.rgb).colour,datum,name==='5-3').mul(light)
+        if(isle)m.colorNode=isleCover(landCover(materialColor.rgb).colour).mul(light)
+        else if(map!==atlas)m.colorNode=shoreCover(landCover(materialColor.rgb).colour,datum,name==='5-3').mul(light)
         return m
       }
       const bare=capeCover(landCover(materialColor.rgb).colour,datum)
@@ -537,7 +552,7 @@ export async function loadTerrain(scene:T.Scene) {
       m.roughnessNode=sand.mul(dry.oneMinus()).mul(.56).oneMinus()
       return m
     }
-    let tileMaterial=cape?dress(atlas):material
+    let tileMaterial=cape||isle?dress(atlas):material
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
     // Preserve the narrow headlands on the horizon, even at 15 km.
     const isles=col<=span*2&&col>=span&&row>=span*3&&row<=span*5

@@ -6,12 +6,13 @@ import {groundCover,type Cover} from './rodas-cover'
 import {bounds} from './terrain'
 import {groves,stands,type Woodlot} from './woodlots'
 import {readTrees} from './real-trees.ts'
-import {homeTiles} from './coast-tiles.ts'
+import {homeTiles,isleTiles} from './coast-tiles.ts'
 import {stamped} from './assets.ts'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
 import {capes} from './coast-rocks.ts'
-import {inRegion} from './martino-field.ts'
+import {inRegion,region} from './martino-field.ts'
+import {isleWood} from './martino-woods.ts'
 import {rubble,scannedRocks} from './martino-stone.ts'
 
 type Detail=(x:number,z:number)=>{tile:string,step:number|undefined}
@@ -49,7 +50,6 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     }
   }
   sector(-15020,1090,-14110,3220,true)
-  sector(-15160,4120,-13880,5536,true)
   const rande:[number,number,number,number][]=[[3900,-6990,6660,-5040],[5020,-5040,7400,-3300]]
   for(const rect of rande)sector(...rect)
   // Hills of the mainland, one tile of the relief at a time.
@@ -153,9 +153,26 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
     return detailAt(x,z).step===32||detailAt(east,z).step===32||
       detailAt(x,south).step===32||detailAt(east,south).step===32
   }
+  // San Martiño: the beach plants its own pines, and the flight gives every
+  // other grove up to both capes, so the wood has no straight edge.
+  let martino=false
+  function wooded(){
+    martino=true
+    for(const key of isleTiles)void fetch(stamped('./geodata/arboles-'+key+'.bin'))
+      .then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status))))
+      .then(data=>{
+        const sites=readTrees(data,key,height).filter(p=>p.z>4000&&!(inRegion(p.x,p.z)&&p.x<region.east-22&&p.z<region.south-22))
+        if(!sites.length)return
+        const mesh=isleWood(sites)
+        scene.add(mesh)
+        // The four parts come and go with the beach, never one by one.
+        lots.push({mesh,x:-14480,z:4700})
+      }).catch(()=>console.warn('Sin arbolado en la tesela '+key))
+  }
   let visible=0,south=false,cangas=false
   function update(){
     visible=0
+    if(!martino&&[8,32].includes(detailAt(-14480,4700).step??0))wooded()
     if(!cangas&&detailAt(-5320,-3200).step===32){
       for(const rect of cangasSlopes)sector(...rect)
       settle()
