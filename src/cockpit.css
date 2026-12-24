@@ -14,6 +14,12 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
   font-display:swap;
 }
 @font-face{
+  font-family:Kanit;
+  src:url('/fonts/Kanit-BlackItalic-Latin.woff2') format('woff2');
+  font-weight:100 900;
+  font-display:swap;
+}
+@font-face{
   font-family:Shrikhand;
   src:url('/fonts/Shrikhand-Latin.woff2') format('woff2');
   font-display:swap;
