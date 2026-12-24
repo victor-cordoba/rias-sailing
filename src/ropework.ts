@@ -111,7 +111,7 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   }else{
     const deck=turns===3?.772:1.506
     const centreX=side*(turns===3?.785:1.07)
-    const edge=turns===3?.55:3.036
+    const edge=turns===3?z+.29:3.036
     if(turns===4&&Math.abs(x)>1){
       feed.push([x+radius-side*.074,1.8,3.35],[side*1.228,1.789,3.38],[side*1.17,1.69,3.39])
     }

@@ -112,8 +112,8 @@ export function joinery(deck:Parts,metal:Parts){
     deck.rod([u,1.107,.01],[u,1.113,-.036],.015,seal)
     locker(deck,metal,side)
     // Bed the anchor plates on the rising aft deck.
-    const v=station(3.79).sheer
-    deck.panel(side*.34,v-.008,3.79,.124,.712-v,.129,.034,seal)
+    const v=station(3.9).sheer
+    deck.panel(side*.75,v-.008,3.9,.124,.712-v,.129,.034,seal)
     for(const z of [3.12,3.72]){
       const base=station(z).sheer-.005
       metal.disc(side*.36,base,z,.022,.703-base,alloy)

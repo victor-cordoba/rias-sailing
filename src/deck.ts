@@ -1,8 +1,8 @@
 import {dryWell} from './dry-well.ts'
 import {edgeStrip} from './soft-edge.ts'
-import {cockpit,cockpitTub,sheetBag} from './j80-cockpit.ts'
+import {cockpit,cockpitTub,sheetBag,traveller} from './j80-cockpit.ts'
 import {coamings} from './j80-coaming.ts'
-import {tillerHandle} from './j80-tiller.ts'
+import {tillerHandle,pivot as rudder} from './j80-tiller.ts'
 import {j80Rig,rigSide} from './j80-shrouds.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
@@ -239,19 +239,18 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   const running=lines(boat),tails=lines(boat)
   // The stock, foil and forward-facing tiller share one vertical pivot.
   // The blade trails the stock, so tiller and trailing edge move oppositely.
-  metal.disc(0,.66,2.93,.109,.024,alloy)
-  metal.disc(0,.684,2.93,.078,.024,inox)
-  metal.disc(0,.708,2.93,.064,.049,rubber)
-  for(let i=0;i<6;i++){
-    const a=i*Math.PI/3
-    metal.screw(.092*Math.cos(a),.684,2.93+.092*Math.sin(a),.008)
+  // Two gudgeons on the transom carry the pintle of the hung rudder.
+  for(const y of [.2,.62]){
+    metal.box(0,y,4.012,.11,.034,.03,inox)
+    for(const x of [-.036,.036])metal.box(x,y,rudder[2]-.012,.012,.03,.07,inox)
   }
-  helm.disc(0,-1.32,0,.041,1.36,alloy)
+  helm.disc(0,-.72,0,.012,.76,inox)
   helm.disc(0,-.075,0,.058,.123,inox)
   helm.disc(0,.048,0,.042,.016,alloy)
   helm.disc(0,.064,0,.024,.006,inox)
   // Original tapered rudder, with a rounded nose and a thin trailing edge.
   const sections=[
+    [.8,.15,.027,-.022],[.5,.2,.029,-.022],[.02,.3,.032,-.022],[-.12,.36,.034,-.04],
     [-.23,.39,.034,-.077],[-.36,.46,.037,-.086],
     [-1.22,.34,.027,.024],[-1.30,.29,.025,.044],
     [-1.34,.20,.017,.086],[-1.36,.002,.001,.18]
@@ -274,11 +273,12 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   for(const side of [-1,1]){
     // Winches, vueltas de cabo y drizas reenviadas a la bañera.
     const x=side*.779, rope=side<0?0xb64a38:0x23608b
-    deck.disc(x,.765,.26,.112,.035,ivory)
+    const wz=drum(false,side)[2]
+    deck.disc(x,.765,wz,.112,.035,ivory)
     // Black anodised drums, as fitted to the class boats.
-    anodised.disc(x,.8,.26,.094,.019,0x1c2023)
-    anodised.disc(x,.819,.26,.072,.01,0x2a2f33)
-    anodised.disc(x,.829,.26,.067,.116,0x1c2023)
+    anodised.disc(x,.8,wz,.094,.019,0x1c2023)
+    anodised.disc(x,.819,wz,.072,.01,0x2a2f33)
+    anodised.disc(x,.829,wz,.067,.116,0x1c2023)
     blockFeet(metal,false,side)
     winch(anodised,tails,drum(false,side),.067,[],rope,3,true)
     const halyard=side<0?0xd1ac58:0x729585
@@ -350,8 +350,9 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     metal.box(side*.7,.49,4.006,.183,.13,.034,alloy)
     deck.box(side*.7,.491,4.024,.141,.088,.014,rubber)
     // Fairleads at the rear corners and the low backstay chainplate.
-    metal.disc(side*.34,.702,3.79,.048,.04,inox)
-    metal.rod([side*.34,.74,3.79],[0,1.12,3.57],.008,inox)
+    // The bridle spreads to the quarters and leaves the tiller its swing.
+    metal.disc(side*.75,.702,3.9,.048,.04,inox)
+    metal.rod([side*.75,.74,3.9],[0,1.12,3.57],.008,inox)
   }
   lifebuoy(deck,metal,false)
   metal.rod([-.888,.711,3.985],[.888,.711,3.985],.017,alloy)
@@ -360,21 +361,21 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     for(const x of [-.36,.36])metal.disc(x,.709,z,.016,.032,alloy)
   }
   // Fixed centre car, cam cleat and the tail of the mainsheet.
-  const sheet=0xe8ad4a
-  metal.box(0,.77,1.14,1.16,.047,.056,alloy)
-  metal.box(0,.799,1.14,1.16,.011,.062,inox)
-  for(const x of [-.553,.553])deck.box(x,.782,1.14,.05,.08,.087,rubber)
-  metal.box(0,.817,1.14,.125,.027,.083,rubber)
-  metal.disc(0,.83,1.14,.032,.025,inox)
-  metal.box(.26,.769,1.20,.15,.053,.115,alloy)
-  for(const z of [1.168,1.232]){
-    metal.disc(.259,.796,z,.026,.032,rubber)
-    metal.disc(.259,.828,z,.014,.006,inox)
+  const sheet=0xe8ad4a,tz=traveller.z,ty=traveller.drop
+  metal.box(0,.77+ty,tz,1.16,.047,.056,alloy)
+  metal.box(0,.799+ty,tz,1.16,.011,.062,inox)
+  for(const x of [-.553,.553])deck.box(x,.782+ty,tz,.05,.08,.087,rubber)
+  metal.box(0,.817+ty,tz,.125,.027,.083,rubber)
+  metal.disc(0,.83+ty,tz,.032,.025,inox)
+  metal.box(.26,.769+ty,tz+.06,.15,.053,.115,alloy)
+  for(const z of [tz+.028,tz+.092]){
+    metal.disc(.259,.796+ty,z,.026,.032,rubber)
+    metal.disc(.259,.828+ty,z,.014,.006,inox)
   }
-  const tail:Point[]=[[.202,.811,1.2],[.34,.811,1.2],[.418,.75,1.265],[.43,.468,1.297],[.439,.428,1.316]]
+  const tail:Point[]=[[.202,.811+ty,tz+.06],[.34,.811+ty,tz+.06],[.405,.49,tz+.115],[.43,.44,tz+.15],[.439,.422,tz+.176]]
   for(let i=0;i<=90;i++){
     const a=i*Math.PI/15
-    tail.push([.342+.103*Math.cos(a),cockpit.sole+.008+i*.00045,1.316+.13*Math.sin(a)])
+    tail.push([.342+.103*Math.cos(a),cockpit.sole+.008+i*.00045,tz+.176+.13*Math.sin(a)])
   }
   running.run(tail,sheet)
   kiteTackle(deck,metal,running)
@@ -384,10 +385,11 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   // Two swivelling blocks, one on the boom and one on the traveller.
   const upper=new T.Group(),lower=new T.Group()
   boat.add(upper,lower)
-  lower.position.set(0,.855,1.14)
+  lower.position.set(0,.855+ty,tz)
   const collar=deckBatch(boom,.42,.27)
-  collar.rod([0,0,1.75],[0,0,1.83],.069,inox)
-  collar.disc(0,-.097,1.79,.023,.034,alloy)
+  const boomZ=tz-boom.position.z
+  collar.rod([0,0,boomZ-.04],[0,0,boomZ+.04],.069,inox)
+  collar.disc(0,-.097,boomZ,.023,.034,alloy)
   collar.finish()
   for(const [group,sign] of [[lower,1],[upper,-1]] as const){
     const block=deckBatch(group,.22,.38)
@@ -444,7 +446,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   }
   return (load:number)=>{
     // Work in hull coordinates. Heel and pitch are applied once by the parent.
-    upper.position.set(0,-.097,1.79).applyQuaternion(boom.quaternion).add(boom.position)
+    upper.position.set(0,-.097,boomZ).applyQuaternion(boom.quaternion).add(boom.position)
     direction.subVectors(upper.position,lower.position).normalize()
     lower.quaternion.setFromUnitVectors(axis,direction)
     upper.quaternion.copy(lower.quaternion)
@@ -466,7 +468,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
       }
     }
     p.set(.064,.057,.038).applyQuaternion(lower.quaternion).add(lower.position)
-    q.set(.202,.811,1.2)
+    q.set(.202,.811+ty,tz+.06)
     segment(index)
     rope.instanceMatrix.needsUpdate=true
   }

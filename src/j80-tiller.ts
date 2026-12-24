@@ -1,7 +1,9 @@
 import type {batch} from './deck.ts'
 
 type Point=[number,number,number]
-export const pivot:Point=[0,.83,2.93]
+// The rudder hangs on the transom, as on the class boats, and the tiller
+// reaches forward over the aft deck to the helmsman.
+export const pivot:Point=[0,.83,4.045]
 export const handleHeight=(d:number)=>.014+.21*d-.038*d*d
 const handle=(d:number):Point=>[0,handleHeight(d),-d]
 

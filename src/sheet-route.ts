@@ -15,14 +15,17 @@ export const samplesPerSheet=barrel+15
 export function joinTangent(radius:number):Point{
   return [-radius*Math.sin(joinAngle),pitch,radius*Math.cos(joinAngle)]
 }
+// The primary winches stand on the seats 1.27 m aft of the bulkhead line,
+// abreast of the trimmer, as in the J/Boats deck plan.
+export const winchZ=1.27
 export function sheetLead(cruiser:boolean,side:number):Point{
   return cruiser?[side*.91,1.75,-.69]:[side*.691,1.111,-.17]
 }
 export function sheetReturn(cruiser:boolean,side:number):Point{
-  return cruiser?[side*1.58,1.694,1.28]:[side*.773,.854,.112]
+  return cruiser?[side*1.58,1.694,1.28]:[side*.773,.84,winchZ-.148]
 }
 export function drum(cruiser:boolean,side:number):Point{
-  return cruiser?[side*1.345,1.827,2.97]:[side*.779,.829,.26]
+  return cruiser?[side*1.345,1.827,2.97]:[side*.779,.829,winchZ]
 }
 export function drumAngle(x:number,z:number,radius:number,ex:number,ez:number){
   const dx=ex-x,dz=ez-z
