@@ -53,6 +53,7 @@ import {loadTerrain,splashZone} from './terrain'
 import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
 import {seaSurface} from './sea-surface.ts'
+import {seaOrder} from './dry-well.ts'
 import {prepareSeabed} from './seabed.ts'
 import {dredge} from './shoals.ts'
 import {jolt} from './stranding.ts'
@@ -135,6 +136,8 @@ export async function makeScene(){
   }
   const surface=seaSurface(tide.exposure),ships=shipFinder(portObstacles.slice(fixedCount))
   const sea=new T.Mesh(water,surface.material())
+  // Lids over cockpits and cabins keep it out of the boats.
+  sea.renderOrder=seaOrder
   sea.add(optics.target)
   scene.add(sea)
   // Shade of bridges and other vessels. Everything else is solved per pixel.

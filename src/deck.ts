@@ -1,4 +1,4 @@
-import {dryWell} from './dry-well.ts'
+import {dryTub,dryWell} from './dry-well.ts'
 import {edgeStrip} from './soft-edge.ts'
 import {cockpit,cockpitTub,sheetBag,traveller} from './j80-cockpit.ts'
 import {coamings} from './j80-coaming.ts'
@@ -423,6 +423,10 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   anodised.finish('Winches J/80')
   const fixed=[deck.finish(),metal.finish('Inox J/80')]
   dryWell(boat,fixed,{door:cockpit.door,sill:cockpit.sill,top:.965,face:.09,roof:-.12})
+  dryTub(boat,Array.from({length:13},(_,i)=>{
+    const z=cockpit.front+.03+(cockpit.aft-cockpit.front-.06)*i/12
+    return [z,.63,station(z).sheer-.004] as const
+  }))
   helm.finish()
 
   // Four falls and the lead to the cleat share a single dynamic draw.
