@@ -18,6 +18,7 @@ import {buildCruiser} from './cruiser.ts'
 import {buildCat} from './cat16.ts'
 import {catCut} from './cat-rig.ts'
 import {catCrew} from './cat-crew.ts'
+import {mastGuard} from './cat-mast-guard.ts'
 import type {SkipperId} from './skipper.ts'
 import {catStop} from './trapeze.ts'
 import {buildDinghy} from './dinghy.ts'
@@ -201,7 +202,7 @@ export function boatLocker(root:T.Group){
     let kite:ReturnType<typeof spinnaker>|undefined,gear:ReturnType<typeof deckGear>|undefined
     const tails=id==='j80'?group.getObjectByName('Chicotes de las escotas'):undefined
     const shrouds=id==='j80'?movingShrouds(group):undefined
-    const guard=front&&!cat?skirt(id==='oceanis'):undefined
+    const guard=!front?undefined:cat?mastGuard():skirt(id==='oceanis')
     const sheets=front&&!cat?headsailSheets(group,id==='oceanis'):undefined
     if(front){
       jib.position.set(0,front[0],front[1])
