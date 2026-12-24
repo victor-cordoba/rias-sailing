@@ -34,7 +34,7 @@ await ui('crew-select').waitFor()
 await ready()
 assert.equal(await page.locator('#crew-title h2').textContent(),'O Capitán do Carallo')
 // Every control inside the screen, and none on top of another.
-const boxes=await page.evaluate(()=>['#crew-back','#crew-hello','#crew-go',...Array.from(document.querySelectorAll('#crew-cards button'),b=>`[data-id=${b.dataset.id}]`)].map(q=>{
+const boxes=await page.evaluate(()=>['#crew-back','#crew-hello','#crew-prev','#crew-next','#crew-go',...Array.from(document.querySelectorAll('#crew-cards button'),b=>`[data-id=${b.dataset.id}]`)].map(q=>{
   const {left,top,right,bottom}=document.querySelector(q).getBoundingClientRect()
   return {q,left,top,right,bottom}
 }))
@@ -46,7 +46,9 @@ for(const a of boxes){
 await page.locator('[data-id=gaspar]').tap()
 assert.equal(await page.locator('#crew-title h2').textContent(),'Gaspar')
 await page.waitForTimeout(2600);await snap('gaspar')
-for(const name of ['O Capitán do Carallo','Gabi','Infiesta'])await (async()=>{
+await ui('crew-next').tap()
+assert.equal(await page.locator('#crew-title h2').textContent(),'O Capitán do Carallo')
+for(const name of ['Gabi','Infiesta'])await (async()=>{
   await flick(-1)
   assert.equal(await page.locator('#crew-title h2').textContent(),name)
   await ready()

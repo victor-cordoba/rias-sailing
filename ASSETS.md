@@ -161,6 +161,8 @@ La captura de [Rodas](docs/portada/rodas.jpg) es una vista exterior del juego ob
 
 [Barlow Condensed ExtraBold](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) de The Barlow Project Authors. TTF original alojado en el juego, [SIL OFL 1.1](public/fonts/Barlow-OFL.txt). Se usa en los titulares de la portada y el arcade. Outfit sigue en los instrumentos.
 
+[Kanit Black Italic](https://github.com/google/fonts/tree/main/ofl/kanit) de Cadson Demak. Versión latina en [Kanit-BlackItalic-Latin.woff2](public/fonts/Kanit-BlackItalic-Latin.woff2), alojada en el juego, [SIL OFL 1.1](public/fonts/Kanit-OFL.txt). Se usa en el selector de tripulantes.
+
 ## Tráfico en navegación libre
 
 [Patrulleras y veleros](src/harbour-traffic.ts), segundo catamarán, [carguero y amarres](src/port.ts) de creación propia. El carguero de 120 × 24 m se sitúa como ambientación junto a la cuarta grúa de Guixar. El color identifica dos servicios marítimos simulados sin reproducir escudos ni embarcaciones concretas. Ocupación, circuitos y horarios son ficticios. La posición de las bateas se explica en [GEODATA](GEODATA.md).

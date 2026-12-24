@@ -15,6 +15,7 @@
 - **El barco pivota** a babor y a estribor con cada ola, además de cabecear.
 - **La estela levanta olas**, abiertas en V y más largas cuanto más rápido vas. También las de los rivales, los ferris y el tráfico, y tu barco las nota al cruzarlas.
 - **Mar menos regular**. Las olas llegan por series, con ratos más tranquilos, y las crestas se curvan y se cortan.
+- **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
 
 ## 0.21.0 · Noche en la ría
 

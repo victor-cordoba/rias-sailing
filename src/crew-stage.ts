@@ -6,9 +6,8 @@ import {greetTime,type Role} from './crew-greet.ts'
 import {onFeet,handsFor,type Standing} from './crew-stand.ts'
 import {dolphin} from './dolphin.ts'
 import {noise} from './noise.ts'
-import {boatLocker} from './player-boat.ts'
-import {start} from './sim.ts'
 import type {SkipperId} from './skipper.ts'
+import {crewSign,signTop,signWidth} from './crew-sign.ts'
 
 // The pontoon at sundown, with the Cíes behind: the same picture as the
 // badge. It borrows the renderer while the sailing scene waits in memory.
@@ -73,7 +72,7 @@ function teak(){
   })
 }
 
-export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
+export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[],names:readonly string[]){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(27,1,1.4,4000)
   const trash:{dispose():void}[]=[]
   const keep=<X extends {dispose():void}>(x:X)=>{trash.push(x);return x}
@@ -217,17 +216,6 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
   }
 
   // The J/80 of the free sailing scene lies alongside, sails up.
-  const berth=new T.Group()
-  berth.name='J/80 amarrado'
-  berth.position.set(-1.0,level,-4.6)
-  berth.rotation.y=-Math.PI/2+.16
-  scene.add(berth)
-  const moored=start('j80')
-  moored.heading=0
-  moored.boom=14
-  boatLocker(berth)(moored,0,.12,0,'nemo',true,false)
-  berth.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false})
-
   // Gaspar treads water off the end of the pontoon, chest to the player.
   const guest=crew.includes('gaspar')?dolphin(true):undefined
   let surfaced=false
@@ -251,6 +239,15 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     foam.position.y=.03
     foam.castShadow=foam.receiveShadow=false
   }
+
+  // Each name stands at its own berth and only the one on show is lit.
+  const signs=names.map((name,i)=>{
+    const sign=crewSign(name)
+    // Gaspar floats lower than the people stand.
+    sign.object.position.set(berthX(i)+.04,sign.height-(crew[i]==='gaspar'?.52:0),-.95)
+    scene.add(sign.object)
+    return sign
+  })
 
   const people=new Map<Role,Standing>(),asked=new Set<Role>()
   function person(id:Role){
@@ -304,11 +301,12 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
       it.pose(mine&&v.since<greetTime[id]?v.since:-1,v.clock)
       if(mine)ready=true
     })
+    signs.forEach((sign,i)=>sign.update(i===v.chosen?v.since+.3:9,T.MathUtils.clamp(1.6-Math.abs(i-v.slide)*2.6,0,1)))
     const from=Math.floor(v.slide),to=Math.min(crew.length-1,from+1),part=v.slide-from
     const x=T.MathUtils.lerp(berthX(from),berthX(to),part)
     const dive=T.MathUtils.lerp(crew[from]==='gaspar'?1:0,crew[to]==='gaspar'?1:0,part)
     // Frame a person of two metres, arm up, inside the free room.
-    const tall=T.MathUtils.lerp(stature[crew[from]],stature[crew[to]],part),wide=1.5+.22*dive,tan=Math.tan(camera.fov*Math.PI/360)
+    const tall=signTop,wide=signWidth+.12*dive,tan=Math.tan(camera.fov*Math.PI/360)
     const d=Math.max(tall*h/room.height,wide*h/room.width)/(2*tan)*(1+.05*Math.sin(Math.PI*Math.min(1,Math.abs(v.slide-v.chosen))))
     const cx=room.x+room.width/2-w/2,cy=room.y+room.height/2-h/2
     camera.aspect=w/h
@@ -327,11 +325,7 @@ export function crewStage(renderer:T.WebGPURenderer,crew:readonly SkipperId[]){
     renderer.toneMappingExposure=toneMappingExposure
     for(const p of people.values())p.dispose()
     guest?.dispose()
-    berth.traverse(o=>{
-      if(!(o instanceof T.Mesh))return
-      o.geometry.dispose()
-      for(const m of [o.material].flat())m.dispose()
-    })
+    for(const s of signs)s.dispose()
     key.dispose()
     for(const t of trash)t.dispose()
   }
