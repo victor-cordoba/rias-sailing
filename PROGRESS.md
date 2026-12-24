@@ -418,3 +418,9 @@ León vio congelada la 0.16.0 en su móvil, salvo en la vista del timón, y a Ga
 ### 23 de diciembre de 2026 · Actions solo a mano
 
 León pidió desactivar el arranque automático de GitHub Actions, porque quien publica es Hostinger. Prueba de mar y Verificar Hostinger conservan sus pasos y solo tienen arranque manual. Entre el 21 y el 22 de diciembre las 189 ejecuciones sumaron unos 2070 minutos, el 94 % en Prueba de mar.
+
+### 24 de diciembre de 2026 · 0.24.0 · Más costa, barcos de verdad y el aparejo choca
+
+La 0.23.0 se publicó a las 08:36 UTC con huella `36c40f5801e3`. Esta versión une costa hasta Panxón y Monteferro (`0348f95`), paseo y club de yates de Baiona (`3a30b45`), modelos reales con la Guardia Civil y Aduanas (`506e798`), choques del aparejo (`14a3fc5`), J/80 según fotos (`dd737a4`) y río Lagares (`8681a2e`). En `fondo.webp` se conserva el de la costa y se copia solo la ventana del río, idéntica a la de su rama.
+
+637 pruebas de Node, tipos y compilación. Con WebGL pasaron las once suites de navegador; flota, con 150 s de espera en una copia. Con los obstáculos reales del puerto, en los cuatro barcos el casco pasa bajo el tablero del Lagares y solo tocan el palo y la vela; los pilares siguen macizos. Con WebGPU por software, sin errores de consola: inicio, los cuatro barcos, regata, vuelco, Gaspar, noche, Fariña y las vistas de Vigo, Cangas, Samil, Toralla, Coruxo, Monteferro, Baiona, Guixar y As Avenidas. Sin probar en iPhone ni iPad reales, ni el río Lagares navegado a mano. León aún no ha visto Cangas, Canido, Panxón, el club de Baiona corregido ni el J/80 según fotos. Versión anterior recuperable: `803cdcf`.
