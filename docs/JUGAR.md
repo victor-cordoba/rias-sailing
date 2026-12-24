@@ -115,6 +115,8 @@ En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las e
 
 Con el ILCA, en **Ajustes → Barco → Vela** eliges el paño: León (roja, con el león blanco coronado y el aspa de Borgoña arriba), Percebe, Solpor (la puesta de sol tras las Cíes), Regata (negra de carbono con rojo y gualda), Galicia (blanca con la banda azul y una cruz de Santiago) o la Clásica blanca con Gaspar. Solo cambia el aspecto, y el juego recuerda la última.
 
+El J/80 y el Oceanis también tienen **Vela** en Ajustes: la Clásica o la de Regata, que viste la mayor y el foque.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.

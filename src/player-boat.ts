@@ -25,7 +25,7 @@ import {shapeCloth,shapeMembrane,sailColumns,sailRows} from './cloth-shape.ts'
 import {telltales} from './telltales.ts'
 import {SailMaterial} from './sail-material.ts'
 import {sailcloth} from './sailcloth.ts'
-import {sailLocker} from './dinghy-sail-art.ts'
+import {isRigged,lockers} from './dinghy-sail-art.ts'
 import {apparent,rad,type Input,type State} from './sim.ts'
 
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
@@ -165,12 +165,13 @@ export function boatLocker(root:T.Group){
     let hiker:ReturnType<typeof dinghyPose>|undefined
     const update:(helm:number,load:number,board:number,lift:number,hand?:[number,number,number])=>void=({j80:sport,cat16:buildCat,ilca:buildDinghy,oceanis:buildCruiser})[id](group,tiller,boom)
     const cat=id==='cat16'
-    let worn=id==='ilca'?sailLocker.livery:undefined
+    const locker=isRigged(id)?lockers[id]:undefined
+    let worn=locker?.livery
     const mainMap=sailcloth(false,cut.main,cat?undefined:mainRelief,worn)
     if(!cat)mainRelief=mainMap.bump
     const mainsail=cloth(boom,mainMap)
     const axis=front?new T.Vector3(0,front[2],front[4]).normalize():undefined
-    const jibMap=front?sailcloth(true,front,cat?undefined:jibRelief):undefined
+    const jibMap=front?sailcloth(true,front,cat?undefined:jibRelief,worn):undefined
     if(jibMap&&!cat)jibRelief=jibMap.bump
     const foresail=jibMap?cloth(jib,jibMap):undefined
     if(cat&&foresail)foresail.material.transparent=true
@@ -187,13 +188,17 @@ export function boatLocker(root:T.Group){
       group.add(jib)
     }
     function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean,wind?:Input){
-      if(worn&&worn!==sailLocker.livery){
-        // Another sail from the locker: same cloth and relief, new dye.
-        worn=sailLocker.livery
-        const next=sailcloth(false,cut.main,mainRelief,worn),{material}=mainsail
-        next.normal.dispose();material.map?.dispose();material.emissiveMap?.dispose()
-        material.map=next.map;material.emissiveMap=next.through
-        material.needsUpdate=true
+      if(locker&&worn!==locker.livery){
+        // Other sails from the locker: same cloth and relief, new dye.
+        worn=locker.livery
+        for(const [sail,next] of [[mainsail,sailcloth(false,cut.main,mainRelief,worn)],
+          [foresail,front?sailcloth(true,front,jibRelief,worn):undefined]] as const){
+          if(!sail||!next)continue
+          const {material}=sail
+          next.normal.dispose();material.map?.dispose();material.emissiveMap?.dispose()
+          material.map=next.map;material.emissiveMap=next.through
+          material.needsUpdate=true
+        }
       }
       const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):s.boom
       const air=wind?apparent(s,wind):undefined

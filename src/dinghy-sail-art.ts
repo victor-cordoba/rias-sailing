@@ -10,8 +10,16 @@ export const chord=(t:number)=>sailFoot*t*(1+.215*(1-t))
 
 export type Livery='leon'|'percebe'|'solpor'|'regata'|'galicia'|'clasica'
 type Brush=CanvasRenderingContext2D
+/** El paño de otro barco, llevado a la altura del ILCA: su cuerda y si es foque. */
+export type Cloth={chord:(t:number)=>number,jib:boolean}
+const dinghy:Cloth={chord,jib:false}
+/** Paño de un corte de `cuts`, en las unidades de dibujo de estas velas. */
+export const clothOf=(cut:readonly number[],jib:boolean):Cloth=>{
+  const k=sailTall/cut[2],roach=cut[6]??(jib?-.055:.215)
+  return {chord:t=>k*cut[3]*t*(1+roach*(1-t)),jib}
+}
 type Point=[number,number]
-export const liveries:Record<Livery,{name:string,draw:(c:Brush)=>void}>={
+export const liveries:Record<Livery,{name:string,draw:(c:Brush,cloth?:Cloth)=>void}>={
   leon:{name:'León',draw:lionSail},
   percebe:{name:'Percebe',draw:barnacleSail},
   solpor:{name:'Solpor',draw:sunsetSail},
@@ -21,8 +29,16 @@ export const liveries:Record<Livery,{name:string,draw:(c:Brush)=>void}>={
   clasica:{name:'Clásica',draw:plainSail}
 }
 export const isLivery=(value:unknown):value is Livery=>typeof value==='string'&&Object.hasOwn(liveries,value)
-/** La vela envergada. Un barco, una vela. */
-export const sailLocker:{livery:Livery}={livery:'leon'}
+/** La vela envergada en cada barco y las que tiene en su pañol. Solo la
+ *  de regata se adapta a otros paños; las demás son del ILCA. */
+export const lockers={
+  ilca:{livery:'leon' as Livery,choice:Object.keys(liveries) as Livery[]},
+  j80:{livery:'clasica' as Livery,choice:['clasica','regata'] as Livery[]},
+  oceanis:{livery:'clasica' as Livery,choice:['clasica','regata'] as Livery[]}
+}
+export type Rigged=keyof typeof lockers
+export const isRigged=(boat:string):boat is Rigged=>Object.hasOwn(lockers,boat)
+export const sailLocker=lockers.ilca
 
 const flood=(c:Brush,colour:string)=>{c.fillStyle=colour;c.fillRect(-1,-1,5,8)}
 const disc=(c:Brush,x:number,y:number,r:number,colour:string)=>{c.fillStyle=colour;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
@@ -143,12 +159,12 @@ function barnacleSail(c:Brush){
 
 // Vela de regata al estilo de los equipos españoles: membrana negra de
 // carbono, rojo y gualda en barrido y las letras del país en las dos caras.
-function racingSail(c:Brush){
+function racingSail(c:Brush,cloth=dinghy){
   const carbon='#191b1f',red='#b3151d',gold='#f2b705',white='#f4f2ea'
   flood(c,carbon)
   // Hilos de carga de la membrana, de los puños hacia el paño.
   c.strokeStyle='#33373d';c.lineWidth=.008
-  for(const [x,y] of [[sailFoot,sailTall],[0,sailTall],[0,0]])for(let i=0;i<26;i++){
+  for(const [x,y] of [[cloth.chord(1),sailTall],[0,sailTall],[0,0]])for(let i=0;i<26;i++){
     const a=Math.PI*(1+i/50)+(x?0:y?Math.PI/2:-Math.PI/2+.2)
     c.beginPath();c.moveTo(x,y);c.lineTo(x+7*Math.cos(a),y+7*Math.sin(a));c.stroke()
   }
@@ -160,8 +176,8 @@ function racingSail(c:Brush){
   c.fillStyle=red;c.fillRect(-1,-1,5,1.75)
   c.fillStyle=gold;c.fillRect(-1,.75,5,.06)
   // ESP a estribor, más alto, y a babor.
-  for(const [y,mirror] of [[1.72,true],[2.2,false]] as const){
-    const x=.105+(chord(y/sailTall)-.105)/2,unit=.0028
+  if(!cloth.jib)for(const [y,mirror] of [[1.72,true],[2.2,false]] as const){
+    const x=.105+(cloth.chord(y/sailTall)-.105)/2,unit=Math.min(.0028,cloth.chord(1.72/sailTall)/330)
     letters((colour,...segments)=>{
       c.beginPath()
       let start=true
@@ -175,7 +191,7 @@ function racingSail(c:Brush){
       c.closePath();c.fillStyle=colour&&white;c.fill('evenodd')
     })
   }
-  sleeve(c,red)
+  if(cloth===dinghy)sleeve(c,red)
 }
 
 // La bandera de Galicia: paño blanco y la banda azul que baja del gratil
@@ -235,24 +251,26 @@ function sunsetSail(c:Brush){
 const flood2=(c:Brush,y:number,colour:string)=>{c.fillStyle=colour;c.fillRect(-1,y,5,8)}
 
 /** Contorno del paño plano, para recortar las fichas del pañol. */
-export function sailOutline(c:Brush){
+export function sailOutline(c:Brush,cloth=dinghy){
   c.beginPath();c.moveTo(0,0)
-  for(let i=0;i<=40;i++)c.lineTo(chord(i/40),sailTall*i/40)
+  for(let i=0;i<=40;i++)c.lineTo(cloth.chord(i/40),sailTall*i/40)
   c.lineTo(0,sailTall);c.closePath()
 }
 
 /** Tiñe el paño en el rectángulo de la textura, donde cada fila ocupa
  *  todo el ancho: deshace el estrechamiento de la vela hacia la driza. */
-export function dyeSail(c:Brush,livery:Livery){
+export function dyeSail(c:Brush,livery:Livery,cloth=dinghy){
   const {width:W,height:H}=c.canvas,scale=H/sailTall
+  let wide=0
+  for(let t=.05;t<=1;t+=.05)wide=Math.max(wide,cloth.chord(t))
   const flat=document.createElement('canvas')
-  flat.width=Math.ceil(2.9*scale);flat.height=H
+  flat.width=Math.ceil((wide+.1)*scale);flat.height=H
   const f=flat.getContext('2d')!
   f.scale(scale,scale)
-  liveries[livery].draw(f)
+  liveries[livery].draw(f,cloth)
   c.save()
   c.setTransform(1,0,0,1,0,0)
   c.globalCompositeOperation='multiply'
-  for(let row=0;row<H;row++)c.drawImage(flat,0,row,Math.max(1,chord((row+.5)/H)*scale),1,0,row,W,1)
+  for(let row=0;row<H;row++)c.drawImage(flat,0,row,Math.max(1,cloth.chord((row+.5)/H)*scale),1,0,row,W,1)
   c.restore()
 }

@@ -3,7 +3,7 @@ import {tabs} from './telltales.ts'
 import {sailColumns,sailRows} from './cloth-shape.ts'
 import {noise} from './noise.ts'
 import {paintSailArt} from './sail-art.ts'
-import {dyeSail,type Livery} from './dinghy-sail-art.ts'
+import {clothOf,dyeSail,sailTall,type Livery} from './dinghy-sail-art.ts'
 
 // Three photographic channels, one shared 256² tile. Integrate the
 // albedo and relief into the two maps already drawn in the loft.
@@ -40,7 +40,8 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
   shade.addColorStop(1,'#c5cac7')
   c.fillStyle=shade
   c.fillRect(0,0,w,h)
-  if(dyed)dyeSail(c,livery)
+  const dinghy=!jib&&cut?.[2]===sailTall
+  if(dyed)dyeSail(c,livery,cut&&!dinghy?clothOf(cut,jib):undefined)
   const sport=cut?.[6]!==undefined
   const panels=sport?jib?5:8:11
   if(sport){
@@ -134,7 +135,7 @@ export function sailcloth(jib:boolean,cut?:readonly number[],relief?:T.DataTextu
     const y=(1-v)*h
     if(!sport&&!dyed)seam(3,y,w-5,y,'#273e47',3.4)
     if(!jib&&!sport){
-      const reach=dyed?w*.7:v>.6?4:w*.56
+      const reach=dyed&&dinghy?w*.7:v>.6?4:w*.56
       seam(reach,y-9,w,y-9,'#c4c3b6',8)
       seam(reach,y-10,w,y-10,'#f9f8f2',4)
       seam(w-23,y-9,w,y-9,'#456373',9)
