@@ -448,3 +448,5 @@ La 0.26.0 se publicó a las 21:33 UTC en `668d2c4` (`main` en `7cf5d51`), con hu
 671 pruebas de Node, tipos y compilación. Con WebGL pasaron las doce suites de navegador sin fallos. Con WebGPU por software, sin errores de consola: los cuatro cielos nuevos y la noche elegidos en el juego, una lección del curso, los cuatro barcos, el Cat 16 con los dos al trapecio, regata, vuelco, Gaspar y Fariña; la imagen de la tormenta con el rayo se comprobó con `scripts/tiempo/video.mjs`. Sin probar en iPhone ni iPad reales. La fluidez de la tormenta en móvil está sin medir y nadie ha escuchado el trueno en un dispositivo salvo el propietario en el vídeo.
 
 La galería gana el apartado «Cielos y tormenta», con cuatro fotos; las otras 61 siguen siendo las de la 0.26.0, que esta versión no cambia.
+
+Publicada a las 23:37 UTC en `86aa422`. `/version.json` da 0.27.0 y `456c4cf2157e`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGPU por software: se elige Tormenta, se abre la escuela con sus tres lecciones y la primera arranca.
