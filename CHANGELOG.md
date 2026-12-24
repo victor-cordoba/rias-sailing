@@ -4,6 +4,9 @@
 
 - **Cuerpos con músculo y esqueleto**. O Capitán, Gabi, Infiesta, Grumete Patoso y Nemo tienen hombros, pecho, espalda, cintura, muslos y gemelos de persona, sin cambiar de cara. En los brazos y las piernas de Patoso se marcan el bíceps, el antebrazo, el gemelo y el tendón de Aquiles. La ropa cae sobre esos cuerpos con el bajo limpio.
 - **La luz del agua en los costados**. El sol rebota en las olas y dibuja una red de reflejos que se mueve sobre los cuatro cascos, más viva cuanto más bajo está.
+- **Entrada al camarote abierta en el J/80 y el Oceanis**. En el J/80 desaparece el banco que la tapaba y la bañera llega hasta el mamparo. Dentro se ven literas y puntal; en el Oceanis, escalera, sofás y mesa.
+- **El timonel gobierna con todo el brazo**. Mano, codo, hombro y tronco siguen la caña en el J/80, el ILCA y el Cat 16. En el Oceanis las palmas giran con la rueda.
+- **En el Oceanis, siempre a una rueda**, también al atracar a motor con las velas abajo.
 
 ## 0.21.0 · Noche en la ría
 

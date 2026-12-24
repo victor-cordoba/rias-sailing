@@ -106,7 +106,7 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
     [x+radius,level-.089,z+.217],[x+radius-.047*side,level-.149,z+.32])
   if(turns===4&&Math.abs(x)<1){
     // Fall into the halyard bag on the aft face of the coachroof.
-    feed.push([x+.04*side,1.651,1.2],[x,1.561,1.203],[x,1.487,1.197])
+    feed.push([x-.01*side,1.668,1.13],[side*.55,1.575,1.15],[side*.53,1.5,1.12],[side*.525,1.42,1.115])
   }else{
     const deck=turns===3?.772:1.506
     const centreX=side*(turns===3?.785:1.07)

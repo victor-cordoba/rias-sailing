@@ -46,13 +46,12 @@ export function cockpitTub(deck:Parts,metal:Parts){
 }
 
 // A gathered pouch, with a rolled open lip and a shadowed lining.
-export function sheetBag(deck:Parts,metal:Parts,side:number){
-  const x=side*.489
+export function sheetBag(deck:Parts,metal:Parts,side:number,x=side*.489,up=0,aft=0,size=1){
   const ring=(y:number,w:number,d:number,wrinkle:number):Point[]=>
     Array.from({length:36},(_,i)=>{
       const a=-i*Math.PI/18
-      const dz=wrinkle*Math.sin(a*7+side*y*22)*Math.sin(a)**2
-      return [x+w*Math.cos(a),y+wrinkle*.4*Math.sin(5*a),.096+d*(1+Math.sin(a))+dz]
+      const dz=size**3*wrinkle*Math.sin(a*7+side*y*22)*Math.sin(a)**2
+      return [x+size*w*Math.cos(a),up+y+size**3*wrinkle*.4*Math.sin(5*a),aft+.096+size*d*(1+Math.sin(a))+dz]
     })
   // Ring normals point outward as the cloth descends from the lip.
   deck.loft([ring(.974,.116,.068,.003),ring(.923,.122,.073,.005),ring(.827,.126,.078,.008),
@@ -80,7 +79,7 @@ export function sheetBag(deck:Parts,metal:Parts,side:number){
   }
   deck.loft([ring(.86,.002,.001,0),ring(.938,.107,.062,.002),ring(.984,.119,.069,.003)],0x1b2b33)
   for(const d of [-.094,.094]){
-    const u=x+d
-    metal.rod([u,.976,.085],[u,.976,.128],.009,0x869297)
+    const u=x+size*d
+    metal.rod([u,up+.976,aft+.085],[u,up+.976,aft+.128],.009,0x869297)
   }
 }

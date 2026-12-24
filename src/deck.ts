@@ -1,3 +1,4 @@
+import {dryWell} from './dry-well.ts'
 import {edgeStrip} from './soft-edge.ts'
 import {cockpit,cockpitTub,sheetBag} from './j80-cockpit.ts'
 import {coamings} from './j80-coaming.ts'
@@ -202,7 +203,8 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     geometry.setIndex(indices)
     const material=new T.MeshStandardMaterial({vertexColors:true,metalness,roughness})
     material.name=name
-    parent.add(new T.Mesh(geometry,material))
+    const mesh=new T.Mesh(geometry,material)
+    parent.add(mesh)
     cube.dispose()
     tube.dispose()
     spar?.dispose()
@@ -211,6 +213,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     fittings.clear()
     wire.dispose()
     head?.dispose()
+    return mesh
   }
   return {box,rod,disc,loft,panel,screw,finish}
 }
@@ -401,8 +404,8 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     }
     block.finish()
   }
-  deck.finish()
-  metal.finish('Inox J/80')
+  const fixed=[deck.finish(),metal.finish('Inox J/80')]
+  dryWell(boat,fixed,{door:cockpit.door,sill:cockpit.sill,top:.965,face:.09,roof:-.12})
   helm.finish()
 
   // Four falls and the lead to the cleat share a single dynamic draw.
