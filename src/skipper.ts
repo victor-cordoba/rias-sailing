@@ -11,11 +11,11 @@ import type {State} from './sim.ts'
 import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
 import {rimHand,steerHand} from './steer-hand.ts'
 import {dinghyPose} from './ilca-pose.ts'
-export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'gaspar'
+export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'pirata'|'capitan'|'gaspar'
 // The order the owner wants wherever the crew is listed. The first one sails
 // until the player picks another. Pirata Fracasado will go between Patoso and
 // Nemo.
-export const crewOrder:readonly SkipperId[]=['capitan','gabi','infiesta','patoso','nemo','gaspar']
+export const crewOrder:readonly SkipperId[]=['capitan','gabi','infiesta','patoso','pirata','nemo','gaspar']
 export function skipperId(value:string|null):SkipperId{
   return crewOrder.find(id=>id===value)??(value==='gaby'?'gabi':crewOrder[0])
 }
@@ -513,7 +513,7 @@ function figure(id:SkipperId,harness=false){
   const material=new T.MeshStandardMaterial(id==='gaspar'?{vertexColors:true,roughness:.41}:
     {vertexColors:true,roughness:.786,bumpScale:.00063,...crewFinish(id)})
   const mesh=new T.Mesh(geo,material)
-  mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
+  mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',pirata:'Pirata Fracasado',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
   let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined,asked:number|undefined
   let dolphin:ReturnType<typeof gasparAboard>|undefined,fitted:T.SkinnedMesh|undefined

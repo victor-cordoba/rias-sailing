@@ -12,6 +12,7 @@ export const roster:readonly {id:SkipperId,name:string,line:string}[]=[
   {id:'gabi',name:'Gabi',line:'Si no acatas sus órdenes, terminarás en el fondo de la ría con Gaspar.'},
   {id:'infiesta',name:'Infiesta',line:'Pirata mediterráneo y cazador profesional de pulpos.'},
   {id:'patoso',name:'Grumete Patoso',line:'Nunca sabes si está dormido en su camarote o preparado para trasluchar.'},
+  {id:'pirata',name:'Pirata Fracasado',line:'Va de capitán y no llega ni a grumete. Se le da mejor fardar que navegar. Los fines de semana trabaja con Sito Miñanco para sacarse un extra.'},
   {id:'nemo',name:'Capitán Nemo',line:'El auténtico Capitán Pescanova de toda la vida, pero con nombre de pez.'},
   {id:'gaspar',name:'Gaspar',line:'Antiguo espía de la KGB, ya jubilado. Ahora se dedica a beber albariño y escuchar a Snoop Dogg.'}
 ]

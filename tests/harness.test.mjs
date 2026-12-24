@@ -8,7 +8,7 @@ import {catPose} from '../src/cat-pose.ts'
 import {start} from '../src/sim.ts'
 
 test('Arnés del Cat 16 · a la medida de cada tripulante y con el gancho junto al cable',()=>{
-  for(const id of ['nemo','gabi','infiesta','patoso','capitan','sito']){
+  for(const id of ['nemo','gabi','infiesta','patoso','pirata','capitan','sito']){
     const file=readFileSync(new URL(`../public/tripulacion/${id}.bin`,import.meta.url))
     const body=parseBody(file.buffer.slice(file.byteOffset,file.byteOffset+file.length))
     const fit=harnessGeometry(body),{position:p,skinIndex:b,skinWeight:w,polish}=fit.attributes

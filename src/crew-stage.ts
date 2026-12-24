@@ -14,7 +14,7 @@ import type {SkipperId} from './skipper.ts'
 // badge. It borrows the renderer while the sailing scene waits in memory.
 export const gapBetween=1.42
 // Metres from the boards to the top of each greeting, with some air.
-const stature:Record<SkipperId,number>={nemo:1.86,gabi:1.88,infiesta:1.96,patoso:1.94,capitan:1.88,gaspar:2.15}
+const stature:Record<SkipperId,number>={nemo:1.86,gabi:1.88,infiesta:1.96,patoso:1.94,pirata:2.02,capitan:1.88,gaspar:2.15}
 type Vec=ReturnType<typeof vec3>
 // The sun hangs low behind the islands, to the right of the line-up.
 export const sunset=new T.Vector3(.50,.075,-1).normalize()

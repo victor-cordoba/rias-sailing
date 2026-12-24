@@ -10,7 +10,7 @@ def log(*a):print(id,*a,round(time.time()-t0,1),flush=True)
 p,H,parts,hs,fn,brim=assemble(id);nb=len(BONES);r=p.rest[:13380];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2]
 # the .blend may predate a change of expression: put the current face on
 setco(parts['skin'],p.body[:13380][:len(parts['skin'].data.vertices)]) if len(parts['skin'].data.vertices)==13380 else None
-low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2,'web':.7,'lapel':1.1,'coat':.95,'skirt':.75,'boots':.8,'cuff':1.,'waistcoat':1.1,'sash':1.1,'frame':1.,'lens':.5,'lock':.45,'bead':.8,'gilt':1.2,'gilt0':.6,'knot':.8}
+low={};dens={'head':2.1,'arms':1.05,'jacket':1,'trousers':.72,'hat':1.1,'vest':1,'shoes':.75,'eyes':2.4,'scarf':1,'tail':1,'crown':.8,'emblem':2.2,'web':.7,'lapel':1.1,'coat':.95,'skirt':.75,'boots':.8,'cuff':1.,'waistcoat':1.1,'sash':1.1,'frame':1.,'lens':1.6,'lock':.45,'bead':.8,'gilt':1.2,'gilt0':.6,'knot':.8}
 def dele(ob,keep):
     b=bmesh.new();b.from_mesh(ob.data);bad=[f for f in b.faces if not any(keep[v.index] for v in f.verts)]
     bmesh.ops.delete(b,geom=bad,context='FACES');bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context='VERTS');b.to_mesh(ob.data);b.free()
@@ -48,7 +48,7 @@ if made:
     A_=adjacency(sk);free=zone&~under_;D_=np.zeros(len(q));D_[~free]=1;from scipy.sparse import diags as dg
     L=dg(D_)+dg(1-D_)@(1.002*identity(len(q))-A_);mv=np.stack([spsolve(L.tocsc(),aim_[:,a]*under_) for a in range(3)],1)
     setco(sk,q+mv);print('cuello: bajo la piel',under_.sum(),'mayor tirón mm',(abs(mv).max()*1e3).round(1))
-    up_=(q+mv)[:,2]-chin[2];face=zone&((under_&(deep<.022)&(up_<.075-.55*np.clip((q[:,1]*-1+chin[1]+.075),0,1)))|(~under_&((up_<.062) if made.get('placas') else (up_+made['corte']-((q+mv)[:,1]-chin[1])*.62<.030))))
+    up_=(q+mv)[:,2]-chin[2];face=zone&((under_&(deep<.022)&(up_<.075-.55*np.clip((q[:,1]*-1+chin[1]+.075),0,1)))|(~under_&((up_<.062) if made.get('placas') else ((__import__('cuello').slant(q+mv,chin,made) if 'bajo' in made else up_+made['corte']-((q+mv)[:,1]-chin[1])*.62)<.030))))
 hippie=p.P.get('prenda')=='hippie'
 if hippie or id=='sito':face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-(.19 if hippie else .23))&(r[:,2]<neck+.02) # open shirt
 h=copy(parts['skin'],'head');dele(h,face)
