@@ -7,12 +7,12 @@ import * as T from 'three/webgpu'
 import {makeScene} from '/src/scene.ts'
 import {defaults,loadRatio} from '/src/sim.ts'
 import {departureState,starts} from '/src/navigation.ts'
-import {fishApron,fromFrame} from '/src/berbes.ts'
+import {fishApron,fromFrame,yards} from '/src/berbes.ts'
 import {guixarPoint} from '/src/guixar.ts'
 const env=await makeScene(),wind=defaults()
 env.change('afternoon')
 const cam=new T.PerspectiveCamera(40,innerWidth/innerHeight,.5,20000)
-const frames={berbes:(u,v)=>fromFrame(fishApron,u,v),guixar:guixarPoint}
+const frames={berbes:(u,v)=>fromFrame(fishApron,u,v),astillero:(u,v)=>fromFrame(yards,u,v),guixar:guixarPoint}
 // El barco se deja en `boat` para que el puerto cargue esa zona; la cámara
 // es propia. Todo en metros del muelle: U a lo largo, V hacia tierra.
 window.shot=async(dock,boat,from,to,fov=40)=>{

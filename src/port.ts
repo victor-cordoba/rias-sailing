@@ -745,7 +745,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const z=37+row*9
     for(let j=0;j<stack;j++)guixar.put(pick(freight),x,6.47+j*2.62,z,12.15,2.59,2.44,'cargo')
   }
-  buildBerbes(area,crane)
+  // In the browser the shipyard cranes are the models of port-models.ts.
+  buildBerbes(area,typeof document==='undefined'?crane:()=>{})
   for(const b of trawlerBerths)area(b.x,b.z,b.yaw,true).solid(0,0,b.beam,b.length)
   const models=portModels(port)
 

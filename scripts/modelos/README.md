@@ -21,4 +21,8 @@ Cómo entra en el juego un modelo 3D ajeno. Antes de bajarlo: la licencia tiene 
 
    `prueba-farina` enseña los coches de la playa, `prueba-lancha` las patrulleras y `prueba-puerto` los pesqueros de O Berbés y las grúas de Guixar. Con `WEBGPU=1` dibuja con WebGPU.
 
+Para mirar un modelo suelto, sin el juego: `node scripts/modelos/ver.mjs /modelos/guardia-civil.glb /tmp/capturas`.
+
+Una receta puede llevar `retocar`, que trabaja sobre la malla antes de aligerarla: quita trozos sueltos (letras en relieve), reparte pinturas y añade placas con rótulos.
+
 Revisa siempre las texturas ajenas por si traen marcas, matrículas o rótulos reales.
