@@ -2,6 +2,7 @@ import {catRightingArm,heelLift} from './displacement.ts'
 import {catFrame,patin} from './cat-lines.ts'
 import {fleet} from './fleet.ts'
 import type {State} from './sim.ts'
+import {tack} from './cat-rig.ts'
 
 export const catStop=58
 export const wires=['auto','deck','one','both'] as const
@@ -21,6 +22,30 @@ export function catClearance(angle:number){
 export function extension(s:State,helm:boolean){
   return unit(s.wire-(helm?1:0))*unit((Math.abs(s.crewSide)-.72)/.23)
     *unit(1-Math.max(0,s.crewSide*s.boom)/14)
+}
+// Where each of the two is across the trampoline, from -1 to 1, and how low
+// each is keeping under the boom. The weight above changes side with the
+// wind. The bodies follow at the pace of somebody scrambling on a net.
+export type CatCrew={helm:number,mate:number,helmLow:number,mateLow:number,lull:number}
+export const station=(helm:boolean)=>helm?1.123:.243
+/** Metres across from the hips of one sailor to the line of the boom. */
+export function boomShadow(band:number,helm:boolean,boom:number){
+  const a=boom*rad
+  return Math.abs(band*.831*Math.cos(a)-(station(helm)-tack[2])*Math.sin(a))
+}
+export function crossTrampoline(c:CatCrew|undefined,crewSide:number,settle:number,boom:number,dt:number):CatCrew{
+  // Only after a while with the sails empty do they sit one on each hull.
+  const lull=settle<1?0:c?c.lull+dt:9
+  const idle=unit((lull-.5)/.6),spare=(1-Math.abs(crewSide))*idle*idle*(3-2*idle)*.96
+  const follow=(x:number|undefined,goal:number,pace:number)=>
+    x===undefined?goal:x+Math.max(-pace,Math.min(pace,(goal-x)*5))*dt
+  const helm=follow(c?.helm,crewSide+spare,1.15),mate=follow(c?.mate,crewSide-spare,1.45)
+  // Down quickly as the spar comes near, up again without hurry.
+  const duck=(low:number|undefined,band:number,steering:boolean)=>{
+    const want=unit((1.15-boomShadow(band,steering,boom))/.3)
+    return low===undefined?want:low+Math.max(-2.2*dt,Math.min(5*dt,want-low))
+  }
+  return {helm,mate,helmLow:duck(c?.helmLow,helm,true),mateLow:duck(c?.mateLow,mate,false),lull}
 }
 export function spill(angle:number){
   return 1/(1+(Math.abs(angle)/19)**4)
@@ -43,6 +68,7 @@ export function rollCat(s:State,lateral:number,apparent:number,dt:number){
   s.crewSide+=Math.max(-move,Math.min(move,target-s.crewSide))
   // With the sails empty they sit one on each hull, not on all fours.
   s.settle=unit(s.settle+(load<140?dt:-dt)*1.1)
+  s.crew=crossTrampoline(s.crew,s.crewSide,s.settle,s.boom,dt)
   const reach=!crossing&&Math.abs(s.crewSide)>.85&&load>140?demand:0
   s.wire+=Math.max(-dt*4.5,Math.min(dt*1.6,reach-s.wire))
   const out=.5*(extension(s,true)+extension(s,false))
