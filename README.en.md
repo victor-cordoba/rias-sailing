@@ -130,7 +130,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 | :---: | :---: |
 | Pirata Fracasado, the latest to come aboard | Gabi at the tiller of the J/80 |
 
-O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain Nemo and Gaspar.
+O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain Nemo and Gaspar. The Cat 16 and the man-overboard drill carry two: you choose who takes the helm and who goes second.
 
 ## Everything on board
 

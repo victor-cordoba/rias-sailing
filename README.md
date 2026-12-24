@@ -126,7 +126,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 | :---: | :---: |
 | Pirata Fracasado, el último en embarcar | Gabi a la caña del J/80 |
 
-O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capitán Nemo y Gaspar.
+O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capitán Nemo y Gaspar. En el Cat 16 y en el ejercicio de persona al agua van dos: eliges quién lleva el timón y quién va de segundo.
 
 ## Todo lo que trae
 
