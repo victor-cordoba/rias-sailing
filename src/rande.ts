@@ -1,4 +1,6 @@
 import * as T from 'three/webgpu'
+import {materialColor,positionWorld,smoothstep,vec3} from 'three/tsl'
+import {nightfall} from './daylight.ts'
 import {approach} from './approach.ts'
 import {rande as centre,halfSpan,type Obstacle} from './navigation.ts'
 
@@ -25,7 +27,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
   }
 
   const concrete=0xb6b5ab, recess=0x7c817f, steel=0x66727a, edge=0xd1d4cd
-  const boxes:Part[]=[], stays:Part[]=[]
+  const boxes:Part[]=[], stays:Part[]=[], flood:Part[]=[], marked:Part[]=[]
   const tmp=new T.Object3D(), up=new T.Vector3(0,1,0)
   function block(x:number,y:number,z:number,w:number,h:number,d:number,color:number,column=false){
     if(w===length){
@@ -57,7 +59,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     tmp.updateMatrix()
     boxes.push({matrix:tmp.matrix.clone(),color})
   }
-  function member(a:Point,b:Point,radius:number,color:number){
+  function member(a:Point,b:Point,radius:number,color:number,list=stays){
     const point=([x,y,z]:Point)=>{
       const s=approach(x,z)
       return new T.Vector3(s.x,y+s.rise,s.z)
@@ -68,7 +70,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     tmp.scale.set(radius,direction.length(),radius)
     tmp.quaternion.setFromUnitVectors(up,direction.normalize())
     tmp.updateMatrix()
-    stays.push({matrix:tmp.matrix.clone(),color})
+    list.push({matrix:tmp.matrix.clone(),color})
   }
 
   // Cajón central y plataformas laterales independientes. Las ménsulas y
@@ -112,7 +114,15 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
   cap.quadraticCurveTo(0,1.38,-16.37,-6.84)
   cap.closePath()
   const portalGeometry=new T.ExtrudeGeometry(cap,{depth:5.62,bevelEnabled:false,curveSegments:24})
-  const finish=new T.MeshStandardMaterial({color:porcelain,roughness:.66})
+  // After dark the deck projectors wash the new stays and the pale portals.
+  // The four outermost stays are the brightest. Source noted in GEODATA.md.
+  function washed(power:number,reach:number){
+    const m=new T.MeshStandardNodeMaterial({color:porcelain,roughness:.66})
+    const fade=smoothstep(road-6,road+reach,positionWorld.y).oneMinus().mul(.85).add(.15)
+    m.emissiveNode=materialColor.rgb.mul(vec3(.9,.95,1)).mul(fade).mul(power).mul(nightfall)
+    return m
+  }
+  const finish=washed(.1,90)
   const arches=new T.InstancedMesh(portalGeometry,finish,2)
   arches.name='Rande · pórticos de ampliación'
   bridge.add(arches)
@@ -147,7 +157,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
           member([x+direction*3.5,head,z],[foot,road,side*10.7],.15,0x53606a)
           const upper:Point=[x+direction*2.6,head,side*15.4]
           const lower:Point=[foot,road,side*20.9]
-          member(upper,lower,.157,porcelain)
+          member(upper,lower,.157,porcelain,i===10?marked:flood)
           // Short ferrule aligned with the stay rather than vertical.
           const t=3.45/Math.hypot(upper[0]-foot,head-road,upper[2]-lower[2])
           member(lower,[foot+(upper[0]-foot)*t,road+(head-road)*t,
@@ -198,7 +208,14 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     bridge.add(mesh)
   }
   batch(unit,boxes)
-  batch(new T.CylinderGeometry(1,1,1,6,1,true),stays)
+  const strand=new T.CylinderGeometry(1,1,1,6,1,true)
+  batch(strand,stays)
+  for(const [parts,light] of [[flood,washed(.22,60)],[marked,washed(.9,110)]] as const){
+    const mesh=new T.InstancedMesh(strand,light,parts.length)
+    parts.forEach(({matrix},i)=>mesh.setMatrixAt(i,matrix))
+    mesh.computeBoundingSphere()
+    bridge.add(mesh)
+  }
 
   // Simulación determinista. Una velocidad por carril evita adelantamientos
   // dentro del mismo carril. Cada vehículo consta de dos cajas.

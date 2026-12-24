@@ -8,6 +8,7 @@ type Site={
   beam:(c:number,a:Point,b:Point,w:number,kind?:Kind)=>void
   solid:(u:number,v:number,w:number,d:number)=>void
   at:(u:number,v:number)=>{x:number,z:number}
+  slope:(c:number,u:number,v:number,w:number,thickness:number,run:number,h0:number,h1:number)=>void
 }
 type Area=(x:number,z:number,angle:number)=>Site
 type Ground=(x:number,z:number)=>number
@@ -15,18 +16,37 @@ type Ground=(x:number,z:number)=>number
 // The western landing and the bridge are scenic approximations. Register
 // both before the chart, spatial index and first physics frame are built.
 const landing={x:8079,z:-7024,width:34,depth:4.8}
+// The main quay turns south at its head, as in the 2023 aerial photograph.
+// A second quay serves the eastern shore and a short one the northern isle.
+const head={u:-14.4,v:8.8,width:5.2,depth:22.4}
+const quays=[[8257,-7118,7,40],[8045,-7252,34,5]] as const
 const iron=0x374343,coping=0xc5beb0,granite=0xe7e2d7,slate=0x545753
 export function registerSimon(area:Area){
   const bridge=area(crossing.x,crossing.z,crossing.angle-Math.PI/2)
   bridge.solid(0,0,passageLength,passageWidth)
   const pier=area(landing.x,landing.z,0)
   pier.solid(0,0,landing.width,landing.depth)
+  pier.solid(head.u,head.v,head.width,head.depth)
+  const moles=quays.map(([x,z,w,d])=>{
+    const mole=area(x,z,0)
+    mole.solid(0,0,w,d)
+    return mole
+  })
 
   return (height:Ground)=>{
     buildArcade(bridge)
     const {width,depth}=landing
     pier.put(granite,0,.11,0,width,3.8,depth,'wall')
     pier.put(coping,0,2.08,0,width+.1,.18,depth+.1)
+    pier.put(granite,head.u,.11,head.v,head.width,3.8,head.depth,'wall')
+    pier.put(coping,head.u,2.08,head.v,head.width+.1,.18,head.depth+.1)
+    for(const v of [1,19])pier.put(iron,head.u-1.9,2.42,v,.34,.5,.34,'balcony')
+    moles.forEach((mole,i)=>{
+      const [,,w,d]=quays[i]
+      mole.put(granite,0,.11,0,w,3.8,d,'wall')
+      mole.put(coping,0,2.08,0,w+.1,.18,d+.1)
+      for(const end of [-1,1])mole.put(iron,end*(w/2-.7)*(w>d?1:0),2.42,end*(d/2-.7)*(w>d?0:1),.34,.5,.34,'balcony')
+    })
     for(const side of [-1,1])for(let u=-15;u<=12;u+=9){
       pier.put(iron,u,2.39,side*1.76,.31,.56,.37,'balcony')
       pier.put(iron,u,2.7,side*1.76,.56,.12,.42,'balcony')
@@ -89,22 +109,27 @@ function buildArcade({put,beam}:Site){
   }
 }
 
-// Bright clearings in PNOA give approximate centres. Façades, cornices,
-// the bell gable and vegetation are original, unmeasured interpretations.
+// Footprints, bearings and roof tones read from the Xunta 2023 aerial
+// photograph at 0.5 m; storeys from its 2009-2010 object heights. Windows,
+// cornices, the bell gable and the planting remain unmeasured readings.
+const zinc=0x7d868a,pale=0xc3c7c4,clay=0
+export const houses=[
+  [8184,-7138,24,15,-1.62,3,0x66717a],
+  [8155,-7012,34,14,-1.3,2,0xa4aaab],
+  [8206,-7039,36,10,-1.37,1,pale],
+  [8135,-7072,26,12,-1.45,1,pale],
+  [8151,-7075,10,7,-1.45,1,clay],
+  [8187,-7042,9,8,-1.4,1,clay],
+  [8211,-7119,9,8,-1.55,1,0x4d79a6],
+  [8242,-7086,26,10,-.05,1,zinc],
+  [8182,-7172,13,7,-1,1,0x7c8f86],
+  [8113,-7306,18,10,-.75,1,clay],
+  [8080,-7332,8,6,-.4,1,clay]
+] as const
+const chapel=7,hall=1
 function gardens(area:Area,height:Ground){
-  const houses=[
-    [sanAnton.x+8,sanAnton.z-6,27,12,-.12,1],
-    [8094,-7263,17,10,-1.26,1],
-    [8147,-7153,22,10,-1.29,1],
-    [8204,-7116,29,13,-1.66,2],
-    [8140,-7081,21,9,-1.49,1],
-    [8187,-7051,16,10,-.04,1],
-    [sanSimon.x+4,sanSimon.z,34,15,-1.5,2],
-    [8194,-7008,27,10,-1.38,1],
-    [8143,-6961,19,10,-1.36,1]
-  ]
   let terrace=0
-  houses.forEach(([x,z,w,d,a,n],i)=>{
+  houses.forEach(([x,z,w,d,a,n,roof],i)=>{
     const plot=area(x,z,a),{put}=plot
     let low=Infinity,high=0
     for(let j=-4;j<=4;j++)for(let k=-2;k<=2;k++){
@@ -113,34 +138,44 @@ function gardens(area:Area,height:Ground){
       high=Math.max(high,ground)
     }
     if(low<.3)return
-    const base=high+.24,foot=low-1.4,h=n*3.26,top=base+h
-    if(i===6)terrace=base
+    const base=high+.24,foot=low-1.4,h=n*3.26+(i===chapel?1.6:0),top=base+h
+    if(i===hall)terrace=base
     put(granite,0,(base+foot)/2,0,w+.21,base-foot,d+.21,'wall')
-    put(i%3===0?0xe5deca:0xd8d6ca,0,base+h/2,0,w,h,d,'facade',n)
-    put(slate,0,top-.18,0,w+.58,.24,d+.55)
-    put(coping,0,top-.03,0,w+.78,.18,d+.79)
-    put([0x884d38,0x975d48,0xa16c4d][i%3],0,top+.05,0,w+1,d*.24,d+1,'hip')
+    put(i%3===0?0xefebe0:0xe6e4da,0,base+h/2,0,w,h,d,'facade',n)
+    put(coping,0,top-.03,0,w+.5,.18,d+.5)
+    if(roof===clay)put(0x975d48,0,top+.05,0,w+1,d*.24,d+1,'hip')
+    else{
+      // Standing seam sheets of the restoration, in two planes with a
+      // closed gable at each end.
+      const ridge=top+d*.2,run=d/2+.45
+      plot.slope(roof,0,-run/2,w+.9,.16,run,top+.02,ridge)
+      plot.slope(roof,0,run/2,w+.9,.16,run,ridge,top+.02)
+      for(const end of [-1,1])for(let k=0;k<4;k++){
+        put(0xe6e4da,end*(w/2-.15),top+d*(.025+.05*k),0,.3,d*.05,d*(.86-.22*k),'balcony')
+      }
+      put(0x5a6367,0,ridge+.06,0,w+1,.14,.5,'balcony')
+    }
     for(const side of [-1,1]){
       put(coping,0,base+.16,side*d/2,w+.4,.33,.41)
       for(const end of [-1,1]){
         put(0xbeb7a6,end*(w/2-.17),base+h/2,side*d/2,.54,h,.26,'balcony')
       }
-      put(0x465451,0,base+1.18,side*(d/2+.03),1.69,2.36,.18)
-      put(granite,0,base+2.5,side*(d/2+.15),2.5,.31,.48,'balcony')
+      if(w>12){
+        put(0x465451,0,base+1.18,side*(d/2+.03),1.69,2.36,.18)
+        put(granite,0,base+2.5,side*(d/2+.15),2.5,.31,.48,'balcony')
+      }
     }
-    if(i===5){
-      // Chapel ridge with a recessed bell and slender cross.
+    if(i===chapel){
+      // Bell gable over the west door, with a recessed bell and a cross.
       const u=-w/2+.2
       for(const side of [-1,1])put(coping,u,top+1.9,side*1.14,.61,4.1,.58)
       put(coping,u,top+3.91,0,.72,.52,3.12)
       put(0x70563c,u,top+3.19,0,.75,.82,.87)
       put(iron,u,top+4.85,0,.14,1.45,.14)
       put(iron,u,top+5.03,0,.17,.14,1.14)
-    }else if(i%2===0){
-      put(0xbcb7a8,w*.22,top+d*.2,-.74,1.1,d*.24,.75)
-      put(slate,w*.22,top+d*.324,-.74,1.23,.19,.92)
     }
   })
+  seaWall(area,height)
 
   const {put}=area(0,0,0)
   let seed=5087
@@ -159,8 +194,8 @@ function gardens(area:Area,height:Ground){
     const x=8040+(i+random())*7.6,z=-7380+(j+random())*7.6
     const ground=height(x,z)
     if(ground<1.54||!clear(x,z))continue
-    const lawn=x>8131&&x<8197&&z> -7160&&z< -6940
-    if(random()<(lawn?.84:.27))continue
+    const lawn=x>8128&&x<8202&&z> -7190&&z< -6992
+    if(random()<(lawn?.8:.16))continue
     const tall=random()<.14,h=(tall?14:6)+random()*8,w=tall?4.4:6+random()*7
     put(0x574d3f,x,ground+h*.19,z,.39,h*.51,.4,'balcony')
     put(colour[(i+3*j)%colour.length],x,ground+h*.61,z,w,h*.81,w,'tree')
@@ -188,4 +223,28 @@ function gardens(area:Area,height:Ground){
     put(random()<.4?0x746e60:0x615d53,x,ground-.19,z,span,.68+random(),span*.7,'rock')
   }
   return terrace
+}
+
+// Granite retaining wall around both isles. It follows the game shore
+// rather than the surveyed one, and leaves the wooded southern point,
+// the strait and the quays open.
+function seaWall(area:Area,height:Ground){
+  for(const [cx,cz,count] of [[8185,-7060,84],[8105,-7298,44]]){
+    const shore=Array.from({length:count},(_,k)=>{
+      const a=2*Math.PI*k/count,c=Math.cos(a),s=Math.sin(a)
+      let r=4
+      while(r<230&&height(cx+c*r,cz+s*r)>.75)r+=.5
+      return {x:cx+c*r,z:cz+s*r}
+    })
+    shore.forEach((p,k)=>{
+      const q=shore[(k+1)%count],x=(p.x+q.x)/2,z=(p.z+q.z)/2
+      const length=Math.hypot(q.x-p.x,q.z-p.z)
+      if(length>26||z> -6972)return
+      if(Math.abs(x-crossing.x)<42&&Math.abs(z-crossing.z)<46)return
+      if(Math.abs(z+7024)<7&&x<8135)return
+      const {put}=area(x,z,Math.atan2(p.z-q.z,q.x-p.x))
+      put(k%2?0xd9d3c6:0xcfc8ba,0,.75,0,length+.5,3.5,1,'wall')
+      put(coping,0,2.58,0,length+.6,.16,1.2)
+    })
+  }
 }
