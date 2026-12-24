@@ -5,6 +5,7 @@
 - **Noche de luna llena**, una opción nueva en «Luz simulada», con las farolas de la costa reflejadas en el agua.
 - **Práctica de persona al agua**.
 - **Averías de timón y de driza**, que la tripulación repara con el barco parado.
+- **Seis diseños de spinnaker** para el J/80, que se eligen en Ajustes, con tela y movimiento nuevos.
 - **Fondear** con cadena, borneo y aviso si garrea.
 - **Las islas y los montes abrigan o encajonan el viento**.
 - **Rutas de hasta doce puntos** trazadas en la carta.
