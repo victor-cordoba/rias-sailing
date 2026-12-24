@@ -273,6 +273,9 @@ export async function makeScene(){
     shadow.update(panel,sun,direct)
     return panel
   }
+  // El inicio coloca la cámara por su cuenta mientras está en pantalla.
+  let shoot:((camera:T.PerspectiveCamera,s:State,level:number)=>void)|undefined
+  const film=(next?:typeof shoot)=>{shoot=next}
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
     crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
@@ -472,6 +475,7 @@ export async function makeScene(){
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect&&!closeUp&&!s.capsize)camera.rotateX(pitch)
+    shoot?.(camera,s,level)
     // Use the final eye position, including swell, tide and camera offset.
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     const range=Math.hypot(cx-rande.x,cz-rande.z)
@@ -519,5 +523,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,scene,draw,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

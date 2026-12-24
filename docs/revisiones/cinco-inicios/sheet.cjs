@@ -1,0 +1,7 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1300,height:900}})
+const R=[['Marejada','marejada','Letras altísimas que ondean con la ola'],['Islas','islas','Letras con volumen, de pie en el agua'],['Ventanas','ventanas','La ría se ve a través del nombre'],['Regata','regata','Bandas inclinadas y ritmo de carrera'],['Anillo','anillo','El nombre gira alrededor del barco']]
+const F=['1-Anton','2-Unbounded-900','3-GasoekOne','4-Kanit-900-italic','5-BowlbyOne'],fs=require('fs'),b64=f=>fs.readFileSync('/tmp/q/'+f).toString('base64')
+await p.setContent(`<style>${F.map((f,i)=>`@font-face{font-family:f${i};src:url(data:font/woff2;base64,${b64(f+'.woff2')})}`).join('')}
+body{margin:0;background:#0d263e;color:#fff6e8;padding:40px 36px 10px}section{margin-bottom:56px}h2{margin:0 0 6px;font-weight:400;font-size:76px;line-height:1.1}h2 b{color:#ffb139;font-weight:inherit;margin-right:22px}p{font:30px sans-serif;margin:0 0 20px}
+div{display:flex;gap:20px}img{width:396px;height:858px;object-fit:cover;border-radius:22px}</style>${R.map(([t,k,d],i)=>`<section><h2 style="font-family:f${i}"><b>${i+1}</b>${t}</h2><p>${d}</p><div>${[`${i+1}-${k}-inicio.jpg`,`sel/${i+1}-${k}-capitan.jpg`,`sel/${i+1}-${k}-gaspar.jpg`].map(f=>`<img src="data:image/jpeg;base64,${b64(f)}">`).join('')}</div></section>`).join('')}`)
+await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:'/tmp/q/lamina.jpg',type:'jpeg',quality:88,fullPage:true});await b.close()})()

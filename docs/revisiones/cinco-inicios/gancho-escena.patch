@@ -1,0 +1,19 @@
+--- src/scene.ts
++++ src/scene.ts
+@@ -45,6 +45,8 @@
+ import {prepareSeabed} from './seabed.ts'
+ import {buoy} from './mission'
+ import * as T from 'three/webgpu'
++import * as TSL from 'three/tsl'
++;(window as any).__tsl=TSL
+ import {manualTide} from './tide'
+ import {rad,type State,type Input} from './sim'
+ import {stamped} from './assets.ts'
+@@ -447,6 +449,7 @@
+     }
+     // Tilt about the local right axis without changing the compass bearing.
+     if(!inspect&&!closeUp&&!s.capsize)camera.rotateX(pitch)
++    ;(window as any).__title?.(camera,s,boat,level,scene,T)
+     // Use the final eye position, including swell, tide and camera offset.
+     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
+     const range=Math.hypot(cx-rande.x,cz-rande.z)

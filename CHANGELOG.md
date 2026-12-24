@@ -2,6 +2,7 @@
 
 ## 0.22.0 · Cámaras, regata y arbolado
 
+- **Inicio nuevo, «Regata»**. El juego abre con tu barco navegando en 3D, el nombre en bandas inclinadas y un toque para zarpar. La primera vez sales ante las Cíes con la puesta de sol, y si tenías una partida a medias, el inicio la enseña donde la dejaste. La salida de Vigo sigue en Ajustes. Las banderas acompañan solo a la carga y los titulares pasan a la letra Kanit.
 - **Todas las cámaras en el botón del timón**. Cada toque pasa a la siguiente y una lista permite saltar a cualquiera. Desaparecen del panel Imagen.
 - **La tripulación se ve en todas las cámaras de a bordo**. **A bordo** mira por encima del hombro de quien gobierna.
 - **Amura** va por barlovento, sin velas delante, y mira a la tripulación. En la virada rodea el estay por proa y cambia de banda.
