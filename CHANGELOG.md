@@ -7,6 +7,7 @@
 - **Nico y Wílmer**. Los dos hombres del Carallo II tienen por fin cuerpo, cara y ropa propias.
 - **Carallo II, gastado de verdad**. Casco mate y comido por el óxido, con el nombre y las marcas de calado pintados a mano y desconchados.
 - **El patrón, de frente**. El selector de Fariña Express abre cara a cara con quien vas a elegir; al cambiar de embarcación o arrastrar se rodea el barco.
+- **Boyas, bateas y fardos de verdad** en Fariña Express: boyas de celosía con su farol, bateas de troncos y sacos de arpillera atados con cabo.
 - **Entrada de Fariña Express**. El título llega en grande sobre dos bandas y deja paso al selector. Un toque lo salta.
 - **El selector de patrón de Fariña Express, a juego**. El nombre va en grande sobre las bandas de color, detrás del barco, y se pasa con flechas o tocando una cara. En pantallas bajas se compacta para que el barco y el patrón se vean enteros.
 - **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**

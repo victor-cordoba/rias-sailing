@@ -17,7 +17,7 @@ const stack:Tile=[5,139,376,121],doors:Tile=[779,139,240,121]
 const walkway:Tile=[6,277,500,90],pane:Tile=[520,277,212,90],lamp:Tile=[748,277,80,90]
 const house:Tile=[5,382,500,125]
 
-function weathered(mat:T.MeshStandardNodeMaterial,relief:ReturnType<typeof float>,dent=.006,marks?:T.Texture){
+export function weathered(mat:T.MeshStandardNodeMaterial,relief:ReturnType<typeof float>,dent=.006,marks?:T.Texture){
   // The atlas gives plates and ribs a texel every few centimetres. Seen from
   // the wheel it needs a second scale: chalky paint, chips, rust that bleeds
   // from them and plating dished between its frames.

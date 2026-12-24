@@ -2,7 +2,8 @@ import type {Shot} from './express-story.ts'
 import type {Mouth,Tone} from './speech.ts'
 import {pilotSign} from './express-sign.ts'
 import {helm,stand,standPose,type PilotId} from './express-crew.ts'
-import {deckhand,parcel} from './express-watch.ts'
+import {deckhand} from './express-watch.ts'
+import {bale} from './express-bale.ts'
 import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
 import {aside,rescueSequence} from './express-rescue.ts'
 import {cargoMotion} from './express-haul.ts'
@@ -104,7 +105,7 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     lamp(light)
     return g
   })
-  const pack=parcel()
+  const pack=bale()
   const cargo=Array.from({length:6},()=>pack.clone())
   const lost=pack.clone(),beaconMist=amberMist.clone(),marker=new T.Sprite(beaconMist)
   beaconMist.color.set(0x59ffb4)
