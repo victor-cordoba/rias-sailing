@@ -42,7 +42,7 @@ A full moon, the city lit up and lighthouses flashing at their real rhythm. Choo
 
 [![Three J/80s sail upwind towards the first mark, with instruments and race chart on screen](docs/portada/regata.jpg)](https://sailing.victorcordoba.com/?modo=regata)
 
-A *ría* is a drowned river valley: a long arm of the Atlantic with hills on both sides. Four J/80s are on the start line. The first mark is dead upwind, so choose your tacks well. Can you beat Sálvora? **[Join the race](https://sailing.victorcordoba.com/?modo=regata)**
+A *ría* is a drowned river valley: a long arm of the Atlantic with hills on both sides. Four J/80s are on the start line. The first mark is dead upwind, so choose your tacks well. Rivals follow the right-of-way rules and every foul adds seconds. Afterwards you can watch the replay and race the ghost of your best run. Can you beat Sálvora? **[Join the race](https://sailing.victorcordoba.com/?modo=regata)**
 
 <a name="barcos"></a>
 
@@ -57,6 +57,14 @@ A *ría* is a drowned river valley: a long arm of the Atlantic with hills on bot
 | ![The bow of a heeling J/80, its hull lit by the sunset](docs/portada/proa-j80.jpg) | ![The teak cockpit of the Oceanis, with O Capitán do Carallo at the wheel](docs/portada/cubierta-oceanis.jpg) |
 | :---: | :---: |
 | The J/80, heeling in the last light | Teak, winches and twin wheels on the Oceanis |
+
+## Proper seamanship
+
+| ![The J/80 at anchor, its chain running into the water](docs/portada/fondeo.jpg) | ![The Oceanis 34.1 moored alongside a pontoon](docs/portada/atraque.jpg) | ![A J/80 in the moonlight with the Rande bridge behind](docs/portada/noche-rande.jpg) |
+| :---: | :---: | :---: |
+| Drop anchor and watch her swing | Dock under engine | Pass Rande at night |
+
+On the J/80 and the Oceanis you can hoist, lower and reef the sails, and drop anchor. The J/80 also carries a spinnaker with six designs. Your weight counts on the ILCA, and it takes two to right the Cat 16. Islands and hills block the wind or funnel it.
 
 <a name="costa"></a>
 
@@ -96,7 +104,8 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 
 - **On your own.** Open **Ajustes → Salida** (Settings → Departure) and choose a harbour, or tap a point on the chart. The tiller turns the bow the opposite way and the wheel turns it the same way. Pull the rope down to sheet in and push it up to ease.
 - **With a pilot.** Choose **Paseos guiados** (guided trips) and let the boat take you to Cangas, San Simón, the Cíes or Baiona. **▶▶** speeds up time. Touch the tiller to take over.
-- **At school.** Tap the badge and choose **A la boya** (reach the buoy), **Practicar virada** (tacking) or **Practicar vuelco** (capsizing).
+- **At school.** Tap the badge and choose **A la boya** (reach the buoy), **Practicar virada** (tacking), **Virar desde cubierta** (tacking from the deck), **Atracar a motor** (docking), **Persona al agua** (man overboard) or **Practicar vuelco** (capsizing).
+- **With a break.** The game saves your trip on your device so you can carry on another day. In **Ajustes → Imagen** (Settings → Image) you can store a copy to play offline.
 - **With company.** Go [sailing with dolphins](https://sailing.victorcordoba.com/?avistamiento=arroaces) or look for [Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
 ## Choose your crew
@@ -109,7 +118,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 
 [![Gaspar in three steps: wireframe, clay and final finish](docs/proceso/malla-gaspar.jpg)](docs/MAKING-OF.md)
 
-Two AIs, Blender, real Galician terrain and about 30 hours of commits. We tell the whole story, including what went wrong.
+Two AIs, Blender, real Galician terrain and about 40 hours of commits. We tell the whole story, including what went wrong.
 
 <p align="center"><a href="docs/MAKING-OF.md"><img src="docs/proceso/ui/proceso-en.svg" height="54" alt="The making of"></a></p>
 

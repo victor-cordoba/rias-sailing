@@ -43,17 +43,17 @@
 
 ![The same boat in versions 0.1.0, 0.4.0, 0.10.0 and 0.15.0](proceso/evolucion-barco.jpg)
 
-<p align="center">From the first prototype to 0.15.0 in under two days.</p>
+<p align="center">From the first prototype to 0.15.0 in under two days. See <a href="#antes">Before and after</a> for what came next.</p>
 
 <a name="cifras"></a>
 
 ## In numbers
 
-<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="221 commits on main, 29 pull requests, 30 versions, 412 automated tests, 27,800 lines of TypeScript and about 30 hours of activity"></p>
+<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="438 commits, 33 pull requests, 37 versions, 563 automated tests, 36,700 lines of TypeScript and about 40 hours of activity"></p>
 
-These figures cover `main` up to the release of the new front page, on 23 December 2026.
+These figures were taken while preparing 0.21.0, on 24 December 2026.
 
-> **Where the 30 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 202 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 29.7 hours. A 45-minute limit gives 25.4 and a 90-minute limit gives 30.9.
+> **Where the 40 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 345 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 39.3 hours. A 45-minute limit gives 35.0 and a 90-minute limit gives 40.6.
 >
 > They show when the repository was active, not hours of a person typing. The AIs also worked at night, sometimes on several tasks at once. Anything before the first commit, such as the research, is not included.
 
@@ -63,7 +63,7 @@ These figures cover `main` up to the release of the new front page, on 23 Decemb
 | --- | --- |
 | **León** | Had the idea, ran the project from an iPad, tested, chose and sent things back. His friends kept adding requests in a group chat. |
 | **Codex, with GPT Astra 6.3** | Built the foundations: the engine, the ría, the four boats, the race, the sailing school and the first Fariña Express, from 0.1.0 to 0.13.0. Later it came back to model the boats in Blender. |
-| **Claude Opus 5.6** | Took over at 0.14.0: tacking, an upwind race course, light and sea, modelled people, trees, Gaspar, the new Fariña Express and this documentation. |
+| **Claude Opus 5.6** | Took over at 0.14.0: tacking, an upwind race course, light and sea, modelled people, a coast with real buildings, Gaspar, the new Fariña Express, seamanship, the night and this documentation. |
 
 The commits do not say which GPT model Codex used. That detail comes from León.
 
@@ -101,7 +101,7 @@ flowchart LR
 | 23 Dec, 20:41 | 0.19.0 | Infiesta comes aboard, Gaspar sits down and Fariña Express gets a story. |
 | 24 Dec | 0.20.0 → 0.21.0 | Real buildings and terrain, spinnaker, engine, reefs and nights with a moon and lighthouses. |
 
-📒 **[All 221 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
+📒 **[All 438 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -215,6 +215,16 @@ The likeness improved a lot. On the other hand, the back of the head is invented
 
 It started as a hidden joke and ended up with its own menu entry. In 0.10.0 it was all neon. In 0.12.0 it gained shores and foam. In 0.15.0 the sea reflects the moon and the street lamps, there is a countdown and you can choose your machine. The resolution adapts to your phone.
 
+Version 0.17.0 brought Sito Miñanco, with a made-up face, and Gaspar's own song. Version 0.19.0 added a story told in speech balloons that come from whoever is talking.
+
+## The night
+
+![A J/80 in front of the full moon, with Vigo lit up behind](proceso/noche-luna.jpg)
+
+The moon and stars are worked out for a specific date. Lighthouses flash at their real rhythm and boats carry their lights. Windows light up in buildings all around the ría.
+
+During testing, a pale striped band showed up along the shore. The city lights were merging in the reflection when the water was calm. They were separated before release.
+
 ## The logo
 
 ![Twelve numbered sketches](proceso/logos.jpg)
@@ -293,10 +303,11 @@ Almost everything was done more than once. These are game screenshots, nearly al
 | **The cloud environment would not start.** | For a while the work went through GitHub without a terminal, with a written list of what was untested. | Saying "I have not checked this" prevents nasty surprises. |
 | **The server recompressed the map photos.** | Those tiles are now stored with a `.bin` extension. | Check what reaches the browser, not just what you upload. |
 | **The old crew member showed up when paused.** The new one finished downloading and nothing redrew the scene. | The scene redraws as each model arrives. | Pause needs testing too. |
+| **The game froze on phones.** A piece of Gaspar's data used a word that WebGPU reserves, and the whole frame was lost. | Another name, plus a guard that skips only the object that fails. | The tests ran on WebGL and the phone on WebGPU. Now both are tested. |
 
 ## How we tested it
 
-- **412 automated tests** for physics, coast, collisions, racing and models.
+- **563 automated tests** for physics, coast, collisions, racing and models.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.

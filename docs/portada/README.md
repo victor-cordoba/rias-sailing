@@ -12,6 +12,7 @@ Los botones y las imágenes de [Cómo se hizo](../COMO-SE-HIZO.md) y [The making
 | `noche-vigo.jpg` | Vigo de noche, en grande | Vista exterior con **Noche de luna llena** |
 | `puesta-cies.jpg`, `rande.jpg`, `rodas.jpg`, `faro-cies.jpg`, `san-martino.jpg`, `baiona.jpg` | Paisajes con barco | Escena del juego con cámara libre, calidad Cine |
 | `proa-j80.jpg`, `cubierta-oceanis.jpg`, `cat16.jpg` | Detalles de los barcos | Igual que los paisajes |
+| `fondeo.jpg`, `atraque.jpg`, `noche-rande.jpg` | Maniobras y Rande de noche | Recortes de las capturas hechas al probar cada función |
 | `pinta.jpg` | La Pinta | `?vista=pinta&calidad=cine` |
 | `farina-*.jpg` | Fariña Express en un móvil apaisado | `?modo=farina` |
 | `gaspar.jpg` | Gaspar junto a la planeadora | Captura de la 0.15.0 |

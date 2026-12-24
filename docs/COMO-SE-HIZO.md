@@ -43,17 +43,17 @@
 
 ![El mismo barco en las versiones 0.1.0, 0.4.0, 0.10.0 y 0.15.0](proceso/evolucion-barco.jpg)
 
-<p align="center">Del primer prototipo a la 0.15.0, en menos de dos días.</p>
+<p align="center">Del primer prototipo a la 0.15.0, en menos de dos días. Lo que vino después está en <a href="#antes">Antes y después</a>.</p>
 
 <a name="cifras"></a>
 
 ## En cifras
 
-<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="221 commits en main, 29 pull requests, 30 versiones, 412 pruebas automáticas, 27 800 líneas de TypeScript y unas 30 horas con actividad"></p>
+<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="438 commits, 33 pull requests, 37 versiones, 563 pruebas automáticas, 36 700 líneas de TypeScript y unas 40 horas con actividad"></p>
 
-Son datos de `main` hasta la publicación de esta portada, el 23 de diciembre de 2026.
+Son datos tomados al preparar la 0.21.0, el 24 de diciembre de 2026.
 
-> **De dónde salen las 30 horas.** Son una estimación. Nadie llevó un reloj. Hemos tomado la hora de 202 commits de todas las ramas, sin contar fusiones, y hemos sumado el tiempo entre uno y el siguiente cuando pasan 60 minutos o menos. Salen 29,7 horas. Con un límite de 45 minutos salen 25,4 y con uno de 90, 30,9.
+> **De dónde salen las 40 horas.** Son una estimación. Nadie llevó un reloj. Hemos tomado la hora de 345 commits de todas las ramas, sin contar fusiones, y hemos sumado el tiempo entre uno y el siguiente cuando pasan 60 minutos o menos. Salen 39,3 horas. Con un límite de 45 minutos salen 35,0 y con uno de 90, 40,6.
 >
 > Miden cuándo hubo actividad en el repositorio, no horas de una persona al teclado. Las IA trabajaron también de noche y a veces varias tareas a la vez. Falta lo anterior al primer commit, como la investigación.
 
@@ -63,7 +63,7 @@ Son datos de `main` hasta la publicación de esta portada, el 23 de diciembre de
 | --- | --- |
 | **León** | Tuvo la idea, dirigió desde un iPad, probó, eligió y mandó repetir. Sus amigos fueron pidiendo cosas en un grupo. |
 | **Codex, con GPT Astra 6.3** | Levantó el proyecto: el motor, la ría, los cuatro barcos, la regata, la escuela y el primer Fariña Express, de la 0.1.0 a la 0.13.0. Después volvió para modelar los barcos en Blender. |
-| **Claude Opus 5.6** | Tomó el relevo en la 0.14.0: viradas, regata con ceñida, luz y mar, personas modeladas, arbolado, Gaspar, el nuevo Fariña Express y esta documentación. |
+| **Claude Opus 5.6** | Tomó el relevo en la 0.14.0: viradas, regata con ceñida, luz y mar, personas modeladas, costa con edificios reales, Gaspar, el nuevo Fariña Express, las maniobras, la noche y esta documentación. |
 
 Los commits no indican qué modelo de GPT usó Codex. Ese dato es de León.
 
@@ -101,7 +101,7 @@ flowchart LR
 | 23 dic, 20:41 | 0.19.0 | Infiesta a bordo, Gaspar sentado y la historia de Fariña Express. |
 | 24 dic | 0.20.0 → 0.21.0 | Edificios y relieve reales, spinnaker, motor, rizos y noche con luna y faros. |
 
-📒 **[Los 221 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
+📒 **[Los 438 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -207,6 +207,16 @@ El parecido mejoró mucho. A cambio, la nuca es inventada, porque el generador s
 
 Empezó como una broma escondida y acabó con su propio menú. En la 0.10.0 era de neón. En la 0.12.0 ganó orillas y espuma. En la 0.15.0 el mar refleja la luna y las farolas, hay cuenta atrás y puedes elegir máquina. La resolución se adapta al teléfono.
 
+En la 0.17.0 llegaron Sito Miñanco, con una cara inventada, y la canción de Gaspar. En la 0.19.0, una historia contada con bocadillos que salen de quien habla.
+
+## La noche
+
+![Un J/80 delante de la luna llena, con Vigo encendido al fondo](proceso/noche-luna.jpg)
+
+La luna y las estrellas se calculan para una fecha concreta. Los faros parpadean con su ritmo real y los barcos llevan sus luces. Se encienden también las ventanas de los edificios de toda la ría.
+
+En las pruebas salió una franja clara a rayas junto a la orilla. Las luces de la ciudad se juntaban en el reflejo cuando el agua estaba en calma. Se separaron antes de publicar.
+
 ## El logo
 
 ![Doce bocetos numerados](proceso/logos.jpg)
@@ -285,10 +295,11 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 | **El entorno en la nube no arrancaba.** | Se trabajó un tiempo desde GitHub, sin terminal, y se dejó escrito qué faltaba por probar. | Decir «esto no lo he comprobado» ahorra sustos. |
 | **El servidor recomprimía las fotos del mapa.** | Esas teselas se guardan con extensión `.bin`. | Comprobar lo que llega al navegador, no solo lo que subes. |
 | **En pausa salía el tripulante antiguo.** El nuevo terminaba de bajar y nadie repintaba. | La escena se repinta cuando llega cada modelo. | La pausa también hay que probarla. |
+| **El juego se congelaba en el móvil.** Un dato de Gaspar usaba una palabra reservada de WebGPU y se perdía el fotograma entero. | Otro nombre y una protección que omite solo el objeto que falla. | Las pruebas iban con WebGL y el teléfono con WebGPU. Ahora se prueban los dos. |
 
 ## Cómo lo probamos
 
-- **412 pruebas automáticas** de física, costa, choques, regata y modelos.
+- **563 pruebas automáticas** de física, costa, choques, regata y modelos.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.

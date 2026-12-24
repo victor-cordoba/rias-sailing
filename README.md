@@ -40,7 +40,7 @@ Luna llena, la ciudad encendida y los faros con su ritmo real. Elígela en **Aju
 
 [![Tres J/80 ciñen hacia la primera boya, con los instrumentos y la carta de la regata en pantalla](docs/portada/regata.jpg)](https://sailing.victorcordoba.com/?modo=regata)
 
-Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así que elige bien tus bordos. ¿Puedes ganarle a Sálvora? **[Entrar en la regata](https://sailing.victorcordoba.com/?modo=regata)**
+Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así que elige bien tus bordos. Los rivales respetan las preferencias de paso y las faltas suman segundos. Después puedes ver la repetición y correr contra el fantasma de tu mejor regata. ¿Puedes ganarle a Sálvora? **[Entrar en la regata](https://sailing.victorcordoba.com/?modo=regata)**
 
 <a name="barcos"></a>
 
@@ -55,6 +55,14 @@ Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así
 | ![La proa del J/80 escorado, con el casco iluminado por la puesta de sol](docs/portada/proa-j80.jpg) | ![La bañera de teca del Oceanis, con O Capitán do Carallo a la rueda](docs/portada/cubierta-oceanis.jpg) |
 | :---: | :---: |
 | El J/80, escorado a la última luz | Teca, winches y dos ruedas en el Oceanis |
+
+## Maniobras de verdad
+
+| ![El J/80 fondeado, con la cadena entrando en el agua](docs/portada/fondeo.jpg) | ![El Oceanis 34.1 amarrado de costado a un pantalán](docs/portada/atraque.jpg) | ![Un J/80 bajo la luna, con el puente de Rande detrás](docs/portada/noche-rande.jpg) |
+| :---: | :---: | :---: |
+| Fondea y vigila el borneo | Atraca a motor | Cruza Rande de noche |
+
+En el J/80 y el Oceanis puedes izar, arriar, tomar rizos y echar el ancla. El J/80 lleva además un spinnaker con seis diseños. En el ILCA cuenta tu peso y el Cat 16 se adriza entre dos. Las islas y los montes quitan viento o lo encajonan.
 
 <a name="costa"></a>
 
@@ -92,7 +100,8 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 
 - **A tu aire.** Abre **Ajustes → Salida** y elige un puerto o toca un punto en la carta. La caña gira la proa hacia la banda contraria y la rueda hacia la misma. Tira del cabo hacia abajo para cazar la mayor y hacia arriba para amollar.
 - **Con piloto.** Elige **Paseos guiados** y deja que el barco te lleve a Cangas, San Simón, las Cíes o Baiona. **▶▶** acelera el tiempo. Toca la caña para tomar el mando.
-- **En la escuela.** Toca la insignia y elige **A la boya**, **Practicar virada** o **Practicar vuelco**.
+- **En la escuela.** Toca la insignia y elige **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** o **Practicar vuelco**.
+- **Con parada.** El juego guarda la travesía en tu dispositivo para que sigas otro día. En **Ajustes → Imagen** puedes guardar una copia para jugar sin red.
 - **Con compañía.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
 ## Elige a tu tripulante
@@ -105,7 +114,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 
 [![Gaspar en tres pasos: malla de alambre, arcilla y acabado](docs/proceso/malla-gaspar.jpg)](docs/COMO-SE-HIZO.md)
 
-Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 30 horas de commits. Lo contamos todo, también lo que salió mal.
+Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 40 horas de commits. Lo contamos todo, también lo que salió mal.
 
 <p align="center"><a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a></p>
 
