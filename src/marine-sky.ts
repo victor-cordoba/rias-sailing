@@ -60,9 +60,9 @@ export function marineSky(){
   }
   const coverage=(x:number,y:number)=>cloud[2*((x+w)%w+w*Math.max(0,Math.min(h-1,y)))]/255
   function paint(horizon:T.Color,zenith:T.Color,sun:T.Vector3,glow:T.Color,
-    cover:number,evening:boolean,mist:boolean,night=false){
-    const shade=new T.Color(night?0x0b1220:evening?0x544d70:mist?0x9da9b3:0x8196aa)
-    const rim=new T.Color(night?0x4b5c7c:evening?0xf7ac8b:0xfffaf2)
+    cover:number,evening:boolean,mist:boolean,night=false,storm=false,veil=0){
+    const shade=new T.Color(storm?0x20262c:night?0x0b1220:evening?0x544d70:mist?0x9da9b3:0x8196aa)
+    const rim=new T.Color(storm?0x87929a:night?0x4b5c7c:evening?0xf7ac8b:0xfffaf2)
     const solar=new T.Color(night?0x7f95bd:0xfff2cc)
     const air=new T.Color(),tint=new T.Color(),layer=new T.Color()
     for(let j=0;j<h;j++){
@@ -79,7 +79,7 @@ export function marineSky(){
         const halo=a16*a16
         const f=cloud[k*2]/255,shear=cloud[k*2+1]/255
         tint.copy(air)
-        if(!mist)tint.lerp(glow,.58*halo).lerp(solar,.98*halo**13)
+        if(!mist&&!storm)tint.lerp(glow,.58*halo).lerp(solar,.98*halo**13)
         const high=.25*haze*smooth((shear+.23*f-.56)*2.1)
         tint.lerp(rim,high)
         const body=smooth((f-.645+cover*.32)*5.1)
@@ -90,10 +90,13 @@ export function marineSky(){
         const soft=coverage(i+Math.round(over*13),j+Math.round(up*13))
         // Broad, diffuse response underneath and a brighter windward lip.
         const contrast=Math.min(.28,Math.max(-.29,(f-edge)*1.57+(f-soft)*.71))
-        const brightness=mist?.32:(evening?.14+.46*halo:.49+.26*y+.1*halo)+contrast
+        // Under a storm the light comes from the gaps: bellies dark, edges pale.
+        const brightness=storm?.3+contrast*1.5:mist?.32:(evening?.14+.46*halo:.49+.26*y+.1*halo)+contrast
         layer.copy(shade).lerp(rim,clamp(brightness+.28*(1-body)-.44*(f-.56)))
         const strength=bank*(.47+.53*haze)*(.29*fringe+.7*body)
         tint.lerp(layer,strength)
+        // Fog hides the clouds too: only a hint of them is left overhead.
+        if(veil)tint.lerp(horizon,veil)
         const t=k*4
         data[t]=gamma(tint.r);data[t+1]=gamma(tint.g);data[t+2]=gamma(tint.b);data[t+3]=255
       }

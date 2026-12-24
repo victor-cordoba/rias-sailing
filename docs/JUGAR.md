@@ -111,6 +111,10 @@ En navegación libre, una isla o un monte a barlovento quita viento, y lo que ll
 
 En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
 
+### Elige la hora, la niebla o la tormenta
+
+En **Ajustes → Tiempo → Hora y cielo** hay ocho cielos. Cuatro son horas del día: **Amanecer**, con el sol saliendo por detrás de Vigo, **Mediodía**, **Tarde** y **Puesta de sol**. **Luna llena** es la noche. Los otros tres son tiempo cubierto: **Bruma** deja ver la otra orilla, **Niebla** la tapa a media milla y **Tormenta** trae nubes bajas y oscuras, lluvia que cae con el viento que hayas puesto y un rayo de vez en cuando. El cielo no cambia el viento ni el mar: para un temporal de verdad, sube también la fuerza del viento. La lluvia no moja ni hace ruido, y con niebla los faros siguen apagados.
+
 ### Cambia la vela del ILCA
 
 Con el ILCA, en **Ajustes → Barco → Vela** eliges el paño: León (roja, con el león blanco coronado y el aspa de Borgoña arriba), Percebe, Solpor (la puesta de sol tras las Cíes), Regata (negra de carbono con rojo y gualda), Galicia (blanca con la banda azul y una cruz de Santiago) o la Clásica blanca con Gaspar. Solo cambia el aspecto, y el juego recuerda la última.
