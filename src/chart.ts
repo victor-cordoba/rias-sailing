@@ -4,13 +4,13 @@ import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {locationCard} from './location'
 import {chartPlace} from './chart-places'
+import {regattaFocus} from './regatta-map'
 import './chart.css'
 import './chart-layers.css'
 import {chartLayers,layerTools} from './chart-layers'
 import {departureProblem,footprints,occupied,travelDistance,type ChartTravel} from './chart-travel'
 import {logFix} from './route'
 import {course,pins,markGate,signals,type Regatta} from './regatta'
-import {regattaFocus} from './regatta-map'
 import {milesLeft,remainingTour,type Tour} from './guide'
 import {reciprocal} from './wind-dial'
 import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
@@ -165,6 +165,9 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const optics=root.querySelector<HTMLSelectElement>('#landmark')!
   const observed=()=>optics.value===''?undefined:landmarks[+optics.value]
   let previousZoom:number|undefined
+  // The race view follows the skipper until a hand moves or scales the chart.
+  let framed:number|undefined
+  const closest=()=>race?7:5
   const route=get('route') as HTMLSelectElement
   for(const [i,p] of starts.entries())route.add(new Option(p.name,String(i)))
   const locate=locationCard(height,openChart)
@@ -190,9 +193,6 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   let boat:State,wind:Input,lastTime=-1
   let zoom=0,scale=1,w=0,h=0
   let center:Point={x:0,z:0},origin:Point={x:0,z:0}
-  // The race view follows the skipper until a hand moves or scales the chart.
-  let framed:number|undefined
-  const closest=()=>race?7:5
   let follow=true,point:Point|undefined,message=''
   let cache:HTMLCanvasElement|undefined
   let draft=0
