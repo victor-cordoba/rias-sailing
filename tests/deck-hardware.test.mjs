@@ -103,7 +103,7 @@ test('J/80 · reflejo solo en las cuatro lunas, sin teñir el marco ni la junta'
   pane(down(0,-.96),0)
   const V=T.Vector3
   for(const side of [-1,1]){
-    const ray=new T.Raycaster(new V(side,.857,-.74),new V(-side,0,0))
+    const ray=new T.Raycaster(new V(side,.792,-.47),new V(-side,0,0))
     pane(ray.intersectObjects(group.children)[0],1)
   }
   for(let i=0;i<position.count;i++)assert.equal(acrylic.getX(i)*deckGrip.getX(i),0)

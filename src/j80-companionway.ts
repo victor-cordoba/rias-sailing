@@ -8,7 +8,8 @@ type Parts=ReturnType<typeof batch>
 type Point=[number,number,number]
 const {sill,door}=cockpit
 const inside={half:.56,front:-.8,aft:.045,sole:.05}
-const wall={half:.625,front:-1.535,aft:.095,foot:.655,head:.96}
+// The moulded trunk around all this is the coachroof, in deck-hardware.ts.
+const wall={head:.96}
 const ivory=0xf4f3ee,dim=0x8b8f8a,dark=0x4c5250,teak=0xa0653e,inox=0xc1cdd1,cushion=0x2a4a63
 
 // Rows of the same plan at several heights. A repeated corner stays sharp.
@@ -16,18 +17,6 @@ const rise=(plan:[number,number][],heights:number[]):Point[][]=>
   heights.map(y=>plan.map(([x,z]):Point=>[x,y,z]))
 
 export function companionway(deck:Parts,metal:Parts){
-  // Moulded trunk of the cabin, in one piece from jamb to jamb.
-  const r=.092,plan:[number,number][]=[[door,wall.aft]]
-  const corners=[[1,wall.aft],[1,wall.front],[-1,wall.front],[-1,wall.aft]] as const
-  corners.forEach(([side,end],k)=>{
-    const z=end+(end===wall.aft?-r:r)
-    for(let i=0;i<=6;i++){
-      const a=Math.PI/2*(1-k-i/6)
-      plan.push([side*(wall.half-r)+r*Math.cos(a),z+r*Math.sin(a)])
-    }
-  })
-  plan.push([-door,wall.aft])
-  deck.loft(rise(plan,[wall.head,.69,wall.foot]),ivory,undefined,true)
   // Jambs and the lining behind them, darker as the light runs out.
   for(const s of [-1,1]){
     const face:[number,number][]=[[s*door,cockpit.front+.006],[s*door,inside.aft],[s*door,inside.aft],
