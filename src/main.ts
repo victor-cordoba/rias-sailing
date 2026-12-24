@@ -1,7 +1,9 @@
+import {nextShot,shotName,type Shot} from './cameras.ts'
 import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import './dashboard.css'
+import './title.css'
 import {freshStart} from './fresh'
 import {offlineCopy} from './offline'
 import {skipperId} from './skipper'
@@ -19,7 +21,7 @@ import {lengthNM,openingView,sightGroups,visualFix} from './chart-sight'
 import {landmarks,behindLand} from './landmarks'
 import {vigoBaiona,rodasBaiona,continueAt,remainingTour,milesLeft,toVigo,returnToVigo,inlet,beyondVigo,beyondSimon,crossing,createGuide,tourId,tours as itineraries,islands,atlantic,homeward,beyondRodas,beyondFaro,type Tour} from './guide'
 import {coach} from './assistance'
-import {contact,departureState,starts} from './navigation'
+import {contact,departureState,firstStart,starts} from './navigation'
 import {nearSpan} from './toralla-site'
 import {beachAt} from './beach-profile'
 import {keelDraft,rudderLift,underKeel} from './samil-bank'
@@ -80,12 +82,13 @@ import {pace as keepPace,shares} from './pace'
 import {bench,type Leg} from './bench'
 import {makeScene} from './scene'
 import {hoist,painted} from './hoist'
+import {clearSide,covered,film as roll,landed,titleCard,type TitleCard} from './title'
 import {start,defaults,step} from './sim'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,draw,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {renderer,draw,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -529,7 +532,6 @@ async function launch(){
   }
   harness.onchange=()=>trimWire(harness.value)
   quickHarness.onchange=()=>reefs(s.boat)?trimSails(quickHarness.value):s.boat==='ilca'?trimWeight(quickHarness.value):trimWire(quickHarness.value)
-  const fittingTitle=()=>s.boat==='cat16'?'Ver carro y aparejo':s.boat==='ilca'?'Ver polea y escota':'Ver winche y escota'
   const helmTitle=()=>fleet[s.boat].wheel?'Rueda':'Caña'
   function boatDetails(){
     const model=fleet[s.boat]
@@ -548,10 +550,9 @@ async function launch(){
       (!cruise||guide?' · Cambiar inicia navegación libre':'')
     document.body.classList.toggle('wheeled',model.wheel)
     get('drill').lastElementChild!.textContent=s.boat==='cat16'?'Cat 16':'ILCA'
-    get('rig-view').textContent=rigView?'Volver al exterior':fittingTitle()
+    paintCameras()
     get('helm-name').textContent=helmTitle()
     get('tiller').setAttribute('aria-label',helmTitle())
-    get('helm-view').textContent=inspecting?'Volver a proa':'Ver '+helmTitle().toLowerCase()+' y escota en 3D'
     get('take').textContent=model.wheel?'Tomar la rueda':'Tomar la caña'
   }
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
@@ -768,34 +769,21 @@ async function launch(){
     closeUp=rigView=railView=portrait=false
     get('crew-view').setAttribute('aria-pressed','false')
     get('crew-view').setAttribute('aria-label','Ver al tripulante de cerca')
-    get('rail-view').textContent='Mirar desde la amura de estribor'
-    get('rig-view').textContent=fittingTitle()
-    get('boat-view').textContent='Ver el barco de cerca'
     inspecting=open
     pauseTools()
     document.body.classList.toggle('inspect',open)
     helmView(open,steer)
-    get('view').textContent=open?'Ver proa':onboard?'Exterior':'A bordo'
-    get('helm-view').textContent=open?'Volver a proa':'Ver '+helmTitle().toLowerCase()+' y escota en 3D'
-  }
-  get('helm-view').onclick=()=>{
-    magnify(false)
-    release()
-    onboard=true
-    inspection(!inspecting)
-    orient()
-    document.querySelector('details')!.open=false
+    paintCameras()
   }
   function showRail(open:boolean){
     magnify(false)
     onboard=true
     inspection(false)
     railView=open
-    if(open)get('rail-view').textContent='Volver a la bañera'
+    paintCameras()
     orient()
     settings.open=false
   }
-  get('rail-view').onclick=()=>showRail(!railView)
   function showBoat(open:boolean,fitting=false,crewView=false){
     magnify(false)
     onboard=false
@@ -804,25 +792,64 @@ async function launch(){
     rigView=open&&fitting
     portrait=open&&crewView
     orient(portrait?-15:rigView?-27:open?53:14)
-    if(open){
-      get('view').textContent='Exterior'
-      if(portrait){
-        get('crew-view').setAttribute('aria-pressed','true')
-        get('crew-view').setAttribute('aria-label','Volver al exterior')
-      }else get(rigView?'rig-view':'boat-view').textContent='Volver al exterior'
-    }
+    get('crew-view').setAttribute('aria-pressed',String(portrait))
+    if(portrait)get('crew-view').setAttribute('aria-label','Volver al exterior')
+    paintCameras()
     document.querySelector('details')!.open=false
   }
   get('crew-view').onclick=()=>showBoat(!portrait,false,true)
-  get('boat-view').onclick=()=>showBoat(!closeUp||rigView||portrait)
-  get('rig-view').onclick=()=>showBoat(!rigView,true)
-  get('view').onclick=()=>{
-    if(closeUp){showBoat(false);return}
-    magnify(false)
-    onboard=inspecting||!onboard
-    inspection(false)
-    orient()
+  // The round button of the top bar goes through every camera in turn. Its
+  // list stays open for a moment, to jump straight to any of them.
+  const cameraList=get('cameras')
+  const shot=():Shot=>inspecting?'helm':railView?'bow':portrait?'crew':rigView?'rig':closeUp?'boat':onboard?'aboard':'chase'
+  function paintCameras(){
+    const now=shot(),name=shotName(now,s.boat)
+    get('view').textContent=name
+    get('view').title='Cambiar de cámara'
+    get('view').setAttribute('aria-label','Cambiar de cámara · Ahora, '+name)
+    get('view').classList.toggle('changed',now!=='chase')
+    for(const button of cameraList.querySelectorAll('button')){
+      const id=button.dataset.shot as Shot
+      button.textContent=shotName(id,s.boat)
+      button.setAttribute('aria-pressed',String(id===now))
+    }
   }
+  function look(to:Shot){
+    if(to==='chase')showBoat(false)
+    else if(to==='bow')showRail(true)
+    else if(to==='aboard'||to==='helm'){
+      magnify(false)
+      if(to==='helm')release()
+      onboard=true
+      inspection(to==='helm')
+      orient()
+      settings.open=false
+    }else showBoat(true,to==='rig',to==='crew')
+  }
+  let listTimer=0
+  function listCameras(open:boolean){
+    clearTimeout(listTimer)
+    cameraList.hidden=!open
+    get('view').setAttribute('aria-expanded',String(open))
+    if(open)listTimer=window.setTimeout(()=>{
+      if(cameraList.contains(document.activeElement)&&cameraList.querySelector(':focus-visible'))listCameras(true)
+      else listCameras(false)
+    },3600)
+  }
+  for(const button of cameraList.querySelectorAll('button'))button.onclick=()=>{
+    look(button.dataset.shot as Shot)
+    listCameras(true)
+  }
+  get('view').onclick=()=>{
+    schoolMenu(false)
+    let to=nextShot(shot())
+    // The replay has nobody to hand the tiller to.
+    if(to==='helm'&&replay.active)to=nextShot(to)
+    look(to)
+    listCameras(true)
+  }
+  canvas.addEventListener('pointerdown',()=>listCameras(false))
+  settings.addEventListener('toggle',()=>{if(settings.open)listCameras(false)})
   get('pause').onclick=()=>{
     if(replay.active){replay.toggle();return}
     paused=!paused
@@ -940,7 +967,7 @@ async function launch(){
     magnify(false)
     paused=onboard=false
     inspection(false)
-    get('view').textContent='A bordo'
+    listCameras(false)
     elapsed=0
     previous=performance.now()
     lastUi=-500
@@ -956,12 +983,15 @@ async function launch(){
     extraTraffic=cruise&&!guided
     ferry(cruise?0:-1,true,1,extraTraffic)
     if(cruise&&contact(s,land,obstacles,tide.level))throw Error('Salida obstruida en '+site.name)
-    if(showGuest)showRail(true)
+    if(showGuest){
+      showRail(true)
+      orient(180)
+    }
     else orient(race?12:guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue
     guide=guided?createGuide(guided):undefined
     // From the cockpit, where both winches and the jib are in sight.
-    if(mode==='deck')get('view').click()
+    if(mode==='deck')look('aboard')
     if(s.engine){
       get('wind').value='7'
       gas.value='28'
@@ -1129,7 +1159,7 @@ async function launch(){
   const keeps=!location.search
   let welcome=-1,kept=0
   function keep(){
-    if(!keeps||arcade||replay.active)return
+    if(!keeps||title||arcade||replay.active)return
     // A finished race has nothing to go back to.
     if(race?.player.leg===4){try{localStorage.removeItem(voyageKey)}catch{}return}
     if(!cruise&&!race||practising||s.capsize||s.grounded)return
@@ -1142,11 +1172,12 @@ async function launch(){
         tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race)})))
     }catch{}
   }
+  /** Devuelve si había una partida que seguir. */
   function resume(){
     let text:string|null=null
     try{text=localStorage.getItem(voyageKey)}catch{}
     const voyage=unpack(text)
-    if(!voyage)return
+    if(!voyage)return false
     if(starts[voyage.place])place.selectedIndex=voyage.place
     const choose=(id:string,value:string)=>{
       const list=document.getElementById(id) as HTMLSelectElement
@@ -1180,14 +1211,14 @@ async function launch(){
       boatDetails()
       sync()
       updateChart(s,c,true,guide,tide.level,s.heading,race)
-      return
+      return true
     }
     ferry(back.time,true,back.chop,true,c)
     // El tráfico o la costa pueden ocupar ahora ese sitio.
     if(contact(back,land,obstacles,tide.level)){
       preferred=voyage.boat
       reset('ria')
-      return
+      return true
     }
     preferred=back.boat
     Object.assign(s,back)
@@ -1206,6 +1237,7 @@ async function launch(){
     sync()
     updateChart(s,c,true,undefined,tide.level,s.heading)
     updateChart.follow(voyage.marks)
+    return true
   }
   if(view||key==='barco'||key==='aparejo'||key==='tripulante'){
     paused=true
@@ -1315,7 +1347,56 @@ async function launch(){
   let sampleStart=performance.now(),frames=0,sight=0,still=''
   const stillKey=(buoy:boolean)=>JSON.stringify([viewState(),s,c,onboard,buoy,!!race,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
   function invalidate(){still=''}
-  if(keeps)resume()
+  // Inicio: la cámara rodea una copia del barco. La partida espera intacta y
+  // vuelve cuando el barrido tapa la pantalla.
+  let title:TitleCard|undefined,double:typeof s|undefined
+  function openTitle(){
+    const turn=clearSide(s,land),card=title=titleCard()
+    double=structuredClone(s)
+    film((camera,at,level)=>roll(camera,at,level,card.t,card.out,turn,card.calm))
+  }
+  /** Devuelve true mientras la partida tenga que seguir esperando. */
+  function playTitle(card:TitleCard,dt:number){
+    const lap=card.lap
+    card.tick(dt)
+    if(!double||card.out>=(card.calm?0:covered)){
+      if(double){
+        double=undefined
+        elapsed=0
+        lastUi=-500
+      }
+      invalidate()
+      if(card.calm||card.out>=landed){
+        card.remove()
+        film()
+        title=undefined
+      }
+      return false
+    }
+    // En navegación libre el barco avanza. Vuelve al principio con cada corte.
+    if(cruise&&!guide&&!card.calm){
+      if(lap!==card.lap||contact(double,land,obstacles,tide.level))double=structuredClone(s)
+      const wind={...c,tiller:0}
+      for(elapsed+=dt;elapsed>=1/60;elapsed-=1/60){
+        wind.sheet=coach(double,wind).sheet
+        step(double,wind,1/60,tide.level)
+      }
+    }else double.time+=dt
+    tide.setWind(double.chopFrom)
+    if(cruise)ferry(double.time,true,double.chop,undefined,c)
+    sight=draw(double,0,false,false,loadRatio(double,c),false,true,false,false,undefined,false,race,skipperId(crew.value),false,c)
+    frames++
+    return true
+  }
+  if(keeps){
+    if(!resume()){
+      place.selectedIndex=firstStart
+      get('light').value='sunset'
+      get('light').dispatchEvent(new Event('change'))
+      reset('ria')
+    }
+    openTitle()
+  }
   window.addEventListener('pagehide',keep)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()})
   window.addEventListener('pageshow',invalidate)
@@ -1363,6 +1444,10 @@ async function launch(){
       invalidate()
       audio.update(true,0,0,0)
       arcade(dt)
+      return
+    }
+    if(title&&playTitle(title,dt)){
+      audio.update(true,0,0,0)
       return
     }
     replay.tick(dt)
@@ -1478,6 +1563,7 @@ async function launch(){
     }
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
+    if(race)scoreboard.point(race,s,sight)
     audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power)
     if(settings.open&&now-lastUi>=100)soundTools()
     rose.update(s.heading,sight,c.from,c.wind)
@@ -1518,10 +1604,6 @@ async function launch(){
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
       updateChart.blow(sheltering()?chosen().from:undefined)
       updateChart(s,c,false,guide,tide.level,sight,race)
-      const targetView=get('view').textContent||''
-      get('view').title=targetView==='Exterior'?'Ver el barco completo':targetView==='A bordo'?'Subir a bordo':targetView
-      get('view').setAttribute('aria-label',get('view').title)
-      get('view').classList.toggle('outside',targetView==='Exterior')
       // Keep the assistance transient. A collision never stops the clock.
       const hit=s.grounded||s.time-hitTime<4?lastStrike:undefined
       let alert='',hint='',action='',label=''

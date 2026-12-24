@@ -1,7 +1,25 @@
 # Historial de cambios
 
-## 0.22.0 · En preparación
+## 0.22.0 · Cámaras, regata y arbolado
 
+- **Inicio nuevo, «Regata»**. El juego abre con tu barco navegando en 3D, el nombre en bandas inclinadas y un toque para zarpar. La primera vez sales ante las Cíes con la puesta de sol, y si tenías una partida a medias, el inicio la enseña donde la dejaste. La salida de Vigo sigue en Ajustes. Las banderas acompañan solo a la carga y los titulares pasan a la letra Kanit.
+- **Todas las cámaras en el botón del timón**. Cada toque pasa a la siguiente y una lista permite saltar a cualquiera. Desaparecen del panel Imagen.
+- **La tripulación se ve en todas las cámaras de a bordo**. **A bordo** mira por encima del hombro de quien gobierna.
+- **Amura** va por barlovento, sin velas delante, y mira a la tripulación. En la virada rodea el estay por proa y cambia de banda.
+- **Caña** usa un gran angular fijo al barco: se ven la caña, las velas y el rumbo. Fuera de la caña, el dedo gira la vista.
+- **Carta de regata ampliada** en el barco, la boya activa y los rivales cercanos. La flecha de la boya gira con la cámara y las indicaciones dicen «19° Estr.».
+- **Seis spinnakers a elegir** en Ajustes: Sol de Cíes, que sale de serie, Cruz de Santiago, A Pinta, Polbo, Marejada y Verbena. El paño ya no se hunde en el agua al escorar.
+- **Arbolado real en la costa**, con piedras de orilla según el relieve, suelo de roca, arena o hierba y fachadas distintas por casa.
+- **El barco tiene peso en la mar**. Cabecea, cae en el seno y se balancea con retraso, en vez de copiar la ola que tiene debajo. Cada casco responde a su manera, también los rivales. La velocidad, el rumbo y la escora no cambian.
+- **Rociones a golpes**. La proa revienta en espuma cuando se clava en una ola y casi se queda limpia entre golpe y golpe. Cada mancha corre por el costado y queda suelta en la estela.
+- **El agua abraza el casco**. La línea de flotación ya no es un corte recto: el agua trepa por la popa y los costados cuando el barco se hunde, resbala al salir y se rompe en encaje de espuma.
+- **La popa salpica** al sentarse en el agua, con menos fuerza que la proa.
+- **El barco pivota y se balancea** a babor y a estribor con cada ola, además de cabecear.
+- **Reflejos según la mar**. En calidad Cine, la costa se refleja nítida con el agua en calma y deja de verse a lo lejos cuando hay oleaje.
+- **La estela levanta olas**, abiertas en V y más largas cuanto más rápido vas. También las de los rivales, los ferris y el tráfico, y tu barco las nota al cruzarlas.
+- **Mar menos regular**. Las olas llegan por series, con ratos más tranquilos, y las crestas se curvan y se cortan.
+- **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
+- **La cuerda de la mayor ya no se corta**. Las rayas del mando siguen sin salto al cazar y amollar.
 - **Cuerpos con músculo y esqueleto**. O Capitán, Gabi, Infiesta, Grumete Patoso y Nemo tienen hombros, pecho, espalda, cintura, muslos y gemelos de persona, sin cambiar de cara. En los brazos y las piernas de Patoso se marcan el bíceps, el antebrazo, el gemelo y el tendón de Aquiles. La ropa cae sobre esos cuerpos con el bajo limpio.
 - **La luz del agua en los costados**. El sol rebota en las olas y dibuja una red de reflejos que se mueve sobre los cuatro cascos, más viva cuanto más bajo está.
 - **Entrada al camarote abierta en el J/80 y el Oceanis**. En el J/80 desaparece el banco que la tapaba y la bañera llega hasta el mamparo. Dentro se ven literas y puntal; en el Oceanis, escalera, sofás y mesa.

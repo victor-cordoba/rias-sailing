@@ -1,41 +1,35 @@
 // Diseños propios del spinnaker, dibujados en metros sobre el paño abierto:
 // x desde el eje de la vela, y desde el puño de driza hacia abajo.
+import {disc,flood,outline,swell,type Brush,type Point} from './kite-brush.ts'
+import {burgundy,caravel,fiesta,horned,santiago} from './kite-lore.ts'
+
 export const kiteFoot=6.1,kiteTall=9.2
 /** Width of the open cloth, v from the foot (0) to the head (1). */
 export const girth=(v:number)=>kiteFoot*((1-v**3)**.8*(1+.3*v)+.03)
 
-export type Design='sol'|'gaspar'|'vieira'|'polbo'|'marejada'|'dazzle'
-type Brush=CanvasRenderingContext2D
-type Point=[number,number]
-export const designs:Record<Design,{name:string,draw:(c:Brush)=>void}>={
+type Sail={name:string,draw:(c:Brush)=>void,flax?:true}
+/** The sails on offer, in the order of the menu. The first is the default. */
+export const designs={
   sol:{name:'Sol de Cíes',draw:sun},
-  gaspar:{name:'Gaspar',draw:dolphin},
-  vieira:{name:'Vieira',draw:scallop},
+  santiago:{name:'Cruz de Santiago',draw:santiago,flax:true},
+  pinta:{name:'A Pinta',draw:caravel,flax:true},
   polbo:{name:'Polbo',draw:octopus},
   marejada:{name:'Marejada',draw:breaker},
+  verbena:{name:'Verbena',draw:fiesta}
+} satisfies Record<string,Sail>
+export type Design=keyof typeof designs
+export const sailOf=(id:Design):Sail=>designs[id]
+/** Folded away, not lost: move one to `designs` to offer it again. */
+export const attic={
+  berobreo:{name:'Berobreo',draw:horned},
+  borgona:{name:'Aspa de Borgoña',draw:burgundy,flax:true},
+  gaspar:{name:'Gaspar',draw:dolphin},
+  vieira:{name:'Vieira',draw:scallop},
   dazzle:{name:'Contrabando',draw:dazzle}
-}
+} satisfies Record<string,Sail>
 export const isDesign=(value:unknown):value is Design=>typeof value==='string'&&Object.hasOwn(designs,value)
 /** The sail on the locker. One boat, one spinnaker. */
 export const locker:{design:Design}={design:'sol'}
-
-const flood=(c:Brush,colour:string)=>{c.fillStyle=colour;c.fillRect(-5,-1,10,12)}
-const disc=(c:Brush,x:number,y:number,r:number,colour:string)=>{c.fillStyle=colour;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-/** Below a line of swell. */
-function swell(c:Brush,y:number,colour:string,high=.12,phase=0,long=1){
-  c.fillStyle=colour
-  c.beginPath();c.moveTo(-5,11)
-  for(let x=-5;x<=5.01;x+=.1)c.lineTo(x,y+high*Math.sin(x*3.2/long+phase)+high*.45*Math.sin(x*7.1/long+1+phase))
-  c.lineTo(5,11);c.fill()
-}
-/** A closed smooth outline through its points. */
-function outline(c:Brush,points:Point[],colour:string){
-  const n=points.length,mid=(i:number):Point=>{const a=points[i%n],b=points[(i+1)%n];return [(a[0]+b[0])/2,(a[1]+b[1])/2]}
-  c.fillStyle=colour
-  c.beginPath();c.moveTo(...mid(0))
-  for(let i=1;i<=n;i++)c.quadraticCurveTo(...points[i%n],...mid(i))
-  c.fill()
-}
 
 function sun(c:Brush){
   flood(c,'#f5e7ca')
@@ -214,4 +208,11 @@ export function patches(c:Brush){
   for(const [x,y] of [[0,-.1],[-3.05,kiteTall],[3.05,kiteTall]])for(const r of [.8,.55,.32]){
     c.beginPath();c.arc(x,y,r,0,7);c.fill()
   }
+}
+/** Flax has no gores: only its cloths and the band of the bonnet. */
+export function selvedges(c:Brush){
+  c.beginPath()
+  for(let i=0;i<14;i++){c.moveTo(-4.32+i*.62,-1);c.lineTo(-4.32+i*.62,11)}
+  c.moveTo(-5,7.68);c.lineTo(5,7.68)
+  c.stroke()
 }

@@ -5,7 +5,7 @@ import {heelLift} from './displacement.ts'
 import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
 import {jibWork} from './deck-work.ts'
-import {spinnaker} from './kite.ts'
+import {spinnaker,type Water} from './kite.ts'
 import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
 import {reefedMain,reefs,rolledJib} from './reef.ts'
@@ -25,6 +25,7 @@ import {shapeCloth,shapeMembrane,sailColumns,sailRows} from './cloth-shape.ts'
 import {telltales} from './telltales.ts'
 import {SailMaterial} from './sail-material.ts'
 import {sailcloth} from './sailcloth.ts'
+import {takeSea} from './seaway.ts'
 import {apparent,rad,type Input,type State} from './sim.ts'
 
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
@@ -137,15 +138,23 @@ export function placeHull(boat:T.Group,s:State,level:number,
     boat.position.set(s.x,level+(s.boat==='cat16'?heelLift('cat16',s.heel):0),s.z)
     boat.rotation.set(0,-h,-s.heel*rad,'YXZ')
   }else{
-    const height=(k:number)=>wave(s.x+k*dx,s.z+k*dz,s.time,s.chop)
-    const fore=height(2*scale),aft=height(-2*scale)
-    const port=wave(s.x+span*dz,s.z-span*dx,s.time,s.chop)
-    const starboard=wave(s.x-span*dz,s.z+span*dx,s.time,s.chop)
-    const roll=Math.atan2(starboard-port,2*span)
-    boat.position.set(s.x,(height(0)+aft+fore+port+starboard)/5+heelLift(s.boat,s.heel),s.z)
-    boat.rotation.set(Math.atan2(fore-aft,4*scale)+s.pitchHit,-h,roll-s.heel*rad+s.rollHit,'YXZ')
+    const {y,pitch,roll,yaw}=takeSea(boat,s,(x,z)=>wave(x,z,s.time,s.chop))
+    boat.position.set(s.x,y+heelLift(s.boat,s.heel),s.z)
+    boat.rotation.set(pitch+s.pitchHit,yaw-h,roll-s.heel*rad+s.rollHit,'YXZ')
   }
   return {h,dx,dz,scale,span}
+}
+
+type Sea=(x:number,z:number,time:number,chop:number)=>number
+const level=new T.Vector3(),point=new T.Vector3(),turn=new T.Quaternion()
+/** The water under a hull that has already been placed for this frame. */
+export function afloat(hull:T.Object3D,s:State,sea:Sea):Water{
+  hull.updateWorldMatrix(true,false)
+  level.set(0,1,0).applyQuaternion(hull.getWorldQuaternion(turn).invert())
+  return {up:[level.x,level.y,level.z],over(x,y,z){
+    point.set(x,y,z).applyMatrix4(hull.matrixWorld)
+    return point.y-sea(point.x,point.z,s.time,s.chop)
+  }}
 }
 
 // One floating reference and one active model. Cache fittings by hull so
@@ -184,7 +193,7 @@ export function boatLocker(root:T.Group){
       jib.position.set(0,front[0],front[1])
       group.add(jib)
     }
-    function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean,wind?:Input){
+    function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean,wind?:Input,sea?:Sea){
       const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):s.boom
       const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
@@ -210,7 +219,7 @@ export function boatLocker(root:T.Group){
       }
       if(id==='j80'&&(kite||s.kite.hoist)){
         kite??=spinnaker(group)
-        kite(s.kite,air?.angle??-s.boom*2,s.time)
+        kite(s.kite,air?.angle??-s.boom*2,s.time,sea&&afloat(group,s,sea))
       }
       if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
       if(id==='ilca')hiker=s.capsize?undefined:dinghyPose(s,helm)
@@ -223,14 +232,14 @@ export function boatLocker(root:T.Group){
   }
   const cache=new Map<BoatId,ReturnType<typeof build>>()
   let current:ReturnType<typeof build>|undefined
-  return (s:State,helm:number,load:number,level=0,idCrew:SkipperId='nemo',showHelm=true,showCrew=true,wind?:Input)=>{
+  return (s:State,helm:number,load:number,level=0,idCrew:SkipperId='nemo',showHelm=true,showCrew=true,wind?:Input,sea?:Sea)=>{
     if(current?.id!==s.boat){
       if(current)root.remove(current.group)
       current=cache.get(s.boat)??build(s.boat)
       cache.set(s.boat,current)
       root.add(current.group)
     }
-    current.face=current.set(s,helm,load,level,idCrew,showHelm,showCrew,wind)
+    current.face=current.set(s,helm,load,level,idCrew,showHelm,showCrew,wind,sea)
     return current
   }
 }

@@ -11,7 +11,7 @@ Capturas de `dist` en Chromium con WebGL 2 por software, hechas con [crew.mjs](.
 
 ![iPhone apaisado, con la línea del horizonte en el panel](iphone-apaisado.jpg)
 
-La pantalla sigue la portada, con el atardecer arriba, el mar debajo y los retratos en círculo sobre el horizonte, como la insignia. Queda la [versión anterior](../../pruebas/selector-anterior/), con flechas y tarjetas.
+Se pasa de uno en uno, con el nombre en letras enormes detrás de cada persona y su frase debajo. La letra y los colores salen de variables, para ir a juego con la pantalla de inicio. Quedan las versiones anteriores: [flechas y tarjetas](../../pruebas/selector-anterior/) y [retratos en el horizonte](../../pruebas/selector-horizonte/).
 
 El recorrido abre el menú, pasa por varios, repite un saludo, elige y vuelve al barco. Falta medir la fluidez en un iPhone y un iPad reales. `WEBGPU=1` repite el recorrido con WebGPU por software.
 
@@ -27,3 +27,11 @@ Estas vistas proceden de los triángulos de la escena y la cámara de tripulante
 | ![Gaspar](gaspar.png) | J/80, 33°, mirando el nombre de la cadena. |
 
 En la rama de desarrollo, usar **Ajustes → Salida → Tripulante → Ver**. El encuadre sigue a la figura. Los [ensayos de postura](../../../tests/skipper.test.mjs) barren vela, caña y escora, comprueban las manos en ambas ruedas y la altura de la cabeza bajo la botavara. El [guion táctil](../../../scripts/fleet.mjs) recorre las cuatro opciones.
+
+## Selector Regata
+
+Elegido entre los de [cinco opciones](../../pruebas/cinco-opciones/README.md), con las rayas de las bandas quietas.
+
+![Los seis tripulantes en iPhone](regata-iphone.jpg)
+
+![Infiesta en iPad](regata-ipad.jpg)

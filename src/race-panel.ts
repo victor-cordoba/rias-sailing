@@ -1,5 +1,6 @@
 import {countdown,heading,signals,watchTime,type Regatta} from './regatta'
-import {signed,type State} from './sim'
+import type {State} from './sim'
+import {markInView} from './wind-dial'
 
 export function racePanel(){
   const panel=document.getElementById('race-status')!
@@ -40,11 +41,16 @@ export function racePanel(){
     time.dateTime='PT'+Math.floor(elapsed)+'S'
     time.textContent=watchTime(elapsed)
     arrow.style.display=done?'none':''
-    arrow.style.transform='rotate('+signed(heading(s,flag.target)-s.heading)+'deg)'
     // The card already shows the running position and time. Keep the
     // dedicated start, recall and missed-gate signals in the headline.
     const title=done?'Regata terminada':flag.title.includes('º/4')?flag.card:flag.title
     return {title,hint:flag.hint}
   }
-  return {reset,update}
+  // Every frame, with the camera that drew it: up is ahead in the picture.
+  function point(race:Regatta,s:State,sight:number){
+    if(race.player.leg===4)return
+    const turn='rotate('+markInView(heading(s,signals(race,s).mark),sight).toFixed(1)+'deg)'
+    if(arrow.style.transform!==turn)arrow.style.transform=turn
+  }
+  return {reset,update,point}
 }

@@ -5,6 +5,7 @@ import {bubbles} from './bubbles.ts'
 import {rippleTile,spread,squares} from './ripple-tile.ts'
 import {waveLight} from './sea-waves.ts'
 import {coastAt,seabed} from './seabed.ts'
+import {shipWaves} from './ship-waves.ts'
 import {seaShade} from './sea-shade.ts'
 import {Fn,If,attribute,cameraPosition,cameraViewMatrix,float,int,mix,positionLocal,positionWorld,screenSize,
   cameraProjectionMatrix,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
@@ -56,7 +57,7 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
   const layers=[...trains,distant]
   const offsets=layers.map(()=>uniform(new T.Vector2())),variance=uniform(.02),steep=uniform(.9),breaking=uniform(0)
   const sun=uniform(new T.Vector3(0,1,0)),level=uniform(0),glow=uniform(1),clock=uniform(0)
-  const waves=waveLight(exposure),shade=seaShade(),tile=rippleTile()
+  const waves=waveLight(exposure),shade=seaShade(),ships=shipWaves(),tile=rippleTile()
   // lean: the sea of the saving quality, for devices that cannot keep up.
   // Same waves and colours, without the finest ripples and sparkles.
   function material(look:'lean'|'balanced'|'cinematic'='balanced'){
@@ -104,7 +105,13 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
       mess=mess.add(maps[i].z.mul(squares).mul(share).mul(share).sub(n.dot(n)).max(0))
     })
     const amplitude=variance.sqrt().mul(ruffle).mul(calm.mul(.45).add(.55))
-    const slope=swell.slope.add(fine.mul(amplitude)).toVar()
+    // Wakes of the hulls nearby, uneven where the ruffled patches cross them.
+    const slope=Fn(()=>{
+      const sum=vec2(0,0).toVar(),blur=float(smear).toVar()
+      ships.add(sum,blur,plain?2:undefined)
+      // The normals of the mesh are upright, but for the lip around a hull.
+      return sum.sub(attribute('normal','vec3').xz).mul(calm.mul(ruffle.mul(.45).add(.55))).add(swell.slope).add(fine.mul(amplitude))
+    })().toVar()
     const lost=swell.lost.add(mess.mul(amplitude).mul(amplitude)).add(ruffle.mul(.0005))
     // A facet turned away from the eye hides behind its neighbour.
     const mean=vec3(slope.x.negate(),1,slope.y.negate()).normalize()
@@ -175,5 +182,5 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     glow.value=direct
     clock.value=time%3600
   }
-  return {material,update,shade}
+  return {material,update,shade,ships}
 }

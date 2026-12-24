@@ -38,7 +38,7 @@ En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso
 
 ### ¿Quién lleva el barco?
 
-Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Infiesta**, **Grumete Patoso**, **Capitán Nemo** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
+Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Pasa de uno a otro con las flechas, toca un retrato o desliza rápido sobre la persona. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Infiesta**, **Grumete Patoso**, **Capitán Nemo** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 
@@ -115,7 +115,7 @@ En **Ajustes → Luz simulada** elige **Noche de luna llena**. La luna y las est
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
 
-En **Ajustes → Salida → Spinnaker** eliges el dibujo de la vela: Sol de Cíes, Gaspar, Vieira, Polbo, Marejada o Contrabando. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
+En **Ajustes → Salida → Spinnaker** eliges el dibujo de la vela: Sol de Cíes (el de serie), Cruz de Santiago, A Pinta, Polbo, Marejada o Verbena. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
 
 ### Vuelco en vela ligera
 
@@ -132,9 +132,9 @@ También puedes mantener **Espacio** con el botón enfocado. Esta maniobra es un
 Toca **Capitán → Regata** o abre [la salida](https://sailing.victorcordoba.com/?modo=regata). Compites en un J/80 contra Sálvora, Ons y Arousa. En la primera manga puedes activar **Ajustes → Salida → Mayor automática** para concentrarte en la caña.
 
 1. Tienes diez segundos de preparación. Ya llevas arrancada. El barco sale ciñendo. Mantén el rumbo hasta que la línea entre las dos boyas rojas cambie de ámbar a verde. Si tu proa cruza antes, vuelve al lado de salida y cruza otra vez.
-2. La boya A está justo contra el viento, así que hay que ceñir y virar. Sigue la flecha. Cuando ponga **Vira**, lleva la caña a fondo hacia la vela y céntrala al llegar a la otra amura. Con **Deja paso**, cae un poco y pasa por la popa del rival.
-3. Deja las boyas amarillas **A** y **B** a babor, por ese orden. Cruza el tramo verde junto a cada boya. La flecha te indica cuánto debes cambiar tu rumbo, hacia la izquierda o hacia la derecha. La caña se empuja hacia la banda contraria al giro.
-4. De A a B y de B a la meta se navega abierto, con una trasluchada en B. Abre la carta para localizar a los tres rivales. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
+2. La boya A está justo contra el viento, así que hay que ceñir y virar. La flecha ámbar señala dónde está la boya en la imagen y gira con la cámara. Los grados con **Bab.** o **Estr.** son lo que debes cambiar el rumbo. Cuando ponga **Vira**, lleva la caña a fondo hacia la vela y céntrala al llegar a la otra amura. Con **Deja paso**, cae un poco y pasa por la popa del rival.
+3. Deja las boyas amarillas **A** y **B** a babor, por ese orden. Cruza el tramo verde junto a cada boya. La caña se empuja hacia la banda contraria al giro.
+4. De A a B y de B a la meta se navega abierto, con una trasluchada en B. Toca el mapa para abrir la carta, que se acerca a tu barco, la siguiente boya y los rivales próximos. Pulsa − para ver el recorrido entero. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
 
 Hay preferencias de paso. Amurado a babor cedes a quien viene a estribor. En la misma amura se aparta quien alcanza y, si vais en paralelo, quien navega a barlovento. Los rivales también las cumplen: con preferencia mantienen el rumbo. Si obligas a uno a esquivarte, es falta y suma cinco segundos a tu tiempo.
 
@@ -145,7 +145,7 @@ Sales con escota manual. La mayor automática que usabas en el paseo se recupera
 En navegación libre, mantén arrancada en aguas despejadas y mira a ambas bandas. A veces verás dos o tres arroaces acompañando al barco. Si aparece Gaspar, espera unos segundos. Puede cruzar la proa de un salto. Los avisos y el sonido del agua acompañan a los saltos. Son encuentros simulados. En **Ajustes → Viento y mar → Fauna** puedes desactivarlos.
 
 - [Salir con los arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o [con Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar). Los enlaces preparan un encuentro en la boca de la ría. Deja que el velero avance sin girar. El primer salto llega hacia el segundo 3 y Gaspar cruza hacia el 9. Para repetir, toca el capitán y reinicia.
-- **Imagen → Mirar desde la amura de estribor** te lleva al costado. Arrastra para buscar la otra banda. **Volver a la bañera** te devuelve al gobierno.
+- El encuentro se abre con la cámara **Amura** mirando hacia proa. Arrastra para buscar la otra banda. El botón del timón te lleva a las demás cámaras.
 - **Imagen → Calidad gráfica → Cine** añade el reflejo en movimiento de la escena 3D sobre el mar. Si el movimiento pierde fluidez vuelve a **Equilibrada**, o a **Ahorro** en un móvil justo. [Comparar desde el J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
 
 ### Salir a navegar
@@ -238,7 +238,7 @@ Prueba **A bordo** a ambos lados de las islas y a ritmo normal. Compara el cabec
 
 La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la referencia de salida más cercana. Tócala para abrir la carta. Elige un destino de la lista o pulsa sobre el agua. Al cerrarla, la tarjeta muestra las millas que quedan y el tiempo aproximado si mantienes la velocidad de acercamiento actual. La línea recta puede cruzar tierra y obstáculos. El indicador naranja señala la dirección de las marcas situadas fuera de la tarjeta. El juego usa la posición del barco, sin pedir la ubicación del dispositivo.
 
-- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro. Para manejar la pieza tridimensional, abre **Ajustes → Imagen → Ver caña y escota en 3D**. Arrastra sobre la caña y pulsa **Ver proa** para recuperar la vista hacia delante.
+- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro. Para manejar la pieza tridimensional, toca el botón del timón de la barra superior hasta la cámara **Caña** (**Rueda** en el Oceanis). Arrastra sobre la caña para gobernar, o sobre el resto de la imagen para mirar alrededor, hacia las velas o el rumbo.
 - **Mayor**. Toca el cabo y arrastra hacia abajo para cazar. Desliza hacia arriba para amollar. Puedes levantar el dedo y volver a coger el cabo sin cambiar el ajuste. La mordaza mantiene lo cazado. Prueba ambas manos a la vez. En Paseo, el ajuste automático de la mayor desactiva este gesto.
 
 ## Escuela de vela
@@ -279,7 +279,7 @@ Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**
 | --- | --- | --- |
 | Caña | Gira la caña en arco y suelta para centrar | ← y → |
 | Mayor | Arrastra el cabo hacia abajo para cazar o hacia arriba para amollar. Los grados limitan la apertura y el porcentaje estima la carga | ↑ y ↓ |
-| Cámara | Alterna **A bordo** y **Exterior** | Tab y Enter sobre el botón |
+| Cámara | El botón del timón pasa por **Exterior**, **A bordo**, **Caña**, **Amura**, **Tripulante**, **De cerca** y **Winche**. La lista que aparece permite saltar a una | Tab y Enter sobre el botón |
 | Condiciones | Abre **Ajustes → Viento y mar** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
 
 Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.

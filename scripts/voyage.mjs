@@ -121,7 +121,7 @@ try{
       const [{watches,leap},{starts}]=await Promise.all([import('/src/arroaces.ts'),import('/src/navigation.ts')])
       const {x,z}=starts[5],sail={...start(boat),x,z},wind=defaults()
       env.aim()
-      env.orient()
+      env.orient(180)
       env.change(light)
       env.quality(cap)
       env.tide.set(cap===3?.8:0)
@@ -415,7 +415,7 @@ async function tourWithTouch(browser){
     await page.screenshot({path:'mar-paseo-'+name+'.png',scale:'css'})
   }
   try{
-    await page.goto('http://127.0.0.1:4173/')
+    await page.goto('http://127.0.0.1:4173/?barco=j80')
     await wait('Salida · Vigo')
     await page.locator('summary').tap()
     await ui('tours').tap()

@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,step,defaults,knot} from '../src/sim.ts'
+import {start,step,defaults,knot,wave,apparent} from '../src/sim.ts'
 import {coach} from '../src/assistance.ts'
 import {kiteWords,stowed} from '../src/kite-trim.ts'
+import * as T from 'three/webgpu'
+import {afloat,placeHull} from '../src/player-boat.ts'
 import {kiteShape,kiteGrid} from '../src/kite.ts'
-import {girth,isDesign} from '../src/kite-art.ts'
+import {attic,designs,girth,isDesign,locker} from '../src/kite-art.ts'
 
 function sail(twa,wind,up,{side=1,boat='j80',seconds=45,hold=true}={}){
   const s=start(boat),c={...defaults(),wind},course=s.heading
@@ -86,4 +88,35 @@ test('al trasluchar el puño pasa por delante sin saltos',()=>{
 test('el patrón se cose a la anchura del paño',()=>{
   assert.ok(girth(0)>5.8&&girth(0)<6.5&&girth(.5)>girth(0)&&girth(1)<.3)
   assert.ok(isDesign('polbo')&&!isDesign('toString')&&!isDesign(3))
+})
+test('con mar, escora y trasluchada el paño no toca el agua',()=>{
+  const size=kiteGrid.columns*kiteGrid.rows*3,out=new Float32Array(size),p=new T.Vector3()
+  for(const [twa,wind,gybe] of [[120,10],[110,18],[150,20],[140,22,true]]){
+    const s=start('j80'),c={...defaults(),wind},course=s.heading,boat=new T.Group()
+    c.from=(course+twa)%360;s.kite.up=true
+    let heel=0
+    for(let i=0;i<50*60;i++){
+      if(gybe&&i===25*60)c.from=(course-twa+360)%360
+      c.sheet=coach(s,c).sheet
+      const off=((s.heading-course+540)%360)-180
+      c.tiller=Math.max(-1,Math.min(1,off*.07+s.yaw*.02))
+      step(s,c,1/60)
+      heel=Math.max(heel,Math.abs(s.heel))
+      if(i%6||!s.kite.hoist)continue
+      placeHull(boat,s,0,wave)
+      kiteShape(out,s.kite,apparent(s,c).angle,s.time,afloat(boat,s,wave))
+      for(let n=0;n<size;n+=3){
+        p.fromArray(out,n).applyMatrix4(boat.matrixWorld)
+        const over=p.y-wave(p.x,p.z,s.time,s.chop)
+        assert.ok(over>.5,`a ${over} m del agua, segundo ${i/60}, viento ${wind}`)
+      }
+    }
+    if(wind===18)assert.ok(heel>35,'debe probarse muy escorado')
+  }
+})
+test('se ofrecen seis velas, sale la Cruz de Santiago y las guardadas no se eligen',()=>{
+  assert.deepEqual(Object.keys(designs),['sol','santiago','pinta','polbo','marejada','verbena'])
+  assert.equal(locker.design,'sol')
+  assert.equal(Object.keys(attic).length,5)
+  for(const [id,{draw}] of Object.entries(attic))assert.ok(!isDesign(id)&&typeof draw==='function')
 })

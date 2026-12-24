@@ -37,6 +37,15 @@ export function regattaFrame(race:Regatta,s:State,w:number,h:number){
   return {leg,gate,scale,at,rim,x0,z0,cx,cy,flag,done,boat,aim:rim(flag.target,12,true)}
 }
 
+/** What the enlarged chart shows: the skipper, the active mark and the crews near either. */
+export function regattaFocus(race:Regatta,s:State):Point[]{
+  const {leg,gate,done}=regattaFrame(race,s,150,105)
+  if(done)return [s,...pins]
+  const mark=course[leg]
+  const crews=race.rivals.map(r=>r.s).filter(r=>separation(r,s)<90||separation(r,mark)<60)
+  return [s,mark,...gate,...crews]
+}
+
 export function drawRegattaMap(ctx:CanvasRenderingContext2D,race:Regatta,s:State,
   night:boolean,height:(x:number,z:number)=>number){
   const canvas=ctx.canvas,w=canvas.clientWidth||150,h=canvas.clientHeight||105

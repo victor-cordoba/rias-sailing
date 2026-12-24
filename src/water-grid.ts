@@ -41,8 +41,20 @@ export function waterGrid(){
     for(let i=0;i<pos.count;i++)pos.setY(i,wave(cx+pos.getX(i),cz+pos.getZ(i),time,chop,footprint[i]))
     pos.needsUpdate=true
   }
+  // Wakes only lift the fine triangles around the boat. Further away the
+  // slope solved per pixel is all that can be seen of them.
+  const reach=34,inner=Array.from({length:stride},(_,i)=>i).filter(i=>Math.abs(pos.getX(i))<=reach)
+  function raiseWakes(cx:number,cz:number,height:(x:number,z:number)=>number){
+    for(const j of inner){
+      const z=pos.getZ(j*stride),row=Math.min(1,(reach-Math.abs(z))/6)
+      for(const i of inner){
+        const x=pos.getX(i),k=j*stride+i,y=height(cx+x,cz+z)
+        if(y)pos.setY(k,pos.getY(k)+y*Math.max(0,row*Math.min(1,(reach-Math.abs(x))/6)))
+      }
+    }
+  }
   const lines={xs:Float64Array.from({length:stride},(_,i)=>pos.getX(i)),
     zs:Float64Array.from({length:stride},(_,i)=>pos.getZ(i*stride)),
     wide:Float64Array.from(spacing),deep:Float64Array.from(spacing)}
-  return {water,pos,stride,footprint,cell,surfaceY,update,lines}
+  return {water,pos,stride,footprint,cell,surfaceY,update,raiseWakes,lines}
 }

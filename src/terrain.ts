@@ -103,6 +103,35 @@ function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType
   return mix(photo,cover,inside.mul(strand.oneMinus()))
 }
 
+// Towns and beaches along the ría. The photograph ends in a pale smear at
+// the tide line: granite takes the sloping foot, wet at the bottom, and
+// the open sand keeps its own colour. Flat quays are left alone.
+function shoreCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>,port=false){
+  const q=positionLocal,light=materialColor.rgb.dot(vec3(.3,.6,.1))
+  // Every town pixel runs this: two samples of rock, never the full granite.
+  const broad=texture(landTile('roca'),q.xz.div(61)).b,fine=texture(landTile('roca'),q.xz.div(13)).b
+  const ragged=broad.sub(.5).mul(5)
+  const rise=normalLocal.y.oneMinus()
+  const lawn=smoothstep(-.004,.022,materialColor.g.sub(max(materialColor.r,materialColor.b)))
+  const sand=smoothstep(.27,.36,light).mul(smoothstep(.012,.03,rise).oneMinus())
+  const foot=smoothstep(4.5,10,q.y.add(ragged)).oneMinus().mul(smoothstep(.0012,.006,rise)).mul(lawn.oneMinus())
+  const tide=smoothstep(.4,1.9,q.y.sub(datum).add(ragged.mul(.16))).oneMinus()
+  const stone=vec3(.47,.375,.275).mul(broad.mul(.9).add(.42)).mul(fine.mul(1.05).add(.38)).mul(tide.mul(.6).oneMinus())
+  // Flown at noon, the photograph is paler than the fields seen from a boat.
+  const grey=photo.dot(vec3(.3,.6,.1)),deep=mix(vec3(grey),photo,1.22).max(.004).mul(mix(.60,.86,smoothstep(.25,.6,light)))
+  if(port){
+    // Between the quays of Vigo the edge is rubble mound, not a beach:
+    // grey blocks with dark gaps, green and wet at the bottom.
+    const block=texture(landTile('roca'),q.xz.add(q.y).div(4.7)).b
+    const gap=smoothstep(.30,.52,block.mul(.7).add(fine.mul(.3)))
+    const mound=vec3(.19,.18,.16).mul(gap.mul(.85).add(.15)).mul(broad.mul(.7).add(.6)).mul(mix(vec3(1),vec3(.38,.42,.33),tide))
+    const low=smoothstep(1.9,3.1,q.y.add(ragged.mul(.2))).oneMinus()
+    // Streets and aprons are level; only the bank between them and the sea is stone.
+    return mix(deep,mound,max(foot.mul(smoothstep(.006,.02,rise)),low))
+  }
+  return mix(mix(deep,photo,sand),stone,foot.mul(sand.oneMinus()))
+}
+
 // Ground under a photograph of 0.75 m to the pixel. It decides what grows
 // where and how light it is; the scans add what one sees from a boat.
 function surveyCover(datum:ReturnType<typeof waterDatum>){
@@ -312,7 +341,9 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     const grit=texture(stoneMap(),vec2(u.div(17),v.div(12))).r.sub(.8)
     const rise=positionLocal.y.sub(datum).add(grit.mul(.54))
     const wet=attribute('shoreFade','float').mul(smoothstep(.06,1.42,rise).oneMinus())
-    let dry:typeof cover.colour|ReturnType<typeof mix>=cover.colour
+    // Harbours keep the shore of the tile around them. In Vigo it is rubble.
+    const town=p.source==='mdt'&&p.x0!==-15904&&p.x0!==4320
+    let dry:typeof cover.colour|ReturnType<typeof mix>=town?shoreCover(cover.colour,datum,p.contains(-480,560)):cover.colour
     if(p.contains(market.x,market.z)){
       // PNOA water pixels wrap over the landward root of the Cangas arm.
       // Give just this 8 m patch a granite footing. Do not repaint the
@@ -427,7 +458,11 @@ export async function loadTerrain(scene:T.Scene) {
     const stride=nx+1
     const inserts=patches.filter(p=>p.x0>x0+col*step&&p.east<x0+(col+nx)*step&&
       p.z0>z0+row*step&&p.south<z0+(row+nz)*step)
-    const fine:ReturnType<typeof harbourSurface>[]=[]
+    const fine:T.Mesh<T.BufferGeometry,T.MeshStandardNodeMaterial|T.MeshStandardNodeMaterial[]>[]=[]
+    // San Martiño splits its ground in three materials with one photograph.
+    const repaint=(map:T.Texture,fresh=false)=>{
+      for(const {material} of fine)for(const m of Array.isArray(material)?material:[material]){m.map=map;if(fresh)m.needsUpdate=true}
+    }
     let present=false
     for(let j=0;j<=nz&&!present;j++){
       for(let i=0;i<=nx;i++)if(land[(row+j)*width+col+i]){present=true;break}
@@ -486,7 +521,11 @@ export async function loadTerrain(scene:T.Scene) {
     // The same finish before and after the photograph of the tile arrives.
     function dress(map:T.Texture){
       const m=ground(map,light)
-      if(!cape)return m
+      if(!cape){
+        // Before its photograph, a tile has no detail to tell rock from sand.
+        if(map!==atlas)m.colorNode=shoreCover(landCover(materialColor.rgb).colour,datum,name==='5-3').mul(light)
+        return m
+      }
       const bare=capeCover(landCover(materialColor.rgb).colour,datum)
       m.colorNode=bare.mul(light)
       if(!fort)return m
@@ -516,7 +555,7 @@ export async function loadTerrain(scene:T.Scene) {
       else photo.near=sheet(photo.image)
       const map=photo.near?.map??photo.far
       tileMaterial.map=map
-      for(const mesh of fine)mesh.material.map=map
+      repaint(map)
     }
     function update(distance:number){
       sharpen(distance)
@@ -570,8 +609,8 @@ export async function loadTerrain(scene:T.Scene) {
         for(const mesh of groups.values())mesh.material=tileMaterial
         for(const mesh of fine){
           localUV(mesh.geometry,x0+col*step,z0+row*step)
-          mesh.material.map=map;mesh.material.needsUpdate=true
         }
+        repaint(map,true)
         const image=map.image as HTMLImageElement
         image.dataset.tile=tileName(name)
         const small=document.createElement('canvas')

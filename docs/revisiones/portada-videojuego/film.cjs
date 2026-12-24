@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');const [,,n,dur,mode]=process.argv;(async()=>{const b=await chromium.launch(),fps=30,N=Math.round(dur*fps),K=mode?1:3
+if(mode){const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>console.log(e.message));await p.goto('file:///tmp/q/'+n+'.html');await p.waitForFunction(()=>window.ready);let i=0;for(const t of mode.split(',')){await p.evaluate(t=>render(t),+t);await p.waitForTimeout(80);await p.screenshot({path:`/tmp/q/${n}-${i++}.png`})}
+}else{fs.rmSync('/tmp/q/v'+n,{recursive:true,force:true});fs.mkdirSync('/tmp/q/v'+n)
+await Promise.all([...Array(K).keys()].map(async k=>{const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});await p.goto('file:///tmp/q/'+n+'.html');await p.waitForFunction(()=>window.ready);await p.evaluate(()=>render(0));await p.waitForTimeout(300);for(let f=k;f<N;f+=K){await p.evaluate(t=>render(t),f/fps);await p.screenshot({path:`/tmp/q/v${n}/${String(f).padStart(4,'0')}.jpg`,type:'jpeg',quality:92})}}))}
+await b.close()})()

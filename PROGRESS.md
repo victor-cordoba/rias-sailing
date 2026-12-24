@@ -373,6 +373,12 @@ Une `codex/j80-blender-pbr` hasta `9734f6b`. Quedan fuera, a petición de León,
 
 La 0.16.0 se integró en la [PR #32](https://github.com/victor-cordoba/rias-sailing/pull/32) y Hostinger la publicó el 23 de diciembre a las 09:05 UTC con la huella `8b69c9340516`, la misma que en local.
 
+### 24 de diciembre de 2026 · 0.22.0 · Cámaras, regata y arbolado
+
+La 0.21.0 se publicó a las 05:33 UTC con huella `eb1b435a4a3a`. León pidió que el spinnaker de serie fuera el Sol de Cíes.
+
+591 pruebas de Node, tipos y compilación. Con WebGL pasaron las once suites de navegador: flota, rescate, tripulantes, inicio, cámaras, puertos, travesía, carta, islas, mandos y tableta. Tableta agotó el tiempo esperando a que se fuera el aviso de abrigo, que dura nueve segundos de navegación y aquí varios minutos: la prueba espera ahora más. Mandos falló dos veces en pantalla grande porque la lista de cámaras se pliega a los 3,6 segundos y cada toque tarda aquí entre 15 y 40: la prueba comprueba ahora la lista en el mismo instante del toque. Ninguno de los dos cambios toca el juego. Con WebGPU por software: inicio, selector, los cuatro barcos con las cámaras nuevas, regata, vuelco, Fariña y noche. Sin medir en un iPhone o iPad reales. Versión anterior recuperable: `c857405`.
+
 ### 24 de diciembre de 2026 · 0.21.0 · Noche en la ría
 
 La 0.20.0 se publicó a la 01:13 UTC con huella `ecdda1995dd9`. León midió la 0.19.0 en su iPhone con `?medir`: WebGPU, 60 imágenes por segundo en Vigo, Rodas y la regata, en Ahorro, Equilibrada y Cine, con hasta 1,5 millones de triángulos. Falta medir en un iPad y en esta versión.
