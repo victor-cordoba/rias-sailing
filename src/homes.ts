@@ -24,6 +24,8 @@ export function readHomes(data:ArrayBuffer,key:string):Home[]{
 }
 
 const large=(p:Home)=>p.h>9.5||p.w*p.d>420
+// Blocks whose real front is known from the photograph: x, z, reach and wall.
+const fronts=[{x:-4508,z:4759,r:46,wall:0x8d9398}]
 const plaster=[0xe9e4d8,0xdfd6c4,0xefece4,0xd6c5a8,0xc9c4ba,0xe3d3bb,0xb9aea0,0xd9b99c,0xcfd3d0,0xc7a98a]
 const tone=new T.Color(),linear=(v:number)=>Math.min(255,Math.max(0,Math.round(255*v)))
 
@@ -58,6 +60,8 @@ export function homesGeometry(list:Home[],height:Height){
     const eaves=ground+(tiled?Math.max(2.5,p.h-Math.min(1.5,p.d*.12)):p.h)
     // Walls: bays across and storeys up, so windows are never cut.
     tone.setHex(shed?[0xd2cfc4,0xe0ddd2,0xb8b6ab,0xc9bfa8,0xa9b1ad][Math.floor(seed*5)]:plaster[Math.floor(seed*plaster.length)])
+    const front=p.h>12?fronts.find(f=>Math.hypot(p.x-f.x,p.z-f.z)<f.r):undefined
+    if(front)tone.setHex(front.wall)
     const wall=[linear(tone.r),linear(tone.g),linear(tone.b),shed?40:255]
     const floors=Math.max(1,Math.round((eaves-ground)/3))
     const push=(q:number[],n:number[],colour:number[],u:number,v:number)=>{

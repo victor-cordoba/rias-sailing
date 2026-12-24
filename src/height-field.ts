@@ -10,6 +10,7 @@ import {armHeight,promenadeHeight} from './harbour-arms.ts'
 import {apronHeight,domaio} from './domaio.ts'
 import {front,quayHeight} from './waterfront.ts'
 import {paseoGrids,paseoSurface} from './paseo-site.ts'
+import {canidoBasin,canidoEdge} from './canido-site.ts'
 
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
 // elevations, in row order from the north-west vertex. The sea is a mask.
@@ -102,6 +103,12 @@ export async function coastField(encoded:string,detail:string){
     const k=(z-base.z0)/32*base.width+(x-base.x0)/32
     if(base.land[k]<=2)base.surface[k]=-2
   }
+  // Canido: the basin is water again, under the fine grid of Toralla too.
+  for(let z=5440;z<=5536;z+=32)for(let x=-6144;x<=-5888;x+=32){
+    if(!base.contains(x,z))continue
+    const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+    if(canidoBasin(x,z,base.land[k])<0)base.surface[k]=z===5536&&x>= -6016?canidoEdge(x):-2
+  }
   const isles={x0:7936,z0:-7456,east:8384,south:-6816}
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
@@ -158,7 +165,7 @@ export async function coastField(encoded:string,detail:string){
         const k=j*p.width+i
         const x=p.x0+i*p.step,z=p.z0+j*p.step
         const h=p.surface[k]
-        if(toralla)p.surface[k]=torallaSurface(x,z,h)
+        if(toralla)p.surface[k]=canidoBasin(x,z,torallaSurface(x,z,h))
         else if(alcabre)p.surface[k]=museumSurface(x,z,h)
         else if(cangas)p.surface[k]=marketHeight(x,z,dikeHeight(x,z,h))
         else if(vigo)p.surface[k]=guixarHeight(x,z,promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h))))

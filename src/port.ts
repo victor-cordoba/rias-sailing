@@ -21,6 +21,7 @@ import {pintaSections,createPinta} from './pinta.ts'
 import {varadoiro} from './gamelas.ts'
 import {pintaPier,buildBaiona} from './baiona.ts'
 import {buildBaionaLand} from './baiona-land.ts'
+import {buildCanido} from './canido.ts'
 import {paseo} from './paseo.ts'
 import {monterrealWalls} from './monterreal-walls.ts'
 import type {Obstacle} from './navigation.ts'
@@ -1443,6 +1444,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
 
   buildMonterreal(area,height)
   buildBaiona(area,pontoon)
+  buildCanido(area)
   const gamelas=varadoiro(port,height)
   const pinta=createPinta()
   const dock=area(pintaPier.x,pintaPier.z,pintaPier.angle,true)

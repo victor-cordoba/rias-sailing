@@ -388,6 +388,13 @@ El [plan de conservación de O Vao y O Baluarte](https://github.com/oscarotero/d
 
 En la rama posterior a 0.13.0, la extensión de transporte `.bin` conserva exactamente los bytes JPEG de 3-4, 4-4 y 4-5. El generador, la reproyección, la codificación y las huellas originales se conservan. Para abrir el derivado fuera del juego se puede renombrar una copia a `.jpg`. [Motivo y mediciones](docs/HOSTINGER.md). El resto del atlas usa WebP. El juego sigue mostrando el mosaico general si un archivo de detalle falta o se interrumpe su descarga.
 
+## Abrigo de Canido
+
+- El relieve de 25 m dibujaba el dique como un montículo 60 m al oeste y rellenaba la dársena. [canido-site.ts](src/canido-site.ts) devuelve el agua en la malla de 32 m y en el parche de Toralla, y [canido.ts](src/canido.ts) levanta la obra sobre su trazado: codo en (−6047, 5490), morro en (−6006, 5443) y arranque en (−6008, 5557), leídos en la ortofoto PNOA 2023 y en el relieve de 2 m de la Xunta (coronación de 4 a 6 m). © Instituto de Estudos do Territorio. Xunta de Galicia.
+- La rampa, el muro hacia la playa y el club ocupan su sitio en la foto. Las alturas, la baliza, las farolas, la escollera y las 18 barcas fondeadas son de ambientación. No es una carta ni sirve para navegar.
+- El fondo del agua se rehízo solo en la ventana (−6400, 5248) a (−5664, 5760) con `scripts/mar/costa.mjs`, `fondo.py` y [ventana.py](scripts/mar/ventana.py). El resto de `fondo.webp` no cambia.
+- En A Fontaíña, [teselas.py](scripts/costa/relieve/teselas.py) cubre la cubierta negra del bloque alto y sus sombras (`CUBIERTAS`), que salían como manchas en la ladera; su fachada gris se lee en la misma foto (`fronts` en [homes.ts](src/homes.ts)).
+
 ## Canido · Referencias para retomar
 
 Reconocimiento previo, pendiente de modelar. PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Dos consultas WMS en ETRS89 / UTM 29N (EPSG:25829) del 22 de diciembre de 2026. [Ensenada a 1 m por píxel](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=516000,4670940,517200,4671840&WIDTH=1200&HEIGHT=900&FORMAT=image/jpeg) y [dique a 0,25 m por píxel](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=516320,4671220,516620,4671470&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg). Son escalas de consulta. La capa de máxima actualidad puede cambiar.
