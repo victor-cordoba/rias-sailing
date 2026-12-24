@@ -1,11 +1,11 @@
 import mh,numpy as np
 M='macrodetails/';U=M+'universal-male-';H=M+'height/male-'
-def macro(old,muscle,weight,height,roots=(('caucasian',1),)):
+def macro(old,muscle,weight,height,roots=(('caucasian',1),),sex='male'):
     # muscle, weight, height in -1..1 about the average; old 0..1
-    o={}
+    o={};U=M+f'universal-{sex}-';H=M+f'height/{sex}-'
     for age,wa in (('young',1-old),('old',old)):
         if not wa:continue
-        for k,share in roots:o[M+f'{k}-male-{age}']=wa*share
+        for k,share in roots:o[M+f'{k}-{sex}-{age}']=wa*share
         for m,wm in (('averagemuscle',1-abs(muscle)),('maxmuscle',max(0,muscle)),('minmuscle',max(0,-muscle))):
             for f,wf in (('averageweight',1-abs(weight)),('maxweight',max(0,weight)),('minweight',max(0,-weight))):
                 w=wa*wm*wf
@@ -27,9 +27,9 @@ def limbs(k):return {'armslegs/lr-lowerarm-muscle-incr':.60*k,'armslegs/lr-upper
 # Muscle over bone from the collar down, where the clothes let it be seen: deltoid,
 # chest and shoulder blade, a waist narrower than the ribs, thigh and calf. `rig.py`
 # adds it without touching the head. `m` is the build of the macro, 0 to 1; `k`, the relief.
-def flesh(old,weight,height,was,m,k):
-    d=dict(macro(old,m,weight,height))
-    for n,w in macro(old,was,weight,height).items():d[n]=d.get(n,0)-w
+def flesh(old,weight,height,was,m,k,sex='male'):
+    d=dict(macro(old,m,weight,height,sex=sex))
+    for n,w in macro(old,was,weight,height,sex=sex).items():d[n]=d.get(n,0)-w
     d.update(both({'armslegs/lr-upperleg-muscle-incr':.45*k,'armslegs/lr-lowerleg-muscle-incr':.55*k,'armslegs/lr-upperarm-shoulder-muscle-incr':.35*k,'armslegs/lr-upperarm-muscle-incr':.25*k,
         'torso/torso-muscle-pectoral-incr':.45*k,'torso/torso-muscle-dorsi-incr':.35*k,'torso/torso-vshape-decr':-.36,'torso/torso-vshape-incr':.12*k,'stomach/stomach-tone-incr':.4*k,'buttocks/buttocks-volume-decr':.35*k}))
     return d
@@ -69,6 +69,9 @@ people={
    E_+'eye-left-closure':.08,E_+'eye-right-closure':.08,E_+'mouth-corner-puller':.05}),
  # The owner, dressed up; agreed too.
  'pirata':dict(cabeza=dict(alto=1.80,corte=.034,tope=.020,mira='z',bajo=(23,7,-8,13,3),pelo=0x2b201a,piel=0xc08f72),skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.05,.10),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
+ # Sobrina sailed on the original trip and agreed to appear. No generated head:
+ # her face comes from caras.json, measured like the first ones, on a woman's body.
+ 'sobrina':dict(alto=1.70,mujer=True,skin='young_caucasian_female',eye='darkbrown',mix={**macro(.04,.05,.06,.45,sex='female'),**both({'armslegs/lr-lowerarm-muscle-incr':.2,'neck/neck-scale-horiz-decr':.1}),E_+'mouth-corner-puller':.20}),
  'capitan':dict(cuerpo=flesh(.72,.2,0,0,.30,.7),skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
    'nose/nose-scale-vert-incr':.3,'nose/nose-hump-incr':.45,'nose/nose-point-width-incr':.3,'head/head-rectangular':.5,
    'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,
