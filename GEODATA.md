@@ -395,6 +395,13 @@ En la rama posterior a 0.13.0, la extensión de transporte `.bin` conserva exact
 - El fondo del agua se rehízo solo en la ventana (−6400, 5248) a (−5664, 5760) con `scripts/mar/costa.mjs`, `fondo.py` y [ventana.py](scripts/mar/ventana.py). El resto de `fondo.webp` no cambia.
 - En A Fontaíña, [teselas.py](scripts/costa/relieve/teselas.py) cubre la cubierta negra del bloque alto y sus sombras (`CUBIERTAS`), que salían como manchas en la ladera; su fachada gris se lee en la misma foto (`fronts` en [homes.ts](src/homes.ts)).
 
+## Frente de Vigo · Náutico, Estación Marítima y hotel
+
+- [nautico.ts](src/nautico.ts) dibuja la sede del Real Club Náutico (Castro Represas y Alonso Pérez, 1945) como el barco blanco que es: tres cubiertas escalonadas, proa redonda hacia la marina, toldo plano, puente y mástil. La planta se leyó en la ortofoto PNOA 2023 (© Instituto de Estudos do Territorio. Xunta de Galicia). El muelle y sus contactos no cambian; el edificio real queda unos 40 m al este del muelle del juego.
+- La Estación Marítima lleva arcos de granito en el bajo, plantas azul marino, terraza con barandilla y sala acristalada en el extremo suroeste. El rótulo «VIGO» se conserva.
+- El hotel de Cánovas del Castillo pasa de 12 a 18 plantas y es claro; los bloques vecinos, de ladrillo.
+- Alturas, número de ventanas, banderas y colores son una reconstrucción escénica a partir de fotografías de [Turismo de Vigo](https://turismodevigo.org/en/node/2255) y de prensa local, consultadas sin redistribuir.
+
 ## Canido · Referencias para retomar
 
 Reconocimiento previo, pendiente de modelar. PNOA Máxima Actualidad, IGN y Xunta de Galicia, CC BY 4.0 scne.es. Dos consultas WMS en ETRS89 / UTM 29N (EPSG:25829) del 22 de diciembre de 2026. [Ensenada a 1 m por píxel](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=516000,4670940,517200,4671840&WIDTH=1200&HEIGHT=900&FORMAT=image/jpeg) y [dique a 0,25 m por píxel](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:25829&BBOX=516320,4671220,516620,4671470&WIDTH=1200&HEIGHT=1000&FORMAT=image/jpeg). Son escalas de consulta. La capa de máxima actualidad puede cambiar.
