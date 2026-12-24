@@ -46,12 +46,12 @@ export function catHulls(group:T.Group){
       // At the stem the lip thins out so the tip closes without a notch.
       const open=Math.min(1,Math.max(0,(w-.01)/.045)),rim=.3+.7*open
       const inner=(d:number,part:number)=>-Math.min(d,part*w)
-      const half:[number,number,number][]=[[-.004*rim,-.026,0],[.006*rim,-.0285,0],[.014*rim,-.027,0],[.018*rim,-.021,0],
-        [.0195*rim,-.008,0],[.0185*rim,.010,0],[.015*rim,.024,0],[.008*rim,.034,0],[inner(.004,.1),.039,0],
+      const half:[number,number,number][]=[[-.004*rim,-.035,0],[.008*rim,-.0385,0],[.019*rim,-.037,0],[.0245*rim,-.03,0],
+        [.026*rim,-.012,0],[.025*rim,.008,0],[.021*rim,.023,0],[.012*rim,.034,0],[inner(.002,.1),.039,0],
         [inner(.018,.2),deckTop-.0008,0],[inner(.04,.3),deckTop,1],[-.5*w,deckTop+.0012,1],[-w,deckTop+.002,1]]
       for(const [d,h,flat,mirror] of [...half.map(q=>[...q,-1]),...half.slice(0,-1).reverse().map(q=>[...q,1])]){
         const tread=flat===1&&Math.abs(z)<2.4&&w>.07
-        point([side*(patin+mirror*(w+d)),edge+h,z],h<-.02?0xbabcb6:tread?0xe6e6dd:0xfbfaf4,tread?1:0)
+        point([side*(patin+mirror*(w+d)),edge+h,z],h<-.028?0xbabcb6:tread?0xe6e6dd:0xfbfaf4,tread?1:0)
       }
       const capSize=pos.length/3-cap
       if(i){strip(lower,start,m+1,side<0);strip(upper,cap,capSize,side<0)}
@@ -94,7 +94,7 @@ export function catHulls(group:T.Group){
         for(let j=0;j<=rows;j++){
           const v=base+(top-base)*j/rows
           const z=t+(.27-.09*t)*v
-          const h=.042+v*(.224-.052*(t/2.5)**2)
+          const h=.05+v*(.216-.052*(t/2.5)**2)
           const frame=catFrame(z)
           point([side*(patin+frame.w*catSide(frame,frame.edge-h,1)+.0016),frame.edge-h,z],c)
         }

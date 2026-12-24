@@ -29,8 +29,8 @@ test('Cat 16 · carenas intactas, dibujo sobre ambas aletas y relieve solo en cu
         deck++
       }
       // The lid comes down outside the hull and overhangs the topsides.
-      if(Math.abs(z)<2&&y>frame.edge-.03&&y<frame.edge)lip=Math.max(lip,Math.abs(x-patin)-frame.w)
-      if(y>frame.edge-.03||Math.abs(z)>=-bow-1e-4)continue
+      if(Math.abs(z)<2&&y>frame.edge-.04&&y<frame.edge)lip=Math.max(lip,Math.abs(x-patin)-frame.w)
+      if(y>frame.edge-.04||Math.abs(z)>=-bow-1e-4)continue
       const vinyl=c.getZ(i)<.7
       const f=(x-patin-(vinyl?.0016:0))/frame.w
       assert.ok(Math.abs(catSkin(frame,f)-y)<.00005)
@@ -40,7 +40,7 @@ test('Cat 16 · carenas intactas, dibujo sobre ambas aletas y relieve solo en cu
       }else skin++
     }
     assert.ok(deck>200&&skin>1000&&paint>200)
-    assert.ok(lip>.015&&lip<.025)
+    assert.ok(lip>.022&&lip<.03)
   }
 })
 
