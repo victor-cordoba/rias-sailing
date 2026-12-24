@@ -119,7 +119,7 @@ Sales con escota manual. La mayor automática que usabas en el paseo se recupera
 En navegación libre, mantén arrancada en aguas despejadas y mira a ambas bandas. A veces verás dos o tres arroaces acompañando al barco. Si aparece Gaspar, espera unos segundos. Puede cruzar la proa de un salto. Los avisos y el sonido del agua acompañan a los saltos. Son encuentros simulados. En **Ajustes → Viento y mar → Fauna** puedes desactivarlos.
 
 - [Salir con los arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o [con Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar). Los enlaces preparan un encuentro en la boca de la ría. Deja que el velero avance sin girar. El primer salto llega hacia el segundo 3 y Gaspar cruza hacia el 9. Para repetir, toca el capitán y reinicia.
-- **Imagen → Mirar desde la amura de estribor** te lleva al costado. Arrastra para buscar la otra banda. **Volver a la bañera** te devuelve al gobierno.
+- El encuentro se abre con la cámara **Amura** mirando hacia proa. Arrastra para buscar la otra banda. El botón del timón te lleva a las demás cámaras.
 - **Imagen → Calidad gráfica → Cine** añade el reflejo en movimiento de la escena 3D sobre el mar. Si el movimiento pierde fluidez vuelve a **Equilibrada**, o a **Ahorro** en un móvil justo. [Comparar desde el J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
 
 ### Salir a navegar
@@ -212,7 +212,7 @@ Prueba **A bordo** a ambos lados de las islas y a ritmo normal. Compara el cabec
 
 La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la referencia de salida más cercana. Tócala para abrir la carta. Elige un destino de la lista o pulsa sobre el agua. Al cerrarla, la tarjeta muestra las millas que quedan y el tiempo aproximado si mantienes la velocidad de acercamiento actual. La línea recta puede cruzar tierra y obstáculos. El indicador naranja señala la dirección de las marcas situadas fuera de la tarjeta. El juego usa la posición del barco, sin pedir la ubicación del dispositivo.
 
-- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro. Para manejar la pieza tridimensional, abre **Ajustes → Imagen → Ver caña y escota en 3D**. Arrastra sobre la caña y pulsa **Ver proa** para recuperar la vista hacia delante.
+- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro. Para manejar la pieza tridimensional, toca el botón del timón de la barra superior hasta la cámara **Caña** (**Rueda** en el Oceanis). Arrastra sobre la caña para gobernar, o sobre el resto de la imagen para mirar alrededor, hacia las velas o el rumbo.
 - **Mayor**. Toca el cabo y arrastra hacia abajo para cazar. Desliza hacia arriba para amollar. Puedes levantar el dedo y volver a coger el cabo sin cambiar el ajuste. La mordaza mantiene lo cazado. Prueba ambas manos a la vez. En Paseo, el ajuste automático de la mayor desactiva este gesto.
 
 ## Escuela de vela
@@ -253,7 +253,7 @@ Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**
 | --- | --- | --- |
 | Caña | Gira la caña en arco y suelta para centrar | ← y → |
 | Mayor | Arrastra el cabo hacia abajo para cazar o hacia arriba para amollar. Los grados limitan la apertura y el porcentaje estima la carga | ↑ y ↓ |
-| Cámara | Alterna **A bordo** y **Exterior** | Tab y Enter sobre el botón |
+| Cámara | El botón del timón pasa por **Exterior**, **A bordo**, **Caña**, **Amura**, **Tripulante**, **De cerca** y **Winche**. La lista que aparece permite saltar a una | Tab y Enter sobre el botón |
 | Condiciones | Abre **Ajustes → Viento y mar** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
 
 Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.

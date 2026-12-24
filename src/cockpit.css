@@ -106,16 +106,28 @@ body #actions button{font-size:0;color:white;position:relative}
 #actions button:not(#glass)::before{position:absolute;inset:0;margin:auto;content:'';width:21px;height:21px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
 #pause{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='3' width='5' height='18' rx='1.7'/%3E%3Crect x='14' y='3' width='5' height='18' rx='1.7'/%3E%3C/svg%3E")}
 #pause.resume{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3Q5 1 7 2L22 11Q24 12 22 13L7 22Q5 23 5 21Z'/%3E%3C/svg%3E")}
-/* Show the destination view, from the helm or the entire sailboat. */
-/* Ship's wheel to board, full sloop to come back out, eye for the bow. */
+/* The wheel changes camera. Amber whenever the view is not the usual one. */
 #view{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.9' stroke-linecap='round' fill='none'%3E%3Ccircle cx='12' cy='12' r='7.45'/%3E%3Cpath d='M12 1.5v8m0 5v8M1.5 12h8m5 0h8M4.6 4.6l5.6 5.6m3.6 3.6 5.6 5.6m-14.8 0 5.6-5.6m3.6-3.6 5.6-5.6'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3C/svg%3E")}
-#view.outside{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1v13H3Q9 9 12 1m2 3v10h7L14 4ZM1 16h22l-4 4H6z'/%3E%3Cpath d='M2 22q3-2 6 0t6 0 6 0' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
-body.inspect #view{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M2 12Q12-2 22 12 12 26 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3.1'/%3E%3C/svg%3E")}
 body #actions #view::before{width:24px;height:24px}
 body #actions #glass[aria-pressed=true]{background:var(--amber);color:var(--navy)}
 body #game-chart #chart-tools:has(#scenic[hidden]),body:has(#settings[open]) #game-chart #chart-tools{display:none}
-body #actions #view.outside,body #settings[open] summary{color:var(--navy);background:var(--amber)}
+body #actions #view.changed,body #settings[open] summary{color:var(--navy);background:var(--amber)}
 body #actions #pause.resume{color:var(--paper);background:var(--sunset);border-color:#fff6e899}
+/* Cameras, under the button that goes through them. */
+#cameras[hidden]{display:none}
+#cameras{
+  position:fixed;z-index:7;top:calc(var(--top) + 52px);right:var(--right);display:grid;gap:2px;width:138px;padding:6px;
+  border-radius:20px;color:#f4f7eb;background:linear-gradient(150deg,#094657f0,#0d263ef0);border:1px solid #ffffff45;
+  box-shadow:var(--rim);line-height:1.2
+}
+body #actions #cameras button{
+  display:block;width:100%;height:auto;min-height:44px;padding:0 13px;border:none;border-radius:14px;box-shadow:none;
+  background:none;color:inherit;font-size:15px;font-weight:600;text-align:left;line-height:1.2
+}
+body #actions #cameras button::before{content:none}
+body #actions #cameras button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
+@media(max-height:520px){#cameras{grid-template-columns:1fr 1fr;width:250px}}
+body.replaying #helm-view{display:none}
 header #settings,header #settings[open]{
   padding:0;position:static;border:none;box-shadow:none;border-radius:50%;background:none;
   width:44px;height:44px;max-height:none;overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none;flex:none
@@ -293,7 +305,7 @@ body.racing #lesson :is(#race-restart,#race-watch):not([hidden]){
 }
 
 /* Recovery replaces the helm and sheet while the sailor is in the water. */
-body.overboard :is(footer,#lesson,#settings,#glass,#view,#game-chart,#instruments,#rose){display:none!important}
+body.overboard :is(footer,#lesson,#settings,#glass,#view,#cameras,#game-chart,#instruments,#rose){display:none!important}
 body.overboard #actions{margin-left:auto}
 #rescue:not([hidden]){
   z-index:2;position:fixed;bottom:var(--base);left:50%;transform:translateX(-50%);

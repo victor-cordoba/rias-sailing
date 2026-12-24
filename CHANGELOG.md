@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## Sin publicar · Cámaras
+
+- **Todas las cámaras en el botón del timón**. Cada toque pasa a la siguiente y una lista permite saltar a cualquiera. Desaparecen del panel Imagen.
+- **La tripulación se ve en todas las cámaras de a bordo**. **A bordo** mira por encima del hombro de quien gobierna.
+- **Amura** va por barlovento, sin velas delante, y mira a la tripulación. En la virada rodea el estay por proa y cambia de banda.
+- **Caña** usa un gran angular fijo al barco: se ven la caña, las velas y el rumbo. Fuera de la caña, el dedo gira la vista.
+
 ## 0.20.0 · La ría de verdad
 
 - **Edificios y relieve reales**. Vigo y su Náutico, Cangas, Moaña, Samil, Toralla, Coruxo, Nigrán y Baiona llevan los edificios de su sitio, con su planta, altura y color de tejado, sobre la foto aérea de 2023 de la Xunta. Se cargan solo al acercarse.

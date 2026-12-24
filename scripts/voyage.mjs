@@ -121,7 +121,7 @@ try{
       const [{watches,leap},{starts}]=await Promise.all([import('/src/arroaces.ts'),import('/src/navigation.ts')])
       const {x,z}=starts[5],sail={...start(boat),x,z},wind=defaults()
       env.aim()
-      env.orient()
+      env.orient(180)
       env.change(light)
       env.quality(cap)
       env.tide.set(cap===3?.8:0)

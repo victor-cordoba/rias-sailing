@@ -51,6 +51,7 @@ import * as T from 'three/webgpu'
 import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
+import {bowMount,helmMount,shoulder,wideField} from './cameras.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 
@@ -61,7 +62,7 @@ export async function makeScene(){
   hoist(3)
   document.body.append(renderer.domElement)
   const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()
-  let pixelCap=1.5,share=1,revision=0
+  let pixelCap=1.5,share=1,revision=0,field=51
   // Late textures count too: trees, rock and cloth finish after the first frame.
   T.DefaultLoadingManager.onProgress=()=>{revision++}
   guardRenderer(renderer,()=>{revision++})
@@ -74,7 +75,8 @@ export async function makeScene(){
     camera.aspect=innerWidth/innerHeight
     // Leave the starting mark and the rig in frame on portrait screens.
     // A fixed vertical FOV alone gives only 25° horizontally at 390 × 844.
-    camera.fov=Math.max(51,2*Math.atan(Math.tan(20*rad)/camera.aspect)/rad)
+    field=Math.max(51,2*Math.atan(Math.tan(20*rad)/camera.aspect)/rad)
+    camera.fov=field
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
@@ -154,7 +156,7 @@ export async function makeScene(){
   const plane=new T.Plane(new T.Vector3(0,1,0),-1.02)
   const focus=new T.Vector3()
   let active:BoatId='j80',pivot=2.93,eyeY=2.1
-  let wheelAngle=0,wheelTurn=0,grab=0,catHelm=0
+  let wheelSide=1,wheelAngle=0,wheelTurn=0,grab=0,catHelm=0
   function helmView(active:boolean,steer:(n:number)=>void){
     if(inspect&&drag!==undefined)tillerInput(0)
     drag=undefined
@@ -170,7 +172,7 @@ export async function makeScene(){
     if(active==='oceanis'){
       plane.normal.set(0,0,1);plane.constant=-3.82
       if(!ray.ray.intersectPlane(plane,touch))return
-      const x=touch.x-.99,y=touch.y-1.70,radius=Math.hypot(x,y)
+      const x=touch.x-.99*wheelSide,y=touch.y-1.70,radius=Math.hypot(x,y)
       if(radius<.055||drag===undefined&&radius>.56)return
       const angle=Math.atan2(y,x)
       if(drag===undefined)wheelTurn=0
@@ -200,13 +202,11 @@ export async function makeScene(){
     tillerInput(Math.round(100*T.MathUtils.clamp(angle/.76,-1,1)))
     return true
   }
-  let orbit=0,pitch=0,drag:number|undefined,lastX=0,lastY=0
+  let orbit=0,pitch=0,looking=false,drag:number|undefined,lastX=0,lastY=0
   function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
   const seatOffset=(id:BoatId)=>id==='cat16'?.86:id==='ilca'?.44:id==='oceanis'?.99:.76
   const chaseDistance=(id:BoatId)=>Math.max(20,12/camera.aspect)*(id==='cat16'?.758:id==='ilca'?.6:id==='oceanis'?1.36:1)
-  let dinghyOffset=0
-  const viewOffset=(id:BoatId,onboard:boolean)=>onboard?
-    id==='ilca'?dinghyOffset:Math.atan2(seatOffset(id),8.53*(fleet[id].length/8)):Math.atan2(5,chaseDistance(id))
+  const viewOffset=(id:BoatId,onboard:boolean)=>onboard?0:Math.atan2(5,chaseDistance(id))
   function changeHullView(before:BoatId,after:BoatId,onboard:boolean){
     orbit+=viewOffset(after,onboard)-viewOffset(before,onboard)
   }
@@ -216,7 +216,8 @@ export async function makeScene(){
   function viewState(){return [revision,arrivals.count,orbit,pitch,inspect,loaded(),tide.level]}
   canvas.onpointerdown=e=>{
     if(drag!==undefined)return
-    if(inspect&&!touchHelm(e))return
+    // Off the tiller or the wheel, the same finger looks around.
+    looking=!inspect||!touchHelm(e)
     if(target){
       target=undefined
       canvas.dispatchEvent(new Event('freeview'))
@@ -228,7 +229,7 @@ export async function makeScene(){
   }
   canvas.onpointermove=e=>{
     if(drag===e.pointerId){
-      if(inspect){touchHelm(e);return}
+      if(!looking){touchHelm(e);return}
       orbit+=(lastX-e.clientX)*.006/camera.zoom
       pitch=T.MathUtils.clamp(pitch+(e.clientY-lastY)*.004/camera.zoom,-.83,1.46)
       lastY=e.clientY
@@ -237,7 +238,7 @@ export async function makeScene(){
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if(drag!==e.pointerId)return
-    if(inspect)tillerInput(0)
+    if(!looking)tillerInput(0)
     drag=undefined
   }
   const boat=new T.Group();scene.add(boat)
@@ -274,14 +275,14 @@ export async function makeScene(){
     sea.material=other?.mat??balanced
     bridge(s.time)
     const {h,dx,dz,scale,span}=placeHull(boat,s,level,wave)
-    const outside=!s.capsize&&!magnified&&!inspect&&!rigView&&!railView&&!onboard
+    // The crew stays aboard in every view. Only the binoculars leave the boat out.
+    const aboard=!s.capsize&&!magnified
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,outside,!magnified&&!inspect&&!(cat&&s.capsize),wind)
-    const captain=sailor.update(s,helm,tiller,outside&&!cat,crew,hiker)
-    const seatHead=catEye??hiker?.frames[1]
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&s.capsize),wind)
+    const captain=sailor.update(s,helm,tiller,aboard&&!cat,crew,hiker)
     const face=catEye??captain
-    trimmer(s,!!regatta&&outside&&!portrait)
+    trimmer(s,!!regatta&&aboard&&!portrait)
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
@@ -344,8 +345,9 @@ export async function makeScene(){
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
-    const zoom=magnified?3:inspect?.79:railView?.85:1
-    if(camera.near!==near||camera.zoom!==zoom){
+    const zoom=magnified?3:1,lens=inspect?wideField(camera.aspect):railView?Math.max(66,field):field
+    if(camera.near!==near||camera.zoom!==zoom||camera.fov!==lens){
+      camera.fov=lens
       camera.near=near
       camera.zoom=zoom
       camera.updateProjectionMatrix()
@@ -354,7 +356,6 @@ export async function makeScene(){
     const distance=chaseDistance(active)
     // Looking over the bow keeps the stem visible on a portrait phone,
     // including after changing sides. Binoculars share this azimuth.
-    if(hiker)dinghyOffset=Math.atan2(hiker.frames[1].p[0],3.18)
     const offset=viewOffset(active,onboard)
     let angle=view-offset
     boat.visible=!magnified
@@ -367,19 +368,13 @@ export async function makeScene(){
       camera.position.set(s.x-radius*Math.sin(angle),level+distance*Math.sin(elevation),s.z+radius*Math.cos(angle))
       camera.lookAt(s.x,level+(cat?.75:-.28),s.z)
     }else if(inspect){
-      if(cat){
-        camera.position.set(0,1.57,3.52)
-        focus.set(0,barY,2.036)
-      }else if(cruiser){
-        camera.position.set(.99,2.06,4.88)
-        focus.set(.99,1.7,3.82)
-      }else if(dinghy){
-        camera.position.set(.1,1.42,2.86)
-        focus.set(0,.22,1.34)
-      }else{
-        camera.position.set(.19,2.42,3.27)
-        focus.set(0,1.02,1.98)
-      }
+      // A wide lens fixed to the hull, so the tiller stays under the finger
+      // and the heel shows. The horizon, the sails and the way ahead all fit.
+      const {eye,pitch:tilt}=helmMount(active,s.boom)
+      if(drag===undefined||looking)wheelSide=eye[0]<0?-1:1
+      const rise=T.MathUtils.clamp(tilt+pitch,-1.45,1.45)
+      camera.position.set(...eye)
+      focus.set(Math.sin(orbit)*Math.cos(rise),Math.sin(rise),-Math.cos(orbit)*Math.cos(rise)).add(camera.position)
       camera.position.applyQuaternion(boat.quaternion).add(boat.position)
       focus.applyQuaternion(boat.quaternion).add(boat.position)
       camera.up.applyQuaternion(boat.quaternion)
@@ -434,30 +429,17 @@ export async function makeScene(){
       camera.position.set(s.x-reach*Math.sin(angle),y+radius*Math.sin(elevation),s.z+reach*Math.cos(angle))
       camera.lookAt(s.x,y,s.z)
     }else if(railView){
-      // Standing watch on the starboard side deck. The horizon stays
-      // level and the player can still look around or handle the tiller.
-      const fore=dinghy?-.97:-.05
-      const rail=dinghy?.65:cruiser?1.49:1.09
-      camera.position.set(s.x+dx*fore-dz*rail,eyeY+boat.position.y,s.z+dz*fore+dx*rail)
-      camera.lookAt(camera.position.x+Math.sin(view)*10,eyeY+level-.55,camera.position.z-Math.cos(view)*10)
-    }else if(onboard&&seatHead){
-      // Follow the sailor across the trampoline or under the ILCA boom.
-      // Move the eyes with the hull, while stabilising the horizon.
-      camera.position.set(...seatHead.p).addScaledVector(focus.set(...seatHead.y),.123)
-        .addScaledVector(focus.set(...seatHead.z),-.095)
-      // Two sit shoulder to shoulder on the catamaran. Look over the
-      // forward hand's head, a little aft and towards the trampoline.
-      if(cat)camera.position.add(focus.set(-.3*s.crewSide,.36,.62))
-      camera.position.applyQuaternion(boat.quaternion).add(boat.position)
-      eyeY=camera.position.y-boat.position.y
-      const range=Math.hypot(8.53*scale,side)
-      camera.lookAt(camera.position.x+Math.sin(angle)*range,
-        camera.position.y-.37,camera.position.z-Math.cos(angle)*range)
-    }else if(onboard){
-      // Rotate the view around the helmsman's eyes, never around the boat.
-      camera.position.set(s.x-seat*dx-side*dz,eyeY+boat.position.y,s.z-seat*dz+side*dx)
-      camera.lookAt(camera.position.x+Math.sin(view)*8.53*scale-side*Math.cos(view),
-        eyeY-.1+level+(boat.position.y-level)*.65,camera.position.z-Math.cos(view)*8.53*scale-side*Math.sin(view))
+      // The horizon stays level. Drag to turn round towards the bow.
+      const {eye,aim}=bowMount(active,s.boom)
+      camera.position.set(...eye).applyQuaternion(boat.quaternion).add(boat.position)
+      focus.set(...aim).applyQuaternion(boat.quaternion).add(boat.position).sub(camera.position)
+      focus.applyAxisAngle(camera.up,-orbit).add(camera.position)
+      camera.lookAt(focus)
+    }else if(onboard&&face){
+      // Over the shoulder, following the sailor across the cockpit or out
+      // on the wire. The horizon stays level.
+      camera.position.set(...shoulder(face.p)).applyQuaternion(boat.quaternion).add(boat.position)
+      camera.lookAt(camera.position.x+Math.sin(view)*10,camera.position.y-1.1,camera.position.z-Math.cos(view)*10)
     }else{
       // Open on the whole fleet and both pins, then ease back to the
       // normal chase view. Onboard and binocular controls remain immediate.
@@ -503,8 +485,8 @@ export async function makeScene(){
     tint.needsUpdate=true
     bg.position.copy(camera.position)
     // Close views need finer texels on the deck and the faces.
-    const reach=portrait||inspect||rigView||onboard?4.2:closeUp?8.5*scale:shadowReach*scale
-    day.follow(boat,sun,reach,portrait||inspect||rigView||onboard?1.2:reach*.55,pixelCap>1&&direct>.5&&boat.visible)
+    const reach=portrait||inspect||rigView?4.2:closeUp||onboard?8.5*scale:shadowReach*scale
+    day.follow(boat,sun,reach,portrait||inspect||rigView?1.2:reach*.55,pixelCap>1&&direct>.5&&boat.visible)
     // Our own RAF (and QA's manual draws) may make multiple renders
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
