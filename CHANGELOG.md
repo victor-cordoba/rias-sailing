@@ -1,5 +1,19 @@
 # Historial de cambios
 
+## 0.25.0 · Pirata Fracasado, velas de color y barcos afinados
+
+- **Pirata Fracasado sube a bordo**. Tricornio, pañuelo, casaca y gafas de glaciar de espejo azul. Saluda con la mano en el sombrero y una reverencia. Va entre Grumete Patoso y Nemo.
+- **Velas de color en el láser**: León, Percebe, Galicia y la de Regata, que se eligen en el pañol de Ajustes. La de Regata llega también al J/80 y al Oceanis.
+- **La tripulación se mueve con naturalidad**. El patrón del J/80 cruza agachado por delante de la caña, un pie tras otro, y gobierna con la mano de popa. El del Oceanis camina de una rueda a otra. La mirada se fija en la proa, la vela y el agua.
+- **J/80**: timón colgado del espejo, winches a media bañera, carro de la mayor en el suelo y caseta de una sola pieza, con costados inclinados y hombros redondos.
+- **Oceanis**: bañera más corta, como en el barco real, winches negros e interior con aseo y cocina.
+- **Láser y Cat 16**: el patrón del láser se sienta a proa de la bañera, y las proas del catamarán salen más lanzadas y finas.
+- **Cámaras a bordo más tranquilas con mucho viento**: desde 13 nudos se suaviza el balanceo rápido.
+- **Baiona**: el club de yates queda rodeado por su muralla, con la batería en punta, la garita, el muro almenado de la playa y el muelle bajo.
+- **Ría de Aldán**, con sus bateas, su puerto y su pantalán. **San Simón** se rehace con la foto aérea de 2023 y el **puente de Rande se ilumina de noche**.
+- **Gotas de proa** como trazos finos que se desvanecen, y sombras de contacto del J/80 recalculadas.
+- **Galería de fotos** del juego en `docs/galeria/`.
+
 ## 0.24.0 · Más costa, barcos de verdad y el aparejo choca
 
 - **Canido**: la dársena vuelve a tener agua, con su dique en L, la escollera, la rampa, el club y las barcas fondeadas.
