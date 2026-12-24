@@ -1,6 +1,8 @@
+import {canopy,curtain} from './monterreal-trace.ts'
+
 // Monterreal, Baiona. Anchors traced in the 16 m/px PNOA atlas, heights
-// sampled from the game MDT. Walls, elevations, towers, roof plan, groves
-// and beaches are scenic reconstructions, not a measured heritage survey.
+// sampled from the game MDT. Walls, roofs and crowns follow the 2023 photograph
+// and the LiDAR relief of the Xunta. Elevations are scenic, not a survey.
 type Ground=(x:number,z:number)=>number
 type Kind='ashlar'|'hip'|'balcony'|'tree'|'rock'|'pane'
 type Site={
@@ -9,139 +11,92 @@ type Site={
 type Area=(x:number,z:number,angle:number)=>Site
 const atlas=(u:number,v:number)=>({x:-22016+u*16,z:-14848+v*16})
 export const parador=atlas(746,1751)
-export const rampart=[
-  [738.2,1736.2,24],[741.5,1736.6,25],[744.3,1738.5,25],[747.4,1742,25],
-  [748.6,1746,29],[751,1748.35,27],[756.3,1749.6,21],[760.3,1749.9,21],
-  [761.9,1751.4,21],[761.1,1754,25],[758.4,1755.5,25],[754.8,1756.2,25],
-  [751.8,1758.9,27],[751.6,1763.6,27],[751.9,1767.4,25],[749.7,1769.8,25],
-  [749.9,1772,23],[746.5,1771,23],[743.9,1771.3,21],[741.5,1769,21],
-  [739.45,1766.6,21],[740.1,1764.4,21],[739.8,1758.3,21],[740.7,1754,21],
-  [740.1,1751.1,17],[740.7,1748.6,17],[736.7,1745,17],[735.8,1742,17],
-  [736.9,1738.6,20]
-].map(([u,v,top])=>({...atlas(u,v),top}))
+export const rampart=curtain.map(([x,z,top])=>({x,z,top}))
 
 // Applied to the existing terrain triangles, including their wet edge.
 // Weight fades out before the wooded hill and the club on the east.
+// Ribeira, Frades and Barbeira, as strips of dry sand on the photograph.
+const strands=[[-9908,13305,-9934,13447,17],[-10176,13478,-10196,13536,30],[-9926,13562,-9986,13648,23]]
 export function monterrealSand(x:number,z:number,y:number){
-  if(y>6||y< -3||x< -10340||x> -9870||z<13260||z>13630)return 0
-  const u=(x+22016)/16,v=(z+14848)/16
-  const a=Math.hypot((u-736.8)/3.2,(v-1771.9)/3.25)
-  const b=Math.hypot((u-755.15)/2.52,(v-1763.6)/5.3)
-  const c=Math.hypot((u-756.7)/3.61,(v-1774.4)/2.88)
-  return Math.min(1,Math.max(0,(1.19-Math.min(a,b,c))*2.1))*Math.min(1,(6-y)/3)
+  if(y>6||y< -3||x< -10240||x> -9880||z<13280||z>13680)return 0
+  let inside=0
+  for(const [ax,az,bx,bz,r] of strands){
+    const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)))
+    inside=Math.max(inside,Math.min(1,(r+5-Math.hypot(ax+t*dx-x,az+t*dz-z))/9))
+  }
+  return Math.max(0,inside)*Math.min(1,(6-y)/3)
 }
 
 const granite=0xede8dc,slate=0x817970,lintel=0xbcb5a7,dark=0x343d3e
 export function buildMonterreal(area:Area,height:Ground){
-  // Clockwise edge, with its exposed stone face towards negative local V.
-  rampart.forEach((p,i)=>{
-    const q=rampart[(i+1)%rampart.length],dx=q.x-p.x,dz=q.z-p.z
-    const span=Math.hypot(dx,dz),count=Math.ceil(span/10),width=span/count
-    const {put}=area(p.x,p.z,Math.atan2(-dz,dx))
-    for(let k=0;k<count;k++){
-      const t=(k+.5)/count,u=t*span,top=p.top+(q.top-p.top)*t
-      const foot=height(p.x+dx*t,p.z+dz*t)-3.6
-      const tone=[0xd9d7cc,0xdddacc,0xe6e2d9,0xd2cfc6][(i*3+k)%4]
-      put(tone,u,(foot+top)/2,0,width+.07,top-foot,4.8,'ashlar')
-      put(0xc4c1b6,u,foot+3.03,-.41,width+.13,6.06,5.56,'ashlar')
-      put(lintel,u,top-.31,-.26,width+.13,.64,5.72)
-      if((i+k)%3===1)put(dark,u,top-2.02,-2.44,.47,.94,.11,'balcony')
-    }
-    // Projecting returns cover the joint of the two curtains.
-    const foot=height(p.x,p.z)-4
-    put(granite,0,(p.top+foot)/2,0,6,p.top-foot,6,'ashlar')
-    put(lintel,0,p.top+.14,0,6.5,.38,6.5)
-  })
-
-  // Prince, Tenaza and the taller land gate. Layout and crowns approximate.
-  for(const index of [0,8,16]){
-    const p=rampart[index],square=index===16
-    const top=p.top+(square?11:6.4),foot=height(p.x,p.z)-5,r=index===8?9.8:7.4
-    for(let i=0;i<(square?1:4);i++){
-      const {put}=area(p.x,p.z,.23+i*Math.PI/4)
-      const width=square?r*2:r*.84
-      put(granite,0,(top+foot)/2,0,width,top-foot,2*r,'ashlar')
-      put(slate,0,top-1.47,0,width+.32,.38,2*r+.49)
-      put(lintel,0,top-.43,0,width+.6,.84,2*r+1.03)
-      for(const side of [-1,1]){
-        put(dark,0,top-3.45,side*(r+.04),.71,1.44,.12)
-        if(!square)for(const s of [-1,1])put(granite,s*r*.22,top+.47,side*r,1.41,1.11,.89,'balcony')
-      }
-      if(square){
-        put(0x925640,0,top,0,15.94,3.7,15.94,'hip')
-        put(lintel,0,top+4,0,3.3,4.02,3.3)
-        put(dark,0,top+4.52,0,3.4,1.67,3.4)
-        put(0x834c38,0,top+6,0,4.08,1.78,4.08,'hip')
-      }
-    }
-  }
   hotel(area,height)
   landscape(area,height)
 }
 
+// Roof plans of the 2023 photograph: centre, length, width, axis from the
+// x axis (1 along the ridge of the hill, 2 across it) and eaves height.
+const ridge=Math.atan2(143,114)
+const wings=[
+  [556,466,64,14,1,9.6],[509,457,64,13,1,9.6],[529,431,38,10,2,8.4],[490,442,15,14,1,7.6],
+  [540,500,38,13,1,7.8],[586,501,40,15,1,9.6],[599,519,34,11,2,10.4],[562,520,32,12,2,7.8],
+  [552,540,68,13,1,7.6],[591,561,56,16,1,7.6],[560,615,66,7,3,3.6],[579,587,40,6,3,3],
+  [756,546,29,17,4,5.4],[699,580,22,17,4,5.2]
+]
 function hotel(area:Area,height:Ground){
-  const angle=-.44,c=Math.cos(angle),s=Math.sin(angle)
-  // Two galleries and two wings around a sunken courtyard. The granite
-  // basement extends through the steeper hillside under the seaward corner.
-  const base=height(parador.x,parador.z)+2.2
-  for(let i=0;i<4;i++){
-    const side=i%2?1:-1,u=i<2?0:side*29,v=i<2?side*22:0
-    const x=parador.x+c*u+s*v,z=parador.z-s*u+c*v
-    const {put}=area(x,z,angle+(i<2?0:Math.PI/2))
-    const width=i<2?73:33,top=base+(i<2?10.71:11.46),n=i<2?17:8
-    const lower=base-.12
-    put(0xdfd7c3,0,(top+lower)/2,0,width,top-lower,14.05)
-    put(0x99604a,0,top,0,width+.92,3.1,15.39,'hip')
-    put(lintel,0,top-.37,0,width+.57,.65,14.88)
-    for(let j=0;j<n;j++){
-      const a=width*((j+.5)/n-.5)
-      put(granite,a,base-9.51,0,width/n,19.1,14.36,'ashlar')
-      for(let k=0;k<3;k++){
-        const y=base+1.91+k*3.18
-        put(slate,a,y,side*7.09,1.86,2.34,.23,'balcony')
-        put(dark,a,y,side*7.22,1.45,2.01,.08,'pane')
+  for(const [i,[px,pz,length,width,axis,eaves]] of wings.entries()){
+    const x=px-10624,z=pz+12640
+    const angle=axis===1?ridge:axis===2?ridge-Math.PI/2:axis===3?.64:-.15
+    const c=Math.cos(angle),s=Math.sin(angle)
+    // One floor level for the whole Parador, on the levelled hilltop.
+    const site=area(x,z,-angle),{put}=site
+    let low=Infinity,high=-Infinity
+    for(const u of [-.5,0,.5])for(const v of [-.5,.5]){
+      const y=height(x+c*u*length-s*v*width,z+s*u*length+c*v*width)
+      low=Math.min(low,y);high=Math.max(high,y)
+    }
+    const base=i<10?Math.max(high,height(parador.x,parador.z))+.2:high+.2,top=base+eaves
+    const shed=axis===3
+    put(shed?0xcfc6b4:0xe4dccb,0,(top+low-1)/2,0,length,top-low+1,width)
+    put(i%3?0xb06f52:0xa8654b,0,top,0,length+1.1,Math.min(4,width*.24),width+1.3,'hip')
+    put(lintel,0,top-.22,0,length+.5,.44,width+.55)
+    if(shed){
+      for(let u=-length/2+2;u<length/2;u+=3.4)for(const side of [-1,1])put(dark,u,base+1.5,side*(width/2+.03),2.2,2.5,.08,'pane')
+      continue
+    }
+    // Granite plinth, quoins and rows of framed windows on every storey.
+    put(granite,0,(low-1+base+1)/2,0,length+.24,base-low+2,width+.24,'ashlar')
+    const floors=Math.max(1,Math.round(eaves/3.1)),n=Math.max(2,Math.round(length/4.2)),rise=eaves/floors
+    for(const side of [-1,1]){
+      for(const end of [-1,1])put(granite,end*(length/2-.45),(base+top)/2,side*(width/2-.4),1.05,eaves,1,'ashlar')
+      for(let k=0;k<floors;k++)for(let j=0;j<n;j++){
+        const u=length*((j+.5)/n-.5),y=base+rise*(k+.52)
+        put(slate,u,y,side*(width/2+.05),1.75,2.1,.16,'balcony')
+        put(dark,u,y,side*(width/2+.14),1.25,1.68,.06,'pane')
       }
     }
-    for(const end of [-1,1]){
-      if(i<2)for(let k=0;k<3;k++)for(const z of [-3.4,0,3.4]){
-        put(dark,end*(width/2+.04),base+1.91+k*3.18,z,.12,1.99,1.43,'pane')
-      }
-      const a=width*end*.31
-      put(lintel,a,top+2.61,0,1.87,5.38,1.82)
-      put(slate,a,top+5.28,0,2.32,.34,2.35)
-    }
-  }
-  const tower=area(parador.x+34,parador.z-9,angle)
-  tower.put(granite,0,base+2,0,13.9,25.6,13.9,'ashlar')
-  tower.put(lintel,0,base+14.51,0,14.72,.66,14.72)
-  tower.put(0x8d513d,0,base+14.83,0,15.31,3.74,15.31,'hip')
-  for(let j=-1;j<=1;j++){
-    tower.put(dark,j*3.52,base+12.16,0,1.68,2.3,14.1)
-    tower.put(dark,0,base+12.16,j*3.52,14.1,2.3,1.68)
+    for(const end of [-1,1])for(let k=0;k<floors;k++)for(const v of [-.24,.24])
+      put(dark,end*(length/2+.05),base+rise*(k+.52),v*width,.1,1.68,1.25,'pane')
+    if(i<10)for(const end of [-1,1])put(lintel,length*end*.29,top+2.4,0,1.5,3.4,1.2)
   }
 }
 
+function roofed(x:number,z:number){
+  return wings.some(([px,pz,length,width,axis])=>{
+    const a=axis===1?ridge:axis===2?ridge-Math.PI/2:axis===3?.64:-.15,dx=x+10624-px,dz=z-12640-pz
+    const u=dx*Math.cos(a)+dz*Math.sin(a),v=dz*Math.cos(a)-dx*Math.sin(a)
+    return Math.abs(u)<length/2+2.5&&Math.abs(v)<width/2+2.5
+  })
+}
+
 function landscape(area:Area,height:Ground){
-  // Local sequence keeps the port generator and other towns unchanged.
-  let seed=1973
-  const rnd=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296)
   const {put}=area(0,0,0)
-  // Pine groups in the dark bands of the atlas. Preserve the Parador,
-  // granite curtains, crest paths and the marina access below the east wall.
-  for(const [u,v,rx,rz,count] of [[742,1741,4.6,5,91],[747,1745,4.7,5,104],
-    [754,1752,7.3,4,151],[747,1761,5.2,7.2,195],[744,1766,4.5,3.1,61]]){
-    for(let j=0;j<count;j++){
-      const a=rnd()*Math.PI*2,r=Math.sqrt(rnd()),{x,z}=atlas(u+rx*r*Math.cos(a),v+rz*r*Math.sin(a))
-      const y=height(x,z)
-      if(y<12||Math.hypot(x-parador.x,z-parador.z)<60)continue
-      if(rampart.some((p,i)=>{
-        const q=rampart[(i+1)%rampart.length],dx=q.x-p.x,dz=q.z-p.z
-        const t=Math.max(0,Math.min(1,((x-p.x)*dx+(z-p.z)*dz)/(dx*dx+dz*dz)))
-        return (p.x+t*dx-x)**2+(p.z+t*dz-z)**2<110
-      }))continue
-      const h=5.6+rnd()*(Math.abs(z-parador.z)<83?4.1:7.8),w=h*(.86+.68*rnd())
-      put(0x615448,x,y+.23*h,z,.41,h*.92,.41,'balcony')
-      put([0xc4d3c1,0xd7d4bd,0xc3ccac,0xaebeb2][j%4],x,y+.71*h,z,w,h*.91,w,'tree')
-    }
+  // Each crown of the LiDAR flight, with its class of height.
+  for(const [i,[x,z,tall]] of canopy.entries()){
+    const y=height(x,z)
+    if(!(y>1.6)||roofed(x,z))continue
+    const h=Math.min(17,tall*(.82+.09*(i*7%5))),w=Math.max(6.4,h*(.62+.07*(i*3%4)))
+    const crown=h*(tall>15?.62:.8)
+    if(tall>10)put(0x615448,x,y+h*.3,z,.46,h*.66,.46,'balcony')
+    put([0x9fb093,0xb2b795,0xa3ab8c,0x93a78f][i%4],x,y+h-crown/2,z,w,crown,w,'tree')
   }
 }

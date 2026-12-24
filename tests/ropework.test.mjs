@@ -97,7 +97,7 @@ for(const boat of ['j80','oceanis'])test(boat+' Â· las dos escotas siguen el puÃ
   })
   for(let boom=-84;boom<=84;boom+=4)for(const load of [0,1])for(const held of [-1,0,1]){
     const angle=headsailAngle(boom,held)
-    if(held)assert.equal(Math.sign(angle),held)
+    if(held)assert.equal(Math.sign(angle),-held,'acuartelado por barlovento')
     jib.quaternion.setFromAxisAngle(axis,angle*Math.PI/180)
     shapeCloth(sail,rise,foot,rake,angle,load,4.2,up)
     move(jib,sail,angle,load)

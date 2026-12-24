@@ -72,7 +72,7 @@ export function rippleTile(){
   tile.magFilter=T.LinearFilter
   tile.minFilter=T.LinearMipmapLinearFilter
   tile.generateMipmaps=true
-  tile.anisotropy=4
+  tile.anisotropy=2
   tile.needsUpdate=true
   return tile
 }

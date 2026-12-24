@@ -1,6 +1,6 @@
 # Historial de cambios
 
-## 0.20.0 · En preparación
+## 0.21.0 · En preparación
 
 - **Arnés de trapecio de verdad en el Cat 16**. Asiento acolchado, cincha, perneras y barra con gancho de acero, cortados a la medida de la ropa de cada tripulante. Se mueven con el cuerpo, sentado y colgado del cable.
 - **Espuma de proa en V**. Nace en la roda y se abre hacia los lados hasta deshacerse. Antes terminaba en un corte recto, muy visible en el Cat 16.
@@ -8,6 +8,26 @@
 - **Manos y pañuelo en su sitio**. En el Cat 16, quien va de proel sujeta la escota por encima de las rodillas. El pañuelo de O Capitán do Carallo ya no le tapa la boca.
 - **Oceanis más real**. Las brazolas y los pedestales son de gelcoat liso, sin vetas, y las barandillas brillan como el acero. El asiento del timón deja sitio a las piernas de quien gobierna. Nadie sale ya un instante con la ropa arrugada de ir sentado.
 - **Cuerpos con músculo y esqueleto**. O Capitán, Gabi, Infiesta, Grumete Patoso y Nemo tienen hombros, pecho, espalda, cintura, muslos y gemelos de persona, sin cambiar de cara. En los brazos y las piernas de Patoso se marcan el bíceps, el antebrazo, el gemelo y el tendón de Aquiles. La ropa cae sobre esos cuerpos con el bajo limpio.
+
+## 0.20.0 · La ría de verdad
+
+- **Edificios y relieve reales**. Vigo y su Náutico, Cangas, Moaña, Samil, Toralla, Coruxo, Nigrán y Baiona llevan los edificios de su sitio, con su planta, altura y color de tejado, sobre la foto aérea de 2023 de la Xunta. Se cargan solo al acercarse.
+- **Baiona rehecha**. Monterreal, su muralla, el puerto, los pantalanes y La Pinta están donde les toca, con el relieve de la Xunta. La salida «Baiona · La Pinta» cambia de sitio.
+- **Costa da Vela, Cabo Home, Punta Couso y las Cíes** con relieve de 2 m en laderas y cantiles.
+- **Spinnaker asimétrico en el J/80**, con su botalón y sus escotas, en navegación libre.
+- **Izar, arriar y tomar rizos** en el J/80 y el Oceanis.
+- **Motor auxiliar y práctica de atraque** con el Oceanis, con cabos y defensas.
+- **El Cat 16 vuelca y se adriza entre dos**, y desde a bordo la vista pasa por encima del proel.
+- **Virada desde cubierta**, con las dos escotas del foque a mano. El foque acuartelado ya se dibuja por su lado.
+- **El peso cuenta en el ILCA**, con su mando junto a la caña.
+- **Regata**: los rivales respetan las preferencias de paso, las faltas suman tiempo y puedes ver la repetición con un barco fantasma.
+- **Sigue donde lo dejaste**. Los paseos y las regatas se guardan y vuelven en pausa.
+- **Jugar sin red**, con una copia opcional que se guarda desde Ajustes.
+- Rocas escaneadas en 3D en el fondo de las calas y de las playas de Cíes, con algas, luz ondulada y la forma rota por las ondas.
+- El agua profunda y la lejana son de un azul más oscuro, y la orilla pasa antes a turquesa.
+- El mar visto desde lo alto suaviza el dibujo regular de olas.
+- Las manchas del fondo ya no se repiten en cuadrícula vistas desde el aire.
+- El agua lee menos texturas por píxel en todas las calidades.
 
 ## 0.19.0 · Infiesta a bordo y la historia de Fariña
 

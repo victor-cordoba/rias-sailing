@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
+import {detail} from './coast-tiles.ts'
 import {loadOrtho,tileName} from './ortho-tile.ts'
-import {landCover,landTile} from './land-cover.ts'
+import {landCover,landImage,landTile} from './land-cover.ts'
 import {bayMap,graniteColour,heathColour,inRegion,martinoLand,shoreLevel} from './martino-land.ts'
 import {capes} from './coast-rocks.ts'
 import {strandMap} from './strand.ts'
@@ -24,6 +25,8 @@ import {market} from './cangas'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
 import alcabre from './alcabre.b64?raw'
+import monterreal from './baiona.b64?raw'
+import headlands from './cabos.b64?raw'
 import harbours from './harbours.b64?raw'
 import {coastField,type Grid} from './height-field'
 
@@ -80,7 +83,7 @@ function islandCover(wall:ReturnType<typeof float>){
 
 // Weight of the exposed capes, fading towards towns and farmland.
 // Flat pale ground near the water is a beach and stays as photographed.
-function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>){
+function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>,cliffs=false){
   const q=positionLocal
   let inside:ReturnType<typeof float>=float(0)
   for(const [west,north,east,south,fade] of capes){
@@ -94,7 +97,32 @@ function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType
   const foot=smoothstep(3,8,q.y.add(ragged)).oneMinus()
   const tide=smoothstep(.5,2.1,q.y.sub(datum).add(ragged.mul(.12))).oneMinus()
   const cover=islandCover(foot.mul(3.3)).mul(tide.mul(.5).oneMinus())
+  // South of the heath the photograph has pines and paths. Only the swept
+  // foot and the steep faces, where it stretches, turn to rock.
+  if(cliffs)inside=inside.max(foot).max(smoothstep(.09,.2,normalLocal.y.oneMinus())) as typeof inside
   return mix(photo,cover,inside.mul(strand.oneMinus()))
+}
+
+// Ground under a photograph of 0.75 m to the pixel. It decides what grows
+// where and how light it is; the scans add what one sees from a boat.
+function surveyCover(datum:ReturnType<typeof waterDatum>){
+  const p=positionLocal,photo=materialColor.rgb,light=photo.dot(vec3(.3,.6,.1))
+  const joints=texture(landTile('roca'),p.xz.div(23)).b,crowns=texture(landTile('monte'),p.xz.div(41)).b
+  const ragged=joints.sub(.5).mul(5)
+  const grass=smoothstep(-.012,.03,photo.g.sub(max(photo.r,photo.b)))
+  const pale=smoothstep(.34,.5,light),flat=smoothstep(.95,.99,normalLocal.y)
+  const foot=smoothstep(4,9,p.y.add(ragged)).oneMinus()
+  const wet=smoothstep(.9,3.3,p.y.sub(datum).add(ragged.mul(.4))).oneMinus()
+  // The survey was flown at noon: bring back the depth of its colours.
+  const lawn=mix(vec3(light),photo,1.5).max(.01).mul(vec3(.62,.66,.44)).mul(crowns.mul(1.5).add(.3))
+  const path=photo.mul(vec3(.66,.62,.55)).mul(joints.mul(.7).add(.65))
+  const crag=islandCover(foot.mul(3.3)).mul(light.mul(1.5).add(.5).min(1.15))
+  const bare=mix(crag,path,max(pale.mul(.8),flat).mul(foot.mul(.85).oneMinus()))
+  const ground=mix(bare,lawn,grass.mul(foot.mul(.6).oneMinus())).mul(wet.mul(.62).oneMinus())
+  const grain=joints.mul(.24).add(crowns.mul(.16)).add(.8)
+  const damp=smoothstep(.15,1.3,p.y.sub(datum).add(ragged.mul(.05))).oneMinus()
+  const beach=mix(vec3(.70,.63,.50),vec3(.33,.30,.24),damp).mul(grain)
+  return {colour:mix(ground,beach,attribute('strand','float')),wet}
 }
 
 // The replacement grid keeps the exact same atlas UVs as the parent.
@@ -133,6 +161,22 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     const strand=smoothstep(.30,.46,materialColor.rgb.dot(vec3(.3,.6,.1))).mul(smoothstep(5,9,positionLocal.y).oneMinus())
     surface.colorNode=mix(islandCover(float(0)),cover.colour,strand).mul(gain)
   }
+  // Monterreal has its own photograph, 0.75 m to the pixel. Rock and lawn
+  // come out of it; only the belt of the tides is ours.
+  if(p.source==='xunta'){
+    for(let k=0;k<p.surface.length;k++)uv.set([(pos[3*k]-p.x0)/(p.east-p.x0),1-(pos[3*k+2]-p.z0)/(p.south-p.z0)],2*k)
+    const photo=landImage('monterreal')
+    photo.colorSpace=T.SRGBColorSpace
+    photo.anisotropy=4
+    surface.map=photo
+    const strand=new Float32Array(p.surface.length)
+    for(let k=0;k<strand.length;k++)strand[k]=monterrealSand(pos[3*k],pos[3*k+2],p.surface[k])
+    g.setAttribute('strand',new T.BufferAttribute(strand,1))
+    const cover=surveyCover(datum)
+    surface.colorNode=cover.colour.mul(gain)
+    surface.roughnessNode=cover.wet.mul(.5).oneMinus()
+  }
+  if(p.source==='cabo')surface.colorNode=capeCover(cover.colour,datum,true).mul(gain)
   // Smoothly bound the added rock texture to the Atlantic face, keeping
   // the original colour and mapping at the edges and in the lagoon.
   const land=(x:number,z:number)=>Math.max(0,p.sample(x,z))
@@ -253,7 +297,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
     g.setAttribute('color',new T.BufferAttribute(shades,3))
     surface.vertexColors=true
   }
-  if(!lake){
+  if(!lake&&p.source!=='xunta'&&p.source!=='cabo'){
     // Carry the selected tide into the local patches. Feather the
     // wet sheen at LOD joins. The sand of Rodeira has its own moving wash.
     const edge=new Float32Array(p.surface.length)
@@ -324,7 +368,6 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
 // A single surface feeds drawing, collision and the chart. Per-tile texture
 // detail is optional. Navigation remains available while a new tile loads.
 export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
-const detail=new Set(['5-3','5-4','4-4','4-5','3-4','4-3','4-2','6-2','6-3','7-1','7-2','1-3','1-4','2-4'])
 export const atlasURL='./geodata/ria.webp'
 
 export function splashZone(rock:T.MeshStandardNodeMaterial){
@@ -337,7 +380,7 @@ export function splashZone(rock:T.MeshStandardNodeMaterial){
 }
 
 export async function loadTerrain(scene:T.Scene) {
-  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre+'\n'+toralla)
+  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre+'\n'+toralla+'\n'+monterreal+'\n'+headlands)
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
      (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')
@@ -346,6 +389,21 @@ export async function loadTerrain(scene:T.Scene) {
   const atlas=await loader.loadAsync(atlasURL)
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
+  // Full photographs, handed from tile to tile. three 0.180 breaks materials
+  // that share a shader when one of their textures is disposed: never do it.
+  type Sheet={map:T.Texture,size:number,free:boolean}
+  const sheets:Sheet[]=[]
+  function sheet(image:HTMLImageElement){
+    let s=sheets.find(s=>s.free&&s.size===image.width)
+    if(!s){
+      s={map:sheets[0].map.clone(),size:image.width,free:false}
+      sheets.push(s)
+    }
+    s.free=false
+    s.map.source=new T.Source(image)
+    s.map.needsUpdate=true
+    return s
+  }
   const photos:Photo[]=[{...bounds,image:atlas.image as HTMLImageElement}]
   const gain=slopeLight(base)
   let contact:ReturnType<typeof groundContact>|undefined
@@ -417,25 +475,30 @@ export async function loadTerrain(scene:T.Scene) {
     g.setAttribute('normal',new T.BufferAttribute(normals,3))
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
     const name=col/span+'-'+row/span
-    let tileMaterial=material,light:LightGain=gain
+    let light:LightGain=gain
     // Only the tiles of the capes pay for the closer ground.
-    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name)
-    if(cape){
-      tileMaterial=ground(atlas)
-      tileMaterial.colorNode=capeCover(landCover(materialColor.rgb).colour,datum).mul(gain)
-    }
-    if(name==='2-6'){
+    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name),fort=name==='2-6'
+    if(fort){
       const pale=new Float32Array(count)
       for(let k=0;k<count;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
       g.setAttribute('monterrealBeach',new T.BufferAttribute(pale,1))
-      tileMaterial=ground(atlas)
+    }
+    // The same finish before and after the photograph of the tile arrives.
+    function dress(map:T.Texture){
+      const m=ground(map,light)
+      if(!cape)return m
+      const bare=capeCover(landCover(materialColor.rgb).colour,datum)
+      m.colorNode=bare.mul(light)
+      if(!fort)return m
       const sand=attribute('monterrealBeach','float')
       const grain=texture(stoneMap(),positionLocal.xz.mul(.19)).r.sub(.8)
       const dry=smoothstep(.08,1.21,positionLocal.y.sub(datum).add(grain.mul(.32)))
       const ivory=mix(vec3(.38,.36,.29),vec3(.76,.69,.56),dry).mul(grain.mul(.27).add(1))
-      tileMaterial.colorNode=mix(capeCover(landCover(materialColor.rgb).colour,datum),ivory,sand).mul(gain)
-      tileMaterial.roughnessNode=sand.mul(dry.oneMinus()).mul(.56).oneMinus()
+      m.colorNode=mix(bare,ivory,sand).mul(light)
+      m.roughnessNode=sand.mul(dry.oneMinus()).mul(.56).oneMinus()
+      return m
     }
+    let tileMaterial=cape?dress(atlas):material
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
     // Preserve the narrow headlands on the horizon, even at 15 km.
     const isles=col<=span*2&&col>=span&&row>=span*3&&row<=span*5
@@ -443,14 +506,26 @@ export async function loadTerrain(scene:T.Scene) {
     // already rendered by the WebGL fallback could leave its old draw range
     // cached until the next material / lighting change.
     const groups=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardNodeMaterial>>()
-    let level=0,requested=false
+    let level=0,requested=false,photo:{image:HTMLImageElement,near?:Sheet,far:T.Texture}|undefined
+    // A tile left behind keeps a small copy and lends its sheet to the next
+    // one, so that a long passage does not pile up photographs in a phone.
+    function sharpen(distance:number){
+      if(!photo)return
+      if(distance<6800===!!photo.near)return
+      if(photo.near){photo.near.free=true;photo.near=undefined}
+      else photo.near=sheet(photo.image)
+      const map=photo.near?.map??photo.far
+      tileMaterial.map=map
+      for(const mesh of fine)mesh.material.map=map
+    }
     function update(distance:number){
+      sharpen(distance)
       const d=distance<4600?1:distance<9200||isles?2:4
       if(level!==d){
         if(d===1&&light===gain&&(name==='4-4'||name==='4-5')){
           contact??=groundContact(height)
           light=anchoredLight(gain,contact)
-          tileMaterial=ground(tileMaterial.map??atlas,light)
+          tileMaterial=dress(tileMaterial.map??atlas)
           for(const mesh of groups.values())mesh.material=tileMaterial
         }
         let next=groups.get(d)
@@ -484,14 +559,14 @@ export async function loadTerrain(scene:T.Scene) {
         level=d
         levels.set(name,d*step)
       }
-      if(requested||distance>4900||!detail.has(name))return
+      if(requested||distance>4900||!detail.includes(name))return
       requested=true
       void loadOrtho(loader,name).then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=4
         // The three LODs share this UV attribute.
         localUV(g,x0+col*step,z0+row*step)
-        tileMaterial=ground(map,light)
+        tileMaterial=dress(map)
         for(const mesh of groups.values())mesh.material=tileMaterial
         for(const mesh of fine){
           localUV(mesh.geometry,x0+col*step,z0+row*step)
@@ -499,6 +574,14 @@ export async function loadTerrain(scene:T.Scene) {
         }
         const image=map.image as HTMLImageElement
         image.dataset.tile=tileName(name)
+        const small=document.createElement('canvas')
+        small.width=small.height=384
+        small.getContext('2d')!.drawImage(image,0,0,384,384)
+        const far=new T.CanvasTexture(small)
+        far.colorSpace=T.SRGBColorSpace
+        const own={map,size:image.width,free:false}
+        sheets.push(own)
+        photo={image,near:own,far}
         photos.push({x:x0+col*step,z:z0+row*step,width:4096,depth:4096,image})
         loaded++
       },()=>console.warn('Se conserva el mosaico base en '+name))

@@ -1,18 +1,23 @@
-import {advanceRescue,overpowered,tumble,type Capsize} from './capsize.ts'
+import {advanceRescue,catRisk,overpowered,tumble,type Capsize} from './capsize.ts'
 import {rudderLift,underKeel} from './samil-bank.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {j80Boom} from './j80-shrouds.ts'
 import {catStop,rollCat,spill,type Trapeze} from './trapeze.ts'
 import {drawing,polarSpeed} from './polar.ts'
+import {handleKite,kiteGain,stowed} from './kite-trim.ts'
+import {jibWork,type Deck} from './deck-work.ts'
+import {holdLines,type Berth} from './berth.ts'
+import {engineGain,motored,propeller,screwTurn,together,turnShaft,windDrift,type Engine} from './engine.ts'
+import {area,excess,hoisted,reefs,workRig} from './reef.ts'
 import {windSea} from './wind-sea.ts'
-import {crossDinghy,type Hiker} from './hiking.ts'
+import {ballasted,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
 
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
 export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,deck:undefined as Deck|undefined,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
@@ -93,7 +98,22 @@ export function step(s:State,c:Input,dt:number,level=0){
   // Broad reach planing allowance for the dinghy in a fresh simulated breeze.
   const surf=s.boat==='ilca'?Math.min(.21,Math.max(0,(c.wind-13)*.023))*
     Math.max(0,1-((twa-116)/51)**2):0
-  const target = knot*Math.min(model.cap,polarSpeed(s.boat,flow,c.wind)+c.wind*surf*drive)*trim
+  // Hand-worked jib sheets, only in the deck lesson.
+  const work=s.deck&&s.boat==='j80'?jibWork(s.deck,aw.angle):undefined
+  // Less sail acts like less wind, and lower down. Above its limit a keelboat
+  // heels no further: the rest only drags.
+  const canvas=reefs(s.boat)
+  if(canvas)workRig(s.rig,aw.angle,c.wind,dt)
+  const canvasArea=canvas?area(s.rig):1
+  const over=canvas?excess(aw.speed**2*model.heel*canvasArea**1.5*drive*(.8*Math.max(0,Math.cos(aw.angle*rad))+.6*Math.abs(Math.sin(aw.angle*rad))),model.maxHeel):0
+  const target = knot*(1-.3*over)*Math.min(model.cap,polarSpeed(s.boat,flow,c.wind*Math.sqrt(canvasArea))+c.wind*surf*drive)*trim*(work?.drive??1)
+  // The spinnaker adds drive off the wind and only drags when it flogs.
+  const kite=s.kite
+  if(s.boat==='j80'&&(kite.up||kite.hoist))handleKite(kite,twa,aw.angle,aw.speed,dt)
+  const spread=kite.hoist*(1-kite.fill)
+  const pull=kite.fill*kiteGain(twa,c.wind)
+  const top=model.cap+4*kite.fill
+  const run=target*(1-.24*spread)+knot*polarSpeed(s.boat,flow,c.wind)*pull*(.35+.65*trim)
   // Synthetic coast-down and acceleration time constants, in seconds.
   // Daggerboard travel, 1 down. Raised, less wetted drag on a run,
   // less lateral grip and a shorter heeling couple. Illustrative only.
@@ -110,12 +130,31 @@ export function step(s:State,c:Input,dt:number,level=0){
   const trapped=Math.max(0,Math.min(1,(39-twa)/11))
   const pressure=Math.min(1.6,c.wind/12)
   if(twa>=49||!c.wind)s.aback=0
-  const backed=Math.sign(s.aback)*Math.min(1,Math.abs(s.aback)*2)
+  const backed=Math.sign(s.aback)*Math.min(1,Math.abs(s.aback)*2)||(work?.back??0)
   s.aback=Math.sign(s.aback)*Math.max(0,Math.abs(s.aback)-dt)
   if(s.jibBack||backed)s.jibBack=ease(s.jibBack,backed,dt,.31)
   if(Math.abs(s.jibBack)<.001)s.jibBack=0
-  const windage=bare*trapped*pressure*(s.boat==='ilca' ? .72 : .59)
-  const desired=Math.min(model.cap*knot,target*(1-.08*c.tiller**2)*drag)*(1-s.damage*.0025)-windage
+  // The dinghy answers to its sailor. Heeled to leeward it drags and luffs,
+  // hiked flat it runs free, and too much weight in a lull bears it away.
+  const rest=-force*Math.min(model.maxHeel,aw.speed**2*model.heel*canvasArea**1.5)*(1-.32*raised)
+  const press=kite.fill*Math.sin(Math.min(Math.PI,awa*rad))*Math.min(24,aw.speed**2*.26)
+  let equilibrium=rest-Math.sign(aw.angle)*press,sag=0
+  // Pressed too far over, the rudder lifts out and the bow luffs by itself.
+  const broach=Math.max(0,Math.abs(equilibrium)-23)*kite.fill
+  if(s.boat==='ilca'){
+    const gain=dt*1.5,goal=hikeGoal(s.weight,rest)
+    s.hike+=Math.max(-gain,Math.min(gain,goal-s.hike))
+    if(s.weight!=='auto'){
+      equilibrium=ballasted(rest,s.hiker?.side??0,s.hike)
+      sag=(equilibrium-rest)*-Math.sign(aw.angle)
+    }
+  }
+  const engine=motored(s.boat)?s.engine:undefined
+  if(engine)turnShaft(engine,dt)
+  const power=engine?.power??0
+  const windage=bare*trapped*pressure*(s.boat==='ilca' ? .72 : .59)*(engine?.35*(1-Math.abs(power)):1)
+  const sailed=Math.min(top*knot,run*(1-.08*c.tiller**2)*drag*(sag?heelDrag(equilibrium,rest):1))*(1-s.damage*.0025)-windage
+  const desired=power&&motored(s.boat)?together(sailed,propeller(s.boat,power)*(1-s.damage*.0025)):sailed
   // Signed leeway in degrees, positive to starboard. Through-water
   // speed remains the magnitude, heading is still the bow direction.
   if(s.boat==='ilca'){
@@ -127,13 +166,13 @@ export function step(s:State,c:Input,dt:number,level=0){
     // Keels need way on to grip. Close-hauled side force is highest, so
     // these hulls crab a few degrees upwind and hardly at all on a run.
     const grip=Math.min(1,Math.max(0,s.speed/1.2))*(.45+.55*Math.max(0,Math.cos(aw.angle*rad)))
-    s.leeway=ease(s.leeway,-force*grip*model.leeway*Math.min(1.3,aw.speed/(15*knot)),dt,.65)
+    s.leeway=ease(s.leeway,-force*grip*Math.sqrt(canvasArea)*model.leeway*Math.min(1.3,aw.speed/(15*knot)),dt,.65)
   }
   // Hull drag grows with the square of speed, so way carries further as it
   // drops. This is what takes the bow through the wind with flogging sails.
   const carry=Math.min(2,Math.max(1,2.4/Math.max(.1,s.speed)))
   const tau=desired<s.speed?model.coast*carry:model.gain
-  s.speed=ease(s.speed,desired,dt,windage>0?tau/(1+1.2*bare):tau)
+  s.speed=ease(s.speed,desired,dt,power&&motored(s.boat)?Math.min(tau,engineGain(s.boat)):windage>0?tau/(1+1.2*bare):tau)
   // Simulated shallow-water resistance rises gradually before the
   // first keel touch. Do not infer a depth from the offshore sea mask.
   const gap=underKeel(s,level)
@@ -149,12 +188,18 @@ export function step(s:State,c:Input,dt:number,level=0){
   const adrift=Math.max(0,Math.min(1,(56-twa)/11))
   const cant=-Math.sin(signed(c.from-s.heading)*rad)*bare*adrift*pressure
   const assisted=backed*pressure*(s.boat==='oceanis'?5.8:s.boat==='ilca'?10:7.2)
-  s.yaw=ease(s.yaw,rudder+cant*model.turn*.53+assisted,dt,model.yawTime)
+  const helm=broach*Math.sign(aw.angle)*.95+sag*Math.sign(aw.angle)*.17*Math.max(0,Math.min(1,s.speed/1.6))
+  const adriftBy=engine&&motored(s.boat)?windDrift(s.boat,c.wind*(1-.7*canvasArea),signed(c.from-s.heading),s.speed):undefined
+  const screw=engine&&motored(s.boat)?screwTurn(s.boat,power,s.speed,c.tiller):0
+  s.yaw=ease(s.yaw,rudder+helm+cant*model.turn*.53*(engine?.2:1)+assisted+screw+(adriftBy?.turn??0),dt,model.yawTime)
+  if(s.berth)holdLines(s,s.berth,dt)
   s.heading=wrap(s.heading+s.yaw*dt)
-  const equilibrium=-force*Math.min(model.maxHeel,aw.speed**2*model.heel)*(1-.32*raised)
-  const risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
+  let risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
   const lean=Math.abs(risk)*49>Math.abs(equilibrium)?risk*49:equilibrium
-  if(s.boat==='cat16')rollCat(s,lateral,aw.speed,dt)
+  if(s.boat==='cat16'){
+    rollCat(s,lateral,aw.speed,dt)
+    risk=catRisk(s,c,aw.angle,dt)
+  }
   else s.heel=ease(s.heel,lean,dt,model.rollTime)
   if(Math.abs(risk)>=1){
     tumble(s)
@@ -169,6 +214,10 @@ export function step(s:State,c:Input,dt:number,level=0){
   const course=(s.heading+s.leeway)*rad
   s.x+=Math.sin(course)*s.speed*dt
   s.z-=Math.cos(course)*s.speed*dt
+  if(adriftBy){
+    s.x+=Math.cos(s.heading*rad)*adriftBy.across*dt
+    s.z+=Math.sin(s.heading*rad)*adriftBy.across*dt
+  }
   if(s.sway!==0){
     const h=s.heading*rad
     s.x+=Math.cos(h)*s.sway*dt
@@ -203,7 +252,7 @@ function evolveSea(s:State,c:Input,dt:number){
 export function loadRatio(s:State,c:Input){
   const a=apparent(s,c)
   const {incidence,taut}=sailContact(s,c,Math.abs(a.angle))
-  return Math.min(1,taut*Math.sin(incidence*rad)*(a.speed/(16*knot))**2)
+  return Math.min(1,taut*Math.sin(incidence*rad)*(a.speed/(16*knot))**2)*(reefs(s.boat)?Math.sqrt(s.rig.main):1)
 }
 
 // Standalone reference used by the school and sea tests.

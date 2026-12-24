@@ -16,14 +16,25 @@ export function overpowered(s:State,c:Input,angle:number,knots:number,dt:number)
   const drive=load>.31&&c.wind>=10&&Math.abs(s.boom)<=c.sheet+8
   // Store the direction as well as time under load. A tack cannot
   // reuse the heeling impulse built up on the opposite side.
-  if(drive&&side*s.risk>=0)s.risk=side*Math.min(1,Math.abs(s.risk)+dt*load*.44)
+  if(drive&&side*s.risk>=0)s.risk=side*Math.min(1,Math.abs(s.risk)+dt*load*.44*(s.weight==='auto'?1:1.45-.45*s.hike))
   else s.risk=Math.sign(s.risk)*Math.max(0,Math.abs(s.risk)-dt*1.1)
+  return s.risk
+}
+
+// The catamaran hangs near its balance point and warns first. It only goes
+// over if the sheet stays harder in than it should with a hull in the air.
+export function catRisk(s:State,c:Input,angle:number,dt:number){
+  const tight=clamp((Math.abs(angle)*.48-c.sheet-2)/7)
+  const high=clamp((Math.abs(s.heel)-15.5)/7)
+  const load=c.wind>=14?tight*high:0,side=Math.sign(s.heel)
+  if(load>.08&&side*s.risk>=0)s.risk=side*Math.min(1,Math.abs(s.risk)+dt*(.12+.4*load))
+  else s.risk=Math.sign(s.risk)*Math.max(0,Math.abs(s.risk)-dt*.9)
   return s.risk
 }
 
 export function tumble(s:State){
   s.capsize={phase:'fall',side:Math.sign(s.risk),angle:s.heel,progress:0,held:false,stroke:0}
-  s.speed=s.sway=s.yaw=s.leeway=s.aback=s.jibBack=s.pitchHit=s.rollHit=s.risk=0
+  s.speed=s.sway=s.yaw=s.leeway=s.aback=s.jibBack=s.pitchHit=s.rollHit=s.risk=s.rollRate=s.wire=0
 }
 export function rescuePress(s:State,down:boolean){
   const r=s.capsize
@@ -33,7 +44,8 @@ export function rescuePress(s:State,down:boolean){
 }
 export function advanceRescue(s:State,dt:number){
   const r=s.capsize!
-  const duration={fall:1.22,swim:4.15,right:2.75,board:1.68}[r.phase]
+  const heavy=s.boat==='cat16'
+  const duration={fall:heavy?1.7:1.22,swim:heavy?4.9:4.15,right:heavy?4.4:2.75,board:heavy?2.1:1.68}[r.phase]
   if(r.phase==='fall'||r.held||r.stroke>0)r.progress=clamp(r.progress+dt/duration)
   r.stroke=Math.max(0,r.stroke-dt)
   const f=smooth(r.progress)
@@ -52,6 +64,7 @@ export function advanceRescue(s:State,dt:number){
   if(r.progress<1)return
   if(r.phase==='board'){
     s.capsize=undefined
+    s.crewSide=s.rollRate=s.wire=0
     return
   }
   r.phase=r.phase==='fall'?'swim':r.phase==='swim'?'right':'board'
@@ -59,7 +72,16 @@ export function advanceRescue(s:State,dt:number){
   r.held=false
 }
 
-export function rescueCue(r:Capsize){
+export function rescueCue(r:Capsize,boat:State['boat']='ilca'){
+  if(boat==='cat16'){
+    const percent=Math.round(r.progress*100)
+    switch(r.phase){
+      case 'fall':return ['¡Vuelco!','Soltad las escotas y no os separéis del barco','']
+      case 'swim':return ['En el agua','Rodead la popa hasta el patín hundido','Nadar · '+percent+' %']
+      case 'right':return ['De pie en el patín','Colgaos los dos del cabo de adrizar','Adrizar · '+percent+' %']
+      case 'board':return ['Barco adrizado','Subid por el travesaño de proa y cazad poco a poco','Subir a bordo · '+percent+' %']
+    }
+  }
   const percent=Math.round(r.progress*100)
   switch(r.phase){
     case 'fall':return ['¡Vuelco!','Suelta la escota y localiza la orza','']

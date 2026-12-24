@@ -88,6 +88,8 @@
   @starting-style{.settings-panel{opacity:.5;translate:0 -4px}}
   .settings-panel{transition:opacity .14s ease,translate .14s ease}
 }
+#settings #offline{width:100%;min-height:44px;background:var(--sand);color:var(--navy)}
+#settings #offline:disabled{opacity:.6}
 #settings #technical{display:flex;align-items:center;justify-content:space-between;width:100%;color:var(--accent);padding:0 4px;margin-top:10px}
 #technical::after{content:'+';font-size:19px}
 #technical[aria-expanded=true]::after{content:'−'}

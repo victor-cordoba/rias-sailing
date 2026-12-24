@@ -93,7 +93,7 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
   const closing=settled?0:Math.max(0,approach)
   const {length,beam,maxTurn,radius}=fleet[s.boat]
   const inertia=(length*length+beam*beam)/12
-  const restitution=grounded||boundary?0:traffic ? .06 : .16
+  const restitution=grounded||boundary||object?.soft?0:traffic ? .06 : .16
   const impulse=(1+restitution)*closing/(1+lever*lever/inertia)
   const tangent=forward*across-lateral*along
   const friction=Math.min(Math.abs(tangent),impulse*(grounded ? .63 : .14))*Math.sign(tangent)
@@ -111,7 +111,8 @@ export function resolveContact(s:State,previous:Pose,land:Sounding,objects:Obsta
   // meets the bank. Use the same soft contact there as on the wet sand.
   const sand=t.bank||grounded&&(beachAt(t.x,t.z)?.sand(t.x,t.z,land(t.x,t.z))??0)>.5
   const hardness=sand?1.8:grounded?5:3.4
-  const severity=boundary||closing<=.3?0:Math.max(1,Math.round((closing-.3)**2*hardness))
+  const bearable=object?.soft?.75:.3
+  const severity=boundary||closing<=bearable?0:Math.max(1,Math.round((closing-bearable)**2*hardness))
   const loss=Math.min(100-s.damage,history?history.loss(t,s.time,approach,severity):severity)
   s.damage+=loss
   if(!boundary&&closing>.3){

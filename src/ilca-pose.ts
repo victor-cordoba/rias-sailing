@@ -1,7 +1,7 @@
 import {plus,minus,cross,unit,length,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
 import type {Hiker} from './hiking.ts'
 
-type Watch={heel:number,boom:number,time:number,hiker?:Hiker}
+type Watch={hike?:number,heel:number,boom:number,time:number,hiker?:Hiker}
 const sin=Math.sin,cos=Math.cos,rad=Math.PI/180
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b))
 
@@ -24,7 +24,7 @@ export function dinghyPose(s:Watch,helm:number){
   // Reduce leverage to stay within reach of the end of the stick at
   // full rudder. The feet remain under the centreline strap.
   const reach=smooth(.08,.89,-helm*side)*(1-shift)
-  const hike=(1-duck)*smooth(1,18,Math.abs(s.heel))*(1-.92*reach)
+  const hike=(1-duck)*(s.hike??smooth(1,18,Math.abs(s.heel)))*(1-.92*reach)
   const t=s.time,bob=.006*sin(t*2.7)*sin(t*.93)
   // Lower the hips as the thighs slide across the rounded deck edge.
   const seat:V=[side*(.529+.389*hike-.118*reach),.297-.016*shift-.12*smooth(.25,.89,hike),
