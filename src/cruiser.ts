@@ -5,6 +5,7 @@ import {cruiserFrame as frame} from './sections.ts'
 import * as T from 'three/webgpu'
 import {lines,cord,winch} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
+import {sheaves,shells,turnOf} from './sheaves.ts'
 import {drum} from './sheet-route.ts'
 import {sheetBag} from './j80-cockpit.ts'
 import {dryWell} from './dry-well.ts'
@@ -18,6 +19,13 @@ type Section=[number,number,number][]
 const ivory=0xf2f0e9,glass=0x101b29,steel=0xb6c5c9,alloy=0x69767e
 const caulk=0x49352a,teak=0xab7248,graphite=0x202c33,navy=0x203d50
 const pearl=0xc7c4c0,carbon=0x181c22
+const oak=0xcfae84,cushion=0xa9adb0
+// Where the coachroof leaves the foredeck, and its height over the deck.
+const prow=-3.75
+export function roofRise(z:number){
+  const t=Math.min(1,Math.max(0,(z-prow)/(saloon.front-prow)))
+  return .607*(.02+.98*(1-(1-t)**1.6))
+}
 
 function surfaces(boat:T.Group){
   const xyz:number[]=[],rgb:number[]=[],indices:number[]=[],paint=new T.Color()
@@ -90,12 +98,15 @@ function surfaces(boat:T.Group){
     return shape
   },z=>z>saloon.front&&z<saloon.aft)
 
+  // The coachroof grows out of the foredeck: a rounded nose in plan and a
+  // crown that climbs ever more gently, level from the saloon aft.
   function cabin(z:number){
-    const w=.754+.47*Math.sin((z+3.38)*.39)
-    const rise=Math.min(1,(z+3.38)*1.19+.11)
-    return {w,y:frame(z).deck,h:.607*rise}
+    const nose=Math.min(1,Math.max(0,(z-prow)/.95))
+    const w=(.754+.47*Math.sin((Math.max(z,-3.38)+3.38)*.39))*Math.max(.03,Math.sqrt(1-(1-nose)**2))
+    const t=Math.min(1,Math.max(0,(z-prow)/(saloon.front-prow)))
+    return {w,y:frame(z).deck,h:.607*(.02+.98*(1-(1-t)**1.6))}
   }
-  skin(-3.38,1.07,76,z=>{
+  skin(prow,1.07,84,z=>{
     const {w,y,h}=cabin(z)
     return [[0,y-.055,ivory],[w,y-.055,ivory],[w,y+.042*h,ivory],
       [.965*w,y+.28*h,ivory],[.96*w,y+.31*h,ivory],[.894*w,y+.736*h,ivory],
@@ -158,7 +169,7 @@ function surfaces(boat:T.Group){
   for(const side of [-1,1]){
     pane(side,-3.19,-2.36,false)
     pane(side,-1.11,.04,false)
-    pane(side,-2.46,.99,true)
+    pane(side,-1.62,.99,true)
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
@@ -182,7 +193,7 @@ function foil(parts:Parts,rings:number[][]){
     })),navy)
 }
 
-function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
+function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
   function boards(x:number,y:number,z:number,w:number,d:number,count:number){
     const step=w/count
     deck.box(x,y-.023,z,w,.037,d,caulk)
@@ -203,39 +214,48 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
   deck.panel(0,1.399,2.753,.227,.024,.049,.01,teak,'aft')
   for(const s of [-1,1])metal.disc(s*.151,1.649,2.734,.012,.068,steel)
   metal.rod([-.151,1.716,2.734],[.151,1.716,2.734],.012,steel)
-  boards(0,1.657,2.13,.423,1.27,5)
-  deck.box(0,1.615,2.13,.437,.012,1.28,teak)
-  deck.panel(0,1.61,2.13,.463,.039,1.308,.021,teak)
+  // White moulded top with a board let into it, as on the real boat.
+  deck.panel(0,1.61,2.13,.463,.05,1.308,.021,ivory)
+  deck.box(0,1.661,2.13,.3,.006,.95,oak)
   // Hatch slid forward on its runners, as far as the next one lets it.
   const slid=-.43
   deck.panel(0,1.644,.692+slid,.82,.072,.924,.048,ivory)
   deck.panel(0,1.715,.692+slid,.76,.022,.84,.036,glass,'top',true)
-  deck.panel(0,1.732,1.092+slid,.751,.04,.06,.023,teak)
+  deck.panel(0,1.732,1.092+slid,.751,.04,.06,.023,graphite)
   metal.panel(0,1.664,1.156+slid,.093,.012,.04,.012,alloy,'aft')
   for(const side of [-1,1])metal.box(side*.392,1.653,.89,.02,.022,.35,alloy)
   saloonJoinery(deck,metal)
-  for(const [z,w,d] of [[-2.07,.69,.64],[-.5,.52,.53]]){
-    deck.panel(0,1.64,z,w,.038,d,.047,alloy)
-    deck.panel(0,1.676,z,w-.045,.016,d-.045,.034,glass,'top',true)
+  // The forward hatch lies on the slope of the coachroof, so it is built
+  // level in a frame of its own and then laid on the moulding.
+  const bed=new T.Group(),step=.3
+  bed.position.set(0,1.04+roofRise(-2.07)-.007,-2.07)
+  bed.rotation.x=-Math.atan((roofRise(-2.07+step)-roofRise(-2.07-step))/(2*step))
+  boat.add(bed)
+  const sloped=deckBatch(bed,.035,.57)
+  for(const [on,level,z,w,d] of [[sloped,0,0,.69,.64],[deck,1.64,-.5,.52,.53]] as [Parts,number,number,number,number][]){
+    on.panel(0,level,z,w,.038,d,.047,alloy)
+    on.panel(0,level+.036,z,w-.045,.016,d-.045,.034,glass,'top',true)
     for(const side of [-1,1]){
       const x=side*w*.31
-      metal.rod([x-.043,1.68,z-d*.46],[x+.043,1.68,z-d*.46],.014,steel)
-      deck.panel(x,1.691,z+d*.34,.082,.014,.028,.011,graphite)
+      on.rod([x-.043,level+.04,z-d*.46],[x+.043,level+.04,z-d*.46],.014,steel)
+      on.panel(x,level+.051,z+d*.34,.082,.014,.028,.011,graphite)
     }
   }
+  sloped.finish()
 
   for(const side of [-1,1]){
     const x=side*.96
-    deck.panel(side*.392,1.18,1.09,.044,.465,.044,.012,teak)
+    deck.panel(side*.392,1.18,1.09,.044,.465,.044,.012,ivory)
     // Matching opening ports on the aft face of the coachroof.
     deck.panel(side*.844,1.558,1.067,.307,.019,.126,.033,carbon,'aft')
     deck.panel(side*.844,1.558,1.084,.269,.01,.092,.026,0x1c3046,'aft',true)
     for(const dx of [-.085,.085])metal.box(side*.844+dx,1.596,1.097,.038,.012,.012,steel)
-    deck.box(side*.22,1.516,2.13,.022,.218,1.215,teak)
-    for(let i=0;i<2;i++)deck.box(side*.232,1.47+i*.074,2.13,.005,.004,1.209,caulk)
+    // Folded leaf of the table, in pale oak.
+    deck.box(side*.225,1.475,2.13,.02,.3,1.215,oak)
     // Bench lids, rounded coamings and a pad for the sheet winch.
     deck.panel(x,1.032,2.242,.702,.44,2.36,.063,ivory)
-    boards(x,1.495,2.242,.635,2.33,8)
+    // White moulded bench under a grey cushion, not a teak lid.
+    deck.panel(x,1.46,2.242,.6,.041,2.28,.034,cushion)
     deck.panel(side*1.345,1.031,2.235,.234,.706,2.42,.101,ivory)
     const inward=side>0?'port':'starboard'
     for(const z of [1.676,2.791]){
@@ -246,8 +266,8 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
       metal.box(side*.588,1.368,z,.006,.011,.022,graphite)
     }
     for(const z of [1.35,2.21,3.11])metal.box(side*1.147,1.503,z,.068,.01,.092,steel)
-    for(const z of [-1.84,-.84,.17])metal.disc(side*.779,1.604,z,.019,.102,steel)
-    metal.rod([side*.779,1.706,-1.84],[side*.779,1.706,.17],.017,steel)
+    for(const z of [-1.5,-.67,.17])metal.disc(side*.779,1.604,z,.019,.102,steel)
+    metal.rod([side*.779,1.706,-1.5],[side*.779,1.706,.17],.017,steel)
     // Wheel pedestal and recessed instrument display.
     const hx=.99*side
     deck.panel(hx,1.034,3.544,.312,.061,.337,.053,ivory)
@@ -274,9 +294,6 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     deck.disc(hx,1.888,3.54,.056,.026,glass)
     // Aft lockers and stainless mooring cleats.
     deck.panel(side*1.446,1.03,4.402,.236,.409,.698,.042,ivory)
-    boards(side*1.446,1.464,4.402,.21,.679,3)
-    // Leave the split backstay clear as it descends to its chainplate.
-    metal.panel(side*1.284,1.038,4.764,.057,.042,.095,.012,alloy)
     // The seat starts behind the calves of whoever stands at the wheel.
     deck.box(side*1.056,1.423,4.492,.561,.031,.252,ivory)
     deck.panel(side*1.056,1.435,4.492,.561,.021,.252,.025,ivory)
@@ -320,13 +337,13 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
 }
 
 function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof lines>){
-  // Fractional sloop with two pairs of swept spreaders and split backstay.
+  // Fractional sloop with two pairs of swept spreaders. As on the real
+  // boat there is no backstay, which leaves the helms clear.
   metal.disc(0,1.647,-1.1,.14,.076,alloy)
   metal.loft(extrusion(.071,.105,[1.723,13.915],(u,v,t)=>[u,t,-1.1+v]),steel)
   deck.box(0,13.94,-1.1,.15,.05,.222,graphite)
   metal.disc(0,13.965,-1.1,.008,.277,alloy)
   metal.rod([0,1.32,-4.94],[0,12.82,-1.1],.012,alloy)
-  metal.rod([0,3.82,4.05],[0,13.91,-1.1],.008,alloy)
   const spar=deckBatch(boom,.39,.33)
   // The boom starts clear of the mast, on a toggle and its pin.
   spar.loft(extrusion(.056,.074,[.19,4.22],(u,v,t)=>[-u,v,t]),steel)
@@ -336,6 +353,8 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
   spar.rod([0,-.815,0],[0,-.064,1.045],.032,alloy)
   spar.rod([0,-.815,0],[0,-.491,.449],.046,steel)
   spar.box(0,-.101,1.08,.118,.13,.116,graphite)
+  // Eyes for the two blocks of the mainsheet, which hang and swivel in `sheet`.
+  for(const x of [-.039,.039])spar.rod([x,-.16,1.08],[x,-.178,1.08],.008,alloy)
   spar.box(0,0,4.242,.118,.152,.057,graphite)
   spar.finish()
   // Tapered moulding over the anchor roller. Stations run aft, ending
@@ -363,7 +382,6 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
     metal.rod(upper,[0,12.82,-1.1],.008,alloy)
     metal.rod(base,[0,6.04,-1.1],.007,alloy)
     metal.rod(lower,[0,9.55,-1.1],.007,alloy)
-    metal.rod([side*1.284,1.075,4.74],[0,3.82,4.05],.008,alloy)
     for(let i=0;i<3;i++){
       const x=side*(.49+i*.078),line=[0xc3b36f,0x347c92,0xa24836][i]
       const end:Point[]=[[side*.092,13.7-i*.49,-1.1+i*.017],[side*.125,1.804,-1.1+i*.066],
@@ -376,7 +394,8 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
       metal.box(x,1.738,.302,.03,.017,.16,alloy)
     }
     metal.disc(side*.738,1.647,-.02,.055,.065,alloy)
-    deck.disc(side*.738,1.712,-.02,.043,.036,graphite)
+    // Post of the stand-up block. Its wheel and plates are in `sheet`.
+    deck.disc(side*.738,1.712,-.02,.017,.05,graphite)
     const [x,y,z]=guards(metal,side,true)
     deck.box(x,y-.063,z,.049,.071,.114,side===1?0x17836e:0xb33928)
   }
@@ -430,36 +449,86 @@ function steering(parent:T.Group,side:number){
   }
 }
 
-// One dynamic draw for the four falls of the mainsheet. Use the local
-// boom rotation only, as the boat group already carries heel and pitch.
+// One dynamic draw for the mainsheet. On each side the rope leaves the
+// becket of the deck block, turns over the wheel under the boom, comes
+// back down, turns under the deck wheel and leads aft to the roof winch.
+// Use the local boom rotation only: the boat group carries heel and pitch.
+const groove=.027,lay=groove+.007
 function sheet(boat:T.Group,boom:T.Group){
-  const steps=7
+  const steps=7,over=6,under=5,each=2*steps+over+under+1
   const rope=new T.InstancedMesh(new T.CylinderGeometry(.007,.007,1,7,1,true),
-    cord(0xd8b369,3),4*steps)
+    cord(0xd8b369,3),2*each)
   rope.instanceMatrix.setUsage(T.DynamicDrawUsage)
   rope.frustumCulled=false
   boat.add(rope)
+  const wheels=sheaves(boat,4,'Roldanas de la mayor Oceanis'),cases=shells(boat,4,'Motones de la mayor Oceanis')
+  const braid=rope.material as T.MeshStandardMaterial
   const pose=new T.Object3D(),axis=new T.Vector3(0,1,0),delta=new T.Vector3()
-  const start=new T.Vector3(),end=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3()
-  return (load:number)=>{
-    let index=0
-    for(const side of [-1,1])for(const d of [-.025,.025]){
-      start.set(side*.738,1.747,-.02+d)
-      end.set(side*.039,-.155,1.08+d).applyQuaternion(boom.quaternion).add(boom.position)
-      p.copy(start)
-      for(let i=1;i<=steps;i++){
-        const f=i/steps
-        q.lerpVectors(start,end,f)
-        q.y-=.27*f*(1-f)*Math.max(0,1-4*load)
-        delta.subVectors(q,p)
-        pose.position.lerpVectors(p,q,.5)
-        pose.scale.set(1,delta.length()+.001,1)
-        pose.quaternion.setFromUnitVectors(axis,delta.normalize())
-        pose.updateMatrix()
-        rope.setMatrixAt(index++,pose.matrix)
-        p.copy(q)
-      }
+  const p=new T.Vector3(),q=new T.Vector3(),low=new T.Vector3(),high=new T.Vector3()
+  const u=new T.Vector3(),e=new T.Vector3(),pin=new T.Vector3(),lead=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
+  let index=0
+  function segment(flip=false){
+    if(flip)delta.subVectors(p,q)
+    else delta.subVectors(q,p)
+    pose.position.lerpVectors(p,q,.5)
+    pose.scale.set(1,delta.length()+.001,1)
+    pose.quaternion.setFromUnitVectors(axis,delta.normalize())
+    pose.updateMatrix()
+    rope.setMatrixAt(index++,pose.matrix)
+    p.copy(q)
+  }
+  function fall(from:T.Vector3,to:T.Vector3,sag:number,flip:boolean){
+    p.copy(from)
+    for(let i=1;i<=steps;i++){
+      const f=i/steps
+      q.lerpVectors(from,to,f)
+      q.y-=sag*f*(1-f)
+      segment(flip)
     }
+  }
+  return (load:number)=>{
+    index=0
+    const sag=.27*Math.max(0,1-4*load)
+    let run=0
+    for(const side of [-1,1]){
+      low.set(side*.738,1.8,-.02)
+      high.set(side*.039,-.215,1.08).applyQuaternion(boom.quaternion).add(boom.position)
+      const gap=high.distanceTo(low)
+      u.subVectors(high,low).divideScalar(gap)
+      // Both wheels lie in the plane of the falls, one fall ahead of the other.
+      e.set(0,0,1).addScaledVector(u,-u.z).normalize()
+      pin.crossVectors(u,e)
+      a.copy(low).addScaledVector(u,1.62*groove)
+      b.copy(high).addScaledVector(e,lay)
+      fall(a,b,sag,false)
+      for(let i=1;i<=over;i++){
+        const t=Math.PI*i/over
+        q.copy(high).addScaledVector(e,lay*Math.cos(t)).addScaledVector(u,lay*Math.sin(t))
+        segment()
+      }
+      a.copy(low).addScaledVector(e,-lay)
+      b.copy(p)
+      fall(b,a,sag,true)
+      // Leave the deck wheel where the rope already points at the winch.
+      lead.set(side*.678,1.775,.87).sub(low)
+      const turn=Math.atan2(lead.dot(e),-lead.dot(u))
+      for(let i=1;i<=under;i++){
+        const t=turn*i/under
+        q.copy(low).addScaledVector(e,-lay*Math.cos(t)).addScaledVector(u,-lay*Math.sin(t))
+        segment(true)
+      }
+      q.set(side*.678,1.775,.87)
+      segment(true)
+      const k=side<0?0:2
+      wheels.set(k,high,pin,groove,turnOf(gap,groove),.02)
+      wheels.set(k+1,low,pin,groove,-turnOf(2*gap,groove),.02)
+      cases.set(k,high,pin,u,groove,.02)
+      cases.set(k+1,low,pin,u,groove,.02)
+      run+=gap
+    }
+    // The rope runs through as the boom swings: one texture offset, with
+    // the falls that come down laid the other way round.
+    braid.map!.offset.y=braid.bumpMap!.offset.y=(run/.1)%1
     rope.instanceMatrix.needsUpdate=true
   }
 }
@@ -471,7 +540,7 @@ export function buildCruiser(boat:T.Group,tiller:T.Group,boom:T.Group){
     [-1.735,-.513,1.071,.091],[-1.757,-.797,1.612,.165],
     [-1.89,-.826,1.752,.188],[-1.978,-.775,1.664,.13],[-2,-.662,1.477,.018]])
   const running=lines(boat)
-  joinery(deck,metal,running)
+  joinery(boat,deck,metal,running)
   standingRig(deck,metal,boom,running)
   running.finish()
   const {door,sill,lintel,roof}=saloon

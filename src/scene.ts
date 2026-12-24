@@ -456,7 +456,7 @@ export async function makeScene(){
       // roll, pitch and yaw even while the boat is moving.
       if(cat)focus.set(...traveller(s.boom))
       else if(cruiser)focus.set(1.345,1.88,2.97)
-      else if(dinghy)focus.set(0,.198,.29)
+      else if(dinghy)focus.set(0,.35,.1)
       else focus.set(.766,.92,.243)
       const elevation=T.MathUtils.clamp(.64+pitch,.31,1.39)
       const radius=(cat?.50:dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)

@@ -1,4 +1,5 @@
 import * as T from 'three/webgpu'
+import {sheaves,turnOf} from './sheaves.ts'
 import {boardRise} from './samil-bank.ts'
 import {cord,lines} from './ropework.ts'
 import {dinghyFrame} from './sections.ts'
@@ -21,12 +22,12 @@ function shell(){
   const end=2.115
   // Additional stations around the ends of the recessed footwell.
   const sections=[...Array.from({length:97},(_,i)=>end*(i/48-1)),
-    .199,.205,.22,.24,.262,.29,1.445,1.47,1.49,1.508,1.52,1.535].sort((a,b)=>a-b)
+    .192,.196,.199,.202,.205,.208,.212,.22,.24,.262,.29,1.445,1.47,1.49,1.508,1.52,1.535].sort((a,b)=>a-b)
   function section(z:number){
     const {w,edge,bottom,crown}=dinghyFrame(z)
     const deck=(r:number)=>edge+crown*(1-r*r)
-    const recess=T.MathUtils.smoothstep(z,.20,.265)*(1-T.MathUtils.smoothstep(z,1.46,1.53))
-    const well=Math.min(.53*w,.285+.046*recess-.208*(1-T.MathUtils.smoothstep(z,.19,.42)))
+    const recess=T.MathUtils.smoothstep(z,.208,.265)*(1-T.MathUtils.smoothstep(z,1.46,1.53))
+    const well=Math.min(.53*w,.285+.046*recess-.208*(1-T.MathUtils.smoothstep(z,.188,.212)))
     const floor=deck(well/w)-(deck(well/w)-.052)*recess
     const side:Point[]=[]
     const at=(x:number,y:number)=>side.push([x,y,z])
@@ -80,7 +81,9 @@ function shell(){
         for(let j=a;j<=b;j++){
           const z=row[0][2]
           const paint=Math.abs(z)>2.045&&j>=18?gel:
-            j>=20&&(z<.17||z>1.56)?(j===26?gel:nonslip):tint
+            j>=20&&(z<.186||z>1.56)?(j===26?gel:nonslip):
+            // The upright forward wall of the footwell is smooth gelcoat.
+            tint===foot&&z<.27?inside:tint
           const k=vertex(row[j],s,paint)
           if(i>0&&j>a){
             face(k-stride-1,k-stride,k-1,s)
@@ -123,6 +126,9 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   const sheet=0xf28a28,red=0xc8362b,blue=0x1c71b1
   // Unstayed two-piece mast, deck collar, gooseneck and vang.
   const mast=-1.22
+  // The ratchet stands on the deck at the front lip of the footwell, with
+  // the forward boom block plumb above it when the sail is sheeted home.
+  const ratchetZ=.1,seat=deckHeight(0,ratchetZ)-.052,boomBlock=ratchetZ-mast
   aluminium.disc(0,.24,mast,.071,.043,grey)
   parts.disc(0,.28,mast,.054,.022,black)
   aluminium.disc(0,.30,mast,.033,2.57,steel)
@@ -131,7 +137,7 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   parts.disc(0,6.045,mast,.031,.025,black)
   aluminium.disc(0,.855,mast,.042,.069,grey)
   spar.rod([0,0,.023],[0,0,2.72],.031,steel)
-  for(const z of [.044,.68,1.51,2.62,2.705])spar.rod([0,0,z-.02],[0,0,z+.02],.035,black)
+  for(const z of [.044,.68,boomBlock,2.62,2.705])spar.rod([0,0,z-.02],[0,0,z+.02],.035,black)
   spar.rod([0,-.576,0],[0,-.042,.68],.009,black)
   spar.rod([.014,-.565,0],[.014,-.042,.68],.005,red)
   spar.rod([-.014,-.565,0],[-.014,-.042,.68],.005,red)
@@ -259,46 +265,46 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     }
   }
   // Swivel base, compression spring, flanges and recessed fixing heads.
-  parts.disc(0,.055,.29,.053,.012,black)
-  aluminium.disc(0,.067,.29,.044,.008,steel)
-  parts.disc(0,.075,.29,.019,.083,black)
+  parts.disc(0,seat+.055,ratchetZ,.053,.012,black)
+  aluminium.disc(0,seat+.067,ratchetZ,.044,.008,steel)
+  parts.disc(0,seat+.075,ratchetZ,.019,.083,black)
   for(let i=0;i<6;i++){
     const a=i*Math.PI/3
-    aluminium.disc(.034*Math.cos(a),.075,.29+.034*Math.sin(a),.005,.003,grey)
-    aluminium.disc(0,.081+.012*i,.29,.024,.004,grey)
-    parts.disc(0,.084+.012*i,.29,.022,.004,black)
+    aluminium.disc(.034*Math.cos(a),seat+.075,ratchetZ+.034*Math.sin(a),.005,.003,grey)
+    aluminium.disc(0,seat+.081+.012*i,ratchetZ,.024,.004,grey)
+    parts.disc(0,seat+.084+.012*i,ratchetZ,.022,.004,black)
   }
-  aluminium.disc(0,.154,.29,.034,.006,grey)
-  aluminium.disc(0,.158,.29,.018,.041,steel)
+  aluminium.disc(0,seat+.154,ratchetZ,.034,.006,grey)
+  aluminium.disc(0,seat+.158,ratchetZ,.018,.041,steel)
   const rim=.026+.0055
   function sheave(group:ReturnType<typeof deckBatch>,z:number,y:number){
-    group.rod([-.014,y,z],[.014,y,z],.026,black)
+    // Axle and hub caps. The wheel is one of `wheels`, so that it can turn.
     group.rod([-.022,y,z],[.022,y,z],.009,steel)
     for(const side of [-1,1]){
-      group.rod([side*.014,y,z],[side*.018,y,z],.033,grey)
+      group.rod([side*.015,y,z],[side*.018,y,z],.012,grey)
       group.rod([side*.019,y,z],[side*.023,y,z],.008,steel)
     }
   }
   const swivel=new T.Group()
   swivel.name='Motón de carraca'
-  swivel.position.z=.29
+  swivel.position.set(0,seat,ratchetZ)
   boat.add(swivel)
   const ratchet=deckBatch(swivel,.36,.28)
   sheave(ratchet,0,.213)
   for(const side of [-1,1]){
     ratchet.rod([side*.015,.211,0],[side*.015,.173,0],.007,grey)
-    for(let i=0;i<6;i++){
-      const a=i*Math.PI/3
-      const cy=.213+.023*Math.cos(a),cz=.023*Math.sin(a)
-      ratchet.rod([side*.017,cy,cz],[side*.019,cy,cz],.004,black)
-    }
   }
   ratchet.finish()
-  for(const z of [1.51,2.62]){
+  for(const z of [boomBlock,2.62]){
     spar.disc(0,-.062,z,.009,.038,grey)
     sheave(spar,z,-.073)
   }
-  spar.rod([0,-.073-rim,1.51],[0,-.073-rim,2.62],.0055,sheet)
+  // The sheet lies over both wheels and along the underside of the boom.
+  spar.rod([0,-.073+rim,boomBlock],[0,-.073+rim,2.62],.0055,sheet)
+  for(const [z,way] of [[boomBlock,-1],[2.62,1]]){
+    const arc=(i:number):Point=>[0,-.073+rim*Math.cos(i*Math.PI/10),z+way*rim*Math.sin(i*Math.PI/10)]
+    for(let i=0;i<5;i++)spar.rod(arc(i),arc(i+1),.0055,sheet)
+  }
   // Transom stock, kick-up rudder cheeks, tiller and hinged extension.
   for(const y of [.031,.145]){
     aluminium.rod([0,y,2.109],[0,y,2.15],.016,grey)
@@ -378,6 +384,12 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   traveler.rod([0,0,-.021],[0,0,.021],.009,steel)
   traveler.disc(0,.018,0,.011,.028,steel)
   sheave(traveler,0,.058)
+  // Half a turn under the wheel joins the two falls. The car only slides,
+  // so the turn is part of it.
+  for(let i=0;i<8;i++){
+    const arc=(j:number):Point=>[0,.058-rim*Math.sin(j*Math.PI/8),-rim*Math.cos(j*Math.PI/8)]
+    traveler.rod(arc(i),arc(i+1),.0055,sheet)
+  }
   traveler.finish()
   boat.add(car)
   // The loaded spans end just above the floor. Two and a quarter
@@ -422,6 +434,8 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
     }
   }
   const lead=new T.Vector3()
+  // Ratchet, the two boom blocks and the traveller block, in one draw.
+  const wheels=sheaves(boat,4,'Roldanas de la escota ILCA'),hub=new T.Vector3(),pin=new T.Vector3(),aft=new T.Vector3()
   return (helm:number,load:number,down=1,lift=0,hand?:Point)=>{
     // Retain some blade below the hull even at the upper stop to clear the boom.
     board.position.y=boardRise(down)
@@ -455,21 +469,34 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
       end.set(0,-.073,2.62+side*rim).applyQuaternion(boom.quaternion).add(boom.position)
       span(i+2,loose)
     }
+    // Each wheel turns by the rope that has run over it since the boom
+    // was amidships: one gap at the car, two on the boom and all of it
+    // at the ratchet.
+    hub.set(car.position.x,car.position.y+.058,car.position.z)
+    aft.set(0,-.073,2.62).applyQuaternion(boom.quaternion).add(boom.position)
+    const stern=hub.distanceTo(aft)
+    wheels.set(0,hub,pin.set(1,0,0),.026,turnOf(stern,.026),.028)
+    pin.set(1,0,0).applyQuaternion(boom.quaternion)
+    wheels.set(1,aft,pin,.026,-turnOf(2*stern,.026),.028)
+    hub.set(0,-.073,boomBlock).applyQuaternion(boom.quaternion).add(boom.position)
+    wheels.set(2,hub,pin,.026,-turnOf(2*stern,.026),.028)
+    const fore=hub.distanceTo(aft.set(0,seat+.213,ratchetZ))
     // Bisect the change in horizontal direction between the sheet
     // coming down from the boom and the working hand. The half turn
     // underneath the sheave uses that same swivel axis.
     if(hand)lead.set(...hand)
     else lead.set(.128,.069,.366)
-    end.set(0,-.073,1.51-rim).applyQuaternion(boom.quaternion).add(boom.position)
+    end.set(0,-.073,boomBlock-rim).applyQuaternion(boom.quaternion).add(boom.position)
     const delta=Math.atan2(lead.x-end.x,lead.z-end.z)
     swivel.rotation.y=delta
+    wheels.set(3,aft,pin.set(Math.cos(delta),0,-Math.sin(delta)),.026,turnOf(2*stern+fore,.026),.028)
     const dx=rim*Math.sin(delta),dz=rim*Math.cos(delta)
-    start.set(-dx,.213,.29-dz)
+    start.set(-dx,seat+.213,ratchetZ-dz)
     span(4,loose)
     p.copy(start)
     for(let i=1;i<=segments;i++){
       const a=Math.PI*i/segments
-      q.set(-dx*Math.cos(a),.213-rim*Math.sin(a),.29-dz*Math.cos(a))
+      q.set(-dx*Math.cos(a),seat+.213-rim*Math.sin(a),ratchetZ-dz*Math.cos(a))
       segment(9*segments+i-1)
     }
     start.copy(p)

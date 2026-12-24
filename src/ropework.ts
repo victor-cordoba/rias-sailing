@@ -165,8 +165,10 @@ export function headsailSheets(group:T.Group,cruiser:boolean){
       const run=routes[row]
       run.update(tip,angle,load)
       tube.write(row,run.points)
-      place(2*row,run.car)
-      place(2*row+1,run.turn)
+      // Both wheels carry the same rope, so they turn by the same length.
+      const paid=tip.distanceTo(run.car.enter)
+      place(2*row,run.car,paid)
+      place(2*row+1,run.turn,paid)
     }
   }
 }

@@ -9,15 +9,13 @@ const alloy=0xa1acaf,graphite=0x233640,black=0x182127,hook=0xc3caca
 type Parts=ReturnType<typeof deckBatch>
 
 // Three-sheave mainsheet tackle. Local origin is the sheave axis.
-// The shells and the pins rotate with the boom or travel along the aft track.
+// The plates and the pins rotate with the boom or travel along the aft track.
 function blocks(p:Parts,y:number,z:number,sign:number){
-  for(const i of [-1,0,1]){
-    const x=i*.016
-    p.rod([x-.006,y,z],[x+.006,y,z],.023,0x434d53)
-  }
+  // Thin plates between the wheels, with the faces of the wheels in view.
+  // The three wheels turn with the sheet and are drawn by the crew module.
   for(const i of [-3,-1,1,3]){
     const x=i*.008
-    p.rod([x-.002,y,z],[x+.002,y,z],.027,black)
+    p.rod([x-.0012,y,z],[x+.0012,y,z],.009,black)
     p.rod([x,y,z],[x,y+sign*.036,z],.007,alloy)
   }
   p.rod([-.031,y,z],[.031,y,z],.007,hook)
@@ -103,8 +101,9 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
     // Black jib track, cheek block, red and blue cam jaws.
     rig.box(.592*side,meshY+.082,frontBeam,.716,.026,.064,black)
     const fair=side*.532
-    rig.disc(fair,meshY+.098,frontBeam,.028,.029,0xdee1d6)
-    rig.disc(fair,meshY+.126,frontBeam,.031,.005,graphite)
+    // Pin and cap of the turning block. Its wheel follows the sheet.
+    rig.disc(fair,meshY+.094,frontBeam,.007,.04,hook)
+    rig.disc(fair,meshY+.128,frontBeam,.012,.005,graphite)
     rig.box(fair,meshY+.081,frontBeam+.062,.105,.024,.056,graphite)
     for(const k of [-1,1]){
       rig.disc(fair+.023*k,meshY+.094,frontBeam+.068,.019,.029,side<0?0xab4025:0x1a657c)

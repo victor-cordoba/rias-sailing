@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {bracket,sheaveRadius,type sheetRoute} from './sheet-route.ts'
 import type {batch} from './deck.ts'
 import {roofAt} from './deck-hardware.ts'
+import {sheaves,turnOf} from './sheaves.ts'
 
 type Parts=ReturnType<typeof batch>
 type Block=ReturnType<typeof sheetRoute>['car']
@@ -39,15 +40,15 @@ export function blockFeet(metal:Parts,cruiser:boolean,side:number,mould?:Parts){
   }
 }
 
-// The four sheaves, grooves, cheek plates, bushings and pivot pins
-// share a single draw. The axis follows the two tangents of the rope.
+// The four hubs share a single draw and the four wheels another. The axis
+// follows the two tangents of the rope.
 export function sheetBlocks(group:T.Group){
+  // Hub caps, bushing and pivot pin. The wheel between them is drawn by
+  // `sheaves`, which lets it turn with the rope and keeps its face in view.
   const half=[
     [0,.022,inox],[.005,.022,inox],[.005,.020,graphite],
-    [.008,.020,graphite],[.009,.017,inox],[.022,.017,inox],
-    [.036,.014,alloy],[.037,.012,alloy],[.036,.010,inox],
-    [.025,.009,graphite],[.033,.008,graphite],[.032,.0068,graphite],
-    [sheaveRadius,.0049,graphite],[sheaveRadius,0,graphite]
+    [.008,.020,graphite],[.009,.017,inox],[.014,.017,inox],
+    [.016,.014,alloy],[.016,.0105,alloy],[.006,.0098,graphite],[.006,0,graphite]
   ]
   const profile=half.slice(0,-1).map(([r,h,c])=>[r,-h,c]).concat(half.slice().reverse())
   const geometry=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),24)
@@ -65,8 +66,11 @@ export function sheetBlocks(group:T.Group){
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   mesh.frustumCulled=false
   group.add(mesh)
+  const wheels=sheaves(group,4,'Roldanas de las escotas')
   const pose=new T.Object3D(),up=new T.Vector3(0,1,0)
-  return (i:number,{hub,axis}:Block)=>{
+  /** `run` is the length of sheet between the clew and this block. */
+  return (i:number,{hub,axis}:Block,run:number)=>{
+    wheels.set(i,hub,axis,sheaveRadius,turnOf(run,sheaveRadius),.019)
     pose.position.copy(hub)
     pose.quaternion.setFromUnitVectors(up,axis)
     pose.updateMatrix()

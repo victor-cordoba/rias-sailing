@@ -1,6 +1,8 @@
 import {grounds} from './gaspar-crew.ts'
 import * as T from 'three/webgpu'
 import {cord} from './ropework.ts'
+import {sheaves,turnOf} from './sheaves.ts'
+import {block} from './sheet-route.ts'
 import {skipperFigure,crewFrames,mate,type SkipperId} from './skipper.ts'
 import type {State} from './sim.ts'
 import {catPose} from './cat-pose.ts'
@@ -15,7 +17,7 @@ const steel=0x899ca8,black=0x192934,orange=0xd96233,ivory=0xefe6c9
 function strands(group:T.Group,braid:boolean){
   const tube=new T.CylinderGeometry(1,1,1,braid?9:6,1,true)
   const material=braid?cord(0xffffff,10):new T.MeshStandardMaterial({roughness:.37,metalness:.29})
-  const mesh=new T.InstancedMesh(tube,material,48)
+  const mesh=new T.InstancedMesh(tube,material,braid?80:48)
   mesh.name=braid?'Cat 16 · Escotas':'Cat 16 · Trapecios'
   mesh.frustumCulled=false
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -58,6 +60,11 @@ export function catCrew(group:T.Group){
     actor.mesh.visible=true
   }
   const clew=new T.Vector3(),tip=new T.Vector3()
+  // Six wheels of the mainsheet and the two turning blocks of the jib.
+  const wheels=sheaves(group,8,'Cat 16 · Roldanas'),lay=.022
+  const leads=[block([0,0,0],.026),block([0,0,0],.026)],round=Array.from({length:5},()=>new T.Vector3())
+  const high=new T.Vector3(),low=new T.Vector3(),pull=new T.Vector3(),hub=new T.Vector3()
+  const fore=new T.Vector3(),pin=new T.Vector3()
   function update(s:State,id:SkipperId,helm:number,boom:T.Group,jib:T.Group,head:T.Mesh,
     showHelm:boolean,showCrew:boolean){
     const aboard=showHelm||showCrew
@@ -67,11 +74,39 @@ export function catCrew(group:T.Group){
     if(showCrew)show(mate(id),forward)
     const angle=Math.atan2(boom.quaternion.y,boom.quaternion.w)*360/Math.PI
     const car=traveller(angle)
-    // Six falls, each offset to the corresponding cheek of a sheave.
-    for(let i=-1;i<=1;i++)for(const k of [-1,1]){
-      const z=k*.022
-      tip.set(.016*i,-.096,2.531+z).applyQuaternion(boom.quaternion).add(boom.position)
-      sheet.line(plus(car,[.016*i,.057,z]),tip.toArray(),.0047,orange)
+    // Six falls, tangent to the three wheels of each block, joined by half
+    // a turn over the boom wheels and under the ones on the car.
+    high.set(0,-.096,2.531).applyQuaternion(boom.quaternion).add(boom.position)
+    low.set(car[0],car[1]+.057,car[2])
+    const gap=high.distanceTo(low)
+    pull.subVectors(high,low).divideScalar(gap)
+    for(let i=-1;i<=1;i++){
+      for(const k of [-1,1]){
+        tip.set(.016*i,-.096,2.531+k*lay).applyQuaternion(boom.quaternion).add(boom.position)
+        sheet.line(plus(car,[.016*i,.057,k*lay]),tip.toArray(),.0047,orange)
+      }
+      for(const top of [true,false]){
+        hub.set(.016*i,top?-.096:0,top?2.531:0)
+        if(top){
+          hub.applyQuaternion(boom.quaternion).add(boom.position)
+          fore.set(0,0,1).applyQuaternion(boom.quaternion)
+          pin.set(1,0,0).applyQuaternion(boom.quaternion)
+        }else{
+          hub.add(low)
+          fore.set(0,0,1)
+          pin.set(1,0,0)
+        }
+        let from=hub.clone().addScaledVector(fore,-lay).toArray()
+        for(let j=1;j<=4;j++){
+          const a=Math.PI*j/4
+          const to=hub.clone().addScaledVector(fore,-lay*Math.cos(a)).addScaledVector(pull,(top?lay:-lay)*Math.sin(a)).toArray()
+          sheet.line(from,to,.0047,orange)
+          from=to
+        }
+        // The rope reaches the boom wheels after an odd number of falls.
+        const n=2*(i+1)+(top?1:2)
+        wheels.set((i+1)*2+(top?0:1),hub,pin,lay-.0047,(top?1:-1)*turnOf(n*gap,lay-.0047),.011)
+      }
     }
     const fair=plus(car,[0,.025,-.067])
     sheet.line(plus(car,[0,.057,-.022]),fair,.0047,orange)
@@ -93,9 +128,15 @@ export function catCrew(group:T.Group){
       const a:Point=clew.toArray()
       const mid=plus(mix(a,guide,.52),[0,active?0:-.074,0])
       sheet.line(a,mid,.0044,colour)
-      sheet.line(mid,guide,.0044,colour)
-      const exit=plus(guide,[0,0,.072])
-      sheet.line(guide,exit,.0044,colour)
+      // Round the outboard side of the wheel and aft into the jaws.
+      const exit=plus(guide,[0,0,.072]),turn=leads[side<0?0:1]
+      turn.hub.fromArray(guide)
+      turn.bend(tip.fromArray(mid),hub.fromArray(exit))
+      turn.write(round,0,4)
+      sheet.line(mid,round[0].toArray(),.0044,colour)
+      for(let j=0;j<4;j++)sheet.line(round[j].toArray(),round[j+1].toArray(),.0044,colour)
+      sheet.line(round[4].toArray(),exit,.0044,colour)
+      wheels.set(side<0?6:7,turn.hub,turn.axis,.0216,turnOf(clew.distanceTo(turn.hub),.0216),.016)
       if(aboard)sheet.line(exit,active?forward.sheet:[side*.45,meshY+.017,.068],.0044,colour)
       else{
         const land=rest(.48*side,-.085),end=rest(.39*side,.145)
