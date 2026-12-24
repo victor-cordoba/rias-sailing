@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {SailMaterial} from './sail-material.ts'
 import {cord} from './ropework.ts'
 import {raised,sprit as runOut,spritAxis,type Kite} from './kite-trim.ts'
-import {lazySheet,leeSheet,sheetColour} from './kite-sheets.ts'
+import {aftBlock,kiteWheels,lazySheet,leeSheet,sheetColour} from './kite-sheets.ts'
 import {girth,kiteTall,locker,patches,sailOf,seams,selvedges,type Design} from './kite-art.ts'
 import {noise} from './noise.ts'
 
@@ -234,6 +234,7 @@ export function spinnaker(group:T.Group){
       a.copy(b)
     }
   }
+  const hub=new T.Vector3()
   return (k:Kite,angle:number,time:number,water?:Water)=>{
     root.visible=k.hoist>0
     sea=water
@@ -262,6 +263,9 @@ export function spinnaker(group:T.Group){
       // change jobs, not places.
       rope(leeSheet(lee,clew,mix(.55,.02,k.fill)),sheetColour(lee))
       rope(lazySheet(-lee,foot),sheetColour(-lee))
+      kiteWheels.turn(lee,hub.fromArray(clew).distanceTo(end.fromArray(aftBlock(lee))))
+      const [fx,fy,fz]=foot[foot.length-1]
+      kiteWheels.turn(-lee,hub.set(fx,fy,fz).distanceTo(end.fromArray(aftBlock(-lee))))
       rope([top,[0,9.75,-.7]],0xe6d9b8)
       rope([[.085,deck+.05,tip],tack],0xc4673f)
     }

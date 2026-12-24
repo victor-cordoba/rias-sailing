@@ -1,6 +1,8 @@
 import {station} from './hull.ts'
 import type {batch} from './deck.ts'
 import type {lines} from './ropework.ts'
+import * as T from 'three/webgpu'
+import {sheaves,turnOf} from './sheaves.ts'
 
 // Gennaker sheets of the J/80. The builder's class specification gives four
 // blocks and two cam cleats: one block aft on each quarter and a ratchet at
@@ -8,8 +10,10 @@ import type {lines} from './ropework.ts'
 type P=[number,number,number]
 export const sheetColour=(side:number)=>side<0?0xd9532f:0x2a7f8c
 const wheel=.032,bench=.765
+/** Bottom of the groove of the four wheels. */
+export const groove=wheel-.006
 export const aftBlock=(side:number):P=>[side*1.052,.768,3]
-const ratchet=(side:number):P=>[side*1.128,.752,1.8]
+export const ratchet=(side:number):P=>[side*1.128,.752,1.8]
 /** Where the moving part meets the wheel of the aft block. */
 export const sheetEnd=(side:number):P=>[side*(1.052+wheel),.768,3]
 
@@ -49,6 +53,23 @@ export function lazySheet(side:number,foot:readonly P[],steps=24):P[]{
   return path
 }
 
+// The four wheels stay on deck while the sail is below, so the deck builds
+// them and the sail, which is made on its first hoist, only turns them.
+// Each pair turns by the length of its own sheet from the sail to the block.
+const hub=new T.Vector3(),pin=new T.Vector3(0,1,0)
+let wheels:ReturnType<typeof sheaves>|undefined
+export const kiteWheels={
+  build(boat:T.Object3D){
+    wheels=sheaves(boat,4,'Roldanas del gennaker')
+    for(const side of [-1,1])kiteWheels.turn(side,0)
+  },
+  turn(side:number,paid:number){
+    const k=side<0?0:2
+    wheels?.set(k,hub.fromArray(aftBlock(side)),pin,groove,side*turnOf(paid,groove),.022)
+    wheels?.set(k+1,hub.fromArray(ratchet(side)),pin,groove,-side*turnOf(paid,groove),.022)
+  }
+}
+
 /** Fixed part: blocks, cleats and the tails that end coiled on the bench. */
 export function kiteTackle(deck:ReturnType<typeof batch>,metal:ReturnType<typeof batch>,running:ReturnType<typeof lines>){
   const alloy=0x67747d,inox=0xc4ced3,black=0x1a252c
@@ -58,8 +79,8 @@ export function kiteTackle(deck:ReturnType<typeof batch>,metal:ReturnType<typeof
       const {sheer}=station(z)
       metal.disc(x,sheer+.012,z,.03,.018,inox)
       metal.disc(x,sheer+.02,z,.009,y-sheer-.03,inox)
-      deck.disc(x,y-.011,z,wheel-.004,.022,black)
-      for(const h of [-.019,.012])metal.disc(x,y+h,z,wheel+.006,.006,ratcheted?black:alloy)
+      // Hub caps only: the wheel turns with the sheet and is drawn in `kite`.
+      for(const h of [-.019,.012])metal.disc(x,y+h,z,.012,.006,ratcheted?black:alloy)
       metal.disc(x,y+.018,z,.009,.007,inox)
     }
     const [ax,ay,az]=aftBlock(side),[rx,ry,rz]=ratchet(side)

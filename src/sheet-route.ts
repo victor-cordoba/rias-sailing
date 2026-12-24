@@ -32,27 +32,29 @@ export function drumAngle(x:number,z:number,radius:number,ex:number,ez:number){
   return Math.atan2(dz,dx)+Math.acos(radius/Math.hypot(dx,dz))
 }
 
-function block(centre:Point){
+/** One wheel and the rope that turns round it, between any two points. `reach`
+ * is the radius to the centre of the rope. The axis follows both tangents. */
+export function block(centre:Point,reach=runRadius){
   const hub=new T.Vector3(...centre),axis=new T.Vector3(),tangent=new T.Vector3()
   const ra=new T.Vector3(),rb=new T.Vector3(),enter=new T.Vector3(),leave=new T.Vector3()
   let arc=0
   function bend(a:T.Vector3,b:T.Vector3){
     ra.subVectors(a,hub)
     rb.subVectors(b,hub)
-    const A=Math.acos(Math.min(1,runRadius/ra.length())),B=Math.acos(Math.min(1,runRadius/rb.length()))
+    const A=Math.acos(Math.min(1,reach/ra.length())),B=Math.acos(Math.min(1,reach/rb.length()))
     ra.normalize();rb.normalize()
     axis.crossVectors(rb,ra).normalize()
     arc=2*Math.PI-Math.acos(T.MathUtils.clamp(ra.dot(rb),-1,1))-A-B
     ra.applyAxisAngle(axis,A)
     rb.applyAxisAngle(axis,-B)
-    enter.copy(hub).addScaledVector(ra,runRadius)
-    leave.copy(hub).addScaledVector(rb,runRadius)
+    enter.copy(hub).addScaledVector(ra,reach)
+    leave.copy(hub).addScaledVector(rb,reach)
   }
-  function write(points:T.Vector3[],start:number){
+  function write(points:T.Vector3[],start:number,count=steps){
     tangent.crossVectors(axis,ra)
-    for(let i=0;i<=steps;i++){
-      const a=arc*i/steps
-      points[start+i].copy(hub).addScaledVector(ra,runRadius*Math.cos(a)).addScaledVector(tangent,runRadius*Math.sin(a))
+    for(let i=0;i<=count;i++){
+      const a=arc*i/count
+      points[start+i].copy(hub).addScaledVector(ra,reach*Math.cos(a)).addScaledVector(tangent,reach*Math.sin(a))
     }
   }
   return {hub,axis,enter,leave,bend,write}
