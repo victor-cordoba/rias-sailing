@@ -22,6 +22,7 @@ export function registerToralla(area:Area){
   const road=area(span.x,span.z,span.angle)
   road.solid(0,crossingMid,span.width,crossingDepth)
   towerBody(plot)
+  jetty(area(pier.x,pier.z,0))
   return (height:Ground)=>{
     terraces(plot)
     viaduct(road,height)
@@ -51,6 +52,36 @@ function towerBody({put}:Site){
   put(pale,-2.6,roof+2.9,-.1,7.12,.86,6.16)
   put(steel,-4,roof+5.2,1,.19,4.2,.18)
   for(let j=0;j<=levels;j++)put(pale,0,first+storey*j,0,44.1,.285,18.02)
+}
+
+// Concrete jetty of the east shore with its landing across the end, where
+// the 2023 orthophoto shows it. Level, piles and rail are scenery.
+const pier={x:-5842,z:4667,length:86,head:24}
+function jetty({put,solid}:Site){
+  const top=3.3,half=pier.length/2
+  solid(0,0,pier.length,3.2)
+  solid(half-1.6,pier.head/2-1.6,3.2,pier.head)
+  put(0xc3beb1,0,top-.25,0,pier.length,.5,3.2)
+  put(0xc3beb1,half-1.6,top-.25,pier.head/2-1.6,3.2,.5,pier.head)
+  for(let u=-half+4;u<half;u+=8)for(const v of [-1.1,1.1])put(0x8f8d84,u,top/2-1.6,v,.55,top+2.2,.55,'wall')
+  for(let v=4;v<pier.head;v+=7)put(0x8f8d84,half-1.6,top/2-1.6,v,.55,top+2.2,.55,'wall')
+  for(let u=-half;u<=half-3.2;u+=2.4)put(steel,u,top+.5,-1.5,.07,1,.07,'balcony')
+  for(const y of [.55,1])put(steel,-1.6,top+y,-1.5,pier.length-3.2,.06,.06,'balcony')
+  // Ladder and two bollards on the landing.
+  for(const v of [3,pier.head-4])put(0x3c4144,half-.6,top+.22,v,.34,.44,.34,'balcony')
+  for(const u of [-.25,.25])put(steel,half+.08,top-1.5,pier.head/2+u,.06,3.6,.06,'balcony')
+}
+
+// Pines stand in one grove between the tower and the bridge. West of it
+// lie the lawn, the road and the gardens of the houses.
+const pines:[number,number][]=[[-5905,4640],[-5888,4740],[-5898,4832],[-5968,4842],[-6032,4812],[-6022,4742],[-5962,4662]]
+function inGrove(x:number,z:number){
+  let inside=false
+  for(let i=0,j=pines.length-1;i<pines.length;j=i++){
+    const [ax,az]=pines[i],[bx,bz]=pines[j]
+    if(az>z!==bz>z&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside
+  }
+  return inside
 }
 
 function terraces({put}:Site){
@@ -152,6 +183,7 @@ function gardens(area:Area,height:Ground){
     }
     if(Math.abs(a-tower.x)<31&&Math.abs(b-tower.z)<24||
       houses.some(p=>Math.abs(p.x-a)<12&&Math.abs(p.z-b)<10))continue
+    if(!inGrove(a,b))continue
     const tall=5.8+10.9*noise(z*.15,x*.17)
     const grove=noise(a/29,b/29)
     if(grove<.16)continue

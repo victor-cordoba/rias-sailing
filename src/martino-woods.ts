@@ -86,24 +86,41 @@ function material(){
   return m
 }
 
+let shared:ReturnType<typeof material>|undefined
+function stand(sites:Plant[]){
+  const roots=new Float32Array(3*sites.length),o=new T.Object3D(),c=new T.Color()
+  sites.forEach((p,i)=>roots.set([p.x,p.z,p.cell+(Math.abs(Math.round(p.x*3-p.z*5))%2)*8],3*i))
+  const g=new T.PlaneGeometry(1,1).translate(0,.5,0)
+  g.setAttribute('stand',new T.InstancedBufferAttribute(roots,3))
+  const mesh=new T.InstancedMesh(g,shared??=material(),sites.length)
+  sites.forEach((p,i)=>{
+    o.position.set(p.x,p.y,p.z);o.scale.set(p.w,p.h,p.w);o.updateMatrix()
+    mesh.setMatrixAt(i,o.matrix)
+    mesh.setColorAt(i,c.setRGB(p.tint*.94,p.tint,p.tint*.96))
+  })
+  mesh.computeBoundingSphere()
+  return mesh
+}
+
+/** The groves of the flight over the rest of the island, in the same pines
+ *  and eucalyptus as the beach, so that the wood has no seam. */
+export function isleWood(sites:readonly {x:number,z:number,y:number,h:number}[]){
+  const mesh=stand(sites.map(p=>{
+    const a=Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1,b=a*7919%1,c=a*104729%1,low=p.h<6
+    return low?{...p,y:p.y-.3,w:4+4*b,h:1.6+2.4*c,cell:6,tint:.62+.4*c}
+      :{...p,y:p.y-.4,w:15+9*b,h:Math.max(11,p.h*1.15)+4*c,cell:a<.78?4:a<.92?Math.floor(b*3):3,tint:(.36+.42*c)*(.8+.3*noise(p.x/47,p.z/43))}
+  }))
+  mesh.name='San Martiño · resto del pinar'
+  return mesh
+}
+
 export function martinoWoods(f:MartinoField){
-  const group=new T.Group(),plants=martinoPlants(f),m=material()
-  const base=new T.PlaneGeometry(1,1).translate(0,.5,0),o=new T.Object3D(),c=new T.Color()
+  const group=new T.Group(),plants=martinoPlants(f)
   // Trees on one side, low cover on the other: the latter can leave earlier.
   for(const low of [false,true])for(const south of [false,true]){
     const sites=plants.filter(p=>(p.cell>5)===low&&(along(p.x,p.z)>90)===south)
     if(!sites.length)continue
-    const roots=new Float32Array(3*sites.length)
-    sites.forEach((p,i)=>roots.set([p.x,p.z,p.cell+(Math.abs(Math.round(p.x*3-p.z*5))%2)*8],3*i))
-    const g=base.clone()
-    g.setAttribute('stand',new T.InstancedBufferAttribute(roots,3))
-    const mesh=new T.InstancedMesh(g,m,sites.length)
-    sites.forEach((p,i)=>{
-      o.position.set(p.x,p.y,p.z);o.scale.set(p.w,p.h,p.w);o.updateMatrix()
-      mesh.setMatrixAt(i,o.matrix)
-      mesh.setColorAt(i,c.setRGB(p.tint*.94,p.tint,p.tint*.96))
-    })
-    mesh.computeBoundingSphere()
+    const mesh=stand(sites)
     mesh.name=low?'San Martiño · matorral y dunas':'San Martiño · pinar'
     mesh.userData.low=low
     group.add(mesh)

@@ -9,6 +9,8 @@ import {dikeHeight,bend,marketHeight} from './cangas.ts'
 import {armHeight,promenadeHeight} from './harbour-arms.ts'
 import {apronHeight,domaio} from './domaio.ts'
 import {front,quayHeight} from './waterfront.ts'
+import {paseoGrids,paseoSurface} from './paseo-site.ts'
+import {canidoBasin,canidoEdge} from './canido-site.ts'
 
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
 // elevations, in row order from the north-west vertex. The sea is a mask.
@@ -51,7 +53,7 @@ async function decode(encoded:string) {
 }
 
 function grid(x0:number,z0:number,step:number,width:number,rows:number,
-  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'mdt'|'xunta'|'cabo'='mdt'){
+  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'paseo'|'mdt'|'xunta'|'cabo'='mdt',joints:readonly string[]=[]){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
   function sample(x:number,z:number){
@@ -61,16 +63,16 @@ function grid(x0:number,z0:number,step:number,width:number,rows:number,
     return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
       : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
   }
-  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,interpolated:!['mdt','xunta','cabo'].includes(source)}
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,joints,interpolated:!['mdt','xunta','cabo'].includes(source)}
 }
 
 export type Grid=Awaited<ReturnType<typeof decode>>
 
 // Refine continuous 32 m triangles. Keep their original sampled heights
 // separate from local edits, just like a measured patch.
-function districtGrid(base:Grid,source:'san-simon'|'samil'|'vao',
+function districtGrid(base:Grid,source:'san-simon'|'samil'|'vao'|'paseo',
   extent:{x0:number,z0:number,east:number,south:number},
-  shape:(x:number,z:number,original:number)=>number){
+  shape:(x:number,z:number,original:number)=>number,joints:readonly string[]=[]){
   const {x0,z0,east,south}=extent,step=8,width=(east-x0)/step+1,rows=(south-z0)/step+1
   const land=new Float32Array(width*rows),surface=new Float32Array(width*rows)
   let peak=0
@@ -81,7 +83,7 @@ function districtGrid(base:Grid,source:'san-simon'|'samil'|'vao',
     surface[k]=shape(x,z,original)
     peak=Math.max(peak,land[k],surface[k])
   }
-  return grid(x0,z0,step,width,rows,land,surface,peak,source)
+  return grid(x0,z0,step,width,rows,land,surface,peak,source,joints)
 }
 
 export async function coastField(encoded:string,detail:string){
@@ -101,11 +103,27 @@ export async function coastField(encoded:string,detail:string){
     const k=(z-base.z0)/32*base.width+(x-base.x0)/32
     if(base.land[k]<=2)base.surface[k]=-2
   }
+  // Canido: the basin is water again, under the fine grid of Toralla too.
+  for(let z=5440;z<=5536;z+=32)for(let x=-6144;x<=-5888;x+=32){
+    if(!base.contains(x,z))continue
+    const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+    if(canidoBasin(x,z,base.land[k])<0)base.surface[k]=z===5536&&x>= -6016?canidoEdge(x):-2
+  }
   const isles={x0:7936,z0:-7456,east:8384,south:-6816}
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
   if(covers(samilGrid))patches.push(districtGrid(base,'samil',samilGrid,samilSurface))
   if(covers(vaoGrid))patches.push(districtGrid(base,'vao',vaoGrid,vaoSurface))
+  // The seafront of Baiona lies across the corner of three tiles. Its coarse
+  // vertices change too, so that all three fine grids share their edges.
+  if(paseoGrids.every(covers)){
+    const {x0:west,z0:north}=paseoGrids[0],{east,south}=paseoGrids[2]
+    for(let z=north;z<=south;z+=32)for(let x=west;x<=east;x+=32){
+      const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+      base.surface[k]=paseoSurface(x,z,base.surface[k])
+    }
+    for(const g of paseoGrids)patches.push(districtGrid(base,'paseo',g,paseoSurface,g.joints))
+  }
   // Every fine grid is wholly contained in one 4096 m tile. Index
   // once when validating, including samples on the south/east boundary.
   const stride=1+Math.floor((base.east-base.x0)/4096)
@@ -117,17 +135,19 @@ export async function coastField(encoded:string,detail:string){
     const key=col+stride*row
     const bucket=index[key]??[]
     if(p.step!==8||!base.contains(p.x0,p.z0)||!base.contains(p.east,p.south)||
-      p.x0<=west||p.east>=west+4096||p.z0<=north||p.south>=north+4096||
+      p.x0<west+(p.joints.includes('west')?0:1)||p.east>west+4096-(p.joints.includes('east')?0:1)||
+      p.z0<north+(p.joints.includes('north')?0:1)||p.south>north+4096-(p.joints.includes('south')?0:1)||
       [p.x0,p.z0,p.east,p.south].some(n=>n%base.step)||
       bucket.some(q=>q.east>=p.x0&&q.x0<=p.east&&q.south>=p.z0&&q.z0<=p.south))
-      throw Error('Detalle de puerto fuera de su tesela')
+      throw Error('Detalle de puerto fuera de su tesela '+[p.source,p.x0,p.z0,p.east,p.south])
     bucket.push(p)
     index[key]=bucket
     peak=Math.max(peak,p.peak)
     // Match every signed edge vertex to the coarser triangle. Blend the
     // first two 32 m cells inside. No second surface under the patch.
     for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
-      const d=p.step*Math.min(i,j,p.width-1-i,p.rows-1-j)
+      const free=(side:string,n:number)=>p.joints.includes(side)?Infinity:n
+      const d=p.step*Math.min(free('west',i),free('north',j),free('east',p.width-1-i),free('south',p.rows-1-j))
       const band=p.source==='xunta'||p.source==='cabo'?32:64
       if(d>=band)continue
       const t=d/band,weight=t*t*(3-2*t),k=j*p.width+i
@@ -145,7 +165,7 @@ export async function coastField(encoded:string,detail:string){
         const k=j*p.width+i
         const x=p.x0+i*p.step,z=p.z0+j*p.step
         const h=p.surface[k]
-        if(toralla)p.surface[k]=torallaSurface(x,z,h)
+        if(toralla)p.surface[k]=canidoBasin(x,z,torallaSurface(x,z,h))
         else if(alcabre)p.surface[k]=museumSurface(x,z,h)
         else if(cangas)p.surface[k]=marketHeight(x,z,dikeHeight(x,z,h))
         else if(vigo)p.surface[k]=guixarHeight(x,z,promenadeHeight(x,z,armHeight(x,z,quayHeight(x,z,h))))

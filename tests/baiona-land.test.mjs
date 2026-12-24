@@ -1,3 +1,4 @@
+import {paseoEdge,paseoWalk} from '../src/paseo-site.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
@@ -30,6 +31,8 @@ test('Monteferro · el arbolado sigue la malla y deja claros los píxeles de roc
   for(const bounds of baionaWoods)assert.deepEqual(stands(bounds,false,height,()=>0xdacdb8),[])
 })
 
+const paseoWalkway=(x,z)=>{const d=paseoEdge(x,z,paseoWalk).inland;return z>13600&&d>4&&d<16.4}
+
 test('Baiona · el matorral queda en seco a +1,20 m',()=>{
   let scrub=0,total=0
   buildBaionaLand((x,z,angle)=>{
@@ -38,6 +41,8 @@ test('Baiona · el matorral queda en seco a +1,20 m',()=>{
       total++
       const px=x+c*u+s*v,pz=z-s*u+c*v
       assert.ok([px,y,pz,colour,w,h,d].every(Number.isFinite)&&w>0&&d>0&&h>0)
+      // The walk of Baiona is built over the edge, on its own paving.
+      if(paseoWalkway(px,pz))return
       const ground=height(px,pz)
       assert.ok(ground>1.2)
       if(kind==='rock'||kind==='tree'){

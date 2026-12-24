@@ -12,7 +12,10 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from casas import RAIZ, clases
 
-def copas(alto, foto, relieve, paso, azar):
+# San Martiño, en las Cíes: pinos grisáceos que en 2009 aún se recuperaban.
+ISLAS = {'1-4', '2-4', '1-5', '2-5'}
+
+def copas(alto, foto, relieve, paso, azar, isla=False):
     n = 4096
     r, g, b = (gaussian_filter(foto[:n, :n, k].astype('f4'), 1.2) for k in range(3))
     luz = (r + 2 * g + b) / 4
@@ -23,6 +26,11 @@ def copas(alto, foto, relieve, paso, azar):
     # de 2023. El césped es más claro y la sombra de las casas, azulada.
     nueva = (g > r + 1) & (g > b + 4) & (luz < 84)
     planta = volada | nueva
+    if isla:
+        tierra = np.repeat(np.repeat(relieve > 3, 2, 0), 2, 1)[:n, :n]
+        pinar = (gaussian_filter(luz, 3.5) < 103) & (gaussian_filter(g - r, 3.5) < 17) & tierra
+        planta |= pinar
+        alto = np.where(pinar, np.maximum(alto, np.clip(gaussian_filter(np.where(alto > 6, alto, 11), 12), 9, 18)), alto)
     alto = np.where(planta & (alto < 2), np.clip(9 - luz / 14, 3.2, 6), alto)
     m = n // paso; k = m * paso
     def suma(a): return a[:k, :k].reshape(m, paso, m, paso).sum((1, 3))
@@ -41,7 +49,7 @@ def tesela(datos, t):
     y = np.load(datos / f'{t}-relieve.npy')[:2048, :2048]
     mar = distance_transform_edt(y > .4) * 2 if (y <= .4).sum() > 4000 else np.full(y.shape, 9e3)
     en = lambda x, z: (min(2047, int(z / 2)), min(2047, int(x / 2)))
-    lista = [(q, 0) for q in copas(alto, foto, y, 12, azar) if mar[en(q[0], q[1])] < 850]
+    lista = [(q, 0) for q in copas(alto, foto, y, 12, azar, t in ISLAS) if mar[en(q[0], q[1])] < 850]
     lista += [(q, 1) for q in copas(alto, foto, y, 27, azar) if mar[en(q[0], q[1])] >= 850]
     azar.shuffle(lista)
     b = bytearray(b'ARB1' + struct.pack('<I', len(lista)))

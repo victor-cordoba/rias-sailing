@@ -48,6 +48,7 @@ import {nightfall} from './daylight.ts'
 import {nearbyObstacles,rande} from './navigation'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
+import {breeze,clock} from './paseo.ts'
 import {loadTerrain,splashZone} from './terrain'
 import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
@@ -281,6 +282,9 @@ export async function makeScene(){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
     tide.setWind(s.chopFrom)
+    const from=(wind?.from??s.chopFrom)*rad,air=Math.min(1,(wind?.wind??12)/14)
+    breeze.value.set(-Math.sin(from)*air,Math.cos(from)*air)
+    clock.value=s.time
     const level=tide.level
     wetRock(level)
     beach.mesh.visible=detailAt(-3750,-2020).step===8
