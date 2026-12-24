@@ -30,12 +30,12 @@ for(const node of root.listNodes()){
 for(const mat of root.listMaterials())receta.material?.(mat,doc)
 await doc.transform(prune(),dedup())
 root.listTextures().forEach((tex,i)=>tex.setName('t'+i).setURI(''))
+await receta.extra?.(root,sharp,salida)
 // Pintura sobre las texturas antes de reducirlas.
 for(const tex of root.listTextures())if(receta.pintar){
   const out=await receta.pintar(tex,sharp,root)
   if(out)tex.setImage(out).setMimeType('image/png')
 }
-await receta.extra?.(root,sharp,salida)
 for(const tex of root.listTextures()){
   const lado=receta.lado?.(tex,root)??1024
   await doc.transform(textureCompress({encoder:sharp,targetFormat:'webp',resize:[lado,lado],quality:82,

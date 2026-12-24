@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {batch} from './deck.ts'
 import {model,repaint} from './models.ts'
+import {patrolCraft} from './express-power.ts'
 export {expressCraft,patrolCraft} from './express-power.ts'
 export {deckCrane} from './express-freighter.ts'
 
@@ -58,4 +59,23 @@ function boxCars(cars:T.Group){
     }
   }
   steelwork.finish()
+}
+
+// Two fictional coastal services in the same fast rescue craft, navy for
+// one and green for the other. Bow towards -Z, origin on the waterline.
+// The lights and the mount of express-view.ts sit on `launchDeck`.
+export const launchDeck={mount:[0,1.45,-3.3],arch:[0,2.5,4.2]} as const
+export function patrolLaunch(g:T.Group,green:boolean){
+  if(typeof document==='undefined'){patrolCraft(g,green);return}
+  model('lancha').then(boat=>{
+    if(green)for(const n of [1,2,3])repaint(boat,'mako_655_0'+n,'lancha-verde-'+n)
+    boat.rotation.y=Math.PI
+    boat.traverse(o=>{
+      o.castShadow=o.receiveShadow=true
+      // The screen shares a blended material with solid parts.
+      const mat=(o as T.Mesh).material as T.Material|undefined
+      if(mat?.transparent)mat.depthWrite=true
+    })
+    g.add(boat)
+  },()=>patrolCraft(g,green))
 }
