@@ -1476,6 +1476,7 @@ async function launch(){
     }
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
+    if(race)scoreboard.point(race,s,sight)
     audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power)
     if(settings.open&&now-lastUi>=100)soundTools()
     rose.update(s.heading,sight,c.from,c.wind)
