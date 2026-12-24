@@ -100,8 +100,8 @@ def getuv(ob,n):
     a=np.zeros(len(ob.data.loops)*2,'f');ob.data.uv_layers[n].data.foreach_get('uv',a);return a.reshape(-1,3,2).astype(float)
 # cut the jacket like a tailor, front, back and two halves a sleeve: merging
 # the rings of the breast had folded the old layout over itself
-if 'cara' in p.P:
-    o=low['jacket'];hj=high['jacket'];R=resting(hj,o);T_=np.array([list(f.vertices) for f in o.data.polygons]);c=R[T_].mean(1)
+for cut in(['jacket'] if 'cara' in p.P else [])+(['coat'] if id=='pirata' else []): # the body's own layout squeezes the back of a coat too
+    o=low[cut];hj=high[cut];R=resting(hj,o);T_=np.array([list(f.vertices) for f in o.data.polygons]);c=R[T_].mean(1)
     s_,e_,w_=p.h('upperarm01.L'),p.h('lowerarm01.L'),p.h('wrist.L');A=np.stack([abs(c[:,0]),c[:,1],c[:,2]],1);d_=(w_-s_)/np.linalg.norm(w_-s_);t_=(A-s_)@d_;axis=np.where((t_<(e_-s_)@d_)[:,None],s_+(e_-s_)*np.clip(t_/((e_-s_)@d_),0,1)[:,None],e_+(w_-e_)*np.clip((t_-(e_-s_)@d_)/((w_-e_)@d_),0,1.2)[:,None])
     arm_=t_>.005;lab=np.where(arm_,2+(A[:,1]>axis[:,1])+2*(c[:,0]>0),(c[:,1]>.012).astype(int))
     b=bmesh.new();b.from_mesh(o.data);b.faces.ensure_lookup_table()
@@ -134,6 +134,7 @@ def weights(R,k,ob=None):
         d,i=tree.query(R,1);return G[i]
     out=np.zeros((len(R),nb))
     if k in('eyes','hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','frame','lens','lock','bead','knot') or(id=='pirata' and k=='scarf'):out[:,BONES.index('head')]=1;return out
+    if id=='pirata' and k=='skirt':return relax(ob,__import__('pirata').skirt_weights(p,R),3) # the way pirata.py seated them
     d,i=tree.query(R,10);w=1/(d+.004)**2;w/=w.sum(1,keepdims=True);out=(G[i]*w[...,None]).sum(1)
     if k in('vest','web'):
         for j,b in enumerate(BONES):
@@ -171,6 +172,8 @@ for k,o in low.items():
         s=np.sign(q[:,0]);W[:]=0
         for sg,b in((1,'.L'),(-1,'.R')):W[s==sg,BONES.index('foot'+b)]=1
     info[k]=dict(q=q,R=R,W=W,N=normals(o),T=tri(o),uv=getuv(o,'atlas'),mh=getuv(o,'mh'))
+if id=='pirata': # the buttons, each on its cloth: lapel, coat or skirt
+    c_=[info[k] for k in('lapel','coat','skirt')];t_=cKDTree(np.concatenate([I['q'] for I in c_]));info['gilt']['W'][:]=np.concatenate([I['W'] for I in c_])[t_.query(info['gilt']['q'])[1]]
 if id=='capitan': # every button rides on the cloth under it
     J=info['jacket'];t_=cKDTree(J['q'])
     for k,I in info.items():
