@@ -58,6 +58,14 @@ A *ría* is a drowned river valley: a long arm of the Atlantic with hills on bot
 | :---: | :---: |
 | The J/80, heeling in the last light | Teak, winches and twin wheels on the Oceanis |
 
+## Sails with colour
+
+| ![Laser with the red sail and the white lion off Monterreal](docs/galeria/vela-leon.jpg) | ![Laser with the white sail and the blue band of Galicia](docs/galeria/vela-galicia.jpg) | ![Laser with the black race sail and the Spanish flag](docs/galeria/vela-regata.jpg) |
+| :---: | :---: | :---: |
+| León | Galicia | Regata |
+
+The Laser has its own sail locker in **Ajustes → Barco** (Settings → Boat): León, Percebe, Solpor, Galicia, Regata or the classic one. The Regata sail also fits the J/80 and the Oceanis.
+
 ## Proper seamanship
 
 | ![The J/80 at anchor, its chain running into the water](docs/portada/fondeo.jpg) | ![The Oceanis 34.1 moored alongside a pontoon](docs/portada/atraque.jpg) | ![A J/80 in the moonlight with the Rande bridge behind](docs/portada/noche-rande.jpg) |
@@ -82,7 +90,11 @@ Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
 | [![ILCA 7 sailing past the Monterreal walls](docs/portada/baiona.jpg)](https://sailing.victorcordoba.com/?vista=baiona) | [![The caravel La Pinta among the pontoons of Baiona, against the light](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
 | **[Monterreal fortress](https://sailing.victorcordoba.com/?vista=baiona)**, in Baiona | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, a replica of Columbus's caravel, in Baiona |
 
-The terrain and aerial photos are real data. You can also sail around Cangas, Rande, San Simón, Bouzas, Alcabre, Samil, Toralla, O Vao and Monteferro.
+| ![A J/80 among the mussel rafts of the ría de Aldán](docs/galeria/aldan-bateas.jpg) | ![The J/80 off the Náutico de Vigo yacht club](docs/galeria/vigo-nautico.jpg) |
+| :---: | :---: |
+| The mussel rafts of **Aldán** | The **Náutico de Vigo** |
+
+The terrain and aerial photos are real data. You can also sail around Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, the river Lagares, Toralla, O Vao, Canido, Panxón and Monteferro.
 
 <a name="farina"></a>
 
@@ -113,6 +125,28 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 <p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="3D selector at sunset: O Capitán do Carallo, Gabi, Captain Nemo, Grumete Patoso and Gaspar greet you one after another"></a></p>
 
 <p align="center">A 3D selector where each character greets you in their own way.<br>Tap the badge and choose <strong>Tripulantes</strong>.</p>
+
+| ![Pirata Fracasado, in tricorn and frock coat, sails the Laser off Monterreal](docs/galeria/pirata-espana.jpg) | ![Gabi at the tiller of the J/80, cap on backwards](docs/galeria/gabi-cana.jpg) |
+| :---: | :---: |
+| Pirata Fracasado, the latest to come aboard | Gabi at the tiller of the J/80 |
+
+O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain Nemo and Gaspar.
+
+## Everything on board
+
+- **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
+- **26 starting points** from San Simón to Baiona and the Cíes, and **8 guided trips**.
+- **Racing** with four J/80s: right-of-way rules, penalties, replay and a ghost boat.
+- **Sailing school**: reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
+- **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring with swing, engine and docking.
+- **The sea decides**: wind, shelter behind the hills, tide, shallows where you run aground and a rig that hits piers and bridges.
+- **Breakdowns and rescues**: capsize and righting, man overboard and breakdowns on board.
+- **Light**: noon, afternoon, sunset, mist and a full-moon night with lighthouses and towns lit up.
+- **On-board cameras**: helm, bow, crew, rig and free view.
+- **Chart** with layers, heading and teleport to any point on the water.
+- **Seven crew members** with their own greeting, coloured sails and visits from dolphins and from Gaspar.
+- **Fariña Express**, a separate night race.
+- **Your trip is saved** on the device, with a copy to play offline.
 
 ## How was it made?
 

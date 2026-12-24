@@ -56,6 +56,14 @@ Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así
 | :---: | :---: |
 | El J/80, escorado a la última luz | Teca, winches y dos ruedas en el Oceanis |
 
+## Velas de color
+
+| ![Láser con la vela roja del león blanco ante Monterreal](docs/galeria/vela-leon.jpg) | ![Láser con la vela blanca y la franja azul de Galicia](docs/galeria/vela-galicia.jpg) | ![Láser con la vela negra de Regata y la bandera de España](docs/galeria/vela-regata.jpg) |
+| :---: | :---: | :---: |
+| León | Galicia | Regata |
+
+El láser tiene su pañol en **Ajustes → Barco**: León, Percebe, Solpor, Galicia, Regata o la Clásica. La de Regata se enverga también en el J/80 y el Oceanis.
+
 ## Maniobras de verdad
 
 | ![El J/80 fondeado, con la cadena entrando en el agua](docs/portada/fondeo.jpg) | ![El Oceanis 34.1 amarrado de costado a un pantalán](docs/portada/atraque.jpg) | ![Un J/80 bajo la luna, con el puente de Rande detrás](docs/portada/noche-rande.jpg) |
@@ -80,7 +88,11 @@ De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
 | [![ILCA 7 navegando ante la muralla de Monterreal](docs/portada/baiona.jpg)](https://sailing.victorcordoba.com/?vista=baiona) | [![La carabela La Pinta entre los pantalanes de Baiona, a contraluz](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
 | **[Monterreal](https://sailing.victorcordoba.com/?vista=baiona)**, en Baiona | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, en Baiona |
 
-El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Rande, San Simón, Bouzas, Alcabre, Samil, Toralla, O Vao y Monteferro.
+| ![Un J/80 entre las bateas de la ría de Aldán](docs/galeria/aldan-bateas.jpg) | ![El J/80 ante el Náutico de Vigo](docs/galeria/vigo-nautico.jpg) |
+| :---: | :---: |
+| Las bateas de **Aldán** | El **Náutico de Vigo** |
+
+El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, el río Lagares, Toralla, O Vao, Canido, Panxón y Monteferro.
 
 <a name="farina"></a>
 
@@ -109,6 +121,28 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 <p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="Selector en 3D al atardecer: O Capitán do Carallo, Gabi, el Capitán Nemo, Grumete Patoso y Gaspar saludan uno detrás de otro"></a></p>
 
 <p align="center">Un selector en 3D donde cada personaje te saluda a su manera.<br>Toca la insignia y elige <strong>Tripulantes</strong>.</p>
+
+| ![Pirata Fracasado, con tricornio y casaca, lleva el láser ante Monterreal](docs/galeria/pirata-espana.jpg) | ![Gabi a la caña del J/80, con la gorra hacia atrás](docs/galeria/gabi-cana.jpg) |
+| :---: | :---: |
+| Pirata Fracasado, el último en embarcar | Gabi a la caña del J/80 |
+
+O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capitán Nemo y Gaspar.
+
+## Todo lo que trae
+
+- **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
+- **26 salidas** de San Simón a Baiona y las Cíes, y **8 paseos con piloto**.
+- **Regata** de cuatro J/80 con reglas de paso, penalizaciones, repetición y fantasma.
+- **Escuela**: a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
+- **Maniobras**: izar y arriar, rizos, spinnaker con seis diseños, fondeo con borneo, motor y atraque.
+- **El mar manda**: viento por procedencia, abrigo de los montes, marea, poco fondo donde se encalla y un aparejo que choca con muelles y puentes.
+- **Averías y rescates**: vuelco y adrizado, persona al agua y averías a bordo.
+- **Luz**: mediodía, tarde, puesta de sol, niebla y noche de luna llena con faros y ciudades encendidas.
+- **Cámaras a bordo**: timón, proa, tripulación, aparejo y vista libre.
+- **Carta** con capas, rumbo y teletransporte a cualquier punto del agua.
+- **Siete tripulantes** con saludo propio, velas de color y visitas de arroaces y de Gaspar.
+- **Fariña Express**, una carrera nocturna aparte.
+- **Se guarda la travesía** en el dispositivo y hay copia para jugar sin red.
 
 ## ¿Cómo está hecho?
 

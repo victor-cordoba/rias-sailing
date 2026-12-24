@@ -2,9 +2,9 @@
 
 Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 61 imágenes. Pulsa una foto para verla en grande.
 
-Fotos del 24 de diciembre de 2026. Las velas de color, la ría de Aldán y Pirata Fracasado son de la versión siguiente a la 0.23.0 y aún no están publicados.
+Fotos del 24 de diciembre de 2026, con la versión 0.25.0.
 
-[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles) · [Pirata Fracasado](#pirata-fracasado)
+[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
 
 ## Tripulación
 
@@ -32,6 +32,10 @@ Fotos del 24 de diciembre de 2026. Las velas de color, la ría de Aldán y Pirat
 <tr>
 <td width="50%"><a href="nemo-j80.jpg"><img src="nemo-j80.jpg" alt="El Capitán Nemo a la caña"></a><br><sub>El Capitán Nemo a la caña</sub></td>
 <td width="50%"><a href="gaspar-al-timon.jpg"><img src="gaspar-al-timon.jpg" alt="Gaspar, el delfín, lleva la caña con la cola"></a><br><sub>Gaspar, el delfín, lleva la caña con la cola</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="pirata-laser.jpg"><img src="pirata-laser.jpg" alt="Pirata Fracasado en el láser con la vela de España"></a><br><sub>Pirata Fracasado en el láser con la vela de España</sub></td>
+<td width="50%"><a href="pirata-espana.jpg"><img src="pirata-espana.jpg" alt="Pirata Fracasado ante Monterreal"></a><br><sub>Pirata Fracasado ante Monterreal</sub></td>
 </tr>
 </table>
 
@@ -181,17 +185,6 @@ Fotos del 24 de diciembre de 2026. Las velas de color, la ría de Aldán y Pirat
 <tr>
 <td width="50%"><a href="detalle-cubierta-oceanis.jpg"><img src="detalle-cubierta-oceanis.jpg" alt="La cubierta de teca y las dos ruedas del Oceanis"></a><br><sub>La cubierta de teca y las dos ruedas del Oceanis</sub></td>
 <td width="50%"><a href="detalle-proa.jpg"><img src="detalle-proa.jpg" alt="La proa del J/80, escorado"></a><br><sub>La proa del J/80, escorado</sub></td>
-</tr>
-</table>
-
-## Pirata Fracasado
-
-> Falta el visto bueno de León al personaje.
-
-<table>
-<tr>
-<td width="50%"><a href="pirata-laser.jpg"><img src="pirata-laser.jpg" alt="Pirata Fracasado en el láser con la vela de España"></a><br><sub>Pirata Fracasado en el láser con la vela de España</sub></td>
-<td width="50%"><a href="pirata-espana.jpg"><img src="pirata-espana.jpg" alt="Pirata Fracasado ante Monterreal"></a><br><sub>Pirata Fracasado ante Monterreal</sub></td>
 </tr>
 </table>
 
