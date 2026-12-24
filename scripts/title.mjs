@@ -25,10 +25,12 @@ try{
   if(gpu){
     assert.match(await page.locator('#device').textContent(),/WebGPU/)
     // La captura de página sale sin lienzo con estas opciones: mirar sus píxeles.
-    const tones=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
-      const small=document.createElement('canvas'),g=small.getContext('2d')
+    const tones=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(async()=>{
+      const shot=new Image(),small=document.createElement('canvas'),g=small.getContext('2d')
+      shot.src=document.querySelector('body>canvas').toDataURL()
+      await shot.decode()
       small.width=small.height=24
-      g.drawImage(document.querySelector('body>canvas'),0,0,24,24)
+      g.drawImage(shot,0,0,24,24)
       const px=g.getImageData(0,0,24,24).data
       resolve(new Set(Array.from({length:576},(_,i)=>px[i*4]>>3)).size)
     })))
