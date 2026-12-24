@@ -342,6 +342,10 @@ Límites: a bordo, manos cerradas y sin gestos; sin parpadeo; la figura sencilla
 
 El relieve parte del MDT05 ya acreditado, sin sus escalones de un metro, con detalle añadido por procedimiento. El fondo es una estimación visual para el color del agua, nunca una sonda. La casa, las ruinas, el embarcadero y el arbolado se sitúan a partir de las fotos y son aproximaciones.
 
+## Fotos de Ajustes y paseos
+
+`public/ajustes/*.webp`: capturas del propio juego, una por barco y por salida. [Proceso](scripts/ajustes/fotos.mjs). Original del proyecto. El paisaje lleva los créditos de la cartografía y las texturas de este documento.
+
 ## Fondo de la ría
 
 | Archivo | Origen y proceso | Licencia |

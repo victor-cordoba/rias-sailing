@@ -1,6 +1,8 @@
 // Los mandos de Ajustes: fichas, interruptores y rosa de viento sobre las
 // listas y deslizadores del documento, que siguen guardando cada valor.
 import {bearingLabel} from './wind-dial.ts'
+import {caption,photo,placePicker} from './places.ts'
+import {stamped} from './assets.ts'
 
 const winds=['norte','nornoreste','noreste','estenoreste','este','estesureste','sureste','sursureste',
   'sur','sursuroeste','suroeste','oestesuroeste','oeste','oestenoroeste','noroeste','nornoroeste']
@@ -17,12 +19,6 @@ const qualityNotes:Record<string,string>={
   '2':'Más nitidez. Gasta más batería.',
   '3':'Con la escena reflejada en el agua. Pide un dispositivo potente.'
 }
-const hulls:Record<string,string>={
-  j80:'<path class="sail" d="M31 3v26H13zM33 5q12 13 14 24H33z"/><path d="M8 32h46l-5 6H13z"/>',
-  oceanis:'<path class="sail" d="M29 2v25H11zM31 3q14 12 18 24H31z"/><path d="M6 31h11l3-3h18l4 3h14l-5 8H10z"/>',
-  cat16:'<path class="sail" d="M29 3q-13 12-13 25h15zM32 7q8 11 10 21H32z"/><path d="M9 30h44M12 33h42l-5 4H14z"/>',
-  ilca:'<path class="sail" d="M36 4q-15 11-19 25h19z"/><path d="M13 32h36l-5 5H16z"/>'
-}
 const byId=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T
 
 export function settingsControls(){
@@ -30,7 +26,7 @@ export function settingsControls(){
   const refresh=()=>{for(const show of refreshers)show()}
   // Los cambios que hace el propio juego no lanzan eventos: se relee la lista.
   function pick(list:HTMLSelectElement,value:string){
-    if(list.disabled||list.value===value)return
+    if(list.disabled||list.value===value&&list.id!=='place')return
     list.value=value
     list.dispatchEvent(new Event('change',{bubbles:true}))
     refresh()
@@ -40,7 +36,7 @@ export function settingsControls(){
     list.tabIndex=-1
     list.setAttribute('aria-hidden','true')
     const title=label(list)
-    if(!title)continue
+    if(!title||list.id==='place')continue
     // El rótulo abriría la lista oculta en iPhone.
     title.removeAttribute('for')
     title.id=list.id+'-label'
@@ -53,16 +49,20 @@ export function settingsControls(){
       const chip=document.createElement('button')
       chip.type='button'
       chip.dataset.value=option.value
-      const [name,kind]=option.text.split(' · ')
-      const text=document.createElement('span')
-      text.textContent=name
-      if('cards' in list.dataset){
-        chip.innerHTML='<svg viewBox="0 0 60 42" aria-hidden="true">'+(hulls[option.value]??'')+'</svg>'
-        const more=document.createElement('small')
-        more.textContent=kind??''
-        text.append(more)
+      const [name,kind='']=option.text.split(' · ')
+      const portrait='cards' in list.dataset?photo(option.value):'faces' in list.dataset?stamped('./tripulacion/'+option.value+'-cara.webp'):''
+      if(portrait){
+        const image=new Image()
+        image.alt=''
+        image.src=portrait
+        chip.append(image)
       }else if('sky' in list.dataset)chip.innerHTML='<i aria-hidden="true"></i>'
-      chip.append(text)
+      if(kind)chip.append(caption(name,kind))
+      else{
+        const text=document.createElement('span')
+        text.textContent=name
+        chip.append(text)
+      }
       chip.onclick=()=>pick(list,option.value)
       return chip
     })
@@ -84,6 +84,11 @@ export function settingsControls(){
       toggle.setAttribute('aria-checked',String(list.value===on))
     })
   }
+  const place=byId<HTMLSelectElement>('place'),placeName=byId('place-name')
+  document.querySelector('label[for=place]')!.removeAttribute('for')
+  refreshers.push(placePicker(place,byId('places'),value=>pick(place,value)),()=>{
+    placeName.textContent=place.selectedOptions[0]?.text??''
+  })
   const quality=byId<HTMLSelectElement>('quality'),note=byId('quality-note')
   refreshers.push(()=>{note.textContent=qualityNotes[quality.value]??''})
 

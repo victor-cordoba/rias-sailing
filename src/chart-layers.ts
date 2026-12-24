@@ -33,12 +33,11 @@ export const layerTools=`
       <li><i class="key-unknown"></i>Sin datos</li>
     </ul>
   </div>
-  <button type="button" id="chart-travel" aria-pressed="false" aria-label="Elegir salida en el mapa" title="Elegir salida en el mapa" hidden>
+  <button type="button" id="chart-travel" aria-pressed="false" title="Aparecer en otro punto de la ría" hidden>
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-      <path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0Z"/>
-      <circle cx="12" cy="10" r="3"/>
+      <path d="M18 9c0 4.500-6 10-6 10S6 13.500 6 9a6 6 0 1 1 12 0Z"/><circle cx="12" cy="9" r="2"/><path d="M6 17.500c-2 .5-3 1.200-3 2 0 1.400 4 2.500 9 2.500s9-1.100 9-2.500c0-.8-1-1.500-3-2" stroke-linecap="round"/>
     </svg>
-    <span><span>Elegir </span>salida</span>
+    <span>Teletransporte</span>
   </button>`
 
 export function chartLayers(get:(id:string)=>HTMLElement,thumbnail:(layer:Layer)=>HTMLCanvasElement,

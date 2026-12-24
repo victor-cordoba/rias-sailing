@@ -39,17 +39,6 @@
 }
 .settings-body .port{isolation:isolate;border-radius:17px;position:relative;overflow:hidden;padding:10px;box-shadow:inset 0 0 0 1px #13262b0c;background:#adddf2}
 .port canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.settings-body .port label{
-  margin:0 0 8px;padding:5px 10px;display:inline-block;border-radius:18px;
-  font-size:12px;color:var(--navy);background:#ffffffdc
-}
-.settings-body #place{background-color:#fffffff0;font-weight:700;letter-spacing:-.02em;box-shadow:0 2px 8px #18303712}
-#port-hint{font-size:13px;margin:6px 2px 0}
-#settings #tours{margin:18px 1px 2px;font-size:16px}
-#settings #routes button{font-size:14px;line-height:20px;min-height:44px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:560;padding:0 26px 0 4px;position:relative}
-#routes button::after{content:'';position:absolute;right:8px;top:50%;width:7px;height:7px;border:solid var(--sunset);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
-#routes{display:flex;flex-direction:column}
-#settings #routes button.next-leg{background:var(--accent);color:white;order:-1;border-radius:12px;padding-left:12px}
 #weather-panel output{color:var(--accent);font-size:15px;font-variant-numeric:tabular-nums}
 #weather-panel input{accent-color:var(--accent);margin:0;height:38px}
 #weather-panel label:not(:first-child){margin-top:11px}
@@ -63,9 +52,6 @@
   #options{margin:2px 10px 0}
   #settings #options button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
   .settings-body{padding:10px 12px}
-  .settings-body .port{padding:7px}
-  .settings-body .port label{margin-bottom:3px}
-  #port-hint{margin:4px 2px 7px}
 }
 @media(prefers-reduced-motion:no-preference){
   @starting-style{.settings-panel{opacity:.5;translate:0 -4px}}
@@ -99,16 +85,6 @@
 .ends{font-size:12px;color:#3c4e5e}
 
 
-#settings #meet-crew{margin-top:12px;display:flex;align-items:center;gap:12px;width:100%;padding:5px 12px 5px 5px;margin-bottom:7px;text-align:left;
-  font-size:15px;font-weight:680;background:var(--ocean);color:var(--paper)}
-#settings #meet-crew:active{background:var(--navy)}
-#meet-crew img{flex:none;width:52px;height:52px;border-radius:9px;object-fit:cover}
-#meet-crew small{display:block;text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:500;color:var(--spray)}
-#meet-crew strong{display:block;font-size:16px;line-height:1.2}
-#meet-crew em{margin-left:auto;font:680 13px/1 Outfit,system-ui;color:var(--navy);background:var(--amber);border-radius:16px;padding:9px 12px}
-#settings #choose-place{display:block;margin-top:8px;width:100%;min-height:44px;
-  font-weight:680;background:var(--ocean);color:var(--paper)}
-#settings #choose-place:active{background:var(--navy)}
 
 #trapeze{margin-top:12px;padding:12px;border-radius:14px;color:var(--navy);background:var(--sand)}
 #trapeze #cat-tip{margin:7px 0 10px}
@@ -142,9 +118,6 @@
 .choice small{display:block;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;color:var(--dim)}
 .choice:is([data-for=tide],[data-for=quality]){grid-template-columns:repeat(4,1fr);gap:5px}
 #settings .choice:is([data-for=tide],[data-for=quality]) button{padding:4px 0;font-size:13px;letter-spacing:-.02em}
-#settings .choice[data-for=boat] button{display:flex;align-items:center;gap:8px;text-align:left;min-height:64px}
-#settings .choice[data-for=boat] svg{flex:none;width:46px;height:34px;fill:var(--ocean);stroke:none}
-#settings .choice[data-for=boat] .sail{fill:var(--sunset)}
 .choice[data-for=light]{grid-template-columns:repeat(5,1fr);gap:5px}
 #settings .choice[data-for=light] button{display:grid;justify-items:center;align-content:start;gap:6px;min-height:84px;padding:6px 2px;font-size:12px}
 .choice[data-for=light] i{width:100%;max-width:52px;height:38px;border-radius:9px;background:linear-gradient(#2f86cf,#a9d8ef 68%,#1d5f7c 69%)}
@@ -176,3 +149,42 @@ label[for=wind]{display:flex;align-items:baseline;gap:7px}
 label[for=wind] output{margin-left:auto}
 #image-panel .sound-controls{margin-top:0}
 #settings #offline{margin-top:12px}
+
+/* Pictures first: boats, sailors and places are chosen by looking at them. */
+.settings-body :is([for=boat],#boat-label,#crew-label,h3,[for=place],#places-label){font-size:17px;font-weight:720;letter-spacing:-.02em}
+#craft-panel h3{margin-top:22px}
+#settings :is(.choice[data-for=boat],.photos) button{
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+  overflow:hidden;padding:0;text-align:left;border-radius:15px;background:#fff
+}
+:is(.choice[data-for=boat],.photos) img{display:block;width:100%;height:auto;aspect-ratio:320/170;object-fit:cover}
+.choice[data-for=boat] img{aspect-ratio:320/200}
+:is(.choice[data-for=boat],.photos) button>span{display:block;padding:7px 10px 9px}
+:is(.choice[data-for=boat],.photos) strong{display:block;font-size:14px;line-height:1.2}
+.choice[data-for=boat] strong{font-size:16px}
+:is(.choice[data-for=boat],.photos) small{display:block;margin-top:2px;text-transform:none;letter-spacing:0;font-size:12px;line-height:1.25;font-weight:450;color:var(--dim)}
+#settings :is(.choice[data-for=boat],.choice[data-for=crew],.photos) button[aria-pressed=true]{position:relative;background:#fff3d8;box-shadow:none;outline:3px solid var(--sunset);outline-offset:-3px}
+#settings :is(.choice[data-for=boat],.choice[data-for=crew],.photos) button[aria-pressed=true]::after{
+  content:'';position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;
+  background:var(--sunset) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.500 4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px;box-shadow:0 1px 4px #0005
+}
+.choice[data-for=crew]{grid-template-columns:repeat(3,1fr)}
+#settings .choice[data-for=crew] button{display:grid;justify-items:center;align-content:start;gap:5px;padding:9px 4px;font-size:13px}
+.choice[data-for=crew] img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#dbe9ea}
+#settings #meet-crew{width:100%;min-height:44px;margin-top:4px;color:var(--accent);font-weight:680;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.settings-body .port{padding:12px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:10px}
+.port p{margin:0;padding:6px 12px 7px;border-radius:13px;background:#fffffff0;color:var(--navy);box-shadow:0 2px 8px #18303712}
+.port small{display:block;font-size:12px;text-transform:none;letter-spacing:0;color:var(--dim)}
+.port strong{font-size:17px;letter-spacing:-.02em}
+#settings #choose-place{width:100%;min-height:44px;font-weight:680;background:var(--ocean);color:var(--paper)}
+.settings-body #port-hint{margin:0 1px 9px}
+.zones{display:flex;gap:4px;margin-bottom:9px}
+#settings .zones button{flex:1 1 auto;padding:0 4px;min-height:44px;font-size:13.500px;font-weight:620;border-radius:22px;background:#eee0c9}
+#settings .zones button[aria-pressed=true]{background:var(--ocean);color:var(--paper)}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#settings .photos button{box-shadow:inset 0 0 0 1px var(--line)}
+#settings #tours{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px 14px;text-align:left;background:var(--sand);color:var(--navy)}
+#tours span{flex:1}
+#tours strong{display:block;font-size:15px}
+#tours small{display:block;margin-top:2px;font-size:12.500px;line-height:1.3;text-transform:none;letter-spacing:0}
+#tours::after{content:'';flex:none;width:8px;height:8px;border:solid var(--sunset);border-width:2.500px 2.500px 0 0;transform:rotate(45deg)}

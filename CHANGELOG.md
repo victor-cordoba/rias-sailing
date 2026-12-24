@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## Sin publicar · Ajustes
+
+- **Cuatro apartados claros**: Barco, Salida, Tiempo y Juego. Cada cosa está donde se busca, y al volver a abrir sigue el último que usaste.
+- **Se elige tocando**. Los barcos, el cielo, la marea y la calidad son botones a la vista, y lo que solo se enciende o se apaga es un interruptor.
+- **Rosa de viento**. La flecha se gira con el dedo, y la dirección y la fuerza se leen con su nombre: nornoreste, bonancible.
+- **Barcos y tripulantes con foto**, juntos en Barco.
+- **Veinticinco salidas con foto**, por zonas: Vigo, Playas, Ría, Cíes y Baiona.
+- **Paseos con piloto**, en su propia pantalla: qué se ve en cada ruta, cuánto mide y cuánto dura. Al llegar, **Seguir el paseo** ofrece el tramo siguiente.
+- **Teletransporte en la carta**. Toca un sitio o cualquier punto del agua y pulsa **Teletransportarme**.
+- **Menú del logo ordenado**: qué quieres hacer, escuela y herramientas.
+- Se recuerdan la calidad gráfica, el abrigo de los montes y el barco fantasma.
+
 ## 0.22.0 · Cámaras, regata y arbolado
 
 - **Inicio nuevo, «Regata»**. El juego abre con tu barco navegando en 3D, el nombre en bandas inclinadas y un toque para zarpar. La primera vez sales ante las Cíes con la puesta de sol, y si tenías una partida a medias, el inicio la enseña donde la dejaste. La salida de Vigo sigue en Ajustes. Las banderas acompañan solo a la carga y los titulares pasan a la letra Kanit.

@@ -81,7 +81,7 @@
 </div>
 <div class="settings-body">
 <div id="craft-panel">
-  <label for="boat">Barco</label>
+  <label for="boat">Elige barco</label>
   <select id="boat" class="native" data-cards aria-describedby="boat-info"></select>
   <p id="boat-info" role="status"></p>
   <div id="condition" class="hull-health" hidden>
@@ -89,8 +89,8 @@
     <meter id="hull-integrity" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
     <small id="repair-tip" hidden>Con el barco parado, pulsa Reparar. Reiniciar la salida repara todos los barcos.</small>
   </div>
-  <button id="meet-crew" type="button" aria-haspopup="dialog"><img src="./tripulacion/capitan-cara.webp" width="52" height="52" alt=""><span><small>Al timón</small><strong id="crew-name"></strong></span><em>Cambiar</em></button>
-  <select id="crew" class="native" aria-label="Tripulante">
+  <label for="crew">¿Quién lleva el timón?</label>
+  <select id="crew" class="native" data-faces>
       <option value="capitan">O Capitán do Carallo</option>
       <option value="gabi">Gabi</option>
       <option value="infiesta">Infiesta</option>
@@ -98,6 +98,8 @@
       <option value="nemo">Capitán Nemo</option>
       <option value="gaspar">Gaspar</option>
     </select>
+  <button id="meet-crew" type="button" aria-haspopup="dialog">Conócelos en 3D</button>
+  <h3>Cómo se navega</h3>
   <button type="button" class="toggle" role="switch" data-for="assist" data-on="auto" data-off="manual"><span><strong>Mayor automática</strong><small>La vela grande se ajusta sola. Tú solo llevas el rumbo.</small></span></button>
   <select id="assist" class="native" aria-label="Mayor"><option value="manual">Manual</option><option value="auto">Mayor automática</option></select>
   <p id="coach"></p>
@@ -135,23 +137,14 @@
 <div id="departure-panel" hidden>
   <div class="port">
     <canvas id="port-map" width="660" height="192" aria-hidden="true"></canvas>
-    <label for="place">Salir desde</label>
-    <select id="place" aria-describedby="port-hint"></select>
+    <p><small>Tu salida</small><strong id="place-name"></strong></p>
+    <button id="choose-place" type="button">Ir a otro punto en la carta</button>
   </div>
-  <button id="choose-place" type="button">Elegir otro punto en la carta</button>
-  <p id="port-hint">Al cambiar de sitio empiezas una salida nueva.</p>
-  <h3 id="tours">Paseos con piloto</h3>
-  <div id="routes" role="group" aria-labelledby="tours">
-<button id="passage" type="button">San Simón → Cíes</button>
-<button id="inlet" type="button">Vigo → Rande → San Simón</button>
-<button id="crossing" type="button">Vigo ⇄ Cangas</button>
-<button id="atlantic" type="button">Rodas → Faro de Cíes</button>
-<button id="homeward" type="button">Faro → Rodas</button>
-<button id="to-vigo" type="button">Rodas → Vigo</button>
-<button id="vigo-baiona" type="button">Vigo ⇄ Baiona</button>
-<button id="rodas-baiona" type="button">Rodas ⇄ Baiona</button>
-  </div>
-  <p>El piloto lleva el J/80. Toca la caña cuando quieras gobernar tú. En Cangas o Baiona, pulsa ▶ arriba para volver.</p>
+  <label for="place">Empieza desde aquí</label>
+  <select id="place" class="native" aria-describedby="port-hint"></select>
+  <p id="port-hint">Toca un sitio y sales navegando desde él.</p>
+  <div id="places"></div>
+  <button id="tours" type="button" aria-haspopup="dialog"><span><strong>¿Prefieres que te lleven?</strong><small>Ocho paseos con piloto por la ría, las Cíes y Baiona.</small></span></button>
 </div>
 <div id="weather-panel" hidden>
   <p id="race-wind" hidden>En regata el viento es el mismo para los cuatro barcos y no se puede cambiar.</p>
@@ -247,25 +240,54 @@
   </span>
 </button>
 </header>
-<nav id="school" aria-label="Modos y escuela" hidden>
-<button id="ria" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3v13H3L13 3ZM16 7v9h5L16 7ZM3 19l3 2h12l3-2H3Z"/></svg>Ría · Navegación libre</button>
+<nav id="school" aria-label="Qué hacer" hidden>
+<h2>¿Qué quieres hacer?</h2>
+<button id="ria" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3v13H3L13 3ZM16 7v9h5L16 7ZM3 19l3 2h12l3-2H3Z"/></svg><span><strong>Navegar libre</strong><small>A tu aire, por toda la ría</small></span></button>
+<button id="open-tours" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.500"/><circle cx="19" cy="6" r="2.500"/><path d="M7.500 17h9a2.750 2.750 0 1 0 0-5.500H8A2.750 2.750 0 1 1 8 6h8.500"/></svg><span><strong>Paseos con piloto</strong><small>El barco te lleva por ocho rutas</small></span></button>
+<button id="regatta" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4q4-2 7 0t8 0v10q-4 2-8 0t-7 0M5 9q4-2 7 0t8 0M12 4v10"/></svg><span><strong>Regata</strong><small>Contra tres J/80, con salida y boyas</small></span></button>
+<button id="play-express" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h12l7-6h-6l-5 2H3l1 4ZM6 20h7M1 8h6M5 5h6M14 11l-4-3H9"/></svg><span><strong>Fariña Express</strong><small>Arcade nocturno de contrabando</small></span></button>
+<p id="crew-error" role="alert" hidden>No se pudo abrir la tripulación. Vuelve a intentarlo.</p>
+<p id="express-error" role="alert" hidden>No se pudo abrir el modo arcade. Vuelve a intentarlo.</p>
+<h3>Escuela</h3>
+<div class="lessons">
 <button id="buoy" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M5 16l2-4h10l2 4H5ZM10 12l1-6h2l1 6M12 2v1M6 5l1 1M18 5l-1 1"/></svg>A la boya</button>
 <button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg>Practicar virada</button>
 <button id="deck" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10M8 19v-4q4 2 8 0v4M8 15q-1-3 0-6 4 2 8 0 1 3 0 6M12 7V4h7"/></svg>Virar desde cubierta<span aria-hidden="true">J/80</span></button>
 <button id="dock" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M4 6h3M4 18h3M12 20V9q0-4 3.500-6Q19 5 19 9v11ZM7 6l5 4M7 18l5-2"/></svg>Atracar a motor<span aria-hidden="true">Oceanis</span></button>
 <button id="mob" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M12 6a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11ZM12 9a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM12 6v3M12 14v3M6.500 11.500h3M14.500 11.500h3"/></svg>Persona al agua</button>
 <button id="drill" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t4 0t3 0M3 13l13 3 3-3-13-3-3 3ZM14 12l2-7M6 5a2 2 0 1 0 0 .01"/></svg>Practicar vuelco<span aria-hidden="true">ILCA</span></button>
-<button id="regatta" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4q4-2 7 0t8 0v10q-4 2-8 0t-7 0M5 9q4-2 7 0t8 0M12 4v10"/></svg>Regata<span aria-hidden="true">4 J/80</span></button>
+</div>
+<div class="tools">
+<button id="pick-crew" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q0-6 6-6t6 6M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM16 5a3 3 0 0 1 0 6M17 14q4 .5 4 6"/></svg>Tripulación</button>
 <button id="watch" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6M10 9v7l5-3.500z"/></svg>Ver repetición</button>
-<p id="replay-short" role="status" hidden>Navega unos segundos y podrás volver a verlo.</p>
-<button id="pick-crew" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q0-6 6-6t6 6M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM16 5a3 3 0 0 1 0 6M17 14q4 .5 4 6"/></svg>Tripulación<span aria-hidden="true">3D</span></button>
-<button id="play-express" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h12l7-6h-6l-5 2H3l1 4ZM6 20h7M1 8h6M5 5h6M14 11l-4-3H9"/></svg>Fariña Express<span aria-hidden="true">Arcade</span></button>
-<p id="crew-error" role="alert" hidden>No se pudo abrir la tripulación. Vuelve a intentarlo.</p>
-<p id="express-error" role="alert" hidden>No se pudo abrir el modo arcade. Vuelve a intentarlo.</p>
 <button id="reset"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg>Reiniciar salida</button>
+</div>
+<p id="replay-short" role="status" hidden>Navega unos segundos y podrás volver a verlo.</p>
 </nav>
+<dialog id="tours-screen" aria-labelledby="tours-title">
+  <div class="tours-head"><h2 id="tours-title">Paseos con piloto</h2><button type="button" id="tours-close" aria-label="Cerrar paseos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="tours-body">
+  <p>El barco navega solo y tú disfrutas de la vista. Elige una ruta y sale enseguida.</p>
+  <ul>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 7 6-7 6zM13 6l7 6-7 6z"/></svg>Va acelerado. Con − y ×32 cambias el ritmo.</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v8M12 14v8M2 12h8M14 12h8"/></svg>Toca la caña y llevas tú el barco.</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>Se para al llegar. ▶ para seguir.</li>
+  </ul>
+  <div id="routes" role="group" aria-labelledby="tours-title">
+    <button id="passage" type="button"><img data-photo="San Simón" alt="" width="320" height="170"><span><strong>San Simón → Cíes</strong><em>13,2 mn · 4 min</em><small>La ría entera, de punta a punta. Pasas bajo el puente de Rande y por delante de Vigo.</small></span></button>
+    <button id="inlet" type="button"><img data-photo="Puente de Rande" alt="" width="320" height="170"><span><strong>Vigo → Rande → San Simón</strong><em>5,5 mn · 2 min</em><small>Hacia el fondo de la ría, donde el agua se queda quieta.</small></span></button>
+    <button id="crossing" type="button"><img data-photo="Cangas" alt="" width="320" height="170"><span><strong>Vigo ⇄ Cangas</strong><em>5,5 mn · 2 min</em><small>Ida y vuelta a la otra orilla, con parada frente al puerto.</small></span></button>
+    <button id="atlantic" type="button"><img data-photo="Atlántico · Faro de Cíes" alt="" width="320" height="170"><span><strong>Rodas → Faro de Cíes</strong><em>2,0 mn · 1 min</em><small>Entre las islas y a mar abierto, hasta el pie del faro.</small></span></button>
+    <button id="homeward" type="button"><img data-photo="San Martiño · Praia" alt="" width="320" height="170"><span><strong>Faro → Rodas</strong><em>2,0 mn · 1 min</em><small>Del Atlántico a la playa por el paso entre las islas.</small></span></button>
+    <button id="to-vigo" type="button"><img data-photo="Vigo · Náutico" alt="" width="320" height="170"><span><strong>Rodas → Vigo</strong><em>7,8 mn · 2 min</em><small>De la playa a la ciudad, ría adentro.</small></span></button>
+    <button id="vigo-baiona" type="button"><img data-photo="Baiona · Monterreal" alt="" width="320" height="170"><span><strong>Vigo ⇄ Baiona</strong><em>26,5 mn · 8 min</em><small>El más largo. Rodeas Monteferro, paras en Baiona y vuelves por las Cíes.</small></span></button>
+    <button id="rodas-baiona" type="button"><img data-photo="Cíes · Rodas" alt="" width="320" height="170"><span><strong>Rodas ⇄ Baiona</strong><em>13,1 mn · 4 min</em><small>De las Cíes a la fortaleza de Monterreal, ida y vuelta.</small></span></button>
+  </div>
+  <p>La duración es aproximada, al ritmo ×32. mn son millas náuticas: una son 1,85 km.</p>
+  </div>
+</dialog>
 <div id="lesson" hidden><div class="modes">
-<button id="take" hidden>Tomar la caña</button>
+<button id="take" hidden>Tomar la caña</button><button id="next-leg" type="button" hidden>Seguir el paseo</button>
 </div>
 <div id="race-status" hidden><b id="race-rank"></b><time id="race-time"></time>
   <svg id="race-needle" width="24" height="24" viewBox="-12 -12 24 24" fill="currentColor" aria-hidden="true"><path d="M0-11 8 9 0 5-8 9Z"/></svg>

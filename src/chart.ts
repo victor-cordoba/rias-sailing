@@ -155,13 +155,17 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
         <select id="chart-route" aria-label="Destino de la carta"><option value="">Destino</option></select>
         <span id="chart-target"></span><button type="button" id="chart-add" aria-pressed="false" title="Añadir más puntos a la ruta" hidden>+ Punto</button><button id="chart-clear">Borrar</button>
       </div>
+      <div id="chart-jump" hidden>
+        <span id="chart-jump-note" role="status"></span>
+        <button type="button" id="chart-go" aria-describedby="chart-jump-note">Teletransportarme</button>
+      </div>
       <div id="chart-travel-bar" hidden>
         <div>
           <b id="chart-travel-status" role="status" aria-live="polite" aria-atomic="true"></b>
           <span id="chart-travel-note">Al confirmar, pasarás a navegación libre.</span>
         </div>
         <button type="button" id="chart-cancel">Cancelar</button>
-        <button type="button" id="chart-confirm" aria-describedby="chart-travel-status chart-travel-note" disabled>Confirmar</button>
+        <button type="button" id="chart-confirm" aria-describedby="chart-travel-status chart-travel-note" disabled>Teletransportarme</button>
       </div>
       <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · PNOA, IGN y Xunta, CC BY 4.0</div>
     </dialog>`
@@ -186,9 +190,12 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const confirm=get('confirm') as HTMLButtonElement
   pick.hidden=!travel
   let pin:Point|undefined
+  // Departure under the pin, if one of them was tapped, and those on view.
+  let landing:number|undefined,sites:{i:number,x:number,y:number}[]=[]
+  const jump=get('jump'),jumpNote=get('jump-note'),go=get('go') as HTMLButtonElement
   const canvas=get('map') as HTMLCanvasElement
   const chartLabel=canvas.getAttribute('aria-label')
-  const pinLabel='Toca el agua para elegir la salida. Flechas para mover, Mayús para afinar y Entrar para elegir el centro.'
+  const pinLabel='Toca un sitio o el agua para aparecer allí. Flechas para mover, Mayús para afinar y Entrar para elegir el centro.'
   const ctx=canvas.getContext('2d')!
   const footer=document.querySelector('footer')
   const markers=swimBuoys(height)
@@ -208,7 +215,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(legs.key!==key)legs={key,open:plan.marks.slice(1).map((b,i)=>clearLeg(plan.marks[i],b,water))}
     return legs.open
   }
-  function clearPlan(){plan=emptyPassage();adding=false;route.value='';message=''}
+  function clearPlan(){plan=emptyPassage();adding=false;route.value='';message='';jump.hidden=true}
   let cache:HTMLCanvasElement|undefined
   let draft=0
   let drag:{id:number,x:number,y:number,center:Point,moved:boolean}|undefined
@@ -372,6 +379,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       ctx.strokeStyle='#95213b';ctx.lineWidth=1.5;ctx.stroke()
     }
 
+    drawSites(blocked,bx,by)
     ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
     if(zoom>=0||ref){
       // The new departure is in the water, 320 m west of the islands.
@@ -405,7 +413,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     ctx.lineTo(bx,by)
     ctx.lineWidth=3;ctx.strokeStyle='#fff9df';ctx.stroke()
     ctx.lineWidth=1.6;ctx.strokeStyle='#00716e';ctx.stroke()
-    let info='Toca para marcar · Leyenda en Capas'
+    let info='Toca un sitio o el agua para ir allí'
     if(race){
       const active=race.player.leg
       ctx.save()
@@ -539,6 +547,20 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     get('view').textContent='Vista '+bearing(look)
     get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
   }
+  // The listed departures, thinned out so that a finger can tell them apart.
+  function drawSites(blocked:Box[],bx:number,by:number){
+    sites=[]
+    if(race||adding||leg!==undefined)return
+    const travelling=!barTravel.hidden,r=travelling?10:7
+    for(const [i,p] of starts.entries()){
+      const x=X(p.x),y=Y(p.z)
+      if(x<r||y<r||x>w-r||y>h-r||Math.hypot(x-bx,y-by)<26||sites.some(o=>Math.hypot(o.x-x,o.y-y)<30))continue
+      sites.push({i,x,y})
+      disc(x,y,r,'#fff');disc(x,y,r-2,travelling?'#d74b26':'#094657')
+      disc(x,y,travelling?3:2,'#fff')
+      blocked.push({x,y,rx:r,ry:r})
+    }
+  }
   function drawPin(x:number,y:number,invalid:boolean){
     const color=invalid?'#a02b3e':'#00695b'
     ctx.save()
@@ -564,16 +586,40 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     cache=undefined
     draw()
   }
+  // A tap near one of the departures means that one.
+  function siteAt(p:Point){
+    const x=X(p.x),y=Y(p.z)
+    let best:number|undefined,near=22
+    for(const o of sites){
+      const d=Math.hypot(o.x-x,o.y-y)
+      if(d<near){near=d;best=o.i}
+    }
+    return best
+  }
+  /** Offers to appear at the only mark, next to following it as a course. */
+  function offerJump(){
+    const [p]=plan.marks
+    const lone=!!travel&&!!boat&&barTravel.hidden&&!race&&!adding&&leg===undefined&&plan.marks.length===1&&!plan.done&&!message
+    jump.hidden=!lone
+    if(!lone)return
+    const site=route.value===''?undefined:starts[+route.value]
+    const reason=site?'':departureProblem(p,boat.boat,height,level,obstacles,[],boat.board)||travel!.check?.(p)
+    go.disabled=!!reason
+    jumpNote.textContent=reason?'Aquí no puedes aparecer · '+reason:(site?.name??'Este punto')+' · a '+travelDistance(boat,p)
+  }
   function mark(p:Point,selection=""){
+    const near=selection===''&&!adding?siteAt(p):undefined
     if(!barTravel.hidden){
       if(travel&&boat){
-        pin=p
+        landing=near
+        pin=near===undefined?p:{x:starts[near].x,z:starts[near].z}
         follow=false
         validatePin()
         draw()
       }
       return
     }
+    if(near!==undefined){p=starts[near];selection=String(near)}
     if(!adding)route.value=""
     const a=height(p.x,p.z)
     if(!Number.isFinite(a))message='Zona sin datos · Elige otro punto'
@@ -586,7 +632,8 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       message=plan.marks.length<maxMarks?'':'La ruta admite '+maxMarks+' puntos'
       if(!message)plan.marks.push(p)
       route.value=''
-    }else{message='';plan={marks:[p],done:0};route.value=selection}
+    }else{message='';plan={marks:[{x:p.x,z:p.z}],done:0};route.value=selection}
+    offerJump()
     draw()
   }
   function outOfFrame(){
@@ -610,6 +657,12 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   }
   function validatePin(){
     if(!travel||!pin||!boat)return false
+    if(landing!==undefined){
+      confirm.disabled=false
+      status.textContent=starts[landing].name+' · a '+travelDistance(boat,pin)
+      status.classList.remove('unsafe')
+      return true
+    }
     const reason=departureProblem(pin,boat.boat,height,level,obstacles,race?.contacts,boat.board)||travel.check?.(pin)
     confirm.disabled=!!reason
     status.textContent=reason||travelDistance(boat,pin)+' · '+north(pin.z).toFixed(5)+'° N · '+(-east(pin.x)).toFixed(5)+'° O'
@@ -618,13 +671,15 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   }
   function choose(active:boolean){
     pin=undefined
+    landing=undefined
     confirm.disabled=true
     status.classList.remove('unsafe')
-    status.textContent=active?'Toca el agua para elegir la salida':''
+    status.textContent=active?'Toca un sitio, o cualquier punto del agua':''
     barTravel.hidden=!active
     get('navigate').hidden=active
     pick.setAttribute('aria-pressed',String(active))
     mode.dismiss(false)
+    offerJump()
   }
   function openTravel(notice?:string){
     if(!travel)return
@@ -659,6 +714,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     toggle.focus({preventScroll:true})
   }
   function openChart(){
+    offerJump()
     panel.hidden=false
     panel.showModal()
     get('tools').hidden=true
@@ -691,9 +747,19 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(!travel||!pin||barTravel.hidden)return
     // Validate against the live fleet, even if the chart opened in pause.
     if(!validatePin()){draw();return}
-    const destination=pin
+    const destination=pin,site=landing
     close()
-    travel.move(destination)
+    if(site===undefined)travel.move(destination)
+    else travel.start(site)
+  }
+  go.onclick=()=>{
+    const [destination]=plan.marks,site=route.value
+    // Traffic moves on while the chart is open.
+    offerJump()
+    if(!travel||jump.hidden||go.disabled)return
+    close()
+    if(site==='')travel.move(destination)
+    else travel.start(+site)
   }
   get('close').onclick=close
   get('center').onclick=recenter
@@ -702,11 +768,13 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   get('clear').onclick=()=>{
     if(adding&&plan.marks.length>1){plan.marks.pop();message=''}
     else clearPlan()
+    offerJump()
     draw()
   }
   get('add').onclick=()=>{
     adding=!adding
     message=adding?'Toca el agua para añadir puntos en orden':''
+    offerJump()
     draw()
   }
   panel.onkeydown=e=>{
