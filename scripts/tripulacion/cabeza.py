@@ -4,7 +4,8 @@ python cabeza.py <id> <model.glb> <landmarks.npy> [triangles]
 
 The model and the photographs behind it stay outside the repository. The
 landmarks are the 468 points of a face seen from the front in the picture
-that `python cabeza.py --frente <model.glb> <picture.png>` renders."""
+that `python cabeza.py --frente <model.glb> <picture.png> [x|z]` renders; the
+last word says which way the model looks in its file."""
 import sys,time;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from rig import *
 import bmesh
@@ -13,10 +14,12 @@ from mathutils.bvhtree import BVHTree
 from cuello import slant,visor,layers,sheet,fill
 SPAN=1.05;SIZE=2048;FACE,HAIR=1.6,1.;t0=time.time()
 def log(*a):print(*a,round(time.time()-t0,1),flush=True)
-def load(path):
+def load(path,mira='x'):
     reset();bpy.ops.import_scene.gltf(filepath=path);o=[o for o in bpy.data.objects if o.type=='MESH'][0]
-    # the generator looks towards +x; the crew is built looking towards -y
-    M=Matrix.Rotation(-math.pi/2,4,'Z')@o.matrix_world;o.parent=None;o.data.transform(M);o.matrix_world=Matrix.Identity(4);o.name='alta'
+    # one generator looks towards +x and another towards +z of its file, which
+    # is -y here; the crew is built looking towards -y, a metre or so across
+    M=(Matrix.Rotation(-math.pi/2,4,'Z') if mira=='x' else Matrix.Identity(4))@o.matrix_world;o.parent=None;o.data.transform(M);o.matrix_world=Matrix.Identity(4);o.name='alta'
+    q=points(o);o.data.transform(Matrix.Scale(1/np.ptp(q,0).max(),4)@Matrix.Translation((-(q.max(0)+q.min(0))/2).tolist())) if mira!='x' else None
     # the file splits the surface at every seam of the texture: weld it
     b=bmesh.new();b.from_mesh(o.data);bmesh.ops.remove_doubles(b,verts=b.verts,dist=1e-5);b.to_mesh(o.data);b.free();return o
 def points(o):
@@ -25,11 +28,11 @@ def front(o,path,n=1000):
     s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.samples=8;s.render.resolution_x=s.render.resolution_y=n;s.view_settings.view_transform='Standard'
     w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(1,1,1,1)
     c=bpy.data.objects.new('c',bpy.data.cameras.new('c'));c.data.type='ORTHO';c.data.ortho_scale=SPAN;c.location=(0,-3,0);c.rotation_euler=(math.pi/2,0,0);s.collection.objects.link(c);s.camera=c;s.render.filepath=path;bpy.ops.render.render(write_still=True)
-if sys.argv[1]=='--frente':front(load(sys.argv[2]),sys.argv[3]);sys.exit()
+if sys.argv[1]=='--frente':front(load(sys.argv[2],*sys.argv[4:5]),sys.argv[3]);sys.exit()
 id=sys.argv[1];marks=np.load(sys.argv[3])[:468];tris=int(sys.argv[4]) if len(sys.argv)>4 else 32000
-p=Person(id);o=load(sys.argv[2]);P=points(o);me=o.data;log('cargada',len(P))
+p=Person(id);o=load(sys.argv[2],p.P['cabeza'].get('mira','x'));P=points(o);me=o.data;log('cargada',len(P))
 # colour of every vertex
-im=[i for i in bpy.data.images if i.name.startswith('Color')][0];W,H=im.size;px=np.zeros(W*H*4,'f');im.pixels.foreach_get(px);px=px.reshape(H,W,4)
+feeds=lambda k:next(n.image for n in o.data.materials[0].node_tree.nodes if n.type=='TEX_IMAGE' and any(x.to_socket.name==k or x.to_node.type=='SEPARATE_COLOR' and k=='Roughness' for s_ in n.outputs for x in s_.links));im=feeds('Base Color');orm=feeds('Roughness');W,H=im.size;px=np.zeros(W*H*4,'f');im.pixels.foreach_get(px);px=px.reshape(H,W,4)
 uv=np.zeros(len(me.loops)*2,'f');me.uv_layers[0].data.foreach_get('uv',uv);uv=uv.reshape(-1,2);li=np.zeros(len(me.loops),'i');me.loops.foreach_get('vertex_index',li);u=np.zeros((len(P),2));u[li]=uv
 C=px[np.clip((u[:,1]*H).astype(int),0,H-1),np.clip((u[:,0]*W).astype(int),0,W-1),:3]
 # landmarks on the surface
@@ -81,6 +84,16 @@ for v in b.verts:
     if len(q)<(4000 if own.get('placas') else 800):drop+=q
 b.verts.index_update();drop_idx=[v.index for v in drop];bmesh.ops.delete(b,geom=drop,context='VERTS');b.to_mesh(me);b.free();log('limpia',len(me.vertices))
 me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.materials.clear()
+if 'bajo' in own:
+    # Under the scarf and the hat the hair lies flat on the skull, and above the
+    # edge of the scarf nobody sees it: it swells out again below.
+    from dress import Head,tilt
+    sk=p.skin();bpy.context.view_layer.update();H_=Head(p,sk);f_,s_,b_,dn,df=own['bajo'];e0=tilt(f_,s_,b_);q=points(o);d=q-H_.c;r_=np.linalg.norm(d,axis=1);az=np.arctan2(d[:,0],-d[:,1]);el=np.arcsin(d[:,2]/r_)
+    edge=np.array([e0(a) for a in az])-np.radians(dn+df*np.maximum(0,np.cos(az)));t=np.clip((el-edge)/np.radians(12)+1,0,1);t=t*t*(3-2*t)
+    for i in np.nonzero(t>0)[0]:q[i]-=d[i]/r_[i]*t[i]*max(0,r_[i]-H_.surf(az[i],el[i])+.0015)
+    me.vertices.foreach_set('co',q.astype('f').ravel());bpy.data.objects.remove(sk)
+    b=bmesh.new();b.from_mesh(me);b.verts.ensure_lookup_table();bmesh.ops.delete(b,geom=[b.verts[i] for i in np.nonzero(el>edge+np.radians(4))[0]],context='VERTS');b.to_mesh(me);b.free();gone=el>edge+np.radians(4);log('bajo el sombrero',int((t>0).sum()),'fuera',int(gone.sum()))
+else:gone=np.zeros(len(me.vertices),bool)
 low=o.copy();low.data=me.copy();low.name='cabeza';bpy.context.scene.collection.objects.link(low)
 # hair and face are thinned apart, or the smooth face would lose everything
 bpy.ops.object.select_all(action='DESELECT');low.select_set(True);bpy.context.view_layer.objects.active=low
@@ -102,6 +115,7 @@ l=low.data;q=points(low);T=np.zeros(len(l.loops),'i');l.loops.foreach_get('verte
 from scipy.spatial import cKDTree
 tone=np.zeros(len(T));hq=points(o);keepC=C[~bad]
 if len(drop_idx):keepC=np.delete(keepC,drop_idx,0)
+keepC=keepC[~gone]
 tone=keepC[cKDTree(hq).query(fc,8)[1]].mean(1);skin=(tone[:,0]-tone[:,2]>.13)&(fc[:,1]<A[234][1]+.03)&(fc[:,2]<A[10][2]+.03)|(np.linalg.norm((fc-A[168])/[.055,.05,.04],axis=1)<1)&(fc[:,2]<A[10][2])
 while l.uv_layers:l.uv_layers.remove(l.uv_layers[0])
 l.uv_layers.new(name='atlas');bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_mode(type='FACE');bpy.ops.mesh.select_all(action='DESELECT');bpy.ops.object.mode_set(mode='OBJECT')
@@ -115,7 +129,6 @@ bpy.ops.uv.pack_islands(rotate=True,rotate_method='CARDINAL',scale=True,margin_m
 # relief of the dense model over the light one
 s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.device='CPU';s.cycles.samples=1
 high=bpy.data.materials.new('x');high.use_nodes=True;nt=high.node_tree;tx=nt.nodes.new('ShaderNodeTexImage');em=nt.nodes.new('ShaderNodeEmission');nt.links.new(tx.outputs[0],em.inputs[0]);nt.links.new(em.outputs[0],nt.nodes['Material Output'].inputs[0]);me.materials.append(high)
-orm=[i for i in bpy.data.images if i.name.startswith('ORM')][0]
 mt=bpy.data.materials.new('b');mt.use_nodes=True;x=mt.node_tree.nodes.new('ShaderNodeTexImage');mt.node_tree.nodes.active=x;l.materials.append(mt)
 o.select_set(True);low.select_set(True);bpy.context.view_layer.objects.active=low;out={}
 for name,kind,src in(('relief','NORMAL',im),('colour','EMIT',im),('rough','EMIT',orm)):
