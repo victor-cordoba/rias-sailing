@@ -1,7 +1,7 @@
 // Capturas del banco de pruebas. Con `npm run dev` en marcha:
 //   node scripts/modelos/prueba.mjs <página> <carpeta> [puerto]
 // La página es prueba-farina (los coches de la playa), prueba-lancha (las
-// patrulleras) o prueba-puerto (pesqueros de O Berbés y grúas de Guixar).
+// patrulleras) o prueba-puerto (pesqueros y barcas de O Berbés, grúas del astillero y de Guixar).
 import {writeFile,mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 const [,,pagina='prueba-farina',carpeta='/tmp/prueba',puerto='5173']=process.argv
@@ -26,6 +26,10 @@ const tomas={
     ['pesquero',['berbes',[-58,-150],[-34,4.5,-92],[-58,2.5,-61],38]],
     ['pesqueros',['berbes',[105,-150],[60,9,-110],[105,3,-61],40]],
     ['lonja',['berbes',[0,-260],[-20,14,-250],[20,6,-40],42]],
+    ['barcas',['berbes',[-146,-150],[-128,7.5,-64],[-146,5,-48],40]],
+    ['barca',['berbes',[28,-150],[36,6.6,-56],[28,5,-48],40]],
+    ['astillero',['astillero',[-60,-150],[-60,34,-190],[-10,22,12],45]],
+    ['grua-muelle',['astillero',[-166,-120],[-215,16,-75],[-166,22,6],45]],
     ['grua',['guixar',[-45,-150],[-120,38,-30],[-45,14,66],40]],
     ['gruas',['guixar',[40,-260],[40,60,-230],[40,10,70],40]]
   ]

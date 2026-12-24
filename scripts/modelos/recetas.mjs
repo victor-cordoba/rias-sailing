@@ -71,6 +71,28 @@ function repartir(doc,nodo,destino){
   }
   return fuera
 }
+// Quita los triángulos cuyo centro, en coordenadas de la escena, cumple `fuera`.
+function recortar(doc,fuera){
+  const buffer=doc.getRoot().listBuffers()[0]
+  for(const nodo of doc.getRoot().listNodes()){
+    const malla=nodo.getMesh()
+    if(!malla)continue
+    const wm=nodo.getWorldMatrix()
+    for(const prim of malla.listPrimitives()){
+      const pos=prim.getAttribute('POSITION'),idx=prim.getIndices(),queda=[],p=[]
+      const cuenta=idx?idx.getCount():pos.getCount(),en=i=>idx?idx.getScalar(i):i
+      for(let t=0;t<cuenta;t+=3){
+        const c=[0,0,0]
+        for(let j=0;j<3;j++){
+          const [x,y,z]=pos.getElement(en(t+j),p)
+          c[0]+=(wm[0]*x+wm[4]*y+wm[8]*z+wm[12])/3;c[1]+=(wm[1]*x+wm[5]*y+wm[9]*z+wm[13])/3;c[2]+=(wm[2]*x+wm[6]*y+wm[10]*z+wm[14])/3
+        }
+        if(!fuera(c))queda.push(en(t),en(t+1),en(t+2))
+      }
+      prim.setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(queda)).setBuffer(buffer))
+    }
+  }
+}
 // Placa plana de cuatro esquinas: arriba izquierda, arriba derecha, abajo
 // derecha y abajo izquierda, vistas desde fuera. Coordenadas de la escena.
 function placa(doc,esquinas,material){
@@ -260,6 +282,50 @@ export const recetas={
     },
     // La paleta se queda como viene: comprimida, mezcla los colores.
     lado:(tex,root)=>de(tex,root).includes('rotulo')?1024:null
+  },
+  // Brighton Boat RX118 de artfletch (CC BY 4.0), elegido por León: barca de
+  // pesca de madera escaneada en la playa. Sin la caseta de chapa (el
+  // «hornillo»), sin el suelo ni los calzos del escaneo. Proa en +X.
+  barca:{
+    credito:'Brighton Boat RX118, artfletch, CC BY 4.0, modificado',
+    eslora:9,giro:-Math.PI/2,
+    reducir:.06,error:.002,
+    suelo:b=>b.min[1]+.02,
+    retocar(doc){
+      // La caseta se apoya en la borda de babor. Para no llevarse el forro,
+      // la manga a cada altura se mide en estribor, que está libre.
+      const manga=new Map(),celda=(x,y)=>Math.round(x*4)+','+Math.round(y*4),p=[]
+      for(const nodo of doc.getRoot().listNodes())for(const prim of nodo.getMesh()?.listPrimitives()??[]){
+        const pos=prim.getAttribute('POSITION'),wm=nodo.getWorldMatrix()
+        for(let i=0;i<pos.getCount();i++){
+          const [X,Y,Z]=pos.getElement(i,p)
+          const x=wm[0]*X+wm[4]*Y+wm[8]*Z+wm[12],y=wm[1]*X+wm[5]*Y+wm[9]*Z+wm[13],z=wm[2]*X+wm[6]*Y+wm[10]*Z+wm[14]
+          if(z>1&&x>-3.6&&x<1.2)manga.set(celda(x,y),Math.max(manga.get(celda(x,y))??0,z))
+        }
+      }
+      recortar(doc,([x,y,z])=>
+        // La arena del escaneo; los calzos se quedan.
+        y<.93||
+        // La caseta: de la tablazón del fondo hacia arriba y por dentro del forro.
+        x>-3.05&&x<.65&&z<-.12&&y>2.25&&z>.3-(manga.get(celda(x,y))??9))
+      // Bajo la caseta el escaneo no vio el fondo: una tabla oscura lo cierra.
+      const tabla=doc.createMaterial('tabla').setBaseColorFactor([.022,.02,.019,1]).setRoughnessFactor(.9).setMetallicFactor(0).setDoubleSided(true)
+      placa(doc,[[-3,2.3,-.15],[.6,2.3,-.15],[.6,2.3,-2.8],[-3,2.3,-2.8]],tabla)
+    },
+    lado:()=>1024
+  },
+  // Port crane «Sokol» de Vitaliy Kovalchuk (CC BY 4.0), elegida por León:
+  // grúa de pórtico de muelle con pluma articulada. Sin el suelo de tierra
+  // ni la carga del gancho. La pluma, hacia +Z; a su tamaño, 42 m de alto.
+  'grua-muelle':{
+    credito:'Port crane "Sokol", Vitaliy Kovalchuk (Domender), CC BY 4.0, modificado',
+    eslora:37.56,giro:-Math.PI/2,
+    reducir:1,
+    retocar(doc){
+      for(const anim of doc.getRoot().listAnimations())anim.dispose()
+      for(const nodo of doc.getRoot().listNodes())if(/^Decor_/.test(nodo.getName()))nodo.setMesh(null)
+    },
+    lado:()=>512
   },
   // Crane Harbour de jhervianto (CC BY 4.0): pórtico de patio sobre ruedas.
   // Llega sin texturas; la pintura se pone en el juego. La viga, a lo largo de Z.
