@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three/webgpu'
-import {catHulls} from '../src/cat-hulls.ts'
+import {catHulls,deckTop} from '../src/cat-hulls.ts'
 import {catFrame,catSkin,patin,fabric,bow} from '../src/cat-lines.ts'
 import {buildCat} from '../src/cat16.ts'
 import {axle,barY,shaft} from '../src/cat-rig.ts'
@@ -23,7 +23,8 @@ test('Cat 16 · carenas intactas, dibujo sobre ambas aletas y relieve solo en cu
       const frame=catFrame(z)
       if(grip.getX(i)){
         assert.ok(y>frame.edge+.02&&Math.abs(x-patin)<.82*frame.w)
-        // The crowned surface curves more steeply at the narrow bows.
+        // A flat tray: the tread stays level and below the rolled rim.
+        assert.ok(Math.abs(y-frame.edge-deckTop)<.0025)
         assert.ok(n.getY(i)>Math.cos(Math.PI/6))
         deck++
       }
