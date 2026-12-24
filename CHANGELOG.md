@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.23.0 · En preparación
+
+- **Pirata Fracasado sube a bordo**. Tricornio, pañuelo, casaca y gafas de glaciar de espejo azul. Saluda con la mano en el sombrero y una reverencia. Va entre Grumete Patoso y Nemo.
+- **Cuerpos con músculo y esqueleto**. O Capitán, Gabi, Infiesta, Grumete Patoso y Nemo tienen hombros, pecho, espalda, cintura, muslos y gemelos de persona, sin cambiar de cara. En los brazos y las piernas de Patoso se marcan el bíceps, el antebrazo, el gemelo y el tendón de Aquiles. La ropa cae sobre esos cuerpos con el bajo limpio.
+- **La luz del agua en los costados**. El sol rebota en las olas y dibuja una red de reflejos que se mueve sobre los cuatro cascos, más viva cuanto más bajo está.
+- **Entrada al camarote abierta en el J/80 y el Oceanis**. En el J/80 desaparece el banco que la tapaba y la bañera llega hasta el mamparo. Dentro se ven literas y puntal; en el Oceanis, escalera, sofás y mesa.
+- **El timonel gobierna con todo el brazo**. Mano, codo, hombro y tronco siguen la caña en el J/80, el ILCA y el Cat 16. En el Oceanis las palmas giran con la rueda.
+- **En el Oceanis, siempre a una rueda**, también al atracar a motor con las velas abajo.
+
 ## 0.22.0 · Cámaras, regata y arbolado
 
 - **Inicio nuevo, «Regata»**. El juego abre con tu barco navegando en 3D, el nombre en bandas inclinadas y un toque para zarpar. La primera vez sales ante las Cíes con la puesta de sol, y si tenías una partida a medias, el inicio la enseña donde la dejaste. La salida de Vigo sigue en Ajustes. Las banderas acompañan solo a la carga y los titulares pasan a la letra Kanit.
@@ -20,11 +29,6 @@
 - **Mar menos regular**. Las olas llegan por series, con ratos más tranquilos, y las crestas se curvan y se cortan.
 - **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
 - **La cuerda de la mayor ya no se corta**. Las rayas del mando siguen sin salto al cazar y amollar.
-- **Cuerpos con músculo y esqueleto**. O Capitán, Gabi, Infiesta, Grumete Patoso y Nemo tienen hombros, pecho, espalda, cintura, muslos y gemelos de persona, sin cambiar de cara. En los brazos y las piernas de Patoso se marcan el bíceps, el antebrazo, el gemelo y el tendón de Aquiles. La ropa cae sobre esos cuerpos con el bajo limpio.
-- **La luz del agua en los costados**. El sol rebota en las olas y dibuja una red de reflejos que se mueve sobre los cuatro cascos, más viva cuanto más bajo está.
-- **Entrada al camarote abierta en el J/80 y el Oceanis**. En el J/80 desaparece el banco que la tapaba y la bañera llega hasta el mamparo. Dentro se ven literas y puntal; en el Oceanis, escalera, sofás y mesa.
-- **El timonel gobierna con todo el brazo**. Mano, codo, hombro y tronco siguen la caña en el J/80, el ILCA y el Cat 16. En el Oceanis las palmas giran con la rueda.
-- **En el Oceanis, siempre a una rueda**, también al atracar a motor con las velas abajo.
 
 ## 0.21.0 · Noche en la ría
 
