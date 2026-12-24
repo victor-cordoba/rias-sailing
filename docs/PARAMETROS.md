@@ -1,0 +1,92 @@
+# Comandos, variables y direcciones
+
+Con qué se lanza cada cosa. El orden en que se usan al publicar está en [PUBLICAR](PUBLICAR.md); la instalación, en [DESARROLLO](DESARROLLO.md).
+
+## Comandos de npm
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm ci` | Instala las dependencias exactas del bloqueo |
+| `npm run dev` | Sirve el código fuente en `http://127.0.0.1:5173` |
+| `npm test` | Pruebas de Node de [tests](../tests/) |
+| `npm run check` | Lo mismo que `npm run build`: pruebas, tipos, compilación en `dist` y [verify-dist.mjs](../scripts/verify-dist.mjs), que escribe la versión en la página y `dist/version.json` |
+| `npm run preview` | Sirve `dist` en `http://127.0.0.1:4173` |
+
+Una sola prueba: `node --experimental-strip-types --test tests/sim.test.mjs`.
+
+## Suites de navegador
+
+Todas usan Chromium con WebGL 2 por software. Las de `dist` necesitan `npm run preview` en marcha y las de desarrollo, `npm run dev`.
+
+| Guion | Sirve de | Qué recorre | Opciones |
+| --- | --- | --- | --- |
+| [browser.mjs](../scripts/browser.mjs) | Los dos | Mandos, cámaras, carta y prismáticos en móvil, tableta y escritorio | `mandos`, `tableta` o `islas`. Sin nada, las tres |
+| [voyage.mjs](../scripts/voyage.mjs) | Desarrollo | Travesías, paseos y Fariña con mandos sintéticos | |
+| [crossing.mjs](../scripts/crossing.mjs) | `dist` | Vigo a Cangas y vuelta | |
+| [fleet.mjs](../scripts/fleet.mjs) | `dist` | Cambio de barco, regata y entrada a Fariña | `--cat16`. Es la más larga: en una máquina lenta necesita más espera |
+| [rescue.mjs](../scripts/rescue.mjs) | `dist` | Vuelco y adrizado con el dedo | |
+| [crew.mjs](../scripts/crew.mjs) | `dist` | Selector de tripulantes | `ancho alto`, `WEBGPU=1` |
+| [title.mjs](../scripts/title.mjs) | `dist` | Pantalla de inicio | `ancho alto`, `WEBGPU=1` |
+| [chart-departure.mjs](../scripts/chart-departure.mjs) | `dist` | Elegir salida en la carta | |
+| [cameras.mjs](../scripts/cameras.mjs) | Desarrollo | Cada cámara en cada barco | Cámaras: `aboard`, `helm`, `bow`, `crew`, `boat`, `rig`. `BOATS`, `SIZE`, `CREW`, `BOOM`, `LOOK`, `WEBGPU=1` |
+| [closeups.mjs](../scripts/closeups.mjs) | Desarrollo | Primeros planos de costa y de herrajes | Nombres de vista, `WEBGPU=1` |
+
+La navegación sin navegador se prueba con `node scripts/geo/passage.mjs`.
+
+## Variables de entorno
+
+| Variable | Para qué | Si no se pone |
+| --- | --- | --- |
+| `CHROME_PATH` | Ejecutable de Chromium o Chrome | `/usr/bin/google-chrome` |
+| `RIA_DEV_PORT` | Puerto del servidor de desarrollo | 5173; 5191 en los guiones de la galería |
+| `WEBGPU=1` | Dibuja con WebGPU por software en vez de WebGL 2 | WebGL 2 |
+| `SIZE` | Tamaño de la ventana, `390x844` | El de cada guion |
+| `BOATS` | Barcos de `cameras.mjs`, separados por comas | `j80,ilca,cat16,oceanis` |
+| `BOOM` | Ángulos de botavara de `cameras.mjs` | `-24,24` |
+| `OUT` | Carpeta de salida de la galería, para probar sin tocar `docs/galeria` | `docs/galeria` |
+| `CALIDAD` | Calidad gráfica de las fotos de la galería | 3, que es Cine |
+
+### WebGPU por software
+
+`WEBGPU=1` lanza Chromium con `--headless=new --enable-unsafe-webgpu --enable-unsafe-swiftshader --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-vulkan=swiftshader --use-angle=vulkan`. Para un recorrido propio, lanza Chromium con esas opciones y abre el juego sin `?motor=webgl`. Es lo más parecido a Safari que hay sin un iPhone: detecta sombreadores rechazados y fotogramas en negro. No mide fluidez.
+
+En una página con el juego hay tres lienzos y el último es la carta. Para capturar la escena, usa `body>canvas`.
+
+## Direcciones del juego
+
+Valen en local y en la web publicada. Un enlace con parámetros abre siempre lo que indica y no toca la travesía guardada.
+
+| Parámetro | Valores | Qué abre |
+| --- | --- | --- |
+| `?barco=` | `j80`, `oceanis`, `ilca`, `cat16` | Ese barco |
+| `?tripulante=` | `capitan`, `gabi`, `infiesta`, `patoso`, `nemo`, `gaspar` y los que añada [skipper.ts](../src/skipper.ts) | Ese patrón |
+| `?vista=` | `barco`, `aparejo`, `tripulante`, y las de costa: `vigo`, `lonja`, `rande`, `rodas`, `faro`, `baiona`, `pinta`, `monteferro`, `guixar`, `avenidas`, `samil`, `toralla`, `coruxo`… La lista entera está en [chart-sight.ts](../src/chart-sight.ts) | Una salida en pausa mirando a esa referencia. Una vista desconocida abre Vigo |
+| `?modo=` | `regata`, `vuelco`, `farina` | Regata, práctica de vuelco o Fariña Express |
+| `?trapecio=doble` | | El Cat 16 con los dos al trapecio |
+| `?avistamiento=` | `gaspar`, `arroaces` | Esa visita desde el principio |
+| `?calidad=cine` | | Calidad Cine, sin tocar la preferencia guardada |
+| `?motor=webgl` | | Fuerza WebGL 2 aunque haya WebGPU |
+| `?resolucion=auto` | | Deja que la resolución se ajuste sola también en un navegador automatizado |
+| `?medir` | Segundos por tramo, 11 si no se dice, hasta 300 | Medidor de fluidez |
+
+Se combinan con `&`: `?barco=j80&vista=barco&calidad=cine`.
+
+### Medir la fluidez
+
+`/?medir` recorre Vigo, Rodas y la regata en Ahorro, Equilibrada y Cine, sin ajuste de resolución, y al terminar ofrece **Compartir** el resultado. Tarda algo más de dos minutos con el móvil quieto. Con la batería en ahorro, el iPhone no pasa de 30 imágenes por segundo. Es la única medida de fluidez que vale: las de un navegador por software no cuentan.
+
+## Capturas y fotos
+
+| Para | Guion |
+| --- | --- |
+| Galería | `scripts/galeria/fotos.mjs`, `juego.mjs` e `indice.mjs`. Pasos en [PUBLICAR](PUBLICAR.md#galería) |
+| Fotos de las salidas en Ajustes | [scripts/ajustes/fotos.mjs](../scripts/ajustes/fotos.mjs) |
+| Banco de pruebas de un modelo de terceros | [scripts/modelos/prueba.mjs](../scripts/modelos/prueba.mjs), con `CHROMIUM`, `ESPERA` y `WEBGPU`. Pasos en [su guía](../scripts/modelos/README.md) |
+| Bañeras y marcas de los barcos | [scripts/blender/cockpits.mjs](../scripts/blender/cockpits.mjs) y [marks.mjs](../scripts/blender/marks.mjs) |
+| Tripulación: cuerpos, ropa y posturas | [scripts/tripulacion](../scripts/tripulacion/README.md) |
+
+Las fotos para enseñar se hacen a 1600 × 900 en calidad Cine. Para una prueba rápida, `SIZE=800x450 CALIDAD=1.5 OUT=/tmp/prueba`.
+
+## Procesos largos
+
+Las suites completas y la galería duran más que una orden normal. Lánzalas separadas de la terminal, con su registro en un archivo, y consulta el registro por tandas. Un proceso atado a la terminal muere si se corta la sesión.
