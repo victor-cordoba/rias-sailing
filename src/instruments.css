@@ -177,7 +177,6 @@ body:has(details[open]) #location{display:none}
 @media(max-height:339px){#location{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-#helm-view{width:100%;background:var(--sand);color:var(--navy);margin:4px 0}
 #location .place,#location .region{max-width:calc(100% - 85px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 @media(max-width:960px),(max-height:520px){
