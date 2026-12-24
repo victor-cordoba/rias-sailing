@@ -6,6 +6,7 @@
 - **Espuma de proa en V**. Nace en la roda y se abre hacia los lados hasta deshacerse. Antes terminaba en un corte recto, muy visible en el Cat 16.
 - **Ropa entera al colgarse por la banda**. El pantalón ya no asoma por la camiseta de Grumete Patoso ni por el cortavientos de Gabi, y los calcetines no atraviesan la pernera al girar el tobillo.
 - **Manos y pañuelo en su sitio**. En el Cat 16, quien va de proel sujeta la escota por encima de las rodillas. El pañuelo de O Capitán do Carallo ya no le tapa la boca.
+- **Oceanis más real**. Las brazolas y los pedestales son de gelcoat liso, sin vetas, y las barandillas brillan como el acero. El asiento del timón deja sitio a las piernas de quien gobierna.
 
 ## 0.19.0 · Infiesta a bordo y la historia de Fariña
 

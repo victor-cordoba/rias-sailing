@@ -105,7 +105,7 @@ export function rigLight(){
     const j80=id==='j80'&&typeof document!=='undefined'
     const sole=j80&&!!base.roughnessMap&&!!base.normalMap
     if(typeof document!=='undefined'&&base.metalness>.4&&base.vertexColors&&!base.map)
-      stainless(surface,base.name==='Inox J/80')
+      stainless(surface,base.name==='Inox J/80',id==='oceanis')
     else if(metal&&base.vertexColors&&!base.map){surface.vertexColors=false;surface.colorNode=vec4(bareMetal(),1)}
     const grip=mesh.geometry.hasAttribute('deckHalf')?nonslip():mesh.geometry.hasAttribute('deckGrip')?attribute('deckGrip','float'):undefined
     const wood=mesh.geometry.hasAttribute('plank')?attribute('plank','vec4'):undefined
@@ -131,10 +131,12 @@ export function rigLight(){
       const side=positionLocal.x.sign().mul(.37)
       const flank=normalLocal.y.abs().oneMinus()
       const flat=texture(wearTexture(),positionLocal.xz.mul(.71)).mul(flank.oneMinus())
-      const tall=texture(wearTexture(),vec2(positionLocal.z.mul(.83).add(side),positionLocal.y.mul(.31))).mul(flank)
+      // Only the topsides, out in the rain and the spray, keep long runs. A
+      // coaming or a pedestal is wiped by hand: broad, even and nearly clean.
+      const tall=texture(wearTexture(),vec2(positionLocal.z.add(hull?0:positionLocal.x).mul(hull?.83:.37).add(side),positionLocal.y.mul(hull?.31:.43))).mul(flank)
       const wear=flat.add(tall)
       const paint=hull?identification(id):base.vertexColors?attribute('color','vec3'):vec3(base.color.r,base.color.g,base.color.b)
-      const soil=wear.b.sub(.42).max(0).mul(.55).add(tall.g.mul(.2)).add(wear.r.sub(.5).mul(.07))
+      const soil=wear.b.sub(.42).max(0).mul(.55).add(tall.g.mul(hull?.075:0)).add(wear.r.sub(.5).mul(.07))
       const scum=smoothstep(.02,.3,positionLocal.y).oneMinus().mul(flank).mul(wear.r.add(.4)).mul(.34)
       surface.vertexColors=false
       surface.colorNode=vec4(paint.mul(mix(vec3(1),vec3(.62,.55,.42),soil.add(scum).clamp(0,.6))),1)
