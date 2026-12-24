@@ -8,7 +8,7 @@ import {nightfall,skyShare} from './daylight.ts'
 import type {Lamp} from './night-lights.ts'
 
 // The strip holds bytes. At night they span a wider range, for the lamps.
-const gain=6
+const gain=2
 type Profile=ReturnType<typeof coastLight>
 
 // An azimuth ring anchored to true north. Read the orthophoto once,
@@ -51,6 +51,27 @@ function coastline(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[])
         shine[j]+=l.r*power;shine[j+1]+=l.g*power;shine[j+2]+=l.b*power
       }
     }
+    streaks()
+  }
+  // A whole town adds up to one pale wall on the still water of the port.
+  // Keep what stands out from its neighbours, so dark gaps stay between the
+  // streaks, and hold the brightest below the lamps themselves.
+  const around=7,light=new Float32Array(top.length)
+  function streaks(){
+    const n=top.length
+    for(let row=0;row<sines.length;row++){
+      const o=3*n*row
+      let sum=0
+      for(let i=0;i<n;i++)light[i]=.3*shine[o+3*i]+.6*shine[o+3*i+1]+.1*shine[o+3*i+2]
+      for(let i=-around;i<=around;i++)sum+=light[(i+n)%n]
+      for(let i=0;i<n;i++){
+        const own=light[i],mean=sum/(2*around+1)
+        sum+=light[(i+around+1)%n]-light[(i-around+n)%n]
+        if(!own)continue
+        const kept=.05*own+.7*Math.max(0,own-mean),share=kept/(1+kept/.4)/own
+        for(let c=0;c<3;c++)shine[o+3*i+c]*=share
+      }
+    }
   }
   function update(x:number,z:number,level:number,fog:T.FogExp2){
     const moved=profile.update(x,z,level)
@@ -80,18 +101,18 @@ function coastline(atlas:HTMLImageElement,profile:Profile,lamps:readonly Lamp[])
             tint.multiplyScalar(.71)
           }
           tint.multiplyScalar(share).lerp(fog.color,1-Math.exp(-((d*density)**2)))
-          red=Math.round(255*tint.r);green=Math.round(255*tint.g);blue=Math.round(255*tint.b)
+          red=255*tint.r;green=255*tint.g;blue=255*tint.b
         }
         bytes[k+3]=alpha
         if(night){
           const j=3*n
           // Over the hills there is sky, not more hill.
           if((n-i)/top.length>0&&sines[(n-i)/top.length]>top[i]){red=255*fog.color.r;green=255*fog.color.g;blue=255*fog.color.b}
-          bytes[k]=Math.min(255,red/gain+255*shine[j]/gain)
-          bytes[k+1]=Math.min(255,green/gain+255*shine[j+1]/gain)
-          bytes[k+2]=Math.min(255,blue/gain+255*shine[j+2]/gain)
+          bytes[k]=Math.min(255,Math.round((red+255*shine[j])/gain))
+          bytes[k+1]=Math.min(255,Math.round((green+255*shine[j+1])/gain))
+          bytes[k+2]=Math.min(255,Math.round((blue+255*shine[j+2])/gain))
         }else{
-          bytes[k]=red;bytes[k+1]=green;bytes[k+2]=blue
+          bytes[k]=Math.round(red);bytes[k+1]=Math.round(green);bytes[k+2]=Math.round(blue)
         }
       }
     }
