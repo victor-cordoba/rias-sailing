@@ -1,11 +1,11 @@
 import mh,numpy as np
 M='macrodetails/';U=M+'universal-male-';H=M+'height/male-'
-def macro(old,muscle,weight,height,roots=(('caucasian',1),)):
+def macro(old,muscle,weight,height,roots=(('caucasian',1),),sex='male'):
     # muscle, weight, height in -1..1 about the average; old 0..1
-    o={}
+    o={};U=M+f'universal-{sex}-';H=M+f'height/{sex}-'
     for age,wa in (('young',1-old),('old',old)):
         if not wa:continue
-        for k,share in roots:o[M+f'{k}-male-{age}']=wa*share
+        for k,share in roots:o[M+f'{k}-{sex}-{age}']=wa*share
         for m,wm in (('averagemuscle',1-abs(muscle)),('maxmuscle',max(0,muscle)),('minmuscle',max(0,-muscle))):
             for f,wf in (('averageweight',1-abs(weight)),('maxweight',max(0,weight)),('minweight',max(0,-weight))):
                 w=wa*wm*wf
@@ -27,9 +27,9 @@ def limbs(k):return {'armslegs/lr-lowerarm-muscle-incr':.60*k,'armslegs/lr-upper
 # Muscle over bone from the collar down, where the clothes let it be seen: deltoid,
 # chest and shoulder blade, a waist narrower than the ribs, thigh and calf. `rig.py`
 # adds it without touching the head. `m` is the build of the macro, 0 to 1; `k`, the relief.
-def flesh(old,weight,height,was,m,k):
-    d=dict(macro(old,m,weight,height))
-    for n,w in macro(old,was,weight,height).items():d[n]=d.get(n,0)-w
+def flesh(old,weight,height,was,m,k,sex='male'):
+    d=dict(macro(old,m,weight,height,sex=sex))
+    for n,w in macro(old,was,weight,height,sex=sex).items():d[n]=d.get(n,0)-w
     d.update(both({'armslegs/lr-upperleg-muscle-incr':.45*k,'armslegs/lr-lowerleg-muscle-incr':.55*k,'armslegs/lr-upperarm-shoulder-muscle-incr':.35*k,'armslegs/lr-upperarm-muscle-incr':.25*k,
         'torso/torso-muscle-pectoral-incr':.45*k,'torso/torso-muscle-dorsi-incr':.35*k,'torso/torso-vshape-decr':-.36,'torso/torso-vshape-incr':.12*k,'stomach/stomach-tone-incr':.4*k,'buttocks/buttocks-volume-decr':.35*k}))
     return d
@@ -47,6 +47,9 @@ people={
  'gabi':dict(cuerpo=flesh(.16,.18,.05,.18,.55,1),cabeza=dict(alto=1.75,corte=.021,tope=.045,sombra=.24,piel=0xb98468,gorra=0x9c9484),skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.05),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.0,E_+'eye-right-closure':0.0,E_+'mouth-corner-puller':.10}),
  'infiesta':dict(cuerpo=flesh(.14,-.18,.06,.08,.50,1),prenda='sudadera',cabeza=dict(alto=1.80,corte=.034,tope=.058,placas=True),skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.06),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.03,E_+'eye-right-closure':0.03,E_+'mouth-corner-puller':.12}),
  'patoso':dict(cuerpo=flesh(.18,.22,.05,0,.50,1),cabeza=dict(alto=1.80,corte=.034,tope=.035,pelo=0x33241b,escala=1.10),skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.05),**both({**limbs(1.),'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
+ # Ventas was on that trip too and agreed to appear (24-12-2026). Measured face,
+ # 1.60 m. Her thin gold glasses are a separate piece (`gafas`), easy to leave out.
+ 'ventas':dict(alto=1.60,mujer=True,gafas=True,tono=(1.,.84,.74),skin='young_caucasian_female',eye='darkbrown',mix={**macro(.10,-.05,.20,-.35,sex='female'),**both({'neck/neck-scale-horiz-decr':.05}),E_+'mouth-corner-puller':.28}),
  # Fariña Express: a young smuggler of the eighties. An invented face, set by
  # hand with these controls; no photograph or measurement of anybody.
  'sito':dict(prenda='cazadora',skin='young_caucasian_male',eye='darkbrown',mix={**macro(.13,.04,-.42,.05),**both({**limbs(.35),
@@ -69,6 +72,9 @@ people={
    E_+'eye-left-closure':.08,E_+'eye-right-closure':.08,E_+'mouth-corner-puller':.05}),
  # The owner, dressed up; agreed too.
  'pirata':dict(cabeza=dict(alto=1.80,corte=.034,tope=.020,mira='z',bajo=(23,7,-8,13,3),pelo=0x2b201a,piel=0xc08f72),skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.05,.10),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
+ # Sobrina sailed on the original trip and agreed to appear. No generated head:
+ # her face comes from caras.json, measured like the first ones, on a woman's body.
+ 'sobrina':dict(alto=1.70,mujer=True,skin='young_caucasian_female',eye='darkbrown',mix={**macro(.04,.05,.06,.45,sex='female'),**both({'armslegs/lr-lowerarm-muscle-incr':.2,'neck/neck-scale-horiz-decr':.1}),E_+'mouth-corner-puller':.20}),
  'capitan':dict(cuerpo=flesh(.72,.2,0,0,.30,.7),skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
    'nose/nose-scale-vert-incr':.3,'nose/nose-hump-incr':.45,'nose/nose-point-width-incr':.3,'head/head-rectangular':.5,
    'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,
@@ -80,6 +86,6 @@ _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'caras.json')
 if os.path.exists(_f):
     for k,c in json.load(open(_f)).items():
         if k in people:people[k]['mix'].update({n:v for n,v in c['mandos'].items() if not n.startswith('expression')});people[k]['cara']=c
-        shared=c
+        if k=='pirata':shared=c # the three invented faces keep the table they were made with
     # the landmarks only say where a brow or a lip runs on the common mesh
     for k in('sito','nico','wilmer'):people[k]['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))

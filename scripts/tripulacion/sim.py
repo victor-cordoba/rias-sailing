@@ -21,7 +21,7 @@ an=p.h('foot.L')
 sel=(r[:,2]<hip+.14)&(r[:,2]>an[2]-.03)&(hand<.1)&(arm<.1)
 hippie=p.P.get('prenda')=='hippie';bare=id=='patoso';tank=id=='wilmer';hem=p.h('lowerleg01.L')[2]+.045 if bare else an[2]+(.055 if hippie else .012)
 if bare:sel&=r[:,2]>hem-.05
-loose=id in('infiesta','gabi','patoso','nemo','capitan','nico','wilmer');leg=straight(p,*((.092,.092) if bare else ())) if loose else lambda R:0
+loose=id in('infiesta','gabi','patoso','nemo','capitan','nico','wilmer','sobrina');leg=straight(p,*((.092,.092) if bare else ())) if loose else lambda R:0
 tr=shell(p,sel,'trousers',lambda R:.013+(.016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
 if loose:go(tr,None,free=hip,grow=-.06,bend=2.5,gravity=1,stiff=24);even_edge(tr,3);bare or cuff(tr,p,True) # denim, open at the hem
 else:go(tr,None,grow=-.11,bend=1.2,gravity=.8)
