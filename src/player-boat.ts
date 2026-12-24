@@ -26,6 +26,7 @@ import {telltales} from './telltales.ts'
 import {SailMaterial} from './sail-material.ts'
 import {sailcloth} from './sailcloth.ts'
 import {takeSea} from './seaway.ts'
+import {hold} from './stranding.ts'
 import {apparent,rad,type Input,type State} from './sim.ts'
 
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
@@ -128,20 +129,16 @@ function trim(sail:Cloth,cut:number[],s:State,load:number,angle=s.boom,guard?:Re
   g.computeBoundingSphere()
 }
 
-// A stranded hull rests at the selected water datum until the crew pushes
-// off. Waves and spray continue moving around it, even at zero boat speed.
+// A stranded hull rests on the bottom, at the selected water datum, until she
+// is worked off. The sea goes on around her and barely moves her.
 export function placeHull(boat:T.Group,s:State,level:number,
   wave:(x:number,z:number,time:number,chop:number)=>number){
   const h=s.heading*rad,dx=Math.sin(h),dz=-Math.cos(h)
   const hull=fleet[s.boat],scale=hull.length/8,span=hull.beam/2.51
-  if(s.grounded){
-    boat.position.set(s.x,level+(s.boat==='cat16'?heelLift('cat16',s.heel):0),s.z)
-    boat.rotation.set(0,-h,-s.heel*rad,'YXZ')
-  }else{
-    const {y,pitch,roll,yaw}=takeSea(boat,s,(x,z)=>wave(x,z,s.time,s.chop))
-    boat.position.set(s.x,y+heelLift(s.boat,s.heel),s.z)
-    boat.rotation.set(pitch+s.pitchHit,yaw-h,roll-s.heel*rad+s.rollHit,'YXZ')
-  }
+  const {y,pitch,roll,yaw}=takeSea(boat,s,(x,z)=>wave(x,z,s.time,s.chop))
+  const a=s.aground,k=hold(a)*.94,free=1-k
+  boat.position.set(s.x,free*y+k*level+heelLift(s.boat,s.heel)+k*(a?.rise??0),s.z)
+  boat.rotation.set(free*pitch+s.pitchHit+k*(a?.pitch??0),free*yaw-h,free*roll-s.heel*rad+s.rollHit-k*(a?.roll??0),'YXZ')
   return {h,dx,dz,scale,span}
 }
 

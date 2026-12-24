@@ -24,7 +24,7 @@ import {coach} from './assistance'
 import {contact,departureState,firstStart,starts} from './navigation'
 import {nearSpan} from './toralla-site'
 import {beachAt} from './beach-profile'
-import {keelDraft,rudderLift,underKeel} from './samil-bank'
+import {keelDraft,rudderLift,sandy,underKeel} from './samil-bank'
 import {impactHistory,pushOff,refloat,resolveContact,type Strike} from './contact-response'
 import {installChart} from './chart'
 import {exercise,approach} from './mission'
@@ -322,19 +322,20 @@ async function launch(){
   testSound.onclick=()=>void enableSound()
   volume.oninput=()=>{output.setLevel(+volume.value/100);soundTools()}
   function liftClear(dt:number){
-    if(!lastStrike?.bank||!refloat(s,lastStrike,land,nearby(s),tide.level,dt))return
+    if(!lastStrike?.bank||!refloat(s,lastStrike,land,nearby(s),tide.level,dt,c))return
     lastStrike=undefined
     lastUi=lastSight=-500
     get('recover').hidden=true
   }
   function trimBoard(){
     s.board=+get('board').value/100
+    s.kicked=0
     liftClear(0)
     const label=s.board===1?'Bajada':s.board===0?'Subida':Math.round(s.board*100)+' % bajada'
     get('travel').textContent=label
     const depth=keelDraft('ilca',s.board).toFixed(2).replace('.',',')+' m'
     get('board').setAttribute('aria-valuetext',label+' · Punta a '+depth)
-    get('board-tip').textContent='La punta queda a '+depth+' bajo la flotación. Al subir la orza abates más al través. En Samil, O Vao y A Fontaíña puedes probar a desencallar.'
+    get('board-tip').textContent='La punta queda a '+depth+' bajo la flotación. Al subir la orza abates más al través. Si toca la arena, sube sola.'
   }
   get('board').oninput=trimBoard
   const harness=get('harness'),quickHarness=get('wire-switch')
@@ -909,7 +910,7 @@ async function launch(){
     // Travel is neither a repair nor a clock reset. Keep the sea phase,
     // the sailor's settings and the integrity history of each boat.
     Object.assign(s,p,{risk:0,capsize:undefined,yaw:0,speed:0,sway:0,heel:0,leeway:0,aback:0,jibBack:0,
-      pitchHit:0,rollHit:0,grounded:false})
+      pitchHit:0,rollHit:0,grounded:false,aground:undefined,kicked:0})
     lastStrike=undefined
     lastPush=hitTime=-Infinity
     get('recover').hidden=true
@@ -1079,7 +1080,7 @@ async function launch(){
     if((paused&&!s.grounded)||guide)return
     if(recover.dataset.action==='push'&&lastStrike&&(s.grounded||s.time-hitTime<4&&s.time-lastPush>=1.5)){
       if(lastStrike.bank&&s.grounded){
-        lastStrike.bank.towing=!lastStrike.bank.towing
+        lastStrike.bank.towing=true
         lastStrike.bank.blocked=false
       }else{
         pushOff(s,lastStrike)
@@ -1499,8 +1500,8 @@ async function launch(){
         if(hit.loss||!lastStrike)lastUi=-500
         if(cruise&&!guide&&!race&&breakRudder(s,hit))audio.knock(true,3)
         if(hit.loss&&'knock' in mission)mission.knock()
-        if(hit.loss&&output.running)
-          audio.knock(hit.reason==='Encallado',hit.closing)
+        if((hit.loss||hit.bank&&hit.closing>.4)&&output.running)
+          audio.knock(!!hit.bank,hit.closing,!!hit.bank&&(s.boat==='j80'||s.boat==='oceanis'))
         if(!pier||hit.loss)hitTime=s.time
         lastStrike=hit
         if(guide){
@@ -1595,6 +1596,10 @@ async function launch(){
         get('wire-level').textContent=lean?'Escora '+lean+'° a '+(lee?'sotavento':'barlovento'):'Plano'
       }
       if(s.boat==='ilca'&&settings.open){
+        if(s.kicked>.02!==(get('travel').dataset.kicked==='true')){
+          get('travel').dataset.kicked=String(s.kicked>.02)
+          get('travel').textContent=s.kicked>.02?'La sube el fondo':get('board').value+' % bajada'
+        }
         const side=Math.abs(s.leeway)<.05?'':s.leeway<0?' bab.':' estr.'
         const deg=(a:number)=>Math.abs(a).toFixed(1).replace('.',',')+'°'
         get('drift').textContent='Escora '+deg(s.heel)+' · Abatimiento '+deg(s.leeway)+side
@@ -1615,10 +1620,12 @@ async function launch(){
           action='push'
           label=hit.reason==='Encallado'?'Desencallar':'Separar el casco'
           if(hit.bank){
-            alert=hit.bank.towing?'Desencallando':s.boat==='ilca'?'Orza en la arena':s.boat==='cat16'?'Timón en la arena':'Quilla en la arena'
-            hint=hit.bank.blocked?'Espera a que pase el tráfico':hit.bank.towing?'Ayuda hacia mar abierto':
-              s.boat==='ilca'&&s.board>.15?'Sube la orza o pide ayuda':'Sube la marea o pide ayuda'
-            label=hit.bank.towing?'Parar ayuda':'Pedir ayuda'
+            const {towing,blocked,sand}=hit.bank,light=s.boat==='ilca'||s.boat==='cat16',on=sand?'la arena':'la roca'
+            alert=towing?'Desencallando…':light?sand?'Varado en la arena':'¡Contra la roca!':'¡Encallado! Quilla en '+on
+            hint=blocked?'No hay sitio detrás. Espera y prueba otra vez':towing?light?'La tripulación empuja hacia el agua':'Motor atrás y barco escorado':
+              light?sand?'Sin daños. Empújalo al agua':'Empújalo hacia el agua':
+                'Tu quilla baja '+keelDraft(s.boat).toFixed(2).replace('.',',')+' m y aquí hay menos agua'
+            if(towing)action=''
           }
         }
       }else if(Math.abs(s.risk)>.2){
@@ -1630,11 +1637,12 @@ async function launch(){
         if(nearSpan(s,90)){
           alert='Puente de Toralla'
           hint='Paso cerrado al mástil · Rodea la isla'
-        }else if(underKeel(s,tide.level)<.4){
-          alert='Poco calado · '+(beachAt(s.x,s.z)?.name??'Arena')
-          hint=rudderLift(s,tide.level)>.03?'Pala levantada · Menos gobierno':
-            s.boat==='ilca'&&s.board>.15?'Arena simulada · Sube la orza':
-              beachAt(s.x,s.z)?.northFacing?'Arena simulada · Pon rumbo norte':'Arena simulada · Pon rumbo oeste'
+        }else if(underKeel(s,tide.level)<(s.boat==='j80'||s.boat==='oceanis'?.8:.4)){
+          const place=beachAt(s.x,s.z)?.name??(sandy(s.x,s.z)?'Arena':'Roca')
+          alert='Poco fondo · '+place
+          hint=s.kicked>.03?'La orza toca y sube sola':
+            rudderLift(s,tide.level)>.03?'Pala levantada · Menos gobierno':
+              'Quedan '+Math.max(0,Math.round(underKeel(s,tide.level)*10)*10)+' cm bajo '+(s.boat==='cat16'?'los patines':s.boat==='ilca'?'la orza':'la quilla')+' · Vira hacia fuera'
         }else if(s.aback){
           alert=s.boat==='ilca'?'Botavara empujada':'Foque acuartelado'
           hint='Deja caer la proa a '+(s.aback>0?'estribor':'babor')

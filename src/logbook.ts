@@ -63,6 +63,8 @@ export function logbook(minutes=6,crews=3){
     s.hiker=hand
     s.capsize=undefined
     s.grounded=false
+    s.aground=undefined
+    s.kicked=0
     s.aback=s.risk=0
     race?.rivals.forEach(r=>{
       for(const k of rivalKeys)r.s[k]=line()

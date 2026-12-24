@@ -18,7 +18,7 @@ import {resolveContact,refloat} from '../src/contact-response.ts'
 import {occupied,footprints} from '../src/chart-travel.ts'
 import {makeWake} from '../src/wake.ts'
 import {placeHull} from '../src/player-boat.ts'
-import {bankLimit,underKeel,sandContact} from '../src/samil-bank.ts'
+import {bankLimit,keelDraft,rudderLift,underKeel,sandContact} from '../src/samil-bank.ts'
 import {vaoBeach} from '../src/beach-profile.ts'
 
 const close=(a,b,d=1e-6)=>assert.ok(Math.abs(a-b)<d,a+' ≠ '+b)
@@ -177,15 +177,18 @@ test('Cat 16 · dos proas simultáneas, un solo impulso sin giro espurio',()=>{
   }
 })
 
-test('Cat 16 · contacto de las palas en O Vao y reflote con marea',()=>{
+test('Cat 16 · las palas se levantan y tocan los patines en O Vao, con reflote por marea',()=>{
   for(const sign of [-1,1]){
     const x=-5360
-    const z=bankLimit(x,fleet.cat16.draft,0,vaoBeach)-rudderZ
+    // The blades alone would reach the sand here. They kick up and she goes on.
+    const free={...cat(),x,z:bankLimit(x,fleet.cat16.draft,0,vaoBeach)-rudderZ+.5,heading:0}
+    assert.ok(underKeel(free,0)>0&&rudderLift(free,0)>.1)
+    const z=bankLimit(x,keelDraft('cat16'),0,vaoBeach)-1.1
     const s={...cat(),x,z,heel:sign*12,speed:-1}
     assert.ok(underKeel(s,0)<0)
     const t=sandContact(s,0)
     assert.ok(sign*t.offset>.6)
-    close(t.arm,-rudderZ)
+    close(t.arm,-1.2)
     const hit=resolveContact(s,{...s,z:z-3},flat,[],undefined,0)
     assert.ok(hit.bank&&s.grounded)
     assert.ok(refloat(s,hit,flat,[],1,1/60))

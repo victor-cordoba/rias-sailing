@@ -1,5 +1,6 @@
 import {advanceRescue,catRisk,overpowered,tumble,type Capsize} from './capsize.ts'
-import {rudderLift,underKeel} from './samil-bank.ts'
+import {boardKick,rudderLift,underKeel} from './samil-bank.ts'
+import {settle,type Aground} from './stranding.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {j80Boom} from './j80-shrouds.ts'
 import {catStop,rollCat,spill,type Trapeze} from './trapeze.ts'
@@ -21,7 +22,9 @@ export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
   trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,anchor:undefined as Anchor|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,strain:0,mending:0,deck:undefined as Deck|undefined,
-  boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
+  boat,grounded:false,aground:undefined as Aground|undefined,risk:0,capsize:undefined as Capsize|undefined,board:1,
+  // Part of the daggerboard's travel that the bottom is holding up.
+  kicked:0,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
 })
@@ -69,14 +72,32 @@ export function backSail(s:State,c:Input,side?:number){
   return true
 }
 
+// Aground, the crew lets the sheets run: the boom weathercocks and she comes
+// upright. Otherwise she would turn with the sails set as they were.
+function flog(s:State,c:Input,dt:number){
+  const {angle}=apparent(s,c),stop=s.boat==='j80'?j80Boom(88):s.boat==='cat16'?catStop:fleet[s.boat].boomStop
+  const lastBoom=s.boom
+  if(c.wind)s.boom=ease(s.boom,-Math.sign(angle)*Math.min(stop,Math.abs(angle)),dt,.8)
+  if(s.boat==='ilca')s.hiker=crossDinghy(s.hiker,lastBoom,s.boom,dt)
+  s.heel=ease(s.heel,0,dt,1.4)
+}
+
 export function step(s:State,c:Input,dt:number,level=0){
   if(s.capsize){
     advanceRescue(s,dt)
     evolveSea(s,c,dt)
     return
   }
+  settle(s,dt,level)
+  if(s.boat==='ilca'){
+    // The sand lifts the board and in deeper water it drops back by itself.
+    const wanted=Math.min(1,s.board+s.kicked)
+    s.kicked=boardKick(s,wanted,level)
+    s.board=wanted-s.kicked
+  }
   if(s.grounded){
     // The keel is supported by shore. Time and the surrounding sea continue.
+    if(s.aground)flog(s,c,dt)
     evolveSea(s,c,dt)
     return
   }
@@ -185,7 +206,7 @@ export function step(s:State,c:Input,dt:number,level=0){
     s.speed*=factor
     s.sway*=factor
   }
-  const steering=s.boat==='ilca'?Math.max(.09,Math.cos(rudderLift(s,level))**2):1
+  const steering=s.boat==='ilca'||s.boat==='cat16'?Math.max(s.boat==='ilca'?.09:.3,Math.cos(rudderLift(s,level))**2):1
   const rudder=-c.tiller*steering*Math.max(-model.maxTurn,Math.min(model.maxTurn,s.speed*model.turn))*(1-s.damage*.002)*(s.fault==='rudder'?.3:1)
   // A stopped hull keeps paying off until the sails can fill again.
   const adrift=Math.max(0,Math.min(1,(56-twa)/11))

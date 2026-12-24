@@ -118,8 +118,8 @@ test('Coruxo · elevar la orza o pedir ayuda hacia el norte. La playa no es nave
       assert.ok(s.grounded)
       assert.equal(s.speed,0)
       assert.ok(hit.normalZ<-.9)
-      if(!hit.bank){
-        assert.ok(keelDraft(id,board)<=level)
+      if(!hit.bank.keel){
+        assert.ok(keelDraft(id,s.board)<=level+.05)
         continue
       }
       const {x,z,damage}=s
@@ -129,18 +129,17 @@ test('Coruxo · elevar la orza o pedir ayuda hacia el norte. La playa no es nave
       assert.ok(hit.bank.blocked&&!hit.bank.towing)
       assert.equal(s.z,z)
       hit.bank.towing=true
-      for(let i=0;i<500&&s.grounded;i++)refloat(s,hit,height,[],level,1/60)
+      for(let i=0;i<1200&&s.grounded;i++)refloat(s,hit,height,[],level,1/60)
       assert.ok(!s.grounded&&underKeel(s,level)>.12)
-      assert.equal(s.x,x)
-      assert.ok(s.z<z-2.5&&s.z>z-4)
+      assert.ok(Math.abs(s.x-x)<2)
+      assert.ok(s.z<z-2.5&&s.z>z-15)
       assert.equal(s.damage,damage)
     }
   }
   const {s,hit,range}=approach('ilca',0)
   const up=approach('ilca',0,0)
-  assert.ok(range-up.range>10&&range-up.range<12)
-  s.board=0
-  assert.ok(refloat(s,hit,height,[],0,0))
+  assert.ok(Math.abs(range-up.range)<1.5)
+  assert.ok(s.board<.1&&refloat(s,hit,height,[],.3,0))
 })
 
 for(const [beach,x0] of [[vaoBeach,-5384],[coruxoBeach,-4852]]){

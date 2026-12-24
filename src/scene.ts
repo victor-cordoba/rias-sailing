@@ -53,6 +53,9 @@ import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
 import {seaSurface} from './sea-surface.ts'
 import {prepareSeabed} from './seabed.ts'
+import {dredge} from './shoals.ts'
+import {jolt} from './stranding.ts'
+import {sandCloud} from './sand-cloud.ts'
 import {buoy} from './mission'
 import * as T from 'three/webgpu'
 import {manualTide} from './tide'
@@ -114,6 +117,7 @@ export async function makeScene(){
   await painted()
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
+  dredge(portObstacles)
   const {water,pos,stride,footprint,cell,surfaceY,raiseWakes,lines}=waterGrid(),updateSea=tide.grid(lines)
   // The ferry's clock immediately updates the chart and collisions.
   // Commit visual poses and wash once, when this frame's grid is ready.
@@ -149,8 +153,10 @@ export async function makeScene(){
     }
     return made
   }
+  let stirred:ReturnType<typeof sandCloud>|undefined
   let visitors:ReturnType<typeof bowVisitors>|undefined
   const eye=new T.Vector3()
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
   const marker=new T.Group()
   scene.add(marker)
   mesh(marker,new T.CylinderGeometry(.54,.77,1.15,24),0xff4500,0,.35)
@@ -330,6 +336,8 @@ export async function makeScene(){
     const ride=rideOf(boat)
     lap.draw(s,cx,cz,surfaceY,level,boat,sea.material,ahead=>lump(ride,s.time-(.46*8*scale-ahead)/Math.max(1,s.speed),.28),ride?.sterns)
     green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
+    if(s.aground)stirred??=sandCloud(scene)
+    stirred?.(s,cx,cz,(x,z)=>surfaceY(x,z)??wave(x+cx,z+cz,s.time,s.chop))
     if(s.berth&&!mooring)mooring=berthView(scene)
     mooring?.(s,boat,group,level)
     if(s.anchor&&!ground)ground=anchorView(scene)
@@ -473,6 +481,7 @@ export async function makeScene(){
       camera.position.set(s.x-reach*Math.sin(angle),level+height,s.z+reach*Math.cos(angle))
       camera.lookAt(s.x+dx*wide*15,T.MathUtils.lerp(cat?3.79:cruiser?5.7:dinghy?2.25:4.05,2,wide)+level,s.z+dz*wide*15)
     }
+    if(!calm)camera.position.y+=jolt(s.aground)
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect&&!closeUp&&!s.capsize)camera.rotateX(pitch)
     shoot?.(camera,s,level)

@@ -8,6 +8,7 @@ import {sandEdge} from '../src/samil-site.ts'
 import {bankLimit,keelDraft,underKeel,rudderLift,sandContact,shallow} from '../src/samil-bank.ts'
 import {departureProblem} from '../src/chart-travel.ts'
 import {resolveContact,refloat} from '../src/contact-response.ts'
+import {lightweight} from '../src/stranding.ts'
 import {contact} from '../src/navigation.ts'
 import {defaults,start,step} from '../src/sim.ts'
 
@@ -35,15 +36,27 @@ function run(boat,level=0,board=1){
 
 test('El pie de la quilla toca antes que el casco, sin abrir el límite de tierra',()=>{
   const cruiser=run('oceanis'),j=run('j80'),down=run('ilca'),up=run('ilca',0,0)
-  assert.ok(cruiser.d>j.d&&j.d>down.d&&down.d>up.d)
-  assert.ok(up.d>6&&up.d<7)
-  assert.ok(down.d-up.d>7&&down.d-up.d<9)
+  assert.ok(cruiser.d>j.d&&j.d>down.d+10)
+  assert.ok(up.d>5&&up.d<8)
+  // The sand lifts the board, so it makes no difference to start with it down.
+  assert.ok(Math.abs(down.d-up.d)<.6)
+  assert.ok(down.s.board<.1&&down.s.kicked>.9)
   for(const {s,hit} of [j,cruiser,down,up]){
     assert.ok(hit.bank&&hit.normalX<-.95)
-    assert.ok(hit.loss>0&&hit.loss<12)
-    assert.ok(underKeel(s,0)>=0&&underKeel(s,0)<.01)
+    if(lightweight(s.boat))assert.equal(hit.loss,0)
+    else assert.ok(hit.loss>0&&hit.loss<12)
+    assert.ok(underKeel(s,0)>=0&&underKeel(s,0)<.05)
     assert.equal(contact(s,height,[],0),'')
     assert.equal(contact({...s,x:s.x+.18},height,[],0),'Encallado')
+    // She ploughs on a little, a metre or two, and stops for good.
+    const touch={...s}
+    for(let k=0;k<240;k++){
+      const p={x:s.x,z:s.z,heading:s.heading}
+      step(s,defaults(),dt)
+      resolveContact(s,p,height,[])
+    }
+    const slid=Math.hypot(s.x-touch.x,s.z-touch.z)
+    assert.ok(slid>.1&&slid<4,String(slid))
     const held={...s}
     for(let k=0;k<180;k++){
       step(s,defaults(),dt)
@@ -56,14 +69,14 @@ test('El pie de la quilla toca antes que el casco, sin abrir el límite de tierr
   }
   assert.ok(run('j80',1.2).d<j.d-18)
   const high=run('ilca',1.2,0)
-  assert.equal(high.hit.bank,undefined)
-  assert.ok(high.hit.loss>0&&high.hit.loss<10)
+  assert.equal(high.hit.bank.keel,false)
+  assert.equal(high.hit.loss,0)
   assert.ok(high.d>1&&high.d<2)
   assert.equal(contact(at('ilca',-4,0),height,[],1.2),'Encallado')
 })
 
 test('Una orza más corta o un nivel mayor liberan sin desplazar ni reparar',()=>{
-  for(const [id,level,down] of [['ilca',0,0],['j80',.4,1],['oceanis',1.2,1]]){
+  for(const [id,level,down] of [['ilca',.4,0],['j80',.4,1],['oceanis',1.2,1]]){
     const {s,hit}=run(id)
     const {damage,x,z}=s
     s.board=down
@@ -96,14 +109,16 @@ test('La bajada de marea no cobra un impacto y la ayuda respeta un obstáculo',(
   let steps=0
   while(s.grounded&&steps++<5000){
     const prev=s.x
-    refloat(s,hit,height,[],0,dt)
-    assert.ok(s.x<=prev&&prev-s.x<=.58*dt+1e-8)
-    assert.equal(s.z,z)
+    refloat(s,hit,height,[],0,dt,{from:270,wind:12})
+    assert.ok(s.x<=prev&&prev-s.x<=1.5*dt+1e-8)
+    assert.ok(Math.abs(s.z-z)<3)
   }
-  assert.ok(steps>1000&&!s.grounded)
+  assert.ok(steps>200&&steps<1500&&!s.grounded)
+  // Bow out to sea and off the wind.
+  assert.ok(Math.abs(Math.abs(s.heading-270)-62)<16)
   assert.equal(s.damage,0)
   assert.equal(contact(s,height,[],0),'')
-  assert.ok(s.speed<0)
+  assert.ok(s.speed*Math.sin(s.heading*Math.PI/180)+s.sway*Math.cos(s.heading*Math.PI/180)<0)
 })
 
 test('Las dos puntas del Oceanis, la carta, el cambio de barco y el traslado respetan el banco',()=>{
