@@ -35,6 +35,7 @@ import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
+import {buildCangasQuay} from './cangas-quay.ts'
 import {domaio} from './domaio.ts'
 import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows,portPaint} from './quay-finish.ts'
 import {crown,species} from './trees.ts'
@@ -787,15 +788,18 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   const terminal=area(-4596,-1808,Math.PI)
   terminal.quay(0,0,235,29,3.3)
-  terminal.put(white,52,5.92,0,55,4.92,19)
-  terminal.put(0x647e88,52,8.54,0,59,.61,23)
-  terminal.put(white,52,8.91,0,59.32,.17,23.37)
+  // The shed stands 10 m west of the middle of the mole, under a pale
+  // blue roof, as in the 2023 photograph.
+  const shedAt=10
+  terminal.put(white,shedAt,5.92,0,55,4.92,19)
+  terminal.put(0x647e88,shedAt,8.54,0,59,.61,23)
+  terminal.put(0x9fc0d6,shedAt,8.91,0,59.32,.17,23.37)
   for(const side of [-1,1]){
-    terminal.put(0x244149,52,6.31,side*9.65,53,2.8,.42,'pane')
-    terminal.put(0x394752,52,8.14,side*10.5,58.6,.24,2.28)
-    terminal.put(0x506470,52,7.73,side*10.1,54,.19,.56)
+    terminal.put(0x244149,shedAt,6.31,side*9.65,53,2.8,.42,'pane')
+    terminal.put(0x394752,shedAt,8.14,side*10.5,58.6,.24,2.28)
+    terminal.put(0x506470,shedAt,7.73,side*10.1,54,.19,.56)
     for(let i=0;i<9;i++){
-      const u=26+i*6.5
+      const u=shedAt-26+i*6.5
       terminal.put(white,u,5.87,side*10,.38,4.9,.55)
       if(i===8)break
       for(let j=1;j<=3;j++)terminal.put(steel,u+j*1.625,6.2,side*9.88,.086,3.02,.123,'balcony')
@@ -818,6 +822,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   west.quay(0,0,182,31)
   for(const pier of approaches)pontoon(pier.x,pier.z,pier.angle,pier.length,pier.gap)
   const ramps=rampSet(port,box,matte)
+  buildCangasQuay(area,height,(x,y,z,index)=>streetTree(area(x,z,0),0,y,0,index))
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
   const fish=area(market.x,market.z,market.angle)

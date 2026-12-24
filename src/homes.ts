@@ -32,12 +32,17 @@ const tone=new T.Color(),linear=(v:number)=>Math.min(255,Math.max(0,Math.round(2
 /** The heights merge the old town of Baiona in long blocks. Narrow houses
  *  wall to wall, each with its own height, stand on the same outline. */
 export function terrace(p:Home):Home[]{
-  if(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190)return [p]
-  const n=Math.max(1,Math.round(p.w/10.5)),m=p.d>19?Math.round(p.d/13):1,c=Math.cos(p.a),s=Math.sin(p.a),houses:Home[]=[]
+  // Behind the harbour of Cangas the same happens with whole street blocks.
+  // The photograph of 2023 shows houses of four to six storeys under tile
+  // where the flight gives single bodies of up to 23 m: split and lower them.
+  const cangas=p.x> -5060&&p.x< -4690&&p.z> -2060&&p.z< -1480&&p.w*p.d>=600
+  if(!cangas&&(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190))return [p]
+  const pitch=cangas?13.5:10.5,high=cangas?Math.min(p.h,p.w*p.d>1500?16.5:19.5):p.h
+  const n=Math.max(1,Math.round(p.w/pitch)),m=p.d>19?Math.round(p.d/13):1,c=Math.cos(p.a),s=Math.sin(p.a),houses:Home[]=[]
   if(n*m<2)return [p]
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){
     const u=((i+.5)/n-.5)*p.w,v=((j+.5)/m-.5)*p.d,k=Math.abs(Math.sin(p.x*3.1+p.z*7.7+i*12.9+j*4.1)*43758.5)%1
-    houses.push({...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,p.h+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]})
+    houses.push({...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,high+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]})
   }
   return houses
 }
