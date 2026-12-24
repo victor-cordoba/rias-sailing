@@ -354,3 +354,14 @@ El relieve parte del MDT05 ya acreditado, sin sus escalones de un metro, con det
 | `arrecife.webp` | Los mismos escaneos de roca de Poly Haven que `martino-rocas.bin`, vistos desde arriba y repartidos en una pieza continua de 34 m: piedra, altura y algas. [Proceso](scripts/mar/rocas.py). | [CC0](https://polyhaven.com/license). |
 
 El rizado, las algas y la espuma son originales del proyecto y se generan en el dispositivo.
+
+## Modelos de terceros · 24-12-2026
+
+Piezas ajenas con licencia que permite redistribuir y modificar. Los originales quedan fuera de Git; en `public/modelos/` solo entra la versión aligerada por [`scripts/modelos`](scripts/modelos/README.md). El crédito va también en [FUENTES](public/FUENTES.txt), dentro del juego publicado.
+
+| Archivo | Origen y cambios | Derechos |
+| --- | --- | --- |
+| `land-rover.glb`, `land-rover-arena.webp` | [Land Rover Series III](https://sketchfab.com/3d-models/land-rover-series-iii-ca52577d95004b1db1b0c10861bbf9cd), de m8mazay. Sin la insignia de la calandra, sin matrícula y sin el equipaje de la baca; sombra del equipaje borrada del techo; texturas a 1024 y 512 en WebP; 29.634 triángulos de 47.588; segunda pintura en arena. Coches de la playa de Fariña Express. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `lancha.glb`, `lancha-verde-1.webp` a `-3.webp` | [Fast Rescue Craft Mako 655](https://sketchfab.com/3d-models/fast-rescue-craft-mako-655-8ea6bfc85e5d43b881dec5d224583f19), de Pixel (stefan.lengyel1). Copia del conjunto público [Objaverse](https://huggingface.co/datasets/allenai/objaverse), que la reparte con la misma licencia. Pintura naranja pasada a azul marino y a verde, rótulos del fabricante tapados, escalada a 9,5 m. Lanchas de los dos servicios inventados de Fariña Express. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `pesquero.glb` | [Fishing boat](https://sketchfab.com/3d-models/fishing-boat-2f894eb760ca49eca14c38c2d49058a1), de aurelien.d. Copia de Objaverse. Materiales pasados a metal y rugosidad, texturas a 1024 y 512 en WebP, 15 m de eslora y origen en la flotación. Seis pesqueros atracados en la lonja de O Berbés; atraques inventados. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
+| `grua.glb` | [Crane Harbour](https://sketchfab.com/3d-models/crane-harbour-ae2b1da54f6a4e28ba5f7daa1c6dc5b8), de jhervianto. Copia de Objaverse. Llega sin texturas: pintura amarilla y gris puesta aquí; 42.886 triángulos de 132.354; 58 m de viga para salvar tres calles de contenedores. Cuatro pórticos de patio en Guixar; posiciones inventadas. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |

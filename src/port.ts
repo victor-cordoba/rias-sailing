@@ -44,6 +44,7 @@ import {crown,species} from './trees.ts'
 import {industrialRoof,quayStone,stationSign,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
 import {buildBerbes,inWorkingPort} from './berbes.ts'
+import {portModels,trawlerBerths} from './port-models.ts'
 import {front} from './waterfront.ts'
 import {buildOldWaterfront,inOldWaterfront,vigoPoint} from './vigo-front.ts'
 import {outfit} from './moored.ts'
@@ -743,6 +744,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     for(let j=0;j<stack;j++)guixar.put(pick(freight),x,6.47+j*2.62,z,12.15,2.59,2.44,'cargo')
   }
   buildBerbes(area,crane)
+  for(const b of trawlerBerths)area(b.x,b.z,b.yaw,true).solid(0,0,b.beam,b.length)
+  const models=portModels(port)
 
   // Cangas. PNOA crop of the Work JPEG, checked against the terrain.
   // The entrance is north of the eastern head, not south of the marina.
@@ -1568,6 +1571,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     seafront?.update(x,z,magnified)
     if(fort)fort.visible=Math.hypot(x+10100,z-13200)<(magnified?9000:4200)
     for(const mesh of floaters)mesh.position.y=level
+    models(x,z,magnified,level)
     for(const p of detail){
       const r=p.radius+p.range*(magnified?3:1)
       const mesh=p.mesh

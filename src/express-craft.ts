@@ -1,14 +1,37 @@
 import * as T from 'three/webgpu'
 import {batch} from './deck.ts'
+import {model,repaint} from './models.ts'
+import {patrolCraft} from './express-power.ts'
 export {expressCraft,patrolCraft} from './express-power.ts'
 export {deckCrane} from './express-freighter.ts'
 
 const night=0x172331,rubber=0x111926,steel=0xa9bdc5,white=0xefeadd
 const orange=0xfb4824,glass=0x15425a,brass=0xf4a936
 
-// A fictional delivery crew. The roof racks take the actual cargo
-// during the scoring animation.
+// A fictional delivery crew in two Series III station wagons, one in the
+// original green and one in sand. The roof racks take the actual cargo
+// during the scoring animation, at `rack` in express-haul.ts.
 export function landingParty(cars:T.Group){
+  if(typeof document==='undefined'){boxCars(cars);return}
+  for(const side of [-1,1]){
+    model('land-rover').then(car=>{
+      if(side===1)repaint(car,'base_material','land-rover-arena')
+      car.position.x=side*4
+      car.traverse(o=>{o.castShadow=o.receiveShadow=true})
+      cars.add(car)
+    },()=>{
+      // No model: the earlier box cars, brought down to the same roof line.
+      if(side===1)return
+      const spare=new T.Group()
+      spare.scale.set(.6,.75,.9)
+      spare.position.x=0
+      cars.add(spare)
+      boxCars(spare)
+    })
+  }
+}
+
+function boxCars(cars:T.Group){
   const steelwork=batch(cars,.28,.44)
   for(const side of [-1,1]){
     const x=side*4,body=side===1?orange:brass
@@ -36,4 +59,23 @@ export function landingParty(cars:T.Group){
     }
   }
   steelwork.finish()
+}
+
+// Two fictional coastal services in the same fast rescue craft, navy for
+// one and green for the other. Bow towards -Z, origin on the waterline.
+// The lights and the mount of express-view.ts sit on `launchDeck`.
+export const launchDeck={mount:[0,1.45,-3.3],arch:[0,2.5,4.2]} as const
+export function patrolLaunch(g:T.Group,green:boolean){
+  if(typeof document==='undefined'){patrolCraft(g,green);return}
+  model('lancha').then(boat=>{
+    if(green)for(const n of [1,2,3])repaint(boat,'mako_655_0'+n,'lancha-verde-'+n)
+    boat.rotation.y=Math.PI
+    boat.traverse(o=>{
+      o.castShadow=o.receiveShadow=true
+      // The screen shares a blended material with solid parts.
+      const mat=(o as T.Mesh).material as T.Material|undefined
+      if(mat?.transparent)mat.depthWrite=true
+    })
+    g.add(boat)
+  },()=>patrolCraft(g,green))
 }
