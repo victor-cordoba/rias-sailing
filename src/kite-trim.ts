@@ -24,6 +24,8 @@ export function handleKite(k:Kite,twa:number,apparentAngle:number,apparentSpeed:
   const goal=smooth((k.hoist-.86)/.14)*set*flies(twa,Math.abs(apparentAngle))*smooth(apparentSpeed/2.2)
   k.fill+=(goal-k.fill)*(1-Math.exp(-dt/(goal>k.fill?1:.45)))
 }
+/** Centreline of the sprit: it leaves a moulded tube on the starboard bow. */
+export const spritAxis:[number,number]=[.215,.6]
 /** The sprit runs out first. Only then does the halyard go up. */
 export const sprit=(hoist:number)=>smooth(hoist/.24)
 export const raised=(hoist:number)=>unit((hoist-.2)/.8)

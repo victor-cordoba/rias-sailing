@@ -5,8 +5,9 @@ type Point=[number,number,number]
 
 // Original self-tailer study in metres. Two square drive profiles rotated
 // through 45 degrees leave eight points. The dark floor sits below the rim.
-export function winchHead(metal:Parts,x:number,level:number,z:number,r:number){
-  const satin=0x88969a,inox=0xbcc8cc,iron=0x47565e
+// `dark` is a black anodised top, with only the drive socket left bright.
+export function winchHead(metal:Parts,x:number,level:number,z:number,r:number,dark=false){
+  const satin=dark?0x1d2125:0x88969a,inox=0xbcc8cc,iron=dark?0x14181b:0x47565e
   // Use the same angular samples at both ends of every ring. The section
   // rises on the outside and descends inside the drive, winding inwards.
   function ring(radius:number,h:number,star=false){
