@@ -7,7 +7,8 @@ const west=[
   -4114,-4137,-4160,-4187,-4220,-4261,-4328
 ]
 const north=3056
-export const samilGrid={x0:-4416,z0:2944,east:-3680,south:4480}
+// The fine grid runs on south over the mouth of the Lagares.
+export const samilGrid={x0:-4416,z0:2944,east:-3680,south:4992}
 export const samilWatch={name:'Samil · Praia',x:-4376,z:3464,look:90,course:248}
 
 function smooth(v:number){

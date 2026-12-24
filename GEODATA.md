@@ -44,6 +44,8 @@ Los edificios de 36 teselas de costa salen de [casas.py](scripts/costa/relieve/c
 
 El arbolado de esas teselas sale de [arboles.py](scripts/costa/relieve/arboles.py): copas del vuelo de alturas de 2009-2010 y verde oscuro de la foto de 2023. La altura de las plantas posteriores al vuelo es estimada. [rocas.py](scripts/costa/relieve/rocas.py) marca roca donde el relieve de 2 m es rugoso y arena donde es liso; el tamaño y el giro de cada piedra son aproximados.
 
+El cauce del Lagares, su puente y el muro del campo de fútbol se trazaron a mano sobre un recorte de la misma foto a 20 cm y sobre el relieve de 2 m, que da la lámina del río a 0,5 m y los viales a unos 4,9 m. La profundidad del cauce es inventada.
+
 Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.
 
 ### Licencia y atribución
