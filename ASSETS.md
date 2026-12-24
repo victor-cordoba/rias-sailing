@@ -146,7 +146,7 @@ Los perfiles de carena, los cortes de vela y la distribución de herrajes se han
 
 ## Recursos originales de 0.9.0
 
-[Sonido ambiental](src/seascape-audio.ts) sintetizado con ruido filtrado, envolventes y osciladores. Las gaviotas son una interpretación sonora. Los vehículos, bultos, playa y coches de la [escena ficticia](src/express-view.ts) son geometría procedural propia. No se incluyen muestras, mapas nuevos ni modelos de terceros.
+[Sonido ambiental](src/seascape-audio.ts) sintetizado con ruido filtrado, envolventes y osciladores. Las gaviotas son una interpretación sonora. La lluvia, el silbido del viento y los truenos de la tormenta se sintetizan igual, sin grabaciones. Los vehículos, bultos, playa y coches de la [escena ficticia](src/express-view.ts) son geometría procedural propia. No se incluyen muestras, mapas nuevos ni modelos de terceros.
 
 ## Fotografías de la ría
 

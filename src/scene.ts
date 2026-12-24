@@ -25,7 +25,7 @@ import {sightline,type Landmark} from './landmarks'
 import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
-import {lightning,rain} from './storm.ts'
+import {bolts,rain,squall,strike} from './storm.ts'
 import {arrivals} from './arrivals.ts'
 import {daylight,shadowReach} from './daylight.ts'
 import {hoist,painted} from './hoist'
@@ -95,7 +95,7 @@ export async function makeScene(){
   }
   resize();window.addEventListener('resize',resize)
   const weather=atmosphere(scene),{sun,bg,sky,change:setLight,light:sunlight,dome,connect}=weather
-  const rainfall=rain(scene)
+  const rainfall=rain(scene),sparks=bolts(scene)
   const day=daylight(renderer,scene,sunlight,dome)
   connect(day.relight)
   function change(name:string){setLight(name);revision++}
@@ -539,8 +539,9 @@ export async function makeScene(){
     shadeTraffic(cx,cz)
     tint.needsUpdate=true
     bg.position.copy(camera.position)
-    weather.flash(lightning(s.time))
-    rainfall.update(weather.stormy,camera,s.time,wind?.from??s.chopFrom,wind?.wind??12)
+    const hit=weather.stormy?strike(s.time):undefined
+    weather.flash(hit?.level??0,sparks.update(weather.stormy,camera,hit))
+    rainfall.update(weather.stormy,camera,s.time,wind?.from??s.chopFrom,wind?.wind??12,squall(s.time),(x,z)=>wave(x,z,s.time,s.chop))
     night.update(nightfall.value>0,camera,s,boat,s.time,level,scene.fog instanceof T.FogExp2?scene.fog.density:0,buoyY===undefined?undefined:marker.position)
     // Close views need finer texels on the deck and the faces.
     const reach=portrait||inspect||rigView?4.2:closeUp||onboard?8.5*scale:shadowReach*scale

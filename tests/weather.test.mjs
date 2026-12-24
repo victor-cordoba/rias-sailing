@@ -4,7 +4,7 @@ import * as T from 'three/webgpu'
 import {presets} from '../src/sky-studies.ts'
 import {marineSky} from '../src/marine-sky.ts'
 import {solarVector} from '../src/solar.ts'
-import {lightning,slot,wrapped} from '../src/storm.ts'
+import {forks,gusting,lightning,slot,sound,squall,strike,wrapped} from '../src/storm.ts'
 
 const vigo=[42.244,-8.728]
 test('Hora · el sol del amanecer sale bajo por el este y el de la puesta cae por el oeste',()=>{
@@ -68,4 +68,55 @@ test('Lluvia · las gotas rodean siempre al ojo y no se mueven con él',()=>{
     const moved=wrapped(seed,-9.5*77.7,eye+1,26)
     assert.ok(Math.abs((eye+v)-(eye+1+moved))%26<1e-6||Math.abs(Math.abs((eye+v)-(eye+1+moved))-26)<1e-6)
   }
+})
+test('Truenos · cada rayo cae a entre medio kilómetro y cinco y medio, y su trueno tarda lo que tarda el sonido',()=>{
+  let near=0,far=0,inCloud=0,total=0
+  for(let n=0;n<400;n++){
+    let hit
+    for(let t=n*slot;t<(n+1)*slot&&!hit;t+=.05)hit=strike(t)
+    if(!hit)continue
+    total++
+    assert.ok(hit.distance>=500&&hit.distance<=5500)
+    assert.ok(hit.bearing>=0&&hit.bearing<360)
+    const wait=hit.distance/sound
+    assert.ok(wait>1.4&&wait<16.1)
+    // The same strike keeps its place while it lasts.
+    const later=strike((n+1)*slot-.001)
+    assert.equal(later?.distance,hit.distance)
+    assert.equal(later?.bearing,hit.bearing)
+    if(hit.distance<1500)near++
+    if(hit.distance>3500)far++
+    if(!hit.bolt)inCloud++
+  }
+  assert.ok(near>total*.2&&far>total*.15)
+  assert.ok(inCloud>total*.15&&inCloud<total*.45)
+})
+test('Rayos · el canal baja de la nube al mar y sus ramas se apagan antes',()=>{
+  for(const n of [1,4,17,230]){
+    const pieces=forks(n),channel=pieces.filter(p=>p.glow===1)
+    assert.ok(pieces.length<=70)
+    assert.equal(channel[0].y0,1)
+    assert.ok(Math.abs(channel.at(-1).y1)<1e-9)
+    for(const p of pieces){
+      assert.ok(p.y1<p.y0)
+      assert.ok(Math.abs(p.u1)<.9)
+      if(p.glow<1)assert.ok(p.y1>0)
+    }
+    assert.deepEqual(forks(n),pieces)
+  }
+})
+test('Rachas · el viento elegido sube hasta dos quintos y vuelve a su valor',()=>{
+  let low=1,high=0,blowing=0
+  for(let t=0;t<600;t+=.5){
+    const v=squall(t)
+    assert.ok(v>=0&&v<=1)
+    low=Math.min(low,v);high=Math.max(high,v)
+    if(v>.5)blowing++
+    const wind=gusting(20,t)
+    assert.ok(wind>=20&&wind<=28.0001)
+  }
+  assert.equal(low,0)
+  assert.ok(high>.95)
+  // It blows hard for between a fifth and a half of the time.
+  assert.ok(blowing/1200>.2&&blowing/1200<.5)
 })

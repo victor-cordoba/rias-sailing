@@ -41,6 +41,7 @@ import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
 import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
+import {gusting} from './storm.ts'
 import {weights} from './hiking'
 import {detent,idle,leverWords} from './engine'
 import {anchorWords,letGo as dropAnchor,refusal,windlass} from './anchor.ts'
@@ -278,6 +279,15 @@ async function launch(){
     get('repair-tip').hidden=get('hull-status').hidden=get('condition').hidden=damage===0
   }
   const previousPose={x:0,z:0,heading:0}
+  // Under the storm the wind that was chosen blows in squalls: the boat,
+  // the sea and the rain feel the gust, and the setting keeps its value.
+  const stormy=()=>get('light').value==='storm'
+  function gusty<R>(run:()=>R){
+    if(!stormy())return run()
+    const chosen=c.wind
+    c.wind=gusting(chosen,s.time)
+    try{return run()}finally{c.wind=chosen}
+  }
   get('light').onchange=()=>{
     const light=get('light').value
     document.body.classList.toggle('dusk',['dawn','sunset','night','storm'].includes(light))
@@ -1512,7 +1522,7 @@ async function launch(){
       else if(auto())c.sheet=s.rig.main<.05?4:coach(s,c).sheet
       const inWater=!!s.capsize
       deckWork(1/60)
-      step(s,c,1/60,tide.level)
+      gusty(()=>step(s,c,1/60,tide.level))
       if(cruise&&!guide&&!race){
         workHalyard(s,apparent(s,c).speed,1/60)
         if(mending)mending=mend(s,1/60)
@@ -1615,7 +1625,7 @@ async function launch(){
     if(!paused||stillKey(buoy)!==still){
       tide.setWind(s.chopFrom)
       if(cruise)ferry(s.time,true,s.chop,undefined,c)
-      sight=draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView,race,skipperId(crew.value),portrait,c,ghost())
+      sight=gusty(()=>draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView,race,skipperId(crew.value),portrait,c,ghost()))
       // Auto-aim settles the azimuth and pitch in draw(). Cache that
       // final view, otherwise each target in pause costs a second frame.
       still=paused?stillKey(buoy):''
@@ -1629,7 +1639,7 @@ async function launch(){
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
     if(race)scoreboard.point(race,s,sight)
-    audio.update(paused,waterSpeed(s)/knot,c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power)
+    audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight)
     if(settings.open&&now-lastUi>=100){soundTools();refreshSettings()}
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
