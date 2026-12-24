@@ -1,6 +1,7 @@
 import {fleet,type BoatId} from './fleet.ts'
 import {outline,type WaterShape} from './hull-contact.ts'
 import {j80Boom,j80Rig} from './j80-shrouds.ts'
+import {cruiserBoom} from './cruiser-shrouds.ts'
 import {tack as catTack,mastHead as catHead} from './cat-rig.ts'
 import {catStop} from './trapeze.ts'
 import {rad,type State} from './sim.ts'
@@ -28,7 +29,7 @@ export function topOf(o:Obstacle){
   return o.top??(o.hull?quayTop:o.radius<1?buoyTop:tall)
 }
 
-const shown=(s:State,boom=s.boom)=>s.boat==='j80'?j80Boom(boom):s.boat==='cat16'?Math.max(-catStop,Math.min(catStop,boom)):boom
+const shown=(s:State,boom=s.boom)=>s.boat==='j80'?j80Boom(boom):s.boat==='cat16'?Math.max(-catStop,Math.min(catStop,boom)):s.boat==='oceanis'?cruiserBoom(boom):boom
 
 /** Points of the rig over the water: boom, leech and mast, with heel. */
 export function rigPoints(s:State,boom=s.boom):RigPoint[]{

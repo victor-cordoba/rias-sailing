@@ -1,3 +1,4 @@
+import {cruiserRig} from './cruiser-shrouds.ts'
 import {extrusion} from './extrusion.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
@@ -379,8 +380,8 @@ function standingRig(deck:Parts,metal:Parts,boom:T.Group,rig:ReturnType<typeof l
   for(const side of [-1,1])metal.panel(side*.058,1.305,-5.512,.012,.073,.343,.005,alloy)
   metal.disc(0,1.17,-4.213,.085,.154,alloy)
   for(const side of [-1,1]){
-    const lower:Point=[side*1.163,6.05,-.651],upper:Point=[side*.826,9.55,-.761]
-    const base:Point=[side*1.543,1.077,-.229]
+    // The mainsail guard reads the same wires from `cruiserRig`.
+    const [lower,upper,base]=[cruiserRig.lower,cruiserRig.upper,cruiserRig.base].map(([x,y,z]):Point=>[side*x,y,z])
     metal.box(base[0],1.063,base[2],.064,.044,.241,alloy)
     for(const tip of [lower,upper])metal.rod([0,tip[1],-1.1],tip,.031,steel)
     metal.rod(base,lower,.009,alloy)
