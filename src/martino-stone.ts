@@ -41,14 +41,21 @@ export function readRocks(buffer:ArrayBuffer){
   })
 }
 
+let skin:{map:T.Texture,relief:T.Texture}|undefined
+export function rockSkin(){
+  if(!skin){
+    skin={map:landImage('martino-roca'),relief:landImage('martino-roca-relieve')}
+    skin.map.colorSpace=T.SRGBColorSpace
+    skin.map.anisotropy=skin.relief.anisotropy=8
+  }
+  return skin
+}
+
 // The scan brings its own cracks and grain. The beach adds the lichen of the
 // dry shoulders, the dark belt of the tide and its green foot.
 export function scannedStone(){
   const m=new T.MeshStandardNodeMaterial({roughness:1})
-  const map=landImage('martino-roca'),relief=landImage('martino-roca-relieve')
-  map.colorSpace=T.SRGBColorSpace
-  map.anisotropy=relief.anisotropy=8
-  const p=positionWorld,skin=texture(map,uv()).rgb,bump=texture(relief,uv())
+  const {map,relief}=rockSkin(),p=positionWorld,skin=texture(map,uv()).rgb,bump=texture(relief,uv())
   const slope=bump.xy.mul(2).sub(1)
   m.normalNode=normalMap(vec3(slope,slope.dot(slope).oneMinus().max(.04).sqrt()).mul(.5).add(.5))
   const high=p.y.sub(shoreLevel)

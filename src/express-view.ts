@@ -23,9 +23,9 @@ const tallness=(aspect:number)=>Math.max(0,1/aspect-1)
 // water with the freighter behind it, a full orbit clear of her side.
 export const orbit=(jet:boolean,aspect:number)=>(jet?.52:1)*(11.74+tallness(aspect)*9)
 export const berth=(jet:boolean,aspect:number)=>freeSide+orbit(jet,aspect)+3
-export function expressView(renderer:T.WebGPURenderer){
+export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[]){
   const sea=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.12,3200)
-  const channel=expressRia(sea)
+  const channel=expressRia(sea,rocks)
   sea.background=new T.Color(0x091732)
   sea.fog=new T.FogExp2(0x101c2b,.00235)
   // The moon is the only sun of the night. It throws the shadow of the
@@ -71,7 +71,7 @@ export function expressView(renderer:T.WebGPURenderer){
   }
   const ship=new T.Group(),cars=new T.Group()
   sea.add(ship,cars)
-  const beach=landingBeach(sea)
+  const beach=landingBeach(sea,rocks)
   landingParty(cars)
   for(const k of [-1,1]){
     for(const l of [-1,1])part(cars,amber,k*4+l*1.032,1.075,2.591,.4,.4,.061,ball)

@@ -1,5 +1,5 @@
 import {stamped} from './assets.ts'
-import type {WebGPURenderer} from 'three/webgpu'
+import type {BufferGeometry,WebGPURenderer} from 'three/webgpu'
 import {advance,adrift,available,callGaspar,fetchBale,fetchLand,fetching,helping,staged,alertSide,raftWarning,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,pickupRadius} from './express.ts'
 import {plotCourse} from './express-map.ts'
 import {expressView} from './express-view'
@@ -14,8 +14,8 @@ import {speech} from './speech.ts'
 import './speech.css'
 import './express.css'
 
-export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>void){
-  const view=expressView(renderer),gui=document.createElement('dialog')
+export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>void,rocks?:BufferGeometry[]){
+  const view=expressView(renderer,rocks),gui=document.createElement('dialog')
   gui.id='express'
   gui.setAttribute('aria-label','Fariña Express')
   gui.innerHTML=`

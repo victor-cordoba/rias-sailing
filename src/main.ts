@@ -1200,7 +1200,8 @@ async function launch(){
     error.hidden=true
     play.disabled=true
     try{
-      const {expressGame}=await import('./express-game')
+      const [{expressGame},rocks]=await Promise.all([import('./express-game'),
+        import('./martino-stone').then(m=>m.scannedRocks()).then(r=>r.pieces).catch(()=>undefined)])
       if(!paused)return
       arcade=expressGame(renderer,output,()=>{
         arcade=undefined
@@ -1208,7 +1209,7 @@ async function launch(){
         skipper.focus({preventScroll:true})
         previous=sampleStart=performance.now()
         frames=0
-      })
+      },rocks)
       document.body.classList.add('express')
     }catch(e){
       console.error(e)
