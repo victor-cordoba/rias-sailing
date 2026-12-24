@@ -45,7 +45,8 @@ async function check(width, height, built = false, extra = false) {
         seen.push(await ui('view').textContent())
       }
       assert.deepEqual(seen,['A bordo','Caña','Amura','Tripulante','De cerca','Winche','Exterior'])
-      assert.equal(await ui('boat-view').isVisible(),true)
+      // The list folds away 3.6 s after a tap, less than one tap takes in software.
+      assert.equal(await page.evaluate(()=>{document.getElementById('view').click();return !document.getElementById('cameras').hidden}),true)
       await ui('boat-view').evaluate(n=>n.click())
       assert.equal(await ui('view').textContent(),'De cerca')
       await ui('pause').click()
@@ -321,7 +322,8 @@ async function check(width, height, built = false, extra = false) {
           // Reset azimuth and pitch before the mist comparison.
           await ui('skipper').click()
           await ui('reset').click()
-          await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rande'))
+          // The note about the lee stays nine seconds of sailing, minutes in software.
+          await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rande'),null,{timeout:300000})
         }
         if(!extra&&[2,3,5].includes(i)){
           await page.locator('summary').click()
