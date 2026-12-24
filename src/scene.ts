@@ -287,7 +287,7 @@ export async function makeScene(){
     const aboard=!s.capsize&&!magnified
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&s.capsize),wind)
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&s.capsize),wind,wave)
     const captain=sailor.update(s,helm,tiller,aboard&&!cat,crew,hiker)
     const face=catEye??captain
     trimmer(s,!!regatta&&aboard&&!portrait)

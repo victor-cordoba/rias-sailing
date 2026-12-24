@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {SailMaterial} from './sail-material.ts'
 import {cord} from './ropework.ts'
 import type {Kite} from './kite-trim.ts'
-import {designs,girth,kiteTall,locker,patches,seams,type Design} from './kite-art.ts'
+import {designs,girth,kiteTall,locker,patches,seams,selvedges,type Design} from './kite-art.ts'
 import {noise} from './noise.ts'
 
 // Paño, botalón y escotas del spinnaker asimétrico. Metros, proa en -Z.
@@ -26,10 +26,11 @@ function cut(draw:(c:CanvasRenderingContext2D)=>void,size:number){
   return sewn
 }
 function cloths(design:Design){
-  const {draw}=designs[design]
+  const {draw,flax}=designs[design]
   const paint=(dark:string,patch:string)=>(c:CanvasRenderingContext2D)=>{
     c.lineJoin='round'
     draw(c)
+    if(flax)return
     c.globalCompositeOperation='multiply'
     c.fillStyle=patch;patches(c)
     c.strokeStyle=dark;c.lineWidth=.022;seams(c)
@@ -44,10 +45,12 @@ function cloths(design:Design){
   return {map:make(cut(paint('#c2c2c6','#f1f1f1'),1024)),through:make(cut(paint('#77777c','#c4c4c4'),512))}
 }
 // Puckered seams and the creases that run out from the three loaded corners.
-function creases(){
+function creases(flax:boolean){
   const size=512,sewn=cut(c=>{
     c.fillStyle='#000';c.fillRect(-9,-1,18,12)
-    c.strokeStyle='#fff';c.lineWidth=.045;seams(c)
+    c.strokeStyle='#fff';c.lineWidth=.045
+    if(flax)selvedges(c)
+    else seams(c)
   },size).getContext('2d')!.getImageData(0,0,size,size).data
   const high=new Float32Array(size*size),corners=[[0,-.2],[-3.05,kiteTall],[3.05,kiteTall]]
   for(let j=0;j<size;j++){
@@ -55,6 +58,8 @@ function creases(){
     for(let i=0;i<size;i++){
       const x=((i+.5)/size-.5)*w
       let h=.0035*sewn[4*(i+j*size)]/255+.009*noise(x*1.1+7,y*4.6)+.004*noise(x*3.1,y*11)
+      // Heavy old cloth never lies quite flat.
+      if(flax)h+=.03*noise(x*1.7+20,y*1.2)+.0032*noise(x*21,y*19)
       corners.forEach(([a,b],n)=>{
         const far=Math.hypot(x-a,y-b),turn=Math.atan2(y-b,x-a)
         h+=.009*Math.exp(-far/1.5)*Math.min(1,far*1.4)*noise(turn*13+20*n+40,far*.55)
@@ -82,13 +87,50 @@ function creases(){
 }
 
 export type Corner=[number,number,number]
+/** Up, in boat axes, and the height of a boat point over the drawn water. */
+export type Water={up:Corner,over:(x:number,y:number,z:number)=>number}
+const clear=.8,heaped=new Float32Array(columns),lifts=new Float32Array(columns)
+// A crew eases the tack line and the sheet when the foot nears the water:
+// the whole lower half rides up. Neighbouring columns share the lift, so
+// the foot stays a curve and never follows each ripple.
+function keepDry(out:Float32Array,{up,over}:Water){
+  for(let pass=0;pass<3;pass++){
+    let wet=false
+    for(let i=0;i<columns;i++){
+      let need=0
+      for(let j=rows-1;j>rows-14;j-=4){
+        const n=3*(i+j*columns),v=1-j/(rows-1),short=clear-over(out[n],out[n+1],out[n+2])
+        // Rounded: the lift starts a little before it is needed.
+        need=Math.max(need,(short+Math.hypot(short,.12))/2/(1-v)**1.4)
+      }
+      heaped[i]=need;wet||=need>.03
+    }
+    if(!wet)return
+    for(let i=0;i<columns;i++){
+      let sum=0,all=0
+      for(let q=-9;q<=9;q++){
+        const w=Math.exp(-q*q/30)
+        sum+=w*heaped[Math.max(0,Math.min(columns-1,i+q))];all+=w
+      }
+      lifts[i]=sum/all
+    }
+    for(let j=0;j<rows;j++){
+      const part=(j/(rows-1))**1.4
+      for(let i=0;i<columns;i++){
+        const n=3*(i+j*columns),lift=part*lifts[i]
+        out[n]+=up[0]*lift;out[n+1]+=up[1]*lift;out[n+2]+=up[2]*lift
+      }
+    }
+  }
+}
 /** Vertices for a state. Pure: the same state always gives the same sail. */
-export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number){
+export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number,water?:Water){
   const soft=T.MathUtils.smoothstep,sign=Math.sign(k.side)||1,across=soft(Math.abs(k.side),0,1),h=k.hoist,full=k.fill
   const loose=1-full,broad=Math.abs(angle),deep=soft(broad,95,160)
   // While it goes up the cloth is still bunched. It opens at the top.
   const open=mix(.16,.45,h)+.55*full
-  const tack:Corner=[.085,deck+.14,stem-reach*Math.min(1,h*2.4)]
+  // Off the wind the tack line is eased and the foot flies higher.
+  const tack:Corner=[.085,deck+.2+.5*full*soft(broad,85,150),stem-reach*Math.min(1,h*2.4)]
   const top:Corner=[mastTop[0],mix(1.7,mastTop[1],h),mastTop[2]]
   // Eased further the more the wind comes from behind. In a gybe the clew
   // blows round ahead of the luff, so mid-turn the sail streams forward.
@@ -114,7 +156,7 @@ export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number){
     const lz=mix(tack[2],top[2],v)+bulge*outZ*.8-roll*dirZ
     // The clew rides high and the leech twists open towards the head.
     const twist=.34*v*full*across,cx=dirX*Math.cos(twist)+outX*Math.sin(twist),cz=dirZ*Math.cos(twist)+outZ*Math.sin(twist)
-    const rise=(1-v)*1.15*open,depth=width*(.29*full+.05)*breath
+    const rise=(1-v)*1.75*open,depth=width*(.29*full+.05)*breath
     const held=Math.min(1,4*(1-v)),fold=curl*soft(v,.18,.5)*(1-soft(v,.78,.98))
     for(let i=0;i<columns;i++){
       const u=i/(columns-1)
@@ -131,9 +173,12 @@ export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number){
       // The foot is cut round and hangs below the line of its corners.
       out[n+1]=ly+rise*u-.35*camber*(1-v)*(1-v)-.2*open*4*u*(1-u)*(1-v)**4
       out[n+2]=lz+cz*along+outZ*off
-      if(j===rows-1&&i===columns-1)corners.clew=[out[n],out[n+1],out[n+2]]
     }
   }
+  if(water)keepDry(out,water)
+  const foot=3*(rows-1)*columns,last=foot+3*(columns-1)
+  corners.tack=[out[foot],out[foot+1],out[foot+2]]
+  corners.clew=[out[last],out[last+1],out[last+2]]
   return corners
 }
 export const kiteGrid={columns,rows}
@@ -144,9 +189,18 @@ export function spinnaker(group:T.Group){
   group.add(root)
   const cloth=new T.PlaneGeometry(1,1,columns-1,rows-1),pos=cloth.attributes.position as T.BufferAttribute
   pos.setUsage(T.DynamicDrawUsage)
+  const relief:Partial<Record<'flax'|'nylon',T.Texture>>={}
+  const material=new SailMaterial({emissiveIntensity:0,color:0xf4f4f4,side:T.DoubleSide})
   let worn=locker.design,sheets=cloths(worn)
-  const material=new SailMaterial({map:sheets.map,emissiveMap:sheets.through,emissiveIntensity:0,normalMap:creases(),color:0xf4f4f4,roughness:.56,side:T.DoubleSide})
-  material.translucence=.62
+  function bend(){
+    const flax=!!designs[worn].flax
+    material.map=sheets.map;material.emissiveMap=sheets.through
+    material.normalMap=relief[flax?'flax':'nylon']??=creases(flax)
+    material.roughness=flax?.88:.56
+    material.translucence=flax?.42:.62
+    material.needsUpdate=true
+  }
+  bend()
   const sail=new T.Mesh(cloth,material)
   sail.name='Paño del spinnaker'
   sail.frustumCulled=false
@@ -159,13 +213,16 @@ export function spinnaker(group:T.Group){
   ropes.instanceMatrix.setUsage(T.DynamicDrawUsage)
   root.add(sail,sprit,ropes)
   const pose=new T.Object3D(),axis=new T.Vector3(0,1,0),end=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),tint=new T.Color()
-  let count=0
+  let count=0,sea:Water|undefined
   // A sagging line in short straight lengths.
   function line(from:Corner,to:Corner,sag:number,colour:number,steps:number,bend=0){
     a.fromArray(from)
     for(let i=1;i<=steps;i++){
       const t=i/steps
       b.set(mix(from[0],to[0],t)+bend*4*t*(1-t),mix(from[1],to[1],t)-sag*4*t*(1-t),mix(from[2],to[2],t))
+      // A slack bight stays out of the water too.
+      const short=sea&&i<steps?.12-sea.over(b.x,b.y,b.z):0
+      if(sea&&short>0)b.addScaledVector(end.fromArray(sea.up),short)
       end.subVectors(b,a)
       const length=end.length()
       pose.position.lerpVectors(a,b,.5)
@@ -177,26 +234,28 @@ export function spinnaker(group:T.Group){
       a.copy(b)
     }
   }
-  return (k:Kite,angle:number,time:number)=>{
+  return (k:Kite,angle:number,time:number,water?:Water)=>{
     root.visible=k.hoist>0
+    sea=water
     if(!root.visible)return
     if(worn!==locker.design){
       sheets.map.dispose();sheets.through.dispose()
       worn=locker.design;sheets=cloths(worn)
-      material.map=sheets.map;material.emissiveMap=sheets.through
-      material.needsUpdate=true
+      bend()
     }
-    const {tack,top,clew}=kiteShape(pos.array as Float32Array,k,angle,time)
+    const {tack,top,clew}=kiteShape(pos.array as Float32Array,k,angle,time,water)
     pos.needsUpdate=true
     cloth.computeVertexNormals()
-    sprit.position.set(.085,deck,tack[2]+1.05)
+    // The tack may fly off the sprit: the pole does not follow it.
+    const tip=stem-reach*Math.min(1,k.hoist*2.4)
+    sprit.position.set(.085,deck,tip+1.05)
     const lee=Math.sign(k.side)||1
     count=0
     line(clew,[lee*1.06,1.0,3.05],mix(.5,.03,k.fill),0xd9532f,8)
     // The lazy sheet runs ahead of the forestay to the other side.
-    line(clew,[lee*.35,1.15,tack[2]+.55],.35,0x2a7f8c,6)
-    line([lee*.35,1.15,tack[2]+.55],[-lee*1.06,1.0,3.05],.02,0x2a7f8c,6,-lee*.55)
-    line([.085,deck+.05,tack[2]],tack,0,0xc4673f,1)
+    line(clew,[lee*.35,1.15,tip+.55],.35,0x2a7f8c,6)
+    line([lee*.35,1.15,tip+.55],[-lee*1.06,1.0,3.05],.02,0x2a7f8c,6,-lee*.55)
+    line([.085,deck+.05,tip],tack,0,0xc4673f,1)
     line(top,[0,9.75,-.7],0,0xe6d9b8,1)
     ropes.count=count
     ropes.instanceMatrix.needsUpdate=true

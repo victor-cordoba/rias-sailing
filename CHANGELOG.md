@@ -7,7 +7,7 @@
 - **Amura** va por barlovento, sin velas delante, y mira a la tripulación. En la virada rodea el estay por proa y cambia de banda.
 - **Caña** usa un gran angular fijo al barco: se ven la caña, las velas y el rumbo. Fuera de la caña, el dedo gira la vista.
 - **Carta de regata ampliada** en el barco, la boya activa y los rivales cercanos. La flecha de la boya gira con la cámara y las indicaciones dicen «19° Estr.».
-- **Cuatro spinnakers más**, entre ellos la Cruz de Santiago y uno inspirado en los dioses celtas. Ya son diez.
+- **Más spinnakers**: Cruz de Santiago, A Pinta, Aspa de Borgoña y otros nuevos se eligen en Ajustes. El paño ya no se hunde en el agua al escorar.
 - **Arbolado real en la costa**, con piedras de orilla según el relieve, suelo de roca, arena o hierba y fachadas distintas por casa.
 
 ## 0.21.0 · Noche en la ría
