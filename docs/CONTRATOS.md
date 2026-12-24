@@ -120,6 +120,10 @@ Los sonidos se sintetizan en el dispositivo tras un gesto explícito. El volumen
 
 Al tocar los pantalanes o las posiciones de atraque, probar [las ocho rampas](../tests/harbours.test.mjs) a 0, 0,44 y 1,20 m, los detalles de ambas marinas al acercar la vista y el giro de los catamaranes junto a cada terminal en [el recorrido completo](../scripts/geo/passage.mjs). Conservar la separación de los seis barcos de tráfico y la secuencia de ocupación de los 117 y 179 amarres. Los recorridos son escénicos.
 
+### Amarres de visitantes
+
+La lección de atraque usa las cabezas de dos pantalanes: la cara oeste del primero del Náutico de Vigo (`482`) y las dos caras del primero del Monte Real de Baiona (`-9819`). `reserved` en [marina.ts](../src/marina.ts) deja esos huecos sin barco sin alterar la secuencia sembrada del resto, y `heads` en [berth.ts](../src/berth.ts) repite origen, ángulo y longitud del pantalán de [port.ts](../src/port.ts) y [baiona.ts](../src/baiona.ts). Si se mueve uno de esos pantalanes hay que mover los dos sitios. Tras tocarlos, pasar [el alumno literal del navegador](../scripts/berth-ports.mjs) en los cinco amarres: lee solo la indicación de pantalla, como [la prueba de Node](../tests/berth.test.mjs), pero con los pantalanes y los vecinos de verdad.
+
 ### Frente pesquero de Vigo
 
 Mantén las [referencias PNOA de O Berbés](pruebas/berbes/). Tras mover las naves o las grúas, ensaya la continuidad del canal de astilleros, el borde de la lonja con el ILCA y el paso del Oceanis en `scripts/geo/passage.mjs`. Desde Cangas se alcanzan con prismáticos los portones del astillero. Las balconadas del casco urbano deben permanecer ocultas a esa distancia.
