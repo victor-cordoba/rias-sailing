@@ -57,7 +57,7 @@ export function skipperPose(s:Watch,helm:number,slide=false){
   const yawT=-helm*.76,reach=1.14
   const room=wheel||slide?0:.34*smooth(.25,.62,-sin(yawT)*side)*(1-shift)
   const seat:V=wheel?[.99*side,2.065-.05*shift+.012*pace*cos(2*stride(1)),4.165]:
-    slide?[.723*side,.866+.135*shift,2.11+1.03*shift]:[.723*side,.866+.13*shift,2.11-.45*shift-room]
+    slide?[.723*side,.866+.135*shift,pivot[2]-.82+1.03*shift]:[.723*side,.866+.13*shift,pivot[2]-.82-.45*shift-room]
   // The trunk goes with the arm: it leans in when the tiller is pushed away
   // and sits back when it is pulled. At the wheel it turns with the hands.
   const push=wheel?0:clamp(sin(yawT)*reach*side,-.7,.7)*(1-shift)
