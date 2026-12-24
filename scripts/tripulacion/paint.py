@@ -334,7 +334,7 @@ app=lambda v:np.stack([-v[...,0],v[...,2],v[...,1]],-1)
 P=[];N=[];U=[];C=[];W=[];F=[];K=[];o=0;groups={}
 # fourth byte of the normal: texels per metre over 20, + skin, - cloth, 0 the rest
 SOFT=('jacket','trousers','hat','vest','web','lapel','scarf','tail','band','crown','brim','brimlow')
-METAL=('lens','gilt','emblem') if id=='pirata' else () # a full -127 tells the shader it is polished
+METAL=('gilt','emblem') if id=='pirata' else () # a full -127 tells the shader it is polished
 if id in('pirata','sito'):SOFT+=('coat','skirt','waistcoat','sash','cuff','knot')
 def weft(k):return -127 if k in METAL or(id=='capitan' and k.startswith('gilt')) else max(1,min(127,round(pxm[k]/20)))*(1 if k in('head','arms') else -1 if k in SOFT and not(k=='hat' and id=='infiesta') else 0)
 nb=len(D['bones'])

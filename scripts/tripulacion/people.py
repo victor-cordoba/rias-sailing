@@ -68,7 +68,7 @@ people={
    'chin/chin-prominent-incr':.18,'chin/chin-jaw-drop-incr':.10,'ears/lr-ear-scale-incr':.10,'neck/neck-scale-horiz-incr':.15}),
    E_+'eye-left-closure':.08,E_+'eye-right-closure':.08,E_+'mouth-corner-puller':.05}),
  # The owner, dressed up; agreed too.
- 'pirata':dict(cabeza=dict(alto=1.80,corte=.034),skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.05,.10),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
+ 'pirata':dict(cabeza=dict(alto=1.80,corte=.034,tope=.020,mira='z',bajo=(23,7,-8,13,3),pelo=0x2b201a,piel=0xc08f72),skin='young_caucasian_male',eye='brown',mix={**macro(.17,.10,-.05,.10),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.1}),E_+'eye-left-closure':0.08,E_+'eye-right-closure':0.08,E_+'mouth-corner-puller':.22}),
  'capitan':dict(cuerpo=flesh(.72,.2,0,0,.30,.7),skin='old_caucasian_male',eye='blue',brow='eyebrow008',mix={**macro(.72,0,.2,0),**both({
    'nose/nose-scale-vert-incr':.3,'nose/nose-hump-incr':.45,'nose/nose-point-width-incr':.3,'head/head-rectangular':.5,
    'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,

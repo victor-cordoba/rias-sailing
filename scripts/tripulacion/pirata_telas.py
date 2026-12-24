@@ -58,9 +58,10 @@ def cloth(k,x,y,z,q,uv,along,isarm,front,f,a2,a8,a40,a160,D,Lu,tex,hexl,ss,band)
     elif k in('scarf','knot'):
         A=np.arctan2(q[:,0],-(q[:,1]-D['Hc'][1]))*.095;Z_=q[:,2];gx=((A/.017+.5*(np.floor(Z_/.0147)%2))%1)-.5;gz=((Z_/.0147)%1)-.5;r=np.hypot(gx*.017,gz*.0147);dot=1-ss(.0016,.0021,r);ring=g(r-.0040,.0005)
         w=np.cos(Z_*2*np.pi/.013+3*np.cos(A*22));c=mix(flat(0x8e2219)*(1+.10*w+.08*f+.07*a8)[:,None],0xe2d3b4,.85*np.clip(dot+.6*ring,0,1));c=mix(c,0xb0564a,.18*worn);h=.0007*w+.00008*a2+.00005*f;ro=np.full(n,.88)
-    elif k=='frame':c=flat(0x101012);h=.00002*a2;ro=np.full(n,.34)
-    elif k=='lens': # blue mirror that warms towards the lower edge
-        zc=q[:,2]-np.median(q[:,2]);t=np.clip(.5+zc/.048,0,1);c=hexl(0x4fb0d8)*t[:,None]+hexl(0x8f8fc9)*(1-t)[:,None];ro=np.full(n,.05)
+    elif k=='frame':c=flat(0x0b0b0d);h=.00002*a2;ro=np.full(n,.20)
+    elif k=='lens': # blue mirror: sky above, a pale horizon and the sea below
+        zc=q[:,2]-np.median(q[:,2]);t=np.clip(.5+zc/.046,0,1);stops=[0,.36,.44,.50,1];tint=[0x1d5796,0x3a80c0,0x6aa6d6,0xb4d8f0,0x7fbcec]
+        c=np.stack([np.interp(t,stops,[hexl(x)[i] for x in tint]) for i in range(3)],1);ro=np.full(n,.05)
     elif k=='lock':
         t=S(q[:,2]+.5*uv[:,0]*.01,.009);c=flat(0x2b211b)*(1+.35*t+.25*f)[:,None];h=.0006*t;ro=np.full(n,.7)
     elif k=='bead':

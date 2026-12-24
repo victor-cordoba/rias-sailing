@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.24.0 · En preparación
+
+- **Pirata Fracasado sube a bordo**. Tricornio, pañuelo, casaca y gafas de glaciar de espejo azul. Saluda con la mano en el sombrero y una reverencia. Va entre Grumete Patoso y Nemo.
+
 ## 0.23.0 · Ajustes nuevos, varadas y Fariña
 
 - **Cuatro apartados claros**: Barco, Salida, Tiempo y Juego. Cada cosa está donde se busca, y al volver a abrir sigue el último que usaste.

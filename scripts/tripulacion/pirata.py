@@ -38,10 +38,10 @@ def tricorn(H):
     # crown: a soft dome that leans back
     ctr=b.mean(0);C=[]
     for t in np.linspace(.06,1,14):
-        e=t*np.pi/2;rad=(b-ctr)*(max(.004,math.cos(e)**.55))[...,None] if False else (b-ctr)*max(.004,math.cos(e)**.55)
-        q=ctr+rad-out*.002+np.array([0,.016*t,0])+np.array([0,0,1])*(.100*math.sin(e)-.008*math.exp(-((t-.8)/.12)**2))
+        e=t*np.pi/2;rad=(b-ctr)*(max(.004,math.cos(e)**.55))[...,None] if False else (b-ctr)*max(.0004,math.cos(e)**.55)
+        q=ctr+rad-out*.002*min(1,math.cos(e)**.55/.2)+np.array([0,.016*t,0])+np.array([0,0,1])*(.100*math.sin(e)-.008*math.exp(-((t-.8)/.12)**2))
         q[:,2]+=.003*np.sin(az*2+.7)*t*(1-t)*4;C.append(q)
-    return grid('hat',np.array(base+low+edge+high[::-1]+C))
+    return grid('hat',np.roll(np.array(base+low+edge+high[::-1]+C),n//2,1)) # the seam of the felt, at the back
 def bandana(H):
     e=BRIM;low=lambda a:e(a)-math.radians(13+3*max(0,math.cos(a)))
     P=[(-.0,.0004),(.0,.0030),(.10,.0050),(.30,.0060),(.50,.0052),(.75,.0062),(1.0,.0060),(1.25,.0060)]
@@ -57,33 +57,54 @@ def bandana(H):
                 x=q/2-2/2;V[i,q]=c+np.array([w*x*.93,w*x*.30+.004*math.sin(3*x+5*t+j),-.006*x*t*(1 if j else -1)])
         o.append(grid('knot',V,closed=False))
     return s,merge('knot',o)
-def shades(p,H,eyes,skin):
-    """Round mirrored lenses, side shields and a flat double bridge."""
-    q=co(eyes);c0=q[q[:,0]>0].mean(0);b=bvh(skin);r=.0245;F=[];L=[];cx=.0335;cz=c0[2]-.003
-    y=9
-    for a in np.arange(24)*math.pi/12: # touch the brow or the cheek, whichever is further out
-        h=b.ray_cast(Vector((cx+math.cos(a)*r*.98,-.6,cz+math.sin(a)*r*.98)),Vector((0,1,0)),1)
-        if h[0] and math.cos(a)>-.75:y=min(y,h[0][1])
-    y-=.0015;out={}
+def shades(p,H):
+    """Glacier glasses: large round mirrored lenses in a thick glossy frame,
+    closed in the middle by a plate from brow to nose, with side shields. They
+    sit on the generated face: its own eyes, brow, cheeks and nose."""
+    K=np.load(__import__('mh').TMP+'/cabeza-pirata.npz');M=K['marks'];b=BVHTree.FromPolygons(K['q'].tolist(),K['T'].tolist());e=[(M[i]+M[j])/2 for i,j in((33,133),(263,362))]
+    wa,wb,pw=.0262,.0240,2.35;rim=.0042;r=wa;F=[];L=[];cx=float(np.clip(abs(e[1][0]-e[0][0])/2+.002,.0345,.0375));cz=(e[0][2]+e[1][2])/2-.003
+    oval=lambda a:(abs(math.cos(a)/wa)**pw+abs(math.sin(a)/wb)**pw)**(-1/pw) # a little wider than tall, flatter than a circle
+    wrap=math.radians(9);y=9
     for s in(1,-1):
-        yaw=s*math.radians(9);X=np.array([math.cos(yaw),math.sin(yaw)*1,0])*1.;Y=np.array([math.sin(yaw),-math.cos(yaw),0]);Z=np.array([0,-.06,1.]);Z/=np.linalg.norm(Z);C=np.array([s*cx,y,cz])
-        A=np.arange(40)*2*math.pi/40
-        at=lambda rad,dep:np.array([C+X*math.cos(a)*rad+Z*math.sin(a)*rad+Y*dep for a in A])
-        ring=[(r-.0008,-.001),(r-.0008,.0034),(r+.0006,.0048),(r+.0026,.0046),(r+.0036,.0030),(r+.0036,-.002),(r+.0026,-.0036),(r-.0008,-.001)]
-        F.append(grid('frame',np.array([at(*k) for k in ring])))
-        L.append(grid('lens',np.array([at(r*k,.0022+.0030*(1-k*k)) for k in(1.0,.86,.7,.52,.34,.17,.01)][::-1])))
-        # temple to the ear
-        ear=p.h('head');side=C+X*s*(r+.002)+np.array([0,.002,.006]);h=[H.surf(s*x,.02) for x in(1.15,1.45)]
-        pts=[side,side+np.array([s*.004,.014,.001])]
+        for a in np.arange(24)*math.pi/12: # touch the brow, the cheek or the nose, whichever is further out
+            h=b.ray_cast(Vector((s*(cx+math.cos(a)*oval(a)*.98),-.6,cz+math.sin(a)*oval(a)*.98)),Vector((0,1,0)),1)
+            if h[0]:y=min(y,h[0][1])
+    y-=.0015
+    # The plate that closes the middle: straight along the brow from the top of
+    # one lens to the top of the other, down to an arch over the nose.
+    top=cz+wb+rim-.0006;gap=cx-wa-rim
+    def under(u):
+        d=(cx-abs(u))/(wa+rim);arc=(wb+rim)*(1-min(1,abs(d))**pw)**(1/pw)-.0022 if abs(d)<1 else -1
+        return cz+max(arc,.0030+.0085*math.sqrt(max(0,1-(u/(gap+.0035))**2)))
+    us=np.linspace(-cx*.86,cx*.86,41);lean=lambda u:math.tan(wrap)*(math.sqrt(u*u+.006**2)-cx)
+    for u in us: # nothing of the brow may come through it
+        for z in(under(u)+.002,top-.002):
+            h=b.ray_cast(Vector((u,-.6,z)),Vector((0,1,0)),1)
+            if h[0]:y=min(y,h[0][1]-.0036-lean(u))
+    fy=lambda u:y+lean(u)
+    for s in(1,-1):
+        yaw=s*wrap;X=np.array([math.cos(yaw),math.sin(yaw)*1,0])*1.;Y=np.array([math.sin(yaw),-math.cos(yaw),0]);Z=np.array([0,-.06,1.]);Z/=np.linalg.norm(Z);C=np.array([s*cx,y,cz])
+        A=np.arange(48)*2*math.pi/48
+        at=lambda k,d,dep:np.array([C+X*math.cos(a)*(oval(a)*k+d)+Z*math.sin(a)*(oval(a)*k+d)+Y*dep for a in A])
+        ring=[(-.0008,-.001),(-.0008,.0036),(.0008,.0054),(rim-.0012,.0056),(rim,.0036),(rim,-.0024),(rim-.0012,-.0040),(-.0008,-.001)]
+        F.append(grid('frame',np.array([at(1,*k) for k in ring])))
+        L.append(grid('lens',np.array([at(k,0,.0024+.0034*(1-k*k)) for k in(1.0,.86,.7,.52,.34,.17,.01)][::-1])))
+        # temple to the ear, broad at the hinge
+        side=C+X*s*(wa+.002)+np.array([0,.002,.007]);pts=[side,side+np.array([s*.004,.014,.001])]
         for x in(1.12,1.32,1.52,1.72):
-            e=(cz+.004-H.c[2])/.085;R=H.surf(s*x,e)+.0035;pts.append(H.c+np.array([math.sin(s*x)*math.cos(e),-math.cos(s*x)*math.cos(e),math.sin(e)])*R)
-        F.append(tube('frame',np.array(pts),np.r_[.0040,.0034,.0026,.0022,.0020,.0018],8))
-        sh=[] # leather-like side shield
+            el=(cz+.004-H.c[2])/.085;R=H.surf(s*x,el)+.0035;pts.append(H.c+np.array([math.sin(s*x)*math.cos(el),-math.cos(s*x)*math.cos(el),math.sin(el)])*R)
+        F.append(tube('frame',np.array(pts),np.r_[.0052,.0044,.0032,.0024,.0020,.0018],8))
+        sh=[] # side shield, back from the outer half of the rim
         for t in np.linspace(0,1,5):
-            sh.append([C+X*s*math.cos(a)*(r+.003)+Z*math.sin(a)*(r+.003)*(1-.35*t)+np.array([s*.004*t,.016*t,0]) for a in np.linspace(-1.05,1.05,11)])
+            sh.append([C+X*s*math.cos(a)*(oval(a)+rim-.0008)+Z*math.sin(a)*(oval(a)+rim-.0008)*(1-.35*t)+np.array([s*.004*t,.017*t,0]) for a in np.linspace(-1.05,1.05,11)])
         F.append(grid('frame',np.array(sh),closed=False))
-    for dz,rad in((.0165,.0030),(.0035,.0024)):
-        g=cx-math.sqrt(max(0,(r+.002)**2-dz**2))+.001;t=np.linspace(-1,1,9);F.append(tube('frame',np.stack([t*g,y-.0040-.0030*(1-t*t),cz+dz+.0020*(1-t*t)],1),np.full(9,rad),8))
+    R=[]
+    for u in us:
+        z0,z1=under(u),top;f=fy(u)-.0052-.0012*(1-(u/us[-1])**2);k=fy(u)+.0026;c=.0016
+        R.append([(u,k,z0+c),(u,k-c,z0),(u,f+c,z0),(u,f,z0+c),(u,f,z1-c),(u,f+c,z1),(u,k-c,z1),(u,k,z1-c)])
+    F.append(grid('frame',np.array(R)))
+    # a thin raised lip along its upper edge, as on the real pair
+    F.append(tube('frame',np.array([(u,fy(u)-.0060,top-.0034) for u in us[6:-6]]),np.full(len(us)-12,.0011),6))
     return merge('frame',F),merge('lens',L),(cx,cz,r)
 def braids(p,H):
     """Thin twisted locks with beads, in front of the ears and behind."""
@@ -158,12 +179,12 @@ def scallop(H,hat):
             t=(j/40-.5)*2;a=t*1.12;rad=.0265*k*(1+.035*math.cos(t*9*math.pi));row.append(q+sd*math.sin(a)*rad+up*(math.cos(a)*rad-.011)+nn*(.002+.0065*math.sin(k*math.pi*.80)+.0013*k*math.cos(t*9*math.pi)))
         R.append(row)
     f=grid('emblem',np.array(R)[:,::-1],closed=False);w=grid('emblem',np.array([[q+sd*x*.0075+up*(z-.0125)+nn*.004 for x in(1,.4,-.4,-1)] for z in(0,.004)]),closed=False);return merge('emblem',[f,w])
-def headgear(p,H,eyes,skin):
-    O={};O['hat']=tricorn(H);O['scarf'],O['knot']=bandana(H);O['frame'],O['lens'],_=shades(p,H,eyes,skin);O['lock'],O['bead']=braids(p,H);O['emblem']=scallop(H,O['hat']);return O
+def headgear(p,H):
+    O={};O['hat']=tricorn(H);O['scarf'],O['knot']=bandana(H);O['frame'],O['lens'],_=shades(p,H);O['lock'],O['bead']=braids(p,H);O['emblem']=scallop(H,O['hat']);return O
 def wardrobe(p,H,parts):
     jk,tr,skin=parts['jacket'],parts['trousers'],parts['skin'];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2];al,Lu,sh=shape(p);knee=p.h('lowerleg01.L')[2]
     arm=lambda v:abs(v[0])>sh[0]+.012;wide=lambda z:.058+.034*float(smooth01(hip+.34,hip+.06,z))+.012*float(smooth01(neck-.12,neck-.02,z))
-    O=headgear(p,H,parts['eyes'],skin)
+    O=headgear(p,H)
     vee=lambda z:.010+.075*float(smooth01(neck-.23,neck-.03,z))
     O['waistcoat']=panel(jk,'waistcoat',lambda v:hip+.075<v[2]<neck-.015 and v[1]<.035 and abs(v[0])<.150 and abs(v[0])>vee(v[2])*(v[1]<0),.0055,hem=.003)
     O['sash']=panel(jk,'sash',lambda v:hip+.050<v[2]<hip+.150 and not(arm(v) and al(v)>.05),.0095,hem=.004)
