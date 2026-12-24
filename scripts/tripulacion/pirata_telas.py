@@ -1,5 +1,13 @@
 """Cloth, leather and brass of Pirata Fracasado, painted in metres on the resting body."""
 import numpy as np
+# The skirts of the coat, shared by the tailor (pirata.py) and the painter.
+# `a` is the angle round the hips from the front, `t` runs from waist to hem.
+TOP,HEM,FAN=.140,.360,2.15 # metres above and below the hip joint; angle of the pleats
+step=lambda a,b,x:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1))
+def fronts(t):return .60+.25*t # the fronts fall away from each other
+def hemline(a):return -HEM-.006*np.sin(3*a+1)
+def flare(a,t):return .034+.038*t**1.5+.040*step(1.2,2.3,a)*t**1.5+.012*t*np.exp(-((a-np.pi)/.25)**2)
+def pleat(a,t):return np.exp(-((a-FAN)/.30)**4)*np.cos((a-FAN)*2*np.pi/.26)*np.clip(t,0,1)**1.2
 def cloth(k,x,y,z,q,uv,along,isarm,front,f,a2,a8,a40,a160,D,Lu,tex,hexl,ss,band):
     n=len(x);hip,neck,kz=D['hip'],D['neck'],D['knee'][2];wr=D['wr'];flat=lambda h:np.tile(hexl(h),(n,1));mix=lambda c,h,m:c*(1-m[:,None])+(hexl(h) if isinstance(h,int) else h)*m[:,None]
     g=lambda d,w:np.exp(-(d/w)**2);S=lambda t,p:np.sin(t*2*np.pi/p);ro=np.full(n,.9);h=np.zeros(n);ax=abs(x)
@@ -11,20 +19,31 @@ def cloth(k,x,y,z,q,uv,along,isarm,front,f,a2,a8,a40,a160,D,Lu,tex,hexl,ss,band)
     def braid(c,h,d,w): # tarnished gold braid, two cords plaited
         m=band(d,-w,w,.0005);t=np.cos(d*np.pi/w)*S(x+y+z,.0055);return mix(c,hexl(0x9a7a3a)*(1+.45*t+.10*f)[:,None],m),h+m*(.0009+.0004*t),m
     if k in('coat','skirt','lapel','cuff'):
-        c,h=wool(flat(0x35302f if k in('coat','skirt') else 0x4a3527));c=mix(c,0x5b5149,.34*worn);m=0*x
+        c,h=wool(flat(0x35302f if k in('coat','skirt') else 0x4a3527));c=mix(c,0x5b5149,.20*worn);m=0*x
         if k=='coat':
             fr=front*~isarm;c,h,m=braid(c,h,np.where(fr,ax-wide-.011,9),.0042)
-            # tailored seams: shoulder, princess lines at the back, elbow of the sleeve
-            s=g(ax-.062-.05*ss(hip+.18,neck-.02,z),.0010)*(~front)*~isarm+g(x,.0010)*(~front)*~isarm+g(along-.004,.0012)*isarm+g(ang,.02)*isarm*0
-            h-=.0007*s;c=c*(1-.30*np.clip(s,0,1))[:,None]
-            # creases of the elbow and the waist
-            e=band(along,Lu-.06,Lu+.055,.02)*isarm;cr=S(along+.014*np.sin(ang*2)+.004*a40,.026);h+=e*.0013*cr;w_=band(z,hip+.10,hip+.20,.03)*~isarm*(ax>.09);h+=w_*.0010*S(z+.25*ax+.004*a40,.030)
+            # tailored seams: centre of the back, two side seams that curve from the
+            # armhole to the top of the pleats, and the elbow of the sleeve
+            back=(y>.0)*~isarm;sx=.098+.050*ss(hip+.30,neck-.10,z)+.040*(1-ss(hip+.10,hip+.27,z))
+            s=g(ax-sx,.0011)*back+g(x,.0010)*back+g(along-.004,.0012)*isarm
+            h-=.0011*s;c=c*(1-.38*np.clip(s,0,1))[:,None]
+            # creases of the elbow
+            e=band(along,Lu-.06,Lu+.055,.02)*isarm;cr=S(along+.014*np.sin(ang*2)+.004*a40,.026);h+=e*.0013*cr
             # salt on the shoulders
             c=mix(c,0x8d8580,.16*ss(neck-.09,neck+.01,z)*np.clip(.4+.5*a40,0,1))
         elif k=='skirt':
-            h+=.0012*S(np.arctan2(x,-y)*.17+.002*a40,.036)*ss(hip+.09,hip-.05,z);hem=ss(hip-.262,hip-.280,z);c=mix(c,0x8d8580,.35*hem*np.clip(.6+.4*a40,0,1))
-            c,h,m=braid(c,h,z-(hip-.268),.0042)
-            u,v=(ax-.135)/.052,(z-(hip-.045))/.026;fl=band(u,-1,1,.02)*band(v,-1,1,.03)*(y<.05);e=(band(u,-.93,.93,.02)-band(u,-.88,.88,.02)+0)*fl;h+=fl*.0011;c=c*(1-.25*e)[:,None]
+            az=np.arctan2(ax,-y);t=np.clip((hip+TOP-z)/(TOP+HEM),0,1);rad=np.hypot(x,y);edge=(az-fronts(t))*rad;low=z-(hip+hemline(az))
+            # the cloth has faded on the ridges of the pleats and kept its dye in the valleys
+            pl=pleat(az,t);c=c*(1+.10*pl+.05*t*a40)[:,None];h+=.0005*S(az*rad+.002*a40,.052)*t
+            c=mix(c,0x8d8580,.40*ss(.075,.0,low)*np.clip(.6+.4*a40,0,1)) # salt and wear along the hem
+            c,h,m=braid(c,h,low-.011,.0042);c,h,m2=braid(c,h,edge-.011,.0042);m=np.maximum(m,m2)
+            # buttonholes worked in gold thread along both fronts
+            bh=band(edge,.022,.052,.0012)*g(((z-hip+.02)%.045)-.0225,.0022)*(z<hip+TOP-.02)*(low>.05);c=mix(c,hexl(0x9a7a3a)*(1+.3*S(edge,.003))[:,None],.9*bh);h+=.0007*bh;m=np.maximum(m,bh)
+            # pocket flap with three points, low on the hip, and its buttonholes
+            u,v=(az-1.22)*rad/.062,(z-(hip-.070))/.030;sc=-1-.22*np.cos(u*np.pi*2);fl=band(u,-1,1,.02)*(v<1)*ss(sc-.04,sc+.04,v);rim=np.clip(band(u,-1,1,.02)*(v<1)*ss(sc-.04,sc+.04,v)-band(u,-.90,.90,.03)*(v<.88)*ss(sc+.10,sc+.18,v),0,1)
+            h+=fl*.0013;c=c*(1-.28*rim)[:,None]
+            ws=g(z-(hip+TOP-.006),.0012);h-=.0006*ws;c=c*(1-.28*ws)[:,None] # waist seam
+            ve=ss(np.pi-.10,np.pi,az);c=c*(1-.18*ve)[:,None] # the vent keeps the shade
         elif k=='lapel':c,h,m=braid(c,h,np.where(~isarm,ax-wide-.007,9),.0032)
         else:c,h,m=braid(c,h,along-(Lu+.034),.0040);h2=g(along-(Lu+.052),.0007);h-=.0004*h2;c=c*(1-.25*h2)[:,None]
         ro=.93-.40*m

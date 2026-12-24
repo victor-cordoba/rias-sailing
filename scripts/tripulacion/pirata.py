@@ -146,29 +146,78 @@ def panel(base,name,ok,puff,rim=.012,hem=.004,smooth=22):
     for _ in range(10): # the push outwards leaves the hem saw-toothed
         t=np.zeros_like(q);k=np.zeros(len(q));np.add.at(t,E[:,0],q[E[:,1]]);np.add.at(t,E[:,1],q[E[:,0]]);np.add.at(k,E.ravel(),1);m=k>0;q[m]=.5*q[m]+.5*t[m]/k[m,None]
     q=relax(ob,q,3,bd,.5);setco(ob,q);return ob
-def skirts(p,tr,z1):
-    """Coat tails: a flared surface around the resting hips, carried by the thighs."""
-    r=p.rest[:13380];tree=__import__('scipy.spatial',fromlist=['x']).cKDTree(r);hip=p.h('upperleg01.L')[2];out=[]
+def bones(p):
+    """Rigid move of every bone of the game from the resting body to the seated one."""
+    G=p.G[:13380];a,c=p.rest[:13380],p.body[:13380];B=np.zeros((len(BONES),4,4))
+    for j in range(len(BONES)):
+        w=G[:,j]*(G[:,j]>.5*G[:,j].max());w=w/w.sum();ma,mc=w@a,w@c
+        U,_,V=np.linalg.svd(((a-ma)*w[:,None]).T@(c-mc));R=V.T@np.diag([1,1,np.sign(np.linalg.det(V.T@U.T))])@U.T;B[j,:3,:3]=R;B[j,:3,3]=mc-R@ma;B[j,3,3]=1
+    return B
+def skirt_weights(p,R):
+    """Bones of the skirts: at the waist they ride with the coat, below the hip
+    each one hangs from its thigh. Never from the shin: the hem ends above the knee."""
+    r=p.rest[:13380];G=p.G[:13380];hip=p.h('upperleg01.L')[2];d,i=__import__('scipy.spatial',fromlist=['x']).cKDTree(r).query(R,10);w=1/(d+.004)**2;w/=w.sum(1,keepdims=True)
+    leg=(G[i]*w[...,None]).sum(1)
+    for j,b in enumerate(BONES):
+        if b.startswith(('shin','foot','hand','fa','ua','clav','head','neck')):leg[:,j]=0
+    top=leg.copy()
+    for j,b in enumerate(BONES):
+        if b.startswith('th'):top[:,j]*=.35
+    leg/=leg.sum(1,keepdims=True);top/=top.sum(1,keepdims=True);u=smooth01(hip+.11,hip-.04,R[:,2])[:,None];return top*(1-u)+leg*u
+def fresh(ob):
+    """Tree of a mesh as it is now: the one of `bvh` can lag behind `setco`."""
+    return BVHTree.FromPolygons(co(ob).tolist(),[list(f.vertices) for f in ob.data.polygons])
+def skirts(p,tr,coat):
+    """Skirts of the coat: one flared piece a side, from the waist to above the
+    knee. Each lies flush on the body of the coat at the waist, fans out in
+    pleats behind the side seam and overlaps the other at the vent of the back.
+    Returns the mesh and where its buttons go."""
+    import pirata_telas as pt
+    r=p.rest[:13380];hip=p.h('upperleg01.L')[2];out=[];spots=[]
     me=bpy.data.meshes.new('r');me.from_pydata(r.tolist(),[],p.a['faceVerts'].reshape(-1,4)[:13378].astype(int).tolist());ro=bpy.data.objects.new('r',me);bpy.context.scene.collection.objects.link(ro);bpy.context.view_layer.update();b=bvh(ro)
-    c0=np.array([0,p.h('upperleg01.L')[1],0]);m,n=16,30
+    m,n=18,60;B=bones(p);T=fresh(tr);C=fresh(coat)
     for s in(1,-1):
-        P=np.zeros((m,n,3))
+        P=np.zeros((m,n,3));A=np.zeros((m,n));U=np.zeros((m,n))
         for i in range(m):
-            t=i/(m-1);z=lerp(z1,hip-.285,t)
+            t=i/(m-1)
             for j in range(n):
-                a=lerp(.60+.34*t,math.pi-.012-.05*t*t,j/(n-1))*s;d=np.array([math.sin(a),-math.cos(a),0])
-                zz=max(z,hip-.05);h=b.ray_cast(Vector(c0+d*.5+np.array([0,0,zz])),Vector(-d),.5);R=np.linalg.norm(np.array(h[0])-c0-np.array([0,0,zz])) if h[0] else .16
-                P[i,j]=c0+d*(R+.022+.030*t+.007*t*math.sin(j*.9+s))+np.array([0,0,z])
+                a=lerp(pt.fronts(t),math.pi+(.06 if s>0 else 0),j/(n-1));z=hip+lerp(pt.TOP,float(pt.hemline(a)),t);d=np.array([math.sin(a)*s,-math.cos(a),0])
+                zz=max(z,hip-.05);h=b.ray_cast(Vector(d*.5+np.array([0,0,zz])),Vector(-d),.5);R=math.hypot(h[0][0],h[0][1]) if h[0] else .16
+                P[i,j]=d*(R+float(pt.flare(a,t))+(.006*float(smooth01(math.pi-.14,math.pi,a)) if s>0 else 0))+np.array([0,0,z]);A[i,j]=a;U[i,j]=t
         for _ in range(3):P[1:-1]=.5*P[1:-1]+.25*(P[2:]+P[:-2]);P[:,1:-1]=.5*P[:,1:-1]+.25*(P[:,2:]+P[:,:-2])
-        o=grid('skirt',P if s<0 else P[:,::-1],closed=False);q=co(o);o.data.attributes.new('rest','FLOAT_VECTOR','POINT').data.foreach_set('vector',q.astype('f').ravel());dd,ii=tree.query(q,24);w=1/(dd+.02)**2;w/=w.sum(1,keepdims=True)
-        RB=(p.RB[ii]*w[...,None,None]).sum(1);TB=(p.TB[ii]*w[...,None]).sum(1);q=p.apply(q,RB,TB);T=bvh(tr)
+        if s>0:P,A,U=P[:,::-1],A[:,::-1],U[:,::-1]
+        o=grid('skirt',P,closed=False);R0=co(o);A,U=A.ravel(),U.ravel();bpy.context.view_layer.update()
+        out_=np.sign((normals(o)[:,:2]*R0[:,:2]).sum());W=skirt_weights(p,R0);q=np.einsum('vb,bij,vj->vi',W,B[:,:3,:3],R0)+W@B[:,:3,3];e=boundary(o)
+        def clear(tree,gap,where):
+            for i in np.nonzero(where)[0]:
+                h=tree.find_nearest(Vector(q[i]),.08)
+                if h[0] is None:continue
+                a_,n_=np.array(h[0]),np.array(h[1]);g=(q[i]-a_)@n_
+                if g<gap:q[i]=q[i]+n_*(gap-g)
+        k=smooth01(hip+.05,hip+.12,R0[:,2])
+        for i in np.nonzero(k>0)[0]: # the waist seam: no step between coat and skirt
+            h=C.find_nearest(Vector(q[i]),.08)
+            if h[0] is not None:q[i]=lerp(q[i],np.array(h[0])+np.array(h[1])*(.0045+.010*(1-k[i])),k[i])
+        g=q.reshape(m,n,3) # the seated coat is creased at the waist: the seam runs fair across the creases
+        for _ in range(6):g[:4,1:-1]=.5*g[:4,1:-1]+.25*(g[:4,2:]+g[:4,:-2])
+        q=g.reshape(-1,3);clear(C,.0045,R0[:,2]>hip+.095)
         for _ in range(6):
-            q=relax(o,q,2,None,.4)
-            for i in range(len(q)):
-                h=T.find_nearest(Vector(q[i]));a_,n_=np.array(h[0]),np.array(h[1]);g=(q[i]-a_)@n_
-                if g<.010:q[i]=q[i]+n_*(.010-g)
-        setco(o,q);out.append(o)
-    bpy.data.objects.remove(ro);return merge('skirt',out)
+            q=relax(o,q,2,e,.4);clear(T,.010,k<1);clear(C,.0045,R0[:,2]>hip+.095)
+        q=relax(o,q,1,e,.3);setco(o,q);N=relax(o,normals(o),4);N*=out_/np.linalg.norm(N,axis=1,keepdims=True)
+        q=q+N*(.026*pt.pleat(A,U))[:,None];setco(o,q);clear(T,.006,k<1);setco(o,q);out.append(o)
+        for a,t in [(float(pt.fronts(t))+.11,t) for t in(.34,.52,.70)]+[(pt.FAN-.40,.30)]:
+            i=np.argmin((A-a)**2+(U-t)**2);spots.append((q[i],N[i]))
+    bpy.data.objects.remove(ro);return merge('skirt',out),spots
+def tailor(c,p,arm,wide):
+    """Broadcloth, not linen: the creases of the shirt underneath are pressed
+    out of the body of the coat, and the waist is taken in at the sides and the back."""
+    hip=p.h('upperleg01.L')[2];R=attr(c,'rest').astype(float);q=co(c);body=np.array([not arm(v) for v in R]);e=boundary(c)
+    k=(body*(.65+.35*smooth01(-.02,.03,R[:,1])))[:,None];q=q+(relax(c,q,24,e)-q)*k;setco(c,q)
+    N=relax(c,normals(c),10);N/=np.linalg.norm(N,axis=1,keepdims=True);w=np.array([wide(z) for z in R[:,2]])
+    s=.019*np.exp(-((R[:,2]-hip-.14)/.085)**2)*body*np.maximum(smooth01(w+.05,w+.10,abs(R[:,0])),R[:,1]>.01);q=q-N*s[:,None]
+    setco(c,relax(c,q,2,e,.3))
+def button(q,nn):
+    M=aim(np.array([0,0,1.]),nn);return grid('gilt',np.array([[(math.cos(a)*.0085*k,math.sin(a)*.0085*k,d) for a in np.arange(12)*math.pi/6] for k,d in((1,-.001),(1,.0022),(.8,.0036),(.45,.0044),(.01,.0047))])@M.T+np.array(q))
 def scallop(H,hat):
     """Scallop shell of the Rias pinned to the raised brim."""
     a0=.62;d=np.array([math.sin(a0),-math.cos(a0),0]);b=bvh(hat);e=np.radians(33);h=b.ray_cast(Vector(H.c+d*.4+np.array([0,0,.100])),Vector(-d),.5);q=np.array(h[0]);nn=np.array(h[1]);nn=nn if nn@d>0 else -nn
@@ -188,25 +237,26 @@ def wardrobe(p,H,parts):
     vee=lambda z:.010+.075*float(smooth01(neck-.23,neck-.03,z))
     O['waistcoat']=panel(jk,'waistcoat',lambda v:hip+.075<v[2]<neck-.015 and v[1]<.035 and abs(v[0])<.150 and abs(v[0])>vee(v[2])*(v[1]<0),.0055,hem=.003)
     O['sash']=panel(jk,'sash',lambda v:hip+.050<v[2]<hip+.150 and not(arm(v) and al(v)>.05),.0095,hem=.004)
-    O['coat']=panel(jk,'coat',lambda v:v[2]>hip+.045 and v[2]<neck+.040 and not(v[1]<0 and abs(v[0])<wide(v[2])) and not(arm(v) and al(v)>Lu+.120),lambda v:.0125+.003*float(smooth01(hip+.22,hip+.06,v[2])),hem=.009)
-    c=O['coat']
+    O['coat']=panel(jk,'coat',lambda v:v[2]>hip+.085 and v[2]<neck+.040 and not(v[1]<0 and abs(v[0])<wide(v[2])) and not(arm(v) and al(v)>Lu+.120),lambda v:.0125+.003*float(smooth01(hip+.22,hip+.06,v[2])),hem=.009)
+    c=O['coat'];tailor(c,p,arm,wide)
     O['lapel']=panel(c,'lapel',lambda v:v[2]>hip+.215 and v[1]<.03 and abs(v[0])<wide(v[2])+.050+.03*float(smooth01(neck-.10,neck-.02,v[2])) and not arm(v),.0045,rim=.006,hem=.003,smooth=14)
-    O['cuff']=panel(c,'cuff',lambda v:arm(v) and Lu+.018<al(v),lambda v:.007+.009*float(smooth01(Lu+.11,Lu+.03,al(v))),rim=.006,hem=.005)
-    O['skirt']=skirts(p,tr,hip+.115)
+    O['cuff']=panel(c,'cuff',lambda v:arm(v) and Lu-.012<al(v),lambda v:.007+.012*float(smooth01(Lu+.11,Lu+.01,al(v))),rim=.006,hem=.005)
+    O['skirt'],spots=skirts(p,tr,c)
     O['boots']=panel(tr,'boots',lambda v:v[2]<knee-.030,lambda v:.008+.010*float(smooth01(knee-.10,knee-.04,v[2])),rim=.006,hem=.005)
     # what another layer hides goes: it would only eat texture and poke through
     def drop(o,gone):
         b=bmesh.new();b.from_mesh(o.data);L=b.verts.layers.float_vector['rest']
         bmesh.ops.delete(b,geom=[f for f in b.faces if all(gone(v[L]) for v in f.verts)],context='FACES');bmesh.ops.delete(b,geom=[v for v in b.verts if not v.link_faces],context='VERTS');b.to_mesh(o.data);b.free()
     sleeve=lambda v:arm(v) and al(v)>.05
-    drop(jk,lambda v:(al(v)<Lu+.075) if sleeve(v) else (v[2]<hip+.080 or (v[2]<neck-.01 and (v[1]>0 or abs(v[0])>wide(v[2])+.030))))
+    drop(jk,lambda v:(al(v)<Lu+.075) if sleeve(v) else (v[2]<hip+.080 or (v[2]<neck-.01 and (v[1]>0 or abs(v[0])>wide(v[2])+.030)) or (v[2]<hip+.17 and abs(v[0])>wide(v[2])+.012)))
     drop(O['waistcoat'],lambda v:v[1]>0 or abs(v[0])>wide(v[2])+.030)
+    drop(O['sash'],lambda v:v[1]>0 or abs(v[0])>wide(v[2])+.038) # the rest is under the coat
     drop(tr,lambda v:v[2]<knee-.075)
-    b=bvh(c);G=[];n=0
-    for s in(1,-1):
-        for z in np.linspace(hip+.085,hip+.205,4):
-            h=b.ray_cast(Vector((s*(wide(z)+.018),-.6,z)),Vector((0,1,0)),1)
-            if h[0]:
-                nn=np.array(h[1]);nn=nn if nn[1]<0 else -nn;M=aim(np.array([0,0,1.]),nn);G.append(grid('gilt',np.array([[(math.cos(a)*.0085*k,math.sin(a)*.0085*k,d) for a in np.arange(12)*math.pi/6] for k,d in((1,-.001),(1,.0022),(.8,.0036),(.45,.0044),(.01,.0047))])@M.T+np.array(h[0])))
+    b=fresh(c);l=fresh(O['lapel']);G=[button(q,n) for q,n in spots]
+    for s in(1,-1): # buttons down the front, on the lapel where there is one
+        for z in np.linspace(hip+.165,hip+.285,4):
+            o_,d_=Vector((s*(wide(z)+.018),-.6,z)),Vector((0,1,0));h=l.ray_cast(o_,d_,1)
+            if not h[0]:h=b.ray_cast(o_,d_,1)
+            if h[0] and h[0][1]<0:nn=np.array(h[1]);G.append(button(h[0],nn if nn[1]<0 else -nn)) # never through the opening, onto the back
     O['gilt']=merge('gilt',G)
     for o in O.values():parts[o.name if False else [k for k in O if O[k] is o][0]]=o

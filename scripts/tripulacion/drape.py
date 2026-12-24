@@ -125,6 +125,22 @@ for k in ('trousers','jacket'):
         arm=sum(weight[own,a]*np.array([H['bones'][s].startswith(('ua','fa','hand')) for s in skin[own,a]]) for a in range(4));f=f*(1-smooth01(.05,.35,arm))
     s=I['q'][v];x=s+(x-s)*f[:,None];ns=I['N'][v];m=ns+(m-ns)*f[:,None];m/=np.maximum(1e-9,np.linalg.norm(m,axis=1,keepdims=True));keep=f>.002
     index.append(own[keep]);pos.append(app(x)[keep]-P[own[keep]]);nor.append(app(m)[keep]);print(k,len(own),'de',len(q),'movidos',int(keep.sum()),'máximo mm',round(abs(pos[-1]).max()*1e3))
+if id=='pirata':
+    # The coat was pressed on the seated body. On his feet the back shortens and the
+    # broadcloth overlaps itself in sharp teeth: iron the back and the sides as they stand.
+    I=D['info']['coat'];own,v=filed('coat');first=np.zeros(len(I['q']),int);first[v[::-1]]=np.arange(len(v))[::-1];Wm=np.zeros((len(I['q']),4,4))
+    for a in range(4):Wm+=weight[own[first],a,None,None]*inv[skin[own[first],a]]
+    S=np.einsum('vij,vj->vi',Wm[:,:3,:3],I['q'])+Wm[:,:3,3];F_=I['T'];n_=len(S)
+    from scipy.sparse import coo_matrix,diags
+    e=np.concatenate([F_[:,[0,1]],F_[:,[1,2]],F_[:,[2,0]]]);e=np.concatenate([e,e[:,::-1]]);A_=(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),(n_,n_)).tocsr()>0).astype(float);A_=diags(1/np.maximum(1,np.asarray(A_.sum(1)).ravel()))@A_
+    arm=I['W'][:,[i for i,b in enumerate(D['bones']) if b.startswith(('ua','fa','hand'))]].sum(1);R_=I['R']
+    g=((1-smooth01(.05,.35,arm))*smooth01(hip+.15,hip+.22,R_[:,2])*smooth01(neck+.01,neck-.06,R_[:,2])*smooth01(-.03,.04,R_[:,1]))[:,None];Q=S.copy()
+    for _ in range(40):Q+=.5*g*(A_@Q-Q)
+    c=np.cross(Q[F_[:,1]]-Q[F_[:,0]],Q[F_[:,2]]-Q[F_[:,0]]);m=np.zeros_like(Q)
+    for a in range(3):np.add.at(m,F_[:,a],c)
+    m/=np.maximum(1e-12,np.linalg.norm(m,axis=1,keepdims=True));back=np.linalg.inv(Wm)
+    x=np.einsum('vij,vj->vi',back[:,:3,:3],Q)+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],m);m=I['N']*(1-g)+m*g;m/=np.maximum(1e-9,np.linalg.norm(m,axis=1,keepdims=True));keep=g[v,0]>.002
+    index.append(own[keep]);pos.append(app(x[v])[keep]-P[own[keep]]);nor.append(app(m[v])[keep]);print('coat',len(own),'planchados',int(keep.sum()),'máximo mm',round(abs(pos[-1]).max()*1e3))
 if id=='capitan': # buttons go where their cloth goes
     file=lambda I:cKDTree(app(I['q'])).query(P);d,_=file(D['info']['jacket']);cloth=np.nonzero(d<.0004)[0];move=np.zeros((len(P),3));move[index[1]]=pos[1];under=cKDTree(P[cloth])
     for k,I in D['info'].items():
