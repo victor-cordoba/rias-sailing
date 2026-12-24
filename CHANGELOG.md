@@ -1,6 +1,6 @@
 # Historial de cambios
 
-## Sin publicar · Ajustes
+## 0.23.0 · Ajustes nuevos, varadas y Fariña
 
 - **Cuatro apartados claros**: Barco, Salida, Tiempo y Juego. Cada cosa está donde se busca, y al volver a abrir sigue el último que usaste.
 - **Se elige tocando**. Los barcos, el cielo, la marea y la calidad son botones a la vista, y lo que solo se enciende o se apaga es un interruptor.
@@ -24,8 +24,12 @@
 - **Boyas, bateas y fardos de verdad** en Fariña Express: boyas de celosía con su farol, bateas de troncos y sacos de arpillera atados con cabo.
 - **Entrada de Fariña Express**. El título llega en grande sobre dos bandas y deja paso al selector. Un toque lo salta.
 - **El selector de patrón de Fariña Express, a juego**. El nombre va en grande sobre las bandas de color, detrás del barco, y se pasa con flechas o tocando una cara. En pantallas bajas se compacta para que el barco y el patrón se vean enteros.
-- **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
-- **La cuerda de la mayor ya no se corta**. Las rayas del mando siguen sin salto al cazar y amollar.
+- **Encallar y desencallar**. Hay fondo en toda la ría y cada barco toca según su calado: en Rodas, el Oceanis se queda mucho antes que el láser. El barco cabecea, se apoya y levanta arena. **Desencallar** lo lleva a agua profunda y lo deja con rumbo para salir. La arena no avería el timón; la roca sí puede. La carta marca la franja sin calado.
+- **Orza y palas que suben solas** en el láser y el catamarán al tocar fondo.
+- **Virada a mano en el J/80**. Toca la mordaza para soltar la escota y mantén para cazar, con una cámara junto al winche. Las escotas pasan por sus poleas.
+- **El spinnaker sube como en el barco real**: primero sale el botalón y después la vela.
+- **Paseo de Baiona** sobre su trazado real, con muro, farolas, árboles, bancos y banderas al viento, y el casco viejo dividido en casas.
+- **San Martiño entera**. La isla ya no sale cortada y el bosque llega hasta las dos puntas.
 
 ## 0.22.0 · Cámaras, regata y arbolado
 
@@ -45,6 +49,8 @@
 - **Reflejos según la mar**. En calidad Cine, la costa se refleja nítida con el agua en calma y deja de verse a lo lejos cuando hay oleaje.
 - **La estela levanta olas**, abiertas en V y más largas cuanto más rápido vas. También las de los rivales, los ferris y el tráfico, y tu barco las nota al cruzarlas.
 - **Mar menos regular**. Las olas llegan por series, con ratos más tranquilos, y las crestas se curvan y se cortan.
+- **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
+- **La cuerda de la mayor ya no se corta**. Las rayas del mando siguen sin salto al cazar y amollar.
 
 ## 0.21.0 · Noche en la ría
 

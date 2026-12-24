@@ -29,6 +29,7 @@ export const zones:{name:string,places:[start:string,note:string][]}[]=[
     ['Boca de la ría','Las Cíes en el horizonte']
   ]},
   {name:'Cíes',places:[
+    ['Ante las Cíes','Las islas por la proa'],
     ['Cíes · Rodas','La playa de agua turquesa'],
     ['San Martiño · Praia','La cala de la isla del sur'],
     ['Nosa Señora · Cala','Una cala pequeña y abrigada'],
