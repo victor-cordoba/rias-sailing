@@ -69,14 +69,14 @@ function cabin(deck:Parts,metal:Parts){
     })
   }),ivory)
   // Fore hatch on the slope: frame, rubber bed and smoked acrylic.
-  const slab=(w:number,from:number,to:number,lift:number,thick:number,color:number)=>
+  const slab=(w:number,from:number,to:number,lift:number,thick:number,color:number,glazed=false)=>
     deck.loft([from,from,to,to].map((z,i):Point[]=>{
       const y=crown(z)+lift,k=i%3?1:0
       return [[-w*k,y,z],[w*k,y,z],[w*k,y+thick*k,z],[-w*k,y+thick*k,z]]
-    }),color)
+    }),color,undefined,false,glazed)
   slab(.262,-1.66,-2.2,-.004,.022,alloy)
   slab(.245,-1.677,-2.183,.014,.012,seal)
-  slab(.226,-1.696,-2.164,.022,.012,glass)
+  slab(.226,-1.696,-2.164,.022,.012,glass,true)
   for(const side of [-1,1]){
     const face=side<0?'port':'starboard'
     deck.panel(side*.623,.857,-.74,.119,.009,1.116,.058,seal,face)
