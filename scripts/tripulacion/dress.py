@@ -44,6 +44,7 @@ HEADBAND=tilt(27,9,-4)
 def rows_between(e0,pts):
     return [((lambda a,t=t:lerp(e0(a),math.pi/2,t)),(o if callable(o) else (lambda a,o=o:o))) for t,o in pts]
 COWBOY=tilt(21,8,-9)
+BUCKET=tilt(15,4,-9)
 def cowboy(H):
     """Felt hat: creased crown, wide brim curled at the sides."""
     n=112;az=np.arange(n)*2*np.pi/n;t0=H.shell('t',rows_between(COWBOY,[(0,.0075),(.02,.0075)]),n=n,smooth=6);b=co(t0).reshape(2,n,3)[0];bpy.data.objects.remove(t0)
@@ -92,6 +93,20 @@ def hats(p,H):
         o=grid('button',np.array(b)+np.array([0,H.c[1]+.0,co(out[0])[:,2].max()-.0005]));out.append(o)
     elif p.id=='infiesta':
         out.append(cowboy(H))
+    elif p.id=='bubba':
+        # Soft sun hat of woven paper: a round crown and a brim that slopes down all
+        # the way round, lined in dark cloth. A piece of its own over the hair.
+        e=BUCKET;n=72;az=np.arange(n)*2*np.pi/n
+        pts=[(-.03,.0045),(.0,.0070),(.08,.0085),(.20,.0095),(.34,.0100),(.48,.0100),(.62,.0095),(.76,.0085),(.88,.0075),(1,.0070)]
+        o=H.shell('hat',rows_between(e,pts),n=n);out.append(o)
+        base=co(H.shell('tmp',rows_between(e,[(-.03,.0050)]),n=n));bpy.data.objects.remove(bpy.data.objects['tmp'])
+        V=np.zeros((8,n,3));wave=.004*np.sin(3*az+.6)+.003*np.sin(5*az+2.1)
+        for j,a_ in enumerate(az):
+            u=np.array([math.sin(a_),-math.cos(a_),0]);w=.056+.005*math.cos(a_)**2;s=math.radians(52-6*math.cos(a_))
+            for i in range(8):
+                t=i/7;V[i,j]=base[j]+(u*math.cos(s)-np.array([0,0,math.sin(s)]))*w*t+np.array([0,0,wave[j]*t*t-.006*t*t])
+        for nme,dz in (('brim',0),('brimlow',-.0032)):
+            W=V.copy();W[...,2]+=dz;W[0]=V[0];out.append(grid(nme,W if dz else W[::-1]))
     elif p.id=='capitan': # a peaked cap
         e=tilt(14,7,0);n=72;az=np.arange(n)*2*np.pi/n
         base=co(H.shell('tmp',rows_between(e,[(0,.004)]),n=n));bpy.data.objects.remove(bpy.data.objects['tmp'])
