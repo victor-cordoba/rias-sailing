@@ -1,4 +1,6 @@
 import horizon from './samil-horizon.json' with {type:'json'}
+import {lionRampant} from './heraldic-lion.ts'
+import {letters} from './sail-art.ts'
 
 // Velas de color del ILCA, dibujos propios en metros sobre el paño plano:
 // x hacia popa desde el gratil, y desde el puño de driza hacia abajo.
@@ -6,13 +8,14 @@ export const sailTall=5.1,sailFoot=2.68
 /** Cuerda del paño plano, de la driza (0) a la botavara (1). */
 export const chord=(t:number)=>sailFoot*t*(1+.215*(1-t))
 
-export type Livery='leon'|'percebe'|'solpor'|'clasica'
+export type Livery='leon'|'percebe'|'solpor'|'regata'|'clasica'
 type Brush=CanvasRenderingContext2D
 type Point=[number,number]
 export const liveries:Record<Livery,{name:string,draw:(c:Brush)=>void}>={
   leon:{name:'León',draw:lionSail},
   percebe:{name:'Percebe',draw:barnacleSail},
   solpor:{name:'Solpor',draw:sunsetSail},
+  regata:{name:'Regata',draw:racingSail},
   // La blanca de siempre, con ESP y Gaspar, la pinta sail-art.ts.
   clasica:{name:'Clásica',draw:plainSail}
 }
@@ -61,88 +64,38 @@ function plainSail(c:Brush){
   outline(c,[[.35,3.42],[.8,3.12],[1.45,3.2],[1.9,3.52],[1.4,3.42],[.8,3.5]],'#15384d')
 }
 
-// León rampante y coronado, de púrpura, sobre el paño crudo. Arriba, el
-// carmesí con el aspa de Borgoña; el oro cose los dos paños.
+// La bandera de los tercios sobre el paño blanco: el aspa roja de Borgoña,
+// derecha, y debajo el león de púrpura, rampante y coronado de oro.
 function lionSail(c:Brush){
-  const bone='#efe5cf',crimson='#a81f2a',gold='#dba02a',ink='#251530'
-  flood(c,crimson)
-  below(c,2.02,2.52,.34,gold)
-  below(c,2.13,2.63,.34,bone)
-  below(c,4.7,4.82,.1,gold)
-  below(c,4.79,4.91,.1,crimson)
-  // Aspa de troncos con sus nudos, cada uno cortado al sesgo.
+  const bone='#f1e9d6',red='#b3151d',gold='#e0a526',purple='#4b2060'
+  flood(c,bone)
+  // Dos troncos cruzados; los nudos miran hacia cada punta.
   c.save()
-  c.translate(.5,1.5)
-  for(const turn of [.6,-.6]){
+  c.translate(.62,2.26)
+  for(const turn of [Math.PI/4,-Math.PI/4]){
     c.save();c.rotate(turn)
-    shape(c,[[-.036,-.43],[.036,-.39],[.036,.43],[-.036,.39]],bone)
-    for(const y of [-.27,.11])for(const s of [-1,1])
-      shape(c,[[s*.03,y*s],[s*.082,y*s-.05],[s*.082,y*s-.008],[s*.03,y*s+.05]],bone)
+    c.fillStyle=red;c.fillRect(-.62,-.05,1.24,.1)
+    for(const [x,side] of [[.1,1],[.3,-1],[-.1,-1],[-.3,1],[.44,1],[-.44,-1]])for(const d of [Math.sign(x)])
+      shape(c,[[x,side*.045],[x+d*.085,side*.125],[x+d*.16,side*.1],[x+d*.12,side*.045]],red)
     c.restore()
   }
   c.restore()
   c.save()
-  c.translate(1.02,3.68);c.scale(.007,.007)
-  lion(c,ink,gold,crimson,bone)
+  c.translate(.25,2.97);c.scale(.0088,.0088)
+  c.fillStyle=purple;c.fill(new Path2D(lionRampant),'evenodd')
+  c.translate(112,6);c.rotate(-.2)
+  shape(c,[[-15,0],[-18,-17],[-8,-8],[0,-21],[8,-8],[18,-17],[15,0]],gold)
+  for(const x of [-18,0,18])disc(c,x,x?-18:-22,2.8,gold)
   c.restore()
-  sleeve(c,ink)
+  // Rojo, gualda y rojo en el pujamen y en el puño de driza.
+  below(c,4.8,4.86,.06,red);below(c,4.88,4.94,.06,gold);below(c,4.99,5.05,.06,red)
+  c.fillStyle=red;c.fillRect(-1,-1,5,2.02);c.fillStyle=gold;c.fillRect(-1,1.02,5,.07)
+  sleeve(c,red)
 }
 
-/** Mira a proa. Unas 200 unidades de ancho y 250 de alto. */
-function lion(c:Brush,ink:string,gold:string,red:string,ground:string){
-  const paw=(x:number,y:number,turn:number)=>{
-    c.save();c.translate(x,y);c.rotate(turn)
-    for(const a of [-.62,0,.62]){
-      const tx=-11*Math.cos(a),ty=11*Math.sin(a)
-      shape(c,[[tx-2,ty-3.4],[tx-12,ty+2.5*Math.sign(a)+1],[tx-2,ty+3.4]],red)
-      disc(c,tx+2,ty,5.4,ink)
-    }
-    disc(c,0,0,9.5,ink)
-    c.restore()
-  }
-  // Cola en ese, con su borla.
-  limb(c,[[44,26],[72,36],[90,14],[82,-20],[66,-46],[70,-74]],[9,8,7,6,5.2,4.6],ink)
-  outline(c,[[68,-68],[54,-82],[60,-108],[74,-94],[87,-113],[93,-88],[83,-70]],ink)
-  // Patas: una plantada y otra que avanza.
-  limb(c,[[36,44],[58,76],[41,98],[30,114]],[22,14,9.5,8.5],ink)
-  paw(22,118,.12)
-  limb(c,[[14,48],[-24,54],[-24,86],[-42,104]],[21,14,9.5,8.5],ink)
-  paw(-50,109,.3)
-  // Pecho ancho y talle fino.
-  outline(c,[[-42,-36],[-18,-66],[22,-44],[50,-2],[58,36],[40,66],[12,58],[-2,22],[-14,2],[-38,-6]],ink)
-  // Garras al frente.
-  limb(c,[[-24,-46],[-58,-40],[-88,-58]],[15,10.5,8.5],ink)
-  paw(-96,-63,.5)
-  limb(c,[[-22,-12],[-58,-4],[-88,-16]],[14,10.5,8.5],ink)
-  paw(-97,-19,.3)
-  // Melena en mechones que caen hacia el lomo.
-  for(const [x,y,turn,long] of [[-10,-104,-1.25,30],[4,-92,-.85,36],[12,-74,-.45,38],[12,-54,-.1,36],[4,-36,.3,32],[-12,-24,.7,28],[-30,-20,1.1,22]]){
-    c.save();c.translate(x,y);c.rotate(turn)
-    outline(c,[[-16,-13],[6,-15],[long,2],[10,7],[-16,13]],ink)
-    c.restore()
-  }
-  disc(c,-24,-66,33,ink)
-  // Cabeza de perfil, con la boca abierta.
-  shape(c,[[-50,-104],[-66,-98],[-82,-88],[-93,-80],[-90,-71],[-64,-69],[-83,-55],[-73,-47],[-50,-50],[-30,-58],[-20,-92],[-33,-116],[-44,-103]],ink)
-  outline(c,[[-64,-68],[-78,-66],[-92,-58],[-97,-63],[-88,-69],[-76,-72]],red)
-  shape(c,[[-73,-92],[-61,-91],[-66,-85]],ground)
-  for(const [x,y,turn] of [[-30,-84,-.5],[-22,-62,-.05],[-30,-40,.5]]){
-    c.save();c.translate(x,y);c.rotate(turn)
-    outline(c,[[-9,-2],[0,-3.4],[13,0],[0,2.2]],ground)
-    c.restore()
-  }
-  // Corona de tres puntas.
-  c.save()
-  c.translate(-36,-107);c.rotate(-.34);c.scale(.9,.9)
-  shape(c,[[-17,0],[-20,-19],[-9,-9],[0,-24],[9,-9],[20,-19],[17,0]],gold)
-  for(const x of [-20,0,20])disc(c,x,x?-20:-25,3.3,gold)
-  c.fillStyle=red;c.fillRect(-17,-3.2,34,3.2)
-  c.restore()
-}
-
-// Percebes en su piedra, bajo un mar de fondo que rompe.
+// Un percebe solo, gordo, agarrado a su piedra bajo la rompiente.
 function barnacleSail(c:Brush){
-  const bone='#ece4d0',deep='#0d4553',teal='#1f7f8c',ink='#1b1a1b',red='#d2432b'
+  const bone='#ece4d0',deep='#0d4553',teal='#1f7f8c',ink='#1d1a19',red='#d2432b',chalk='#f3eee0',shade='#b7ad98'
   flood(c,deep)
   const wave=(y:number,colour:string)=>{
     c.fillStyle=colour
@@ -150,36 +103,76 @@ function barnacleSail(c:Brush){
     for(let x=-1;x<=4.01;x+=.05)c.lineTo(x,y+.13*Math.sin(x*3.4+.6)+.05*Math.sin(x*8.3+2)-.09*x)
     c.lineTo(4,8);c.lineTo(-1,8);c.fill()
   }
-  wave(2.3,bone);wave(2.47,teal);wave(2.6,bone)
-  for(const [x,y,r] of [[.3,2.02,.05],[.52,1.84,.035],[1.0,1.98,.045],[1.22,1.76,.03],[.75,1.62,.025]])disc(c,x,y,r,bone)
-  // La piedra, con la mar lamiéndola.
-  shape(c,[[.2,5.2],[.34,4.86],[.56,4.74],[.78,4.6],[.98,4.48],[1.3,4.44],[1.5,4.56],[1.72,4.66],[1.92,4.82],[2.12,5.2]],ink)
-  const barnacle=(x:number,y:number,turn:number,long:number,size:number)=>{
-    c.save();c.translate(x,y);c.rotate(turn);c.scale(size,size)
-    // Pedúnculo de cuero, con sus arrugas.
-    limb(c,[[0,.05],[.02,-long*.4],[-.015,-long*.75],[0,-long]],[.1,.088,.08,.085],ink)
-    c.strokeStyle='#494039';c.lineWidth=.011;c.lineCap='round'
-    for(let d=.06;d<long-.04;d+=.052){
-      const bend=.02*Math.sin(d/long*4.2)
-      c.beginPath();c.moveTo(-.058+bend,-d);c.quadraticCurveTo(bend,-d-.026,.058+bend,-d);c.stroke()
+  wave(1.75,bone);wave(1.92,teal);wave(2.05,bone)
+  for(const [x,y,r] of [[.3,1.5,.045],[.5,1.34,.03],[.72,1.5,.035]])disc(c,x,y,r,bone)
+  shape(c,[[.2,5.2],[.34,4.8],[.54,4.7],[.66,4.5],[1.46,4.46],[1.66,4.62],[1.92,4.74],[2.14,5.2]],ink)
+  c.save()
+  c.translate(1.02,4.5);c.rotate(.16)
+  // Pedúnculo de cuero, ancho, cubierto de escamas menudas.
+  limb(c,[[.02,.1],[.04,-.25],[-.02,-.5],[0,-.74]],[.4,.33,.29,.31],ink)
+  c.fillStyle='#57493f'
+  for(let row=0;row<15;row++){
+    const d=row*.052-.04,t=Math.max(0,d)/.74,mid=.04*Math.sin(t*3)-.02*t,wide=.34-.07*Math.sin(t*2.6)
+    for(let i=-5;i<=5;i++){
+      const x=mid+(i+(row%2)*.5)*wide/5.4
+      if(Math.abs(x-mid)>wide-.035)continue
+      const lift=.02*((x-mid)/wide)**2*4
+      c.beginPath();c.ellipse(x,-d+lift,.019,.0095,0,0,7);c.fill()
     }
-    // La uña: placas de cal y el labio rojo entre ellas.
-    c.translate(0,-long+.02)
-    outline(c,[[-.115,.03],[-.14,-.13],[-.06,-.3],[-.005,-.39],[.07,-.27],[.13,-.12],[.105,.03],[0,.06]],ink)
-    shape(c,[[-.012,-.02],[-.02,-.31],[.004,-.31],[.016,-.02]],red)
-    outline(c,[[-.1,-.03],[-.118,-.13],[-.062,-.26],[-.036,-.3],[-.03,-.16],[-.03,-.04]],bone)
-    outline(c,[[.035,-.04],[.03,-.16],[.022,-.29],[.06,-.24],[.108,-.12],[.092,-.03]],bone)
-    outline(c,[[-.098,.022],[-.07,-.012],[-.034,.03],[-.066,.045]],bone)
-    outline(c,[[.03,.03],[.062,-.012],[.09,.022],[.06,.045]],bone)
-    c.restore()
   }
-  barnacle(.7,4.78,-.6,.72,1.02)
-  barnacle(1.6,4.78,.55,.68,1.0)
-  barnacle(.9,4.62,-.3,.98,1.18)
-  barnacle(1.4,4.62,.28,.94,1.14)
-  barnacle(1.16,4.56,-.02,1.1,1.36)
-  wave(4.9,teal);wave(5.0,deep)
+  // La uña: cinco placas de cal, la quilla detrás y el labio rojo.
+  c.translate(0,-.7);c.scale(1.36,1.36)
+  outline(c,[[-.36,.1],[-.5,-.16],[-.44,-.5],[-.2,-.84],[.06,-1.06],[.24,-.84],[.42,-.46],[.46,-.14],[.34,.1],[0,.15]],ink)
+  shape(c,[[-.03,-.06],[-.02,-.66],[.065,-.68],[.075,-.06]],red)
+  outline(c,[[-.36,-.06],[-.45,-.25],[-.37,-.52],[-.12,-.66],[-.045,-.34],[-.05,-.07]],chalk)
+  outline(c,[[-.33,-.58],[-.14,-.84],[.05,-.99],[.1,-.76],[-.02,-.7]],chalk)
+  outline(c,[[.1,-.07],[.095,-.36],[.125,-.64],[.2,-.76],[.38,-.44],[.41,-.15],[.33,-.06]],chalk)
+  for(const [x,w] of [[-.31,.07],[-.17,.075],[-.03,.07],[.1,.07],[.23,.075]])shape(c,[[x-w,.075],[x,-.04],[x+w,.075],[x,.11]],chalk)
+  // Líneas de crecimiento en cada placa.
+  c.strokeStyle=shade;c.lineWidth=.012;c.lineCap='round'
+  for(const [a,b,e,f,g,h] of [[-.36,-.2,-.2,-.31,-.07,-.22],[-.34,-.36,-.2,-.47,-.07,-.39],[-.24,-.66,-.1,-.75,.02,-.76],[.13,-.24,.25,-.31,.37,-.24],[.13,-.42,.23,-.51,.33,-.44]]){
+    c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(e,f,g,h);c.stroke()
+  }
+  c.restore()
+  wave(4.92,teal);wave(5.02,deep)
   sleeve(c,'#0a2f3a')
+}
+
+// Vela de regata al estilo de los equipos españoles: membrana negra de
+// carbono, rojo y gualda en barrido y las letras del país en las dos caras.
+function racingSail(c:Brush){
+  const carbon='#191b1f',red='#b3151d',gold='#f2b705',white='#f4f2ea'
+  flood(c,carbon)
+  // Hilos de carga de la membrana, de los puños hacia el paño.
+  c.strokeStyle='#33373d';c.lineWidth=.008
+  for(const [x,y] of [[sailFoot,sailTall],[0,sailTall],[0,0]])for(let i=0;i<26;i++){
+    const a=Math.PI*(1+i/50)+(x?0:y?Math.PI/2:-Math.PI/2+.2)
+    c.beginPath();c.moveTo(x,y);c.lineTo(x+7*Math.cos(a),y+7*Math.sin(a));c.stroke()
+  }
+  const sweep=(luff:number,leech:number,colour:string)=>{
+    c.fillStyle=colour
+    c.beginPath();c.moveTo(-1,luff+.5);c.bezierCurveTo(.6,luff+.1,1.6,leech+.9,4,leech-.9);c.lineTo(4,8);c.lineTo(-1,8);c.fill()
+  }
+  sweep(3.86,3.5,white);sweep(3.93,3.57,red);sweep(4.2,3.84,gold);sweep(4.46,4.1,red)
+  c.fillStyle=red;c.fillRect(-1,-1,5,1.75)
+  c.fillStyle=gold;c.fillRect(-1,.75,5,.06)
+  // ESP a estribor, más alto, y a babor.
+  for(const [y,mirror] of [[1.72,true],[2.2,false]] as const){
+    const x=.105+(chord(y/sailTall)-.105)/2,unit=.0028
+    letters((colour,...segments)=>{
+      c.beginPath()
+      let start=true
+      for(const p of segments){
+        const q=p.map((v,i)=>i%2?y+v*unit:x+(mirror?-v:v)*unit)
+        if(!p.length){c.closePath();start=true}
+        else if(start){c.moveTo(q[0],q[1]);start=false}
+        else if(p.length===2)c.lineTo(q[0],q[1])
+        else c.bezierCurveTo(q[0],q[1],q[2],q[3],q[4],q[5])
+      }
+      c.closePath();c.fillStyle=colour&&white;c.fill('evenodd')
+    })
+  }
+  sleeve(c,red)
 }
 
 // El sol se pone tras las Cíes vistas desde Samil, por el Freu da Porta.

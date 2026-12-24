@@ -10,7 +10,7 @@ test('las velas del ILCA se dibujan a la medida de su paño',()=>{
   for(let t=.05;t<1;t+=.05)assert.ok(chord(t)>chord(t-.05)&&chord(t)<2.9,'El paño cabe en el lienzo plano')
 })
 test('el pañol solo acepta velas que existen',()=>{
-  assert.deepEqual(Object.keys(liveries),['leon','percebe','solpor','clasica'])
+  assert.deepEqual(Object.keys(liveries),['leon','percebe','solpor','regata','clasica'])
   assert.ok(isLivery(sailLocker.livery))
   for(const bad of [null,'','toString','sol',3])assert.equal(isLivery(bad),false)
 })
