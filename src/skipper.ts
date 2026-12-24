@@ -96,11 +96,15 @@ export function skipperPose(s:Watch,helm:number,slide=false){
   const idle=turn(seat,yaw,forward+bob,lean)
   const centre:V=[0,base[1],pivot[2]-reach]
   const waist=at(body,0,.17,0)
+  const near=smooth(.1,.85,base[0]*side)
   const steer=(k:number)=>{
     // Seated, the fist holds the foam grip in front of the chest and the
     // stick keeps its length. Crossing, it goes round behind the back and
     // the fist slides down the tube as far as it has to.
-    const rest=at(idle,.03*k,.44,-.27),behind:V=[seat[0]+.15*k,seat[1]+.21,seat[2]+.2]
+    // With the tiller hard over on his own bench the joint is behind his
+    // hip: the fist comes down and forward over his lap and the tube stays
+    // away from his side.
+    const rest=at(idle,.03*k,.44-.09*near,-.27-.17*near),behind:V=[seat[0]+.15*k,seat[1]+.21,seat[2]+.2]
     const aim=mix(rest,behind,shift)
     const slid=clamp(length(minus(behind,base)),.4,stickLength),long=stickLength+(slid-stickLength)*shift
     let hand=plus(base,unit(minus(aim,base)),long)
@@ -115,7 +119,10 @@ export function skipperPose(s:Watch,helm:number,slide=false){
     const to=minus(waist,base),far=Math.hypot(to[0],to[2]),h=minus(hand,base),run=Math.hypot(h[0],h[2])
     const wrap=(a:number)=>a-2*pi*Math.round(a/(2*pi))
     const middle=Math.atan2(to[0],to[2]),front=Math.sign(wrap(Math.atan2(rest[0]-base[0],rest[2]-base[2])-middle))||1
-    const need=Math.asin(Math.min(1,.27/Math.max(.27,far)))*(1-smooth(.15,.5,shift))*smooth(far-.32,far-.1,run)
+    // A hand's width of air between the tube and his side, more of it
+    // when the joint is behind his hip.
+    const room=.27+.11*near
+    const need=Math.asin(Math.min(1,room/Math.max(room,far)))*(1-smooth(.15,.5,shift))*smooth(far-.32,far-.1,run)
     const off=wrap(Math.atan2(h[0],h[2])-middle)*front
     if(off<need){
       const a=middle+front*need
@@ -149,7 +156,8 @@ export function skipperPose(s:Watch,helm:number,slide=false){
         u=unit(minus(plus(q,out,room+.005),base))
       }
     }
-    const k=side<0?-1:1,shoulder=at(body,k*.195,.474,0)
+    // The hand nearer the stern is the one that steers.
+    const k=side<0?1:-1,shoulder=at(body,k*.195,.474,0)
     const far=clamp(length(minus(wanted,base)),.3,stickLength)
     const best=clamp(dot(minus(shoulder,base),u),.3,stickLength)
     const hand=plus(base,u,far)

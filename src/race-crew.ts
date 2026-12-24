@@ -23,22 +23,25 @@ export function helmPose(s:Watch,tiller:number){
 }
 
 // Move along the windward coaming, duck forward of the mainsheet and
-// change hands on the winch as the boom passes overhead.
+// change hands on the winch as the boom passes overhead. He sits right
+// behind his winch, his knees beside it: the helmsman's bench is
+// three quarters of a metre further aft and each has room for his elbows.
+export const trimmerSeat=.55
 export function trimmerPose(s:Watch,phase=0){
   const side=-Math.tanh(s.boom/10),duck=1-side*side,t=s.time+phase
   const work=.5+.5*sin(2.6*t+.62*sin(.73*t))
   const lean=s.heel*rad*.39+.03*side
   const aft=drum(false,1)[2]-.26
-  const seat:V=[.943*side,.997+.106*duck,aft+.822-.108*duck]
+  const seat:V=[.943*side,.997+.106*duck,aft+trimmerSeat-.108*duck]
   const body=turn(seat,.38*side,.27+1.11*duck+.052*work,lean)
   const head=turn(at(body,0,.541,0),side*.17+.39*sin(t*.88),.13+.52*duck+.11*sin(t*1.57),.45*lean)
   const frames=[body,head]
   for(const k of [-1,1]){
     const hip=at(body,k*.106,0,0),shoulder=at(body,k*.19,.469,0)
-    const foot:V=[side*.351+.14*k,.825,aft+.55-.104*k*side+.129*duck]
+    const foot:V=[side*.351+.14*k,.825,aft+trimmerSeat-.272-.104*k*side+.129*duck]
     const knee=hinge(hip,foot,[-.46*side+(.27+.24*duck)*k,1-.3*duck,-1],.416,.414)
     const wind:V=[.779*side,.98,aft+.26]
-    const haul:V=[.547*side,1.067+.087*work,aft+.507+.10*work]
+    const haul:V=[.547*side,1.067+.087*work,aft+trimmerSeat-.2+.10*work]
     const hand=mix(mix(haul,wind,.5+.5*k*side),[k*.483,1.125,aft+.107],duck)
     const elbow=hinge(shoulder,hand,[.83*k,-.26+.48*duck,.78],.305,.327)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,side*.36),
