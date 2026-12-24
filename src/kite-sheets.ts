@@ -1,5 +1,4 @@
 import {station} from './hull.ts'
-import {cockpit} from './j80-cockpit.ts'
 import type {batch} from './deck.ts'
 import type {lines} from './ropework.ts'
 
@@ -8,7 +7,7 @@ import type {lines} from './ropework.ts'
 // the foot of the mid-cockpit stanchion. Positions are estimated for play.
 type P=[number,number,number]
 export const sheetColour=(side:number)=>side<0?0xd9532f:0x2a7f8c
-const wheel=.032
+const wheel=.032,bench=.665
 export const aftBlock=(side:number):P=>[side*1.052,.768,3]
 const ratchet=(side:number):P=>[side*1.128,.752,1.8]
 /** Where the moving part meets the wheel of the aft block. */
@@ -50,7 +49,7 @@ export function lazySheet(side:number,foot:readonly P[],steps=24):P[]{
   return path
 }
 
-/** Fixed part: blocks, cleats and the tails that end coiled on the sole. */
+/** Fixed part: blocks, cleats and the tails that end coiled on the bench. */
 export function kiteTackle(deck:ReturnType<typeof batch>,metal:ReturnType<typeof batch>,running:ReturnType<typeof lines>){
   const alloy=0x67747d,inox=0xc4ced3,black=0x1a252c
   for(const side of [-1,1]){
@@ -76,12 +75,12 @@ export function kiteTackle(deck:ReturnType<typeof batch>,metal:ReturnType<typeof
     metal.box(side*.955,.918,1.62,.062,.016,.09,alloy)
     for(const d of [-.02,.02])deck.disc(side*.955,.93,1.62+d,.015,.022,black)
     metal.box(side*.955,.956,1.62,.05,.005,.062,inox)
-    const over:P[]=[[side*1.072,.874,1.68],[side*1.03,.925,1.635],[side*.955,.938,1.62],[side*.89,.918,1.612],[side*.862,.86,1.612],[side*.85,.7,1.63]]
+    const over:P[]=[[side*1.072,.874,1.68],[side*1.03,.925,1.635],[side*.955,.938,1.62],[side*.908,.905,1.612],[side*.893,.84,1.6],[side*.884,.72,1.57],[side*.862,.679,1.53]]
     rope.push(...over)
-    const cx=side*.6,cz=1.78
+    const cx=side*.768,cz=1.4
     for(let i=0;i<=75;i++){
       const a=i*Math.PI/12.5
-      rope.push([cx+side*(.12+.012*Math.sin(3*a))*Math.cos(a),cockpit.sole+.009+i*.0005,cz+(.1+.01*Math.cos(2*a))*Math.sin(a)])
+      rope.push([cx+side*(.082+.007*Math.sin(3*a))*Math.cos(a),bench+.009+i*.0005,cz+(.1+.01*Math.cos(2*a))*Math.sin(a)])
     }
     running.run(rope,sheetColour(side))
   }
