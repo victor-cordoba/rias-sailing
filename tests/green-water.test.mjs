@@ -7,23 +7,25 @@ import {makeWake} from '../src/wake.ts'
 import {placeHull} from '../src/player-boat.ts'
 import {start} from '../src/sim.ts'
 
-test('Varada · la ola no levanta ni balancea los tres cascos hasta desencallar',()=>{
+test('Varada · la ola apenas mueve los tres cascos hasta desencallar',()=>{
   const boat=new Group()
   for(const id of ['j80','ilca','oceanis'])for(const level of [0,.44,1.2]){
-    const s={...start(id),x:134,z:96,heel:6,speed:0,grounded:true}
+    const s={...start(id),x:134,z:96,heel:6,speed:0,grounded:true,
+      aground:{time:9,closing:0,sand:true,slide:0,slew:0,pitch:0,roll:0,rise:0,vp:0,vr:0,lean:0}}
     const wave=(x,z,t)=>level+.35*Math.cos(t)+.04*(x-s.x)+.02*(z-s.z)
     placeHull(boat,s,level,wave)
-    assert.equal(boat.position.y,level)
     const resting=boat.quaternion.clone()
     for(const time of [.3,1,Math.PI]){
       s.time=time
       placeHull(boat,s,level,wave)
-      assert.deepEqual(boat.position.toArray(),[s.x,level,s.z])
-      assert.ok(boat.quaternion.equals(resting))
+      assert.ok(Math.abs(boat.position.y-level-heelLift(id,s.heel))<.03)
+      assert.ok(boat.quaternion.angleTo(resting)<.004)
     }
     s.grounded=false
+    s.aground=undefined
+    s.time+=9
     placeHull(boat,s,level,wave)
-    assert.ok(Math.abs(boat.position.y-level+.35-heelLift(id,s.heel))<1e-8)
+    assert.ok(Math.abs(boat.position.y-heelLift(id,s.heel)-wave(s.x,s.z,s.time))<1e-6)
     assert.ok(boat.quaternion.angleTo(resting)>.01)
   }
 })

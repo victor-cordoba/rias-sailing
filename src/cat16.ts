@@ -27,6 +27,11 @@ function blocks(p:Parts,y:number,z:number,sign:number){
 
 function rudder(parent:T.Group,side:number){
   const stock=new T.Group(),p=deckBatch(stock,.2,.31)
+  // The blade kicks up aft around the bolt through the cheeks.
+  const foil=new T.Group(),b=deckBatch(foil,.2,.31)
+  foil.name='Pala abatible'
+  foil.position.set(0,-.146,.073)
+  stock.add(foil)
   stock.position.x=side*patin
   parent.add(stock)
   // Elliptical blade sections around a rounded leading edge, narrowing
@@ -37,11 +42,12 @@ function rudder(parent:T.Group,side:number){
     const loop:Point[]=[]
     for(let i=0;i<18;i++){
       const t=Math.PI*i/9
-      loop.push([Math.cos(t)*thickness*(1-.42*Math.sin(t))*.5,y-axle[1],offset+chord*Math.sin(t)*.5])
+      loop.push([Math.cos(t)*thickness*(1-.42*Math.sin(t))*.5,y-axle[1]+.146,offset+chord*Math.sin(t)*.5-.073])
     }
     blade.push(loop)
   }
-  p.loft(blade,0xede4d5)
+  b.loft(blade,0xede4d5)
+  b.finish()
   // The cast cheeks and the head of the blade move together. The fixed
   // gudgeons remain on the transom, concentric with this vertical pin.
   p.disc(0,-.18,0,.026,.166,graphite)
@@ -57,7 +63,7 @@ function rudder(parent:T.Group,side:number){
   p.rod([0,.112,-.212],[0,barY-axle[1],-shaft],.016,graphite)
   p.rod([0,barY-axle[1]-.043,-shaft],[0,barY-axle[1]+.026,-shaft],.017,alloy)
   p.finish()
-  return stock
+  return {stock,foil}
 }
 
 export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
@@ -139,9 +145,10 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
   p.disc(0,-.017,0,.024,.054,alloy)
   p.disc(0,.037,0,.014,.029,black)
   p.finish()
-  return (helm:number)=>{
+  return (helm:number,_load=0,_board=1,lift=0)=>{
     const a=steeringAngle(helm)
-    port.rotation.y=star.rotation.y=a
+    port.stock.rotation.y=star.stock.rotation.y=a
+    port.foil.rotation.x=star.foil.rotation.x=-lift
     cross.position.set(-shaft*Math.sin(a),barY-axle[1],-shaft*Math.cos(a))
     const angle=Math.atan2(boom.quaternion.y,boom.quaternion.w)*360/Math.PI
     car.position.set(carX(angle),meshY+.088,aftBeam)

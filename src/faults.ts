@@ -9,9 +9,9 @@ export const kinds={
 export type Fault=keyof typeof kinds
 export const faultOf=(value:unknown):Fault|undefined=>value==='rudder'||value==='halyard'?value:undefined
 
-/** A hard blow on the after half, or a hard grounding, jams the rudder. */
-export function breakRudder(s:State,hit:{loss:number,arm:number,reason:string}){
-  if(s.fault||hit.loss<6)return false
+/** A hard blow on the after half, or a hard grounding on rock, jams the rudder. */
+export function breakRudder(s:State,hit:{loss:number,arm:number,reason:string,bank?:{sand:boolean}}){
+  if(s.fault||hit.loss<6||hit.bank?.sand)return false
   if(hit.arm>-fleet[s.boat].length*.18&&hit.reason!=='Encallado')return false
   s.fault='rudder'
   return true

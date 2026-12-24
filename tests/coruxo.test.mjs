@@ -72,9 +72,9 @@ test('Varada en A Fontaíña · sin trasladar la embarcación a otra playa al pe
     assert.ok(hit.bank&&s.grounded&&hit.normalZ<-.78)
     hit.bank.towing=true
     const {z,x:before}=s
-    for(let i=0;i<600&&s.grounded;i++)refloat(s,hit,height,[],0,1/60)
+    for(let i=0;i<1200&&s.grounded;i++)refloat(s,hit,height,[],0,1/60)
     assert.ok(!s.grounded&&underKeel(s,0)>.12)
-    assert.ok(s.z<z&&s.x===before)
+    assert.ok(s.z<z&&Math.abs(s.x-before)<4)
   }
 })
 

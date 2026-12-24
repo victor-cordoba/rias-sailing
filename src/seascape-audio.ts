@@ -101,23 +101,24 @@ function mix(ctx:AudioContext,out:AudioNode){
   let strike:GainNode|undefined
   // A hollow hull knock or the longer scrape of a grounding. Short-lived
   // sources share the ambient gain and exist only after explicit opt-in.
-  function knock(ground:boolean,closing:number){
-    const t=ctx.currentTime,d=ground ? .46 : .22
+  // A ballasted keel lands with a deep thud and grinds on for a second.
+  function knock(ground:boolean,closing:number,heavy=false){
+    const t=ctx.currentTime,d=heavy?1.25:ground ? .46 : .22
     const body=ctx.createOscillator(),grit=ctx.createBufferSource()
     const filter=ctx.createBiquadFilter(),ring=ctx.createGain()
     strike?.disconnect()
     const out=strike=ctx.createGain()
     out.connect(master)
     out.gain.setValueAtTime(0,t)
-    out.gain.linearRampToValueAtTime(.05+.29*Math.min(1,closing/4),t+.005)
+    out.gain.linearRampToValueAtTime(.05+(heavy?.5:.29)*Math.min(1,closing/(heavy?2.6:4)),t+.005)
     out.gain.exponentialRampToValueAtTime(.0001,t+d)
-    body.frequency.setValueAtTime(ground?105:175,t)
-    body.frequency.exponentialRampToValueAtTime(55,t+.14)
-    ring.gain.value=ground ? .22 : .65
+    body.frequency.setValueAtTime(heavy?88:ground?105:175,t)
+    body.frequency.exponentialRampToValueAtTime(heavy?38:55,t+(heavy?.3:.14))
+    ring.gain.value=heavy?.9:ground ? .22 : .65
     body.connect(ring).connect(out)
     grit.buffer=noise
     filter.type='bandpass'
-    filter.frequency.value=ground?1350:640
+    filter.frequency.value=heavy?420:ground?1350:640
     filter.Q.value=.7
     grit.connect(filter).connect(out)
     body.start(t)
@@ -195,9 +196,9 @@ export class SeascapeAudio{
   // On while Gaspar is on show in the crew selector, with the game paused.
   show(star:boolean){this.star=star}
 
-  knock(ground:boolean,closing:number){
+  knock(ground:boolean,closing:number,heavy=false){
     if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)
-      this.sound?.knock(ground,closing)
+      this.sound?.knock(ground,closing,heavy)
   }
 
   splash(side:number,vault:boolean){

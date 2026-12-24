@@ -120,12 +120,14 @@ test('Varada persistente hasta desencallar, incluso con viento, escora y timón 
     const hit=resolveContact(s,{...s,z:.04},land,[])
     assert.equal(hit.reason,'Encallado')
     assert.ok(s.grounded)
-    const {x,z,heading,heel,damage}=s
+    const {x,z,heading,damage}=s
     for(let i=0;i<600;i++){
       step(s,{...defaults(),wind:22,from:130,tiller:1},dt)
       assert.equal(resolveContact(s,{x,z,heading},land,[]),undefined)
     }
-    assert.deepEqual([s.x,s.z,s.heading,s.heel,s.damage,waterSpeed(s)],[x,z,heading,heel,damage,0])
+    assert.deepEqual([s.x,s.z,s.heading,s.damage,waterSpeed(s)],[x,z,heading,damage,0])
+    // The sheets are let go, so she comes upright.
+    assert.ok(Math.abs(s.heel)<.1)
     assert.ok(s.time>9.99&&s.chop>1)
     pushOff(s,hit)
     assert.equal(s.grounded,false)

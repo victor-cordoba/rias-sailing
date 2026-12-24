@@ -25,6 +25,7 @@ import {starts,type Obstacle} from './navigation'
 import {chartBank,bankVisible,keelDraft,shallow} from './samil-bank'
 import {nearSpan,span} from './toralla-site'
 import {samilBeach,vaoBeach,coruxoBeach} from './beach-profile'
+import {depthAt} from './shoals'
 import {sanAnton,sanSimon} from './simon-site'
 import {swimBuoys} from './rodas'
 const north=(z:number)=>geographicPoint(0,z).lat
@@ -56,6 +57,9 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
   const rows=chartBank(samilBeach,origin.z,dz,bitmap.height,draft,level)
   const cols=chartBank(vaoBeach,origin.x,dx,bitmap.width,draft,level)
   const cove=chartBank(coruxoBeach,origin.x,dx,bitmap.width,draft,level)
+  // The rest of the shore, once the scale can show so thin a strip.
+  const close=draft>level&&dx<=20
+  const thin=(x:number,z:number)=>close&&depthAt(x,z)<=draft-level
   const water=mode==='simple'?[22,65,85]:mode==='relief'?[33,102,122]:[185,223,228]
   for(let y=0;y<bitmap.height;y++){
     let left=0
@@ -70,9 +74,9 @@ function terrain(height:Height,mode:string,origin:Point,w:number,h:number,scale:
         const k=(x+y)%12<3?24:0
         data[i]=82+k;data[i+1]=95+k;data[i+2]=106+k
       }else if(a===0&&((east>=limit&&east<=edge)||(z>=cols[2*x]&&z<=cols[2*x+1])||
-        (z>=cove[2*x]&&z<=cove[2*x+1]))){
+        (z>=cove[2*x]&&z<=cove[2*x+1])||thin(east,z))){
         // This sand is shallow for the selected boat and board setting.
-        const rim=east>=limit&&east<=edge?east-limit<dx*1.3:z-Math.min(cols[2*x],cove[2*x])<dz*1.3
+        const rim=east>=limit&&east<=edge?east-limit<dx*1.3:Math.abs(z-Math.min(cols[2*x],cove[2*x]))<dz*1.3
         const mark=(x-y+720)%6<2
         data[i]=rim?118:mark?220:255
         data[i+1]=rim?69:mark?149:219
@@ -293,9 +297,9 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(!drag&&mode.value==='aerial'&&photos.length!==photoCount)cache=undefined
     const nextDraft=keelDraft(boat.boat,boat.board)
     if(nextDraft!==draft){draft=nextDraft;cache=undefined}
-    const nearSand=level<draft&&zoom>=2.5&&bankVisible(origin.x,origin.z,origin.x+w*scale,origin.z+h*scale)
+    const nearSand=level<draft&&(zoom>=2.5&&bankVisible(origin.x,origin.z,origin.x+w*scale,origin.z+h*scale)||scale<=8)
     const notice=(level?'Marea simulada +'+level.toFixed(1).replace('.',',')+' m · Ocre = paso cerrado · ':'')+
-      (nearSand?'Rayas claras = banco simulado · ':'')
+      (nearSand?'Rayas claras = poco fondo para tu barco, estimado · ':'')
     if(get('tide').textContent!==notice)get('tide').textContent=notice
     if(!cache){
       cache=terrain(height,mode.value,origin,w,h,scale,photos,level,draft)
@@ -575,7 +579,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(!Number.isFinite(a))message='Zona sin datos · Elige otro punto'
     else if(a>0&&a<=level)message='Orilla inundada · Paso cerrado'
     else if(a!==0)message='Hay tierra · Marca en el agua'
-    else if(shallow(p,keelDraft(boat.boat,boat.board),level))message='Arena simulada · Sin calado para este barco'
+    else if(shallow(p,keelDraft(boat.boat,boat.board),level))message='Poco fondo · Sin calado para este barco'
     else if(nearSpan(p,6))message='Puente de Toralla · Paso cerrado en el juego'
     else if(occupied(p,obstacles))message='Obstáculo · Elige otro punto'
     else if(adding&&plan.marks.length){

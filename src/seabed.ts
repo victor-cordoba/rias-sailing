@@ -5,6 +5,7 @@ import {bubbles} from './bubbles.ts'
 import {rippleTile} from './ripple-tile.ts'
 import {bay} from './martino-field.ts'
 import {bayTexture,photoTile} from './martino-land.ts'
+import {useSounder} from './shoals.ts'
 
 // Depth, kind of bottom and distance to the shore for the whole ría, made by
 // scripts/mar/fondo.py from EMODnet and the relief of the game. It colours the
@@ -29,6 +30,7 @@ export async function prepareSeabed(){
     image.magFilter=image.minFilter=T.LinearFilter
     image.needsUpdate=true
     map=image
+    sound(image.image as HTMLImageElement)
   }catch{console.warn('Sin mapa del fondo: el agua se dibuja como mar abierto')}
   try{
     const image=await new T.TextureLoader().loadAsync('./geodata/arrecife.webp')
@@ -37,6 +39,21 @@ export async function prepareSeabed(){
     image.needsUpdate=true
     reef=image
   }catch{console.warn('Sin rocas en el fondo')}
+}
+
+// The keels read the same map, one small square at a time.
+function sound(image:HTMLImageElement){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=64
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})
+  if(!ctx)return
+  useSounder((column,row,side)=>{
+    ctx.clearRect(0,0,side,side)
+    ctx.drawImage(image,column,row,side,side,0,0,side,side)
+    const from=ctx.getImageData(0,0,side,side).data,to=new Uint8Array(side*side*2)
+    for(let i=0;i<side*side;i++){to[2*i]=from[4*i];to[2*i+1]=from[4*i+1]}
+    return to
+  })
 }
 
 // One pixel at a time: the whole image would take eighteen megabytes.

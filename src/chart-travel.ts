@@ -74,7 +74,7 @@ export function departureProblem(p:Point,id:BoatId,height:Sounding,level:number,
   if(!Number.isFinite(a))return 'Zona sin datos'
   if(a!==0)return a>0&&a<=level?'Orilla inundada · Paso cerrado':'Elige un punto en el agua'
   const draft=keelDraft(id,board)
-  if(shallow(p,draft,level))return 'Arena simulada · Sin calado para este barco'
+  if(shallow(p,draft,level))return 'Poco fondo · Sin calado para este barco'
   const {length,beam}=fleet[id]
   const reach=.5*Math.hypot(length,beam)+.75
   // Include the four cardinal extremes, not just the centre of the boat.
@@ -85,7 +85,7 @@ export function departureProblem(p:Point,id:BoatId,height:Sounding,level:number,
     const h=height(x,z)
     if(!Number.isFinite(h))return 'Muy cerca del límite de la carta'
     if(h!==0)return 'Muy cerca de la costa'
-    if(shallow({x,z},draft,level))return 'Muy cerca del banco de arena simulado'
+    if(shallow({x,z},draft,level))return 'Muy cerca de un bajo para este barco'
   }
   if(nearSpan(p,reach))return 'Puente de Toralla · Paso cerrado en el juego'
   if(occupied(p,obstacles,reach)||occupied(p,race,reach))return 'Obstáculo cercano · Elige otro punto'
