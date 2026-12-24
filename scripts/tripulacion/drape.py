@@ -41,10 +41,11 @@ elif loose:ease=fall(p);stand(jk,lambda R:.024+(.014-.026*smooth01(.02,.08,R[:,1
 else:stand(jk,lambda R:.021+.012*smooth01(hip+.1,hip-.04,R[:,2]),26,grow=-.04,bend=4,gravity=.8,stiff=22,mass=.3)
 for o in (tr,jk):setco(o,relax(o,co(o),2,boundary(o)))
 even_edge(jk,10)
+if id=='patoso':pit_open(jk,p.h('upperarm01.L'),body)
 if loose: # cut level: the body it was cut on rises and dips between the legs
     q=co(jk);R=attr(jk,'rest');e=boundary(jk)&(R[:,2]<hip+.02);cy=q[e][:,1].mean();a=np.arctan2(q[:,0],-(q[:,1]-cy));w=np.exp(-(np.angle(np.exp(1j*(a[:,None]-a[e])))/.10)**2);here=(w@q[e][:,2])/np.maximum(1e-9,w.sum(1))
     level=q[e][:,2].mean()-.008*np.cos(a)-.004*np.sin(2*a+.6);q[:,2]+=(level-here)*np.clip((hip+.20-R[:,2])/.25,0,1)*(abs(R[:,0])<.26);q[e,2]=level[e];setco(jk,relax(jk,q,3,e))
-if id in('nemo','capitan'): # room for the thigh when the weight goes to one leg
+if id!='pirata': # room for the thigh when the weight goes to one leg
     t_=BVHTree.FromObject(tr,bpy.context.evaluated_depsgraph_get());R=attr(jk,'rest');q=co(jk);add=np.zeros((len(q),3))
     for i in np.nonzero(R[:,2]<hip+.10)[0]:
         c,n_,_,d=t_.find_nearest(Vector(q[i]));n_=np.array([n_[0],n_[1],0]);g=float((q[i]-np.array(c))@n_)
@@ -56,9 +57,37 @@ B=np.zeros((len(H['bones']),4,4))
 for i,b in enumerate(H['bones']):
     j=BONES.index(b);w=G[:,j]*(G[:,j]>.5*G[:,j].max());a,c=p.rest[:13380],p.body[:13380];w=w/w.sum();ma,mc=w@a,w@c
     U,_,V=np.linalg.svd(((a-ma)*w[:,None]).T@(c-mc));R=V.T@np.diag([1,1,np.sign(np.linalg.det(V.T@U.T))])@U.T;B[i,:3,:3]=R;B[i,:3,3]=mc-R@ma;B[i,3,3]=1
+def filed(k):
+    """Vertices of the file that belong to a part, and which of its own each one is.
+
+    Counted in the order paint.py writes them. Looking for the nearest instead would mix
+    two layers of cloth that touch on the seat, and leave a slit once the person stands."""
+    o=0
+    for n,I in D['info'].items():
+        T=I['T'];u=I['uv'];un=np.unique(np.concatenate([T.reshape(-1,1).astype(float),np.round(u.reshape(-1,2)*65535)],1),axis=0)
+        if n==k:
+            v=un[:,0].astype(int);assert np.linalg.norm(app(I['q'])[v]-P[o:o+len(v)],axis=1).max()<.0005;return np.arange(o,o+len(v)),v
+        o+=len(un)
+def unfold(T,R,Q,M):
+    """The middle of the back hem, spread flat between the cloth around it.
+
+    The rest shape follows the cleft of the seat there, so the cloth that falls from it keeps
+    a tuck turned inside out. Every vertex goes to the mean of its neighbours; the hem, only
+    of its neighbours along the hem."""
+    from scipy.sparse import coo_matrix,diags,identity
+    from scipy.sparse.linalg import spsolve
+    key=np.unique(np.round(R,6),axis=0,return_inverse=True)[1].ravel();m=key.max()+1;K=key[T];first=np.zeros(m,int);first[key]=np.arange(len(R));r=R[first];q=Q[first]
+    e=np.sort(np.concatenate([K[:,[0,1]],K[:,[1,2]],K[:,[2,0]]]),1);e=e[e[:,0]!=e[:,1]];e,c=np.unique(e,axis=0,return_counts=True);rim=np.zeros(m,bool);rim[e[c==1]]=1
+    z0=R[:,2].min();free=(abs(r[:,0])<.05)&(r[:,1]>0)&(r[:,2]<z0+.11)
+    d=np.concatenate([e,e[:,::-1]]);cc=np.concatenate([c,c]);d=d[~rim[d[:,0]]|(cc==1)];d=d[free[d[:,0]]]
+    W=coo_matrix((np.ones(len(d)),(d[:,0],d[:,1])),(m,m)).tocsr();W=diags(1/np.maximum(1,np.asarray(W.sum(1)).ravel()))@W
+    q=np.stack([spsolve((identity(m)-W).tocsc(),np.where(free,0,q[:,i])) for i in range(3)],1)
+    n=np.zeros((m,3));f=np.cross(q[K[:,1]]-q[K[:,0]],q[K[:,2]]-q[K[:,0]])
+    for i in range(3):np.add.at(n,K[:,i],f)
+    n/=np.maximum(1e-12,np.linalg.norm(n,axis=1,keepdims=True));at=free[key][:,None];return np.where(at,q[key],Q),np.where(at,n[key],M)
 inv=np.linalg.inv(B);index=[];pos=[];nor=[]
 for k in ('trousers','jacket'):
-    I=D['info'][k];ob=O[k];me=ob.data;d,v=cKDTree(app(I['q'])).query(P);own=np.nonzero(d<.0004)[0];v=v[own]
+    I=D['info'][k];ob=O[k];me=ob.data;own,v=filed(k)
     T=[];[T.extend(((f.vertices[0],f.vertices[a],f.vertices[a+1]) for a in range(1,len(f.vertices)-1))) for f in me.polygons];T=np.array(T)
     # the file's vertex, on the seated cloth, found again on the cloth that stands
     R=attr(ob,'rest').astype(float);S=sat[k];tree=BVHTree.FromPolygons(S.tolist(),T.tolist());stood=co(ob);N=normals(ob);q=I['q'];Q=np.zeros_like(q);M=np.zeros_like(q)
@@ -87,6 +116,7 @@ for k in ('trousers','jacket'):
                 o_=Q[near][:,:2]-c;a=np.arctan2(o_[:,1],o_[:,0]);e=Q[rim][:,:2]-c;b=np.arctan2(e[:,1],e[:,0]);w=np.exp(-(np.angle(np.exp(1j*(a[:,None]-b)))/.42)**2);rr=(w@np.linalg.norm(e,axis=1))/w.sum(1)
                 up=np.clip(I['R'][near][:,2]-z0,0,1);up[np.isin(near,rim)]=0;t=smooth01(.052,.018,up)[:,None];d=np.stack([np.cos(a),np.sin(a)],1)
                 goal=np.c_[c+d*rr[:,None],zq+up];Q[near]+=t*(goal-Q[near]);M[near]=M[near]*(1-t)+np.c_[d,0*a]*t
+    if k=='jacket':Q,M=unfold(I['T'],I['R'],Q,M)
     Wm=np.zeros((len(own),4,4))
     for a in range(4):Wm+=weight[own,a,None,None]*inv[skin[own,a]]
     back=np.linalg.inv(Wm);x=np.einsum('vij,vj->vi',back[:,:3,:3],Q[v])+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],M[v]);m/=np.linalg.norm(m,axis=1,keepdims=True)

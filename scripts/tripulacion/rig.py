@@ -22,7 +22,11 @@ class Person:
     def __init__(s,id):
         P=s.P=people[id];s.id=id;v=mh.body(P['mix'])
         if 'cara' in P:v=s.warp(v,P['cara'])
-        s.raw=v;s.m,a=mh.pack('base.pack');s.a=a
+        s.m,a=mh.pack('base.pack')
+        if 'cuerpo' in P: # flesh and bone from the collar down; the head and its measured face stay as they are
+            o=a['wOff'].astype(int);up=[i for i,b in enumerate(s.m['bones']) if group(b['name']) in('head','neck')];row=np.repeat(np.arange(len(v)),np.diff(o));w=np.bincount(row,a['wVal'],len(v));u=np.bincount(row,a['wVal']*np.isin(a['wBone'],up),len(v))/np.maximum(1e-9,w)
+            v=v+(mh.body({**P['mix'],**{k:P['mix'].get(k,0)+x for k,x in P['cuerpo'].items()}})-mh.body(P['mix']))*((1-u)**2)[:,None]
+        s.raw=v;s.a=a
         s.g=v[:13380,1].min();s.rest=s.conv(v)
         s.names=[b['name'] for b in s.m['bones']];n=len(v)
         s.W=np.zeros((n,len(s.names)))
@@ -31,7 +35,7 @@ class Person:
             x,y,z=s.rest.T;hz=s.rest[s.m['joints'][s.bone_('upperleg01.L')['head']]].mean(0)[2];back=np.clip(y/.05,0,1)*(abs(x)<.26)*(np.arange(len(x))<13380)
             y+=back*(.012*np.exp(-((z-hz-.155)/.060)**2)-.009*np.exp(-((z-hz-.01)/.075)**2));side=np.clip((abs(x)-.06)/.06,0,1)*(abs(x)<.2);x+=np.sign(x)*side*.012*np.exp(-((z-hz-.17)/.075)**2)
             # seven heads and a half from chin to crown, and shoulders to match: the average mesh has eight
-            sh=np.clip((abs(x)-.07)/.10,0,1);sh=sh*sh*(3-2*sh)*np.clip((z-hz-.18)/.12,0,1);x-=np.sign(x)*.016*sh
+            sh=np.clip((abs(x)-.07)/.10,0,1);sh=sh*sh*(3-2*sh)*np.clip((z-hz-.18)/.12,0,1);x-=np.sign(x)*(.026 if 'cuerpo' in P else .016)*sh
             G=np.zeros(len(v))
             for i,b in enumerate(s.names):
                 if group(b)=='head':G+=s.W[:,i]

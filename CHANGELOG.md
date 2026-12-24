@@ -7,6 +7,7 @@
 - **Ropa entera al colgarse por la banda**. El pantalón ya no asoma por la camiseta de Grumete Patoso ni por el cortavientos de Gabi, y los calcetines no atraviesan la pernera al girar el tobillo.
 - **Manos y pañuelo en su sitio**. En el Cat 16, quien va de proel sujeta la escota por encima de las rodillas. El pañuelo de O Capitán do Carallo ya no le tapa la boca.
 - **Oceanis más real**. Las brazolas y los pedestales son de gelcoat liso, sin vetas, y las barandillas brillan como el acero. El asiento del timón deja sitio a las piernas de quien gobierna. Nadie sale ya un instante con la ropa arrugada de ir sentado.
+- **Cuerpos con músculo y esqueleto**. O Capitán, Gabi, Infiesta, Grumete Patoso y Nemo tienen hombros, pecho, espalda, cintura, muslos y gemelos de persona, sin cambiar de cara. En los brazos y las piernas de Patoso se marcan el bíceps, el antebrazo, el gemelo y el tendón de Aquiles. La ropa cae sobre esos cuerpos con el bajo limpio.
 
 ## 0.19.0 · Infiesta a bordo y la historia de Fariña
 

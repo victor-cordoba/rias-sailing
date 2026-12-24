@@ -53,6 +53,7 @@ hippie=p.P.get('prenda')=='hippie'
 if hippie or id=='sito':face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-(.19 if hippie else .23))&(r[:,2]<neck+.02) # open shirt
 h=copy(parts['skin'],'head');dele(h,face)
 arms=(gi('hand')>.02) if not hippie and id!='patoso' else (gi('hand','fa1','fa2','ua2')>.2)
+if id=='patoso':t_=(np.stack([abs(r[:,0]),r[:,1],r[:,2]],1)-p.h('upperarm01.L'))@(lambda u:u/(u@u))(p.h('lowerarm01.L')-p.h('upperarm01.L'));arms&=t_>.44 # nothing to poke through the sleeve
 if id=='patoso':arms|=r[:,2]<p.h('lowerleg01.L')[2]+.13;dens['arms']=.8
 if hippie:arms|=r[:,2]<p.h('foot.L')[2]+.14
 a=copy(parts['skin'],'arms');dele(a,arms&(gi('chest','clav')<.2))
@@ -219,5 +220,5 @@ bpy.ops.object.bake(type='AO',use_clear=True,margin=6)
 def px(im):
     a=np.zeros(SZ*SZ*4,'f');im.pixels.foreach_get(a);return a.reshape(SZ,SZ,4)[::-1,:,:3].copy()
 np.savez(f'{TMP}/bake-{id}.npz',n=px(img),ao=px(ao)[...,0],pid=pid,**PX);
-import pickle;pickle.dump(dict(info=info,pxm=pxm,part=part,hs=[(k,s) for k,s,_ in hs],J=p.J,Hc=H.c,top=H.top,hip=hip,neck=neck,sh=p.h('upperarm01.L'),el=p.h('lowerarm01.L'),wr=p.h('wrist.L'),eye=p.h('eye.L'),bones=BONES,mouth=p.h('oris05'),emb=co(parts['emblem']).mean(0) if 'emblem' in parts else None,G=G,B=B,knee=p.h('lowerleg01.L'),nose=p.h('levator06.L'),ear=p.h('head'),edges=fn.get('edges'),lids=fn.get('lids')),open(f'{TMP}/bake-{id}.pkl','wb'))
+import pickle;pickle.dump(dict(info=info,pxm=pxm,part=part,hs=[(k,s) for k,s,_ in hs],J=p.J,Hc=H.c,top=H.top,hip=hip,neck=neck,sh=p.h('upperarm01.L'),el=p.h('lowerarm01.L'),wr=p.h('wrist.L'),eye=p.h('eye.L'),bones=BONES,mouth=p.h('oris05'),emb=co(parts['emblem']).mean(0) if 'emblem' in parts else None,G=G,B=B,knee=p.h('lowerleg01.L'),J0={'foot.L':p.h('foot.L')},nose=p.h('levator06.L'),ear=p.h('head'),edges=fn.get('edges'),lids=fn.get('lids')),open(f'{TMP}/bake-{id}.pkl','wb'))
 log('baked')

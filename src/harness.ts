@@ -174,7 +174,7 @@ export function harnessGeometry({geo,header}:Pick<Body,'geo'|'header'>){
 
   // Stainless spreader bar with its hook, standing off the belly.
   const mid=belt[17][1],ends=[belt[13][1],belt[21][1]]
-  const y=pelvis[1]+.115,front=Math.min(mid.p[2],ends[0].p[2],ends[1].p[2])-.012
+  const y=pelvis[1]+.115,front=Math.min(mid.p[2],ends[0].p[2],ends[1].p[2])-.010
   const bar=Array.from({length:9},(_,i)=>{
     const t=i/4-1
     return [pelvis[0]+t*.084,y,front+.014*t*t] as V

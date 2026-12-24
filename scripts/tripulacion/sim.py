@@ -34,7 +34,7 @@ if tee:
     sel=(torso|(arm>.3))&(hand<.1)&(r[:,2]<top+.08)
     # an open neck: the front of the shirt parts below the collar
     if shirt:sel&=~((r[:,1]<0)&(abs(r[:,0])<.012+.050*np.clip((r[:,2]-(neck-.135))/.13,0,1.2))&(r[:,2]>neck-.135))
-    jk=shell(p,sel,'jacket',(lambda R:.017+.010*smooth01(hip+.2,hip-.05,R[:,2])) if shirt else .012,smooth=20 if shirt else 14,cuts=[((0,0,hip-(.05 if shirt else .02)),(0,0,-1)),neckcut,*mir(c,el-sh)])
+    jk=shell(p,sel,'jacket',(lambda R:.017+.010*smooth01(hip+.2,hip-.05,R[:,2])) if shirt else .012,smooth=20 if shirt else 7,cuts=[((0,0,hip-(.05 if shirt else .02)),(0,0,-1)),neckcut,*mir(c,el-sh)])
     if shirt:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.2))
     go(jk,None,grow=-.13 if shirt else -.10,bend=.5,gravity=1,mass=.15)
     if not shirt:even_edge(jk,10) # sleeves and hem come out of the simulation ruffled
@@ -44,7 +44,7 @@ else:
     sel=(torso|(arm>.3))&(r[:,2]<top+.08)
     sel&=(hand<.9)
     if open_:sel&=~((r[:,1]<0)&(abs(r[:,0])<.012+.052*np.clip((r[:,2]-(neck-.165))/.16,0,1.2))&(r[:,2]>neck-.165))
-    jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*HANG[id]*ease(R)) if fleece else (lambda R:(.012 if id=='sito' else .021)+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=26,cuts=[((0,0,hip-(.03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
+    jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*HANG[id]*ease(R)) if fleece else (lambda R:({'sito':.012,'gabi':.015}.get(id,.021))+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=14 if id=='gabi' else 26,cuts=[((0,0,hip-(.03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
     if open_:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.23))
     if id=='gabi':even_edge(jk,20,lambda R:R[:,2]>neck+.02)
     go(jk,neck+.01,free=hip+.02 if fleece else None,grow=-.12 if not fleece else -.03,bend=1.6 if linen else 7 if not fleece else 9,gravity=.7,stiff=22,mass=.3)
@@ -54,4 +54,6 @@ if id in('nemo','capitan'):
     # stiff cloth does not crumple under the arm nor at the elbow, and its cuffs are sewn
     R=attr(jk,'rest').astype(float);q=co(jk);X=np.stack([abs(R[:,0]),R[:,1],R[:,2]],1);k=np.exp(-(((X-(sh+np.array([-.015,0,-.085])))/.075)**2).sum(1))[:,None];k=np.clip(1.5*k+1.3*np.exp(-(((X-el)/.065)**2).sum(1))[:,None],0,1);q=q+(relax(jk,q,24,boundary(jk))-q)*k;setco(jk,q)
     even_edge(jk,14)
+if id=='patoso': # nor may the tee keep a knot under the arm
+    pit_open(jk,sh,b)
 bpy.ops.wm.save_as_mainfile(filepath=f'{TMP}/{id}.blend')
