@@ -23,3 +23,24 @@ export function dryWell(boat:T.Group,cabin:readonly T.Object3D[],{door:x,sill,to
   cover.raycast=()=>{}
   boat.add(cover)
 }
+
+/**
+ * The same for an open cockpit. Heeled in a seaway, the lee side of the sole
+ * dips under the level of the sea outside, and the sea would be drawn in the
+ * tub. An unseen lid at the height of the rim goes on after the boat and
+ * whoever sails her, and before the sea. `rim` gives its edges from bow to
+ * stern as [z, half width, height].
+ */
+export function dryTub(boat:T.Group,rim:readonly (readonly [number,number,number])[]){
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(rim.flatMap(([z,x,y])=>[-x,y,z,x,y,z]),3))
+  geometry.setIndex(rim.slice(1).flatMap((_,i)=>[2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3]))
+  const lid=new T.Mesh(geometry,new T.MeshBasicMaterial({colorWrite:false}))
+  lid.name='Bañera · tapa del agua'
+  lid.renderOrder=seaOrder-1
+  lid.raycast=()=>{}
+  lid.castShadow=lid.receiveShadow=false
+  boat.add(lid)
+}
+// The sea is painted after the lids and after everything they wait for.
+export const seaOrder=2

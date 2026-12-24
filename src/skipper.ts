@@ -34,6 +34,15 @@ const patience=4000
 // grip, and from the rudder stock forward to the helmsman's bench.
 export const stickLength=.95,helmSeat=1.72
 export const crewFrames={turn,at,link,hinge,mix,plus}
+// Closest points of two segments, the first one on a-b.
+function nearest(a:V,b:V,c:V,d:V):[V,V]{
+  const u=minus(b,a),v=minus(d,c),w=minus(a,c)
+  const uu=dot(u,u),uv=dot(u,v),vv=dot(v,v),uw=dot(u,w),vw=dot(v,w),den=uu*vv-uv*uv
+  let s=den>1e-9?clamp((uv*vw-vv*uw)/den,0,1):0
+  let t=clamp((uv*s+vw)/vv,0,1)
+  s=clamp((uv*t-uw)/uu,0,1)
+  return [plus(a,u,s),plus(c,v,t)]
+}
 
 // Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
 // `slide` is for the dolphin, who has no legs to step across the sole with:
@@ -125,7 +134,28 @@ export function skipperPose(s:Watch,helm:number,slide=false){
     }
     return hand
   }
-  const grip:V=wheel?[0,0,0]:mix(steer(1),steer(-1),smooth(-.2,.2,side))
+  // Neither tube nor fist may go through him. Whatever the two hands ask
+  // for, the stick swings clear of the trunk and of the head, behind the
+  // back while he crosses, and the fist takes it where the arm still reaches.
+  const clear=(wanted:V):V=>{
+    let u=unit(minus(wanted,base))
+    const crown=at(head,0,.2,0),full=stickLength+.055
+    for(let i=0;i<6;i++){
+      const tip=plus(base,u,full)
+      for(const [a,b,room] of [[seat,neck,.21],[neck,crown,.16]] as [V,V,number][]){
+        const [p,q]=nearest(base,tip,a,b),gap=minus(p,q),d=length(gap)
+        if(d>=room)continue
+        const out=unit(plus(d>1e-4?unit(gap):[0,0,1],[0,.35,1],shift*smooth(.12,.02,d)*4))
+        u=unit(minus(plus(q,out,room+.005),base))
+      }
+    }
+    const k=side<0?-1:1,shoulder=at(body,k*.195,.474,0)
+    const far=clamp(length(minus(wanted,base)),.3,stickLength)
+    const best=clamp(dot(minus(shoulder,base),u),.3,stickLength)
+    const hand=plus(base,u,far)
+    return length(minus(hand,shoulder))>.62?plus(base,u,far+(best-far)*smooth(.62,.7,length(minus(hand,shoulder)))):hand
+  }
+  const grip:V=wheel?[0,0,0]:clear(mix(steer(1),steer(-1),smooth(-.2,.2,side)))
   const stick=wheel?[0,1,0] as V:unit(minus(grip,base))
   // Axis inside each closed hand: the rim of the wheel or the extension.
   const shafts:(V|undefined)[]=[undefined,undefined]
