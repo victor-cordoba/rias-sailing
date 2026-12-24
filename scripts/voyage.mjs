@@ -415,7 +415,7 @@ async function tourWithTouch(browser){
     await page.screenshot({path:'mar-paseo-'+name+'.png',scale:'css'})
   }
   try{
-    await page.goto('http://127.0.0.1:4173/')
+    await page.goto('http://127.0.0.1:4173/?barco=j80')
     await wait('Salida · Vigo')
     await page.locator('summary').tap()
     await ui('departure').tap()

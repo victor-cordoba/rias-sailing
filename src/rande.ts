@@ -123,6 +123,8 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     arches.setMatrixAt(sign<0?0:1,transform)
     // Pilonos de hormigón con dintel alto, travesaño inferior y basamento.
     for(const z of [-7,7])support(x,z,13)
+    // The two large circles leave the corners of the footing open.
+    for(const u of [-9,9])for(const z of [-15,15])support(x+u,z,3.5)
     block(x,.4,0,23,6.4,35,recess)
     block(x,4,0,19,1.8,32,concrete)
     block(x,road-5.9,0,8,5.2,26,concrete)

@@ -101,7 +101,7 @@ export function samilSurf(scene:T.Scene,height:Height,beach:Beach=samilBeach){
         // sample the signed beach skirt instead of truncating the ribbon.
         const ground=height(x,z)
         const y=Math.max(water,ground>0?ground:beach.surface(x,z,0))
-        pos.setXYZ(k,x,y+.043+(inner?.055*strength*Math.sin(w*Math.PI):0),z)
+        pos.setXYZ(k,x,y+.05+(inner?.055*strength*Math.sin(w*Math.PI):0),z)
         rgba.setXYZW(k,.83,.94,.93,opacity*(inner?1:.47)*(1-w*.26))
       }
     }

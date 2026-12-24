@@ -32,7 +32,7 @@ async function reference(value,name,min,max){
   await shot(name)
 }
 try{
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('http://127.0.0.1:4173/?barco=j80')
   await waitGoal('Vigo')
   await ui('pause').tap()
   await ui('glass').tap()

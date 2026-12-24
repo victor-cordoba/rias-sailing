@@ -332,7 +332,7 @@ export function watchTime(seconds:number){
 export function signals(race:Regatta,s:State){
   const {player:p}=race,leg=p.leg,t=Math.round((s.time-countdown)*60)/60
   const place=race.rank(s)+'º/4'
-  if(leg===4)return {title:'Meta · '+place+' · '+watchTime(p.finish),hint:'',target:startLine,card:'Meta',beating:false}
+  if(leg===4)return {title:'Meta · '+place+' · '+watchTime(p.finish),hint:'',target:startLine,mark:startLine,card:'Meta',beating:false}
   const guide=p.rounding||leg
   const name=['Salida','Boya A','Boya B','Meta'][guide]
   const round=guide===1||guide===2
@@ -368,7 +368,7 @@ export function signals(race:Regatta,s:State){
     target.z-=18*axes[leg].z
   }
   const delta=signed(heading(s,target)-s.heading)
-  const turn=Math.abs(delta)<3?'Recto':(delta<0?'← ':'→ ')+Math.round(Math.abs(delta))+'°'
+  const turn=Math.abs(delta)<3?'Recto':Math.round(Math.abs(delta))+'° '+(delta<0?'Bab.':'Estr.')
   const distance=Math.round(d)+' m'
   let title=place+' · '+name+' · '+watchTime(Math.max(0,t))
   let hint=turn+' · '+distance+(beating?' · '+beating:round?' · Baliza a babor':'')
@@ -385,5 +385,6 @@ export function signals(race:Regatta,s:State){
     title='Falta a '+foul.name+' · +'+foulTime+' s'
     hint='Tenía preferencia. Suma '+p.penalty+' s'
   }
-  return {title,hint,target,card:name,beating:!!beating}
+  // The buoy itself, or the way back when it has to be passed again.
+  return {title,hint,target,mark:p.missed||p.recall?target:mark,card:name,beating:!!beating}
 }

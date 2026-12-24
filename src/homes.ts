@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {attribute,float,floor,fract,fwidth,mix,positionWorld,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
+import {attribute,float,floor,fract,fwidth,max,mix,positionWorld,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall} from './daylight.ts'
@@ -45,18 +45,22 @@ export function homesGeometry(list:Home[],height:Height){
     const seed=Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1
     const eaves=ground+(tiled?Math.max(2.5,p.h-Math.min(1.5,p.d*.12)):p.h)
     // Walls: bays across and storeys up, so windows are never cut.
-    tone.setHex(shed?[0xb9bfc0,0xd4d4cf,0x9fa9ad][Math.floor(seed*3)]:plaster[Math.floor(seed*plaster.length)])
+    tone.setHex(shed?[0xd2cfc4,0xe0ddd2,0xb8b6ab,0xc9bfa8,0xa9b1ad][Math.floor(seed*5)]:plaster[Math.floor(seed*plaster.length)])
     const wall=[linear(tone.r),linear(tone.g),linear(tone.b),shed?40:255]
     const floors=Math.max(1,Math.round((eaves-ground)/3))
     const push=(q:number[],n:number[],colour:number[],u:number,v:number)=>{
       pos.push(q[0],q[1],q[2]);nor.push(n[0],n[1],n[2]);col.push(...colour);st.push(u,v)
       return pos.length/3-1
     }
+    // Which house and which side a wall belongs to travels in whole bays:
+    // 128 for each house, 64 for its short sides.
+    const id=128*Math.floor(seed*64)
     for(let i=0;i<4;i++){
+      const lead=id+(i%2&&p.w>p.d*1.2?64:0)
       const q=ring[i],e=ring[(i+1)%4],length=i%2?p.d:p.w,n=[(e[1]-q[1])/length,0,(q[0]-e[0])/length]
       const bays=Math.max(1,Math.round(length/3.3)),v0=(low-ground)/(eaves-ground)*floors
-      const k=push([q[0],low,q[1]],n,wall,0,v0)
-      push([e[0],low,e[1]],n,wall,bays,v0);push([e[0],eaves,e[1]],n,wall,bays,floors);push([q[0],eaves,q[1]],n,wall,0,floors)
+      const k=push([q[0],low,q[1]],n,wall,lead,v0)
+      push([e[0],low,e[1]],n,wall,lead+bays,v0);push([e[0],eaves,e[1]],n,wall,lead+bays,floors);push([q[0],eaves,q[1]],n,wall,lead,floors)
       idx.push(k,k+2,k+1,k,k+3,k+2)
     }
     const shade=light<20?90:light,k=shade>150?150/shade:1
@@ -111,29 +115,70 @@ export function homesMaterial(sky:T.Color){
   const tint=attribute('tint','vec4'),at=uv(),kind=tint.a
   const wall=step(.9,kind),tiled=step(.4,kind).mul(wall.oneMinus()),shed=step(.12,kind).mul(step(kind,.2))
   const u=fract(at.x),v=fract(at.y),soft=fwidth(at).add(.012)
-  type Value=T.Node&{sub:unknown}
+  type Value=ReturnType<typeof float>
   const rise=(edge:number,x:Value,s:Value)=>smoothstep(float(edge).sub(s),float(edge).add(s),x)
   const bar=(a:number,b:number,x:Value,s:Value)=>rise(a,x,s).mul(rise(b,x,s).oneMinus())
   const near=smoothstep(.22,.7,soft.x.max(soft.y)).oneMinus()
   // Openings, their pale surround and the slab line. All blend into one
   // even tone before they get thinner than a pixel.
-  const above=step(0,at.y)
-  const pane=bar(.31,.69,u,soft.x).mul(bar(.26,.8,v,soft.y)),frame=bar(.25,.75,u,soft.x).mul(bar(.2,.86,v,soft.y))
-  const seed=fract(sin(floor(at.x).mul(12.98).add(floor(at.y).mul(78.23)).add(tint.r.mul(91))).mul(4375.5))
+  const above=step(0,at.y),storey=floor(at.y),bay=floor(at.x)
+  const hash=(a:Value,b:number)=>fract(sin(a.mul(12.98).add(b)).mul(4375.5))
+  const seed=fract(sin(bay.mul(12.98).add(storey.mul(78.23))).mul(4375.5))
+  const house=floor(at.x.div(128)),flank=step(64,fract(at.x.div(128)).mul(128))
+  const style=hash(house,3.7),taste=hash(house,41.3),column=hash(bay,7.9)
+  // Blind bays: few in a front, most of them in a party wall or gable.
+  const open=step(mix(.10,.62,flank),column)
+  const ground=step(storey,.5),upper=ground.oneMinus()
+  // Four fronts: plain windows, French windows on a balcony, wide panes of
+  // a flat, and the white glazed gallery of the old Galician waterfronts.
+  const balcony=step(.42,style).mul(step(style,.70)).mul(upper).mul(flank.oneMinus())
+  const wide=step(.70,style).mul(step(style,.87)).mul(flank.oneMinus())
+  const gallery=step(.87,style).mul(upper).mul(flank.oneMinus())
+  const door=ground.mul(step(.70,hash(bay,19.1))).mul(flank.oneMinus())
+  const half=mix(mix(.12,.17,taste),.33,max(wide,door.mul(taste))),middle=u.sub(.5).abs()
+  const sill=mix(mix(.30,.36,taste),.03,max(balcony,door)),lintel=mix(.74,.80,taste)
+  const across=smoothstep(float(half).sub(soft.x),float(half).add(soft.x),middle).oneMinus()
+  const upright=smoothstep(sill.sub(soft.y),sill.add(soft.y),v).mul(smoothstep(lintel.sub(soft.y),lintel.add(soft.y),v).oneMinus())
+  const grid=bar(.10,.90,fract(u.mul(4)),soft.x.mul(4)).mul(bar(.16,.88,fract(v.mul(2)),soft.y.mul(2)))
+  const pane=mix(across.mul(upright).mul(open),grid,gallery)
+  const jamb=float(half).add(.055),reveal=smoothstep(jamb.sub(soft.x),jamb.add(soft.x),middle).oneMinus()
+    .mul(smoothstep(sill.sub(.05).sub(soft.y),sill.sub(.05).add(soft.y),v)).mul(smoothstep(lintel.add(.05).sub(soft.y),lintel.add(.05).add(soft.y),v).oneMinus()).mul(open)
+  const rail=balcony.mul(bar(.03,.34,v,soft.y)).mul(smoothstep(.36,.44,middle).oneMinus()).mul(open)
   const glass=mix(vec3(uniform(sky)).mul(.055).add(vec3(.020,.022,.024)),tint.rgb.mul(vec3(.62,.60,.55)),step(.72,seed))
-  const slab=bar(.0,.07,v,soft.y)
+  const slab=bar(.0,.06,v,soft.y).mul(mix(.25,.7,step(.42,style)))
   const p=positionWorld,stain=texture(landTile('roca'),vec2(p.x.add(p.z),p.y.mul(.7)).div(19)).b
   // Warm lime against the blue of the open shade.
-  const plaster=tint.rgb.mul(vec3(1.05,.985,.87)).mul(stain.mul(.34).add(.80)).mul(smoothstep(-.4,.6,at.y).mul(.25).add(.75))
-  const detailed=mix(mix(mix(plaster,plaster.mul(1.1),frame),glass,pane),plaster.mul(.74),slab.mul(.55))
-  const facade=mix(plaster.mul(.86),mix(plaster,detailed,above),near)
+  const lime=tint.rgb.mul(vec3(1.05,.985,.87)).mul(stain.mul(.34).add(.80))
+  // One house in eight is bare granite, and most stand on a course of it.
+  const granite=vec3(.30,.265,.215).mul(stain.mul(.9).add(.45))
+  const plinth=smoothstep(.16,.24,at.y).oneMinus().mul(step(.3,taste)).max(step(.88,taste).mul(step(style,.42)))
+  const plaster=mix(lime,granite,plinth).mul(smoothstep(-.4,.6,at.y).mul(.2).add(.80))
+  // White, bare stone or painted wood round the openings.
+  const trim=mix(vec3(.72,.70,.64),mix(vec3(.12,.20,.15),vec3(.30,.19,.12),step(.5,hash(house,77.7))),step(.72,taste))
+  const front=mix(mix(mix(mix(plaster,trim,reveal.mul(.8)),vec3(.66,.66,.62),gallery),glass,pane),vec3(.17,.17,.165),rail.mul(.55))
+  const detailed=mix(front,plaster.mul(.70),slab)
+  const facade=mix(plaster.mul(mix(.86,.72,max(gallery,wide))),mix(plaster,detailed,above),near)
   // Rows of clay tile, 0.24 m wide, and weathering in patches.
   const course=sin(at.x.mul(26)).mul(.5).add(.5),fine=smoothstep(.02,.12,fwidth(at.x)).oneMinus()
   const moss=texture(landTile('monte'),p.xz.div(27)).b
   const clay=tint.rgb.mul(mix(1,course.mul(.5).add(.75),fine)).mul(moss.mul(.7).add(.62))
   const flat=tint.rgb.mul(moss.mul(.4).add(.8))
-  const ribs=tint.rgb.mul(mix(1,sin(at.x.mul(60)).mul(.12).add(.94),near)).mul(stain.mul(.3).add(.82))
+  // Sheds: ribbed sheet on a concrete base, a strip of skylight under the
+  // eaves, roller doors in pairs of bays, and rust running from the gutter.
+  const sheet=tint.rgb.mul(vec3(1.03,.985,.90)).mul(mix(1,sin(at.x.mul(60)).mul(.12).add(.94),near)).mul(stain.mul(.42).add(.74))
+  const streak=texture(landTile('roca'),vec2(p.x.add(p.z).div(7),p.y.div(90))).b
+  const rusty=mix(sheet,sheet.mul(vec3(.74,.55,.40)),smoothstep(.52,.80,streak).mul(.6))
+  const pair=at.x.div(2),gate=hash(floor(pair),5.3),reach=soft.x.mul(.5)
+  const roller=bar(.14,.86,fract(pair),reach).mul(smoothstep(float(1.35).sub(soft.y),float(1.35).add(soft.y),at.y).oneMinus()).mul(step(.45,gate))
+  const slats=sin(at.y.mul(75)).mul(.10).mul(near).add(.92)
+  const paint=mix(mix(vec3(.30,.31,.29),vec3(.13,.21,.20),step(.65,gate)),vec3(.33,.13,.075),step(.86,gate)).mul(slats)
+  const strip=bar(.35,.72,v,soft.y).mul(bar(.04,.96,u,soft.x)).mul(step(2,at.y)).mul(step(at.y,3)).mul(step(.4,taste))
+  const base=smoothstep(.16,.24,at.y).oneMinus()
+  const ribs=mix(mix(mix(rusty,vec3(.31,.29,.255).mul(stain.mul(.7).add(.6)),base),vec3(.10,.115,.115),strip),paint,roller)
   material.colorNode=mix(mix(mix(flat,clay,tiled),facade,wall),ribs,shed)
+  // Warm light bounced off streets and gardens. The open sky alone turns
+  // every wall in the shade blue.
+  material.emissiveNode=mix(facade,ribs,shed).mul(vec3(.20,.145,.075)).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(wall.max(shed))
   material.roughnessNode=mix(float(.93),float(.28),pane.mul(above).mul(wall).mul(near).mul(step(.72,seed).oneMinus()))
   // After dark one open window in three has its lamp on. Where the openings
   // blend, the wall keeps their average glow, so a town never goes out.

@@ -33,7 +33,7 @@ import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas
 import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {domaio} from './domaio.ts'
-import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows} from './quay-finish.ts'
+import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows,portPaint} from './quay-finish.ts'
 import {crown,species} from './trees.ts'
 import {industrialRoof,quayStone,stationSign,windowLight} from './quay-detail.ts'
 import {innerArm,outerArm,promenade} from './harbour-arms.ts'
@@ -102,7 +102,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const finish=quayFinish()
   const coated=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.08})
   const plated=new T.MeshStandardMaterial({vertexColors:true,map:hullCoating(),roughness:.51,metalness:.13})
-  const materials={ledge:rock,slab:rock,cobble:rock,grass:new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}),carrier:plated,car:coated,arcade:finish.plain,wall:finish.wall,pad:quayPad(finish.level),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:clayRoof(),balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:matte,hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
+  const materials={ledge:rock,slab:rock,cobble:rock,grass:new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}),carrier:plated,car:coated,arcade:finish.plain,wall:finish.wall,pad:quayPad(finish.level),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:clayRoof(),balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:portPaint(sky),hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
   const batches: Record<Kind,Instance[]>={ledge:[],slab:[],cobble:[],grass:[],carrier:[],car:[],arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)

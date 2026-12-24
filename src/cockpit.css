@@ -13,42 +13,17 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
   font-weight:800;
   font-display:swap;
 }
+/* Solo hay un corte, negro y en cursiva: el rango evita que el navegador lo engorde. */
 @font-face{
-  font-family:Shrikhand;
-  src:url('/fonts/Shrikhand-Latin.woff2') format('woff2');
+  font-family:Kanit;
+  src:url('/fonts/Kanit-BlackItalic-Latin.woff2') format('woff2');
+  font-weight:100 900;
   font-display:swap;
 }
-/* La insignia sin su aro ocupa toda la portada. --logo es el lado del dibujo,
-   --horizon la altura de la línea del mar y --middle el centro de la vela y el sol. */
-#splash:not([hidden]){
-  --horizon:39vh;--middle:51vw;--logo:min(150vw,62vh);
-  position:fixed;inset:0;z-index:30;overflow:hidden;color:var(--paper);
-  background:linear-gradient(var(--sunset) var(--horizon),var(--ocean) var(--horizon),var(--navy))
-}
-#splash::before{content:'';position:absolute;z-index:1;inset:var(--horizon) 0 auto;height:max(2px,calc(var(--logo)*.008));background:var(--paper)}
-#splash .ocaso{position:absolute;z-index:1;width:var(--logo);height:var(--logo);
-  left:calc(var(--middle) - var(--logo)*.52);top:calc(var(--horizon) - var(--logo)*.5735)}
-#splash img.ocaso{z-index:0}
-#splash .title{position:absolute;z-index:2;left:max(6vw,env(safe-area-inset-left));right:5vw;
-  top:calc(var(--horizon) + var(--logo)*.435);display:flex;flex-direction:column;align-items:flex-start}
-#splash h1{margin:0;line-height:0;rotate:-5deg;transform-origin:0 100%}
-#splash h1 img{display:block;width:min(82vw,50vh);height:auto}
-#splash p{margin:3vh 0 0;font-size:clamp(15px,2.5vh,28px);font-weight:620;line-height:1.3}
-#splash #status{position:static;width:auto;max-width:34em;margin-top:.3em;text-align:left;color:var(--spray);font-size:clamp(14px,2vh,21px);line-height:1.4}
-#status span{display:inline-block;animation:type-in 1.25s steps(19,end)}
-@keyframes type-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-/* La espuma se dibuja desde la cola hasta el barco mientras carga la partida. */
-#ronsel path{stroke-dasharray:1;animation:ronsel 2.6s cubic-bezier(.3,.1,.3,1) both}
-@keyframes ronsel{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-#splash .vela{transform-origin:165px 193px;animation:escora 3.4s ease-in-out infinite alternate}
-@keyframes escora{from{rotate:-1.2deg}to{rotate:1.6deg}}
-#splash .destellos path{animation:destello 1.7s ease-in-out infinite alternate}
-#splash .destellos path:nth-child(even){animation-delay:-.9s}
-@keyframes destello{to{opacity:.35}}
 /* Cada parte del arranque suelta un fardo y sale su bandera: C, A, R, A, L, L, O.
    Seis tiras por bandera bastan para que ondee solo con transform, que sigue
    moviéndose aunque la escena ocupe el hilo principal. */
-#hoist{--w:min(9.8vw,6vh);--strip:calc(var(--w)/6);--h:calc(var(--strip)*5);display:flex;gap:calc(var(--w)*.225);margin-top:2.4vh}
+#hoist{--w:calc(var(--u)*39);--strip:calc(var(--w)/6);--h:calc(var(--strip)*5);display:flex;gap:calc(var(--w)*.28)}
 /* Tiras de píxeles enteros: sin rayas finas entre una y otra. */
 @supports(width:round(down,1px,1px)){#hoist{--strip:round(down,calc(var(--w)/6),1px)}}
 #hoist[hidden]{display:none}
@@ -77,21 +52,6 @@ body{--base:max(25px,calc(env(safe-area-inset-bottom) + 15px));--top:max(12px,en
   87.5%{transform:translateY(calc(var(--h)*-0.0106*(var(--n) + .5))) skewY(calc((-0.053 + -0.0378*(var(--n) + .5))*1rad))}
   100%{transform:translateY(calc(var(--h)*0*(var(--n) + .5))) skewY(calc((0 + -0.0534*(var(--n) + .5))*1rad))}
 }
-@media(orientation:landscape){
-  #splash:not([hidden]){--horizon:47vh;--middle:73vw;--logo:min(66vw,100vh)}
-  #splash .title{left:max(5vw,env(safe-area-inset-left));right:auto;top:calc(var(--horizon) + 6vh)}
-  #splash h1 img{width:min(40vw,74vh)}
-  #hoist{--w:min(4.7vw,8.6vh)}
-  #splash p{margin-top:3vh;font-size:clamp(14px,min(2vw,3.4vh),30px)}
-  #splash #status{max-width:44vw;font-size:clamp(12px,min(1.5vw,2.6vh),22px)}
-}
-@media(orientation:landscape) and (max-height:520px){
-  #splash:not([hidden]){--horizon:42vh;--logo:min(66vw,96vh)}
-  #splash .title{top:calc(var(--horizon) + 8vh)}
-  #splash h1 img{width:min(44vw,76vh)}
-  #splash p{margin-top:2.4vh}
-}
-@media(prefers-reduced-motion:reduce){#splash *,#splash *::before{animation:none!important}}
 body header{display:flex;align-items:center;height:44px;justify-content:flex-start;gap:5px}
 #skipper,body #actions button,body #settings summary{
   border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;

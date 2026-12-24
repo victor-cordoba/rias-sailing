@@ -28,7 +28,10 @@ import {atmosphere} from './atmosphere'
 import {arrivals} from './arrivals.ts'
 import {daylight,shadowReach} from './daylight.ts'
 import {hoist,painted} from './hoist'
-import {makeWake} from './wake'
+import {lump,makeWake} from './wake'
+import {hullLap} from './hull-lap'
+import {rideOf} from './seaway'
+import {shipFinder} from './ship-finder'
 import {makeGreenWater} from './green-water.ts'
 import {playerCrew} from './race-crew.ts'
 import {trafficShade} from './traffic-light'
@@ -111,7 +114,7 @@ export async function makeScene(){
   await painted()
   const bridge=buildRande(scene,portObstacles)
   const fixedCount=portObstacles.length
-  const {water,pos,stride,footprint,cell,surfaceY,lines}=waterGrid(),updateSea=tide.grid(lines)
+  const {water,pos,stride,footprint,cell,surfaceY,raiseWakes,lines}=waterGrid(),updateSea=tide.grid(lines)
   // The ferry's clock immediately updates the chart and collisions.
   // Commit visual poses and wash once, when this frame's grid is ready.
   // A near analytic wave can diverge from a coarse triangle at 100 m.
@@ -124,7 +127,7 @@ export async function makeScene(){
     if(visual)trafficChop=chop
     placeFerries(time,false,chop,free,wind)
   }
-  const surface=seaSurface(tide.exposure)
+  const surface=seaSurface(tide.exposure),ships=shipFinder(portObstacles.slice(fixedCount))
   const sea=new T.Mesh(water,surface.material())
   sea.add(optics.target)
   scene.add(sea)
@@ -256,7 +259,7 @@ export async function makeScene(){
   const green=makeGreenWater(boat)
   green.seal(balanced)
   const market=marketLight(balanced,optics,false,green.reflection)
-  const wake=makeWake(scene,water,false,green.seal)
+  const wake=makeWake(scene,water,false,green.seal),lap=hullLap(scene,green.seal)
   const trimmer=playerCrew(boat)
   const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
   let shade:ReturnType<typeof ghostBoat>|undefined
@@ -270,6 +273,9 @@ export async function makeScene(){
     shadow.update(panel,sun,direct)
     return panel
   }
+  // El inicio coloca la cámara por su cuenta mientras está en pantalla.
+  let shoot:((camera:T.PerspectiveCamera,s:State,level:number)=>void)|undefined
+  const film=(next?:typeof shoot)=>{shoot=next}
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
     crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
@@ -282,7 +288,10 @@ export async function makeScene(){
     const other=cinematic?otherSea('cinematic'):pixelCap>1?undefined:otherSea('lean')
     sea.material=other?.mat??balanced
     bridge(s.time)
-    const {h,dx,dz,scale,span}=placeHull(boat,s,level,wave)
+    const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
+    const fleetNear=ships(s,regatta?.rivals),own=fleetNear[0]
+    surface.ships.update(fleetNear,cx,cz)
+    const {h,dx,dz,scale,span}=placeHull(boat,s,level,(x,z,time,chop)=>wave(x,z,time,chop)+surface.ships.height(x,z,own))
     // The crew stays aboard in every view. Only the binoculars leave the boat out.
     const aboard=!s.capsize&&!magnified
     const cat=s.boat==='cat16'
@@ -299,11 +308,11 @@ export async function makeScene(){
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
     finishRig.attach(group,sky,s.boat,sun,s.time,level,direct,pixelCap>1&&direct>.5)
-    const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     sea.position.set(cx,0,cz)
     const caps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.3):0
     surface.update(cx,cz,s.rippleX,s.rippleZ,s.chopFrom,s.chop,s.time,sun,direct,level,caps)
     updateSea(pos.array as Float32Array,s.time,s.chop,cx,cz)
+    raiseWakes(cx,cz,surface.ships.height)
     pos.needsUpdate=true
     grid=true
     waterX=cx;waterZ=cz
@@ -318,6 +327,8 @@ export async function makeScene(){
       shade(ghost,ghost?Math.hypot(ghost.x-s.x,ghost.z-s.z):0,s.time,(x,z)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop))
     }
     wake(s,cx,cz,surfaceY,level,boat)
+    const ride=rideOf(boat)
+    lap.draw(s,cx,cz,surfaceY,level,boat,sea.material,ahead=>lump(ride,s.time-(.46*8*scale-ahead)/Math.max(1,s.speed),.28))
     green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
     if(s.berth&&!mooring)mooring=berthView(scene)
     mooring?.(s,boat,group,level)
@@ -464,6 +475,7 @@ export async function makeScene(){
     }
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect&&!closeUp&&!s.capsize)camera.rotateX(pitch)
+    shoot?.(camera,s,level)
     // Use the final eye position, including swell, tide and camera offset.
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     const range=Math.hypot(cx-rande.x,cz-rande.z)
@@ -511,5 +523,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,scene,draw,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
 }

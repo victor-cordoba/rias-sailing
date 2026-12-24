@@ -6,7 +6,7 @@ Los botones y las imágenes de [Cómo se hizo](../COMO-SE-HIZO.md) y [The making
 
 | Archivo | Contenido | Origen |
 | --- | --- | --- |
-| `portada.jpg` | Cabecera, 1600 × 720 | La portada del juego en apaisado: `ocaso-cies.svg`, `rotulo-ocaso.svg` y la vela de `index.html`. La [cabecera anterior](../pruebas/portada/cabecera-j80.jpg), con el J/80, se conserva |
+| `portada.jpg` | Cabecera, 1600 × 720 | La portada de la 0.17.0 en apaisado, con los dibujos de [ocaso](ocaso/). Pendiente rehacerla con el inicio Regata. La [cabecera anterior](../pruebas/portada/cabecera-j80.jpg), con el J/80, se conserva |
 | `regata.jpg` | Primer tramo de la regata | `?modo=regata` |
 | `j80.jpg`, `oceanis.jpg`, `ilca.jpg` | Tres de los cuatro barcos | `?barco=…&vista=barco&calidad=cine` |
 | `noche-vigo.jpg` | Vigo de noche, en grande | Vista exterior con **Noche de luna llena** |
