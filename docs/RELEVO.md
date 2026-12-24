@@ -1,5 +1,7 @@
 # Relevo de desarrollo · O Capitán do Carallo
 
+> Documento histórico del 22 de diciembre de 2026. Las normas vigentes para organizar el trabajo y publicar están en [TRABAJO](TRABAJO.md) y [PUBLICAR](PUBLICAR.md): hoy se publica sin PR.
+
 Texto para pegar en otra conversación de Codex. Revisión del 22 de diciembre de 2026 UTC. Leer la punta remota de la rama en cada sesión. Si el estado ha cambiado, mandan los archivos y las pruebas recientes.
 
 **Transferencia realizada en `ceb7a0c`.** El hilo de origen terminó la escritura. Los [cinco parches](relevo/README.md) se integraron en 0.12.0. Consulta el final de [PROGRESS](../PROGRESS.md) para conocer los ensayos y las versiones de GitHub y de Hostinger. Los apartados siguientes conservan las instrucciones y las referencias históricas. Usa los SHA actuales antes de continuar.
