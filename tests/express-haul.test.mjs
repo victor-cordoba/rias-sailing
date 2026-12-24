@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {race,goal,pierX} from '../src/express.ts'
-import {cargoMotion} from '../src/express-haul.ts'
+import {cargoMotion,rack} from '../src/express-haul.ts'
 
 for(const jet of [false,true])test((jet?'Moto':'Planeadora')+' · del gancho a cubierta y al portaequipajes',()=>{
   const craft=new T.Group(),s=race(jet)
@@ -63,7 +63,7 @@ for(const jet of [false,true])test((jet?'Moto':'Planeadora')+' · del gancho a c
   pose()
   for(const [i,box] of load.entries()){
     assert.ok(Math.abs(box.position.x-pierX-(i%2?4:-4))<1e-5)
-    assert.ok(Math.abs(box.position.y-box.scale.y*.5-3.62)<1e-5)
+    assert.ok(Math.abs(box.position.y-box.scale.y*.5-1-rack.y)<1e-5)
     assert.ok(box.quaternion.angleTo(new T.Quaternion())<1e-6)
   }
 })

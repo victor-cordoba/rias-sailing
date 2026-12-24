@@ -75,7 +75,7 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
   const beach=landingBeach(sea,rocks)
   landingParty(cars)
   for(const k of [-1,1]){
-    for(const l of [-1,1])part(cars,amber,k*4+l*1.032,1.075,2.591,.4,.4,.061,ball)
+    for(const l of [-1,1])part(cars,amber,k*4+l*.565,.86,2.2,.2,.2,.05,ball)
   }
   const marks=courseMarks(sea)
   const hats:T.Group[]=[],shades:T.Group[]=[]

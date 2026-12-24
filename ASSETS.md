@@ -349,3 +349,11 @@ El relieve parte del MDT05 ya acreditado, sin sus escalones de un metro, con det
 | `arrecife.webp` | Los mismos escaneos de roca de Poly Haven que `martino-rocas.bin`, vistos desde arriba y repartidos en una pieza continua de 34 m: piedra, altura y algas. [Proceso](scripts/mar/rocas.py). | [CC0](https://polyhaven.com/license). |
 
 El rizado, las algas y la espuma son originales del proyecto y se generan en el dispositivo.
+
+## Modelos de terceros · 24-12-2026
+
+Piezas ajenas con licencia que permite redistribuir y modificar. Los originales quedan fuera de Git; en `public/modelos/` solo entra la versión aligerada por [`scripts/modelos`](scripts/modelos/README.md). El crédito va también en [FUENTES](public/FUENTES.txt), dentro del juego publicado.
+
+| Archivo | Origen y cambios | Derechos |
+| --- | --- | --- |
+| `land-rover.glb`, `land-rover-arena.webp` | [Land Rover Series III](https://sketchfab.com/3d-models/land-rover-series-iii-ca52577d95004b1db1b0c10861bbf9cd), de m8mazay. Sin la insignia de la calandra, sin matrícula y sin el equipaje de la baca; sombra del equipaje borrada del techo; texturas a 1024 y 512 en WebP; 29.634 triángulos de 47.588; segunda pintura en arena. Coches de la playa de Fariña Express. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |

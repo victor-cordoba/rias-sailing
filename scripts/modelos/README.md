@@ -1,0 +1,22 @@
+# Modelos de terceros
+
+Cómo entra en el juego un modelo 3D ajeno. Antes de bajarlo: la licencia tiene que permitir redistribuir y modificar (CC0 o CC BY), comprobada en la página del autor, y su ficha va en [ASSETS](../../ASSETS.md) y en [FUENTES](../../public/FUENTES.txt).
+
+1. Guarda el original fuera de Git.
+2. Añade su receta en [`recetas.mjs`](recetas.mjs): largo en metros, piezas que sobran (insignias, matrículas), tamaño de las texturas y cuánto se simplifica.
+3. Instala las herramientas sin tocar `package.json` y aligéralo:
+
+   ```
+   npm i --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions sharp meshoptimizer
+   node scripts/modelos/aligerar.mjs land-rover original.glb public/modelos/land-rover.glb
+   ```
+
+   Sale en metros, apoyado en `y=0`, centrado y con el morro o la proa hacia `+Z`.
+4. En el juego se pide con `model('nombre')`, de [`src/models.ts`](../../src/models.ts). Llega después del primer fotograma.
+5. Mira el resultado con el banco de pruebas, con `npm run dev` en marcha:
+
+   ```
+   node scripts/modelos/prueba.mjs prueba-farina /tmp/capturas
+   ```
+
+Revisa siempre las texturas ajenas por si traen marcas, matrículas o rótulos reales.

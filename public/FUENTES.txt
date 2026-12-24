@@ -31,3 +31,8 @@ Metal009 y Plastic001 · Lennart Demes · https://ambientcg.com/a/Metal009 · ht
 Relieve de Costa da Vela y Cíes, edificios y fotos de la costa de la ría, Monterreal y puerto de Baiona · Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia. Relieve de 2 m y alturas de 2009-2010 y ortofoto de 2023, consultados el 23-12-2026. Remuestreados y sin mar.
 https://ideg.xunta.gal/servizos/rest/services
 Muralla · Medieval Wall 02 · Rob Tuytel · CC0 · https://polyhaven.com/a/medieval_wall_02
+
+Modelos 3D de terceros · 24-12-2026
+Adaptados para el juego: piezas retiradas, menos triángulos, texturas reducidas y colores cambiados.
+Land Rover Series III · m8mazay · CC BY 4.0 · https://sketchfab.com/3d-models/land-rover-series-iii-ca52577d95004b1db1b0c10861bbf9cd
+https://creativecommons.org/licenses/by/4.0/
