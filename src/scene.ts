@@ -65,6 +65,7 @@ import {stamped} from './assets.ts'
 import {bowMount,helmMount,shoulder,wideField,winchMount,winchField} from './cameras.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
+import {winchZ} from './sheet-route.ts'
 
 export async function makeScene(){
   T.DefaultLoadingManager.setURLModifier(url=>stamped(url))
@@ -323,7 +324,7 @@ export async function makeScene(){
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
-    const seat=cat?1.12:dinghy?1.22:cruiser?4.24:2.53
+    const seat=cat?1.12:dinghy?1.22:cruiser?4.24:3.645
     const side=seatOffset(active)
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
@@ -459,6 +460,8 @@ export async function makeScene(){
       else focus.set(.766,.92,.243)
       const elevation=T.MathUtils.clamp(.64+pitch,.31,1.39)
       const radius=(cat?.50:dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)
+      // The J/80 winches stand further aft than that first estimate.
+      if(active==='j80')focus.z=winchZ-.017
       const reach=radius*Math.cos(elevation)
       camera.position.set(-reach*Math.sin(orbit),radius*Math.sin(elevation),reach*Math.cos(orbit)).add(focus)
       camera.position.applyQuaternion(boat.quaternion).add(boat.position)

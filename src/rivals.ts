@@ -1,4 +1,5 @@
 import {moonlit} from './daylight.ts'
+import {winchZ} from './sheet-route.ts'
 import {j80Rig,j80Boom,supportJ80,rigSide} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
 import {makeWake} from './wake.ts'
@@ -30,7 +31,7 @@ function fittings(){
     rig.box(side*.775,.706,1.29,.306,.093,2.4,white)
     rig.box(side*.629,.868,-.74,.015,.10,1.19,glass)
     rig.box(side*.96,.767,1.42,.10,.21,2.31,white)
-    rig.disc(side*.779,.75,.26,.084,.18,steel)
+    rig.disc(side*.779,.75,winchZ,.084,.18,steel)
     const tip=rigSide(j80Rig.tip,side)
     rig.rod(j80Rig.root,tip,j80Rig.spreader,steel)
     rig.rod(rigSide(j80Rig.foot,side),tip,j80Rig.wire,steel)
