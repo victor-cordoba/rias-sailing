@@ -5,6 +5,9 @@ import type {batch} from './deck.ts'
 // `door` is half the width of the way below and `sill` the top of its step.
 // The deck is open from `well` aft, under the coachroof first.
 export const cockpit={front:.10,aft:2.86,half:.656,sole:.407,sill:.53,door:.285,well:-.8}
+// The mainsheet traveller crosses the sole just ahead of the tiller. `drop`
+// lowers the old seat-height fittings on to its moulded bridge.
+export const traveller={z:2.2,drop:-.2755}
 type Parts=ReturnType<typeof batch>
 type Point=[number,number,number]
 export function cockpitTub(deck:Parts,metal:Parts){
@@ -28,14 +31,13 @@ export function cockpitTub(deck:Parts,metal:Parts){
     [.599,sole-.003],[.57,sole-.012]].map(ring),ivory)
   deck.panel(0,sole-.031,middle,1.229,.029,2.71,.034,rubber)
   // Chamfered centreline foot braces either side of the mainsheet track.
-  for(const [z,len] of [[.754,.436],[1.959,1.34]]){
+  for(const [z,len] of [[1.27,1.47],[2.5,.26]]){
     deck.panel(0,sole-.006,z,.119,.066,len,.046,ivory)
     deck.panel(0,sole+.059,z,.066,.004,len-.062,.024,0xd7dcd8,'grip')
   }
+  // The traveller lands on a low bridge moulded across the sole.
+  deck.panel(0,sole-.004,traveller.z,1.2,.068,.12,.03,ivory)
   for(const side of [-1,1]){
-    // Traveller lands on two short brackets with an open span between.
-    deck.panel(side*.596,.665,1.14,.118,.082,.11,.028,ivory)
-    metal.panel(side*.578,.741,1.14,.099,.012,.086,.011,alloy)
     for(const z of [.46,2.755]){
       metal.panel(side*.526,sole,z,.058,.003,.058,.027,0x9ca7a9)
       metal.disc(side*.526,sole+.003,z,.017,.001,0x202a31)

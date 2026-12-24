@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {deckBatch} from './deck.ts'
 import {lines} from './ropework.ts'
-import {drum,joinAngle,joinRise,joinTangent,pitch} from './sheet-route.ts'
+import {drum,winchZ,joinAngle,joinRise,joinTangent,pitch} from './sheet-route.ts'
 import {other,type Deck,type Side} from './deck-work.ts'
 
 // The two winches of the tacking lesson, worked by hand: the tail bites in a
@@ -9,7 +9,7 @@ import {other,type Deck,type Side} from './deck-work.ts'
 // winch a 150 cam cleat. Its place on the coaming is estimated for play.
 type P=[number,number,number]
 const signOf=(side:Side)=>side==='port'?-1:1
-export const cleatAt=(side:Side):P=>[signOf(side)*.95,.945,.5]
+export const cleatAt=(side:Side):P=>[signOf(side)*.95,.945,winchZ+.24]
 const radius=.067+.00645,bench=.765,jaw=.017
 
 /** Three turns round the drum, off it towards the cleat, down to the coil. */
@@ -33,7 +33,7 @@ function tail(side:Side,held:boolean):P[]{
   // The coil left on the bench, one loose loop over another.
   for(let i=0;i<=50;i++){
     const a=i*Math.PI/12
-    down.push([hand*(.765+(.085+.006*Math.sin(3*a))*Math.cos(a)),bench+.009+i*.0006,.93+.09*Math.sin(a)])
+    down.push([hand*(.765+(.085+.006*Math.sin(3*a))*Math.cos(a)),bench+.009+i*.0006,winchZ+.67+.09*Math.sin(a)])
   }
   const curve=new T.CatmullRomCurve3([path[turn],...down].map(p=>new T.Vector3(...p)),false,'centripetal')
   for(const v of curve.getPoints(210).slice(1))path.push([v.x,Math.max(v.y,bench+.006),v.z])

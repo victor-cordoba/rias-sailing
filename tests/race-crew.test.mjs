@@ -86,7 +86,7 @@ test('La tripulación sigue al rival al recentrar el mar, cambiar la marea y mov
   raised.forEach((v,i)=>{
     const u=before[i]
     assert.ok(Math.hypot(v.x-u.x,v.y-u.y-1.2,v.z-u.z)<1e-5)
-    const index=race.rivals.findIndex(({s})=>Math.hypot(v.x-s.x,v.z-s.z)<4)
+    const index=race.rivals.findIndex(({s})=>Math.hypot(v.x-s.x,v.z-s.z)<4.2)
     assert.notEqual(index,-1)
     counts[index]++
   })

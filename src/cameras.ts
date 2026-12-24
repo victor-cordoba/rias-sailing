@@ -1,4 +1,5 @@
 import type {BoatId} from './fleet.ts'
+import {winchZ} from './sheet-route.ts'
 
 /** The order in which the round button of the top bar visits them. */
 export const shots=['chase','aboard','helm','bow','crew','boat','rig'] as const
@@ -35,7 +36,7 @@ export const wideField=(aspect:number)=>Math.min(100,Math.max(68,2*Math.atan(Mat
 /** Seated amidships, under the boom, with a winch at either hand. */
 export function winchMount(aspect:number):{eye:[number,number,number],pitch:number}{
   const tall=Math.max(0,Math.min(1,(1-aspect)/.45))
-  return {eye:[0,1.5,1.92+.42*tall],pitch:-.33+.07*tall}
+  return {eye:[0,1.5,winchZ+1.66+.42*tall],pitch:-.33+.07*tall}
 }
 /** Both winches across, 78° wide where the screen allows it. */
 export const winchField=(aspect:number)=>Math.min(100,Math.max(56,2*Math.atan(Math.tan(39*rad)/aspect)/rad))
@@ -44,5 +45,5 @@ export function helmMount(boat:BoatId,boom:number):{eye:[number,number,number],p
   if(boat==='cat16')return {eye:[.5*windward(boom),1.95,3.9],pitch:-.42}
   if(boat==='ilca')return {eye:[0,1.42,2.72],pitch:-.38}
   if(boat==='oceanis')return {eye:[.6*windward(boom),2.98,5.2],pitch:-.4}
-  return {eye:[.2*windward(boom),2.3,2.98],pitch:-.33}
+  return {eye:[.2*windward(boom),2.3,4.1],pitch:-.33}
 }

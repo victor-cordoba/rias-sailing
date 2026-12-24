@@ -78,10 +78,11 @@ export function cockpitSole(boat:T.Group,tiller:T.Group){
   tail.addColorStop(0,'transparent');tail.addColorStop(.16,'#ffffff77')
   tail.addColorStop(.85,'#fff');tail.addColorStop(1,'transparent')
   ctx.fillStyle=tail;ctx.fillRect(0,0,64,128)
-  const shadow=new T.Mesh(new T.PlaneGeometry(.22,1.38),
+  const shadow=new T.Mesh(new T.PlaneGeometry(.22,1.02),
     new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false}))
   shadow.rotation.x=-Math.PI/2
-  shadow.position.set(0,cockpit.sole+.001-tiller.position.y,-.82)
+  // The tiller now lies over the aft deck, not over the sole.
+  shadow.position.set(0,.664-tiller.position.y,-.64)
   tiller.add(shadow)
 }
 

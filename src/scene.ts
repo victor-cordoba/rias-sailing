@@ -62,6 +62,7 @@ import * as T from 'three/webgpu'
 import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
+import {winchZ} from './sheet-route.ts'
 import {bowMount,helmMount,shoulder,wideField,winchMount,winchField} from './cameras.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
@@ -171,7 +172,7 @@ export async function makeScene(){
   const inverse=new T.Matrix4(),touch=new T.Vector3()
   const plane=new T.Plane(new T.Vector3(0,1,0),-1.02)
   const focus=new T.Vector3()
-  let active:BoatId='j80',pivot=2.93,eyeY=2.1
+  let active:BoatId='j80',pivot=4.045,eyeY=2.1
   let wheelSide=1,wheelAngle=0,wheelTurn=0,grab=0,catHelm=0
   function helmView(active:boolean,steer:(n:number)=>void){
     if(inspect&&drag!==undefined)tillerInput(0)
@@ -323,7 +324,7 @@ export async function makeScene(){
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
-    const seat=cat?1.12:dinghy?1.22:cruiser?4.24:2.53
+    const seat=cat?1.12:dinghy?1.22:cruiser?4.24:3.645
     const side=seatOffset(active)
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
@@ -456,7 +457,7 @@ export async function makeScene(){
       if(cat)focus.set(...traveller(s.boom))
       else if(cruiser)focus.set(1.345,1.88,2.97)
       else if(dinghy)focus.set(0,.198,.29)
-      else focus.set(.766,.92,.243)
+      else focus.set(.766,.92,winchZ-.017)
       const elevation=T.MathUtils.clamp(.64+pitch,.31,1.39)
       const radius=(cat?.50:dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)
       const reach=radius*Math.cos(elevation)
