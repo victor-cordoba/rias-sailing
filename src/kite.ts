@@ -1,7 +1,8 @@
 import * as T from 'three/webgpu'
 import {SailMaterial} from './sail-material.ts'
 import {cord} from './ropework.ts'
-import type {Kite} from './kite-trim.ts'
+import {raised,sprit as runOut,type Kite} from './kite-trim.ts'
+import {lazySheet,leeSheet,sheetColour} from './kite-sheets.ts'
 import {girth,kiteTall,locker,patches,sailOf,seams,selvedges,type Design} from './kite-art.ts'
 import {noise} from './noise.ts'
 
@@ -125,13 +126,13 @@ function keepDry(out:Float32Array,{up,over}:Water){
 }
 /** Vertices for a state. Pure: the same state always gives the same sail. */
 export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number,water?:Water){
-  const soft=T.MathUtils.smoothstep,sign=Math.sign(k.side)||1,across=soft(Math.abs(k.side),0,1),h=k.hoist,full=k.fill
+  const soft=T.MathUtils.smoothstep,sign=Math.sign(k.side)||1,across=soft(Math.abs(k.side),0,1),h=raised(k.hoist),full=k.fill
   const loose=1-full,broad=Math.abs(angle),deep=soft(broad,95,160)
   // While it goes up the cloth is still bunched. It opens at the top.
   const open=mix(.16,.45,h)+.55*full
   // Off the wind the tack line is eased and the foot flies higher.
-  const tack:Corner=[.085,deck+.2+.5*full*soft(broad,85,150),stem-reach*Math.min(1,h*2.4)]
-  const top:Corner=[mastTop[0],mix(1.7,mastTop[1],h),mastTop[2]]
+  const tack:Corner=[.085,deck+.2+.5*full*soft(broad,85,150),stem-reach*runOut(k.hoist)]
+  const top:Corner=[mastTop[0],mix(1.35,mastTop[1],h),mastTop[2]]
   // Eased further the more the wind comes from behind. In a gybe the clew
   // blows round ahead of the luff, so mid-turn the sail streams forward.
   const eased=mix(.32,1.12,soft(broad,55,150))+full*(.035*Math.sin(.61*time)+.02*Math.sin(1.37*time+2))
@@ -207,27 +208,26 @@ export function spinnaker(group:T.Group){
   const sprit=new T.Mesh(new T.CylinderGeometry(.043,.043,2.1,14),new T.MeshStandardMaterial({color:0x1f323a,roughness:.4,metalness:.1}))
   sprit.name='Botalón'
   sprit.rotation.x=Math.PI/2
-  const ropes=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,7,1,true),cord(0xffffff,10),40)
+  const ropes=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,7,1,true),cord(0xffffff,10),64)
   ropes.name='Escotas del spinnaker'
   ropes.frustumCulled=false
   ropes.instanceMatrix.setUsage(T.DynamicDrawUsage)
   root.add(sail,sprit,ropes)
   const pose=new T.Object3D(),axis=new T.Vector3(0,1,0),end=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),tint=new T.Color()
   let count=0,sea:Water|undefined
-  // A sagging line in short straight lengths.
-  function line(from:Corner,to:Corner,sag:number,colour:number,steps:number,bend=0){
-    a.fromArray(from)
-    for(let i=1;i<=steps;i++){
-      const t=i/steps
-      b.set(mix(from[0],to[0],t)+bend*4*t*(1-t),mix(from[1],to[1],t)-sag*4*t*(1-t),mix(from[2],to[2],t))
+  // A rope through points, in short straight lengths.
+  function rope(points:readonly Corner[],colour:number){
+    a.fromArray(points[0])
+    for(let i=1;i<points.length;i++){
+      b.fromArray(points[i])
       // A slack bight stays out of the water too.
-      const short=sea&&i<steps?.12-sea.over(b.x,b.y,b.z):0
+      const short=sea&&i<points.length-1?.12-sea.over(b.x,b.y,b.z):0
       if(sea&&short>0)b.addScaledVector(end.fromArray(sea.up),short)
       end.subVectors(b,a)
       const length=end.length()
       pose.position.lerpVectors(a,b,.5)
       pose.quaternion.setFromUnitVectors(axis,end.normalize())
-      pose.scale.set(.0055,length+.002,.0055)
+      pose.scale.set(.006,length+.003,.006)
       pose.updateMatrix()
       ropes.setMatrixAt(count,pose.matrix)
       ropes.setColorAt(count++,tint.setHex(colour))
@@ -247,16 +247,24 @@ export function spinnaker(group:T.Group){
     pos.needsUpdate=true
     cloth.computeVertexNormals()
     // The tack may fly off the sprit: the pole does not follow it.
-    const tip=stem-reach*Math.min(1,k.hoist*2.4)
+    const tip=stem-reach*runOut(k.hoist)
     sprit.position.set(.085,deck,tip+1.05)
+    // Below decks until the sprit is out.
+    sail.visible=k.hoist>.2
     const lee=Math.sign(k.side)||1
     count=0
-    line(clew,[lee*1.06,1.0,3.05],mix(.5,.03,k.fill),0xd9532f,8)
-    // The lazy sheet runs ahead of the forestay to the other side.
-    line(clew,[lee*.35,1.15,tip+.55],.35,0x2a7f8c,6)
-    line([lee*.35,1.15,tip+.55],[-lee*1.06,1.0,3.05],.02,0x2a7f8c,6,-lee*.55)
-    line([.085,deck+.05,tip],tack,0,0xc4673f,1)
-    line(top,[0,9.75,-.7],0,0xe6d9b8,1)
+    if(sail.visible){
+      const foot=Array.from({length:12},(_,i):Corner=>{
+        const n=3*((rows-1)*columns+Math.round((columns-1)*(1-i/11)))
+        return [pos.array[n],pos.array[n+1],pos.array[n+2]]
+      })
+      // Each sheet keeps its colour and its side of the boat. In a gybe they
+      // change jobs, not places.
+      rope(leeSheet(lee,clew,mix(.55,.02,k.fill)),sheetColour(lee))
+      rope(lazySheet(-lee,foot),sheetColour(-lee))
+      rope([top,[0,9.75,-.7]],0xe6d9b8)
+      rope([[.085,deck+.05,tip],tack],0xc4673f)
+    }
     ropes.count=count
     ropes.instanceMatrix.needsUpdate=true
     if(ropes.instanceColor)ropes.instanceColor.needsUpdate=true

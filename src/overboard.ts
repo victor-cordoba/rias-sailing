@@ -15,7 +15,7 @@ export function overTheRail(s:State,p:Overboard){
 }
 /** Which way to push the helm so that the bow swings to that side. Going
  * astern the rudder works the other way round. */
-function turnWords(s:State,by:number){
+export function turnWords(s:State,by:number){
   const right=by>0===s.speed>-.15
   return fleet[s.boat].wheel?'rueda a '+(right?'estribor':'babor'):'caña a '+(right?'babor':'estribor')
 }

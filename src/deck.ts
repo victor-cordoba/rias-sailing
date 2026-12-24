@@ -5,6 +5,7 @@ import {tillerHandle} from './j80-tiller.ts'
 import {j80Rig,rigSide} from './j80-shrouds.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
+import {kiteTackle} from './kite-sheets.ts'
 import {lines,cord,winch} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
 import {drum} from './sheet-route.ts'
@@ -360,6 +361,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     tail.push([.342+.103*Math.cos(a),cockpit.sole+.008+i*.00045,1.316+.13*Math.sin(a)])
   }
   running.run(tail,sheet)
+  kiteTackle(deck,metal,running)
   running.finish()
 
   // Two swivelling blocks, one on the boom and one on the traveller.

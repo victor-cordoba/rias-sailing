@@ -114,9 +114,9 @@ test('con mar, escora y trasluchada el paño no toca el agua',()=>{
     if(wind===18)assert.ok(heel>35,'debe probarse muy escorado')
   }
 })
-test('se ofrecen seis velas, sale la Cruz de Santiago y las guardadas no se eligen',()=>{
-  assert.deepEqual(Object.keys(designs),['santiago','pinta','sol','polbo','marejada','verbena'])
-  assert.equal(locker.design,'santiago')
+test('se ofrecen seis velas, sale el Sol de Cíes y las guardadas no se eligen',()=>{
+  assert.deepEqual(Object.keys(designs),['sol','santiago','pinta','polbo','marejada','verbena'])
+  assert.equal(locker.design,'sol')
   assert.equal(Object.keys(attic).length,5)
   for(const [id,{draw}] of Object.entries(attic))assert.ok(!isDesign(id)&&typeof draw==='function')
 })
