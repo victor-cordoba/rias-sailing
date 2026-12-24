@@ -26,7 +26,7 @@ export function extension(s:State,helm:boolean){
 // Where each of the two is across the trampoline, from -1 to 1, and how low
 // each is keeping under the boom. The weight above changes side with the
 // wind. The bodies follow at the pace of somebody scrambling on a net.
-export type CatCrew={helm:number,mate:number,helmLow:number,mateLow:number,lull:number}
+export type CatCrew={helm:number,mate:number,helmLow:number,mateLow:number,lull:number,from:number}
 export const station=(helm:boolean)=>helm?1.123:.243
 /** Metres across from the hips of one sailor to the line of the boom. */
 export function boomShadow(band:number,helm:boolean,boom:number){
@@ -37,15 +37,19 @@ export function crossTrampoline(c:CatCrew|undefined,crewSide:number,settle:numbe
   // Only after a while with the sails empty do they sit one on each hull.
   const lull=settle<1?0:c?c.lull+dt:9
   const idle=unit((lull-.5)/.6),spare=(1-Math.abs(crewSide))*idle*idle*(3-2*idle)*.96
+  // Through a tack they keep their seats until the sails fill on the other
+  // side, and then go across in one move instead of waiting in the middle.
+  const from=Math.abs(crewSide)>=.35?Math.sign(crewSide):c?.from??0
+  const held=Math.abs(crewSide)>=.35?crewSide:from*.9*(1-idle)
   const follow=(x:number|undefined,goal:number,pace:number)=>
     x===undefined?goal:x+Math.max(-pace,Math.min(pace,(goal-x)*5))*dt
-  const helm=follow(c?.helm,crewSide+spare,1.15),mate=follow(c?.mate,crewSide-spare,1.45)
+  const helm=follow(c?.helm,held+spare,1.15),mate=follow(c?.mate,held-spare,1.45)
   // Down quickly as the spar comes near, up again without hurry.
   const duck=(low:number|undefined,band:number,steering:boolean)=>{
-    const want=unit((1.15-boomShadow(band,steering,boom))/.3)
+    const want=unit((.92-boomShadow(band,steering,boom))/.27)
     return low===undefined?want:low+Math.max(-2.2*dt,Math.min(5*dt,want-low))
   }
-  return {helm,mate,helmLow:duck(c?.helmLow,helm,true),mateLow:duck(c?.mateLow,mate,false),lull}
+  return {helm,mate,helmLow:duck(c?.helmLow,helm,true),mateLow:duck(c?.mateLow,mate,false),lull,from}
 }
 export function spill(angle:number){
   return 1/(1+(Math.abs(angle)/19)**4)

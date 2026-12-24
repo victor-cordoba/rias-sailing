@@ -35,7 +35,7 @@ export function catPose(s:State,helm:number,steering:boolean){
   const side=band+centre*(steering?.28:-.22)
   const high=steering?.34:.218
   const z=station(steering)+(steering?.166:.096)*crawl+.037*out*motion
-  const rise=.107+(out*high+.035*sin(Math.PI*out))*(1-crawl)+(.3-.072*low)*crawl**2.53
+  const rise=.107+(out*high+.035*sin(Math.PI*out))*(1-crawl)+.3*crawl**2.53
   const seat:V=[side*(.831-.102*crawl**2+out*(steering?.936:1.055)),meshY+rise,z]
   const yaw=side*(.958+.43*out)
   // Pushing the bar away takes the shoulders inboard with the arm, and
@@ -53,7 +53,7 @@ export function catPose(s:State,helm:number,steering:boolean){
   // Each of the two looks at one thing at a time, and not at the same one.
   const look=gaze(s.time,steering?0:1)
   const head=turn(at(body,0,.547+.024*tilt,-.054*tilt),side*(.46+.09*out)+(1-crawl)*side*.5*look.yaw,
-    .05+.12*crawl+.236*low-.142*out+.028*motion+(1-crawl)*.5*look.pitch,lean+.0075*s.heel)
+    .05+.12*crawl+.85*low-.142*out+.028*motion+(1-crawl)*.5*look.pitch,lean+.0075*s.heel)
   const frames=[body,head]
   const hook=at(body,0,.115,-.2)
   let grip:V=[0,0,0],sheet:V=[0,0,0]
@@ -92,7 +92,7 @@ export function catPose(s:State,helm:number,steering:boolean){
       !steering&&aft?at(body,k*.056,.237+.45*lift,-.258):
         at(body,k*(steering?.088:.181-.06*(1-out)),(steering?.216:.101)+lift+reach,-.402-(steering?.08:.026)*out)
     // Kneeling, the forward hand finds the net. Flat, both of them do.
-    const brace=at(flat,k*(aft?.31:.23),0,(aft?-.66:-.86)+.3*(1-low))
+    const brace=at(flat,k*(aft?.31:.23),0,(aft?-.56:-.62)+.1*(1-low))
     brace[0]+=slip(-k)
     brace[1]=fabric(brace[0],brace[2])+(aft?.194:.115)
     const target=mix(working,brace,aft?low:Math.max(low,.8*crawl))
