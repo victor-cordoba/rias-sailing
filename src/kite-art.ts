@@ -1,41 +1,28 @@
 // Diseños propios del spinnaker, dibujados en metros sobre el paño abierto:
 // x desde el eje de la vela, y desde el puño de driza hacia abajo.
+import {disc,flood,outline,swell,type Brush,type Point} from './kite-brush.ts'
+import {caravel,fiesta,horned,santiago} from './kite-lore.ts'
+
 export const kiteFoot=6.1,kiteTall=9.2
 /** Width of the open cloth, v from the foot (0) to the head (1). */
 export const girth=(v:number)=>kiteFoot*((1-v**3)**.8*(1+.3*v)+.03)
 
-export type Design='sol'|'gaspar'|'vieira'|'polbo'|'marejada'|'dazzle'
-type Brush=CanvasRenderingContext2D
-type Point=[number,number]
+export type Design='sol'|'polbo'|'berobreo'|'santiago'|'pinta'|'verbena'|'gaspar'|'vieira'|'marejada'|'dazzle'
 export const designs:Record<Design,{name:string,draw:(c:Brush)=>void}>={
   sol:{name:'Sol de Cíes',draw:sun},
+  polbo:{name:'Polbo',draw:octopus},
+  berobreo:{name:'Berobreo',draw:horned},
+  santiago:{name:'Cruz de Santiago',draw:santiago},
+  pinta:{name:'A Pinta',draw:caravel},
+  verbena:{name:'Verbena',draw:fiesta},
   gaspar:{name:'Gaspar',draw:dolphin},
   vieira:{name:'Vieira',draw:scallop},
-  polbo:{name:'Polbo',draw:octopus},
   marejada:{name:'Marejada',draw:breaker},
   dazzle:{name:'Contrabando',draw:dazzle}
 }
 export const isDesign=(value:unknown):value is Design=>typeof value==='string'&&Object.hasOwn(designs,value)
 /** The sail on the locker. One boat, one spinnaker. */
 export const locker:{design:Design}={design:'sol'}
-
-const flood=(c:Brush,colour:string)=>{c.fillStyle=colour;c.fillRect(-5,-1,10,12)}
-const disc=(c:Brush,x:number,y:number,r:number,colour:string)=>{c.fillStyle=colour;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-/** Below a line of swell. */
-function swell(c:Brush,y:number,colour:string,high=.12,phase=0,long=1){
-  c.fillStyle=colour
-  c.beginPath();c.moveTo(-5,11)
-  for(let x=-5;x<=5.01;x+=.1)c.lineTo(x,y+high*Math.sin(x*3.2/long+phase)+high*.45*Math.sin(x*7.1/long+1+phase))
-  c.lineTo(5,11);c.fill()
-}
-/** A closed smooth outline through its points. */
-function outline(c:Brush,points:Point[],colour:string){
-  const n=points.length,mid=(i:number):Point=>{const a=points[i%n],b=points[(i+1)%n];return [(a[0]+b[0])/2,(a[1]+b[1])/2]}
-  c.fillStyle=colour
-  c.beginPath();c.moveTo(...mid(0))
-  for(let i=1;i<=n;i++)c.quadraticCurveTo(...points[i%n],...mid(i))
-  c.fill()
-}
 
 function sun(c:Brush){
   flood(c,'#f5e7ca')
