@@ -67,7 +67,7 @@ STYLE={
  # long and light brown with fairer locks, parted in the middle
  'sobrina':dict(col=(.300,.185,.090),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=2600,width=.0135,long={}),
  # long, dark chestnut with waves from the jaw down and ends bleached by the sun
- 'ventas':dict(col=(.070,.040,.025),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=2600,width=.0135,long=dict(tip=.225,wave=(.0085,.125),fall=.030,part=.015,sides=.068,front=.040,fair=(.30,.185,.10),share=.30,brow=(.040,.025,.018))),
+ 'ventas':dict(col=(.105,.062,.040),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=2600,width=.0115,long=dict(tip=.225,wave=(.0085,.125),swell=(.016,.115),tips=True,fall=.030,part=.015,sides=.070,front=.040,fair=(.36,.22,.12),share=.45,brow=(.040,.025,.018))),
  'gabi':dict(col=(.050,.031,.023),az=(0,.30,.60,.85,1.02,1.14),z=(.006,.006,.004,-.006,-.020,-.046),count=1700,width=.0075)}
 def opening(x,H,g=0):
     """Half-moon over the strap of a cap worn backwards."""
@@ -133,8 +133,9 @@ def groom(p,skin,H,brim):
         elif id=='wilmer': # springy curls, higher on the crown
             seg=8;nape=np.clip(-np.cos(az),0,1);L=(.040+.016*up+.026*nape)*rng.uniform(.7,1.15,n);v=N*.95+radial*.25+back*.20+down*(.25+.55*nape)[:,None]+tw[k]*.40+J(.06);fall=.22;amp,wl=.0058,.026;gap=.0045;hug=.0
         elif long: # parted in the middle, over the skull and down in locks to the chest
-            seg=18;neckz=p.J['neck'][2];tipz=neckz-lg.get('tip',.17);L=np.maximum(.10,(P[:,2]-tipz)*1.02+.075*up+.015)*rng.uniform(.84,1.06,n);sgn=np.where(np.abs(P[:,:1])<.003,rng.choice([-1.,1.],(n,1)),side(P));P=P-np.concatenate([sgn,0*sgn,0*sgn],1)*lg.get('part',0)*(up*smooth01(.012,.0,np.abs(P[:,0])))[:,None]
-            v=np.concatenate([sgn,0*sgn,0*sgn],1)*(1.1*up)[:,None]+back*(.18+.30*up*(1-front))[:,None]+down*(1-up)[:,None]+tw[k]*.07+J(.03);fall=.42;amp,wl=lg.get('wave',(.0100,.105));gap=.0075;hug=1.;k=((P[:,None]+sgn[:,None]*np.array([1.,0,0])-(ctr+np.sign(ctr[:,:1])*np.array([1.,0,0]))[None])**2).sum(2).argmin(1) # no lock gathers hair from both sides of the parting
+            seg=18;neckz=p.J['neck'][2];tipz=neckz-lg.get('tip',.17);L=np.maximum(.10,(P[:,2]-tipz)*1.02+.075*up+.015)*rng.uniform(.84,1.06,n);sgn=np.where(np.abs(P[:,:1])<.003,rng.choice([-1.,1.],(n,1)),side(P));P=P-np.concatenate([sgn,0*sgn,0*sgn],1)*lg.get('part',0)*(np.maximum(up,front)*smooth01(.014,.0,np.abs(P[:,0])))[:,None]
+            WAVE=np.zeros((n,seg+1))
+            v=np.concatenate([sgn,0*sgn,0*sgn],1)*(1.1*up)[:,None]+back*(.18+.30*up*(1-front))[:,None]+down*(1-up)[:,None]+tw[k]*.07+J(.03);fall=.42;amp,wl=lg.get('wave',(.0100,.105));v=v+(np.concatenate([sgn,0*sgn,0*sgn],1)*.9+back*.55)*(('part' in lg)*front*(1-up))[:,None];gap=.0075;hug=1.;k=((P[:,None]+sgn[:,None]*np.array([1.,0,0])-(ctr+np.sign(ctr[:,:1])*np.array([1.,0,0]))[None])**2).sum(2).argmin(1) # no lock gathers hair from both sides of the parting
         else: # loose waves that tumble over the band
             seg=7;nape=np.clip(-np.cos(az),0,1);L=(.052+.020*nape)*rng.uniform(.62,1.15,n);v=N*.30+back*(.50*(1-nape))[:,None]+down+tw[k]*.24+J(.05);fall=.55;amp,wl=.0058,.052;gap=.0055;hug=.0
         ff=0*up[:,None];v=v+ff*(back*.55+np.array([0,0,.12])+np.array([.25,0,0]));v/=np.linalg.norm(v,axis=1,keepdims=True);q=P-N*.0008;path=[q.copy()];step=(L/seg)[:,None]
@@ -157,21 +158,29 @@ def groom(p,skin,H,brim):
                 j=b_[0] if len(b_) else S_-1
                 if j<1 or Q[i_,j,2]<=endz[i_]:continue
                 h_=S_-S_//2-1;u_=np.linspace(0,j,h_+1);Q[i_,:h_+1]=np.stack([np.interp(u_,np.arange(S_),Q[i_,:,a_]) for a_ in range(3)],1);j=h_ # half of the points for the head, half for the fall
-                p0=Q[i_,j].copy();m_=S_-j;t_=np.linspace(0,1,m_);z_=p0[2]+(endz[i_]-p0[2])*t_;fr=p0[1]<H.c[1]+lg.get('front',.015);s_=sgn[i_,0]
+                if 'swell' in lg: # beside the face on the way down, never across it
+                    hd=Q[i_,:j+1];wv_=.074*smooth01(P[i_,2]-.012,eye[2]+.012,hd[:,2]);mk_=(hd[:,1]<H.c[1]+.03)&(np.abs(hd[:,0])<wv_);hd[:,0]=np.where(mk_,sgn[i_,0]*wv_,hd[:,0])
+                    if P[i_,1]<H.c[1]+.025: # the front hair comes down before the ear, along the cheek, so it need not cross under the jaw to reach the chest
+                        f_=smooth01(eye[2]+.01,chin[2]+.01,hd[:,2]);hd[:,1]=np.minimum(hd[:,1],hd[:,1]+(H.c[1]-.045-hd[:,1])*f_);hd[:,0]=np.where(f_>0,sgn[i_,0]*np.maximum(np.abs(hd[:,0]),.074+.005*f_),hd[:,0])
+                p0=Q[i_,j].copy();m_=S_-j;t_=np.linspace(0,1,m_);z_=p0[2]+(endz[i_]-p0[2])*t_;fr=p0[1]<H.c[1]+lg.get('front',.015) and ('swell' not in lg or P[i_,1]<H.c[1]+.025);s_=sgn[i_,0] # hair rooted behind the ears goes down the back
                 lane=s_*(lg['sides']+.062*lane_[i_]) if fr else float(np.clip(p0[0]*1.2,-.125,.125));x_=p0[0]+(lane-p0[0])*smooth01(0,.45,t_);y_=p0[1]
-                gap_=.024+.013*lay_[i_];a_=ph[k[i_]]+(p0[2]-z_)/wl*6.28;g_=smooth01(0,.3,t_)
+                if 'swell' in lg and fr and abs(p0[0])<abs(lane):x_=p0[0]+(lane-p0[0])*smooth01(0,.15,t_)
+                gap_=.024+.013*lay_[i_];a_=ph[k[i_]]+(p0[2]-z_)/wl*6.28;g_=smooth01(0,.3,t_);am_=amp
+                if 'swell' in lg:am_,wl_=lg['swell'];a_=(1.3 if s_>0 else 4.1)*fr+.5*np.sin(ph[k[i_]])+lane*9+(p0[2]-z_)/wl_*6.28;g_=smooth01(0,.25,t_)*(.55+.45*t_);WAVE[i_,j:]=np.cos(a_)*g_
                 for u_ in range(m_):
                     h_=fy(float(x_[u_]),float(z_[u_]),1 if fr else -1)
                     if h_ is not None:want=h_[1]-gap_ if fr else h_[1]+gap_;y_=y_+np.clip(want-y_,-.030,.030)
-                    Q[i_,j+u_]=(x_[u_]+amp*np.sin(a_[u_])*g_[u_],y_-(1 if fr else -1)*amp*.5*(1+np.cos(a_[u_]))*g_[u_],z_[u_])
+                    Q[i_,j+u_]=(x_[u_]+am_*np.sin(a_[u_])*g_[u_],y_-(1 if fr else -1)*am_*.5*(1+np.cos(a_[u_]))*g_[u_],z_[u_])
     O=Q-(H.c+np.array([0,0,-.01]));O/=np.linalg.norm(O,axis=2,keepdims=True);O=O*.7+N[:,None]*.5;c=col*(1+tone[k])[:,None]
     if long: # below the head the locks face outwards from the neck; some are fairer
         R_=Q-np.array([0,H.c[1]+.01,0]);R_[...,2]=0;R_/=np.maximum(1e-9,np.linalg.norm(R_,axis=2,keepdims=True));w_=smooth01(H.c[2]-.02,H.c[2]-.10,Q[...,2])[...,None];O=O*(1-w_)+R_*w_
-        g=((rng.random(K)<lg.get('share',.40))*rng.uniform(.45,1.,K))[k][:,None];c=c*(1-g)+np.array(lg.get('fair',(.62,.45,.24)))*(1+tone[k])[:,None]*g
+        g=((rng.random(K)<lg.get('share',.40))*rng.uniform(.45,1.,K))[k][:,None];g_long=g
+        if 'tips' not in lg:c=c*(1-g)+np.array(lg.get('fair',(.62,.45,.24)))*(1+tone[k])[:,None]*g
     if id=='pirata':g=np.clip((rng.random(K)<.16)[k]*rng.uniform(.3,.8,n)+(rng.random(n)<.05)*.7,0,1)[:,None];c=c*(1-g)+np.array([.30,.27,.24])*g
-    h=cards(Q,O,st['width']*rng.uniform(.75,1.2,n),c,0,tip=.85,ulen=.80 if long else .975) # long hair stops before the painted locks thin out
+    h=cards(Q,O,st['width']*rng.uniform(.75,1.2,n),c,0,tip=.85,ulen=.80 if long else .975,**(dict(var=.03) if long and 'tips' in lg else {})) # long hair stops before the painted locks thin out
     s1=Q.shape[1];deep=np.linalg.norm(Q-P[:,None],axis=2)/(np.maximum(1e-4,np.linalg.norm(Q[:,-1]-P,axis=1))[:,None]);shade=np.repeat(((.40+1.0*np.clip(deep,0,1)) if id=='sito' else (.62+.62*np.clip(deep,0,1))).reshape(-1),2);h['c']=np.clip(h['c']*shade[:,None],.003,1)
     if long:h['c']=h['c']*np.repeat(np.tile(.62+.50*smooth01(.0,.45,np.linspace(0,1,s1)),n),2)[:,None] # darker at the root, bleached along the length
+    if long and 'tips' in lg:G_=np.repeat((g_long*smooth01(.35,.95,np.linspace(0,1,s1))[None]).reshape(-1),2)[:,None];h['c']=np.clip((h['c']*(1-G_)+np.array(lg.get('fair'))*G_)*(1+.22*np.repeat(WAVE.reshape(-1),2))[:,None],.003,1)
     out.append(('scalp',h,1))
     if id not in('infiesta','sito','nico','wilmer','sobrina','ventas'):
         hard=(lambda x,n:beard(x,n)*(beard(x,n)>.37)) if id=='patoso' else beard;P,N=scatter(p,skin,hard,{'gabi':3000,'patoso':1100,'pirata':4600}[id]);lowf=smooth01(.01,-.03,P[:,2]-mouth[2]);F=np.concatenate([side(P)*.12*(1-lowf[:,None]),-.30+0*P[:,:1],-1+0*P[:,:1]],1)+rng.normal(0,.22,(len(P),3))

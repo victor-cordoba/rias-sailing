@@ -20,7 +20,7 @@ def assemble(id):
     if SHOE[id]:q,a,G=p.proxy('shoes_'+SHOE[id]);o=mesh('shoes',q,*polys(a));parts['shoes']=o
     if not made:q,a,G=p.proxy('eyes_low-poly');o=mesh('eyes',q,*polys(a));parts['eyes']=o
     if id=='pirata':__import__('pirata').wardrobe(p,H,parts)
-    if p.P.get('gafas'):parts['frame']=__import__('gafas').glasses(p,H)
+    if p.P.get('gafas'):parts['frame']=__import__('gafas').glasses(p,H);parts['frame'].visible_shadow=False # in the preview a hard sun draws the wire again on the cheek
     if id=='nemo':parts['emblem']=emblem(p,H,parts['hat'],H.c[2]+.045,.019)
     if id=='capitan':
         parts['emblem']=emblem(p,H,parts['band'],co(parts['band'])[:,2].mean()+.018,.017)
