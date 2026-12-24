@@ -23,7 +23,7 @@ export function atmosphere(scene:T.Scene){
   stars.visible=false
   bg.add(moon,stars)
   scene.add(bg,light,ambient)
-  const sky=new T.Color(),glow=new T.Color(),haze=new T.Color(),lit=new T.Color(0xdde6f2)
+  const sky=new T.Color(),glow=new T.Color(),haze=new T.Color(),lit=new T.Color(0xdde6f2),tone=new T.Color(),bolt=new T.Color(0xcfdcff)
   const fog=new T.FogExp2(haze,presets.afternoon.fog)
   let relight:((sea:T.Color,horizon:T.Color,exposure:number,ambient:number)=>void)|undefined
   let stormy=false,fill=1,direct=1,flashed=0
@@ -40,6 +40,7 @@ export function atmosphere(scene:T.Scene){
     moon.visible=stars.visible=night
     nightLevel(night,study.share)
     light.color.set(study.sun)
+    tone.set(study.sun)
     const horizon=new T.Color(study.horizon),zenith=new T.Color(study.zenith)
     haze.copy(horizon)
     fog.color.copy(horizon)
@@ -58,15 +59,18 @@ export function atmosphere(scene:T.Scene){
     flashed=0
     dome.material.color.setScalar(1)
   }
-  /** Lightning: for an instant the whole sky lights the sea and the boat.
+  /** Lightning: for an instant the whole sky lights the sea and the boat,
+      and the bolt throws its own cold light from where it falls (`from`).
       `level` goes from 0 to 1 and only counts under the storm. */
-  function flash(level:number){
+  function flash(level:number,from?:T.Vector3){
     const now=stormy?level:0
     if(now===flashed)return
     flashed=now
     dome.material.color.setScalar(1+now*1.9)
     ambient.intensity=fill*(1+now*26)
-    light.intensity=direct*(1+now*3)
+    light.intensity=direct*(1+now*3)+(from?now*2.4:0)
+    light.position.copy(now&&from?from:sun)
+    light.color.copy(tone).lerp(bolt,now&&from?1:0)
     fog.color.copy(haze).lerp(lit,now*.55)
     ;(scene.background as T.Color).copy(fog.color)
   }
