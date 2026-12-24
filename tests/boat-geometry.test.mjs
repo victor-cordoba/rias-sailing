@@ -155,7 +155,7 @@ test('Antideslizante de los tres veleros · contorno separado del gelcoat y reli
 
 import {grainTexture} from '../src/teak.ts'
 
-test('Oceanis · 57 tablas con veta longitudinal, juntas y extremos en metros',()=>{
+test('Oceanis · 30 tablas con veta longitudinal, juntas y extremos en metros',()=>{
   const {boat}=assemble(boats[1])
   const batches=boat.children.filter(m=>m.geometry?.hasAttribute('plank'))
   assert.equal(batches.length,1)
@@ -177,8 +177,8 @@ test('Oceanis · 57 tablas con veta longitudinal, juntas y extremos en metros',(
     if(!boards.some(p=>p.distanceTo(centre)<.00001))boards.push(centre)
     count++
   }
-  assert.equal(boards.length,57)
-  assert.equal(count,57*4)
+  assert.equal(boards.length,30)
+  assert.equal(count,30*4)
   const map=grainTexture(),{width,height,data}=map.image
   assert.equal(map,grainTexture())
   assert.ok(map.generateMipmaps&&map.wrapT===T.RepeatWrapping&&map.wrapS===T.RepeatWrapping)

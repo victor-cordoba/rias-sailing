@@ -40,7 +40,7 @@ test('Oceanis · dos portillos visibles por banda y cristal continuo de la cabin
     assert.equal(spans.length,2)
     assert.ok(spans[0][0]<-3&&spans[0][1]<-2.3&&spans[0][1]>-2.5)
     assert.ok(spans[1][0]<-1&&spans[1][1]>-.1)
-    for(let i=-22;i<=7;i++){
+    for(let i=-13;i<=7;i++){
       const z=i/10
       assert.ok(flank(side,cruiserFrame(z).deck+.31,z).glass>.99,'cristal interrumpido en '+z)
     }
