@@ -5,7 +5,7 @@ import {heelLift} from './displacement.ts'
 import {j80Rig,j80Boom,supportJ80,shroudPoint} from './j80-shrouds.ts'
 import * as T from 'three/webgpu'
 import {jibWork} from './deck-work.ts'
-import {spinnaker} from './kite.ts'
+import {spinnaker,type Water} from './kite.ts'
 import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
 import {reefedMain,reefs,rolledJib} from './reef.ts'
@@ -148,6 +148,18 @@ export function placeHull(boat:T.Group,s:State,level:number,
   return {h,dx,dz,scale,span}
 }
 
+type Sea=(x:number,z:number,time:number,chop:number)=>number
+const level=new T.Vector3(),point=new T.Vector3(),turn=new T.Quaternion()
+/** The water under a hull that has already been placed for this frame. */
+export function afloat(hull:T.Object3D,s:State,sea:Sea):Water{
+  hull.updateWorldMatrix(true,false)
+  level.set(0,1,0).applyQuaternion(hull.getWorldQuaternion(turn).invert())
+  return {up:[level.x,level.y,level.z],over(x,y,z){
+    point.set(x,y,z).applyMatrix4(hull.matrixWorld)
+    return point.y-sea(point.x,point.z,s.time,s.chop)
+  }}
+}
+
 // One floating reference and one active model. Cache fittings by hull so
 // changing the selection never rebuilds the terrain or duplicates obstacles.
 export function boatLocker(root:T.Group){
@@ -184,7 +196,7 @@ export function boatLocker(root:T.Group){
       jib.position.set(0,front[0],front[1])
       group.add(jib)
     }
-    function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean,wind?:Input){
+    function set(s:State,helm:number,load:number,level:number,idCrew:SkipperId,showHelm:boolean,showCrew:boolean,wind?:Input,sea?:Sea){
       const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):s.boom
       const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
@@ -210,7 +222,7 @@ export function boatLocker(root:T.Group){
       }
       if(id==='j80'&&(kite||s.kite.hoist)){
         kite??=spinnaker(group)
-        kite(s.kite,air?.angle??-s.boom*2,s.time)
+        kite(s.kite,air?.angle??-s.boom*2,s.time,sea&&afloat(group,s,sea))
       }
       if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
       if(id==='ilca')hiker=s.capsize?undefined:dinghyPose(s,helm)
@@ -223,14 +235,14 @@ export function boatLocker(root:T.Group){
   }
   const cache=new Map<BoatId,ReturnType<typeof build>>()
   let current:ReturnType<typeof build>|undefined
-  return (s:State,helm:number,load:number,level=0,idCrew:SkipperId='nemo',showHelm=true,showCrew=true,wind?:Input)=>{
+  return (s:State,helm:number,load:number,level=0,idCrew:SkipperId='nemo',showHelm=true,showCrew=true,wind?:Input,sea?:Sea)=>{
     if(current?.id!==s.boat){
       if(current)root.remove(current.group)
       current=cache.get(s.boat)??build(s.boat)
       cache.set(s.boat,current)
       root.add(current.group)
     }
-    current.face=current.set(s,helm,load,level,idCrew,showHelm,showCrew,wind)
+    current.face=current.set(s,helm,load,level,idCrew,showHelm,showCrew,wind,sea)
     return current
   }
 }

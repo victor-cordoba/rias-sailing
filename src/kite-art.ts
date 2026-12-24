@@ -1,19 +1,20 @@
 // Diseños propios del spinnaker, dibujados en metros sobre el paño abierto:
 // x desde el eje de la vela, y desde el puño de driza hacia abajo.
 import {disc,flood,outline,swell,type Brush,type Point} from './kite-brush.ts'
-import {caravel,fiesta,horned,santiago} from './kite-lore.ts'
+import {burgundy,caravel,fiesta,horned,santiago} from './kite-lore.ts'
 
 export const kiteFoot=6.1,kiteTall=9.2
 /** Width of the open cloth, v from the foot (0) to the head (1). */
 export const girth=(v:number)=>kiteFoot*((1-v**3)**.8*(1+.3*v)+.03)
 
-export type Design='sol'|'polbo'|'berobreo'|'santiago'|'pinta'|'verbena'|'gaspar'|'vieira'|'marejada'|'dazzle'
-export const designs:Record<Design,{name:string,draw:(c:Brush)=>void}>={
+export type Design='sol'|'polbo'|'berobreo'|'santiago'|'borgona'|'pinta'|'verbena'|'gaspar'|'vieira'|'marejada'|'dazzle'
+export const designs:Record<Design,{name:string,draw:(c:Brush)=>void,flax?:true}>={
   sol:{name:'Sol de Cíes',draw:sun},
   polbo:{name:'Polbo',draw:octopus},
   berobreo:{name:'Berobreo',draw:horned},
-  santiago:{name:'Cruz de Santiago',draw:santiago},
-  pinta:{name:'A Pinta',draw:caravel},
+  santiago:{name:'Cruz de Santiago',draw:santiago,flax:true},
+  borgona:{name:'Aspa de Borgoña',draw:burgundy,flax:true},
+  pinta:{name:'A Pinta',draw:caravel,flax:true},
   verbena:{name:'Verbena',draw:fiesta},
   gaspar:{name:'Gaspar',draw:dolphin},
   vieira:{name:'Vieira',draw:scallop},
@@ -201,4 +202,11 @@ export function patches(c:Brush){
   for(const [x,y] of [[0,-.1],[-3.05,kiteTall],[3.05,kiteTall]])for(const r of [.8,.55,.32]){
     c.beginPath();c.arc(x,y,r,0,7);c.fill()
   }
+}
+/** Flax has no gores: only its cloths and the band of the bonnet. */
+export function selvedges(c:Brush){
+  c.beginPath()
+  for(let i=0;i<14;i++){c.moveTo(-4.32+i*.62,-1);c.lineTo(-4.32+i*.62,11)}
+  c.moveTo(-5,7.68);c.lineTo(5,7.68)
+  c.stroke()
 }
