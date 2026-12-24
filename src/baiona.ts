@@ -3,16 +3,19 @@
 // Heights, piles and moored boats are scenic, not current port records.
 import {flag,signals,type Hoist} from './flags.ts'
 import {paseoShore} from './paseo-site.ts'
+import plan from './club-plan.json' with {type:'json'}
 
 export const pintaPier={x:-9801,z:13630.5,angle:-.82}
-// Monte Real Club de Yates: centre and axis of its roof on the photograph.
-export const yachtClub={x:-9919,z:13531,angle:-.476,floor:6.2}
+// Monte Real Club de Yates: centre of its roof and level of its platform,
+// the old battery.
+export const yachtClub={x:-9919,z:13531,angle:-.476,floor:plan.floor}
 /** Foot of the signal mast, on the pier that leaves the club. */
 export const signalMast={x:-9815,z:13556,angle:-.325,deck:2.79}
 const local=(o:{x:number,z:number,angle:number},u:number,v:number)=>({x:o.x+u*Math.cos(o.angle)+v*Math.sin(o.angle),z:o.z-u*Math.sin(o.angle)+v*Math.cos(o.angle)})
-// Six poles on the lawn of the club and the dressing of the mast: pennant of
-// the club at the truck, ensign at the gaff and code flags on both halyards.
-const lawnPoles=[-9,-5.4,-1.8,1.8,5.4,9].map(v=>local(yachtClub,39.4,v-1))
+// Six poles on the lawn of the north terrace and the dressing of the mast:
+// pennant of the club at the truck, ensign at the gaff and code flags on
+// both halyards.
+const lawnPoles=[0,1,2,3,4,5].map(k=>({x:plan.poles[0][0]+(plan.poles[1][0]-plan.poles[0][0])*k/5,z:plan.poles[0][1]+(plan.poles[1][1]-plan.poles[0][1])*k/5}))
 const yard=19.6,arm=4.6,foot=2.9
 const halyard=(side:number,y:number)=>local(signalMast,side*(arm-(arm-foot)*(yard-y)/(yard-.3)),0)
 export const clubHoists:Hoist[]=[
@@ -54,9 +57,7 @@ export function buildBaiona(area:Area,pontoon:Pier){
   arm.facing(mole.length,-5,3.15)
   arm.put(0xb9b2a2,0,4.1,-4.6,mole.length+1,1.9,.9,'ashlar')
   arm.quay(-55,12,16,15,2.6)
-  // Clubhouse on its wharf, below the south walls.
-  const wharf=run(-9912,13500,-9862,13540)
-  area(wharf.x,wharf.z,wharf.angle).quay(0,2,wharf.length,14,2.9)
+  // Pier that leaves the battery of the club.
   const spur=run(-9862,13540,-9779,13568)
   area(spur.x,spur.z,spur.angle).quay(0,0,spur.length,6,2.7)
   club(area)
@@ -104,39 +105,32 @@ export function buildBaiona(area:Area,pontoon:Pier){
   for(const [x,z,u,v,gap] of moorings)pontoon(x,z,Math.atan2(x-u,z-v),Math.hypot(u-x,v-z),gap)
 }
 
-// Read on the club's own photographs: one low hall under a wide hipped roof
-// of clay tile, its eaves carried all round on granite pillars, granite
-// chimneys, a lawn on the old battery and the signal mast on the pier.
+// Read on the club's own photographs and on the plan of its roof: two low
+// halls that meet at an angle under hipped roofs of clay tile, one along the
+// north wall and one along the wall of the beach, their eaves carried all
+// round on granite pillars. The platform and its walls are in club-walls.ts.
 function club(area:Area){
   const granite=0xcac4b7,stone=0xd9d2c2,clay=0xcd6d45,floor=yachtClub.floor,eaves=floor+3.45
-  const {put}=area(yachtClub.x,yachtClub.z,yachtClub.angle)
-  // The old battery, at the level of the survey: masonry from the water to
-  // the parapet on its open sides, granite on top and the lawn laid in it.
-  for(const [u,v,w,d] of [[41.3,4.5,.7,36.3],[34.5,22.3,14.3,.7],[27.7,16.5,.7,11],[22.5,11.3,11,.7],[29,-13.3,25.3,.7]])put(granite,u,(floor-.7)/2,v,w,floor+2.5,d,'ashlar')
-  put(stone,29,floor-.3,-1,24,.5,24)
-  put(stone,34.5,floor-.3,16.5,13,.5,11)
-  put(0x587338,27.5,floor-.02,-1,15,.06,13)
-  put(0x3f5a2c,20.6,floor+.5,2,1.3,1.1,5)
-  // Joints of the flags, drawn only from close by.
-  for(const [u0,u1,v0,v1] of [[17,41,-13,11],[28,41,11,22]]){
-    for(let u=u0+1.7;u<u1;u+=1.7)put(0x8d8778,u,floor-.03,(v0+v1)/2,.1,.04,v1-v0,'fitting')
-    for(let v=v0+1.3;v<v1;v+=1.3)put(0x8d8778,(u0+u1)/2,floor-.03,v+(u0>20?.5:0),u1-u0,.04,.1,'fitting')
-  }
-  // Hall and its lower wing to the west.
-  for(const [u,v,w,d,high,pitch] of [[0,0,32,20,eaves,3.3],[-19.5,3.5,13,15,eaves-.5,2.5]]){
-    put(granite,u,floor-2.1,v,w+2.6,4.1,d+2.6,'ashlar')
-    put(0x6b5240,u,(floor+high)/2,v,w-7,high-floor,d-7,'house',1)
-    put(stone,u,high-.1,v,w+2.2,.34,d+2.2)
-    put(clay,u,high+.06,v,w+3.4,pitch,d+3.4,'hip')
-    const pillar=(a:number,b:number)=>put(stone,u+a,(floor+high)/2,v+b,.46,high-floor,.46,'ashlar')
+  for(const [i,{x,z,angle,w,d,pitch}] of plan.wings.entries()){
+    const {put}=area(x,z,angle),high=eaves-.06*i
+    put(0x6b5240,0,(floor+high)/2,0,w-7,high-floor,d-6,'house',1)
+    put(stone,0,high-.1,0,w+2.2,.34,d+2.2)
+    put(clay,0,high+.06,0,w+3.4,pitch,d+3.4,'hip')
+    const pillar=(a:number,b:number)=>put(stone,a,(floor+high)/2,b,.46,high-floor,.46,'ashlar')
     for(let k=0;k<=Math.round(w/4);k++)for(const side of [-1,1])pillar(-w/2+k*w/Math.round(w/4),side*d/2)
     for(let k=1;k<Math.round(d/4);k++)for(const side of [-1,1])pillar(side*w/2,-d/2+k*d/Math.round(d/4))
   }
-  for(const [u,v] of [[-8,-2.5],[5,2],[12,-3]]){
-    put(granite,u,eaves+2.3,v,1.9,3,1.3,'ashlar')
-    for(const k of [-.65,0,.65])put(granite,u+k,eaves+4.1,v,.34,.7,.34,'ashlar')
+  const {put}=area(0,0,plan.wings[0].angle)
+  for(const [x,z] of plan.chimneys){
+    put(granite,x,eaves+2.3,z,1.9,3,1.3,'ashlar')
+    for(const k of [-.65,0,.65])put(granite,x+k*Math.cos(plan.wings[0].angle),eaves+4.1,z-k*Math.sin(plan.wings[0].angle),.34,.7,.34,'ashlar')
   }
-  for(const v of [-9,-5.4,-1.8,1.8,5.4,9])put(0xf3f3ef,39.4,floor+4.7,v-1,.13,9.4,.13)
+  for(const {x,z} of lawnPoles)put(0xf3f3ef,x,floor+4.7,z,.13,9.4,.13)
+  // Every face that meets the water or the sand stops a hull.
+  for(const {line,wet} of plan.walls)if(wet)for(let i=1;i<line.length;i++){
+    const wall=run(line[i-1][0],line[i-1][1],line[i][0],line[i][1])
+    area(wall.x,wall.z,wall.angle).solid(0,-2,wall.length+1,4)
+  }
   // The signal mast: lower mast, topmast and pole, two tops, yard and gaff.
   const {put:step,beam}=area(signalMast.x,signalMast.z,signalMast.angle),deck=signalMast.deck,white=0xf3f2ec,rope=0x4a4f50
   step(0xa5372c,0,deck+.7,0,1.5,1.4,1.5)

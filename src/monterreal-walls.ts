@@ -3,6 +3,7 @@ import {float,materialColor,mix,normalMap,positionWorld,smoothstep,texture,uv,ve
 import {landImage} from './land-cover.ts'
 import {mottle} from './martino-land.ts'
 import {curtain,outwork,spur} from './monterreal-trace.ts'
+import {clubGrounds,clubMasonry} from './club-walls.ts'
 
 type Height=(x:number,z:number)=>number
 type Point=[number,number,number]
@@ -101,15 +102,24 @@ export function wallGeometry(height:Height){
     })
   }
   // Domed sentry boxes on the seaward angles.
-  for(const [px,pz] of [[437,373],[794,529],[808,566],[484,695],[486,789],[570,419]]){
-    const [x,z]=at(px,pz),wall=[...curtain,...outwork].reduce((a,b)=>Math.hypot(a[0]-x,a[1]-z)<Math.hypot(b[0]-x,b[1]-z)?a:b)
-    const y=wall[2],rings:[number,number][]=[[.35,-2.6],[1.35,-1.2],[1.35,2],[1.55,2.02],[1.55,2.25],[1.28,2.7],[.8,3.5],[.22,4.05],[.2,4.5],[0,4.6]]
+  function sentry(x:number,z:number,y:number){
+    const rings:[number,number][]=[[.35,-2.6],[1.35,-1.2],[1.35,2],[1.55,2.02],[1.55,2.25],[1.28,2.7],[.8,3.5],[.22,4.05],[.2,4.5],[0,4.6]]
     for(let i=0;i<rings.length-1;i++)for(let k=0;k<10;k++){
       const [r,a]=rings[i],[q,b]=rings[i+1],f=k*Math.PI/5,g=(k+1)*Math.PI/5
       quad([x+r*Math.cos(g),y+a,z+r*Math.sin(g)],[x+r*Math.cos(f),y+a,z+r*Math.sin(f)],
         [x+q*Math.cos(f),y+b,z+q*Math.sin(f)],[x+q*Math.cos(g),y+b,z+q*Math.sin(g)],k*.85,y+a,.85,Math.max(.05,b-a))
     }
   }
+  for(const [px,pz] of [[437,373],[794,529],[808,566],[484,695],[486,789],[570,419]]){
+    const [x,z]=at(px,pz),wall=[...curtain,...outwork].reduce((a,b)=>Math.hypot(a[0]-x,a[1]-z)<Math.hypot(b[0]-x,b[1]-z)?a:b)
+    sentry(x,z,wall[2])
+  }
+  // A level triangle of paving. Its courses run along the given bearing.
+  function flag(turn:number,...corners:Point[]){
+    const c=Math.cos(turn),s=Math.sin(turn)
+    for(const p of corners){xyz.push(...p);st.push((p[0]*c+p[2]*s)/3.5,(p[2]*c-p[0]*s)/3.5)}
+  }
+  clubMasonry({quad,flag,battlements,sentry,height})
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(st,2))
@@ -135,5 +145,6 @@ export function monterrealWalls(height:Height){
   material.normalNode=normalMap(texture(relief,uv()),vec2(.9,.9))
   const mesh=new T.Mesh(wallGeometry(height),material)
   mesh.name='Monterreal · muralla'
+  mesh.add(clubGrounds())
   return mesh
 }

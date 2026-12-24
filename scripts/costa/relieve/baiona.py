@@ -4,7 +4,7 @@ python baiona.py recortes texturas   (recortes de fuentes.py, texturas de Poly H
 import json, pathlib, sys
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_dilation, gaussian_filter, label, map_coordinates, maximum_filter, median_filter
+from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, label, map_coordinates, maximum_filter, median_filter
 from comun import dentro, orilla, vig2
 from fuentes import ZONAS
 
@@ -41,12 +41,24 @@ def paño(linea, cerrada, alto):
 muro, bajo, coracha = paño(MURO, True, 8), paño(BAJO, False, 4.5), paño(CORACHA, False, 5)
 print('coronación', min(p[2] for p in muro), max(p[2] for p in muro), 'altura', [round(p[2] - p[3], 1) for p in muro])
 
+# Club de yates: su explanada y su muelle son obra (src/club-walls.ts). El
+# relieve de debajo toma la arena, la roca o el aparcamiento de alrededor,
+# para que la malla de 8 m no suba en rampa contra la sillería.
+PLANO = json.loads((RAIZ / 'src/club-plan.json').read_text())
+def sin_club(r):
+    zz, xx = np.mgrid[0:r.shape[0], 0:r.shape[1]] * 2
+    en = lambda nombre: dentro([(x - OX, z - OZ) for x, z in PLANO[nombre]], xx, zz)[0]
+    r = np.where(en('yard'), np.maximum(r, 5.7), r)
+    obra = binary_dilation(en('upper') | en('lower'), iterations=2)
+    i, j = distance_transform_edt(obra, return_indices=True)[1]
+    return np.where(obra, np.minimum(r[i, j], 5.8), r)
+
 # Relieve. Detrás del muro el suelo baja al nivel de fuera: la sillería se
 # ve entera y el escalón de la malla queda escondido tras ella.
 xs, zs = np.meshgrid(X0 + 8 * np.arange(ANCHO), Z0 + 8 * np.arange(FILAS))
 px, pz = xs - OX, zs - OZ
 en, dist = dentro(MURO, px, pz)
-h = cota(px, pz, orilla(suave))
+h = cota(px, pz, orilla(median_filter(sin_club(r), 3)))
 bajada = gaussian_filter(-maximum_filter(-suave, 13), 4)
 h = np.where(en & (dist < 9), np.minimum(h, cota(px, pz, bajada) + .4), h)
 k = np.clip((dist - 8) / 14, 0, 1)
