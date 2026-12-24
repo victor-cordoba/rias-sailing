@@ -37,7 +37,7 @@ test('Patrones · la figura cambia de banda, se agacha bajo la botavara y conser
         }else if(boat==='j80'){
           close(base[0],1.14*Math.sin(.76*helm))
           close(base[1],.83+.014+.21*1.14-.038*1.14**2)
-          close(base[2],2.93-1.14*Math.cos(.76*helm))
+          close(base[2],4.045-1.14*Math.cos(.76*helm))
         }else if(Math.abs(boom)>=35){
           for(const index of [4,10]){
             const [x,y,z]=frames[index].p
