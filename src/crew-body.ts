@@ -1,6 +1,6 @@
 import {stamped} from './assets.ts'
 import * as T from 'three/webgpu'
-import {faceDirection,float,fwidth,length as span,mix as mixed,normalMap,texture,uv,vec2,vec3,vec4} from 'three/tsl'
+import {attribute,cameraPosition,modelWorldMatrixInverse,positionLocal,faceDirection,float,fwidth,length as span,mix as mixed,normalMap,texture,uv,vec2,vec3,vec4} from 'three/tsl'
 import {arrivals} from './arrivals.ts'
 import {CrewMaterial,surfaceDetail} from './crew-skin.ts'
 import {at,cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
@@ -13,7 +13,7 @@ type Range=[number,number]
 // `hair` is the share of the atlas height whose strands come from pelo.webp.
 // `tall` counts the squares of the map: a generated head brings its own.
 type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],hair?:number,tall?:number,
-  arrays:{position:Range,normal:Range,uv:Range,colour:Range,skin:Range,weight:Range,index:Range}}
+  arrays:{position:Range,normal:Range,uv:Range,colour:Range,skin:Range,weight:Range,under?:Range,index:Range}}
 type M=[V,V,V] // columns
 const names=['ua1','ua2','fa1','fa2','hand','th1','th2','shin','foot'] as const
 
@@ -206,6 +206,11 @@ export function parseBody(data:ArrayBuffer){
   geo.setAttribute('color',new T.BufferAttribute(new Uint8Array(cut(a.colour)),4,true))
   geo.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(cut(a.skin)),4))
   geo.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(cut(a.weight)),4,true))
+  // How far the trousers stay behind the garment that covers them. Four
+  // bytes a vertex, the least that WebGPU binds.
+  const under=new Uint8Array(4*header.vertices)
+  if(a.under)new Uint8Array(cut(a.under)).forEach((v,i)=>{under[4*i]=v})
+  geo.setAttribute('under',new T.BufferAttribute(under,4,true))
   geo.setIndex(new T.BufferAttribute(new Uint16Array(cut(a.index)),1))
   geo.boundingSphere=new T.Sphere(new T.Vector3(0,1.5,2.2),4.6)
   return {header,geo}
@@ -228,6 +233,12 @@ function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0,t
   function tailored(team?:number){
     // Strands of hair and the opening of a cap are cut out by the map.
     const material=new CrewMaterial({map:colour,vertexColors:true,side:T.DoubleSide,alphaTest:.34})
+    // Moving, two layers of cloth cross by a couple of centimetres. The lower
+    // one is drawn that much further along the line of sight: the outline is
+    // the same and the upper one always covers it.
+    const eye=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz
+    const away=positionLocal.sub(eye).normalize()
+    material.positionNode=positionLocal.add(away.mul(attribute('under','vec4').x.mul(.045)))
     if(strands){
       // Hair keeps its own map, fine enough for single strands. Smaller mip
       // levels average them away, so their cover is raised with distance.

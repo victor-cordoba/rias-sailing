@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {bodyFor,bodyPending,dress} from './crew-body.ts'
+import {harnessFor} from './harness.ts'
 import {atEase,handsFor,onFeet,type Standing} from './crew-stand.ts'
 import {gasparAboard,gasparFor,gasparPending,grounds,type Ground} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
@@ -505,7 +506,7 @@ function figure(id:SkipperId,harness=false){
   mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
   let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined
-  let dolphin:ReturnType<typeof gasparAboard>|undefined
+  let dolphin:ReturnType<typeof gasparAboard>|undefined,fitted:T.SkinnedMesh|undefined
   function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
     if(guest){
@@ -521,6 +522,10 @@ function figure(id:SkipperId,harness=false){
       // Also stands in until the file with the hem arrives.
       body=dress(ready)
       mesh.add(body.mesh)
+      if(harness){
+        fitted=harnessFor(ready,body.mesh.skeleton)
+        mesh.add(fitted)
+      }
     }
     if(extension&&loose===undefined&&id!=='gaspar'){
       const model=bodyFor(id),hands=model&&handsFor(id)
@@ -532,15 +537,16 @@ function figure(id:SkipperId,harness=false){
     }
     const person=upright&&standing||extension&&loose||body
     if(body)body.mesh.visible=person===body
+    if(fitted)fitted.visible=person===body
     if(loose)loose.mesh.visible=person===loose
     if(standing)standing.group.visible=person===standing
     person?.solve(frames,shafts)
     // Transform rigid ranges in boat coordinates. The axial scale changes
     // with joint separation, so normals take the inverse-transpose.
-    // Only the harness and the extension are left once the person is modelled.
+    // Only the extension is left once the person is modelled: the harness
+    // is then cut to the clothes. Gaspar has no hips to buckle one to.
     const modelled=person||dolphin||(id==='gaspar'?gasparPending():bodyPending(id))
-    // Gaspar has no hips to buckle it to.
-    const first=dolphin?trimCount:modelled?harnessStart:0
+    const first=modelled?trimCount:0
     geo.setDrawRange(first,Math.max(0,(extension?faces.length:trimCount)-first))
     let from=modelled?own:0
     while(from<joints.length){
@@ -559,7 +565,7 @@ function figure(id:SkipperId,harness=false){
     }
     p.needsUpdate=n.needsUpdate=true
   }
-  return {mesh,apply,dispose(){standing?.dispose();loose?.geo.dispose()}}
+  return {mesh,apply,dispose(){standing?.dispose();loose?.geo.dispose();fitted?.geometry.dispose()}}
 }
 
 export function buildSkipper(boat:T.Group){
