@@ -7,6 +7,8 @@ import {duneGrass} from './dune-grass.ts'
 import {registerToralla} from './toralla.ts'
 import {tower} from './toralla-site.ts'
 import {buildSamil} from './samil.ts'
+import {samilPads} from './samil-leisure.ts'
+import {buildPanxon,panxonPads} from './panxon.ts'
 import {buildAlcabre} from './alcabre.ts'
 import {buildBouzas} from './bouzas.ts'
 import {carrier} from './bouzas-site.ts'
@@ -21,6 +23,8 @@ import {pintaSections,createPinta} from './pinta.ts'
 import {varadoiro} from './gamelas.ts'
 import {pintaPier,buildBaiona} from './baiona.ts'
 import {buildBaionaLand} from './baiona-land.ts'
+import {buildCanido} from './canido.ts'
+import {buildNautico} from './nautico.ts'
 import {paseo} from './paseo.ts'
 import {monterrealWalls} from './monterreal-walls.ts'
 import type {Obstacle} from './navigation.ts'
@@ -33,6 +37,7 @@ import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
+import {buildCangasQuay} from './cangas-quay.ts'
 import {domaio} from './domaio.ts'
 import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows,portPaint} from './quay-finish.ts'
 import {crown,species} from './trees.ts'
@@ -307,7 +312,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   const waterfront=area(front.x,front.z,front.angle)
   const {put:station,beam:girder}=waterfront
-  const granite=0xbcb5a6,trim=0xe3ddce,shadow=0x344750
+  const granite=0xbcb5a6,trim=0xe3ddce,shadow=0x344750,navy=0x223f74,railing=0xe4e6e2
   waterfront.quay(0,28,556,56,4.2)
   // Cover the gaps between the wide discs of the apron right at its lip.
   waterfront.solid(0,1.2,554,2.4)
@@ -349,16 +354,27 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // projecting end bays. Side windows remain visible on the ferry approach.
   const axis=-23
   station(granite,axis,10.8,39,124,12.94,29)
+  station(navy,axis,13.77,39,124.1,6.9,29.1)
   station(shadow,axis,7.05,24.36,121,4.35,.36)
   station(0x284049,axis,13.12,24.31,121,5.36,.45,'pane')
   for(const y of [6.6,8.23,11.9,14.42])station(0x796f60,axis,y,23.96,119,.11,.23)
   for(let i=-10;i<=10;i++){
     const x=axis+5.5*i
-    station(trim,x,10.73,23.56,.88,12.83,1.95)
+    station(granite,x,6.95,23.56,.88,5.27,1.95)
+    station(navy,x,13.37,23.56,.88,7.55,1.95)
     station(granite,x,5.09,23.29,1.34,1.43,2.66)
-    station(trim,x,16.34,23.74,1.38,.53,2.57)
+    station(navy,x,16.34,23.74,1.38,.53,2.57)
     station(steel,x+2.75,13.26,23.93,.18,5.74,.25)
+    // Chamfered heads turn each ground bay into a granite arch.
+    if(i<10)for(const side of [-1,1]){
+      const u=x+2.75+side*2.31
+      station(granite,u-side*.25,8.75,24.1,.5,.95,.5)
+      station(granite,u-side*.72,9.02,24.1,.5,.42,.5)
+    }
   }
+  // White rails along the terrace that overhangs the quay.
+  for(const y of [10.72,11.26])station(railing,axis,y,22.08,121,.06,.06,'balcony')
+  for(let x=axis-60;x<=axis+60;x+=2.5)station(railing,x,10.7,22.08,.07,1.12,.07,'balcony')
   station(trim,axis,9.87,23.7,125,.58,3.39)
   station(trim,axis,17.37,39,127,.72,33)
   // Narrow soffits and the dark return below the granite cornices.
@@ -366,6 +382,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(const side of [-1,1]){
     const end=axis+side*57.5
     station(granite,end,11.64,38,13,14.68,33)
+    station(navy,end,14.62,38,13.1,8.7,33.1)
     station(trim,end,19.08,38,14.4,.54,34.25)
     station(0x7a7063,end,18.61,38,13.41,.39,33.91,'balcony')
     station(0x938a7a,end,4.78,38,13.55,.92,33.59,'balcony')
@@ -384,11 +401,27 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     }
   }
   station(granite,axis,12.51,36,25.9,16.44,37)
+  station(navy,axis,18.6,36,26,4.2,37.1)
   station(shadow,axis,10.12,17.24,21.9,10.98,.65)
   station(trim,axis,20.85,36,27,.57,38.46)
   station(0x8b8071,axis,20.43,36,26.32,.28,37.69,'balcony')
   for(let i=-2;i<=2;i++)station(trim,axis+i*5.46,10.42,16.72,1,12.12,1.56)
   for(let i=-1;i<=1;i++)station(steel,axis+7*i,25,35,.16,8,.16)
+  // Glazed control room over the south-west bay, with its walkway.
+  {
+    const u=axis-57.5,y=19.35
+    station(navy,u,y+.6,31,9.6,1.2,10.6)
+    station(0x2c4a58,u,y+2.3,31,9.3,2.2,10.3,'pane')
+    for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,-1],[0,1]])station(navy,u+dx*4.7,y+2.3,31+dz*5.2,.3,2.2,.3)
+    station(navy,u,y+3.75,31,10.8,.7,11.8)
+    station(railing,u,y+4.25,31,10.9,.12,11.9,'balcony')
+    for(const side of [-1,1]){
+      station(railing,u,y+1.1,31+side*6.6,12.6,.06,.06,'balcony')
+      station(railing,u+side*6.3,y+1.1,31,.06,.06,13.2,'balcony')
+    }
+    station(0x9aa0a0,u,y+.05,31,12.7,.14,13.3,'balcony')
+    station(steel,u+2,y+7,33,.14,6,.14)
+  }
   // Raised lettering on the seaward lintel. The façade faces local -Z.
   // A projecting pale lintel and dark raised letters on the central bay.
   station(0xd8ceba,axis,18.18,17.36,17.4,4.02,.2)
@@ -602,54 +635,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   club.quay(0,10,124,79,3.78)
   club.quay(147,9,170,25,3.8)
   club.quay(254,-14,67,72,3.8)
-  for(let i=0;i<3;i++){
-    const y=4.06+i*4,w=60-i*6
-    club.put(white,0,y,0,w+6,.55,27)
-    club.put(0x556563,0,y-.34,-11.7,w+4,.21,2.47,'balcony')
-    club.put(i===0?stone:0x254650,0,y+2,0,w,3.65,21,i?'pane':'box')
-    for(const side of [-1,1]){
-      club.put(white,side*(w/2-.3),y+2,0,.85,3.87,21.8)
-      if(i){
-        club.put(0x26414a,side*(w/2+.17),y+2,0,.23,2.13,18.78,'pane')
-        for(let z=-9;z<9;z+=2.2)club.put(steel,side*(w/2+.33),y+2,z,.15,2.19,.096)
-      }
-    }
-    for(let n=-5;n<=5;n++){
-      club.put(white,w*n/10,y+2,-10.83,.21,3.7,.63)
-      if(i&&n<5){
-        const u=w*(n+.5)/10
-        club.put(n%3?0x335963:0x436674,u,y+1.99,-10.53,w/10-.31,3.29,.11,'pane')
-        club.put(steel,u,y+2.94,-10.63,w/10-.25,.13,.12,'balcony')
-        club.put(0x263b40,u,y+3.56,-10.68,w/10-.18,.34,.24,'balcony')
-      }
-    }
-    club.put(steel,0,y+1.2,-13.1,w+5,.14,.14)
-    club.put(steel,0,y+.77,-13.1,w+5,.054,.059)
-    for(let j=-10;j<=10;j++)club.put(steel,j*(w+4.4)/20,y+.74,-13.1,.075,1.02,.075)
-  }
-  club.put(white,0,16.1,0,51,.64,24)
-  club.put(steel,0,21.2,0,.3,10.53,.3)
-  club.put(steel,0,23.29,0,5.48,.2,.2)
-  for(const s of [-1,1])club.beam(steel,[0,25,0],[s*8,16.4,0],.086)
-
-  // Promenade, canopies, balcony rails and the two wings of the clubhouse.
-  for(const s of [-1,1]){
-    club.put(0xe2decd,s*38,6.17,4,16,4.13,19)
-    club.put(0x244453,s*38,6.35,-5.66,14.5,2.26,.5)
-    club.put(white,s*38,8.46,4,17.65,.48,21.3)
-    for(let i=0;i<10;i++)club.put(white,s*(30.8+1.58*i),9.21,1,.27,.29,13)
-    for(let i=0;i<9;i++){
-      club.put(steel,s*(5+i*5.7),5.06,-25,.16,2.3,.16)
-      club.put(white,s*(5+i*5.7),6.33,-25,.58,.32,.58)
-    }
-  }
-  for(let i=-5;i<=5;i++){
-    club.put(0x344953,i*5.2,7.21,-11.2,4.8,1.6,.56)
-    club.put(0xefdfb8,i*5.2,8.02,-11.88,4.87,.22,2)
-  }
-  for(const y of [8.08,12.08]){
-    for(let i=-10;i<=10;i++)club.put(steel,i*2.42,y+.64,-13.04,.071,1.18,.07)
-    club.put(white,0,y+.66,-13.04,49,.11,.09)
+  // The clubhouse itself is drawn in nautico.ts, on the same mole.
+  {
+    const q=vigoPoint(471.5,710)
+    buildNautico(area,q.x+6,q.z-6,.035,3.87)
   }
   function crane(x:number,z:number,a:number,scale:number,offset=0){
     const {put,beam}=area(x,z,a)
@@ -801,15 +790,18 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   }
   const terminal=area(-4596,-1808,Math.PI)
   terminal.quay(0,0,235,29,3.3)
-  terminal.put(white,52,5.92,0,55,4.92,19)
-  terminal.put(0x647e88,52,8.54,0,59,.61,23)
-  terminal.put(white,52,8.91,0,59.32,.17,23.37)
+  // The shed stands 10 m west of the middle of the mole, under a pale
+  // blue roof, as in the 2023 photograph.
+  const shedAt=10
+  terminal.put(white,shedAt,5.92,0,55,4.92,19)
+  terminal.put(0x647e88,shedAt,8.54,0,59,.61,23)
+  terminal.put(0x9fc0d6,shedAt,8.91,0,59.32,.17,23.37)
   for(const side of [-1,1]){
-    terminal.put(0x244149,52,6.31,side*9.65,53,2.8,.42,'pane')
-    terminal.put(0x394752,52,8.14,side*10.5,58.6,.24,2.28)
-    terminal.put(0x506470,52,7.73,side*10.1,54,.19,.56)
+    terminal.put(0x244149,shedAt,6.31,side*9.65,53,2.8,.42,'pane')
+    terminal.put(0x394752,shedAt,8.14,side*10.5,58.6,.24,2.28)
+    terminal.put(0x506470,shedAt,7.73,side*10.1,54,.19,.56)
     for(let i=0;i<9;i++){
-      const u=26+i*6.5
+      const u=shedAt-26+i*6.5
       terminal.put(white,u,5.87,side*10,.38,4.9,.55)
       if(i===8)break
       for(let j=1;j<=3;j++)terminal.put(steel,u+j*1.625,6.2,side*9.88,.086,3.02,.123,'balcony')
@@ -832,6 +824,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   west.quay(0,0,182,31)
   for(const pier of approaches)pontoon(pier.x,pier.z,pier.angle,pier.length,pier.gap)
   const ramps=rampSet(port,box,matte)
+  buildCangasQuay(area,height,(x,y,z,index)=>streetTree(area(x,z,0),0,y,0,index))
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
   const fish=area(market.x,market.z,market.angle)
@@ -1443,6 +1436,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
 
   buildMonterreal(area,height)
   buildBaiona(area,pontoon)
+  buildCanido(area)
   const gamelas=varadoiro(port,height)
   const pinta=createPinta()
   const dock=area(pintaPier.x,pintaPier.z,pintaPier.angle,true)
@@ -1509,11 +1503,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   for(const kind of kinds)upload(kind,8200,'Torre de Toralla')
   buildAlcabre(area,height)
   for(const kind of kinds)upload(kind,3100,'Alcabre')
+  buildPanxon(area,height)
+  // The monument and the belfry stand above the skyline from the whole bay.
+  for(const kind of kinds)upload(kind,kind==='box'||kind==='hull'?6400:2600,'Panxón')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
   let fort:T.Mesh|undefined
   // The Parador and its walls have their own plans in monterreal.ts.
   for(const [x,z,r] of [[-10070,13130,150],[-10040,13300,150],[-9930,13180,110],[-9850,13230,110]])built.push({x,z,r})
+  built.push(...samilPads,...panxonPads)
   const casario=homes(scene,height,sky,homeTiles,built)
   let seafront:ReturnType<typeof paseo>|undefined
   let baionaBuilt=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false

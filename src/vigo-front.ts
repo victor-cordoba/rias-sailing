@@ -8,7 +8,8 @@ const rows:Row[]=[
   [397.4,768.1,408.5,759.6,15,[6,6,5]],
   [409,758.7,421.4,749.3,15,[6,5,4]],
   [423,747,432,744,19,[7,9]],
-  [434,744,442.8,743.6,17,[12]],
+  // Hotel Bahía: the pale slab that stands over the whole front.
+  [434,744,442.8,743.6,17,[18]],
   [444,744,451,744,16,[7]],
   // Smaller plots climb the old town. Stagger the eaves on each slope.
   [402,773.4,411,766.5,13,[3,4,3]],
@@ -72,10 +73,13 @@ export function buildOldWaterfront(area:(x:number,z:number,a:number)=>Site,heigh
     const {put,at}=area(row.x,row.z,row.angle)
     const span=row.width/row.floors.length
     for(const [k,f] of row.floors.entries()){
-      const id=13*i+k*7,tone=wall[(id+k)%wall.length]
+      // Seen from the marina the hotel is pale and its neighbours are
+      // brown brick with cream bands, none of them glazed.
+      const hotel=i===4,brick=i===3||i===5
+      const id=13*i+k*7,tone=hotel?0xe8e4d8:brick?[0x9b7b63,0x8a6d5a][k%2]:wall[(id+k)%wall.length]
       const court=(i%7===1||k%3===1)&&i>5
       const near=i<6||i>=13&&i<17
-      const tall=f>7,enclosed=tall||(f>=5&&id%5!==2)
+      const tall=f>7,enclosed=!hotel&&!brick&&(tall||(f>=5&&id%5!==2))
       const x=span*(k+.5),w=span-.12,d=row.depth
       const q=at(x,0),g=height(q.x,q.z)
       const shop=g+4.18,h=3.19*(f-1),eaves=shop+h

@@ -201,7 +201,7 @@ test('Vigo · fachadas, tejados y arbolado acotados sin crear nuevos obstáculos
     at:(u,v)=>({x:x+u*Math.cos(angle)+v*Math.sin(angle),z:z-u*Math.sin(angle)+v*Math.cos(angle)}),
     put:(color,a,b,c,w,h,d,kind='box')=>{
       assert.ok([color,a,b,c,w,h,d].every(Number.isFinite))
-      assert.ok(w>0&&h>0&&d>0&&b<65)
+      assert.ok(w>0&&h>0&&d>0&&b<85)
       kinds.set(kind,(kinds.get(kind)??0)+1)
       parts++
     }

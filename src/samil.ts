@@ -1,9 +1,9 @@
 import {beachWidth,sandEdge} from './samil-site.ts'
 import {noise} from './noise.ts'
-import {districtFooting} from './district-footing.ts'
+import {samilLeisure,samilOpen} from './samil-leisure.ts'
 
 type Ground=(x:number,z:number)=>number
-type Kind='tree'|'wall'|'box'|'balcony'|'pane'|'hip'|'house'|'ashlar'|'facade'
+type Kind='tree'|'wall'|'box'|'balcony'|'pane'|'hip'|'house'|'ashlar'|'facade'|'car'|'grass'
 type Point=[number,number,number]
 type Site={
   put:(c:number,x:number,y:number,z:number,w:number,h:number,d:number,kind?:Kind,storeys?:number)=>void
@@ -85,7 +85,7 @@ function grove(area:Area,height:Ground){
       const z=line+6.52*noise(i*6,j),off=14+8.2*i+6*noise(i+j,7)
       const x=walk(z)+off,y=height(x,z)
       if(y<4.1||!stands.some(([a,b,west,east])=>z>=a&&z<b&&off>=west&&off<east))continue
-      if(noise(x/29,z/48)<.17||noise(x/4,z/6)<.21)continue
+      if(noise(x/29,z/48)<.17||noise(x/4,z/6)<.21||samilOpen(x,z))continue
       const t=noise(i*3,j*7.31),h=5.3+10.42*t
       if(i<7){
         const lean=noise(j,i*9.8)-.5,a=x+lean*2.56,b=z-.6+noise(x,z)
@@ -107,15 +107,16 @@ function grove(area:Area,height:Ground){
 export function buildSamil(area:Area,height:Ground){
   seafront(area,height)
   grove(area,height)
+  samilLeisure(area,height)
   // White roofs in the larger openings along the access road. Glazed
   // pavilions, canopies and proportions are illustrative.
-  for(const [z,w,d] of [[3200,38,22],[3366,28,19],[3975,46,26],[4108,58,32],[4190,31,18]]){
+  for(const [z,w,d] of [[3140,38,22],[3346,30,27],[3862,46,26],[4058,40,24],[4284,31,18]]){
     const x=walk(z)+d/2+13,a=Math.atan2(12,walk(z-6)-walk(z+6))
     const {put}=area(x,z,a),ground=height(x,z),top=ground+4.07
     put(0xc8bca6,0,ground-1,0,w,3.94,d,'wall')
     put(glass,0,ground+2.42,0,w-.26,3.15,d-.32,'pane')
     put(paint,0,top,0,w+1.36,.52,d+1.12)
-    put(z===4108?0xa76b4d:0xe8e1d5,0,top+.25,0,w+1.36,1.4,d+1.12,'hip')
+    put(z===3346?0xa76b4d:0xe8e1d5,0,top+.25,0,w+1.36,1.4,d+1.12,'hip')
     const bays=Math.round(w/3.25)
     for(let j=0;j<=bays;j++){
       const u=w*(j/bays-.5)
@@ -142,7 +143,7 @@ export function buildSamil(area:Area,height:Ground){
       for(let u=-1;u<=1;u++){
         const a=x+u*6.4,b=z+6.2*(noise(j*1.68,u+i)-.5)
         const dy=height(a,b),size=tall*(.59+.45*noise(a,b))
-        if(dy>4.5)inland.put(u?0xc5bca3:0xb5c4ac,a,dy+.38*size,b,
+        if(dy>4.5&&!samilOpen(a,b))inland.put(u?0xc5bca3:0xb5c4ac,a,dy+.38*size,b,
           size*.98,size,size*.95,'tree')
       }
       continue
