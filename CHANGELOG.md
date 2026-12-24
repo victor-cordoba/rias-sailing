@@ -9,6 +9,7 @@
 - **Cat 16**: patines con casco en V redondeada y cubierta en tapa, como los del barco real.
 - **Oceanis y láser**: pantoque vivo con costado plano en el Oceanis y popa más plana en el láser.
 - **Viradas del láser y del Cat 16** con movimientos más humanos: se agachan solo mientras pasa la botavara y cruzan a su ritmo.
+- **Spinnaker del J/80 con más vida**: costuras finas en vez de la red oscura, bordes que flamean y pliegues al soltarlo.
 - **Pirata Fracasado estrena casaca**: larga, con talle, faldones con vuelo, puños grandes y botones hasta abajo.
 - **Fariña Express**: la planeadora y la moto de agua son modelos reales, con banda naranja fosforito en el flotador y turquesa en la moto.
 
