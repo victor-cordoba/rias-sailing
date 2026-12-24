@@ -14,12 +14,14 @@ test('La extensión alcanza la mano del timonel y se articula en la caña de cad
   for(const tiller of [-1,-.44,0,.44,1]){
     const {base,grip,frames}=helmPose(state,tiller)
     const shaft=frames[15],stick=frames[14]
-    // La junta va encima de la madera de la caña.
-    const d=1.14,rise=hingeHeight()
+    // La junta va encima de la madera, a 7 cm de la punta de la caña.
+    const d=1.29,rise=hingeHeight()
     for(let i=0;i<3;i++){
       assert.ok(Math.abs(base[i]-(shaft.p[i]+rise*shaft.y[i]-d*shaft.z[i]))<1e-8)
-      // The fist closes 5.5 cm before the end, on the axis of the stick.
-      const part=1-.055/Math.hypot(...stick.y)
+      // The fist closes on the axis of the stick, 5.5 cm before the end
+      // or further down the tube while he changes bench.
+      const long=Math.hypot(...stick.y),part=Math.hypot(...grip.map((v,j)=>v-stick.p[j]))/long
+      assert.ok(Math.abs(long-1.005)<1e-8&&part<=1-.055/long+1e-9)
       assert.ok(Math.abs(grip[i]-(stick.p[i]+part*stick.y[i]))<1e-8)
       // On the starboard bench the hand nearer the stern is the left one.
       assert.equal(grip[i],frames[4].p[i])

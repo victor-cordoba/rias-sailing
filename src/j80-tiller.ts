@@ -9,8 +9,8 @@ const handle=(d:number):Point=>[0,handleHeight(d),-d]
 
 // Boat-local metres. A laminated tiller: deep where the cheeks clamp it,
 // slimmer and rounder towards the hand, with eased edges all the way and a
-// rounded end. The extension hinges on top, a hand's width from the end.
-export const hinge=1.14,tip=1.36
+// rounded end. The extension hinges on top, close to the end.
+export const hinge=1.29,tip=1.36
 const lay:[number,number,number][]=[[.034,.02,.021],[.05,.027,.031],[.09,.03,.034],[.20,.029,.034],
   [.32,.027,.031],[.60,.022,.0245],[.95,.019,.02],[1.2,.018,.0182],[tip-.02,.018,.0182]]
 /** Half width and half height of the wood at `d` metres from the stock. */

@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {bodyFor,dress} from './crew-body.ts'
 import {crewFrames,skipperPose} from './skipper.ts'
-import {pivot} from './j80-tiller.ts'
+import {handleHeight,hinge as stickHinge,pivot,tillerSection,tip} from './j80-tiller.ts'
 import {drum} from './sheet-route.ts'
 import type {State} from './sim.ts'
 
@@ -159,23 +159,25 @@ function wardrobe(styles:Uniform[]){
       pad(0,-.059,-.056,.062,.017,.143,ice)
     }
     if(helm){
-      // Hinged extension (joint 14) and the same curved ash tiller as
-      // the player's boat (joint 15). Only its grip is rubber-covered.
+      // Hinged extension (joint 14) and the same laminated tiller as the
+      // player's boat (joint 15): rubber joint, two tubes, collar and foam grip.
       joint(14)
-      loft([[0,.013,.013],[.94,.012,.012]],steel)
-      loft([[.65,.019,.019],[1,.019,.019]],ink)
+      loft([[-.004,.0118,.0118],[.076,.0118,.0118]],ink)
+      loft([[.074,.01,.01],[.52,.01,.01]],0x22282c)
+      loft([[.512,.0128,.0128],[.562,.0128,.0128]],steel)
+      loft([[.56,.008,.008],[.672,.008,.008]],0x9aa7ab)
+      loft([[.664,.0082,.0082],[.68,.016,.016],[1.004,.0155,.0155],[1.018,.004,.004]],0x2e383d)
       joint(15)
-      const handle=(d:number):V=>[0,.014+.21*d-.038*d*d,-d]
+      const handle=(d:number):V=>[0,handleHeight(d),-d]
       rod([0,-.18,0],[0,.058,0],.061,steel)
       rod([0,-1.04,0],[0,0,0],.035,slate)
       for(const k of [-1,1])rod([k*.048,0,0],[k*.037,.05,-.25],.016,steel)
-      for(const [a,b] of [[0,.24],[.24,.62],[.62,1.06]]){
-        rod(handle(a),handle(b),.043-.014*a,0xbc7540,.043-.014*b)
-        rod(at(turn(handle(a)),0,.033,0),at(turn(handle(b)),0,.028,0),.005,0xf7d19b)
+      const cuts=[.034,.09,.2,.32,.6,.95,1.2,tip-.02,tip-.006,tip]
+      for(let i=1;i<cuts.length;i++){
+        const [w,h]=tillerSection(cuts[i-1]),[u,v]=tillerSection(Math.min(cuts[i],tip-.002))
+        loft([[0,1.06*w,1.06*h],[1,1.06*u,1.06*v]],0xd69e62,10,link(handle(cuts[i-1]),handle(cuts[i])))
       }
-      rod(handle(1.05),handle(1.36),.029,ink)
-      rod(handle(1.23),handle(1.28),.03,team)
-      pad(...handle(1.14),.037,.039,.037,steel)
+      pad(0,handleHeight(stickHinge)+tillerSection(stickHinge)[1]+.004,-stickHinge,.012,.005,.026,steel)
       joint(16)
       for(const k of [-1,1]){
         const seat=turn([k*.764,0,1.655])
