@@ -254,6 +254,8 @@ if MADE or id in HANG:
     HIDE=np.where(pid==part['jacket'],(1.25*ss(neck-.16,neck-.26,z_) if id in HANG else ss(hip+.16,hip+.08,z_))*(abs(x_)<.26)*front,0)+np.where(pid==part['trousers'],np.maximum(1.4*ss(hip-.25,hip-.13,z_),np.exp(-((z_-kz_[2])/.075)**2)*ss(kz_[1]-.03,kz_[1]+.02,y_)+1.3*ss(end_+.075,end_+.045,z_)),0)
     if id in('nemo','capitan'):HIDE=np.maximum(HIDE,np.where(pid==part['jacket'],np.maximum(np.exp(-(((A_-el)**2).sum(-1)/.065**2)**2)*.95,1.3*np.exp(-((A_-sh-np.array([-.015,0,-.085]))**2).sum(-1)/.085**2)),0)) # the arm was baked bent
     if id!='patoso':HIDE=np.where(pid==part['trousers'],np.maximum(HIDE,2.2*np.exp(-((z_-kz_[2])/.085)**4)*ss(kz_[1]-.045,kz_[1]+.0,y_)),HIDE)
+    # the folds of the bent knee turn the corner to the inside of the leg
+    if id!='patoso':HIDE=np.where(pid==part['trousers'],np.maximum(HIDE,2*np.exp(-((z_-kz_[2])/.10)**4)*ss(abs(kz_[0])-.005,abs(kz_[0])-.04,abs(x_))),HIDE)
     ao=ao+(1-ao)*np.minimum(1,.9*HIDE)
 if MADE:ao=np.where(pid==part['head'],ao+(1-ao)*.7,ao) # shaded by a jaw that is no longer there
 eye=pid==part.get('eyes',-9);k=np.where(sk,.62,.80)[...,None]*np.where(eye,.75 if CARA else .35,1)[...,None];A=1-(1-ao[...,None])*k

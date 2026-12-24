@@ -4,6 +4,7 @@ import {start,step,defaults,knot} from '../src/sim.ts'
 import {coach} from '../src/assistance.ts'
 import {kiteWords,stowed} from '../src/kite-trim.ts'
 import {kiteShape,kiteGrid} from '../src/kite.ts'
+import {girth,isDesign} from '../src/kite-art.ts'
 
 function sail(twa,wind,up,{side=1,boat='j80',seconds=45,hold=true}={}){
   const s=start(boat),c={...defaults(),wind},course=s.heading
@@ -69,4 +70,20 @@ test('el mando explica qué le pasa',()=>{
   assert.match(kiteWords({up:true,hoist:.5,fill:0,side:1},120,90),/Izando/)
   assert.match(kiteWords({up:true,hoist:1,fill:.1,side:1},80,50),/Flamea/)
   assert.match(kiteWords({up:true,hoist:1,fill:.3,side:1},175,170),/mayor/)
+})
+test('al trasluchar el puño pasa por delante sin saltos',()=>{
+  const size=kiteGrid.columns*kiteGrid.rows*3,last=new Float32Array(size),out=new Float32Array(size)
+  let ahead=Infinity
+  for(let i=0;i<=200;i++){
+    const side=1-i/100
+    const {clew,tack}=kiteShape(out,{up:true,hoist:1,fill:.3+.6*Math.abs(side),side},side>0?-165:165,4+i/100)
+    ahead=Math.min(ahead,clew[2]-tack[2])
+    if(i)for(let n=0;n<size;n++)assert.ok(Math.abs(out[n]-last[n])<.35,`salto ${Math.abs(out[n]-last[n])} en ${side}`)
+    last.set(out)
+  }
+  assert.ok(ahead<-1,'no pasa por delante')
+})
+test('el patrón se cose a la anchura del paño',()=>{
+  assert.ok(girth(0)>5.8&&girth(0)<6.5&&girth(.5)>girth(0)&&girth(1)<.3)
+  assert.ok(isDesign('polbo')&&!isDesign('toString')&&!isDesign(3))
 })

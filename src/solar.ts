@@ -18,3 +18,33 @@ export function solarVector(utc:number,lat:number,lon:number){
     y:Math.sin(phi)*Math.sin(delta)+Math.cos(phi)*meridian,
     z:Math.sin(phi)*meridian-Math.cos(phi)*Math.sin(delta)}
 }
+const turn=Math.PI/180,j2000=Date.UTC(2000,0,1,12)
+const sine=(degrees:number)=>Math.sin(degrees*turn)
+/** Direction of a body on the celestial sphere, in the same local frame. */
+export function skyVector(utc:number,lat:number,lon:number,ascension:number,declination:number){
+  const days=(utc-j2000)/86400000
+  const hour=(280.46062+360.98564737*days+lon-ascension)*turn
+  const phi=lat*turn,delta=declination*turn,meridian=Math.cos(delta)*Math.cos(hour)
+  return {x:-Math.cos(delta)*Math.sin(hour),
+    y:Math.sin(phi)*Math.sin(delta)+Math.cos(phi)*meridian,
+    z:Math.sin(phi)*meridian-Math.cos(phi)*Math.sin(delta)}
+}
+/** The moon to within half a degree: the largest terms of its longitude and
+    latitude, with the parallax that lowers it seen from the ground. */
+export function lunarVector(utc:number,lat:number,lon:number){
+  const d=(utc-j2000)/86400000
+  const anomaly=134.963+13.064993*d,node=93.272+13.22935*d,elongation=297.85+12.190749*d
+  const sun=357.529+.98560028*d
+  const along=(218.316+13.176396*d+6.289*sine(anomaly)+1.274*sine(2*elongation-anomaly)+.658*sine(2*elongation)
+    +.214*sine(2*anomaly)-.186*sine(sun))*turn
+  const above=(5.128*sine(node)+.281*sine(anomaly+node)+.278*sine(anomaly-node)+.173*sine(2*elongation-node))*turn
+  const tilt=23.439*turn
+  const x=Math.cos(above)*Math.cos(along)
+  const y=Math.cos(tilt)*Math.cos(above)*Math.sin(along)-Math.sin(tilt)*Math.sin(above)
+  const z=Math.sin(tilt)*Math.cos(above)*Math.sin(along)+Math.cos(tilt)*Math.sin(above)
+  const v=skyVector(utc,lat,lon,Math.atan2(y,x)/turn,Math.asin(z)/turn)
+  const low=v.y-.0166,size=Math.hypot(v.x,low,v.z)
+  const solar=(280.459+.98564736*d+1.915*sine(sun))*turn
+  const lit=(1-Math.cos(above)*Math.cos(along-solar))/2
+  return {x:v.x/size,y:low/size,z:v.z/size,lit}
+}

@@ -60,10 +60,10 @@ export function marineSky(){
   }
   const coverage=(x:number,y:number)=>cloud[2*((x+w)%w+w*Math.max(0,Math.min(h-1,y)))]/255
   function paint(horizon:T.Color,zenith:T.Color,sun:T.Vector3,glow:T.Color,
-    cover:number,evening:boolean,mist:boolean){
-    const shade=new T.Color(evening?0x544d70:mist?0x9da9b3:0x8196aa)
-    const rim=new T.Color(evening?0xf7ac8b:0xfffaf2)
-    const solar=new T.Color(0xfff2cc)
+    cover:number,evening:boolean,mist:boolean,night=false){
+    const shade=new T.Color(night?0x0b1220:evening?0x544d70:mist?0x9da9b3:0x8196aa)
+    const rim=new T.Color(night?0x4b5c7c:evening?0xf7ac8b:0xfffaf2)
+    const solar=new T.Color(night?0x7f95bd:0xfff2cc)
     const air=new T.Color(),tint=new T.Color(),layer=new T.Color()
     for(let j=0;j<h;j++){
       const theta=arc*(1-(j+.5)/h)

@@ -1,3 +1,4 @@
+import {moonlit} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {samilBeach,type Beach} from './beach-profile.ts'
 import {noise} from './noise.ts'
@@ -67,7 +68,7 @@ export function samilSurf(scene:T.Scene,height:Height,beach:Beach=samilBeach){
   g.setAttribute('color',rgba)
   g.setAttribute('uv',uv)
   const foam=foamTexture(true)
-  const material=new T.MeshBasicMaterial({map:foam,transparent:true,depthWrite:false,vertexColors:true,side:T.DoubleSide})
+  const material=moonlit(new T.MeshBasicMaterial({map:foam,transparent:true,depthWrite:false,vertexColors:true,side:T.DoubleSide}))
   const mesh=new T.Mesh(foamSheet(g),material)
   mesh.name=beach.name+' · retorno del agua'
   mesh.frustumCulled=false
