@@ -5,7 +5,7 @@ import {atEase,handsFor,onFeet,type Standing} from './crew-stand.ts'
 import {gasparAboard,gasparFor,gasparPending,grounds,type Ground} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {cockpit} from './j80-cockpit.ts'
-import {handleHeight,pivot} from './j80-tiller.ts'
+import {hinge as stickHinge,hingeHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
 import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
@@ -45,7 +45,7 @@ export function skipperPose(s:Watch,helm:number){
     [.723*side,.866-.1*shift,pivot[2]-.82-.5*shift]
   // The trunk goes with the arm: it leans in when the tiller is pushed away
   // and sits back when it is pulled. At the wheel it turns with the hands.
-  const yawT=-helm*.76,reach=1.14
+  const yawT=-helm*.76,reach=stickHinge
   const push=wheel?0:clamp(sin(yawT)*reach*side,-.7,.7)*(1-shift)
   const lean=s.heel*rad*.42+side*.03-(wheel?.05*Math.sin(helm*2.36):0)
   const pitch=(wheel?.225:.21+.45*shift)+.42*push
@@ -53,7 +53,7 @@ export function skipperPose(s:Watch,helm:number){
   const neck=at(body,0,.546,0)
   const head=turn(neck,.42*yaw+.22*sin(time*.73)+.1*sin(time*1.17),.065+(wheel?0:.24*shift)+bob,lean*.45)
   const frames:Frame[]=[body,head]
-  const base:V=[-sin(yawT)*reach,pivot[1]+handleHeight(reach),
+  const base:V=[-sin(yawT)*reach,pivot[1]+hingeHeight(),
     pivot[2]-cos(yawT)*reach]
   let grip:V=[0,0,0]
   // Axis inside each closed hand: the rim of the wheel or the extension.
@@ -489,11 +489,24 @@ function tailor(id:SkipperId,harness=false){
   }
   const trimCount=faces.length
   {
-    // J/80: a telescoping tiller extension with a swivel in the rubber grip.
+    // J/80: a telescoping tiller extension. Heights are fractions of the
+    // distance from the hinge to the end, radii are metres: rubber joint,
+    // 20 mm outer tube, locking collar, 16 mm inner tube and a 32 mm foam
+    // grip with shallow grooves and a rounded end.
     joint=14
-    profile([[0,.009,.009],[.6,.009,.009],[.61,.007,.007],[.84,.007,.007],
-      [.85,.014,.014],[1.018,.014,.014]],tread,8)
-    stripe(.57,.011,.011,.04,steel)
+    const anodised=0x22282c,rubber=0x15191c,foam=0x2e383d
+    profile([[-.004,.0118,.0118],[.014,.0122,.0122],[.022,.0066,.0066],
+      [.03,.0066,.0066],[.038,.0122,.0122],[.076,.0118,.0118]],rubber,12)
+    profile([[.074,.01,.01],[.52,.01,.01]],anodised,12)
+    profile([[.512,.0102,.0102],[.518,.0128,.0128],[.554,.0128,.0128],[.562,.0082,.0082]],steel,12)
+    profile([[.56,.008,.008],[.672,.008,.008]],0x9aa7ab,12)
+    const rows:Row[]=[[.664,.0082,.0082],[.67,.013,.013],[.68,.016,.016]]
+    for(let i=0;i<7;i++){
+      const y=.7+i*.042
+      rows.push([y+.036,.016,.016],[y+.042,.0146,.0146],[y+.048,.016,.016])
+    }
+    rows.push([1.004,.0155,.0155],[1.013,.012,.012],[1.018,.004,.004])
+    profile(rows,foam,12)
   }
   return {vertices,uv,faces,colors,joints,harnessStart,trimCount}
 }

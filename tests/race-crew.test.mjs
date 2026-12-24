@@ -7,13 +7,15 @@ import {buildFerry} from '../src/ferry.ts'
 import {helmPose,trafficHelm,trafficCrew,trimmerPose,raceCrew,playerCrew} from '../src/race-crew.ts'
 
 const crew=[{color:0xda5137},{color:0x167d85},{color:0xf2b536}]
+import {hingeHeight} from '../src/j80-tiller.ts'
 const state={boom:-37,heel:-19,time:7.5,boat:'j80'}
 
 test('La extensión alcanza la mano del timonel y se articula en la caña de cada J/80',()=>{
   for(const tiller of [-1,-.44,0,.44,1]){
     const {base,grip,frames}=helmPose(state,tiller)
     const shaft=frames[15],stick=frames[14]
-    const d=1.14,rise=.014+.21*d-.038*d*d
+    // La junta va encima de la madera de la caña.
+    const d=1.14,rise=hingeHeight()
     for(let i=0;i<3;i++){
       assert.ok(Math.abs(base[i]-(shaft.p[i]+rise*shaft.y[i]-d*shaft.z[i]))<1e-8)
       // The fist closes 5.5 cm before the end, on the axis of the stick.

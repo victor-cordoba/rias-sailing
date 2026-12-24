@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {hingeHeight} from '../src/j80-tiller.ts'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {skipperPose,buildSkipper} from '../src/skipper.ts'
@@ -36,7 +37,7 @@ test('Patrones · la figura cambia de banda, se agacha bajo la botavara y conser
           if(Math.abs(boom)>30)assert.equal(duck,0)
         }else if(boat==='j80'){
           close(base[0],1.14*Math.sin(.76*helm))
-          close(base[1],.83+.014+.21*1.14-.038*1.14**2)
+          close(base[1],.83+hingeHeight())
           close(base[2],4.045-1.14*Math.cos(.76*helm))
         }else if(Math.abs(boom)>=35){
           for(const index of [4,10]){
@@ -66,7 +67,8 @@ test('Seis patrones · una malla visible, pausa reproducible y retirada de la c�
     const mesh=active[0],geo=mesh.geometry
     meshes.add(mesh)
     const {position,normal,color}=geo.attributes
-    assert.ok(position.count<7500&&geo.index.count<42000)
+    // El prolongador torneado (junta, tubos y puño) suma unos 400 vértices.
+    assert.ok(position.count<7800&&geo.index.count<44500)
     assert.equal(position.count,color.count)
     assert.ok(geo.index.array.every(i=>i<position.count))
     assert.ok(position.array.every(Number.isFinite)&&normal.array.every(Number.isFinite))
