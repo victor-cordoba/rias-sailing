@@ -81,3 +81,15 @@ test('ILCA · el elástico despeja el rompeolas con cualquier altura de orza',()
     }
   }
 })
+
+test('ILCA · el motón de la escota va en cubierta, por delante de una bañera de frente recto',()=>{
+  const {cast,hull}=assemble()
+  const deck=cast(0,.1,[hull]).point.y
+  assert.ok(Math.abs(deck-.207)<.004)
+  assert.ok(cast(0,.1).point.y>deck+.12)
+  for(const s of [-1,1])assert.ok(Math.abs(cast(s*.25,.28,[hull]).point.y-.052)<.002)
+  // La cincha nace del frente de la bañera, no del suelo.
+  const root=cast(0,.29).point.y
+  assert.ok(root>.15&&root<.19)
+  assert.ok(Math.abs(cast(.1,.29).point.y-.052)<.002)
+})
