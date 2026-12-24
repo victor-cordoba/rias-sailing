@@ -9,8 +9,8 @@
 - **Río Lagares**: se abre al sur de Samil y se navega desde la boca hasta el puente de la avenida, con el muro del campo y la escollera. El casco cabe bajo el tablero; el palo, no. El fondo del río es del juego.
 - **Panxón y Monteferro**: puerto con dique, baliza, muelle y club; sobre el pueblo, el Templo Votivo do Mar, y en la cima, el Monumento á Mariña Universal.
 - **Baiona**: banderas a lo largo de todo el paseo y el club de yates con su mástil de señales.
-- **Pesqueros reales en O Berbés y grúas pórtico en Guixar**, a partir de modelos 3D.
-- **Fariña Express**: Land Rover real en la playa, en verde y en arena, y lancha de vigilancia real, en azul marino y en verde.
+- **Pesqueros reales en O Berbés**, con barcas varadas en la rampa, **grúas pórtico en Guixar** y grúas de astillero, a partir de modelos 3D.
+- **Fariña Express**: Land Rover real en la playa, en verde y en arena; lancha rápida de la Guardia Civil y patrullera de Aduanas de 22 m.
 - **La botavara, la vela y el palo chocan** con muelles, pilares y tableros de puente, no solo el casco.
 - **J/80 más fiel al barco real**: suelo de la bañera de fibra gris con antideslizante, tubo blanco del botalón en la amura de estribor, botavara anodizada clara y winches oscuros.
 
