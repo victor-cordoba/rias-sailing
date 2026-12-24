@@ -233,18 +233,18 @@ export function buildDinghy(boat:T.Group,tiller:T.Group,boom:T.Group){
   blade.finish()
   // One padded hiking strap with rolled edges, stitching and an adjustable
   // shock cord. Keep the arch clear of both boots as the sailor changes tack.
-  const strap=[[.395,.094,.012],[.435,.121,.028],[.491,.155,.04],[.637,.184,.041],
+  const strap=[[.245,.15,.012],[.275,.158,.028],[.34,.168,.04],[.637,.184,.041],
     [.809,.189,.041],[1.015,.186,.041],[1.19,.157,.04],[1.226,.153,.025],[1.24,.151,.014]]
   parts.loft(strap.map(([z,y,w]):Point[]=>[
     [-w+.005,y+.008,z],[0,y+.009,z],[w-.005,y+.008,z],[w,y+.004,z],
     [w,y-.004,z],[w-.005,y-.008,z],[-w+.005,y-.008,z],[-w,y-.004,z],[-w,y+.004,z]
   ]),black)
-  parts.panel(0,.051,.398,.116,.015,.049,.01,grey)
-  parts.rod([0,.063,.398],[0,.094,.395],.014,black)
-  parts.rod([-.016,.094,.395],[.016,.094,.395],.005,steel)
+  // The forward end is shackled to an eye on the front wall of the footwell.
+  parts.panel(0,.15,.236,.074,.034,.012,.005,grey)
+  parts.rod([-.016,.15,.245],[.016,.15,.245],.005,steel)
   parts.rod([-.016,.151,1.24],[.016,.151,1.24],.006,black)
   for(const s of [-1,1]){
-    aluminium.screw(.042*s,.066,.398,.005)
+    aluminium.rod([.027*s,.15,.236],[.027*s,.15,.244],.005,steel)
     for(let i=1;i<strap.length;i++){
       const [z,y,w]=strap[i-1],[v,h,b]=strap[i]
       parts.rod([s*(w-.008),y+.008,z],[s*(b-.008),h+.008,v],.00125,0x8d908a)

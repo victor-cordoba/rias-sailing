@@ -323,7 +323,7 @@ export async function makeScene(){
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
-    const seat=cat?1.12:dinghy?1.22:cruiser?4.24:2.53
+    const seat=cat?1.12:dinghy?.94:cruiser?4.24:2.53
     const side=seatOffset(active)
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1

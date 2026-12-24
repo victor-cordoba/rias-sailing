@@ -16,9 +16,12 @@ export function fabric(x:number,z:number){
 export function catFrame(z:number){
   const r=Math.max(0,z-bow)
   const fore=Math.max(0,1-r/2.34),aft=Math.max(0,(r-2.34)/2.71)
-  const w=.205-.201*fore**2.73-.053*aft**2.08
+  // A finer entry: the forward third narrows sooner than before.
+  const w=.205-.201*fore**2.5-.053*aft**2.08
   // Loaded waterline is 35 mm above the profile datum.
-  const bottom=.373-.665*Math.sqrt(1-Math.exp(-1.96*r))+.315*(r/5.05)**2.07
+  // Raked stem. The keel line sweeps up to the tip over the first metre
+  // instead of dropping plumb from it.
+  const bottom=.373-.6725*(1-Math.exp(-2.3*r))+.315*(r/5.05)**2.07
   const edge=.269+.24*fore**2.27+.072*aft**1.7
   return {w,bottom,edge}
 }
