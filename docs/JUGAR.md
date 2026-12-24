@@ -4,7 +4,7 @@
 
 ### Si va a tirones
 
-El juego baja solo la resolución cuando el móvil va justo y la recupera cuando sobra. En **Ajustes → Imagen** se lee cómo está. Para medirlo, abre `/?medir`, deja el móvil quieto algo más de dos minutos y pulsa **Compartir**. Con la batería en ahorro, el iPhone no pasa de 30 imágenes por segundo.
+El juego baja solo la resolución cuando el móvil va justo y la recupera cuando sobra. En **Ajustes → Juego** se lee cómo está. Para medirlo, abre `/?medir`, deja el móvil quieto algo más de dos minutos y pulsa **Compartir**. Con la batería en ahorro, el iPhone no pasa de 30 imágenes por segundo.
 
 ### Leer los catavientos · En pruebas en la rama de barcos
 
@@ -14,7 +14,7 @@ Cuando el viento aparente cae, las dos cintas cuelgan. Con el viento muy de popa
 
 ### Volar sobre un patín · Cat 16 en pruebas
 
-En navegación libre abre **Ajustes → Salida → Embarcación**. Elige **Cat 16**. Deja mar por delante y pulsa **Probar al través · 20 kn**. La prueba mantiene tu posición y pone viento por estribor, la mayor en automático y los dos tripulantes en el trapecio. Cierra ajustes para navegar. También puedes abrir `/?barco=cat16&trapecio=doble`.
+En navegación libre abre **Ajustes → Barco**. Elige **Cat 16**. Deja mar por delante y pulsa **Probar con 20 kn de viento**. La prueba mantiene tu posición y pone viento por estribor, la mayor en automático y los dos tripulantes en el trapecio. Cierra ajustes para navegar. También puedes abrir `/?barco=cat16&trapecio=doble`.
 
 1. Mira el casco de barlovento. Cuando aparezca **Vuelo**, la cifra en centímetros indica cuánto se separa su fondo del nivel medio. Una ola puede seguir rozándolo.
 2. Toca **Trapecio** y compara **Los dos a bordo**, **Solo el proel fuera** y **Doble trapecio** al mismo rumbo. Cuanto más peso saques por la banda alta, menos escorarás. Si sube demasiado, amolla la mayor. Con **Automático** la tripulación responde a la presión del viento.
@@ -24,21 +24,21 @@ Es un modelo de juego. Tiene la escora limitada a 30°. El ejercicio de vuelco y
 
 ### Salir desde la carta
 
-En **Ajustes → Salida**, pulsa **Elegir salida en carta**. También puedes abrir la tarjeta de ubicación y pulsar la chincheta. Toca en el agua, comprueba la posición y pulsa **Confirmar**. El casco necesita espacio para girar. Si pasa un barco, el juego vuelve a comprobar el hueco justo antes de trasladarte. El traslado abre navegación libre y empieza una derrota nueva. **Cancelar** conserva tanto tu ruta como tu marca.
+En **Ajustes → Salida**, pulsa **Elegir otro punto en la carta**. También puedes abrir la tarjeta de ubicación y pulsar la chincheta. Toca en el agua, comprueba la posición y pulsa **Confirmar**. El casco necesita espacio para girar. Si pasa un barco, el juego vuelve a comprobar el hueco justo antes de trasladarte. El traslado abre navegación libre y empieza una derrota nueva. **Cancelar** conserva tanto tu ruta como tu marca.
 
 Pulsa **Capas** para ver las miniaturas y la leyenda. Arrastra el mapa y pellizca para ampliar. Con el mapa enfocado, usa las flechas para desplazarlo, Mayús y flecha para afinar, + y − para el zoom y Entrar para elegir el centro. Escape cierra primero las capas o cancela la selección.
 
 ### Baiona desde Vigo o Rodas
 
-En **Ajustes → Salida → Paseos guiados** elige **Vigo ⇄ Baiona** o **Rodas ⇄ Baiona**. La primera vuelta suma unas 26,5 mn y la segunda 13,1 mn. El barco se detiene frente a Monterreal. Pulsa **▶** para volver al puerto de origen. También puedes tomar la caña y acercarte por tu cuenta al puerto de La Pinta. Las distancias son las de los paseos simulados.
+En **Ajustes → Salida → Paseos con piloto** elige **Vigo ⇄ Baiona** o **Rodas ⇄ Baiona**. La primera vuelta suma unas 26,5 mn y la segunda 13,1 mn. El barco se detiene frente a Monterreal. Pulsa **▶** para volver al puerto de origen. También puedes tomar la caña y acercarte por tu cuenta al puerto de La Pinta. Las distancias son las de los paseos simulados.
 
 ### Prueba de sonido
 
-En **Ajustes → Viento y mar**, toca el altavoz. Se oyen dos campanadas incluso en pausa. Con **Probar** puedes repetirlas. La barrita bajo el volumen sigue la señal de sonido. Si el mar está en pausa, pulsa ▶ para navegar. El mismo altavoz controla Fariña Express desde la selección y durante la carrera. Al arrancar oirás el motor al ralentí mientras se carga la lancha.
+En **Ajustes → Juego**, toca el altavoz. Se oyen dos campanadas incluso en pausa. Con **Probar** puedes repetirlas. La barrita bajo el volumen sigue la señal de sonido. Si el mar está en pausa, pulsa ▶ para navegar. El mismo altavoz controla Fariña Express desde la selección y durante la carrera. Al arrancar oirás el motor al ralentí mientras se carga la lancha.
 
 ### ¿Quién lleva el barco?
 
-Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Salida → Tripulante** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Infiesta**, **Grumete Patoso**, **Capitán Nemo** o **Gaspar**. El juego recuerda la elección en este navegador. Toca **Ver** junto al nombre para seguir sus movimientos. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
+Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Toca un retrato, o desliza rápido sobre la persona, para pasar a otra. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Barco → Cambiar** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Infiesta**, **Grumete Patoso**, **Capitán Nemo** o **Gaspar**. El juego recuerda la elección en este navegador. Para seguir sus movimientos, elige **Tripulante** en el botón del timón. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.
 
 El J/80 se gobierna con caña y prolongador. En el ILCA observa cómo el patrón baja la cabeza bajo la botavara al cambiar de banda. En el Oceanis hay dos ruedas. Para ver a Gaspar con gorra, gafas y su equipo de música, abre `?tripulante=gaspar&vista=tripulante` y sal del encuadre limpio para que aparezcan los controles.
 
@@ -65,11 +65,11 @@ Si largas tarde, el foque se acuartela y frena. Si largas pronto, flamea antes d
 
 **Ver repetición**, en el menú del logo y al terminar la regata, vuelve a pasar lo navegado: hasta seis minutos. Puedes mover la barra, ir de ×0,25 a ×4, girar la cámara o subir a bordo. Al salir, el barco sigue donde estaba.
 
-Tu mejor regata queda guardada en el dispositivo. En la siguiente navega a tu lado un barco translúcido que repite aquella marca. No choca ni quita viento. Se quita en **Ajustes → Salida → Barco fantasma**.
+Tu mejor regata queda guardada en el dispositivo. En la siguiente navega a tu lado un barco translúcido que repite aquella marca. No choca ni quita viento. Se quita en **Ajustes → Juego → Barco fantasma en regata**.
 
 ### Juega sin red
 
-Abre **Ajustes → Imagen** y toca **Guardar para jugar sin red**. Baja el juego entero, unos 26 MB, así que conviene hacerlo con wifi. Desde entonces se abre también sin cobertura y la copia se pone al día sola cuando sale una versión nueva. El mismo botón la borra.
+Abre **Ajustes → Juego** y toca **Guardar para jugar sin red**. Baja el juego entero, unos 26 MB, así que conviene hacerlo con wifi. Desde entonces se abre también sin cobertura y la copia se pone al día sola cuando sale una versión nueva. El mismo botón la borra.
 
 En el iPhone, añádelo antes a la pantalla de inicio (**Compartir → Añadir a pantalla de inicio**) y guarda la copia desde ese icono, porque no comparte los datos con Safari.
 
@@ -109,13 +109,13 @@ En navegación libre, una isla o un monte a barlovento quita viento, y lo que ll
 
 ### Navega de noche
 
-En **Ajustes → Luz simulada** elige **Noche de luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
+En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
 
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
 
-En **Ajustes → Salida → Spinnaker** eliges el dibujo de la vela: Cruz de Santiago (la de serie), A Pinta, Sol de Cíes, Polbo, Marejada o Verbena. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
+En **Ajustes → Barco → Spinnaker** eliges el dibujo de la vela: Cruz de Santiago (la de serie), A Pinta, Sol de Cíes, Polbo, Marejada o Verbena. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
 
 ### Vuelco en vela ligera
 
@@ -129,7 +129,7 @@ También puedes mantener **Espacio** con el botón enfocado. Esta maniobra es un
 
 ### Regata de Vigo
 
-Toca **Capitán → Regata** o abre [la salida](https://sailing.victorcordoba.com/?modo=regata). Compites en un J/80 contra Sálvora, Ons y Arousa. En la primera manga puedes activar **Ajustes → Salida → Mayor automática** para concentrarte en la caña.
+Toca **Capitán → Regata** o abre [la salida](https://sailing.victorcordoba.com/?modo=regata). Compites en un J/80 contra Sálvora, Ons y Arousa. En la primera manga puedes activar **Ajustes → Barco → Mayor automática** para concentrarte en la caña.
 
 1. Tienes diez segundos de preparación. Ya llevas arrancada. El barco sale ciñendo. Mantén el rumbo hasta que la línea entre las dos boyas rojas cambie de ámbar a verde. Si tu proa cruza antes, vuelve al lado de salida y cruza otra vez.
 2. La boya A está justo contra el viento, así que hay que ceñir y virar. Sigue la flecha. Cuando ponga **Vira**, lleva la caña a fondo hacia la vela y céntrala al llegar a la otra amura. Con **Deja paso**, cae un poco y pasa por la popa del rival.
@@ -142,17 +142,17 @@ Sales con escota manual. La mayor automática que usabas en el paseo se recupera
 
 ### Una visita por la proa
 
-En navegación libre, mantén arrancada en aguas despejadas y mira a ambas bandas. A veces verás dos o tres arroaces acompañando al barco. Si aparece Gaspar, espera unos segundos. Puede cruzar la proa de un salto. Los avisos y el sonido del agua acompañan a los saltos. Son encuentros simulados. En **Ajustes → Viento y mar → Fauna** puedes desactivarlos.
+En navegación libre, mantén arrancada en aguas despejadas y mira a ambas bandas. A veces verás dos o tres arroaces acompañando al barco. Si aparece Gaspar, espera unos segundos. Puede cruzar la proa de un salto. Los avisos y el sonido del agua acompañan a los saltos. Son encuentros simulados. En **Ajustes → Tiempo → Delfines y Gaspar** puedes desactivarlos.
 
 - [Salir con los arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o [con Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar). Los enlaces preparan un encuentro en la boca de la ría. Deja que el velero avance sin girar. El primer salto llega hacia el segundo 3 y Gaspar cruza hacia el 9. Para repetir, toca el capitán y reinicia.
-- **Imagen → Mirar desde la amura de estribor** te lleva al costado. Arrastra para buscar la otra banda. **Volver a la bañera** te devuelve al gobierno.
+- El encuentro se abre con la cámara **Amura** mirando hacia proa. Arrastra para buscar la otra banda. El botón del timón te lleva a las demás cámaras.
 - **Imagen → Calidad gráfica → Cine** añade el reflejo en movimiento de la escena 3D sobre el mar. Si el movimiento pierde fluidez vuelve a **Equilibrada**, o a **Ahorro** en un móvil justo. [Comparar desde el J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco&calidad=cine).
 
 ### Salir a navegar
 
 **Flota en navegación libre**. En el engranaje elige **Embarcación**. Abre [J/80](https://sailing.victorcordoba.com/?barco=j80&vista=barco), [Oceanis 34.1](https://sailing.victorcordoba.com/?barco=oceanis&vista=barco) o [ILCA 7](https://sailing.victorcordoba.com/?barco=ilca&vista=barco) para ver el casco en pausa. Toca **Mandos** y después **Seguir**. La rueda gira la proa hacia el mismo lado. Con la caña la proa gira hacia la banda opuesta. La escuela y los paseos guiados usan el J/80. Selecciona **Ría · Navegación libre** en el capitán para recuperar tu barco.
 
-**La escota de cerca**. Abre **Ajustes → Imagen** y toca **Ver winche y escota** o **Ver polea y escota**. Arrastra para girar alrededor del herraje. Prueba directamente el [J/80](https://sailing.victorcordoba.com/?barco=j80&vista=aparejo), el [Oceanis](https://sailing.victorcordoba.com/?barco=oceanis&vista=aparejo) o el [ILCA](https://sailing.victorcordoba.com/?barco=ilca&vista=aparejo). Toca **Mandos** para recuperar el panel y el icono del velero para volver al exterior.
+**La escota de cerca**. Toca el botón del timón y elige **Winche**, **Escota** o **Carro**, según el barco. Arrastra para girar alrededor del herraje. Prueba directamente el [J/80](https://sailing.victorcordoba.com/?barco=j80&vista=aparejo), el [Oceanis](https://sailing.victorcordoba.com/?barco=oceanis&vista=aparejo) o el [ILCA](https://sailing.victorcordoba.com/?barco=ilca&vista=aparejo). Toca **Mandos** para recuperar el panel y el icono del velero para volver al exterior.
 
 **Desde el iPad**. Toca el capitán para abrir la escuela y reiniciar. El engranaje abre **Salida** con el mapa de la zona, los paseos plegados y el barco. **Viento y mar** regula el viento, la marea y el sonido opcional de la ría. Los grados verdes indican la procedencia náutica. Si lees **Del 015°**, la flecha sigue el aire que se dirige al 195°. Toca Rumbo para ver las dos direcciones. En el ILCA 7, abre **Salida**, mueve la orza y compara escora y abatimiento al través. **Imagen** reúne los primeros planos, la luz y la calidad. La tarjeta de ubicación abre la carta con el norte arriba. La proa es blanca y el sector verde corresponde a la vista. Arriba, junto a los prismáticos, el icono de cubierta te lleva a bordo y el velero completo vuelve al exterior. Usa `?vista=barco` para ver de cerca el casco y arrastra para girar la cámara. Añade `?vista=lonja` al final de la dirección del juego para abrir Cangas en pausa. Toca **Mandos** para ver la demora y la distancia a la lonja. Cierra **Prismáticos** y pulsa **Seguir** para navegar desde ahí. También puedes abrir `vigo`, `dique`, `rodeira`, `rande`, `rodas`, `cantil` y `faro`. Cada enlace usa una salida ya existente. Al abrir los prismáticos, el selector agrupa al principio las referencias que estaban a menos de una milla en ese momento. La distancia se actualiza mientras navegas.
 
@@ -160,7 +160,7 @@ En navegación libre, mantén arrancada en aguas despejadas y mira a ambas banda
 
 El segundo bloque separa el viento real simulado en ámbar del aparente en azul. El aparente combina el viento con el movimiento del barco. Las dos flechas siguen la cámara, incluso en pausa. Para ver por qué banda entra el viento abre **Viento y mar**.
 
-**Sal a navegar frente al Náutico de Vigo.** Abre **Ajustes → Salida → Zona de salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
+**Sal a navegar frente al Náutico de Vigo.** Abre **Ajustes → Salida → Salir desde** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
 **Para ver la costa sin mandos**, pulsa **Pausa** y después **Paisaje** junto a los prismáticos. En pantallas estrechas se muestra solo el icono de encuadre. Puedes arrastrar la vista sin mover el barco. **Mandos** o la tecla Escape recuperan el panel y mantienen la pausa. Si no arrastras, se conserva la referencia elegida. Para probarlo frente al granito de Cíes, elige **Cantil · Oeste do Lago** y apunta los prismáticos a **Cantil do Lago** antes de ocultar el panel.
 
@@ -168,7 +168,7 @@ En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mi
 
 ## Para explorar la costa de cerca
 
-Abre **Ajustes → Salida → Zona de salida**. Estas opciones corresponden a la rama de desarrollo posterior a 0.12.0. Puedes tocar los prismáticos y elegir una referencia sin cambiar el rumbo.
+Abre **Ajustes → Salida → Salir desde**. Estas opciones corresponden a la rama de desarrollo posterior a 0.12.0. Puedes tocar los prismáticos y elegir una referencia sin cambiar el rumbo.
 
 - En **Illas de San Simón** busca los tres arcos entre San Simón y San Antón. El canal bajo el puente está cerrado para los veleros. La salida **San Simón** sigue en la ensenada y conserva su recorrido.
 - En **Bouzas · Terminal** verás el costado del portacoches *Cíes*. Prueba a cambiar la altura del mar y sigue los cabos del barco hasta los noráis.
@@ -181,15 +181,15 @@ Abre **Ajustes → Salida → Zona de salida**. Estas opciones corresponden a la
 
 ## Por Rande hasta San Simón y las Cíes
 
-1. Abre **Ajustes → Salida → Paseos guiados** y toca **Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **▶▶** junto al reloj para acelerar o toca la caña para gobernar.
-2. Al llegar a San Simón, deja el barco en pausa. En **Ajustes → Salida → Paseos guiados** elige **Continuar a Cíes**. Al aceptar, el viento simulado cambia de dirección. Regresas bajo el puente y pasas por Vigo antes de Rodas. Abre **Carta** para comprobar la derrota.
+1. Abre **Ajustes → Salida → Paseos con piloto** y toca **Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **▶▶** junto al reloj para acelerar o toca la caña para gobernar.
+2. Al llegar a San Simón, deja el barco en pausa. En **Ajustes → Salida → Paseos con piloto** elige **Continuar a Cíes**. Al aceptar, el viento simulado cambia de dirección. Regresas bajo el puente y pasas por Vigo antes de Rodas. Abre **Carta** para comprobar la derrota.
 3. Desde la pausa de Rodas puedes seguir al faro o elegir **Volver a Vigo**. El regreso también está disponible tras volver del faro. En Vigo puedes volver a entrar en la ría. Cada enlace conserva el casco, el tiempo y la trayectoria. Pulsar **Seguir** tras una llegada final te devuelve la caña. **↻** reinicia el tramo actual.
 
 Los paseos utilizan viento prefijado y la física del juego. La elección de ruta y el paso entre obstáculos carecen de validez náutica.
 
 ## Ida y vuelta entre los puertos
 
-Elige **Ajustes → Salida → Paseos guiados → Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona **Dique de Cangas** para ver la escollera o **Morro de Cangas** para mirar al extremo oriental, junto a la bocana. Elige **Lonja de Cangas** para ver los dos pabellones, las escalas y la fachada de carga hacia el oeste. A estribor del morro puedes buscar Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
+Elige **Ajustes → Salida → Paseos con piloto → Vigo ⇄ Cangas**. Sales del Náutico con viento simulado de 12 kn del 032°. El piloto te deja en pausa frente a la escollera de Cangas. En **Prismáticos**, toca **Mirada libre** y selecciona **Dique de Cangas** para ver la escollera o **Morro de Cangas** para mirar al extremo oriental, junto a la bocana. Elige **Lonja de Cangas** para ver los dos pabellones, las escalas y la fachada de carga hacia el oeste. A estribor del morro puedes buscar Rodeira. La cámara sigue esa referencia mientras el barco se mueve. Arrastra sobre el paisaje para soltarla. El encuadre depende de la orografía y de la visibilidad.
 
 Pulsa **Seguir** para regresar a Vigo con el mismo barco. Puedes tomar la caña en cualquier momento. La escala pausa la navegación frente al dique, sin amarrar. Desde Vigo prueba los prismáticos sobre el club, la Estación Marítima y A Laxe. Las referencias de observación pueden estar en tierra. No son destinos del piloto.
 
@@ -197,7 +197,7 @@ Pulsa **Seguir** para regresar a Vigo con el mismo barco. Puedes tomar la caña 
 
 En **Cíes · Rodas**, elige **Prismáticos → Boyas de baño · Rodas**. Abre **Carta** para ver la fila de puntos amarillos sobre el arenal. Las boyas son elementos blandos y simulados, sin efecto de colisión. No indican el balizamiento actual de las islas.
 
-Para reconocer las islas elige **Ajustes → Salida → Zona de salida → Boca de la ría**. Toca **Prismáticos → Mirada libre** y alterna entre **Monteagudo**, **Illa do Faro** y **San Martiño**. En **Cíes · Rodas** verás el arenal de cerca. Busca **Peirao de Rodas** y **Faro de Cíes** con los prismáticos. Cuando la loma tapa la torre aparece **Tras el relieve**. Para verla desde el oeste, cambia el punto de salida a **Atlántico · Faro de Cíes** y selecciona de nuevo el faro.
+Para reconocer las islas elige **Ajustes → Salida → Salir desde → Boca de la ría**. Toca **Prismáticos → Mirada libre** y alterna entre **Monteagudo**, **Illa do Faro** y **San Martiño**. En **Cíes · Rodas** verás el arenal de cerca. Busca **Peirao de Rodas** y **Faro de Cíes** con los prismáticos. Cuando la loma tapa la torre aparece **Tras el relieve**. Para verla desde el oeste, cambia el punto de salida a **Atlántico · Faro de Cíes** y selecciona de nuevo el faro.
 
 Con una referencia seleccionada, pulsa **Carta**. El rombo ámbar indica su posición y la línea de puntos marca la dirección desde el barco. Sin una marca o paseo en curso verás su demora y distancia. Cierra con **×** para volver a la misma vista. Mirar una referencia deja el piloto y tu destino intactos.
 
@@ -205,17 +205,17 @@ El color del agua es orientativo y carece de valor náutico.
 
 ## Paseo guiado de San Simón a Cíes
 
-Abre **Ajustes → Salida → Paseos guiados → San Simón → Cíes**. Empiezas una partida nueva con 12 nudos del 345°. El piloto mueve la caña y la escota, pasa bajo Rande, se aproxima al Náutico de Vigo y deja el juego en pausa al alcanzar Rodas. **Seguir** te permite explorar desde ahí.
+Abre **Ajustes → Salida → Paseos con piloto → San Simón → Cíes**. Empiezas una partida nueva con 12 nudos del 345°. El piloto mueve la caña y la escota, pasa bajo Rande, se aproxima al Náutico de Vigo y deja el juego en pausa al alcanzar Rodas. **Seguir** te permite explorar desde ahí.
 
-Si prefieres continuar por el Freu da Porta, en la pausa de Rodas abre **Ajustes → Salida → Paseos guiados → Continuar al faro**. El mismo barco sale entre Illa do Faro y San Martiño. Se mantienen la derrota, la velocidad, la posición y el tiempo. Con viento simulado de 12 nudos del 345°, al terminar el tramo abre **Prismáticos → Faro de Cíes** para mirar hacia la isla desde el Atlántico.
+Si prefieres continuar por el Freu da Porta, en la pausa de Rodas abre **Ajustes → Salida → Paseos con piloto → Continuar al faro**. El mismo barco sale entre Illa do Faro y San Martiño. Se mantienen la derrota, la velocidad, la posición y el tiempo. Con viento simulado de 12 nudos del 345°, al terminar el tramo abre **Prismáticos → Faro de Cíes** para mirar hacia la isla desde el Atlántico.
 
-Desde la pausa del faro, abre **Ajustes → Salida → Paseos guiados → Volver a Rodas**. Al aceptar, el viento simulado rola al sur y el piloto vuelve por el Freu sin mover el casco de sitio. **Seguir** permite gobernar por tu cuenta. Para salir directamente del faro elige **Faro → Rodas**. El reinicio vuelve al origen del tramo activo.
+Desde la pausa del faro, abre **Ajustes → Salida → Paseos con piloto → Volver a Rodas**. Al aceptar, el viento simulado rola al sur y el piloto vuelve por el Freu sin mover el casco de sitio. **Seguir** permite gobernar por tu cuenta. Para salir directamente del faro elige **Faro → Rodas**. El reinicio vuelve al origen del tramo activo.
 
 En **Zona de salida → Nosa Señora · Cala**, mira con los prismáticos hacia **Praia de Nosa Señora** y **Peirao de Carracido**. En la carta puedes comprobar la línea de visión o marcar la cala como destino. El último tramo hasta el embarcadero exige gobierno manual.
 
 **Puerto de Vigo.** Elige **Marina · Vigo** para mirar a los pantalanes o a la marina con los prismáticos. Prueba **Trasatlánticos · Vigo → Prismáticos → Rótulo VIGO** para observar de frente la Estación Marítima. El rumbo del velero y la dirección de la cámara son independientes.
 
-**Marea manual.** En Rodas, pulsa **Pausa**, apunta los **Prismáticos** a **Playa de Rodas** y abre **Ajustes → Viento y mar → Marea manual**. Alterna el nivel de partida y **+1,2 m** para ver la subida del agua. En la carta, las franjas ocres siguen cerradas al paso. El nivel elegido se conserva al cambiar de salida hasta que vuelvas a elegir el inicial o recargues la página. Es una simulación sin referencia a la hora ni al cero hidrográfico.
+**Marea manual.** En Rodas, pulsa **Pausa**, apunta los **Prismáticos** a **Playa de Rodas** y abre **Ajustes → Tiempo → Marea**. Alterna **Normal** y **+1,2 m** para ver la subida del agua. En la carta, las franjas ocres siguen cerradas al paso. El nivel elegido se conserva al cambiar de salida hasta que vuelvas a elegir el inicial o recargues la página. Es una simulación sin referencia a la hora ni al cero hidrográfico.
 
 Para ver las rompientes más cerca elige **Zona de salida → Cantil · Oeste do Lago** y usa **Prismáticos → Cantil do Lago**. Con **Lago dos Nenos · Oeste** tendrás el dique de frente.
 
@@ -228,7 +228,7 @@ Para hacer solo el tramo de ida elige **Rodas → Faro de Cíes**. Para observar
 
 ## El dique del Lago dos Nenos y el mar de fondo
 
-Elige **Ajustes → Salida → Zona de salida → Lago dos Nenos · Oeste**. Pulsa **Prismáticos → Dique do Lago**. Desde el oeste se ven la escollera y la franja baja entre las dos islas. Abre **Carta → Ortofoto**. Junta dos dedos para ver el conjunto o sepáralos para ampliar alrededor del punto elegido. La carta usa la ortofoto local que ya está en memoria para la escena. Al terminar el gesto se conserva la marca. También se pueden usar los botones + y −.
+Elige **Ajustes → Salida → Salir desde → Lago dos Nenos · Oeste**. Pulsa **Prismáticos → Dique do Lago**. Desde el oeste se ven la escollera y la franja baja entre las dos islas. Abre **Carta → Ortofoto**. Junta dos dedos para ver el conjunto o sepáralos para ampliar alrededor del punto elegido. La carta usa la ortofoto local que ya está en memoria para la escena. Al terminar el gesto se conserva la marca. También se pueden usar los botones + y −.
 
 Para ver las rompientes de cerca, selecciona **Cantil · Oeste do Lago → Prismáticos → Cantil do Lago**. Pulsa **Pausa** y cambia el nivel manual de 0 a +1,2 m. Sigue la base de la roca y el borde de la espuma. El cambio de nivel es una simulación para jugar y no indica profundidad disponible.
 
@@ -238,12 +238,12 @@ Prueba **A bordo** a ambos lados de las islas y a ritmo normal. Compara el cabec
 
 La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la referencia de salida más cercana. Tócala para abrir la carta. Elige un destino de la lista o pulsa sobre el agua. Al cerrarla, la tarjeta muestra las millas que quedan y el tiempo aproximado si mantienes la velocidad de acercamiento actual. La línea recta puede cruzar tierra y obstáculos. El indicador naranja señala la dirección de las marcas situadas fuera de la tarjeta. El juego usa la posición del barco, sin pedir la ubicación del dispositivo.
 
-- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro. Para manejar la pieza tridimensional, abre **Ajustes → Imagen → Ver caña y escota en 3D**. Arrastra sobre la caña y pulsa **Ver proa** para recuperar la vista hacia delante.
+- **Caña**. Desliza el mango en arco alrededor del perno. La proa gira al lado contrario de la caña. Al soltar, vuelve al centro. Para manejar la pieza tridimensional, toca el botón del timón de la barra superior hasta la cámara **Caña** (**Rueda** en el Oceanis). Arrastra sobre la caña para gobernar, o sobre el resto de la imagen para mirar alrededor, hacia las velas o el rumbo.
 - **Mayor**. Toca el cabo y arrastra hacia abajo para cazar. Desliza hacia arriba para amollar. Puedes levantar el dedo y volver a coger el cabo sin cambiar el ajuste. La mordaza mantiene lo cazado. Prueba ambas manos a la vez. En Paseo, el ajuste automático de la mayor desactiva este gesto.
 
 ## Escuela de vela
 
-En **Ajustes → Salida** elige **Mayor automática** para que la mayor se ajuste sola o **Manual** para gobernarla manualmente. La escuela siempre usa trimado manual. El consejo de trimado y la VMG al viento se calculan con el modelo actual. Puedes cambiar la iluminación y la resolución de la imagen.
+En **Ajustes → Barco**, activa **Mayor automática** para que la mayor se ajuste sola, o déjala apagada para llevar tú la escota. La escuela siempre usa trimado manual. El consejo de trimado y la VMG al viento se calculan con el modelo actual. Puedes cambiar la iluminación y la resolución de la imagen.
 
 **Carta** muestra el relieve, la trayectoria, el rumbo, la posición y el viento manual. Cambia a **Ortofoto**, **Relieve** o **Simplificada**. Toca el agua para marcar un destino y ver su demora y distancia en millas. Ante una colisión o varada, **↻** vuelve a tu salida. **Ría** recupera la navegación libre desde la escuela.
 
@@ -279,8 +279,8 @@ Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**
 | --- | --- | --- |
 | Caña | Gira la caña en arco y suelta para centrar | ← y → |
 | Mayor | Arrastra el cabo hacia abajo para cazar o hacia arriba para amollar. Los grados limitan la apertura y el porcentaje estima la carga | ↑ y ↓ |
-| Cámara | Alterna **A bordo** y **Exterior** | Tab y Enter sobre el botón |
-| Condiciones | Abre **Ajustes → Viento y mar** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
+| Cámara | El botón del timón pasa por **Exterior**, **A bordo**, **Caña**, **Amura**, **Tripulante**, **De cerca** y **Winche**. La lista que aparece permite saltar a una | Tab y Enter sobre el botón |
+| Condiciones | Abre **Ajustes → Tiempo** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
 
 Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.
 

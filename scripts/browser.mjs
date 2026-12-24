@@ -38,13 +38,20 @@ async function check(width, height, built = false, extra = false) {
       await ui('skipper').click()
       await page.locator('summary').click()
       if(width===1194||width===390)await capture('ajustes')
-      await ui('image').click()
+      await page.locator('summary').click()
+      const seen=[]
+      for(let i=0;i<7;i++){
+        await ui('view').click()
+        seen.push(await ui('view').textContent())
+      }
+      assert.deepEqual(seen,['A bordo','Caña','Amura','Tripulante','De cerca','Winche','Exterior'])
       assert.equal(await ui('boat-view').isVisible(),true)
-      await ui('boat-view').click()
-      assert.equal(await ui('view').textContent(),'Exterior')
+      await ui('boat-view').evaluate(n=>n.click())
+      assert.equal(await ui('view').textContent(),'De cerca')
       await ui('pause').click()
       await landscape('barco')
       await ui('view').click()
+      await ui('chase-view').evaluate(n=>n.click())
       await ui('pause').click()
       assert.match(await ui('wind-indicator').textContent(),/015°/)
       assert.ok(await ui('wind-indicator').locator('.dial svg').evaluate(n=>n.style.transform.includes('rotate')))
@@ -171,6 +178,7 @@ async function check(width, height, built = false, extra = false) {
     async function shoreReview(indices){
       for(const i of indices){
         await page.locator('summary').click()
+        await ui('departure').click()
         const label=await ui('place').locator('option').nth(i).textContent()
         await ui('place').selectOption(String(i))
         await page.waitForFunction(name=>document.querySelector('#goal').textContent.includes(name),label)
@@ -317,14 +325,14 @@ async function check(width, height, built = false, extra = false) {
         }
         if(!extra&&[2,3,5].includes(i)){
           await page.locator('summary').click()
-          await ui('image').click()
+          await ui('weather').click()
           await ui('light').selectOption(i===2?'mist':i===3?'noon':'sunset')
           await page.locator('summary').click()
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
           await capture('luz-'+i)
           assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('dusk')),i===5)
           await page.locator('summary').click()
-          await ui('image').click()
+          await ui('weather').click()
           await ui('light').selectOption('afternoon')
           await page.locator('summary').click()
         }
@@ -389,13 +397,15 @@ async function check(width, height, built = false, extra = false) {
     }
     if(width===1194 && await ui('ria').getAttribute('aria-pressed')==='true'){
       await page.locator('summary').click()
-      await ui('assist').selectOption('auto')
+      await ui('craft').click()
+      await page.locator('[data-for=assist]').click()
+      assert.equal(await ui('assist').inputValue(),'auto')
       assert.equal(await ui('sheet').isDisabled(),true)
       await page.locator('summary').click()
     }
     if(built){
       await page.locator('summary').tap()
-      await ui('tours').tap()
+      await ui('departure').tap()
       await ui('atlantic').tap()
       await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Sur de Rodas'))
       await ui('pause').tap()
@@ -416,7 +426,7 @@ async function check(width, height, built = false, extra = false) {
     }
     if(width===390||built){
       await page.locator('summary').click()
-      await ui('tours').click()
+      await ui('departure').click()
       await ui('passage').click()
       await page.waitForFunction(()=>document.querySelector('#goal').textContent.includes('Vano de Rande'))
       assert.equal(await ui('wind-from').inputValue(),'345')
@@ -471,17 +481,15 @@ async function check(width, height, built = false, extra = false) {
     assert.match(backend, /WebGL 2/)
     await capture('exterior')
     await ui('view').click()
-    assert.equal(await ui('view').textContent(), 'Exterior')
+    assert.equal(await ui('view').textContent(), 'A bordo')
     await capture('banera')
     if(width===390||width===1194){
-      await page.locator('summary').click()
-      await ui('image').click()
-      await ui('helm-view').click()
-      await page.waitForFunction(()=>document.querySelector('#view').textContent==='Ver proa')
+      await ui('view').click()
+      assert.equal(await ui('view').textContent(),'Caña')
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
       await capture('cana')
       const cdp=await page.context().newCDPSession(page)
-      const deck=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{id:8,x,y:height*.5}]:[]})
+      const deck=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{id:8,x,y:height*.7}]:[]})
       await deck('touchStart',width*.5)
       await deck('touchMove',width*.62)
       await page.waitForFunction(()=>+document.querySelector('#tiller').value>5)
@@ -489,7 +497,10 @@ async function check(width, height, built = false, extra = false) {
       await deck('touchEnd')
       await page.waitForFunction(()=>+document.querySelector('#tiller').value===0)
       await ui('view').click()
-      assert.equal(await ui('view').textContent(),'Exterior')
+      assert.equal(await ui('view').textContent(),'Amura')
+      await capture('amura')
+      await ui('aboard-view').evaluate(n=>n.click())
+      assert.equal(await ui('view').textContent(),'A bordo')
     }
     await page.locator('summary').click()
     await ui('weather').click()
@@ -528,7 +539,7 @@ async function check(width, height, built = false, extra = false) {
     await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Caña'))
     assert.equal(await ui('sheet').inputValue(), '33')
     assert.equal(await ui('wind').inputValue(), '12')
-    assert.equal(await ui('view').textContent(), 'A bordo')
+    assert.equal(await ui('view').textContent(), 'Exterior')
     assert.equal(await ui('pause').textContent(), 'Pausa')
     await page.keyboard.down('ArrowLeft')
     await page.waitForFunction(() => {

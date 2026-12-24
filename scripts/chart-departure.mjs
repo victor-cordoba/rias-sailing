@@ -33,6 +33,7 @@ try{
   await tap('chart-close')
   assert.equal(await ui('place').inputValue(),'0')
   await page.locator('summary').tap()
+  await tap('departure')
   await tap('choose-place')
   const r=await map.boundingBox()
   await map.tap({position:{x:r.width*.7,y:r.height*.75}})
@@ -64,7 +65,7 @@ try{
     if(active)await shot('virada')
   }
   await page.locator('summary').tap()
-  await tap('tours')
+  await tap('departure')
   await tap('vigo-baiona')
   await page.waitForFunction(()=>document.getElementById('rate').textContent==='×32')
   await tap('pause')

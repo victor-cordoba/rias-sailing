@@ -220,7 +220,7 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 #line-order:focus-visible,#chain button:focus-visible,#gas:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
 /* Replay: only the water, the view button and this bar stay on screen. */
-body.replaying :is(footer,#lesson,#settings,#school,#game-chart,#rose,#skipper,#pause,#glass,#crew-view){display:none!important}
+body.replaying :is(footer,#lesson,#settings,#school,#game-chart,#rose,#skipper,#pause,#glass){display:none!important}
 #replay[hidden]{display:none}
 #replay{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 24px));
   box-sizing:border-box;padding:12px 14px;display:grid;gap:8px;border-radius:20px;color:#f4f7eb;
