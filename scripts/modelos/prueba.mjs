@@ -1,7 +1,7 @@
 // Capturas del banco de pruebas. Con `npm run dev` en marcha:
 //   node scripts/modelos/prueba.mjs <página> <carpeta> [puerto]
 // La página es prueba-farina (los coches de la playa), prueba-lancha (las
-// patrulleras) o prueba-puerto (pesqueros y barcas de O Berbés, grúas del astillero y de Guixar).
+// patrulleras), prueba-planeadora (la planeadora y la moto de agua) o prueba-puerto (pesqueros y barcas de O Berbés, grúas del astillero y de Guixar).
 import {writeFile,mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 const [,,pagina='prueba-farina',carpeta='/tmp/prueba',puerto='5173']=process.argv
@@ -21,6 +21,22 @@ const tomas={
     ['guardia-cerca',[1300,1,{from:[-5.5,2.6,7.5],to:[0,.9,0],fov:38}]],
     ['guardia-proa',[1300,1,{from:[6,2.4,-7],to:[0,.9,0],fov:38}]],
     ['popa',[700,0,{from:[-7,3,12],to:[0,1.6,0],fov:38}]]
+  ],
+  // La planeadora y la moto de agua: momento del juego, de dónde salen los
+  // metros de la cámara, cámara, si es la moto y quién la lleva.
+  'prueba-planeadora':[
+    ['selector',[{phase:'select'},'barco']],
+    ['selector-moto',[{phase:'select'},'barco',undefined,true]],
+    ['carrera',[{phase:'run',distance:300,x:0,speed:90},'barco']],
+    ['carrera-moto',[{phase:'run',distance:300,x:0,speed:90},'barco',undefined,true]],
+    ['popa',[{phase:'run',distance:300,x:0,speed:60},'barco',{from:[-4.2,2.8,8],to:[0,1,0],fov:38}]],
+    ['proa',[{phase:'run',distance:300,x:0,speed:60},'barco',{from:[4.5,2.4,-7],to:[0,.9,0],fov:38}]],
+    ['patron',[{phase:'run',distance:300,x:0,speed:60},'barco',{from:[-3.6,2.2,1.2],to:[-.2,1.6,1.5],fov:36}]],
+    ['fardos',[{phase:'run',distance:300,x:0,speed:60},'barco',{from:[2.4,2.9,-3.6],to:[0,.7,-.7],fov:36}]],
+    ['moto-popa',[{phase:'run',distance:300,x:0,speed:60},'barco',{from:[-2.6,1.9,4.6],to:[0,.7,0],fov:38},true]],
+    ['moto-proa',[{phase:'run',distance:300,x:0,speed:60},'barco',{from:[3,1.6,-4.5],to:[0,.7,0],fov:38},true]],
+    ['gaspar',[{phase:'run',distance:300,x:0,speed:60},'barco',{from:[-3.2,2.9,4.2],to:[0,1.4,1],fov:38},false,'gaspar']],
+    ['carga',[{phase:'loading',distance:0,loadTime:4.3},'barco']]
   ],
   'prueba-puerto':[
     ['pesquero',['berbes',[-58,-150],[-34,4.5,-92],[-58,2.5,-61],38]],
@@ -42,8 +58,9 @@ const page=await browser.newPage({viewport:{width:1280,height:720}})
 page.on('pageerror',e=>console.log('ERROR',e.message))
 page.on('response',r=>{if(r.status()>=400)console.log(r.status(),r.url())})
 page.on('console',m=>{if(m.type()!=='log'&&m.type()!=='debug')console.log(m.type(),m.text().slice(0,300),m.location().url)})
-const lancha=pagina==='prueba-lancha',toma=lancha?'chase':'shot'
-await page.goto('http://127.0.0.1:'+puerto+'/scripts/modelos/'+(lancha?'prueba-farina':pagina)+'.html'+(process.env.WEBGPU==='1'?'?webgpu':''))
+const lancha=pagina==='prueba-lancha',farina=lancha||pagina==='prueba-planeadora'
+const toma=lancha?'chase':farina?'take':'shot'
+await page.goto('http://127.0.0.1:'+puerto+'/scripts/modelos/'+(farina?'prueba-farina':pagina)+'.html'+(process.env.WEBGPU==='1'?'?webgpu':''))
 await page.waitForFunction('window.ready',null,{timeout:120000})
 await mkdir(carpeta,{recursive:true})
 // La ropa y los modelos llegan después del primer fotograma.

@@ -4,8 +4,8 @@
 <meta charset="utf-8"><base href="/"><body style="margin:0;background:#000">
 <script type="module">
 import * as T from 'three/webgpu'
-import {expressView} from '/src/express-view.ts'
-import {race,goal,pierX,cutter,visibleCutter} from '/src/express.ts'
+import {expressView,berth} from '/src/express-view.ts'
+import {race,goal,pierX,cutter,visibleCutter,freighterHull} from '/src/express.ts'
 const renderer=new T.WebGPURenderer({antialias:true,forceWebGL:!new URLSearchParams(location.search).has('webgpu')})
 await renderer.init()
 renderer.setSize(innerWidth,innerHeight)
@@ -39,6 +39,16 @@ window.chase=async(distance,team,view_)=>{
   origin=[boat.x,0,-boat.distance]
   for(let i=0;i<2;i++){view.draw(s);await new Promise(r=>requestAnimationFrame(r))}
   view.draw(s)
+  return renderer.domElement.toDataURL('image/jpeg',.9)
+}
+// Cualquier momento del juego. `where` es 'barco', 'carguero' o 'playa':
+// de ahí salen los metros de la cámara. Sin `view_`, la cámara del juego.
+window.take=async(state,where,view_,jet=false,pilot='sito',shot='deck')=>{
+  eye=view_
+  const s=Object.assign(race(jet),{time:20,cargo:6,loaded:6},state)
+  origin=where==='playa'?[pierX,1,-goal-19]:where==='carguero'?[freighterHull.x,0,-freighterHull.distance]:[s.phase==='select'?berth(jet,innerWidth/innerHeight):s.x,0,-s.distance]
+  for(let i=0;i<2;i++){view.draw(s,undefined,pilot,shot);await new Promise(r=>requestAnimationFrame(r))}
+  view.draw(s,undefined,pilot,shot)
   return renderer.domElement.toDataURL('image/jpeg',.9)
 }
 window.ready=true

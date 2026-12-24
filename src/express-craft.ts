@@ -61,6 +61,46 @@ function boxCars(cars:T.Group){
   steelwork.finish()
 }
 
+// The run is made in a centre-console RIB with four outboards or on a
+// three-seat water scooter. Each berth gives, in metres of the ship with
+// the bow towards -Z and the origin on the waterline, where the skipper
+// holds on, sits or stands, where his face ends up, and the cradle of each
+// bale. `afloat` turns true when the model has landed: until then, and
+// after a failed download, the drawn hull of express-power stays out.
+type P3=[number,number,number]
+export const afloat=[false,false]
+export const berths=[{
+  // Wheel on the aft face of the console, to port of the centreline.
+  wheel:[-.29,1.48,1.22] as P3,rim:[.17,.148,-.085] as P3,
+  hip:[-.29,1.31,1.86] as P3,foot:[.19,.46,1.9] as P3,face:2.19,
+  speaker:[.5,.36,1.95] as P3,stern:4.65,
+  bale:[.8,.42,.6] as P3,
+  slot:(side:number,row:number):P3=>[side*.42,.4+.032*row,.02-row*.7]
+},{
+  grip:[.4,1.03,-.45] as P3,
+  hip:[0,.85,.22] as P3,foot:[.48,.3,-.05] as P3,face:1.7,
+  speaker:[-.5,.22,.45] as P3,stern:1.95,
+  bale:[.44,.27,.31] as P3,
+  // Four on the aft platform and two strapped on top of them.
+  slot:(side:number,row:number):P3=>row<2?[side*.23,.34-.03*row,1.42+row*.32]:[side*.23,.6,1.58]
+}] as const
+export function runabout(ship:T.Group,jet:boolean){
+  const berth=new T.Group()
+  ship.add(berth)
+  if(typeof document==='undefined')return berth
+  model(jet?'moto-agua':'planeadora').then(boat=>{
+    boat.rotation.y=Math.PI
+    boat.traverse(o=>{
+      o.castShadow=o.receiveShadow=true
+      const mat=(o as T.Mesh).material as T.Material|undefined
+      if(mat?.transparent)mat.depthWrite=true
+    })
+    berth.add(boat)
+    afloat[jet?1:0]=true
+  },()=>{})
+  return berth
+}
+
 // The two services that chase the run. Vigilancia Aduanera sends a 22 m
 // patrol vessel in navy and white; the Guardia Civil, a cabin launch in
 // green and white. Bow towards -Z, origin on the waterline. The lights,

@@ -19,7 +19,7 @@ Cómo entra en el juego un modelo 3D ajeno. Antes de bajarlo: la licencia tiene 
    node scripts/modelos/prueba.mjs prueba-farina /tmp/capturas
    ```
 
-   `prueba-farina` enseña los coches de la playa, `prueba-lancha` las patrulleras y `prueba-puerto` los pesqueros de O Berbés y las grúas de Guixar. Con `WEBGPU=1` dibuja con WebGPU.
+   `prueba-farina` enseña los coches de la playa, `prueba-lancha` las patrulleras, `prueba-planeadora` la planeadora y la moto de agua con su patrón y sus fardos, y `prueba-puerto` los pesqueros de O Berbés y las grúas de Guixar. Con `WEBGPU=1` dibuja con WebGPU.
 
 Para mirar un modelo suelto, sin el juego: `node scripts/modelos/ver.mjs /modelos/guardia-civil.glb /tmp/capturas`.
 

@@ -1,3 +1,4 @@
+import {flatten,getBounds} from '@gltf-transform/functions'
 // Una receta por modelo ajeno. `eslora` es el largo final en metros.
 const de=(tex,root)=>root.listMaterials().filter(m=>
   [m.getBaseColorTexture(),m.getNormalTexture(),m.getMetallicRoughnessTexture(),m.getOcclusionTexture()].includes(tex))
@@ -125,6 +126,57 @@ async function lancha(sharp,tex,root,pintura){
 }
 
 export const recetas={
+  // Zodiac de DenisGLabrecque (CC BY 4.0): semirrígida de consola central,
+  // como planeadora de Fariña Express. Al doble de su tamaño (9,3 m) la
+  // consola queda a la altura de un patrón de pie. Sin los dos bancos de
+  // proa, donde van los fardos, y con cuatro fuerabordas en vez de dos.
+  planeadora:{
+    credito:'Zodiac, DenisGLabrecque, CC BY 4.0, modificado',
+    eslora:9.31,giro:Math.PI,
+    reducir:.1,error:.002,
+    // La flotación, baja: el mar no sabe de cascos y con menos francobordo
+    // asomaba por el suelo de la bañera.
+    suelo:b=>b.min[1]+.5,
+    async retocar(doc){
+      await doc.transform(flatten())
+      const root=doc.getRoot(),escena=root.listScenes()[0]
+      for(const nodo of root.listNodes()){
+        if(!nodo.getMesh())continue
+        const {min,max}=getBounds(nodo),ancho=max[0]-min[0]
+        // Hélices sueltas lejos del barco y los dos bancos de proa.
+        const banco=max[2]<-.2&&min[2]>-1.1&&ancho<.5&&min[1]>-.05
+        if(min[2]>3||banco){nodo.setMesh(null);continue}
+        // Cada fueraborda: cabeza, cola, hélice y soporte, a un lado de la crujía.
+        const motor=min[2]>1.69&&ancho<.3&&Math.abs(min[0]+max[0])/2>.1&&Math.abs(min[0]+max[0])/2<.3&&max[1]<.5
+        if(!motor)continue
+        const lado=Math.sign(min[0]+max[0]),m=nodo.getWorldMatrix()
+        const copia=doc.createNode(nodo.getName()+'-b').setMesh(nodo.getMesh()).setMatrix([...m.slice(0,12),m[12]+lado*.21,...m.slice(13)])
+        escena.addChild(copia)
+        nodo.setMatrix([...m.slice(0,12),m[12]-lado*.075,...m.slice(13)])
+      }
+    },
+    material(mat){
+      // Goma mate, casi negra; fibra gris oscuro; nada brilla de noche.
+      const n=mat.getName()
+      if(n==='Rubber')mat.setBaseColorFactor([.018,.02,.023,1]).setRoughnessFactor(.78).setMetallicFactor(0)
+      if(n==='LightRubber')mat.setBaseColorFactor([.05,.05,.052,1]).setRoughnessFactor(.8).setMetallicFactor(0)
+      if(n==='Carbon_Fiber')mat.setBaseColorFactor([.07,.075,.08,1]).setRoughnessFactor(.62).setMetallicFactor(0)
+      // Parabrisas ahumado: el patrón se ve a través.
+      if(n==='Glass')mat.setBaseColorFactor([.03,.05,.065,.32]).setAlphaMode('BLEND').setRoughnessFactor(.08).setMetallicFactor(0)
+      if(n==='Shiny_Black_Metal')mat.setBaseColorFactor([.016,.017,.019,1]).setRoughnessFactor(.38).setMetallicFactor(.3)
+    },
+    lado:()=>512
+  },
+  // Jetski de cm21 (CC BY 4.0): moto de agua de tres plazas, la «turbina»
+  // de Fariña Express. A 3,9 m para que quepan los fardos en la popa.
+  'moto-agua':{
+    credito:'Jetski, cm21, CC BY 4.0, modificado',
+    eslora:3.9,giro:-Math.PI/2,
+    reducir:1,
+    suelo:b=>b.min[1]+.2,
+    material(mat){mat.setRoughnessFactor(.35).setMetallicFactor(0)},
+    lado:()=>1024
+  },
   // Land Rover Series III de m8mazay (CC BY 4.0). Sin insignia, sin matrícula
   // y sin equipaje: la baca queda libre para los fardos.
   'land-rover':{

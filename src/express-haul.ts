@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {delivered,fetching,goal,pierX,type Run} from './express.ts'
+import {afloat,berths} from './express-craft.ts'
 
 const smooth=T.MathUtils.smoothstep
 const quay=new T.Vector3(-8.78,4.769,2)
@@ -36,8 +37,14 @@ export function cargoMotion(s:Run,ship:T.Object3D,scale:T.Vector3,boxes:T.Object
     box.visible=i===slot||i<(phase==='select'?6:s.cargo)||lost||returning
     if(!box.visible)continue
     // Match the local deck height, pitch and bank of each hull.
-    box.scale.set(jet?.438:1.32,jet?.285:.61,jet?.31:.837)
-    box.position.set(side*(jet?.53:.55),jet?.945:1.013,(jet?2.25:1.885)+row*.742).multiply(scale)
+    if(afloat[jet?1:0]){
+      const berth=berths[jet?1:0]
+      box.scale.set(...berth.bale)
+      box.position.set(...berth.slot(side,row))
+    }else{
+      box.scale.set(jet?.438:1.32,jet?.285:.61,jet?.31:.837)
+      box.position.set(side*(jet?.53:.55),jet?.945:1.013,(jet?2.25:1.885)+row*.742).multiply(scale)
+    }
     box.position.y+=box.scale.y*.5
     box.position.applyMatrix4(ship.matrix)
     box.quaternion.copy(ship.quaternion)

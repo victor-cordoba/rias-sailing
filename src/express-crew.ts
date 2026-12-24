@@ -3,6 +3,7 @@ import {bodyFor,bodyPending,dress,type BodyId} from './crew-body.ts'
 import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {at,hinge,link,turn,unit,type Frame,type V} from './crew-frames.ts'
 import {staged,type Run} from './express.ts'
+import {afloat,berths} from './express-craft.ts'
 
 const {sin,cos,PI}=Math
 
@@ -29,6 +30,25 @@ export function pilotPose(s:Run,clock:number){
   const speed=Math.min(1,s.speed/110),bounce=.012*sin(clock*17)*speed-.1*s.landing
   const p=(x:number,y:number,z:number):V=>[x/size,y/size,z/size]
   const glance=s.phase==='loading'?-.32+.1*sin(clock*1.7):-.3*steer+.05*sin(clock*.9)
+  if(afloat[jet?1:0]){
+    // On the modelled hulls: both hands on the bars of the scooter, or at
+    // ten to two on the wheel of the RIB, standing behind the console.
+    const scooter=berths[1],rib=berths[0],seat=jet?scooter:rib
+    const limbs=[-1,1].map(k=>{
+      const [fx,fy,fz]=seat.foot
+      if(jet){
+        const [gx,gy,gz]=scooter.grip
+        return {hand:p(k*gx,gy,gz+.05*k*steer),foot:p(k*fx,fy,fz),
+          pole:[k*.75,-.3,.4] as V,knee:[k*.75,.8,-.7] as V,shaft:[1,0,0] as V}
+      }
+      const a=PI/2-k*1.08-steer*.42,[cx,cy,cz]=rib.wheel,[rx,ry,rz]=rib.rim
+      return {hand:p(cx+rx*cos(a),cy+ry*sin(a),cz+rz*sin(a)),
+        foot:p(seat.hip[0]+k*fx,fy,fz-.1*k),pole:[k*.7,-.6,.3] as V,knee:[k*.25,.1,-1] as V,
+        shaft:unit([-rx*sin(a),ry*cos(a),rz*cos(a)])}
+    })
+    const [hx,hy,hz]=seat.hip
+    return figure(p(hx+(jet?.06*steer:0),hy+bounce,hz),-.08*steer,(jet?.5:.2)+.1*speed,-.16*steer,[glance,.02+.05*speed],limbs)
+  }
   const limbs=[-1,1].map(k=>{
     if(jet)return {
       hand:p(k*.375,1.13,-.215+.05*k*steer),foot:p(k*.455,.47,.13),
@@ -129,7 +149,8 @@ export function helm(parent:T.Object3D,drawn:T.Object3D[][]){
     if(id==='gaspar'&&staged(s)){mine.mesh.visible=false;return}
     const {frames,shafts}=pilotPose(s,clock)
     // Unused stations of the sailing pose, then the deck under his speaker.
-    const deck:V=s.jet?[-.42/size,.62/size,.95/size]:[-.95/size,1.02/size,.9/size]
+    const spot=afloat[s.jet?1:0]?berths[s.jet?1:0].speaker:s.jet?[-.42,.62,.95]:[-.95,1.02,.9]
+    const deck:V=[spot[0]/size,spot[1]/size,spot[2]/size]
     if(id==='gaspar')for(let i=0;i<4;i++)frames.push(turn(deck))
     mine.mesh.scale.setScalar(size)
     mine.solve(frames,shafts)
