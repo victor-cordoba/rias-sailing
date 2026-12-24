@@ -40,13 +40,15 @@ export function skipperPose(s:Watch,helm:number){
   const yaw=side*(wheel?.1:.63)
   const bob=.005*sin(time*2.7)*sin(time*.93)
   const seat:V=wheel?[.99*side,2.065-.05*shift,4.165]:
-    [.723*side,.866+.135*shift,2.11+1.03*shift]
+    // Abreast of the tiller. The rudder hangs on the transom, so he crosses
+    // ahead of its tip, between the tiller and the mainsheet.
+    [.723*side,.866-.1*shift,pivot[2]-.82-.5*shift]
   // The trunk goes with the arm: it leans in when the tiller is pushed away
   // and sits back when it is pulled. At the wheel it turns with the hands.
   const yawT=-helm*.76,reach=1.14
   const push=wheel?0:clamp(sin(yawT)*reach*side,-.7,.7)*(1-shift)
   const lean=s.heel*rad*.42+side*.03-(wheel?.05*Math.sin(helm*2.36):0)
-  const pitch=(wheel?.225:.21+.94*shift)+.42*push
+  const pitch=(wheel?.225:.21+.45*shift)+.42*push
   const body=turn(seat,yaw+(wheel?.07*Math.sin(helm*2.36):.22*side*push),pitch+bob,lean)
   const neck=at(body,0,.546,0)
   const head=turn(neck,.42*yaw+.22*sin(time*.73)+.1*sin(time*1.17),.065+(wheel?0:.24*shift)+bob,lean*.45)
@@ -59,7 +61,7 @@ export function skipperPose(s:Watch,helm:number){
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
     const foot:V=wheel?[seat[0]+.184*k,1.175+.065*shift*Math.max(0,k*sin(8*side)),4.24+.109*k*cos(8*side)]:
-      [.305*side+.145*k,cockpit.sole+.086,seat[2]-.5-.067*k*side]
+      [.305*side+.145*k,cockpit.sole+.086,seat[2]-.58+.45*shift-.067*k*side]
     const knee=hinge(hip,foot,[-.21*side+(wheel?.12+.1*shift:.43+shift)*k,wheel?.04:1,-1],.447,.429)
     const shoulder=at(body,k*.195,.474,0)
     let hand:V,angle=yaw
@@ -73,7 +75,7 @@ export function skipperPose(s:Watch,helm:number){
       angle=0
       if(release>.5)shafts[k<0?0:1]=[rim[1]-1.70,.99*band-rim[0],0]
     }else if(k===1){
-      const idle=turn(seat,yaw,.21+.94*shift+bob,lean)
+      const idle=turn(seat,yaw,.21+.45*shift+bob,lean)
       hand=steerHand(at(idle,.132,.305,-.385),base,[0,base[1],pivot[2]-reach],shoulder,at(body,0,.3,0))
       hand[1]=Math.max(hand[1],base[1]+.042)
       grip=hand
@@ -86,7 +88,7 @@ export function skipperPose(s:Watch,helm:number){
   frames.push(link(base,plus(grip,unit(minus(grip,base)),.055)))
   if(!wheel)shafts[1]=frames[14].y
   const tail:V=[seat[0],wheel?1.13:.78,seat[2]+(wheel?.19:.24)]
-  frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,cockpit.sole,2.52]))
+  frames.push(link(tail,seat),turn(tail,yaw*.36),turn(wheel?[-.44,1.084,3.68]:[-.49,cockpit.sole,1.72]))
   return {frames,base,grip,duck,shafts}
 }
 

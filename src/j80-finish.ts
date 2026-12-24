@@ -3,6 +3,7 @@ import {attribute,bumpMap,float,fwidth,mix,normalLocal,positionLocal,smoothstep,
 import type {BoatId} from './fleet.ts'
 import atlas from './deck-atlas.json' with {type:'json'}
 import {wearTexture} from './weather-wear.ts'
+import {winchZ} from './sheet-route.ts'
 
 const contacts=new Map<BoatId,T.Texture>()
 let metal:T.Texture|undefined,resin:T.Texture|undefined
@@ -71,7 +72,7 @@ export function bareMetal(){
 // the fine turning marks beyond their Nyquist limit.
 export function stainless(surface:T.MeshStandardNodeMaterial,sport:boolean,cruiser=false){
   const p=positionLocal
-  const local=vec2(p.x.abs().sub(.779),p.z.sub(.26))
+  const local=vec2(p.x.abs().sub(.779),p.z.sub(winchZ))
   const r=local.length()
   const top=smoothstep(.934,.95,p.y).mul(smoothstep(.088,.092,r).oneMinus())
   const turned=r.mul(450)

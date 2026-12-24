@@ -55,8 +55,9 @@ export function projectedShade(){
 
 // Feet of paired winches, mast and fittings. The darkening belongs to
 // the fixed deck batch and never moves independently of the boat.
+import {winchZ} from './sheet-route.ts'
 const feet={
-  j80:[[.779,.8,.26,.094],[0,1.036,-.65,.127],[0,.66,2.93,.109]],
+  j80:[[.779,.8,winchZ,.094],[0,1.036,-.65,.127]],
   oceanis:[[1.345,1.787,2.97,.112],[.596,1.695,.87,.112],[0,1.084,1.76,.093],[0,1.084,2.51,.093]],
   cat16:[[1,.314,-.455,.078],[1,.36,1.62,.078],[0,.61,-.455,.086]],
   ilca:[[0,.055,.29,.053],[0,.24,-1.22,.071],[.089,.235,-.74,.044]]

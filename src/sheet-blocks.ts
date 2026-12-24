@@ -1,17 +1,26 @@
 import * as T from 'three/webgpu'
 import {bracket,sheaveRadius,type sheetRoute} from './sheet-route.ts'
 import type {batch} from './deck.ts'
+import {roofAt} from './deck-hardware.ts'
 
 type Parts=ReturnType<typeof batch>
 type Block=ReturnType<typeof sheetRoute>['car']
 const inox=0xc4ced3,graphite=0x1a252c,alloy=0x677482
 
-export function blockFeet(metal:Parts,cruiser:boolean,side:number){
+export function blockFeet(metal:Parts,cruiser:boolean,side:number,mould?:Parts){
   for(const lower of [false,true]){
     const {x,y,z,foot,postX:u,postZ:v}=bracket(cruiser,side,lower)
     if(!lower&&!cruiser){
-      metal.box(side*.652,1.026,z,.143,.019,.138,alloy)
-      for(const t of [-1,1])metal.rod([side*.626,.976,z+t*.044],[x,1.031,z+t*.044],.009,inox)
+      // A moulded pod fairs the foot into the soft shoulder of the coachroof.
+      const bed=(u:number)=>roofAt(u,z)-.012
+      const pod:[number,number][]=[[.585,bed(.585)],[.6,1.03],[.612,1.036],[.722,1.036],[.732,1.024],
+        [.728,1.0],[.69,.92],[.664,bed(.664)]]
+      const ring=(v:number,k:number):[number,number,number][]=>{
+        const r=pod.map(([u,h]):[number,number,number]=>[side*(.648+(u-.648)*k),.93+(h-.93)*k,z+v])
+        return side>0?r:r.reverse()
+      }
+      ;(mould??metal).loft([[-.092,.02],[-.086,.6],[-.074,.9],[-.06,1],[.06,1],[.074,.9],[.086,.6],[.092,.02]]
+        .map(([v,k])=>ring(v,k)),mould?0xf0f0e9:alloy)
     }
     if(lower&&cruiser){
       metal.disc(x,1.035,z,.034,foot-1.035,inox)
