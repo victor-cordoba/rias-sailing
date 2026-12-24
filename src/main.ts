@@ -48,7 +48,7 @@ import {groundAt} from './seabed.ts'
 import {felt,landWind,leeWords,openWater,settle} from './lee.ts'
 import {breakRudder,canMend,kinds,mend,workHalyard} from './faults'
 import {overboardDrill,overboardStart} from './overboard'
-import {berthStart,docking,fendered,lineOrder} from './berth'
+import {berthStart,docking,fendered,heads,lineOrder,type Place,type Way} from './berth'
 import {kiteWords} from './kite-trim'
 import {kiteLocker} from './kite-locker'
 import {sailChooser} from './sail-locker'
@@ -1010,7 +1010,7 @@ async function launch(){
     elapsed=0
     previous=performance.now()
     lastUi=-500
-    Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):mode==='dock'?berthStart(+get('wind-from').defaultValue):
+    Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):mode==='dock'?berthStart(+get('wind-from').defaultValue,...berthChoice()):
       mode==='mob'?overboardStart(+get('wind-from').defaultValue,preferred==='oceanis'?preferred:'j80'):{})
     pier=s.berth&&fendered(s.berth)
     mending=false
@@ -1033,8 +1033,10 @@ async function launch(){
     if(mode==='deck')look('helm')
     if(s.engine){
       get('wind').value='7'
-      gas.value='28'
-      orient(18)
+      // Stern to she starts stopped, and the helm looks aft over the transom.
+      const stern=s.berth?.way==='stern'
+      gas.value=stern?'0':'28'
+      orient(stern?198:18)
     }
     boatDetails()
     rate=guided?32:1
@@ -1164,6 +1166,18 @@ async function launch(){
   }
   get('tack').onclick=practiceTack
   get('deck').onclick=()=>reset('deck')
+  // Where and how to berth: the pontoon of the school or the visitors' heads
+  // of two harbours, each with the manoeuvres that fit there.
+  const berthPick=get('berth') as unknown as HTMLSelectElement
+  const wayWords:Record<Way,string>={port:'por babor',starboard:'por estribor',stern:'de popa'}
+  for(const [place,name,ways] of [['school','Pantalán de prácticas',['port','starboard','stern']],
+    ...Object.entries(heads).map(([id,h])=>[id,h.name,h.ways] as const)] as const)
+    for(const way of ways)berthPick.add(new Option(name+' · '+wayWords[way],place+':'+way))
+  function berthChoice(){
+    const [place,way]=berthPick.value.split(':') as [Place,Way]
+    return [way,place] as const
+  }
+  berthPick.onchange=()=>reset('dock')
   get('dock').onclick=()=>reset('dock')
   get('mob').onclick=()=>reset('mob')
   function capsizeDrill(){
@@ -1195,6 +1209,12 @@ async function launch(){
   if(view)place.selectedIndex=view.place
   else if(guest)place.selectedIndex=5
   if(!view&&search.get('modo')==='vuelco')capsizeDrill()
+  else if(!view&&search.get('modo')==='atraque'){
+    // ?modo=atraque&amarre=baiona:stern opens the docking lesson on that berth.
+    const wanted=search.get('amarre')
+    if(wanted&&[...berthPick.options].some(o=>o.value===wanted))berthPick.value=wanted
+    reset('dock')
+  }
   else reset(search.get('modo')==='regata'&&!view?'regatta':'ria')
   if(!view&&search.get('trapecio')==='doble')tryCat()
   // Los enlaces con parámetros abren siempre lo que indican y no tocan la travesía.

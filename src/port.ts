@@ -51,7 +51,7 @@ import {portModels,trawlerBerths} from './port-models.ts'
 import {front} from './waterfront.ts'
 import {buildOldWaterfront,inOldWaterfront,vigoPoint} from './vigo-front.ts'
 import {outfit} from './moored.ts'
-import {berths,sternDistance} from './marina.ts'
+import {berths,reserved,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
 import {quayRodas,lightCies,causeway} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
@@ -116,7 +116,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const batches: Record<Kind,Instance[]>={ledge:[],slab:[],cobble:[],grass:[],carrier:[],car:[],arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
+  // A reserved berth still draws its boat from the seeded sequence, so the
+  // rest of the fleet does not change, but leaves nothing in the water.
+  let hush=false
   function add(kind:Kind,color:number,floating=false,storeys?:number){
+    if(hush)return
     pose.updateMatrix()
     batches[kind].push({matrix:pose.matrix.clone(),color,floating,storeys})
   }
@@ -164,7 +168,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const hull:WaterShape={...at(x,z),dx:-sa,dz:-ca,reach:.5*Math.hypot(w,d),
         sections:sections??[[-d/2,w/2,0],[d/2,w/2,0]]}
       const radius=Math.min(w,d)*.5
-      const count=Math.ceil(Math.max(w,d)/(2*radius))
+      const count=hush?0:Math.ceil(Math.max(w,d)/(2*radius))
       for(let i=0;i<count;i++){
         const delta=count===1?0:(i/(count-1)-.5)*Math.abs(w-d)
         portObstacles.push({...at(x+(w>d?delta:0),z+(w>d?0:delta)),radius,hull})
@@ -219,6 +223,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         const bow=boat.at(0,-size/2),stern=boat.at(0,size/2)
         if([base,bow,stern].some(q=>height(q.x,q.z)!==0))continue
         occupied.push(side*d)
+        hush=reserved(x,side,d)
         boat.solid(0,0,3.3,size,berthFrames.map(([z,w])=>[z*size,w*3.3,.86]))
         boat.put(pick([white,white,0xdde5e5,0xc8d1cd,0x254862]),0,.35,0,3.3,1.38,size,'hull')
         boat.put(white,0,1.06,-.35,2,.48,size*.48)
@@ -227,12 +232,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         const sail=rnd()>.23
         const cover=sail?pick([0x22506a,0x2e4552,0xa89580]):0
         outfit(boat,size,Math.round(cover+size*10),sail)
+        hush=false
       }
     }
     // Fill vacant slots after the seeded fleet, without changing the
     // random sequence used for other districts and their collisions.
     for(const slot of berths.get(x)??[]){
-      if(occupied.some(d=>Math.abs(slot-d)<4))continue
+      if(occupied.some(d=>Math.abs(slot-d)<4)||reserved(x,Math.sign(slot),Math.abs(slot)))continue
       const size=x===507&&slot===11.4?7:9
       const side=Math.sign(slot)
       const base=berth.at(side*(2.1+size/2),-Math.abs(slot))
