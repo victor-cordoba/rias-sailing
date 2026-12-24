@@ -34,7 +34,22 @@ function cloths(design:Design){
     if(flax)return
     c.globalCompositeOperation='multiply'
     c.fillStyle=patch;patches(c)
-    c.strokeStyle=dark;c.lineWidth=.022;seams(c)
+    // A sewn seam is two fingers wide. Lit from the front it barely shows.
+    c.strokeStyle=dark;c.lineWidth=.016;seams(c)
+  }
+  // Luff, leech and foot are bound with tape: white on nylon, a tarred
+  // bolt rope on flax. Folded over the edge, it lets little light through.
+  const bind=(canvas:HTMLCanvasElement,tape:string,blend:GlobalCompositeOperation)=>{
+    const c=canvas.getContext('2d')!,size=canvas.width,wide=flax?.07:.05
+    c.globalCompositeOperation=blend
+    c.fillStyle=tape
+    for(let y=0;y<size;y++){
+      const w=Math.max(1.5,wide/girth(1-(y+.5)/size)*size)
+      c.fillRect(0,y,w,1);c.fillRect(size-w,y,w,1)
+    }
+    const hem=Math.max(2,wide/kiteTall*size)
+    c.fillRect(0,size-hem,size,hem)
+    return canvas
   }
   const make=(canvas:HTMLCanvasElement)=>{
     const map=new T.CanvasTexture(canvas)
@@ -43,7 +58,10 @@ function cloths(design:Design){
     return map
   }
   // Doubled cloth lets less light through: seams and corners show from behind.
-  return {map:make(cut(paint('#c2c2c6','#f1f1f1'),1024)),through:make(cut(paint('#77777c','#c4c4c4'),512))}
+  return {
+    map:make(bind(cut(paint('#dcdce0','#f1f1f1'),1024),flax?'#8f7a58':'rgba(250,250,247,.82)',flax?'multiply':'source-over')),
+    through:make(bind(cut(paint('#77777c','#c4c4c4'),512),flax?'#6a6a6a':'#8c8c8c','multiply'))
+  }
 }
 // Puckered seams and the creases that run out from the three loaded corners.
 function creases(flax:boolean){
@@ -59,11 +77,14 @@ function creases(flax:boolean){
     for(let i=0;i<size;i++){
       const x=((i+.5)/size-.5)*w
       let h=.0035*sewn[4*(i+j*size)]/255+.009*noise(x*1.1+7,y*4.6)+.004*noise(x*3.1,y*11)
+      // Load runs from the head to the foot and gathers the cloth in long
+      // soft streaks. Thin nylon also keeps the crumple of its bag.
+      if(!flax)h+=.007*noise(x/w*23+3,y*.33)*Math.min(1,y/1.5)+.0022*noise(x*15+50,y*17)
       // Heavy old cloth never lies quite flat.
       if(flax)h+=.03*noise(x*1.7+20,y*1.2)+.0032*noise(x*21,y*19)
       corners.forEach(([a,b],n)=>{
         const far=Math.hypot(x-a,y-b),turn=Math.atan2(y-b,x-a)
-        h+=.009*Math.exp(-far/1.5)*Math.min(1,far*1.4)*noise(turn*13+20*n+40,far*.55)
+        h+=.021*Math.exp(-far/2.4)*Math.min(1,far*1.4)*noise(turn*13+20*n+40,far*.55)
       })
       high[i+j*size]=h
     }
@@ -159,15 +180,28 @@ export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number,water
     const twist=.34*v*full*across,cx=dirX*Math.cos(twist)+outX*Math.sin(twist),cz=dirZ*Math.cos(twist)+outZ*Math.sin(twist)
     const rise=(1-v)*1.75*open,depth=width*(.29*full+.05)*breath
     const held=Math.min(1,4*(1-v)),fold=curl*soft(v,.18,.5)*(1-soft(v,.78,.98))
+    // Cloth that is not spread has to go somewhere: it gathers in deep
+    // folds, as deep as the width that the sail has lost.
+    const gather=loose*held*Math.min(girth(v)*Math.sqrt(Math.max(0,1-open*open))/15,.3*width)
+    const skirt=Math.max(0,1-v/.1)**2
     for(let i=0;i<columns;i++){
       const u=i/(columns-1)
       const camber=depth*4*u*(1-u)*(1+.55*(1-2*u))*across
       // Unloaded cloth hangs in pleats and shakes from the luff back.
+      const edges=Math.min(1,6*u,5*(1-u))
       const pleat=.2*Math.sin(19*u+2.2*v+.6*Math.sin(1.1*time))*Math.min(1,6*u)
-      const shake=loose*open*held*(pleat+u*(.32*Math.sin(8.2*time-5.5*u-3.1*v)+.17*Math.sin(14.7*time-9*u+5*v)))
+      const folds=gather*edges*(.78+.22*Math.sin(6.3*u+7.1*v+.9))*(Math.sin(19*u+2.2*v+.6*Math.sin(1.1*time))+.55*Math.sin(31*u-5.2*v+1.3+.5*Math.sin(.8*time+2*v)))
+      const shake=loose*open*held*(pleat+u*(.32*Math.sin(8.2*time-5.5*u-3.1*v)+.17*Math.sin(14.7*time-9*u+5*v)))+folds
       // Set, only the last hand's breadth of the leech trembles.
-      const hem=Math.max(0,(u-.84)/.16)**2,buzz=hem*held*(.045*full+.06*loose)*Math.sin(23*time-17*v)*(.6+.4*Math.sin(2.7*time+5*v))
-      const lip=Math.max(0,1-u/.2)**2*fold,off=camber+(shake+buzz)*flap-.62*lip*open*across
+      const hem=Math.max(0,(u-.84)/.16)**2
+      const buzz=hem*held*(.045*full+.06*loose)*(Math.sin(23*time-17*v)+.45*Math.sin(34*time-26*v+1))*(.6+.4*Math.sin(2.7*time+5*v))
+      // The foot hangs free between its corners and flutters too. A puff
+      // now and then sends a soft ripple from the luff to the leech.
+      const flutter=skirt*4*u*(1-u)*(.04*full+.06*loose)*Math.sin(19*time-13*u)*(.55+.45*Math.sin(3.1*time+4*u))
+      const puff=full*belly*4*u*(1-u)*.03*Math.sin(5.2*time-7*u-2.5*v)*(.5+.5*Math.sin(.47*time+1.3))**2
+      // Before the luff folds in, its edge lifts and shivers.
+      const shiver=full*Math.max(0,1-u/.13)**2*held*soft(v,.12,.4)*(.02+.05*edge)*Math.sin(17*time-11*v)*(.5+.5*Math.sin(1.9*time+3*v))
+      const lip=Math.max(0,1-u/.2)**2*fold,off=camber+(shake+buzz+flutter+shiver)*flap+puff*across-.62*lip*open*across
       const along=width*u+.42*lip*open
       const n=3*(i+j*columns)
       out[n]=lx+cx*along+outX*off

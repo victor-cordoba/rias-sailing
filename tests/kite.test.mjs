@@ -141,3 +141,26 @@ test('las dos escotas van del puño a su polea de popa por fuera del casco',()=>
     }
   }
 })
+test('lleno flamean baluma y pujamen, y suelto el paño se recoge en pliegues',()=>{
+  const {columns,rows}=kiteGrid,size=columns*rows*3,a=new Float32Array(size),b=new Float32Array(size)
+  const at=(u,v)=>3*(Math.round(u*(columns-1))+Math.round((1-v)*(rows-1))*columns)
+  const moved=(n)=>Math.hypot(a[n]-b[n],a[n+1]-b[n+1],a[n+2]-b[n+2])
+  let leech=0,foot=0,belly=0
+  for(let i=0;i<40;i++){
+    kiteShape(a,{up:true,hoist:1,fill:1,side:1},-135,5+i*.05)
+    kiteShape(b,{up:true,hoist:1,fill:1,side:1},-135,5.05+i*.05)
+    leech=Math.max(leech,moved(at(1,.5)));foot=Math.max(foot,moved(at(.5,0)));belly=Math.max(belly,moved(at(.5,.5)))
+  }
+  assert.ok(leech>.012&&foot>.012,`baluma ${leech}, pujamen ${foot}`)
+  assert.ok(belly<.03,'el centro de la vela no tiembla: '+belly)
+  // Across the middle, the gathered cloth is much longer than its chord.
+  const girthOf=fill=>{
+    kiteShape(a,{up:true,hoist:1,fill,side:1},-100,5)
+    let long=0
+    for(let i=1;i<columns;i++){const n=at(i/(columns-1),.5),m=at((i-1)/(columns-1),.5);long+=Math.hypot(a[n]-a[m],a[n+1]-a[m+1],a[n+2]-a[m+2])}
+    const n=at(1,.5),m=at(0,.5)
+    return long/Math.hypot(a[n]-a[m],a[n+1]-a[m+1],a[n+2]-a[m+2])
+  }
+  assert.ok(girthOf(0)>1.5,'suelto '+girthOf(0))
+  assert.ok(girthOf(1)<1.35,'lleno '+girthOf(1))
+})
