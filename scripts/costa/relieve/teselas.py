@@ -8,6 +8,7 @@ import pathlib, sys
 import numpy as np
 from PIL import Image
 from scipy.ndimage import binary_dilation, binary_opening, gaussian_filter, zoom
+from rocas import penas
 
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
 LADO = 1536
@@ -19,12 +20,20 @@ def tesela(datos, t):
     mar = binary_opening(y < .35, np.ones((3, 3)))
     azul = im[..., 2] > im[..., 0] + 4
     malo = binary_dilation(mar, iterations=2) & ((y < .35) | azul)
+    # La espuma que rompe en las peñas no es arena: también se rellena.
+    m = penas(np.load(datos / f'{t}-relieve.npy'), np.asarray(Image.open(datos / f'{t}-foto.jpg')))[0]
+    cerca = zoom(binary_dilation(m, iterations=14).astype('f4'), LADO / 2048, order=0)[:LADO, :LADO] > .5
+    malo |= cerca & (y < 3) & (im.min(2) > 150) & (np.ptp(im, axis=2) < 34)
     # El vuelo es de mediodía: se recupera algo de contraste y de color.
     lin = (im / 255) ** 2.2
     gris = lin @ np.array([.3, .6, .1], 'f4')
     lin = np.clip(gris[..., None] + (lin - gris[..., None]) * 1.32, 0, 1) * np.clip(.62 + .75 * gris, .62, .95)[..., None]
     # Tejados, caminos y arena se quemaban con el sol del juego.
     lin = lin / (1 + .75 * np.maximum(gris - .12, 0))[..., None]
+    # La roca mojada de la orilla salía tan clara como la arena.
+    k = np.clip(zoom(gaussian_filter(m.astype('f4'), 1), LADO / 2048, order=1), 0, 1)[..., None]
+    tono = lin @ np.array([.3, .6, .1], 'f4')
+    lin = lin * (1 - k) + np.minimum(tono, .3)[..., None] * np.array([.80, .66, .50], 'f4') * k
     im = 255 * lin ** (1 / 2.2)
     peso = (~malo).astype('f4')
     for s in (2, 8, 30):

@@ -103,6 +103,23 @@ function capeCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType
   return mix(photo,cover,inside.mul(strand.oneMinus()))
 }
 
+// Towns and beaches along the ría. The photograph ends in a pale smear at
+// the tide line: granite takes the sloping foot, wet at the bottom, and
+// the open sand keeps its own colour. Flat quays are left alone.
+function shoreCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnType<typeof waterDatum>){
+  const q=positionLocal,light=materialColor.rgb.dot(vec3(.3,.6,.1))
+  const ragged=texture(landTile('roca'),q.xz.div(61)).b.sub(.5).mul(5)
+  const rise=normalLocal.y.oneMinus()
+  const lawn=smoothstep(-.004,.022,materialColor.g.sub(max(materialColor.r,materialColor.b)))
+  const sand=smoothstep(.27,.36,light).mul(smoothstep(.012,.03,rise).oneMinus())
+  const foot=smoothstep(4.5,10,q.y.add(ragged)).oneMinus().mul(smoothstep(.0012,.006,rise)).mul(lawn.oneMinus())
+  const tide=smoothstep(.4,1.9,q.y.sub(datum).add(ragged.mul(.16))).oneMinus()
+  const stone=islandCover(foot.mul(3.3)).mul(vec3(.80,.70,.57)).mul(tide.mul(.6).oneMinus())
+  // Flown at noon, the photograph is paler than the fields seen from a boat.
+  const grey=photo.dot(vec3(.3,.6,.1)),deep=mix(vec3(grey),photo,1.22).max(.004).mul(mix(.60,.86,smoothstep(.25,.6,light)))
+  return mix(mix(deep,photo,sand),stone,foot.mul(sand.oneMinus()))
+}
+
 // Ground under a photograph of 0.75 m to the pixel. It decides what grows
 // where and how light it is; the scans add what one sees from a boat.
 function surveyCover(datum:ReturnType<typeof waterDatum>){
@@ -486,7 +503,11 @@ export async function loadTerrain(scene:T.Scene) {
     // The same finish before and after the photograph of the tile arrives.
     function dress(map:T.Texture){
       const m=ground(map,light)
-      if(!cape)return m
+      if(!cape){
+        // Before its photograph, a tile has no detail to tell rock from sand.
+        if(map!==atlas)m.colorNode=shoreCover(landCover(materialColor.rgb).colour,datum).mul(light)
+        return m
+      }
       const bare=capeCover(landCover(materialColor.rgb).colour,datum)
       m.colorNode=bare.mul(light)
       if(!fort)return m
