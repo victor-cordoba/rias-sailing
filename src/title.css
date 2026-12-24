@@ -32,8 +32,8 @@
 #title:focus-visible .zarpar{outline:3px solid var(--amber);outline-offset:8px;border-radius:8px}
 #title img{display:block;pointer-events:none}
 body.titling>*:not(canvas,#title,#splash,script){visibility:hidden}
-body:has(#title)>:is(header,footer,#lesson,#location,#deck-talk){transition:opacity .45s}
-body.titling>:is(header,footer,#lesson,#location,#deck-talk){opacity:0}
+body:has(#title)>:is(header,footer,#lesson,#location){transition:opacity .45s}
+body.titling>:is(header,footer,#lesson,#location){opacity:0}
 
 /* Dos golpes de letra, uno por plano. */
 #title .golpe{position:absolute;visibility:hidden}
