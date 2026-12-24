@@ -51,6 +51,8 @@ import {overboardDrill,overboardStart} from './overboard'
 import {berthStart,docking,fendered,lineOrder} from './berth'
 import {kiteWords} from './kite-trim'
 import {kiteLocker} from './kite-locker'
+import {sailChooser} from './sail-locker'
+import {isRigged} from './dinghy-sail-art'
 import {hoisted,planOf,plans,reefs,rigWords} from './reef'
 import {apparent,signed,backSail,inIrons,loadRatio,waterSpeed,knot} from './sim'
 
@@ -389,6 +391,7 @@ async function launch(){
   // Free sailing on the J/80 only. Tours, races and drills keep to two sails.
   const kitePad=get('kite-pad')
   kiteLocker(document.querySelector<HTMLElement>('#kite-locker .kites')!,()=>{lastUi=-500})
+  const showSails=sailChooser(document.querySelector<HTMLElement>('#sail-locker .kites')!,()=>{lastUi=-500})
   const kiteRoom=()=>s.boat==='j80'&&!s.engine&&cruise&&!guide&&!race&&!practising
   kitePad.onclick=()=>{
     s.kite.up=!s.kite.up&&kiteRoom()
@@ -560,6 +563,8 @@ async function launch(){
     selectBoat.value=s.boat
     get('foil').hidden=s.boat!=='ilca'
     get('kite-locker').hidden=s.boat!=='j80'
+    get('sail-locker').hidden=!isRigged(s.boat)
+    showSails(s.boat)
     get('trapeze').hidden=s.boat!=='cat16'
     get('wire-pad').hidden=reefs(s.boat)&&!sailRoom()
     if(s.boat==='cat16'){quickList(harness,'Cambiar trapecio');trimWire(harness.value)}
