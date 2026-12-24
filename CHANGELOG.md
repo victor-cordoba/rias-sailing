@@ -1,5 +1,19 @@
 # Historial de cambios
 
+## 0.24.0 · Más costa, barcos de verdad y el aparejo choca
+
+- **Canido**: la dársena vuelve a tener agua, con su dique en L, la escollera, la rampa, el club y las barcas fondeadas.
+- **Vigo**: el Náutico toma su forma de barco, y la Estación Marítima y el hotel llevan sus colores.
+- **Cangas**: se abre el muelle del dique con sus casetas y naves azules, y el casco se reparte en casas.
+- **Samil y Toralla**: piscinas, aparcamientos y pistas en Samil; en Toralla, el pinar en su sitio y el embarcadero del este.
+- **Río Lagares**: se abre al sur de Samil y se navega desde la boca hasta el puente de la avenida, con el muro del campo y la escollera. El casco cabe bajo el tablero; el palo, no. El fondo del río es del juego.
+- **Panxón y Monteferro**: puerto con dique, baliza, muelle y club; sobre el pueblo, el Templo Votivo do Mar, y en la cima, el Monumento á Mariña Universal.
+- **Baiona**: banderas a lo largo de todo el paseo y el club de yates con su mástil de señales.
+- **Pesqueros reales en O Berbés y grúas pórtico en Guixar**, a partir de modelos 3D.
+- **Fariña Express**: Land Rover real en la playa, en verde y en arena, y lancha de vigilancia real, en azul marino y en verde.
+- **La botavara, la vela y el palo chocan** con muelles, pilares y tableros de puente, no solo el casco.
+- **J/80 más fiel al barco real**: suelo de la bañera de fibra gris con antideslizante, tubo blanco del botalón en la amura de estribor, botavara anodizada clara y winches oscuros.
+
 ## 0.23.0 · Ajustes nuevos, varadas y Fariña
 
 - **Cuatro apartados claros**: Barco, Salida, Tiempo y Juego. Cada cosa está donde se busca, y al volver a abrir sigue el último que usaste.
