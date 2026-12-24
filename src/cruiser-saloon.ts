@@ -1,0 +1,79 @@
+import type {deckBatch} from './deck.ts'
+
+// The way below on the Oceanis: washboards stowed, hatch slid forward. What
+// can be seen from the cockpit is built, the galley and cabins are not.
+// Local metres, bow -Z. Proportions by eye, not from the builder's plans.
+type Parts=ReturnType<typeof deckBatch>
+type Point=[number,number,number]
+export const saloon={
+  // Opening in the bulkhead, and how far aft the roof is cut for the hatch.
+  door:.365,sill:1.19,lintel:1.632,roof:.72,
+  // Hole in the moulded deck under the coachroof.
+  half:.98,front:-1.46,aft:1.045
+}
+const {door,sill,lintel,half,front}=saloon
+const sole=-.2,bulkhead=1.066,inner=1.0
+// Daylight does not reach far below, so the colours are those of the shade.
+const oak=0x7f6044,pale=0x9a7c5c,white=0xa39f96,fabric=0x55646c,shade=0x4d443a,steel=0xb6c5c9
+
+export function saloonJoinery(deck:Parts,metal:Parts){
+  // Sides and headlining in one sweep, port side last.
+  const right:[number,number][]=[[half,sole],[half,.62],[half,.63],[half,1.3],[.9,1.47],[.8,1.575]]
+  const profile=[...right,...[...right].reverse().map(([x,y]):[number,number]=>[-x,y])]
+  // Lit through the hatches forward, so the headlining stops short of the
+  // sliding one and lets the sky in.
+  const along=(points:[number,number][],from:number,to:number,color:number)=>
+    deck.loft([from,to].map(z=>points.map(([x,y]):Point=>[x,y,z])),color,undefined,true)
+  along(profile.slice(0,2),front,inner,oak)
+  along(profile.slice(2,6),front,inner,white)
+  along(profile.slice(5,7),front,.22,white)
+  along(profile.slice(6,10),front,inner,white)
+  along(profile.slice(10),front,inner,oak)
+  // Daylight in the long side windows and in the ports of the topsides.
+  for(const s of [-1,1]){
+    deck.panel(s*(half-.052),1.385,-.4,.012,.115,1.7,.004,0xcfe0e6)
+    deck.panel(s*(half-.006),.63,-.5,.01,.2,.9,.004,0xb9d0d8)
+    // Settee: plinth, seat and back, each a cushion with a round edge.
+    deck.panel(s*.7,sole,-.55,.56,.3,1.8,.03,oak)
+    for(const z of [-1,-.1]){
+      deck.panel(s*.685,sole+.3,z,.57,.13,.885,.055,fabric)
+      deck.panel(s*.915,sole+.43,z,.12,.4,.88,.05,fabric)
+    }
+    // Lockers over the backrest, with a fiddle rail.
+    deck.panel(s*.9,.98,-.5,.16,.27,1.85,.03,pale)
+    deck.panel(s*.86,1.255,-.5,.22,.022,1.87,.01,oak)
+  }
+  // Main bulkhead with the door to the forward cabin.
+  const wall:Point[][]=[sole,1.575].map(y=>[[half,y,front+.004],[-half,y,front+.004]])
+  deck.loft(wall,pale,undefined,true)
+  deck.panel(-.38,sole+.06,front+.016,.5,.024,1.5,.05,oak,'aft')
+  metal.disc(-.19,.62,front+.04,.012,.09,steel)
+  // Cabin sole and the table round the compression post.
+  deck.box(0,sole-.012,-.23,2*half,.024,2.5,0x6d4f36)
+  for(let i=-3;i<=3;i++)deck.box(i*.12,sole+.001,-.23,.005,.004,2.5,0x9c8a6c)
+  metal.disc(0,sole,-1.1,.04,1.775,steel)
+  deck.panel(0,.5,-.62,.5,.035,.85,.05,pale)
+  deck.panel(0,sole,-.62,.12,.7,.4,.02,oak)
+  // Companionway steps over the engine box. Round noses, a rail each side.
+  deck.panel(0,sole,.78,.62,.5,.4,.05,white)
+  for(const [y,z] of [[.02,.27],[.27,.45],[.52,.61],[.77,.76],[1,.9]]){
+    deck.panel(0,y,z,.56,.034,.2,.022,oak)
+    deck.panel(0,y+.034,z-.055,.49,.004,.022,.002,0x3c3a36)
+  }
+  for(const s of [-1,1]){
+    metal.rod([s*.3,sole,.2],[s*.3,1.02,.95],.016,steel)
+    // Lining between the bulkhead and the cabin side, seen past the jamb.
+    const face:Point[]=s>0?[[half,0,inner],[door,0,inner]]:[[-door,0,inner],[-half,0,inner]]
+    deck.loft([sole,1.575].map(y=>face.map(([x,,z]):Point=>[x,y,z])),shade,undefined,true)
+    // Jamb: the thickness of the moulding, with its slide for the boards.
+    const jamb:Point[]=s>0?[[door,0,inner],[door,0,bulkhead]]:[[-door,0,bulkhead],[-door,0,inner]]
+    deck.loft([lintel,sill].map(y=>jamb.map(([x,,z]):Point=>[x,y,z])),white,undefined,true)
+    // Stainless grab handle beside the way below.
+    const x=s*.434
+    metal.rod([x,1.36,1.108],[x,1.57,1.108],.011,steel)
+    for(const y of [1.36,1.57])metal.rod([x,y,1.068],[x,y,1.108],.011,steel)
+  }
+  // Sill to step on, capped in teak.
+  deck.panel(0,sill-.03,1.035,2*door,.03,.1,.012,0xf2f0e9)
+  deck.panel(0,sill,1.04,2*door-.04,.014,.08,.008,0xab7248)
+}

@@ -48,13 +48,14 @@ export function hullGeometry(steps=64){
     }
     join(start,steps,20,sign<0)
   }
-  // Preserve the gunwale stations, with two extra cuts for the cockpit.
+  // Preserve the gunwale stations, with extra cuts for the cockpit and
+  // for the cabin under the coachroof.
   // Only the central bays are open. The continuous shell stays underneath.
   const start=pos.length/3,nonSlip:number[]=[],halves:number[]=[]
-  const stations=[...new Set([...Array.from({length:steps+1},(_,i)=>-4+8*i/steps),cockpit.front,cockpit.aft])].sort((a,b)=>a-b)
+  const stations=[...new Set([...Array.from({length:steps+1},(_,i)=>-4+8*i/steps),cockpit.well,cockpit.front-.006,cockpit.front,cockpit.aft])].sort((a,b)=>a-b)
   for(const [i,z] of stations.entries()){
     const {beam,sheer}=station(z),edge=beam*.985
-    const inner=Math.min(cockpit.half,edge*.67)
+    const inner=Math.min(z<cockpit.front?.58:cockpit.half,edge*.67)
     for(const f of [1,.94,.93,.83,.82,inner/edge,0,-inner/edge,-.82,-.83,-.93,-.94,-1]){
       const q=Math.abs(f)
       const pad=q===.93||q===.83
@@ -65,7 +66,7 @@ export function hullGeometry(steps=64){
     if(!i)continue
     const left=start+(i-1)*13
     for(let j=0;j<12;j++){
-      if((j===5||j===6)&&z>cockpit.front&&z<=cockpit.aft)continue
+      if((j===5||j===6)&&z>cockpit.well&&z<=cockpit.aft)continue
       const a=left+j
       idx.push(a,a+1,a+13,a+1,a+14,a+13)
     }

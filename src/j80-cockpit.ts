@@ -2,25 +2,31 @@ import type {batch} from './deck.ts'
 
 // The sole and the seats have distinct heights. The opening is cut into
 // the hull itself. The upper return overlaps its edge under both seats.
-export const cockpit={front:.36,aft:2.86,half:.656,sole:.407}
+// `door` is half the width of the way below and `sill` the top of its step.
+// The deck is open from `well` aft, under the coachroof first.
+export const cockpit={front:.10,aft:2.86,half:.656,sole:.407,sill:.53,door:.285,well:-.8}
 type Parts=ReturnType<typeof batch>
 type Point=[number,number,number]
 export function cockpitTub(deck:Parts,metal:Parts){
   const ivory=0xf0f0e9,rubber=0x343432,alloy=0x596978
-  const {sole}=cockpit
+  const {sole,sill,door}=cockpit,middle=(cockpit.front+cockpit.aft)/2,extra=(cockpit.aft-cockpit.front)/2-.628
   // Sweep from the outer lip down to the horizontal land. Starting on
   // the starboard aft radius makes the visible normals face into the tub.
+  // The ring begins and ends at the jambs of the companionway: open above
+  // the sill, closed under it.
+  const ring=([x,y]:number[]):Point[]=>{
+    const r=.055,front=middle-x-extra
+    return [[door,y,front],...Array.from({length:28},(_,i):Point=>{
+      const k=(Math.floor(i/7)+3)%4,a=(k+(i%7)/6)*Math.PI/2
+      return [(k===0||k===3?1:-1)*(x-r)+r*Math.cos(a),y,
+        middle+(k<2?1:-1)*(x+extra-r)+r*Math.sin(a)]
+    }),[-door,y,front]]
+  }
   deck.loft([[.668,.657],[.664,.663],[.649,.669],[.641,.667],[.635,.661],
-    [.629,.642],[.621,sole+.036],[.619,sole+.015],[.614,sole+.005],[.606,sole],
-    [.599,sole-.003],[.57,sole-.012]].map(([x,y])=>{
-      const r=.055
-      return Array.from({length:28},(_,i):Point=>{
-        const k=Math.floor(i/7),a=(k+(i%7)/6)*Math.PI/2
-        return [(k===0||k===3?1:-1)*(x-r)+r*Math.cos(a),y,
-          1.61+(k<2?1:-1)*(x+.622-r)+r*Math.sin(a)]
-      })
-    }),ivory)
-  deck.panel(0,sole-.031,1.61,1.229,.029,2.45,.034,rubber)
+    [.629,.642],[.625,sill]].map(ring),ivory,undefined,true)
+  deck.loft([[.625,sill],[.621,sole+.036],[.619,sole+.015],[.614,sole+.005],[.606,sole],
+    [.599,sole-.003],[.57,sole-.012]].map(ring),ivory)
+  deck.panel(0,sole-.031,middle,1.229,.029,2.71,.034,rubber)
   // Chamfered centreline foot braces either side of the mainsheet track.
   for(const [z,len] of [[.754,.436],[1.959,1.34]]){
     deck.panel(0,sole-.006,z,.119,.066,len,.046,ivory)
@@ -40,13 +46,12 @@ export function cockpitTub(deck:Parts,metal:Parts){
 }
 
 // A gathered pouch, with a rolled open lip and a shadowed lining.
-export function sheetBag(deck:Parts,metal:Parts,side:number){
-  const x=side*.489
+export function sheetBag(deck:Parts,metal:Parts,side:number,x=side*.489,up=0,aft=0,size=1){
   const ring=(y:number,w:number,d:number,wrinkle:number):Point[]=>
     Array.from({length:36},(_,i)=>{
       const a=-i*Math.PI/18
-      const dz=wrinkle*Math.sin(a*7+side*y*22)*Math.sin(a)**2
-      return [x+w*Math.cos(a),y+wrinkle*.4*Math.sin(5*a),.096+d*(1+Math.sin(a))+dz]
+      const dz=size**3*wrinkle*Math.sin(a*7+side*y*22)*Math.sin(a)**2
+      return [x+size*w*Math.cos(a),up+y+size**3*wrinkle*.4*Math.sin(5*a),aft+.096+size*d*(1+Math.sin(a))+dz]
     })
   // Ring normals point outward as the cloth descends from the lip.
   deck.loft([ring(.974,.116,.068,.003),ring(.923,.122,.073,.005),ring(.827,.126,.078,.008),
@@ -74,7 +79,7 @@ export function sheetBag(deck:Parts,metal:Parts,side:number){
   }
   deck.loft([ring(.86,.002,.001,0),ring(.938,.107,.062,.002),ring(.984,.119,.069,.003)],0x1b2b33)
   for(const d of [-.094,.094]){
-    const u=x+d
-    metal.rod([u,.976,.085],[u,.976,.128],.009,0x869297)
+    const u=x+size*d
+    metal.rod([u,up+.976,aft+.085],[u,up+.976,aft+.128],.009,0x869297)
   }
 }

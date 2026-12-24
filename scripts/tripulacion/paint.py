@@ -100,6 +100,27 @@ for k,i in part.items():
                 h+=.0060*cap+.0022*ten-.0022*side_-.00030*np.exp(-(np.sin((Zk+.12*X*X/.03)*2*np.pi/.0105)/.35)**2)*band(Zk,.012,.050,.006)*np.exp(-(X/.034)**2)*fr
                 sh_=np.exp(-((X-.004)/.012)**2)*band(Zk,-.34,-.08,.03)*fr;h+=.0020*sh_
                 c=c*(1-(.9*cap+.35*side_)[:,None]*np.array([.05,.17,.17]));pale=ss(kc[2]-.05,kc[2]+.10,z)*leg;c=c*(1+pale[:,None]*np.array([.05,.09,.11]))
+            # muscle under the skin: the mesh gives the volume, this draws the furrows between one belly and the next
+            mu=np.zeros(len(x))
+            wrap=lambda v:(v+np.pi)%(2*np.pi)-np.pi
+            def turn_(o,e,f): # position along a bone, 0 to 1, and angle round it, 0 towards f and growing outwards
+                u=e-o;L=np.linalg.norm(u);u=u/L;f=np.array(f,float);f-=u*(f@u);f/=np.linalg.norm(f);g=np.cross(u,f);g*=np.sign(g[0]) or 1;d=A-o;return d@u/L,np.arctan2(d@g,d@f)
+            line=lambda v,w:np.exp(-(wrap(v)/w)**2)
+            tb,ph=turn_(sh,el,(0,-1,0));up=(t2<.03)&(t2>-1);mu-=.0016*(line(ph-1.25,.20)+line(ph+1.35,.20))*band(tb,.42,.93,.10)*up # biceps in front, triceps behind
+            mu+=.0012*line(ph,.55)*band(tb,.45,.86,.10)*up
+            tf,ph=turn_(el,wr,(0,-1,0));fo=t2>-.01
+            mu-=(.0016*line(ph-.15-.5*tf,.17)*band(tf,.04,.62,.10)+.0013*line(ph-1.75,.17)*band(tf,.10,.75,.10)+.0011*line(ph+1.5,.17)*band(tf,.08,.60,.10))*fo # long muscle of the thumb side, extensors, flexors
+            mu+=.0011*line(ph-2.75,.12)*band(tf,.12,.95,.08)*fo # the ulna runs just under the skin
+            if id=='patoso':
+                kj,fj=D['knee'],D['J0']['foot.L'] if 'J0' in D else None
+                if fj is not None:
+                    tl,ph=turn_(kj,fj,(0,1,0));lo=z<kc[2]+.07
+                    mu-=.0024*line(ph,.15)*band(tl,.08,.44,.08)*lo # the two heads of the calf
+                    foot_=np.where(wrap(ph)<0,.56,.49);mu+=.0026*ss(foot_+.09,foot_-.09,tl)*ss(1.35,.95,abs(wrap(ph)))*ss(-.02,.12,tl)*lo # end higher outside than inside
+                    mu+=.0026*line(ph,.20)*band(tl,.66,.96,.06)*lo;mu-=.0018*(line(ph-.75,.22)+line(ph+.75,.22))*band(tl,.66,.95,.07)*lo # heel cord
+                    mu-=.0016*(line(ph-1.55,.16)+line(ph+1.65,.16))*band(tl,.12,.62,.10)*lo
+                    mu+=.0022*(np.exp(-((X-.034)/.007)**2)+np.exp(-((X+.034)/.007)**2))*band(Zk,-.035,.075,.02)*ss(.0,.03,y-kc[1])*lo # hamstrings, either side of the hollow
+            h+=1.9*mu;c=c*(1+np.clip(mu/.0024,-1,1)*.10)[:,None]*(1-np.clip(-mu/.0024,0,1)[:,None]*np.array([0,.035,.045])) # furrows sit in their own shade
             tn=np.exp(-((np.sin(y*150+3*a160))/.35)**2)*band(t2,hl-.075,hl-.01,.012)*(1-back_);h+=tn*.0006;ec=np.exp(-((A-el)**2).sum(1)/.030**2);h+=ec*(-.00035*np.exp(-(np.sin(t2*2*np.pi/.0075)/.4)**2)+.0025)
         put(M,c);hgt[M]=h;rough[M]=ro
     elif k=='jacket':
@@ -253,6 +274,7 @@ if MADE or id in HANG:
     end_=D['J']['foot.L'][2]+.012 if id!='patoso' else kz_[2]+.045 # hems
     HIDE=np.where(pid==part['jacket'],(1.25*ss(neck-.16,neck-.26,z_) if id in HANG else ss(hip+.16,hip+.08,z_))*(abs(x_)<.26)*front,0)+np.where(pid==part['trousers'],np.maximum(1.4*ss(hip-.25,hip-.13,z_),np.exp(-((z_-kz_[2])/.075)**2)*ss(kz_[1]-.03,kz_[1]+.02,y_)+1.3*ss(end_+.075,end_+.045,z_)),0)
     if id in('nemo','capitan'):HIDE=np.maximum(HIDE,np.where(pid==part['jacket'],np.maximum(np.exp(-(((A_-el)**2).sum(-1)/.065**2)**2)*.95,1.3*np.exp(-((A_-sh-np.array([-.015,0,-.085]))**2).sum(-1)/.085**2)),0)) # the arm was baked bent
+    if id=='patoso':HIDE=np.maximum(HIDE,np.where(pid==part['jacket'],1.5*np.exp(-(((A_-sh-np.array([-.02,0,-.115]))/np.array([.075,.12,.095]))**2).sum(-1)**2),0)) # the tee was folded under the arm
     if id!='patoso':HIDE=np.where(pid==part['trousers'],np.maximum(HIDE,2.2*np.exp(-((z_-kz_[2])/.085)**4)*ss(kz_[1]-.045,kz_[1]+.0,y_)),HIDE)
     # the folds of the bent knee turn the corner to the inside of the leg
     if id!='patoso':HIDE=np.where(pid==part['trousers'],np.maximum(HIDE,2*np.exp(-((z_-kz_[2])/.10)**4)*ss(abs(kz_[0])-.005,abs(kz_[0])-.04,abs(x_))),HIDE)

@@ -54,7 +54,7 @@ export function catCrew(group:T.Group){
       people.set(id,actor)
       group.add(actor.mesh)
     }
-    actor.apply(pose.frames,false,undefined,undefined,false,grounds.cat16)
+    actor.apply(pose.frames,false,pose.shafts,undefined,false,grounds.cat16)
     actor.mesh.visible=true
   }
   const clew=new T.Vector3(),tip=new T.Vector3()

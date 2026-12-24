@@ -1,5 +1,6 @@
 import type {batch} from './deck.ts'
 import {station} from './lines-plan.ts'
+import {companionway} from './j80-companionway.ts'
 
 type Parts=ReturnType<typeof batch>
 const ivory=0xf4f3ee,grip=0xdadeda,seal=0x394345,glass=0x183342
@@ -37,26 +38,19 @@ function locker(deck:Parts,metal:Parts,side:number){
 }
 
 function cabin(deck:Parts,metal:Parts){
-  deck.panel(0,.655,-.72,1.25,.305,1.63,.092,ivory)
-  deck.panel(0,.949,-.72,1.298,.0785,1.69,.115,ivory)
-  deck.panel(0,1.026,-.72,1.214,.01,1.59,.083,grip,'grip')
-  deck.panel(0,.82,.092,.70,.023,.30,.029,seal,'aft')
-  deck.panel(0,.844,.113,.60,.015,.23,.019,glass,'aft',true)
-  // Removable washboard. Two stainless catches and a thumb pull
-  // stand proud of the gasket on the aft face of the coachroof.
+  companionway(deck,metal)
+  // The roof is notched over the companionway. The hatch waits forward, on
+  // its guides, with its teak pull at the after edge.
+  deck.panel(0,.949,-.842,1.298,.0785,1.446,.115,ivory)
+  deck.panel(0,1.026,-.842,1.214,.01,1.346,.083,grip,'grip')
   for(const side of [-1,1]){
-    metal.panel(side*.243,.911,.129,.048,.005,.021,.005,alloy,'aft')
-    metal.rod([side*.243,.91,.131],[side*.243,.91,.142],.007,inox)
-    metal.rod([side*.243,.91,.139],[side*.218,.893,.139],.0045,inox)
-    for(const h of [.765,.935])metal.rod([side*.334,h,.166],[side*.334,h,.171],.005,inox)
+    deck.panel(side*.4745,.949,-.0875,.349,.0785,.425,.045,ivory)
+    deck.panel(side*.471,1.026,-.1175,.272,.01,.385,.03,grip,'grip')
   }
-  metal.panel(0,.928,.129,.13,.006,.033,.013,alloy,'aft')
-  deck.panel(0,.926,.135,.107,.002,.018,.008,seal,'aft')
-  deck.panel(0,.655,.25,1.20,.083,.32,.045,ivory)
-  deck.panel(0,1.031,-.13,.74,.041,.56,.042,alloy)
-  deck.panel(0,1.071,-.13,.69,.007,.52,.032,seal)
-  deck.panel(0,1.077,-.13,.67,.009,.50,.022,glass,'top',true)
-  deck.panel(0,1.041,.135,.76,.046,.044,.019,teak)
+  deck.panel(0,1.031,-.318,.74,.041,.40,.042,alloy)
+  deck.panel(0,1.071,-.318,.69,.007,.36,.032,seal)
+  deck.panel(0,1.077,-.318,.67,.009,.34,.022,glass,'top',true)
+  deck.panel(0,1.041,-.104,.76,.046,.044,.019,teak)
   // Fore hatch, rubber bed, smoked acrylic and twin opening dogs.
   deck.panel(0,.654,-2.08,.54,.0285,.54,.071,grip,'grip')
   deck.panel(0,.682,-2.08,.495,.014,.495,.055,seal)
@@ -70,7 +64,6 @@ function cabin(deck:Parts,metal:Parts){
     deck.panel(side*.623,.857,-.74,.119,.009,1.116,.058,seal,face)
     metal.panel(side*.631,.857,-.74,.103,.005,1.095,.05,alloy,face)
     deck.panel(side*.635,.857,-.74,.09,.005,1.08,.044,glass,face,true)
-    deck.panel(side*.334,.718,.125,.038,.26,.043,.017,teak)
     // Sliding guides run forward either side of the mast.
     metal.panel(side*.381,1.034,-.389,.021,.018,.968,.008,alloy)
     for(const z of [-.829,-.294,.053])metal.screw(side*.381,1.052,z,.0045)

@@ -1,3 +1,4 @@
+import {dryWell} from './dry-well.ts'
 import {edgeStrip} from './soft-edge.ts'
 import {cockpit,cockpitTub,sheetBag} from './j80-cockpit.ts'
 import {coamings} from './j80-coaming.ts'
@@ -139,14 +140,15 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     const cap=positions.length/3-n
     for(let i=1;i<n-1;i++)indices.push(cap,cap+i+1,cap+i)
   }
-  // Join closed cross-sections. The two end rings taper into their fittings.
+  // Join cross-sections, closed unless they are said to be open. The two end
+  // rings taper into their fittings.
   let laminate:{start:number,end:number,height:(d:number)=>number}|undefined
-  function loft(rings:Point[][],color:number,centre?:(d:number)=>number){
+  function loft(rings:Point[][],color:number,centre?:(d:number)=>number,open=false){
     const start=positions.length/3
     const shape=new T.BufferGeometry(),faces:number[]=[]
     const n=rings[0].length
     shape.setAttribute('position',new T.Float32BufferAttribute(rings.flat(2),3))
-    for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){
+    for(let i=0;i<rings.length-1;i++)for(let j=0;j<(open?n-1:n);j++){
       const a=i*n+j,b=i*n+(j+1)%n
       faces.push(a,a+n,b,b,a+n,b+n)
     }
@@ -202,7 +204,8 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     geometry.setIndex(indices)
     const material=new T.MeshStandardMaterial({vertexColors:true,metalness,roughness})
     material.name=name
-    parent.add(new T.Mesh(geometry,material))
+    const mesh=new T.Mesh(geometry,material)
+    parent.add(mesh)
     cube.dispose()
     tube.dispose()
     spar?.dispose()
@@ -211,6 +214,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     fittings.clear()
     wire.dispose()
     head?.dispose()
+    return mesh
   }
   return {box,rod,disc,loft,panel,screw,finish}
 }
@@ -403,8 +407,8 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     }
     block.finish()
   }
-  deck.finish()
-  metal.finish('Inox J/80')
+  const fixed=[deck.finish(),metal.finish('Inox J/80')]
+  dryWell(boat,fixed,{door:cockpit.door,sill:cockpit.sill,top:.965,face:.09,roof:-.12})
   helm.finish()
 
   // Four falls and the lead to the cleat share a single dynamic draw.

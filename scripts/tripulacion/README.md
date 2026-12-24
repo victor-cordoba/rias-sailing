@@ -8,7 +8,7 @@ Genera `public/tripulacion/` sin conexión. No interviene en `npm run build`.
 4. `lite.py nemo`: versión ligera para las tripulaciones de regata y tráfico. `gabi-equipo.*` conserva el personaje original del commit 797bd88 y no se regenera: los rivales no llevan caras de amigos.
 
 5. `hands.py <nemo firme|gabi pulgar|infiesta abierta|patoso abierta|capitan firme>`: dedos sueltos y gesto para el selector (`<id>-manos.bin`). Se repite cada vez que se regenera el `.bin` de esa persona. Solo necesita NumPy, SciPy y `MAKEHUMAN`.
-6. `drape.py <infiesta|gabi|patoso>`: vuelve a simular el pantalón y el bajo de la prenda con el cuerpo de pie y lo añade a `<id>-manos.bin`. La ropa del `.bin` se arrugó sentada; de pie se usa esta. Va siempre después de `hands.py`, que escribe el archivo desde cero.
+6. `drape.py <id>`: vuelve a simular el pantalón y el bajo de la prenda con el cuerpo de pie y lo añade a `<id>-manos.bin`. La ropa del `.bin` se arrugó sentada; de pie se usa esta. Va siempre después de `hands.py`, que escribe el archivo desde cero.
    Los pantalones usan `straight()`, que rellena la pernera hasta un radio dado en la rodilla y en el bajo, y `cuff()`, que abre y corta el bajo a escuadra. Una prenda suelta, como el polar de Infiesta, no sigue la cintura: `fall()` (`cloth.py`) mide cuánto sobresale el pecho por encima de cada punto y le da esa holgura. El bajo se deja libre y se corta a nivel. `resting()` lee de la malla densa la posición en reposo, sin confundir las dos capas de un pliegue.
 7. `agarre.py nemo capitan`: centra el punto de agarre en el hueco del puño y lo guarda en la cabecera del `.bin`. Se pasa después de `bake.py`. Los cuerpos con cabeza generada ya salen centrados. `marcas.py`, que usa `paint.py`, borra los logotipos de las zapatillas de MakeHuman, que son fotos de modelos comerciales.
 
@@ -40,5 +40,7 @@ En `people.py`, `cabeza` guarda los ajustes de cada persona. El sombrero vaquero
 ## Cuerpos
 
 El esqueleto tiene 163 huesos con pesos profesionales de MakeHuman (CC0), agrupados en 23, con huesos de torsión en brazo, antebrazo y muslo. Es la misma base que usa Anny, de Naver. `limbs()` en `people.py` marca un poco el antebrazo y el brazo. En `rig.py`, quien tiene `cabeza` recibe proporciones humanas: cabeza mayor, hombros más estrechos, menos glúteo y la estatura de `alto`. `paint.py` añade rótula, tendón, tibia y pliegues del codo.
+
+`cuerpo` en `people.py` da a cada persona su musculatura con `flesh(edad, peso, altura, base, músculo, fuerza)`. `rig.py` la aplica solo del cuello para abajo, así que la cara no cambia. `paint.py` marca en la piel el bíceps, el tríceps, el antebrazo, el cúbito, el gemelo, el tendón de Aquiles y los isquiotibiales. `HANG` en `cloth.py` dice cuánto se separa el bajo de la prenda. `pit_open` abre la axila de la manga corta. En `drape.py`, `unfold` alisa el centro del bajo trasero, donde la tela se quedaba vuelta del revés, y se deja sitio al muslo para que el pantalón no asome por la chaqueta al cargar el peso en una pierna. Tras cambiar un cuerpo, repetir las pruebas del saludo y del arnés: dependen de los hombros y de la cintura.
 
 De pie en el Oceanis, `src/crew-stand.ts` cambia por delante el bajo arrugado de la postura sentada por uno que cuelga; necesita `<id>-manos.bin`. Mientras llega se ve el cuerpo sentado normal.

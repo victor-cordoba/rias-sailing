@@ -89,8 +89,25 @@ def even_edge(ob,n=30,where=None):
             t=np.zeros_like(A);np.add.at(t,E[:,0],A[E[:,1]]);np.add.at(t,E[:,1],A[E[:,0]]);A[m]=.5*A[m]+.5*t[m]/k[m,None]
     q=relax(ob,q,10,bd,.5);R=relax(ob,R,10,bd,.5);setco(ob,q);ob.data.attributes['rest'].data.foreach_set('vector',R.astype('f').ravel())
 
+def pit_open(ob,sh,body,n=40):
+    """Iron the cloth that bunched up under the arm until it lies in one layer."""
+    R=attr(ob,'rest').astype(float);q=co(ob);X=np.stack([abs(R[:,0]),R[:,1],R[:,2]],1);k=np.clip(1.6*np.exp(-(((X-(np.asarray(sh)+np.array([-.01,.01,-.095])))/.070)**2).sum(1)),0,1)[:,None]
+    b=boundary(ob)
+    from mathutils.bvhtree import BVHTree
+    skin=BVHTree.FromPolygons(co(body).tolist(),[list(f.vertices) for f in body.data.polygons]);near=np.nonzero(k[:,0]>.01)[0]
+    for _ in range(3):
+        q=q+(relax(ob,q,n,b)-q)*k
+        for turn in range(3): # and never closer to the skin than the cloth is thick
+            push=np.zeros_like(q)
+            for i in near:
+                c,m,_,_=skin.find_nearest(Vector(q[i]));d=(Vector(q[i])-c).dot(m)
+                if d<.011:push[i]=np.array(m)*(.011-d)
+            q=q+push
+            for _ in range(2):q[near]=(q+.35*(relax(ob,q,1,b)-q)*k)[near]
+    setco(ob,q)
+
 # how much each upper garment hangs clear of the waist: a fleece all of it
-HANG={'infiesta':1.,'nemo':.75,'capitan':.6}
+HANG={'infiesta':.7,'nemo':.45,'capitan':.35}
 def fall(p):
     """Extra ease for a garment that hangs from the chest instead of following the waist.
 
@@ -109,8 +126,8 @@ def fall(p):
         R=np.asarray(R,float);i=(top-R[:,2])/.012;j=(np.arctan2(R[:,0],-(R[:,1]-cy))+np.pi)*na/(2*np.pi);e=map_coordinates(np.c_[E,E[:,:1]],[np.clip(i,0,nz-1),np.clip(j,0,na)],order=1);return e*smooth01(-1,2,i)*(abs(R[:,0])<.26)
     return f
 
-def straight(p,knee=.076,hem=.082):
-    """Extra ease for a straight trouser leg, which hides the calf instead of drawing it.
+def straight(p,knee=.068,hem=.071):
+    """Extra ease for a straight trouser leg, that lets the thigh and the calf be guessed without clinging.
 
     Below mid thigh every section grows towards a circle round the leg, of the radius given
     at the knee and at the hem, in metres. Returns a function of the resting position."""
@@ -118,7 +135,7 @@ def straight(p,knee=.076,hem=.082):
     Z=np.linspace(an-.02,hip-.08,50);t=r[leg&(r[:,0]>.01)];C=np.array([(lambda s:(s[:,:2].min(0)+s[:,:2].max(0))/2)(t[abs(t[:,2]-z)<.032]) for z in np.maximum(Z,an+.05)])
     for _ in range(3):C[1:-1]=.5*C[1:-1]+.25*(C[2:]+C[:-2])
     def f(R):
-        R=np.asarray(R,float);z=R[:,2];c=np.stack([np.interp(z,Z,C[:,i]) for i in(0,1)],1);d=np.hypot(abs(R[:,0])-c[:,0],R[:,1]-c[:,1]);want=np.interp(z,[an,kz,hip-.15],[hem,knee,.080]);return np.clip(want-d-.012,0,.05)*smooth01(hip-.12,hip-.26,z)
+        R=np.asarray(R,float);z=R[:,2];c=np.stack([np.interp(z,Z,C[:,i]) for i in(0,1)],1);d=np.hypot(abs(R[:,0])-c[:,0],R[:,1]-c[:,1]);want=np.interp(z,[an,kz,hip-.15],[hem,knee,.074]);return np.clip(want-d-.012,0,.05)*smooth01(hip-.12,hip-.26,z)
     return f
 def cuff(ob,p,posed):
     """Open the end of both trouser legs: as wide as a hand above it, and cut square to the shin."""

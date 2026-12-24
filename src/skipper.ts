@@ -9,6 +9,7 @@ import {handleHeight,pivot} from './j80-tiller.ts'
 import type {State} from './sim.ts'
 
 import {dot,plus,minus,cross,unit,mix,turn,smooth,at,link,hinge,type V,type Frame} from './crew-frames.ts'
+import {rimHand,steerHand} from './steer-hand.ts'
 import {dinghyPose} from './ilca-pose.ts'
 export type SkipperId='nemo'|'gabi'|'infiesta'|'patoso'|'capitan'|'gaspar'
 // The order the owner wants wherever the crew is listed. The first one sails
@@ -20,28 +21,36 @@ export function skipperId(value:string|null):SkipperId{
 }
 // Two aboard: the first of the list who is not already at the helm.
 export const mate=(helm:SkipperId)=>crewOrder.find(id=>id!==helm)!
-type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'>>
+type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'|'post'|'rig'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
+const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b))
+// Milliseconds a helmsman on foot waits for the clothes that hang.
+const patience=4000
 export const crewFrames={turn,at,link,hinge,mix,plus}
 
 // Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
 export function skipperPose(s:Watch,helm:number){
   if(s.boat==='ilca')return dinghyPose(s,helm)
   const wheel=s.boat==='oceanis',time=s.time
-  const side=-Math.tanh(s.boom/(wheel?9:12)),shift=1-side*side
+  // The wheel has two posts and nobody steers from between them: the boat
+  // remembers which one is manned, also with the sails down.
+  const post=wheel?s.post??(s.rig&&!s.rig.main&&!s.rig.jib?1:undefined):undefined
+  const side=post??-Math.tanh(s.boom/(wheel?9:12)),shift=1-side*side
   const duck=0
   const yaw=side*(wheel?.1:.63)
   const bob=.005*sin(time*2.7)*sin(time*.93)
-  const seat:V=wheel?[.99*side,2.065-.05*shift,4.195]:
+  const seat:V=wheel?[.99*side,2.065-.05*shift,4.165]:
     [.723*side,.866+.135*shift,2.11+1.03*shift]
-  const lean=s.heel*rad*.42+side*.03
-  const pitch=wheel?.122:.21+.94*shift
-  const body=turn(seat,yaw,pitch+bob,lean)
+  // The trunk goes with the arm: it leans in when the tiller is pushed away
+  // and sits back when it is pulled. At the wheel it turns with the hands.
+  const yawT=-helm*.76,reach=1.14
+  const push=wheel?0:clamp(sin(yawT)*reach*side,-.7,.7)*(1-shift)
+  const lean=s.heel*rad*.42+side*.03-(wheel?.05*Math.sin(helm*2.36):0)
+  const pitch=(wheel?.225:.21+.94*shift)+.42*push
+  const body=turn(seat,yaw+(wheel?.07*Math.sin(helm*2.36):.22*side*push),pitch+bob,lean)
   const neck=at(body,0,.546,0)
   const head=turn(neck,.42*yaw+.22*sin(time*.73)+.1*sin(time*1.17),.065+(wheel?0:.24*shift)+bob,lean*.45)
   const frames:Frame[]=[body,head]
-  const yawT=-helm*.76
-  const reach=1.14
   const base:V=[-sin(yawT)*reach,pivot[1]+handleHeight(reach),
     pivot[2]-cos(yawT)*reach]
   let grip:V=[0,0,0]
@@ -57,14 +66,15 @@ export function skipperPose(s:Watch,helm:number){
     if(wheel){
       // Transfer the outside hand first. The coloured spoke still follows
       // the whole wheel turn as the palms slide around its leather rim.
-      const band=Math.sign(side),a=pi/2-k*.69+.27*Math.tanh(helm*3)
+      const band=Math.sign(side),a=pi/2-k*.60+rimHand(helm*2.36,k)
       const rim:V=[.99*band+.435*cos(a),1.70+.435*sin(a),3.82]
       const release=smooth(.49+.11*k*band,.93,Math.abs(side))
       hand=mix(at(body,.244*k,.23,-.345),rim,release)
       angle=0
       if(release>.5)shafts[k<0?0:1]=[rim[1]-1.70,.99*band-rim[0],0]
     }else if(k===1){
-      hand=at(body,.132,.305,-.385)
+      const idle=turn(seat,yaw,.21+.94*shift+bob,lean)
+      hand=steerHand(at(idle,.132,.305,-.385),base,[0,base[1],pivot[2]-reach],shoulder,at(body,0,.3,0))
       hand[1]=Math.max(hand[1],base[1]+.042)
       grip=hand
     }else hand=mix(plus(knee,[0,.085,.030]),[seat[0]-.253,1.125,seat[2]-.41],shift)
@@ -505,7 +515,7 @@ function figure(id:SkipperId,harness=false){
   const mesh=new T.Mesh(geo,material)
   mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
-  let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined
+  let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined,asked:number|undefined
   let dolphin:ReturnType<typeof gasparAboard>|undefined,fitted:T.SkinnedMesh|undefined
   function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
@@ -515,11 +525,14 @@ function figure(id:SkipperId,harness=false){
     }
     dolphin?.solve(frames,swim,ground)
     const hands=ready&&upright&&id!=='gaspar'?handsFor(id):undefined
+    // The clothes that hang arrive a moment after the body. Wait for them
+    // rather than show a lap on somebody standing, but not for ever.
+    const late=!!ready&&upright&&!hands&&!body&&performance.now()-(asked??=performance.now())<patience
     if(ready&&hands&&id!=='gaspar'){
       standing=onFeet(id,ready,hands,true)
       mesh.add(standing.group)
-    }else if(ready&&!body){
-      // Also stands in until the file with the hem arrives.
+    }else if(ready&&!body&&!late){
+      // Also stands in if the file with the hem does not arrive.
       body=dress(ready)
       mesh.add(body.mesh)
       if(harness){
@@ -545,7 +558,7 @@ function figure(id:SkipperId,harness=false){
     // with joint separation, so normals take the inverse-transpose.
     // Only the extension is left once the person is modelled: the harness
     // is then cut to the clothes. Gaspar has no hips to buckle one to.
-    const modelled=person||dolphin||(id==='gaspar'?gasparPending():bodyPending(id))
+    const modelled=person||late||dolphin||(id==='gaspar'?gasparPending():bodyPending(id))
     const first=modelled?trimCount:0
     geo.setDrawRange(first,Math.max(0,(extension?faces.length:trimCount)-first))
     let from=modelled?own:0

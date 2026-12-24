@@ -2,6 +2,7 @@ import type {State} from './sim.ts'
 import {crewFrames} from './skipper.ts'
 import {extension} from './trapeze.ts'
 import {meshY,fabric} from './cat-lines.ts'
+import {steerHand} from './steer-hand.ts'
 import {bar,strapX,tack,type Point as V} from './cat-rig.ts'
 
 const {turn,at,link,hinge,mix,plus}=crewFrames
@@ -29,9 +30,14 @@ export function catPose(s:State,helm:number,steering:boolean){
   const rise=.107+(out*high+.035*sin(Math.PI*out))*(1-crawl)+.228*crawl**2.53
   const seat:V=[side*(.831-.102*crawl**2+out*(steering?.936:1.055)),meshY+rise,z]
   const yaw=side*(.958+.43*out)
-  const pitch=.11+1.585*crawl-.17*crawl**9-out*(1-crawl)*(steering?.89:1.135)+.015*motion
+  // Pushing the bar away takes the shoulders inboard with the arm, and
+  // pulling it in sits the helm up. Nobody else moves with the rudders.
+  const base=bar(helm),straight=bar(0)
+  const push=steering?-side*base[0]*(1-crawl):0
+  const still=.11+1.585*crawl-.17*crawl**9-out*(1-crawl)*(steering?.89:1.135)+.015*motion
+  const pitch=still+.52*push
   const lean=.07*band+.014*motion
-  const body=turn(seat,yaw,pitch,lean)
+  const body=turn(seat,yaw+.3*side*push,pitch,lean),idle=turn(seat,yaw,still,lean)
   const flat=turn(seat,yaw),direction=turn([0,0,0],yaw)
   // Flex at the base of the neck while hiking. Keep the chin clear
   // of the buoyancy aid and the eyes looking forward along the hull.
@@ -39,7 +45,7 @@ export function catPose(s:State,helm:number,steering:boolean){
   const head=turn(at(body,0,.547+.024*tilt,-.054*tilt),side*(.46+.09*out)+.13*sin(s.time*.78),
     .05+.356*crawl-.142*out+.028*motion,lean+.0075*s.heel)
   const frames=[body,head]
-  const base=bar(helm),hook=at(body,0,.115,-.2)
+  const hook=at(body,0,.115,-.2)
   let grip:V=[0,0,0],sheet:V=[0,0,0]
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
@@ -60,7 +66,7 @@ export function catPose(s:State,helm:number,steering:boolean){
     // part of the sheet close to the vest, with the working arm forward.
     // Sitting, both fists stay above the drawn-up knees.
     const lift=(steering?.1:.28)*(1-out)
-    const working=steering&&aft?at(body,k*.284,.164+reach,-.375):
+    const working=steering&&aft?steerHand(at(idle,k*.284,.164+reach,-.375),base,straight,shoulder,at(body,0,.25,0)):
       !steering&&aft?at(body,k*.056,.237+.45*lift,-.258):
         at(body,k*(steering?.088:.181-.06*(1-out)),(steering?.216:.101)+lift+reach,-.402-(steering?.08:.026)*out)
     const brace=at(flat,k*(aft?.31:.23),0,aft?-.66:-.86)
@@ -78,5 +84,8 @@ export function catPose(s:State,helm:number,steering:boolean){
   }
   const tail=plus(seat,[0,-.074,.212])
   frames.push(link(base,grip),link(tail,seat),turn(tail,yaw),turn([-.62,meshY+.015,1.273]))
-  return {frames,hook,grip,sheet,out,base,head}
+  // The hand on the bar closes round it, however the bar points.
+  const shafts:(V|undefined)[]=[undefined,undefined]
+  if(steering&&crawl<.5)shafts[side>0?0:1]=frames[14].y
+  return {frames,hook,grip,sheet,out,base,head,shafts}
 }

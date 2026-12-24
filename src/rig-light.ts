@@ -3,6 +3,7 @@ import {bareMetal,deckContact,polish,stainless,veneer} from './j80-finish.ts'
 import type {sailLight} from './sail-light.ts'
 import {wearTexture} from './weather-wear.ts'
 import {gelcoat} from './gelcoat.ts'
+import {netRange,sunNetTile} from './sun-net.ts'
 import * as T from 'three/webgpu'
 import {grainTexture} from './teak.ts'
 import {gripTexture} from './deck-grip.ts'
@@ -91,6 +92,8 @@ export function rigLight(){
   // Without a shadow map the sails and the mast are projected instead.
   const analytic=uniform(1)
   const clock=uniform(0),datum=uniform(0),sunlight=uniform(1)
+  // Share of the sun that the water returns, and the stretch of its pattern.
+  const thrown=uniform(0),rake=uniform(1)
   const azimuth=uniform(new T.Vector3(1,0,0)),incident=uniform(new T.Vector3())
   function finish(mesh:T.Mesh,base:T.MeshStandardMaterial,id:BoatId,deck:boolean){
     const metal=base.metalness>=.24
@@ -216,6 +219,22 @@ export function rigLight(){
         const relief=pad.rg.sub(.5).dot(incident.xz).mul(.36)
         lit.mulAssign(relief.add(pad.b.sub(.6).mul(.15)).mul(grip).add(1))
       }
+      if(hull){
+        // The sun, returned by the sea from below. Two nets cross at the pace
+        // of the ripples; the threads tighten with height and fade out.
+        const alt=positionWorld.y.sub(datum),low=alt.max(0)
+        const below=normalLocal.dot(vec3(incident.x,incident.y.negate(),incident.z))
+        const along=positionLocal.z.add(positionLocal.x.mul(.31))
+        const spot=vec2(along,alt.div(rake)).div(1.35)
+        const net=(at:typeof spot)=>{
+          const t=texture(sunNetTile(),at)
+          return mix(t.r,t.g,smoothstep(.1,.8,low)).mul(netRange)
+        }
+        const a=net(spot.add(vec2(clock.mul(.083),clock.mul(-.052))))
+        const b=net(spot.yx.mul(vec2(.83,.79)).add(vec2(clock.mul(-.047),clock.mul(.071))))
+        const reach=smoothstep(-.05,.06,alt).mul(smoothstep(.75,2.1,alt).oneMinus()).mul(smoothstep(.02,.4,below))
+        lit.mulAssign(vec3(1,.985,.93).mul(a.mul(b).sqrt()).mul(reach).mul(thrown).mul(sunlight).add(1))
+      }
       if((grip||id==='cat16')&&deck){
         // The salt streaks stay on the mould. Only the short reflected
         // rays move with the water. Fade them out on the horizontal deck.
@@ -263,6 +282,9 @@ export function rigLight(){
     clock.value=time
     datum.value=level
     sunlight.value=direct
+    // Fresnel for a rough sea, gathered by the crests facing the hull.
+    thrown.value=sun.y<=0?0:1.9*(.04+.32*(1-sun.y)**4)*T.MathUtils.smoothstep(sun.y,.002,.012)
+    rake.value=T.MathUtils.clamp(sun.y/Math.hypot(sun.x,sun.z),.4,1.3)
     azimuth.value.set(sun.x,0,sun.z).normalize()
     inverse.copy(group.parent?.quaternion??group.quaternion).invert()
     incident.value.copy(sun).applyQuaternion(inverse)

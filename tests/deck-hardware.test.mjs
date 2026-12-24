@@ -89,7 +89,7 @@ import {skipperPose} from '../src/skipper.ts'
 import {sailLight} from '../src/sail-light.ts'
 import {rigLight} from '../src/rig-light.ts'
 
-test('J/80 · reflejo solo en las cinco lunas, sin teñir el marco ni la junta',()=>{
+test('J/80 · reflejo solo en las cuatro lunas, sin teñir el marco ni la junta',()=>{
   const {group,down}=assemble()
   const [deck,metal]=group.children
   const {acrylic,deckGrip,position}=deck.geometry.attributes
@@ -99,11 +99,9 @@ test('J/80 · reflejo solo en las cinco lunas, sin teñir el marco ni la junta',
     assert.equal(hit.object,deck)
     for(const k of [hit.face.a,hit.face.b,hit.face.c])assert.equal(acrylic.getX(k),value)
   }
-  for(const z of [-.13,-2.08])pane(down(0,z),1)
+  for(const z of [-.45,-2.08])pane(down(0,z),1)
   pane(down(0,-.96),0)
   const V=T.Vector3
-  const aft=new T.Raycaster(new V(0,.88,.41),new V(0,0,-1))
-  pane(aft.intersectObjects(group.children)[0],1)
   for(const side of [-1,1]){
     const ray=new T.Raycaster(new V(side,.857,-.74),new V(-side,0,0))
     pane(ray.intersectObjects(group.children)[0],1)
