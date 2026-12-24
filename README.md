@@ -28,6 +28,12 @@
 
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 
+## Vigo, de noche
+
+[![Un J/80 navega de noche frente a Vigo, con las ventanas encendidas y la luna reflejada en el agua](docs/portada/noche-vigo.jpg)](https://sailing.victorcordoba.com/)
+
+Luna llena, la ciudad encendida y los faros con su ritmo real. Elígela en **Ajustes → Luz simulada → Noche de luna llena**.
+
 <a name="regata"></a>
 
 ## Regata en la ría
@@ -43,18 +49,28 @@ Cuatro J/80 en la línea de salida. La primera boya queda contra el viento, así
 | [![J/80 navegando de tarde, visto desde la aleta](docs/portada/j80.jpg)](https://sailing.victorcordoba.com/?barco=j80) | [![Oceanis 34.1 con la puesta de sol](docs/portada/oceanis.jpg)](https://sailing.victorcordoba.com/?barco=oceanis) |
 | --- | --- |
 | **[J/80](https://sailing.victorcordoba.com/?barco=j80)** · Deportivo<br>Vira con la caña y recupera la velocidad al otro lado del viento. | **[Oceanis 34.1](https://sailing.victorcordoba.com/?barco=oceanis)** · Crucero<br>Ponte a la rueda y enfila el vano central de Rande. |
-| [![ILCA 7 con su patrón en la bañera](docs/portada/ilca.jpg)](https://sailing.victorcordoba.com/?barco=ilca) | [![Cat 16 con un patín en el aire y dos tripulantes al trapecio](docs/portada/cat16.jpg)](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble) |
+| [![ILCA 7 con su patrón en la bañera](docs/portada/ilca.jpg)](https://sailing.victorcordoba.com/?barco=ilca) | [![Cat 16 navegando con dos tripulantes al trapecio](docs/portada/cat16.jpg)](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble) |
 | **[ILCA 7](https://sailing.victorcordoba.com/?barco=ilca)** · Vela ligera<br>Amolla a tiempo. Si vuelcas, nada hasta la orza y adriza. | **[Cat 16](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble)** · En pruebas<br>Dos personas al trapecio y un patín a un palmo del agua. |
+
+| ![La proa del J/80 escorado, con el casco iluminado por la puesta de sol](docs/portada/proa-j80.jpg) | ![La bañera de teca del Oceanis, con O Capitán do Carallo a la rueda](docs/portada/cubierta-oceanis.jpg) |
+| :---: | :---: |
+| El J/80, escorado a la última luz | Teca, winches y dos ruedas en el Oceanis |
 
 <a name="costa"></a>
 
 ## De San Simón a Baiona
 
-| [![Puesta de sol sobre la playa de Rodas](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas) | [![La carabela La Pinta delante de Baiona](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
+[![Un J/80 con el spinnaker abierto navega hacia las Cíes con el sol poniéndose detrás](docs/portada/puesta-cies.jpg)](https://sailing.victorcordoba.com/)
+
+De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
+
+| [![El Oceanis 34.1 navega hacia el puente de Rande](docs/portada/rande.jpg)](https://sailing.victorcordoba.com/?vista=rande) | [![El Oceanis 34.1 sobre el agua turquesa de Rodas](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas) |
 | --- | --- |
-| **[Rodas](https://sailing.victorcordoba.com/?vista=rodas)**, en las Cíes | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, en Baiona |
-| [![Frente marítimo de Vigo desde el agua](docs/portada/vigo.jpg)](https://sailing.victorcordoba.com/?vista=vigo) | [![Pared de granito al oeste del Lago dos Nenos](docs/portada/cantil.jpg)](https://sailing.victorcordoba.com/?vista=cantil) |
-| **[Vigo](https://sailing.victorcordoba.com/?vista=vigo)**, desde el Náutico | **[El cantil del Lago](https://sailing.victorcordoba.com/?vista=cantil)**, cara al Atlántico |
+| **[Rande](https://sailing.victorcordoba.com/?vista=rande)**, con el Oceanis camino de San Simón | **[Rodas](https://sailing.victorcordoba.com/?vista=rodas)**, en las Cíes |
+| [![J/80 con spinnaker ante el monte del faro de las Cíes](docs/portada/faro-cies.jpg)](https://sailing.victorcordoba.com/?vista=faro) | [![El Oceanis 34.1 frente a la playa y el pinar de San Martiño](docs/portada/san-martino.jpg)](https://sailing.victorcordoba.com/) |
+| **[El faro de las Cíes](https://sailing.victorcordoba.com/?vista=faro)**, cara al Atlántico | **San Martiño**, la isla del sur |
+| [![ILCA 7 navegando ante la muralla de Monterreal](docs/portada/baiona.jpg)](https://sailing.victorcordoba.com/?vista=baiona) | [![La carabela La Pinta entre los pantalanes de Baiona, a contraluz](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
+| **[Monterreal](https://sailing.victorcordoba.com/?vista=baiona)**, en Baiona | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, en Baiona |
 
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Rande, San Simón, Bouzas, Alcabre, Samil, Toralla, O Vao y Monteferro.
 

@@ -30,6 +30,12 @@
 
 > **About the name.** *Carallo* is Galicia's favourite swear word. Literally it is a body part. In practice it can mean surprise, anger, joy or bad weather. *O Capitán do Carallo* lands somewhere near "One Hell of a Captain", said with affection and a bit of doubt.
 
+## Vigo by night
+
+[![A J/80 sails past Vigo at night, with lit windows and the moon on the water](docs/portada/noche-vigo.jpg)](https://sailing.victorcordoba.com/)
+
+A full moon, the city lit up and lighthouses flashing at their real rhythm. Choose it in **Ajustes → Luz simulada → Noche de luna llena** (Settings → Simulated light → Full moon night).
+
 <a name="regata"></a>
 
 ## Race day in the ría
@@ -45,18 +51,28 @@ A *ría* is a drowned river valley: a long arm of the Atlantic with hills on bot
 | [![J/80 sailing in afternoon light, seen from the quarter](docs/portada/j80.jpg)](https://sailing.victorcordoba.com/?barco=j80) | [![Oceanis 34.1 at sunset](docs/portada/oceanis.jpg)](https://sailing.victorcordoba.com/?barco=oceanis) |
 | --- | --- |
 | **[J/80](https://sailing.victorcordoba.com/?barco=j80)** · Sports boat<br>Tack with the tiller and get your speed back on the other side of the wind. | **[Oceanis 34.1](https://sailing.victorcordoba.com/?barco=oceanis)** · Cruiser<br>Take the wheel and line up the central span of Rande bridge. |
-| [![ILCA 7 with its sailor in the cockpit](docs/portada/ilca.jpg)](https://sailing.victorcordoba.com/?barco=ilca) | [![Cat 16 flying a hull with two crew on the trapeze](docs/portada/cat16.jpg)](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble) |
+| [![ILCA 7 with its sailor in the cockpit](docs/portada/ilca.jpg)](https://sailing.victorcordoba.com/?barco=ilca) | [![Cat 16 sailing with two crew on the trapeze](docs/portada/cat16.jpg)](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble) |
 | **[ILCA 7](https://sailing.victorcordoba.com/?barco=ilca)** · Dinghy<br>Ease in time. If you capsize, swim to the daggerboard and pull it upright. | **[Cat 16](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble)** · In testing<br>Two people on the trapeze and one hull a hand's width above the water. |
+
+| ![The bow of a heeling J/80, its hull lit by the sunset](docs/portada/proa-j80.jpg) | ![The teak cockpit of the Oceanis, with O Capitán do Carallo at the wheel](docs/portada/cubierta-oceanis.jpg) |
+| :---: | :---: |
+| The J/80, heeling in the last light | Teak, winches and twin wheels on the Oceanis |
 
 <a name="costa"></a>
 
 ## From San Simón to Baiona
 
-| [![Sunset over Rodas beach](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas) | [![The caravel La Pinta off Baiona](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
+[![A J/80 under spinnaker sails towards the Cíes islands with the sun setting behind them](docs/portada/puesta-cies.jpg)](https://sailing.victorcordoba.com/)
+
+Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
+
+| [![The Oceanis 34.1 sails towards the Rande bridge](docs/portada/rande.jpg)](https://sailing.victorcordoba.com/?vista=rande) | [![The Oceanis 34.1 on the turquoise water off Rodas](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas) |
 | --- | --- |
-| **[Rodas](https://sailing.victorcordoba.com/?vista=rodas)**, in the Cíes islands | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, a replica of Columbus's caravel, in Baiona |
-| [![Vigo waterfront from the water](docs/portada/vigo.jpg)](https://sailing.victorcordoba.com/?vista=vigo) | [![Granite wall west of the Lago dos Nenos](docs/portada/cantil.jpg)](https://sailing.victorcordoba.com/?vista=cantil) |
-| **[Vigo](https://sailing.victorcordoba.com/?vista=vigo)**, from the yacht club | **[The Lago cliff](https://sailing.victorcordoba.com/?vista=cantil)**, facing the Atlantic |
+| **[Rande bridge](https://sailing.victorcordoba.com/?vista=rande)**, with the Oceanis bound for San Simón | **[Rodas](https://sailing.victorcordoba.com/?vista=rodas)**, in the Cíes islands |
+| [![J/80 under spinnaker off the Cíes lighthouse hill](docs/portada/faro-cies.jpg)](https://sailing.victorcordoba.com/?vista=faro) | [![The Oceanis 34.1 off the beach and pine wood of San Martiño](docs/portada/san-martino.jpg)](https://sailing.victorcordoba.com/) |
+| **[The Cíes lighthouse](https://sailing.victorcordoba.com/?vista=faro)**, facing the Atlantic | **San Martiño**, the southern island |
+| [![ILCA 7 sailing past the Monterreal walls](docs/portada/baiona.jpg)](https://sailing.victorcordoba.com/?vista=baiona) | [![The caravel La Pinta among the pontoons of Baiona, against the light](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
+| **[Monterreal fortress](https://sailing.victorcordoba.com/?vista=baiona)**, in Baiona | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, a replica of Columbus's caravel, in Baiona |
 
 The terrain and aerial photos are real data. You can also sail around Cangas, Rande, San Simón, Bouzas, Alcabre, Samil, Toralla, O Vao and Monteferro.
 
