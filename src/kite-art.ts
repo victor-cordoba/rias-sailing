@@ -7,23 +7,29 @@ export const kiteFoot=6.1,kiteTall=9.2
 /** Width of the open cloth, v from the foot (0) to the head (1). */
 export const girth=(v:number)=>kiteFoot*((1-v**3)**.8*(1+.3*v)+.03)
 
-export type Design='sol'|'polbo'|'berobreo'|'santiago'|'borgona'|'pinta'|'verbena'|'gaspar'|'vieira'|'marejada'|'dazzle'
-export const designs:Record<Design,{name:string,draw:(c:Brush)=>void,flax?:true}>={
+type Sail={name:string,draw:(c:Brush)=>void,flax?:true}
+/** The sails on offer, in the order of the menu. The first is the default. */
+export const designs={
+  santiago:{name:'Cruz de Santiago',draw:santiago,flax:true},
+  pinta:{name:'A Pinta',draw:caravel,flax:true},
   sol:{name:'Sol de Cíes',draw:sun},
   polbo:{name:'Polbo',draw:octopus},
+  marejada:{name:'Marejada',draw:breaker},
+  verbena:{name:'Verbena',draw:fiesta}
+} satisfies Record<string,Sail>
+export type Design=keyof typeof designs
+export const sailOf=(id:Design):Sail=>designs[id]
+/** Folded away, not lost: move one to `designs` to offer it again. */
+export const attic={
   berobreo:{name:'Berobreo',draw:horned},
-  santiago:{name:'Cruz de Santiago',draw:santiago,flax:true},
   borgona:{name:'Aspa de Borgoña',draw:burgundy,flax:true},
-  pinta:{name:'A Pinta',draw:caravel,flax:true},
-  verbena:{name:'Verbena',draw:fiesta},
   gaspar:{name:'Gaspar',draw:dolphin},
   vieira:{name:'Vieira',draw:scallop},
-  marejada:{name:'Marejada',draw:breaker},
   dazzle:{name:'Contrabando',draw:dazzle}
-}
+} satisfies Record<string,Sail>
 export const isDesign=(value:unknown):value is Design=>typeof value==='string'&&Object.hasOwn(designs,value)
 /** The sail on the locker. One boat, one spinnaker. */
-export const locker:{design:Design}={design:'sol'}
+export const locker:{design:Design}={design:'santiago'}
 
 function sun(c:Brush){
   flood(c,'#f5e7ca')

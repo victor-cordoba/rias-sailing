@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {SailMaterial} from './sail-material.ts'
 import {cord} from './ropework.ts'
 import type {Kite} from './kite-trim.ts'
-import {designs,girth,kiteTall,locker,patches,seams,selvedges,type Design} from './kite-art.ts'
+import {girth,kiteTall,locker,patches,sailOf,seams,selvedges,type Design} from './kite-art.ts'
 import {noise} from './noise.ts'
 
 // Paño, botalón y escotas del spinnaker asimétrico. Metros, proa en -Z.
@@ -26,7 +26,7 @@ function cut(draw:(c:CanvasRenderingContext2D)=>void,size:number){
   return sewn
 }
 function cloths(design:Design){
-  const {draw,flax}=designs[design]
+  const {draw,flax}=sailOf(design)
   const paint=(dark:string,patch:string)=>(c:CanvasRenderingContext2D)=>{
     c.lineJoin='round'
     draw(c)
@@ -193,7 +193,7 @@ export function spinnaker(group:T.Group){
   const material=new SailMaterial({emissiveIntensity:0,color:0xf4f4f4,side:T.DoubleSide})
   let worn=locker.design,sheets=cloths(worn)
   function bend(){
-    const flax=!!designs[worn].flax
+    const flax=!!sailOf(worn).flax
     material.map=sheets.map;material.emissiveMap=sheets.through
     material.normalMap=relief[flax?'flax':'nylon']??=creases(flax)
     material.roughness=flax?.88:.56
