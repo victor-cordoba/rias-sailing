@@ -126,7 +126,9 @@ export function sheetRoute(cruiser:boolean,side:number){
     turn.write(points,turnStart(1))
     finish(a)
   }
-  const eye=new T.Vector3(...(cruiser?sheetLead(true,side):leadEye(side)))
+  // The block of the cruiser stands by its head on the arm of its post.
+  const post=bracket(true,side,false)
+  const eye=cruiser?new T.Vector3(post.postX,post.y+.047,post.postZ):new T.Vector3(...leadEye(side))
   const mid=block(sheetDeflector(side))
   const pull=new T.Vector3(),away=new T.Vector3(),stand=new T.Vector3(),tilt=new T.Vector3()
   const from=new T.Vector3(),to=new T.Vector3()

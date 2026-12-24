@@ -1,8 +1,8 @@
 import {grounds} from './gaspar-crew.ts'
 import * as T from 'three/webgpu'
 import {cord} from './ropework.ts'
-import {sheaves,turnOf} from './sheaves.ts'
-import {block} from './sheet-route.ts'
+import {sheaves,shells,turnOf} from './sheaves.ts'
+import {jibSheet,jibRope,jibRun,carWheel,clewWheel} from './cat-jib-sheet.ts'
 import {skipperFigure,crewFrames,mate,type SkipperId} from './skipper.ts'
 import type {State} from './sim.ts'
 import {catPose} from './cat-pose.ts'
@@ -17,7 +17,7 @@ const steel=0x899ca8,black=0x192934,orange=0xd96233,ivory=0xefe6c9
 function strands(group:T.Group,braid:boolean){
   const tube=new T.CylinderGeometry(1,1,1,braid?9:6,1,true)
   const material=braid?cord(0xffffff,10):new T.MeshStandardMaterial({roughness:.37,metalness:.29})
-  const mesh=new T.InstancedMesh(tube,material,braid?80:48)
+  const mesh=new T.InstancedMesh(tube,material,braid?104:56)
   mesh.name=braid?'Cat 16 · Escotas':'Cat 16 · Trapecios'
   mesh.frustumCulled=false
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -60,9 +60,11 @@ export function catCrew(group:T.Group){
     actor.mesh.visible=true
   }
   const clew=new T.Vector3(),tip=new T.Vector3()
-  // Six wheels of the mainsheet and the two turning blocks of the jib.
-  const wheels=sheaves(group,8,'Cat 16 · Roldanas'),lay=.022
-  const leads=[block([0,0,0],.026),block([0,0,0],.026)],round=Array.from({length:5},()=>new T.Vector3())
+  // Six wheels of the mainsheet and, for each jib sheet, the block on the
+  // car and the one at the clew, with their side plates.
+  const wheels=sheaves(group,10,'Cat 16 · Roldanas'),lay=.022
+  const cases=shells(group,4,'Cat 16 · Motones')
+  const routes=[jibSheet(-1),jibSheet(1)]
   const high=new T.Vector3(),low=new T.Vector3(),pull=new T.Vector3(),hub=new T.Vector3()
   const fore=new T.Vector3(),pin=new T.Vector3()
   function update(s:State,id:SkipperId,helm:number,boom:T.Group,jib:T.Group,head:T.Mesh,
@@ -122,27 +124,26 @@ export function catCrew(group:T.Group){
     const attr=head.geometry.attributes.position
     clew.fromBufferAttribute(attr,attr.count-1).applyQuaternion(jib.quaternion).add(jib.position)
     for(const side of [-1,1]){
-      const guide:Point=[side*.532,meshY+.112,frontBeam]
-      const active=side*clew.x>=0
+      const route=routes[side<0?0:1],{points,car,top}=route,n=side<0?0:1
+      // The load passes from one sheet to the other as the clew crosses.
+      const load=T.MathUtils.smoothstep(side*clew.x,-.1,.1),active=load>=.5
       const colour=active?0x2d8e99:0x50707c
-      const a:Point=clew.toArray()
-      const mid=plus(mix(a,guide,.52),[0,active?0:-.074,0])
-      sheet.line(a,mid,.0044,colour)
-      // Round the outboard side of the wheel and aft into the jaws.
-      const exit=plus(guide,[0,0,.072]),turn=leads[side<0?0:1]
-      turn.hub.fromArray(guide)
-      turn.bend(tip.fromArray(mid),hub.fromArray(exit))
-      turn.write(round,0,4)
-      sheet.line(mid,round[0].toArray(),.0044,colour)
-      for(let j=0;j<4;j++)sheet.line(round[j].toArray(),round[j+1].toArray(),.0044,colour)
-      sheet.line(round[4].toArray(),exit,.0044,colour)
-      wheels.set(side<0?6:7,turn.hub,turn.axis,.0216,turnOf(clew.distanceTo(turn.hub),.0216),.016)
-      if(aboard)sheet.line(exit,active?forward.sheet:[side*.45,meshY+.017,.068],.0044,colour)
+      const span=route.update(clew,load)
+      for(let j=1;j<jibRun;j++)sheet.line(points[j-1].toArray(),points[j].toArray(),jibRope,colour)
+      wheels.set(6+n,car.hub,car.axis,carWheel,-turnOf(2*span,carWheel),.016)
+      wheels.set(8+n,top.hub,top.axis,clewWheel,-turnOf(span,clewWheel),.013)
+      cases.set(n,car.hub,car.axis,tip.subVectors(route.eye,car.hub),carWheel,.016)
+      cases.set(2+n,top.hub,top.axis,tip.subVectors(clew,top.hub),clewWheel,.013)
+      // Shackles from the eye of the car and from the clew plate.
+      gear.line(route.eye.toArray(),hub.copy(car.hub).addScaledVector(route.stand,-1.5*carWheel).toArray(),.0034,steel)
+      gear.line(clew.toArray(),hub.copy(top.hub).addScaledVector(tip.normalize(),1.5*clewWheel).toArray(),.003,steel)
+      const exit=points[jibRun-1].toArray()
+      if(aboard)sheet.line(exit,active?forward.sheet:[side*.45,meshY+.017,.068],jibRope,colour)
       else{
         const land=rest(.48*side,-.085),end=rest(.39*side,.145)
-        sheet.line(exit,land,.0044,colour)
-        sheet.line(land,end,.0044,colour)
-        sheet.line(end,rest(.398*side,.24),.0044,colour)
+        sheet.line(exit,land,jibRope,colour)
+        sheet.line(land,end,jibRope,colour)
+        sheet.line(end,rest(.398*side,.24),jibRope,colour)
       }
       for(const pose of [forward,aft]){
         const out=aboard&&side*s.crewSide>0?Math.min(1,pose.out*7):0

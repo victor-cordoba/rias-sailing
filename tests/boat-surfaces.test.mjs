@@ -93,10 +93,10 @@ test('Sin tripulación las escotas descansan en la bañera del Láser y en la re
     }
     sheet(s,'nemo',0,boom,jib,head,false,false)
     // The line ends at the traveller and both jib fairleads are free. The
-    // count includes the turns round the six mainsheet wheels and the two
-    // jib blocks.
-    assert.equal(lines.count,53)
-    for(const index of [32,42,52]){
+    // count includes the turns round the six mainsheet wheels and, for each
+    // jib sheet, the block at the clew and the one on the car.
+    assert.equal(lines.count,69)
+    for(const index of [32,50,68]){
       const {x,y,z}=tip(lines,index)
       assert.ok(Math.abs(y-fabric(x,z)-.005)<.0006)
     }

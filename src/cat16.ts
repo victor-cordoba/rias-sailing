@@ -103,9 +103,12 @@ export function buildCat(group:T.Group,tiller:T.Group,boom:T.Group){
     // Black jib track, cheek block, red and blue cam jaws.
     rig.box(.592*side,meshY+.082,frontBeam,.716,.026,.064,black)
     const fair=side*.532
-    // Pin and cap of the turning block. Its wheel follows the sheet.
-    rig.disc(fair,meshY+.094,frontBeam,.007,.04,hook)
-    rig.disc(fair,meshY+.128,frontBeam,.012,.005,graphite)
+    // Car on the track, with the sprung eye of the block and the eye
+    // strap where the sheet is made fast. The block follows the sheet.
+    rig.box(fair+side*.018,meshY+.095,frontBeam,.092,.014,.052,alloy)
+    rig.disc(fair,meshY+.106,frontBeam,.013,.01,graphite)
+    rig.disc(fair,meshY+.111,frontBeam,.005,.012,hook)
+    rig.disc(fair+side*.04,meshY+.103,frontBeam,.006,.008,hook)
     rig.box(fair,meshY+.081,frontBeam+.062,.105,.024,.056,graphite)
     for(const k of [-1,1]){
       rig.disc(fair+.023*k,meshY+.094,frontBeam+.068,.019,.029,side<0?0xab4025:0x1a657c)

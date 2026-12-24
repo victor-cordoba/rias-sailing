@@ -1,4 +1,5 @@
 // Close film of the jib lead block while trimming, easing and tacking.
+// A view may name its boat, as in `boat:'cat16'`. The default is the J/80.
 import {chromium} from 'playwright-core'
 import {writeFile,mkdir} from 'node:fs/promises'
 const out=process.argv[2],views=(0,eval)('('+process.argv[3]+')'),frames=+process.argv[4]||120
@@ -19,7 +20,7 @@ await page.evaluate(async()=>{
   window.setup=async o=>{
     view=o
     race=o.race?R.lineUp():undefined
-    s=race?R.startBoat():departureState('j80',starts[0]);wind={...defaults(),...race&&R.raceWind(0)}
+    s=race?R.startBoat():departureState(o.boat??'j80',starts[0]);wind={...defaults(),...race&&R.raceWind(0)}
     env.quality(1.5);env.change('afternoon');env.helmView(false,()=>{})
     env.orient(40,0)
     s.boom=12;s.heel=8;s.time=2;s.speed=5*knot
@@ -28,7 +29,7 @@ await page.evaluate(async()=>{
     draw()
     env.renderer.render=(scene,c)=>{
       if(c===cam){
-        let hull;scene.traverse(n=>{if(!hull&&/Brazolas|Winches J|Inox J/.test(n.name))hull=n.parent})
+        let hull;scene.traverse(n=>{if(!hull&&/Brazolas|Winches J|Inox J|Cat 16 · Patines/.test(n.name))hull=n.parent})
         if(hull){
           hull.updateWorldMatrix(true,false)
           c.position.set(...view.eye).applyMatrix4(hull.matrixWorld)
