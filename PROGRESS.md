@@ -373,6 +373,12 @@ Une `codex/j80-blender-pbr` hasta `9734f6b`. Quedan fuera, a petición de León,
 
 La 0.16.0 se integró en la [PR #32](https://github.com/victor-cordoba/rias-sailing/pull/32) y Hostinger la publicó el 23 de diciembre a las 09:05 UTC con la huella `8b69c9340516`, la misma que en local.
 
+### 24 de diciembre de 2026 · 0.21.0 · Noche en la ría
+
+La 0.20.0 se publicó a la 01:13 UTC con huella `ecdda1995dd9`. León midió la 0.19.0 en su iPhone con `?medir`: WebGPU, 60 imágenes por segundo en Vigo, Rodas y la regata, en Ahorro, Equilibrada y Cine, con hasta 1,5 millones de triángulos. Falta medir en un iPad y en esta versión.
+
+565 pruebas de Node, tipos y compilación. Pasaron las nueve suites de navegador con WebGL. Dos se repitieron: flota agotó el tiempo con la máquina saturada, y tableta encontró un fallo, el aviso de abrigo que se quedaba fijo al reiniciar la salida. Tras corregirlo se repitieron las pruebas de Node y tableta. Con WebGPU por software: noche en Vigo, los cuatro barcos, regata, vuelco, selector y Fariña. Versión anterior recuperable: `7a9491a`.
+
 ### 23 de diciembre de 2026 · 0.20.0 · La ría de verdad
 
 Une la costa con datos de la Xunta, la segunda vuelta del mar y los bloques del plan que recoge el [historial de cambios](CHANGELOG.md). León pidió quitar los bocadillos de la partida de Fariña, de la ría y del selector porque estorban al jugar: se retiran con una reversión de `18c5231`. La historia inicial de Fariña los conserva.

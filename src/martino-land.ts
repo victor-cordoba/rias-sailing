@@ -1,3 +1,4 @@
+import {skyShare} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {attribute,float,fract,floor,materialColor,mix,normalLocal,positionLocal,positionWorld,sin,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {Grid} from './height-field.ts'
@@ -131,7 +132,7 @@ export function martinoLand(p:Grid,photo:T.Texture){
     // Outside the bay the island keeps the palette of its photograph.
     if(part===1){
       material.colorNode=vec4(mix(heath,crag,c.w),1)
-      material.emissiveNode=stone.colour.mul(bounce).mul(boulder).mul(c.w)
+      material.emissiveNode=stone.colour.mul(bounce).mul(skyShare).mul(boulder).mul(c.w)
       material.roughnessNode=mix(float(1),float(.55),stone.damp.mul(boulder))
       return material
     }
@@ -174,7 +175,7 @@ export function martinoLand(p:Grid,photo:T.Texture){
     }
     const colour=mix(crag,strand,smoothstep(.35,.65,c.x.add(grit.sub(.4).mul(.25))))
     material.colorNode=vec4(mix(heath,colour,c.w),1)
-    material.emissiveNode=stone.colour.mul(bounce).mul(boulder).mul(c.x.oneMinus()).mul(c.w)
+    material.emissiveNode=stone.colour.mul(bounce).mul(skyShare).mul(boulder).mul(c.x.oneMinus()).mul(c.w)
     material.roughnessNode=mix(mix(float(1),float(.55),stone.damp.mul(boulder)),mix(mix(float(.95),float(.34),damp),float(.07),film),c.x)
     return material
   }

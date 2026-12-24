@@ -405,3 +405,7 @@ Contrastar con las fotografías de Turismo de Vigo del [club y la escuela de vel
 - Las playas salen de los perfiles que ya usa el juego y de los píxeles claros de la ortofoto junto al agua.
 - San Martiño conserva su propio fondo de 2 m por píxel.
 - Las algas, la turbidez y el tono son una interpretación visual. No es una carta ni sirve para navegar.
+
+## Faros de noche
+
+Ritmos, colores y alturas focales tomados de [The Lighthouse Directory](https://ibiblio.org/lighthouse/esgas.htm), de Russ Rowlett (Universidad de Carolina del Norte), consultado el 23 de diciembre de 2026. Las posiciones de Monte Agudo, Cabo Vicos, Boeiro, Cabo Home, Subrido, Robaleira y A Guía son aproximadas. Los sectores de Robaleira se resumen en luz roja. Las farolas se reparten por las zonas claras de la ortofoto y no representan alumbrado real.

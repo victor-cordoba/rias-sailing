@@ -87,9 +87,35 @@ En el menú del logo, **Atracar a motor** te deja con el Oceanis frente a un pan
 
 El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Puedes cambiarlo en Ajustes. En navegación libre, el J/80 y el Oceanis también tienen motor: aparece con **Velas abajo** y mientras se iza la mayor, y así puedes aproarte. Las fuerzas son aproximadas y el pantalán no existe en la ría.
 
+### Recoge a una persona del agua
+
+En el menú del logo, **Persona al agua** empieza de través con el J/80, o con el Oceanis si es tu barco elegido. A los cinco segundos alguien cae y la tripulación le lanza un aro y una percha con bandera. Arriba verás siempre a cuántos metros está y hacia qué banda. Aléjate de través para tener sitio, vira, pasa por sotavento, pon la proa hacia él y amolla la mayor del todo. Si te quedas casi parado a su lado, lo suben. Al terminar ves el tiempo y si fue a la primera. Es un ejercicio de juego, no formación de rescate.
+
+### Averías y reparaciones
+
+En navegación libre, un golpe fuerte en la popa o una varada dura pueden averiar el timón: el barco gobierna mucho peor. Si navegas varios minutos con todo el trapo y más de 27 nudos de viento aparente, el juego avisa de que la driza de mayor sufre; si no tomas un rizo, se rompe y la mayor cae. Para arreglarlo, para el barco (por ejemplo, con **Velas abajo**) y pulsa **Reparar**. Primero se arregla la avería y después, poco a poco, el casco. Las averías se guardan con la travesía. En los paseos, la regata y las prácticas no aparecen.
+
+### Traza una ruta en la carta
+
+Abre la carta y toca el agua para poner una marca. Pulsa **+ Punto** y sigue tocando para añadir hasta doce, en orden. Los tramos que cruzan tierra, un bajo o un obstáculo salen en rojo grueso: añade puntos para rodearlos. **Quitar** borra el último mientras añades; **Borrar**, toda la ruta. Al navegar ves el punto que toca, a qué banda queda, cuánto falta y el tiempo a la velocidad actual. Al llegar a unos 45 metros pasa sola al siguiente. La ruta se guarda con la travesía. No tiene en cuenta bordos ni es válida para navegar de verdad.
+
+### Echa el ancla
+
+En el J/80 o el Oceanis, navegando libre, elige **Velas abajo** y para el barco. En el panel del motor pulsa **Fondear** y sigue los avisos: **Largar** da cinco metros de cadena cada vez, y un poco de motor atrás clava el ancla. Con más viento hace falta más cadena. Si se arrastra, verás que garrea: larga más o vuelve a fondear en arena, porque la roca apenas agarra. **Cobrar** recoge cadena y **Levar** sube el ancla. La carta dibuja el círculo en el que puede girar el barco. Fondos y agarre son aproximados.
+
+### Busca o evita el abrigo de la costa
+
+En navegación libre, una isla o un monte a barlovento quita viento, y lo que llega viene a rachas y cambiando de dirección. Entre dos orillas altas y cercanas se encajona y sopla más. La carta oscurece el agua abrigada para el viento que hayas elegido. Para tener el mismo viento en toda la ría, cambia **Abrigo de islas y montes** en los ajustes de viento. Es una aproximación con el relieve del juego, no una previsión.
+
+### Navega de noche
+
+En **Ajustes → Luz simulada** elige **Noche de luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
+
 ### Iza el spinnaker del J/80
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
+
+En **Ajustes → Salida → Spinnaker** eliges el dibujo de la vela: Sol de Cíes, Gaspar, Vieira, Polbo, Marejada o Contrabando. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
 
 ### Vuelco en vela ligera
 

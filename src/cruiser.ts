@@ -253,15 +253,14 @@ function joinery(deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
     boards(side*1.446,1.464,4.402,.21,.679,3)
     // Leave the split backstay clear as it descends to its chainplate.
     metal.panel(side*1.284,1.038,4.764,.057,.042,.095,.012,alloy)
-    deck.box(side*1.056,1.423,4.388,.561,.031,.312,ivory)
-    deck.panel(side*1.056,1.435,4.388,.561,.021,.312,.025,ivory)
+    // The seat starts behind the calves of whoever stands at the wheel.
+    deck.box(side*1.056,1.423,4.492,.561,.031,.252,ivory)
+    deck.panel(side*1.056,1.435,4.492,.561,.021,.252,.025,ivory)
     for(let j=0;j<4;j++){
-      deck.panel(side*1.056,1.455,4.283+j*.07,.533,.012,.066,.008,j%2?0xb18d67:0xaa825e)
+      deck.panel(side*1.056,1.455,4.408+j*.056,.533,.012,.052,.008,j%2?0xb18d67:0xaa825e)
     }
-    for(const z of [4.285,4.491]){
-      metal.disc(side*.826,1.081,z,.019,.331,steel)
-      metal.disc(side*.826,1.084,z,.034,.008,alloy)
-    }
+    metal.disc(side*.826,1.081,4.509,.023,.331,steel)
+    metal.disc(side*.826,1.084,4.509,.043,.008,alloy)
     for(const z of [-3.82,.26,3.842]){
       const f=frame(z),px=side*(f.beam-.193),y=f.deck
       metal.box(px,y+.015,z,.097,.031,.31,alloy)

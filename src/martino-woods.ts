@@ -1,3 +1,4 @@
+import {skyShare} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {attribute,cameraPosition,cameraViewMatrix,floor,mix,mod,positionGeometry,step,texture,uv,varying,vec2,vec3,vec4} from 'three/tsl'
 import {landImage} from './land-cover.ts'
@@ -80,7 +81,7 @@ function material(){
   const swell=uv().x.sub(.5).mul(.8).add(bump.x.mul(mix(1,-1,flip)))
   const bent=right.mul(swell).add(vec3(0,1,0).mul(bump.y.add(.45))).add(facing.mul(bump.z.mul(.7).max(.2)))
   m.normalNode=cameraViewMatrix.mul(vec4(bent.normalize(),0)).xyz.normalize()
-  m.emissiveNode=leaf.rgb.mul(vec3(.05,.06,.03))
+  m.emissiveNode=leaf.rgb.mul(vec3(.05,.06,.03)).mul(skyShare)
   m.name='San Martiño · arbolado'
   return m
 }

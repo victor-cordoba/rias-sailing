@@ -8,10 +8,12 @@ import './chart.css'
 import './chart-layers.css'
 import {chartLayers,layerTools} from './chart-layers'
 import {departureProblem,footprints,occupied,travelDistance,type ChartTravel} from './chart-travel'
-import {logFix} from './route'
+import {advance,clearLeg,emptyPassage,logFix,maxMarks,passageLength,passageWords,readMarks} from './route'
 import {course,pins,markGate,signals,type Regatta} from './regatta'
 import {milesLeft,remainingTour,type Tour} from './guide'
 import {reciprocal} from './wind-dial'
+import {swinging} from './anchor.ts'
+import {shelter} from './lee.ts'
 import {rad,wrap,knot,waterSpeed,type State,type Input} from './sim'
 
 type Point = {x:number,z:number}
@@ -146,7 +148,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       <canvas id="chart-map" tabindex="0" aria-label="Norte arriba. Toca para marcar o arrastra para desplazar. Flechas para mover y Entrar para marcar el centro."></canvas>
       <div id="chart-navigate" class="chart-row">
         <select id="chart-route" aria-label="Destino de la carta"><option value="">Destino</option></select>
-        <span id="chart-target"></span><button id="chart-clear">Borrar</button>
+        <span id="chart-target"></span><button type="button" id="chart-add" aria-pressed="false" title="Añadir más puntos a la ruta" hidden>+ Punto</button><button id="chart-clear">Borrar</button>
       </div>
       <div id="chart-travel-bar" hidden>
         <div>
@@ -189,7 +191,16 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   let boat:State,wind:Input,lastTime=-1
   let zoom=0,scale=1,w=0,h=0
   let center:Point={x:0,z:0},origin:Point={x:0,z:0}
-  let follow=true,point:Point|undefined,message=''
+  let follow=true,message=''
+  // One mark is a bearing. Several are a route, kept in order.
+  let plan=emptyPassage(),adding=false,legs:{key:string,open:boolean[]}={key:'',open:[]}
+  const water=(p:Point)=>height(p.x,p.z)===0&&!shallow(p,keelDraft(boat.boat,boat.board),level)&&!nearSpan(p,6)&&!occupied(p,obstacles)
+  function openLegs(){
+    const key=JSON.stringify([plan.marks,level,boat.boat,boat.board])
+    if(legs.key!==key)legs={key,open:plan.marks.slice(1).map((b,i)=>clearLeg(plan.marks[i],b,water))}
+    return legs.open
+  }
+  function clearPlan(){plan=emptyPassage();adding=false;route.value='';message=''}
   let cache:HTMLCanvasElement|undefined
   let draft=0
   let drag:{id:number,x:number,y:number,center:Point,moved:boolean}|undefined
@@ -232,6 +243,27 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     ctx.strokeStyle='#0d263e';ctx.lineWidth=1.5;ctx.stroke()
     ctx.restore()
   }
+  // Water in the lee of the land for the wind of the moment, coarse and soft.
+  let breeze:number|undefined,shade:{key:string,canvas:HTMLCanvasElement}|undefined
+  function leeward(){
+    if(breeze===undefined)return
+    const cell=9,cols=Math.ceil(w/cell),rows=Math.ceil(h/cell)
+    const from=Math.round(breeze/3)*3,key=[center.x,center.z,scale,cols,rows,from].join()
+    if(shade?.key!==key&&!drag&&!pinch){
+      const canvas=shade?.canvas??document.createElement('canvas')
+      canvas.width=cols;canvas.height=rows
+      const c=canvas.getContext('2d')!,image=c.createImageData(cols,rows)
+      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+        const x=origin.x+(i+.5)*cell*scale,z=origin.z+(j+.5)*cell*scale,k=4*(j*cols+i)
+        if(height(x,z)!==0)continue
+        image.data[k]=16;image.data[k+1]=38;image.data[k+2]=78
+        image.data[k+3]=Math.round(150*Math.min(1,Math.max(0,shelter(height,x,z,from)-.05)/.5))
+      }
+      c.putImageData(image,0,0)
+      shade={key,canvas}
+    }
+    if(shade?.key===key)ctx.drawImage(shade.canvas,0,0,cols*cell,rows*cell)
+  }
   function draw(){
     if(panel.hidden||!boat)return
     const width=canvas.clientWidth,ht=canvas.clientHeight
@@ -267,6 +299,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     const offset=drag?.moved?drag.center:center
     ctx.drawImage(cache,(offset.x-center.x)/scale,(offset.z-center.z)/scale,w,h)
 
+    leeward()
     const step=mile*2**(-zoom)
     if(mode.value==='chart'){
       ctx.lineWidth=1;ctx.strokeStyle='#11445833'
@@ -294,7 +327,13 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       reserve(bx,by,X(ref.x),Y(ref.z))
       blocked.push({x:X(ref.x),y:Y(ref.z),rx:9,ry:9})
     }
-    if(point)reserve(bx,by,X(point.x),Y(point.z))
+    if(plan.marks.length){
+      let x=bx,y=by
+      for(const p of plan.marks){
+        reserve(x,y,X(p.x),Y(p.z))
+        x=X(p.x);y=Y(p.z)
+      }
+    }
     if(leg!==undefined){
       let x=bx,y=by
       for(const p of passage.slice(leg)){
@@ -408,17 +447,40 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       ctx.restore()
       info='Vista · '+ref.name+' · '+bearing(azimuth)+' · '+lengthNM(range)
     }
-    if(point){
-      const x=X(point.x),y=Y(point.z)
-      ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#953042'
-      line(bx,by,x,y);ctx.setLineDash([])
-      disc(x,y,8,'#fff7da');disc(x,y,6,'#ad3443');disc(x,y,2,'#fff7da')
-      const dx=point.x-boat.x,dz=point.z-boat.z
-      info=chartMark(dx,dz)
+    const ring=swinging(boat)
+    if(ring&&boat.anchor){
+      const {x,z,drag}=boat.anchor
+      ctx.beginPath();ctx.arc(X(x),Y(z),Math.max(5,ring/scale),0,2*Math.PI)
+      ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.strokeStyle=drag?'#ff3b2f':'#0d263e';ctx.stroke();ctx.setLineDash([])
+      disc(X(x),Y(z),4,drag?'#ff3b2f':'#0d263e')
     }
-    if(!point&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+milesLeft(remainingTour(boat,passage,leg))+' hasta '+passage[passage.length-1].card
+    if(plan.marks.length){
+      const [first]=plan.marks,open=openLegs(),several=plan.marks.length+plan.done>1
+      ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.strokeStyle='#953042'
+      line(bx,by,X(first.x),Y(first.z))
+      plan.marks.slice(1).forEach((b,i)=>{
+        const a=plan.marks[i]
+        ctx.lineWidth=open[i]?2:4;ctx.strokeStyle=open[i]?'#953042':'#ff3b2f'
+        line(X(a.x),Y(a.z),X(b.x),Y(b.z))
+      })
+      ctx.setLineDash([])
+      ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
+      for(const [i,p] of plan.marks.entries()){
+        const x=X(p.x),y=Y(p.z),r=several?10:8
+        disc(x,y,r,'#fff7da');disc(x,y,r-2,'#ad3443')
+        if(several)label(String(i+1+plan.done),x,y+.5)
+        else disc(x,y,2,'#fff7da')
+      }
+      info=several?'Ruta · '+plan.marks.length+(plan.marks.length>1?' puntos · ':' punto · ')+lengthNM(passageLength(boat,plan.marks)):chartMark(first.x-boat.x,first.z-boat.z)
+      if(open.includes(false))info='Un tramo cruza tierra o bajos · Añade puntos'
+    }
+    if(!plan.marks.length&&leg!==undefined)info='Paseo · '+passage[leg].name+' · '+milesLeft(remainingTour(boat,passage,leg))+' hasta '+passage[passage.length-1].card
     target.textContent=message||info
-    get('clear').hidden=!point&&!message
+    get('clear').hidden=!plan.marks.length&&!message
+    get('clear').textContent=adding&&plan.marks.length>1?'Quitar':'Borrar'
+    const add=get('add')
+    add.hidden=!plan.marks.length||leg!==undefined||!!race
+    add.setAttribute('aria-pressed',String(adding))
     // Camera, bow and north are independent. Keep the chart north up.
     ctx.save()
     ctx.translate(bx,by)
@@ -502,7 +564,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       }
       return
     }
-    route.value=""
+    if(!adding)route.value=""
     const a=height(p.x,p.z)
     if(!Number.isFinite(a))message='Zona sin datos · Elige otro punto'
     else if(a>0&&a<=level)message='Orilla inundada · Paso cerrado'
@@ -510,7 +572,11 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     else if(shallow(p,keelDraft(boat.boat,boat.board),level))message='Arena simulada · Sin calado para este barco'
     else if(nearSpan(p,6))message='Puente de Toralla · Paso cerrado en el juego'
     else if(occupied(p,obstacles))message='Obstáculo · Elige otro punto'
-    else{message='';point=p;route.value=selection}
+    else if(adding&&plan.marks.length){
+      message=plan.marks.length<maxMarks?'':'La ruta admite '+maxMarks+' puntos'
+      if(!message)plan.marks.push(p)
+      route.value=''
+    }else{message='';plan={marks:[p],done:0};route.value=selection}
     draw()
   }
   function changeZoom(delta:number){
@@ -594,7 +660,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   }
   route.onchange=()=>{
     if(route.value!=='')mark(starts[+route.value],route.value)
-    else{point=undefined;route.value='';message='';draw()}
+    else{clearPlan();draw()}
   }
   panel.oncancel=e=>{e.preventDefault();back()}
   pick.onclick=()=>barTravel.hidden?openTravel():cancelTravel()
@@ -611,7 +677,16 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   get('center').onclick=recenter
   get('minus').onclick=()=>changeZoom(-1)
   get('plus').onclick=()=>changeZoom(1)
-  get('clear').onclick=()=>{point=undefined;route.value='';message='';draw()}
+  get('clear').onclick=()=>{
+    if(adding&&plan.marks.length>1){plan.marks.pop();message=''}
+    else clearPlan()
+    draw()
+  }
+  get('add').onclick=()=>{
+    adding=!adding
+    message=adding?'Toca el agua para añadir puntos en orden':''
+    draw()
+  }
   panel.onkeydown=e=>{
     e.stopPropagation()
     if(e.key==='Escape'){
@@ -698,6 +773,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   window.addEventListener('resize',resize)
   if(footer)new ResizeObserver(resize).observe(footer)
   resize()
+  let arrived=-Infinity
   const update=(s:State,c:Input,reset=false,pilot?:{leg:number,tour:Tour},metres=0,sight=s.heading,competition?:Regatta)=>{
     race=competition
     look=sight
@@ -710,16 +786,29 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     boat=s;wind=c
     if(reset||s.time<lastTime){
       track.length=0
-      point=undefined;route.value='';message=''
+      clearPlan()
       follow=true;center={x:s.x,z:s.z};cache=undefined
     }
     lastTime=s.time
     logFix(track,s)
     const goal=leg===undefined?undefined:passage[leg]
+    if(advance(plan,s)){
+      route.value=''
+      if(!plan.marks.length){clearPlan();arrived=s.time}
+    }
+    const point=plan.marks[0]
     const title=point?(route.value===''?'':route.selectedOptions[0].text):
       goal?.card??''
     locate(boat,point??goal,track,reset,title,race)
     draw()
   }
-  return Object.assign(update,{openTravel})
+  return Object.assign(update,{openTravel,
+    /** Direction of the wind that the land shelters from, if it does. */
+    blow(from?:number){breeze=from},
+    /** Heading and distance of the route being followed, for the helm. */
+    passage:(s:State)=>plan.marks.length+plan.done>1?passageWords(plan,s):
+      s.time>=arrived&&s.time-arrived<8?{title:'Ruta completada',hint:'Has llegado al último punto'}:undefined,
+    marks:()=>plan.marks.length+plan.done>1?plan.marks:undefined,
+    follow(value:unknown){plan={marks:readMarks(value),done:0};draw()}
+  })
 }

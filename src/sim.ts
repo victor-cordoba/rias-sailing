@@ -7,7 +7,10 @@ import {drawing,polarSpeed} from './polar.ts'
 import {handleKite,kiteGain,stowed} from './kite-trim.ts'
 import {jibWork,type Deck} from './deck-work.ts'
 import {holdLines,type Berth} from './berth.ts'
+import {rideAnchor,type Anchor} from './anchor.ts'
 import {engineGain,motored,propeller,screwTurn,together,turnShaft,windDrift,type Engine} from './engine.ts'
+import type {Fault} from './faults.ts'
+import type {Overboard} from './overboard.ts'
 import {area,excess,hoisted,reefs,workRig} from './reef.ts'
 import {windSea} from './wind-sea.ts'
 import {ballasted,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
@@ -17,7 +20,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,deck:undefined as Deck|undefined,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,rollRate:0,hiker:undefined as Hiker|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,anchor:undefined as Anchor|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,strain:0,mending:0,deck:undefined as Deck|undefined,
   boat,grounded:false,risk:0,capsize:undefined as Capsize|undefined,board:1,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
@@ -103,7 +106,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   // Less sail acts like less wind, and lower down. Above its limit a keelboat
   // heels no further: the rest only drags.
   const canvas=reefs(s.boat)
-  if(canvas)workRig(s.rig,aw.angle,c.wind,dt)
+  if(canvas)workRig(s.rig,aw.angle,c.wind,dt,s.fault==='halyard')
   const canvasArea=canvas?area(s.rig):1
   const over=canvas?excess(aw.speed**2*model.heel*canvasArea**1.5*drive*(.8*Math.max(0,Math.cos(aw.angle*rad))+.6*Math.abs(Math.sin(aw.angle*rad))),model.maxHeel):0
   const target = knot*(1-.3*over)*Math.min(model.cap,polarSpeed(s.boat,flow,c.wind*Math.sqrt(canvasArea))+c.wind*surf*drive)*trim*(work?.drive??1)
@@ -183,7 +186,7 @@ export function step(s:State,c:Input,dt:number,level=0){
     s.sway*=factor
   }
   const steering=s.boat==='ilca'?Math.max(.09,Math.cos(rudderLift(s,level))**2):1
-  const rudder=-c.tiller*steering*Math.max(-model.maxTurn,Math.min(model.maxTurn,s.speed*model.turn))*(1-s.damage*.002)
+  const rudder=-c.tiller*steering*Math.max(-model.maxTurn,Math.min(model.maxTurn,s.speed*model.turn))*(1-s.damage*.002)*(s.fault==='rudder'?.3:1)
   // A stopped hull keeps paying off until the sails can fill again.
   const adrift=Math.max(0,Math.min(1,(56-twa)/11))
   const cant=-Math.sin(signed(c.from-s.heading)*rad)*bare*adrift*pressure
@@ -193,6 +196,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   const screw=engine&&motored(s.boat)?screwTurn(s.boat,power,s.speed,c.tiller):0
   s.yaw=ease(s.yaw,rudder+helm+cant*model.turn*.53*(engine?.2:1)+assisted+screw+(adriftBy?.turn??0),dt,model.yawTime)
   if(s.berth)holdLines(s,s.berth,dt)
+  if(s.anchor)rideAnchor(s,c,dt)
   s.heading=wrap(s.heading+s.yaw*dt)
   let risk=s.boat==='ilca'?overpowered(s,c,aw.angle,aw.speed/knot,dt):0
   const lean=Math.abs(risk)*49>Math.abs(equilibrium)?risk*49:equilibrium

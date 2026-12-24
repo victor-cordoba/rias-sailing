@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {attribute,float,floor,fract,fwidth,max,mix,positionWorld,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
 import {landTile} from './land-cover.ts'
+import {nightfall,skyShare} from './daylight.ts'
 
 // Every building of the coast, one body per roof in the LiDAR flight of the
 // Xunta (scripts/costa/relieve/casas.py): place, plan, turn, height and the
@@ -177,8 +178,13 @@ export function homesMaterial(sky:T.Color){
   material.colorNode=mix(mix(mix(flat,clay,tiled),facade,wall),ribs,shed)
   // Warm light bounced off streets and gardens. The open sky alone turns
   // every wall in the shade blue.
-  material.emissiveNode=mix(facade,ribs,shed).mul(vec3(.20,.145,.075)).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(wall.max(shed))
+  const bounced=mix(facade,ribs,shed).mul(vec3(.20,.145,.075)).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(wall.max(shed)).mul(skyShare)
   material.roughnessNode=mix(float(.93),float(.28),pane.mul(above).mul(wall).mul(near).mul(step(.72,seed).oneMinus()))
+  // After dark one open window in three has its lamp on. Where the openings
+  // blend, the wall keeps their average glow, so a town never goes out.
+  const lit=seed.mul(7).fract(),bulb=mix(vec3(1,.53,.2),vec3(1,.8,.52),seed.mul(41).fract()).mul(seed.mul(17).fract().mul(.7).add(.3))
+  const rooms=pane.mul(step(.64,lit)).mul(step(.72,seed).oneMinus())
+  material.emissiveNode=mix(vec3(.015,.0105,.006),bulb.mul(rooms),near).mul(above).mul(wall).mul(nightfall).add(bounced)
   return material
 }
 

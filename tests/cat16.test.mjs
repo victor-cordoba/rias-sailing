@@ -94,7 +94,7 @@ test('Cat 16 · cables en los ganchos, botas en el larguero y miembros de longit
     const s={...cat(),time:4,wire:2,crewSide:side,heel:-side*15,boom:-23*side}
     const {frames,base,hook,grip}=catPose(s,helm,steering)
     assert.deepEqual(base,bar(helm))
-    assert.deepEqual(hook,crewFrames.at(frames[0],0,.115,-.183))
+    assert.deepEqual(hook,crewFrames.at(frames[0],0,.115,-.2))
     assert.ok(frames[1].p[0]*side>2&&hook[0]*side>1.5)
     assert.ok([frames[4],frames[10]].some(f=>f.p===grip))
     for(const i of [2,8]){

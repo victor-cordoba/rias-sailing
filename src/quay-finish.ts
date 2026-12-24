@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {attribute,materialColor,mix,normalGeometry,normalWorldGeometry,positionWorld,smoothstep,texture,uniform,uv,varying,vec2,vec3} from 'three/tsl'
+import {skyShare} from './daylight.ts'
 import {landTile} from './land-cover.ts'
 import {noise} from './noise.ts'
 
@@ -143,6 +144,6 @@ export function portPaint(sky:T.Color){
   const worn=mix(vec3(1),vec3(.80,.68,.56),smoothstep(.50,.82,streak).mul(.55))
   const coat=mix(vec3(1),worn.mul(broad.mul(.42).add(.78)).mul(vec3(1.04,.99,.91)),upright)
   material.colorNode=materialColor.rgb.mul(coat)
-  material.emissiveNode=coat.mul(vec3(.085,.062,.033)).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(upright)
+  material.emissiveNode=coat.mul(vec3(.085,.062,.033)).mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(upright).mul(skyShare)
   return material
 }

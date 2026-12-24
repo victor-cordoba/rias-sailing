@@ -1,0 +1,136 @@
+import * as T from 'three/webgpu'
+import {cameraPosition,float,instancedBufferAttribute,mix,uniform,uv,vec4,screenSize} from 'three/tsl'
+import {approach} from './approach.ts'
+import {beacons,shining,vesselLight} from './beacons.ts'
+import {rande,type Obstacle} from './navigation.ts'
+import {fleet} from './fleet.ts'
+import {bounds} from './terrain.ts'
+import {rad,type State} from './sim.ts'
+import type {Skyline} from './coast-light.ts'
+
+export type Lamp={x:number,y:number,z:number,size:number,r:number,g:number,b:number}
+type Sounding=(x:number,z:number)=>number
+const tones={white:[1,.93,.78],red:[1,.08,.05],green:[.06,1,.34]} as const
+// Sodium, warm LED and the few cold fixtures of a harbour town.
+const streets=[[1,.56,.2],[1,.69,.36],[1,.82,.58],[.82,.92,1]] as const
+
+/** Built-up ground: pale, greyish cells of the aerial photograph. */
+export function urban(r:number,g:number,b:number){
+  const high=Math.max(r,g,b),low=Math.min(r,g,b)
+  return high>104&&high-low<44&&g-r<9
+}
+export function townLamps(atlas:CanvasImageSource,skyline:Skyline[],height:Sounding){
+  const lamps:Lamp[]=[]
+  let seed=90417
+  const random=()=>{
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0
+    return seed/4294967296
+  }
+  const add=(x:number,y:number,z:number,size:number)=>{
+    const [r,g,b]=streets[Math.floor(random()**1.6*streets.length)],power=.55+random()*.6
+    lamps.push({x,y,z,size,r:r*power,g:g*power,b:b*power})
+  }
+  const cell=64,w=bounds.width/cell,h=bounds.depth/cell
+  const canvas=document.createElement('canvas')
+  canvas.width=w;canvas.height=h
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})!
+  ctx.drawImage(atlas,0,0,w,h)
+  const pixels=ctx.getImageData(0,0,w,h).data
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const x=bounds.x+(i+random())*cell,z=bounds.z+(j+random())*cell,k=4*(j*w+i)
+    // The islands and the wild capes have no street lighting.
+    if(x< -12600||x< -10200&&z<1500||!urban(pixels[k],pixels[k+1],pixels[k+2]))continue
+    const ground=height(x,z)
+    if(ground<1.5||ground>190||random()>.62)continue
+    add(x,ground+6.5,z,.8)
+  }
+  for(const [i,b] of skyline.entries()){
+    if(i%3||b.top<5)continue
+    const angle=random()*2*Math.PI,x=b.x+Math.cos(angle)*(b.radius+3),z=b.z+Math.sin(angle)*(b.radius+3)
+    add(x,Math.min(b.top,Math.max(0,height(x,z))+5.5),z,.7)
+  }
+  // Rande carries a double row of lamps on both carriageways.
+  const c=Math.cos((90-rande.bearing)*rad),s=Math.sin((90-rande.bearing)*rad)
+  for(let u=-774;u<=774;u+=36)for(const side of [-1,1]){
+    const q=approach(u,side*11.6)
+    lamps.push({x:rande.x+q.x*c+q.z*s,y:57+q.rise,z:rande.z-q.x*s+q.z*c,size:1,r:1,g:.78,b:.5})
+  }
+  return lamps
+}
+
+/** Camera facing glows. They never shrink below two pixels: a lamp a mile
+    away stays a steady point instead of flickering between texels. */
+function glows(count:number,moving:boolean){
+  const place=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
+  const paint=new T.InstancedBufferAttribute(new Float32Array(count*3),3)
+  if(moving){place.setUsage(T.DynamicDrawUsage);paint.setUsage(T.DynamicDrawUsage)}
+  const density=uniform(.00005),lens=uniform(1)
+  const material=new T.SpriteNodeMaterial({transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending})
+  const lamp=instancedBufferAttribute(place,'vec4'),range=lamp.xyz.distance(cameraPosition)
+  // Bring the glow a little forward, clear of the wall that holds the lamp.
+  material.positionNode=mix(lamp.xyz,cameraPosition,float(4).div(range).min(.3))
+  const pixel=range.mul(2).div(lens.mul(screenSize.y)),glow=lamp.w.mul(3.2)
+  const least=pixel.mul(5)
+  material.scaleNode=glow.max(least)
+  const d=uv().sub(.5).length().mul(2)
+  const shape=d.mul(d).mul(-26).exp().mul(3.4).add(d.mul(d).mul(-5).exp().mul(.3)).mul(d.oneMinus().max(0))
+  const air=range.mul(density).pow(2).negate().exp().mul(float(1).div(range.div(5200).add(1)))
+  material.colorNode=vec4(instancedBufferAttribute(paint,'vec3').mul(shape).mul(air),1)
+  const sprite=new T.Sprite(material)
+  sprite.count=count
+  sprite.frustumCulled=false
+  sprite.renderOrder=4
+  function set(i:number,l:Lamp,power=1){
+    place.setXYZW(i,l.x,l.y,l.z,l.size)
+    paint.setXYZ(i,l.r*power,l.g*power,l.b*power)
+  }
+  return {sprite,set,density,lens,send(){place.needsUpdate=paint.needsUpdate=true}}
+}
+
+export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Obstacle[]){
+  const group=new T.Group()
+  group.name='Luces de la noche'
+  const town=glows(lamps.length,false)
+  lamps.forEach((l,i)=>town.set(i,l))
+  town.send()
+  const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3)}))
+  const vessels=Math.floor(moving.length/3)
+  const signals=glows(lights.length+vessels+5,true)
+  group.add(town.sprite,signals.sprite)
+  scene.add(group)
+  const at=new T.Vector3()
+  function show(i:number,x:number,y:number,z:number,tone:keyof typeof tones,power:number,size=1){
+    const [r,g,b]=tones[tone]
+    signals.set(i,{x,y,z,size,r,g,b},power)
+  }
+  function update(on:boolean,camera:T.PerspectiveCamera,s:State,boat:T.Object3D,time:number,level:number,fog:number,buoy?:T.Vector3){
+    group.visible=on
+    if(!on)return
+    for(const g of [town,signals]){
+      g.density.value=fog*.6
+      g.lens.value=camera.projectionMatrix.elements[5]
+    }
+    let i=0
+    for(const b of lights)show(i++,b.x,b.y,b.z,b.colour,shining(b.rhythm,time)*5,2.4)
+    const facing=(x:number,z:number)=>Math.atan2(camera.position.x-x,z-camera.position.z)/rad
+    for(let n=0;n<vessels;n++){
+      const o=moving[n*3+1],bow=moving[n*3+2]
+      const heading=Math.atan2(bow.x-o.x,o.z-bow.z)/rad
+      show(i++,o.x,level+3.4,o.z,vesselLight(heading,facing(o.x,o.z)),Math.abs(o.x)<9e5?1.6:0)
+    }
+    // Side lights at the bow and a white one astern. Dinghies carry a torch.
+    const small=s.boat==='cat16'||s.boat==='ilca',half=fleet[s.boat].length/2
+    const afloat=boat.visible&&!s.capsize,seen=vesselLight(s.heading,facing(s.x,s.z))
+    for(const [tone,x,y,z] of [['red',-.32,1.35,-half+.5],['green',.32,1.35,-half+.5],['white',0,1.25,half]] as const){
+      const lit=afloat&&!s.anchor&&(small?tone==='white':tone===seen)
+      at.set(x,small?.5:y,small?z-.35:z).applyQuaternion(boat.quaternion).add(boat.position)
+      show(i++,at.x,at.y,at.z,tone,lit?.8:0,.09)
+    }
+    // At anchor, one white light seen from all around.
+    at.set(0,3.2,-half+.9).applyQuaternion(boat.quaternion).add(boat.position)
+    show(i++,at.x,at.y,at.z,'white',afloat&&s.anchor?1:0,.12)
+    show(i++,buoy?.x??0,(buoy?.y??0)+2.35,buoy?.z??0,'white',buoy&&time%4<.7?2:0,.3)
+    signals.send()
+  }
+  return {update,lamps}
+}

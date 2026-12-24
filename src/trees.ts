@@ -1,3 +1,4 @@
+import {skyShare} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {attribute,cameraPosition,cameraViewMatrix,floor,mix,mod,positionGeometry,step,texture,uv,varying,vec2,vec3,vec4} from 'three/tsl'
 import {landImage} from './land-cover.ts'
@@ -37,7 +38,7 @@ function leaves(atlas:Atlas){
   const bent=right.mul(swell).add(vec3(0,1,0).mul(bump.y.add(.3))).add(facing.mul(bump.z.mul(.7).max(.2)))
   material.normalNode=cameraViewMatrix.mul(vec4(bent.normalize(),0)).xyz.normalize()
   // Thin leaves let through a little light from the sky behind them.
-  material.emissiveNode=leaf.rgb.mul(vec3(.05,.06,.03))
+  material.emissiveNode=leaf.rgb.mul(vec3(.05,.06,.03)).mul(skyShare)
   material.name='Arbolado'
   shared.set(atlas,material)
   return material

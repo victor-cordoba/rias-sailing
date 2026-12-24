@@ -55,6 +55,8 @@ export function impactHistory(){
     damage.set(s.boat,s.damage)
     s.boat=id
     s.damage=damage.get(id)??0
+    s.fault=undefined
+    s.strain=s.mending=0
     s.pitchHit=s.rollHit=s.sway=s.rollRate=s.wire=s.crewSide=0
     s.settle=1
     hits.clear()

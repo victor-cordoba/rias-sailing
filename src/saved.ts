@@ -2,16 +2,18 @@ import {fleet} from './fleet.ts'
 import {tours,type TourId} from './guide.ts'
 import {validLog,type RaceLog} from './regatta.ts'
 import {weights} from './hiking.ts'
+import {faultOf,type Fault} from './faults.ts'
 import {planOf,setTo,type Plan} from './reef.ts'
+import {keepAnchor,readAnchor,type Kept} from './anchor.ts'
 import {start,type Input,type State} from './sim.ts'
 
 // La travesía libre se guarda en el propio dispositivo para seguir otro día.
 const poses=['x','z','heading','speed','boom','heel','board','time','chop','chopFrom','crewSide'] as const
 const choices=['wind','from','sheet'] as const
-export type Extras={place:number,tide:string,light:string,assist:string}
+export type Extras={place:number,tide:string,light:string,assist:string,marks?:{x:number,z:number}[]}
 // Un paseo o una regata a medias. Sin ninguno de los dos, navegación libre.
 export type Course={damage?:number,tour?:{id:TourId,leg:number},race?:RaceLog}
-export type Voyage={version:1,at:number,boat:State['boat'],trapeze:State['trapeze'],weight?:State['weight'],sails?:Plan,
+export type Voyage={version:1,at:number,boat:State['boat'],trapeze:State['trapeze'],weight?:State['weight'],sails?:Plan,fault?:Fault,anchor?:Kept,
   pose:Pick<State,typeof poses[number]>,trim:Pick<Input,typeof choices[number]>}&Extras&Course
 export const voyageKey='ria-travesia'
 const shelf=60*86400000
@@ -20,7 +22,7 @@ const pick=<K extends string>(from:Record<K,number>,keys:readonly K[])=>
   Object.fromEntries(keys.map(k=>[k,+from[k].toFixed(4)])) as Record<K,number>
 
 export function pack(s:State,c:Input,extras:Extras&Course,at=Date.now()):Voyage{
-  return {version:1,at,boat:s.boat,trapeze:s.trapeze,weight:s.weight,sails:s.rig.plan,damage:s.damage,pose:pick(s,poses),trim:pick(c,choices),...extras}
+  return {version:1,at,boat:s.boat,trapeze:s.trapeze,weight:s.weight,sails:s.rig.plan,fault:s.fault,anchor:keepAnchor(s.anchor),damage:s.damage,pose:pick(s,poses),trim:pick(c,choices),...extras}
 }
 
 // Cualquier dato extraño descarta la partida entera: mejor la salida normal.
@@ -40,5 +42,5 @@ export function unpack(text:string|null,now=Date.now()):Voyage|undefined{
 }
 
 export function boardAgain(v:Voyage):State{
-  return {...start(v.boat),...pick(v.pose,poses),damage:v.damage??0,trapeze:v.trapeze,weight:weights.find(w=>w===v.weight)??'auto',rig:setTo(planOf(v.sails))}
+  return {...start(v.boat),...pick(v.pose,poses),damage:v.damage??0,trapeze:v.trapeze,weight:weights.find(w=>w===v.weight)??'auto',rig:setTo(planOf(v.sails)),fault:faultOf(v.fault),anchor:readAnchor(v.anchor,v.boat)}
 }
