@@ -19,7 +19,7 @@ export function catFrame(z:number){
   const w=.205-.201*fore**2.73-.053*aft**2.08
   // Loaded waterline is 35 mm above the profile datum.
   const bottom=.373-.665*Math.sqrt(1-Math.exp(-1.96*r))+.315*(r/5.05)**2.07
-  const edge=.269+.14*fore**2.27+.072*aft**1.7
+  const edge=.269+.24*fore**2.27+.072*aft**1.7
   return {w,bottom,edge}
 }
 
