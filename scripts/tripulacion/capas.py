@@ -109,7 +109,10 @@ cuffs=low.q[low.edge];pipe=BVHTree.FromPolygons(low.q.tolist(),low.T.tolist());n
 for i in mine:
     c,_,f,d=pipe.find_nearest(Vector(P[i]),.09)
     if c is None:continue
-    if (np.array(c)-P[i])@nq[low.T[f]].mean(0)>-.004:leg[i]=.026*np.clip((np.linalg.norm(cuffs-P[i],axis=1).min()-.012)/.03,0,1)
+    if (np.array(c)-P[i])@nq[low.T[f]].mean(0)>-.004:
+        # An instep stays under the front of the hem, a sole keeps its place on the deck.
+        far=np.linalg.norm(cuffs-P[i],axis=1);edge=cuffs[far.argmin(),1]
+        leg[i]=.026*max(np.clip((far.min()-.012)/.03,0,1),np.clip((P[i,1]-edge+.012)/.02,0,1))
 # The sock was as stiff as the shoe and its top came through the cloth when
 # the ankle turned: above the joint it goes with the shin.
 sock=np.zeros(0,int);skin,weight=skin.copy(),weight.copy()
