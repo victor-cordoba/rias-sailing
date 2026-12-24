@@ -20,8 +20,11 @@ export const crewOrder:readonly SkipperId[]=['capitan','gabi','infiesta','patoso
 export function skipperId(value:string|null):SkipperId{
   return crewOrder.find(id=>id===value)??(value==='gaby'?'gabi':crewOrder[0])
 }
-// Two aboard: the first of the list who is not already at the helm.
-export const mate=(helm:SkipperId)=>crewOrder.find(id=>id!==helm)!
+// Two aboard: whoever the player asked for. Nobody sails twice, so without
+// a wish, or with the wish at the helm, the first free one of the list.
+let wish:SkipperId|undefined
+export function shipmate(id?:SkipperId){wish=id}
+export const mate=(helm:SkipperId)=>wish&&wish!==helm?wish:crewOrder.find(id=>id!==helm)!
 type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'|'post'|'rig'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(v,b))

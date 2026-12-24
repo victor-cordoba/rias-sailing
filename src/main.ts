@@ -9,7 +9,7 @@ import './dashboard.css'
 import './title.css'
 import {freshStart} from './fresh'
 import {offlineCopy} from './offline'
-import {skipperId} from './skipper'
+import {crewOrder,mate,shipmate,skipperId} from './skipper'
 import {sequence} from './express'
 import {rescuePress,rescueCue} from './capsize.ts'
 import {racePanel} from './race-panel'
@@ -108,6 +108,10 @@ async function launch(){
   crew.onchange=()=>{
     try{localStorage.setItem('ria-tripulante',crew.value)}catch{}
   }
+  // Who goes second when the boat carries two. Nobody, until somebody is picked.
+  let partner:string|null=search.get('segundo')
+  try{partner??=localStorage.getItem('ria-segundo')}catch{}
+  if(partner)shipmate(crewOrder.find(id=>id===partner))
   // A choice from another day, only if the list still offers it.
   function recall(id:string,key:string){
     const list=get(id) as unknown as HTMLSelectElement
@@ -1349,16 +1353,22 @@ async function launch(){
     }
     try{
       const {crewSelect}=await import('./crew-select')
-      arcade=crewSelect(renderer,skipperId(crew.value),chosen=>{
+      // Two sail the Cat 16, and somebody has to fall in the overboard drill.
+      const pair=s.boat==='cat16'||mission.score.mode==='mob'
+      arcade=crewSelect(renderer,skipperId(crew.value),(chosen,second)=>{
         arcade=undefined
         document.body.classList.remove('crewing')
+        if(second){
+          shipmate(second)
+          try{localStorage.setItem('ria-segundo',second)}catch{}
+        }
         if(chosen){
           crew.value=chosen
           crew.dispatchEvent(new Event('change'))
         }
         resume()
         skipper.focus({preventScroll:true})
-      },shown=>audio.show(shown==='gaspar'))
+      },shown=>audio.show(shown==='gaspar'),pair?mate(skipperId(crew.value)):undefined)
       document.body.classList.add('crewing')
     }catch(e){
       console.error(e)

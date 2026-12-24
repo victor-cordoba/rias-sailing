@@ -20,42 +20,70 @@ const greetings:Record<SkipperId,number>={...greetTime,gaspar:3.6}
 const pause=6.5
 
 // `heed` hears who is on show, and nobody once it closes: Gaspar brings a song.
-export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chosen?:SkipperId)=>void,heed?:(shown?:SkipperId)=>void){
+// With a `partner` the boat carries two: a switch says whose place is being
+// filled, and one press of the big button takes both aboard.
+export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chosen?:SkipperId,second?:SkipperId)=>void,heed?:(shown?:SkipperId)=>void,partner?:SkipperId){
   const stage=crewStage(renderer,roster.map(r=>r.id),roster.map(r=>r.name)),gui=document.createElement('dialog')
   gui.id='crew-select'
   gui.tabIndex=-1
   gui.setAttribute('aria-label','Elige tripulante')
   gui.innerHTML=`
-    <span id="crew-wait" hidden>Subiendo a bordo…</span>
+    <div id="crew-still" hidden><i><img alt="" width="96" height="96" draggable="false"></i><strong aria-hidden="true"></strong><span id="crew-wait" hidden>Subiendo a bordo…</span></div>
     <button id="crew-back" class="round" aria-label="Volver sin cambiar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="crew-hello" class="round" aria-label="Que salude otra vez"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12.5 5.700 9.300a1.300 1.300 0 0 1 2.300-1.300l2.200 3.700L7.600 6.900a1.300 1.300 0 0 1 2.300-1.300l2.700 4.700-1.900-4.100a1.300 1.300 0 0 1 2.400-1l2.600 5.600.6-2.600a1.300 1.300 0 0 1 2.600.4c-.2 3.800-.2 7.300-3.200 9.300-3 1.900-6 .6-7.900-2.700ZM3.500 15.500a8 8 0 0 0 3 4M17 3.500a7 7 0 0 1 3 2.500"/></svg></button>
     <button id="crew-prev" class="step" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 3.500 7 12l8.500 8.500"/></svg></button>
     <button id="crew-next" class="step" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 3.500 17 12l-8.500 8.500"/></svg></button>
     <div id="crew-panel">
       <div id="crew-title" role="status"><h2></h2><p></p></div>
+      <div id="crew-role" role="group" aria-label="Puesto a bordo"${partner?'':' hidden'}><button aria-pressed="true">Al timón</button><button aria-pressed="false">De segundo</button></div>
       <div id="crew-cards" role="group" aria-label="Tripulantes">${roster.map(r=>
-        `<button data-id="${r.id}" aria-label="${r.name}"><i><img src="${stamped('./tripulacion/'+r.id+'-cara.webp')}" alt="" width="96" height="96" draggable="false"></i></button>`).join('')}</div>
+        `<button data-id="${r.id}" aria-label="${r.name}"><i><img src="${stamped('./tripulacion/'+r.id+'-cara.webp')}" alt="" width="96" height="96" draggable="false"></i><b aria-hidden="true"></b></button>`).join('')}</div>
       <button id="crew-go">¡A bordo!</button>
     </div>`
   document.body.append(gui)
   const el=(id:string)=>gui.querySelector<HTMLButtonElement>('#'+id)!
   const cards=Array.from(gui.querySelectorAll<HTMLButtonElement>('#crew-cards button'))
   let chosen=Math.max(0,roster.findIndex(r=>r.id===current)),slide=chosen,clock=0,since=-.35
+  // Who holds each place, helm first, and the place the cards fill now.
+  const places=[chosen,partner?roster.findIndex(r=>r.id===partner):-1],roles=Array.from(gui.querySelectorAll<HTMLButtonElement>('#crew-role button'))
+  let role=0
   let turn=0,spin=0,grab:{id:number,x:number,from:number,at:number,moved:boolean}|undefined,closed=false,waited=0
+  // Never an empty window: while the sailor loads, or if the phone takes the
+  // graphics away, the portrait stands in, with the name when there is no sign.
+  const still=gui.querySelector<HTMLElement>('#crew-still')!,faces=cards.map(c=>c.querySelector('img')!.src)
+  let lost=false
+  const lose=()=>{lost=true;gui.classList.add('flat')}
   const pace=pacer(devicePixelRatio),ratio=renderer.getPixelRatio(),canvas=renderer.domElement
   const sharpen=()=>{if(!closed)renderer.setPixelRatio(pace.ratio)}
   const resharpen=()=>requestAnimationFrame(sharpen)
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
 
-  function choose(i:number){
+  function choose(i:number,way=1){
     chosen=(i+roster.length)%roster.length
+    if(partner){
+      // The second never takes the helm's card. A new helm who was going
+      // second swaps places with the old one.
+      if(role&&chosen===places[0])chosen=(chosen+way+roster.length)%roster.length
+      if(!role&&chosen===places[1])places[1]=places[0]
+      places[role]=chosen
+      cards.forEach((c,j)=>{
+        const other=j===places[1-role]
+        c.classList.toggle('taken',other)
+        c.disabled=other&&role===1
+        c.querySelector('b')!.textContent=other?(role?'Timón':'2.º'):''
+        c.setAttribute('aria-label',roster[j].name+(other?(role?', al timón':', de segundo'):''))
+      })
+    }
     const {id,name,line}=roster[chosen],title=gui.querySelector<HTMLElement>('#crew-title')!
     title.querySelector('h2')!.textContent=name
     title.querySelector('p')!.textContent=line
+    still.querySelector('img')!.src=faces[chosen]
+    still.querySelector('strong')!.textContent=name
     title.classList.remove('new')
     void title.offsetWidth
     title.classList.add('new')
-    el('crew-go').setAttribute('aria-label','¡A bordo! '+(id===current?'Seguir con ':'Elegir a ')+name)
+    el('crew-go').setAttribute('aria-label',partner?`¡A bordo! ${roster[places[0]].name} al timón y ${roster[places[1]].name} de segundo`:
+      '¡A bordo! '+(id===current?'Seguir con ':'Elegir a ')+name)
     cards.forEach((c,j)=>c.setAttribute('aria-pressed',String(j===chosen)))
     heed?.(id)
     turn=spin=0
@@ -64,20 +92,28 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     waited=0
   }
   function hello(){since=0;spin=0}
-  function exit(id?:SkipperId){
+  roles.forEach((b,i)=>{b.onclick=()=>{
+    if(role===i)return
+    role=i
+    roles.forEach((r,j)=>r.setAttribute('aria-pressed',String(j===i)))
+    choose(places[i])
+  }})
+  const aboard=()=>exit(roster[places[0]].id,partner&&roster[places[1]].id)
+  function exit(id?:SkipperId,second?:SkipperId){
     if(closed)return
     closed=true
     window.removeEventListener('resize',resharpen)
+    canvas.removeEventListener('webglcontextlost',lose)
     gui.close();gui.remove();stage.dispose()
     renderer.setPixelRatio(ratio)
     heed?.()
-    leave(id)
+    leave(id,second)
   }
   gui.oncancel=e=>{e.preventDefault();exit()}
   el('crew-back').onclick=()=>exit()
-  el('crew-go').onclick=()=>exit(roster[chosen].id)
+  el('crew-go').onclick=aboard
   el('crew-hello').onclick=hello
-  el('crew-prev').onclick=()=>choose(chosen-1)
+  el('crew-prev').onclick=()=>choose(chosen-1,-1)
   el('crew-next').onclick=()=>choose(chosen+1)
   cards.forEach((c,i)=>{c.onclick=()=>i===chosen?hello():choose(i)})
   // A flick calls the next one, a slow drag turns the sailor, a tap asks
@@ -98,20 +134,22 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     const {from,at,moved}=grab,way=e.clientX-from
     grab=undefined
     if(!moved)hello()
-    else if(e.timeStamp-at<280&&Math.abs(way)>44)choose(chosen-Math.sign(way))
+    else if(e.timeStamp-at<280&&Math.abs(way)>44)choose(chosen-Math.sign(way),-Math.sign(way))
   })
   gui.addEventListener('pointercancel',()=>{grab=undefined})
   gui.onkeydown=e=>{
     e.stopPropagation()
     if(e.ctrlKey||e.metaKey||e.altKey)return
-    if(e.code==='Enter'&&e.target===gui)return exit(roster[chosen].id)
+    if(e.code==='Enter'&&e.target===gui)return aboard()
     const way=e.code==='ArrowRight'?1:e.code==='ArrowLeft'?-1:0
     if(!way)return
     e.preventDefault()
-    choose(chosen+way)
+    choose(chosen+way,way)
   }
   gui.onkeyup=e=>e.stopPropagation()
   window.addEventListener('resize',resharpen)
+  canvas.addEventListener('webglcontextlost',lose)
+  if('isWebGLBackend' in renderer.backend&&(renderer.getContext() as unknown as WebGL2RenderingContext).isContextLost())lose()
   gui.showModal()
   // Focus on the dialog itself: no ring until somebody uses the keyboard.
   gui.focus({preventScroll:true})
@@ -139,11 +177,14 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
       if(Math.abs(spin)<.3)turn+=(home-turn)*(1-Math.exp(-dt*(busy?5:since>pause-1.2?3:.12)))
     }
     const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight
-    const ready=stage.draw({chosen,slide,clock,since,turn,company:Math.min(w,h)>=600&&w>h*.9},room(w,h),w,h)
+    const free=room(w,h)
+    const ready=!lost&&stage.draw({chosen,slide,clock,since,turn,company:Math.min(w,h)>=600&&w>h*.9},free,w,h)
     // Nobody greets an empty pontoon: hold the clock until the file lands.
     if(ready)since+=dt
     waited=ready?0:waited+dt
-    el('crew-wait').hidden=waited<.35
+    el('crew-wait').hidden=lost||waited<.35
+    still.hidden=!lost&&waited<.35
+    if(!still.hidden)Object.assign(still.style,{left:free.x+'px',top:free.y+'px',width:free.width+'px',height:free.height+'px'})
     if(since>greetings[roster[chosen].id]+pause&&!grab)since=0
   }
   return Object.assign(tick,{pose(i:number,at:number,yaw=0){
