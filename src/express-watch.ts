@@ -42,27 +42,3 @@ export function deckhand(parent:T.Group,x:number,y:number,z:number,color:number,
   b.finish()
   return g
 }
-
-// A tarpaulin with compressed seams, two webbing straps and buckles.
-// The origin and strap centres coincide with the two lifting slings.
-export function parcel(){
-  const g=new T.Group(),b=batch(g,.047,.51)
-  const canvas=0xbc8e58,fold=0x8a6540,belt=0x35302d,steel=0xb1a596
-  b.panel(0,-.48,0,.982,.966,.964,.076,canvas)
-  b.box(0,-.475,0,.919,.044,.911,fold)
-  b.box(0,.485,0,.972,.009,.031,fold)
-  b.box(0,.495,.135,.229,.012,.16,0xf0dfbe)
-  for(const k of [-1,1]){
-    const x=k*.295
-    b.box(x,.496,0,.072,.014,.985,belt)
-    b.box(x,-.496,0,.072,.014,.985,belt)
-    b.box(x,0,.488,.072,.994,.016,belt)
-    b.box(x,0,-.488,.072,.994,.016,belt)
-    b.box(x,.059,.495,.095,.142,.026,steel)
-    b.box(x,.056,.512,.061,.069,.011,belt)
-    b.box(k*.491,.26,0,.013,.013,.79,fold)
-    for(let i=0;i<5;i++)b.box(x+k*.022,.504,-.372+i*.18,.004,.003,.124,fold)
-  }
-  b.finish()
-  return g.children[0] as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
-}

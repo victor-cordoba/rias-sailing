@@ -1,6 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import * as T from 'three/webgpu'
+import {readRocks} from '../src/martino-stone.ts'
 import {canal,goal} from '../src/express.ts'
 import {expressRia,riaBank} from '../src/express-ria.ts'
 
@@ -70,4 +72,41 @@ test('Augacero conserva el paso libre, el relieve continuo y el fondo en los con
   assert.equal(land.drawRange.start,forward)
   view.dispose()
   assert.equal(scene.children.length,0)
+})
+
+test('Las rocas escaneadas de la ría nocturna tampoco invaden el canal ni disparan el dibujo',async()=>{
+  const file=await readFile(new URL('../public/geodata/martino-rocas.bin',import.meta.url))
+  const pieces=readRocks(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength))
+  const scene=new T.Scene(),view=expressRia(scene,pieces),matrix=new T.Matrix4(),p=new T.Vector3()
+  const stones=new Set()
+  scene.traverse(mesh=>{
+    if(!mesh.isInstancedMesh||!/^(stone|rubble)$/.test(mesh.name))return
+    stones.add(mesh.geometry)
+    const points=mesh.geometry.attributes.position
+    for(let k=0;k<mesh.instanceMatrix.count;k++){
+      mesh.getMatrixAt(k,matrix)
+      for(let i=0;i<points.count;i++){
+        p.fromBufferAttribute(points,i).applyMatrix4(matrix)
+        if(p.y>8||p.y< -1)continue
+        const lane=canal(-p.z)
+        const into=lane.half-Math.abs(p.x-lane.x)
+        if(into>.05)assert.fail(`${mesh.name} entra ${into} m en el canal a ${-p.z} m`)
+      }
+    }
+  })
+  assert.equal(stones.size,6)
+  let most=0
+  for(let d=0;d<=goal;d+=20){
+    view.draw(d)
+    let faces=0,calls=0
+    scene.traverseVisible(mesh=>{
+      if(!mesh.isInstancedMesh)return
+      calls++
+      faces+=mesh.count*(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3
+    })
+    assert.ok(calls<=42,'llamadas '+calls)
+    most=Math.max(most,faces)
+  }
+  assert.ok(most<420000,'triángulos '+most)
+  view.dispose()
 })

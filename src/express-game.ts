@@ -1,5 +1,5 @@
 import {stamped} from './assets.ts'
-import type {WebGPURenderer} from 'three/webgpu'
+import type {BufferGeometry,WebGPURenderer} from 'three/webgpu'
 import {advance,adrift,available,callGaspar,fetchBale,fetchLand,fetching,helping,staged,alertSide,raftWarning,raceClock,gateX,gates,goal,points,race,pierX,delivered,district,unit,patrols,pickupRadius} from './express.ts'
 import {plotCourse} from './express-map.ts'
 import {expressView} from './express-view'
@@ -14,8 +14,8 @@ import {speech} from './speech.ts'
 import './speech.css'
 import './express.css'
 
-export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>void){
-  const view=expressView(renderer),gui=document.createElement('dialog')
+export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>void,rocks?:BufferGeometry[]){
+  const view=expressView(renderer,rocks),gui=document.createElement('dialog')
   gui.id='express'
   gui.setAttribute('aria-label','Fariña Express')
   gui.innerHTML=`
@@ -26,17 +26,19 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       <strong>Fariña <i>Express</i></strong>
       <div>00:00 · Ría do Carallo</div>
     </div>
+    <button id="garage-prev" class="step" aria-label="Patrón anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 3.500 7 12l8.500 8.500"/></svg></button>
+    <button id="garage-next" class="step" aria-label="Patrón siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 3.500 17 12l-8.500 8.500"/></svg></button>
     <div id="express-pick">
-      <div id="garage-crew" role="group" aria-label="Elige patrón">${pilots.map(p=>
-        `<button data-pilot="${p.id}" aria-label="Patrón: ${p.name}"><i><img src="${stamped(`./tripulacion/${p.id}-cara.webp`)}" alt="" width="96" height="96" draggable="false"></i><span aria-hidden="true">${p.short}</span></button>`).join('')}</div>
       <div id="garage-pilot" role="status"><h2></h2><p></p></div>
+      <div id="garage-crew" role="group" aria-label="Elige patrón">${pilots.map(p=>
+        `<button data-pilot="${p.id}" aria-label="Patrón: ${p.name}"><i><img src="${stamped(`./tripulacion/${p.id}-cara.webp`)}" alt="" width="96" height="96" draggable="false"></i></button>`).join('')}</div>
       <div id="garage-craft">
         <div id="garage-cards" role="group" aria-label="Elige embarcación">${craft.map(c=>
           `<button id="${c.id}" aria-label="${c.name}">${c.icon}<span>${c.name}</span></button>`).join('')}</div>
         <ul id="garage-stats" aria-label="Prestaciones"></ul>
       </div>
       <div id="garage-go">
-        <button id="express-start">Arrancar</button>
+        <button id="express-start">¡Arrancar!</button>
         <small>Lleva 3 fardos a Praia do Rechupe en 90 s</small>
       </div>
     </div>
@@ -67,7 +69,8 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       </button>
       <button id="turbo" aria-label="Mantén pulsado para activar el turbo">Turbo ››</button>
     </div>
-    <div id="express-result" hidden><strong></strong><p></p><button id="again">Otra carrera</button></div>`
+    <div id="express-result" hidden><strong></strong><p></p><button id="again">Otra carrera</button></div>
+    <button id="express-intro" aria-label="Fariña Express. Toca para elegir patrón"><span><b>Fariña</b></span><span><b>Express</b></span></button>`
   document.body.append(gui)
   const el=(id:string)=>gui.querySelector<HTMLButtonElement>('#'+id)!
   const sacks=Array.from(gui.querySelectorAll('.hold i'))
@@ -88,7 +91,10 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   let tick=raceClock()
   let s=race(),motor:ReturnType<typeof engine>|undefined,saved=false,closed=false,paused=false
   // Turntable of the selector. A drag moves it, otherwise it drifts.
-  let angle=.76,spin=0,swap=1,near=0,visit=0,grab:{id:number,x:number}|undefined,called=''
+  // The selector looks at the skipper from the bow. `tour` counts the seconds
+  // spent walking round the boat instead, after a new craft or a drag.
+  const bow=2.8
+  let angle=bow,spin=0,swap=1,near=1,tour=0,since=0,grab:{id:number,x:number}|undefined,called=''
   let pilot:PilotId='sito'
   try{pilot=pilotId(localStorage.getItem('farina-patron'))}catch{}
   const crew=Array.from(gui.querySelectorAll<HTMLButtonElement>('#garage-crew button'))
@@ -98,8 +104,8 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     pilot=id
     atHelm={}
     try{localStorage.setItem('farina-patron',id)}catch{}
-    // Long enough to have a good look, then back to the boat.
-    visit=5.5
+    tour=0
+    since=0
     showCaptain()
   }
   function showCaptain(){
@@ -115,10 +121,15 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   // The boat sits in the middle of whatever the panel leaves free.
   function clearing(){
     const panel=el('express-pick').getBoundingClientRect(),side=panel.top<1
-    return side?{x:(panel.left-innerWidth)/2,y:0}:
-      {x:0,y:(el('express-title').getBoundingClientRect().bottom+panel.top-innerHeight)/2}
+    const top=el('express-title').getBoundingClientRect().bottom+6,low=side?innerHeight:el('garage-pilot').getBoundingClientRect().top+18
+    // Beside the skipper it only needs room for a head.
+    const width=side?panel.left:innerWidth,height=low-top,drop=height*(.17-.12*near)
+    return {shift:{x:(width-innerWidth)/2,y:(top+low-innerHeight)/2+drop},room:{width,height,drop}}
   }
   for(const b of crew)b.onclick=()=>appoint(b.dataset.pilot as PilotId)
+  const step=(way:number)=>appoint(pilots[(pilots.findIndex(p=>p.id===pilot)+way+pilots.length)%pilots.length].id)
+  el('garage-prev').onclick=()=>step(-1)
+  el('garage-next').onclick=()=>step(1)
   const balloon=speech(el('briefing'))
   let tale=story(pilot)
   const pace=pacer(devicePixelRatio),ratio=renderer.getPixelRatio()
@@ -162,7 +173,9 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     el('gaspar').hidden=true
     el('jet').setAttribute('aria-pressed',String(jet))
     el('launch').setAttribute('aria-pressed',String(!jet))
-    visit=0
+    if(el('express-pick').hidden){angle=bow;near=1;tour=0}
+    // Changing craft leaves the name where it stands.
+    if(el('express-pick').hidden)since=0
     showCaptain()
     gui.querySelector('#garage-stats')!.innerHTML=bars(jet)
     el('express-count').hidden=true
@@ -180,6 +193,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     swap=0
     motor?.stop();motor=undefined
     select(jet)
+    tour=3.2
   }
   function release(){keys.clear();touches.clear()}
   function sos(){
@@ -285,7 +299,22 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   window.addEventListener('resize',resharpen)
   select(false)
   gui.showModal()
-  el('express-start').focus({preventScroll:true})
+  // The title comes in big over the ria and makes way for the selector. It
+  // waits for the scene to be built and to run, or it would be missed.
+  const opening=el('express-intro'),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+  let entering=0,smooth=0,last=0,curtain=0
+  function settle(){
+    if(entering<0)return
+    entering=-1
+    clearTimeout(curtain)
+    opening.remove()
+    gui.classList.remove('arriving')
+    since=0
+    if(s.phase==='select')el('express-start').focus({preventScroll:true})
+  }
+  opening.onclick=settle
+  gui.classList.add('arriving')
+  opening.focus({preventScroll:true})
   sharpen()
   view.warm()
   // The number belongs to the race clock, so a pause also freezes it.
@@ -308,21 +337,32 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   return (dt:number)=>{
     audioTools()
     if(pace.frame(dt,s.phase==='select'||s.phase==='loading'))sharpen()
+    if(entering>=0&&!curtain&&view.ready()){
+      const now=performance.now()
+      smooth=now-last<90?smooth+1:0
+      last=now
+      entering++
+      if(smooth>2||entering>7){
+        opening.classList.add('go')
+        curtain=window.setTimeout(settle,still?1400:2550)
+      }
+    }
     if(s.phase==='select'){
       swap=Math.min(1,swap+dt*2.2)
+      since=entering<0?since+dt:-1
       spin*=Math.exp(-dt*4.2)
-      if(visit>0&&!grab){
-        visit-=dt
-      }
-      const facing=visit>0
+      if(grab&&Math.abs(spin)>.05)tour=Math.max(tour,2)
+      else if(!grab)tour=Math.max(0,tour-dt)
+      const facing=!tour
       near+=(Number(facing)-near)*(1-Math.exp(-dt*4.5))
       if(near<.002)near=0
       if(!grab){
         angle+=(.11*(1-near)+spin)*dt
-        // Come round to the bow to meet his eyes.
-        if(facing&&Math.abs(spin)<.05)angle+=Math.atan2(Math.sin(2.8-angle),Math.cos(2.8-angle))*(1-Math.exp(-dt*3))
+        // Come round to the bow to meet his eyes, and never stand quite still.
+        const meet=bow+.09*Math.sin(since*.5)
+        if(facing&&Math.abs(spin)<.05)angle+=Math.atan2(Math.sin(meet-angle),Math.cos(meet-angle))*(1-Math.exp(-dt*3))
       }
-      view.draw(s,{angle,swap,near,shift:clearing()},pilot)
+      view.draw(s,{angle,swap,near,since,...clearing()},pilot)
       return
     }
     if(paused){view.draw(s,undefined,pilot);return}

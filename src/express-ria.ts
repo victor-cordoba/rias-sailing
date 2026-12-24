@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
-import {outcrop} from './granite.ts'
-import {buildingMap,lampFalloff,pineMap,shoreFinish,wetStone} from './express-scenery.ts'
+import {nightRocks,type Boulder} from './express-rocks.ts'
+import {species,stand} from './trees.ts'
+import {buildingMap,clayTile,lampFalloff,limewash,shoreFinish,wetStone} from './express-scenery.ts'
 import {noise} from './noise.ts'
 import {canal} from './express.ts'
 
@@ -108,25 +109,6 @@ function terrain(){
   return {geometry,at,triangles}
 }
 
-function groveShape(){
-  const positions:number[]=[],normal:number[]=[],uv:number[]=[],index:number[]=[]
-  for(let j=0;j<2;j++){
-    const k=4*j
-    for(const [x,y] of [[-.5,0],[.5,0],[-.5,1],[.5,1]]){
-      positions.push(j?0:x,y,j?x:0)
-      normal.push(x*.9,.54+.42*y,.44)
-      uv.push(x+.5,y)
-    }
-    index.push(k,k+1,k+2,k+2,k+1,k+3)
-  }
-  const geometry=new T.BufferGeometry()
-  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
-  geometry.setAttribute('normal',new T.Float32BufferAttribute(normal,3))
-  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  geometry.setIndex(index)
-  return geometry
-}
-
 function roof(){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute([
@@ -140,27 +122,31 @@ function roof(){
 
 // A continuous indexed strip for both banks and a few instanced draws per
 // visible sector. Buildings and vegetation stay fixed during a camera cut.
-export function expressRia(scene:T.Scene){
+export function expressRia(scene:T.Scene,pieces?:T.BufferGeometry[]){
   const {at,geometry,triangles}=terrain()
-  const pine=pineMap(),lime=buildingMap(false),glass=buildingMap(true),falloff=lampFalloff()
+  const rocks=nightRocks(pieces),stone=rocks.material??wetStone(),grove=stand()
+  const lime=buildingMap(false),glass=buildingMap(true),falloff=lampFalloff()
   const block=new T.BoxGeometry(),paint=new T.MeshLambertMaterial()
-  const styles={
-    stone:[outcrop(),wetStone()],
-    trees:[groveShape(),new T.MeshLambertMaterial({map:pine,color:0x8d99a6,side:T.DoubleSide,alphaTest:.29})],
-    wall:[block,new T.MeshLambertMaterial({map:lime})],
-    roof:[roof(),paint],
+  const styles:Record<string,readonly [T.BufferGeometry,T.Material]>={
+    trees:[grove.geometry,grove.material],
+    wall:[block,limewash(lime)],
+    roof:[roof(),clayTile()],
     tower:[new T.CylinderGeometry(.45,.5,1,16),paint],
     light:[block,new T.MeshBasicMaterial({map:glass,color:new T.Color(1.44,1.44,1.44)})],
     halo:[new T.PlaneGeometry(),new T.MeshBasicMaterial({map:falloff,transparent:true,
       depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide})]
-  } as const
+  }
+  // One batch for each scanned piece.
+  const large=rocks.large.map((_,i)=>'stone'+i),small=rocks.small.map((_,i)=>rocks.small===rocks.large?'stone'+i:'rubble'+i)
+  rocks.large.forEach((r,i)=>styles[large[i]]=[r.shape,stone])
+  rocks.small.forEach((r,i)=>styles[small[i]]=[r.shape,stone])
   const land=new T.Mesh(geometry,shoreFinish())
   land.name='Augacero · granito y monte'
   const root=new T.Group()
   root.name='Augacero · litoral de ficción'
   root.add(land)
   scene.add(root)
-  type Kind=keyof typeof styles
+  type Kind=string
   type Part=[number,number,number,number,number,number,number,number,number]
   const slices=Array.from({length:sectors},()=>new Map<Kind,Part[]>())
   function put(kind:Kind,color:number,x:number,y:number,z:number,w:number,h:number,d:number,yaw=0,roll=0){
@@ -240,19 +226,20 @@ export function expressRia(scene:T.Scene){
   }
 
   // The shore-facing vertices just touch the bank, even round a bend.
-  const rim=styles.stone[0].attributes.position
+  let turn=0
   function boulder(s:number,d:number,size:number,notch:number){
     const h=size*(.38+.53*rnd()),w=size*1.37,l=size*(.77+1.16*rnd())
     const yaw=.73+2.34*noise(.42*d,s*61),roll=s*(rnd()-.62)*.98
     const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(roll),sb=Math.sin(roll)
     let edge=-Infinity
-    for(let i=0;i<rim.count;i++){
-      const u=cb*w*rim.getX(i)-sb*h*rim.getY(i),z=l*rim.getZ(i)
+    const few=size<1.9,k=turn++%(few?small:large).length,piece:Boulder=(few?rocks.small:rocks.large)[k]
+    for(const c of piece.foot){
+      const u=cb*w*c.x-sb*h*c.y,z=l*c.z
       const dx=ca*u+sa*z,dz=ca*z-sa*u
       edge=Math.max(edge,s*(at(s,d-dz,0).x-dx))
     }
     const toe=notch*(.54+.45*noise(.075*d,s*23))
-    put('stone',rnd()<.41?0x736e69:0xb1a794,s*(edge+.1+toe),h*(.21*rnd()-.068),-d,w,h,l,yaw,roll)
+    put((few?small:large)[k],rnd()<.41?0x736e69:0xb1a794,s*(edge+.16+toe),h*(.21*rnd()-.068),-d,w,h,l,yaw,roll)
   }
   for(const s of [-1,1]){
     // Wet joints at the toe, larger leaning blocks above them. Keep the
@@ -264,7 +251,7 @@ export function expressRia(scene:T.Scene){
       boulder(s,d,size,setback(s,d,lit))
       if(rnd()>.53){
         const h=3.75+7.8*rnd(),p=at(s,d,5+h*.55)
-        put('stone',0x89867b,p.x,p.y-.17*h,-d,h*1.52,h*.75,h*1.22,.78+rnd()*2.56,s*-.46)
+        put(large[turn++%large.length],0x89867b,p.x,p.y-.17*h,-d,h*1.52,h*.75,h*1.22,.78+rnd()*2.56,s*-.46)
       }
     }
     for(let d=first+8;d<4180;d+=8){
@@ -302,7 +289,7 @@ export function expressRia(scene:T.Scene){
         if(u<36&&Math.abs(d-(s>0?235:721))<22)continue
         const scale=.71+u/226,h=(8.2+12.8*rnd())*scale
         const {x,y}=at(s,d,u),w=h*(.58+.42*rnd())
-        put('trees',pick([0x95b3ad,0xaac3ae,0xe1dfc3,0xb3c6bd]),x,y-.21*h,-d,w,h,w,Math.PI*rnd())
+        put('trees',pick([0x7f9da0,0x8ca69c,0xb4b8a8,0x95a8a8]),x,y-.05*h,-d,w,h,w,Math.PI*rnd())
       }
     }
   }
@@ -379,18 +366,19 @@ export function expressRia(scene:T.Scene){
       const [shape,material]=styles[kind]
       const limit=(p:Part)=>{
         const size=Math.max(p[4],p[5],p[6])
-        const reach=kind==='stone'?285+size*21:kind==='trees'?734:kind==='halo'&&size<4.5?206:
+        const reach=/^stone|^rubble/.test(kind)?210+size*21:kind==='trees'?734:kind==='halo'&&size<4.5?206:
           kind==='wall'&&size<2?273:kind==='wall'&&size<6?457:956
         return -p[3]-reach
       }
       items.sort((a,b)=>limit(a)-limit(b))
-      const mesh=new T.InstancedMesh(shape,material,items.length)
+      const woods=kind==='trees'
+      const mesh=new T.InstancedMesh(woods?species(shape,items.map(p=>({x:p[1],z:p[3]})),s=>Math.floor(3.999*noise(s.x/37,s.z/41))):shape,material,items.length)
       mesh.frustumCulled=false
       clips.push({mesh,from:Float32Array.from(items,limit)})
-      mesh.name=kind
+      mesh.name=kind.replace(/\d/,'')
       items.forEach(([color,x,y,z,w,h,d,yaw,roll],k)=>{
         pose.position.set(x,y,z)
-        pose.rotation.set(0,yaw,roll,'YXZ')
+        pose.rotation.set(0,woods?0:yaw,roll,'YXZ')
         pose.scale.set(w,h,d)
         pose.updateMatrix()
         mesh.setMatrixAt(k,pose.matrix)
@@ -430,10 +418,13 @@ export function expressRia(scene:T.Scene){
   }
   function dispose(){
     scene.remove(root)
-    for(const g of blocks)for(const mesh of g.children)if(mesh instanceof T.InstancedMesh)mesh.dispose()
-    const owned=new Set<T.BufferGeometry|T.Material|T.Texture>([geometry,land.material,pine,lime,glass,falloff])
-    for(const [shape,material] of Object.values(styles)){owned.add(shape);owned.add(material)}
-    // The free-sailing world still owns the shared granite texture.
+    for(const g of blocks)for(const mesh of g.children)if(mesh instanceof T.InstancedMesh){
+      if(mesh.name==='trees')mesh.geometry.dispose()
+      mesh.dispose()
+    }
+    const owned=new Set<T.BufferGeometry|T.Material|T.Texture>([geometry,land.material,lime,glass,falloff])
+    // The free-sailing world still owns the woods and the photographs.
+    for(const [shape,material] of Object.values(styles)){owned.add(shape);if(material!==grove.material)owned.add(material)}
     for(const item of owned)item.dispose()
   }
   draw(0)

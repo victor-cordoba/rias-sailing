@@ -1297,7 +1297,8 @@ async function launch(){
     error.hidden=true
     play.disabled=true
     try{
-      const {expressGame}=await import('./express-game')
+      const [{expressGame},rocks]=await Promise.all([import('./express-game'),
+        import('./martino-stone').then(m=>m.scannedRocks()).then(r=>r.pieces).catch(()=>undefined)])
       if(!paused)return
       arcade=expressGame(renderer,output,()=>{
         arcade=undefined
@@ -1305,7 +1306,7 @@ async function launch(){
         skipper.focus({preventScroll:true})
         previous=sampleStart=performance.now()
         frames=0
-      })
+      },rocks)
       document.body.classList.add('express')
     }catch(e){
       console.error(e)
@@ -1740,6 +1741,7 @@ async function launch(){
       const sailing=guide&&!stopover&&!alert
       journey.hidden=!sailing
       get('goal').classList.toggle('towards',!!sailing)
+      get('lesson').classList.toggle('notice',!!alert)
       get('lesson').classList.toggle('journey',!alert&&(!!guide||!!arrived))
       let tourReadout=''
       if(guide&&sailing){

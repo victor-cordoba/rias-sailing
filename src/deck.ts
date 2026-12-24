@@ -161,6 +161,14 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     if(centre)laminate={start,end:positions.length/3,height:centre}
     shape.dispose()
   }
+  // Any other closed shape, centred and stretched to size.
+  function solid(shape:T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,color:number){
+    pose.position.set(x,y,z)
+    pose.quaternion.identity()
+    pose.scale.set(w,h,d)
+    add(shape,color)
+    shape.dispose()
+  }
   function finish(name=''){
     const geometry=new T.BufferGeometry()
     for(const [key,data] of [['position',positions],['normal',normals],['color',colors]] as const){
@@ -216,7 +224,7 @@ export function batch(parent:T.Group,metalness:number,roughness:number,arc=0,clo
     head?.dispose()
     return mesh
   }
-  return {box,rod,disc,loft,panel,screw,finish}
+  return {box,solid,rod,disc,loft,panel,screw,finish}
 }
 
 // Original 8 m dayboat study, dimensions in local metres. Forward is -Z.

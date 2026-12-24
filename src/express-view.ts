@@ -1,7 +1,9 @@
 import type {Shot} from './express-story.ts'
 import type {Mouth,Tone} from './speech.ts'
+import {pilotSign} from './express-sign.ts'
 import {helm,stand,standPose,type PilotId} from './express-crew.ts'
-import {deckhand,parcel} from './express-watch.ts'
+import {deckhand} from './express-watch.ts'
+import {bale} from './express-bale.ts'
 import {lampBloom,moonRay,nightMoon,nightStudio} from './express-sky.ts'
 import {aside,rescueSequence} from './express-rescue.ts'
 import {cargoMotion} from './express-haul.ts'
@@ -22,9 +24,9 @@ const tallness=(aspect:number)=>Math.max(0,1/aspect-1)
 // water with the freighter behind it, a full orbit clear of her side.
 export const orbit=(jet:boolean,aspect:number)=>(jet?.52:1)*(11.74+tallness(aspect)*9)
 export const berth=(jet:boolean,aspect:number)=>freeSide+orbit(jet,aspect)+3
-export function expressView(renderer:T.WebGPURenderer){
+export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[]){
   const sea=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.12,3200)
-  const channel=expressRia(sea)
+  const channel=expressRia(sea,rocks)
   sea.background=new T.Color(0x091732)
   sea.fog=new T.FogExp2(0x101c2b,.00235)
   // The moon is the only sun of the night. It throws the shadow of the
@@ -70,7 +72,7 @@ export function expressView(renderer:T.WebGPURenderer){
   }
   const ship=new T.Group(),cars=new T.Group()
   sea.add(ship,cars)
-  const beach=landingBeach(sea)
+  const beach=landingBeach(sea,rocks)
   landingParty(cars)
   for(const k of [-1,1]){
     for(const l of [-1,1])part(cars,amber,k*4+l*1.032,1.075,2.591,.4,.4,.061,ball)
@@ -103,7 +105,7 @@ export function expressView(renderer:T.WebGPURenderer){
     lamp(light)
     return g
   })
-  const pack=parcel()
+  const pack=bale()
   const cargo=Array.from({length:6},()=>pack.clone())
   const lost=pack.clone(),beaconMist=amberMist.clone(),marker=new T.Sprite(beaconMist)
   beaconMist.color.set(0x59ffb4)
@@ -133,12 +135,13 @@ export function expressView(renderer:T.WebGPURenderer){
   const pulley=part(sea,0xd09434,0,9,2,.339,.417,.296)
   part(pulley,ink,0,0,0,1.011,.23,1.055)
   const bridle=[-1,1].map(()=>part(sea,gold,0,9,2,.046,1,.046))
+  // Nico and Wílmer. The two men on the beach wait in caps and vests.
   const mates=[deckhand(freighter,11,4.78,4,gold,true),deckhand(freighter,11,4.78,6,red,true)]
   const reception=[deckhand(cars,-2,.05,2,blue,false),deckhand(cars,2,.05,2,gold,false)]
   // Modelled people. The skipper rides in metres on the unscaled hull.
   const skipper=helm(ship,drawn)
   const hands=[...mates,...reception].map((g,i)=>
-    stand(g,i%2?'gabi-equipo':'nemo-equipo',[...g.children],[0xe0b23a,0xd9502e,0x3f6f9c,0xd98a2b][i]))
+    i<2?stand(g,i?'wilmer':'nico',[...g.children]):stand(g,'gabi-equipo',[...g.children],i<3?0x3f5f7c:0x7c6a45))
   const boats=[0,1].map(i=>{
     const p=new T.Group()
     sea.add(p)
@@ -170,8 +173,10 @@ export function expressView(renderer:T.WebGPURenderer){
   const fill=new T.PointLight(0xffc184,44,24)
   sea.add(gun,fill)
   const aim=new T.Vector3()
-  let primed=false
-  function draw(state:Run,garage={angle:.76,swap:1,near:0,shift:{x:0,y:0}},pilot:PilotId='sito',shot:Shot='deck',take=0){
+  sea.add(cam)
+  const sign=pilotSign(cam,ship)
+  let primed=false,built=false
+  function draw(state:Run,garage={angle:.76,swap:1,near:0,shift:{x:0,y:0},room:{width:innerWidth,height:innerHeight,drop:0},since:9},pilot:PilotId='sito',shot:Shot='deck',take=0){
     const s=aside(state.phase==='select'?{...state,x:berth(state.jet,innerWidth/innerHeight)}:state)
     const {x,time:t,jet,finish:f,steer}=s,z=-s.distance,v=Math.min(1,s.speed/100)
     const a=innerWidth/innerHeight,b=jet?.52:1
@@ -280,7 +285,7 @@ export function expressView(renderer:T.WebGPURenderer){
       // Step up to whoever has just been given the wheel.
       const q=T.MathUtils.smoothstep(garage.near,0,1),mix=T.MathUtils.lerp,arm=(jet?2.35:2.55)+tallness(a)*.6
       const face=ship.position.y+(jet?1.72:2.86)
-      cam.position.lerp(aim.set(x+arm*Math.sin(turn),face+(jet?.35:.5),z+arm*Math.cos(turn)),q)
+      cam.position.lerp(aim.set(x+arm*Math.sin(turn),face+(jet?.2:.12),z+arm*Math.cos(turn)),q)
       cam.lookAt(x,mix(ship.position.y+.1*b,face-.3,q),z+(jet?.2:.05)*q)
       cam.fov=mix(53,42,q)
       cam.updateProjectionMatrix()
@@ -323,6 +328,9 @@ export function expressView(renderer:T.WebGPURenderer){
       cam.position.set(x+offset*(arm-4)/23.4+side,9,z+arm)
       cam.lookAt(pierX+offset*.5,3.5,z-7.7)
     }
+    // The haze of her lamps comes after the bands and would shine through.
+    amberMist.visible=!preview
+    sign.draw(preview?pilot:undefined,garage.since,garage.room)
     rescue.draw(s,cam,cargo[Math.min(5,s.fetch>=fetchLand?s.cargo-1:s.cargo)])
     moon.position.copy(cam.position).addScaledVector(moonRay,1475)
     channel.draw(s.distance,cam)
@@ -332,7 +340,7 @@ export function expressView(renderer:T.WebGPURenderer){
       // One frame with everything in it, painted over at once by the real
       // one: textures, buffers and shadow pipelines reach the card here and
       // not when Gaspar jumps.
-      primed=false
+      primed=false;built=true
       const restore=reveal()
       renderer.render(sea,cam)
       restore()
@@ -380,6 +388,7 @@ export function expressView(renderer:T.WebGPURenderer){
     renderer.shadowMap.enabled=shadows
     renderer.shadowMap.type=shadowType
     skipper.dispose()
+    sign.dispose()
     for(const p of hands)p.dispose()
     studio.dispose();key.dispose();beaconMist.dispose()
     for(const geo of [ball,box,shock.geometry])geo.dispose()
@@ -396,5 +405,5 @@ export function expressView(renderer:T.WebGPURenderer){
     rescue.dispose();channel.dispose();marks.dispose();beach.dispose()
     water.dispose();wake.dispose();plume.dispose()
   }
-  return {draw,mouth,warm,dispose}
+  return {draw,mouth,warm,ready:()=>built,dispose}
 }

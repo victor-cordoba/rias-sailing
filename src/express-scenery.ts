@@ -1,7 +1,9 @@
 import * as T from 'three/webgpu'
-import {attribute,bumpMap,float,materialColor,mix,normalWorldGeometry,positionWorld,smoothstep,texture as sample,uniform,vec3} from 'three/tsl'
+import {attribute,bumpMap,cameraPosition,float,materialColor,mix,normalWorldGeometry,positionWorld,smoothstep,texture as sample,uniform,vec2,vec3} from 'three/tsl'
 import {stoneMap} from './granite.ts'
 import {noise} from './noise.ts'
+import {photoGround} from './express-rocks.ts'
+import {landTile} from './land-cover.ts'
 
 // Flicker of the two flares on the final beach, shared by sand and stone.
 export const flareLight=uniform(1)
@@ -38,20 +40,58 @@ export function wetStone(){
 // Reuse the albedo sample for the wash so it follows the same fissures.
 export function shoreFinish(sand?:T.DataTexture){
   const coast=sand?new T.MeshStandardNodeMaterial({vertexColors:true,map:sand}):
-    new T.MeshLambertNodeMaterial({vertexColors:true,map:stoneMap()})
+    new T.MeshLambertNodeMaterial({vertexColors:true})
   const h=positionWorld.y.add(materialColor.r.sub(.77).mul(.96))
   const foam=smoothstep(.019,.19,h.abs()).oneMinus()
   const dry=smoothstep(.17,.92,h)
   const ground=weathered(stoneMap(),sand?9.7:6.1),patches=sample(stoneMap(),positionWorld.xz.div(47)).r
   const scrub=smoothstep(.34,.8,ground).mul(.8).add(patches.mul(.55)).mul(smoothstep(.4,3,h))
     .add(smoothstep(.4,3,h).oneMinus())
-  coast.colorNode=materialColor.rgb.mul(mix(vec3(.3,.37,.37),vec3(.78,.8,.82),dry).add(foam.mul(1.1))).mul(scrub)
+  // Behind the sand the hill grows the same scrub and granite as the ria.
+  const inland=smoothstep(2.6,5.2,h.add(patches.sub(.5).mul(1.6)))
+  coast.colorNode=(sand?mix(materialColor.rgb,photoGround().mul(.8),inland):photoGround()).mul(mix(vec3(.3,.37,.37),vec3(.78,.8,.82),dry).add(foam.mul(1.1))).mul(sand?mix(scrub,float(1),inland):1)
   if(coast instanceof T.MeshStandardNodeMaterial){
     coast.roughnessNode=dry.mul(.5).add(.36)
     coast.emissiveNode=vec3(1.05,.6,.2).mul(attribute('headlights','float')).mul(materialColor.r)
       .add(vec3(1.55,.115,.05).mul(attribute('signal','float')).mul(flareLight).mul(materialColor.r))
   }else coast.normalNode=bumpMap(ground.mul(.7),float(1))
   return coast
+}
+
+// Lime and concrete after some winters: blotches a few metres across, rain
+// that runs down from every ledge, and weed on the quay below the tide line.
+export function limewash(lime:T.Texture){
+  const m=new T.MeshStandardNodeMaterial({roughness:.93}),p=positionWorld,along=p.x.add(p.z)
+  const blotch=sample(landTile('roca'),vec2(along,p.y.mul(.8)).div(13)).b
+  const streak=sample(landTile('roca'),vec2(along.div(3.1),p.y.div(29))).b
+  const chip=sample(landTile('roca'),vec2(along,p.y).div(2.7)).b
+  const upright=smoothstep(.4,.7,normalWorldGeometry.y.abs()).oneMinus()
+  const age=blotch.mul(.62).add(chip.mul(.3)).add(streak.sub(.5).mul(.62).mul(upright)).add(.42)
+  const weed=smoothstep(.35,1.25,p.y.add(streak.sub(.5).mul(1.1))).oneMinus()
+  const skin=sample(lime).rgb.mul(age).mul(mix(vec3(1),vec3(.19,.25,.17),weed))
+  m.colorNode=skin
+  m.normalNode=bumpMap(chip.mul(.05),float(1))
+  // The street lamps stand every 32 m along both quays (express-ria.ts).
+  const lamp=p.z.add(16).div(32).fract().sub(.5).abs().sub(.5).mul(32),low=smoothstep(1,6.5,p.y)
+  const pool=lamp.mul(lamp).div(mix(float(9),float(26),low)).add(1).pow(-1.5).mul(smoothstep(5.5,10.5,p.y).oneMinus()).mul(smoothstep(.4,2,p.y))
+  m.emissiveNode=skin.mul(pool).mul(vec3(.5,.25,.085)).mul(mix(float(1),float(.55),upright))
+  return m
+}
+
+// Rows of curved tile that run down the slope, darker in the channels, with
+// lichen in patches. The gables under them are plaster, not clay.
+export function clayTile(){
+  const m=new T.MeshStandardNodeMaterial({roughness:.88}),p=positionWorld,n=normalWorldGeometry
+  const reach=cameraPosition.sub(p).length(),fine=smoothstep(45,150,reach).oneMinus()
+  // The ridge runs with the street, near enough to the axis of the ria.
+  const wave=p.z.mul(26).sin(),step=p.y.mul(9).add(p.z.mul(4.14).floor().mul(2.1)).fract()
+  const moss=sample(landTile('monte'),p.xz.div(9)).b,tone=sample(landTile('roca'),vec2(p.z.mul(4.14).floor().div(7.3),p.y.mul(9).floor().div(11))).b
+  const rows=mix(float(.8),wave.mul(.34).add(.66).mul(smoothstep(0,.2,step).mul(.4).add(.6)),fine)
+  const clay=rows.mul(tone.mul(.9).add(.5)).mul(moss.mul(.7).add(.6))
+  const slope=smoothstep(.08,.2,n.y)
+  m.colorNode=mix(vec3(1.05,1.25,1.45).mul(moss.mul(.4).add(.7)),vec3(clay).mul(1.35),slope)
+  m.normalNode=bumpMap(wave.mul(.035).mul(fine).mul(slope),float(1))
+  return m
 }
 
 export function sandMap(){

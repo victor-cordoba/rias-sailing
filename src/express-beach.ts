@@ -1,10 +1,11 @@
 import * as T from 'three/webgpu'
 import {batch} from './deck.ts'
-import {outcrop} from './granite.ts'
+import {nightRocks} from './express-rocks.ts'
+import {species,stand} from './trees.ts'
 import {noise} from './noise.ts'
 import {attribute,texture} from 'three/tsl'
 import {lampBloom} from './express-sky.ts'
-import {flareLight,lampFalloff,pineMap,sandMap,shoreFinish,wetStone} from './express-scenery.ts'
+import {flareLight,lampFalloff,sandMap,shoreFinish,wetStone} from './express-scenery.ts'
 import {goal,pierX} from './express.ts'
 
 const smooth=T.MathUtils.smoothstep
@@ -27,7 +28,7 @@ export function inletFloor(x:number,d:number){
   return y
 }
 
-export function landingBeach(scene:T.Scene){
+export function landingBeach(scene:T.Scene,pieces?:T.BufferGeometry[]){
   const group=new T.Group()
   group.name='Praia do Rechupe · ficción'
   group.position.set(pierX,0,-goal)
@@ -68,40 +69,42 @@ export function landingBeach(scene:T.Scene){
   bed.setAttribute('headlights',headlights)
   bed.setAttribute('signal',signal)
   bed.computeVertexNormals()
-  const grit=sandMap(),pine=pineMap()
+  const grit=sandMap()
   const ground=new T.Mesh(bed,shoreFinish(grit))
   group.add(ground)
   const pose=new T.Object3D()
-  const reef=new T.InstancedMesh(outcrop(),wetStone(),240)
-  const scrub=new T.InstancedMesh(new T.PlaneGeometry(),
-    new T.MeshLambertMaterial({map:pine,color:0x8d99a6,side:T.DoubleSide,alphaTest:.29}),960)
-  scrub.count=0
+  const rocks=nightRocks(pieces),stone=rocks.material??wetStone(),each=240/rocks.large.length
+  const reef=rocks.large.map(r=>new T.InstancedMesh(r.shape,stone,each))
   let seed=281712
   const rnd=()=>((seed=Math.imul(seed,16807)>>>0)/4294967296)
-  for(let i=0;i<reef.count;i++){
+  for(let i=0;i<240;i++){
     const sign=i%2?1:-1,x=sign*(20+100*rnd()),d=-1+27*rnd()
     const scale=1.2+5.1*rnd()
     pose.position.set(x,inletFloor(x,d)+.03,d*-1)
     pose.rotation.set(.37*rnd(),i*2.44,.5*rnd())
     pose.scale.set(scale*1.44,scale*.9,scale)
     pose.updateMatrix()
-    reef.setMatrixAt(i,pose.matrix)
-    reef.setColorAt(i,c.setHex(i%3?0x75756c:0x898079))
+    reef[i%reef.length].setMatrixAt(Math.floor(i/reef.length),pose.matrix)
+    reef[i%reef.length].setColorAt(Math.floor(i/reef.length),c.setHex(i%3?0x75756c:0x898079))
   }
+  const sites:{x:number,z:number,y:number,w:number,h:number}[]=[]
   for(let i=0;i<480;i++){
     const x=270*(rnd()-.5),d=29+rnd()*66
     if(Math.abs(x+38)<6&&d<43)continue
-    const w=3.2+rnd()*7,h=w*(1.17+rnd()*.62)
-    pose.position.set(x,inletFloor(x,d)+.38*h,-d)
-    for(let j=0;j<2;j++){
-      pose.rotation.set(0,i*2.39+j*1.57,0)
-      pose.scale.set(w,h,1)
-      pose.updateMatrix()
-      scrub.setColorAt(scrub.count,c.setHex(i%3?0xacc4ad:0xd9d7b6))
-      scrub.setMatrixAt(scrub.count++,pose.matrix)
-    }
+    const w=4.6+rnd()*8,h=w*(.95+rnd()*.3)
+    sites.push({x,z:-d,y:inletFloor(x,d)-.05*h,w,h})
   }
-  group.add(reef,scrub)
+  const grove=stand(),woods=new T.InstancedMesh(species(grove.geometry,sites.map(s=>({x:s.x+pierX,z:s.z-goal})),s=>Math.floor(3.999*noise(s.x/23,s.z/19))),grove.material,sites.length)
+  grove.geometry.dispose()
+  pose.rotation.set(0,0,0)
+  sites.forEach((s,i)=>{
+    pose.position.set(s.x,s.y,s.z)
+    pose.scale.set(s.w,s.h,s.w)
+    pose.updateMatrix()
+    woods.setMatrixAt(i,pose.matrix)
+    woods.setColorAt(i,c.setHex(i%3?0x8ca69c:0xb4b8a8))
+  })
+  group.add(...reef,woods)
   const masonry=batch(group,.025,.84)
   const lightX=-38,lightZ=-32,y=inletFloor(lightX,-lightZ)
   masonry.disc(lightX,y-.65,lightZ,1.96,12.92,0xf1ecdb)
@@ -218,16 +221,15 @@ export function landingBeach(scene:T.Scene){
     for(const mesh of group.children){
       if(mesh instanceof T.Mesh){
         mesh.geometry.dispose()
-        for(const m of [mesh.material].flat())m.dispose()
+        if(mesh!==woods)for(const m of [mesh.material].flat())m.dispose()
       }
     }
     smoke.dispose();fire.dispose();bloom.dispose()
-    pine.dispose()
     grit.dispose()
     falloff.dispose()
     flare.dispose()
-    scrub.dispose()
-    reef.dispose()
+    woods.dispose()
+    for(const mesh of reef)mesh.dispose()
   }
   return {draw,dispose}
 }

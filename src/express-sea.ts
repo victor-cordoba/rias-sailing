@@ -156,7 +156,7 @@ export function exhaust(scene:T.Scene){
   const map=new T.DataTexture(rgba,n,n)
   map.magFilter=T.LinearFilter;map.needsUpdate=true
   const plume=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
-    map,color:0x3b4052,side:T.DoubleSide,transparent:true,opacity:.78,depthWrite:false
+    map,color:0x272a33,side:T.DoubleSide,transparent:true,opacity:.78,depthWrite:false
   }),12)
   plume.frustumCulled=false
   scene.add(plume)
@@ -171,13 +171,13 @@ export function exhaust(scene:T.Scene){
       pose.position.set(s.x+scale*(1.45+u*2.19+.37*Math.sin(8*u+i)),
         s.jump+scale*(1.1+3.7*u),-s.distance+scale*(5.32+5.13*u))
       pose.rotation.z=1.34*u+i*2.39
-      const size=scale*(.55+u*3.31)
+      const size=scale*(.5+u*2.5)
       pose.scale.set(size,size,1)
       pose.updateMatrix()
       plume.setMatrixAt(i,pose.matrix)
       plume.setColorAt(i,colour.setScalar(.77+u*.81))
     }
-    plume.material.opacity=salvo?.8:.55
+    plume.material.opacity=salvo?.6:.38
     plume.instanceMatrix.needsUpdate=true
     plume.instanceColor!.needsUpdate=true
   }

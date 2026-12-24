@@ -42,4 +42,5 @@ def dress_up(id,p,parts):
     jk=parts['jacket']
     if id=='sito':parts['coat']=bomber(p,jk);parts['lapel']=camp_collar(p,parts['coat'],.150,.052);parts['gilt0']=chain(p,parts['skin'],jk)
     if p.P.get('prenda')=='hippie':parts['lapel']=camp_collar(p,jk)
+    if id=='nico':parts['gilt0']=chain(p,parts['skin'],jk)
     if id in('gabi','patoso'):parts['vest'],parts['web']=lifejacket(p,jk)

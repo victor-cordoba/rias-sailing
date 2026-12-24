@@ -16,6 +16,16 @@
 - **Entrada al camarote abierta en el J/80 y el Oceanis**. En el J/80 desaparece el banco que la tapaba y la bañera llega hasta el mamparo. Dentro se ven literas y puntal; en el Oceanis, escalera, sofás y mesa.
 - **El timonel gobierna con todo el brazo**. Mano, codo, hombro y tronco siguen la caña en el J/80, el ILCA y el Cat 16. En el Oceanis las palmas giran con la rueda.
 - **En el Oceanis, siempre a una rueda**, también al atracar a motor con las velas abajo.
+- **Avisos más ligeros**. Los de seguridad y navegación siguen en su sitio, en una sola tarjeta translúcida con lo que pasa y qué hacer.
+- **Fariña Express, más real**. Las orillas estrenan las rocas escaneadas y el arbolado de la costa de verdad, el monte y los acantilados salen de fotografías, y las casas y el muelle llevan desgaste, verdín, tejas y la luz de sus farolas. La playa de llegada tiene su pinar. El Carallo II, su grúa y los contenedores enseñan óxido y pintura gastada, y el humo de avería ya no tapa la ría.
+- **Nico y Wílmer**. Los dos hombres del Carallo II tienen por fin cuerpo, cara y ropa propias.
+- **Carallo II, gastado de verdad**. Casco mate y comido por el óxido, con el nombre y las marcas de calado pintados a mano y desconchados.
+- **El patrón, de frente**. El selector de Fariña Express abre cara a cara con quien vas a elegir; al cambiar de embarcación o arrastrar se rodea el barco.
+- **Boyas, bateas y fardos de verdad** en Fariña Express: boyas de celosía con su farol, bateas de troncos y sacos de arpillera atados con cabo.
+- **Entrada de Fariña Express**. El título llega en grande sobre dos bandas y deja paso al selector. Un toque lo salta.
+- **El selector de patrón de Fariña Express, a juego**. El nombre va en grande sobre las bandas de color, detrás del barco, y se pasa con flechas o tocando una cara. En pantallas bajas se compacta para que el barco y el patrón se vean enteros.
+- **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
+- **La cuerda de la mayor ya no se corta**. Las rayas del mando siguen sin salto al cazar y amollar.
 
 ## 0.22.0 · Cámaras, regata y arbolado
 
@@ -35,8 +45,6 @@
 - **Reflejos según la mar**. En calidad Cine, la costa se refleja nítida con el agua en calma y deja de verse a lo lejos cuando hay oleaje.
 - **La estela levanta olas**, abiertas en V y más largas cuanto más rápido vas. También las de los rivales, los ferris y el tráfico, y tu barco las nota al cruzarlas.
 - **Mar menos regular**. Las olas llegan por series, con ratos más tranquilos, y las crestas se curvan y se cortan.
-- **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
-- **La cuerda de la mayor ya no se corta**. Las rayas del mando siguen sin salto al cazar y amollar.
 
 ## 0.21.0 · Noche en la ría
 
