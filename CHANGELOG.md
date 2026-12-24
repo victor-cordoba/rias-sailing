@@ -12,6 +12,9 @@
 - **Virada desde cubierta**, con las dos escotas del foque a mano. El foque acuartelado ya se dibuja por su lado.
 - **El peso cuenta en el ILCA**, con su mando junto a la caña.
 - **Regata**: los rivales respetan las preferencias de paso, las faltas suman tiempo y puedes ver la repetición con un barco fantasma.
+- **Carta de regata de cerca**. Al tocar el mapa se abre ampliada en tu barco, la siguiente boya y los rivales próximos.
+- **La flecha de la boya sigue a la cámara** y las indicaciones de rumbo dicen Bab. o Estr.
+- **Instrumentos de lado a lado en el móvil**, alineados con el logo y las tarjetas.
 - **Sigue donde lo dejaste**. Los paseos y las regatas se guardan y vuelven en pausa.
 - **Jugar sin red**, con una copia opcional que se guarda desde Ajustes.
 - Rocas escaneadas en 3D en el fondo de las calas y de las playas de Cíes, con algas, luz ondulada y la forma rota por las ondas.

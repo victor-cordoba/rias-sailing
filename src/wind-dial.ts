@@ -14,3 +14,6 @@ export function windDial(from:number,m:ArrayLike<number>){
   const bank=Math.atan2(m[1],m[5])/rad
   return signed(reciprocal(from)-yaw+bank)
 }
+
+// Bearing of a mark in the picture: 0 straight ahead of the camera, 90 to its right.
+export const markInView=(bearing:number,sight:number)=>signed(bearing-sight)
