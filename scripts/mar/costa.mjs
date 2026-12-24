@@ -9,6 +9,7 @@ import {sanMartino} from '../../src/san-martino.ts'
 import {nosaSenora} from '../../src/nosa.ts'
 import {onMole} from '../../src/canido-site.ts'
 import {onPanxonMole} from '../../src/panxon.ts'
+import {onAldanWorks} from '../../src/aldan.ts'
 
 const out=process.argv[2]
 const read=name=>readFile(new URL('../../src/'+name+'.b64',import.meta.url),'utf8')
@@ -20,8 +21,8 @@ const w=(base.east-base.x0)/8,h=(base.south-base.z0)/8
 const land=new Float32Array(w*h),sand=new Uint8Array(w*h)
 for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const x=base.x0+8*i+4,z=base.z0+8*j+4,k=j*w+i
-  // Los diques de Canido y Panxón son de obra, no del relieve: también son orilla.
-  land[k]=onMole(x,z,3)||onPanxonMole(x,z,3)?3:height(x,z)
+  // Los diques de Canido, Panxón y Aldán son de obra, no del relieve: también son orilla.
+  land[k]=onMole(x,z,3)||onPanxonMole(x,z,3)||onAldanWorks(x,z,2)?3:height(x,z)
   if(!land[k])sand[k]=255*Math.min(1,Math.max(...beaches.map(tint=>tint(x,z))))
 }
 await writeFile(out+'/relieve.f32',land)

@@ -9,6 +9,7 @@ import {tower} from './toralla-site.ts'
 import {buildSamil} from './samil.ts'
 import {samilPads} from './samil-leisure.ts'
 import {buildPanxon,panxonPads} from './panxon.ts'
+import {buildAldan,aldanPads} from './aldan.ts'
 import {buildAlcabre} from './alcabre.ts'
 import {buildBouzas} from './bouzas.ts'
 import {carrier} from './bouzas-site.ts'
@@ -1506,12 +1507,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   buildPanxon(area,height)
   // The monument and the belfry stand above the skyline from the whole bay.
   for(const kind of kinds)upload(kind,kind==='box'||kind==='hull'?6400:2600,'Panxón')
+  // Rafts, quays and boats of the ría de Aldán, north of the Costa da Vela.
+  buildAldan(area,height)
+  for(const kind of kinds)upload(kind,kind==='box'||kind==='hull'?5600:2600,'Aldán')
   // Keep the new scenery off the initial Vigo frame, including binoculars.
   // No contacts or floating pieces are added by these inland batches.
   let fort:T.Mesh|undefined
   // The Parador and its walls have their own plans in monterreal.ts.
   for(const [x,z,r] of [[-10070,13130,150],[-10040,13300,150],[-9930,13180,110],[-9850,13230,110]])built.push({x,z,r})
-  built.push(...samilPads,...panxonPads)
+  built.push(...samilPads,...panxonPads,...aldanPads)
   const casario=homes(scene,height,sky,homeTiles,built)
   let seafront:ReturnType<typeof paseo>|undefined
   let baionaBuilt=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false
