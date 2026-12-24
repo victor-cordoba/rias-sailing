@@ -146,7 +146,7 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     const p=new T.Group()
     sea.add(p)
     patrolLaunch(p,!!i)
-    const {side,bow}=launchDecks[i],[,deckY,deckZ]=launchDecks[i].mount,[,archY,archZ]=launchDecks[i].arch
+    const {side,bow,wake}=launchDecks[i],[,deckY,deckZ]=launchDecks[i].mount,[,archY,archZ]=launchDecks[i].arch
     const mount=new T.Group()
     mount.position.set(0,deckY,deckZ);p.add(mount)
     part(mount,ink,0,.12,0,.81,.49,.76)
@@ -157,7 +157,7 @@ export function expressView(renderer:T.WebGPURenderer,rocks?:T.BufferGeometry[])
     for(const k of [-1,1]){
       part(p,blue,k*side[0],archY+side[1],archZ,.24,.22,.4)
       part(p,ice,k*bow[0],bow[1],bow[2],.19,.2,.21,ball)
-      part(p,0x89dfea,k*1.42,.07,7,1,.19,7,ball).rotation.y=k*.16
+      part(p,0x89dfea,k*wake[0],.07,wake[1],1,.19,7,ball).rotation.y=k*.16
     }
     const haze=new T.Sprite(police)
     haze.position.set(0,archY+.4,archZ)

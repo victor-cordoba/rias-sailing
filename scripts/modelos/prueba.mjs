@@ -14,6 +14,9 @@ const tomas={
   ],
   'prueba-lancha':[
     ['aduanas',[700,0,{from:[9,3.5,-13],to:[0,1.6,0],fov:38}]],
+    ['aduanas-proa',[700,0,{from:[-13,4.5,-20],to:[0,2.2,0],fov:38}]],
+    ['aduanas-popa',[700,0,{from:[12,5,19],to:[0,2.2,0],fov:38}]],
+    ['las-dos',[1300,1,{from:[-9,3,12],to:[0,1.2,0],fov:50}]],
     ['guardia',[1300,1,{from:[-10,4,-12],to:[0,1.6,0],fov:38}]],
     ['guardia-cerca',[1300,1,{from:[-5.5,2.6,7.5],to:[0,.9,0],fov:38}]],
     ['guardia-proa',[1300,1,{from:[6,2.4,-7],to:[0,.9,0],fov:38}]],

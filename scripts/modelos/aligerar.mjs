@@ -43,7 +43,9 @@ for(const tex of root.listTextures())if(receta.pintar){
   if(out)tex.setImage(out).setMimeType('image/png')
 }
 for(const tex of root.listTextures()){
-  const lado=receta.lado?.(tex,root)??1024
+  const lado=receta.lado?receta.lado(tex,root):1024
+  // Sin lado, la textura se queda como viene (paletas de color).
+  if(!lado)continue
   await doc.transform(textureCompress({encoder:sharp,targetFormat:'webp',resize:[lado,lado],quality:82,
     pattern:new RegExp('^'+tex.getName()+'$')}))
 }

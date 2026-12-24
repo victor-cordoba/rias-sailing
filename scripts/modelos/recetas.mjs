@@ -216,6 +216,51 @@ export const recetas={
     },
     lado:(tex,root)=>de(tex,root).some(n=>/rotulo|acmat_1$/.test(n))?1024:256
   },
+  // Patrullera Guardia Civil - Servicio Marítimo de Duendek86 (CC BY 4.0):
+  // patrullera de unos 28 m, como las de Vigilancia Aduanera. El verde pasa
+  // a azul marino, «GUARDIA CIVIL» en relieve se cambia por «ADUANAS» y el
+  // emblema del Cuerpo se quita. Los colores salen de una paleta de 1 × 32.
+  aduanas:{
+    credito:'Patrullera Guardia Civil - Servicio Maritimo, Duendek86, CC BY 4.0, modificado',
+    // A 22 m, entre las Rodman 55 y 101 de la Agencia Tributaria.
+    eslora:22,
+    reducir:1,
+    suelo:b=>b.min[1]+1,
+    async retocar(doc,sharp){
+      const root=doc.getRoot(),nodo=n=>root.listNodes().find(o=>o.getName()===n)
+      nodo('Object_5').setMesh(null)
+      // Las letras son losas de 9 cm pegadas a cada costado.
+      const letras=repartir(doc,nodo('Object_4'),t=>t.max[0]-t.min[0]<.12&&t.max[1]-t.min[1]>.6&&t.max[1]<.5?null:undefined)
+      const tex=doc.createTexture('rotulo').setImage(await rotulo(sharp,'ADUANAS','#142654',1024,176)).setMimeType('image/png')
+      const letra=doc.createMaterial('rotulo').setBaseColorTexture(tex).setAlphaMode('MASK').setAlphaCutoff(.5)
+        .setRoughnessFactor(.45).setMetallicFactor(0).setDoubleSided(true)
+      const ancho=4,alto=ancho*176/1024
+      for(const lado of [-1,1]){
+        const suyas=letras.filter(t=>lado<0?t.min[0]<6:t.min[0]>6)
+        // «ADUANAS» ocupa el sitio de «GUARDIA», las siete primeras letras:
+        // el ojo de buey que hacía de guion queda fuera.
+        const sitio=[...suyas].sort((p,q)=>lado*(q.min[2]-p.min[2])).slice(0,7)
+        const z0=Math.min(...sitio.map(t=>t.min[2])),z1=Math.max(...sitio.map(t=>t.max[2])),medio=(z0+z1)/2
+        // La cara de fuera de las losas: el casco se abre hacia arriba y una
+        // placa pegada a él quedaría medio hundida. El texto se lee desde fuera.
+        const x=lado<0?Math.min(...suyas.map(t=>t.min[0]))+.01:Math.max(...suyas.map(t=>t.max[0]))-.01
+        const a=medio+lado*ancho/2,b=medio-lado*ancho/2
+        placa(doc,[[x,alto/2,a],[x,alto/2,b],[x,-alto/2,b],[x,-alto/2,a]],letra)
+      }
+    },
+    // Verdes de la paleta, a azul marino.
+    async pintar(tex,sharp,root){
+      if(!de(tex,root).includes('Material'))return
+      const {data,info}=await sharp(tex.getImage()).removeAlpha().raw().toBuffer({resolveWithObject:true})
+      for(let i=0;i<data.length;i+=3)if(data[i+1]>data[i]*1.25&&data[i+1]>data[i+2]*1.05&&data[i+1]<210){
+        const luz=data[i+1]/92
+        data[i]=Math.min(255,20*luz);data[i+1]=Math.min(255,36*luz);data[i+2]=Math.min(255,82*luz)
+      }
+      return sharp(data,{raw:info}).png().toBuffer()
+    },
+    // La paleta se queda como viene: comprimida, mezcla los colores.
+    lado:(tex,root)=>de(tex,root).includes('rotulo')?1024:null
+  },
   // Crane Harbour de jhervianto (CC BY 4.0): pórtico de patio sobre ruedas.
   // Llega sin texturas; la pintura se pone en el juego. La viga, a lo largo de Z.
   grua:{

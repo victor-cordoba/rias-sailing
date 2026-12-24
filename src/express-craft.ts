@@ -61,17 +61,17 @@ function boxCars(cars:T.Group){
   steelwork.finish()
 }
 
-// The two services that chase the run. Vigilancia Aduanera keeps the navy
-// fast rescue craft; the Guardia Civil has a cabin launch in green and
-// white. Bow towards -Z, origin on the waterline. The lights and the mount
-// of express-view.ts sit on `launchDecks`, one entry per launch.
+// The two services that chase the run. Vigilancia Aduanera sends a 22 m
+// patrol vessel in navy and white; the Guardia Civil, a cabin launch in
+// green and white. Bow towards -Z, origin on the waterline. The lights,
+// the mount and the wake of express-view.ts sit on `launchDecks`.
 export const launchDecks=[
-  {mount:[0,1.45,-3.3],arch:[0,2.5,4.2],side:[1.02,-.3],bow:[.8,1.3,-4.25]},
-  {mount:[0,.8,-2.9],arch:[0,1.8,.68],side:[.62,-.04],bow:[.42,.95,-3.7]}
+  {mount:[0,1.55,-7.2],arch:[0,3.74,.4],side:[.95,-.04],bow:[.9,1.72,-9.1],wake:[1.9,14.2]},
+  {mount:[0,.8,-2.9],arch:[0,1.8,.68],side:[.62,-.04],bow:[.42,.95,-3.7],wake:[1.42,7]}
 ] as const
 export function patrolLaunch(g:T.Group,green:boolean){
   if(typeof document==='undefined'){patrolCraft(g,green);return}
-  model(green?'guardia-civil':'lancha').then(boat=>{
+  model(green?'guardia-civil':'aduanas').then(boat=>{
     boat.rotation.y=Math.PI
     boat.traverse(o=>{
       o.castShadow=o.receiveShadow=true
