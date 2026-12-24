@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## 0.26.0 · Poleas de verdad, cascos reales y el segundo de a bordo
+
+- **Elige también al segundo**. En el Cat 16 y en el ejercicio de hombre al agua van dos: el selector de tripulación enseña «Al timón» y «De segundo», y un solo «¡A bordo!» embarca a los dos. Nadie va dos veces y la pareja se recuerda.
+- **El selector nunca se queda vacío**. Mientras carga la figura aparece su retrato, y si el móvil se queda sin gráficos se sigue eligiendo con el retrato y el nombre en grande.
+- **Poleas que giran** en los cuatro barcos, con el cabo por la garganta. En el J/80 el motón del foque va de pie sobre un carro en el techo, y en el Cat 16 la escota de foque sigue el recorrido del barco real.
+- **J/80**: bañera alargada hasta el espejo, caña laminada y fina, y prolongador de un metro con junta de goma y puño de espuma. Roda inclinada y quilla con bulbo.
+- **Cat 16**: patines con casco en V redondeada y cubierta en tapa, como los del barco real.
+- **Oceanis y láser**: pantoque vivo con costado plano en el Oceanis y popa más plana en el láser.
+- **Viradas del láser y del Cat 16** con movimientos más humanos: se agachan solo mientras pasa la botavara y cruzan a su ritmo.
+- **Pirata Fracasado estrena casaca**: larga, con talle, faldones con vuelo, puños grandes y botones hasta abajo.
+- **Fariña Express**: la planeadora y la moto de agua son modelos reales, con banda naranja fosforito en el flotador y turquesa en la moto.
+
 ## 0.25.0 · Pirata Fracasado, velas de color y barcos afinados
 
 - **Pirata Fracasado sube a bordo**. Tricornio, pañuelo, casaca y gafas de glaciar de espejo azul. Saluda con la mano en el sombrero y una reverencia. Va entre Grumete Patoso y Nemo.

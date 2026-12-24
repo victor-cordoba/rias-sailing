@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="30" viewBox="0 0 440 30" role="img" aria-label="Versión 0.25.0, 4 veleros, 26 salidas y 8 paseos">
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="30" viewBox="0 0 440 30" role="img" aria-label="Versión 0.26.0, 4 veleros, 26 salidas y 8 paseos">
   <g font-family="Verdana,Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff6e8">
     <rect x="0" width="104" height="30" rx="15" fill="#d74b26"/>
-    <text x="52" y="20">v0.25.0</text>
+    <text x="52" y="20">v0.26.0</text>
     <rect x="111" width="104" height="30" rx="15" fill="#0d263e"/>
     <text x="163" y="20">4 veleros</text>
     <rect x="222" width="104" height="30" rx="15" fill="#094657"/>
