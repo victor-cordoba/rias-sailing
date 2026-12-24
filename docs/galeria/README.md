@@ -2,7 +2,7 @@
 
 Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 61 imágenes. Pulsa una foto para verla en grande.
 
-Fotos del 24 de diciembre de 2026, con la versión 0.25.0.
+Fotos del 24 de diciembre de 2026, con la versión 0.26.0.
 
 [Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
 
