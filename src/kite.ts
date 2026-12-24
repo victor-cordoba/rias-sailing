@@ -145,7 +145,7 @@ export function spinnaker(group:T.Group){
   const cloth=new T.PlaneGeometry(1,1,columns-1,rows-1),pos=cloth.attributes.position as T.BufferAttribute
   pos.setUsage(T.DynamicDrawUsage)
   let worn=locker.design,sheets=cloths(worn)
-  const material=new SailMaterial({map:sheets.map,emissiveMap:sheets.through,emissiveIntensity:0,normalMap:creases(),color:0xf4f4f4,roughness:.46,side:T.DoubleSide})
+  const material=new SailMaterial({map:sheets.map,emissiveMap:sheets.through,emissiveIntensity:0,normalMap:creases(),color:0xf4f4f4,roughness:.56,side:T.DoubleSide})
   material.translucence=.62
   const sail=new T.Mesh(cloth,material)
   sail.name='Paño del spinnaker'
