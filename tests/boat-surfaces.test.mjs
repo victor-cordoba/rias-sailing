@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {jibRun} from '../src/cat-jib-sheet.ts'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three/webgpu'
@@ -94,9 +95,11 @@ test('Sin tripulación las escotas descansan en la bañera del Láser y en la re
     sheet(s,'nemo',0,boom,jib,head,false,false)
     // The line ends at the traveller and both jib fairleads are free. The
     // count includes the turns round the six mainsheet wheels and, for each
-    // jib sheet, the block at the clew and the one on the car.
-    assert.equal(lines.count,69)
-    for(const index of [32,50,68]){
+    // jib sheet, its two long falls, the block at the clew and the one on
+    // the car.
+    const each=jibRun+1
+    assert.equal(lines.count,33+2*each)
+    for(const index of [32,32+each,32+2*each]){
       const {x,y,z}=tip(lines,index)
       assert.ok(Math.abs(y-fabric(x,z)-.005)<.0006)
     }

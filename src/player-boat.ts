@@ -18,6 +18,8 @@ import {buildCruiser} from './cruiser.ts'
 import {buildCat} from './cat16.ts'
 import {catCut} from './cat-rig.ts'
 import {catCrew} from './cat-crew.ts'
+import {mastGuard} from './cat-mast-guard.ts'
+import {cruiserBoom,cruiserMainGuard} from './cruiser-shrouds.ts'
 import type {SkipperId} from './skipper.ts'
 import {catStop} from './trapeze.ts'
 import {buildDinghy} from './dinghy.ts'
@@ -201,7 +203,8 @@ export function boatLocker(root:T.Group){
     let kite:ReturnType<typeof spinnaker>|undefined,gear:ReturnType<typeof deckGear>|undefined
     const tails=id==='j80'?group.getObjectByName('Chicotes de las escotas'):undefined
     const shrouds=id==='j80'?movingShrouds(group):undefined
-    const guard=front&&!cat?skirt(id==='oceanis'):undefined
+    const guard=!front?undefined:cat?mastGuard():skirt(id==='oceanis')
+    const mainGuard=id==='oceanis'?cruiserMainGuard():undefined
     const sheets=front&&!cat?headsailSheets(group,id==='oceanis'):undefined
     if(front){
       jib.position.set(0,front[0],front[1])
@@ -220,14 +223,14 @@ export function boatLocker(root:T.Group){
           material.needsUpdate=true
         }
       }
-      const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):s.boom
+      const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):id==='oceanis'?cruiserBoom(s.boom):s.boom
       const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
       else boom.rotation.y=angleMain*rad
       const up=stow?s.rig.main:1,out=stow?s.rig.jib:1
       stow?.(mainsail,foresail,up,out)
       // The yarns need a few whole panels of cloth to lie on.
-      trim(mainsail,up<1?reefedMain(cut.main,Math.max(.05,up)):cut.main,s,load,angleMain,undefined,shrouds,air)
+      trim(mainsail,up<1?reefedMain(cut.main,Math.max(.05,up)):cut.main,s,load,angleMain,mainGuard,shrouds,air)
       mainYarn(air,angleMain,s.time,!!s.capsize||up<.45)
       if(foresail&&front&&axis){
         let angle=headsailAngle(angleMain,s.jibBack)

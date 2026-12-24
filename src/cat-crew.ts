@@ -18,7 +18,7 @@ const steel=0x899ca8,black=0x192934,orange=0xd96233,ivory=0xefe6c9
 function strands(group:T.Group,braid:boolean){
   const tube=new T.CylinderGeometry(1,1,1,braid?9:6,1,true)
   const material=braid?cord(0xffffff,10):new T.MeshStandardMaterial({roughness:.37,metalness:.29})
-  const mesh=new T.InstancedMesh(tube,material,braid?104:56)
+  const mesh=new T.InstancedMesh(tube,material,braid?160:56)
   mesh.name=braid?'Cat 16 · Escotas':'Cat 16 · Trapecios'
   mesh.frustumCulled=false
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
