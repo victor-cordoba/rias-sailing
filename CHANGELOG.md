@@ -10,6 +10,7 @@
 - **Oceanis y láser**: pantoque vivo con costado plano en el Oceanis y popa más plana en el láser.
 - **Viradas del láser y del Cat 16** con movimientos más humanos: se agachan solo mientras pasa la botavara y cruzan a su ritmo.
 - **Spinnaker del J/80 con más vida**: costuras finas en vez de la red oscura, bordes que flamean y pliegues al soltarlo.
+- **Las velas ya no atraviesan el aparejo**: el foque del Cat 16 rodea el palo y sus dos escotas pasan por delante, sin esquinas. En el Oceanis la botavara se para en los obenques y la mayor se apoya en ellos.
 - **Pirata Fracasado estrena casaca**: larga, con talle, faldones con vuelo, puños grandes y botones hasta abajo.
 - **Fariña Express**: la planeadora y la moto de agua son modelos reales, con banda naranja fosforito en el flotador y turquesa en la moto.
 
