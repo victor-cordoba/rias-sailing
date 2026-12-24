@@ -22,6 +22,8 @@ export function skipperId(value:string|null):SkipperId{
 export const mate=(helm:SkipperId)=>crewOrder.find(id=>id!==helm)!
 type Watch=Pick<State,'boat'|'heel'|'time'|'boom'> & Partial<Pick<State,'hiker'>>
 const pi=Math.PI,rad=pi/180,sin=Math.sin,cos=Math.cos
+// Milliseconds a helmsman on foot waits for the clothes that hang.
+const patience=4000
 export const crewFrames={turn,at,link,hinge,mix,plus}
 
 // Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
@@ -505,7 +507,7 @@ function figure(id:SkipperId,harness=false){
   const mesh=new T.Mesh(geo,material)
   mesh.name={gabi:'Gabi',patoso:'Grumete Patoso',capitan:'O Capitán do Carallo',nemo:'Capitán Nemo',infiesta:'Infiesta',gaspar:'Gaspar'}[id]
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
-  let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined
+  let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined,asked:number|undefined
   let dolphin:ReturnType<typeof gasparAboard>|undefined,fitted:T.SkinnedMesh|undefined
   function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
@@ -515,11 +517,14 @@ function figure(id:SkipperId,harness=false){
     }
     dolphin?.solve(frames,swim,ground)
     const hands=ready&&upright&&id!=='gaspar'?handsFor(id):undefined
+    // The clothes that hang arrive a moment after the body. Wait for them
+    // rather than show a lap on somebody standing, but not for ever.
+    const late=!!ready&&upright&&!hands&&!body&&performance.now()-(asked??=performance.now())<patience
     if(ready&&hands&&id!=='gaspar'){
       standing=onFeet(id,ready,hands,true)
       mesh.add(standing.group)
-    }else if(ready&&!body){
-      // Also stands in until the file with the hem arrives.
+    }else if(ready&&!body&&!late){
+      // Also stands in if the file with the hem does not arrive.
       body=dress(ready)
       mesh.add(body.mesh)
       if(harness){
@@ -545,7 +550,7 @@ function figure(id:SkipperId,harness=false){
     // with joint separation, so normals take the inverse-transpose.
     // Only the extension is left once the person is modelled: the harness
     // is then cut to the clothes. Gaspar has no hips to buckle one to.
-    const modelled=person||dolphin||(id==='gaspar'?gasparPending():bodyPending(id))
+    const modelled=person||late||dolphin||(id==='gaspar'?gasparPending():bodyPending(id))
     const first=modelled?trimCount:0
     geo.setDrawRange(first,Math.max(0,(extension?faces.length:trimCount)-first))
     let from=modelled?own:0
