@@ -15,6 +15,17 @@ page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|destroyed|Invalid|valid
 const snap=key=>page.screenshot({path:`mar-pareja-${width}-${key}.jpg`,type:'jpeg',quality:88,timeout:120000})
 const name=()=>page.locator('#crew-title h2').textContent()
 const ready=()=>page.waitForFunction(()=>document.querySelector('#crew-wait').hidden)
+const line=()=>page.locator('#crew-title p').textContent()
+// The sailor is drawn: the middle of the window is a picture, not one flat colour.
+const drawn=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>{
+  const from=Array.from(document.querySelectorAll('canvas')).find(c=>c.clientWidth>=innerWidth-1&&c.clientHeight>=innerHeight-1)
+  const copy=document.createElement('canvas'),pen=copy.getContext('2d')
+  copy.width=copy.height=24
+  pen.drawImage(from,0,0,24,24)
+  const seen=new Set(),dots=pen.getImageData(0,0,24,14).data
+  for(let i=0;i<dots.length;i+=4)seen.add(dots[i]>>4<<8|dots[i+1]>>4<<4|dots[i+2]>>4)
+  done(seen.size)
+})))
 const open=async()=>{await ui('pause').tap();await ui('skipper').tap();await ui('pick-crew').tap();await ui('crew-select').waitFor();await ready()}
 // J/80: one aboard, no switch.
 await page.goto('http://127.0.0.1:'+(process.env.RIA_PORT||4173)+'/?barco=j80')
@@ -37,6 +48,8 @@ for(const a of boxes){
 }
 await page.locator('[data-id=gabi]').tap()
 await page.waitForTimeout(2500);await snap('timon')
+assert(await drawn()>12,'la figura no se dibuja al timón')
+const said=await line()
 await page.locator('#crew-role button').last().tap()
 assert.equal(await name(),'O Capitán do Carallo','sin elegir, el segundo de siempre')
 assert(await page.locator('[data-id=gabi]').isDisabled())
@@ -44,6 +57,10 @@ await ui('crew-next').tap();assert.equal(await name(),'Infiesta','salta a quien 
 await ui('crew-prev').tap();assert.equal(await name(),'O Capitán do Carallo')
 await page.locator('[data-id=patoso]').tap();await ready()
 await page.waitForTimeout(2500);await snap('segundo')
+assert(await drawn()>12,'la figura no se dibuja de segundo')
+assert.equal(await name(),'Grumete Patoso')
+assert.notEqual(await line(),said,'la frase cambia con el puesto')
+assert(await ui('crew-still').isHidden(),'con la figura no hace falta el retrato')
 await ui('crew-go').tap()
 await page.waitForFunction(()=>!document.querySelector('#crew-select'))
 assert.equal(await ui('crew').inputValue(),'gabi')
@@ -62,5 +79,23 @@ await ui('crew-back').tap()
 await page.waitForFunction(()=>!document.querySelector('#crew-select'))
 assert.equal(await page.evaluate(()=>localStorage.getItem('ria-segundo')),'patoso','volver no cambia nada')
 assert.deepEqual(errors,[])
+// Without graphics the window is never empty: portrait and name stand in.
+if(!gpu){
+  await open()
+  await page.evaluate(()=>{
+    for(const c of document.querySelectorAll('canvas')){
+      let gl
+      try{gl=c.getContext('webgl2')}catch{}
+      if(gl)return gl.getExtension('WEBGL_lose_context').loseContext()
+    }
+  })
+  await ui('crew-still').waitFor()
+  await page.locator('#crew-role button').last().tap()
+  await page.locator('[data-id=infiesta]').tap()
+  assert.equal(await page.locator('#crew-still strong').textContent(),'Infiesta')
+  assert(await page.locator('#crew-still strong').isVisible())
+  assert((await page.locator('#crew-still img').getAttribute('src')).includes('infiesta-cara'))
+  await snap('sin-graficos')
+}
 console.log('bien',width,height,gpu?'webgpu':'webgl')
 await browser.close()

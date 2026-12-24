@@ -28,7 +28,7 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
   gui.tabIndex=-1
   gui.setAttribute('aria-label','Elige tripulante')
   gui.innerHTML=`
-    <span id="crew-wait" hidden>Subiendo a bordo…</span>
+    <div id="crew-still" hidden><i><img alt="" width="96" height="96" draggable="false"></i><strong aria-hidden="true"></strong><span id="crew-wait" hidden>Subiendo a bordo…</span></div>
     <button id="crew-back" class="round" aria-label="Volver sin cambiar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="crew-hello" class="round" aria-label="Que salude otra vez"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12.5 5.700 9.300a1.300 1.300 0 0 1 2.300-1.300l2.200 3.700L7.600 6.900a1.300 1.300 0 0 1 2.300-1.300l2.700 4.700-1.900-4.100a1.300 1.300 0 0 1 2.400-1l2.600 5.600.6-2.600a1.300 1.300 0 0 1 2.600.4c-.2 3.800-.2 7.300-3.200 9.300-3 1.900-6 .6-7.900-2.700ZM3.500 15.500a8 8 0 0 0 3 4M17 3.500a7 7 0 0 1 3 2.500"/></svg></button>
     <button id="crew-prev" class="step" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 3.500 7 12l8.500 8.500"/></svg></button>
@@ -48,6 +48,11 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
   const places=[chosen,partner?roster.findIndex(r=>r.id===partner):-1],roles=Array.from(gui.querySelectorAll<HTMLButtonElement>('#crew-role button'))
   let role=0
   let turn=0,spin=0,grab:{id:number,x:number,from:number,at:number,moved:boolean}|undefined,closed=false,waited=0
+  // Never an empty window: while the sailor loads, or if the phone takes the
+  // graphics away, the portrait stands in, with the name when there is no sign.
+  const still=gui.querySelector<HTMLElement>('#crew-still')!,faces=cards.map(c=>c.querySelector('img')!.src)
+  let lost=false
+  const lose=()=>{lost=true;gui.classList.add('flat')}
   const pace=pacer(devicePixelRatio),ratio=renderer.getPixelRatio(),canvas=renderer.domElement
   const sharpen=()=>{if(!closed)renderer.setPixelRatio(pace.ratio)}
   const resharpen=()=>requestAnimationFrame(sharpen)
@@ -72,6 +77,8 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     const {id,name,line}=roster[chosen],title=gui.querySelector<HTMLElement>('#crew-title')!
     title.querySelector('h2')!.textContent=name
     title.querySelector('p')!.textContent=line
+    still.querySelector('img')!.src=faces[chosen]
+    still.querySelector('strong')!.textContent=name
     title.classList.remove('new')
     void title.offsetWidth
     title.classList.add('new')
@@ -96,6 +103,7 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
     if(closed)return
     closed=true
     window.removeEventListener('resize',resharpen)
+    canvas.removeEventListener('webglcontextlost',lose)
     gui.close();gui.remove();stage.dispose()
     renderer.setPixelRatio(ratio)
     heed?.()
@@ -140,6 +148,8 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
   }
   gui.onkeyup=e=>e.stopPropagation()
   window.addEventListener('resize',resharpen)
+  canvas.addEventListener('webglcontextlost',lose)
+  if('isWebGLBackend' in renderer.backend&&(renderer.getContext() as unknown as WebGL2RenderingContext).isContextLost())lose()
   gui.showModal()
   // Focus on the dialog itself: no ring until somebody uses the keyboard.
   gui.focus({preventScroll:true})
@@ -167,11 +177,14 @@ export function crewSelect(renderer:WebGPURenderer,current:SkipperId,leave:(chos
       if(Math.abs(spin)<.3)turn+=(home-turn)*(1-Math.exp(-dt*(busy?5:since>pause-1.2?3:.12)))
     }
     const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight
-    const ready=stage.draw({chosen,slide,clock,since,turn,company:Math.min(w,h)>=600&&w>h*.9},room(w,h),w,h)
+    const free=room(w,h)
+    const ready=!lost&&stage.draw({chosen,slide,clock,since,turn,company:Math.min(w,h)>=600&&w>h*.9},free,w,h)
     // Nobody greets an empty pontoon: hold the clock until the file lands.
     if(ready)since+=dt
     waited=ready?0:waited+dt
-    el('crew-wait').hidden=waited<.35
+    el('crew-wait').hidden=lost||waited<.35
+    still.hidden=!lost&&waited<.35
+    if(!still.hidden)Object.assign(still.style,{left:free.x+'px',top:free.y+'px',width:free.width+'px',height:free.height+'px'})
     if(since>greetings[roster[chosen].id]+pause&&!grab)since=0
   }
   return Object.assign(tick,{pose(i:number,at:number,yaw=0){
