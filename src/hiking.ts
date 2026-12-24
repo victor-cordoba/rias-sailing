@@ -36,12 +36,14 @@ export function crossDinghy(h:Hiker|undefined,before:number,boom:number,dt:numbe
 }
 
 /**
- * Which of the two wheels the helmsman of the cruiser stands at, from -1 to 1.
- * To windward under sail. With the sails down, or while the boom hangs in the
+ * Which of the two wheels the helmsman of the cruiser stands at, from -1 to 1,
+ * or which bench the one at the tiller of the keelboat sits on. To windward
+ * under sail. The pace is how much of that he covers in a second: he walks
+ * or steps across in his own time, however long the boom takes to come over. With the sails down, or while the boom hangs in the
  * middle, nobody has a reason to change and the post is kept.
  */
-export function crossCockpit(post:number|undefined,boom:number,sails:number,dt:number){
+export function crossCockpit(post:number|undefined,boom:number,sails:number,dt:number,pace=1.3){
   const under=sails>.05&&Math.abs(boom)>4
   const goal=under?-Math.sign(boom):post===undefined?1:Math.sign(post)||1
-  return post===undefined?goal:move(post,goal,1.3*dt)
+  return post===undefined?goal:move(post,goal,pace*dt)
 }
