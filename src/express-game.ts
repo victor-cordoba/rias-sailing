@@ -169,7 +169,9 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
     el('gaspar').hidden=true
     el('jet').setAttribute('aria-pressed',String(jet))
     el('launch').setAttribute('aria-pressed',String(!jet))
-    visit=since=0
+    visit=0
+    // Changing craft leaves the name where it stands.
+    if(el('express-pick').hidden)since=0
     showCaptain()
     gui.querySelector('#garage-stats')!.innerHTML=bars(jet)
     el('express-count').hidden=true
