@@ -167,6 +167,8 @@
   <label for="wind-from">Viento del <output id="df"></output></label>
   <input type="range" id="wind-from" min="0" max="359" value="15">
   <p id="wind-report"></p>
+  <label for="relief-wind">Abrigo de islas y montes</label>
+  <select id="relief-wind"><option value="on">La tierra quita o encajona el viento</option><option value="off">Viento igual en toda la ría</option></select>
   <p id="awa"></p>
   <div class="sound-controls">
     <button type="button" id="audio" aria-pressed="false" aria-label="Activar sonido" aria-describedby="sound-state"></button>
@@ -317,6 +319,7 @@
     <input id="gas" type="range" min="-100" max="100" value="0" aria-label="Palanca del motor">
     <span class="ends" aria-hidden="true"><span>Atrás</span><span>Avante</span></span>
     <button id="line-order" type="button" hidden></button>
+    <div id="chain" role="group" aria-label="Cadena del ancla" hidden><button type="button" id="heave" aria-label="Cobrar cinco metros de cadena">Cobrar</button><button type="button" id="veer" aria-label="Largar cinco metros de cadena">Largar</button></div>
   </div>
   <div id="deck-pads" hidden>
     <div id="pad-port" role="group" aria-label="Escota de babor">

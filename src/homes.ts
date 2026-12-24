@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {attribute,float,floor,fract,fwidth,mix,positionWorld,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
 import {landTile} from './land-cover.ts'
+import {nightfall} from './daylight.ts'
 
 // Every building of the coast, one body per roof in the LiDAR flight of the
 // Xunta (scripts/costa/relieve/casas.py): place, plan, turn, height and the
@@ -134,6 +135,11 @@ export function homesMaterial(sky:T.Color){
   const ribs=tint.rgb.mul(mix(1,sin(at.x.mul(60)).mul(.12).add(.94),near)).mul(stain.mul(.3).add(.82))
   material.colorNode=mix(mix(mix(flat,clay,tiled),facade,wall),ribs,shed)
   material.roughnessNode=mix(float(.93),float(.28),pane.mul(above).mul(wall).mul(near).mul(step(.72,seed).oneMinus()))
+  // After dark one open window in three has its lamp on. Where the openings
+  // blend, the wall keeps their average glow, so a town never goes out.
+  const lit=seed.mul(7).fract(),bulb=mix(vec3(1,.53,.2),vec3(1,.8,.52),seed.mul(41).fract()).mul(seed.mul(17).fract().mul(.7).add(.3))
+  const rooms=pane.mul(step(.64,lit)).mul(step(.72,seed).oneMinus())
+  material.emissiveNode=mix(vec3(.015,.0105,.006),bulb.mul(rooms),near).mul(above).mul(wall).mul(nightfall)
   return material
 }
 

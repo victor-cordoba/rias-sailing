@@ -5,6 +5,8 @@
 - **Noche de luna llena**, una opción nueva en «Luz simulada», con las farolas de la costa reflejadas en el agua.
 - **Práctica de persona al agua**.
 - **Averías de timón y de driza**, que la tripulación repara con el barco parado.
+- **Fondear** con cadena, borneo y aviso si garrea.
+- **Las islas y los montes abrigan o encajonan el viento**.
 - **Rutas de hasta doce puntos** trazadas en la carta.
 - **Arnés de trapecio de verdad en el Cat 16**. Asiento acolchado, cincha, perneras y barra con gancho de acero, cortados a la medida de la ropa de cada tripulante. Se mueven con el cuerpo, sentado y colgado del cable.
 - **Espuma de proa en V**. Nace en la roda y se abre hacia los lados hasta deshacerse. Antes terminaba en un corte recto, muy visible en el Cat 16.

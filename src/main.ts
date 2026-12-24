@@ -34,6 +34,9 @@ import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {weights} from './hiking'
 import {detent,idle,leverWords} from './engine'
+import {anchorWords,letGo as dropAnchor,refusal,windlass} from './anchor.ts'
+import {groundAt} from './seabed.ts'
+import {felt,landWind,leeWords,openWater,settle} from './lee.ts'
 import {breakRudder,canMend,kinds,mend,workHalyard} from './faults'
 import {overboardDrill,overboardStart} from './overboard'
 import {berthStart,docking,fendered,lineOrder} from './berth'
@@ -394,7 +397,7 @@ async function launch(){
   const gas=get('gas')
   function motorReadout(){
     const setting=s.rig.plan==='down'||s.rig.main<plans[s.rig.plan].main-.005
-    const room=!!s.berth||sailRoom()&&setting
+    const room=!!s.berth||sailRoom()&&(setting||!!s.anchor)
     if(!room&&s.engine){
       s.engine=undefined
       gas.value='0'
@@ -405,8 +408,14 @@ async function launch(){
     get('engine-state').textContent=leverWords(s.engine)
     gas.setAttribute('aria-valuetext',leverWords(s.engine))
     const order=s.berth&&lineOrder(s)
-    get('line-order').hidden=!order
-    if(order)get('line-order').textContent=order.label
+    const ground=s.berth||s.anchor||s.rig.plan!=='down'?undefined:groundAt(s.x,s.z,tide.level),wait=ground&&refusal(s,ground)
+    get('chain').hidden=!s.anchor
+    const last=!!s.anchor&&s.anchor.goal-5<s.anchor.depth+1
+    get('heave').textContent=last?'Levar':'Cobrar'
+    get('heave').setAttribute('aria-label',last?'Levar el ancla':'Cobrar cinco metros de cadena')
+    get('line-order').hidden=!order&&!ground
+    get('line-order').classList.toggle('off',!!wait)
+    if(order||ground)get('line-order').textContent=order?order.label:wait??'Fondear'
   }
   // The generic handler of every slider claims oninput further down.
   gas.addEventListener('input',()=>{
@@ -416,6 +425,14 @@ async function launch(){
   gas.onchange=()=>{if(!detent(+gas.value/100))gas.value='0'}
   press(get('line-order'),()=>{
     if(!paused&&s.berth)lineOrder(s)?.run()
+    else if(!paused&&!s.anchor&&s.rig.plan==='down'){
+      const ground=groundAt(s.x,s.z,tide.level)
+      if(!refusal(s,ground))dropAnchor(s,ground)
+    }
+    lastUi=-500
+  })
+  for(const [id,metres] of [['heave',-5],['veer',5]] as const)press(get(id),()=>{
+    if(!paused)windlass(s,metres)
     lastUi=-500
   })
   // Two winches: hold to haul, tap to let the turns go.
@@ -566,6 +583,33 @@ async function launch(){
     get('assist').value=auto()?'manual':'auto'
     changeAssist()
   })
+  // The sliders hold the wind out on open water. The boat sails in what the
+  // land leaves of it. Tours, races and drills keep their steady wind.
+  let lee=openWater(),leeTime=0,leeSaid='',leeUntil=0
+  const sheltering=()=>cruise&&!guide&&!race&&!practising&&get('relief-wind').value==='on'
+  const chosen=()=>({wind:+get('wind').value,from:+get('wind-from').value})
+  function breathe(dt:number){
+    if(!sheltering()){
+      if(lee.factor!==1||lee.shift||lee.shelter||lee.funnel){lee=openWater();Object.assign(c,race?{}:guide?{}:chosen())}
+      return
+    }
+    leeTime+=dt
+    if(leeTime<.25)return
+    const {wind,from}=chosen()
+    lee=settle(lee,landWind(land,s.x,s.z,from,s.time),leeTime)
+    leeTime=0
+    Object.assign(c,felt(wind,from,lee))
+  }
+  // Said once on entering each kind of water, then out of the way.
+  function leeNote(){
+    const words=sheltering()?leeWords(lee,+get('wind').value,+get('wind-from').value):undefined
+    if((words?.title??'')!==leeSaid&&s.time>leeUntil+(words?0:20)){
+      leeSaid=words?.title??''
+      if(words)leeUntil=s.time+9
+    }
+    return words&&s.time<leeUntil?words:undefined
+  }
+  get('relief-wind').onchange=()=>{lee=openWater();sync();lastUi=-500}
   function sync(){
     const control=+get('tiller').value/100
     c.tiller=control*steeringSign(s.boat)
@@ -575,8 +619,8 @@ async function launch(){
       get('wind').value=String(c.wind)
       get('wind-from').value=String(c.from)
     }else{
-      c.wind=+get('wind').value
-      c.from=+get('wind-from').value
+      const {wind,from}=chosen()
+      Object.assign(c,sheltering()?felt(wind,from,lee):{wind,from})
     }
     get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(control<0?'Bab.':'Estr.')
     get('wheel').style.transform='rotate('+control*2.36+'rad)'
@@ -584,9 +628,10 @@ async function launch(){
     get('rope').style.setProperty('--hauled',(88-c.sheet)*2.6+'px')
     get('grip').style.top=(17+65*(1-c.sheet/88))+'%'
     get('m').textContent=c.sheet+'°'
-    get('kw').textContent=Number(c.wind.toFixed(1)).toLocaleString('es-ES')+' kn'
-    get('df').textContent=bearingLabel(c.from)
-    get('wind-report').textContent=c.wind?'Viento del '+bearingLabel(c.from)+' · Sopla hacia '+flowLabel(c.from):'Viento real en calma'
+    const open=race||guide?c:chosen()
+    get('kw').textContent=Number(open.wind.toFixed(1)).toLocaleString('es-ES')+' kn'
+    get('df').textContent=bearingLabel(open.from)
+    get('wind-report').textContent=open.wind?'Viento del '+bearingLabel(open.from)+' · Sopla hacia '+flowLabel(open.from):'Viento real en calma'
   }
   // Releasing the pilot keeps the hull, sails, view, wind and track intact.
   // Never spend leftover accelerated time with the player's hand on the helm.
@@ -1087,7 +1132,7 @@ async function launch(){
     if(guide&&!id)return
     kept=performance.now()
     try{
-      localStorage.setItem(voyageKey,JSON.stringify(pack(s,c,{place:place.selectedIndex,tide:get('tide').value,
+      localStorage.setItem(voyageKey,JSON.stringify(pack(s,race||guide?c:{...c,...chosen()},{place:place.selectedIndex,tide:get('tide').value,
         light:get('light').value,assist:race?freeTrim:get('assist').value,marks:cruise&&!guide?updateChart.marks():undefined,
         tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race)})))
     }catch{}
@@ -1323,6 +1368,7 @@ async function launch(){
       previousPose.heading=s.heading
       const before=s.time
       if(race)Object.assign(c,raceWind(s.time))
+      else breathe(1/60)
       if(guide)guide.steer(s,c,nearby(s))
       else if(auto())c.sheet=s.rig.main<.05?4:coach(s,c).sheet
       const inWater=!!s.capsize
@@ -1465,6 +1511,7 @@ async function launch(){
       rescueTools()
       const tip=coach(s,c)
       get('coach').textContent=tip.advice+' · VMG al viento '+tip.vmg.toFixed(1)+' kn'
+      updateChart.blow(sheltering()?chosen().from:undefined)
       updateChart(s,c,false,guide,tide.level,sight,race)
       const targetView=get('view').textContent||''
       get('view').title=targetView==='Exterior'?'Ver el barco completo':targetView==='A bordo'?'Subir a bordo':targetView
@@ -1541,7 +1588,8 @@ async function launch(){
         alert='Sigues donde lo dejaste'
         hint=paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
       }
-      const passage=cruise&&!guide&&!arrived&&!practising&&!alert?updateChart.passage(s):undefined
+      const passage=cruise&&!guide&&!arrived&&!practising&&!alert?anchorWords(s,c)??updateChart.passage(s)??leeNote():undefined
+      if(s.anchor?.drag)Object.assign(s.anchor,groundAt(s.anchor.x,s.anchor.z,tide.level))
       if(passage){
         alert=passage.title
         hint=passage.hint

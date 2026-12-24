@@ -21,8 +21,8 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 13 | Persona al agua y averías reparables (C13.1) | Hecho: práctica con el J/80 o el Oceanis (`src/overboard.ts`), timón y driza de mayor que se averían y se reparan (`src/faults.ts`). Faltan vía de agua, fallo eléctrico y niebla súbita |
 | 14 | Varios puntos de ruta en la carta (B05.3) | Hecho: hasta doce puntos, con aviso si un tramo cruza tierra o bajos (`src/route.ts`, `src/chart.ts`) |
 | 15 | Noche, luces y luna (A01.3) | Hecho: luna y estrellas calculadas para una fecha, faros con su ritmo, ciudad y barcos encendidos, reflejos en el agua (`src/night-lights.ts`, `src/beacons.ts`, `src/stars.ts`). Faltan niebla, tormenta y elegir la hora |
-| 16 | Fondeo con cadena, borneo y garreo (B08) | Pendiente |
-| 17 | Sombra de viento de islas y montes (B02.2) | Pendiente |
+| 16 | Fondeo con cadena, borneo y garreo (B08) | Hecho en el J/80 y el Oceanis: arena, fango o roca, círculo de borneo en la carta, aviso de garreo y se guarda con la travesía (`src/anchor.ts`). Faltan cabo, dos anclas y noche acelerada |
+| 17 | Sombra de viento de islas y montes (B02.2) | Hecho en navegación libre: abrigo, rachas a sotavento, viento encajonado y sombra en la carta (`src/lee.ts`). Faltan brisas térmicas y llevarlo a paseos y regatas |
 
 ## Lo llevan otros hilos
 
@@ -41,7 +41,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 ## Base
 
 - Dividir `main.ts` por responsabilidades, una parte cada vez.
-- Dejar en `AGENTS.md` solo las reglas vigentes y archivar la historia.
+- `AGENTS.md` ya tiene solo las reglas vigentes. Las de cada zona están en [CONTRATOS](CONTRATOS.md) y la historia, en el [archivo](archivo/INSTRUCCIONES-2026-12-23.md).
 
 ## Fuera por ahora
 

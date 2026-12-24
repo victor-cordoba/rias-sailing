@@ -95,7 +95,7 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
   town.send()
   const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3)}))
   const vessels=Math.floor(moving.length/3)
-  const signals=glows(lights.length+vessels+4,true)
+  const signals=glows(lights.length+vessels+5,true)
   group.add(town.sprite,signals.sprite)
   scene.add(group)
   const at=new T.Vector3()
@@ -122,10 +122,13 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
     const small=s.boat==='cat16'||s.boat==='ilca',half=fleet[s.boat].length/2
     const afloat=boat.visible&&!s.capsize,seen=vesselLight(s.heading,facing(s.x,s.z))
     for(const [tone,x,y,z] of [['red',-.32,1.35,-half+.5],['green',.32,1.35,-half+.5],['white',0,1.25,half]] as const){
-      const lit=afloat&&(small?tone==='white':tone===seen)
+      const lit=afloat&&!s.anchor&&(small?tone==='white':tone===seen)
       at.set(x,small?.5:y,small?z-.35:z).applyQuaternion(boat.quaternion).add(boat.position)
       show(i++,at.x,at.y,at.z,tone,lit?.8:0,.09)
     }
+    // At anchor, one white light seen from all around.
+    at.set(0,3.2,-half+.9).applyQuaternion(boat.quaternion).add(boat.position)
+    show(i++,at.x,at.y,at.z,'white',afloat&&s.anchor?1:0,.12)
     show(i++,buoy?.x??0,(buoy?.y??0)+2.35,buoy?.z??0,'white',buoy&&time%4<.7?2:0,.3)
     signals.send()
   }
