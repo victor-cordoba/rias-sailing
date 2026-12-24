@@ -20,21 +20,26 @@ function glove(p:V,elbow:V,axis:V):Frame{
 }
 
 export function dinghyPose(s:Watch,helm:number){
+  // Leave the rail and arrive at the other one gently, quicker in between.
+  const ease=(v:number)=>v*(1.5-.5*v*v)
   const side=s.hiker?.side??Math.tanh(-s.boom*.227)
   const hold=s.hiker?.hold??side
   const shift=1-smooth(.13,.98,Math.abs(side))
   const exchange=1-smooth(.065,.74,Math.abs(hold))
   const across=smooth(.0,1.16,Math.abs(hold-side))
   const crossing=s.hiker?1-smooth(.20,.98,s.hiker.goal*side):shift
-  const duck=Math.max((s.hiker?.brace??1)*(1-smooth(5,22,Math.abs(s.boom))),crossing,across*.89)
+  // With a sailor who keeps the time, the fold under the boom is theirs:
+  // down while the spar goes over, then up to step across behind it.
+  const duck=s.hiker?.low??Math.max((s.hiker?.brace??1)*(1-smooth(5,22,Math.abs(s.boom))),crossing,across*.89)
   // Reduce leverage to stay within reach of the end of the stick at
   // full rudder. The feet remain under the centreline strap.
   const reach=smooth(.08,.89,-helm*side)*(1-shift)
-  const hike=(1-duck)*(s.hike??smooth(1,18,Math.abs(s.heel)))*(1-.92*reach)
+  const hike=(1-Math.max(duck,crossing))*(s.hike??smooth(1,18,Math.abs(s.heel)))*(1-.92*reach)
   const ahead=fore*(1-.8*duck)
   const t=s.time,bob=.006*sin(t*2.7)*sin(t*.93)
   // Lower the hips as the thighs slide across the rounded deck edge.
-  const seat:V=[side*(.529+.389*hike-.118*reach),.297-.016*shift-.12*smooth(.25,.89,hike),
+  // Crossing, the weight is on the feet and the hips come off the deck.
+  const seat:V=[(s.hiker?ease(side):side)*(.529+.389*hike-.118*reach),.297+(.13*(1-duck)-.016)*shift-.12*smooth(.25,.89,hike),
     .936-ahead-.072*shift-.012*across-.064*hike]
   const yaw=side*(1.127+.236*hike-.23*across)
   const bow=.137+1.23*duck-1.036*hike+.19*reach+bob
@@ -54,7 +59,7 @@ export function dinghyPose(s:Watch,helm:number){
   // can hang. Crossing, it stays aft, clear of the knees. All of this is
   // with the tiller amidships: the hand then goes where the tiller takes it.
   const settled=smooth(.93,.995,Math.abs(side))*(1-smooth(0,.35,across))
-  const minimum=.731-.271*settled-(s.hiker?.45*Math.max(shift,across,.74*duck)*(1-settled):0)
+  const minimum=.731-.271*settled-(s.hiker?.45*Math.max(shift,across,.74*Math.max(duck,crossing))*(1-settled):0)
   const reachLimit=.63-.162*exchange
   const centre=mix(mix([side*(.426+.341*hike),.573-.026*hike,1.278-ahead-.172*hike],
     [side*.322-.156*hold,.448,1.163-ahead],Math.max(shift,across)),
@@ -75,6 +80,8 @@ export function dinghyPose(s:Watch,helm:number){
     steerHand(along(straight),base,straight,aft,at(body,0,.25,0),reachLimit,.455),settled)
   // Half way between the two, keep it under the thigh that crosses.
   grip[1]-=.3*settled*(1-settled)*Math.max(0,helm*side)
+  // Standing up to step across, the stick is carried over the knees.
+  grip[1]+=.16*crossing*(1-duck)*(1-settled)
   const direct:V=[(.353+.285*hike)*side,.58+.055*duck+.039*hike+.015*sin(t*1.79),.516-ahead-.104*shift-.032*duck]
   const vector=minus(direct,shoulder)
   const trim=plus(shoulder,unit(vector),clamp(length(vector),.242,.603))
@@ -95,17 +102,21 @@ export function dinghyPose(s:Watch,helm:number){
     free.palm=plus(free.palm,unit(gap),(hold>0?-1:1)*(.108-distance))
   }
   const sheet=mix(port.palm,starboard.palm,smooth(-.065,.065,hold))
+  // The aft foot steps across first and plants, then the other follows.
+  const goal=s.hiker?.goal??0,travel=(s.hiker?.side??0)*goal
   for(const k of [-1,1]){
     const hip=at(body,k*.102,0,0)
-    const foot:V=[.121*side+.104*k*shift,.143+.087*shift*Math.max(0,-k*side),
-      .82-ahead-.134*k*side+.061*k*shift+.012*shift]
+    const step=clamp(travel*1.5+(k*goal>0?.5:-.5),-1,1)
+    const own=goal?goal*ease(step):side,centred=goal?1-smooth(.13,.98,Math.abs(own)):shift
+    const foot:V=[.121*own+.104*k*centred,.143+.087*centred*Math.max(0,-k*own)+(goal?.05*(1-step*step):0),
+      .82-ahead-.134*k*own+.061*k*centred+.012*centred]
     const knee=hinge(hip,foot,[.51*k*shift,1,-.26-.13*k*side-shift],.448,.421)
     const {palm:hand,steer}=k<0?port:starboard
     const top=at(body,k*.192,.474,0)
     const elbow=hinge(top,hand,[.28*k+.56*side,-.67+.20*shift,.68-.62*k*side],.31,.346)
     const axis=mix([.53*side,.71,-.06],shaft,steer)
     frames.push(link(top,elbow),link(elbow,hand),glove(hand,elbow,axis),link(hip,knee),
-      link(knee,foot),turn(foot,1.457*side+.118*k,-.026))
+      link(knee,foot),turn(foot,1.457*own+.118*k,-.026))
   }
   frames.push(link(base,grip))
   const tail:V=[seat[0],.22,seat[2]+.24]

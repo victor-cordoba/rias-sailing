@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {dinghyPose} from '../src/ilca-pose.ts'
 import {crossDinghy} from '../src/hiking.ts'
+import {crewFrames} from '../src/skipper.ts'
 import {start,step,defaults} from '../src/sim.ts'
 import {buildDinghy} from '../src/dinghy.ts'
 
@@ -34,17 +35,32 @@ test('ILCA · transferencia de manos después de cruzar, sin cambiar de banda po
 
 test('ILCA · la mano de popa gobierna y la de proa lleva la escota en ambas amuras',()=>{
   const s=start('ilca'),c=defaults()
+  const spar=new T.Line3(),nearest=new T.Vector3()
   for(const sign of [1,-1,1]){
+    let lowest=0,upright=1
     for(let i=0;i<137;i++){
       c.from=(s.heading+sign*60+360)%360
       step(s,c,dt)
       const {frames:f,duck}=dinghyPose(s,0)
       assert.ok(distance(f[4].p,f[10].p)>.103)
+      // Antes se exigía ir plegado del todo al pasar por el centro. La
+      // botavara ya ha pasado entonces: lo que cuenta es que la cabeza
+      // libre el tubo en cada instante, agachada solo mientras lo tiene encima.
+      const a=s.boom*Math.PI/180
+      spar.set(point([0,.9,-1.22]),point([2.7*Math.sin(a),.9,2.7*Math.cos(a)-1.22]))
+      spar.closestPointToPoint(point(crewFrames.at(f[1],0,.16,0)),true,nearest)
+      assert.ok(nearest.distanceTo(point(crewFrames.at(f[1],0,.16,0)))>.3)
       if(Math.abs(s.hiker.side)<.12){
-        assert.equal(duck,1)
-        assert.ok(f[1].p[1]+.32<.81)
+        upright=Math.min(upright,duck)
+        assert.ok(f[0].p[1]>.32)
       }
+      lowest=Math.max(lowest,duck)
     }
+    // Se pliega bajo la botavara y cruza ya incorporado, con las caderas en alto.
+    if(upright<1){
+      assert.equal(lowest,1)
+      assert.ok(upright<.6)
+    }else assert.equal(sign,1)
     assert.equal(s.hiker.side,sign)
     const snap=JSON.stringify(s)
     for(const helm of [-1,-.35,0,.35,1]){
