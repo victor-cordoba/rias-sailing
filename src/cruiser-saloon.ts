@@ -1,8 +1,9 @@
 import type {deckBatch} from './deck.ts'
 
 // The way below on the Oceanis: washboards stowed, hatch slid forward. What
-// can be seen from the cockpit is built, the galley and cabins are not.
-// Local metres, bow -Z. Proportions by eye, not from the builder's plans.
+// can be seen from the cockpit is built: saloon, galley and the bulkhead of
+// the heads, laid out after the builder's accommodation plan. The cabins
+// are not. Local metres, bow -Z.
 type Parts=ReturnType<typeof deckBatch>
 type Point=[number,number,number]
 export const saloon={
@@ -57,6 +58,28 @@ export function saloonJoinery(deck:Parts,metal:Parts){
   metal.disc(0,sole,-1.1,.04,1.775,steel)
   deck.panel(0,.5,-.62,.5,.035,.85,.05,pale)
   deck.panel(0,sole,-.62,.12,.7,.4,.02,oak)
+  // Aft of the settees, as on the builder's accommodation plan: the heads to
+  // port behind their own bulkhead and door, the galley in an L to starboard
+  // and the door of the aft cabin beside the steps.
+  const fore=.4,mid=(sole+1.575)/2,tall=1.775,worktop=0x77797b
+  deck.box(-.42,mid,(fore+inner)/2,.03,tall,inner-fore,pale)
+  deck.box(-(.42+half)/2,mid,fore,half-.42,tall,.03,pale)
+  deck.panel(-.405,sole+.82,1,1.5,.02,.5,.04,oak,'starboard')
+  metal.rod([-.385,.62,.8],[-.355,.62,.8],.012,steel)
+  // The sink stands across the boat, the cooker along the hull.
+  for(const [x,z,w,d] of [[.66,.62,.64,.5],[.86,1.29,.24,.86]]){
+    deck.panel(x,sole,z,w,.86,d,.03,pale)
+    deck.panel(x,sole+.86,z,w+.03,.04,d+.03,.015,worktop)
+  }
+  metal.box(.6,sole+.902,.62,.3,.004,.3,steel)
+  deck.box(.6,sole+.906,.62,.24,.004,.24,0x34373a)
+  metal.rod([.8,sole+.9,.62],[.8,sole+1.08,.62],.01,steel)
+  metal.rod([.8,sole+1.08,.62],[.7,sole+1.06,.62],.009,steel)
+  deck.box(.86,sole+.906,1.3,.2,.012,.42,0x24272a)
+  for(const z of [1.2,1.4])metal.disc(.86,sole+.912,z,.055,.008,0x3a3f43)
+  deck.panel(.9,1,1.29,.16,.27,.86,.03,pale)
+  deck.box(.56,sole+.8,inner-.012,.32,1.5,.02,pale)
+  metal.rod([.44,.62,inner-.022],[.44,.62,inner-.05],.012,steel)
   // Companionway steps over the engine box. Round noses, a rail each side.
   deck.panel(0,sole,1.5,.62,.5,.4,.05,white)
   for(const [y,z] of [[.02,.99],[.27,1.17],[.52,1.33],[.77,1.48],[1,1.62]]){

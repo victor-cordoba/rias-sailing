@@ -270,7 +270,12 @@ export function rigLight(){
       const edge=view.oneMinus().pow(5)
       const cloth=main.mirror().max(jib.mirror())
       const canvas=sky.mul(vec3(1.43,1.28,1.04)).mul(sunlight.mul(.56).add(.58))
-      const weight=acrylic?acrylic.mul(edge.mul(.9).add(.05)):edge.mul(.3).add(.5)
+      // Black anodising returns a small part of what bright steel does, so
+      // the sail overhead must not paint a dark crown white.
+      const tone=attribute('color','vec3')
+      const sheen=base.vertexColors&&mesh.geometry.hasAttribute('color')
+        ?smoothstep(.03,.10,tone.r.max(tone.g).max(tone.b)).mul(.92).add(.08):float(1)
+      const weight=acrylic?acrylic.mul(edge.mul(.9).add(.05)):edge.mul(.3).add(.5).mul(sheen)
       return vec4(mix(lit,canvas,cloth.mul(weight)),output.a)
     })()
     mesh.material=surface

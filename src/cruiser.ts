@@ -314,11 +314,13 @@ function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines
     const line=side<0?0x9b413b:0x2c7690
     for(const [wx,wy,wz] of [[side*1.345,1.747,2.97],[side*.596,1.655,bulk-.2]]){
       deck.disc(wx,wy-.012,wz,.121,.052,ivory)
-      metal.disc(wx,wy+.04,wz,.112,.03,alloy)
-      metal.disc(wx,wy+.07,wz,.078,.01,steel)
-      metal.disc(wx,wy+.08,wz,.073,.122,steel)
-      if(wz>1)winch(metal,rig,drum(true,side),.073,[],line,4)
-      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,bulk-.748],[side*.646,1.696,bulk-.678]],0xcdc6b6,4)
+      metal.disc(wx,wy+.04,wz,.112,.03,0x1c2023)
+      metal.disc(wx,wy+.07,wz,.078,.01,0x2a2f33)
+      metal.disc(wx,wy+.08,wz,.073,.122,0x1c2023)
+      // Red line between the jaws of the self-tailer.
+      metal.disc(wx,wy+.186,wz,.083,.014,0xb3261e)
+      if(wz>bulk)winch(metal,rig,drum(true,side),.073,[],line,4,true)
+      else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,bulk-.748],[side*.646,1.696,bulk-.678]],0xcdc6b6,4,true)
     }
     blockFeet(metal,true,side)
   }
