@@ -109,6 +109,13 @@ export async function coastField(encoded:string,detail:string){
     const k=(z-base.z0)/32*base.width+(x-base.x0)/32
     if(canidoBasin(x,z,base.land[k])<0)base.surface[k]=z===5536&&x>= -6016?canidoEdge(x):-2
   }
+  // Panxón: the coarse relief spreads the mole and its rocks into a flat
+  // shelf. The mole is built in stone, so that ground returns to the sea.
+  for(let z=11328;z<=11424;z+=32)for(let x=-8096;x<=-7904;x+=32){
+    if(!base.contains(x,z)||z===11328&&x< -8000)continue
+    const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+    if(base.land[k]<=2)base.surface[k]=-2
+  }
   const isles={x0:7936,z0:-7456,east:8384,south:-6816}
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
