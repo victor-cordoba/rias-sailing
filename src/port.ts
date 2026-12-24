@@ -7,6 +7,7 @@ import {duneGrass} from './dune-grass.ts'
 import {registerToralla} from './toralla.ts'
 import {tower} from './toralla-site.ts'
 import {buildSamil} from './samil.ts'
+import {samilPads} from './samil-leisure.ts'
 import {buildAlcabre} from './alcabre.ts'
 import {buildBouzas} from './bouzas.ts'
 import {carrier} from './bouzas-site.ts'
@@ -1506,6 +1507,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   let fort:T.Mesh|undefined
   // The Parador and its walls have their own plans in monterreal.ts.
   for(const [x,z,r] of [[-10070,13130,150],[-10040,13300,150],[-9930,13180,110],[-9850,13230,110]])built.push({x,z,r})
+  built.push(...samilPads)
   const casario=homes(scene,height,sky,homeTiles,built)
   let seafront:ReturnType<typeof paseo>|undefined
   let baionaBuilt=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false
