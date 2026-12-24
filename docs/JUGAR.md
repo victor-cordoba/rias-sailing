@@ -115,6 +115,8 @@ En **Ajustes → Luz simulada** elige **Noche de luna llena**. La luna y las est
 
 En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Sale el botalón y la vela sube en unos seis segundos. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
 
+En **Ajustes → Salida → Spinnaker** eliges el dibujo de la vela: Sol de Cíes, Gaspar, Vieira, Polbo, Marejada o Contrabando. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
+
 ### Vuelco en vela ligera
 
 Elige **Capitán → Practicar vuelco** para salir con el ILCA, viento de través de 19 kn y la mayor demasiado cazada. En cuanto veas el aviso de escora, toca **Amollar** para descargar la vela. También puedes soltar escota a mano. Si la mantienes cazada, el barco acaba tumbado sobre el agua. Puede ocurrir en navegación libre.
