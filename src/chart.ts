@@ -1,9 +1,10 @@
-import {fingers,pinchView,photoRect,type Photo} from './chart-view'
+import {fingers,fitView,pinchView,photoRect,roundLength,type Photo} from './chart-view'
 import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {locationCard} from './location'
 import {chartPlace} from './chart-places'
+import {regattaFocus} from './regatta-map'
 import './chart.css'
 import './chart-layers.css'
 import {chartLayers,layerTools} from './chart-layers'
@@ -166,6 +167,9 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const optics=root.querySelector<HTMLSelectElement>('#landmark')!
   const observed=()=>optics.value===''?undefined:landmarks[+optics.value]
   let previousZoom:number|undefined
+  // The race view follows the skipper until a hand moves or scales the chart.
+  let framed:number|undefined
+  const closest=()=>race?7:5
   const route=get('route') as HTMLSelectElement
   for(const [i,p] of starts.entries())route.add(new Option(p.name,String(i)))
   const locate=locationCard(height,openChart)
@@ -275,6 +279,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       cache=undefined
     }
     ctx.setTransform(ratio,0,0,ratio,0,0)
+    if(race&&framed!==undefined&&!drag&&!pinch&&(framed!==race.player.leg||outOfFrame()))frameRace()
     scale=10*mile/(Math.min(w,h)*2**zoom)
     const description=(barTravel.hidden?chartLabel:pinLabel)+' Escala de '+scale.toFixed(2).replace('.',',')+' metros por píxel.'
     if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description)
@@ -300,7 +305,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     ctx.drawImage(cache,(offset.x-center.x)/scale,(offset.z-center.z)/scale,w,h)
 
     leeward()
-    const step=mile*2**(-zoom)
+    const step=zoom>3?roundLength(mile*2**(-zoom)):mile*2**(-zoom)
     if(mode.value==='chart'){
       ctx.lineWidth=1;ctx.strokeStyle='#11445833'
       for(let x=Math.ceil(origin.x/step)*step;x<origin.x+w*scale;x+=step)line(X(x),0,X(x),h)
@@ -427,8 +432,8 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       })
       for(const rival of race.rivals){
         const x=X(rival.s.x),y=Y(rival.s.z)
-        disc(x,y,7,'#102738')
-        needle(x,y,rival.s.heading,'#'+rival.color.toString(16).padStart(6,'0'),7)
+        disc(x,y,12,'#102738');disc(x,y,11,'#ffffffed')
+        needle(x,y,rival.s.heading,'#'+rival.color.toString(16).padStart(6,'0'),8.5)
       }
       ctx.restore()
       const flag=signals(race,boat)
@@ -549,6 +554,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     ctx.restore()
   }
   function recenter(){
+    framed=undefined
     follow=true
     if(boat)center={x:boat.x,z:boat.z}
     cache=undefined
@@ -579,8 +585,22 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     }else{message='';plan={marks:[p],done:0};route.value=selection}
     draw()
   }
+  function outOfFrame(){
+    const x=Math.abs(X(boat.x)-w/2),y=Math.abs(Y(boat.z)-h/2)
+    return x>w/2-24||y>h/2-24
+  }
+  function frameRace(){
+    if(!race)return
+    const view=fitView(regattaFocus(race,boat),canvas.clientWidth,canvas.clientHeight,closest())
+    framed=race.player.leg
+    follow=false
+    zoom=view.zoom
+    center=view.center
+    cache=undefined
+  }
   function changeZoom(delta:number){
-    zoom=Math.min(5,Math.max(-2,zoom+delta))
+    framed=undefined
+    zoom=Math.min(closest(),Math.max(-2,zoom+delta))
     cache=undefined
     draw()
   }
@@ -624,6 +644,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     choose(false)
     panel.close()
     panel.hidden=true
+    framed=undefined
     if(previousZoom!==undefined){zoom=previousZoom;previousZoom=undefined}
     get('tools').hidden=false
     root.classList.remove('expanded')
@@ -648,12 +669,9 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       follow=false
       cache=undefined
       draw()
-    }else if(race&&boat&&Math.hypot(boat.x-515,boat.z+370)<255){
+    }else if(race&&boat&&canvas.clientWidth&&canvas.clientHeight){
       previousZoom=zoom
-      zoom=4.65
-      center={x:515,z:-370}
-      follow=false
-      cache=undefined
+      frameRace()
       draw()
     }else recenter()
     get('close').focus({preventScroll:true})
@@ -701,6 +719,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       e.preventDefault()
       const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft')
       const dz=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp')
+      framed=undefined
       follow=false
       center={x:center.x+dx*(e.shiftKey?1:w*scale*.1),z:center.z+dz*(e.shiftKey?1:h*scale*.1)}
       cache=undefined
@@ -716,6 +735,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(touches.size===2){
       pinch={start:fingerPair(),origin,mpp:scale,zoom}
       drag=undefined
+      framed=undefined
       follow=false
       cache=undefined
       return
@@ -726,7 +746,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(!touches.has(e.pointerId))return
     touches.set(e.pointerId,contact(e))
     if(pinch){
-      const next=pinchView(pinch.start,fingerPair(),pinch.origin,pinch.mpp,pinch.zoom,w,h)
+      const next=pinchView(pinch.start,fingerPair(),pinch.origin,pinch.mpp,pinch.zoom,w,h,closest())
       // Draw at discrete levels, then refine the final midpoint on release.
       if(next.zoom!==zoom){
         zoom=next.zoom;center=next.center
@@ -739,6 +759,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     const dx=e.clientX-drag.x,dz=e.clientY-drag.y
     if(!drag.moved&&Math.hypot(dx,dz)<6)return
     drag.moved=true
+    framed=undefined
     follow=false
     center={x:drag.center.x-dx*scale,z:drag.center.z-dz*scale}
     draw()
@@ -748,7 +769,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     if(pinch){
       if(e.type==='pointerup'){
         touches.set(e.pointerId,contact(e))
-        const next=pinchView(pinch.start,fingerPair(),pinch.origin,pinch.mpp,pinch.zoom,w,h)
+        const next=pinchView(pinch.start,fingerPair(),pinch.origin,pinch.mpp,pinch.zoom,w,h,closest())
         zoom=next.zoom;center=next.center
       }
       // Neither pointer may place a mark when the pinch ends.
