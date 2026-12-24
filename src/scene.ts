@@ -323,7 +323,7 @@ export async function makeScene(){
     active=s.boat
     pivot=tiller.position.z
     const cruiser=active==='oceanis',dinghy=active==='ilca'
-    const seat=cat?1.12:dinghy?1.22:cruiser?4.24:2.53
+    const seat=cat?1.12:dinghy?.94:cruiser?4.24:2.53
     const side=seatOffset(active)
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
@@ -455,7 +455,7 @@ export async function makeScene(){
       // roll, pitch and yaw even while the boat is moving.
       if(cat)focus.set(...traveller(s.boom))
       else if(cruiser)focus.set(1.345,1.88,2.97)
-      else if(dinghy)focus.set(0,.198,.29)
+      else if(dinghy)focus.set(0,.35,.1)
       else focus.set(.766,.92,.243)
       const elevation=T.MathUtils.clamp(.64+pitch,.31,1.39)
       const radius=(cat?.50:dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)
