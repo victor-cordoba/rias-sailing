@@ -155,3 +155,20 @@ test('Gaspar a bordo · la cola descansa en los cuatro barcos y cambia de banda 
     }
   }
 })
+
+test('J/80 · el palo de la caña nunca atraviesa el tronco ni la cabeza del patrón',()=>{
+  const line=new T.Line3(),p=new T.Vector3(),q=new T.Vector3(),v=a=>new T.Vector3(...a)
+  for(const helm of [-.85,-.4,0,.4,.85])for(let i=0;i<=80;i++){
+    const post=-1+i/40
+    const {frames:f,base}=skipperPose({boat:'j80',heel:-8*post,time:3+i/30,boom:-12*post,post},helm)
+    const tip=v(f[14].p).add(v(f[14].y))
+    for(const [a,b,room] of [[v(f[0].p),v(f[1].p),.19],[v(f[1].p),v(f[1].p).addScaledVector(v(f[1].y),.2),.14]]){
+      line.set(a,b)
+      for(let j=0;j<=30;j++){
+        p.lerpVectors(v(base),tip,j/30)
+        line.closestPointToPoint(p,true,q)
+        assert.ok(p.distanceTo(q)>room,`caña ${helm}, banda ${post.toFixed(2)}: a ${p.distanceTo(q).toFixed(2)} m`)
+      }
+    }
+  }
+})
