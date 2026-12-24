@@ -21,6 +21,7 @@ import {pintaSections,createPinta} from './pinta.ts'
 import {varadoiro} from './gamelas.ts'
 import {pintaPier,buildBaiona} from './baiona.ts'
 import {buildBaionaLand} from './baiona-land.ts'
+import {paseo} from './paseo.ts'
 import {monterrealWalls} from './monterreal-walls.ts'
 import type {Obstacle} from './navigation.ts'
 import type {Sections,WaterShape} from './hull-contact.ts'
@@ -1514,12 +1515,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // The Parador and its walls have their own plans in monterreal.ts.
   for(const [x,z,r] of [[-10070,13130,150],[-10040,13300,150],[-9930,13180,110],[-9850,13230,110]])built.push({x,z,r})
   const casario=homes(scene,height,sky,homeTiles,built)
+  let seafront:ReturnType<typeof paseo>|undefined
   let baionaBuilt=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
     if(!baionaBuilt&&Math.hypot(x+9850,z-12000)<10500){
       buildBaionaLand(area,height)
       fort=monterrealWalls(height)
       scene.add(fort)
+      seafront=paseo()
+      scene.add(seafront.root)
       for(const kind of kinds)upload(kind,2400)
       baionaBuilt=true
     }
@@ -1563,6 +1567,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     pinta.visible=Math.hypot(pintaPier.x-x,pintaPier.z-z)<(magnified?5400:2200)
     pinta.position.y=level
     casario(x,z,magnified)
+    seafront?.update(x,z,magnified)
     if(fort)fort.visible=Math.hypot(x+10100,z-13200)<(magnified?9000:4200)
     for(const mesh of floaters)mesh.position.y=level
     for(const p of detail){

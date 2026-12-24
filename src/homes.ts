@@ -27,10 +27,22 @@ const large=(p:Home)=>p.h>9.5||p.w*p.d>420
 const plaster=[0xe9e4d8,0xdfd6c4,0xefece4,0xd6c5a8,0xc9c4ba,0xe3d3bb,0xb9aea0,0xd9b99c,0xcfd3d0,0xc7a98a]
 const tone=new T.Color(),linear=(v:number)=>Math.min(255,Math.max(0,Math.round(255*v)))
 
+/** The heights merge the old town of Baiona in long blocks. Narrow houses
+ *  wall to wall, each with its own height, stand on the same outline. */
+export function terrace(p:Home):Home[]{
+  if(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190)return [p]
+  const n=Math.max(1,Math.round(p.w/10.5)),m=p.d>19?Math.round(p.d/13):1,c=Math.cos(p.a),s=Math.sin(p.a),houses:Home[]=[]
+  if(n*m<2)return [p]
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+    const u=((i+.5)/n-.5)*p.w,v=((j+.5)/m-.5)*p.d,k=Math.abs(Math.sin(p.x*3.1+p.z*7.7+i*12.9+j*4.1)*43758.5)%1
+    houses.push({...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,p.h+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]})
+  }
+  return houses
+}
 /** One mesh per cell. Large bodies come first, so that a distant cell draws
  *  only the opening range of its index. */
 export function homesGeometry(list:Home[],height:Height){
-  const sorted=[...list].sort((p,q)=>+large(q)-+large(p))
+  const sorted=list.flatMap(terrace).sort((p,q)=>+large(q)-+large(p))
   const pos:number[]=[],nor:number[]=[],col:number[]=[],st:number[]=[],idx:number[]=[]
   let far=0
   for(const p of sorted){
