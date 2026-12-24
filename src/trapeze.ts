@@ -1,5 +1,5 @@
 import {catRightingArm,heelLift} from './displacement.ts'
-import {catFrame,patin} from './cat-lines.ts'
+import {catFrame,keelAt,patin} from './cat-lines.ts'
 import {fleet} from './fleet.ts'
 import type {State} from './sim.ts'
 
@@ -8,7 +8,7 @@ export const wires=['auto','deck','one','both'] as const
 export type Trapeze=typeof wires[number]
 const unit=(u:number)=>Math.min(1,Math.max(0,u))
 const rad=Math.PI/180
-const keel=catFrame(-1).bottom,half=patin+.37*catFrame(-1).w
+const keel=catFrame(-1).bottom,half=patin+keelAt*catFrame(-1).w
 // Separation of the windward keel from mean water, excluding the rudder
 // and local chop. The tip of the asymmetric keel is outboard of the centre.
 export function catClearance(angle:number){

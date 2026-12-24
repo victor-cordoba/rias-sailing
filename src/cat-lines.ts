@@ -16,17 +16,32 @@ export function fabric(x:number,z:number){
 export function catFrame(z:number){
   const r=Math.max(0,z-bow)
   const fore=Math.max(0,1-r/2.34),aft=Math.max(0,(r-2.34)/2.71)
-  const w=.205-.201*fore**2.73-.053*aft**2.08
+  // A fine entry that ends in a blunt, rounded nose rather than a knife.
+  const w=Math.max(.003,(.205-.187*fore**2.5-.053*aft**2.08)*Math.sqrt(Math.min(1,r/.035)))
   // Loaded waterline is 35 mm above the profile datum.
-  const bottom=.373-.665*Math.sqrt(1-Math.exp(-1.96*r))+.315*(r/5.05)**2.07
+  // Raked stem. The keel line sweeps up to the tip over the first metre
+  // instead of dropping plumb from it.
+  const bottom=.373-.6783*(1-Math.exp(-2.3*r))+.315*(r/5.05)**2.07
   const edge=.269+.24*fore**2.27+.072*aft**1.7
   return {w,bottom,edge}
 }
 
 // Fraction of half-beam from inboard (-1) to outboard (+1). The keel
-// runs outboard of the crown. The outside face is the steeper one.
+// runs outboard of the crown. A rounded V: both flanks fall away from the
+// sheer to a full, blunt keel, the outside face steeper than the inside one.
+export const keelAt=.37
+// Width power and depth power of each catFlank: [inboard, outboard].
+export const catFlank=[[1.8,1.4],[2.3,1.7]] as const
 export function catSkin(frame:ReturnType<typeof catFrame>,f:number){
   const {bottom,edge}=frame
-  const u=Math.min(1,Math.abs(f-.37)/(f<.37?1.37:.63))
-  return bottom+(edge-bottom)*(1-Math.sqrt(1-u**(f<.37?1.48:2.32)))
+  const out=f<keelAt?0:1,[p,q]=catFlank[out]
+  const u=Math.min(1,Math.abs(f-keelAt)/(out?1-keelAt:1+keelAt))
+  return bottom+(edge-bottom)*(1-(1-u**p)**(1/q))
+}
+// The inverse on one catFlank: fraction of half-beam at a height.
+export function catSide(frame:ReturnType<typeof catFrame>,y:number,out:0|1){
+  const {bottom,edge}=frame,[p,q]=catFlank[out]
+  const depth=Math.min(1,Math.max(0,(edge-y)/(edge-bottom)))
+  const u=(1-depth**q)**(1/p)
+  return keelAt+(out?1-keelAt:-1-keelAt)*u
 }

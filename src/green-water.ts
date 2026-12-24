@@ -14,7 +14,8 @@ import {aerated,foamSheet} from './spindrift.ts'
 function rail(id:BoatId,z:number){
   if(id==='cat16'){
     const {w,edge}=catFrame(z)
-    return {w:.974*w,y:edge,crown:.032,well:0}
+    // Shipped water sheets over the flat lid of the hull.
+    return {w:.9*w,y:edge+.046,crown:0,well:0}
   }
   if(id==='ilca'){
     const {w,edge,crown}=dinghyFrame(z)
