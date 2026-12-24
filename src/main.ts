@@ -621,6 +621,8 @@ async function launch(){
   // Said once on entering each kind of water, then out of the way.
   function leeNote(){
     const words=sheltering()?leeWords(lee,+get('wind').value,+get('wind-from').value):undefined
+    // A restart takes the clock back: the last note must not outlive it.
+    if(leeUntil>s.time+9){leeSaid='';leeUntil=0}
     if((words?.title??'')!==leeSaid&&s.time>leeUntil+(words?0:20)){
       leeSaid=words?.title??''
       if(words)leeUntil=s.time+9
