@@ -6,7 +6,7 @@ import {joinery,roofAt} from '../src/deck-hardware.ts'
 import {cockpit} from '../src/j80-cockpit.ts'
 import {blockFeet} from '../src/sheet-blocks.ts'
 import {station} from '../src/lines-plan.ts'
-import {bracket} from '../src/sheet-route.ts'
+import {bracket,leadEye,leadTrack} from '../src/sheet-route.ts'
 
 function assemble(){
   const group=new T.Group(),deck=batch(group,.02,.73),metal=batch(group,.46,.28,.013)
@@ -67,19 +67,30 @@ test('J/80 · la bañera llega al espejo, sin cofres ni barras encima',()=>{
   }
 })
 
-test('J/80 · el reenvío alto de la escota asienta en el hombro de la caseta',()=>{
+test('J/80 · el raíl del foque y el reenvío de la esquina asientan en el techo',()=>{
   const group=new T.Group(),metal=batch(group,.46,.28,.013)
   for(const side of [-1,1])blockFeet(metal,false,side)
   metal.finish()
+  const lowest=(x,z)=>{
+    const ray=new T.Raycaster(new T.Vector3(x,.5,z),new T.Vector3(0,1,0))
+    return ray.intersectObjects(group.children)[0]?.point.y
+  }
   for(const side of [-1,1]){
-    const {z,postX,foot}=bracket(false,side,false)
-    // El pie baja hasta la caseta por dentro y por fuera del poste.
-    for(const u of [.6,.66]){
-      const ray=new T.Raycaster(new T.Vector3(side*u,.5,z),new T.Vector3(0,1,0))
-      const hits=ray.intersectObjects(group.children)
-      assert.ok(hits.length&&hits[0].point.y<roofAt(u,z),'placa en el aire')
+    const {postX,postZ,foot}=bracket(false,side,false)
+    // La placa no vuela sobre el techo ni se hunde más de un centímetro.
+    for(const u of [-.03,.03])for(const v of [-.05,.05]){
+      const gap=lowest(postX+u,postZ+v)-roofAt(postX+u,postZ+v)
+      assert.ok(gap<.004&&gap>-.012,'placa del reenvío '+gap)
     }
-    assert.ok(Math.abs(postX)<.728&&foot>1.03)
+    assert.ok(Math.abs(foot-roofAt(postX,postZ))<.01)
+    // Un metro escaso de raíl bajo el puño, pegado al techo en todo su largo.
+    const [x,eye,z]=leadEye(side)
+    assert.ok(leadTrack.aft-leadTrack.fore>.8&&z>leadTrack.fore+.1&&z<leadTrack.aft-.1)
+    for(let v=leadTrack.fore+.01;v<leadTrack.aft;v+=.05){
+      const gap=lowest(x,v)-roofAt(x,v)
+      assert.ok(Math.abs(gap)<.003,'raíl despegado '+gap)
+    }
+    assert.ok(eye-roofAt(x,z)>.035&&eye-roofAt(x,z)<.06)
   }
 })
 

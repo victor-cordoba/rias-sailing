@@ -1,28 +1,35 @@
 import * as T from 'three/webgpu'
-import {bracket,sheaveRadius,type sheetRoute} from './sheet-route.ts'
+import {bracket,leadEye,leadTrack,sheaveRadius,type sheetRoute} from './sheet-route.ts'
 import type {batch} from './deck.ts'
 import {roofAt} from './deck-hardware.ts'
-import {sheaves,turnOf} from './sheaves.ts'
+import {sheaves,shells,turnOf} from './sheaves.ts'
 
 type Parts=ReturnType<typeof batch>
 type Block=ReturnType<typeof sheetRoute>['car']
 const inox=0xc4ced3,graphite=0x1a252c,alloy=0x677482
 
-export function blockFeet(metal:Parts,cruiser:boolean,side:number,mould?:Parts){
+// Track, car and eye of the J/80 lead block. The track follows the camber
+// of the roof and shows the holes that the plunger of the car drops into.
+function leadCar(metal:Parts,side:number){
+  const [x,eye,z]=leadEye(side),{fore,aft}=leadTrack,pieces=16,step=(aft-fore)/pieces
+  for(let i=0;i<pieces;i++){
+    const v=fore+(i+.5)*step
+    metal.box(x,roofAt(x,v)+.0055,v,.025,.013,step+.002,graphite)
+  }
+  for(let v=fore+.03;v<aft-.02;v+=.05)if(Math.abs(v-z)>.06)metal.disc(x,roofAt(x,v)+.012,v,.0045,.001,0x0b0f12)
+  for(const v of [fore,aft])metal.box(x,roofAt(x,v)+.008,v,.03,.016,.022,graphite)
+  const top=roofAt(x,z)+.012
+  metal.box(x,top+.011,z,.044,.022,.096,alloy)
+  // Plunger pin with its knob, forward of the eye.
+  metal.disc(x,top+.022,z-.03,.006,.012,inox)
+  metal.disc(x,top+.034,z-.03,.009,.007,graphite)
+  metal.disc(x,top+.022,z+.004,.0085,eye-top-.022,inox)
+}
+
+export function blockFeet(metal:Parts,cruiser:boolean,side:number){
+  if(!cruiser)leadCar(metal,side)
   for(const lower of [false,true]){
     const {x,y,z,foot,postX:u,postZ:v}=bracket(cruiser,side,lower)
-    if(!lower&&!cruiser){
-      // A moulded pod fairs the foot into the soft shoulder of the coachroof.
-      const bed=(u:number)=>roofAt(u,z)-.012
-      const pod:[number,number][]=[[.585,bed(.585)],[.6,1.03],[.612,1.036],[.722,1.036],[.732,1.024],
-        [.728,1.0],[.69,.92],[.664,bed(.664)]]
-      const ring=(v:number,k:number):[number,number,number][]=>{
-        const r=pod.map(([u,h]):[number,number,number]=>[side*(.648+(u-.648)*k),.93+(h-.93)*k,z+v])
-        return side>0?r:r.reverse()
-      }
-      ;(mould??metal).loft([[-.092,.02],[-.086,.6],[-.074,.9],[-.06,1],[.06,1],[.074,.9],[.086,.6],[.092,.02]]
-        .map(([v,k])=>ring(v,k)),mould?0xf0f0e9:alloy)
-    }
     if(lower&&cruiser){
       metal.disc(x,1.035,z,.034,foot-1.035,inox)
       metal.disc(x,1.077,z,.055,.018,alloy)
@@ -40,9 +47,9 @@ export function blockFeet(metal:Parts,cruiser:boolean,side:number,mould?:Parts){
   }
 }
 
-// The four hubs share a single draw and the four wheels another. The axis
+// The hubs share a single draw and the wheels another. The axis
 // follows the two tangents of the rope.
-export function sheetBlocks(group:T.Group){
+export function sheetBlocks(group:T.Group,blocks=4){
   // Hub caps, bushing and pivot pin. The wheel between them is drawn by
   // `sheaves`, which lets it turn with the rope and keeps its face in view.
   const half=[
@@ -61,20 +68,24 @@ export function sheetBlocks(group:T.Group){
   }
   geometry.setAttribute('color',colours)
   const material=new T.MeshStandardMaterial({metalness:.45,roughness:.31,vertexColors:true})
-  const mesh=new T.InstancedMesh(geometry,material,4)
+  const mesh=new T.InstancedMesh(geometry,material,blocks)
   mesh.name='Poleas de las escotas'
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   mesh.frustumCulled=false
   group.add(mesh)
-  const wheels=sheaves(group,4,'Roldanas de las escotas')
+  const wheels=sheaves(group,blocks,'Roldanas de las escotas')
+  // Side plates of the two lead blocks that hang from a car.
+  const cases=shells(group,2,'Motones de las escotas'),head=new T.Vector3()
   const pose=new T.Object3D(),up=new T.Vector3(0,1,0)
-  /** `run` is the length of sheet between the clew and this block. */
-  return (i:number,{hub,axis}:Block,run:number)=>{
+  /** `run` is the length of sheet between the clew and this block. A block
+   * that hangs by its head from an `eye` gets its side plates. */
+  return (i:number,{hub,axis}:Block,run:number,eye?:T.Vector3)=>{
     wheels.set(i,hub,axis,sheaveRadius,turnOf(run,sheaveRadius),.019)
+    if(eye)cases.set(i?1:0,hub,axis,head.subVectors(eye,hub),sheaveRadius,.019)
     pose.position.copy(hub)
     pose.quaternion.setFromUnitVectors(up,axis)
     pose.updateMatrix()
     mesh.setMatrixAt(i,pose.matrix)
-    if(i===3)mesh.instanceMatrix.needsUpdate=true
+    if(i===blocks-1)mesh.instanceMatrix.needsUpdate=true
   }
 }

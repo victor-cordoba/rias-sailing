@@ -5,7 +5,7 @@ import {shapeJ80,sailColumns as cols,sailRows as rows} from '../src/cloth-shape.
 import {boatLocker,cuts,headsailAngle} from '../src/player-boat.ts'
 import {start,defaults,apparent,loadRatio,step,backSail} from '../src/sim.ts'
 import {ring} from '../src/sheet-tube.ts'
-import {samplesPerSheet} from '../src/sheet-route.ts'
+import {samplesOf} from '../src/sheet-route.ts'
 
 const {main,jib}=cuts.j80
 const point=(p,i)=>new Vector3().fromBufferAttribute(p,i)
@@ -102,7 +102,7 @@ test('J/80 · la virada del simulador y el foque acuartelado arrastran las dos e
     const a=mainsail.geometry.attributes.position,b=foresail.geometry.attributes.position
     const tip=point(b,b.count-1).applyQuaternion(foresail.parent.quaternion).add(foresail.parent.position)
     const rope=group.getObjectByName('Escotas de foque').geometry.attributes.position
-    for(const i of [0,ring*samplesPerSheet]){
+    for(const i of [0,ring*samplesOf(false)]){
       const centre=point(rope,i).add(point(rope,i+(ring-1)/2)).multiplyScalar(.5)
       assert.ok(centre.distanceTo(tip)<1e-6)
     }

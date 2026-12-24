@@ -157,7 +157,7 @@ export function headsailSheets(group:T.Group,cruiser:boolean){
   rope.name='Escotas de foque'
   rope.frustumCulled=false
   group.add(rope)
-  const place=sheetBlocks(group)
+  const place=sheetBlocks(group,cruiser?4:6)
   const tip=new T.Vector3()
   return (jib:T.Group,points:T.BufferAttribute|T.InterleavedBufferAttribute,angle:number,load:number)=>{
     tip.fromBufferAttribute(points,points.count-1).applyQuaternion(jib.quaternion).add(jib.position)
@@ -166,9 +166,8 @@ export function headsailSheets(group:T.Group,cruiser:boolean){
       run.update(tip,angle,load)
       tube.write(row,run.points)
       // Both wheels carry the same rope, so they turn by the same length.
-      const paid=tip.distanceTo(run.car.enter)
-      place(2*row,run.car,paid)
-      place(2*row+1,run.turn,paid)
+      const paid=tip.distanceTo(run.car.enter),n=run.wheels.length
+      for(let i=0;i<n;i++)place(n*row+i,run.wheels[i],paid,!cruiser&&!i?run.eye:undefined)
     }
   }
 }

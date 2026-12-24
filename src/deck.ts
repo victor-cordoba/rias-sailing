@@ -281,7 +281,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     anodised.disc(x,.8,wz,.094,.019,0x1c2023)
     anodised.disc(x,.819,wz,.072,.01,0x2a2f33)
     anodised.disc(x,.829,wz,.067,.116,0x1c2023)
-    blockFeet(metal,false,side,deck)
+    blockFeet(metal,false,side)
     winch(anodised,tails,drum(false,side),.067,[],rope,3,true)
     const halyard=side<0?0xd1ac58:0x729585
     const top=rigSide(j80Rig.halyard,side),lead=rigSide(j80Rig.lead,side)
