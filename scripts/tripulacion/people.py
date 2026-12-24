@@ -47,6 +47,9 @@ people={
  'gabi':dict(cuerpo=flesh(.16,.18,.05,.18,.55,1),cabeza=dict(alto=1.75,corte=.021,tope=.045,sombra=.24,piel=0xb98468,gorra=0x9c9484),skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.05),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.0,E_+'eye-right-closure':0.0,E_+'mouth-corner-puller':.10}),
  'infiesta':dict(cuerpo=flesh(.14,-.18,.06,.08,.50,1),prenda='sudadera',cabeza=dict(alto=1.80,corte=.034,tope=.058,placas=True),skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.06),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.03,E_+'eye-right-closure':0.03,E_+'mouth-corner-puller':.12}),
  'patoso':dict(cuerpo=flesh(.18,.22,.05,0,.50,1),cabeza=dict(alto=1.80,corte=.034,tope=.035,pelo=0x33241b,escala=1.10),skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.05),**both({**limbs(1.),'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
+ # Ventas was on that trip too and agreed to appear (24-12-2026). Measured face,
+ # 1.60 m. Her thin gold glasses are a separate piece (`gafas`), easy to leave out.
+ 'ventas':dict(alto=1.60,mujer=True,gafas=True,tono=(1.,.84,.74),skin='young_caucasian_female',eye='darkbrown',mix={**macro(.10,-.05,.20,-.35,sex='female'),**both({'neck/neck-scale-horiz-decr':.05}),E_+'mouth-corner-puller':.28}),
  # Fariña Express: a young smuggler of the eighties. An invented face, set by
  # hand with these controls; no photograph or measurement of anybody.
  'sito':dict(prenda='cazadora',skin='young_caucasian_male',eye='darkbrown',mix={**macro(.13,.04,-.42,.05),**both({**limbs(.35),
@@ -83,6 +86,6 @@ _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'caras.json')
 if os.path.exists(_f):
     for k,c in json.load(open(_f)).items():
         if k in people:people[k]['mix'].update({n:v for n,v in c['mandos'].items() if not n.startswith('expression')});people[k]['cara']=c
-        shared=c
+        if k=='pirata':shared=c # the three invented faces keep the table they were made with
     # the landmarks only say where a brow or a lip runs on the common mesh
     for k in('sito','nico','wilmer'):people[k]['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))

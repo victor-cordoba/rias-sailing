@@ -26,6 +26,14 @@ Para sumar a alguien al selector: `roster` en `src/crew-select.ts`, su saludo en
 - `hair.py` hace pelo, barba, cejas y pestañas con tiras estrechas. La franja superior del atlas lleva los mechones, con transparencia; `alphaTest` los recorta en el juego.
 - `rig.py` cierra la mano sobre un cilindro de 14,5 mm de radio, el de la caña y la escota. `grip` y `thumb` son su centro y su eje.
 
+## Ventas
+
+Cara medida como la de Sobrina, sobre el mismo cuerpo de mujer, con 1,60 m. En `hair.py`, la clave `long` del estilo lleva sus ajustes: `tip` (hasta dónde baja la melena desde el cuello), `wave` (amplitud y largo de la onda), `part` (cuánto cruzan las raíces la raya, para que no asome piel), `fall`, `sides` y `front` (por debajo de la barbilla cada mechón toma un carril, delante de su hombro o por la espalda, y cuelga pegado al cuerpo hasta la altura de sus puntas), y los colores `fair` y `brow`. Sin esas claves el pelo largo sale como el de Sobrina.
+
+Las gafas doradas (`gafas.py`) son una pieza aparte, con diseño propio y sin marca: aros finos algo más anchos que altos, puente, plaquetas y patillas. Se apoyan en la cara medida. Quitando `gafas=True` de `people.py` desaparecen sin tocar nada más. `tono` tiñe la piel solo en la vista previa de `compose.py`.
+
+Falta pasarla por `bake.py`, `paint.py`, `hands.py`, `drape.py` y `capas.py`, y elegirle la ropa. No está en el selector.
+
 ## Cabezas generadas (Infiesta, Gabi y Grumete Patoso)
 
 Para los tres amigos, la cabeza parte de un modelo 3D hecho por el generador Tripo H3.1 dentro de Higgsfield a partir de un recorte de foto con una sola persona, con su permiso. El original (unos 60 MB), el recorte, los puntos de la cara y los archivos de Blender son privados: no están en Git ni en la web. Lo que sí está es el resultado ligero y estos pasos:
