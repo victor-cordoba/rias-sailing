@@ -320,7 +320,8 @@ async function check(width, height, built = false, extra = false) {
           // Reset azimuth and pitch before the mist comparison.
           await ui('skipper').click()
           await ui('reset').click()
-          await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rande'))
+          // The note about the lee stays nine seconds of sailing, minutes in software.
+          await page.waitForFunction(()=>document.getElementById('goal').textContent.includes('Rande'),null,{timeout:300000})
         }
         if(!extra&&[2,3,5].includes(i)){
           await page.locator('summary').click()
