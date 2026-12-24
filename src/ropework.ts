@@ -85,7 +85,7 @@ export function lines(group:T.Group){
 type Lines=ReturnType<typeof lines>
 // Bottom of the drum at y. Feed tangentially, follow the barrel upwards,
 // then strip the tail through the jaws. Keep the socket open for a handle.
-export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],color:number,turns:number){
+export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],color:number,turns:number,dark=false){
   const [x,y,z]=centre,entry=feed[feed.length-1],radius=r+.00645,full=2*Math.PI
   const start=entry?drumAngle(x,z,radius,entry[0],entry[2]):joinAngle
   const rise=entry ? .011 : joinRise
@@ -124,9 +124,9 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   rig.run(feed,color,.006,entry?undefined:joinTangent(radius))
   const lip=r+.018
   metal.disc(x,level-.025,z,lip,.009,black)
-  metal.disc(x,level-.002,z,lip,.009,alloy)
-  winchHead(metal,x,level,z,r)
-  metal.disc(x,y+.0005,z,r+.004,.0025,steel)
+  metal.disc(x,level-.002,z,lip,.009,dark?0x23282c:alloy)
+  winchHead(metal,x,level,z,r,dark)
+  metal.disc(x,y+.0005,z,r+.004,.0025,dark?0x2a2f33:steel)
   for(let i=0;i<18;i++){
     const a=i*full/18
     const u=x+(r+.003)*Math.cos(a),v=z+(r+.003)*Math.sin(a)

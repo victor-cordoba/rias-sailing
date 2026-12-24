@@ -268,15 +268,18 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   metal.disc(0,1.036,-.65,.127,.042,alloy)
   metal.disc(0,1.078,-.65,.088,.074,inox)
 
+  // Hard black anodising is duller than steel and does not mirror the sky.
+  const anodised=deckBatch(boat,.3,.5,.013)
   for(const side of [-1,1]){
     // Winches, vueltas de cabo y drizas reenviadas a la bañera.
     const x=side*.779, rope=side<0?0xb64a38:0x23608b
     deck.disc(x,.765,.26,.112,.035,ivory)
-    metal.disc(x,.8,.26,.094,.019,alloy)
-    metal.disc(x,.819,.26,.072,.01,inox)
-    metal.disc(x,.829,.26,.067,.116,inox)
+    // Black anodised drums, as fitted to the class boats.
+    anodised.disc(x,.8,.26,.094,.019,0x1c2023)
+    anodised.disc(x,.819,.26,.072,.01,0x2a2f33)
+    anodised.disc(x,.829,.26,.067,.116,0x1c2023)
     blockFeet(metal,false,side)
-    winch(metal,tails,drum(false,side),.067,[],rope,3)
+    winch(anodised,tails,drum(false,side),.067,[],rope,3,true)
     const halyard=side<0?0xd1ac58:0x729585
     const top=rigSide(j80Rig.halyard,side),lead=rigSide(j80Rig.lead,side)
     metal.rod([side*.04,top[1],-.69],top,.012,inox)
@@ -415,6 +418,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     }
     block.finish()
   }
+  anodised.finish('Winches J/80')
   const fixed=[deck.finish(),metal.finish('Inox J/80')]
   dryWell(boat,fixed,{door:cockpit.door,sill:cockpit.sill,top:.965,face:.09,roof:-.12})
   helm.finish()
