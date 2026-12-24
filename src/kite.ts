@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {SailMaterial} from './sail-material.ts'
 import {cord} from './ropework.ts'
-import {raised,sprit as runOut,type Kite} from './kite-trim.ts'
+import {raised,sprit as runOut,spritAxis,type Kite} from './kite-trim.ts'
 import {lazySheet,leeSheet,sheetColour} from './kite-sheets.ts'
 import {girth,kiteTall,locker,patches,sailOf,seams,selvedges,type Design} from './kite-art.ts'
 import {noise} from './noise.ts'
@@ -248,7 +248,7 @@ export function spinnaker(group:T.Group){
     cloth.computeVertexNormals()
     // The tack may fly off the sprit: the pole does not follow it.
     const tip=stem-reach*runOut(k.hoist)
-    sprit.position.set(.085,deck,tip+1.05)
+    sprit.position.set(spritAxis[0],spritAxis[1],tip+1.05)
     // Below decks until the sprit is out.
     sail.visible=k.hoist>.2
     const lee=Math.sign(k.side)||1

@@ -8,6 +8,7 @@ let sole:Promise<void>|undefined
 let timber:T.MeshStandardMaterial|undefined
 export function prepareSole(){
   if(sole)return sole
+  if(!teakSole)return sole=Promise.resolve()
   const loader=new T.TextureLoader()
   async function read(channel:string,fallback:string){
     try{
@@ -31,10 +32,34 @@ export function prepareSole(){
   return sole
 }
 
+export const teakSole=false
+// 8 mm diamonds, 250 to the metre across and along.
+function tread(){
+  const size=32,data=new Uint8Array(size*size*4)
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    // One stud on each corner and one in the middle of the tile.
+    const u=i/size,v=j/size,k=4*(j*size+i)
+    const d=Math.min(Math.hypot(u-.5,v-.5),Math.hypot(Math.min(u,1-u),Math.min(v,1-v)))
+    data[k]=data[k+1]=data[k+2]=Math.round(255*T.MathUtils.smoothstep(.34-d,0,.2))
+    data[k+3]=255
+  }
+  const bumpMap=new T.DataTexture(data,size,size)
+  bumpMap.wrapS=bumpMap.wrapT=T.RepeatWrapping
+  bumpMap.magFilter=T.LinearFilter
+  bumpMap.minFilter=T.LinearMipmapLinearFilter
+  bumpMap.generateMipmaps=true
+  bumpMap.repeat.set(1.204/.016,(cockpit.aft-cockpit.front-.08)/.016)
+  bumpMap.anisotropy=4
+  bumpMap.needsUpdate=true
+  return new T.MeshStandardMaterial({color:0xc3cbc9,roughness:.78,metalness:0,bumpMap,bumpScale:.6})
+}
+
 export function cockpitSole(boat:T.Group,tiller:T.Group){
+  // The class boats have a moulded sole: pale grey gelcoat with a raised
+  // diamond tread, as on the Baiona fleet. The teak stays as an option.
   const wood=new T.Mesh(new T.PlaneGeometry(1.204,cockpit.aft-cockpit.front-.08),
-    timber?.clone()??new T.MeshStandardMaterial({color:0x977257,roughness:.64}))
-  wood.name='Bañera · catorce tablas'
+    teakSole?timber?.clone()??new T.MeshStandardMaterial({color:0x977257,roughness:.64}):tread())
+  wood.name=teakSole?'Bañera · catorce tablas':'Bañera · antideslizante'
   wood.rotation.x=-Math.PI/2
   wood.position.set(0,cockpit.sole,(cockpit.front+cockpit.aft)/2)
   boat.add(wood)

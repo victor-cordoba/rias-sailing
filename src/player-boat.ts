@@ -7,6 +7,7 @@ import * as T from 'three/webgpu'
 import {jibWork,leeSide} from './deck-work.ts'
 import {deckGear} from './deck-gear.ts'
 import {spinnaker,type Water} from './kite.ts'
+import {spritAxis} from './kite-trim.ts'
 import {skirt} from './guards.ts'
 import {headsailSheets} from './ropework.ts'
 import {reefedMain,reefs,rolledJib} from './reef.ts'
@@ -49,14 +50,25 @@ function sport(boat:T.Group,tiller:T.Group,boom:T.Group){
   rig.rod([0,.85,-3.84],[0,8.2,-.65],.01,0x728086)
   rig.rod([0,1.12,3.57],[0,9.9,-.65],.007,0x66737b)
   // Retracted sprit and tack line on the starboard side of the stem.
-  rig.rod([.085,.79,-3.6],[.085,.79,-4.19],.055,0x1f323a)
-  rig.rod([.085,.79,-4.15],[.085,.79,-4.21],.058,0x909ba2)
-  rig.rod([.085,.82,-4.18],[.11,.88,-3.61],.006,0xc4673f)
+  // The carbon pole runs in a white tube moulded into the starboard bow,
+  // a hand below the sheer, and its mouth stands clear of the topsides.
+  const [sx,sy]=spritAxis
+  const nose=deckBatch(boat,.02,.37)
+  nose.loft([[-3.15,.058],[-3.5,.07],[-3.82,.074],[-3.86,.071],[-3.875,.062],[-3.875,.05]].map(([z,r])=>
+    Array.from({length:18},(_,i):[number,number,number]=>{
+      const a=i*Math.PI/9
+      return [sx+r*Math.cos(a),sy+r*Math.sin(a),z]
+    })),0xf4f4f0)
+  nose.finish()
+  rig.rod([sx,sy,-3.6],[sx,sy,-4.19],.045,0x15191c)
+  rig.rod([sx,sy,-4.15],[sx,sy,-4.21],.048,0x909ba2)
+  rig.rod([sx,sy+.03,-4.18],[.11,.88,-3.61],.006,0xc4673f)
   rig.finish()
   tiller.position.set(...tillerPivot)
   const spar=deckBatch(boom,.28,.39)
   // The boom starts clear of the mast and hangs from a toggle and a pin.
-  spar.loft(extrusion(.046,j80Rig.boom,[.118,3.55],(u,v,t)=>[-u,v,t]),0x1a1e21)
+  // Clear anodised, like the mast.
+  spar.loft(extrusion(.046,j80Rig.boom,[.118,3.55],(u,v,t)=>[-u,v,t]),0xa3abad)
   spar.box(0,0,.121,.082,.112,.012,0x9aa3a6)
   spar.box(0,.024,.096,.030,.012,.046,0xa1aaac)
   spar.box(0,-.024,.096,.030,.012,.046,0xa1aaac)
