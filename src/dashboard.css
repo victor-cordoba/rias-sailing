@@ -75,7 +75,10 @@
   #instruments .flow-from{font-size:10px;margin-top:2px}
 }
 @media(max-width:740px){
-  #instruments{top:51px;left:50%;--dial:27px;--num:18px;--gap:4px;gap:4px;font-size:10px}
+  /* Edge to edge, in line with the logo above and the two cards below. */
+  #instruments{top:51px;left:0;right:0;transform:none;--dial:27px;--num:18px;--gap:4px;gap:5px;font-size:10px}
+  #hud,#air{flex:1 1 auto}
+  #log-speed,#course,.flow{flex:1 1 auto;justify-content:center}
   #hud,#air{height:56px;border-radius:15px}
   #log-speed,#course,.flow{padding:0 7px}
   #instruments strong{font-size:9px;letter-spacing:.025em}

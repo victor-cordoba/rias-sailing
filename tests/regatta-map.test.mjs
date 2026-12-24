@@ -1,7 +1,9 @@
+import {markInView} from '../src/wind-dial.ts'
+import {fitView} from '../src/chart-view.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {alpha,course,lineUp,markGate,pins,signals,startBoat} from '../src/regatta.ts'
-import {regattaFrame,drawRegattaMap} from '../src/regatta-map.ts'
+import {regattaFrame,regattaFocus,drawRegattaMap} from '../src/regatta-map.ts'
 
 const sizes=[[148,103],[129,89],[134,70],[134,52]]
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -80,4 +82,33 @@ test('Regata · llamada, meta y vuelta a dibujar sin deformar el contexto de la 
   Object.assign(race.player,{leg:4,finish:302,recall:false})
   assert.match(drawRegattaMap(ctx,race,s,true,()=>1),/Meta/)
   assert.equal(depth,0)
+})
+
+test('Regata · la carta ampliada muestra la misma zona que la tarjeta, más de cerca',()=>{
+  const race=lineUp(),s=startBoat()
+  race.player.leg=2
+  Object.assign(s,{x:650,z:-615,heading:233})
+  race.rivals[0].s.x+=5000
+  const focus=regattaFocus(race,s)
+  assert.ok(focus.includes(s)&&focus.includes(course[2])&&!focus.includes(race.rivals[0].s))
+  const [w,h]=[353,560],card=regattaFrame(race,s,131,91)
+  const {zoom}=fitView(focus,w,h,7)
+  assert.ok(Math.min(w,h)*2**zoom/18520>2*card.scale)
+  race.player.leg=4
+  for(const p of pins)assert.ok(regattaFocus(race,s).includes(p))
+})
+
+test('Regata · la flecha señala la boya en la imagen y no la virada de la ceñida',()=>{
+  const race=lineUp(),s=startBoat()
+  race.player.leg=1
+  s.time=20
+  const flag=signals(race,s)
+  assert.ok(flag.beating)
+  assert.deepEqual(flag.mark,course[1])
+  assert.equal(markInView(90,90),0)
+  assert.equal(markInView(10,350),20)
+  assert.equal(markInView(270,0),-90)
+  race.player.missed=true
+  const back=signals(race,s)
+  assert.deepEqual(back.mark,back.target)
 })
