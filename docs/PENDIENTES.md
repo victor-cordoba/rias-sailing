@@ -10,7 +10,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 2 | Cámara y postura de la tripulación en el Cat 16 | Hecho: a bordo se mira por encima del proel |
 | 3 | El peso del patrón cuenta en el ILCA | Hecho |
 | 4 | Guardar también paseos y regatas a medias, con los daños | Hecho |
-| 5 | Spinnaker | Hecho: J/80 en navegación libre (`src/kite-trim.ts`, `src/kite.ts`). Falta en regata |
+| 5 | Spinnaker | Hecho: J/80 en navegación libre (`src/kite-trim.ts`, `src/kite.ts`), con seis diseños en `src/kite-art.ts`. Falta en regata |
 | 6 | Instalar el juego y seguir sin red | Hecho: copia opcional desde Ajustes (`src/offline.ts`, `public/sw.js`) |
 | 7 | Escuela: virada completa desde cubierta, con escotas y winches | Hecho en el J/80 (`src/deck-work.ts`) |
 | 8 | Repetición y barco fantasma del mejor intento (C12) | Hecho: repetición en todo el juego, fantasma en la regata (`src/logbook.ts`, `src/replay.ts`, `src/ghost.ts`) |
@@ -18,11 +18,11 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 10 | Vuelco y adrizado del catamarán | Hecho (`src/capsize.ts`, `src/rescue-view.ts`) |
 | 11 | Izar, arriar y tomar rizos (B10.2) | Hecho en el J/80 y el Oceanis, en navegación libre (`src/reef.ts`, `src/reef-view.ts`) |
 | 12 | Motor auxiliar, amarres y atraque (B07, B10.3) | Hecho: atraque de costado con el Oceanis y motor en navegación libre (`src/engine.ts`, `src/berth.ts`). Falta amarrar en los puertos reales, atracar de popa y por la otra banda |
-| 13 | Persona al agua y averías reparables (C13.1) | Pendiente |
-| 14 | Varios puntos de ruta en la carta (B05.3) | Pendiente |
-| 15 | Noche, luces y luna (A01.3) | Pendiente |
-| 16 | Fondeo con cadena, borneo y garreo (B08) | Pendiente |
-| 17 | Sombra de viento de islas y montes (B02.2) | Pendiente |
+| 13 | Persona al agua y averías reparables (C13.1) | Hecho: práctica con el J/80 o el Oceanis (`src/overboard.ts`), timón y driza de mayor que se averían y se reparan (`src/faults.ts`). Faltan vía de agua, fallo eléctrico y niebla súbita |
+| 14 | Varios puntos de ruta en la carta (B05.3) | Hecho: hasta doce puntos, con aviso si un tramo cruza tierra o bajos (`src/route.ts`, `src/chart.ts`) |
+| 15 | Noche, luces y luna (A01.3) | Hecho: luna y estrellas calculadas para una fecha, faros con su ritmo, ciudad y barcos encendidos, reflejos en el agua (`src/night-lights.ts`, `src/beacons.ts`, `src/stars.ts`). Faltan niebla, tormenta y elegir la hora |
+| 16 | Fondeo con cadena, borneo y garreo (B08) | Hecho en el J/80 y el Oceanis: arena, fango o roca, círculo de borneo en la carta, aviso de garreo y se guarda con la travesía (`src/anchor.ts`). Faltan cabo, dos anclas y noche acelerada |
+| 17 | Sombra de viento de islas y montes (B02.2) | Hecho en navegación libre: abrigo, rachas a sotavento, viento encajonado y sombra en la carta (`src/lee.ts`). Faltan brisas térmicas y llevarlo a paseos y regatas |
 
 ## Lo llevan otros hilos
 
@@ -41,7 +41,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 ## Base
 
 - Dividir `main.ts` por responsabilidades, una parte cada vez.
-- Dejar en `AGENTS.md` solo las reglas vigentes y archivar la historia.
+- `AGENTS.md` ya tiene solo las reglas vigentes. Las de cada zona están en [CONTRATOS](CONTRATOS.md) y la historia, en el [archivo](archivo/INSTRUCCIONES-2026-12-23.md).
 
 ## Fuera por ahora
 

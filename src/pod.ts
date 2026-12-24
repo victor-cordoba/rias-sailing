@@ -1,3 +1,4 @@
+import {moonlit} from './daylight.ts'
 import * as T from 'three/webgpu'
 import {type State} from './sim.ts'
 import {leap,type Visit} from './arroaces.ts'
@@ -15,7 +16,7 @@ export function bowVisitors(scene:T.Scene){
   const pod=[dolphin(),dolphin(),dolphin(),dolphin(true)]
   for(const {body} of pod)root.add(body)
   const droplets=new T.InstancedMesh(new T.IcosahedronGeometry(.5,0),
-    new T.MeshBasicMaterial({color:0xd6eeee,transparent:true,opacity:.76,depthWrite:false}),6*26)
+    moonlit(new T.MeshBasicMaterial({color:0xd6eeee,transparent:true,opacity:.76,depthWrite:false})),6*26)
   droplets.frustumCulled=false
   const foam=new T.BufferGeometry(),n=32
   const coords=new T.BufferAttribute(new Float32Array(6*n*4),2)
@@ -31,9 +32,9 @@ export function bowVisitors(scene:T.Scene){
   }
   foam.setIndex(idx)
   foamSheet(foam)
-  const rings=new T.Mesh(foam,new T.MeshBasicMaterial({
+  const rings=new T.Mesh(foam,moonlit(new T.MeshBasicMaterial({
     map:foamTexture(),vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true
-  }))
+  })))
   rings.name='Espuma de los arroaces'
   rings.frustumCulled=false
   root.add(rings,droplets)

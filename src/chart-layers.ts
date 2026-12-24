@@ -26,6 +26,7 @@ export const layerTools=`
       <li><i class="key-track"></i>Tu recorrido</li>
       <li><i class="key-mark"></i>Marca</li>
       <li><i class="key-wind"></i>Viento</li>
+      <li><i class="key-lee"></i>Abrigo del viento</li>
       <li><i class="key-hazard"></i>Obstáculos</li>
       <li><i class="key-swim"></i>Boyas de baño</li>
       <li><i class="key-shore"></i>Orilla cerrada</li>

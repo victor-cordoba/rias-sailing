@@ -108,7 +108,7 @@
   <div id="condition" class="hull-health">
     <span>Casco <strong id="hull-percent">100 %</strong></span><span id="hull-loss">Sin daños</span>
     <meter id="hull-integrity" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
-    <small id="repair-tip" hidden>Reinicia la salida para reparar todos los barcos.</small>
+    <small id="repair-tip" hidden>Con el barco parado, pulsa Reparar. Reiniciar la salida repara todos los barcos.</small>
   </div>
   <label for="crew">Tripulante</label>
   <button id="meet-crew" type="button" aria-haspopup="dialog"><img src="./tripulacion/capitan-cara.webp" width="52" height="52" alt=""><span>Elegir en 3D<small>Conócelos en el pantalán</small></span></button>
@@ -124,6 +124,10 @@
     <button id="crew-view" type="button" aria-pressed="false" aria-label="Ver al tripulante de cerca">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M6.8 17a5.8 4.3 0 0 1 10.4 0"/><circle cx="12" cy="9" r="3"/></svg>Ver
     </button>
+  </div>
+  <div id="kite-locker" hidden>
+    <strong id="kite-locker-name">Spinnaker</strong>
+    <div class="kites" role="group" aria-labelledby="kite-locker-name"></div>
   </div>
   <div id="trapeze" hidden>
     <label for="harness">Trapecio</label>
@@ -167,6 +171,8 @@
   <label for="wind-from">Viento del <output id="df"></output></label>
   <input type="range" id="wind-from" min="0" max="359" value="15">
   <p id="wind-report"></p>
+  <label for="relief-wind">Abrigo de islas y montes</label>
+  <select id="relief-wind"><option value="on">La tierra quita o encajona el viento</option><option value="off">Viento igual en toda la ría</option></select>
   <p id="awa"></p>
   <div class="sound-controls">
     <button type="button" id="audio" aria-pressed="false" aria-label="Activar sonido" aria-describedby="sound-state"></button>
@@ -205,7 +211,7 @@
     <button id="helm-view" type="button">Ver caña y escota en 3D</button>
     <button id="rig-view" type="button">Ver winche y escota</button>
   </div>
-  <label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option></select>
+  <label for="light">Luz simulada</label><select id="light"><option value="afternoon">Tarde de septiembre</option><option value="noon">Mediodía de junio</option><option value="mist">Mañana con bruma</option><option value="sunset">Puesta de sol</option><option value="night">Noche de luna llena</option></select>
 <label for="quality">Calidad gráfica</label>
 <select id="quality"><option value="1">Ahorro</option><option value="1.5" selected>Equilibrada</option><option value="2">Alta</option><option value="3">Cine · reflejos 3D</option></select>
 <p id="resolution" role="status">Resolución completa</p>
@@ -255,6 +261,7 @@
 <button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg>Practicar virada</button>
 <button id="deck" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10M8 19v-4q4 2 8 0v4M8 15q-1-3 0-6 4 2 8 0 1 3 0 6M12 7V4h7"/></svg>Virar desde cubierta<span aria-hidden="true">J/80</span></button>
 <button id="dock" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M4 6h3M4 18h3M12 20V9q0-4 3.500-6Q19 5 19 9v11ZM7 6l5 4M7 18l5-2"/></svg>Atracar a motor<span aria-hidden="true">Oceanis</span></button>
+<button id="mob" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M12 6a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11ZM12 9a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM12 6v3M12 14v3M6.500 11.500h3M14.500 11.500h3"/></svg>Persona al agua</button>
 <button id="drill" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t4 0t3 0M3 13l13 3 3-3-13-3-3 3ZM14 12l2-7M6 5a2 2 0 1 0 0 .01"/></svg>Practicar vuelco<span aria-hidden="true">ILCA</span></button>
 <button id="regatta" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4q4-2 7 0t8 0v10q-4 2-8 0t-7 0M5 9q4-2 7 0t8 0M12 4v10"/></svg>Regata<span aria-hidden="true">4 J/80</span></button>
 <button id="watch" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6M10 9v7l5-3.500z"/></svg>Ver repetición</button>
@@ -316,6 +323,7 @@
     <input id="gas" type="range" min="-100" max="100" value="0" aria-label="Palanca del motor">
     <span class="ends" aria-hidden="true"><span>Atrás</span><span>Avante</span></span>
     <button id="line-order" type="button" hidden></button>
+    <div id="chain" role="group" aria-label="Cadena del ancla" hidden><button type="button" id="heave" aria-label="Cobrar cinco metros de cadena">Cobrar</button><button type="button" id="veer" aria-label="Largar cinco metros de cadena">Largar</button></div>
   </div>
   <div id="deck-pads" hidden>
     <div id="pad-port" role="group" aria-label="Escota de babor">
