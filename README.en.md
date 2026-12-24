@@ -122,6 +122,8 @@ Two AIs, Blender, real Galician terrain and about 40 hours of commits. We tell t
 
 <p align="center"><a href="docs/MAKING-OF.md"><img src="docs/proceso/ui/proceso-en.svg" height="54" alt="The making of"></a></p>
 
+<p align="center"><a href="docs/galeria/README.md"><strong>Photo gallery (in Spanish)</strong></a></p>
+
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 
 [Controls (Spanish)](docs/JUGAR.md) · [Changelog (Spanish)](CHANGELOG.md) · [Asset credits (Spanish)](ASSETS.md) · [Test archive (Spanish)](docs/pruebas/)

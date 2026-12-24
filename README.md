@@ -118,6 +118,8 @@ Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 40 horas
 
 <p align="center"><a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a></p>
 
+<p align="center"><a href="docs/galeria/README.md"><strong>Galería de fotos</strong></a></p>
+
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 
 [Guía de mandos](docs/JUGAR.md) · [Novedades](CHANGELOG.md) · [Créditos](ASSETS.md) · [Archivo de pruebas](docs/pruebas/)
