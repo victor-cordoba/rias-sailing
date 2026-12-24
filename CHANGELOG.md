@@ -1,5 +1,20 @@
 # Historial de cambios
 
+## Sin publicar · Ajustes
+
+- **Cuatro apartados claros**: Barco, Salida, Tiempo y Juego. Cada cosa está donde se busca, y al volver a abrir sigue el último que usaste.
+- **Se elige tocando**. Los barcos, el cielo, la marea y la calidad son botones a la vista, y lo que solo se enciende o se apaga es un interruptor.
+- **Rosa de viento**. La flecha se gira con el dedo, y la dirección y la fuerza se leen con su nombre: nornoreste, bonancible.
+- **Los ocho paseos**, a la vista en Salida. En una escala, Ajustes se abre ahí con el tramo siguiente.
+- Se recuerdan la calidad gráfica, el abrigo de los montes y el barco fantasma.
+
+## Sin publicar · Cámaras
+
+- **Todas las cámaras en el botón del timón**. Cada toque pasa a la siguiente y una lista permite saltar a cualquiera. Desaparecen del panel Imagen.
+- **La tripulación se ve en todas las cámaras de a bordo**. **A bordo** mira por encima del hombro de quien gobierna.
+- **Amura** va por barlovento, sin velas delante, y mira a la tripulación. En la virada rodea el estay por proa y cambia de banda.
+- **Caña** usa un gran angular fijo al barco: se ven la caña, las velas y el rumbo. Fuera de la caña, el dedo gira la vista.
+
 ## 0.20.0 · La ría de verdad
 
 - **Edificios y relieve reales**. Vigo y su Náutico, Cangas, Moaña, Samil, Toralla, Coruxo, Nigrán y Baiona llevan los edificios de su sitio, con su planta, altura y color de tejado, sobre la foto aérea de 2023 de la Xunta. Se cargan solo al acercarse.

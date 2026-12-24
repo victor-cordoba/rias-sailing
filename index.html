@@ -65,7 +65,16 @@
           <path d="M2 14 5.8 5.1Q6.2 4 7.8 4H10v12m12-2-3.8-8.9Q17.8 4 16.2 4H14v12M10 8h4m-4 6h4"/>
         </svg>
       </button>
-<button id="view">A bordo</button><button id="pause">Pausa</button></div>
+<button id="view" aria-controls="cameras" aria-expanded="false">Exterior</button><button id="pause">Pausa</button>
+<div id="cameras" role="group" aria-label="Cámaras" hidden>
+  <button id="chase-view" data-shot="chase" type="button">Exterior</button>
+  <button id="aboard-view" data-shot="aboard" type="button">A bordo</button>
+  <button id="helm-view" data-shot="helm" type="button">Caña</button>
+  <button id="rail-view" data-shot="bow" type="button">Amura</button>
+  <button id="person-view" data-shot="crew" type="button">Tripulante</button>
+  <button id="boat-view" data-shot="boat" type="button">De cerca</button>
+  <button id="rig-view" data-shot="rig" type="button">Winche</button>
+</div></div>
 <details id="settings"><summary title="Ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.5 2.2 1.2 2.5-.6 2 3.5-1.8 1.9v3l1.8 1.9-2 3.5-2.5-.6-2.2 1.2L14 22h-4l-.7-2.5-2.2-1.2-2.5.6-2-3.5 1.8-1.9v-3L2.6 8.6l2-3.5 2.5.6 2.2-1.2z"/><circle cx="12" cy="12" r="3.4"/></svg></summary>
 <div class="settings-panel">
 <div class="settings-head">
@@ -182,13 +191,6 @@
   <select id="fauna" class="native" aria-label="Fauna"><option value="on">Encuentros ocasionales</option><option value="off">Sin encuentros</option></select>
 </div>
 <div id="image-panel" hidden>
-  <div class="close-views">
-    <button id="rail-view" type="button">Mirar desde la amura de estribor</button>
-    <button id="boat-view" type="button">Ver el barco de cerca</button>
-    <button id="helm-view" type="button">Ver caña y escota en 3D</button>
-    <button id="rig-view" type="button">Ver winche y escota</button>
-    <button id="crew-view" type="button" aria-pressed="false" aria-label="Ver al tripulante de cerca">Ver</button>
-  </div>
   <div class="sound-controls">
     <button type="button" id="audio" aria-pressed="false" aria-label="Activar sonido" aria-describedby="sound-state"></button>
     <div class="sound-body">

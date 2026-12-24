@@ -53,9 +53,6 @@
 #weather-panel output{color:var(--accent);font-size:15px;font-variant-numeric:tabular-nums}
 #weather-panel input{accent-color:var(--accent);margin:0;height:38px}
 #weather-panel label:not(:first-child){margin-top:11px}
-#settings .close-views{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#settings .close-views button{margin:0;padding:8px;background:var(--ocean);color:var(--paper);min-height:52px}
-#settings .close-views #helm-view{background:var(--sand);color:var(--navy)}
 .settings-body #device{margin-top:14px;font-weight:650}
 .settings-body #perf{font-variant-numeric:tabular-nums}
 .settings-body .credits{border-top:1px solid var(--line);padding-top:11px;margin-top:12px;color:var(--dim);font-size:11px}
@@ -101,7 +98,6 @@
 #foil strong{display:block;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
 .ends{font-size:12px;color:#3c4e5e}
 
-#settings .close-views #rig-view{grid-column:1/-1;min-height:44px;background:var(--sand);color:var(--navy)}
 
 #settings #meet-crew{margin-top:12px;display:flex;align-items:center;gap:12px;width:100%;padding:5px 12px 5px 5px;margin-bottom:7px;text-align:left;
   font-size:15px;font-weight:680;background:var(--ocean);color:var(--paper)}
