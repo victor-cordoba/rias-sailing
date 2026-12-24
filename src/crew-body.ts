@@ -80,7 +80,9 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
     const arm=plane(g('ua1'),g('fa1'),g('hand')),leg=plane(g('th1'),g('shin'),g('foot'))
     const thumb=unit(g('thumb')),reach=minus(g('grip'),g('hand'))
     const fingers=unit(plus(reach,thumb,-dot(reach,thumb)))
-    return {k,s,g,upper,fore,thigh,shin,thumb,reach,
+    // Out of the palm, in the bound pose: the side of the hand the shaft lies on.
+    const palm=unit(cross(thumb,fingers)).map(v=>k*v) as V
+    return {k,s,g,upper,fore,thigh,shin,thumb,reach,palm,
       hand:flip(basis(thumb,cross(thumb,fingers))),
       ua:flip(basis(minus(g('fa1'),g('ua1')),arm)),fa:flip(basis(minus(g('hand'),g('fa1')),arm)),
       th:flip(basis(minus(g('shin'),g('th1')),leg)),sh:flip(basis(minus(g('foot'),g('shin')),leg))}
@@ -89,7 +91,8 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
   // A shaft is the axis a closed hand holds. Without one the hand keeps
   // the lateral axis of its frame.
   // Standing, the pelvis stays level under the chest as in the bound pose.
-  function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false){
+  // A gesture can say which way a palm looks; otherwise the easier side wins.
+  function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false,palms:(V|undefined)[]=[]){
     const trunk=frames[0],chest:M=[trunk.x,trunk.y,trunk.z],root=trunk.p
     const inChest=(p:V)=>plus(root,times(chest,minus(p,j.pelvis)))
     put('chest',chest,inChest(j.chest),j.chest)
@@ -139,9 +142,10 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
         const gain=near(fist)-near(other)
         if(!thumbs[i])thumbs[i]=gain<0?-1:1
         else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
-        if(thumbs[i]<0)fist=other
+        const shown=palms[i]
+        if(shown?dot(times(other,q.palm),shown)>dot(times(fist,q.palm),shown):thumbs[i]<0)fist=other
         // With nothing to hold, no forearm turns the palm further than this.
-        if(standing){
+        if(standing&&!shown){
           const bone=unit(minus(minus(grip,times(fist,q.reach)),joint))
           const own=compose(basis(bone,hinge.normal),q.fa)
           const flat=(v:V)=>unit(plus(v,bone,-dot(v,bone)))
