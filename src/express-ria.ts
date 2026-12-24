@@ -239,7 +239,7 @@ export function expressRia(scene:T.Scene,pieces?:T.BufferGeometry[]){
       edge=Math.max(edge,s*(at(s,d-dz,0).x-dx))
     }
     const toe=notch*(.54+.45*noise(.075*d,s*23))
-    put((few?small:large)[k],rnd()<.41?0x736e69:0xb1a794,s*(edge+.1+toe),h*(.21*rnd()-.068),-d,w,h,l,yaw,roll)
+    put((few?small:large)[k],rnd()<.41?0x736e69:0xb1a794,s*(edge+.16+toe),h*(.21*rnd()-.068),-d,w,h,l,yaw,roll)
   }
   for(const s of [-1,1]){
     // Wet joints at the toe, larger leaning blocks above them. Keep the

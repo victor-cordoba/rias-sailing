@@ -132,6 +132,30 @@ body.express>:is(header,footer,#lesson,#game-chart),body.express.glass::before,b
   #express #express-controls #turbo{padding:0 17px}
 }
 
+/* The title on its two bands, over the ria. A solid night covers the first
+   frames. Bands and words come from opposite sides, rest and leave. */
+#express #express-intro{--u:min(100vw,92vh);position:absolute;inset:0;z-index:9;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;
+  background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:none;outline:0}
+#express-intro::before{content:'';position:absolute;inset:0;background:var(--ink);transition:opacity .5s}
+#express-intro.go::before{opacity:0}
+#express-intro span{position:absolute;left:-20vw;right:-20vw;display:grid;place-items:center;height:calc(var(--u)*.4);rotate:-9deg;visibility:hidden}
+#express-intro span:first-child{bottom:calc(44% - var(--u)*.02);background:var(--hot);border-top:calc(var(--u)*.022) solid var(--ink);--side:1}
+#express-intro span:last-child{top:calc(56% - var(--u)*.02);height:calc(var(--u)*.36);background:var(--ink);border-top:calc(var(--u)*.03) solid var(--gold);border-bottom:calc(var(--u)*.03) solid var(--gold);--side:-1;--late:.16s}
+#express-intro b{font:900 calc(var(--u)*.252)/1 var(--race);letter-spacing:-.01em;text-transform:uppercase;color:var(--cream);white-space:nowrap;
+  text-shadow:.012em .012em 0 var(--ink),.024em .024em 0 var(--ink),.036em .036em 0 var(--ink),.048em .048em 0 var(--ink),.06em .06em 0 var(--ink)}
+#express-intro span:last-child b{font-size:calc(var(--u)*.212);color:var(--gold);text-shadow:.012em .012em 0 var(--hot),.024em .024em 0 var(--hot),.036em .036em 0 var(--hot),.048em .048em 0 var(--hot)}
+#express-intro.go span{visibility:visible;animation:band-in .34s calc(.25s + var(--late,0s)) cubic-bezier(.1,.9,.2,1) both,band-out .34s calc(2.12s + var(--late,0s)*.4) cubic-bezier(.6,0,.9,.4) forwards}
+#express-intro.go b{animation:word-in .62s calc(.42s + var(--late,0s)) cubic-bezier(.2,1.35,.4,1) both}
+@keyframes band-in{from{transform:translateX(calc(var(--side)*140vw))}to{transform:none}}
+@keyframes band-out{to{transform:translateX(calc(var(--side)*-140vw))}}
+@keyframes word-in{from{transform:translateX(calc(var(--side)*110vw)) skewX(calc(var(--side)*-24deg))}to{transform:none}}
+#express.arriving>*:not(#express-intro){visibility:hidden}
+#express.choosing:not(.arriving) #express-pick{animation:pick-in .42s cubic-bezier(.15,.9,.3,1)}
+@keyframes pick-in{from{opacity:0;transform:translateY(60px)}}
+@media(prefers-reduced-motion:reduce){
+  #express-intro,#express-intro *{animation:none!important;transition:none!important}
+}
+
 /* Selector in the racing style of the crew: the name on bands behind the boat
    (express-sign.ts), one line, slanted portraits and one big button. */
 #return-sail svg{display:none;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

@@ -94,7 +94,7 @@ export function landingBeach(scene:T.Scene,pieces?:T.BufferGeometry[]){
     const w=4.6+rnd()*8,h=w*(.95+rnd()*.3)
     sites.push({x,z:-d,y:inletFloor(x,d)-.05*h,w,h})
   }
-  const grove=stand(),woods=new T.InstancedMesh(species(grove.geometry,sites,s=>Math.floor(3.999*noise(s.x/23,s.z/19))),grove.material,sites.length)
+  const grove=stand(),woods=new T.InstancedMesh(species(grove.geometry,sites.map(s=>({x:s.x+pierX,z:s.z-goal})),s=>Math.floor(3.999*noise(s.x/23,s.z/19))),grove.material,sites.length)
   grove.geometry.dispose()
   pose.rotation.set(0,0,0)
   sites.forEach((s,i)=>{

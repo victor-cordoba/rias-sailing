@@ -12,8 +12,8 @@ export type Rocks={large:Boulder[],small:Boulder[],material?:T.Material}
 // Its outermost corners, enough to keep a leaning stone out of the lane.
 function corners(shape:T.BufferGeometry){
   const p=shape.attributes.position as T.BufferAttribute,found=new Set<number>(),way=new T.Vector3(),v=new T.Vector3()
-  for(let k=0;k<90;k++){
-    const y=1-2*(k+.5)/90,r=Math.sqrt(1-y*y)
+  for(let k=0;k<260;k++){
+    const y=1-2*(k+.5)/260,r=Math.sqrt(1-y*y)
     way.set(r*Math.cos(k*2.39996),y,r*Math.sin(k*2.39996))
     let best=-Infinity,at=0
     for(let i=0;i<p.count;i++){

@@ -69,7 +69,8 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       </button>
       <button id="turbo" aria-label="Mantén pulsado para activar el turbo">Turbo ››</button>
     </div>
-    <div id="express-result" hidden><strong></strong><p></p><button id="again">Otra carrera</button></div>`
+    <div id="express-result" hidden><strong></strong><p></p><button id="again">Otra carrera</button></div>
+    <button id="express-intro" aria-label="Fariña Express. Toca para elegir patrón"><span><b>Fariña</b></span><span><b>Express</b></span></button>`
   document.body.append(gui)
   const el=(id:string)=>gui.querySelector<HTMLButtonElement>('#'+id)!
   const sacks=Array.from(gui.querySelectorAll('.hold i'))
@@ -294,7 +295,22 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   window.addEventListener('resize',resharpen)
   select(false)
   gui.showModal()
-  el('express-start').focus({preventScroll:true})
+  // The title comes in big over the ria and makes way for the selector. It
+  // waits for the first frames, which build the scene.
+  const opening=el('express-intro'),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+  let entering=0,curtain=0
+  function settle(){
+    if(entering<0)return
+    entering=-1
+    clearTimeout(curtain)
+    opening.remove()
+    gui.classList.remove('arriving')
+    since=0
+    if(s.phase==='select')el('express-start').focus({preventScroll:true})
+  }
+  opening.onclick=settle
+  gui.classList.add('arriving')
+  opening.focus({preventScroll:true})
   sharpen()
   view.warm()
   // The number belongs to the race clock, so a pause also freezes it.
@@ -317,9 +333,13 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
   return (dt:number)=>{
     audioTools()
     if(pace.frame(dt,s.phase==='select'||s.phase==='loading'))sharpen()
+    if(entering>=0&&++entering===4){
+      opening.classList.add('go')
+      curtain=window.setTimeout(settle,still?1400:2550)
+    }
     if(s.phase==='select'){
       swap=Math.min(1,swap+dt*2.2)
-      since+=dt
+      since=entering<0?since+dt:-1
       spin*=Math.exp(-dt*4.2)
       if(visit>0&&!grab){
         visit-=dt
@@ -328,7 +348,7 @@ export function expressGame(renderer:WebGPURenderer,output:GameSound,leave:()=>v
       near+=(Number(facing)-near)*(1-Math.exp(-dt*4.5))
       if(near<.002)near=0
       if(!grab){
-        angle+=(.11*(1-near)+spin)*dt
+        angle+=((entering<0?.11:-.34)*(1-near)+spin)*dt
         // Come round to the bow to meet his eyes.
         if(facing&&Math.abs(spin)<.05)angle+=Math.atan2(Math.sin(2.8-angle),Math.cos(2.8-angle))*(1-Math.exp(-dt*3))
       }

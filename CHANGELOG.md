@@ -4,6 +4,8 @@
 
 - **Gaspar y los arroaces se anuncian de viva voz**. Un bocadillo pequeño, de Gaspar o de quien lleva el timón, en vez del aviso.
 - **Avisos más ligeros**. Los de seguridad y navegación siguen en su sitio, en una sola tarjeta translúcida con lo que pasa y qué hacer.
+- **Fariña Express, más real**. Las orillas estrenan las rocas escaneadas y el arbolado de la costa de verdad, el monte y los acantilados salen de fotografías, y las casas y el muelle llevan desgaste, verdín, tejas y la luz de sus farolas. La playa de llegada tiene su pinar.
+- **Entrada de Fariña Express**. El título llega en grande sobre dos bandas y deja paso al selector. Un toque lo salta.
 - **El selector de patrón de Fariña Express, a juego**. El nombre va en grande sobre las bandas de color, detrás del barco, y se pasa con flechas o tocando una cara. En pantallas bajas se compacta para que el barco y el patrón se vean enteros.
 - **El selector de tripulantes, en modo regata**. Se pasa de uno en uno con flechas. El nombre entra de golpe sobre bandas de color inclinadas, detrás de cada persona, con su frase debajo. Las caras de todos siguen a la vista y se sube con **¡A bordo!**
 

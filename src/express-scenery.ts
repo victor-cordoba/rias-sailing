@@ -47,7 +47,9 @@ export function shoreFinish(sand?:T.DataTexture){
   const ground=weathered(stoneMap(),sand?9.7:6.1),patches=sample(stoneMap(),positionWorld.xz.div(47)).r
   const scrub=smoothstep(.34,.8,ground).mul(.8).add(patches.mul(.55)).mul(smoothstep(.4,3,h))
     .add(smoothstep(.4,3,h).oneMinus())
-  coast.colorNode=(sand?materialColor.rgb:photoGround()).mul(mix(vec3(.3,.37,.37),vec3(.78,.8,.82),dry).add(foam.mul(1.1))).mul(sand?scrub:1)
+  // Behind the sand the hill grows the same scrub and granite as the ria.
+  const inland=smoothstep(2.6,5.2,h.add(patches.sub(.5).mul(1.6)))
+  coast.colorNode=(sand?mix(materialColor.rgb,photoGround().mul(.8),inland):photoGround()).mul(mix(vec3(.3,.37,.37),vec3(.78,.8,.82),dry).add(foam.mul(1.1))).mul(sand?mix(scrub,float(1),inland):1)
   if(coast instanceof T.MeshStandardNodeMaterial){
     coast.roughnessNode=dry.mul(.5).add(.36)
     coast.emissiveNode=vec3(1.05,.6,.2).mul(attribute('headlights','float')).mul(materialColor.r)
