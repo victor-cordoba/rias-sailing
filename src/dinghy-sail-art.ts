@@ -64,14 +64,17 @@ function plainSail(c:Brush){
   outline(c,[[.35,3.42],[.8,3.12],[1.45,3.2],[1.9,3.52],[1.4,3.42],[.8,3.5]],'#15384d')
 }
 
-// La bandera de los tercios sobre el paño blanco: el aspa roja de Borgoña,
-// derecha, y debajo el león de púrpura, rampante y coronado de oro.
+// La bandera de los tercios arriba, con el aspa roja de Borgoña, y debajo
+// el paño rojo con el león blanco, rampante y coronado de oro.
 function lionSail(c:Brush){
-  const bone='#f1e9d6',red='#b3151d',gold='#e0a526',purple='#4b2060'
+  const bone='#f1e9d6',red='#b3151d',gold='#e0a526'
+  // Arriba, la bandera: el aspa roja sobre blanco. Debajo, todo el paño rojo.
   flood(c,bone)
+  below(c,2.8,2.92,.1,gold)
+  below(c,2.87,2.99,.1,red)
   // Dos troncos cruzados; los nudos miran hacia cada punta.
   c.save()
-  c.translate(.62,2.26)
+  c.translate(.62,2.2)
   for(const turn of [Math.PI/4,-Math.PI/4]){
     c.save();c.rotate(turn)
     c.fillStyle=red;c.fillRect(-.62,-.05,1.24,.1)
@@ -80,16 +83,15 @@ function lionSail(c:Brush){
     c.restore()
   }
   c.restore()
+  // El león, blanco y coronado de oro.
   c.save()
-  c.translate(.25,2.97);c.scale(.0088,.0088)
-  c.fillStyle=purple;c.fill(new Path2D(lionRampant),'evenodd')
+  c.translate(.27,3.22);c.scale(.0079,.0079)
+  c.fillStyle=bone;c.fill(new Path2D(lionRampant),'evenodd')
   c.translate(112,6);c.rotate(-.2)
   shape(c,[[-15,0],[-18,-17],[-8,-8],[0,-21],[8,-8],[18,-17],[15,0]],gold)
   for(const x of [-18,0,18])disc(c,x,x?-18:-22,2.8,gold)
   c.restore()
-  // Rojo, gualda y rojo en el pujamen y en el puño de driza.
-  below(c,4.8,4.86,.06,red);below(c,4.88,4.94,.06,gold);below(c,4.99,5.05,.06,red)
-  c.fillStyle=red;c.fillRect(-1,-1,5,2.02);c.fillStyle=gold;c.fillRect(-1,1.02,5,.07)
+  below(c,4.9,4.96,.06,gold)
   sleeve(c,red)
 }
 
