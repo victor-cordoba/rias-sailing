@@ -38,7 +38,7 @@ const jab=(t:number,from:number)=>t<from?0:Math.exp(-5.5*(t-from))*Math.sin(13*(
 export type Fist={side:0|1,from:PoseName,to:PoseName,blend:Blend}
 // The pose with one arm up and the head on the other boat, and what the
 // fingers of that hand do. `eased` says the port hand lay open on the knee.
-export function rudePose(frames:Frame[],shafts:(V|undefined)[],w:Rude,eased=false):{frames:Frame[],shafts:(V|undefined)[],palms:(V|undefined)[],fist:Fist}{
+export function rudePose(frames:Frame[],shafts:(V|undefined)[],w:Rude,eased=false):{frames:Frame[],shafts:(V|undefined)[],hand:0|1,palm:V|undefined,fist:Fist}{
   const end=rudeTime(w.hold),t=w.t
   const k=w.hand??(shafts[0]&&!shafts[1]?1:!shafts[0]&&shafts[1]?-1:(w.bearing??-90)<0?-1:1),i=k<0?0:1,f=k<0?2:8
   const bearing=(w.bearing??90*k)*rad
@@ -67,8 +67,8 @@ export function rudePose(frames:Frame[],shafts:(V|undefined)[],w:Rude,eased=fals
   const reach=facing+Math.max(k>0?-2.5:-.55,Math.min(k>0?.55:2.5,wrap(-bearing-facing)))
   const to=level([-Math.sin(reach),0,-Math.cos(reach)])
   const side=cross(up,to)
-  const elbow=plus(plus(plus(shoulder,to,.25+.03*shove),up,.0+.035*shove),side,-.05*k)
-  const fist=plus(plus(elbow,up,.285+.035*shove),to,.08+.025*shove)
+  const elbow=plus(plus(plus(shoulder,to,.24+.03*shove),up,.07+.035*shove),side,-.04*k)
+  const fist=plus(plus(elbow,up,.29+.035*shove),to,.07+.025*shove)
   const was=frames[f+2],bent=frames[f+1]
   const joint=mix(bent.p,elbow,rise),grip=mix(was.p,fist,rise)
   next[f]={...frames[f],y:minus(joint,shoulder)}
@@ -79,9 +79,8 @@ export function rudePose(frames:Frame[],shafts:(V|undefined)[],w:Rude,eased=fals
   held[i]=unit(mix(dot(old,axis)<0?scale(old,-1):old,axis,rise))
   // Fingers: first the fist closes hard, then the middle one comes out.
   const start:PoseName=eased&&i===0?'suelta':'puño',shut=smooth(.05,.3,t)*(1-smooth(end-.3,end-.05,t))
-  // Once the arm is on its way the palm looks back at him.
-  const palms:(V|undefined)[]=[undefined,undefined]
-  if(rise>.25)palms[i]=scale(them,-1)
-  return {frames:next,shafts:held,palms,fist:out>0?{side:i,from:'cerrada',to:'peineta',blend:[out,out,out,out,out]}:
+  // Once the arm is on its way the palm looks back at him and the back of
+  // the hand at the other boat.
+  return {frames:next,shafts:held,hand:i,palm:rise>.25?scale(them,-1):undefined,fist:out>0?{side:i,from:'cerrada',to:'peineta',blend:[out,out,out,out,out]}:
     {side:i,from:start,to:'cerrada',blend:[shut,shut,shut,shut,shut]}}
 }

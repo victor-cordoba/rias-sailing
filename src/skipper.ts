@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {bodyFor,bodyPending,dress} from './crew-body.ts'
+import {bodyFor,bodyPending,dress,type Palm} from './crew-body.ts'
 import {harnessFor} from './harness.ts'
 import {atEase,copied,handsFor,onFeet,type Standing} from './crew-stand.ts'
 import {articulate,fingersFor,type Lively} from './crew-fingers.ts'
@@ -702,7 +702,9 @@ function figure(id:SkipperId,harness=false){
       shown=true
       // The harness is buckled to the usual body: it follows the same pose.
       if(fitted&&person===lively)body?.solve(frames,shafts)
-      person?.solve(frames,shafts,false,act.palms)
+      const palms:(Palm|undefined)[]=[undefined,undefined]
+      if(act.palm)palms[act.hand]={out:knuckles!.palm[act.hand],to:act.palm}
+      person?.solve(frames,shafts,false,palms)
     }else{
       if(shown)afoot?.reset()
       shown=false

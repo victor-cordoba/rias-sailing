@@ -26,16 +26,19 @@ id=sys.argv[1]
 p=Person(id)
 M=np.array([[-1,0,0],[0,0,1],[0,1,0]],float) # del cuerpo a los ejes del juego
 # Grados de cada falange hacia la palma (índice, corazón, anular, meñique), abanico y pulgar.
+# La mano en reposo tiene los dedos abiertos en abanico: al cerrar el puño se juntan (abanico negativo).
 # El pulgar apunta cada falange hacia (dedos, palma, índice). Con el corazón estirado, el anular
 # y el índice no cierran del todo: comparten tendones con él.
-FIST=((80,98,62),(84,100,64),(82,100,64),(80,96,62))
+FIST=((84,100,62),(88,102,64),(86,102,64),(84,98,62))
+# El pulgar se dobla por delante de los dedos cerrados y se apoya en ellos: desde el dorso casi no asoma.
+THUMB=((.62,.70,.35),(.61,.61,-.50),(.17,-.17,-.97))
 POSES={
     'suelta':([(20+2.5*(g-2),30+2.5*(g-2),18+2.5*(g-2)) for g in (2,3,4,5)],0,None),
-    'cerrada':(FIST,0,((.78,.48,.38),(.74,.58,-.30),(.34,.22,-.90))),
-    'peineta':(((72,100,58),(-7,2,3),(66,98,58),(78,96,60)),0,((.78,.48,.38),(.74,.58,-.30),(.34,.22,-.90))),
+    'cerrada':(FIST,-7,THUMB),
+    'peineta':(((76,102,60),(-6,2,3),(70,100,60),(82,98,60)),-7,THUMB),
 }
 names=['puño']+list(POSES)
-bones=[];parent=[];pivot=[];axis=[];finger=[];quats={n:[] for n in names};chunks=[]
+bones=[];parent=[];pivot=[];palm=[];finger=[];quats={n:[] for n in names};chunks=[]
 raw=open(OUTPUT+id+'.bin','rb').read();n=struct.unpack_from('<I',raw,4)[0];H=json.loads(raw[8:8+n]);A=H['arrays']
 get=lambda k,t,c:np.frombuffer(raw,t,A[k][1]//np.dtype(t).itemsize,8+n+A[k][0]).reshape(-1,c)
 lo,hi=map(np.array,H['box']);P=lo+(hi-lo)*get('position','<u2',3)/65535
@@ -72,7 +75,7 @@ for sd in ('.L','.R'):
                 if j==1 and fan:Qb=Qb@rot(nrm*away,(3.3-g)*fan)
             Q[b]=Qb
         return Q
-    base=len(bones)
+    base=len(bones);palm.append([round(float(x),5) for x in B@nrm]) # hacia fuera de la palma, con el cuerpo del archivo
     for name in names:
         Q=pose(name)
         for b in own:
@@ -103,7 +106,7 @@ body=[V.astype('<u2').tobytes(),cat(1).astype('<f4').tobytes(),cat(2).astype('<f
     np.c_[np.round(cat(3)*127),np.zeros(len(V))].astype('i1').tobytes(),cat(4).astype('u1').tobytes(),
     np.round(cat(5)*255).astype('u1').tobytes(),np.array(pivot).astype('<f4').tobytes(),
     np.array([quats[k] for k in names]).astype('<f4').tobytes()]
-head=json.dumps({'vertices':len(V),'left':len(chunks[0][0]),'body':H['vertices'],'bones':bones,'parent':parent,'finger':finger,'poses':names},ensure_ascii=False).encode()
+head=json.dumps({'vertices':len(V),'left':len(chunks[0][0]),'body':H['vertices'],'bones':bones,'parent':parent,'finger':finger,'palm':palm,'poses':names},ensure_ascii=False).encode()
 head+=b' '*(-len(head)%4)
 open(OUTPUT+id+'-dedos.bin','wb').write(struct.pack('<II',0x31444544,len(head))+head+b''.join(pad(b) for b in body))
 print(id,'dedos',sum(len(pad(b)) for b in body)+len(head)+8,'bytes')

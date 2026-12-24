@@ -8,7 +8,8 @@ import type {Role} from './crew-greet.ts'
 // vertex of the hands needs to follow them. See scripts/tripulacion/dedos.py.
 // Poses blend by turning the bones, so a finger bends at its knuckles and
 // keeps its length on the way.
-export type Fingers={vertices:number,left:number,body:number,bones:string[],parent:number[],finger:number[],poses:string[],
+// `palm` points out of each palm, port hand first, in the bound pose of the body.
+export type Fingers={vertices:number,left:number,body:number,bones:string[],parent:number[],finger:number[],palm:[number,number,number][],poses:string[],
   index:Uint16Array,rest:Float32Array,still:Float32Array,normal:Int8Array,bone:Uint8Array,weight:Uint8Array,
   pivot:Float32Array,turns:Float32Array}
 export type PoseName='puño'|'suelta'|'cerrada'|'peineta'
@@ -17,7 +18,7 @@ export function parseFingers(data:ArrayBuffer):Fingers{
   const view=new DataView(data)
   if(view.getUint32(0,true)!==0x31444544)throw new Error('Dedos ilegibles')
   const size=view.getUint32(4,true)
-  const head=JSON.parse(new TextDecoder().decode(new Uint8Array(data,8,size))) as Pick<Fingers,'vertices'|'left'|'body'|'bones'|'parent'|'finger'|'poses'>
+  const head=JSON.parse(new TextDecoder().decode(new Uint8Array(data,8,size))) as Pick<Fingers,'vertices'|'left'|'body'|'bones'|'parent'|'finger'|'palm'|'poses'>
   let o=8+size
   const take=(bytes:number)=>{const from=o;o+=Math.ceil(bytes/4)*4;return data.slice(from,from+bytes)}
   const n=head.vertices,b=head.bones.length
