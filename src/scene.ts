@@ -62,10 +62,10 @@ import * as T from 'three/webgpu'
 import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
-import {winchZ} from './sheet-route.ts'
 import {bowMount,helmMount,shoulder,wideField,winchMount,winchField} from './cameras.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
+import {winchZ} from './sheet-route.ts'
 
 export async function makeScene(){
   T.DefaultLoadingManager.setURLModifier(url=>stamped(url))
@@ -172,7 +172,7 @@ export async function makeScene(){
   const inverse=new T.Matrix4(),touch=new T.Vector3()
   const plane=new T.Plane(new T.Vector3(0,1,0),-1.02)
   const focus=new T.Vector3()
-  let active:BoatId='j80',pivot=4.045,eyeY=2.1
+  let active:BoatId='j80',pivot=2.93,eyeY=2.1
   let wheelSide=1,wheelAngle=0,wheelTurn=0,grab=0,catHelm=0
   function helmView(active:boolean,steer:(n:number)=>void){
     if(inspect&&drag!==undefined)tillerInput(0)
@@ -457,9 +457,11 @@ export async function makeScene(){
       if(cat)focus.set(...traveller(s.boom))
       else if(cruiser)focus.set(1.345,1.88,2.97)
       else if(dinghy)focus.set(0,.198,.29)
-      else focus.set(.766,.92,winchZ-.017)
+      else focus.set(.766,.92,.243)
       const elevation=T.MathUtils.clamp(.64+pitch,.31,1.39)
       const radius=(cat?.50:dinghy?.465:.595)*Math.max(1,1.08/camera.zoom)
+      // The J/80 winches stand further aft than that first estimate.
+      if(active==='j80')focus.z=winchZ-.017
       const reach=radius*Math.cos(elevation)
       camera.position.set(-reach*Math.sin(orbit),radius*Math.sin(elevation),reach*Math.cos(orbit)).add(focus)
       camera.position.applyQuaternion(boat.quaternion).add(boat.position)
