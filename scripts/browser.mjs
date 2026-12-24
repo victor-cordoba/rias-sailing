@@ -486,7 +486,7 @@ async function check(width, height, built = false, extra = false) {
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
       await capture('cana')
       const cdp=await page.context().newCDPSession(page)
-      const deck=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{id:8,x,y:height*.5}]:[]})
+      const deck=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{id:8,x,y:height*.7}]:[]})
       await deck('touchStart',width*.5)
       await deck('touchMove',width*.62)
       await page.waitForFunction(()=>+document.querySelector('#tiller').value>5)
