@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
-import {bracket,sheaveRadius,type sheetRoute} from './sheet-route.ts'
+import {bracket,leadEye,sheaveRadius,type sheetRoute} from './sheet-route.ts'
 import type {batch} from './deck.ts'
-import {sheaves,turnOf} from './sheaves.ts'
+import {sheaves,shells,turnOf} from './sheaves.ts'
 
 type Parts=ReturnType<typeof batch>
 type Block=ReturnType<typeof sheetRoute>['car']
@@ -25,9 +25,16 @@ export function blockFeet(metal:Parts,cruiser:boolean,side:number){
       metal.box(u,foot+.016,v+sign*.044,.002,.0007,.009,graphite)
     }
     metal.disc(u,foot+.011,v,.019,.009,inox)
-    const crown=!lower&&cruiser ? .047 : 0
-    metal.disc(u,foot+.02,v,.009,y+crown-foot-.02,alloy)
-    if(x!==u||v!==z)metal.rod([u,y+crown,v],[x,y,z],.009,alloy)
+    if(!lower){
+      // The lead block hangs from an eye on a short pillar, not from its axle.
+      const eye=leadEye(cruiser,side)[1]
+      metal.disc(u,foot+.02,v,.009,eye-foot-.02,alloy)
+      if(x!==u||v!==z)metal.rod([u,eye-.004,v],[x,eye-.004,z],.007,alloy)
+      metal.disc(x,eye-.007,z,.0075,.014,inox)
+      continue
+    }
+    metal.disc(u,foot+.02,v,.009,y-foot-.02,alloy)
+    if(x!==u||v!==z)metal.rod([u,y,v],[x,y,z],.009,alloy)
   }
 }
 
@@ -58,10 +65,14 @@ export function sheetBlocks(group:T.Group){
   mesh.frustumCulled=false
   group.add(mesh)
   const wheels=sheaves(group,4,'Roldanas de las escotas')
+  // Side plates of the two lead blocks, from the eye to beyond the wheel.
+  const cases=shells(group,2,'Motones de las escotas'),head=new T.Vector3()
   const pose=new T.Object3D(),up=new T.Vector3(0,1,0)
-  /** `run` is the length of sheet between the clew and this block. */
-  return (i:number,{hub,axis}:Block,run:number)=>{
+  /** `run` is the length of sheet between the clew and this block. A block
+   * that hangs from an `eye` gets its plates. */
+  return (i:number,{hub,axis}:Block,run:number,eye?:T.Vector3)=>{
     wheels.set(i,hub,axis,sheaveRadius,turnOf(run,sheaveRadius),.019)
+    if(eye)cases.set(i>>1,hub,axis,head.subVectors(eye,hub),sheaveRadius,.019)
     pose.position.copy(hub)
     pose.quaternion.setFromUnitVectors(up,axis)
     pose.updateMatrix()
