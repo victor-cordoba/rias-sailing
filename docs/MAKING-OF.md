@@ -34,6 +34,7 @@
   <a href="#mapa"><img src="proceso/ui/ir-ria.svg" height="36" alt="The ría"></a>
   <a href="#flota"><img src="proceso/ui/ir-fleet.svg" height="36" alt="The boats"></a>
   <a href="#gente"><img src="proceso/ui/ir-crew.svg" height="36" alt="The crew"></a>
+  <a href="#antes"><img src="proceso/ui/ir-before.svg" height="36" alt="Before and after"></a>
   <a href="#errores"><img src="proceso/ui/ir-wrong.svg" height="36" alt="What went wrong"></a>
   <a href="#creditos"><img src="proceso/ui/ir-credits.svg" height="36" alt="Credits"></a>
 </p>
@@ -42,17 +43,17 @@
 
 ![The same boat in versions 0.1.0, 0.4.0, 0.10.0 and 0.15.0](proceso/evolucion-barco.jpg)
 
-<p align="center">From the first prototype to 0.15.0 in under two days.</p>
+<p align="center">From the first prototype to 0.15.0 in under two days. See <a href="#antes">Before and after</a> for what came next.</p>
 
 <a name="cifras"></a>
 
 ## In numbers
 
-<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="221 commits on main, 29 pull requests, 30 versions, 412 automated tests, 27,800 lines of TypeScript and about 30 hours of activity"></p>
+<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="438 commits, 33 pull requests, 37 versions, 563 automated tests, 36,700 lines of TypeScript and about 40 hours of activity"></p>
 
-These figures cover `main` up to the release of the new front page, on 23 December 2026.
+These figures were taken while preparing 0.21.0, on 24 December 2026.
 
-> **Where the 30 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 202 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 29.7 hours. A 45-minute limit gives 25.4 and a 90-minute limit gives 30.9.
+> **Where the 40 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 345 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 39.3 hours. A 45-minute limit gives 35.0 and a 90-minute limit gives 40.6.
 >
 > They show when the repository was active, not hours of a person typing. The AIs also worked at night, sometimes on several tasks at once. Anything before the first commit, such as the research, is not included.
 
@@ -62,7 +63,7 @@ These figures cover `main` up to the release of the new front page, on 23 Decemb
 | --- | --- |
 | **León** | Had the idea, ran the project from an iPad, tested, chose and sent things back. His friends kept adding requests in a group chat. |
 | **Codex, with GPT Astra 6.3** | Built the foundations: the engine, the ría, the four boats, the race, the sailing school and the first Fariña Express, from 0.1.0 to 0.13.0. Later it came back to model the boats in Blender. |
-| **Claude Opus 5.6** | Took over at 0.14.0: tacking, an upwind race course, light and sea, modelled people, trees, Gaspar, the new Fariña Express and this documentation. |
+| **Claude Opus 5.6** | Took over at 0.14.0: tacking, an upwind race course, light and sea, modelled people, a coast with real buildings, Gaspar, the new Fariña Express, seamanship, the night and this documentation. |
 
 The commits do not say which GPT model Codex used. That detail comes from León.
 
@@ -95,8 +96,12 @@ flowchart LR
 | 22 Dec, 17:23 | 0.13.0 | Cat 16 with trapeze and the coast from Bouzas to Coruxo. |
 | 22 Dec, 23:38 | 0.14.0 | Claude joins. All four boats can tack and the race gets an upwind leg. |
 | 23 Dec, 01:07 | 0.15.0 | Modelled people, forests, new light and a rebuilt Fariña Express. |
+| 23 Dec, 09:06 | 0.16.0 → 0.17.0 | Boats with wood, cloth and metal. New cover, 3D crew selector and Sito Miñanco. |
+| 23 Dec, 14:43 | 0.18.0 | The new sea, with a real seabed and light worked out per pixel. |
+| 23 Dec, 20:41 | 0.19.0 | Infiesta comes aboard, Gaspar sits down and Fariña Express gets a story. |
+| 24 Dec | 0.20.0 → 0.21.0 | Real buildings and terrain, spinnaker, engine, reefs and nights with a moon and lighthouses. |
 
-📒 **[All 221 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
+📒 **[All 438 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -202,7 +207,7 @@ This is the hardest part. A face that is "almost" right stands out far more than
 | Size | 62.6 MB | about 2 MB |
 | Cost | 12 credits | — |
 
-The likeness improved a lot. On the other hand, the back of the head is invented, because the generator only saw the face, and the file is far too heavy for a phone. It was then cleaned up and slimmed down in Blender. The heads arrive in 0.16.0.
+The likeness improved a lot. On the other hand, the back of the head is invented, because the generator only saw the face, and the file is far too heavy for a phone. It was then cleaned up and slimmed down in Blender. The heads arrived in 0.17.0.
 
 ## Fariña Express
 
@@ -210,11 +215,75 @@ The likeness improved a lot. On the other hand, the back of the head is invented
 
 It started as a hidden joke and ended up with its own menu entry. In 0.10.0 it was all neon. In 0.12.0 it gained shores and foam. In 0.15.0 the sea reflects the moon and the street lamps, there is a countdown and you can choose your machine. The resolution adapts to your phone.
 
+Version 0.17.0 brought Sito Miñanco, with a made-up face, and Gaspar's own song. Version 0.19.0 added a story told in speech balloons that come from whoever is talking.
+
+## The night
+
+![A J/80 in front of the full moon, with Vigo lit up behind](proceso/noche-luna.jpg)
+
+The moon and stars are worked out for a specific date. Lighthouses flash at their real rhythm and boats carry their lights. Windows light up in buildings all around the ría.
+
+During testing, a pale striped band showed up along the shore. The city lights were merging in the reflection when the water was calm. They were separated before release.
+
 ## The logo
 
 ![Twelve numbered sketches](proceso/logos.jpg)
 
 Twelve sketches made with AI help. The winner was **02, "A toda vela"** ("Full sail"), later redrawn as vector art with the real outline of the Cíes. The game's colours come from it too. [See the brand notebook (Spanish)](opciones-logos/).
+
+<p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
+
+<a name="antes"></a>
+
+## Before and after
+
+Almost everything was done more than once. These are game screenshots, nearly always taken from the same spot. The labels are in Spanish: *antes* means before and *ahora* means now.
+
+### The coast
+
+![San Martiño before and after: the beach, the stone hut and the old pier](proceso/antes-san-martino.jpg)
+
+**San Martiño.** The sand was a flat patch. It now has a wet shoreline, scanned rocks under a CC0 licence, a pine wood, a hut and a pier. León's photos were used as reference and are not in the game.
+
+![Monteferro and Cabo Home before and after](proceso/antes-cabos.jpg)
+
+**The headlands.** Monteferro and Cabo Home swap plain white and loose stones for granite, scrub and soil.
+
+![Baiona before and after: the Monterreal walls and the harbour](proceso/antes-baiona.jpg)
+
+![Central Vigo, Cangas and Baiona from the air, before and after](proceso/antes-ria.jpg)
+
+**The whole ría.** Buildings stand where they really are, with their own footprint, height and roof colour. The 2-metre terrain, the heights and the 2023 aerial photo come from the Xunta, the Galician government. Windows and façades are made up. *Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.*
+
+### The sea
+
+![San Martiño and Rodas before and after: the seabed shows through the water](proceso/antes-mar.jpg)
+
+**A real seabed.** The colour of the water comes from its depth, using EMODnet data, and is worked out for every pixel. The light follows the same wave that moves the boat.
+
+![San Martiño before and after, with rocks under the water](proceso/antes-fondo.jpg)
+
+**Rocks underwater.** The second round added rocks and seaweed to the coves of the Cíes.
+
+### The boats
+
+![Winches, mast and guardrails before and after](proceso/antes-metal.jpg)
+
+**Metal that looks like metal.** Masts, winches and guardrails lose their bluish tint.
+
+![Bow foam on the Cat 16 before and after](proceso/antes-espuma.jpg)
+
+**Bow foam.** It used to be a rectangle. Now it opens in a V.
+
+### The crew
+
+![Gaspar at the helm of all four boats, before and after](proceso/antes-gaspar-timon.jpg)
+
+**A dolphin sitting down.** His tail bends over the bench and no longer goes through the cockpit.
+
+| ![Hands on the tiller, before and after](proceso/antes-manos.jpg) | ![The back of Gabi's and Grumete Patoso's heads, before and after](proceso/antes-nucas.jpg) |
+| :---: | :---: |
+| The fist wraps around the tiller and the other hand rests | Gabi's cap peak is back and Patoso's hair ends cleanly |
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -234,10 +303,11 @@ Twelve sketches made with AI help. The winner was **02, "A toda vela"** ("Full s
 | **The cloud environment would not start.** | For a while the work went through GitHub without a terminal, with a written list of what was untested. | Saying "I have not checked this" prevents nasty surprises. |
 | **The server recompressed the map photos.** | Those tiles are now stored with a `.bin` extension. | Check what reaches the browser, not just what you upload. |
 | **The old crew member showed up when paused.** The new one finished downloading and nothing redrew the scene. | The scene redraws as each model arrives. | Pause needs testing too. |
+| **The game froze on phones.** A piece of Gaspar's data used a word that WebGPU reserves, and the whole frame was lost. | Another name, plus a guard that skips only the object that fails. | The tests ran on WebGL and the phone on WebGPU. Now both are tested. |
 
 ## How we tested it
 
-- **412 automated tests** for physics, coast, collisions, racing and models.
+- **563 automated tests** for physics, coast, collisions, racing and models.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.
@@ -266,6 +336,8 @@ You need Node 24. Blender and Python are only required to regenerate models or t
 | Resource | Use | Licence |
 | --- | --- | --- |
 | [IGN, PNOA and Xunta de Galicia](../GEODATA.md) | Terrain and aerial photos | CC BY 4.0 |
+| [Instituto de Estudos do Territorio, Xunta de Galicia](../GEODATA.md) | 2 m terrain, building heights and 2023 aerial photo | Used with attribution |
+| [EMODnet](../ASSETS.md) | Seabed | CC BY 4.0 |
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) | Crew bodies | CC0 |
 | [Three.js](https://threejs.org/) | 3D engine | MIT |
 | [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/) | Boat textures | CC0 |

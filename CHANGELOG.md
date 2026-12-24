@@ -15,6 +15,21 @@
 - **Amura** va por barlovento, sin velas delante, y mira a la tripulación. En la virada rodea el estay por proa y cambia de banda.
 - **Caña** usa un gran angular fijo al barco: se ven la caña, las velas y el rumbo. Fuera de la caña, el dedo gira la vista.
 
+## 0.21.0 · Noche en la ría
+
+- **Noche de luna llena**, una opción nueva en «Luz simulada», con las farolas de la costa reflejadas en el agua.
+- **Práctica de persona al agua**.
+- **Averías de timón y de driza**, que la tripulación repara con el barco parado.
+- **Seis diseños de spinnaker** para el J/80, que se eligen en Ajustes, con tela y movimiento nuevos.
+- **Fondear** con cadena, borneo y aviso si garrea.
+- **Las islas y los montes abrigan o encajonan el viento**.
+- **Rutas de hasta doce puntos** trazadas en la carta.
+- **Arnés de trapecio de verdad en el Cat 16**. Asiento acolchado, cincha, perneras y barra con gancho de acero, cortados a la medida de la ropa de cada tripulante. Se mueven con el cuerpo, sentado y colgado del cable.
+- **Espuma de proa en V**. Nace en la roda y se abre hacia los lados hasta deshacerse. Antes terminaba en un corte recto, muy visible en el Cat 16.
+- **Ropa entera al colgarse por la banda**. El pantalón ya no asoma por la camiseta de Grumete Patoso ni por el cortavientos de Gabi, y los calcetines no atraviesan la pernera al girar el tobillo.
+- **Manos y pañuelo en su sitio**. En el Cat 16, quien va de proel sujeta la escota por encima de las rodillas. El pañuelo de O Capitán do Carallo ya no le tapa la boca.
+- **Oceanis más real**. Las brazolas y los pedestales son de gelcoat liso, sin vetas, y las barandillas brillan como el acero. El asiento del timón deja sitio a las piernas de quien gobierna.
+
 ## 0.20.0 · La ría de verdad
 
 - **Edificios y relieve reales**. Vigo y su Náutico, Cangas, Moaña, Samil, Toralla, Coruxo, Nigrán y Baiona llevan los edificios de su sitio, con su planta, altura y color de tejado, sobre la foto aérea de 2023 de la Xunta. Se cargan solo al acercarse.

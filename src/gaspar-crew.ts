@@ -41,7 +41,7 @@ const heights:Record<State['boat'],Height>={
   // The helmsman's folding bench on either quarter, with teak under it.
   oceanis(x,z){
     const a=Math.abs(x)
-    return 1.085+.39*step(.77,.05,a)*step(4.22,.04,z)*(1-step(4.56,.05,z))+.39*step(1.38,.05,a)*step(4.05,.05,z)
+    return 1.085+.39*step(.77,.05,a)*step(4.35,.04,z)*(1-step(4.63,.05,z))+.39*step(1.38,.05,a)*step(4.05,.05,z)
   },
   // Past the hull it is the wire of the trapeze that holds him up.
   cat16(x,z){
@@ -57,7 +57,7 @@ const heights:Record<State['boat'],Height>={
 export const grounds:Record<State['boat'],Ground>={
   j80:{height:heights.j80,cross:.55},
   // Sitting on the bench, upright enough to look over the wheel.
-  oceanis:{height:heights.oceanis,raise:.3,perch(seat){seat.z+=.2}},
+  oceanis:{height:heights.oceanis,raise:.3,perch(seat){seat.z+=.23}},
   cat16:{height:heights.cat16,perch(seat){seat.x=clamp(seat.x,-1.44,1.44)}},
   // Hiking, the edge of the deck carries him.
   ilca:{height:heights.ilca,perch(seat){seat.x=clamp(seat.x,-.5,.5)}}

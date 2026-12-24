@@ -2,9 +2,282 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 221 commits de `main` hasta la publicación de la portada, en orden y en hora UTC. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude Opus 5.6.
+Los 438 commits hasta el 24 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude Opus 5.6.
 
-All 221 commits on `main` up to the new front page, in order, UTC times. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude Opus 5.6.
+All 438 commits up to 24 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude Opus 5.6.
+
+## De la 0.15.0 a la 0.21.0 · From 0.15.0 to 0.21.0
+
+Los 217 commits siguientes, agrupados por la versión sobre la que se trabajaba. La 0.21.0 se preparó sobre la 0.20.0.
+
+The next 217 commits, grouped by the version being worked on. 0.21.0 was built on top of 0.20.0.
+
+<details>
+<summary><strong>0.20.0</strong> · 9 commits · 23/12 20:40 → 24/12 00:57</summary>
+
+- `20:40` [`0011eea`](https://github.com/victor-cordoba/rias-sailing/commit/0011eea1c1fd5d7b7f2e52c48b9782f5a7ddb07e) ⚓ Prepara la 0.20.0
+- `21:30` [`164146c`](https://github.com/victor-cordoba/rias-sailing/commit/164146c95b059ef80231f3912d4f65fc31908dc2) ⚓ Une la base de la 0.20.0
+- `21:33` [`fbefa2d`](https://github.com/victor-cordoba/rias-sailing/commit/fbefa2d80750620de0ed0f828ba5b369b6ae76b6) ⚓ Enciende de noche los edificios de toda la ría
+- `21:34` [`d5b6c00`](https://github.com/victor-cordoba/rias-sailing/commit/d5b6c0024d39b68d3f5bc8518754b5c4a85d41d3) ⚓ Deja en las instrucciones solo las normas vigentes y archiva la historia
+- `21:54` [`7a9491a`](https://github.com/victor-cordoba/rias-sailing/commit/7a9491adafb8cfca61d1491815ff67a97b205ded) ⚓ Retira los bocadillos de la partida, la ría y el selector
+- `22:03` [`a74cfc8`](https://github.com/victor-cordoba/rias-sailing/commit/a74cfc8537dbe8a435fb5ef8d9527bc983599052) ⚓ Da al spinnaker seis diseños, tela con costuras y un movimiento más vivo
+- `00:31` [`ba5b7bf`](https://github.com/victor-cordoba/rias-sailing/commit/ba5b7bf473f23a7a569abf799ea69fa2664a1fbb) ⚓ Une la base al día de la 0.20.0
+- `00:40` [`3c5230c`](https://github.com/victor-cordoba/rias-sailing/commit/3c5230ce16af14fbf57b3fb3a63f4dc91b707e4e) ⚓ Documenta los diseños del spinnaker y suaviza su brillo
+- `00:57` [`96c0086`](https://github.com/victor-cordoba/rias-sailing/commit/96c0086b428b47e876c19f7a18b9ba4a83f3e451) ⚓ Separa los reflejos de las luces de la ciudad sobre el agua en calma
+
+</details>
+
+<details>
+<summary><strong>0.19.0</strong> · 20 commits · 23/12 15:01 → 23/12 20:39</summary>
+
+- `15:01` [`7905a6f`](https://github.com/victor-cordoba/rias-sailing/commit/7905a6f6ff9194d627af80039889a5d8143f1982) ⚓ Prepara la 0.19.0
+- `15:21` [`3675468`](https://github.com/victor-cordoba/rias-sailing/commit/367546819b80e22315cca7f483fa7ce3140ddc19) ⚓ Merge commit '22a0e16' into v20
+- `15:21` [`c9e3e16`](https://github.com/victor-cordoba/rias-sailing/commit/c9e3e1606d626e574162af01d30e6a679ae55e7b) ⚓ Merge commit '2a57d34' into v20
+- `15:37` [`2691818`](https://github.com/victor-cordoba/rias-sailing/commit/2691818802c10fbd1f95c6d46d7d080c15d3e1dd) ⚓ Une la base de la 0.19.0 con los bocadillos de todo el juego
+- `19:34` [`18c5231`](https://github.com/victor-cordoba/rias-sailing/commit/18c5231021ea349bfcc28bdd1a0291dfa24a4f0b) ⚓ Merge commit '2691818' into v20
+- `19:34` [`2e38466`](https://github.com/victor-cordoba/rias-sailing/commit/2e38466dbde44bb2129ccdef897c18aec86849e9) ⚓ Merge commit '0601394' into v20
+- `19:35` [`6307a52`](https://github.com/victor-cordoba/rias-sailing/commit/6307a523fea184ee0ae1e9ed53b2a2d450863d3b) ⚓ Une la 0.19.0 con las nucas, la cola de Gaspar y los pantalones
+- `19:41` [`2a4433a`](https://github.com/victor-cordoba/rias-sailing/commit/2a4433ac52cc8feb10292946c34c8d051c3719bb) ⚓ Quita las rodilleras rasgadas del pantalón de Gabi
+- `19:48` [`980666e`](https://github.com/victor-cordoba/rias-sailing/commit/980666e7a495026f8b709fc38db21ad787b33423) ⚓ Da color de metal al acero y al aluminio de los barcos
+- `19:59` [`0cb1fa1`](https://github.com/victor-cordoba/rias-sailing/commit/0cb1fa162da49e0c2c604a8984a21b65f42f7364) ⚓ Cierra el puño en la caña y descansa la mano libre en el J/80
+- `19:59` [`2527636`](https://github.com/victor-cordoba/rias-sailing/commit/2527636f11b9a00136a7ff92592d582735464ff2) ⚓ Ordena los pasos del README de tripulación
+- `20:00` [`0b9cfca`](https://github.com/victor-cordoba/rias-sailing/commit/0b9cfca3ea9c6e33313e497526653c0c5d7da4e0) ⚓ Merge commit 'e754fae' into v20
+- `20:00` [`ed85b04`](https://github.com/victor-cordoba/rias-sailing/commit/ed85b0491bb8f486ba20989bb5d342231f459a23) ⚓ Merge commit '980666e' into v20
+- `20:07` [`6760838`](https://github.com/victor-cordoba/rias-sailing/commit/6760838f275a5ba29d0baabfa9ed2eb121a9b82e) ⚓ Merge commit '7a8964b' into v20
+- `20:07` [`c34f49e`](https://github.com/victor-cordoba/rias-sailing/commit/c34f49edf8ba377c72ee544981c05d6fde899221) ⚓ Une vuelco del Cat 16, rizos y preferencias de paso con la 0.20.0
+- `20:13` [`8b457e8`](https://github.com/victor-cordoba/rias-sailing/commit/8b457e840f46de98d54d3691c14a5cdda7f9444b) ⚓ Quita las marcas del calzado y remata el bajo sentado
+- `20:16` [`c92c65b`](https://github.com/victor-cordoba/rias-sailing/commit/c92c65b7460af2c331045cb2e4a656745ca6634e) ⚓ Anota las pruebas de la 0.19.0
+- `20:39` [`7c338a0`](https://github.com/victor-cordoba/rias-sailing/commit/7c338a006d097186ec6008c7c134d29f576b2299) ⚓ Merge commit 'ebd88d4' into v20
+- `20:39` [`84ed588`](https://github.com/victor-cordoba/rias-sailing/commit/84ed588f405c502bb1504b3d70855bffc78251c7) ⚓ Une la segunda vuelta del mar
+- `20:39` [`976a4e7`](https://github.com/victor-cordoba/rias-sailing/commit/976a4e71a00a73340a0a9da5f07468fc8ac8c41b) ⚓ Merge commit 'c92c65b' into v20
+
+</details>
+
+<details>
+<summary><strong>0.18.0</strong> · 40 commits · 23/12 12:41 → 23/12 20:59</summary>
+
+- `12:41` [`2b59e9f`](https://github.com/victor-cordoba/rias-sailing/commit/2b59e9f795011d30779a6470ea0ee10dfcce4c28) ⚓ Prepara la 0.18.0
+- `14:38` [`1cdc18d`](https://github.com/victor-cordoba/rias-sailing/commit/1cdc18d5076740e6023c56954dd6fa261039578d) ⚓ Nemo y O Capitán do Carallo esperan con su ropa anterior hasta que se apruebe la nueva
+- `14:38` [`e225758`](https://github.com/victor-cordoba/rias-sailing/commit/e225758d28cfa71a461dbc7867776ed5faa233a1) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-0cdvhr' into leon/project-thread-dvyvfl
+- `14:41` [`addaf56`](https://github.com/victor-cordoba/rias-sailing/commit/addaf5635badc38f2322f17c44bf92094bc29468) ⚓ Une el mar de la 0.18.0 con los bocadillos de Fariña Express
+- `14:42` [`31ccbec`](https://github.com/victor-cordoba/rias-sailing/commit/31ccbec8e2cdba323b6d03d545432ed89c52ff21) ⚓ Infiesta vuelve al selector con el polar suelto y ropa nueva para toda la tripulación
+- `14:43` [`433ad98`](https://github.com/victor-cordoba/rias-sailing/commit/433ad98eb2de1453f30e0c1f6cd71b11824d5372) ⚓ Une palos perfilados, antideslizante y ropa nueva
+- `14:43` [`95b7127`](https://github.com/victor-cordoba/rias-sailing/commit/95b71271b1ca4c2da8430e82323207c9277de6fc) ⚓ Une la historia de Fariña con bocadillos
+- `14:43` [`b83b70c`](https://github.com/victor-cordoba/rias-sailing/commit/b83b70c0bf3e59cf51fcc3fc62855e3a277b79ea) ⚓ Une 3a64c22
+- `14:48` [`28886a6`](https://github.com/victor-cordoba/rias-sailing/commit/28886a6110d7219076720a8ad26eb19d12eed2c3) ⚓ Capturas del selector con Infiesta
+- `14:48` [`ebb69a8`](https://github.com/victor-cordoba/rias-sailing/commit/ebb69a83c5c92553c19230b0d075a7dbeb664c76) ⚓ Une la base de la 0.19.0 y devuelve a Infiesta al selector
+- `14:54` [`8d1e4cc`](https://github.com/victor-cordoba/rias-sailing/commit/8d1e4cc3f8d193f3b2682c838092570a9f0020b4) ⚓ Grumete Patoso va después de Infiesta en el orden de la tripulación
+- `14:59` [`41542b7`](https://github.com/victor-cordoba/rias-sailing/commit/41542b730c4c16978bdba3f1976ba45a5a1c6a00) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-nlwoaq
+- `14:59` [`54cff65`](https://github.com/victor-cordoba/rias-sailing/commit/54cff65450b2881bf53ebd0d37cce2f1be6f4a9a) ⚓ Aligera el oleaje, ajusta sola la resolución y añade un medidor de fluidez
+- `15:01` [`92ec76b`](https://github.com/victor-cordoba/rias-sailing/commit/92ec76b883ed8224e19c0f3a62cd8c92ab467fac) ⚓ Merge commit '54cff65' into leon/project-thread-0cdvhr
+- `15:04` [`46f7ce6`](https://github.com/victor-cordoba/rias-sailing/commit/46f7ce642881cd968bfbade08eb2f8e7e303d4ed) ⚓ Lleva los bocadillos a la carrera, a la ría y al selector y aligera los avisos
+- `15:05` [`22a0e16`](https://github.com/victor-cordoba/rias-sailing/commit/22a0e16475bb9b6756a603055c8234f5e575aa63) ⚓ Ajusta el fondo, las rocas y la flota al nuevo puerto de Baiona
+- `15:05` [`2b93f03`](https://github.com/victor-cordoba/rias-sailing/commit/2b93f033e429bbf0235e98228edff1abd8391da7) ⚓ El peso del patrón gobierna el ILCA y la vista a bordo del Cat 16 libra al proel
+- `15:07` [`af0fd9d`](https://github.com/victor-cordoba/rias-sailing/commit/af0fd9d70366287a9f3fdb574ff7737e1a01d623) ⚓ Guarda y retoma los paseos y las regatas a medias, con los daños
+- `15:18` [`2a57d34`](https://github.com/victor-cordoba/rias-sailing/commit/2a57d345c8a85f1281ac2dd3b2958dd4620d35d7) ⚓ Añade el spinnaker asimétrico del J/80 en navegación libre
+- `15:24` [`38a410c`](https://github.com/victor-cordoba/rias-sailing/commit/38a410c02a98e79554c656581bf4278201613346) ⚓ Guarda el juego entero en el dispositivo para jugar sin red
+- `15:30` [`4d859ea`](https://github.com/victor-cordoba/rias-sailing/commit/4d859ea9e29db2ec3d86e94d63deff413f0a4f48) ⚓ Añade la virada desde cubierta con las dos escotas del foque y corrige el lado del foque acuartelado
+- `15:30` [`8485a78`](https://github.com/victor-cordoba/rias-sailing/commit/8485a7893719db92fe91e3dab592ce4a492d8a1d) ⚓ Ajusta la prueba del foque acuartelado a barlovento
+- `15:37` [`e32b04b`](https://github.com/victor-cordoba/rias-sailing/commit/e32b04b07808a1f90a5d20102d27a197460a6ff6) ⚓ Evita repetir las quejas del muelle y ajusta la prueba de avistamientos
+- `15:38` [`0601394`](https://github.com/victor-cordoba/rias-sailing/commit/060139473700e78caa9499a86d4aae307b9953dc) ⚓ Añade la repetición y el barco fantasma de la mejor regata
+- `15:41` [`969cbdb`](https://github.com/victor-cordoba/rias-sailing/commit/969cbdba7325d1857fed00b9060fcf9880368565) ⚓ Los rivales de la regata respetan las preferencias de paso y las faltas suman tiempo
+- `15:45` [`b70ed42`](https://github.com/victor-cordoba/rias-sailing/commit/b70ed421ed03130e0ff18f08b7f2c848ca0fa0fb) ⚓ El Cat 16 vuelca y se adriza entre dos
+- `19:33` [`b57f281`](https://github.com/victor-cordoba/rias-sailing/commit/b57f281cb78dbbd1fc38a4fe0201b429278a7dc8) ⚓ Rocas escaneadas bajo el agua, azul más hondo a lo lejos y menos lecturas
+- `19:39` [`51f9285`](https://github.com/victor-cordoba/rias-sailing/commit/51f9285c90aadfc5c771c89c1b3a5e9bd848440e) ⚓ Acredita las rocas del fondo y anota los cambios del mar
+- `19:39` [`7bbdb33`](https://github.com/victor-cordoba/rias-sailing/commit/7bbdb337c103add524520959ffd23773e3308c1a) ⚓ Ajusta la nota del mar lejano
+- `19:41` [`93e3772`](https://github.com/victor-cordoba/rias-sailing/commit/93e37725e343f4e4e1a37752e9ae66e5378f0766) ⚓ Izar, arriar y tomar rizos en el J/80 y el Oceanis
+- `19:43` [`e754fae`](https://github.com/victor-cordoba/rias-sailing/commit/e754faef67ea8e0a9821317d0bce4886f8ce3e8e) ⚓ Pone los edificios reales y la foto de 2023 en toda la costa
+- `19:52` [`fc78e4b`](https://github.com/victor-cordoba/rias-sailing/commit/fc78e4b124305016c03dcdfa8dc0a0e17253666d) ⚓ Rompe la cuadrícula del fondo vista desde el aire
+- `20:05` [`7a8964b`](https://github.com/victor-cordoba/rias-sailing/commit/7a8964b9ceaddb13564c42022f8348812f31e78d) ⚓ Lleva el relieve de 2 m a la Costa da Vela, Cabo Home y las Cíes
+- `20:20` [`ebd88d4`](https://github.com/victor-cordoba/rias-sailing/commit/ebd88d4e715364976ed6473d775d2f202e5b7b99) ⚓ Motor auxiliar, cabos y práctica de atraque con el Oceanis
+- `20:24` [`57783e7`](https://github.com/victor-cordoba/rias-sailing/commit/57783e78305518d2382ed46db4afcb5c6fdf3f49) ⚓ Práctica de persona al agua
+- `20:27` [`dbb67a7`](https://github.com/victor-cordoba/rias-sailing/commit/dbb67a7bcb4773256f4e0145027d12709d1fd2de) ⚓ Averías de timón y driza que se reparan a bordo
+- `20:30` [`e79ccd5`](https://github.com/victor-cordoba/rias-sailing/commit/e79ccd5975dadba7ef54c5efe913fc98c04027dd) ⚓ Traza rutas de varios puntos en la carta
+- `20:40` [`eb7df28`](https://github.com/victor-cordoba/rias-sailing/commit/eb7df28759af1415db55db933c0cf695a671c3db) ⚓ Navega de noche con luna, estrellas, faros y ciudades encendidas
+- `20:53` [`c3de372`](https://github.com/victor-cordoba/rias-sailing/commit/c3de372ed58275d33a489a92973a0626bfb5823f) ⚓ Fondea con cadena, borneo y aviso de garreo
+- `20:59` [`2a86312`](https://github.com/victor-cordoba/rias-sailing/commit/2a86312fd719528a476ed5cc3e8e5cb9f08d8c08) ⚓ Las islas y los montes abrigan o encajonan el viento
+
+</details>
+
+<details>
+<summary><strong>0.17.0</strong> · 18 commits · 23/12 10:30 → 23/12 15:45</summary>
+
+- `10:30` [`705461a`](https://github.com/victor-cordoba/rias-sailing/commit/705461a60426c43f0e01633ff31b109fcf7d87cb) ⚓ Prepara la 0.17.0
+- `10:35` [`d714fb8`](https://github.com/victor-cordoba/rias-sailing/commit/d714fb8bbe3bf30684248cb882e955a969848d39) ⚓ Guarda y retoma la navegación libre
+- `11:04` [`a7a4bed`](https://github.com/victor-cordoba/rias-sailing/commit/a7a4bed7fde805cb7f52d683c56bf0fb3a09f0ed) ⚓ Une la 0.17.0 con la historia y el selector de Fariña Express
+- `11:06` [`156fa00`](https://github.com/victor-cordoba/rias-sailing/commit/156fa00446f0eaec87208e85122ba4408e4f7673) ⚓ Cuenta solo las copas cercanas en el control de la travesía
+- `11:12` [`31bcbdb`](https://github.com/victor-cordoba/rias-sailing/commit/31bcbdbbb368b6e0368bde702f54c5fe34955f40) ⚓ Ropa simulada y retratos nuevos de Nemo y O Capitán do Carallo en el selector
+- `11:24` [`452951f`](https://github.com/victor-cordoba/rias-sailing/commit/452951fab9f25a317185b72c61dd3bd429f2f780) ⚓ Anota las comprobaciones de la 0.17.0
+- `11:38` [`b20bb2f`](https://github.com/victor-cordoba/rias-sailing/commit/b20bb2f6202475a01fb93fb5f401f2a5bf5162b2) ⚓ Une la 0.17.0 y corrige botones, axilas, puños y corvas de Nemo y O Capitán
+- `11:39` [`b779153`](https://github.com/victor-cordoba/rias-sailing/commit/b779153c0f151d890ae12e357c27db3bddfad8aa) ⚓ Une la 0.17.0 con el mar nuevo
+- `11:42` [`3a64c22`](https://github.com/victor-cordoba/rias-sailing/commit/3a64c22c860417cd20937a3653613d19fa074f5c) ⚓ Renueva las fotos del README con la 0.17.0 y guarda las anteriores
+- `11:46` [`55d0749`](https://github.com/victor-cordoba/rias-sailing/commit/55d07499bf5ec617269347505769f3c75d7bc786) ⚓ Codos y bajos limpios en Nemo y O Capitán do Carallo
+- `11:46` [`9d1c2f7`](https://github.com/victor-cordoba/rias-sailing/commit/9d1c2f75fe8624df242baead77256baa6a07ba94) ⚓ Merge branch 'main' of https://github.com/victor-cordoba/rias-sailing into nu0hug
+- `12:02` [`c74427f`](https://github.com/victor-cordoba/rias-sailing/commit/c74427fcf387e5df32797da99042c0bc036236dd) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-dvyvfl
+- `12:06` [`01e1dc0`](https://github.com/victor-cordoba/rias-sailing/commit/01e1dc0f7ff1c79b5a66b2a5ee0b8c956d4901d5) ⚓ Retoques de la ropa de Nemo y O Capitán do Carallo y retratos al día
+- `12:10` [`7e944e3`](https://github.com/victor-cordoba/rias-sailing/commit/7e944e35b59409c2078920ec0f22df1c095537ed) ⚓ Recorrido del selector con WebGPU: opciones con las que el navegador no pierde la gráfica
+- `12:10` [`cd2f60e`](https://github.com/victor-cordoba/rias-sailing/commit/cd2f60e9e4042ac7c830bf8273d89ef967f6ec1d) ⚓ Doma el brillo del sol bajo y quita las bandas de Cine en vertical
+- `14:38` [`69af45a`](https://github.com/victor-cordoba/rias-sailing/commit/69af45a8181cc2a608dee259d23a635de5047710) ⚓ Toma la letra de Fariña Express solo de la variable común
+- `14:59` [`14471b7`](https://github.com/victor-cordoba/rias-sailing/commit/14471b7d1d5cbbbcad4e2917d9d9d63492b350e8) ⚓ Rehace Monterreal y el puerto de Baiona sobre el relieve y la foto de la Xunta
+- `15:45` [`044010b`](https://github.com/victor-cordoba/rias-sailing/commit/044010bf125cd9ac5377a37c27976221e5565631) ⚓ Sienta a Gaspar en los cuatro barcos y remata nucas y pantalones
+
+</details>
+
+<details>
+<summary><strong>0.16.1</strong> · 8 commits · 23/12 10:25 → 23/12 11:39</summary>
+
+- `10:25` [`8c55cee`](https://github.com/victor-cordoba/rias-sailing/commit/8c55ceec367b2becc09a006e603396078be1f734) ⚓ Publica la 0.16.1: la imagen ya no se congela en el móvil
+- `10:30` [`4f9113b`](https://github.com/victor-cordoba/rias-sailing/commit/4f9113b6930a7d4077226e252e15b63b4bfa4661) ⚓ Une 9f29571
+- `10:30` [`5c49a25`](https://github.com/victor-cordoba/rias-sailing/commit/5c49a25280544eca7e5b18665c786a1e71ee2c3f) ⚓ Une la portada nueva y el selector 3D con Gabi y Grumete Patoso
+- `10:30` [`b1bc51f`](https://github.com/victor-cordoba/rias-sailing/commit/b1bc51f321deb2fbec1325bd7d24c28707f17f3b) ⚓ Une Fariña Express con Sito, selector de patrón y la canción de Gaspar
+- `10:30` [`fdb2849`](https://github.com/victor-cordoba/rias-sailing/commit/fdb284986a44d66fdbbd25d2af3ffe9101dedbe2) ⚓ Une la cabecera nueva del README
+- `10:45` [`784566a`](https://github.com/victor-cordoba/rias-sailing/commit/784566ac893268916e2a4ccbbce66ad62f0b935c) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-89uarh
+- `11:01` [`3ed52d9`](https://github.com/victor-cordoba/rias-sailing/commit/3ed52d9e535052d5469b40b984acbaca10e359b0) ⚓ Une la 0.16.1 y comprueba que cada fotograma pide solo el siguiente
+- `11:39` [`6f67bd1`](https://github.com/victor-cordoba/rias-sailing/commit/6f67bd1b8e0d23be8aa3e5e45cfae234c8dfb1cd) ⚓ Aligera el mar y da a Ahorro su propia agua
+
+</details>
+
+<details>
+<summary><strong>0.16.0</strong> · 65 commits · 23/12 05:27 → 23/12 11:17</summary>
+
+- `05:27` [`4c5d5cb`](https://github.com/victor-cordoba/rias-sailing/commit/4c5d5cbbeeb4d388915714b41477f44fee38a5b7) ⚓ Prepara la 0.16.0 con el selector y las personas nuevas
+- `05:43` [`6cb1107`](https://github.com/victor-cordoba/rias-sailing/commit/6cb110717882a3fcc6f14be715ad895b55334efe) ⚓ Une el selector con las caras definitivas
+- `05:44` [`d577ebd`](https://github.com/victor-cordoba/rias-sailing/commit/d577ebdcf0ece042eeabbcdaebb8a90a32acb551) ⚓ Une los barcos y la costa de Codex en la 0.16.0
+- `05:49` [`24e0cdd`](https://github.com/victor-cordoba/rias-sailing/commit/24e0cdda23e655cb40952d5f87a08124353c2516) ⚓ Actualiza cómo se hizo con los barcos publicados
+- `05:51` [`0bda0e6`](https://github.com/victor-cordoba/rias-sailing/commit/0bda0e624f0d149e8b5e723cc264f241f37256b2) ⚓ Aplaza el selector 3D y las personas nuevas hasta su revisión
+- `05:58` [`45ee2e6`](https://github.com/victor-cordoba/rias-sailing/commit/45ee2e6540a83743fe928e105430ae0c7588c457) ⚓ Une la 0.16.0 con los barcos de Codex
+- `08:42` [`b9ff7a9`](https://github.com/victor-cordoba/rias-sailing/commit/b9ff7a956f99f02b4c5c8934719e1460b9432a5b) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-0cdvhr' into leon/project-thread-c34hn3
+- `08:43` [`8892427`](https://github.com/victor-cordoba/rias-sailing/commit/8892427892a2cfc0980ed7238207fc9b88a135da) ⚓ Texturas, vegetación y rocas de la playa de San Martiño a partir de las fotos de León
+- `08:49` [`afb76fc`](https://github.com/victor-cordoba/rias-sailing/commit/afb76fc0206c3e3332040ff8fa6a93ea5fefd999) ⚓ Une la norma de firmas y sus documentos
+- `08:50` [`8893fb1`](https://github.com/victor-cordoba/rias-sailing/commit/8893fb135fbb9fadb1f1be08aa2e920387a6ffc0) ⚓ Estaturas reales y ropa simulada de pie; método de modelado 3D
+- `08:51` [`d237342`](https://github.com/victor-cordoba/rias-sailing/commit/d2373420e5e680620bcf9dd0399564ef971fe367) ⚓ Recrea la playa de San Martiño con las fotos de León: relieve, agua, rocas, pinar y casa
+- `08:58` [`49b53fc`](https://github.com/victor-cordoba/rias-sailing/commit/49b53fcdcadb27d967167f2dc9c0b6437e248ca8) ⚓ Renueva la portada guardada y registra la 0.16.0
+- `09:01` [`3551320`](https://github.com/victor-cordoba/rias-sailing/commit/3551320cc5ce9d81bccef4c5a6d5cf432238110e) ⚓ Une la 0.16.0 publicada
+- `09:01` [`ba2128b`](https://github.com/victor-cordoba/rias-sailing/commit/ba2128b104032ca12c8f0954047ce98487269280) ⚓ Estrena a Sito Miñanco, elige patrón en Fariña y aligera a Gaspar en el móvil
+- `09:04` [`11ddc7a`](https://github.com/victor-cordoba/rias-sailing/commit/11ddc7ae6876f3c77e5ca9d87b1dadf2f01cd0d5) ⚓ Documenta a Sito, el patrón y la mejora de Gaspar en el móvil
+- `09:05` [`650b776`](https://github.com/victor-cordoba/rias-sailing/commit/650b776cf3a8b62e6ea99747c21311535d196ece) ⚓ 0.16.0 · Percebe Salvaje, Fariña y El Kraken (#32)
+- `09:07` [`44a5c0f`](https://github.com/victor-cordoba/rias-sailing/commit/44a5c0f7d5ecd7e473b7f8f30a8c052f813c8f18) ⚓ Pone la canción de Gaspar cuando navega o aparece
+- `09:07` [`c5b89dd`](https://github.com/victor-cordoba/rias-sailing/commit/c5b89dd979b3f4ace2cc7f61cd4e737ca72cfa4b) ⚓ Une el cuello con la cabeza generada y quita la mancha tras la mandíbula
+- `09:08` [`9742c5f`](https://github.com/victor-cordoba/rias-sailing/commit/9742c5f4f218f02dd0d89ec0df04d810fd9d17bf) ⚓ Corrige el color de la playa de San Martiño y prepara las rocas escaneadas
+- `09:09` [`0abbb7e`](https://github.com/victor-cordoba/rias-sailing/commit/0abbb7ea4937c7b3380f06fa415a9f4a3aacbcae) ⚓ Actualiza los identificadores de commit citados en los documentos
+- `09:10` [`f7eb6e2`](https://github.com/victor-cordoba/rias-sailing/commit/f7eb6e27eb6a3efe76bc4fe7c6a643376d4a84ad) ⚓ Une los cuerpos con estaturas reales y ropa de pie
+- `09:11` [`30c6a54`](https://github.com/victor-cordoba/rias-sailing/commit/30c6a54c695282e293208c34f621c24f09f554f5) ⚓ La canción de Gaspar suena también al elegirlo de tripulante o patrón
+- `09:11` [`9270582`](https://github.com/victor-cordoba/rias-sailing/commit/92705821e25f1e5c67db283eda115b4951efab9e) ⚓ Une main a la playa de San Martiño
+- `09:12` [`b52dd00`](https://github.com/victor-cordoba/rias-sailing/commit/b52dd00b2cf329fc11978a058e6398c792bae54b) ⚓ Une main con la 0.16.0 publicada
+- `09:15` [`208ffb6`](https://github.com/victor-cordoba/rias-sailing/commit/208ffb6df2e0be5ccfdd8f9a7d8fb638bc5c9ae1) ⚓ Empieza la canción cada vez que se elige a Gaspar
+- `09:17` [`27fb4c2`](https://github.com/victor-cordoba/rias-sailing/commit/27fb4c284f27d14b4331ee5f06f20c983377c2ad) ⚓ Deja GitHub Actions solo con arranque manual
+- `09:17` [`ede21b0`](https://github.com/victor-cordoba/rias-sailing/commit/ede21b0a335dbe18466912f1cc6b0684f42ba4f4) ⚓ Encuadre y retratos de los cuerpos nuevos y giro natural de la mano en el saludo
+- `09:17` [`ef6f547`](https://github.com/victor-cordoba/rias-sailing/commit/ef6f54767c4e1922af78c2e6d0ec3a90590429da) ⚓ Deja GitHub Actions solo con arranque manual (#33)
+- `09:18` [`c4a620a`](https://github.com/victor-cordoba/rias-sailing/commit/c4a620a57ce7a91a029ad5309988f3435c7fa9be) ⚓ Recupera el selector y las personas aplazados en la 0.16.0
+- `09:20` [`087cda4`](https://github.com/victor-cordoba/rias-sailing/commit/087cda4ced0f7d11565f13e924edd119d8f28c6e) ⚓ Une main y cuenta el selector nuevo
+- `09:20` [`8dde034`](https://github.com/victor-cordoba/rias-sailing/commit/8dde034643bcbe7d684df9965cb352baf06dcd8e) ⚓ Nucas limpias en los tres y banco del J/80 sin cornamusa
+- `09:22` [`27cbf74`](https://github.com/victor-cordoba/rias-sailing/commit/27cbf7430f6340986fd82ccf679d6d92aef8a74e) ⚓ Une main a la playa de San Martiño
+- `09:22` [`96ea925`](https://github.com/victor-cordoba/rias-sailing/commit/96ea925092de2af5f6d4e21f7a5e3bebef858abf) ⚓ Une main sin Actions automáticas
+- `09:22` [`b476af7`](https://github.com/victor-cordoba/rias-sailing/commit/b476af77a68c00c1e441ca0cc77c115d547cb0ee) ⚓ Rocas escaneadas en San Martiño, agua más turquesa y color fiel a las fotos
+- `09:22` [`ea5686f`](https://github.com/victor-cordoba/rias-sailing/commit/ea5686f274a93d0b42d891363fe606fa60059f05) ⚓ Tripulantes del Cat 16 sentados uno a cada banda sin viento
+- `09:23` [`4b821a3`](https://github.com/victor-cordoba/rias-sailing/commit/4b821a3355efa2e891d5943c960e93ef88494faf) ⚓ Une los cuerpos finales y las nucas limpias
+- `09:24` [`5941a98`](https://github.com/victor-cordoba/rias-sailing/commit/5941a98e4ff1dc48c1688e78326ef1817fb108b7) ⚓ Une la canción de Gaspar y suena al elegirlo en el selector
+- `09:24` [`5d39d75`](https://github.com/victor-cordoba/rias-sailing/commit/5d39d754cca6b4d967c88a4fff37f7ee59581902) ⚓ Mantiene al patrón anterior hasta que llega el elegido
+- `09:29` [`7b40844`](https://github.com/victor-cordoba/rias-sailing/commit/7b40844fc7f10779ee728826fbab00aef8357610) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-nlwoaq' into leon/project-thread-89uarh
+- `09:33` [`1917626`](https://github.com/victor-cordoba/rias-sailing/commit/191762665aa430348da71b438f5165d770ca15ce) ⚓ Retratos, encuadre y capturas del selector nuevo; la espuma de Gaspar se ve en apaisado
+- `09:35` [`538fadd`](https://github.com/victor-cordoba/rias-sailing/commit/538fadd784d4a29a83e1229e8058200ebd665da6) ⚓ Merge branch 'leon/project-thread-nlwoaq' of https://github.com/victor-cordoba/rias-sailing into leon/project-thread-89uarh
+- `09:35` [`6d5f85b`](https://github.com/victor-cordoba/rias-sailing/commit/6d5f85bafc2554a6e226c888a2f6be0aefe637eb) ⚓ Da al logo de las Cíes un archivo nuevo para retirar el del capitán guardado en los móviles
+- `09:36` [`2d4919c`](https://github.com/victor-cordoba/rias-sailing/commit/2d4919caa7ec23000334e65a449982d5a07b7101) ⚓ Deja la letra del selector en una variable
+- `09:39` [`d9d9e97`](https://github.com/victor-cordoba/rias-sailing/commit/d9d9e97b47a09d8d4f61ee22413aec9f1c110398) ⚓ Infiesta espera fuera de la web hasta tener su polar nuevo
+- `09:42` [`21ec54e`](https://github.com/victor-cordoba/rias-sailing/commit/21ec54efc0ed212e9574191975507fbfc2363709) ⚓ Propuesta de portada nueva: el logo a pantalla completa (sin publicar hasta que León elija)
+- `09:42` [`a26d610`](https://github.com/victor-cordoba/rias-sailing/commit/a26d6108ba01658fe6c5bd76374a28a38ddbb944) ⚓ Granito, brezal y rocas escaneadas en las tres islas Cíes
+- `09:54` [`a0493ca`](https://github.com/victor-cordoba/rias-sailing/commit/a0493cadd7949a575014a96fcee7b4f9e43383c3) ⚓ O Capitán do Carallo por defecto y orden de la tripulación en el selector, Ajustes y el Cat 16
+- `09:56` [`9d2a94b`](https://github.com/victor-cordoba/rias-sailing/commit/9d2a94b2d79e0e6e4ab7ff631d8d501d27b7daa7) ⚓ Corrige la imagen congelada con WebGPU en el móvil
+- `09:59` [`61b7bbc`](https://github.com/victor-cordoba/rias-sailing/commit/61b7bbc6d5da1d2828520d11af6011cac2f80048) ⚓ Granito, brezal y marea en Cabo Home, Estelas y Monteferro
+- `10:01` [`467039b`](https://github.com/victor-cordoba/rias-sailing/commit/467039bfc82ac1bdd48b09c629a48274374036e5) ⚓ Portada nueva con el logo a pantalla completa y banderas que se izan según carga
+- `10:01` [`5cf52cd`](https://github.com/victor-cordoba/rias-sailing/commit/5cf52cd02e82f18f5760bdd679470a011ba1780b) ⚓ Llama Ría do Carallo a la ría de Fariña Express y Carallo II al carguero
+- `10:09` [`7c7129c`](https://github.com/victor-cordoba/rias-sailing/commit/7c7129c0a9405a505e250f840310ccfb73c8b431) ⚓ Resuelve el mar por píxel con la ola del barco, fondo de EMODnet y espuma nueva
+- `10:09` [`f82b20d`](https://github.com/victor-cordoba/rias-sailing/commit/f82b20d5c969c9192ab635e2b4133ba96b4322af) ⚓ Granito escaneado bajo la muralla de Baiona y brezal en los montes de la ría
+- `10:11` [`323afe3`](https://github.com/victor-cordoba/rias-sailing/commit/323afe3bd7e89f3fc75a09ae3c5124b01fbbbf7a) ⚓ Polar de Infiesta suelto y recto, y primeras telas de Pirata Fracasado
+- `10:11` [`b4ebc1b`](https://github.com/victor-cordoba/rias-sailing/commit/b4ebc1b50b813bca6c0ea825f3863770488945f3) ⚓ Cuenta la historia de Fariña Express con bocadillos y un plano para quien habla
+- `10:16` [`250a459`](https://github.com/victor-cordoba/rias-sailing/commit/250a4593a054bbb979ffdfbcb4713b9a91891ff2) ⚓ Afina el color de la orilla de San Martiño y cita el DOI de EMODnet
+- `10:16` [`f87cce6`](https://github.com/victor-cordoba/rias-sailing/commit/f87cce6dfadcb1fba3857f68b58b7ab389419ec1) ⚓ Une la portada nueva y pone su letra en el selector de tripulantes
+- `10:16` [`fa1e39d`](https://github.com/victor-cordoba/rias-sailing/commit/fa1e39d07f395d49a2dbe65d822d99b90cedb8df) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-nlwoaq' into leon/project-thread-89uarh
+- `10:20` [`d1341b5`](https://github.com/victor-cordoba/rias-sailing/commit/d1341b5e41e6838ea3f99633ff3de8fa2d8a53d6) ⚓ Lleva la portada nueva del juego a la cabecera del README
+- `10:28` [`9f29571`](https://github.com/victor-cordoba/rias-sailing/commit/9f29571eb987cc364ed15678786d66d8c27b83ab) ⚓ Arboledas ligeras en los montes de Vigo, Cangas, Morrazo y Baiona
+- `10:33` [`6af116d`](https://github.com/victor-cordoba/rias-sailing/commit/6af116dcf0bdd16431f04b07f7307c295b8a734c) ⚓ Rehace el selector de Fariña Express a juego con el de tripulantes y con la letra de la portada
+- `10:43` [`0303d16`](https://github.com/victor-cordoba/rias-sailing/commit/0303d16b4ce0b478bd23e206a4c787b26a751555) ⚓ Pantalones rectos en la tripulación y piezas metálicas en la ropa
+- `10:54` [`5496209`](https://github.com/victor-cordoba/rias-sailing/commit/54962099a356ec4c7fdd00cc7ef2933183ad3b71) ⚓ J/80 con perfiles de aluminio, pinzote y antideslizante por paneles
+- `11:08` [`f88d00d`](https://github.com/victor-cordoba/rias-sailing/commit/f88d00dcc317bd1b640094cac1ef5c03f08336e8) ⚓ Nemo y O Capitán do Carallo con ropa suelta y pantalón recto
+- `11:17` [`ce6e1d9`](https://github.com/victor-cordoba/rias-sailing/commit/ce6e1d9b5c9be0bd3ebc936e8a76205121d6dbe0) ⚓ Mástil y botavara de perfil ranurado en el Oceanis y el Cat 16
+
+</details>
+
+<details>
+<summary><strong>0.15.0</strong> · 53 commits · 23/12 01:11 → 23/12 09:10</summary>
+
+- `01:11` [`9312cd4`](https://github.com/victor-cordoba/rias-sailing/commit/9312cd49019f34eee0082371d853d6973deaa091) Une la 0.15.0 al selector de tripulantes
+- `01:26` [`4fea369`](https://github.com/victor-cordoba/rias-sailing/commit/4fea369fd04121040f8538af46175ad49885b79a) ⚓ Encuadra a Gaspar con su espuma y documenta el selector
+- `01:26` [`91741a1`](https://github.com/victor-cordoba/rias-sailing/commit/91741a1521040bb0e2647f9a7a65fb3d6d238b72) Une leon/project-thread-0cdvhr al selector de tripulantes
+- `01:30` [`69a17ef`](https://github.com/victor-cordoba/rias-sailing/commit/69a17ef723368e81673ac4bd4db867b69fce7f42) Une el Gaspar nuevo al selector
+- `01:39` [`35e04e4`](https://github.com/victor-cordoba/rias-sailing/commit/35e04e40f71db901f4c52b18548ba60fc501ee46) ⚓ Gaspar nuevo en el selector de tripulantes y capturas
+- `01:58` [`5a9cfb5`](https://github.com/victor-cordoba/rias-sailing/commit/5a9cfb52962d6e9518ecf934b23b6dae48800eff) Merge commit '42c4338' into leon/project-thread-nu0hug
+- `02:00` [`e5619ec`](https://github.com/victor-cordoba/rias-sailing/commit/e5619ec2dae82ccddea62a3e0365ca71fb6e0436) ⚓ Documenta las caras y manos nuevas
+- `02:07` [`8ce8d53`](https://github.com/victor-cordoba/rias-sailing/commit/8ce8d53955dc0ba976cb122e9483e10bd0bc503b) ⚓ Une el Gaspar modelado con las caras y manos nuevas
+- `02:09` [`8dfef59`](https://github.com/victor-cordoba/rias-sailing/commit/8dfef59ee80b9c34092dc497e81966b44468600c) ⚓ Aletas de Gaspar orientables hacia un punto
+- `02:10` [`3177d3f`](https://github.com/victor-cordoba/rias-sailing/commit/3177d3f99339694dfa570adb6b1512d954aceb79) ⚓ Une las caras y manos nuevas al selector
+- `02:10` [`82cf337`](https://github.com/victor-cordoba/rias-sailing/commit/82cf337f2eb76a0eba18c842f049b08afe8843e8) ⚓ Retira las aletas orientables: la tripulación usa sus propios huesos
+- `02:16` [`26d6f23`](https://github.com/victor-cordoba/rias-sailing/commit/26d6f23ce47f4db951aa2d6f7aba2aa3529cdf9a) ⚓ Une la 0.15.0 preparada y conserva las caras nuevas
+- `02:17` [`a6ed80c`](https://github.com/victor-cordoba/rias-sailing/commit/a6ed80cd428a7cc302fc5e497f537438f152944c) ⚓ Recupera al capitán de barba blanca y sube a bordo el Gaspar modelado
+- `03:50` [`97cbf8f`](https://github.com/victor-cordoba/rias-sailing/commit/97cbf8ff0a0d02c0cb6d20507f637909a86f1f28) ⚓ Une al Capitán do Carallo, el Gaspar de a bordo y los textos de León
+- `03:51` [`22ccfcc`](https://github.com/victor-cordoba/rias-sailing/commit/22ccfcc36419d73b71d1a949a1836771ecdc4b44) ⚓ Une la 0.15.0 revisada al selector
+- `03:53` [`a4d95da`](https://github.com/victor-cordoba/rias-sailing/commit/a4d95daa58fb35349a11c331bc046aaa5c4ca10c) ⚓ Baja los codos en los cuatro barcos y guarda el avance del Pirata
+- `03:54` [`0a4ae02`](https://github.com/victor-cordoba/rias-sailing/commit/0a4ae02350efd0ad888a3522340c1a4d3220478b) ⚓ Une el selector de tripulantes
+- `04:00` [`e135921`](https://github.com/victor-cordoba/rias-sailing/commit/e13592129d9d5f4d8d8b4f08886176bf1de11957) ⚓ Une la portada nueva y la 0.15.0 publicada
+- `04:00` [`f67e46c`](https://github.com/victor-cordoba/rias-sailing/commit/f67e46c41c97297dd5488caf7917650ae7e846a5) ⚓ Admite modelos nuevos sin manos propias en el selector
+- `04:08` [`d8c71a6`](https://github.com/victor-cordoba/rias-sailing/commit/d8c71a6f300c73ab2882c8dfef6424ad39f139b3) ⚓ Viste a Infiesta con camisa hippie y a Gabi con cortavientos y chaleco negro
+- `04:11` [`a04664a`](https://github.com/victor-cordoba/rias-sailing/commit/a04664a9abb785bdfcaa716e2ee353f65322822a) ⚓ Pone a Grumete Patoso su chaleco hinchable rojo y corrige el color de los ojos
+- `04:12` [`a9151f0`](https://github.com/victor-cordoba/rias-sailing/commit/a9151f096cdd5efcb6a8fc3a914ba1f3045db226) ⚓ Une la ropa y los brazos nuevos al selector
+- `04:19` [`f9f8f88`](https://github.com/victor-cordoba/rias-sailing/commit/f9f8f888efa344386d3eb4f19a1d4a6cf47b1685) ⚓ Continúa el estampado de Infiesta y el cortavientos de Gabi en el selector
+- `04:23` [`eef313d`](https://github.com/victor-cordoba/rias-sailing/commit/eef313d2d6e76050abfae84749d06963a0c03bbd) Reúne la portada de main y el selector y la tripulación de Claude
+- `04:24` [`cd17134`](https://github.com/victor-cordoba/rias-sailing/commit/cd17134e99a92baf5b78b70de04b224b9a6baef9) Modela las cuatro cubiertas, los rótulos y las Cíes desde Samil y detalla el frente de Vigo y Cangas
+- `04:30` [`0d754bb`](https://github.com/victor-cordoba/rias-sailing/commit/0d754bbfec19e4dd357668d5f2ff4b106bfb09b1) ⚓ Da poros, trama y luz propia a la tripulación; sombrero de Infiesta y pelo de hebras finas
+- `04:35` [`19b1a0f`](https://github.com/victor-cordoba/rias-sailing/commit/19b1a0fb1c6d8dea5e8451541c3cdf6724956ddf) Incorpora el acabado de la tripulación de Claude para revisar la flota a bordo
+- `04:39` [`ac62a25`](https://github.com/victor-cordoba/rias-sailing/commit/ac62a252602152f8bf6a44358657c91d1e32f10c) ⚓ Adapta el selector al pelo y la ropa nuevos
+- `04:40` [`53462d0`](https://github.com/victor-cordoba/rias-sailing/commit/53462d0826e332bfcf636126add9711a606476e5) ⚓ Cuenta cómo se hizo el juego, en español y en inglés
+- `04:41` [`2262f77`](https://github.com/victor-cordoba/rias-sailing/commit/2262f77a04a94346dee7f26f9acf40faa80e4e2c) ⚓ Une la portada en dos idiomas y cómo se hizo
+- `04:41` [`71cad80`](https://github.com/victor-cordoba/rias-sailing/commit/71cad80998a348f70e5d1b92500b485e5a7fcef5) ⚓ Limpia y aligera cabezas generadas en Blender
+- `04:41` [`db77dec`](https://github.com/victor-cordoba/rias-sailing/commit/db77dec9556c769ad24d98529aff12445c143284) Une el selector con la geometría nueva
+- `04:41` [`f116e2f`](https://github.com/victor-cordoba/rias-sailing/commit/f116e2f1ee236d687e15cd9d96a07d8ee84debe4) ⚓ Portada en dos idiomas y cómo se hizo (#30)
+- `04:50` [`141ffd7`](https://github.com/victor-cordoba/rias-sailing/commit/141ffd7901ab375b33ddfa8b51ad362bca47af37) Conserva la portada bilingüe y las notas de proceso de main
+- `04:50` [`43b3181`](https://github.com/victor-cordoba/rias-sailing/commit/43b3181c69d93415614cd1ba68980eb4f1c4bc93) Sincroniza el selector de Claude con la tripulación embarcada
+- `05:00` [`1c7605f`](https://github.com/victor-cordoba/rias-sailing/commit/1c7605f8e3c8b7b455c9592716e87e72fd9b5e60) ⚓ Corrige el origen de los barcos: cita el ILCA 7 con licencia MIT
+- `05:02` [`6cd89e2`](https://github.com/victor-cordoba/rias-sailing/commit/6cd89e262e365be012dbb98e908792629cfe868f) ⚓ Une la cita del ILCA 7 en cómo se hizo
+- `05:03` [`2d4075c`](https://github.com/victor-cordoba/rias-sailing/commit/2d4075c2e2acbdf522a69c5a58d9604a98b896f3) ⚓ Cita el ILCA 7 en cómo se hizo (#31)
+- `05:04` [`b8b316c`](https://github.com/victor-cordoba/rias-sailing/commit/b8b316c92e83fa27a590bf458bf8c3559395f32f) Deforma las siete velas, anima los catavientos y refleja cada casco en el agua
+- `05:05` [`0e509b0`](https://github.com/victor-cordoba/rias-sailing/commit/0e509b053f1768aa70477d24e7a2f17a8c980c8c) Integra la precisión de main sobre la referencia del ILCA 7
+- `05:06` [`17b99c7`](https://github.com/victor-cordoba/rias-sailing/commit/17b99c71c818334ed557baa276d74245dff12859) ⚓ Une a los cuerpos las cabezas generadas de Infiesta, Gabi y Patoso
+- `05:16` [`9734f6b`](https://github.com/victor-cordoba/rias-sailing/commit/9734f6b1a5375ebe0b249a4098fa62d2d55f2303) Documenta las siete velas y compara las dos bandas de cada barco en la ría
+- `05:25` [`3407f27`](https://github.com/victor-cordoba/rias-sailing/commit/3407f2751012800d9e63f4ea1c28711869ea10e6) ⚓ Cuerpos con musculatura, timonel de pie y gateo creíble en el catamarán
+- `05:25` [`7898ded`](https://github.com/victor-cordoba/rias-sailing/commit/7898ded10109e84ee5453ca1a4f21555f8530ee9) ⚓ Une la portada en dos idiomas
+- `05:34` [`69245af`](https://github.com/victor-cordoba/rias-sailing/commit/69245afe5ebc12685079a8b520542e2dda9f9551) ⚓ Encuadre y miniaturas con las caras definitivas
+- `05:37` [`1d774e8`](https://github.com/victor-cordoba/rias-sailing/commit/1d774e857a899b34a66073d4b5624cd29ec27d0e) Une los barcos de Codex con las personas nuevas
+- `05:53` [`bc7cac7`](https://github.com/victor-cordoba/rias-sailing/commit/bc7cac75e33b84fec6a52528d931b12898521afc) ⚓ Baja el codo de Nemo y O Capitán do Carallo al llevarse la mano a la gorra
+- `05:53` [`cce4a4b`](https://github.com/victor-cordoba/rias-sailing/commit/cce4a4bf0034891c0c98c019eaa807e57686b376) ⚓ Saludos naturales: el brazo sube por fuera y el codo queda bajo el hombro
+- `05:54` [`8023f31`](https://github.com/victor-cordoba/rias-sailing/commit/8023f316c161c8fb1a5bb03fe4ed91641041b6f1) ⚓ Une los saludos corregidos
+- `05:54` [`f81021a`](https://github.com/victor-cordoba/rias-sailing/commit/f81021a3e314982ab1521600dd06b6c1e2b61e8b) ⚓ Proporciones humanas: cabeza, hombros, pelvis y muñeca
+- `05:57` [`92349aa`](https://github.com/victor-cordoba/rias-sailing/commit/92349aa078583d97a8816e6f72a1db2dee296f41) ⚓ Dedos sin rayas y manga recta de Patoso
+- `08:45` [`420152e`](https://github.com/victor-cordoba/rias-sailing/commit/420152e4945c81a8803dcfb997e283a343741292) ⚓ Quita las firmas automáticas de los documentos y fija la norma
+- `09:10` [`b2e0264`](https://github.com/victor-cordoba/rias-sailing/commit/b2e026492117062835be1cbce8732fdafa42a917) ⚓ Rediseña el selector de tripulantes con la portada: retratos en círculo sobre el horizonte
+
+</details>
+
+<details>
+<summary><strong>0.14.0</strong> · 4 commits · 23/12 00:57 → 23/12 01:58</summary>
+
+- `00:57` [`f8a85ce`](https://github.com/victor-cordoba/rias-sailing/commit/f8a85cebccbd7a8b1104dcba96f4d9f3fc917f65) Une Fariña Express y la tripulación modelada para el selector
+- `01:11` [`e86ca0b`](https://github.com/victor-cordoba/rias-sailing/commit/e86ca0bb5a7b11a7e38e6be4d69518d7fce4c777) ⚓ Selector 3D de tripulantes en el pantalán, de pie y con saludo propio
+- `01:56` [`72fe3c6`](https://github.com/victor-cordoba/rias-sailing/commit/72fe3c613886e1e4ef2037a73190a23337967da7) ⚓ Rehace las caras y las manos a partir de medidas
+- `01:58` [`563e635`](https://github.com/victor-cordoba/rias-sailing/commit/563e63548f4064d8fc51338fa857f9dd0c2f156f) ⚓ Peina a Infiesta
+
+</details>
+
+## Hasta la portada · Up to the front page
 
 <details>
 <summary><strong>0.15.0</strong> · 17 commits · 23/12 01:07 → 23/12 04:00</summary>

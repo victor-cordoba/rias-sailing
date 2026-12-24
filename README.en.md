@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.20.0 · 4 boats · 25 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.21.0 · 4 boats · 25 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -30,13 +30,19 @@
 
 > **About the name.** *Carallo* is Galicia's favourite swear word. Literally it is a body part. In practice it can mean surprise, anger, joy or bad weather. *O Capitán do Carallo* lands somewhere near "One Hell of a Captain", said with affection and a bit of doubt.
 
+## Vigo by night
+
+[![A J/80 sails past Vigo at night, with lit windows and the moon on the water](docs/portada/noche-vigo.jpg)](https://sailing.victorcordoba.com/)
+
+A full moon, the city lit up and lighthouses flashing at their real rhythm. Choose it in **Ajustes → Luz simulada → Noche de luna llena** (Settings → Simulated light → Full moon night).
+
 <a name="regata"></a>
 
 ## Race day in the ría
 
 [![Three J/80s sail upwind towards the first mark, with instruments and race chart on screen](docs/portada/regata.jpg)](https://sailing.victorcordoba.com/?modo=regata)
 
-A *ría* is a drowned river valley: a long arm of the Atlantic with hills on both sides. Four J/80s are on the start line. The first mark is dead upwind, so choose your tacks well. Can you beat Sálvora? **[Join the race](https://sailing.victorcordoba.com/?modo=regata)**
+A *ría* is a drowned river valley: a long arm of the Atlantic with hills on both sides. Four J/80s are on the start line. The first mark is dead upwind, so choose your tacks well. Rivals follow the right-of-way rules and every foul adds seconds. Afterwards you can watch the replay and race the ghost of your best run. Can you beat Sálvora? **[Join the race](https://sailing.victorcordoba.com/?modo=regata)**
 
 <a name="barcos"></a>
 
@@ -45,18 +51,36 @@ A *ría* is a drowned river valley: a long arm of the Atlantic with hills on bot
 | [![J/80 sailing in afternoon light, seen from the quarter](docs/portada/j80.jpg)](https://sailing.victorcordoba.com/?barco=j80) | [![Oceanis 34.1 at sunset](docs/portada/oceanis.jpg)](https://sailing.victorcordoba.com/?barco=oceanis) |
 | --- | --- |
 | **[J/80](https://sailing.victorcordoba.com/?barco=j80)** · Sports boat<br>Tack with the tiller and get your speed back on the other side of the wind. | **[Oceanis 34.1](https://sailing.victorcordoba.com/?barco=oceanis)** · Cruiser<br>Take the wheel and line up the central span of Rande bridge. |
-| [![ILCA 7 with its sailor in the cockpit](docs/portada/ilca.jpg)](https://sailing.victorcordoba.com/?barco=ilca) | [![Cat 16 flying a hull with two crew on the trapeze](docs/portada/cat16.jpg)](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble) |
+| [![ILCA 7 with its sailor in the cockpit](docs/portada/ilca.jpg)](https://sailing.victorcordoba.com/?barco=ilca) | [![Cat 16 sailing with two crew on the trapeze](docs/portada/cat16.jpg)](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble) |
 | **[ILCA 7](https://sailing.victorcordoba.com/?barco=ilca)** · Dinghy<br>Ease in time. If you capsize, swim to the daggerboard and pull it upright. | **[Cat 16](https://sailing.victorcordoba.com/?barco=cat16&trapecio=doble)** · In testing<br>Two people on the trapeze and one hull a hand's width above the water. |
+
+| ![The bow of a heeling J/80, its hull lit by the sunset](docs/portada/proa-j80.jpg) | ![The teak cockpit of the Oceanis, with O Capitán do Carallo at the wheel](docs/portada/cubierta-oceanis.jpg) |
+| :---: | :---: |
+| The J/80, heeling in the last light | Teak, winches and twin wheels on the Oceanis |
+
+## Proper seamanship
+
+| ![The J/80 at anchor, its chain running into the water](docs/portada/fondeo.jpg) | ![The Oceanis 34.1 moored alongside a pontoon](docs/portada/atraque.jpg) | ![A J/80 in the moonlight with the Rande bridge behind](docs/portada/noche-rande.jpg) |
+| :---: | :---: | :---: |
+| Drop anchor and watch her swing | Dock under engine | Pass Rande at night |
+
+On the J/80 and the Oceanis you can hoist, lower and reef the sails, and drop anchor. The J/80 also carries a spinnaker with six designs. Your weight counts on the ILCA, and it takes two to right the Cat 16. Islands and hills block the wind or funnel it.
 
 <a name="costa"></a>
 
 ## From San Simón to Baiona
 
-| [![Sunset over Rodas beach](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas) | [![The caravel La Pinta off Baiona](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
+[![A J/80 under spinnaker sails towards the Cíes islands with the sun setting behind them](docs/portada/puesta-cies.jpg)](https://sailing.victorcordoba.com/)
+
+Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
+
+| [![The Oceanis 34.1 sails towards the Rande bridge](docs/portada/rande.jpg)](https://sailing.victorcordoba.com/?vista=rande) | [![The Oceanis 34.1 on the turquoise water off Rodas](docs/portada/rodas.jpg)](https://sailing.victorcordoba.com/?vista=rodas) |
 | --- | --- |
-| **[Rodas](https://sailing.victorcordoba.com/?vista=rodas)**, in the Cíes islands | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, a replica of Columbus's caravel, in Baiona |
-| [![Vigo waterfront from the water](docs/portada/vigo.jpg)](https://sailing.victorcordoba.com/?vista=vigo) | [![Granite wall west of the Lago dos Nenos](docs/portada/cantil.jpg)](https://sailing.victorcordoba.com/?vista=cantil) |
-| **[Vigo](https://sailing.victorcordoba.com/?vista=vigo)**, from the yacht club | **[The Lago cliff](https://sailing.victorcordoba.com/?vista=cantil)**, facing the Atlantic |
+| **[Rande bridge](https://sailing.victorcordoba.com/?vista=rande)**, with the Oceanis bound for San Simón | **[Rodas](https://sailing.victorcordoba.com/?vista=rodas)**, in the Cíes islands |
+| [![J/80 under spinnaker off the Cíes lighthouse hill](docs/portada/faro-cies.jpg)](https://sailing.victorcordoba.com/?vista=faro) | [![The Oceanis 34.1 off the beach and pine wood of San Martiño](docs/portada/san-martino.jpg)](https://sailing.victorcordoba.com/) |
+| **[The Cíes lighthouse](https://sailing.victorcordoba.com/?vista=faro)**, facing the Atlantic | **San Martiño**, the southern island |
+| [![ILCA 7 sailing past the Monterreal walls](docs/portada/baiona.jpg)](https://sailing.victorcordoba.com/?vista=baiona) | [![The caravel La Pinta among the pontoons of Baiona, against the light](docs/portada/pinta.jpg)](https://sailing.victorcordoba.com/?vista=pinta) |
+| **[Monterreal fortress](https://sailing.victorcordoba.com/?vista=baiona)**, in Baiona | **[La Pinta](https://sailing.victorcordoba.com/?vista=pinta)**, a replica of Columbus's caravel, in Baiona |
 
 The terrain and aerial photos are real data. You can also sail around Cangas, Rande, San Simón, Bouzas, Alcabre, Samil, Toralla, O Vao and Monteferro.
 
@@ -80,7 +104,8 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 
 - **On your own.** Open **Ajustes → Salida** (Settings → Departure) and choose a harbour, or tap a point on the chart. The tiller turns the bow the opposite way and the wheel turns it the same way. Pull the rope down to sheet in and push it up to ease.
 - **With a pilot.** Choose **Paseos guiados** (guided trips) and let the boat take you to Cangas, San Simón, the Cíes or Baiona. **▶▶** speeds up time. Touch the tiller to take over.
-- **At school.** Tap the badge and choose **A la boya** (reach the buoy), **Practicar virada** (tacking) or **Practicar vuelco** (capsizing).
+- **At school.** Tap the badge and choose **A la boya** (reach the buoy), **Practicar virada** (tacking), **Virar desde cubierta** (tacking from the deck), **Atracar a motor** (docking), **Persona al agua** (man overboard) or **Practicar vuelco** (capsizing).
+- **With a break.** The game saves your trip on your device so you can carry on another day. In **Ajustes → Imagen** (Settings → Image) you can store a copy to play offline.
 - **With company.** Go [sailing with dolphins](https://sailing.victorcordoba.com/?avistamiento=arroaces) or look for [Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
 ## Choose your crew
@@ -93,7 +118,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 
 [![Gaspar in three steps: wireframe, clay and final finish](docs/proceso/malla-gaspar.jpg)](docs/MAKING-OF.md)
 
-Two AIs, Blender, real Galician terrain and about 30 hours of commits. We tell the whole story, including what went wrong.
+Two AIs, Blender, real Galician terrain and about 40 hours of commits. We tell the whole story, including what went wrong.
 
 <p align="center"><a href="docs/MAKING-OF.md"><img src="docs/proceso/ui/proceso-en.svg" height="54" alt="The making of"></a></p>
 

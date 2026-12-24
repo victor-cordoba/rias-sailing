@@ -69,7 +69,7 @@ export function bareMetal(){
 // Satin stainless steel, dark anodised jaws and machined crowns share
 // one metal batch. Use physical radii in the frame of each winch. Suppress
 // the fine turning marks beyond their Nyquist limit.
-export function stainless(surface:T.MeshStandardNodeMaterial,sport:boolean){
+export function stainless(surface:T.MeshStandardNodeMaterial,sport:boolean,cruiser=false){
   const p=positionLocal
   const local=vec2(p.x.abs().sub(.779),p.z.sub(.26))
   const r=local.length()
@@ -79,8 +79,10 @@ export function stainless(surface:T.MeshStandardNodeMaterial,sport:boolean){
   const dust=texture(wearTexture(),p.xz.mul(5).add(p.y.mul(2.7))).r.sub(.5)
   const silver=smoothstep(.042,.37,attribute('color','vec3').g)
   // Spars are extruded and anodised: even in tone, with no scuffs of a
-  // fitting that people step on. Everything above the coachroof is one.
-  const spar=smoothstep(1.05,1.3,p.y)
+  // fitting that people step on. Everything above the coachroof is one,
+  // and on the cruiser, whose rails stand higher, what surrounds the mast.
+  const spar=cruiser?smoothstep(2.3,2.6,p.y).max(smoothstep(.13,.18,vec2(p.x,p.z.add(1.1)).length()).oneMinus())
+    :smoothstep(1.05,1.3,p.y)
   const gloss=float(.27).sub(silver.mul(.112)).add(dust.mul(.18))
     .add(sport?top.mul(rings.mul(.054).add(.028)):0).clamp(.107,.42)
   const tint=bareMetal()
