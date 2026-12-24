@@ -38,10 +38,10 @@ def tricorn(H):
     # crown: a soft dome that leans back
     ctr=b.mean(0);C=[]
     for t in np.linspace(.06,1,14):
-        e=t*np.pi/2;rad=(b-ctr)*(max(.004,math.cos(e)**.55))[...,None] if False else (b-ctr)*max(.004,math.cos(e)**.55)
-        q=ctr+rad-out*.002+np.array([0,.016*t,0])+np.array([0,0,1])*(.100*math.sin(e)-.008*math.exp(-((t-.8)/.12)**2))
+        e=t*np.pi/2;rad=(b-ctr)*(max(.004,math.cos(e)**.55))[...,None] if False else (b-ctr)*max(.0004,math.cos(e)**.55)
+        q=ctr+rad-out*.002*min(1,math.cos(e)**.55/.2)+np.array([0,.016*t,0])+np.array([0,0,1])*(.100*math.sin(e)-.008*math.exp(-((t-.8)/.12)**2))
         q[:,2]+=.003*np.sin(az*2+.7)*t*(1-t)*4;C.append(q)
-    return grid('hat',np.array(base+low+edge+high[::-1]+C))
+    return grid('hat',np.roll(np.array(base+low+edge+high[::-1]+C),n//2,1)) # the seam of the felt, at the back
 def bandana(H):
     e=BRIM;low=lambda a:e(a)-math.radians(13+3*max(0,math.cos(a)))
     P=[(-.0,.0004),(.0,.0030),(.10,.0050),(.30,.0060),(.50,.0052),(.75,.0062),(1.0,.0060),(1.25,.0060)]
@@ -57,13 +57,16 @@ def bandana(H):
                 x=q/2-2/2;V[i,q]=c+np.array([w*x*.93,w*x*.30+.004*math.sin(3*x+5*t+j),-.006*x*t*(1 if j else -1)])
         o.append(grid('knot',V,closed=False))
     return s,merge('knot',o)
-def shades(p,H,eyes,skin):
-    """Round mirrored lenses, side shields and a flat double bridge."""
-    q=co(eyes);c0=q[q[:,0]>0].mean(0);b=bvh(skin);r=.0245;F=[];L=[];cx=.0335;cz=c0[2]-.003
+def shades(p,H):
+    """Round mirrored lenses, side shields and a flat double bridge. They sit
+    on the generated face: its own eyes, brow, cheeks and nose."""
+    K=np.load(__import__('mh').TMP+'/cabeza-pirata.npz');M=K['marks'];b=BVHTree.FromPolygons(K['q'].tolist(),K['T'].tolist());e=[(M[i]+M[j])/2 for i,j in((33,133),(263,362))]
+    r=.0245;F=[];L=[];cx=float(np.clip(abs(e[1][0]-e[0][0])/2,.030,.036));cz=(e[0][2]+e[1][2])/2-.003
     y=9
-    for a in np.arange(24)*math.pi/12: # touch the brow or the cheek, whichever is further out
-        h=b.ray_cast(Vector((cx+math.cos(a)*r*.98,-.6,cz+math.sin(a)*r*.98)),Vector((0,1,0)),1)
-        if h[0] and math.cos(a)>-.75:y=min(y,h[0][1])
+    for s in(1,-1):
+        for a in np.arange(24)*math.pi/12: # touch the brow, the cheek or the nose, whichever is further out
+            h=b.ray_cast(Vector((s*(cx+math.cos(a)*r*.98),-.6,cz+math.sin(a)*r*.98)),Vector((0,1,0)),1)
+            if h[0]:y=min(y,h[0][1])
     y-=.0015;out={}
     for s in(1,-1):
         yaw=s*math.radians(9);X=np.array([math.cos(yaw),math.sin(yaw)*1,0])*1.;Y=np.array([math.sin(yaw),-math.cos(yaw),0]);Z=np.array([0,-.06,1.]);Z/=np.linalg.norm(Z);C=np.array([s*cx,y,cz])
@@ -158,12 +161,12 @@ def scallop(H,hat):
             t=(j/40-.5)*2;a=t*1.12;rad=.0265*k*(1+.035*math.cos(t*9*math.pi));row.append(q+sd*math.sin(a)*rad+up*(math.cos(a)*rad-.011)+nn*(.002+.0065*math.sin(k*math.pi*.80)+.0013*k*math.cos(t*9*math.pi)))
         R.append(row)
     f=grid('emblem',np.array(R)[:,::-1],closed=False);w=grid('emblem',np.array([[q+sd*x*.0075+up*(z-.0125)+nn*.004 for x in(1,.4,-.4,-1)] for z in(0,.004)]),closed=False);return merge('emblem',[f,w])
-def headgear(p,H,eyes,skin):
-    O={};O['hat']=tricorn(H);O['scarf'],O['knot']=bandana(H);O['frame'],O['lens'],_=shades(p,H,eyes,skin);O['lock'],O['bead']=braids(p,H);O['emblem']=scallop(H,O['hat']);return O
+def headgear(p,H):
+    O={};O['hat']=tricorn(H);O['scarf'],O['knot']=bandana(H);O['frame'],O['lens'],_=shades(p,H);O['lock'],O['bead']=braids(p,H);O['emblem']=scallop(H,O['hat']);return O
 def wardrobe(p,H,parts):
     jk,tr,skin=parts['jacket'],parts['trousers'],parts['skin'];hip=p.h('upperleg01.L')[2];neck=p.h('neck01')[2];al,Lu,sh=shape(p);knee=p.h('lowerleg01.L')[2]
     arm=lambda v:abs(v[0])>sh[0]+.012;wide=lambda z:.058+.034*float(smooth01(hip+.34,hip+.06,z))+.012*float(smooth01(neck-.12,neck-.02,z))
-    O=headgear(p,H,parts['eyes'],skin)
+    O=headgear(p,H)
     vee=lambda z:.010+.075*float(smooth01(neck-.23,neck-.03,z))
     O['waistcoat']=panel(jk,'waistcoat',lambda v:hip+.075<v[2]<neck-.015 and v[1]<.035 and abs(v[0])<.150 and abs(v[0])>vee(v[2])*(v[1]<0),.0055,hem=.003)
     O['sash']=panel(jk,'sash',lambda v:hip+.050<v[2]<hip+.150 and not(arm(v) and al(v)>.05),.0095,hem=.004)

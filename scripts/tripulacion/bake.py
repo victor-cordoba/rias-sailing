@@ -37,7 +37,7 @@ if made:
     K=np.load(f'{TMP}/cabeza-{id}.npz');M_=K['marks'];chin=M_[152];Q_,T_=K['q'],K['T'];c_=Q_[T_].mean(1);U_=K['uv'].mean(1);n_=K['colour'].shape[0]
     tone=K['colour'][np.clip(((1-U_[:,1])*n_).astype(int),0,n_-1),np.clip((U_[:,0]*n_).astype(int),0,n_-1)]/255.
     keep_=~scraps(c_,tone,M_,made);T_=T_[keep_];c_=Q_[T_].mean(1)
-    E_=np.sort(np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]),1);e_,k_=np.unique(E_,axis=0,return_counts=True);e_=e_[k_==1];nape=('tope' in made)&(c_[:,2]<chin[2]+made.get('tope',0)+.03)&~peak(K,T_);T_=T_[((c_[:,1]<M_[234][1]+(.06 if made.get('placas') else .012))|nape)&(c_[:,2]<M_[234][2]+.02)];rim=cKDTree(np.concatenate([Q_[e_[:,0]]*(1-t)+Q_[e_[:,1]]*t for t in (0,.25,.5,.75)]))
+    E_=np.sort(np.concatenate([T_[:,[0,1]],T_[:,[1,2]],T_[:,[2,0]]]),1);e_,k_=np.unique(E_,axis=0,return_counts=True);e_=e_[k_==1];e_=e_[(__import__('cuello').slant(Q_[e_],chin,made)<.012).all(1)] if 'bajo' in made else e_;nape=('tope' in made)&(c_[:,2]<chin[2]+made.get('tope',0)+.03)&~peak(K,T_);T_=T_[((c_[:,1]<M_[234][1]+(.06 if made.get('placas') else .012))|nape)&(c_[:,2]<M_[234][2]+.02)];rim=cKDTree(np.concatenate([Q_[e_[:,0]]*(1-t)+Q_[e_[:,1]]*t for t in (0,.25,.5,.75)]))
     bt=BVHTree.FromPolygons(Q_.tolist(),T_.tolist());sk=parts['skin'];q=co(sk);nq=normals(sk);zone=(gi('head','neck')>.35)&(r[:,2]>neck-.05);aim_=np.zeros_like(q);under_=np.zeros(len(q),bool);deep=np.zeros(len(q))
     for i in np.nonzero(zone&(q[:,2]<np.where(('tope' in made)&(q[:,1]>M_[234][1]+.03),chin[2]+made.get('tope',0)+.03,M_[234][2])))[0]:
         l_,m_,_,d_=bt.find_nearest(Vector(q[i]))

@@ -35,6 +35,8 @@ Para los tres amigos, la cabeza parte de un modelo 3D hecho por el generador Tri
 3. `cabeza_piel.py` (lo usa el anterior): iguala el tono con el cuello y pasa color, relieve y rugosidad al atlas.
 4. `bake.py`, `paint.py`, `hands.py` y `drape.py`, como siempre. El atlas mide 2048 × 4096: arriba el cuerpo, abajo la cabeza (`tall: 2`).
 
+Pirata Fracasado sigue los mismos pasos con una cabeza de Hyper3D Rodin Gen-2.5, que mira hacia +Z de su archivo y no hacia +X: `mira='z'` en `people.py` y `cabeza.py --frente <glb> <png> z`. Lleva sombrero y pañuelo hechos por código encima de un pelo con volumen, así que `bajo` (inclinación del ala y grados que baja el pañuelo) aplasta el pelo contra el cráneo bajo la tela y quita el que nadie ve; con `bajo`, solo el corte de la garganta cuenta como borde al igualar la piel, porque el pelo recortado y los labios también quedan abiertos. Las gafas (`shades` en `pirata.py`) se apoyan en la cara generada: ojos, cejas, pómulos y nariz. Orden completo: `cabeza.py pirata <glb> <puntos.npy>`, `bake.py pirata`, `paint.py pirata`, `hands.py pirata firme`, `drape.py pirata`, `posturas.mjs <carpeta> pirata` y `capas.py pirata <carpeta>/posturas-pirata.json`. Aún no está en `roster` ni tiene miniatura.
+
 En `people.py`, `cabeza` guarda los ajustes de cada persona. El sombrero vaquero de Infiesta está en `dress.py`, sin usar. Sin los archivos privados no se pueden repetir los pasos 2 y 3; el juego no los necesita.
 
 ## Cuerpos
