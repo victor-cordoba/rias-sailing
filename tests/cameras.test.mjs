@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {bowMount,helmMount,nextShot,shotName,shots,shoulder,wideField} from '../src/cameras.ts'
+import {bowMount,helmMount,nextShot,shotName,shots,shoulder,steadied,steadyEye,wideField} from '../src/cameras.ts'
+import {defaults,signed,start,step,wave} from '../src/sim.ts'
+import {takeSea} from '../src/seaway.ts'
 import {skipperPose} from '../src/skipper.ts'
 
 const boats=['j80','ilca','cat16','oceanis']
@@ -38,4 +40,52 @@ test('la caña lleva gran angular en móvil y en apaisado',()=>{
       assert.ok(pitch*180/Math.PI+field/2>10,'Se ve el horizonte y la vela')
     }
   }
+})
+
+// Degrees a second that the horizon turns in the views tied to the hull.
+function rocking(boat,wind,angle){
+  const s=start(boat),c=defaults(),key={},eye=steadyEye(),hull=[],seen=[]
+  Object.assign(c,{wind,sheet:angle<70?12:45})
+  s.heading=c.from+angle
+  let was,apart=0
+  for(let i=0;i<70*60;i++){
+    c.tiller=Math.max(-1,Math.min(1,signed(c.from+angle-s.heading)*.06))
+    step(s,c,1/60)
+    const r=takeSea(key,s,(x,z)=>wave(x,z,s.time,s.chop)),e=eye(r,s.time,s.chop)
+    const now=[r.pitch,r.roll,r.pitch+e.pitch,r.roll+e.roll]
+    if(i>20*60){
+      hull.push(Math.hypot(now[0]-was[0],now[1]-was[1])*60);seen.push(Math.hypot(now[2]-was[2],now[3]-was[3])*60)
+      apart=Math.max(apart,Math.hypot(e.pitch,e.roll))
+    }
+    was=now
+  }
+  const rms=a=>Math.sqrt(a.reduce((t,v)=>t+v*v,0)/a.length)*180/Math.PI
+  return {hull:rms(hull),seen:rms(seen),apart:apart*180/Math.PI}
+}
+test('con 12 nudos la cámara va con el casco y con 20 o más se mece como con 12',()=>{
+  assert.equal(steadied(1),0)
+  assert.equal(steadied(13/12),0)
+  assert.ok(steadied(20/12)>.35&&steadied(25/12)<=.5)
+  for(const boat of boats)for(const angle of [50,110]){
+    const calm=rocking(boat,12,angle)
+    assert.equal(calm.seen,calm.hull,boat)
+    for(const wind of [20,25]){
+      const hard=rocking(boat,wind,angle)
+      assert.ok(hard.seen<hard.hull*.8,`${boat} ${wind}: ${hard.seen} de ${hard.hull}`)
+      assert.ok(hard.seen<calm.seen*1.25,`${boat} ${wind}: ${hard.seen} frente a ${calm.seen}`)
+      // The eye never leaves the deck far behind: the cockpit stays in frame.
+      assert.ok(hard.apart<11,`${boat} ${wind}: ${hard.apart}`)
+    }
+  }
+})
+test('la cámara no se queda atrás tras un salto, una pausa o sin barco',()=>{
+  const eye=steadyEye(),still={pitch:0,roll:0,yaw:0}
+  assert.deepEqual(eye(undefined,0,2),still)
+  eye({pitch:0,roll:0,yaw:0},10,2)
+  const moved=eye({pitch:.1,roll:-.1,yaw:.05},10.1,2)
+  assert.ok(moved.pitch<0&&moved.roll>0&&moved.yaw<0)
+  // Paused: nothing drifts.
+  assert.deepEqual(eye({pitch:.1,roll:-.1,yaw:.05},10.1,2),moved)
+  // A jump on the chart or a replay.
+  for(const now of [40,3])assert.deepEqual(eye({pitch:.2,roll:.1,yaw:0},now,2).pitch,0)
 })

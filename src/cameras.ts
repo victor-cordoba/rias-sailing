@@ -47,3 +47,27 @@ export function helmMount(boat:BoatId,boom:number):{eye:[number,number,number],p
   if(boat==='oceanis')return {eye:[.6*windward(boom),2.98,5.2],pitch:-.4}
   return {eye:[.2*windward(boom),2.3,4.1],pitch:-.33}
 }
+
+export type Sway={pitch:number,roll:number,yaw:number}
+/** Share of the quick rocking that the eye takes out: none up to 13 knots, half from 22. */
+export const steadied=(chop:number)=>.5*Math.min(1,Math.max(0,(chop-1.1)/.7))
+// A head aboard does not rock with the deck: the neck keeps it nearer the
+// horizon. In a breeze the views tied to the hull follow the slow part of her
+// motion and only a share of the quick part. Heel, blows and the place of the
+// eye stay with the hull. Returns what to add to her pitch, roll and yaw.
+export function steadyEye(lag=.7){
+  let time=NaN,calm:Sway={pitch:0,roll:0,yaw:0}
+  return (ride:Sway|undefined,now:number,chop:number):Sway=>{
+    if(!ride)return {pitch:0,roll:0,yaw:0}
+    const dt=now-time
+    // A new game, a jump on the chart or a replay starts from her own pose.
+    if(!(dt>=0&&dt<1))calm={pitch:ride.pitch,roll:ride.roll,yaw:ride.yaw}
+    else{
+      const k=1-Math.exp(-dt/lag)
+      calm.pitch+=(ride.pitch-calm.pitch)*k;calm.roll+=(ride.roll-calm.roll)*k;calm.yaw+=(ride.yaw-calm.yaw)*k
+    }
+    time=now
+    const share=steadied(chop)
+    return {pitch:(calm.pitch-ride.pitch)*share,roll:(calm.roll-ride.roll)*share,yaw:(calm.yaw-ride.yaw)*share}
+  }
+}

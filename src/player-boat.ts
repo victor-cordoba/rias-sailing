@@ -153,7 +153,7 @@ export function placeHull(boat:T.Group,s:State,level:number,
   const a=s.aground,k=hold(a)*.94,free=1-k
   boat.position.set(s.x,free*y+k*level+heelLift(s.boat,s.heel)+k*(a?.rise??0),s.z)
   boat.rotation.set(free*pitch+s.pitchHit+k*(a?.pitch??0),free*yaw-h,free*roll-s.heel*rad+s.rollHit-k*(a?.roll??0),'YXZ')
-  return {h,dx,dz,scale,span}
+  return {h,dx,dz,scale,span,free}
 }
 
 type Sea=(x:number,z:number,time:number,chop:number)=>number
