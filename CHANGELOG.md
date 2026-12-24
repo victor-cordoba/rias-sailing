@@ -8,7 +8,7 @@
 - **Amura** va por barlovento, sin velas delante, y mira a la tripulación. En la virada rodea el estay por proa y cambia de banda.
 - **Caña** usa un gran angular fijo al barco: se ven la caña, las velas y el rumbo. Fuera de la caña, el dedo gira la vista.
 - **Carta de regata ampliada** en el barco, la boya activa y los rivales cercanos. La flecha de la boya gira con la cámara y las indicaciones dicen «19° Estr.».
-- **Seis spinnakers a elegir** en Ajustes: Cruz de Santiago, A Pinta, Sol de Cíes, Polbo, Marejada y Verbena. El paño ya no se hunde en el agua al escorar.
+- **Seis spinnakers a elegir** en Ajustes: Sol de Cíes, que sale de serie, Cruz de Santiago, A Pinta, Polbo, Marejada y Verbena. El paño ya no se hunde en el agua al escorar.
 - **Arbolado real en la costa**, con piedras de orilla según el relieve, suelo de roca, arena o hierba y fachadas distintas por casa.
 - **El barco tiene peso en la mar**. Cabecea, cae en el seno y se balancea con retraso, en vez de copiar la ola que tiene debajo. Cada casco responde a su manera, también los rivales. La velocidad, el rumbo y la escora no cambian.
 - **Rociones a golpes**. La proa revienta en espuma cuando se clava en una ola y casi se queda limpia entre golpe y golpe. Cada mancha corre por el costado y queda suelta en la estela.
