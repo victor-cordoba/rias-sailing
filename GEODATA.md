@@ -42,6 +42,8 @@ Costa da Vela, Cabo Home y Punta Couso tienen tres parches de 8 m en `src/cabos.
 
 Los edificios de 36 teselas de costa salen de [casas.py](scripts/costa/relieve/casas.py): cada cuerpo de las alturas de objetos se ajusta a un rectángulo de 10 bytes con su altura y el color de su tejado. Se descartan copas de árbol y peñascos, así que puede faltar alguna casa aislada y sobrar alguna roca. Las ventanas y fachadas son inventadas. [teselas.py](scripts/costa/relieve/teselas.py) prepara la foto de cada tesela a 1536 píxeles y [coruxo.py](scripts/costa/relieve/coruxo.py) el mapa de vegetación de Coruxo. Estas fotos sustituyen a los antiguos `3-4.bin`, `4-4.bin` y `4-5.bin`, cuyos procesos se conservan abajo como referencia histórica.
 
+El arbolado de esas teselas sale de [arboles.py](scripts/costa/relieve/arboles.py): copas del vuelo de alturas de 2009-2010 y verde oscuro de la foto de 2023. La altura de las plantas posteriores al vuelo es estimada. [rocas.py](scripts/costa/relieve/rocas.py) marca roca donde el relieve de 2 m es rugoso y arena donde es liso; el tamaño y el giro de cada piedra son aproximados.
+
 Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.
 
 ### Licencia y atribución

@@ -5,6 +5,9 @@ import {coveCover} from './nosa'
 import {groundCover,type Cover} from './rodas-cover'
 import {bounds} from './terrain'
 import {groves,stands,type Woodlot} from './woodlots'
+import {readTrees} from './real-trees.ts'
+import {homeTiles} from './coast-tiles.ts'
+import {stamped} from './assets.ts'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
 import {capes} from './coast-rocks.ts'
@@ -52,7 +55,7 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   // Hills of the mainland, one tile of the relief at a time.
   const closed=[...rande,...cangasSlopes,...baionaWoods,...capes]
   const taken=(x:number,z:number)=>x< -12600||closed.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south)
-  const hills:{mesh?:T.InstancedMesh,total:number,x:number,z:number}[]=[]
+  const hills:{mesh?:T.InstancedMesh,total:number,x:number,z:number,real?:ArrayBuffer|'asked'|'none'}[]=[]
   for(let z=bounds.z;z<bounds.z+bounds.depth-1;z+=4096)for(let x=bounds.x;x<bounds.x+bounds.width-1;x+=4096)
     if(x+4096> -12600)hills.push({x,z,total:-1})
   function plant(sites:Woodlot[],key:string){
@@ -82,10 +85,20 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
       const shown=close||step===64
       if(hill.total<0){
         // One tile per frame: no visible pause when a new shore comes near.
-        if(!shown||built)continue
+        if(!shown||built||hill.real==='asked')continue
+        const key=(hill.x-bounds.x)/4096+'-'+(hill.z-bounds.z)/4096
+        if(!hill.real&&homeTiles.includes(key)){
+          hill.real='asked'
+          void fetch(stamped('./geodata/arboles-'+key+'.bin')).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status))))
+            .then(data=>{hill.real=data},()=>{hill.real='none';console.warn('Sin arbolado en la tesela '+key)})
+          continue
+        }
         built=true
         const east=Math.min(hill.x+4096,bounds.x+bounds.width),south=Math.min(hill.z+4096,bounds.z+bounds.depth)
-        const sites=groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
+        const sites=hill.real instanceof ArrayBuffer
+          ?readTrees(hill.real,key,height).filter(p=>!taken(p.x,p.z))
+          :groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
+        hill.real=undefined
         hill.total=sites.length
         if(sites.length)hill.mesh=plant(sites,'monte '+hill.x+' '+hill.z)
       }
