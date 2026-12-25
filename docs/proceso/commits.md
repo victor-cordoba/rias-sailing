@@ -2,15 +2,156 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 721 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 778 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 721 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 778 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.28.0 · Up to 0.28.0
+## Hasta la 0.29.0 · Up to 0.29.0
 
-Los 283 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 340 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 283 commits, grouped by the version being worked on.
+The next 340 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.29.0</strong> · 2 commits · 25/12 04:29 → 25/12 04:40</summary>
+
+- `04:29` [`a225a21`](https://github.com/victor-cordoba/rias-sailing/commit/a225a21db1a9db6168b0e63646610245848fdefe) ⚓ Une el arreglo de «Toca para zarpar» en el inicio
+- `04:40` [`b5b5f8e`](https://github.com/victor-cordoba/rias-sailing/commit/b5b5f8eedfcac11471c7b31cb0db00c15caa53af) ⚓ Cuenta el arreglo del inicio en el historial
+
+</details>
+
+<details>
+<summary><strong>0.28.0</strong> · 1 commits · 25/12 04:28 → 25/12 04:28</summary>
+
+- `04:28` [`6b4e27b`](https://github.com/victor-cordoba/rias-sailing/commit/6b4e27ba9cd054fe0361cd4dd19bb4f9ab35b06a) ⚓ Separa «Toca para zarpar» del lema en el inicio en vertical
+
+</details>
+
+<details>
+<summary><strong>0.29.0</strong> · 3 commits · 25/12 03:52 → 25/12 04:07</summary>
+
+- `03:52` [`f6e904f`](https://github.com/victor-cordoba/rias-sailing/commit/f6e904fd773e43d688b7f74832704001399c3102) ⚓ Añade las orcas y la hinchable a la galería y pone a Gabi en el atraque de Vigo
+- `04:02` [`02aba05`](https://github.com/victor-cordoba/rias-sailing/commit/02aba05502d6660948b02e5515552c677ca743ec) ⚓ Une a las tres chicas de tripulantes en regata
+- `04:07` [`50cd3ed`](https://github.com/victor-cordoba/rias-sailing/commit/50cd3ed6d05a538f7410147baa8d1a33d8a0cfcd) ⚓ Cuenta la tripulación nueva de regata en el historial
+
+</details>
+
+<details>
+<summary><strong>0.27.0</strong> · 1 commits · 25/12 03:48 → 25/12 03:48</summary>
+
+- `03:48` [`7fe944f`](https://github.com/victor-cordoba/rias-sailing/commit/7fe944f83029cafa29e6a0e659217c39313fbfd8) ⚓ Las tres apoyan los pies en el suelo de la bañera y Bubba no enseña la espinilla por la pernera
+
+</details>
+
+<details>
+<summary><strong>0.29.0</strong> · 1 commits · 25/12 03:18 → 25/12 03:18</summary>
+
+- `03:18` [`ba25335`](https://github.com/victor-cordoba/rias-sailing/commit/ba25335ffeb0888665206629ad87e9ba211b651f) ⚓ Numera la 0.29.0: orcas y la hinchable a la deriva
+
+</details>
+
+<details>
+<summary><strong>0.28.0</strong> · 5 commits · 25/12 01:56 → 25/12 03:17</summary>
+
+- `01:56` [`ac3d03b`](https://github.com/victor-cordoba/rias-sailing/commit/ac3d03b30d23f1049eb7e0ba21af55726e2faf64) ⚓ Pone al día «Cómo se hizo», el diario y el registro con la 0.28.0
+- `02:06` [`8100543`](https://github.com/victor-cordoba/rias-sailing/commit/8100543151282e0c85fc7b33b7f13c1f28a548c4) ⚓ Anota la lección de atraque con WebGPU en los dos puertos
+- `02:12` [`5a8d326`](https://github.com/victor-cordoba/rias-sailing/commit/5a8d32672862243d5c096df5761d4bceed1915ee) ⚓ Anota la publicación de la 0.28.0
+- `03:16` [`8f02feb`](https://github.com/victor-cordoba/rias-sailing/commit/8f02feb2cf739c2c38320b49eddc100c04db1b74) ⚓ Une las orcas
+- `03:17` [`5b181e2`](https://github.com/victor-cordoba/rias-sailing/commit/5b181e2062fcdad89d2910d2cfe9e28d5ea23850) ⚓ Une la barca hinchable con las tres amigas
+
+</details>
+
+<details>
+<summary><strong>0.27.0</strong> · 25 commits · 25/12 00:24 → 25/12 01:18</summary>
+
+- `00:24` [`a393c13`](https://github.com/victor-cordoba/rias-sailing/commit/a393c137621eb3ca060f886099a1c93a0fd30309) ⚓ Merge branch 't-cmzsn1' into leon/project-thread-48bsx8
+- `00:25` [`7c3e031`](https://github.com/victor-cordoba/rias-sailing/commit/7c3e03152157ba48891e41df922b3234b1f02ef9) ⚓ Merge branch 'leon/project-thread-rr0dvy' of https://github.com/victor-cordoba/rias-sailing into leon/project-thread-48bsx8
+- `00:26` [`7eda43f`](https://github.com/victor-cordoba/rias-sailing/commit/7eda43f56e48fa58fd1baf5f358cbbefe15b20a3) ⚓ Añade la auxiliar hinchable con las tres amigas a la deriva: barca, remos, escena para la grabadora y encuentro al azar
+- `00:26` [`e34fa80`](https://github.com/victor-cordoba/rias-sailing/commit/e34fa8067142d789bfa7c2fcbbc521aa840dbf5d) ⚓ Une la última versión de Sobrina
+- `00:26` [`1d1788a`](https://github.com/victor-cordoba/rias-sailing/commit/1d1788a0156fe81881fa9527369b9e62c58410f0) ⚓ Trae a Bubba al juego junto a Sobrina y Ventas
+- `00:30` [`c446ab7`](https://github.com/victor-cordoba/rias-sailing/commit/c446ab7b51c85cda1043a45e5e0b3d6a58c17cc4) ⚓ Une el pelo en masa de Ventas y lo aplica a Bubba
+- `00:31` [`efe2495`](https://github.com/victor-cordoba/rias-sailing/commit/efe2495557372e42aea6d57451b17274d3751c94) ⚓ Une la última versión de Bubba
+- `00:31` [`15bdad2`](https://github.com/victor-cordoba/rias-sailing/commit/15bdad2f260f8e7b812bca4a217041a449821d5d) ⚓ Pelo largo más suave: mechones difuminados que se funden, y Ventas con menos melena
+- `00:31` [`c0d3648`](https://github.com/victor-cordoba/rias-sailing/commit/c0d3648f0942a2e980a677b411c9ed90149886e7) ⚓ Une a Ventas y el pelo en masa de las tres
+- `00:32` [`bc755c8`](https://github.com/victor-cordoba/rias-sailing/commit/bc755c858bf71058ef7a6e6de89472c81d7b0f39) ⚓ Merge branch 'leon/project-thread-cmzsn1' of https://github.com/victor-cordoba/rias-sailing into leon/project-thread-ct9kwr
+- `00:33` [`2d5671f`](https://github.com/victor-cordoba/rias-sailing/commit/2d5671fe7423079582c215c5af3dc10be819573f) ⚓ Sienta a Ventas en la popa de la auxiliar
+- `00:34` [`9e14622`](https://github.com/victor-cordoba/rias-sailing/commit/9e1462283af39c5e297323aa5f9cefcf07bd51eb) ⚓ Sobrina, Ventas y Bubba se turnan de tripulante en las regatas
+- `00:34` [`49f7ae7`](https://github.com/victor-cordoba/rias-sailing/commit/49f7ae78884a3ef3307689a594cc969e0bb9cf1b) ⚓ Merge branch 'leon/project-thread-cmzsn1' of https://github.com/victor-cordoba/rias-sailing into leon/project-thread-48bsx8
+- `00:34` [`d6b307e`](https://github.com/victor-cordoba/rias-sailing/commit/d6b307e1cfbf9284ce6a30b8e2a8406304bbbfc5) ⚓ Une los modelos vigentes de Ventas y Bubba
+- `00:36` [`f33f4a4`](https://github.com/victor-cordoba/rias-sailing/commit/f33f4a49417c499cb09ff3989493dec93753b864) ⚓ Cubre la raya del pelo de Bubba y la rehace con el material nuevo
+- `00:40` [`7d8d63b`](https://github.com/victor-cordoba/rias-sailing/commit/7d8d63b859ae07443701050be42163ab9b80dafc) ⚓ Une la versión final de Bubba
+- `00:43` [`668650f`](https://github.com/victor-cordoba/rias-sailing/commit/668650f955532e3f6134e3c8e079aafde9096c5b) ⚓ Merge branch 'leon/project-thread-ct9kwr' of https://github.com/victor-cordoba/rias-sailing into leon/project-thread-48bsx8
+- `00:45` [`47cb8eb`](https://github.com/victor-cordoba/rias-sailing/commit/47cb8eb4194472a5717f32ab753042aa2cbf08bf) ⚓ Ventas: el pelo vuelve a tapar la cabeza desde la raya, con mechones anchos arriba y puntas finas
+- `00:47` [`a403b7f`](https://github.com/victor-cordoba/rias-sailing/commit/a403b7f9ca21b0b01537ae01cf96bade684732f9) ⚓ Salpicaduras en remos y manos, y la de proa más adelante
+- `00:47` [`4c8aca0`](https://github.com/victor-cordoba/rias-sailing/commit/4c8aca07ed832a30a21307697de8313c88ae90fe) ⚓ Une la última versión de Ventas
+- `00:56` [`84832f0`](https://github.com/victor-cordoba/rias-sailing/commit/84832f002e95eca86b3f2a56941f079f7ee130b7) ⚓ Une el pelo nuevo de Ventas
+- `01:02` [`52eb8de`](https://github.com/victor-cordoba/rias-sailing/commit/52eb8de3903d28b44a28c4b7e3a784cf3054373e) ⚓ Añade orcas que acompañan o van a por el timón
+- `01:05` [`3ca5b24`](https://github.com/victor-cordoba/rias-sailing/commit/3ca5b2473de229f630d371e667efd68fade5348b) ⚓ Encuentro con la hinchable: espuma irregular, palada menos hundida y salida de prueba
+- `01:06` [`e66a0ac`](https://github.com/victor-cordoba/rias-sailing/commit/e66a0acfc6d533dccd4cdc16ac9a00ba99a9336e) ⚓ Prueba de la palada al día con el remo menos hundido
+- `01:18` [`03d7b89`](https://github.com/victor-cordoba/rias-sailing/commit/03d7b898d3adf9f79dce4d44b61f7a63c303803f) ⚓ El barco aparta la hinchable en vez de atravesarla
+
+</details>
+
+<details>
+<summary><strong>0.26.0</strong> · 1 commits · 25/12 00:24 → 25/12 00:24</summary>
+
+- `00:24` [`9192d28`](https://github.com/victor-cordoba/rias-sailing/commit/9192d287c31c2570fd99784b2e0be2da83c70249) ⚓ Pelo largo de Sobrina como masa y no como hebras sueltas
+
+</details>
+
+<details>
+<summary><strong>0.27.0</strong> · 1 commits · 25/12 00:18 → 25/12 00:18</summary>
+
+- `00:18` [`619b88a`](https://github.com/victor-cordoba/rias-sailing/commit/619b88a3082d9947c878c4f67625075f6d31c839) ⚓ Pelo largo como masa y no como hebras sueltas; chaqueta de Ventas a la cadera
+
+</details>
+
+<details>
+<summary><strong>0.26.0</strong> · 1 commits · 25/12 00:10 → 25/12 00:10</summary>
+
+- `00:10` [`3ac1393`](https://github.com/victor-cordoba/rias-sailing/commit/3ac139352f5e30ef793fdb35d928b889c712054b) ⚓ Da a Bubba su cara, el pelo recogido y los pendientes
+
+</details>
+
+<details>
+<summary><strong>0.27.0</strong> · 6 commits · 25/12 00:02 → 25/12 00:09</summary>
+
+- `00:02` [`393f6ea`](https://github.com/victor-cordoba/rias-sailing/commit/393f6ea43960a6a6576d246d13dae1c67559bb1c) ⚓ Ventas en el formato del juego: cuerpo a 1,60 m, cortavientos coral, pantalón marino y gafas doradas
+- `00:02` [`fd3fe5d`](https://github.com/victor-cordoba/rias-sailing/commit/fd3fe5df02d6915e66219adff9518e3b96525d9e) ⚓ Merge branch 'leon/project-thread-rr0dvy' of https://github.com/victor-cordoba/rias-sailing into leon/project-thread-cmzsn1
+- `00:03` [`fa981f9`](https://github.com/victor-cordoba/rias-sailing/commit/fa981f95170314dfa4852743ef07bc6002f45bff) ⚓ Une a Sobrina
+- `00:03` [`9a1fe40`](https://github.com/victor-cordoba/rias-sailing/commit/9a1fe401a9f5de9c3670fa7cea957ced13b1e2b2) ⚓ Une a Bubba
+- `00:03` [`4d94b72`](https://github.com/victor-cordoba/rias-sailing/commit/4d94b723ca30cd42af630fac4f340175a792041e) ⚓ Une los guiones del tráiler
+- `00:09` [`b55c76c`](https://github.com/victor-cordoba/rias-sailing/commit/b55c76c8f8c0085e447ddbad6e79053174982656) ⚓ Ventas: piel más morena, pelo oscuro con la raya tapada, gafas doradas, manos, dedos y ropa de pie
+
+</details>
+
+<details>
+<summary><strong>0.26.0</strong> · 2 commits · 24/12 23:57 → 24/12 23:59</summary>
+
+- `23:57` [`7708096`](https://github.com/victor-cordoba/rias-sailing/commit/7708096d06d84e790711799c1a1b93d11f579599) ⚓ Guarda los guiones del tráiler: cámara a la cara, recorridos y montaje por compases
+- `23:59` [`a1ff400`](https://github.com/victor-cordoba/rias-sailing/commit/a1ff400de5527e37506c4eec63ef8b09608d0060) ⚓ Sobrina completa: manos, dedos, ropa de pie y guía del método sin generador
+
+</details>
+
+<details>
+<summary><strong>0.27.0</strong> · 2 commits · 24/12 23:52 → 24/12 23:53</summary>
+
+- `23:52` [`610c129`](https://github.com/victor-cordoba/rias-sailing/commit/610c129e9b055f5638d59b73a2ce83f0511b845b) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-7vah2x' into leon/project-thread-cmzsn1
+- `23:53` [`7056c5c`](https://github.com/victor-cordoba/rias-sailing/commit/7056c5ccba707db740b057ec73417ab56c4a77f9) ⚓ Une las ramas de Sobrina y Ventas: un solo pelo largo con las opciones de cada una
+
+</details>
+
+<details>
+<summary><strong>0.26.0</strong> · 6 commits · 24/12 23:28 → 24/12 23:51</summary>
+
+- `23:28` [`780e99f`](https://github.com/victor-cordoba/rias-sailing/commit/780e99f3a7b2ab63454ab78fda7893b87036b9eb) ⚓ Empieza a Sobrina: cuerpo de mujer, cara medida y pelo largo en mechones
+- `23:42` [`4a0786f`](https://github.com/victor-cordoba/rias-sailing/commit/4a0786faf649f3a06acf270fc597c4809cd5e0e8) ⚓ Empieza a Ventas: cara medida, melena larga con carriles y gafas doradas aparte
+- `23:44` [`8edfde5`](https://github.com/victor-cordoba/rias-sailing/commit/8edfde54965248c65e150507406e9eaed91809c1) ⚓ Sobrina con el material del juego: cara retocada, pelo que cae por pecho y espalda, forro polar crema
+- `23:49` [`b71de3f`](https://github.com/victor-cordoba/rias-sailing/commit/b71de3f920e4fc8ed4265fa9d71532444250d42f) ⚓ Ventas: melena ondulada de un tono, pelo delantero junto a la mejilla y gafas con aros cerrados
+- `23:51` [`f11b76a`](https://github.com/victor-cordoba/rias-sailing/commit/f11b76ae905527ddaf5014d948bb1346b6e4dc27) ⚓ Melena de Sobrina con carriles, raya tapada y capa de fondo
+- `23:51` [`e9f9a66`](https://github.com/victor-cordoba/rias-sailing/commit/e9f9a66acf63303963dad8f676b43b52980223cc) ⚓ Añade el cuerpo, la ropa y el sombrero de Bubba
+
+</details>
 
 <details>
 <summary><strong>0.28.0</strong> · 3 commits · 25/12 00:27 → 25/12 01:43</summary>

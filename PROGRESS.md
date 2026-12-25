@@ -462,3 +462,13 @@ Con WebGPU por software la captura de página sale sin la escena. La imagen se s
 La galería gana dos fotos del barco amarrado, en Vigo y en Baiona; `fotos.mjs` admite la clave `amarre`. La animación `tripulantes.webp` de la portada sigue sin Infiesta ni Pirata Fracasado: al grabarla con el reloj a mano, el rótulo del selector se queda a medio entrar y tapa al personaje.
 
 Publicada a las 02:17 UTC en `8100543`. `/version.json` da 0.28.0 y `748e8acd190c`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGPU por software en la lección de atraque de Baiona y dibuja el puerto y el barco.
+
+### 25 de diciembre de 2026 · 0.29.0 · Orcas, una hinchable a la deriva y tripulación nueva en regata
+
+La 0.28.0 se publicó a las 02:17 UTC en `8100543` (`main` en `5a8d326`), con huella `748e8acd190c`, y es la versión a la que se vuelve. Esta une las orcas (`52eb8de`), la hinchable a la deriva con las tres amigas (`03d7b89`), las mismas tres de tripulantes del winche en la regata del J/80, una por regata y por turnos (`7fe944f`), y el arreglo del inicio en vertical, donde el lema pisaba «Toca para zarpar» (`6b4e27b`). Chocaron `src/main.ts`, `src/scene.ts` y `docs/PARAMETROS.md` entre orcas y hinchable, cada una con sus líneas en el mismo sitio: se quedan las dos. De la rama de regata se toma `bubba.bin`, sin la piel que asomaba por la pernera, y sirve también a la hinchable.
+
+687 pruebas de Node, tipos y compilación. Con WebGL, las suites de flota e inicio pasaron sobre la compilación definitiva; viaje, travesía, rescate, carta, tripulación, pareja, mandos, tableta, islas y cámaras pasaron sobre la compilación anterior a unir la regata y el inicio, que no tocan lo que esas prueban. En la de flota, el toque que salta el título de Fariña por segunda vez no llega con el dibujo por software, como en la 0.26.0; con ese toque opcional pasa entera. Con WebGPU por software, sin errores de consola y con la imagen mirada: orcas mansas y bravas, hinchable, inicio, los cuatro barcos por fuera y a bordo, trapecio doble, regata, vuelco, Gaspar, Fariña y noche. Sin probar en iPhone ni iPad reales.
+
+Visto con cámara libre: el barco, proa a la hinchable, la aparta y la deja deslizar por el costado sin atravesarla; las tres amigas ocupan por turnos el puesto del winche con los pies en el suelo de la bañera.
+
+La galería gana el apartado «Encuentros», con dos fotos de las orcas y dos de la hinchable, y la del atraque en Vigo se repite con Gabi al timón. `fotos.mjs` admite las claves `orcas` y `hinchable`.
