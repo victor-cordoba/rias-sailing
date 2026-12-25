@@ -2,9 +2,10 @@ import {gasparPlayer} from './gaspar-song.ts'
 import {gasparTrack,songHook} from './gaspar-track.ts'
 import type {GameSound} from './audio-output.ts'
 import type {Visit} from './arroaces.ts'
+import {sound as speedOfSound,squall,strike} from './storm.ts'
 
 // Paisaje sonoro sintético. El reloj de audio evita agudos al acelerar el paseo.
-function mix(ctx:AudioContext,out:AudioNode){
+export function mix(ctx:AudioContext,out:AudioNode){
   const master=ctx.createGain()
   master.gain.value=0
   let connected=false
@@ -28,6 +29,99 @@ function mix(ctx:AudioContext,out:AudioNode){
     return gain.gain
   }
   const sea=layer(220,.79),wake=layer(1700,1),air=layer(510,1.09)
+  // Rain: the hiss of the drops on the sea and their patter on deck. The
+  // squall also howls in the rigging, a narrow band that rises with it.
+  const hiss=layer(5200,1.31),patter=layer(1350,.93)
+  const whistle=ctx.createBiquadFilter(),howl=ctx.createGain()
+  {
+    const source=ctx.createBufferSource()
+    source.buffer=noise
+    source.loop=true
+    source.playbackRate.value=.87
+    whistle.type='bandpass'
+    whistle.frequency.value=430
+    whistle.Q.value=7
+    howl.gain.value=0
+    source.connect(whistle).connect(howl).connect(master)
+    source.start()
+  }
+  // Thunder is brown noise that rolls: seven seconds made once, the first
+  // time a storm sounds, and read from a different point by every clap.
+  let roll:AudioBuffer|undefined
+  function rolling(){
+    const made=ctx.createBuffer(1,ctx.sampleRate*7,ctx.sampleRate),a=made.getChannelData(0)
+    const beat=Math.round(ctx.sampleRate*.13)
+    let last=0,from=.6,to=.6,peak=0
+    for(let i=0;i<a.length;i++){
+      if(i%beat===0){from=to;to=.25+.75*Math.random()}
+      last=(last+.02*(Math.random()*2-1))/1.02
+      const k=i%beat/beat
+      a[i]=last*(from+(to-from)*k*k*(3-2*k))
+      peak=Math.max(peak,Math.abs(a[i]))
+    }
+    for(let i=0;i<a.length;i++)a[i]/=peak
+    return made
+  }
+  /** A clap `delay` seconds from now. Near, it cracks and then rolls; far,
+      only the low roll arrives, softer and slower. `side` is -1 to 1. */
+  function thunder(delay:number,distance:number,side:number,bolt:boolean){
+    roll??=rolling()
+    const t=ctx.currentTime+delay,near=Math.min(1,Math.max(0,1-(distance-500)/5000))
+    const bus=ctx.createGain(),pan=ctx.createStereoPanner()
+    pan.pan.value=Math.max(-.8,Math.min(.8,side*(.35+.45*near)))
+    // A close clap must hit hard without ever clipping the output.
+    const limit=ctx.createDynamicsCompressor()
+    limit.threshold.value=-9
+    limit.ratio.value=12
+    limit.attack.value=.002
+    // The compressor adds make-up gain of its own: take it back.
+    const trim=ctx.createGain()
+    trim.gain.value=.42
+    bus.connect(limit).connect(trim).connect(pan).connect(master)
+    const loud=(.34+.62*near*near)*(bolt?1:.6)
+    let end=t
+    // The clap itself and its echo off the hills of the ría.
+    for(const [after,share] of [[0,1],[1.1+Math.random()*.9,.5],[2.9+Math.random()*1.4,.28]]){
+      const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),level=ctx.createGain()
+      const at=t+after,length=4.6+2.6*(1-near)+Math.random()
+      source.buffer=roll
+      source.loop=true
+      filter.type='lowpass'
+      filter.frequency.setValueAtTime(90+(after?260:900)*near,at)
+      filter.frequency.exponentialRampToValueAtTime(110,at+length)
+      level.gain.setValueAtTime(.0001,at)
+      const rise=.03+.5*(1-near),top=loud*share*2.3
+      level.gain.exponentialRampToValueAtTime(top,at+rise)
+      // It holds while it rolls and only then dies away.
+      level.gain.linearRampToValueAtTime(top*.42,at+rise+length*.45)
+      level.gain.exponentialRampToValueAtTime(.0001,at+length)
+      source.connect(filter).connect(level).connect(bus)
+      source.start(at,Math.random()*6)
+      source.stop(at+length)
+      end=Math.max(end,at+length)
+    }
+    if(bolt&&near>.4){
+      // The crack of a close bolt: the air tears in three or four snaps.
+      const crack=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),level=ctx.createGain()
+      crack.buffer=noise
+      filter.type='highpass'
+      filter.frequency.value=700
+      level.gain.setValueAtTime(0,t)
+      let at=t
+      for(let i=0;i<4;i++){
+        level.gain.setValueAtTime(.0001,at)
+        level.gain.exponentialRampToValueAtTime(.2*near*near*(1-i*.18),at+.004)
+        level.gain.exponentialRampToValueAtTime(.0001,at+.05+Math.random()*.07)
+        at+=.07+Math.random()*.1
+      }
+      crack.connect(filter).connect(level).connect(bus)
+      crack.start(t,Math.random()*3,at-t+.2)
+    }
+    const done=ctx.createConstantSource()
+    done.onended=()=>pan.disconnect()
+    done.start(t)
+    done.stop(end+.1)
+  }
   function gull(at:number,pan:number,hz:number){
     const voice=ctx.createOscillator(),level=ctx.createGain(),pos=ctx.createStereoPanner()
     voice.type='triangle'
@@ -77,7 +171,7 @@ function mix(ctx:AudioContext,out:AudioNode){
     diesel.level.gain.setTargetAtTime(.1+.13*Math.abs(power),t,.2)
   }
   let next=ctx.currentTime+2.3,last=-1
-  function play(volume:number,speed:number,wind:number,time:number){
+  function play(volume:number,speed:number,wind:number,time:number,gust?:number){
     const t=ctx.currentTime
     if(!connected){
       master.connect(out)
@@ -91,7 +185,13 @@ function mix(ctx:AudioContext,out:AudioNode){
     sea.setTargetAtTime(.44+.34*surge+.18*breeze,t,.18)
     wake.setTargetAtTime(.028+(.18+.31*surge)*run,t,.12)
     air.setTargetAtTime((.24+.095*Math.sin(t*.73))*breeze,t,.4)
-    if(t>=next){
+    const wet=gust===undefined?0:.55+.45*gust
+    hiss.setTargetAtTime(.2*wet,t,.5)
+    patter.setTargetAtTime(.17*wet,t,.5)
+    howl.gain.setTargetAtTime(gust===undefined?0:(.05+.3*gust)*breeze,t,.6)
+    whistle.frequency.setTargetAtTime(390+230*(gust??0)+26*Math.sin(t*1.9),t,.3)
+    // No gull flies in a storm.
+    if(t>=next&&gust===undefined){
       const pan=Math.random()*1.4-.7,hz=840+Math.random()*280
       gull(t,pan,hz)
       if(Math.random()<.6)gull(t+.61,pan+.11,hz*.92)
@@ -182,7 +282,7 @@ function mix(ctx:AudioContext,out:AudioNode){
     connected=false
     last=-1
   }
-  return {play,engine,mute,knock,splash,guest,song,horn}
+  return {play,engine,mute,knock,splash,guest,song,horn,thunder}
 }
 
 export class SeascapeAudio{
@@ -193,6 +293,7 @@ export class SeascapeAudio{
   constructor(output:GameSound){this.output=output}
   private aboard?:object
   private star=false
+  private heard=-1
   // On while Gaspar is on show in the crew selector, with the game paused.
   show(star:boolean){this.star=star}
 
@@ -209,7 +310,7 @@ export class SeascapeAudio{
   horn(){
     if(this.active&&this.output.running&&this.ctx?.state==='running'&&!document.hidden)this.sound?.horn()
   }
-  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false,portrait=false,engine?:number){
+  update(paused:boolean,speedKnots:number,windKnots:number,time:number,visit?:Visit,gasparAboard=false,portrait=false,engine?:number,stormy=false,sight=0){
     const graph=this.output.graph,starring=this.star||portrait&&gasparAboard
     const silent=document.hidden||!this.output.running||!this.output.level||!graph
     if(silent||paused&&!starring){
@@ -235,7 +336,14 @@ export class SeascapeAudio{
       return
     }
     this.active=true
-    this.sound.play(1,speedKnots,windKnots,time)
+    this.sound.play(1,speedKnots,windKnots,time,stormy?squall(time):undefined)
+    // Thunder leaves with the flash and arrives when sound has crossed the
+    // distance: count the seconds to know how far the bolt fell.
+    const hit=stormy?strike(time):undefined
+    if(hit&&hit.n!==this.heard&&hit.age<1){
+      this.heard=hit.n
+      this.sound.thunder(Math.max(0,hit.distance/speedOfSound-hit.age),hit.distance,Math.sin((hit.bearing-sight)*Math.PI/180),hit.bolt)
+    }
     this.sound.engine(engine)
     guest.signal(song.failed?this.aboard??visitor:undefined)
   }

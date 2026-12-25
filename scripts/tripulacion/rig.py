@@ -45,6 +45,7 @@ class Person:
                 if group(b)=='head':G+=s.W[:,i]
             c=s.rest[s.m['joints'][s.bone_('head')['head']]].mean(0);s.rest+=(s.rest-c)*(G*(P['cabeza'].get('escala',1.08)-1))[:,None]
             s.rest*=P['cabeza']['alto']/s.rest[:13380,2].max() # barefoot height, in metres
+        elif 'alto' in P:s.k=P['alto']/s.rest[:13380,2].max();s.rest*=s.k # eyes and shoes follow in proxy()
         s.joint={k:s.rest[i].mean(0) for k,i in s.m['joints'].items()}
         s.G=np.zeros((n,len(BONES)))
         for i,b in enumerate(s.names):s.G[:,BONES.index(group(b))]+=s.W[:,i]
@@ -134,7 +135,7 @@ class Person:
     def proxy(s,name):
         p,a=fit(name,s.raw);r=a['refs'].reshape(-1,3).astype(int);w=np.clip(a['weights'].reshape(-1,3),0,None);w/=w.sum(1,keepdims=True)
         RB=(s.RB[r]*w[...,None,None]).sum(1);TB=(s.TB[r]*w[...,None]).sum(1);G=(s.G[r]*w[...,None]).sum(1)
-        return s.apply(s.conv(p),RB,TB),a,G
+        return s.apply(s.conv(p)*getattr(s,'k',1),RB,TB),a,G
     def skin(s,keep=None):
         k=np.zeros(len(s.raw),bool);k[:13380]=1
         if keep is not None:k&=keep

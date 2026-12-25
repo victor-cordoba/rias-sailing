@@ -107,7 +107,7 @@ def pit_open(ob,sh,body,n=40):
     setco(ob,q)
 
 # how much each upper garment hangs clear of the waist: a fleece all of it
-HANG={'infiesta':.7,'nemo':.45,'capitan':.35}
+HANG={'infiesta':.7,'nemo':.45,'capitan':.35,'sobrina':.45}
 def fall(p):
     """Extra ease for a garment that hangs from the chest instead of following the waist.
 

@@ -49,9 +49,9 @@
 
 ## In numbers
 
-<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="438 commits, 33 pull requests, 37 versions, 563 automated tests, 36,700 lines of TypeScript and about 40 hours of activity"></p>
+<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="711 commits, 33 pull requests, 43 versions, 671 automated tests, 45,300 lines of TypeScript and about 40 hours of activity"></p>
 
-These figures were taken while preparing 0.21.0, on 24 December 2026.
+These figures were taken while preparing 0.27.0, on 24 December 2026. The hours are the estimate made for 0.21.0 and have not been worked out again.
 
 > **Where the 40 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 345 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 39.3 hours. A 45-minute limit gives 35.0 and a 90-minute limit gives 40.6.
 >
@@ -100,8 +100,11 @@ flowchart LR
 | 23 Dec, 14:43 | 0.18.0 | The new sea, with a real seabed and light worked out per pixel. |
 | 23 Dec, 20:41 | 0.19.0 | Infiesta comes aboard, Gaspar sits down and Fariña Express gets a story. |
 | 24 Dec | 0.20.0 → 0.21.0 | Real buildings and terrain, spinnaker, engine, reefs and nights with a moon and lighthouses. |
+| 24 Dec | 0.22.0 → 0.24.0 | Cameras on one button, the «Regata» title screen, new settings, groundings, more coast down to Panxón and a rig that hits things. |
+| 24 Dec | 0.25.0 → 0.26.0 | Pirata Fracasado, coloured sails, boats checked against real photos, blocks that turn and a second crew member to pick. |
+| 24 Dec | 0.27.0 | Sailing school with three lessons, dawn, fog and a storm with lightning and thunder. |
 
-📒 **[All 438 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
+📒 **[All 711 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -307,7 +310,7 @@ Almost everything was done more than once. These are game screenshots, nearly al
 
 ## How we tested it
 
-- **563 automated tests** for physics, coast, collisions, racing and models.
+- **671 automated tests** for physics, coast, collisions, racing and models.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.
