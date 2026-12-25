@@ -49,4 +49,4 @@ def glasses(p,H):
             h=H.b.find_nearest(Vector(run[j]));d=(run[j]-np.array(h[0]))@np.array(h[1])
             if d<.0025:run[j]+=np.array(h[1])*(.0025-d)
         tip=np.array([E+np.array([0,.010,-.006]),E+np.array([0,.018,-.020])]);add(*tube(np.vstack([run,tip]),wire,6))
-    me=bpy.data.meshes.new('frame');me.from_pydata(V,[],F);me.polygons.foreach_set('use_smooth',[True]*len(F));o=bpy.data.objects.new('frame',me);bpy.context.scene.collection.objects.link(o);return o
+    me=bpy.data.meshes.new('frame');me.from_pydata(V,[],F);me.polygons.foreach_set('use_smooth',[True]*len(F));uv=me.uv_layers.new(name='mh');uv.data.foreach_set('uv',np.array([(V[l.vertex_index][0],V[l.vertex_index][2]) for l in me.loops],'f').ravel());o=bpy.data.objects.new('frame',me);bpy.context.scene.collection.objects.link(o);return o # a flat layout at true scale: the wire has one colour

@@ -49,7 +49,7 @@ people={
  'patoso':dict(cuerpo=flesh(.18,.22,.05,0,.50,1),cabeza=dict(alto=1.80,corte=.034,tope=.035,pelo=0x33241b,escala=1.10),skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.05),**both({**limbs(1.),'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
  # Ventas was on that trip too and agreed to appear (24-12-2026). Measured face,
  # 1.60 m. Her thin gold glasses are a separate piece (`gafas`), easy to leave out.
- 'ventas':dict(alto=1.60,mujer=True,gafas=True,tono=(1.,.84,.74),skin='young_caucasian_female',eye='darkbrown',mix={**macro(.10,-.05,.20,-.35,sex='female'),**both({'neck/neck-scale-horiz-decr':.05}),E_+'mouth-corner-puller':.28}),
+ 'ventas':dict(alto=1.60,mujer=True,melena=True,gafas=True,tono=(1.,.84,.74),skin='young_caucasian_female',eye='darkbrown',mix={**macro(.10,-.05,.20,-.35,sex='female'),**both({'neck/neck-scale-horiz-decr':.05}),E_+'mouth-corner-puller':.28}),
  # Fariña Express: a young smuggler of the eighties. An invented face, set by
  # hand with these controls; no photograph or measurement of anybody.
  'sito':dict(prenda='cazadora',skin='young_caucasian_male',eye='darkbrown',mix={**macro(.13,.04,-.42,.05),**both({**limbs(.35),
