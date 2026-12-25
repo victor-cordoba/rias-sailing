@@ -214,6 +214,18 @@ Empezó como una broma escondida y acabó con su propio menú. En la 0.10.0 era 
 
 En la 0.17.0 llegaron Sito Miñanco, con una cara inventada, y la canción de Gaspar. En la 0.19.0, una historia contada con bocadillos que salen de quien habla.
 
+## El tráiler
+
+[![Gaspar salta junto a un láser con la vela de España, al atardecer](trailer/portada.jpg)](trailer/trailer.mp4)
+
+El encargo fue llevar al juego el lenguaje del tráiler de un gran videojuego de mundo abierto, sin copiar nada suyo. El texto entero está en [trailer/PROMPT.md](trailer/PROMPT.md). No se generó ningún plano con vídeo por IA: una grabadora mueve la cámara dentro de la escena del juego, para el reloj y guarda una imagen por fotograma. Cada toma es una ficha con la salida, el barco, la tripulación, el viento, la luz y el recorrido de la cámara.
+
+El montaje sigue la canción de Gaspar: un corte por compás, medios compases en los detalles y compases dobles en las vistas aéreas. El sonido de fondo es el del juego, calculado toma a toma. La ría suena sola al principio, con gaviotas, y baja casi al mínimo cuando entra la canción.
+
+Hicieron falta cuatro versiones. En la primera las caras quedaban lejos y faltaba dron. En la tercera, un velero parecía ir derecho contra un muelle de Vigo. En la cuarta llegaron la noche en Rande, la regata con diez barcos, tres compañeras nuevas y una barca hinchable a la deriva. Con la cámara a sotavento la vela tapaba a la tripulación, así que casi todo se rodó por barlovento.
+
+Tiene sus trampas, y están contadas: la regata del juego lleva tres rivales y aquí salen diez, y las gaviotas suenan más alto que al jugar. La lista de planos y lo que queda lejos del encargo están en [trailer/README.md](trailer/README.md).
+
 ## La noche
 
 ![Un J/80 delante de la luna llena, con Vigo encendido al fondo](proceso/noche-luna.jpg)

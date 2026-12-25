@@ -28,6 +28,12 @@
 
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 
+## El tráiler
+
+[![Gaspar salta junto a un láser con la vela de España, al atardecer y con las Cíes al fondo](docs/trailer/portada.jpg)](docs/trailer/trailer.mp4)
+
+Minuto y medio grabado dentro del propio juego, plano a plano, con la canción de Gaspar. **[Ver el tráiler](docs/trailer/trailer.mp4)** · [Cómo se rodó](docs/trailer/README.md)
+
 ## Vigo, de noche
 
 [![Un J/80 navega de noche frente a Vigo, con las ventanas encendidas y la luna reflejada en el agua](docs/portada/noche-vigo.jpg)](https://sailing.victorcordoba.com/)

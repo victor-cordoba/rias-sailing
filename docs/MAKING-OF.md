@@ -222,6 +222,18 @@ It started as a hidden joke and ended up with its own menu entry. In 0.10.0 it w
 
 Version 0.17.0 brought Sito Miñanco, with a made-up face, and Gaspar's own song. Version 0.19.0 added a story told in speech balloons that come from whoever is talking.
 
+## The trailer
+
+[![Gaspar leaps beside a Laser flying a Spanish-flag sail, at sunset](trailer/portada.jpg)](trailer/trailer.mp4)
+
+The brief was to bring the film language of a big open-world game trailer to our own game without copying anything from it. The full text is in [trailer/PROMPT.md](trailer/PROMPT.md), in Spanish. No shot was made with AI video: a recorder moves the camera inside the game scene, stops the clock and saves one image per frame. Each take is a small sheet with the start point, the boat, the crew, the wind, the light and the camera path.
+
+The edit follows Gaspar's song: one cut per bar, half bars for the details and double bars for the aerial views. The background sound is the game's own, worked out take by take. The ría plays alone at the start, with seagulls, and drops almost to nothing when the song comes in.
+
+It took four versions. In the first the faces were too far away and there was not enough drone. In the third, a boat seemed to be heading straight into a pier in Vigo. The fourth added the night at Rande, a ten-boat race, three new crewmates and an inflatable dinghy adrift. With the camera to leeward the sail hid the crew, so nearly everything was shot from windward.
+
+It cheats a little, and we say where: the race in the game has three rivals and here there are ten, and the seagulls are louder than when you play. The shot list and what falls short of the brief are in [trailer/README.md](trailer/README.md), in Spanish.
+
 ## The night
 
 ![A J/80 in front of the full moon, with Vigo lit up behind](proceso/noche-luna.jpg)
