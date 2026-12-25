@@ -512,3 +512,5 @@ Las suites `browser.mjs`, `fleet.mjs` y `chart-departure.mjs` abren ahora **Prá
 
 Quedan fuera, a la espera del propietario: los cruces del PER (`27f6dc3`) y la luz nueva (`9ee49af`). La galería no cambia; faltan fotos del fondeo de noche. Sin probar en iPhone ni iPad reales.
 
+
+Publicada a las 12:11 UTC en `a57d70f`. `/version.json` da 0.32.0 y `80cc3ec1ce79`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en móvil: **Prácticas sueltas** y **Atracar a motor** abren los botones de amarre con el Monte Real de Baiona marcado, sin errores.
