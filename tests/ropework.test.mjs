@@ -5,7 +5,7 @@ import {cuts,headsailAngle} from '../src/player-boat.ts'
 import {shapeCloth,sailColumns,sailRows} from '../src/cloth-shape.ts'
 import {batch} from '../src/deck.ts'
 import {braidMaps} from '../src/braid.ts'
-import {headsailSheets,lines,braid,winch,cord,running,coverTurns,sheetTurnsKey,drumPivot} from '../src/ropework.ts'
+import {headsailSheets,lines,braid,winch,cord,coverTurns,drumPivot} from '../src/ropework.ts'
 import {barrelOf,bracket,drum,leadArm,leadEye,samplesOf,sheaveRadius,sheetTurns,turnStart} from '../src/sheet-route.ts'
 import {ring} from '../src/sheet-tube.ts'
 
@@ -258,43 +258,63 @@ test('Relieve de las velas · las costuras siguen el corte y la tinta queda plan
   }
 })
 
-test('las vueltas del winche corren con la escota que pasa por el tambor',()=>{
-  const hull=new T.Group(),rig=lines(hull)
-  const metal={loft(){},screw(){},panel(){},disc(){},rod(){},box(){}}
-  rig.run([[0,0,0],[0,0,1]],0xffffff)
-  const reach=winch(metal,rig,drum(false,-1),.067,[],0xffffff,3)
-  const mesh=rig.finish()
-  mesh.userData[sheetTurnsKey(-1)]=reach
-  const uv=mesh.geometry.attributes.uv,rest=Float32Array.from(uv.array)
-  // Solas: medio metro de escota son más de diez pasos de trenza.
-  const turn=running(mesh,reach)
-  turn(.5)
-  for(let i=0;i<uv.count;i++){
-    const moved=i>=reach.from&&i<reach.from+reach.count
-    assert.ok(Math.abs(uv.getY(i)-rest[2*i+1]-(moved?coverTurns(.5):0))<1e-4,'vértice '+i)
-  }
-  turn(0)
-  // Con el barco: las vueltas siguen la fase del último anillo de la escota.
-  const pivot=drumPivot(hull,drum(false,-1),-1).parent
+test('el chicote del winche corre, se suelta de la mordaza al amollar y vuelve a morder al cazar',()=>{
+  const hull=new T.Group(),centre=drum(false,-1),radius=.067+.00645
+  const pivot=drumPivot(hull,centre,-1).parent
   const move=headsailSheets(hull,false),jib=new T.Group()
   const sail=new T.BufferAttribute(new Float32Array(6),3)
-  sail.setXYZ(1,.4,1.3,-1.6)
-  const [port]=move(jib,sail,10,1)
+  let time=0
+  const haul=(x,dt=1/60)=>{sail.setXYZ(1,x,1.3,-1.6);return move(jib,sail,10,1,time+=dt)[0]}
+  const tail=hull.getObjectByName('Chicotes de las escotas').children[0].geometry.attributes
+  // Centro de cada anillo, vueltas dadas al tambor y altura máxima del cabo.
+  const shape=()=>{
+    let turns=0,top=-Infinity,before
+    for(let j=0;j<tail.position.count/9;j++){
+      const x=(tail.position.getX(9*j)+tail.position.getX(9*j+4))/2-centre[0]
+      const y=(tail.position.getY(9*j)+tail.position.getY(9*j+4))/2-centre[1]
+      const z=(tail.position.getZ(9*j)+tail.position.getZ(9*j+4))/2-centre[2]
+      if(Math.hypot(x,z)>radius+.04)break
+      const a=Math.atan2(z,x)
+      if(before!==undefined)turns+=((a-before+3*Math.PI)%(2*Math.PI)-Math.PI)/(2*Math.PI)
+      before=a
+      top=Math.max(top,y)
+    }
+    return {turns,top}
+  }
+  const port=haul(.4)
   const tube=hull.getObjectByName('Escotas de foque').geometry.attributes.uv
   const seam=tube.getY(samplesOf(false)*ring-1)
   assert.ok(Math.abs(seam-coverTurns(port))<1e-6)
-  assert.ok(Math.abs(uv.getY(reach.from)-rest[2*reach.from+1]-seam)<.0021)
-  // El tambor gira con el cabo al cazar y se queda quieto al amollar.
-  const haul=x=>{sail.setXYZ(1,x,1.3,-1.6);return move(jib,sail,10,1)[0]}
+  // La trenza del chicote sigue donde la deja la escota.
+  assert.ok(Math.abs(tail.uv.getY(0)-seam)<.0021)
+  // Mordido: tres vueltas y la de arriba en la ranura de la mordaza.
+  const made=shape()
+  assert.ok(made.turns>3.7&&made.turns<3.9,'vueltas '+made.turns)
+  assert.ok(Math.abs(made.top-(.116-.009))<1e-6)
   assert.ok(!pivot.rotation.y)
-  const out=haul(.9),held=pivot.rotation.y
-  assert.ok(out>port+.2)
-  assert.ok(!held)
-  const home=haul(.4)
+  // Al amollar el tambor no gira, el cabo sale de la mordaza y queda una vuelta.
+  let between=0
+  for(let i=1;i<=90;i++){
+    haul(.4+.5*i/90)
+    const {turns}=shape()
+    if(turns>2&&turns<3.5)between++
+  }
+  const eased=shape()
+  assert.ok(!pivot.rotation.y)
+  assert.ok(between>5,'las vueltas saltan')
+  assert.ok(eased.turns>1.7&&eased.turns<2.05,'vueltas '+eased.turns)
+  assert.ok(eased.top<.06,'sigue en la mordaza')
+  // Al cazar el tambor gira con el cabo, vuelven las vueltas y muerde.
+  const out=haul(.9)
+  let home
+  for(let i=1;i<=120;i++)home=haul(.9-.5*Math.min(1,i/60))
   // Menos el centímetro de holgura de los trinquetes.
-  assert.ok(Math.abs(-pivot.rotation.y-(out-.01-home)/(.067+.00645))<1e-9)
-  // Un flameo de menos de un centímetro no lo hace avanzar.
+  assert.ok(Math.abs(-pivot.rotation.y-(out-.01-home)/radius)<1e-9)
+  const again=shape()
+  assert.ok(Math.abs(again.turns-made.turns)<1e-6&&Math.abs(again.top-made.top)<1e-6)
+  // Un flameo de menos de un centímetro ni lo hace avanzar ni suelta el cabo.
   const turned=pivot.rotation.y
   for(let i=0;i<20;i++)haul(.4+.004*(i%2))
   assert.equal(pivot.rotation.y,turned)
+  assert.ok(Math.abs(shape().top-made.top)<1e-6)
 })

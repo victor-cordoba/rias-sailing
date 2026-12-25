@@ -202,11 +202,11 @@ export function boatLocker(root:T.Group){
     const crew=cat?catCrew(group):undefined
     const mast=cat?new T.Vector3(0,cut.main[2],cut.main[4]).normalize():undefined
     let kite:ReturnType<typeof spinnaker>|undefined,gear:ReturnType<typeof deckGear>|undefined
-    const tails=id==='j80'?group.getObjectByName('Chicotes de las escotas'):undefined
     const shrouds=id==='j80'?movingShrouds(group):undefined
     const guard=!front?undefined:cat?mastGuard():skirt(id==='oceanis')
     const mainGuard=id==='oceanis'?cruiserMainGuard():undefined
     const sheets=front&&!cat?headsailSheets(group,id==='oceanis'):undefined
+    const tails=id==='j80'?group.getObjectByName('Chicotes de las escotas'):undefined
     if(front){
       jib.position.set(0,front[0],front[1])
       group.add(jib)
@@ -246,7 +246,7 @@ export function boatLocker(root:T.Group){
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
         trim(foresail,out<1?rolledJib(front,Math.max(.05,out)):front,s,tension,angle,guard,undefined,air)
         jibYarn?.(air,angle,s.time,!!s.capsize||out<.45)
-        paid=sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
+        paid=sheets?.(jib,foresail.geometry.attributes.position,angle,tension,s.time)
       }
       // In the tacking lesson the tails are worked by hand.
       if(tails&&(gear||s.deck)){

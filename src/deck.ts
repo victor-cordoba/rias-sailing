@@ -7,7 +7,7 @@ import {j80Rig,rigSide} from './j80-shrouds.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
 import {kiteTackle,kiteWheels} from './kite-sheets.ts'
-import {lines,cord,winch,drumPivot,sheetTurnsKey,type Reach} from './ropework.ts'
+import {lines,cord,winch,drumPivot} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
 import {sheaves,turnOf} from './sheaves.ts'
 import {drum} from './sheet-route.ts'
@@ -238,7 +238,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   const inox=0xc1cdd1, alloy=0x63727c, rubber=0x263237
   cockpitTub(deck,metal)
   cockpitSole(boat,tiller)
-  const running=lines(boat),tails=lines(boat),turns:Record<string,Reach>={}
+  const running=lines(boat)
   // The stock, foil and forward-facing tiller share one vertical pivot.
   // The blade trails the stock, so tiller and trailing edge move oppositely.
   // Two gudgeons on the transom carry the pintle of the hung rudder.
@@ -283,7 +283,7 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     anodised.disc(x,.829,wz,.067,.116,0x1c2023)
     blockFeet(metal,false,side)
     const crown=deckBatch(drumPivot(boat,drum(false,side),side),.3,.5,.013)
-    turns[sheetTurnsKey(side)]=winch(anodised,tails,drum(false,side),.067,[],rope,3,true,crown)
+    winch(anodised,undefined,drum(false,side),.067,[],rope,3,true,crown)
     crown.finish('Corona de winche J/80')
     const halyard=side<0?0xd1ac58:0x729585
     const top=rigSide(j80Rig.halyard,side),lead=rigSide(j80Rig.lead,side)
@@ -381,7 +381,6 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
   kiteTackle(deck,metal,running)
   kiteWheels.build(boat)
   running.finish()
-  Object.assign(tails.finish('Chicotes de las escotas').userData,turns)
 
   // Two swivelling blocks, one on the boom and one on the traveller.
   const upper=new T.Group(),lower=new T.Group()
