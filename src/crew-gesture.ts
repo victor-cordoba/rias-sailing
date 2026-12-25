@@ -38,14 +38,14 @@ const jab=(t:number,from:number)=>t<from?0:Math.exp(-5.5*(t-from))*Math.sin(13*(
 export type Fist={side:0|1,from:PoseName,to:PoseName,blend:Blend}
 // The pose with one arm up and the head on the other boat, and what the
 // fingers of that hand do. `eased` says the port hand lay open on the knee.
-export function rudePose(frames:Frame[],shafts:(V|undefined)[],w:Rude,eased=false):{frames:Frame[],shafts:(V|undefined)[],hand:0|1,palm:V|undefined,fist:Fist}{
+export function rudePose(frames:Frame[],shafts:(V|undefined)[],w:Rude,eased=false):{frames:Frame[],shafts:(V|undefined)[],hand:0|1,palm:{to:V,up:V,weight:number,grip:V,elbow:V}|undefined,fist:Fist}{
   const end=rudeTime(w.hold),t=w.t
   const k=w.hand??(shafts[0]&&!shafts[1]?1:!shafts[0]&&shafts[1]?-1:(w.bearing??-90)<0?-1:1),i=k<0?0:1,f=k<0?2:8
   const bearing=(w.bearing??90*k)*rad
   // Arm up, finger out with a snap, two more jabs, and down again.
-  const rise=smooth(0,.42,t)*(1-smooth(end-.5,end,t))
-  const out=smooth(.3,.46,t)*(1-smooth(end-.55,end-.38,t))
-  const shove=jab(t,.4)+(end>2.1?.7*jab(t,1.05):0)+(end>2.6?.6*jab(t,1.6):0)
+  const rise=smooth(0,.5,t)*(1-smooth(end-.55,end,t))
+  const out=smooth(.36,.52,t)*(1-smooth(end-.6,end-.43,t))
+  const shove=jab(t,.46)+(end>2.1?.7*jab(t,1.1):0)+(end>2.6?.6*jab(t,1.65):0)
   const next=frames.map(q=>({...q}))
   // Up on the sea, seen from the heeled deck, and the other boat level with it.
   const heel=(w.heel??0)*rad,up:V=[-Math.sin(heel),Math.cos(heel),0]
@@ -70,17 +70,26 @@ export function rudePose(frames:Frame[],shafts:(V|undefined)[],w:Rude,eased=fals
   const elbow=plus(plus(plus(shoulder,to,.24+.03*shove),up,.07+.035*shove),side,-.04*k)
   const fist=plus(plus(elbow,up,.29+.035*shove),to,.07+.025*shove)
   const was=frames[f+2],bent=frames[f+1]
-  const joint=mix(bent.p,elbow,rise),grip=mix(was.p,fist,rise)
+  // Elbow and hand swing round the shoulder from where they were: straight
+  // lines would drag the hand through the chest and fold the arm on itself.
+  const arc=(a:V,b:V,t:number):V=>{
+    const u=minus(a,shoulder),v=minus(b,shoulder),m=Math.hypot(...u),n=Math.hypot(...v)
+    const angle=Math.acos(Math.max(-1,Math.min(1,dot(u,v)/(m*n)))),s=Math.sin(angle)
+    const way=s<1e-3?mix(u,v,t):plus(scale(u,Math.sin((1-t)*angle)/s/m),v,Math.sin(t*angle)/s/n)
+    return plus(shoulder,unit(way),m+(n-m)*t)
+  }
+  const joint=arc(bent.p,elbow,rise),grip=arc(was.p,fist,rise)
   next[f]={...frames[f],y:minus(joint,shoulder)}
   next[f+1]={...bent,p:joint,y:minus(grip,joint)}
   next[f+2]={...was,p:grip}
-  const axis=unit(cross(up,them)),old=shafts[i]??was.x
-  const held=shafts.slice()
-  held[i]=unit(mix(dot(old,axis)<0?scale(old,-1):old,axis,rise))
   // Fingers: first the fist closes hard, then the middle one comes out.
   const start:PoseName=eased&&i===0?'suelta':'puño',shut=smooth(.05,.3,t)*(1-smooth(end-.3,end-.05,t))
-  // Once the arm is on its way the palm looks back at him and the back of
-  // the hand at the other boat.
-  return {frames:next,shafts:held,hand:i,palm:rise>.25?scale(them,-1):undefined,fist:out>0?{side:i,from:'cerrada',to:'peineta',blend:[out,out,out,out,out]}:
+  // As the arm goes up the palm turns to look back at him, the back of the
+  // hand at the other boat, fingers to the sky.
+  // The palm looks back along the arm when the other boat is further round
+  // than a forearm turns: nobody shows the back of the hand over a shoulder.
+  const off=Math.atan2(dot(cross(to,them),up),dot(to,them)),most=Math.max(-1.2,Math.min(1.2,off))
+  const shown=plus(scale(to,Math.cos(most)),cross(up,to),Math.sin(most))
+  return {frames:next,shafts,hand:i,palm:rise>0?{to:scale(shown,-1),up,weight:rise,grip:was.p,elbow:bent.p}:undefined,fist:out>0?{side:i,from:'cerrada',to:'peineta',blend:[out,out,out,out,out]}:
     {side:i,from:start,to:'cerrada',blend:[shut,shut,shut,shut,shut]}}
 }

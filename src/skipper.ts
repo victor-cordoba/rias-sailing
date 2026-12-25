@@ -703,7 +703,7 @@ function figure(id:SkipperId,harness=false){
       // The harness is buckled to the usual body: it follows the same pose.
       if(fitted&&person===lively)body?.solve(frames,shafts)
       const palms:(Palm|undefined)[]=[undefined,undefined]
-      if(act.palm)palms[act.hand]={out:knuckles!.palm[act.hand],to:act.palm}
+      if(act.palm)palms[act.hand]={out:knuckles!.palm[act.hand],...act.palm}
       person?.solve(frames,shafts,false,palms)
     }else{
       if(shown)afoot?.reset()

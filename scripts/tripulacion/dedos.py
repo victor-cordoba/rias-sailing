@@ -26,12 +26,12 @@ id=sys.argv[1]
 p=Person(id)
 M=np.array([[-1,0,0],[0,0,1],[0,1,0]],float) # del cuerpo a los ejes del juego
 # Grados de cada falange hacia la palma (índice, corazón, anular, meñique), abanico y pulgar.
-# La mano en reposo tiene los dedos abiertos en abanico: al cerrar el puño se juntan (abanico negativo).
+# El abanico ya no se usa: cada dedo gira por el eje con que el modelo cierra la mano.
 # El pulgar apunta cada falange hacia (dedos, palma, índice). Con el corazón estirado, el anular
 # y el índice no cierran del todo: comparten tendones con él.
 FIST=((84,100,62),(88,102,64),(86,102,64),(84,98,62))
 # El pulgar se dobla por delante de los dedos cerrados y se apoya en ellos: desde el dorso casi no asoma.
-THUMB=((.62,.70,.35),(.61,.61,-.50),(.17,-.17,-.97))
+THUMB=((.60,.55,.55),(.45,.25,-.85),(.15,-.10,-.98))
 POSES={
     'suelta':([(20+2.5*(g-2),30+2.5*(g-2),18+2.5*(g-2)) for g in (2,3,4,5)],0,None),
     'cerrada':(FIST,-7,THUMB),
@@ -61,18 +61,24 @@ for sd in ('.L','.R'):
     if (p.h('finger1-3'+sd)-w)@nrm<0:nrm=-nrm
     ax=np.cross(f,nrm);away=np.sign(np.cross(nrm,f)@lat)
     # Giro de cada hueso respecto a la mano plana, en los ejes de la mano en reposo.
+    # El puño del archivo ya dobla las falanges de cada dedo por su propio eje, con los dedos
+    # paralelos: las demás posturas giran por ese mismo eje (el nudillo, por el de la falange
+    # siguiente), más o menos grados, y así los dedos no se abren hacia los lados al cerrar.
+    grip={b:Rw.T@p.R[b] for b in own}
+    def hinge(b):
+        v=Rotation.from_matrix(grip.get(p.bone(b)['parent'],np.eye(3)).T@grip[b]).as_rotvec();a=np.linalg.norm(v)
+        return v/a,math.degrees(a)
     def pose(name):
         Q={}
         for b in own:
             par=p.bone(b)['parent'];Qp=Q.get(par,np.eye(3))
-            if name=='puño':Q[b]=Rw.T@p.R[b];continue
-            curls,fan,thumb=POSES[name];Qb=Qp
+            if name=='puño':Q[b]=grip[b];continue
+            curls,fan,thumb=POSES[name];Qb=Qp@grip.get(par,np.eye(3)).T@grip[b] if b.startswith('metacarpal') else Qp
             if b.startswith('finger1'):
                 if thumb:
                     t=thumb[int(b[8])-1];Qb=aim(Qp@(p.t(b)-p.h(b)),t[0]*f+t[1]*nrm+t[2]*lat)@Qp
             elif b.startswith('finger'):
-                g,j=int(b[6]),int(b[8]);Qb=Qp@rot(ax,curls[g-2][j-1])
-                if j==1 and fan:Qb=Qb@rot(nrm*away,(3.3-g)*fan)
+                g,j=int(b[6]),int(b[8]);Qb=Qp@rot(hinge(b[:8]+str(max(2,j))+b[9:])[0],curls[g-2][j-1])
             Q[b]=Qb
         return Q
     base=len(bones);palm.append([round(float(x),5) for x in B@nrm]) # hacia fuera de la palma, con el cuerpo del archivo
