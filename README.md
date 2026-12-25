@@ -124,7 +124,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 
 ## Elige a tu tripulante
 
-<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="Selector en 3D al atardecer: O Capitán do Carallo, Gabi, el Capitán Nemo, Grumete Patoso y Gaspar saludan uno detrás de otro"></a></p>
+<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="Selector de tripulantes al atardecer: O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capitán Nemo y Gaspar saludan uno detrás de otro"></a></p>
 
 <p align="center">Un selector en 3D donde cada personaje te saluda a su manera.<br>Toca la insignia y elige <strong>Tripulantes</strong>.</p>
 

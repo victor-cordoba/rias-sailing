@@ -128,7 +128,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 
 ## Choose your crew
 
-<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="3D selector at sunset: O Capitán do Carallo, Gabi, Captain Nemo, Grumete Patoso and Gaspar greet you one after another"></a></p>
+<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="Crew selector at sunset: O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain Nemo and Gaspar greet you one after another"></a></p>
 
 <p align="center">A 3D selector where each character greets you in their own way.<br>Tap the badge and choose <strong>Tripulantes</strong>.</p>
 
