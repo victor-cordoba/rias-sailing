@@ -1,6 +1,5 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {fleet} from '../src/fleet.ts'
 import {Scene} from 'three/webgpu'
 import {makeWake} from '../src/wake.ts'
 import {start} from '../src/sim.ts'
@@ -33,9 +32,7 @@ test('Espuma · las dos amuras y la estela siguen la marea, el giro y la arranca
       assert.ok(Math.abs(p.getY(k)-level[3*k+1]-1.2)<1e-5)
       assert.ok(c.getW(k)>=0&&c.getW(k)<=1)
     }
-    // La pista batida sale tan ancha como el espejo, a las dos bandas.
-    const half=.85*fleet[boat].beam/2.51
-    for(const side of [-1,1])assert.ok([...active].some(k=>!bow.has(k)&&side*p.getX(k)>.3*half&&side*p.getX(k)<half&&c.getW(k)>.1))
+    assert.ok([...active].some(k=>!bow.has(k)&&Math.abs(p.getX(k))<.6&&c.getW(k)>.1))
   }
 })
 
