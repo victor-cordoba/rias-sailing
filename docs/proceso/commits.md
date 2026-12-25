@@ -2,15 +2,85 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 799 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 833 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 799 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 833 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.30.0 · Up to 0.30.0
+## Hasta la 0.32.0 · Up to 0.32.0
 
-Los 361 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 395 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 361 commits, grouped by the version being worked on.
+The next 395 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.32.0</strong> · 3 commits · 25/12 10:49 → 25/12 12:09</summary>
+
+- `10:49` [`1ffc715`](https://github.com/victor-cordoba/rias-sailing/commit/1ffc7150d47abf2234358d54e9fdd99d3eaee7c7) ⚓ Numera la 0.32.0: fondeo con cabo y noche al ancla, winche que gira, vuelco y menú del logo
+- `11:10` [`10a0c64`](https://github.com/victor-cordoba/rias-sailing/commit/10a0c643d32316d05e88dd5909760b8671fb6dc7) ⚓ Cobra el cabo flojo de la segunda ancla al dar atrás y pone las suites al día con el menú nuevo
+- `12:09` [`be85cb1`](https://github.com/victor-cordoba/rias-sailing/commit/be85cb1ddefa5c006d8bf2beef6104072ef48f13) ⚓ Anota la 0.32.0 en el progreso y la galería
+
+</details>
+
+<details>
+<summary><strong>0.31.0</strong> · 11 commits · 25/12 08:53 → 25/12 10:46</summary>
+
+- `08:53` [`b5e292b`](https://github.com/victor-cordoba/rias-sailing/commit/b5e292b34ccc2f1980f11976e49818af9a129445) ⚓ Pone al día «Cómo se hizo» y el diario con la 0.31.0
+- `08:57` [`f49e018`](https://github.com/victor-cordoba/rias-sailing/commit/f49e018ffd7f200dd817e23f4c940d7c2738e412) ⚓ Anota la publicación de la 0.31.0
+- `09:29` [`294b4f5`](https://github.com/victor-cordoba/rias-sailing/commit/294b4f5b872bce71c0db346170d7d2296abb3759) ⚓ Reordena «Cómo se hizo» por días, con esquemas de malla y Fable
+- `10:14` [`f27e895`](https://github.com/victor-cordoba/rias-sailing/commit/f27e8950b62d5182e96821d660136ce7e6131caa) ⚓ Hace correr la trenza por las vueltas del winche al cazar y amollar
+- `10:26` [`2b10bcc`](https://github.com/victor-cordoba/rias-sailing/commit/2b10bcc3a88dc69ca21a277617d818ec8dd67dc6) ⚓ Ordena el menú del logo: prácticas sueltas en su pantalla y atraque con botones
+- `10:29` [`575c8ce`](https://github.com/victor-cordoba/rias-sailing/commit/575c8ce48ceed3ec43f3a70ae783c1dfd7ececb9) ⚓ Gira la corona del winche con el cabo al cazar y la deja quieta al amollar
+- `10:44` [`21eafbd`](https://github.com/victor-cordoba/rias-sailing/commit/21eafbdea8cf9f8365f204f8b4e531ff5e2a4be7) ⚓ Arregla el vuelco del láser y del Cat 16: sin agacharse al cazar y con caída al agua desde su sitio
+- `10:45` [`100ab7b`](https://github.com/victor-cordoba/rias-sailing/commit/100ab7b2c18c3fef1984ef71837f41ec3411079d) ⚓ Une af7voe
+- `10:45` [`5b1e494`](https://github.com/victor-cordoba/rias-sailing/commit/5b1e4945268e1325caad9ec76d199861340d2249) ⚓ Une m6pkok
+- `10:45` [`ad5594a`](https://github.com/victor-cordoba/rias-sailing/commit/ad5594acba8f67e76f3da6e8515e5ea3fecaa850) ⚓ Une rz8pkl
+- `10:46` [`f8ce739`](https://github.com/victor-cordoba/rias-sailing/commit/f8ce7392cdc01a55539f3bb77deecab5fba62237) ⚓ Une gab8xu
+
+</details>
+
+<details>
+<summary><strong>0.30.0</strong> · 2 commits · 25/12 07:10 → 25/12 07:49</summary>
+
+- `07:10` [`6c2191b`](https://github.com/victor-cordoba/rias-sailing/commit/6c2191b35090528440db71d4fbd4c4e90922b5dd) ⚓ Fondeo con cabo, segunda ancla y noche acelerada al ancla
+- `07:49` [`54b69af`](https://github.com/victor-cordoba/rias-sailing/commit/54b69af3d20136bbd8e7fc1c0e3bdd3284921ae9) ⚓ Documenta el fondeo con cabo, la segunda ancla y la noche al ancla
+
+</details>
+
+<details>
+<summary><strong>0.31.0</strong> · 1 commits · 25/12 08:52 → 25/12 08:52</summary>
+
+- `08:52` [`1bffaeb`](https://github.com/victor-cordoba/rias-sailing/commit/1bffaeb38e2452280a0b941aebdbb3220c1552a2) ⚓ Numera la 0.31.0: spinnaker en regata, averías con niebla súbita, entrenamiento PER y prismáticos con aumento
+
+</details>
+
+<details>
+<summary><strong>0.30.0</strong> · 12 commits · 25/12 05:30 → 25/12 07:37</summary>
+
+- `05:30` [`5ead482`](https://github.com/victor-cordoba/rias-sailing/commit/5ead482a77be5e9622ed932c1ed4ecfc1deae1c9) ⚓ Añade al diario los últimos commits de la 0.30.0
+- `05:33` [`eaf3a92`](https://github.com/victor-cordoba/rias-sailing/commit/eaf3a922e6bf71062ab70696b7f83dccedbaa49f) ⚓ Anota la publicación de la 0.30.0
+- `06:14` [`447715c`](https://github.com/victor-cordoba/rias-sailing/commit/447715c8c13e3b396094796ff07c591460b70e0f) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-k1wd2f
+- `06:16` [`d3a160c`](https://github.com/victor-cordoba/rias-sailing/commit/d3a160c242b116c3de4a7c900a4393d0c51f4e50) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-3lqsjc
+- `06:28` [`9888b57`](https://github.com/victor-cordoba/rias-sailing/commit/9888b5797f4975ddffd0491a13fa0707b1edaba3) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-ezbvoz
+- `07:22` [`ec5f9f9`](https://github.com/victor-cordoba/rias-sailing/commit/ec5f9f9b7b8a64b492b10c9edf5c7501a8408731) ⚓ Hace que el aviso de partida retomada se vaya solo a los 6 segundos
+- `07:36` [`07e1c8a`](https://github.com/victor-cordoba/rias-sailing/commit/07e1c8a14e318926103e78d823c4a6eccf1176d6) ⚓ Prismáticos · Ampliar y reducir de 2 a 12 aumentos, con campo redondo y retícula
+- `07:37` [`5f9b79c`](https://github.com/victor-cordoba/rias-sailing/commit/5f9b79cb2fe7394d5f9d747635712060d7c095a7) ⚓ Une kti1ry
+- `07:37` [`980aedd`](https://github.com/victor-cordoba/rias-sailing/commit/980aeddb7cf1c8c4430fdef6c8dbb282da0d657b) ⚓ Une 3lqsjc
+- `07:37` [`9969800`](https://github.com/victor-cordoba/rias-sailing/commit/996980073b07a011205adbef671061cf0632302f) ⚓ Une ezbvoz
+- `07:37` [`c56cb99`](https://github.com/victor-cordoba/rias-sailing/commit/c56cb99aa147b9daf8f0af8e3fd0f3f771f21fa8) ⚓ Une k1wd2f
+- `07:37` [`d329cb4`](https://github.com/victor-cordoba/rias-sailing/commit/d329cb4bc7a1c03f6949ec18afc0cda30cbd6970) ⚓ Une 9o2dy6
+
+</details>
+
+<details>
+<summary><strong>0.29.0</strong> · 5 commits · 25/12 05:35 → 25/12 06:28</summary>
+
+- `05:35` [`60a2ea0`](https://github.com/victor-cordoba/rias-sailing/commit/60a2ea0762bee8310c4c103a01508eac952b8435) ⚓ Añade vía de agua, fallo eléctrico y niebla súbita en navegación libre
+- `06:13` [`d31a76b`](https://github.com/victor-cordoba/rias-sailing/commit/d31a76bf9e12fa16b92d5aba1ae4fdc4da0034f4) ⚓ Avisa al salir del banco de niebla y apaga también la tarjeta de situación
+- `06:14` [`3c3fb0d`](https://github.com/victor-cordoba/rias-sailing/commit/3c3fb0d174b954e38e72cb8447bf36cd2ffb9f9f) ⚓ Lleva el spinnaker a la regata: lo iza el jugador y lo llevan los rivales
+- `06:16` [`91ac279`](https://github.com/victor-cordoba/rias-sailing/commit/91ac2796c8f66d36972b1e919bd6780ba27f93ee) ⚓ Deja probar el banco de niebla en el banco de cielos
+- `06:28` [`305b39b`](https://github.com/victor-cordoba/rias-sailing/commit/305b39bc788f7d3badc024d6e0d1987790476e1f) ⚓ Añade el entrenamiento PER con las partes del barco
+
+</details>
 
 <details>
 <summary><strong>0.30.0</strong> · 3 commits · 25/12 05:29 → 25/12 05:30</summary>

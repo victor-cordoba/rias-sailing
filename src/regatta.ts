@@ -4,7 +4,7 @@ import {fleet} from './fleet.ts'
 import {crossingTraffic} from './guide.ts'
 import type {Obstacle} from './navigation.ts'
 import {beatAngle} from './polar.ts'
-import {rad,signed,start,step,wrap,type State} from './sim.ts'
+import {apparent,rad,signed,start,step,wrap,type State} from './sim.ts'
 
 type Point={x:number,z:number}
 type Pose=Pick<State,'x'|'z'|'heading'>
@@ -194,6 +194,13 @@ function giveRoom(r:Rival,player:State,from:number,human=false){
   }
   yieldFor(r,side,3)
 }
+// Both reaches lie 135 degrees off the wind. The spinnaker goes up once
+// the boat is round A and settled on her course, stays up through the gybe
+// at B and comes down on the line. A crew that has to luff takes it in.
+export function flown(r:Pick<Rival,'steerTo'|'p'|'s'>,twa:number){
+  if(r.steerTo<2||r.p.leg<2||r.p.leg>3)return false
+  return twa>(r.s.kite.up?88:112)
+}
 function advance(r:Rival,wind:typeof breeze,others:readonly State[],all:readonly State[],human?:State){
   const {s,c,p,radius}=r
   const prev={x:s.x,z:s.z,heading:s.heading}
@@ -238,6 +245,7 @@ function advance(r:Rival,wind:typeof breeze,others:readonly State[],all:readonly
   }
   c.tiller=-Math.max(-1,Math.min(1,signed(wanted-s.heading)/22))
   c.sheet=r.steerTo===4?88:Math.max(4,coach(s,c).sheet+trim-(p.leg===1?r.slack:.5*r.slack)-23*r.room)
+  s.kite.up=flown(r,Math.abs(signed(wind.from-s.heading)))
   step(s,c,regattaStep)
   score(p,prev,s)
   return prev
@@ -269,6 +277,9 @@ export function lineUp(log?:RaceLog){
     Object.assign(rivals[i].s,old.s)
     Object.assign(rivals[i],old.crew)
     rivals[i].p=recount(old.p)
+    // The sail itself is not kept: a crew on a reach comes back with it set.
+    const {s,c}=rivals[i]
+    if(flown(rivals[i],180))s.kite={up:true,hoist:1,fill:1,side:-Math.sign(apparent(s,{...c,...raceWind(s.time)}).angle)||1}
   })
   const {arm,radius}=fleet.j80
   const contacts:Obstacle[]=pins.map(({x,z})=>({x,z,radius:.65}))
@@ -371,7 +382,9 @@ export function signals(race:Regatta,s:State){
   const turn=Math.abs(delta)<3?'Recto':Math.round(Math.abs(delta))+'° '+(delta<0?'Bab.':'Estr.')
   const distance=Math.round(d)+' m'
   let title=place+' · '+name+' · '+watchTime(Math.max(0,t))
-  let hint=turn+' · '+distance+(beating?' · '+beating:round?' · Baliza a babor':'')
+  // On the two reaches, once round the buoy and with the wind abaft the beam.
+  const hoist=leg>1&&!p.rounding&&!s.kite.up&&d>70&&Math.abs(signed(raceWind(s.time).from-s.heading))>95
+  let hint=turn+' · '+distance+(beating?' · '+beating:hoist?' · Iza el spinnaker':round?' · Baliza a babor':'')
   if(t<0){
     title='Salida en '+Math.ceil(-t)+' s · J/80'
     hint='Cruza entre las boyas rojas'

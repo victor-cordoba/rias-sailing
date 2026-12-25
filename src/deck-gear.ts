@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {deckBatch} from './deck.ts'
-import {lines} from './ropework.ts'
+import {lines,running} from './ropework.ts'
 import {drum,winchZ,joinAngle,joinRise,joinTangent,pitch} from './sheet-route.ts'
 import {other,type Deck,type Side} from './deck-work.ts'
 
@@ -72,6 +72,8 @@ export function deckGear(boat:T.Group){
       rope.run(tail(side,tight),colour,.006,joinTangent(radius))
       return rope.finish(tight?'Escota mordida':'Escota suelta')
     })
+    // Each tail is alone in its mesh. The braid runs with the sheet.
+    const run=[held,free].map(mesh=>running(mesh,{from:0,count:mesh.geometry.attributes.uv.count}))
     const handle=new T.Group(),arm=deckBatch(handle,.45,.3)
     handle.position.set(x,y+.128,z)
     arm.rod([0,-.01,0],[0,.02,0],.017,steel)
@@ -80,13 +82,15 @@ export function deckGear(boat:T.Group){
     arm.rod([.2,.048,0],[.2,.15,0],.0185,black)
     arm.finish()
     root.add(handle)
-    return {side,hand,jaws,held,free,handle}
+    return {side,hand,jaws,held,free,handle,run}
   })
-  return (deck:Deck|undefined,lee:Side)=>{
+  /** `paid` is the length of each sheet from clew to drum, port first. */
+  return (deck:Deck|undefined,lee:Side,paid?:[number,number])=>{
     root.visible=!!deck
     if(!deck)return
-    for(const {side,hand,jaws,held,free,handle} of sides){
+    for(const {side,hand,jaws,held,free,handle,run} of sides){
       const pull=deck[side],bitten=pull>=.05
+      if(paid)run[bitten?0:1](paid[hand<0?0:1])
       held.visible=bitten
       free.visible=!bitten
       for(const {cam,edge} of jaws)cam.rotation.y=edge*(bitten?0:.9)

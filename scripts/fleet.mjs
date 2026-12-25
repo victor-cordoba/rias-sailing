@@ -223,6 +223,7 @@ try{
   assert.equal(await ui('bearing').textContent(),azimuth)
   await ui('glass').tap()
   await ui('skipper').click()
+  await ui('open-drills').click()
   await ui('buoy').click()
   assert.equal(await ui('boat').inputValue(),'j80')
   await ui('skipper').click()

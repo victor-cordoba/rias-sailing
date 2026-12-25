@@ -5,7 +5,7 @@
   <a href="MAKING-OF.md"><img src="proceso/ui/en-off.svg" height="40" alt="English"></a>
 </p>
 
-<p align="center">Un juego de vela en 3D con la ría de Vigo de verdad, hecho con dos inteligencias artificiales,<br>una persona dando órdenes y bastantes cosas que hubo que rehacer.</p>
+<p align="center">Un juego de vela en 3D con la ría de Vigo de verdad, hecho en cinco días con inteligencia artificial,<br>una persona dando órdenes y bastantes cosas que hubo que rehacer.</p>
 
 <p align="center">
   <a href="../README.md"><img src="proceso/ui/portada-es.svg" height="54" alt="Portada"></a>
@@ -15,6 +15,7 @@
 <p align="center">
   <img src="proceso/ui/t-astra.svg" height="34" alt="GPT Astra 6.3 · Codex">
   <img src="proceso/ui/t-claude.svg" height="34" alt="Claude Opus 5.6">
+  <img src="proceso/ui/t-fable.svg" height="34" alt="Claude Fable 5.2">
   <img src="proceso/ui/t-blender.svg" height="34" alt="Blender">
   <img src="proceso/ui/t-higgsfield.svg" height="34" alt="Higgsfield · Tripo H3.1">
   <img src="proceso/ui/t-makehuman.svg" height="34" alt="MakeHuman CC0">
@@ -30,7 +31,7 @@
 </p>
 
 <p align="center">
-  <a href="#cifras"><img src="proceso/ui/ir-cifras.svg" height="36" alt="En cifras"></a>
+  <a href="#dias"><img src="proceso/ui/ir-dias.svg" height="36" alt="Día a día"></a>
   <a href="#mapa"><img src="proceso/ui/ir-mapa.svg" height="36" alt="La ría"></a>
   <a href="#flota"><img src="proceso/ui/ir-flota.svg" height="36" alt="Los barcos"></a>
   <a href="#gente"><img src="proceso/ui/ir-gente.svg" height="36" alt="La tripulación"></a>
@@ -45,33 +46,83 @@
 
 <p align="center">Del primer prototipo a la 0.15.0, en menos de dos días. Lo que vino después está en <a href="#antes">Antes y después</a>.</p>
 
-<a name="cifras"></a>
+<a name="dias"></a>
 
-## En cifras
+## Día a día
 
-<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="799 commits, 33 pull requests, 46 versiones, 692 pruebas automáticas, 46 900 líneas de TypeScript y unas 40 horas con actividad"></p>
+El primer commit es del 21 de diciembre de 2026 por la tarde. Todavía no ha pasado una semana: van cinco días. Esto es lo que se fue sumando en cada uno, con las fechas en hora UTC.
 
-Son datos tomados al preparar la 0.30.0, el 25 de diciembre de 2026. Las horas son las que se estimaron con la 0.21.0 y no se han vuelto a calcular.
+### Día 1 · 21 de diciembre · De cero a una ría
 
-> **De dónde salen las 40 horas.** Son una estimación. Nadie llevó un reloj. Hemos tomado la hora de 345 commits de todas las ramas, sin contar fusiones, y hemos sumado el tiempo entre uno y el siguiente cuando pasan 60 minutos o menos. Salen 39,3 horas. Con un límite de 45 minutos salen 35,0 y con uno de 90, 40,6.
->
-> Miden cuándo hubo actividad en el repositorio, no horas de una persona al teclado. Las IA trabajaron también de noche y a veces varias tareas a la vez. Falta lo anterior al primer commit, como la investigación.
+Versiones 0.1.0 a 0.7.3.
 
-## Quién hizo qué
+- Un velero, un mar y unas islas inventadas. Una hora después, las islas ya eran las de verdad.
+- Entra el **relieve real**: Vigo, Cangas, Rande, San Simón y las Cíes.
+- Carta náutica, prismáticos, marea y paseos con piloto automático.
 
-| | Papel |
-| --- | --- |
-| **León** | Tuvo la idea, dirigió desde un iPad, probó, eligió y mandó repetir. Sus amigos fueron pidiendo cosas en un grupo. |
-| **Codex, con GPT Astra 6.3** | Levantó el proyecto: el motor, la ría, los cuatro barcos, la regata, la escuela y el primer Fariña Express, de la 0.1.0 a la 0.13.0. Después volvió para modelar los barcos en Blender. |
-| **Claude Opus 5.6** | Tomó el relevo en la 0.14.0: viradas, regata con ceñida, luz y mar, personas modeladas, costa con edificios reales, Gaspar, el nuevo Fariña Express, las maniobras, la noche y esta documentación. |
+Se ve en [La ría es de verdad](#mapa).
 
-Los commits no indican qué modelo de GPT usó Codex. Ese dato es de León.
+### Día 2 · 22 de diciembre · Una flota y cosas que hacer
 
-## Cómo trabajamos
+Versiones 0.8.0 a 0.14.0.
+
+- Cuatro barcos: **J/80, Oceanis, ILCA y Cat 16** con trapecio.
+- Sonido, delfines, regata, tripulantes y logo.
+- Fariña Express, el juego nocturno escondido.
+- La costa crece: Baiona y de Bouzas a Coruxo.
+- A última hora cambia la IA que programa. Las viradas funcionan por fin en los cuatro barcos y la regata tiene ceñida.
+
+Se ve en [Los barcos](#flota) y [Fariña Express](#farina).
+
+### Día 3 · 23 de diciembre · Que deje de parecer de juguete
+
+Versiones 0.15.0 a 0.19.0.
+
+- **Personas modeladas** en lugar de muñecos, y un selector de tripulantes en 3D.
+- Bosques, luz nueva y barcos con madera, tela y metal.
+- **El mar nuevo**, con fondo real y luz en cada píxel.
+- Portada nueva, Sito Miñanco, Infiesta a bordo y Gaspar sentado al timón.
+- Fariña Express se rehace y gana una historia.
+
+Se ve en [La tripulación](#gente) y [Antes y después](#antes).
+
+### Día 4 · 24 de diciembre · Cosas de marinero
+
+Versiones 0.20.0 a 0.27.0.
+
+- Edificios en su sitio real y relieve fino, hasta Panxón, Aldán y el fondo de la ría.
+- **Spinnaker, motor, rizos, fondeo y varadas.** El palo y la botavara chocan con muelles y puentes.
+- **La noche**, con luna, estrellas y faros. Después, amanecer, niebla y tormenta con truenos.
+- Los barcos se comparan uno a uno con fotos de los reales. Las poleas giran.
+- Pirata Fracasado, velas de colores y un segundo tripulante a elegir.
+- Escuela de vela con tres lecciones.
+
+Se ve en [La noche](#noche) y [Los barcos](#flota).
+
+### Día 5 · 25 de diciembre · Puertos, orcas y un tráiler
+
+Versiones 0.28.0 a 0.32.0.
+
+- **Atraque** de costado y de popa en el Náutico de Vigo y en el Monte Real de Baiona.
+- Una familia de **orcas** que acompaña al barco o va a por el timón.
+- Tres amigas nuevas, de tripulantes en regata y a la deriva en una barca hinchable.
+- Spinnaker en la regata, averías con niebla súbita y entrenamiento para el PER.
+- **Fondeo** con cabo, segunda ancla y noche al ancla; winches que giran con la escota y un vuelco que se ve caer.
+- Espuma y estela nuevas, y [el tráiler](#trailer).
+
+📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
+
+## Quién y cómo
+
+**Víctor** tuvo la idea y dirigió desde un iPad: pidió, probó, eligió y mandó repetir. Sus amigos fueron añadiendo peticiones en un grupo. El código lo escribieron tres modelos de IA, por turnos:
+
+- **Codex, con GPT Astra 6.3**, levantó el proyecto los dos primeros días y volvió después para modelar los barcos en Blender.
+- **Claude Opus 5.6** tomó el relevo la noche del día 2: viradas, luz, mar, personas, costa, Gaspar y Fariña Express.
+- **Claude Fable 5.2** llegó la mañana del día 4. Desde entonces es el modelo con el que se abren los encargos nuevos, con el realismo de barcos y personas por delante. También ha reordenado esta página.
 
 ```mermaid
 flowchart LR
-    A["💬 León pide algo<br>desde el iPad"] --> B["🧵 Un hilo por tema:<br>física, personas, noche…"]
+    A["💬 Víctor pide algo<br>desde el iPad"] --> B["🧵 Un hilo por tema:<br>física, personas, noche…"]
     B --> C["🌿 Cada hilo,<br>su rama"]
     C --> D["🧪 Pruebas y capturas"]
     D --> E["🧩 Un solo hilo<br>une todo"]
@@ -83,31 +134,6 @@ flowchart LR
 2. **Un solo sitio donde se une.** Un hilo recogía las ramas, resolvía los choques, pasaba las pruebas y publicaba.
 3. **Todo por escrito.** Una IA no recuerda la conversación de otra. Por eso el repositorio tiene [instrucciones para agentes](../AGENTS.md), [registro de avances](../PROGRESS.md) y un [texto de relevo](RELEVO.md) que sirvió para pasar el trabajo de una conversación a otra.
 4. **Mirar, no suponer.** Cada cambio visual se captura y se compara con el anterior. De ahí salen las imágenes de esta página y todo el [archivo de pruebas](pruebas/).
-
-<a name="fases"></a>
-
-## Las etapas
-
-| Cuándo (UTC) | Versiones | Qué pasó |
-| --- | --- | --- |
-| 21 dic, 16:09 | 0.1.0 | Primer commit. Un velero, un mar y unas islas inventadas. |
-| 21 dic, 17:11 | 0.2.0 → 0.7.3 | Entra el relieve real. Vigo, Cangas, Rande, San Simón y las Cíes, con carta, prismáticos, marea y paseos con piloto. |
-| 22 dic, 06:49 | 0.8.0 → 0.12.0 | J/80, Oceanis e ILCA. Sonido, delfines, Fariña Express, regata, tripulantes, logo y Baiona. |
-| 22 dic, 17:23 | 0.13.0 | Cat 16 con trapecio y la costa de Bouzas a Coruxo. |
-| 22 dic, 23:38 | 0.14.0 | Llega Claude. Las viradas funcionan en los cuatro barcos y la regata tiene ceñida. |
-| 23 dic, 01:07 | 0.15.0 | Personas modeladas, bosques, luz nueva y Fariña Express rehecho. |
-| 23 dic, 09:06 | 0.16.0 → 0.17.0 | Barcos con madera, tela y metal. Portada nueva, selector de tripulantes en 3D y Sito Miñanco. |
-| 23 dic, 14:43 | 0.18.0 | El mar nuevo, con fondo real y luz en cada píxel. |
-| 23 dic, 20:41 | 0.19.0 | Infiesta a bordo, Gaspar sentado y la historia de Fariña Express. |
-| 24 dic | 0.20.0 → 0.21.0 | Edificios y relieve reales, spinnaker, motor, rizos y noche con luna y faros. |
-| 24 dic | 0.22.0 → 0.24.0 | Cámaras en un botón, inicio «Regata», ajustes nuevos, varadas, más costa hasta Panxón y un aparejo que choca. |
-| 24 dic | 0.25.0 → 0.26.0 | Pirata Fracasado, velas de color, barcos comparados con fotos reales, poleas que giran y un segundo tripulante a elegir. |
-| 24 dic | 0.27.0 | Escuela de vela con tres lecciones, amanecer, niebla y tormenta con rayos y truenos. |
-| 25 dic | 0.28.0 | Atraque de costado y de popa en el Náutico de Vigo y en el Monte Real de Baiona, y más sitio para la tripulación del J/80 en regata. |
-| 25 dic | 0.29.0 | Una familia de orcas que acompaña al barco o va a por el timón, tres amigas a la deriva en una hinchable y las mismas tres de tripulantes en regata. |
-| 25 dic | 0.30.0 | Espuma más suave pegada al casco, estela de tres líneas más marcada y brazos naturales en las tres amigas. |
-
-📒 **[Los 799 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -136,6 +162,12 @@ flowchart LR
 
 ![Rodas, la cara oeste de las Cíes y Vigo, antes y después del arbolado y la luz de la 0.15.0](proceso/costa-antes-despues.jpg)
 
+### Por dentro
+
+![El centro de Vigo desde el aire en tres capas: la malla de triángulos, las formas sin pintar y el juego](proceso/malla-vigo.jpg)
+
+La misma vista en tres capas. A la izquierda, los triángulos: el mar es una rejilla que se afina cerca del barco y la ciudad, una maraña de cajas con tejado. En el centro, las formas sin pintar. A la derecha, lo que ves al jugar, con la foto aérea, el agua y la luz.
+
 El proceso completo está en [Geodatos](../GEODATA.md).
 
 <a name="flota"></a>
@@ -152,6 +184,10 @@ El proceso completo está en [Geodatos](../GEODATA.md).
 | Cat 16 | Inspirado en el [Hobie 16](https://www.hobie.com/sail/hobie-16/), sin usar su marca ni sus datos de velocidad |
 
 El código dibuja el casco, la cubierta, los cabos y las poleas. También las velas, que se deforman con el viento. La física corre a 60 pasos por segundo y cada barco tiene su propia curva de velocidad. Es un juego: esas curvas no están medidas en barcos reales.
+
+![Un J/80 en tres capas: malla de triángulos, formas sin pintar y el barco en el juego](proceso/malla-barco.jpg)
+
+El J/80 por dentro. Casco, quilla, jarcia, velas y patrón son mallas de triángulos. Encima van los materiales, el número de vela y el mar.
 
 ### Después, a Blender
 
@@ -195,7 +231,7 @@ Gaspar es un delfín con gorra, gafas y altavoz. El primero era un muñeco. El s
 
 ### Personajes con cara de amigo
 
-Algunos tripulantes se inspiran en amigos de León, que aceptaron salir. Sus fotos originales no están en este repositorio ni en la web. Las cabezas nuevas las creó un generador a partir de esas fotos, así que su color y su forma derivan de ellas.
+Algunos tripulantes se inspiran en amigos de Víctor, que aceptaron salir. Sus fotos originales no están en este repositorio ni en la web. Las cabezas nuevas las creó un generador a partir de esas fotos, así que su color y su forma derivan de ellas.
 
 Es la parte más difícil. Una cara que se parece «casi» se nota mucho más que una inventada. Tras varios intentos con medidas y Blender, probamos **Higgsfield**, que genera un modelo 3D a partir de una imagen:
 
@@ -207,6 +243,8 @@ Es la parte más difícil. Una cara que se parece «casi» se nota mucho más qu
 
 El parecido mejoró mucho. A cambio, la nuca es inventada, porque el generador solo vio la cara, y pesa demasiado para un móvil. Después se limpió y se aligeró en Blender. Las cabezas llegaron en la 0.17.0.
 
+<a name="farina"></a>
+
 ## Fariña Express
 
 ![Tres versiones del juego nocturno](proceso/evolucion-farina.jpg)
@@ -214,6 +252,8 @@ El parecido mejoró mucho. A cambio, la nuca es inventada, porque el generador s
 Empezó como una broma escondida y acabó con su propio menú. En la 0.10.0 era de neón. En la 0.12.0 ganó orillas y espuma. En la 0.15.0 el mar refleja la luna y las farolas, hay cuenta atrás y puedes elegir máquina. La resolución se adapta al teléfono.
 
 En la 0.17.0 llegaron Sito Miñanco, con una cara inventada, y la canción de Gaspar. En la 0.19.0, una historia contada con bocadillos que salen de quien habla.
+
+<a name="trailer"></a>
 
 ## El tráiler
 
@@ -226,6 +266,8 @@ El montaje sigue la canción de Gaspar: un corte por compás, medios compases en
 Hicieron falta cuatro versiones. En la primera las caras quedaban lejos y faltaba dron. En la tercera, un velero parecía ir derecho contra un muelle de Vigo. En la cuarta llegaron la noche en Rande, la regata con diez barcos, tres compañeras nuevas y una barca hinchable a la deriva. Con la cámara a sotavento la vela tapaba a la tripulación, así que casi todo se rodó por barlovento.
 
 Tiene sus trampas, y están contadas: la regata del juego lleva tres rivales y aquí salen diez, y las gaviotas suenan más alto que al jugar. La lista de planos y lo que queda lejos del encargo están en [trailer/README.md](trailer/README.md).
+
+<a name="noche"></a>
 
 ## La noche
 
@@ -253,7 +295,7 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 
 ![San Martiño, antes y ahora: la playa, la caseta de piedra y el muelle](proceso/antes-san-martino.jpg)
 
-**San Martiño.** La arena era una mancha lisa. Ahora tiene orilla mojada, rocas escaneadas con licencia CC0, pinar, caseta y muelle. Las fotos de León sirvieron de referencia y no están en el juego.
+**San Martiño.** La arena era una mancha lisa. Ahora tiene orilla mojada, rocas escaneadas con licencia CC0, pinar, caseta y muelle. Las fotos de Víctor sirvieron de referencia y no están en el juego.
 
 ![Monteferro y Cabo Home, antes y ahora](proceso/antes-cabos.jpg)
 
@@ -317,7 +359,7 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 
 ## Cómo lo probamos
 
-- **692 pruebas automáticas** de física, costa, choques, regata y modelos.
+- **712 pruebas automáticas** de física, costa, choques, regata y modelos.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.

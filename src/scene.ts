@@ -1,6 +1,7 @@
 import {underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
+import {inWater} from './capsize.ts'
 import {berthView} from './berth-view.ts'
 import {anchorView} from './anchor-view.ts'
 import {overboardView} from './overboard-view.ts'
@@ -45,6 +46,7 @@ import type {GhostPose} from './logbook.ts'
 import {countdown,type Regatta} from './regatta.ts'
 import {boatLocker,placeHull,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
+import {lens,pinchRatio} from './lens'
 import {bridgeLight} from './bridge-light'
 import {nightLights,townLamps} from './night-lights.ts'
 import {nightfall} from './daylight.ts'
@@ -257,9 +259,22 @@ export async function makeScene(){
     return {x:r.left+(spot.x+1)*r.width/2,y:r.top+(1-spot.y)*r.height/2}
   }
   function aim(landmark?:Landmark){target=landmark;revision++}
-  function viewState(){return [revision,arrivals.count,orbit,pitch,inspect,loaded(),tide.level]}
+  function viewState(){return [revision,arrivals.count,orbit,pitch,inspect,loaded(),tide.level,lens.power,power,tilt]}
+  // Binoculars. One finger looks around, two fingers change the power.
+  let glassOn=false,tilt=0,spread=0,power=lens.power,turned=0
+  const fingers=new Map<number,{x:number,y:number}>()
+  const gap=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+  canvas.addEventListener('wheel',e=>{
+    if(!glassOn)return
+    e.preventDefault()
+    lens.scale(Math.exp(-e.deltaY*.0015))
+  },{passive:false})
   canvas.onpointerdown=e=>{
-    if(drag!==undefined)return
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(drag!==undefined){
+      if(glassOn&&fingers.size===2){spread=gap();canvas.setPointerCapture(e.pointerId)}
+      return
+    }
     // Off the tiller or the wheel, the same finger looks around.
     // In the tacking lesson the tiller is behind the eye.
     looking=!inspect||lesson||!touchHelm(e)
@@ -273,15 +288,27 @@ export async function makeScene(){
     canvas.setPointerCapture(drag)
   }
   canvas.onpointermove=e=>{
+    if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(spread&&fingers.size===2){
+      const now=gap()
+      lens.scale(pinchRatio(spread,now))
+      spread=now
+      if(drag===e.pointerId){lastX=e.clientX;lastY=e.clientY}
+      return
+    }
     if(drag===e.pointerId){
       if(!looking){touchHelm(e);return}
       orbit+=(lastX-e.clientX)*.006/camera.zoom
-      pitch=T.MathUtils.clamp(pitch+(e.clientY-lastY)*.004/camera.zoom,-.83,1.46)
+      // Through the glass the finger drags the picture, up and down too.
+      if(glassOn)tilt=T.MathUtils.clamp(tilt+(e.clientY-lastY)*.004/camera.zoom,-.3,.45)
+      else pitch=T.MathUtils.clamp(pitch+(e.clientY-lastY)*.004/camera.zoom,-.83,1.46)
       lastY=e.clientY
       lastX=e.clientX
     }
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    fingers.delete(e.pointerId)
+    spread=0
     if(drag!==e.pointerId)return
     if(!looking)tillerInput(0)
     drag=undefined
@@ -332,10 +359,10 @@ export async function makeScene(){
     surface.ships.update(fleetNear,cx,cz)
     const {h,dx,dz,scale,span,free}=placeHull(boat,s,level,(x,z,time,chop)=>wave(x,z,time,chop)+surface.ships.height(x,z,own))
     // The crew stays aboard in every view. Only the binoculars leave the boat out.
-    const aboard=!s.capsize&&!magnified
+    const aboard=!inWater(s)&&!magnified
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&s.capsize),wind,wave)
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&inWater(s)),wind,wave)
     const captain=sailor.update(s,helm,tiller,aboard&&!cat,crew,hiker)
     const face=catEye??captain
     trimmer(s,!!regatta&&aboard&&!portrait,regatta)
@@ -415,9 +442,15 @@ export async function makeScene(){
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
-    const zoom=magnified?3:1,lens=inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field
-    if(camera.near!==near||camera.zoom!==zoom||camera.fov!==lens){
-      camera.fov=lens
+    // The ring turns in a blink instead of jumping from mark to mark.
+    const tick=performance.now(),part=1-Math.exp(-Math.min(.1,(tick-turned)/1000)*14)
+    turned=tick
+    if(magnified&&!glassOn)tilt=0
+    power=!magnified||!glassOn||Math.abs(lens.power/power-1)<.004?lens.power:power*(lens.power/power)**part
+    glassOn=magnified
+    const zoom=magnified?power:1,fov=inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field
+    if(camera.near!==near||camera.zoom!==zoom||camera.fov!==fov){
+      camera.fov=fov
       camera.near=near
       camera.zoom=zoom
       camera.updateProjectionMatrix()
@@ -460,9 +493,11 @@ export async function makeScene(){
         angle=line.bearing*rad
         orbit=angle+offset-h
         pitch=T.MathUtils.clamp(line.pitch,-.83,1.46)
+        // The old 3× frame stays level. A closer view follows the mark up.
+        tilt=T.MathUtils.clamp(line.pitch,-.3,.45)*T.MathUtils.smoothstep(camera.zoom,3,5)
       }
       camera.lookAt(camera.position.x+Math.sin(angle)*100,
-        camera.position.y,camera.position.z-Math.cos(angle)*100)
+        camera.position.y+Math.tan(tilt)*100,camera.position.z-Math.cos(angle)*100)
     }else if(portrait&&face){
       // Follow the helmsman through changes of tack. In this view the
       // camera orbits the torso, with the horizon tied to the hull.
@@ -576,5 +611,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

@@ -33,6 +33,7 @@ import {takeSea} from './seaway.ts'
 import {hold} from './stranding.ts'
 import {isRigged,lockers} from './dinghy-sail-art.ts'
 import {apparent,rad,type Input,type State} from './sim.ts'
+import {inWater} from './capsize.ts'
 
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
 // Luff rise, foot and foretriangle rake are visual approximations in metres.
@@ -223,6 +224,7 @@ export function boatLocker(root:T.Group){
           material.needsUpdate=true
         }
       }
+      let paid:[number,number]|undefined
       const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):id==='oceanis'?cruiserBoom(s.boom):s.boom
       const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
@@ -244,12 +246,12 @@ export function boatLocker(root:T.Group){
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
         trim(foresail,out<1?rolledJib(front,Math.max(.05,out)):front,s,tension,angle,guard,undefined,air)
         jibYarn?.(air,angle,s.time,!!s.capsize||out<.45)
-        sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
+        paid=sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
       }
       // In the tacking lesson the tails are worked by hand.
       if(tails&&(gear||s.deck)){
         gear??=deckGear(group)
-        gear(s.deck,leeSide(air?.angle??-s.boom))
+        gear(s.deck,leeSide(air?.angle??-s.boom),paid)
         tails.visible=!s.deck
       }
       if(id==='j80'&&(kite||s.kite.hoist)){
@@ -257,7 +259,7 @@ export function boatLocker(root:T.Group){
         kite(s.kite,air?.angle??-s.boom*2,s.time,sea&&afloat(group,s,sea))
       }
       if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
-      if(id==='ilca')hiker=s.capsize?undefined:dinghyPose(s,helm)
+      if(id==='ilca')hiker=inWater(s)?undefined:dinghyPose(s,helm)
       // In the crewless inspection and studio poses the tail rests on the
       // sole. The onboard camera still shares the helmsman's hand position.
       update(helm,load,s.board,s.capsize?0:rudderLift(s,level),showHelm||showCrew?hiker?.sheet:undefined)

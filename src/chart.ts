@@ -1,3 +1,4 @@
+import {lens,powers} from './lens'
 import {fingers,fitView,pinchView,photoRect,roundLength,type Photo} from './chart-view'
 import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
 import {landmarks} from './landmarks'
@@ -5,6 +6,7 @@ import {placeNames,type Box} from './chart-labels'
 import {locationCard} from './location'
 import {chartPlace} from './chart-places'
 import {regattaFocus} from './regatta-map'
+import {dark} from './faults.ts'
 import './chart.css'
 import './chart-layers.css'
 import {chartLayers,layerTools} from './chart-layers'
@@ -126,7 +128,11 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     </div>
     <div id="optics">
       <span id="behind-land" role="status" hidden>Tras el relieve</span>
-      <div id="bearing" hidden></div>
+      <div id="lens">
+        <button type="button" id="zoom-out" aria-label="Reducir" title="Reducir">−</button>
+        <div id="bearing" hidden></div>
+        <button type="button" id="zoom-in" aria-label="Ampliar" title="Ampliar">+</button>
+      </div>
       <select id="landmark" aria-label="Centrar los prismáticos en una referencia del paisaje">
         <option value="">Mirada libre</option>
       </select>
@@ -174,6 +180,18 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const panel=get('panel') as HTMLDialogElement,target=get('target')
   const optics=root.querySelector<HTMLSelectElement>('#landmark')!
   const observed=()=>optics.value===''?undefined:landmarks[+optics.value]
+  // Two small keys beside the bearing. A pinch on the view does the same.
+  const closer=root.querySelector<HTMLButtonElement>('#zoom-in')!,wider=root.querySelector<HTMLButtonElement>('#zoom-out')!
+  closer.onclick=()=>lens.step(1)
+  wider.onclick=()=>lens.step(-1)
+  const ring=(power:number)=>{closer.disabled=power>=powers.max;wider.disabled=power<=powers.min}
+  lens.watch(ring)
+  ring(lens.power)
+  window.addEventListener('keydown',e=>{
+    if(!document.body.classList.contains('glass')||e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return
+    if(e.key==='+'||e.key==='=')lens.step(1)
+    if(e.key==='-')lens.step(-1)
+  })
   let previousZoom:number|undefined
   // The race view follows the skipper until a hand moves or scales the chart.
   let framed:number|undefined
@@ -294,7 +312,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     scale=10*mile/(Math.min(w,h)*2**zoom)
     const description=(barTravel.hidden?chartLabel:pinLabel)+' Escala de '+scale.toFixed(2).replace('.',',')+' metros por píxel.'
     if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description)
-    if(follow && !drag && Math.max(Math.abs(X(boat.x)-w/2)/w,Math.abs(Y(boat.z)-h/2)/h)>.18){
+    if(follow && !drag && !dark(boat) && Math.max(Math.abs(X(boat.x)-w/2)/w,Math.abs(Y(boat.z)-h/2)/h)>.18){
       center={x:boat.x,z:boat.z}
       cache=undefined
     }
@@ -464,9 +482,11 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       ctx.restore()
       info='Vista · '+ref.name+' · '+bearing(azimuth)+' · '+lengthNM(range)
     }
-    const ring=swinging(boat)
-    if(ring&&boat.anchor){
-      const {x,z,drag}=boat.anchor
+    // One circle for each anchor: with two, the boat keeps to where they overlap.
+    for(const anchor of [boat.anchor,boat.anchor?.second]){
+      const ring=swinging(boat,anchor)
+      if(!ring||!anchor)continue
+      const {x,z,drag}=anchor
       ctx.beginPath();ctx.arc(X(x),Y(z),Math.max(5,ring/scale),0,2*Math.PI)
       ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.strokeStyle=drag?'#ff3b2f':'#0d263e';ctx.stroke();ctx.setLineDash([])
       disc(X(x),Y(z),4,drag?'#ff3b2f':'#0d263e')
@@ -499,6 +519,8 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     add.hidden=!plan.marks.length||leg!==undefined||!!race
     add.setAttribute('aria-pressed',String(adding))
     // Camera, bow and north are independent. Keep the chart north up.
+    // With the electrics down there is no fix: the chart stops showing the boat.
+    if(!dark(boat)){
     ctx.save()
     ctx.translate(bx,by)
     ctx.rotate(look*rad)
@@ -510,6 +532,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     line(bx,by,bx+Math.sin(boat.heading*rad)*38,by-Math.cos(boat.heading*rad)*38)
     disc(bx,by,16,'#ffffffed');disc(bx,by,14,'#0d263e')
     needle(bx,by,boat.heading,'white',12)
+    }
 
     ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
     disc(42,42,36,'#0d263ef2')
@@ -542,8 +565,8 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       if(pin)drawPin(X(pin.x),Y(pin.z),confirm.disabled)
     }
     get('title').textContent=boat.z>11000?'Baiona':'Ría de Vigo'
-    get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
-    get('bow').textContent='Proa '+bearing(boat.heading)+' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':'')
+    get('position').textContent=dark(boat)?'Sin GPS · Sitúate por la costa':north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
+    get('bow').textContent='Proa '+bearing(boat.heading)+(dark(boat)?'':' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':''))
     get('view').textContent='Vista '+bearing(look)
     get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
   }
