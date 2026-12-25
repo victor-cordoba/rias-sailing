@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {bollard,deckLength,deckWidth,plan} from './berth.ts'
+import {bollard,deckLength,deckWidth,plan,ropes as rigOf,type Berth} from './berth.ts'
 import {cruiserFrame} from './sections.ts'
 import type {State} from './sim.ts'
 
@@ -32,8 +32,11 @@ function boards(){
 }
 
 function dock(){
-  const root=new T.Group()
-  root.name='Pantalán de prácticas'
+  // The deck goes in a group of its own: stern to it lies across the berth,
+  // and on a pontoon of the coast only the cleats are needed.
+  const whole=new T.Group(),root=new T.Group()
+  whole.name='Pantalán de prácticas'
+  whole.add(root)
   const map=boards(),w=deckWidth,l=deckLength
   map.repeat.set(1,l/2.1)
   const deck=new T.Mesh(new T.BoxGeometry(w-.16,.05,l),new T.MeshStandardMaterial({map,roughness:.93}))
@@ -54,13 +57,37 @@ function dock(){
   }
   for(const end of [-1,1])box(metal,0,free-.09,end*l/2,w,.18,.1)
   for(let i=0;i<6;i++)box(float,0,.07,(i-2.5)*l/6.2,w-.32,.62,2.25)
-  // Cast horn cleats, facing the berth.
+  // Cast horn cleats, one for each bollard of the berth in use.
   const horn=new T.CapsuleGeometry(.028,.25,4,10).rotateX(Math.PI/2)
-  for(const z of [...new Set(plan.map(p=>p.post))]){
-    for(const k of [-.055,.055])box(metal,w/2-.2,free+.045,z+k,.04,.09,.035)
+  const cleats=plan.map(()=>{
+    const cleat=new T.Group()
+    for(const k of [-.055,.055]){
+      const foot=new T.Mesh(new T.BoxGeometry(.04,.09,.035),metal)
+      foot.position.set(0,free+.045,k)
+      cleat.add(foot)
+    }
     const bar=new T.Mesh(horn,metal)
-    bar.position.set(w/2-.2,free+.1,z)
-    root.add(bar)
+    bar.position.y=free+.1
+    cleat.add(bar)
+    whole.add(cleat)
+    return cleat
+  })
+  let fitted=''
+  const fit=(b:Berth)=>{
+    const key=b.way+(b.port??'')
+    if(key===fitted)return
+    fitted=key
+    const stern=b.way==='stern',posts=rigOf(b.way).filter(p=>!('deep' in p&&p.deep))
+    const spots=[...new Map(posts.map(p=>[p.post.join(),p.post])).values()]
+    root.visible=!b.port
+    root.rotation.y=stern?Math.PI/2:0
+    cleats.forEach((cleat,i)=>{
+      cleat.visible=i<spots.length
+      if(!cleat.visible)return
+      // The pontoons of the coast stand 5 cm higher than the one of the school.
+      cleat.position.set(spots[i][0],b.port?.05:0,spots[i][1])
+      cleat.rotation.y=stern?Math.PI/2:0
+    })
   }
   // Two guide piles on the far side. The deck rides up and down on them.
   for(const z of [-l*.36,l*.36]){
@@ -73,7 +100,7 @@ function dock(){
     cap.name='Pilote'
     root.add(cap)
   }
-  return root
+  return {whole,root,fit}
 }
 
 function fenders(){
@@ -118,13 +145,17 @@ function ropes(scene:T.Scene){
     mesh.visible=!!s?.berth?.lines.some(l=>l.on)
     if(!mesh.visible||!s?.berth)return
     boat.updateMatrixWorld()
-    s.berth.lines.forEach((line,k)=>{
-      const [x,z]=plan[k].cleat,{deck}=cruiserFrame(z),post=bollard(s.berth!,k)
+    const rig=rigOf(s.berth.way),lift=s.berth.port?.05:0
+    plan.forEach((_,k)=>{
+      // Stern to there is one line less: its tube collapses to a point.
+      const line=s.berth!.lines[k]??{on:false,length:0},rope=rig[k]??rig[0],deep='deep' in rope&&rope.deep
+      const [x,z]=rope.cleat,{deck}=cruiserFrame(z),post=bollard(s.berth!,Math.min(k,rig.length-1))
       a.set(x,deck+.07,z).applyMatrix4(boat.matrixWorld)
-      b.set(post.x,level+free+.08,post.z)
+      // The bow line of a stern-to berth dives to its sinker on the bottom.
+      b.set(post.x,deep?level-3.2:level+free+.08+lift,post.z)
       const flat=Math.hypot(a.x-b.x,a.z-b.z)
       // Shallow parabola with the arc length of the slack line.
-      const sag=line.on?Math.min(a.y-level-.05,b.y-level-.05,Math.sqrt(Math.max(0,line.length-flat)*flat*.375)+.02):0
+      const sag=line.on&&!deep?Math.min(a.y-level-.05,b.y-level-.05,Math.sqrt(Math.max(0,line.length-flat)*flat*.375)+.02):0
       along.subVectors(b,a).normalize()
       side.set(-along.z,0,along.x).normalize()
       up.crossVectors(side,along)
@@ -144,17 +175,26 @@ function ropes(scene:T.Scene){
 
 /** Only exists once the docking lesson has been opened. */
 export function berthView(scene:T.Scene){
-  const pier=dock(),guard=fenders(),lines=ropes(scene)
+  const {whole:pier,root:deck,fit}=dock(),guard=fenders(),other=fenders(),lines=ropes(scene)
+  // The same fenders on the starboard side: mirrored through the centreline.
+  other.scale.x=-1
   scene.add(pier)
   return (s:State|undefined,boat:T.Group,hull:T.Group,level:number)=>{
     const b=s?.berth
     pier.visible=!!b
-    if(!b)guard.removeFromParent()
-    else{
-      if(guard.parent!==hull)hull.add(guard)
+    if(!b){
+      guard.removeFromParent()
+      other.removeFromParent()
+    }else{
+      // Out on the side that touches, and on both between two neighbours.
+      for(const [set,on] of [[guard,b.way!=='starboard'],[other,b.way!=='port']] as const){
+        if(!on)set.removeFromParent()
+        else if(set.parent!==hull)hull.add(set)
+      }
+      fit(b)
       pier.position.set(b.x,level,b.z)
       pier.rotation.y=-b.heading*rad
-      for(const child of pier.children)if(child.name==='Pilote'){
+      for(const child of deck.children)if(child.name==='Pilote'){
         child.userData.base??=child.position.y
         child.position.y=child.userData.base-level
       }

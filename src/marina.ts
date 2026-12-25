@@ -21,3 +21,8 @@ export function sternDistance(x:number,side:number,d:number){
   if(x===195&&side===-1)return 43.8
   return d
 }
+
+/** Visitors' berths at the heads of two pontoons, kept free for the docking
+ * lessons: west face of the first one of the Náutico and both faces of the
+ * first one of Monte Real. They match `heads` in berth.ts. */
+export const reserved=(x:number,side:number,d:number)=>x===482?side<0&&d>49&&d<70:x===-9819&&d>106

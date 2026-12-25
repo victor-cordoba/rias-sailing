@@ -121,6 +121,9 @@ header #settings,header #settings[open]{
 #school .lessons button[aria-pressed=true]{background:var(--amber)}
 #school .lessons button>svg{width:20px;height:20px}
 #school .lessons span{display:none}
+.berth-pick{grid-column:1/-1;display:grid;gap:4px;font-size:12px;color:#ffffffb8}
+.berth-pick select{min-height:44px;padding:6px 9px;border-radius:10px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font:inherit;font-size:13.5px}
+.berth-pick option{color:#102a3a}
 #school .tools{grid-template-columns:repeat(3,1fr);margin-top:12px;padding-top:10px;border-top:1px solid #ffffff2b}
 #school .tools button{flex-direction:column;justify-content:center;gap:4px;min-height:58px;padding:6px 2px;font-size:12.500px;text-align:center}
 #race-wind{font-size:13px;color:var(--ocean)}

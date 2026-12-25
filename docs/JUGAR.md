@@ -79,13 +79,22 @@ En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y
 
 ### Atraca a motor
 
-En el menú del logo, **Atracar a motor** te deja con el Oceanis frente a un pantalán de prácticas, con las velas abajo y las defensas puestas. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
+En el menú del logo, **Atracar a motor** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. Debajo del botón, **Dónde y cómo atracar** elige el sitio y la maniobra: el pantalán de prácticas, la cabeza del primer pantalán del **Náutico de Vigo** o la del **Monte Real de Baiona**, y de costado por babor, de costado por estribor o de popa. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
 
-1. Acércate a unos 2 nudos, en ángulo, y frena dando atrás. Al ir atrás la hélice lleva la popa a babor, justo hacia el pantalán.
+De costado:
+
+1. Acércate a unos 2 nudos, en ángulo, y frena dando atrás. Al ir atrás la hélice lleva la popa a babor: por babor te arrima al pantalán y por estribor te separa de él, así que entra más paralelo.
 2. Casi parado y pegado, pulsa **Dar cabos**. La tripulación da el esprín de proa, los dos largos y el esprín de popa, y los cobra.
-3. Para salir, pulsa **Largar cabos**. Queda el esprín de proa: con avante despacio y la rueda a babor, la popa se abre. Punto muerto, **Largar esprín** y atrás.
+3. Para salir, pulsa **Largar cabos**. Queda el esprín de proa: con avante despacio y la rueda hacia el pantalán, la popa se abre. Punto muerto, **Largar esprín** y atrás.
 
-El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Puedes cambiarlo en Ajustes. En navegación libre, el J/80 y el Oceanis también tienen motor: aparece con **Velas abajo** y mientras se iza la mayor, y así puedes aproarte. Las fuerzas son aproximadas y el pantalán no existe en la ría.
+De popa:
+
+1. Empiezas parado frente al hueco, con la popa hacia el pantalán y la vista hacia atrás. Da atrás despacio. Marcha atrás, la popa va hacia donde gires la rueda, y el barco no gobierna hasta que coge arrancada.
+2. Sigue la indicación de la rueda para meter la popa en el eje del hueco. Con viento de través hay que entrar atravesado, con la popa hacia el viento. Si te sales, da avante, vuelve a enfilar y repite.
+3. A un metro del pantalán, un toque avante para parar y **Dar cabos**: dos amarras de popa y la guía del muerto a proa.
+4. Para salir, **Largar cabos** y avante con decisión, con la proa en el eje para no tocar a los vecinos.
+
+El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Puedes cambiarlo en Ajustes. En navegación libre, el J/80 y el Oceanis también tienen motor: aparece con **Velas abajo** y mientras se iza la mayor, y así puedes aproarte. Las fuerzas son aproximadas. El pantalán de prácticas no existe en la ría; en Vigo y Baiona los pantalanes son los del puerto, con sus cabezas libres como amarre de visitantes, que es una licencia del juego.
 
 ### Recoge a una persona del agua
 

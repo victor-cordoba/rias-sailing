@@ -42,8 +42,8 @@ test('sin motor nada cambia y con él el viento abate el casco',()=>{
 })
 
 // Quien solo lee el texto de la práctica y tarda en reaccionar.
-function lesson(wind,from,{hurry=false,seconds=300}={}){
-  const s=Object.assign(start(),berthStart(15)),c={...defaults(),wind,from,sheet:4},m=docking(),h=impactHistory()
+function lesson(wind,from,{hurry=false,seconds=300,way='port',place='school'}={}){
+  const s=Object.assign(start(),berthStart(15,way,place)),c={...defaults(),wind,from,sheet:4},m=docking(),h=impactHistory()
   const pier=[fendered(s.berth)]
   let open=0
   for(let i=0;i<60*seconds&&!m.score.done;i++){
@@ -54,11 +54,11 @@ function lesson(wind,from,{hurry=false,seconds=300}={}){
     const a=alongside(s,s.berth)
     if(m.phase==='swing')open=Math.min(open,a.skew)
     if(i%42)continue
-    c.tiller=/: (rueda a )?estribor/.test(text)?-.5:/[Rr]ueda a babor|: babor/.test(text)?.5:0
-    e.lever=hurry?.6:/Da atrás/.test(text)?-.35:/Reduce|paralelo/.test(text)?.05:/muy despacio|toque avante/.test(text)?.12
+    c.tiller=(/toda la rueda/.test(text)?2:1)*(/: (rueda a )?estribor|[Rr]ueda a estribor/.test(text)?-.5:/[Rr]ueda a babor|: babor/.test(text)?.5:0)
+    e.lever=hurry?.6:/Atrás muy despacio/.test(text)?-.16:/Atrás despacio/.test(text)?-.3:/Atrás un toque/.test(text)?-.14:/Avante un toque/.test(text)?.2:/Avante para volver|Avante sin miedo/.test(text)?.4:/Da atrás/.test(text)?-.35:/Reduce|paralelo/.test(text)?.05:/muy despacio|toque avante/.test(text)?.12
       :/Punto muerto|Pulsa|Para salir|Motor en/.test(text)?0:/Avante despacio|la popa se abre/.test(text)?.25
       :/separ/.test(text)?-.45:m.phase==='approach'?.18:0
-    if(m.phase==='fast')assert.ok(a.gap<1&&Math.abs(a.aft)<1.2&&Math.abs(s.speed)<.2,'amarrado: '+JSON.stringify(a))
+    if(m.phase==='fast')assert.ok(Math.abs(a.gap)<1&&Math.abs(a.aft)<1.2&&Math.abs(s.speed)<.2,'amarrado: '+JSON.stringify(a))
     if(/Pulsa Dar|ulsa Largar/.test(text))lineOrder(s)?.run()
   }
   return {s,m,open}
@@ -98,4 +98,23 @@ test('los cabos sujetan el barco contra el viento',()=>{
   const a=alongside(s,b)
   assert.ok(a.gap>0&&a.gap<1.2&&Math.abs(a.skew)<12,JSON.stringify(a))
   assert.ok(b.lines.some(l=>l.pull>.1))
+})
+test('se atraca por estribor leyendo solo las indicaciones',()=>{
+  for(const [wind,from] of [[0,15],[7,15],[7,60],[7,330],[10,105],[10,285]]){
+    const {s,m,open}=lesson(wind,from,{way:'starboard'}),at=wind+' '+from
+    assert.ok(m.score.done,at+' '+m.phase+' '+m.score.task)
+    assert.equal(s.damage,0,at)
+    assert.ok(m.grade.knots<1.25&&m.grade.knocks===0,at)
+    assert.ok(open<-20,'el esprín abre la popa')
+    assert.match(m.score.task,/limpio/)
+  }
+})
+test('se entra de popa, se amarra con el muerto y se sale avante',()=>{
+  for(const [wind,from] of [[0,15],[7,15],[7,60],[7,330],[10,105],[10,285]]){
+    const {s,m}=lesson(wind,from,{way:'stern'}),at=wind+' '+from
+    assert.ok(m.score.done,at+' '+m.phase+' '+m.score.task+' '+JSON.stringify(alongside(s,s.berth)))
+    assert.equal(s.damage,0,at)
+    assert.ok(m.grade.knots<1&&m.grade.knocks===0,at+' '+JSON.stringify(m.grade))
+    assert.match(m.score.task,/limpio/)
+  }
 })
