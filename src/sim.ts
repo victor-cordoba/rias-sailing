@@ -77,8 +77,9 @@ export function backSail(s:State,c:Input,side?:number){
 function flog(s:State,c:Input,dt:number){
   const {angle}=apparent(s,c),stop=s.boat==='j80'?j80Boom(88):s.boat==='cat16'?catStop:fleet[s.boat].boomStop
   const lastBoom=s.boom
-  if(c.wind)s.boom=ease(s.boom,-Math.sign(angle)*Math.min(stop,Math.abs(angle)),dt,.8)
-  if(s.boat==='ilca')s.hiker=crossDinghy(s.hiker,lastBoom,s.boom,dt)
+  const free=-Math.sign(angle)*Math.min(stop,Math.abs(angle))
+  if(c.wind)s.boom=ease(s.boom,free,dt,.8)
+  if(s.boat==='ilca')s.hiker=crossDinghy(s.hiker,lastBoom,s.boom,dt,c.wind?free:undefined)
   s.heel=ease(s.heel,0,dt,1.4)
 }
 
@@ -235,7 +236,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   const angle=s.boat==='ilca'&&backed?-backed*33:side*Math.min(sheet,awa)
   const lastBoom=s.boom
   s.boom=ease(s.boat==='j80'?j80Boom(s.boom):s.boom,angle,dt,.5)
-  if(s.boat==='ilca')s.hiker=crossDinghy(s.hiker,lastBoom,s.boom,dt)
+  if(s.boat==='ilca')s.hiker=crossDinghy(s.hiker,lastBoom,s.boom,dt,angle)
   if(s.boat==='oceanis')s.post=crossCockpit(s.post,s.boom,canvasArea,dt,.85)
   if(s.boat==='j80')s.post=crossCockpit(s.post,s.boom,canvasArea,dt,1.25)
   const course=(s.heading+s.leeway)*rad

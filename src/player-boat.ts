@@ -33,6 +33,7 @@ import {takeSea} from './seaway.ts'
 import {hold} from './stranding.ts'
 import {isRigged,lockers} from './dinghy-sail-art.ts'
 import {apparent,rad,type Input,type State} from './sim.ts'
+import {inWater} from './capsize.ts'
 
 // Positions in boat coordinates. The first pair locates the tack (Y, Z).
 // Luff rise, foot and foretriangle rake are visual approximations in metres.
@@ -258,7 +259,7 @@ export function boatLocker(root:T.Group){
         kite(s.kite,air?.angle??-s.boom*2,s.time,sea&&afloat(group,s,sea))
       }
       if(!fleet[id].wheel&&!cat)tiller.rotation.y=-helm*.76
-      if(id==='ilca')hiker=s.capsize?undefined:dinghyPose(s,helm)
+      if(id==='ilca')hiker=inWater(s)?undefined:dinghyPose(s,helm)
       // In the crewless inspection and studio poses the tail rests on the
       // sole. The onboard camera still shares the helmsman's hand position.
       update(helm,load,s.board,s.capsize?0:rudderLift(s,level),showHelm||showCrew?hiker?.sheet:undefined)
