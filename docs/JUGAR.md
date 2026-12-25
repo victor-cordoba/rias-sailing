@@ -279,6 +279,14 @@ El [relieve del IGN](../GEODATA.md) cubre la ría. La costa es aproximada, los e
 
 En navegación libre, **Practicar virada** conserva barco, cámara, viento y posición. Elige **Terminar práctica** para ocultar la ayuda. Desde **A la boya** puedes iniciar el ejercicio con las condiciones fijas de la escuela. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la vista desde ambas cámaras.
 
+## Entrenamiento PER
+
+En el menú del logo, **Entrenamiento PER** abre las lecciones de las partes del barco: **Proa, popa, babor y estribor**, **Amuras, través y aletas**, **El casco por fuera** y **Cubierta y bañera**. El juego se detiene y la cámara rodea el barco. Primero ves cada nombre sobre su sitio y puedes girar el barco con el dedo. Después cada término se pregunta dos veces: una tocando su punto en el barco y otra eligiendo su nombre entre tres. Lo que falles vuelve a salir hasta que lo aciertes.
+
+Las dos primeras lecciones se hacen en el barco que lleves. Las otras dos pasan al Oceanis 34.1 y al salir te devuelven tu barco. Si estás pegado a un muelle y el Oceanis no cabe, aléjate y vuelve a entrar. Las partes se señalan por la banda de barlovento, la que dejan libre las velas.
+
+Los términos son los de la unidad 1, «Nomenclatura náutica», del temario oficial del PER. Las explicaciones son del juego y no sustituyen al temario. El progreso se guarda solo en el dispositivo, sin cuenta.
+
 ## Tu primera virada
 
 | Desde popa | A bordo |

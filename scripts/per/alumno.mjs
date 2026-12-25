@@ -1,0 +1,122 @@
+// A simulated student takes the PER lessons on a phone-sized screen. It
+// reads the question on screen and answers from the vocabulary in per.ts;
+// with FALLOS=1 it first misses each kind of question once.
+// Usage: node scripts/per/alumno.mjs [ancho alto] · WEBGPU=1 for Dawn.
+// CAPTURAS=dir keeps a picture of each stage, and with TODAS=1 of every
+// question and answer. SOLO=lesson only pictures the names of that lesson,
+// and DESDE=lesson starts at that one.
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+import {mkdir} from 'node:fs/promises'
+const gpu=process.env.WEBGPU==='1',shots=process.env.CAPTURAS
+const [width=390,height=844]=process.argv.slice(2).map(Number)
+const only=process.env.SOLO,from=process.env.DESDE,every=process.env.TODAS==='1'
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/opt/pw-browsers/chromium',
+  args:gpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader',
+    '--enable-features=Vulkan','--use-vulkan=swiftshader','--disable-vulkan-surface']:
+    ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']})
+const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:shots?2:1})
+page.setDefaultTimeout(240000)
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('console',m=>{if(m.type()==='error'||/validation error|invalid shader/i.test(m.text()))errors.push(m.text().slice(0,300))})
+if(shots)await mkdir(shots,{recursive:true})
+let n=0
+const snap=async name=>{if(shots)await page.screenshot({path:`${shots}/${String(++n).padStart(2,'0')}-${name}.jpg`,quality:85})}
+try{
+  await page.goto('http://127.0.0.1:'+(process.env.RIA_DEV_PORT||5173)+'/?barco='+(process.env.BARCO||'j80'))
+  await page.waitForSelector('#splash',{state:'hidden'})
+  await page.evaluate(()=>localStorage.removeItem('ria-per'))
+  const names=await page.evaluate(async()=>{
+    const {terms}=await import('/src/per.ts')
+    return terms.map(t=>[t.id,t.name])
+  })
+  const idOf=text=>names.find(([,name])=>name.toLowerCase()===text.toLowerCase())?.[0]
+  await page.tap('#skipper')
+  await page.tap('#open-per')
+  await snap('lecciones')
+  const lessons=await page.$$eval('#per-list button',list=>list.map(b=>b.dataset.lesson))
+  assert.deepEqual(lessons,['bandas','costados','casco','cubierta'])
+  let slip=process.env.FALLOS==='1'?{find:true,name:true}:{}
+  if(only){
+    // Only the names of one lesson, from each place to look from.
+    await page.tap(`#per-list [data-lesson=${only}]`)
+    await page.waitForSelector('.per-spot.named:not([hidden]) i')
+    await page.waitForTimeout(2500)
+    await snap(only+'-nombres')
+    await browser.close()
+    process.exit(0)
+  }
+  const taken=from?lessons.slice(lessons.indexOf(from)):lessons
+  for(const [i,lesson] of taken.entries()){
+    if(i===0)await page.tap(`#per-list [data-lesson=${lesson}]`)
+    await page.waitForSelector('.per-spot.named:not([hidden]) i')
+    await page.waitForTimeout(1500)
+    await snap(lesson+'-nombres')
+    await page.tap('#per-card .per-go')
+    let asked=0
+    for(;;){
+      const prompt=await page.textContent('#per-card .per-ask')
+      asked++
+      assert.ok(asked<90,'La lección no termina')
+      if(prompt.startsWith('Toca ')){
+        const id=idOf(prompt.slice(5))
+        assert.ok(id,'Pregunta sin término: '+prompt)
+        // Every point offered can be reached by a finger, clear of the card.
+        // Wait for the camera of this question: the points follow the hull.
+        const read=()=>page.$$eval('.per-spot:not([hidden])',list=>list.map(b=>{const r=b.querySelector('i').getBoundingClientRect();return [b.dataset.term,r.x+r.width/2,r.y+r.height/2]}))
+        let spots=await read()
+        for(let k=0;k<40;k++){
+          await page.waitForTimeout(250)
+          const again=await read()
+          const still=again.length===spots.length&&again.every(([,x,y],i)=>Math.hypot(x-spots[i][1],y-spots[i][2])<1.5)
+          spots=again
+          if(still)break
+        }
+        const card=await page.$eval('#per-card',c=>c.getBoundingClientRect().top)
+        const mine=spots.find(([term])=>term===id)
+        assert.ok(mine,'No se ve '+id+' en '+lesson)
+        assert.ok(mine[2]<card-8&&mine[2]>70&&mine[1]>12&&mine[1]<width-12,`${id} queda tapado o fuera: ${mine}`)
+        for(const [other,x,y] of spots)if(other!==id)assert.ok(Math.hypot(x-mine[1],y-mine[2])>=30,`${id} y ${other} se pisan (${Math.hypot(x-mine[1],y-mine[2]).toFixed(0)} px)`)
+        if(asked===2||every)await snap(lesson+'-toca')
+        let target=mine
+        if(slip.find){target=spots.find(([term,,y])=>term!==id&&y<card-8);slip.find=false}
+        await page.touchscreen.tap(target[1],target[2])
+        if(target!==mine)await snap(lesson+'-fallo')
+      }else{
+        assert.equal(prompt,'¿Cómo se llama lo señalado?')
+        const id=await page.$eval('.per-spot.asked',b=>b.dataset.term)
+        if(slip.name){await page.tap(`.per-options button:not([data-option=${id}])`);slip.name=false}
+        else{
+          if(!n||asked%7===0||every)await snap(lesson+'-nombre')
+          await page.tap(`.per-options [data-option=${id}]`)
+        }
+      }
+      await page.waitForSelector('#per-next')
+      if(asked===2||every)await snap(lesson+'-acierto')
+      const last=await page.textContent('#per-next')==='Terminar'
+      await page.tap('#per-next')
+      if(last)break
+    }
+    await page.waitForSelector('#per-card .per-ok')
+    await snap(lesson+'-hecha')
+    console.log(lesson,'hecha en',asked,'preguntas')
+    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ria-per')))
+    assert.ok(saved.lessons[lesson],'No se guardó '+lesson)
+    await page.tap('#per-card .per-go')
+  }
+  // Back on the list: all done, and the game goes on with the boat it had.
+  await page.waitForSelector('#per-list .done')
+  assert.equal(await page.$$eval('#per-list .done',l=>l.length),taken.length)
+  await snap('todo-hecho')
+  await page.tap('#per-close')
+  assert.equal(await page.$eval('#boat',b=>b.value),process.env.BARCO||'j80')
+  assert.ok(await page.$eval('#per-drill',d=>d.hidden))
+  await page.reload()
+  await page.waitForSelector('#splash',{state:'hidden'})
+  await page.tap('#skipper')
+  await page.tap('#open-per')
+  assert.equal(await page.$$eval('#per-list .done',l=>l.length),taken.length,'El progreso no sobrevive a recargar')
+  assert.deepEqual(errors,[])
+  console.log('Alumno PER',width+'×'+height,gpu?'WebGPU':'WebGL 2','· correcto')
+}finally{await browser.close()}

@@ -35,6 +35,7 @@ import {installChart} from './chart'
 import {exercise,approach} from './mission'
 import {beating,beatStart,gybing,gybeStart,trimming,trimStart} from './lessons'
 import {installCourse,isLesson,type LessonId} from './course'
+import {installPer} from './per-screen'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -994,6 +995,28 @@ async function launch(){
     schoolMenu(false)
     course.open()
   }
+  // PER training: the game waits on the view that orbits the boat.
+  let perWasPaused=false
+  const per=installPer({onScreen,orient,boat:()=>s.boat,windward:()=>s.boom<0?1:-1,
+    setBoat(id){selectBoat.value=id;selectBoat.onchange!(new Event('change'))},
+    enter(){
+      if(!cruise||guide)reset('ria')
+      perWasPaused=paused
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(true)
+    },
+    leave(){
+      showBoat(false)
+      paused=perWasPaused
+      previous=performance.now()
+      pauseTools()
+    }})
+  get('open-per').onclick=()=>{
+    schoolMenu(false)
+    per.open()
+  }
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1524,6 +1547,7 @@ async function launch(){
     try{advance(now)}catch(e){
       if(stumble!==(stumble=String(e)))console.error(e)
     }
+    per.frame()
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){
