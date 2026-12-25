@@ -21,6 +21,7 @@ Todas usan Chromium con WebGL 2 por software. Las de `dist` necesitan `npm run p
 | Guion | Sirve de | Qué recorre | Opciones |
 | --- | --- | --- | --- |
 | [browser.mjs](../scripts/browser.mjs) | Los dos | Mandos, cámaras, carta y prismáticos en móvil, tableta y escritorio | `mandos`, `tableta` o `islas`. Sin nada, las tres |
+| [lens.mjs](../scripts/lens.mjs) | WebGL | Prismáticos en móvil: pellizco, teclas − y + y mirar con un dedo | Ninguno |
 | [voyage.mjs](../scripts/voyage.mjs) | Desarrollo | Travesías, paseos y Fariña con mandos sintéticos | |
 | [crossing.mjs](../scripts/crossing.mjs) | `dist` | Vigo a Cangas y vuelta | |
 | [fleet.mjs](../scripts/fleet.mjs) | `dist` | Cambio de barco, regata y entrada a Fariña | `--cat16`. Es la más larga: en una máquina lenta necesita más espera |

@@ -1,3 +1,4 @@
+import {lens,powers} from './lens'
 import {fingers,fitView,pinchView,photoRect,roundLength,type Photo} from './chart-view'
 import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
 import {landmarks} from './landmarks'
@@ -126,7 +127,11 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     </div>
     <div id="optics">
       <span id="behind-land" role="status" hidden>Tras el relieve</span>
-      <div id="bearing" hidden></div>
+      <div id="lens">
+        <button type="button" id="zoom-out" aria-label="Reducir" title="Reducir">−</button>
+        <div id="bearing" hidden></div>
+        <button type="button" id="zoom-in" aria-label="Ampliar" title="Ampliar">+</button>
+      </div>
       <select id="landmark" aria-label="Centrar los prismáticos en una referencia del paisaje">
         <option value="">Mirada libre</option>
       </select>
@@ -174,6 +179,18 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const panel=get('panel') as HTMLDialogElement,target=get('target')
   const optics=root.querySelector<HTMLSelectElement>('#landmark')!
   const observed=()=>optics.value===''?undefined:landmarks[+optics.value]
+  // Two small keys beside the bearing. A pinch on the view does the same.
+  const closer=root.querySelector<HTMLButtonElement>('#zoom-in')!,wider=root.querySelector<HTMLButtonElement>('#zoom-out')!
+  closer.onclick=()=>lens.step(1)
+  wider.onclick=()=>lens.step(-1)
+  const ring=(power:number)=>{closer.disabled=power>=powers.max;wider.disabled=power<=powers.min}
+  lens.watch(ring)
+  ring(lens.power)
+  window.addEventListener('keydown',e=>{
+    if(!document.body.classList.contains('glass')||e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement)return
+    if(e.key==='+'||e.key==='=')lens.step(1)
+    if(e.key==='-')lens.step(-1)
+  })
   let previousZoom:number|undefined
   // The race view follows the skipper until a hand moves or scales the chart.
   let framed:number|undefined

@@ -43,10 +43,18 @@ body.glass #game-chart:not(.expanded) #optics {
   white-space:nowrap;
   border-radius:24px;
   background:#0d263eec;
-  padding:3px 3px 3px 15px;
+  padding:3px;
   box-shadow:var(--rim);
 }
-#bearing {white-space:pre-line;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:.35px;font-size:12px}
+#lens {display:flex;align-items:center;gap:2px}
+#lens button {
+  width:44px;height:44px;flex:none;
+  border:1px solid #fff4;border-radius:50%;
+  background:#ffffff14;color:inherit;
+  font-size:24px;line-height:1;font-weight:500;padding:0 0 3px;
+}
+#lens button:disabled {opacity:.35}
+#bearing {white-space:pre-line;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:.35px;font-size:12px;min-width:126px}
 #landmark {border:0;background:var(--paper);color:var(--ink);border-radius:22px;max-width:min(60vw,268px);min-height:44px;font-size:14px;padding:6px 10px}
 @media (max-width:410px) {
   body.glass #game-chart:not(.expanded) #optics {
@@ -56,25 +64,33 @@ body.glass #game-chart:not(.expanded) #optics {
   }
   #landmark {max-width:85vw}
 }
+/* One round field with a dark soft rim, as through a 7×50 marine glass.
+   It lies over the scene and under every control. */
 body.glass::after {
   content:'';
   position:fixed;
+  z-index:-1;
   pointer-events:none;
   inset:0;
-  background:radial-gradient(ellipse closest-side,#03121900 72%,#03121973 120%);
+  background:radial-gradient(circle 64vmin at 50% 50%,
+    #02090d00 0 78%,#02090d38 90%,#3a4d5c59 95.5%,#02090de6 97.5%,#02090d 100%);
 }
+/* Reticle with stadia marks every ten pixels, across and up. */
 body.glass::before {
   content:'';
   pointer-events:none;
   position:fixed;
   left:50%;
   top:50%;
-  width:46px;
-  height:14px;
+  width:201px;
+  height:101px;
   transform:translate(-50%,-50%);
+  opacity:.85;
   background:linear-gradient(#fff,#fff) center/1px 100% no-repeat,
-             linear-gradient(#fff,#fff) center/100% 1px no-repeat;
-  filter:drop-shadow(0 0 2px #1b303c);
+             linear-gradient(#fff,#fff) center/100% 1px no-repeat,
+             repeating-linear-gradient(90deg,#fff 0 1px,#fff0 1px 10px) center/100% 7px no-repeat,
+             repeating-linear-gradient(#fff 0 1px,#fff0 1px 10px) center/7px 100% no-repeat;
+  filter:drop-shadow(0 0 1.5px #10222c);
 }
 @media (max-width:735px) and (min-height:521px) {
   #chart-tools {left:auto;right:4%;transform:none}
