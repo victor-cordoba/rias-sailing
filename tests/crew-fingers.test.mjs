@@ -40,6 +40,21 @@ test('Dedos · el puño del archivo vuelve a su sitio y solo el corazón sale en
       const reach=[2,3,4,5].map(n=>far(side,n))
       assert.ok(reach[1]>.15&&reach[1]<.22,id+' corazón '+reach[1])
       for(const n of [0,2,3])assert.ok(reach[n]<.115,id+' dedo '+(n+2)+' '+reach[n])
+      // La yema de un dedo doblado se apoya en la palma: su punto más hondo no baja del nudillo,
+      // que va a media mano. Un centímetro más abajo ya asoma por el dorso.
+      const sunk=finger=>{
+        const s=side?'R':'L',tip=f.bones.indexOf(`finger${finger}-3.${s}`),root=3*f.bones.indexOf(`finger${finger}-1.${s}`),out=f.palm[side]
+        let low=Infinity
+        for(let i=0;i<f.vertices;i++)for(let k=0;k<4;k++)if(f.bone[4*i+k]===tip&&f.weight[4*i+k]>200){
+          const q=f.index[i]
+          low=Math.min(low,(p.getX(q)-f.pivot[root])*out[0]+(p.getY(q)-f.pivot[root+1])*out[1]+(p.getZ(q)-f.pivot[root+2])*out[2])
+        }
+        return low
+      }
+      for(const n of [2,4,5])assert.ok(sunk(n)>0&&sunk(n)<.02,id+' la yema del dedo '+n+' en la peineta '+sunk(n))
+      hands.shape(side,'puño','cerrada',[1,1,1,1,1])
+      for(const n of [2,3,4,5])assert.ok(sunk(n)>0&&sunk(n)<.02,id+' la yema del dedo '+n+' con el puño cerrado '+sunk(n))
+      hands.shape(side,'cerrada','peineta',[1,1,1,1,1])
       // Half way the last bone is as long as at the ends: it turns, it does not shrink.
       const tip=f.bones.indexOf(`finger3-3.${side?'R':'L'}`),own=[]
       for(let i=0;i<f.vertices;i++)if(f.bone[4*i]===tip&&f.weight[4*i]>250)own.push(f.index[i])

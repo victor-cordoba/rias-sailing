@@ -29,13 +29,14 @@ M=np.array([[-1,0,0],[0,0,1],[0,1,0]],float) # del cuerpo a los ejes del juego
 # El abanico ya no se usa: cada dedo gira por el eje con que el modelo cierra la mano.
 # El pulgar apunta cada falange hacia (dedos, palma, índice). Con el corazón estirado, el anular
 # y el índice no cierran del todo: comparten tendones con él.
-FIST=((84,100,62),(88,102,64),(86,102,64),(84,98,62))
+# No se cierran más: con unos grados de más la yema cruza la palma y asoma por el dorso.
+FIST=((76,82,28),(82,84,34),(80,84,34),(78,80,30))
 # El pulgar se dobla por delante de los dedos cerrados y se apoya en ellos: desde el dorso casi no asoma.
 THUMB=((.60,.55,.55),(.45,.25,-.85),(.15,-.10,-.98))
 POSES={
     'suelta':([(20+2.5*(g-2),30+2.5*(g-2),18+2.5*(g-2)) for g in (2,3,4,5)],0,None),
     'cerrada':(FIST,-7,THUMB),
-    'peineta':(((76,102,60),(-6,2,3),(70,100,60),(82,98,60)),-7,THUMB),
+    'peineta':(((70,84,28),(-6,2,3),(68,88,40),(76,80,30)),-7,THUMB),
 }
 names=['puño']+list(POSES)
 bones=[];parent=[];pivot=[];palm=[];finger=[];quats={n:[] for n in names};chunks=[]
