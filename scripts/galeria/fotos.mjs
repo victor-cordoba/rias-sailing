@@ -32,10 +32,10 @@ await page.evaluate(async()=>{
     const P=WebGL2RenderingContext.prototype,o=P[n]
     P[n]=function(...a){if(!skip)return o.apply(this,a)}
   }
-  const [{makeScene},S,{departureState,starts},{lockers},{bodyPending},R,K,B]=await Promise.all([import('/src/scene.ts'),import('/src/sim.ts'),
+  const [{makeScene},S,{departureState,starts},{lockers},{bodyPending},R,K,B,C]=await Promise.all([import('/src/scene.ts'),import('/src/sim.ts'),
     import('/src/navigation.ts'),
     // El pañol de velas llega con la versión que trae las velas de color.
-    import('/src/dinghy-sail-art.ts').catch(()=>({lockers:{}})),import('/src/crew-body.ts'),import('/src/regatta.ts'),import('/src/kite-art.ts'),import('/src/berth.ts')])
+    import('/src/dinghy-sail-art.ts').catch(()=>({lockers:{}})),import('/src/crew-body.ts'),import('/src/regatta.ts'),import('/src/kite-art.ts'),import('/src/berth.ts'),import('/src/castaways.ts')])
   const env=await makeScene(),renderer=env.renderer,render=renderer.render.bind(renderer)
   const worn=Object.fromEntries(Object.entries(lockers).map(([k,v])=>[k,v.livery]))
   let depth=0,cam
@@ -81,7 +81,18 @@ await page.evaluate(async()=>{
     Object.assign(s,f.estado||{})
     const T=s.time,n=f.fondeado?1:22,crew=f.patron||'capitan'
     // Gaspar: «salto» son los segundos que lleva la visita en el momento de la foto.
-    const visit=f.gaspar?{kind:'gaspar',start:T-f.gaspar.salto,count:1,side:f.gaspar.lado??1,play:true}:undefined
+    // Orcas: igual, y con `bravas` van a por el timón.
+    const visit=f.gaspar?{kind:'gaspar',start:T-f.gaspar.salto,count:1,side:f.gaspar.lado??1,play:true}:
+      f.orcas?{kind:'orcas',start:T-f.orcas.salto,count:3,side:f.orcas.lado??1,play:false,rough:!!f.orcas.bravas}:undefined
+    // Hinchable a la deriva: `proa` y `lado` en metros desde el barco, `rumbo` de la barca y `salto`
+    // segundos que lleva remando. La cámara gira alrededor de ella salvo con `camara:false`.
+    let lost
+    env.adrift()
+    if(f.hinchable){
+      const h=f.rumbo*rad,a=f.hinchable.proa??0,b=f.hinchable.lado??0
+      lost={x:x0+a*Math.sin(h)+b*Math.cos(h),z:z0-a*Math.cos(h)+b*Math.sin(h),heading:f.hinchable.rumbo??f.rumbo+140,start:T-(f.hinchable.salto??0)}
+      env.adrift(lost)
+    }
     const regatta=f.regata?R.lineUp():undefined
     if(regatta)for(const r of regatta.rivals)Object.assign(r.s,{x:r.s.x-R.startLine.x+x0,z:r.s.z-R.startLine.z+z0})
     const draw=()=>env.draw(s,f.cana??0,false,false,S.loadRatio(s,w),false,true,true,false,visit,false,regatta,crew,false,w)
@@ -89,15 +100,16 @@ await page.evaluate(async()=>{
     for(let i=n;i>=0;i--){
       s.time=T-i*.3;s.x=x0-i*.3*v*Math.sin(f.rumbo*rad);s.z=z0+i*.3*v*Math.cos(f.rumbo*rad)
       const az=f.az*rad,side=f.lado||0
-      cam={p:[s.x-f.dist*Math.sin(az),f.alto,s.z+f.dist*Math.cos(az)],
-        t:[s.x+side*Math.cos(az),f.mira??3,s.z+side*Math.sin(az)],fov:f.fov||40,near:f.cerca??.2}
+      const o=lost&&f.hinchable.camara!==false?C.drifted(lost,T):s
+      cam={p:[o.x-f.dist*Math.sin(az),f.alto,o.z+f.dist*Math.cos(az)],
+        t:[o.x+side*Math.cos(az),f.mira??3,o.z+side*Math.sin(az)],fov:f.fov||40,near:f.cerca??.2}
       if(f.proa!==undefined){cam.t[0]+=f.proa*Math.sin(f.rumbo*rad);cam.t[2]-=f.proa*Math.cos(f.rumbo*rad)}
       skip=i>0
       env.ferry(s.time,true,1,true,w);draw()
     }
     // Espera a los modelos, la ropa y las texturas que llegan tarde.
     await wait(f.espera??9000)
-    for(let i=0;i<40;i++){draw();await wait(1500);if(i>0&&!bodyPending(crew))break}
+    for(let i=0;i<40;i++){draw();await wait(1500);if(i>0&&!bodyPending(crew)&&(!lost||env.adrift(lost)))break}
     draw()
     await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
     return {escora:Math.round(s.heel),nudos:+(v*1.944).toFixed(1),spi:s.kite?.hoist,vuelco:!!s.capsize}

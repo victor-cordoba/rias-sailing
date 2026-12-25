@@ -1,1 +1,1 @@
-Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tormenta» son de la 0.27.0, que no cambia lo que se ve en las demás. Las dos del barco amarrado en Vigo y en Baiona son de la 0.28.0.
+Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tormenta» son de la 0.27.0, que no cambia lo que se ve en las demás. Las dos del barco amarrado en Vigo y en Baiona son de la 0.28.0. Las de «Encuentros», con las orcas y la hinchable, son de la 0.29.0, y la de Vigo se repitió con Gabi al timón.

@@ -1,10 +1,10 @@
 # Galería
 
-Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 67 imágenes. Pulsa una foto para verla en grande.
+Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 71 imágenes. Pulsa una foto para verla en grande.
 
-Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tormenta» son de la 0.27.0, que no cambia lo que se ve en las demás. Las dos del barco amarrado en Vigo y en Baiona son de la 0.28.0.
+Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tormenta» son de la 0.27.0, que no cambia lo que se ve en las demás. Las dos del barco amarrado en Vigo y en Baiona son de la 0.28.0. Las de «Encuentros», con las orcas y la hinchable, son de la 0.29.0, y la de Vigo se repitió con Gabi al timón.
 
-[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
+[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Encuentros](#encuentros) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
 
 ## Tripulación
 
@@ -105,6 +105,19 @@ Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tor
 </tr>
 <tr>
 <td width="50%"><a href="atraque-vigo-popa.jpg"><img src="atraque-vigo-popa.jpg" alt="El Oceanis amarrado de popa en el Náutico de Vigo, con sus dos amarras y la guía a proa"></a><br><sub>El Oceanis amarrado de popa en el Náutico de Vigo, con sus dos amarras y la guía a proa</sub></td>
+</tr>
+</table>
+
+## Encuentros
+
+<table>
+<tr>
+<td width="50%"><a href="orcas-salto.jpg"><img src="orcas-salto.jpg" alt="La orca hembra salta junto al J/80 mientras la cría asoma la aleta"></a><br><sub>La orca hembra salta junto al J/80 mientras la cría asoma la aleta</sub></td>
+<td width="50%"><a href="orcas-timon.jpg"><img src="orcas-timon.jpg" alt="Las orcas entran por la popa del Oceanis y van a por el timón"></a><br><sub>Las orcas entran por la popa del Oceanis y van a por el timón</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="hinchable-deriva.jpg"><img src="hinchable-deriva.jpg" alt="Tres amigas a la deriva en una hinchable mínima: una rema, otra rema con las manos y la tercera señala"></a><br><sub>Tres amigas a la deriva en una hinchable mínima: una rema, otra rema con las manos y la tercera señala</sub></td>
+<td width="50%"><a href="hinchable-velero.jpg"><img src="hinchable-velero.jpg" alt="El J/80 pasa junto a la hinchable"></a><br><sub>El J/80 pasa junto a la hinchable</sub></td>
 </tr>
 </table>
 

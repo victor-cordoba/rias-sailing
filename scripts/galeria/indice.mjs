@@ -7,7 +7,7 @@ const read=async name=>JSON.parse(await readFile(new URL(name,here),'utf8'))
 const shots={...await read('tomas.json'),...await read('pantallas.json')}
 // nota.md, si existe, sale bajo la cabecera: sirve para avisar de lo que aún no está publicado.
 const note=await readFile(new URL('nota.md',here),'utf8').then(t=>'\n'+t.trim()+'\n',()=>'')
-const order=['Tripulación','Velas','Spinnakers','La ría','Baiona','Cíes','De noche','Cielos y tormenta','Regata','Fariña Express','Pantallas','Detalles','Pirata Fracasado']
+const order=['Tripulación','Velas','Spinnakers','La ría','Encuentros','Baiona','Cíes','De noche','Cielos y tormenta','Regata','Fariña Express','Pantallas','Detalles','Pirata Fracasado']
 const groups=new Map(order.map(name=>[name,[]]))
 const missing=[]
 for(const [name,shot] of Object.entries(shots)){

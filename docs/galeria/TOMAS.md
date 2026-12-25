@@ -17,6 +17,8 @@ Cada entrada de [tomas.json](tomas.json) es una foto de la [galería](README.md)
 | `spi` | Spinnaker izado, por su diseño: `sol`, `santiago`, `pinta`, `polbo`, `marejada` o `verbena` |
 | `trapecio` | En el Cat 16: `deck`, `one` o `both` |
 | `gaspar` | Visita de Gaspar. `salto` son los segundos que lleva de visita: a los 8,65 salta por encima del barco |
+| `orcas` | Visita de las orcas. `salto` son los segundos que llevan de visita: la hembra salta hacia el 15 y la cría hacia el 25. Con `bravas`, van por la popa a por el timón y golpean en los segundos 9, 12, 16, 19 y 23. `lado`: 1 o −1 |
+| `hinchable` | Las tres amigas a la deriva en la auxiliar. `proa` y `lado` son metros desde el barco, `rumbo` el de la barca y `salto` los segundos que llevan remando. La cámara gira alrededor de la barca, salvo con `camara: false` |
 | `regata` | Dibuja la línea de salida, las boyas y los rivales |
 | `fondeado` | El barco está parado |
 | `amarre` | Amarrado con el Oceanis en un amarre de la lección de atraque, con sus cabos: `vigo:port`, `vigo:stern`, `baiona:port`, `baiona:starboard`, `baiona:stern`. No lleva `salida`, `barco` ni `rumbo`, y `az` se da en grados absolutos |
