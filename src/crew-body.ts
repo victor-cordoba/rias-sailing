@@ -247,11 +247,12 @@ function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0,t
       const level=span(fwidth(lock.mul(vec2(2048,256)))).max(1).log2()
       // Long hair is a mass, not loose wires: three mip levels down the strands
       // of a lock run together, and that fills it in between them.
-      const mass=texture(strands,lock).bias(float(3)),root=lock.x.mul(8).fract().smoothstep(0,.07) // a lock starts as strands, not as the square end of its card
+      const mass=texture(strands,lock).bias(float(3)),root=lock.x.mul(8).fract().smoothstep(0,.025) // a lock starts as strands, not as the square end of its card
       // Its locks thin out towards both edges and melt into their neighbours,
       // and the single strands only tint the mass: drawn at full strength they
       // read as bright wires along every lock.
-      const side=lock.y.mul(2).fract(),far=level.mul(.3).clamp(0,1),feather=mixed(side.mul(side.oneMinus()).mul(4).smoothstep(0,.75),float(1),far) // from the deck the locks close up again
+      const side=row.div(.46).fract(), // across the lock: each of the two rows of the map takes .46 of the strip
+      far=level.mul(.3).clamp(0,1),feather=mixed(side.mul(side.oneMinus()).mul(4).smoothstep(0,.75),float(1),far) // from the deck the locks close up again
       const cover=mane?wisp.a.max(mass.a.mul(2.8).mul(root)).mul(feather):wisp.a.mul(level.mul(.22).add(1))
       const tone=mane?mixed(mass.r,wisp.r,wisp.a.mul(.22).mul(far.oneMinus())):wisp.r
       const hard=cover.sub(.40).div(fwidth(cover).max(.02)).add(.5).clamp(0,1)
