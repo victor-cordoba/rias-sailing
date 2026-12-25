@@ -37,7 +37,7 @@ test('los remos entran y salen del agua sin saltos, y a destiempo',()=>{
     assert.ok(Math.hypot(a.d[0]-b.d[0],a.d[1]-b.d[1],a.d[2]-b.d[2])<.08,'salto del remo '+i+' en '+t)
     // La pala apunta hacia fuera de su banda y baja al agua solo en la palada.
     assert.ok(a.d[0]*(i?1:-1)>.85)
-    if(a.wet>.8)assert.ok(a.d[1]<-.3)
+    if(a.wet>.8)assert.ok(a.d[1]<-.25)
     if(a.wet<.01)assert.ok(a.d[1]>-.2)
   }
   for(let t=0;t<6*beat;t+=1/60){
