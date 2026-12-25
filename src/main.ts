@@ -158,10 +158,21 @@ async function launch(){
   const rose=compassRose()
   function schoolMenu(open:boolean){
     school.hidden=!open
+    if(open)schoolView()
     skipper.setAttribute('aria-expanded',String(open))
     if(open){settings.open=false;rose.show(false)}
   }
   skipper.onclick=()=>schoolMenu(school.hidden)
+  // One view at a time: the main choices, the loose drills, or where to berth.
+  function schoolView(view?:'drills'|'berth'){
+    if(view)school.dataset.view=view;else delete school.dataset.view
+    get('open-drills').setAttribute('aria-expanded',String(!!view))
+    school.scrollTop=0
+    if(view)get(view==='berth'?'berth-back':'drills-back').focus({preventScroll:true})
+  }
+  get('open-drills').onclick=()=>schoolView('drills')
+  get('drills-back').onclick=()=>schoolView()
+  get('berth-back').onclick=()=>schoolView('drills')
   const routes=get('routes'),toursScreen=document.querySelector<HTMLDialogElement>('#tours-screen')!
   function openTours(){
     settings.open=false
@@ -609,7 +620,7 @@ async function launch(){
       (model.wheel?'Doble rueda':s.boat==='ilca'?'Solo mayor':s.boat==='cat16'?'Dos patines · Dos timones':'Caña')+
       (!cruise||guide?' · Cambiar inicia navegación libre':'')
     document.body.classList.toggle('wheeled',model.wheel)
-    get('drill').lastElementChild!.textContent=s.boat==='cat16'?'Cat 16':'ILCA'
+    get('drill').querySelector('small')!.textContent=s.boat==='cat16'?'Vuelca el Cat 16 y ponlo derecho':'Vuelca un ILCA y ponlo derecho'
     paintCameras()
     get('helm-name').textContent=helmTitle()
     get('tiller').setAttribute('aria-label',helmTitle())
@@ -940,7 +951,7 @@ async function launch(){
   }
   function setPractice(active:boolean){
     practising=active
-    get('tack').lastChild!.textContent=active?'Terminar práctica':'Practicar virada'
+    get('tack').querySelector('strong')!.textContent=active?'Terminar práctica':'Practicar virada'
     get('tack').setAttribute('aria-pressed',String(active))
     get('ria').setAttribute('aria-pressed',String(!active))
   }
@@ -1236,19 +1247,50 @@ async function launch(){
   }
   get('tack').onclick=practiceTack
   get('deck').onclick=()=>reset('deck')
-  // Where and how to berth: the pontoon of the school or the visitors' heads
-  // of two harbours, each with the manoeuvres that fit there.
+  // Where and how to berth: the visitors' heads of two harbours or the pontoon
+  // of the school, each with the manoeuvres that fit there. The hidden list
+  // keeps the choice; the menu shows it as buttons, Monte Real first.
   const berthPick=get('berth') as unknown as HTMLSelectElement
-  const wayWords:Record<Way,string>={port:'por babor',starboard:'por estribor',stern:'de popa'}
-  for(const [place,name,ways] of [['school','Pantalán de prácticas',['port','starboard','stern']],
-    ...Object.entries(heads).map(([id,h])=>[id,h.name,h.ways] as const)] as const)
-    for(const way of ways)berthPick.add(new Option(name+' · '+wayWords[way],place+':'+way))
+  const wayWords:Record<Way,string>={port:'Por babor',starboard:'Por estribor',stern:'De popa'}
+  const berths:readonly (readonly [Place,string,string,readonly Way[]])[]=[
+    ['baiona','Monte Real de Baiona','Amarre de visitantes del club',heads.baiona.ways],
+    ['vigo','Náutico de Vigo','Amarre de visitantes, en plena ciudad',heads.vigo.ways],
+    ['school','Pantalán de prácticas','Sin vecinos, para ensayar tranquilo',['port','starboard','stern']]]
+  for(const [place,name,,ways] of berths)
+    for(const way of ways)berthPick.add(new Option(name+' · '+wayWords[way].toLowerCase(),place+':'+way))
+  const berthPlaces=get('berth-places'),berthWays=get('berth-ways')
   function berthChoice(){
     const [place,way]=berthPick.value.split(':') as [Place,Way]
     return [way,place] as const
   }
-  berthPick.onchange=()=>reset('dock')
-  get('dock').onclick=()=>reset('dock')
+  function berthButtons(){
+    const [way,place]=berthChoice()
+    for(const b of berthPlaces.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.place===place))
+    berthWays.replaceChildren(...berths.find(b=>b[0]===place)![3].map(w=>{
+      const b=document.createElement('button')
+      b.type='button'
+      b.textContent=wayWords[w]
+      b.setAttribute('aria-pressed',String(w===way))
+      b.onclick=()=>{berthPick.value=place+':'+w;berthButtons()}
+      return b
+    }))
+  }
+  for(const [place,name,note,ways] of berths){
+    const b=document.createElement('button'),text=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small')
+    b.type='button'
+    b.dataset.place=place
+    b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21ZM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z"/></svg>'
+    strong.textContent=name
+    small.textContent=note
+    text.append(strong,small)
+    b.append(text)
+    // Keep the way of entering when the new place offers it.
+    b.onclick=()=>{const way=berthChoice()[0];berthPick.value=place+':'+(ways.includes(way)?way:ways[0]);berthButtons()}
+    berthPlaces.append(b)
+  }
+  berthButtons()
+  get('dock').onclick=()=>{berthButtons();schoolView('berth')}
+  get('berth-go').onclick=()=>reset('dock')
   get('mob').onclick=()=>reset('mob')
   function capsizeDrill(){
     const cat=s.boat==='cat16'
@@ -1284,7 +1326,7 @@ async function launch(){
   else if(!view&&search.get('modo')==='atraque'){
     // ?modo=atraque&amarre=baiona:stern opens the docking lesson on that berth.
     const wanted=search.get('amarre')
-    if(wanted&&[...berthPick.options].some(o=>o.value===wanted))berthPick.value=wanted
+    if(wanted&&[...berthPick.options].some(o=>o.value===wanted)){berthPick.value=wanted;berthButtons()}
     reset('dock')
   }
   else reset(search.get('modo')==='regata'&&!view?'regatta':'ria')

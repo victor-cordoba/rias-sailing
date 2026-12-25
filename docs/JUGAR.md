@@ -79,7 +79,7 @@ En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y
 
 ### Atraca a motor
 
-En el menú del logo, **Atracar a motor** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. Debajo del botón, **Dónde y cómo atracar** elige el sitio y la maniobra: el pantalán de prácticas, la cabeza del primer pantalán del **Náutico de Vigo** o la del **Monte Real de Baiona**, y de costado por babor, de costado por estribor o de popa. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
+En el menú del logo, **Prácticas sueltas** reúne las seis maniobras que se ensayan por separado: **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** y **Practicar vuelco**. Al tocar **Atracar a motor** eliges con botones dónde y cómo: el **Monte Real de Baiona**, que viene marcado, la cabeza del primer pantalán del **Náutico de Vigo** o el pantalán de prácticas, y de costado por babor, de costado por estribor o de popa. **Empezar a atracar** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
 
 De costado:
 
