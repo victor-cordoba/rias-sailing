@@ -1,0 +1,390 @@
+{
+"gabi-oceanis": {
+"salida": "Vigo · Náutico",
+"barco": "oceanis",
+"patron": "gabi",
+"rumbo": 300,
+"twa": 60,
+"luz": "afternoon",
+"dur": 5.4,
+"mira": 2.4,
+"claves": [
+{
+"u": 0,
+"cara": 1,
+"giro": 15,
+"dcara": 0.75,
+"fov": 36,
+"az": 215,
+"dist": 13,
+"alto": 3.6,
+"altura": 0.0
+},
+{
+"u": 0.5,
+"cara": 1,
+"giro": 150,
+"dcara": 0.85,
+"fov": 38,
+"az": 225,
+"dist": 13,
+"alto": 3.6,
+"altura": 0.05
+},
+{
+"u": 1,
+"cara": 0,
+"giro": 170,
+"dcara": 1.5,
+"fov": 48,
+"az": 250,
+"dist": 15,
+"alto": 4,
+"altura": 0.3
+}
+]
+},
+"infiesta-cara": {
+"salida": "Boca de la ría",
+"barco": "cat16",
+"rumbo": 262,
+"twa": 75,
+"patron": "infiesta",
+"segundo": "pirata",
+"quien": "Infiesta",
+"trapecio": "both",
+"viento": 19,
+"luz": "afternoon",
+"dur": 2.7,
+"mira": 1.5,
+"claves": [
+{
+"u": 0,
+"cara": 1,
+"giro": 80,
+"dcara": 0.7,
+"fov": 38,
+"az": 200,
+"dist": 9,
+"alto": 2.2
+},
+{
+"u": 0.6,
+"cara": 1,
+"giro": -50,
+"dcara": 0.8,
+"fov": 40,
+"az": 190,
+"dist": 9,
+"alto": 2.2
+},
+{
+"u": 1,
+"cara": 0.25,
+"giro": -75,
+"dcara": 1.2,
+"fov": 50,
+"az": 172,
+"dist": 9,
+"alto": 2.2
+}
+]
+},
+"pirata-cara": {
+"salida": "Ante las Cíes",
+"barco": "ilca",
+"patron": "pirata",
+"vela": "regata",
+"rumbo": 200,
+"twa": 65,
+"viento": 13,
+"luz": "sunset",
+"dur": 2.7,
+"cara": 1,
+"giro": [
+80,
+-75
+],
+"dcara": [
+0.75,
+0.95
+],
+"fov": 38,
+"suave": 1,
+"altura": [
+-0.05,
+0.05
+]
+},
+"patoso-cara": {
+"salida": "Cangas",
+"barco": "j80",
+"patron": "patoso",
+"rumbo": 120,
+"twa": -60,
+"viento": 14,
+"luz": "sunset",
+"dur": 2.7,
+"cara": 1,
+"giro": [
+-80,
+75
+],
+"dcara": [
+0.75,
+0.95
+],
+"fov": 38,
+"suave": 1,
+"altura": [
+-0.05,
+0.05
+]
+},
+"capitan-cara": {
+"salida": "San Simón",
+"barco": "j80",
+"patron": "capitan",
+"rumbo": 218,
+"twa": 60,
+"viento": 10,
+"luz": "mist",
+"dur": 2.7,
+"cara": 1,
+"giro": [
+75,
+-80
+],
+"dcara": [
+0.75,
+0.95
+],
+"fov": 38,
+"suave": 1,
+"altura": [
+-0.05,
+0.05
+]
+},
+"nemo-cara": {
+"salida": "Cíes · Rodas",
+"barco": "ilca",
+"patron": "nemo",
+"rumbo": 10,
+"twa": -70,
+"viento": 12,
+"luz": "noon",
+"dur": 2.7,
+"cara": 1,
+"giro": [
+-80,
+75
+],
+"dcara": [
+0.75,
+0.95
+],
+"fov": 38,
+"suave": 1,
+"altura": [
+-0.22,
+-0.12
+],
+"sobre": -0.04
+},
+"sanmartino-dron": {
+"salida": "San Martiño · Praia",
+"barco": "cat16",
+"patron": "infiesta",
+"segundo": "gabi",
+"trapecio": "one",
+"rumbo": 226,
+"twa": 70,
+"viento": 13,
+"luz": "noon",
+"dur": 5.4,
+"mira": 3,
+"claves": [
+{
+"u": 0,
+"az": 226,
+"dist": 520,
+"alto": 150,
+"fov": 50
+},
+{
+"u": 0.5,
+"az": 250,
+"dist": 220,
+"alto": 70,
+"fov": 50
+},
+{
+"u": 1,
+"az": 285,
+"dist": 14,
+"alto": 3.2,
+"fov": 48
+}
+]
+},
+"vigo-dron": {
+"salida": "Marina · Vigo",
+"barco": "j80",
+"patron": "patoso",
+"rumbo": 300,
+"twa": 60,
+"luz": "sunset",
+"dur": 5.4,
+"mira": 4,
+"claves": [
+{
+"u": 0,
+"az": 120,
+"dist": 420,
+"alto": 130,
+"fov": 50
+},
+{
+"u": 0.5,
+"az": 150,
+"dist": 200,
+"alto": 60,
+"fov": 50
+},
+{
+"u": 1,
+"az": 200,
+"dist": 20,
+"alto": 4,
+"fov": 48
+}
+]
+},
+"j80-recorrido": {
+"salida": "Boca de la ría",
+"barco": "j80",
+"patron": "gabi",
+"rumbo": 262,
+"twa": 50,
+"viento": 14,
+"luz": "afternoon",
+"dur": 2.7,
+"az": 172,
+"dist": 2.8,
+"alto": [
+3.0,
+2.6
+],
+"mira": 0.7,
+"avance": [
+3.6,
+-3.4
+],
+"fov": 58
+},
+"detalle-cana": {
+"salida": "Cangas",
+"barco": "j80",
+"patron": "patoso",
+"rumbo": 120,
+"twa": -60,
+"viento": 14,
+"luz": "sunset",
+"dur": 1.4,
+"az": [
+204,
+212
+],
+"dist": 2.3,
+"alto": 1.5,
+"mira": 1.05,
+"proa": -2.9,
+"fov": 34
+},
+"detalle-proa": {
+"salida": "Boca de la ría",
+"barco": "oceanis",
+"patron": "gabi",
+"rumbo": 262,
+"twa": 60,
+"viento": 17,
+"luz": "afternoon",
+"dur": 1.4,
+"az": 40,
+"dist": 6.5,
+"alto": 0.45,
+"mira": 0.6,
+"proa": 4.6,
+"fov": 42
+},
+"tormenta-rayo": {
+"salida": "Boca de la ría",
+"barco": "oceanis",
+"patron": "patoso",
+"rumbo": 298,
+"twa": 60,
+"viento": 21,
+"luz": "storm",
+"reloj": 40.7,
+"dur": 2.7,
+"az": [
+202,
+212
+],
+"dist": [
+15,
+12
+],
+"alto": 2.4,
+"mira": 4.5,
+"fov": 58
+},
+"patoso-tormenta": {
+"salida": "Vigo · Náutico",
+"barco": "j80",
+"patron": "capitan",
+"rumbo": 80,
+"twa": 60,
+"viento": 20,
+"luz": "storm",
+"reloj": 153.0,
+"dur": 2.7,
+"cara": 1,
+"giro": [
+70,
+-70
+],
+"dcara": [
+0.8,
+1.0
+],
+"altura": [
+-0.1,
+0
+],
+"fov": 40,
+"suave": 1
+},
+"amanecer": {
+"salida": "San Simón",
+"barco": "j80",
+"patron": "nemo",
+"rumbo": 218,
+"twa": 60,
+"viento": 9,
+"luz": "dawn",
+"dur": 2.7,
+"az": [
+120,
+128
+],
+"dist": [
+24,
+22
+],
+"alto": 1.4,
+"mira": 5,
+"fov": 50
+}
+}

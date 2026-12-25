@@ -21,7 +21,7 @@ def decimate(ob,tris):
     if n>tris:
         active(ob);m=ob.modifiers.new('d','DECIMATE');m.ratio=tris/n;bpy.ops.object.modifier_apply(modifier='d')
 B=p.body[:13380];G=p.G[:13380];gi=lambda *n:G[:,[i for i,x in enumerate(BONES) if x.split('.')[0] in n]].sum(1)
-az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id!='patoso' else 9)
+az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id not in('patoso','sobrina','ventas') else 9) # her parting shows the scalp
 if id=='gabi':
     from hair import opening
     under&=~np.array([opening(q,H,.08) for q in B])
@@ -49,8 +49,8 @@ if made:
     L=dg(D_)+dg(1-D_)@(1.002*identity(len(q))-A_);mv=np.stack([spsolve(L.tocsc(),aim_[:,a]*under_) for a in range(3)],1)
     setco(sk,q+mv);print('cuello: bajo la piel',under_.sum(),'mayor tirón mm',(abs(mv).max()*1e3).round(1))
     up_=(q+mv)[:,2]-chin[2];face=zone&((under_&(deep<.022)&(up_<.075-.55*np.clip((q[:,1]*-1+chin[1]+.075),0,1)))|(~under_&((up_<.062) if made.get('placas') else ((__import__('cuello').slant(q+mv,chin,made) if 'bajo' in made else up_+made['corte']-((q+mv)[:,1]-chin[1])*.62)<.030))))
-hippie=p.P.get('prenda')=='hippie';tank=p.P.get('prenda')=='tirantes'
-if hippie or tank or id=='sito':face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-(.19 if hippie else .23))&(r[:,2]<neck+.02) # open shirt
+hippie=p.P.get('prenda') in('hippie','lino');tank=p.P.get('prenda')=='tirantes'
+if hippie or tank or id=='sito':face|=(r[:,1]<.02)&(abs(r[:,0])<.105)&(r[:,2]>neck-(.15 if p.P.get('prenda')=='lino' else .19 if hippie else .23))&(r[:,2]<neck+.02) # open shirt
 h=copy(parts['skin'],'head');dele(h,face)
 arms=(gi('hand')>.02) if not hippie and not tank and id!='patoso' else (gi('hand','fa1','fa2','ua2')>.2)
 if id=='patoso':t_=(np.stack([abs(r[:,0]),r[:,1],r[:,2]],1)-p.h('upperarm01.L'))@(lambda u:u/(u@u))(p.h('lowerarm01.L')-p.h('upperarm01.L'));arms&=t_>.44 # nothing to poke through the sleeve

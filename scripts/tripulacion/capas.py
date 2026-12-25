@@ -61,7 +61,7 @@ def crossing(M):
 def report(when):
     r=[(k,crossing(M)[0]) for k,M in poses];w=sorted(((int((o>GAP+.001).sum()),round(o.max()*1e3),k) for k,o in r),reverse=True)
     print(id,when,'vértices que asoman',sum(x[0] for x in w),w[:4],flush=True)
-SWAP=id in('gabi','patoso') # the coats and the fleece already clear the hips
+SWAP=id in('gabi','patoso','ventas') # the coats and the fleece already clear the hips
 if SWAP:report('antes')
 # On all fours, crossing the trampoline, the cloth folds too much to ask it anything.
 upright=[M for k,M in poses if SWAP and not k.startswith(('cat1 0','cat-1 0'))];sunk=np.zeros_like(q0)
