@@ -1,7 +1,9 @@
 import * as T from 'three/webgpu'
-import {bodyFor,bodyPending,dress} from './crew-body.ts'
+import {bodyFor,bodyPending,dress,type Palm} from './crew-body.ts'
 import {harnessFor} from './harness.ts'
-import {atEase,handsFor,onFeet,type Standing} from './crew-stand.ts'
+import {atEase,copied,handsFor,onFeet,type Standing} from './crew-stand.ts'
+import {articulate,fingersFor,type Lively} from './crew-fingers.ts'
+import {rudeFor,rudePose} from './crew-gesture.ts'
 import {gasparAboard,gasparFor,gasparPending,grounds,type Ground} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
 import {cockpit} from './j80-cockpit.ts'
@@ -647,6 +649,9 @@ function figure(id:SkipperId,harness=false){
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
   let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined,asked:number|undefined
   let dolphin:ReturnType<typeof gasparAboard>|undefined,fitted:T.SkinnedMesh|undefined
+  // Only the trailer asks for a gesture. Then a copy with jointed fingers
+  // sails, and the usual models come back when it is over.
+  let lively:(ReturnType<typeof dress>&{geo:T.BufferGeometry,hands:Lively})|null|undefined,afoot:Lively|null|undefined,shown=false
   function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
     if(guest){
@@ -680,12 +685,39 @@ function figure(id:SkipperId,harness=false){
     }
     // The eased model has its left hand open, for the knee. When that is
     // the hand on the stick, the one with both fists closed sails.
-    const person=upright&&standing||extension&&!shafts?.[0]&&loose||body
+    const usual=upright&&standing||extension&&!shafts?.[0]&&loose||body
+    const rude=id==='gaspar'?undefined:rudeFor(id),knuckles=rude&&usual&&id!=='gaspar'?fingersFor(id):undefined
+    if(knuckles&&usual===standing&&afoot===undefined)afoot=articulate(standing!.geo,knuckles)??null
+    if(knuckles&&usual!==standing&&lively===undefined){
+      const model=id==='gaspar'?undefined:bodyFor(id),geo=model&&copied(model),hands=geo&&articulate(geo,knuckles)
+      if(model&&geo)geo.setIndex(model.geo.index!.clone())
+      lively=model&&geo&&hands?{...dress({...model,geo}),geo,hands}:null
+      if(lively)mesh.add(lively.mesh)
+    }
+    const fingers=knuckles?usual===standing?afoot:lively?.hands:undefined
+    const person=fingers&&lively&&usual!==standing?lively:usual
     if(body)body.mesh.visible=person===body
-    if(fitted)fitted.visible=person===body
+    if(fitted)fitted.visible=person===body||person===lively
     if(loose)loose.mesh.visible=person===loose
+    if(lively)lively.mesh.visible=person===lively
     if(standing)standing.group.visible=person===standing
-    person?.solve(frames,shafts)
+    if(rude&&fingers){
+      const eased=usual===loose,act=rudePose(frames,shafts??[],rude,eased)
+      frames=act.frames
+      shafts=act.shafts
+      if(usual!==standing)fingers.shape(act.fist.side?0:1,eased&&act.fist.side?'suelta':'puño','puño',[0,0,0,0,0])
+      fingers.shape(act.fist.side,act.fist.from,act.fist.to,act.fist.blend)
+      shown=true
+      // The harness is buckled to the usual body: it follows the same pose.
+      if(fitted&&person===lively)body?.solve(frames,shafts)
+      const palms:(Palm|undefined)[]=[undefined,undefined]
+      if(act.palm)palms[act.hand]={out:knuckles!.palm[act.hand],...act.palm}
+      person?.solve(frames,shafts,false,palms)
+    }else{
+      if(shown)afoot?.reset()
+      shown=false
+      person?.solve(frames,shafts)
+    }
     // Transform rigid ranges in boat coordinates. The axial scale changes
     // with joint separation, so normals take the inverse-transpose.
     // Only the extension is left once the person is modelled: the harness
@@ -710,7 +742,7 @@ function figure(id:SkipperId,harness=false){
     }
     p.needsUpdate=n.needsUpdate=true
   }
-  return {mesh,apply,dispose(){standing?.dispose();loose?.geo.dispose();fitted?.geometry.dispose()}}
+  return {mesh,apply,dispose(){standing?.dispose();loose?.geo.dispose();lively?.geo.dispose();fitted?.geometry.dispose()}}
 }
 
 export function buildSkipper(boat:T.Group){

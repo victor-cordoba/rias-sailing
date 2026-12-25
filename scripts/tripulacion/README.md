@@ -14,7 +14,9 @@ Genera `public/tripulacion/` sin conexión. No interviene en `npm run build`.
 
 8. `node --experimental-strip-types posturas.mjs <carpeta>` y `capas.py <id> <carpeta>/posturas-<id>.json`: comprueba en 68 posturas del ILCA, el Cat 16 y el J/80 que ninguna capa de ropa atraviesa a la de encima. En Gabi y Patoso ajusta el pantalón y el bajo. En los demás solo recoge el calcetín y el pañuelo. Va siempre al final y una sola vez sobre cada `.bin` recién hecho, porque mueve vértices que `drape.py` necesita en su sitio.
 
-Si se sustituye un `.bin`, borra o regenera su `<id>-manos.bin`: sin él, el selector lo muestra con las manos cerradas. Un modelo de otra procedencia necesita el mismo formato y los mismos huesos. Repite después la miniatura.
+9. `dedos.py <id>`: huesos de cada dedo, sus pesos y cuatro posturas de mano (`<id>-dedos.bin`): el puño del archivo, suelta, cerrada y peineta. El juego gira cada hueso de una postura a otra (`src/crew-fingers.ts`), así que los dedos se doblan por los nudillos. Solo lo pide un gesto (`src/crew-gesture.ts`), y hoy el único es la peineta de la grabadora del tráiler: en la partida no se descarga. Se repite cada vez que se regenera el `.bin`, como `hands.py`, y solo necesita NumPy, SciPy y `MAKEHUMAN`. Una postura nueva se añade en `POSES`: grados de cada falange y hacia dónde apunta el pulgar.
+
+Si se sustituye un `.bin`, borra o regenera su `<id>-manos.bin` y su `<id>-dedos.bin`: sin él, el selector lo muestra con las manos cerradas. Un modelo de otra procedencia necesita el mismo formato y los mismos huesos. Repite después la miniatura.
 
 Para sumar a alguien al selector: `roster` en `src/crew-select.ts`, su saludo en `src/crew-greet.ts`, su estatura en `src/crew-stage.ts`, el bajo de su ropa en `src/crew-stand.ts` y una miniatura `<id>-cara.webp` de 256 px.
 

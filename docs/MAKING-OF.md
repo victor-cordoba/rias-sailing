@@ -49,9 +49,9 @@
 
 ## In numbers
 
-<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="778 commits, 33 pull requests, 45 versions, 687 automated tests, 46,500 lines of TypeScript and about 40 hours of activity"></p>
+<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="799 commits, 33 pull requests, 46 versions, 692 automated tests, 46,900 lines of TypeScript and about 40 hours of activity"></p>
 
-These figures were taken while preparing 0.29.0, on 25 December 2026. The hours are the estimate made for 0.21.0 and have not been worked out again.
+These figures were taken while preparing 0.30.0, on 25 December 2026. The hours are the estimate made for 0.21.0 and have not been worked out again.
 
 > **Where the 40 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 345 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 39.3 hours. A 45-minute limit gives 35.0 and a 90-minute limit gives 40.6.
 >
@@ -105,8 +105,9 @@ flowchart LR
 | 24 Dec | 0.27.0 | Sailing school with three lessons, dawn, fog and a storm with lightning and thunder. |
 | 25 Dec | 0.28.0 | Docking alongside and stern-to at the Náutico in Vigo and the Monte Real in Baiona, and more room for the J/80 crew when racing. |
 | 25 Dec | 0.29.0 | A family of orcas that swims alongside or goes for the rudder, three friends adrift in a tiny inflatable, and the same three as racing crew. |
+| 25 Dec | 0.30.0 | Softer foam along the hull, a stronger three-line wake and natural arms for the three friends. |
 
-📒 **[All 778 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
+📒 **[All 799 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -222,6 +223,18 @@ It started as a hidden joke and ended up with its own menu entry. In 0.10.0 it w
 
 Version 0.17.0 brought Sito Miñanco, with a made-up face, and Gaspar's own song. Version 0.19.0 added a story told in speech balloons that come from whoever is talking.
 
+## The trailer
+
+[![Gaspar leaps beside a Laser flying a Spanish-flag sail, at sunset](trailer/portada.jpg)](trailer/trailer.mp4)
+
+The brief was to bring the film language of a big open-world game trailer to our own game without copying anything from it. The full text is in [trailer/PROMPT.md](trailer/PROMPT.md), in Spanish. No shot was made with AI video: a recorder moves the camera inside the game scene, stops the clock and saves one image per frame. Each take is a small sheet with the start point, the boat, the crew, the wind, the light and the camera path.
+
+The edit follows Gaspar's song: one cut per bar, half bars for the details and double bars for the aerial views. The background sound is the game's own, worked out take by take. The ría plays alone at the start, with seagulls, and drops almost to nothing when the song comes in.
+
+It took four versions. In the first the faces were too far away and there was not enough drone. In the third, a boat seemed to be heading straight into a pier in Vigo. The fourth added the night at Rande, a ten-boat race, three new crewmates and an inflatable dinghy adrift. With the camera to leeward the sail hid the crew, so nearly everything was shot from windward.
+
+It cheats a little, and we say where: the race in the game has three rivals and here there are ten, and the seagulls are louder than when you play. The shot list and what falls short of the brief are in [trailer/README.md](trailer/README.md), in Spanish.
+
 ## The night
 
 ![A J/80 in front of the full moon, with Vigo lit up behind](proceso/noche-luna.jpg)
@@ -312,7 +325,7 @@ Almost everything was done more than once. These are game screenshots, nearly al
 
 ## How we tested it
 
-- **687 automated tests** for physics, coast, collisions, racing and models.
+- **692 automated tests** for physics, coast, collisions, racing and models.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.

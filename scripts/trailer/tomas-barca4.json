@@ -1,0 +1,46 @@
+{
+"barca": {
+"barco": "j80",
+"salida": "Boca de la ría",
+"rumbo": 250,
+"viento": 10,
+"luz": "noon",
+"dur": 2.7333333333333334,
+"segundos": 5,
+"espera": 4000,
+"barca": {
+"proa": 40,
+"lado": 14,
+"rumbo": 40,
+"salto": 3,
+"quien": [
+[
+"sobrina",
+"bow"
+],
+[
+"bubba",
+"oars"
+],
+[
+"ventas",
+"stern"
+]
+]
+},
+"az": [
+30,
+75
+],
+"dist": [
+3.4,
+4.0
+],
+"alto": [
+1.4,
+1.7
+],
+"mira": 0.5,
+"fov": 42
+}
+}

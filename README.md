@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.29.0 del repositorio · 4 veleros · 26 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.30.0 del repositorio · 4 veleros · 26 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -27,6 +27,12 @@
 </p>
 
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
+
+## El tráiler
+
+[![Gaspar salta junto a un láser con la vela de España, al atardecer y con las Cíes al fondo](docs/trailer/portada.jpg)](docs/trailer/trailer.mp4)
+
+Minuto y medio grabado dentro del propio juego, plano a plano, con la canción de Gaspar. **[Ver el tráiler](docs/trailer/trailer.mp4)** · [Cómo se rodó](docs/trailer/README.md)
 
 ## Vigo, de noche
 
@@ -118,7 +124,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 
 ## Elige a tu tripulante
 
-<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="Selector en 3D al atardecer: O Capitán do Carallo, Gabi, el Capitán Nemo, Grumete Patoso y Gaspar saludan uno detrás de otro"></a></p>
+<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="Selector de tripulantes al atardecer: O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capitán Nemo y Gaspar saludan uno detrás de otro"></a></p>
 
 <p align="center">Un selector en 3D donde cada personaje te saluda a su manera.<br>Toca la insignia y elige <strong>Tripulantes</strong>.</p>
 
