@@ -1,6 +1,7 @@
 import {underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
+import {inWater} from './capsize.ts'
 import {berthView} from './berth-view.ts'
 import {anchorView} from './anchor-view.ts'
 import {overboardView} from './overboard-view.ts'
@@ -351,10 +352,10 @@ export async function makeScene(){
     surface.ships.update(fleetNear,cx,cz)
     const {h,dx,dz,scale,span,free}=placeHull(boat,s,level,(x,z,time,chop)=>wave(x,z,time,chop)+surface.ships.height(x,z,own))
     // The crew stays aboard in every view. Only the binoculars leave the boat out.
-    const aboard=!s.capsize&&!magnified
+    const aboard=!inWater(s)&&!magnified
     const cat=s.boat==='cat16'
     catHelm=helm
-    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&s.capsize),wind,wave)
+    const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&inWater(s)),wind,wave)
     const captain=sailor.update(s,helm,tiller,aboard&&!cat,crew,hiker)
     const face=catEye??captain
     trimmer(s,!!regatta&&aboard&&!portrait,regatta)

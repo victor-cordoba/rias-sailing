@@ -1,6 +1,7 @@
 import {boardRise} from './samil-bank.ts'
 import * as T from 'three/webgpu'
 import type {State} from './sim.ts'
+import {inWater,letGo} from './capsize.ts'
 import type {SwimPose} from './swimmer.ts'
 
 const rad=Math.PI/180
@@ -11,11 +12,16 @@ const low=1.02,keel=-.24
 export function lineEnd(side:number){return new T.Vector3(-side*low,.36,-.55)}
 function catSwim(s:State,boat:T.Group,surface:(x:number,z:number)=>number,mate:boolean):SwimPose{
   const r=s.capsize!,f=r.progress,side=r.side,h=s.heading*rad
-  const fall=r.phase==='fall'?f:1
+  // Each one drops from where the capsize found them, sitting on the high
+  // hull or out on the wire, down across the trampoline into the water.
+  const fall=r.phase==='fall'?smoothstep(f,letGo,1):1
+  const hung=T.MathUtils.clamp(s.wire-(mate?0:1),0,1)
   const reach=r.phase==='swim'?f:r.phase==='fall'?0:1
   const climb=r.phase==='board'?smoothstep(f,0,1):0
   const pull=r.phase==='right'?smoothstep(f,0,1):r.phase==='board'?1:0
-  const along=mate?-1.02:-.28,late=mate?Math.max(0,reach*1.18-.18):reach
+  const along=mate?-1.02:-.28
+  const perch=new T.Vector3((Math.sign(s.crewSide)||-side)*(.95+.9*hung),.65,along).applyQuaternion(boat.quaternion).add(boat.position)
+  const away=smoothstep(fall,0,1),late=mate?Math.max(0,reach*1.18-.18):reach
   const foot=new T.Vector3(side*low,keel,along).applyQuaternion(boat.quaternion).add(boat.position)
   const top=lineEnd(side).setZ(along).applyQuaternion(boat.quaternion).add(boat.position)
   // Out from the trampoline, on the side the boat will come back to.
@@ -30,9 +36,9 @@ function catSwim(s:State,boat:T.Group,surface:(x:number,z:number)=>number,mate:b
   const a=Math.min(1,late/.45),b=smoothstep(late,.45,1)
   const lx=lerp(side*u,-side*.9,a),lz=lerp(v,3.3+(mate?.35:0),Math.min(1,a*2))
   const wx=s.x+lx*Math.cos(h)-lz*Math.sin(h),wz=s.z+lx*Math.sin(h)+lz*Math.cos(h)
-  const x=lerp(wx,stand.x,b),z=lerp(wz,stand.z,b),water=surface(x,z)
+  const x=lerp(perch.x,lerp(wx,stand.x,b),away),z=lerp(perch.z,lerp(wz,stand.z,b),away),water=surface(x,z)
   const near=smoothstep(late,.86,1)
-  const y=water+.02+.4*(1-fall)+near*(1-settle)*.92+climb*.5
+  const y=water+.02+Math.max(0,perch.y-water-.02)*(1-smoothstep(fall,.2,1))+near*(1-settle)*.92+climb*.5
   const busy=r.held||r.stroke>0
   const chest=y+.32
   const span=Math.max(.05,top.y-foot.y),k=T.MathUtils.clamp((chest-foot.y)/span,.1,.95)
@@ -46,11 +52,13 @@ function catSwim(s:State,boat:T.Group,surface:(x:number,z:number)=>number,mate:b
 // approach the exposed blade from windward. Positions remain in metres.
 export function swimPose(s:State,boat:T.Group,surface:(x:number,z:number)=>number,mate=false):SwimPose|undefined{
   const r=s.capsize
-  if(!r)return
+  if(!r||!inWater(s))return
   if(s.boat==='cat16')return catSwim(s,boat,surface,mate)
   if(mate)return
   const f=r.progress,side=r.side,h=s.heading*rad
-  const fall=r.phase==='fall'?f:1
+  // Let go of the high gunwale and drop astern of it, from the seat itself.
+  const fall=r.phase==='fall'?smoothstep(f,letGo,1):1
+  const seat=new T.Vector3((s.hiker?.side??-side)*.56,.62,.6).applyQuaternion(boat.quaternion).add(boat.position)
   const reach=r.phase==='swim'?f:r.phase==='fall'?0:1
   const climb=r.phase==='board'?smoothstep(f,0,1):0
   const pull=r.phase==='right'?smoothstep(f,0,1):r.phase==='board'?1:0
@@ -64,10 +72,12 @@ export function swimPose(s:State,boat:T.Group,surface:(x:number,z:number)=>numbe
   const u=lerp(.52,1.47,smoothstep(fall,.12,.95))
   const v=lerp(1.29,2.53,smoothstep(fall,.05,.98))-2.87*reach
   const near=smoothstep(reach,.75,1)
-  const x=lerp(s.x-side*u*Math.cos(h)-v*Math.sin(h),grip.x-d*Math.sin(aim),near)
-  const z=lerp(s.z-side*u*Math.sin(h)+v*Math.cos(h),grip.z+d*Math.cos(aim),near)
+  // Out over the gunwale first, and only then down the bottom of the hull.
+  const away=smoothstep(fall,0,.85)
+  const x=lerp(seat.x,lerp(s.x-side*u*Math.cos(h)-v*Math.sin(h),grip.x-d*Math.sin(aim),near),away)
+  const z=lerp(seat.z,lerp(s.z-side*u*Math.sin(h)+v*Math.cos(h),grip.z+d*Math.cos(aim),near),away)
   const water=surface(x,z)
-  const y=water+.02+.37*(1-fall)+.46*climb+.095*near
+  const y=water+.02+Math.max(0,seat.y-water-.02)*(1-smoothstep(fall,.25,1))+.46*climb+.095*near
   const busy=r.held||r.stroke>0
   return {x,y,z,water,time:s.time,heading:h+side*Math.PI*.5*near,
     swimming:r.phase==='swim'&&busy,effort:busy?Math.sin(Math.PI*f):0,

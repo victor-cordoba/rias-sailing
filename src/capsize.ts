@@ -32,9 +32,14 @@ export function catRisk(s:State,c:Input,angle:number,dt:number){
   return s.risk
 }
 
+// The crew rides the high side down and only lets go once the hull is well
+// over. Until then the figures aboard are the ones to draw.
+export const letGo=.42
+export const inWater=(s:Pick<State,'capsize'>)=>!!s.capsize&&(s.capsize.phase!=='fall'||s.capsize.progress>=letGo)
 export function tumble(s:State){
   s.capsize={phase:'fall',side:Math.sign(s.risk),angle:s.heel,progress:0,held:false,stroke:0}
-  s.speed=s.sway=s.yaw=s.leeway=s.aback=s.jibBack=s.pitchHit=s.rollHit=s.risk=s.rollRate=s.wire=0
+  // The wire stays as it was: whoever hangs from it goes over hanging from it.
+  s.speed=s.sway=s.yaw=s.leeway=s.aback=s.jibBack=s.pitchHit=s.rollHit=s.risk=s.rollRate=0
 }
 export function rescuePress(s:State,down:boolean){
   const r=s.capsize

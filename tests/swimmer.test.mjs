@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
 import {swimmer,swimmerFrames} from '../src/swimmer.ts'
 import {start} from '../src/sim.ts'
-import {advanceRescue,tumble} from '../src/capsize.ts'
+import {advanceRescue,letGo,tumble} from '../src/capsize.ts'
 import {swimPose} from '../src/rescue-view.ts'
 import {placeHull} from '../src/player-boat.ts'
 
@@ -112,8 +112,10 @@ test('ILCA · del vuelco al reembarque las manos siguen la orza y la regala con 
       s.time=i/60
       placeHull(boat,s,0,surface)
       const p=swimPose(s,boat,surface)
-      close(p.water,surface(p.x,p.z))
-      if(p.grip){
+      // Early in the fall the sailor is still aboard, on the high gunwale.
+      assert.equal(!p,s.capsize.phase==='fall'&&s.capsize.progress<letGo)
+      if(p)close(p.water,surface(p.x,p.z))
+      if(p?.grip){
         phases.add(s.capsize.phase)
         const frames=swimmerFrames(p)
         for(const j of [4,10]){
