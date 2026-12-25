@@ -41,6 +41,7 @@ import {cleatAt} from './deck-gear'
 import {wires,catClearance} from './trapeze.ts'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
+import {lookout,type Adrift} from './castaways.ts'
 import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {gusting} from './storm.ts'
@@ -100,10 +101,12 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos}=await makeScene()
+  const {renderer,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
+  const drifting=lookout(land,obstacles,Math.random,search.get('avistamiento')==='barca'&&!search.has('vista'))
+  let lost:Adrift|undefined
   const crew=get('crew')
   let stored:string|null=null
   try{stored=localStorage.getItem('ria-tripulante')}catch{}
@@ -1624,6 +1627,7 @@ async function launch(){
         }
       }else if(!s.capsize&&(!cruise||practising))mission.update(s,c)
       visit=watch.update(s,!s.capsize&&cruise&&!guide&&!arrived&&fauna.value==='on')
+      adrift(lost=drifting(s,!s.capsize&&cruise&&!guide&&!arrived&&!s.berth&&fauna.value==='on',!!visit))
       if(visit&&output.running&&output.level>0){
         for(let i=0;i<visit.count;i++){
           const jump=leap(s,visit,i)
@@ -1773,6 +1777,10 @@ async function launch(){
       if(visit&&!alert&&s.time-visit.start<4.8){
         alert=visit.kind==='gaspar'?'¡Ha aparecido el delfín Gaspar!':'¡Arroaces a proa!'
         hint=visit.play?'Atento a la proa':visit.kind==='gaspar'?'Viene a jugar':'Nadan a ambas bandas'
+      }
+      if(lost&&!alert&&s.time-lost.start<6){
+        alert='¡Una hinchable a la deriva!'
+        hint='Reman las tres y no van a ninguna parte'
       }
       if(!alert&&s.time<welcome){
         alert='Sigues donde lo dejaste'

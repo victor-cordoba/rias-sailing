@@ -27,6 +27,7 @@ await page.evaluate(async()=>{
   const [{makeScene},S,{departureState,starts},{lockers},{bodyPending},R,K,SK,X,{expressView}]=await Promise.all([import('/src/scene.ts'),import('/src/sim.ts'),
     import('/src/navigation.ts'),import('/src/dinghy-sail-art.ts'),import('/src/crew-body.ts'),import('/src/regatta.ts'),import('/src/kite-art.ts'),import('/src/skipper.ts'),import('/src/express.ts'),import('/src/express-view.ts')])
   const gusting=await import('/src/storm.ts').then(m=>m.gusting,()=>undefined)
+  const drifted=await import('/src/castaways.ts').then(m=>m.drifted,()=>undefined)
   const env=await makeScene(),renderer=env.renderer,render=renderer.render.bind(renderer)
   const worn=Object.fromEntries(Object.entries(lockers).map(([k,v])=>[k,v.livery]))
   let depth=0,cam,at=0,fresh=false
@@ -115,11 +116,17 @@ await page.evaluate(async()=>{
     const n=Math.round(f.dur*fps)
     const g0=valores(f)
     SK.shipmate?.(f.segundo)
+    // `barca`: las tres amigas a la deriva en la auxiliar. {proa, lado} metros desde el barco al empezar,
+    // `rumbo` de la barca, `salto` segundos que llevan ya remando. La cámara gira alrededor de ella
+    // salvo con `camara:false`. `quien` reparte los sitios: [["sobrina","bow"],["bubba","oars"],[…,"stern"]].
+    let lost
+    env.adrift?.()
     const place=u=>{
       const g=(k,d)=>g0(k,d,u)
       const az=g('az',0)*rad,dist=g('dist',16),side=g('lado',0),proa=g('proa',0)
-      cam={p:[s.x-dist*Math.sin(az),g('alto',3),s.z+dist*Math.cos(az)],
-        t:[s.x+side*Math.cos(az)+proa*Math.sin(f.rumbo*rad),g('mira',3),s.z+side*Math.sin(az)-proa*Math.cos(f.rumbo*rad)],fov:g('fov',40),near:f.cerca??.2}
+      const o=lost&&f.barca.camara!==false?drifted(lost,s.time):s
+      cam={p:[o.x-dist*Math.sin(az),g('alto',3),o.z+dist*Math.cos(az)],
+        t:[o.x+side*Math.cos(az)+proa*Math.sin(f.rumbo*rad),g('mira',3),o.z+side*Math.sin(az)-proa*Math.cos(f.rumbo*rad)],fov:g('fov',40),near:f.cerca??.2}
       // `avance`: desplaza cámara y mira a lo largo del barco (metros hacia proa), para recorrer la cubierta.
       const av=g('avance',0);if(av){const dx=av*Math.sin(f.rumbo*rad),dz=-av*Math.cos(f.rumbo*rad);cam.p[0]+=dx;cam.p[2]+=dz;cam.t[0]+=dx;cam.t[2]+=dz}
       // `cara`: peso (1 = cámara anclada a la cabeza de `quien`; 0 = órbita del barco). Con la cabeza:
@@ -162,8 +169,13 @@ await page.evaluate(async()=>{
     place(0);skip=true
     for(let i=0;i<pre*10;i++){move(.1);place(0);draw()}
     skip=false
+    if(f.barca&&env.adrift){
+      const h=f.rumbo*rad,a=f.barca.proa??0,b=f.barca.lado??0
+      lost={x:s.x+a*Math.sin(h)+b*Math.cos(h),z:s.z-a*Math.cos(h)+b*Math.sin(h),heading:f.barca.rumbo??f.rumbo+140,start:s.time-(f.barca.salto??0)}
+      env.adrift(lost,f.barca.quien?.map(([id,seat])=>({id,seat})));place(0)
+    }
     await wait(f.espera??9000)
-    for(let i=0;i<40;i++){draw();await wait(1500);if(i>0&&!bodyPending(crew))break}
+    for(let i=0;i<40;i++){draw();await wait(1500);if(i>0&&!bodyPending(crew)&&(!lost||env.adrift(lost)))break}
     return {n,escora:Math.round(s.heel),nudos:+(s.speed*1.944).toFixed(1),spi:s.kite?.hoist}
   }
   // Fariña Express: la lancha corre sola por el canal; cámara libre alrededor.

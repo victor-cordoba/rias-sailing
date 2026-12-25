@@ -7,6 +7,7 @@ import {overboardView} from './overboard-view.ts'
 import {rightingLine,swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
 import {bowVisitors} from './pod'
+import {castaways,type Adrift} from './castaways.ts'
 import {prepareFinishes} from './j80-finish.ts'
 import {prepareLettering} from './hull-names.ts'
 import {prepareWeave} from './sailcloth.ts'
@@ -162,6 +163,10 @@ export async function makeScene(){
   }
   let stirred:ReturnType<typeof sandCloud>|undefined
   let visitors:ReturnType<typeof bowVisitors>|undefined
+  // Friends adrift in a tender: whoever calls `adrift` says where, or nowhere.
+  let lost:Adrift|undefined,raft:ReturnType<typeof castaways>|undefined
+  let party:Parameters<typeof castaways>[1]
+  const adrift=(spot?:Adrift,crew?:typeof party)=>{lost=spot;party??=crew;return !raft||raft.ready()}
   const eye=new T.Vector3()
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
   const marker=new T.Group()
@@ -374,6 +379,8 @@ export async function makeScene(){
     righting?.(s,boat,[first,partner])
     if(visit&&!visitors)visitors=bowVisitors(scene)
     visitors?.(s,visit,cx,cz,surfaceY)
+    if(lost&&!raft)raft=castaways(scene,party)
+    raft?.draw(lost,s.time,swell)
     if(beach.mesh.visible)beach.update(level)
     const margin=Math.min(1680-Math.abs(cx+4110),1950-Math.abs(cz-3776))
     const nearSamil=margin>0&&detailAt(-4000,3424).step===8?T.MathUtils.smoothstep(margin,0,480):0
@@ -558,5 +565,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,scene,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

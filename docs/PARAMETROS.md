@@ -63,7 +63,7 @@ Valen en local y en la web publicada. Un enlace con parámetros abre siempre lo 
 | `?vista=` | `barco`, `aparejo`, `tripulante`, y las de costa: `vigo`, `lonja`, `rande`, `rodas`, `faro`, `baiona`, `pinta`, `monteferro`, `guixar`, `avenidas`, `samil`, `toralla`, `coruxo`… La lista entera está en [chart-sight.ts](../src/chart-sight.ts) | Una salida en pausa mirando a esa referencia. Una vista desconocida abre Vigo |
 | `?modo=` | `regata`, `vuelco`, `farina` | Regata, práctica de vuelco o Fariña Express |
 | `?trapecio=doble` | | El Cat 16 con los dos al trapecio |
-| `?avistamiento=` | `gaspar`, `arroaces` | Esa visita desde el principio |
+| `?avistamiento=` | `gaspar`, `arroaces`, `barca` | Esa visita desde el principio (`barca`: la hinchable a la deriva, en cuanto haya agua libre) |
 | `?calidad=cine` | | Calidad Cine, sin tocar la preferencia guardada |
 | `?motor=webgl` | | Fuerza WebGL 2 aunque haya WebGPU |
 | `?resolucion=auto` | | Deja que la resolución se ajuste sola también en un navegador automatizado |
