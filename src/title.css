@@ -45,7 +45,8 @@ body.titling>:is(header,footer,#lesson,#location){opacity:0}
 #title .tira{visibility:hidden}
 #title:is([data-act=nombre],[data-act=fuera]) .tira{visibility:visible}
 #title .alta{top:30%}
-#title .baja{top:75%}
+/* En vertical la banda baja sube lo justo para que el lema no pise «Toca para zarpar». */
+#title .baja{top:min(75%,calc(100% - var(--u)*200 - max(20px,env(safe-area-inset-bottom))))}
 #title .alta>span{height:calc(var(--u)*182)}
 #title .baja>span{height:calc(var(--u)*164)}
 #title b{position:absolute;display:block}
