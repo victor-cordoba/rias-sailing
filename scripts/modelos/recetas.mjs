@@ -523,5 +523,15 @@ export const recetas={
     // El suelo es la línea de flotación, donde empieza el verdín del casco.
     suelo:b=>b.min[1]+1.6,
     lado:(tex,root)=>de(tex,root).some(n=>/coque/.test(n))?1024:512
+  },
+  // ORCA de Cenker Turhan (CC BY 4.0): macho adulto, con la aleta alta, el
+  // parche del ojo y la montura gris. 6,2 m, la talla de un macho ibérico.
+  // El origen queda en el eje del cuerpo, no en la punta de las pectorales.
+  orca:{
+    credito:'ORCA, Cenker Turhan (cenkerturhan1), CC BY 4.0, modificado',
+    eslora:6.2,
+    reducir:1,
+    suelo:b=>b.min[1]+1.52,
+    lado:(tex,root)=>de(tex,root).some(n=>/BODY/.test(n))?1024:128
   }
 }

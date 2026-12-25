@@ -45,7 +45,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 
 ## Fuera por ahora
 
-Multijugador, mundo persistente, astillero, VHF, navegación astronómica, orcas y más barcos (C13.2, C14 a C16, B03.4, B05.4 y B09.2). El plan inicial los dejaba para después y ninguno tiene la base que necesita.
+Multijugador, mundo persistente, astillero, VHF, navegación astronómica y más barcos (C14 a C16, B03.4, B05.4 y B09.2). Las orcas de C13.2 ya salen, mansas o a por el timón; de ese punto quedan las gaviotas, los bancos de peces, la fauna submarina y la bioluminiscencia. El plan inicial los dejaba para después y ninguno tiene la base que necesita.
 
 ## Hecho desde el plan inicial
 

@@ -7,6 +7,7 @@ import {overboardView} from './overboard-view.ts'
 import {rightingLine,swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
 import {bowVisitors} from './pod'
+import {orcaPod} from './orcas'
 import {prepareFinishes} from './j80-finish.ts'
 import {prepareLettering} from './hull-names.ts'
 import {prepareWeave} from './sailcloth.ts'
@@ -161,7 +162,7 @@ export async function makeScene(){
     return made
   }
   let stirred:ReturnType<typeof sandCloud>|undefined
-  let visitors:ReturnType<typeof bowVisitors>|undefined
+  let visitors:ReturnType<typeof bowVisitors>|undefined,whales:ReturnType<typeof orcaPod>|undefined
   const eye=new T.Vector3()
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
   const marker=new T.Group()
@@ -372,8 +373,11 @@ export async function makeScene(){
     second?.(partner,mate(crew))
     if(partner)righting??=rightingLine(scene)
     righting?.(s,boat,[first,partner])
-    if(visit&&!visitors)visitors=bowVisitors(scene)
-    visitors?.(s,visit,cx,cz,surfaceY)
+    const orcas=visit?.kind==='orcas'?visit:undefined,bow=orcas?undefined:visit
+    if(bow&&!visitors)visitors=bowVisitors(scene)
+    visitors?.(s,bow,cx,cz,surfaceY)
+    if(orcas&&!whales)whales=orcaPod(scene)
+    whales?.(s,orcas,cx,cz,surfaceY)
     if(beach.mesh.visible)beach.update(level)
     const margin=Math.min(1680-Math.abs(cx+4110),1950-Math.abs(cz-3776))
     const nearSamil=margin>0&&detailAt(-4000,3424).step===8?T.MathUtils.smoothstep(margin,0,480):0
