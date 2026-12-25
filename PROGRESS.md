@@ -460,3 +460,5 @@ La 0.27.0 se publicó el 24 de diciembre a las 23:37 UTC en `86aa422` (`main` en
 Con WebGPU por software la captura de página sale sin la escena. La imagen se saca del lienzo dentro de un `requestAnimationFrame`, en el mismo fotograma en que el juego lo pinta.
 
 La galería gana dos fotos del barco amarrado, en Vigo y en Baiona; `fotos.mjs` admite la clave `amarre`. La animación `tripulantes.webp` de la portada sigue sin Infiesta ni Pirata Fracasado: al grabarla con el reloj a mano, el rótulo del selector se queda a medio entrar y tapa al personaje.
+
+Publicada a las 02:17 UTC en `8100543`. `/version.json` da 0.28.0 y `748e8acd190c`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGPU por software en la lección de atraque de Baiona y dibuja el puerto y el barco.
