@@ -30,7 +30,9 @@ function lace(){
   const small=texture(bubbles(),at.div(.74)).r,mid=texture(bubbles(),at.yx.div(1.9)).r,broad=texture(bubbles(),at.div(5.3)).g
   const net=small.mul(smoothstep(9,40,near).mul(-.3).add(.5)).add(mid.mul(.62)).add(broad.sub(.5).mul(.36))
   const edge=tone.a.mul(1.18).oneMinus()
-  const cover=smoothstep(edge,edge.add(.3),net).mul(smoothstep(0,.12,tone.a))
+  // No cut rim: the net thins out, and a veil of fine bubbles lies under it.
+  const strands=smoothstep(edge,edge.add(.72),net)
+  const cover=strands.mul(.84).add(tone.a.mul(.5).mul(strands.oneMinus())).mul(smoothstep(0,.12,tone.a))
   mat.colorNode=vec4(tone.rgb.mul(foamLight).mul(net.mul(.5).add(.5).min(1)),cover.mul(.95))
   return mat
 }

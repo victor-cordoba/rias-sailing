@@ -15,6 +15,17 @@ type Range=[number,number]
 type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],hair?:number,tall?:number,melena?:number,
   arrays:{position:Range,normal:Range,uv:Range,colour:Range,skin:Range,weight:Range,under?:Range,index:Range}}
 type M=[V,V,V] // columns
+// What a gesture asks of a hand: `out` is the direction out of the palm in the
+// bound pose and `to` where it should look, `up` where the fingers point,
+// `weight` how far the hand has left its usual grip for it, from 0 to 1, and
+// `grip` and `elbow` where hand and elbow were before it.
+export type Palm={out:V,to:V,up:V,weight:number,grip:V,elbow:V}
+// How far a wrist bends and a forearm turns, in radians. A wrist gives some
+// 70 degrees either way at most and far less sideways, so a pose stays well
+// inside; a forearm turns about 85 degrees from thumb-up to palm-up.
+/** How far a wrist may lie from its shoulder, in arm lengths, before the trunk leans after it. */
+export const reach=1
+export const wristLimit=.8,forearmLimit=1.5
 const names=['ua1','ua2','fa1','fa2','hand','th1','th2','shin','foot'] as const
 
 const times=(a:M,v:V):V=>plus(plus([a[0][0]*v[0],a[0][1]*v[0],a[0][2]*v[0]],a[1],v[1]),a[2],v[2])
@@ -36,6 +47,13 @@ function swing(from:V,to:V):M{
 function blend(a:M,b:M,t:number):M{
   const y=unit(mix(a[1],b[1],t)),x=mix(a[0],b[0],t)
   return length(x)<.05?a:basis(y,x)
+}
+// Part of the way from one rotation to another, however far apart, about the
+// single axis that joins them.
+function turned(a:M,b:M,t:number):M{
+  const r=compose(b,flip(a)),c=Math.max(-1,Math.min(1,(r[0][0]+r[1][1]+r[2][2]-1)/2)),angle=Math.acos(c)
+  const axis:V=[r[1][2]-r[2][1],r[2][0]-r[0][2],r[0][1]-r[1][0]],n=length(axis)
+  return angle<1e-4||n<1e-6?(t<.5?a:b):compose(around(scale(axis,1/n),angle*t),a)
 }
 function tilt(a:number):M{
   const c=Math.cos(a),s=Math.sin(a)
@@ -80,7 +98,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
     const arm=plane(g('ua1'),g('fa1'),g('hand')),leg=plane(g('th1'),g('shin'),g('foot'))
     const thumb=unit(g('thumb')),reach=minus(g('grip'),g('hand'))
     const fingers=unit(plus(reach,thumb,-dot(reach,thumb)))
-    return {k,s,g,upper,fore,thigh,shin,thumb,reach,
+    return {k,s,g,upper,fore,thigh,shin,thumb,reach,fingers,arm,
       hand:flip(basis(thumb,cross(thumb,fingers))),
       ua:flip(basis(minus(g('fa1'),g('ua1')),arm)),fa:flip(basis(minus(g('hand'),g('fa1')),arm)),
       th:flip(basis(minus(g('shin'),g('th1')),leg)),sh:flip(basis(minus(g('foot'),g('shin')),leg))}
@@ -89,8 +107,29 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
   // A shaft is the axis a closed hand holds. Without one the hand keeps
   // the lateral axis of its frame.
   // Standing, the pelvis stays level under the chest as in the bound pose.
-  function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false){
-    const trunk=frames[0],chest:M=[trunk.x,trunk.y,trunk.z],root=trunk.p
+  // A gesture can say which way a palm looks and its fingers point.
+  function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false,palms:(Palm|undefined)[]=[]){
+    const trunk=frames[0],seated:M=[trunk.x,trunk.y,trunk.z]
+    let root=trunk.p
+    // A pose is drawn for the tallest of the crew. Whoever has shorter arms
+    // leans from the waist towards what the hand holds, as anyone does, so
+    // that the arm never has to be longer than it is.
+    let chest=seated,spare=.16
+    for(let pass=0;pass<7;pass++){
+      let far=0,to:V=[0,0,0]
+      for(const q of sides){
+        const from=plus(root,times(chest,minus(q.g('ua1'),j.pelvis)))
+        const d=minus(frames[q.k>0?4:10].p,from),over=length(d)-reach*(q.upper+q.fore)-.9*length(q.reach)
+        if(over>far){far=over;to=unit(d)}
+      }
+      if(!far)break
+      const span=times(chest,minus(mix(sides[0].g('ua1'),sides[1].g('ua1'),.5),j.pelvis))
+      // What leaning does not reach, she comes closer for.
+      if(pass>4){root=plus(root,to,Math.min(far,.1-.05*(pass-5)));continue}
+      const step=Math.min(far,spare)
+      chest=compose(swing(span,plus(span,to,step)),chest)
+      spare-=step
+    }
     const inChest=(p:V)=>plus(root,times(chest,minus(p,j.pelvis)))
     put('chest',chest,inChest(j.chest),j.chest)
     // The lower back rounds as the thighs come up.
@@ -102,7 +141,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
     // Upright it keeps the curve of the bound pose; at a right angle the
     // pelvis has rolled back some thirty degrees, as it does on any bench.
     const round=standing?0:Math.max(-.05,Math.min(.62,.36*fold))
-    const pelvis=compose(chest,tilt(round)),waist=compose(chest,tilt(.5*round))
+    const pelvis=compose(seated,tilt(round)),waist=compose(blend(seated,chest,.5),tilt(.5*round))
     put('pelvis',pelvis,root,j.pelvis)
     const low=plus(root,times(pelvis,minus(j.spine,j.pelvis)))
     put('spine',waist,mix(low,inChest(j.spine),.5),j.spine)
@@ -114,18 +153,21 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
     put('head',skull,plus(plus(collar,times(neck,minus(j.head,j.neck))),shift,.55),j.head)
     for(const [i,q] of sides.entries()){
       const {g,s,k}=q,f=k>0?2:8
-      const grip=frames[f+2].p,elbow=frames[f+1].p,own=frames[f+2]
+      const own=frames[f+2]
       const rest=inChest(g('ua1'))
       const axis=unit(shafts[i]??own.x),limit=q.upper+q.fore
+      const hang=plus(plus(scale(chest[1],-1),chest[0],.42*k),chest[2],.2)
+      // One arm to a hand and an elbow. `held` is a hand as it sat on its
+      // forearm somewhere else, carried along instead of gripping anew.
+      const settle=(grip:V,elbow:V,shown?:Palm,held?:M)=>{
       // A hand close to the shoulder lets the elbow hang down and outwards.
       const tuck=.45*(1-smooth(.34,.82,length(minus(grip,rest))/limit))
-      const hang=plus(plus(scale(chest[1],-1),chest[0],.42*k),chest[2],.2)
       const aim=(from:V,to:V)=>mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
       // Orientation of the fist: around the shaft, knuckles away from the
       // elbow. The wrist moves the elbow a little, so settle it twice.
       let joint=mix(elbow,plus(rest,hang,q.upper*.8),tuck),wrist=grip,shoulder=rest
       let fist=chest,hinge=bend(rest,grip,aim(rest,grip),q.upper,q.fore)
-      for(let pass=0;pass<2;pass++){
+      for(let pass=0;pass<(shown?3:2);pass++){
         const pull=minus(grip,joint)
         const point=unit(plus(pull,axis,-dot(pull,axis)))
         const about=(sign:number)=>{
@@ -137,11 +179,14 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
         const near=(m:M)=>dot(m[0],natural[0])+dot(m[1],natural[1])+dot(m[2],natural[2])
         // Keep the thumb on its side until the other one is clearly easier.
         const gain=near(fist)-near(other)
-        if(!thumbs[i])thumbs[i]=gain<0?-1:1
-        else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
+        if(!held){
+          if(!thumbs[i])thumbs[i]=gain<0?-1:1
+          else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
+        }
         if(thumbs[i]<0)fist=other
+        if(held)fist=compose(basis(minus(wrist,joint),hinge.normal),held)
         // With nothing to hold, no forearm turns the palm further than this.
-        if(standing){
+        if(standing&&!shown){
           const bone=unit(minus(minus(grip,times(fist,q.reach)),joint))
           const own=compose(basis(bone,hinge.normal),q.fa)
           const flat=(v:V)=>unit(plus(v,bone,-dot(v,bone)))
@@ -149,12 +194,61 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
           const twist=Math.atan2(dot(cross(from,to),bone),dot(from,to))
           fist=compose(around(bone,Math.max(-1.3,Math.min(1.3,twist))-twist),fist)
         }
+        if(shown){
+          // The gesture turns the hand from its grip to where it asks, and
+          // then the wrist and the forearm give only what a real arm gives.
+          const out=unit(shown.out),level=unit(plus(q.fingers,out,-dot(q.fingers,out)))
+          const to=unit(shown.to),high=unit(plus(shown.up,to,-dot(shown.up,to)))
+          const bound:M=[out,level,cross(out,level)],asked:M=[to,high,cross(to,high)]
+          // Thumb up is the middle of the turn of a forearm: the palm then
+          // looks across the plane of the elbow, to the side it did when bound.
+          // The hand goes round the forearm through that middle, never the
+          // other way about, and the rest of the way by the shortest turn.
+          const inner=minus(shoulder,joint),across=scale(hinge.normal,dot(out,q.arm)<0?-1:1)
+          const turn=(m:M)=>{
+            const bone=unit(minus(minus(grip,times(m,q.reach)),joint)),fold=unit(plus(inner,bone,-dot(inner,bone)))
+            const face=times(m,out)
+            return {bone,sign:dot(cross(across,fold),bone)<0?-1:1,angle:Math.atan2(dot(face,fold),dot(face,across))}
+          }
+          // First the hand lines up with the forearm and goes palm-up round
+          // it, through thumb-up and never the other way about; as the arm
+          // arrives, when the elbow is where it will stay, it takes the exact
+          // wish, as far as the forearm turns.
+          const lie=unit(minus(g('hand'),g('fa1'))),start=turn(fist)
+          const straight=compose(swing(times(fist,lie),start.bone),fist),here=turn(straight)
+          const along=compose(around(here.bone,(forearmLimit-here.angle)*here.sign*shown.weight),turned(fist,straight,shown.weight))
+          const free=compose(asked,flip(bound)),there=turn(free)
+          // A wish that reads as palm-down is taken round the palm-up end.
+          const asks=there.angle<-.5?there.angle+2*Math.PI:there.angle
+          const wanted=Math.max(-forearmLimit,Math.min(forearmLimit,asks))
+          fist=turned(along,compose(around(there.bone,(wanted-asks)*there.sign),free),smooth(.3,1,shown.weight))
+          const bone=unit(minus(minus(grip,times(fist,q.reach)),joint))
+          const carried=times(fist,lie),folded=Math.acos(Math.max(-1,Math.min(1,dot(carried,bone))))
+          if(folded>wristLimit)fist=compose(around(unit(cross(carried,bone)),folded-wristLimit),fist)
+          // Straightening the wrist can leave the forearm past its turn again.
+          const now=turn(fist),most=Math.max(-forearmLimit,Math.min(forearmLimit,now.angle))
+          if(most!==now.angle)fist=compose(around(now.bone,(most-now.angle)*now.sign),fist)
+        }
         wrist=minus(grip,times(fist,q.reach))
         const span=minus(wrist,rest)
         shoulder=plus(rest,unit(span),.05*smooth(.80,1.16,length(span)/limit))
+        if(shown){
+          // A shoulder is not a fixed ball: as the arm of a gesture lifts,
+          // the collarbone carries it up and a little towards the elbow.
+          const lifted=unit(minus(joint,shoulder)),high=smooth(-.75,.15,dot(lifted,chest[1]))*shown.weight
+          shoulder=plus(plus(shoulder,chest[1],.03*high),plus(lifted,chest[1],-dot(lifted,chest[1])),.02*high)
+        }
         hinge=bend(shoulder,wrist,aim(shoulder,wrist),q.upper,q.fore)
         joint=hinge.joint
       }
+      return {fist,wrist,shoulder,hinge}
+      }
+      // A gesture starts from the hand as it lay before, riding its forearm:
+      // gripping anew on the way up would turn it over as the arm passes the
+      // line of what it held.
+      const palm=palms[i],was=palm&&settle(palm.grip,palm.elbow)
+      const {fist,wrist,shoulder,hinge}=settle(frames[f+2].p,frames[f+1].p,palm,
+        was&&compose(flip(basis(minus(was.wrist,was.hinge.joint),was.hinge.normal)),was.fist))
       const ua=compose(basis(minus(hinge.joint,shoulder),hinge.normal),q.ua)
       const fa=compose(basis(minus(wrist,hinge.joint),hinge.normal),q.fa)
       const base=inChest(g('clav'))

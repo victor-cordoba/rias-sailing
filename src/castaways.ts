@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {bodyFor,bodyPending,dress,type Body,type BodyId} from './crew-body.ts'
 import {atEase,handsFor} from './crew-stand.ts'
 import {build,type Build} from './crew-greet.ts'
-import {at,hinge,link,plus,smooth,turn,unit,type Frame,type V} from './crew-frames.ts'
+import {at,cross,dot,hinge,link,minus,plus,smooth,turn,unit,type Frame,type V} from './crew-frames.ts'
 import {buildTender,tender} from './tender.ts'
 import {moonlit} from './daylight.ts'
 import {noise} from './noise.ts'
@@ -114,6 +114,12 @@ function figure(b:Build,s:Stance):Frame[]{
   return frames
 }
 
+// An open hand lies along its forearm: palm down when the arm is out,
+// towards the thigh when it hangs. Without this the solver takes the hand
+// for a fist on a bar across the boat, and rolls it over when the arm swings.
+const flat=(frames:Frame[]):(V|undefined)[]=>[0,1].map(i=>
+  unit(cross(minus(frames[4+6*i].p,frames[3+6*i].p),plus(frames[0].y,frames[0].x,i?.35:-.35))))
+
 // Rises between a and b, holds, and falls between c and d.
 const hold=(t:number,a:number,b:number,c:number,d:number)=>smooth(a,b,t)*(1-smooth(c,d,t))
 const blend=(a:V,b:V,t:number):V=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
@@ -149,31 +155,54 @@ function paddler(b:Build,t:number){
   const frames=figure(b,{hip:[0,floor+.33,-.42],yaw:.07*sway,bow:1.08+.04*sin(tau*t/stretch*2),roll:.09*sway,
     look:[.25*sin(t*.8),.04,0],hands:[hand(0),hand(1)],poles:[[.9,.1,.5],[.9,.1,.5]],
     feet:[[-.11,floor+.055,-.27],[.11,floor+.055,-.27]],knees:[[.25,-.5,-1],[.25,-.5,-1]],sole:2.95,toes:-.1})
-  return {frames,shafts:[] as (V|undefined)[]}
+  return {frames,shafts:flat(frames)}
 }
 
 // Sitting on the starboard tube by the transom, sure of the way: first
 // one arm at the horizon, then the other one somewhere else.
 function pilot(b:Build,t:number){
-  const yaw=.93,hip:V=[.43,tender.tube*2+.085,.46]
-  const body=turn(hip,yaw,.06)
+  const sit=.93,hip:V=[.43,tender.tube*2+.085,.46]
   const turns=t/5.4,q=turns-Math.floor(turns)
-  const a=hold(q,.02,.12,.42,.52),c=hold(q,.52,.62,.92,1.02)+(q<.02?1-smooth(-.08,.02,q):0)
-  const jab=.035*sin(t*9)
+  // An arm takes most of a second to go up and to come down.
+  const a=hold(q,.03,.2,.38,.54),c=hold(q,.52,.69,.9,1.04)+(q<.04?1-smooth(-.1,.04,q):0)
+  const ahead:V=[-.3,.42,-1],astern:V=[.75,.16,.6]
+  // Nobody points behind her own back: the waist turns after the arm as far
+  // as a waist does, and the arm stops where the shoulder does.
+  const yaw=sit+.5*c-.3*a,body=turn(hip,yaw,.06)
+  const emphasis=.03*sin(t*3)
+  const legs={feet:[[.2,floor+b.ankle,.51],[.17,floor+b.ankle,.3]] as [V,V],knees:[[.2,1,-.5],[.2,1,-.5]] as [V,V]}
+  // Idle, each hand lies on its own thigh, and goes wherever the waist takes it.
+  const sat=figure(b,{hip,yaw,bow:.06,look:[0,0,0],hands:[hip,hip],poles:[[.5,-1,.3],[.5,-1,.3]],...legs})
   const aim=(i:number,d:V,on:number):V=>{
     const k=i?1:-1,shoulder=at(body,k*b.shoulder[0],b.shoulder[1],b.shoulder[2])
-    const rest:V=i?[.47,tender.tube*2+.02,.2]:[.47,tender.tube*2+.01,.72]
-    return blend(rest,plus(shoulder,unit(d),b.arm*(.96+jab*on)),on)
+    const rest=plus(blend(sat[5+6*i].p,sat[6+6*i].p,.62),body.y,.075)
+    const u=unit(d),flat=Math.hypot(dot(u,body.x),dot(u,body.z))
+    // Measured from straight ahead, outwards on the side of the arm.
+    let out=Math.atan2(k*dot(u,body.x),-dot(u,body.z))
+    if(out<-PI/2)out+=2*PI
+    out=Math.max(-.5,Math.min(1.3,out))
+    const far=plus(plus(plus([0,0,0],body.x,k*sin(out)*flat),body.z,-cos(out)*flat),body.y,dot(u,body.y))
+    // The hand leaves the tube on a curve round the shoulder, closer to
+    // the body on the way, and the elbow never locks.
+    const low=minus(rest,shoulder),way=smooth(0,1,on)
+    const near=Math.hypot(...low),span=near+(b.arm*(1+emphasis)-near)*way-.22*b.arm*sin(PI*way)
+    return plus(shoulder,unit(blend(unit(low),unit(far),way)),span)
   }
-  const ahead:V=[-.3,.2,-1],astern:V=[.75,.16,.6]
+  // With the hand on the thigh the elbow lies out and back; raised, down and out.
+  const elbow=(on:number)=>blend([.6,-.6,.6],[.5,-1,.3],smooth(0,.6,on))
   const d=blend(blend([-.8,0,-.6],ahead,a),astern,c)
   let look=Math.atan2(-d[0],-d[2])-yaw
   look=Math.atan2(sin(look),cos(look))
+  // Looking astern she turns her head over the shoulder that points.
+  if(look<-PI/2&&c>.01)look+=2*PI
   const frames=figure(b,{hip,yaw,bow:.06+.1*a,roll:-.08*c,look:[Math.max(-1.1,Math.min(1.1,look)),.05,0],
-    hands:[aim(0,astern,c),aim(1,ahead,a)],poles:[[.5,-1,.3],[.5,-1,.3]],
-    feet:[[.2,floor+b.ankle,.51],[.17,floor+b.ankle,.3]],knees:[[.2,1,-.5],[.2,1,-.5]]})
-  return {frames,shafts:[] as (V|undefined)[]}
+    hands:[aim(0,astern,c),aim(1,ahead,a)],poles:[elbow(c),elbow(a)],
+    ...legs})
+  return {frames,shafts:flat(frames)}
 }
+
+/** The pose of each seat at a moment, for the tests that watch their joints. */
+export const stances={oars:rower,bow:(b:Build,t:number,_pins:V[])=>paddler(b,t),stern:(b:Build,t:number,_pins:V[])=>pilot(b,t)}
 
 function sailor(id:BodyId,seat:Seat,parent:T.Object3D){
   let made:{solve:ReturnType<typeof dress>['solve'],b:Build}|undefined

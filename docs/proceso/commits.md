@@ -2,15 +2,78 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 778 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 799 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 778 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 799 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.29.0 · Up to 0.29.0
+## Hasta la 0.30.0 · Up to 0.30.0
 
-Los 340 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 361 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 340 commits, grouped by the version being worked on.
+The next 361 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.30.0</strong> · 3 commits · 25/12 05:29 → 25/12 05:30</summary>
+
+- `05:29` [`1df3ef0`](https://github.com/victor-cordoba/rias-sailing/commit/1df3ef0a984cd420a0cad7b063e05f9b09e89fd3) ⚓ Pone al día «Cómo se hizo», el diario y el registro con la 0.30.0
+- `05:30` [`2d6f76a`](https://github.com/victor-cordoba/rias-sailing/commit/2d6f76ab9e2eef3c9389e4bc86a7a6803e812be3) ⚓ Une la animación de los siete tripulantes de la portada
+- `05:30` [`5115f1b`](https://github.com/victor-cordoba/rias-sailing/commit/5115f1b0d9ef1f92cecaa83b318a196fc6a5e907) ⚓ Cuenta a los siete tripulantes en la animación de la portada
+
+</details>
+
+<details>
+<summary><strong>0.29.0</strong> · 1 commits · 25/12 05:29 → 25/12 05:29</summary>
+
+- `05:29` [`3018705`](https://github.com/victor-cordoba/rias-sailing/commit/30187055d15624769d5890c8d3267b3b75f61fdc) ⚓ Rehace la animación de tripulantes con los siete del selector
+
+</details>
+
+<details>
+<summary><strong>0.30.0</strong> · 1 commits · 25/12 05:29 → 25/12 05:29</summary>
+
+- `05:29` [`17f08e9`](https://github.com/victor-cordoba/rias-sailing/commit/17f08e9ce8aef19d3d14e60cf885b5507909d6b5) ⚓ Numera la 0.30.0: espuma suave en el casco, estela más marcada y brazos naturales
+
+</details>
+
+<details>
+<summary><strong>0.29.0</strong> · 6 commits · 25/12 04:44 → 25/12 04:58</summary>
+
+- `04:44` [`355f169`](https://github.com/victor-cordoba/rias-sailing/commit/355f16912d520d7e5dbd5827a15776107b16fd75) ⚓ Pone al día «Cómo se hizo», el diario y el registro con la 0.29.0
+- `04:49` [`b97e2e3`](https://github.com/victor-cordoba/rias-sailing/commit/b97e2e3806b6ecd9a56479a5babee5b439409f95) ⚓ Anota la publicación de la 0.29.0
+- `04:51` [`65e9159`](https://github.com/victor-cordoba/rias-sailing/commit/65e9159141de17c7008b35cfd24546bf7351ea5f) ⚓ Une los brazos de las chicas a bordo
+- `04:51` [`7c3a0ab`](https://github.com/victor-cordoba/rias-sailing/commit/7c3a0abb99e8c89fff55ac0f245b4467dc599603) ⚓ Une la espuma suave del casco y la estela más fuerte
+- `04:52` [`ab131c1`](https://github.com/victor-cordoba/rias-sailing/commit/ab131c190ba53f5666f17ac03470393a52fac79a) ⚓ Añade el tráiler, su guion y los enlaces en los dos README
+- `04:58` [`72a7b0c`](https://github.com/victor-cordoba/rias-sailing/commit/72a7b0cbfa6cab6ecab09fbdc841bf36bf187943) ⚓ Une el tráiler y sus enlaces en los README
+
+</details>
+
+<details>
+<summary><strong>0.28.0</strong> · 2 commits · 25/12 03:39 → 25/12 04:29</summary>
+
+- `03:39` [`a391d21`](https://github.com/victor-cordoba/rias-sailing/commit/a391d2127f899ab59223fb80d39006638cafc5e6) ⚓ Hace de la estela una sola pista de espuma que sale del espejo
+- `04:29` [`3b18401`](https://github.com/victor-cordoba/rias-sailing/commit/3b1840119b92f94930f7bfd66f851dc1faf311b4) ⚓ Recupera las tres líneas de la estela y suaviza la espuma pegada al casco
+
+</details>
+
+<details>
+<summary><strong>0.27.0</strong> · 3 commits · 25/12 04:14 → 25/12 04:34</summary>
+
+- `04:14` [`5c0760a`](https://github.com/victor-cordoba/rias-sailing/commit/5c0760ac7f580f9a36e2e4deffab4aa037618535) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-3auhpt' into leon/project-thread-2zktpv
+- `04:14` [`d608c34`](https://github.com/victor-cordoba/rias-sailing/commit/d608c34564e99327f840c1940cb8660edf1b50e4) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-48bsx8' into leon/project-thread-2zktpv
+- `04:34` [`03da630`](https://github.com/victor-cordoba/rias-sailing/commit/03da630b10df9fe9cfeafe5eb453118e9ca8d5e1) ⚓ Brazos de Ventas, Bubba y Sobrina: el tronco se inclina en vez de estirar el brazo y Ventas señala sin pasar el brazo por la espalda
+
+</details>
+
+<details>
+<summary><strong>0.26.0</strong> · 5 commits · 24/12 23:05 → 25/12 03:40</summary>
+
+- `23:05` [`c5e2db5`](https://github.com/victor-cordoba/rias-sailing/commit/c5e2db531cf677a85422b0bab40642fab75f8eea) ⚓ Da dedos articulados a la tripulación y la peineta para el tráiler
+- `23:47` [`fba8e94`](https://github.com/victor-cordoba/rias-sailing/commit/fba8e943aece67c2590a8692bdff99472a26c912) ⚓ Gira la peineta con el dorso hacia el otro barco y cierra mejor el puño
+- `00:12` [`9a3ab52`](https://github.com/victor-cordoba/rias-sailing/commit/9a3ab52b474dba675c4bc73214dc7efda23d95c2) ⚓ Cierra bien los dedos de la peineta y pone topes al codo, la muñeca y el antebrazo
+- `00:30` [`7685955`](https://github.com/victor-cordoba/rias-sailing/commit/76859556ecb548b6b0af8c56698507e61d3c5d44) ⚓ Apoya las yemas en la palma para que no asomen por el dorso
+- `03:40` [`abc4f2f`](https://github.com/victor-cordoba/rias-sailing/commit/abc4f2f513258e33dcd41b06e9a847aa45c98e67) ⚓ Baja el codo de la peineta y hace que el hombro acompañe al brazo
+
+</details>
 
 <details>
 <summary><strong>0.29.0</strong> · 2 commits · 25/12 04:29 → 25/12 04:40</summary>
