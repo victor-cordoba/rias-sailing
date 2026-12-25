@@ -2,15 +2,42 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 833 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 842 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 833 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 842 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.32.0 · Up to 0.32.0
+## Hasta la 0.33.0 · Up to 0.33.0
 
-Los 395 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 404 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 395 commits, grouped by the version being worked on.
+The next 404 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.33.0</strong> · 1 commits · 25/12 13:14 → 25/12 13:14</summary>
+
+- `13:14` [`e82540d`](https://github.com/victor-cordoba/rias-sailing/commit/e82540db8e419c3d9aeaaa6fba44478cb910a7c3) ⚓ Numera la 0.33.0: preferencias de paso entre veleros y luz de puesta de sol
+
+</details>
+
+<details>
+<summary><strong>0.32.0</strong> · 4 commits · 25/12 12:09 → 25/12 12:41</summary>
+
+- `12:09` [`a57d70f`](https://github.com/victor-cordoba/rias-sailing/commit/a57d70f9de1c040f742878adcd0b0d5d4975d872) ⚓ Pone al día el diario de commits con la 0.32.0
+- `12:12` [`b349717`](https://github.com/victor-cordoba/rias-sailing/commit/b3497174730fc6aed9eb6eba2e0f745ed5e9d2af) ⚓ Anota la publicación de la 0.32.0
+- `12:39` [`1a1827a`](https://github.com/victor-cordoba/rias-sailing/commit/1a1827aa42ddfcd8d7e13862677a17af7f8cda6b) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-cqhsli
+- `12:41` [`bda7bc7`](https://github.com/victor-cordoba/rias-sailing/commit/bda7bc76af0a847f0ce1cff75a1890d888f8ae7f) ⚓ Merge commit '9ee49af' into leon/project-thread-cqhsli
+
+</details>
+
+<details>
+<summary><strong>0.30.0</strong> · 4 commits · 25/12 07:49 → 25/12 12:38</summary>
+
+- `07:49` [`69646c4`](https://github.com/victor-cordoba/rias-sailing/commit/69646c491cd5f519038ba4b7e21cd8a7cfcf9c78) ⚓ Añade los cruces entre veleros al entrenamiento PER
+- `08:02` [`9ee49af`](https://github.com/victor-cordoba/rias-sailing/commit/9ee49af69f166ec4fc5ec709405f08ad32bdf678) ⚓ Prueba una luz de puesta de sol con más contraste en el barco
+- `08:47` [`27f6dc3`](https://github.com/victor-cordoba/rias-sailing/commit/27f6dc365417d84fd08b53f8d0e86e13904ef1bc) ⚓ Ajusta la cámara de los cruces del PER y pasa su prueba a reloj controlado
+- `12:38` [`20be626`](https://github.com/victor-cordoba/rias-sailing/commit/20be626d97ace9be7b60df384432c4727f29b19b) ⚓ Llama amura a la banda del viento en los cruces del PER
+
+</details>
 
 <details>
 <summary><strong>0.32.0</strong> · 3 commits · 25/12 10:49 → 25/12 12:09</summary>
