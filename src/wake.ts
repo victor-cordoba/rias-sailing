@@ -65,7 +65,7 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
   const settings={map,transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true} as const
   // Keep projection onto the sea triangles intact. Only the player's foam
   // needs the same raised deck and dinghy footwell mask as the water.
-  const material=foamMaterial(settings,true)
+  const material=foamMaterial(settings,'soft')
   seal?.(material)
   const ribbon=new T.Mesh(projected?.geometry??foamSheet(geometry),material)
   ribbon.frustumCulled=false
@@ -172,14 +172,15 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
       for(let j=0;j<4;j++){
         const sign=j<2?-1:1
         const scallop=Math.sin(p.time*5+sign*.8)+.28*Math.cos(age*9)
-        const loose=Math.min(2.2,p.hit)
+        // Between two blows the lines thin out but never go out.
+        const loose=Math.min(2.2,Math.max(.95,p.hit))
         const width=1.04*beam+age*(.32+.39*p.power)*(.72+.28*loose)+(j%2?1:-1)*((.29+.095*scallop)*beam*(ride?.75+.42*loose:1)+age*.115)
         const u=p.x-sign*p.dz*width,v=p.z+sign*p.dx*width
         const index=bow+i*6+j
         pos.setXYZ(index,u,projected?0:water(u,v)+.028,v)
         uv.setXY(index,j%2,p.distance/4.76-sideTile+sign*.21+age*.023)
         // Rise from the quarter: the ribbon must not begin with a straight cut.
-        color.setXYZW(index,.76,.91,.91,Math.min(1,birth*fade*loose*(.67+scallop*.19)*(j%2?.72:1)))
+        color.setXYZW(index,.76,.91,.91,Math.min(1,1.3*birth*fade*loose*(.67+scallop*.19)*(j%2?.72:1)))
       }
       // Each packet keeps the turning rate at emission.
       const aft=profile.length*.21
@@ -194,7 +195,7 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
         // Right behind the transom the water boils white. It goes green as
         // the big bubbles burst, in lumps like everything else.
         const boil=ride?Math.exp(-age/(.55+.5*Math.min(2,p.hit)))*Math.min(1,age*7)*p.power:0
-        const green=aeration*(.45+.55*Math.min(2,p.hit))/(1+.24*age)
+        const green=1.3*aeration*(.45+.55*Math.min(2,Math.max(.95,p.hit)))/(1+.24*age)
         color.setXYZW(k,.36+.42*boil,.75+.17*boil,.79+.14*boil,Math.min(1,fade*(p.power*green+boil*(.42+.3*Math.min(1.6,p.hit)))))
       }
     }
