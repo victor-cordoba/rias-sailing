@@ -23,6 +23,8 @@ export type Palm={out:V,to:V,up:V,weight:number,grip:V,elbow:V}
 // How far a wrist bends and a forearm turns, in radians. A wrist gives some
 // 70 degrees either way at most and far less sideways, so a pose stays well
 // inside; a forearm turns about 85 degrees from thumb-up to palm-up.
+/** How far a wrist may lie from its shoulder, in arm lengths, before the trunk leans after it. */
+export const reach=1
 export const wristLimit=.8,forearmLimit=1.5
 const names=['ua1','ua2','fa1','fa2','hand','th1','th2','shin','foot'] as const
 
@@ -107,7 +109,27 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
   // Standing, the pelvis stays level under the chest as in the bound pose.
   // A gesture can say which way a palm looks and its fingers point.
   function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false,palms:(Palm|undefined)[]=[]){
-    const trunk=frames[0],chest:M=[trunk.x,trunk.y,trunk.z],root=trunk.p
+    const trunk=frames[0],seated:M=[trunk.x,trunk.y,trunk.z]
+    let root=trunk.p
+    // A pose is drawn for the tallest of the crew. Whoever has shorter arms
+    // leans from the waist towards what the hand holds, as anyone does, so
+    // that the arm never has to be longer than it is.
+    let chest=seated,spare=.16
+    for(let pass=0;pass<7;pass++){
+      let far=0,to:V=[0,0,0]
+      for(const q of sides){
+        const from=plus(root,times(chest,minus(q.g('ua1'),j.pelvis)))
+        const d=minus(frames[q.k>0?4:10].p,from),over=length(d)-reach*(q.upper+q.fore)-.9*length(q.reach)
+        if(over>far){far=over;to=unit(d)}
+      }
+      if(!far)break
+      const span=times(chest,minus(mix(sides[0].g('ua1'),sides[1].g('ua1'),.5),j.pelvis))
+      // What leaning does not reach, she comes closer for.
+      if(pass>4){root=plus(root,to,Math.min(far,.1-.05*(pass-5)));continue}
+      const step=Math.min(far,spare)
+      chest=compose(swing(span,plus(span,to,step)),chest)
+      spare-=step
+    }
     const inChest=(p:V)=>plus(root,times(chest,minus(p,j.pelvis)))
     put('chest',chest,inChest(j.chest),j.chest)
     // The lower back rounds as the thighs come up.
@@ -119,7 +141,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
     // Upright it keeps the curve of the bound pose; at a right angle the
     // pelvis has rolled back some thirty degrees, as it does on any bench.
     const round=standing?0:Math.max(-.05,Math.min(.62,.36*fold))
-    const pelvis=compose(chest,tilt(round)),waist=compose(chest,tilt(.5*round))
+    const pelvis=compose(seated,tilt(round)),waist=compose(blend(seated,chest,.5),tilt(.5*round))
     put('pelvis',pelvis,root,j.pelvis)
     const low=plus(root,times(pelvis,minus(j.spine,j.pelvis)))
     put('spine',waist,mix(low,inChest(j.spine),.5),j.spine)
