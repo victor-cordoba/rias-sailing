@@ -67,7 +67,7 @@ STYLE={
  # long and light brown with fairer locks, parted in the middle
  'sobrina':dict(col=(.235,.142,.070),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=1500,width=.0200,long=dict(tip=.17,wave=(.0060,.105),fall=.030,part=.030,sides=.068,front=.040,fair=(.50,.355,.185),share=.33,brow=(.105,.066,.042))),
  # long, dark chestnut with waves from the jaw down and ends bleached by the sun
- 'ventas':dict(col=(.086,.052,.034),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=1050,width=.0225,long=dict(tip=.225,wave=(.0085,.125),swell=(.016,.115),tips=True,fall=.030,part=.030,back=1.1,sides=.070,front=.040,fair=(.17,.105,.065),share=.45,brow=(.040,.025,.018))),
+ 'ventas':dict(col=(.086,.052,.034),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=780,width=.0200,long=dict(spread=.034,backw=.095,tip=.225,wave=(.0050,.125),swell=(.011,.21),tips=True,fall=.055,part=.030,back=1.1,sides=.070,front=.040,fair=(.25,.155,.09),share=.45,brow=(.040,.025,.018))),
  'gabi':dict(col=(.050,.031,.023),az=(0,.30,.60,.85,1.02,1.14),z=(.006,.006,.004,-.006,-.020,-.046),count=1700,width=.0075)}
 def opening(x,H,g=0):
     """Half-moon over the strap of a cap worn backwards."""
@@ -134,8 +134,8 @@ def groom(p,skin,H,brim):
             seg=8;nape=np.clip(-np.cos(az),0,1);L=(.040+.016*up+.026*nape)*rng.uniform(.7,1.15,n);v=N*.95+radial*.25+back*.20+down*(.25+.55*nape)[:,None]+tw[k]*.40+J(.06);fall=.22;amp,wl=.0058,.026;gap=.0045;hug=.0
         elif long: # parted in the middle, over the skull and down in locks to the chest
             seg=12;neckz=p.J['neck'][2];tipz=neckz-lg.get('tip',.17);L=np.maximum(.10,(P[:,2]-tipz)*1.02+.075*up+.015)*rng.uniform(.84,1.06,n);sgn=np.where(np.abs(P[:,:1])<.003,rng.choice([-1.,1.],(n,1)),side(P))
-            sw='swell' in lg;P=P-np.concatenate([sgn,0*sgn,0*sgn],1)*lg.get('part',0)*((np.maximum(up,front) if sw else up)*smooth01(.022,.0,np.abs(P[:,0])))[:,None];WAVE=np.zeros((n,seg+1)) # the roots by the parting start across it, and cover the skin
-            v=np.concatenate([sgn,0*sgn,0*sgn],1)*(1.1*up)[:,None]+back*(.18+.30*up*(1-front))[:,None]+down*(1-up)[:,None]+tw[k]*.07+J(.03);fall=.42;amp,wl=lg.get('wave',(.0060,.105));v=v+(np.concatenate([sgn,0*sgn,0*sgn],1)*.9+back*.55)*(sw*front*(1-up))[:,None];gap=.0075;hug=1.;fb=np.where(np.abs(az)<1.15,-1.,1.);k=((P[:,None]+sgn[:,None]*np.array([1.,0,0])-(ctr+np.sign(ctr[:,:1])*np.array([1.,0,0]))[None])**2).sum(2).argmin(1) # no lock gathers hair from both sides of the parting
+            sw='swell' in lg;P=P-np.concatenate([sgn,0*sgn,0*sgn],1)*lg.get('part',0)*(up*smooth01(.022,.0,np.abs(P[:,0])))[:,None];WAVE=np.zeros((n,seg+1)) # the roots by the parting start across it, and cover the skin
+            v=np.concatenate([sgn,0*sgn,0*sgn],1)*(1.1*up)[:,None]+back*(.18+.30*up*(1-front))[:,None]+down*(1-up)[:,None]+tw[k]*.07+J(.03);fall=.42;amp,wl=lg.get('wave',(.0060,.105));v=v+(np.concatenate([sgn,0*sgn,0*sgn],1)*.9+back*.55)*(sw*front*(1-up))[:,None];gap=.0055 if sw else .0075;hug=1.;fb=np.where(np.abs(az)<1.15,-1.,1.);k=((P[:,None]+sgn[:,None]*np.array([1.,0,0])-(ctr+np.sign(ctr[:,:1])*np.array([1.,0,0]))[None])**2).sum(2).argmin(1) # no lock gathers hair from both sides of the parting
         else: # loose waves that tumble over the band
             seg=7;nape=np.clip(-np.cos(az),0,1);L=(.052+.020*nape)*rng.uniform(.62,1.15,n);v=N*.30+back*(.50*(1-nape))[:,None]+down+tw[k]*.24+J(.05);fall=.55;amp,wl=.0058,.052;gap=.0055;hug=.0
         ff=0*up[:,None];v=v+ff*(back*.55+np.array([0,0,.12])+np.array([.25,0,0]));v/=np.linalg.norm(v,axis=1,keepdims=True);q=P-N*.0008;path=[q.copy()];step=(L/seg)[:,None]
@@ -163,13 +163,13 @@ def groom(p,skin,H,brim):
                 b_=np.nonzero(Q[i_,:,2]<zc)[0]
                 j=b_[0] if len(b_) else S_-1
                 if j<1 or Q[i_,j,2]<=endz[i_]:continue
-                h_=S_-S_//2-1;u_=np.linspace(0,j,h_+1);Q[i_,:h_+1]=np.stack([np.interp(u_,np.arange(S_),Q[i_,:,a_]) for a_ in range(3)],1);j=h_ # half of the points for the head, half for the fall
+                h_=4 if sw else S_-S_//2-1;u_=np.linspace(0,j,h_+1);Q[i_,:h_+1]=np.stack([np.interp(u_,np.arange(S_),Q[i_,:,a_]) for a_ in range(3)],1);j=h_ # half of the points for the head, half for the fall
                 if sw: # beside the face on the way down, never across it
                     hd=Q[i_,:j+1];wv_=.074*smooth01(P[i_,2]-.012,eye[2]+.012,hd[:,2]);mk_=(hd[:,1]<H.c[1]+.03)&(np.abs(hd[:,0])<wv_);hd[:,0]=np.where(mk_,sgn[i_,0]*wv_,hd[:,0])
                     if P[i_,1]<H.c[1]+.025: # the front hair comes down before the ear, along the cheek, so it need not cross under the jaw to reach the chest
                         f_=smooth01(eye[2]+.01,chin[2]+.01,hd[:,2]);hd[:,1]=np.minimum(hd[:,1],hd[:,1]+(H.c[1]-.045-hd[:,1])*f_);hd[:,0]=np.where(f_>0,sgn[i_,0]*np.maximum(np.abs(hd[:,0]),.074+.005*f_),hd[:,0])
                 p0=Q[i_,j].copy();m_=S_-j;t_=np.linspace(0,1,m_);z_=p0[2]+(endz[i_]-p0[2])*t_;fr=p0[1]<H.c[1]+lg.get('front',.015) and (not sw or P[i_,1]<H.c[1]+.025);s_=sgn[i_,0];d_=1 if fr else -1
-                lane=s_*(lg['sides']+.062*lane_[i_]) if fr else float(np.clip(p0[0]*1.2,-.125,.125));x_=p0[0]+(lane-p0[0])*smooth01(0,.45,t_);y_=p0[1]
+                lane=s_*(lg['sides']+lg.get('spread',.062)*lane_[i_]) if fr else float(np.clip(p0[0]*1.2,-lg.get('backw',.125),lg.get('backw',.125)));x_=p0[0]+(lane-p0[0])*smooth01(0,.45,t_);y_=p0[1]
                 if sw and fr and abs(p0[0])<abs(lane):x_=p0[0]+(lane-p0[0])*smooth01(0,.15,t_)
                 a_=ph[k[i_]]+(p0[2]-z_)/wl*6.28;g_=smooth01(0,.3,t_);am_=amp
                 if sw:am_,wl_=lg['swell'];a_=(1.3 if s_>0 else 4.1)*fr+.5*np.sin(ph[k[i_]])+lane*9+(p0[2]-z_)/wl_*6.28;g_=smooth01(0,.25,t_)*(.55+.45*t_);WAVE[i_,j:]=np.cos(a_)*g_
