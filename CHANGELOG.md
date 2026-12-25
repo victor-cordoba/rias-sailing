@@ -1,9 +1,10 @@
 # Historial de cambios
 
-## 0.29.0 · Orcas y una hinchable a la deriva
+## 0.29.0 · Orcas, una hinchable a la deriva y tripulación nueva en regata
 
 - **Orcas en la ría**. Muy de tarde en tarde, en navegación libre, aparece una familia de tres: un macho de aleta alta, una hembra y una cría. Unas veces vienen de paseo, nadan por el través, resoplan y saltan. Otras entran por la popa y van a por el timón: tras varios golpes te dejan con la avería del timón, sin daño en el casco.
 - **Una hinchable a la deriva**. También de tarde en tarde te cruzas con tres amigas en una auxiliar mínima, remando sin rumbo: una rema de espaldas, otra rema con las manos tumbada en la proa y la tercera señala desde popa. Si pasas por encima, el barco la aparta a un costado.
+- **Tres amigas en tu regata**. En el J/80, quien lleva el winche a tu lado es ahora una de las tres amigas, por turnos: una distinta en cada regata.
 - **Espuma más natural en los saltos** de Gaspar y de los arroaces: parches sin borde y gotas en trazos en vez de aros.
 - El interruptor de fauna de Ajustes se llama ahora **Delfines, orcas y Gaspar** y apaga también la hinchable.
 - Para verlos sin esperar: `?avistamiento=orcas`, `?avistamiento=orcas-ataque` y `?avistamiento=barca`.
