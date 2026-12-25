@@ -2,15 +2,49 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 817 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 833 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 817 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 833 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.31.0 · Up to 0.31.0
+## Hasta la 0.32.0 · Up to 0.32.0
 
-Los 379 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 395 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 379 commits, grouped by the version being worked on.
+The next 395 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.32.0</strong> · 3 commits · 25/12 10:49 → 25/12 12:09</summary>
+
+- `10:49` [`1ffc715`](https://github.com/victor-cordoba/rias-sailing/commit/1ffc7150d47abf2234358d54e9fdd99d3eaee7c7) ⚓ Numera la 0.32.0: fondeo con cabo y noche al ancla, winche que gira, vuelco y menú del logo
+- `11:10` [`10a0c64`](https://github.com/victor-cordoba/rias-sailing/commit/10a0c643d32316d05e88dd5909760b8671fb6dc7) ⚓ Cobra el cabo flojo de la segunda ancla al dar atrás y pone las suites al día con el menú nuevo
+- `12:09` [`be85cb1`](https://github.com/victor-cordoba/rias-sailing/commit/be85cb1ddefa5c006d8bf2beef6104072ef48f13) ⚓ Anota la 0.32.0 en el progreso y la galería
+
+</details>
+
+<details>
+<summary><strong>0.31.0</strong> · 11 commits · 25/12 08:53 → 25/12 10:46</summary>
+
+- `08:53` [`b5e292b`](https://github.com/victor-cordoba/rias-sailing/commit/b5e292b34ccc2f1980f11976e49818af9a129445) ⚓ Pone al día «Cómo se hizo» y el diario con la 0.31.0
+- `08:57` [`f49e018`](https://github.com/victor-cordoba/rias-sailing/commit/f49e018ffd7f200dd817e23f4c940d7c2738e412) ⚓ Anota la publicación de la 0.31.0
+- `09:29` [`294b4f5`](https://github.com/victor-cordoba/rias-sailing/commit/294b4f5b872bce71c0db346170d7d2296abb3759) ⚓ Reordena «Cómo se hizo» por días, con esquemas de malla y Fable
+- `10:14` [`f27e895`](https://github.com/victor-cordoba/rias-sailing/commit/f27e8950b62d5182e96821d660136ce7e6131caa) ⚓ Hace correr la trenza por las vueltas del winche al cazar y amollar
+- `10:26` [`2b10bcc`](https://github.com/victor-cordoba/rias-sailing/commit/2b10bcc3a88dc69ca21a277617d818ec8dd67dc6) ⚓ Ordena el menú del logo: prácticas sueltas en su pantalla y atraque con botones
+- `10:29` [`575c8ce`](https://github.com/victor-cordoba/rias-sailing/commit/575c8ce48ceed3ec43f3a70ae783c1dfd7ececb9) ⚓ Gira la corona del winche con el cabo al cazar y la deja quieta al amollar
+- `10:44` [`21eafbd`](https://github.com/victor-cordoba/rias-sailing/commit/21eafbdea8cf9f8365f204f8b4e531ff5e2a4be7) ⚓ Arregla el vuelco del láser y del Cat 16: sin agacharse al cazar y con caída al agua desde su sitio
+- `10:45` [`100ab7b`](https://github.com/victor-cordoba/rias-sailing/commit/100ab7b2c18c3fef1984ef71837f41ec3411079d) ⚓ Une af7voe
+- `10:45` [`5b1e494`](https://github.com/victor-cordoba/rias-sailing/commit/5b1e4945268e1325caad9ec76d199861340d2249) ⚓ Une m6pkok
+- `10:45` [`ad5594a`](https://github.com/victor-cordoba/rias-sailing/commit/ad5594acba8f67e76f3da6e8515e5ea3fecaa850) ⚓ Une rz8pkl
+- `10:46` [`f8ce739`](https://github.com/victor-cordoba/rias-sailing/commit/f8ce7392cdc01a55539f3bb77deecab5fba62237) ⚓ Une gab8xu
+
+</details>
+
+<details>
+<summary><strong>0.30.0</strong> · 2 commits · 25/12 07:10 → 25/12 07:49</summary>
+
+- `07:10` [`6c2191b`](https://github.com/victor-cordoba/rias-sailing/commit/6c2191b35090528440db71d4fbd4c4e90922b5dd) ⚓ Fondeo con cabo, segunda ancla y noche acelerada al ancla
+- `07:49` [`54b69af`](https://github.com/victor-cordoba/rias-sailing/commit/54b69af3d20136bbd8e7fc1c0e3bdd3284921ae9) ⚓ Documenta el fondeo con cabo, la segunda ancla y la noche al ancla
+
+</details>
 
 <details>
 <summary><strong>0.31.0</strong> · 1 commits · 25/12 08:52 → 25/12 08:52</summary>
