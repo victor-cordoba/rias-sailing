@@ -5,6 +5,7 @@ import {lineUp} from '../src/regatta.ts'
 import {raceView} from '../src/rivals.ts'
 import {buildFerry} from '../src/ferry.ts'
 import {helmPose,trafficHelm,trafficCrew,trimmerPose,raceCrew,playerCrew} from '../src/race-crew.ts'
+import {skipperPose} from '../src/skipper.ts'
 
 const crew=[{color:0xda5137},{color:0x167d85},{color:0xf2b536}]
 import {hingeHeight} from '../src/j80-tiller.ts'
@@ -140,5 +141,18 @@ test('Solo los dos veleros de tráfico cambian de banda y solo al dibujar el pas
     }
     side(-1)
     side(1)
+  }
+})
+
+test('J/80 · el tripulante del winche deja sitio al patrón, sentados y con la caña a fondo',()=>{
+  const reach=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))
+  for(const boom of [-34,34])for(let i=-50;i<=50;i+=5){
+    const s={boat:'j80',time:2,boom,heel:-10*Math.sign(boom),post:-Math.sign(boom)}
+    const helm=skipperPose(s,i/50),mate=trimmerPose(s,1.22)
+    // Cadera con cadera, tres cuartos de metro; y ni el brazo que empuja la
+    // caña ni el palo llegan a un palmo de su espalda.
+    assert.ok(reach(helm.frames[0].p,mate[0].p)>.75,boom+' '+i)
+    for(const k of [2,3,4,8,9,10])assert.ok(reach(helm.frames[k].p,mate[0].p)>.38,boom+' '+i+' '+k)
+    assert.ok(reach(helm.grip,mate[0].p)>.38,boom+' '+i)
   }
 })
