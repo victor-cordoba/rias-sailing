@@ -6,12 +6,13 @@
 //   node scripts/galeria/fotos.mjs gabi-gaspar noche-luna   solo esas
 //   OUT=/tmp/pruebas node scripts/galeria/fotos.mjs …       sin tocar docs/galeria
 //
-// Variables: RIA_DEV_PORT (5191), SIZE (1600x900), CALIDAD (3 = Cine), CHROME_PATH.
+// Variables: RIA_DEV_PORT (5191), SIZE (1600x900), CALIDAD (3 = Cine), CHROME_PATH,
+// TOMAS (otro archivo de tomas, para pruebas).
 // Dibuja con WebGL 2 por software: sirve para ver la imagen, no mide fluidez.
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 const here=new URL('../../docs/galeria/',import.meta.url)
-const shots=JSON.parse(await readFile(new URL('tomas.json',here),'utf8'))
+const shots=JSON.parse(await readFile(process.env.TOMAS||new URL('tomas.json',here),'utf8'))
 const want=process.argv.slice(2).length?process.argv.slice(2):Object.keys(shots).filter(k=>!shots[k].pausa)
 const [width,height]=(process.env.SIZE||'1600x900').split('x').map(Number)
 const out=process.env.OUT?process.env.OUT.replace(/\/?$/,'/'):here.pathname

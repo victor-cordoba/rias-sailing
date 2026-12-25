@@ -21,12 +21,12 @@ an=p.h('foot.L')
 sel=(r[:,2]<hip+.14)&(r[:,2]>an[2]-.03)&(hand<.1)&(arm<.1)
 hippie=p.P.get('prenda')=='hippie';bare=id=='patoso';tank=id=='wilmer';hem=p.h('lowerleg01.L')[2]+.045 if bare else an[2]+(.055 if hippie else .012)
 if bare:sel&=r[:,2]>hem-.05
-loose=id in('infiesta','gabi','patoso','nemo','capitan','nico','wilmer');leg=straight(p,*((.092,.092) if bare else ())) if loose else lambda R:0
+loose=id in('infiesta','gabi','patoso','nemo','capitan','nico','wilmer','sobrina','ventas');leg=straight(p,*((.092,.092) if bare else ())) if loose else lambda R:0
 tr=shell(p,sel,'trousers',lambda R:.013+(.016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
 if loose:go(tr,None,free=hip,grow=-.06,bend=2.5,gravity=1,stiff=24);even_edge(tr,3);bare or cuff(tr,p,True) # denim, open at the hem
 else:go(tr,None,grow=-.11,bend=1.2,gravity=.8)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
-open_=hippie or id=='sito';tee=hippie or tank or id=='patoso';top=neck+{'nico':.022,'infiesta':.022 if hippie else .058,'sito':.026,'patoso':.008,'gabi':.066}.get(id,.058)
+open_=hippie or id=='sito';tee=hippie or tank or id=='patoso';top=neck+{'nico':.022,'infiesta':.022 if hippie else .058,'sito':.026,'patoso':.008,'gabi':.066,'ventas':.066}.get(id,.058)
 neckcut=((0,-.02,top),U(np.array([0,-.55 if not tee else -.75,1])))
 torso=(abs(r[:,0])<.27)&(r[:,2]>hip-.09)
 if tee:
@@ -41,14 +41,14 @@ if tee:
     go(jk,None,grow=-.13 if shirt else -.10,bend=.5,gravity=1,mass=.15)
     if not shirt:even_edge(jk,10) # sleeves and hem come out of the simulation ruffled
 else:
-    fleece=id in HANG;linen=id in('pirata','gabi','sito');c=wr-(wr-el)*.03
+    fleece=id in HANG;linen=id in('pirata','gabi','sito','ventas');c=wr-(wr-el)*.03
     if fleece:torso=(abs(r[:,0])<.27)&(r[:,2]>hip-.14);ease=fall(p)
     sel=(torso|(arm>.3))&(r[:,2]<top+.08)
     sel&=(hand<.9)
     if open_:sel&=~((r[:,1]<0)&(abs(r[:,0])<.012+.052*np.clip((r[:,2]-(neck-.165))/.16,0,1.2))&(r[:,2]>neck-.165))
-    jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*HANG[id]*ease(R)) if fleece else (lambda R:({'sito':.012,'gabi':.015}.get(id,.021))+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=14 if id=='gabi' else 26,cuts=[((0,0,hip-(.03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
+    jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*HANG[id]*ease(R)) if fleece else (lambda R:({'sito':.012,'gabi':.015,'ventas':.015}.get(id,.021))+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=14 if id in('gabi','ventas') else 26,cuts=[((0,0,hip-(-.02 if id=='ventas' else .03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
     if open_:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.23))
-    if id=='gabi':even_edge(jk,20,lambda R:R[:,2]>neck+.02)
+    if id in('gabi','ventas'):even_edge(jk,20,lambda R:R[:,2]>neck+.02)
     go(jk,neck+.01,free=hip+.02 if fleece else None,grow=-.12 if not fleece else -.03,bend=1.6 if linen else 7 if not fleece else 9,gravity=.7,stiff=22,mass=.3)
     if fleece: # thick cloth bunches in soft rolls, not in creases
         q=co(jk);k=smooth01(hip+.16,hip+.06,attr(jk,'rest')[:,2])[:,None];setco(jk,q+(relax(jk,q,10,boundary(jk))-q)*k)

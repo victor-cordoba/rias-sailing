@@ -25,6 +25,7 @@ import {sightline,type Landmark} from './landmarks'
 import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
+import {bolts,rain,squall,strike} from './storm.ts'
 import {arrivals} from './arrivals.ts'
 import {daylight,shadowReach} from './daylight.ts'
 import {hoist,painted} from './hoist'
@@ -93,7 +94,8 @@ export async function makeScene(){
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
-  const {sun,bg,sky,change:setLight,light:sunlight,dome,connect}=atmosphere(scene)
+  const weather=atmosphere(scene),{sun,bg,sky,change:setLight,light:sunlight,dome,connect}=weather
+  const rainfall=rain(scene),sparks=bolts(scene)
   const day=daylight(renderer,scene,sunlight,dome)
   connect(day.relight)
   function change(name:string){setLight(name);revision++}
@@ -297,7 +299,7 @@ export async function makeScene(){
   // El inicio coloca la cámara por su cuenta mientras está en pantalla.
   let shoot:((camera:T.PerspectiveCamera,s:State,level:number)=>void)|undefined
   const film=(next?:typeof shoot)=>{shoot=next}
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean|{x:number,z:number},load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
     crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
@@ -388,9 +390,10 @@ export async function makeScene(){
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
-    const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
+    const mark=showBuoy===true?buoy:showBuoy||undefined
+    const buoyY=mark?surfaceY(mark.x-cx,mark.z-cz):undefined
     marker.visible=buoyY!==undefined
-    if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
+    if(mark&&buoyY!==undefined)marker.position.set(mark.x,buoyY,mark.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
@@ -537,6 +540,9 @@ export async function makeScene(){
     shadeTraffic(cx,cz)
     tint.needsUpdate=true
     bg.position.copy(camera.position)
+    const hit=weather.stormy?strike(s.time):undefined
+    weather.flash(hit?.level??0,sparks.update(weather.stormy,camera,hit))
+    rainfall.update(weather.stormy,camera,s.time,wind?.from??s.chopFrom,wind?.wind??12,squall(s.time),(x,z)=>wave(x,z,s.time,s.chop))
     night.update(nightfall.value>0,camera,s,boat,s.time,level,scene.fog instanceof T.FogExp2?scene.fog.density:0,buoyY===undefined?undefined:marker.position)
     // Close views need finer texels on the deck and the faces.
     const reach=portrait||inspect||rigView?4.2:closeUp||onboard?8.5*scale:shadowReach*scale

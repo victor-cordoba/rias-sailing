@@ -36,9 +36,11 @@ export function moonlit<M extends Unlit>(material:M){
   material.addEventListener('dispose',()=>unlit.delete(material))
   return material
 }
-export function nightLevel(night:boolean){
+/** `share` is how much of the daylight is left for what shines by itself:
+    all of it under a clear sky, less under a storm, a trace at night. */
+export function nightLevel(night:boolean,share=night?.05:1){
   nightfall.value=night?1:0
-  skyShare.value=night?.05:1
+  skyShare.value=share
   for(const apply of unlit.values())apply()
 }
 

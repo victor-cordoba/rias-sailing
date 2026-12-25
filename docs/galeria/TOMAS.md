@@ -12,7 +12,7 @@ Cada entrada de [tomas.json](tomas.json) es una foto de la [galería](README.md)
 | `rumbo` | Rumbo del barco, en grados |
 | `twa` | Ángulo del viento respecto a la proa. Positivo: entra por estribor y la tripulación va a estribor |
 | `viento` | Nudos de viento, 12 si no se dice |
-| `luz` | `noon`, `afternoon`, `sunset`, `night` o `mist` |
+| `luz` | `dawn`, `noon`, `afternoon`, `sunset`, `night`, `mist`, `fog` o `storm`. Con `storm`, `estado.time` elige el segundo del reloj: hay rayos buenos en 41,9 y 61,3 |
 | `vela` | Vela del pañol: `leon`, `percebe`, `solpor`, `regata`, `galicia` o `clasica` |
 | `spi` | Spinnaker izado, por su diseño: `sol`, `santiago`, `pinta`, `polbo`, `marejada` o `verbena` |
 | `trapecio` | En el Cat 16: `deck`, `one` o `both` |

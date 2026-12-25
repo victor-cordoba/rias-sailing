@@ -21,7 +21,7 @@ def decimate(ob,tris):
     if n>tris:
         active(ob);m=ob.modifiers.new('d','DECIMATE');m.ratio=tris/n;bpy.ops.object.modifier_apply(modifier='d')
 B=p.body[:13380];G=p.G[:13380];gi=lambda *n:G[:,[i for i,x in enumerate(BONES) if x.split('.')[0] in n]].sum(1)
-az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id!='patoso' else 9)
+az=np.arctan2(B[:,0],-(B[:,1]-H.c[1]));el=np.arctan2(B[:,2]-H.c[2],np.hypot(B[:,0],B[:,1]-H.c[1]));under=el>np.array([brim(a) for a in az])+(.20 if id not in('patoso','sobrina','ventas') else 9) # her parting shows the scalp
 if id=='gabi':
     from hair import opening
     under&=~np.array([opening(q,H,.08) for q in B])

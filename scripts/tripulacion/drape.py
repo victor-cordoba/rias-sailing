@@ -119,7 +119,8 @@ for k in ('trousers','jacket'):
     if k=='jacket':Q,M=unfold(I['T'],I['R'],Q,M)
     Wm=np.zeros((len(own),4,4))
     for a in range(4):Wm+=weight[own,a,None,None]*inv[skin[own,a]]
-    back=np.linalg.inv(Wm);x=np.einsum('vij,vj->vi',back[:,:3,:3],Q[v])+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],M[v]);m/=np.linalg.norm(m,axis=1,keepdims=True)
+    back=np.linalg.inv(Wm);x=np.einsum('vij,vj->vi',back[:,:3,:3],Q[v])+back[:,:3,3];m=np.einsum('vij,vj->vi',back[:,:3,:3],M[v]);n_=np.linalg.norm(m,axis=1,keepdims=True);bad=~(n_[:,0]>1e-6);m=np.where(bad[:,None],I['N'][v] if 'N' in I else [0,0,1.],m/np.maximum(n_,1e-9)) # a vertex left without a normal keeps the seated one
+    if bad.any():print(k,'sin normal',int(bad.sum()))
     f=np.ones(len(own)) if k=='trousers' else 1-smooth01(*((neck-.27,neck-.18) if loose else (hip+.13,hip+.21)),I['R'][v][:,2]);f=f*(k=='trousers' or 1)
     if k=='jacket':
         arm=sum(weight[own,a]*np.array([H['bones'][s].startswith(('ua','fa','hand')) for s in skin[own,a]]) for a in range(4));f=f*(1-smooth01(.05,.35,arm))

@@ -111,6 +111,10 @@ En navegación libre, una isla o un monte a barlovento quita viento, y lo que ll
 
 En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
 
+### Elige la hora, la niebla o la tormenta
+
+En **Ajustes → Tiempo → Hora y cielo** hay ocho cielos. Cuatro son horas del día: **Amanecer**, con el sol saliendo por detrás de Vigo, **Mediodía**, **Tarde** y **Puesta de sol**. **Luna llena** es la noche. Los otros tres son tiempo cubierto: **Bruma** deja ver la otra orilla, **Niebla** la tapa a media milla y **Tormenta** trae nubes bajas y oscuras, lluvia y rayos. Cada rayo cae a una distancia, entre medio kilómetro y cinco y medio: los cercanos se ven bajar de la nube al mar con sus ramas y alumbran el barco desde su lado, y otros se quedan dentro de la nube. El trueno llega después, a tres segundos por kilómetro: cuenta los segundos desde el destello y sabrás lo lejos que cayó. De cerca restalla y luego rueda; de lejos solo se oye el rumor. Con tormenta, el viento que hayas puesto sopla a rachas de hasta dos quintos más, que escoran el barco, levantan el mar, espesan la lluvia y silban en la jarcia. La lluvia se oye y pica el agua alrededor. Los demás cielos no cambian el viento ni el mar. La lluvia no moja la cubierta, y con niebla los faros siguen apagados.
+
 ### Cambia la vela del ILCA
 
 Con el ILCA, en **Ajustes → Barco → Vela** eliges el paño: León (roja, con el león blanco coronado y el aspa de Borgoña arriba), Percebe, Solpor (la puesta de sol tras las Cíes), Regata (negra de carbono con rojo y gualda), Galicia (blanca con la banda azul y una cruz de Santiago) o la Clásica blanca con Gaspar. Solo cambia el aspecto, y el juego recuerda la última.
@@ -249,6 +253,8 @@ La tarjeta **Ría de Vigo** muestra el barco, la derrota y la distancia a la ref
 - **Mayor**. Toca el cabo y arrastra hacia abajo para cazar. Desliza hacia arriba para amollar. Puedes levantar el dedo y volver a coger el cabo sin cambiar el ajuste. La mordaza mantiene lo cazado. Prueba ambas manos a la vez. En Paseo, el ajuste automático de la mayor desactiva este gesto.
 
 ## Escuela de vela
+
+En el menú del logo, **Escuela de vela** abre el curso: **Rumbos y velas**, **Trasluchar** y **Ceñir hasta la boya**. Cada lección da las órdenes una a una, arriba a la izquierda, y pasa a la siguiente cuando la cumples. Al terminar bien ofrece la lección siguiente; si acaba con aviso, **Repetir la lección**. El curso recuerda en tu dispositivo las que ya has hecho.
 
 En **Ajustes → Barco**, activa **Mayor automática** para que la mayor se ajuste sola, o déjala apagada para llevar tú la escota. La escuela siempre usa trimado manual. El consejo de trimado y la VMG al viento se calculan con el modelo actual. Puedes cambiar la iluminación y la resolución de la imagen.
 

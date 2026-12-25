@@ -49,9 +49,9 @@
 
 ## En cifras
 
-<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="438 commits, 33 pull requests, 37 versiones, 563 pruebas automáticas, 36 700 líneas de TypeScript y unas 40 horas con actividad"></p>
+<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="711 commits, 33 pull requests, 43 versiones, 671 pruebas automáticas, 45 300 líneas de TypeScript y unas 40 horas con actividad"></p>
 
-Son datos tomados al preparar la 0.21.0, el 24 de diciembre de 2026.
+Son datos tomados al preparar la 0.27.0, el 24 de diciembre de 2026. Las horas son las que se estimaron con la 0.21.0 y no se han vuelto a calcular.
 
 > **De dónde salen las 40 horas.** Son una estimación. Nadie llevó un reloj. Hemos tomado la hora de 345 commits de todas las ramas, sin contar fusiones, y hemos sumado el tiempo entre uno y el siguiente cuando pasan 60 minutos o menos. Salen 39,3 horas. Con un límite de 45 minutos salen 35,0 y con uno de 90, 40,6.
 >
@@ -100,8 +100,11 @@ flowchart LR
 | 23 dic, 14:43 | 0.18.0 | El mar nuevo, con fondo real y luz en cada píxel. |
 | 23 dic, 20:41 | 0.19.0 | Infiesta a bordo, Gaspar sentado y la historia de Fariña Express. |
 | 24 dic | 0.20.0 → 0.21.0 | Edificios y relieve reales, spinnaker, motor, rizos y noche con luna y faros. |
+| 24 dic | 0.22.0 → 0.24.0 | Cámaras en un botón, inicio «Regata», ajustes nuevos, varadas, más costa hasta Panxón y un aparejo que choca. |
+| 24 dic | 0.25.0 → 0.26.0 | Pirata Fracasado, velas de color, barcos comparados con fotos reales, poleas que giran y un segundo tripulante a elegir. |
+| 24 dic | 0.27.0 | Escuela de vela con tres lecciones, amanecer, niebla y tormenta con rayos y truenos. |
 
-📒 **[Los 438 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
+📒 **[Los 711 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -299,7 +302,7 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 
 ## Cómo lo probamos
 
-- **563 pruebas automáticas** de física, costa, choques, regata y modelos.
+- **671 pruebas automáticas** de física, costa, choques, regata y modelos.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.

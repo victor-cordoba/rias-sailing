@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.27.0 · Escuela de vela, amanecer, niebla y tormenta
+
+- **Escuela de vela**. En el menú del logo, **Escuela de vela** abre el curso con tres lecciones guiadas orden a orden: **Rumbos y velas**, **Trasluchar** y **Ceñir hasta la boya**. Recuerda las que has hecho y, al terminar una, ofrece la siguiente.
+- **Amanecer, niebla y tormenta**. En Ajustes, **Hora y cielo** tiene ahora ocho cielos. El amanecer sale rosa por detrás de la ría, la niebla tapa la otra orilla y la tormenta trae nubes negras y lluvia que cae con el viento y pica el agua.
+- **Tormenta con truenos**. Los rayos bajan al mar o se quedan en la nube, alumbran desde su lado y el trueno llega después, más tarde cuanto más lejos cae. El viento viene a rachas, la lluvia aprieta con ellas y se oye llover y silbar la jarcia.
+
 ## 0.26.0 · Poleas de verdad, cascos reales y el segundo de a bordo
 
 - **Elige también al segundo**. En el Cat 16 y en el ejercicio de hombre al agua van dos: el selector de tripulación enseña «Al timón» y «De segundo», y un solo «¡A bordo!» embarca a los dos. Nadie va dos veces y la pareja se recuerda.
