@@ -14,6 +14,7 @@ def assemble(id):
         setco(jk,q)
     parts={'skin':skin,'jacket':jk,'trousers':tr};bpy.context.view_layer.update()
     e={'bubba':BUCKET,'nico':HEADBAND,'wilmer':HEADBAND,'sito':HEADBAND,'capitan':tilt(20,7,-6),'pirata':tilt(23,7,-8),'nemo':tilt(17,3,-13),'gabi':__import__('hair').CAP,'infiesta':COWBOY,'patoso':HEADBAND}[id]
+    if not p.P.get('sombrero',True):e=lambda a:1.45 # bareheaded: nothing lies under a brim
     made=p.P.get('cabeza') # a generated head brings its own hair, hat and eyes
     if not made:
         for o in hats(p,H):parts[o.name]=o
@@ -27,6 +28,7 @@ def assemble(id):
         z=p.h('neck01')[2]
         for o in studs(p,jk,[(s*.055,z-d) for s in (-1,1) for d in (.19,.28,.37)],.0105,'gilt'):parts[o.name]=o
     if id in('gabi','infiesta','patoso','sito','nico'):__import__('ropa').dress_up(id,p,parts)
+    if id=='bubba':parts['cord']=__import__('ropa').hoops(p)
     hs,fn=([],dict(beard=None,moustache=lambda x,n:0,scalp=lambda x,n:0)) if made else groom(p,skin,H,e) if 'cara' in p.P else hairs(p,skin,H,e)
     for i,(k,s,_) in enumerate(hs):
         me=bpy.data.meshes.new('hair');me.from_pydata(s['v'].tolist(),[],s['f'].tolist());

@@ -73,7 +73,7 @@ for k,i in part.items():
         if k=='head':
             w=np.exp(-((q[:,0]/.021)**2+((q[:,2]-D['nose'][2]-.008)/.017)**2+((q[:,1]-D['nose'][1]+.01)/.03)**2))*.55+np.exp(-(((abs(q[:,0])-.045)/.017)**2+((q[:,2]-D['nose'][2]+.002)/.017)**2))*.42*(q[:,1]<-.06)+np.exp(-((abs(q[:,0])-.082)/.012)**2)*.35
             c=c*(1-w[:,None]*np.array([.03,.26,.24]))
-            hc=np.array({'bubba':(.060,.036,.024),'nico':(.030,.019,.014),'wilmer':(.026,.017,.013),'sito':(.036,.023,.017),'capitan':(.52,.50,.47),'nemo':(.10,.065,.045),'gabi':(.038,.025,.019),'patoso':(.045,.029,.021),'infiesta':(.075,.045,.030),'pirata':(.030,.024,.021)}[id]);d=np.clip(ex[:,0]*(1.5 if CARA else 1),0,1)*np.clip((({'gabi':.86,'infiesta':.92}.get(id,.74)+.2*(q[:,2]>D['eye'][2]+.02)) if CARA and k=='head' else {'gabi':.80,'sito':.88}.get(id,.62))+.12*a2,0,.96);c=c*(1-d[:,None])+hc*d[:,None]
+            hc=np.array({'bubba':(.085,.052,.033),'nico':(.030,.019,.014),'wilmer':(.026,.017,.013),'sito':(.036,.023,.017),'capitan':(.52,.50,.47),'nemo':(.10,.065,.045),'gabi':(.038,.025,.019),'patoso':(.045,.029,.021),'infiesta':(.075,.045,.030),'pirata':(.030,.024,.021)}[id]);d=np.clip(ex[:,0]*(1.5 if CARA else 1),0,1)*np.clip((({'gabi':.86,'infiesta':.92}.get(id,.74)+.2*(q[:,2]>D['eye'][2]+.02)) if CARA and k=='head' else {'gabi':.80,'sito':.88}.get(id,.62))+.12*a2,0,.96);c=c*(1-d[:,None])+hc*d[:,None]
         if k=='head':
             if CARA and not MADE:
                 # brows between their measured edges, lash line and a soft lid shadow
@@ -81,9 +81,9 @@ for k,i in part.items():
                 hc=np.array({'nico':(.026,.017,.013),'wilmer':(.022,.015,.012),'sito':(.036,.022,.016),'gabi':(.040,.025,.019),'infiesta':(.085,.05,.032)}.get(id,(.055,.034,.024)))
                 for (Ue,Le) in D['edges']:
                     sg=np.sign(Ue[0,0]);ax=q[:,0]*sg;u,l=Ue[:,0]*sg,Le[:,0]*sg;i0,i1=min(u[0],l[0])-.001,u[-1]+.002;t=(ax-i0)/(i1-i0);hi=np.interp(ax,u,Ue[:,2]);lo=np.interp(ax,l,Le[:,2]);cc,hh=(hi+lo)/2,(hi-lo)/2*(1.05-.35*np.clip(t,0,1))+.0006
-                    d=np.clip(1.5-abs(q[:,2]-cc)/hh,0,1)*ss(0,.12,t)*(1-ss(.84,1,t))*(q[:,1]<D['eye'][1]+.03)*np.clip(.40+.16*a2,0,.8);c=c*(1-d[:,None])+hc*d[:,None]
+                    d=np.clip(1.5-abs(q[:,2]-cc)/hh,0,1)*ss(0,.12,t)*(1-ss(.84,1,t))*(q[:,1]<D['eye'][1]+.03)*np.clip((.26 if id=='bubba' else .40)+.16*a2,0,.8);c=c*(1-d[:,None])+hc*d[:,None]
                 for L_,wd,am in zip(D['lids'],(.0011,.0011,.0007,.0007),(.85,.85,.45,.45)):
-                    d=cKDTree(L_).query(q)[0];m=am*np.exp(-(d/wd)**2)+.16*np.exp(-(d/.0045)**2);c=c*(1-m[:,None]*np.array([.80,.88,.90]))
+                    d=cKDTree(L_).query(q)[0];m=am*np.exp(-(d/wd)**2)+(.06 if id=='bubba' else .16)*np.exp(-(d/.0045)**2);c=c*(1-m[:,None]*np.array([.80,.88,.90]))
             elif not MADE:
                 ax=abs(q[:,0]);t=(ax-.010)/.040;zb=D['eye'][2]+.0165+.0065*np.sin(np.minimum(1,t*1.25)*np.pi*.62)-.0035*t;d=np.clip(1-abs(q[:,2]-zb)/(.0066*(1-.5*np.clip(t,0,1))),0,1)*ss(-.04,.08,t)*(1-ss(.85,1.02,t))*(q[:,1]<D['eye'][1]+.02)*.62;c=c*(1-d[:,None])+hc*.8*d[:,None]
             c=c*1.10

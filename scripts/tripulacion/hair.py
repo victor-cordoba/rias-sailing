@@ -65,7 +65,7 @@ STYLE={
  'infiesta':dict(col=(.205,.106,.052),az=(0,.30,.60,.85,1.05,1.18),z=(.026,.026,.022,.006,-.022,-.040),count=2300,width=.0105),
  'pirata':dict(col=(.082,.049,.033),az=(0,.30,.60,.85,1.05,1.18),z=(.02,.02,.016,.0,-.026,-.05),count=2500,width=.0062),
  # chestnut, gathered at the nape, with curly locks that work loose
- 'bubba':dict(col=(.085,.050,.032),az=(0,.30,.60,.85,1.02,1.14),z=(.018,.018,.014,-.002,-.026,-.050),count=3400,width=.0075),
+ 'bubba':dict(col=(.150,.088,.052),az=(0,.30,.60,.85,1.02,1.14),z=(.018,.018,.014,-.002,-.026,-.050),count=1900,width=.0115),
  'gabi':dict(col=(.050,.031,.023),az=(0,.30,.60,.85,1.02,1.14),z=(.006,.006,.004,-.006,-.020,-.046),count=1700,width=.0075)}
 def opening(x,H,g=0):
     """Half-moon over the strap of a cap worn backwards."""
@@ -131,14 +131,16 @@ def groom(p,skin,H,brim):
             seg=8;L=(.050+.018*rng.uniform(0,1,n))*rng.uniform(.75,1.15,n);v=N*.85+radial*.35+down*.55+back*.25+tw[k]*.42+J(.06);fall=.34;amp,wl=.0066,.030;gap=.0045;hug=.0
         elif id=='wilmer': # springy curls, higher on the crown
             seg=8;nape=np.clip(-np.cos(az),0,1);L=(.040+.016*up+.026*nape)*rng.uniform(.7,1.15,n);v=N*.95+radial*.25+back*.20+down*(.25+.55*nape)[:,None]+tw[k]*.40+J(.06);fall=.22;amp,wl=.0058,.026;gap=.0045;hug=.0
-        elif id=='bubba': # drawn back to the nape below the hat; one lock in eight escapes in a curl
-            seg=8;nape=np.clip(-np.cos(az),0,1);loose=((rng.random(K)<.14)[k])|(rng.random(n)<.03);L=np.where(loose,.085,.060+.030*nape)*rng.uniform(.75,1.15,n);v=back*(.9*(1-nape))[:,None]+down*(.75+.5*nape)[:,None]-radial*(.25*nape)[:,None]+N*.12+tw[k]*np.where(loose,.45,.14)[:,None]+J(.05);fall=.40;amp,wl=np.where(loose,.0075,.0030)[:,None],np.where(loose,.030,.060);gap=.0045;hug=.25
+        elif id=='bubba': # combed back over the skull and gathered low on the nape; a few locks at the temples work loose in curls
+            seg=10;knot=H.c+np.array([0,.088,-.070]);loose=((rng.random(K)<.30)[k])&(front>.15)&(up<.75)&(abs(az)>.5);reach=np.linalg.norm(knot-P,axis=1);L=np.where(loose,.115,reach*1.22+.035)*rng.uniform(.92,1.08,n)
+            v=np.where(loose[:,None],down+radial*.35+N*.25+tw[k]*.45,(knot-P)/reach[:,None]+N*.35+tw[k]*.06)+J(.04);fall=np.where(loose,.40,.0)[:,None];amp,wl=np.where(loose,.0075,.0016)[:,None],np.where(loose,.030,.070);gap=.0062;hug=.85
         else: # loose waves that tumble over the band
             seg=7;nape=np.clip(-np.cos(az),0,1);L=(.052+.020*nape)*rng.uniform(.62,1.15,n);v=N*.30+back*(.50*(1-nape))[:,None]+down+tw[k]*.24+J(.05);fall=.55;amp,wl=.0058,.052;gap=.0055;hug=.0
         ff=0*up[:,None];v=v+ff*(back*.55+np.array([0,0,.12])+np.array([.25,0,0]));v/=np.linalg.norm(v,axis=1,keepdims=True);q=P-N*.0008;path=[q.copy()];step=(L/seg)[:,None]
         a1=np.cross(v,radial+1e-3);a1/=np.linalg.norm(a1,axis=1,keepdims=True)
         for i in range(seg):
             t=(i+1)/seg;v=v+down*fall*(.4+t)*(1-.45*ff);
+            if id=='bubba':to=knot-q;to/=np.maximum(1e-6,np.linalg.norm(to,axis=1,keepdims=True));v=np.where(loose[:,None],v,v*.5+to*.5) # every lock heads for the knot
             near=[tree.find_nearest(Vector(x)) for x in q];b=np.array([h[0] for h in near]);nn=np.array([h[1] for h in near]);v=v-nn*(np.maximum(0,(v*nn).sum(1,keepdims=True))*hug);v/=np.linalg.norm(v,axis=1,keepdims=True);q=q+v*step
             c=np.zeros((K,3));w=np.zeros(K);np.add.at(c,k,q);np.add.at(w,k,1);c/=np.maximum(1,w)[:,None];q=q+(c[k]-q)*(.09 if id in('patoso','nico') else .15)*t
             near=[tree.find_nearest(Vector(x)) for x in q];b=np.array([h[0] for h in near]);nn=np.array([h[1] for h in near]);g=((q-b)*nn).sum(1);need=gap*(.5+.8*t)*(1+.9*((np.arange(n)%5)/5));q=q+nn*np.maximum(0,need-g)[:,None]

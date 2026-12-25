@@ -32,7 +32,7 @@ def stand(ob,off,smooth,**k):
     if ob.name=='jacket':pin=np.where(R[:,2]<hip+.10,0.,pin);pin=np.maximum(pin,smooth01(*((neck-.25,neck-.16) if loose else (hip+.24,hip+.34)),R[:,2])) # above that the seated cloth is good
     simulate(ob,body,pin,frames=frames,**k)
 tr,jk=O['trousers'],O['jacket']
-leg=(lambda R:0) if id=='pirata' else straight(p,*((.092,.092) if bare else ()))
+leg=(lambda R:0) if id=='pirata' else straight(p,*((.092,.092) if bare else LEG.get(p.P.get('prenda'),())))
 stand(tr,lambda R:.013+.006*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),14,**(dict(grow=-.06,bend=2.5,gravity=.8) if id=='pirata' else dict(grow=-.045,bend=2.5,gravity=1,stiff=24)));even_edge(tr,3)
 if not bare and id!='pirata':cuff(tr,p,False)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
