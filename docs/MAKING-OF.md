@@ -105,6 +105,7 @@ flowchart LR
 | 24 Dec | 0.27.0 | Sailing school with three lessons, dawn, fog and a storm with lightning and thunder. |
 | 25 Dec | 0.28.0 | Docking alongside and stern-to at the Náutico in Vigo and the Monte Real in Baiona, and more room for the J/80 crew when racing. |
 | 25 Dec | 0.29.0 | A family of orcas that swims alongside or goes for the rudder, three friends adrift in a tiny inflatable, and the same three as racing crew. |
+| 25 Dec | 0.30.0 | Softer foam along the hull, a stronger three-line wake and natural arms for the three friends. |
 
 📒 **[All 778 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 

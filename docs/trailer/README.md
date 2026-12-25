@@ -65,7 +65,7 @@ Todo lo que se ve está grabado dentro del propio juego, fotograma a fotograma, 
 ## Lo que es solo del tráiler
 
 - La regata del juego tiene tres rivales con velas blancas a franjas. Los diez barcos y las velas teñidas del plano 15 los pone la grabadora.
-- El gesto de los planos 10 y 11 no está en el juego: se grabó desde una rama de trabajo. Las tres compañeras no se pueden elegir en el selector; en el juego salen en la regata del J/80 y en la barca hinchable, desde la 0.29.0.
+- El gesto de los planos 10 y 11 no sale en la partida: solo lo pide la grabadora. Las tres compañeras no se pueden elegir en el selector; en el juego salen en la regata del J/80 y en la barca hinchable, desde la 0.29.0.
 - Las gaviotas del principio son las del juego, subidas de volumen, y los truenos van adelantados algo más de un segundo para que caigan dentro de su plano.
 
 ## Lo que queda lejos del encargo

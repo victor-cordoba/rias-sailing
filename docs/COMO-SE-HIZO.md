@@ -105,6 +105,7 @@ flowchart LR
 | 24 dic | 0.27.0 | Escuela de vela con tres lecciones, amanecer, niebla y tormenta con rayos y truenos. |
 | 25 dic | 0.28.0 | Atraque de costado y de popa en el Náutico de Vigo y en el Monte Real de Baiona, y más sitio para la tripulación del J/80 en regata. |
 | 25 dic | 0.29.0 | Una familia de orcas que acompaña al barco o va a por el timón, tres amigas a la deriva en una hinchable y las mismas tres de tripulantes en regata. |
+| 25 dic | 0.30.0 | Espuma más suave pegada al casco, estela de tres líneas más marcada y brazos naturales en las tres amigas. |
 
 📒 **[Los 778 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
