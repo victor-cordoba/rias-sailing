@@ -48,7 +48,7 @@ test('Cada lección plantea su regla, con casos de ceder y de seguir a rumbo',()
     assert.ok(l.brief.endsWith('.')&&l.about.endsWith('.'))
   }
   const by=id=>all.find(x=>x.c.id===id).e
-  // Los casos que enseñan que el alcance manda sobre la mura.
+  // Los casos que enseñan que el alcance manda sobre la amura.
   assert.deepEqual([by('alcanzo-estribor').tacks,by('alcanzo-estribor').gives],[{me:1,them:-1},'me'])
   assert.deepEqual([by('me-alcanzan-babor').tacks,by('me-alcanzan-babor').gives],[{me:-1,them:1},'them'])
   assert.deepEqual(by('estribor-largo').tacks,{me:1,them:-1})

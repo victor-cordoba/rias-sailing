@@ -287,7 +287,7 @@ Las dos primeras lecciones se hacen en el barco que lleves. Las otras dos pasan 
 
 Los términos son los de la unidad 1, «Nomenclatura náutica», del temario oficial del PER. Las explicaciones son del juego y no sustituyen al temario. El progreso se guarda solo en el dispositivo, sin cuenta.
 
-Debajo están las **preferencias de paso entre veleros**, en tres lecciones: **Distinta mura**, **Misma mura** y **Barco que alcanza**. Tu barco y otro velero navegan hacia el mismo punto. Arriba a la derecha los ves desde lo alto, con el viento llegando desde arriba y la vela de cada uno a su banda. Antes de que se acabe la barra eliges **Cedo el paso** o **Sigo a rumbo**. Después ves la maniobra de quien se aparta y la explicación, con la regla del RIPA citada tal cual. Un cruce fallado, o sin contestar a tiempo, vuelve a salir.
+Debajo están las **preferencias de paso entre veleros**, en tres lecciones: **Distinta amura**, **Misma amura** y **Barco que alcanza**. Tu barco y otro velero navegan hacia el mismo punto. Arriba a la derecha los ves desde lo alto, con el viento llegando desde arriba y la vela de cada uno a su banda. Antes de que se acabe la barra eliges **Cedo el paso** o **Sigo a rumbo**. Después ves la maniobra de quien se aparta y la explicación, con la regla del RIPA citada tal cual. Un cruce fallado, o sin contestar a tiempo, vuelve a salir.
 
 Son las reglas 12, 13, 16 y 17 del Reglamento Internacional para Prevenir los Abordajes, que entran en la unidad 6 del temario. Solo hay veleros a la vista uno del otro: no salen barcos de motor, pesqueros ni luces.
 

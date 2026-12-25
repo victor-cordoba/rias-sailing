@@ -1,5 +1,5 @@
 // A simulated student takes the PER crossings on a phone-sized screen:
-// distinta mura, misma mura and barco que alcanza. It works out each answer
+// distinta amura, misma amura and barco que alcanza. It works out each answer
 // from the rules in per-cruces.ts; with FALLOS=1 it first answers one
 // meeting wrong and lets another run out of time.
 // Usage: node scripts/per/cruces.mjs [ancho alto] · WEBGPU=1 for Dawn.

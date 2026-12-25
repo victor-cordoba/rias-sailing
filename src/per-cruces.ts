@@ -77,11 +77,11 @@ export type CrossingLesson={id:string,title:string,about:string,
   /** What to know before the first meeting. */
   brief:string,rule:RuleId,cases:readonly Case[]}
 export const crossings=[
-  {id:'distinta',title:'Distinta mura',about:'Uno recibe el viento por babor y el otro por estribor.',rule:'12ai',
+  {id:'distinta',title:'Distinta amura',about:'Uno recibe el viento por babor y el otro por estribor.',rule:'12ai',
     brief:'Mira por qué banda recibe el viento cada uno: es la contraria a la que lleva la botavara. Si son bandas contrarias, se aparta quien lo recibe por babor.',
     cases:[one('babor-cine',235,-50,3.1,50,3.1),one('estribor-cine',320,50,3.1,-50,3.1),
       one('babor-traves',20,-92,3.6,46,3),one('estribor-largo',250,128,3.4,-47,3)]},
-  {id:'misma',title:'Misma mura',about:'Los dos reciben el viento por la misma banda.',rule:'12aii',
+  {id:'misma',title:'Misma amura',about:'Los dos reciben el viento por la misma banda.',rule:'12aii',
     brief:'Si los dos recibís el viento por la misma banda, se aparta el que está a barlovento, el más cercano a donde nace el viento. El de sotavento sigue a rumbo.',
     cases:[one('barlovento-estribor',300,104,3.5,47,3),one('sotavento-estribor',225,47,3,104,3.5),
       one('barlovento-babor',30,-110,3.5,-50,3),one('sotavento-babor',265,-50,3,-110,3.5)]},
