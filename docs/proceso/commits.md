@@ -2,15 +2,51 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 799 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 817 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 799 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 817 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.30.0 · Up to 0.30.0
+## Hasta la 0.31.0 · Up to 0.31.0
 
-Los 361 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 379 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 361 commits, grouped by the version being worked on.
+The next 379 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.31.0</strong> · 1 commits · 25/12 08:52 → 25/12 08:52</summary>
+
+- `08:52` [`1bffaeb`](https://github.com/victor-cordoba/rias-sailing/commit/1bffaeb38e2452280a0b941aebdbb3220c1552a2) ⚓ Numera la 0.31.0: spinnaker en regata, averías con niebla súbita, entrenamiento PER y prismáticos con aumento
+
+</details>
+
+<details>
+<summary><strong>0.30.0</strong> · 12 commits · 25/12 05:30 → 25/12 07:37</summary>
+
+- `05:30` [`5ead482`](https://github.com/victor-cordoba/rias-sailing/commit/5ead482a77be5e9622ed932c1ed4ecfc1deae1c9) ⚓ Añade al diario los últimos commits de la 0.30.0
+- `05:33` [`eaf3a92`](https://github.com/victor-cordoba/rias-sailing/commit/eaf3a922e6bf71062ab70696b7f83dccedbaa49f) ⚓ Anota la publicación de la 0.30.0
+- `06:14` [`447715c`](https://github.com/victor-cordoba/rias-sailing/commit/447715c8c13e3b396094796ff07c591460b70e0f) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-k1wd2f
+- `06:16` [`d3a160c`](https://github.com/victor-cordoba/rias-sailing/commit/d3a160c242b116c3de4a7c900a4393d0c51f4e50) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-3lqsjc
+- `06:28` [`9888b57`](https://github.com/victor-cordoba/rias-sailing/commit/9888b5797f4975ddffd0491a13fa0707b1edaba3) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-ezbvoz
+- `07:22` [`ec5f9f9`](https://github.com/victor-cordoba/rias-sailing/commit/ec5f9f9b7b8a64b492b10c9edf5c7501a8408731) ⚓ Hace que el aviso de partida retomada se vaya solo a los 6 segundos
+- `07:36` [`07e1c8a`](https://github.com/victor-cordoba/rias-sailing/commit/07e1c8a14e318926103e78d823c4a6eccf1176d6) ⚓ Prismáticos · Ampliar y reducir de 2 a 12 aumentos, con campo redondo y retícula
+- `07:37` [`5f9b79c`](https://github.com/victor-cordoba/rias-sailing/commit/5f9b79cb2fe7394d5f9d747635712060d7c095a7) ⚓ Une kti1ry
+- `07:37` [`980aedd`](https://github.com/victor-cordoba/rias-sailing/commit/980aeddb7cf1c8c4430fdef6c8dbb282da0d657b) ⚓ Une 3lqsjc
+- `07:37` [`9969800`](https://github.com/victor-cordoba/rias-sailing/commit/996980073b07a011205adbef671061cf0632302f) ⚓ Une ezbvoz
+- `07:37` [`c56cb99`](https://github.com/victor-cordoba/rias-sailing/commit/c56cb99aa147b9daf8f0af8e3fd0f3f771f21fa8) ⚓ Une k1wd2f
+- `07:37` [`d329cb4`](https://github.com/victor-cordoba/rias-sailing/commit/d329cb4bc7a1c03f6949ec18afc0cda30cbd6970) ⚓ Une 9o2dy6
+
+</details>
+
+<details>
+<summary><strong>0.29.0</strong> · 5 commits · 25/12 05:35 → 25/12 06:28</summary>
+
+- `05:35` [`60a2ea0`](https://github.com/victor-cordoba/rias-sailing/commit/60a2ea0762bee8310c4c103a01508eac952b8435) ⚓ Añade vía de agua, fallo eléctrico y niebla súbita en navegación libre
+- `06:13` [`d31a76b`](https://github.com/victor-cordoba/rias-sailing/commit/d31a76bf9e12fa16b92d5aba1ae4fdc4da0034f4) ⚓ Avisa al salir del banco de niebla y apaga también la tarjeta de situación
+- `06:14` [`3c3fb0d`](https://github.com/victor-cordoba/rias-sailing/commit/3c3fb0d174b954e38e72cb8447bf36cd2ffb9f9f) ⚓ Lleva el spinnaker a la regata: lo iza el jugador y lo llevan los rivales
+- `06:16` [`91ac279`](https://github.com/victor-cordoba/rias-sailing/commit/91ac2796c8f66d36972b1e919bd6780ba27f93ee) ⚓ Deja probar el banco de niebla en el banco de cielos
+- `06:28` [`305b39b`](https://github.com/victor-cordoba/rias-sailing/commit/305b39bc788f7d3badc024d6e0d1987790476e1f) ⚓ Añade el entrenamiento PER con las partes del barco
+
+</details>
 
 <details>
 <summary><strong>0.30.0</strong> · 3 commits · 25/12 05:29 → 25/12 05:30</summary>
