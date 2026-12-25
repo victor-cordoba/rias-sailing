@@ -15,7 +15,7 @@ import type {State} from './sim.ts'
 // Everything is a function of the clock, so a pause or a recording holds it.
 export type Adrift={x:number,z:number,heading:number,start:number}
 export type Seat='bow'|'oars'|'stern'
-export const friends:readonly {id:BodyId,seat:Seat}[]=[{id:'sobrina',seat:'bow'},{id:'bubba',seat:'oars'}]
+export const friends:readonly {id:BodyId,seat:Seat}[]=[{id:'sobrina',seat:'bow'},{id:'bubba',seat:'oars'},{id:'ventas',seat:'stern'}]
 
 const {sin,cos,PI}=Math,rad=PI/180,tau=2*PI
 const ease=(v:number)=>smooth(0,1,v)
