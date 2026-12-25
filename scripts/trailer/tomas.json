@@ -1,0 +1,728 @@
+{
+"rande-dron": {
+"salida": "Puente de Rande",
+"barco": "oceanis",
+"patron": "patoso",
+"segundo": "gabi",
+"rumbo": 265,
+"twa": 60,
+"luz": "sunset",
+"x": 6150,
+"z": -5180,
+"mira": 3,
+"claves": [
+{
+"u": 0,
+"az": 80,
+"dist": 700,
+"alto": 102,
+"fov": 50
+},
+{
+"u": 0.45,
+"az": 84,
+"dist": 300,
+"alto": 62,
+"fov": 50
+},
+{
+"u": 0.8,
+"az": 95,
+"dist": 60,
+"alto": 14,
+"fov": 48
+},
+{
+"u": 1,
+"az": 118,
+"dist": 13,
+"alto": 3.2,
+"fov": 46
+}
+],
+"dur": 5.5
+},
+"baiona-dron": {
+"salida": "Baiona · Monterreal",
+"barco": "j80",
+"patron": "gabi",
+"rumbo": 320,
+"twa": 60,
+"luz": "afternoon",
+"mira": 4,
+"claves": [
+{
+"u": 0,
+"az": 200,
+"dist": 330,
+"alto": 110,
+"fov": 52
+},
+{
+"u": 0.5,
+"az": 222,
+"dist": 150,
+"alto": 55,
+"fov": 52
+},
+{
+"u": 1,
+"az": 252,
+"dist": 15,
+"alto": 3.5,
+"fov": 48
+}
+],
+"dur": 5.466666666666667
+},
+"gaspar-salto": {
+"salida": "Boca de la ría",
+"barco": "j80",
+"rumbo": 262,
+"twa": 60,
+"patron": "gabi",
+"viento": 13,
+"luz": "afternoon",
+"az": [
+100,
+118
+],
+"dist": [
+11,
+9
+],
+"alto": 1.8,
+"mira": 2.8,
+"fov": 55,
+"gaspar": {
+"salto": 7.5
+},
+"lado": 1.5,
+"dur": 2.7333333333333334
+},
+"infiesta-cerca": {
+"salida": "Boca de la ría",
+"barco": "cat16",
+"rumbo": 262,
+"twa": 75,
+"patron": "infiesta",
+"segundo": "pirata",
+"trapecio": "both",
+"viento": 19,
+"luz": "afternoon",
+"suave": 1,
+"az": [
+214,
+172
+],
+"dist": [
+4.6,
+11
+],
+"alto": [
+1.8,
+2.4
+],
+"mira": 1.5,
+"fov": [
+42,
+52
+],
+"dur": 2.7
+},
+"gaspar-timon": {
+"salida": "Boca de la ría",
+"barco": "j80",
+"rumbo": 262,
+"twa": 60,
+"patron": "gaspar",
+"viento": 12,
+"luz": "noon",
+"az": [
+285,
+310
+],
+"dist": [
+5.6,
+4.6
+],
+"alto": 2.3,
+"mira": 1.9,
+"fov": 45,
+"proa": -3.2,
+"dur": 2.7333333333333334
+},
+"pirata-cerca": {
+"salida": "Ante las Cíes",
+"barco": "ilca",
+"patron": "pirata",
+"vela": "regata",
+"rumbo": 200,
+"twa": 65,
+"viento": 13,
+"luz": "afternoon",
+"suave": 1,
+"az": [
+95,
+60
+],
+"dist": [
+2.6,
+9
+],
+"alto": [
+1.3,
+2.2
+],
+"mira": [
+1.3,
+2
+],
+"fov": [
+42,
+54
+],
+"proa": [
+-0.6,
+0
+],
+"dur": 2.7333333333333334
+},
+"gabi-cerca": {
+"salida": "Boca de la ría",
+"barco": "j80",
+"rumbo": 262,
+"twa": 60,
+"patron": "gabi",
+"viento": 13,
+"luz": "afternoon",
+"suave": 1,
+"az": [
+170,
+125
+],
+"dist": [
+2.8,
+10
+],
+"alto": [
+2.0,
+2.8
+],
+"mira": [
+1.7,
+2.2
+],
+"fov": [
+42,
+50
+],
+"proa": [
+-3.4,
+-1
+],
+"dur": 2.7
+},
+"patoso-cerca": {
+"salida": "Vigo · Náutico",
+"barco": "oceanis",
+"patron": "patoso",
+"rumbo": 300,
+"twa": 60,
+"luz": "afternoon",
+"suave": 1,
+"az": [
+343,
+320
+],
+"dist": [
+4,
+13
+],
+"alto": [
+2.6,
+3.6
+],
+"mira": [
+2.3,
+2.4
+],
+"fov": [
+40,
+50
+],
+"proa": [
+-4.8,
+-2
+],
+"dur": 2.7333333333333334
+},
+"gaspar-salto-2": {
+"salida": "Boca de la ría",
+"barco": "oceanis",
+"rumbo": 262,
+"twa": 60,
+"patron": "patoso",
+"viento": 14,
+"luz": "sunset",
+"az": [
+70,
+92
+],
+"dist": [
+16,
+13
+],
+"alto": 2.2,
+"mira": 3.2,
+"fov": 55,
+"gaspar": {
+"salto": 7.5
+},
+"lado": 2,
+"dur": 2.7333333333333334
+},
+"spi-santiago": {
+"salida": "Ante las Cíes",
+"barco": "j80",
+"patron": "gabi",
+"spi": "santiago",
+"rumbo": 325,
+"twa": -130,
+"viento": 14,
+"luz": "sunset",
+"az": [
+258,
+290
+],
+"dist": [
+26,
+20
+],
+"alto": [
+4,
+2.5
+],
+"mira": 7,
+"fov": 48,
+"dur": 2.7333333333333334
+},
+"cat-virada": {
+"salida": "Boca de la ría",
+"barco": "cat16",
+"rumbo": 262,
+"twa": 50,
+"patron": "infiesta",
+"segundo": "gabi",
+"trapecio": "both",
+"viento": 13,
+"luz": "afternoon",
+"az": [
+225,
+305
+],
+"dist": [
+5.2,
+6.5
+],
+"alto": [
+1.7,
+2.3
+],
+"mira": 1.4,
+"fov": 55,
+"virada": {
+"t": 0.9,
+"a": 2,
+"vel": 30
+},
+"dur": 5.433333333333334
+},
+"noche-vigo": {
+"salida": "Vigo · Náutico",
+"barco": "j80",
+"patron": "infiesta",
+"rumbo": 20,
+"twa": 70,
+"luz": "night",
+"az": [
+85,
+112
+],
+"dist": [
+28,
+22
+],
+"alto": [
+5,
+3
+],
+"mira": 9,
+"fov": 60,
+"dur": 2.7333333333333334
+},
+"farina-lancha": {
+"farina": 1,
+"desde": 1000,
+"turbo": false,
+"az": [
+205,
+160
+],
+"dist": [
+8,
+10
+],
+"alto": [
+2.4,
+3
+],
+"mira": 1.4,
+"fov": 58,
+"dur": 2.7
+},
+"farina-gaspar": {
+"farina": 1,
+"desde": 1400,
+"turbo": false,
+"camara": "juego",
+"gaspar": 0.5,
+"estado": {
+"patrol": 1
+},
+"dur": 5.466666666666667
+},
+"noche-rande": {
+"salida": "Puente de Rande",
+"barco": "j80",
+"patron": "pirata",
+"rumbo": 5,
+"twa": 60,
+"luz": "night",
+"az": [
+80,
+105
+],
+"dist": [
+30,
+24
+],
+"alto": [
+3,
+6
+],
+"mira": 10,
+"fov": 58,
+"dur": 2.7333333333333334
+},
+"estela": {
+"salida": "Boca de la ría",
+"barco": "cat16",
+"rumbo": 262,
+"twa": 80,
+"patron": "infiesta",
+"segundo": "patoso",
+"trapecio": "both",
+"viento": 20,
+"luz": "afternoon",
+"az": [
+262,
+240
+],
+"dist": [
+7,
+11
+],
+"alto": [
+1.0,
+2.2
+],
+"mira": 1.6,
+"fov": 58,
+"dur": 2.7
+},
+"gaspar-salto-3": {
+"salida": "Ante las Cíes",
+"barco": "j80",
+"patron": "pirata",
+"rumbo": 200,
+"twa": -60,
+"viento": 13,
+"luz": "sunset",
+"az": [
+300,
+278
+],
+"dist": [
+13,
+10
+],
+"alto": 1.6,
+"mira": 3,
+"fov": 58,
+"gaspar": {
+"salto": 7.5,
+"lado": -1
+},
+"dur": 2.7333333333333334
+},
+"regata-flota": {
+"salida": "Vigo · Náutico",
+"x": 670,
+"z": -325,
+"barco": "j80",
+"vela": "regata",
+"regata": 1,
+"rumbo": 345,
+"twa": 32,
+"viento": 14,
+"luz": "afternoon",
+"rivales": [
+[
+-8,
+3
+],
+[
+9,
+-7
+],
+[
+-17,
+-12
+]
+],
+"patron": "infiesta",
+"segundo": "pirata",
+"suave": 1,
+"az": [
+160,
+205
+],
+"dist": [
+58,
+24
+],
+"alto": [
+24,
+6
+],
+"mira": 3,
+"fov": 55,
+"dur": 2.7333333333333334
+},
+"regata-infiesta": {
+"salida": "Vigo · Náutico",
+"x": 670,
+"z": -325,
+"barco": "j80",
+"vela": "regata",
+"regata": 1,
+"rumbo": 345,
+"twa": 32,
+"viento": 14,
+"luz": "afternoon",
+"rivales": [
+[
+-8,
+3
+],
+[
+9,
+-7
+],
+[
+-17,
+-12
+]
+],
+"patron": "infiesta",
+"segundo": "pirata",
+"az": [
+290,
+262
+],
+"dist": [
+3.6,
+5.2
+],
+"alto": [
+2.0,
+2.3
+],
+"mira": 1.8,
+"fov": 50,
+"proa": -2.8,
+"dur": 2.7
+},
+"regata-gabi": {
+"salida": "Vigo · Náutico",
+"x": 670,
+"z": -325,
+"barco": "j80",
+"vela": "regata",
+"regata": 1,
+"rumbo": 345,
+"twa": 32,
+"viento": 14,
+"luz": "afternoon",
+"rivales": [
+[
+-8,
+-4
+],
+[
+-16,
+2
+],
+[
+9,
+-10
+]
+],
+"patron": "gabi",
+"segundo": "patoso",
+"az": [
+212,
+238
+],
+"dist": [
+4.2,
+6
+],
+"alto": [
+1.9,
+2.3
+],
+"mira": 1.8,
+"fov": 52,
+"proa": -2.6,
+"dur": 2.7333333333333334
+},
+"baiona-pantalanes": {
+"salida": "Baiona · La Pinta",
+"barco": "ilca",
+"patron": "pirata",
+"vela": "regata",
+"rumbo": 10,
+"twa": 70,
+"luz": "afternoon",
+"az": [
+262,
+300
+],
+"dist": [
+14,
+8
+],
+"alto": [
+5,
+2.2
+],
+"mira": 3,
+"fov": 52,
+"dur": 2.7333333333333334
+},
+"spi-marejada": {
+"salida": "Vigo · Náutico",
+"barco": "j80",
+"patron": "patoso",
+"spi": "marejada",
+"rumbo": 91,
+"twa": 130,
+"luz": "noon",
+"az": [
+135,
+165
+],
+"dist": [
+26,
+20
+],
+"alto": [
+6,
+3.5
+],
+"mira": 7,
+"fov": 50,
+"dur": 2.7333333333333334
+},
+"gaspar-timon-2": {
+"salida": "Boca de la ría",
+"barco": "j80",
+"rumbo": 262,
+"twa": 60,
+"patron": "gaspar",
+"viento": 13,
+"luz": "sunset",
+"az": [
+322,
+300
+],
+"dist": [
+7.5,
+5.8
+],
+"alto": [
+3,
+2.4
+],
+"mira": 1.9,
+"fov": 48,
+"proa": -3,
+"dur": 2.7
+},
+"spi-pinta": {
+"salida": "Baiona · La Pinta",
+"barco": "j80",
+"patron": "infiesta",
+"spi": "pinta",
+"rumbo": 10,
+"twa": 130,
+"x": -9300,
+"z": 13100,
+"luz": "afternoon",
+"az": [
+198,
+228
+],
+"dist": [
+24,
+18
+],
+"alto": [
+5,
+3
+],
+"mira": 7,
+"fov": 50,
+"dur": 2.7333333333333334
+},
+"final": {
+"salida": "Ante las Cíes",
+"barco": "ilca",
+"patron": "gabi",
+"vela": "solpor",
+"rumbo": 200,
+"twa": -70,
+"luz": "sunset",
+"az": [
+270,
+280
+],
+"dist": [
+9,
+60
+],
+"alto": [
+1.8,
+22
+],
+"mira": [
+2.8,
+6
+],
+"fov": 50,
+"suave": 1,
+"dur": 7.1
+}
+}

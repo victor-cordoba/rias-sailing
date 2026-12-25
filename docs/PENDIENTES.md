@@ -12,7 +12,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 4 | Guardar también paseos y regatas a medias, con los daños | Hecho |
 | 5 | Spinnaker | Hecho: J/80 en navegación libre (`src/kite-trim.ts`, `src/kite.ts`), con seis diseños a elegir y cinco guardados (`attic`) en `src/kite-art.ts` y `src/kite-lore.ts`; tela, balumas y pliegues contrastados con fotos reales. Falta en regata |
 | 6 | Instalar el juego y seguir sin red | Hecho: copia opcional desde Ajustes (`src/offline.ts`, `public/sw.js`) |
-| 7 | Escuela: virada completa desde cubierta, con escotas y winches | Hecho en el J/80 (`src/deck-work.ts`) |
+| 7 | Escuela: virada completa desde cubierta, con escotas y winches | Hecho en el J/80 (`src/deck-work.ts`). Curso con tres lecciones guiadas (`src/lessons.ts`, `src/course.ts`): rumbos y velas, trasluchar y ceñir hasta la boya. Faltan «Conoce el barco» y el examen |
 | 8 | Repetición y barco fantasma del mejor intento (C12) | Hecho: repetición en todo el juego, fantasma en la regata (`src/logbook.ts`, `src/replay.ts`, `src/ghost.ts`) |
 | 9 | Rivales que respetan preferencias y salida (V11, B14.0) | Hecho: amura, alcance y barlovento, con falta de 5 s |
 | 10 | Vuelco y adrizado del catamarán | Hecho (`src/capsize.ts`, `src/rescue-view.ts`) |
@@ -20,7 +20,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 12 | Motor auxiliar, amarres y atraque (B07, B10.3) | Hecho: atraque de costado con el Oceanis y motor en navegación libre (`src/engine.ts`, `src/berth.ts`). Falta amarrar en los puertos reales, atracar de popa y por la otra banda |
 | 13 | Persona al agua y averías reparables (C13.1) | Hecho: práctica con el J/80 o el Oceanis (`src/overboard.ts`), timón y driza de mayor que se averían y se reparan (`src/faults.ts`). Faltan vía de agua, fallo eléctrico y niebla súbita |
 | 14 | Varios puntos de ruta en la carta (B05.3) | Hecho: hasta doce puntos, con aviso si un tramo cruza tierra o bajos (`src/route.ts`, `src/chart.ts`) |
-| 15 | Noche, luces y luna (A01.3) | Hecho: luna y estrellas calculadas para una fecha, faros con su ritmo, ciudad y barcos encendidos, reflejos en el agua (`src/night-lights.ts`, `src/beacons.ts`, `src/stars.ts`). Faltan niebla, tormenta y elegir la hora |
+| 15 | Noche, luces y luna (A01.3) | Hecho: luna y estrellas calculadas para una fecha, faros con su ritmo, ciudad y barcos encendidos, reflejos en el agua (`src/night-lights.ts`, `src/beacons.ts`, `src/stars.ts`). Se elige la hora entre amanecer, mediodía, tarde, puesta de sol y noche, y hay bruma, niebla cerrada y tormenta con lluvia y rayos (`src/sky-studies.ts`, `src/storm.ts`). La tormenta lleva rayos con forma y distancia, trueno con su retardo, rachas, sonido de lluvia y gotas en el agua. Falta encender faros y luces con niebla |
 | 16 | Fondeo con cadena, borneo y garreo (B08) | Hecho en el J/80 y el Oceanis: arena, fango o roca, círculo de borneo en la carta, aviso de garreo y se guarda con la travesía (`src/anchor.ts`). Faltan cabo, dos anclas y noche acelerada |
 | 17 | Sombra de viento de islas y montes (B02.2) | Hecho en navegación libre: abrigo, rachas a sotavento, viento encajonado y sombra en la carta (`src/lee.ts`). Faltan brisas térmicas y llevarlo a paseos y regatas |
 

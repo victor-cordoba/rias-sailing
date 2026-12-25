@@ -174,7 +174,7 @@
   <button type="button" class="toggle" role="switch" data-for="relief-wind" data-on="on" data-off="off"><span><strong>Montes e islas quitan viento</strong><small>Como en la ría de verdad. Apagado, sopla igual en todas partes.</small></span></button>
   <select id="relief-wind" class="native" aria-label="Abrigo de islas y montes"><option value="on">Sí</option><option value="off">No</option></select>
   <label for="light">Hora y cielo</label>
-  <select id="light" class="native" data-sky><option value="noon">Mediodía</option><option value="afternoon" selected>Tarde</option><option value="sunset">Puesta de sol</option><option value="night">Luna llena</option><option value="mist">Bruma</option></select>
+  <select id="light" class="native" data-sky><option value="dawn">Amanecer</option><option value="noon">Mediodía</option><option value="afternoon" selected>Tarde</option><option value="sunset">Puesta de sol</option><option value="night">Luna llena</option><option value="mist">Bruma</option><option value="fog">Niebla</option><option value="storm">Tormenta</option></select>
   <label for="tide">Marea</label>
   <select id="tide" class="native"><option value="0">Normal</option><option value="0.4">+0,4 m</option><option value="0.8">+0,8 m</option><option value="1.2">+1,2 m</option></select>
   <button type="button" class="toggle" role="switch" data-for="fauna" data-on="on" data-off="off"><span><strong>Delfines y Gaspar</strong><small>Aparecen de vez en cuando en aguas abiertas.</small></span></button>
@@ -254,6 +254,7 @@
 <p id="crew-error" role="alert" hidden>No se pudo abrir la tripulación. Vuelve a intentarlo.</p>
 <p id="express-error" role="alert" hidden>No se pudo abrir el modo arcade. Vuelve a intentarlo.</p>
 <h3>Escuela</h3>
+<button id="open-course" type="button" aria-pressed="false" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9ZM6 11v5q6 4 12 0v-5M22 9v6"/></svg><span><strong>Escuela de vela</strong><small>Tres lecciones guiadas, paso a paso</small></span></button>
 <div class="lessons">
 <button id="buoy" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M5 16l2-4h10l2 4H5ZM10 12l1-6h2l1 6M12 2v1M6 5l1 1M18 5l-1 1"/></svg>A la boya</button>
 <button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg>Practicar virada</button>
@@ -291,6 +292,11 @@
   <p>La duración es aproximada, al ritmo ×32. mn son millas náuticas: una son 1,85 km.</p>
   </div>
 </dialog>
+<dialog id="course-screen" aria-labelledby="course-title">
+<header><h2 id="course-title">Escuela de vela</h2><button id="course-close" type="button" aria-label="Cerrar la escuela">✕</button></header>
+<p id="course-progress"></p>
+<ol id="course-list"></ol>
+</dialog>
 <div id="lesson" hidden><div class="modes">
 <button id="take" hidden>Tomar la caña</button><button id="next-leg" type="button" hidden>Seguir el paseo</button>
 </div>
@@ -302,6 +308,7 @@
   <span><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 7h18l-4 6H5zM5 7l2-4h6l2 4"/><path d="M10 1v2"/></svg>Casco</span><strong id="hull-left"></strong>
   <meter id="hull-meter" min="0" max="100" low="30" high="65" optimum="100" value="100" aria-label="Integridad del casco"></meter>
 </div>
+<button type="button" id="course-next" hidden></button>
 <button type="button" id="race-restart" hidden>Reiniciar regata</button>
 <button type="button" id="race-watch" hidden>Ver repetición</button>
 <progress id="tour-progress" aria-label="Progreso del paseo completo" hidden></progress>

@@ -63,7 +63,7 @@ Valen en local y en la web publicada. Un enlace con parámetros abre siempre lo 
 | `?vista=` | `barco`, `aparejo`, `tripulante`, y las de costa: `vigo`, `lonja`, `rande`, `rodas`, `faro`, `baiona`, `pinta`, `monteferro`, `guixar`, `avenidas`, `samil`, `toralla`, `coruxo`… La lista entera está en [chart-sight.ts](../src/chart-sight.ts) | Una salida en pausa mirando a esa referencia. Una vista desconocida abre Vigo |
 | `?modo=` | `regata`, `vuelco`, `farina` | Regata, práctica de vuelco o Fariña Express |
 | `?trapecio=doble` | | El Cat 16 con los dos al trapecio |
-| `?avistamiento=` | `gaspar`, `arroaces` | Esa visita desde el principio |
+| `?avistamiento=` | `gaspar`, `arroaces`, `barca` | Esa visita desde el principio (`barca`: la hinchable a la deriva, en cuanto haya agua libre) |
 | `?calidad=cine` | | Calidad Cine, sin tocar la preferencia guardada |
 | `?motor=webgl` | | Fuerza WebGL 2 aunque haya WebGPU |
 | `?resolucion=auto` | | Deja que la resolución se ajuste sola también en un navegador automatizado |
@@ -80,6 +80,7 @@ Se combinan con `&`: `?barco=j80&vista=barco&calidad=cine`.
 | Para | Guion |
 | --- | --- |
 | Galería | `scripts/galeria/fotos.mjs`, `juego.mjs` e `indice.mjs`. Pasos en [PUBLICAR](PUBLICAR.md#galería) |
+| Amanecer, niebla y tormenta | `scripts/tiempo/video.mjs` saca los fotogramas de cada cielo con cámara libre; `WEBGPU=1` lo pasa con WebGPU. `TOMAS=archivo.json` da a `fotos.mjs` otra lista de tomas para pruebas. `CLOCK=41.8` empieza la toma en ese segundo del reloj, para caer en un rayo. `scripts/tiempo/sonido.mjs` calcula en un WAV el sonido del juego para esos mismos segundos, con sus truenos |
 | Fotos de las salidas en Ajustes | [scripts/ajustes/fotos.mjs](../scripts/ajustes/fotos.mjs) |
 | Banco de pruebas de un modelo de terceros | [scripts/modelos/prueba.mjs](../scripts/modelos/prueba.mjs), con `CHROMIUM`, `ESPERA` y `WEBGPU`. Pasos en [su guía](../scripts/modelos/README.md) |
 | Bañeras y marcas de los barcos | [scripts/blender/cockpits.mjs](../scripts/blender/cockpits.mjs) y [marks.mjs](../scripts/blender/marks.mjs) |

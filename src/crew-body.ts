@@ -12,7 +12,7 @@ type Joints=Record<string,V>
 type Range=[number,number]
 // `hair` is the share of the atlas height whose strands come from pelo.webp.
 // `tall` counts the squares of the map: a generated head brings its own.
-type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],hair?:number,tall?:number,
+type Header={bones:string[],joints:Joints,vertices:number,indices:number,box:[V,V],hair?:number,tall?:number,melena?:number,
   arrays:{position:Range,normal:Range,uv:Range,colour:Range,skin:Range,weight:Range,under?:Range,index:Range}}
 type M=[V,V,V] // columns
 // What a gesture asks of a hand: `out` is the direction out of the palm in the
@@ -290,13 +290,13 @@ export function parseBody(data:ArrayBuffer){
 
 // The «equipo» pair is the light version for rival and passing crews. Its
 // dyed panels are pale and take the colour of each boat.
-export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'pirata'|'capitan'|'sito'|'nico'|'wilmer'|'nemo-equipo'|'gabi-equipo'
+export type BodyId='nemo'|'gabi'|'infiesta'|'patoso'|'pirata'|'capitan'|'sobrina'|'ventas'|'bubba'|'sito'|'nico'|'wilmer'|'nemo-equipo'|'gabi-equipo'
 export type Body={geo:T.BufferGeometry,header:Header,material:(team?:number)=>T.Material}
 type Entry={ready?:Body,failed?:boolean}
 const bodies=new Map<BodyId,Entry>()
 let wisps:Promise<T.Texture>|undefined
 
-function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0,tall=1){
+function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0,tall=1,mane=false){
   colour.colorSpace=T.SRGBColorSpace
   for(const map of strands?[colour,relief,strands]:[colour,relief]){
     map.anisotropy=4
@@ -317,11 +317,21 @@ function clothing(colour:T.Texture,relief:T.Texture,strands?:T.Texture,share=0,t
       const at=uv(),row=at.y.oneMinus().div(share),own=row.lessThan(1)
       const lock=vec2(at.x,row.oneMinus()),wisp=texture(strands,lock)
       const level=span(fwidth(lock.mul(vec2(2048,256)))).max(1).log2()
-      const cover=wisp.a.mul(level.mul(.22).add(1))
-      const crisp=cover.sub(.40).div(fwidth(cover).max(.02)).add(.5).clamp(0,1)
+      // Long hair is a mass, not loose wires: three mip levels down the strands
+      // of a lock run together, and that fills it in between them.
+      const mass=texture(strands,lock).bias(float(3)),root=lock.x.mul(8).fract().smoothstep(0,.025) // a lock starts as strands, not as the square end of its card
+      // Its locks thin out towards both edges and melt into their neighbours,
+      // and the single strands only tint the mass: drawn at full strength they
+      // read as bright wires along every lock.
+      const side=row.div(.46).fract(), // across the lock: each of the two rows of the map takes .46 of the strip
+      far=level.mul(.3).clamp(0,1),feather=mixed(side.mul(side.oneMinus()).mul(4).smoothstep(0,.75),float(1),far) // from the deck the locks close up again
+      const cover=mane?wisp.a.max(mass.a.mul(2.8).mul(root)).mul(feather):wisp.a.mul(level.mul(.22).add(1))
+      const tone=mane?mixed(mass.r,wisp.r,wisp.a.mul(.22).mul(far.oneMinus())):wisp.r
+      const hard=cover.sub(.40).div(fwidth(cover).max(.02)).add(.5).clamp(0,1)
+      const crisp=mane?cover.smoothstep(.22,.80):hard
       const cloth=texture(colour)
       const cut=cloth.a.sub(.5).div(fwidth(cloth.a).max(.02)).add(.5).clamp(0,1)
-      material.colorNode=vec4(own.select(vec3(wisp.r),cloth.rgb),own.select(crisp,cut))
+      material.colorNode=vec4(own.select(vec3(tone),cloth.rgb),own.select(crisp,cut))
       material.alphaTestNode=float(.12)
       material.alphaToCoverage=true
     }
@@ -382,9 +392,9 @@ export function bodyFor(id:BodyId):Body|undefined{
         }),
         loader.loadAsync(base+'-color.webp'),loader.loadAsync(base+'-relief.webp')
       ]).then(async([data,colour,relief])=>{
-        const body=parseBody(data),{hair,tall}=body.header
+        const body=parseBody(data),{hair,tall,melena}=body.header
         const strands=hair?await (wisps??=loader.loadAsync('./tripulacion/pelo.webp')):undefined
-        next.ready={...body,material:clothing(colour,relief,strands,hair,tall)}
+        next.ready={...body,material:clothing(colour,relief,strands,hair,tall,!!melena)}
         arrivals.count++
       }).catch(()=>{
         next.failed=true

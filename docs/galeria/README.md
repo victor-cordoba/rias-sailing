@@ -1,10 +1,10 @@
 # Galería
 
-Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 61 imágenes. Pulsa una foto para verla en grande.
+Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 65 imágenes. Pulsa una foto para verla en grande.
 
-Fotos del 24 de diciembre de 2026, con la versión 0.26.0.
+Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tormenta» son de la 0.27.0, que no cambia lo que se ve en las demás.
 
-[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
+[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
 
 ## Tripulación
 
@@ -136,6 +136,19 @@ Fotos del 24 de diciembre de 2026, con la versión 0.26.0.
 <tr>
 <td width="50%"><a href="noche-luna.jpg"><img src="noche-luna.jpg" alt="Vigo encendido bajo la luna llena"></a><br><sub>Vigo encendido bajo la luna llena</sub></td>
 <td width="50%"><a href="rande-noche.jpg"><img src="rande-noche.jpg" alt="El puente de Rande iluminado, con la luna"></a><br><sub>El puente de Rande iluminado, con la luna</sub></td>
+</tr>
+</table>
+
+## Cielos y tormenta
+
+<table>
+<tr>
+<td width="50%"><a href="amanecer-vigo.jpg"><img src="amanecer-vigo.jpg" alt="Amanece detrás de Vigo, con el J/80 saliendo del Náutico"></a><br><sub>Amanece detrás de Vigo, con el J/80 saliendo del Náutico</sub></td>
+<td width="50%"><a href="niebla-vigo.jpg"><img src="niebla-vigo.jpg" alt="Niebla en la ría: la otra orilla desaparece"></a><br><sub>Niebla en la ría: la otra orilla desaparece</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="tormenta-rayo.jpg"><img src="tormenta-rayo.jpg" alt="Tormenta sobre Vigo, con un rayo cayendo a medio kilómetro"></a><br><sub>Tormenta sobre Vigo, con un rayo cayendo a medio kilómetro</sub></td>
+<td width="50%"><a href="tormenta-mar.jpg"><img src="tormenta-mar.jpg" alt="Lluvia y rachas en la boca de la ría"></a><br><sub>Lluvia y rachas en la boca de la ría</sub></td>
 </tr>
 </table>
 

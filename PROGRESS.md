@@ -440,3 +440,13 @@ Al probar apareció un fallo del selector: con una sola persona a bordo embarcab
 662 pruebas de Node, tipos y compilación, huella `be88ed5c6244`. Con WebGL pasaron las doce suites de navegador. En la de flota, el toque que salta el título de Fariña la segunda vez no llega con el dibujo por software; con ese toque opcional, el resto de la suite pasa. Con WebGPU por software, sin errores de consola: inicio, los cuatro barcos, Pirata Fracasado en el J/80 y en el láser, el Cat 16 con los dos al trapecio, regata, vuelco, Gaspar, noche, Baiona, Fariña con la planeadora y el spinnaker izado. El selector no se puede ver con WebGPU por software: la captura sale sin la escena, igual que en la versión anterior. Sin probar en iPhone ni iPad reales. El propietario no ha visto aún los vídeos de los arreglos de las viradas y del foque.
 
 Publicada a las 21:33 UTC en `668d2c4`. `/version.json` da 0.26.0 y `be88ed5c6244`, y la portada, el JS, el CSS y las sombras del J/80 servidos son iguales a los de la compilación. El juego publicado se abrió con WebGPU por software en el J/80 y dibuja.
+
+### 24 de diciembre de 2026 · 0.27.0 · Escuela de vela, amanecer, niebla y tormenta
+
+La 0.26.0 se publicó a las 21:33 UTC en `668d2c4` (`main` en `7cf5d51`), con huella `be88ed5c6244`, y es la versión a la que se vuelve. Esta une la escuela de vela con sus tres lecciones (`5ce250c`) y la tormenta con truenos, rachas y lluvia sonora (`addaefe`), que lleva dentro el amanecer, la niebla y la tormenta (`7da5298`). La escuela partía de un menú anterior: su botón entra ahora en el menú del logo, bajo «Escuela», con el mismo aspecto que los modos.
+
+671 pruebas de Node, tipos y compilación. Con WebGL pasaron las doce suites de navegador sin fallos. Con WebGPU por software, sin errores de consola: los cuatro cielos nuevos y la noche elegidos en el juego, una lección del curso, los cuatro barcos, el Cat 16 con los dos al trapecio, regata, vuelco, Gaspar y Fariña; la imagen de la tormenta con el rayo se comprobó con `scripts/tiempo/video.mjs`. Sin probar en iPhone ni iPad reales. La fluidez de la tormenta en móvil está sin medir y nadie ha escuchado el trueno en un dispositivo salvo el propietario en el vídeo.
+
+La galería gana el apartado «Cielos y tormenta», con cuatro fotos; las otras 61 siguen siendo las de la 0.26.0, que esta versión no cambia.
+
+Publicada a las 23:37 UTC en `86aa422`. `/version.json` da 0.27.0 y `456c4cf2157e`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGPU por software: se elige Tormenta, se abre la escuela con sus tres lecciones y la primera arranca.

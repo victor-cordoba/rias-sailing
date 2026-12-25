@@ -7,6 +7,7 @@ import {overboardView} from './overboard-view.ts'
 import {rightingLine,swimPose} from './rescue-view.ts'
 import type {Visit} from './arroaces'
 import {bowVisitors} from './pod'
+import {castaways,type Adrift} from './castaways.ts'
 import {prepareFinishes} from './j80-finish.ts'
 import {prepareLettering} from './hull-names.ts'
 import {prepareWeave} from './sailcloth.ts'
@@ -25,6 +26,7 @@ import {sightline,type Landmark} from './landmarks'
 import {woodlands} from './woodland'
 import {buildCies} from './cies'
 import {atmosphere} from './atmosphere'
+import {bolts,rain,squall,strike} from './storm.ts'
 import {arrivals} from './arrivals.ts'
 import {daylight,shadowReach} from './daylight.ts'
 import {hoist,painted} from './hoist'
@@ -93,7 +95,8 @@ export async function makeScene(){
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
-  const {sun,bg,sky,change:setLight,light:sunlight,dome,connect}=atmosphere(scene)
+  const weather=atmosphere(scene),{sun,bg,sky,change:setLight,light:sunlight,dome,connect}=weather
+  const rainfall=rain(scene),sparks=bolts(scene)
   const day=daylight(renderer,scene,sunlight,dome)
   connect(day.relight)
   function change(name:string){setLight(name);revision++}
@@ -160,6 +163,10 @@ export async function makeScene(){
   }
   let stirred:ReturnType<typeof sandCloud>|undefined
   let visitors:ReturnType<typeof bowVisitors>|undefined
+  // Friends adrift in a tender: whoever calls `adrift` says where, or nowhere.
+  let lost:Adrift|undefined,raft:ReturnType<typeof castaways>|undefined
+  let party:Parameters<typeof castaways>[1]
+  const adrift=(spot?:Adrift,crew?:typeof party)=>{lost=spot;party??=crew;return !raft||raft.ready()}
   const eye=new T.Vector3()
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
   const marker=new T.Group()
@@ -297,7 +304,7 @@ export async function makeScene(){
   // El inicio coloca la cámara por su cuenta mientras está en pantalla.
   let shoot:((camera:T.PerspectiveCamera,s:State,level:number)=>void)|undefined
   const film=(next?:typeof shoot)=>{shoot=next}
-  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean,load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
+  function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean|{x:number,z:number},load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
     crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
     woods.update()
@@ -372,6 +379,8 @@ export async function makeScene(){
     righting?.(s,boat,[first,partner])
     if(visit&&!visitors)visitors=bowVisitors(scene)
     visitors?.(s,visit,cx,cz,surfaceY)
+    if(lost&&!raft)raft=castaways(scene,party)
+    raft?.draw(lost,s.time,swell)
     if(beach.mesh.visible)beach.update(level)
     const margin=Math.min(1680-Math.abs(cx+4110),1950-Math.abs(cz-3776))
     const nearSamil=margin>0&&detailAt(-4000,3424).step===8?T.MathUtils.smoothstep(margin,0,480):0
@@ -388,9 +397,10 @@ export async function makeScene(){
     shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
     if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
-    const buoyY=showBuoy?surfaceY(buoy.x-cx,buoy.z-cz):undefined
+    const mark=showBuoy===true?buoy:showBuoy||undefined
+    const buoyY=mark?surfaceY(mark.x-cx,mark.z-cz):undefined
     marker.visible=buoyY!==undefined
-    if(buoyY!==undefined)marker.position.set(buoy.x,buoyY,buoy.z)
+    if(mark&&buoyY!==undefined)marker.position.set(mark.x,buoyY,mark.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
     const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
@@ -537,6 +547,9 @@ export async function makeScene(){
     shadeTraffic(cx,cz)
     tint.needsUpdate=true
     bg.position.copy(camera.position)
+    const hit=weather.stormy?strike(s.time):undefined
+    weather.flash(hit?.level??0,sparks.update(weather.stormy,camera,hit))
+    rainfall.update(weather.stormy,camera,s.time,wind?.from??s.chopFrom,wind?.wind??12,squall(s.time),(x,z)=>wave(x,z,s.time,s.chop))
     night.update(nightfall.value>0,camera,s,boat,s.time,level,scene.fog instanceof T.FogExp2?scene.fog.density:0,buoyY===undefined?undefined:marker.position)
     // Close views need finer texels on the deck and the faces.
     const reach=portrait||inspect||rigView?4.2:closeUp||onboard?8.5*scale:shadowReach*scale
@@ -552,5 +565,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2'}
+  return {renderer,scene,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }
