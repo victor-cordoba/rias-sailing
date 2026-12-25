@@ -226,6 +226,8 @@ export function kiteShape(out:Float32Array,k:Kite,angle:number,time:number,water
   return corners
 }
 export const kiteGrid={columns,rows}
+/** Where the end of the sprit lies along the boat, bow at -Z. */
+export const spritTip=(hoist:number)=>stem-reach*runOut(hoist)
 
 export function spinnaker(group:T.Group){
   const root=new T.Group()
@@ -291,7 +293,7 @@ export function spinnaker(group:T.Group){
     pos.needsUpdate=true
     cloth.computeVertexNormals()
     // The tack may fly off the sprit: the pole does not follow it.
-    const tip=stem-reach*runOut(k.hoist)
+    const tip=spritTip(k.hoist)
     sprit.position.set(spritAxis[0],spritAxis[1],tip+1.05)
     // Below decks until the sprit is out.
     sail.visible=k.hoist>.2

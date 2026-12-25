@@ -136,7 +136,7 @@ El propietario ha pedido acceso directo a Fariña desde el menú del capitán. M
 
 ### Regata
 
-Conservar el acceso por el capitán y `?modo=regata`. Mantener las cuatro simulaciones J/80 a 60 pasos por segundo con las mismas condiciones. La proa interpolada determina el cruce y la carta comparte las posiciones de la escena. Probar la [manga completa](../tests/regatta.test.mjs), la aproximación en vertical y la vuelta desde Fariña antes de integrar cambios de control, cámara o trimado. Agrupar las comprobaciones en una sola revisión.
+Conservar el acceso por el capitán y `?modo=regata`. Mantener las cuatro simulaciones J/80 a 60 pasos por segundo con las mismas condiciones. La proa interpolada determina el cruce y la carta comparte las posiciones de la escena. Probar la [manga completa](../tests/regatta.test.mjs), la aproximación en vertical y la vuelta desde Fariña antes de integrar cambios de control, cámara o trimado. Agrupar las comprobaciones en una sola revisión. El spinnaker entra en la regata con la física de siempre, sin ayudas: el jugador lo iza con su botón y el aviso «Iza el spinnaker» sale en los dos largos, pasada la boya y con el viento a más de 95°. Los rivales deciden con `flown()`: arriba tras A, a través de la trasluchada de B y abajo en la meta. Sus paños van en una sola malla (`Spinnakers de regata`) con la forma de `kiteShape()` y los colores del equipo, sin dibujo ni escotas. Una regata guardada vuelve con los spinnakers de los rivales ya izados. Con el spinnaker el alumno que obedece la pantalla gana por poco y sin él llega el último: si se toca la velocidad del spinnaker o el trimado de los rivales, repetir las dos mangas de la prueba y [la del juego real](../scripts/qa/regata-spinnaker.mjs).
 
 ### Illas de San Simón
 
