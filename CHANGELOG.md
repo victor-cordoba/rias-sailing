@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.32.0 · Fondeo con cabo y noche al ancla, winche que gira y vuelco de verdad
+
+- **Fondeo con cabo**. Bajo **Fondear**, en el J/80 y el Oceanis, eliges **Con cadena** o **Con cabo**. El cabo lleva unos metros de cadena y pesa poco: pide más largo, deja un círculo de borneo mayor y garrea antes si largas de menos.
+- **Segunda ancla**. Con la primera clavada, **Segunda ancla** te pide avanzar hacia el viento y abrirte a un lado; se clava dando atrás y las dos se reparten el tiro en V por la proa. La carta dibuja los dos círculos.
+- **Pasar la noche al ancla**. En menos de un minuto el reloj va de las 22:00 a las 07:00, con puesta de sol, luna y amanecer. De madrugada el viento rola y refresca: si fondeaste bien, amanece con «el ancla aguantó»; si no, garreas y te despierta.
+- **El cabo corre por el winche**. Al cazar, las vueltas de la escota avanzan alrededor del winche y el tambor gira con ellas; al amollar, el cabo vuelve y el tambor se queda quieto, como hace el trinquete. En el J/80 y en los winches de escota del Oceanis.
+- **Vuelco de verdad en el láser y el Cat 16**. En la práctica de vuelco el patrón ya no se agacha como si fuera a virar: aguanta a bordo mientras el barco se tumba y cae al agua desde su sitio, o desde el trapecio en el Cat 16.
+- **Menú del logo más corto**. Las seis prácticas van juntas en **Prácticas sueltas**. **Atracar a motor** abre sus propios botones, con el sitio (Monte Real de Baiona por defecto, Náutico de Vigo o pantalán de prácticas) y cómo entrar, en lugar del desplegable.
+- **Aviso de lección de una pieza** en móviles con las barras del navegador a la vista: las dos mitades ya no salen separadas.
+
 ## 0.31.0 · Spinnaker en regata, averías con niebla súbita y entrenamiento PER
 
 - **Spinnaker en la regata**. Con el J/80, el botón **Izar spinnaker** sale también en la regata, y el aviso te dice cuándo izarlo: en los dos largos, pasada la boya A. Sálvora, Ons y Arousa también lo izan, con los colores de su barco, lo pasan en la trasluchada de B y lo arrían en la meta. La regata es ahora más exigente: sin spinnaker se llega el último.
