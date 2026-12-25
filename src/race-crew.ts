@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {bodyFor,bodyPending,dress,type Body,type BodyId} from './crew-body.ts'
 import {crewFrames,skipperPose} from './skipper.ts'
 import {handleHeight,hinge as stickHinge,pivot,tillerSection,tip} from './j80-tiller.ts'
+import {cockpit} from './j80-cockpit.ts'
 import {drum} from './sheet-route.ts'
 import type {State} from './sim.ts'
 
@@ -30,6 +31,8 @@ export function helmPose(s:Watch,tiller:number){
 // behind his winch, his knees beside it: the helmsman's bench is
 // three quarters of a metre further aft and each has room for his elbows.
 export const trimmerSeat=.55
+// Height of an ankle standing on the cockpit sole.
+const soleStep=cockpit.sole+.083
 export function trimmerPose(s:Watch,phase=0,build?:Build){
   const side=-Math.tanh(s.boom/10),duck=1-side*side,t=s.time+phase
   const work=.5+.5*sin(2.6*t+.62*sin(.73*t))
@@ -42,8 +45,9 @@ export function trimmerPose(s:Watch,phase=0,build?:Build){
   for(const k of [-1,1]){
     const hip=at(body,k*.106,0,0),shoulder=at(body,k*.19,.469,0)
     let foot:V=[side*.351+.14*k,.825,aft+trimmerSeat-.272-.104*k*side+.129*duck]
-    // A shorter sailor keeps her seat and brings her heels in.
-    if(build)foot=within(at(body,k*build.hip,0,0),foot,build.leg)
+    // A modelled sailor rests her feet on the cockpit sole, knees below the
+    // hips as on any seat, and a shorter one brings her heels in.
+    if(build)foot=within(at(body,k*build.hip,0,0),[side*.40+.12*k,soleStep,foot[2]],build.leg)
     const knee=hinge(hip,foot,[-.46*side+(.27+.24*duck)*k,1-.3*duck,-1],.416,.414)
     const wind:V=[.779*side,.98,aft+.26]
     const haul:V=[.547*side,1.067+.087*work,aft+trimmerSeat-.2+.10*work]

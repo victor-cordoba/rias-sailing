@@ -114,8 +114,13 @@ test('Ninguna de las tres estira brazos ni piernas para llegar al winche, a la e
         const posed=far(where(a),where(b))+far(where(b),where(c)),own=far(j[a],j[b])+far(j[b],j[c])
         assert.ok(posed<own*1.005,id+' '+a+' '+boom)
       }
-      // Con la vela llena las manos siguen en el winche y en la escota.
+      // Con la vela llena las manos siguen en el winche y en la escota, y los
+      // pies descansan en el suelo de la bañera con las rodillas bajo la cadera.
       if(Math.abs(boom)>=20){
+        for(const side of ['.L','.R']){
+          assert.ok(where('shin'+side)[1]<where('th1'+side)[1]-.05,id+' rodilla '+boom)
+          assert.ok(where('foot'+side)[1]<.6,id+' pie '+boom)
+        }
         const free=trimmerPose(watch,1.22)
         for(const hand of [4,10])assert.ok(far(frames[hand].p,free[hand].p)<.02,id+' mano '+boom)
       }
