@@ -49,9 +49,9 @@
 
 ## En cifras
 
-<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="778 commits, 33 pull requests, 45 versiones, 687 pruebas automáticas, 46 500 líneas de TypeScript y unas 40 horas con actividad"></p>
+<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="799 commits, 33 pull requests, 46 versiones, 692 pruebas automáticas, 46 900 líneas de TypeScript y unas 40 horas con actividad"></p>
 
-Son datos tomados al preparar la 0.29.0, el 25 de diciembre de 2026. Las horas son las que se estimaron con la 0.21.0 y no se han vuelto a calcular.
+Son datos tomados al preparar la 0.30.0, el 25 de diciembre de 2026. Las horas son las que se estimaron con la 0.21.0 y no se han vuelto a calcular.
 
 > **De dónde salen las 40 horas.** Son una estimación. Nadie llevó un reloj. Hemos tomado la hora de 345 commits de todas las ramas, sin contar fusiones, y hemos sumado el tiempo entre uno y el siguiente cuando pasan 60 minutos o menos. Salen 39,3 horas. Con un límite de 45 minutos salen 35,0 y con uno de 90, 40,6.
 >
@@ -105,8 +105,9 @@ flowchart LR
 | 24 dic | 0.27.0 | Escuela de vela con tres lecciones, amanecer, niebla y tormenta con rayos y truenos. |
 | 25 dic | 0.28.0 | Atraque de costado y de popa en el Náutico de Vigo y en el Monte Real de Baiona, y más sitio para la tripulación del J/80 en regata. |
 | 25 dic | 0.29.0 | Una familia de orcas que acompaña al barco o va a por el timón, tres amigas a la deriva en una hinchable y las mismas tres de tripulantes en regata. |
+| 25 dic | 0.30.0 | Espuma más suave pegada al casco, estela de tres líneas más marcada y brazos naturales en las tres amigas. |
 
-📒 **[Los 778 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
+📒 **[Los 799 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -214,6 +215,18 @@ Empezó como una broma escondida y acabó con su propio menú. En la 0.10.0 era 
 
 En la 0.17.0 llegaron Sito Miñanco, con una cara inventada, y la canción de Gaspar. En la 0.19.0, una historia contada con bocadillos que salen de quien habla.
 
+## El tráiler
+
+[![Gaspar salta junto a un láser con la vela de España, al atardecer](trailer/portada.jpg)](trailer/trailer.mp4)
+
+El encargo fue llevar al juego el lenguaje del tráiler de un gran videojuego de mundo abierto, sin copiar nada suyo. El texto entero está en [trailer/PROMPT.md](trailer/PROMPT.md). No se generó ningún plano con vídeo por IA: una grabadora mueve la cámara dentro de la escena del juego, para el reloj y guarda una imagen por fotograma. Cada toma es una ficha con la salida, el barco, la tripulación, el viento, la luz y el recorrido de la cámara.
+
+El montaje sigue la canción de Gaspar: un corte por compás, medios compases en los detalles y compases dobles en las vistas aéreas. El sonido de fondo es el del juego, calculado toma a toma. La ría suena sola al principio, con gaviotas, y baja casi al mínimo cuando entra la canción.
+
+Hicieron falta cuatro versiones. En la primera las caras quedaban lejos y faltaba dron. En la tercera, un velero parecía ir derecho contra un muelle de Vigo. En la cuarta llegaron la noche en Rande, la regata con diez barcos, tres compañeras nuevas y una barca hinchable a la deriva. Con la cámara a sotavento la vela tapaba a la tripulación, así que casi todo se rodó por barlovento.
+
+Tiene sus trampas, y están contadas: la regata del juego lleva tres rivales y aquí salen diez, y las gaviotas suenan más alto que al jugar. La lista de planos y lo que queda lejos del encargo están en [trailer/README.md](trailer/README.md).
+
 ## La noche
 
 ![Un J/80 delante de la luna llena, con Vigo encendido al fondo](proceso/noche-luna.jpg)
@@ -304,7 +317,7 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 
 ## Cómo lo probamos
 
-- **687 pruebas automáticas** de física, costa, choques, regata y modelos.
+- **692 pruebas automáticas** de física, costa, choques, regata y modelos.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.

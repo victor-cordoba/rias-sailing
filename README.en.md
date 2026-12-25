@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.29.0 · 4 boats · 26 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.30.0 · 4 boats · 26 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -29,6 +29,12 @@
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 
 > **About the name.** *Carallo* is Galicia's favourite swear word. Literally it is a body part. In practice it can mean surprise, anger, joy or bad weather. *O Capitán do Carallo* lands somewhere near "One Hell of a Captain", said with affection and a bit of doubt.
+
+## The trailer
+
+[![Gaspar leaps beside a Laser flying a Spanish-flag sail, at sunset with the Cíes behind](docs/trailer/portada.jpg)](docs/trailer/trailer.mp4)
+
+A minute and a half shot inside the game itself, take by take, to Gaspar's own song. **[Watch the trailer](docs/trailer/trailer.mp4)** · [How it was shot](docs/trailer/README.md) (in Spanish)
 
 ## Vigo by night
 
@@ -122,7 +128,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 
 ## Choose your crew
 
-<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="3D selector at sunset: O Capitán do Carallo, Gabi, Captain Nemo, Grumete Patoso and Gaspar greet you one after another"></a></p>
+<p align="center"><a href="https://sailing.victorcordoba.com/"><img src="docs/portada/tripulantes.webp" width="800" alt="Crew selector at sunset: O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain Nemo and Gaspar greet you one after another"></a></p>
 
 <p align="center">A 3D selector where each character greets you in their own way.<br>Tap the badge and choose <strong>Tripulantes</strong>.</p>
 

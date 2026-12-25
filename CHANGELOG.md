@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.30.0 · Espuma más suave en el casco y brazos naturales a bordo
+
+- **Espuma del casco más suave**. La que va pegada al costado, la lámina de proa y el anillo que trepa por el casco ya no tienen el borde recortado: se deshacen en un velo lechoso de burbuja fina. Los jirones de los pantocazos también se disuelven con más calma.
+- **Estela más marcada**. Las tres líneas que deja el barco se ven algo más y no se apagan entre ola y ola. Vale para tu barco y para los rivales de la regata.
+- **Brazos y hombros naturales en las tres amigas**. Para llegar al winche, a la caña o a la rueda se inclinan desde la cintura en vez de estirar el brazo. En la hinchable, quien señala desde popa gira el cuerpo, sube el brazo en arco y descansa las manos en los muslos, y quien rema ya no retuerce la muñeca.
+
 ## 0.29.0 · Orcas, una hinchable a la deriva y tripulación nueva en regata
 
 - **Orcas en la ría**. Muy de tarde en tarde, en navegación libre, aparece una familia de tres: un macho de aleta alta, una hembra y una cría. Unas veces vienen de paseo, nadan por el través, resoplan y saltan. Otras entran por la popa y van a por el timón: tras varios golpes te dejan con la avería del timón, sin daño en el casco.

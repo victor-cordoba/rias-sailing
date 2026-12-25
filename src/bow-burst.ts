@@ -38,7 +38,7 @@ export function bowBurst(parent:T.Object3D,rival=false,stern=false){
   const body=at.dot(at).oneMinus().max(0)
   // It tears from the rim inwards as it thins out: rags, never round balls.
   const torn=data.z.oneMinus().mul(.62).add(.3)
-  const cover=smoothstep(torn,torn.add(.3),body.mul(.62).add(grain.mul(.62))).mul(data.z.mul(.7).add(.3)).mul(smoothstep(0,.25,body)).mul(smoothstep(0,.05,data.z))
+  const cover=smoothstep(torn,torn.add(.58),body.mul(.62).add(grain.mul(.62))).mul(data.z.mul(.7).add(.3)).mul(smoothstep(0,.25,body)).mul(smoothstep(0,.05,data.z))
   material.colorNode=vec4(foamLight.mul(vec3(.9,.97,.98)).mul(grain.mul(.2).add(.8)),cover)
   const mesh=new T.Mesh(foamSheet(g),material)
   mesh.name=stern?'Golpe de mar · popa':'Golpe de mar · proa'

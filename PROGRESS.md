@@ -474,3 +474,15 @@ Visto con cámara libre: el barco, proa a la hinchable, la aparta y la deja desl
 La galería gana el apartado «Encuentros», con dos fotos de las orcas y dos de la hinchable, y la del atraque en Vigo se repite con Gabi al timón. `fotos.mjs` admite las claves `orcas` y `hinchable`.
 
 Publicada a las 04:47 UTC en `355f169`. `/version.json` da 0.29.0 y `3c3721be1ee0`, y la portada, el JS, el CSS y el modelo de la orca servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en el encuentro con las orcas y navega sin errores.
+
+### 25 de diciembre de 2026 · 0.30.0 · Espuma suave en el casco, estela más marcada y brazos naturales
+
+La 0.29.0 se publicó a las 04:47 UTC en `355f169` (`main` en `b97e2e3`), con huella `3c3721be1ee0`, y es la versión a la que se vuelve. Esta une la espuma del casco y la estela (`3b18401`): la espuma pegada al costado, la lámina de proa de los veleros y el anillo que trepa por el casco pierden el borde recortado, y las tres líneas de la estela van 1,3 veces más fuertes y con un suelo para que no se apaguen entre pantocazos. Une también los brazos de las tres amigas (`03da630`): si la muñeca queda más lejos que el brazo, el tronco se inclina desde la cintura en vez de estirarse la malla, y en la hinchable se rehízo el gesto de quien señala desde popa. Esa rama trae los dedos articulados y el gesto grabado para el tráiler (`src/crew-fingers.ts`, `src/crew-gesture.ts`): en la partida nadie lo pide y, sin encargo, el juego no descarga los archivos de dedos. Por último une el tráiler (`ab131c1`): `docs/trailer/`, su apartado en los dos README y en «Cómo se hizo», y los guiones de la cuarta versión. Y la animación de la portada con los siete tripulantes (`3018705`), que sustituye a la de cinco. Ninguna de las cuatro uniones chocó.
+
+692 pruebas de Node, tipos y compilación. Con WebGL pasaron sobre la compilación las suites de tripulación, rescate, cámaras y flota (esta, con el segundo toque al título de Fariña opcional, como en la 0.29.0). No se repitieron viaje, travesía, carta, inicio, mandos, tableta ni islas: la versión solo cambia materiales de espuma y posturas. Con WebGPU por software, sin errores de consola y con la imagen mirada: inicio, los cuatro barcos por fuera, J/80 y Oceanis a bordo, el Cat 16 al trapecio, regata, vuelco, Gaspar, Fariña, noche y la hinchable. Sin probar en iPhone ni iPad.
+
+Visto con cámara libre: en regata, la estela de tres líneas y la espuma del costado del J/80, con una de las amigas en el winche; una de ellas a la rueda del Oceanis y otra a la caña del J/80, que solo salen así desde la grabadora, sin el brazo estirado. En ninguna toma hace nadie el gesto.
+
+La galería rehace sus 61 fotos de cámara libre con la espuma nueva. `fotos.mjs` empieza a fallar con «Invalid value used as weak map key» hacia la toma dieciocho de una misma tanda: se lanza en tandas de doce.
+
+Publicada a las 05:33 UTC en `5ead482`. `/version.json` da 0.30.0 y `3dce9276637a`, y la portada, el JS, el CSS y un archivo de dedos servidos son iguales a los de la compilación.

@@ -29,7 +29,7 @@ export function shoulder(parent:T.Object3D,texture:T.Texture,ferry=false){
   g.setIndex(indices)
   foamSheet(g)
   const material=foamMaterial({map:texture,transparent:true,side:T.DoubleSide,
-    depthWrite:false,vertexColors:true,forceSinglePass:true})
+    depthWrite:false,vertexColors:true,forceSinglePass:true},ferry?false:'soft')
   const mesh=new T.Mesh(g,material)
   mesh.name=ferry?'Dos amuras · ferri':'Rociones · proa'
   mesh.frustumCulled=false
