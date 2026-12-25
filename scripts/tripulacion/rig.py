@@ -26,6 +26,10 @@ class Person:
         if 'cuerpo' in P: # flesh and bone from the collar down; the head and its measured face stay as they are
             o=a['wOff'].astype(int);up=[i for i,b in enumerate(s.m['bones']) if group(b['name']) in('head','neck')];row=np.repeat(np.arange(len(v)),np.diff(o));w=np.bincount(row,a['wVal'],len(v));u=np.bincount(row,a['wVal']*np.isin(a['wBone'],up),len(v))/np.maximum(1e-9,w)
             v=v+(mh.body({**P['mix'],**{k:P['mix'].get(k,0)+x for k,x in P['cuerpo'].items()}})-mh.body(P['mix']))*((1-u)**2)[:,None]
+        if 'talla' in P: # a stature and the head that goes with it, set on the raw mesh so that eyes and shoes follow
+            o=a['wOff'].astype(int);hd=[i for i,b in enumerate(s.m['bones']) if group(b['name'])=='head'];row=np.repeat(np.arange(len(v)),np.diff(o));G=np.bincount(row,a['wVal']*np.isin(a['wBone'],hd),len(v))/np.maximum(1e-9,np.bincount(row,a['wVal'],len(v)))
+            c=v[s.m['joints'][next(q for q in s.m['bones'] if q['name']=='head')['head']]].mean(0);v=v+(v-c)*(G*(P['talla'].get('escala',1)-1))[:,None]
+            g=v[:13380,1].min();v=v.copy();v[:,1]-=g;v*=P['talla']['alto']/(v[:13380,1].max()*S)
         s.raw=v;s.a=a
         s.g=v[:13380,1].min();s.rest=s.conv(v)
         s.names=[b['name'] for b in s.m['bones']];n=len(v)

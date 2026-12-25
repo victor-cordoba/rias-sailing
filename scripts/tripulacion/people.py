@@ -1,6 +1,7 @@
-import mh,numpy as np
-M='macrodetails/';U=M+'universal-male-';H=M+'height/male-'
+import mh,os,numpy as np
+M='macrodetails/'
 def macro(old,muscle,weight,height,roots=(('caucasian',1),),sex='male'):
+    U=M+f'universal-{sex}-';H=M+f'height/{sex}-'
     # muscle, weight, height in -1..1 about the average; old 0..1
     o={};U=M+f'universal-{sex}-';H=M+f'height/{sex}-'
     for age,wa in (('young',1-old),('old',old)):
@@ -83,6 +84,14 @@ people={
    'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,
    'ears/lr-ear-scale-incr':.5,'ears/lr-ear-lobe-incr':.5,'mouth/mouth-laugh-lines-in':.3,'chin/chin-prominent-incr':.15,**limbs(.5)}),
    E_+'mouth-corner-puller':.22,E_+'eye-left-slit':.18,E_+'eye-right-slit':.18}),
+ # Bubba sailed the rías with the owner and agreed to appear; her face is in
+ # caras.json, fitted like those of the friends. A grown woman of
+ # 1,50 m: the female base a little under its average height and a head of 7,2 to
+ # the body, as short adults have, never a tall figure shrunk. `talla` fixes it.
+ 'bubba':dict(mujer=True,melena=True,prenda='lino',talla=dict(alto=1.50,escala=1.05),sombrero=not os.environ.get('SIN_SOMBRERO'),
+   # both photographs are laughing: the fit takes the laugh for a wide mouth
+   retoque=both({'mouth/mouth-scale-horiz-incr':.28,'mouth/mouth-upperlip-width-incr':.14,'mouth/mouth-lowerlip-width-incr':.14,'cheek/lr-cheek-volume-incr':.30,'head/head-round':.20}),skin='young_caucasian_female',eye='brown',mix={**macro(0,0,.05,-.29,sex='female'),**both({'armslegs/lr-lowerarm-muscle-incr':.2,'neck/neck-scale-horiz-decr':.1}),
+   E_+'eye-left-closure':.04,E_+'eye-right-closure':.04,E_+'mouth-corner-puller':.20}),
 }
 import json,os
 _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'caras.json')

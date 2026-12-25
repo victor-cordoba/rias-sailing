@@ -19,27 +19,28 @@ U=lambda v:tuple(v/np.linalg.norm(v))
 mir=lambda c,n:[(tuple(c),U(n)),((-c[0],c[1],c[2]),U(n*np.array([-1,1,1])))]
 an=p.h('foot.L')
 sel=(r[:,2]<hip+.14)&(r[:,2]>an[2]-.03)&(hand<.1)&(arm<.1)
-hippie=p.P.get('prenda')=='hippie';bare=id=='patoso';tank=id=='wilmer';hem=p.h('lowerleg01.L')[2]+.045 if bare else an[2]+(.055 if hippie else .012)
+lino=p.P.get('prenda')=='lino';hippie=lino or p.P.get('prenda')=='hippie';bare=id=='patoso';tank=id=='wilmer';hem=p.h('lowerleg01.L')[2]+.045 if bare else an[2]+(.032 if lino else .055 if hippie else .012)
 if bare:sel&=r[:,2]>hem-.05
-loose=id in('infiesta','gabi','patoso','nemo','capitan','nico','wilmer','sobrina','ventas');leg=straight(p,*((.092,.092) if bare else ())) if loose else lambda R:0
-tr=shell(p,sel,'trousers',lambda R:.013+(.016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
+loose=id in('infiesta','gabi','patoso','nemo','capitan','nico','wilmer','bubba','sobrina','ventas');leg=straight(p,*((.092,.092) if bare else LEG['lino'] if lino else ())) if loose else lambda R:0
+tr=shell(p,sel,'trousers',lambda R:.013+(.008 if lino else .016 if hippie else .006)*smooth01(hip-.2,hip-.5,R[:,2])+leg(R),cuts=[((0,0,hip+.105),(0,0,1)),((0,0,hem),(0,0,-1))])
 if loose:go(tr,None,free=hip,grow=-.06,bend=2.5,gravity=1,stiff=24);even_edge(tr,3);bare or cuff(tr,p,True) # denim, open at the hem
 else:go(tr,None,grow=-.11,bend=1.2,gravity=.8)
 active(tr);tr.modifiers.new('col','COLLISION');tr.collision.thickness_outer=.004;tr.collision.cloth_friction=8
-open_=hippie or id=='sito';tee=hippie or tank or id=='patoso';top=neck+{'nico':.022,'infiesta':.022 if hippie else .058,'sito':.026,'patoso':.008,'gabi':.066,'ventas':.066}.get(id,.058)
+open_=hippie or id=='sito';tee=hippie or tank or id=='patoso';top=neck+{'nico':.022,'bubba':.020,'infiesta':.022 if hippie else .058,'sito':.026,'patoso':.008,'gabi':.066,'ventas':.066}.get(id,.058)
 neckcut=((0,-.02,top),U(np.array([0,-.55 if not tee else -.75,1])))
 torso=(abs(r[:,0])<.27)&(r[:,2]>hip-.09)
 if tee:
-    shirt=hippie;c=sh+(el-sh)*(.80 if shirt else .62)
+    shirt=hippie;c=sh+(el-sh)*(.90 if lino else .80 if shirt else .62) # linen sleeves, rolled to above the elbow
     sel=(torso|(arm>.3))&(hand<.1)&(r[:,2]<top+.08)
     if tank: # straps over the shoulders and a low neck, front and back
         sel=(torso)&(abs(r[:,0])<.2+(sh[0]-.030-.2)*smooth01(hip+.20,hip+.32,r[:,2]))&(r[:,2]<neck+.03)&~((abs(r[:,0])<.068)&(r[:,2]>np.where(r[:,1]<0,neck-.115,neck-.05)))
     # an open neck: the front of the shirt parts below the collar
-    if shirt:sel&=~((r[:,1]<0)&(abs(r[:,0])<.012+.050*np.clip((r[:,2]-(neck-.135))/.13,0,1.2))&(r[:,2]>neck-.135))
+    if lino:sel&=~((r[:,1]<0)&(abs(r[:,0])<.008+.036*np.clip((r[:,2]-(neck-.105))/.10,0,1.2))&(r[:,2]>neck-.105)) # a short V
+    elif shirt:sel&=~((r[:,1]<0)&(abs(r[:,0])<.012+.050*np.clip((r[:,2]-(neck-.135))/.13,0,1.2))&(r[:,2]>neck-.135))
     jk=shell(p,sel,'jacket',(lambda R:.017+.010*smooth01(hip+.2,hip-.05,R[:,2])) if shirt else .012,smooth=20 if shirt else 7,cuts=[((0,0,hip-(.05 if shirt else .02)),(0,0,-1)),*(() if tank else (neckcut,*mir(c,el-sh)))])
     if shirt:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.2))
     go(jk,None,grow=-.13 if shirt else -.10,bend=.5,gravity=1,mass=.15)
-    if not shirt:even_edge(jk,10) # sleeves and hem come out of the simulation ruffled
+    if lino or not shirt:even_edge(jk,10) # sleeves and hem come out of the simulation ruffled
 else:
     fleece=id in HANG;linen=id in('pirata','gabi','sito','ventas');c=wr-(wr-el)*.03
     if fleece:torso=(abs(r[:,0])<.27)&(r[:,2]>hip-.14);ease=fall(p)

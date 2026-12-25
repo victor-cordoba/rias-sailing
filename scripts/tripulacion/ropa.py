@@ -38,6 +38,15 @@ def chain(p,skin,jk):
     for t in np.linspace(-1,1,61):
         x=.060*t;z=neck-.088+.088*abs(t)**2.1;h=a.ray_cast(Vector(R@np.array([x,-.6,z])+T),Vector(R@np.array([0,1.,0])),1);P.append(np.array(h[0])+np.array(h[1])*.0022)
     P=np.array(P);P[1:-1]=.5*P[1:-1]+.25*(P[2:]+P[:-2]);return tube('gilt0',P,np.full(61,.0019),7)
+def hoops(p):
+    """Two small gold hoops that hang from the lobes of the ears."""
+    B=p.body[:13380];m=p.mark(234);out=[]
+    for s in(1,-1):
+        near=(B[:,0]*s>0)&(abs(B[:,1]-m[1]-.012)<.016)&(B[:,2]<m[2]-.020)&(B[:,2]>m[2]-.042);lobe=B[near][np.argmax(B[near][:,0]*s)]
+        a=np.linspace(0,2*np.pi,25);P=lobe+np.array([s*.0025,0,-.0062])+np.stack([s*.0008*np.cos(a),.0062*np.sin(a),.0062*np.cos(a)],1);out.append(tube('cord',P,np.full(25,.0009),6))
+    for o in bpy.context.selected_objects:o.select_set(False)
+    for o in out:o.select_set(True)
+    bpy.context.view_layer.objects.active=out[0];bpy.ops.object.join();out[0].name='cord';return out[0]
 def dress_up(id,p,parts):
     jk=parts['jacket']
     if id=='sito':parts['coat']=bomber(p,jk);parts['lapel']=camp_collar(p,parts['coat'],.150,.052);parts['gilt0']=chain(p,parts['skin'],jk)
