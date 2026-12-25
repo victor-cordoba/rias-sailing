@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.31.0 · Spinnaker en regata, averías con niebla súbita y entrenamiento PER
+
+- **Spinnaker en la regata**. Con el J/80, el botón **Izar spinnaker** sale también en la regata, y el aviso te dice cuándo izarlo: en los dos largos, pasada la boya A. Sálvora, Ons y Arousa también lo izan, con los colores de su barco, lo pasan en la trasluchada de B y lo arrían en la meta. La regata es ahora más exigente: sin spinnaker se llega el último.
+- **Vía de agua, fallo eléctrico y niebla súbita**. En navegación libre, de tarde en tarde, toca una de las tres. La vía de agua llena el barco y lo frena hasta que paras y pulsas **Reparar**; también la abre un choque fuerte de proa. El fallo eléctrico apaga la corredera, el viento y la posición en la carta, y te deja el compás. La niebla se cierra en pocos segundos sobre cualquier cielo y se sale navegando. Se apagan en **Ajustes → Tiempo → Averías y niebla**.
+- **Entrenamiento PER: las partes del barco**. En el menú del logo, **Entrenamiento PER** abre cuatro lecciones con 23 términos de la nomenclatura náutica: bandas, costados, casco por fuera y cubierta y bañera. Primero ves los nombres sobre el barco y luego te los pregunta; los fallos vuelven. El progreso se guarda en este navegador. Es un juego: no sustituye a un curso.
+- **Prismáticos con aumento**. Van de 2 a 12 aumentos y abren en 3, como antes. Separa o junta dos dedos, usa las teclas **−** y **+** junto a la demora, la rueda del ratón o el teclado. El campo es redondo, con retícula, y un dedo mueve la mirada también arriba y abajo.
+- **Avisos que se quitan solos**. «Sigues donde lo dejaste» sale una vez al abrir el juego y se va a los seis segundos; ya no vuelve al cambiar de salida ni se queda en pantalla.
+- Para verlas sin esperar: `?averia=via`, `?averia=electrico` y `?averia=niebla`.
+
 ## 0.30.0 · Espuma más suave en el casco y brazos naturales a bordo
 
 - **Espuma del casco más suave**. La que va pegada al costado, la lámina de proa y el anillo que trepa por el casco ya no tienen el borde recortado: se deshacen en un velo lechoso de burbuja fina. Los jirones de los pantocazos también se disuelven con más calma.

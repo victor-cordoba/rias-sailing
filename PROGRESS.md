@@ -486,3 +486,14 @@ Visto con cámara libre: en regata, la estela de tres líneas y la espuma del co
 La galería rehace sus 61 fotos de cámara libre con la espuma nueva. `fotos.mjs` empieza a fallar con «Invalid value used as weak map key» hacia la toma dieciocho de una misma tanda: se lanza en tandas de doce.
 
 Publicada a las 05:33 UTC en `5ead482`. `/version.json` da 0.30.0 y `3dce9276637a`, y la portada, el JS, el CSS y un archivo de dedos servidos son iguales a los de la compilación.
+
+### 25 de diciembre de 2026 · 0.31.0 · Spinnaker en regata, averías con niebla súbita y entrenamiento PER
+
+La 0.30.0 se publicó a las 05:33 UTC en `5ead482` (`main` en `eaf3a92`), con huella `3dce9276637a`, y es la versión a la que se vuelve. Esta une cinco ramas, todas nacidas de ese `main`, sin ningún choque: el spinnaker en la regata (`447715c`), con botón y aviso para el jugador y paños y botalones en los tres rivales, que cambia la dificultad (sin spinnaker se llega el último); las averías al azar (`d3a160c`), con vía de agua, fallo eléctrico y banco de niebla súbita, y su interruptor en Ajustes; el entrenamiento PER (`9888b57`), con cuatro lecciones y 23 términos de las partes del barco; el aviso de bienvenida con tiempo real (`ec5f9f9`), que sale una vez por carga y dura seis segundos; y los prismáticos de 2 a 12 aumentos (`07e1c8a`), con pellizco, teclas, campo redondo y retícula.
+
+712 pruebas de Node, tipos y compilación. Con WebGL pasaron sobre la compilación unida las suites de mandos y tableta, la de rescate, el guion de los prismáticos y el alumno simulado del PER, que hace las cuatro lecciones. No se repitieron islas, viaje, travesía, flota, carta, inicio, tripulación ni cámaras, ni la manga entera con spinnaker, que su rama pasó antes de unir. Con WebGPU por software, sin errores de consola y con la imagen mirada: los tres enlaces de avería, inicio, regata, los cuatro barcos por fuera, el J/80 a bordo, vuelco y noche. En esas paradas la avería aún no había saltado: la niebla con WebGPU la probó su rama en el banco de cielos. Sin probar en iPhone ni iPad.
+
+En la galería, las dos fotos del barco amarrado eran desde la 0.30.0 una copia de la del J/80 en regata: se repitieron y vuelven a enseñar el amarre. Las demás no se tocan.
+
+El propietario no ha dicho aún si le convence la dificultad de la regata ni la frecuencia de las averías, y no ha visto en el juego el entrenamiento PER ni los prismáticos.
+

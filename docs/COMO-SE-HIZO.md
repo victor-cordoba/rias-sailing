@@ -51,7 +51,7 @@
 
 <p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="799 commits, 33 pull requests, 46 versiones, 692 pruebas automáticas, 46 900 líneas de TypeScript y unas 40 horas con actividad"></p>
 
-Son datos tomados al preparar la 0.30.0, el 25 de diciembre de 2026. Las horas son las que se estimaron con la 0.21.0 y no se han vuelto a calcular.
+Son datos tomados al preparar la 0.31.0, el 25 de diciembre de 2026. Las horas son las que se estimaron con la 0.21.0 y no se han vuelto a calcular.
 
 > **De dónde salen las 40 horas.** Son una estimación. Nadie llevó un reloj. Hemos tomado la hora de 345 commits de todas las ramas, sin contar fusiones, y hemos sumado el tiempo entre uno y el siguiente cuando pasan 60 minutos o menos. Salen 39,3 horas. Con un límite de 45 minutos salen 35,0 y con uno de 90, 40,6.
 >
@@ -106,6 +106,7 @@ flowchart LR
 | 25 dic | 0.28.0 | Atraque de costado y de popa en el Náutico de Vigo y en el Monte Real de Baiona, y más sitio para la tripulación del J/80 en regata. |
 | 25 dic | 0.29.0 | Una familia de orcas que acompaña al barco o va a por el timón, tres amigas a la deriva en una hinchable y las mismas tres de tripulantes en regata. |
 | 25 dic | 0.30.0 | Espuma más suave pegada al casco, estela de tres líneas más marcada y brazos naturales en las tres amigas. |
+| 25 dic | 0.31.0 | Spinnaker en la regata, también en los rivales; vía de agua, fallo eléctrico y niebla súbita; entrenamiento PER con las partes del barco; prismáticos de 2 a 12 aumentos. |
 
 📒 **[Los 799 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 

@@ -51,7 +51,7 @@
 
 <p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="799 commits, 33 pull requests, 46 versions, 692 automated tests, 46,900 lines of TypeScript and about 40 hours of activity"></p>
 
-These figures were taken while preparing 0.30.0, on 25 December 2026. The hours are the estimate made for 0.21.0 and have not been worked out again.
+These figures were taken while preparing 0.31.0, on 25 December 2026. The hours are the estimate made for 0.21.0 and have not been worked out again.
 
 > **Where the 40 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 345 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 39.3 hours. A 45-minute limit gives 35.0 and a 90-minute limit gives 40.6.
 >
@@ -106,6 +106,7 @@ flowchart LR
 | 25 Dec | 0.28.0 | Docking alongside and stern-to at the Náutico in Vigo and the Monte Real in Baiona, and more room for the J/80 crew when racing. |
 | 25 Dec | 0.29.0 | A family of orcas that swims alongside or goes for the rudder, three friends adrift in a tiny inflatable, and the same three as racing crew. |
 | 25 Dec | 0.30.0 | Softer foam along the hull, a stronger three-line wake and natural arms for the three friends. |
+| 25 Dec | 0.31.0 | Spinnaker in the race, rivals included; hull leak, electrical failure and sudden fog; skipper-licence (PER) training on the parts of the boat; binoculars from 2× to 12×. |
 
 📒 **[All 799 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
