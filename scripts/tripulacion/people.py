@@ -80,6 +80,11 @@ people={
    'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,
    'ears/lr-ear-scale-incr':.5,'ears/lr-ear-lobe-incr':.5,'mouth/mouth-laugh-lines-in':.3,'chin/chin-prominent-incr':.15,**limbs(.5)}),
    E_+'mouth-corner-puller':.22,E_+'eye-left-slit':.18,E_+'eye-right-slit':.18}),
+ # Bubba sailed the rías with the owner and agreed to appear. A grown woman of
+ # 1,50 m: the female base a little under its average height and a head of 7,2 to
+ # the body, as short adults have, never a tall figure shrunk. `talla` fixes it.
+ 'bubba':dict(prenda='lino',talla=dict(alto=1.50,escala=1.05),skin='young_caucasian_female',eye='brown',mix={**macro(0,0,.05,-.29,sex='female'),**both({'armslegs/lr-lowerarm-muscle-incr':.2,'neck/neck-scale-horiz-decr':.1}),
+   E_+'eye-left-closure':.04,E_+'eye-right-closure':.04,E_+'mouth-corner-puller':.20}),
 }
 import json,os
 _f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'caras.json')
@@ -88,4 +93,4 @@ if os.path.exists(_f):
         if k in people:people[k]['mix'].update({n:v for n,v in c['mandos'].items() if not n.startswith('expression')});people[k]['cara']=c;people[k]['mix'].update(people[k].get('retoque',{}))
         if k=='pirata':shared=c # the table sito, nico and wilmer have always used
     # the landmarks only say where a brow or a lip runs on the common mesh
-    for k in('sito','nico','wilmer'):people[k]['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))
+    for k in('sito','nico','wilmer','bubba'):people[k]['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))

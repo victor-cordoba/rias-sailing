@@ -39,6 +39,14 @@ Pirata Fracasado sigue los mismos pasos con una cabeza de Hyper3D Rodin Gen-2.5,
 
 Su casaca (`pirata.py`) está cortada como las del siglo XVIII, con piezas de museo como referencia: cuerpo entallado, faldones hasta encima de la rodilla, abanico de pliegues detrás de la costura lateral con su botón, abertura en el centro de la espalda, puños vueltos y botones y ojales hasta abajo. El cuerpo (`coat`) nace de la camisa simulada y `tailor` le plancha las arrugas y le mete el talle. Los faldones (`skirt`) se dibujan con el cuerpo en reposo; su forma (`TOP`, `HEM`, `flare`, `pleat`) está en `pirata_telas.py`, que comparten el sastre y la pintura. `skirt_weights` reparte sus huesos: en el talle van con el cuerpo de la casaca y más abajo cada faldón cuelga de su muslo, nunca de la pierna. `skirts` los sienta con esos mismos pesos y los asienta sobre la casaca, así que el juego los devuelve a su sitio al ponerse de pie. `bake.py` corta la textura de la casaca en delantero, espalda y mangas, y `drape.py` le plancha la espalda de pie, donde la tela pensada para estar sentado se montaba en dientes. Los botones siguen a la tela que tienen debajo.
 
+## Bubba
+
+Bubba navegó por las rías con el dueño del juego y dio su conformidad para aparecer. Mide 1,50 m. Es la primera figura que parte de la base femenina de MakeHuman: `macro(..., sex='female')` en `people.py`. Para que sea una mujer adulta baja y no una figura alta encogida, `talla` fija la estatura y la cabeza que le corresponde (7,2 cabezas, no las 7,8 de la base) sobre la malla original, de modo que ojos y zapatillas la siguen. Caderas, hombros y pecho son los de la base adulta.
+
+Viste camisa blanca de lino con escote en pico y mangas remangadas por encima del codo (`prenda='lino'`), pantalón azul marino y un sombrero de paja de ala caída forrado de oscuro (`BUCKET` y `hats` en `dress.py`), que es una pieza aparte del pelo. El pelo va recogido hacia la nuca, con algún mechón rizado suelto. La cara es todavía la de la base, sin medir: falta ajustarla. No está en el selector; su archivo es `public/tripulacion/bubba.bin`, con el id `bubba` en `BodyId`.
+
+Orden: `sim.py bubba`, `bake.py bubba`, `paint.py bubba`, `hands.py bubba abierta`, `drape.py bubba`, `posturas.mjs <carpeta> bubba` y `capas.py bubba <carpeta>/posturas-bubba.json`.
+
 En `people.py`, `cabeza` guarda los ajustes de cada persona. El sombrero vaquero de Infiesta está en `dress.py`, sin usar. Sin los archivos privados no se pueden repetir los pasos 2 y 3; el juego no los necesita.
 
 ## Cuerpos
