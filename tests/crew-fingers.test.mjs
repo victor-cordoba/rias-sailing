@@ -99,7 +99,7 @@ test('Peineta · sin encargo nadie cambia de postura, y con él sube un solo bra
 // Lo que da un brazo de verdad, medido en los huesos que salen del cálculo y no en lo que
 // el cálculo dice de sí mismo: el codo no se cierra del todo, la muñeca dobla poco, el
 // antebrazo gira de pulgar arriba a palma arriba y poco más, y nada salta de un fotograma a otro.
-test('Peineta · codo, muñeca y antebrazo no se pasan de lo que da un brazo, ni al subir ni al bajar',()=>{
+test('Peineta · hombro, codo, muñeca y antebrazo no se pasan de lo que da un brazo, ni al subir ni al bajar',()=>{
   const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>a.map(x=>x/Math.hypot(...a))
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
   const angle=c=>Math.acos(Math.max(-1,Math.min(1,c)))
@@ -135,6 +135,18 @@ test('Peineta · codo, muñeca y antebrazo no se pasan de lo que da un brazo, ni
       const bound=round(g('ua1'),g('fa1'),g('hand'),f.palm[i]),now=round(shoulder,elbow,wrist,carry(hand,f.palm[i]))
       const turned=Math.atan2(now[0],now[1]*Math.sign(bound[1]))
       assert.ok(Math.abs(turned)<forearmLimit+.15,'el antebrazo gira '+turned.toFixed(2)+' a los '+where)
+      // El hombro: el codo no sube por encima de él ni se va detrás de la espalda, y la piel
+      // del brazo no se retuerce entre el hombro y el codo más de lo que aguanta.
+      if(act.palm){
+        const chest=turn('chest').slice(0,3),upper=unit(sub(elbow,shoulder))
+        const o=h.bones.indexOf('chest')*16,up=[m[o+4],m[o+5],m[o+6]],back=[m[o+8],m[o+9],m[o+10]]
+        assert.ok(dot(upper,up)<.2*act.palm.weight+1-act.palm.weight,'el codo sube por encima del hombro a los '+where)
+        if(act.palm.weight>.9)assert.ok(dot(upper,back)<.25,'el codo se va detrás de la espalda a los '+where)
+        const near=turn('ua1'),far=turn('ua2')
+        let twist=0
+        for(let c=0;c<3;c++)twist+=dot(near[c],far[c])
+        assert.ok(angle((twist-1)/2)<1.15,'el brazo se retuerce '+angle((twist-1)/2).toFixed(2)+' junto al hombro a los '+where)
+      }
       if(before){
         let trace=0
         for(let c=0;c<3;c++)trace+=dot(before.hand[c],hand[c])

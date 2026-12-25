@@ -145,7 +145,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       // elbow. The wrist moves the elbow a little, so settle it twice.
       let joint=mix(elbow,plus(rest,hang,q.upper*.8),tuck),wrist=grip,shoulder=rest
       let fist=chest,hinge=bend(rest,grip,aim(rest,grip),q.upper,q.fore)
-      for(let pass=0;pass<2;pass++){
+      for(let pass=0;pass<(shown?3:2);pass++){
         const pull=minus(grip,joint)
         const point=unit(plus(pull,axis,-dot(pull,axis)))
         const about=(sign:number)=>{
@@ -203,10 +203,19 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
           const bone=unit(minus(minus(grip,times(fist,q.reach)),joint))
           const carried=times(fist,lie),folded=Math.acos(Math.max(-1,Math.min(1,dot(carried,bone))))
           if(folded>wristLimit)fist=compose(around(unit(cross(carried,bone)),folded-wristLimit),fist)
+          // Straightening the wrist can leave the forearm past its turn again.
+          const now=turn(fist),most=Math.max(-forearmLimit,Math.min(forearmLimit,now.angle))
+          if(most!==now.angle)fist=compose(around(now.bone,(most-now.angle)*now.sign),fist)
         }
         wrist=minus(grip,times(fist,q.reach))
         const span=minus(wrist,rest)
         shoulder=plus(rest,unit(span),.05*smooth(.80,1.16,length(span)/limit))
+        if(shown){
+          // A shoulder is not a fixed ball: as the arm of a gesture lifts,
+          // the collarbone carries it up and a little towards the elbow.
+          const lifted=unit(minus(joint,shoulder)),high=smooth(-.75,.15,dot(lifted,chest[1]))*shown.weight
+          shoulder=plus(plus(shoulder,chest[1],.03*high),plus(lifted,chest[1],-dot(lifted,chest[1])),.02*high)
+        }
         hinge=bend(shoulder,wrist,aim(shoulder,wrist),q.upper,q.fore)
         joint=hinge.joint
       }

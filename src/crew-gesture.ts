@@ -61,24 +61,26 @@ export function rudePose(frames:Frame[],shafts:(V|undefined)[],w:Rude,eased=fals
   // The neck carries the head a little towards the shoulder that turns.
   const yaw=wrap(want-Math.atan2(head.z[0],head.z[2]))*look
   next[1]={p:plus(head.p,minus(swing(minus(head.p,chest.p),.12*yaw),minus(head.p,chest.p))),x,y,z}
-  // The arm points at them, as far round as that shoulder allows, forearm
-  // upright and the back of the hand to the other boat.
+  // The arm points at them, as far round as that shoulder allows: across
+  // the chest a little, out to the side but not behind it. The elbow stays
+  // below the shoulder, forearm upright, the back of the hand to the other boat.
   const shoulder=frames[f].p
-  const reach=facing+Math.max(k>0?-2.5:-.55,Math.min(k>0?.55:2.5,wrap(-bearing-facing)))
+  const reach=facing+Math.max(k>0?-1.25:-.55,Math.min(k>0?.55:1.25,wrap(-bearing-facing)))
   const to=level([-Math.sin(reach),0,-Math.cos(reach)])
   const side=cross(up,to)
-  const elbow=plus(plus(plus(shoulder,to,.24+.03*shove),up,.07+.035*shove),side,-.04*k)
+  const elbow=plus(plus(plus(shoulder,to,.22+.03*shove),up,-.08+.035*shove),side,-.04*k)
   const fist=plus(plus(elbow,up,.29+.035*shove),to,.07+.025*shove)
   const was=frames[f+2],bent=frames[f+1]
   // Elbow and hand swing round the shoulder from where they were: straight
   // lines would drag the hand through the chest and fold the arm on itself.
-  const arc=(a:V,b:V,t:number):V=>{
+  // The hand comes in on the way, as an arm bends to lift: `dip` metres.
+  const arc=(a:V,b:V,t:number,dip=0):V=>{
     const u=minus(a,shoulder),v=minus(b,shoulder),m=Math.hypot(...u),n=Math.hypot(...v)
     const angle=Math.acos(Math.max(-1,Math.min(1,dot(u,v)/(m*n)))),s=Math.sin(angle)
     const way=s<1e-3?mix(u,v,t):plus(scale(u,Math.sin((1-t)*angle)/s/m),v,Math.sin(t*angle)/s/n)
-    return plus(shoulder,unit(way),m+(n-m)*t)
+    return plus(shoulder,unit(way),m+(n-m)*t-dip*Math.sin(Math.PI*t))
   }
-  const joint=arc(bent.p,elbow,rise),grip=arc(was.p,fist,rise)
+  const joint=arc(bent.p,elbow,rise),grip=arc(was.p,fist,rise,.1)
   next[f]={...frames[f],y:minus(joint,shoulder)}
   next[f+1]={...bent,p:joint,y:minus(grip,joint)}
   next[f+2]={...was,p:grip}
