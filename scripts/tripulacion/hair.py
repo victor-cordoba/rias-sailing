@@ -145,7 +145,7 @@ def groom(p,skin,H,brim):
             v=np.concatenate([sgn,0*sgn,0*sgn],1)*(1.1*up)[:,None]+back*(.18+.30*up*(1-front))[:,None]+down*(1-up)[:,None]+tw[k]*.07+J(.03);fall=.42;amp,wl=lg.get('wave',(.0060,.105));v=v+(np.concatenate([sgn,0*sgn,0*sgn],1)*.9+back*.55)*(sw*front*(1-up))[:,None];gap=.0055 if sw else .0075;hug=1.;fb=np.where(np.abs(az)<1.15,-1.,1.);k=((P[:,None]+sgn[:,None]*np.array([1.,0,0])-(ctr+np.sign(ctr[:,:1])*np.array([1.,0,0]))[None])**2).sum(2).argmin(1) # no lock gathers hair from both sides of the parting
         else: # loose waves that tumble over the band
             seg=7;nape=np.clip(-np.cos(az),0,1);L=(.052+.020*nape)*rng.uniform(.62,1.15,n);v=N*.30+back*(.50*(1-nape))[:,None]+down+tw[k]*.24+J(.05);fall=.55;amp,wl=.0058,.052;gap=.0055;hug=.0
-        ff=0*up[:,None];v=v+ff*(back*.55+np.array([0,0,.12])+np.array([.25,0,0]));v/=np.linalg.norm(v,axis=1,keepdims=True);q=P-N*.0008;path=[q.copy()];step=(L/seg)[:,None]
+        ff=0*up[:,None];v=v+ff*(back*.55+np.array([0,0,.12])+np.array([.25,0,0]));v/=np.linalg.norm(v,axis=1,keepdims=True);q=P-N*.0008;path=[q-v*(.007*~loose)[:,None] if id=='bubba' else q.copy()];step=(L/seg)[:,None] # her combed locks start a little before the hairline, so no skin shows at the parting
         a1=np.cross(v,radial+1e-3);a1/=np.linalg.norm(a1,axis=1,keepdims=True)
         for i in range(seg):
             t=(i+1)/seg;v=v+down*fall*(.4+t)*(1-.45*ff);
