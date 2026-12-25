@@ -41,6 +41,7 @@ import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
 import {wires,catClearance} from './trapeze.ts'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
+import {lens} from './lens'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
 import {shove as orcaShove,swim as orcaSwim} from './orca-visit'
 import {lookout,type Adrift} from './castaways.ts'
@@ -1764,7 +1765,7 @@ async function launch(){
       if(auto()||race)sync()
       if(magnified){
         const range=marks.value===''?'':'\n'+lengthNM(visualFix(s,landmarks[+marks.value]).range)
-        lensBearing.textContent='3× · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'+range
+        lensBearing.textContent=lens.label()+' · Demora '+String(Math.round(sight)%360).padStart(3,'0')+'°'+range
         lensBearing.dataset.target=marks.value
       }
       kiteReadout()
