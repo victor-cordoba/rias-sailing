@@ -376,5 +376,5 @@ J={k:[round(float(c),5) for c in app(np.asarray(v))] for k,v in D['J'].items()}
 arr={'position':np.round((P-lo)/(hi-lo)*65535).astype('<u2'),'normal':np.c_[np.round(N*127),K].astype('i1'),'uv':np.round(np.clip(U,0,1)*65535).astype('<u2'),'colour':C.astype('u1'),'skin':top.astype('u1'),'weight':wi.astype('u1'),'index':F.astype('<u2')}
 off=0;H={};B=b''
 for k,a in arr.items():b=a.tobytes();b+=b'\0'*(-len(b)%4);H[k]=[off,a.nbytes];off+=len(b);B+=b
-j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,**({'tall':2} if MADE else {'hair':STRIP} if CARA else {}),'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
+j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,**({'tall':2} if MADE else {'hair':STRIP} if CARA else {}),**({'melena':1} if people[id].get('melena') else {}),'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
 open(OUT+id+'.bin','wb').write(struct.pack('<II',0x31475254,len(j))+j+B)
