@@ -1592,9 +1592,9 @@ async function launch(){
         }
         if(upset)lastUi=-500
         if(bank&&!free)bank=undefined
-        const fogged=bank
+        const closed=!!bank&&bank.end===undefined
         bank=drift(bank,s)
-        if(fogged&&!fogged.end&&bank?.end!==undefined)cleared=s.time
+        if(closed&&bank?.end!==undefined)cleared=s.time
       }else bank=undefined
       if(inWater!==!!s.capsize){
         if(s.capsize){
