@@ -1,6 +1,7 @@
-import mh,numpy as np
-M='macrodetails/';U=M+'universal-male-';H=M+'height/male-'
+import mh,os,numpy as np
+M='macrodetails/'
 def macro(old,muscle,weight,height,roots=(('caucasian',1),),sex='male'):
+    U=M+f'universal-{sex}-';H=M+f'height/{sex}-'
     # muscle, weight, height in -1..1 about the average; old 0..1
     o={};U=M+f'universal-{sex}-';H=M+f'height/{sex}-'
     for age,wa in (('young',1-old),('old',old)):
@@ -47,6 +48,9 @@ people={
  'gabi':dict(cuerpo=flesh(.16,.18,.05,.18,.55,1),cabeza=dict(alto=1.75,corte=.021,tope=.045,sombra=.24,piel=0xb98468,gorra=0x9c9484),skin='young_caucasian_male',eye='brown',mix={**macro(.16,.18,.18,.05),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.40}),E_+'eye-left-closure':0.0,E_+'eye-right-closure':0.0,E_+'mouth-corner-puller':.10}),
  'infiesta':dict(cuerpo=flesh(.14,-.18,.06,.08,.50,1),prenda='sudadera',cabeza=dict(alto=1.80,corte=.034,tope=.058,placas=True),skin='young_caucasian_male',eye='green',mix={**macro(.14,.08,-.18,.06),**both({**limbs(.9),'neck/neck-scale-horiz-incr':.15,'neck/neck-scale-vert-incr':.2}),E_+'eye-left-closure':0.03,E_+'eye-right-closure':0.03,E_+'mouth-corner-puller':.12}),
  'patoso':dict(cuerpo=flesh(.18,.22,.05,0,.50,1),cabeza=dict(alto=1.80,corte=.034,tope=.035,pelo=0x33241b,escala=1.10),skin='young_caucasian_male',eye='brown',mix={**macro(.18,.0,.22,.05),**both({**limbs(1.),'neck/neck-scale-horiz-incr':.30}),E_+'eye-left-closure':0.02,E_+'eye-right-closure':0.02,E_+'mouth-corner-puller':.34}),
+ # Ventas was on that trip too and agreed to appear (24-12-2026). Measured face,
+ # 1.60 m. Her thin gold glasses are a separate piece (`gafas`), easy to leave out.
+ 'ventas':dict(alto=1.60,mujer=True,melena=True,gafas=True,tono=(1.,.84,.74),skin='young_caucasian_female',eye='darkbrown',mix={**macro(.10,-.05,.20,-.35,sex='female'),**both({'neck/neck-scale-horiz-decr':.05}),E_+'mouth-corner-puller':.28}),
  # Fariña Express: a young smuggler of the eighties. An invented face, set by
  # hand with these controls; no photograph or measurement of anybody.
  'sito':dict(prenda='cazadora',skin='young_caucasian_male',eye='darkbrown',mix={**macro(.13,.04,-.42,.05),**both({**limbs(.35),
@@ -80,10 +84,13 @@ people={
    'cheek/lr-cheek-inner-decr':.2,'cheek/lr-cheek-bones-incr':.35,'eyes/lr-eye-bag-incr':.3,'eyes/lr-eye-eyefold-angle-down':.45,
    'ears/lr-ear-scale-incr':.5,'ears/lr-ear-lobe-incr':.5,'mouth/mouth-laugh-lines-in':.3,'chin/chin-prominent-incr':.15,**limbs(.5)}),
    E_+'mouth-corner-puller':.22,E_+'eye-left-slit':.18,E_+'eye-right-slit':.18}),
- # Bubba sailed the rías with the owner and agreed to appear. A grown woman of
+ # Bubba sailed the rías with the owner and agreed to appear; her face is in
+ # caras.json, fitted like those of the friends. A grown woman of
  # 1,50 m: the female base a little under its average height and a head of 7,2 to
  # the body, as short adults have, never a tall figure shrunk. `talla` fixes it.
- 'bubba':dict(prenda='lino',talla=dict(alto=1.50,escala=1.05),skin='young_caucasian_female',eye='brown',mix={**macro(0,0,.05,-.29,sex='female'),**both({'armslegs/lr-lowerarm-muscle-incr':.2,'neck/neck-scale-horiz-decr':.1}),
+ 'bubba':dict(mujer=True,melena=True,prenda='lino',talla=dict(alto=1.50,escala=1.05),sombrero=not os.environ.get('SIN_SOMBRERO'),
+   # both photographs are laughing: the fit takes the laugh for a wide mouth
+   retoque=both({'mouth/mouth-scale-horiz-incr':.28,'mouth/mouth-upperlip-width-incr':.14,'mouth/mouth-lowerlip-width-incr':.14,'cheek/lr-cheek-volume-incr':.30,'head/head-round':.20}),skin='young_caucasian_female',eye='brown',mix={**macro(0,0,.05,-.29,sex='female'),**both({'armslegs/lr-lowerarm-muscle-incr':.2,'neck/neck-scale-horiz-decr':.1}),
    E_+'eye-left-closure':.04,E_+'eye-right-closure':.04,E_+'mouth-corner-puller':.20}),
 }
 import json,os
@@ -93,4 +100,4 @@ if os.path.exists(_f):
         if k in people:people[k]['mix'].update({n:v for n,v in c['mandos'].items() if not n.startswith('expression')});people[k]['cara']=c;people[k]['mix'].update(people[k].get('retoque',{}))
         if k=='pirata':shared=c # the table sito, nico and wilmer have always used
     # the landmarks only say where a brow or a lip runs on the common mesh
-    for k in('sito','nico','wilmer','bubba'):people[k]['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))
+    for k in('sito','nico','wilmer'):people[k]['cara']=dict(marcas=shared['marcas'],pesos=shared['pesos'],resto=[[0,0,0]]*len(shared['marcas']))

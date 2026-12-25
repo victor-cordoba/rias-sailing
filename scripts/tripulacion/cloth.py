@@ -126,6 +126,7 @@ def fall(p):
         R=np.asarray(R,float);i=(top-R[:,2])/.012;j=(np.arctan2(R[:,0],-(R[:,1]-cy))+np.pi)*na/(2*np.pi);e=map_coordinates(np.c_[E,E[:,:1]],[np.clip(i,0,nz-1),np.clip(j,0,na)],order=1);return e*smooth01(-1,2,i)*(abs(R[:,0])<.26)
     return f
 
+LEG={'lino':(.056,.050)} # a narrower leg for a smaller build, or the hem rings like a bell
 def straight(p,knee=.068,hem=.071):
     """Extra ease for a straight trouser leg, that lets the thigh and the calf be guessed without clinging.
 

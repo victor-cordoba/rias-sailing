@@ -26,6 +26,14 @@ Para sumar a alguien al selector: `roster` en `src/crew-select.ts`, su saludo en
 - `hair.py` hace pelo, barba, cejas y pestañas con tiras estrechas. La franja superior del atlas lleva los mechones, con transparencia; `alphaTest` los recorta en el juego.
 - `rig.py` cierra la mano sobre un cilindro de 14,5 mm de radio, el de la caña y la escota. `grip` y `thumb` son su centro y su eje.
 
+## Ventas
+
+Cara medida como la de Sobrina, sobre el mismo cuerpo de mujer, con 1,60 m. En `hair.py`, la clave `long` del estilo lleva sus ajustes: `tip` (hasta dónde baja la melena desde el cuello), `wave` (amplitud y largo de la onda), `part` (cuánto cruzan las raíces la raya, para que no asome piel), `fall`, `sides` y `front` (por debajo de la barbilla cada mechón toma un carril, delante de su hombro o por la espalda, y cuelga pegado al cuerpo hasta la altura de sus puntas), y los colores `fair` y `brow`. Con `swell` (amplitud y largo) los mechones vecinos ondulan casi a la vez y las crestas brillan un poco más; el pelo que nace por delante de las orejas baja junto a la mejilla y el de detrás, por la espalda. Con `tips` la cabeza va de un solo tono y el sol solo aclara las puntas. Sin esas claves el pelo largo sale como el de Sobrina.
+
+Las gafas doradas (`gafas.py`) son una pieza aparte, con diseño propio y sin marca: aros finos algo más anchos que altos, puente, plaquetas y patillas. El plano lo fijan la ceja y la sien; donde estorban la mejilla o la nariz, el aro pasa justo por delante. El alambre lleva un marco transportado a lo largo del camino: con un «arriba» fijo se estrangulaba en los tramos verticales. Quitando `gafas=True` de `people.py` desaparecen sin tocar nada más. `tono` tiñe la piel solo en la vista previa de `compose.py`.
+
+Falta pasarla por `bake.py`, `paint.py`, `hands.py`, `drape.py` y `capas.py`, y elegirle la ropa. No está en el selector.
+
 ## Cabezas generadas (Infiesta, Gabi y Grumete Patoso)
 
 Para los tres amigos, la cabeza parte de un modelo 3D hecho por el generador Tripo H3.1 dentro de Higgsfield a partir de un recorte de foto con una sola persona, con su permiso. El original (unos 60 MB), el recorte, los puntos de la cara y los archivos de Blender son privados: no están en Git ni en la web. Lo que sí está es el resultado ligero y estos pasos:
@@ -43,9 +51,9 @@ Su casaca (`pirata.py`) está cortada como las del siglo XVIII, con piezas de mu
 
 Bubba navegó por las rías con el dueño del juego y dio su conformidad para aparecer. Mide 1,50 m. Es la primera figura que parte de la base femenina de MakeHuman: `macro(..., sex='female')` en `people.py`. Para que sea una mujer adulta baja y no una figura alta encogida, `talla` fija la estatura y la cabeza que le corresponde (7,2 cabezas, no las 7,8 de la base) sobre la malla original, de modo que ojos y zapatillas la siguen. Caderas, hombros y pecho son los de la base adulta.
 
-Viste camisa blanca de lino con escote en pico y mangas remangadas por encima del codo (`prenda='lino'`), pantalón azul marino y un sombrero de paja de ala caída forrado de oscuro (`BUCKET` y `hats` en `dress.py`), que es una pieza aparte del pelo. El pelo va recogido hacia la nuca, con algún mechón rizado suelto. La cara es todavía la de la base, sin medir: falta ajustarla. No está en el selector; su archivo es `public/tripulacion/bubba.bin`, con el id `bubba` en `BodyId`.
+Viste camisa blanca de lino con escote en pico y mangas remangadas por encima del codo (`prenda='lino'`), pantalón azul marino y un sombrero de paja de ala caída forrado de oscuro (`BUCKET` y `hats` en `dress.py`), que es una pieza aparte del pelo. El pelo, castaño, va peinado hacia atrás y recogido bajo en la nuca, con mechones rizados sueltos en las sienes, y lleva dos aros dorados pequeños (`hoops` en `ropa.py`). La cara está medida en dos fotografías privadas, las dos de frente y riendo, con `base.py` y `ajuste.py`; `retoque` en `people.py` devuelve la boca a su ancho en reposo. Con `SIN_SOMBRERO=1` se genera sin sombrero, para comparar la cara con las fotos. `ver.mjs <id> <carpeta> cara` la saca de frente, medio lado, perfil y nuca con el material del juego. No está en el selector; su archivo es `public/tripulacion/bubba.bin`, con el id `bubba` en `BodyId`.
 
-Orden: `sim.py bubba`, `bake.py bubba`, `paint.py bubba`, `hands.py bubba abierta`, `drape.py bubba`, `posturas.mjs <carpeta> bubba` y `capas.py bubba <carpeta>/posturas-bubba.json`.
+Orden: `base.py bubba <carpeta>` y `ajuste.py` si cambia la cara, `sim.py bubba`, `bake.py bubba`, `paint.py bubba`, `hands.py bubba abierta`, `drape.py bubba`, `posturas.mjs <carpeta> bubba` y `capas.py bubba <carpeta>/posturas-bubba.json`.
 
 En `people.py`, `cabeza` guarda los ajustes de cada persona. El sombrero vaquero de Infiesta está en `dress.py`, sin usar. Sin los archivos privados no se pueden repetir los pasos 2 y 3; el juego no los necesita.
 
@@ -68,3 +76,7 @@ Sobrina navegó en el viaje original y dio su conformidad. No lleva cabeza gener
 5. `node scripts/tripulacion/ver.mjs <id> <carpeta> [cara|cuerpo]`, con `npm run dev` en marcha, la saca sola con el material del juego de frente, medio lado, perfil y nuca. Es la vista que vale para comparar con las fotos: `compose.py <id> caras` es más rápida, pero no pinta el cuero cabelludo.
 
 La melena (`long` en `STYLE`, `hair.py`) son 1500 mechones de 12 tramos, para caber en los 65.536 vértices de una persona. Las raíces junto a la raya nacen al otro lado y tapan la piel (`part`). El pelo sigue el cráneo solo por encima de los ojos; por debajo de la barbilla cada mechón toma un carril, delante de su hombro o por la espalda, y cuelga sobre la ropa hasta la altura de sus puntas (`fall`, `sides`, `front`). Se borra el que cruza la garganta. Usa los mechones gruesos de `pelo.webp`, que de lejos se leen mejor, recorridos de ida y vuelta porque un mechón pintado mide un palmo; uno de cada cuatro lleva debajo una cinta entera y más oscura que hace de fondo. `mane()` en `paint.py` reparte el pelo entre cabeza, cuello y pecho, para que no atraviese los hombros al girar la cabeza. Lleva forro polar crema con ribete azul marino en cuello, puños y bajo, de diseño propio y sin marca.
+
+## Ventas
+
+Sigue los pasos de Sobrina (cara medida, sin cabeza generada): `sim.py ventas`, `bake.py ventas`, `paint.py ventas`, `hands.py ventas abierta`, `drape.py ventas`, `dedos.py ventas`, `posturas.mjs <carpeta> ventas` y `capas.py ventas <carpeta>/posturas-ventas.json`. Mide 1,60 m. Lleva el corte del cortavientos de Gabi, en coral y sin marcas, y pantalón azul marino. El pelo largo es el mismo de Sobrina; lo suyo va en claves propias de `long` en `hair.py` (`swell` para las ondas y el pelo delantero junto a la mejilla, `tips` para las puntas aclaradas, `back` para el ancho de la capa de fondo). Con 1050 mechones se queda en 58.700 triángulos. Las gafas doradas (`gafas.py`) son una pieza aparte: sin `gafas=True` en `people.py` no salen.

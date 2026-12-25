@@ -9,7 +9,7 @@ from marcas import unbranded
 from cloth import HANG
 CARA='cara' in people[sys.argv[1]];MADE=people[sys.argv[1]].get('cabeza')
 id=sys.argv[1];OUT=sys.argv[2] if len(sys.argv)>2 else OUTPUT
-SHOE={'bubba':'shoes06','nico':'shoes01','wilmer':'shoes06','sito':'shoes06','capitan':'shoes03','pirata':'shoes01','nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None,'sobrina':'shoes06'}
+SHOE={'bubba':'shoes06','nico':'shoes01','wilmer':'shoes06','sito':'shoes06','capitan':'shoes03','pirata':'shoes01','nemo':'shoes05','gabi':'shoes06','infiesta':'shoes03','patoso':None,'sobrina':'shoes06','ventas':'shoes06'}
 Z=np.load(f'{TMP}/bake-{id}.npz');D=pickle.load(open(f'{TMP}/bake-{id}.pkl','rb'));pid=Z['pid'];SZ=pid.shape[0];part=D['part'];pxm=D['pxm'];rng=np.random.default_rng(3)
 lin=lambda c:np.where(np.array(c)<=.04045,np.array(c)/12.92,((np.array(c)+.055)/1.055)**2.4)
 hexl=lambda h:lin([(h>>16&255)/255,(h>>8&255)/255,(h&255)/255])
@@ -68,7 +68,7 @@ for k,i in part.items():
     elif k in('head','arms'):
         c=lin(np.clip(tex(f"skin_{people[id]['skin']}.jpg",uv),0,1));g=c.mean(1,keepdims=True)
         if MADE:stock=c.mean(0)
-        tan={'bubba':(.84,.70,.62),'nico':(.54,.350,.235),'wilmer':(.43,.265,.175),'sito':(.76,.56,.43),'capitan':(.84,.66,.55),'nemo':(.80,.60,.47),'gabi':(.72,.52,.40),'infiesta':(.80,.59,.46),'patoso':(.80,.61,.48),'pirata':(.78,.57,.44),'sobrina':(.92,.755,.655)}[id];lips=ss(1.22,1.5,c[:,0]/np.maximum(.02,c[:,1])/np.median(c[:,0]/np.maximum(.02,c[:,1])));c=c*np.array(tan)*1.05
+        tan={'bubba':(.84,.70,.62),'nico':(.54,.350,.235),'wilmer':(.43,.265,.175),'sito':(.76,.56,.43),'capitan':(.84,.66,.55),'nemo':(.80,.60,.47),'gabi':(.72,.52,.40),'infiesta':(.80,.59,.46),'patoso':(.80,.61,.48),'pirata':(.78,.57,.44),'sobrina':(.92,.755,.655),'ventas':(.79,.585,.455)}[id];lips=ss(1.22,1.5,c[:,0]/np.maximum(.02,c[:,1])/np.median(c[:,0]/np.maximum(.02,c[:,1])));c=c*np.array(tan)*1.05
         # wind and sun: blood near the nose, cheeks and ears, freckled pigment
         if k=='head':
             w=np.exp(-((q[:,0]/.021)**2+((q[:,2]-D['nose'][2]-.008)/.017)**2+((q[:,1]-D['nose'][1]+.01)/.03)**2))*.55+np.exp(-(((abs(q[:,0])-.045)/.017)**2+((q[:,2]-D['nose'][2]+.002)/.017)**2))*.42*(q[:,1]<-.06)+np.exp(-((abs(q[:,0])-.082)/.012)**2)*.35
@@ -76,17 +76,17 @@ for k,i in part.items():
             if people[id].get('mujer'): # fuller colour on the lips, and freckles over nose and cheeks
                 m=lips*np.exp(-(((q-D['mouth'])/.034)**2).sum(1))*.9;c=c*(1-m[:,None]*np.array([.02,.30,.22]))
                 m=ss(.30,.75,a2)*np.clip(np.exp(-(((abs(q[:,0])-.036)/.026)**2+((q[:,2]-D['nose'][2]-.004)/.020)**2))+np.exp(-((q[:,0]/.014)**2+((q[:,2]-D['nose'][2]-.022)/.016)**2)),0,1)*(q[:,1]<D['eye'][1]+.03)*.30;c=c*(1-m[:,None]*np.array([.10,.24,.30]))
-            hc=np.array({'bubba':(.060,.036,.024),'nico':(.030,.019,.014),'wilmer':(.026,.017,.013),'sito':(.036,.023,.017),'capitan':(.52,.50,.47),'nemo':(.10,.065,.045),'gabi':(.038,.025,.019),'patoso':(.045,.029,.021),'infiesta':(.075,.045,.030),'pirata':(.030,.024,.021),'sobrina':(.085,.052,.028)}[id]);d=np.clip(ex[:,0]*(1.5 if CARA else 1),0,1)*np.clip((({'gabi':.86,'infiesta':.92,'sobrina':.90}.get(id,.74)+.2*(q[:,2]>D['eye'][2]+.02)) if CARA and k=='head' else {'gabi':.80,'sito':.88}.get(id,.62))+.12*a2,0,.96);c=c*(1-d[:,None])+hc*d[:,None]
+            hc=np.array({'bubba':(.085,.052,.033),'nico':(.030,.019,.014),'wilmer':(.026,.017,.013),'sito':(.036,.023,.017),'capitan':(.52,.50,.47),'nemo':(.10,.065,.045),'gabi':(.038,.025,.019),'patoso':(.045,.029,.021),'infiesta':(.075,.045,.030),'pirata':(.030,.024,.021),'sobrina':(.085,.052,.028),'ventas':(.036,.022,.015)}[id]);d=np.clip(ex[:,0]*(1.5 if CARA else 1),0,1)*np.clip((({'gabi':.86,'infiesta':.92,'sobrina':.90,'ventas':.94,'bubba':.94}.get(id,.74)+.2*(q[:,2]>D['eye'][2]+.02)) if CARA and k=='head' else {'gabi':.80,'sito':.88}.get(id,.62))+.12*a2,0,.96);c=c*(1-d[:,None])+hc*d[:,None]
         if k=='head':
             if CARA and not MADE:
                 # brows between their measured edges, lash line and a soft lid shadow
                 from scipy.spatial import cKDTree
-                hc=np.array({'nico':(.026,.017,.013),'wilmer':(.022,.015,.012),'sito':(.036,.022,.016),'gabi':(.040,.025,.019),'infiesta':(.085,.05,.032),'sobrina':(.105,.066,.042)}.get(id,(.055,.034,.024)))
+                hc=np.array({'nico':(.026,.017,.013),'wilmer':(.022,.015,.012),'sito':(.036,.022,.016),'gabi':(.040,.025,.019),'infiesta':(.085,.05,.032),'sobrina':(.105,.066,.042),'ventas':(.040,.025,.018)}.get(id,(.055,.034,.024)))
                 for (Ue,Le) in D['edges']:
                     sg=np.sign(Ue[0,0]);ax=q[:,0]*sg;u,l=Ue[:,0]*sg,Le[:,0]*sg;i0,i1=min(u[0],l[0])-.001,u[-1]+.002;t=(ax-i0)/(i1-i0);hi=np.interp(ax,u,Ue[:,2]);lo=np.interp(ax,l,Le[:,2]);cc,hh=(hi+lo)/2,(hi-lo)/2*(1.05-.35*np.clip(t,0,1))+.0006
                     d=np.clip(1.5-abs(q[:,2]-cc)/hh,0,1)*ss(0,.12,t)*(1-ss(.84,1,t))*(q[:,1]<D['eye'][1]+.03)*np.clip(.40+.16*a2,0,.8)*(.55 if people[id].get('mujer') else 1);c=c*(1-d[:,None])+hc*d[:,None]
                 for L_,wd,am in zip(D['lids'],(.0011,.0011,.0007,.0007),(.85,.85,.45,.45)):
-                    d=cKDTree(L_).query(q)[0];m=am*np.exp(-(d/wd)**2)+.16*np.exp(-(d/.0045)**2);c=c*(1-m[:,None]*np.array([.80,.88,.90]))
+                    d=cKDTree(L_).query(q)[0];m=am*np.exp(-(d/wd)**2)+(.06 if id=='bubba' else .16)*np.exp(-(d/.0045)**2);c=c*(1-m[:,None]*np.array([.80,.88,.90]))
             elif not MADE:
                 ax=abs(q[:,0]);t=(ax-.010)/.040;zb=D['eye'][2]+.0165+.0065*np.sin(np.minimum(1,t*1.25)*np.pi*.62)-.0035*t;d=np.clip(1-abs(q[:,2]-zb)/(.0066*(1-.5*np.clip(t,0,1))),0,1)*ss(-.04,.08,t)*(1-ss(.85,1.02,t))*(q[:,1]<D['eye'][1]+.02)*.62;c=c*(1-d[:,None])+hc*.8*d[:,None]
             c=c*1.10
@@ -194,6 +194,12 @@ for k,i in part.items():
             zp=band(x,-.0055,.0055,.0006)*front*~isarm;c=c*(1-zp[:,None])+hexl(0x8e9498)*zp[:,None]*(1-.35*(np.sin(z*2*np.pi/.0026)>0)*(abs(x)<.003))[:,None];h-=zp*.0004;fl=np.exp(-((abs(x)-.010)/.0007)**2)*front*~isarm;h-=fl*.0005;c=c*(1-.20*fl[:,None])
             co_=ss(neck+.018,neck+.022,z)*(abs(x)<.13)*~isarm;c=c*(1-co_[:,None])+hexl(0xa9aeb3)*co_[:,None]
             cf=band(along,Lu+.205,Lu+.40)*isarm;hm=(1-ss(hip+.018,hip+.021,z))*~isarm;rb=np.maximum(cf,hm);h+=rb*.0007*np.cos(np.where(isarm,np.arctan2(y-wr[1],z-wr[2])*26,x*2*np.pi/.007));c=c*(1-.06*rb)[:,None]
+        elif id=='ventas': # coral windbreaker, unbranded: taped seams, full zip, stand collar and elastic cuffs
+            c=np.tile(hexl(0xe2604d),(len(x),1));h=.00010*a40+.00003*a2;ro=.58+.03*a8;c=c*(1+.04*a40)[:,None]
+            for q_ in((abs(y-.012)<.0010)*(~isarm),(abs(along-.012)<.0010)*isarm):h-=q_*.0005;c=c*(1-.14*q_[:,None])
+            zp=band(x,-.0050,.0050,.0006)*front*~isarm;c=c*(1-zp[:,None])+hexl(0xd9d4c8)*zp[:,None]*(1-.30*(np.sin(z*2*np.pi/.0026)>0)*(abs(x)<.003))[:,None];h-=zp*.0004;fl=np.exp(-((abs(x)-.010)/.0007)**2)*front*~isarm;h-=fl*.0005;c=c*(1-.18*fl[:,None])
+            co_=ss(neck+.018,neck+.022,z)*(abs(x)<.13)*~isarm;c=c*(1-.10*co_[:,None])
+            cf=band(along,Lu+.205,Lu+.40)*isarm;hm=(1-ss(hip+.068,hip+.071,z))*~isarm;rb=np.maximum(cf,hm);h+=rb*.0007*np.cos(np.where(isarm,np.arctan2(y-wr[1],z-wr[2])*26,x*2*np.pi/.007));c=c*(1-.10*rb)[:,None]
         else: # half-zip fleece with a short pile
             c=np.tile(hexl(0x46423f),(len(x),1));h=.00022*a2+.00012*f+.00016*a8;ro=np.full(len(x),.98);c=c*(1+.13*f+.13*a2+.05*a8)[:,None];zl=neck-.125
             zp=np.exp(-(x/.0042)**4)*front*(z>zl);c=c*(1-zp[:,None])+ink*1.3*zp[:,None]*(1+.5*(np.sin(z*2*np.pi/.0024)>0))[:,None];h-=zp*.0006;ro=ro-.45*zp
@@ -207,7 +213,7 @@ for k,i in part.items():
             m=nd.map_coordinates(T,np.stack([(.5-(z+.18*(x-.093)-(neck-.115))/.0145)*150,(x-.050)/.086*900]),order=1)*front*~isarm;c=c*(1-m[:,None])+hexl(0xc9d65a)*(1+.2*np.sin((x+z)*2*np.pi/.0011))[:,None]*m[:,None];h+=m*.0006
         c=c*(1+.03*a40+.035*a160+.012*f)[:,None];put(M,c);hgt[M]=h;rough[M]=ro
     elif k=='trousers':
-        c=np.tile(hexl({'bubba':0x27344b,'nico':0x8d7f66,'wilmer':0x3c5570,'sito':0x35547c,'capitan':0x20242b,'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0xb9a988 if people[id].get('prenda')=='hippie' else 0x26344a,'patoso':0xc77f78,'sobrina':0x1d2a3b}[id]),(len(x),1));kz=D['knee'][2]
+        c=np.tile(hexl({'bubba':0x27344b,'nico':0x8d7f66,'wilmer':0x3c5570,'sito':0x35547c,'capitan':0x20242b,'nemo':0x17263a,'gabi':0x1d2a3b,'infiesta':0xb9a988 if people[id].get('prenda')=='hippie' else 0x26344a,'patoso':0xc77f78,'sobrina':0x1d2a3b,'ventas':0x1b2638}[id]),(len(x),1));kz=D['knee'][2]
         h=.00007*a2+.00003*f
         sm=np.exp(-((y+.01)/.0012)**2)*(z<hip-.1);h-=sm*.0005;c=c*(1+.07*a40+.06*a160+.03*f)[:,None]
         if MADE or id in HANG or id in('nico','wilmer','bubba'):
@@ -228,7 +234,7 @@ for k,i in part.items():
         if id in('nico','wilmer'): # weeks on board: grime on the thighs and the seat, darker towards the hem
             dirt=np.clip(ss(.3,1.8,a40+.5*a8)*.5+.35*ss(kz,kz-.4,z)*np.clip(.6+.4*a40,0,1),0,.75);c=c*(1-dirt[:,None])+hexl(0x2b241c)*dirt[:,None]
         put(M,np.clip(c,0,1));hgt[M]=h;rough[M]=.78
-    elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest','web','lapel','coat') or k.startswith('gilt'):
+    elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest','web','lapel','coat','frame') or k.startswith('gilt'):
         a=np.arctan2(q[:,0],-(q[:,1]-D['Hc'][1]));e=np.arctan2(q[:,2]-D['Hc'][2],np.hypot(q[:,0],q[:,1]-D['Hc'][1]));h=.00004*a2;ro=np.full(len(x),.95)
         if k=='hat' and id=='nemo':
             cw=(np.cos(a*62));row=np.cos(e*.1*2*np.pi/.0048+np.pi*(cw>0));h=.0007*cw+.00028*row*abs(cw)+.00012*a2+.00006*f;c=hexl(0x1d3350)*(1+.30*cw+.10*row+.10*f+.05*a40)[:,None]
@@ -255,6 +261,7 @@ for k,i in part.items():
             else:
                 rr=np.hypot(q[:,0],q[:,1]-D['Hc'][1]);h-=.0003*np.exp(-((np.mod(rr,.008)-.004)/.0006)**2)
             h=h+.00006*f;c=c*(1+.06*f+.07*a40+.05*a8)[:,None];ro=np.minimum(ro,.92)
+        elif k=='frame' and id=='ventas':c=np.tile(hexl(0xe3b24e),(len(x),1));h=0*x;ro[:]=.35 # thin gold wire
         elif k=='band':
             c=hexl(0x101d31 if id=='capitan' else 0x111113)*(1+.22*np.cos(q[:,2]*2*np.pi/.0022))[:,None];h=.0001*np.cos(q[:,2]*2*np.pi/.0022)
         elif k=='crown':c=hexl(0xe4e4df)*(1+.02*a40+.015*a8+.02*f)[:,None];h=.00005*f+.00005*a2;ro[:]=.85
