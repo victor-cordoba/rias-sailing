@@ -4,6 +4,8 @@ import {atEase,handsFor} from './crew-stand.ts'
 import {build,type Build} from './crew-greet.ts'
 import {at,hinge,link,plus,smooth,turn,unit,type Frame,type V} from './crew-frames.ts'
 import {buildTender,tender} from './tender.ts'
+import {moonlit} from './daylight.ts'
+import {noise} from './noise.ts'
 import {openWater} from './arroaces.ts'
 import type {Obstacle,Sounding} from './navigation.ts'
 import type {State} from './sim.ts'
@@ -121,17 +123,19 @@ function rower(b:Build,t:number,pins:V[]){
 
 // On her knees in the bow, flat over the tube, paddling with both hands
 // in turn as fast as she can.
+/** Hand `i` (0 her left) of the one at the bow: in at the front, pulled aft under water, out and round again. */
+export function paddle(t:number,i:number):V{
+  const k=i?1:-1,turns=t/stretch+i*.5,q=turns-Math.floor(turns)
+  const z=q<.5?-1.07+.30*ease(q/.5):-.77-.30*ease((q-.5)/.5)
+  const y=q<.5?tender.draught-.04+.03*sin(q*tau):tender.draught-.04+.30*sin(PI*(q-.5)/.5)**.8
+  return [k*(.33+.25*smooth(-1.07,-.8,z)),y,z]
+}
 function paddler(b:Build,t:number){
-  const hand=(i:number):V=>{
-    const k=i?1:-1,turns=t/stretch+i*.5,q=turns-Math.floor(turns)
-    const z=q<.5?-1.07+.30*ease(q/.5):-.77-.30*ease((q-.5)/.5)
-    const y=q<.5?tender.draught-.04+.03*sin(q*tau):tender.draught-.04+.30*sin(PI*(q-.5)/.5)**.8
-    return [k*(.33+.25*smooth(-1.07,-.8,z)),y,z]
-  }
+  const hand=(i:number)=>paddle(t,i)
   const sway=sin(tau*t/stretch)
-  const frames=figure(b,{hip:[0,floor+.31,-.36],yaw:.07*sway,bow:1.08+.04*sin(tau*t/stretch*2),roll:.09*sway,
+  const frames=figure(b,{hip:[0,floor+.33,-.42],yaw:.07*sway,bow:1.08+.04*sin(tau*t/stretch*2),roll:.09*sway,
     look:[.25*sin(t*.8),-.62,0],hands:[hand(0),hand(1)],poles:[[.9,.1,.5],[.9,.1,.5]],
-    feet:[[-.11,floor+.055,-.01],[.11,floor+.055,-.01]],knees:[[.25,-.5,-1],[.25,-.5,-1]],sole:2.95,toes:-.1})
+    feet:[[-.11,floor+.055,-.27],[.11,floor+.055,-.27]],knees:[[.25,-.5,-1],[.25,-.5,-1]],sole:2.95,toes:-.1})
   return {frames,shafts:[] as (V|undefined)[]}
 }
 
@@ -179,13 +183,100 @@ function sailor(id:BodyId,seat:Seat,parent:T.Object3D){
   }
 }
 
+// Where water is thrown up: the blades as they go in and come out, a
+// skimmed stroke, and the hands at the bow. Each is a moment of the cycle,
+// so the same clock that moves them says when and where it happened.
+type Burst={period:number,shift:number,at:number,force:number,where:(t:number)=>V,skip?:(turn:number)=>boolean}
+const blade=(i:number)=>(t:number,pins:V[])=>plus(pins[i],stroke(t,i).d,tender.oar.length-tender.oar.inboard-.2)
+function bursts(pins:V[]):Burst[]{
+  const list:Burst[]=[]
+  for(const i of [0,1]){
+    const shift=i?0:.27,missed=(turn:number)=>!i&&turn%3===1
+    const where=(t:number)=>blade(i)(t,pins)
+    list.push({period:beat,shift,at:.06,force:1,where,skip:missed},{period:beat,shift,at:.4,force:.8,where,skip:missed},
+      {period:beat,shift,at:.2,force:.5,where,skip:turn=>!missed(turn)})
+    const hand=(t:number)=>paddle(t,i)
+    list.push({period:stretch,shift:i*.5,at:.03,force:.5,where:hand},{period:stretch,shift:i*.5,at:.5,force:.4,where:hand})
+  }
+  return list
+}
+const drops=9,life=.75,ring=1.5
+function spray(scene:T.Object3D,pins:V[]){
+  const root=new T.Group()
+  root.name='Salpicaduras de la auxiliar'
+  scene.add(root)
+  const list=bursts(pins)
+  const beads=new T.InstancedMesh(new T.IcosahedronGeometry(.5,1),
+    moonlit(new T.MeshBasicMaterial({color:0xe2f1f2,transparent:true,opacity:.8,depthWrite:false})),list.length*2*drops)
+  beads.frustumCulled=false
+  // A soft broken ring of froth for the water left behind.
+  const n=64,bytes=new Uint8Array(4*n*n)
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const x=2*i/(n-1)-1,y=2*j/(n-1)-1,r=Math.hypot(x,y),a=Math.atan2(y,x)
+    const froth=Math.max(0,1-((r-.62)/.3)**2)*(.35+.65*noise(3+a*2.2,r*7))+.35*Math.max(0,1-r/.5)*noise(i*.31,j*.31)
+    bytes.set([255,255,255,255*Math.min(1,froth)*Math.max(0,Math.min(1,(1-r)*6))],4*(j*n+i))
+  }
+  const map=new T.DataTexture(bytes,n,n)
+  map.magFilter=map.minFilter=T.LinearFilter
+  map.needsUpdate=true
+  const flat=new T.PlaneGeometry(1,1).rotateX(-PI/2)
+  const froth=list.flatMap(()=>[0,1].map(()=>{
+    const m=new T.Mesh(flat,moonlit(new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:0})))
+    m.frustumCulled=false
+    m.renderOrder=3
+    root.add(m)
+    return m
+  }))
+  root.add(beads)
+  const dummy=new T.Object3D()
+  const hash=(a:number,b:number)=>noise(a*12.9898+.37,b*78.233+.11)
+  return (spot:Adrift|undefined,time:number,sea:(x:number,z:number)=>number)=>{
+    root.visible=!!spot
+    if(!spot)return
+    const t=time-spot.start
+    let count=0
+    list.forEach((b,e)=>{
+      const turns=t/b.period+b.shift,turn=Math.floor(turns)
+      for(const back of [0,1]){
+        const cycle=turn-back+(turns-turn<b.at?-1:0),born=(cycle+b.at-b.shift)*b.period,age=t-born
+        const patch=froth[2*e+back]
+        patch.visible=false
+        if(born<0||age<0||age>ring||b.skip?.(cycle))continue
+        const [lx,ly,lz]=b.where(born),o=drifted(spot,spot.start+born),h=o.heading*rad
+        const x=o.x+lx*cos(h)-lz*sin(h),z=o.z+lx*sin(h)+lz*cos(h),level=sea(x,z)
+        void ly
+        patch.visible=true
+        patch.position.set(x,level+.012,z)
+        patch.rotation.y=cycle*2.1+e
+        patch.scale.setScalar((.22+.5*age/ring)*(.6+.6*b.force))
+        ;(patch.material as T.MeshBasicMaterial).opacity=.75*b.force**.5*smooth(0,.08,age)*(1-smooth(.3,ring,age))
+        if(age>life)continue
+        for(let j=0;j<drops;j++){
+          const u=hash(cycle+e*17,j),v=hash(cycle+e*31,j+40),w=hash(cycle+e*53,j+80)
+          const a=tau*u,out=(.25+.9*v)*b.force,up=(1.1+1.6*w)*b.force**.5
+          const y=level+.02+up*age-4.9*age*age
+          if(y<level)continue
+          dummy.position.set(x+out*age*cos(a),y,z+out*age*sin(a))
+          dummy.scale.setScalar((.012+.022*w)*(1-.5*age/life))
+          dummy.updateMatrix()
+          beads.setMatrixAt(count++,dummy.matrix)
+        }
+      }
+    })
+    beads.count=count
+    beads.instanceMatrix.needsUpdate=true
+  }
+}
+
 export function castaways(scene:T.Object3D,crew=friends){
   const {group,pins,swing}=buildTender()
   scene.add(group)
   const people=crew.map(({id,seat})=>({seat,...sailor(id,seat,group)}))
+  const wet=spray(scene,pins)
   /** Draws them where `spot` says, on the sea given as a height. No spot hides them. */
   function draw(spot:Adrift|undefined,time:number,sea:(x:number,z:number)=>number){
     group.visible=!!spot
+    wet(spot,time,sea)
     if(!spot)return
     const t=time-spot.start,{x,z,heading}=drifted(spot,time),h=heading*rad,dx=sin(h),dz=-cos(h)
     // So light that she copies the water under her, corner by corner.

@@ -124,7 +124,9 @@ await page.evaluate(async()=>{
     const place=u=>{
       const g=(k,d)=>g0(k,d,u)
       const az=g('az',0)*rad,dist=g('dist',16),side=g('lado',0),proa=g('proa',0)
-      const o=lost&&f.barca.camara!==false?drifted(lost,s.time):s
+      let o=lost&&f.barca.camara!==false?drifted(lost,s.time):s
+      // `punto`: [estribor, popa] en metros dentro de la barca, para acercarse a una de ellas.
+      if(o!==s&&f.barca.punto){const h=o.heading*rad,[a,b]=f.barca.punto;o={x:o.x+a*Math.cos(h)-b*Math.sin(h),z:o.z+a*Math.sin(h)+b*Math.cos(h)}}
       cam={p:[o.x-dist*Math.sin(az),g('alto',3),o.z+dist*Math.cos(az)],
         t:[o.x+side*Math.cos(az)+proa*Math.sin(f.rumbo*rad),g('mira',3),o.z+side*Math.sin(az)-proa*Math.cos(f.rumbo*rad)],fov:g('fov',40),near:f.cerca??.2}
       // `avance`: desplaza cámara y mira a lo largo del barco (metros hacia proa), para recorrer la cubierta.
