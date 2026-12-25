@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import {braidMaps} from './braid.ts'
 import {winchHead} from './winch-head.ts'
 import type {batch} from './deck.ts'
-import {drumAngle,joinTangent,joinAngle,joinRise,pitch,sheetRoute} from './sheet-route.ts'
+import {drumAngle,joinTangent,joinAngle,joinRise,pitch,ropeRadius,sheetRoute} from './sheet-route.ts'
 import {sheetBlocks} from './sheet-blocks.ts'
 import {sheetTube} from './sheet-tube.ts'
 
@@ -10,6 +10,8 @@ type Point=[number,number,number]
 type Parts=ReturnType<typeof batch>
 const steel=0xc1cdd2,alloy=0x65747e,black=0x1a252c
 
+/** Where a deck leaves the reach of the turns of one headsail winch. */
+export const sheetTurnsKey=(side:number)=>side<0?'sheetTurnsPort':'sheetTurnsStarboard'
 export function braid(){return braidMaps().colour}
 
 // Share the two maps between the loose sheets and fixed turns. Only cords
@@ -43,6 +45,7 @@ export function lines(group:T.Group){
     const p=new T.Vector3(),previous=new T.Vector3(),n=8
     paint.setHex(color)
     let length=0
+    const from=xyz.length/3
     for(let j=0;j<points.length;j++){
       p.set(...points[j])
       const a=points[Math.max(0,j-1)],b=points[Math.min(points.length-1,j+1)]
@@ -67,6 +70,7 @@ export function lines(group:T.Group){
       }
       previous.copy(p)
     }
+    return {from,count:xyz.length/3-from}
   }
   function finish(name='Cabos de labor'){
     const geometry=new T.BufferGeometry()
@@ -83,6 +87,24 @@ export function lines(group:T.Group){
 }
 
 type Lines=ReturnType<typeof lines>
+export type Reach=ReturnType<Lines['run']>
+/** Metres of rope to texture turns of the cover, shared with the sheet tube. */
+export const coverTurns=(metres:number)=>metres/(8*ropeRadius)%1
+// The fixed turns of a winch keep their shape while the rope runs through
+// them: only the braid moves, by the length of sheet between clew and drum.
+export function running(mesh:T.Mesh,reach:Reach){
+  const uv=mesh.geometry.attributes.uv as T.BufferAttribute
+  const rest=Float32Array.from({length:reach.count},(_,i)=>uv.getY(reach.from+i))
+  uv.setUsage(T.DynamicDrawUsage)
+  let was=0
+  return (metres:number)=>{
+    const turn=coverTurns(metres)
+    if(Math.abs(turn-was)<.002)return
+    was=turn
+    for(let i=0;i<reach.count;i++)uv.setY(reach.from+i,rest[i]+turn)
+    uv.needsUpdate=true
+  }
+}
 // Bottom of the drum at y. Feed tangentially, follow the barrel upwards,
 // then strip the tail through the jaws. Keep the socket open for a handle.
 export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],color:number,turns:number,dark=false){
@@ -121,7 +143,7 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
       feed.push([centreX+radiusX*Math.cos(a),deck+i*.00055,edge+.154+.143*Math.sin(a)])
     }
   }
-  rig.run(feed,color,.006,entry?undefined:joinTangent(radius))
+  const reach=rig.run(feed,color,.006,entry?undefined:joinTangent(radius))
   const lip=r+.018
   metal.disc(x,level-.025,z,lip,.009,black)
   metal.disc(x,level-.002,z,lip,.009,dark?0x23282c:alloy)
@@ -146,6 +168,7 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
     const a=i*full/24,u=x+lip*Math.cos(a),v=z+lip*Math.sin(a)
     metal.disc(u,level-.002,v,.002,.008,steel)
   }
+  return reach
 }
 
 // Both runs start at the moving clew and end on the first fixed turn.
@@ -158,16 +181,28 @@ export function headsailSheets(group:T.Group,cruiser:boolean){
   rope.frustumCulled=false
   group.add(rope)
   const place=sheetBlocks(group,cruiser?4:6)
-  const tip=new T.Vector3()
+  const tip=new T.Vector3(),paid:[number,number]=[0,0]
+  // The turns and tail of each primary winch, where the deck has them.
+  const wraps=[-1,1].map(side=>{
+    let turn:ReturnType<typeof running>|undefined
+    group.traverse(node=>{
+      const reach=node.userData[sheetTurnsKey(side)] as Reach|undefined
+      if(reach)turn=running(node as T.Mesh,reach)
+    })
+    return turn
+  })
+  /** Returns the metres of each sheet between the clew and its drum. */
   return (jib:T.Group,points:T.BufferAttribute|T.InterleavedBufferAttribute,angle:number,load:number)=>{
     tip.fromBufferAttribute(points,points.count-1).applyQuaternion(jib.quaternion).add(jib.position)
     for(let row=0;row<2;row++){
       const run=routes[row]
       run.update(tip,angle,load)
-      tube.write(row,run.points)
+      paid[row]=tube.write(row,run.points)
+      wraps[row]?.(paid[row])
       // Both wheels carry the same rope, so they turn by the same length.
-      const paid=tip.distanceTo(run.car.enter),n=run.wheels.length
-      for(let i=0;i<n;i++)place(n*row+i,run.wheels[i],paid,i?undefined:run.eye)
+      const passed=tip.distanceTo(run.car.enter),n=run.wheels.length
+      for(let i=0;i<n;i++)place(n*row+i,run.wheels[i],passed,i?undefined:run.eye)
     }
+    return paid
   }
 }

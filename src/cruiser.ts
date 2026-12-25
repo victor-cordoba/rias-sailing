@@ -4,7 +4,7 @@ import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
 import {cruiserFrame as frame} from './sections.ts'
 import * as T from 'three/webgpu'
-import {lines,cord,winch} from './ropework.ts'
+import {lines,cord,winch,sheetTurnsKey,type Reach} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
 import {sheaves,shells,turnOf} from './sheaves.ts'
 import {drum} from './sheet-route.ts'
@@ -198,7 +198,7 @@ function foil(parts:Parts,rings:number[][]){
     })),navy)
 }
 
-function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines>){
+function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines>,turns:Record<string,Reach>){
   function boards(x:number,y:number,z:number,w:number,d:number,count:number){
     const step=w/count
     deck.box(x,y-.023,z,w,.037,d,caulk)
@@ -324,7 +324,7 @@ function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines
       metal.disc(wx,wy+.08,wz,.073,.122,0x1c2023)
       // Red line between the jaws of the self-tailer.
       metal.disc(wx,wy+.186,wz,.083,.014,0xb3261e)
-      if(wz>bulk)winch(metal,rig,drum(true,side),.073,[],line,4,true)
+      if(wz>bulk)turns[sheetTurnsKey(side)]=winch(metal,rig,drum(true,side),.073,[],line,4,true)
       else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,bulk-.748],[side*.646,1.696,bulk-.678]],0xcdc6b6,4,true)
     }
     blockFeet(metal,true,side)
@@ -546,10 +546,10 @@ export function buildCruiser(boat:T.Group,tiller:T.Group,boom:T.Group){
   foil(deck,[[-.33,-1.09,1.66,.147],[-.57,-1.03,1.59,.121],
     [-1.735,-.513,1.071,.091],[-1.757,-.797,1.612,.165],
     [-1.89,-.826,1.752,.188],[-1.978,-.775,1.664,.13],[-2,-.662,1.477,.018]])
-  const running=lines(boat)
-  joinery(boat,deck,metal,running)
+  const running=lines(boat),turns:Record<string,Reach>={}
+  joinery(boat,deck,metal,running,turns)
   standingRig(deck,metal,boom,running)
-  running.finish()
+  Object.assign(running.finish().userData,turns)
   const {door,sill,lintel,roof}=saloon
   dryWell(boat,[deck.finish(),metal.finish()],{door,sill,top:lintel+.02,face:bulk-.02,roof:roof-.02})
   tiller.position.set(0,0,0)

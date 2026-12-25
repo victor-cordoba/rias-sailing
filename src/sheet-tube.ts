@@ -37,7 +37,11 @@ export function sheetTube(port:number,starboard:number,cruiser:boolean){
   function write(row:number,points:T.Vector3[]){
     // Transport the frame back from the drum. Unstretch the texture as
     // the windward side pays out instead of repeating per segment.
-    let length=0
+    // The braid is laid from the clew, so it runs through the drum as the
+    // sheet comes in, and the fixed turns take up the same phase.
+    let length=0,whole=0
+    for(let j=1;j<points.length;j++)whole+=points[j].distanceTo(points[j-1])
+    const phase=whole/(8*ropeRadius)%1
     along.set(0,1,0)
     for(let j=points.length-1;j>=0;j--){
       const p=points[j]
@@ -56,10 +60,11 @@ export function sheetTube(port:number,starboard:number,cruiser:boolean){
         radial.copy(along).multiplyScalar(cos[i]).addScaledVector(across,sin[i])
         normal.setXYZ(k,radial.x,radial.y,radial.z)
         position.setXYZ(k,p.x+radial.x*ropeRadius,p.y+radial.y*ropeRadius,p.z+radial.z*ropeRadius)
-        uv.setXY(k,i/sides,length ? -length/(8*ropeRadius) : 0)
+        uv.setXY(k,i/sides,phase-length/(8*ropeRadius))
       }
     }
     if(row===1)position.needsUpdate=normal.needsUpdate=uv.needsUpdate=true
+    return whole
   }
   return {geometry,write}
 }
