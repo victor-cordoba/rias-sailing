@@ -13,7 +13,7 @@ import type {State} from './sim.ts'
 // Three friends in a tender made for two, rowing hard and going nowhere.
 // It happened. One rows and tries to steer, one paddles with her hands over
 // the bow and one points the way from the stern; the boat turns on itself
-// and the current takes it. Seen, never felt: it has no weight in sim.ts.
+// and the current takes it. Seen, never felt: it has no weight in sim.ts, and the boat eases it aside.
 // Everything is a function of the clock, so a pause or a recording holds it.
 export type Adrift={x:number,z:number,heading:number,start:number}
 export type Seat='bow'|'oars'|'stern'
@@ -66,6 +66,7 @@ export function lookout(land:Sounding,obstacles:Obstacle[],random=Math.random,pr
     if(!enabled)return undefined
     if(next<0)next=s.time+(preview?0:240+random()*360)
     if(spot){
+      shove(spot,s)
       const at=drifted(spot,s.time)
       if(s.time-spot.start>sightTime||Math.hypot(at.x-s.x,at.z-s.z)>sightRange){
         spot=undefined
@@ -80,6 +81,18 @@ export function lookout(land:Sounding,obstacles:Obstacle[],random=Math.random,pr
     }
     return spot
   }
+}
+
+const reach=5.6,room=2.5 // half the length of the biggest hull plus the tender, and half its beam plus the tender
+/** The boat never runs them down: her bow wave eases the tender aside and it slides along the hull. */
+export function shove(d:Adrift,s:{x:number,z:number,heading:number,time:number}){
+  const at=drifted(d,s.time),h=s.heading*rad,dx=at.x-s.x,dz=at.z-s.z
+  const ahead=dx*sin(h)-dz*cos(h),across=dx*cos(h)+dz*sin(h)
+  // A wedge at each end, so that the push grows as the hull arrives.
+  const wide=room*smooth(0,1,(reach-Math.abs(ahead))/3.2),push=wide-Math.abs(across)
+  if(push<=0)return
+  const k=across<0?-push:push
+  d.x+=k*cos(h);d.z+=k*sin(h)
 }
 
 type Stance={hip:V,yaw:number,bow:number,roll?:number,look:V,hands:[V,V],poles:[V,V],feet:[V,V],knees:[V,V],sole?:number,toes?:number}

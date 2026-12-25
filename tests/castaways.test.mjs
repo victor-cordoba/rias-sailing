@@ -75,3 +75,25 @@ test('el encuentro sale poco, a un lado de la proa, y se va',async()=>{
   assert.ok(roll({...s,time:1.2},true))
   assert.equal(lookout(()=>3,[],()=>.5,true)({...s,time:1},true),undefined)
 })
+
+test('el barco aparta la barca en vez de atravesarla',async()=>{
+  const {shove,drifted}=await import('../src/castaways.ts')
+  for(const off of [0,.6,-1.2]){
+    const d={x:40,z:off,heading:30,start:0},s={time:0,x:0,z:0,heading:90}
+    let least=Infinity,jump=0
+    for(let i=0;i<60*30;i++){
+      s.time+=1/60;s.x+=3/60
+      const free=drifted(d,s.time)
+      shove(d,s)
+      const at=drifted(d,s.time)
+      jump=Math.max(jump,Math.hypot(at.x-free.x,at.z-free.z))
+      if(Math.abs(at.x-s.x)<2.2)least=Math.min(least,Math.abs(at.z-s.z))
+    }
+    assert.ok(least>2.2,'pasa por el costado, a '+least.toFixed(2)+' m del eje')
+    assert.ok(jump<.12,'sin tirones: '+jump.toFixed(3))
+  }
+  // Lejos no la toca.
+  const d={x:40,z:9,heading:30,start:0}
+  shove(d,{time:0,x:38,z:0,heading:90})
+  assert.deepEqual([d.x,d.z],[40,9])
+})
