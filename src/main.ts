@@ -41,6 +41,7 @@ import {cleatAt} from './deck-gear'
 import {wires,catClearance} from './trapeze.ts'
 import {fleet,boatId,steeringSign,wheelDelta} from './fleet'
 import {watches,previewVisit,leap,type Visit} from './arroaces'
+import {shove as orcaShove,swim as orcaSwim} from './orca-visit'
 import {GameSound,showSound,speakerIcon} from './audio-output'
 import {SeascapeAudio} from './seascape-audio'
 import {gusting} from './storm.ts'
@@ -1045,7 +1046,10 @@ async function launch(){
     extraTraffic=cruise&&!guided
     ferry(cruise?0:-1,true,1,extraTraffic)
     if(cruise&&contact(s,land,obstacles,tide.level))throw Error('Salida obstruida en '+site.name)
-    if(showGuest){
+    // The orcas keep abeam or astern: from outside, on their side.
+    if(showGuest&&guest==='orcas')orient(-22)
+    else if(showGuest&&guest==='orcas-ataque')orient(-66)
+    else if(showGuest){
       showRail(true)
       orient(180)
     }
@@ -1643,8 +1647,20 @@ async function launch(){
           lastUi=-500
         }
       }else if(!s.capsize&&(!cruise||practising))mission.update(s,c)
-      visit=watch.update(s,!s.capsize&&cruise&&!guide&&!arrived&&fauna.value==='on')
-      if(visit&&output.running&&output.level>0){
+      visit=watch.update(s,!s.capsize&&cruise&&!guide&&!arrived&&fauna.value==='on',
+        !practising&&!s.berth&&!s.anchor&&!s.overboard&&!s.engine)
+      const sound=output.running&&output.level>0
+      if(visit?.kind==='orcas'){
+        // The whales take turns at the rudder. The hull is never holed.
+        if(orcaShove(s,visit)>=0){
+          if(sound)audio.knock(false,3,true)
+          lastUi=-500
+        }
+        if(sound)for(let i=1;i<visit.count;i++){
+          const jump=orcaSwim(s,visit,i)
+          if(jump.down>=0&&jump.down<1/60)audio.splash(Math.sign(jump.side),true)
+        }
+      }else if(visit&&sound){
         for(let i=0;i<visit.count;i++){
           const jump=leap(s,visit,i)
           if(jump.down>=0&&jump.down<1/60)audio.splash(jump.side,jump.cross)
@@ -1782,7 +1798,8 @@ async function launch(){
       }
       if(cruise&&!guide&&!race&&!arrived&&(!alert||action==='back')&&(s.fault||s.damage&&canMend(s))){
         const share=s.fault?Math.round(s.mending*100)+' %':s.damage+' % por reparar'
-        alert=mending?'Reparando · '+share:s.fault?kinds[s.fault].title:'Casco dañado'
+        const whales=visit?.kind==='orcas'&&s.fault==='rudder'
+        alert=mending?'Reparando · '+share:whales?'Las orcas han trabado el timón':s.fault?kinds[s.fault].title:'Casco dañado'
         hint=mending?'Sigue parado':s.fault?kinds[s.fault].tip:'Parado, la tripulación puede repararlo'
         action=canMend(s)?'mend':''
         label=mending?'Dejar de reparar':s.fault?'Reparar':'Reparar el casco'
@@ -1790,7 +1807,11 @@ async function launch(){
         alert='La driza de mayor sufre'
         hint='Demasiado viento para todo el trapo. Toma un rizo'
       }
-      if(visit&&!alert&&s.time-visit.start<4.8){
+      if(visit?.kind==='orcas'&&!alert&&s.time-visit.start<(visit.rough?16:6.5)){
+        alert=visit.rough?'¡Orcas por la popa!':'¡Orcas por el través!'
+        hint=visit.rough?s.time-visit.start<9?'Vienen a por el timón':'Empujan la pala. Aguanta el rumbo':
+          'Vienen de paseo. Mira a '+(visit.side>0?'estribor':'babor')
+      }else if(visit&&visit.kind!=='orcas'&&!alert&&s.time-visit.start<4.8){
         alert=visit.kind==='gaspar'?'¡Ha aparecido el delfín Gaspar!':'¡Arroaces a proa!'
         hint=visit.play?'Atento a la proa':visit.kind==='gaspar'?'Viene a jugar':'Nadan a ambas bandas'
       }

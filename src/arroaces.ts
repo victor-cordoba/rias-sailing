@@ -3,16 +3,25 @@ import {rad,type State} from './sim.ts'
 import type {Obstacle,Sounding} from './navigation.ts'
 
 // Game encounters, never a wildlife survey, prediction or tracking feed.
-export type VisitKind='arroaces'|'gaspar'
-export type Visit={kind:VisitKind,start:number,count:number,side:number,play:boolean}
-export const previewVisit=(name:string|null):VisitKind|undefined=>
-  name==='gaspar'||name==='arroaces'?name:undefined
+export type VisitKind='arroaces'|'gaspar'|'orcas'
+/** `rough` orcas go for the rudder. The calm ones swim abeam and breach. */
+export type Visit={kind:VisitKind,start:number,count:number,side:number,play:boolean,rough?:boolean}
+export type Preview='arroaces'|'gaspar'|'orcas'|'orcas-ataque'
+export const previewVisit=(name:string|null):Preview|undefined=>
+  name==='gaspar'||name==='arroaces'||name==='orcas'||name==='orcas-ataque'?name:undefined
 export const duration=26
+/** Orcas stay longer than the dolphins: they are in no hurry. */
+export const orcaStay=40
+export const stay=(visit:Visit)=>visit.kind==='orcas'?orcaStay:duration
 
 // Scan the entire bow formation, including its safety margin. The hull
 // collision cache is too small for animals swimming several metres ahead.
 export function openWater(s:State,land:Sounding,obstacles:Obstacle[]){
   if(s.speed<1.15||s.chop>1.52||Math.abs(s.yaw)>6||s.aback)return false
+  return searoom(s,land,obstacles)
+}
+/** Room alone. Orcas at the rudder stop and spin the boat themselves. */
+export function searoom(s:State,land:Sounding,obstacles:Obstacle[]){
   for(const o of obstacles){
     const dx=o.x-s.x,dz=o.z-s.z,r=o.radius+34
     if(Math.abs(dx)<r&&dx*dx+dz*dz<r*r)return false
@@ -25,8 +34,8 @@ export function openWater(s:State,land:Sounding,obstacles:Obstacle[]){
 }
 
 export function watches(land:Sounding,obstacles:Obstacle[],random=Math.random){
-  let next=0,check=0,preview:VisitKind|undefined,current:Visit|undefined
-  function reset(request?:VisitKind){
+  let next=0,check=0,preview:Preview|undefined,current:Visit|undefined
+  function reset(request?:Preview){
     current=undefined
     preview=request
     next=request?0:37+random()*59
@@ -35,21 +44,27 @@ export function watches(land:Sounding,obstacles:Obstacle[],random=Math.random){
   reset()
   // Called from the fixed-step physics loop. No per-frame lottery, no
   // extra rolls when the player is paused or turning the camera.
-  function update(s:State,enabled:boolean){
+  // `orcas` is false wherever a jammed rudder would spoil an exercise.
+  function update(s:State,enabled:boolean,orcas=true){
     if(!enabled){
       if(current||preview)reset()
       return undefined
     }
     if(current){
-      if(s.time>=current.start+duration)current=undefined
+      if(s.time>=current.start+stay(current))current=undefined
       else if(s.time>=check){
         check=s.time+.33
-        if(!openWater(s,land,obstacles))current=undefined
+        if(!(current.kind==='orcas'?searoom:openWater)(s,land,obstacles))current=undefined
       }
     }else if(s.time>=next){
       if(openWater(s,land,obstacles)){
-        const kind=preview??(random()<.14?'gaspar':'arroaces')
-        current={kind,start:s.time,count:kind==='gaspar'?1:preview?3:random()<.42?2:3,
+        // One roll: Gaspar at the low end, orcas at the high end, seldom.
+        const roll=preview?0:random()
+        const pick:VisitKind=roll<.14?'gaspar':roll>=.86&&orcas&&!s.fault&&!s.damage?'orcas':'arroaces'
+        const kind:VisitKind=preview?preview==='orcas-ataque'?'orcas':preview:pick
+        current=kind==='orcas'?{kind,start:s.time,count:3,side:preview||random()<.5?1:-1,play:false,
+          rough:preview?preview==='orcas-ataque':random()<.5}:
+          {kind,start:s.time,count:kind==='gaspar'?1:preview?3:random()<.42?2:3,
           side:preview||random()<.5?1:-1,play:kind==='gaspar'&&(!!preview||random()<.46)}
         preview=undefined
         next=s.time+185+random()*260
