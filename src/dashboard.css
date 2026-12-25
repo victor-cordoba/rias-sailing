@@ -242,3 +242,7 @@ body.replaying :is(footer,#lesson,#settings,#school,#game-chart,#rose,#skipper,#
 #replay #replay-play{background:var(--amber);border-color:var(--amber);color:var(--navy)}
 #replay button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #replay-short{margin:0;padding:4px 14px 8px;font-size:13px}
+
+/* Fallo eléctrico: corredera y equipo de viento apagados. Queda el compás. */
+body.no-power #log-speed .value,body.no-power #air .value,body.no-power #air .dial,body.no-power #air .flow-from,body.no-power #awa{opacity:.14}
+body.no-power #location canvas,body.no-power #location .nautical{opacity:.3}

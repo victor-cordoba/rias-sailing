@@ -51,7 +51,9 @@ import {detent,idle,leverWords} from './engine'
 import {anchorWords,letGo as dropAnchor,refusal,windlass} from './anchor.ts'
 import {groundAt} from './seabed.ts'
 import {felt,landWind,leeWords,openWater,settle} from './lee.ts'
-import {breakRudder,canMend,kinds,mend,workHalyard} from './faults'
+import {breakRudder,canMend,dark,flood,holeHull,kinds,mend,workHalyard} from './faults'
+import {drift,left as fogLeft,rollIn,thickness,type Bank} from './fog-bank'
+import {mishaps,previewMishap} from './mishaps'
 import {overboardDrill,overboardStart} from './overboard'
 import {berthStart,docking,fendered,heads,lineOrder,type Place,type Way} from './berth'
 import {kiteWords} from './kite-trim'
@@ -102,12 +104,16 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift}=await makeScene()
+  const {renderer,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
   const drifting=lookout(land,obstacles,Math.random,search.get('avistamiento')==='barca'&&!search.has('vista'))
   let lost:Adrift|undefined
+  // Averías al azar y niebla súbita, solo en navegación libre.
+  const trouble=mishaps(),upsets=get('mishaps'),staged=!search.has('vista')?previewMishap(search.get('averia')):undefined
+  let bank:Bank|undefined,cleared=-Infinity,struck=-Infinity
+  const calmSea=()=>{bank=undefined;cleared=struck=-Infinity;trouble.reset()}
   const crew=get('crew')
   let stored:string|null=null
   try{stored=localStorage.getItem('ria-tripulante')}catch{}
@@ -137,6 +143,10 @@ async function launch(){
       lastUi=-500
     }
   }
+  try{if(localStorage.getItem('ria-averias')==='off'&&!staged)upsets.value='off'}catch{}
+  upsets.addEventListener('change',()=>{
+    try{localStorage.setItem('ria-averias',upsets.value)}catch{}
+  })
   const journey=document.querySelector<HTMLProgressElement>('#tour-progress')!
   const updateChart=installChart(land,obstacles,photos,{check:checkDeparture,move:moveTo,start:startFrom})
   const settings=document.querySelector<HTMLDetailsElement>('#settings')!
@@ -966,6 +976,7 @@ async function launch(){
     get('recover').hidden=true
     visit=undefined
     watch.reset()
+    calmSea()
     magnify(false)
     inspection(false)
     orient()
@@ -1045,6 +1056,8 @@ async function launch(){
     hauling=undefined
     const showGuest=guest&&cruise&&!guided&&site===starts[5]&&fauna.value==='on'
     watch.reset(showGuest?guest:undefined)
+    calmSea()
+    if(staged&&cruise&&!guided)trouble.reset(staged)
     visit=undefined
     extraTraffic=cruise&&!guided
     ferry(cruise?0:-1,true,1,extraTraffic)
@@ -1238,6 +1251,7 @@ async function launch(){
   const view=openingView(key)
   if(view)place.selectedIndex=view.place
   else if(guest)place.selectedIndex=5
+  else if(staged)place.selectedIndex=5
   else if(search.get('avistamiento')==='barca')place.selectedIndex=5
   if(!view&&search.get('modo')==='vuelco')capsizeDrill()
   else if(!view&&search.get('modo')==='atraque'){
@@ -1567,7 +1581,21 @@ async function launch(){
       if(cruise&&!guide&&!race){
         workHalyard(s,apparent(s,c).speed,1/60)
         if(mending)mending=mend(s,1/60)
-      }
+        flood(s,1/60)
+        const free=!arrived&&!practising&&!s.capsize&&!s.berth&&!s.anchor&&!s.overboard&&!s.grounded
+        const upset=trouble.update(s,free&&upsets.value==='on'&&!s.fault&&!bank&&!visit&&!lost&&waterSpeed(s)>1.2*knot,1/60,get('light').value==='fog')
+        if(upset==='fog')bank=rollIn(s)
+        else if(upset){
+          s.fault=upset
+          struck=s.time
+          if(upset==='leak'&&output.running)audio.knock(true,3)
+        }
+        if(upset)lastUi=-500
+        if(bank&&!free)bank=undefined
+        const closed=!!bank&&bank.end===undefined
+        bank=drift(bank,s)
+        if(closed&&bank?.end!==undefined)cleared=s.time
+      }else bank=undefined
       if(inWater!==!!s.capsize){
         if(s.capsize){
           takeOver()
@@ -1608,7 +1636,7 @@ async function launch(){
         lastStrike=hit
       }else if(hit){
         if(hit.loss||!lastStrike)lastUi=-500
-        if(cruise&&!guide&&!race&&breakRudder(s,hit))audio.knock(true,3)
+        if(cruise&&!guide&&!race&&(breakRudder(s,hit)||holeHull(s,hit)))audio.knock(true,3)
         if(hit.loss&&'knock' in mission)mission.knock()
         if((hit.loss||hit.bank&&hit.closing>.4)&&output.running)
           audio.knock(!!hit.bank,hit.closing,!!hit.bank&&(s.boat==='j80'||s.boat==='oceanis'))
@@ -1692,6 +1720,8 @@ async function launch(){
     })
     // Follow the last rendered camera even when paused.
     instruments(s,c,!!guide,paused)
+    mist(thickness(bank,s.time))
+    document.body.classList.toggle('no-power',dark(s))
     if(race)scoreboard.point(race,s,sight)
     audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight)
     if(settings.open&&now-lastUi>=100){soundTools();refreshSettings()}
@@ -1804,7 +1834,9 @@ async function launch(){
       if(cruise&&!guide&&!race&&!arrived&&(!alert||action==='back')&&(s.fault||s.damage&&canMend(s))){
         const share=s.fault?Math.round(s.mending*100)+' %':s.damage+' % por reparar'
         const whales=visit?.kind==='orcas'&&s.fault==='rudder'
-        alert=mending?'Reparando · '+share:whales?'Las orcas han trabado el timón':s.fault?kinds[s.fault].title:'Casco dañado'
+        const flotsam=s.fault==='leak'&&s.time-struck<7
+        const water=s.fault==='leak'?' · Agua '+Math.round(s.bilge*100)+' %':''
+        alert=mending?'Reparando · '+share:whales?'Las orcas han trabado el timón':flotsam?'¡Golpe contra algo que flotaba!':s.fault?kinds[s.fault].title+water:'Casco dañado'
         hint=mending?'Sigue parado':s.fault?kinds[s.fault].tip:'Parado, la tripulación puede repararlo'
         action=canMend(s)?'mend':''
         label=mending?'Dejar de reparar':s.fault?'Reparar':'Reparar el casco'
@@ -1819,6 +1851,20 @@ async function launch(){
       }else if(visit&&visit.kind!=='orcas'&&!alert&&s.time-visit.start<4.8){
         alert=visit.kind==='gaspar'?'¡Ha aparecido el delfín Gaspar!':'¡Arroaces a proa!'
         hint=visit.play?'Atento a la proa':visit.kind==='gaspar'?'Viene a jugar':'Nadan a ambas bandas'
+      }
+      if(cruise&&!guide&&!alert&&s.bilge>.02&&!s.fault){
+        alert='Achicando · Queda '+Math.round(s.bilge*100)+' %'
+        hint='Vía taponada. El barco recupera su andar'
+      }
+      if(bank&&!bank.end&&!alert&&s.time-bank.start<9){
+        alert='¡Se echa la niebla!'
+        hint='Guíate por el compás y la carta. Se sale navegando'
+      }else if(bank&&!bank.end&&!alert){
+        alert='Niebla cerrada'
+        hint='Mantén el rumbo. Quedan '+lengthNM(fogLeft(bank,s))+' de banco'
+      }else if(!alert&&s.time-cleared<5){
+        alert='Sales de la niebla'
+        hint='Vuelve a verse la costa'
       }
       if(lost&&!alert&&s.time-lost.start<6){
         alert='¡Una hinchable a la deriva!'
