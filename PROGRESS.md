@@ -497,3 +497,5 @@ En la galería, las dos fotos del barco amarrado eran desde la 0.30.0 una copia 
 
 El propietario no ha dicho aún si le convence la dificultad de la regata ni la frecuencia de las averías, y no ha visto en el juego el entrenamiento PER ni los prismáticos.
 
+
+Publicada a las 08:55 UTC en `b5e292b`. `/version.json` da 0.31.0 y `bc568e03b804`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en el enlace de la niebla: el banco se echa y sale su aviso, sin errores del juego.
