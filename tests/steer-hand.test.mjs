@@ -29,8 +29,9 @@ test('Timonel · la mano, el codo y el hombro acompañan la caña en los tres ba
         // over in the dinghy the fist slides back a little along the tube.
         const moved=grip[0]-before.grip[0],led=base[0]-before.base[0]
         // Con la caña hacia él, el prolongador largo del J/80 gira por delante
-        // de las costillas y el puño vuelve un poco hacia dentro.
-        assert.ok(moved*Math.sign(led)>(boat==='ilca'&&Math.abs(i)>31?-.045:boat==='j80'?-.02:-.012),[boat,side,i,moved].join(' '))
+        // de las costillas y el puño vuelve un poco hacia dentro, algo más
+        // desde que el tubo deja un palmo de aire con el costado.
+        assert.ok(moved*Math.sign(led)>(boat==='ilca'&&Math.abs(i)>31?-.045:boat==='j80'?-.03:-.012),[boat,side,i,moved].join(' '))
         assert.ok(apart(grip,before.grip)<.075,[boat,side,i,apart(grip,before.grip)].join(' '))
         assert.ok(apart(arm[1].p,before.elbow)<.12,[boat,side,i,'codo',apart(arm[1].p,before.elbow)].join(' '))
       }

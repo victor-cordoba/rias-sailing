@@ -4,7 +4,10 @@ import {Group,Matrix4,Scene,Vector3} from 'three/webgpu'
 import {lineUp} from '../src/regatta.ts'
 import {raceView} from '../src/rivals.ts'
 import {buildFerry} from '../src/ferry.ts'
-import {helmPose,trafficHelm,trafficCrew,trimmerPose,raceCrew,playerCrew} from '../src/race-crew.ts'
+import {readFileSync} from 'node:fs'
+import {parseBody,crewSolver} from '../src/crew-body.ts'
+import {helmPose,trafficHelm,trafficCrew,trimmerPose,raceCrew,playerCrew,buildOf,mates,mateTurn} from '../src/race-crew.ts'
+import {skipperPose} from '../src/skipper.ts'
 
 const crew=[{color:0xda5137},{color:0x167d85},{color:0xf2b536}]
 import {hingeHeight} from '../src/j80-tiller.ts'
@@ -75,6 +78,56 @@ test('En el jugador solo se añade un trimmer en regata y se oculta al subir a b
   assert.equal(trimmer.visible,false)
 })
 
+test('Sobrina, Ventas y Bubba se turnan en el winche, una distinta en cada regata',()=>{
+  const boat=new Group(),draw=playerCrew(boat)
+  const aboard=()=>boat.children.filter(c=>c.visible).map(c=>c.name)
+  mateTurn.next=0
+  const first={},second={}
+  draw(state,true,first)
+  draw({...state,time:9},true,first)
+  assert.equal(boat.children.length,1)
+  assert.deepEqual(aboard(),['Trimmer · regata'])
+  // Otra regata trae a la siguiente y la anterior deja el sitio.
+  draw(state,true,second)
+  assert.equal(boat.children.length,2)
+  assert.equal(aboard().length,1)
+  assert.ok(boat.children[1].visible)
+  assert.equal(mateTurn.next,2)
+  assert.deepEqual([...mates],['sobrina','ventas','bubba'])
+})
+
+test('Ninguna de las tres estira brazos ni piernas para llegar al winche, a la escota o al banco',()=>{
+  const far=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))
+  for(const id of mates){
+    const file=readFileSync(new URL('../public/tripulacion/'+id+'.bin',import.meta.url))
+    const {header}=parseBody(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength))
+    const {bones,joints:j}=header,solver=crewSolver(header),build=buildOf(header)
+    for(const boom of [-60,-37,-20,-10,-5,-2,0,2,5,10,20,37,60])for(let time=0;time<12;time+=.31){
+      const watch={boom,heel:boom<0?-19:19,time},frames=trimmerPose(watch,1.22,build)
+      const m=solver.solve(frames)
+      const where=name=>{
+        const o=16*bones.indexOf(name),p=j[name]
+        return [0,1,2].map(i=>m[o+i]*p[0]+m[o+4+i]*p[1]+m[o+8+i]*p[2]+m[o+12+i])
+      }
+      for(const side of ['.L','.R'])for(const limb of [['ua1','fa1','hand'],['th1','shin','foot']]){
+        const [a,b,c]=limb.map(n=>n+side)
+        const posed=far(where(a),where(b))+far(where(b),where(c)),own=far(j[a],j[b])+far(j[b],j[c])
+        assert.ok(posed<own*1.005,id+' '+a+' '+boom)
+      }
+      // Con la vela llena las manos siguen en el winche y en la escota, y los
+      // pies descansan en el suelo de la bañera con las rodillas bajo la cadera.
+      if(Math.abs(boom)>=20){
+        for(const side of ['.L','.R']){
+          assert.ok(where('shin'+side)[1]<where('th1'+side)[1]-.05,id+' rodilla '+boom)
+          assert.ok(where('foot'+side)[1]<.6,id+' pie '+boom)
+        }
+        const free=trimmerPose(watch,1.22)
+        for(const hand of [4,10])assert.ok(far(frames[hand].p,free[hand].p)<.02,id+' mano '+boom)
+      }
+    }
+  }
+})
+
 test('La tripulación sigue al rival al recentrar el mar, cambiar la marea y mover la caña',()=>{
   const scene=new Scene(),race=lineUp(),view=raceView(scene,race.rivals,null,null)
   const crew=scene.getObjectByName('Tripulaciones de regata')
@@ -140,5 +193,18 @@ test('Solo los dos veleros de tráfico cambian de banda y solo al dibujar el pas
     }
     side(-1)
     side(1)
+  }
+})
+
+test('J/80 · el tripulante del winche deja sitio al patrón, sentados y con la caña a fondo',()=>{
+  const reach=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))
+  for(const boom of [-34,34])for(let i=-50;i<=50;i+=5){
+    const s={boat:'j80',time:2,boom,heel:-10*Math.sign(boom),post:-Math.sign(boom)}
+    const helm=skipperPose(s,i/50),mate=trimmerPose(s,1.22)
+    // Cadera con cadera, tres cuartos de metro; y ni el brazo que empuja la
+    // caña ni el palo llegan a un palmo de su espalda.
+    assert.ok(reach(helm.frames[0].p,mate[0].p)>.75,boom+' '+i)
+    for(const k of [2,3,4,8,9,10])assert.ok(reach(helm.frames[k].p,mate[0].p)>.38,boom+' '+i+' '+k)
+    assert.ok(reach(helm.grip,mate[0].p)>.38,boom+' '+i)
   }
 })
