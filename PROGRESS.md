@@ -472,3 +472,5 @@ La 0.28.0 se publicó a las 02:17 UTC en `8100543` (`main` en `5a8d326`), con hu
 Visto con cámara libre: el barco, proa a la hinchable, la aparta y la deja deslizar por el costado sin atravesarla; las tres amigas ocupan por turnos el puesto del winche con los pies en el suelo de la bañera.
 
 La galería gana el apartado «Encuentros», con dos fotos de las orcas y dos de la hinchable, y la del atraque en Vigo se repite con Gabi al timón. `fotos.mjs` admite las claves `orcas` y `hinchable`.
+
+Publicada a las 04:47 UTC en `355f169`. `/version.json` da 0.29.0 y `3c3721be1ee0`, y la portada, el JS, el CSS y el modelo de la orca servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en el encuentro con las orcas y navega sin errores.
