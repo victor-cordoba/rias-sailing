@@ -249,6 +249,13 @@ export async function makeScene(){
     const r=canvas.getBoundingClientRect()
     return {x:r.left+(spot.x+1)*r.width/2,y:r.top+(1-spot.y)*r.height/2}
   }
+  /** Screen pixels of a point of the world, or nothing if out of view. */
+  function seen(x:number,y:number,z:number){
+    spot.set(x,y,z).project(camera)
+    if(spot.z>1||Math.abs(spot.x)>1||Math.abs(spot.y)>1)return
+    const r=canvas.getBoundingClientRect()
+    return {x:r.left+(spot.x+1)*r.width/2,y:r.top+(1-spot.y)*r.height/2}
+  }
   function aim(landmark?:Landmark){target=landmark;revision++}
   function viewState(){return [revision,arrivals.count,orbit,pitch,inspect,loaded(),tide.level]}
   canvas.onpointerdown=e=>{
@@ -569,5 +576,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

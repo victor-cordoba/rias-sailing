@@ -1,0 +1,37 @@
+/* PER crossings: the list shares the look of the vocabulary lessons. */
+#cruce-heading{margin:18px 4px 0;font-size:17px;line-height:1.15}
+#cruce-progress{margin:2px 4px 10px;color:var(--spray);font-size:14px}
+/* The plan from above, with the wind coming from the top. */
+#cruce-plan{
+  position:absolute;right:var(--edge);top:calc(var(--top) + 78px);width:136px;height:136px;margin:0;box-sizing:border-box;
+  border:1px solid #bfe0e244;border-radius:18px;background:#0d263ed9}
+#cruce-plan svg{display:block;width:100%;height:100%}
+#cruce-wind path{fill:none;stroke:var(--spray);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cruce-plan text{font-size:9px;fill:var(--spray)}
+#cruce-plan .way{fill:none;stroke:#bfe0e266;stroke-width:1;stroke-dasharray:2 3}
+#cruce-plan.solved .way{display:none}
+#cruce-plan .hull{fill:var(--paper);stroke:#0d263e;stroke-width:.8}
+#cruce-plan .sail{fill:none;stroke:var(--paper);stroke-width:1.8;stroke-linecap:round}
+#cruce-me .hull{fill:var(--amber)}
+#cruce-me .sail{stroke:var(--amber)}
+#cruce-plan .tag{font-weight:700;fill:var(--paper)}
+#cruce-tag-me{fill:var(--amber)}
+/* A name over the other boat, on the sea. */
+#cruce-mark{
+  position:absolute;left:0;top:0;margin:0;padding:3px 9px;border-radius:10px;white-space:nowrap;
+  background:#0d263ee6;font-size:12.5px;line-height:18px;font-weight:600}
+#cruce-mark[hidden]{display:none}
+/* The longer dialog scrolls: its parts keep their height. */
+#per-screen>*{flex-shrink:0}
+#per-screen header{position:static}
+
+#cruce-card .per-options{grid-template-columns:1fr 1fr}
+#cruce-card .per-options button{min-height:56px;font-weight:700}
+#cruce-clock{height:5px;border-radius:3px;background:#bfe0e233;overflow:hidden}
+#cruce-clock::after{content:'';display:block;height:100%;width:calc(var(--left,1)*100%);background:var(--amber);border-radius:3px}
+.cruce-why{display:grid;gap:5px;margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.3;color:var(--paper)}
+@media (orientation:landscape) and (max-height:520px){
+  #cruce-plan{right:auto;left:var(--edge);width:112px;height:112px;top:calc(var(--top) + 62px)}
+  .cruce-why{font-size:14px}
+  #cruce-card{max-height:calc(100dvh - var(--top) - 76px);overflow:auto}
+}

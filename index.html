@@ -303,12 +303,27 @@
 <header><h2 id="per-heading">Entrenamiento PER</h2><button id="per-close" type="button" aria-label="Cerrar el entrenamiento">✕</button></header>
 <p id="per-progress"></p>
 <ol id="per-list"></ol>
-<p id="per-source">Términos de la unidad 1, «Nomenclatura náutica», del temario oficial del PER (Real Decreto 875/2014, anexo II). Las explicaciones son del juego: para el examen manda el temario. Tu progreso se guarda solo en este dispositivo.</p>
+<h3 id="cruce-heading">Preferencias de paso entre veleros</h3>
+<p id="cruce-progress"></p>
+<ol id="cruce-list"></ol>
+<p id="per-source">Términos de la unidad 1, «Nomenclatura náutica», del temario oficial del PER (Real Decreto 875/2014, anexo II). Preferencias de paso de la unidad 6, con las reglas 12, 13, 16 y 17 del Reglamento Internacional para Prevenir los Abordajes (RIPA), citadas del texto consolidado del BOE. Las explicaciones son del juego: para el examen mandan el temario y el Reglamento. Tu progreso se guarda solo en este dispositivo.</p>
 </dialog>
 <div id="per-drill" hidden>
 <header><p>Entrenamiento PER</p><h2 id="per-title"></h2><button id="per-leave" type="button" aria-label="Salir de la lección">✕</button><div id="per-bar" aria-hidden="true"></div></header>
 <div id="per-spots"></div>
 <div id="per-card" role="group" aria-live="polite" aria-label="Pregunta"></div>
+</div>
+<div id="cruce-stage" hidden>
+<header><p>Entrenamiento PER</p><h2 id="cruce-title"></h2><button id="cruce-leave" type="button" aria-label="Salir de la lección">✕</button><div id="cruce-bar" aria-hidden="true"></div></header>
+<figure id="cruce-plan"><svg viewBox="-60 -60 120 120" role="img" aria-labelledby="cruce-plan-title"><title id="cruce-plan-title">Los dos veleros vistos desde arriba, con el viento llegando desde lo alto del dibujo</title>
+<g id="cruce-wind"><path d="M0-56V-38M-5-44 0-37 5-44"/><text y="-47" x="8">Viento</text></g>
+<path id="cruce-way-me" class="way"/><path id="cruce-way-them" class="way"/>
+<g id="cruce-them" class="boat"><path class="hull" d="M0-9C5-3 5 5 3 9H-3C-5 5-5-3 0-9Z"/><path class="sail"/></g>
+<g id="cruce-me" class="boat"><path class="hull" d="M0-9C5-3 5 5 3 9H-3C-5 5-5-3 0-9Z"/><path class="sail"/></g>
+<text id="cruce-tag-them" class="tag">Otro</text><text id="cruce-tag-me" class="tag">Tú</text>
+</svg></figure>
+<p id="cruce-mark" hidden>El otro velero</p>
+<div id="cruce-card" role="group" aria-live="polite" aria-label="Pregunta"></div>
 </div>
 <div id="lesson" hidden><div class="modes">
 <button id="take" hidden>Tomar la caña</button><button id="next-leg" type="button" hidden>Seguir el paseo</button>

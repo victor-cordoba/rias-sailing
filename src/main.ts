@@ -36,6 +36,8 @@ import {exercise,approach} from './mission'
 import {beating,beatStart,gybing,gybeStart,trimming,trimStart} from './lessons'
 import {installCourse,isLesson,type LessonId} from './course'
 import {installPer} from './per-screen'
+import {installCrossings} from './per-cruces-screen'
+import {otherBoat} from './per-cruces-view'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -103,7 +105,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift}=await makeScene()
+  const {renderer,scene,seaGrid,seen,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -1017,6 +1019,31 @@ async function launch(){
     schoolMenu(false)
     per.open()
   }
+  // PER crossings: both boats are placed by hand on a stopped game, and
+  // the player's boat and wind come back as they were.
+  let perKept:{s:typeof s,c:typeof c,paused:boolean}|undefined
+  const perOther=otherBoat(scene,seaGrid,()=>tide.level)
+  const crossings=installCrossings({state:()=>s,input:()=>c,orient,seen,back:()=>per.open(),
+    other:(pose,from,wind)=>perOther.show(pose,s,from,wind),
+    enter(){
+      if(!cruise||guide)reset('ria')
+      perKept={s:{...s},c:{...c},paused}
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(false)
+    },
+    leave(){
+      if(perKept){
+        Object.assign(s,perKept.s)
+        Object.assign(c,perKept.c)
+        paused=perKept.paused
+      }
+      perKept=undefined
+      orient(14)
+      previous=performance.now()
+      pauseTools()
+    }})
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1548,6 +1575,7 @@ async function launch(){
       if(stumble!==(stumble=String(e)))console.error(e)
     }
     per.frame()
+    crossings.frame(now)
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){

@@ -5,35 +5,35 @@
 #per-screen::backdrop{background:#0d263e99;backdrop-filter:blur(5px)}
 #per-screen header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 #per-screen h2{margin:0;font-size:22px;line-height:1.1}
-#per-close,#per-leave{flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:17px}
+#per-close,:is(#per-leave,#cruce-leave){flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:17px}
 #per-progress{margin:2px 4px 12px;color:var(--spray);font-size:14px}
-#per-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-#per-list button{
+:is(#per-list,#cruce-list){display:grid;gap:8px;margin:0;padding:0;list-style:none}
+:is(#per-list,#cruce-list) button{
   display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:2px 12px;width:100%;min-height:72px;padding:10px 12px;
   border:1px solid #bfe0e233;border-radius:16px;background:#ffffff0d;color:inherit;text-align:left}
-#per-list b{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #bfe0e266;font-size:17px}
-#per-list strong{font-size:17px}
-#per-list em{font-style:normal;font-size:12px;padding:4px 8px;border-radius:13px;border:1px solid #bfe0e266;color:var(--spray);white-space:nowrap}
-#per-list span{grid-column:2/4;font-size:13.5px;line-height:1.3;color:var(--spray)}
-#per-list .next{border-color:var(--amber);background:#ffb13918}
-#per-list .next :is(b,em){border-color:var(--amber);color:var(--amber)}
-#per-list .done b{background:var(--amber);border-color:var(--amber);color:var(--navy)}
-#per-list button:active{background:var(--ocean)}
+:is(#per-list,#cruce-list) b{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #bfe0e266;font-size:17px}
+:is(#per-list,#cruce-list) strong{font-size:17px}
+:is(#per-list,#cruce-list) em{font-style:normal;font-size:12px;padding:4px 8px;border-radius:13px;border:1px solid #bfe0e266;color:var(--spray);white-space:nowrap}
+:is(#per-list,#cruce-list) span{grid-column:2/4;font-size:13.5px;line-height:1.3;color:var(--spray)}
+:is(#per-list,#cruce-list) .next{border-color:var(--amber);background:#ffb13918}
+:is(#per-list,#cruce-list) .next :is(b,em){border-color:var(--amber);color:var(--amber)}
+:is(#per-list,#cruce-list) .done b{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+:is(#per-list,#cruce-list) button:active{background:var(--ocean)}
 #per-source{margin:12px 4px 0;color:var(--spray);font-size:12px;line-height:1.35}
-:is(#per-screen,#per-drill) button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+:is(#per-screen,#per-drill,#cruce-stage) button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 
 /* The drill lies over the boat. Only its own pieces take the finger, so
    that a drag anywhere else still turns the hull. */
-#per-drill{position:fixed;inset:0;z-index:30;pointer-events:none;color:var(--paper)}
-#per-drill[hidden]{display:none}
-#per-drill>header{
+:is(#per-drill,#cruce-stage){position:fixed;inset:0;z-index:30;pointer-events:none;color:var(--paper)}
+:is(#per-drill,#cruce-stage)[hidden]{display:none}
+:is(#per-drill,#cruce-stage)>header{
   position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;
   padding:var(--top) var(--edge) 22px;background:linear-gradient(#0d263ef5 72%,#0d263e00)}
-#per-drill>header p{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
-#per-drill h2{margin:0;font:400 22px/1.1 var(--display,inherit)}
-#per-leave{grid-row:1/3;grid-column:2;pointer-events:auto;border:1px solid #bfe0e266;background:#0d263ecc;color:inherit}
-#per-bar{grid-column:1/3;height:5px;border-radius:3px;background:#bfe0e233;overflow:hidden}
-#per-bar::after{content:'';display:block;height:100%;width:calc(var(--done,0)*100%);background:var(--amber);border-radius:3px;transition:width .3s}
+:is(#per-drill,#cruce-stage)>header p{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+:is(#per-drill,#cruce-stage) h2{margin:0;font:400 22px/1.1 var(--display,inherit)}
+:is(#per-leave,#cruce-leave){grid-row:1/3;grid-column:2;pointer-events:auto;border:1px solid #bfe0e266;background:#0d263ecc;color:inherit}
+:is(#per-bar,#cruce-bar){grid-column:1/3;height:5px;border-radius:3px;background:#bfe0e233;overflow:hidden}
+:is(#per-bar,#cruce-bar)::after{content:'';display:block;height:100%;width:calc(var(--done,0)*100%);background:var(--amber);border-radius:3px;transition:width .3s}
 #per-spots{position:absolute;inset:0}
 .per-spot{
   position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;color:inherit;pointer-events:auto;
@@ -61,27 +61,27 @@
 .per-spot.wrong span{background:#b3261e}
 @keyframes per-pulse{50%{box-shadow:0 0 0 9px #ffb13933,0 2px 8px #0006}}
 @media (prefers-reduced-motion:reduce){.per-spot.asked i{animation:none}}
-#per-card{
+:is(#per-card,#cruce-card){
   position:absolute;left:50%;bottom:var(--base);transform:translateX(-50%);width:min(440px,calc(100vw - 24px));box-sizing:border-box;
   padding:14px 16px 16px;border:1px solid #bfe0e244;border-radius:20px;background:#0d263eeb;pointer-events:auto;
   display:grid;gap:10px}
-#per-card:empty{display:none}
-#per-card :is(h3,p){margin:0}
-#per-card h3{font-size:19px;line-height:1.15}
-#per-card p{font-size:15px;line-height:1.35;color:var(--sand)}
-#per-card .per-ask{font-size:19px;color:var(--paper);text-align:center}
-#per-card .per-ask strong{color:var(--amber)}
-#per-card .per-small{font-size:13px;color:var(--spray)}
-#per-card .per-ok{color:#7be3a4}
-#per-card .per-ko{color:#ff9d8f}
-#per-card button{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid #bfe0e255;background:#ffffff12;color:inherit;font-size:16px}
-#per-card .per-go{background:var(--amber);border-color:var(--amber);color:var(--navy);font-weight:700}
-#per-card .per-quiet{min-height:44px;border:0;box-shadow:none;background:none;color:var(--spray)}
+:is(#per-card,#cruce-card):empty{display:none}
+:is(#per-card,#cruce-card) :is(h3,p){margin:0}
+:is(#per-card,#cruce-card) h3{font-size:19px;line-height:1.15}
+:is(#per-card,#cruce-card) p{font-size:15px;line-height:1.35;color:var(--sand)}
+:is(#per-card,#cruce-card) .per-ask{font-size:19px;color:var(--paper);text-align:center}
+:is(#per-card,#cruce-card) .per-ask strong{color:var(--amber)}
+:is(#per-card,#cruce-card) .per-small{font-size:13px;color:var(--spray)}
+:is(#per-card,#cruce-card) .per-ok{color:#7be3a4}
+:is(#per-card,#cruce-card) .per-ko{color:#ff9d8f}
+:is(#per-card,#cruce-card) button{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid #bfe0e255;background:#ffffff12;color:inherit;font-size:16px}
+:is(#per-card,#cruce-card) .per-go{background:var(--amber);border-color:var(--amber);color:var(--navy);font-weight:700}
+:is(#per-card,#cruce-card) .per-quiet{min-height:44px;border:0;box-shadow:none;background:none;color:var(--spray)}
 .per-options{display:grid;gap:8px}
 /* While the drill is on, the helm and the instruments step aside. */
-body.per>:not(canvas,#per-drill,dialog,#splash){display:none!important}
+body.per>:not(canvas,#per-drill,#cruce-stage,dialog,#splash){display:none!important}
 @media (orientation:landscape) and (max-height:520px){
-  #per-card{left:auto;right:var(--edge);transform:none;width:min(340px,46vw);padding:10px 12px 12px;gap:7px}
-  #per-card p{font-size:14px}
-  #per-card .per-ask{font-size:17px}
+  :is(#per-card,#cruce-card){left:auto;right:var(--edge);transform:none;width:min(340px,46vw);padding:10px 12px 12px;gap:7px}
+  :is(#per-card,#cruce-card) p{font-size:14px}
+  :is(#per-card,#cruce-card) .per-ask{font-size:17px}
 }
