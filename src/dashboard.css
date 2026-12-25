@@ -214,7 +214,7 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 /* It takes the place of the mainsheet, idle with the sails down. */
 #engine-pad{position:absolute;right:0;bottom:0;width:min(236px,47.6%);min-height:118px;align-content:center;pointer-events:auto;box-sizing:border-box;padding:9px 13px;display:grid;gap:2px;
   background:linear-gradient(150deg,#094657f5,#0d263ef7);border:1px solid #ffffff45;border-radius:22px;color:#f4f7eb;box-shadow:var(--rim);font-size:13px}
-#engine-pad[hidden],body.scenic #engine-pad,body:has(#settings[open],#game-chart.expanded) #engine-pad,#line-order[hidden],#chain[hidden]{display:none}
+#engine-pad[hidden],body.scenic #engine-pad,body:has(#settings[open],#game-chart.expanded) #engine-pad,#line-order[hidden],#chain[hidden],#rode[hidden],#moor[hidden],#second[hidden]{display:none}
 #engine-pad:not([hidden])~.mainsheet{visibility:hidden}
 #engine-pad>span{display:flex;justify-content:space-between}
 #engine-pad strong{font-weight:600}
@@ -226,6 +226,11 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 #line-order{margin-top:5px;min-height:46px;border-radius:12px;border:1px solid var(--amber);background:var(--amber);color:var(--navy);font-size:15px;font-weight:600;box-shadow:none}
 #chain{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
 #chain button{min-height:46px;padding:0 4px;border-radius:12px;border:1px solid var(--amber);background:var(--amber);color:var(--navy);font-size:14px;font-weight:600;box-shadow:none}
+#moor{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:5px}
+#moor button,#rode{min-height:38px;padding:0 4px;border-radius:12px;border:1px solid #ffffff59;background:transparent;color:#fff;font-size:13px;font-weight:600;box-shadow:none}
+#rode{margin-top:5px}
+#moor button.off{color:var(--spray);border-color:#ffffff30;font-weight:500;font-size:12px}
+#moor button:focus-visible,#rode:focus-visible{outline:2px solid #fff;outline-offset:1px}
 #line-order.off{background:transparent;color:var(--spray);border-color:#ffffff40;font-size:13px;font-weight:500}
 #line-order:focus-visible,#chain button:focus-visible,#gas:focus-visible{outline:2px solid #fff;outline-offset:1px}
 
