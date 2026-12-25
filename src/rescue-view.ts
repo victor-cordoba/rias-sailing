@@ -1,7 +1,7 @@
 import {boardRise} from './samil-bank.ts'
 import * as T from 'three/webgpu'
 import type {State} from './sim.ts'
-import {inWater,letGo} from './capsize.ts'
+import {inWater,letGo,plunge} from './capsize.ts'
 import type {SwimPose} from './swimmer.ts'
 
 const rad=Math.PI/180
@@ -38,13 +38,16 @@ function catSwim(s:State,boat:T.Group,surface:(x:number,z:number)=>number,mate:b
   const wx=s.x+lx*Math.cos(h)-lz*Math.sin(h),wz=s.z+lx*Math.sin(h)+lz*Math.cos(h)
   const x=lerp(perch.x,lerp(wx,stand.x,b),away),z=lerp(perch.z,lerp(wz,stand.z,b),away),water=surface(x,z)
   const near=smoothstep(late,.86,1)
-  const y=water+.02+Math.max(0,perch.y-water-.02)*(1-smoothstep(fall,.2,1))+near*(1-settle)*.92+climb*.5
+  const falling=r.phase==='fall',wet=falling?undefined:Math.max(0,r.wet-(mate?.12:0))
+  const y=water+.02+Math.max(0,perch.y-water-.02)*(1-smoothstep(fall,.2,1))+near*(1-settle)*.92+climb*.5+(wet===undefined?0:plunge(wet))
   const busy=r.held||r.stroke>0
   const chest=y+.32
   const span=Math.max(.05,top.y-foot.y),k=T.MathUtils.clamp((chest-foot.y)/span,.1,.95)
   const grip=foot.clone().lerp(top,k).add(new T.Vector3(ox*.28,0,oz*.28)).setY(chest)
   const rail=new T.Vector3(ox*(mate?.45:-.45)+s.x+Math.sin(h)*2.38,boat.position.y+.42,oz*(mate?.45:-.45)+s.z-Math.cos(h)*2.38)
-  return {x,y,z,water,time:s.time+(mate?1.7:0),heading:near?h+lerp(side*Math.PI*.5,Math.PI,settle):h,
+  // They leave facing the boat, as they sat or hung, and turn as they fall.
+  const facing=-(Math.sign(s.crewSide)||-side)*Math.PI*.5*(1-smoothstep(fall,.25,1))
+  return {x,y,z,water,time:s.time+(mate?1.7:0),heading:near?h+lerp(side*Math.PI*.5,Math.PI,settle):h+facing,drop:falling?1-fall:undefined,wet,
     swimming:r.phase==='swim'&&busy&&late<1,effort:busy?Math.sin(Math.PI*f):.15,
     grip:late>=1?grip.lerp(rail,settle):undefined}
 }
@@ -77,9 +80,12 @@ export function swimPose(s:State,boat:T.Group,surface:(x:number,z:number)=>numbe
   const x=lerp(seat.x,lerp(s.x-side*u*Math.cos(h)-v*Math.sin(h),grip.x-d*Math.sin(aim),near),away)
   const z=lerp(seat.z,lerp(s.z-side*u*Math.sin(h)+v*Math.cos(h),grip.z+d*Math.cos(aim),near),away)
   const water=surface(x,z)
-  const y=water+.02+Math.max(0,seat.y-water-.02)*(1-smoothstep(fall,.25,1))+.46*climb+.095*near
+  const falling=r.phase==='fall',wet=falling?undefined:r.wet
+  const y=water+.02+Math.max(0,seat.y-water-.02)*(1-smoothstep(fall,.25,1))+.46*climb+.095*near+(wet===undefined?0:plunge(wet))
   const busy=r.held||r.stroke>0
-  return {x,y,z,water,time:s.time,heading:h+side*Math.PI*.5*near,
+  // The sailor leaves facing the boat, as on the gunwale, and turns falling.
+  const facing=-(s.hiker?.side??-side)*Math.PI*.5*(1-smoothstep(fall,.25,1))
+  return {x,y,z,water,time:s.time,heading:h+side*Math.PI*.5*near+facing,drop:falling?1-fall:undefined,wet,
     swimming:r.phase==='swim'&&busy,effort:busy?Math.sin(Math.PI*f):0,
     grip:reach===1?grip:undefined}
 }

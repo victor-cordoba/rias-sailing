@@ -4,7 +4,9 @@ import type {State,Input} from './sim.ts'
 // the class stability curve. A brief gust can be spilled before the roll.
 export type Capsize={
   phase:'fall'|'swim'|'right'|'board'
-  side:number,angle:number,progress:number,held:boolean,stroke:number
+  side:number,angle:number,progress:number,held:boolean,stroke:number,
+  /** Seconds since the crew hit the water, for the plunge and the splash. */
+  wet:number
 }
 const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 const smooth=(n:number)=>n*n*(3-2*n)
@@ -36,8 +38,13 @@ export function catRisk(s:State,c:Input,angle:number,dt:number){
 // over. Until then the figures aboard are the ones to draw.
 export const letGo=.42
 export const inWater=(s:Pick<State,'capsize'>)=>!!s.capsize&&(s.capsize.phase!=='fall'||s.capsize.progress>=letGo)
+// Under for a moment on the way in, then up past the surface and settle.
+export function plunge(wet:number){
+  const under=.65
+  return wet<under?-.3*Math.sin(Math.PI*wet/under)**.8:.07*Math.exp(-2.6*(wet-under))*Math.sin(6.5*(wet-under))
+}
 export function tumble(s:State){
-  s.capsize={phase:'fall',side:Math.sign(s.risk),angle:s.heel,progress:0,held:false,stroke:0}
+  s.capsize={phase:'fall',side:Math.sign(s.risk),angle:s.heel,progress:0,held:false,stroke:0,wet:0}
   // The wire stays as it was: whoever hangs from it goes over hanging from it.
   s.speed=s.sway=s.yaw=s.leeway=s.aback=s.jibBack=s.pitchHit=s.rollHit=s.risk=s.rollRate=0
 }
@@ -53,6 +60,7 @@ export function advanceRescue(s:State,dt:number){
   const duration={fall:heavy?1.7:1.22,swim:heavy?4.9:4.15,right:heavy?4.4:2.75,board:heavy?2.1:1.68}[r.phase]
   if(r.phase==='fall'||r.held||r.stroke>0)r.progress=clamp(r.progress+dt/duration)
   r.stroke=Math.max(0,r.stroke-dt)
+  if(r.phase!=='fall')r.wet=Math.min(9,r.wet+dt)
   const f=smooth(r.progress)
   if(r.phase==='fall'){
     s.heel=r.angle+(r.side*95-r.angle)*f

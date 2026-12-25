@@ -4,7 +4,11 @@ import {batch} from './deck.ts'
 
 export type SwimPose={
   x:number,y:number,z:number,heading:number,time:number,
-  swimming:boolean,effort:number,grip?:T.Vector3,water?:number
+  swimming:boolean,effort:number,grip?:T.Vector3,water?:number,
+  /** Falling off the boat: 1 as the sailor lets go, 0 at the water. */
+  drop?:number,
+  /** Seconds since going in, once in the water. */
+  wet?:number
 }
 
 type V=[number,number,number]
@@ -19,7 +23,11 @@ export function swimmerFrames(s:SwimPose){
   const effort=grip?T.MathUtils.clamp(s.effort,0,1):0
   const fall=grip||stroke?0:T.MathUtils.smoothstep(s.y-(s.water??s.y),.08,.36)
   const a=cycle*t,breath=sin(2.76*t),pull=effort*(.85+.15*sin(5.3*t))
-  const lean=grip?.55-.82*pull:stroke?1.31+.046*cos(2*a):.27+.06*breath-.44*fall
+  // Off the rail still sitting, knees up. Then over backwards with arms and
+  // legs flung wide, and upright again to go in feet first.
+  const drop=grip||stroke?0:T.MathUtils.clamp(s.drop??0,0,1),flung=sin(PI*drop)
+  const sat=T.MathUtils.smoothstep(drop,.45,1)
+  const lean=grip?.55-.82*pull:stroke?1.31+.046*cos(2*a):.27+.06*breath-.44*fall*(1-sat)-.62*flung
   const roll=stroke?-.27*sin(a):.042*breath
   const body=turn([0,0,0],0,lean,roll)
   body.p=at(body,0,-.32,0)
@@ -52,15 +60,15 @@ export function swimmerFrames(s:SwimPose){
         shoulder[2]-.12-.468*cos(phase)]
     }else{
       // Spread the arms on the way off the rail, then scull at rest.
-      palm=[k*(.506+.102*cos(a)+.115*fall),-.055+.062*sin(a)+.39*fall,-.26+.129*sin(a)+.16*fall]
+      palm=[k*(.506+.102*cos(a)+.115*fall+.1*flung),-.055+.062*sin(a)+.39*fall*(1-sat)+.22*flung*(1+.5*k),-.26+.129*sin(a)+.16*fall-.2*sat+.17*k*flung]
     }
     const elbow=hinge(shoulder,palm,[k*.69,stroke?.09+.61*recovery:-.64,.55],.318,.34)
     const hand=turn(palm,grip?0:k*.23,grip?.52:stroke?.36+.61*sin(phase):.19)
     const hip=at(body,k*.103,.01,0)
     // A flutter kick while swimming, a bent knee to tread water, then a
     // leg drive under the hull to load the board with the sailor's weight.
-    const thigh=grip?-.83+.57*pull:stroke?1.34+.21*k*sin(3*a):-.43+.36*k*sin(a)-.41*fall
-    const shin=thigh+(grip?1.13-.48*pull:stroke?.26+.24*k*cos(3*a):1.09)
+    const thigh=grip?-.83+.57*pull:stroke?1.34+.21*k*sin(3*a):-.43+.36*k*sin(a)*(1-drop)-.41*fall*(1-sat)-.95*sat+.28*k*flung
+    const shin=thigh+(grip?1.13-.48*pull:stroke?.26+.24*k*cos(3*a):1.09+.35*sat-.4*flung)
     const knee=at(turn(hip,0,thigh),k*.038,-.437,0)
     const foot=at(turn(knee,0,shin),k*.024,-.424,0)
     frames.push(link(shoulder,elbow),link(elbow,palm),hand,link(hip,knee),
@@ -108,9 +116,9 @@ function jacket(){
 // A single translucent batch of disturbed water and airborne beads.
 // Each droplet follows a short gravity arc after a hand breaks the surface.
 function splashes(){
-  const capacity=72
+  const capacity=72,crown=56
   const drops=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),
-    new T.MeshLambertMaterial({color:0xe6fcff,transparent:true,depthWrite:false,opacity:.76}),capacity)
+    new T.MeshLambertMaterial({color:0xe6fcff,transparent:true,depthWrite:false,opacity:.76}),capacity+crown)
   drops.name='ILCA · espuma de la brazada'
   drops.frustumCulled=false
   const part=new T.Object3D()
@@ -133,6 +141,25 @@ function splashes(){
         if(height<=0)continue
         part.position.set(side*(.23+age*(.32+.32*cos(a))),height,-.7+age*(.74+.37*sin(a)))
         part.scale.setScalar(size*.52)
+      }
+      part.updateMatrix()
+      drops.setMatrixAt(count++,part.matrix)
+    }
+    // Going in throws up a crown of beads and leaves a ring of foam that
+    // spreads and dies away.
+    const w=s.wet
+    if(w!==undefined&&w<1.5)for(let i=0;i<crown;i++){
+      const a=2.39996*i,vary=.5+.5*sin(i*8.41)
+      if(i<36){
+        const up=2.1+1.9*vary,height=w*(up-4.905*w)
+        if(height<=0)continue
+        const r=.16+w*(.55+.8*(.5+.5*cos(i*3.7)))
+        part.position.set(r*cos(a),height,r*sin(a))
+        part.scale.setScalar((.022+.02*vary)*(1-.45*w/1.5))
+      }else{
+        const r=.22+.75*Math.sqrt(w)*(.8+.4*vary),size=(.05+.035*vary)*Math.max(0,1-w/1.5)
+        part.position.set(r*cos(a),.008,r*sin(a))
+        part.scale.set(1.5*size,.1*size,size)
       }
       part.updateMatrix()
       drops.setMatrixAt(count++,part.matrix)
