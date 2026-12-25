@@ -49,9 +49,9 @@
 
 ## In numbers
 
-<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="778 commits, 33 pull requests, 45 versions, 687 automated tests, 46,500 lines of TypeScript and about 40 hours of activity"></p>
+<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="795 commits, 33 pull requests, 46 versions, 692 automated tests, 46,900 lines of TypeScript and about 40 hours of activity"></p>
 
-These figures were taken while preparing 0.29.0, on 25 December 2026. The hours are the estimate made for 0.21.0 and have not been worked out again.
+These figures were taken while preparing 0.30.0, on 25 December 2026. The hours are the estimate made for 0.21.0 and have not been worked out again.
 
 > **Where the 40 hours come from.** They are an estimate. Nobody kept a timesheet. We took the time of 345 commits across all branches, leaving out merges, and added up the gaps of 60 minutes or less between one and the next. That gives 39.3 hours. A 45-minute limit gives 35.0 and a 90-minute limit gives 40.6.
 >
@@ -107,7 +107,7 @@ flowchart LR
 | 25 Dec | 0.29.0 | A family of orcas that swims alongside or goes for the rudder, three friends adrift in a tiny inflatable, and the same three as racing crew. |
 | 25 Dec | 0.30.0 | Softer foam along the hull, a stronger three-line wake and natural arms for the three friends. |
 
-📒 **[All 778 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
+📒 **[All 795 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 
@@ -325,7 +325,7 @@ Almost everything was done more than once. These are game screenshots, nearly al
 
 ## How we tested it
 
-- **687 automated tests** for physics, coast, collisions, racing and models.
+- **692 automated tests** for physics, coast, collisions, racing and models.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.
