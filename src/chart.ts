@@ -465,9 +465,11 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       ctx.restore()
       info='Vista · '+ref.name+' · '+bearing(azimuth)+' · '+lengthNM(range)
     }
-    const ring=swinging(boat)
-    if(ring&&boat.anchor){
-      const {x,z,drag}=boat.anchor
+    // One circle for each anchor: with two, the boat keeps to where they overlap.
+    for(const anchor of [boat.anchor,boat.anchor?.second]){
+      const ring=swinging(boat,anchor)
+      if(!ring||!anchor)continue
+      const {x,z,drag}=anchor
       ctx.beginPath();ctx.arc(X(x),Y(z),Math.max(5,ring/scale),0,2*Math.PI)
       ctx.setLineDash([4,4]);ctx.lineWidth=2;ctx.strokeStyle=drag?'#ff3b2f':'#0d263e';ctx.stroke();ctx.setLineDash([])
       disc(X(x),Y(z),4,drag?'#ff3b2f':'#0d263e')

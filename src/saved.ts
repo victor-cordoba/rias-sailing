@@ -5,12 +5,13 @@ import {weights} from './hiking.ts'
 import {faultOf,type Fault} from './faults.ts'
 import {planOf,setTo,type Plan} from './reef.ts'
 import {keepAnchor,readAnchor,type Kept} from './anchor.ts'
+import type {Watch} from './night-watch.ts'
 import {start,type Input,type State} from './sim.ts'
 
 // La travesía libre se guarda en el propio dispositivo para seguir otro día.
 const poses=['x','z','heading','speed','boom','heel','board','time','chop','chopFrom','crewSide'] as const
 const choices=['wind','from','sheet'] as const
-export type Extras={place:number,tide:string,light:string,assist:string,marks?:{x:number,z:number}[]}
+export type Extras={place:number,tide:string,light:string,assist:string,marks?:{x:number,z:number}[],night?:Watch}
 // Un paseo o una regata a medias. Sin ninguno de los dos, navegación libre.
 export type Course={damage?:number,tour?:{id:TourId,leg:number},race?:RaceLog}
 export type Voyage={version:1,at:number,boat:State['boat'],trapeze:State['trapeze'],weight?:State['weight'],sails?:Plan,fault?:Fault,bilge?:number,anchor?:Kept,
