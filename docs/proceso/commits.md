@@ -2,15 +2,43 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 711 commits hasta el 24 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 721 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 711 commits up to 24 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 721 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.27.0 · Up to 0.27.0
+## Hasta la 0.28.0 · Up to 0.28.0
 
-Los 273 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 283 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 273 commits, grouped by the version being worked on.
+The next 283 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.28.0</strong> · 3 commits · 25/12 00:27 → 25/12 01:43</summary>
+
+- `00:27` [`af33ea1`](https://github.com/victor-cordoba/rias-sailing/commit/af33ea1088de24022a473eb957ff969d55a26312) ⚓ Cuenta el atraque en los puertos en el README y el historial
+- `00:27` [`daeb903`](https://github.com/victor-cordoba/rias-sailing/commit/daeb903bd6c7aa218fd3b44f1fa7ed059da22851) ⚓ Numera la 0.28.0
+- `01:43` [`6ca0482`](https://github.com/victor-cordoba/rias-sailing/commit/6ca0482750d09fdf30c81346c90964b3d81b32b7) ⚓ Añade el barco amarrado en Vigo y en Baiona a la galería
+
+</details>
+
+<details>
+<summary><strong>0.27.0</strong> · 4 commits · 24/12 23:36 → 25/12 00:24</summary>
+
+- `23:36` [`86aa422`](https://github.com/victor-cordoba/rias-sailing/commit/86aa4226937ff0518b6a0c20ee3d4a6557914a2e) ⚓ Pone al día «Cómo se hizo», el diario y el registro con la 0.27.0
+- `23:40` [`fe8326e`](https://github.com/victor-cordoba/rias-sailing/commit/fe8326eb9f8f0eee44012e67ba1d6f3e486058c8) ⚓ Anota la publicación de la 0.27.0
+- `00:24` [`33c8cf8`](https://github.com/victor-cordoba/rias-sailing/commit/33c8cf8401445bcf9010aead028588fe2a784ae6) ⚓ Une el atraque en los puertos reales
+- `00:24` [`dc7af51`](https://github.com/victor-cordoba/rias-sailing/commit/dc7af51c782f6bcb80bc4806b978e3e979a81ccf) ⚓ Une la tripulación de regata con sitio
+
+</details>
+
+<details>
+<summary><strong>0.26.0</strong> · 3 commits · 24/12 22:26 → 24/12 23:27</summary>
+
+- `22:26` [`9a143ff`](https://github.com/victor-cordoba/rias-sailing/commit/9a143ffc4fe9122bea0a8759c533f007053d2f82) ⚓ El tripulante del winche deja sitio al patrón del J/80 y el palo de la caña ya no va pegado a su costado
+- `22:44` [`733cadc`](https://github.com/victor-cordoba/rias-sailing/commit/733cadcb68ed3a018ab69b6cb332d9ad5b848e6e) ⚓ Atraque de popa, por estribor y en los pantalanes de Vigo y Baiona
+- `23:27` [`4e6ca1f`](https://github.com/victor-cordoba/rias-sailing/commit/4e6ca1fe88d9fdd4537de7b86227ae1efa23cd80) ⚓ Guía de atraque en puerto y alumno literal del navegador
+
+</details>
 
 <details>
 <summary><strong>0.27.0</strong> · 4 commits · 24/12 22:16 → 24/12 23:35</summary>

@@ -450,3 +450,13 @@ La 0.26.0 se publicó a las 21:33 UTC en `668d2c4` (`main` en `7cf5d51`), con hu
 La galería gana el apartado «Cielos y tormenta», con cuatro fotos; las otras 61 siguen siendo las de la 0.26.0, que esta versión no cambia.
 
 Publicada a las 23:37 UTC en `86aa422`. `/version.json` da 0.27.0 y `456c4cf2157e`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGPU por software: se elige Tormenta, se abre la escuela con sus tres lecciones y la primera arranca.
+
+### 25 de diciembre de 2026 · 0.28.0 · Atracar en los puertos de verdad
+
+La 0.27.0 se publicó el 24 de diciembre a las 23:37 UTC en `86aa422` (`main` en `fe8326e`), con huella `456c4cf2157e`, y es la versión a la que se vuelve. Esta une la tripulación de regata con sitio en el J/80 (`9a143ff`) y el atraque en los puertos reales (`4e6ca1f`): la lección «Atracar a motor» se hace también en el Náutico de Vigo y en el Monte Real de Baiona, de costado o de popa. Un solo choque al unir, en `src/main.ts`: la salida de la lección de atraque lleva ahora el amarre elegido y se conservan las tres lecciones de la escuela.
+
+674 pruebas de Node, tipos y compilación. Con WebGL pasaron las doce suites de navegador sin fallos, y el alumno literal de `scripts/berth-ports.mjs` superó los cinco amarres de puerto sobre la compilación. Con WebGPU por software, sin errores de consola y con la imagen mirada: inicio, los cuatro barcos por fuera y a bordo, el Cat 16 con los dos al trapecio, regata, vuelco, Gaspar, Fariña, noche, Vigo, Baiona y el comienzo de la lección de atraque en los dos puertos; el alumno literal hizo además la lección entera, con atraque y salida, de popa en Baiona. Sin probar en iPhone ni iPad reales, ni el atraque de noche.
+
+Con WebGPU por software la captura de página sale sin la escena. La imagen se saca del lienzo dentro de un `requestAnimationFrame`, en el mismo fotograma en que el juego lo pinta.
+
+La galería gana dos fotos del barco amarrado, en Vigo y en Baiona; `fotos.mjs` admite la clave `amarre`. La animación `tripulantes.webp` de la portada sigue sin Infiesta ni Pirata Fracasado: al grabarla con el reloj a mano, el rótulo del selector se queda a medio entrar y tapa al personaje.
