@@ -32,7 +32,7 @@ export function rippleOffset(train:{span:number,turn:number,drift:number},cx:num
 // Unlit decals over the sea, lit by the hour and broken into bubbles that
 // stay put in the world while the boat draws away from them. As the foam
 // dies it opens into strands instead of fading like smoke.
-export function foamMaterial(settings:T.MeshBasicMaterialParameters&{map:T.Texture},torn=false){
+export function foamMaterial(settings:T.MeshBasicMaterialParameters&{map:T.Texture},torn:boolean|'wake'=false){
   const mat=new T.MeshBasicNodeMaterial(settings as T.MeshBasicNodeMaterialParameters)
   const paint=texture(settings.map)
   let cover:Flow=paint.a
@@ -42,8 +42,15 @@ export function foamMaterial(settings:T.MeshBasicMaterialParameters&{map:T.Textu
     const density=paint.a.mul(attribute('color','vec4').a)
     // The vertex opacity is applied afterwards: divide it out of the edge.
     const edge=density.mul(2.5).min(1.05).oneMinus()
-    const strands=smoothstep(edge,edge.add(.4),net)
-    cover=strands.mul(.92).add(paint.a.mul(.16)).mul(density.add(.45).min(1)).clamp(0,1)
+    if(torn==='wake'){
+      // Behind a hull the foam has no cut edge. Under the bubbles that
+      // still float lies a milky veil of fine ones, and each rim thins out.
+      const strands=smoothstep(edge,edge.add(.78),net)
+      cover=strands.mul(.86).mul(density.add(.45).min(1)).add(density.mul(.34).mul(strands.oneMinus())).clamp(0,1)
+    }else{
+      const strands=smoothstep(edge,edge.add(.4),net)
+      cover=strands.mul(.92).add(paint.a.mul(.16)).mul(density.add(.45).min(1)).clamp(0,1)
+    }
   }
   mat.colorNode=vec4(paint.rgb.mul(foamLight),cover)
   return mat

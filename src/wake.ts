@@ -10,7 +10,7 @@ import {foamSheet,foamTexture} from './spindrift.ts'
 import * as T from 'three/webgpu'
 import {rad,type State} from './sim.ts'
 
-type Sample={x:number,z:number,dx:number,dz:number,time:number,power:number,turn:number,distance:number,hit:number}
+type Sample={x:number,z:number,dx:number,dz:number,time:number,power:number,turn:number,distance:number,hit:number,list:number}
 
 // White water born at the stem when the bow drops into a wave. It stays in
 // the sea and the hull leaves it behind: a patch runs aft along the side
@@ -65,7 +65,7 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
   const settings={map,transparent:true,vertexColors:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true} as const
   // Keep projection onto the sea triangles intact. Only the player's foam
   // needs the same raised deck and dinghy footwell mask as the water.
-  const material=foamMaterial(settings,true)
+  const material=foamMaterial(settings,'wake')
   seal?.(material)
   const ribbon=new T.Mesh(projected?.geometry??foamSheet(geometry),material)
   ribbon.frustumCulled=false
@@ -97,7 +97,8 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
       const tx=g*prev.dx+f*now.dx,tz=g*prev.dz+f*now.dz
       const d=Math.hypot(tx,tz)||1
       trail[0]={x:g*prev.x+f*now.x,z:g*prev.z+f*now.z,dx:tx/d,dz:tz/d,time:t,
-        power:g*prev.power+f*now.power,turn:g*prev.turn+f*now.turn,distance:g*prev.distance+f*now.distance,hit:g*prev.hit+f*now.hit}
+        power:g*prev.power+f*now.power,turn:g*prev.turn+f*now.turn,distance:g*prev.distance+f*now.distance,hit:g*prev.hit+f*now.hit,
+        list:g*prev.list+f*now.list}
       trail.unshift(now)
       if(trail.length>count)trail.pop()
     }
@@ -125,9 +126,10 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
     last=s.time
     const y=(boat?.position.y??level)+rise
     const wet=offset?T.MathUtils.smoothstep((surface(ex-cx,ez-cz)??level)-y,-.235,-.076):1
+    const lean=boat?-Math.sin(boat.rotation.z):Math.sin(s.heel*rad)
     emit({x,z,dx,dz,time:s.time,power:wet*T.MathUtils.clamp(s.speed/3.3,0,1),turn:Math.tanh(s.yaw*.065),distance:0,
-      hit:lump(ride,s.time-.72*profile.length/Math.max(1,s.speed),.34)})
-    const sideTile=Math.floor(trail[0].distance/4.76),centerTile=Math.floor(trail[0].distance/3.97)
+      hit:lump(ride,s.time-.72*profile.length/Math.max(1,s.speed),.34),list:offset?0:lean})
+    const sideTile=Math.floor(trail[0].distance/4.76),centerTile=Math.floor(trail[0].distance/7.3)
     // A fixed-time emission can coincide with the live transom sample.
     const skip=Math.abs(trail[0].time-trail[1].time)<1e-8?1:0,size=trail.length-skip
     geometry.setDrawRange(0,bowIndices+(size-1)*18)
@@ -137,7 +139,7 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
     const slope=Math.max(.42,Math.cos(boat?.rotation.x??0))
     const water=(u:number,v:number)=>surface(u-cx,v-cz)??level
     let breaking=0
-    const speed=T.MathUtils.clamp(s.speed/3.6,0,1),lean=boat?-Math.sin(boat.rotation.z):Math.sin(s.heel*rad)
+    const speed=T.MathUtils.clamp(s.speed/3.6,0,1)
     for(let i=0;i<=cuts;i++){
       const t=i/cuts,section=sections[i],along=-section.z
       const packet=lump(ride,s.time-(.46*profile.length-along)/Math.max(1,s.speed),.2+.14*t)
@@ -167,35 +169,41 @@ function makeRibbon(scene:T.Scene|T.Group,waterGrid:T.PlaneGeometry|undefined,ri
     spray?.(ex,ez,dx,dz,s.time,s.speed*wet,profile.length,lean,water,contact,wet*(.33+.66*breaking))
     for(let i=0;i<size;i++){
       const p=trail[i+skip],age=Math.max(0,s.time-p.time)
-      const fade=Math.max(0,1-age/8)**2*p.power*Math.min(1,(size-i-1)/6)
+      const tail=Math.min(1,(size-i-1)/6)
+      const fade=Math.max(0,1-age/8)**2*p.power*tail
       const birth=T.MathUtils.smoothstep(age,0,ride?.2:.38)
+      // The blows of the bow thicken the trail. They no longer switch it
+      // on and off: a hull at speed never stops churning the water.
+      const loose=ride?Math.min(1.6,.55+.45*p.hit):1
+      // The quarters only shed feathers of foam on the crest that opens
+      // from the stern. They die in half the time of the churned track.
+      const feather=Math.max(0,1-age/4.6)**2*p.power**1.5*tail
       for(let j=0;j<4;j++){
         const sign=j<2?-1:1
         const scallop=Math.sin(p.time*5+sign*.8)+.28*Math.cos(age*9)
-        const loose=Math.min(2.2,p.hit)
-        const width=1.04*beam+age*(.32+.39*p.power)*(.72+.28*loose)+(j%2?1:-1)*((.29+.095*scallop)*beam*(ride?.75+.42*loose:1)+age*.115)
+        const width=.92*beam+age*(.32+.39*p.power)*(.72+.28*loose)+(j%2?1:-1)*((.24+.08*scallop)*beam*loose+age*.115)
         const u=p.x-sign*p.dz*width,v=p.z+sign*p.dx*width
         const index=bow+i*6+j
         pos.setXYZ(index,u,projected?0:water(u,v)+.028,v)
         uv.setXY(index,j%2,p.distance/4.76-sideTile+sign*.21+age*.023)
         // Rise from the quarter: the ribbon must not begin with a straight cut.
-        color.setXYZW(index,.76,.91,.91,Math.min(1,birth*fade*loose*(.67+scallop*.19)*(j%2?.72:1)))
+        color.setXYZW(index,.76,.91,.91,Math.min(1,birth*feather*loose*(.62+scallop*.17)*(j%2?.72:1)))
       }
       // Each packet keeps the turning rate at emission.
       const aft=profile.length*.21
-      const drift=beam*(.08*Math.sin(p.time*4.1)+p.turn*.19*age)
+      // A heeled hull drags its transom to leeward of the centreline.
+      const drift=beam*(.08*Math.sin(p.time*4.1)+p.turn*.19*age+.45*p.list)
+      // The water the hull has just left: as wide as the transom, white
+      // while it boils and then a pale track that opens into lace.
+      const boil=Math.exp(-age/(.55+.3*loose))*Math.min(1,.3+age*7)*p.power**1.3*tail
+      const aeration=T.MathUtils.smoothstep(age,0,.29)*(.27+.06*Math.sin(p.time*3.8))*loose/(1+.2*age)
       for(let j=0;j<2;j++){
-        const lateral=drift+(2*j-1)*(.42*beam+(.24+.05*Math.sin(p.time*2.4))*age)
+        const lateral=drift+(2*j-1)*((.8+.1*Math.sin(p.time*2.4+3.1*j))*beam+(.2+.05*Math.sin(p.time*2.4))*age)
         const u=p.x-aft*p.dx-lateral*p.dz,v=p.z-aft*p.dz+lateral*p.dx
         const k=bow+i*6+4+j
         pos.setXYZ(k,u,projected?0:water(u,v)+.021,v)
-        uv.setXY(k,j,p.distance/3.97-centerTile-age*.017)
-        const aeration=T.MathUtils.smoothstep(age,0,.29)*(.41+.13*Math.sin(p.time*3.8))
-        // Right behind the transom the water boils white. It goes green as
-        // the big bubbles burst, in lumps like everything else.
-        const boil=ride?Math.exp(-age/(.55+.5*Math.min(2,p.hit)))*Math.min(1,age*7)*p.power:0
-        const green=aeration*(.45+.55*Math.min(2,p.hit))/(1+.24*age)
-        color.setXYZW(k,.36+.42*boil,.75+.17*boil,.79+.14*boil,Math.min(1,fade*(p.power*green+boil*(.42+.3*Math.min(1.6,p.hit)))))
+        uv.setXY(k,j,p.distance/7.3-centerTile-age*.017)
+        color.setXYZW(k,.46+.48*boil,.8+.17*boil,.83+.14*boil,Math.min(1,fade*aeration+boil*(.62+.3*loose)))
       }
     }
     if(projected)projected.update(cx,cz)
