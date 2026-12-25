@@ -67,7 +67,7 @@ STYLE={
  # long and light brown with fairer locks, parted in the middle
  'sobrina':dict(col=(.235,.142,.070),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=1500,width=.0200,long=dict(tip=.17,wave=(.0060,.105),fall=.030,part=.030,sides=.068,front=.040,fair=(.50,.355,.185),share=.33,brow=(.105,.066,.042))),
  # long, dark chestnut with waves from the jaw down and ends bleached by the sun
- 'ventas':dict(col=(.070,.042,.028),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=1050,width=.0225,long=dict(tip=.225,wave=(.0085,.125),swell=(.016,.115),tips=True,fall=.030,part=.030,back=1.1,sides=.070,front=.040,fair=(.17,.105,.065),share=.45,brow=(.040,.025,.018))),
+ 'ventas':dict(col=(.086,.052,.034),az=(0,.30,.60,.85,1.05,1.18),z=(.012,.012,.010,.000,-.024,-.042),count=1050,width=.0225,long=dict(tip=.225,wave=(.0085,.125),swell=(.016,.115),tips=True,fall=.030,part=.030,back=1.1,sides=.070,front=.040,fair=(.17,.105,.065),share=.45,brow=(.040,.025,.018))),
  'gabi':dict(col=(.050,.031,.023),az=(0,.30,.60,.85,1.02,1.14),z=(.006,.006,.004,-.006,-.020,-.046),count=1700,width=.0075)}
 def opening(x,H,g=0):
     """Half-moon over the strap of a cap worn backwards."""

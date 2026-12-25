@@ -46,7 +46,7 @@ else:
     sel=(torso|(arm>.3))&(r[:,2]<top+.08)
     sel&=(hand<.9)
     if open_:sel&=~((r[:,1]<0)&(abs(r[:,0])<.012+.052*np.clip((r[:,2]-(neck-.165))/.16,0,1.2))&(r[:,2]>neck-.165))
-    jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*HANG[id]*ease(R)) if fleece else (lambda R:({'sito':.012,'gabi':.015,'ventas':.015}.get(id,.021))+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=14 if id in('gabi','ventas') else 26,cuts=[((0,0,hip-(.03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
+    jk=shell(p,sel,'jacket',(lambda R:.022+(abs(R[:,0])<.24)*.014*smooth01(neck-.18,hip,R[:,2])+.9*HANG[id]*ease(R)) if fleece else (lambda R:({'sito':.012,'gabi':.015,'ventas':.015}.get(id,.021))+.012*smooth01(hip+.1,hip-.04,R[:,2])),smooth=14 if id in('gabi','ventas') else 26,cuts=[((0,0,hip-(-.02 if id=='ventas' else .03 if not fleece else .050)),(0,0,-1)),neckcut,*mir(c,wr-el)])
     if open_:even_edge(jk,16,lambda R:(R[:,1]<.03)&(abs(R[:,0])<.12)&(R[:,2]>neck-.23))
     if id in('gabi','ventas'):even_edge(jk,20,lambda R:R[:,2]>neck+.02)
     go(jk,neck+.01,free=hip+.02 if fleece else None,grow=-.12 if not fleece else -.03,bend=1.6 if linen else 7 if not fleece else 9,gravity=.7,stiff=22,mass=.3)

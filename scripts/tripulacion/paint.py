@@ -193,7 +193,7 @@ for k,i in part.items():
             for q_ in((abs(y-.012)<.0010)*(~isarm),(abs(along-.012)<.0010)*isarm):h-=q_*.0005;c=c*(1-.14*q_[:,None])
             zp=band(x,-.0050,.0050,.0006)*front*~isarm;c=c*(1-zp[:,None])+hexl(0xd9d4c8)*zp[:,None]*(1-.30*(np.sin(z*2*np.pi/.0026)>0)*(abs(x)<.003))[:,None];h-=zp*.0004;fl=np.exp(-((abs(x)-.010)/.0007)**2)*front*~isarm;h-=fl*.0005;c=c*(1-.18*fl[:,None])
             co_=ss(neck+.018,neck+.022,z)*(abs(x)<.13)*~isarm;c=c*(1-.10*co_[:,None])
-            cf=band(along,Lu+.205,Lu+.40)*isarm;hm=(1-ss(hip+.018,hip+.021,z))*~isarm;rb=np.maximum(cf,hm);h+=rb*.0007*np.cos(np.where(isarm,np.arctan2(y-wr[1],z-wr[2])*26,x*2*np.pi/.007));c=c*(1-.10*rb)[:,None]
+            cf=band(along,Lu+.205,Lu+.40)*isarm;hm=(1-ss(hip+.068,hip+.071,z))*~isarm;rb=np.maximum(cf,hm);h+=rb*.0007*np.cos(np.where(isarm,np.arctan2(y-wr[1],z-wr[2])*26,x*2*np.pi/.007));c=c*(1-.10*rb)[:,None]
         else: # half-zip fleece with a short pile
             c=np.tile(hexl(0x46423f),(len(x),1));h=.00022*a2+.00012*f+.00016*a8;ro=np.full(len(x),.98);c=c*(1+.13*f+.13*a2+.05*a8)[:,None];zl=neck-.125
             zp=np.exp(-(x/.0042)**4)*front*(z>zl);c=c*(1-zp[:,None])+ink*1.3*zp[:,None]*(1+.5*(np.sin(z*2*np.pi/.0024)>0))[:,None];h-=zp*.0006;ro=ro-.45*zp
@@ -383,5 +383,5 @@ J={k:[round(float(c),5) for c in app(np.asarray(v))] for k,v in D['J'].items()}
 arr={'position':np.round((P-lo)/(hi-lo)*65535).astype('<u2'),'normal':np.c_[np.round(N*127),K].astype('i1'),'uv':np.round(np.clip(U,0,1)*65535).astype('<u2'),'colour':C.astype('u1'),'skin':top.astype('u1'),'weight':wi.astype('u1'),'index':F.astype('<u2')}
 off=0;H={};B=b''
 for k,a in arr.items():b=a.tobytes();b+=b'\0'*(-len(b)%4);H[k]=[off,a.nbytes];off+=len(b);B+=b
-j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,**({'tall':2} if MADE else {'hair':STRIP} if CARA else {}),'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
+j=json.dumps({'bones':D['bones'],'joints':J,'vertices':len(P),'indices':F.size,'body':body*3,**({'tall':2} if MADE else {'hair':STRIP} if CARA else {}),**({'melena':1} if people[id].get('melena') else {}),'box':[lo.round(5).tolist(),hi.round(5).tolist()],'arrays':H},separators=(',',':')).encode();j+=b' '*(-len(j)%4)
 open(OUT+id+'.bin','wb').write(struct.pack('<II',0x31475254,len(j))+j+B)
