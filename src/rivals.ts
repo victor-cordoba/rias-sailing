@@ -8,7 +8,9 @@ import {shapeCloth} from './cloth-shape.ts'
 import {batch} from './deck.ts'
 import {hullGeometry,station} from './hull.ts'
 import {cuts,headsailAngle} from './player-boat.ts'
-import {loadRatio,rad} from './sim.ts'
+import {apparent,loadRatio,rad} from './sim.ts'
+import {kiteGrid,kiteShape,spritTip} from './kite.ts'
+import {spritAxis} from './kite-trim.ts'
 import {takeSea} from './seaway.ts'
 import {countdown,markGate,pins,type Regatta,type Rival} from './regatta.ts'
 
@@ -91,6 +93,52 @@ function panels(parent:T.Group,teams:Rival[],map:T.Texture|null,cut:number[]){
   }
 }
 
+// One spinnaker per crew in a single mesh, in the colours of the team. It
+// takes the shape of the player's sail, without its drawing or its sheets.
+function kites(parent:T.Group,teams:Rival[]){
+  const {columns,rows}=kiteGrid,count=columns*rows
+  const geo=new T.BufferGeometry(),indices:number[]=[],colours:number[]=[]
+  const pos=new T.BufferAttribute(new Float32Array(teams.length*count*3),3).setUsage(T.DynamicDrawUsage)
+  teams.forEach((team,k)=>{
+    const colour=new T.Color(team.color)
+    for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+      const a=k*count+j*columns+i,v=j/(rows-1)
+      // Coloured head and foot, and a white belly with one stripe.
+      if(v<.3||v>.84||v>.52&&v<.6)colours.push(colour.r,colour.g,colour.b)
+      else colours.push(.96,.96,.94)
+      if(j<rows-1&&i<columns-1)indices.push(a,a+columns,a+1,a+columns,a+columns+1,a+1)
+    }
+  })
+  geo.setIndex(indices)
+  geo.setAttribute('position',pos)
+  geo.setAttribute('color',new T.Float32BufferAttribute(colours,3))
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.6}))
+  mesh.frustumCulled=false
+  mesh.name='Spinnakers de regata'
+  mesh.visible=false
+  parent.add(mesh)
+  const grid=new Float32Array(count*3),p=new T.Vector3(),flying=teams.map(()=>false)
+  return {
+    move(k:number,frame:T.Matrix4,s:Rival['s'],angle:number){
+      // Below decks until the sprit is out, as on the player's boat.
+      const up=s.kite.hoist>.2
+      if(!up&&!flying[k])return
+      flying[k]=up
+      if(up)kiteShape(grid,s.kite,angle,s.time)
+      else grid.fill(0)
+      for(let i=0;i<count;i++){
+        p.fromArray(grid,3*i).applyMatrix4(frame)
+        pos.setXYZ(k*count+i,p.x,p.y,p.z)
+      }
+      pos.needsUpdate=true
+    },
+    finish(){
+      mesh.visible=flying.some(Boolean)
+      if(mesh.visible)geo.computeVertexNormals()
+    }
+  }
+}
+
 type Height=(x:number,z:number)=>number
 export function raceView(scene:T.Scene,teams:Rival[],mainMap:T.Texture|null,jibMap:T.Texture|null,water?:T.PlaneGeometry){
   const root=new T.Group(),{main,jib}=cuts.j80
@@ -121,6 +169,9 @@ export function raceView(scene:T.Scene,teams:Rival[],mainMap:T.Texture|null,jibM
   const hull=put(hullGeometry(24),'Cascos de regata'),rig=put(fittings(),'Jarcia de regata')
   const boom=put(new T.CylinderGeometry(j80Rig.boom,j80Rig.boom,3.55,8).rotateX(Math.PI/2).translate(0,0,1.775),'Botavaras de regata',false)
   teams.forEach((c,i)=>boom.setColorAt(i,new T.Color(c.color)))
+  const sprit=put(new T.CylinderGeometry(.043,.043,2.1,10).rotateX(Math.PI/2),'Botalones de regata',false)
+  sprit.material.color.setHex(0x1f323a)
+  const flown=kites(root,teams)
   const buoys=markers(root)
   function draw(race:Regatta,cx:number,cz:number,height:Height,level=0){
     root.position.set(cx,0,cz)
@@ -149,10 +200,17 @@ export function raceView(scene:T.Scene,teams:Rival[],mainMap:T.Texture|null,jibM
       spar.updateMatrix()
       world.multiplyMatrices(pose.matrix,spar.matrix)
       front.move(i,world,angle,load,s.time)
+      spar.position.set(spritAxis[0],spritAxis[1],spritTip(s.kite.hoist)+1.05)
+      spar.rotation.set(0,0,0)
+      spar.updateMatrix()
+      world.multiplyMatrices(pose.matrix,spar.matrix)
+      sprit.setMatrixAt(i,world)
+      flown.move(i,pose.matrix,s,apparent(s,c).angle)
     }
     major.finish()
     front.finish()
-    for(const m of [hull,rig,boom])m.instanceMatrix.needsUpdate=true
+    flown.finish()
+    for(const m of [hull,rig,boom,sprit])m.instanceMatrix.needsUpdate=true
     buoys(cx,cz,height,race)
   }
   return {root:display,draw}

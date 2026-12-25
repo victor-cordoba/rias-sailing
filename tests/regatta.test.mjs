@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three/webgpu'
-import {alpha,breeze,closeHauled,countdown,course,crossing,heading,lineUp,markGate,pins,progress,raceWind,regattaStep,score,separation,signals,startBoat,startLine,windward} from '../src/regatta.ts'
+import {alpha,breeze,closeHauled,countdown,course,crossing,heading,lineUp,markGate,pins,progress,raceLog,raceWind,regattaStep,score,separation,signals,startBoat,startLine,windward} from '../src/regatta.ts'
 import {start,step,rad,signed} from '../src/sim.ts'
 import {coach} from '../src/assistance.ts'
 import {findContact} from '../src/navigation.ts'
@@ -65,6 +65,7 @@ test('Manga completa · las referencias se pueden seguir sin abordar ni tocar un
   assert.equal(signals(race,{...s,time:countdown-1e-12}).title.startsWith('¡Salida!'),true)
   const atStart=startBoat()
   let end
+  const flew=new Set()
   for(let n=0;n<60*520;n++){
     const previous={...s}
     if(!end)Object.assign(c,raceWind(s.time))
@@ -72,9 +73,16 @@ test('Manga completa · las referencias se pueden seguir sin abordar ni tocar un
       const desired=heading(s,signals(race,s).target)
       c.tiller=-Math.max(-1,Math.min(1,signed(desired-s.heading)/22))
       c.sheet=coach(s,c).sheet
+      // The pupil only does what the screen says.
+      // Past the line it comes down, as the button offers.
+      const {hint,title}=signals(race,s)
+      if(hint.includes('Iza el spinnaker'))s.kite.up=true
+      if(title.startsWith('Meta'))s.kite.up=false
     }
     if(!end)step(s,c,regattaStep)
     race.tick(end?undefined:s)
+    if(!end&&s.kite.fill>.9)flew.add(race.player.leg+(s.kite.side>0?' estribor':' babor'))
+    if(!end&&s.kite.hoist)assert.ok(race.player.leg>1,'Spinnaker en la ceñida a '+s.time)
     if(!end){
       for(const r of race.rivals){
         assert.equal(r.c.wind,c.wind)
@@ -90,7 +98,11 @@ test('Manga completa · las referencias se pueden seguir sin abordar ni tocar un
       if(findContact(other,()=>0,race.contacts.slice(0,4+3*i)))assert.fail('Solape de flota a '+other.time)
     }
   }
-  assert.ok(end&&end.finish>350&&end.finish<385)
+  assert.ok(end&&end.finish>320&&end.finish<350)
+  // Up after A, across the bow in the gybe at B, and down past the line.
+  assert.deepEqual(new Set([...flew].map(leg=>leg[0])),new Set(['2','3']))
+  assert.equal(new Set([...flew].map(leg=>leg.slice(2))).size,2)
+  assert.equal(s.kite.up,false)
   assert.equal(race.rank(s),1)
   assert.ok(signals(race,s).title.includes('Meta'))
   assert.equal(signals(race,s).hint,'')
@@ -145,6 +157,48 @@ test('Regata · un trimado descuidado deja al jugador último, sin abordajes',()
   }
   assert.equal(race.player.leg,4)
   assert.equal(race.rank(s),4)
+})
+
+test('Regata · spinnaker de los rivales: sube tras A, traslucha en B, baja en meta y deja atrás a quien no lo iza',()=>{
+  const race=lineUp(),s=startBoat(),c={...breeze,sheet:33,tiller:0}
+  const sides=race.rivals.map(()=>new Set())
+  let kept,back
+  for(let n=0;n<60*520;n++){
+    const prev={...s},racing=race.player.leg<4
+    if(racing){
+      Object.assign(c,raceWind(s.time))
+      if(n%10===0){
+        c.tiller=-Math.max(-1,Math.min(1,signed(heading(s,signals(race,s).target)-s.heading)/22))
+        c.sheet=coach(s,c).sheet
+      }
+      step(s,c,regattaStep)
+    }
+    race.tick(racing?s:undefined)
+    if(racing)score(race.player,prev,s)
+    race.rivals.forEach((r,i)=>{
+      const {kite}=r.s
+      if(kite.hoist)assert.ok(r.p.leg>1,r.name+' lo lleva en la ceñida')
+      if(kite.fill>.9){
+        assert.ok(Math.abs(r.s.heel)<25,r.name+' se va de orzada')
+        sides[i].add(Math.sign(kite.side))
+      }
+    })
+    // A race put away on the first reach comes back with the sails set.
+    if(!kept&&race.rivals.every(r=>r.p.leg===2&&r.s.kite.fill>.9)){
+      kept=JSON.parse(JSON.stringify(raceLog(race)))
+      back=lineUp(kept)
+      for(let k=0;k<120;k++)back.tick()
+    }
+  }
+  assert.equal(s.kite.hoist,0)
+  assert.equal(race.rank(s),4)
+  assert.ok(signals(race,s).hint==='')
+  for(const [i,r] of race.rivals.entries()){
+    assert.equal(sides[i].size,2)
+    assert.equal(r.p.leg,4)
+    assert.equal(r.s.kite.hoist,0)
+  }
+  assert.ok(back.rivals.every(r=>r.s.kite.up&&r.s.kite.hoist===1&&r.s.kite.fill>.9))
 })
 
 test('Regata · viento suave, compartido y reproducible desde la señal de salida',()=>{
@@ -243,6 +297,19 @@ test('Regata 3D · tres cascos sobre la misma marea, paños finitos y puertas de
       assert.ok(g.attributes.normal.array.every(Number.isFinite))
     }
   }
+  // A spinnaker per crew in the same mesh, hidden while all are stowed.
+  const kites=scene.getObjectByName('Spinnakers de regata')
+  assert.equal(kites.visible,false)
+  race.rivals[1].s.kite={up:true,hoist:1,fill:1,side:1}
+  view.draw(race,666,-344,()=>0)
+  assert.equal(kites.visible,true)
+  const cloth=kites.geometry.attributes.position.array,third=cloth.length/3
+  assert.ok(cloth.every(Number.isFinite)&&kites.geometry.attributes.normal.array.every(Number.isFinite))
+  const tall=part=>{let low=Infinity,high=-Infinity;for(let i=part*third+1;i<(part+1)*third;i+=3){low=Math.min(low,cloth[i]);high=Math.max(high,cloth[i])}return high-low}
+  assert.ok(tall(1)>7&&tall(0)===0&&tall(2)===0)
+  race.rivals[1].s.kite={up:false,hoist:0,fill:0,side:0}
+  view.draw(race,666,-344,()=>0)
+  assert.equal(kites.visible,false)
   const guide=scene.getObjectByName('Puerta activa')
   assert.equal(guide.count,36)
   race.player.leg=1

@@ -409,11 +409,11 @@ async function launch(){
   }
   offlineCopy(get('offline') as unknown as HTMLButtonElement,get('offline-note'))
   weightList.onchange=()=>trimWeight(weightList.value)
-  // Free sailing on the J/80 only. Tours, races and drills keep to two sails.
+  // The J/80 in free sailing and in the race. Tours and drills keep to two sails.
   const kitePad=get('kite-pad')
   kiteLocker(document.querySelector<HTMLElement>('#kite-locker .kites')!,()=>{lastUi=-500})
   const showSails=sailChooser(document.querySelector<HTMLElement>('#sail-locker .kites')!,()=>{lastUi=-500})
-  const kiteRoom=()=>s.boat==='j80'&&!s.engine&&cruise&&!guide&&!race&&!practising
+  const kiteRoom=()=>s.boat==='j80'&&!s.engine&&(cruise&&!guide||!!race)&&!practising
   kitePad.onclick=()=>{
     s.kite.up=!s.kite.up&&kiteRoom()
     lastUi=-500

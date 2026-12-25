@@ -30,6 +30,7 @@ Todas usan Chromium con WebGL 2 por software. Las de `dist` necesitan `npm run p
 | [chart-departure.mjs](../scripts/chart-departure.mjs) | `dist` | Elegir salida en la carta | |
 | [cameras.mjs](../scripts/cameras.mjs) | Desarrollo | Cada cámara en cada barco | Cámaras: `aboard`, `helm`, `bow`, `crew`, `boat`, `rig`. `BOATS`, `SIZE`, `CREW`, `BOOM`, `LOOK`, `WEBGPU=1` |
 | [closeups.mjs](../scripts/closeups.mjs) | Desarrollo | Primeros planos de costa y de herrajes | Nombres de vista, `WEBGPU=1` |
+| [qa/regata-spinnaker.mjs](../scripts/qa/regata-spinnaker.mjs) | Desarrollo | Una manga entera en el juego real: un alumno que solo lee la pantalla gobierna, iza el spinnaker tras A, lo pasa en B y lo arría en meta | Carpeta de capturas. `SIZE`, `MINUTES`, `WEBGPU=1`. Por software tarda más de media hora |
 
 La navegación sin navegador se prueba con `node scripts/geo/passage.mjs`.
 
