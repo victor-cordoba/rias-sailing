@@ -569,5 +569,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  return {renderer,scene,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

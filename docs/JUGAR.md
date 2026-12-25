@@ -104,6 +104,14 @@ En el menú del logo, **Persona al agua** empieza de través con el J/80, o con 
 
 En navegación libre, un golpe fuerte en la popa o una varada dura pueden averiar el timón: el barco gobierna mucho peor. Si navegas varios minutos con todo el trapo y más de 27 nudos de viento aparente, el juego avisa de que la driza de mayor sufre; si no tomas un rizo, se rompe y la mayor cae. Para arreglarlo, para el barco (por ejemplo, con **Velas abajo**) y pulsa **Reparar**. Primero se arregla la avería y después, poco a poco, el casco. Las averías se guardan con la travesía. En los paseos, la regata y las prácticas no aparecen.
 
+De tarde en tarde, navegando por libre, surge además un contratiempo. Nunca dos a la vez, ni mientras hay una visita de delfines u orcas:
+
+- **Vía de agua.** Un golpe contra algo que flotaba, o un choque fuerte de proa contra un muelle o una roca, abre el casco. El aviso cuenta el agua embarcada: el barco se llena en dos minutos y medio y, lleno, anda a la mitad. No se hunde. Párate y pulsa **Reparar**: en veinte segundos queda taponada y la tripulación achica sola lo que entró.
+- **Fallo eléctrico.** Solo en el J/80 y el Oceanis. Se apagan la corredera y el equipo de viento, y la carta deja de marcar el barco y de seguirlo. Queda el compás. El barco navega igual. Se arregla parado, con **Reparar**.
+- **Niebla súbita.** Un banco se echa encima en un cuarto de minuto, sea cual sea el cielo elegido. El aviso dice cuánto banco queda: se sale navegando un cuarto de milla en cualquier rumbo, con el compás y la carta, o levanta solo a los cinco minutos.
+
+Se apagan en **Ajustes > Tiempo > Averías y niebla**. Es un juego: nada de esto enseña a actuar ante una avería real.
+
 ### Traza una ruta en la carta
 
 Abre la carta y toca el agua para poner una marca. Pulsa **+ Punto** y sigue tocando para añadir hasta doce, en orden. Los tramos que cruzan tierra, un bajo o un obstáculo salen en rojo grueso: añade puntos para rodearlos. **Quitar** borra el último mientras añades; **Borrar**, toda la ruta. Al navegar ves el punto que toca, a qué banda queda, cuánto falta y el tiempo a la velocidad actual. Al llegar a unos 45 metros pasa sola al siguiente. La ruta se guarda con la travesía. No tiene en cuenta bordos ni es válida para navegar de verdad.

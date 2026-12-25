@@ -5,6 +5,7 @@ import {placeNames,type Box} from './chart-labels'
 import {locationCard} from './location'
 import {chartPlace} from './chart-places'
 import {regattaFocus} from './regatta-map'
+import {dark} from './faults.ts'
 import './chart.css'
 import './chart-layers.css'
 import {chartLayers,layerTools} from './chart-layers'
@@ -294,7 +295,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     scale=10*mile/(Math.min(w,h)*2**zoom)
     const description=(barTravel.hidden?chartLabel:pinLabel)+' Escala de '+scale.toFixed(2).replace('.',',')+' metros por píxel.'
     if(canvas.getAttribute('aria-label')!==description)canvas.setAttribute('aria-label',description)
-    if(follow && !drag && Math.max(Math.abs(X(boat.x)-w/2)/w,Math.abs(Y(boat.z)-h/2)/h)>.18){
+    if(follow && !drag && !dark(boat) && Math.max(Math.abs(X(boat.x)-w/2)/w,Math.abs(Y(boat.z)-h/2)/h)>.18){
       center={x:boat.x,z:boat.z}
       cache=undefined
     }
@@ -499,6 +500,8 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     add.hidden=!plan.marks.length||leg!==undefined||!!race
     add.setAttribute('aria-pressed',String(adding))
     // Camera, bow and north are independent. Keep the chart north up.
+    // With the electrics down there is no fix: the chart stops showing the boat.
+    if(!dark(boat)){
     ctx.save()
     ctx.translate(bx,by)
     ctx.rotate(look*rad)
@@ -510,6 +513,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     line(bx,by,bx+Math.sin(boat.heading*rad)*38,by-Math.cos(boat.heading*rad)*38)
     disc(bx,by,16,'#ffffffed');disc(bx,by,14,'#0d263e')
     needle(bx,by,boat.heading,'white',12)
+    }
 
     ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle'
     disc(42,42,36,'#0d263ef2')
@@ -542,8 +546,8 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       if(pin)drawPin(X(pin.x),Y(pin.z),confirm.disabled)
     }
     get('title').textContent=boat.z>11000?'Baiona':'Ría de Vigo'
-    get('position').textContent=north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
-    get('bow').textContent='Proa '+bearing(boat.heading)+' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':'')
+    get('position').textContent=dark(boat)?'Sin GPS · Sitúate por la costa':north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
+    get('bow').textContent='Proa '+bearing(boat.heading)+(dark(boat)?'':' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':''))
     get('view').textContent='Vista '+bearing(look)
     get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
   }

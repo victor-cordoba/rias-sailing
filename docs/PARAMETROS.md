@@ -64,6 +64,7 @@ Valen en local y en la web publicada. Un enlace con parámetros abre siempre lo 
 | `?modo=` | `regata`, `vuelco`, `farina` | Regata, práctica de vuelco o Fariña Express |
 | `?trapecio=doble` | | El Cat 16 con los dos al trapecio |
 | `?avistamiento=` | `gaspar`, `arroaces`, `orcas`, `orcas-ataque`, `barca` | Esa visita desde el principio. `orcas` son las mansas y `orcas-ataque`, las que van al timón; `barca`, la hinchable a la deriva, en cuanto haya agua libre |
+| `?averia=` | `via`, `electrico`, `niebla` | Ese contratiempo a los seis segundos de navegar, desde la boca de la ría |
 | `?calidad=cine` | | Calidad Cine, sin tocar la preferencia guardada |
 | `?motor=webgl` | | Fuerza WebGL 2 aunque haya WebGPU |
 | `?resolucion=auto` | | Deja que la resolución se ajuste sola también en un navegador automatizado |

@@ -21,7 +21,7 @@ export const rad = Math.PI/180, knot = 1852/3600
 export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
-  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,crew:undefined as CatCrew|undefined,rollRate:0,hiker:undefined as Hiker|undefined,post:undefined as number|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,anchor:undefined as Anchor|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,strain:0,mending:0,deck:undefined as Deck|undefined,
+  trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,crew:undefined as CatCrew|undefined,rollRate:0,hiker:undefined as Hiker|undefined,post:undefined as number|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,anchor:undefined as Anchor|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,bilge:0,strain:0,mending:0,deck:undefined as Deck|undefined,
   boat,grounded:false,aground:undefined as Aground|undefined,risk:0,capsize:undefined as Capsize|undefined,board:1,
   // Part of the daggerboard's travel that the bottom is holding up.
   kicked:0,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
@@ -177,7 +177,7 @@ export function step(s:State,c:Input,dt:number,level=0){
   if(engine)turnShaft(engine,dt)
   const power=engine?.power??0
   const windage=bare*trapped*pressure*(s.boat==='ilca' ? .72 : .59)*(engine?.35*(1-Math.abs(power)):1)
-  const sailed=Math.min(top*knot,run*(1-.08*c.tiller**2)*drag*(sag?heelDrag(equilibrium,rest):1))*(1-s.damage*.0025)-windage
+  const sailed=Math.min(top*knot,run*(1-.08*c.tiller**2)*drag*(sag?heelDrag(equilibrium,rest):1))*(1-s.damage*.0025)*(1-s.bilge*.5)-windage
   const desired=power&&motored(s.boat)?together(sailed,propeller(s.boat,power)*(1-s.damage*.0025)):sailed
   // Signed leeway in degrees, positive to starboard. Through-water
   // speed remains the magnitude, heading is still the bow direction.
