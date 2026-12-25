@@ -32,10 +32,10 @@ await page.evaluate(async()=>{
     const P=WebGL2RenderingContext.prototype,o=P[n]
     P[n]=function(...a){if(!skip)return o.apply(this,a)}
   }
-  const [{makeScene},S,{departureState,starts},{lockers},{bodyPending},R,K]=await Promise.all([import('/src/scene.ts'),import('/src/sim.ts'),
+  const [{makeScene},S,{departureState,starts},{lockers},{bodyPending},R,K,B]=await Promise.all([import('/src/scene.ts'),import('/src/sim.ts'),
     import('/src/navigation.ts'),
     // El pañol de velas llega con la versión que trae las velas de color.
-    import('/src/dinghy-sail-art.ts').catch(()=>({lockers:{}})),import('/src/crew-body.ts'),import('/src/regatta.ts'),import('/src/kite-art.ts')])
+    import('/src/dinghy-sail-art.ts').catch(()=>({lockers:{}})),import('/src/crew-body.ts'),import('/src/regatta.ts'),import('/src/kite-art.ts'),import('/src/berth.ts')])
   const env=await makeScene(),renderer=env.renderer,render=renderer.render.bind(renderer)
   const worn=Object.fromEntries(Object.entries(lockers).map(([k,v])=>[k,v.livery]))
   let depth=0,cam
@@ -51,8 +51,17 @@ await page.evaluate(async()=>{
   window.foto=async(f,quality)=>{
     const boat=f.barco||'j80',rad=Math.PI/180
     const from=starts.find(x=>x.name===f.salida)
-    if(!from)throw new Error('No existe la salida «'+f.salida+'»')
-    const s=departureState(boat,from)
+    if(!from&&!f.amarre)throw new Error('No existe la salida «'+f.salida+'»')
+    const s=f.amarre?S.start():departureState(boat,from)
+    if(f.amarre){
+      // Amarrado en su sitio, con todos los cabos dados: «vigo:stern», «baiona:starboard»…
+      const [place,way]=f.amarre.split(':')
+      Object.assign(s,B.berthStart(15,way,place))
+      const b=s.berth,h=b.heading*rad,[u,v]=way==='stern'?[0,-B.astern]:[(way==='starboard'?-1:1)*(B.abreast+.15),0]
+      Object.assign(s,{x:b.x+u*Math.cos(h)-v*Math.sin(h),z:b.z+u*Math.sin(h)+v*Math.cos(h),heading:b.heading,speed:0,time:12})
+      b.lines.forEach((line,i)=>B.throwLine(s,b,i))
+      f={...f,rumbo:b.heading,fondeado:1,segundos:0,twa:f.twa??0}
+    }
     if(f.x!==undefined){s.x=f.x;s.z=f.z}
     const w={...S.defaults(),wind:f.viento??12},twa=f.twa??70
     s.heading=f.rumbo;w.from=(f.rumbo+twa+360)%360

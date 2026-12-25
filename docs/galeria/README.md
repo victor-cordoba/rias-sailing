@@ -1,8 +1,8 @@
 # Galería
 
-Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 65 imágenes. Pulsa una foto para verla en grande.
+Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 67 imágenes. Pulsa una foto para verla en grande.
 
-Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tormenta» son de la 0.27.0, que no cambia lo que se ve en las demás.
+Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tormenta» son de la 0.27.0, que no cambia lo que se ve en las demás. Las dos del barco amarrado en Vigo y en Baiona son de la 0.28.0.
 
 [Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
 
@@ -103,6 +103,9 @@ Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tor
 <td width="50%"><a href="canido.jpg"><img src="canido.jpg" alt="El puerto de Canido"></a><br><sub>El puerto de Canido</sub></td>
 <td width="50%"><a href="lagares.jpg"><img src="lagares.jpg" alt="La desembocadura del río Lagares"></a><br><sub>La desembocadura del río Lagares</sub></td>
 </tr>
+<tr>
+<td width="50%"><a href="atraque-vigo-popa.jpg"><img src="atraque-vigo-popa.jpg" alt="El Oceanis amarrado de popa en el Náutico de Vigo, con sus dos amarras y la guía a proa"></a><br><sub>El Oceanis amarrado de popa en el Náutico de Vigo, con sus dos amarras y la guía a proa</sub></td>
+</tr>
 </table>
 
 ## Baiona
@@ -114,6 +117,7 @@ Fotos del 24 de diciembre de 2026, con la versión 0.26.0. Las de «Cielos y tor
 </tr>
 <tr>
 <td width="50%"><a href="baiona-pinta.jpg"><img src="baiona-pinta.jpg" alt="El puerto de Baiona, con la carabela Pinta al fondo"></a><br><sub>El puerto de Baiona, con la carabela Pinta al fondo</sub></td>
+<td width="50%"><a href="atraque-baiona-estribor.jpg"><img src="atraque-baiona-estribor.jpg" alt="Amarrado por estribor en el Monte Real de Baiona, bajo la muralla"></a><br><sub>Amarrado por estribor en el Monte Real de Baiona, bajo la muralla</sub></td>
 </tr>
 </table>
 

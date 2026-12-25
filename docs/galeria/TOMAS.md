@@ -19,6 +19,7 @@ Cada entrada de [tomas.json](tomas.json) es una foto de la [galería](README.md)
 | `gaspar` | Visita de Gaspar. `salto` son los segundos que lleva de visita: a los 8,65 salta por encima del barco |
 | `regata` | Dibuja la línea de salida, las boyas y los rivales |
 | `fondeado` | El barco está parado |
+| `amarre` | Amarrado con el Oceanis en un amarre de la lección de atraque, con sus cabos: `vigo:port`, `vigo:stern`, `baiona:port`, `baiona:starboard`, `baiona:stern`. No lleva `salida`, `barco` ni `rumbo`, y `az` se da en grados absolutos |
 | `estado` | Valores que se fuerzan en el estado del barco justo antes de la foto |
 | `az` | Hacia dónde mira la cámara, en grados. Igual que `rumbo`: desde popa. `rumbo` + 90: desde babor |
 | `dist`, `alto` | Distancia de la cámara al barco y altura sobre el agua, en metros |
