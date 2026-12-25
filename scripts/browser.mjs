@@ -33,7 +33,8 @@ async function check(width, height, built = false, extra = false) {
       await capture('vigo')
       assert.equal(await ui('school').isVisible(),false)
       await ui('skipper').click()
-      assert.equal(await ui('buoy').isVisible(),true)
+      assert.equal(await ui('open-drills').isVisible(),true)
+      assert.equal(await ui('buoy').isVisible(),false)
       if(width===390)await capture('escuela')
       await ui('skipper').click()
       await page.locator('summary').click()
@@ -464,6 +465,7 @@ async function check(width, height, built = false, extra = false) {
       assert.equal(await ui('wind-from').inputValue(),'345')
     }
     await ui('skipper').click()
+    await ui('open-drills').click()
     await ui('buoy').click()
     assert.equal(await ui('wind-from').inputValue(),'15')
     assert.equal(await ui('sheet').isEnabled(),true)
@@ -537,6 +539,7 @@ async function check(width, height, built = false, extra = false) {
     }
 
     await ui('skipper').click()
+    await ui('open-drills').click()
     await ui('tack').click()
     await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Caña'))
     assert.equal(await ui('sheet').inputValue(), '33')
@@ -554,6 +557,7 @@ async function check(width, height, built = false, extra = false) {
     await page.waitForFunction(() => document.querySelector('#course .digits').textContent==='285' &&
       document.querySelector('#goal').textContent.includes('Caña'))
     await ui('skipper').click()
+    await ui('open-drills').click()
     await ui('buoy').click()
     await page.waitForFunction(() => document.querySelector('#goal').textContent.includes('Mejor'))
     assert.deepEqual(errors, [])

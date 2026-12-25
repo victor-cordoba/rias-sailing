@@ -153,6 +153,9 @@ export function rideAnchor(s:State,c:Input,dt:number){
         continue
       }
     }
+    // Backing down on the first anchor can leave the second rode slack: the
+    // crew takes it in until it pulls, or it would never dig in.
+    if(light&&r.goal&&r.set<.45&&r.out>=r.goal-1&&!taut&&(s.engine?.lever??0)<-.05&&lines[0].taut>.5&&Math.hypot(s.speed,s.sway)<.08)r.goal=Math.max(Math.min(r.goal,3*height),r.goal-.5*dt)
     r.load+=(load*taut/all-r.load)*(1-Math.exp(-dt/.8))
     // Buried, it resists along the bottom. Lifted by a short chain, it ploughs.
     const angle=Math.max(.1,1-lift/24),toward=Math.atan2(-dx,dz)/rad

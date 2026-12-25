@@ -71,6 +71,7 @@ try{
   const course=await ui('bearing').textContent()
   for(const active of [true,false]){
     await tap('skipper')
+    await tap('open-drills')
     await tap('tack')
     assert.equal(await ui('tack').getAttribute('aria-pressed'),String(active))
     assert.equal(await ui('boat').inputValue(),'oceanis')

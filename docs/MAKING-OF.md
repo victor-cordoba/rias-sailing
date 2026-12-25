@@ -101,12 +101,13 @@ See [The night](#noche) and [The boats](#flota).
 
 ### Day 5 · 25 December · Harbours, orcas and a trailer
 
-Versions 0.28.0 to 0.31.0.
+Versions 0.28.0 to 0.32.0.
 
 - **Docking** alongside and stern-to at the Náutico in Vigo and the Monte Real in Baiona.
 - A family of **orcas** that swims alongside or goes for the rudder.
 - Three new friends, as racing crew and adrift in a tiny inflatable.
 - Spinnaker in the race, breakdowns with sudden fog and training for the Spanish skipper licence (PER).
+- **Anchoring** on rope, a second anchor and a night at anchor; winches that turn with the sheet and a capsize you can watch happen.
 - New foam and wake, and [the trailer](#trailer).
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)

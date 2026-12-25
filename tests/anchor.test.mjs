@@ -227,3 +227,22 @@ test('El cabo y la segunda ancla se guardan con la travesía',()=>{
   const {rode,second:_,...old}=kept
   assert.equal(readAnchor(old,'j80').rode,'chain')
 })
+
+test('Dos anclas · si el cabo de la segunda queda flojo al dar atrás, se cobra y clava',()=>{
+  // The Oceanis opened to port of the first anchor used to wait for ever at «Clavando la segunda: 0 %».
+  for(const boat of ['j80','oceanis'])for(const tiller of [.8,-.8]){
+    const {s,c}=ready(boat,12,'sand',5,'rope'),ground={depth:5,bottom:'sand'}
+    sail(s,c,300,obey)
+    s.engine.lever=.3
+    c.tiller=tiller
+    for(let i=0;i<400&&secondRefusal(s,c,ground);i++)sail(s,c,1)
+    laySecond(s,c,ground)
+    s.engine.lever=0
+    c.tiller=0
+    const laid=s.anchor.second.goal
+    sail(s,c,600,obey)
+    assert.ok(s.anchor.second.set>=.45,boat+' '+tiller)
+    assert.ok(s.anchor.second.goal<=laid,boat+' '+tiller)
+    assert.match(anchorWords(s,c).hint,/Se reparten/,boat+' '+tiller)
+  }
+})
