@@ -49,7 +49,7 @@
 
 ## In numbers
 
-<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="795 commits, 33 pull requests, 46 versions, 692 automated tests, 46,900 lines of TypeScript and about 40 hours of activity"></p>
+<p align="center"><img src="proceso/ui/cifras-en.svg" width="600" alt="799 commits, 33 pull requests, 46 versions, 692 automated tests, 46,900 lines of TypeScript and about 40 hours of activity"></p>
 
 These figures were taken while preparing 0.30.0, on 25 December 2026. The hours are the estimate made for 0.21.0 and have not been worked out again.
 
@@ -107,7 +107,7 @@ flowchart LR
 | 25 Dec | 0.29.0 | A family of orcas that swims alongside or goes for the rudder, three friends adrift in a tiny inflatable, and the same three as racing crew. |
 | 25 Dec | 0.30.0 | Softer foam along the hull, a stronger three-line wake and natural arms for the three friends. |
 
-📒 **[All 795 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
+📒 **[All 799 commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 

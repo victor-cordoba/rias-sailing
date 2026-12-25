@@ -49,7 +49,7 @@
 
 ## En cifras
 
-<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="795 commits, 33 pull requests, 46 versiones, 692 pruebas automáticas, 46 900 líneas de TypeScript y unas 40 horas con actividad"></p>
+<p align="center"><img src="proceso/ui/cifras-es.svg" width="600" alt="799 commits, 33 pull requests, 46 versiones, 692 pruebas automáticas, 46 900 líneas de TypeScript y unas 40 horas con actividad"></p>
 
 Son datos tomados al preparar la 0.30.0, el 25 de diciembre de 2026. Las horas son las que se estimaron con la 0.21.0 y no se han vuelto a calcular.
 
@@ -107,7 +107,7 @@ flowchart LR
 | 25 dic | 0.29.0 | Una familia de orcas que acompaña al barco o va a por el timón, tres amigas a la deriva en una hinchable y las mismas tres de tripulantes en regata. |
 | 25 dic | 0.30.0 | Espuma más suave pegada al casco, estela de tres líneas más marcada y brazos naturales en las tres amigas. |
 
-📒 **[Los 795 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
+📒 **[Los 799 commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 <p align="center"><img src="proceso/ui/ola.svg" width="100%" alt=""></p>
 

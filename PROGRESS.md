@@ -485,3 +485,4 @@ Visto con cámara libre: en regata, la estela de tres líneas y la espuma del co
 
 La galería rehace sus 61 fotos de cámara libre con la espuma nueva. `fotos.mjs` empieza a fallar con «Invalid value used as weak map key» hacia la toma dieciocho de una misma tanda: se lanza en tandas de doce.
 
+Publicada a las 05:33 UTC en `5ead482`. `/version.json` da 0.30.0 y `3dce9276637a`, y la portada, el JS, el CSS y un archivo de dedos servidos son iguales a los de la compilación.
