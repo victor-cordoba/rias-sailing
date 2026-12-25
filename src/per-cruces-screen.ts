@@ -184,7 +184,9 @@ export function installCrossings(host:CrossingHost){
     const there={...them,x:water.x+them.x,z:water.z+them.z}
     host.other(there,from,breeze)
     // The camera looks past the boat towards the other one, without jumps.
-    const b=Math.atan2(them.x-me.x,me.z-them.z)/rad-me.heading,off=(b%360+540)%360-180,want=off-Math.sign(off)*Math.min(Math.abs(off)*.4,15)
+    // The chase view already aims some 11 degrees to one side of the boat;
+    // 8 more keep the other boat beside the sails, not behind them.
+    const b=Math.atan2(them.x-me.x,me.z-them.z)/rad-me.heading,off=(b%360+540)%360-180,want=off+11-Math.sign(off)*8
     look=Number.isNaN(look)?want:look+(want-look)*.06
     host.orient(look,13)
     const at=host.seen(there.x,9.5,there.z)

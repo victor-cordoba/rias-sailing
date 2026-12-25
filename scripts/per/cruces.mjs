@@ -5,18 +5,44 @@
 // Usage: node scripts/per/cruces.mjs [ancho alto] · WEBGPU=1 for Dawn.
 // CAPTURAS=dir keeps a picture of each stage, and with TODAS=1 of every
 // meeting. DESDE=lesson starts at that one. ESPERA=ms watches the manoeuvre.
+// The page clock is stepped by the student, a quarter of a second a frame:
+// a machine that draws slowly still gets the thirteen seconds to answer.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 const gpu=process.env.WEBGPU==='1',shots=process.env.CAPTURAS
 const [width=390,height=844]=process.argv.slice(2).map(Number)
-const from=process.env.DESDE,every=process.env.TODAS==='1',wait=+(process.env.ESPERA??1200)
+const from=process.env.DESDE,every=process.env.TODAS==='1',wait=+(process.env.ESPERA??400)
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/opt/pw-browsers/chromium',
   args:gpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader',
     '--enable-features=Vulkan','--use-vulkan=swiftshader','--disable-vulkan-surface']:
     ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']})
 const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:shots?2:1})
 page.setDefaultTimeout(240000)
+await page.addInitScript(()=>{
+  const real=window.requestAnimationFrame.bind(window)
+  let held,clock=0
+  window.requestAnimationFrame=cb=>{
+    if(!window.stepped)return real(now=>{clock=now;cb(now)})
+    held=cb
+    return 0
+  }
+  window.tick=ms=>{
+    const cb=held
+    held=undefined
+    clock+=ms
+    cb?.(clock)
+  }
+})
+const run=async ms=>{for(let i=0;i<ms/250;i++)await page.evaluate(()=>window.tick(250))}
+/** Steps the clock until `selector` is there. */
+const until=async(selector,most=60000)=>{
+  for(let i=0;i<most/250;i++){
+    if(await page.$(selector))return
+    await page.evaluate(()=>window.tick(250))
+  }
+  assert.fail('No llega '+selector)
+}
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error'||/validation error|invalid shader/i.test(m.text()))errors.push(m.text().slice(0,300))})
@@ -34,28 +60,29 @@ try{
   await page.tap('#skipper')
   await page.tap('#open-per')
   await snap('lista')
+  await page.evaluate(()=>{window.stepped=true})
   const lessons=await page.$$eval('#cruce-list button',list=>list.map(b=>b.dataset.crossing))
   assert.deepEqual(lessons,['distinta','misma','alcance'])
   const slip=process.env.FALLOS==='1'?{wrong:true,late:true}:{}
   const taken=from?lessons.slice(lessons.indexOf(from)):lessons
   for(const [i,lesson] of taken.entries()){
     if(i===0)await page.tap(`#cruce-list [data-crossing=${lesson}]`)
-    await page.waitForSelector('#cruce-stage[data-phase=brief]')
-    await page.waitForSelector('#cruce-mark:not([hidden])')
-    await page.waitForTimeout(1500)
+    await until('#cruce-stage[data-phase=brief]')
+    // On a short screen the briefing may cover the boats: the question must not.
+    await run(1000)
     await snap(lesson+'-antes')
     await page.tap('#cruce-card .per-go')
     let asked=0
     for(;;){
-      await page.waitForSelector('#cruce-stage[data-phase=approach]')
+      await until('#cruce-stage[data-phase=approach]')
       if(process.env.TRAZA)console.log('cruce',await page.$eval('#cruce-stage',s=>s.dataset.case))
       assert.ok(++asked<30,'La lección no termina')
       const id=await page.$eval('#cruce-stage',s=>s.dataset.case)
       assert.ok(duty[id],'Cruce desconocido: '+id)
       assert.equal(await page.textContent('#cruce-card .per-ask'),'Os vais a encontrar. ¿Qué haces?')
       // The other boat is in sight, named, clear of the card and of the plan.
-      await page.waitForSelector('#cruce-mark:not([hidden])')
-      await page.waitForTimeout(wait)
+      await until('#cruce-mark:not([hidden])',3000)
+      await run(wait)
       const box=sel=>page.$eval(sel,e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom}})
       const mark=await box('#cruce-mark'),card=await box('#cruce-card'),plan=await box('#cruce-plan')
       assert.ok(mark.b<card.y+4,id+': el otro velero queda bajo la tarjeta')
@@ -69,7 +96,7 @@ try{
       let right=true
       if(slip.late){
         slip.late=right=false
-        await page.waitForSelector('#cruce-next')
+        await until('#cruce-next')
         assert.match(await page.textContent('#cruce-card h3'),/^✗ Sin tiempo/)
       }else{
         const gives=slip.wrong?!duty[id].gives:duty[id].gives
@@ -77,9 +104,9 @@ try{
         await page.tap(`#cruce-card [data-answer=${gives?'cedo':'sigo'}]`)
         // A short card first, with the manoeuvre in sight above it.
         await page.waitForSelector('#cruce-soon')
-        if(asked===1||every){await page.waitForTimeout(wait*2);await snap(lesson+'-'+id+'-maniobra')}
-        if(asked%2)await page.tap('#cruce-soon',{timeout:3000}).catch(()=>{})
-        await page.waitForSelector('#cruce-next')
+        if(asked===1||every){await run(wait*4);await snap(lesson+'-'+id+'-maniobra')}
+        if(asked%2)await page.tap('#cruce-soon')
+        await until('#cruce-next')
       }
       const text=await page.textContent('#cruce-card')
       const does=duty[id].gives?'cedes el paso':'sigues a rumbo'
@@ -88,7 +115,7 @@ try{
       assert.ok(text.includes('RIPA, '+duty[id].cite+':'),id+' sin su regla')
       const next=await box('#cruce-next'),shown=await box('#cruce-card')
       assert.ok(next.b<=height&&shown.y>=0,id+': la explicación no cabe en la pantalla')
-      await page.waitForTimeout(wait*2.5)
+      await run(wait)
       if(asked===1||every||!right)await snap(lesson+'-'+id+(right?'-bien':'-fallo'))
       const last=await page.textContent('#cruce-next')==='Terminar'
       await page.tap('#cruce-next')
@@ -102,6 +129,7 @@ try{
     await page.tap('#cruce-card .per-go')
   }
   // Back on the list: all done, and the game is as it was.
+  await page.evaluate(()=>{window.stepped=false;window.tick(16)})
   await page.waitForSelector('#cruce-list .done')
   assert.equal(await page.$$eval('#cruce-list .done',l=>l.length),taken.length)
   await snap('todo-hecho')

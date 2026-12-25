@@ -28,6 +28,7 @@ Todas usan Chromium con WebGL 2 por software. Las de `dist` necesitan `npm run p
 | [crew.mjs](../scripts/crew.mjs) | `dist` | Selector de tripulantes | `ancho alto`, `WEBGPU=1` |
 | [per/alumno.mjs](../scripts/per/alumno.mjs) | Desarrollo | Un alumno hace las cuatro lecciones del entrenamiento PER y comprueba que el progreso se guarda | `ancho alto`, `WEBGPU=1`, `FALLOS=1`, `CAPTURAS=carpeta`, `TODAS=1`, `SOLO=lección`, `BARCO` |
 | [per/cruces.mjs](../scripts/per/cruces.mjs) | Desarrollo | Un alumno hace las tres lecciones de cruces entre veleros del entrenamiento PER, comprueba que el otro velero y los botones se ven y que el progreso se guarda | `ancho alto`, `WEBGPU=1`, `FALLOS=1`, `CAPTURAS=carpeta`, `TODAS=1`, `DESDE=lección`, `ESPERA=ms`, `BARCO` |
+| [per/cruces-video.mjs](../scripts/per/cruces-video.mjs) | Desarrollo | Graba un cruce de cada lección fotograma a fotograma, con el reloj de la página a paso fijo, para montar el vídeo con ffmpeg | `carpeta fps`, `WEBGPU=1` |
 | [title.mjs](../scripts/title.mjs) | `dist` | Pantalla de inicio | `ancho alto`, `WEBGPU=1` |
 | [chart-departure.mjs](../scripts/chart-departure.mjs) | `dist` | Elegir salida en la carta | |
 | [cameras.mjs](../scripts/cameras.mjs) | Desarrollo | Cada cámara en cada barco | Cámaras: `aboard`, `helm`, `bow`, `crew`, `boat`, `rig`. `BOATS`, `SIZE`, `CREW`, `BOOM`, `LOOK`, `WEBGPU=1` |
