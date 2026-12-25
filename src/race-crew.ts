@@ -1,7 +1,8 @@
 import * as T from 'three/webgpu'
-import {bodyFor,dress} from './crew-body.ts'
+import {bodyFor,bodyPending,dress,type Body,type BodyId} from './crew-body.ts'
 import {crewFrames,skipperPose} from './skipper.ts'
 import {handleHeight,hinge as stickHinge,pivot,tillerSection,tip} from './j80-tiller.ts'
+import {cockpit} from './j80-cockpit.ts'
 import {drum} from './sheet-route.ts'
 import type {State} from './sim.ts'
 
@@ -9,7 +10,10 @@ type V=[number,number,number]
 type Frame=ReturnType<typeof skipperPose>['frames'][number]
 type Watch=Pick<State,'time'|'boom'|'heel'>
 type Sampler=(time:number,p:T.Vector3)=>T.Vector3
-type Uniform={colour:number,style:number,helm:boolean}
+type Uniform={colour:number,style:number,helm:boolean,body?:BodyId}
+// Shoulder and hip in the frame of the trunk, and how far a fist and a
+// heel get from them.
+export type Build={shoulder:V,hip:number,arm:number,leg:number}
 const {turn,at,link,hinge,mix}=crewFrames
 const rad=Math.PI/180,sin=Math.sin,cos=Math.cos
 
@@ -27,7 +31,9 @@ export function helmPose(s:Watch,tiller:number){
 // behind his winch, his knees beside it: the helmsman's bench is
 // three quarters of a metre further aft and each has room for his elbows.
 export const trimmerSeat=.55
-export function trimmerPose(s:Watch,phase=0){
+// Height of an ankle standing on the cockpit sole.
+const soleStep=cockpit.sole+.083
+export function trimmerPose(s:Watch,phase=0,build?:Build){
   const side=-Math.tanh(s.boom/10),duck=1-side*side,t=s.time+phase
   const work=.5+.5*sin(2.6*t+.62*sin(.73*t))
   const lean=s.heel*rad*.39+.03*side
@@ -38,16 +44,37 @@ export function trimmerPose(s:Watch,phase=0){
   const frames=[body,head]
   for(const k of [-1,1]){
     const hip=at(body,k*.106,0,0),shoulder=at(body,k*.19,.469,0)
-    const foot:V=[side*.351+.14*k,.825,aft+trimmerSeat-.272-.104*k*side+.129*duck]
+    let foot:V=[side*.351+.14*k,.825,aft+trimmerSeat-.272-.104*k*side+.129*duck]
+    // A modelled sailor rests her feet on the cockpit sole, knees below the
+    // hips as on any seat, and a shorter one brings her heels in.
+    if(build)foot=within(at(body,k*build.hip,0,0),[side*.40+.12*k,soleStep,foot[2]],build.leg)
     const knee=hinge(hip,foot,[-.46*side+(.27+.24*duck)*k,1-.3*duck,-1],.416,.414)
     const wind:V=[.779*side,.98,aft+.26]
     const haul:V=[.547*side,1.067+.087*work,aft+trimmerSeat-.2+.10*work]
-    const hand=mix(mix(haul,wind,.5+.5*k*side),[k*.483,1.125,aft+.107],duck)
+    let hand=mix(mix(haul,wind,.5+.5*k*side),[k*.483,1.125,aft+.107],duck)
+    // On the winch and the sheet every arm arrives. Ducking under the
+    // boom, shorter arms hold on closer to the body.
+    if(build)hand=within(at(body,k*build.shoulder[0],build.shoulder[1],build.shoulder[2]),hand,build.arm*(.99-.1*Math.min(1,3*duck)))
     const elbow=hinge(shoulder,hand,[.83*k,-.26+.48*duck,.78],.305,.327)
     frames.push(link(shoulder,elbow),link(elbow,hand),turn(hand,side*.36),
       link(hip,knee),link(knee,foot),turn(foot,side*.22+.16*k))
   }
   return frames
+}
+
+// The point nearest to `to` that a limb of this length reaches from `from`.
+function within(from:V,to:V,reach:number):V{
+  const d=Math.hypot(to[0]-from[0],to[1]-from[1],to[2]-from[2])
+  return d>reach?mix(from,to,reach/d):to
+}
+
+// Limbs of a modelled sailor. The legs stop a little short of full stretch.
+export function buildOf({joints:j}:Pick<Body['header'],'joints'>):Build{
+  const far=(...names:string[])=>names.slice(1).reduce((sum,n,i)=>
+    sum+Math.hypot(...j[n+'.L'].map((v,k)=>v-j[names[i]+'.L'][k])),0)
+  const shoulder=j['ua1.L'],hip=j['th1.L']
+  return {shoulder:[Math.abs(shoulder[0]-j.pelvis[0]),shoulder[1]-j.pelvis[1],shoulder[2]-j.pelvis[2]],
+    hip:Math.abs(hip[0]-j.pelvis[0]),arm:far('ua1','fa1','hand','grip'),leg:.98*far('th1','shin','foot')}
 }
 
 // Compare the incoming and outgoing headings of the programmed itinerary.
@@ -217,10 +244,11 @@ function assemble(parent:T.Group,styles:Uniform[],name:string,local=true){
   const people:(ReturnType<typeof dress>|undefined)[]=styles.map(()=>undefined)
   function sailor(index:number){
     if(!people[index]){
-      const {style,colour}=styles[index],body=bodyFor(style%4%3?'nemo-equipo':'gabi-equipo')
+      const {style,colour,body:own}=styles[index],body=bodyFor(own??(style%4%3?'nemo-equipo':'gabi-equipo'))
       if(!body)return
-      const person=dress(body,colour)
-      person.mesh.name='Regatista'
+      // Only the team bodies have panels to dye.
+      const person=dress(body,own?undefined:colour)
+      person.mesh.name=own?'Compañera · '+own:'Regatista'
       person.mesh.matrixAutoUpdate=false
       mesh.add(person.mesh)
       people[index]=person
@@ -270,18 +298,37 @@ export function raceCrew(root:T.Group,teams:readonly {color:number}[]){
   }
 }
 
-// The selected skipper is already on deck. Add only the trimmer, lazily,
+// The friends who came on the original trip take the trimmer's place in
+// turn, a different one each race. They are not in the crew selector.
+export const mates=['sobrina','ventas','bubba'] as const satisfies readonly BodyId[]
+export type Mate=typeof mates[number]
+export const mateTurn={next:Math.floor(Math.random()*mates.length)}
+// One entry per place aboard. A second place takes the next friend.
+const places=[{name:'Trimmer · regata',phase:1.22,pose:trimmerPose}]
+
+// The selected skipper is already on deck. Add only her crew, lazily,
 // and remove the whole silhouette from the onboard and inspection cameras.
 export function playerCrew(boat:T.Group){
-  let sailor:ReturnType<typeof assemble>|undefined
-  return (s:Watch&Pick<State,'boat'>,visible:boolean)=>{
-    if(!visible||s.boat!=='j80'){
-      if(sailor)sailor.mesh.visible=false
-      return
+  const drawn=new Map<string,ReturnType<typeof assemble>>()
+  let last:object|undefined,turn=-1
+  return (s:Watch&Pick<State,'boat'>,visible:boolean,race?:object)=>{
+    for(const sailor of drawn.values())sailor.mesh.visible=false
+    if(!visible||s.boat!=='j80')return
+    if(turn<0||race!==last){
+      turn=mateTurn.next
+      mateTurn.next=(turn+1)%mates.length
+      last=race
     }
-    sailor??=assemble(boat,[{colour:0xe04d38,style:7,helm:false}],'Trimmer · regata')
-    sailor.place(0,trimmerPose(s,1.22))
-    sailor.finish()
+    places.forEach(({name,phase,pose},i)=>{
+      const id=mates[(turn+i)%mates.length],body=bodyFor(id)
+      // Her place stays empty while she is on the way.
+      if(bodyPending(id))return
+      const key=i+id
+      let sailor=drawn.get(key)
+      if(!sailor)drawn.set(key,sailor=assemble(boat,[{colour:0xe04d38,style:7,helm:false,body:id}],name))
+      sailor.place(0,pose(s,phase,body&&buildOf(body.header)))
+      sailor.finish()
+    })
   }
 }
 
