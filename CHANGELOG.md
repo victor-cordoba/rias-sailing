@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.33.0 · Preferencias de paso entre veleros para el PER y luz de puesta de sol
+
+- **Entrenamiento PER: preferencias de paso entre veleros**. Debajo de las partes del barco hay tres lecciones nuevas: **Distinta amura**, **Misma amura** y **Barco que alcanza**. Tu barco y otro velero navegan hacia el mismo punto; un plano desde arriba te enseña el viento y la vela de cada uno, y tienes trece segundos para elegir **Cedo el paso** o **Sigo a rumbo**. Después ves la maniobra de quien se aparta y la explicación, con la regla del RIPA citada tal cual (reglas 12, 13, 16 y 17). El cruce fallado vuelve a salir, y el progreso se guarda en este navegador.
+- **Luz de puesta de sol con más relieve**. Al atardecer el sol alumbra el barco desde algo más arriba, más cálido y fuerte, y las sombras salen más hondas y frías: casco, velas y tripulación ganan volumen. El mar de la puesta sale un poco menos violeta.
+
 ## 0.32.0 · Fondeo con cabo y noche al ancla, winche que gira y vuelco de verdad
 
 - **Fondeo con cabo**. Bajo **Fondear**, en el J/80 y el Oceanis, eliges **Con cadena** o **Con cabo**. El cabo lleva unos metros de cadena y pesa poco: pide más largo, deja un círculo de borneo mayor y garrea antes si largas de menos.

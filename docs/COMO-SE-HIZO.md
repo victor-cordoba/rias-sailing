@@ -101,12 +101,12 @@ Se ve en [La noche](#noche) y [Los barcos](#flota).
 
 ### Día 5 · 25 de diciembre · Puertos, orcas y un tráiler
 
-Versiones 0.28.0 a 0.32.0.
+Versiones 0.28.0 a 0.33.0.
 
 - **Atraque** de costado y de popa en el Náutico de Vigo y en el Monte Real de Baiona.
 - Una familia de **orcas** que acompaña al barco o va a por el timón.
 - Tres amigas nuevas, de tripulantes en regata y a la deriva en una barca hinchable.
-- Spinnaker en la regata, averías con niebla súbita y entrenamiento para el PER.
+- Spinnaker en la regata, averías con niebla súbita y entrenamiento para el PER: partes del barco y quién pasa primero entre veleros.
 - **Fondeo** con cabo, segunda ancla y noche al ancla; winches que giran con la escota y un vuelco que se ve caer.
 - Espuma y estela nuevas, y [el tráiler](#trailer).
 

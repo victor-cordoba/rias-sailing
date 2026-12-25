@@ -514,3 +514,15 @@ Quedan fuera, a la espera del propietario: los cruces del PER (`27f6dc3`) y la l
 
 
 Publicada a las 12:11 UTC en `a57d70f`. `/version.json` da 0.32.0 y `80cc3ec1ce79`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en móvil: **Prácticas sueltas** y **Atracar a motor** abren los botones de amarre con el Monte Real de Baiona marcado, sin errores.
+
+### 25 de diciembre de 2026 · 0.33.0 · Preferencias de paso entre veleros para el PER y luz de puesta de sol
+
+La 0.32.0 se publicó a las 12:11 UTC en `a57d70f` (`main` en `b349717`), con huella `80cc3ec1ce79`, y es la versión a la que se vuelve. Esta une dos ramas que esperaban al propietario y que aprobó a las 12:37 y 12:38 UTC: los cruces entre veleros del **Entrenamiento PER** (`leon/project-thread-cqhsli`, `27f6dc3`) y la luz nueva de la puesta de sol sobre el J/80 (`leon/project-thread-kzg3pt`, solo `9ee49af`).
+
+En los cruces, el propietario preguntó si «mura» no sería «amura». El RIPA no usa ninguna de las dos palabras (dice «bandas contrarias» y «misma banda») y el Reglamento de Regatas a Vela define «amura» y «amurado a babor o a estribor». Las lecciones se llaman ahora **Distinta amura** y **Misma amura**; las citas literales de las reglas no se tocan.
+
+Al unir chocaron `index.html` (el menú de la escuela: se queda el de la 0.32.0 con el texto nuevo de **Entrenamiento PER**), `src/main.ts` y `src/scene.ts` (lo que devuelve la escena: van las piezas de las dos ramas), `src/atmosphere.ts` (igual, con la luz principal) y `docs/PARAMETROS.md`.
+
+740 pruebas de Node, tipos y compilación. Con WebGL, a 390 × 844: el alumno simulado de los cruces completo, con fallos a propósito, y la suite de mandos. Con WebGPU por software, sin errores de consola: el alumno de los cruces a 393 × 703 y el recorrido de inicio, menú, los cuatro barcos, la vista a bordo del J/80, regata, noche y puesta de sol, con la imagen de la puesta de sol mirada. No se repitieron tableta, rescate, viaje, carta, islas, travesía, flota, tripulación ni cámaras, ni el alumno de las partes del barco.
+
+El propietario vio los cruces en vídeo, grabado antes del cambio de palabra, y la luz en vídeo y foto. La luz cambia también el color del mar y de la costa en la puesta de sol: las fotos de la galería con esa luz son anteriores. Sin probar: iPhone e iPad reales, los cruces en apaisado y entrar en ellos desde una regata o una lección.
