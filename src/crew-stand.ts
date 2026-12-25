@@ -75,7 +75,7 @@ function weave(){
 }
 
 // Copies: clearing the pontoon must not free what the boat still draws.
-function copied(body:Body){
+export function copied(body:Body){
   const geo=new T.BufferGeometry()
   const packs=new Map<T.InterleavedBuffer,T.InterleavedBuffer>()
   for(const [name,a] of Object.entries(body.geo.attributes)){
@@ -276,7 +276,7 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
     g.computeVertexNormals()
     return g
   }
-  return {group,pose,solve,height:frame.hip+frame.head+.24,dispose(){
+  return {group,pose,solve,geo,height:frame.hip+frame.head+.24,dispose(){
     group.removeFromParent()
     for(const part of parts)part.dispose()
   }}
