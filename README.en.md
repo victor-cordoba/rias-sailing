@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.27.0 · 4 boats · 26 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.28.0 · 4 boats · 26 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -116,7 +116,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 
 - **On your own.** Open **Ajustes → Salida** (Settings → Departure) and choose a harbour, or tap a point on the chart. The tiller turns the bow the opposite way and the wheel turns it the same way. Pull the rope down to sheet in and push it up to ease.
 - **With a pilot.** Choose **Paseos guiados** (guided trips) and let the boat take you to Cangas, San Simón, the Cíes or Baiona. **▶▶** speeds up time. Touch the tiller to take over.
-- **At school.** Tap the badge and open **Escuela de vela**, a course of three lessons guided step by step: points of sail, gybing and beating up to the buoy. Or practise on your own with **A la boya** (reach the buoy), **Practicar virada** (tacking), **Virar desde cubierta** (tacking from the deck), **Atracar a motor** (docking), **Persona al agua** (man overboard) or **Practicar vuelco** (capsizing).
+- **At school.** Tap the badge and open **Escuela de vela**, a course of three lessons guided step by step: points of sail, gybing and beating up to the buoy. Or practise on your own with **A la boya** (reach the buoy), **Practicar virada** (tacking), **Virar desde cubierta** (tacking from the deck), **Atracar a motor** (docking, at a practice pontoon or in the harbours of Vigo and Baiona), **Persona al agua** (man overboard) or **Practicar vuelco** (capsizing).
 - **With a break.** The game saves your trip on your device so you can carry on another day. In **Ajustes → Imagen** (Settings → Image) you can store a copy to play offline.
 - **With company.** Go [sailing with dolphins](https://sailing.victorcordoba.com/?avistamiento=arroaces) or look for [Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
@@ -138,7 +138,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 - **26 starting points** from San Simón to Baiona and the Cíes, and **8 guided trips**.
 - **Racing** with four J/80s: right-of-way rules, penalties, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
-- **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring with swing, engine and docking.
+- **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring with swing, engine and docking alongside or stern-to, also at the Náutico in Vigo and the Monte Real in Baiona.
 - **The sea decides**: wind, shelter behind the hills, tide, shallows where you run aground and a rig that hits piers and bridges.
 - **Breakdowns and rescues**: capsize and righting, man overboard and breakdowns on board.
 - **Light and weather**: dawn, noon, afternoon, sunset and a full-moon night with lighthouses and towns lit up; mist, fog that hides the far shore and a storm with rain, gusts, lightning and thunder.

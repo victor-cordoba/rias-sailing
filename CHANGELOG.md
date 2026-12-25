@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.28.0 · Atracar en los puertos de verdad
+
+- **Atraca en el Náutico de Vigo y en el Monte Real de Baiona**. Bajo la lección **Atracar a motor** hay un desplegable, **Dónde y cómo atracar**, con ocho amarres: el pantalán de prácticas, el Náutico de Vigo y el Monte Real de Baiona, de costado o de popa. Amarras en la cabeza del primer pantalán de cada puerto, que el juego deja libre como amarre de visitantes, con los barcos del puerto alrededor.
+- **Atraque de popa**. Empiezas parado frente al hueco, das atrás mirando hacia popa y amarras con dos cabos de popa y la guía del muerto a proa. Para irte, sales avante.
+- **Indicaciones que corrigen la deriva**. La lección tiene en cuenta hacia dónde te lleva el viento y te pide toda la rueda o dar avante para volver a enfilar.
+- **Defensas a las dos bandas y cornamusas** en el pantalán donde amarras.
+- **Más sitio en la regata del J/80**. El tripulante del winche se sienta detrás de su winche, sin pegarse al patrón, y el prolongador de la caña ya no roza el costado del patrón recién sentado tras virar.
+
 ## 0.27.0 · Escuela de vela, amanecer, niebla y tormenta
 
 - **Escuela de vela**. En el menú del logo, **Escuela de vela** abre el curso con tres lecciones guiadas orden a orden: **Rumbos y velas**, **Trasluchar** y **Ceñir hasta la boya**. Recuerda las que has hecho y, al terminar una, ofrece la siguiente.
