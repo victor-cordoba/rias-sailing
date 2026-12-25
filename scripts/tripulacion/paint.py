@@ -228,7 +228,7 @@ for k,i in part.items():
         if id in('nico','wilmer'): # weeks on board: grime on the thighs and the seat, darker towards the hem
             dirt=np.clip(ss(.3,1.8,a40+.5*a8)*.5+.35*ss(kz,kz-.4,z)*np.clip(.6+.4*a40,0,1),0,.75);c=c*(1-dirt[:,None])+hexl(0x2b241c)*dirt[:,None]
         put(M,np.clip(c,0,1));hgt[M]=h;rough[M]=.78
-    elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest','web','lapel','coat') or k.startswith('gilt'):
+    elif k in('hat','brim','brimlow','button','band','crown','visor','visorlow','cord','emblem','scarf','tail','vest','web','lapel','coat','frame') or k.startswith('gilt'):
         a=np.arctan2(q[:,0],-(q[:,1]-D['Hc'][1]));e=np.arctan2(q[:,2]-D['Hc'][2],np.hypot(q[:,0],q[:,1]-D['Hc'][1]));h=.00004*a2;ro=np.full(len(x),.95)
         if k=='hat' and id=='nemo':
             cw=(np.cos(a*62));row=np.cos(e*.1*2*np.pi/.0048+np.pi*(cw>0));h=.0007*cw+.00028*row*abs(cw)+.00012*a2+.00006*f;c=hexl(0x1d3350)*(1+.30*cw+.10*row+.10*f+.05*a40)[:,None]
@@ -248,7 +248,7 @@ for k,i in part.items():
             else:
                 rr=np.hypot(q[:,0],q[:,1]-D['Hc'][1]);h-=.0003*np.exp(-((np.mod(rr,.008)-.004)/.0006)**2)
             h=h+.00006*f;c=c*(1+.06*f+.07*a40+.05*a8)[:,None];ro=np.minimum(ro,.92)
-        elif k=='frame' and id=='ventas':c=np.tile(hexl(0xd8ab4c),(len(x),1));h=0*x;ro[:]=.30 # thin gold wire
+        elif k=='frame' and id=='ventas':c=np.tile(hexl(0xe3b24e),(len(x),1));h=0*x;ro[:]=.35 # thin gold wire
         elif k=='band':
             c=hexl(0x101d31 if id=='capitan' else 0x111113)*(1+.22*np.cos(q[:,2]*2*np.pi/.0022))[:,None];h=.0001*np.cos(q[:,2]*2*np.pi/.0022)
         elif k=='crown':c=hexl(0xe4e4df)*(1+.02*a40+.015*a8+.02*f)[:,None];h=.00005*f+.00005*a2;ro[:]=.85
@@ -349,7 +349,7 @@ app=lambda v:np.stack([-v[...,0],v[...,2],v[...,1]],-1)
 P=[];N=[];U=[];C=[];W=[];F=[];K=[];o=0;groups={}
 # fourth byte of the normal: texels per metre over 20, + skin, - cloth, 0 the rest
 SOFT=('jacket','trousers','hat','vest','web','lapel','scarf','tail','band','crown','brim','brimlow')
-METAL=('gilt','emblem') if id=='pirata' else ('frame',) if id=='ventas' else () # a full -127 tells the shader it is polished
+METAL=('gilt','emblem') if id=='pirata' else () # a full -127 tells the shader it is polished
 if id in('pirata','sito'):SOFT+=('coat','skirt','waistcoat','sash','cuff','knot')
 def weft(k):return -127 if k in METAL or(id=='capitan' and k.startswith('gilt')) else max(1,min(127,round(pxm[k]/20)))*(1 if k in('head','arms') else -1 if k in SOFT and not(k=='hat' and id=='infiesta') else 0)
 nb=len(D['bones'])

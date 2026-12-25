@@ -178,7 +178,7 @@ def groom(p,skin,H,brim):
                     if w_ is not None:y_=y_+np.clip(w_-d_*.012*lay_[i_]-y_,-.030,.030)
                     Q[i_,j+u_]=(x_[u_]+am_*np.sin(a_[u_])*g_[u_],y_-d_*am_*.5*(1+np.cos(a_[u_]))*g_[u_],z_[u_])
                 if sw and fr: # no kink where the hair of the head hands over to the fall
-                    for _ in range(3):Q[i_,j-2:S_-1,:2]=(Q[i_,j-3:S_-2,:2]+2*Q[i_,j-2:S_-1,:2]+Q[i_,j-1:S_,:2])/4
+                    for _ in range(2):Q[i_,j-2:j+2,:2]=(Q[i_,j-3:j+1,:2]+2*Q[i_,j-2:j+2,:2]+Q[i_,j-1:j+3,:2])/4
     O=Q-(H.c+np.array([0,0,-.01]));O/=np.linalg.norm(O,axis=2,keepdims=True);O=O*.7+N[:,None]*.5;c=col*(1+tone[k])[:,None]
     if long: # below the head the locks face outwards from the neck; some are fairer
         R_=Q-np.array([0,H.c[1]+.01,0]);R_[...,2]=0;R_/=np.maximum(1e-9,np.linalg.norm(R_,axis=2,keepdims=True));w_=smooth01(H.c[2]-.02,H.c[2]-.10,Q[...,2])[...,None];O=O*(1-w_)+R_*w_
