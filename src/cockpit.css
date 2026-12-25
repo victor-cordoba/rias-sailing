@@ -109,21 +109,26 @@ header #settings,header #settings[open]{
   border-radius:16px;text-align:left;font-size:15px;background:transparent;border:none;box-shadow:none
 }
 #school button>svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#school>button>svg{width:28px;height:28px;color:var(--amber)}
-#school>button strong{display:block;font-size:16.500px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
-#school>button small{display:block;margin-top:2px;font-size:13px;font-weight:450;line-height:1.25;text-transform:none;letter-spacing:0;color:var(--spray)}
+#school>button>svg:not(.go),#school :is(.lessons,#berth-places)>button:not(.back)>svg:not(.go){width:28px;height:28px;color:var(--amber)}
+#school button strong{display:block;font-size:16.500px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+#school button small{display:block;margin-top:2px;font-size:13px;font-weight:450;line-height:1.25;text-transform:none;letter-spacing:0;color:var(--spray)}
 #school button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
 #school button:active{background:var(--ocean)}
 #school button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
 #school button[aria-pressed=true] :is(svg,small){color:var(--navy)}
-.lessons,.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#school .lessons button{min-height:48px;gap:8px;padding:6px 9px;font-size:13.500px;line-height:1.2;background:#ffffff12}
-#school .lessons button[aria-pressed=true]{background:var(--amber)}
-#school .lessons button>svg{width:20px;height:20px}
-#school .lessons span{display:none}
-.berth-pick{grid-column:1/-1;display:grid;gap:4px;font-size:12px;color:#ffffffb8}
-.berth-pick select{min-height:44px;padding:6px 9px;border-radius:10px;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;font:inherit;font-size:13.5px}
-.berth-pick option{color:#102a3a}
+.tools{display:grid;gap:6px}
+/* The menu shows one view at a time: what to do, the loose drills, or where to berth. */
+#school:not([data-view=drills])>#drills,#school:not([data-view=berth])>#berth-panel,
+#school[data-view=drills]>:not(#drills),#school[data-view=berth]>:not(#berth-panel){display:none}
+#school :is(.lessons,#berth-places)>button[aria-pressed=true]:not(.back)>svg:not(.none){color:var(--navy)}
+#school button>svg.go{width:18px;height:18px;margin-left:auto;color:var(--spray)}
+#school button.back{gap:6px;min-height:48px;margin-bottom:4px;padding:4px 8px 4px 2px;font-size:20px;font-weight:700;letter-spacing:-.03em}
+#school button.back>svg{width:24px;height:24px;color:var(--spray)}
+#berth-panel h3{margin-top:12px}
+#berth-ways{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 2px}
+#school #berth-ways button{justify-content:center;min-height:46px;padding:6px 4px;font-size:14px;font-weight:650;text-align:center;background:#ffffff12}
+#school #berth-ways button[aria-pressed=true]{background:var(--amber)}
+#school #berth-go{justify-content:center;margin-top:12px;min-height:52px;font-size:16px;font-weight:700;background:var(--sunset);color:#fff}
 #school .tools{grid-template-columns:repeat(3,1fr);margin-top:12px;padding-top:10px;border-top:1px solid #ffffff2b}
 #school .tools button{flex-direction:column;justify-content:center;gap:4px;min-height:58px;padding:6px 2px;font-size:12.500px;text-align:center}
 #race-wind{font-size:13px;color:var(--ocean)}
@@ -141,6 +146,9 @@ body #lesson{top:var(--card-y);z-index:1;width:fit-content;padding:5px 6px 8px;m
 body #lesson .modes:has(#take[hidden]):has(#next-leg[hidden]){display:none}
 body #lesson #next-leg{justify-content:center;background:var(--sunset);color:#fff;font-weight:700}
 body #lesson #goal,body #lesson #result{width:auto}
+/* A short phone hides the second line and rounds the first one on its own; a coached
+   lesson shows both, so they must stay one card. */
+body #lesson.coached #goal{border-radius:12px 12px 0 0}
 /* Step-by-step lessons are useless without the order. Keep it on short screens. */
 body #lesson.coached #result{display:block;font-size:12px;max-width:min(290px,38vw)}
 @media(max-width:529px){body #lesson.coached #result{max-width:52vw}}
