@@ -81,6 +81,7 @@ Se combinan con `&`: `?barco=j80&vista=barco&calidad=cine`.
 | --- | --- |
 | Galería | `scripts/galeria/fotos.mjs`, `juego.mjs` e `indice.mjs`. Pasos en [PUBLICAR](PUBLICAR.md#galería) |
 | Amanecer, niebla y tormenta | `scripts/tiempo/video.mjs` saca los fotogramas de cada cielo con cámara libre; `WEBGPU=1` lo pasa con WebGPU. `TOMAS=archivo.json` da a `fotos.mjs` otra lista de tomas para pruebas. `CLOCK=41.8` empieza la toma en ese segundo del reloj, para caer en un rayo. `scripts/tiempo/sonido.mjs` calcula en un WAV el sonido del juego para esos mismos segundos, con sus truenos |
+| Luz del J/80 a la puesta de sol | `scripts/luz/video.mjs` saca los fotogramas de tres tomas (`cerca`, `lejos`, `banera`) para comparar un antes y un ahora. `TOMAS`, `FRAMES`, `LUZ`, `AZ`, `WEBGPU=1` |
 | Fotos de las salidas en Ajustes | [scripts/ajustes/fotos.mjs](../scripts/ajustes/fotos.mjs) |
 | Banco de pruebas de un modelo de terceros | [scripts/modelos/prueba.mjs](../scripts/modelos/prueba.mjs), con `CHROMIUM`, `ESPERA` y `WEBGPU`. Pasos en [su guía](../scripts/modelos/README.md) |
 | Bañeras y marcas de los barcos | [scripts/blender/cockpits.mjs](../scripts/blender/cockpits.mjs) y [marks.mjs](../scripts/blender/marks.mjs) |

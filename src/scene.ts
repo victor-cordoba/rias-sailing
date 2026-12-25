@@ -96,7 +96,7 @@ export async function makeScene(){
     camera.updateProjectionMatrix()
   }
   resize();window.addEventListener('resize',resize)
-  const weather=atmosphere(scene),{sun,bg,sky,change:setLight,light:sunlight,dome,connect}=weather
+  const weather=atmosphere(scene),{sun,key,bg,sky,change:setLight,light:sunlight,dome,connect}=weather
   const rainfall=rain(scene),sparks=bolts(scene)
   const day=daylight(renderer,scene,sunlight,dome)
   connect(day.relight)
@@ -299,7 +299,7 @@ export async function makeScene(){
     const corner=(i:number)=>new T.Vector3().fromBufferAttribute(points,i).applyMatrix4(cloth.matrixWorld)
     const a=corner(0),b=corner(points.count-sailColumns),c=corner(points.count-1)
     const panel=sailLight(a,b,c)
-    shadow.update(panel,sun,direct)
+    shadow.update(panel,key,direct)
     return panel
   }
   // El inicio coloca la cámara por su cuenta mientras está en pantalla.
@@ -339,7 +339,7 @@ export async function makeScene(){
     const side=seatOffset(active)
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
-    finishRig.attach(group,sky,s.boat,sun,s.time,level,direct,pixelCap>1&&direct>.5)
+    finishRig.attach(group,sky,s.boat,key,s.time,level,direct,pixelCap>1&&direct>.5)
     sea.position.set(cx,0,cz)
     const caps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.3):0
     surface.update(cx,cz,s.rippleX,s.rippleZ,s.chopFrom,s.chop,s.time,sun,direct,level,caps)
@@ -532,7 +532,7 @@ export async function makeScene(){
     shadeMarket(s.x,s.z,sun,direct,pixelCap>1)
     surface.shade.panel(0,mainLight)
     surface.shade.panel(1,jibLight)
-    surface.shade.update(boat.position.x,boat.position.z,dx,dz,sun,direct,boat.visible,cat?
+    surface.shade.update(boat.position.x,boat.position.z,dx,dz,key,direct,boat.visible,cat?
       {length:3.028,beam:.56,twin:true,roll:boat.rotation.z,rise:boat.position.y-level}:
       {length:4.75*scale,beam:1.8*span,twin:false,roll:0,rise:0})
     tint.array.fill(1)
@@ -557,7 +557,7 @@ export async function makeScene(){
     night.update(nightfall.value>0,camera,s,boat,s.time,level,scene.fog instanceof T.FogExp2?scene.fog.density:0,buoyY===undefined?undefined:marker.position)
     // Close views need finer texels on the deck and the faces.
     const reach=portrait||inspect||rigView?4.2:closeUp||onboard?8.5*scale:shadowReach*scale
-    day.follow(boat,sun,reach,portrait||inspect||rigView?1.2:reach*.55,pixelCap>1&&direct>.5&&boat.visible)
+    day.follow(boat,key,reach,portrait||inspect||rigView?1.2:reach*.55,pixelCap>1&&direct>.5&&boat.visible)
     // Our own RAF (and QA's manual draws) may make multiple renders
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()

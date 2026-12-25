@@ -9,7 +9,7 @@ import {presets} from './sky-studies.ts'
 
 const here=[42.244,-8.728] as const
 export function atmosphere(scene:T.Scene){
-  const bg=new T.Group(),sun=new T.Vector3()
+  const bg=new T.Group(),sun=new T.Vector3(),key=new T.Vector3()
   const light=new T.DirectionalLight(),ambient=new T.HemisphereLight(0xe0ecff,0x689ca8,1.76)
   const {dome,paint}=marineSky()
   bg.add(dome)
@@ -33,7 +33,13 @@ export function atmosphere(scene:T.Scene){
     stormy=study.look==='storm'
     const direction=(night?lunarVector:solarVector)(Date.parse(study.utc),...here)
     sun.set(direction.x,direction.y,direction.z).normalize()
-    light.position.copy(sun)
+    // The disc on the horizon throws light almost level: decks go flat and
+    // every shadow runs off the boat. The key light of a low sun is raised
+    // a few degrees on the same bearing, as a photographer would wait for.
+    key.copy(sun)
+    const least=Math.sin((study.lift??0)*Math.PI/180)
+    if(!night&&sun.y>0&&sun.y<least)key.setY(0).normalize().multiplyScalar(Math.sqrt(1-least*least)).setY(least)
+    light.position.copy(key)
     disc.position.copy(sun).multiplyScalar(41000)
     disc.visible=!mist&&!night&&!stormy&&sun.y>0
     moon.position.copy(sun).multiplyScalar(41000)
@@ -69,14 +75,14 @@ export function atmosphere(scene:T.Scene){
     dome.material.color.setScalar(1+now*1.9)
     ambient.intensity=fill*(1+now*26)
     light.intensity=direct*(1+now*3)+(from?now*2.4:0)
-    light.position.copy(now&&from?from:sun)
+    light.position.copy(now&&from?from:key)
     light.color.copy(tone).lerp(bolt,now&&from?1:0)
     fog.color.copy(haze).lerp(lit,now*.55)
     ;(scene.background as T.Color).copy(fog.color)
   }
   function connect(next:NonNullable<typeof relight>,name='afternoon'){relight=next;change(name)}
   change('afternoon')
-  return {bg,sun,sky,glow,change,flash,light,dome,connect,get stormy(){return stormy}}
+  return {bg,sun,key,sky,glow,change,flash,light,dome,connect,get stormy(){return stormy}}
 }
 
 // Real stars for the date of the night, in one draw. The moon and the haze
