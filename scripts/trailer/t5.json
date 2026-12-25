@@ -1,0 +1,417 @@
+{
+"rande-noche": {
+"salida": "Puente de Rande",
+"barco": "oceanis",
+"patron": "gabi",
+"x": 5930,
+"z": -5150,
+"rumbo": 80,
+"twa": -60,
+"luz": "night",
+"dur": 2.7,
+"az": [
+252,
+238
+],
+"dist": [
+27,
+22
+],
+"alto": [
+3.2,
+2.4
+],
+"mira": 8,
+"fov": 60,
+"lado": -3
+},
+"vigo-dron": {
+"salida": "Vigo · Náutico",
+"barco": "j80",
+"patron": "patoso",
+"rumbo": 335,
+"twa": 60,
+"luz": "sunset",
+"dur": 5.4,
+"mira": 4,
+"claves": [
+{
+"u": 0,
+"az": 150,
+"dist": 420,
+"alto": 130,
+"fov": 50
+},
+{
+"u": 0.5,
+"az": 158,
+"dist": 200,
+"alto": 60,
+"fov": 50
+},
+{
+"u": 1,
+"az": 178,
+"dist": 20,
+"alto": 4,
+"fov": 48
+}
+]
+},
+"regata": {
+"salida": "Vigo · Náutico",
+"x": 900,
+"z": -700,
+"barco": "j80",
+"patron": "gabi",
+"vela": "clasica",
+"regata": 1,
+"flota": 9,
+"tintes": 1,
+"rumbo": 335,
+"twa": 42,
+"viento": 15,
+"luz": "afternoon",
+"dur": 2.7,
+"rivales": [
+[
+-8,
+9
+],
+[
+9,
+15
+],
+[
+-17,
+24
+],
+[
+20,
+3
+],
+[
+-28,
+6
+],
+[
+4,
+34
+],
+[
+30,
+26
+],
+[
+-40,
+38
+],
+[
+-14,
+52
+]
+],
+"az": [
+352,
+340
+],
+"dist": [
+24,
+17
+],
+"alto": [
+5.5,
+3.4
+],
+"mira": 4,
+"fov": 64,
+"proa": 14
+},
+"gaspar-laser": {
+"salida": "Ante las Cíes",
+"barco": "ilca",
+"patron": "pirata",
+"vela": "regata",
+"rumbo": 262,
+"twa": 60,
+"viento": 11,
+"luz": "sunset",
+"dur": 2.7,
+"gaspar": {
+"salto": 7.0,
+"lado": 1
+},
+"az": 172,
+"dist": 0.32,
+"alto": 1.3,
+"mira": 1.75,
+"proa": 12,
+"fov": 62,
+"cerca": 0.05
+},
+"gaspar-pirata": {
+"salida": "Boca de la ría",
+"barco": "cat16",
+"patron": "gaspar",
+"segundo": "pirata",
+"trapecio": "one",
+"rumbo": 262,
+"twa": 65,
+"viento": 13,
+"luz": "sunset",
+"dur": 2.7,
+"az": [
+172,
+122
+],
+"dist": [
+6.5,
+4.6
+],
+"alto": [
+2.2,
+1.7
+],
+"mira": 1.3,
+"fov": 50
+},
+"sobrina-j80": {
+"salida": "Cangas",
+"barco": "j80",
+"patron": "nemo",
+"rumbo": 120,
+"twa": -60,
+"viento": 12,
+"luz": "afternoon",
+"dur": 2.7,
+"az": [
+250,
+222
+],
+"dist": [
+4.6,
+3.8
+],
+"alto": [
+2.2,
+1.9
+],
+"mira": 1.7,
+"proa": -2.6,
+"fov": 42
+},
+"sobrina-cat": {
+"salida": "San Martiño · Praia",
+"barco": "cat16",
+"patron": "gabi",
+"segundo": "nemo",
+"trapecio": "one",
+"rumbo": 226,
+"twa": 65,
+"viento": 13,
+"luz": "noon",
+"dur": 2.7,
+"az": [
+128,
+96
+],
+"dist": [
+5.6,
+4.6
+],
+"alto": [
+2.1,
+1.7
+],
+"mira": 1.3,
+"fov": 46
+},
+"ventas-j80": {
+"salida": "Ante las Cíes",
+"barco": "j80",
+"patron": "nemo",
+"rumbo": 325,
+"twa": -60,
+"viento": 12,
+"luz": "afternoon",
+"dur": 2.7,
+"az": [
+205,
+175
+],
+"dist": [
+3.4,
+2.9
+],
+"alto": [
+1.75,
+1.6
+],
+"mira": 1.55,
+"proa": -2.3,
+"lado": 0,
+"fov": 40
+},
+"apertura": {
+"salida": "Puente de Rande",
+"barco": "oceanis",
+"patron": "patoso",
+"segundo": "gabi",
+"rumbo": 265,
+"twa": 60,
+"luz": "sunset",
+"x": 6150,
+"z": -5180,
+"dur": 2.7,
+"az": [
+78,
+80
+],
+"dist": [
+150,
+140
+],
+"alto": [
+0.9,
+1.3
+],
+"mira": 5,
+"fov": 46
+},
+"bubba-j80": {
+"salida": "Cangas",
+"barco": "j80",
+"patron": "nemo",
+"quien": "Nemo",
+"rumbo": 120,
+"twa": -60,
+"viento": 12,
+"luz": "afternoon",
+"dur": 2.7333333333333334,
+"cara": 1,
+"giro": [
+-55,
+35
+],
+"dcara": [
+1.9,
+1.6
+],
+"altura": [
+0.15,
+0.05
+],
+"sobre": -0.12,
+"fov": 40,
+"suave": 1
+},
+"ventas-oceanis": {
+"salida": "Cíes · Rodas",
+"barco": "oceanis",
+"patron": "nemo",
+"rumbo": 10,
+"twa": -70,
+"viento": 12,
+"luz": "noon",
+"dur": 2.7333333333333334,
+"cara": 1,
+"giro": [
+45,
+-35
+],
+"dcara": [
+2.1,
+1.8
+],
+"altura": [
+0.0,
+0.05
+],
+"sobre": -0.15,
+"fov": 40,
+"suave": 1
+},
+"gabi-tormenta": {
+"salida": "Vigo · Náutico",
+"barco": "j80",
+"patron": "gabi",
+"rumbo": 80,
+"twa": 60,
+"viento": 20,
+"luz": "storm",
+"reloj": 153.0,
+"dur": 2.7333333333333334,
+"cara": 1,
+"giro": [
+75,
+-75
+],
+"dcara": [
+0.62,
+0.85
+],
+"altura": [
+0,
+0.05
+],
+"fov": 36,
+"suave": 1,
+"sobre": 0
+},
+"amanecer-infiesta": {
+"salida": "San Simón",
+"barco": "j80",
+"patron": "infiesta",
+"rumbo": 218,
+"twa": 60,
+"viento": 9,
+"luz": "dawn",
+"dur": 2.7,
+"az": [
+120,
+128
+],
+"dist": [
+24,
+22
+],
+"alto": 1.4,
+"mira": 5,
+"fov": 50
+},
+"farina-playa": {
+"farina": 1,
+"desde": 3930,
+"turbo": false,
+"camara": "juego",
+"casco": 1,
+"estado": {
+"patrol": 9
+},
+"dur": 5.433333333333334
+},
+"farina-playa-libre": {
+"farina": 1,
+"desde": 4010,
+"turbo": false,
+"az": [
+200,
+150
+],
+"dist": [
+10,
+13
+],
+"alto": [
+2.6,
+4.5
+],
+"mira": 2,
+"proa": [
+6,
+10
+],
+"fov": 58,
+"dur": 5.433333333333334
+}
+}

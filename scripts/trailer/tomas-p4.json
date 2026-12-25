@@ -1,0 +1,88 @@
+{
+"peineta-infiesta": {
+"salida": "Boca de la ría",
+"barco": "j80",
+"rumbo": 262,
+"twa": 60,
+"patron": "infiesta",
+"viento": 13,
+"luz": "afternoon",
+"fov": 30,
+"suave": 1,
+"abordo": {
+"p": [
+[
+3.1,
+1.65,
+1.5
+],
+[
+2.5,
+1.8,
+0.75
+]
+],
+"t": [
+[
+0.8,
+1.5,
+2.2
+],
+[
+0.85,
+1.58,
+2.1
+]
+]
+},
+"dur": 2.7333333333333334,
+"peineta": {
+"t0": 0.35,
+"hold": 1.3,
+"bearing": 75
+}
+},
+"peineta-gabi": {
+"salida": "Ante las Cíes",
+"barco": "j80",
+"rumbo": 325,
+"twa": -60,
+"patron": "gabi",
+"viento": 12,
+"luz": "sunset",
+"fov": 28,
+"suave": 1,
+"abordo": {
+"p": [
+[
+-2.4,
+1.7,
+0.6
+],
+[
+-2.9,
+1.6,
+1.3
+]
+],
+"t": [
+[
+-0.85,
+1.56,
+2.1
+],
+[
+-0.8,
+1.52,
+2.2
+]
+]
+},
+"dur": 2.7333333333333334,
+"peineta": {
+"t0": 0.3,
+"hold": 1.35,
+"bearing": -100
+}
+}
+}

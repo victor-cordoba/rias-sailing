@@ -30,6 +30,12 @@
 
 > **About the name.** *Carallo* is Galicia's favourite swear word. Literally it is a body part. In practice it can mean surprise, anger, joy or bad weather. *O Capitán do Carallo* lands somewhere near "One Hell of a Captain", said with affection and a bit of doubt.
 
+## The trailer
+
+[![Gaspar leaps beside a Laser flying a Spanish-flag sail, at sunset with the Cíes behind](docs/trailer/portada.jpg)](docs/trailer/trailer.mp4)
+
+A minute and a half shot inside the game itself, take by take, to Gaspar's own song. **[Watch the trailer](docs/trailer/trailer.mp4)** · [How it was shot](docs/trailer/README.md) (in Spanish)
+
 ## Vigo by night
 
 [![A J/80 sails past Vigo at night, with lit windows and the moon on the water](docs/portada/noche-vigo.jpg)](https://sailing.victorcordoba.com/)
