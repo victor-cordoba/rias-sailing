@@ -499,3 +499,16 @@ El propietario no ha dicho aún si le convence la dificultad de la regata ni la 
 
 
 Publicada a las 08:55 UTC en `b5e292b`. `/version.json` da 0.31.0 y `bc568e03b804`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en el enlace de la niebla: el banco se echa y sale su aviso, sin errores del juego.
+
+### 25 de diciembre de 2026 · 0.32.0 · Fondeo con cabo y noche al ancla, winche que gira y vuelco de verdad
+
+La 0.31.0 se publicó a las 08:55 UTC en `b5e292b` (`main` en `294b4f5` tras los documentos), con huella `bc568e03b804`, y es la versión a la que se vuelve. Esta une cuatro ramas: el menú del logo con **Prácticas sueltas**, el atraque con botones y el aviso de lección de una pieza (`2b10bcc`); el cabo que corre por el winche y el tambor que gira con trinquete (`575c8ce`); el vuelco del láser y del Cat 16, en el que la tripulación aguanta a bordo y cae desde su sitio (`21eafbd`); y el fondeo con cabo, segunda ancla y noche al ancla (`54b69af`). Solo chocó `src/main.ts`, en el saludo de la partida retomada: se queda el aviso que se quita solo de la 0.31.0 y se añade la lectura de la noche guardada.
+
+Al probar el fondeo en el Oceanis apareció un fallo: abriéndose a babor de la primera ancla, el cabo de la segunda quedaba flojo al dar atrás y el aviso se quedaba para siempre en «Clavando la segunda: 0 %». Ahora, con el barco parado sobre la primera y dando atrás, la tripulación cobra el cabo flojo de la segunda hasta que tira. Lleva su prueba en `tests/anchor.test.mjs`, en los dos barcos y por las dos bandas.
+
+Las suites `browser.mjs`, `fleet.mjs` y `chart-departure.mjs` abren ahora **Prácticas sueltas** antes de pulsar una práctica.
+
+730 pruebas de Node, tipos y compilación. Con WebGL pasaron las suites de mandos, tableta, rescate, viaje y carta, y el recorrido de fondeo en el Oceanis en Rodas: cabo, segunda ancla por babor y noche, que se cortó a las 02:40 porque la segunda, con poco cabo, garreó al refrescar; es lo previsto. No se repitieron islas, travesía, flota, inicio, tripulación ni cámaras. Con WebGPU por software, sin errores de consola y con la imagen mirada: inicio, menú nuevo, los cuatro barcos por fuera, la vista del tripulante con el winche en el J/80 y el Oceanis, vuelco, regata, noche y Fariña Express. El cabo del ancla no se llegó a ver con WebGPU: con ese motor por software el barco no paró a tiempo en tres intentos. Es una malla del mismo tipo que la cadena, sin sombreador propio.
+
+Quedan fuera, a la espera del propietario: los cruces del PER (`27f6dc3`) y la luz nueva (`9ee49af`). La galería no cambia; faltan fotos del fondeo de noche. Sin probar en iPhone ni iPad reales.
+
