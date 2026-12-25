@@ -2,15 +2,31 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 795 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 799 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 795 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 799 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
 ## Hasta la 0.30.0 · Up to 0.30.0
 
-Los 357 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 361 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 357 commits, grouped by the version being worked on.
+The next 361 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.30.0</strong> · 3 commits · 25/12 05:29 → 25/12 05:30</summary>
+
+- `05:29` [`1df3ef0`](https://github.com/victor-cordoba/rias-sailing/commit/1df3ef0a984cd420a0cad7b063e05f9b09e89fd3) ⚓ Pone al día «Cómo se hizo», el diario y el registro con la 0.30.0
+- `05:30` [`2d6f76a`](https://github.com/victor-cordoba/rias-sailing/commit/2d6f76ab9e2eef3c9389e4bc86a7a6803e812be3) ⚓ Une la animación de los siete tripulantes de la portada
+- `05:30` [`5115f1b`](https://github.com/victor-cordoba/rias-sailing/commit/5115f1b0d9ef1f92cecaa83b318a196fc6a5e907) ⚓ Cuenta a los siete tripulantes en la animación de la portada
+
+</details>
+
+<details>
+<summary><strong>0.29.0</strong> · 1 commits · 25/12 05:29 → 25/12 05:29</summary>
+
+- `05:29` [`3018705`](https://github.com/victor-cordoba/rias-sailing/commit/30187055d15624769d5890c8d3267b3b75f61fdc) ⚓ Rehace la animación de tripulantes con los siete del selector
+
+</details>
 
 <details>
 <summary><strong>0.30.0</strong> · 1 commits · 25/12 05:29 → 25/12 05:29</summary>
