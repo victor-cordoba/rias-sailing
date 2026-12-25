@@ -7,6 +7,7 @@
 - **Tres amigas en tu regata**. En el J/80, quien lleva el winche a tu lado es ahora una de las tres amigas, por turnos: una distinta en cada regata.
 - **Espuma más natural en los saltos** de Gaspar y de los arroaces: parches sin borde y gotas en trazos en vez de aros.
 - El interruptor de fauna de Ajustes se llama ahora **Delfines, orcas y Gaspar** y apaga también la hinchable.
+- **Inicio en vertical**: el lema ya no pisa «Toca para zarpar» en móviles con barras del navegador ni en iPad.
 - Para verlos sin esperar: `?avistamiento=orcas`, `?avistamiento=orcas-ataque` y `?avistamiento=barca`.
 
 ## 0.28.0 · Atracar en los puertos de verdad
