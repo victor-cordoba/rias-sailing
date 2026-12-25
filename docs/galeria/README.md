@@ -2,7 +2,7 @@
 
 Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 71 imágenes. Pulsa una foto para verla en grande.
 
-Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versión 0.30.0, que trae la espuma suave pegada al casco y la estela más marcada. Las de inicio, selector y Fariña Express son de la 0.26.0.
+Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versión 0.30.0, que trae la espuma suave pegada al casco y la estela más marcada. Las dos del barco amarrado se repitieron con la 0.31.0. Las de inicio, selector y Fariña Express son de la 0.26.0. La 0.32.0 no cambia ninguna de estas tomas y aún no tiene fotos propias del fondeo de noche.
 
 [Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Encuentros](#encuentros) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
 

@@ -21,15 +21,18 @@ Todas usan Chromium con WebGL 2 por software. Las de `dist` necesitan `npm run p
 | Guion | Sirve de | Qué recorre | Opciones |
 | --- | --- | --- | --- |
 | [browser.mjs](../scripts/browser.mjs) | Los dos | Mandos, cámaras, carta y prismáticos en móvil, tableta y escritorio | `mandos`, `tableta` o `islas`. Sin nada, las tres |
+| [lens.mjs](../scripts/lens.mjs) | WebGL | Prismáticos en móvil: pellizco, teclas − y + y mirar con un dedo | Ninguno |
 | [voyage.mjs](../scripts/voyage.mjs) | Desarrollo | Travesías, paseos y Fariña con mandos sintéticos | |
 | [crossing.mjs](../scripts/crossing.mjs) | `dist` | Vigo a Cangas y vuelta | |
 | [fleet.mjs](../scripts/fleet.mjs) | `dist` | Cambio de barco, regata y entrada a Fariña | `--cat16`. Es la más larga: en una máquina lenta necesita más espera |
 | [rescue.mjs](../scripts/rescue.mjs) | `dist` | Vuelco y adrizado con el dedo | |
 | [crew.mjs](../scripts/crew.mjs) | `dist` | Selector de tripulantes | `ancho alto`, `WEBGPU=1` |
+| [per/alumno.mjs](../scripts/per/alumno.mjs) | Desarrollo | Un alumno hace las cuatro lecciones del entrenamiento PER y comprueba que el progreso se guarda | `ancho alto`, `WEBGPU=1`, `FALLOS=1`, `CAPTURAS=carpeta`, `TODAS=1`, `SOLO=lección`, `BARCO` |
 | [title.mjs](../scripts/title.mjs) | `dist` | Pantalla de inicio | `ancho alto`, `WEBGPU=1` |
 | [chart-departure.mjs](../scripts/chart-departure.mjs) | `dist` | Elegir salida en la carta | |
 | [cameras.mjs](../scripts/cameras.mjs) | Desarrollo | Cada cámara en cada barco | Cámaras: `aboard`, `helm`, `bow`, `crew`, `boat`, `rig`. `BOATS`, `SIZE`, `CREW`, `BOOM`, `LOOK`, `WEBGPU=1` |
 | [closeups.mjs](../scripts/closeups.mjs) | Desarrollo | Primeros planos de costa y de herrajes | Nombres de vista, `WEBGPU=1` |
+| [qa/regata-spinnaker.mjs](../scripts/qa/regata-spinnaker.mjs) | Desarrollo | Una manga entera en el juego real: un alumno que solo lee la pantalla gobierna, iza el spinnaker tras A, lo pasa en B y lo arría en meta | Carpeta de capturas. `SIZE`, `MINUTES`, `WEBGPU=1`. Por software tarda más de media hora |
 
 La navegación sin navegador se prueba con `node scripts/geo/passage.mjs`.
 
@@ -64,6 +67,7 @@ Valen en local y en la web publicada. Un enlace con parámetros abre siempre lo 
 | `?modo=` | `regata`, `vuelco`, `farina` | Regata, práctica de vuelco o Fariña Express |
 | `?trapecio=doble` | | El Cat 16 con los dos al trapecio |
 | `?avistamiento=` | `gaspar`, `arroaces`, `orcas`, `orcas-ataque`, `barca` | Esa visita desde el principio. `orcas` son las mansas y `orcas-ataque`, las que van al timón; `barca`, la hinchable a la deriva, en cuanto haya agua libre |
+| `?averia=` | `via`, `electrico`, `niebla` | Ese contratiempo a los seis segundos de navegar, desde la boca de la ría |
 | `?calidad=cine` | | Calidad Cine, sin tocar la preferencia guardada |
 | `?motor=webgl` | | Fuerza WebGL 2 aunque haya WebGPU |
 | `?resolucion=auto` | | Deja que la resolución se ajuste sola también en un navegador automatizado |
@@ -80,8 +84,8 @@ Se combinan con `&`: `?barco=j80&vista=barco&calidad=cine`.
 | Para | Guion |
 | --- | --- |
 | Galería | `scripts/galeria/fotos.mjs`, `juego.mjs` e `indice.mjs`. Pasos en [PUBLICAR](PUBLICAR.md#galería) |
-| Amanecer, niebla y tormenta | `scripts/tiempo/video.mjs` saca los fotogramas de cada cielo con cámara libre; `WEBGPU=1` lo pasa con WebGPU. `TOMAS=archivo.json` da a `fotos.mjs` otra lista de tomas para pruebas. `CLOCK=41.8` empieza la toma en ese segundo del reloj, para caer en un rayo. `scripts/tiempo/sonido.mjs` calcula en un WAV el sonido del juego para esos mismos segundos, con sus truenos |
-| Luz del J/80 a la puesta de sol | `scripts/luz/video.mjs` saca los fotogramas de tres tomas (`cerca`, `lejos`, `banera`) para comparar un antes y un ahora. `TOMAS`, `FRAMES`, `LUZ`, `AZ`, `WEBGPU=1` |
+| Amanecer, niebla y tormenta | `scripts/tiempo/video.mjs` saca los fotogramas de cada cielo con cámara libre; `WEBGPU=1` lo pasa con WebGPU. `TOMAS=archivo.json` da a `fotos.mjs` otra lista de tomas para pruebas. `CLOCK=41.8` empieza la toma en ese segundo del reloj, para caer en un rayo. `BANCO=1` echa encima el banco de niebla súbita (de 0 a 1) sobre ese cielo. `scripts/tiempo/sonido.mjs` calcula en un WAV el sonido del juego para esos mismos segundos, con sus truenos |
+| Luz sobre el barco y la tripulación | `scripts/luz/video.mjs` saca los fotogramas de tres tomas (`cerca`, `lejos`, `banera`) para comparar un antes y un ahora. `LUZ` elige el cielo (`sunset` si no se dice) y `BARCO`, el barco (`j80`). También `TOMAS`, `FRAMES`, `AZ`, `RUMBO`, `WEBGPU=1` |
 | Fotos de las salidas en Ajustes | [scripts/ajustes/fotos.mjs](../scripts/ajustes/fotos.mjs) |
 | Banco de pruebas de un modelo de terceros | [scripts/modelos/prueba.mjs](../scripts/modelos/prueba.mjs), con `CHROMIUM`, `ESPERA` y `WEBGPU`. Pasos en [su guía](../scripts/modelos/README.md) |
 | Bañeras y marcas de los barcos | [scripts/blender/cockpits.mjs](../scripts/blender/cockpits.mjs) y [marks.mjs](../scripts/blender/marks.mjs) |

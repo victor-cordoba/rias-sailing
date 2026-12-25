@@ -22,6 +22,15 @@ export function atmosphere(scene:T.Scene){
   const stars=starField(Date.parse(presets.night.utc),presets.night.cloud)
   stars.visible=false
   bg.add(moon,stars)
+  // A sudden fog bank: a grey shell inside the dome hides sky, sun and stars.
+  const shroud=new T.Mesh(new T.SphereGeometry(39000,24,12),new T.MeshBasicMaterial({side:T.BackSide,fog:false,transparent:true,depthWrite:false,opacity:0}))
+  shroud.name='Banco de niebla'
+  shroud.renderOrder=-8
+  shroud.frustumCulled=false
+  shroud.visible=false
+  bg.add(shroud)
+  const grey=new T.Color(),thin={fog:presets.afternoon.fog}
+  let banked=0
   scene.add(bg,light,ambient)
   const sky=new T.Color(),glow=new T.Color(),haze=new T.Color(),lit=new T.Color(0xdde6f2),tone=new T.Color(),bolt=new T.Color(0xcfdcff)
   const fog=new T.FogExp2(haze,presets.afternoon.fog)
@@ -64,6 +73,27 @@ export function atmosphere(scene:T.Scene){
     relight?.(new T.Color(study.sea),horizon,study.exposure,study.ambient)
     flashed=0
     dome.material.color.setScalar(1)
+    // The bank takes the brightness of the hour: dark at night or in a storm.
+    const pale=new T.Color(presets.fog.horizon),hsl={h:0,s:0,l:0},of={h:0,s:0,l:0}
+    horizon.getHSL(hsl);pale.getHSL(of)
+    grey.copy(pale).multiplyScalar(Math.min(1,hsl.l/of.l*1.02))
+    thin.fog=study.fog
+    const level=banked
+    banked=0
+    bank(level)
+  }
+  /** Sudden fog over whatever sky is set. `level` goes from 0 to 1. */
+  function bank(level:number){
+    if(level===banked)return
+    banked=level
+    const thick=Math.max(thin.fog,presets.fog.fog)
+    fog.density=thin.fog*(thick/thin.fog)**level
+    fog.color.copy(haze).lerp(grey,level)
+    ;(scene.background as T.Color).copy(fog.color)
+    shroud.visible=level>0
+    shroud.material.color.copy(fog.color)
+    shroud.material.opacity=level
+    light.intensity=direct*(1-.88*level)
   }
   /** Lightning: for an instant the whole sky lights the sea and the boat,
       and the bolt throws its own cold light from where it falls (`from`).
@@ -82,7 +112,7 @@ export function atmosphere(scene:T.Scene){
   }
   function connect(next:NonNullable<typeof relight>,name='afternoon'){relight=next;change(name)}
   change('afternoon')
-  return {bg,sun,key,sky,glow,change,flash,light,dome,connect,get stormy(){return stormy}}
+  return {bg,sun,key,sky,glow,change,flash,bank,light,dome,connect,get stormy(){return stormy}}
 }
 
 // Real stars for the date of the night, in one draw. The moon and the haze

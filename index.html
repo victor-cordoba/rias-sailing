@@ -179,6 +179,8 @@
   <select id="tide" class="native"><option value="0">Normal</option><option value="0.4">+0,4 m</option><option value="0.8">+0,8 m</option><option value="1.2">+1,2 m</option></select>
   <button type="button" class="toggle" role="switch" data-for="fauna" data-on="on" data-off="off"><span><strong>Delfines, orcas y Gaspar</strong><small>Aparecen de vez en cuando en aguas abiertas.</small></span></button>
   <select id="fauna" class="native" aria-label="Fauna"><option value="on">Encuentros ocasionales</option><option value="off">Sin encuentros</option></select>
+  <button type="button" class="toggle" role="switch" data-for="mishaps" data-on="on" data-off="off"><span><strong>Averías y niebla</strong><small>De tarde en tarde, navegando por libre. Se arreglan a bordo.</small></span></button>
+  <select id="mishaps" class="native" aria-label="Averías y niebla"><option value="on">De vez en cuando</option><option value="off">Sin averías</option></select>
 </div>
 <div id="image-panel" hidden>
   <div class="sound-controls">
@@ -255,14 +257,24 @@
 <p id="express-error" role="alert" hidden>No se pudo abrir el modo arcade. Vuelve a intentarlo.</p>
 <h3>Escuela</h3>
 <button id="open-course" type="button" aria-pressed="false" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9ZM6 11v5q6 4 12 0v-5M22 9v6"/></svg><span><strong>Escuela de vela</strong><small>Tres lecciones guiadas, paso a paso</small></span></button>
-<div class="lessons">
-<button id="buoy" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M5 16l2-4h10l2 4H5ZM10 12l1-6h2l1 6M12 2v1M6 5l1 1M18 5l-1 1"/></svg>A la boya</button>
-<button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg>Practicar virada</button>
-<button id="deck" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10M8 19v-4q4 2 8 0v4M8 15q-1-3 0-6 4 2 8 0 1 3 0 6M12 7V4h7"/></svg>Virar desde cubierta<span aria-hidden="true">J/80</span></button>
-<button id="dock" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M4 6h3M4 18h3M12 20V9q0-4 3.500-6Q19 5 19 9v11ZM7 6l5 4M7 18l5-2"/></svg>Atracar a motor<span aria-hidden="true">Oceanis</span></button>
-<label class="berth-pick" for="berth">Dónde y cómo atracar<select id="berth"></select></label>
-<button id="mob" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M12 6a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11ZM12 9a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM12 6v3M12 14v3M6.500 11.500h3M14.500 11.500h3"/></svg>Persona al agua</button>
-<button id="drill" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t4 0t3 0M3 13l13 3 3-3-13-3-3 3ZM14 12l2-7M6 5a2 2 0 1 0 0 .01"/></svg>Practicar vuelco<span aria-hidden="true">ILCA</span></button>
+<button id="open-per" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM12 7v14M8 11h8M4 14q0 6 8 7 8-1 8-7l-3 2M4 14l3 2"/></svg><span><strong>Entrenamiento PER</strong><small>Las partes del barco, sobre el barco</small></span></button>
+<button id="open-drills" type="button" aria-expanded="false" aria-controls="drills"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 3v5M12 16v5M3 12h5M16 12h5"/></svg><span><strong>Prácticas sueltas</strong><small>Virar, atracar, rescatar y volcar</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<div class="lessons" id="drills">
+<button id="drills-back" class="back" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Prácticas sueltas</button>
+<button id="buoy" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M5 16l2-4h10l2 4H5ZM10 12l1-6h2l1 6M12 2v1M6 5l1 1M18 5l-1 1"/></svg><span><strong>A la boya</strong><small>Llega navegando hasta la boya</small></span></button>
+<button id="tack" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 11 5q1-2 2 0l7 15M14 17l6 3 2-6M12 20v-2m0-4v-2"/></svg><span><strong>Practicar virada</strong><small>Cambia de bordo sin pararte</small></span></button>
+<button id="deck" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10M8 19v-4q4 2 8 0v4M8 15q-1-3 0-6 4 2 8 0 1 3 0 6M12 7V4h7"/></svg><span><strong>Virar desde cubierta</strong><small>A bordo de un J/80, paso a paso</small></span></button>
+<button id="dock" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M4 6h3M4 18h3M12 20V9q0-4 3.500-6Q19 5 19 9v11ZM7 6l5 4M7 18l5-2"/></svg><span><strong>Atracar a motor</strong><small>Con el Oceanis, en el puerto que elijas</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="mob" type="button" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t6 0M12 6a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11ZM12 9a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM12 6v3M12 14v3M6.500 11.500h3M14.500 11.500h3"/></svg><span><strong>Persona al agua</strong><small>Da la vuelta y recógela</small></span></button>
+<button id="drill" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q2-2 4 0t4 0t4 0t4 0t3 0M3 13l13 3 3-3-13-3-3 3ZM14 12l2-7M6 5a2 2 0 1 0 0 .01"/></svg><span><strong>Practicar vuelco</strong><small>Vuelca un ILCA y ponlo derecho</small></span></button>
+</div>
+<div id="berth-panel">
+<button id="berth-back" class="back" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>¿Dónde quieres atracar?</button>
+<div id="berth-places" role="group" aria-label="Dónde atracar"></div>
+<h3 id="berth-how">¿Cómo entras?</h3>
+<div id="berth-ways" role="group" aria-labelledby="berth-how"></div>
+<button id="berth-go" type="button">Empezar a atracar</button>
+<select id="berth" hidden aria-hidden="true" tabindex="-1"></select>
 </div>
 <div class="tools">
 <button id="pick-crew" type="button" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20q0-6 6-6t6 6M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM16 5a3 3 0 0 1 0 6M17 14q4 .5 4 6"/></svg>Tripulación</button>
@@ -298,6 +310,17 @@
 <p id="course-progress"></p>
 <ol id="course-list"></ol>
 </dialog>
+<dialog id="per-screen" aria-labelledby="per-heading">
+<header><h2 id="per-heading">Entrenamiento PER</h2><button id="per-close" type="button" aria-label="Cerrar el entrenamiento">✕</button></header>
+<p id="per-progress"></p>
+<ol id="per-list"></ol>
+<p id="per-source">Términos de la unidad 1, «Nomenclatura náutica», del temario oficial del PER (Real Decreto 875/2014, anexo II). Las explicaciones son del juego: para el examen manda el temario. Tu progreso se guarda solo en este dispositivo.</p>
+</dialog>
+<div id="per-drill" hidden>
+<header><p>Entrenamiento PER</p><h2 id="per-title"></h2><button id="per-leave" type="button" aria-label="Salir de la lección">✕</button><div id="per-bar" aria-hidden="true"></div></header>
+<div id="per-spots"></div>
+<div id="per-card" role="group" aria-live="polite" aria-label="Pregunta"></div>
+</div>
 <div id="lesson" hidden><div class="modes">
 <button id="take" hidden>Tomar la caña</button><button id="next-leg" type="button" hidden>Seguir el paseo</button>
 </div>
@@ -362,7 +385,9 @@
     <input id="gas" type="range" min="-100" max="100" value="0" aria-label="Palanca del motor">
     <span class="ends" aria-hidden="true"><span>Atrás</span><span>Avante</span></span>
     <button id="line-order" type="button" hidden></button>
+    <button id="rode" type="button" aria-label="Cambiar entre cadena y cabo" hidden></button>
     <div id="chain" role="group" aria-label="Cadena del ancla" hidden><button type="button" id="heave" aria-label="Cobrar cinco metros de cadena">Cobrar</button><button type="button" id="veer" aria-label="Largar cinco metros de cadena">Largar</button></div>
+    <div id="moor" role="group" aria-label="Fondeo" hidden><button type="button" id="second">Segunda ancla</button><button type="button" id="sleep">Pasar la noche</button></div>
   </div>
   <section class="helm">
     <label for="tiller"><span id="helm-name">Caña</span> <output id="t"></output></label>

@@ -79,7 +79,7 @@ En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y
 
 ### Atraca a motor
 
-En el menú del logo, **Atracar a motor** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. Debajo del botón, **Dónde y cómo atracar** elige el sitio y la maniobra: el pantalán de prácticas, la cabeza del primer pantalán del **Náutico de Vigo** o la del **Monte Real de Baiona**, y de costado por babor, de costado por estribor o de popa. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
+En el menú del logo, **Prácticas sueltas** reúne las seis maniobras que se ensayan por separado: **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** y **Practicar vuelco**. Al tocar **Atracar a motor** eliges con botones dónde y cómo: el **Monte Real de Baiona**, que viene marcado, la cabeza del primer pantalán del **Náutico de Vigo** o el pantalán de prácticas, y de costado por babor, de costado por estribor o de popa. **Empezar a atracar** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
 
 De costado:
 
@@ -104,6 +104,14 @@ En el menú del logo, **Persona al agua** empieza de través con el J/80, o con 
 
 En navegación libre, un golpe fuerte en la popa o una varada dura pueden averiar el timón: el barco gobierna mucho peor. Si navegas varios minutos con todo el trapo y más de 27 nudos de viento aparente, el juego avisa de que la driza de mayor sufre; si no tomas un rizo, se rompe y la mayor cae. Para arreglarlo, para el barco (por ejemplo, con **Velas abajo**) y pulsa **Reparar**. Primero se arregla la avería y después, poco a poco, el casco. Las averías se guardan con la travesía. En los paseos, la regata y las prácticas no aparecen.
 
+De tarde en tarde, navegando por libre, surge además un contratiempo. Nunca dos a la vez, ni mientras hay una visita de delfines u orcas:
+
+- **Vía de agua.** Un golpe contra algo que flotaba, o un choque fuerte de proa contra un muelle o una roca, abre el casco. El aviso cuenta el agua embarcada: el barco se llena en dos minutos y medio y, lleno, anda a la mitad. No se hunde. Párate y pulsa **Reparar**: en veinte segundos queda taponada y la tripulación achica sola lo que entró.
+- **Fallo eléctrico.** Solo en el J/80 y el Oceanis. Se apagan la corredera y el equipo de viento, y la carta deja de marcar el barco y de seguirlo. Queda el compás. El barco navega igual. Se arregla parado, con **Reparar**.
+- **Niebla súbita.** Un banco se echa encima en un cuarto de minuto, sea cual sea el cielo elegido. El aviso dice cuánto banco queda: se sale navegando un cuarto de milla en cualquier rumbo, con el compás y la carta, o levanta solo a los cinco minutos.
+
+Se apagan en **Ajustes > Tiempo > Averías y niebla**. Es un juego: nada de esto enseña a actuar ante una avería real.
+
 ### Traza una ruta en la carta
 
 Abre la carta y toca el agua para poner una marca. Pulsa **+ Punto** y sigue tocando para añadir hasta doce, en orden. Los tramos que cruzan tierra, un bajo o un obstáculo salen en rojo grueso: añade puntos para rodearlos. **Quitar** borra el último mientras añades; **Borrar**, toda la ruta. Al navegar ves el punto que toca, a qué banda queda, cuánto falta y el tiempo a la velocidad actual. Al llegar a unos 45 metros pasa sola al siguiente. La ruta se guarda con la travesía. No tiene en cuenta bordos ni es válida para navegar de verdad.
@@ -111,6 +119,12 @@ Abre la carta y toca el agua para poner una marca. Pulsa **+ Punto** y sigue toc
 ### Echa el ancla
 
 En el J/80 o el Oceanis, navegando libre, elige **Velas abajo** y para el barco. En el panel del motor pulsa **Fondear** y sigue los avisos: **Largar** da cinco metros de cadena cada vez, y un poco de motor atrás clava el ancla. Con más viento hace falta más cadena. Si se arrastra, verás que garrea: larga más o vuelve a fondear en arena, porque la roca apenas agarra. **Cobrar** recoge cadena y **Levar** sube el ancla. La carta dibuja el círculo en el que puede girar el barco. Fondos y agarre son aproximados.
+
+**Con cadena o con cabo.** Antes de fondear, el botón de debajo cambia entre **Con cadena** y **Con cabo** (unos metros de cadena y el resto de cabo), y se recuerda. El cabo pesa muy poco: hay más a bordo, pero pide más largo para el mismo fondo y el mismo viento, el barco gira en un círculo mayor y, con poco largo, garrea antes que la cadena. Con cabo el fondo máximo es menor.
+
+**Segunda ancla.** Ya fondeado y con el ancla clavada, avanza a motor hacia el viento abriéndote a un lado de la primera. Cuando el ángulo basta, el botón **Segunda ancla** deja de pedir que avances o te abras y la tiende bajo la proa, siempre con cabo. Da atrás despacio para clavarla. Las dos se reparten el tiro, aguantan más viento que una sola y el barco solo puede moverse donde se cruzan los dos círculos de la carta. **Largar** da cabo a las dos, **Levar 2.ª** recoge primero la segunda y después se leva la primera como siempre.
+
+**Pasar la noche.** Con el ancla clavada y el motor en punto muerto, **Pasar la noche** acelera el tiempo: en unos 45 segundos el reloj va de las diez de la noche a las siete de la mañana, el cielo pasa de la puesta de sol a la luna y al amanecer, el viento rola entre 70 y 150 grados y refresca de madrugada, y el barco bornea de verdad alrededor del ancla. Si aguanta, amanece y te dice cuánto has borneado y el viento máximo. Si garrea, la noche se corta y toca largar o volver a fondear, así que conviene dejar largo de sobra antes de dormir. Tocar el motor, el molinete o **Despertar** también la corta. El viento y el cielo de Ajustes quedan como estén al despertar. La noche a medias se guarda con la travesía.
 
 ### Busca o evita el abrigo de la costa
 
@@ -132,7 +146,7 @@ El J/80 y el Oceanis también tienen **Vela** en Ajustes: la Clásica o la de Re
 
 ### Iza el spinnaker del J/80
 
-En navegación libre con el J/80, toca **Izar spinnaker** junto a la caña. Primero sale el botalón y después sube la vela, en unos ocho segundos. El J/80 lleva un spinnaker asimétrico: no usa tangón, y al trasluchar la vela pasa por delante de la proa. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos, la regata y las prácticas no se usa. Las fuerzas son aproximadas.
+En navegación libre y en la regata, con el J/80, toca **Izar spinnaker** junto a la caña. Primero sale el botalón y después sube la vela, en unos ocho segundos. El J/80 lleva un spinnaker asimétrico: no usa tangón, y al trasluchar la vela pasa por delante de la proa. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos y las prácticas no se usa. Las fuerzas son aproximadas.
 
 En **Ajustes → Barco → Spinnaker** eliges el dibujo de la vela: Sol de Cíes (el de serie), Cruz de Santiago, A Pinta, Polbo, Marejada o Verbena. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
 
@@ -153,7 +167,7 @@ Toca **Capitán → Regata** o abre [la salida](https://sailing.victorcordoba.co
 1. Tienes diez segundos de preparación. Ya llevas arrancada. El barco sale ciñendo. Mantén el rumbo hasta que la línea entre las dos boyas rojas cambie de ámbar a verde. Si tu proa cruza antes, vuelve al lado de salida y cruza otra vez.
 2. La boya A está justo contra el viento, así que hay que ceñir y virar. La flecha ámbar señala dónde está la boya en la imagen y gira con la cámara. Los grados con **Bab.** o **Estr.** son lo que debes cambiar el rumbo. Cuando ponga **Vira**, lleva la caña a fondo hacia la vela y céntrala al llegar a la otra amura. Con **Deja paso**, cae un poco y pasa por la popa del rival.
 3. Deja las boyas amarillas **A** y **B** a babor, por ese orden. Cruza el tramo verde junto a cada boya. La caña se empuja hacia la banda contraria al giro.
-4. De A a B y de B a la meta se navega abierto, con una trasluchada en B. Toca el mapa para abrir la carta, que se acerca a tu barco, la siguiente boya y los rivales próximos. Pulsa − para ver el recorrido entero. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
+4. De A a B y de B a la meta se navega abierto, con una trasluchada en B. Son los dos tramos del spinnaker: en cuanto dejas A atrás y abres el rumbo, el aviso dice **Iza el spinnaker**. Toca **Izar spinnaker** junto a la caña, pásalo en la trasluchada de B, donde cambia de banda solo, y tócalo otra vez para arriarlo al cruzar la meta. Sálvora, Ons y Arousa también lo izan, con los colores de su barco: sin él se llega el último. Toca el mapa para abrir la carta, que se acerca a tu barco, la siguiente boya y los rivales próximos. Pulsa − para ver el recorrido entero. Vuelve entre las dos boyas rojas desde el otro lado para registrar tu puesto y tu tiempo. En la meta puedes tocar **Reiniciar regata** o salir con **Capitán → Ría**.
 
 Hay preferencias de paso. Amurado a babor cedes a quien viene a estribor. En la misma amura se aparta quien alcanza y, si vais en paralelo, quien navega a barlovento. Los rivales también las cumplen: con preferencia mantienen el rumbo. Si obligas a uno a esquivarte, es falta y suma cinco segundos a tu tiempo.
 
@@ -186,6 +200,8 @@ El segundo bloque separa el viento real simulado en ámbar del aparente en azul.
 **Sal a navegar frente al Náutico de Vigo.** Abre **Ajustes → Salida** para saltar a Cangas, el puente de Rande, Rodas, San Simón o la boca de la ría. Puedes recorrer la escena sin cambiar de zona. Toca **A bordo** y arrastra sobre el agua para mirar alrededor. **Prismáticos** amplía tres veces y muestra la demora de la cruz central. Arrastra horizontalmente para barrer el horizonte y vuelve a tocar el botón para cerrar. La otra cifra del cuadro superior es el rumbo del barco.
 
 **Para ver la costa sin mandos**, pulsa **Pausa** y después **Paisaje** junto a los prismáticos. En pantallas estrechas se muestra solo el icono de encuadre. Puedes arrastrar la vista sin mover el barco. **Mandos** o la tecla Escape recuperan el panel y mantienen la pausa. Si no arrastras, se conserva la referencia elegida. Para probarlo frente al granito de Cíes, elige **Cantil · Oeste do Lago** y apunta los prismáticos a **Cantil do Lago** antes de ocultar el panel.
+
+**Prismáticos.** Abren a 3 aumentos y van de 2 a 12. En pantalla táctil separa o junta dos dedos sobre la imagen. También sirven las teclas **−** y **+** junto a la demora, la rueda del ratón y las teclas + y − del teclado. Con un dedo mueves la mirada, también arriba y abajo.
 
 En la salida **Puente de Rande**, abre **Prismáticos → Mirada libre** para mirar a Domaio al noroeste o al pantalán al este del puente. Selecciona **Pilono norte de Rande** o **Pilono sur de Rande** para distinguir las dos torres. La orientación de la cámara es independiente de la caña. [Galería de la travesía de Vigo a Cangas](pruebas/0.5.0/).
 
@@ -278,6 +294,14 @@ El [relieve del IGN](../GEODATA.md) cubre la ría. La costa es aproximada, los e
 **A la boya** arranca con una marca naranja a 100 m, 12° a estribor. Lleva la caña a babor algo menos de un segundo y suelta. Busca una marcación próxima a 0°. Pasar a menos de 15 m completa el ejercicio. Si sigues recto, fallarás por unos seis metros.
 
 En navegación libre, **Practicar virada** conserva barco, cámara, viento y posición. Elige **Terminar práctica** para ocultar la ayuda. Desde **A la boya** puedes iniciar el ejercicio con las condiciones fijas de la escuela. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la vista desde ambas cámaras.
+
+## Entrenamiento PER
+
+En el menú del logo, **Entrenamiento PER** abre las lecciones de las partes del barco: **Proa, popa, babor y estribor**, **Amuras, través y aletas**, **El casco por fuera** y **Cubierta y bañera**. El juego se detiene y la cámara rodea el barco. Primero ves cada nombre sobre su sitio y puedes girar el barco con el dedo. Después cada término se pregunta dos veces: una tocando su punto en el barco y otra eligiendo su nombre entre tres. Lo que falles vuelve a salir hasta que lo aciertes.
+
+Las dos primeras lecciones se hacen en el barco que lleves. Las otras dos pasan al Oceanis 34.1 y al salir te devuelven tu barco. Si estás pegado a un muelle y el Oceanis no cabe, aléjate y vuelve a entrar. Las partes se señalan por la banda de barlovento, la que dejan libre las velas.
+
+Los términos son los de la unidad 1, «Nomenclatura náutica», del temario oficial del PER. Las explicaciones son del juego y no sustituyen al temario. El progreso se guarda solo en el dispositivo, sin cuenta.
 
 ## Tu primera virada
 

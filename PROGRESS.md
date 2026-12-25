@@ -486,3 +486,31 @@ Visto con cámara libre: en regata, la estela de tres líneas y la espuma del co
 La galería rehace sus 61 fotos de cámara libre con la espuma nueva. `fotos.mjs` empieza a fallar con «Invalid value used as weak map key» hacia la toma dieciocho de una misma tanda: se lanza en tandas de doce.
 
 Publicada a las 05:33 UTC en `5ead482`. `/version.json` da 0.30.0 y `3dce9276637a`, y la portada, el JS, el CSS y un archivo de dedos servidos son iguales a los de la compilación.
+
+### 25 de diciembre de 2026 · 0.31.0 · Spinnaker en regata, averías con niebla súbita y entrenamiento PER
+
+La 0.30.0 se publicó a las 05:33 UTC en `5ead482` (`main` en `eaf3a92`), con huella `3dce9276637a`, y es la versión a la que se vuelve. Esta une cinco ramas, todas nacidas de ese `main`, sin ningún choque: el spinnaker en la regata (`447715c`), con botón y aviso para el jugador y paños y botalones en los tres rivales, que cambia la dificultad (sin spinnaker se llega el último); las averías al azar (`d3a160c`), con vía de agua, fallo eléctrico y banco de niebla súbita, y su interruptor en Ajustes; el entrenamiento PER (`9888b57`), con cuatro lecciones y 23 términos de las partes del barco; el aviso de bienvenida con tiempo real (`ec5f9f9`), que sale una vez por carga y dura seis segundos; y los prismáticos de 2 a 12 aumentos (`07e1c8a`), con pellizco, teclas, campo redondo y retícula.
+
+712 pruebas de Node, tipos y compilación. Con WebGL pasaron sobre la compilación unida las suites de mandos y tableta, la de rescate, el guion de los prismáticos y el alumno simulado del PER, que hace las cuatro lecciones. No se repitieron islas, viaje, travesía, flota, carta, inicio, tripulación ni cámaras, ni la manga entera con spinnaker, que su rama pasó antes de unir. Con WebGPU por software, sin errores de consola y con la imagen mirada: los tres enlaces de avería, inicio, regata, los cuatro barcos por fuera, el J/80 a bordo, vuelco y noche. En esas paradas la avería aún no había saltado: la niebla con WebGPU la probó su rama en el banco de cielos. Sin probar en iPhone ni iPad.
+
+En la galería, las dos fotos del barco amarrado eran desde la 0.30.0 una copia de la del J/80 en regata: se repitieron y vuelven a enseñar el amarre. Las demás no se tocan.
+
+El propietario no ha dicho aún si le convence la dificultad de la regata ni la frecuencia de las averías, y no ha visto en el juego el entrenamiento PER ni los prismáticos.
+
+
+Publicada a las 08:55 UTC en `b5e292b`. `/version.json` da 0.31.0 y `bc568e03b804`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en el enlace de la niebla: el banco se echa y sale su aviso, sin errores del juego.
+
+### 25 de diciembre de 2026 · 0.32.0 · Fondeo con cabo y noche al ancla, winche que gira y vuelco de verdad
+
+La 0.31.0 se publicó a las 08:55 UTC en `b5e292b` (`main` en `294b4f5` tras los documentos), con huella `bc568e03b804`, y es la versión a la que se vuelve. Esta une cuatro ramas: el menú del logo con **Prácticas sueltas**, el atraque con botones y el aviso de lección de una pieza (`2b10bcc`); el cabo que corre por el winche y el tambor que gira con trinquete (`575c8ce`); el vuelco del láser y del Cat 16, en el que la tripulación aguanta a bordo y cae desde su sitio (`21eafbd`); y el fondeo con cabo, segunda ancla y noche al ancla (`54b69af`). Solo chocó `src/main.ts`, en el saludo de la partida retomada: se queda el aviso que se quita solo de la 0.31.0 y se añade la lectura de la noche guardada.
+
+Al probar el fondeo en el Oceanis apareció un fallo: abriéndose a babor de la primera ancla, el cabo de la segunda quedaba flojo al dar atrás y el aviso se quedaba para siempre en «Clavando la segunda: 0 %». Ahora, con el barco parado sobre la primera y dando atrás, la tripulación cobra el cabo flojo de la segunda hasta que tira. Lleva su prueba en `tests/anchor.test.mjs`, en los dos barcos y por las dos bandas.
+
+Las suites `browser.mjs`, `fleet.mjs` y `chart-departure.mjs` abren ahora **Prácticas sueltas** antes de pulsar una práctica.
+
+730 pruebas de Node, tipos y compilación. Con WebGL pasaron las suites de mandos, tableta, rescate, viaje y carta, y el recorrido de fondeo en el Oceanis en Rodas: cabo, segunda ancla por babor y noche, que se cortó a las 02:40 porque la segunda, con poco cabo, garreó al refrescar; es lo previsto. No se repitieron islas, travesía, flota, inicio, tripulación ni cámaras. Con WebGPU por software, sin errores de consola y con la imagen mirada: inicio, menú nuevo, los cuatro barcos por fuera, la vista del tripulante con el winche en el J/80 y el Oceanis, vuelco, regata, noche y Fariña Express. El cabo del ancla no se llegó a ver con WebGPU: con ese motor por software el barco no paró a tiempo en tres intentos. Es una malla del mismo tipo que la cadena, sin sombreador propio.
+
+Quedan fuera, a la espera del propietario: los cruces del PER (`27f6dc3`) y la luz nueva (`9ee49af`). La galería no cambia; faltan fotos del fondeo de noche. Sin probar en iPhone ni iPad reales.
+
+
+Publicada a las 12:11 UTC en `a57d70f`. `/version.json` da 0.32.0 y `80cc3ec1ce79`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en móvil: **Prácticas sueltas** y **Atracar a motor** abren los botones de amarre con el Monte Real de Baiona marcado, sin errores.

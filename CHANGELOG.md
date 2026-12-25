@@ -1,5 +1,24 @@
 # Historial de cambios
 
+## 0.32.0 · Fondeo con cabo y noche al ancla, winche que gira y vuelco de verdad
+
+- **Fondeo con cabo**. Bajo **Fondear**, en el J/80 y el Oceanis, eliges **Con cadena** o **Con cabo**. El cabo lleva unos metros de cadena y pesa poco: pide más largo, deja un círculo de borneo mayor y garrea antes si largas de menos.
+- **Segunda ancla**. Con la primera clavada, **Segunda ancla** te pide avanzar hacia el viento y abrirte a un lado; se clava dando atrás y las dos se reparten el tiro en V por la proa. La carta dibuja los dos círculos.
+- **Pasar la noche al ancla**. En menos de un minuto el reloj va de las 22:00 a las 07:00, con puesta de sol, luna y amanecer. De madrugada el viento rola y refresca: si fondeaste bien, amanece con «el ancla aguantó»; si no, garreas y te despierta.
+- **El cabo corre por el winche**. Al cazar, las vueltas de la escota avanzan alrededor del winche y el tambor gira con ellas; al amollar, el cabo vuelve y el tambor se queda quieto, como hace el trinquete. En el J/80 y en los winches de escota del Oceanis.
+- **Vuelco de verdad en el láser y el Cat 16**. En la práctica de vuelco el patrón ya no se agacha como si fuera a virar: aguanta a bordo mientras el barco se tumba y cae al agua desde su sitio, o desde el trapecio en el Cat 16.
+- **Menú del logo más corto**. Las seis prácticas van juntas en **Prácticas sueltas**. **Atracar a motor** abre sus propios botones, con el sitio (Monte Real de Baiona por defecto, Náutico de Vigo o pantalán de prácticas) y cómo entrar, en lugar del desplegable.
+- **Aviso de lección de una pieza** en móviles con las barras del navegador a la vista: las dos mitades ya no salen separadas.
+
+## 0.31.0 · Spinnaker en regata, averías con niebla súbita y entrenamiento PER
+
+- **Spinnaker en la regata**. Con el J/80, el botón **Izar spinnaker** sale también en la regata, y el aviso te dice cuándo izarlo: en los dos largos, pasada la boya A. Sálvora, Ons y Arousa también lo izan, con los colores de su barco, lo pasan en la trasluchada de B y lo arrían en la meta. La regata es ahora más exigente: sin spinnaker se llega el último.
+- **Vía de agua, fallo eléctrico y niebla súbita**. En navegación libre, de tarde en tarde, toca una de las tres. La vía de agua llena el barco y lo frena hasta que paras y pulsas **Reparar**; también la abre un choque fuerte de proa. El fallo eléctrico apaga la corredera, el viento y la posición en la carta, y te deja el compás. La niebla se cierra en pocos segundos sobre cualquier cielo y se sale navegando. Se apagan en **Ajustes → Tiempo → Averías y niebla**.
+- **Entrenamiento PER: las partes del barco**. En el menú del logo, **Entrenamiento PER** abre cuatro lecciones con 23 términos de la nomenclatura náutica: bandas, costados, casco por fuera y cubierta y bañera. Primero ves los nombres sobre el barco y luego te los pregunta; los fallos vuelven. El progreso se guarda en este navegador. Es un juego: no sustituye a un curso.
+- **Prismáticos con aumento**. Van de 2 a 12 aumentos y abren en 3, como antes. Separa o junta dos dedos, usa las teclas **−** y **+** junto a la demora, la rueda del ratón o el teclado. El campo es redondo, con retícula, y un dedo mueve la mirada también arriba y abajo.
+- **Avisos que se quitan solos**. «Sigues donde lo dejaste» sale una vez al abrir el juego y se va a los seis segundos; ya no vuelve al cambiar de salida ni se queda en pantalla.
+- Para verlas sin esperar: `?averia=via`, `?averia=electrico` y `?averia=niebla`.
+
 ## 0.30.0 · Espuma más suave en el casco y brazos naturales a bordo
 
 - **Espuma del casco más suave**. La que va pegada al costado, la lámina de proa y el anillo que trepa por el casco ya no tienen el borde recortado: se deshacen en un velo lechoso de burbuja fina. Los jirones de los pantocazos también se disuelven con más calma.

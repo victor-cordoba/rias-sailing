@@ -57,7 +57,7 @@ const backend=await page.evaluate(async()=>{
     s=departureState('j80',from)
     w={...S.defaults(),wind:f.wind,from:(f.heading+65)%360,sheet:28}
     s.heading=f.heading
-    env.quality(quality);env.change(f.light);env.aim(undefined);env.helmView(false,()=>{})
+    env.quality(quality);env.change(f.light);env.mist(f.bank??0);env.aim(undefined);env.helmView(false,()=>{})
     const x=s.x,z=s.z
     // Let the boat take its heel and its speed before the first frame.
     for(let i=0;i<20*60;i++){S.step(s,w,1/60,env.tide.level);s.heading=f.heading;s.x=x;s.z=z}
@@ -82,7 +82,7 @@ const clock=+(process.env.CLOCK||0)
 for(const scene of scenes){
   if(only&&!only.includes(scene.name))continue
   await mkdir(out+scene.name,{recursive:true})
-  await page.evaluate(([f,q])=>window.open(f,q),[clock?{...scene,clock}:scene,quality])
+  await page.evaluate(([f,q])=>window.open(f,q),[{...scene,...(clock?{clock}:{}),bank:+(process.env.BANCO||0)},quality])
   // Models, clothes and textures arrive late.
   await page.waitForTimeout(9000)
   const total=+(process.env.FRAMES||scene.frames),t=Date.now()
