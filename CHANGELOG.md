@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.29.0 · Orcas y una hinchable a la deriva
+
+- **Orcas en la ría**. Muy de tarde en tarde, en navegación libre, aparece una familia de tres: un macho de aleta alta, una hembra y una cría. Unas veces vienen de paseo, nadan por el través, resoplan y saltan. Otras entran por la popa y van a por el timón: tras varios golpes te dejan con la avería del timón, sin daño en el casco.
+- **Una hinchable a la deriva**. También de tarde en tarde te cruzas con tres amigas en una auxiliar mínima, remando sin rumbo: una rema de espaldas, otra rema con las manos tumbada en la proa y la tercera señala desde popa. Si pasas por encima, el barco la aparta a un costado.
+- **Espuma más natural en los saltos** de Gaspar y de los arroaces: parches sin borde y gotas en trazos en vez de aros.
+- El interruptor de fauna de Ajustes se llama ahora **Delfines, orcas y Gaspar** y apaga también la hinchable.
+- Para verlos sin esperar: `?avistamiento=orcas`, `?avistamiento=orcas-ataque` y `?avistamiento=barca`.
+
 ## 0.28.0 · Atracar en los puertos de verdad
 
 - **Atraca en el Náutico de Vigo y en el Monte Real de Baiona**. Bajo la lección **Atracar a motor** hay un desplegable, **Dónde y cómo atracar**, con ocho amarres: el pantalán de prácticas, el Náutico de Vigo y el Monte Real de Baiona, de costado o de popa. Amarras en la cabeza del primer pantalán de cada puerto, que el juego deja libre como amarre de visitantes, con los barcos del puerto alrededor.
