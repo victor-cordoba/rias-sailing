@@ -33,6 +33,8 @@ La [PR #5](https://github.com/victor-cordoba/rias-sailing/pull/5) comparte el pi
 
 Revisar los seis grupos de Prueba de mar, incluidos los PNG de travesía y los controles en dist. El ensayo de Chrome muestrea el render y registra el paso de malla. No acredita una partida completa a velocidad normal, batimetría ni rendimiento en Safari.
 
+Avisos de arriba a la izquierda: uno informativo lleva tiempo y se va solo; el que pide actuar (varada, avería, poco fondo) sigue mientras dure la causa. «Sigues donde lo dejaste» sale una vez al retomar la partida y dura 6 s de reloj real desde que se ve, en [welcome.ts](../src/welcome.ts); una salida nueva lo retira. Si la partida vuelve en pausa (regata o paseo), aguanta hasta que arranca el reloj, porque dice cómo seguir. Un plazo medido con `s.time` tiene que soportar que una salida nueva ponga el reloj a cero.
+
 ## Bosques y relieve
 
 El arbolado de Rodas y Rande usa el color de la ortofoto como indicio. No atribuir al IGN ubicaciones, alturas ni especies simuladas. Conservar los claros del arenal, la carretera y el vano. Probar que los grupos solo se activan sobre los mismos triángulos usados para plantar la vegetación. Comparar los prismáticos y la aproximación con la [prueba anterior](https://github.com/victor-cordoba/rias-sailing/actions/runs/50878384315).

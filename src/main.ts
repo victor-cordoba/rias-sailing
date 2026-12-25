@@ -98,6 +98,7 @@ import {makeScene} from './scene'
 import {hoist,painted} from './hoist'
 import {clearSide,covered,film as roll,landed,titleCard,type TitleCard} from './title'
 import {start,defaults,step} from './sim'
+import {createWelcome} from './welcome'
 const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
@@ -603,6 +604,7 @@ async function launch(){
     get('take').textContent=model.wheel?'Tomar la rueda':'Tomar la caña'
   }
   let paused=false,onboard=false,elapsed=0,previous=performance.now(),lastUi=-500
+  const welcome=createWelcome()
   get('device').textContent=backend+' · Modelo experimental'
   let guide:ReturnType<typeof createGuide>|undefined
   let rate=1,arrived:Tour|undefined,stopover=false
@@ -1036,6 +1038,7 @@ async function launch(){
     elapsed=0
     previous=performance.now()
     lastUi=-500
+    welcome.clear()
     Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):mode==='dock'?berthStart(+get('wind-from').defaultValue,...berthChoice()):
       mode==='mob'?overboardStart(+get('wind-from').defaultValue,preferred==='oceanis'?preferred:'j80'):
       mode==='sail'?trimStart(windFrom):mode==='gybe'?gybeStart(windFrom):mode==='beat'?beatStart(windFrom):{})
@@ -1250,7 +1253,7 @@ async function launch(){
   if(!view&&search.get('trapecio')==='doble')tryCat()
   // Los enlaces con parámetros abren siempre lo que indican y no tocan la travesía.
   const keeps=!location.search
-  let welcome=-1,kept=0
+  let kept=0
   function keep(){
     if(!keeps||title||arcade||replay.active)return
     // A finished race has nothing to go back to.
@@ -1298,7 +1301,7 @@ async function launch(){
       // Leave the helm waiting: nobody should find the race already running.
       // The notice goes as soon as the clock runs, to free the race signals.
       paused=true
-      welcome=s.time+.05
+      welcome.greet(true)
       pauseTools()
       assistance()
       boatDetails()
@@ -1323,7 +1326,7 @@ async function launch(){
     get('sheet').value=String(voyage.trim.sheet)
     harness.value=back.trapeze
     weightList.value=back.weight
-    welcome=s.time+7
+    welcome.greet()
     orient()
     boatDetails()
     assistance()
@@ -1824,7 +1827,7 @@ async function launch(){
         alert='¡Una hinchable a la deriva!'
         hint='Reman las tres y no van a ninguna parte'
       }
-      if(!alert&&s.time<welcome){
+      if(!alert&&welcome.shown(now,paused,!!title)){
         alert='Sigues donde lo dejaste'
         hint=paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
       }
