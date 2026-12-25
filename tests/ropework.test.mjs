@@ -5,7 +5,7 @@ import {cuts,headsailAngle} from '../src/player-boat.ts'
 import {shapeCloth,sailColumns,sailRows} from '../src/cloth-shape.ts'
 import {batch} from '../src/deck.ts'
 import {braidMaps} from '../src/braid.ts'
-import {headsailSheets,lines,braid,winch,cord} from '../src/ropework.ts'
+import {headsailSheets,lines,braid,winch,cord,running,coverTurns,sheetTurnsKey,drumPivot} from '../src/ropework.ts'
 import {barrelOf,bracket,drum,leadArm,leadEye,samplesOf,sheaveRadius,sheetTurns,turnStart} from '../src/sheet-route.ts'
 import {ring} from '../src/sheet-tube.ts'
 
@@ -92,7 +92,7 @@ for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el pu�
   const sky=new T.Vector3(0,1,0),aft=new T.Vector3(0,0,1)
   const fixed=[-1,1].map(side=>{
     const group=new T.Group(),rig=lines(group)
-    const metal={loft(){},screw(){},panel(){},disc(){},rod(){}}
+    const metal={loft(){},screw(){},panel(){},disc(){},rod(){},box(){}}
     winch(metal,rig,drum(cruiser,side),cruiser?.073:.067,[],0xffffff,cruiser?4:3)
     rig.finish()
     return group.children[0].geometry.attributes
@@ -102,7 +102,7 @@ for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el pu�
     if(held)assert.equal(Math.sign(angle),-held,'acuartelado por barlovento')
     jib.quaternion.setFromAxisAngle(axis,angle*Math.PI/180)
     shapeCloth(sail,rise,foot,rake,angle,load,4.2,up)
-    move(jib,sail,angle,load)
+    const paid=move(jib,sail,angle,load)
     tip.fromBufferAttribute(sail,sail.count-1).applyQuaternion(jib.quaternion).add(jib.position)
     for(const [row,side] of [-1,1].entries()){
       const [x,,z]=drum(cruiser,side)
@@ -139,7 +139,8 @@ for(const boat of ['j80','oceanis'])test(boat+' · las dos escotas siguen el pu�
             // No crack or shading discontinuity at the static/dynamic seam.
             assert.ok(v.fromBufferAttribute(position,start+j).distanceTo(a.fromBufferAttribute(fixed[row].position,j))<1e-6)
             assert.ok(radial.distanceTo(a.fromBufferAttribute(fixed[row].normal,j))<1e-6)
-            assert.equal(uv.getY(start+j),0)
+            // La trenza llega al tambor con la fase de la escota que ha pasado.
+            assert.ok(Math.abs(uv.getY(start+j)-coverTurns(paid[row]))<1e-6)
           }
         }
         if(i){
@@ -184,7 +185,7 @@ test('Winches · el cabo de 12 mm libra el tambor, los dos labios, los rodillos 
     const [x,y,z]=origin
     const cylinders=[[x,y,z,r,turns===3?.116:.122]]
     const metal={
-      loft(){},screw(){},panel(){},
+      loft(){},screw(){},panel(){},box(){},
       disc:(u,v,w,radius,h)=>cylinders.push([u,v,w,radius,h]),
       rod:([a,b,c],[d,e,f],radius)=>{
         if(a===d&&c===f)cylinders.push([a,b,c,radius,e-b])
@@ -255,4 +256,45 @@ test('Relieve de las velas · las costuras siguen el corte y la tinta queda plan
     assert.equal(data[Math.floor(w*.51)+w*Math.floor(h*(1-.376))],128)
     assert.ok(data.some(x=>x<100))
   }
+})
+
+test('las vueltas del winche corren con la escota que pasa por el tambor',()=>{
+  const hull=new T.Group(),rig=lines(hull)
+  const metal={loft(){},screw(){},panel(){},disc(){},rod(){},box(){}}
+  rig.run([[0,0,0],[0,0,1]],0xffffff)
+  const reach=winch(metal,rig,drum(false,-1),.067,[],0xffffff,3)
+  const mesh=rig.finish()
+  mesh.userData[sheetTurnsKey(-1)]=reach
+  const uv=mesh.geometry.attributes.uv,rest=Float32Array.from(uv.array)
+  // Solas: medio metro de escota son más de diez pasos de trenza.
+  const turn=running(mesh,reach)
+  turn(.5)
+  for(let i=0;i<uv.count;i++){
+    const moved=i>=reach.from&&i<reach.from+reach.count
+    assert.ok(Math.abs(uv.getY(i)-rest[2*i+1]-(moved?coverTurns(.5):0))<1e-4,'vértice '+i)
+  }
+  turn(0)
+  // Con el barco: las vueltas siguen la fase del último anillo de la escota.
+  const pivot=drumPivot(hull,drum(false,-1),-1).parent
+  const move=headsailSheets(hull,false),jib=new T.Group()
+  const sail=new T.BufferAttribute(new Float32Array(6),3)
+  sail.setXYZ(1,.4,1.3,-1.6)
+  const [port]=move(jib,sail,10,1)
+  const tube=hull.getObjectByName('Escotas de foque').geometry.attributes.uv
+  const seam=tube.getY(samplesOf(false)*ring-1)
+  assert.ok(Math.abs(seam-coverTurns(port))<1e-6)
+  assert.ok(Math.abs(uv.getY(reach.from)-rest[2*reach.from+1]-seam)<.0021)
+  // El tambor gira con el cabo al cazar y se queda quieto al amollar.
+  const haul=x=>{sail.setXYZ(1,x,1.3,-1.6);return move(jib,sail,10,1)[0]}
+  assert.ok(!pivot.rotation.y)
+  const out=haul(.9),held=pivot.rotation.y
+  assert.ok(out>port+.2)
+  assert.ok(!held)
+  const home=haul(.4)
+  // Menos el centímetro de holgura de los trinquetes.
+  assert.ok(Math.abs(-pivot.rotation.y-(out-.01-home)/(.067+.00645))<1e-9)
+  // Un flameo de menos de un centímetro no lo hace avanzar.
+  const turned=pivot.rotation.y
+  for(let i=0;i<20;i++)haul(.4+.004*(i%2))
+  assert.equal(pivot.rotation.y,turned)
 })

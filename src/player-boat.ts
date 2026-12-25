@@ -223,6 +223,7 @@ export function boatLocker(root:T.Group){
           material.needsUpdate=true
         }
       }
+      let paid:[number,number]|undefined
       const angleMain=shrouds?j80Boom(s.boom):cat?Math.max(-catStop,Math.min(catStop,s.boom)):id==='oceanis'?cruiserBoom(s.boom):s.boom
       const air=wind?apparent(s,wind):undefined
       if(mast)boom.quaternion.setFromAxisAngle(mast,angleMain*rad)
@@ -244,12 +245,12 @@ export function boatLocker(root:T.Group){
         jib.quaternion.setFromAxisAngle(axis,angle*rad)
         trim(foresail,out<1?rolledJib(front,Math.max(.05,out)):front,s,tension,angle,guard,undefined,air)
         jibYarn?.(air,angle,s.time,!!s.capsize||out<.45)
-        sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
+        paid=sheets?.(jib,foresail.geometry.attributes.position,angle,tension)
       }
       // In the tacking lesson the tails are worked by hand.
       if(tails&&(gear||s.deck)){
         gear??=deckGear(group)
-        gear(s.deck,leeSide(air?.angle??-s.boom))
+        gear(s.deck,leeSide(air?.angle??-s.boom),paid)
         tails.visible=!s.deck
       }
       if(id==='j80'&&(kite||s.kite.hoist)){
