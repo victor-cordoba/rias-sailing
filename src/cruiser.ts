@@ -4,7 +4,7 @@ import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
 import {cruiserFrame as frame} from './sections.ts'
 import * as T from 'three/webgpu'
-import {lines,cord,winch,sheetTurnsKey,type Reach} from './ropework.ts'
+import {lines,cord,winch,drumPivot,sheetTurnsKey,type Reach} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
 import {sheaves,shells,turnOf} from './sheaves.ts'
 import {drum} from './sheet-route.ts'
@@ -324,7 +324,11 @@ function joinery(boat:T.Group,deck:Parts,metal:Parts,rig:ReturnType<typeof lines
       metal.disc(wx,wy+.08,wz,.073,.122,0x1c2023)
       // Red line between the jaws of the self-tailer.
       metal.disc(wx,wy+.186,wz,.083,.014,0xb3261e)
-      if(wz>bulk)turns[sheetTurnsKey(side)]=winch(metal,rig,drum(true,side),.073,[],line,4,true)
+      if(wz>bulk){
+        const crown=deckBatch(drumPivot(boat,drum(true,side),side),.47,.3,.013)
+        turns[sheetTurnsKey(side)]=winch(metal,rig,drum(true,side),.073,[],line,4,true,crown)
+        crown.finish()
+      }
       else winch(metal,rig,[wx,wy+.08,wz],.073,[[side*.646,1.695,bulk-.748],[side*.646,1.696,bulk-.678]],0xcdc6b6,4,true)
     }
     blockFeet(metal,true,side)

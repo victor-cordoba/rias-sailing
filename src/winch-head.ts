@@ -25,6 +25,8 @@ export function winchHead(metal:Parts,x:number,level:number,z:number,r:number,da
     ring(.0101,.019,true),ring(.0087,.0175,true)],inox)
   metal.loft([ring(.0087,.0175,true),ring(.0087,.0073,true)],iron)
   metal.disc(x,level+.007,z,.013,.0005,0x121c21)
+  // One engraved index on the crown shows the drum going round.
+  metal.box(x+r-.021,level+.0152,z,.013,.0012,.0034,0xd3dbde)
   for(let i=0;i<6;i++){
     const a=(i+.5)*Math.PI/3
     metal.screw(x+.038*Math.cos(a),level+.015,z+.038*Math.sin(a),.0031)

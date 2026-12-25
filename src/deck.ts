@@ -7,7 +7,7 @@ import {j80Rig,rigSide} from './j80-shrouds.ts'
 import {lifebuoy} from './lifebuoy.ts'
 import {guards} from './guards.ts'
 import {kiteTackle,kiteWheels} from './kite-sheets.ts'
-import {lines,cord,winch,sheetTurnsKey,type Reach} from './ropework.ts'
+import {lines,cord,winch,drumPivot,sheetTurnsKey,type Reach} from './ropework.ts'
 import {blockFeet} from './sheet-blocks.ts'
 import {sheaves,turnOf} from './sheaves.ts'
 import {drum} from './sheet-route.ts'
@@ -282,7 +282,9 @@ export function buildDeck(boat:T.Group,tiller:T.Group,boom:T.Group){
     anodised.disc(x,.819,wz,.072,.01,0x2a2f33)
     anodised.disc(x,.829,wz,.067,.116,0x1c2023)
     blockFeet(metal,false,side)
-    turns[sheetTurnsKey(side)]=winch(anodised,tails,drum(false,side),.067,[],rope,3,true)
+    const crown=deckBatch(drumPivot(boat,drum(false,side),side),.3,.5,.013)
+    turns[sheetTurnsKey(side)]=winch(anodised,tails,drum(false,side),.067,[],rope,3,true,crown)
+    crown.finish('Corona de winche J/80')
     const halyard=side<0?0xd1ac58:0x729585
     const top=rigSide(j80Rig.halyard,side),lead=rigSide(j80Rig.lead,side)
     metal.rod([side*.04,top[1],-.69],top,.012,inox)

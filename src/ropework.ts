@@ -87,6 +87,18 @@ export function lines(group:T.Group){
 }
 
 type Lines=ReturnType<typeof lines>
+/** A pivot on the axis of a winch. Parts added to `frame` keep hull
+ * coordinates, so the finishes that read the local position still hold. */
+export function drumPivot(parent:T.Group,centre:Point,side:number){
+  const pivot=new T.Group(),frame=new T.Group()
+  pivot.name='Tambor de winche'
+  pivot.userData.sheetDrum=side
+  pivot.position.set(centre[0],0,centre[2])
+  frame.position.set(-centre[0],0,-centre[2])
+  pivot.add(frame)
+  parent.add(pivot)
+  return frame
+}
 export type Reach=ReturnType<Lines['run']>
 /** Metres of rope to texture turns of the cover, shared with the sheet tube. */
 export const coverTurns=(metres:number)=>metres/(8*ropeRadius)%1
@@ -107,7 +119,9 @@ export function running(mesh:T.Mesh,reach:Reach){
 }
 // Bottom of the drum at y. Feed tangentially, follow the barrel upwards,
 // then strip the tail through the jaws. Keep the socket open for a handle.
-export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],color:number,turns:number,dark=false){
+// `spin` takes the parts that turn with the drum: both cheeks of the
+// self-tailer, its jaws and the crown. The stripper arm stays with `metal`.
+export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],color:number,turns:number,dark=false,spin=metal){
   const [x,y,z]=centre,entry=feed[feed.length-1],radius=r+.00645,full=2*Math.PI
   const start=entry?drumAngle(x,z,radius,entry[0],entry[2]):joinAngle
   const rise=entry ? .011 : joinRise
@@ -145,14 +159,14 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   }
   const reach=rig.run(feed,color,.006,entry?undefined:joinTangent(radius))
   const lip=r+.018
-  metal.disc(x,level-.025,z,lip,.009,black)
-  metal.disc(x,level-.002,z,lip,.009,dark?0x23282c:alloy)
-  winchHead(metal,x,level,z,r,dark)
+  spin.disc(x,level-.025,z,lip,.009,black)
+  spin.disc(x,level-.002,z,lip,.009,dark?0x23282c:alloy)
+  winchHead(spin,x,level,z,r,dark)
   metal.disc(x,y+.0005,z,r+.004,.0025,dark?0x2a2f33:steel)
   for(let i=0;i<18;i++){
     const a=i*full/18
     const u=x+(r+.003)*Math.cos(a),v=z+(r+.003)*Math.sin(a)
-    metal.rod([u,level-.017,v],[u,level-.002,v],.0027,alloy)
+    spin.rod([u,level-.017,v],[u,level-.002,v],.0027,alloy)
   }
   // The stationary stripper sits outboard of both rotating cheeks.
   const arm=x-lip-.011,seat=x-.037
@@ -166,7 +180,7 @@ export function winch(metal:Parts,rig:Lines,centre:Point,r:number,feed:Point[],c
   metal.screw(arm,level+.031,z,.005)
   for(let i=0;i<24;i++){
     const a=i*full/24,u=x+lip*Math.cos(a),v=z+lip*Math.sin(a)
-    metal.disc(u,level-.002,v,.002,.008,steel)
+    spin.disc(u,level-.002,v,.002,.008,steel)
   }
   return reach
 }
@@ -191,6 +205,15 @@ export function headsailSheets(group:T.Group,cruiser:boolean){
     })
     return turn
   })
+  // A winch only turns one way. Hauling, the drum goes round with the rope
+  // on it. Easing, the pawls hold it and the turns slip round the barrel.
+  // A centimetre of give keeps a shaking sail from winding it by itself.
+  const reach=(cruiser ? .073 : .067)+.00645,give=.01
+  const drums=[-1,1].map(side=>{
+    let pivot:T.Object3D|undefined
+    group.traverse(node=>{if(node.userData.sheetDrum===side)pivot=node})
+    return {pivot,low:NaN,turn:0}
+  })
   /** Returns the metres of each sheet between the clew and its drum. */
   return (jib:T.Group,points:T.BufferAttribute|T.InterleavedBufferAttribute,angle:number,load:number)=>{
     tip.fromBufferAttribute(points,points.count-1).applyQuaternion(jib.quaternion).add(jib.position)
@@ -199,6 +222,15 @@ export function headsailSheets(group:T.Group,cruiser:boolean){
       run.update(tip,angle,load)
       paid[row]=tube.write(row,run.points)
       wraps[row]?.(paid[row])
+      const drum=drums[row],length=paid[row]
+      if(drum.pivot){
+        if(drum.low!==drum.low)drum.low=length
+        else if(length<drum.low){
+          drum.turn+=(drum.low-length)/reach
+          drum.low=length
+        }else drum.low=Math.max(drum.low,length-give)
+        drum.pivot.rotation.y=-drum.turn
+      }
       // Both wheels carry the same rope, so they turn by the same length.
       const passed=tip.distanceTo(run.car.enter),n=run.wheels.length
       for(let i=0;i<n;i++)place(n*row+i,run.wheels[i],passed,i?undefined:run.eye)
