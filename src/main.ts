@@ -1220,6 +1220,7 @@ async function launch(){
   const view=openingView(key)
   if(view)place.selectedIndex=view.place
   else if(guest)place.selectedIndex=5
+  else if(search.get('avistamiento')==='barca')place.selectedIndex=5
   if(!view&&search.get('modo')==='vuelco')capsizeDrill()
   else reset(search.get('modo')==='regata'&&!view?'regatta':'ria')
   if(!view&&search.get('trapecio')==='doble')tryCat()

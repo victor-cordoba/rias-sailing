@@ -41,7 +41,7 @@ export function stroke(t:number,i:number){
   const missed=!i&&Math.floor(turns)%3===1
   const reach=p<pull?1-2*ease(p/pull):-1+2*ease((p-pull)/(1-pull))
   const wet=smooth(0,.1,p)*(1-smooth(pull-.07,pull+.02,p))
-  const sweep=(reach>0?24:20)*reach*rad,dip=(-4+(missed?9:27)*wet+(missed?5*sin(p*40)*wet:0))*rad
+  const sweep=(reach>0?24:20)*reach*rad,dip=(-4+(missed?9:23.5)*wet+(missed?5*sin(p*40)*wet:0))*rad
   const k=i?1:-1
   return {d:[k*cos(sweep)*cos(dip),-sin(dip),-sin(sweep)*cos(dip)] as V,reach,wet:missed?0:wet}
 }
@@ -134,7 +134,7 @@ function paddler(b:Build,t:number){
   const hand=(i:number)=>paddle(t,i)
   const sway=sin(tau*t/stretch)
   const frames=figure(b,{hip:[0,floor+.33,-.42],yaw:.07*sway,bow:1.08+.04*sin(tau*t/stretch*2),roll:.09*sway,
-    look:[.25*sin(t*.8),-.62,0],hands:[hand(0),hand(1)],poles:[[.9,.1,.5],[.9,.1,.5]],
+    look:[.25*sin(t*.8),.04,0],hands:[hand(0),hand(1)],poles:[[.9,.1,.5],[.9,.1,.5]],
     feet:[[-.11,floor+.055,-.27],[.11,floor+.055,-.27]],knees:[[.25,-.5,-1],[.25,-.5,-1]],sole:2.95,toes:-.1})
   return {frames,shafts:[] as (V|undefined)[]}
 }
@@ -209,12 +209,12 @@ function spray(scene:T.Object3D,pins:V[]){
   const beads=new T.InstancedMesh(new T.IcosahedronGeometry(.5,1),
     moonlit(new T.MeshBasicMaterial({color:0xe2f1f2,transparent:true,opacity:.8,depthWrite:false})),list.length*2*drops)
   beads.frustumCulled=false
-  // A soft broken ring of froth for the water left behind.
+  // A torn patch of froth for the water left behind.
   const n=64,bytes=new Uint8Array(4*n*n)
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-    const x=2*i/(n-1)-1,y=2*j/(n-1)-1,r=Math.hypot(x,y),a=Math.atan2(y,x)
-    const froth=Math.max(0,1-((r-.62)/.3)**2)*(.35+.65*noise(3+a*2.2,r*7))+.35*Math.max(0,1-r/.5)*noise(i*.31,j*.31)
-    bytes.set([255,255,255,255*Math.min(1,froth)*Math.max(0,Math.min(1,(1-r)*6))],4*(j*n+i))
+    const x=2*i/(n-1)-1,y=2*j/(n-1)-1,r=Math.hypot(x,y)
+    const froth=Math.max(0,(.6*noise(i*.11,j*.11)+.4*noise(40+i*.37,j*.37)-.36)*2.6)
+    bytes.set([255,255,255,255*Math.min(1,froth)*Math.max(0,1-r)**1.3],4*(j*n+i))
   }
   const map=new T.DataTexture(bytes,n,n)
   map.magFilter=map.minFilter=T.LinearFilter
@@ -248,8 +248,8 @@ function spray(scene:T.Object3D,pins:V[]){
         patch.visible=true
         patch.position.set(x,level+.012,z)
         patch.rotation.y=cycle*2.1+e
-        patch.scale.setScalar((.22+.5*age/ring)*(.6+.6*b.force))
-        ;(patch.material as T.MeshBasicMaterial).opacity=.75*b.force**.5*smooth(0,.08,age)*(1-smooth(.3,ring,age))
+        patch.scale.setScalar((.3+.45*age/ring)*(.6+.6*b.force))
+        ;(patch.material as T.MeshBasicMaterial).opacity=.6*b.force**.5*smooth(0,.08,age)*(1-smooth(.3,ring,age))
         if(age>life)continue
         for(let j=0;j<drops;j++){
           const u=hash(cycle+e*17,j),v=hash(cycle+e*31,j+40),w=hash(cycle+e*53,j+80)
