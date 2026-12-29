@@ -2,15 +2,38 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 848 commits hasta el 29 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 853 commits hasta el 29 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 848 commits up to 29 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 853 commits up to 29 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.34.0 · Up to 0.34.0
+## Hasta la 0.35.0 · Up to 0.35.0
 
-Los 410 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 415 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 410 commits, grouped by the version being worked on.
+The next 415 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.35.0</strong> · 1 commits · 29/12 02:08 → 29/12 02:08</summary>
+
+- `02:08` [`d36c705`](https://github.com/victor-cordoba/rias-sailing/commit/d36c705a517826b9102965674a523ed4623685e2) ⚓ Numera la 0.35.0: tiempo real de la ría
+
+</details>
+
+<details>
+<summary><strong>0.34.0</strong> · 3 commits · 29/12 00:12 → 29/12 01:30</summary>
+
+- `00:12` [`6604416`](https://github.com/victor-cordoba/rias-sailing/commit/6604416c1035e2912dbbd8ff66f7c88229b1e937) ⚓ Pone al día el diario de commits con la 0.34.0
+- `00:15` [`99cd43d`](https://github.com/victor-cordoba/rias-sailing/commit/99cd43d40b935e6c299526793bc29d63f6c03928) ⚓ Apunta la publicación de la 0.34.0
+- `01:30` [`b872988`](https://github.com/victor-cordoba/rias-sailing/commit/b8729887be647ff600d307d0a3f596129d458fd8) ⚓ Une la 0.34.0 y lleva la ola del parte al mar de fondo
+
+</details>
+
+<details>
+<summary><strong>0.33.0</strong> · 1 commits · 29/12 00:00 → 29/12 00:00</summary>
+
+- `00:00` [`4e25bfb`](https://github.com/victor-cordoba/rias-sailing/commit/4e25bfb9fdca1af2a59e946bf7fea850f5764f49) ⚓ Añade «Tiempo real de la ría»: viento, cielo y marea de la previsión de MeteoGalicia
+
+</details>
 
 <details>
 <summary><strong>0.34.0</strong> · 1 commits · 29/12 00:12 → 29/12 00:12</summary>
