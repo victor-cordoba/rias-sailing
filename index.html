@@ -153,6 +153,9 @@
 </div>
 <div id="weather-panel" hidden>
   <p id="race-wind" hidden>En regata el viento es el mismo para los cuatro barcos y no se puede cambiar.</p>
+  <button type="button" class="toggle" role="switch" data-for="real-weather" data-on="on" data-off="off"><span><strong>Tiempo real de la ría</strong><small>El viento, el cielo y la marea de ahora mismo, según la previsión de MeteoGalicia.</small></span></button>
+  <select id="real-weather" class="native" aria-label="Tiempo real de la ría"><option value="off">No</option><option value="on">Sí</option></select>
+  <p id="real-now" role="status" hidden></p>
   <div class="wind-card">
     <div id="wind-rose" aria-hidden="true">
       <svg viewBox="-60 -60 120 120">
@@ -213,7 +216,7 @@
     <p id="awa"></p>
     <p id="vmg"></p>
     <p>El juego usa costa aproximada, viento y tráfico simulados. Sin validez náutica.</p>
-    <p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Fondo del mar: EMODnet Bathymetry Consortium, CC BY 4.0, modificado. Reproyección, fusión, remuestreo y compresión para visualización 3D. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p>
+    <p class="credits">Obra derivada de PNOA Máxima Actualidad, MDT05 y MDT25, servicios IGN y paquete de Work. Fechas y transformaciones en Fuentes. CC BY 4.0 scne.es · IGN y Xunta de Galicia. Fondo del mar: EMODnet Bathymetry Consortium, CC BY 4.0, modificado. Reproyección, fusión, remuestreo y compresión para visualización 3D. Tiempo real: previsión de MeteoGalicia (MeteoSIX), Xunta de Galicia. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Licencia</a> · <a href="./FUENTES.txt" target="_blank" rel="noopener">Fuentes</a></p>
   </div>
 </div>
 </div>

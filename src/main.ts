@@ -3,6 +3,7 @@ import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import {settingsControls} from './settings'
+import {controlsFor,nowIn,readReport,reportFile,strongest,wordsFor,type Report} from './real-weather.ts'
 import {picture} from './places'
 import './tours.css'
 import './dashboard.css'
@@ -580,6 +581,75 @@ async function launch(){
     dawn={until:s.time+12,...morning(vigil)}
     vigil=undefined
   }
+  // Real weather: today's MeteoGalicia forecast moves the same controls, hour
+  // by hour, while the player sails free. The file is a daily summary that the
+  // server leaves beside the game; the key never reaches the browser.
+  recall('real-weather','ria-tiempo-real')
+  let report:Report|undefined,reportDay='',reportBusy=false,realChecked=-Infinity
+  const realNote=get('real-now')
+  const wantsReal=()=>get('real-weather').value==='on'
+  const following=()=>wantsReal()&&!!report&&free()&&!vigil
+  function realSay(text:string){
+    realNote.textContent=text
+    realNote.hidden=!text
+  }
+  function realOff(why:string){
+    get('real-weather').value='off'
+    assistance()
+    realSay(why)
+  }
+  async function realFetch(){
+    const day=new Date().toISOString().slice(0,13)
+    if(reportBusy||report&&reportDay===day)return
+    reportBusy=true
+    try{
+      const answer=await fetch(reportFile+'?h='+day.replace(/\D/g,''),{cache:'no-cache'})
+      const read=answer.ok?readReport(await answer.json()):undefined
+      if(read)report=read
+    }catch{}
+    // A failed refresh keeps the last report until the next hour.
+    if(report)reportDay=day
+    reportBusy=false
+    if(!wantsReal())return
+    if(!report)return realOff('Ahora no se puede leer el parte de MeteoGalicia. Sigues con el tiempo que tenías.')
+    realChecked=-Infinity
+    realWeather(performance.now())
+  }
+  function realWeather(now:number){
+    if(!wantsReal()||now-realChecked<20000)return
+    realChecked=now
+    if(!report||reportDay!==new Date().toISOString().slice(0,13)){
+      realFetch()
+      if(!report)return
+    }
+    const at=Date.now(),current=nowIn(report,at)
+    if(!current)return realOff('El parte de MeteoGalicia no llega hasta esta hora. Sigues con el tiempo que tenías.')
+    const words=wordsFor(current)
+    realSay('Ahora en la ría: '+words[0].toLowerCase()+words.slice(1)+'.'+(current.knots>strongest+.5?' El juego llega hasta '+strongest+' nudos.':''))
+    assistance()
+    // Tours, races, lessons and a night at anchor keep their own weather.
+    if(!following())return
+    const want=controlsFor(current,at)
+    setting('light',want.light)
+    setting('wind',String(want.wind))
+    setting('wind-from',String(want.from))
+    const level=get('tide') as unknown as HTMLSelectElement
+    if(want.tide&&level.value!==want.tide){
+      level.value=want.tide
+      level.dispatchEvent(new Event('change'))
+    }
+  }
+  get('real-weather').onchange=()=>{
+    try{localStorage.setItem('ria-tiempo-real',get('real-weather').value)}catch{}
+    realChecked=-Infinity
+    if(wantsReal()){
+      realSay('Leyendo el parte de MeteoGalicia…')
+      realWeather(performance.now())
+    }else{
+      realSay('')
+      assistance()
+    }
+  }
   // Two winches: hold to haul, tap to let the turns go.
   // Repetición: coloca cada muestra en el barco y al salir devuelve el de verdad.
   const log=logbook()
@@ -697,7 +767,8 @@ async function launch(){
   const trimButton=get('quick-trim')
   function assistance(){
     get('assist').disabled=!!guide
-    get('wind').disabled=get('wind-from').disabled=!!race
+    get('wind').disabled=get('wind-from').disabled=!!race||following()
+    get('light').disabled=get('tide').disabled=following()
     get('race-wind').hidden=!race
     get('sheet').disabled=auto()
     trimButton.hidden=!cruise&&!race
@@ -1885,6 +1956,7 @@ async function launch(){
     document.body.classList.toggle('no-power',dark(s))
     if(race)scoreboard.point(race,s,sight)
     audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight)
+    realWeather(now)
     if(settings.open&&now-lastUi>=100){soundTools();refreshSettings()}
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){
