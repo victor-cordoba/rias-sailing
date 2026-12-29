@@ -538,3 +538,5 @@ Al unir chocó solo `docs/PARAMETROS.md` (la fila del guion de la luz: se queda 
 740 pruebas de Node, tipos y compilación. Con WebGL, la suite de mandos en móvil, escritorio y apaisado, que corre entera con la luz de tarde. Con WebGPU por software, sin errores de consola y con las capturas miradas: inicio, los cuatro barcos por fuera, la vista a bordo del J/80 y del Oceanis, regata, noche, puesta de sol y amanecer por fuera (Oceanis) y a bordo (J/80). No se repitieron tableta, rescate, viaje, carta, islas, travesía, flota, tripulación ni cámaras.
 
 El propietario vio la luz en vídeo y foto. La luz cambia algo el tono del mar y de la costa a esas horas: las fotos de la galería con luz de tarde y de amanecer son anteriores. Sin medir en iPhone ni iPad reales; el cambio no añade pases ni dibujos por fotograma.
+
+Publicada el 29 de diciembre a las 00:14 UTC en `6604416`. `/version.json` da 0.34.0 y `a68d3222b282`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en móvil: arranca con la luz de tarde nueva sobre el J/80, sin errores del juego.
