@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.34.0 · Luz de amanecer y de tarde con más relieve
+
+- **Luz de tarde con más relieve**. La tarde, que es la luz con la que abre el juego, alumbra ahora el barco desde algo más arriba, más cálida y fuerte, con sombras más hondas: casco, velas y tripulación ganan volumen, como ya pasaba en la puesta de sol.
+- **Amanecer con más relieve**. Lo mismo al amanecer, con un sol más anaranjado. El mar y la costa de esas dos horas cambian un poco de tono.
+
 ## 0.33.0 · Preferencias de paso entre veleros para el PER y luz de puesta de sol
 
 - **Entrenamiento PER: preferencias de paso entre veleros**. Debajo de las partes del barco hay tres lecciones nuevas: **Distinta amura**, **Misma amura** y **Barco que alcanza**. Tu barco y otro velero navegan hacia el mismo punto; un plano desde arriba te enseña el viento y la vela de cada uno, y tienes trece segundos para elegir **Cedo el paso** o **Sigo a rumbo**. Después ves la maniobra de quien se aparta y la explicación, con la regla del RIPA citada tal cual (reglas 12, 13, 16 y 17). El cruce fallado vuelve a salir, y el progreso se guarda en este navegador.
