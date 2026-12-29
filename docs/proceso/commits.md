@@ -2,15 +2,39 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 842 commits hasta el 25 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 848 commits hasta el 29 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 842 commits up to 25 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 848 commits up to 29 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.33.0 · Up to 0.33.0
+## Hasta la 0.34.0 · Up to 0.34.0
 
-Los 404 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 410 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 404 commits, grouped by the version being worked on.
+The next 410 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.34.0</strong> · 1 commits · 29/12 00:12 → 29/12 00:12</summary>
+
+- `00:12` [`6609811`](https://github.com/victor-cordoba/rias-sailing/commit/6609811f878af910aff8d903d3e1344e1d8d2c6d) ⚓ Numera la 0.34.0: luz de amanecer y de tarde con más relieve
+
+</details>
+
+<details>
+<summary><strong>0.33.0</strong> · 3 commits · 25/12 13:14 → 28/12 23:36</summary>
+
+- `13:14` [`d0e6a2b`](https://github.com/victor-cordoba/rias-sailing/commit/d0e6a2b35398a027bd2c5a992da8689600236cd2) ⚓ Pone al día el diario de commits con la 0.33.0
+- `13:35` [`ad24536`](https://github.com/victor-cordoba/rias-sailing/commit/ad2453651157af075cdbf313a31a4989146305f3) ⚓ Apunta la publicación de la 0.33.0
+- `23:36` [`faa11fb`](https://github.com/victor-cordoba/rias-sailing/commit/faa11fbe7289ab0b4693d68ea0200834d8aedef0) ⚓ Une la luz de amanecer y tarde
+
+</details>
+
+<details>
+<summary><strong>0.32.0</strong> · 2 commits · 25/12 12:39 → 25/12 13:12</summary>
+
+- `12:39` [`228ade6`](https://github.com/victor-cordoba/rias-sailing/commit/228ade62a53432585aa0fc05b951aff7e2ef791f) ⚓ Merge branch 'main' of https://github.com/victor-cordoba/rias-sailing into leon/project-thread-kzg3pt
+- `13:12` [`5be58ee`](https://github.com/victor-cordoba/rias-sailing/commit/5be58ee4c06a4495305bf1d9943ce581ceb70cc4) ⚓ Lleva la luz nueva al amanecer y a la tarde
+
+</details>
 
 <details>
 <summary><strong>0.33.0</strong> · 1 commits · 25/12 13:14 → 25/12 13:14</summary>

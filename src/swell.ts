@@ -14,6 +14,12 @@ export const swells=[
   {kx:k,kz:0,omega:w,amplitude:.38},
   {kx:k2*.96,kz:k2*.28,omega:w2,amplitude:.115}
 ] as const
+// How much of the nominal swell is running. Real weather raises or lowers
+// it; hull, mesh and shader all read the same share. 1 is the game's own sea.
+export const nominalSwell=1.1
+let share=1
+export const swellShare=()=>share
+export function setSwellShare(next:number){share=Math.min(2.5,Math.max(.25,next))}
 export const swellFade=(train:number,size:number)=>train?smooth((21-size)/11):smooth((44-size)/24)
 export function atlantic(x:number,z:number,t:number,size=0){
   return swells[0].amplitude*swellFade(0,size)*Math.sin(k*x-w*t)+
@@ -56,7 +62,7 @@ export function islandSea(height:Land){
     const local=localSea(x,z,t,chop,size)
     const e=exposure(x,z)
     if(e===0)return local
-    return local+e*atlantic(x,z,t,size)
+    return local+e*share*atlantic(x,z,t,size)
   }
   return {surface,exposure,setWind,get direction(){return direction}}
 }

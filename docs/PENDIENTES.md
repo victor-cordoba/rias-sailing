@@ -36,7 +36,7 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 ## Necesita a León
 
 - Abrir `?medir` en el iPhone y el iPad y compartir el resultado. Tarda algo más de dos minutos.
-- Probar **Tiempo real de la ría** (Ajustes > Tiempo) y dar el visto bueno. Viento, cielo y marea salen de la previsión de MeteoSIX; la clave vive solo en el servidor ([guía](../servidor/README.md)). Falta llevar al juego las olas y el viento distinto en cada zona de la ría.
+- Probar **Tiempo real de la ría** (Ajustes > Tiempo) y dar el visto bueno. Viento, cielo y marea salen de la previsión de MeteoSIX; la clave vive solo en el servidor ([guía](../servidor/README.md)). Falta el viento distinto en cada zona de la ría y el periodo real de la ola.
 - Licencia del proyecto. GitHub enseña MIT porque lee la de Three.js.
 
 ## Base

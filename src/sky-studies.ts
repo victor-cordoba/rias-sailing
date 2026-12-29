@@ -10,10 +10,11 @@ const day={look:'day',direct:2.62,fill:1.84,horizon:0xc7dbee,zenith:0x377bb1,sky
   foam:0xfffaf2,froth:1.25,sea:0x173f52,exposure:1.12,ambient:.85} as const
 export const presets:Record<string,Study>={
   // Half an hour after sunrise: the sun comes over the hills behind Vigo.
-  dawn:{utc:'2026-09-21T06:50:00Z',fog:.00006,cloud:.38,look:'evening',sun:0xffc9a0,direct:1.9,fill:1.45,
-    horizon:0xf6c9b4,zenith:0x5f84b8,sky:0x8497b0,glow:0xffb07a,foam:0xffe0cc,froth:.68,sea:0x2b3c4c,exposure:1.3,ambient:.9},
+  dawn:{utc:'2026-09-21T06:50:00Z',fog:.00006,cloud:.38,look:'evening',lift:11,sun:0xffbd8a,direct:3.5,fill:3,
+    horizon:0xf6c9b4,zenith:0x5f84b8,sky:0x8497b0,glow:0xffb07a,foam:0xffe0cc,froth:.68,sea:0x2b3c4c,exposure:1.3,ambient:.5},
   noon:{utc:'2026-06-21T12:30:00Z',fog:.000042,cloud:.21,sun:0xfff6e3,...day},
-  afternoon:{utc:'2026-09-05T18:15:00Z',fog:.000054,cloud:.31,sun:0xffe5c7,...day},
+  // Two hours before sunset: the light is already warm and the shadows long.
+  afternoon:{utc:'2026-09-05T18:15:00Z',fog:.000054,cloud:.31,sun:0xffd9ac,...day,lift:14,direct:3.5,fill:2.6,ambient:.6},
   sunset:{utc:'2026-09-21T18:27:00Z',fog:.000048,cloud:.54,look:'evening',lift:12,sun:0xffa55a,direct:4.2,fill:3.4,
     horizon:0xffb897,zenith:0x555b8a,sky:0x787a96,glow:0xff9e52,foam:0xffd2b4,froth:.62,sea:0x2c3344,exposure:1.35,ambient:.45},
   // The harvest moon of 2026, two hours after it rises behind Vigo.

@@ -110,6 +110,12 @@ Versiones 0.28.0 a 0.33.0.
 - **Fondeo** con cabo, segunda ancla y noche al ancla; winches que giran con la escota y un vuelco que se ve caer.
 - Espuma y estela nuevas, y [el tráiler](#trailer).
 
+### 29 de diciembre · La luz de la tarde
+
+Versión 0.34.0.
+
+- La luz con más relieve de la puesta de sol llega al **amanecer** y a la **tarde**, que es la hora con la que abre el juego.
+
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 ## Quién y cómo

@@ -528,3 +528,15 @@ Al unir chocaron `index.html` (el menú de la escuela: se queda el de la 0.32.0 
 El propietario vio los cruces en vídeo, grabado antes del cambio de palabra, y la luz en vídeo y foto. La luz cambia también el color del mar y de la costa en la puesta de sol: las fotos de la galería con esa luz son anteriores. Sin probar: iPhone e iPad reales, los cruces en apaisado y entrar en ellos desde una regata o una lección.
 
 Publicada a las 13:33 UTC en `d0e6a2b`. `/version.json` da 0.33.0 y `50bb9d4c5347`. El juego publicado se abrió con WebGL en móvil: **Entrenamiento PER** enseña las tres lecciones de cruces con **Distinta amura** y **Misma amura**, y el primer cruce arranca, sin errores.
+
+### 29 de diciembre de 2026 · 0.34.0 · Luz de amanecer y de tarde con más relieve
+
+La 0.33.0 se publicó el 25 de diciembre a las 13:33 UTC en `d0e6a2b` (`main` en `ad24536`), con huella `50bb9d4c5347`, y es la versión a la que se vuelve. Esta une una sola cosa, aprobada por el propietario el 28 de diciembre a las 23:35 UTC: la segunda tanda de la luz nueva (`leon/project-thread-kzg3pt`, `5be58ee`), que lleva al amanecer y a la tarde lo que la 0.33.0 hizo en la puesta de sol. La tarde es la luz con la que abre el juego, así que cambia lo primero que se ve.
+
+Al unir chocó solo `docs/PARAMETROS.md` (la fila del guion de la luz: se queda la de la rama, que ya explica `LUZ`, `BARCO` y `RUMBO`).
+
+740 pruebas de Node, tipos y compilación. Con WebGL, la suite de mandos en móvil, escritorio y apaisado, que corre entera con la luz de tarde. Con WebGPU por software, sin errores de consola y con las capturas miradas: inicio, los cuatro barcos por fuera, la vista a bordo del J/80 y del Oceanis, regata, noche, puesta de sol y amanecer por fuera (Oceanis) y a bordo (J/80). No se repitieron tableta, rescate, viaje, carta, islas, travesía, flota, tripulación ni cámaras.
+
+El propietario vio la luz en vídeo y foto. La luz cambia algo el tono del mar y de la costa a esas horas: las fotos de la galería con luz de tarde y de amanecer son anteriores. Sin medir en iPhone ni iPad reales; el cambio no añade pases ni dibujos por fotograma.
+
+Publicada el 29 de diciembre a las 00:14 UTC en `6604416`. `/version.json` da 0.34.0 y `a68d3222b282`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en móvil: arranca con la luz de tarde nueva sobre el J/80, sin errores del juego.

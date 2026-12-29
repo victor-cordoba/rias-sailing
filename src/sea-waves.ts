@@ -3,7 +3,7 @@ import type {Flow} from './shader-node.ts'
 import {Fn,If,float,positionLocal,smoothstep,texture,uniform,vec2,vec4} from 'three/tsl'
 import {activeTrains,crossSea,trainHeight} from './wind-sea.ts'
 import {evenCross,evenWind,groups,swellUp,twist} from './sea-groups.ts'
-import {shelterGrid,swells} from './swell.ts'
+import {shelterGrid,swellShare,swells} from './swell.ts'
 
 // The waves that move the hull, evaluated again at every pixel. The mesh
 // only carries heights. Slopes no longer depend on the size of a triangle,
@@ -20,7 +20,7 @@ export function seaWaves(from:number,chop:number,time:number,cx:number,cz:number
   return [
     ...crossSea.map(w=>[w.kx,w.kz,w.amplitude,at(w.kx,w.kz,w.omega,-tau/4)]),
     ...activeTrains(from).map(w=>[w.kx,w.kz,trainHeight(chop,w.gain),at(w.kx,w.kz,w.omega,w.phase)]),
-    ...swells.map(w=>[w.kx,w.kz,w.amplitude,at(w.kx,w.kz,w.omega,-tau/4)])
+    ...swells.map(w=>[w.kx,w.kz,w.amplitude*swellShare(),at(w.kx,w.kz,w.omega,-tau/4)])
   ]
 }
 // Phases of the slow groups that raise and bend the short waves.

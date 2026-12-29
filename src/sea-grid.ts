@@ -1,6 +1,6 @@
 import {activeTrains,band,crossSea,trainHeight} from './wind-sea.ts'
 import {grouped,groups} from './sea-groups.ts'
-import {swellFade,swells} from './swell.ts'
+import {swellFade,swellShare,swells} from './swell.ts'
 
 // The same waves as swell.ts and wind-sea.ts for a whole rectangular grid.
 // Phases split into a column and a row, so the sines are taken once per line
@@ -28,7 +28,7 @@ export function seaGrid({xs,zs,wide,deep}:SeaLines){
       ...crossSea.map((w,i)=>({...w,phase:0,k:0,swell:false,group:i?'cross' as const:'none' as const,fade:(size:number)=>band(size,w.filter)})),
       ...chop>0?activeTrains(from).map(w=>({...w,amplitude:trainHeight(chop,w.gain),
         swell:false,group:'wind' as const,fade:(size:number)=>band(size,w.k)})):[],
-      ...swells.map((w,i)=>({...w,phase:0,k:0,swell:true,group:'none' as const,fade:(size:number)=>swellFade(i,size)}))
+      ...swells.map((w,i)=>({...w,amplitude:w.amplitude*swellShare(),phase:0,k:0,swell:true,group:'none' as const,fade:(size:number)=>swellFade(i,size)}))
     ]
     const n=waves.length
     for(let i=0;i<cols;i++)at[i]=cx+xs[i]

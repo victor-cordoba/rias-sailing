@@ -110,6 +110,12 @@ Versions 0.28.0 to 0.33.0.
 - **Anchoring** on rope, a second anchor and a night at anchor; winches that turn with the sheet and a capsize you can watch happen.
 - New foam and wake, and [the trailer](#trailer).
 
+### 29 December · Afternoon light
+
+Version 0.34.0.
+
+- The deeper light of the sunset reaches **dawn** and the **afternoon**, which is the hour the game opens with.
+
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 ## Who and how

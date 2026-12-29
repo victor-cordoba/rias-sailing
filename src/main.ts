@@ -3,6 +3,7 @@ import './instruments.css'
 import './cockpit.css'
 import './settings.css'
 import {settingsControls} from './settings'
+import {nominalSwell,setSwellShare,swellShare} from './swell.ts'
 import {controlsFor,nowIn,readReport,reportFile,strongest,wordsFor,type Report} from './real-weather.ts'
 import {picture} from './places'
 import './tours.css'
@@ -586,6 +587,7 @@ async function launch(){
   // server leaves beside the game; the key never reaches the browser.
   recall('real-weather','ria-tiempo-real')
   let report:Report|undefined,reportDay='',reportBusy=false,realChecked=-Infinity
+  let realSea:number|undefined,seaEased=0
   const realNote=get('real-now')
   const wantsReal=()=>get('real-weather').value==='on'
   const following=()=>wantsReal()&&!!report&&free()&&!vigil
@@ -624,6 +626,7 @@ async function launch(){
     }
     const at=Date.now(),current=nowIn(report,at)
     if(!current)return realOff('El parte de MeteoGalicia no llega hasta esta hora. Sigues con el tiempo que tenías.')
+    realSea=current.wave===null?undefined:current.wave/nominalSwell
     const words=wordsFor(current)
     realSay('Ahora en la ría: '+words[0].toLowerCase()+words.slice(1)+'.'+(current.knots>strongest+.5?' El juego llega hasta '+strongest+' nudos.':''))
     assistance()
@@ -1957,6 +1960,10 @@ async function launch(){
     if(race)scoreboard.point(race,s,sight)
     audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight)
     realWeather(now)
+    // The swell follows the report's wave height, and eases there and back.
+    const seaWanted=following()&&realSea!==undefined?realSea:1
+    if(Math.abs(swellShare()-seaWanted)>.002)setSwellShare(swellShare()+(seaWanted-swellShare())*(1-Math.exp(-Math.min(1,(now-seaEased)/1000)/4)))
+    seaEased=now
     if(settings.open&&now-lastUi>=100){soundTools();refreshSettings()}
     rose.update(s.heading,sight,c.from,c.wind)
     if(magnified&&marks.value!==''&&now-lastSight>=480){

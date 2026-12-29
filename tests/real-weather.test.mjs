@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {atlantic,islandSea,nominalSwell,setSwellShare,swellShare} from '../src/swell.ts'
 import {controlsFor,lightFor,nowIn,readReport,wordsFor} from '../src/real-weather.ts'
 
 // 29 de diciembre de 2026 en Vigo: amanece hacia las 9:05 y anochece hacia las 18:10.
@@ -66,4 +67,22 @@ test('Tiempo real · la línea de Ajustes cuenta el parte en cristiano',()=>{
   assert.equal(wordsFor(nowIn(report,hour(12)+15*60000)),
     'Viento del oestesuroeste, 10 nudos · Despejado · 12 °C · agua a 13 °C · olas de 0,9 m · marea bajando, 1,3 m en Vigo')
   assert.match(wordsFor({...nowIn(report,hour(12)),knots:.3}),/^Calma · /)
+})
+test('Tiempo real · la ola del parte sube y baja el mar de fondo, con topes, y 1 es el mar de siempre',()=>{
+  const sea=islandSea(()=>-10),spot=[-9000,2000,3.7]
+  const still=sea.surface(...spot)
+  try{
+    setSwellShare(2.2/nominalSwell)
+    assert.equal(swellShare(),2)
+    const tall=sea.surface(...spot)
+    // Solo crece el mar de fondo: el mar corto del viento es el mismo.
+    const local=still-sea.exposure(spot[0],spot[1])*atlantic(...spot)
+    assert.ok(Math.abs(tall-local-2*(still-local))<1e-9)
+    assert.ok(Math.abs(still-local)>.01)
+    setSwellShare(9)
+    assert.equal(swellShare(),2.5)
+    setSwellShare(0)
+    assert.equal(swellShare(),.25)
+  }finally{setSwellShare(1)}
+  assert.equal(sea.surface(...spot),still)
 })

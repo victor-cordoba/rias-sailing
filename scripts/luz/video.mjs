@@ -1,4 +1,4 @@
-// Fotogramas del J/80 con su tripulación a la puesta de sol, de cerca y de lejos,
+// Fotogramas de un barco con su tripulación bajo un cielo, de cerca y de lejos,
 // para comparar la luz y las sombras antes y después de un cambio.
 //
 //   npx vite --host 127.0.0.1 --port 5191 --strictPort      (en otra terminal)
@@ -6,18 +6,25 @@
 //   WEBGPU=1 FRAMES=2 node scripts/luz/video.mjs /tmp/x     prueba corta con WebGPU
 //
 // Variables: RIA_DEV_PORT (5191), SIZE (1280x720), CALIDAD (2), FRAMES (por toma),
-// TOMAS (nombres separados por comas), LUZ (sunset), AZ (acimut de la cámara), CHROME_PATH.
+// TOMAS (nombres separados por comas), LUZ (sunset), BARCO (j80), RUMBO (200),
+// AZ (acimut de la cámara), CHROME_PATH.
 // Dibuja por software: sirve para ver la imagen, no mide fluidez.
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 const light=process.env.LUZ||'sunset'
-// Heading south-west with the wind from the west: the low sun lights the
-// windward side, where the crew sits, and the sails fall away behind.
+// Heading south-west with the wind from the west: a low sun in the west
+// lights the windward side, where the crew sits, and the sails fall away
+// behind. For a sun in the east, RUMBO=20 and the wind turns with it.
+const boat=process.env.BARCO||'j80',heading=+(process.env.RUMBO||200)
+// Camera distances are those of the J/80, scaled to the length of each boat.
+const size={j80:1,oceanis:1.35,ilca:.6,cat16:.7}[boat]||1
+const turn=heading-200
 const scenes=[
-  {name:'cerca',light,start:'Vigo · Náutico',heading:200,wind:9,az:112,dist:5.2,height:2.3,aim:1.3,turn:1.6,frames:120},
-  {name:'lejos',light,start:'Vigo · Náutico',heading:200,wind:9,az:62,dist:21,height:3.2,aim:4.6,turn:1.2,frames:120},
-  {name:'banera',light,start:'Vigo · Náutico',heading:200,wind:9,az:208,dist:4.6,height:3.1,aim:.9,turn:1.2,frames:120}
-]
+  {name:'cerca',az:112,dist:5.2,height:2.3,aim:1.3,turn:1.6},
+  {name:'lejos',az:62,dist:21,height:3.2,aim:4.6,turn:1.2},
+  {name:'banera',az:208,dist:4.6,height:3.1,aim:.9,turn:1.2}
+].map(f=>({...f,light,boat,start:'Vigo · Náutico',heading,wind:9,frames:120,az:f.az+turn,
+  dist:f.dist*size,height:f.height*size,aim:f.aim*size}))
 const gpu=process.env.WEBGPU==='1'
 const [width,height]=(process.env.SIZE||'1280x720').split('x').map(Number)
 const out=(process.argv[2]||'/tmp/luz').replace(/\/?$/,'/')
@@ -54,7 +61,7 @@ const backend=await page.evaluate(async()=>{
   window.open=(scene,quality)=>{
     f=scene
     const from=starts.find(x=>x.name===f.start)
-    s=departureState('j80',from)
+    s=departureState(f.boat,from)
     w={...S.defaults(),wind:f.wind,from:(f.heading+65)%360,sheet:28}
     s.heading=f.heading
     env.quality(quality);env.change(f.light);env.aim(undefined);env.helmView(false,()=>{})
