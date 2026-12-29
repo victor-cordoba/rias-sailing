@@ -540,3 +540,15 @@ Al unir chocó solo `docs/PARAMETROS.md` (la fila del guion de la luz: se queda 
 El propietario vio la luz en vídeo y foto. La luz cambia algo el tono del mar y de la costa a esas horas: las fotos de la galería con luz de tarde y de amanecer son anteriores. Sin medir en iPhone ni iPad reales; el cambio no añade pases ni dibujos por fotograma.
 
 Publicada el 29 de diciembre a las 00:14 UTC en `6604416`. `/version.json` da 0.34.0 y `a68d3222b282`, y la portada, el JS y el CSS servidos son iguales a los de la compilación. El juego publicado se abrió con WebGL en móvil: arranca con la luz de tarde nueva sobre el J/80, sin errores del juego.
+
+### 29 de diciembre de 2026 · 0.35.0 · Tiempo real de la ría
+
+La 0.34.0 se publicó el 29 de diciembre a las 00:14 UTC en `6604416` (`main` en `99cd43d`), con huella `a68d3222b282`, y es la versión a la que se vuelve. Esta une una sola rama, `leon/project-thread-3nxp6b`: la opción «Tiempo real de la ría» de Ajustes > Tiempo, aprobada por el propietario el 29 de diciembre a las 01:22 UTC con el encargo de que la ola real cambiara también el mar. El viento, el cielo y la marea salen de la previsión de MeteoSIX (MeteoGalicia) para la hora en la que se juega, y la altura de ola sube o baja el mar de fondo.
+
+El juego solo lee `tiempo-real.json`. Lo deja en la web un programa del alojamiento ([guía](servidor/README.md)) que pide a MeteoSIX como mucho una vez al día; la clave vive solo allí. Ese programa y su cron ya estaban instalados antes de publicar.
+
+Al unir la 0.34.0 chocó solo `docs/PARAMETROS.md` (se quedan las dos filas).
+
+747 pruebas de Node, tipos y compilación. Con WebGL, la suite de mandos en móvil, escritorio y apaisado, y `scripts/tiempo/real.mjs`. Con WebGPU por software, sin errores de consola y con las capturas miradas: `scripts/tiempo/real.mjs`, el mar abierto con una ola de 2,6 m, inicio, J/80, Oceanis a bordo, ILCA, Cat 16, regata y noche. No se repitieron tableta, rescate, viaje, carta, islas, travesía, flota, tripulación ni cámaras. Las pruebas usan un parte de mentira y no gastan peticiones.
+
+El propietario vio la opción en una captura, no en el juego. Sin probar en iPhone ni iPad reales. Con la opción apagada, que es como viene, el mar y el tiempo son los de la 0.34.0.

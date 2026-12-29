@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.35.0 · Tiempo real de la ría
+
+- **Tiempo real de la ría**. En Ajustes > Tiempo, un interruptor nuevo pone el viento, el cielo y la marea que da para esta hora la previsión de MeteoGalicia (MeteoSIX), y se pone al día solo cada hora. Viene apagado: al encenderlo, la rosa, la fuerza, el cielo y la marea quedan fijos, y al apagarlo vuelven a ser tuyos. Debajo se lee el parte: viento, cielo, temperatura del aire y del agua, altura de ola y marea en Vigo.
+- **El mar de fondo sigue a la ola real**. Con el tiempo real encendido, la altura de ola del parte sube o baja el mar que entra del Atlántico: se nota fuera de las Cíes y en la boca de la ría, en cómo cabecea el barco.
+- Es una previsión de modelo que se renueva una vez al día, no una medida, y no sirve para decidir si sales a navegar. Paseos, regata, prácticas y la noche al ancla conservan su propio tiempo.
+
 ## 0.34.0 · Luz de amanecer y de tarde con más relieve
 
 - **Luz de tarde con más relieve**. La tarde, que es la luz con la que abre el juego, alumbra ahora el barco desde algo más arriba, más cálida y fuerte, con sombras más hondas: casco, velas y tripulación ganan volumen, como ya pasaba en la puesta de sol.

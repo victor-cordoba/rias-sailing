@@ -110,6 +110,12 @@ Versions 0.28.0 to 0.33.0.
 - **Anchoring** on rope, a second anchor and a night at anchor; winches that turn with the sheet and a capsize you can watch happen.
 - New foam and wake, and [the trailer](#trailer).
 
+### 29 December · The real weather
+
+Version 0.35.0.
+
+- **Live weather in the ría**: the wind, sky, tide and wave height from the MeteoGalicia (MeteoSIX) forecast for the hour you are playing, as an option in Settings. The host stores a summary once a day and the game only reads that file.
+
 ### 29 December · Afternoon light
 
 Version 0.34.0.

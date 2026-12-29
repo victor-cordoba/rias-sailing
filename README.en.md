@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.34.0 · 4 boats · 26 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.35.0 · 4 boats · 26 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -148,6 +148,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 - **The sea decides**: wind, shelter behind the hills, tide, shallows where you run aground and a rig that hits piers and bridges.
 - **Breakdowns and rescues**: capsize and righting, man overboard and breakdowns on board.
 - **Light and weather**: dawn, noon, afternoon, sunset and a full-moon night with lighthouses and towns lit up; mist, fog that hides the far shore and a storm with rain, gusts, lightning and thunder.
+- **Live weather in the ría**: if you want, the wind, sky, tide and wave height from the MeteoGalicia forecast for the hour you are playing.
 - **On-board cameras**: helm, bow, crew, rig and free view.
 - **Chart** with layers, heading and teleport to any point on the water.
 - **Seven crew members** with their own greeting, coloured sails and visits from dolphins and from Gaspar.

@@ -110,6 +110,12 @@ Versiones 0.28.0 a 0.33.0.
 - **Fondeo** con cabo, segunda ancla y noche al ancla; winches que giran con la escota y un vuelco que se ve caer.
 - Espuma y estela nuevas, y [el tráiler](#trailer).
 
+### 29 de diciembre · El tiempo de verdad
+
+Versión 0.35.0.
+
+- **Tiempo real de la ría**: el viento, el cielo, la marea y la ola de la previsión de MeteoGalicia (MeteoSIX) para la hora en la que juegas, como opción en Ajustes. El alojamiento guarda un resumen una vez al día y el juego solo lee ese archivo.
+
 ### 29 de diciembre · La luz de la tarde
 
 Versión 0.34.0.

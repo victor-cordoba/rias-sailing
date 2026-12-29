@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.34.0 del repositorio · 4 veleros · 26 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.35.0 del repositorio · 4 veleros · 26 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -144,6 +144,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 - **El mar manda**: viento por procedencia, abrigo de los montes, marea, poco fondo donde se encalla y un aparejo que choca con muelles y puentes.
 - **Averías y rescates**: vuelco y adrizado, persona al agua y averías a bordo.
 - **Luz y tiempo**: amanecer, mediodía, tarde, puesta de sol y noche de luna llena con faros y ciudades encendidas; bruma, niebla que tapa la otra orilla y tormenta con lluvia, rachas, rayos y truenos.
+- **Tiempo real de la ría**: si quieres, el viento, el cielo, la marea y la ola de la previsión de MeteoGalicia para la hora en la que juegas.
 - **Cámaras a bordo**: timón, proa, tripulación, aparejo y vista libre.
 - **Carta** con capas, rumbo y teletransporte a cualquier punto del agua.
 - **Siete tripulantes** con saludo propio, velas de color y visitas de arroaces y de Gaspar.
