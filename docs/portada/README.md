@@ -16,6 +16,7 @@ Los botones y las imágenes de [Cómo se hizo](../COMO-SE-HIZO.md) y [The making
 | `pinta.jpg` | La Pinta | `?vista=pinta&calidad=cine` |
 | `farina-*.jpg` | Fariña Express en un móvil apaisado | `?modo=farina` |
 | `gaspar.jpg` | Gaspar junto a la planeadora | Captura de la 0.15.0 |
+| `../galeria/escuela-*.jpg` | Firmamento, estrellas y Entrenamiento PER | Están en la [galería](../galeria/README.md#escuela), con su origen |
 | `tripulantes.webp` | Los siete saludos del selector, animación de 800 × 500 | Insignia → **Tripulantes**, un fotograma cada 100 ms de juego |
 | `nemo.jpg` | Capitán Nemo al timón | Reserva, no se usa en la portada |
 

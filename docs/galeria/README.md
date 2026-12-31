@@ -1,10 +1,10 @@
 # Galería
 
-Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 71 imágenes. Pulsa una foto para verla en grande.
+Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 78 imágenes. Pulsa una foto para verla en grande.
 
-Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versión 0.30.0, que trae la espuma suave pegada al casco y la estela más marcada. Las dos del barco amarrado se repitieron con la 0.31.0. Las de inicio, selector y Fariña Express son de la 0.26.0. La 0.32.0 no cambia ninguna de estas tomas y aún no tiene fotos propias del fondeo de noche.
+Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versión 0.30.0, que trae la espuma suave pegada al casco y la estela más marcada. Las dos del barco amarrado se repitieron con la 0.31.0. Las de inicio, selector y Fariña Express son de la 0.26.0. La 0.32.0 no cambia ninguna de estas tomas y aún no tiene fotos propias del fondeo de noche. La 0.33.0 cambia la luz de la puesta de sol: las fotos con esa luz son anteriores y salen con el mar más violeta. La 0.34.0 cambia también la luz del amanecer y de la tarde: las fotos con esas luces, que son la mayoría, son anteriores y salen con el barco y la tripulación más planos. La 0.35.0 no cambia ninguna toma: el tiempo real viene apagado. Las del apartado Escuela son de la 0.36.0, salvo las partes del barco (0.31.0) y el cruce (0.33.0). La de Orión es una captura del juego; las verticales son fotogramas de los vídeos de prueba en un móvil simulado y `juego.mjs` no las repite.
 
-[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Encuentros](#encuentros) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles)
+[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Encuentros](#encuentros) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles) · [Escuela](#escuela)
 
 ## Tripulación
 
@@ -215,6 +215,26 @@ Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versi
 <tr>
 <td width="50%"><a href="detalle-cubierta-oceanis.jpg"><img src="detalle-cubierta-oceanis.jpg" alt="La cubierta de teca y las dos ruedas del Oceanis"></a><br><sub>La cubierta de teca y las dos ruedas del Oceanis</sub></td>
 <td width="50%"><a href="detalle-proa.jpg"><img src="detalle-proa.jpg" alt="La proa del J/80, escorado"></a><br><sub>La proa del J/80, escorado</sub></td>
+</tr>
+</table>
+
+## Escuela
+
+<table>
+<tr>
+<td width="50%"><a href="escuela-orion.jpg"><img src="escuela-orion.jpg" alt="Orión en el Firmamento, con su ficha"></a><br><sub>Orión en el Firmamento, con su ficha</sub></td>
+<td width="50%"><a href="escuela-polar.jpg"><img src="escuela-polar.jpg" alt="La Polar desde el Carro"></a><br><sub>La Polar desde el Carro</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="escuela-estrella.jpg"><img src="escuela-estrella.jpg" alt="Gobernar hacia Aldebarán, sin compás"></a><br><sub>Gobernar hacia Aldebarán, sin compás</sub></td>
+<td width="50%"><a href="escuela-partes.jpg"><img src="escuela-partes.jpg" alt="Entrenamiento PER: las partes del barco"></a><br><sub>Entrenamiento PER: las partes del barco</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="escuela-cruce.jpg"><img src="escuela-cruce.jpg" alt="Entrenamiento PER: quién cede el paso"></a><br><sub>Entrenamiento PER: quién cede el paso</sub></td>
+<td width="50%"><a href="escuela-carta.jpg"><img src="escuela-carta.jpg" alt="Entrenamiento PER: trazar un rumbo en la carta"></a><br><sub>Entrenamiento PER: trazar un rumbo en la carta</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="escuela-demora.jpg"><img src="escuela-demora.jpg" alt="Entrenamiento PER: una demora al Faro de Cíes"></a><br><sub>Entrenamiento PER: una demora al Faro de Cíes</sub></td>
 </tr>
 </table>
 

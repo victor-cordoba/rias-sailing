@@ -22,6 +22,8 @@
   <a href="#regata"><img src="docs/proceso/ui/ir-regata.svg" height="36" alt="Regata"></a>
   <a href="#barcos"><img src="docs/proceso/ui/ir-barcos.svg" height="36" alt="Barcos"></a>
   <a href="#costa"><img src="docs/proceso/ui/ir-costa.svg" height="36" alt="Costa"></a>
+  <a href="#cielo"><img src="docs/proceso/ui/ir-cielo.svg" height="36" alt="El cielo"></a>
+  <a href="#escuela"><img src="docs/proceso/ui/ir-escuela.svg" height="36" alt="Escuela"></a>
   <a href="#farina"><img src="docs/proceso/ui/ir-farina.svg" height="36" alt="Fariña Express"></a>
   <a href="#salida"><img src="docs/proceso/ui/ir-manual.svg" height="36" alt="Primera salida"></a>
 </p>
@@ -100,6 +102,32 @@ De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
 
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, el río Lagares, Toralla, O Vao, Canido, Panxón y Monteferro.
 
+<a name="cielo"></a>
+
+## El cielo de esta noche
+
+[![Orión sobre la ría en el firmamento del juego, con su ficha y la línea de las tres Marías hacia Aldebarán](docs/galeria/escuela-orion.jpg)](https://sailing.victorcordoba.com/)
+
+El **Firmamento** enseña las estrellas, los planetas y la Luna que hay de verdad sobre la ría, en la fecha y a la hora que quieras. Toca lo que te llame la atención y te cuenta qué es, dónde está y para qué le sirve a quien navega.
+
+| ![El Carro y una línea de puntos que lleva de Merak y Dubhe a la Polar](docs/galeria/escuela-polar.jpg) | ![El velero navega de noche hacia Aldebarán, marcada por encima de la proa](docs/galeria/escuela-estrella.jpg) |
+| :---: | :---: |
+| Encuentra la Polar desde el Carro | Gobierna con Aldebarán, sin compás |
+
+**Guiarse por las estrellas** son cinco lecciones. Empiezas buscando la Polar y acabas llevando el barco sin compás, una hora con cada estrella.
+
+<a name="escuela"></a>
+
+## Para quien se saca el PER
+
+| ![El Oceanis desde arriba, con las partes de la cubierta señaladas](docs/galeria/escuela-partes.jpg) | ![Dos veleros a punto de cruzarse y los botones Cedo el paso y Sigo a rumbo](docs/galeria/escuela-cruce.jpg) |
+| :---: | :---: |
+| **Las partes del barco**, tocándolas | **Quién cede el paso**, con trece segundos para decidir |
+| ![Una carta de la ría con un rumbo trazado desde el centro hacia las Cíes](docs/galeria/escuela-carta.jpg) | ![El Faro de Cíes en los prismáticos, con su demora](docs/galeria/escuela-demora.jpg) |
+| **La carta**: coordenadas, distancias y rumbos con el dedo | **A bordo**: toma dos demoras y averigua dónde estás |
+
+El **Entrenamiento PER** sigue el temario oficial y repite lo que fallas. De momento cubre las partes del barco, los cruces entre veleros y la carta de navegación. No sustituye a un curso.
+
 <a name="farina"></a>
 
 ## Fariña Express
@@ -119,6 +147,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 - **A tu aire.** Abre **Ajustes → Salida** y elige un puerto o toca un punto en la carta. La caña gira la proa hacia la banda contraria y la rueda hacia la misma. Tira del cabo hacia abajo para cazar la mayor y hacia arriba para amollar.
 - **Con piloto.** Toca la insignia, elige **Paseos con piloto** y deja que el barco te lleve a Cangas, San Simón, las Cíes o Baiona. **▶▶** acelera el tiempo. Toca la caña para tomar el mando.
 - **En la escuela.** Toca la insignia y abre **Escuela de vela**, un curso de tres lecciones guiadas paso a paso: rumbos y velas, trasluchar y ceñir hasta la boya. O practica suelto **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor** (en un pantalán de prácticas o en los puertos de Vigo y Baiona), **Persona al agua** o **Practicar vuelco**.
+- **Con las estrellas.** Toca la insignia y abre **Firmamento** o **Guiarse por las estrellas**. Para estudiar, **Entrenamiento PER**.
 - **Con parada.** El juego guarda la travesía en tu dispositivo para que sigas otro día. En **Ajustes → Imagen** puedes guardar una copia para jugar sin red.
 - **Con compañía.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
@@ -140,14 +169,16 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 - **26 salidas** de San Simón a Baiona y las Cíes, y **8 paseos con piloto**.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
-- **Maniobras**: izar y arriar, rizos, spinnaker con seis diseños, fondeo con borneo, motor y atraque de costado o de popa, también en el Náutico de Vigo y en el Monte Real de Baiona.
+- **Entrenamiento PER**: partes del barco, preferencias de paso entre veleros y seis lecciones de carta de navegación.
+- **Firmamento** interactivo con el cielo real de la ría, y cinco lecciones para **guiarse por las estrellas**.
+- **Maniobras**: izar y arriar, rizos, spinnaker con seis diseños, fondeo con cadena o cabo, segunda ancla y noche al ancla, motor y atraque de costado o de popa, también en el Náutico de Vigo y en el Monte Real de Baiona.
 - **El mar manda**: viento por procedencia, abrigo de los montes, marea, poco fondo donde se encalla y un aparejo que choca con muelles y puentes.
-- **Averías y rescates**: vuelco y adrizado, persona al agua y averías a bordo.
+- **Averías y rescates**: vuelco y adrizado, persona al agua, vía de agua, fallo eléctrico y niebla súbita.
 - **Luz y tiempo**: amanecer, mediodía, tarde, puesta de sol y noche de luna llena con faros y ciudades encendidas; bruma, niebla que tapa la otra orilla y tormenta con lluvia, rachas, rayos y truenos.
 - **Tiempo real de la ría**: si quieres, el viento, el cielo, la marea y la ola de la previsión de MeteoGalicia para la hora en la que juegas.
 - **Cámaras a bordo**: timón, proa, tripulación, aparejo y vista libre.
 - **Carta** con capas, rumbo y teletransporte a cualquier punto del agua.
-- **Siete tripulantes** con saludo propio, velas de color y visitas de arroaces y de Gaspar.
+- **Siete tripulantes** con saludo propio, velas de color y encuentros con arroaces, orcas y Gaspar.
 - **Fariña Express**, una carrera nocturna aparte.
 - **Se guarda la travesía** en el dispositivo y hay copia para jugar sin red.
 
@@ -155,7 +186,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 
 [![Gaspar en tres pasos: malla de alambre, arcilla y acabado](docs/proceso/malla-gaspar.jpg)](docs/COMO-SE-HIZO.md)
 
-Dos inteligencias artificiales, Blender, relieve real de Galicia y unas 40 horas de commits. Lo contamos todo, también lo que salió mal.
+Dos inteligencias artificiales, Blender, relieve real de Galicia y un catálogo de estrellas. Lo contamos todo, también lo que salió mal.
 
 <p align="center"><a href="docs/COMO-SE-HIZO.md"><img src="docs/proceso/ui/proceso-es.svg" height="54" alt="Cómo se hizo"></a></p>
 

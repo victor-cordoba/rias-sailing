@@ -5,7 +5,7 @@
   <a href="MAKING-OF.md"><img src="proceso/ui/en-on.svg" height="40" alt="English"></a>
 </p>
 
-<p align="center">A 3D sailing game set in the real Ría de Vigo, built in five days with AI,<br>one person giving orders and a fair number of do-overs.</p>
+<p align="center">A 3D sailing game set in the real Ría de Vigo, built in seven working days with AI,<br>one person giving orders and a fair number of do-overs.</p>
 
 <p align="center">
   <a href="../README.en.md"><img src="proceso/ui/portada-en.svg" height="54" alt="Front page"></a>
@@ -35,6 +35,7 @@
   <a href="#mapa"><img src="proceso/ui/ir-ria.svg" height="36" alt="The ría"></a>
   <a href="#flota"><img src="proceso/ui/ir-fleet.svg" height="36" alt="The boats"></a>
   <a href="#gente"><img src="proceso/ui/ir-crew.svg" height="36" alt="The crew"></a>
+  <a href="#cielo"><img src="proceso/ui/ir-sky.svg" height="36" alt="The sky"></a>
   <a href="#antes"><img src="proceso/ui/ir-before.svg" height="36" alt="Before and after"></a>
   <a href="#errores"><img src="proceso/ui/ir-wrong.svg" height="36" alt="What went wrong"></a>
   <a href="#creditos"><img src="proceso/ui/ir-credits.svg" height="36" alt="Credits"></a>
@@ -50,7 +51,7 @@
 
 ## Day by day
 
-The first commit dates from the afternoon of 21 December 2026. It has not been a week yet: this is five days. Here is what each one added, with dates in UTC.
+The first commit dates from the afternoon of 21 December 2026. That makes seven working days, with a pause here and there. Here is what each one added, with dates in UTC.
 
 ### Day 1 · 21 December · From nothing to a ría
 
@@ -110,17 +111,22 @@ Versions 0.28.0 to 0.33.0.
 - **Anchoring** on rope, a second anchor and a night at anchor; winches that turn with the sheet and a capsize you can watch happen.
 - New foam and wake, and [the trailer](#trailer).
 
-### 29 December · The real weather
+### Day 6 · 29 December · The real weather
 
-Version 0.35.0.
-
-- **Live weather in the ría**: the wind, sky, tide and wave height from the MeteoGalicia (MeteoSIX) forecast for the hour you are playing, as an option in Settings. The host stores a summary once a day and the game only reads that file.
-
-### 29 December · Afternoon light
-
-Version 0.34.0.
+Versions 0.34.0 and 0.35.0.
 
 - The deeper light of the sunset reaches **dawn** and the **afternoon**, which is the hour the game opens with.
+- **Live weather in the ría**: the wind, sky, tide and wave height from the MeteoGalicia (MeteoSIX) forecast for the hour you are playing, as an option in Settings. The host stores a summary once a day and the game only reads that file.
+
+### Day 7 · 31 December · Looking up
+
+Version 0.36.0.
+
+- **Night sky** (*Firmamento*): the real sky over the ría, with stars, planets and a Moon that explain what they are for at sea.
+- **Steering by the stars**: five lessons, from finding the Pole Star to sailing without a compass.
+- **Chart work** in the PER licence training: six lessons, the last one on board with binoculars.
+
+See [The sky and the chart](#cielo).
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
@@ -297,6 +303,34 @@ The moon and stars are worked out for a specific date. Lighthouses flash at thei
 
 During testing, a pale striped band showed up along the shore. The city lights were merging in the reflection when the water was calm. They were separated before release.
 
+<a name="cielo"></a>
+
+## The sky and the chart
+
+![Orion in three layers: just the stars, the figures with their names and the card in the game](proceso/capas-cielo.jpg)
+
+The same night in three layers. On the left, the stars, each with its own brightness and colour. In the middle, the figures and names. On the right, what you get when you tap Orion: what it is and where each line leads.
+
+```mermaid
+flowchart LR
+    A["⭐ Open catalogue<br>1,394 stars"] --> C["🧮 Earth's rotation,<br>date and time"]
+    B["🌙 Sun, Moon<br>and planets"] --> C
+    C --> D["🔭 Sky over the ría"]
+    D --> E["Night sky<br>screen"]
+    D --> F["Steering by<br>the stars"]
+    D --> G["Night in<br>the game"]
+```
+
+- The stars come from [d3-celestial](https://github.com/ofrohn/d3-celestial). The best-known catalogue, Yale's, was left out because its licence is unclear.
+- Positions are compared with **JPL Horizons**, NASA's service, and with Astropy. The difference is a few arcminutes: far less than the width of the Moon.
+- What each lesson says is checked against that same sky. If a text asks you to find the Plough, a test confirms it is in view at that hour.
+
+![The Cíes lighthouse in the binoculars, taking a bearing](galeria/escuela-demora.jpg)
+
+**The game draws the chart itself.** It uses its own terrain and the EMODnet seabed, without copying any official chart. In the last lesson the boat really sails: you aim at two places on the coast, draw the two lines and the game shows you where you were.
+
+**A pupil who knows nothing.** Every lesson is first taken by a program that only obeys what is on screen. If it gets stuck, the text is corrected.
+
 ## The logo
 
 ![Twelve numbered sketches](proceso/logos.jpg)
@@ -413,6 +447,7 @@ You need Node 24. Blender and Python are only required to regenerate models or t
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) | Crew bodies | CC0 |
 | [Three.js](https://threejs.org/) | 3D engine | MIT |
 | [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/) | Boat textures | CC0 |
+| [d3-celestial](https://github.com/ofrohn/d3-celestial) | Stars and constellations | BSD 3-Clause |
 | [Blender](https://www.blender.org/) | Modelling, cloth simulation and painting | GPL, only as a tool |
 | [Simple Icons](https://simpleicons.org/) | Icons on this page | CC0. Trademarks belong to their owners |
 

@@ -5,7 +5,7 @@
   <a href="MAKING-OF.md"><img src="proceso/ui/en-off.svg" height="40" alt="English"></a>
 </p>
 
-<p align="center">Un juego de vela en 3D con la ría de Vigo de verdad, hecho en cinco días con inteligencia artificial,<br>una persona dando órdenes y bastantes cosas que hubo que rehacer.</p>
+<p align="center">Un juego de vela en 3D con la ría de Vigo de verdad, hecho en siete días de trabajo con inteligencia artificial,<br>una persona dando órdenes y bastantes cosas que hubo que rehacer.</p>
 
 <p align="center">
   <a href="../README.md"><img src="proceso/ui/portada-es.svg" height="54" alt="Portada"></a>
@@ -35,6 +35,7 @@
   <a href="#mapa"><img src="proceso/ui/ir-mapa.svg" height="36" alt="La ría"></a>
   <a href="#flota"><img src="proceso/ui/ir-flota.svg" height="36" alt="Los barcos"></a>
   <a href="#gente"><img src="proceso/ui/ir-gente.svg" height="36" alt="La tripulación"></a>
+  <a href="#cielo"><img src="proceso/ui/ir-cielo.svg" height="36" alt="El cielo"></a>
   <a href="#antes"><img src="proceso/ui/ir-antes.svg" height="36" alt="Antes y después"></a>
   <a href="#errores"><img src="proceso/ui/ir-errores.svg" height="36" alt="Lo que salió mal"></a>
   <a href="#creditos"><img src="proceso/ui/ir-creditos.svg" height="36" alt="Créditos"></a>
@@ -50,7 +51,7 @@
 
 ## Día a día
 
-El primer commit es del 21 de diciembre de 2026 por la tarde. Todavía no ha pasado una semana: van cinco días. Esto es lo que se fue sumando en cada uno, con las fechas en hora UTC.
+El primer commit es del 21 de diciembre de 2026 por la tarde. Van siete días de trabajo, con alguna pausa entre medias. Esto es lo que se fue sumando en cada uno, con las fechas en hora UTC.
 
 ### Día 1 · 21 de diciembre · De cero a una ría
 
@@ -110,17 +111,22 @@ Versiones 0.28.0 a 0.33.0.
 - **Fondeo** con cabo, segunda ancla y noche al ancla; winches que giran con la escota y un vuelco que se ve caer.
 - Espuma y estela nuevas, y [el tráiler](#trailer).
 
-### 29 de diciembre · El tiempo de verdad
+### Día 6 · 29 de diciembre · El tiempo de verdad
 
-Versión 0.35.0.
-
-- **Tiempo real de la ría**: el viento, el cielo, la marea y la ola de la previsión de MeteoGalicia (MeteoSIX) para la hora en la que juegas, como opción en Ajustes. El alojamiento guarda un resumen una vez al día y el juego solo lee ese archivo.
-
-### 29 de diciembre · La luz de la tarde
-
-Versión 0.34.0.
+Versiones 0.34.0 y 0.35.0.
 
 - La luz con más relieve de la puesta de sol llega al **amanecer** y a la **tarde**, que es la hora con la que abre el juego.
+- **Tiempo real de la ría**: el viento, el cielo, la marea y la ola de la previsión de MeteoGalicia (MeteoSIX) para la hora en la que juegas, como opción en Ajustes. El alojamiento guarda un resumen una vez al día y el juego solo lee ese archivo.
+
+### Día 7 · 31 de diciembre · Mirar arriba
+
+Versión 0.36.0.
+
+- **Firmamento**: el cielo real de la ría, con estrellas, planetas y Luna que explican para qué sirven en la mar.
+- **Guiarse por las estrellas**: cinco lecciones, de encontrar la Polar a llevar el barco sin compás.
+- **Cartas de navegación** en el Entrenamiento PER: seis lecciones, la última a bordo y con prismáticos.
+
+Se ve en [El cielo y la carta](#cielo).
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
@@ -289,6 +295,34 @@ La luna y las estrellas se calculan para una fecha concreta. Los faros parpadean
 
 En las pruebas salió una franja clara a rayas junto a la orilla. Las luces de la ciudad se juntaban en el reflejo cuando el agua estaba en calma. Se separaron antes de publicar.
 
+<a name="cielo"></a>
+
+## El cielo y la carta
+
+![Orión en tres capas: solo las estrellas, las figuras con sus nombres y la ficha del juego](proceso/capas-cielo.jpg)
+
+La misma noche en tres capas. A la izquierda, las estrellas, cada una con su brillo y su color. En el centro, las figuras y los nombres. A la derecha, lo que sale al tocar Orión: qué es y hacia dónde lleva cada línea.
+
+```mermaid
+flowchart LR
+    A["⭐ Catálogo abierto<br>1.394 estrellas"] --> C["🧮 Giro de la Tierra,<br>fecha y hora"]
+    B["🌙 Sol, Luna<br>y planetas"] --> C
+    C --> D["🔭 Cielo de la ría"]
+    D --> E["Firmamento"]
+    D --> F["Guiarse por<br>las estrellas"]
+    D --> G["La noche<br>del juego"]
+```
+
+- Las estrellas salen de [d3-celestial](https://github.com/ofrohn/d3-celestial). El catálogo más conocido, el de Yale, se quedó fuera porque su licencia no está clara.
+- Las posiciones se comparan con las de **JPL Horizons**, el servicio de la NASA, y con Astropy. La diferencia es de pocos minutos de arco: mucho menos que el ancho de la Luna.
+- Lo que dice cada lección se comprueba con ese mismo cielo. Si un texto pide buscar el Carro, una prueba confirma que a esa hora está a la vista.
+
+![El Faro de Cíes en los prismáticos, tomando una demora](galeria/escuela-demora.jpg)
+
+**La carta la dibuja el juego.** Usa su propio relieve y los fondos de EMODnet, sin copiar ninguna carta oficial. En la última lección el barco navega de verdad: apuntas a dos sitios de la costa, trazas las dos líneas y el juego te enseña dónde estabas.
+
+**Un alumno que no sabe nada.** Cada lección la hace antes un programa que solo obedece lo que pone en pantalla. Si se atasca, se corrige el texto.
+
 ## El logo
 
 ![Doce bocetos numerados](proceso/logos.jpg)
@@ -405,6 +439,7 @@ Necesitas Node 24. Blender y Python solo hacen falta para regenerar modelos o te
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) | Cuerpos de la tripulación | CC0 |
 | [Three.js](https://threejs.org/) | Motor 3D | MIT |
 | [Poly Haven](https://polyhaven.com/license) y [ambientCG](https://docs.ambientcg.com/license/) | Texturas de los barcos | CC0 |
+| [d3-celestial](https://github.com/ofrohn/d3-celestial) | Estrellas y constelaciones | BSD de 3 cláusulas |
 | [Blender](https://www.blender.org/) | Modelado, simulación de ropa y pintura | GPL, solo como herramienta |
 | [Simple Icons](https://simpleicons.org/) | Iconos de esta página | CC0. Las marcas son de sus dueños |
 

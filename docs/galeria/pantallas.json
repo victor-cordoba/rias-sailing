@@ -8,5 +8,12 @@
 "farina-patron":{"grupo": "Fariña Express", "pie": "Elegir patrón y barco"},
 "farina-carguero":{"grupo": "Fariña Express", "pie": "Nico recibe al patrón en la cubierta del carguero"},
 "farina-salida":{"grupo": "Fariña Express", "pie": "Recién salidos, con la ría por delante"},
-"farina-carrera":{"grupo": "Fariña Express", "pie": "A toda máquina, pegados al muelle"}
+"farina-carrera":{"grupo": "Fariña Express", "pie": "A toda máquina, pegados al muelle"},
+"escuela-orion":{"grupo": "Escuela", "pie": "Orión en el Firmamento, con su ficha"},
+"escuela-polar":{"grupo": "Escuela", "pie": "La Polar desde el Carro"},
+"escuela-estrella":{"grupo": "Escuela", "pie": "Gobernar hacia Aldebarán, sin compás"},
+"escuela-partes":{"grupo": "Escuela", "pie": "Entrenamiento PER: las partes del barco"},
+"escuela-cruce":{"grupo": "Escuela", "pie": "Entrenamiento PER: quién cede el paso"},
+"escuela-carta":{"grupo": "Escuela", "pie": "Entrenamiento PER: trazar un rumbo en la carta"},
+"escuela-demora":{"grupo": "Escuela", "pie": "Entrenamiento PER: una demora al Faro de Cíes"}
 }

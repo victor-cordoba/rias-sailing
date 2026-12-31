@@ -22,6 +22,8 @@
   <a href="#regata"><img src="docs/proceso/ui/ir-race.svg" height="36" alt="Race"></a>
   <a href="#barcos"><img src="docs/proceso/ui/ir-boats.svg" height="36" alt="Boats"></a>
   <a href="#costa"><img src="docs/proceso/ui/ir-coast.svg" height="36" alt="Coast"></a>
+  <a href="#cielo"><img src="docs/proceso/ui/ir-sky.svg" height="36" alt="The sky"></a>
+  <a href="#escuela"><img src="docs/proceso/ui/ir-school.svg" height="36" alt="School"></a>
   <a href="#farina"><img src="docs/proceso/ui/ir-farina.svg" height="36" alt="Fariña Express"></a>
   <a href="#salida"><img src="docs/proceso/ui/ir-start.svg" height="36" alt="First sail"></a>
 </p>
@@ -102,6 +104,32 @@ Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
 
 The terrain and aerial photos are real data. You can also sail around Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, the river Lagares, Toralla, O Vao, Canido, Panxón and Monteferro.
 
+<a name="cielo"></a>
+
+## Tonight's sky
+
+[![Orion over the ría in the game's night sky, with its card and the line from the belt to Aldebaran](docs/galeria/escuela-orion.jpg)](https://sailing.victorcordoba.com/)
+
+**Firmamento** (night sky) shows the stars, planets and Moon that are really above the ría, on any date and at any hour of the night. Tap whatever catches your eye and it tells you what it is, where it is and how sailors use it.
+
+| ![The Plough and a dotted line from Merak and Dubhe to the Pole Star](docs/galeria/escuela-polar.jpg) | ![The boat sails at night towards Aldebaran, marked above the bow](docs/galeria/escuela-estrella.jpg) |
+| :---: | :---: |
+| Find the Pole Star from the Plough | Steer by Aldebaran, with no compass |
+
+**Guiarse por las estrellas** (steering by the stars) is a set of five lessons. You start by looking for the Pole Star and end up steering without a compass, one hour per star.
+
+<a name="escuela"></a>
+
+## Studying for your licence
+
+| ![The Oceanis from above, with the parts of the deck marked](docs/galeria/escuela-partes.jpg) | ![Two sailing boats about to cross, with buttons to give way or hold course](docs/galeria/escuela-cruce.jpg) |
+| :---: | :---: |
+| **Parts of the boat**, by touching them | **Who gives way**, with thirteen seconds to decide |
+| ![A chart of the ría with a course drawn from the middle towards the Cíes](docs/galeria/escuela-carta.jpg) | ![The Cíes lighthouse in the binoculars, with its bearing](docs/galeria/escuela-demora.jpg) |
+| **The chart**: coordinates, distances and courses with your finger | **On board**: take two bearings and work out where you are |
+
+**Entrenamiento PER** follows the official syllabus of the PER, the Spanish recreational skipper licence, and brings back whatever you get wrong. So far it covers the parts of the boat, crossings between sailing boats and chart work. It does not replace a course.
+
 <a name="farina"></a>
 
 ## Fariña Express
@@ -123,6 +151,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 - **On your own.** Open **Ajustes → Salida** (Settings → Departure) and choose a harbour, or tap a point on the chart. The tiller turns the bow the opposite way and the wheel turns it the same way. Pull the rope down to sheet in and push it up to ease.
 - **With a pilot.** Choose **Paseos guiados** (guided trips) and let the boat take you to Cangas, San Simón, the Cíes or Baiona. **▶▶** speeds up time. Touch the tiller to take over.
 - **At school.** Tap the badge and open **Escuela de vela**, a course of three lessons guided step by step: points of sail, gybing and beating up to the buoy. Or practise on your own with **A la boya** (reach the buoy), **Practicar virada** (tacking), **Virar desde cubierta** (tacking from the deck), **Atracar a motor** (docking, at a practice pontoon or in the harbours of Vigo and Baiona), **Persona al agua** (man overboard) or **Practicar vuelco** (capsizing).
+- **By the stars.** Tap the badge and open **Firmamento** (night sky) or **Guiarse por las estrellas** (steering by the stars). To study, **Entrenamiento PER**.
 - **With a break.** The game saves your trip on your device so you can carry on another day. In **Ajustes → Imagen** (Settings → Image) you can store a copy to play offline.
 - **With company.** Go [sailing with dolphins](https://sailing.victorcordoba.com/?avistamiento=arroaces) or look for [Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
@@ -144,14 +173,16 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 - **26 starting points** from San Simón to Baiona and the Cíes, and **8 guided trips**.
 - **Racing** with four J/80s: right-of-way rules, penalties, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
-- **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring with swing, engine and docking alongside or stern-to, also at the Náutico in Vigo and the Monte Real in Baiona.
+- **PER licence training**: parts of the boat, right of way between sailing boats and six chart lessons.
+- **An interactive night sky** with the real stars over the ría, and five lessons on **steering by the stars**.
+- **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring on chain or rope, a second anchor and a night at anchor, engine and docking alongside or stern-to, also at the Náutico in Vigo and the Monte Real in Baiona.
 - **The sea decides**: wind, shelter behind the hills, tide, shallows where you run aground and a rig that hits piers and bridges.
-- **Breakdowns and rescues**: capsize and righting, man overboard and breakdowns on board.
+- **Breakdowns and rescues**: capsize and righting, man overboard, leaks, electrical failure and sudden fog.
 - **Light and weather**: dawn, noon, afternoon, sunset and a full-moon night with lighthouses and towns lit up; mist, fog that hides the far shore and a storm with rain, gusts, lightning and thunder.
 - **Live weather in the ría**: if you want, the wind, sky, tide and wave height from the MeteoGalicia forecast for the hour you are playing.
 - **On-board cameras**: helm, bow, crew, rig and free view.
 - **Chart** with layers, heading and teleport to any point on the water.
-- **Seven crew members** with their own greeting, coloured sails and visits from dolphins and from Gaspar.
+- **Seven crew members** with their own greeting, coloured sails and encounters with dolphins, orcas and Gaspar.
 - **Fariña Express**, a separate night race.
 - **Your trip is saved** on the device, with a copy to play offline.
 
@@ -159,7 +190,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 
 [![Gaspar in three steps: wireframe, clay and final finish](docs/proceso/malla-gaspar.jpg)](docs/MAKING-OF.md)
 
-Two AIs, Blender, real Galician terrain and about 40 hours of commits. We tell the whole story, including what went wrong.
+Two AIs, Blender, real Galician terrain and a star catalogue. We tell the whole story, including what went wrong.
 
 <p align="center"><a href="docs/MAKING-OF.md"><img src="docs/proceso/ui/proceso-en.svg" height="54" alt="The making of"></a></p>
 
