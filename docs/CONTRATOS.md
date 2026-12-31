@@ -37,6 +37,14 @@ El tráfico adicional de [harbour-traffic.ts](../src/harbour-traffic.ts) se acti
 - Esa carta se dibuja solo con datos propios y abiertos. No copies cartas del Instituto Hidrográfico de la Marina. Los números sueltos son fondos de EMODnet y solo salen a más de 300 m de tierra, porque más cerca el fondo del juego es una estimación. A partir de 38 m no se escribe ninguno: el mapa se acaba en 40.
 - Los rumbos y las demoras de estas lecciones son verdaderos. Cada ejercicio cae en el agua y a bordo los tres puntos se ven por encima de la tierra: lo comprueban [las pruebas](../tests/carta.test.mjs). Si añades un punto, pásalas. El [alumno de las cartas](../scripts/per/carta.mjs) arrastra las herramientas de verdad.
 
+## Navegación nocturna
+
+- [noche.ts](../src/noche.ts) lleva ritmos, boyas, faroles, preguntas y lo guardado (`ria-noche`), sin Three ni documento. [noche-travesia.ts](../src/noche-travesia.ts) es la travesía, una misión con `score.mode` «noche». [noche-view.ts](../src/noche-view.ts) dibuja luces y cascos, y [noche-screen.ts](../src/noche-screen.ts), la pantalla.
+- Las reglas salen del RIPA consolidado en el BOE (BOE-A-1977-15605) y las boyas, de la recomendación R1001 de la IALA, edición 2.0, región A, adoptada por el Real Decreto 1835/1983. Los textos son del juego. Antes de tocar uno, vuelve a leer la regla.
+- Los faroles cumplen las distancias del anexo I del RIPA, secciones 2 y 3. Lo comprueban las [pruebas](../tests/noche.test.mjs): si mueves uno, pásalas.
+- El ritmo y el color de un faro se leen de [beacons.ts](../src/beacons.ts); no los copies en una pregunta. No se pregunta por un faro con sectores de color sin conocer sus límites, como Punta Robaleira. Cabo Home y Punta Subrido son una enfilación de unos 129° y la posterior solo se ve desde el noroeste: el ojo se pone allí.
+- Hasta contestar solo se ven las luces: el casco no se dibuja. La exposición baja en las lecciones y vuelve al salir.
+
 ## Puesto de gobierno
 
 Conservar la referencia [Ubicación y trayecto](https://victorcordoba.com/inspiracion/#widget-mapa) y las pestañas de cristal del Archivo visual del propietario. No incrustar su web ni solicitar el GPS del jugador. Probar el mapa en claro y con puesta de sol, la carta, la caña articulada y las sucesivas pasadas de escota en dos punteros simultáneos. El mapa debe usar la misma posición que la escena, incluso al cambiar de salida. No presentar las marcas como rutas seguras. La rama auxiliar `codex/referencia-inspiracion` contiene únicamente el estudio de referencia web, no se integra en main.

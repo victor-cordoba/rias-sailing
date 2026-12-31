@@ -43,6 +43,9 @@ import {installStars} from './estrellas-screen'
 import {lookPast} from './estrellas-view'
 import {sky as starSky} from './estrellas-cielo'
 import {otherBoat} from './per-cruces-view'
+import {installNight} from './noche-screen'
+import {nightView} from './noche-view'
+import {nightPassage,passageStart} from './noche-travesia'
 import {installFirmament} from './firmament-screen'
 import {installChartLessons} from './carta-screen'
 import {depthAt} from './shoals'
@@ -361,7 +364,7 @@ async function launch(){
     liftClear(0)
     lastSight=lastUi=-500
   }
-  let mission:ReturnType<typeof exercise>|ReturnType<typeof deckTack>|ReturnType<typeof docking>|ReturnType<typeof overboardDrill>
+  let mission:ReturnType<typeof exercise>|ReturnType<typeof deckTack>|ReturnType<typeof docking>|ReturnType<typeof nightPassage>|ReturnType<typeof overboardDrill>
     |ReturnType<typeof trimming>|ReturnType<typeof gybing>|ReturnType<typeof beating>=exercise('buoy')
   const scoreboard=racePanel()
   let race:Regatta|undefined
@@ -1162,7 +1165,7 @@ async function launch(){
     updateChart.openTravel()
   }
   let mending=false
-  const stepped=()=>['deck','dock','mob'].includes(mission.score.mode)||isLesson(mission.score.mode)
+  const stepped=()=>['deck','dock','mob','noche'].includes(mission.score.mode)||isLesson(mission.score.mode)
   const course=installCourse(id=>reset(id))
   get('open-course').onclick=()=>{
     schoolMenu(false)
@@ -1194,8 +1197,7 @@ async function launch(){
   // the player's boat and wind come back as they were.
   let perKept:{s:typeof s,c:typeof c,paused:boolean}|undefined
   const perOther=otherBoat(scene,seaGrid,()=>tide.level)
-  const crossings=installCrossings({state:()=>s,input:()=>c,orient,seen,back:()=>per.open(),
-    other:(pose,from,wind)=>perOther.show(pose,s,from,wind),
+  const stage={
     enter(){
       if(!cruise||guide)reset('ria')
       perKept={s:{...s},c:{...c},paused}
@@ -1214,7 +1216,29 @@ async function launch(){
       orient(14)
       previous=performance.now()
       pauseTools()
-    }})
+    }}
+  const crossings=installCrossings({state:()=>s,input:()=>c,orient,seen,back:()=>per.open(),
+    other:(pose,from,wind)=>perOther.show(pose,s,from,wind),...stage})
+  // Night sailing: lessons on the same stopped game, and a passage that is sailed.
+  const dimmed={full:1,now:-1}
+  const nocturne=installNight({state:()=>s,input:()=>c,film,ground:land,...stage,
+    view:nightView(scene,seaGrid,()=>tide.level),
+    dim(share){
+      // Each change of hour writes its own exposure: dim that one, once.
+      if(renderer.toneMappingExposure!==dimmed.now)dimmed.full=renderer.toneMappingExposure
+      renderer.toneMappingExposure=dimmed.now=dimmed.full*share
+    },
+    sky:()=>get('light').value,
+    setSky(light){
+      get('light').value=light
+      get('light').dispatchEvent(new Event('change'))
+    },
+    sail:()=>reset('noche'),
+    passage:()=>!cruise&&!race&&mission.score.mode==='noche'?mission as ReturnType<typeof nightPassage>:undefined})
+  get('open-noche').onclick=()=>{
+    schoolMenu(false)
+    nocturne.open()
+  }
   // Steering by the stars: a stopped game under the real night, with the
   // boat, the light and the camera given back as they were.
   let starKept:typeof perKept
@@ -1293,7 +1317,7 @@ async function launch(){
       pauseTools()
     }})
   let pier:ReturnType<typeof fendered>|undefined
-  function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
+  function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|'noche'|LessonId,guided?:Tour){
     schoolMenu(false)
     rose.show(false)
     replay.close()
@@ -1318,7 +1342,7 @@ async function launch(){
     get('recover').hidden=true
     release()
     const windFrom=+get('wind-from').defaultValue
-    mission=mode==='dock'?docking():mode==='mob'?overboardDrill():mode==='deck'?deckTack():mode==='sail'?trimming():mode==='gybe'?gybing():
+    mission=mode==='dock'?docking():mode==='noche'?nightPassage():mode==='mob'?overboardDrill():mode==='deck'?deckTack():mode==='sail'?trimming():mode==='gybe'?gybing():
       mode==='beat'?beating(windFrom):exercise(mode==='tack'?'tack':'buoy')
     for(const id of ['ria','buoy','tack','deck','dock','mob','regatta'])get(id).setAttribute('aria-pressed',String(id===mode))
     get('open-course').setAttribute('aria-pressed',String(isLesson(mode)))
@@ -1337,7 +1361,7 @@ async function launch(){
     welcome.clear()
     Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):mode==='dock'?berthStart(+get('wind-from').defaultValue,...berthChoice()):
       mode==='mob'?overboardStart(+get('wind-from').defaultValue,preferred==='oceanis'?preferred:'j80'):
-      mode==='sail'?trimStart(windFrom):mode==='gybe'?gybeStart(windFrom):mode==='beat'?beatStart(windFrom):{})
+      mode==='noche'?passageStart():mode==='sail'?trimStart(windFrom):mode==='gybe'?gybeStart(windFrom):mode==='beat'?beatStart(windFrom):{})
     pier=s.berth&&fendered(s.berth)
     mending=false
     letGo.port=letGo.starboard=false
@@ -1860,6 +1884,7 @@ async function launch(){
     }
     per.frame()
     crossings.frame(now)
+    nocturne.frame(now)
     starLessons.frame(now)
     firmament.frame(now)
     chartLessons.frame(now)

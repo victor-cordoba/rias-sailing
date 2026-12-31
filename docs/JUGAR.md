@@ -338,6 +338,21 @@ Arrastra una herramienta cogiéndola por su círculo. El dedo no la tapa: puedes
 
 Entra en la unidad 11 del temario, «Carta de navegación». Los rumbos y las demoras son verdaderos: no hay declinación, desvío, estima ni mareas. La carta la dibuja el juego y los fondos son un modelo, no sondas. No sirve para navegar.
 
+## Navegación nocturna
+
+En el menú del logo, **Cielo y navegación** y después **Navegación nocturna**. Hay seis lecciones cortas y una travesía. En las lecciones el juego se detiene, se hace de noche y solo ves una luz; al contestar aparece quién la llevaba y por qué. Lo que falles vuelve a salir.
+
+1. **Faros por su ritmo.** Cinco faros de la ría. Toca el cronómetro al empezar un grupo, cuenta los destellos y mira cuánto tarda en repetirse.
+2. **Boyas de canal.** Rojas, verdes y las de bifurcación, y por qué banda se dejan al entrar y al salir.
+3. **Cardinales y peligros.** Las blancas que se leen como un reloj, el peligro aislado, las aguas navegables y la marca especial.
+4. **¿Qué barco es?** Velero, motor, buque, arrastrero, pesquero, sin gobierno y fondeado.
+5. **¿Hacia dónde va?** Por la luz de costado que te enseña.
+6. **¿Quién se aparta?** Vas a vela y hay riesgo de abordaje: te apartas o sigues a rumbo.
+
+En la **travesía nocturna** gobiernas tú el J/80, unos siete minutos: buscas el faro de A Guía, entras entre una roja y una verde, pasas una cardinal por su lado bueno, te apartas a más de 60 m de un arrastrero y llegas a la boya de aguas navegables. Las órdenes salen arriba. Al final ves qué has hecho bien.
+
+Las boyas de las lecciones y de la travesía son del juego y no están en la carta real. Al salir vuelven la hora del cielo, tu barco y el viento. El progreso se guarda solo en el dispositivo. Es un juego: no sirve para navegar.
+
 ## Tu primera virada
 
 | Desde popa | A bordo |

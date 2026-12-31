@@ -65,7 +65,7 @@ export function townLamps(atlas:CanvasImageSource,skyline:Skyline[],height:Sound
 
 /** Camera facing glows. They never shrink below two pixels: a lamp a mile
     away stays a steady point instead of flickering between texels. */
-function glows(count:number,moving:boolean){
+export function glows(count:number,moving:boolean){
   const place=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
   const paint=new T.InstancedBufferAttribute(new Float32Array(count*3),3)
   if(moving){place.setUsage(T.DynamicDrawUsage);paint.setUsage(T.DynamicDrawUsage)}
