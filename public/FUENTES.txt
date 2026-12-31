@@ -46,3 +46,10 @@ Brighton Boat RX118 · artfletch · CC BY 4.0 · https://sketchfab.com/3d-models
 Port crane "Sokol" · Vitaliy Kovalchuk (Domender) · CC BY 4.0 · https://sketchfab.com/3d-models/port-crane-sokol-4964eaa7634e47c9bac4c2a74fa91c20
 ORCA · Cenker Turhan (cenkerturhan1) · CC BY 4.0 · https://sketchfab.com/3d-models/orca-db32f6164828462eaf8d3fe87c0aad85
 https://creativecommons.org/licenses/by/4.0/
+
+Carta de las lecciones · 31-12-2026. Sin validez para navegación real.
+Fondos de San Simón · Batimetría de 2012, INTECMAR, Xunta de Galicia (proyecto RAIAco, datos de CartoGalicia). Remuestreada a 16 m.
+https://xeocatalogo.intecmar.gal/geonetwork/srv/api/records/GLG_INTECMAR_BATIMETRIA_SANSIMON_2014
+Ritmo y alcance de los faros · Autoridad Portuaria de Vigo · https://www.apvigo.es/es/paginas/balizamiento
+Posición de los faros · Ortofoto PNOA de máxima actualidad, CC BY 4.0 scne.es · IGN y Xunta de Galicia
+Declinación magnética · World Magnetic Model 2025, NOAA/NCEI y British Geological Survey

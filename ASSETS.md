@@ -354,6 +354,7 @@ El relieve parte del MDT05 ya acreditado, sin sus escalones de un metro, con det
 | Archivo | Origen y proceso | Licencia |
 | --- | --- | --- |
 | `fondo.webp` | [EMODnet Bathymetry](https://emodnet.ec.europa.eu/en/bathymetry), [DTM 2024](https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1), cobertura `emodnet__mean`, 1/16 de minuto de arco (unos 115 m), leída el 23 de diciembre de 2026. Se une al relieve del juego y a las orillas claras de la ortofoto con [costa.mjs](scripts/mar/costa.mjs) y [fondo.py](scripts/mar/fondo.py). | CC BY 4.0 · EMODnet Bathymetry Consortium. Datos modificados. |
+| `sansimon.bin` | [Batimetría de la ensenada de San Simón](https://xeocatalogo.intecmar.gal/geonetwork/srv/api/records/GLG_INTECMAR_BATIMETRIA_SANSIMON_2014), malla de 10 m, sonda multihaz de 2012, leída el 31 de diciembre de 2026. Pasada a 16 m con [sansimon.py](scripts/mar/sansimon.py). Solo la usa la carta de las lecciones. | Cualquier uso citando al INTECMAR, Xunta de Galicia (proyecto RAIAco, datos de CartoGalicia). Datos modificados. |
 | `arrecife.webp` | Los mismos escaneos de roca de Poly Haven que `martino-rocas.bin`, vistos desde arriba y repartidos en una pieza continua de 34 m: piedra, altura y algas. [Proceso](scripts/mar/rocas.py). | [CC0](https://polyhaven.com/license). |
 
 El rizado, las algas y la espuma son originales del proyecto y se generan en el dispositivo.

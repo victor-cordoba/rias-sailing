@@ -2,6 +2,7 @@
 // drags the real handles and works each answer out from src/carta.ts. With
 // FALLOS=1 it first misses one exercise of each lesson.
 // Usage: node scripts/per/carta.mjs [ancho alto] · WEBGPU=1 for Dawn.
+// AGUJA=1 takes the bearings on board by compass, with a slip in the total.
 // CAPTURAS=dir keeps pictures. SOLO=lesson,lesson takes only those.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
@@ -163,7 +164,8 @@ try{
     await page.waitForTimeout(200)
     await run(4)
     await snap('abordo-antes')
-    await click('.per-go')
+    const compass=process.env.AGUJA==='1'
+    await click(compass?'#carta-aguja':'.per-go')
     for(const name of ['Faro de Cíes','Torre de Toralla']){
       // Turn the view with the finger until the button names the mark.
       let reached=false
@@ -188,6 +190,18 @@ try{
     const notes=await page.$$eval('.carta-notebook li',l=>l.map(e=>({name:e.firstChild.textContent,bearing:parseInt(e.querySelector('strong').textContent)})))
     await snap('abordo-apuntes')
     await click('.per-go')
+    if(compass){
+      await snap('abordo-total')
+      await click('[data-option="1"]')
+      assert.match(await page.textContent('#carta-card'),/fila más cercana/)
+      await click('[data-option="0"]')
+      for(const [i,m] of notes.entries()){
+        assert.equal(await phase(),'correct-'+(i+1))
+        if(!i)await snap('abordo-corrige')
+        m.bearing=parseInt(await page.textContent('#carta-card [data-option="0"]'))
+        await click('[data-option="0"]')
+      }
+    }
     await page.evaluate(()=>{window.stepped=false;window.tick(16)})
     await settle()
     const cross=await page.evaluate(async notes=>{

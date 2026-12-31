@@ -7,8 +7,10 @@ import type {Input,State} from './sim.ts'
 import {rad,signed} from './sim.ts'
 import {lens} from './lens.ts'
 import {boomFor,heelFor} from './per-cruces.ts'
-import {aboard,along,apart,coordText,courseText,courseTo,cut,distance,fix,latText,lessonIds,lessons,lights,lonText,mile,milesText,minute,
+import {aboard,compassSheet,along,apart,coordText,courseText,courseTo,cut,distance,fix,latText,lessonIds,lessons,lights,lonText,mile,milesText,minute,
   place,progress,sights,sitting,slack,waters,type Case,type ChartLesson,type LessonId,type Point} from './carta.ts'
+import {deviationCard,rowOf,signedText,toCompass,variationText,wholeVariation,yearOf} from './magnetic.ts'
+import {loadSurvey} from './soundings.ts'
 import {collar,magenta,painter,type View} from './carta-draw.ts'
 
 export type ChartHost={
@@ -23,7 +25,8 @@ export type ChartHost={
   enter:()=>void,leave:()=>void,back:()=>void
 }
 type Handle={get:()=>Point,move:(p:Point)=>void,loupe?:boolean}
-type Bearing={name:string,mark:Point,bearing:number}
+/** `compass` is what the compass showed, when it has to be corrected. */
+type Bearing={name:string,mark:Point,bearing:number,compass?:number}
 const green='#0d8a4a',red='#c8321f'
 
 export function installChartLessons(host:ChartHost){
@@ -42,7 +45,7 @@ export function installChartLessons(host:ChartHost){
     return b
   }
   const count=make('p','','','carta-progress'),list=make('ol','','','carta-list')
-  const credit=make('p','Carta de navegación: unidad 11 del mismo temario, apartados 11.1, 11.2 y 11.6, sin declinación, desvío ni mareas. La carta la dibuja el juego con relieve del IGN y de la Xunta y fondos de EMODnet, que son un modelo y no sondas. Los faros van en posiciones aproximadas. No sirve para navegar.','','carta-source')
+  const credit=make('p','Carta de navegación: unidad 11 del mismo temario, apartados 11.1, 11.2 y 11.6, más declinación, desvío y corrección total; sin mareas. La carta la dibuja el juego con relieve del IGN y de la Xunta. Los fondos en cursiva son de EMODnet: un modelo, no sondas. En San Simón, sonda de 2012 del INTECMAR (Xunta de Galicia). Ritmo y alcance de los faros, según la Autoridad Portuaria de Vigo; posición, medida en la ortofoto PNOA del IGN. Declinación del modelo WMM-2025 (NOAA). La tablilla de desvíos es de un barco inventado. No sirve para navegar.','','carta-source')
   document.getElementById('per-source')!.before(make('h3','Cartas de navegación','','carta-heading'),count,list)
   document.getElementById('per-source')!.after(credit)
 
@@ -60,7 +63,7 @@ export function installChartLessons(host:ChartHost){
   wider.setAttribute('aria-label','Alejar la carta')
   const keys=make('div','','','carta-zoom')
   keys.append(closer,wider)
-  desk.append(canvas,keys,make('p','Carta de juego · Fondos orientativos de EMODnet · No sirve para navegar','','carta-note'))
+  desk.append(canvas,keys,make('p','Fondos en cursiva, orientativos · No sirve para navegar','','carta-note'))
   const watch=make('div','','','carta-watch'),reading=make('p','','','carta-reading')
   watch.append(reading)
   const card=make('div','','','carta-card')
@@ -203,11 +206,52 @@ export function installChartLessons(host:ChartHost){
       stroke([[x-9*ux-5*uy,y-9*uy+5*ux],[x,y],[x-9*ux+5*uy,y-9*uy-5*ux]],colour,2.4)
     }
   }
+  /** The three norths over the chart. Real angles would be one line. */
+  function norths(heading:number){
+    const c=paint.ctx,{w,h}=paint.size,x=w/2,y=h/2+8,r=Math.min(w-2*collar.side,h-2*collar.top)*.42,sheet=compassSheetOf(heading)
+    c.beginPath()
+    c.arc(x,y,r,0,7)
+    c.fillStyle='#fffdf5ec'
+    c.fill()
+    c.strokeStyle='#22313c55'
+    c.lineWidth=1
+    c.stroke()
+    const ray=(angle:number,reach:number,colour:string,name:string,width=2)=>{
+      const s=Math.sin(angle*rad),k=-Math.cos(angle*rad)
+      stroke([[x,y],[x+s*reach,y+k*reach]],colour,width)
+      stroke([[x+s*reach-8*s-4*k,y+k*reach-8*k+4*s],[x+s*reach,y+k*reach],[x+s*reach-8*s+4*k,y+k*reach-8*k-4*s]],colour,width)
+      c.font=paint.font(12.5,700)
+      c.textAlign='center'
+      c.textBaseline='middle'
+      paint.label(name,x+s*(reach+11),y+k*(reach+11),colour)
+    }
+    const times=7
+    ray(0,r*.84,'#22313c','Verdadero')
+    ray(sheet.variation*times,r*.62,magenta,'Magnético')
+    ray(sheet.total*times,r*.38,'#0b6fa4','De aguja')
+    c.font=paint.font(10.5,600)
+    paint.label('Ángulos exagerados',x,y+r*.35,'#22313c')
+  }
+  const compassSheetOf=(heading:number)=>{const variation=wholeVariation();return {variation,total:variation+(deviationCard.find(([row])=>row===rowOf(heading))![1])}}
+  /** The deviation card. The row in use is marked only once answered. */
+  function tablet(heading?:number){
+    const box=make('div','','carta-tablet')
+    box.append(make('p','Tablilla de desvíos de tu barco'))
+    const grid=make('dl')
+    for(const [row,off] of deviationCard){
+      const cell=make('div','',heading!==undefined&&rowOf(heading)===row?'on':'')
+      cell.append(make('dt',courseText(row)),make('dd',signedText(off)))
+      grid.append(cell)
+    }
+    box.append(grid)
+    return box
+  }
   const roseSize=()=>Math.min(104,paint.size.w*.27)
 
   const say=(text:string,cls='')=>make('p',text,cls)
-  const options=(list:readonly string[],press:(right:boolean,text:string)=>void)=>{
-    const row=make('div','','per-options')
+  const options=(list:readonly string[],press:(right:boolean,text:string)=>void,row3=false)=>{
+    // Bare figures fit side by side and leave more chart in sight.
+    const row=make('div','','per-options'+(list.every(t=>t.length<10)&&row3?' carta-row':''))
     const mixed=list.map((text,i)=>({text,i}))
     for(let i=mixed.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));[mixed[i],mixed[j]]=[mixed[j],mixed[i]]
@@ -247,7 +291,13 @@ export function installChartLessons(host:ChartHost){
     frameOn('view' in first?first.view:[place('Cabo Home'),place('Cabo Vicos'),place('Torre de Toralla')])
   }
   /** The chart in front, and the game behind it at rest. */
+  let asked=false
   function desktop(){
+    if(!asked){
+      asked=true
+      // Without the survey the chart keeps the model everywhere.
+      loadSurvey().then(s=>{paint.sound(s);redraw()}).catch(()=>{asked=false;console.warn('Sin la sonda de San Simón')})
+    }
     if(sea)host.glass(false)
     sea=false
     stage.classList.remove('sea')
@@ -280,8 +330,9 @@ export function installChartLessons(host:ChartHost){
         verdict(c,ok,ok?undefined:'Has tocado '+near.l.name+', que lleva «'+near.l.text+'».')
       }
     }else if(c.kind==='choice'){
-      set(c.view,question,options(c.options,(ok,text)=>verdict(c,ok,ok?undefined:'Has elegido «'+text+'».')))
+      set(c.view,question,typeof c.card==='number'?tablet():undefined,options(c.options,(ok,text)=>verdict(c,ok,ok?undefined:'Has elegido «'+text+'».'),c.card!==undefined))
       if(c.spot)overlay=()=>ring(c.spot!,magenta)
+      if(c.norths!==undefined)overlay=()=>norths(c.norths!)
     }else if(c.kind==='place'){
       const p=along(c.target,c.id==='situa-1'?140:310,2600)
       const goal=make('p','','per-ask')
@@ -307,7 +358,7 @@ export function installChartLessons(host:ChartHost){
       const off=distance(p,c.target),ok=off<slack.fix
       landed(p,c.target,ok)
       verdict(c,ok,ok?'Situación: '+coordText(c.target)+'.':'El cruce queda a '+milesText(off)+' de tu punto.')
-    },[c.target])
+    },[c.target],c.card!==undefined)
   }
   function ring(p:Point,colour:string){
     const c=paint.ctx
@@ -411,7 +462,7 @@ export function installChartLessons(host:ChartHost){
     overlay=()=>{rose(c.a,roseSize());ruler(c.a,q,magenta);dot(c.a,magenta);grip(q)}
   }
   /** Draws each bearing with a ruler that turns on its mark, then the fix. */
-  function plot(lines:readonly Bearing[],intro:string,done:(p:Point)=>void,extra:readonly Point[]=[]){
+  function plot(lines:readonly Bearing[],intro:string,done:(p:Point)=>void,extra:readonly Point[]=[],correct=false){
     const drawn:number[]=[]
     const far=(b:number,mark:Point)=>along(mark,b+180,30000)
     const lined=()=>lines.forEach((l,i)=>{
@@ -424,10 +475,10 @@ export function installChartLessons(host:ChartHost){
       if(!l)return point()
       const start=l.bearing+(i%2?-34:34),ask=make('p','','per-ask'),note=say(i?'Lo mismo con la segunda.':intro+' Gira la regla hasta que llegue al punto con esa demora.','per-small')
       let q:Point,turned=start
-      ask.append(make('span','Demora de '+l.name+': '),make('strong',courseText(l.bearing)))
-      set([...lines.map(l=>l.mark),...extra],ask,note,check('Trazar la línea',()=>{
+      ask.append(make('span','Demora de '+l.name+': '),make('strong',correct?courseText(l.compass!)+' de aguja':courseText(l.bearing)))
+      set([...lines.map(l=>l.mark),...extra],ask,note,correct?tablet():undefined,check('Trazar la línea',()=>{
         if(apart(turned,l.bearing)>slack.bearing){
-          note.textContent='Aún no: la regla marca '+courseText(turned)+'.'
+          note.textContent='Aún no: la regla marca '+courseText(turned)+(correct?'. En la carta va la demora verdadera: la de aguja más la corrección total.':'.')
           note.className='per-ko'
           return
         }
@@ -491,6 +542,7 @@ export function installChartLessons(host:ChartHost){
     const go=button(turn!.done?'Terminar':'Siguiente','per-go',ask)
     go.id='carta-next'
     fill(make('h3',ok?'✓ Bien':'✗ No es eso',ok?'per-ok':'per-ko'),detail?say(detail):undefined,say(c.why),
+      'card' in c&&typeof c.card==='number'?tablet(c.card):undefined,
       ok?undefined:say('Este ejercicio vuelve a salir dentro de un momento.','per-small'),go)
     go.focus({preventScroll:true})
     redraw()
@@ -515,6 +567,8 @@ export function installChartLessons(host:ChartHost){
   // bearing is the one of the middle of the picture.
   type Taken=Bearing&{from:Point}
   let water:typeof waters[number]=waters[0],trip=0,taken:Taken[]=[],last=0,misses=0,tags=new Map<string,HTMLElement>(),take:HTMLButtonElement|undefined
+  // With the compass: her card and the variation of the day.
+  let sheet:ReturnType<typeof compassSheet>|undefined
   const speed=2.6,from=()=>water.heading+75
   const targets=aboard.marks.map(name=>({name:name as string,...place(name),y:sights.find(s=>s.name===name)?.y??184}))
   function setSail(){
@@ -534,32 +588,53 @@ export function installChartLessons(host:ChartHost){
     lens.set(3)
     tags=new Map(targets.map(t=>[t.name,make('span',t.name,'carta-tag')]))
     watch.replaceChildren(reading,...tags.values())
-    fill(make('h3','Antes de empezar'),say(aboard.brief),button('A cubierta','per-go',bearings))
+    sheet=undefined
+    const steer=button('Con demoras de aguja','',()=>{sheet=compassSheet(water.heading,yearOf(Date.now()));bearings()})
+    steer.id='carta-aguja'
+    fill(make('h3','Antes de empezar'),say(aboard.brief),button('A cubierta','per-go',bearings),steer,
+      say('Con la aguja tendrás que corregir cada demora antes de llevarla a la carta.','per-small'))
   }
   function bearings(){
     stage.dataset.phase='bearings'
     if(taken.length===2){
       take=undefined
       fill(make('h3','Ya tienes dos demoras','per-ok'),notebook(),
-        button('Ir a la carta','per-go',plotted),button('Tomarlas otra vez','per-quiet',()=>{taken=[];bearings()}))
+        sheet?button('Corregir las demoras','per-go',()=>correction()):button('Ir a la carta','per-go',plotted),button('Tomarlas otra vez','per-quiet',()=>{taken=[];bearings()}))
       return
     }
     take=button('Toma la demora','per-go',()=>{
       const t=aimed()
       if(!t)return
       const s=host.state(),b=Math.round(host.sight())%360
-      taken.push({name:t.name,mark:place(t.name),bearing:b,from:{x:s.x,z:s.z}})
+      taken.push({name:t.name,mark:place(t.name),bearing:b,compass:sheet&&toCompass(b,sheet.total),from:{x:s.x,z:s.z}})
       bar.style.setProperty('--done',String(taken.length*.3))
       bearings()
     })
     take.id='carta-take'
     fill(make('p',taken.length?'Ahora otro punto distinto.':'Arrastra la vista y centra un punto de la costa.','per-ask'),taken.length?notebook():undefined,take)
   }
+  /** Total error first and then each bearing. A slip counts and is asked again. */
+  function correction(step=0,wrong=''){
+    const k=sheet!,t=taken[step-1]
+    stage.dataset.phase='correct-'+step
+    const right=step?courseText(t.bearing):signedText(k.total)
+    const list=step?[...new Set([t.bearing,t.compass!-k.total,t.compass!+k.variation].map(courseText))]:k.options
+    const ask=step?t.name+', al '+courseText(t.compass!)+' de aguja, con corrección total '+signedText(k.total)+'. ¿Demora verdadera?':
+      'Rumbo de aguja '+courseText(k.heading)+'. Declinación de hoy '+variationText(k.exact)+', redondeada a '+signedText(k.variation)+'. ¿Corrección total?'
+    fill(make('p',ask,'per-ask'),step?undefined:tablet(),wrong?say(wrong,'per-ko'):undefined,options(list,ok=>{
+      if(!ok){
+        misses++
+        correction(step,step?'No: de aguja a verdadero se suma la corrección total con su signo. Tiene que dar '+right+'.':
+          'No: en la tablilla usa la fila más cercana a tu rumbo, la de '+courseText(k.row)+', y súmale la declinación con su signo.')
+      }else if(step<taken.length)correction(step+1)
+      else plotted()
+    },true))
+  }
   const notebook=()=>{
     const ul=make('ul','','carta-notebook')
     for(const t of taken){
       const li=make('li',t.name)
-      li.append(make('strong',courseText(t.bearing)))
+      li.append(make('strong',t.compass===undefined?courseText(t.bearing):courseText(t.compass)+' de aguja'))
       ul.append(li)
     }
     return ul
@@ -576,9 +651,9 @@ export function installChartLessons(host:ChartHost){
     desktop()
     clear()
     paint.resize()
-    const tryIt=()=>plot(lines,'Así lo has apuntado a bordo.',p=>{
+    const tryIt=()=>plot(lines,sheet?'Ya corregidas.':'Así lo has apuntado a bordo.',p=>{
       const off=distance(p,truth),ok=off<slack.aboard
-      marks.note(water.id,ok)
+      marks.note(water.id+(sheet?'-aguja':''),ok)
       landed(p,truth,ok)
       stage.dataset.phase='answer'
       if(ok){
@@ -609,7 +684,7 @@ export function installChartLessons(host:ChartHost){
     Object.assign(s,{heading:water.heading,speed,boom:boomFor(wind,water.heading),heel:heelFor(wind,water.heading),yaw:0,leeway:0,sway:0,chopFrom:wind})
     Object.assign(c,{from:wind,wind:11,tiller:0})
     const look=host.sight(),on=aimed()
-    reading.textContent=courseText(look)
+    reading.textContent=sheet?courseText(toCompass(Math.round(look),sheet.total))+' aguja':courseText(look)
     watch.classList.toggle('on',!!on)
     if(take){
       take.disabled=!on

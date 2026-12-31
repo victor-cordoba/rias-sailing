@@ -424,11 +424,38 @@ Contrastar con las fotografías de Turismo de Vigo del [club y la escuela de vel
 
 ## Faros de noche
 
-Ritmos, colores y alturas focales tomados de [The Lighthouse Directory](https://ibiblio.org/lighthouse/esgas.htm), de Russ Rowlett (Universidad de Carolina del Norte), consultado el 23 de diciembre de 2026. Las posiciones de Monte Agudo, Cabo Vicos, Boeiro, Cabo Home, Subrido, Robaleira y A Guía son aproximadas. Los sectores de Robaleira se resumen en luz roja. Las farolas se reparten por las zonas claras de la ortofoto y no representan alumbrado real.
+Ritmo, color, alcance y número nacional: [lista de balizamiento de la Autoridad Portuaria de Vigo](https://www.apvigo.es/es/paginas/balizamiento), consultada el 31 de diciembre de 2026. Posición: centro de cada torre leído en la ortofoto PNOA de máxima actualidad del IGN (CC BY 4.0 scne.es) a 17 cm por píxel, con unos 3 m de margen. Altura del foco: [The Lighthouse Directory](https://ibiblio.org/lighthouse/esgas.htm), de Russ Rowlett (Universidad de Carolina del Norte). No es una fuente oficial. El Libro de Faros del IHM y la lista de la NGA no respondieron ese día. Se contrastó con el suelo del MDT05 más la altura de la torre y no hay contradicciones.
+
+| Faro | Antes | Ahora | Movido |
+| --- | --- | --- | --- |
+| Monte Agudo (04730) | Fl G 5s 24m | Fl G 5s 24m 5M | 16 m |
+| Monte Faro (04740) | Fl(2) 8s 185m | Fl(2) 8s 185m 16M | no |
+| Punta Canabal (04745) | Fl(3) 20s 60m | Fl(3) 22s 63m 5M | no |
+| Cabo Vicos (04750) | Fl(3) R 9s 94m | Fl(3) R 9s 94m 5M | 37 m |
+| Illa Boeiro (04755) | Fl(2) R 8s 23m | Fl(2) R 7s 23m 5M | 184 m |
+| Cabo Home (04760) | Fl 3s 38m | Fl 3s 38m 10M | 6 m |
+| Punta Subrido (04761) | Oc 6s 53m | Oc 6s 53m 10M | 162 m |
+| Punta Robaleira (04770) | Fl(2) R 8s 29m | Fl(2) WR 7,5s 29m 10/7M | 77 m |
+| Cangas, extremo del dique (04840) | Fl(2+1) R 15s 7m | Fl R 5s 5M | 10 m |
+| A Guía (05010) | Oc(2+1) 20s 37m | Oc(2+1) 20s 37m 20M | 6 m |
+| Cabo Silleiro (05280) | Fl(2+1) 15s 85m | Fl(2+1) 15s 85m 30M | 12 m |
+| Museo do Mar | F 18m | fuera de la carta | no |
+
+El ritmo de Cangas era el de otra luz, la 04850, del muelle. Del extremo del dique no hay altura contrastada y no se escribe. La luz del Museo do Mar es particular y no está en la lista: se sigue viendo en el juego. Robaleira tiene sectores blanco y rojo; el juego la dibuja roja porque no tenemos los límites. El alcance es el de la lista y el juego no lo simula. Las duraciones de cada destello, salvo las del directorio, son del juego. Las farolas se reparten por las zonas claras de la ortofoto y no representan alumbrado real.
 
 ## Carta de las lecciones
 
-La dibuja [carta-draw.ts](src/carta-draw.ts) sobre el mismo relieve que el casco y `fondo.webp` (EMODnet, 115 m por celda). Las líneas de 5, 10, 20 y 30 m y los fondos sueltos son del modelo, no sondas. Las abreviaturas de las luces son las internacionales de la OHI (S-4): Fl, Oc, F, R y G. Los ritmos y alturas son los de [Faros de noche](#faros-de-noche), con las mismas posiciones aproximadas, y no se escribe el alcance porque no lo tenemos. No se ha usado ninguna carta del Instituto Hidrográfico de la Marina.
+La dibuja [carta-draw.ts](src/carta-draw.ts) sobre el mismo relieve que el casco. Las abreviaturas de las luces son las internacionales de la OHI (S-4): Fl, Oc, R, G y WR. No se ha usado ninguna carta del Instituto Hidrográfico de la Marina.
+
+**Fondos.** Fuera de San Simón, `fondo.webp` (EMODnet, 115 m por celda): líneas y números en cursiva son del modelo, no sondas. Comparado de nuevo con EMODnet a más de 300 m de tierra, se separa entre 0,2 y 0,4 m de media. Dentro de San Simón, `sansimon.bin`: malla de 10 m de sonda multihaz de febrero y marzo de 2012, [INTECMAR, Xunta de Galicia, proyecto RAIAco](https://xeocatalogo.intecmar.gal/geonetwork/srv/api/records/GLG_INTECMAR_BATIMETRIA_SANSIMON_2014), levantada por CartoGalicia. Se permite cualquier uso si se cita al INTECMAR. La prepara [sansimon.py](scripts/mar/sansimon.py) a 16 m por celda. Allí EMODnet daba unos 6,5 m de más, y algo más de la mitad de lo sondado queda en seco en la bajamar más baja.
+
+La ficha de esa sonda dice que las alturas van sobre el nivel medio de Alicante. No cuadra con el MDT05 del IGN: en 991 puntos de la orilla de 1,8 a 4 m quedan 1,8 m por encima, justo la diferencia de 1,772 m con el cero del puerto que da la propia ficha. Se leen sobre el cero del puerto. Es una deducción nuestra: si la ficha tuviera razón, habría 1,8 m más de agua. Las franjas sin sonda hasta la orilla se rellenan con el valor más cercano y no llevan números.
+
+Descartados: el modelo MBAR24 del [IHM](https://cdihm.cnig.es/CentroDescargasIHM/politica-datos), CC BY-NC, que no permite uso comercial, y la batimetría de la plataforma del [Ministerio de Agricultura, Pesca y Alimentación](https://www.mapa.gob.es/es/cartografia-y-sig/ide/descargas/pesca/plataforma-batimetria), CC BY 4.0, que pide resolver un captcha a mano y no se ha podido revisar.
+
+**Declinación.** 0° 52' W el 1 de enero de 2027, con 10' al año hacia el este, en 42,22 N 8,80 O: [calculadora de la NOAA](https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml), modelo WMM-2025, con un margen de 0,34°, consultada el 31 de diciembre de 2026. El modelo IGRF da 0,905° W para el mismo día. La calculadora del IGN no estaba disponible. La tablilla de desvíos es de un barco inventado.
+
+**Cuentas.** La rejilla local es plana. Frente a la loxodrómica del elipsoide WGS84, en cinco derrotas de 3 a 13 millas entre faros, la distancia se separa menos de un 0,3 % y el rumbo, menos de 0,15°. Lo comprueban [las pruebas](tests/carta.test.mjs).
 
 ## Panxón y la cima de Monteferro
 
