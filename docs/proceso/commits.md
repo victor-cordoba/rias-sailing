@@ -2,15 +2,43 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 853 commits hasta el 29 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 869 commits hasta el 31 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 853 commits up to 29 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 869 commits up to 31 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.35.0 · Up to 0.35.0
+## Hasta la 0.36.0 · Up to 0.36.0
 
-Los 415 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 431 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 415 commits, grouped by the version being worked on.
+The next 431 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.36.0</strong> · 1 commits · 31/12 17:30 → 31/12 17:30</summary>
+
+- `17:30` [`a79faa1`](https://github.com/victor-cordoba/rias-sailing/commit/a79faa1fe6459a1f2e653852bb3274f2314cfaee) ⚓ Numera la 0.36.0: firmamento, guiarse por las estrellas y cartas de navegación
+
+</details>
+
+<details>
+<summary><strong>0.35.0</strong> · 15 commits · 29/12 02:09 → 31/12 17:01</summary>
+
+- `02:09` [`9467a42`](https://github.com/victor-cordoba/rias-sailing/commit/9467a42dded9a5402d01944058aa343b01481bdc) ⚓ Pone al día el diario de commits con la 0.35.0
+- `02:12` [`73553b1`](https://github.com/victor-cordoba/rias-sailing/commit/73553b183f2592d149f03a735a14be7743408355) ⚓ Apunta la publicación de la 0.35.0
+- `16:18` [`1f28248`](https://github.com/victor-cordoba/rias-sailing/commit/1f28248c5b6f5ba9a585282c5dfda5e680e542b1) ⚓ Añade el firmamento real: estrellas, constelaciones, Sol, Luna y planetas por fecha, hora y lugar
+- `16:20` [`e39bce9`](https://github.com/victor-cordoba/rias-sailing/commit/e39bce9e955905795d0955760dc7cf38b346647e) ⚓ Añade las lecciones para guiarse por las estrellas: guion, lógica, pantalla y pruebas
+- `16:32` [`fda4ae0`](https://github.com/victor-cordoba/rias-sailing/commit/fda4ae06dc842a937245bdf1b1af8098e1b36d14) ⚓ Abre el firmamento: cielo real por fecha y hora, y fichas al tocar estrellas y constelaciones
+- `16:33` [`d9b46f3`](https://github.com/victor-cordoba/rias-sailing/commit/d9b46f303658e2a18401c6baf4dc26a1247fdd6c) ⚓ Encuadra las noches de las lecciones de estrellas y afina el alumno simulado
+- `16:33` [`fa1a261`](https://github.com/victor-cordoba/rias-sailing/commit/fa1a261fba23fb4b6a1ef57ed5f4cf2147a8fd56) ⚓ Une el firmamento y pone las lecciones de estrellas bajo su cielo
+- `16:44` [`fa9ed69`](https://github.com/victor-cordoba/rias-sailing/commit/fa9ed699bd591c885f309a2f55c02cd44d58de00) ⚓ Encuadra la Polar con sus guardas, acerca la Luna y arregla el firmamento con el móvil tumbado
+- `16:46` [`85ad17a`](https://github.com/victor-cordoba/rias-sailing/commit/85ad17a0ccc0b730a2df9afdba2f269db552d4b7) ⚓ Documenta las lecciones de estrellas y añade su grabadora
+- `16:49` [`3342dd6`](https://github.com/victor-cordoba/rias-sailing/commit/3342dd67a0ee23ea0c639a3ec338ec10a793c20c) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-7n99ie' into leon/project-thread-umuxfw
+- `16:51` [`05ac1a4`](https://github.com/victor-cordoba/rias-sailing/commit/05ac1a4ea1c7d327dcc4efd0782ede59b0c62638) ⚓ Añade las cartas de navegación al entrenamiento PER
+- `16:51` [`b1b20af`](https://github.com/victor-cordoba/rias-sailing/commit/b1b20af0d5e1dbe152938df22b7a656a9bb3ea8b) ⚓ Apunta las lecciones de estrellas en los pendientes
+- `16:58` [`c0b4747`](https://github.com/victor-cordoba/rias-sailing/commit/c0b47475c7f2a9d0f33b622053f277be338271fa) ⚓ Une el firmamento y las lecciones de estrellas
+- `16:59` [`c9219bd`](https://github.com/victor-cordoba/rias-sailing/commit/c9219bd0e0b88e4f1936664cf7ac128141331f53) ⚓ Une las cartas de navegación del PER y agrupa el cielo en una sola entrada del menú
+- `17:01` [`738badf`](https://github.com/victor-cordoba/rias-sailing/commit/738badfbc2b1d5b9984538b31086c9349380ae8d) ⚓ Acorta el rótulo del entrenamiento PER
+
+</details>
 
 <details>
 <summary><strong>0.35.0</strong> · 1 commits · 29/12 02:08 → 29/12 02:08</summary>
