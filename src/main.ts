@@ -45,6 +45,8 @@ import {lookPast} from './estrellas-view'
 import {sky as starSky} from './estrellas-cielo'
 import {otherBoat} from './per-cruces-view'
 import {installFirmament} from './firmament-screen'
+import {installChartLessons} from './carta-screen'
+import {depthAt} from './shoals'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -173,15 +175,18 @@ async function launch(){
     if(open){settings.open=false;rose.show(false)}
   }
   skipper.onclick=()=>schoolMenu(school.hidden)
-  // One view at a time: the main choices, the loose drills, or where to berth.
-  function schoolView(view?:'drills'|'berth'){
+  // One view at a time: the main choices, the loose drills, where to berth, or the sky.
+  function schoolView(view?:'drills'|'berth'|'skies'){
     if(view)school.dataset.view=view;else delete school.dataset.view
-    get('open-drills').setAttribute('aria-expanded',String(!!view))
+    get('open-drills').setAttribute('aria-expanded',String(view==='drills'||view==='berth'))
+    get('open-skies').setAttribute('aria-expanded',String(view==='skies'))
     school.scrollTop=0
-    if(view)get(view==='berth'?'berth-back':'drills-back').focus({preventScroll:true})
+    if(view)get(view+'-back').focus({preventScroll:true})
   }
   get('open-drills').onclick=()=>schoolView('drills')
   get('drills-back').onclick=()=>schoolView()
+  get('open-skies').onclick=()=>schoolView('skies')
+  get('skies-back').onclick=()=>schoolView()
   get('berth-back').onclick=()=>schoolView('drills')
   const routes=get('routes'),toursScreen=document.querySelector<HTMLDialogElement>('#tours-screen')!
   function openTours(){
@@ -1270,6 +1275,30 @@ async function launch(){
     schoolMenu(false)
     firmament.open()
   }
+  // PER chart work: the game rests under the chart, and at sea the boat is
+  // sailed by hand through the binoculars.
+  let chartKept:{s:typeof s,c:typeof c,paused:boolean,power:number}|undefined
+  const chartLessons=installChartLessons({height:land,depth:depthAt,state:()=>s,input:()=>c,sight:()=>sight,seen,glass:magnify,back:()=>per.open(),
+    enter(){
+      if(!cruise||guide)reset('ria')
+      chartKept={s:{...s},c:{...c},paused,power:lens.power}
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(false)
+    },
+    leave(){
+      if(chartKept){
+        Object.assign(s,chartKept.s)
+        Object.assign(c,chartKept.c)
+        paused=chartKept.paused
+        lens.set(chartKept.power)
+      }
+      chartKept=undefined
+      showBoat(false)
+      previous=performance.now()
+      pauseTools()
+    }})
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1840,6 +1869,7 @@ async function launch(){
     crossings.frame(now)
     starLessons.frame(now)
     firmament.frame(now)
+    chartLessons.frame(now)
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){

@@ -32,6 +32,8 @@ Todas usan Chromium con WebGL 2 por software. Las de `dist` necesitan `npm run p
 | [per/cruces-video.mjs](../scripts/per/cruces-video.mjs) | Desarrollo | Graba un cruce de cada lección fotograma a fotograma, con el reloj de la página a paso fijo, para montar el vídeo con ffmpeg | `carpeta fps`, `WEBGPU=1` |
 | [estrellas/alumno.mjs](../scripts/estrellas/alumno.mjs) | Desarrollo | Un alumno hace las cinco lecciones de «Guiarse por las estrellas», gobierna con los dos botones y comprueba que el progreso se guarda | `ancho alto`, `WEBGPU=1`, `FALLOS=1`, `CAPTURAS=`, `DESDE=`, `HASTA=`, `PASO=`, `DPR=` |
 | [estrellas/video.mjs](../scripts/estrellas/video.mjs) | Desarrollo | Graba una escena de esas lecciones fotograma a fotograma, para montar el vídeo con ffmpeg | `carpeta carro\|giro\|gobernar`, `CADENCIA=`, `WEBGPU=1` |
+| [per/carta.mjs](../scripts/per/carta.mjs) | Desarrollo | Un alumno hace las seis lecciones de carta: arrastra cruz, compás, regla y demoras, y toma dos a bordo. Entero tarda unos minutos; por partes, con `SOLO` | `ancho alto`, `WEBGPU=1`, `FALLOS=1`, `CAPTURAS=carpeta`, `ESCALA=2`, `SOLO=lección,lección`, `TRAZA=1`, `BARCO` |
+| [per/carta-video.mjs](../scripts/per/carta-video.mjs) | Desarrollo | Graba las lecciones de carta fotograma a fotograma, con el dedo dibujado, para montar el vídeo con ffmpeg | `carpeta fps`, `PARTE=carta` o `PARTE=abordo` |
 | [title.mjs](../scripts/title.mjs) | `dist` | Pantalla de inicio | `ancho alto`, `WEBGPU=1` |
 | [chart-departure.mjs](../scripts/chart-departure.mjs) | `dist` | Elegir salida en la carta | |
 | [cameras.mjs](../scripts/cameras.mjs) | Desarrollo | Cada cámara en cada barco | Cámaras: `aboard`, `helm`, `bow`, `crew`, `boat`, `rig`. `BOATS`, `SIZE`, `CREW`, `BOOM`, `LOOK`, `WEBGPU=1` |

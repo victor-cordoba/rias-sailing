@@ -41,6 +41,7 @@ try{
   await page.evaluate(()=>localStorage.removeItem('ria-estrellas'))
   await page.tap('#skipper')
   await snap('menu')
+  await page.tap('#open-skies')
   await page.tap('#open-stars')
   await snap('lista')
   assert.deepEqual(await page.$$eval('#star-list button',l=>l.map(b=>b.dataset.lesson)),[...lessonIds])

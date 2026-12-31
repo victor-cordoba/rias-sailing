@@ -34,6 +34,7 @@ try{
   await page.waitForSelector('#splash',{state:'hidden'})
   await page.tap('#skipper')
   await shot('menu')
+  await page.tap('#open-skies')
   await page.tap('#open-sky')
   await page.waitForSelector('#sky-stage:not([hidden])')
   await page.fill('#sky-date','2026-12-31')
