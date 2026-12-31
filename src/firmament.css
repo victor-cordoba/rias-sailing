@@ -1,0 +1,46 @@
+/* The sky screen: same dress as the PER lessons, over a darker night. */
+body.sky>:not(canvas,#sky-stage,dialog,#splash){display:none!important}
+#sky-stage{position:fixed;inset:0;z-index:30;color:var(--paper);display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
+#sky-stage[hidden]{display:none}
+#sky-stage>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:auto;cursor:grab}
+#sky-stage>canvas:active{cursor:grabbing}
+#sky-stage>header{
+  position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;
+  padding:var(--top) var(--edge) 22px;background:linear-gradient(#0d263ecc 30%,#0d263e00)}
+#sky-stage>header p{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+#sky-stage h2{margin:0;font:400 22px/1.1 var(--display,inherit)}
+#sky-leave{
+  grid-row:1/3;grid-column:2;width:44px;height:44px;padding:0;border-radius:50%;font-size:17px;pointer-events:auto;
+  border:1px solid #bfe0e266;background:#0d263ecc;color:inherit}
+:is(#sky-card,#sky-bar){
+  position:relative;align-self:center;width:min(440px,calc(100vw - 24px));box-sizing:border-box;pointer-events:auto;
+  border:1px solid #bfe0e244;border-radius:20px;background:#0d263eeb}
+#sky-card{display:grid;gap:7px;margin-bottom:8px;padding:14px 16px;max-height:44dvh;overflow:auto}
+#sky-card[hidden]{display:none}
+#sky-card :is(h3,p){margin:0}
+#sky-card h3{padding-right:44px;font-size:20px;line-height:1.15}
+#sky-card p{font-size:15px;line-height:1.35;color:var(--sand)}
+#sky-card .sky-kind{margin-top:-4px;font-size:13px;color:var(--spray)}
+#sky-card .sky-now{font-size:14px;color:var(--paper)}
+#sky-card button{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid #bfe0e255;background:#ffffff12;color:inherit;font-size:15px}
+#sky-card .sky-close{position:absolute;right:6px;top:6px;width:44px;padding:0;border:0;box-shadow:none;background:none;color:var(--spray)}
+#sky-bar{display:grid;gap:8px;margin-bottom:var(--base);padding:12px 0}
+#sky-finds{display:flex;gap:6px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+#sky-finds::-webkit-scrollbar{display:none}
+#sky-bar button{
+  flex:none;min-height:44px;padding:0 13px;border-radius:14px;border:1px solid #bfe0e244;background:#ffffff0d;color:inherit;font-size:14.5px;white-space:nowrap}
+#sky-bar button[aria-pressed=true]{border-color:var(--amber);background:#ffb13922;color:var(--amber)}
+.sky-hour{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:0 14px 0 16px}
+#sky-when{display:grid;min-width:74px;font-size:20px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+#sky-when small{font-size:12px;font-weight:400;color:var(--spray)}
+#sky-time{width:100%;height:44px;margin:0;accent-color:var(--amber)}
+.sky-row{display:grid;grid-template-columns:1fr auto auto;gap:6px;padding:0 14px}
+#sky-date{
+  min-width:0;min-height:44px;box-sizing:border-box;padding:0 8px;border-radius:14px;border:1px solid #bfe0e244;background:#ffffff0d;
+  color:inherit;font:14.5px/1 inherit;font-family:inherit;color-scheme:dark}
+#sky-stage :is(button,input):focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media (orientation:landscape) and (max-height:520px){
+  #sky-stage{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 var(--edge)}
+  :is(#sky-card,#sky-bar){align-self:flex-end;width:min(400px,48vw)}
+  #sky-card{order:2;margin-bottom:var(--base);max-height:calc(100dvh - var(--top) - 80px)}
+}

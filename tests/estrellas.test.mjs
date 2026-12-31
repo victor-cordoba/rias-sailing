@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {altitude,apart,azimuth,beyond,courseName,figures,helm,itemIds,key,legs,lessonIds,lessons,merge,parse,polarisSide,progress,sitting,tend,toVec,touched,unfit} from '../src/estrellas.ts'
 import {sky} from '../src/estrellas-cielo.ts'
+import {nightOf,eveningOf} from '../src/firmament-tour.ts'
 import {apparent,defaults,signed,start,step} from '../src/sim.ts'
 
 const questions=lessons.flatMap(l=>l.questions)
@@ -13,6 +14,13 @@ test('La Polar está sobre el norte, a la altura de la latitud, toda la noche',(
     const p=sky.at('polar',utc+h*3600e3)
     assert.ok(Math.abs(signed(azimuth(p)))<1.3)
     assert.ok(Math.abs(altitude(p)-42.244)<1)
+  }
+})
+test('Todas las preguntas y travesías ocurren de noche cerrada',()=>{
+  const ends=[...questions.map(q=>[q.id,q.utc,q.utc+(q.run??0)*3600e3]),...legs.map(l=>[l.id,l.utc,l.utc+2*3600e3])]
+  for(const [id,from,to] of ends){
+    const night=nightOf(eveningOf(from))
+    assert.ok(from>=night.from&&to<=night.to,id)
   }
 })
 test('Merak y Dubhe llevan a la Polar a cinco veces su distancia',()=>{

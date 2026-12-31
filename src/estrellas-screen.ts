@@ -272,8 +272,20 @@ export function installStars(host:StarHost){
   field.onpointercancel=()=>{grab=undefined}
 
   const bits:string[]=[]
+  /** The last point in view on the way from `a`, in view, to `b`, out of it. */
+  const edge=(a:Vec,b:Vec)=>{
+    let near=0,far=1,p=host.spot(a)
+    for(let i=0;i<7;i++){
+      const k=(near+far)/2,q=host.spot(beyond(a,b,k-1))
+      if(q){near=k;p=q}else far=k
+    }
+    return p
+  }
   const line=(a:Vec,b:Vec,cls:string)=>{
-    const p=host.spot(a),q=host.spot(b)
+    let p=host.spot(a),q=host.spot(b)
+    if(!p&&!q)return
+    p??=edge(b,a)
+    q??=edge(a,b)
     if(p&&q)bits.push(`<path class="${cls}" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}"/>`)
   }
   const dots=(a:Vec,b:Vec)=>{
