@@ -37,6 +37,7 @@ try{
   await page.evaluate(done=>localStorage.setItem('ria-estrellas',JSON.stringify({v:1,items:{},lessons:Object.fromEntries(done.map(id=>[id,{at:1,best:0}]))})),
     {carro:[],giro:['carro','casiopea','rumbos'],gobernar:['carro','casiopea','rumbos','giro']}[scene])
   await page.tap('#skipper')
+  await page.tap('#open-skies')
   await page.tap('#open-stars')
   await page.evaluate(()=>{window.stepped=true})
   if(scene==='carro')for(let i=0;i<1.5*rate;i++)await shoot()

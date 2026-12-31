@@ -45,6 +45,7 @@ try{
   await page.evaluate(()=>{window.stepped=true})
   await page.waitForTimeout(400)
   if(part==='giro')await film(1.5)
+  await page.tap('#open-skies')
   await page.tap('#open-sky')
   await date('2026-12-31')
   if(part==='giro'){
