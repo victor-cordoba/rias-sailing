@@ -44,6 +44,7 @@ try{
   await page.tap('[data-find=polar]')
   await shot('polar')
   assert.equal(await card(),'Polar')
+  await page.tap('.sky-close')
   await page.tap('[data-find=ori]')
   await shot('orion')
   assert.equal(await card(),'Orión')
