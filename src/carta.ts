@@ -1,10 +1,11 @@
 // PER training, chart work: reading the chart, coordinates, distances on the
 // latitude scale, courses and a fix by two bearings. «Unidad teórica 11,
 // Carta de navegación», points 11.1, 11.2 and 11.6 of annex II of Real Decreto
-// 875/2014. Bearings here are true: variation and deviation stay out.
+// 875/2014, and compass error (dm, desvío and total) in a lesson of its own.
 // Light abbreviations are the international ones of the IHO (S-4).
 // No Three and no document here: only angles, cases and what is kept.
 import {beacons,type Beacon} from './beacons.ts'
+import {compassHeading,deviation,rowOf,roseText,signedText,toCompass,toTrue,totalOn,variation,variationText,wholeVariation} from './magnetic.ts'
 import {landmarks} from './landmarks.ts'
 import {rad,signed,wrap} from './sim.ts'
 
@@ -47,10 +48,11 @@ export function fix(a:Point,bearingA:number,b:Point,bearingB:number):Point|undef
   return {x:a.x+ux*k,z:a.z+uz*k}
 }
 
-/** The character of a light, as a chart prints it: Fl(2) 8s 185m. */
+/** The character of a light, as a chart prints it: Fl(2) 8s 185m 16M. */
 export function character(b:Beacon){
-  const period=Math.round(b.rhythm.reduce((s,[on,off])=>s+on+off,0))
-  const colour=b.colour==='red'?' R':b.colour==='green'?' G':'',height=' '+Math.round(b.y)+'m'
+  const period=String(Math.round(b.rhythm.reduce((s,[on,off])=>s+on+off,0)*10)/10).replace('.',',')
+  const colour=b.sectors?' '+b.sectors:b.colour==='red'?' R':b.colour==='green'?' G':''
+  const height=(b.focal?' '+b.focal+'m':'')+(b.range?' '+b.range+'M':'')
   const lit=b.rhythm.reduce((s,[on])=>s+on,0),dark=b.rhythm.reduce((s,[,off])=>s+off,0)
   if(!dark)return 'F'+colour+height
   const eclipses=lit>dark,n=b.rhythm.length
@@ -59,9 +61,9 @@ export function character(b:Beacon){
   const mixed=n===3&&pauses[1]-pauses[0]>.5
   return (eclipses?'Oc':'Fl')+(mixed?'(2+1)':n>1?'('+n+')':'')+colour+' '+period+'s'+height
 }
-export type Light=Point&{name:string,colour:Beacon['colour'],text:string}
+export type Light=Point&{name:string,colour:Beacon['colour'],text:string,code:string}
 const chartName:Record<string,string>={'Monte Faro':'Faro de Cíes',Cangas:'Morro de Cangas'}
-export const lights:Light[]=beacons.map(b=>({x:b.x,z:b.z,name:chartName[b.name]??b.name,colour:b.colour,text:character(b)}))
+export const lights:Light[]=beacons.filter(b=>b.code).map(b=>({x:b.x,z:b.z,name:chartName[b.name]??b.name,colour:b.colour,text:character(b),code:b.code!}))
 const mark=(name:string)=>landmarks.find(l=>l.name===name)!
 /** Towers and summits that are easy to tell from the water. */
 export const sights=[
@@ -78,17 +80,21 @@ type Base={id:string,ask:string,why:string}
 export type Case=Base&(
   {kind:'tap',light:string,view:readonly Point[]}|
   /** The first option is the right one. The screen shuffles them. */
-  {kind:'choice',options:readonly string[],view:readonly Point[],spot?:Point}|
+  {kind:'choice',options:readonly string[],view:readonly Point[],spot?:Point,
+    /** Compass work: shows the deviation card, with the row in use, or the rose. */
+    card?:number|'rose',norths?:number}|
   {kind:'place',target:Point}|
   {kind:'read',target:Point,options:readonly string[]}|
   {kind:'distance',from:string,to:string,options:readonly string[]}|
   {kind:'measure',a:Point,b:Point,options:readonly string[]}|
   {kind:'trace',a:Point,course:number}|
-  {kind:'fix',marks:readonly {name:string,bearing:number}[],target:Point}
+  {kind:'fix',marks:readonly {name:string,bearing:number,compass?:number}[],target:Point,card?:number}
 )
 /** Farthest from the right place, or course, that still counts. */
 export const slack={place:300,legs:260,course:3,bearing:1.5,fix:350,aboard:.3*mile}
 
+/** Compass rose of the chart, on open water west of the Cíes. Radius in metres. */
+export const rosePlace={x:-18100,z:5200,r:1500} as const
 const centre=at(42,12.5,8,49)
 const mouth=[place('Cabo Home'),place('Cabo Vicos'),place('Torre de Toralla')]
 function reading(id:string,target:Point,ask:string):Case{
@@ -115,15 +121,26 @@ function fixing(id:string,target:Point,names:readonly string[],ask:string):Case{
   return {id,kind:'fix',target,ask,marks:names.map(name=>({name,bearing:Math.round(courseTo(target,place(name)))%360})),
     why:'Estás en las dos líneas a la vez, así que solo puedes estar en el cruce.'}
 }
+/** Bearings by compass: each one has to be corrected before it is drawn. */
+function compassFixing(id:string,target:Point,names:readonly string[],heading:number):Case{
+  const total=totalOn(heading),marks=names.map(name=>{
+    const bearing=Math.round(courseTo(target,place(name)))%360
+    return {name,bearing,compass:toCompass(bearing,total)}
+  })
+  return {id,kind:'fix',target,marks,card:heading,
+    ask:'Tu rumbo de aguja es '+courseText(heading)+'. Corrige cada demora antes de trazarla: declinación '+signedText(wholeVariation())+' y el desvío de la tablilla.',
+    why:'Con rumbo '+courseText(heading)+' el desvío es '+signedText(deviation(heading))+' y la corrección total, '+signedText(total)+'. Vale la misma para las dos demoras, porque el barco no ha cambiado de rumbo.'}
+}
+const dm=wholeVariation(),sum=(heading:number)=>'Ct = '+signedText(dm)+' '+(deviation(heading)<0?'−':'+')+' '+Math.abs(deviation(heading))+'° = '+signedText(totalOn(heading))
 export type ChartLesson={id:string,title:string,about:string,brief:string,cases:readonly Case[]}
 export const lessons=[
   {id:'simbolos',title:'Leer la carta',about:'Faros, fondos, bateas y colores.',
     brief:'El norte está arriba. La tierra va en ocre y el agua se oscurece donde hay poco fondo. Junto a cada faro pone cómo es su luz: Fl, destellos; Oc, ocultaciones; R, roja; G, verde. Sin letra de color, es blanca.',
     cases:[
-      {id:'luz-verde',kind:'tap',light:'Monte Agudo',view:mouth,ask:'Toca un faro de luz verde.',why:'«Fl G 5s 24m»: un destello verde cada 5 segundos, a 24 m de altura.'},
-      {id:'faro-cies',kind:'choice',view:mouth,spot:place('Faro de Cíes'),ask:'¿Qué dice «Fl(2) 8s 185m»?',
-        options:['Grupos de 2 destellos cada 8 s, a 185 m de altura','8 destellos cada 2 s, a 185 m de altura','2 destellos cada 8 s, se ve a 185 m'],
-        why:'Entre paréntesis, los destellos de cada grupo. Después, el periodo en segundos y la altura de la luz.'},
+      {id:'luz-verde',kind:'tap',light:'Monte Agudo',view:mouth,ask:'Toca un faro de luz verde.',why:'«Fl G 5s 24m 5M»: un destello verde cada 5 segundos, a 24 m de altura y con 5 millas de alcance.'},
+      {id:'faro-cies',kind:'choice',view:mouth,spot:place('Faro de Cíes'),ask:'¿Qué dice «Fl(2) 8s 185m 16M»?',
+        options:['2 destellos cada 8 s, a 185 m de altura, se ve a 16 millas','8 destellos cada 2 s, a 185 m de altura, se ve a 16 millas','2 destellos cada 8 s, a 16 m de altura, se ve a 185 millas'],
+        why:'Entre paréntesis, los destellos de cada grupo. Después, el periodo en segundos, la altura de la luz en metros (m) y su alcance en millas (M).'},
       {id:'tres-rojos',kind:'tap',light:'Cabo Vicos',view:mouth,ask:'Toca el faro que da 3 destellos rojos cada 9 segundos.',why:'«Fl(3) R 9s»: grupo de 3, rojo, y el ciclo se repite cada 9 segundos.'},
       {id:'ocultaciones',kind:'choice',view:mouth,spot:place('Punta Subrido'),ask:'La luz de Punta Subrido lleva «Oc». ¿Cómo la verás?',
         options:['Casi siempre encendida, con apagones cortos','Casi siempre apagada, con destellos cortos','Fija, sin apagarse nunca'],
@@ -134,6 +151,9 @@ export const lessons=[
       {id:'poco-fondo',kind:'choice',view:[at(42,10.5,8,48.5),at(42,13.5,8,46.5)],ask:'¿Qué avisa el azul más oscuro, pegado a tierra?',
         options:['Que hay poco fondo','Que es la zona más profunda','Que el agua está más fría'],
         why:'En una carta el agua honda va en blanco y la de poco fondo, en azul. Es al revés de lo que parece.'},
+      {id:'seca',kind:'choice',view:[{x:6300,z:-7600},{x:9200,z:-9000}],ask:'¿Qué es la franja verde del fondo de San Simón?',
+        options:['Fondo que se queda en seco con la marea baja','Fondo de hierba, siempre cubierto','Zona de bateas'],
+        why:'El verde cubre y descubre con la marea. Los números subrayados dicen cuántos metros asoma. Estos fondos vienen de una sonda de verdad; los que van en cursiva, en el resto de la ría, son orientativos.'},
       {id:'bateas',kind:'choice',view:[place('Puente de Rande'),along(place('Puente de Rande'),225,1500)],ask:'¿Qué son los rectángulos con rejilla que hay junto a Rande?',
         options:['Bateas de mejillón','Boyas de regata','Muelles para atracar'],
         why:'Son plataformas ancladas. En la ría hay muchas y se navega por fuera de ellas.'}
@@ -150,7 +170,7 @@ export const lessons=[
     brief:'Se abre el compás de puntas entre los dos sitios y se lleva, sin cerrarlo, a la escala de latitudes, la de los lados. Cada minuto de latitud es una milla.',
     cases:[legs('home-cies','Cabo Home','Faro de Cíes'),legs('toralla-vicos','Torre de Toralla','Cabo Vicos'),legs('ferro-silleiro','Monteferro','Cabo Silleiro')]},
   {id:'rumbos',title:'Trazar y medir un rumbo',about:'Con la regla y el transportador.',
-    brief:'Se une la salida con el destino y se mide el ángulo desde el norte, de 000° a 359° en el sentido del reloj. Aquí son rumbos verdaderos, sin declinación ni desvío.',
+    brief:'Se une la salida con el destino y se mide el ángulo desde el norte, de 000° a 359° en el sentido del reloj. Aquí son rumbos verdaderos: los de aguja vienen en la lección 6.',
     cases:[
       measuring('mide-cies',{x:-5850,z:1080},{x:-11200,z:2700},'del centro de la ría hacia las Cíes'),
       {id:'traza-245',kind:'trace',a:{x:-6500,z:2300},course:245,ask:'Desde A, traza el rumbo',why:'El rumbo 245° queda entre el suroeste (225°) y el oeste (270°).'},
@@ -165,6 +185,26 @@ export const lessons=[
         options:['Uno al 256° y otro al 160°','Uno al 256° y otro al 268°','Uno al 256° y otro al 076°'],
         why:'Cuanto más cerca de 90° se corten las líneas, menos te mueve un error pequeño. Con 12° de diferencia casi coinciden, y a 180° son la misma línea.'},
       fixing('vicos-silleiro',{x:-10900,z:8200},['Cabo Vicos','Cabo Silleiro'],'Ahora vas por fuera, camino de Baiona.')
+    ]},
+  {id:'aguja',title:'De aguja a verdadero',about:'Declinación, desvío y corrección total.',
+    brief:'La aguja no señala el norte verdadero. La declinación magnética (dm) es cosa de la Tierra: en la ría, casi 1° al oeste. El desvío (Δ) lo causan los hierros del barco y cambia con el rumbo: viene en su tablilla. Lo que va al este suma y lo que va al oeste resta. Los dos juntos son la corrección total: Ct = dm + Δ.',
+    cases:[
+      {id:'declinacion',kind:'choice',view:[along(rosePlace,225,rosePlace.r*1.5),along(rosePlace,45,rosePlace.r*1.5)],card:'rose',ask:'La rosa dice «'+roseText+'». ¿Qué declinación usarás en 2030?',
+        options:[2030,2024,2027].map(y=>variationText(-(52-(y-2027)*10)/60)),
+        why:'La declinación cambia cada año. Aquí 10\' hacia el este: en tres años, 30\' menos de oeste.'},
+      {id:'total',kind:'choice',view:[centre,...mouth],norths:45,card:45,ask:'Rumbo de aguja 045° y declinación '+signedText(dm)+'. ¿Cuál es la corrección total?',
+        options:[totalOn(45),deviation(45)-dm,-totalOn(45)].map(signedText),
+        why:'En la fila de 045° el desvío es '+signedText(deviation(45))+'. '+sum(45)+'.'},
+      {id:'a-verdadero',kind:'choice',view:[centre,...mouth],norths:225,card:225,ask:'Gobiernas al 225° de aguja, con declinación '+signedText(dm)+'. ¿Qué rumbo verdadero llevas?',
+        options:[225+totalOn(225),225-totalOn(225),225+deviation(225)-dm].map(courseText),
+        why:sum(225)+'. De aguja a verdadero se suma: 225° + '+totalOn(225)+'° = '+courseText(toTrue(225,totalOn(225)))+'.'},
+      {id:'a-aguja',kind:'choice',view:[centre,...mouth],card:180,ask:'En la carta has medido 182° verdadero. ¿Qué rumbo de aguja le das al timonel? Declinación '+signedText(dm)+'.',
+        options:[182-totalOn(180),182+totalOn(180),182].map(courseText),
+        why:sum(180)+'. De verdadero a aguja se hace al revés, restando: 182° − '+totalOn(180)+'° = '+courseText(toCompass(182,totalOn(180)))+'.'},
+      {id:'demora-aguja',kind:'choice',view:[place('Faro de Cíes'),{x:-8200,z:1500}],card:90,ask:'Llevas rumbo de aguja 090° y ves el Faro de Cíes al 260° de aguja. ¿Cuál es la demora verdadera? Declinación '+signedText(dm)+'.',
+        options:[260+totalOn(90),260+totalOn(270),260-totalOn(90)].map(courseText),
+        why:'El desvío se busca con el rumbo del barco, 090°, y no con la demora. '+sum(90)+', y 260° − '+-totalOn(90)+'° = '+courseText(260+totalOn(90))+'.'},
+      compassFixing('fijo-aguja',{x:-9800,z:5800},['Faro de Cíes','Monteferro'],180)
     ]}
 ] as const satisfies readonly ChartLesson[]
 
@@ -172,11 +212,18 @@ export const lessons=[
 export const aboard={id:'abordo',title:'A bordo: ¿dónde estoy?',about:'Toma las demoras navegando y sitúate.',
   brief:'Vas navegando y no sabes dónde estás. Gira la vista hasta centrar un punto de la costa que conozcas y toma su demora. Con dos, vamos a la carta. Tómalas seguidas: el barco no se para.',
   marks:['Faro de Cíes','Torre de Toralla','Monteferro']} as const
+/** On board with the compass: what the sailor has to work out by hand. */
+export function compassSheet(course:number,year?:number){
+  const variationNow=wholeVariation(year),heading=Math.round(compassHeading(course,year))%360,off=deviation(heading)
+  return {heading,row:rowOf(heading),variation:variationNow,exact:variation(year),deviation:off,total:variationNow+off,
+    /** The right one first; then the wrong sign for each half. */
+    options:[...new Set([variationNow+off,off-variationNow,-(variationNow+off),variationNow])].slice(0,3).map(signedText)}
+}
 // Open water from which the three marks are in sight over the land.
 export const waters=[{id:'abordo-ria',x:-8200,z:1500,heading:215},{id:'abordo-sur',x:-9800,z:5800,heading:235}] as const
 export const lessonIds=[...lessons.map(l=>l.id),aboard.id] as const
 export type LessonId=typeof lessonIds[number]
-export const caseIds:readonly string[]=[...lessons.flatMap(l=>l.cases.map(c=>c.id)),...waters.map(w=>w.id)]
+export const caseIds:readonly string[]=[...lessons.flatMap(l=>l.cases.map(c=>c.id)),...waters.flatMap(w=>[w.id,w.id+'-aguja'])]
 
 /** Each case in its order. A miss comes back two cases later, until it is right. */
 export function sitting(cases:readonly Case[]){

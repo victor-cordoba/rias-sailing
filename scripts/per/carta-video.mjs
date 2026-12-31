@@ -1,7 +1,7 @@
 // Films the chart lessons on a phone-sized screen, frame by frame with the
 // page clock stepped, so the clip runs at its real pace on any machine. A
 // round mark shows where the finger is. Writes numbered JPEGs:
-//   PARTE=carta|abordo node scripts/per/carta-video.mjs carpeta [fps]
+//   PARTE=carta|aguja|abordo [AGUJA=1] node scripts/per/carta-video.mjs carpeta [fps]
 //   ffmpeg -framerate 12 -i carpeta/%05d.jpg -c:v libx264 -pix_fmt yuv420p -crf 21 salida.mp4
 import {chromium} from 'playwright-core'
 import {mkdir} from 'node:fs/promises'
@@ -116,10 +116,41 @@ try{
     await film(2.2)
     await press('#carta-card [data-option="0"]')
     await film(2)
+  }else if(part==='aguja'){
+    // The survey of San Simón first, and then the compass work.
+    await click('#carta-list [data-chart=simbolos]')
+    await page.waitForTimeout(800)
+    await film(.3)
+    await press('#carta-card .per-go')
+    await film(2.4)
+    // On to the exercise of San Simón, unseen.
+    for(;;){
+      const id=await page.$eval('#carta-stage',s=>s.dataset.case)
+      if(id==='seca')break
+      const light=await page.evaluate(async id=>{const c=(await import('/src/carta.ts')).lessons[0].cases.find(c=>c.id===id);return c.light},id)
+      if(light){
+        const p=await page.evaluate(async n=>(await import('/src/carta.ts')).place(n),light),v=await view()
+        await page.touchscreen.tap(v.cx+(p.x-v.x)/v.m,v.cy+(p.z-v.z)/v.m)
+      }else await click('#carta-card [data-option="0"]')
+      await click('#carta-next')
+      await page.evaluate(()=>window.tick(16))
+    }
+    await film(2)
+    await press('#carta-card [data-option="0"]')
+    await film(3.5)
+    await click('#carta-leave')
+    await open('aguja')
+    for(const id of ['declinacion','total','a-verdadero']){
+      await film(3)
+      await press('#carta-card [data-option="0"]')
+      await film(2.4)
+      if(id!=='a-verdadero')await click('#carta-next')
+    }
   }else{
+    const compass=process.env.AGUJA==='1'
     await click('#carta-list [data-chart=abordo]')
     await film(3)
-    await press('#carta-card .per-go')
+    await press(compass?'#carta-aguja':'#carta-card .per-go')
     await film(.5)
     // The picture runs some three times faster than the finger at 3x.
     for(const [name,sweep] of [['Faro de Cíes',[-190,-150]],['Torre de Toralla',[190,190,190,190,190]]]){
@@ -138,6 +169,15 @@ try{
     }
     const notes=await page.$$eval('.carta-notebook strong',l=>l.map(e=>parseInt(e.textContent)))
     await press('#carta-card .per-go')
+    if(compass){
+      await film(3)
+      await press('#carta-card [data-option="0"]')
+      for(const i of [0,1]){
+        await film(1.8)
+        notes[i]=await page.$eval('#carta-card [data-option="0"]',b=>parseInt(b.textContent))
+        await press('#carta-card [data-option="0"]')
+      }
+    }
     await film(1)
     await swing(spots.cies,notes[0],1.8)
     await film(.4)

@@ -35,7 +35,10 @@ test('Faros · cada uno repite su ritmo y su número de destellos',()=>{
     return n
   }
   assert.equal(count('Monte Faro',8),2)
-  assert.equal(count('Punta Canabal',20),3)
+  assert.equal(count('Punta Canabal',22),3)
+  assert.equal(count('Illa Boeiro',7),2)
+  assert.equal(count('Punta Robaleira',7.5),2)
+  assert.equal(count('Cangas',5),1)
   assert.equal(count('Cabo Silleiro',15),3)
   assert.equal(count('Monte Agudo',5),1)
   assert.equal(shining([[1,0]],3.99),1)

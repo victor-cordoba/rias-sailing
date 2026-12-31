@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {coastField} from '../src/height-field.ts'
 import {behindLand,landmarks} from '../src/landmarks.ts'
-import {aboard,along,apart,at,caseIds,coordText,courseText,courseTo,cut,distance,fix,key,lessonIds,lessons,lights,merge,mile,milesText,minute,parse,place,progress,sitting,slack,waters} from '../src/carta.ts'
+import {beacons} from '../src/beacons.ts'
+import {compassHeading,deviation,deviationCard,signedText,toCompass,toTrue,totalOn,variation,variationText} from '../src/magnetic.ts'
+import {readSurvey} from '../src/soundings.ts'
+import {aboard,compassSheet,along,apart,at,caseIds,coordText,courseText,courseTo,cut,distance,fix,key,lessonIds,lessons,lights,merge,mile,milesText,minute,parse,place,progress,sitting,slack,waters} from '../src/carta.ts'
 
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
 const {height}=await coastField(await read('vigo'),(await Promise.all(['harbours','cies','alcabre','toralla','baiona','cabos'].map(read))).join('\n'))
@@ -36,13 +39,17 @@ test('Dos demoras se cruzan donde está el barco, y dos paralelas no dan situaci
 })
 test('Los faros llevan su característica como en una carta',()=>{
   const by=Object.fromEntries(lights.map(l=>[l.name,l.text]))
-  assert.equal(by['Faro de Cíes'],'Fl(2) 8s 185m')
-  assert.equal(by['Monte Agudo'],'Fl G 5s 24m')
-  assert.equal(by['Cabo Vicos'],'Fl(3) R 9s 94m')
-  assert.equal(by['Punta Subrido'],'Oc 6s 53m')
-  assert.equal(by['A Guía'],'Oc(2+1) 20s 37m')
-  assert.equal(by['Cabo Silleiro'],'Fl(2+1) 15s 85m')
-  assert.equal(by['Museo do Mar'],'F 18m')
+  assert.equal(by['Faro de Cíes'],'Fl(2) 8s 185m 16M')
+  assert.equal(by['Monte Agudo'],'Fl G 5s 24m 5M')
+  assert.equal(by['Cabo Vicos'],'Fl(3) R 9s 94m 5M')
+  assert.equal(by['Punta Subrido'],'Oc 6s 53m 10M')
+  assert.equal(by['A Guía'],'Oc(2+1) 20s 37m 20M')
+  assert.equal(by['Cabo Silleiro'],'Fl(2+1) 15s 85m 30M')
+  assert.equal(by['Punta Canabal'],'Fl(3) 22s 63m 5M')
+  assert.equal(by['Illa Boeiro'],'Fl(2) R 7s 23m 5M')
+  assert.equal(by['Punta Robaleira'],'Fl(2) WR 7,5s 29m 10/7M')
+  assert.equal(by['Morro de Cangas'],'Fl R 5s 5M')
+  assert.equal(by['Museo do Mar'],undefined,'La luz del museo no es oficial')
 })
 test('Cada ejercicio tiene una sola respuesta buena y explicación',()=>{
   assert.equal(new Set(caseIds).size,caseIds.length)
@@ -105,9 +112,75 @@ test('El progreso se guarda, se lee con cuidado y se junta con otro',()=>{
   assert.deepEqual(saved,{v:1,cases:{'luz-verde':{ok:1,ko:1,at:7}},lessons:{simbolos:{at:7,best:1}}})
   assert.equal(key,'ria-per-carta')
   assert.ok(progress(memory(store.text)).passed('simbolos'))
-  assert.equal(lessonIds.length,6)
+  assert.equal(lessonIds.length,7)
   for(const bad of [null,'','{','[]','{"v":2}','{"v":1,"cases":{"luz-verde":{"ok":-1}},"lessons":{"nada":{"at":1,"best":0}}}'])
     assert.deepEqual(parse(bad),{v:1,cases:{},lessons:{}})
   const both=merge(saved,{v:1,cases:{'luz-verde':{ok:3,ko:0,at:2}},lessons:{simbolos:{at:3,best:0}}})
   assert.deepEqual([both.cases['luz-verde'].ok,both.lessons.simbolos],[3,{at:7,best:0}])
+})
+
+// Independent reference, worked out apart with GeographicLib and the meridian
+// arc of WGS84: rhumb line distance and course between real coordinates.
+const spots={home:[42.25325,-8.87326],cies:[42.214143,-8.914913],vicos:[42.19167,-8.89076],silleiro:[42.1044,-8.8965],guia:[42.25954,-8.70211],agudo:[42.24321,-8.90315]}
+const reference=[['home','cies',5540,218.363],['guia','agudo',16689.5,263.76],['guia','silleiro',23555.5,222.982],['vicos','silleiro',9705.2,182.802],['silleiro','home',16644.9,6.624]]
+const spot=([lat,lon])=>at(0,lat*60,0,-lon*60)
+test('Distancias y rumbos coinciden con la loxodrómica del elipsoide WGS84',()=>{
+  for(const [from,to,metres,course] of reference){
+    const a=spot(spots[from]),b=spot(spots[to])
+    assert.ok(Math.abs(distance(a,b)/metres-1)<.003,from+'-'+to+': '+distance(a,b))
+    // The local grid makes east-west some 0.24 % short: up to 0.14° at 45°.
+    assert.ok(apart(courseTo(a,b),course)<.15,from+'-'+to+': '+courseTo(a,b))
+    // A tenth of a mile and a degree is what the lessons ask for.
+    assert.ok(Math.abs(distance(a,b)-metres)<.05*mile)
+  }
+})
+test('Una situación con demoras de referencia cae a menos de una décima de milla',()=>{
+  // Seen from Silleiro, the two marks lie on their reference bearings.
+  const p=fix(spot(spots.home),6.624,spot(spots.guia),42.982)
+  assert.ok(distance(p,spot(spots.silleiro))<.1*mile,String(distance(p,spot(spots.silleiro))))
+})
+test('Los faros de la carta son los del juego y están donde la ortofoto',()=>{
+  for(const [name,key] of [['Cabo Home','home'],['Faro de Cíes','cies'],['Cabo Vicos','vicos'],['Cabo Silleiro','silleiro'],['A Guía','guia'],['Monte Agudo','agudo']])
+    assert.ok(distance(place(name),spot(spots[key]))<5,name)
+  for(const l of lights){
+    const b=beacons.find(b=>b.code===l.code)
+    assert.deepEqual([b.x,b.z],[l.x,l.z])
+    // No light stands in the sea of the game, but the rock of Boeiro and the dike.
+    if(!['Illa Boeiro','Morro de Cangas'].includes(l.name))assert.ok(height(l.x,l.z)>3,l.name+': '+height(l.x,l.z))
+  }
+})
+test('Declinación, desvío y corrección total con su signo',()=>{
+  // NOAA, WMM-2025, 1 January 2027 at 42.22 N 8.80 W.
+  assert.equal(variation(),-.8674)
+  assert.ok(Math.abs(variation(2029)-(-.8674+2*.16236))<1e-9)
+  assert.equal(variation(2050),variation(2030))
+  assert.equal(variationText(-.8674),"0° 52' W")
+  assert.equal(variationText(1.5),"1° 30' E")
+  assert.equal(signedText(-4),'−4°')
+  assert.equal(deviation(22),-3);assert.equal(deviation(23),-4);assert.equal(deviation(350),-3);assert.equal(deviation(337),0)
+  assert.equal(totalOn(45),-5);assert.equal(totalOn(225),3)
+  for(let c=0;c<360;c+=7)for(const [h] of deviationCard)assert.ok(apart(toCompass(toTrue(c,totalOn(h)),totalOn(h)),c)<1e-9)
+  for(let r=0;r<360;r+=5)assert.ok(apart(toTrue(compassHeading(r),totalOn(compassHeading(r))),r)<=4,'proa '+r)
+})
+test('Los ejercicios de aguja dan lo mismo que la cuenta hecha a mano',()=>{
+  const by=Object.fromEntries(cases.map(c=>[c.id,c]))
+  assert.deepEqual(['declinacion','total','a-verdadero','a-aguja','demora-aguja'].map(id=>by[id].options[0]),["0° 22' W",'−5°','228°','180°','256°'])
+  const f=by['fijo-aguja']
+  for(const m of f.marks)assert.equal((m.compass+2)%360,m.bearing)
+  for(const w of waters){
+    const k=compassSheet(w.heading,2027)
+    assert.equal(k.total,k.variation+k.deviation)
+    assert.equal(toTrue(k.heading,k.total),w.heading)
+    assert.equal(k.options.length,3)
+    assert.equal(k.options[0],signedText(k.total))
+  }
+})
+test('La sonda de San Simón se lee, descubre donde debe y no sale de su ensenada',async()=>{
+  const file=await readFile(new URL('../public/geodata/sansimon.bin',import.meta.url))
+  const sound=await readSurvey(file.buffer.slice(file.byteOffset,file.byteOffset+file.length))
+  // Read from the original 10 m grid at the same places.
+  for(const [x,z,depth] of [[6000,-5300,17.6],[7000,-6500,2.7],[8000,-7600,1.8],[8200,-9800,-2.6],[9000,-6000,-0.3]]){const s=sound(x,z);assert.ok(s.measured&&Math.abs(s.depth-depth)<.6,x+' '+z+': '+s.depth)}
+  assert.equal(sound(-8200,1500),undefined)
+  assert.equal(sound(5290,-12090),undefined)
+  await assert.rejects(readSurvey(new ArrayBuffer(9)))
 })
