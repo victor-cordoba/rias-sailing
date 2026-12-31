@@ -69,7 +69,7 @@
 #star-card .star-go{background:var(--amber);border-color:var(--amber);color:var(--navy);font-weight:700}
 #star-card .star-quiet{min-height:44px;border:0;box-shadow:none;background:none;color:var(--spray)}
 .star-options{display:grid;gap:8px}
-#star-helm{position:absolute;left:var(--edge);right:var(--edge);bottom:calc(var(--base) + 158px);display:flex;justify-content:space-between;pointer-events:none}
+#star-helm{position:absolute;left:var(--edge);right:var(--edge);bottom:calc(var(--base) + var(--card,148px) + 12px);display:flex;justify-content:space-between;pointer-events:none}
 #star-helm[hidden]{display:none}
 #star-helm button{
   pointer-events:auto;min-width:118px;min-height:58px;padding:0 14px;border-radius:18px;border:1px solid #bfe0e266;background:#0d263ed9;color:inherit;

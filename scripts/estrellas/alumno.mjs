@@ -4,7 +4,7 @@
 // buttons. With FALLOS=1 it first gets one question wrong.
 // Usage: node scripts/estrellas/alumno.mjs [ancho alto] · WEBGPU=1 for Dawn.
 // CAPTURAS=dir keeps a picture of each stage. DESDE=lesson starts there.
-// HASTA=lesson stops after it. The page clock is stepped by the student, so
+// HASTA=lesson stops after it, DPR=1 draws faster. The page clock is stepped by the student, so
 // that a machine that draws slowly sails the same leg.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
@@ -18,21 +18,30 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/o
   args:gpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader',
     '--enable-features=Vulkan','--use-vulkan=swiftshader','--disable-vulkan-surface']:
     ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']})
-const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:shots?2:1})
+const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:+(process.env.DPR??(shots?2:1))})
 page.setDefaultTimeout(240000)
 await page.addInitScript(()=>{
   const real=window.requestAnimationFrame.bind(window)
-  let held,clock=0
+  // Three keeps a loop of its own beside the game's: both have to be stepped,
+  // or the light of the night never reaches the materials.
+  let held=[],clock=0
   window.requestAnimationFrame=cb=>{
     if(!window.stepped)return real(now=>{clock=now;cb(now)})
-    held=cb
+    held.push(cb)
     return 0
   }
+  // With `blind` the frame runs whole but nothing is rasterised: long
+  // stretches at the helm need the physics, not the picture.
+  for(const [type,calls] of [['WebGL2RenderingContext',['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']],
+    ['GPURenderPassEncoder',['draw','drawIndexed']]])for(const call of calls){
+    const proto=window[type]?.prototype,draw=proto?.[call]
+    if(draw)proto[call]=function(...a){if(!window.blind)return draw.apply(this,a)}
+  }
   window.tick=ms=>{
-    const cb=held
-    held=undefined
+    const due=held
+    held=[]
     clock+=ms
-    cb?.(clock)
+    for(const cb of due)cb(clock)
   }
 })
 const run=async ms=>{for(let i=0;i<ms/step;i++)await page.evaluate(ms=>window.tick(ms),step)}
@@ -41,7 +50,12 @@ page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error'||/validation error|invalid shader/i.test(m.text()))errors.push(m.text().slice(0,300))})
 if(shots)await mkdir(shots,{recursive:true})
 let n=0
-const snap=async name=>{if(shots)await page.screenshot({path:`${shots}/${String(++n).padStart(2,'0')}-${name}.jpg`,quality:88})}
+const snap=async name=>{
+  if(!shots)return
+  const blind=await page.evaluate(()=>{const was=window.blind;window.blind=false;if(was)window.tick(1);return was})
+  await page.screenshot({path:`${shots}/${String(++n).padStart(2,'0')}-${name}.jpg`,quality:88})
+  await page.evaluate(b=>{window.blind=b},blind)
+}
 const eye=async()=>{
   const [az,alt,fov,utc,heading]=(await page.$eval('#star-stage',s=>s.dataset.eye)).split(' ').map(Number)
   return {az,alt,fov,utc,heading}
@@ -68,7 +82,8 @@ async function find(id){
     await page.mouse.down()
     for(let k=1;k<=4;k++)await page.mouse.move(cx-dx/2+dx*k/4,cy-dy/2+dy*k/4)
     await page.mouse.up()
-    await run(step)
+    // One frame to turn the eye and another to see it drawn.
+    await run(step*2)
   }
   assert.fail('No se puede llevar '+id+' a la vista')
 }
@@ -97,6 +112,9 @@ try{
     await page.tap('#star-card .star-go')
     if(id==='gobernar'){
       const started=Date.now()
+      await page.evaluate(()=>{window.blind=true})
+      await run(step)
+      page.setDefaultTimeout(8000)
       let seen='',down,sim=0
       const press=async way=>{
         if(way===down)return
@@ -150,6 +168,8 @@ try{
         await run(step);sim+=step/1000
       }
       await press(undefined)
+      await page.evaluate(()=>{window.blind=false})
+      page.setDefaultTimeout(240000)
       console.log(id,'hecha en',Math.round(sim),'s de juego,',Math.round((Date.now()-started)/1000),'s de máquina')
     }else{
       let asked=0
@@ -170,7 +190,7 @@ try{
           await page.tap(`#star-card [data-answer="${miss?q.options.find(o=>o!==q.answer):q.answer}"]`)
         }
         await run(2500)
-        assert.equal(await phase(),'explica',q.id+': el toque no cuenta')
+        assert.equal(await phase(),'explica',q.id+': el toque no cuenta '+(await page.$eval('#star-stage',s=>s.dataset.eye)))
         assert.equal((await page.textContent('#star-card h3')).startsWith('✓'),!miss,q.id)
         const c=await box('#star-card')
         assert.ok(c.b<=height&&c.y>=0,q.id+': la explicación no cabe')

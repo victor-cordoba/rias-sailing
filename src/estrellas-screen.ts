@@ -23,7 +23,7 @@ export type StarHost={
 const water={x:-1500,z:-1800},breeze=12
 const signed=(a:number)=>((a+180)%360+360)%360-180
 const clamp=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v))
-const wide=70,runSeconds=9
+const wide=78,runSeconds=9
 const ns='http://www.w3.org/2000/svg'
 
 export function installStars(host:StarHost){
@@ -162,14 +162,15 @@ export function installStars(host:StarHost){
     solved=true
     stage.dataset.phase='explica'
     bar.style.setProperty('--done',String(turn.progress))
-    if(q.kind==='toca'){
-      const v=host.sky.at(q.target,utc)
-      aim={az:azimuth(v),alt:altitude(v)-9}
-    }
     const go=button(turn.done?'Terminar':'Siguiente','star-go',ask,'star-next')
     fill(make('h3',ok?'✓ Bien':q.kind==='toca'?'✗ No es esa':'✗ No',ok?'star-ok':'star-ko'),make('p',q.why),
       ok?undefined:make('p','Esta pregunta vuelve a salir dentro de un momento.','star-small'),go)
     go.focus({preventScroll:true})
+    if(q.kind!=='toca')return
+    // The eye only moves if the star would be left out of view: the figure
+    // that leads to it is part of the answer.
+    const v=host.sky.at(q.target,utc),p=host.spot(v)
+    if(!p||p.x<40||p.x>innerWidth-70||p.y<top.getBoundingClientRect().bottom||p.y>card.getBoundingClientRect().top-24)aim={az:azimuth(v),alt:altitude(v)-9}
   }
   function finish(misses:number){
     marks.pass(lesson,misses)
@@ -223,6 +224,8 @@ export function installStars(host:StarHost){
     shown=run.text()+note
     fill(make('p',run.text(),'star-ask'),note?make('p',note,'star-ko'):undefined,
       button(gaze==='polar'?'Mirar a la proa':'Mirar a la Polar','star-quiet',()=>{glance(gaze==='polar'?'proa':'polar')},'star-glance'))
+    // The two buttons ride on the card, however many lines it takes.
+    turns.style.setProperty('--card',card.offsetHeight+'px')
   }
   const hold=(text:string,label:string,way:number)=>{
     const b=button(text,'',()=>{})

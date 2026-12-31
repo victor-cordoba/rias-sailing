@@ -40,6 +40,8 @@ import {installCourse,isLesson,type LessonId} from './course'
 import {installPer} from './per-screen'
 import {installCrossings} from './per-cruces-screen'
 import {otherBoat} from './per-cruces-view'
+import {installStars} from './estrellas-screen'
+import {sky as starSky} from './estrellas-cielo'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -1203,6 +1205,59 @@ async function launch(){
       previous=performance.now()
       pauseTools()
     }})
+  // Steering by the stars: a stopped game under a clear night, with the
+  // boat, the light and the camera given back as they were.
+  let starKept:typeof perKept
+  const provisional={eye:{az:0,alt:0,fov:70},camera:undefined as import('three').PerspectiveCamera|undefined}
+  const starLessons=installStars({state:()=>s,input:()=>c,sky:starSky,
+    show(){},
+    look(az,alt,fov){Object.assign(provisional.eye,{az,alt,fov})},
+    spot(v){
+      const cam=provisional.camera
+      if(!cam)return
+      const p=cam.position.clone().set(v.x,v.y,v.z).multiplyScalar(4e4).add(cam.position).project(cam)
+      return p.z>1||Math.abs(p.x)>1.3||Math.abs(p.y)>1.3?undefined:{x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2}
+    },
+    under(x,y){
+      const cam=provisional.camera
+      return cam?.position.clone().set(x/innerWidth*2-1,1-y/innerHeight*2,.5).unproject(cam).sub(cam.position).normalize()
+    },
+    enter(){
+      if(!cruise||guide)reset('ria')
+      starKept={s:{...s},c:{...c},paused}
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(false)
+      change('night')
+      film((camera,at,level)=>{
+        provisional.camera=camera
+        const {az,alt,fov}=provisional.eye,a=az*Math.PI/180,b=alt*Math.PI/180
+        camera.position.set(at.x-Math.sin(a)*20,level+4.2,at.z+Math.cos(a)*20)
+        camera.up.set(0,1,0)
+        camera.lookAt(camera.position.x+Math.sin(a)*Math.cos(b),camera.position.y+Math.sin(b),camera.position.z-Math.cos(a)*Math.cos(b))
+        camera.fov=fov
+        camera.updateProjectionMatrix()
+        camera.updateMatrixWorld()
+      })
+    },
+    leave(){
+      film()
+      change(get('light').value)
+      if(starKept){
+        Object.assign(s,starKept.s)
+        Object.assign(c,starKept.c)
+        paused=starKept.paused
+      }
+      starKept=undefined
+      orient(14)
+      previous=performance.now()
+      pauseTools()
+    }})
+  get('open-stars').onclick=()=>{
+    schoolMenu(false)
+    starLessons.open()
+  }
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1771,6 +1826,7 @@ async function launch(){
     }
     per.frame()
     crossings.frame(now)
+    starLessons.frame(now)
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){
