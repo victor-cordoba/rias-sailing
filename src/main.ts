@@ -40,6 +40,7 @@ import {installCourse,isLesson,type LessonId} from './course'
 import {installPer} from './per-screen'
 import {installCrossings} from './per-cruces-screen'
 import {otherBoat} from './per-cruces-view'
+import {installAstrolabe} from './astrolabio-screen'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -1203,6 +1204,32 @@ async function launch(){
       previous=performance.now()
       pauseTools()
     }})
+  // Astrolabe: the same stopped game, seen from the helm and with the sky of the sight.
+  const astrolabe=installAstrolabe({state:()=>s,input:()=>c,scene,film,back:()=>per.open(),
+    sky(sight){
+      const name=sight?sight.body==='sol'?'noon':'night':get('light').value
+      document.body.classList.toggle('dusk',['dawn','sunset','night','storm'].includes(name))
+      change(name)
+    },
+    enter(){
+      if(!cruise||guide)reset('ria')
+      perKept={s:{...s},c:{...c},paused}
+      paused=true
+      stopStroke()
+      pauseTools()
+      look('helm')
+    },
+    leave(){
+      if(perKept){
+        Object.assign(s,perKept.s)
+        Object.assign(c,perKept.c)
+        paused=perKept.paused
+      }
+      perKept=undefined
+      showBoat(false)
+      previous=performance.now()
+      pauseTools()
+    }})
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1771,6 +1798,7 @@ async function launch(){
     }
     per.frame()
     crossings.frame(now)
+    astrolabe.frame(now)
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){

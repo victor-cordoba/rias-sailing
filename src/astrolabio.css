@@ -1,0 +1,39 @@
+/* Astrolabe: the list, the header and the card share the look of the PER. */
+#astro-heading{margin:18px 4px 0;font-size:17px;line-height:1.15}
+#astro-progress{margin:2px 4px 10px;color:var(--spray);font-size:14px}
+#astro-stage #astro-pad{position:absolute;inset:0;pointer-events:auto;touch-action:none;cursor:grab}
+#astro-lens{
+  position:absolute;right:var(--edge);top:calc(var(--top) + 78px);width:132px;margin:0;text-align:center;pointer-events:none}
+#astro-stage[data-body=polar] #astro-lens{right:auto;left:var(--edge)}
+#astro-glass{display:block;width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 3px #d9b36c,0 0 0 4.5px #4c3516,0 6px 18px #0008}
+#astro-label{display:inline-block;margin-top:9px;padding:2px 9px;border-radius:10px;background:#0d263ee6;font-size:12.5px;line-height:18px;font-weight:600}
+#astro-hint{
+  position:absolute;left:var(--edge);top:calc(var(--top) + 84px);margin:0;padding:6px 11px;border-radius:12px;
+  background:var(--amber);color:var(--navy);font-size:14.5px;font-weight:700;pointer-events:none}
+#astro-stage[data-body=polar] #astro-hint{left:auto;right:var(--edge)}
+#astro-hint:empty,#astro-stage[data-phase=brief] #astro-lens{display:none}
+.astro-fine{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:10px;text-align:center;font-size:13px;line-height:1.3;color:var(--spray)}
+.astro-steps{display:grid;grid-template-columns:repeat(2,1fr) minmax(92px,1.6fr) repeat(2,1fr);align-items:center;gap:6px}
+#astro-card :is(.astro-fine,.astro-steps) button{padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#astro-card .astro-steps button{font-size:15px;font-weight:600}
+.astro-value{text-align:center;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--amber)}
+.astro-sums{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0;font-size:15px;line-height:1.3}
+.astro-sums dt{color:var(--sand)}
+.astro-sums dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.astro-sums .astro-got{font-size:19px;color:var(--amber)}
+#astro-card .per-options{grid-template-columns:1fr 1fr}
+#astro-card .per-options button{min-height:52px;padding:0 8px;font-weight:700}
+.astro-turn svg{display:block;width:100%;max-width:280px;margin:auto}
+.astro-turn circle{fill:none;stroke:#bfe0e288;stroke-width:1.2;stroke-dasharray:3 3}
+.astro-turn path{fill:none;stroke:var(--spray);stroke-width:1.6;stroke-linecap:round}
+.astro-turn .star{fill:var(--amber);stroke:none}
+.astro-turn text{font-size:12px;fill:var(--paper)}
+.astro-turn .far{fill:var(--spray)}
+@media (orientation:landscape) and (max-height:520px){
+  #astro-lens{top:calc(var(--top) + 62px);right:auto;left:calc(var(--edge) + 8px)}
+  #astro-glass{width:112px;height:112px}
+  #astro-lens{width:112px}
+  #astro-hint,#astro-stage[data-body=polar] #astro-hint{left:calc(var(--edge) + 136px);right:auto;top:calc(var(--top) + 66px)}
+  #astro-card{max-height:calc(100dvh - var(--top) - 76px);overflow:auto}
+  .astro-sums{font-size:14px}
+}
