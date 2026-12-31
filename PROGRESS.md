@@ -578,3 +578,5 @@ La 0.36.0 (`d987581`, huella `2f14ba41f159`; documentos en `e2f2d6f`) es la vers
 Chocaron `docs/JUGAR.md`, `docs/PARAMETROS.md`, `docs/PENDIENTES.md`, `docs/CONTRATOS.md`, `public/FUENTES.txt`, `index.html` y `src/main.ts`; se conserva lo de todas las ramas.
 
 821 pruebas de Node, tipos y compilación. Con WebGL, un alumno simulado en 390×844 hace enteras las seis lecciones nocturnas y la travesía, las cinco pruebas del astrolabio, las cinco lecciones de estrellas, las siete de carta y las tres de cruces; también el firmamento y la suite de mandos en móvil, escritorio y apaisado. Con WebGPU por software, sin errores de consola: inicio, menú, firmamento, noche, noche con el tiempo real encendido, puesta, los cuatro barcos, a bordo del J/80 y del Oceanis, regata, vuelco, Gaspar, Fariña, Vigo, «¿Quién se aparta?», la Polar con el astrolabio y «De aguja a verdadero». No se repitieron tableta, rescate, viaje, islas, travesía, flota, tripulación ni cámaras. Sin probar en iPhone ni iPad reales.
+
+Publicada a las 20:53 UTC en `7be10bd`. `/version.json` da 0.37.0 y `0bb4547a8676`; la portada, los JS y los CSS servidos son iguales a los de `dist`.
