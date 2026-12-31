@@ -39,7 +39,11 @@ import {beating,beatStart,gybing,gybeStart,trimming,trimStart} from './lessons'
 import {installCourse,isLesson,type LessonId} from './course'
 import {installPer} from './per-screen'
 import {installCrossings} from './per-cruces-screen'
+import {installStars} from './estrellas-screen'
+import {lookPast} from './estrellas-view'
+import {sky as starSky} from './estrellas-cielo'
 import {otherBoat} from './per-cruces-view'
+import {installFirmament} from './firmament-screen'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -112,7 +116,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,scene,seaGrid,seen,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
+  const {renderer,scene,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -597,6 +601,7 @@ async function launch(){
   }
   function realOff(why:string){
     get('real-weather').value='off'
+    heavens.clock()
     assistance()
     realSay(why)
   }
@@ -633,6 +638,7 @@ async function launch(){
     // Tours, races, lessons and a night at anchor keep their own weather.
     if(!following())return
     const want=controlsFor(current,at)
+    heavens.clock(at)
     setting('light',want.light)
     setting('wind',String(want.wind))
     setting('wind-from',String(want.from))
@@ -650,6 +656,7 @@ async function launch(){
       realWeather(performance.now())
     }else{
       realSay('')
+      heavens.clock()
       assistance()
     }
   }
@@ -1203,6 +1210,59 @@ async function launch(){
       previous=performance.now()
       pauseTools()
     }})
+  // Steering by the stars: a stopped game under the real night, with the
+  // boat, the light and the camera given back as they were.
+  let starKept:typeof perKept
+  const starLessons=installStars({state:()=>s,input:()=>c,sky:starSky,
+    show:heavens.show,spot:heavens.spot,under:heavens.under,
+    // The eye stands astern of the boat, on the far side of what it looks at.
+    look:(az,alt,fov)=>film((camera,at,level)=>lookPast(camera,at,level,az,alt,fov)),
+    enter(){
+      if(!cruise||guide)reset('ria')
+      starKept={s:{...s},c:{...c},paused}
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(false)
+    },
+    leave(){
+      film()
+      heavens.hide()
+      if(starKept){
+        Object.assign(s,starKept.s)
+        Object.assign(c,starKept.c)
+        paused=starKept.paused
+      }
+      starKept=undefined
+      orient(14)
+      previous=performance.now()
+      pauseTools()
+    }})
+  get('open-stars').onclick=()=>{
+    schoolMenu(false)
+    starLessons.open()
+  }
+  // The sky screen: the game stops, the boat hides and the night is the real one.
+  let skyWasPaused=true
+  const firmament=installFirmament({...heavens,
+    enter(){
+      if(!cruise||guide)reset('ria')
+      skyWasPaused=paused
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(false)
+    },
+    leave(){
+      paused=skyWasPaused
+      orient(14)
+      previous=performance.now()
+      pauseTools()
+    }})
+  get('open-sky').onclick=()=>{
+    schoolMenu(false)
+    firmament.open()
+  }
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1771,6 +1831,8 @@ async function launch(){
     }
     per.frame()
     crossings.frame(now)
+    starLessons.frame(now)
+    firmament.frame(now)
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){
