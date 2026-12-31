@@ -116,6 +116,12 @@ El **Firmamento** enseña las estrellas, los planetas y la Luna que hay de verda
 
 **Guiarse por las estrellas** son cinco lecciones. Empiezas buscando la Polar y acabas llevando el barco sin compás, una hora con cada estrella.
 
+| ![Un astrolabio de latón colgado a bordo, con el punto de luz del Sol en la lupa](docs/galeria/escuela-astrolabio.jpg) | ![Un arrastrero de noche en la ría, con sus luces verde y blanca, y un dibujo que enseña hacia dónde va](docs/galeria/escuela-noche.jpg) |
+| :---: | :---: |
+| Mide el Sol y la Polar con un **astrolabio** | Lee las luces en la **navegación nocturna** |
+
+Con el **astrolabio** averiguas tu latitud como en el siglo XVI, en calma o con marejada. En **Navegación nocturna** reconoces faros, boyas y barcos por sus luces, y al final cruzas la ría de noche con el J/80.
+
 <a name="escuela"></a>
 
 ## Para quien se saca el PER
@@ -124,7 +130,7 @@ El **Firmamento** enseña las estrellas, los planetas y la Luna que hay de verda
 | :---: | :---: | :---: | :---: |
 | **Las partes del barco**, tocándolas | **Quién cede el paso**, con trece segundos para decidir | **La carta**: coordenadas, distancias y rumbos con el dedo | **A bordo**: toma dos demoras y averigua dónde estás |
 
-El **Entrenamiento PER** sigue el temario oficial y repite lo que fallas. De momento cubre las partes del barco, los cruces entre veleros y la carta de navegación. No sustituye a un curso.
+El **Entrenamiento PER** sigue el temario oficial y repite lo que fallas. De momento cubre las partes del barco, los cruces entre veleros y la carta de navegación, también con rumbos de aguja, declinación y desvío. Los faros de la carta llevan el ritmo de la lista oficial del Puerto de Vigo. No sustituye a un curso.
 
 <a name="farina"></a>
 
@@ -145,7 +151,7 @@ Una carrera nocturna por una ría inventada. Lleva los fardos a la playa antes d
 - **A tu aire.** Abre **Ajustes → Salida** y elige un puerto o toca un punto en la carta. La caña gira la proa hacia la banda contraria y la rueda hacia la misma. Tira del cabo hacia abajo para cazar la mayor y hacia arriba para amollar.
 - **Con piloto.** Toca la insignia, elige **Paseos con piloto** y deja que el barco te lleve a Cangas, San Simón, las Cíes o Baiona. **▶▶** acelera el tiempo. Toca la caña para tomar el mando.
 - **En la escuela.** Toca la insignia y abre **Escuela de vela**, un curso de tres lecciones guiadas paso a paso: rumbos y velas, trasluchar y ceñir hasta la boya. O practica suelto **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor** (en un pantalán de prácticas o en los puertos de Vigo y Baiona), **Persona al agua** o **Practicar vuelco**.
-- **Con las estrellas.** Toca la insignia y abre **Cielo y navegación**: dentro están **Firmamento** y **Guiarse por las estrellas**. Para estudiar, **Entrenamiento PER**.
+- **Con las estrellas.** Toca la insignia y abre **Cielo y navegación**: dentro están **Firmamento**, **Guiarse por las estrellas** y **Navegación nocturna**. Para estudiar, **Entrenamiento PER**, que al final trae el astrolabio.
 - **Con parada.** El juego guarda la travesía en tu dispositivo para que sigas otro día. En **Ajustes → Imagen** puedes guardar una copia para jugar sin red.
 - **Con compañía.** Sal a [navegar con arroaces](https://sailing.victorcordoba.com/?avistamiento=arroaces) o busca [a Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
@@ -167,8 +173,10 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 - **26 salidas** de San Simón a Baiona y las Cíes, y **8 paseos con piloto**.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
-- **Entrenamiento PER**: partes del barco, preferencias de paso entre veleros y seis lecciones de carta de navegación.
+- **Entrenamiento PER**: partes del barco, preferencias de paso entre veleros y siete lecciones de carta de navegación, con la corrección total.
 - **Firmamento** interactivo con el cielo real de la ría, y cinco lecciones para **guiarse por las estrellas**.
+- **Navegar con astrolabio**: cinco pruebas para sacar la latitud del Sol y de la Polar.
+- **Navegación nocturna**: seis lecciones de faros, boyas y luces de barcos, y una travesía de noche.
 - **Maniobras**: izar y arriar, rizos, spinnaker con seis diseños, fondeo con cadena o cabo, segunda ancla y noche al ancla, motor y atraque de costado o de popa, también en el Náutico de Vigo y en el Monte Real de Baiona.
 - **El mar manda**: viento por procedencia, abrigo de los montes, marea, poco fondo donde se encalla y un aparejo que choca con muelles y puentes.
 - **Averías y rescates**: vuelco y adrizado, persona al agua, vía de agua, fallo eléctrico y niebla súbita.

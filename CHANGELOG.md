@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.37.0 · Astrolabio, navegación nocturna y estrellas más redondas
+
+- **Navegar con astrolabio**. En **Entrenamiento PER**, cinco pruebas para sacar la latitud como en el siglo XVI: el Sol a mediodía y la Polar de noche, en calma y con marejada, y tres medidas en el Atlántico sin decirte dónde estás. Cuelgas el instrumento, giras la alidada con el dedo y lees los grados con la lupa.
+- **Navegación nocturna**. En **Cielo y navegación**, seis lecciones: faros por su ritmo, boyas de canal, cardinales y peligros, qué barco es, hacia dónde va y quién se aparta. Después, una travesía de noche con el J/80 de unos siete minutos.
+- **Estrellas redondas**. Ya no se ven como cuadraditos: son puntos suaves, y las más brillantes tienen halo. En el firmamento, las líneas de las figuras se paran antes de tocar las estrellas.
+- **Cielo más certero**. Cada estrella y cada planeta tienen el brillo y el color que les corresponden, y se apagan y enrojecen cerca del horizonte. Con **Tiempo real de la ría**, la ficha de la noche dice la luna que hay. Se corrigen textos de las lecciones, como el sentido en que gira la Osa Menor.
+- **Cartas más certeras**. Lección nueva, **De aguja a verdadero**, con declinación y desvío, y demoras de aguja a bordo. Los fondos de San Simón salen en la carta de una sonda de la Xunta.
+- **Faros con el ritmo oficial** del Puerto de Vigo, en el juego y en la carta. Cambian Punta Canabal, Illa Boeiro y Cangas, y la carta precisa Punta Robaleira.
+- Todo es para aprender jugando y no sirve para navegar de verdad.
+
 ## 0.36.0 · Firmamento, guiarse por las estrellas y cartas de navegación
 
 - **Firmamento**. En el menú del logo, dentro de **Cielo y navegación**, se abre la noche de verdad que se ve desde la ría, con sus estrellas, los planetas y la Luna en su fase. Eliges día y hora, miras con el dedo y, al tocar una estrella, una constelación, un planeta o la Luna, una ficha te cuenta qué es, para qué sirve en la mar y dónde está ahora. Hay buscador y puedes mostrar u ocultar figuras y nombres.

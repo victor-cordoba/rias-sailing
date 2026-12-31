@@ -120,11 +120,14 @@ Versiones 0.34.0 y 0.35.0.
 
 ### Día 7 · 31 de diciembre · Mirar arriba
 
-Versión 0.36.0.
+Versiones 0.36.0 y 0.37.0.
 
 - **Firmamento**: el cielo real de la ría, con estrellas, planetas y Luna que explican para qué sirven en la mar.
 - **Guiarse por las estrellas**: cinco lecciones, de encontrar la Polar a llevar el barco sin compás.
-- **Cartas de navegación** en el Entrenamiento PER: seis lecciones, la última a bordo y con prismáticos.
+- **Cartas de navegación** en el Entrenamiento PER: seis lecciones, la última a bordo y con prismáticos. Con la 0.37.0 son siete: entra el paso de aguja a verdadero.
+- **Navegar con astrolabio**: la latitud, con el Sol a mediodía y con la Polar, en calma y con marejada.
+- **Navegación nocturna**: faros, boyas y barcos por sus luces, y una travesía de noche.
+- **Estrellas más redondas**, con su halo, y con el brillo y el color que les tocan.
 
 Se ve en [El cielo y la carta](#cielo).
 
@@ -319,6 +322,14 @@ flowchart LR
 
 ![A la izquierda, una demora al Faro de Cíes con los prismáticos; a la derecha, dos demoras que se cruzan en la carta](proceso/demora-y-carta.jpg)
 
+**Estrellas que no parecen píxeles.** Las débiles ocupaban un par de píxeles y se veían cuadradas. Ahora ninguna baja del tamaño en que un punto sale redondo, y lo que gana en ancho lo pierde en luz. Las brillantes llevan un halo suave, y las líneas de las figuras se paran antes de tocarlas.
+
+![El astrolabio a bordo, con el Sol de mediodía y con la Polar](proceso/astrolabio-sol-y-polar.jpg)
+
+**El astrolabio** está modelado con las proporciones de una pieza del museo de Greenwich. Sus once medidas se compararon con el Observatorio Naval de Estados Unidos: difieren menos de medio minuto.
+
+**La noche.** El ritmo de los faros sale de la lista de la Autoridad Portuaria de Vigo, y las luces de los barcos, del reglamento de abordajes. Al contrastarlos, tres faros cambiaron de ritmo. En el primer vídeo de prueba los montes parecían iluminados de día: era un fallo de la grabación, no del juego.
+
 **La carta la dibuja el juego.** Usa su propio relieve y los fondos de EMODnet, sin copiar ninguna carta oficial. En la última lección el barco navega de verdad: apuntas a dos sitios de la costa, trazas las dos líneas y el juego te enseña dónde estabas.
 
 **Un alumno que no sabe nada.** Cada lección la hace antes un programa que solo obedece lo que pone en pantalla. Si se atasca, se corrige el texto.
@@ -405,7 +416,7 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 
 ## Cómo lo probamos
 
-- **787 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
+- **821 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.

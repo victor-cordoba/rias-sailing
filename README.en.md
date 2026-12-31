@@ -118,6 +118,12 @@ The terrain and aerial photos are real data. You can also sail around Cangas, Al
 
 **Guiarse por las estrellas** (steering by the stars) is a set of five lessons. You start by looking for the Pole Star and end up steering without a compass, one hour per star.
 
+| ![A brass astrolabe hanging on board, with the spot of sunlight in the magnifier](docs/galeria/escuela-astrolabio.jpg) | ![A trawler at night in the ría, showing green over white, and a small diagram of where it is heading](docs/galeria/escuela-noche.jpg) |
+| :---: | :---: |
+| Measure the Sun and the Pole Star with an **astrolabe** | Read the lights in **night sailing** |
+
+With the **astrolabe** you work out your latitude as sailors did in the 16th century, in calm or in a swell. **Navegación nocturna** (night sailing) teaches you to tell lighthouses, buoys and boats by their lights, and ends with a night crossing of the ría in the J/80.
+
 <a name="escuela"></a>
 
 ## Studying for your licence
@@ -126,7 +132,7 @@ The terrain and aerial photos are real data. You can also sail around Cangas, Al
 | :---: | :---: | :---: | :---: |
 | **Parts of the boat**, by touching them | **Who gives way**, with thirteen seconds to decide | **The chart**: coordinates, distances and courses with your finger | **On board**: take two bearings and work out where you are |
 
-**Entrenamiento PER** follows the official syllabus of the PER, the Spanish recreational skipper licence, and brings back whatever you get wrong. So far it covers the parts of the boat, crossings between sailing boats and chart work. It does not replace a course.
+**Entrenamiento PER** follows the official syllabus of the PER, the Spanish recreational skipper licence, and brings back whatever you get wrong. So far it covers the parts of the boat, crossings between sailing boats and chart work, including compass courses, variation and deviation. The lighthouses on the chart flash as in the official list of the Port of Vigo. It does not replace a course.
 
 <a name="farina"></a>
 
@@ -149,7 +155,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 - **On your own.** Open **Ajustes → Salida** (Settings → Departure) and choose a harbour, or tap a point on the chart. The tiller turns the bow the opposite way and the wheel turns it the same way. Pull the rope down to sheet in and push it up to ease.
 - **With a pilot.** Choose **Paseos guiados** (guided trips) and let the boat take you to Cangas, San Simón, the Cíes or Baiona. **▶▶** speeds up time. Touch the tiller to take over.
 - **At school.** Tap the badge and open **Escuela de vela**, a course of three lessons guided step by step: points of sail, gybing and beating up to the buoy. Or practise on your own with **A la boya** (reach the buoy), **Practicar virada** (tacking), **Virar desde cubierta** (tacking from the deck), **Atracar a motor** (docking, at a practice pontoon or in the harbours of Vigo and Baiona), **Persona al agua** (man overboard) or **Practicar vuelco** (capsizing).
-- **By the stars.** Tap the badge and open **Cielo y navegación** (sky and navigation) for **Firmamento** (night sky) and **Guiarse por las estrellas** (steering by the stars). To study, **Entrenamiento PER**.
+- **By the stars.** Tap the badge and open **Cielo y navegación** (sky and navigation) for **Firmamento** (night sky), **Guiarse por las estrellas** (steering by the stars) and **Navegación nocturna** (night sailing). To study, **Entrenamiento PER**, which has the astrolabe at the end.
 - **With a break.** The game saves your trip on your device so you can carry on another day. In **Ajustes → Imagen** (Settings → Image) you can store a copy to play offline.
 - **With company.** Go [sailing with dolphins](https://sailing.victorcordoba.com/?avistamiento=arroaces) or look for [Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 
@@ -171,8 +177,10 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 - **26 starting points** from San Simón to Baiona and the Cíes, and **8 guided trips**.
 - **Racing** with four J/80s: right-of-way rules, penalties, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
-- **PER licence training**: parts of the boat, right of way between sailing boats and six chart lessons.
+- **PER licence training**: parts of the boat, right of way between sailing boats and seven chart lessons, with compass error.
 - **An interactive night sky** with the real stars over the ría, and five lessons on **steering by the stars**.
+- **Astrolabe**: five tests to find your latitude from the Sun and the Pole Star.
+- **Night sailing**: six lessons on lighthouses, buoys and boat lights, and a night passage.
 - **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring on chain or rope, a second anchor and a night at anchor, engine and docking alongside or stern-to, also at the Náutico in Vigo and the Monte Real in Baiona.
 - **The sea decides**: wind, shelter behind the hills, tide, shallows where you run aground and a rig that hits piers and bridges.
 - **Breakdowns and rescues**: capsize and righting, man overboard, leaks, electrical failure and sudden fog.

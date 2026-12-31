@@ -120,11 +120,14 @@ Versions 0.34.0 and 0.35.0.
 
 ### Day 7 · 31 December · Looking up
 
-Version 0.36.0.
+Versions 0.36.0 and 0.37.0.
 
 - **Night sky** (*Firmamento*): the real sky over the ría, with stars, planets and a Moon that explain what they are for at sea.
 - **Steering by the stars**: five lessons, from finding the Pole Star to sailing without a compass.
-- **Chart work** in the PER licence training: six lessons, the last one on board with binoculars.
+- **Chart work** in the PER licence training: six lessons, the last one on board with binoculars. Version 0.37.0 makes it seven, with the step from compass to true.
+- **Astrolabe**: latitude from the noon Sun and the Pole Star, in calm and in a swell.
+- **Night sailing**: lighthouses, buoys and boats by their lights, and a night passage.
+- **Rounder stars**, with a soft glow and the brightness and colour each one should have.
 
 See [The sky and the chart](#cielo).
 
@@ -327,6 +330,14 @@ flowchart LR
 
 ![On the left, a bearing on the Cíes lighthouse through the binoculars; on the right, two bearings crossing on the chart](proceso/demora-y-carta.jpg)
 
+**Stars that do not look like pixels.** The faint ones were a couple of pixels wide and looked square. Now none is drawn smaller than the size at which a dot comes out round, and what it gains in width it loses in light. Bright stars have a soft glow, and the lines of the figures stop short of them.
+
+![The astrolabe on board, with the noon Sun and with the Pole Star](proceso/astrolabio-sol-y-polar.jpg)
+
+**The astrolabe** follows the proportions of a piece in the Greenwich museum. Its eleven sights were compared with the US Naval Observatory: they differ by less than half a minute.
+
+**The night.** Lighthouse rhythms come from the list of the Port Authority of Vigo, and boat lights from the collision regulations. Checking them changed the rhythm of three lighthouses. In the first test video the hills looked lit by daylight: the recording was wrong, not the game.
+
 **The game draws the chart itself.** It uses its own terrain and the EMODnet seabed, without copying any official chart. In the last lesson the boat really sails: you aim at two places on the coast, draw the two lines and the game shows you where you were.
 
 **A pupil who knows nothing.** Every lesson is first taken by a program that only obeys what is on screen. If it gets stuck, the text is corrected.
@@ -413,7 +424,7 @@ Almost everything was done more than once. These are game screenshots, nearly al
 
 ## How we tested it
 
-- **787 automated tests** for physics, coast, collisions, racing, models, sky and chart.
+- **821 automated tests** for physics, coast, collisions, racing, models, sky and chart.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.

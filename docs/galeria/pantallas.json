@@ -12,6 +12,8 @@
 "escuela-orion":{"grupo": "Escuela", "pie": "Orión en el Firmamento, con su ficha"},
 "escuela-polar":{"grupo": "Escuela", "pie": "La Polar desde el Carro"},
 "escuela-estrella":{"grupo": "Escuela", "pie": "Gobernar hacia Aldebarán, sin compás"},
+"escuela-astrolabio":{"grupo": "Escuela", "pie": "Navegar con astrolabio: el punto de luz del Sol"},
+"escuela-noche":{"grupo": "Escuela", "pie": "Navegación nocturna: un arrastrero por sus luces"},
 "escuela-partes":{"grupo": "Escuela", "pie": "Entrenamiento PER: las partes del barco"},
 "escuela-cruce":{"grupo": "Escuela", "pie": "Entrenamiento PER: quién cede el paso"},
 "escuela-carta":{"grupo": "Escuela", "pie": "Entrenamiento PER: trazar un rumbo en la carta"},
