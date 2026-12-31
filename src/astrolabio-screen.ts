@@ -364,7 +364,7 @@ export function installAstrolabe(host:AstrolabeHost){
     const metal=ctx.createRadialGradient(r,r,hole*.92,r,r,hole*1.9)
     metal.addColorStop(0,'#c9974a00');metal.addColorStop(.12,'#c9974acc');metal.addColorStop(.42,'#8a642ccc');metal.addColorStop(.62,'#5b4120aa');metal.addColorStop(1,'#5b412000')
     ctx.fillStyle=metal
-    ctx.beginPath();ctx.arc(r,r,hole*1.9,0,7);ctx.arc(r,r,hole*.92,0,7,true);ctx.fill()
+    ctx.beginPath();ctx.arc(r,r,hole*1.9,0,Math.PI*2);ctx.moveTo(r+hole*.92,r);ctx.arc(r,r,hole*.92,0,Math.PI*2,true);ctx.fill()
     if(lesson!.help){
       ctx.font='600 '+n*.062+'px system-ui,sans-serif'
       ctx.fillStyle='#fff'

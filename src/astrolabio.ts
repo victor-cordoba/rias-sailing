@@ -16,10 +16,10 @@ const ria={lat:42.21,lon:-8.95}
 const sun=(id:string,day:string,at:Place=ria,where?:string):Sight=>({id,body:'sol',at,where,utc:noon(Date.parse(day+'T12:00:00Z'),at)})
 const pole=(id:string,when:string,at:Place=ria,where?:string):Sight=>({id,body:'polar',at,where,utc:Date.parse(when+':00Z')})
 export const lessons=[
-  {id:'sol-calma',title:'El Sol, con la mar en calma',about:'Mide su altura a mediodía y saca la latitud',roll:1.2,help:true,
+  {id:'sol-calma',title:'El Sol, en calma',about:'Mide su altura a mediodía y saca la latitud',roll:1.2,help:true,
     brief:'A mediodía el Sol llega a lo más alto del día. Con esa altura y la fecha se sabe la latitud: lo lejos que estás del ecuador.',
     sights:[sun('sol-abril','2027-04-20'),sun('sol-noviembre','2027-11-10')]},
-  {id:'polar-calma',title:'La Polar, con la mar en calma',about:'De noche, su altura es casi tu latitud',roll:1.2,help:true,
+  {id:'polar-calma',title:'La Polar, en calma',about:'De noche, su altura es casi tu latitud',roll:1.2,help:true,
     brief:'La Polar está casi encima del polo norte. Su altura sobre el horizonte es casi tu latitud: solo hay que corregir un poco.',
     sights:[pole('polar-enero','2027-01-15T21:00'),pole('polar-junio','2027-06-20T23:30')]},
   {id:'sol-marejada',title:'El Sol, con marejada',about:'El barco se balancea y el punto de luz no para',roll:7,help:false,

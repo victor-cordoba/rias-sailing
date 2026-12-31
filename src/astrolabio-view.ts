@@ -4,6 +4,7 @@
 // Greenwich, object 42233): rim a quarter of the radius, arms 0.18, vanes at 0.6.
 // The model is ours. Millimetres here; the group is scaled to metres.
 import * as T from 'three/webgpu'
+import {float,normalView,positionView,texture,uniform,uv,vec3} from 'three/tsl'
 import {mergeVertices,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
 
 const R=90,inner=66,arm=8,vane=54,hang=74
@@ -191,8 +192,22 @@ export function astrolabe(){
     ctx.fillRect(0,0,512,512)
   },false)
   const plain=sheet(1024,ctx=>bronze(ctx,1024,.8),true)
-  const metal=(map:T.Texture,bump?:T.Texture)=>new T.MeshStandardMaterial({map,roughnessMap:wear,roughness:.56,metalness:.92,
-    bumpMap:bump??null,bumpScale:1.4,emissiveMap:map,emissive:0xffb468,emissiveIntensity:0})
+  // The lantern of the night hangs beside the eye, up and to the left. Worked
+  // out here and not as a light of the scene, which would make every material
+  // of the game compile again.
+  const flame=uniform(0)
+  const lit=(map:T.Texture,shine:number)=>{
+    const way=vec3(-.16,.13,-.1).sub(positionView),far=way.length(),towards=way.div(far)
+    const facing=normalView.dot(towards).max(0),half=towards.sub(positionView.normalize()).normalize()
+    const gleam=normalView.dot(half).max(0).pow(26).mul(shine)
+    const near=float(.105).div(far.mul(far).add(.02))
+    return texture(map,uv()).rgb.mul(facing.mul(.35).add(gleam).add(.035)).mul(vec3(1,.74,.46)).mul(near).mul(flame)
+  }
+  const metal=(map:T.Texture,bump?:T.Texture)=>{
+    const m=new T.MeshStandardNodeMaterial({map,roughnessMap:wear,roughness:.56,metalness:.92,bumpMap:bump??null,bumpScale:1.4})
+    m.emissiveNode=lit(map,.85)
+    return m
+  }
   const face=metal(skin,relief),bare=metal(plain)
   // The blue of the sky turns bronze green; its own tone is warmed to match the piece.
   face.color.set(0xffe2b4)
@@ -238,7 +253,8 @@ export function astrolabe(){
   },true)
   rope.wrapS=rope.wrapT=T.RepeatWrapping
   rope.repeat.set(60,1)
-  const twine=new T.MeshStandardMaterial({map:rope,roughness:.95,emissiveMap:rope,emissive:0xffb468,emissiveIntensity:0})
+  const twine=new T.MeshStandardNodeMaterial({map:rope,roughness:.95})
+  twine.emissiveNode=lit(rope,0)
   const top=R+49.5
   for(const s of [-1,1]){
     const path=new T.CatmullRomCurve3([[0,-3.4,-3.6*s],[s*1.2,-1,-4.4*s],[s*2,5,-2*s],[s*1.7,16,0],[s*1.5,60,0],[s*1.5,hang*3,0]].map(p=>new T.Vector3(...p as [number,number,number])))
@@ -269,7 +285,7 @@ export function astrolabe(){
     turn(height:number,side:number){bar.rotation.z=(side<0?180-height:height)*rad},
     /** Light of a lantern on the metal, for the night. */
     lantern(on:boolean){
-      for(const m of [face,bare,twine])m.emissiveIntensity=on?.34:0
+      flame.value=on?1:0
     }}
 }
 export type Astrolabe=ReturnType<typeof astrolabe>

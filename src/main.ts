@@ -41,6 +41,7 @@ import {installPer} from './per-screen'
 import {installCrossings} from './per-cruces-screen'
 import {otherBoat} from './per-cruces-view'
 import {installAstrolabe} from './astrolabio-screen'
+import {installFirmament} from './firmament-screen'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -113,7 +114,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,scene,seaGrid,seen,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
+  const {renderer,scene,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -598,6 +599,7 @@ async function launch(){
   }
   function realOff(why:string){
     get('real-weather').value='off'
+    heavens.clock()
     assistance()
     realSay(why)
   }
@@ -634,6 +636,7 @@ async function launch(){
     // Tours, races, lessons and a night at anchor keep their own weather.
     if(!following())return
     const want=controlsFor(current,at)
+    heavens.clock(at)
     setting('light',want.light)
     setting('wind',String(want.wind))
     setting('wind-from',String(want.from))
@@ -651,6 +654,7 @@ async function launch(){
       realWeather(performance.now())
     }else{
       realSay('')
+      heavens.clock()
       assistance()
     }
   }
@@ -1207,8 +1211,10 @@ async function launch(){
   // Astrolabe: the same stopped game, seen from the helm and with the sky of the sight.
   const astrolabe=installAstrolabe({state:()=>s,input:()=>c,scene,film,back:()=>per.open(),
     sky(sight){
-      const name=sight?sight.body==='sol'?'noon':'night':get('light').value
-      document.body.classList.toggle('dusk',['dawn','sunset','night','storm'].includes(name))
+      const night=sight?.body==='polar',name=sight?'noon':get('light').value
+      document.body.classList.toggle('dusk',night||['dawn','sunset','night','storm'].includes(name))
+      if(night)return heavens.show(sight.utc,sight.at.lat,sight.at.lon)
+      heavens.hide()
       change(name)
     },
     enter(){
@@ -1230,6 +1236,27 @@ async function launch(){
       previous=performance.now()
       pauseTools()
     }})
+  // The sky screen: the game stops, the boat hides and the night is the real one.
+  let skyWasPaused=true
+  const firmament=installFirmament({...heavens,
+    enter(){
+      if(!cruise||guide)reset('ria')
+      skyWasPaused=paused
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(false)
+    },
+    leave(){
+      paused=skyWasPaused
+      orient(14)
+      previous=performance.now()
+      pauseTools()
+    }})
+  get('open-sky').onclick=()=>{
+    schoolMenu(false)
+    firmament.open()
+  }
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1799,6 +1826,7 @@ async function launch(){
     per.frame()
     crossings.frame(now)
     astrolabe.frame(now)
+    firmament.frame(now)
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){

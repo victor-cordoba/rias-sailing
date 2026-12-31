@@ -10,8 +10,8 @@ import {mkdir} from 'node:fs/promises'
 const gpu=process.env.WEBGPU==='1',shots=process.env.CAPTURAS
 const [width=390,height=844]=process.argv.slice(2).map(Number)
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/opt/pw-browsers/chromium',
-  args:gpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader',
-    '--enable-features=Vulkan','--use-vulkan=swiftshader','--disable-vulkan-surface']:
+  args:gpu?['--headless=new','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-webgpu-adapter=swiftshader',
+    '--enable-features=Vulkan','--use-vulkan=swiftshader','--use-angle=vulkan']:
     ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']})
 const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:shots?2:1})
 page.setDefaultTimeout(240000)
@@ -56,12 +56,12 @@ try{
     await run(300)
     await snap(l.id+'-antes')
     await page.tap('#astro-card .per-go')
-    for(;;){
-      await run(300)
+    for(let sight=1;;sight++){
+      await run(300,150)
       let d=await data()
       const fact=l.sights[d.sight]
       await snap(d.sight+'-colgado')
-      await run(6000,250)
+      await run(6000,500)
       // Turns the alidade with the finger, in several strokes.
       for(let go=0;go<8;go++){
         d=await data()
@@ -77,13 +77,13 @@ try{
           for(let i=1;i<=6;i++)await page.mouse.move(...at(+d.aim+miss*i/6))
           await page.mouse.up()
         }
-        await run(200)
+        await run(200,200)
       }
       d=await data()
       assert.ok(Math.abs(fact.height-+d.aim)<.12,'No apunta: '+d.aim+' de '+fact.height)
       await snap(d.sight+'-apuntado')
       await page.tap('#astro-read')
-      await run(200)
+      await run(200,200)
       const want=Math.round((+d.aim+(slips?2:0))*6)/6
       let now=Math.floor(+d.aim/10)*10
       const press=async i=>{const b=await page.locator('.astro-steps button').nth(i).boundingBox();await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)}
@@ -104,6 +104,7 @@ try{
       const last=(await page.textContent('#astro-next'))==='Terminar'
       await page.tap('#astro-next')
       if(last)break
+      if(sight===+process.env.MEDIDAS)process.exit(0)
     }
     await run(100)
     console.log(l.id,'→',await page.textContent('#astro-card h3'))
