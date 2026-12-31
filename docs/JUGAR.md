@@ -309,6 +309,19 @@ Debajo están las **preferencias de paso entre veleros**, en tres lecciones: **D
 
 Son las reglas 12, 13, 16 y 17 del Reglamento Internacional para Prevenir los Abordajes, que entran en la unidad 6 del temario. Solo hay veleros a la vista uno del otro: no salen barcos de motor, pesqueros ni luces.
 
+Más abajo están las **cartas de navegación**, seis lecciones sobre una carta de la ría que se trabaja con el dedo:
+
+- **Leer la carta**: faros, líneas de fondo, bateas y colores.
+- **Coordenadas**: llevar una cruz a una latitud y una longitud, y leer las de un punto en el borde de la carta.
+- **Medir distancias**: abrir el compás de puntas entre dos sitios y llevarlo a la escala de latitudes.
+- **Trazar y medir un rumbo**: con la regla y el transportador.
+- **Situarse con dos demoras**: trazar cada demora desde su punto de la costa y marcar el cruce.
+- **A bordo: ¿dónde estoy?**: el barco navega y tú giras la vista hasta centrar el Faro de Cíes, la Torre de Toralla o Monteferro. Tomas dos demoras, las trazas en la carta y el juego te enseña dónde estabas de verdad.
+
+Arrastra una herramienta cogiéndola por su círculo. El dedo no la tapa: puedes cogerla desde el borde y una lupa amplía la punta. Fuera de los círculos, el dedo mueve la carta. Con dos dedos, o con **+** y **−**, la amplías. Con el teclado, las flechas mueven la herramienta y la barra espaciadora cambia de una a otra. Lo fallado vuelve a salir.
+
+Entra en la unidad 11 del temario, «Carta de navegación». Los rumbos y las demoras son verdaderos: no hay declinación, desvío, estima ni mareas. La carta la dibuja el juego y los fondos son un modelo, no sondas. No sirve para navegar.
+
 ## Tu primera virada
 
 | Desde popa | A bordo |

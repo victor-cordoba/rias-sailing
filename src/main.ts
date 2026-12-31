@@ -40,6 +40,8 @@ import {installCourse,isLesson,type LessonId} from './course'
 import {installPer} from './per-screen'
 import {installCrossings} from './per-cruces-screen'
 import {otherBoat} from './per-cruces-view'
+import {installChartLessons} from './carta-screen'
+import {depthAt} from './shoals'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -1203,6 +1205,30 @@ async function launch(){
       previous=performance.now()
       pauseTools()
     }})
+  // PER chart work: the game rests under the chart, and at sea the boat is
+  // sailed by hand through the binoculars.
+  let chartKept:{s:typeof s,c:typeof c,paused:boolean,power:number}|undefined
+  const chartLessons=installChartLessons({height:land,depth:depthAt,state:()=>s,input:()=>c,sight:()=>sight,seen,glass:magnify,back:()=>per.open(),
+    enter(){
+      if(!cruise||guide)reset('ria')
+      chartKept={s:{...s},c:{...c},paused,power:lens.power}
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(false)
+    },
+    leave(){
+      if(chartKept){
+        Object.assign(s,chartKept.s)
+        Object.assign(c,chartKept.c)
+        paused=chartKept.paused
+        lens.set(chartKept.power)
+      }
+      chartKept=undefined
+      showBoat(false)
+      previous=performance.now()
+      pauseTools()
+    }})
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1771,6 +1797,7 @@ async function launch(){
     }
     per.frame()
     crossings.frame(now)
+    chartLessons.frame(now)
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){
