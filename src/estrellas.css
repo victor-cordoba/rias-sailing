@@ -35,6 +35,7 @@
 #star-bar::after{content:'';display:block;height:100%;width:calc(var(--done,0)*100%);background:var(--amber);border-radius:3px;transition:width .3s}
 #star-field{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #star-field .figure{stroke:#bfe0e2aa;stroke-width:1.5;fill:none}
+#star-field .trail{stroke:#bfe0e266;stroke-width:1.2;fill:none}
 #star-field .way{stroke:var(--amber);stroke-width:2.5;stroke-linecap:round;fill:none}
 #star-field .bow{stroke:var(--amber);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round;fill:none}
 #star-field circle{fill:none;stroke-width:2}

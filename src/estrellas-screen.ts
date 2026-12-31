@@ -305,11 +305,17 @@ export function installStars(host:StarHost){
     for(const [a,b] of figures[id].lines)line(at(a),at(b),'figure')
     if(!guide)return
     if(id==='carro')dots(at('dubhe'),beyond(at('merak'),at('dubhe'),4.7))
-    else dots(at('navi'),beyond(at('navi'),at('polar'),-.06))
+    else dots(at('navi'),beyond(at('navi'),at('polar'),-.12))
   }
   function paint(){
     bits.length=0
     const at=(s:string)=>host.sky.at(s,utc),q=question
+    // The way each star has come since the hours began to pass.
+    if(q?.run&&utc>q.utc)for(const star of host.sky.bright(utc)){
+      if(star.magnitude>3||!host.spot(star))continue
+      const n=Math.max(2,Math.ceil((utc-q.utc)/1500e3))
+      for(let i=0;i<n;i++)line(host.sky.at(star.id,q.utc+(utc-q.utc)*i/n),host.sky.at(star.id,q.utc+(utc-q.utc)*(i+1)/n),'trail')
+    }
     if(q?.kind==='toca'){
       const id=q.figure??(q.target==='polar'&&lesson==='carro'?'carro':q.target==='polar'&&lesson==='casiopea'?'casiopea':undefined)
       if(id&&(solved||q.figure))figure(id,solved||!!q.guide&&q.target==='polar')

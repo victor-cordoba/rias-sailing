@@ -305,6 +305,14 @@ Los botones de arriba buscan lo más útil de lo que hay sobre el horizonte. El 
 
 Es para aprender y no sustituye al Almanaque Náutico.
 
+## Guiarse por las estrellas
+
+En el menú del logo, **Guiarse por las estrellas** abre cinco lecciones: **La Polar desde el Carro**, **La Polar desde Casiopea**, **El norte y los demás rumbos**, **El cielo gira, la Polar no** y **Gobernar con una estrella**. El juego se detiene y el cielo es el real de la ría a la fecha y hora de cada pregunta. Arrastra para mirar alrededor y toca la estrella que se pide. Lo que falles vuelve a salir dos preguntas después.
+
+En la última llevas tú el barco sin compás, con los botones **Babor** y **Estribor**. Primero pones el rumbo por la banda en la que se ve la Polar, después tocas una estrella baja por la proa y la sigues. Mientras la sigues pasa una hora por minuto. Al cabo de una hora la estrella se ha corrido: compruebas con la Polar, corriges y eliges otra. Son dos horas hacia el oeste y otras dos hacia el sur.
+
+El progreso se guarda solo en el dispositivo. Es para aprender y no sustituye a una ayuda a la navegación.
+
 ## Entrenamiento PER
 
 En el menú del logo, **Entrenamiento PER** abre las lecciones de las partes del barco: **Proa, popa, babor y estribor**, **Amuras, través y aletas**, **El casco por fuera** y **Cubierta y bañera**. El juego se detiene y la cámara rodea el barco. Primero ves cada nombre sobre su sitio y puedes girar el barco con el dedo. Después cada término se pregunta dos veces: una tocando su punto en el barco y otra eligiendo su nombre entre tres. Lo que falles vuelve a salir hasta que lo aciertes.

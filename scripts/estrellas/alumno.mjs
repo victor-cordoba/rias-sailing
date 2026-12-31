@@ -6,45 +6,15 @@
 // CAPTURAS=dir keeps a picture of each stage. DESDE=lesson starts there.
 // HASTA=lesson stops after it, DPR=1 draws faster. The page clock is stepped by the student, so
 // that a machine that draws slowly sails the same leg.
-import {chromium} from 'playwright-core'
+import {openPage} from './pagina.mjs'
 import assert from 'node:assert/strict'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 import {star,stars,starAt} from '../../src/firmament.ts'
 import {lessons,lessonIds,unfit} from '../../src/estrellas.ts'
-const gpu=process.env.WEBGPU==='1',shots=process.env.CAPTURAS,rad=Math.PI/180
+const gpu=process.env.WEBGPU==='1',shots=process.env.CAPTURAS
 const [width=390,height=844]=process.argv.slice(2).map(Number)
 const step=+(process.env.PASO??250)
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/opt/pw-browsers/chromium',
-  args:gpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader',
-    '--enable-features=Vulkan','--use-vulkan=swiftshader','--disable-vulkan-surface']:
-    ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']})
-const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:+(process.env.DPR??(shots?2:1))})
-page.setDefaultTimeout(240000)
-await page.addInitScript(()=>{
-  const real=window.requestAnimationFrame.bind(window)
-  // Three keeps a loop of its own beside the game's: both have to be stepped,
-  // or the light of the night never reaches the materials.
-  let held=[],clock=0
-  window.requestAnimationFrame=cb=>{
-    if(!window.stepped)return real(now=>{clock=now;cb(now)})
-    held.push(cb)
-    return 0
-  }
-  // With `blind` the frame runs whole but nothing is rasterised: long
-  // stretches at the helm need the physics, not the picture.
-  for(const [type,calls] of [['WebGL2RenderingContext',['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']],
-    ['GPURenderPassEncoder',['draw','drawIndexed']]])for(const call of calls){
-    const proto=window[type]?.prototype,draw=proto?.[call]
-    if(draw)proto[call]=function(...a){if(!window.blind)return draw.apply(this,a)}
-  }
-  window.tick=ms=>{
-    const due=held
-    held=[]
-    clock+=ms
-    for(const cb of due)cb(clock)
-  }
-})
-const run=async ms=>{for(let i=0;i<ms/step;i++)await page.evaluate(ms=>window.tick(ms),step)}
+const {browser,page,run,eye,project,box,find,phase,press,mind,forget,signed,hand}=await openPage({width,height,gpu,step,dpr:+(process.env.DPR??(shots?2:1))})
 const errors=[]
 page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error'||/validation error|invalid shader/i.test(m.text()))errors.push(m.text().slice(0,300))})
@@ -53,45 +23,21 @@ let n=0
 const snap=async name=>{
   if(!shots)return
   const blind=await page.evaluate(()=>{const was=window.blind;window.blind=false;if(was)window.tick(1);return was})
-  await page.screenshot({path:`${shots}/${String(++n).padStart(2,'0')}-${name}.jpg`,quality:88})
+  const file=`${shots}/${String(++n).padStart(2,'0')}-${name}`
+  await page.screenshot({path:file+'.jpg',quality:88})
+  if(gpu&&await page.evaluate(()=>window.stepped)){
+    // With software WebGPU the page's picture comes without the canvas.
+    const url=await page.evaluate(()=>{window.tick(1);return document.querySelector('body>canvas').toDataURL('image/jpeg',.88)})
+    await writeFile(file+'-lienzo.jpg',Buffer.from(url.split(',')[1],'base64'))
+  }
   await page.evaluate(b=>{window.blind=b},blind)
 }
-const eye=async()=>{
-  const [az,alt,fov,utc,heading]=(await page.$eval('#star-stage',s=>s.dataset.eye)).split(' ').map(Number)
-  return {az,alt,fov,utc,heading}
-}
-/** Its own projection: where a direction falls on the screen. */
-const project=(e,v)=>{
-  const a=e.az*rad,b=e.alt*rad
-  const f=[Math.sin(a)*Math.cos(b),Math.sin(b),-Math.cos(a)*Math.cos(b)],r=[Math.cos(a),0,Math.sin(a)]
-  const u=[-Math.sin(a)*Math.sin(b),Math.cos(b),Math.cos(a)*Math.sin(b)]
-  const dot=w=>v.x*w[0]+v.y*w[1]+v.z*w[2],z=dot(f),k=height/2/Math.tan(e.fov*rad/2)
-  return z>.05?{x:width/2+dot(r)/z*k,y:height/2-dot(u)/z*k}:{x:dot(r)>0?1e4:-1e4,y:height/2}
-}
-const box=sel=>page.$eval(sel,e=>{const r=e.getBoundingClientRect();return {y:r.y,b:r.bottom}})
-let drags=0
-/** Brings a star between the header and the card, as a finger would. */
-async function find(id){
-  for(let i=0;i<14;i++){
-    const e=await eye(),p=project(e,starAt(id,e.utc)),low=(await box('#star-card')).y-24,high=(await box('#star-stage>header')).b+16
-    if(p.x>24&&p.x<width-24&&p.y>high&&p.y<low)return p
-    drags++
-    const clamp=(v,m)=>Math.max(-m,Math.min(m,v))
-    const dx=clamp(width/2-p.x,120),dy=clamp((high+low)/2-p.y,110),cx=width/2,cy=(high+low)/2
-    await page.mouse.move(cx-dx/2,cy-dy/2)
-    await page.mouse.down()
-    for(let k=1;k<=4;k++)await page.mouse.move(cx-dx/2+dx*k/4,cy-dy/2+dy*k/4)
-    await page.mouse.up()
-    // One frame to turn the eye and another to see it drawn.
-    await run(step*2)
-  }
-  assert.fail('No se puede llevar '+id+' a la vista')
-}
-const phase=()=>page.$eval('#star-stage',s=>s.dataset.phase)
 const questions=Object.fromEntries(lessons.flatMap(l=>l.questions.map(q=>[q.id,q])))
 try{
   await page.goto('http://127.0.0.1:'+(process.env.RIA_DEV_PORT||5173)+'/?barco='+(process.env.BARCO||'j80'))
   await page.waitForSelector('#splash',{state:'hidden'})
+  const engine=await page.evaluate(async()=>document.querySelector('body>canvas').getContext('webgl2')?'WebGL 2':'WebGPU')
+  assert.equal(engine,gpu?'WebGPU':'WebGL 2')
   await page.evaluate(()=>localStorage.removeItem('ria-estrellas'))
   await page.tap('#skipper')
   await snap('menu')
@@ -115,19 +61,7 @@ try{
       await page.evaluate(()=>{window.blind=true})
       await run(step)
       page.setDefaultTimeout(8000)
-      let seen='',down,sim=0
-      const press=async way=>{
-        if(way===down)return
-        if(down)await page.dispatchEvent(`#star-helm [data-turn="${down}"]`,'pointerup',{pointerId:1})
-        down=way
-        if(way)await page.evaluate(w=>{
-          const b=document.querySelector(`#star-helm [data-turn="${w}"]`)
-          b.setPointerCapture=()=>{}
-          b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,bubbles:true}))
-        },way)
-      }
-      const signed=a=>((a+180)%360+360)%360-180
-      let before
+      let seen='',sim=0
       for(;;){
         const now=await phase()
         if(now==='fin')break
@@ -136,18 +70,11 @@ try{
           await press(undefined)
           await snap('travesia-hecha')
           await page.tap('#star-next')
-          await run(step);sim+=step/1000;before=undefined
+          await run(step);sim+=step/1000;forget()
           continue
         }
-        const e=await eye(),ask=await page.textContent('#star-card .star-ask')
-        const turning=before===undefined?0:signed(e.heading-before)/(step/1000)
-        before=e.heading
-        let want=0
-        if(now==='rumbo'||now==='comprueba'){
-          const side=['por la proa','por la amura de estribor','por el través de estribor','por la aleta de estribor','por la popa','por la aleta de babor','por el través de babor','por la amura de babor'].findIndex(x=>ask.includes(x))
-          assert.ok(side>=0,ask)
-          want=signed(starAt('polar',e.utc).azimuth-e.heading-side*45)
-        }else if(now==='estrella'){
+        if(now==='estrella'){
+          const e=await eye()
           await press(undefined)
           const low=stars.filter(s=>s.magnitude<2.7).map(s=>({s,v:starAt(s,e.utc)})).filter(({v})=>!unfit(v,e.heading))
             .sort((a,b)=>Math.abs(signed(a.v.azimuth-e.heading))-Math.abs(signed(b.v.azimuth-e.heading)))[0]
@@ -156,15 +83,11 @@ try{
           const p=await find(low.s.id)
           await snap('elige-'+low.s.id)
           await page.mouse.click(p.x,p.y)
-          await run(step);sim+=step/1000;before=undefined
+          await run(step);sim+=step/1000;forget()
           assert.equal(await phase(),'sigue','No vale '+low.s.id+': '+await page.textContent('#star-card'))
-        }else if(now==='sigue'){
-          const id=await page.$eval('#star-stage',s=>s.dataset.star)
-          want=signed(starAt(id,e.utc).azimuth-e.heading)
         }
-        if(now!==seen){seen=now;await run(1000);sim+=1;before=undefined;await snap('gobernar-'+now)}
-        const push=want-turning*.8
-        await press(Math.abs(push)<2.5?undefined:Math.sign(push))
+        if(now!==seen){seen=now;await run(1000);sim+=1;forget();await snap('gobernar-'+now)}
+        await mind(step/1000)
         await run(step);sim+=step/1000
       }
       await press(undefined)
@@ -219,5 +142,5 @@ try{
   await page.waitForTimeout(1500)
   await snap('vuelta-al-juego')
   assert.deepEqual(errors,[])
-  console.log('Estrellas',width+'×'+height,gpu?'WebGPU':'WebGL 2','· correcto ·',drags,'arrastres')
+  console.log('Estrellas',width+'×'+height,gpu?'WebGPU':'WebGL 2','· correcto ·',hand.drags,'arrastres')
 }finally{await browser.close()}
