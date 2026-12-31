@@ -132,7 +132,7 @@ En navegación libre, una isla o un monte a barlovento quita viento, y lo que ll
 
 ### Navega de noche
 
-En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
+En **Ajustes → Tiempo → Hora y cielo** elige **Luna llena**. La luna y las estrellas están donde estarían en Vigo el 26 de septiembre de 2026 a las 22:30. Con **Tiempo real de la ría** encendido la noche es la de hoy, y esa ficha cambia de nombre con la luna que haya: **Cuarto creciente**, **Luna menguante** o **Noche sin luna**. Verás encendidos los pueblos, el puente de Rande y los faros, cada uno con su ritmo: Monte Faro da dos destellos blancos cada ocho segundos. Los barcos enseñan verde por estribor, roja por babor y blanca por la popa. La posición de algunos faros es aproximada y no sirve para navegar.
 
 ### Elige la hora, la niebla o la tormenta
 

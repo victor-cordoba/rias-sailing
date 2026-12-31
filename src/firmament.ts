@@ -184,6 +184,11 @@ function orbit(which:Planet|'tierra',t:number){
   const u=x*cos(w)-y*sin(w),v=x*sin(w)+y*cos(w)
   return [u*cos(node)-v*sin(node)*cos(tip),u*sin(node)+v*cos(node)*cos(tip),v*sin(tip)]
 }
+/** Axis of Saturn's rings in the ecliptic of J2000 (IAU: 40.589, 83.537). */
+const ringPole=(()=>{
+  const x=cos(83.537)*cos(40.589),y=cos(83.537)*sin(40.589),z=sin(83.537),tilt=23.4392911
+  return [x,y*cos(tilt)+z*sin(tilt),z*cos(tilt)-y*sin(tilt)]
+})()
 export const planets:readonly {id:Planet,name:string}[]=[{id:'venus',name:'Venus'},{id:'jupiter',name:'Júpiter'},
   {id:'marte',name:'Marte'},{id:'saturno',name:'Saturno'},{id:'mercurio',name:'Mercurio'}]
 export function planetAt(which:Planet,utc:number,lat:number=vigo[0],lon:number=vigo[1]):Spot&{magnitude:number}{
@@ -196,8 +201,19 @@ export function planetAt(which:Planet,utc:number,lat:number=vigo[0],lon:number=v
   const [x,y,z]=away,tilt=23.4392911,now=moved(utc,x,y*cos(tilt)-z*sin(tilt),y*sin(tilt)+z*cos(tilt))
   const sun=Math.hypot(...there),home=Math.hypot(...earth)
   const i=Math.acos(Math.min(1,Math.max(-1,(sun*sun+range*range-home*home)/(2*sun*range))))/rad
-  const base={mercurio:-.42+.038*i-.000273*i*i+.000002*i**3,venus:-4.4+.0009*i+.000239*i*i-.00000065*i**3,
-    marte:-1.52+.016*i,jupiter:-9.4+.005*i,saturno:-9.2+.044*i}[which]
+  // How much the planet lights at that phase angle (Mallama and Hilton 2018,
+  // the formulas of the Astronomical Almanac). For Saturn, `open` is how far
+  // its rings are tilted, to the Earth and to the Sun: they shine too.
+  let base:number
+  if(which==='mercurio')base=-.613+i*(.06328+i*(-.0016336+i*(3.3644e-5+i*(-3.4265e-7+i*(1.6893e-9-3.0334e-12*i)))))
+  else if(which==='venus')base=i>163.7?236.05828+i*(-2.81914+.00839034*i):-4.384+i*(-.001044+i*(.0003687+i*(-2.814e-6+8.938e-9*i)))
+  else if(which==='marte')base=-1.601+i*(.02267-.0001302*i)
+  else if(which==='jupiter')base=-9.395+i*(-.00037+.000616*i)
+  else{
+    const tilts=[away,there].map((v,n)=>Math.asin((v[0]*ringPole[0]+v[1]*ringPole[1]+v[2]*ringPole[2])/(n?sun:range)))
+    const open=tilts[0]*tilts[1]>0?Math.sin(Math.sqrt(tilts[0]*tilts[1])):0
+    base=-8.914-1.825*open+.026*i-.378*open*Math.exp(-2.25*i)
+  }
   return {...horizontal(utc,lat,lon,now.ra,now.dec),magnitude:base+5*Math.log10(sun*range)}
 }
 
@@ -206,6 +222,28 @@ export function planetAt(which:Planet,utc:number,lat:number=vigo[0],lon:number=v
 export function refraction(altitude:number){
   if(altitude<-1.5)return 0
   return 1.02/Math.tan((altitude+10.3/(altitude+5.11))*rad)/60
+}
+/** Air between the eye and a body, against that overhead (Rozenberg 1966):
+    1 at the zenith, 5 at ten degrees, 40 at the horizon. */
+export function airmass(altitude:number){
+  const y=Math.max(0,sin(altitude))
+  return 1/(y+.025*Math.exp(-11*y))
+}
+/** Magnitudes that each airmass takes at sea level on a clear night, in red,
+    green and blue: scattering by the air, haze and ozone. */
+export const haze=[.2,.25,.4] as const
+/** Magnitude as seen from the water. Low stars lose against high ones. */
+export const seenMagnitude=(magnitude:number,altitude:number)=>magnitude+haze[1]*(airmass(altitude)-1)
+/** Colour of a star from its B-V index, linear and with a brightness of one:
+    its temperature (Ballesteros 2012) and that of a glowing body. */
+export function starColour(index:number):[number,number,number]{
+  const b=Math.min(2,Math.max(-.3,index)),k=Math.min(25000,4600*(1/(.92*b+1.7)+1/(.92*b+.62))),q=1000/k
+  // Planckian locus (Kim et al. 2002), then to the linear primaries of sRGB.
+  const x=k<4000?-.2661239*q**3-.2343589*q*q+.8776956*q+.17991:-3.0258469*q**3+2.1070379*q*q+.2226347*q+.24039
+  const y=k<2222?-1.1063814*x**3-1.3481102*x*x+2.18555832*x-.20219683:
+    k<4000?-.9549476*x**3-1.37418593*x*x+2.09137015*x-.16748867:3.081758*x**3-5.8733867*x*x+3.75112997*x-.37001483
+  const X=x/y,Z=(1-x-y)/y
+  return [Math.max(0,3.2406*X-1.5372-.4986*Z),Math.max(0,-.9689*X+1.8758+.0415*Z),Math.max(0,.0557*X-.204+1.057*Z)]
 }
 const winds=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO']
 export const compass=(azimuth:number)=>winds[Math.round(turn(azimuth)/22.5)%16]

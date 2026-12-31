@@ -72,13 +72,19 @@ export function offLine(x:number,y:number,a:{x:number,y:number},b:{x:number,y:nu
   const dx=b.x-a.x,dy=b.y-a.y,t=Math.min(1,Math.max(0,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1)))
   return Math.hypot(a.x+t*dx-x,a.y+t*dy-y)
 }
-/** Where the line of the two guards meets the Pole Star. */
+/** Where the line of the two pointers meets the Pole Star. */
 export const guides:Record<string,string[]>={polar:['merak','dubhe','polar'],uma:['merak','dubhe','polar'],dubhe:['merak','dubhe','polar'],merak:['merak','dubhe','polar'],
   cas:['navi','polar'],navi:['navi','polar'],alkaid:['alioth','mizar','alkaid','arturo','espiga'],arturo:['alioth','mizar','alkaid','arturo'],
   espiga:['alioth','mizar','alkaid','arturo','espiga'],alnitak:['mintaka','alnitak','sirio'],sirio:['mintaka','alnitak','sirio'],
   ori:['aldebaran','mintaka','alnitak','sirio'],aldebaran:['alnitak','mintaka','aldebaran'],
   vega:['vega','deneb','altair','vega'],deneb:['vega','deneb','altair','vega'],altair:['vega','deneb','altair','vega']}
 for(const ids of Object.values(guides))ids.forEach(star)
+/** What the night is called in the settings: the moon that hangs over it. */
+export function nightName(utc?:number){
+  if(utc===undefined)return 'Luna llena'
+  const m=moonAt(utc)
+  return m.altitude<0||m.phase==='Luna nueva'?'Noche sin luna':m.phase
+}
 export const moonWords=(utc:number)=>{
   const m=moonAt(utc)
   return m.phase+', iluminada al '+Math.round(m.lit*100)+' %.'

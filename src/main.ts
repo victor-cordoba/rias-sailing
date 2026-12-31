@@ -4,6 +4,7 @@ import './cockpit.css'
 import './settings.css'
 import {settingsControls} from './settings'
 import {nominalSwell,setSwellShare,swellShare} from './swell.ts'
+import {nightName} from './firmament-tour.ts'
 import {controlsFor,nowIn,readReport,reportFile,strongest,wordsFor,type Report} from './real-weather.ts'
 import {picture} from './places'
 import './tours.css'
@@ -327,6 +328,9 @@ async function launch(){
     c.wind=gusting(chosen,s.time)
     try{return run()}finally{c.wind=chosen}
   }
+  // The chip of the night says which moon is on show.
+  const nightOption=document.querySelector<HTMLOptionElement>('#light option[value=night]')!
+  function nameNight(){nightOption.text=nightName(heavens.dated())}
   get('light').onchange=()=>{
     const light=get('light').value
     document.body.classList.toggle('dusk',['dawn','sunset','night','storm'].includes(light))
@@ -602,6 +606,7 @@ async function launch(){
   function realOff(why:string){
     get('real-weather').value='off'
     heavens.clock()
+    nameNight()
     assistance()
     realSay(why)
   }
@@ -639,6 +644,7 @@ async function launch(){
     if(!following())return
     const want=controlsFor(current,at)
     heavens.clock(at)
+    nameNight()
     setting('light',want.light)
     setting('wind',String(want.wind))
     setting('wind-from',String(want.from))
@@ -657,6 +663,7 @@ async function launch(){
     }else{
       realSay('')
       heavens.clock()
+      nameNight()
       assistance()
     }
   }

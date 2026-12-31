@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {constellations,star,starAt,sunAt} from '../src/firmament.ts'
+import {constellations,star,starAt,stars,sunAt} from '../src/firmament.ts'
 import {figureLore,planetLore,starLore,told} from '../src/firmament-lore.ts'
-import {aimed,comesAndGoes,dayIn,eveningOf,guides,horizonMarks,hourIn,middle,nightOf,offLine,picked,within} from '../src/firmament-tour.ts'
+import {aimed,comesAndGoes,dayIn,eveningOf,guides,horizonMarks,hourIn,middle,nightName,nightOf,offLine,picked,within} from '../src/firmament-tour.ts'
 
 test('Firmamento · la noche va de oscuro a oscuro en todo el año',()=>{
   for(const day of ['2026-06-21','2026-12-21','2027-03-28','2027-10-31']){
@@ -51,4 +51,26 @@ test('Firmamento · el centro de la Osa Menor queda junto al polo',()=>{
   const c=constellations.find(c=>c.id==='umi'),utc=Date.UTC(2027,0,1)
   const {altitude,azimuth}=aimed(middle(c.lines.flat(),id=>starAt(id,utc)))
   assert.ok(Math.abs(altitude-42)<15&&Math.min(azimuth,360-azimuth)<20)
+})
+test('Firmamento · Ajustes llama a la noche por la luna que se ve',()=>{
+  assert.equal(nightName(),'Luna llena')
+  assert.equal(nightName(Date.UTC(2026,8,26,20,30)),'Luna llena')
+  // The last evening of 2026: the waning moon has not risen yet at eleven.
+  assert.equal(nightName(Date.UTC(2026,11,31,22)),'Noche sin luna')
+  assert.equal(nightName(Date.UTC(2027,0,1,5)),'Luna menguante')
+  assert.equal(nightName(Date.UTC(2027,0,15,20)),'Cuarto creciente')
+})
+test('Firmamento · lo que afirman las fichas se cumple en la ría',()=>{
+  const day=Date.UTC(2027,0,1),hours=Array.from({length:288},(_,i)=>day+i*3e5)
+  const lowest=id=>Math.min(...hours.map(t=>starAt(id,t).altitude))
+  const under=id=>hours.filter(t=>starAt(id,t).altitude<-.57).length/12
+  assert.ok(Math.abs(lowest('alioth')-8)<.5)
+  for(const id of ['dubhe','merak','phecda','megrez','alioth','mizar','alkaid'])assert.ok(lowest(id)>0,id)
+  assert.ok(lowest('alkaid')<2)
+  assert.ok(under('deneb')>2&&under('deneb')<3.5)
+  // Only Kochab matches the Pole Star nearby, and it lies beyond her from Cassiopeia.
+  const apart=(a,b)=>{const p=starAt(a,day),q=starAt(b,day);return Math.acos(p.x*q.x+p.y*q.y+p.z*q.z)*180/Math.PI}
+  assert.deepEqual(stars.filter(s=>s.magnitude<2.4&&s.id!=='polar'&&apart(s.id,'polar')<28).map(s=>s.id),['kochab'])
+  assert.ok(apart('navi','kochab')>apart('navi','polar')+14)
+  assert.ok(Math.abs(apart('mizar','alcor')-.2)<.02)
 })
