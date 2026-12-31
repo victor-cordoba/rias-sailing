@@ -3,11 +3,14 @@
 // so the hour can run in every frame.
 import * as T from 'three/webgpu'
 import {cameraProjectionMatrix,cameraViewMatrix,float,instancedBufferAttribute,int,mix,modelViewMatrix,smoothstep,texture,uniform,uv,vec3,vec4} from 'three/tsl'
-import {fixed,moonAt,planetAt,planets,skyTurn,stars,starAt,sunAt} from './firmament.ts'
+import {fixed,haze,moonAt,planetAt,planets,skyTurn,starColour,stars,starAt,sunAt} from './firmament.ts'
 import {nightMoon} from './express-sky.ts'
+import {glint} from './stars.ts'
 import {cloudBanks} from './marine-sky.ts'
 
 const far=40500
+/** B-V index of each planet (Mallama, Krobusek and Pavlov 2017, table 3). */
+const tints={mercurio:.97,venus:.7,marte:1.36,jupiter:.86,saturno:1.07}
 export function nightSky(){
   const group=new T.Group(),count=stars.length+planets.length
   group.name='Firmamento'
@@ -15,14 +18,11 @@ export function nightSky(){
   const paint=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
   place.setUsage(T.DynamicDrawUsage)
   paint.setUsage(T.DynamicDrawUsage)
-  const cold=new T.Color(0xb9ceff),plain=new T.Color(0xfff8f0),warm=new T.Color(0xffb878),tone=new T.Color()
   function shade(i:number,magnitude:number,colour:number){
-    if(colour<.4)tone.copy(cold).lerp(plain,Math.max(0,colour+.2)/.6)
-    else tone.copy(plain).lerp(warm,Math.min(1,(colour-.4)/1.2))
-    // Real stars differ by five magnitudes, a hundred times. The screen shows
-    // part of it as light and part as size, or the faint ones would be lost.
-    const light=Math.min(7,4.2*10**(-.23*magnitude)),size=4.6+2.3*Math.max(0,3.2-magnitude)
-    paint.setXYZW(i,tone.r*light,tone.g*light,tone.b*light,size)
+    // The film of the game bleaches what shines: a deeper colour, just as
+    // bright, comes out with the tint that the eye sees.
+    const [r,g,b]=starColour(colour).map(v=>v**1.7),{size,light:full}=glint(magnitude),light=full/(.2126*r+.7152*g+.0722*b)
+    paint.setXYZW(i,r*light,g*light,b*light,size)
   }
   stars.forEach((s,i)=>{
     place.setXYZW(i,...fixed(s),1)
@@ -38,8 +38,9 @@ export function nightSky(){
   material.scaleNode=ink.w.mul(depth).mul(float(2/844)).div(cameraProjectionMatrix.element(int(1)).y)
   const d=uv().sub(.5).length().mul(2)
   const disc=d.mul(d).mul(-9).exp().mul(1.25).add(d.mul(d).mul(-2.6).exp().mul(.12)).mul(d.oneMinus().max(0))
-  // The air near the horizon swallows the faint ones first.
-  const air=smoothstep(-.004,.2,way.y).mul(.88).add(smoothstep(-.004,.01,way.y).mul(.12))
+  // The air near the horizon dims and reddens, as `seenMagnitude` tells.
+  const high=way.y.max(0),thick=float(1).div(high.add(high.mul(-11).exp().mul(.025))).sub(1)
+  const air=vec3(...haze).mul(thick).mul(-.4*Math.LN10).exp().mul(smoothstep(-.004,.004,way.y))
   material.colorNode=vec4(ink.xyz.mul(disc).mul(air).mul(spot.w).mul(dim),1)
   const points=new T.Sprite(material)
   points.name='Estrellas'
@@ -72,7 +73,7 @@ export function nightSky(){
       const q=planetAt(id,utc,lat,lon),i=stars.length+n
       v.set(q.x,q.y,q.z).applyMatrix3(m)
       place.setXYZW(i,v.x,v.y,v.z,1)
-      shade(i,q.magnitude,id==='marte'?1.5:id==='saturno'?.9:.5)
+      shade(i,q.magnitude,tints[id])
     })
     stars.forEach((s,i)=>{
       let clear=1

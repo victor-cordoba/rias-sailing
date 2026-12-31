@@ -266,6 +266,8 @@ export async function makeScene(){
     show(utc:number,lat?:number,lon?:number){weather.show(utc,lat,lon);revision++},
     hide(){weather.hide();revision++},
     clock(utc?:number){if(weather.clock(utc))revision++},
+    /** The moment of the real night on show, or nothing for the full moon of the study. */
+    dated:weather.dated,
     /** Looks at a point of the sky; without arguments gives the camera back. */
     look(azimuth?:number,altitude=20,wide=70){
       gaze=azimuth===undefined?undefined:{azimuth,altitude:Math.min(89,Math.max(-40,altitude)),field:Math.min(100,Math.max(8,wide))}

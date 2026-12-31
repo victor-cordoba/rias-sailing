@@ -125,6 +125,7 @@
 .choice[data-for=light] [data-value=afternoon] i{background:linear-gradient(#5b9cc9,#f6d9a4 68%,#2f6473 69%)}
 .choice[data-for=light] [data-value=sunset] i{background:linear-gradient(#56406f,#f0763a 52%,#ffc65c 68%,#7a3d43 69%)}
 .choice[data-for=light] [data-value=night] i{background:radial-gradient(circle at 70% 26%,#fff6d6 0 5px,#0000 6px),linear-gradient(#0a1730,#27406a 68%,#0b1b30 69%)}
+.choice[data-for=light] [data-name="Noche sin luna"] i{background:radial-gradient(circle at 70% 26%,#fff 0 1px,#0000 1.5px),radial-gradient(circle at 28% 38%,#fff 0 1px,#0000 1.5px),radial-gradient(circle at 48% 16%,#fff 0 .8px,#0000 1.3px),linear-gradient(#0a1730,#27406a 68%,#0b1b30 69%)}
 .choice[data-for=light] [data-value=mist] i{background:linear-gradient(#c3cbcf,#e6e8e6 68%,#9fadb1 69%)}
 .choice[data-for=light] [data-value=dawn] i{background:linear-gradient(#6f8fc0,#f3c2ae 50%,#ffd9a6 68%,#3d5a70 69%)}
 .choice[data-for=light] [data-value=fog] i{background:linear-gradient(#d6dadb,#cfd4d5 60%,#c2c9cb)}

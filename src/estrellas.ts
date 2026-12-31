@@ -82,10 +82,10 @@ export const lessons=[
     questions:[
       tap('dubhe','2027-01-01T06:00:00Z',{az:4,alt:58},{ask:'Toca Dubhe: la esquina de la caja más cercana a la Polar, en el borde contrario a la lanza.',target:'dubhe',figure:'carro',guide:true,why:'Merak y Dubhe son los punteros. La línea sale de Merak, pasa por Dubhe y llega a la Polar.'}),
       tap('carro-alto','2027-01-01T06:00:00Z',{az:4,alt:58},{ask:'Sigue la línea de puntos y toca la Polar.',target:'polar',figure:'carro',guide:true,why:ploughWhy}),
-      tap('carro-lado','2026-12-31T23:30:00Z',{az:24,alt:32},{ask:'Otra noche, el Carro ha girado. Toca la Polar.',target:'polar',figure:'carro',why:ploughWhy}),
+      tap('carro-lado','2026-12-31T23:30:00Z',{az:24,alt:32},{ask:'A otra hora, el Carro ha girado. Toca la Polar.',target:'polar',figure:'carro',why:ploughWhy}),
       tap('carro-oeste','2026-06-20T22:30:00Z',{az:336,alt:50},{ask:'Ahora sin dibujo: busca el Carro y toca la Polar.',target:'polar',why:ploughWhy})]},
   {id:'casiopea',title:'La Polar desde Casiopea',about:'Para las noches con el Carro pegado al horizonte.',
-    brief:'En otoño el Carro queda muy bajo al principio de la noche y puede taparlo la costa. Enfrente, al otro lado de la Polar, está Casiopea: cinco estrellas en forma de W. La W se abre hacia la Polar, que está a unas dos veces su ancho. No es tan exacto como el Carro, pero no hay otra estrella parecida cerca.',
+    brief:'En otoño el Carro queda muy bajo al principio de la noche y puede taparlo la costa. Enfrente, al otro lado de la Polar, está Casiopea: cinco estrellas en forma de W. La W se abre hacia la Polar, que está a unas dos veces su ancho. No es tan exacto como el Carro, pero la otra estrella de ese brillo, Kochab, queda más allá de la Polar.',
     questions:[
       tap('navi','2026-11-10T20:00:00Z',{az:8,alt:48},{ask:'Toca Navi, la estrella del centro de la W.',target:'navi',figure:'casiopea',guide:true,why:'Navi es la punta central de la W y apunta más o menos hacia la Polar.'}),
       tap('casiopea-alta','2026-11-10T20:00:00Z',{az:8,alt:48},{ask:'Sigue la línea de puntos y toca la Polar.',target:'polar',figure:'casiopea',guide:true,why:wWhy}),
@@ -156,7 +156,7 @@ export type Stage='rumbo'|'estrella'|'sigue'|'comprueba'|'fin'
 export function unfit(star:Vec,heading:number){
   if(Math.abs(signed(azimuth(star)-heading))>15)return 'Queda lejos de la proa. Elige una que tengas justo delante.'
   const alt=altitude(star)
-  if(alt<8)return 'Está a punto de ponerse. Elige una un poco más alta.'
+  if(alt<8)return 'Está muy baja: ahí el aire la apaga y se pierde en el horizonte. Elige una un poco más alta.'
   if(alt>42)return 'Está muy alta y cuesta llevarla en la proa. Elige una más baja.'
 }
 export function helm(leg:Leg,sky:Sky){

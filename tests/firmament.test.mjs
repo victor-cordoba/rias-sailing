@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {compass,constellationOf,constellations,moonAt,planetAt,planets,refraction,star,starAt,stars,sunAt,vigo} from '../src/firmament.ts'
+import {airmass,compass,constellationOf,constellations,moonAt,planetAt,planets,refraction,seenMagnitude,star,starAt,starColour,stars,sunAt,vigo} from '../src/firmament.ts'
+
+import {glint} from '../src/stars.ts'
 
 const rad=Math.PI/180
 /** Degrees between a computed direction and an azimuth and altitude. */
@@ -121,4 +123,30 @@ test('Firmamento · refracción y rumbos',()=>{
   assert.ok(Math.abs(refraction(0)*60-28.9)<1&&Math.abs(refraction(45)*60-1)<.05)
   assert.deepEqual([0,44,181,359].map(compass),['N','NE','S','N'])
   assert.equal(planets.length,5)
+})
+// Visual magnitudes from the centre of the Earth, asked to JPL Horizons on 31
+// December 2026: 12-8-2026 18:28, 31-12-2026 22:00, 20-2-2027 0:00,
+// 18-10-2027 4:00, 1-7-2028 0:15 and 24-12-2032 0:00.
+const moments=['2026-08-12T18:28Z','2026-12-31T22:00Z','2027-02-20T00:00Z','2027-10-18T04:00Z','2028-07-01T00:15Z','2032-12-24T00:00Z']
+const brightness={
+  mercurio:[-1.029,-1.293,4.985,5.232,.079,-.643],
+  venus:[-4.405,-4.566,-4.131,-3.889,-4.714,-4.375],
+  marte:[1.268,-.151,-1.341,1.352,1.496,1.399],
+  jupiter:[-1.785,-2.408,-2.547,-1.754,-1.879,-1.995],
+  saturno:[.572,.732,.794,.088,.444,-.536]}
+test('Firmamento · los planetas brillan lo que dice la NASA, anillos incluidos',()=>{
+  for(const [id,list] of Object.entries(brightness))list.forEach((m,i)=>
+    assert.ok(Math.abs(planetAt(id,Date.parse(moments[i])).magnitude-m)<(id==='marte'?.1:.02),id+' '+moments[i]))
+})
+test('Firmamento · cinco magnitudes son cien veces más luz en la pantalla',()=>{
+  const flux=m=>{const {light,size}=glint(m);return light*size*size}
+  for(const m of [-4.4,-1.44,0,2])assert.ok(Math.abs(flux(m)/flux(m+5)-100)<1e-6)
+})
+test('Firmamento · el aire apaga las estrellas bajas y enrojece las frías',()=>{
+  assert.ok(Math.abs(airmass(90)-1)<.001&&Math.abs(airmass(30)-2)<.03&&Math.abs(airmass(0)-40)<.1)
+  // A star of the first magnitude five degrees up looks like one of the third.
+  assert.ok(Math.abs(seenMagnitude(1,5)-3.3)<.1&&Math.abs(seenMagnitude(1,60)-1)<.05)
+  const [rigel,sun,antares]=[-.03,.65,1.87].map(starColour)
+  assert.ok(rigel[2]>rigel[0]&&antares[0]>4*antares[2])
+  for(const c of [rigel,sun,antares])assert.ok(Math.abs(c[0]*.2126+c[1]*.7152+c[2]*.0722-1)<.01)
 })

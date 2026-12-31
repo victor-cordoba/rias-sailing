@@ -69,8 +69,11 @@ export function settingsControls(){
     group.append(...chips)
     list.after(group)
     refreshers.push(()=>{
-      for(const chip of chips){
+      for(const [i,chip] of chips.entries()){
         chip.disabled=list.disabled
+        // The night changes its name with the real moon.
+        const name=chip.querySelector('i+span')
+        if(name&&name.textContent!==list.options[i].text)name.textContent=chip.dataset.name=list.options[i].text
         chip.setAttribute('aria-pressed',String(chip.dataset.value===list.value))
       }
     })

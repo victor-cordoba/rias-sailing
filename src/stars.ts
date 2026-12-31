@@ -8,3 +8,10 @@ export function starsAt(utc:number,lat:number,lon:number):Star[]{
     return {id:s.id,x,y,z,magnitude:s.magnitude,colour:s.colour}
   })
 }
+/** How a magnitude is drawn: light at the centre and size in pixels. Five
+    magnitudes are a hundred times the light, and light times area keeps just
+    that. Mostly light: a bright planet is still a point, not a small moon. */
+export function glint(magnitude:number){
+  const m=magnitude-5
+  return {light:.32*10**(-.28*m),size:4.3*10**(-.06*m)}
+}

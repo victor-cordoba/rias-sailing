@@ -146,7 +146,7 @@ test('El botón de estribor lleva la proa a estribor',()=>{
 test('Solo se puede gobernar con una estrella baja y por la proa',()=>{
   assert.match(unfit(toVec(270,60),270),/muy alta/)
   assert.match(unfit(toVec(300,20),270),/lejos de la proa/)
-  assert.match(unfit(toVec(270,4),270),/ponerse/)
+  assert.match(unfit(toVec(270,4),270),/muy baja/)
   assert.equal(unfit(toVec(264,20),270),undefined)
 })
 test('El tiempo no pasa si se pierde la estrella',()=>{

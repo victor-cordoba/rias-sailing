@@ -5,21 +5,21 @@ import {constellationOf,star,type Star} from './firmament.ts'
 const almanac='Es una de las 57 estrellas que se eligieron para situarse en alta mar: con el sextante se mide su altura y el almanaque dice sobre qué punto de la Tierra está.'
 const stars:Record<string,string>={
   polar:'Marca el norte. Está a menos de un grado del polo celeste, así que casi no se mueve en toda la noche. Su altura sobre el horizonte es, casi exacta, tu latitud: en la ría, unos 42°.',
-  dubhe:'Es una de las dos guardas del Carro. Traza la línea de Merak a Dubhe, alárgala cinco veces y llegas a la Polar: ahí está el norte.',
-  merak:'Es la otra guarda del Carro. Desde aquí, la línea que pasa por Dubhe lleva a la Polar.',
-  alioth:'La primera de la lanza del Carro y la que más brilla de las siete. En la ría no se pone nunca, así que siempre puedes contar con ella.',
-  mizar:'La del medio de la lanza. Con buena vista se le ve al lado una compañera más débil, Alcor. Es una prueba de vista muy antigua.',
-  alcor:'La compañera de Mizar. Si la distingues a simple vista, tienes buenos ojos para hacer guardia.',
+  dubhe:'Es uno de los dos punteros del Carro. Traza la línea de Merak a Dubhe, alárgala cinco veces y llegas a la Polar: ahí está el norte.',
+  merak:'Es el otro puntero del Carro. Desde aquí, la línea que pasa por Dubhe lleva a la Polar.',
+  alioth:'La primera de la lanza del Carro y la que más brilla de las siete. En la ría no se pone nunca, aunque en su punto más bajo queda a 8° y un monte puede taparla.',
+  mizar:'La del medio de la lanza. Con vista normal y cielo oscuro se le ve al lado una compañera más débil, Alcor. Es una prueba de vista muy antigua.',
+  alcor:'La compañera de Mizar. Está a un quinto de grado, menos de la mitad del ancho de la Luna, y con vista normal y cielo oscuro se distinguen las dos.',
   alkaid:'La punta de la lanza del Carro. Sigue la curva de la lanza hacia fuera y llegas a Arturo; si continúas, a Espiga.',
-  kochab:'La más brillante de la Osa Menor después de la Polar. Da la vuelta al polo como la aguja de un reloj, y con ella se calculaba la hora de noche.',
+  kochab:'La más brillante de la Osa Menor después de la Polar. Da la vuelta al polo en un día, al revés que las agujas del reloj, y con ella se calculaba la hora de noche.',
   pherkad:'Con Kochab forma las guardas de la Osa Menor, que giran alrededor de la Polar y servían de reloj.',
   caph:'Un extremo de la W de Casiopea. Cuando el Carro está bajo, Casiopea está alta y te ayuda a encontrar el norte.',
-  schedar:'La más brillante de la W de Casiopea, casi siempre. No se pone nunca en la ría.',
+  schedar:'Naranja, y una de las dos más brillantes de la W. La otra es Navi, que cambia de brillo sin avisar: unas veces gana una y otras veces la otra. No se pone nunca en la ría.',
   navi:'El pico del centro de la W. Apunta más o menos hacia la Polar: útil cuando el Carro queda tapado por la costa.',
   sirio:'La estrella más brillante de la noche. Para encontrarla, sigue hacia abajo la línea de las tres Marías, el cinturón de Orión.',
   arturo:'Naranja y muy brillante. Se encuentra alargando la curva de la lanza del Carro. En verano es de las primeras que se ven al anochecer.',
   vega:'La más brillante del Triángulo de Verano. En la ría pasa casi por encima de tu cabeza, y entonces no sirve para tomar un rumbo: busca otra más baja.',
-  deneb:'La cola del Cisne y una esquina del Triángulo de Verano. En la ría apenas llega a ponerse.',
+  deneb:'La cola del Cisne y una esquina del Triángulo de Verano. En la ría apenas llega a ponerse: pasa unas tres horas al día bajo el horizonte.',
   altair:'La esquina sur del Triángulo de Verano. Entre dos compañeras más débiles, es fácil de reconocer.',
   capella:'Amarilla y muy brillante. En la ría casi no llega a ponerse: la ves alta en invierno y rozando el norte en verano.',
   rigel:'El pie de Orión, blanca azulada. Con Betelgeuse, en la esquina contraria, enmarca las tres Marías.',
@@ -47,13 +47,13 @@ const stars:Record<string,string>={
   mira:'Cambia de brillo a lo largo de unos once meses. Casi siempre es demasiado débil para verla sin prismáticos.'
 }
 const figures:Record<string,string>={
-  uma:'Sus siete estrellas más brillantes son el Carro. Las dos del borde, Merak y Dubhe, señalan la Polar: es la forma más rápida de encontrar el norte. En la ría el Carro no se pone nunca.',
-  umi:'La Polar es la punta de su cola. El resto gira a su alrededor durante la noche, como la aguja de un reloj.',
+  uma:'Sus siete estrellas más brillantes son el Carro. Las dos del borde, Merak y Dubhe, señalan la Polar: es la forma más rápida de encontrar el norte. En la ría el Carro no se pone nunca, pero en las noches de otoño roza el horizonte y los montes pueden taparlo.',
+  umi:'La Polar es la punta de su cola. El resto gira a su alrededor durante la noche, al revés que las agujas del reloj.',
   cas:'Una W o una M, según la hora. Está al otro lado de la Polar que el Carro: cuando uno está bajo, la otra está alta. Entre las dos siempre tienes el norte.',
   cep:'Parece una casa con el tejado hacia la Polar. No se pone nunca en la ría.',
   dra:'Serpentea entre las dos Osas. Hace unos 4.800 años la estrella del norte era una de las suyas, porque el eje de la Tierra se balancea muy despacio.',
   ori:'La reina del invierno. Las tres Marías salen casi por el este y se ponen casi por el oeste. Alargadas hacia abajo llevan a Sirio; hacia arriba, a Aldebarán.',
-  cma:'Lleva a Sirio, la más brillante de la noche. Sale por el sureste en las noches de invierno.',
+  cma:'Lleva a Sirio, la más brillante de la noche. En las noches de invierno sale entre el este y el sureste.',
   cmi:'Poco más que Proción y una compañera. Con Sirio y Betelgeuse forma el Triángulo de Invierno.',
   tau:'Aldebarán es su ojo. Cerca están las Pléyades, un puñado de estrellas muy juntas que se ve de un vistazo.',
   gem:'Cástor y Pólux, dos brillantes casi iguales, una al lado de la otra. Los marinos antiguos los tenían por protectores.',
@@ -91,10 +91,10 @@ const planets:Record<string,string>={
   mercurio:'Difícil de ver: siempre está muy cerca del Sol, bajo y con poco cielo oscuro.'
 }
 export const planetNote=' Los planetas cambian de sitio entre las estrellas, así que para situarse hay que buscarlos en el almanaque del día.'
-export const moonLore='El lado iluminado mira siempre hacia el Sol. Con luna llena o nueva llegan las mareas vivas, y en los cuartos, las muertas.'
+export const moonLore='El lado iluminado mira siempre hacia el Sol. Un día o dos después de la luna llena y de la nueva llegan las mareas vivas; después de los cuartos, las muertas.'
 export function starLore(s:Star){
   const own=stars[s.id],home=constellationOf(s.id)
-  return [own??(s.almanac?'':home?'No es de las que se usan para orientarse, pero ayuda a reconocer su figura.':'No es de las que se usan para orientarse.'),s.almanac?almanac:''].filter(Boolean)
+  return [own??(s.almanac?'':home?'No es de las habituales para orientarse, pero ayuda a reconocer su figura.':'No es de las habituales para orientarse.'),s.almanac?almanac:''].filter(Boolean)
 }
 export function figureLore(id:string,lines:string[][]){
   if(figures[id])return figures[id]

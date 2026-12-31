@@ -3,6 +3,7 @@ import * as T from 'three/webgpu'
 import {foamLight,nightLevel} from './daylight.ts'
 import {solarVector} from './solar'
 import {nightSky} from './night-sky.ts'
+import {sunAt} from './firmament.ts'
 import {presets} from './sky-studies.ts'
 
 const here=[42.244,-8.728] as const,nadir=new T.Vector3(0,-1,0)
@@ -33,13 +34,16 @@ export function atmosphere(scene:T.Scene){
   // `today` dates the night sky; without it the study keeps its own date.
   // `open` holds the light to come back to while the bare sky is on show.
   let current='afternoon',today:number|undefined,open:{name:string,bank:number}|undefined
+  /** The moment that dates the night, if there is one: a night left with an
+      hour of daylight keeps the full moon of the study. */
+  const dated=()=>today!==undefined&&sunAt(today,...here).altitude<0?today:undefined
   function change(name:string){
     if(open){open.name=name;return}
     current=name
     const study=presets[name]??presets.afternoon
     const night=study.look==='night',mist=study.look==='mist',evening=study.look==='evening'
     stormy=study.look==='storm'
-    const utc=night&&today||Date.parse(study.utc),above=night?stars.set(utc,...here,study.cloud):undefined
+    const utc=night?dated()??Date.parse(study.utc):Date.parse(study.utc),above=night?stars.set(utc,...here,study.cloud):undefined
     const direction=above?.moon??solarVector(utc,...here)
     sun.set(direction.x,direction.y,direction.z).normalize()
     // Without a moon the night keeps a trace of light that comes from overhead.
@@ -162,5 +166,5 @@ export function atmosphere(scene:T.Scene){
   }
   function connect(next:NonNullable<typeof relight>,name='afternoon'){relight=next;change(name)}
   change('afternoon')
-  return {bg,sun,key,sky,glow,change,clock,show,hide,flash,bank,light,dome,connect,get stormy(){return stormy}}
+  return {bg,sun,key,sky,glow,change,clock,dated,show,hide,flash,bank,light,dome,connect,get stormy(){return stormy}}
 }
