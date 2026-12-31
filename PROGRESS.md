@@ -554,3 +554,13 @@ Al unir la 0.34.0 chocó solo `docs/PARAMETROS.md` (se quedan las dos filas).
 El propietario vio la opción en una captura, no en el juego. Sin probar en iPhone ni iPad reales. Con la opción apagada, que es como viene, el mar y el tiempo son los de la 0.34.0.
 
 Publicada a las 02:17 UTC en `9467a42`. `/version.json` da 0.35.0 y `a9f4533bf78c`; la portada y el JS servidos son iguales a los de `dist`. Cada publicación vacía la carpeta pública y con ella `tiempo-real.json`: el cron lo repone en menos de un cuarto de hora, y hasta entonces la opción se apaga sola con su aviso. Se repuso a mano y el juego publicado se abrió en móvil con WebGL: al encender la opción leyó el parte de verdad (viento del estenoreste, 4 nudos, noche despejada, marea subiendo) y fijó los mandos.
+
+### 31 de diciembre de 2026 · 0.36.0 · Firmamento, estrellas y cartas
+
+La 0.35.0 se publicó el 29 de diciembre a las 02:17 UTC en `9467a42` (`main` en `73553b1`), con huella `a9f4533bf78c`, y es la versión a la que se vuelve. Esta une tres partes, aprobadas por el propietario el 31 de diciembre a las 16:57 UTC tras ver sus vídeos: el firmamento (`leon/project-thread-7n99ie`, `fa9ed69`), las lecciones para guiarse por las estrellas (`leon/project-thread-umuxfw`, `b1b20af`, que ya lleva el firmamento) y las cartas de navegación del entrenamiento PER (`leon/project-thread-tmexdt`, `05ac1a4`).
+
+Chocaron `docs/PARAMETROS.md`, `docs/PENDIENTES.md`, `index.html` y `src/main.ts`; se conserva lo de las dos ramas. El menú del logo gana una sola fila, **Cielo y navegación**, que abre su lista con **Firmamento** y **Guiarse por las estrellas**, igual que **Prácticas sueltas**. En 390×844 el menú mide 638 px y cabe sin desplazarse. El propietario no ha visto aún ese cambio del menú.
+
+787 pruebas de Node, tipos y compilación. Con WebGL, la suite de mandos en móvil, escritorio y apaisado; las cinco lecciones de estrellas, las seis de carta y las tres de cruces en 390×844; el firmamento, la lección del Carro y la de distancias en 844×390. Con WebGPU por software, sin errores de consola y con las capturas miradas: inicio, menú, firmamento, noche, puesta, los cuatro barcos, Oceanis a bordo, regata, Gaspar y Fariña. No se repitieron tableta, rescate, viaje, carta, islas, travesía, flota, tripulación ni cámaras.
+
+Sin probar en iPhone ni iPad reales. La noche con **Tiempo real de la ría** encendido, que usa la fecha y la hora de ahora, no se ha visto en pantalla.

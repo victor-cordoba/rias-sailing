@@ -64,6 +64,7 @@ try{
   }))
   await page.tap('#skipper')
   await snap('menu')
+  await page.tap('#open-skies')
   await page.tap('#open-noche')
   await snap('lista')
   await page.evaluate(()=>{window.stepped=true})

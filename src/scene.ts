@@ -258,6 +258,31 @@ export async function makeScene(){
     const r=canvas.getBoundingClientRect()
     return {x:r.left+(spot.x+1)*r.width/2,y:r.top+(1-spot.y)*r.height/2}
   }
+  // The sky screen: the camera stands on the water, without the boat, and
+  // looks at a fixed point of the sky. Azimuth, altitude and vertical field.
+  let gaze:{azimuth:number,altitude:number,field:number}|undefined
+  const ray3=new T.Vector3()
+  const heavens={
+    show(utc:number,lat?:number,lon?:number){weather.show(utc,lat,lon);revision++},
+    hide(){weather.hide();revision++},
+    clock(utc?:number){if(weather.clock(utc))revision++},
+    /** Looks at a point of the sky; without arguments gives the camera back. */
+    look(azimuth?:number,altitude=20,wide=70){
+      gaze=azimuth===undefined?undefined:{azimuth,altitude:Math.min(89,Math.max(-40,altitude)),field:Math.min(100,Math.max(8,wide))}
+      revision++
+    },
+    /** Pixels of a direction of the sky, or nothing if out of view. */
+    spot(v:{x:number,y:number,z:number}){
+      ray3.set(v.x,v.y,v.z).multiplyScalar(1000).add(camera.position)
+      return seen(ray3.x,ray3.y,ray3.z)
+    },
+    /** Direction of the sky under a pixel. */
+    under(x:number,y:number){
+      const r=canvas.getBoundingClientRect()
+      ray3.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2,.5).unproject(camera).sub(camera.position).normalize()
+      return {x:ray3.x,y:ray3.y,z:ray3.z}
+    }
+  }
   function aim(landmark?:Landmark){target=landmark;revision++}
   function viewState(){return [revision,arrivals.count,orbit,pitch,inspect,loaded(),tide.level,lens.power,power,tilt]}
   // Binoculars. One finger looks around, two fingers change the power.
@@ -561,6 +586,17 @@ export async function makeScene(){
     // Tilt about the local right axis without changing the compass bearing.
     if(!inspect&&!closeUp&&!s.capsize)camera.rotateX(pitch)
     shoot?.(camera,s,level)
+    if(gaze){
+      const a=gaze.azimuth*rad,b=gaze.altitude*rad
+      boat.visible=false
+      camera.position.set(s.x,Math.max(level,wave(s.x,s.z,s.time,s.chop)+level)+3,s.z)
+      camera.up.set(0,1,0)
+      camera.lookAt(s.x+Math.sin(a)*Math.cos(b),camera.position.y+Math.sin(b),s.z-Math.cos(a)*Math.cos(b))
+      camera.fov=gaze.field
+      camera.near=1
+      camera.updateProjectionMatrix()
+      camera.updateMatrixWorld()
+    }
     // Use the final eye position, including swell, tide and camera offset.
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     const range=Math.hypot(cx-rande.x,cz-rande.z)
@@ -611,5 +647,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

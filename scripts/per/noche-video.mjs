@@ -60,6 +60,7 @@ try{
     return lessons.flatMap(l=>l.cases.map(c=>[c.id,c.right]))
   }))
   await page.tap('#skipper')
+  await page.tap('#open-skies')
   await page.tap('#open-noche')
   await page.evaluate(()=>{window.stepped=true})
   if(part==='faros')await film(2)

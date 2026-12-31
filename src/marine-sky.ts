@@ -80,7 +80,7 @@ export function marineSky(){
         const f=cloud[k*2]/255,shear=cloud[k*2+1]/255
         tint.copy(air)
         if(!mist&&!storm)tint.lerp(glow,.58*halo).lerp(solar,.98*halo**13)
-        const high=.25*haze*smooth((shear+.23*f-.56)*2.1)
+        const high=(cover<-1?0:.25)*haze*smooth((shear+.23*f-.56)*2.1)
         tint.lerp(rim,high)
         const body=smooth((f-.645+cover*.32)*5.1)
         const fringe=smooth((f-.552+cover*.32)*5.6)

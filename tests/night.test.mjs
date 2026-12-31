@@ -17,8 +17,8 @@ test('Luna · llena el 26 de septiembre de 2026 y nueva en el eclipse del 12 de 
 test('Estrellas · la Polar marca el norte a la altura de la latitud',()=>{
   for(const hour of [0,6,20]){
     const sky=starsAt(Date.UTC(2026,8,26,hour),...vigo)
-    assert.ok(sky.length>75&&sky.every(s=>Object.values(s).every(Number.isFinite)))
-    const polar=sky.find(s=>s.magnitude===1.98)
+    assert.ok(sky.length>75&&sky.every(({id,...s})=>id&&Object.values(s).every(Number.isFinite)))
+    const polar=sky.find(s=>s.id==='polar')
     assert.ok(Math.abs(Math.asin(polar.y)*degrees-42.2)<1&&polar.z<-.7&&Math.abs(polar.x)<.02)
   }
 })

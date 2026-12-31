@@ -297,6 +297,22 @@ El [relieve del IGN](../GEODATA.md) cubre la ría. La costa es aproximada, los e
 
 En navegación libre, **Practicar virada** conserva barco, cámara, viento y posición. Elige **Terminar práctica** para ocultar la ayuda. Desde **A la boya** puedes iniciar el ejercicio con las condiciones fijas de la escuela. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la vista desde ambas cámaras.
 
+## Firmamento
+
+En el menú del logo, dentro de **Cielo y navegación**, **Firmamento** detiene el juego y enseña el cielo de verdad que se ve desde la ría, con sus estrellas, los planetas y la Luna en su fase. Arrastra con un dedo para mirar alrededor y separa dos para acercarte. Al tocar una estrella, una figura, un planeta o la Luna sale su ficha: qué es, para qué le sirve a quien navega, y dónde está a esa hora.
+
+Los botones de arriba buscan lo más útil de lo que hay sobre el horizonte. El deslizador recorre la noche, del anochecer al amanecer, y la fecha va de 2000 a 2050. **Ahora** vuelve a la noche de hoy. **Figuras** y **Nombres** se quitan para ponerse a prueba. Con teclado, las flechas mueven la mirada y Escape cierra.
+
+Es para aprender y no sustituye al Almanaque Náutico.
+
+## Guiarse por las estrellas
+
+En el menú del logo, dentro de **Cielo y navegación**, **Guiarse por las estrellas** abre cinco lecciones: **La Polar desde el Carro**, **La Polar desde Casiopea**, **El norte y los demás rumbos**, **El cielo gira, la Polar no** y **Gobernar con una estrella**. El juego se detiene y el cielo es el real de la ría a la fecha y hora de cada pregunta. Arrastra para mirar alrededor y toca la estrella que se pide. Lo que falles vuelve a salir dos preguntas después.
+
+En la última llevas tú el barco sin compás, con los botones **Babor** y **Estribor**. Primero pones el rumbo por la banda en la que se ve la Polar, después tocas una estrella baja por la proa y la sigues. Mientras la sigues pasa una hora por minuto. Al cabo de una hora la estrella se ha corrido: compruebas con la Polar, corriges y eliges otra. Son dos horas hacia el oeste y otras dos hacia el sur.
+
+El progreso se guarda solo en el dispositivo. Es para aprender y no sustituye a una ayuda a la navegación.
+
 ## Entrenamiento PER
 
 En el menú del logo, **Entrenamiento PER** abre las lecciones de las partes del barco: **Proa, popa, babor y estribor**, **Amuras, través y aletas**, **El casco por fuera** y **Cubierta y bañera**. El juego se detiene y la cámara rodea el barco. Primero ves cada nombre sobre su sitio y puedes girar el barco con el dedo. Después cada término se pregunta dos veces: una tocando su punto en el barco y otra eligiendo su nombre entre tres. Lo que falles vuelve a salir hasta que lo aciertes.
@@ -308,6 +324,34 @@ Los términos son los de la unidad 1, «Nomenclatura náutica», del temario ofi
 Debajo están las **preferencias de paso entre veleros**, en tres lecciones: **Distinta amura**, **Misma amura** y **Barco que alcanza**. Tu barco y otro velero navegan hacia el mismo punto. Arriba a la derecha los ves desde lo alto, con el viento llegando desde arriba y la vela de cada uno a su banda. Antes de que se acabe la barra eliges **Cedo el paso** o **Sigo a rumbo**. Después ves la maniobra de quien se aparta y la explicación, con la regla del RIPA citada tal cual. Un cruce fallado, o sin contestar a tiempo, vuelve a salir.
 
 Son las reglas 12, 13, 16 y 17 del Reglamento Internacional para Prevenir los Abordajes, que entran en la unidad 6 del temario. Solo hay veleros a la vista uno del otro: no salen barcos de motor, pesqueros ni luces.
+
+Más abajo están las **cartas de navegación**, seis lecciones sobre una carta de la ría que se trabaja con el dedo:
+
+- **Leer la carta**: faros, líneas de fondo, bateas y colores.
+- **Coordenadas**: llevar una cruz a una latitud y una longitud, y leer las de un punto en el borde de la carta.
+- **Medir distancias**: abrir el compás de puntas entre dos sitios y llevarlo a la escala de latitudes.
+- **Trazar y medir un rumbo**: con la regla y el transportador.
+- **Situarse con dos demoras**: trazar cada demora desde su punto de la costa y marcar el cruce.
+- **A bordo: ¿dónde estoy?**: el barco navega y tú giras la vista hasta centrar el Faro de Cíes, la Torre de Toralla o Monteferro. Tomas dos demoras, las trazas en la carta y el juego te enseña dónde estabas de verdad.
+
+Arrastra una herramienta cogiéndola por su círculo. El dedo no la tapa: puedes cogerla desde el borde y una lupa amplía la punta. Fuera de los círculos, el dedo mueve la carta. Con dos dedos, o con **+** y **−**, la amplías. Con el teclado, las flechas mueven la herramienta y la barra espaciadora cambia de una a otra. Lo fallado vuelve a salir.
+
+Entra en la unidad 11 del temario, «Carta de navegación». Los rumbos y las demoras son verdaderos: no hay declinación, desvío, estima ni mareas. La carta la dibuja el juego y los fondos son un modelo, no sondas. No sirve para navegar.
+
+## Navegación nocturna
+
+En el menú del logo, **Cielo y navegación** y después **Navegación nocturna**. Hay seis lecciones cortas y una travesía. En las lecciones el juego se detiene, se hace de noche y solo ves una luz; al contestar aparece quién la llevaba y por qué. Lo que falles vuelve a salir.
+
+1. **Faros por su ritmo.** Cinco faros de la ría. Toca el cronómetro al empezar un grupo, cuenta los destellos y mira cuánto tarda en repetirse.
+2. **Boyas de canal.** Rojas, verdes y las de bifurcación, y por qué banda se dejan al entrar y al salir.
+3. **Cardinales y peligros.** Las blancas que se leen como un reloj, el peligro aislado, las aguas navegables y la marca especial.
+4. **¿Qué barco es?** Velero, motor, buque, arrastrero, pesquero, sin gobierno y fondeado.
+5. **¿Hacia dónde va?** Por la luz de costado que te enseña.
+6. **¿Quién se aparta?** Vas a vela y hay riesgo de abordaje: te apartas o sigues a rumbo.
+
+En la **travesía nocturna** gobiernas tú el J/80, unos siete minutos: buscas el faro de A Guía, entras entre una roja y una verde, pasas una cardinal por su lado bueno, te apartas a más de 60 m de un arrastrero y llegas a la boya de aguas navegables. Las órdenes salen arriba. Al final ves qué has hecho bien.
+
+Las boyas de las lecciones y de la travesía son del juego y no están en la carta real. Al salir vuelven la hora del cielo, tu barco y el viento. El progreso se guarda solo en el dispositivo. Es un juego: no sirve para navegar.
 
 ## Tu primera virada
 
