@@ -105,15 +105,20 @@ export function installFirmament(host:SkyHost){
     dirty=true
     if(!next||!go)return
     // The target goes to the middle of the sky that the card leaves free.
-    const to=aimed(place(next)),box=card.getBoundingClientRect(),beside=box.left>innerWidth*.4
+    // The Pole Star comes with the two stars that point at it.
+    const pole=next.id==='polar'&&way('merak').y>.05
+    const to=aimed(pole?middle(['polar','merak'],way):place(next)),box=card.getBoundingClientRect(),beside=box.left>innerWidth*.4
     const foot=beside?innerHeight:box.top,free=Math.max(.2,(foot-80)/innerHeight)
-    const wide=next.kind==='figure'?Math.min(85,Math.max(field,30/free)):Math.min(field,74)
+    const wide=pole?85:next.kind==='figure'?Math.min(85,Math.max(field,30/free)):next.kind==='moon'?36:Math.max(50,Math.min(field,74))
     const low=Math.atan((1-(foot+80)/innerHeight)*Math.tan(wide*rad/2))/rad
-    glide={azimuth:to.azimuth,altitude:to.altitude-low,field:wide}
+    // On a phone lying down the card stands at the right instead of below.
+    const side=beside?Math.atan((1-box.left/innerWidth)*innerWidth/innerHeight*Math.tan(wide*rad/2))/rad/Math.max(.3,Math.cos(to.altitude*rad)):0
+    glide={azimuth:to.azimuth+side,altitude:to.altitude-low,field:wide}
   }
   function describe(){
     const c=chosen
     card.hidden=!c
+    root.classList.toggle('asked',!!c)
     if(!c)return card.replaceChildren()
     const make=(tag:string,text:string,cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls})
     const parts:HTMLElement[]=[make('h3',title(c))],p=place(c)
@@ -147,6 +152,8 @@ export function installFirmament(host:SkyHost){
   function label(text:string,x:number,y:number,size:number,colour:string,always=false,centre=false){
     pen.font=(size>13?'600 ':'500 ')+size+'px Outfit,system-ui,sans-serif'
     const w=pen.measureText(text).width,l=Math.min(innerWidth-w-6,Math.max(6,centre?x-w/2:x+9)),t=y-size*.6
+    // Nothing behind the heading.
+    if(y<72&&(l<190||y<24))return
     if(!always&&boxes.some(b=>l<b[2]&&l+w>b[0]&&t<b[3]&&t+size*1.2>b[1]))return
     boxes.push([l-4,t-2,l+w+4,t+size*1.2+2])
     pen.lineWidth=3
