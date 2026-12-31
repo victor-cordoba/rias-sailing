@@ -564,3 +564,5 @@ Chocaron `docs/PARAMETROS.md`, `docs/PENDIENTES.md`, `index.html` y `src/main.ts
 787 pruebas de Node, tipos y compilación. Con WebGL, la suite de mandos en móvil, escritorio y apaisado; las cinco lecciones de estrellas, las seis de carta y las tres de cruces en 390×844; el firmamento, la lección del Carro y la de distancias en 844×390. Con WebGPU por software, sin errores de consola y con las capturas miradas: inicio, menú, firmamento, noche, puesta, los cuatro barcos, Oceanis a bordo, regata, Gaspar y Fariña. No se repitieron tableta, rescate, viaje, carta, islas, travesía, flota, tripulación ni cámaras.
 
 Sin probar en iPhone ni iPad reales. La noche con **Tiempo real de la ría** encendido, que usa la fecha y la hora de ahora, no se ha visto en pantalla.
+
+Publicada a las 17:33 UTC en `d987581`. `/version.json` da 0.36.0 y `2f14ba41f159`; la portada, los JS y los CSS servidos son iguales a los de `dist`. El juego publicado se abrió en móvil con WebGL y se entró en el firmamento, en la lista de lecciones de estrellas y en la de cartas, sin errores del juego. `tiempo-real.json` se repuso a mano.
