@@ -33,6 +33,9 @@ El tráfico adicional de [harbour-traffic.ts](../src/harbour-traffic.ts) se acti
 - Los cruces entre veleros aplican las reglas 12, 13, 16 y 17 del RIPA, de la unidad teórica 6 del temario (6.2, reglas de rumbo y gobierno). Las citas de [per-cruces.ts](../src/per-cruces.ts) son literales del texto consolidado del BOE (BOE-A-1977-15605): si se toca una, se vuelve a leer allí. Lo demás son explicaciones del juego. `verdict` decide quién se aparta, primero por alcance y después por la banda del viento, y la prueba exige que cada caso dé la regla de su lección.
 - Un cruce es cinemático: [per-cruces-screen.ts](../src/per-cruces-screen.ts) coloca los dos barcos con el juego detenido y al salir [main.ts](../src/main.ts) devuelve el barco y el viento que había. El otro velero es un J/80 de la regata, dibujado por [per-cruces-view.ts](../src/per-cruces-view.ts) con una sola tripulación. Quien se aparta lo hace sin virar ni trasluchar, y quien sigue a rumbo no cambia rumbo ni velocidad. Los cruces se guardan en `ria-per-cruces`, con la misma forma que `ria-per` y su propio `merge`.
 - La cámara de un cruce apunta al otro velero y lo deja a un lado de las velas propias: cuenta con los 11 grados que ya desvía la vista de seguimiento. El [alumno de los cruces](../scripts/per/cruces.mjs) comprueba en cada pregunta que el otro velero está en pantalla y por encima de la tarjeta. Mueve él mismo el reloj de la página, a un cuarto de segundo por fotograma, porque sin tarjeta gráfica no da tiempo a contestar en los trece segundos reales.
+- Las lecciones de carta salen de la unidad teórica 11, «Carta de navegación», apartados 11.1, 11.2 y 11.6. [carta.ts](../src/carta.ts) lleva coordenadas, rumbos, demoras, ejercicios y lo guardado en `ria-per-carta`, sin Three ni documento. [carta-draw.ts](../src/carta-draw.ts) dibuja la carta y [carta-screen.ts](../src/carta-screen.ts) la pantalla, con su propio marcado: en `index.html` solo está el rótulo del botón.
+- Esa carta se dibuja solo con datos propios y abiertos. No copies cartas del Instituto Hidrográfico de la Marina. Los números sueltos son fondos de EMODnet y solo salen a más de 300 m de tierra, porque más cerca el fondo del juego es una estimación. A partir de 38 m no se escribe ninguno: el mapa se acaba en 40.
+- Los rumbos y las demoras de estas lecciones son verdaderos. Cada ejercicio cae en el agua y a bordo los tres puntos se ven por encima de la tierra: lo comprueban [las pruebas](../tests/carta.test.mjs). Si añades un punto, pásalas. El [alumno de las cartas](../scripts/per/carta.mjs) arrastra las herramientas de verdad.
 
 ## Puesto de gobierno
 
@@ -212,3 +215,19 @@ Mientras dura el gesto navega una copia del cuerpo con dedos articulados; de pie
 - El parte mueve los mismos mandos que el jugador (viento, cielo, marea) y solo en navegación libre. Paseos, regata, prácticas y la noche al ancla mandan sobre él.
 - La altura de ola del parte solo cambia `swellShare()` de [swell.ts](../src/swell.ts), que leen por igual el casco, la malla y el sombreador. Con la opción apagada vale 1 y el mar es el de siempre.
 - Se presenta siempre como previsión de MeteoGalicia, nunca como medida, y la atribución va en los créditos de la portada.
+
+## Guiarse por las estrellas
+
+- [estrellas.ts](../src/estrellas.ts) lleva preguntas, travesías y lo guardado, sin Three ni documento. El cielo le llega como función desde [estrellas-cielo.ts](../src/estrellas-cielo.ts), que lee `firmament.ts`: no hay otro catálogo.
+- Lo que afirma un texto se comprueba en [sus pruebas](../tests/estrellas.test.mjs) con el cielo de verdad: las cinco veces de Merak a Dubhe, las dos anchuras de la W, los 15 grados por hora, la deriva al norte de una estrella del oeste y que cada pregunta ocurre de noche. Si cambias una fecha, la prueba dice si la figura sigue a la vista.
+- La travesía usa la física del juego con `step()` desde [estrellas-screen.ts](../src/estrellas-screen.ts) y el juego detenido, así que no hay contratiempos ni tráfico. Al salir vuelven barco, viento, luz y cámara.
+- La cámara es propia, [estrellas-view.ts](../src/estrellas-view.ts), por `film`: `heavens.look` esconde el barco y aquí hace falta verlo.
+- Un [alumno](../scripts/estrellas/alumno.mjs) que solo obedece el texto hace las cinco lecciones. Lo guardado va en `ria-estrellas`, con la misma forma que `ria-per`.
+
+## Firmamento
+
+- `src/firmament.ts` es cálculo puro: `starAt`, `sunAt`, `moonAt` y `planetAt` dan vector (ejes de la escena), altura y acimut en grados, y ascensión y declinación de la fecha. La altura es geométrica; `refraction` da lo que añade el aire. Las pruebas lo comparan con JPL Horizons y Astropy.
+- Los ids de estrella son estables. El catálogo lo genera `scripts/cielo/catalogo.mjs`: no se edita a mano.
+- `src/night-sky.ts` dibuja todas las estrellas de una vez. Girar el cielo solo cambia una matriz.
+- `makeScene().heavens`: `show(utc, lat, lon)` pone una noche despejada y oscura, y vale en cada fotograma; `hide()` devuelve la luz que hubiera. `look(acimut, altura, campo)` planta la cámara en el agua, sin el barco, y sin argumentos la devuelve. `spot(vector)` y `under(x, y)` pasan de cielo a pantalla y al revés, con la cámara del último dibujo.
+- La noche de Ajustes conserva su fecha fija, la luna llena del 26 de septiembre de 2026. Con el tiempo real de la ría, `heavens.clock(utc)` la pone en el momento de verdad, y la luz baja si no hay luna.

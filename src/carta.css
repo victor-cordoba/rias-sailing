@@ -1,0 +1,86 @@
+/* Chart lessons of the PER training. Same look as the other two parts. */
+#carta-heading{margin:18px 4px 0;font-size:17px;line-height:1.15}
+#carta-progress{margin:2px 4px 10px;color:var(--spray);font-size:14px}
+#carta-source{margin:8px 4px 0;color:var(--spray);font-size:12px;line-height:1.35}
+#carta-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#carta-list button{
+  display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:2px 12px;width:100%;min-height:72px;padding:10px 12px;
+  border:1px solid #bfe0e233;border-radius:16px;background:#ffffff0d;color:inherit;text-align:left}
+#carta-list b{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #bfe0e266;font-size:17px}
+#carta-list strong{font-size:17px}
+#carta-list em{font-style:normal;font-size:12px;padding:4px 8px;border-radius:13px;border:1px solid #bfe0e266;color:var(--spray);white-space:nowrap}
+#carta-list span{grid-column:2/4;font-size:13.5px;line-height:1.3;color:var(--spray)}
+#carta-list .next{border-color:var(--amber);background:#ffb13918}
+#carta-list .next :is(b,em){border-color:var(--amber);color:var(--amber)}
+#carta-list .done b{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+#carta-list button:active{background:var(--ocean)}
+#carta-stage :is(button,canvas):focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* The chart fills what the title and the card leave. */
+#carta-stage{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--navy);color:var(--paper)}
+#carta-stage[hidden]{display:none}
+body.per>#carta-stage:not([hidden]){display:flex!important}
+#carta-stage>header{
+  flex:none;position:relative;left:0;right:0;top:0;height:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;
+  padding:var(--top) var(--edge) 10px;background:none}
+#carta-stage>header p{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+#carta-stage h2{margin:0;font:400 22px/1.1 var(--display,inherit)}
+#carta-leave{
+  grid-row:1/3;grid-column:2;width:44px;height:44px;padding:0;border-radius:50%;font-size:17px;pointer-events:auto;
+  border:1px solid #bfe0e266;background:#0d263ecc;color:inherit}
+#carta-bar{grid-column:1/3;height:5px;border-radius:3px;background:#bfe0e233;overflow:hidden}
+#carta-bar::after{content:'';display:block;height:100%;width:calc(var(--done,0)*100%);background:var(--amber);border-radius:3px;transition:width .3s}
+#carta-desk{position:relative;flex:1;min-height:0}
+#carta-map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+#carta-zoom{position:absolute;right:44px;bottom:46px;display:grid;gap:6px}
+#carta-zoom button{
+  width:44px;height:44px;padding:0;border-radius:14px;border:1px solid #0d263e33;background:#fffdf5e6;color:var(--navy);font-size:22px;line-height:1}
+#carta-note{
+  position:absolute;left:40px;bottom:27px;margin:0;padding:1px 5px;border-radius:5px;background:#fffdf5cc;color:#22313c;font-size:9.5px;line-height:13px;pointer-events:none}
+#carta-card{
+  flex:none;align-self:center;width:min(440px,calc(100vw - 24px));box-sizing:border-box;margin:10px 0 var(--base);
+  display:grid;gap:9px;pointer-events:auto}
+#carta-card:empty{display:none}
+#carta-card :is(h3,p){margin:0}
+#carta-card h3{font-size:19px;line-height:1.15}
+#carta-card p{font-size:15px;line-height:1.35;color:var(--sand)}
+#carta-card .per-ask{font-size:18px;line-height:1.25;color:var(--paper);text-align:center}
+#carta-card .per-ask strong{color:var(--amber);white-space:nowrap}
+#carta-card .per-small{font-size:13px;color:var(--spray)}
+#carta-card .per-ask+.per-small{text-align:center}
+#carta-card .per-ok{color:#7be3a4}
+#carta-card .per-ko{color:#ff9d8f}
+#carta-card p.per-ko{font-size:13.5px;text-align:center}
+#carta-card button{min-height:46px;padding:0 14px;border-radius:14px;border:1px solid #bfe0e255;background:#ffffff12;color:inherit;font-size:16px;line-height:1.2}
+#carta-card .per-go{background:var(--amber);border-color:var(--amber);color:var(--navy);font-weight:700}
+#carta-card .per-go:disabled{background:#ffffff12;border-color:#bfe0e255;color:var(--spray)}
+#carta-card .per-quiet{min-height:40px;border:0;box-shadow:none;background:none;color:var(--spray)}
+.carta-notebook{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:15px}
+.carta-notebook li{display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:#ffffff12}
+.carta-notebook strong{color:var(--amber)}
+
+/* On board the game shows through and takes the finger. */
+#carta-watch{display:none}
+#carta-stage.sea{background:none;pointer-events:none;justify-content:space-between}
+#carta-stage.sea>header{padding-bottom:22px;background:linear-gradient(#0d263ef5 72%,#0d263e00)}
+#carta-stage.sea #carta-desk{display:none}
+#carta-stage.sea #carta-card{padding:14px 16px 16px;border:1px solid #bfe0e244;border-radius:20px;background:#0d263eeb}
+#carta-stage.sea #carta-watch{display:block;position:absolute;inset:0;z-index:-1}
+#carta-reading{
+  position:absolute;left:50%;top:24%;margin:0;padding:4px 14px;border-radius:14px;transform:translateX(-50%);
+  background:#0d263ee6;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#carta-watch.on #carta-reading{color:var(--amber)}
+.carta-tag{
+  position:absolute;left:0;top:0;padding:3px 9px;border-radius:10px;white-space:nowrap;background:#0d263ee6;
+  font-size:12.5px;line-height:18px;font-weight:600}
+.carta-tag.edge{opacity:.85}
+.carta-tag.aimed{background:var(--amber);color:var(--navy)}
+.carta-tag.got{opacity:.5}
+@media (orientation:landscape) and (max-height:520px){
+  /* A short screen: the chart to the left, the card beside it. */
+  body.per>#carta-stage:not([hidden],.sea){display:grid!important;grid-template:auto 1fr/1fr min(320px,42vw)}
+  #carta-stage:not(.sea)>header{grid-column:2;grid-row:1}
+  #carta-stage:not(.sea) #carta-desk{grid-column:1;grid-row:1/3}
+  #carta-stage:not(.sea) #carta-card{grid-column:2;grid-row:2;align-self:start;width:auto;margin:0 var(--edge);max-height:calc(100dvh - 90px);overflow:auto}
+  #carta-stage.sea #carta-card{align-self:flex-end;margin-right:var(--edge);width:min(320px,42vw)}
+}

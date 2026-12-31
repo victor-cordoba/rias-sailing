@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.36.0 · Firmamento, guiarse por las estrellas y cartas de navegación
+
+- **Firmamento**. En el menú del logo, dentro de **Cielo y navegación**, se abre la noche de verdad que se ve desde la ría, con sus estrellas, los planetas y la Luna en su fase. Eliges día y hora, miras con el dedo y, al tocar una estrella, una constelación, un planeta o la Luna, una ficha te cuenta qué es, para qué sirve en la mar y dónde está ahora. Hay buscador y puedes mostrar u ocultar figuras y nombres.
+- **Guiarse por las estrellas**. En el mismo sitio, cinco lecciones bajo ese cielo: encontrar la Polar desde el Carro y desde Casiopea, sacar de ella los rumbos, ver cómo gira el cielo y gobernar el barco con una estrella, sin compás.
+- **Cartas de navegación**. En **Entrenamiento PER**, seis lecciones: leer la carta, coordenadas, distancias, rumbos y situarte con dos demoras, primero sobre el papel y después a bordo, con los prismáticos.
+- **La noche tiene más estrellas**, también al navegar, con los planetas en su sitio. Con **Tiempo real de la ría** encendido, el cielo es el del día y la hora en que juegas.
+- **Menú del logo**: las pantallas del cielo van juntas en una sola entrada para que el menú siga cabiendo en el móvil.
+- Las lecciones son para aprender jugando. La carta usa los datos del juego y no sirve para navegar de verdad.
+
 ## 0.35.0 · Tiempo real de la ría
 
 - **Tiempo real de la ría**. En Ajustes > Tiempo, un interruptor nuevo pone el viento, el cielo y la marea que da para esta hora la previsión de MeteoGalicia (MeteoSIX), y se pone al día solo cada hora. Viene apagado: al encenderlo, la rosa, la fuerza, el cielo y la marea quedan fijos, y al apagarlo vuelven a ser tuyos. Debajo se lee el parte: viento, cielo, temperatura del aire y del agua, altura de ola y marea en Vigo.

@@ -117,9 +117,9 @@ header #settings,header #settings[open]{
 #school button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
 #school button[aria-pressed=true] :is(svg,small){color:var(--navy)}
 .tools{display:grid;gap:6px}
-/* The menu shows one view at a time: what to do, the loose drills, or where to berth. */
-#school:not([data-view=drills])>#drills,#school:not([data-view=berth])>#berth-panel,
-#school[data-view=drills]>:not(#drills),#school[data-view=berth]>:not(#berth-panel){display:none}
+/* The menu shows one view at a time: what to do, the loose drills, where to berth, or the sky. */
+#school:not([data-view=drills])>#drills,#school:not([data-view=berth])>#berth-panel,#school:not([data-view=skies])>#skies,
+#school[data-view=drills]>:not(#drills),#school[data-view=berth]>:not(#berth-panel),#school[data-view=skies]>:not(#skies){display:none}
 #school :is(.lessons,#berth-places)>button[aria-pressed=true]:not(.back)>svg:not(.none){color:var(--navy)}
 #school button>svg.go{width:18px;height:18px;margin-left:auto;color:var(--spray)}
 #school button.back{gap:6px;min-height:48px;margin-bottom:4px;padding:4px 8px 4px 2px;font-size:20px;font-weight:700;letter-spacing:-.03em}

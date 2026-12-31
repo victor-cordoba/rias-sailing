@@ -426,6 +426,10 @@ Contrastar con las fotografías de Turismo de Vigo del [club y la escuela de vel
 
 Ritmos, colores y alturas focales tomados de [The Lighthouse Directory](https://ibiblio.org/lighthouse/esgas.htm), de Russ Rowlett (Universidad de Carolina del Norte), consultado el 23 de diciembre de 2026. Las posiciones de Monte Agudo, Cabo Vicos, Boeiro, Cabo Home, Subrido, Robaleira y A Guía son aproximadas. Los sectores de Robaleira se resumen en luz roja. Las farolas se reparten por las zonas claras de la ortofoto y no representan alumbrado real.
 
+## Carta de las lecciones
+
+La dibuja [carta-draw.ts](src/carta-draw.ts) sobre el mismo relieve que el casco y `fondo.webp` (EMODnet, 115 m por celda). Las líneas de 5, 10, 20 y 30 m y los fondos sueltos son del modelo, no sondas. Las abreviaturas de las luces son las internacionales de la OHI (S-4): Fl, Oc, F, R y G. Los ritmos y alturas son los de [Faros de noche](#faros-de-noche), con las mismas posiciones aproximadas, y no se escribe el alcance porque no lo tenemos. No se ha usado ninguna carta del Instituto Hidrográfico de la Marina.
+
 ## Panxón y la cima de Monteferro
 
 Dique, muelle, club, barcas, Templo Votivo do Mar y Monumento á Mariña Universal van en [panxon.ts](src/panxon.ts). Las plantas se leen en la ortofoto de 2023 de la Xunta (© Instituto de Estudos do Territorio); el templo y el monumento se sitúan además por sus coordenadas publicadas (42,145667 N, 8,82331 O y 42,153756 N, 8,844387 O). El relieve de 32 m extendía el dique en un bajo llano: esos vértices vuelven al mar en [height-field.ts](src/height-field.ts) y `fondo.webp` se rehízo solo en la ventana X −8160 a −7840, Z 11248 a 11456 con [ventana.py](scripts/mar/ventana.py).
