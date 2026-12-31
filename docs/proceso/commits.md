@@ -2,15 +2,57 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 869 commits hasta el 31 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 893 commits hasta el 31 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 869 commits up to 31 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 893 commits up to 31 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
 
-## Hasta la 0.36.0 · Up to 0.36.0
+## Hasta la 0.37.0 · Up to 0.37.0
 
-Los 431 commits siguientes, agrupados por la versión sobre la que se trabajaba.
+Los 455 commits siguientes, agrupados por la versión sobre la que se trabajaba.
 
-The next 431 commits, grouped by the version being worked on.
+The next 455 commits, grouped by the version being worked on.
+
+<details>
+<summary><strong>0.37.0</strong> · 3 commits · 31/12 18:25 → 31/12 19:07</summary>
+
+- `18:25` [`6936ed9`](https://github.com/victor-cordoba/rias-sailing/commit/6936ed963a28c4c2d3a79fbb09964872288d0273) ⚓ Dibuja las estrellas redondas y con halo, y graba la noche con su luz
+- `18:43` [`d9e4a2b`](https://github.com/victor-cordoba/rias-sailing/commit/d9e4a2b891a8461abc9f8bc106b850d1273c56ba) ⚓ Cuenta la 0.37.0 en los documentos y la galería
+- `19:07` [`d2b20c6`](https://github.com/victor-cordoba/rias-sailing/commit/d2b20c64e5de6f19566d5f3cb983531bb13fc458) ⚓ Apunta la 0.37.0 en el progreso
+
+</details>
+
+<details>
+<summary><strong>0.36.0</strong> · 10 commits · 31/12 17:30 → 31/12 18:12</summary>
+
+- `17:30` [`d987581`](https://github.com/victor-cordoba/rias-sailing/commit/d9875814ce24478b087265c9290c9b7f35b979a9) ⚓ Pone al día el diario de commits con la 0.36.0
+- `17:35` [`31dd4a8`](https://github.com/victor-cordoba/rias-sailing/commit/31dd4a8fd6470be3b10271bfd1bb499945f6de4e) ⚓ Apunta la publicación de la 0.36.0
+- `17:36` [`92e4c24`](https://github.com/victor-cordoba/rias-sailing/commit/92e4c24866f8259d0516c65f33c9492ac14eda30) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-7d16lc
+- `17:37` [`e2f2d6f`](https://github.com/victor-cordoba/rias-sailing/commit/e2f2d6f5128913777f302951f84f6a28d65648c1) ⚓ Pone al día los documentos con la 0.36.0
+- `17:37` [`e4be1e7`](https://github.com/victor-cordoba/rias-sailing/commit/e4be1e70eab5aef242eb60dbb2dda135f391f385) ⚓ Une la 0.36.0 publicada
+- `17:39` [`364fd84`](https://github.com/victor-cordoba/rias-sailing/commit/364fd841647a0c114526b90e5d1212c6e5652508) ⚓ Junta la navegación nocturna con la 0.36.0 y la explica en los documentos
+- `18:11` [`1d24ea0`](https://github.com/victor-cordoba/rias-sailing/commit/1d24ea0e0c4418454cd83f6c076994debf3184a9) ⚓ Une la navegación nocturna
+- `18:11` [`73e8e81`](https://github.com/victor-cordoba/rias-sailing/commit/73e8e81b2aa399e06c38d7ccabe2a60bddcd36ad) ⚓ Une el cielo más certero
+- `18:11` [`d00dc85`](https://github.com/victor-cordoba/rias-sailing/commit/d00dc855ac1909e025b1c9dbde143bfeaf12062d) ⚓ Une las cartas más certeras
+- `18:12` [`e9716bc`](https://github.com/victor-cordoba/rias-sailing/commit/e9716bc03a821c219503b79f66e47dac18f0f718) ⚓ Une el astrolabio
+
+</details>
+
+<details>
+<summary><strong>0.35.0</strong> · 11 commits · 31/12 16:35 → 31/12 17:37</summary>
+
+- `16:35` [`bdc6ccf`](https://github.com/victor-cordoba/rias-sailing/commit/bdc6ccf90b59226dbfa439c377f6d8b319e3f15d) ⚓ Añade las pruebas de navegación con astrolabio
+- `16:53` [`2ef34fc`](https://github.com/victor-cordoba/rias-sailing/commit/2ef34fcf03536c6b41ec27586e4d7d180e590388) ⚓ Une el firmamento y enlaza el astrolabio con el cielo real
+- `17:03` [`545d235`](https://github.com/victor-cordoba/rias-sailing/commit/545d23583be28067c3d092bea484ca19af1c8242) ⚓ Cuenta el firmamento, las estrellas y las cartas en los documentos
+- `17:04` [`dfeae3c`](https://github.com/victor-cordoba/rias-sailing/commit/dfeae3c15692a8298ccecc98edbe506c9adb98e8) ⚓ Recorta las fotos de la escuela para la portada
+- `17:04` [`e242cab`](https://github.com/victor-cordoba/rias-sailing/commit/e242cabba9ee24067b5e9d2227a98f5ad48095be) ⚓ Descuenta la refracción y contrasta el astrolabio con el Observatorio Naval
+- `17:13` [`2eb8662`](https://github.com/victor-cordoba/rias-sailing/commit/2eb866236f1ba2b5fed4ccb92108b268ea9923ac) ⚓ Ajusta el cielo a la realidad: brillo, color, estrellas bajas, textos y nombre de la noche
+- `17:19` [`d3e8d96`](https://github.com/victor-cordoba/rias-sailing/commit/d3e8d96e81e3aa1081d1fc7ed3dc99c4b98bbf9d) ⚓ Contrasta los faros, sonda San Simón y añade la corrección total a las cartas
+- `17:21` [`94cee71`](https://github.com/victor-cordoba/rias-sailing/commit/94cee71fdac7834f30344911abcfb96171818317) ⚓ Aparta el astrolabio de la lupa en pantalla apaisada
+- `17:22` [`c1a7ec9`](https://github.com/victor-cordoba/rias-sailing/commit/c1a7ec93affdc6d684a381d196bffce4ebbe3fc4) ⚓ Merge remote-tracking branch 'origin/leon/project-thread-7n99ie' into leon/project-thread-1r5p9i
+- `17:29` [`29fc200`](https://github.com/victor-cordoba/rias-sailing/commit/29fc200911744f65d91ee7e9c6c57ea3bf82488e) ⚓ Devuelve el tinte a las estrellas que brillan y prueba la noche real con WebGPU
+- `17:37` [`2867a40`](https://github.com/victor-cordoba/rias-sailing/commit/2867a40d6e86dd810df625d2cfde1f622ab1029b) ⚓ Añade la navegación nocturna: faros, boyas, luces de barcos y una travesía
+
+</details>
 
 <details>
 <summary><strong>0.36.0</strong> · 1 commits · 31/12 17:30 → 31/12 17:30</summary>
