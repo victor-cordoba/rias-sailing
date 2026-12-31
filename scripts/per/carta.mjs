@@ -19,13 +19,15 @@ page.setDefaultTimeout(120000)
 // clock, so that a machine without a graphics card is not left behind.
 await page.addInitScript(()=>{
   const real=window.requestAnimationFrame.bind(window)
-  let held,clock=0
+  let held=[],clock=0
   window.requestAnimationFrame=cb=>{
     if(!window.stepped)return real(now=>{clock=now;cb(now)})
-    held=cb
+    held.push(cb)
     return 0
   }
-  window.tick=ms=>{const cb=held;held=undefined;clock+=ms;cb?.(clock)}
+  // Three keeps a loop of its own beside the game's: step both, or a change
+  // of hour never reaches the light of the materials.
+  window.tick=ms=>{const due=held;held=[];clock+=ms;for(const cb of due)cb(clock)}
 })
 const run=async(times,ms=200)=>{for(let i=0;i<times;i++)await page.evaluate(ms=>window.tick(ms),ms)}
 const errors=[]

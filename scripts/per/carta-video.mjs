@@ -12,13 +12,15 @@ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,
 page.setDefaultTimeout(240000)
 await page.addInitScript(()=>{
   const real=window.requestAnimationFrame.bind(window)
-  let held,clock=0
+  let held=[],clock=0
   window.requestAnimationFrame=cb=>{
     if(!window.stepped)return real(now=>{clock=now;cb(now)})
-    held=cb
+    held.push(cb)
     return 0
   }
-  window.tick=ms=>{const cb=held;held=undefined;clock+=ms;cb?.(clock)}
+  // Three keeps a loop of its own beside the game's: step both, or a change
+  // of hour never reaches the light of the materials.
+  window.tick=ms=>{const due=held;held=[];clock+=ms;for(const cb of due)cb(clock)}
 })
 await mkdir(out,{recursive:true})
 let n=0

@@ -173,6 +173,17 @@ export function installFirmament(host:SkyHost){
       const t=i/steps,v={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t}
       run.push(v.y<0?undefined:host.spot(v))
     }
+    // The stroke stops short of the stars at its ends, so they show round.
+    const gap=p&&q?Math.min(5,Math.hypot(p.x-q.x,p.y-q.y)/4):0
+    if(p&&q)for(const [end,at] of [[p,0],[q,steps]] as const){
+      const out=at?-1:1
+      let i=at
+      while(run[i]&&Math.hypot(run[i]!.x-end.x,run[i]!.y-end.y)<=gap)run[i]=undefined,i+=out
+      const to=run[i]
+      if(!to||i===at)continue
+      const l=Math.hypot(to.x-end.x,to.y-end.y)
+      run[i-out]={x:end.x+(to.x-end.x)*gap/l,y:end.y+(to.y-end.y)*gap/l}
+    }
     let on=false
     pen.beginPath()
     for(const r of run){

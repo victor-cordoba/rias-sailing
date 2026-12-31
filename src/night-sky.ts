@@ -2,13 +2,15 @@
 // the stars and another for the moon. Turning the sky only changes a matrix,
 // so the hour can run in every frame.
 import * as T from 'three/webgpu'
-import {cameraProjectionMatrix,cameraViewMatrix,float,instancedBufferAttribute,int,mix,modelViewMatrix,smoothstep,texture,uniform,uv,vec3,vec4} from 'three/tsl'
+import {cameraProjectionMatrix,cameraViewMatrix,float,instancedBufferAttribute,int,mix,modelViewMatrix,screenSize,smoothstep,texture,uniform,uv,vec3,vec4} from 'three/tsl'
 import {fixed,haze,moonAt,planetAt,planets,skyTurn,starColour,stars,starAt,sunAt} from './firmament.ts'
 import {nightMoon} from './express-sky.ts'
 import {glint} from './stars.ts'
 import {cloudBanks} from './marine-sky.ts'
 
 const far=40500
+/** Half side of the square of a star, in spreads of its core. */
+const reach=9
 /** B-V index of each planet (Mallama, Krobusek and Pavlov 2017, table 3). */
 const tints={mercurio:.97,venus:.7,marte:1.36,jupiter:.86,saturno:1.07}
 export function nightSky(){
@@ -33,11 +35,17 @@ export function nightSky(){
   const spot=instancedBufferAttribute(place,'vec4'),ink=instancedBufferAttribute(paint,'vec4')
   const way=turn.mul(spot.xyz)
   material.positionNode=way.mul(far)
-  // Sizes in pixels of a phone 844 tall: a star is a point at any zoom.
+  // Sizes in pixels of a phone 844 tall: a star is a point at any zoom. The
+  // spread never falls under one pixel of the drawing, or a faint star comes
+  // out as a little square; what it widens it loses in light.
   const depth=modelViewMatrix.mul(vec4(way.mul(far),1)).z.negate().max(1)
-  material.scaleNode=ink.w.mul(depth).mul(float(2/844)).div(cameraProjectionMatrix.element(int(1)).y)
-  const d=uv().sub(.5).length().mul(2)
-  const disc=d.mul(d).mul(-9).exp().mul(1.25).add(d.mul(d).mul(-2.6).exp().mul(.12)).mul(d.oneMinus().max(0))
+  const own=ink.w.mul(.118/844),spread=own.max(float(1).div(screenSize.y)),thin=own.div(spread)
+  material.scaleNode=spread.mul(2*reach*2).mul(depth).div(cameraProjectionMatrix.element(int(1)).y)
+  // A round core and the soft glow that the eye puts around what shines.
+  // The glow is there for every star, but only the bright ones show it.
+  const d=uv().sub(.5).length().mul(2),r=d.mul(reach),q=r.mul(r)
+  const glow=q.div(7).add(1).pow(-1.6).mul(.05).mul(smoothstep(1,.35,d))
+  const disc=q.mul(-.5).exp().mul(1.3).add(glow).mul(thin.mul(thin))
   // The air near the horizon dims and reddens, as `seenMagnitude` tells.
   const high=way.y.max(0),thick=float(1).div(high.add(high.mul(-11).exp().mul(.025))).sub(1)
   const air=vec3(...haze).mul(thick).mul(-.4*Math.LN10).exp().mul(smoothstep(-.004,.004,way.y))

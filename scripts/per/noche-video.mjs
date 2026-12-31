@@ -11,17 +11,19 @@ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,
 page.setDefaultTimeout(240000)
 await page.addInitScript(()=>{
   const real=window.requestAnimationFrame.bind(window)
-  let held,clock=0
+  let held=[],clock=0
   window.requestAnimationFrame=cb=>{
     if(!window.stepped)return real(now=>{clock=now;cb(now)})
-    held=cb
+    held.push(cb)
     return 0
   }
   for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
     const draw=WebGL2RenderingContext.prototype[name]
     WebGL2RenderingContext.prototype[name]=function(...a){if(!window.blind)return draw.apply(this,a)}
   }
-  window.tick=ms=>{const cb=held;held=undefined;clock+=ms;cb?.(clock)}
+  // Three keeps a loop of its own beside the game's: step both, or a change
+  // of hour never reaches the light of the materials.
+  window.tick=ms=>{const due=held;held=[];clock+=ms;for(const cb of due)cb(clock)}
   // The student of the passage: only what the text says.
   window.obey=()=>{
     const m=/(?:caña|rueda) a (babor|estribor)/.exec(document.querySelector('#result').textContent)
