@@ -19,7 +19,9 @@ export function nightSky(){
   place.setUsage(T.DynamicDrawUsage)
   paint.setUsage(T.DynamicDrawUsage)
   function shade(i:number,magnitude:number,colour:number){
-    const [r,g,b]=starColour(colour),{light,size}=glint(magnitude)
+    // The film of the game bleaches what shines: a deeper colour, just as
+    // bright, comes out with the tint that the eye sees.
+    const [r,g,b]=starColour(colour).map(v=>v**1.7),{size,light:full}=glint(magnitude),light=full/(.2126*r+.7152*g+.0722*b)
     paint.setXYZW(i,r*light,g*light,b*light,size)
   }
   stars.forEach((s,i)=>{

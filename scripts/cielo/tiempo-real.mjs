@@ -10,7 +10,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/o
   args:gpu?['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader',
     '--enable-features=Vulkan','--use-vulkan=swiftshader','--disable-vulkan-surface']:
     ['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']})
-const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:+(process.env.ESCALA??1)})
+const page=await browser.newPage({viewport:{width:+(process.env.ANCHO??390),height:+(process.env.ALTO??844)},hasTouch:true,isMobile:true,deviceScaleFactor:+(process.env.ESCALA??1)})
 page.setDefaultTimeout(180000)
 const faults=[]
 page.on('pageerror',e=>faults.push(String(e)))
@@ -28,27 +28,33 @@ const shot=async tag=>{
     const url=await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(document.querySelector('body>canvas').toDataURL('image/jpeg',.88))))))
     await writeFile(stem+tag+'-lienzo.jpg',Buffer.from(url.split(',')[1],'base64'))
   }
-  await page.screenshot({path:stem+tag+'.jpg',type:'jpeg',quality:88})
+  // La captura de página no trae el lienzo de WebGPU y tarda minutos.
+  if(!gpu)await page.screenshot({path:stem+tag+'.jpg',type:'jpeg',quality:88})
 }
+// Sin esperar a que la página esté quieta: con WebGPU por software un fotograma tarda segundos.
+const press=what=>page.locator(what).evaluate(e=>e.click())
+const mark=t=>console.log(new Date().toISOString().slice(11,19),t)
 const chip=()=>page.$eval('.choice[data-for=light] [data-value=night]',b=>b.textContent.trim())
 try{
   await page.goto('http://127.0.0.1:'+(process.env.RIA_DEV_PORT||5173)+'/?barco=j80'+(gpu?'':'&motor=webgl'))
   await page.waitForSelector('#splash',{state:'hidden'})
-  await page.locator('summary').click()
-  await page.locator('#weather').click()
+  mark('dentro')
+  await press('summary')
+  await press('#weather')
+  mark('Ajustes abiertos')
   assert.equal(await chip(),'Luna llena')
-  await page.locator('.toggle[data-for=real-weather]').click()
+  await press('.toggle[data-for=real-weather]')
   await page.waitForFunction(()=>document.querySelector('#light').value==='night')
   await page.waitForTimeout(600)
   const said=await chip()
   console.log(when,'· la ficha dice',said)
-  await page.locator('.choice[data-for=light]').scrollIntoViewIfNeeded()
+  await page.locator('.choice[data-for=light]').evaluate(e=>e.scrollIntoView({block:'center'}))
   await shot('-ajustes')
   if(name)assert.equal(said,name)
-  await page.locator('summary').click()
+  await press('summary')
   await shot('-noche')
-  await page.locator('summary').click()
-  await page.locator('.toggle[data-for=real-weather]').click()
+  await press('summary')
+  await press('.toggle[data-for=real-weather]')
   await page.waitForTimeout(600)
   if(name)assert.equal(await chip(),'Luna llena')
   assert.deepEqual(faults,[])
