@@ -42,5 +42,6 @@ body.sky>:not(canvas,#sky-stage,dialog,#splash){display:none!important}
 @media (orientation:landscape) and (max-height:520px){
   #sky-stage{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 var(--edge)}
   :is(#sky-card,#sky-bar){align-self:flex-end;width:min(400px,48vw)}
-  #sky-card{order:2;margin-bottom:var(--base);max-height:calc(100dvh - var(--top) - 80px)}
+  #sky-stage.asked #sky-bar{display:none}
+  #sky-card{margin-left:auto;margin-bottom:var(--base);max-height:calc(100dvh - var(--top) - 80px)}
 }
