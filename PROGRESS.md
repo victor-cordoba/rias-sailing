@@ -566,3 +566,13 @@ Chocaron `docs/PARAMETROS.md`, `docs/PENDIENTES.md`, `index.html` y `src/main.ts
 Sin probar en iPhone ni iPad reales. La noche con **Tiempo real de la ría** encendido, que usa la fecha y la hora de ahora, no se ha visto en pantalla.
 
 Publicada a las 17:33 UTC en `d987581`. `/version.json` da 0.36.0 y `2f14ba41f159`; la portada, los JS y los CSS servidos son iguales a los de `dist`. El juego publicado se abrió en móvil con WebGL y se entró en el firmamento, en la lista de lecciones de estrellas y en la de cartas, sin errores del juego. `tiempo-real.json` se repuso a mano.
+
+### 31 de diciembre de 2026 · 0.37.0 · Astrolabio, navegación nocturna y estrellas más redondas
+
+La 0.36.0 (`d987581`, huella `2f14ba41f159`; documentos en `e2f2d6f`) es la versión a la que se vuelve. Esta une cuatro partes que el propietario aprobó el 31 de diciembre a las 18:10 UTC: la navegación nocturna (`leon/project-thread-efchex`, `364fd84`), el cielo más certero (`leon/project-thread-7d16lc`, `92e4c24`), las cartas más certeras (`leon/project-thread-ukas3m`, `d3e8d96`) y el astrolabio (`leon/project-thread-1r5p9i`, `c1a7ec9`). A las 18:10 pidió además que las estrellas no se vieran cuadradas.
+
+- **Estrellas.** El núcleo de cada una no baja de un píxel de desviación en la resolución que se dibuja y pierde en luz lo que gana en ancho. Todas llevan un halo que solo se nota en las brillantes. Las líneas de las figuras se paran antes de las estrellas.
+- **Faros.** Valen los datos de la Autoridad Portuaria. Las preguntas nocturnas leen el ritmo de `src/beacons.ts`, así que dicen lo mismo que la carta.
+- **Montes claros de noche.** Era de la grabación, no del juego: los guiones de `scripts/per/` movían el bucle del juego y no el de Three, y la luz de la noche no llegaba a los materiales. Corregido en los ocho guiones. Los vídeos anteriores de la navegación nocturna salen con luz de día en los montes y en los barcos.
+
+Chocaron `docs/JUGAR.md`, `docs/PARAMETROS.md`, `docs/PENDIENTES.md`, `docs/CONTRATOS.md`, `public/FUENTES.txt`, `index.html` y `src/main.ts`; se conserva lo de todas las ramas.

@@ -98,7 +98,7 @@ El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Pued
 
 ### Navega con astrolabio
 
-En el menú del logo, **Entrenamiento PER** tiene al final **Navegar con astrolabio**, con cinco pruebas. Cuelgas el instrumento, giras la alidada con el dedo (o poco a poco con las flechas) y lees los grados en la lupa.
+En el menú del logo, **Entrenamiento PER** tiene **Navegar con astrolabio**, con cinco pruebas. Cuelgas el instrumento, giras la alidada con el dedo (o poco a poco con las flechas) y lees los grados en la lupa.
 
 - **El Sol, a mediodía.** No se mira: por el agujero de arriba entra un punto de luz que tiene que caer en el agujero de abajo. Latitud = 90° − altura + declinación, que se resta si el Sol está al sur del ecuador.
 - **La Polar, de noche.** Se busca por los dos agujeros. Su altura es casi la latitud: se resta lo que esté por encima del polo o se suma lo que esté por debajo, hoy menos de 40′.
