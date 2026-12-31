@@ -120,11 +120,9 @@ El **Firmamento** enseña las estrellas, los planetas y la Luna que hay de verda
 
 ## Para quien se saca el PER
 
-| ![El Oceanis desde arriba, con las partes de la cubierta señaladas](docs/galeria/escuela-partes.jpg) | ![Dos veleros a punto de cruzarse y los botones Cedo el paso y Sigo a rumbo](docs/galeria/escuela-cruce.jpg) |
-| :---: | :---: |
-| **Las partes del barco**, tocándolas | **Quién cede el paso**, con trece segundos para decidir |
-| ![Una carta de la ría con un rumbo trazado desde el centro hacia las Cíes](docs/galeria/escuela-carta.jpg) | ![El Faro de Cíes en los prismáticos, con su demora](docs/galeria/escuela-demora.jpg) |
-| **La carta**: coordenadas, distancias y rumbos con el dedo | **A bordo**: toma dos demoras y averigua dónde estás |
+| ![El Oceanis desde arriba, con las partes de la cubierta señaladas](docs/galeria/escuela-partes.jpg) | ![Dos veleros a punto de cruzarse y los botones Cedo el paso y Sigo a rumbo](docs/galeria/escuela-cruce.jpg) | ![Una carta de la ría con un rumbo trazado desde el centro hacia las Cíes](docs/galeria/escuela-carta.jpg) | ![El Faro de Cíes en los prismáticos, con su demora](docs/galeria/escuela-demora.jpg) |
+| :---: | :---: | :---: | :---: |
+| **Las partes del barco**, tocándolas | **Quién cede el paso**, con trece segundos para decidir | **La carta**: coordenadas, distancias y rumbos con el dedo | **A bordo**: toma dos demoras y averigua dónde estás |
 
 El **Entrenamiento PER** sigue el temario oficial y repite lo que fallas. De momento cubre las partes del barco, los cruces entre veleros y la carta de navegación. No sustituye a un curso.
 

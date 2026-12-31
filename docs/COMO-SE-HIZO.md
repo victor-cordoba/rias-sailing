@@ -317,7 +317,7 @@ flowchart LR
 - Las posiciones se comparan con las de **JPL Horizons**, el servicio de la NASA, y con Astropy. La diferencia es de pocos minutos de arco: mucho menos que el ancho de la Luna.
 - Lo que dice cada lección se comprueba con ese mismo cielo. Si un texto pide buscar el Carro, una prueba confirma que a esa hora está a la vista.
 
-![El Faro de Cíes en los prismáticos, tomando una demora](galeria/escuela-demora.jpg)
+![A la izquierda, una demora al Faro de Cíes con los prismáticos; a la derecha, dos demoras que se cruzan en la carta](proceso/demora-y-carta.jpg)
 
 **La carta la dibuja el juego.** Usa su propio relieve y los fondos de EMODnet, sin copiar ninguna carta oficial. En la última lección el barco navega de verdad: apuntas a dos sitios de la costa, trazas las dos líneas y el juego te enseña dónde estabas.
 

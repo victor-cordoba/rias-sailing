@@ -325,7 +325,7 @@ flowchart LR
 - Positions are compared with **JPL Horizons**, NASA's service, and with Astropy. The difference is a few arcminutes: far less than the width of the Moon.
 - What each lesson says is checked against that same sky. If a text asks you to find the Plough, a test confirms it is in view at that hour.
 
-![The Cíes lighthouse in the binoculars, taking a bearing](galeria/escuela-demora.jpg)
+![On the left, a bearing on the Cíes lighthouse through the binoculars; on the right, two bearings crossing on the chart](proceso/demora-y-carta.jpg)
 
 **The game draws the chart itself.** It uses its own terrain and the EMODnet seabed, without copying any official chart. In the last lesson the boat really sails: you aim at two places on the coast, draw the two lines and the game shows you where you were.
 

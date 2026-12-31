@@ -122,11 +122,9 @@ The terrain and aerial photos are real data. You can also sail around Cangas, Al
 
 ## Studying for your licence
 
-| ![The Oceanis from above, with the parts of the deck marked](docs/galeria/escuela-partes.jpg) | ![Two sailing boats about to cross, with buttons to give way or hold course](docs/galeria/escuela-cruce.jpg) |
-| :---: | :---: |
-| **Parts of the boat**, by touching them | **Who gives way**, with thirteen seconds to decide |
-| ![A chart of the ría with a course drawn from the middle towards the Cíes](docs/galeria/escuela-carta.jpg) | ![The Cíes lighthouse in the binoculars, with its bearing](docs/galeria/escuela-demora.jpg) |
-| **The chart**: coordinates, distances and courses with your finger | **On board**: take two bearings and work out where you are |
+| ![The Oceanis from above, with the parts of the deck marked](docs/galeria/escuela-partes.jpg) | ![Two sailing boats about to cross, with buttons to give way or hold course](docs/galeria/escuela-cruce.jpg) | ![A chart of the ría with a course drawn from the middle towards the Cíes](docs/galeria/escuela-carta.jpg) | ![The Cíes lighthouse in the binoculars, with its bearing](docs/galeria/escuela-demora.jpg) |
+| :---: | :---: | :---: | :---: |
+| **Parts of the boat**, by touching them | **Who gives way**, with thirteen seconds to decide | **The chart**: coordinates, distances and courses with your finger | **On board**: take two bearings and work out where you are |
 
 **Entrenamiento PER** follows the official syllabus of the PER, the Spanish recreational skipper licence, and brings back whatever you get wrong. So far it covers the parts of the boat, crossings between sailing boats and chart work. It does not replace a course.
 
