@@ -276,7 +276,8 @@ export function installAstrolabe(host:AstrolabeHost){
     const box=card.getBoundingClientRect(),head=stage.querySelector('header')!.getBoundingClientRect().bottom-14
     const right=wide&&box.left>W*.4&&box.height?box.left:W,bottom=wide&&right<W?H-14:box.height?box.top-12:H*.72
     const room=bottom-head,radius=Math.max(70,Math.min(right*.4,room*.36,250))
-    middle={x:right/2,y:bottom-radius-4}
+    // Lying down, the glass takes the left edge.
+    middle={x:right*(wide&&right<W?.58:.5),y:bottom-radius-4}
     const tall=Math.tan(camera.fov*rad/2),depth=model.radius*H/(2*tall*radius)
     const root=model.root
     root.visible=hung
