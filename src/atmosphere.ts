@@ -1,13 +1,11 @@
 import {marineSky} from './marine-sky'
 import * as T from 'three/webgpu'
 import {foamLight,nightLevel} from './daylight.ts'
-import {nightMoon} from './express-sky.ts'
-import {cloudBanks} from './marine-sky'
-import {lunarVector,solarVector} from './solar'
-import {starsAt} from './stars.ts'
+import {solarVector} from './solar'
+import {nightSky} from './night-sky.ts'
 import {presets} from './sky-studies.ts'
 
-const here=[42.244,-8.728] as const
+const here=[42.244,-8.728] as const,nadir=new T.Vector3(0,-1,0)
 export function atmosphere(scene:T.Scene){
   const bg=new T.Group(),sun=new T.Vector3(),key=new T.Vector3()
   const light=new T.DirectionalLight(),ambient=new T.HemisphereLight(0xe0ecff,0x689ca8,1.76)
@@ -15,13 +13,9 @@ export function atmosphere(scene:T.Scene){
   bg.add(dome)
   const disc=new T.Mesh(new T.SphereGeometry(190),new T.MeshBasicMaterial({color:new T.Color(0xfff7d8).multiplyScalar(14),fog:false}))
   bg.add(disc)
-  // Nine tenths of a degree: a little larger than life, as the eye remembers it.
-  const moon=nightMoon()
-  moon.scale.setScalar(640)
-  moon.visible=false
-  const stars=starField(Date.parse(presets.night.utc),presets.night.cloud)
-  stars.visible=false
-  bg.add(moon,stars)
+  // The real stars, planets and moon of the date.
+  const stars=nightSky()
+  bg.add(stars.group)
   // A sudden fog bank: a grey shell inside the dome hides sky, sun and stars.
   const shroud=new T.Mesh(new T.SphereGeometry(39000,24,12),new T.MeshBasicMaterial({side:T.BackSide,fog:false,transparent:true,depthWrite:false,opacity:0}))
   shroud.name='Banco de niebla'
@@ -36,12 +30,21 @@ export function atmosphere(scene:T.Scene){
   const fog=new T.FogExp2(haze,presets.afternoon.fog)
   let relight:((sea:T.Color,horizon:T.Color,exposure:number,ambient:number)=>void)|undefined
   let stormy=false,fill=1,direct=1,flashed=0
+  // `today` dates the night sky; without it the study keeps its own date.
+  // `open` holds the light to come back to while the bare sky is on show.
+  let current='afternoon',today:number|undefined,open:{name:string,bank:number}|undefined
   function change(name:string){
+    if(open){open.name=name;return}
+    current=name
     const study=presets[name]??presets.afternoon
     const night=study.look==='night',mist=study.look==='mist',evening=study.look==='evening'
     stormy=study.look==='storm'
-    const direction=(night?lunarVector:solarVector)(Date.parse(study.utc),...here)
+    const utc=night&&today||Date.parse(study.utc),above=night?stars.set(utc,...here,study.cloud):undefined
+    const direction=above?.moon??solarVector(utc,...here)
     sun.set(direction.x,direction.y,direction.z).normalize()
+    // Without a moon the night keeps a trace of light that comes from overhead.
+    const moonlit=above?above.power:1,up=!above||above.moon.altitude>0
+    if(!up)sun.set(.25,.93,.27).normalize()
     // The disc on the horizon throws light almost level: decks go flat and
     // every shadow runs off the boat. The key light of a low sun is raised
     // a few degrees on the same bearing, as a photographer would wait for.
@@ -51,8 +54,7 @@ export function atmosphere(scene:T.Scene){
     light.position.copy(key)
     disc.position.copy(sun).multiplyScalar(41000)
     disc.visible=!mist&&!night&&!stormy&&sun.y>0
-    moon.position.copy(sun).multiplyScalar(41000)
-    moon.visible=stars.visible=night
+    stars.group.visible=night
     nightLevel(night,study.share)
     light.color.set(study.sun)
     tone.set(study.sun)
@@ -64,12 +66,17 @@ export function atmosphere(scene:T.Scene){
     scene.background=horizon
     sky.set(study.sky)
     glow.set(study.glow)
-    paint(horizon,zenith,sun,glow,study.cloud,evening,mist,night,stormy,study.veil)
+    if(above){
+      for(const c of [horizon,zenith,sky,glow])c.multiplyScalar(.5+.5*moonlit)
+      haze.copy(horizon)
+      fog.color.copy(horizon)
+    }
+    paint(horizon,zenith,up?sun:nadir,glow,study.cloud,evening,mist,night,stormy,study.veil)
     // The environment carries the skylight. Keep a trace of the hemisphere
     // for the matt distant materials that do not sample it.
     fill=ambient.intensity=study.fill*.16
-    direct=light.intensity=study.direct*1.9
-    foamLight.value.set(study.foam).multiplyScalar(study.froth)
+    direct=light.intensity=study.direct*1.9*(.1+.9*moonlit)
+    foamLight.value.set(study.foam).multiplyScalar(study.froth*(.5+.5*moonlit))
     relight?.(new T.Color(study.sea),horizon,study.exposure,study.ambient)
     flashed=0
     dome.material.color.setScalar(1)
@@ -82,8 +89,51 @@ export function atmosphere(scene:T.Scene){
     banked=0
     bank(level)
   }
+  /** Dates the night of the game: its stars, planets and moon are those of
+      `utc`. Without it, the full moon of the study. */
+  function clock(utc?:number){
+    const before=today
+    // The dome is repainted every ten minutes at most: the sky moves slowly.
+    if(utc!==undefined&&before!==undefined&&Math.abs(utc-before)<600000||utc===before)return false
+    today=utc
+    if(presets[open?.name??current]?.look!=='night')return false
+    change(open?.name??current)
+    return true
+  }
+  /** A clear, dark night with the real sky of `utc`. Light enough to be
+      called in every frame: only the first call paints the dome. */
+  function show(utc:number,lat:number=here[0],lon:number=here[1]){
+    if(!open){
+      const kept={name:current,bank:banked},study=presets.night
+      bank(0)
+      change('night')
+      open=kept
+      const horizon=new T.Color(study.horizon).multiplyScalar(.62),zenith=new T.Color(study.zenith).multiplyScalar(.5)
+      haze.copy(horizon)
+      fog.color.copy(horizon)
+      scene.background=horizon
+      sky.set(study.sky).multiplyScalar(.5)
+      glow.set(study.glow).multiplyScalar(.5)
+      paint(horizon,zenith,nadir,glow,-3,false,false,true)
+      relight?.(new T.Color(study.sea),horizon,study.exposure,study.ambient)
+    }
+    const {moon,power}=stars.set(utc,lat,lon)
+    if(moon.altitude>0)sun.set(moon.x,moon.y,moon.z);else sun.set(.25,.93,.27).normalize()
+    key.copy(sun)
+    light.position.copy(key)
+    direct=light.intensity=presets.night.direct*1.9*(.1+.9*power)
+  }
+  /** Back to the light there was, or to the one asked for meanwhile. */
+  function hide(){
+    if(!open)return
+    const {name,bank:level}=open
+    open=undefined
+    change(name)
+    bank(level)
+  }
   /** Sudden fog over whatever sky is set. `level` goes from 0 to 1. */
   function bank(level:number){
+    if(open){open.bank=level;return}
     if(level===banked)return
     banked=level
     const thick=Math.max(thin.fog,presets.fog.fog)
@@ -112,33 +162,5 @@ export function atmosphere(scene:T.Scene){
   }
   function connect(next:NonNullable<typeof relight>,name='afternoon'){relight=next;change(name)}
   change('afternoon')
-  return {bg,sun,key,sky,glow,change,flash,bank,light,dome,connect,get stormy(){return stormy}}
-}
-
-// Real stars for the date of the night, in one draw. The moon and the haze
-// near the horizon hide the faint ones, and clouds hide what they cover.
-function starField(utc:number,cover:number){
-  const spots:number[]=[],tones:number[]=[]
-  const cold=new T.Color(0xbfd2ff),warm=new T.Color(0xffc58f),tone=new T.Color()
-  for(const {x,y,z,magnitude,colour} of starsAt(utc,...here)){
-    if(y<.06||(cloudBanks(x,y,z).low-.6+cover*.32)*5>0)continue
-    const size=54*(1.9-Math.min(1.5,magnitude*.3))
-    tone.copy(cold).lerp(warm,Math.min(1,Math.max(0,colour*.6))).multiplyScalar(10**(-.2*magnitude)*2.8*Math.min(1,y*4))
-    const at=new T.Vector3(x,y,z),right=new T.Vector3(0,1,0).cross(at).normalize(),up=new T.Vector3().crossVectors(at,right)
-    // A six-sided dot fading to nothing at the rim.
-    for(let i=0;i<6;i++)for(const [a,r] of [[0,0],[i,1],[i+1,1]]){
-      const p=at.clone().multiplyScalar(40500).addScaledVector(right,r*size*Math.cos(a*Math.PI/3)).addScaledVector(up,r*size*Math.sin(a*Math.PI/3))
-      spots.push(p.x,p.y,p.z)
-      tones.push(...(r?[0,0,0]:tone.toArray()))
-    }
-  }
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(spots,3))
-  g.setAttribute('color',new T.Float32BufferAttribute(tones,3))
-  const mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true,depthWrite:false,
-    side:T.DoubleSide,blending:T.AdditiveBlending}))
-  mesh.name='Estrellas'
-  mesh.renderOrder=-9
-  mesh.frustumCulled=false
-  return mesh
+  return {bg,sun,key,sky,glow,change,clock,show,hide,flash,bank,light,dome,connect,get stormy(){return stormy}}
 }

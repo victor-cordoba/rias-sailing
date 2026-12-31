@@ -297,6 +297,14 @@ El [relieve del IGN](../GEODATA.md) cubre la ría. La costa es aproximada, los e
 
 En navegación libre, **Practicar virada** conserva barco, cámara, viento y posición. Elige **Terminar práctica** para ocultar la ayuda. Desde **A la boya** puedes iniciar el ejercicio con las condiciones fijas de la escuela. **↻** reinicia barco, reloj, puntuación, mandos, cámara y viento. Arrastra sobre el mar para girar la vista desde ambas cámaras.
 
+## Firmamento
+
+En el menú del logo, **Firmamento** detiene el juego y enseña el cielo de verdad que se ve desde la ría, con sus estrellas, los planetas y la Luna en su fase. Arrastra con un dedo para mirar alrededor y separa dos para acercarte. Al tocar una estrella, una figura, un planeta o la Luna sale su ficha: qué es, para qué le sirve a quien navega, y dónde está a esa hora.
+
+Los botones de arriba buscan lo más útil de lo que hay sobre el horizonte. El deslizador recorre la noche, del anochecer al amanecer, y la fecha va de 2000 a 2050. **Ahora** vuelve a la noche de hoy. **Figuras** y **Nombres** se quitan para ponerse a prueba. Con teclado, las flechas mueven la mirada y Escape cierra.
+
+Es para aprender y no sustituye al Almanaque Náutico.
+
 ## Entrenamiento PER
 
 En el menú del logo, **Entrenamiento PER** abre las lecciones de las partes del barco: **Proa, popa, babor y estribor**, **Amuras, través y aletas**, **El casco por fuera** y **Cubierta y bañera**. El juego se detiene y la cámara rodea el barco. Primero ves cada nombre sobre su sitio y puedes girar el barco con el dedo. Después cada término se pregunta dos veces: una tocando su punto en el barco y otra eligiendo su nombre entre tres. Lo que falles vuelve a salir hasta que lo aciertes.

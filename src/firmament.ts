@@ -209,3 +209,15 @@ export function refraction(altitude:number){
 }
 const winds=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO']
 export const compass=(azimuth:number)=>winds[Math.round(turn(azimuth)/22.5)%16]
+/** Rotation from the J2000 catalogue to the axes of the scene, by rows. One
+    matrix turns every star at once. */
+export function skyTurn(utc:number,lat:number=vigo[0],lon:number=vigo[1]):number[]{
+  const axis=(x:number,y:number,z:number)=>{
+    const now=moved(utc,x,y,z)
+    return horizontal(utc,lat,lon,now.ra,now.dec)
+  }
+  const a=axis(1,0,0),b=axis(0,1,0),c=axis(0,0,1)
+  return [a.x,b.x,c.x, a.y,b.y,c.y, a.z,b.z,c.z]
+}
+/** Fixed direction of a star in the axes that `skyTurn` takes. */
+export const fixed=(s:Star):[number,number,number]=>[cos(s.dec)*cos(s.ra),cos(s.dec)*sin(s.ra),sin(s.dec)]

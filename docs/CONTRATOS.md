@@ -212,3 +212,11 @@ Mientras dura el gesto navega una copia del cuerpo con dedos articulados; de pie
 - El parte mueve los mismos mandos que el jugador (viento, cielo, marea) y solo en navegación libre. Paseos, regata, prácticas y la noche al ancla mandan sobre él.
 - La altura de ola del parte solo cambia `swellShare()` de [swell.ts](../src/swell.ts), que leen por igual el casco, la malla y el sombreador. Con la opción apagada vale 1 y el mar es el de siempre.
 - Se presenta siempre como previsión de MeteoGalicia, nunca como medida, y la atribución va en los créditos de la portada.
+
+## Firmamento
+
+- `src/firmament.ts` es cálculo puro: `starAt`, `sunAt`, `moonAt` y `planetAt` dan vector (ejes de la escena), altura y acimut en grados, y ascensión y declinación de la fecha. La altura es geométrica; `refraction` da lo que añade el aire. Las pruebas lo comparan con JPL Horizons y Astropy.
+- Los ids de estrella son estables. El catálogo lo genera `scripts/cielo/catalogo.mjs`: no se edita a mano.
+- `src/night-sky.ts` dibuja todas las estrellas de una vez. Girar el cielo solo cambia una matriz.
+- `makeScene().heavens`: `show(utc, lat, lon)` pone una noche despejada y oscura, y vale en cada fotograma; `hide()` devuelve la luz que hubiera. `look(acimut, altura, campo)` planta la cámara en el agua, sin el barco, y sin argumentos la devuelve. `spot(vector)` y `under(x, y)` pasan de cielo a pantalla y al revés, con la cámara del último dibujo.
+- La noche de Ajustes conserva su fecha fija, la luna llena del 26 de septiembre de 2026. Con el tiempo real de la ría, `heavens.clock(utc)` la pone en el momento de verdad, y la luz baja si no hay luna.

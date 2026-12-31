@@ -40,6 +40,7 @@ import {installCourse,isLesson,type LessonId} from './course'
 import {installPer} from './per-screen'
 import {installCrossings} from './per-cruces-screen'
 import {otherBoat} from './per-cruces-view'
+import {installFirmament} from './firmament-screen'
 import {deckStart,deckTack,haul,leeSide,runOut,sideName,type Side} from './deck-work'
 import {deckTouch} from './deck-touch'
 import {cleatAt} from './deck-gear'
@@ -112,7 +113,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,scene,seaGrid,seen,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
+  const {renderer,scene,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -597,6 +598,7 @@ async function launch(){
   }
   function realOff(why:string){
     get('real-weather').value='off'
+    heavens.clock()
     assistance()
     realSay(why)
   }
@@ -633,6 +635,7 @@ async function launch(){
     // Tours, races, lessons and a night at anchor keep their own weather.
     if(!following())return
     const want=controlsFor(current,at)
+    heavens.clock(at)
     setting('light',want.light)
     setting('wind',String(want.wind))
     setting('wind-from',String(want.from))
@@ -650,6 +653,7 @@ async function launch(){
       realWeather(performance.now())
     }else{
       realSay('')
+      heavens.clock()
       assistance()
     }
   }
@@ -1203,6 +1207,27 @@ async function launch(){
       previous=performance.now()
       pauseTools()
     }})
+  // The sky screen: the game stops, the boat hides and the night is the real one.
+  let skyWasPaused=true
+  const firmament=installFirmament({...heavens,
+    enter(){
+      if(!cruise||guide)reset('ria')
+      skyWasPaused=paused
+      paused=true
+      stopStroke()
+      pauseTools()
+      showBoat(false)
+    },
+    leave(){
+      paused=skyWasPaused
+      orient(14)
+      previous=performance.now()
+      pauseTools()
+    }})
+  get('open-sky').onclick=()=>{
+    schoolMenu(false)
+    firmament.open()
+  }
   let pier:ReturnType<typeof fendered>|undefined
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|LessonId,guided?:Tour){
     schoolMenu(false)
@@ -1771,6 +1796,7 @@ async function launch(){
     }
     per.frame()
     crossings.frame(now)
+    firmament.frame(now)
     if(measure){
       if(!measure(now,performance.now()-began))measure=undefined
     }else if(adapts&&!arcade&&!paused&&frames!==drawn){
