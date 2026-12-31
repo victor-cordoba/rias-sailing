@@ -242,3 +242,11 @@ Mientras dura el gesto navega una copia del cuerpo con dedos articulados; de pie
 - `src/night-sky.ts` dibuja todas las estrellas de una vez. Girar el cielo solo cambia una matriz.
 - `makeScene().heavens`: `show(utc, lat, lon)` pone una noche despejada y oscura, y vale en cada fotograma; `hide()` devuelve la luz que hubiera. `look(acimut, altura, campo)` planta la cámara en el agua, sin el barco, y sin argumentos la devuelve. `spot(vector)` y `under(x, y)` pasan de cielo a pantalla y al revés, con la cámara del último dibujo.
 - La noche de Ajustes conserva su fecha fija, la luna llena del 26 de septiembre de 2026. Con el tiempo real de la ría, `heavens.clock(utc)` la pone en el momento de verdad, y la luz baja si no hay luna. `heavens.dated()` dice qué momento se ve, y la ficha de Ajustes toma de ahí su nombre (`nightName`): la fase, o «Noche sin luna». Una fecha con el sol fuera no vale para la noche y se vuelve a la luna llena.
+
+## Astrolabio
+
+- El cálculo del cielo está solo en [firmament.ts](../src/firmament.ts). [astrolabio-cielo.ts](../src/astrolabio-cielo.ts) lo consulta y no añade otra astronomía.
+- El astrolabio cuelga a plomo: no lleva corrección por horizonte ni por altura del ojo. La refracción (1 o 2 minutos) está en la altura medida y se descuenta. Alturas, declinaciones y correcciones están contrastadas con el [Observatorio Naval de EE. UU.](https://aa.usno.navy.mil/data/celnav) a menos de medio minuto, en `tests/astrolabio.test.mjs`. Si cambias la fecha o el lugar de una medida, vuelve a consultarlo.
+- El centro del vaivén del péndulo es la vertical. Si se cambia el balanceo, tiene que seguir siéndolo, o la prueba engaña.
+- La luz del farol se calcula en el material del instrumento. No la cambies por una luz de la escena: obligaría a compilar otra vez todos los materiales.
+- El progreso va en `ria-astrolabio`, con `parse` y `merge` propios, como el resto del entrenamiento.

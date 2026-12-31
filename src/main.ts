@@ -47,6 +47,7 @@ import {otherBoat} from './per-cruces-view'
 import {installNight} from './noche-screen'
 import {nightView} from './noche-view'
 import {nightPassage,passageStart} from './noche-travesia'
+import {installAstrolabe} from './astrolabio-screen'
 import {installFirmament} from './firmament-screen'
 import {installChartLessons} from './carta-screen'
 import {depthAt} from './shoals'
@@ -1278,6 +1279,34 @@ async function launch(){
     schoolMenu(false)
     starLessons.open()
   }
+  // Astrolabe: the same stopped game, seen from the helm and with the sky of the sight.
+  const astrolabe=installAstrolabe({state:()=>s,input:()=>c,scene,film,back:()=>per.open(),
+    sky(sight){
+      const night=sight?.body==='polar',name=sight?'noon':get('light').value
+      document.body.classList.toggle('dusk',night||['dawn','sunset','night','storm'].includes(name))
+      if(night)return heavens.show(sight.utc,sight.at.lat,sight.at.lon)
+      heavens.hide()
+      change(name)
+    },
+    enter(){
+      if(!cruise||guide)reset('ria')
+      perKept={s:{...s},c:{...c},paused}
+      paused=true
+      stopStroke()
+      pauseTools()
+      look('helm')
+    },
+    leave(){
+      if(perKept){
+        Object.assign(s,perKept.s)
+        Object.assign(c,perKept.c)
+        paused=perKept.paused
+      }
+      perKept=undefined
+      showBoat(false)
+      previous=performance.now()
+      pauseTools()
+    }})
   // The sky screen: the game stops, the boat hides and the night is the real one.
   let skyWasPaused=true
   const firmament=installFirmament({...heavens,
@@ -1893,6 +1922,7 @@ async function launch(){
     crossings.frame(now)
     nocturne.frame(now)
     starLessons.frame(now)
+    astrolabe.frame(now)
     firmament.frame(now)
     chartLessons.frame(now)
     if(measure){

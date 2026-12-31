@@ -96,6 +96,16 @@ De popa:
 
 El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Puedes cambiarlo en Ajustes. En navegación libre, el J/80 y el Oceanis también tienen motor: aparece con **Velas abajo** y mientras se iza la mayor, y así puedes aproarte. Las fuerzas son aproximadas. El pantalán de prácticas no existe en la ría; en Vigo y Baiona los pantalanes son los del puerto, con sus cabezas libres como amarre de visitantes, que es una licencia del juego.
 
+### Navega con astrolabio
+
+En el menú del logo, **Entrenamiento PER** tiene al final **Navegar con astrolabio**, con cinco pruebas. Cuelgas el instrumento, giras la alidada con el dedo (o poco a poco con las flechas) y lees los grados en la lupa.
+
+- **El Sol, a mediodía.** No se mira: por el agujero de arriba entra un punto de luz que tiene que caer en el agujero de abajo. Latitud = 90° − altura + declinación, que se resta si el Sol está al sur del ecuador.
+- **La Polar, de noche.** Se busca por los dos agujeros. Su altura es casi la latitud: se resta lo que esté por encima del polo o se suma lo que esté por debajo, hoy menos de 40′.
+- **El aire** sube 1 o 2 minutos lo que se ve. El juego los descuenta en la cuenta.
+
+Con marejada el astrolabio oscila. No persigas el punto: deja el agujero en la mitad del vaivén. Un minuto de latitud es una milla náutica, y la medida vale si te quedas a 60 millas o menos. Cada una da hasta 100 puntos; equivocarse al sumar o restar, o repetir, quita 15. La última prueba, **¿Dónde estamos?**, son tres medidas en el Atlántico sin decirte el lugar. El progreso se guarda en el dispositivo. Es un juego de historia de la navegación, no una forma de situarse.
+
 ### Recoge a una persona del agua
 
 En el menú del logo, **Persona al agua** empieza de través con el J/80, o con el Oceanis si es tu barco elegido. A los cinco segundos alguien cae y la tripulación le lanza un aro y una percha con bandera. Arriba verás siempre a cuántos metros está y hacia qué banda. Aléjate de través para tener sitio, vira, pasa por sotavento, pon la proa hacia él y amolla la mayor del todo. Si te quedas casi parado a su lado, lo suben. Al terminar ves el tiempo y si fue a la primera. Es un ejercicio de juego, no formación de rescate.
