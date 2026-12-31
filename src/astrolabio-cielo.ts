@@ -10,6 +10,8 @@ export function altitude(body:Body,utc:number,at:Place){
   const h=spot(body,utc,at).altitude
   return h+refraction(h)
 }
+/** Degrees that the air lifts it. */
+export const lifted=(body:Body,utc:number,at:Place)=>refraction(spot(body,utc,at).altitude)
 export const declination=(utc:number)=>sunAt(utc).dec
 /** Degrees that the Pole Star stands over the pole, or under it (negative). */
 export const overPole=(utc:number,at:Place)=>spot('polar',utc,at).altitude-at.lat

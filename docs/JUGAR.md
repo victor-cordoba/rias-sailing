@@ -102,6 +102,7 @@ En el menú del logo, **Entrenamiento PER** tiene al final **Navegar con astrola
 
 - **El Sol, a mediodía.** No se mira: por el agujero de arriba entra un punto de luz que tiene que caer en el agujero de abajo. Latitud = 90° − altura + declinación, que se resta si el Sol está al sur del ecuador.
 - **La Polar, de noche.** Se busca por los dos agujeros. Su altura es casi la latitud: se resta lo que esté por encima del polo o se suma lo que esté por debajo, hoy menos de 40′.
+- **El aire** sube 1 o 2 minutos lo que se ve. El juego los descuenta en la cuenta.
 
 Con marejada el astrolabio oscila. No persigas el punto: deja el agujero en la mitad del vaivén. Un minuto de latitud es una milla náutica, y la medida vale si te quedas a 60 millas o menos. Cada una da hasta 100 puntos; equivocarse al sumar o restar, o repetir, quita 15. La última prueba, **¿Dónde estamos?**, son tres medidas en el Atlántico sin decirte el lugar. El progreso se guarda en el dispositivo. Es un juego de historia de la navegación, no una forma de situarse.
 

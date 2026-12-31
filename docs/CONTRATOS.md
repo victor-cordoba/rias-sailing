@@ -224,7 +224,7 @@ Mientras dura el gesto navega una copia del cuerpo con dedos articulados; de pie
 ## Astrolabio
 
 - El cálculo del cielo está solo en [firmament.ts](../src/firmament.ts). [astrolabio-cielo.ts](../src/astrolabio-cielo.ts) lo consulta y no añade otra astronomía.
-- El astrolabio cuelga a plomo: no lleva corrección por horizonte ni por altura del ojo. La refracción (1 o 2 minutos) está en la altura medida y no se corrige; con la altura exacta el resultado queda a menos de 3 millas.
+- El astrolabio cuelga a plomo: no lleva corrección por horizonte ni por altura del ojo. La refracción (1 o 2 minutos) está en la altura medida y se descuenta. Alturas, declinaciones y correcciones están contrastadas con el [Observatorio Naval de EE. UU.](https://aa.usno.navy.mil/data/celnav) a menos de medio minuto, en `tests/astrolabio.test.mjs`. Si cambias la fecha o el lugar de una medida, vuelve a consultarlo.
 - El centro del vaivén del péndulo es la vertical. Si se cambia el balanceo, tiene que seguir siéndolo, o la prueba engaña.
 - La luz del farol se calcula en el material del instrumento. No la cambies por una luz de la escena: obligaría a compilar otra vez todos los materiales.
 - El progreso va en `ria-astrolabio`, con `parse` y `merge` propios, como el resto del entrenamiento.

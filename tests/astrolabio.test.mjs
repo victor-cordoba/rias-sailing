@@ -6,11 +6,25 @@ import {altitude,around} from '../src/astrolabio-cielo.ts'
 const sights=lessons.flatMap(l=>l.sights)
 const memory=text=>{let saved=text;return {getItem:()=>saved??null,setItem:(_,v)=>{saved=v},get text(){return saved}}}
 
-test('Con la altura exacta, el método da la latitud a menos de 3 millas',()=>{
-  // Queda la refracción, que no se corrige: 2 minutos en el caso peor.
+test('Con la altura exacta, el método da la latitud con 1 milla como mucho de redondeo',()=>{
   for(const s of sights){
-    const f=facts(s),off=miles(latitude(s.body,f.height,printed(f.shift)),s.at.lat)
-    assert.ok(off<=3,s.id+': '+off)
+    const f=facts(s),off=miles(latitude(s.body,f.height,printed(f.shift),printed(f.air)),s.at.lat)
+    assert.ok(off<=1,s.id+': '+off)
+  }
+})
+// Observatorio Naval de EE. UU., aa.usno.navy.mil/api/celnav, consultado el
+// 31-12-2026: altura calculada, declinación y refracción para la hora y el lugar de cada medida.
+const usno={'sol-abril':[59.336616,11.546636,.00993],'sol-noviembre':[30.6332,-17.156781,.028162],'polar-enero':[42.80841,89.382887,.017872],
+  'polar-junio':[41.647199,89.375367,.018612],'sol-agosto':[65.778387,17.988392,.007546],'sol-febrero':[35.144292,-12.645675,.023714],
+  'polar-diciembre':[42.825769,89.383462,.017862],'polar-julio':[41.769275,89.374616,.018533],'sur-lisboa':[69.457471,18.157481,.006294],
+  ouessant:[49.021563,89.383364,.01439],canarias:[39.178369,-22.721629,.020498]}
+test('Alturas, declinaciones y correcciones coinciden con el Observatorio Naval a medio minuto',()=>{
+  for(const s of sights){
+    const f=facts(s),[height,dec,air]=usno[s.id],near=(a,b,what)=>assert.ok(Math.abs(a-b)*60<.5,s.id+' '+what+': '+((a-b)*60).toFixed(2)+' minutos')
+    near(f.height,height+air,'altura')
+    near(f.air,air,'refracción')
+    if(s.body==='sol')near(f.shift,dec,'declinación')
+    else near(f.shift,s.at.lat-height,'corrección')
   }
 })
 test('El Sol se mide en lo más alto del día y al sur; la Polar, de noche cerrada',()=>{

@@ -3,11 +3,12 @@
 // comes from astrolabio-cielo.ts.
 //
 // Method. The astrolabe hangs plumb, so it needs no sea horizon and no
-// correction for the height of the eye. Refraction is 1 or 2 minutes at the
-// heights used here, far less than what a scale of whole degrees can show.
+// correction for the height of the eye. The air lifts what is seen by 1 or 2
+// minutes at the heights used here: that is taken off, in whole minutes.
+// Checked against the celestial navigation data of the US Naval Observatory.
 //   Sun on the meridian, observer north of it: latitude = 90 - height + declination
 //   Pole Star: latitude = height - what she stands over the pole
-import {altitude,declination,noon,overPole,type Body,type Place} from './astrolabio-cielo.ts'
+import {altitude,declination,lifted,noon,overPole,type Body,type Place} from './astrolabio-cielo.ts'
 
 export type Sight={id:string,body:Body,utc:number,at:Place,where?:string}
 /** `roll`: degrees the boat leans to each side. `help`: arrows that tell where to turn. */
@@ -36,15 +37,15 @@ export const lessons=[
 ] as const satisfies readonly Lesson[]
 export type LessonId=typeof lessons[number]['id']
 
-export type Facts={height:number,shift:number,latitude:number}
-/** True values of a sight. `shift` is what has to be added at the end:
+export type Facts={height:number,shift:number,air:number,latitude:number}
+/** True values of a sight. `air`: what refraction adds to the height. `shift` is what has to be added at the end:
     the declination of the Sun, or minus what the star stands over the pole. */
 export function facts(s:Sight):Facts{
-  return {height:altitude(s.body,s.utc,s.at),shift:s.body==='sol'?declination(s.utc):-overPole(s.utc,s.at),latitude:s.at.lat}
+  return {height:altitude(s.body,s.utc,s.at),shift:s.body==='sol'?declination(s.utc):-overPole(s.utc,s.at),air:lifted(s.body,s.utc,s.at),latitude:s.at.lat}
 }
 /** The almanac prints whole minutes. */
 export const printed=(d:number)=>Math.round(d*60)/60
-export const latitude=(body:Body,height:number,shift:number)=>(body==='sol'?90-height:height)+shift
+export const latitude=(body:Body,height:number,shift:number,air=0)=>(body==='sol'?90-(height-air):height-air)+shift
 export function angle(d:number){
   const m=Math.round(Math.abs(d)*60)
   return (d<0&&m?'−':'')+Math.floor(m/60)+'° '+String(m%60).padStart(2,'0')+'′'

@@ -107,7 +107,7 @@ export function installAstrolabe(host:AstrolabeHost){
     host.film(shoot)
     fill(make('h3','Antes de empezar'),make('p',next.brief),
       next.id==='sol-calma'?make('p','El astrolabio cuelga a plomo, así que no necesita ver el horizonte. Mídelo sin mirar nunca al Sol: se trabaja con el punto de luz.','per-small'):
-      next.id==='polar-calma'?make('p','La estrella se mira a través de los dos agujeros de la alidada, la regla que gira.','per-small'):
+      next.id==='polar-calma'?make('p','El aire dobla la luz y sube un poco lo que ves: 1 o 2 minutos, que se descuentan. La estrella se mira a través de los dos agujeros de la alidada, la regla que gira.','per-small'):
       next.blind?make('p','Aquí no hay flechas de ayuda. Una milla náutica es un minuto de latitud.','per-small'):undefined,
       button('Colgar el astrolabio','per-go',ask))
   }
@@ -185,19 +185,19 @@ export function installAstrolabe(host:AstrolabeHost){
   function work(){
     if(phase!=='read')return
     phase=stage.dataset.phase='work' as const
-    const s=sight!,shift=printed(truth!.shift),size=angle(Math.abs(shift)),plus=shift>=0,row=make('div','','per-options')
+    const s=sight!,shift=printed(truth!.shift),air=printed(truth!.air),size=angle(Math.abs(shift)),plus=shift>=0,row=make('div','','per-options')
     const add=button('Sumar '+size,'',()=>solve(true)),take=button('Restar '+size,'',()=>solve(false))
     add.dataset.sum='mas'
     take.dataset.sum='menos'
     row.append(add,take)
     if(s.body==='sol'){
       fill(make('p','¿Qué haces con la declinación?','per-ask'),
-        sums([['Altura medida',angle(noted)],['Del Sol a tu cabeza: 90° − altura',angle(90-noted)],['Declinación de ese día',size+(plus?' norte':' sur')]]),
+        sums([['Altura medida',angle(noted)],['Se descuenta la refracción del aire','−'+angle(air)],['Del Sol a tu cabeza: 90° − altura',angle(90-noted+air)],['Declinación de ese día',size+(plus?' norte':' sur')]]),
         make('p','La declinación dice cuánto está el Sol al norte o al sur del ecuador. Cambia cada día y viene en el almanaque.','per-small'),
         lesson!.help?make('p','Estás al norte del ecuador: si el Sol está al norte, se suma; si está al sur, se resta.','per-small'):undefined,row)
     }else{
       fill(make('p','¿Qué haces con la corrección?','per-ask'),wheel(plus),
-        sums([['Altura medida',angle(noted)],['La Polar está '+(plus?'por debajo':'por encima')+' del polo',size]]),
+        sums([['Altura medida',angle(noted)],['Se descuenta la refracción del aire','−'+angle(air)],['La Polar está '+(plus?'por debajo':'por encima')+' del polo',size]]),
         lesson!.help?make('p','Tu latitud es la altura del polo, no la de la estrella. Si la estrella está por encima, resta; si está por debajo, suma.','per-small'):undefined,row)
     }
   }
@@ -212,9 +212,9 @@ export function installAstrolabe(host:AstrolabeHost){
   function solve(added:boolean){
     if(phase!=='work'||!turn)return
     phase=stage.dataset.phase='end' as const
-    const s=sight!,t=truth!,shift=printed(t.shift),right=added===shift>=0
+    const s=sight!,t=truth!,shift=printed(t.shift),air=printed(t.air),right=added===shift>=0
     if(!right)turn.wrong()
-    const found=latitude(s.body,noted,shift),{off,ok,got}=turn.close(found)
+    const found=latitude(s.body,noted,shift,air),{off,ok,got}=turn.close(found)
     paint()
     const aimed=Math.round(Math.abs(aim-t.height)*60),seen=Math.round(Math.abs(noted-aim)*60)
     const plus=(shift>=0?' + ':' − ')+angle(Math.abs(shift))
@@ -223,7 +223,7 @@ export function installAstrolabe(host:AstrolabeHost){
     const head=off?(ok?'✓':'✗')+' Error de '+off+(off===1?' milla':' millas'):'✓ Latitud exacta'
     fill(make('h3',head,ok?'per-ok':'per-ko'),
       right?undefined:make('p',(shift>=0?'Había que sumar':'Había que restar')+(s.body==='sol'?': el Sol estaba al '+(shift>=0?'norte':'sur')+' del ecuador.':': la Polar estaba '+(shift>=0?'por debajo':'por encima')+' del polo.')+' Lo corregimos y sigues con '+slip+' puntos menos.'),
-      sums([[s.body==='sol'?angle(90-noted)+plus:angle(noted)+plus,angle(found)+' N'],[ 'Latitud verdadera',angle(s.at.lat)+' N'],
+      sums([[s.body==='sol'?angle(90-noted+air)+plus:angle(noted-air)+plus,angle(found)+' N'],[ 'Latitud verdadera',angle(s.at.lat)+' N'],
         ['Al apuntar',aimed+'′ de error'],['Al leer la escala',seen+'′ de error'],...(ok?[['Puntos',String(got),'astro-got'] as [string,string,string]]:[])]),
       s.where&&ok?make('p','Navegas a la altura de '+s.where+'.','per-ok'):undefined,
       ok?make('p','Un minuto de latitud es una milla náutica.','per-small'):make('p','Para dar por buena la medida hay que quedar a '+limit+' millas o menos. '+(aimed>seen?'Fíjate en el centro del vaivén antes de leer.':'Repasa la escala: cuenta desde el número de abajo.')),go)
