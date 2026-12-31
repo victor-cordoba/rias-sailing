@@ -149,7 +149,7 @@ A night race through a made-up ría. Get the bales to the beach before time runs
 - **On your own.** Open **Ajustes → Salida** (Settings → Departure) and choose a harbour, or tap a point on the chart. The tiller turns the bow the opposite way and the wheel turns it the same way. Pull the rope down to sheet in and push it up to ease.
 - **With a pilot.** Choose **Paseos guiados** (guided trips) and let the boat take you to Cangas, San Simón, the Cíes or Baiona. **▶▶** speeds up time. Touch the tiller to take over.
 - **At school.** Tap the badge and open **Escuela de vela**, a course of three lessons guided step by step: points of sail, gybing and beating up to the buoy. Or practise on your own with **A la boya** (reach the buoy), **Practicar virada** (tacking), **Virar desde cubierta** (tacking from the deck), **Atracar a motor** (docking, at a practice pontoon or in the harbours of Vigo and Baiona), **Persona al agua** (man overboard) or **Practicar vuelco** (capsizing).
-- **By the stars.** Tap the badge and open **Firmamento** (night sky) or **Guiarse por las estrellas** (steering by the stars). To study, **Entrenamiento PER**.
+- **By the stars.** Tap the badge and open **Cielo y navegación** (sky and navigation) for **Firmamento** (night sky) and **Guiarse por las estrellas** (steering by the stars). To study, **Entrenamiento PER**.
 - **With a break.** The game saves your trip on your device so you can carry on another day. In **Ajustes → Imagen** (Settings → Image) you can store a copy to play offline.
 - **With company.** Go [sailing with dolphins](https://sailing.victorcordoba.com/?avistamiento=arroaces) or look for [Gaspar](https://sailing.victorcordoba.com/?avistamiento=gaspar).
 

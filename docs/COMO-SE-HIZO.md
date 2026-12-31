@@ -405,7 +405,7 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 
 ## Cómo lo probamos
 
-- **712 pruebas automáticas** de física, costa, choques, regata y modelos.
+- **787 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.

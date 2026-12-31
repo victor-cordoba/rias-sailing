@@ -413,7 +413,7 @@ Almost everything was done more than once. These are game screenshots, nearly al
 
 ## How we tested it
 
-- **712 automated tests** for physics, coast, collisions, racing and models.
+- **787 automated tests** for physics, coast, collisions, racing, models, sky and chart.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.
