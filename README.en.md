@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.45.0 · 4 boats · 104 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.46.0 · 4 boats · 115 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -149,14 +149,18 @@ Leave Baiona and keep going north: Sanxenxo, Combarro, Ons, O Grove, Cambados, V
 | **Monte Louro**, at the mouth of the Ría de Muros | **Portosín**: 26 boat models now fill the harbours |
 | [![A cargo ship in the port of Marín](docs/localizaciones/img/barcos/marin-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) | [![A container ship under the cranes of Guixar](docs/localizaciones/img/barcos/guixar-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
 | **Marín** and its cargo ships | **Guixar**, the container quay in Vigo |
+| [![Rodas beach with people on the sand](docs/localizaciones/img/cies/rodas-agua-juego.jpg)](docs/localizaciones/cies.md#gente-y-barcos-en-rodas-y-san-martiño) | [![Silgar with people and swimming buoys](docs/localizaciones/img/pontevedra/silgar-gente.jpg)](docs/localizaciones/pontevedra.md#bueu-y-beluso) |
+| **Rodas**, in the Cíes, with swimmers | **Silgar**, in Sanxenxo, on a busy day |
 
-## Cap de Creus and Ibiza
+There are people on 538 beaches in the Rías, and new harbours in Moaña, O Con, Bueu, Beluso and Punta Lagoa.
+
+## Cap de Creus, Costa Brava and Ibiza
 
 [![A J/80 sails towards Es Vedrà at sunset](docs/localizaciones/img/eivissa/portada.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa)
 
-Two Mediterranean maps, each with its own terrain, lighthouses and chart. Pick one in **Ajustes → Salida → Mapa** (Settings → Start → Map). Races, guided trips, the sailing school and live weather stay in the Rías Baixas.
+Three Mediterranean maps, each with its own terrain, lighthouses and chart. Pick one in **Ajustes → Salida → Mapa** (Settings → Start → Map). Races, guided trips, the sailing school and live weather stay in the Rías Baixas.
 
-The **Cap de Creus** map now runs from Cerbère, across the French border, to L'Estartit and the Medes islands, with Portbou and its railway station, Colera, Empúries and L'Escala. The **Ibiza** map has detailed terrain all the way round the island: coves, boathouses, jetties and beach restaurants. There are people sunbathing and swimming on the beaches.
+The **Cap de Creus** map now runs from Cerbère, across the French border, to L'Estartit and the Medes islands, with Portbou and its railway station, Colera, Empúries and L'Escala. The **Costa Brava** map carries on from there to Palamós, with the coves of Begur, Llafranc and Calella. The **Ibiza** map has detailed terrain all the way round the island: coves, boathouses, jetties and beach restaurants. There are people sunbathing and swimming on the beaches.
 
 | [![A J/80 off Cadaqués at dawn](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Sailing under the rocks of Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
 | :---: | :---: |
@@ -167,6 +171,8 @@ The **Cap de Creus** map now runs from Cerbère, across the French border, to L'
 | **Cala Montjoi**, between Roses and Cadaqués | **Tagomago**, off eastern Ibiza |
 | [![Portbou and its beach from the water](docs/localizaciones/img/creus/playa-portbou.jpg)](docs/localizaciones/cap-de-creus.md#de-llançà-a-la-frontera) | [![Es Jondal with people on the beach](docs/localizaciones/img/eivissa/es-jondal.jpg)](docs/localizaciones/ibiza-formentera.md#levante-y-migjorn) |
 | **Portbou**, the last town before France | **Es Jondal**, in southern Ibiza |
+| [![Calella de Palafrugell, with Port Bo and the church](docs/localizaciones/img/brava/calella-juego.jpg)](https://sailing.victorcordoba.com/?mapa=brava) | [![Aiguablava, with the Parador up on the cliff](docs/localizaciones/img/brava/aiguablava-juego.jpg)](docs/localizaciones/costa-brava.md) |
+| **[Costa Brava](https://sailing.victorcordoba.com/?mapa=brava)**, off Calella | **Aiguablava**, one of the Begur coves |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Locations: every place, next to its real photo (in Spanish)</strong></a></p>
 
@@ -244,7 +250,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 ## Everything on board
 
 - **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
-- **Three maps and 104 starting points**: 48 in the Rías Baixas, from San Simón and Baiona to Muros, 23 on the Catalan coast, from Cerbère to the Medes islands, and 33 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
+- **Four maps and 115 starting points**: 48 in the Rías Baixas, from San Simón and Baiona to Muros, 23 around Cap de Creus, from Cerbère to the Medes islands, 11 on the Costa Brava, down to Palamós, and 33 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
 - **Racing** with four J/80s: right-of-way rules, penalties, spinnakers on all four boats, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
 - **PER licence training**: the whole of unit 1 with 91 terms and a test, six right-of-way lessons, day shapes and sound signals, and ten chart lessons, with compass error, dead reckoning, leading lines and tides.

@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.46.0 · La Costa Brava y gente en las playas de Galicia
+
+- **Un mapa nuevo, la Costa Brava**, de las Medes a Palamós, con once salidas: las calas de Begur, Tamariu, Llafranc, Calella y Palamós. Está en **Ajustes > Salida > Mapa**, o [entra directo](https://sailing.victorcordoba.com/?mapa=brava).
+- **2.683 casas puestas una a una**, los arcos y las barcas varadas de Calella, las casetas de Port Pelegrí, los faros de Sant Sebastià y Palamós y el Parador de Aiguablava.
+- **Gente en 538 playas de las Rías**, de Samil y Rodas a Silgar y A Lanzada, y en 19 de Formentera. Con sombrillas y bañistas.
+- **Cinco puertos que antes eran solo orilla**: Moaña, O Con, Bueu, Beluso y Punta Lagoa, con sus pantalanes y barcos.
+- **Barcos fondeados** ante San Martiño, Rodas, Barra, Liméns, Silgar y Beluso.
+- **Se elige entre 115 salidas** en los cuatro mapas.
+- La gente, casi todos los colores y las ventanas son inventados. Falta probarlo en un teléfono real; la vista de Moaña pesa más que antes.
+
 ## 0.45.0 · Bajo Rande desde la rueda
 
 - **[Cruza bajo el puente al atardecer](https://sailing.victorcordoba.com/?experiencia=rande)** en el Oceanis 34.1. Sales con las velas trabajando. Toma la rueda o mueve la mirada cuando quieras.

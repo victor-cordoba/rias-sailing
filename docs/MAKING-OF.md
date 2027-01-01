@@ -252,6 +252,21 @@ And 0.44.0, with both Mediterranean maps much larger:
 
 *Figures at the [test build](https://github.com/victor-cordoba/rias-sailing/tree/10bf4879). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
+### 0.46.0 · The Costa Brava and people on the beaches
+
+Víctor asked to carry on south along Catalonia, and for every place to show what you see in its photos.
+
+- **[The Costa Brava](localizaciones/costa-brava.md), on a map of its own.** Stretching the Cap de Creus map would have asked more of the phone. It runs from the Medes to Palamós, with 2,683 houses on their real footprints and coves with one terrain point every 2 metres.
+- **People on 538 beaches in the Rías.** A program looks for dry sand in the aerial photo and spreads people there. The game fills one stretch per frame as you approach, to avoid stutters.
+- **Harbours that were land.** In [Moaña](localizaciones/ria-de-vigo.md#moaña-o-con-y-punta-lagoa) and [Bueu](localizaciones/pontevedra.md#bueu-y-beluso) the terrain, with one point every 32 metres, covered the water inside the harbours. We had to dig them out before adding the pontoons.
+- **Boats where the plane caught them.** The twelve off San Martiño sit where they were in the 2023 photo.
+
+| ![Real photo of Calella de Palafrugell](localizaciones/img/brava/calella-foto.jpg) | ![Calella in the game](localizaciones/img/brava/calella-juego.jpg) |
+| :---: | :---: |
+| Calella. Photo: [DagafeSQV](https://commons.wikimedia.org/wiki/File:Port_Bo_de_Calella_de_Palafrugell.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), cropped | In the game |
+| ![Rodas with people](localizaciones/img/cies/rodas-agua-juego.jpg) | ![Silgar with people](localizaciones/img/pontevedra/silgar-gente.jpg) |
+| Rodas | Silgar |
+
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 ## Who and how
@@ -314,7 +329,7 @@ The same view in three layers. On the left, the triangles: the sea is a grid tha
 
 The full process is in [Geodata (Spanish)](../GEODATA.md).
 
-### From one ría to three maps
+### From one ría to four maps
 
 ![Cadaqués at dawn, with a J/80 in front](localizaciones/img/creus/portada.jpg)
 

@@ -252,6 +252,21 @@ Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
 
 *Cifras de la [compilación de prueba](https://github.com/victor-cordoba/rias-sailing/tree/10bf4879). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
+### 0.46.0 · La Costa Brava y las playas con gente
+
+Víctor pidió seguir Cataluña hacia el sur y que en cada sitio saliera lo que se ve en las fotos.
+
+- **[La Costa Brava](localizaciones/costa-brava.md), en un mapa aparte.** Alargar el de Cap de Creus habría cargado más el móvil. Va de las Medes a Palamós, con 2.683 casas sobre su planta real y calas con un punto de relieve cada 2 metros.
+- **Gente en 538 playas de las Rías.** Un programa busca la arena seca en la foto aérea y ahí reparte a la gente. El juego llena un tramo en cada fotograma al acercarse, para no dar tirones.
+- **Dársenas que eran tierra.** En [Moaña](localizaciones/ria-de-vigo.md#moaña-o-con-y-punta-lagoa) y [Bueu](localizaciones/pontevedra.md#bueu-y-beluso) el relieve, con un punto cada 32 metros, tapaba el agua de los puertos. Hubo que vaciarlas antes de poner los pantalanes.
+- **Barcos donde los pilló el avión.** Los doce de San Martiño están en el sitio que tenían en la foto de 2023.
+
+| ![Foto real de Calella de Palafrugell](localizaciones/img/brava/calella-foto.jpg) | ![Calella en el juego](localizaciones/img/brava/calella-juego.jpg) |
+| :---: | :---: |
+| Calella. Foto: [DagafeSQV](https://commons.wikimedia.org/wiki/File:Port_Bo_de_Calella_de_Palafrugell.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), recortada | En el juego |
+| ![Rodas con gente](localizaciones/img/cies/rodas-agua-juego.jpg) | ![Silgar con gente](localizaciones/img/pontevedra/silgar-gente.jpg) |
+| Rodas | Silgar |
+
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 ## Quién y cómo
@@ -312,13 +327,13 @@ La misma vista en tres capas. A la izquierda, los triángulos: el mar es una rej
 
 El proceso completo está en [Geodatos](../GEODATA.md).
 
-### De una ría a tres mapas
+### De una ría a cuatro mapas
 
 ![Cadaqués al amanecer, con un J/80 delante](localizaciones/img/creus/portada.jpg)
 
 La costa creció hacia el norte hasta Corrubedo y después saltó al Mediterráneo. Se trabajó por zonas a la vez, con una tarea para cada tramo y otra que las juntaba. El método fue el mismo: relieve medido, foto aérea, construir encima y comparar con fotos reales.
 
-- En Galicia, las casas salen de las alturas que midió el avión. En Creus e Ibiza, de las plantas de OpenStreetMap, con la altura del IGN.
+- En Galicia, las casas salen de las alturas que midió el avión. En Creus, la Costa Brava e Ibiza, de las plantas de OpenStreetMap, con la altura del IGN.
 - La roca del Cap de Creus tiene un punto cada 2 metros, gracias a un LiDAR del Institut Cartogràfic i Geològic de Catalunya.
 - Las bateas las busca un programa en la foto aérea. Las dudosas se miraron una a una.
 
