@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {chromium} from 'playwright-core'
-import {createServer} from 'vite'
+import {localServer} from './rande-video-server.mjs'
 import {rande} from '../../src/navigation.ts'
 
 const [dir,file,fpsArg='24']=process.argv.slice(2),fps=+fpsArg,rate=48000
@@ -18,17 +18,15 @@ const frames=file?JSON.parse(await readFile(file,'utf8')):Array.from({length:Mat
 assert.ok(frames.length&&frames.every(f=>[f.x,f.y,f.z,f.sight,f.time,f.speed,f.wind].every(Number.isFinite)),
   'Faltan datos de la cámara o del barco')
 await mkdir(dir,{recursive:true})
-const server=await createServer({configFile:false,cacheDir:'node_modules/.vite-rande-audio',
-  server:{host:'127.0.0.1',port:0,hmr:false,watch:null}})
+const server=await localServer('audio')
 let browser
 try{
-  await server.listen()
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium'})
   const page=await browser.newPage(),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/sonido-rande*',route=>route.fulfill({contentType:'text/html',
     body:'<!doctype html><link rel="icon" href="data:,"><body></body>'}))
-  const url=server.resolvedUrls.local[0]+'sonido-rande?mapa='
+  const url=server.url+'sonido-rande?mapa='
   for(const map of ['creus','eivissa']){
     await page.goto(url+map)
     const enabled=await page.evaluate(async()=>{

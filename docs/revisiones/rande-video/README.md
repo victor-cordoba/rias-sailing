@@ -1,0 +1,36 @@
+# Dos tomas desde la rueda de El Kraken
+
+La cámara va en el Oceanis 34.1. El barco sale de [Bajo Rande](../../../src/bajo-rande.ts) con viento del 175° a 12 nudos y escota a 39°. El [guion](../../../scripts/qa/rande-video.mjs) avanza la física del juego a 60 Hz desde el inicio, incluidos ferris y contactos. No recoloca el casco entre fotogramas. El contador de la toma empieza al llegar al segundo de navegación elegido.
+
+En el primer plano el patrón consulta el compás y levanta la mirada. Al terminar ese gesto sigue el recorrido de cámara de la partida. Las vigas ocultan los vehículos cuando están justo encima. El sonido de los carriles y los dos camiones sigue el reloj del puente y la posición final del oído.
+
+El segundo plano se rueda aparte a media tarde. El sol proyecta el tablero a varios metros del eje. La cámara queda inclinada hacia las manos. Una corrección de timón y su contramaniobra mueven el aro, cambian el agarre y afectan al rumbo. Se usa la entrada de gobierno que recibe el simulador. La prueba táctil del juego se hace por separado.
+
+## Preparar y repetir
+
+Node.js 24, dependencias del proyecto, Chromium indicado en `CHROME_PATH`, FFmpeg y FFprobe con libx264, AAC y drawtext. Ejecutar desde la raíz. Cada toma abre su propio Vite local, sin vigilancia de cambios. `RANDE_ROOT` permite usar una copia estable del juego con las dependencias ya instaladas. Se guarda una carpeta nueva en cada repetición.
+
+```sh
+salida=$(mktemp -d)
+export SIZE=960x540 FPS=30 CALIDAD=2 WEBGPU=1
+INICIO=16 SEGUNDOS=18 COMPAS=2.2 SUBIDA=5.5 GIRO=-2 ELEVACION=-15 \
+  node scripts/qa/rande-video.mjs "$salida/paso" paso
+node scripts/qa/rande-video-montar.mjs "$salida/paso"
+INICIO=80 SEGUNDOS=6 ELEVACION=-10 \
+  node scripts/qa/rande-video.mjs "$salida/rueda" rueda
+node scripts/qa/rande-video-montar.mjs "$salida/rueda"
+```
+
+- `INICIO` y `SEGUNDOS` se dan en segundos. `COMPAS` mantiene la mirada manual durante el tiempo indicado y `SUBIDA` la enlaza suavemente con el recorrido. Con `COMPAS=0` la mirada es la del juego desde el primer instante.
+- `GIRO` y `ELEVACION` son grados respecto a la cámara de la rueda. `LUZ` permite fijar la iluminación de la escena. Los valores por defecto son `sunset` en el puente y `afternoon` en el plano del timón.
+- `CALIDAD` admite 1.5, 2 o 3. `WEBGPU=1` exige WebGPU. El valor por defecto usa WebGL 2. En Cloud ambos pueden dibujar por software. `FPS` fija la cadencia **del archivo**. A 30 hay dos pasos de física por imagen, a 60 hay uno y a 24 se alternan tres y dos.
+- `MUESTRAS=16,18,20,23.7,27.5,33.96` guarda fotos sueltas en los instantes de navegación más próximos al paso de física. Se genera `muestras.json`. El montaje rechaza este modo para evitar presentar fotos discontinuas como un plano secuencia.
+- `RANDE_SHA` permite anotar la revisión del juego en el manifiesto y comprobar que coincide al montar. En Linux con CPU compartida, comprobar la afinidad de los hilos de SwiftShader después de crear el dispositivo. Pueden reasignarse al inicializar Chromium.
+
+## Qué comprobar
+
+El rodaje espera al tripulante, las teselas y las texturas antes de guardar la primera imagen. El manifiesto `rodaje.json` identifica las condiciones. `camara.json` registra una entrada por imagen con el reloj, la posición y el giro de la cámara, la distancia al tablero, el estado del barco, los mandos y los ángulos de agarre. `registro.ndjson` conserva esos datos a medida que se dibuja.
+
+El [montaje](../../../scripts/qa/rande-video-montar.mjs) reproduce ese registro en la [prueba de sonido](../rande-audio/README.md). Se generan dos mezclas WAV a 48 kHz en estéreo, una con el puente y otra de control. Solo la primera acompaña al MP4. No se añade música.
+
+Se decodifica el archivo terminado y se comprueban dimensiones, cadencia, número de imágenes, duración de ambas pistas, señal por canal y pico de audio. `continuidad.json` localiza los mayores desplazamientos del ojo, giros, cambios de agarre y diferencias de luminancia entre imágenes consecutivas. Comprueba el contraste mínimo, detecta repeticiones e indica por segundo la diferencia entre canales al aislar el puente. `contacto.jpg` incluye la primera y la última imagen. Los tiempos impresos en la hoja son relativos al comienzo del archivo. Hay que sumar `INICIO` para obtener el reloj del juego.
