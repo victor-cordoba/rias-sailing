@@ -12,7 +12,7 @@ import type {Grid} from './height-field.ts'
 // read the same samples.
 const side=128
 
-function rock(map:T.Texture,built:boolean,datum:ReturnType<typeof import('three/tsl')['uniform']>){
+function rock(map:T.Texture,built:boolean,beach:boolean,datum:ReturnType<typeof import('three/tsl')['uniform']>){
   const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
   const photo=materialColor.rgb,cover=landCover(photo),light=photo.dot(vec3(.3,.6,.1))
   const broad=texture(landTile('roca'),q.xz.div(61)).b,fine=texture(landTile('roca'),q.xz.div(13)).b
@@ -44,19 +44,27 @@ function rock(map:T.Texture,built:boolean,datum:ReturnType<typeof import('three/
   const splash=smoothstep(.5,2.6,q.y.sub(datum).add(edge)).oneMinus()
   const damp=smoothstep(.05,.7,q.y.sub(datum).add(edge.mul(.4))).oneMinus()
   m.colorNode=stone.mul(face).mul(mix(vec3(1),vec3(.66,.63,.58),splash)).mul(mix(vec3(1),vec3(.48,.46,.38),damp))
+  if(beach){
+    // Shingle of schist and quartz: grey and tan, wet only where the swell
+    // reaches. Gentle and low; the ledges around it stay rock.
+    const strand=smoothstep(.016,.05,rise).oneMinus().mul(smoothstep(3.2,5,q.y).oneMinus()).mul(smoothstep(.16,.30,light))
+    const stones=mix(1,fine.mul(.8).add(.6),sharp).mul(broad.mul(.35).add(.82))
+    const pebble=mix(vec3(.335,.285,.225),photo,.25).mul(stones).mul(mix(vec3(1),vec3(.5,.47,.43),damp))
+    m.colorNode=mix(m.colorNode as typeof pebble,pebble,strand)
+  }
   m.normalNode=cover.normal
   m.roughnessNode=damp.mul(.55).oneMinus()
   return m
 }
 
-export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false}:{name:string,built?:boolean},datum:Parameters<typeof rock>[2],loader:T.TextureLoader){
+export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false}:{name:string,built?:boolean,beach?:boolean},datum:Parameters<typeof rock>[3],loader:T.TextureLoader){
   type Square={x:number,z:number,geometry:T.BufferGeometry,width:number,rows:number,meshes:Map<number,T.Mesh>,shown:number}
   const squares:Square[]=[],{surface:y,width:W,rows:R,x0,z0}=g
   // Until its photograph arrives, the rock takes the colour of the schist.
   const plain=new T.DataTexture(new Uint8Array([118,101,84,255]),1,1)
   plain.colorSpace=T.SRGBColorSpace
   plain.needsUpdate=true
-  let material:T.Material=rock(plain,built,datum),asked=false
+  let material:T.Material=rock(plain,built,beach,datum),asked=false
   for(let b=0;b<R-1;b+=side)for(let a=0;a<W-1;a+=side){
     const w=Math.min(side,W-1-a)+1,h=Math.min(side,R-1-b)+1,n=w*h
     let dry=false
@@ -122,7 +130,7 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false}:{name:string,
       void loader.loadAsync(stamped(geodata+name+'.webp')).then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=8
-        material=rock(map,built,datum)
+        material=rock(map,built,beach,datum)
         for(const s of squares)for(const mesh of s.meshes.values())mesh.material=material
       },()=>console.warn('Sin foto de la roca en '+name))
     }

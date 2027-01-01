@@ -27,7 +27,7 @@ export type Far=Shore&{
   /** Tiles with photograph, houses, trees and rocks. */
   tiles:readonly string[],
   /** Outcrops with relief of 2 m and a photograph of their own. */
-  crags?:readonly {name:string,x:number,z:number,w:number,d:number,built?:boolean}[],
+  crags?:readonly {name:string,x:number,z:number,w:number,d:number,built?:boolean,beach?:boolean}[],
   /** Wind the map opens with: direction in degrees and knots. */
   wind:{from:number,knots:number},
   /** Colours of the walls, as sRGB hexadecimals. */
