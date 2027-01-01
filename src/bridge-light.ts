@@ -1,5 +1,6 @@
 import {approach,roadDistance} from './approach.ts'
 import {rande,halfSpan} from './navigation.ts'
+import {portalTop} from './rande-elevacion.ts'
 import {rad} from './sim.ts'
 
 type Ray={x:number,y:number,z:number}
@@ -39,7 +40,7 @@ function coverage(x:number,z:number,dx:number,dy:number,dz:number,level:number){
       const pz=z-j*11.8
       const r=Math.max(0,-(px*dx+pz*dz)/len2)
       const h=level+r*dy
-      if(h>119)continue
+      if(h>portalTop)continue
       const width=h<5?12:5
       const d2=sq(px+dx*r)+sq(pz+dz*r)
       posts=Math.max(posts,clip((sq(width+1)-d2)/(4*width)))
