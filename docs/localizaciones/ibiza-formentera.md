@@ -66,7 +66,9 @@ El segundo mapa del Mediterráneo: veinticuatro salidas, de Portinatx al cap de 
 
 **Qué es supuesto.** Las canales y los bancos de roca de menos de 20 metros, las puertas y colores de los varaderos, los barcos fondeados y el alzado de la iglesia.
 
-**Qué falta.** La casa rosa y los muelles bajos de Cala Salada, las cuevas de Cala Codolar y los chiringuitos.
+Cala Salada tiene su casa rosa, los muelles bajos de piedra y los barcos fondeados; Cala Codolar, sus cuevas, y los varaderos, raíles sobre traviesas con su carro. En las playas hay gente de pie, tumbada y en el agua, salvo de noche y con tormenta. Son figuras genéricas. Las fachadas que no salen en las fotos, el fondo de las cuevas y el reparto de la gente son decorado.
+
+**Qué falta.** Los chiringuitos.
 
 ## Dalt Vila y el puerto
 

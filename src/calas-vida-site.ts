@@ -9,8 +9,8 @@ const from=(x0:number,z0:number,k:number)=>(...list:P[]):P[]=>list.map(([x,z])=>
 
 const salada=from(-9860,-10200,.25),gracio=from(-10500,-8180,.2),codolar=from(-15960,-3560,.2625),quay=from(-9700,-9935,.0625),villa=from(-9605,-10060,.05)
 export const beaches:readonly (Beach&{name:string})[]=[
-  {name:'Cala Salada',people:84,bathers:22,parasols:26,seed:11,sand:salada([1066,835],[1106,832],[1108,905],[1090,960],[1092,1050],[1084,1125],[1012,1138],[992,1126],[1026,1080],[1046,1010],[1054,930])},
-  {name:'Cala Saladeta',people:62,bathers:16,parasols:14,seed:23,sand:salada([368,142],[362,110],[392,62],[430,32],[480,32],[515,66],[534,112],[524,146],[470,136],[410,134])},
+  {name:'Cala Salada',people:112,bathers:24,parasols:44,seed:11,sand:salada([1066,835],[1106,832],[1108,905],[1090,960],[1092,1050],[1084,1125],[1012,1138],[992,1126],[1026,1080],[1046,1010],[1054,930])},
+  {name:'Cala Saladeta',people:62,bathers:16,parasols:22,seed:23,sand:salada([368,142],[362,110],[392,62],[430,32],[480,32],[515,66],[534,112],[524,146],[470,136],[410,134])},
   {name:'Cala Gració',people:66,bathers:18,parasols:10,seed:5,sand:gracio([640,612],[700,664],[780,756],[800,790],[700,786],[688,880],[628,896],[650,830],[668,740],[656,660])},
   // Behind the beds, where the photograph was taken.
   {name:'Cala Gració, al fondo',people:14,parasols:4,seed:8,sand:gracio([850,990],[930,960],[1010,1040],[1000,1100],[930,1060])},
@@ -18,7 +18,7 @@ export const beaches:readonly (Beach&{name:string})[]=[
   {name:'Cala Codolar',people:22,bathers:7,parasols:5,seed:17,sand:codolar([622,688],[700,706],[752,772],[772,816],[744,870],[734,950],[704,960],[712,880],[708,820],[690,772],[654,728])}
 ]
 /** Places without loose stones or bushes: sand, moles and the track of the house. */
-export const swept:readonly P[][]=[...beaches.map(b=>[...b.sand]),gracio([800,760],[900,880],[850,1000],[640,940],[690,780]),
+export const swept:readonly P[][]=[...beaches.map(b=>[...b.sand]),gracio([800,690],[960,690],[980,900],[850,1000],[640,940],[690,780]),
   quay([440,520],[440,360],[960,260],[1340,180],[1500,330],[1400,400],[1000,430])]
 
 /** Low stone moles between which the fishermen hauled their boats: root, tip
@@ -46,11 +46,11 @@ export const pink={
 /** Mouths of the caves of Cala Codolar: a point of the cliff at the water,
  *  where it looks, and width and height. */
 export const caves:readonly {x:number,z:number,turn:number,width:number,height:number}[]=[
-  {x:-15883,z:-3366,turn:.25,width:15,height:9.5},{x:-15856,z:-3374,turn:.9,width:7,height:5.5},{x:-15905,z:-3376,turn:.5,width:6,height:4}
+  {x:-15883,z:-3366,turn:.25,width:17,height:14},{x:-15856,z:-3374,turn:.2,width:10,height:6.5},{x:-15905,z:-3376,turn:.5,width:6,height:4}
 ]
 /** Boats: kind, bow (as in `area.moor`), length and tone; `dry` on the sand. */
 export const boats:readonly {kind:'lancha-rapida'|'semirrigida'|'lancha-consola'|'bote'|'chalana'|'velero',x:number,z:number,turn:number,length:number,tone:number,dry?:boolean}[]=[
-  {kind:'lancha-rapida',x:-9634,z:-9944,turn:2.1,length:8.8,tone:4},{kind:'semirrigida',x:-9616,z:-9982,turn:1.9,length:6,tone:1},
+  {kind:'lancha-rapida',x:-9634,z:-9944,turn:.75,length:8.8,tone:4},{kind:'semirrigida',x:-9616,z:-9982,turn:3.7,length:6,tone:1},
   {kind:'bote',x:-9655,z:-9962,turn:1.2,length:4.6,tone:3},{kind:'velero',x:-9742,z:-10010,turn:.9,length:11.4,tone:2},
   {kind:'lancha-consola',x:-9617.5,z:-9923.5,turn:1.45,length:5.4,tone:2,dry:true},
   {kind:'semirrigida',x:-15845,z:-3268,turn:1.3,length:5.2,tone:3},{kind:'bote',x:-15826,z:-3322,turn:.4,length:4.4,tone:1},
@@ -64,4 +64,4 @@ export const huts:readonly {x:number,z:number,turn:number,width:number,depth:num
 export const walls:readonly P[][]=[gracio([214,868],[330,908],[498,946],[596,972],[752,1004]),gracio([214,868],[150,1146])]
 /** Agaves: by the pink house and at the back of Cala Gració. */
 export const agaves:readonly P[]=[...villa([250,620],[300,700],[330,640],[395,690],[190,560],[420,1180],[480,1200],[560,1170],[500,1240],[600,1220]),
-  ...gracio([870,742],[884,760],[892,778],[862,728],[904,800],[846,712])]
+  [-10331.4,-8024.3],[-10333,-8026.2],...gracio([870,742],[884,760],[892,778],[862,728],[904,800],[846,712])]

@@ -21,7 +21,7 @@ test('cada postura tiene tres mallas, de tamaño humano y ligeras',()=>{
     assert.ok(height<1.9&&height>.2)
   }
 })
-const sand=[[0,0],[40,0],[40,14],[0,14]],height=(x,z)=>z>0?.4+z*.08:z*.1
+const sand=[[0,0],[40,0],[40,14],[0,14]],height=(x,z)=>z>0?.4+z*.08:0
 test('la gente cabe en la arena, sin pisarse, y se baña cerca de la orilla',()=>{
   const plan={sand,people:40,bathers:10,parasols:8,seed:4,clear:[{x:20,z:7,r:4}]},{folk,cloths}=crowd(plan,height)
   assert.deepEqual(crowd(plan,height).folk,folk)
@@ -37,4 +37,14 @@ test('la gente cabe en la arena, sin pisarse, y se baña cerca de la orilla',()=
 test('toalla y sombrilla pesan poco',()=>{
   assert.ok(clothGeometry('toalla').getAttribute('position').count/3<=80)
   assert.ok(clothGeometry('sombrilla').getAttribute('position').count/3<=160)
+})
+test('los muelles de Cala Salada no tienen agujeros',async()=>{
+  const {moleGeometry}=await import('../src/calas-vida.ts'),{moles}=await import('../src/calas-vida-site.ts')
+  for(const {a,b,width} of moles){
+    const g=moleGeometry(a,b,width,.9,.5),p=g.getAttribute('position'),n=g.index.array,edges=new Map(),key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(3)).join()
+    for(let i=0;i<n.length;i+=3)for(let k=0;k<3;k++){const q=[key(n[i+k]),key(n[i+(k+1)%3])].sort();if(q[0]!==q[1])edges.set(q.join('|'),[...(edges.get(q.join('|'))??[]),n[i+k],n[i+(k+1)%3]])}
+    // Open only at the root, under the apron, at the foot, under water, and
+    // along the seam of the tip, where both sides close on one line.
+    for(const [,used] of edges)if(used.length===2)assert.ok(used.every(i=>p.getY(i)<-1)||used.every(i=>i<16)||used.every(i=>i>=p.count-16))
+  }
 })
