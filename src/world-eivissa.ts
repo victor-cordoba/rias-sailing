@@ -128,7 +128,7 @@ export const eivissa:Far={
     {name:'barbaria',x:-2336,z:30208,w:2016,d:960,stone:{pale:[.47,.375,.265],warm:[.38,.25,.145]}},
     {name:'mola',x:14496,z:27392,w:736,d:1600,stone:{pale:[.50,.395,.265],warm:[.41,.265,.14]}}
   ],
-  strip:'poniente.bin',
+  strips:['poniente.bin'],
   fine:[
     {name:'vedra',islet:true,pale:[.35,.285,.215],warm:[.34,.215,.135]},
     {name:'bosc',islet:true,pale:[.42,.325,.23],warm:[.38,.215,.12]},

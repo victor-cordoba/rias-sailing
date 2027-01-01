@@ -24,7 +24,7 @@ for(const far of [creus,eivissa])test('Mapa completo: '+far.name,async t=>{
   const folder='geodata/'+far.id+'/'
   const field=await farField(new Uint8Array(await readFile(at(folder+'relieve.bin'))),await readFile(at(folder+'finos.txt'),'utf8'),
     await Promise.all((far.crags??[]).map(async c=>new Uint8Array(await readFile(at(folder+c.name+'.bin'))))),
-    far.strip?new Uint8Array(await readFile(at(folder+far.strip))):undefined)
+    await Promise.all((far.strips??[]).map(async name=>({name,bytes:new Uint8Array(await readFile(at(folder+name)))}))))
   const works=JSON.parse(await readFile(at(folder+'obras.json'),'utf8')),legs=legsOf(works)
   const fleet=moor(legs,far.anchorages??[],field.height,far.wind.from,far.starts)
   const obstacles=[...legObstacles(legs),...edgeObstacles(works),...mooredObstacles(fleet)]
