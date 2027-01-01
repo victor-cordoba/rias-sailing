@@ -6,9 +6,11 @@
 // seen from the ground without air; `refraction` gives what the air lifts.
 // Checked against JPL Horizons: sun, moon and stars within about a minute of
 // arc between 2026 and 2028, planets within three and Saturn within five.
+import {world} from './world.ts'
 import {catalogue,figures} from './star-catalogue.ts'
 
-export const vigo=[42.244,-8.728] as const
+/** The place the sky is seen from: Vigo, or the map on show. */
+export const vigo=[world.origin.lat,world.origin.lon] as const
 export type Spot={x:number,y:number,z:number,altitude:number,azimuth:number,
   /** Right ascension and declination of the date, not of the catalogue. */
   ra:number,dec:number}

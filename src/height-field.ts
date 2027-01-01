@@ -15,8 +15,8 @@ import {canidoBasin,canidoEdge} from './canido-site.ts'
 
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
 // elevations, in row order from the north-west vertex. The sea is a mask.
-async function decode(encoded:string) {
-  const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0))
+export const decode=(encoded:string|Uint8Array<ArrayBuffer>)=>unpack(typeof encoded==='string'?Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)):encoded)
+async function unpack(bytes:Uint8Array<ArrayBuffer>,sheet=false) {
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   const view = new DataView(await new Response(stream).arrayBuffer())
   const width = view.getUint16(4, true), rows = view.getUint16(6, true)
@@ -30,7 +30,8 @@ async function decode(encoded:string) {
   if (!fine&&view.getUint32(0) !== 0x56494731 || !step || view.byteLength !== 20 + count * 2) {
     throw new Error('Tesela VIG1 inválida')
   }
-  const land = new Float32Array(count)
+  // The sheets of their own file keep one array: below zero it is sea.
+  const land = sheet&&signed?signed:new Float32Array(count)
   let y = 0,peak=0
   for (let i = 0; i < count; i++) {
     if (i % width === 0) y = 0
@@ -38,11 +39,12 @@ async function decode(encoded:string) {
     y += (v >>> 1) ^ -(v & 1)
     if(y<0||y*unit>2000)throw Error('Cota VIG1 fuera de rango')
     if(signed)signed[i]=y*unit-10
-    land[i] = signed?Math.max(0,signed[i]):y
+    if(land!==signed)land[i] = signed?Math.max(0,signed[i]):y
     if(land[i]>peak)peak=land[i]
   }
   // Monterreal has its own photograph and the capes share that of their tile.
   // The Cíes keep the finish they had with the older relief.
+  if(sheet&&signed)return grid(x0,z0,step,width,rows,land,signed,peak,'sheet')
   if(signed)return grid(x0,z0,step,width,rows,land,signed,peak,x0===-10432?'xunta':x0< -12900?'mdt':'cabo')
   const surface=land.slice()
   // A skirt closes each coastal triangle below the water. It is never a sounding.
@@ -54,7 +56,7 @@ async function decode(encoded:string) {
 }
 
 function grid(x0:number,z0:number,step:number,width:number,rows:number,
-  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'paseo'|'mdt'|'xunta'|'cabo'='mdt',joints:readonly string[]=[]){
+  land:Float32Array,surface:Float32Array,peak:number,source:'san-simon'|'samil'|'vao'|'paseo'|'mdt'|'xunta'|'cabo'|'sheet'='mdt',joints:readonly string[]=[]){
   const east=x0+(width-1)*step, south=z0+(rows-1)*step
   function contains(x:number,z:number){return x>=x0&&x<=east&&z>=z0&&z<=south}
   function sample(x:number,z:number){
@@ -64,7 +66,7 @@ function grid(x0:number,z0:number,step:number,width:number,rows:number,
     return u+v<=1 ? surface[k]*(1-u-v)+surface[k+1]*u+surface[k+width]*v
       : surface[k+width+1]*(u+v-1)+surface[k+width]*(1-u)+surface[k+1]*(1-v)
   }
-  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,joints,interpolated:!['mdt','xunta','cabo'].includes(source)}
+  return {width,rows,x0,z0,east,south,step,land,surface,contains,sample,peak,source,joints,interpolated:!['mdt','xunta','cabo','sheet'].includes(source)}
 }
 
 export type Grid=Awaited<ReturnType<typeof decode>>
@@ -124,6 +126,13 @@ export async function coastField(encoded:string,detail:string){
     const k=(z-base.z0)/32*base.width+(x-base.x0)/32
     if(base.land[k]<=2)base.surface[k]=-2
   }
+  // Ons: two vertices of 1 m draw a tongue of grass along the jetty of
+  // O Curro. The flight of 2023 shows water, and the stone is built apart.
+  for(const [x,z] of [[-16672,-14816],[-16640,-14816]]){
+    if(!base.contains(x,z))continue
+    const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+    if(base.land[k]<=2)base.surface[k]=-2
+  }
   const isles={x0:7936,z0:-7456,east:8384,south:-6816}
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
@@ -140,6 +149,24 @@ export async function coastField(encoded:string,detail:string){
     }
     for(const g of paseoGrids)patches.push(districtGrid(base,'paseo',g,paseoSurface,g.joints))
   }
+  return join(base,patches,true)
+}
+
+/** A sheet made apart: signed relief at 32 m, and its patches at 8 m. */
+export async function sheetField(relief:ArrayBuffer,detail:readonly ArrayBuffer[]){
+  const [base,...patches]=await Promise.all([relief,...detail].map(data=>unpack(new Uint8Array(data),true)))
+  if(base.step!==32)throw Error('Paso de la lámina inválido')
+  return join(base,patches)
+}
+/** One sheet after another: the first that holds a point answers. */
+export function joinSheets(fields:readonly {base:Grid,height:(x:number,z:number)=>number}[]){
+  return (x:number,z:number)=>{
+    for(let i=0;i<fields.length;i++)if(fields[i].base.contains(x,z))return fields[i].height(x,z)
+    return NaN
+  }
+}
+
+function join(base:Grid,patches:Grid[],sites=false){
   // Every fine grid is wholly contained in one 4096 m tile. Index
   // once when validating, including samples on the south/east boundary.
   const stride=1+Math.floor((base.east-base.x0)/4096)
@@ -164,12 +191,13 @@ export async function coastField(encoded:string,detail:string){
     for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
       const free=(side:string,n:number)=>p.joints.includes(side)?Infinity:n
       const d=p.step*Math.min(free('west',i),free('north',j),free('east',p.width-1-i),free('south',p.rows-1-j))
-      const band=p.source==='xunta'||p.source==='cabo'?32:64
+      const band=['xunta','cabo','sheet'].includes(p.source)?32:64
       if(d>=band)continue
       const t=d/band,weight=t*t*(3-2*t),k=j*p.width+i
       const edge=base.sample(p.x0+i*p.step,p.z0+j*p.step)
       p.surface[k]=edge*(1-weight)+p.surface[k]*weight
     }
+    if(!sites)continue
     // Only the signed display/contact surface changes. Keep the original
     // sampled heights, all patch borders and other ports untouched.
     const vigo=p.contains(front.x,front.z)

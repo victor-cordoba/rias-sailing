@@ -3,11 +3,13 @@ import {species,stand} from './trees.ts'
 import {outcrop,stoneMap} from './granite'
 import {coveCover} from './nosa'
 import {groundCover,type Cover} from './rodas-cover'
-import {bounds} from './terrain'
+import {sheets,span,tileAt} from './sheets.ts'
+import type {Photo} from './chart-view.ts'
 import {groves,stands,type Woodlot} from './woodlots'
 import {readTrees} from './real-trees.ts'
-import {homeTiles,isleTiles} from './coast-tiles.ts'
+import {isleTiles} from './coast-tiles.ts'
 import {stamped} from './assets.ts'
+import {far,galicia,geodata} from './world.ts'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
 import {capes} from './coast-rocks.ts'
@@ -16,7 +18,7 @@ import {isleWood} from './martino-woods.ts'
 import {rubble,scannedRocks} from './martino-stone.ts'
 
 type Detail=(x:number,z:number)=>{tile:string,step:number|undefined}
-export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
+export function woodlands(scene:T.Scene,plates:readonly Photo[],
   height:(x:number,z:number)=>number,detailAt:Detail){
   const {geometry,material}=stand()
   const canvas=document.createElement('canvas')
@@ -24,15 +26,17 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   const groups=new Map<string,Woodlot[]>()
   const obj=new T.Object3D(),color=new T.Color()
   const lots:{mesh:T.InstancedMesh,x:number,z:number}[]=[]
-  // PNOA colour is sampled once on the 16 m base layer. Canvas origin is NW.
+  // PNOA colour is sampled once on the overview. Canvas origin is NW.
   function sampler(west:number,north:number,east:number,south:number){
-    const sx=Math.floor((west-bounds.x)/16),sy=Math.floor((north-bounds.z)/16)
-    const w=canvas.width=Math.ceil((east-west)/16)+3
-    const h=canvas.height=Math.ceil((south-north)/16)+3
-    ctx.drawImage(atlas,sx,sy,w,h,0,0,w,h)
+    const {x:left,z:top,width,image}=plates.find(p=>west>=p.x&&north>=p.z&&east<=p.x+p.width&&south<=p.z+p.depth)??plates[0]
+    const cell=width/image.width
+    const sx=Math.floor((west-left)/cell),sy=Math.floor((north-top)/cell)
+    const w=canvas.width=Math.ceil((east-west)/cell)+3
+    const h=canvas.height=Math.ceil((south-north)/cell)+3
+    ctx.drawImage(image,sx,sy,w,h,0,0,w,h)
     const rgba=ctx.getImageData(0,0,w,h).data
     return (x:number,z:number)=>{
-      const dx=Math.floor((x-bounds.x)/16)-sx,dz=Math.floor((z-bounds.z)/16)-sy
+      const dx=Math.floor((x-left)/cell)-sx,dz=Math.floor((z-top)/cell)-sy
       const i=(dz*w+dx)*4
       return rgba[i]<<16|rgba[i+1]<<8|rgba[i+2]
     }
@@ -49,15 +53,15 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
       groups.get(key)!.push(site)
     }
   }
-  sector(-15020,1090,-14110,3220,true)
-  const rande:[number,number,number,number][]=[[3900,-6990,6660,-5040],[5020,-5040,7400,-3300]]
+  if(galicia)sector(-15020,1090,-14110,3220,true)
+  const rande:[number,number,number,number][]=!galicia?[]:[[3900,-6990,6660,-5040],[5020,-5040,7400,-3300]]
   for(const rect of rande)sector(...rect)
   // Hills of the mainland, one tile of the relief at a time.
   const closed=[...rande,...cangasSlopes,...baionaWoods,...capes]
-  const taken=(x:number,z:number)=>x< -12600||closed.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south)
-  const hills:{mesh?:T.InstancedMesh,total:number,x:number,z:number,real?:ArrayBuffer|'asked'|'none'}[]=[]
-  for(let z=bounds.z;z<bounds.z+bounds.depth-1;z+=4096)for(let x=bounds.x;x<bounds.x+bounds.width-1;x+=4096)
-    if(x+4096> -12600)hills.push({x,z,total:-1})
+  const vigo=sheets[0],taken=(x:number,z:number)=>galicia&&(z>=vigo.z&&x< -12600||closed.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south))
+  const hills:{mesh?:T.InstancedMesh,total:number,x:number,z:number,east:number,south:number,trees:boolean,real?:ArrayBuffer|'asked'|'none'}[]=[]
+  for(const s of sheets)for(let z=s.z;z<s.z+s.depth-1;z+=span)for(let x=s.x;x<s.x+s.width-1;x+=span)
+    if(!galicia||s!==vigo||x+span> -12600)hills.push({x,z,total:-1,east:Math.min(x+span,s.x+s.width),south:Math.min(z+span,s.z+s.depth),trees:s.trees.includes(tileAt(x,z))})
   function plant(sites:Woodlot[],key:string){
     const mesh=new T.InstancedMesh(species(geometry,sites,({x,z,h,w})=>
       h<8.4||w>h*1.75?3:Math.abs(Math.round(x*7+z*3))%3),material,sites.length)
@@ -86,15 +90,15 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
       if(hill.total<0){
         // One tile per frame: no visible pause when a new shore comes near.
         if(!shown||built||hill.real==='asked')continue
-        const key=(hill.x-bounds.x)/4096+'-'+(hill.z-bounds.z)/4096
-        if(!hill.real&&homeTiles.includes(key)){
+        const key=tileAt(hill.x,hill.z)
+        if(!hill.real&&hill.trees){
           hill.real='asked'
-          void fetch(stamped('./geodata/arboles-'+key+'.bin')).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status))))
+          void fetch(stamped(geodata+'arboles-'+key+'.bin')).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(String(r.status))))
             .then(data=>{hill.real=data},()=>{hill.real='none';console.warn('Sin arbolado en la tesela '+key)})
           continue
         }
         built=true
-        const east=Math.min(hill.x+4096,bounds.x+bounds.width),south=Math.min(hill.z+4096,bounds.z+bounds.depth)
+        const {east,south}=hill
         const sites=hill.real instanceof ArrayBuffer
           ?readTrees(hill.real,key,height).filter(p=>!taken(p.x,p.z))
           :groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
@@ -172,18 +176,18 @@ export function woodlands(scene:T.Scene,atlas:HTMLImageElement,
   let visible=0,south=false,cangas=false
   function update(){
     visible=0
-    if(!martino&&[8,32].includes(detailAt(-14480,4700).step??0))wooded()
-    if(!cangas&&detailAt(-5320,-3200).step===32){
+    if(galicia&&!martino&&[8,32].includes(detailAt(-14480,4700).step??0))wooded()
+    if(galicia&&!cangas&&detailAt(-5320,-3200).step===32){
       for(const rect of cangasSlopes)sector(...rect)
       settle()
       cangas=true
     }
-    if(!south&&baionaWoods.some(nearSouth)){
+    if(galicia&&!south&&baionaWoods.some(nearSouth)){
       for(const rect of baionaWoods)sector(...rect)
       settle()
       south=true
     }
-    const local=detailAt(-14736,2264).step===8
+    const local=galicia&&detailAt(-14736,2264).step===8
     if(local&&!cover)cover=buildCover()
     if(cover)cover.visible=local
     for(const {mesh,x,z} of lots){

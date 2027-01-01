@@ -44,7 +44,7 @@ def copas(alto, foto, relieve, paso, azar, isla=False):
     return [(x[a, e], z[a, e], h[a, e], l[a, e], lleno[a, e]) for a, e in zip(j, i)]
 
 def tesela(datos, t):
-    azar = np.random.default_rng(int(t.replace('-', '')))
+    azar = np.random.default_rng(int(t.replace('-', '').replace('n', '9')))
     alto = clases(datos / f'{t}-alturas.png'); foto = np.asarray(Image.open(datos / f'{t}-foto.jpg'))
     y = np.load(datos / f'{t}-relieve.npy')[:2048, :2048]
     mar = distance_transform_edt(y > .4) * 2 if (y <= .4).sum() > 4000 else np.full(y.shape, 9e3)

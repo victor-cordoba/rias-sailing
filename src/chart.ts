@@ -1,6 +1,7 @@
 import {lens,powers} from './lens'
 import {fingers,fitView,pinchView,photoRect,roundLength,type Photo} from './chart-view'
 import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
+import {far,galicia,world} from './world'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {locationCard} from './location'
@@ -23,7 +24,8 @@ type Point = {x:number,z:number}
 type Height = (x:number,z:number)=>number
 const mile=1852
 import {geographicPoint} from './terrain'
-import {starts,type Obstacle} from './navigation'
+import {firstStart,starts,type Obstacle} from './navigation'
+import {region} from './region'
 import {chartBank,bankVisible,keelDraft,shallow} from './samil-bank'
 import {nearSpan,span} from './toralla-site'
 import {samilBeach,vaoBeach,coruxoBeach} from './beach-profile'
@@ -139,7 +141,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
     </div>
     <dialog id="chart-panel" aria-label="Carta de juego" hidden>
       <div class="chart-row chart-head">
-        <h2 id="chart-title">Ría de Vigo</h2>
+        <h2 id="chart-title">${world.sea}</h2>
         ${layerTools}
         <button id="chart-center" title="Centrar en el barco" aria-label="Centrar en el barco">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -173,7 +175,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
         <button type="button" id="chart-cancel">Cancelar</button>
         <button type="button" id="chart-confirm" aria-describedby="chart-travel-status chart-travel-note" disabled>Teletransportarme</button>
       </div>
-      <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · PNOA, IGN y Xunta, CC BY 4.0</div>
+      <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · ${far?`PNOA${far.crags?', IGN e ICGC':' e IGN'}, CC BY 4.0, y © OpenStreetMap`:'PNOA, IGN y Xunta, CC BY 4.0'}</div>
     </dialog>`
   document.body.append(root)
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
@@ -202,7 +204,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const toggle=root.querySelector<HTMLButtonElement>('#location')!
   toggle.setAttribute('aria-expanded','false')
   const mode=chartLayers(get,
-    id=>terrain(height,id,{x:-7350,z:-3810},216,124,47,photos,0,0),
+    id=>terrain(height,id,far?starts[0]:{x:-7350,z:-3810},216,124,47,photos,0,0),
     ()=>photos.length,()=>{cache=undefined;draw()})
   const pick=get('travel'),status=get('travel-status'),barTravel=get('travel-bar')
   const confirm=get('confirm') as HTMLButtonElement
@@ -216,7 +218,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   const pinLabel='Toca un sitio o el agua para aparecer allí. Flechas para mover, Mayús para afinar y Entrar para elegir el centro.'
   const ctx=canvas.getContext('2d')!
   const footer=document.querySelector('footer')
-  const markers=swimBuoys(height)
+  const markers=galicia?swimBuoys(height):[]
   const track:Point[]=[]
   let leg:number|undefined
   let passage:Tour['legs']=[]
@@ -404,12 +406,13 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       // Anchor names to the actual land on the detailed chart instead.
       const caption=(p:Point,name:string)=>({x:X(p.x),y:Y(p.z),name,width:ctx.measureText(name).width+12})
       const towns=starts.flatMap((p,i)=>{
-        if(zoom<0||zoom<2&&i>=5&&p.name!=='Monteferro'&&p.name!=='Baiona · Monterreal')return []
+        if(zoom<0||far&&zoom<1&&i%2||!far&&zoom<2&&i>=5&&i<=firstStart&&p.name!=='Monteferro'&&p.name!=='Baiona · Monterreal')return []
         const place=chartPlace(p,zoom>=2)
         return place?[caption(place,place.name)]:[]
       })
-      if(zoom>=3.5)towns.unshift(caption(span,'Puente · Paso cerrado'))
-      if(zoom>=2)towns.unshift(caption(sanSimon,'San Simón'),caption(sanAnton,'San Antón'))
+      if(far)for(const p of far.names??[])if(zoom>=0)towns.push(caption(p,p.name))
+      if(galicia&&zoom>=3.5)towns.unshift(caption(span,'Puente · Paso cerrado'))
+      if(galicia&&zoom>=2)towns.unshift(caption(sanSimon,'San Simón'),caption(sanAnton,'San Antón'))
       if(ref)towns.unshift({name:ref.name,x:X(ref.x),y:Y(ref.z),width:ctx.measureText(ref.name).width+14})
       for(const {cx,cy,width,name} of placeNames(w,h,towns,blocked)){
         ctx.fillStyle=name===ref?.name?'#714215f5':'#0c3849e6';ctx.fillRect(cx-width/2,cy-9,width,18)
@@ -564,8 +567,8 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
       }
       if(pin)drawPin(X(pin.x),Y(pin.z),confirm.disabled)
     }
-    get('title').textContent=boat.z>11000?'Baiona':'Ría de Vigo'
-    get('position').textContent=dark(boat)?'Sin GPS · Sitúate por la costa':north(boat.z).toFixed(4)+'° N · '+(-east(boat.x)).toFixed(4)+'° O'
+    get('title').textContent=region(boat.x,boat.z)
+    get('position').textContent=dark(boat)?'Sin GPS · Sitúate por la costa':north(boat.z).toFixed(4)+'° N · '+Math.abs(east(boat.x)).toFixed(4)+(east(boat.x)<0?'° O':'° E')
     get('bow').textContent='Proa '+bearing(boat.heading)+(dark(boat)?'':' · '+(waterSpeed(boat)/knot).toFixed(1)+' kn'+(boat.speed<-.04?' atrás':''))
     get('view').textContent='Vista '+bearing(look)
     get('wind').textContent=wind.wind>0?'Viento del '+bearing(wind.from)+' · '+wind.wind.toFixed(1)+' kn':'Calma'
@@ -674,7 +677,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
   }
   function changeZoom(delta:number){
     framed=undefined
-    zoom=Math.min(closest(),Math.max(-2,zoom+delta))
+    zoom=Math.min(closest(),Math.max(-3,zoom+delta))
     cache=undefined
     draw()
   }

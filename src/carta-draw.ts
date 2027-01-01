@@ -3,6 +3,7 @@
 // the IGN and the Xunta, depths of EMODnet (a 115 m model, never soundings)
 // and, in San Simón, the survey of INTECMAR.
 import {aldanRafts} from './aldan.ts'
+import {northRafts} from './norte/bateas.ts'
 import {randeRafts} from './rafts.ts'
 import {lights,minute,minutesOf,rosePlace,sights,type Light,type Point} from './carta.ts'
 import {roseText,variationOf} from './magnetic.ts'
@@ -185,7 +186,7 @@ export function painter(canvas:HTMLCanvasElement,ground:Ground){
     const size=Math.max(24/v.mpp,3.2)
     ctx.strokeStyle='#22313ccc'
     ctx.lineWidth=.8
-    for(const r of [...randeRafts,...aldanRafts]){
+    for(const r of [...randeRafts,...aldanRafts,...northRafts]){
       const x=X(v,r),y=Y(v,r)
       if(x<0||y<0||x>w||y>h)continue
       ctx.save()

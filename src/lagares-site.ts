@@ -1,3 +1,4 @@
+import {galicia} from './world.ts'
 // Mouth of the Lagares, south of Samil. The course, the banks and the road
 // bridge are read from the 2023 orthophoto and the 2 m relief of the Xunta
 // (© Instituto de Estudos do Territorio). The real estuary almost dries at
@@ -17,6 +18,7 @@ export const lagaresBridge={x:-4164,z:4615,length:36,width:12.4,deck:4.9,depth:1
 /** Underside of the deck over the datum: what a mast would have to clear. */
 export const lagaresHeadroom=lagaresBridge.deck-lagaresBridge.depth
 export function nearLagaresBridge(p:{x:number,z:number},margin=0){
+  if(!galicia)return false
   return Math.abs(p.x-lagaresBridge.x)<=lagaresBridge.length/2+margin&&
     Math.abs(p.z-lagaresBridge.z)<=lagaresBridge.width/2+margin
 }

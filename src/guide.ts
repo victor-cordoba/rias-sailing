@@ -1,5 +1,5 @@
 import {coach} from './assistance.ts'
-import {rande,starts,type Obstacle} from './navigation.ts'
+import {rande,riaStarts as starts,type Obstacle} from './navigation.ts'
 import {rad,signed,type Input,type State} from './sim.ts'
 
 // Rehearsed game itineraries in prescribed simulated wind.

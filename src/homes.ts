@@ -1,8 +1,10 @@
 import * as T from 'three/webgpu'
 import {attribute,float,floor,fract,fwidth,max,mix,positionWorld,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
+import {awayFromTile,tileCorner} from './sheets.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall,skyShare} from './daylight.ts'
+import {far,galicia,geodata,world} from './world.ts'
 
 // Every building of the coast, one body per roof in the LiDAR flight of the
 // Xunta (scripts/costa/relieve/casas.py): place, plan, turn, height and the
@@ -10,12 +12,12 @@ import {nightfall,skyShare} from './daylight.ts'
 export type Home={x:number,z:number,w:number,d:number,a:number,h:number,roof:[number,number,number]}
 type Height=(x:number,z:number)=>number
 type Built={x:number,z:number,r:number}
-const cell=1024,span=4096,west=-22016,north=-14848
+const cell=1024
 
 export function readHomes(data:ArrayBuffer,key:string):Home[]{
   const view=new DataView(data),n=view.getUint32(4,true)
   if(view.getUint32(0)!==0x43415331||view.byteLength!==8+10*n)throw Error('Casas de la tesela '+key)
-  const [col,row]=key.split('-').map(Number),x0=west+span*col,z0=north+span*row
+  const {x:x0,z:z0}=tileCorner(key)
   return Array.from({length:n},(_,i)=>{
     const o=8+10*i,c=view.getUint16(o+8,true)
     return {x:x0+view.getUint16(o,true)/10,z:z0+view.getUint16(o+2,true)/10,w:view.getUint8(o+4)/2,d:view.getUint8(o+5)/2,
@@ -26,7 +28,7 @@ export function readHomes(data:ArrayBuffer,key:string):Home[]{
 const large=(p:Home)=>p.h>9.5||p.w*p.d>420
 // Blocks whose real front is known from the photograph: x, z, reach and wall.
 const fronts=[{x:-4508,z:4759,r:46,wall:0x8d9398}]
-const plaster=[0xe9e4d8,0xdfd6c4,0xefece4,0xd6c5a8,0xc9c4ba,0xe3d3bb,0xb9aea0,0xd9b99c,0xcfd3d0,0xc7a98a]
+const plaster=far?.walls??[0xe9e4d8,0xdfd6c4,0xefece4,0xd6c5a8,0xc9c4ba,0xe3d3bb,0xb9aea0,0xd9b99c,0xcfd3d0,0xc7a98a]
 const tone=new T.Color(),linear=(v:number)=>Math.min(255,Math.max(0,Math.round(255*v)))
 
 /** The heights merge the old town of Baiona in long blocks. Narrow houses
@@ -35,6 +37,7 @@ export function terrace(p:Home):Home[]{
   // Behind the harbour of Cangas the same happens with whole street blocks.
   // The photograph of 2023 shows houses of four to six storeys under tile
   // where the flight gives single bodies of up to 23 m: split and lower them.
+  if(!galicia)return [p]
   const cangas=p.x> -5060&&p.x< -4690&&p.z> -2060&&p.z< -1480&&p.w*p.d>=600
   if(!cangas&&(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190))return [p]
   const pitch=cangas?13.5:10.5,high=cangas?Math.min(p.h,p.w*p.d>1500?16.5:19.5):p.h
@@ -60,7 +63,7 @@ export function homesGeometry(list:Home[],height:Height){
     const low=Math.min(ground,...ring.map(q=>height(q[0],q[1])))-.6
     if(!Number.isFinite(low))continue
     const [r,g,b]=p.roof,warm=r-b,light=(r+g+b)/3
-    const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=!tiled&&p.w*p.d>520&&p.h<13
+    const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=galicia&&!tiled&&p.w*p.d>520&&p.h<13
     const seed=Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1
     const eaves=ground+(tiled?Math.max(2.5,p.h-Math.min(1.5,p.d*.12)):p.h)
     // Walls: bays across and storeys up, so windows are never cut.
@@ -88,7 +91,8 @@ export function homesGeometry(list:Home[],height:Height){
     tone.setRGB(r*k/255,g*k/255,b*k/255,T.SRGBColorSpace)
     if(tiled){
       // Galician tile: lift the red that haze and shade took from the photo.
-      tone.r=tone.r*.62+.115;tone.g=tone.g*.52+.028;tone.b=tone.b*.45+.012
+      if(galicia){tone.r=tone.r*.62+.115;tone.g=tone.g*.52+.028;tone.b=tone.b*.45+.012}
+      else{tone.r=tone.r*.60+.085;tone.g=tone.g*.55+.042;tone.b=tone.b*.52+.024}
     }
     const top=[linear(tone.r),linear(tone.g),linear(tone.b),tiled?120:80]
     if(tiled){
@@ -154,7 +158,7 @@ export function homesMaterial(sky:T.Color){
   // a flat, and the white glazed gallery of the old Galician waterfronts.
   const balcony=step(.42,style).mul(step(style,.70)).mul(upper).mul(flank.oneMinus())
   const wide=step(.70,style).mul(step(style,.87)).mul(flank.oneMinus())
-  const gallery=step(.87,style).mul(upper).mul(flank.oneMinus())
+  const gallery=galicia?step(.87,style).mul(upper).mul(flank.oneMinus()):float(0)
   const door=ground.mul(step(.70,hash(bay,19.1))).mul(flank.oneMinus())
   const half=mix(mix(.12,.17,taste),.33,max(wide,door.mul(taste))),middle=u.sub(.5).abs()
   const sill=mix(mix(.30,.36,taste),.03,max(balcony,door)),lintel=mix(.74,.80,taste)
@@ -171,7 +175,8 @@ export function homesMaterial(sky:T.Color){
   // Warm lime against the blue of the open shade.
   const lime=tint.rgb.mul(vec3(1.05,.985,.87)).mul(stain.mul(.34).add(.80))
   // One house in eight is bare granite, and most stand on a course of it.
-  const granite=vec3(.30,.265,.215).mul(stain.mul(.9).add(.45))
+  // In Ibiza the plinth and the bare wall are pale limestone.
+  const granite=(far?.id==='eivissa'?vec3(.56,.50,.41):vec3(.30,.265,.215)).mul(stain.mul(.9).add(.45))
   const plinth=smoothstep(.16,.24,at.y).oneMinus().mul(step(.3,taste)).max(step(.88,taste).mul(step(style,.42)))
   const plaster=mix(lime,granite,plinth).mul(smoothstep(-.4,.6,at.y).mul(.2).add(.80))
   // White, bare stone or painted wood round the openings.
@@ -209,16 +214,18 @@ export function homesMaterial(sky:T.Color){
   return material
 }
 
-export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly string[],built:readonly Built[]){
+/** `taken` leaves out the places with their own list of houses. */
+export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly string[],built:readonly Built[],taken?:(x:number,z:number)=>boolean){
   const cells:{x:number,z:number,list:Home[],mesh?:T.Mesh,far:number,all:number,seen:number}[]=[],asked=new Set<string>()
   let material:T.Material|undefined
   async function load(key:string){
     asked.add(key)
     try{
-      const r=await fetch(stamped('./geodata/casas-'+key+'.bin'))
+      const r=await fetch(stamped(geodata+'casas-'+key+'.bin'))
       if(!r.ok)throw Error(String(r.status))
-      const groups=new Map<number,Home[]>()
+      const groups=new Map<number,Home[]>(),{x:west,z:north}=tileCorner(key)
       for(const p of readHomes(await r.arrayBuffer(),key)){
+        if(taken?.(p.x,p.z))continue
         const id=Math.floor((p.x-west)/cell)+64*Math.floor((p.z-north)/cell),g=groups.get(id)
         g?g.push(p):groups.set(id,[p])
       }
@@ -227,15 +234,13 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
   }
   let total=0
   const clear=(c:typeof cells[number])=>{
-    const by=built.slice(c.seen).filter(q=>Math.abs(q.x-c.x)<cell*.6&&Math.abs(q.z-c.z)<cell*.6)
+    // A wide disc reaches cells that its centre does not touch.
+    const by=built.slice(c.seen).filter(q=>Math.max(Math.abs(q.x-c.x),Math.abs(q.z-c.z))<Math.max(cell*.6,cell*.5+q.r+40))
     return by.length?c.list.filter(p=>!by.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<q.r+.32*(p.w+p.d))):c.list
   }
   return (x:number,z:number,magnified:boolean)=>{
     const reach=magnified?9000:6500,detail=magnified?6000:3000
-    for(const key of tiles)if(!asked.has(key)){
-      const [i,j]=key.split('-').map(Number),a=west+span*i,b=north+span*j
-      if(Math.hypot(Math.max(a-x,0,x-a-span),Math.max(b-z,0,z-b-span))<reach-900)void load(key)
-    }
+    for(const key of tiles)if(!asked.has(key)&&awayFromTile(x,z,key)<reach-900)void load(key)
     let busy=false
     // Samil, Toralla and the islands are modelled on approach: give way.
     if(built.length!==total){

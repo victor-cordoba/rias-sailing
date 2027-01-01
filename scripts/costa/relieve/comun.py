@@ -3,14 +3,16 @@ import base64, gzip, struct
 import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
-def vig2(x0, z0, paso, cotas):
+def crudo(x0, z0, paso, cotas):
     filas, ancho = cotas.shape
     dm = np.maximum(0, np.round(cotas * 10 + 100)).astype('i4')
     d = np.diff(dm, axis=1, prepend=0)
     v = np.where(d >= 0, d * 2, -d * 2 - 1).astype('u2').ravel()
-    crudo = b'VIG2' + struct.pack('<HHiiI', ancho, filas, x0, z0, paso)
-    crudo += (v & 255).astype('u1').tobytes() + (v >> 8).astype('u1').tobytes()
-    return base64.b64encode(gzip.compress(crudo, 9, mtime=0)).decode()
+    b = b'VIG2' + struct.pack('<HHiiI', ancho, filas, x0, z0, paso)
+    return b + (v & 255).astype('u1').tobytes() + (v >> 8).astype('u1').tobytes()
+
+def vig2(x0, z0, paso, cotas):
+    return base64.b64encode(gzip.compress(crudo(x0, z0, paso, cotas), 9, mtime=0)).decode()
 
 def orilla(r, paso=2):
     """Pone una pendiente sumergida donde el relieve da mar y alisa la orilla."""

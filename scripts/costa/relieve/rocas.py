@@ -27,7 +27,7 @@ def penas(relieve, foto):
 
 def tesela(datos, t):
     m, alto, rug = penas(np.load(datos / f'{t}-relieve.npy'), np.asarray(Image.open(datos / f'{t}-foto.jpg')))
-    azar = np.random.default_rng(int(t.replace('-', '')))
+    azar = np.random.default_rng(int(t.replace('-', '').replace('n', '9')))
     v = np.where(m, alto + azar.uniform(0, .04, alto.shape), -9)
     f, c = np.nonzero((v == maximum_filter(v, 3)) & (v > .03))
     lista = [(c[i] * 2 + 1, f[i] * 2 + 1, float(np.clip(1.5 + 3.2 * rug[f[i], c[i]] + 1.2 * azar.random() ** 2, 1.6, 6))) for i in range(len(f))]

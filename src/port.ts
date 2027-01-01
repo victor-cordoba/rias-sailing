@@ -1,5 +1,6 @@
 import {homes} from './homes.ts'
-import {homeTiles} from './coast-tiles.ts'
+import {sheets} from './sheets.ts'
+import {zones} from './norte/zones.ts'
 import {buildCoruxo,beachBoulder} from './coruxo.ts'
 import {carrierHull,hullCoating,parkedCar} from './ro-ro.ts'
 import {buildVao} from './vao.ts'
@@ -119,8 +120,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // A reserved berth still draws its boat from the seeded sequence, so the
   // rest of the fleet does not change, but leaves nothing in the water.
   let hush=false
+  // The zones of the north run twice. The survey, at the start, leaves their
+  // solids and their skyline; the drawing waits until the boat comes near.
+  let pass:'whole'|'survey'|'draw'='whole'
   function add(kind:Kind,color:number,floating=false,storeys?:number){
-    if(hush)return
+    if(hush||pass==='survey')return
     pose.updateMatrix()
     batches[kind].push({matrix:pose.matrix.clone(),color,floating,storeys})
   }
@@ -132,7 +136,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
     function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box',storeys?:number){
       const q=at(x,z)
-      if((kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box'||kind==='wall')&&h>=3&&w>=6&&d>=5){
+      if(pass!=='draw'&&(kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box'||kind==='wall')&&h>=3&&w>=6&&d>=5){
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53,color})
         if(!traced)built.push({x:q.x,z:q.z,r:Math.sqrt(w*d)*.53})
       }
@@ -168,7 +172,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const hull:WaterShape={...at(x,z),dx:-sa,dz:-ca,reach:.5*Math.hypot(w,d),
         sections:sections??[[-d/2,w/2,0],[d/2,w/2,0]]}
       const radius=Math.min(w,d)*.5
-      const count=hush?0:Math.ceil(Math.max(w,d)/(2*radius))
+      const count=hush||pass==='draw'?0:Math.ceil(Math.max(w,d)/(2*radius))
       for(let i=0;i<count;i++){
         const delta=count===1?0:(i/(count-1)-.5)*Math.abs(w-d)
         portObstacles.push({...at(x+(w>d?delta:0),z+(w>d?0:delta)),radius,hull})
@@ -1476,14 +1480,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     part.matrix.compose(root,still,size.set(w,size.y,w))
     return {x:root.x,z:root.z}
   }
-  function upload(kind:Kind,limit=Infinity,districtName='Puerto'){
+  function upload(kind:Kind,limit=Infinity,districtName='Puerto',cells=0){
     // Don't send the marina and forest of the opposite shore to the GPU
     // when looking away from them. One batch per material and sector.
     const groups=new Map<string,Instance[]>()
     for(const part of batches[kind]){
       const m=part.matrix.elements
       const cell=kind==='fitting'?180:kind==='balcony'?760:5000
-      const sector=districtName!=='Puerto'?districtName:Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
+      const sector=cells?Math.floor(m[12]/cells)+','+Math.floor(m[14]/cells):districtName!=='Puerto'?districtName:Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
       const key=sector+(part.floating?'/float':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
@@ -1533,7 +1537,15 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // The Parador and its walls have their own plans in monterreal.ts.
   for(const [x,z,r] of [[-10070,13130,150],[-10040,13300,150],[-9930,13180,110],[-9850,13230,110]])built.push({x,z,r})
   built.push(...samilPads,...panxonPads,...lagaresPads,...aldanPads)
-  const casario=homes(scene,height,sky,homeTiles,built)
+  pass='survey'
+  for(const zone of zones){
+    zone.works?.(area,height)
+    portObstacles.push(...zone.rocks??[])
+    built.push(...zone.pads)
+  }
+  pass='whole'
+  const pending=new Set(zones.filter(zone=>zone.works))
+  const casario=homes(scene,height,sky,sheets.flatMap(s=>s.homes),built)
   let seafront:ReturnType<typeof paseo>|undefined
   let baionaBuilt=false,islesBuilt=false,samilBuilt=false,torallaBuilt=false,vaoBuilt=false,coruxoBuilt=false
   function update(x:number,z:number,magnified:boolean,level=0,hidden?:Hidden){
@@ -1579,6 +1591,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       buildCoruxo(area,height)
       for(const kind of kinds)upload(kind,kind==='balcony'||kind==='pane'?1160:2900,'Coruxo')
       coruxoBuilt=true
+    }
+    for(const zone of pending)if(Math.hypot(x-zone.x,z-zone.z)<zone.reach*(magnified?2:1)){
+      pass='draw'
+      zone.works!(area,height)
+      pass='whole'
+      for(const kind of kinds)upload(kind,kind==='balcony'||kind==='pane'||kind==='car'?1160:4200,zone.name,1600)
+      pending.delete(zone)
     }
     gamelas(x,z,magnified,inland)
     updateLines(x,z,magnified,level)

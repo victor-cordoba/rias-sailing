@@ -3,7 +3,7 @@
 // clear of a trawler and finish at a safe water mark. The marks are practice
 // marks of the game, not the real buoyage of the ría.
 import {turnWords} from './overboard.ts'
-import {beacons} from './beacons.ts'
+import {riaBeacons as beacons} from './beacons.ts'
 import {rad,signed,type Input,type State} from './sim.ts'
 import type {MarkKind,ShipKind} from './noche.ts'
 

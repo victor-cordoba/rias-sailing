@@ -1,0 +1,46 @@
+"""Mapas fuera de Galicia: extensión, origen y conversión de coordenadas.
+
+Cada mapa usa la misma cuadrícula local que la ría: metros, X este, Z sur,
+equirectangular alrededor de su propio origen. Las teselas miden 4096 m."""
+import math, pathlib
+
+RAIZ = pathlib.Path(__file__).resolve().parents[2]
+GRADO = 111195
+TESELA = 4096
+
+class Mapa:
+    def __init__(self, nombre, lat, lon, x0, z0, columnas, filas):
+        self.nombre, self.lat, self.lon, self.x0, self.z0 = nombre, lat, lon, x0, z0
+        self.columnas, self.filas = columnas, filas
+        self.ancho, self.fondo = columnas * TESELA, filas * TESELA
+        self.escala = GRADO * math.cos(math.radians(lat))
+
+    def grados(self, x, z):
+        """Longitud y latitud de un punto del juego."""
+        return self.lon + x / self.escala, self.lat - z / GRADO
+
+    def metros(self, lon, lat):
+        return (lon - self.lon) * self.escala, (self.lat - lat) * GRADO
+
+    def caja(self, x0=None, z0=None, ancho=None, fondo=None):
+        """Oeste, sur, este y norte en grados de un rectángulo en metros."""
+        x0 = self.x0 if x0 is None else x0
+        z0 = self.z0 if z0 is None else z0
+        o, n = self.grados(x0, z0)
+        e, s = self.grados(x0 + (ancho or self.ancho), z0 + (fondo or self.fondo))
+        return o, s, e, n
+
+    def esquina(self, clave):
+        c, f = map(int, clave.split('-'))
+        return self.x0 + c * TESELA, self.z0 + f * TESELA
+
+    @property
+    def salida(self):
+        d = RAIZ / 'public/geodata' / self.nombre
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+MAPAS = {m.nombre: m for m in (
+    Mapa('creus', 42.285, 3.285, -16384, -12288, 6, 5),
+    Mapa('eivissa', 38.92, 1.41, -22528, -24576, 11, 14),
+)}

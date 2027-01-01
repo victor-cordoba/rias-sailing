@@ -1,6 +1,10 @@
 /// <reference types="vite/client" />
+import {far,geodata,world} from './world.ts'
+import {loadFar} from './far-land.ts'
 import {region} from './martino-field.ts'
-import {detail,isleTiles} from './coast-tiles.ts'
+import {isleTiles} from './coast-tiles.ts'
+import {sheets,span as tileSpan,tileAt,tileCorner,tileKey,vigo,type Extent,type Sheet} from './sheets.ts'
+import {stamped} from './assets.ts'
 import {loadOrtho,tileName} from './ortho-tile.ts'
 import {landCover,landImage,landTile} from './land-cover.ts'
 import {bayMap,graniteColour,heathColour,inRegion,martinoLand,shoreLevel} from './martino-land.ts'
@@ -29,17 +33,18 @@ import alcabre from './alcabre.b64?raw'
 import monterreal from './baiona.b64?raw'
 import headlands from './cabos.b64?raw'
 import harbours from './harbours.b64?raw'
-import {coastField,type Grid} from './height-field'
+import {coastField,joinSheets,sheetField,type Grid} from './height-field'
 
 // Equirectangular local grid shared by rendering and chart queries.
-// Coordinates in metres, east +x, south +z. The origin is off Vigo.
+// Coordinates in metres, east +x, south +z. Each map has its own origin.
 const metresPerDegree = 111195
-const lonScale = metresPerDegree * Math.cos(42.244 * Math.PI / 180)
+const {lat:originLat,lon:originLon}=world.origin
+const lonScale = metresPerDegree * Math.cos(originLat * Math.PI / 180)
 export function localPoint(lat: number, lon: number) {
-  return { x: (lon + 8.728) * lonScale, z: (42.244 - lat) * metresPerDegree }
+  return { x: (lon - originLon) * lonScale, z: (originLat - lat) * metresPerDegree }
 }
 export function geographicPoint(x: number, z: number) {
-  return { lat: 42.244 - z / metresPerDegree, lon: -8.728 + x / lonScale }
+  return { lat: originLat - z / metresPerDegree, lon: originLon + x / lonScale }
 }
 
 // Express each UV in the final image's own frame before rendering. Works
@@ -181,17 +186,17 @@ function surveyCover(datum:ReturnType<typeof waterDatum>){
 
 // The replacement grid keeps the exact same atlas UVs as the parent.
 // Most of the harbour is open water, so only index triangles with land.
-function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:LightGain){
+function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnType<typeof waterDatum>,gain:LightGain,area:Extent,wild=false){
   const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
-  const triangles:number[]=[],lakePatch=p.x0===-15872
+  const triangles:number[]=[],lakePatch=p.source!=='sheet'&&p.x0===-15872
   function face(a:number,b:number,c:number){
     if(p.surface[a]>0||p.surface[b]>0||p.surface[c]>0)triangles.push(a,b,c)
   }
   for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
     const k=i+j*p.width,x=p.x0+i*p.step,z=p.z0+j*p.step
     pos[3*k]=x;pos[3*k+1]=p.surface[k];pos[3*k+2]=z
-    uv[2*k]=(x-bounds.x)/bounds.width
-    uv[2*k+1]=1-(z-bounds.z)/bounds.depth
+    uv[2*k]=(x-area.x)/area.width
+    uv[2*k+1]=1-(z-area.z)/area.depth
     // San Martiño has its own finer mesh over exactly these cells.
     if(i+1<p.width&&j+1<p.rows&&!(lakePatch&&inRegion(x+4,z+4))){
       face(k,k+p.width,k+1)
@@ -210,6 +215,13 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
   const cover=landCover(materialColor.rgb)
   surface.colorNode=cover.colour.mul(gain)
   surface.normalNode=cover.normal
+  // The harbours of the north sheet carry on the ground of their tile.
+  if(p.source==='sheet'){
+    surface.colorNode=(wild?isleCover(cover.colour):shoreCover(cover.colour,datum)).mul(gain)
+    const mesh=new T.Mesh(g,surface)
+    mesh.name='Xunta · '+p.x0+' '+p.z0+' · 8 m'
+    return mesh
+  }
   // Monteagudo shares the heath and granite. Its pale beaches keep the photo.
   if(p.x0===-15904)surface.colorNode=isleCover(cover.colour).mul(gain)
   // Monterreal has its own photograph, 0.75 m to the pixel. Rock and lawn
@@ -421,8 +433,7 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
 
 // A single surface feeds drawing, collision and the chart. Per-tile texture
 // detail is optional. Navigation remains available while a new tile loads.
-export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
-export const atlasURL='./geodata/ria.webp'
+export const bounds:Extent=vigo
 
 export function splashZone(rock:T.MeshStandardNodeMaterial){
   const level=waterDatum()
@@ -433,32 +444,59 @@ export function splashZone(rock:T.MeshStandardNodeMaterial){
   return (metres:number)=>{level.value=metres}
 }
 
-export async function loadTerrain(scene:T.Scene) {
-  const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre+'\n'+toralla+'\n'+monterreal+'\n'+headlands)
-  const {width,rows,x0,z0,step,land,surface:meshHeights}=base
-  if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||
-     (rows-1)*step!==bounds.depth)throw Error('El atlas y la malla no comparten extensión')
-  const datum=waterDatum()
-  const loader=new T.TextureLoader()
-  const atlas=await loader.loadAsync(atlasURL)
+async function openSheet(sheet:Sheet,loader:T.TextureLoader){
+  const from=async(name:string)=>{
+    const answer=await fetch(stamped('./geodata/'+name))
+    if(!answer.ok)throw Error(answer.status+' '+name)
+    return answer.arrayBuffer()
+  }
+  const [field,atlas]=await Promise.all([
+    sheet.relief?Promise.all([sheet.relief,...sheet.patches].map(from)).then(([relief,...patches])=>sheetField(relief,patches)):
+      coastField(encoded,[harbours,archipelago,alcabre,toralla,monterreal,headlands].join('\n')),
+    loader.loadAsync('./geodata/'+sheet.atlas)
+  ])
+  const {x0,z0,east,south}=field.base
+  if(x0!==sheet.x||z0!==sheet.z||east!==x0+sheet.width||south!==z0+sheet.depth)throw Error('El atlas y la malla no comparten extensión')
   atlas.colorSpace=T.SRGBColorSpace
   atlas.anisotropy=4
+  return {...field,sheet,atlas}
+}
+
+export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof loadFar>{
+  if(far)return loadFar(scene,far,sky)
+  const loader=new T.TextureLoader()
+  const fields=(await Promise.all(sheets.map((sheet,i)=>openSheet(sheet,loader).catch(error=>{
+    // Without the first sheet there is no game. Without another, the map
+    // ends where it ends.
+    if(!i)throw error
+    console.warn('Sin la lámina '+sheet.id)
+  })))).filter(f=>f!==undefined)
+  const height=joinSheets(fields),peak=Math.max(...fields.map(f=>f.peak))
+  const datum=waterDatum()
   // Full photographs, handed from tile to tile. three 0.180 breaks materials
   // that share a shader when one of their textures is disposed: never do it.
-  type Sheet={map:T.Texture,size:number,free:boolean}
-  const sheets:Sheet[]=[]
-  function sheet(image:HTMLImageElement){
-    let s=sheets.find(s=>s.free&&s.size===image.width)
+  type Print={map:T.Texture,size:number,free:boolean}
+  const prints:Print[]=[]
+  function print(image:HTMLImageElement){
+    let s=prints.find(s=>s.free&&s.size===image.width)
     if(!s){
-      s={map:sheets[0].map.clone(),size:image.width,free:false}
-      sheets.push(s)
+      s={map:prints[0].map.clone(),size:image.width,free:false}
+      prints.push(s)
     }
     s.free=false
     s.map.source=new T.Source(image)
     s.map.needsUpdate=true
     return s
   }
-  const photos:Photo[]=[{...bounds,image:atlas.image as HTMLImageElement}]
+  const photos:Photo[]=fields.map(({sheet:{x,z,width,depth},atlas})=>({x,z,width,depth,image:atlas.image as HTMLImageElement}))
+  const tiles:Array<{cx:number,cz:number,update:(distance:number)=>void}>=[]
+  let loaded=0
+  const levels=new Map<string,number>()
+  const span=128
+  function lay({sheet,base,patches,atlas}:typeof fields[number]){
+  const {width,rows,x0,z0,step,surface:meshHeights}=base
+  const first=tileAt(x0,z0),corner=tileCorner('0-0')
+  if(tileCorner(first).x!==x0||tileCorner(first).z!==z0)throw Error('Lámina fuera de las teselas '+sheet.id)
   const gain=slopeLight(base)
   let contact:ReturnType<typeof groundContact>|undefined
   function ground(map:T.Texture,illumination:LightGain=gain){
@@ -469,10 +507,6 @@ export async function loadTerrain(scene:T.Scene) {
     return m
   }
   const material=ground(atlas)
-  const tiles:Array<{cx:number,cz:number,update:(distance:number)=>void}>=[]
-  let loaded=0
-  const levels=new Map<string,number>()
-  const span=4096/step
 
   // All levels retain the perimeter samples. Fan triangles connect these
   // vertices to the coarser interior without vertical gaps at LOD changes.
@@ -488,14 +522,22 @@ export async function loadTerrain(scene:T.Scene) {
     }
     let present=false
     for(let j=0;j<=nz&&!present;j++){
-      for(let i=0;i<=nx;i++)if(land[(row+j)*width+col+i]){present=true;break}
+      for(let i=0;i<=nx;i++)if(meshHeights[(row+j)*width+col+i]>0){present=true;break}
     }
     if(!present)return
     const count=stride*(nz+1)
-    const pos=new Float32Array(count*3),normals=new Float32Array(count*3)
-    const uv=new Float32Array(count*2)
-    for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
-      const u=col+i,v=row+j,k=v*width+u,q=j*stride+i
+    const west=x0+col*step,north=z0+row*step
+    // Once its own photograph is here, a tile counts from its own corner.
+    let local=false
+    const pages:T.BufferGeometry[]=[]
+    // Far tiles keep only the vertices they draw. The whole grid waits for
+    // the boat to come near.
+    function geometryOf(points:ArrayLike<number>){
+    const pos=new Float32Array(points.length*3),normals=new Float32Array(points.length*3)
+    const uv=new Float32Array(points.length*2)
+    for(let q=0;q<points.length;q++){
+      const i=points[q]%stride,j=Math.floor(points[q]/stride)
+      const u=col+i,v=row+j,k=v*width+u
       const dx=(meshHeights[k+Number(u<width-1)]-meshHeights[k-Number(u>0)])/(2*step)
       const dz=(meshHeights[k+(v<rows-1?width:0)]-meshHeights[k-(v>0?width:0)])/(2*step)
       const len=Math.hypot(dx,1,dz)
@@ -503,10 +545,24 @@ export async function loadTerrain(scene:T.Scene) {
       pos[3*q]=x0+u*step;pos[3*q+1]=meshHeights[k];pos[3*q+2]=z0+v*step
       uv[2*q]=u/(width-1);uv[2*q+1]=1-v/(rows-1)
     }
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.BufferAttribute(pos,3))
+    g.setAttribute('normal',new T.BufferAttribute(normals,3))
+    g.setAttribute('uv',new T.BufferAttribute(uv,2))
+    if(fort){
+      const pale=new Float32Array(points.length)
+      for(let k=0;k<pale.length;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
+      g.setAttribute('monterrealBeach',new T.BufferAttribute(pale,1))
+    }
+    if(local)localUV(g,west,north)
+    pages.push(g)
+    return g
+    }
+    const wet=(a:number)=>meshHeights[(row+Math.floor(a/stride))*width+col+a%stride]<=0
     function indices(d:number){
       const list:number[]=[]
       function tri(a:number,b:number,c:number){
-        if(pos[a*3+1]>0||pos[b*3+1]>0||pos[c*3+1]>0)list.push(a,b,c)
+        if(!wet(a)||!wet(b)||!wet(c))list.push(a,b,c)
       }
       for(let j=0;j<nz;j+=d)for(let i=0;i<nx;i+=d){
         if(d===1&&inserts.length){
@@ -526,21 +582,35 @@ export async function loadTerrain(scene:T.Scene) {
           side(e,-stride,i+d===nx);side(b,-1,j===0)
         }
       }
-      return new T.Uint16BufferAttribute(list,1)
+      return list
     }
-    const g=new T.BufferGeometry()
-    g.setAttribute('position',new T.BufferAttribute(pos,3))
-    g.setAttribute('normal',new T.BufferAttribute(normals,3))
-    g.setAttribute('uv',new T.BufferAttribute(uv,2))
-    const name=col/span+'-'+row/span
+    let whole:T.BufferGeometry|undefined
+    function geometryAt(d:number){
+      const list=indices(d)
+      if(d>2){
+        const seat=new Map<number,number>()
+        const order=list.map(k=>{
+          let n=seat.get(k)
+          if(n===undefined)seat.set(k,n=seat.size)
+          return n
+        })
+        const g=geometryOf([...seat.keys()])
+        g.setIndex(new T.Uint16BufferAttribute(order,1))
+        return g
+      }
+      whole??=geometryOf(Array.from({length:count},(_,k)=>k))
+      // Each LOD owns a stable index buffer. Switching the index of a mesh
+      // already rendered by the WebGL fallback could leave its old draw range
+      // cached until the next material / lighting change.
+      const geometry=new T.BufferGeometry()
+      for(const [key,attribute] of Object.entries(whole.attributes))geometry.setAttribute(key,attribute)
+      geometry.setIndex(new T.Uint16BufferAttribute(list,1))
+      return geometry
+    }
+    const name=tileKey((west-corner.x)/tileSpan,(north-corner.z)/tileSpan),wild=sheet.wild.includes(name)
     let light:LightGain=gain
     // Only the tiles of the capes pay for the closer ground.
-    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name),fort=name==='2-6',isle=name==='1-3'||isleTiles.includes(name)
-    if(fort){
-      const pale=new Float32Array(count)
-      for(let k=0;k<count;k++)pale[k]=monterrealSand(pos[k*3],pos[k*3+2],pos[k*3+1])
-      g.setAttribute('monterrealBeach',new T.BufferAttribute(pale,1))
-    }
+    const cape=['2-1','2-2','2-3','2-6','3-6'].includes(name),fort=name==='2-6',isle=wild||name==='1-3'||isleTiles.includes(name)
     // The same finish before and after the photograph of the tile arrives.
     function dress(map:T.Texture){
       const m=ground(map,light)
@@ -564,26 +634,29 @@ export async function loadTerrain(scene:T.Scene) {
     let tileMaterial=cape||isle?dress(atlas):material
     const cx=x0+(col+nx/2)*step,cz=z0+(row+nz/2)*step
     // Preserve the narrow headlands on the horizon, even at 15 km.
-    const isles=col<=span*2&&col>=span&&row>=span*3&&row<=span*5
-    // Each LOD owns a stable index buffer. Switching the index of a mesh
-    // already rendered by the WebGL fallback could leave its old draw range
-    // cached until the next material / lighting change.
+    const isles=sheet===vigo&&col<=span*2&&col>=span&&row>=span*3&&row<=span*5
     const groups=new Map<number,T.Mesh<T.BufferGeometry,T.MeshStandardNodeMaterial>>()
-    let level=0,requested=false,photo:{image:HTMLImageElement,near?:Sheet,far:T.Texture}|undefined
+    let level=0,requested=false,photo:{image:HTMLImageElement,near?:Print,far:T.Texture}|undefined
     // A tile left behind keeps a small copy and lends its sheet to the next
     // one, so that a long passage does not pile up photographs in a phone.
     function sharpen(distance:number){
       if(!photo)return
       if(distance<6800===!!photo.near)return
       if(photo.near){photo.near.free=true;photo.near=undefined}
-      else photo.near=sheet(photo.image)
+      else photo.near=print(photo.image)
       const map=photo.near?.map??photo.far
       tileMaterial.map=map
       repaint(map)
     }
     function update(distance:number){
       sharpen(distance)
-      const d=distance<4600?1:distance<9200||isles?2:4
+      // At this range the haze leaves nothing of a hill.
+      if(distance>40000){
+        for(const mesh of groups.values())mesh.visible=false
+        level=0
+        return
+      }
+      const d=distance<4600?1:distance<9200||isles?2:distance<24000?4:8
       if(level!==d){
         if(d===1&&light===gain&&(name==='4-4'||name==='4-5')){
           contact??=groundContact(height)
@@ -593,21 +666,18 @@ export async function loadTerrain(scene:T.Scene) {
         }
         let next=groups.get(d)
         if(!next){
-          const geometry=new T.BufferGeometry()
-          for(const [key,attribute] of Object.entries(g.attributes))geometry.setAttribute(key,attribute)
-          geometry.setIndex(indices(d))
-          next=new T.Mesh(geometry,tileMaterial)
+          next=new T.Mesh(geometryAt(d),tileMaterial)
           next.name='Terreno '+name+' · '+(d*step)+' m'
           scene.add(next)
           groups.set(d,next)
         }
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&!fine.length)for(const patch of inserts){
-          const mesh=harbourSurface(patch,tileMaterial,datum,light)
-          if(tileMaterial.map!==atlas)localUV(mesh.geometry,x0+col*step,z0+row*step)
+          const mesh=harbourSurface(patch,tileMaterial,datum,light,sheet,wild)
+          if(tileMaterial.map!==atlas)localUV(mesh.geometry,west,north)
           fine.push(mesh)
           scene.add(mesh)
-          if(patch.x0===-15872){
+          if(sheet===vigo&&patch.x0===-15872){
             const beach=martinoLand(patch,tileMaterial.map??atlas)
             if(tileMaterial.map===atlas){
               const {position,uv}=beach.geometry.attributes
@@ -622,36 +692,43 @@ export async function loadTerrain(scene:T.Scene) {
         level=d
         levels.set(name,d*step)
       }
-      if(requested||distance>4900||!detail.includes(name))return
+      if(requested||distance>4900||!sheet.photos.includes(name))return
       requested=true
-      void loadOrtho(loader,name).then(map=>{
-        map.colorSpace=T.SRGBColorSpace
-        map.anisotropy=4
-        // The three LODs share this UV attribute.
-        localUV(g,x0+col*step,z0+row*step)
+      void loadOrtho(loader,name).then(fresh=>{
+        fresh.colorSpace=T.SRGBColorSpace
+        fresh.anisotropy=4
+        const image=fresh.image as HTMLImageElement
+        // A new tile also takes the sheet of one left behind, before the
+        // graphics card hears of its own: a passage to Corrubedo would
+        // otherwise pile up 12 MB for each tile on the way.
+        const own=prints.some(s=>s.free&&s.size===image.width)?print(image):{map:fresh,size:image.width,free:false}
+        if(!prints.includes(own))prints.push(own)
+        const map=own.map
+        // The two near LODs share this UV attribute.
+        local=true
+        for(const g of pages)localUV(g,west,north)
         tileMaterial=dress(map)
         for(const mesh of groups.values())mesh.material=tileMaterial
         for(const mesh of fine){
-          localUV(mesh.geometry,x0+col*step,z0+row*step)
+          localUV(mesh.geometry,west,north)
         }
         repaint(map,true)
-        const image=map.image as HTMLImageElement
         image.dataset.tile=tileName(name)
         const small=document.createElement('canvas')
         small.width=small.height=384
         small.getContext('2d')!.drawImage(image,0,0,384,384)
         const far=new T.CanvasTexture(small)
         far.colorSpace=T.SRGBColorSpace
-        const own={map,size:image.width,free:false}
-        sheets.push(own)
         photo={image,near:own,far}
-        photos.push({x:x0+col*step,z:z0+row*step,width:4096,depth:4096,image})
+        photos.push({x:west,z:north,width:4096,depth:4096,image})
         loaded++
       },()=>console.warn('Se conserva el mosaico base en '+name))
     }
     tiles.push({cx,cz,update})
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
+  }
+  fields.forEach(lay)
   let lastX=Infinity,lastZ=Infinity
   function updateTerrain(x:number,z:number,level:number){
     datum.value=shoreLevel.value=level
@@ -659,15 +736,16 @@ export async function loadTerrain(scene:T.Scene) {
     lastX=x;lastZ=z
     for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z))
   }
+  const finest=fields.flatMap(f=>f.patches)
   function detailAt(x:number,z:number){
-    const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096)
+    const tile=tileAt(x,z)
     const spacing=levels.get(tile)
-    return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
+    return {tile,step:spacing===32&&finest.some(p=>p.contains(x,z))?8:spacing,loaded}
   }
   function ridge(eye:T.Vector3){
     if(detailAt(eye.x,eye.z).step!==8)return
-    const patch=patches.find(p=>p.contains(eye.x,eye.z))
+    const patch=finest.find(p=>p.contains(eye.x,eye.z))
     if(patch)return ridgeScreen(patch,eye)
   }
-  return {height,peak,updateTerrain,detailAt,ridge,photos,atlas:atlas.image as HTMLImageElement,loaded:()=>loaded}
+  return {height,peak,updateTerrain,detailAt,ridge,photos,plates:photos.slice(0,fields.length),loaded:()=>loaded}
 }

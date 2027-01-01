@@ -384,3 +384,7 @@ Piezas ajenas con licencia que permite redistribuir y modificar. Los originales 
 | `src/star-catalogue.ts` | `stars.6.json` y `constellations.lines.json` de [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, a partir de [XHIP](https://cdsarc.cds.unistra.fr/viz-bin/cat/V/137D) (Anderson y Francis, 2012). 1.394 estrellas hasta la magnitud 5 y 60 constelaciones, elegidas por [catalogo.mjs](scripts/cielo/catalogo.mjs). Los nombres en español y los textos son propios. El Yale Bright Star Catalogue se descartó porque no tiene una licencia clara. | BSD de 3 cláusulas; el aviso completo va en [FUENTES](public/FUENTES.txt) |
 
 Las posiciones del Sol, la Luna y los planetas se calculan en [firmament.ts](src/firmament.ts) y se comprueban con [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) y Astropy. Es un juego: no sustituye al Almanaque Náutico.
+
+## Mapas de Cap de Creus e Ibiza
+
+No llevan modelos de terceros nuevos. Casas, pinos, rocas, barcos, piedra y monte reutilizan los recursos del juego ya descritos. Las murallas, iglesias, faros y pantalanes son geometría propia. También lo son los faros de Es Freus, la torre de s’Espalmador, el molino de sal, el puerto de la Savina y sus barcos de línea. Las fotos del menú (`public/ajustes/`) son capturas del juego. Datos y licencias, en [GEODATA](GEODATA.md#cap-de-creus-e-ibiza).

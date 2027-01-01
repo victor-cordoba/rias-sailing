@@ -474,3 +474,120 @@ Rande de noche: el alumbrado va integrado en el pretil, sin columnas ([Thorn Lig
 Las 114 bateas, el puerto de Aldán (espigón, muelles, explanadas y tres naves) y el muelle con pantalán del fondo de la ría van en [aldan.ts](src/aldan.ts). Posiciones y contornos se leen en la ortofoto PNOA de 2023 de la Xunta (© Instituto de Estudos do Territorio. Xunta de Galicia) a 1 m por píxel; las bateas se localizaron automáticamente sobre esa foto y reflejan solo la fecha del vuelo, no un registro de acuicultura. El relieve de 32 m rellenaba la dársena del espigón y el pie del muelle: seis vértices vuelven al mar en [height-field.ts](src/height-field.ts) y `fondo.webp` se rehízo solo en las ventanas X −7904 a −7616, Z −4416 a −3968 y X −8064 a −7808, Z −3712 a −3488.
 
 Alturas, colores, puertas, la luz del morro, coches y barcas son decorado: no aparecieron fotografías útiles del puerto visto desde el agua. No es una ayuda a la navegación.
+
+## Lámina norte · rías de Pontevedra y Arousa
+
+El mapa es una lista de láminas ([sheets.ts](src/sheets.ts)) que comparten origen, ejes y la red de teselas de 4096 m contada desde (−22016, −14848). `vigo` es la de siempre y no cambia. `norte` va de (−30208, −51712) a (16896, −14848): Ons, Sanxenxo, Pontevedra, O Grove, Sálvora, la ría de Arousa hasta Catoira y Corrubedo. Al norte y al oeste de la primera esquina las columnas y filas son negativas y se escriben con «n»: `3-n2` es la columna 3, fila −2.
+
+| Archivo | Qué es | De dónde sale |
+| --- | --- | --- |
+| `norte.bin` | Relieve a 32 m, VIG2 en gzip. La cota lleva signo: bajo el agua sigue una pendiente inventada que solo sitúa la orilla | Relieve de la Xunta a 8 m, y a 2 m en los sectores de costa |
+| `norte.webp` | Foto general a 23 m por píxel, sin mar y al tono de los sectores | Ortofoto de 2023 |
+| `fondo-norte.webp` | Profundidad, tipo de fondo y distancia a la orilla a 16 m, como `fondo.webp` | EMODnet mar adentro; cerca de tierra es una estimación. No es una sonda |
+| `<tesela>.webp`, `casas-`, `arboles-`, `rocas-` | Detalle de cada sector de costa, igual que en la ría de Vigo | Relieve de 2 m, alturas de objetos de 2009-2010 y ortofoto de 2023 |
+
+Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia. Fondo: EMODnet Bathymetry, CC BY 4.0.
+
+**Rehacerla.** Desde `scripts/costa/relieve`: `python3 fuentes.py <tesela> <trabajo>/sectores` baja un sector (unos minutos); `casas.py`, `teselas.py`, `arboles.py` y `rocas.py <trabajo>/sectores <tesela>` lo preparan, y `python3 norte.py <trabajo>` escribe las tres primeras filas. Un sector nuevo se apunta en `northTiles`.
+
+**Memoria.** Las láminas lejanas no cuestan lo mismo que la cercana: la malla completa de una tesela se construye al acercarse, las de más de 24 km usan un paso de 256 m y las de más de 40 km no se dibujan. El fondo es una ventana del tamaño de la primera lámina que sigue al barco ([seabed.ts](src/seabed.ts)).
+
+### Faros y balizas del norte
+
+Posición, color, ritmo y alcance: © colaboradores de OpenStreetMap, ODbL 1.0 (`seamark:*`, consultado el 1-1-2027), contrastados con The Lighthouse Directory. No son los de una lista oficial, no llevan número nacional y por eso no salen en la carta de las lecciones. Donde las dos fuentes no coincidían: Illa de Rúa, 2+1 cada 21 s (OSM dice 2 cada 7 s); Punta Cabalo, 4 cada 11 s (el directorio dice 13 s), y Pombeiriño, 2 verdes cada 12 s (OSM dice 1 cada 5 s). Son decorado, nunca ayuda a la navegación.
+
+### Ribeira, Palmeira, Aguiño, Sálvora y Corrubedo
+
+[ribeira.ts](src/norte/ribeira.ts). Bordes de muelles, diques y pantalanes, plantas de las naves y sitio de cada barco: leídos en la ortofoto de 2023 y en el relieve de 2 m; algunos pantalanes y la posición de las luces, de © colaboradores de OpenStreetMap, ODbL. Forma y altura de los faros: The Lighthouse Directory. Alturas de las naves, puertas, colores y superestructuras son decorado. Los siete retales de relieve salen de `python3 ribeira.py <trabajo>/sectores`, que devuelve el terreno al mar al pie de los muelles. En Sálvora ninguna de las casas del vuelo era real (eran bolos y árboles): se quitan todas y la aldea, el pazo, la capilla y el faro se levantan aparte.
+
+### Rianxo, Boiro y A Pobra do Caramiñal
+
+[barbanza-site.ts](src/norte/barbanza-site.ts) son los planos y [barbanza.ts](src/norte/barbanza.ts), la obra: puertos de A Pobra, Cabo de Cruz, Escarabote, Rianxo y Bodión. Bordes de muelles y diques, naves, rampas y barcos abarloados, leídos en la ortofoto de 2023 y en el relieve de 2 m; pantalanes y luces, de © colaboradores de OpenStreetMap, ODbL. El sitio y el largo de las filas de barcos son los de la foto; cada barco suelto, su color, las alturas de las naves y las puertas son decorado. Las dos balizas de la bocana de Rianxo están en su sitio, pero no se encontró su ritmo y no se encienden. Los cinco retales de relieve salen de `python3 barbanza.py <trabajo>/sectores`: devuelve al mar el terreno al pie de los muelles y debajo de los diques, que se levantan enteros en el código.
+
+### Bateas del norte
+
+Las 2.699 bateas de las rías de Arousa (2.463) y Pontevedra (236, con Bueu y Marín) van en [bateas.ts](src/norte/bateas.ts) y [bateas-data.ts](src/norte/bateas-data.ts): posición, giro, medidas y tono de cada una, leídos en la ortofoto de 2023 a 1 m (© Instituto de Estudos do Territorio. Xunta de Galicia). Es la foto de aquel vuelo, no un registro de polígonos ni una ayuda a la navegación. La altura, los flotadores y las maderas son decorado.
+
+- **Cómo se localizaron.** Manchas más claras que el agua de alrededor, del tamaño de una batea y con vecinas a menos de 230 m. Las dudosas, las sueltas y las pegadas por parejas se miraron una a una sobre la foto. Fuera quedan barcos, rocas, espuma y dos naves flotantes junto a O Grove.
+- **Precisión.** Un par de metros en el centro; unos grados en el giro. Las medidas van de metro en metro a lo largo y en cuatro anchos.
+- **Peso.** Seis bytes por batea. Los flotadores se ven desde lejos con tres piezas; travesaños y vigas, solo cerca. Cada cuadrado de 4.800 m se construye al acercarse.
+- Si una zona pone un muelle o un puerto sobre alguna, `northRafts` tiene su posición. Una prueba de `tests/bateas.test.mjs` avisa si alguna obra queda a menos de 30 m de una batea.
+
+### Añadir o completar una zona
+
+Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca. El tipo está en [zone.ts](src/norte/zone.ts).
+
+1. Abre el archivo de tu zona. Si es nueva, copia uno, ponle centro y alcance y añádela **al final** de la lista de [zones.ts](src/norte/zones.ts).
+2. `starts`, `beacons` y `landmarks`: salidas, luces y referencias, con `at(latitud, longitud)`. Cada salida necesita su foto en `public/ajustes` (`scripts/ajustes`). Añádelas al final de la lista de tu zona.
+3. `patches`: relieve fino de un puerto o una playa. `python3 parche.py <trabajo>/sectores <tesela> oeste norte este sur <nombre>`, con cotas de 32 en 32 m. `sanxenxo-puerto.bin` sirve de ejemplo.
+4. `works(area, height)`: muelles, naves, bateas y barcos, con las mismas piezas que `port.ts`. Se ejecuta dos veces y tiene que hacer lo mismo en las dos: al empezar solo cuentan los choques (`solid`, `quay`) y al acercarse el barco a `reach` metros solo cuenta el dibujo.
+5. `pads`: círculos donde los edificios sacados del vuelo dejan sitio a los tuyos. `rocks`: choques sueltos sin obra.
+6. Pasa `node --experimental-strip-types --test tests/norte.test.mjs`. Comprueba archivos, nombres, costura y que a cada salida se llega navegando desde la ría de Vigo.
+
+### Sanxenxo, Portonovo, Raxó y A Lanzada
+
+| Qué | De dónde sale |
+| --- | --- |
+| Diques, muelles, dársenas, naves y posición de los barcos | Ortofoto de 2023 a 25 y 30 cm. Unos 650 barcos de pantalán y 72 fondeados están donde los pilló aquel vuelo ([sanxenxo-boats.ts](src/norte/sanxenxo-boats.ts)); no es un registro de amarres |
+| Ejes de los pantalanes | © colaboradores de OpenStreetMap, ODbL 1.0, comprobados sobre la foto |
+| Cota de muelles y explanadas | Relieve de la Xunta a 2 m |
+| Relieve fino | [sanxenxo.py](scripts/costa/relieve/sanxenxo.py) vacía las dársenas antes de promediar a 8 m; `lanzada-ermida.bin` sale de `parche.py 2-n2 -12512 -20896 -11936 -20416` |
+
+Son recreación la altura y las fachadas de los edificios, los colores, las jarcias, las sombrillas y los puestos de socorro. La Madama de Silgar (Alfonso Vilar, 1995) y la ermita de A Lanzada siguen descripciones públicas; no se encontró su medida y se han supuesto 5 m de figura y 7 m de cumbrera.
+
+### O Grove, A Toxa y San Vicente
+
+Obra en [ogrove.ts](src/norte/ogrove.ts). Trazado, posición y tamaño de muelles, diques, pantalanes, puente y hotel: medidos sobre la ortofoto de 2023. Comparados con fotografías, que no se copian ni se guardan aquí: el puente (pilas de sillería cada 41,5 m, pilotes inclinados entre ellas, pretil blanco con farolas y estribo largo en la isla), el Gran Hotel y la capilla de las conchas. Son decorado: alturas, colores, puertas, barcos, color de las luces de los diques de Meloxo, Pedras Negras y del espigón sur, y el interior de los recintos.
+
+| Archivo | Qué es | Cómo se rehace, desde `scripts/costa/relieve` |
+| --- | --- | --- |
+| `ogrove-*.bin` | Siete retales de relieve a 8 m: puerto, Meloxo, A Toxa, hotel, San Vicente, playas del norte y A Balea. Donde hay dique el suelo vuelve a ser mar | `python3 ogrove.py <trabajo>/sectores` |
+| `arboles-1-n3`, `arboles-2-n3`, `arboles-2-n4` | Las copas de `arboles.py` más los pinares que no reconocía, porque la foto los da azulados | `arboles.py` y después `pinar.py` con las mismas teselas |
+
+`crowns`, en la zona, aparta 157 copas que el vuelo daba por torres. El puente cierra el paso a cualquier barco. Las bateas no están en este archivo.
+
+### Ons y Onza
+
+`src/norte/ons.ts` lleva el muelle, O Curro, el faro, Os Camoucos y las playas de As Dornas, Area dos Cans y Canexol. Plantas y posiciones: ortofoto de 2023 y relieve de 2 m de la Xunta. Alzados del faro y del pueblo: fotos de Wikimedia Commons, solo como referencia. Alturas de casas, ventanas y el barco de pasaje del muelle son decorado. `ons-melide.bin`, `ons-faro.bin` y `ons-centulo.bin` salen de `parche.py` con la tesela `1-n1`. La mitad sur de la isla y Onza están en la lámina de Vigo, a 32 m, que no admite retales: por eso la arena de las tres playas es una pieza puesta sobre el terreno, y los dos vértices que dejaban una lengua de hierba junto al muelle vuelven al mar en [height-field.ts](src/height-field.ts). 139 «casas» del vuelo eran árboles y peñascos, comprobadas una a una en la foto, y se quitan con `pads`.
+
+## Cap de Creus e Ibiza
+
+Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m. Se describen en [world-creus.ts](src/world-creus.ts) y [world-eivissa.ts](src/world-eivissa.ts), y sus archivos van en `public/geodata/creus/` y `public/geodata/eivissa/`.
+
+| Mapa | Origen | Extensión | Teselas con foto |
+| --- | --- | --- | --- |
+| Cap de Creus | 42,285 N, 3,285 E | 24,6 × 20,5 km | 16 |
+| Ibiza y Formentera | 38,92 N, 1,41 E | 45,1 × 57,3 km | 62 |
+
+- **Relieve.** MDT05 y MDT02 del IGN (WCS), CC BY 4.0 scne.es. Malla general de 32 m (`relieve.bin`) y detalles de 8 m (`finos.txt`). Los huecos a cero del MDT02 se rellenan con el MDT05.
+- **Foto.** PNOA de máxima actualidad (WMS del IGN), CC BY 4.0 scne.es. Una por tesela y un mosaico general, `mapa.webp`.
+- **Línea de costa, edificios, arbolado, muelles, murallas, boyas y faros.** © colaboradores de OpenStreetMap, [ODbL](https://www.openstreetmap.org/copyright). Los archivos derivados de esos datos (`obras.json` y los de casas, árboles y rocas) quedan también bajo ODbL.
+- **Fondo.** EMODnet Bathymetry, CC BY 4.0, modificado. Junto a la orilla es un perfil estimado, con la arena que se ve en la foto.
+
+- **Roca del cabo, Tudela y Port de la Selva.** Modelo de elevaciones LiDAR de 1 m de Catalunya (vuelo de 2021 a 2023), [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat/), CC BY 4.0, consultado por WMS el 1-1-2027 y remuestreado a 2 m. El MDT02 del IGN no tiene datos en la punta del cabo. Con él se hacen `cabo`, `tudela` y `port` (`.bin` y `.webp`, esta con la foto del PNOA), y se corrigen las alturas de las casas y los pinos de Port de la Selva.
+- **Rocas con forma de animal** (`animales.bin`). Modelos propios a partir del contorno visto en fotos. Es Camell está donde lo mide el LiDAR. La posición de es Conill y la Foca es aproximada, y el grosor y el reverso de las tres son supuestos.
+
+La altura de una casa sale de sus pisos si OpenStreetMap los da; si no, se estima por su tamaño. Son decorado las alturas de los pinos, fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
+
+Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Después, para el norte de Creus, `creus_norte.py` y `animales.py`, y para Ibiza, `dalt-vila.py`, `islotes.py`, `antoni.py` y `sabinas.py`. Cada uno explica su uso en la cabecera.
+
+En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto aérea y del LiDAR. Ventanas, puertas, detalles de la iglesia y de la lonja de Port de la Selva son supuestos.
+
+### Cadaqués y Portlligat
+
+Las 1.509 casas del rectángulo X −1150 a 1100, Z −1700 a 700 no salen de los archivos generales: van en `cadaques.json`, cada una con su planta de OpenStreetMap (ODbL), la altura del modelo de edificación MDSnE2.5 del IGN y el color de su tejado en la PNOA (CC BY 4.0 scne.es). Las copas de olivos y pinos, en `cadaques-arboles.bin`, se leen en la misma foto y en el modelo de vegetación MDSnV2.5.
+
+La iglesia de Santa Maria, la torre de Es Baluard, los muros del paseo y la casa de Dalí se modelan en [cadaques-sights.ts](src/cadaques-sights.ts), con la planta de la foto aérea y los alzados de fotografías de Wikimedia Commons, que solo se usaron para mirar. Ventanas, balcones, contraventanas, chimeneas y barcas varadas son decorado.
+
+Para repetirlo, en `scripts/mapas/`: `suelo.mjs`, `cadaques.py` y `cadaques_arboles.py`.
+
+**Dalt Vila y el puerto de Ibiza.** El recinto amurallado, La Marina y Sa Penya llevan la planta de cada edificio y de cada lienzo de muralla de OpenStreetMap (ODbL, también `dalt-vila.json`), suelo de 3 m sacado del MDT02, altura de cubiertas del modelo de superficies de edificación de 2,5 m (MDSnE) y foto PNOA, todo del IGN, CC BY 4.0 scne.es. El adarve del baluarte de Santa Llúcia, que el MDT recorta, los colores, las ventanas, el alzado de la catedral, la estación de Botafoc, los ferris, los yates y las palmeras son interpretación a partir de fotografías de Wikimedia Commons, que no se distribuyen. Los barcos no llevan marcas de ninguna naviera.
+
+Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan el MDT02 a 2 m (`fino-*.bin`) y su foto del PNOA. El vuelo ve las paredes desde arriba y las da lisas: las canales y los bancos de roca de menos de 20 m son una interpretación hecha mirando fotos. La silueta y las cimas son las del IGN. Los hoteles de Sant Antoni (`antoni.json`) tienen la planta y los pisos de OpenStreetMap, ODbL; balcones, ventanas, colores y palmeras son decorado, igual que el detalle del faro de ses Coves Blanques, la iglesia y el Huevo de Colón.
+
+**Formentera y Es Freus.** Van con más detalle, en [formentera-site.ts](src/formentera-site.ts) y [formentera.ts](src/formentera.ts).
+
+- Las sabinas de `sabinas.bin` y el suelo del puerto de la Savina, `savina.webp`, salen de la foto PNOA (CC BY 4.0 scne.es), con la orilla de OpenStreetMap (ODbL). `sabinas.py` las localiza y quita de ahí los pinos y las rocas que había puesto `obras.py`. Su altura es estimada.
+- Muelles, edificios del puerto, torre de s’Espalmador, molino de sal y posición de faros y balizas: © colaboradores de OpenStreetMap, ODbL.
+- Alturas y franjas de los faros des Penjats, d’en Pou y de la Savina: [farsdebalears.com](https://www.farsdebalears.com). Su alzado se hizo mirando fotos, que no están en el repositorio.
+- Son decorado los barcos de línea, sin marca real, los puestos, las farolas, las sombrillas, los barcos amarrados y las fachadas.

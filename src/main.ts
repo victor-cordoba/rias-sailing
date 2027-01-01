@@ -110,6 +110,8 @@ function drag(id:string,move:(x:number,y:number,height:number)=>void,end=()=>{})
   window.addEventListener('blur',release)
   return release
 }
+import {far,galicia} from './world'
+import {worldMenu} from './world-ui'
 import {boardAgain,pack,unpack,voyageKey} from './saved'
 import {press} from './press'
 import {pace as keepPace,shares} from './pace'
@@ -384,6 +386,7 @@ async function launch(){
   }
   const selectBoat=document.querySelector<HTMLSelectElement>('#boat')!
   for(const [id,item] of Object.entries(fleet))selectBoat.add(new Option(item.name+' · '+item.kind,id))
+  worldMenu()
   refreshSettings=settingsControls()
   let preferred=boatId(new URLSearchParams(location.search).get('barco'))
   const s=start(),c=defaults()
@@ -606,7 +609,7 @@ async function launch(){
   let report:Report|undefined,reportDay='',reportBusy=false,realChecked=-Infinity
   let realSea:number|undefined,seaEased=0
   const realNote=get('real-now')
-  const wantsReal=()=>get('real-weather').value==='on'
+  const wantsReal=()=>galicia&&get('real-weather').value==='on'
   const following=()=>wantsReal()&&!!report&&free()&&!vigil
   function realSay(text:string){
     realNote.textContent=text
@@ -1634,6 +1637,12 @@ async function launch(){
   }
   get('try-cat').onclick=tryCat
   get('drill').onclick=capsizeDrill
+  if(far){
+    // Each departure puts the controls back to their defaults.
+    get('wind').defaultValue=get('wind').value=String(far.wind.knots)
+    get('wind-from').defaultValue=get('wind-from').value=String(far.wind.from)
+    sync()
+  }
   const key=new URLSearchParams(location.search).get('vista')
   const view=openingView(key)
   if(view)place.selectedIndex=view.place

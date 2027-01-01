@@ -1,3 +1,4 @@
+import {far} from './world.ts'
 import {fleet} from './fleet.ts'
 import {tours,type TourId} from './guide.ts'
 import {validLog,type RaceLog} from './regatta.ts'
@@ -16,7 +17,8 @@ export type Extras={place:number,tide:string,light:string,assist:string,marks?:{
 export type Course={damage?:number,tour?:{id:TourId,leg:number},race?:RaceLog}
 export type Voyage={version:1,at:number,boat:State['boat'],trapeze:State['trapeze'],weight?:State['weight'],sails?:Plan,fault?:Fault,bilge?:number,anchor?:Kept,
   pose:Pick<State,typeof poses[number]>,trim:Pick<Input,typeof choices[number]>}&Extras&Course
-export const voyageKey='ria-travesia'
+/** Each map keeps its own voyage. */
+export const voyageKey='ria-travesia'+(far?'-'+far.id:'')
 const shelf=60*86400000
 
 const pick=<K extends string>(from:Record<K,number>,keys:readonly K[])=>

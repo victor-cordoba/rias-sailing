@@ -1,3 +1,5 @@
+import {far,galicia} from './world.ts'
+import {buildFar,worksOf} from './far-coast.ts'
 import {underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
@@ -59,7 +61,7 @@ import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
 import {seaSurface} from './sea-surface.ts'
 import {seaOrder} from './dry-well.ts'
-import {prepareSeabed} from './seabed.ts'
+import {followSeabed,prepareSeabed} from './seabed.ts'
 import {dredge} from './shoals.ts'
 import {jolt} from './stranding.ts'
 import {sandCloud} from './sand-cloud.ts'
@@ -116,23 +118,24 @@ export async function makeScene(){
     o.position.set(x,y,z);parent.add(o);return o
   }
   let parts=0
-  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}]=await Promise.all([loadTerrain(scene),...[prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes(),prepareSeabed()].map(part=>part.then(()=>{if(++parts===2)hoist(4)}))])
+  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,plates,photos}]=await Promise.all([loadTerrain(scene,sky),...[prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes(),prepareSeabed()].map(part=>part.then(()=>{if(++parts===2)hoist(4)}))])
   hoist(5)
   await painted()
   const tide=manualTide(land),wave=tide.surface
-  const woods=woodlands(scene,atlas,land,detailAt)
-  const shore=buildCies(scene,land)
+  const woods=woodlands(scene,plates,land,detailAt)
+  // Away from the Rías nothing of their shores is built.
+  const shore=galicia?buildCies(scene,land):undefined
   let surf:ReturnType<typeof breakers>|undefined
   let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil,coruxo:typeof samil
-  const beach=rodeira(scene,land)
-  const harbour=buildPort(scene,land,sky)
+  const beach=galicia?rodeira(scene,land):undefined
+  const harbour=far?buildFar(scene,far,land,sky,await worksOf(),portObstacles):buildPort(scene,land,sky)
   const wetRock=splashZone(harbour.rock)
   const skyline=coastLight(land,harbour.skyline,peak)
-  const lamps=townLamps(atlas,harbour.skyline,land)
-  const optics=waterOptics(atlas,skyline,lamps)
+  const lamps=townLamps(plates,harbour.skyline,land)
+  const optics=waterOptics(plates,skyline,lamps)
   hoist(6)
   await painted()
-  const bridge=buildRande(scene,portObstacles)
+  const bridge=galicia?buildRande(scene,portObstacles):undefined
   const fixedCount=portObstacles.length
   dredge(portObstacles)
   const {water,pos,stride,footprint,cell,surfaceY,raiseWakes,lines}=waterGrid(),updateSea=tide.grid(lines)
@@ -140,7 +143,7 @@ export async function makeScene(){
   // Commit visual poses and wash once, when this frame's grid is ready.
   // A near analytic wave can diverge from a coarse triangle at 100 m.
   let grid=false,waterX=0,waterZ=0,trafficTime=0,trafficChop=1
-  const placeFerries=buildFerry(scene,land,portObstacles,(x,z,time,chop)=>
+  const placeFerries=!galicia?()=>{}:buildFerry(scene,land,portObstacles,(x,z,time,chop)=>
     (grid?surfaceY(x-waterX,z-waterZ):undefined)??wave(x,z,time,chop),true)
   const nearby=nearbyObstacles(portObstacles,fixedCount)
   function ferry(time:number,visual=true,chop=1,free?:boolean,wind?:Input){
@@ -377,6 +380,7 @@ export async function makeScene(){
   function draw(s:State,helm:number,onboard:boolean,showBuoy:boolean|{x:number,z:number},load:number,magnified:boolean,occlusion=true,closeUp=false,rigView=false,visit?:Visit,railView=false,regatta?:Regatta,
     crew:SkipperId='nemo',portrait=false,wind?:Input,ghost?:GhostPose){
     updateTerrain(s.x,s.z,tide.level)
+    followSeabed(s.x,s.z)
     woods.update()
     tide.setWind(s.chopFrom)
     const from=(wind?.from??s.chopFrom)*rad,air=Math.min(1,(wind?.wind??12)/14)
@@ -384,11 +388,11 @@ export async function makeScene(){
     clock.value=s.time
     const level=tide.level
     wetRock(level)
-    beach.mesh.visible=detailAt(-3750,-2020).step===8
+    if(beach)beach.mesh.visible=detailAt(-3750,-2020).step===8
     const cinematic=pixelCap>2
     const other=cinematic?otherSea('cinematic'):pixelCap>1?undefined:otherSea('lean')
     sea.material=other?.mat??balanced
-    bridge(s.time)
+    bridge?.(s.time)
     const cx=Math.round(s.x*2)*.5,cz=Math.round(s.z*2)*.5
     const fleetNear=ships(s,regatta?.rivals),own=fleetNear[0]
     surface.ships.update(fleetNear,cx,cz)
@@ -454,21 +458,21 @@ export async function makeScene(){
     whales?.(s,orcas,cx,cz,surfaceY)
     if(lost&&!raft)raft=castaways(scene,party)
     raft?.draw(lost,s.time,swell)
-    if(beach.mesh.visible)beach.update(level)
+    if(beach?.mesh.visible)beach.update(level)
     const margin=Math.min(1680-Math.abs(cx+4110),1950-Math.abs(cz-3776))
-    const nearSamil=margin>0&&detailAt(-4000,3424).step===8?T.MathUtils.smoothstep(margin,0,480):0
+    const nearSamil=galicia&&margin>0&&detailAt(-4000,3424).step===8?T.MathUtils.smoothstep(margin,0,480):0
     if(nearSamil&&!samil)samil=samilSurf(scene,land)
     samil?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearSamil)
-    const coves=T.MathUtils.smoothstep(2420-Math.hypot(cx+5370,cz-4820),0,660)
+    const coves=!galicia?0:T.MathUtils.smoothstep(2420-Math.hypot(cx+5370,cz-4820),0,660)
     const vaoRange=Math.min(1390-Math.abs(cx+5328),1240-Math.abs(cz-5060))
-    const nearVao=vaoRange>0&&detailAt(-5360,5056).step===8?T.MathUtils.smoothstep(vaoRange,0,460):0
+    const nearVao=galicia&&vaoRange>0&&detailAt(-5360,5056).step===8?T.MathUtils.smoothstep(vaoRange,0,460):0
     if(nearVao&&!vao)vao=samilSurf(scene,land,vaoBeach)
     vao?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearVao)
     const nearCoruxo=nearVao*T.MathUtils.smoothstep(1200-Math.hypot(cx+4852,cz-4880),0,360)
     if(nearCoruxo&&!coruxo)coruxo=samilSurf(scene,land,coruxoBeach)
     coruxo?.update(cx,cz,s.time,level,s.chopFrom,s.chop,surfaceY,nearCoruxo)
-    shore.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
-    if(!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
+    shore?.animate(s.x,s.z,s.time,cx,cz,surfaceY,level)
+    if(galicia&&!surf&&Math.hypot(cx+15380,cz-3290)<2850)surf=breakers(scene,land,tide.exposure)
     surf?.(s.time,cx,cz,surfaceY,level)
     const mark=showBuoy===true?buoy:showBuoy||undefined
     const buoyY=mark?surfaceY(mark.x-cx,mark.z-cz):undefined
@@ -610,7 +614,7 @@ export async function makeScene(){
     // Use the final eye position, including swell, tide and camera offset.
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     const range=Math.hypot(cx-rande.x,cz-rande.z)
-    const shadow=range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
+    const shadow=galicia&&range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
     const mainLight=pixelCap>1?planeOf(mainsail,direct,finishRig.main):undefined
     const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct,finishRig.jib):undefined

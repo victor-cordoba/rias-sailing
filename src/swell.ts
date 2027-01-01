@@ -1,9 +1,13 @@
 import {windSea} from './wind-sea.ts'
+import {galicia} from './world.ts'
 
 type Land=(x:number,z:number)=>number
 // Extent of the shelter grid, also sampled by the sea shader.
-export const shelterGrid={west:-17408,north:-5120,step:64,cols:145,rows:225}
-const west=-17408,north=-5120,step=64,cols=145,rows=225
+export const shelterGrid={west:-30208,north:-51712,step:64,cols:441,rows:953}
+const {west,north,step,cols,rows}=shelterGrid
+// Where the swell has died out: short of Vigo, further in up the two rías
+// of the north, whose mouths lie more to the east.
+const inner=(z:number)=>-8192+6144*smooth((-7000-z)/4000)
 const tau=2*Math.PI
 const smooth=(v:number)=>v<=0?0:v>=1?1:v*v*(3-2*v)
 
@@ -32,7 +36,8 @@ export function atlantic(x:number,z:number,t:number,size=0){
 // bathymetry, a measured sea state or a navigational assessment.
 export function islandSea(height:Land){
   const energy=new Float32Array(rows*cols)
-  for(let i=0;i<cols;i++){
+  // Other seas have only the waves that their own wind raises.
+  if(galicia)for(let i=0;i<cols;i++){
     const x=west+i*step
     for(let j=0;j<rows;j++){
       const k=i+j*cols,z=north+j*step
@@ -49,7 +54,7 @@ export function islandSea(height:Land){
       v*((1-u)*energy[k+cols]+u*energy[k+cols+1])
     // Blend to the existing short waves inside the ría and outside
     // the measured sector. Never create a wave discontinuity at a tile.
-    const blend=smooth(Math.min(b,rows-1-b)/24)*smooth((cols-1-a)/60)
+    const blend=smooth(Math.min(b,rows-1-b)/24)*smooth((inner(z)-x)/3840)
     return blend*Math.sqrt(power)
   }
   let direction=15,localSea=windSea(direction)

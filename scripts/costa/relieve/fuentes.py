@@ -22,8 +22,12 @@ ZONAS = {  # oeste, norte, este, sur
     'cies': (-15960, -1300, -13660, 5700),
 }
 
+def col_fila(nombre):
+    """«4-4» o, al norte y al oeste de la primera lámina, «3-n2»: n es menos."""
+    return [int(v.replace('n', '-')) for v in nombre.split('-')]
+
 def tesela(nombre):
-    c, f = map(int, nombre.split('-'))
+    c, f = col_fila(nombre)
     x, z = -22016 + 4096 * c, -14848 + 4096 * f
     return x, z, x + 4096, z + 4096
 

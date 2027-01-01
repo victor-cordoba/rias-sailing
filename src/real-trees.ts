@@ -1,12 +1,12 @@
 import type {Woodlot} from './woodlots.ts'
+import {tileCorner} from './sheets.ts'
 
 // Crowns read from the LiDAR heights and the photograph of the Xunta
 // (scripts/costa/relieve/arboles.py): 6 bytes for each group of them.
-const span=4096,west=-22016,north=-14848
 export function readTrees(data:ArrayBuffer,key:string,height:(x:number,z:number)=>number):Woodlot[]{
   const view=new DataView(data),n=view.getUint32(4,true)
   if(view.getUint32(0)!==0x41524231||view.byteLength!==8+6*n)throw Error('Arbolado de la tesela '+key)
-  const [col,row]=key.split('-').map(Number),x0=west+span*col,z0=north+span*row
+  const {x:x0,z:z0}=tileCorner(key)
   const sites:Woodlot[]=[]
   for(let i=0;i<n;i++){
     const o=8+6*i,x=x0+view.getUint16(o,true)/10,z=z0+view.getUint16(o+2,true)/10

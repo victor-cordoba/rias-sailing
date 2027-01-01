@@ -1,3 +1,4 @@
+import {galicia} from './world.ts'
 // Based on the 10 m wide-area PNOA export. The orientation of the
 // apartment block, its storeys and all vertical dimensions are scenic.
 export const tower={x:-5924,z:4593,y:40.6,angle:-.446}
@@ -16,6 +17,7 @@ export function onSpan(u:number,v:number){
   return {x:span.x+u*cos+v*sin,z:span.z-u*sin+v*cos}
 }
 export function nearSpan(p:{x:number,z:number},margin=0){
+  if(!galicia)return false
   const x=p.x-span.x,z=p.z-span.z
   if(Math.abs(x)>210+margin||Math.abs(z)>210+margin)return false
   const side=Math.max(0,Math.abs(x*cos-z*sin)-span.width/2)
