@@ -617,6 +617,8 @@ Para repetirlo: `calas.py`, en `scripts/mapas/`.
 
 Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan el MDT02 a 2 m (`fino-*.bin`) y su foto del PNOA. El vuelo ve las paredes desde arriba y las da lisas: las canales y los bancos de roca de menos de 20 m son una interpretación hecha mirando fotos. La silueta y las cimas son las del IGN. Los hoteles de Sant Antoni (`antoni.json`) tienen la planta y los pisos de OpenStreetMap, ODbL; balcones, ventanas, colores y palmeras son decorado, igual que el detalle del faro de ses Coves Blanques, la iglesia y el Huevo de Colón.
 
+**Costa de poniente de Ibiza.** `poniente.bin` y las 58 fotos `poniente-C-F.webp`, del cap des Mossons a Es Cubells: relieve MDT02 a 2 m y foto PNOA del IGN, CC BY 4.0 scne.es. Las canales y los bancos de roca de menos de 20 m son interpretación. Playas y edificios, de OpenStreetMap, ODbL. Los varaderos de Cala Corral, Cala Vedella, Cala d’Hort y Cala Llentrisca, las sombrillas y la planta de la iglesia de Es Cubells se leyeron en la ortofoto de 2023 del Institut Cartogràfic i Geogràfic de les Illes Balears, CC BY 4.0, que no se distribuye. Son decorado las puertas, los colores, los barcos fondeados y el alzado de la iglesia. Para repetirlo: `poniente.py`, en `scripts/mapas/`.
+
 **Tagomago, sa Conillera y Benirràs.** En [norte-este-site.ts](src/norte-este-site.ts) y [norte-este.ts](src/norte-este.ts).
 
 - Relieve MDT02 a 2 m y foto PNOA del IGN, CC BY 4.0 scne.es (`fino-tagomago.*`, `fino-conillera.*`, `benirras.*` y la tesela `1-3`). Las canales y repisas de menos de 20 m son interpretación.

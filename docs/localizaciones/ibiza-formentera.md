@@ -4,11 +4,11 @@
 
 ![Un J/80 navega hacia Es Vedrà con la puesta de sol](img/eivissa/portada.jpg)
 
-El segundo mapa del Mediterráneo: veinte salidas, de Portinatx al cap de Barbaria.
+El segundo mapa del Mediterráneo: veinticuatro salidas, de Portinatx al cap de Barbaria.
 
 **Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa).
 
-[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
+[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [La costa de poniente](#la-costa-de-poniente) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
 
 ## Es Vedrà
 
@@ -44,6 +44,29 @@ El segundo mapa del Mediterráneo: veinte salidas, de Portinatx al cap de Barbar
 </table>
 
 **Cómo se trabajó.** Sant Antoni lleva 616 cuerpos de edificio con la planta y los pisos de OpenStreetMap, 243 palmeras, el faro de ses Coves Blanques y el Huevo de Colón. Los islotes tienen relieve de 2 metros.
+
+## La costa de poniente
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/codolar-foto.jpg"><img src="img/eivissa/codolar-foto.jpg" alt="Foto real: anibal amaro, CC BY 3.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Cala_Codolar_-_panoramio_-_anibal_amaro.jpg">anibal amaro</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/codolar-juego.jpg"><img src="img/eivissa/codolar-juego.jpg" alt="Cala Codolar, en el juego"></a><br><sub>Cala Codolar, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/gracio-foto.jpg"><img src="img/eivissa/gracio-foto.jpg" alt="Foto real: Ajuntament de Sant Antoni, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:20679_Cala_Gracio.jpg">Ajuntament de Sant Antoni</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/gracio-juego.jpg"><img src="img/eivissa/gracio-juego.jpg" alt="Cala Gració, en el juego"></a><br><sub>Cala Gració, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/cap-nuno.jpg"><img src="img/eivissa/cap-nuno.jpg" alt="Cap Nunó, al norte de Sant Antoni"></a><br><sub>Cap Nunó, al norte de Sant Antoni</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/cala-corral.jpg"><img src="img/eivissa/cala-corral.jpg" alt="Los varaderos de Cala Corral"></a><br><sub>Los varaderos de Cala Corral</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Una franja seguida de relieve de 2 metros y foto aérea propia, del cap des Mossons a Es Cubells: Cala Salada, Cala Gració, Port des Torrent, Cala Codolar, Cala Tarida, Cala Molí, Cala Vedella, Cala Carbó, Cala d’Hort y Cala Llentrisca. Los varaderos, las sombrillas y la iglesia de Es Cubells están donde se ven en la ortofoto de 2023.
+
+**Qué es supuesto.** Las canales y los bancos de roca de menos de 20 metros, las puertas y colores de los varaderos, los barcos fondeados y el alzado de la iglesia.
+
+**Qué falta.** La casa rosa y los muelles bajos de Cala Salada, las cuevas de Cala Codolar y los chiringuitos.
 
 ## Dalt Vila y el puerto
 
