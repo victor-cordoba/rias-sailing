@@ -5,7 +5,7 @@
   <a href="MAKING-OF.md"><img src="proceso/ui/en-off.svg" height="40" alt="English"></a>
 </p>
 
-<p align="center">Un juego de vela en 3D con la ría de Vigo de verdad, hecho en siete días de trabajo con inteligencia artificial,<br>una persona dando órdenes y bastantes cosas que hubo que rehacer.</p>
+<p align="center">Un juego de vela en 3D con las Rías Baixas de verdad, hecho en ocho días de trabajo con inteligencia artificial,<br>una persona dando órdenes y bastantes cosas que hubo que rehacer.</p>
 
 <p align="center">
   <a href="../README.md"><img src="proceso/ui/portada-es.svg" height="54" alt="Portada"></a>
@@ -51,7 +51,7 @@
 
 ## Día a día
 
-El primer commit es del 21 de diciembre de 2026 por la tarde. Van siete días de trabajo, con alguna pausa entre medias. Esto es lo que se fue sumando en cada uno, con las fechas en hora UTC.
+El primer commit es del 21 de diciembre de 2026 por la tarde. Van ocho días de trabajo, con alguna pausa entre medias. Esto es lo que se fue sumando en cada uno, con las fechas en hora UTC.
 
 ### Día 1 · 21 de diciembre · De cero a una ría
 
@@ -131,6 +131,19 @@ Versiones 0.36.0 y 0.37.0.
 
 Se ve en [El cielo y la carta](#cielo).
 
+### Día 8 · 1 de enero · Más mar
+
+Versión 0.38.0.
+
+![Un J/80 navega hacia Es Vedrà con la puesta de sol](localizaciones/img/eivissa/portada.jpg)
+
+- **La costa hasta la ría de Arousa**: Sanxenxo, Combarro, Marín, Ons, O Grove, Cambados, Vilagarcía, Ribeira y Corrubedo, con 17 salidas nuevas.
+- **Unas 2.700 bateas**, colocadas donde las enseña la foto aérea. Todas frenan el barco.
+- **Cap de Creus**, un mapa nuevo con Cadaqués casa por casa, Portlligat y las rocas de Tudela.
+- **Ibiza y Formentera**, otro mapa, con Dalt Vila, Es Vedrà, Es Freus e Illetes.
+- **Estrellas y astrolabio, más finos**: halo sin cortes, más resolución de noche y un bronce sin triángulos a la vista.
+- **[Localizaciones](localizaciones/README.md)**: una página por zona, con la foto real, el antes y el después y lo que es inventado.
+
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 ## Quién y cómo
@@ -190,6 +203,18 @@ flowchart LR
 La misma vista en tres capas. A la izquierda, los triángulos: el mar es una rejilla que se afina cerca del barco y la ciudad, una maraña de cajas con tejado. En el centro, las formas sin pintar. A la derecha, lo que ves al jugar, con la foto aérea, el agua y la luz.
 
 El proceso completo está en [Geodatos](../GEODATA.md).
+
+### De una ría a tres mapas
+
+![Cadaqués al amanecer, con un J/80 delante](localizaciones/img/creus/portada.jpg)
+
+La costa creció hacia el norte hasta Corrubedo y después saltó al Mediterráneo. Se trabajó por zonas a la vez, con una tarea para cada tramo y otra que las juntaba. El método fue el mismo: relieve medido, foto aérea, construir encima y comparar con fotos reales.
+
+- En Galicia, las casas salen de las alturas que midió el avión. En Creus e Ibiza, de las plantas de OpenStreetMap, con la altura del IGN.
+- La roca del Cap de Creus tiene un punto cada 2 metros, gracias a un LiDAR del Institut Cartogràfic i Geològic de Catalunya.
+- Las bateas las busca un programa en la foto aérea. Las dudosas se miraron una a una.
+
+**[Ver todas las localizaciones](localizaciones/README.md)** · [Cómo se trabaja una costa](localizaciones/como-se-trabaja.md)
 
 <a name="flota"></a>
 
@@ -364,6 +389,8 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 
 **Toda la ría.** Los edificios salen de su sitio real, con su planta, altura y color de tejado. El relieve de 2 metros, las alturas y la foto aérea de 2023 son de la Xunta. Las ventanas y fachadas son inventadas. *Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.*
 
+Hay muchas más comparaciones, zona a zona, en [Localizaciones](localizaciones/README.md).
+
 ### El mar
 
 ![San Martiño y Rodas, antes y ahora: el agua deja ver el fondo](proceso/antes-mar.jpg)
@@ -413,10 +440,12 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 | **El servidor recomprimía las fotos del mapa.** | Esas teselas se guardan con extensión `.bin`. | Comprobar lo que llega al navegador, no solo lo que subes. |
 | **En pausa salía el tripulante antiguo.** El nuevo terminaba de bajar y nadie repintaba. | La escena se repinta cuando llega cada modelo. | La pausa también hay que probarla. |
 | **El juego se congelaba en el móvil.** Un dato de Gaspar usaba una palabra reservada de WebGPU y se perdía el fotograma entero. | Otro nombre y una protección que omite solo el objeto que falla. | Las pruebas iban con WebGL y el teléfono con WebGPU. Ahora se prueban los dos. |
+| **Casas que eran árboles.** El vuelo de alturas daba 139 casas de más en Ons, y en Sálvora eran falsas todas. | Mirarlas una a una sobre la foto aérea y quitarlas. | Un dato oficial también hay que contrastarlo. |
+| **Un cabo sin rocas.** El relieve estatal se acaba antes de la punta del Cap de Creus. | Se cambió al LiDAR catalán, que sí llega. | Si algo sale demasiado liso, mirar primero si hay datos. |
 
 ## Cómo lo probamos
 
-- **821 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
+- **Más de 850 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.
@@ -446,6 +475,9 @@ Necesitas Node 24. Blender y Python solo hacen falta para regenerar modelos o te
 | --- | --- | --- |
 | [IGN, PNOA y Xunta de Galicia](../GEODATA.md) | Relieve y fotos aéreas | CC BY 4.0 |
 | [Instituto de Estudos do Territorio, Xunta de Galicia](../GEODATA.md) | Relieve de 2 m, alturas de edificios y foto aérea de 2023 | Cesión con atribución |
+| [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat/) | Relieve de 1 m del Cap de Creus | CC BY 4.0 |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Edificios, muelles, murallas y faros | ODbL, © colaboradores de OpenStreetMap |
+| [Wikimedia Commons](localizaciones/fotos-y-licencias.md) | Fotos reales de Localizaciones, solo para comparar | Autor y licencia en cada foto |
 | [EMODnet](../ASSETS.md) | Fondo del mar | CC BY 4.0 |
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) | Cuerpos de la tripulación | CC0 |
 | [Three.js](https://threejs.org/) | Motor 3D | MIT |

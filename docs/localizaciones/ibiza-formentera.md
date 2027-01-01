@@ -1,0 +1,114 @@
+# Ibiza y Formentera
+
+[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Cap de Creus](cap-de-creus.md) · **Ibiza y Formentera** · [Cómo se trabaja una costa](como-se-trabaja.md)
+
+![Un J/80 navega hacia Es Vedrà con la puesta de sol](img/eivissa/portada.jpg)
+
+El segundo mapa del Mediterráneo: veinte salidas, de Portinatx al cap de Barbaria.
+
+**Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa).
+
+[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Es Freus](#es-freus) · [Formentera](#formentera)
+
+## Es Vedrà
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/vedra-sur-foto.jpg"><img src="img/eivissa/vedra-sur-foto.jpg" alt="Foto real: Vicenç Salvador Torres Guerola, CC BY-SA 3.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:1._Es_Vedr%C3%A0_%28vessant_migjorn_-_Eivissa%29.jpg">Vicenç Salvador Torres Guerola</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/vedra-sur-juego.jpg"><img src="img/eivissa/vedra-sur-juego.jpg" alt="Desde el sur, en el juego"></a><br><sub>Desde el sur, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/vedra-este-foto.jpg"><img src="img/eivissa/vedra-este-foto.jpg" alt="Foto real: A.Savin, Licencia Arte Libre. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Ibiza_Es_Vedr%C3%A0_from_east_asv2023-04_img1.jpg">A.Savin</a>, <a href="https://artlibre.org/licence/lal/en/">Licencia Arte Libre</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/vedra-este-juego.jpg"><img src="img/eivissa/vedra-este-juego.jpg" alt="Desde el este, en el juego"></a><br><sub>Desde el este, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/vedra-hort-foto.jpg"><img src="img/eivissa/vedra-hort-foto.jpg" alt="Foto real: ant1973, CC BY-SA 2.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:July07_037_%28754157295%29.jpg">ant1973</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/vedra-hort-juego.jpg"><img src="img/eivissa/vedra-hort-juego.jpg" alt="Desde Cala d’Hort, en el juego"></a><br><sub>Desde Cala d’Hort, en el juego</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** La silueta y las cimas son las que mide el IGN, a 2 metros. Como el avión ve las paredes desde arriba, las da lisas: las canales y los bancos de roca se añadieron mirando fotos.
+
+**Qué falta.** La roca queda más acanalada que la real.
+
+## Cala Comte y Sant Antoni
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/illa-des-bosc.jpg"><img src="img/eivissa/illa-des-bosc.jpg" alt="Illa des Bosc desde Cala Comte"></a><br><sub>Illa des Bosc desde Cala Comte</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/espartar.jpg"><img src="img/eivissa/espartar.jpg" alt="S’Espartar"></a><br><sub>S’Espartar</sub></td>
+</tr>
+<tr>
+<td width="100%" valign="top"><a href="img/eivissa/sant-antoni.jpg"><img src="img/eivissa/sant-antoni.jpg" alt="Sant Antoni y su bahía"></a><br><sub>Sant Antoni y su bahía</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Sant Antoni lleva 616 cuerpos de edificio con la planta y los pisos de OpenStreetMap, 243 palmeras, el faro de ses Coves Blanques y el Huevo de Colón. Los islotes tienen relieve de 2 metros.
+
+## Dalt Vila y el puerto
+
+![El Oceanis ante Dalt Vila al amanecer](img/eivissa/dalt-vila.jpg)
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/murallas-foto.jpg"><img src="img/eivissa/murallas-foto.jpg" alt="Foto real: Nnogue, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Sa_murada_d%27Eivissa_des_del_mar.jpg">Nnogue</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/murallas-juego.jpg"><img src="img/eivissa/murallas-juego.jpg" alt="Las murallas desde el mar"></a><br><sub>Las murallas desde el mar</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/puerto-foto.jpg"><img src="img/eivissa/puerto-foto.jpg" alt="Foto real: A.Savin, Wikipedia, Licencia Arte Libre. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Ibiza_City_Dalt_Vila_from_seaport_asv2023-04.jpg">A.Savin, Wikipedia</a>, <a href="https://artlibre.org/licence/lal/en/">Licencia Arte Libre</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/puerto-juego.jpg"><img src="img/eivissa/puerto-juego.jpg" alt="Dalt Vila desde el puerto"></a><br><sub>Dalt Vila desde el puerto</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/avion-foto.jpg"><img src="img/eivissa/avion-foto.jpg" alt="Foto real: UnFUG-Fabi, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Eivissa_-_Dalt_Vila_from_Airplane.jpg">UnFUG-Fabi</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/avion-juego.jpg"><img src="img/eivissa/avion-juego.jpg" alt="El castillo y la catedral"></a><br><sub>El castillo y la catedral</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** La ciudad tiene 862 casas con su planta, su altura y el color de su tejado, dentro del trazado real de las murallas. El peñón lleva un relieve de 3 metros. Al principio las casas llegaban después que el terreno y aparecían sobre pilares. Ahora el juego espera a tener la ciudad completa.
+
+![La estación de Botafoc, con dos ferris](img/eivissa/botafoc.jpg)
+
+Los ferris no llevan marca de ninguna naviera. Las fachadas del castillo son una interpretación.
+
+## Es Freus
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/penjats-foto.jpg"><img src="img/eivissa/penjats-foto.jpg" alt="Foto real: Triedros, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Ibiza_-_Isla_y_faro_des_Penjats_2.jpg">Triedros</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/penjats-juego.jpg"><img src="img/eivissa/penjats-juego.jpg" alt="El faro des Penjats en el juego"></a><br><sub>El faro des Penjats en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/espalmador-foto.jpg"><img src="img/eivissa/espalmador-foto.jpg" alt="Foto real: Joan Gené, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Formentera._L%27Espalmador._Vista_de_la_torre.jpg">Joan Gené</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/espalmador-juego.jpg"><img src="img/eivissa/espalmador-juego.jpg" alt="S’Espalmador en el juego"></a><br><sub>S’Espalmador en el juego</sub></td>
+</tr>
+</table>
+
+![El faro d’en Pou](img/eivissa/en-pou.jpg)
+
+**Cómo se trabajó.** La altura y las franjas de los faros vienen de [Fars de Balears](https://www.farsdebalears.com). El acantilado de s’Espalmador es más rojizo en la realidad.
+
+## Formentera
+
+![Infiesta navega en el J/80 ante Illetes](img/eivissa/illetes.jpg)
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/savina-faro-foto.jpg"><img src="img/eivissa/savina-faro-foto.jpg" alt="Foto real: Iker Cortabarria, CC BY-SA 2.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:La_llegada_%282564182452%29.jpg">Iker Cortabarria</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/savina-faro-juego.jpg"><img src="img/eivissa/savina-faro-juego.jpg" alt="El faro de la Savina en el juego"></a><br><sub>El faro de la Savina en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/la-savina.jpg"><img src="img/eivissa/la-savina.jpg" alt="El puerto de la Savina"></a><br><sub>El puerto de la Savina</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/molino-de-sal.jpg"><img src="img/eivissa/molino-de-sal.jpg" alt="El molino de sal"></a><br><sub>El molino de sal</sub></td>
+</tr>
+<tr>
+<td width="100%" valign="top"><a href="img/eivissa/illetes-orilla.jpg"><img src="img/eivissa/illetes-orilla.jpg" alt="Illetes desde la orilla"></a><br><sub>Illetes desde la orilla</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Hay 22.772 sabinas colocadas según la foto aérea. Los muelles, el molino y las balizas están donde los sitúa OpenStreetMap. Las sombrillas, los puestos y los barcos son decorado.
+
+---
+
+[Volver a Localizaciones](README.md) · [Fotos y licencias](fotos-y-licencias.md) · [Jugar](https://sailing.victorcordoba.com/)
+
+Es un juego. No lo uses para navegar de verdad.
