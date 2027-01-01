@@ -58,7 +58,7 @@ input{width:100%;accent-color:var(--amber);margin:7px 0 0;height:27px;touch-acti
 #goal{margin:7px 11px 1px;font-weight:650}
 #result{display:block;margin:0 11px;font-size:12px;color:var(--sand);max-width:255px}
 footer{bottom:var(--base);align-items:end;font-variant-numeric:tabular-nums}
-footer::before{content:'PNOA · IGN y Xunta · CC BY 4.0';position:absolute;bottom:calc(100% + 8px);left:0;color:white;letter-spacing:.65px;text-transform:uppercase;font-size:9px;background:#0d263ebc;border-radius:6px;padding:4px 7px}
+footer::before{content:var(--credits,'PNOA · IGN y Xunta · CC BY 4.0');position:absolute;bottom:calc(100% + 8px);left:0;color:white;letter-spacing:.65px;text-transform:uppercase;font-size:9px;background:#0d263ebc;border-radius:6px;padding:4px 7px}
 section{width:min(236px,46%);padding:14px 16px 8px;position:relative;border-radius:26px}
 section label{height:20px}
 section input{position:absolute;inset:auto 10% 4px;width:80%;opacity:0;pointer-events:none}

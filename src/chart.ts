@@ -1,7 +1,7 @@
 import {lens,powers} from './lens'
 import {fingers,fitView,pinchView,photoRect,roundLength,type Photo} from './chart-view'
 import {sightFrame,visualFix,lengthNM,chartMark} from './chart-sight'
-import {far,galicia,world} from './world'
+import {far,galicia,sources,world} from './world'
 import {landmarks} from './landmarks'
 import {placeNames,type Box} from './chart-labels'
 import {locationCard} from './location'
@@ -175,7 +175,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
         <button type="button" id="chart-cancel">Cancelar</button>
         <button type="button" id="chart-confirm" aria-describedby="chart-travel-status chart-travel-note" disabled>Teletransportarme</button>
       </div>
-      <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · ${far?`PNOA${far.crags?', IGN, ICGC e IGN Francia':' e IGN'}, CC BY 4.0, y © OpenStreetMap`:'PNOA, IGN y Xunta, CC BY 4.0'}</div>
+      <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · PNOA, ${sources}, CC BY 4.0${far?', y © OpenStreetMap':''}</div>
     </dialog>`
   document.body.append(root)
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!
