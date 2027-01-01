@@ -10,6 +10,7 @@ import {planing} from './launch.ts'
 import {launchSeat} from './launch-seat.ts'
 import {launchHelm} from './launch-helm.ts'
 import {launchPanel} from './launch-panel.ts'
+import {consoleFinish} from './launch-finish.ts'
 import {outboardLegs} from './launch-outboards.ts'
 import {launchSpray} from './launch-spray.ts'
 import {type State} from './sim.ts'
@@ -131,7 +132,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
   boat.add(craft)
   const hull=runabout(craft,false)
   let dressed=false,drive:ReturnType<typeof outboardLegs>|undefined
-  let panel:ReturnType<typeof launchPanel>
+  let panel:ReturnType<typeof launchPanel>,finishCoat:ReturnType<typeof consoleFinish>
   function finish(){
     // The model lands on its own time; paint it once it has.
     dressed=true
@@ -140,6 +141,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     arch(craft)
     drive=outboardLegs(craft)
     panel=launchPanel(hull)
+    finishCoat=consoleFinish(hull)
   }
   const people=new Map<SkipperId,Person>()
   function person(id:SkipperId){
@@ -175,15 +177,19 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     craft.visible=false
     spray.clear()
   }
-  function draw(s:State,chosen:SkipperId,crewed:boolean,level:number,surface:(x:number,z:number)=>number,firstPerson=false){
+  function draw(s:State,chosen:SkipperId,crewed:boolean,level:number,surface:(x:number,z:number)=>number,firstPerson=false,rain=0){
     const l=s.launch,up=l?planing(s.speed):0
     seat(boat,s,level,up,surface)
-    if(!l){hide();return}
+    if(!l){
+      if(craft.visible)finishCoat?.update(s,0,0)
+      hide();return
+    }
     craft.visible=true
     if(!dressed&&afloat[0]&&hull.children.length)finish()
     const dt=s.time-then,jump=!(dt>=0&&dt<1),speed=Math.abs(s.speed)
     drive?.(dt,l.lever)
     panel?.(s)
+    finishCoat?.update(s,dt,rain)
     then=s.time
     // At speed she runs over the crests instead of following each wave, and
     // in «Volando» she leaves the water altogether.

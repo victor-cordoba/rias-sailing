@@ -418,7 +418,8 @@ export async function makeScene(){
       import('./launch-view.ts').then(m=>{launch=m.launchView(boat,scene);revision++},()=>{calling=false})
     }
     group.visible=!s.launch
-    const motor=launch?.(s,crew,aboard,level,(x,z)=>wave(x,z,s.time,s.chop)+level,inspect)
+    const motor=launch?.(s,crew,aboard,level,(x,z)=>wave(x,z,s.time,s.chop)+level,inspect,
+      weather.stormy?.5+.5*squall(s.time):0)
     const face=motor?.face??catEye??captain,pilot=motor?.pilot
     trimmer(s,!!regatta&&aboard&&!portrait,regatta)
     active=s.boat

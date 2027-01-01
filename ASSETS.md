@@ -434,3 +434,13 @@ Los barcos amarrados son los [modelos de arriba](#barcos-amarrados-y-fondeados--
 ## Palanca del motor · 1-1-2027
 
 `public/palanca/palanca.webp` reúne 51 posiciones de un mando monopalanca de bitácora, de 50 grados atrás a 50 avante. Modelo original hecho con Blender y dibujado con Cycles por [palanca.py](scripts/palanca/palanca.py), sin marca ni recursos de terceros.
+
+## Gelcoat de A Voadora · 1-1-2027
+
+| Archivo | Procedencia y uso |
+| --- | --- |
+| [voadora-contact.webp](public/modelos/voadora-contact.webp) | Oclusión de los instrumentos sobre el moldeo de [Zodiac](https://sketchfab.com/3d-models/zodiac-c95fc3bf29e947bfb9f12a8d68066ccc), de DenisGLabrecque, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se proyectan visera, columna y placas fijas de la adaptación del juego sobre sus 247 caras de fibra. [Preparación de la escena](scripts/qa/voadora-contact.mjs) y [cálculo en Blender](scripts/blender/voadora-contact.py). Mapa lineal en escala de grises de 512 × 512. |
+| [polyester.webp](public/j80/polyester.webp) | Reutilización de las pendientes y la rugosidad de [Plastic001](https://ambientcg.com/a/Plastic001) de Lennart Demes, ambientCG, [CC0](https://docs.ambientcg.com/license/). |
+| [Gotas y escorrentía](src/launch-finish-wet.ts) | Mapa original calculado al cargar la lancha. Se combina con la [sal y las marcas de uso](src/weather-wear.ts). La humedad evoluciona con el reloj de navegación. |
+
+Las [fotografías de Interboot](docs/revisiones/voadora-mandos/) y [las dos consolas de salvamento](docs/revisiones/voadora-panel/) documentan la forma y la luz en las piezas. Se conservan como referencias en la documentación.
