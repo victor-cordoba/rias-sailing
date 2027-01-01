@@ -49,6 +49,16 @@ La sección publicada por [Florencio del Pozo en 1978](fuentes.md#relieve-fechas
 
 *La misma [vista en WebGL 2](webgl/traves.jpg). En WebGPU se ven de cerca [la esquina](webgpu/esquina.jpg) y [la coronación](webgpu/coronacion.jpg). En este corte aún faltan la textura del frente, los reflejos de las defensas y la forma de las cuatro señales de la [Autoridad Portuaria de Vigo](https://www.apvigo.es/es/paginas/balizamiento).*
 
+## Por dónde se sube a la defensa
+
+| Domaio en mayo de 2021 | Primera inspección en Blender |
+| --- | --- |
+| [![Los pasamanos sobre el borde de la defensa](balizas/fotos/escala-hombredhojalata.png)](https://commons.wikimedia.org/?curid=105304001) | [![La escala sube por la cara trasera y salva el borde de la tapa](balizas/arcilla/marca-escala.jpg)](balizas/arcilla/marca-escala.jpg) |
+
+*Recorte de HombreDHojalata, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
+
+Al volver a la foto se distinguieron los dos montantes de la escala nordeste. En el [estudio de los cuatro postes](balizas/fuentes.md) se ve por qué las señales se desplazan en direcciones distintas. A bordo hay que buscar dos luces rojas en Domaio y dos verdes en Redondela.
+
 ## Repetir la comparación
 
 Las [seis cámaras](../../../scripts/qa/rande-cimentacion.mjs) comparten coordenadas entre Blender y el juego. Usar la revisión de cada columna para repetirla.

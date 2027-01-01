@@ -158,6 +158,14 @@ En el recorte PNOA la mediana pasa aproximadamente por (431,351), (437,321), (44
 
 El primer barrido encontró un resalte del MDT05 en el entorno de la base norte. En coordenadas del puente (−175, −30) la altura original interpolada es 3,34 m. La [comparación de cuatro vuelos](docs/revisiones/rande-cimentacion/) muestra agua entre la pila y su defensa. Desde `f89d5de6`, la [máscara de Domaio](src/rande-relieve.ts) guarda los datos de origen y corrige solo la superficie que se ve y contra la que choca el casco. Se ensayan el paso por ese punto, la colisión con las defensas y ambas bases y el paso transversal, de −150 a +175 m en el eje longitudinal del tablero, entre −30 y +30 m en el eje transversal, a intervalos de 2,5 m con proa a 095°. Estos ensayos son del juego y no acreditan gálibo ni profundidades.
 
+### Las señales que marcan el vano de Rande
+
+[![Vuelo de 2024 sobre la pila de Domaio, con la cara al este del tablero iluminada](docs/revisiones/rande-cimentacion/balizas/fotos/domaio-2024.jpg)](docs/revisiones/rande-cimentacion/balizas/fuentes.md)
+
+*PNOA LiDAR, ortoimagen expedita 2024. © Instituto Geográfico Nacional y Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [SCNE](https://www.scne.es/).*
+
+La sombra del tablero ocultaba el emplazamiento de dos luces en 2023. Se han comparado cinco años de vuelo para distinguir las señales de sus sombras. El [modelo local de las cuatro defensas](src/rande-balizas-site.ts) aplica el desplazamiento medido desde el centro de cada una antes de pasar el resultado a la carta. [Lecturas de píxel y tres fotos de los postes](docs/revisiones/rande-cimentacion/balizas/fuentes.md). El error estimado de lectura va de 0,8 a 1,2 m. Este material sirve para el simulador.
+
 ## Cíes · 0.5.2
 
 [Derivación](https://github.com/victor-cordoba/rias-sailing/actions/runs/50895656452) con `python3 scripts/geo/cies.py salida --work "$RIA"` y las mismas dependencias que fuse.py. [Manifiesto](public/geodata/cies.json) con huellas y URL. La respuesta TIFF de Elevacion4258_5 declara EPSG:4326, 1332 × 1731. Se utiliza la transformación del TIFF. Los cinco recortes del MDT05 tienen paso de juego de 8 m, transición en los 64 m exteriores al terreno base y ocupan en total 46 529 bytes en Base64. El umbral de 0,25 m solo sirve para la máscara de tierra. Sin sondas ni datum de marea.
@@ -361,13 +369,13 @@ En cada cambio del selector se recalculan 281 cortes de la malla por bisección.
 
 ## Illa de Toralla
 
-Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando de [Alcabre](#alcabre-y-el-borde-norte-de-samil) también genera [toralla.b64](src/toralla.b64) y [3-4.bin](public/geodata/3-4.bin). La longitud de las franjas TIFF se lee como SHORT y su posición como LONG en estos ficheros. Conservar la comprobación de huellas previa a la lectura. La prueba de regeneración en memoria dio las mismas huellas de malla sin comprimir y foto de Alcabre.
+Los originales de cobertura amplia son `ria.tif`, `ria.jpg` y su JGW. El comando de [Alcabre](#alcabre-y-el-borde-norte-de-samil) también genera [toralla.b64](src/toralla.b64) y [la tesela histórica 3-4.bin](https://github.com/victor-cordoba/rias-sailing/blob/75a49008/public/geodata/3-4.bin). La longitud de las franjas TIFF se lee como SHORT y su posición como LONG en estos ficheros. Conservar la comprobación de huellas previa a la lectura. La prueba de regeneración en memoria dio las mismas huellas de malla sin comprimir y foto de Alcabre.
 
 - El recorte local de (−6528, 4256) a (−5664, 5504) contiene 109 × 157 nodos cada 8 m. Se interpola el MDT25 y se empalma el perímetro con la malla de 32 m. La punta rocosa norte se une con [una corrección escénica](src/toralla-site.ts). La interpolación mantiene las limitaciones del original de 25 m.
-- La tesela 3-4 comienza en (−9728, 1536). Ocupa 9587 bytes con 512 × 512 píxeles y 8 m por píxel interpolados desde la ortofoto de 10 m. Se neutralizan los píxeles sobre el agua. La imagen se carga al acercarse. Se conserva el atlas en caso de error.
+- La tesela 3-4 comienza en (−9728, 1536). La original ocupa 9587 bytes con 512 × 512 píxeles y 8 m por píxel interpolados desde la ortofoto de 10 m. Se neutralizan los píxeles sobre el agua. En el juego actual se carga [3-4.webp](public/geodata/3-4.webp), de 1536 × 1536, al acercarse. Se conserva el atlas en caso de error.
 - [Contraste de planta](docs/pruebas/toralla/). El eje estimado en 19 cortes de la franja clara de la ortofoto se sitúa en (−5805,4, 4984), con pendiente Δx/Δz de 0,90158. Se han recreado 408 m de tablero, con accesos de 24 y 66 m. El tablero y los dos accesos forman un rectángulo cerrado de 498 × 9,1 m. Las alturas, el número de vanos y los apoyos son ilustrativos. No se ha medido un gálibo ni una profundidad.
 
-Para reproducir tras el generador, comparar `cmp "$TRABAJO/salida/3-4.bin" public/geodata/3-4.bin` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
+Para reproducir tras el generador, comparar `git show 75a49008:public/geodata/3-4.bin | cmp "$TRABAJO/salida/3-4.bin" -` y ejecutar `node --experimental-strip-types --test tests/toralla.test.mjs`. La [prueba](tests/toralla.test.mjs) fija la huella de los 34 246 bytes de malla antes de comprimir, comprueba el lector de franjas y recorre todo el borde.
 
 ## Praia do Vao en Coruxo
 
