@@ -747,3 +747,12 @@ Pruebas: 1.065 de Node, tipos y compilación, huella `ac59fb9fd026`.
 - **Sin probar**: iPhone, iPad y fluidez.
 
 Publicada a las 16:38 UTC en `8000a9d8`. `/version.json` da 0.44.0 y `ac59fb9fd026`. De los 1.486 archivos de `dist`, 1.483 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Ibiza y Cadaqués.
+
+### 0.46.0 · La Costa Brava y gente en las playas de Galicia
+
+Ramas unidas: `vida-galicia` (`308fe694`), `creus-sur-palamos` (`57cd043b`) y `costa-brava-blanes` (`0bc6d377`), sobre la 0.45.0.
+
+- **Node**: 1.232 pruebas, tipos y compilación, con la 0.45.0 en `8b12c6a3`.
+- **WebGL por software**: diez suites de navegador enteras sobre la unión con Galicia y Palamós, y la salida desde la carta repetida con Blanes. `fleet.mjs` falla en este equipo al tocar la entrada de Fariña, que termina antes del toque; con la entrada pulsada desde el guion, pasa esa parte.
+- **WebGPU por software**: Llafranc, Aiguablava, Cala s'Alguer, Rodas y Moaña con cámara libre, y el arranque de los dos mapas nuevos y de Vigo, sin errores.
+- **Sin probar**: iPhone, iPad y fluidez. Moaña es la vista que más sube de peso.
