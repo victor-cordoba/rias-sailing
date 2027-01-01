@@ -10,7 +10,8 @@ try{
   const page=await browser.newPage({hasTouch:true})
   const errors=[]
   page.on('pageerror',err=>errors.push(err.message))
-  await page.route('**/src/main.ts',route=>route.fulfill({contentType:'text/javascript',body:`
+  // Vite añade ?t=… al reemplazar módulos en caliente.
+  await page.route(url=>url.pathname==='/src/main.ts',route=>route.fulfill({contentType:'text/javascript',body:`
     import '/src/instruments.css';import '/src/cockpit.css';import '/src/dashboard.css'
     import '/src/engine-lever.css';import '/src/chart.css';import '/src/settings.css'
     import {launchPad,launched} from '/src/launch-pad.ts'

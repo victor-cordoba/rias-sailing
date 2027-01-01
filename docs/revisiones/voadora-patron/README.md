@@ -79,3 +79,31 @@ PATRON=1 WEBGPU=0 node scripts/qa/voadora-viaje.mjs /tmp/voadora-patron-gl
 ```
 
 Las dos últimas pruebas arrancan su propio servidor. Guardan las imágenes y las mediciones en `viaje.json`. La misma virada se repitió en WebGL 2 tras corregir el cambio de banda. Con dos dedos se midieron los mismos 20,37° de giro. [Comparación del salpicadero seco y mojado con el puesto real](acabado/). Queda por comprobar el tacto en un iPad físico.
+
+## El pulgar y el limitador con las siete cartas integradas
+
+| Referencia real de una palanca marina | Qué encuentra el pulgar en el juego |
+| --- | --- |
+| [![Mando de una lancha con balancín en la empuñadura](contacto/palanca-1024.jpg)](https://www.flickr.com/photos/26344495@N05/52307457496/) | [![Velocidad máxima abierta justo encima del limitador y el carril](contacto/tope.jpg)](contacto/) |
+
+*Foto de [Ivan Radic, 9 de abril de 2022](https://www.flickr.com/photos/26344495@N05/52307457496/), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Sirve para estudiar el alcance del pulgar. El balancín de la foto es un mando de trimado. Los tres topes pertenecen al juego.*
+
+En [`fdb12ed5`](https://github.com/victor-cordoba/rias-sailing/commit/fdb12ed5) se integró la 0.46 con los siete mapas. La instalación limpia, los tipos, 1.296 pruebas y la compilación dieron la huella `4953e9cb6030`. En el juego a 390 × 844 se volvió a comprobar la salida en lancha, el cambio de cámara, la palanca y el punto muerto en WebGL 2. Esta prueba de desarrollo se mantiene separada del dominio público.
+
+La prueba táctil aislada utiliza los controles reales sobre fondo liso. Con Vite abierto durante la integración, una marca de tiempo en la dirección de `main.ts` hacía que Playwright arrancase todo el mundo en lugar del banco de mandos. Ahora se identifica la ruta por su nombre, también tras la recarga. Estas son las medidas obtenidas en la repetición con esa marca presente.
+
+| Ventana en píxeles CSS | Centro del volante desde la izquierda |
+| --- | --- |
+| 1.194 × 834 · 834 × 1.194 | 597 · 417 |
+| 390 × 844 · 844 × 390 | 195 · 422 |
+| 320 × 568 · 568 × 320 | 160 · 284 |
+| 1.024 × 768 · 1.440 × 900 | 512 · 720 |
+
+Cada zona de pulsación del selector conserva al menos 44 × 44 píxeles CSS. A 568 × 320, la lista se abre al lado del botón para mantener despejado el recorrido de la palanca. En las ocho ventanas se pudo mantener el giro, cambiar de límite con otro dedo y soltar la rueda conservando el gas. También se comprobaron el teclado, el foco y el cierre con un toque fuera del menú.
+
+En la integración previa `283c49ea`, al navegar en la ventana de 1.194 × 834, el aro 3D y la zona táctil compartían la abscisa 597 en WebGL 2 y WebGPU durante las cinco vistas de Patrón. La palanca permaneció al 34,4 % con los tres límites. Son mediciones de Chromium por software. Queda la prueba en el iPad físico.
+
+```sh
+AISLAR=1 OUT=/tmp/voadora-mandos node scripts/qa/voadora-mandos.mjs
+node scripts/qa/voadora-patron-mandos.mjs
+```
