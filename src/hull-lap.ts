@@ -4,10 +4,11 @@ import {bowBurst} from './bow-burst.ts'
 import type {Impact} from './seaway.ts'
 import {bubbles} from './bubbles.ts'
 import {foamLight} from './daylight.ts'
+import {seaOrder} from './dry-well.ts'
 import {patin} from './cat-lines.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import {foamSheet} from './spindrift.ts'
-import {contactSection,waterline} from './sections.ts'
+import {contactSection,rail,waterline} from './sections.ts'
 import {rad,type State} from './sim.ts'
 
 // Water against the hull. The grid of the sea is half a metre wide and used
@@ -18,7 +19,7 @@ const side=30,aft=23,loop=2*side+aft,rows=6
 // Metres out of the planking, and share of the climb left there. The first
 // row is buried in the hull, so that the planking itself draws the line.
 const out=[-.2,0,.07,.18,.38,.72],left=[1,1,.7,.36,.12,0]
-type Section=ReturnType<typeof contactSection>
+type Section=ReturnType<typeof contactSection>&{rim:ReturnType<typeof rail>}
 type Water=(x:number,z:number)=>number
 
 // Bubbles fixed to the water, in three sizes. The strength eats the pattern
@@ -62,12 +63,16 @@ export function hullLap(parent:T.Object3D,seal?:(material:T.MeshBasicNodeMateria
   sea.name='Agua contra el casco';foam.name='Espuma contra el casco'
   sea.frustumCulled=foam.frustumCulled=false
   sea.receiveShadow=true
+  // Like the main surface, wait for the invisible cockpit cover.
+  sea.renderOrder=seaOrder
   sea.visible=false
   sea.add(foam)
   parent.add(sea)
   const bursts=[0,1].map(()=>bowBurst(parent,false,true))
 
   let boat:BoatId|undefined,sections:Section[]=[],last=-1
+  const origin=new T.Vector3(),attitude=new T.Quaternion(),axes=new T.Matrix4()
+  let datum=NaN
   const climb=new Float32Array(2*loop),sunk=new Float32Array(2*loop),next=new Float32Array(loop)
   // Reused on every frame: contact point, outward direction, height, lift.
   const px=new Float32Array(loop),pz=new Float32Array(loop),nx=new Float32Array(loop),nz=new Float32Array(loop)
@@ -85,10 +90,19 @@ export function hullLap(parent:T.Object3D,seal?:(material:T.MeshBasicNodeMateria
     if(boat!==s.boat){
       boat=s.boat;last=-1
       const end=cat?.44:.497
-      sections=Array.from({length:side},(_,i)=>contactSection(s.boat,length*(-.488+(end+.488)*i/(side-1))))
+      sections=Array.from({length:side},(_,i)=>{
+        const z=length*(-.488+(end+.488)*i/(side-1))
+        return {...contactSection(s.boat,z),rim:rail(s.boat,z)}
+      })
     }
     const dt=last<0?0:s.time-last,fresh=last<0||dt<0||dt>1
-    if(dt===0&&!fresh&&sea.visible&&sea.material===material)return
+    // The tide slider moves the water and the boat even while paused.
+    if(dt===0&&!fresh&&sea.visible&&sea.material===material&&datum===level&&
+      origin.equals(pose.position)&&attitude.equals(pose.quaternion)&&sea.position.x===cx&&sea.position.z===cz)return
+    datum=level
+    origin.copy(pose.position)
+    attitude.copy(pose.quaternion)
+    const m=axes.makeRotationFromQuaternion(attitude).elements
     if(fresh){climb.fill(0)}
     last=s.time
     sea.visible=true
@@ -125,9 +139,18 @@ export function hullLap(parent:T.Object3D,seal?:(material:T.MeshBasicNodeMateria
         px[i]=ox+along*dx-w*dz;pz[i]=oz+along*dz+w*dx
         const y=water(px[i],pz[i]);ground[i]=y
         const deep=y-oy-along*pitch+w*lean,k=hull*loop+i
-        // Dry planking has no water to climb on.
+        // Dry planking has no water to climb on. Once a breaker crosses
+        // the rim the film on deck takes over, not a second raised shelf
+        // of water. Sample the same point on the moving shell as that film.
+        let exposed=1
+        if(!onStern&&!cat){
+          const x=(onPort?-1:1)*q.rim.w,y=q.rim.y,z=q.z
+          const height=origin.y+m[1]*x+m[5]*y+m[9]*z
+          const level=water(origin.x+m[0]*x+m[4]*y+m[8]*z,origin.z+m[2]*x+m[6]*y+m[10]*z)
+          exposed=1-T.MathUtils.smoothstep(level-height,-.054,.022)
+        }
         const wet=onStern?T.MathUtils.smoothstep(deep-Math.max(-.2,tail.bottom),-.03,.1)*Math.min(1,(port+starboard)*3):
-          T.MathUtils.smoothstep(Math.abs(w),.01,.1*wide)
+          T.MathUtils.smoothstep(Math.abs(w),.01,.1*wide)*exposed
         dry[i]=1-wet
         // World-fixed ripples: the hull runs through them, so they travel
         // aft along the planking and change shape on the way.
