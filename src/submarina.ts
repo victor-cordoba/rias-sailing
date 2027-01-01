@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {cameraPosition,densityFogFactor,mix,modelPosition,output,positionLocal,positionWorld,screenUV,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {cameraWorldMatrix,densityFogFactor,mix,modelPosition,output,positionLocal,positionView,positionWorld,screenUV,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {Flow} from './shader-node.ts'
 import type {seaSurface} from './sea-surface.ts'
 import {bubbles} from './bubbles.ts'
@@ -24,7 +24,10 @@ export function belowWater(scene:T.Scene,sea:Sea,surface:Surface,light:T.Vector3
   const left=mix(corners.x,corners.z,screenUV.y),right=mix(corners.y,corners.w,screenUV.y)
   const film=mix(left,right,screenUV.x).toVar()
   const wet=smoothstep(-.001,.001,film)
-  const span=positionWorld.sub(cameraPosition),range=span.length().max(.001).toVar()
+  // At Rodas Float32 world coordinates are a millimetre apart. Subtracting
+  // two of them in the fragment shader quantised the ray at a 25 mm lens.
+  // Keep its view-space precision and rotate it into the axes of the waves.
+  const span=cameraWorldMatrix.mul(vec4(positionView,0)).xyz.toVar(),range=span.length().max(.001).toVar()
   const ray=span.div(range).toVar()
   const depth=tide.sub(positionWorld.y).max(0)
   // Water is brighter towards the surface. The downwelling light loses

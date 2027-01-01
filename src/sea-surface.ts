@@ -8,7 +8,7 @@ import {coastAt,seabed} from './seabed.ts'
 import {shipWaves} from './ship-waves.ts'
 import {glintFacets} from './sea-glint.ts'
 import {seaShade} from './sea-shade.ts'
-import {Fn,If,attribute,cameraPosition,cameraViewMatrix,float,int,mix,positionLocal,positionWorld,screenSize,
+import {Fn,If,attribute,cameraPosition,cameraViewMatrix,cameraWorldMatrix,float,int,mix,positionLocal,positionView,positionWorld,screenSize,
   cameraProjectionMatrix,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 
 // Four scales of the same baked spectrum, turned against each other so
@@ -72,7 +72,7 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
     const cinematic=look==='cinematic',plain=look==='lean'
     const mat=new T.MeshPhysicalNodeMaterial({side:T.DoubleSide,ior:1.333,roughness:.2})
     const metres=positionWorld.xz
-    const eye=positionWorld.sub(cameraPosition)
+    const eye=fromWater?cameraWorldMatrix.mul(vec4(positionView,0)).xyz.toVar():positionWorld.sub(cameraPosition)
     const range=eye.length().toVar()
     const view=eye.div(range).toVar()
     const rise=(fromWater?view.y.abs():view.y.negate()).max(.004)
