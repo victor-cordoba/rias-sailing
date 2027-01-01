@@ -55,7 +55,7 @@ La toma se hacía al aparecer la pantalla, mientras todavía se abría el telón
 
 ## Repetir las pruebas
 
-[Guía de publicación](../../PUBLICAR.md) · [Revisión de imagen y sonido](../../VISUAL_QA.md) · [Fuentes fotográficas](../../ASSETS.md)
+[Quince tomas en WebGPU y dos perfiles de costa reales](webgpu/) · [Guía de publicación](../../PUBLICAR.md) · [Revisión de imagen y sonido](../../VISUAL_QA.md) · [Fuentes fotográficas](../../ASSETS.md)
 
 La compilación `bdcd7e56197b` pasó TypeScript, las 1.300 pruebas de Node y la comprobación de Vite. Las once pruebas en WebGL 2 produjeron 308 imágenes. Inicio, tripulación y cámaras en WebGPU aportaron otras 61. Se revisaron en hojas de contacto, con los detalles de los fallos por separado.
 
