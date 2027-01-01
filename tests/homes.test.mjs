@@ -37,6 +37,13 @@ test('Casas · en Coruxo pisan la ladera, miran hacia fuera y lo lejano ahorra t
     const dot=face[0]*n.getX(a)+face[1]*n.getY(a)+face[2]*n.getZ(a)
     assert.ok(dot>=-1e-2,'cara '+i/3+' '+dot)
   }
+  // Cada vano lleva sus medidas en metros: sin ellas no hay ventanas hundidas.
+  const front=geometry.getAttribute('front'),tint=geometry.getAttribute('tint')
+  assert.equal(front.count,at.count)
+  for(let i=0;i<front.count;i++)if(tint.array[4*i+3]===255){
+    const [floors,bay,storey]=[0,1,2].map(k=>front.array[4*i+k])
+    assert.ok(floors>=1&&bay/40>1.6&&bay/40<5.1&&storey/40>1.9&&storey/40<4.6,[floors,bay,storey].join(' '))
+  }
   const lowest=Math.min(...Array.from({length:at.count},(_,i)=>at.getY(i)))
   assert.ok(lowest>-1)
 })

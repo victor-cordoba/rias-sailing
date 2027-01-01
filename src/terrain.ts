@@ -6,6 +6,7 @@ import {isleTiles} from './coast-tiles.ts'
 import {sheets,span as tileSpan,tileAt,tileCorner,tileKey,vigo,type Extent,type Sheet} from './sheets.ts'
 import {stamped} from './assets.ts'
 import {loadOrtho,tileName} from './ortho-tile.ts'
+import {groundGrain} from './ground-grain.ts'
 import {landCover,landImage,landTile} from './land-cover.ts'
 import {bayMap,heathColour,inRegion,martinoLand,shoreLevel} from './martino-land.ts'
 import {bentNormal,rockFace} from './rock-face.ts'
@@ -140,12 +141,14 @@ function shoreCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnTyp
   const ragged=broad.sub(.5).mul(5)
   const rise=normalLocal.y.oneMinus()
   const lawn=smoothstep(-.004,.022,materialColor.g.sub(max(materialColor.r,materialColor.b)))
-  const sand=smoothstep(.27,.36,light).mul(smoothstep(.012,.03,rise).oneMinus())
+  const {broad:stain,grain}=groundGrain()
+  const sand=smoothstep(.27,.36,light.add(stain.r.mul(.10))).mul(smoothstep(.012,.03,rise).oneMinus())
   const foot=smoothstep(4.5,10,q.y.add(ragged)).oneMinus().mul(smoothstep(.0012,.006,rise)).mul(lawn.oneMinus())
   const tide=smoothstep(.4,1.9,q.y.sub(datum).add(ragged.mul(.16))).oneMinus()
   const stone=vec3(.47,.375,.275).mul(broad.mul(.9).add(.42)).mul(fine.mul(1.05).add(.38)).mul(tide.mul(.6).oneMinus())
   // Flown at noon, the photograph is paler than the fields seen from a boat.
   const grey=photo.dot(vec3(.3,.6,.1)),deep=mix(vec3(grey),photo,1.22).max(.004).mul(mix(.60,.86,smoothstep(.25,.6,light)))
+    .mul(mix(grain.b,grain.g,lawn).mul(1.4).add(1))
   if(port){
     // Between the quays of Vigo the edge is rubble mound, not a beach:
     // grey blocks with dark gaps, green and wet at the bottom.
@@ -164,7 +167,7 @@ function shoreCover(photo:ReturnType<typeof landCover>['colour'],datum:ReturnTyp
     const ground=mix(deep.mul(fine.mul(.5).add(.75)),wall,smoothstep(.035,.075,rise).mul(smoothstep(18,26,q.y).oneMinus()))
     return mix(ground,stone,smoothstep(1.2,2.6,q.y).oneMinus())
   }
-  return mix(mix(deep,photo,sand),stone,foot.mul(sand.oneMinus()))
+  return mix(mix(deep,photo.mul(grain.r.mul(.5).add(.94)),sand),stone,foot.mul(sand.oneMinus()))
 }
 
 // Ground under a photograph of 0.75 m to the pixel. It decides what grows

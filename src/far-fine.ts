@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {attribute,materialColor,max,mix,normalLocal,positionLocal,smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
 import {decode,type Grid} from './height-field.ts'
 import {landTile} from './land-cover.ts'
+import {groundGrain} from './ground-grain.ts'
 import {bentNormal,rockFace} from './rock-face.ts'
 import {skyShare} from './daylight.ts'
 import {stamped} from './assets.ts'
@@ -151,8 +152,8 @@ function limestone(map:T.Texture,place:FinePlace,sky:T.Color){
     const beach=level.mul(bright).mul(smoothstep(4.5,2.2,q.y))
     const earth=photo.mul(vec3(.70,.61,.48)).mul(ground(roca,23).b.mul(.5).add(.62))
     const soil=smoothstep(.86,.96,n.y).mul(grown.oneMinus())
-    const wet=smoothstep(.15,.7,q.y.sub(datum)).oneMinus()
-    colour=mix(mix(colour,earth,soil.mul(.75)),mix(vec3(.74,.65,.50),vec3(.46,.38,.27),wet),beach)
+    const wet=smoothstep(.15,.7,q.y.sub(datum)).oneMinus(),{grain}=groundGrain()
+    colour=mix(mix(colour,earth.mul(grain.b.mul(1.3).add(1)),soil.mul(.75)),mix(vec3(.68,.595,.455),vec3(.46,.38,.27),wet).mul(grain.r.mul(.42).add(1)),beach)
   }
   m.colorNode=colour.max(.004)
   // Sunlit ground and sea warm the faces in the shade, as on the houses.

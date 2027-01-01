@@ -5,6 +5,7 @@ import {cragMeshes} from './far-crags.ts'
 import {drawFine,loadFine} from './far-fine.ts'
 import {dredge} from './formentera-site.ts'
 import {landCover,landTile} from './land-cover.ts'
+import {groundGrain,tuft} from './ground-grain.ts'
 import {bentNormal,rockFace} from './rock-face.ts'
 import {heathColour} from './martino-land.ts'
 import {reliefShade} from './relief.ts'
@@ -63,16 +64,22 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const photo=materialColor.rgb,cover=landCover(photo),light=photo.dot(vec3(.3,.6,.1))
     const broad=texture(landTile('roca'),q.xz.div(61)).b,fine=texture(landTile('roca'),q.xz.div(13)).b
     const ragged=broad.sub(.5).mul(5),rise=normalLocal.y.oneMinus()
-    const green=smoothstep(-.004,.022,photo.g.sub(max(photo.r,photo.b)))
+    // The photograph was filled in over the sea with the dull tone of its
+    // edge. Low ground by the water is shore, never scrub: sand where it
+    // lies flat, as dark as it was seen, and bare rock where it climbs.
+    const awash=smoothstep(1.3,3.4,q.y.add(ragged.mul(.35))).oneMinus().mul(smoothstep(.05,.10,light))
+    const green=smoothstep(-.004,.022,photo.g.sub(max(photo.r,photo.b))).mul(awash.oneMinus())
+    const {broad:stain,fine:speck,grain:ground}=groundGrain()
     // Flat pale ground by the water is a beach and keeps its own white.
-    const sand=smoothstep(.30,.42,light).mul(smoothstep(.006,.022,rise).oneMinus()).mul(smoothstep(4,8,q.y).oneMinus())
+    const sand=smoothstep(.30,.42,light.add(stain.r.mul(.10))).max(awash)
+      .mul(smoothstep(.006,.022,rise).oneMinus()).mul(smoothstep(4,8,q.y).oneMinus())
     const foot=smoothstep(3.5,9,q.y.add(ragged)).oneMinus().mul(smoothstep(.004,.03,rise)).mul(green.mul(.6).oneMinus())
     // Hardly any tide: a narrow dark belt of weed at the very edge.
     const damp=smoothstep(.05,.75,q.y.sub(datum).add(ragged.mul(.07))).oneMinus()
     const wet=mix(vec3(1),vec3(.40,.39,.33),damp)
     const stone=bare.mul(broad.mul(.9).add(.45)).mul(fine.mul(1.05).add(.42)).mul(wet)
-    const grain=fine.mul(.16).add(.92)
-    const beach=mix(vec3(.80,.74,.62),vec3(.55,.49,.38),damp).mul(grain)
+    const grain=fine.mul(.16).add(.92).add(ground.r.mul(.42))
+    const beach=mix(vec3(.66,.575,.435),vec3(.40,.345,.26),damp).mul(grain).mul(smoothstep(.08,.34,light).mul(.42).add(.58))
     // Flown at noon, the photograph is paler than the hills seen from a boat.
     const deep=mix(vec3(light),cover.colour,.92).max(.004).mul(mix(.66,.90,smoothstep(.25,.6,light)))
     // Close by, the photograph only says what grows where: scrub and bare
@@ -90,7 +97,10 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const showing=steep.max(smoothstep(.25,.38,light).mul(.7)).mul(green.mul(.45).oneMinus()),living=mix(scrub,scan,showing)
     // Roads and roofs smear on steep ground; joints of the rock hide it.
     const close=smoothstep(.5,2.2,fwidth(q.x).add(fwidth(q.z))).oneMinus()
-    const textured=deep.mul(mix(1,fine.mul(.5).add(.75),close.mul(green.oneMinus())))
+    // Open earth: gravel and dry tufts that the photograph melts together.
+    const clump=smoothstep(.03,.13,speck.g.add(stain.g.mul(1.2)).add(green.mul(.1))).mul(smoothstep(.004,.03,rise)).mul(smoothstep(900,200,positionView.length()))
+    const soil=deep.mul(mix(1,fine.mul(.5).add(.75),close.mul(green.oneMinus()))).mul(mix(ground.b,ground.g,green).mul(1.5).add(1))
+    const textured=mix(soil,tuft.mul(ground.g.add(1)),clump.mul(.55))
     const body=mix(mix(textured,living,nearby.mul(.82)),mix(stone,scan.mul(wet),smoothstep(1500,350,positionView.length())),foot)
     const rocky=showing.mul(nearby).max(foot).mul(sand.oneMinus())
     m.colorNode=mix(body,beach,sand).mul(gain)

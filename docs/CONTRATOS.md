@@ -258,6 +258,10 @@ Mientras dura el gesto navega una copia del cuerpo con dedos articulados; de pie
 
 ## Roca de los acantilados
 
+El grano del suelo cercano sale de [ground-grain.ts](../src/ground-grain.ts): dos muestras de una textura con arena, hierba y tierra en sus tres canales. Solo aclara y oscurece la foto aérea, con media neutra, para que se apague sola al alejarse. En Creus e Ibiza el terreno bajo y llano junto al agua es siempre orilla, nunca monte, porque la foto se rellenó sobre el mar con el tono de su borde.
+
+Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y terrazas se calcula en el sombreador con la línea de la vista y la del sol (`sunward` y `sunShare`, de [daylight.ts](../src/daylight.ts)), sin triángulos. Cada pared lleva en `front` sus plantas, el ancho del vano, la altura de la planta y si es bloque o tiene teja; quien use `homesMaterial` sin ese atributo, como Dalt Vila y Sant Antoni, obtiene vanos de 3,3 m y ninguna terraza hundida.
+
 `rockFace` (`src/rock-face.ts`) da grano, grietas y relieve de una piedra fotografiada; el color lo pone cada costa. Se mezclan las muestras, nunca las coordenadas. El empuje del relieve va en ejes del mundo y se suma al del monte antes de `bentNormal`. En Creus e Ibiza, las piedras sueltas toman el color de la foto aérea que tienen debajo (`groundTint`, en `coast-rocks.ts`); las de Galicia conservan el suyo.
 
 ## Mapas fuera de Galicia
