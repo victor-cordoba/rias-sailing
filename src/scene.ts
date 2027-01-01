@@ -63,6 +63,7 @@ import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
 import {seaSurface} from './sea-surface.ts'
 import {belowWater} from './submarina.ts'
+import {portNear} from './submarina-luz.ts'
 import {seaOrder} from './dry-well.ts'
 import {followSeabed,prepareSeabed} from './seabed.ts'
 import {dredge} from './shoals.ts'
@@ -704,13 +705,19 @@ export async function makeScene(){
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
     const atSea=(lensGate?.detached||shoot)?swell(camera.position.x,camera.position.z):undefined
-    const emerge=atSea!==undefined&&camera.position.y<atSea+.035
-      ?(dive??=belowWater(scene,sea,surface,sun))({camera,level,height:atSea,time:s.time}):undefined
+    const dryNear=camera.near,gap=atSea===undefined?Infinity:camera.position.y-atSea
+    if(gap<2){
+      const near=portNear(dryNear,gap,camera.projectionMatrix.elements)
+      if(near!==dryNear){camera.near=near;camera.updateProjectionMatrix()}
+    }
+    const emerge=atSea!==undefined&&gap<.10
+      ?(dive??=belowWater(scene,sea,surface,sun))({camera,level,height:atSea,time:s.time,swell}):undefined
     const ev=renderer.toneMappingExposure
     if(lensGate)renderer.toneMappingExposure=ev*lensGate.gain
     try{renderer.render(scene,camera)}finally{
       if(lensGate)renderer.toneMappingExposure=ev
       emerge?.()
+      if(camera.near!==dryNear){camera.near=dryNear;camera.updateProjectionMatrix()}
     }
     // Sample before Three's next animation tick can clear the counters.
     triangles=renderer.info.render.triangles

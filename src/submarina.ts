@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import {cameraPosition,mix,modelPosition,output,positionLocal,positionWorld,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {cameraPosition,densityFogFactor,mix,modelPosition,output,positionLocal,positionWorld,screenUV,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import type {Flow} from './shader-node.ts'
 import type {seaSurface} from './sea-surface.ts'
 import {bubbles} from './bubbles.ts'
@@ -7,17 +7,23 @@ import {photoTile} from './martino-land.ts'
 import {groundAt,submergedChart} from './seabed.ts'
 import {skyShare,sunShare} from './daylight.ts'
 import {galicia} from './world.ts'
-import {criticalCos,immersion,seabedLimit,veil,waterColumn,waterIndex} from './submarina-luz.ts'
+import {criticalCos,portDepths,seabedLimit,veil,waterColumn,waterIndex} from './submarina-luz.ts'
 
 type Sea=T.Mesh<T.BufferGeometry,T.MeshPhysicalNodeMaterial>
 type Surface=ReturnType<typeof seaSurface>
-type Context={camera:T.PerspectiveCamera,level:number,height:number,time:number}
+type Context={camera:T.PerspectiveCamera,level:number,height:number,time:number,swell:(x:number,z:number)=>number}
 
-// Built on the first dive. This adds no surface pass, framebuffer, network
-// request or new simulation clock. Other cameras keep the normal atmosphere.
+// Built on the first dive. The split view shares the surface geometry,
+// shadow, clock and depth buffer. Dry cameras keep the normal atmosphere.
 export function belowWater(scene:T.Scene,sea:Sea,surface:Surface,light:T.Vector3){
   const extinction=uniform(new T.Vector3()),water=uniform(new T.Color())
-  const tide=uniform(0),clock=uniform(0),sun=uniform(light),amount=uniform(1)
+  const tide=uniform(0),clock=uniform(0),sun=uniform(light)
+  const haze=uniform(new T.Color()),density=uniform(0),corners=uniform(new T.Vector4())
+  // The front of the lens meets the actual wave. Only the part under
+  // water loses the sky. A 2 mm meniscus softens the air/water boundary.
+  const left=mix(corners.x,corners.z,screenUV.y),right=mix(corners.y,corners.w,screenUV.y)
+  const film=mix(left,right,screenUV.x).toVar()
+  const wet=smoothstep(-.001,.001,film)
   const span=positionWorld.sub(cameraPosition),range=span.length().max(.001).toVar()
   const ray=span.div(range).toVar()
   const depth=tide.sub(positionWorld.y).max(0)
@@ -39,7 +45,8 @@ export function belowWater(scene:T.Scene,sea:Sea,surface:Surface,light:T.Vector3
   const gather=pool.min(net).mul(smoothstep(.1,.7,depth)).mul(smoothstep(3,9,depth).oneMinus()).mul(sunShare)
   const down=extinction.mul(depth.negate()).exp().mul(gather.mul(1.4).add(.78))
   const colour=travel(output.rgb.mul(down))
-  const volume=vec4(mix(output.rgb,colour,amount),output.a)
+  const aerial=mix(output.rgb,haze,densityFogFactor(density))
+  const volume=vec4(mix(aerial,colour,wet),output.a)
 
   const underside=surface.material('balanced',normal=>{
     // Snell's window. Each individual facet can refract the sky or
@@ -58,6 +65,15 @@ export function belowWater(scene:T.Scene,sea:Sea,surface:Surface,light:T.Vector3
     const inside=water.mul(mirror.y.mul(.63).add(1.04))
     return travel(mix(inside,window,open))
   })
+
+  // When part of the window is wet, both faces of the sea can be in
+  // view. Keep the original top and draw only the reversed faces last.
+  underside.side=T.BackSide
+  const back=new T.Mesh(sea.geometry,underside)
+  back.name='Inmersión · envés de las olas'
+  back.renderOrder=sea.renderOrder+.5
+  back.visible=false
+  sea.add(back)
 
   // A local bottom, sampled in metres from the same chart as the anchor.
   // The lattice snaps by a whole cell. Triangle edges stay in the same
@@ -87,6 +103,7 @@ export function belowWater(scene:T.Scene,sea:Sea,surface:Surface,light:T.Vector3
   floor.name='Inmersión · fondo de la carta'
   const horizonMat=new T.MeshBasicNodeMaterial({side:T.BackSide,fog:false})
   horizonMat.colorNode=scattering
+  horizonMat.maskNode=film.greaterThan(0)
   const reach=86
   const shell=new T.Mesh(new T.SphereGeometry(reach,32,16),horizonMat)
   shell.name='Inmersión · luz dispersada'
@@ -96,41 +113,49 @@ export function belowWater(scene:T.Scene,sea:Sea,surface:Surface,light:T.Vector3
   group.visible=false
   scene.add(group)
 
-  return function enter({camera,level,height,time}:Context){
+  return function enter({camera,level,height,time,swell}:Context){
     const eye=camera.position,originalY=eye.y
     const chart=groundAt(eye.x,eye.z,level)
     eye.y=seabedLimit(eye.y,level,chart.depth)
-    const wet=immersion(eye.y,height)
-    if(!wet){
+    function releaseEye(){
       eye.y=originalY
-      return
+      camera.updateMatrixWorld()
     }
+    if(eye.y!==originalY)camera.updateMatrixWorld()
+    const fully=height-eye.y>.10
+    const glass=fully?undefined:portDepths(camera.matrixWorld.elements,camera.projectionMatrix.elements,camera.near,swell)
+    if(glass&&Math.max(...glass)<=-.001)return eye.y===originalY?undefined:releaseEye
+    if(glass)corners.value.set(...glass)
+    else corners.value.setScalar(1)
+    const split=!!glass&&Math.min(...glass)<.001
+    if(scene.fog instanceof T.FogExp2){
+      haze.value.copy(scene.fog.color)
+      density.value=scene.fog.density
+    }else density.value=0
     const column=waterColumn(eye.x,galicia),mist=column.turbid
     extinction.value.set(column.red,column.green,column.blue)
     const gain=veil(level-eye.y,column.green*.8)*skyShare.value
     water.value.setRGB(.006-.002*mist,.126-.037*mist,galicia?.154-.084*mist:.207).multiplyScalar(gain)
-    amount.value=wet
     tide.value=level
     clock.value=time
-    const {far,near}=camera,previous=scene.fogNode,top=sea.material
-    camera.far=reach+2
-    camera.near=.025
+    const {far}=camera,previous=scene.fogNode,top=sea.material
+    if(!split)camera.far=reach+2
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
     shell.position.copy(eye)
     floor.position.set(Math.round(eye.x/1.5)*1.5,0,Math.round(eye.z/1.5)*1.5)
     group.visible=true
     scene.fogNode=volume
-    if(height>eye.y)sea.material=underside
+    if(split)back.visible=true
+    else sea.material=underside
     return ()=>{
       group.visible=false
+      back.visible=false
       scene.fogNode=previous
       sea.material=top
-      eye.y=originalY
       camera.far=far
-      camera.near=near
       camera.updateProjectionMatrix()
-      camera.updateMatrixWorld()
+      releaseEye()
     }
   }
 }

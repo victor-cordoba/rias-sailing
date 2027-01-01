@@ -19,7 +19,13 @@ if(INMERSION==='1'){
   const {sumergida:under}=shots
   for(const id of Object.keys(shots))delete shots[id]
   const water=JSON.parse(await readFile(new URL('rande-inmersion-vistas.json',import.meta.url),'utf8'))
-  for(const [id,overrides] of Object.entries(water))shots[id]={...under,...overrides}
+  if(process.env.LINEA==='1'){
+    // Desplazamiento de la lente en milímetros sobre el triángulo de agua
+    // que pasa bajo el ojo. Hora, casco y eje de visión no cambian.
+    const mm=(process.env.ALTURAS??'150 60 36 34 24 14 6 1 -1 -6 -14 -24 -34 -36 -60 -150').split(/\s+/).map(Number)
+    assert.ok(mm.length>1&&mm.length<=300&&mm.every(n=>Number.isFinite(n)&&Math.abs(n)<=3000))
+    mm.forEach((offset,i)=>{shots['agua-'+String(i).padStart(3,'0')]={...under,sobreOla:offset/1000}})
+  }else for(const [id,overrides] of Object.entries(water))shots[id]={...under,...overrides}
 }
 const [out,...names]=process.argv.slice(2)
 assert.ok(out,'Indica un directorio de salida')
@@ -70,6 +76,12 @@ try{
         camera.position.set(...shot.ojo)
         camera.up.set(0,1,0)
         camera.lookAt(...shot.mira)
+        if(shot.sobreOla!==undefined){
+          const x=camera.position.x-Math.round(s.x*2)*.5,z=camera.position.z-Math.round(s.z*2)*.5
+          const h=env.seaGrid.surfaceY(x,z)
+          if(!Number.isFinite(h))throw Error('La cámara no está sobre la malla de olas')
+          camera.position.y=h+shot.sobreOla
+        }
         camera.near=.15
         camera.zoom=1
       }
@@ -169,11 +181,16 @@ try{
     await page.waitForLoadState('networkidle')
     assert.deepEqual(maps,[],'Los mapas de Coto Wagner se pidieron desde el Náutico')
   }
+  let previousPort=false
   for(const name of names.length?names:Object.keys(shots)){
     const shot=shots[name]
     await page.evaluate(f=>window.pose(f),shot)
     let warmup
-    for(let i=0;i<24;i++){
+    // En una serie de la línea de agua no se mueve el barco ni se carga
+    // otra celda. Asentar solo la primera vez y conservar un dibujo por foto.
+    const continued=shot.sobreOla!==undefined&&previousPort
+    if(shot.sobreOla!==undefined)previousPort=true
+    for(let i=0;!continued&&i<24;i++){
       const meta=await page.evaluate(()=>window.capture(false))
       await page.waitForLoadState('networkidle')
       if(i===1&&+ASENTAR){

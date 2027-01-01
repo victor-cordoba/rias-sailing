@@ -34,3 +34,25 @@ export function seabedLimit(y:number,seaLevel:number,depth:number){
 export function veil(depth:number,coefficient:number){
   return Math.exp(-Math.max(0,depth)*coefficient)
 }
+
+// The near plane is the glass of the housing. The normal .15 m clip can
+// cut off the sea as the camera descends. Keep the whole glass above water
+// until the lens is close enough for a split view, including a wide FOV.
+export function portNear(near:number,gap:number,projection:ArrayLike<number>){
+  const corner=Math.hypot(1,(1+Math.abs(projection[8]))/projection[0],(1+Math.abs(projection[9]))/projection[5])
+  return Math.min(near,Math.max(Math.min(.025,.048/corner),gap/(1.8*corner)))
+}
+
+// Water over each corner of the actual projection, in metres. Use local
+// axes from the pose rather than the horizon roll of the boat. Return in
+// screen order (top left, top right, bottom left, bottom right).
+export function portDepths(world:ArrayLike<number>,projection:ArrayLike<number>,near:number,surface:(x:number,z:number)=>number){
+  function sample(u:number,v:number){
+    const x=(u+projection[8])*near/projection[0],y=(v+projection[9])*near/projection[5]
+    const wx=world[12]+world[0]*x+world[4]*y-world[8]*near
+    const wy=world[13]+world[1]*x+world[5]*y-world[9]*near
+    const wz=world[14]+world[2]*x+world[6]*y-world[10]*near
+    return surface(wx,wz)-wy
+  }
+  return [sample(-1,1),sample(1,1),sample(-1,-1),sample(1,-1)] as const
+}
