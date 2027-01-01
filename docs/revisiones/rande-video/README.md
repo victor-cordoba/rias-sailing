@@ -28,16 +28,30 @@ El plano arranca 31,44 m antes del eje. La mayor variación de luz y el giro má
 
 Se revisaron fotogramas y hojas de contacto. La comprobación automática decodificó las 540 imágenes y las dos pistas completas. Se conservaron las cuatro teselas, sin imágenes planas ni repetidas. Cada imagen corresponde a dos pasos de física. Los 30 fotogramas por segundo describen el MP4. En Cloud, con WebGPU por software, dos núcleos de baja prioridad y otras pruebas en marcha, la precarga llevó 79 s y las imágenes 3.652 s. Queda medir la navegación en dispositivos reales.
 
-### Dos mezclas sobre el mismo plano
+### Escucha original y revisiones sobre el mismo plano
 
 La mezcla original vinculaba el filtro de la rodadura al eco del casco. Al comenzar la toma, el barco recibe poco eco y la calzada todavía oculta los vehículos. En 540 imágenes se trazaron 11.934 rayos al centro de los techos situados a menos de 340 m. Todos encontraron primero la estructura. La revisión calcula por carril la diferencia entre el trayecto directo y el que pasa por el canto de la losa. Así se atenúan los agudos antes de entrar en la sombra del puente, sin cambiar la respuesta del casco.
 
 | MP4 de 18 s | SHA-256 del archivo, primeros 12 caracteres | Nivel integrado | Pico verdadero |
 | --- | --- | --- | --- |
 | Original de `1c9f34b5` | `1174ed024820` | −20,8 LUFS | −10,0 dBTP |
-| Con atenuación por calzada | `bcc2a9f6c586` | −20,9 LUFS | −10,3 dBTP |
+| Con atenuación por calzada en `ca367ad9` | `bcc2a9f6c586` | −20,9 LUFS | −10,3 dBTP |
+| Mezcla final con el trayecto oblicuo | `c2940c5c48cd` | −20,9 LUFS | −10,7 dBTP |
 
-Ambos usan la misma pista H.264 de 960 × 540, con idéntica huella de vídeo `e7ec7c0dc043…`. El audio es AAC estéreo a 48 kHz. Para medir el cambio se restó de cada WAV su control sin puente y se comparó la energía de los tres primeros segundos con filtros Butterworth de orden 6. La banda de 800 a 1.600 Hz baja 2,90 dB y la de 1.800 a 6.000 Hz baja 3,76 dB. Entre los segundos 8 y 14, la diferencia en ambas bandas queda por debajo de 0,01 dB.
+Se conservó la misma pista H.264 de 960 × 540 sin recodificar, con idéntica huella de vídeo `e7ec7c0dc043…`. El audio es AAC estéreo a 48 kHz. Para comparar la mezcla original con la definitiva se restó de cada WAV su control sin puente y se midió la energía de los tres primeros segundos con filtros Butterworth de orden 6. La banda de 800 a 1.600 Hz baja 2,90 dB y la de 1.800 a 6.000 Hz baja 3,74 dB. Entre los segundos 8 y 14, la diferencia en ambas bandas queda por debajo de 0,01 dB.
+
+### Del borde de la calzada a la rueda
+
+En los primeros 147 fotogramas el techo queda a un lado. El sonido recorre la diagonal hasta el canto inferior del ala, a 20,24 m del eje. Antes se calculaba solo la distancia vertical. Para comprobar la aproximación se lanzaron 37 rayos por sección, desde la altura del oído hacia la malla. Se tomó la distancia más corta hasta los puntos alcanzados.
+
+| Prueba | Resultado |
+| --- | --- |
+| Diferencia absoluta frente a la sección muestreada | De 5,62 ms de media y 15,15 ms de máximo a 0,026 y 0,042 ms, respectivamente. |
+| Impulso de Web Audio con el oído a 35 m del eje y cota de 2,70 m | Antes se medían 254,81 y 525,38 ms. Ahora los dos retornos llegan a 268,94 y 539,52 ms. En el eje a cota de 2,05 m se conservan los 265,29 y 542,56 ms del [control original](../rande-audio/). |
+| Plano completo con movimiento del barco | El retardo calculado cambia como máximo 0,231 ms entre imágenes en el primer retorno y 0,303 ms en el segundo. |
+| [Cruce en ambos sentidos](../../../tests/rande-audio-eco.test.mjs) a 2,85 m/s, oído a cota fija de 2,70 m, 30 Hz | En cada ala, desde 44 hasta 11,73 m del eje o al revés, el cambio máximo entre imágenes es 0,2641 ms. Justo en el canto exterior de 21,55 m es 0,0162 ms. Al invertir el recorrido coinciden las 961 parejas de retardos. |
+
+Estas medidas contrastan la síntesis con el modelo del juego. En las 361 posiciones con una superficie directamente encima, la diferencia media frente al rayo vertical es 4,38 ms y alcanza 16,38 ms en las vigas. El cálculo suaviza los cambios de sección para evitar saltos de tono. Falta una grabación estéreo autorizada desde la cubierta, con altura, posición, marea y viento conocidos y una señal reconocible del propio barco. Permitirá contrastar la intensidad y el decaimiento del eco sobre el agua y bajo el acero.
 
 ## Preparar y repetir
 

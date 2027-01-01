@@ -67,10 +67,10 @@ try{
     const {rande}=await import('/src/navigation.ts'),{SeascapeAudio}=await import('/src/seascape-audio.ts')
     const eye={...rande,y:2.05}
     // Tres escuchas idénticas salvo el giro de cabeza o un impulso en cubierta.
-    async function probe(direction,pulse=false){
+    async function probe(direction,pulse=false,listener=eye){
       const ctx=new OfflineAudioContext(2,rate,rate),hull=ctx.createGain()
       const bridge=randeAudio(ctx,hull,ctx.destination)
-      bridge.update(24,direction,eye)
+      bridge.update(24,direction,listener)
       if(pulse){
         const impulse=ctx.createBufferSource()
         impulse.buffer=ctx.createBuffer(1,128,rate)
@@ -90,7 +90,14 @@ try{
       reverseError=Math.max(reverseError,Math.abs(left[i]-backR[i]),Math.abs(right[i]-backL[i]))
       direction+=left[i]**2-right[i]**2
     }
-    const arrival=after=>pulse.findIndex((v,i)=>i>after*rate&&Math.abs(v-left[i])>.00005)/rate-.125
+    const arrival=(after,signal=pulse,control=left)=>signal.findIndex((v,i)=>i>after*rate&&Math.abs(v-control[i])>.00005)/rate-.125
+    // A 35 m del eje el intradós queda a un lado de la rueda. Medir el
+    // sonido que ha recorrido el grafo, restando el tráfico sin impulso.
+    const angle=rande.bearing*Math.PI/180
+    const edge={x:rande.x+35*Math.cos(angle),z:rande.z+35*Math.sin(angle),y:2.7}
+    const [quiet]=await probe(sight,false,edge),[hit]=await probe(sight,true,edge)
+    const field=randeField(24,sight,edge)
+    const wing={delay:field.delay,water:field.water,first:arrival(.125,hit,quiet),second:arrival(.55,hit,quiet)}
     // Se activa por primera vez y se reanuda tras pausa, volumen cero y apagado.
     const ctx=new OfflineAudioContext(2,2*rate,rate),output={running:false,level:.6,graph:{ctx,out:ctx.destination}}
     const audio=new SeascapeAudio(output)
@@ -113,13 +120,14 @@ try{
     }
     const {delay,water}=randeField(24,sight,eye)
     const far=[left,right,pulse].every(channel=>channel.subarray(.8*rate).every(v=>v===0))
-    return {reverseError,direction:direction/rate,delay,water,far,
+    return {reverseError,direction:direction/rate,delay,water,far,wing,
       first:arrival(.125),second:arrival(.55),peaks}
   },{rate,sight})
   assert.ok(checks.reverseError<.00003&&checks.direction>0,JSON.stringify(checks))
   assert.ok(checks.far,'Se sigue oyendo el tráfico lejos del puente')
-  assert.ok(Math.abs(checks.first-checks.delay)<.001&&Math.abs(checks.second-checks.delay-checks.water)<.001,
-    JSON.stringify(checks))
+  for(const p of [checks,checks.wing]){
+    assert.ok(Math.abs(p.first-p.delay)<.001&&Math.abs(p.second-p.delay-p.water)<.001,JSON.stringify(p))
+  }
   assert.deepEqual(checks.peaks.map(v=>v>0),[false,true,false,true,false,true,false,true])
 
   // Misma semilla para los sonidos ambientales en ambas tomas. Solo cambia

@@ -76,8 +76,10 @@ export function randeField(time:number,sight:number,ear?:RandeListener){
     return {level:Math.sqrt(power)*transmission,pan:side/total,truck:lorry/total,occlusion:cover+(1-cover)*screen/total,
       engine:lorry?engine/lorry:1,doppler:sound/(sound+velocity/total)}
   })
-  // Ida y vuelta al intradós y segundo rebote entre agua y tablero.
-  const delay=2*Math.min(65,Math.max(1,clearance))/sound
+  // Al salir de la vertical, el eco recorre la diagonal hasta el canto
+  // inferior del ala de rande-detail. El segundo rebote es entre agua y ala.
+  const path=off>20.24&&clearance>0?Math.hypot(clearance,off-20.24):clearance
+  const delay=2*Math.min(65,Math.max(1,path))/sound
   const water=2*Math.min(65,Math.max(1,ceiling-waterLevel))/sound
   return {voices,cover,transmission,delay,water}
 }
