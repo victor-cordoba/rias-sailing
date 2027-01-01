@@ -1,4 +1,4 @@
-"""Rebuild Coto Wagner from the live instances. See docs/revisiones/rande-cargadero."""
+"""Rebuild Rande structures from live instances. Defaults to Coto Wagner."""
 import json
 import math
 import sys
@@ -102,8 +102,9 @@ for name, shot in data["shots"].items():
     camera.lens = 12 / math.tan(math.radians(shot["fov"]) / 2)
     camera.clip_end = 5000
 
-scene.camera = cameras.objects["desde-meirande"]
-bpy.ops.wm.save_as_mainfile(filepath=str(folder / "Coto-Wagner-Rande.blend"))
+scene.camera = cameras.objects[data.get("first", "desde-meirande")]
+model = Path(data.get("model", "Coto-Wagner-Rande.blend")).name
+bpy.ops.wm.save_as_mainfile(filepath=str(folder / model))
 bpy.context.view_layer.material_override = material("Arcilla", (.26, .26, .26))
 for name in names or data["shots"]:
     scene.camera = cameras.objects[name]
