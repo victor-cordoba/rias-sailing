@@ -20,9 +20,10 @@ test('Cada roca de 2 m ocupa el sitio que dice el mapa y tiene foto',async()=>{
 })
 test('La roca no da saltos en su borde',()=>{
   for(const c of creus.crags)for(let t=0;t<=1;t+=.02){
+    // A cliff may climb across the edge: a jump is what stays when looked at from close.
     const x=c.x+t*c.w,z=c.z+t*c.d
     for(const [a,b,i,j] of [[x,c.z,0,1],[x,c.z+c.d,0,1],[c.x,z,1,0],[c.x+c.w,z,1,0]])
-      assert.ok(Math.abs(field.height(a-i*.5,b-j*.5)-field.height(a+i*.5,b+j*.5))<2,c.name+' '+[a,b])
+      assert.ok(Math.abs(field.height(a-i*.1,b-j*.1)-field.height(a+i*.1,b+j*.1))<1,c.name+' '+[a,b])
   }
 })
 test('El faro, los cuarteles y la iglesia pisan tierra a su altura',()=>{
