@@ -1,9 +1,11 @@
 import * as T from 'three/webgpu'
-import {materialColor,positionWorld,smoothstep,vec3} from 'three/tsl'
+import {attribute,color,positionWorld,select,smoothstep,vec3} from 'three/tsl'
 import {nightfall} from './daylight.ts'
 import {approach} from './approach.ts'
 import {roadLength as length,roadY as road} from './rande-traffic.ts'
 import {buildVehicles} from './rande-vehiculos.ts'
+import {buildRoad} from './rande-calzada.ts'
+import {railFinish} from './rande-calzada-firme.ts'
 import {pylonTop as top,portalTop,sidePostTop} from './rande-elevacion.ts'
 import {buildSoffit} from './rande-detail.ts'
 import {bridgeFinishes,pierSection} from './rande-detail-surface.ts'
@@ -14,7 +16,7 @@ import {rande as centre,halfSpan,type Obstacle} from './navigation.ts'
 const end=length/2, tower=halfSpan, anchor=tower+147
 const rad=Math.PI/180
 type Point=[number,number,number]
-type Part={matrix:T.Matrix4,color:number}
+type Part={matrix:T.Matrix4,color:number,rail?:[number,number]}
 
 export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
   const bridge=new T.Group()
@@ -43,7 +45,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
         tmp.rotation.set(0,-Math.atan2(dz,dx),Math.atan2(dy,Math.hypot(dx,dz)),'YXZ')
         tmp.scale.set(Math.hypot(dx,dy,dz)+.06+d*.5*Math.abs(a.yaw-b.yaw),h,d)
         tmp.updateMatrix()
-        boxes.push({matrix:tmp.matrix.clone(),color})
+        boxes.push({matrix:tmp.matrix.clone(),color,rail:y>road&&h>.6?[start,finish]:undefined})
       }
       strip(-anchor,anchor)
       for(let a=anchor;a<end;a+=18){
@@ -82,17 +84,16 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
   const finishes=bridgeFinishes()
   buildSoffit(bridge,tower,anchor,finishes.steel)
   block(0,road-.45,0,length,.8,23.46,concrete)
-  block(0,road-.05,0,length,.1,19,0x444950)
+  const asphalt=buildRoad(anchor)
+  bridge.add(asphalt.mesh)
   block(0,road+.42,0,length,.84,.65,recess)
   for(const side of [-1,1]){
     const outer=side*18
     block(0,road-.35,outer,length,.6,7.1,concrete)
-    block(0,road-.05,outer,length,.1,6.35,0x444950)
     for(const z of [9.3,14.65,21.35]){
-      const rail=z===21.35?0x275d8b:steel
-      block(0,road+.38,z*side,length,.76,.33,z===21.35?rail:edge)
+      const rail=z>14?0x275d8b:steel
+      block(0,road+.38,z*side,length,.76,.33,z>14?rail:edge)
       block(0,road+1.05,z*side,length,.12,.16,rail)
-      for(let x=-end+5;x<end;x+=8)block(x,road+.88,z*side,.14,.34,.14,rail)
     }
   }
   // In the oblique view from shore the pale widening portal frames a
@@ -108,10 +109,12 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
   const portalGeometry=new T.ExtrudeGeometry(cap,{depth:5.62,bevelEnabled:false,curveSegments:24})
   // After dark the deck projectors wash the new stays and the pale portals.
   // The four outermost stays are the brightest. Source noted in GEODATA.md.
-  function washed(power:number,reach:number){
-    const m=new T.MeshStandardNodeMaterial({color:porcelain,roughness:.66})
-    const fade=smoothstep(road-6,road+reach,positionWorld.y).oneMinus().mul(.85).add(.15)
-    m.emissiveNode=materialColor.rgb.mul(vec3(.9,.95,1)).mul(fade).mul(power).mul(nightfall)
+  function washed(power?:number,reach?:number){
+    const m=new T.MeshStandardNodeMaterial({color:power===undefined?0xffffff:porcelain,roughness:.66})
+    const projector=attribute('randeWash','vec2')
+    if(power===undefined)m.roughnessNode=select(projector.x.greaterThan(0),.66,.79)
+    const fade=smoothstep(road-6,reach?road+reach:projector.y,positionWorld.y).oneMinus().mul(.85).add(.15)
+    m.emissiveNode=color(porcelain).mul(vec3(.9,.95,1)).mul(fade).mul(power??projector.x).mul(nightfall)
     return m
   }
   const finish=washed(.1,90)
@@ -196,8 +199,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
 
   // Lotes compartidos de los accesos, pilonos y tirantes.
   const unit=new T.BoxGeometry()
-  const material=new T.MeshStandardMaterial({roughness:.79})
-  function batch(geometry:T.BufferGeometry,parts:Part[],finish:T.Material=material){
+  function batch(geometry:T.BufferGeometry,parts:Part[],finish:T.Material){
     const mesh=new T.InstancedMesh(geometry,finish,parts.length)
     parts.forEach(({matrix,color},i)=>{
       mesh.setMatrixAt(i,matrix)
@@ -208,16 +210,20 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
     return mesh
   }
   batch(pierSection(),piers,finishes.concrete).name='Rande · hormigón de las pilas'
-  batch(unit,boxes)
-  const strand=new T.CylinderGeometry(1,1,1,6,1,true)
-  batch(strand,stays)
-  for(const [parts,light] of [[flood,washed(.22,60)],[marked,washed(.9,110)]] as const){
-    const mesh=new T.InstancedMesh(strand,light,parts.length)
-    parts.forEach(({matrix},i)=>mesh.setMatrixAt(i,matrix))
-    mesh.computeBoundingSphere()
-    bridge.add(mesh)
+  batch(unit,boxes,railFinish(unit,boxes))
+  // Un lote para los dos planos de tirantes y los manguitos. La potencia
+  // nula mantiene el acero original más rugoso y sin emisión nocturna.
+  const all=[...stays,...flood,...marked]
+  const wash=new T.InstancedBufferAttribute(new Float32Array(2*all.length),2)
+  for(let i=0;i<all.length;i++){
+    if(i<stays.length)wash.setXY(i,0,road)
+    else if(i<stays.length+flood.length)wash.setXY(i,.22,road+60)
+    else wash.setXY(i,.9,road+110)
   }
+  const strand=new T.CylinderGeometry(1,1,1,6,1,true)
+  strand.setAttribute('randeWash',wash)
+  batch(strand,all,washed())
 
-  const animate=buildVehicles(bridge)
+  const animate=buildVehicles(bridge,asphalt.project)
   return Object.assign(animate,{structure:bridge})
 }

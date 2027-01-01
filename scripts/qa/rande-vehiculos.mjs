@@ -13,7 +13,9 @@ assert.ok(out,'Indica la carpeta de salida')
 const [width,height]=(process.env.SIZE||'960x540').split('x').map(Number)
 const base=process.env.BASE
 if(base)assert.match(base,/^[a-f0-9]{7,40}$/i)
-const previous=base&&execFileSync('git',['show',base+':src/rande.ts'],{encoding:'utf8'})
+const previous=base&&['src/rande.ts','src/night-lights.ts'].map(path=>({
+  path,code:execFileSync('git',['show',base+':'+path],{encoding:'utf8'})
+}))
 const t=28.21234
 const shots={
   mar:['noon',t,[75,2.3,152],[13,49.9,18],4.3],
@@ -32,11 +34,12 @@ const shots={
   referencia:['afternoon',19.53,[474,48.2,-4.95],[0,102.4,20.5],2*Math.atan(12/70)*180/Math.PI,8]
 }
 for(let i=0;i<6;i++)shots['paso-'+i]=['afternoon',t+(i-2.5)/12,[13,53,45],[13,50.3,18],22]
+if(process.env.CALZADA==='1')Object.assign(shots,(await import('./rande-calzada-vistas.mjs')).views)
 await mkdir(out,{recursive:true})
 const cacheDir=await mkdtemp(resolve(out,'.vite-'))
 const server=await createServer({configFile:false,cacheDir,
   plugins:previous?[{name:'rande-base',enforce:'pre',load(id){
-    if(id.endsWith('/src/rande.ts'))return previous
+    return previous.find(p=>id.endsWith('/'+p.path))?.code
   }}]:[],
   optimizeDeps:{entries:['src/scene.ts','src/sim.ts'],include:['three/webgpu','three/tsl']},
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null}})
