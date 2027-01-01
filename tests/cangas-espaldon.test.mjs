@@ -34,6 +34,8 @@ test('Cangas · los extremos del espaldón siguen las trece casetas y la coronac
   assert.ok(g.index.count/3<=1000)
   const bytes=Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,g.index.array.byteLength)
   assert.ok(bytes<=64*1024)
+  for(const attr of Object.values(g.attributes))assert.equal(attr.itemSize*attr.array.BYTES_PER_ELEMENT%4,0)
+  for(let i=0;i<g.attributes.color.count;i++)assert.equal(g.attributes.color.getW(i),1)
   const textures=new Set()
   for(const node of [material.colorNode,material.normalNode,material.roughnessNode]){
     node.traverse(n=>{if(n.isTextureNode)textures.add(n.value)})
