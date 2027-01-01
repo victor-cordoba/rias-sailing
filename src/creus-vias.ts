@@ -110,7 +110,7 @@ function wagons(){
   }
   const build=(fill:(k:ReturnType<typeof kit>)=>void)=>{
     const k=kit();fill(k)
-    for(const v of [-4.6,4.6]){k.add(new T.BoxGeometry(1.9,.5,3),grey,0,.75,v);for(const q of [-.95,.95])k.add(new T.CylinderGeometry(.46,.46,1.75,10).rotateZ(Math.PI/2),grey,0,.46,v+q)}
+    for(const v of [-4.6,4.6]){k.add(new T.BoxGeometry(1.9,.5,3),grey,0,.75,v);for(const q of [-.95,.95])k.add(new T.CylinderGeometry(.46,.46,1.75,7).rotateZ(Math.PI/2),grey,0,.46,v+q)}
     k.add(new T.BoxGeometry(2.5,.28,13.4),grey,0,1.15,0)
     return k.done('').children as T.Mesh[]
   }
@@ -178,16 +178,17 @@ export function creusVias(scene:T.Scene,height:Height){
         const a=along(t,run),b=along(t,run+9),k=rnd(run,s.x)<.12?3-kind:kind
         if(!patio.clear((a.x+b.x)/2,(a.z+b.z)/2))continue
         pose.position.set((a.x+b.x)/2,(a.y+b.y)/2+.1,(a.z+b.z)/2);pose.rotation.set(0,Math.atan2(b.x-a.x,b.z-a.z),0);pose.scale.set(1,1,1);pose.updateMatrix()
-        const key=k+','+Math.floor(a.z/900),l=liveries[k],c=l[Math.floor((rnd(run,s.z)<.3?rnd(run,7):tone)*l.length)]
+        const key=k+','+Math.floor(a.z/300),l=liveries[k],c=l[Math.floor((rnd(run,s.z)<.3?rnd(run,7):tone)*l.length)]
         rakes.has(key)?rakes.get(key)!.push({m:pose.matrix.clone(),c}):rakes.set(key,[{m:pose.matrix.clone(),c}])
       }
     }
     const ink=new T.Color()
+    // In short groups: the wheels show only to who is almost beside them.
     for(const [key,l] of rakes)for(const part of kinds[+key[0]]){
       const mesh=new T.InstancedMesh(part.geometry,part.material,l.length),plain=(part.material as T.MeshStandardMaterial).color.getHex()!==0xffffff
       l.forEach((q,i)=>{mesh.setMatrixAt(i,q.m);if(!plain)mesh.setColorAt(i,ink.setHex(q.c))})
       mesh.computeBoundingSphere();mesh.name='Vagones';mesh.receiveShadow=true
-      const {center}=mesh.boundingSphere!;root.add(mesh);sites.push({mesh,x:center.x,z:center.z,reach:plain?1000:4200})
+      const {center}=mesh.boundingSphere!;root.add(mesh);sites.push({mesh,x:center.x,z:center.z,reach:plain?480:4200})
     }
     for(const s of patio.build(height)){root.add(s.mesh);sites.push(s)}
     for(const s of sites)s.mesh.visible=false
