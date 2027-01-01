@@ -1,17 +1,18 @@
 import * as T from 'three/webgpu'
 import {species,stand} from './trees.ts'
-import {outcrop,stoneMap} from './granite'
-import {coveCover} from './nosa'
-import {groundCover,type Cover} from './rodas-cover'
+import {outcrop,stoneMap} from './granite.ts'
+import {coveCover} from './nosa.ts'
+import {groundCover,type Cover} from './rodas-cover.ts'
 import {sheets,span,tileAt} from './sheets.ts'
 import type {Photo} from './chart-view.ts'
-import {groves,stands,type Woodlot} from './woodlots'
+import {groves,hillTrees,stands,type Woodlot} from './woodlots.ts'
 import {readTrees} from './real-trees.ts'
 import {isleTiles} from './coast-tiles.ts'
 import {stamped} from './assets.ts'
 import {far,galicia,geodata} from './world.ts'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
+import {clearSalgueironCrown} from './cangas-salgueiron-site.ts'
 import {capes} from './coast-rocks.ts'
 import {inRegion,region} from './martino-field.ts'
 import {isleWood} from './martino-woods.ts'
@@ -24,7 +25,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
   const canvas=document.createElement('canvas')
   const ctx=canvas.getContext('2d',{willReadFrequently:true})!
   const groups=new Map<string,Woodlot[]>()
-  const obj=new T.Object3D(),color=new T.Color()
+  const trunk=new T.Matrix4(),color=new T.Color()
   const lots:{mesh:T.InstancedMesh,x:number,z:number}[]=[]
   // PNOA colour is sampled once on the overview. Canvas origin is NW.
   function sampler(west:number,north:number,east:number,south:number){
@@ -59,19 +60,18 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
   // Hills of the mainland, one tile of the relief at a time.
   const closed=[...rande,...cangasSlopes,...baionaWoods,...capes]
   const vigo=sheets[0],taken=(x:number,z:number)=>galicia&&(z>=vigo.z&&x< -12600||closed.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south))
-  const hills:{mesh?:T.InstancedMesh,total:number,x:number,z:number,east:number,south:number,trees:boolean,real?:ArrayBuffer|'asked'|'none'}[]=[]
+  const hills:{mesh?:T.InstancedMesh,total:number,distant:number,x:number,z:number,east:number,south:number,trees:boolean,real?:ArrayBuffer|'asked'|'none'}[]=[]
   for(const s of sheets)for(let z=s.z;z<s.z+s.depth-1;z+=span)for(let x=s.x;x<s.x+s.width-1;x+=span)
-    if(!galicia||s!==vigo||x+span> -12600)hills.push({x,z,total:-1,east:Math.min(x+span,s.x+s.width),south:Math.min(z+span,s.z+s.depth),trees:s.trees.includes(tileAt(x,z))})
+    if(!galicia||s!==vigo||x+span> -12600)hills.push({x,z,total:-1,distant:0,east:Math.min(x+span,s.x+s.width),south:Math.min(z+span,s.z+s.depth),trees:s.trees.includes(tileAt(x,z))})
   function plant(sites:Woodlot[],key:string){
     const mesh=new T.InstancedMesh(species(geometry,sites,({x,z,h,w})=>
       h<8.4||w>h*1.75?3:Math.abs(Math.round(x*7+z*3))%3),material,sites.length)
     mesh.name='Arbolado · '+key
     sites.forEach(({x,z,y,h,w,tint},i)=>{
-      obj.position.set(x,y-h*.09,z)
-      obj.scale.set(w,h*1.12,w)
-      // No turn here: the stands face the eye in the shader.
-      obj.updateMatrix()
-      mesh.setMatrixAt(i,obj.matrix)
+      // A stand turns to face the eye in the shader. Never inherit the
+      // orientation of a boulder previously placed on the dunes of Rodas.
+      trunk.makeScale(w,h*1.12,w).setPosition(x,y-h*.09,z)
+      mesh.setMatrixAt(i,trunk)
       mesh.setColorAt(i,color.setHex(tint).multiplyScalar(.89+.23*Math.sin(x+z)))
     })
     mesh.computeBoundingSphere()
@@ -100,16 +100,18 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
         }
         built=true
         const {east,south}=hill
-        const sites=hill.real instanceof ArrayBuffer
-          ?readTrees(hill.real,key,height).filter(p=>!taken(p.x,p.z))
-          :groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
+        const measured=hill.real instanceof ArrayBuffer
+          ?hillTrees(readTrees(hill.real,key,height),taken,galicia&&key==='6-2'):undefined
+        if(measured&&galicia&&key==='4-3')clearSalgueironCrown(measured)
+        const sites=measured?.sites??groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
         hill.real=undefined
         hill.total=sites.length
+        hill.distant=measured?.distant??Math.ceil(hill.total/2)
         if(sites.length)hill.mesh=plant(sites,'monte '+hill.x+' '+hill.z)
       }
       if(!hill.mesh)continue
       hill.mesh.visible=shown
-      hill.mesh.count=close?hill.total:Math.ceil(hill.total/2)
+      hill.mesh.count=close?hill.total:hill.distant
       // count() solo suma las copas cercanas, que es lo que vigila la travesía.
     }
   }
@@ -117,7 +119,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
   // Defer the island detail until the player reaches the fine tile.
   let cover:T.Group|undefined
   function buildCover(){
-    const group=new T.Group()
+    const group=new T.Group(),obj=new T.Object3D()
     group.name='Rodas y Nosa Señora · dunas, rocas y matorral'
     const {scrub,rocks}=groundCover(height)
     const cove=coveCover(height)

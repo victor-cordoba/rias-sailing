@@ -1,27 +1,48 @@
 import * as T from 'three/webgpu'
-import {float,materialColor,mix,normalMap,positionWorld,smoothstep,texture,uv,vec2,vec3} from 'three/tsl'
+import {attribute,float,floor,fract,fwidth,materialColor,mix,normalMap,positionWorld,smoothstep,texture,uv,vec2,vec3} from 'three/tsl'
 import {landImage} from './land-cover.ts'
-import {mottle} from './martino-land.ts'
+import {mottle,shoreLevel} from './martino-land.ts'
+import {skyShare} from './daylight.ts'
 import {curtain,outwork,spur} from './monterreal-trace.ts'
 import {clubGrounds,clubMasonry} from './club-walls.ts'
+import {coping,lookout,type Stone} from './monterreal-acabado.ts'
 
 type Height=(x:number,z:number)=>number
 type Point=[number,number,number]
 // Stone is 3.5 m to the tile. Every face carries metres, so the courses
 // stay level and of one size on walls, towers and battlements.
 export function wallGeometry(height:Height){
-  const xyz:number[]=[],st:number[]=[]
-  function quad(a:Point,b:Point,c:Point,d:Point,u:number,v:number,w:number,h:number){
-    for(const [p,s,t] of [[a,0,0],[b,w,0],[c,w,h],[a,0,0],[c,w,h],[d,0,h]] as [Point,number,number][]){
+  const xyz:number[]=[],st:number[]=[],exposure:number[]=[]
+  const quad:Stone=(a,b,c,d,u,v,w,h,tone=1)=>{
+    // The last ring of a lookout closes at one point. A second triangle
+    // there would have no area and a zero normal.
+    const tip=c[0]===d[0]&&c[1]===d[1]&&c[2]===d[2]
+    const vertices:[Point,number,number][]=[[a,0,0],[b,w,0],[c,tip?w/2:w,h]]
+    if(!tip)vertices.push([a,0,0],[c,w,h],[d,0,h])
+    for(const [p,s,t] of vertices){
       xyz.push(...p);st.push((u+s)/3.5,(v+t)/3.5)
+      exposure.push(0,0,0,Math.round(tone*128))
     }
   }
+  // Decimetres under a coping and over a foot. Slightly less staining
+  // on the battered faces of the towers.
+  function exposed(vertex:number,depth:number,rise:number,strength=255){
+    const j=4*vertex
+    exposure[j]=strength
+    exposure[j+1]=Math.min(255,Math.round(depth*10))
+    exposure[j+2]=Math.min(255,Math.round(rise*10))
+  }
   // An upright face from p to q, seen with the ground at its feet.
-  function face(p:number[],q:number[],lowP:number,lowQ:number,highP:number,highQ:number,u:number,span:number){
+  function face(p:number[],q:number[],lowP:number,lowQ:number,highP:number,highQ:number,u:number,span:number,outer=false){
     const low=Math.min(lowP,lowQ),i=xyz.length/3
     quad([p[0],lowP,p[1]],[q[0],lowQ,q[1]],[q[0],highQ,q[1]],[p[0],highP,p[1]],u,low,span,1)
     const heights=[lowP,lowQ,highQ,lowP,highQ,highP]
-    heights.forEach((y,k)=>{st[2*(i+k)+1]=y/3.5})
+    heights.forEach((y,k)=>{
+      st[2*(i+k)+1]=y/3.5
+      if(!outer)return
+      const left=k===0||k===3||k===5
+      exposed(i+k,(left?highP:highQ)-y,y-(left?lowP:lowQ))
+    })
   }
   function flat(a:number[],b:number[],c:number[],d:number[],ya:number,yb:number,u:number,span:number,depth:number){
     quad([a[0],ya,a[1]],[b[0],yb,b[1]],[c[0],yb,c[1]],[d[0],ya,d[1]],u,0,span,depth)
@@ -34,14 +55,21 @@ export function wallGeometry(height:Height){
     for(let i=0;i<4;i++){
       const j=(i+1)%4,span=i%2?d:w
       quad([down[j][0],low,down[j][1]],[down[i][0],low,down[i][1]],[up[i][0],top,up[i][1]],[up[j][0],top,up[j][1]],x+z+i,low,span,top-low)
+      if(batter)for(let k=xyz.length/3-6;k<xyz.length/3;k++){
+        const y=xyz[k*3+1]
+        exposed(k,top-y,y-low,211)
+      }
     }
     quad([up[3][0],top,up[3][1]],[up[2][0],top,up[2][1]],[up[1][0],top,up[1][1]],[up[0][0],top,up[0][1]],x,z,w,d)
   }
   function battlements(p:number[],q:number[],yp:number,yq:number,depth:number){
     const dx=q[0]-p[0],dz=q[1]-p[1],length=Math.hypot(dx,dz),n=Math.max(1,Math.floor(length/2.05))
+    // Span the fall over half a merlon, leaving 5 cm of stone embedded
+    // even at the downhill end. Its upper surface stays level.
+    const width=1.25,bed=.05+.5*width*Math.abs(yq-yp)/Math.max(length,.01)
     for(let k=0;k<n;k++){
       const t=(k+.5)/n,y=yp+(yq-yp)*t
-      block(p[0]+dx*t,p[1]+dz*t,Math.atan2(dz,dx),1.25,depth,y-.05,y+.92)
+      block(p[0]+dx*t,p[1]+dz*t,Math.atan2(dz,dx),width,depth,y-bed,y+.92)
     }
   }
   function sweep(line:number[][],closed:boolean){
@@ -67,14 +95,17 @@ export function wallGeometry(height:Height){
         const ba=mid(back[i],back[j],s),bb=mid(back[i],back[j],t)
         const ta=p[2]+(q[2]-p[2])*s,tb=p[2]+(q[2]-p[2])*t
         const foot=(o:number[],y:number)=>Math.min(height(o[0],o[1]),y-2)-1.6
-        // Seen from outside the winding runs against the sweep.
-        face(ob,oa,foot(ob,tb),foot(oa,ta),tb,ta,u,w)
+        // Reverse the station too, or the photograph jumps at every 9 m cut.
+        face(ob,oa,foot(ob,tb),foot(oa,ta),tb,ta,-u-w,w,true)
         flat(oa,ob,lb,la,ta,tb,u,w,.6)
         face(la,lb,ta-1.1,tb-1.1,ta,tb,u,w)
         flat(la,lb,bb,ba,ta-1.1,tb-1.1,u,w,2.2)
         face(ba,bb,foot(ba,ta),foot(bb,tb),ta-1.1,tb-1.1,u,w)
       }
-      battlements(mid(out[i],lip[i],.5),mid(out[j],lip[j],.5),p[2],q[2],.6)
+      if(line===curtain&&i>=12&&i<17){
+        // The terrace and the lower battery have a continuous stone cap.
+        coping(quad,out[i],out[j],lip[i],lip[j],p[2],q[2],run,span,i<15)
+      }else battlements(mid(out[i],lip[i],.5),mid(out[j],lip[j],.5),p[2],q[2],.6)
       run+=span
     }
   }
@@ -112,19 +143,38 @@ export function wallGeometry(height:Height){
   }
   for(const [px,pz] of [[437,373],[794,529],[808,566],[484,695],[486,789],[570,419]]){
     const [x,z]=at(px,pz),wall=[...curtain,...outwork].reduce((a,b)=>Math.hypot(a[0]-x,a[1]-z)<Math.hypot(b[0]-x,b[1]-z)?a:b)
-    sentry(x,z,wall[2])
+    if(px===794||px===808)lookout(quad,x,z,wall[2])
+    else sentry(x,z,wall[2])
   }
   // A level triangle of paving. Its courses run along the given bearing.
   function flag(turn:number,...corners:Point[]){
     const c=Math.cos(turn),s=Math.sin(turn)
-    for(const p of corners){xyz.push(...p);st.push((p[0]*c+p[2]*s)/3.5,(p[2]*c-p[0]*s)/3.5)}
+    for(const p of corners){xyz.push(...p);st.push((p[0]*c+p[2]*s)/3.5,(p[2]*c-p[0]*s)/3.5);exposure.push(0,0,0,128)}
   }
   clubMasonry({quad,flag,battlements,sentry,height})
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(st,2))
+  g.setAttribute('stoneBand',new T.Uint8BufferAttribute(exposure,4,true))
   g.computeVertexNormals()
   return g
+}
+
+// Filter both the joint and the colour of an individual stone out once
+// the course is too small to resolve. Differentiating the stagger itself
+// would flicker each time the camera crossed a horizontal joint.
+function courses(){
+  const metres=uv().mul(3.5),size=fwidth(metres)
+  const layer=metres.y.div(.46),row=floor(layer),shift=fract(row.mul(.618))
+  const scale=shift.mul(.38).add(.78),stone=metres.x.mul(scale).add(shift)
+  const joint=(at:ReturnType<typeof float>,width:ReturnType<typeof float>,gap:number)=>{
+    const edge=float(.5).sub(fract(at).sub(.5).abs())
+    return smoothstep(gap,float(gap).add(width.mul(.53).max(.0001)),edge).oneMinus().mul(smoothstep(.10,.47,width).oneMinus())
+  }
+  const w=size.x.mul(scale),h=size.y.div(.46)
+  const mortar=joint(stone,w,.012).max(joint(layer,h,.019))
+  const tone=fract(floor(stone).mul(.387).add(row.mul(.617))).sub(.5)
+  return tone.mul(.29).mul(smoothstep(.2,.62,w.max(h)).oneMinus()).add(1).mul(mortar.mul(.43).oneMinus())
 }
 
 export function monterrealWalls(height:Height){
@@ -132,16 +182,33 @@ export function monterrealWalls(height:Height){
   const map=load('muralla'),relief=load('muralla-relieve')
   map.colorSpace=T.SRGBColorSpace
   const material=new T.MeshStandardNodeMaterial({map,roughness:.96,side:T.DoubleSide})
-  // Weathered granite: pale bands, dark runs of damp from the top of the
-  // wall and the orange lichen of the battlements.
-  const p=positionWorld,broad=mottle(vec2(p.x.add(p.z).mul(.31),p.y.mul(.5)))
-  const runs=mottle(vec2(p.x.add(p.z.mul(.7)).mul(1.7),p.y.mul(.4)))
-  const far=texture(map,uv().div(7.3)).rgb.dot(vec3(.33)).div(.45)
-  const base=materialColor.rgb.mul(mix(1.7,2.3,broad)).mul(vec3(1.13,1,.82)).mul(far.mul(.45).add(.55))
-  const damp=smoothstep(.45,.75,runs).mul(.2)
-  const spot=smoothstep(.62,.8,mottle(vec2(p.x.sub(p.z).mul(1.9),p.y.mul(2.3))))
-  const lichen=spot.mul(smoothstep(.4,.7,broad)).mul(.35)
-  material.colorNode=mix(base.mul(float(1).sub(damp)),vec3(.52,.33,.10),lichen)
+  // Metres along the curtain and world height keep the stains upright at
+  // each turn. The sloping coping and ground supply their own distances.
+  const band=attribute('stoneBand','vec4'),along=uv().x.mul(3.5),y=positionWorld.y
+  const depth=band.y.mul(25.5),above=band.z.mul(25.5)
+  const broad=mottle(vec2(along.mul(.47),y.mul(.7)))
+  const runs=mottle(vec2(along.mul(2.3),y.mul(.29)))
+  const bloom=mottle(vec2(along.mul(4.1),y.mul(3.7)))
+  const far=texture(map,uv().div(7.3)).g.sub(.204).mul(5.4).add(1).clamp(.61,1.39)
+  const grain=materialColor.g.sub(.204).mul(3).add(1).clamp(.56,1.28)
+  const granite=materialColor.rgb.mul(vec3(1.19,.95,.75)).mul(grain).mul(far)
+  const pale=smoothstep(.13,.69,broad)
+  const stone=granite.mul(mix(1.8,2.7,band.x)).mul(mix(.71,1.27,pale)).mul(mix(1,courses(),band.x))
+  const spot=smoothstep(.53,.81,bloom),lichen=spot.mul(smoothstep(.42,.71,runs)).mul(.54)
+  const weathered=mix(stone.mul(spot.mul(.32).add(1)),vec3(.53,.31,.12),lichen)
+  // Occlusion under the coping, runoff, and damp at the foot. Only the
+  // low quay by the club gets the wet sheen of the moving tide.
+  const eave=smoothstep(.03,.57,depth).oneMinus().mul(.6)
+  const drips=smoothstep(.24,.77,runs).mul(smoothstep(1.7,11,depth).oneMinus()).mul(.46)
+  const foot=smoothstep(1.52,4.5,above.add(bloom.mul(1.4))).oneMinus().mul(.7)
+  const shade=eave.max(drips).max(foot).mul(band.x).oneMinus().mul(band.w.mul(255/128))
+  const wet=smoothstep(.52,1.48,y.sub(shoreLevel).add(bloom.mul(.63))).oneMinus()
+  const stoneColour=weathered.mul(shade).mul(mix(vec3(1),vec3(.28,.34,.22),wet)).min(1)
+  material.colorNode=stoneColour
+  // The sheltered curtain receives a little warm sky light bounced off the
+  // weathered granite of the slope below, following day and night.
+  material.emissiveNode=stoneColour.mul(vec3(.063,.009,.003)).mul(skyShare).mul(band.x)
+  material.roughnessNode=wet.mul(-.43).add(.92)
   material.normalNode=normalMap(texture(relief,uv()),vec2(.9,.9))
   const mesh=new T.Mesh(wallGeometry(height),material)
   mesh.name='Monterreal · muralla'

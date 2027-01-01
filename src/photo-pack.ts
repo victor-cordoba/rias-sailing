@@ -80,6 +80,35 @@ export function show(map:T.Texture,sheet:Sheet){
   return map
 }
 
+export type TilePrint={map:T.Texture,free:boolean}
+/** Full-size terrain photographs lent to nearby tiles. A worker can return
+ *  a plain image even on an ASTC device. The two formats cannot share storage,
+ *  and a clone would inherit the previous map's format and spent mipmaps. */
+export function tilePrinter(){
+  const pools=new Map<string,TilePrint[]>()
+  return (fresh:T.Texture|Sheet)=>{
+    const sheet='picture' in fresh?fresh:sheetOf(fresh)
+    const {width,height}=sheet.levels?.[0]??sheet.picture
+    const key=width+'x'+height+(sheet.levels?'/astc/'+sheet.levels.length:'/rgba')
+    let pool=pools.get(key)
+    if(!pool)pools.set(key,pool=[])
+    const spare=pool.find(p=>p.free)
+    if(spare){
+      spare.free=false
+      show(spare.map,sheet)
+      return spare
+    }
+    // The loader already made a texture for a new tile. On a return visit
+    // only the photograph is kept, so start with a clean texture if needed.
+    const map='picture' in fresh?show(new T.Texture(),sheet):fresh
+    map.colorSpace=T.SRGBColorSpace
+    map.anisotropy=4
+    const print={map,free:false}
+    pool.push(print)
+    return print
+  }
+}
+
 /** As the loader of three, for opaque photographs. `colour` is false for
  *  slopes and other numbers; `flip` is the flipY the texture will have. */
 export class PhotoLoader extends T.TextureLoader{

@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {cameraPosition,float,instancedBufferAttribute,mix,uniform,uv,vec4,screenSize} from 'three/tsl'
 import {approach} from './approach.ts'
 import {beacons,shining,vesselLight} from './beacons.ts'
+import {warningLight} from './rande-elevacion.ts'
 import {rande,halfSpan,type Obstacle} from './navigation.ts'
 import {isleLamps} from './simon-site.ts'
 import {fleet} from './fleet.ts'
@@ -65,7 +66,7 @@ export function townLamps(plates:readonly Photo[],skyline:Skyline[],height:Sound
     lamps.push({x:rande.x+q.x*c+q.z*s,y:y+q.rise,z:rande.z-q.x*s+q.z*c,size,r,g,b})
   }
   for(let u=-774;u<=774;u+=12)for(const side of [-1,1])span(u,side*21.6,49.7,.3,.62,.56,.45)
-  for(const u of [-halfSpan,halfSpan])for(const side of [-1,1])span(u,side*11.8,120.2,1.5,1.5,.1,.06)
+  for(const u of [-halfSpan,halfSpan])for(const side of [-1,1])span(u,side*11.8,warningLight,1.5,1.5,.1,.06)
   for(const [x,z] of isleLamps)lamps.push({x,y:Math.max(height(x,z),2)+4.2,z,size:.7,r:1,g:.74,b:.42})
   // Ons, Sálvora and the dunes of Corrubedo and A Lanzada stay dark too.
   const wild=sheets.flatMap(s=>s.wild)
@@ -112,7 +113,9 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
     town.send()
     return {...town,sheet}
   }).filter(t=>t.sprite.count)
-  const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3)}))
+  // La linterna de Cangas mide unos 35 cm. De cerca su halo queda en
+  // 1,6 m. De lejos glows conserva el mismo mínimo en pantalla.
+  const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3),size:b.code==='04840' ? .5 : 2.4}))
   const vessels=Math.floor(moving.length/3)
   const signals=glows(lights.length+vessels+5,true)
   group.add(...towns.map(t=>t.sprite),signals.sprite)
@@ -131,7 +134,7 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
       g.lens.value=camera.projectionMatrix.elements[5]
     }
     let i=0
-    for(const b of lights)show(i++,b.x,b.y,b.z,b.colour,shining(b.rhythm,time)*5,2.4)
+    for(const b of lights)show(i++,b.x,b.y,b.z,b.colour,shining(b.rhythm,time)*5,b.size)
     const facing=(x:number,z:number)=>Math.atan2(camera.position.x-x,z-camera.position.z)/rad
     for(let n=0;n<vessels;n++){
       const o=moving[n*3+1],bow=moving[n*3+2]

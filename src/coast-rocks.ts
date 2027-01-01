@@ -4,6 +4,7 @@ import {inRegion} from './martino-field.ts'
 import {monterrealSand,rampart} from './monterreal.ts'
 import {noise} from './noise.ts'
 import {paseoEdge,paseoGrids} from './paseo-site.ts'
+import {insideSalgueiron} from './cangas-salgueiron-site.ts'
 import {awayFromTile,sheets,tileCorner} from './sheets.ts'
 import {stamped} from './assets.ts'
 import {far,galicia,geodata,world} from './world.ts'
@@ -100,6 +101,7 @@ export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.B
     if(!dry||exposed(dry.x,dry.z)||galicia&&paseoEdge(dry.x,dry.z).inland>-12&&paseoGrids.some(g=>x>g.x0&&x<g.east&&z>g.z0&&z<g.south))continue
     x=dry.x;z=dry.z
     if(tidy?.(x,z))continue
+    if(galicia&&key==='4-3'&&insideSalgueiron(x,z))continue
     // Away from Galicia the walls are photographed rock already: loose
     // stones gather at the foot and on the flats, never halfway up.
     if(!galicia&&(height(x,z)>7||Math.hypot(height(x+5,z)-height(x-5,z),height(x,z+5)-height(x,z-5))>4.2))continue

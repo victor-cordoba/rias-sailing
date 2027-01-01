@@ -6,6 +6,7 @@ import {rippleTile,spread,squares} from './ripple-tile.ts'
 import {waveLight} from './sea-waves.ts'
 import {coastAt,seabed} from './seabed.ts'
 import {shipWaves} from './ship-waves.ts'
+import {glintFacets} from './sea-glint.ts'
 import {seaShade} from './sea-shade.ts'
 import {Fn,If,attribute,cameraPosition,cameraViewMatrix,float,int,mix,positionLocal,positionWorld,screenSize,
   cameraProjectionMatrix,smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
@@ -119,12 +120,14 @@ export function seaSurface(exposure:(x:number,z:number)=>number){
       // The normals of the mesh are upright, but for the lip around a hull.
       return sum.sub(attribute('normal','vec3').xz).mul(calm.mul(ruffle.mul(.45).add(.55))).add(swell.slope).add(fine.mul(amplitude))
     })().toVar()
-    const lost=swell.lost.add(mess.mul(amplitude).mul(amplitude)).add(ruffle.mul(.0005))
+    const blurred=swell.lost.add(mess.mul(amplitude).mul(amplitude)).add(ruffle.mul(.0005))
+    const glint=plain?undefined:glintFacets(tile,trains,turned,range,rise,reach,blurred)
+    const lost=glint?.lost??blurred,visible=glint?slope.add(glint.slope).toVar():slope
     // A facet turned away from the eye hides behind its neighbour.
-    const mean=vec3(slope.x.negate(),1,slope.y.negate()).normalize()
+    const mean=vec3(visible.x.negate(),1,visible.y.negate()).normalize()
     // Far off, the slopes that lean to the eye are the ones that show. They
     // mirror higher, darker sky and let more of the deep blue through.
-    const tipped=lost.sqrt().mul(smoothstep(.04,.42,rise).oneMinus()).mul(calm.mul(.5).add(.5))
+    const tipped=blurred.sqrt().mul(smoothstep(.04,.42,rise).oneMinus()).mul(calm.mul(.5).add(.5))
     const facet=mean.sub(vec3(toward.x,0,toward.y).mul(tipped)).normalize()
     const facing=facet.dot(view).negate()
     const normal=facet.sub(view.mul(facing.sub(.03).min(0).negate())).normalize().toVar()
