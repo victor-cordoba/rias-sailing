@@ -1,6 +1,7 @@
 // Misma salida y mismas miradas con dos servidores Vite. Ver docs/VISUAL_QA.md.
 import {mkdir,writeFile} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
+import {photograph,rendered} from './rande-imagen.mjs'
 
 const {SIZE='1120x630',CHROME_PATH='/usr/bin/chromium',RIA_DEV_PORT='5173',
   OUT='tmp/rande',CALIDAD='2',WEBGPU='0'}=process.env
@@ -52,7 +53,8 @@ try{
         }
       }
       const sight=draw()
-      return {...frame,sight,heading,heel:s.heel,time,level:env.tide.level,knots:s.speed*1.944,stats:env.stats(),pending:bodyPending(crew)}
+      const pixels=env.backend==='WebGPU'?env.canvas.toDataURL('image/jpeg',.94):undefined
+      return {...frame,pixels,sight,heading,heel:s.heel,time,level:env.tide.level,knots:s.speed*1.944,stats:env.stats(),pending:bodyPending(crew)}
     }
     return env.backend
   },+CALIDAD)
@@ -61,8 +63,9 @@ try{
   const shots={rueda:[-97,0,0],abajo:[-97,0,-32],popa:[-21,175,15],paso:[-6,18,80],pila:[-15,72,38],sombra:[178,0,0],puente:[-97,8,30],ocaso:[-97,8,30,'sunset'],borde:[156,0,0],salida:[110,0,0],sol:[217,0,0],mediodia:[0,0,0,'noon'],sinpuente:[-74,0,0,'noon']}
   const want=process.argv.slice(2)
   for(const name of want.length?want:Object.keys(shots)){
-    const meta=await page.evaluate(shot=>window.toma(shot),shots[name])
-    await page.screenshot({path:OUT+'/'+name+'.jpg',type:'jpeg',quality:94})
+    const {pixels,...meta}=await page.evaluate(shot=>window.toma(shot),shots[name])
+    if(pixels)await rendered(page,OUT+'/'+name+'.jpg',pixels)
+    else await photograph(page,OUT+'/'+name+'.jpg')
     await writeFile(OUT+'/'+name+'.json',JSON.stringify({backend,width,height,quality:+CALIDAD,shot:shots[name],...meta},null,2))
     console.log(name,meta,new Date().toISOString())
   }

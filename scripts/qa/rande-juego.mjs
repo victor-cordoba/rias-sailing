@@ -1,5 +1,6 @@
 // Recorrido táctil por la salida de Rande, tanto en desarrollo como en dist.
 import {chromium} from 'playwright-core'
+import {photograph} from './rande-imagen.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const {CHROME_PATH='/usr/bin/chromium',WEBGPU='0',SIZE='1194x834',
@@ -21,14 +22,14 @@ page.on('console',m=>{
 page.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
 page.on('response',r=>{if(r.status()>=400)console.error('HTTP',r.status(),r.url())})
 const ui=id=>page.locator('#'+id)
-const snap=async name=>{
-  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
-  await page.screenshot({path:OUT+'/'+name+'.jpg',type:'jpeg',quality:93})
-}
+const snap=name=>photograph(page,OUT+'/'+name+'.jpg')
 try{
   await page.goto(BASE+'?experiencia=rande',{waitUntil:'domcontentloaded'})
   await page.waitForFunction(()=>document.getElementById('splash').hidden)
   await page.waitForFunction(()=>document.body.classList.contains('inspect'))
+  const backend=await ui('device').textContent()
+  console.log(backend)
+  assert.ok(backend.startsWith(WEBGPU==='1'?'WebGPU':'WebGL 2'))
   await snap('salida')
   const status=await page.evaluate(()=>Object.fromEntries(['boat','wind','wind-from','sheet','light','view','place','pause'].map(k=>{
     const el=document.getElementById(k)
