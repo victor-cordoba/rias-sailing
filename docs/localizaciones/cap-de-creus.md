@@ -133,9 +133,9 @@ Otro mar. Es un mapa aparte, con su carta, sus faros, sus veintitrés salidas y 
 
 **Cómo se trabajó.** El mapa crece 8 km al norte: Grifeu, Garbet, Colera, Portbou y Cerbère, ya en Francia. Hasta la frontera sirven los mismos datos del IGN y del ICGC; al otro lado, los del IGN francés. Los edificios propios se midieron en la foto aérea y el LiDAR, y se miraron fotos para el alzado. A OpenStreetMap le faltaban 84 casas en lo alto de Grifeu: su planta sale de los edificios libres de Microsoft.
 
-**Qué es supuesto.** Ventanas y fachadas, la altura del faro de Cap Cerbère, los arcos de vidrio de la estación y la parte rota de la torre de Querroig.
+**Qué es supuesto.** Ventanas y fachadas, la altura del faro de Cap Cerbère, los arcos de vidrio de la estación, los vagones y los postes de las vías, y la parte rota de la torre de Querroig.
 
-**Qué falta.** Las vías y los trenes, el viaducto del paseo de Cerbère y las calles, que solo se ven en la foto del suelo.
+**Qué falta.** El hilo de la catenaria y las calles, que solo se ven en la foto del suelo.
 
 ## El golfo de Roses y las Medes
 
