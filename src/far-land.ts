@@ -3,6 +3,7 @@ import {fwidth,materialColor,max,mix,normalLocal,positionLocal,positionView,smoo
 import {farField} from './far-field.ts'
 import {cragMeshes} from './far-crags.ts'
 import {cliffMeshes} from './cliffs.ts'
+import {blockTriangles} from './block-triangles.ts'
 import {drawFine,loadFine} from './far-fine.ts'
 import {dredge} from './formentera-site.ts'
 import {landCover,landTile} from './land-cover.ts'
@@ -121,43 +122,60 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const common=ground(atlas)
   let loaded=0
   const levels=new Map<string,number>()
-  const tiles:{cx:number,cz:number,update:(distance:number)=>void}[]=[]
+  const tiles:{cx:number,cz:number,update:(distance:number,x:number,z:number)=>void}[]=[]
 
   // One mesh for each 512 m, over the same vertices: what lies behind the
   // camera is not drawn. A whole tile at 8 m would be half a million triangles.
+  // A block far from the boat takes one sample in two or four, keeps every
+  // vertex of its rim and of any hole, and so meets its neighbours unbroken.
   const block=64
-  function fineMeshes(p:Grid,material:T.Material){
-    const pos=new Float32Array(p.surface.length*3),uv=new Float32Array(p.surface.length*2)
-    const blocks=new Map<number,number[]>(),across=Math.ceil(p.width/block)
-    let triangles:number[]=[]
-    const face=(a:number,b:number,c:number)=>{if(p.surface[a]>0||p.surface[b]>0||p.surface[c]>0)triangles.push(a,b,c)}
-    for(let j=0;j<p.rows;j++)for(let i=0;i<p.width;i++){
-      const k=i+j*p.width,x=p.x0+i*p.step,z=p.z0+j*p.step
-      if(i%block===0){
-        const id=Math.floor(j/block)*across+i/block
-        triangles=blocks.get(id)??[]
-        blocks.set(id,triangles)
-      }
-      pos.set([x,p.surface[k],z],3*k)
-      uv.set([(x-bounds.x)/bounds.width,1-(z-bounds.z)/bounds.depth],2*k)
-      if(i+1<p.width&&j+1<p.rows&&!cragAt(x+4,z+4)&&!close.cut(x+p.step/2,z+p.step/2)){face(k,k+p.width,k+1);face(k+1,k+p.width,k+p.width+1)}
+  type Block={update:(x:number,z:number,shown:boolean)=>void,dress:(material:T.Material)=>void,uv:T.BufferAttribute,geometry:T.BufferGeometry}
+  function fineBlocks(p:Grid,first:T.Material):Block[]{
+    const {surface:y,width:w,rows:h}=p,hole=new Uint8Array(w*h),id=new Int32Array(w*h).fill(-1),from:number[]=[]
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const x=p.x0+i*p.step,z=p.z0+j*p.step
+      if(i+1===w||j+1===h||cragAt(x+4,z+4)||close.cut(x+p.step/2,z+p.step/2))hole[j*w+i]=1
     }
-    const g=new T.BufferGeometry()
+    const triangles=(a:number,b:number,d:number)=>blockTriangles(p,hole,a,b,block,d,id)
+    const plots:{a:number,b:number,list:number[]}[]=[]
+    for(let b=0;b<h-1;b+=block)for(let a=0;a<w-1;a+=block){const list=triangles(a,b,1);if(list.length)plots.push({a,b,list})}
+    // Only the vertices in use: most of these grids is sea.
+    for(const {list} of plots)for(const k of list)if(id[k]<0){id[k]=from.length;from.push(k)}
+    const pos=new Float32Array(from.length*3),st=new Float32Array(from.length*2)
+    from.forEach((k,n)=>{
+      const x=p.x0+k%w*p.step,z=p.z0+Math.floor(k/w)*p.step
+      pos.set([x,y[k],z],3*n);st.set([(x-bounds.x)/bounds.width,1-(z-bounds.z)/bounds.depth],2*n)
+    })
+    const Index=from.length>65535?T.Uint32BufferAttribute:T.Uint16BufferAttribute
+    const g=new T.BufferGeometry(),uv=new T.BufferAttribute(st,2),point=new T.Vector3()
     g.setAttribute('position',new T.BufferAttribute(pos,3))
-    g.setAttribute('uv',new T.BufferAttribute(uv,2))
-    g.setIndex([...blocks.values()].flat())
+    g.setAttribute('uv',uv)
+    g.setIndex(plots.flatMap(q=>q.list.map(k=>id[k])))
     g.computeVertexNormals()
-    const point=new T.Vector3()
-    return [...blocks.values()].filter(list=>list.length).map(list=>{
-      const part=new T.BufferGeometry(),box=new T.Box3()
-      for(const [key,attribute] of Object.entries(g.attributes))part.setAttribute(key,attribute)
-      part.setIndex(list)
-      for(const k of list)box.expandByPoint(point.fromArray(pos,3*k))
-      part.boundingBox=box
-      part.boundingSphere=box.getBoundingSphere(new T.Sphere())
-      const mesh=new T.Mesh(part,material)
-      mesh.name='Relieve de 8 m · '+p.x0+' '+p.z0
-      return mesh
+    return plots.map(({a,b,list})=>{
+      const box=new T.Box3(),meshes=new Map<number,T.Mesh>()
+      for(const k of list)box.expandByPoint(point.fromArray(pos,3*id[k]))
+      const sphere=box.getBoundingSphere(new T.Sphere()),{x:cx,z:cz}=sphere.center
+      let material=first,shown=0
+      return {uv,geometry:g,
+        dress(next){material=next;for(const mesh of meshes.values())mesh.material=next},
+        update(x,z,wanted){
+          const away=Math.hypot(cx-x,cz-z),d=!wanted?0:away<1500?1:away<3400?2:4
+          if(d===shown)return
+          if(d&&!meshes.has(d)){
+            const part=new T.BufferGeometry()
+            for(const [key,attribute] of Object.entries(g.attributes))part.setAttribute(key,attribute)
+            part.setIndex(new Index(triangles(a,b,d).map(k=>id[k]),1))
+            part.boundingBox=box
+            part.boundingSphere=sphere
+            const mesh=new T.Mesh(part,material)
+            mesh.name='Relieve de '+d*p.step+' m · '+p.x0+' '+p.z0
+            scene.add(mesh)
+            meshes.set(d,mesh)
+          }
+          for(const [key,mesh] of meshes)mesh.visible=key===d
+          shown=d
+        }}
     })
   }
   function localUV(g:T.BufferGeometry,west:number,north:number){
@@ -205,14 +223,14 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     g.setAttribute('normal',new T.BufferAttribute(normals,3))
     g.setAttribute('uv',new T.BufferAttribute(uv,2))
     let material=common,level=0,requested=false,photo:{image:HTMLImageElement,near?:Sheet,far:T.Texture}|undefined
-    const groups=new Map<number,T.Mesh>(),near:T.Mesh[]=[]
+    const groups=new Map<number,T.Mesh>(),near:Block[]=[]
     function sharpen(distance:number){
       if(!photo||distance<6800===!!photo.near)return
       if(photo.near){photo.near.free=true;photo.near=undefined}
       else photo.near=sheet(photo.image)
       material.map=photo.near?.map??photo.far
     }
-    function update(distance:number){
+    function update(distance:number,x:number,z:number){
       sharpen(distance)
       const d=distance<4600?1:distance<10500?2:4
       if(level!==d){
@@ -228,15 +246,14 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         }
         for(const mesh of groups.values())mesh.visible=mesh===next&&mesh.geometry.index!.count>0
         if(d===1&&!near.length)for(const p of inserts){
-          const meshes=fineMeshes(p,material)
-          if(material!==common&&meshes.length)localUV(meshes[0].geometry,west,north)
-          near.push(...meshes)
-          scene.add(...meshes)
+          const blocks=fineBlocks(p,material)
+          if(material!==common&&blocks.length)localUV(blocks[0].geometry,west,north)
+          near.push(...blocks)
         }
-        for(const mesh of near)mesh.visible=d===1
         level=d
         levels.set(name,d*step)
       }
+      for(const b of near)b.update(x,z,d===1)
       if(requested||distance>4900||!far.tiles.includes(name))return
       requested=true
       void loader.loadAsync(geodata+name+'.webp').then(map=>{
@@ -249,9 +266,10 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         localUV(g,west,north)
         // The blocks of a fine grid share their vertices.
         const seen=new Set<unknown>()
-        for(const {geometry} of near)if(!seen.has(geometry.attributes.uv)){seen.add(geometry.attributes.uv);localUV(geometry,west,north)}
+        for(const {geometry,uv} of near)if(!seen.has(uv)){seen.add(uv);localUV(geometry,west,north)}
         material=ground(own.map)
-        for(const mesh of [...groups.values(),...near])mesh.material=material
+        for(const mesh of groups.values())mesh.material=material
+        for(const b of near)b.dress(material)
         const small=document.createElement('canvas')
         image.dataset.tile=name+'.webp'
         small.width=small.height=384
@@ -272,7 +290,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     datum.value=level
     if(Math.abs(lastX-x)+Math.abs(lastZ-z)<64)return
     lastX=x;lastZ=z
-    for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z))
+    for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z),x,z)
     for(const o of outcrops)o(x,z)
     lands.update(x,z,level,(u,v)=>detailAt(u,v).step===8)
   }

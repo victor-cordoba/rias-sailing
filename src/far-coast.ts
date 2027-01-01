@@ -128,7 +128,15 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     root.add(mesh)
     if(c==='dique')for(const l of legsOf([{c,f:0,w:1.2,a:0,p}]))rubble(l.x,l.z,l.dx,l.dz,l.length,l.width)
   }
-  batch(decks,block,plain,root)
+  // Decks in squares, so that the quays behind the eye or over the horizon
+  // are not drawn.
+  const quays=new Map<string,Part[]>(),piers:T.InstancedMesh[]=[],at=new T.Vector3()
+  for(const s of decks){
+    at.setFromMatrixPosition(s.matrix)
+    const k=Math.floor(at.x/1500)+','+Math.floor(at.z/1500)
+    quays.has(k)?quays.get(k)!.push(s):quays.set(k,[s])
+  }
+  for(const list of quays.values())piers.push(batch(list,block,plain,root)!)
   const rafts=batch(floats,block,plain,root)
   if(rafts)afloat.push(rafts)
   const boards:{mesh:T.InstancedMesh,range:number}[]=[]
@@ -184,6 +192,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
       const {center,radius}=mesh.boundingSphere!
       mesh.visible=Math.hypot(center.x-x,center.z-z)<radius+range*(magnified?3:1)
     }
+    for(const m of piers)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<m.boundingSphere!.radius+(magnified?16000:7000)
     for(const m of mounds)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<(magnified?5000:2400)
   }
   return {skyline,update,rock,moored}

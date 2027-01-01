@@ -32,8 +32,10 @@ export function readResort(data:{casas:number[][],palmeras:number[]}){
   return {plans,palms}
 }
 
-/** Same attributes as the houses of the coast, so they share its material. */
-export function resortGeometry(plans:readonly Plan[],height:Height){
+/** Same attributes as the houses of the coast, so they share its material.
+ *  `detail`: 0 whole; 1 balconies and copings without the faces that touch
+ *  or hide each other; 2 only the white bands, from across the bay. */
+export function resortGeometry(plans:readonly Plan[],height:Height,detail=0){
   const pos:number[]=[],nor:number[]=[],st:number[]=[],col:number[]=[],idx:number[]=[]
   const push=(x:number,y:number,z:number,n:readonly number[],u:number,v:number,c:readonly number[])=>{
     pos.push(x,y,z);nor.push(n[0],n[1],n[2]);st.push(u,v);col.push(...c);return pos.length/3-1
@@ -55,13 +57,17 @@ export function resortGeometry(plans:readonly Plan[],height:Height){
       const k=push(a[0],base,a[1],out,id,v0,paint)
       push(b[0],base,b[1],out,id+bays,v0,paint);push(b[0],top-.5,b[1],out,id+bays,v1,paint);push(a[0],top-.5,a[1],out,id,v1,paint)
       idx.push(k,k+3,k+2,k,k+2,k+1)
-      const slab=(s:number,e:number,y:number,h:number,d:number,c:readonly number[])=>{
+      const slab=(s:number,e:number,y:number,h:number,d:number,c:readonly number[],post=false)=>{
         // A box proud of the wall: face, top, bottom and both ends.
         const q=(u:number,o:number,yy:number,m:readonly number[])=>push(a[0]+dx*u+out[0]*o,yy,a[1]+dz*u+out[2]*o,m,u,yy,c)
         const face=(m:readonly number[],v:[number,number,number][])=>{const f=v.map(([u,o,yy])=>q(u,o,yy,m));idx.push(f[0],f[1],f[2],f[0],f[2],f[3])}
         face(out,[[s,d,y],[s,d,y+h],[e,d,y+h],[e,d,y]])
-        face([0,1,0],[[s,d,y+h],[s,0,y+h],[e,0,y+h],[e,d,y+h]])
-        face([0,-1,0],[[s,0,y],[s,d,y],[e,d,y],[e,0,y]])
+        if(detail>1)return
+        if(!detail||!post){
+          face([0,1,0],[[s,d,y+h],[s,0,y+h],[e,0,y+h],[e,d,y+h]])
+          face([0,-1,0],[[s,0,y],[s,d,y],[e,d,y],[e,0,y]])
+        }
+        if(detail&&!post)return
         face([-dx,0,-dz],[[s,0,y],[s,0,y+h],[s,d,y+h],[s,d,y]])
         face([dx,0,dz],[[e,d,y],[e,d,y+h],[e,0,y+h],[e,0,y]])
       }
@@ -69,14 +75,16 @@ export function resortGeometry(plans:readonly Plan[],height:Height){
       slab(-.1,l+.1,top-.5,.55,.16,plain)
       if(!hotel||l<7.5||to-from<2)continue
       // Running balconies, the white bands that draw a hotel from the sea.
-      const railed=seed*17%1<.45,rail=railed?[.42,.50,.50,.08]:plain
+      const railed=seed*17%1<.45,rail=railed?[.42,.50,.50,.08]:plain,band=rail.map((v,i)=>.8*v+.2*plain[i])
       for(let f=Math.max(1,from);f<to;f++){
         const y=ground+3*f
+        if(detail){slab(.5,l-.5,y-.16,railed?1.12:1,1.35,band);continue}
         slab(.5,l-.5,y-.16,.22,1.35,plain)
         slab(.5,l-.5,y+.06,railed?.9:.78,1.35,rail)
       }
+      if(detail>1)continue
       const fins=Math.max(1,Math.round((l-1)/6.6))
-      for(let f=0;f<=fins;f++){const u=.5+(l-1)*f/fins;slab(u-.09,u+.09,ground+3*Math.max(1,from)-.16,3*(to-Math.max(1,from))+.1,1.37,plain)}
+      for(let f=0;f<=fins;f++){const u=.5+(l-1)*f/fins;slab(u-.09,u+.09,ground+3*Math.max(1,from)-.16,3*(to-Math.max(1,from))+.1,1.37,plain,true)}
     }
     const roof=[.66,.63,.58,.08],first=pos.length/3
     for(const q of p)push(q[0],top-.05,q[1],[0,1,0],q[0]%64,q[1]%64,roof)
@@ -150,14 +158,27 @@ export function santAntoni(scene:T.Scene,height:Height,sky:T.Color){
   root.visible=false
   scene.add(root)
   let asked=false
+  // Whole hotels near by; across the bay only what shows from there.
+  const hotelsAt:{x:number,z:number,shown:number,meshes:T.Mesh[],draw:(detail:number)=>T.Mesh}[]=[]
   const groves:{near:T.Object3D[],x:number,z:number}[]=[]
   async function build(){
     const r=await fetch(stamped(geodata+'antoni.json'))
     if(!r.ok)throw Error(String(r.status))
     const {plans,palms}=readResort(await r.json())
-    const town=new T.Mesh(resortGeometry(plans,height),homesMaterial(sky))
-    town.name='Sant Antoni · hoteles'
-    root.add(town)
+    const blocks=new Map<string,Plan[]>(),skin=homesMaterial(sky)
+    for(const q of plans){
+      const k=Math.floor(q.p[0][0]/200)+','+Math.floor(q.p[0][1]/200)
+      blocks.has(k)?blocks.get(k)!.push(q):blocks.set(k,[q])
+    }
+    for(const [k,list] of blocks){
+      const [x,z]=k.split(',').map(v=>200*Number(v)+100)
+      hotelsAt.push({x,z,shown:-1,meshes:[],draw(detail){
+        const mesh=new T.Mesh(resortGeometry(list,height,detail),skin)
+        mesh.name='Sant Antoni · hoteles'
+        root.add(mesh)
+        return mesh
+      }})
+    }
     const {trunk,crown}=palmGeometry()
     const {bark,leaf}=palmSkins(sky)
     const spots=palms.filter(([x,z])=>height(x,z)>.5),cells=new Map<string,[number,number][]>()
@@ -216,6 +237,13 @@ export function santAntoni(scene:T.Scene,height:Height,sky:T.Color){
     const d=Math.hypot(x-middle.x,z-middle.z)
     if(!asked&&d<7500){asked=true;void build().catch(()=>console.warn('Sant Antoni se muestra sin sus hoteles'))}
     root.visible=d<(magnified?13000:8500)
+    if(root.visible)for(const b of hotelsAt){
+      const away=Math.hypot(b.x-x,b.z-z)/(magnified?3:1),d=away<480?0:away<1700?1:2
+      if(d===b.shown)continue
+      b.meshes[d]??=b.draw(d)
+      b.meshes.forEach((mesh,i)=>{mesh.visible=i===d})
+      b.shown=d
+    }
     for(const g of groves){const seen=Math.hypot(g.x-x,g.z-z)<(magnified?3200:1500);for(const m of g.near)m.visible=seen}
   }}
 }

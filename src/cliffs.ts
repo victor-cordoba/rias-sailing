@@ -5,9 +5,10 @@ import {geodata} from './world.ts'
 import type {Grid} from './height-field.ts'
 
 // High limestone coasts in relief of 2 m (scripts/mapas/sur.py), in squares of
-// 256 m: whole near by, one sample in two, four or eight far off. A square is
-// built the first time it is seen, and hangs a skirt so that neighbours of
-// different detail leave no gap. Collisions read the same samples.
+// 256 m: whole near by, one sample in two or four far off, and from afar the
+// whole coast in one piece with one in eight. Each is built the first time it
+// is seen, and hangs a skirt so that neighbours of different detail leave no
+// gap. Collisions read the same samples.
 const side=128
 
 function slope({width:w,rows:h,step,surface:y}:Grid,i:number,j:number){
@@ -18,7 +19,7 @@ function slope({width:w,rows:h,step,surface:y}:Grid,i:number,j:number){
   return [(y[j*w+e]-y[j*w+o])/(step*(e-o)),(y[d*w+i]-y[u*w+i])/(step*(d-u))] as const
 }
 /** One sample in how many, by distance to the boat in metres. */
-export const detail=(away:number)=>away<480?1:away<1400?2:away<4200?4:8
+export const detail=(away:number)=>away<400?1:away<1150?2:4
 
 export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>,sky:T.Color,loader:T.TextureLoader){
   type Square={a:number,b:number,w:number,h:number,x:number,z:number,meshes:Map<number,T.Mesh>,shown:number}
@@ -29,6 +30,7 @@ export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlac
     for(let j=0;j<h&&!dry;j++)for(let i=0;i<w;i++)if(y[(b+j)*W+a+i]>0){dry=true;break}
     if(dry)squares.push({a,b,w,h,x:x0+step*(a+(w-1)/2),z:z0+step*(b+(h-1)/2),meshes:new Map(),shown:0})
   }
+  const all:Square={a:0,b:0,w:W,h:R,x:(g.x0+g.east)/2,z:(g.z0+g.south)/2,meshes:new Map(),shown:0}
   let crack:ReturnType<typeof clefts>|undefined,material:T.Material|undefined
   /** Each level carries only the samples it draws: most squares are far. */
   function build({a,b,w:wide,h:deep}:Square,d:number){
@@ -72,7 +74,7 @@ export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlac
   }
   function show(s:Square,d:number){
     if(s.shown===d)return
-    if(!s.meshes.has(d)){
+    if(d&&!s.meshes.has(d)){
       if(!material){
         const map=loader.load(stamped(geodata+name+'.webp'))
         map.colorSpace=T.SRGBColorSpace
@@ -88,5 +90,9 @@ export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlac
     for(const [key,mesh] of s.meshes)mesh.visible=key===d&&mesh.geometry.index!.count>0
     s.shown=d
   }
-  return (x:number,z:number)=>{for(const s of squares)show(s,detail(Math.max(0,Math.hypot(s.x-x,s.z-z)-128)))}
+  return (x:number,z:number)=>{
+    const away=Math.hypot(Math.max(x0-x,x-g.east,0),Math.max(z0-z,z-g.south,0)),whole=away>4200
+    show(all,whole?8:0)
+    for(const s of squares)show(s,whole?0:detail(Math.max(0,Math.hypot(s.x-x,s.z-z)-128)))
+  }
 }
