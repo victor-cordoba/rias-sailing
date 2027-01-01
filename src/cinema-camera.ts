@@ -80,7 +80,7 @@ export function readTake(raw:string):Take|undefined{
     const clean:Pose[]=[]
     for(const {x,y,z,yaw,tilt,mm,ev} of marks){
       if(![x,y,z,yaw,tilt,mm,ev].every(Number.isFinite)||Math.abs(x)>1e5||Math.abs(z)>1e5||
-        y<0||y>225||Math.abs(tilt)>89||Math.abs(ev)>2||mm<9.99||mm>180.01)return
+        y<0||y>225||Math.abs(tilt)>89||Math.abs(ev)>2||mm<7.99||mm>180.01)return
       clean.push({x,y,z,yaw:turn(yaw),tilt,ev,mm})
     }
     return {rig,marks:clean,seconds,format}

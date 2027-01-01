@@ -1,3 +1,4 @@
+import {cinemaEntry} from './cinema-entry.ts'
 import {nextShot,shotName,type Shot} from './cameras.ts'
 import './instruments.css'
 import './cockpit.css'
@@ -126,7 +127,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,scene,listener,lookUnderBridge,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
+  const {renderer,scene,listener,lookUnderBridge,viewfinder,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -1039,6 +1040,7 @@ async function launch(){
   }
   // The round button of the top bar goes through every camera in turn. Its
   // list stays open for a moment, to jump straight to any of them.
+  let cinema:ReturnType<typeof cinemaEntry>|undefined
   const cameraList=get('cameras')
   const shot=():Shot=>inspecting?'helm':railView?'bow':portrait?'crew':rigView?'rig':closeUp?'boat':onboard?'aboard':'chase'
   function paintCameras(){
@@ -1047,7 +1049,7 @@ async function launch(){
     get('view').title='Cambiar de cámara'
     get('view').setAttribute('aria-label','Cambiar de cámara · Ahora, '+name)
     get('view').classList.toggle('changed',now!=='chase')
-    for(const button of cameraList.querySelectorAll('button')){
+    for(const button of cameraList.querySelectorAll<HTMLButtonElement>('button[data-shot]')){
       const id=button.dataset.shot as Shot
       button.textContent=shotName(id,s.boat)
       button.setAttribute('aria-pressed',String(id===now))
@@ -1068,6 +1070,7 @@ async function launch(){
   let listTimer=0
   function listCameras(open:boolean){
     clearTimeout(listTimer)
+    if(open)cinema?.check()
     cameraList.hidden=!open
     get('view').setAttribute('aria-expanded',String(open))
     if(open)listTimer=window.setTimeout(()=>{
@@ -1075,7 +1078,7 @@ async function launch(){
       else listCameras(false)
     },3600)
   }
-  for(const button of cameraList.querySelectorAll('button'))button.onclick=()=>{
+  for(const button of cameraList.querySelectorAll<HTMLButtonElement>('button[data-shot]'))button.onclick=()=>{
     look(button.dataset.shot as Shot)
     listCameras(true)
   }
@@ -1987,7 +1990,8 @@ async function launch(){
       return
     }
     replay.tick(dt)
-    if(!paused)elapsed+=dt*rate*(vigil?night.pace:1)
+    const filmSpeed=cinema?.advance(dt)??1
+    if(!paused)elapsed+=dt*rate*filmSpeed*(vigil?night.pace:1)
     while(elapsed>=1/60){
       previousPose.x=s.x
       previousPose.z=s.z
@@ -2132,6 +2136,7 @@ async function launch(){
       tide.setWind(s.chopFrom)
       if(cruise)ferry(s.time,true,s.chop,undefined,c)
       sight=gusty(()=>draw(s,c.tiller,onboard,buoy,loadRatio(s,c),magnified,true,closeUp,rigView,visit,railView,race,skipperId(crew.value),portrait,c,ghost()))
+      cinema?.frame()
       // Auto-aim settles the azimuth and pitch in draw(). Cache that
       // final view, otherwise each target in pause costs a second frame.
       still=paused?stillKey(buoy):''
@@ -2361,12 +2366,19 @@ async function launch(){
       lastUi=now
     }
   }
+  cinema=cinemaEntry({menu:cameraList,canvas,boat:s,map:far?.id??'rias',viewfinder,invalidate,
+    available:()=>free()&&!vigil&&!s.capsize&&!s.overboard&&!arcade&&!opening&&!title&&!replay.active&&!visit&&
+      !scenic&&!magnified&&!s.deck&&!settings.open&&school.hidden&&get('chart-panel').hidden,
+    release:()=>{listCameras(false);release()},
+    paused:()=>paused,pause:stop=>{if(stop!==paused)get('pause').click()},
+    sky:document.querySelector<HTMLSelectElement>('#light')!,liveSky:wantsReal})
   if(search.get('modo')==='farina')void openExpress()
   hoist(7)
   await painted()
   frame(previous)
   get('status').textContent=''
   get('splash').hidden=true
+  if(search.get('cine')==='1')void cinema.open()
   // El rojo del ocaso solo acompaña a la portada.
   document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content='#0d263e'
 }

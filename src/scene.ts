@@ -74,6 +74,7 @@ import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
 import {photosFor} from './photo-pack.ts'
 import {bowMount,helmMount,wheelEyes,shoulder,steadyEye,wideField,winchMount,winchField} from './cameras.ts'
+import type {CinemaLens} from './cinema-lens.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 import {winchZ} from './sheet-route.ts'
@@ -100,11 +101,19 @@ export async function makeScene(){
     extra=more
     resize()
   }
+  let lensGate:CinemaLens|undefined
+  function viewfinder(next?:CinemaLens){
+    if(next&&!lensGate)next.match(camera)
+    lensGate=next
+    resize()
+  }
   function resize(){
     revision++
-    renderer.setPixelRatio(share*Math.min(devicePixelRatio,(pixelCap>2?1.5:pixelCap)+extra))
-    renderer.setSize(innerWidth,innerHeight,false)
-    camera.aspect=innerWidth/innerHeight
+    const area=lensGate?.viewport(innerWidth,innerHeight)
+    const width=area?.width??innerWidth,height=area?.height??innerHeight
+    const dpi=lensGate?.printing?1:share*Math.min(devicePixelRatio,(pixelCap>2?1.5:pixelCap)+extra)
+    renderer.setDrawingBufferSize(width,height,dpi)
+    camera.aspect=width/height
     // Leave the starting mark and the rig in frame on portrait screens.
     // A fixed vertical FOV alone gives only 25° horizontally at 390 × 844.
     field=Math.max(51,2*Math.atan(Math.tan(20*rad)/camera.aspect)/rad)
@@ -420,7 +429,7 @@ export async function makeScene(){
     const cat=s.boat==='cat16'
     catHelm=helm
     const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&inWater(s)),wind,wave)
-    const atWheel=inspect&&s.boat==='oceanis'&&aboard&&!s.deck&&crew!=='gaspar'&&eyes!=='atras'
+    const atWheel=inspect&&!lensGate?.detached&&s.boat==='oceanis'&&aboard&&!s.deck&&crew!=='gaspar'&&eyes!=='atras'
     const captain=sailor.update(s,helm,tiller,aboard&&!cat,crew,hiker,atWheel)
     const face=catEye??captain
     trimmer(s,!!regatta&&aboard&&!portrait,regatta)
@@ -648,6 +657,7 @@ export async function makeScene(){
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld()
     }
+    lensGate?.place(camera,s,level)
     // Use the final eye position, including swell, tide and camera offset.
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
     tideOfFleet=level
@@ -691,7 +701,11 @@ export async function makeScene(){
     // Our own RAF (and QA's manual draws) may make multiple renders
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
-    renderer.render(scene,camera)
+    if(lensGate){
+      const ev=renderer.toneMappingExposure
+      renderer.toneMappingExposure=ev*lensGate.gain
+      try{renderer.render(scene,camera)}finally{renderer.toneMappingExposure=ev}
+    }else renderer.render(scene,camera)
     // Sample before Three's next animation tick can clear the counters.
     triangles=renderer.info.render.triangles
     calls=renderer.info.render.drawCalls
@@ -703,5 +717,5 @@ export async function makeScene(){
   // allocating a fresh listener and copying coordinates on every frame.
   const listener={get x(){return camera.position.x},get y(){return camera.position.y},
     get z(){return camera.position.z},get waterLevel(){return tide.level}}
-  return {renderer,scene,listener,lookUnderBridge,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  return {renderer,scene,listener,lookUnderBridge,viewfinder,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }
