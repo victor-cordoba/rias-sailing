@@ -4,8 +4,9 @@ import {readFile,readdir} from 'node:fs/promises'
 import {eivissa} from '../src/world-eivissa.ts'
 import {farField} from '../src/far-field.ts'
 import {coastStrips,rim,square} from '../src/poniente-land.ts'
-import {boathouses,slips,serra,grossa} from '../src/tramuntana-site.ts'
-import {flats,terraced} from '../src/tramuntana-hotels.ts'
+import {beaches,boathouses,slips,serra,grossa} from '../src/tramuntana-site.ts'
+import {beds,flats,terraced} from '../src/tramuntana-hotels.ts'
+import {crowd} from '../src/beach-people.ts'
 
 const at=name=>new URL('../public/geodata/eivissa/'+name,import.meta.url),bytes=async name=>new Uint8Array(await readFile(at(name)))
 const relief=await bytes('relieve.bin'),patches=await readFile(at('finos.txt'),'utf8'),crags=await Promise.all(eivissa.crags.map(c=>bytes(c.name+'.bin')))
@@ -71,4 +72,11 @@ test('Los hoteles son plantas cerradas sobre tierra, y los de terrazas retrocede
     assert.ok(land.height(x,z)>0,x+','+z)
   }
   for(const h of terraced)for(let i=1;i<h.floors.length;i++)assert.ok(area(h.floors[i].p)<=area(h.floors[i-1].p)+.5,h.name+' '+i)
+})
+test('La gente de cada playa cabe en la arena y nadie se tumba sobre una hamaca',()=>{
+  for(const b of beaches){
+    const {folk}=crowd(b,land.height),ashore=folk.filter(f=>!f.afloat)
+    assert.ok(ashore.length>=b.people*.8,b.name+' '+ashore.length);assert.ok(folk.length-ashore.length>=b.bathers*.7,b.name+' en el agua')
+    for(const f of ashore)assert.ok(land.height(f.x,f.z)>0&&beds.every(([x,z])=>Math.hypot(x-f.x,z-f.z)>2),b.name)
+  }
 })

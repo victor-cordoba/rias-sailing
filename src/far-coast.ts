@@ -181,7 +181,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky,people),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
   const pueblo=far.id==='creus'?cadaques(scene,height,sky,moored):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
   const coves=far.id==='creus'?calas(scene,height,sky):undefined
-  const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined,west=far.id==='eivissa'?poniente(scene,height,sky,{moored,people,obstacles}):undefined,norte=far.id==='eivissa'?tramuntana(scene,height,sky):undefined
+  const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined,west=far.id==='eivissa'?poniente(scene,height,sky,{moored,people,obstacles}):undefined,norte=far.id==='eivissa'?tramuntana(scene,height,sky,people):undefined
   const built=[...norte?.pads??[],...west?.pads??[],...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
   const casario=homes(scene,height,sky,far.tiles,built,pueblo&&((x,z)=>inQuarter(x,z)||inCove(x,z))),rocks=coastRocks(scene,height,far.id==='eivissa'?tidy:undefined)
   // Grey heath and mastic on the schist of Creus, juniper and pine on Ibiza.

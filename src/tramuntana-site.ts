@@ -1,4 +1,6 @@
 import type {Row} from './poniente-site.ts'
+import type {Beach} from './beach-people.ts'
+import {beds,sands} from './tramuntana-hotels.ts'
 
 // North coast of Ibiza, from the Cap des Mossons to Cala Sant Vicent: places
 // read on the aerial photograph of 2023 of the Institut Cartogràfic i Geogràfic
@@ -29,3 +31,13 @@ export const serra:readonly {x:number,z:number,w:number,d:number,floors:number}[
   {x:10915,z:-20799.5,w:30,d:9,floors:2},{x:10949,z:-20799,w:34,d:26,floors:1},{x:10896.5,z:-20772,w:11,d:33,floors:2}]
 /** The old lighthouse of Punta Grossa, in ruins: four walls without a roof. */
 export const grossa={x:17248,z:-17742,turn:-.16,side:15.5,height:4.6}
+/** People on each beach, more where the photographs show more towels. Those
+ *  on the beds of the promenades come with the beds. */
+const clear=beds.map(([x,z])=>({x,z,r:2.6}))
+export const beaches:readonly (Beach&{name:string})[]=([
+  ['Platja Cala Sant Vicent',90,26,18],['Cala Sant Miquel',70,24,12],['Cala des Moltons',20,7,5],['Portinatx Playa Porto',22,9,4],
+  ['Portinatx S\'Arenal Petit',46,14,12],['Cala Xarraca',48,16,13],['Cala de Xuclar',16,6,4],['Cala d\'en Serra',26,9,7]
+] as const).map(([name,people,bathers,parasols],i)=>({name,people,bathers,parasols,seed:41+i,sand:sands[name],clear}))
+/** Someone on the jetty of Portinatx and by the boats of Sant Miquel. */
+export const loose=[{posture:'sentado',x:9467.4,z:-21542,turn:Math.PI,top:1},{posture:'charla',x:9496,z:-21540.4,turn:1.2,top:1},
+  {posture:'en-jarras',x:9497.1,z:-21539.6,turn:-1.9,top:1},{posture:'de-pie',x:2683,z:-17926,turn:-1.7}] as const

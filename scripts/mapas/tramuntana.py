@@ -63,10 +63,18 @@ s = ("// Generado por scripts/mapas/tramuntana.py. Plantas de OpenStreetMap (ODb
      "\n/** Hotels stepping up the slope: each floor with its plan and its open fronts. */\n"
      "export type Terraced={name:string,y:number,step:number,back:[number,number],floors:{p:[number,number][],f:number[][]}[]}\n"
      "export const terraced:Terraced[]=" + json.dumps(escalones, ensure_ascii=False, separators=(',', ':')) + "\n")
-(RAIZ / 'src/tramuntana-hotels.ts').write_text(s); print(len(s) // 1024, 'KB', [(e['name'], [len(q['f']) for q in e['floors']]) for e in escalones], [l[0] for l in llanos])
 # La arena de estas playas está limpia en la ortofoto; las de cantos conservan sus piedras.
 ARENA = {'Platja Cala Sant Vicent', 'Cala Sant Miquel', 'Cala des Moltons', 'Portinatx Playa Porto', "Portinatx S'Arenal Petit", 'Cala Xarraca', 'Cala de Xuclar', "Cala d'en Serra"}
-arena = unary_union([Polygon(q['p']).buffer(14 if 'Vicent' in q['t']['name'] else 6) for q in json.loads((d / 'osm.json').read_text()) if q['t'].get('natural') == 'beach' and q['t'].get('name') in ARENA])
+PLAYAS = {q['t']['name']: Polygon(q['p']).buffer(0) for q in json.loads((d / 'osm.json').read_text()) if q['t'].get('natural') == 'beach' and q['t'].get('name') in ARENA}
+# Las toallas dejan libre el sitio de las hamacas de paseos.json.
+camas = json.loads((m.salida / 'paseos.json').read_text())['sombrillas']
+camas = [Point(camas[i] / 10, camas[i + 1] / 10) for i in range(0, len(camas) - 2, 3)]
+libre = {k: puntos(mayor(p.buffer(-.8)).simplify(.6)) for k, p in sorted(PLAYAS.items())}
+s += ("/** Dry sand, by the name the beach has in OpenStreetMap, and the parasols with beds on it. */\nexport const sands=" + json.dumps(libre, ensure_ascii=False, separators=(',', ':')) +
+      " as unknown as Readonly<Record<string,readonly (readonly [number,number])[]>>\nexport const beds=" +
+      json.dumps([[round(q.x), round(q.y)] for q in camas if any(p.contains(q) for p in PLAYAS.values())], separators=(',', ':')) + " as unknown as readonly (readonly [number,number])[]\n"); print({k: round(Polygon(p).area) for k, p in libre.items()})
+(RAIZ / 'src/tramuntana-hotels.ts').write_text(s); print(len(s) // 1024, 'KB', [(e['name'], [len(q['f']) for q in e['floors']]) for e in escalones], [l[0] for l in llanos])
+arena = unary_union([p.buffer(14 if 'Vicent' in k else 6) for k, p in PLAYAS.items()])
 for t in ('5-1', '6-1', '7-0', '7-1', '8-0', '8-1', '9-1'):
     f = m.salida / f'rocas-{t}.bin'; b = f.read_bytes(); w, n = m.esquina(t)
     l = [b[i:i + 5] for i in range(8, len(b), 5)]

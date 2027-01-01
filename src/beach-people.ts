@@ -94,7 +94,7 @@ export function crowd({sand,people,bathers=0,parasols=0,seed=1,clear=[]}:Beach,h
   }
   for(let n=0,tries=0;n<bathers&&tries<bathers*80;tries++){
     const x=x0-26+roll()*(x1-x0+52),z=z0-26+roll()*(z1-z0+52)
-    if(within(sand,x,z)||height(x,z)>-.15||taken.some(t=>Math.hypot(t.x-x,t.z-z)<1.6))continue
+    if(within(sand,x,z)||height(x,z)>0||taken.some(t=>Math.hypot(t.x-x,t.z-z)<1.6))continue
     let shore=99
     for(let i=0,j=sand.length-1;i<sand.length;j=i++){
       const [a,b]=sand[j],[c,d]=sand[i],l=Math.hypot(c-a,d-b)||1,t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/l/l))
