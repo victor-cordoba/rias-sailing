@@ -1,3 +1,4 @@
+import {randeWater} from './rande-relieve.ts'
 import {vaoGrid,vaoSurface} from './vao-site.ts'
 import {torallaSurface} from './toralla-site.ts'
 import {samilGrid,samilSurface} from './samil-site.ts'
@@ -99,6 +100,7 @@ function districtGrid(base:Grid,source:'san-simon'|'samil'|'vao'|'paseo',
 export async function coastField(encoded:string,detail:string){
   const [base,...patches]=await Promise.all([encoded,...detail.trim().split(/\s+/)].map(decode))
   if(base.step!==32)throw Error('Paso de la ría inválido')
+  randeWater(base,patches)
   if(base.contains(terminal.x,terminal.z)){
     for(let z=928;z<=1504;z+=base.step)for(let x=-2912;x<=-1888;x+=base.step){
       if(!base.contains(x,z))continue
