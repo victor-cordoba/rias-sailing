@@ -343,6 +343,8 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - `people.beach({sand,people,bathers,parasols,seed,clear})` llena una playa. `sand` es el contorno de la arena seca en metros del mapa; `clear`, lo que hay que dejar libre (casetas, barcas). La misma semilla da siempre la misma gente.
 - `people.add(person(postura,x,z,giro,dado,y))` pone a alguien suelto. `y` es la altura sobre el suelo; con `afloat:true`, sobre el agua. Las posturas están en `postures`.
 - Las sombrillas con hamacas de `paseos.json` reciben gente en una de cada tres camas, sin pedirlo.
+- Las Rías y Formentera leen sus playas de `public/geodata/playas.json` y `public/geodata/eivissa/playas.json`: `[nombre, gente, [primera esquina, y los pasos hasta las demás]]`. Los hace `scripts/costa/playas.py`. `beachLife`, en `src/rias-vida.ts`, llena un tramo por fotograma al acercarse a 1.500 m y añade bañistas y paseantes. Las Rías tienen su propio `people`, creado en `riasVida` al final de `buildPort`.
+- Nadie pisa arena que cubra la marea del momento.
 - De noche y con tormenta no hay nadie.
 - Las piedras sueltas no conocen la arena: `tidy`, en `src/calas-vida.ts`, las aparta de los contornos que se le den.
 - Las playas de la frontera, de Grifeu a Cerbère, están en [creus-frontera-vida.ts](../src/creus-frontera-vida.ts).

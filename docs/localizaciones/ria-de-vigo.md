@@ -8,7 +8,7 @@ Es donde empezó todo y la zona con más horas encima. La costa se rehízo por t
 
 **Salidas en el juego:** Náutico, Marina, Trasatlánticos, Guixar, Bouzas, Samil, Alcabre, Toralla, O Vao, Coruxo, Rande, San Simón y Cangas.
 
-[Vigo](#vigo) · [Samil y Toralla](#samil-y-toralla) · [Río Lagares](#río-lagares) · [Canido y Coruxo](#canido-y-coruxo) · [Cangas](#cangas) · [San Simón y Rande](#san-simón-y-rande)
+[Vigo](#vigo) · [Samil y Toralla](#samil-y-toralla) · [Río Lagares](#río-lagares) · [Canido y Coruxo](#canido-y-coruxo) · [Cangas](#cangas) · [Moaña, O Con y Punta Lagoa](#moaña-o-con-y-punta-lagoa) · [San Simón y Rande](#san-simón-y-rande)
 
 ## Vigo
 
@@ -110,6 +110,19 @@ Es donde empezó todo y la zona con más horas encima. La costa se rehízo por t
 </table>
 
 **Cómo se trabajó.** El vuelo daba manzanas enteras como si fueran un solo edificio. Los cuerpos de más de 600 metros cuadrados se parten en casas de 13,5 metros y se bajan de altura.
+
+## Moaña, O Con y Punta Lagoa
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/vigo/moana-foto.jpg"><img src="img/vigo/moana-foto.jpg" alt="Foto aérea de 2023. © Instituto de Estudos do Territorio. Xunta de Galicia"></a><br><sub>Foto aérea de 2023. © Instituto de Estudos do Territorio. Xunta de Galicia</sub></td>
+<td width="50%" valign="top"><a href="img/vigo/moana-juego.jpg"><img src="img/vigo/moana-juego.jpg" alt="El puerto de Moaña en el juego"></a><br><sub>El puerto de Moaña en el juego</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Eran solo relieve, sin un pantalán. Los ejes de los pantalanes salen de OpenStreetMap, y los muelles, de la foto aérea. El relieve daba las dársenas por tierra y hubo que vaciarlas. En todas las playas de la ría hay ahora gente, sombrillas y bañistas.
+
+**Qué es supuesto.** El barco que ocupa cada plaza, las fachadas de las naves y cuánta gente hay en cada playa.
 
 ## San Simón y Rande
 

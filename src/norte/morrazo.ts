@@ -105,11 +105,11 @@ const zone=(name:string,x:number,z:number,reach:number,works:NonNullable<Zone['w
 const dry=(height:Ground):Ground=>(x,z)=>height(x,z)||0
 
 export const morrazo:readonly Zone[]=[
-  zone('Moaña y O Con',-650,-3400,4500,(area,height)=>{
+  zone('Moaña y O Con',-650,-3400,3000,(area,height)=>{
     for(const n of ['Moaña','Praia do Con'])build(yards(area),dry(height),ports[n])
   }),
-  zone('Bueu e Beluso',-5200,-9700,4500,(area,height)=>{
+  zone('Bueu e Beluso',-5200,-9700,3500,(area,height)=>{
     for(const n of ['Bueu','Beluso'])build(yards(area),dry(height),ports[n])
   }),
-  zone('Punta Lagoa',1760,-1480,4200,(area,height)=>build(yards(area),dry(height),ports['Punta Lagoa']))
+  zone('Punta Lagoa',1760,-1480,2000,(area,height)=>build(yards(area),dry(height),ports['Punta Lagoa']))
 ]
