@@ -270,7 +270,7 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - Una foto opaca nueva se carga con `PhotoLoader` o `landPhoto`, no con `T.TextureLoader`. Con `colour:false` si es un relieve. El giro vertical se dice en el cargador (`flip`), no después.
 - No pasan por ahí las texturas con transparencia, las normales de los modelos ni las que guardan tres lecturas sin relación en sus canales (`monte`, `roca`, `suelo-cerca`, `pantalan`, `arboles-relieve` y el relieve de cada roca): se estropean. Tampoco `fondo.webp`, que es un mapa de profundidad.
 - Una textura comprimida suelta su copia en memoria al subir. No la marques con `needsUpdate` ni la sueltes con `dispose()`: para cambiarla, `show()` con otra foto del mismo tamaño. La imagen original, la que usa la carta, está en `sheetOf(map).picture`.
-- Un modelo grande que se ve desde lejos lleva su versión `-lejos`, hecha con [lejos.mjs](../scripts/modelos/lejos.mjs) y elegida por distancia en [port-models.ts](../src/port-models.ts). Los prismáticos piden siempre la entera.
+- Un modelo grande que se ve desde lejos lleva su versión `-lejos`, hecha con [lejos.mjs](../scripts/modelos/lejos.mjs) y elegida por distancia en [port-models.ts](../src/port-models.ts). Los prismáticos piden siempre la entera. Sus puntos pasan a decimales con `faceted()`: WebGPU rechaza los vértices que no ocupan un múltiplo de cuatro bytes y anula el fotograma entero.
 
 ## Mapas fuera de Galicia
 

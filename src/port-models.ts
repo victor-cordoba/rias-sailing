@@ -27,6 +27,22 @@ const portal=10.86
 export const quayCranes=[.1,-.12,.05,-.08]
   .map((slew,i)=>({...fromFrame(yards,i*105-166,12),y:4.08,yaw:yards.angle+Math.PI+slew}))
 
+/** One normal per face, from a packed geometry. In plain floats: three packed
+ *  shorts take six bytes, and WebGPU drops the whole frame if a vertex does
+ *  not take a multiple of four. */
+export function faceted(packed:T.BufferGeometry){
+  const loose=new T.BufferGeometry()
+  loose.setIndex(packed.index)
+  for(const [name,from] of Object.entries(packed.attributes)){
+    const size=from.itemSize,data=new Float32Array(from.count*size)
+    for(let i=0;i<from.count;i++)for(let k=0;k<size;k++)data[i*size+k]=from.getComponent(i,k)
+    loose.setAttribute(name,new T.BufferAttribute(data,size))
+  }
+  const faces=packed.index?loose.toNonIndexed():loose
+  faces.computeVertexNormals()
+  return faces
+}
+
 type Twin={x:number,z:number,whole:T.Object3D,far:T.Object3D,reach:number}
 /** Puts under a model its version for the distance (scripts/modelos/lejos.mjs),
  *  a tenth of the triangles in the same materials, with a normal per face. */
@@ -37,9 +53,7 @@ async function farTwin(name:string,whole:T.Object3D){
     if(!(o instanceof T.Mesh))return
     const packed=o.geometry as T.BufferGeometry
     if(!flat.has(packed)){
-      const faces=packed.toNonIndexed()
-      faces.computeVertexNormals()
-      flat.set(packed,faces)
+      flat.set(packed,faceted(packed))
     }
     o.geometry=flat.get(packed)!
     o.material=skins.get(o.material.name)??o.material
