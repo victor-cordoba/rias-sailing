@@ -5,7 +5,7 @@ import {coveCover} from './nosa'
 import {groundCover,type Cover} from './rodas-cover'
 import {sheets,span,tileAt} from './sheets.ts'
 import type {Photo} from './chart-view.ts'
-import {groves,stands,type Woodlot} from './woodlots'
+import {groves,hillTrees,stands,type Woodlot} from './woodlots'
 import {readTrees} from './real-trees.ts'
 import {isleTiles} from './coast-tiles.ts'
 import {stamped} from './assets.ts'
@@ -59,9 +59,9 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
   // Hills of the mainland, one tile of the relief at a time.
   const closed=[...rande,...cangasSlopes,...baionaWoods,...capes]
   const vigo=sheets[0],taken=(x:number,z:number)=>galicia&&(z>=vigo.z&&x< -12600||closed.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south))
-  const hills:{mesh?:T.InstancedMesh,total:number,x:number,z:number,east:number,south:number,trees:boolean,real?:ArrayBuffer|'asked'|'none'}[]=[]
+  const hills:{mesh?:T.InstancedMesh,total:number,distant:number,x:number,z:number,east:number,south:number,trees:boolean,real?:ArrayBuffer|'asked'|'none'}[]=[]
   for(const s of sheets)for(let z=s.z;z<s.z+s.depth-1;z+=span)for(let x=s.x;x<s.x+s.width-1;x+=span)
-    if(!galicia||s!==vigo||x+span> -12600)hills.push({x,z,total:-1,east:Math.min(x+span,s.x+s.width),south:Math.min(z+span,s.z+s.depth),trees:s.trees.includes(tileAt(x,z))})
+    if(!galicia||s!==vigo||x+span> -12600)hills.push({x,z,total:-1,distant:0,east:Math.min(x+span,s.x+s.width),south:Math.min(z+span,s.z+s.depth),trees:s.trees.includes(tileAt(x,z))})
   function plant(sites:Woodlot[],key:string){
     const mesh=new T.InstancedMesh(species(geometry,sites,({x,z,h,w})=>
       h<8.4||w>h*1.75?3:Math.abs(Math.round(x*7+z*3))%3),material,sites.length)
@@ -99,16 +99,17 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
         }
         built=true
         const {east,south}=hill
-        const sites=hill.real instanceof ArrayBuffer
-          ?readTrees(hill.real,key,height).filter(p=>!taken(p.x,p.z))
-          :groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
+        const measured=hill.real instanceof ArrayBuffer
+          ?hillTrees(readTrees(hill.real,key,height),taken,galicia&&key==='6-2'):undefined
+        const sites=measured?.sites??groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
         hill.real=undefined
         hill.total=sites.length
+        hill.distant=measured?.distant??Math.ceil(hill.total/2)
         if(sites.length)hill.mesh=plant(sites,'monte '+hill.x+' '+hill.z)
       }
       if(!hill.mesh)continue
       hill.mesh.visible=shown
-      hill.mesh.count=close?hill.total:Math.ceil(hill.total/2)
+      hill.mesh.count=close?hill.total:hill.distant
       // count() solo suma las copas cercanas, que es lo que vigila la travesía.
     }
   }
