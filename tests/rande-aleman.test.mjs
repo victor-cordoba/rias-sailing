@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {DataTexture,PerspectiveCamera,Raycaster,Vector3} from 'three/webgpu'
-import {aleman,alemanLocal,alemanPoint} from '../src/rande-aleman-site.ts'
+import {aleman,alemanLocal,alemanPoint,clearAlemanCrown} from '../src/rande-aleman-site.ts'
 import {alemanFrame} from '../src/rande-aleman.ts'
 import {loadingPiers} from '../src/rande-cargadero-surface.ts'
 import {coastField} from '../src/height-field.ts'
@@ -87,4 +87,44 @@ test('El cargadero comparte la carga de Coto Wagner y mantiene su perfil lejano 
   assert.equal(a.object.material,b.object.material)
   assert.ok(a.object.material.isMeshStandardNodeMaterial)
   assert.equal(released,false)
+})
+
+test('El arbolado deja libres las patas y los dos tableros desde cualquier rumbo',async()=>{
+  const read=k=>readFileSync(new URL('../src/'+k+'.b64',import.meta.url),'utf8')
+  const {height}=await coastField(read('vigo'),read('harbours'))
+  // Muestras de stands sobre el color de ria.webp. Solo las primeras
+  // cuatro invaden el gálibo. Las siguientes cinco delimitan el claro.
+  const positions=[
+    [5616.2977,-4500.7228,5.9102,21.7612],[5625.7275,-4513.6481,7.0978,23.8482],
+    [5622.4699,-4482.5019,14.9919,20.1291],[5617.8204,-4470.5589,8.8979,16.9407],
+    [5595.0542,-4495.7586,8.6632,20.3567],[5635.3149,-4489.7276,15.7432,15.9539],
+    [5592.2622,-4463.2224,8.9839,20.9285],[5636.5669,-4461.7432,13.9013,21.6921],
+    [5631.3149,-4455.9714,5.2689,16.5945]
+  ]
+  function overlap(tree,mesh){
+    const {u,v}=alemanLocal(tree.x,tree.z)
+    const p=mesh.geometry.attributes.position
+    // Cilindro que barre el plano de hojas frente a las cajas de cada
+    // triángulo. La malla usa v, altura y -u en ejes locales.
+    for(let i=0;i<p.count;i+=3){
+      const xs=[p.getX(i),p.getX(i+1),p.getX(i+2)]
+      const ys=[p.getY(i),p.getY(i+1),p.getY(i+2)]
+      const zs=[p.getZ(i),p.getZ(i+1),p.getZ(i+2)]
+      if(Math.min(...ys)>tree.y+tree.h*1.03||Math.max(...ys)<tree.y-tree.h*.09)continue
+      const dx=Math.max(0,Math.min(...xs)-v,v-Math.max(...xs))
+      const dz=Math.max(0,Math.min(...zs)+u,-u-Math.max(...zs))
+      if(Math.hypot(dx,dz)<tree.w/2)return true
+    }
+    return false
+  }
+  for(const [i,[x,z,h,w]] of positions.entries()){
+    const tree={x,z,y:height(x,z),h,w,yaw:.21,tint:0xaabbcc}
+    const old={...tree}
+    assert.equal(overlap(old,detail),i<4,'muestra de partida '+i)
+    clearAlemanCrown(tree,height)
+    if(i>=4)assert.deepEqual(tree,old)
+    assert.equal(tree.y,height(tree.x,tree.z))
+    assert.ok(tree.w>5&&tree.h>4)
+    for(const mesh of [detail,silhouette])assert.ok(!overlap(tree,mesh),'copa '+i)
+  }
 })

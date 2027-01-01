@@ -13,6 +13,7 @@ import {far,galicia,geodata} from './world.ts'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
 import {clearSalgueironCrown} from './cangas-salgueiron-site.ts'
+import {clearAlemanCrown} from './rande-aleman-site.ts'
 import {capes} from './coast-rocks.ts'
 import {inRegion,region} from './martino-field.ts'
 import {isleWood} from './martino-woods.ts'
@@ -47,6 +48,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
     for(const site of patches){
       // San Martiño plants its own pines and eucalyptus.
       if(isles&&inRegion(site.x,site.z))continue
+      if(!isles)clearAlemanCrown(site,height)
       // Keep trees on the back of each island out of a narrow view
       // across the strait. Batch the two shores independently.
       const key=detailAt(site.x,site.z).tile+(isles&&site.z>4000?'/sur':'')
