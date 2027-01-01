@@ -162,10 +162,17 @@ export function buildSalgueiron(area:Area){
   ochre.put(0xd3a178,0,18.16,0,13.7,24.24,17.52,'house',7)
   ochre.put(0xd7c9b2,0,30.41,0,13.91,.3,17.68)
   ochre.put(0xc3816d,-1.24,31.25,-1.8,8.1,1.51,10.12)
-  ochre.put(0xd7dbd3,7.03,20.51,-2.33,1.17,19.41,2.89,'gallery',6)
+  // Entre la galería y el paño de dos ventanas queda una balconada
+  // abierta. Los forjados y sus barandillas siguen el mismo paso vertical.
+  const bay=2.18,width=2.78,step=3.19,first=10.65
+  ochre.put(0xe1ddd0,7.28,20.22,-.65,.94,19.14,2.88,'gallery',6)
+  ochre.put(0xdab083,7.28,20.22,6.165,.92,19.14,5.19,'house',6)
+  ochre.put(0xa8735b,6.89,20.22,bay,.11,19.14,width,'house',6)
+  ochre.put(0xd4a27d,7.28,29.99,3.35,.98,.59,10.82)
+  for(const sign of [-1,1])ochre.put(0xc5c2b4,7.92,first+8.54,bay+sign*1.31,.074,17.08,.06,'balcony')
   for(let i=0;i<6;i++){
-    const y=10.98+i*3.21
-    ochre.put(0xc9a990,7.28,y,.5,1.17,.18,2.61,'balcony')
-    for(const h of [.54,1])ochre.put(lime,7.83,y+h,.5,.085,.075,2.61,'balcony')
+    const y=first+i*step
+    ochre.put(0xba896e,7.38,y,bay,1.19,.19,width,'balcony')
+    for(const h of [.36,.6,.86,1.1])ochre.put(lime,7.94,y+h,bay,.071,.066,width,'balcony')
   }
 }

@@ -3,6 +3,7 @@ import {attribute,cameraPosition,float,floor,fract,fwidth,max,mix,normalLocal,po
 import {stamped} from './assets.ts'
 import {awayFromTile,tileAt,tileCorner} from './sheets.ts'
 import {randeHouses,randePlinth} from './rande-contacto.ts'
+import {salgueironWall} from './cangas-salgueiron-casas.ts'
 import {shoreOrder,shoreRest} from './rias-horizonte.ts'
 import {arrivals} from './arrivals.ts'
 import {landTile} from './land-cover.ts'
@@ -103,6 +104,7 @@ export function homesGeometry(list:Home[],height:Height,redondela=false){
       const q=ring[i],e=ring[(i+1)%4],length=i%2?p.d:p.w,n=[(e[1]-q[1])/length,0,(q[0]-e[0])/length]
       const bays=Math.max(1,Math.round(length/3.3)),v0=(low-ground)/(eaves-ground)*floors
       bay=length/bays
+      if(p.facade&&salgueironWall(p.facade.pattern,i,{origin:q,normal:n,length,low,ground,storey,lead,paint:wall,push,idx}))continue
       const k=push([q[0],low,q[1]],n,foot?.[i]??wall,lead,v0)
       push([e[0],low,e[1]],n,foot?.[(i+1)%4]??wall,lead+bays,v0)
       push([e[0],eaves,e[1]],n,wall,lead+bays,floors);push([q[0],eaves,q[1]],n,wall,lead,floors)
@@ -134,9 +136,20 @@ export function homesGeometry(list:Home[],height:Height,redondela=false){
       idx.push(f[0],f[2],f[1],f[0],f[3],f[2])
       if(p.h>11&&p.w>11&&p.d>9){
         // Lift housing on the flat roofs of the blocks.
-        const o=(seed-.5)*p.w*.4,b=[at(o-2.6,-2),at(o+2.6,-2),at(o+2.6,2),at(o-2.6,2)],plain=[...(p.facade?top:wall).slice(0,3),20]
+        const o=(seed-.5)*p.w*.4,b=[at(o-2.6,-2),at(o+2.6,-2),at(o+2.6,2),at(o-2.6,2)],plain=[...wall.slice(0,3),20]
         for(let i=0;i<4;i++){
           const q=b[i],e=b[(i+1)%4],l=i%2?4:5.2,n=[(e[1]-q[1])/l,0,(q[0]-e[0])/l]
+          // El cuerpo retranqueado de Salgueirón tiene ventanas sobre la
+          // terraza. Conservar el volumen y abrir sus dos caras al puerto.
+          if(p.facade&&(i===0||i===3)){
+            const end=id+(i===0?2:1)
+            const k=push([q[0],eaves,q[1]],n,wall,id,floors)
+            push([e[0],eaves,e[1]],n,wall,end,floors)
+            push([e[0],eaves+2.7,e[1]],n,wall,end,floors+1)
+            push([q[0],eaves+2.7,q[1]],n,wall,id,floors+1)
+            idx.push(k,k+2,k+1,k,k+3,k+2)
+            continue
+          }
           const k=push([q[0],eaves,q[1]],n,plain,0,0)
           push([e[0],eaves,e[1]],n,plain,0,0);push([e[0],eaves+2.7,e[1]],n,plain,0,0);push([q[0],eaves+2.7,q[1]],n,plain,0,0)
           idx.push(k,k+2,k+1,k,k+3,k+2)
