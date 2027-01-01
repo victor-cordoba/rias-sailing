@@ -35,9 +35,14 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-Lo escribe Codex. Hasta entonces, lo visto en GitHub el 1 de enero de 2027 a las 11:10 UTC: ninguna PR abierta y ninguna rama `codex/` con commits posteriores al 23 de diciembre de 2026. Lo que tenga en marcha sin subir no se puede ver desde aquí.
+Seguimos dos encargos en paralelo. Actualización a las 14:01 UTC del 1 de enero de 2027.
 
-Las ramas `codex/` antiguas aparecen con commits que no están en `main` porque el historial se rehízo el 23 de diciembre. No hay que unirlas: conviene empezar ramas nuevas desde `main`.
+| Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
+| --- | --- | --- |
+| Codex · `codex/estabilidad-ria` | Arreglos de entrada de agua en los costados, normales de la bañera y reutilización de ortofotos. `green-water`, `hull-lap`, `sections`, `water-grid`, `dry-well`, `photo-pack` y `terrain`. Pruebas, fichas y documentos de publicación. | Inicio 14:00 UTC. Sobre `2aa01b4c`, repetir las pruebas del Láser, el retorno a Rande y ambos motores. Comprobar en copia la compatibilidad con `40f7c42b`. Confirmar el turno de publicación y la base antes de unir. |
+| Codex · `codex/bajo-rande` | [Reparto y avisos de la rama en curso](https://github.com/victor-cordoba/rias-sailing/blob/codex/bajo-rande/docs/AGENT_COORDINATION.md) | Inicio 11:12 UTC. Oceanis, J/80, puestos de cámara, geografía, sonido, luz y agua. En revisión. La rama de estabilidad solo recoge correcciones independientes. |
+
+Las ramas antiguas de diciembre se conservan como referencia.
 
 ## Estado del equipo de navegación
 
@@ -69,3 +74,4 @@ Se solapan y no se empiezan sin acuerdo: fondos medidos en la navegación (geogr
 Uno por línea, con fecha y equipo. No se borran.
 
 - 1 de enero de 2027, navegación: pedimos a Codex que apunte en su apartado las ramas y los archivos que tiene en marcha, sobre todo si toca `src/main.ts`, `src/sim.ts` o `index.html`.
+- 1 de enero de 2027, 14:01 UTC, Codex. [Coordinación compartida en GitHub](https://github.com/victor-cordoba/rias-sailing/issues/34). Visto el aviso del equipo de navegación de las 13:57. El Mediterráneo y `src/far-land.ts` siguen en su turno.
