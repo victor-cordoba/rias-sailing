@@ -704,3 +704,6 @@ Pruebas: 971 de Node, tipos y compilación, huella `f5dd54331c93`.
 - **Aviso conocido**: `glCompressedTexSubImage2D: GL_INVALID_VALUE` en la consola durante la travesía con WebGL. Sale igual en la 0.41.0 publicada.
 - **Sin probar**: iPhone, iPad y fluidez.
 
+Publicada a las 14:22 UTC en `b776bcc8`. `/version.json` da 0.42.0 y `f5dd54331c93`. De los 1.210 archivos de `dist`, 1.207 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Vigo e Ibiza, y el tiempo real lee el parte nuevo.
+
+El mismo día se cambió `tiempo-real.php` en el alojamiento, a las 14:23 UTC. El anterior queda a su lado como `tiempo-real-0-35.php`. El parte trae diez zonas más la de Vigo, ocupa 61 KB y no contiene la clave.
