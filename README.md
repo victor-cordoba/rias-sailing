@@ -114,6 +114,8 @@ Busca las dos luces rojas a babor y las dos verdes a estribor. Al pasar entre la
 | [![La pila de Redondela y sus dos defensas a contraluz](docs/revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![El travesaño en sombra y los dos tableros laterales añadidos después](docs/revisiones/rande-cimentacion/reflejo/redondela-ahora.jpg)](https://sailing.victorcordoba.com/?experiencia=rande) |
 | [juantiagues, 2014](https://commons.wikimedia.org/?curid=41954141) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Cómo se hizo la sombra](docs/COMO-SE-HIZO.md#rande-047) · [Fotos y medidas del puente](docs/revisiones/rande-cimentacion/reflejo/) |
 
+[El Lagares desde un Láser](docs/pruebas/0.47.0/lagares.md) · [Toralla, Canido y Aldán en fotos reales y en el juego](docs/pruebas/galeria/0.45.0/#cuatro-perfiles-de-costa)
+
 ### De las Cíes a Monterreal
 
 [![Un J/80 con el spinnaker abierto navega hacia las Cíes con el sol poniéndose detrás](docs/portada/puesta-cies.jpg)](https://sailing.victorcordoba.com/)

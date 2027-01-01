@@ -293,6 +293,8 @@ Para saber dónde faltaba sombra medimos cuánta bóveda celeste queda libre des
 
 En [Salgueirón](revisiones/cangas-salgueiron/talud/) la marea moja la piedra bajo los dos desagües. En el [Láser](revisiones/laser-camaras/) apartamos la cámara del salto de Gaspar y de la botavara. Para comprobar que las siete partidas seguían separadas recorrimos [los siete mapas en una misma pestaña](revisiones/rande-integracion/mapas/siete/).
 
+**Una cámara dentro de la arena.** Al poner gente en la playa de Samil aparecieron dos toallas volando sobre el Lagares. El objetivo estaba diez centímetros por debajo del suelo y encuadraba el agua a través de la orilla. En la [ortofoto de 2023 y las dos tomas](pruebas/0.47.0/lagares.md) se ve por qué trasladamos a Gabi al cauce. Ahora la cámara comprueba el relieve antes de disparar.
+
 [![1.279 commits, 33 pull requests, 63 versiones, 1.300 pruebas automáticas, 79.295 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
 
 *Cifras de la 0.47.0 hasta [2b02749f](https://github.com/victor-cordoba/rias-sailing/commit/2b02749f). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*

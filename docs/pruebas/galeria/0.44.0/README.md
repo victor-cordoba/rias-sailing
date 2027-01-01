@@ -4,9 +4,9 @@ Al volver a fotografiar la ría se mantuvieron los [puntos de cámara](../../../
 
 | Fotografía real | Galería anterior | Galería de la 0.45 |
 | --- | --- | --- |
-| [![Las calzadas del puente](../../bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001) | [![Luz violeta bajo Rande](rande-atardecer.jpg)](rande-atardecer.jpg) | [![Sol bajo y reflejo cálido bajo los tirantes](../../../galeria/rande-atardecer.jpg)](../../../galeria/rande-atardecer.jpg) |
-| [![La franja de edificios de Cangas y el relieve detrás del puerto](../../bajo-rande/fotos/cangas-panorama.jpg)](https://commons.wikimedia.org/?curid=9896127) | [![J/80 ante la lonja](cangas.jpg)](cangas.jpg) | [![La vegetación de la ladera cambia de tono y el casco recoge la luz del mar](../../../galeria/cangas.jpg)](../../../galeria/cangas.jpg) |
-| [![El arco de arena de Rodas en las Cíes](../../bajo-rande/fotos/rodas.jpg)](https://commons.wikimedia.org/?curid=48695675) | [![Oceanis hacia Rodas, visto por la aleta](cies-rodas.jpg)](cies-rodas.jpg) | [![El bosque frente a la bañera y el verde del fondo](../../../galeria/cies-rodas.jpg)](../../../galeria/cies-rodas.jpg) |
+| [![Las calzadas del puente](../../bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001) | [![Luz violeta bajo Rande](rande-atardecer.jpg)](rande-atardecer.jpg) | [![Sol bajo y reflejo cálido bajo los tirantes](../0.45.0/rande-atardecer.jpg)](../0.45.0/rande-atardecer.jpg) |
+| [![La franja de edificios de Cangas y el relieve detrás del puerto](../../bajo-rande/fotos/cangas-panorama.jpg)](https://commons.wikimedia.org/?curid=9896127) | [![J/80 ante la lonja](cangas.jpg)](cangas.jpg) | [![La vegetación de la ladera cambia de tono y el casco recoge la luz del mar](../0.45.0/cangas.jpg)](../0.45.0/cangas.jpg) |
+| [![El arco de arena de Rodas en las Cíes](../../bajo-rande/fotos/rodas.jpg)](https://commons.wikimedia.org/?curid=48695675) | [![Oceanis hacia Rodas, visto por la aleta](cies-rodas.jpg)](cies-rodas.jpg) | [![El bosque frente a la bañera y el verde del fondo](../0.45.0/cies-rodas.jpg)](../0.45.0/cies-rodas.jpg) |
 
 En el primer par mira el color de las nubes y la franja de sol a estribor del J/80. En Cangas, compara las fachadas a la izquierda de la vela. La tercera pareja cambia menos. Al fondo de Rodas se ve el paso hacia la otra vertiente de las islas. En el agua hubo que [aislar el problema de filtrado](../../../revisiones/rande-integracion/cies/) para distinguirlo del movimiento de la ola.
 
@@ -25,4 +25,4 @@ Las diez pantallas de inicio, tripulación y Fariña que se veían en la 0.44 pr
 
 | Primera toma de la 0.45 | Con el diálogo completo |
 | --- | --- |
-| [![El saludo se corta al aparecer el nombre de Nico](../../0.45.0/nico-incompleto.jpg)](../../0.45.0/nico-incompleto.jpg) | [![Nico termina de saludar al patrón en el carguero](../../../galeria/farina-carguero.jpg)](../../../galeria/farina-carguero.jpg) |
+| [![El saludo se corta al aparecer el nombre de Nico](../../0.45.0/nico-incompleto.jpg)](../../0.45.0/nico-incompleto.jpg) | [![Nico termina de saludar al patrón en el carguero](../0.45.0/farina-carguero.jpg)](../0.45.0/farina-carguero.jpg) |
