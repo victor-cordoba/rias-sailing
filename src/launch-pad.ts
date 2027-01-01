@@ -161,11 +161,12 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
     document.body.classList.toggle('motor',!!l)
     if(!l){closeLimit();seen='';return}
     const turned=Math.round((helm?l.wheel:l.steer)*lock*57.3),way=Math.abs(s.speed)/knot
-    const state=[turned,l.lever,l.gear,Math.round(way)].join()
+    const ordered=Math.round(l.wheel*100),knots=Math.round(way),metric=Math.round(way*1.852)
+    const state=[turned,ordered,l.lever,l.gear,knots,metric].join()
     if(state===seen)return
     seen=state
     art.style.transform='rotate('+turned+'deg)'
-    wheel.setAttribute('aria-valuenow',String(Math.round(l.wheel*100)))
+    wheel.setAttribute('aria-valuenow',String(ordered))
     // A blow takes the lever back to neutral by itself.
     if(detent(+gas.value/100)!==l.lever){
       gas.value=String(l.lever?100*Math.sign(l.lever)*(.12+.88*Math.abs(l.lever)):0)
@@ -179,8 +180,8 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
       limit.setAttribute('aria-label','Limitador de velocidad, '+gear.name+(gear.label==='∞'?'':', '+gear.label+' nudos'))
       for(const [i,b] of tops.entries())b.setAttribute('aria-pressed',String(i===l.gear))
     }
-    put(speed,String(Math.round(way)))
-    put(kmh,Math.round(way*1.852)+' km/h')
+    put(speed,String(knots))
+    put(kmh,metric+' km/h')
   }
   return {show,release}
 }
