@@ -212,7 +212,8 @@ export function homesMaterial(sky:T.Color){
   return material
 }
 
-export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly string[],built:readonly Built[]){
+/** `taken` leaves out the places with their own list of houses. */
+export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly string[],built:readonly Built[],taken?:(x:number,z:number)=>boolean){
   const cells:{x:number,z:number,list:Home[],mesh?:T.Mesh,far:number,all:number,seen:number}[]=[],asked=new Set<string>()
   let material:T.Material|undefined
   async function load(key:string){
@@ -222,6 +223,7 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
       if(!r.ok)throw Error(String(r.status))
       const groups=new Map<number,Home[]>()
       for(const p of readHomes(await r.arrayBuffer(),key)){
+        if(taken?.(p.x,p.z))continue
         const id=Math.floor((p.x-west)/cell)+64*Math.floor((p.z-north)/cell),g=groups.get(id)
         g?g.push(p):groups.set(id,[p])
       }

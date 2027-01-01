@@ -1,6 +1,7 @@
 // Fotos de Ajustes y Paseos, hechas en el propio juego: una por salida y una por barco.
 // Uso, con `npm run preview` en marcha: node --experimental-strip-types scripts/ajustes/fotos.mjs carpeta [barcos | desde hasta]
 // Otro mapa: MAPA=creus (o eivissa), y LUZ=noon para elegir la hora.
+// ESPERA=25000 da tiempo a que carguen las casas de Cadaqués.
 // Después, scripts/ajustes/fotos.py las recorta y las guarda en public/ajustes.
 import {chromium} from 'playwright-core'
 import {slug} from '../../src/places.ts'
@@ -24,7 +25,7 @@ async function shoot(name){
   await page.waitForTimeout(1500)
   if(await page.evaluate(()=>document.querySelector('#pause').textContent)==='Pausa')await press('pause')
   await page.waitForLoadState('networkidle')
-  await page.waitForTimeout(3500)
+  await page.waitForTimeout(+(process.env.ESPERA||3500))
   await page.screenshot({path:dir+'/'+name+'.png',timeout:120000})
   console.log(name)
 }

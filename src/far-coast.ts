@@ -7,6 +7,7 @@ import {outfit} from './moored.ts'
 import {stamped} from './assets.ts'
 import {lighthouses} from './far-lights.ts'
 import {monuments} from './far-monuments.ts'
+import {cadaques,inQuarter} from './cadaques.ts'
 import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Moored,type Work} from './far-works.ts'
 import {geodata,type Far} from './world.ts'
 import type {Obstacle} from './navigation.ts'
@@ -32,7 +33,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),bumpScale:.066,roughness:.88,vertexColors:true})
   const lights=lighthouses(scene,far,height,sky)
   const legs=legsOf(works)
-  const fleet=moor(legs,far.anchorages??[],height,far.wind.from,far.starts)
+  const fleet=moor(legs,far.anchorages??[],height,far.wind.from,far.starts,far.small)
   obstacles.push(...legObstacles(legs),...edgeObstacles(works),...mooredObstacles(fleet))
   const afloat:T.Object3D[]=[]
   const block=new T.BoxGeometry(),pose=new T.Object3D(),tint=new T.Color()
@@ -145,10 +146,12 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   }
 
   const heritage=monuments(scene,far,height,works)
-  const casario=homes(scene,height,sky,far.tiles,[...lights.pads,...heritage.pads]),rocks=coastRocks(scene,height)
-  const skyline:Skyline[]=[...lights.skyline,...heritage.skyline]
+  const pueblo=far.id==='creus'?cadaques(scene,height,sky):undefined
+  const casario=homes(scene,height,sky,far.tiles,[...lights.pads,...heritage.pads],pueblo&&inQuarter),rocks=coastRocks(scene,height)
+  const skyline:Skyline[]=[...lights.skyline,...heritage.skyline,...pueblo?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
     casario(x,z,magnified)
+    pueblo?.update(x,z,magnified)
     rocks(x,z)
     lights.update(x,z,magnified)
     heritage.update(x,z,magnified)

@@ -47,9 +47,9 @@ export const creus:Far={
   ],
   landmarks:[
     {name:'Faro de Cap de Creus',x:2543,z:-3771,y:84},
-    {name:'Iglesia de Cadaqués',x:-771,z:-353,y:38},
+    {name:'Iglesia de Cadaqués',x:-768,z:-346,y:54},
     {name:'Faro de Cala Nans',x:135,z:1571,y:33},
-    {name:'Casa de Dalí · Portlligat',x:41,z:-1134,y:8},
+    {name:'Casa de Dalí · Portlligat',x:86,z:-908,y:15},
     {name:'Illa de s’Encalladora',x:2632,z:-4059,y:20},
     {name:'Cap de Norfeu',x:-1952,z:5024,y:138},
     {name:'Faro de Roses',x:-8379,z:4363,y:22},
@@ -73,6 +73,6 @@ export const creus:Far={
   tiles:'1-0 1-1 2-1 3-1 4-1 3-2 4-2 0-3 1-3 2-3 3-3 4-3 0-4 1-4 2-4 3-4'.split(' '),
   walls:[0xf3efe6,0xf6f3ec,0xefe8da,0xf2ece0,0xe9dfcb,0xf5f1e8,0xefe7d8,0xe6d8c0,0xf1eadc,0xeee6d8],
   anchorages:[{x:-420,z:-170,r:210,n:46},{x:250,z:-1010,r:190,n:30},{x:-7000,z:-6150,r:190,n:22},{x:-1790,z:3830,r:130,n:9},{x:-4460,z:4170,r:140,n:9},{x:1600,z:-2440,r:120,n:5}],
-  churches:[{name:'Santa Maria de Cadaqués',x:-771,z:-353,turn:.98,length:27,width:19,height:13,tower:25}],
+  small:[{x:190,z:-960,r:130},{x:-650,z:-250,r:60}],
   names:[{name:'Cap de Norfeu',x:-2290,z:5250},{name:'Cap de Creus',x:2900,z:-3600}]
 }
