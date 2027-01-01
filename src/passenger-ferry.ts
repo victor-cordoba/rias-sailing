@@ -1,7 +1,9 @@
 // The passenger catamaran under way (scripts/modelos/amarrados, credit in
 // ASSETS.md). The same file lies at the quays of La Savina, in
 // moored-fleet.ts; these move, so each one carries its own three meshes.
-// The drawing in catamaran.ts stands in until the file arrives.
+// No line uses it yet: the owner wants the Vigo–Cangas ferry as drawn in
+// catamaran.ts, closer to the real one, and this hull kept for other places.
+// That drawing stands in until the file arrives.
 import * as T from 'three/webgpu'
 import {mix,texture,vec3} from 'three/tsl'
 import {catamaran} from './catamaran.ts'

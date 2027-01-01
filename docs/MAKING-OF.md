@@ -176,9 +176,9 @@ Then 0.42.0:
 - **Eleven areas of live weather** from Vigo to Muros. They fit in the same call to MeteoGalicia, so we still ask for the forecast only once a day.
 - **Dead reckoning, leading lines and tides**, three more lessons of PER chart work. A simulated student went through all of them, mistakes included.
 - **The spinnaker is saved with the game** and shows in the replay. Testing it turned up another bug: the replay bar ignored your finger.
-- **[Passenger catamarans](localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-pasaje)** on the Vigo–Cangas line and in la Savina, with a model Víctor brought in.
+- **[Passenger catamarans in la Savina](localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-la-savina)**, with a model Víctor brought in. We also tried it on the Vigo–Cangas line, but the earlier ferry looks more like the real one, so it stays.
 
-![A passenger catamaran crosses the ría with Vigo behind](localizaciones/img/barcos/ferri-cangas-ahora.jpg)
+![The catamarans in the port of la Savina](localizaciones/img/barcos/savina-ahora.jpg)
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 

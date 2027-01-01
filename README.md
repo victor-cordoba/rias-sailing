@@ -118,10 +118,6 @@ Sal de Baiona y sigue hacia el norte: Sanxenxo, Combarro, Ons, O Grove, Cambados
 | [![Un mercante en el puerto de Marín](docs/localizaciones/img/barcos/marin-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) | [![Un portacontenedores bajo las grúas de Guixar](docs/localizaciones/img/barcos/guixar-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
 | **Marín**, con sus mercantes | **Guixar**, el muelle de contenedores de Vigo |
 
-[![Un catamarán de pasaje cruza la ría con Vigo al fondo](docs/localizaciones/img/barcos/ferri-cangas-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-pasaje)
-
-Te cruzarás también con el catamarán de la línea **Vigo–Cangas**.
-
 ## Cap de Creus e Ibiza
 
 [![Un J/80 navega hacia Es Vedrà con la puesta de sol](docs/localizaciones/img/eivissa/portada.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa)
