@@ -34,13 +34,14 @@ export const coves:readonly {name:string,sheds:readonly Shed[]}[]=[
  *  house  whitewashed walls, flat roof with its parapet, dark openings
  *  shade  posts under white canvas; `reed` the same under straw; `green` under
  *         turquoise sheets, as at Es Torrent
+ *  tin    corrugated roof on pillars of stone, over the water at Cala Mastella
  *  deck   terrace with its edge, where the tables go
  *  sail   triangle of cloth held by three masts */
-export type Piece={is:'house'|'shade'|'reed'|'green'|'deck'|'sail',x:number,z:number,w:number,d:number,turn:number,h:number}
+export type Piece={is:'house'|'shade'|'reed'|'green'|'tin'|'deck'|'sail',x:number,z:number,w:number,d:number,turn:number,h:number}
 const piece=(is:Piece['is'],x:number,z:number,w:number,d:number,turn=0,h=is==='house'?3.4:is==='deck'?.35:2.7):Piece=>({is,x,z,w,d,turn,h})
 export const venues:readonly {name:string,parts:readonly Piece[]}[]=[
   {name:'Cala Mastella',parts:[
-    piece('deck',16154,-11627,13,9,.6),piece('sail',16142,-11623,11,6,-.35,3),piece('reed',16156.5,-11628.5,7,5,.6),
+    piece('deck',16154,-11627,13,9,.6),piece('sail',16142,-11623,11,6,-.35,2.6),piece('tin',16154,-11627,12.4,8.4,.6,2.7),
     piece('house',16163,-11633,7,5,.6,3)]},
   {name:'Pou des Lleó',parts:[
     piece('deck',17296,-12779.5,14,14,-.62),piece('shade',17297,-12779,12,12,-.62),piece('house',17142,-12783,9,6,.1),piece('shade',17136.5,-12783,5,6,.1)]},
@@ -69,7 +70,7 @@ export const quays:readonly Work[]=[
   quay(2.4,1,[14545.5,-8937,14555.5,-8947.5,14566,-8937.5,14559,-8930,14545.5,-8937])]
 /** Beaches without boulders on the photograph. */
 export const sands:readonly (readonly [number,number,number])[]=[
-  [-9622,5010,45],[-8100,5800,130],[-8000,5845,45],[9520,-3660,110],[15100,-10640,90],[14830,-9760,75],[15890,-14830,90],[14530,-9050,110],[13110,-8150,60],[12320,-8080,60],[8690,-3000,70]]
+  [-9622,5010,45],[-8100,5800,130],[-8000,5845,45],[9520,-3660,110],[15100,-10640,90],[14830,-9760,75],[15890,-14830,90],[14530,-9050,110],[13110,-8150,60],[12320,-8080,60],[8690,-3000,70],[16147,-11627,15]]
 const boat=([x,z,turn,size]:readonly [number,number,number,number],n:number):Moored=>({x,z,dx:Math.cos(turn),dz:-Math.sin(turn),size,tone:n*7+3,sail:false})
 /** Small craft where the photograph has them: the basin of Es Canar full of
  *  llaüts, and the two of the fisherman of Cala Mastella. */
