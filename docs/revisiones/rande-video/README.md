@@ -6,6 +6,18 @@ En el primer plano el patrón consulta el compás y levanta la mirada. Al termin
 
 El segundo plano se rueda aparte a media tarde. El sol proyecta el tablero a varios metros del eje. La cámara queda inclinada hacia las manos. Una corrección de timón y su contramaniobra mueven el aro, cambian el agarre y afectan al rumbo. Se usa la entrada de gobierno que recibe el simulador. La prueba táctil del juego se hace por separado.
 
+## Mirar a lo largo del tablero
+
+| [Fotografía del vano original en 2014](https://commons.wikimedia.org/?curid=41954226) | [Ensayo de encuadre con el Oceanis en `1c9f34b5`](intrados.jpg) |
+| --- | --- |
+| ![Vigas del tablero original, pilas y ladera desde el agua](../../pruebas/bajo-rande/fotos/rande-2014.jpg) | ![Vista a estribor desde la rueda, con los dos tableros laterales y un borde de la vela](intrados.jpg) |
+
+*[Bajo el puente de Rande](https://commons.wikimedia.org/?curid=41954226), juantiagues, 2014, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Copia reducida, sin recorte. [Procedencia y licencias](../../ASSETS.md). El fotograma del juego procede del ensayo de cámara a los 33,97 s de navegación, con WebGPU por software en Chromium 156, calidad Alta y 960 × 540 píxeles.*
+
+El ojo del patrón está a 2,68 m sobre el nivel de referencia del juego, con marea a cero, mirada al 164° y campo vertical de 98°. El casco ha rebasado el eje unos 19,74 m. Desde esa distancia se reconoce el ritmo de los travesaños, pero se distinguen peor las diagonales de la celosía. En la foto, anterior a la ampliación, el apoyo ocupa mucho más espacio. Sirve para comparar cómo convergen las vigas hacia la costa. Las dos franjas de cielo entre los tableros laterales y el central se contrastan mejor con la [estructura de 2021](../rande-audio/).
+
+En la foto se ven fachadas blancas, cubiertas rojizas y manchas de arbolado de distintas alturas. En el ensayo, bajo una luz mucho más baja, las viviendas se confunden con el terreno. El agua del juego forma bandas de brillo más largas y regulares que el oleaje de la foto. Quedan por revisar los perfiles de las casas y el centelleo del mar con una óptica y una iluminación comparables.
+
 ## Preparar y repetir
 
 Node.js 24, dependencias del proyecto, Chromium indicado en `CHROME_PATH`, FFmpeg y FFprobe con libx264, AAC y drawtext. Ejecutar desde la raíz. Cada toma abre su propio Vite local, sin vigilancia de cambios. `RANDE_ROOT` permite usar una copia estable del juego con las dependencias ya instaladas. Se guarda una carpeta nueva en cada repetición.

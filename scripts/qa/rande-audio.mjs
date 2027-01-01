@@ -21,7 +21,9 @@ await mkdir(dir,{recursive:true})
 const server=await localServer('audio')
 let browser
 try{
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium'})
+  // Puede medirse un intervalo de escucha mientras el render sigue en curso.
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',
+    args:['--disable-gpu','--disable-software-rasterizer']})
   const page=await browser.newPage(),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/sonido-rande*',route=>route.fulfill({contentType:'text/html',
