@@ -254,7 +254,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     tiles.push({cx:west+2048,cz:north+2048,update})
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
-  const outcrops=crags.map((c,i)=>cragMeshes(scene,c,far.crags![i],datum,loader))
+  const outcrops=crags.map((c,i)=>cragMeshes(scene,c,far.crags![i],datum,loader,sky))
   let lastX=Infinity,lastZ=Infinity
   function updateTerrain(x:number,z:number,level:number){
     datum.value=level
