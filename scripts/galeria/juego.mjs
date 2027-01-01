@@ -5,6 +5,7 @@
 //   node scripts/galeria/juego.mjs                          todo
 //   node scripts/galeria/juego.mjs farina                   solo inicio, selector o farina
 //
+//   node scripts/galeria/juego.mjs farina-entrada          solo el plano sin el rótulo
 //   node scripts/galeria/juego.mjs farina-carguero         solo la frase de Nico
 // Variables: RIA_DEV_PORT (5191), SIZE (1600x900), OUT, CHROME_PATH.
 // WebGL 2 por software: Fariña va a cámara lenta y sus esperas son largas.
@@ -26,7 +27,11 @@ async function open(query=''){
   await page.waitForFunction(()=>document.querySelector('#splash').hidden)
   const ui=id=>page.locator('#'+id)
   const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
-  const snap=async name=>{await settle();await page.screenshot({path:out+name+'.jpg',type:'jpeg',quality:90,timeout:120000});console.log(name)}
+  const snap=async(name,style)=>{
+    await settle()
+    await page.screenshot({path:out+name+'.jpg',type:'jpeg',quality:90,timeout:120000,style})
+    console.log(name)
+  }
   return {page,ui,snap}
 }
 const takes={
@@ -48,13 +53,22 @@ const takes={
     }
     await page.context().close()
   },
-  async 'farina-carguero'(){await takes.farina(true)},
-  async farina(cargoOnly=false){
+  async 'farina-entrada'(){await takes.farina('entrada')},
+  async 'farina-carguero'(){await takes.farina('carguero')},
+  async farina(only){
+    const cargoOnly=only==='carguero'
     const {page,ui,snap}=await open('?modo=farina')
     await ui('express-intro').waitFor({state:'visible'})
     if(!cargoOnly){
-      await page.waitForTimeout(8000)
-      await snap('farina-entrada')
+      // El juego abre el telón cuando la escena está lista. A los ocho
+      // segundos aún podía estar azul. La toma conserva el plano 3D
+      // completo sin las bandas ni los botones si ya entró el selector.
+      await page.waitForFunction(()=>{
+        const title=document.getElementById('express-intro')
+        return title?title.classList.contains('go'):!!document.getElementById('express-start')
+      })
+      await snap('farina-entrada','#express>* { opacity:0!important }')
+      if(only==='entrada')return page.context().close()
     }
     // La primera vez la entrada se reproduce entera y se quita sola.
     await ui('express-intro').tap({timeout:5000}).catch(()=>{})
