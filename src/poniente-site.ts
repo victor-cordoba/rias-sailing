@@ -3,8 +3,9 @@
 // Geogràfic de les Illes Balears (CC BY 4.0). Metres of the map of Ibiza.
 /** Boathouses: middle of the front, where the front looks, width and depth. */
 export type Shed=readonly [x:number,z:number,turn:number,width:number,depth:number]
+export type Row={name:string,sheds:readonly Shed[]}
 const east=Math.PI/2
-export const boathouses:readonly {name:string,sheds:readonly Shed[]}[]=[
+export const boathouses:readonly Row[]=[
   {name:'Cala Corral',sheds:[
     [-15412,-2786,.35,6,7],[-15367,-2790,0,5,6.5],[-15360,-2791,0,5,6.5],[-15353,-2791,0,5,6.5],[-15342,-2788,-.35,5.4,7],
     [-15334,-2786,-.5,5,6.5],[-15324,-2779,-.785,5.4,7],[-15319,-2773,-1,5,6.5],[-15314,-2766,-1.15,5,6.5],[-15307,-2758,-1.3,5,6.5]]},
