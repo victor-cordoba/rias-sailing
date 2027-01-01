@@ -27,6 +27,7 @@ test('Aro · el pespunte ocupa la cara interior y el relieve se suaviza a distan
   const map=gripMap(),{data,width:n,height}=map.image
   assert.equal(map,gripMap())
   assert.ok(map.generateMipmaps&&map.minFilter===T.LinearMipmapLinearFilter)
+  assert.equal(map.anisotropy,1,'El muestreo debe admitir los UV constantes de los radios')
   assert.equal(map.wrapS,T.RepeatWrapping)
   assert.equal(map.wrapT,T.RepeatWrapping)
   assert.ok(n===height&&data.byteLength<=256*256*4)

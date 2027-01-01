@@ -74,9 +74,10 @@ export function gripMap(){
   cached.name='A Voadora · grano y pespunte del aro'
   cached.wrapS=cached.wrapT=T.RepeatWrapping
   cached.magFilter=T.LinearFilter
+  // Los radios comparten material y tienen UV constantes. Con anisotropía
+  // 2, Mesa en WebGL 2 devolvía negro para el buje y los seis tubos.
   cached.minFilter=T.LinearMipmapLinearFilter
   cached.generateMipmaps=true
-  cached.anisotropy=2
   cached.needsUpdate=true
   return cached
 }

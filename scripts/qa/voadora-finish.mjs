@@ -1,6 +1,7 @@
 // Estudio del gelcoat en la luz del juego, sin oclusiones de manos ni oleaje.
 // BASE=f727909a node scripts/qa/voadora-finish.mjs /tmp/antes general canto
 // WEBGPU=1 node scripts/qa/voadora-finish.mjs /tmp/despues
+// BASE=adfe71ad en Mesa reproduce el fallo de los radios y se detiene al medirlos.
 // BASE=fe7ed290 node scripts/qa/voadora-finish.mjs /tmp/liso aro aro-lluvia aro-giro
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
@@ -19,7 +20,7 @@ const server=await createServer({root,configFile:false,cacheDir:join(out,'vite')
   plugins:[{name:'puesto',enforce:'pre',resolveId(id){if(id==='/puesto.ts')return id3d},
     load(id){
       if(id===id3d)return 'export * from "three/webgpu"'
-      if(base&&/\/src\/launch-(view|panel|finish-fittings)\.ts$/.test(id))
+      if(base&&/\/src\/launch-(view|panel|finish-fittings|finish-grip)\.ts$/.test(id))
         return execFileSync('git',['show',base+':'+id.slice(root.length+1)],{encoding:'utf8'})
     }}],
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null,
@@ -133,6 +134,29 @@ try{
     const frame=Buffer.from(url.split(',')[1],'base64')
     assert.ok(frame.length>32000,'Fotograma sin información')
     await writeFile(join(out,key+'.png'),frame)
+    if(key==='aro'||key==='aro-lluvia'){
+      // Incluye un trozo del radio superior y uno del inferior. Una
+      // rueda con silueta y costura correctas puede perder todo el acero.
+      row.steel=await page.evaluate(async data=>{
+        const image=new Image()
+        image.src=data
+        await image.decode()
+        const c=document.createElement('canvas')
+        c.width=image.width;c.height=image.height
+        const ctx=c.getContext('2d')
+        ctx.drawImage(image,0,0)
+        return [[593,379,94,57],[578,434,95,52]].map(rect=>{
+          const p=ctx.getImageData(...rect).data
+          let y=0,black=0
+          for(let i=0;i<p.length;i+=4){
+            y+=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2]
+            if(Math.max(p[i],p[i+1],p[i+2])<4)black++
+          }
+          return {mean:+(y*4/p.length).toFixed(2),black:black*4/p.length}
+        })
+      },url)
+      assert.ok(row.steel.every(s=>s.mean>70&&s.black<.05),'Radio de acero sin luz '+JSON.stringify(row.steel))
+    }
     console.log(motor,key,row.triangles,row.drawCalls,frame.length)
     metrics.push(row)
   }
