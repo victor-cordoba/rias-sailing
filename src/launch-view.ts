@@ -6,6 +6,7 @@ import {pilotPose,pilotScale} from './express-crew.ts'
 import type {Run} from './express.ts'
 import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {planing} from './launch.ts'
+import {launchSeat} from './launch-seat.ts'
 import {launchSpray} from './launch-spray.ts'
 import {type State} from './sim.ts'
 import type {SkipperId} from './skipper.ts'
@@ -152,7 +153,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     people.set(id,made)
     return made
   }
-  const spray=launchSpray(scene)
+  const spray=launchSpray(scene),seat=launchSeat()
   let shown:SkipperId|undefined,rise=.05,trim=0,then=NaN
   const head=new T.Vector3(),forward=new T.Vector3()
   function hide(){
@@ -160,11 +161,12 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     spray.clear()
   }
   function draw(s:State,chosen:SkipperId,crewed:boolean,level:number,surface:(x:number,z:number)=>number){
-    const l=s.launch
+    const l=s.launch,up=l?planing(s.speed):0
+    seat(boat,s,level,up,surface)
     if(!l){hide();return}
     craft.visible=true
     if(!dressed&&afloat[0]&&hull.children.length)finish()
-    const dt=s.time-then,jump=!(dt>=0&&dt<1),speed=Math.abs(s.speed),up=planing(s.speed)
+    const dt=s.time-then,jump=!(dt>=0&&dt<1),speed=Math.abs(s.speed)
     then=s.time
     // At speed she runs over the crests instead of following each wave, and
     // in «Volando» she leaves the water altogether.
