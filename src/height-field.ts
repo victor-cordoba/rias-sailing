@@ -126,6 +126,13 @@ export async function coastField(encoded:string,detail:string){
     const k=(z-base.z0)/32*base.width+(x-base.x0)/32
     if(base.land[k]<=2)base.surface[k]=-2
   }
+  // Ons: two vertices of 1 m draw a tongue of grass along the jetty of
+  // O Curro. The flight of 2023 shows water, and the stone is built apart.
+  for(const [x,z] of [[-16672,-14816],[-16640,-14816]]){
+    if(!base.contains(x,z))continue
+    const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+    if(base.land[k]<=2)base.surface[k]=-2
+  }
   const isles={x0:7936,z0:-7456,east:8384,south:-6816}
   const covers=({x0,z0,east,south}:typeof isles)=>base.contains(x0,z0)&&base.contains(east,south)
   if(covers(isles))patches.push(districtGrid(base,'san-simon',isles,straitSurface))
