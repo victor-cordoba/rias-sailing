@@ -104,3 +104,9 @@ El [mapa de cobertura de Vigo](../public/geodata/rias-ladera.webp) se genera a p
 *Recorte de la fotografía de Luis Miguel Bugallo Sánchez (Lmbuga), 12 de junio de 2013. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). El cotejo de la [rampa](revisiones/cangas-salgueiron/rampa/) explica el punto de vista.*
 
 La textura del juego deriva de [Medieval Wall 02](https://polyhaven.com/a/medieval_wall_02) de Rob Tuytel, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Se reutilizan las dos fuentes de Monterreal para obtener [una copia de 512 × 512 con luminancia y dos componentes de la normal](../public/geodata/cangas-cantil.webp). Se puede verificar con `node scripts/qa/cangas-cantil-textura.mjs --check`. El mortero, la reparación y la humedad son interpretaciones locales. La fotografía del dique permanece aparte de las texturas de juego.
+
+## El vano central visto desde el agua
+
+[![Pilas, atirantados y plataforma de la AP-9 sobre la ría de Vigo](revisiones/rande-vehiculos/rande-trafico-joseolgon.jpg)](https://commons.wikimedia.org/?curid=150142548)
+
+[«Rande bridge (3)»](https://commons.wikimedia.org/?curid=150142548), Joseolgon, 7 de julio de 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Miniatura de Wikimedia Commons de 960 px, sin retoques. En [la comparativa desde el mar](revisiones/rande-vehiculos/) sirve para situar la cámara a la altura del tablero en la imagen. Los vehículos del juego se han construido por separado.
