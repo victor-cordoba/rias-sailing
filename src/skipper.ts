@@ -761,6 +761,8 @@ function figure(id:SkipperId,harness=false){
     const modelled=person||late||dolphin||(id==='gaspar'?gasparPending():bodyPending(id))
     const first=modelled?trimCount:0
     geo.setDrawRange(first,Math.max(0,(extension?faces.length:trimCount)-first))
+    // Cull only the empty base. The dressed crew and the hands are children.
+    material.visible=geo.drawRange.count>0
     let from=modelled?own:0
     while(from<joints.length){
       const index=joints[from],{p:o,x,y,z}=frames[index]
