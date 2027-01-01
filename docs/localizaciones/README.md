@@ -23,7 +23,7 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="costa-brava.md"><img src="img/brava/portada.jpg" alt="Costa Brava"></a><br><strong><a href="costa-brava.md">Costa Brava</a></strong><br>De las Medes a Blanes, con Begur, Calella, Llafranc, Tossa y Lloret</td>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top"><a href="maresme-barcelona.md"><img src="img/litoral/somorrostro-juego.jpg" alt="El Maresme y Barcelona"></a><br><strong><a href="maresme-barcelona.md">El Maresme y Barcelona</a></strong><br>De la Tordera al Port Vell, con Calella, Sant Pol, Arenys, Badalona y la Barceloneta</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="barcos-pantalanes-rocas.md"><img src="img/barcos/sanxenxo-ahora.jpg" alt="Barcos, pantalanes, rocas, suelo y fachadas"></a><br><strong><a href="barcos-pantalanes-rocas.md">Barcos, pantalanes, rocas, suelo y fachadas</a></strong><br>Lo que comparten todos los puertos, pueblos y acantilados</td>

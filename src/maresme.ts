@@ -13,12 +13,17 @@ import type {People} from './beach-people.ts'
 export function costaMaresme(scene:T.Scene,far:Far,height:Height,sky:T.Color,people:People,moored:Fleet){
   const base=litoral(scene,far,height,sky,people,moored,{towns,beaches,hauled,trains,glassy:.1}),{place,ground,skyline,built,stained,white,tile,trim,dark,low,high,open,windows,lamp,hipped}=base
   const stone=built(.50,.38,.25,.9),cream=stained(.66,.52,.36)
-  { // Far de Calella: square white house of two storeys, its tower in the middle.
-    const {x,z,focal}=light,k=kit(),y=ground(x,z),a=.45,c=Math.cos(a),s=Math.sin(a),box=(w:number,d:number)=>[[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v]):[number,number]=>[x+u*c+v*s,z-u*s+v*c]),plan=box(9.5,7.5)
-    k.prism(plan,low(plan)-2,y+7,white);k.prism(grown(plan,.3),y+3.5,y+3.8,trim);k.prism(grown(plan,.35),y+7,y+7.4,trim)
-    windows(k,plan,[y+1.9,y+5.3],3.3,1,1.8);k.prism(box(3,3),y+7,y+9.6,white);lamp(k,x,z,y+6,Math.max(focal,y+14),2.1)
+  { // Far de Calella: a long white house of one storey with arched windows, and its round tower in two stages.
+    const {x,z,focal}=light,k=kit(),y=ground(x,z),a=.45,c=Math.cos(a),s=Math.sin(a),at=(u:number,v:number):[number,number]=>[x+u*c+v*s,z-u*s+v*c],box=(w:number,d:number)=>[[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v])=>at(u,v)),plan=box(11,7.5),top=Math.max(focal,y+15)
+    k.prism(plan,low(plan)-2,y+6.6,white);k.prism(grown(plan,.12),low(plan)-2,y+.7,trim);k.prism(grown(plan,.3),y+5,y+5.35,trim);k.prism(grown(plan,.25),y+6.5,y+6.75,trim)
+    windows(k,plan,[y+2.3],3.6,1.9,2.9,trim);windows(k,grown(plan,.06),[y+2.2],3.6,1.25,2.3)
+    plan.forEach(([p,q],i)=>{const [e,f]=plan[(i+1)%4],l=Math.hypot(e-p,f-q),n=Math.floor(l/3.6),turn=Math.atan2(e-p,f-q)+Math.PI/2
+      for(let j=0;j<n;j++){const h=(j+.5)/n,g=(r:number,d:number)=>new T.CylinderGeometry(r,r,d,16).rotateX(Math.PI/2);k.add(g(.95,.2),trim,p+(e-p)*h,y+3.75,q+(f-q)*h,turn);k.add(g(.625,.3),dark,p+(e-p)*h,y+3.35,q+(f-q)*h,turn)}})
+    const stage=y+6.6+(top-y-6.6)*.42;k.lathe([[2.5,y+6],[2.35,stage-.5],[2.9,stage-.25],[2.9,stage],[0,stage]],white,x,0,z,28)
+    k.add(new T.TorusGeometry(2.8,.04,5,32).rotateX(Math.PI/2),dark,x,stage+1,z);for(let i=0;i<14;i++){const u=i*Math.PI/7;k.add(new T.CylinderGeometry(.03,.03,1,5),dark,x+2.8*Math.sin(u),stage+.5,z+2.8*Math.cos(u))}
+    lamp(k,x,z,stage-2,top,1.75)
     place(k.done('Far de Calella'),x,z,14000)
-    skyline.push({x,z,top:Math.max(focal,y+14),radius:3,color:0xf1eee6},{x,z,top:y+7.5,radius:9,color:0xf1eee6})
+    skyline.push({x,z,top,radius:3,color:0xf1eee6},{x,z,top:y+6.6,radius:11,color:0xf1eee6})
   }
   { // Les Torretes: the two round towers of the optical telegraph.
     const k=kit()

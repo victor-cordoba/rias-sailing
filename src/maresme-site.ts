@@ -20,4 +20,4 @@ export const churches:readonly {name:string,x:number,z:number,turn:number,length
   {name:'Sant Pere i Sant Pau de Canet',x:-2702,z:1130,turn:.4,length:50,width:18,height:16,tower:35},
   {name:'Santa Maria de Pineda',x:6228,z:-3200,turn:1.57,length:32,width:15,height:12,tower:24},
   {name:'Sant Nicolau de Malgrat',x:10606,z:-5167,turn:.4,length:40,width:18,height:16,tower:34}]
-export const maresmePads=()=>[{x:light.x,z:light.z,r:15},{x:pau.x,z:pau.z,r:12},{x:-7041.5,z:3136.5,r:5},...torretes.map(([x,z])=>({x,z,r:6})),...churches.map(c=>({x:c.x,z:c.z,r:c.length*.45}))]
+export const maresmePads=()=>[{x:light.x,z:light.z,r:24},{x:pau.x,z:pau.z,r:12},{x:-7041.5,z:3136.5,r:5},...torretes.map(([x,z])=>({x,z,r:6})),...churches.map(c=>({x:c.x,z:c.z,r:c.length*.45}))]
