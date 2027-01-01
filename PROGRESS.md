@@ -745,3 +745,5 @@ Pruebas: 1.065 de Node, tipos y compilación, huella `ac59fb9fd026`.
 - **WebGPU por software**: Cerbère, L'Estartit, Es Jondal y Cala Llonga, y el arranque en los dos mapas, Vigo y Fariña.
 - **Peso en pantalla de móvil**, por software: las 56 salidas de los dos mapas. La más cargada es Dalt Vila, con 898.000 triángulos; Cangas, ya publicada, tiene 931.000. Tras abrir 17 salidas seguidas de Ibiza, la memoria baja de 824 a 454 MB.
 - **Sin probar**: iPhone, iPad y fluidez.
+
+Publicada a las 16:38 UTC en `8000a9d8`. `/version.json` da 0.44.0 y `ac59fb9fd026`. De los 1.486 archivos de `dist`, 1.483 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Ibiza y Cadaqués.
