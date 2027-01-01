@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 15:41 UTC del 1 de enero de 2027.
+[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 15:49 UTC del 1 de enero de 2027.
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
@@ -43,6 +43,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 | Codex · `codex/bajo-rande` | [Reparto y avisos de la rama en curso](https://github.com/victor-cordoba/rias-sailing/blob/codex/bajo-rande/docs/AGENT_COORDINATION.md) | Inicio 11:12 UTC. Oceanis, J/80, puestos de cámara, geografía, sonido, luz y agua. En revisión. La rama de estabilidad solo recoge correcciones independientes. |
 | Codex · entrega de costa y estabilidad en `codex/costa-vigo` | Selección de `codex/bajo-rande` sobre `codex/estabilidad-ria` en `a6c090b8`. Rande y Redondela, Coto Wagner, Cangas, Baiona, Monteferro, Cíes y primeras fachadas. Pruebas propias de geografía y travesía | Inicio 15:39 UTC. Preparar la unión local del trabajo ya hecho. Pendiente de la publicación de navegación. No cambiar mapas de fuera de la ría, `main`, portadas ni documentos comunes durante su turno. Conservar `tidy`, `ground` y `takes` de 0.44 al unir y probar ambas costas. Quedan fuera los mandos, personajes y barcos en revisión. |
 | Codex · `codex/voadora-mandos`, `codex/voadora-calado`, `codex/voadora-colas` y `codex/voadora-gobierno` | Palanca, volante y flotación de A Voadora. [Pruebas de los mandos](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-mandos/docs/revisiones/voadora-mandos) | Desde las 14:24 UTC. En revisión separada. No entran en la entrega de costa. |
+| Codex · ensayos de casas en `codex/costa-vigo` | `scripts/geo/passage.mjs`, `scripts/geo/passage-homes.mjs`, `tests/passage-homes*.test.mjs`, control visual `scripts/qa/costa-casas*.mjs`, `docs/revisiones/rias-horizonte/carga/` y, si se reproduce un fallo de red en el juego, la petición de casas de Galicia en `src/homes.ts` y `src/rias-carga.ts` | Inicio el 1 de enero a las 15:49 UTC. 1.052 pruebas y compilación sobre `082e7e31`. La travesía en Node avisa de 35 teselas. Cargar sus archivos reales durante la prueba, comprobar la vista del puerto y simular un corte de conexión. No cambiar la descarga de mapas de navegación ni el Mediterráneo. |
 
 Las ramas antiguas de diciembre se conservan como referencia.
 
