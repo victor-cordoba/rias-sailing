@@ -2,18 +2,20 @@ import * as T from 'three/webgpu'
 import {materialColor,positionWorld,smoothstep,vec3} from 'three/tsl'
 import {nightfall} from './daylight.ts'
 import {approach} from './approach.ts'
+import {roadTraffic as vehicles,roadLength as length,roadY as road,trafficX} from './rande-traffic.ts'
+import {buildSoffit} from './rande-detail.ts'
+import {bridgeFinishes,pierSection} from './rande-detail-surface.ts'
 import {rande as centre,halfSpan,type Obstacle} from './navigation.ts'
 
 // Reprojected to the same local grid as the PNOA tiles. See GEODATA.md.
 // Nominal dimensions from https://es.wikipedia.org/wiki/Puente_de_Rande
 // Geometry, heights, access spans and traffic remain illustrative.
-const length=1558, top=118.6
-const road=48.4, end=length/2, tower=halfSpan, anchor=tower+147
+const top=118.6, end=length/2, tower=halfSpan, anchor=tower+147
 const rad=Math.PI/180
 type Point=[number,number,number]
 type Part={matrix:T.Matrix4,color:number}
 
-export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>void{
+export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
   const bridge=new T.Group()
   bridge.name='Rande · recreación aproximada'
   bridge.position.set(centre.x,0,centre.z)
@@ -27,9 +29,9 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
   }
 
   const concrete=0xb6b5ab, recess=0x7c817f, steel=0x66727a, edge=0xd1d4cd
-  const boxes:Part[]=[], stays:Part[]=[], flood:Part[]=[], marked:Part[]=[]
+  const boxes:Part[]=[], piers:Part[]=[], stays:Part[]=[], flood:Part[]=[], marked:Part[]=[]
   const tmp=new T.Object3D(), up=new T.Vector3(0,1,0)
-  function block(x:number,y:number,z:number,w:number,h:number,d:number,color:number,column=false){
+  function block(x:number,y:number,z:number,w:number,h:number,d:number,color:number,column=false,parts=boxes){
     if(w===length){
       // Divide each long rail and girder at common stations. The extension
       // on the inside of each bend keeps the joints closed at both edges.
@@ -57,7 +59,10 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     tmp.rotation.set(0,q.yaw,0)
     tmp.scale.set(w,column?h+q.rise:h,d)
     tmp.updateMatrix()
-    boxes.push({matrix:tmp.matrix.clone(),color})
+    parts.push({matrix:tmp.matrix.clone(),color})
+  }
+  function pier(x:number,y:number,z:number,w:number,h:number,d:number,color=concrete,column=false){
+    block(x,y,z,w,h,d,color,column,piers)
   }
   function member(a:Point,b:Point,radius:number,color:number,list=stays){
     const point=([x,y,z]:Point)=>{
@@ -73,34 +78,20 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     list.push({matrix:tmp.matrix.clone(),color})
   }
 
-  // Cajón central y plataformas laterales independientes. Las ménsulas y
-  // travesaños se ven especialmente desde la bañera al cruzar el vano.
-  block(0,road-1.85,0,length,3,15.6,steel)
+  const finishes=bridgeFinishes()
+  buildSoffit(bridge,tower,anchor,finishes.steel)
   block(0,road-.45,0,length,.8,23.46,concrete)
   block(0,road-.05,0,length,.1,19,0x444950)
   block(0,road+.42,0,length,.84,.65,recess)
   for(const side of [-1,1]){
     const outer=side*18
-    block(0,road-1.1,outer,length,1.8,5.2,steel)
     block(0,road-.35,outer,length,.6,7.1,concrete)
     block(0,road-.05,outer,length,.1,6.35,0x444950)
     for(const z of [9.3,14.65,21.35]){
-      block(0,road+.38,z*side,length,.76,.33,edge)
-      block(0,road+1.05,z*side,length,.12,.16,steel)
-    }
-    for(let x=-end+5;x<end;x+=12){
-      block(x,road-1.15,side*11.6,.58,.72,8.4,steel)
-      member([x,road-3,side*7.6],[x,road-1.3,side*15.8],.24,recess)
-      block(x,road+.89,side*21.35,.15,.55,.15,steel)
-    }
-  }
-
-  // Cross frames visible from underneath the main span.
-  for(let x=-anchor;x<anchor;x+=6){
-    block(x,road-3.45,0,.37,.47,16.2,recess)
-    for(const sign of [-1,1]){
-      member([x,road-3.5,0],[x+6,road-3.5,sign*7.6],.16,edge)
-      member([x,road-3.5,sign*7.6],[x+6,road-3.5,0],.16,steel)
+      const rail=z===21.35?0x275d8b:steel
+      block(0,road+.38,z*side,length,.76,.33,z===21.35?rail:edge)
+      block(0,road+1.05,z*side,length,.12,.16,rail)
+      for(let x=-end+5;x<end;x+=8)block(x,road+.88,z*side,.14,.34,.14,rail)
     }
   }
   // In the oblique view from shore the pale widening portal frames a
@@ -135,19 +126,18 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     for(const z of [-7,7])support(x,z,13)
     // The two large circles leave the corners of the footing open.
     for(const u of [-9,9])for(const z of [-15,15])support(x+u,z,3.5)
-    block(x,.4,0,23,6.4,35,recess)
-    block(x,4,0,19,1.8,32,concrete)
-    block(x,road-5.9,0,8,5.2,26,concrete)
-    block(x,top-10,0,6.8,5,26.4,concrete)
+    pier(x,.4,0,23,6.4,35,0xaaa99e)
+    pier(x,3.72,0,22.84,.24,34.74,0x8d8d80)
+    pier(x,4.37,0,21,1.06,33.2)
+    pier(x,road-6.08,0,8,4.84,26)
+    pier(x,top-10,0,6.8,5,26.4)
     block(x,top-12.6,0,6,.24,24,recess)
     for(const side of [-1,1]){
       const z=side*11.8
-      block(x,24,z,9,40,5,concrete)
-      block(x,(top+43)/2,z,7.2,top-43,4.4,concrete)
+      pier(x,24.45,z,9,39.1,5)
+      pier(x,(top+44)/2,z,7.2,top-44,4.4)
       block(x,top-.35,z,7.6,.7,4.8,edge)
       block(x,top+.28,z,.8,.56,.8,0xd6432b)
-      block(x,road-3.8,side*17,5.4,3.6,10,concrete)
-      member([x,road-13,z],[x,road-5.2,side*20],1.15,concrete)
       // Dos planos de tirantes por costado. El segundo sostiene la ampliación.
       for(const direction of [-1,1]){
         const reach=direction===sign?143:195
@@ -172,41 +162,50 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
       block(x,road+32.5,z,5.4,65,1.94,porcelain)
       block(x,road+32.5,side*14.21,5.22,65,.4,0x4f5659)
       for(const face of [-1,1]){
-        for(let h=51.2;h<top-3;h+=5.2)block(x+face*3.61,h,side*11.8,.08,.11,4.4,0x898e89)
-        block(x+face*4.49,24,side*11.8,.13,38,.52,0x92978e)
-        if(side>0)block(x+face*11.62,1.26,0,.43,1.24,33,0x535b50)
+        block(x+face*4.49,24,side*11.8,.13,38,.36,0x8b8a82)
+        for(const station of [4.1,9.7,13.85]){
+          block(x+face*11.53,1.06,side*station,.16,5,.21,0x585955)
+        }
       }
-      for(let h=9;h<42;h+=4.4)block(x,h,side*11.8,9.04,.11,5.04,0x959991)
-      block(x,1.42,side*12,23.28,1.7,9,0x4c5450)
+      for(let h=9;h<42;h+=4.4)pier(x,h,side*11.8,9.03,.076,5.03,0x898a81)
+      for(let h=51.2;h<top-3;h+=5.2)pier(x,h,side*11.8,7.23,.08,4.43,0x979990)
+      // Baranda de inspección en el borde exterior de la plataforma.
+      for(const h of [5.44,5.96])block(x,h,side*16.1,18.2,.08,.08,steel)
+      for(let u=-9;u<=9;u+=1.5)block(x+u,5.42,side*16.1,.08,1.08,.08,steel)
     }
+    // Diafragma de transición entre el cajón del acceso y las vigas.
+    block(sign*anchor,road-2.25,0,.46,2.8,22,steel)
     // The end walls close the space down to the measured terrain.
     block(sign*end,road-11,0,6,19,43,recess)
     block(sign*end,road-1.89,0,7,3.1,43,concrete)
     // Viaductos de acceso. Las separaciones siguen siendo aproximadas.
     for(let i=0;i<=8;i++){
       const px=sign*(anchor+(end-anchor)*i/8)
-      block(px,road-4.65,0,4.6,2.6,42,concrete)
+      const extra=i===0?2.2:0
+      pier(px,road-4.78-extra/2,0,4.6,2.28+extra,42)
       for(const side of [-1,1]){
-        block(px,road-2.67,side*18,3.2,1.36,4.1,recess)
-        block(px,20,side*8.6,4.1,45,4.5,concrete,true)
+        block(px,road-2.86,side*18,3.2,1.56,4.1,recess)
+        pier(px,20-extra/2,side*8.6,4.1,45-extra,4.5,concrete,true)
         support(px,side*8.6,5)
-        block(px,.1,side*8.6,8.4,4.8,9.2,recess)
+        pier(px,.1,side*8.6,8.4,4.8,9.2,0xa0a193)
       }
     }
   }
 
-  // Cuatro lotes de instancias incluyendo los dos pórticos y el tráfico.
+  // Lotes compartidos de los accesos, pilonos y tirantes.
   const unit=new T.BoxGeometry()
   const material=new T.MeshStandardMaterial({roughness:.79})
-  function batch(geometry:T.BufferGeometry,parts:Part[]){
-    const mesh=new T.InstancedMesh(geometry,material,parts.length)
+  function batch(geometry:T.BufferGeometry,parts:Part[],finish:T.Material=material){
+    const mesh=new T.InstancedMesh(geometry,finish,parts.length)
     parts.forEach(({matrix,color},i)=>{
       mesh.setMatrixAt(i,matrix)
       mesh.setColorAt(i,new T.Color(color))
     })
     mesh.computeBoundingSphere()
     bridge.add(mesh)
+    return mesh
   }
+  batch(pierSection(),piers,finishes.concrete).name='Rande · hormigón de las pilas'
   batch(unit,boxes)
   const strand=new T.CylinderGeometry(1,1,1,6,1,true)
   batch(strand,stays)
@@ -219,18 +218,6 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
 
   // Simulación determinista. Una velocidad por carril evita adelantamientos
   // dentro del mismo carril. Cada vehículo consta de dos cajas.
-  const vehicles:{start:number,z:number,speed:number,truck:boolean}[]=[]
-  for(const sign of [-1,1]){
-    for(const [lane,z] of [2.65,6.55,18].entries()){
-      const count=[8,10,7][lane]
-      for(let i=0;i<count;i++){
-        vehicles.push({
-          start:length*(i+.1+.17*lane+.3*Math.sin(i*7+lane+sign))/count,
-          z:sign*z,speed:sign*[25,21,18][lane],truck:lane!==0 && i%4===1
-        })
-      }
-    }
-  }
   const traffic=new T.InstancedMesh(unit,material,vehicles.length*2)
   traffic.instanceMatrix.setUsage(T.DynamicDrawUsage)
   traffic.boundingSphere=new T.Sphere(new T.Vector3(0,road,0),end+12)
@@ -246,7 +233,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     if(time===lastTime)return
     lastTime=time
     vehicles.forEach(({start,z,speed,truck},i)=>{
-      const x=T.MathUtils.euclideanModulo(start+time*speed,length)-end
+      const x=trafficX(start,speed,time)
       const dir=Math.sign(speed)
       const q=approach(x,z)
       vehicle.rotation.set(0,q.yaw,q.pitch,'YXZ')
@@ -263,5 +250,5 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]):(time:number)=>vo
     traffic.instanceMatrix.needsUpdate=true
   }
   animate(0)
-  return animate
+  return Object.assign(animate,{structure:bridge})
 }
