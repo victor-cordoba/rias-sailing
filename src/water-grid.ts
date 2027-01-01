@@ -18,12 +18,22 @@ export function waterGrid(){
     Math.max(i?pos.getX(i)-pos.getX(i-1):0,i<segments?pos.getX(i+1)-pos.getX(i):0))
   const footprint=Float32Array.from({length:pos.count},(_,i)=>
     Math.max(spacing[i%stride],spacing[Math.floor(i/stride)]))
+  const lines={xs:Float64Array.from({length:stride},(_,i)=>pos.getX(i)),
+    zs:Float64Array.from({length:stride},(_,i)=>pos.getZ(i*stride)),
+    wide:Float64Array.from(spacing),deep:Float64Array.from(spacing)}
   function cell(value:number,axis:'x'|'z'){
+    const samples=axis==='x'?lines.xs:lines.zs
+    // The waterline and the wet rail ask for hundreds of nearby samples.
+    // Within eight metres the stretch adds less than one half-metre cell.
+    // Check the actual boundary on either side of the regular-grid guess.
+    if(Math.abs(value)<=8){
+      const k=segments/2+Math.floor(2*value)
+      return value<samples[k]?k-1:value>=samples[k+1]?k+1:k
+    }
     let lo=0,hi=segments
     while(hi-lo>1){
       const mid=(lo+hi)>>1
-      const coord=axis==='x'?pos.getX(mid):pos.getZ(mid*stride)
-      if(coord<=value)lo=mid
+      if(samples[mid]<=value)lo=mid
       else hi=mid
     }
     return lo
@@ -53,8 +63,5 @@ export function waterGrid(){
       }
     }
   }
-  const lines={xs:Float64Array.from({length:stride},(_,i)=>pos.getX(i)),
-    zs:Float64Array.from({length:stride},(_,i)=>pos.getZ(i*stride)),
-    wide:Float64Array.from(spacing),deep:Float64Array.from(spacing)}
   return {water,pos,stride,footprint,cell,surfaceY,update,raiseWakes,lines}
 }
