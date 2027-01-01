@@ -752,7 +752,7 @@ Publicada a las 16:38 UTC en `8000a9d8`. `/version.json` da 0.44.0 y `ac59fb9fd0
 
 Ramas unidas: `vida-galicia` (`308fe694`), `creus-sur-palamos` (`57cd043b`) `costa-brava-blanes` (`0bc6d377`) y `maresme-barcelona` (`e7592b31`), sobre la 0.45.0.
 
-- **Node**: 1.232 pruebas, tipos y compilación, con la 0.45.0 en `8b12c6a3`.
-- **WebGL por software**: diez suites de navegador enteras sobre la unión con Galicia y Palamós, y la salida desde la carta repetida con Blanes. `fleet.mjs` falla en este equipo al tocar la entrada de Fariña, que termina antes del toque; con la entrada pulsada desde el guion, pasa entera sobre la versión final.
-- **WebGPU por software**: Llafranc, Aiguablava, Cala s'Alguer, Rodas y Moaña con cámara libre, y el arranque de los dos mapas nuevos y de Vigo, sin errores.
+- **Node**: 1.260 pruebas, tipos y compilación, con la 0.45.0 en `293ef046`.
+- **WebGL por software**: diez suites de navegador enteras sobre la unión con Galicia y Palamós, y la salida desde la carta, `islas`, `cameras` y `fleet` repetidas con Blanes, el Maresme, Barcelona y los últimos cambios de velas y mar. `fleet.mjs` falla en este equipo al tocar la entrada de Fariña, que termina antes del toque; con la entrada pulsada desde el guion, pasa entera sobre la versión final.
+- **WebGPU por software**: Llafranc, Aiguablava, Cala s'Alguer, Rodas y Moaña con cámara libre, y el arranque de los cuatro mapas nuevos y de Vigo, sin errores.
 - **Sin probar**: iPhone, iPad y fluidez. Moaña es la vista que más sube de peso.
