@@ -9,6 +9,7 @@ type Kind='box'|'wall'|'ashlar'|'shutter'|'pane'|'balcony'|'hip'|'gable'|'house'
 type Area=(x:number,z:number,a:number)=>{
   put:(colour:number,u:number,y:number,v:number,w:number,h:number,d:number,kind?:Kind,storeys?:number,coat?:Coating)=>void
   beam:(colour:number,b:Point,e:Point,width:number,kind?:Kind)=>void
+  slope?:(colour:number,u:number,v:number,w:number,h:number,d:number,h0:number,h1:number)=>void
   at:(u:number,v:number)=>{x:number,z:number}
 }
 
@@ -45,8 +46,31 @@ function footing(area:Area,at:ReturnType<Area>['at']){
     const [v0,u0,h]=toe[i-1],[v1,u1]=toe[i]
     const centre=at((u0+u1)/2,(v0+v1)/2)
     const run=Math.hypot(v1-v0,u1-u0)
-    const {put}=area(centre.x,centre.z,angle+Math.atan2(u1-u0,v1-v0))
-    put(i%2?0xbdb4a7:0xc6bbae,-2.88,(h-2)/2,0,5.76,h+2,run+.04,'wall')
+    const a=angle+Math.atan2(u1-u0,v1-v0),side=area(centre.x,centre.z,a)
+    const ramp=v0===32||v0===41
+    // Retraer el muro sólo unos centímetros para que los codos
+    // sigan cerrados en pleamar. La cara del desagüe no se desplaza.
+    const inset=v0===32 ? .074 : v0===41 ? .035 : 0
+    const top=v0===13?2.31:h
+    const colour=ramp?0xa59483:v0===13?0x968d83:i%2?0xbdb4a7:0xc6bbae
+    side.put(colour,-(5.76+inset)/2,(top-2)/2,0,5.76-inset,top+2,run+.04,'wall')
+    if(v0===13){
+      // El quiebro del PNOA 2023 sobre la boca sur da la orientación.
+      // El saliente conserva los 9,4 m de frente del modelo anterior.
+      const corner=side.at(-2.8,(20.3-(v0+v1)/2)*run/(v1-v0))
+      const apron=area(corner.x,corner.z,a+Math.atan2(.78,9.4))
+      apron.put(0xadb6bd,0,2.72,0,4.72,.86,9.4,'wall')
+    }else if(ramp){
+      // La arista de cada sillar queda a milímetros de la cara antigua.
+      // El pie de la rampa se estrecha y se pierde dentro del terreno.
+      const start=-run/2
+      if(v0===32){
+        // La base del canto asienta en el muro. Solo sobresalen 4 cm
+        // bajo el bisel, sin tapar la junta del siguiente tramo.
+        side.slope?.(0x524b43,-.154,0,.24,.19,run-.04,2.28,.818)
+        side.beam(0xfff9ed,[-.255,.928,run/2-.02],[-.255,2.39,start+.02],.36,'ashlar')
+      }else side.beam(0xcdbea9,[-.155,.42,start+2.84],[-.155,.86,start+.005],.265,'ashlar')
+    }
   }
   for(const {x,z,angle,lip,y} of salgueironMouths()){
     const {put}=area(x,z,angle)
@@ -66,7 +90,6 @@ export function buildSalgueiron(area:Area){
   put(0xd2c6b7,edge-2,1.18,centre,4,6.92,span,'wall')
   put(0x999589,edge-2,floor-.12,centre,4.15,.24,span)
   put(0xbbafa0,edge-.12,4.02,centre,.36,1.16,span,'wall')
-  put(0xb7ad9c,edge+.93,1.1,27,2.41,3.86,9.4,'wall')
   footing(area,at)
   // La geometría industrial trae la cumbrera sobre X. Al girar sólo la
   // cubierta, los faldones desaguan hacia el mar y la calle de atrás.
