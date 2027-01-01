@@ -9,6 +9,7 @@ sale de un extracto (extracto.py) y no de Overpass.
 Orden: extracto.py; datos; manzanas; hace; alturas.mjs, alturas.py; cola; frontera_suelo.mjs
 y litoral_pueblos.py. «cola» pasa verde.py y pisos.py."""
 import json, pathlib, sys
+import numpy as np
 import brava
 from comun import MAPAS
 
@@ -60,8 +61,26 @@ def manzanas(d, lejos=650):
 
 def cola(d): brava.corre('verde.py', d, *brava.TESELAS); brava.corre('pisos.py', d, *brava.TESELAS)
 
-def elige(nombre):
-    brava.m = MAPAS[nombre]; brava.TESELAS = TODAS[nombre]; brava.obras = lambda: None
+def obras():
+    """Los muelles de tierra ya los trae el relieve de 2 m, y las murallas de ciudad no se ven desde el mar."""
+    f = brava.m.salida / 'obras.json'; l = [o for o in json.loads(f.read_text()) if o['c'] not in ('muelle', 'muralla')]
+    # Los diques de los puertos también vienen en el relieve, con su escollera.
+    from litoral_rocas import ZONAS
+    zonas = ZONAS[brava.m.salida.name]
+    def dentro(o):
+        x, z = np.mean(o['p'][::2]), np.mean(o['p'][1::2]); return any(a < x < a + w and b < z < b + h for a, b, w, h in zonas.values())
+    l = [o for o in l if not (o['c'] == 'dique' and o['a'] and dentro(o))]
+    # Un pantalán dibujado como contorno largo pasa a ser su eje: así recibe barcos a los dos lados.
+    for o in l:
+        if o['c'] != 'pantalan' or not o['a']: continue
+        q = np.array(o['p'], float).reshape(-1, 2); c = (q.min(0) + q.max(0)) / 2; u = np.linalg.svd(q - q.mean(0))[2]
+        s, t = (q - c) @ u[0], (q - c) @ u[1]; largo, ancho = np.ptp(s), np.ptp(t)
+        if largo > 7 * ancho and ancho < 6:
+            medio = c + u[1] * (t.min() + t.max()) / 2
+            o.update(a=0, w=round(float(max(1.6, ancho)), 1), p=[round(float(v), 1) for k in (s.min(), s.max()) for v in medio + u[0] * k])
+    f.write_text(json.dumps(l, separators=(',', ':'))); print(len(l), 'obras', sum(o['c'] == 'pantalan' and o['a'] for o in l), 'plataformas')
+
+def elige(nombre): brava.m = MAPAS[nombre]; brava.TESELAS = TODAS[nombre]; brava.obras = obras
 
 if __name__ == '__main__':
     elige(sys.argv[1]); d = pathlib.Path(sys.argv[2]).resolve()

@@ -1,7 +1,7 @@
 """Palmeras de los paseos y sombrillas de las playas de Roses, Llançà, Santa
 Eulària y Portinatx. Escribe public/geodata/MAPA/paseos.json.
 
-  python3 scripts/mapas/paseos.py creus|eivissa|bravasur [palmeras-osm.json]
+  python3 scripts/mapas/paseos.py creus|eivissa|bravasur|barcelona|maresme [palmeras-osm.json]
 
 Las palmeras salen de los árboles que mide el LiDAR (verde.py, que va antes)
 junto a cada paseo, y de las que OpenStreetMap marca como palmera. Se quitan
@@ -31,6 +31,19 @@ PASEOS = {
         [(-8480, 6818), (-8400, 6782), (-8330, 6745), (-8250, 6710)],
         [(-8560, 6880), (-8420, 6825), (-8300, 6768), (-8200, 6715), (-8110, 6672), (-8050, 6648), (-7960, 6608)],
         [(-13215, 9735), (-13150, 9668), (-13080, 9605), (-13000, 9545), (-12945, 9500), (-12890, 9450)],
+    ],
+    # Paseo Marítimo de Barcelona y las alamedas de su puerto, leídos en la ortofoto del PNOA.
+    'barcelona': [
+        [(-9055, 7270), (-9120, 7360), (-9190, 7530), (-9290, 7790), (-9400, 8000), (-9500, 8180), (-9590, 8420), (-9660, 8620), (-9680, 8850)],
+        [(-8940, 7150), (-8990, 7190), (-9050, 7265)],
+        [(-8700, 6790), (-8560, 6650), (-8330, 6480), (-8200, 6300), (-8000, 6060), (-7900, 5950), (-7640, 5600), (-7420, 5200)],
+        [(-10600, 8280), (-10480, 8080), (-10350, 7880), (-10250, 7760), (-10180, 7700)],
+        [(-9830, 7750), (-9790, 7900), (-9760, 8080), (-9740, 8250)],
+        [(-9660, 8960), (-9560, 8975), (-9500, 8970)],
+    ],
+    'maresme': [
+        [(2950, -1180), (3500, -1330), (4100, -1560), (4500, -1750)],
+        [(-14250, 7560), (-14050, 7330), (-13900, 7180)],
     ],
 }
 # Zonas de hamacas: contorno y si la sombrilla es de brezo.
@@ -89,9 +102,17 @@ HAMACAS = {
         ([(-1377, 4490), (-1346, 4494), (-1362, 4546), (-1379, 4543)], 0),
         ([(-5580, 6187), (-5580, 6196), (-5544, 6196), (-5544, 6187)], 0),
     ],
+    # El Somorrostro: dos cuadros de sombrillas, de la misma ortofoto.
+    'barcelona': [
+        ([(-9034, 7292), (-9024, 7302), (-8988, 7284), (-8996, 7270)], 0),
+        ([(-9084, 7338), (-9068, 7346), (-9052, 7326), (-9066, 7314)], 0),
+    ],
+    'maresme': [],
 }
 # Donde las palmeras ya las pone otro archivo: Sant Antoni, La Marina y Formentera.
 YA = [(-11000, -7600, -8000, -5300), (1900, 1000, 3900, 2700), (-9000, 14000, 20000, 33000)]
+
+FILAS = {'barcelona': (0, 1, 2, 3)}
 
 
 def lejos(x, z, linea):
@@ -117,7 +138,7 @@ def main():
     # Repetido, parte de las palmeras que ya había: sus árboles ya no están.
     antes = json.loads(destino.read_text())['palmeras'] if destino.exists() else []
     palmas = [(antes[i] / 10, antes[i + 1] / 10, antes[i + 2] / 10) for i in range(0, len(antes), 3)]
-    if len(sys.argv) > 2:
+    if len(sys.argv) > 2 and sys.argv[2].endswith('.json'):
         for e in json.loads(Path(sys.argv[2]).read_text()):
             if e.get('tags', {}).get('leaf_type') != 'palm' or e['type'] != 'node':
                 continue
@@ -144,6 +165,33 @@ def main():
         if len(quedan) < n:
             f.write_bytes(d[:4] + struct.pack('<I', len(quedan)) + b''.join(quedan))
             print(f.name, n, '->', len(quedan))
+    # Las filas del Paseo Marítimo, como en las fotos: cada 9 m y sobre suelo seco y libre.
+    # Necesitan la carpeta de alturas.py: python paseos.py barcelona carpeta
+    if sys.argv[1] in FILAS and len(sys.argv) > 2:
+        import numpy as np
+        capas = {}
+
+        def libre(x, z):
+            i, j = math.floor((x + 16384) / 4096), math.floor((z + 12288) / 4096)
+            k = f'{i}-{j}'
+            if k not in capas:
+                capas[k] = [np.load(Path(sys.argv[2]) / f'{k}-{v}.npy', mmap_mode='r') for v in ('relieve', 'casas')]
+            s, c = capas[k]
+            f = lambda q: q[int((z + 12288 - j * 4096) * q.shape[0] / 4096), int((x + 16384 - i * 4096) * q.shape[1] / 4096)]
+            return f(s) > 2 and f(c) < 1
+
+        for n in FILAS[sys.argv[1]]:
+            linea, resto = PASEOS[sys.argv[1]][n], 0
+            for (a, b), (c, e) in zip(linea, linea[1:]):
+                l = math.hypot(c - a, e - b)
+                ux, uz = (c - a) / l, (e - b) / l
+                while resto < l:
+                    for lado in (-5, 5):
+                        x, z = a + ux * resto - uz * lado, b + uz * resto + ux * lado
+                        if libre(x, z) and all(math.hypot(x - p, z - q) > 6 for p, q, _ in palmas):
+                            palmas.append((x, z, 10 + 3 * (math.sin(x * 7 + z * 3) * .5 + .5)))
+                    resto += 9
+                resto -= l
     sombrillas = []
     for p, brezo in HAMACAS[sys.argv[1]]:
         # Filas paralelas al lado que mira al mar, el segundo del contorno.

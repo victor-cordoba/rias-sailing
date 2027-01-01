@@ -11,17 +11,17 @@ export const maresme:Far={
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
   starts:[
-    {name:'Calella del Maresme',x:3120,z:-640,look:298,course:110},
-    {name:'Sant Pol de Mar',x:950,z:330,look:340,course:110},
-    {name:'Arenys de Mar',x:-5330,z:3010,look:5,course:110},
-    {name:'Mataró',x:-13330,z:7720,look:300,course:110},
+    {name:'Calella del Maresme',x:2960,z:-790,look:298,course:110},
+    {name:'Sant Pol de Mar',x:900,z:180,look:340,course:110},
+    {name:'Arenys de Mar',x:-5350,z:2830,look:5,course:110},
+    {name:'Mataró',x:-13420,z:7480,look:300,course:110},
     {name:'La Tordera',x:13750,z:-5050,look:345,course:150},
-    {name:'Malgrat de Mar',x:10790,z:-4200,look:335,course:110},
-    {name:'Santa Susanna',x:7950,z:-2640,look:335,course:110},
-    {name:'Pineda de Mar',x:6560,z:-1990,look:335,course:110},
-    {name:'Canet de Mar',x:-2560,z:1930,look:330,course:110},
-    {name:'Caldes d’Estrac',x:-7050,z:3950,look:330,course:110},
-    {name:'Port Balís',x:-9330,z:5300,look:10,course:110}
+    {name:'Malgrat de Mar',x:10740,z:-4330,look:335,course:110},
+    {name:'Santa Susanna',x:7890,z:-2780,look:335,course:110},
+    {name:'Pineda de Mar',x:6500,z:-2120,look:335,course:110},
+    {name:'Canet de Mar',x:-2620,z:1780,look:330,course:110},
+    {name:'Caldes d’Estrac',x:-7110,z:3830,look:330,course:110},
+    {name:'Port Balís',x:-9330,z:5170,look:10,course:110}
   ],
   zones:[
     {name:'De la Tordera a Calella',places:[

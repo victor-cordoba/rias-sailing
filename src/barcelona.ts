@@ -16,7 +16,7 @@ import type {People} from './beach-people.ts'
 export function costaBarcelona(scene:T.Scene,far:Far,height:Height,sky:T.Color,people:People,moored:Fleet){
   const base=litoral(scene,far,height,sky,people,moored,{towns,beaches,hauled,trains}),{place,ground,skyline,plain,built,stained,white,tile,trim,dark,low,high,open,windows,lamp,hipped}=base
   const stone=built(.50,.38,.25,.7),sand=stained(.56,.44,.31),steel=plain(0x8d9497,.55,.35),pale=plain(0xe6e7e4,.6),rust=plain(0x8a4a35,.8),red=plain(0xc23b2c,.6),concrete=stained(.44,.40,.34),brown=stained(.27,.19,.135)
-  const glass=facade(sky,[.50,.56,.60],1),silver=facade(sky,[.62,.66,.68],.85),blue=facade(sky,[.20,.27,.33],1)
+  const glass=facade(sky,[.50,.56,.60],1),silver=facade(sky,[.62,.66,.68],.85),blue=facade(sky,[.17,.27,.27],.55),slate=facade(sky,[.13,.16,.18],.35)
   const bar=(k:ReturnType<typeof kit>,m:T.Material,a:readonly number[],b:readonly number[],r:number,n=6)=>{
     const d=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length(),g=new T.CylinderGeometry(r,r,l,n).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.divideScalar(l)))
     k.add(g,m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2)
@@ -24,7 +24,7 @@ export function costaBarcelona(scene:T.Scene,far:Far,height:Height,sky:T.Color,p
 
   { // Hotel W: a mirrored sail with one straight edge and one that bulges.
     const {x,z,turn,length:l,depth:d,top}=vela,f=frame(x,z,turn),y=Math.max(3,ground(x,z)),h=top-4
-    const edge=(t:number)=>l/2-l*.80*Math.pow(t,2.6),rows=27,pos:number[]=[],st:number[]=[]
+    const edge=(t:number)=>{const s=(t-.67)/.33;return l/2-l*(s<0?.05*((t-.35)/.33)**2:.06+.55*s+.3*s**8)},rows=36,pos:number[]=[],st:number[]=[]
     const quad=(a:number[],b:number[],c:number[],e:number[])=>{for(const v of [a,b,c,a,c,e]){pos.push(v[0],v[1],v[2]);st.push(v[3],v[4])}}
     for(let i=0;i<rows;i++){
       const t=i/rows,q=(i+1)/rows,a=h*t,b=h*q,e=edge(t),g=edge(q),w=-l/2
@@ -32,7 +32,7 @@ export function costaBarcelona(scene:T.Scene,far:Far,height:Height,sky:T.Color,p
       quad([e,a,d/2,0,a],[e,a,-d/2,d,a],[g,b,-d/2,d,b],[g,b,d/2,0,b]);quad([w,a,-d/2,0,a],[w,a,d/2,d,a],[w,b,d/2,d,b],[w,b,-d/2,0,b])
     }
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(st,2));g.computeVertexNormals()
-    f.put(g,silver,0,y,0);f.box(pale,l*.22,1,d,-l*.4,y+h,0);f.box(pale,l*.2,h*.62,d+10,-l*.42,y+h*.31,0)
+    f.put(g,silver,0,y,0);f.box(pale,7,1.4,d+1,l*.45,y+h*.67,0);f.box(pale,l*.22,1,d,-l*.4,y+h,0);f.box(pale,l*.2,h*.62,d+10,-l*.42,y+h*.31,0)
     f.box(pale,l+34,9,d+16,6,y+4.5,-22);f.box(dark,l+34.4,2.2,d+16.4,6,y+5.2,-22)
     place(f.done('Hotel W'),x,z,18000)
     for(const [u,t] of [[-26,98],[-8,90],[10,72],[26,45]])skyline.push({x:x+u,z,top:t,radius:10,color:0x9fb0b8})
@@ -49,7 +49,7 @@ export function costaBarcelona(scene:T.Scene,far:Far,height:Height,sky:T.Color,p
     })
     place(k.done('Hotel Arts'),x,z,20000);skyline.push({x,z,top:y+top,radius:20,color:0x8fa0a8})
     // Torre Mapfre: the same height, all in horizontal blades.
-    const m=kit(),f=ground(-8972,6918);m.add(shaft(mapfre,f-2,f+150),blue)
+    const m=kit(),f=ground(-8972,6918);m.add(shaft(mapfre,f-2,f+150),slate)
     for(let i=0;i<=40;i++)m.prism(grown(open(mapfre),.9),f+3+i*3.7,f+4.5+i*3.7,pale)
     m.prism(grown(open(mapfre),-6),f+150,f+154,pale);place(m.done('Torre Mapfre'),-8972,6918.6,20000);skyline.push({x:-8972,z:6918.6,top:f+154,radius:20,color:0xaab2b4})
     const n=kit(),{plan:q2,top:t2}=gas,g=ground(-9528,7450);n.add(shaft(q2,g-2,g+t2),glass);n.prism(q2,g+t2-.3,g+t2,pale);place(n.done('Torre del Gas'),-9528,7450,14000);skyline.push({x:-9528,z:7450,top:g+t2,radius:22,color:0x93a5ad})
@@ -61,7 +61,7 @@ export function costaBarcelona(scene:T.Scene,far:Far,height:Height,sky:T.Color,p
     k.lathe(rows,m,x,ground(x,z),z,36);place(k.done('Torre Glòries'),x,z,20000);skyline.push({x,z,top:ground(x,z)+top*.9,radius:15,color:0x5d7184})
   }
   { // The golden fish of the Olympic port: ribs of a mesh over a steel frame.
-    const k=kit(),[ax,az]=fish.from,[bx,bz]=fish.to,y=ground(-9007,7107),gold=plain(0xb9803f,.42,.45),n=18,dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),ring:number[][][]=[]
+    const k=kit(),[ax,az]=fish.from,[bx,bz]=fish.to,y=ground(-9007,7107),gold=plain(0xa8623a,.45,.4),n=18,dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),ring:number[][][]=[]
     for(let i=0;i<=n;i++){
       const t=i/n,w=i===0?.3:7.5*Math.pow(Math.sin(Math.PI*Math.min(1,t*.86+.07)),.75),h=w*1.25*(t>.86?1+6*(t-.86):1),c=15+9*t*t+4*Math.sin(t*3)
       ring.push(Array.from({length:14},(_,j)=>{const a=j*Math.PI/7,u=w*(t>.86?.3:1)*Math.cos(a);return [ax+dx*t-dz/l*u,y+c+h*Math.sin(a),az+dz*t+dx/l*u]}))

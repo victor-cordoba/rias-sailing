@@ -33,6 +33,8 @@ const fetched=async(name:string)=>{
 export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const {bounds}=world,loader=new PhotoLoader()
   // The whole coast from Begur to Barcelona is pale granite with pines.
+  // From the Tordera on, its rivers leave coarse tawny sand.
+  const tawny=far.id==='maresme'||far.id==='barcelona'
   const granite=far.id!=='creus'&&far.id!=='eivissa'
   const [strips,relief,fine,atlas,...rock]=await Promise.all([
     Promise.all((far.strips??[]).map(async name=>({name,bytes:new Uint8Array(await (await fetched(name)).arrayBuffer())}))),fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
@@ -81,14 +83,14 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const {broad:stain,fine:speck,grain:ground}=groundGrain()
     // Flat pale ground by the water is a beach and keeps its own white.
     const sand=smoothstep(.30,.42,light.add(stain.r.mul(.10))).max(awash)
-      .mul(smoothstep(.006,.022,rise).oneMinus()).mul(smoothstep(4,8,q.y).oneMinus())
+      .mul((tawny?smoothstep(.05,.14,rise):smoothstep(.006,.022,rise)).oneMinus()).mul(smoothstep(4,8,q.y).oneMinus())
     const foot=smoothstep(3.5,9,q.y.add(ragged)).oneMinus().mul(smoothstep(.004,.03,rise)).mul(green.mul(.6).oneMinus())
     // Hardly any tide: a narrow dark belt of weed at the very edge.
     const damp=smoothstep(.05,.75,q.y.sub(datum).add(ragged.mul(.07))).oneMinus()
     const wet=mix(vec3(1),vec3(.40,.39,.33),damp)
     const stone=bare.mul(broad.mul(.9).add(.45)).mul(fine.mul(1.05).add(.42)).mul(wet)
     const grain=fine.mul(.16).add(.92).add(ground.r.mul(.42))
-    const beach=mix(vec3(.66,.575,.435),vec3(.40,.345,.26),damp).mul(grain).mul(smoothstep(.08,.34,light).mul(.42).add(.58))
+    const beach=mix(tawny?vec3(.53,.405,.265):vec3(.66,.575,.435),tawny?vec3(.32,.235,.15):vec3(.40,.345,.26),damp).mul(grain).mul(smoothstep(.08,.34,light).mul(.42).add(.58))
     // Flown at noon, the photograph is paler than the hills seen from a boat.
     const deep=mix(vec3(light),cover.colour,.92).max(.004).mul(mix(.66,.90,smoothstep(.25,.6,light)))
     // Close by, the photograph only says what grows where: scrub and bare

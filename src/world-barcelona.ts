@@ -11,18 +11,18 @@ export const barcelona:Far={
   // Garbí, the sea breeze of a summer afternoon.
   wind:{from:200,knots:12},
   starts:[
-    {name:'La Barceloneta',x:-8850,z:8000,look:290,course:150},
-    {name:'Hotel Vela',x:-9130,z:9330,look:300,course:150},
-    {name:'Port Vell',x:-10330,z:8560,look:320,course:150},
-    {name:'Port Olímpic',x:-8330,z:7520,look:305,course:150},
-    {name:'Bogatell',x:-7800,z:6680,look:300,course:150},
-    {name:'La Mar Bella',x:-7270,z:6020,look:300,course:150},
-    {name:'El Fòrum',x:-5820,z:4750,look:290,course:150},
-    {name:'Badalona',x:-4300,z:1180,look:285,course:150},
-    {name:'Montgat',x:-2000,z:-1250,look:310,course:110},
-    {name:'El Masnou',x:950,z:-2330,look:330,course:110},
-    {name:'Premià de Mar',x:5330,z:-3880,look:335,course:110},
-    {name:'Vilassar de Mar',x:7620,z:-5330,look:330,course:110}
+    {name:'La Barceloneta',x:-8990,z:7950,look:290,course:150},
+    {name:'Hotel Vela',x:-9230,z:9200,look:300,course:150},
+    {name:'Port Vell',x:-10465,z:8415,look:325,course:115},
+    {name:'Port Olímpic',x:-8420,z:7440,look:305,course:150},
+    {name:'Bogatell',x:-7930,z:6590,look:300,course:150},
+    {name:'La Mar Bella',x:-7390,z:5960,look:300,course:150},
+    {name:'El Fòrum',x:-6010,z:4760,look:290,course:150},
+    {name:'Badalona',x:-4560,z:1180,look:285,course:150},
+    {name:'Montgat',x:-2080,z:-1340,look:310,course:110},
+    {name:'El Masnou',x:860,z:-2460,look:330,course:110},
+    {name:'Premià de Mar',x:5290,z:-4000,look:335,course:110},
+    {name:'Vilassar de Mar',x:7560,z:-5480,look:330,course:110}
   ],
   zones:[
     {name:'El frente de la ciudad',places:[

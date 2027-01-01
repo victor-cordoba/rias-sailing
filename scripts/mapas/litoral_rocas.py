@@ -2,7 +2,10 @@
 borde de los muelles sale del LiDAR de 1 m del ICGC y el suelo, de la foto del PNOA.
 
 python litoral_rocas.py maresme|barcelona carpeta [zona...]   -> public/geodata/MAPA/<zona>.bin y .webp"""
-import pathlib, sys
+import json, pathlib, sys
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import binary_dilation, gaussian_filter, grey_opening
 import brava_rocas as r
 import creus_norte as n
 from comun import MAPAS
@@ -14,6 +17,31 @@ ZONAS = {
                   'forum': (-6688, 3616, 704, 1024), 'olimpic': (-9120, 6720, 640, 704), 'vell': (-10656, 7616, 1376, 1024),
                   'vela': (-10112, 8640, 736, 1056)}}
 
+def arena(d, f, x, z, lado, alto):
+    """Donde la foto pilló el agua sobre la playa de OSM, o sombra, va la arena del resto."""
+    im = Image.open(f).convert('RGB'); q = np.asarray(im).astype('f4'); h, w = q.shape[:2]; m = Image.new('1', (w, h)); pinta = ImageDraw.Draw(m)
+    for o in json.loads((d / 'osm.json').read_text()):
+        if o['t'].get('natural') == 'beach' and len(o['p']) > 2: pinta.polygon([((u - x) * w / lado, (v - z) * h / alto) for u, v in o['p']], fill=1)
+    k = binary_dilation(np.asarray(m), iterations=2)
+    if not k.any(): return 0
+    clara = k & (q.mean(2) > 150) & (q[..., 0] > q[..., 2] + 8); tono = np.median(q[clara], 0) if clara.sum() > 50 else np.array([206, 186, 156.])
+    mala = k & ((q.mean(2) < 150) | (q[..., 0] < q[..., 2] + 8)); a = gaussian_filter(mala.astype('f4'), 1.2)[..., None].clip(0, 1); a = np.maximum(a * k[..., None], mala[..., None])
+    Image.fromarray((q + (tono - q) * a * .92).clip(0, 255).astype('u1')).save(f, quality=70, method=6); return int(mala.sum())
+
+def puerto(d, zona, cotas=n.cotas):
+    """En un puerto no hay peñas: toldos, grúas y setos que el vuelo toma por suelo se
+    allanan, y el hormigón, que en la foto sale quemado, baja a su gris."""
+    def llanas(*q):
+        h = cotas(*q); v = np.nan_to_num(h); a = grey_opening(v, size=(19, 19)); return np.where((v < 10) & (v > .5), np.maximum(a, np.minimum(v, 1.2)), h)
+    n.cotas = llanas; r.verde = lambda d, x, z, forma: np.full(forma, 9, 'f4')
+    dicho = r.roca(d, zona); f = r.m.salida / f'{zona}.webp'; q = (np.asarray(Image.open(f).convert('RGB')) / 255.) ** 2.2
+    gris = q.mean(2, keepdims=True); q = (gris + (q - gris) * .8) * (1 - .42 * np.clip((gris - .12) / .4, 0, 1))
+    Image.fromarray((255 * q.clip(0, 1) ** (1 / 2.2)).astype('u1')).save(f, quality=62, method=6); return dicho + f', arena {arena(d, f, *r.ZONAS[zona])}'
+
 if __name__ == '__main__':
     d = pathlib.Path(sys.argv[2]); n.m = r.m = MAPAS[sys.argv[1]]; n.ZONAS = r.ZONAS = ZONAS[sys.argv[1]]
-    for zona in sys.argv[3:] or r.ZONAS: print(r.roca(d, zona), flush=True); (r.m.salida / f'{zona}-lejos.webp').unlink()
+    if sys.argv[3:] == ['playas']:
+        from litoral import TODAS
+        for k in TODAS[sys.argv[1]]: print(k, arena(d, r.m.salida / f'{k}.webp', *r.m.esquina(k), 4096, 4096), flush=True)
+        sys.exit()
+    for zona in sys.argv[3:] or r.ZONAS: print(puerto(d, zona), flush=True); (r.m.salida / f'{zona}-lejos.webp').unlink()
