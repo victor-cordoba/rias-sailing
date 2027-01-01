@@ -218,21 +218,42 @@ body:has(#rose:not([hidden])) #game-chart:not(.expanded) :is(#location,#chart-to
 #engine-pad:not([hidden])~.mainsheet{visibility:hidden}
 #engine-pad>span{display:flex;justify-content:space-between}
 #engine-pad strong{font-weight:600}
-@media(max-width:360px){#engine-pad{padding:9px 10px;font-size:12px}#engine-pad strong{display:none}}
+@media(max-width:360px){#engine-pad{padding:9px 10px;font-size:12px}#engine-pad strong{display:none}#engine-pad #line-order:not(.off){font-size:13px}}
 #engine-state{color:var(--amber);font-size:13px}
-#engine-pad .ends{color:var(--spray);font-size:12px}
-#gas{width:100%;height:44px;margin:0;accent-color:var(--amber);touch-action:none;
-  background:linear-gradient(#ffb139,#ffb139) 50% 50%/3px 22px no-repeat}
+#engine-pad .gate{display:flex;justify-content:center;gap:5px;--lever:160px}
+#engine-pad .ends{display:flex;flex-direction:column;justify-content:space-between;padding:19px 0;color:var(--spray);font-size:12px}
+@media(min-width:700px) and (min-height:700px){#engine-pad .gate{--lever:190px}}
+/* On a phone lying down the orders go beside the lever. */
+@media(max-height:560px){
+  #engine-pad{width:288px;grid-template-columns:auto minmax(0,1fr);column-gap:9px}
+  #engine-pad .gate{grid-area:1/1/span 6}
+  #engine-pad>:not(.gate){grid-column:2}
+  #engine-pad>span{display:grid}
+}
+@media(max-height:560px) and (max-width:740px){#engine-pad{width:236px}#engine-pad .ends{display:none}}
 #line-order{margin-top:5px;min-height:46px;border-radius:12px;border:1px solid var(--amber);background:var(--amber);color:var(--navy);font-size:15px;font-weight:600;box-shadow:none}
-#chain{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
+#chain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px}
 #chain button{min-height:46px;padding:0 4px;border-radius:12px;border:1px solid var(--amber);background:var(--amber);color:var(--navy);font-size:14px;font-weight:600;box-shadow:none}
-#moor,#lay{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:5px}
+#moor,#lay{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:5px}
 #moor button,#lay button{min-height:38px;padding:0 4px;border-radius:12px;border:1px solid #ffffff59;background:transparent;color:#fff;font-size:13px;font-weight:600;box-shadow:none}
 #aft{grid-row:2;grid-column:1/span 2}
 #moor button.off{color:var(--spray);border-color:#ffffff30;font-weight:500;font-size:12px}
 #moor button:focus-visible,#lay button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 #line-order.off{background:transparent;color:var(--spray);border-color:#ffffff40;font-size:13px;font-weight:500}
-#line-order:focus-visible,#chain button:focus-visible,#gas:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#line-order:focus-visible,#chain button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+
+/* On an upright phone the main order goes beside the lever, clear of the boat. */
+@media(max-width:699px) and (min-height:561px){
+  #engine-pad{grid-template-columns:auto minmax(0,1fr);column-gap:7px;padding-inline:11px}
+  #engine-pad>*{grid-column:1/-1}
+  #engine-pad .gate{grid-area:2/1;--lever:144px;margin-left:-4px}
+  #engine-pad>:is(#line-order,#chain){grid-area:2/2;margin:0;align-self:center}
+  #chain{grid-template-columns:1fr}
+  #chain button{min-height:56px}
+  #line-order{padding:6px 3px;min-height:84px;line-height:1.2}
+  #line-order.off{font-size:12px}
+  #engine-pad:has(>:is(#line-order,#chain):not([hidden])) .ends{display:none}
+}
 
 /* Replay: only the water, the view button and this bar stay on screen. */
 body.replaying :is(footer,#lesson,#settings,#school,#game-chart,#rose,#skipper,#pause,#glass){display:none!important}

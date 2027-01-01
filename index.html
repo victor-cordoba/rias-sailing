@@ -424,8 +424,7 @@
   </button>
   <div id="engine-pad" role="group" aria-label="Motor" hidden>
     <span><strong>Motor</strong><output id="engine-state" for="gas">Punto muerto</output></span>
-    <input id="gas" type="range" min="-100" max="100" value="0" aria-label="Palanca del motor">
-    <span class="ends" aria-hidden="true"><span>Atrás</span><span>Avante</span></span>
+    <div class="gate"><input id="gas" type="range" min="-100" max="100" value="0" aria-label="Palanca del motor"><span class="ends" aria-hidden="true"><span>Avante</span><span>Atrás</span></span></div>
     <button id="line-order" type="button" hidden></button>
     <div id="lay" role="group" aria-label="Cómo fondear" hidden><button id="rode" type="button" aria-label="Cambiar entre cadena y cabo"></button><button id="lead" type="button" aria-label="Cambiar entre proa y popa"></button></div>
     <div id="chain" role="group" aria-label="Cadena del ancla" hidden><button type="button" id="heave" aria-label="Cobrar cinco metros de cadena">Cobrar</button><button type="button" id="veer" aria-label="Largar cinco metros de cadena">Largar</button></div>

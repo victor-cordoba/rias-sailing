@@ -79,7 +79,7 @@ En navegación libre con el J/80 o el Oceanis, toca **Velas** junto a la caña y
 
 ### Atraca a motor
 
-En el menú del logo, **Prácticas sueltas** reúne las seis maniobras que se ensayan por separado: **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** y **Practicar vuelco**. Al tocar **Atracar a motor** eliges con botones dónde y cómo: el **Monte Real de Baiona**, que viene marcado, la cabeza del primer pantalán del **Náutico de Vigo** o el pantalán de prácticas, y de costado por babor, de costado por estribor o de popa. **Empezar a atracar** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor: a la derecha avante, a la izquierda atrás y en el centro punto muerto.
+En el menú del logo, **Prácticas sueltas** reúne las seis maniobras que se ensayan por separado: **A la boya**, **Practicar virada**, **Virar desde cubierta**, **Atracar a motor**, **Persona al agua** y **Practicar vuelco**. Al tocar **Atracar a motor** eliges con botones dónde y cómo: el **Monte Real de Baiona**, que viene marcado, la cabeza del primer pantalán del **Náutico de Vigo** o el pantalán de prácticas, y de costado por babor, de costado por estribor o de popa. **Empezar a atracar** te deja con el Oceanis ante el amarre, con las velas abajo y las defensas puestas. En Vigo no hay sitio para entrar por estribor. La palanca del **Motor** ocupa el sitio de la mayor, vista desde arriba como la ve quien gobierna: cógela de cualquier sitio y súbela para dar avante, bájala para dar atrás. En el centro tiene una muesca, que es el punto muerto, y se queda donde la dejas. Con teclado, ↑ y ↓ la mueven de 5 en 5 %, con Mayús de 1 en 1, y **N** la lleva a punto muerto.
 
 De costado:
 
@@ -410,6 +410,7 @@ Para reproducir este ejemplo elige **A la boya** y después **Practicar virada**
 | Caña | Gira la caña en arco y suelta para centrar | ← y → |
 | Mayor | Arrastra el cabo hacia abajo para cazar o hacia arriba para amollar. Los grados limitan la apertura y el porcentaje estima la carga | ↑ y ↓ |
 | Cámara | El botón del timón pasa por **Exterior**, **A bordo**, **Caña**, **Amura**, **Tripulante**, **De cerca** y **Winche**. La lista que aparece permite saltar a una | Tab y Enter sobre el botón |
+| Motor | Sube la palanca para dar avante y bájala para dar atrás | ↑ y ↓, Mayús para afinar, **N** para punto muerto |
 | Condiciones | Abre **Ajustes → Tiempo** para cambiar intensidad y dirección | Tab y flechas sobre cada control |
 
 Puedes manejar caña y escota a la vez o usar los deslizadores. Para gobernar con las flechas, deja el foco fuera de los deslizadores.

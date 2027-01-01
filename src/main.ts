@@ -9,6 +9,7 @@ import {areaAt,areas,controlsFor,easeWind,nowIn,readReport,reportFile,seaFor,str
 import {picture} from './places'
 import './tours.css'
 import './dashboard.css'
+import './engine-lever.css'
 import './title.css'
 import {freshStart} from './fresh'
 import {offlineCopy} from './offline'
@@ -65,6 +66,7 @@ import {SeascapeAudio} from './seascape-audio'
 import {gusting} from './storm.ts'
 import {weights} from './hiking'
 import {detent,idle,leverWords} from './engine'
+import {engineLever} from './engine-lever'
 import {anchorWords,laySecond,layStern,letGo as dropAnchor,refusal,rodeNames,secondRefusal,roller,sternRefusal,windlass,type Rode} from './anchor.ts'
 import {awake,forecast,hoursIn,keepWatch,morning,night,readWatch,turnIn,watchWords,type Watch} from './night-watch.ts'
 import {easeStream,floodAt,readTurn,streamNow,type Turn} from './tidal-stream.ts'
@@ -506,7 +508,7 @@ async function launch(){
   }
   // Engine: in the docking lesson, and whenever the sails are down or on
   // their way up, since the main needs the bow close to the wind.
-  const gas=get('gas')
+  const gas=get('gas'),lever=engineLever(gas)
   // Chain or rope for the next anchor, and the night at anchor if there is one.
   let rode:Rode=shelved('ria-fondeo')==='rope'?'rope':'chain',aft=false
   let vigil:Watch|undefined,dawn:{until:number,title:string,hint:string}|undefined
@@ -522,6 +524,7 @@ async function launch(){
     if(room&&!s.engine)s.engine={...idle(),lever:detent(+gas.value/100)}
     get('engine-pad').hidden=!room
     if(!room)return
+    lever.draw()
     get('engine-state').textContent=leverWords(s.engine)
     gas.setAttribute('aria-valuetext',leverWords(s.engine))
     const order=s.berth&&lineOrder(s)
@@ -1031,7 +1034,9 @@ async function launch(){
   window.addEventListener('keydown',e=>{
     if(arcade||opening||scenic||s.capsize||settings.open||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer((e.key==='ArrowLeft'?-100:100)*steeringSign(s.boat))
-    if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
+    // With the engine on, up and down move its lever and N goes to neutral.
+    if(s.engine){if(!e.key.match(/^Arrow[LR]/))lever.key(e)}
+    else if(!auto()&&(e.key==='ArrowUp'||e.key==='ArrowDown')){get('sheet').value=String(c.sheet+(e.key==='ArrowUp'?-2:2));sync()}
   })
   window.addEventListener('keyup',e=>{if(!get('chart-panel').hidden)return;if(['ArrowLeft','ArrowRight'].includes(e.key))center()})
   const swim=get('rescue-action')
