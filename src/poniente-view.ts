@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import {cliffGeometry,detail} from './cliffs.ts'
 import {clefts,limestone} from './far-fine.ts'
-import {packed,PhotoLoader,sheetOf,show as paint} from './photo-pack.ts'
+import {packed,PhotoLoader,sheetOf,show as paint,takes} from './photo-pack.ts'
 import {stamped} from './assets.ts'
 import {geodata,world} from './world.ts'
 import {rim,type Strip} from './poniente-land.ts'
@@ -51,7 +51,7 @@ export function stripView(scene:T.Scene,pieces:readonly Strip[],sky:T.Color,gene
         }
         const sheet=own?sheetOf(own):await packed(image)
         if(!close)return
-        print=prints.find(p=>p.free)
+        print=prints.find(p=>p.free&&takes(p.map,sheet))
         if(print)paint(print.map,sheet)
         else{
           if(!own){own=paint(new T.Texture(),sheet);own.colorSpace=T.SRGBColorSpace;own.anisotropy=8}
