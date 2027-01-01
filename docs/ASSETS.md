@@ -37,6 +37,11 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | [Cargadero de mineral de Rande](pruebas/bajo-rande/fotos/rande-coto-wagner.jpg) | [Cargadoiro de Rande](https://commons.wikimedia.org/?curid=197121478) · Bene Riobó, 2026 | [CC BY-SA 4.0][sa4] |
 | [Rande visto desde una lancha](pruebas/bajo-rande/fotos/rande-lancha.jpg) | [Rande desde la lancha](https://commons.wikimedia.org/?curid=16994880) · juantiagues, 2011 | [CC BY-SA 2.0][sa2] |
 | [Cajones y celosía de Coto Wagner](pruebas/bajo-rande/fotos/coto-wagner-2014.jpg) | [Cargadoiro Coto Wagner, Minero Siderúrgica de Ponferrada](https://commons.wikimedia.org/?curid=30588900) · HombreDHojalata, 2014 | [CC BY-SA 3.0][sa3] |
+| [Vigo desde las piedras del dique de Cangas](pruebas/bajo-rande/fotos/cangas-vigo.jpg) | [Vista dende Cangas. Ría de Vigo. Galiza (Spain)-30](https://commons.wikimedia.org/?curid=27013270) · Lmbuga, 2013 | [CC BY-SA 3.0][sa3] |
+| [Pesquero y fachadas de Vigo desde Cangas](pruebas/bajo-rande/fotos/vigo-fachadas.jpg) | [Barco desde Cangas. Ría de Vigo. Galiza (Spain)-25](https://commons.wikimedia.org/?curid=27013260) · Lmbuga, 2013 | [CC BY-SA 3.0][sa3] |
+| [Monteferro y la bahía de Baiona](pruebas/bajo-rande/fotos/monteferro-baiona.jpg) | [Monte Ferro y Baiona](https://commons.wikimedia.org/?curid=54207119) · farrangallo, 2011 | [CC BY-SA 3.0][sa3] |
+| [Reflejo y refracción vistos desde el agua en San Luis](pruebas/bajo-rande/fotos/ventana-snell.jpg) | [Snell’s window edge](https://commons.wikimedia.org/?curid=22507263) · Hellbus, 2012 | [CC BY-SA 3.0][sa3] |
+| [Luz y burbujas en Bahamas](pruebas/bajo-rande/fotos/sol-sumergido.jpg) | [Bubble Ring in Sunlight](https://commons.wikimedia.org/?curid=1836861) · Joe Burch, 2005 | [CC BY-SA 3.0][sa3] |
 | [Oceanis 35.1](pruebas/bajo-rande/fotos/oceanis-35.jpg) | [Beneteau Oceanis 35.1 sailboat 5774](https://commons.wikimedia.org/?curid=110464670) · Ahunt, 2021 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Beneteau y las medidas del puesto](revisiones/rande-consola/). El 35.1 sirve de referencia de la familia en navegación. Sus dimensiones y herrajes son distintos.
