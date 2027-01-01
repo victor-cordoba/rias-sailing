@@ -1078,7 +1078,7 @@ async function launch(){
     closeUp=open
     rigView=open&&fitting
     portrait=open&&crewView
-    orient(portrait?-15:rigView?-27:open?53:14)
+    orient(portrait?-15:rigView?-27:open?53:s.launch?0:14)
     paintCameras()
     document.querySelector('details')!.open=false
   }
