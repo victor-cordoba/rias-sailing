@@ -46,7 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
-| Oeste de Ibiza con detalle: de la costa de Santa Agnès a Es Cubells. Lo ha pedido el propietario a este equipo | `src/world-eivissa.ts`, `src/far-fine.ts`, `src/cliffs.ts`, `src/far-land.ts` y `src/far-coast.ts` (solo enganches), módulo nuevo `src/poniente*.ts`, `scripts/mapas/`, `public/geodata/eivissa/` y su prueba | `ibiza-oeste` | En marcha desde las 13:10 UTC del 1 de enero de 2027. Sin tocar las Rías, el mar ni la luz |
+| Oeste de Ibiza con detalle: de la costa de Santa Agnès a Es Cubells. Lo ha pedido el propietario a este equipo | `src/world-eivissa.ts`, `src/far-fine.ts`, `src/cliffs.ts`, `src/far-land.ts` y `src/far-coast.ts` (solo enganches), módulo nuevo `src/poniente*.ts`, `scripts/mapas/`, `public/geodata/eivissa/` y su prueba | `ibiza-oeste` | Entregado sin unir, a falta de que lo vea el propietario. Toca también `src/photo-pack.ts` (reutilizar fotos del mismo formato), 1 de enero de 2027. Sin tocar las Rías, el mar ni la luz |
 
 ### Tareas disponibles
 
