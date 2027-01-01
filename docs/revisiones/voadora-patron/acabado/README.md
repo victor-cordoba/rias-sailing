@@ -44,14 +44,37 @@ El [acabado de los herrajes](../../../../src/launch-finish-fittings.ts) comparte
 
 *Virada real del simulador con dos contactos táctiles en Chromium. El centro de la rueda y el de la zona táctil se mantienen en la columna 597 a 1194 × 834. El volante gira 23,98°. Con la palanca en 34,4 y el tope en 30 nudos, el barco empieza a acelerar hacia los 8 solicitados. En la foto lleva 3 nudos y rumbo 294°.*
 
-La prueba de taller conserva los 132.413 triángulos y las 51 llamadas de dibujo de la toma general, 48 en el detalle, en WebGL 2 y WebGPU. La máscara ocupa 48.796 bytes en el modelo de la prueba. No se pide otra imagen. Queda por medir el coste en un iPad real.
+La prueba de taller conserva los 132.413 triángulos y las 51 llamadas de dibujo de la toma general, 48 en el detalle, en WebGL 2 y WebGPU. La máscara ocupa 48.796 bytes en el modelo de la prueba. En [esta primera versión](https://github.com/victor-cordoba/rias-sailing/commit/fe7ed290) no se generaba ninguna textura adicional. Queda por medir el coste en un iPad real.
+
+## Al alcance del pulgar
+
+En la cara interior del aro se distingue una línea fina de hilo. Sigue la curvatura de la rueda. El desgaste se concentra donde suelen descansar las manos.
+
+| Detalle real en Interboot | Giro de A Voadora en WebGL 2 |
+| --- | --- |
+| [![Costura en la cara interna del aro y doble radio de acero junto al buje](pespunte-interboot.webp)](pespunte-interboot.webp) | [![Las dos varillas giran junto con las puntadas y las zonas de agarre](pespunte-virada.webp)](pespunte-virada.webp) |
+
+*Fotografía de [MB-one](https://commons.wikimedia.org/?curid=139942975), 22 de septiembre de 2023. Recorte y conversión a WebP bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Los radios reales tienen abrazaderas y reflejos más marcados. El juego conserva la construcción de su propia rueda.*
+
+La [primera prueba](pespunte-prueba.webp) dejaba una hilera naranja demasiado llamativa. Afiné el hilo y lo oscurecí. En el detalle se ve un surco entre las dos hileras de perforaciones. Con la lluvia, la luz se concentra en las zonas que más se pulen.
+
+| Liso · WebGPU | Seco · WebGPU | Mojado · WebGL 2 |
+| --- | --- | --- |
+| [![Goma lisa sin la junta](pespunte-liso.webp)](pespunte-liso.webp) | [![Hilo tostado y superficie granulada](pespunte-seco.webp)](pespunte-seco.webp) | [![Brillo del aro y gotas sobre el salpicadero](pespunte-mojado.webp)](pespunte-mojado.webp) |
+
+El [revestimiento](../../../../src/launch-finish-grip.ts) genera el grano, la rugosidad y el hilo a partir de las medidas de la rueda de A Voadora. En la circunferencia de la junta hay 120 puntadas separadas unos 7,3 mm. Es una estimación visual. La foto solo sirvió de referencia. Un mapa de 128 × 128 píxeles con sus versiones reducidas ocupa 87.380 bytes. Las coordenadas añaden 8.208 bytes. Se mantiene una malla de 2.576 triángulos para el volante.
+
+En [`286fb760`](https://github.com/victor-cordoba/rias-sailing/commit/286fb760), repetí el plano general, la lluvia y tres detalles por motor. El plano general sigue en 132.413 triángulos y 51 dibujos. Los tres detalles dan 130.129 y 48 con los ojos a 1,653 m y un campo vertical de 21°. La cámara no se desplaza al llevar la rueda hasta su tope de 0,42 radianes.
 
 ## Repetición
 
 El [guion de taller](../../../../scripts/qa/voadora-finish.mjs) dibuja la consola antes de recibir la sombra de contacto y espera su llegada. Se probaron cinco tomas en cada motor a 1056 × 704 en Chromium por software. [Detalle mojado en WebGPU](menisco-gpu-canto-lluvia.webp). La disponibilidad de los controles se comprueba [en la partida](../), por separado.
 
 ```sh
-node --experimental-strip-types --test tests/voadora-finish.test.mjs
+node --experimental-strip-types --test tests/voadora-finish*.test.mjs
+WEBGPU=1 BASE=fe7ed290 node scripts/qa/voadora-finish.mjs /tmp/liso aro aro-lluvia
+WEBGPU=1 node scripts/qa/voadora-finish.mjs /tmp/grano-gpu general lluvia aro aro-lluvia aro-giro
+WEBGPU=0 node scripts/qa/voadora-finish.mjs /tmp/grano-gl general lluvia aro aro-lluvia aro-giro
 node --experimental-strip-types scripts/qa/voadora-contact.mjs --vista /tmp/sombra.png
 BASE=f727909a node scripts/qa/voadora-finish.mjs /tmp/antes general canto
 WEBGPU=0 node scripts/qa/voadora-finish.mjs /tmp/despues-gl
