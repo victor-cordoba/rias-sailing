@@ -17,6 +17,9 @@ export type Shore={
   bounds:{x:number,z:number,width:number,depth:number},
   /** Corner of tile 0-0, if the map has grown north or west since. */
   net?:Spot
+  /** Where the map went on to the south, with a seabed file of its own: the
+   *  water keeps a window as large as the map was, and the card no more. */
+  south?:{z:number,seabed:string}
 }
 export type Far=Shore&{
   starts:{name:string,x:number,z:number,look:number,course?:number}[],

@@ -24,7 +24,9 @@ ZONAS = {'cabo': (1984, -4512, 1312, 1408), 'tudela': (256, -5056, 1728, 736), '
          'port': (-7040, -6464, 416, 704),
          # Norte: playas y peñas de Grifeu, el Castellar de Llançà, Colera y Portbou.
          'grifeu': (-10784, -10912, 448, 608), 'castellar': (-10016, -9856, 256, 256),
-         'colera': (-10720, -13760, 800, 704), 'portbou': (-10304, -16224, 768, 704)}
+         'colera': (-10720, -13760, 800, 704), 'portbou': (-10304, -16224, 768, 704),
+         # Sur: caliza del Montgrí y las Medes, que dibuja cliffs.ts (creus_sur.py).
+         'castell': (-7584, 22016, 1152, 1728), 'barra': (-6752, 24192, 928, 1664), 'medes': (-5472, 25856, 928, 1376)}
 PIXEL = .64
 
 def utm(x, z):
