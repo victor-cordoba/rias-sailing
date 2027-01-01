@@ -307,9 +307,9 @@ En [Salgueirón](revisiones/cangas-salgueiron/talud/) la marea moja la piedra ba
 
 **Una cámara dentro de la arena.** Al poner gente en la playa de Samil aparecieron dos toallas volando sobre el Lagares. El objetivo estaba diez centímetros por debajo del suelo y encuadraba el agua a través de la orilla. En la [ortofoto de 2023 y las dos tomas](pruebas/0.47.0/lagares.md) se ve por qué trasladamos a Gabi al cauce. Ahora la cámara comprueba el relieve antes de disparar.
 
-[![1.279 commits, 33 pull requests, 63 versiones, 1.300 pruebas automáticas, 79.295 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+[![1.361 commits, 33 pull requests, 64 versiones, 1.352 pruebas automáticas, 81.464 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
 
-*Cifras de la 0.47.0 hasta [2b02749f](https://github.com/victor-cordoba/rias-sailing/commit/2b02749f). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+*Cifras de la 0.48.0 hasta [723598c5](https://github.com/victor-cordoba/rias-sailing/commit/723598c5). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 

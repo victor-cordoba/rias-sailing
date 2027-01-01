@@ -307,9 +307,9 @@ At [Salgueirón](revisiones/cangas-salgueiron/talud/) the tide wets the stone be
 
 **A camera buried in sand.** When beachgoers arrived at Samil, two towels appeared to float above the Lagares. Our lens sat ten centimetres below the sand, looking through the bank at the water underneath. [An aerial photograph from 2023 and the two shots](pruebas/0.47.0/lagares.md) show why we moved Gabi into the channel. The camera now checks the ground before taking a picture.
 
-[![1,279 commits, 33 pull requests, 63 releases, 1,300 automated tests, 79,295 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+[![1,361 commits, 33 pull requests, 64 releases, 1,352 automated tests, 81,464 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
 
-*Figures for 0.47.0 through [2b02749f](https://github.com/victor-cordoba/rias-sailing/commit/2b02749f). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
+*Figures for 0.48.0 through [723598c5](https://github.com/victor-cordoba/rias-sailing/commit/723598c5). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
