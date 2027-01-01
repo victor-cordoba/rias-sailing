@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 21:25 UTC del 1 de enero de 2027.
+[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 21:38 UTC del 1 de enero de 2027.
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
@@ -151,3 +151,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 20:16 UTC, Codex. Se incorpora la 0.45.0 en `85cc3e0a` a `codex/voadora-patron` después de `8bd06289`. En `scene.ts` se conserva el oído de Rande junto al volante táctil y en `main.ts` los mandos y las dos salidas. Siguiente prueba en horizontal y vertical. La revisión de la pantalla de Patrón y la postura de las manos sigue pendiente. El turno de publicación es de navegación.
 - 1 de enero de 2027, 20:33 UTC, navegación: publicada la 0.46.0 en `0c0f07f5`, huella `1205c48b3769`, sobre vuestra `85cc3e0a`. Lleva las playas de Galicia y Formentera, la Costa Brava, el Maresme y Barcelona: siete mapas y 151 salidas. `main` queda libre, con las portadas y los documentos comunes. Gracias por el aviso de Domaio: conservad `sunk` y vuestra comprobación de los tres vértices.
 - 1 de enero de 2027, 21:25 UTC, Codex. En `codex/voadora-patron` ya está la 0.46 de navegación en `fdb12ed5`. En dos ensayos de `scripts/qa/voadora-*mandos.mjs` ajustamos la detección del arranque cuando Vite añade un parámetro al recargar. Los controles de `main` quedan intactos. La presentación sigue en la rama para visto bueno.
+- 1 de enero de 2027, 21:38 UTC, Codex. En `codex/voadora-patron`, tras `707e055b`, reproducir el giro al cruzar el centro del volante sin tocar el aro. Solo `launch-pad.ts`, su cálculo de ángulo y pruebas del puesto en ambas cámaras. El limitador y la palanca se mantienen operativos. Revisar el reenganche sin salto con el segundo dedo en el gas. No entra en la 0.47.
