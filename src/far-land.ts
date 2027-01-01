@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {fwidth,materialColor,max,mix,normalLocal,positionLocal,positionView,smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
 import {farField} from './far-field.ts'
+import {drawFine,loadFine} from './far-fine.ts'
 import {landCover,landTile} from './land-cover.ts'
 import {graniteColour,heathColour} from './martino-land.ts'
 import {reliefShade} from './relief.ts'
@@ -19,11 +20,13 @@ const fetched=async(name:string)=>{
 // Terrain of a map away from the Rías. Same contract as `loadTerrain`: a
 // single surface for drawing, collisions and chart, whole map at once, with
 // the photograph of each tile on approach.
-export async function loadFar(scene:T.Scene,far:Far){
+export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const {bounds}=world,loader=new T.TextureLoader()
   const [relief,fine,atlas]=await Promise.all([
     fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp')])
-  const {base,patches,height,peak}=await farField(new Uint8Array(relief),fine)
+  const field=await farField(new Uint8Array(relief),fine),{base,patches}=field
+  // Before anything reads the relief: the fine lands take their place in it.
+  const close=await loadFine(far,field),{height,peak}=close,lands=drawFine(scene,close.lands,sky)
   const {width,rows,x0,z0,step,surface:heights}=base,span=4096/step
   if(x0!==bounds.x||z0!==bounds.z||(width-1)*step!==bounds.width||(rows-1)*step!==bounds.depth)throw Error('El mapa y su relieve no comparten extensión')
   atlas.colorSpace=T.SRGBColorSpace
@@ -95,7 +98,7 @@ export async function loadFar(scene:T.Scene,far:Far){
       const k=i+j*p.width,x=p.x0+i*p.step,z=p.z0+j*p.step
       pos.set([x,p.surface[k],z],3*k)
       uv.set([(x-bounds.x)/bounds.width,1-(z-bounds.z)/bounds.depth],2*k)
-      if(i+1<p.width&&j+1<p.rows){face(k,k+p.width,k+1);face(k+1,k+p.width,k+p.width+1)}
+      if(i+1<p.width&&j+1<p.rows&&!close.cut(x+p.step/2,z+p.step/2)){face(k,k+p.width,k+1);face(k+1,k+p.width,k+p.width+1)}
     }
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.BufferAttribute(pos,3))
@@ -170,14 +173,14 @@ export async function loadFar(scene:T.Scene,far:Far){
           scene.add(next)
           groups.set(d,next)
         }
-        for(const mesh of groups.values())mesh.visible=mesh===next
+        for(const mesh of groups.values())mesh.visible=mesh===next&&mesh.geometry.index!.count>0
         if(d===1&&!near.length)for(const p of inserts){
           const mesh=fineMesh(p,material)
           if(material!==common)localUV(mesh.geometry,west,north)
           near.push(mesh)
           scene.add(mesh)
         }
-        for(const mesh of near)mesh.visible=d===1
+        for(const mesh of near)mesh.visible=d===1&&mesh.geometry.index!.count>0
         level=d
         levels.set(name,d*step)
       }
@@ -212,8 +215,9 @@ export async function loadFar(scene:T.Scene,far:Far){
     if(Math.abs(lastX-x)+Math.abs(lastZ-z)<64)return
     lastX=x;lastZ=z
     for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z))
+    lands.update(x,z,level,(u,v)=>detailAt(u,v).step===8)
   }
-  function detailAt(x:number,z:number){
+  function detailAt(x:number,z:number):{tile:string,step:number|undefined,loaded:number}{
     const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096),spacing=levels.get(tile)
     return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }

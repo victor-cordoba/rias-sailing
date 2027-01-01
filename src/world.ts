@@ -4,6 +4,7 @@
 // One map per page load: changing it opens the page again.
 import {creus} from './world-creus.ts'
 import {eivissa} from './world-eivissa.ts'
+import type {FinePlace} from './far-fine.ts'
 
 export type WorldId='rias'|'creus'|'eivissa'
 type Spot={x:number,z:number}
@@ -33,6 +34,8 @@ export type Far=Shore&{
   anchorages?:(Spot&{r:number,n:number})[],
   /** Churches seen from the sea: plan, turn and heights in metres. */
   churches?:(Spot&{name:string,turn:number,length:number,width:number,height:number,tower:number,stone?:boolean})[],
+  /** Places with their own relief of 2 m. */
+  fine?:readonly FinePlace[],
   /** Names written on the chart where no one departs from. */
   names?:(Spot&{name:string})[]
 }

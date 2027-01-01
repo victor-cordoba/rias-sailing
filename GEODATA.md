@@ -491,4 +491,6 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 
 La altura de una casa sale de sus pisos si OpenStreetMap los da; si no, se estima por su tamaño. Son decorado las alturas de los pinos, fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
 
-Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Cada uno explica su uso en la cabecera.
+Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan el MDT02 a 2 m (`fino-*.bin`) y su foto del PNOA. El vuelo ve las paredes desde arriba y las da lisas: las canales y los bancos de roca de menos de 20 m son una interpretación hecha mirando fotos. La silueta y las cimas son las del IGN. Los hoteles de Sant Antoni (`antoni.json`) tienen la planta y los pisos de OpenStreetMap, ODbL; balcones, ventanas, colores y palmeras son decorado, igual que el detalle del faro de ses Coves Blanques, la iglesia y el Huevo de Colón.
+
+Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py`, `obras.py`, `islotes.py` y `antoni.py`. Cada uno explica su uso en la cabecera.

@@ -110,7 +110,7 @@ export async function makeScene(){
     o.position.set(x,y,z);parent.add(o);return o
   }
   let parts=0
-  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}]=await Promise.all([loadTerrain(scene),...[prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes(),prepareSeabed()].map(part=>part.then(()=>{if(++parts===2)hoist(4)}))])
+  const [{height:land,peak,updateTerrain,detailAt,ridge,loaded,atlas,photos}]=await Promise.all([loadTerrain(scene,sky),...[prepareSole(),prepareWeave(),prepareLettering(),prepareFinishes(),prepareSeabed()].map(part=>part.then(()=>{if(++parts===2)hoist(4)}))])
   hoist(5)
   await painted()
   const tide=manualTide(land),wave=tide.surface

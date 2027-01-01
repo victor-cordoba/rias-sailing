@@ -436,8 +436,8 @@ export function splashZone(rock:T.MeshStandardNodeMaterial){
   return (metres:number)=>{level.value=metres}
 }
 
-export async function loadTerrain(scene:T.Scene):ReturnType<typeof loadFar>{
-  if(far)return loadFar(scene,far)
+export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof loadFar>{
+  if(far)return loadFar(scene,far,sky)
   const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre+'\n'+toralla+'\n'+monterreal+'\n'+headlands)
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||

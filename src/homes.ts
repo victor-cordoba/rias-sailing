@@ -174,7 +174,8 @@ export function homesMaterial(sky:T.Color){
   // Warm lime against the blue of the open shade.
   const lime=tint.rgb.mul(vec3(1.05,.985,.87)).mul(stain.mul(.34).add(.80))
   // One house in eight is bare granite, and most stand on a course of it.
-  const granite=vec3(.30,.265,.215).mul(stain.mul(.9).add(.45))
+  // In Ibiza the plinth and the bare wall are pale limestone.
+  const granite=(far?.id==='eivissa'?vec3(.56,.50,.41):vec3(.30,.265,.215)).mul(stain.mul(.9).add(.45))
   const plinth=smoothstep(.16,.24,at.y).oneMinus().mul(step(.3,taste)).max(step(.88,taste).mul(step(style,.42)))
   const plaster=mix(lime,granite,plinth).mul(smoothstep(-.4,.6,at.y).mul(.2).add(.80))
   // White, bare stone or painted wood round the openings.
