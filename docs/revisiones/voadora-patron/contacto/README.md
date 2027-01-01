@@ -43,9 +43,20 @@ La imagen puede ocultar un hueco. La [prueba geométrica](../../../../scripts/qa
 | Mayor separación en los 216 fotogramas | 4,56 mm | 1,09 mm |
 | Yemas a menos de 1 mm en 432 mediciones | 0 | 387 |
 
-La mayor penetración medida en un índice fue de 0,038 mm. El cálculo aproxima el contacto con una malla rígida. La medición solo cubre los índices de este patrón. Queda holgura en los meñiques.
+La mayor penetración medida en un índice fue de 0,038 mm. El cálculo aproxima el contacto con una malla rígida. La tabla recoge solo los índices del Capitán.
 
 [![El Capitán a tope de giro visto desde arriba en el banco de pruebas](giro-gpu.jpg)](giro-gpu.jpg)
+
+## Qué se ve por debajo del aro
+
+| Antes, en `af67d252` | Con el giro repartido entre las falanges, en `a1e18f72` |
+| --- | --- |
+| [![El meñique izquierdo queda hacia abajo](antes-menique-izq.jpg)](antes-menique-izq.jpg) | [![La punta se recoge hacia el volante](despues-menique-izq.jpg)](despues-menique-izq.jpg) |
+| [![Dedos de la mano derecha vistos desde el cubo](antes-menique-der.jpg)](antes-menique-der.jpg) | [![La mano derecha se cierra un poco más](despues-menique-der.jpg)](despues-menique-der.jpg) |
+
+En el mismo giro a estribor, la punta del meñique izquierdo pasa de quedar a 13,37 mm de la goma a 5,86 mm. La derecha queda a 8,57 mm. **Sigue habiendo hueco**. Cerrar más la mano llevaba el dedo demasiado cerca de los radios en otras posiciones de la rueda.
+
+En los 216 fotogramas de la maniobra, la separación de las dos yemas pasa de 10,50–13,38 mm a 5,85–8,64 mm. El margen proyectado respecto a los radios se mantiene por encima de 15,5 mm en las 462 posturas de [la prueba del volante](../../../../tests/launch-helm.test.mjs). Los dedos se miden sobre la malla del personaje. Las [fotos de los dos puestos de gobierno](#dos-puestos-de-gobierno-reales) sirven para comparar proporciones.
 
 ## Repetir las mediciones
 
@@ -53,6 +64,8 @@ Desde la raíz de la rama `codex/voadora-patron`, con Node 24, Chromium y el his
 
 ```sh
 node scripts/qa/voadora-apoyo.mjs
+ANTES=af67d252 WEBGPU=0 node scripts/qa/voadora-volante.mjs /tmp/debajo-antes meñique-izq meñique-der
+WEBGPU=0 node scripts/qa/voadora-volante.mjs /tmp/debajo-gl meñique-izq meñique-der
 ANTES=977f4969 WEBGPU=0 node scripts/qa/voadora-volante.mjs /tmp/indices-antes indice-izq indice-der
 WEBGPU=0 node scripts/qa/voadora-volante.mjs /tmp/indices-gl indice-izq indice-der
 WEBGPU=1 node scripts/qa/voadora-volante.mjs /tmp/indices-gpu indice-izq indice-der centro estribor
