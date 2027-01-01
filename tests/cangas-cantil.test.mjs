@@ -19,19 +19,19 @@ buildSalgueiron((x,z,a)=>{
 const lower=walls.filter(belowPromenade)
 const batch=()=>new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),lower.length)
 
-test('Salgueirón · dieciséis paños de cantil dejan fuera la galería de la casa',()=>{
-  assert.equal(lower.length,16)
+test('Salgueirón · los dieciséis paños y los seis remates de las bocas dejan fuera la galería de la casa',()=>{
+  assert.equal(lower.length,22)
   const upper=walls.filter(p=>!belowPromenade(p))
   assert.equal(upper.length,1)
   assert.equal(upper[0].matrix.elements[13],7.46)
   const mesh=batch()
   dressCantil(mesh,lower)
   const cover=mesh.geometry.getAttribute('quayCover')
-  assert.equal(cover.count,16)
+  assert.equal(cover.count,22)
   assert.equal(cover.itemSize,4)
-  assert.equal(cover.array.byteLength,64)
+  assert.equal(cover.array.byteLength,88)
   const cement=lower.filter((_,i)=>cover.getX(i)===1)
-  assert.deepEqual(centres(cement),[.99,.99,2.72])
+  assert.deepEqual(centres(cement),[.99,.99,1.33,1.33,1.33,1.33,1.76,1.76,2.72])
   function centres(parts){return parts.map(p=>+p.matrix.elements[13].toFixed(3)).sort((a,b)=>a-b)}
   // La misma hilada pasa por varias instancias. Medir solo la
   // diferencia que introducen sus tintes, sin depender de la luz.
