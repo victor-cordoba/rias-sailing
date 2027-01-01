@@ -1,0 +1,182 @@
+{
+  "engine": "WebGL 2",
+  "frames": [
+    {
+      "name": "01-oceanis-clasica",
+      "mats": [
+        [
+          13,
+          14
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "images": 8
+    },
+    {
+      "name": "02-j80-clasica",
+      "mats": [
+        [
+          27,
+          28
+        ],
+        [
+          30,
+          31
+        ]
+      ],
+      "images": 14
+    },
+    {
+      "name": "03-ilca-leon",
+      "mats": [
+        [
+          35,
+          36
+        ]
+      ],
+      "images": 17
+    },
+    {
+      "name": "04-ilca-galicia",
+      "mats": [
+        [
+          35,
+          36
+        ]
+      ],
+      "images": 17
+    },
+    {
+      "name": "05-j80-regata",
+      "mats": [
+        [
+          27,
+          28
+        ],
+        [
+          30,
+          31
+        ]
+      ],
+      "images": 17
+    },
+    {
+      "name": "06-oceanis-regata",
+      "mats": [
+        [
+          13,
+          14
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "images": 17
+    },
+    {
+      "name": "07-j80-clasica-sol",
+      "mats": [
+        [
+          27,
+          28
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          59,
+          60
+        ]
+      ],
+      "images": 20
+    },
+    {
+      "name": "08-j80-clasica-polbo",
+      "mats": [
+        [
+          27,
+          28
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          59,
+          60
+        ]
+      ],
+      "images": 20
+    },
+    {
+      "name": "09-oceanis-clasica",
+      "mats": [
+        [
+          13,
+          14
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "images": 20
+    },
+    {
+      "name": "10-j80-regata-santiago",
+      "mats": [
+        [
+          27,
+          28
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          59,
+          60
+        ]
+      ],
+      "images": 21
+    },
+    {
+      "name": "11-j80-clasica-sol",
+      "mats": [
+        [
+          27,
+          28
+        ],
+        [
+          30,
+          31
+        ],
+        [
+          59,
+          60
+        ]
+      ],
+      "images": 21
+    },
+    {
+      "name": "12-oceanis-regata",
+      "mats": [
+        [
+          13,
+          14
+        ],
+        [
+          17,
+          18
+        ]
+      ],
+      "images": 21
+    }
+  ],
+  "errors": []
+}

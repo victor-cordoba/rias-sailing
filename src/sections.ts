@@ -29,6 +29,25 @@ export function dinghyBilge(z:number){
   return 2+.9*t*t*(3-2*t)
 }
 
+// Shared by the water cutout, the film on deck and the lip on the hull.
+// Metres at the top of the moulding. Leave a narrow overlap at the gelcoat.
+export function rail(id:BoatId,z:number){
+  if(id==='cat16'){
+    const {w,edge}=catFrame(z)
+    return {w:.9*w,y:edge+.046,crown:0,well:0}
+  }
+  if(id==='ilca'){
+    const {w,edge,crown}=dinghyFrame(z)
+    return {w:.979*w,y:edge,crown,well:z>.17&&z<1.57?.56*w:0}
+  }
+  if(id==='oceanis'){
+    const {beam,deck}=cruiserFrame(z)
+    return {w:.981*beam,y:deck,crown:0,well:0}
+  }
+  const {beam,sheer}=station(z)
+  return {w:.985*beam,y:sheer,crown:0,well:0}
+}
+
 // Metres from the centreline to the elliptical bilge at a given height.
 // Keep this lookup outside the animation loop. The same stations loft the hull.
 export function contactSection(boat:BoatId,z:number){

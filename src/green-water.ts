@@ -1,33 +1,12 @@
 import * as T from 'three/webgpu'
 import {foamMaterial} from './sea-surface.ts'
 import {Fn,If,float,positionWorld,smoothstep,texture,uniform,vec2} from 'three/tsl'
-import {catFrame,patin} from './cat-lines.ts'
-import {station} from './hull.ts'
+import {patin} from './cat-lines.ts'
 import {flank,hullLight,writeHullOptics} from './hull-reflection.ts'
-import {cruiserFrame,dinghyFrame} from './sections.ts'
+import {rail} from './sections.ts'
 import {fleet,type BoatId} from './fleet.ts'
 import type {State} from './sim.ts'
 import {aerated,foamSheet} from './spindrift.ts'
-
-// Metres at the top of the moulding, not the waterline beam. Leave a
-// narrow overlap at the gelcoat. Only the dinghy has a sunken footwell.
-function rail(id:BoatId,z:number){
-  if(id==='cat16'){
-    const {w,edge}=catFrame(z)
-    // Shipped water sheets over the flat lid of the hull.
-    return {w:.9*w,y:edge+.046,crown:0,well:0}
-  }
-  if(id==='ilca'){
-    const {w,edge,crown}=dinghyFrame(z)
-    return {w:.979*w,y:edge,crown,well:z>.17&&z<1.57?.56*w:0}
-  }
-  if(id==='oceanis'){
-    const {beam,deck}=cruiserFrame(z)
-    return {w:.981*beam,y:deck,crown:0,well:0}
-  }
-  const {beam,sheer}=station(z)
-  return {w:.985*beam,y:sheer,crown:0,well:0}
-}
 
 // One static lookup per boat. The dinghy uses B for its footwell. On
 // the J/80, BA instead describe the tangent and depth of the round bilge.
@@ -67,11 +46,17 @@ function sealDeck(){
     material.opacityNode=Fn(()=>{
       const keep=float(1).toVar(),q=positionWorld.sub(centre)
       If(q.dot(q).lessThan(36),()=>{
-        const u=q.dot(z),beam=q.dot(x).abs().sub(spacing).abs(),height=q.dot(y)
+        const u=q.dot(z),cross=q.dot(x),height=q.dot(y)
         const frame=texture(plan,vec2(u.mul(scale).add(.5),.25)).level(float(0))
-        const deck=beam.sub(frame.r.mul(2)).max(frame.g.mul(2).sub(height))
+        // Project the water vertically onto the rail. Extruding along the
+        // rotating deck normal instead opens a strip of daylight on the
+        // low side, as wide as the head of water times the tangent of heel.
+        const edge=frame.g.mul(2).add(.024)
+        const drop=height.sub(edge).max(0).div(y.y.max(.42))
+        const beam=cross.sub(x.y.mul(drop)).abs().sub(spacing).abs()
+        const deck=beam.sub(frame.r.mul(2)).max(edge.sub(.024).sub(height))
         const well=beam.sub(frame.b.mul(footwell)).max(float(.025).sub(height))
-        const outside=deck.min(well).max(u.abs().sub(half))
+        const outside=deck.min(well).max(u.sub(z.y.mul(drop)).abs().sub(half))
         keep.assign(smoothstep(-.002,0,outside))
       })
       return keep
@@ -97,7 +82,7 @@ function laceMap(){
     bytes[k]=Math.round(255*Math.min(1,.068+1.37*f*f+.38*f))
     bytes[k+1]=Math.round(255*Math.min(1,.39+.82*f))
     bytes[k+2]=Math.round(255*Math.min(1,.55+.69*f))
-    bytes[k+3]=Math.round(255*Math.min(1,.82+.25*f))
+    bytes[k+3]=Math.round(255*Math.min(1,1-.18*smooth(u,.15,.65)+.25*f))
   }
   const map=new T.DataTexture(bytes,w,h)
   map.wrapT=T.RepeatWrapping
@@ -114,7 +99,7 @@ const smooth=T.MathUtils.smoothstep
 export function makeGreenWater(boat:T.Group){
   const mask=sealDeck()
   const g=new T.BufferGeometry(),indices:number[]=[]
-  const attr=(size:number)=>new T.BufferAttribute(new Float32Array((first+3*drops)*size),size).setUsage(T.DynamicDrawUsage)
+  const attr=(size:number)=>new T.BufferAttribute(new Float32Array((first+5*drops)*size),size).setUsage(T.DynamicDrawUsage)
   const p=attr(3),c=attr(4),uv=attr(2)
   g.setAttribute('position',p)
   g.setAttribute('color',c)
@@ -124,9 +109,14 @@ export function makeGreenWater(boat:T.Group){
     indices.push(k,k+1,k+rows,k+1,k+rows+1,k+rows)
   }
   const seeds=Array.from({length:drops},(_,i)=>{
-    const k=first+3*i
-    indices.push(k,k+1,k+2)
-    for(let j=0;j<3;j++)uv.setXY(k+j,.42+j*.04,.33)
+    // A bright core with a transparent rim. The four outer vertices
+    // stretch with the velocity instead of leaving a solid triangle.
+    const k=first+5*i
+    indices.push(k,k+1,k+2,k,k+2,k+3,k,k+3,k+4,k,k+4,k+1)
+    for(let j=0;j<5;j++){
+      uv.setXY(k+j,.47,.33)
+      c.setXYZW(k+j,.91,.98,1,0)
+    }
     return {k,slot:1+Math.floor((i*.75487767%1)*(cuts-1)),side:i%2,phase:i*.61803399%1,
       rise:i*.312371%1,size:i*.574971%1}
   })
@@ -140,8 +130,8 @@ export function makeGreenWater(boat:T.Group){
   let frames:ReturnType<typeof rail>[]=[]
   const pressure=new Float32Array(2*(cuts+1))
   const reach=[-.048,0,.14,.42,.7,.88,1]
-  const opacity=[0,.95,.9,.76,.53,.8,0]
-  const tint=[.15,.18,.87,.37,.68,.95,1]
+  const opacity=[0,1,.95,.8,.59,.64,0]
+  const tint=[.055,.075,.28,.49,.53,.83,.92]
 
   function update(s:State,cx:number,cz:number,surface:(x:number,z:number)=>number|undefined,enabled=true){
     if(s.boat!==hull){
@@ -189,23 +179,19 @@ export function makeGreenWater(boat:T.Group){
         const broken=.76+.154*ripple+.093*Math.sin(flow*15.4-.81*z)
         const room=hull==='ilca'?.42*w:hull==='oceanis'?.3*w:.29*w
         const run=Math.min(room,.055+depth*1.85+.08*power*damp)*broken
-        // Find the free surface again along local +Y: on a heel, a rise
-        // also displaces the lip horizontally across the incident wave.
-        const edge=y+depth
-        // The outside surface already blocks the immersed topside. Avoid
-        // extruding the entire depth into a vertical wall over the deck.
-        const wet=Math.max(0,depth+head(sign*w,edge,z)/vertical)
-        const limit=hull==='ilca'?.066:.105
-        const top=limit*Math.tanh(wet/limit)
+        // Start at the actual wave above this rail and taper down onto
+        // the cambered deck. World up expressed in the boat's frame is
+        // the second row of its rotation, the inverse of the cut above.
+        const wet=Math.max(0,h)
         const foam=smooth(h,0,.115)*(.52+.48*power)
         pressure[k/rows]=foam*damp
         for(let j=0;j<rows;j++){
           const a=reach[j],f=Math.max(0,a)
           const x=w-(j?run*a:a*damp)
           const floor=y+crown*Math.max(0,1-(x/w)**2)
-          const crest=j===2?foam*(.048+.018*ripple):0
-          const height=floor+.006+top*(1-f)**2+crest
-          p.setXYZ(k+j,sign*x,height,z)
+          const crest=j===2?foam*(.016+.009*ripple):0
+          const rise=wet*(1-f)**2+crest
+          p.setXYZ(k+j,sign*x+m[1]*rise,floor+.006+m[5]*rise,z+m[9]*rise)
           const bright=tint[j]*(.43+.57*foam)
           c.setXYZW(k+j,bright,bright+.026,bright+.038,opacity[j]*damp)
           uv.setXY(k+j,.055+.88*f,flow+.09*ripple*f)
@@ -223,12 +209,14 @@ export function makeGreenWater(boat:T.Group){
       const x=p.getX(base)+(1-2*a.side)*dt*(.28+.51*a.size)-m[1]*fall
       const y=p.getY(base)+v*dt-m[5]*fall
       const z=p.getZ(base)+dt*s.speed*(.13+.38*a.phase)-m[9]*fall
-      const r=(.004+.009*a.size)*(.6+.4*power)
-      p.setXYZ(k,x-r,y,z-r)
-      p.setXYZ(k+1,x+r,y,z-r)
-      p.setXYZ(k+2,x,y+(v-9.81*dt)*r*2,z+r)
+      const r=(.003+.007*a.size)*(.6+.4*power),stretch=(v-9.81*dt)*r*1.7
+      p.setXYZ(k,x,y,z)
+      p.setXYZ(k+1,x-r,y,z)
+      p.setXYZ(k+2,x,y+stretch,z+r)
+      p.setXYZ(k+3,x+r,y,z)
+      p.setXYZ(k+4,x,y-stretch,z-r)
       const alpha=powerAtLip*Math.min(1,age*8,4*(1-age))
-      for(let j=k;j<k+3;j++)c.setXYZW(j,.91,.98,1,alpha)
+      c.setW(k,alpha)
     }
     p.needsUpdate=c.needsUpdate=uv.needsUpdate=true
     wash.visible=true

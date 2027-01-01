@@ -1,6 +1,7 @@
 import {roadDistance} from './approach.ts'
 import {noise} from './noise.ts'
 import {rande} from './navigation.ts'
+import {randeVillage,randeCrown} from './rande-arbolado.ts'
 
 export type Woodlot={x:number,z:number,y:number,h:number,w:number,yaw:number,tint:number}
 
@@ -25,8 +26,8 @@ export function stands(bounds:[number,number,number,number],isles:boolean,
       const dx=x-rande.x,dz=z-rande.z,u=sa*dx-ca*dz
       if(Math.abs(u)<805&&roadDistance(u,ca*dx+sa*dz)<37)continue
     }
-    // New south-bank settlement. Preserve the groves above its upper road.
-    if(!isles&&x>5620&&x<6480&&z>-4560&&z<-3780&&x+.8*z>2340&&x+.8*z<2930)continue
+    // The measured crowns take over between the houses of Redondela.
+    if(!isles&&randeVillage(x,z))continue
     const y=height(x,z)
     if(!(y>(isles?5:7))||isles&&y>116)continue
     const rgb=pixel(x,z),red=rgb>>16,green=rgb>>8&255,blue=rgb&255
@@ -46,6 +47,15 @@ export function stands(bounds:[number,number,number,number],isles:boolean,
     sites.push({x,z,y,h,w,yaw:random()*Math.PI,tint:pine?(patch<.52?0x97ada3:0xb1b3a9):(patch<.36?0xc8b184:0xc4c1a6)})
   }
   return sites
+}
+
+// Preserve the old prefix at 64 m. Append the village only to the range
+// drawn on the 8 and 32 m terrain, in the same batch as the rest of the hill.
+export function hillTrees(trees:Woodlot[],taken:(x:number,z:number)=>boolean,village:boolean){
+  const sites=trees.filter(p=>!taken(p.x,p.z))
+  const distant=Math.ceil(sites.length/2)
+  if(village)for(const p of trees)if(randeCrown(p.x,p.z)&&taken(p.x,p.z))sites.push(p)
+  return {sites,distant}
 }
 
 // Broad groves for the hills behind the towns: one plane each, 40 m apart.

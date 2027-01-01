@@ -30,6 +30,12 @@ Lista única, revisada el 23 de diciembre de 2026 contra la 0.18.0. Reúne el pl
 | 18 | Mapas de Cap de Creus e Ibiza | Hecho: dos mapas aparte, con relieve, foto, costa, faros y 56 salidas (`src/world.ts`, `src/far-land.ts`, `src/far-coast.ts`). Ibiza tiene relieve de 2 m en toda su orilla; el de Creus va de Cerbère a las islas Medes, con detalle propio en los pueblos y los cabos. Gente en las playas de los dos (`src/beach-people.ts`). Faltan regatas o paseos propios, los chiringuitos de Cala Salada, el relieve fino de Cala Montgó y medirlos en un iPhone |
 | 19 | Costa de Vigo a Monte Louro | Hecho: Ons, ría de Pontevedra, ría de Arousa, Corrubedo y ría de Muros y Noia en la misma carta, con 22 salidas, puertos, bateas y faros (`src/sheets.ts`, `src/norte/`). Los barcos amarrados ya son modelos reales (`src/moored-fleet.ts`). Los catamaranes de la Savina usan un modelo real. El ferri de Cangas sigue siendo el propio, más parecido al de la línea, por decisión del propietario. Faltan fondos finos fuera de O Salnés, la noche en el norte y medirlo en un iPhone |
 
+## Bajo Rande y el frente de la ría
+
+- **En la 0.45**. [Salida a vela desde la rueda](JUGAR.md#bajo-rande-desde-la-rueda), estructura, luz, reflejo de las pilas, vehículos y eco del tablero. [Salgueirón](revisiones/cangas-salgueiron/cantil/), [Coto Wagner](revisiones/rande-cargadero/), [Monterreal](revisiones/baiona-muralla/) y carga de las fachadas. [Medidas y fotografías](VISUAL_QA.md).
+- **Siguiente contraste**. Medir las cuatro protecciones de las pilas, el alumbrado de calzada y la franja de roca bajo las bocas del Salgueirón. Comparar desde el agua, con las mismas cámaras. Comprobar la respuesta táctil y la fluidez en los dispositivos Apple.
+- **Versiones de estudio**. [Postura desde la rueda del Oceanis](https://github.com/victor-cordoba/rias-sailing/tree/codex/bajo-rande/docs/revisiones/rande-manos), [cámara de cine](https://github.com/victor-cordoba/rias-sailing/tree/codex/bajo-rande/docs/revisiones/rande-cine) y [volante y limitador de A Voadora](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-patron). Esperan revisión de diseño y pruebas de integración. [Turnos de trabajo](AGENT_COORDINATION.md).
+
 ## Lo llevan otros hilos
 
 - **Costa**: Canido, Monteferro, Coruxo, Baiona y Panxón, fachadas de Vigo y Cangas, San Simón, Rande de noche y Aldán (A00).

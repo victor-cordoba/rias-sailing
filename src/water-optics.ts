@@ -7,6 +7,8 @@ import {extent} from './sheets.ts'
 import type {Photo} from './chart-view.ts'
 import {nightfall,skyShare} from './daylight.ts'
 import type {Lamp} from './night-lights.ts'
+import {galicia} from './world.ts'
+import {randeImage} from './rande-espejo.ts'
 
 // The strip holds bytes. At night they span a wider range, for the lamps.
 const gain=2
@@ -126,6 +128,7 @@ function coastline(plates:readonly Photo[],profile:Profile,lamps:readonly Lamp[]
 // short ripples. The same ray samples either a skyline or a mirrored camera.
 export function waterOptics(plates:readonly Photo[],profile:Profile,lamps:readonly Lamp[]=[]){
   const coast=coastline(plates,profile,lamps)
+  const bridge=galicia?randeImage():undefined
   const focal=uniform(new T.Vector2()),strength=uniform(0),rough=uniform(0)
   const mirror=reflector({resolutionScale:.38,samples:0,generateMipmaps:true,bounces:true})
   mirror.target.rotation.x=-Math.PI/2
@@ -177,9 +180,15 @@ export function waterOptics(plates:readonly Photo[],profile:Profile,lamps:readon
     const slope=sector.a.mul(sector.a)
     const land=smoothstep(-.09,.06,slope.sub(reflectVector.y))
       .mul(smoothstep(.001,.008,slope)).mul(positive)
-    return vec4(sector.rgb.mul(nightfall.mul(gain-1).add(1)),land.mul(fresnel).mul(strength))
+    const coastRGB=sector.rgb.mul(nightfall.mul(gain-1).add(1))
+    if(!bridge)return vec4(coastRGB,land.mul(fresnel).mul(strength))
+    // The reflected bridge obscures the distant strip, never the reverse.
+    const steel=bridge.sample().toVar()
+    const weight=land.mul(strength).mul(steel.a.oneMinus()).add(steel.a)
+    return vec4(mix(coastRGB,steel.rgb,steel.a.div(weight.max(.0001))),weight.mul(fresnel))
   }
   function update(camera:T.PerspectiveCamera,x:number,z:number,level:number,fog:T.FogExp2,quality:number,chop=0){
+    bridge?.update(x,z,quality,fog.density,chop)
     rough.value=T.MathUtils.smoothstep(chop,.3,1)
     strength.value=quality>1?.36*(1-.6*rough.value):0
     if(quality>2){

@@ -81,6 +81,12 @@ Para Cíes usar [el generador](../scripts/geo/cies.py) con --work y los original
 
 Las vistas `?vista=avenidas` y `?vista=paseo-cangas` usan los índices 36 y 37 al final de [landmarks](../src/landmarks.ts). Mantener el orden previo y comprobar el selector de Cangas en [crossing](../scripts/crossing.mjs). En [frontage](../src/frontage.ts), separar los materiales compartidos del atributo de cada sector para que Baiona no reescriba las plantas de Vigo. Conservar el consumo de la secuencia aleatoria al descartar parcelas sobre pendientes. Ver [comparación y límites](pruebas/fachadas/). Repetir las dos vistas con WebGL 2 y WebGPU al disponer de navegador.
 
+### Salida bajo Rande
+
+- [El enlace de la travesía](../src/bajo-rande.ts) se limita a las Rías y al Oceanis. Conserva la prioridad de las vistas, las prácticas y las peticiones de otro barco. El parámetro no modifica la travesía guardada. La vista se suelta al intervenir, también con un dedo, y respeta la preferencia de movimiento reducido.
+- [La calzada](../src/rande-traffic.ts) y [la escucha](../src/rande-audio.ts) toman el instante de la simulación. La cámara aporta la posición y la marea. La rodadura llega con retardo respecto al vehículo. En pausa el sonido se detiene.
+- Separar el reflejo del tablero de la sombra que proyecta. En calidad estándar la normal del agua ya participa en el [reflejo](../src/rande-espejo.ts). Una segunda imagen plana al sombrear los vértices lo duplicaría. [Comparación con la malla](revisiones/rande-espejo/).
+
 ## Referencias de costa
 
 La tesela 1-4 de 0.5.3 se genera con [rodas.py](../scripts/geo/rodas.py) después de cies.py, en el mismo directorio temporal. Preservar la relación entre los dos manifiestos de origen, la malla MDT05 y las coordenadas en metros. Validar las UV tanto al llegar el mapa como al aproximarse después. No interpretar la imagen de una roca sumergida como una sonda. El Peirao de Rodas usa el mismo eje para prismáticos, puerto y colisiones. La línea ámbar de la carta solo indica hacia dónde queda una referencia. Conservar marca, destino, derrota y piloto al mirar y cerrar.
@@ -298,6 +304,7 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - Un modelo grande que se ve desde lejos lleva su versión `-lejos`, hecha con [lejos.mjs](../scripts/modelos/lejos.mjs) y elegida por distancia en [port-models.ts](../src/port-models.ts). Los prismáticos piden siempre la entera. Sus puntos pasan a decimales con `faceted()`: WebGPU rechaza los vértices que no ocupan un múltiplo de cuatro bytes y anula el fotograma entero.
 - Cada nivel de detalle de un relieve de fuera de Galicia lleva solo los vértices que dibuja: se hace con `slim()`, de [slim.ts](../src/slim.ts). No compartas los vértices de 2 m con el nivel lejano: suben enteros a la tarjeta aunque se dibuje uno de cada dieciséis.
 - Lo que queda lejos se suelta con `release()`, a más distancia de la que lo crea, para que ir y volver junto al límite no lo rehaga sin parar. Three apunta cada malla en su material y no la olvida al soltar la geometría; de eso se ocupa `forgetWithGeometry()`, en [draw-guard.ts](../src/draw-guard.ts), que se apoya en una parte interna de Three 0.180: revísala si cambia la versión.
+- En [el préstamo de ortofotos](../src/photo-pack.ts) cada textura se vuelve a ocupar solo con otra del mismo ancho, alto, formato y número de niveles. Si la cámara ya se alejó cuando llega la foto, conservar la miniatura en el terreno y la foto original en la carta. [Reproducción con dos formatos](revisiones/rande-integracion/ortofotos/).
 
 ## Mapas fuera de Galicia
 

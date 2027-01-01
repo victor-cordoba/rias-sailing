@@ -92,6 +92,9 @@ export function rigLight(){
   const main=projectedShade(),jib=projectedShade()
   // Without a shadow map the sails and the mast are projected instead.
   const analytic=uniform(1)
+  // Local sky occlusion belongs to the materials aboard. It must leave
+  // hills, clouds, instruments and the bridge itself at their own exposure.
+  const openSky=uniform(1),sunThrough=uniform(1)
   const clock=uniform(0),datum=uniform(0),sunlight=uniform(1)
   // Share of the sun that the water returns, and the stretch of its pattern.
   const thrown=uniform(0),rake=uniform(1)
@@ -195,9 +198,10 @@ export function rigLight(){
     const bed=id==='cat16'&&mesh.name==='Cat 16 · Trampolín'
     const stationary=deck||sole||bed?deckContact(id,sole):undefined
     surface.name=base.name
+    surface.aoNode=openSky
     surface.outputNode=Fn(()=>{
       const occlusion=main.shade().max(jib.shade()).mul(.35).mul(analytic)
-      const lit=output.rgb.mul(occlusion.oneMinus()).toVar()
+      const lit=output.rgb.mul(occlusion.oneMinus()).mul(sunThrough).toVar()
       if(stationary)lit.mulAssign(stationary)
       if(deck){
         if(!stationary)lit.mulAssign(contact(id).mul(.42).oneMinus())
@@ -283,7 +287,9 @@ export function rigLight(){
     base.dispose()
   }
   const inverse=new T.Quaternion()
-  function attach(group:T.Group,colour:T.Color,id:BoatId,sun:T.Vector3,time=0,level=0,direct=1,mapped=false){
+  function attach(group:T.Group,colour:T.Color,id:BoatId,sun:T.Vector3,time=0,level=0,direct=1,mapped=false,ambient=1,beam=1){
+    openSky.value=ambient
+    sunThrough.value=mapped?1:1-(1-beam)*direct
     analytic.value=mapped?0:1
     clock.value=time
     datum.value=level

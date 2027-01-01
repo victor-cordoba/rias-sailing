@@ -1,7 +1,12 @@
 import * as T from 'three/webgpu'
 import {attribute,cameraPosition,float,floor,fract,fwidth,max,mix,normalLocal,positionWorld,round,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
-import {awayFromTile,tileCorner} from './sheets.ts'
+import {awayFromTile,tileAt,tileCorner} from './sheets.ts'
+import {randeHouses,randePlinth} from './rande-contacto.ts'
+import {salgueironWall} from './cangas-salgueiron-casas.ts'
+import {shoreOrder,shoreRest} from './rias-horizonte.ts'
+import {shoreRetries} from './rias-carga.ts'
+import {arrivals} from './arrivals.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall,skyShare,sunShare,sunward} from './daylight.ts'
 import {far,galicia,geodata,world} from './world.ts'
@@ -9,7 +14,7 @@ import {far,galicia,geodata,world} from './world.ts'
 // Every building of the coast, one body per roof in the LiDAR flight of the
 // Xunta (scripts/costa/relieve/casas.py): place, plan, turn, height and the
 // colour of its roof on the photograph. Doors and windows are scenery.
-export type Home={x:number,z:number,w:number,d:number,a:number,h:number,roof:[number,number,number]}
+export type Home={x:number,z:number,w:number,d:number,a:number,h:number,roof:[number,number,number],facade?:{colour:number,pattern:number}}
 type Height=(x:number,z:number)=>number
 type Built={x:number,z:number,r:number}
 const cell=1024
@@ -41,17 +46,26 @@ export function terrace(p:Home):Home[]{
   const cangas=p.x> -5060&&p.x< -4690&&p.z> -2060&&p.z< -1480&&p.w*p.d>=600
   if(!cangas&&(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190))return [p]
   const pitch=cangas?13.5:10.5,high=cangas?Math.min(p.h,p.w*p.d>1500?16.5:19.5):p.h
+  // Salgueirón, tesela 4-3. Sólo las dos divisiones granates del frente
+  // de ocho plantas conservan la altura original de esta manzana.
+  const salgueiron=cangas&&p.x===-4856.3&&p.z===-1513.2&&p.w===60.5&&p.d===52.5&&p.a===3*Math.PI/4&&p.h===23.25
   const n=Math.max(1,Math.round(p.w/pitch)),m=p.d>19?Math.round(p.d/13):1,c=Math.cos(p.a),s=Math.sin(p.a),houses:Home[]=[]
   if(n*m<2)return [p]
   for(let i=0;i<n;i++)for(let j=0;j<m;j++){
     const u=((i+.5)/n-.5)*p.w,v=((j+.5)/m-.5)*p.d,k=Math.abs(Math.sin(p.x*3.1+p.z*7.7+i*12.9+j*4.1)*43758.5)%1
-    houses.push({...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,high+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]})
+    const house:Home={...p,x:p.x+c*u-s*v,z:p.z+s*u+c*v,w:p.w/n,d:p.d/m,h:Math.max(5.5,high+(k-.6)*3.4),roof:[152+k*24,113+k*16,93+k*13]}
+    if(salgueiron&&i===0&&(j===1||j===2)){
+      house.h=p.h
+      // Ventanas individuales. Una galería corrida taparía el revoco.
+      house.facade={colour:j===1?0xa84c50:0x9c4348,pattern:j===1?2:8}
+    }
+    houses.push(house)
   }
   return houses
 }
 /** One mesh per cell. Large bodies come first, so that a distant cell draws
  *  only the opening range of its index. */
-export function homesGeometry(list:Home[],height:Height){
+export function homesGeometry(list:Home[],height:Height,redondela=false){
   const sorted=list.flatMap(terrace).sort((p,q)=>+large(q)-+large(p))
   const pos:number[]=[],nor:number[]=[],col:number[]=[],st:number[]=[],shape:number[]=[],idx:number[]=[]
   let far=0
@@ -60,7 +74,7 @@ export function homesGeometry(list:Home[],height:Height){
     const at=(u:number,v:number)=>[p.x+c*u-s*v,p.z+s*u+c*v]
     const ring=[at(-w,-d),at(w,-d),at(w,d),at(-w,d)],ground=height(p.x,p.z)
     if(!(ground>.5))continue
-    const low=Math.min(ground,...ring.map(q=>height(q[0],q[1])))-.6
+    const corners=ring.map(q=>height(q[0],q[1])),low=Math.min(ground,...corners)-.6
     if(!Number.isFinite(low))continue
     const [r,g,b]=p.roof,warm=r-b,light=(r+g+b)/3
     const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=galicia&&!tiled&&p.w*p.d>520&&p.h<13
@@ -70,7 +84,9 @@ export function homesGeometry(list:Home[],height:Height){
     tone.setHex(shed?[0xd2cfc4,0xe0ddd2,0xb8b6ab,0xc9bfa8,0xa9b1ad][Math.floor(seed*5)]:plaster[Math.floor(seed*plaster.length)])
     const front=p.h>12?fronts.find(f=>Math.hypot(p.x-f.x,p.z-f.z)<f.r):undefined
     if(front)tone.setHex(front.wall)
+    if(p.facade)tone.setHex(p.facade.colour)
     const wall=[linear(tone.r),linear(tone.g),linear(tone.b),shed?40:255]
+    const foot=redondela?randePlinth(p,wall,ground,low,eaves,corners):undefined
     const floors=Math.max(1,Math.round((eaves-ground)/3))
     // What the openings need in metres: storeys, width of a bay and height
     // of a storey; then whether it is a block of flats and has a tiled roof.
@@ -83,14 +99,16 @@ export function homesGeometry(list:Home[],height:Height){
     }
     // Which house and which side a wall belongs to travels in whole bays:
     // 128 for each house, 64 for its short sides.
-    const id=128*Math.floor(seed*64)
+    const id=128*(p.facade?.pattern??Math.floor(seed*64))
     for(let i=0;i<4;i++){
       const lead=id+(i%2&&p.w>p.d*1.2&&!(block&&p.d>13)?64:0)
       const q=ring[i],e=ring[(i+1)%4],length=i%2?p.d:p.w,n=[(e[1]-q[1])/length,0,(q[0]-e[0])/length]
       const bays=Math.max(1,Math.round(length/3.3)),v0=(low-ground)/(eaves-ground)*floors
       bay=length/bays
-      const k=push([q[0],low,q[1]],n,wall,lead,v0)
-      push([e[0],low,e[1]],n,wall,lead+bays,v0);push([e[0],eaves,e[1]],n,wall,lead+bays,floors);push([q[0],eaves,q[1]],n,wall,lead,floors)
+      if(p.facade&&salgueironWall(p.facade.pattern,i,{origin:q,normal:n,length,low,ground,storey,lead,paint:wall,push,idx}))continue
+      const k=push([q[0],low,q[1]],n,foot?.[i]??wall,lead,v0)
+      push([e[0],low,e[1]],n,foot?.[(i+1)%4]??wall,lead+bays,v0)
+      push([e[0],eaves,e[1]],n,wall,lead+bays,floors);push([q[0],eaves,q[1]],n,wall,lead,floors)
       idx.push(k,k+2,k+1,k,k+3,k+2)
     }
     const shade=light<20?90:light,k=shade>150?150/shade:1
@@ -122,6 +140,17 @@ export function homesGeometry(list:Home[],height:Height){
         const o=(seed-.5)*p.w*.4,b=[at(o-2.6,-2),at(o+2.6,-2),at(o+2.6,2),at(o-2.6,2)],plain=[...wall.slice(0,3),20]
         for(let i=0;i<4;i++){
           const q=b[i],e=b[(i+1)%4],l=i%2?4:5.2,n=[(e[1]-q[1])/l,0,(q[0]-e[0])/l]
+          // El cuerpo retranqueado de Salgueirón tiene ventanas sobre la
+          // terraza. Conservar el volumen y abrir sus dos caras al puerto.
+          if(p.facade&&(i===0||i===3)){
+            const end=id+(i===0?2:1)
+            const k=push([q[0],eaves,q[1]],n,wall,id,floors)
+            push([e[0],eaves,e[1]],n,wall,end,floors)
+            push([e[0],eaves+2.7,e[1]],n,wall,end,floors+1)
+            push([q[0],eaves+2.7,q[1]],n,wall,id,floors+1)
+            idx.push(k,k+2,k+1,k,k+3,k+2)
+            continue
+          }
           const k=push([q[0],eaves,q[1]],n,plain,0,0)
           push([e[0],eaves,e[1]],n,plain,0,0);push([e[0],eaves+2.7,e[1]],n,plain,0,0);push([q[0],eaves+2.7,q[1]],n,plain,0,0)
           idx.push(k,k+2,k+1,k,k+3,k+2)
@@ -289,23 +318,43 @@ export function homesMaterial(sky:T.Color,measured=false){
   return material
 }
 
+const pendingHomes=new WeakMap<T.Scene,(canBuild:()=>boolean)=>boolean>()
+export function idleHomes(scene:T.Scene,canBuild:()=>boolean){
+  if(pendingHomes.get(scene)?.(canBuild))arrivals.count++
+}
+const requested=(key:string,x:number,z:number,magnified:boolean)=>
+  awayFromTile(x,z,key)<(magnified?9000:6500)-900
+
 /** `taken` leaves out the places with their own list of houses. */
 export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly string[],built:readonly Built[],taken?:(x:number,z:number)=>boolean){
   const cells:{x:number,z:number,list:Home[],mesh?:T.Mesh,far:number,all:number,seen:number}[]=[],asked=new Set<string>()
+  const order=galicia?shoreOrder(height,large,cell):undefined
+  const rest=galicia?shoreRest(build,requested):undefined
+  const retries=galicia?shoreRetries(asked,requested,load):undefined
+  if(rest)pendingHomes.set(scene,canBuild=>{
+    retries?.tick(canBuild)
+    return rest.idle(canBuild)
+  })
   let material:T.Material|undefined
-  async function load(key:string){
+  async function load(key:string,attempt=0){
     asked.add(key)
+    rest?.request(key)
+    let response:Response|undefined,decoded=false
     try{
-      const r=await fetch(stamped(geodata+'casas-'+key+'.bin'))
-      if(!r.ok)throw Error(String(r.status))
+      response=await fetch(stamped(geodata+'casas-'+key+'.bin'),attempt?{cache:'reload'}:undefined)
+      if(!response.ok)throw Error(String(response.status))
+      const rows=readHomes(await response.arrayBuffer(),key)
+      decoded=true
       const groups=new Map<number,Home[]>(),{x:west,z:north}=tileCorner(key)
-      for(const p of readHomes(await r.arrayBuffer(),key)){
+      for(const p of rows){
         if(taken?.(p.x,p.z))continue
         const id=Math.floor((p.x-west)/cell)+64*Math.floor((p.z-north)/cell),g=groups.get(id)
         g?g.push(p):groups.set(id,[p])
       }
       for(const [id,list] of groups)cells.push({x:west+cell*(id%64+.5),z:north+cell*(Math.floor(id/64)+.5),list,far:0,all:0,seen:0})
-    }catch{console.warn('Sin edificios en la tesela '+key)}
+    }catch{
+      if(decoded||!retries?.failed(key,attempt,response))console.warn('Sin edificios en la tesela '+key)
+    }finally{rest?.ready(key)}
   }
   let total=0
   const clear=(c:typeof cells[number])=>{
@@ -313,9 +362,9 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
     const by=built.slice(c.seen).filter(q=>Math.max(Math.abs(q.x-c.x),Math.abs(q.z-c.z))<Math.max(cell*.6,cell*.5+q.r+40))
     return by.length?c.list.filter(p=>!by.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<q.r+.32*(p.w+p.d))):c.list
   }
-  return (x:number,z:number,magnified:boolean)=>{
+  function build(x:number,z:number,magnified:boolean){
     const reach=magnified?9000:6500,detail=magnified?6000:3000
-    for(const key of tiles)if(!asked.has(key)&&awayFromTile(x,z,key)<reach-900)void load(key)
+    let created:T.Mesh|undefined
     let busy=false
     // Samil, Toralla and the islands are modelled on approach: give way.
     if(built.length!==total){
@@ -325,16 +374,25 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
       }
     }
     cells.sort((p,q)=>+!!p.mesh-+!!q.mesh||Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))
+    const next=order?.(cells,x,z,detail+cell*.7,reach)
+    if(next){
+      const chosen=cells[next]
+      cells[next]=cells[0]
+      cells[0]=chosen
+    }
     for(const c of cells){
       const away=Math.hypot(c.x-x,c.z-z)
       if(!c.mesh&&away<reach&&!busy){
         // Quays, markets and streets modelled one by one keep their place.
         c.list=clear(c)
         c.seen=built.length
-        const {geometry,far}=homesGeometry(c.list,height)
+        const redondela=galicia&&tileAt(c.x,c.z)==='6-2'
+        const {geometry,far}=homesGeometry(c.list,height,redondela)
+        if(redondela)randeHouses(scene,c)
         busy=true
         if(!geometry){cells.splice(cells.indexOf(c),1);break}
         c.mesh=new T.Mesh(geometry,material??=homesMaterial(sky,true))
+        created=c.mesh
         c.mesh.name='Casas · Xunta'
         c.far=far;c.all=geometry.index!.count
         c.mesh.matrixAutoUpdate=false
@@ -349,5 +407,12 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
       c.mesh.visible=away<reach&&count>0
       if(c.mesh.visible)c.mesh.geometry.setDrawRange(0,count)
     }
+    return !busy?'empty':created?.visible?'shown':'hidden'
+  }
+  return (x:number,z:number,magnified:boolean)=>{
+    retries?.view(x,z,magnified)
+    for(const key of tiles)if(!asked.has(key)&&requested(key,x,z,magnified))void load(key)
+    const result=build(x,z,magnified)
+    rest?.frame(x,z,magnified,result)
   }
 }

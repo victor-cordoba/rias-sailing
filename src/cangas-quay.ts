@@ -1,4 +1,6 @@
 import {dikeCangas} from './cangas.ts'
+import type {Group} from 'three/webgpu'
+import {espaldon} from './cangas-espaldon.ts'
 
 // Working side of the harbour of Cangas, traced on the 2023 photograph of
 // the Xunta (© Instituto de Estudos do Territorio. Xunta de Galicia): the
@@ -20,7 +22,7 @@ export const dikeQuay={from:80,to:255,inner:-21,top:3.32}
 export const stores={from:40,pitch:16,count:13,depth:7.6,eaves:3.9}
 export const blueSheds={x:-4726.5,z:-1650,bays:3,width:12.3,length:26,eaves:5.6,ridge:7.4}
 
-export function buildCangasQuay(area:Area,height:Height,tree:(x:number,y:number,z:number,index:number)=>void){
+export function buildCangasQuay(area:Area,height:Height,tree:(x:number,y:number,z:number,index:number)=>void,port:Group){
   const [{a,b,length}]=dikeCangas
   const arm=area((a.x+b.x)/2,(a.z+b.z)/2,Math.atan2(a.z-b.z,b.x-a.x)),{put}=arm
   const along=(u:number)=>u-length/2
@@ -32,14 +34,15 @@ export function buildCangasQuay(area:Area,height:Height,tree:(x:number,y:number,
   arm.quay(along((from+to)/2),(inner-3)/2,to-from,-3-inner,top)
   for(let u=from+9;u<to;u+=22)put(steel,along(u),top+.42,inner+1.1,.5,.62,.5)
 
-  // Stores: one long low body in units, a blank wave wall to the south
-  // and painted doors to the quay. Roofs lean towards the harbour.
+  // The continuous backing closes the light leaks between the bays. It
+  // stays in the existing port batch when the seaward finish is culled.
   const {pitch,count,depth,eaves}=stores,base=top+.08
+  const span=pitch*count,h=eaves+1.1
+  put(0x99958b,along(stores.from+span/2),base+h/2,depth/2-.04,span,h,.32)
+  port.add(espaldon(stores,base))
   for(let i=0;i<count;i++){
     const x=along(stores.from+(i+.5)*pitch),w=pitch-.5
     put(i%2?white:0xe6e3d8,x,base+eaves/2,0,w,eaves,depth)
-    // Wave wall of bare concrete on the seaward side, above the roofs.
-    put(i%2?0xb3b0a5:concrete,x,base+(eaves+1.1)/2,depth/2+.05,pitch,eaves+1.1,.5)
     put(i%3?0xc9d3d6:0xbcc8cf,x,base+eaves+.14,-.25,w+.3,.22,depth+.7)
     put(0x8e979a,x,base+eaves+.02,-depth/2-.55,w+.3,.14,.2,'balcony')
     for(let j=0;j<4;j++){

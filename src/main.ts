@@ -126,7 +126,9 @@ import {boardAgain,pack,unpack,voyageKey} from './saved'
 import {press} from './press'
 import {pace as keepPace,shares} from './pace'
 import {bench,type Leg} from './bench'
+import {passageWind,randeRequest,randeStart} from './bajo-rande.ts'
 import {makeScene} from './scene'
+import {idleHomes} from './homes.ts'
 import {hoist,painted} from './hoist'
 import {clearSide,covered,film as roll,landed,titleCard,type TitleCard} from './title'
 import {start,defaults,step} from './sim'
@@ -135,7 +137,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,scene,pilotControl,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
+  const {renderer,scene,pilotControl,listener,lookUnderBridge,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -1764,6 +1766,8 @@ async function launch(){
   }
   const key=new URLSearchParams(location.search).get('vista')
   const view=openingView(key)
+  const randeLink=randeRequest(search,galicia)
+  if(randeLink){preferred='oceanis';place.selectedIndex=randeLink.place}
   if(view)place.selectedIndex=view.place
   else if(guest)place.selectedIndex=5
   else if(staged)place.selectedIndex=5
@@ -1776,6 +1780,21 @@ async function launch(){
     reset('dock')
   }
   else reset(search.get('modo')==='regata'&&!view?'regatta':'ria')
+  if(randeLink){
+    const underway=randeStart(tide.level)
+    if(!contact(underway,land,obstacles,tide.level)){
+      Object.assign(s,underway)
+      get('wind').value=String(passageWind.wind)
+      get('wind-from').value=String(passageWind.from)
+      get('sheet').value=String(passageWind.sheet)
+      get('light').value='sunset'
+      get('light').dispatchEvent(new Event('change'))
+      sync()
+      look('helm')
+      if(randeLink.gaze)lookUnderBridge()
+      updateChart(s,c,true,undefined,tide.level,s.heading)
+    }
+  }
   if(!view&&search.get('trapecio')==='doble')tryCat()
   // Los enlaces con parámetros abren siempre lo que indican y no tocan la travesía.
   const keeps=!location.search
@@ -1980,6 +1999,7 @@ async function launch(){
   // suppress direct draws made by the scene or its QA harness.
   let sampleStart=performance.now(),frames=0,sight=0,still=''
   const stillKey=(buoy:boolean|Point)=>JSON.stringify([viewState(),s,c,onboard,buoy,!!race,magnified,closeUp,rigView,visit,railView,crew.value,portrait])
+  const shoreVisible=()=>!opening&&!settings.open&&school.hidden&&get('chart-panel').hidden&&!document.querySelector('dialog[open]')
   function invalidate(){still=''}
   // Inicio: la cámara rodea una copia del barco. La partida espera intacta y
   // vuelve cuando el barrido tapa la pantalla.
@@ -2256,7 +2276,7 @@ async function launch(){
       // final view, otherwise each target in pause costs a second frame.
       still=paused?stillKey(buoy):''
       frames++
-    }
+    }else if(galicia)idleHomes(scene,shoreVisible)
     if(s.deck)deckHands.place(side=>{
       if(!inspecting)return
       const [x,y,z]=cleatAt(side)
@@ -2267,7 +2287,7 @@ async function launch(){
     mist(thickness(bank,s.time))
     document.body.classList.toggle('no-power',dark(s))
     if(race)scoreboard.point(race,s,sight)
-    audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight)
+    audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight,galicia&&cruise?listener:undefined)
     outboards(s,paused)
     pad.show(inspecting&&s.launch?pilotControl():undefined)
     realWeather(now)

@@ -1,7 +1,7 @@
 import {far} from './world.ts'
 import {lightPorta} from './porta.ts'
 import {lightCies} from './rodas.ts'
-import {cangasHead} from './cangas.ts'
+import {lightCangas} from './cangas-baliza-site.ts'
 import {lantern} from './alcabre-site.ts'
 import {zones} from './norte/zones.ts'
 
@@ -35,8 +35,8 @@ export const riaBeacons:Beacon[]=[
   {name:'Punta Robaleira',...at(42.25056,-8.87274),y:29,colour:'red',rhythm:flashes(2,7.5),code:'04770',focal:29,range:'10/7',sectors:'WR'},
   {name:'A Guía',...at(42.25954,-8.70211),y:37,colour:'white',rhythm:[[5.3,2.4],[2.2,2.4],[5.3,2.4]],code:'05010',focal:37,range:'20'},
   {name:'Cabo Silleiro',...at(42.1044,-8.8965),y:85,colour:'white',rhythm:twoAndOne(15),code:'05280',focal:85,range:'30'},
-  // The lamp stands 10 m short of the end of the rocks. No height was found.
-  {name:'Cangas',x:cangasHead.x,z:cangasHead.z+9.7,y:7,colour:'red',rhythm:flashes(1,5),code:'04840',range:'5'},
+  // The lamp stands 10 m short of the end of the rocks. Only its model has a height.
+  {name:'Cangas',...lightCangas,colour:'red',rhythm:flashes(1,5),code:'04840',range:'5'},
   // Private lamp of the museum: not in the official list, so not on the chart.
   {name:'Museo do Mar',...lantern,colour:'white',rhythm:[[1,0]]},
   // North of Cabo Home. Without a national number they stay off the training chart.

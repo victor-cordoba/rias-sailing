@@ -1,0 +1,14 @@
+{
+  "nautico-cangas": {"ojo":[150,2.67,-60],"mira":[-4544,15,-1450],"fov":24,"luz":"noon","rumbo":286.5},
+  "cangas-vigo": {"ojo":[-4544,2.67,-1450],"mira":[150,17,-60],"fov":24,"luz":"noon","rumbo":106.5},
+  "aproximacion": {"ojo":[4953,2.67,-5000],"mira":[5558.26,59,-4933.49],"fov":36,"luz":"sunset","rumbo":95.32,"viento":12},
+  "bajo-rande": {"barco":[5552.29,-4934.05],"puesto":"rueda","vela":"oceanis","rumbo":95.32,"giro":18,"inclinacion":76,"fov":62,"luz":"sunset","viento":12,"segundos":25},
+  "entrada-cies": {"ojo":[-11200,2.67,2700],"mira":[-14560,25,2390],"fov":25,"luz":"afternoon","rumbo":275.27},
+  "rodas": {"ojo":[-14016,2.67,2368],"mira":[-14515,6,2280],"fov":35,"luz":"dawn","rumbo":280},
+  "monteferro": {"ojo":[-9880,2.67,11360],"mira":[-9540,46,10428],"fov":36,"luz":"afternoon","rumbo":20},
+  "baiona": {"ojo":[-9568,2.67,12812],"mira":[-10050,24,13137],"fov":33,"luz":"noon","rumbo":236},
+  "j80-cubierta": {"barco":[-11200,2700],"puesto":"cubierta","vela":"j80","rumbo":275,"inclinacion":-8,"fov":64,"luz":"afternoon","desde":345},
+  "oceanis-rueda": {"barco":[5461.68,-4942.48],"puesto":"rueda","vela":"oceanis","rumbo":95.32,"fov":62,"luz":"sunset","viento":12,"segundos":16},
+  "proa": {"barco":[-14016,2368],"puesto":"proa","vela":"oceanis","rumbo":280,"fov":63,"luz":"noon","desde":346},
+  "sumergida": {"ojo":[-14021,-1.25,2371],"mira":[-14014,-0.26,2368],"barco":[-14016,2368],"puesto":"agua","vela":"oceanis","rumbo":280,"fov":64,"luz":"noon","desde":346}
+}

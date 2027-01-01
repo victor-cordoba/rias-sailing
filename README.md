@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.44.0 del repositorio · 4 veleros · 104 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.45.0 del repositorio · 4 veleros · 104 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -108,6 +108,19 @@ No hay daños ni averías. Si das contra la orilla, palanca atrás, media vuelta
 <a name="costa"></a>
 
 ## De San Simón a Baiona
+
+### Bajo Rande desde la rueda
+
+[**Tomar el timón de El Kraken al atardecer**](https://sailing.victorcordoba.com/?experiencia=rande) · [Mirar libremente desde el principio](https://sailing.victorcordoba.com/?experiencia=rande&mirada=libre)
+
+El Oceanis 34.1 ya lleva arrancada. Mantén el rumbo hacia San Simón y mira cómo pasa la sombra por cubierta. Con el sonido activado, los camiones cambian de lado al girar la cabeza. Arrastra la rueda para gobernar o desliza el dedo por el cielo para dirigir la mirada.
+
+| Rande en la ría de Vigo | La misma estructura en el juego |
+| :---: | :---: |
+| [![Fotografía desde el agua del vano original del puente de Rande](docs/pruebas/bajo-rande/fotos/rande-2014.jpg)](https://commons.wikimedia.org/?curid=41954226) | [![La celosía y la reflexión de los dos fustes en el agua del simulador](docs/revisiones/rande-espejo/eje.jpg)](https://sailing.victorcordoba.com/?experiencia=rande) |
+| [juantiagues, 2014](https://commons.wikimedia.org/?curid=41954226) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Con los carriles laterales que se añadieron después](docs/COMO-SE-HIZO.md#bajo-rande) |
+
+### De las Cíes a Monterreal
 
 [![Un J/80 con el spinnaker abierto navega hacia las Cíes con el sol poniéndose detrás](docs/portada/puesta-cies.jpg)](https://sailing.victorcordoba.com/)
 

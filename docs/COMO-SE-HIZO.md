@@ -230,6 +230,46 @@ Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
 | :---: | :---: |
 | Portbou | Es Jondal |
 
+<a name="bajo-rande"></a>
+
+### 0.45.0 · Bajo Rande desde la rueda
+
+[**Prueba la travesía al atardecer**](https://sailing.victorcordoba.com/?experiencia=rande). Quedan 77 metros hasta la línea de los pilonos. Si mantienes el rumbo, la mirada sube para seguir las vigas del puente. La inclinación depende de los metros que quedan hasta el tablero. Así, aunque las laderas te quiten viento y el barco pierda velocidad, las vigas pasan por encima de tu cabeza justo al mirar arriba. Puedes arrastrar el cielo o gobernar para recuperar la vista. El barco sigue en tus manos durante todo el cruce.
+
+| Desde el agua en 2014 | En el simulador |
+| --- | --- |
+| [![El tablero original y las dos protecciones que flanquean la pila](pruebas/bajo-rande/fotos/rande-2014.jpg)](https://commons.wikimedia.org/?curid=41954226) | [![Bajo los tres tableros mirando hacia Chapela](revisiones/rande-espejo/eje.jpg)](revisiones/rande-espejo/) |
+
+*Fotografía de [juantiagues](https://commons.wikimedia.org/?curid=41954226), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). La foto es anterior a la [ampliación de la calzada](revisiones/rande-estructura/). En la captura ya se distinguen los carriles laterales. Faltan los dos bloques de protección que asoman a ambos lados de la pila.*
+
+**Una sombra y un reflejo.** Al mirar por la borda, la sombra se queda donde el tablero tapa el sol. El reflejo cambia en cuanto giras la cabeza. Antes se calculaba en los vértices de la malla del mar y la luz se perdía en franjas horizontales. Ahora seguimos la inclinación de cada ola hasta encontrar la pila. Estas dos tomas tienen la misma cámara, el mismo viento y hasta la misma ola.
+
+| Antes | Después |
+| --- | --- |
+| [![Franjas bajo el pilono](revisiones/rande-espejo/pierna-antes.jpg)](revisiones/rande-espejo/pierna-antes.jpg) | [![Dos trazos de luz se rompen en la cresta de las olas](revisiones/rande-espejo/pierna.jpg)](revisiones/rande-espejo/) |
+
+**Prueba con auriculares.** [Escucha veinte segundos del cruce](revisiones/rande-audio/travesia.mp3). Dos camiones se acercan por babor y salen por estribor. Los oyes un poco después de verlos. El juego toma la posición de cada vehículo y calcula la distancia al oído y el camino de vuelta del sonido desde el tablero. En la [prueba de impulsos](revisiones/rande-audio/) el primer eco tardó 265 ms.
+
+**El puerto visto de frente.** En la foto de Cangas, sigue la diagonal que baja hacia el agua a la izquierda del portón azul. El vuelo de la costa daba el contorno del dique. Hizo falta mirar de frente para entender dónde acababa la rampa, cuánto asomaba el muro y por dónde desaguaba.
+
+| Salgueirón desde el dique | Vista aproximada en el juego |
+| --- | --- |
+| [![Rampa de granito, portón azul y desagüe en Cangas](revisiones/cangas-salgueiron/rampa/rampa-real.webp)](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg) | [![La rampa entra en la ría y a la derecha asoma el desagüe](revisiones/cangas-salgueiron/rampa/cantil.webp)](revisiones/cangas-salgueiron/rampa/) |
+
+*Luis Miguel Bugallo Sánchez (Lmbuga), [Cangas. Galiza-55](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg), 12 de junio de 2013. Recorte y conversión a WebP, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). El [cotejo con el dique](revisiones/cangas-salgueiron/rampa/) mide lo que aún se desvía el portón. En Baiona repetimos el ejercicio con [las garitas de Monterreal](revisiones/baiona-muralla/).*
+
+**La pista de los quince píxeles.** Al repetir una foto de Rodas, unos brillos cambiaban junto al dique. A 64 metros el mar pasaba de una escala de detalle a otra. Una misma ola podía coger la que no le correspondía. Ahora calculamos por separado cuánto ocupa cada píxel en las dos texturas antes de elegir. [Los dieciséis pares de fotos](revisiones/rande-integracion/cies/) coincidieron píxel a píxel, ocho por motor.
+
+| Un J/80 real de través | Cambio de velas en el simulador |
+| --- | --- |
+| [![Merenhuiske con la mayor y el foque portando](pruebas/bajo-rande/fotos/j80-traves.jpg)](https://commons.wikimedia.org/?curid=59608636) | [![Doce cambios consecutivos de barco y velas](revisiones/rande-integracion/panol/doce.jpg)](revisiones/rande-integracion/panol/) |
+
+*Foto de [Jukka from HELSINKI, Finland](https://commons.wikimedia.org/?curid=59608636), 2016, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). El [ensayo del pañol](revisiones/rande-integracion/panol/) nació al rehacer la galería. En el sexto cambio de vela podía quedar en pantalla la foto anterior. Ahora cada material conserva sus dos texturas y cambia el dibujo de la cara al sol y de la cara a contraluz.*
+
+[![1.208 commits, 33 pull requests, 61 versiones, 1.201 pruebas automáticas, 76.621 líneas de TypeScript y 104 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+
+*Cifras de la [compilación de prueba](https://github.com/victor-cordoba/rias-sailing/tree/4a89f978). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 ## Quién y cómo
