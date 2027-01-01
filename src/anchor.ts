@@ -117,7 +117,7 @@ export function sternRefusal(s:State,c:Pick<Input,'wind'>,ground:Ground){
   if(a.out<a.goal-1)return 'Largando '+rodeNames[a.rode??'chain']
   if(!held(a))return 'Clava antes la primera'
   const kit=tackle[s.boat],most=Math.floor((longest(a,kit)-3)/Math.hypot(whole,1)-kit.rise),deep=Math.max(a.depth,ground.depth)
-  if(deep>most)return 'Fondo '+Math.round(deep)+' m · Máximo '+most
+  if(deep>most)return 'Fondo '+Math.ceil(deep)+' m · Máximo '+most
   // With more wind than this, the short rode off the bow would not hold.
   if(c.wind>gale)return 'Más de '+gale+' nudos: demasiado viento'
   const height=deep+kit.rise,bow=roller(s),far=Math.hypot(bow.x-a.x,bow.z-a.z)
