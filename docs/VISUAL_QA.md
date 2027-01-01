@@ -29,3 +29,26 @@ El registro del 1 de enero de 2027 distingue las pruebas de `codex/bajo-rande` d
 | Tripulante del ILCA, al abrir con botavara a +24° | El plano inicial de la cámara corta la mayor y la botavara. A −24° se ve la cara. | [Mismo fallo con WebGL 2 y WebGPU](pruebas/0.45.0/#la-botavara-delante-del-rostro) en `4a89f978`. | La cámara acompaña al asiento y se agacha con el patrón en `1a2291c7`. [Cinco posiciones en el Láser](revisiones/laser-camaras/#el-patrón-al-cambiar-de-banda). |
 
 El fragmento de audio se generó con [Web Audio](../scripts/qa/rande-audio.mjs) en Chromium 156 a 48 kHz. La posición del oyente sigue una trayectoria sintética de prueba. El MP3 se codificó desde el WAV del ensayo, con señales propias del simulador. Los tiempos de los ecos y los niveles se midieron antes de la compresión. Los tiempos de GPU por software no son mediciones de un iPad.
+
+## Bajo las naves de Cangas
+
+| Instante | Observación y causa | Cambio y versión | Evidencia y estado |
+| --- | --- | --- | --- |
+| 27 s, lateral de la galería | Con el nuevo revoco, un muro que coincidía con el límite de dos acabados alternaba de textura. | Se ocultó el cambio 35 mm detrás de la bajante en `110e68d4`. | [Foto, recortes y materiales](revisiones/cangas-salgueiron/acabado/). Comprobadas tres cámaras y las cuatro descargas de proximidad. |
+| 27 a 27,3 s, a 4,5 m del muro | Las dos manchas claras de la foto de 2013 faltaban y las bocas quedaban desplazadas. | Se contrastaron tres vuelos. La escorrentía de `0b4bb609` busca el primer cruce de su trayectoria con la ola o el talud. | [Instantes, marea y cielo](revisiones/cangas-salgueiron/desagues/). Ocho vistas conjuntas por motor a 960 × 640 sin avisos. Queda visible el cambio de pendiente en el plano más corto. |
+
+## El hueco de Domaio
+
+[![La sombra de la pila en Domaio y el agua junto a la defensa en el PNOA de 2023](revisiones/rande-cimentacion/vuelos/domaio.jpg)](revisiones/rande-cimentacion/fuentes.md)
+
+*PNOA julio de 2023, © IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [SCNE](https://www.scne.es/).*
+
+A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une la pila norte y su defensa NE. [Los vuelos, la arcilla y las dos cámaras](revisiones/rande-cimentacion/) muestran el hueco. Se corrigen 26 vértices al cargar la superficie en `f89d5de6` y se mantienen los contactos contra los chaflanes. Verificado desde seis posiciones tanto en WebGL 2 como en WebGPU. En `coronacion` queda un cajetín con poco detalle sobre la defensa y falta su sombra de contacto. Seguimiento abierto para las balizas.
+
+## El peldaño y el destello de Rande
+
+| Instante y versión | Qué se ve | Cambio y evidencia | Estado |
+| --- | --- | --- | --- |
+| Mediodía, 27,00 s, `47072191` | En Domaio el último peldaño toca el agua. El primer modelo extrapolaba la escala hasta el pie sumergido. | [Fotografía de 2021, antes y después](revisiones/rande-cimentacion/balizas/). En `37aa712b` la base de los montantes pasa a 1,42 m y quedan 11 peldaños. | Revisado en ambos motores. La cota depende de la marea de la fotografía. |
+| Mediodía, 27,00 s, `47072191` | La antigua pasarela dejaba un rectángulo oscuro sobre el frente. | La huella pasa a ser una [mancha que sigue la junta](revisiones/rande-cimentacion/balizas/#la-superficie-a-la-luz-del-día) en el mismo material de hormigón. | Revisado en `37aa712b`. |
+| Noche, 27,12 y 27,62 s, `37aa712b` | Desde la entrada, las luces apenas ocupan unos píxeles. Una mirada al plano general puede confundirlas con tierra. | [Seis parejas por motor](revisiones/rande-cimentacion/balizas/#dos-instantes-de-la-misma-noche), cuatro a distancia y dos cerca. Se comprueban el aumento en el canal de color del destello y el tinte del halo. | Pasan WebGL 2 y WebGPU por software. Pendiente la fase real. |

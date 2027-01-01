@@ -130,3 +130,17 @@ La textura del juego deriva de [Medieval Wall 02](https://polyhaven.com/a/mediev
 *Txo, agosto de 2005, dominio público. La [segunda toma de Joseolgon](https://commons.wikimedia.org/?curid=150142552) del 7 de julio de 2024 está bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
 
 [Medidas, dos fotos y dos ortofotos](revisiones/rande-vehiculos/calzada/). Las imágenes cenitales son de PNOA Máxima Actualidad, © Instituto Geográfico Nacional de España y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [scne.es](https://www.scne.es/). Se usan para medir la separación entre sombras en el vano y en el extremo sur. La altura se estima por perspectiva.
+
+### Vuelos sobre las cuatro defensas de Rande
+
+[![El puente del lado de Redondela y las dos defensas en julio de 2023](revisiones/rande-cimentacion/vuelos/redondela.jpg)](revisiones/rande-cimentacion/fuentes.md)
+
+PNOA Máxima Actualidad, © Instituto Geográfico Nacional y Xunta de Galicia. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [SCNE](https://www.scne.es/). [Ficha de procedencia](revisiones/rande-cimentacion/fuentes.md) de las seis imágenes conservadas, con el vuelo americano de 1956–57 del IGN y los vuelos PNOA 2014 y 2017 cedidos por © Instituto de Estudos do Territorio, Xunta de Galicia. Se contrastó la huella del puente con los vuelos. Las imágenes se guardan en la documentación y no se descargan al jugar.
+
+### Señales laterales del vano de Rande
+
+| Desde Domaio | Desde el agua |
+| --- | --- |
+| [![La escala de la defensa y el poste rojo](revisiones/rande-cimentacion/balizas/fotos/escala-hombredhojalata.png)](https://commons.wikimedia.org/?curid=105304001) | [![La cara del canal y la señal verde](revisiones/rande-cimentacion/balizas/fotos/sur-juantiagues.png)](https://commons.wikimedia.org/?curid=41954226) |
+
+Recortes de HombreDHojalata, 2021, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), y juantiagues, 2014, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). La [ficha de medidas y créditos](revisiones/rande-cimentacion/balizas/fuentes.md) incluye también [la vista oeste](https://commons.wikimedia.org/?curid=52986598) de farrangallo, 2010, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), y dos ortoimágenes expeditas del PNOA LiDAR 2024, © Instituto Geográfico Nacional y Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Las fotos originales y las ortofotos solo sirven de referencia. El [modelo del poste, la óptica y la escala](../src/rande-balizas.ts) se construye en el juego.
