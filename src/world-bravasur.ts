@@ -52,7 +52,7 @@ export const bravasur:Far={
   landmarks:[
     {name:'Far de Tossa',x:-1326,z:4934,y:60},
     {name:'Vila Vella',x:-1438,z:4868,y:30},
-    {name:'Castell d’en Plaja',x:-7590,z:6690,y:22},
+    {name:'Castell d’en Plaja',x:-7501,z:6743,y:37},
     {name:'Castell de Sant Joan · Lloret',x:-9171,z:7355,y:70},
     {name:'Ermita de Santa Cristina',x:-11091,z:8025,y:45},
     {name:'Sa Palomera',x:-13130,z:9930,y:20},
@@ -64,7 +64,7 @@ export const bravasur:Far={
     {name:'Far de Palamós',x:14860,z:-9072,y:22}
   ],
   beacons:[
-    {name:'Tossa',x:-1326,z:4934,y:60,colour:'white',rhythm:turns([.2,2.3],[.2,2.3],[.2,7.3],[.2,7.3]),focal:60,range:'21',tower:10,look:'own'},
+    {name:'Tossa',x:-1326.5,z:4934,y:66,colour:'white',rhythm:turns([.2,2.3],[.2,2.3],[.2,7.3],[.2,7.3]),focal:60,range:'21',tower:10,look:'own'},
     {name:'Palamós',x:14860,z:-9072,y:22,colour:'white',rhythm:turns([1.5,1.5],[1.5,1.5],[1.5,1.5],[1.5,1.5],[4.5,1.5]),focal:22,range:'18',tower:8,look:'masonry'},
     {name:'Blanes · Rojo',x:-12655,z:9635,y:7,colour:'red',rhythm:turns([1,2]),range:'5',tower:4,look:'post'},
     {name:'Blanes, dique · Rojo',x:-12541,z:9717,y:7,colour:'red',rhythm:turns([1,2]),range:'3',tower:4,look:'post'},

@@ -2,7 +2,7 @@
 una a una, con el método de frontera_pueblos.py.
 
 node --experimental-strip-types frontera_suelo.mjs carpeta bravasur
-python brava_sur_pueblos.py carpeta [casas] [copas]
+python brava_sur_pueblos.py carpeta [casas] [copas] [vella]
 
 Plantas de OpenStreetMap (ODbL 1.0) y, donde faltan, del mapa base del ICGC (CC BY
 4.0, icgc_casas.py), leídas de osm.json. Las manzanas dibujadas enteras se cortan en
@@ -30,6 +30,21 @@ f.PINTURA = {
 f.MANZANAS = ('tossa', 'lloret', 'blanes', 'feliu')
 f.VISTAS = {k: {} for k in f.CAJAS}
 
+def vella():
+    """Dentro de la muralla de Tossa las casas son de piedra vista. Los lienzos y
+    las torres, que el mapa dibuja como edificios, los levanta src/brava-sur.ts."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import unary_union
+    muro = unary_union([LineString([(-1291, 4807), (-1294, 4788), (-1290, 4775), (-1296.5, 4756.5), (-1331, 4758), (-1342, 4768), (-1354, 4773), (-1366, 4771), (-1379, 4774.5), (-1401, 4769.5), (-1445, 4788), (-1451, 4829), (-1443, 4870), (-1434, 4872), (-1418, 4878.5), (-1411, 4890), (-1412, 4906)]).buffer(2.3)] + [Point(p).buffer(4.5) for p in ((-1296.5, 4756.5), (-1331, 4757), (-1366, 4770), (-1401, 4769), (-1445, 4788), (-1451, 4829), (-1443, 4870))])
+    planta = lambda q: Polygon([(q[5][k] / 10, q[5][k + 1] / 10) for k in range(0, len(q[5]), 2)]).buffer(0)
+    s = m.salida / 'pueblos.json'; v = json.loads(s.read_text()); n = 0
+    dentro = Polygon([(-1288, 4810), (-1296, 4756), (-1366, 4771), (-1401, 4770), (-1445, 4788), (-1451, 4829), (-1443, 4870), (-1411, 4890), (-1380, 4915), (-1300, 4860)])
+    antes = len(v['tossa']); v['tossa'] = [q for q in v['tossa'] if planta(q).intersection(muro).area < .4 * planta(q).area]; print(antes - len(v['tossa']), 'lienzos fuera')
+    for q in v['tossa']:
+        x, z = (sum(q[5][k::2]) / len(q[5]) / 5 for k in (0, 1))
+        if dentro.contains(Point(x, z)): q[6] = (0xb9966c, 0xb08c64, 0xc2a27a, 0xa98560, 0xc8ab84)[int(f.dado(x, z) * 5)]; n += 1
+    s.write_text(json.dumps(v, separators=(',', ':'))); print(n, 'casas de piedra')
+
 def elementos():
     """osm.json, ya en metros, con la forma de una respuesta de Overpass."""
     for q in json.loads((d / 'osm.json').read_text()):
@@ -39,7 +54,8 @@ def elementos():
 
 if __name__ == '__main__':
     osm = list(elementos())
-    for que in sys.argv[2:] or ['casas', 'copas']:
+    for que in sys.argv[2:] or ['casas', 'copas', 'vella']:
+        if que == 'vella': vella(); continue
         if que == 'copas': f.vias = lambda _: []; f.copas(osm, 'pueblos.json'); continue
         s = m.salida / 'pueblos.json'
         with Pool(4) as grupo: casas = dict(zip(f.CAJAS, grupo.starmap(f.pueblo, [(k, osm) for k in f.CAJAS])))

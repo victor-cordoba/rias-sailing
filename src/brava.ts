@@ -18,8 +18,9 @@ type Height=(x:number,z:number)=>number
 type Fleet={add:(role:Parameters<Moor>[0],x:number,z:number,angle:number,length:number,tone:number,y?:number)=>void}
 const near=(x:number,z:number)=>Object.values(towns).some(([a,b,c,d])=>Math.hypot(Math.max(0,a-x,x-c),Math.max(0,b-z,z-d))<5200)
 
-export function costaBrava(scene:T.Scene,height:Height,sky:T.Color,people:People,moored:Fleet){
-  const sites:{group:T.Object3D,x:number,z:number,reach:number}[]=[],skyline:Skyline[]=[]
+/** Plaster, stone and tile of this coast, and the pieces its buildings share. */
+export function coastKit(scene:T.Scene,height:Height){
+  const sites:{group:T.Object3D,x:number,z:number,reach:number}[]=[]
   const place=(group:T.Object3D,x:number,z:number,reach:number)=>{group.visible=false;scene.add(group);sites.push({group,x,z,reach})}
   const plain=(color:number,roughness=.9,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide})
   const courses=masonry()
@@ -59,6 +60,12 @@ export function costaBrava(scene:T.Scene,height:Height,sky:T.Color,people:People
     g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(st,2));g.computeVertexNormals()
     k.add(g,tile);k.prism(eave,y-.2,y,tile)
   }
+  const show=(x:number,z:number,magnified:boolean)=>{for(const s of sites)s.group.visible=Math.hypot(s.x-x,s.z-z)<s.reach*(magnified?2:1)}
+  return {place,show,plain,built,stained,white,stone,tile,trim,dark,pane,red,coral,thatch,wood,low,high,open,windows,lamp,hipped}
+}
+
+export function costaBrava(scene:T.Scene,height:Height,sky:T.Color,people:People,moored:Fleet){
+  const skyline:Skyline[]=[],{place,show,white,stone,tile,trim,dark,pane,red,coral,thatch,wood,low,high,open,windows,lamp,hipped}=coastKit(scene,height)
 
   { // Sant Sebastià: the square white house of the keepers and its low tower.
     const k=kit(),{x,z,plan,wing,focal}=sebastia,foot=low(plan)-2,base=high(plan)
@@ -157,6 +164,6 @@ export function costaBrava(scene:T.Scene,height:Height,sky:T.Color,people:People
   const houses=townHouses(scene,height,sky,{file:'pueblos.json',name:'Casas de la Costa Brava',near,reach:4200,detail:800})
   return {pads:bravaPads(),skyline,update(x:number,z:number,magnified:boolean){
     houses.update(x,z,magnified)
-    for(const s of sites)s.group.visible=Math.hypot(s.x-x,s.z-z)<s.reach*(magnified?2:1)
+    show(x,z,magnified)
   }}
 }

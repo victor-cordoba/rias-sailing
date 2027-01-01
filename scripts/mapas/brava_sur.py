@@ -10,13 +10,17 @@ Orden: osm, datos (esperar a que acabe), hace; brava_sur_rocas.py carpeta;
   node --experimental-strip-types alturas.mjs bravasur carpeta TESELAS,
   alturas.py, verde.py y pisos.py bravasur carpeta TESELAS,
   frontera_suelo.mjs carpeta bravasur y brava_sur_pueblos.py."""
-import pathlib, sys
+import json, pathlib, sys
 import brava
 from comun import MAPAS
 
 brava.m = MAPAS['bravasur']
 brava.TESELAS = TESELAS = '0-5 0-6 1-4 1-5 2-4 3-3 3-4 4-2 4-3 5-2 6-0 6-1 6-2 7-0'.split()
-brava.obras = lambda: None
+def obras():
+    """La muralla de Tossa se levanta torre a torre en src/brava-sur.ts."""
+    f = brava.m.salida / 'obras.json'; l = [o for o in json.loads(f.read_text()) if not (o['c'] == 'muralla' and abs(o['p'][0] + 1291) < 3)]
+    f.write_text(json.dumps(l, separators=(',', ':'))); print(len(l), 'obras')
+brava.obras = obras
 
 if __name__ == '__main__':
     d = pathlib.Path(sys.argv[1]).resolve()
