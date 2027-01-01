@@ -778,3 +778,13 @@ Ramas unidas: `vida-galicia` (`308fe694`), `creus-sur-palamos` (`57cd043b`), `co
 - **Sin probar**: iPhone, iPad y fluidez. Moaña es la vista que más sube de peso.
 
 Publicada a las 20:27 UTC en `0c0f07f5`. `/version.json` da 0.46.0 y `1205c48b3769`. De los 1.942 archivos de `dist`, 1.939 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Vigo, Barcelona y Tossa. Para volver atrás: la 0.45.0, `85cc3e0a`, huella `5b067e8f97d6`.
+
+### 1 de enero de 2027 · 0.47.0 · Cuatro luces bajo Rande
+
+La preparó Codex en `codex/publicar-0-47` (`62ff5d10`), sobre la 0.46.0. Su equipo se quedó sin turno antes de terminar la última prueba y la cierra navegación desde esa misma punta, sin cambios en el juego.
+
+- **Repetido sobre la entrega**: 1.300 pruebas de Node, tipos y compilación. La huella es la misma que anotó Codex, `bdcd7e56197b`, así que valen sus once suites de mar en WebGL 2, sus vistas en WebGPU y su galería. [Fichas de la versión](docs/pruebas/0.47.0/).
+- **Lo que faltaba**: la travesía por los siete mapas en una misma pestaña con `scripts/qa/rande-mapas.mjs`. En WebGL 2 pasa entera y ninguna partida guardada cambia al visitar otro mapa.
+- **Sin probar**: iPhone, iPad y fluidez.
+
+Para volver atrás: la 0.46.0, `44e9ef29`, huella `1205c48b3769`.
