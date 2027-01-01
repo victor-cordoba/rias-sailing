@@ -6,6 +6,8 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {consoleFinish,separateConsole} from '../src/launch-finish.ts'
 import {sprayFilm,dropletMap} from '../src/launch-finish-wet.ts'
+import {launchFittings} from '../src/launch-finish-fittings.ts'
+import {launchHelm} from '../src/launch-helm.ts'
 import {launchPanel} from '../src/launch-panel.ts'
 import {launched} from '../src/launch.ts'
 import {start} from '../src/sim.ts'
@@ -125,4 +127,53 @@ test('Gotas filtradas y periódicas compartidas entre lanchas',()=>{
   }
   assert.ok(heads>1600&&heads<8500&&tails>300&&tails<5000)
   assert.ok(Math.abs(dx)<130&&Math.abs(dy)<130)
+})
+
+test('Asideros y visera comparten humedad sin tocar el giro, los números ni los motores',()=>{
+  const {parent}=hull()
+  let black
+  parent.traverse(m=>{if(m.material?.name==='Shiny_Black_Metal')black=m})
+  const source=black.geometry,mat=black.material
+  assert.equal(launchFittings(parent),undefined)
+  const panel=launchPanel(parent)
+  assert.equal(launchFittings(parent),undefined)
+  launchHelm(parent,0,1)
+  const wheel=parent.getObjectByName('Volante · A Voadora')
+  const controls=parent.getObjectByName('Instrumentos · A Voadora')
+  const ink=controls.material.emissiveNode,uv=controls.geometry.attributes.uv
+  const fixed=black.geometry,positions=fixed.attributes.position
+  const {liquid}=consoleFinish(parent)
+  const count=()=>{let n=0;parent.traverse(m=>{if(m.isMesh)n++});return n}
+  const n=count()
+  parent.position.set(5592,1.72,-5112)
+  parent.rotation.set(.073,-.61,-.31)
+  const mask=launchFittings(parent,liquid)
+  assert.equal(launchFittings(parent,liquid),undefined)
+  assert.equal(mask.array.byteLength,48796)
+  assert.equal(black.geometry,fixed)
+  assert.equal(black.geometry.attributes.position,positions)
+  assert.equal(black.material.color.getHex(),mat.color.getHex())
+  assert.equal(source.index.count,18168*3)
+  assert.equal(source.hasAttribute('launchCast'),false)
+  let handles=0
+  const groups=[0,0,0,0]
+  for(let i=0;i<mask.count;i++)if(mask.getY(i)>0){
+    assert.equal(mask.getX(i),1)
+    handles++
+  }
+  for(let i=0;i<fixed.index.count;i+=3){
+    const v=fixed.index.getX(i)
+    groups[mask.getX(v)+2*mask.getZ(v)+3*mask.getW(v)]++
+  }
+  assert.deepEqual(groups,[15795,1303,36,218])
+  assert.equal(handles,205)
+  assert.equal(count(),n)
+  for(let steer=-100;steer<=100;steer++){
+    liquid.value=Math.abs(steer/100)
+    launchHelm(parent,steer/100,1)
+    panel({speed:Math.abs(steer)/2,heading:150+steer,launch:{gear:Math.abs(steer)%3}})
+    assert.ok(Math.abs(wheel.rotation.z+.42*steer/100)<1e-8)
+    assert.equal(controls.material.emissiveNode,ink)
+    assert.equal(controls.geometry.attributes.uv,uv)
+  }
 })

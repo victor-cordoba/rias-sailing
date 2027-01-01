@@ -116,5 +116,5 @@ export function consoleFinish(hull:T.Group){
     residue.value=film.salt
     fall.value=film.slide
   }
-  return {mesh:consoleMesh,film,update}
+  return {mesh:consoleMesh,film,liquid,update}
 }

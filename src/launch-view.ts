@@ -11,6 +11,7 @@ import {launchSeat} from './launch-seat.ts'
 import {launchHelm} from './launch-helm.ts'
 import {launchPanel} from './launch-panel.ts'
 import {consoleFinish} from './launch-finish.ts'
+import {launchFittings} from './launch-finish-fittings.ts'
 import {outboardLegs} from './launch-outboards.ts'
 import {launchSpray} from './launch-spray.ts'
 import {type State} from './sim.ts'
@@ -141,7 +142,10 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     arch(craft)
     drive=outboardLegs(craft)
     panel=launchPanel(hull)
+    launchHelm(hull,0,pilotScale(false))
+    wheel=hull.getObjectByName('Volante · A Voadora')
     finishCoat=consoleFinish(hull)
+    launchFittings(hull,finishCoat?.liquid)
   }
   const people=new Map<SkipperId,Person>()
   function person(id:SkipperId){
@@ -213,10 +217,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     let face:{p:V,x:V,y:V,z:V}|undefined
     const run={jet:false,steer:l.steer,speed:speed*1.3,landing:0,phase:'run'} as unknown as Run
     const size=pilotScale(false),pose=mine&&pilotPose(run,s.time)
-    if(dressed){
-      launchHelm(hull,l.steer,size,pose,shown,mine)
-      wheel??=hull.getObjectByName('Volante · A Voadora')
-    }
+    if(dressed)launchHelm(hull,l.steer,size,pose,shown,mine)
     if(mine&&pose){
       const {frames,shafts}=pose
       if(shown==='gaspar'){
