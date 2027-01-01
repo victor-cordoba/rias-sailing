@@ -91,7 +91,7 @@ def matas(m, d, t='1-3'):
         b += struct.pack('<HHBB', int((a * 2 + azar.uniform(0, 2)) * 16), int((e * 2 + azar.uniform(0, 2)) * 16),
                          min(255, round(ancho * 10)), round(10 * max(.7, min(2.4, ancho * .55))))
     (m.salida / f'matas-{t}.bin').write_bytes(b'MAT1' + struct.pack('<I', len(b) // 6) + b)
-    for n, k in (('casas', b'CAS1'), ('arboles', b'ARB1')): (m.salida / f'{n}-{t}.bin').write_bytes(k + struct.pack('<I', 0))
+    for n, k in (('casas', b'CAS1'), ('arboles', b'ARB1'), ('rocas', b'RCA1')): (m.salida / f'{n}-{t}.bin').write_bytes(k + struct.pack('<I', 0))
     im = np.asarray(Image.open(d / f'{t}-foto.jpg').resize((512, 512), Image.LANCZOS)).astype('f4')
     y = np.asarray(Image.fromarray(suelo).resize((512, 512)))
     Image.fromarray(np.clip(rellena(tono(im, LUZ['eivissa']), binary_dilation(~y)), 0, 255).astype('u1')).save(m.salida / f'{t}.webp', quality=58)

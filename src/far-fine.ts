@@ -18,6 +18,8 @@ export type FinePlace={name:string,
   pale:readonly [number,number,number],warm:readonly [number,number,number],
   /** How much of the gentle ground is sand or bare earth. */
   sand?:boolean,
+  /** Undergrowth of a pine wood between the trees, in place of bare earth. */
+  wood?:boolean,
   /** A rock with hardly a plant on it. */
   bare?:boolean,
   /** A whole island: near by it is drawn in squares, each with its detail. */
@@ -218,10 +220,10 @@ export function limestone(map:T.Texture,place:FinePlace,sky:T.Color){
     // Pale level ground by the water: dry sand, darker where it is wet.
     const level=smoothstep(.992,.972,n.y).oneMinus(),bright=smoothstep(.24,.36,light)
     const beach=level.mul(bright).mul(smoothstep(4.5,2.2,q.y))
-    const earth=photo.mul(vec3(.70,.61,.48)).mul(ground(roca,23).b.mul(.5).add(.62))
-    const soil=smoothstep(.86,.96,n.y).mul(grown.oneMinus())
+    const earth=photo.mul(place.wood?mix(vec3(.70,.61,.48),vec3(.40,.47,.25),smoothstep(5,11,q.y).mul(smoothstep(.62,.40,light))):vec3(.70,.61,.48)).mul(ground(roca,23).b.mul(.5).add(.62))
+    const soil=(place.wood?smoothstep(.66,.84,n.y):smoothstep(.86,.96,n.y)).mul(grown.oneMinus())
     const wet=smoothstep(.15,.7,q.y.sub(datum)).oneMinus()
-    colour=mix(mix(colour,earth,soil.mul(.75)),mix(vec3(.74,.65,.50),vec3(.46,.38,.27),wet),beach)
+    colour=mix(mix(colour,earth,soil.mul(place.wood?.9:.75)),mix(vec3(.74,.65,.50),vec3(.46,.38,.27),wet),beach)
   }
   m.colorNode=colour.max(.004)
   // Sunlit ground and sea warm the faces in the shade, as on the houses.
