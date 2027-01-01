@@ -13,6 +13,8 @@ import {loadTown,town} from './eivissa-town.ts'
 import {port} from './eivissa-port.ts'
 import {santAntoni} from './antoni.ts'
 import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Moored,type Work} from './far-works.ts'
+import {formentera} from './formentera.ts'
+import {berths,besideFerry,cleared,siteObstacles} from './formentera-site.ts'
 import {far as chosen,geodata,type Far} from './world.ts'
 import type {Obstacle} from './navigation.ts'
 import type {Skyline} from './coast-light.ts'
@@ -39,6 +41,12 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   const lights=lighthouses(scene,far,height,sky)
   const legs=legsOf(works)
   const fleet=moor(legs,far.anchorages??[],height,far.wind.from,far.starts,far.small)
+  const freus=far.id==='eivissa'?formentera(scene,far,height,sky):undefined
+  if(freus){
+    const own=berths(height)
+    fleet.splice(0,fleet.length,...fleet.filter(b=>!besideFerry(b)&&!own.some(o=>Math.hypot(o.x-b.x,o.z-b.z)<(o.size+b.size)*.4)),...own)
+    obstacles.push(...siteObstacles([]))
+  }
   obstacles.push(...legObstacles(legs),...edgeObstacles(works),...mooredObstacles(fleet))
   const afloat:T.Object3D[]=[]
   const block=new T.BoxGeometry(),pose=new T.Object3D(),tint=new T.Color()
@@ -152,9 +160,9 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
 
   const heritage=monuments(scene,far,height,works)
   const pueblo=far.id==='creus'?cadaques(scene,height,sky):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
-  const built=[...lights.pads,...heritage.pads,...north?.pads??[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built),santAntoni(scene,height,sky)]:[]
+  const built=[...lights.pads,...heritage.pads,...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built),santAntoni(scene,height,sky)]:[]
   const casario=homes(scene,height,sky,far.tiles,built,pueblo&&inQuarter),rocks=coastRocks(scene,height)
-  const skyline:Skyline[]=[...lights.skyline,...heritage.skyline,...pueblo?.skyline??[],...north?.skyline??[]]
+  const skyline:Skyline[]=[...lights.skyline,...heritage.skyline,...pueblo?.skyline??[],...north?.skyline??[],...freus?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
     casario(x,z,magnified)
     pueblo?.update(x,z,magnified)
@@ -163,6 +171,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     heritage.update(x,z,magnified)
     north?.update(x,z,magnified)
     for(const l of local)l.update(x,z,magnified,level)
+    freus?.update(x,z,magnified,level)
     for(const mesh of afloat)mesh.position.y=level
     for(const m of mounds)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<(magnified?5000:2400)
     let built=false

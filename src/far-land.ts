@@ -3,6 +3,7 @@ import {fwidth,materialColor,max,mix,normalLocal,positionLocal,positionView,smoo
 import {farField} from './far-field.ts'
 import {cragMeshes} from './far-crags.ts'
 import {drawFine,loadFine} from './far-fine.ts'
+import {dredge} from './formentera-site.ts'
 import {landCover,landTile} from './land-cover.ts'
 import {graniteColour,heathColour} from './martino-land.ts'
 import {reliefShade} from './relief.ts'
@@ -28,6 +29,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     ...(far.crags??[]).map(n=>fetched(n.name+'.bin').then(r=>r.arrayBuffer()))])
   const field=await farField(new Uint8Array(relief),fine,rock.map(r=>new Uint8Array(r)))
   const {base,patches,crags}=field,cragAt=(x:number,z:number)=>crags.some(c=>c.contains(x,z))
+  if(far.id==='eivissa')dredge(patches)
   // Before anything reads the relief: the fine lands take their place in it.
   const close=await loadFine(far,field),{height,peak}=close,lands=drawFine(scene,close.lands,sky)
   const {width,rows,x0,z0,step,surface:heights}=base,span=4096/step
