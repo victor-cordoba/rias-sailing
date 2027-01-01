@@ -29,6 +29,20 @@ class ClothLighting extends T.PhysicalLightingModel{
 export class SailMaterial extends T.MeshStandardNodeMaterial{
   /** Light that crosses the cloth. Spinnaker nylon is far thinner. */
   translucence=.35
+  // El original y el reverso conservan tamaño, formato y espacio de color
+  // en cada familia de velas. En Three 0.180 desechar una de estas texturas
+  // puede dejar a null un muestreador que se reutiliza con otro barco.
+  // Renovar los dos lienzos, incluido el que usa la luz transmitida.
+  print({map,through}:{map:T.CanvasTexture,through:T.CanvasTexture}){
+    if(!this.map||!this.emissiveMap){
+      this.map=map
+      this.emissiveMap=through
+      return
+    }
+    this.map.image=map.image
+    this.emissiveMap.image=through.image
+    this.map.needsUpdate=this.emissiveMap.needsUpdate=true
+  }
   setupLightingModel(){
     return new ClothLighting(this.emissiveMap!,this.translucence)
   }
