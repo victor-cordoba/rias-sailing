@@ -69,5 +69,6 @@ Posición de los faros · Ortofoto PNOA de máxima actualidad, CC BY 4.0 scne.es
 Declinación magnética · World Magnetic Model 2025, NOAA/NCEI y British Geological Survey
 
 Cap de Creus e Ibiza · Relieve MDT05 y MDT02 y ortofoto PNOA de máxima actualidad, CC BY 4.0 scne.es · IGN. Recortados, fusionados, remuestreados y comprimidos.
+Cap de Creus · Roca del cabo, Tudela y Port de la Selva: modelo de elevaciones LiDAR de 1 m, Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0. Remuestreado a 2 m y retocado junto a muelles y edificios · https://www.icgc.cat/
 Cap de Creus e Ibiza · Línea de costa, edificios, arbolado, muelles, murallas, boyas y faros: © colaboradores de OpenStreetMap, disponible bajo la Open Database License (ODbL) · https://www.openstreetmap.org/copyright
 Cap de Creus e Ibiza · Fondo: EMODnet Bathymetry Consortium, CC BY 4.0, modificado. Perfil estimado junto a la orilla. Sin validez para navegación real.

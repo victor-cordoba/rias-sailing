@@ -46,7 +46,7 @@ export const creus:Far={
     ]}
   ],
   landmarks:[
-    {name:'Faro de Cap de Creus',x:2543,z:-3771,y:84},
+    {name:'Faro de Cap de Creus',x:2541,z:-3776,y:86},
     {name:'Iglesia de Cadaqués',x:-771,z:-353,y:38},
     {name:'Faro de Cala Nans',x:135,z:1571,y:33},
     {name:'Casa de Dalí · Portlligat',x:41,z:-1134,y:8},
@@ -58,7 +58,7 @@ export const creus:Far={
     {name:'Port de la Selva',x:-6604,z:-5817,y:8}
   ],
   beacons:[
-    {name:'Cap de Creus',x:2543,z:-3771,y:87,colour:'white',rhythm:white([.3,2.2],[.3,7.2]),focal:87,range:'20',tower:11,look:'masonry'},
+    {name:'Cap de Creus',x:2540.6,z:-3776.2,y:87,colour:'white',rhythm:white([.3,2.2],[.3,7.2]),focal:87,range:'20',tower:11,look:'own'},
     {name:'Cala Nans',x:135,z:1571,y:33,colour:'white',rhythm:white([.5,2.5],[.5,2.5],[.5,2.5],[.5,6.5],[.5,8.5]),focal:33,range:'8',tower:7,look:'masonry'},
     {name:'S’Arenella',x:-8061,z:-7383,y:22,colour:'white',rhythm:white([.5,4.5]),focal:22,range:'13',tower:13,look:'masonry'},
     {name:'Roses',x:-8379,z:4363,y:24,colour:'white',rhythm:white([1.5,1.5],[1.5,1.5],[1.5,1.5],[4.5,1.5]),focal:24,range:'12',tower:11,look:'masonry'},
@@ -71,6 +71,7 @@ export const creus:Far={
     {name:'Empuriabrava · Rojo',x:-12280,z:4421,y:8,colour:'red',rhythm:white([.5,1],[.5,1],[.5,3.5]),range:'4',tower:5,look:'post'}
   ],
   tiles:'1-0 1-1 2-1 3-1 4-1 3-2 4-2 0-3 1-3 2-3 3-3 4-3 0-4 1-4 2-4 3-4'.split(' '),
+  crags:[{name:'cabo',x:1984,z:-4512,w:1312,d:1408},{name:'tudela',x:256,z:-5056,w:1728,d:736},{name:'port',x:-7040,z:-6464,w:416,d:704,built:true}],
   walls:[0xf3efe6,0xf6f3ec,0xefe8da,0xf2ece0,0xe9dfcb,0xf5f1e8,0xefe7d8,0xe6d8c0,0xf1eadc,0xeee6d8],
   anchorages:[{x:-420,z:-170,r:210,n:46},{x:250,z:-1010,r:190,n:30},{x:-7000,z:-6150,r:190,n:22},{x:-1790,z:3830,r:130,n:9},{x:-4460,z:4170,r:140,n:9},{x:1600,z:-2440,r:120,n:5}],
   churches:[{name:'Santa Maria de Cadaqués',x:-771,z:-353,turn:.98,length:27,width:19,height:13,tower:25}],

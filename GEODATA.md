@@ -489,6 +489,11 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 - **Línea de costa, edificios, arbolado, muelles, murallas, boyas y faros.** © colaboradores de OpenStreetMap, [ODbL](https://www.openstreetmap.org/copyright). Los archivos derivados de esos datos (`obras.json` y los de casas, árboles y rocas) quedan también bajo ODbL.
 - **Fondo.** EMODnet Bathymetry, CC BY 4.0, modificado. Junto a la orilla es un perfil estimado, con la arena que se ve en la foto.
 
+- **Roca del cabo, Tudela y Port de la Selva.** Modelo de elevaciones LiDAR de 1 m de Catalunya (vuelo de 2021 a 2023), [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat/), CC BY 4.0, consultado por WMS el 1-1-2027 y remuestreado a 2 m. El MDT02 del IGN no tiene datos en la punta del cabo. Con él se hacen `cabo`, `tudela` y `port` (`.bin` y `.webp`, esta con la foto del PNOA), y se corrigen las alturas de las casas y los pinos de Port de la Selva.
+- **Rocas con forma de animal** (`animales.bin`). Modelos propios a partir del contorno visto en fotos. Es Camell está donde lo mide el LiDAR. La posición de es Conill y la Foca es aproximada, y el grosor y el reverso de las tres son supuestos.
+
 La altura de una casa sale de sus pisos si OpenStreetMap los da; si no, se estima por su tamaño. Son decorado las alturas de los pinos, fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
 
-Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Cada uno explica su uso en la cabecera.
+Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Después, para el norte de Creus, `creus_norte.py` y `animales.py`. Cada uno explica su uso en la cabecera.
+
+En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto aérea y del LiDAR. Ventanas, puertas, detalles de la iglesia y de la lonja de Port de la Selva son supuestos.

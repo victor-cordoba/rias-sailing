@@ -174,7 +174,7 @@ export function installChart(height:Height,obstacles:readonly Obstacle[],photos:
         <button type="button" id="chart-cancel">Cancelar</button>
         <button type="button" id="chart-confirm" aria-describedby="chart-travel-status chart-travel-note" disabled>Teletransportarme</button>
       </div>
-      <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · ${far?'PNOA e IGN, CC BY 4.0, y © OpenStreetMap':'PNOA, IGN y Xunta, CC BY 4.0'}</div>
+      <div class="chart-note"><span id="chart-tide"></span>Sin sondas ni validez náutica · ${far?`PNOA${far.crags?', IGN e ICGC':' e IGN'}, CC BY 4.0, y © OpenStreetMap`:'PNOA, IGN y Xunta, CC BY 4.0'}</div>
     </dialog>`
   document.body.append(root)
   const get=(id:string)=>root.querySelector<HTMLElement>('#chart-'+id)!

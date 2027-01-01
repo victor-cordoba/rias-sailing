@@ -387,4 +387,4 @@ Las posiciones del Sol, la Luna y los planetas se calculan en [firmament.ts](src
 
 ## Mapas de Cap de Creus e Ibiza
 
-No llevan modelos nuevos. Casas, pinos, rocas, barcos, piedra y monte reutilizan los recursos del juego ya descritos. Las murallas, iglesias, faros y pantalanes son geometría propia. Las fotos del menú (`public/ajustes/`) son capturas del juego. Datos y licencias, en [GEODATA](GEODATA.md#cap-de-creus-e-ibiza).
+No llevan modelos de terceros nuevos. Casas, pinos, rocas, barcos, piedra y monte reutilizan los recursos del juego ya descritos. Las murallas, iglesias, faros y pantalanes son geometría propia. Las fotos del menú (`public/ajustes/`) son capturas del juego. Datos y licencias, en [GEODATA](GEODATA.md#cap-de-creus-e-ibiza).

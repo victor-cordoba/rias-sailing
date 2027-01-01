@@ -22,7 +22,8 @@ test('Sin elegir nada se navega en las Rías, y la dirección manda sobre lo gua
 
 for(const far of [creus,eivissa])test('Mapa completo: '+far.name,async t=>{
   const folder='geodata/'+far.id+'/'
-  const field=await farField(new Uint8Array(await readFile(at(folder+'relieve.bin'))),await readFile(at(folder+'finos.txt'),'utf8'))
+  const field=await farField(new Uint8Array(await readFile(at(folder+'relieve.bin'))),await readFile(at(folder+'finos.txt'),'utf8'),
+    await Promise.all((far.crags??[]).map(async c=>new Uint8Array(await readFile(at(folder+c.name+'.bin'))))))
   const works=JSON.parse(await readFile(at(folder+'obras.json'),'utf8')),legs=legsOf(works)
   const fleet=moor(legs,far.anchorages??[],field.height,far.wind.from,far.starts)
   const obstacles=[...legObstacles(legs),...edgeObstacles(works),...mooredObstacles(fleet)]
