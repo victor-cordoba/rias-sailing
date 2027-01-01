@@ -16,7 +16,10 @@ const shots={
   'marea-alta':{...near,tide:1.2},
   puerto:{eye:[-4583,4.8,-1934],at:[-4328,.7,-1784],fov:13.69,light:'noon'},
   // Eje aproximado del teleobjetivo de 100 mm. Usar SIZE=816x544 para mantener el 3:2.
-  foto:{eye:[-4594,4.8,-1940],at:[-4328,1.04,-1783.41],fov:13.69,light:'noon'}
+  foto:{eye:[-4594,4.8,-1940],at:[-4328,1.04,-1783.41],fov:13.69,light:'noon'},
+  // Desde la dársena y desde el pantalán del norte, a petición expresa.
+  escalera:{eye:[-4368.57,2.1,-1782.97],at:[-4361.46,2.14,-1760.31],fov:18,light:'noon'},
+  norte:{eye:[-4447.24,4.8,-2086.77],at:[-4341.90,1,-1805.88],fov:13.69,light:'noon'}
 }
 const [width,height]=(process.env.SIZE||'816x459').split('x').map(Number)
 const port=+(process.env.RIA_DEV_PORT||5197)
@@ -58,7 +61,7 @@ try{
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld(true)
     })
-    window.take=f=>{
+    window.take=(f,save=true)=>{
       set=f
       if(current!==f.light)env.change(current=f.light)
       env.tide.set(f.tide??0)
@@ -66,15 +69,29 @@ try{
       Object.assign(s,{x:f.eye[0]-60*Math.sin(a),z:f.eye[2]-60*Math.cos(a),speed:0,time:.25})
       env.ferry(s.time,true,1,true,w)
       env.draw(s,0,false,false,.2,false,true,true,false,undefined,false,undefined,'capitan',false,w)
-      const pixels=env.backend==='WebGPU'?env.canvas.toDataURL('image/jpeg',.94):undefined
+      const pixels=save&&env.backend==='WebGPU'?env.canvas.toDataURL('image/jpeg',.94):undefined
       return {pixels,stats:env.stats(),tide:env.tide.level}
+    }
+    // El puerto construye una celda del caserío por actualización. Dejar
+    // atender las descargas entre tandas y volver a dibujar al terminar.
+    window.fillShore=async f=>{
+      const cells=()=>env.scene.children.filter(o=>o.name==='Casas · Xunta'&&o.visible).length
+      const render=env.renderer.render,first=cells()
+      try{
+        env.renderer.render=()=>{}
+        for(let i=0;i<144;i++){
+          window.take(f,false)
+          if(i%12===11)await new Promise(done=>requestAnimationFrame(done))
+        }
+      }finally{env.renderer.render=render}
+      return {first,visible:cells(),photos:env.loaded()}
     }
     return env.backend
   })
   console.log(backend,width,height)
   assert.equal(backend,gpu?'WebGPU':'WebGL 2')
   let first=true
-  for(const name of chosen.length?chosen:Object.keys(shots)){
+  for(const name of chosen.length?chosen:['cerca','traves','morro','marea-alta','puerto','foto']){
     const shot=shots[name]
     assert.ok(shot,'Toma desconocida '+name)
     if(first){
@@ -83,6 +100,13 @@ try{
       first=false
     }
     // La costa de Vigo al fondo necesita varias pasadas de carga progresiva.
+    if(name==='norte'){
+      await page.evaluate(s=>window.take(s,false),shot)
+      await page.waitForLoadState('networkidle')
+      const shore=await page.evaluate(s=>window.fillShore(s),shot)
+      console.log('Costa',shore)
+      assert.ok(shore.visible&&shore.photos,'El caserío todavía no se ha cargado')
+    }
     if(name==='foto')for(let i=0;i<3;i++){
       await page.evaluate(s=>window.take(s),shot)
       await page.waitForLoadState('networkidle')
