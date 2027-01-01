@@ -47,6 +47,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
 | Oeste de Ibiza con detalle: de la costa de Santa Agnès a Es Cubells. Lo ha pedido el propietario a este equipo | `src/world-eivissa.ts`, `src/far-fine.ts`, `src/cliffs.ts`, `src/far-land.ts` y `src/far-coast.ts` (solo enganches), módulo nuevo `src/poniente*.ts`, `scripts/mapas/`, `public/geodata/eivissa/` y su prueba | `ibiza-oeste` | Entregado sin unir, a falta de que lo vea el propietario. Toca también `src/photo-pack.ts` (reutilizar fotos del mismo formato), 1 de enero de 2027. Sin tocar las Rías, el mar ni la luz |
+| Vida en las calas del oeste de Ibiza: gente de playa como pieza común, muelles y barcas de Cala Salada, su casa rosa y las cuevas de Cala Codolar. Lo ha pedido el propietario | Módulos nuevos `src/beach-people*.ts` y `src/calas-vida*.ts`, `scripts/gente/`, `public/gente/`, sus pruebas, `src/poniente*.ts` y solo el enganche en `src/far-coast.ts` | `calas-ibiza` | En marcha, 1 de enero de 2027. Las figuras son propias, sobre el cuerpo CC0 de MakeHuman. No toca la tripulación ni sus módulos |
 
 ### Tareas disponibles
 
