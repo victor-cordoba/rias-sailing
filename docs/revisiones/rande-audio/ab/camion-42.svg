@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 495" width="1024" height="495" role="img" aria-labelledby="title desc">
+<title id="title">Cruce de la panorámica del carril del camión 42</title>
+<desc id="desc">La voz pasa de izquierda a derecha. Con la inclinación de la cabeza cruza el centro 99,2 milisegundos antes.</desc>
+<rect width="1024" height="495" rx="14" fill="#f6f9f8"/>
+<g fill="#153544" font-family="DejaVu Sans,Arial,sans-serif">
+<text x="34" y="39" font-size="25" font-weight="700">Rande · El carril del camión 42 desde la rueda</text>
+<g font-size="18" font-weight="600">
+<text x="34" y="74" fill="#b4552b">A · Solo rumbo de la mirada</text>
+<text x="498" y="74" fill="#00665c">B · Con la inclinación de la cabeza</text>
+</g>
+<path d="M150 125V370" stroke="#c8d3d4"/><text x="150" y="114" text-anchor="middle" font-size="17">40,00 s</text>
+<path d="M347.5 125V370" stroke="#c8d3d4"/><text x="347.5" y="114" text-anchor="middle" font-size="17">40,25 s</text>
+<path d="M545 125V370" stroke="#c8d3d4"/><text x="545" y="114" text-anchor="middle" font-size="17">40,50 s</text>
+<path d="M742.5 125V370" stroke="#c8d3d4"/><text x="742.5" y="114" text-anchor="middle" font-size="17">40,75 s</text>
+<path d="M940 125V370" stroke="#c8d3d4"/><text x="940" y="114" text-anchor="middle" font-size="17">41,00 s</text>
+<path d="M139 131H955M139 357H955" stroke="#c8d3d4"/>
+<path d="M139 244H955" stroke="#8d9da2" stroke-width="1.5"/>
+<g font-size="18" text-anchor="end">
+<text x="126" y="137">Derecha</text>
+<text x="126" y="250">Centro</text>
+<text x="126" y="363">Izquierda</text>
+</g>
+<polyline fill="none" stroke="#b4552b" stroke-width="4.5" points="137.36,370.32 150.00,367.90 164.75,365.97 177.39,360.90 190.03,357.34 202.67,354.85 217.41,352.87 230.05,347.67 242.69,344.03 255.33,341.47 270.08,339.44 282.72,334.12 295.36,330.39 308.00,327.77 322.75,325.69 335.39,320.26 348.03,316.44 360.67,313.76 375.41,311.64 388.05,306.08 400.69,302.18 413.33,299.45 428.08,297.28 440.72,291.61 453.36,287.64 466.00,284.85 480.75,282.64 493.39,276.88 506.03,272.84 518.67,270.00 533.41,267.75 546.05,261.91 558.69,257.81 571.33,254.93 586.08,252.65 598.72,246.74 611.36,242.59 624.00,239.69 638.75,237.38 651.39,231.43 664.03,227.25 676.67,224.33 691.41,222.00 704.05,216.03 716.69,211.85 729.33,208.91 744.08,206.58 756.72,200.63 769.36,196.45 782.00,193.52 796.75,191.19 809.39,185.28 822.03,181.13 834.67,178.23 849.41,175.92 862.05,170.08 874.69,165.98 887.33,163.11 902.08,160.83 914.72,155.10 927.36,151.08 940.00,148.26 954.75,146.02"/>
+<polyline fill="none" stroke="#00665c" stroke-width="4.5" points="137.36,346.64 150.00,344.28 164.75,342.40 177.39,337.41 190.03,333.91 202.67,331.45 217.41,329.50 230.05,324.33 242.69,320.69 255.33,318.15 270.08,316.12 282.72,310.77 295.36,307.01 308.00,304.38 322.75,302.29 335.39,296.77 348.03,292.89 360.67,290.18 375.41,288.02 388.05,282.35 400.69,278.38 413.33,275.59 428.08,273.38 440.72,267.60 453.36,263.54 466.00,260.69 480.75,258.43 493.39,252.56 506.03,248.45 518.67,245.56 533.41,243.27 546.05,237.36 558.69,233.21 571.33,230.30 586.08,227.99 598.72,222.08 611.36,217.94 624.00,215.03 638.75,212.72 651.39,206.85 664.03,202.74 676.67,199.86 691.41,197.57 704.05,191.79 716.69,187.74 729.33,184.91 744.08,182.65 756.72,177.02 769.36,173.06 782.00,170.29 796.75,168.09 809.39,162.62 822.03,158.79 834.67,156.11 849.41,153.97 862.05,148.71 874.69,145.02 887.33,142.44 902.08,140.38 914.72,135.34 927.36,131.81 940.00,129.34 954.75,127.37"/>
+<path d="M607.0692806251053 244V407" stroke="#b4552b" stroke-dasharray="4 4" stroke-width="2"/><circle fill="#b4552b" stroke="#fff" stroke-width="3" cx="607.0692806251053" cy="244" r="7"/><text x="622.0692806251053" y="411" text-anchor="start" font-size="21" font-weight="700" fill="#b4552b">A · 40,579 s</text>
+<path d="M528.7034380552386 244V407" stroke="#00665c" stroke-dasharray="4 4" stroke-width="2"/><circle fill="#00665c" stroke="#fff" stroke-width="3" cx="528.7034380552386" cy="244" r="7"/><text x="513.7034380552386" y="411" text-anchor="end" font-size="21" font-weight="700" fill="#00665c">B · 40,479 s</text>
+<path d="M528.7034380552386 395v12m0-6H607.0692806251053m0-6v12" stroke="#153544" stroke-width="2" fill="none"/>
+<text x="512" y="462" font-size="22" font-weight="700" text-anchor="middle">En B, el sonido cruza el centro 99,2 ms antes.</text>
+</g></svg>
