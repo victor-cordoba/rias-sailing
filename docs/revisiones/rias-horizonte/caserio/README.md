@@ -2,6 +2,8 @@
 
 Al mirar hacia Vigo, el juego levantaba el caserío desde la posición del barco hacia fuera. Durante las primeras 33 actualizaciones del banco de pruebas, todas las casas de la orilla opuesta quedaban en espera. Ahora el primer grupo de edificios de esa franja entra en la cuarta actualización. Los tres turnos iniciales siguen dedicados a las casas más cercanas.
 
+Si la cámara ya estaba detenida cuando llegaban los datos, las casas podían quedarse sin dibujar. La [prueba de la lonja en pausa](pausa/) muestra el efecto y comprueba que la carga se detiene al abrir la carta o los ajustes.
+
 ![Un pesquero y un velero delante de la fachada marítima de Vigo, vistos desde Cangas](../../../pruebas/bajo-rande/fotos/vigo-fachadas.jpg)
 
 En [Barco desde Cangas](https://commons.wikimedia.org/?curid=27013260), de Luis Miguel Bugallo Sánchez (Lmbuga), 2013, se distingue la continuidad de las fachadas incluso detrás del pesquero. La [vista desde las piedras del dique](../../../pruebas/bajo-rande/fotos/cangas-vigo.jpg) sitúa la ciudad al otro lado del canal. Son referencias de densidad tomadas desde otros ángulos. Las dos [fotografías](../../../ASSETS.md) se reproducen bajo [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

@@ -3,7 +3,8 @@ import {attribute,cameraPosition,float,floor,fract,fwidth,max,mix,normalLocal,po
 import {stamped} from './assets.ts'
 import {awayFromTile,tileAt,tileCorner} from './sheets.ts'
 import {randeHouses,randePlinth} from './rande-contacto.ts'
-import {shoreOrder} from './rias-horizonte.ts'
+import {shoreOrder,shoreRest} from './rias-horizonte.ts'
+import {arrivals} from './arrivals.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall,skyShare,sunShare,sunward} from './daylight.ts'
 import {far,galicia,geodata,world} from './world.ts'
@@ -293,13 +294,23 @@ export function homesMaterial(sky:T.Color,measured=false){
   return material
 }
 
+const pendingHomes=new WeakMap<T.Scene,(canBuild:()=>boolean)=>boolean>()
+export function idleHomes(scene:T.Scene,canBuild:()=>boolean){
+  if(pendingHomes.get(scene)?.(canBuild))arrivals.count++
+}
+const requested=(key:string,x:number,z:number,magnified:boolean)=>
+  awayFromTile(x,z,key)<(magnified?9000:6500)-900
+
 /** `taken` leaves out the places with their own list of houses. */
 export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly string[],built:readonly Built[],taken?:(x:number,z:number)=>boolean){
   const cells:{x:number,z:number,list:Home[],mesh?:T.Mesh,far:number,all:number,seen:number}[]=[],asked=new Set<string>()
   const order=galicia?shoreOrder(height,large,cell):undefined
+  const rest=galicia?shoreRest(build,requested):undefined
+  if(rest)pendingHomes.set(scene,rest.idle)
   let material:T.Material|undefined
   async function load(key:string){
     asked.add(key)
+    rest?.request(key)
     try{
       const r=await fetch(stamped(geodata+'casas-'+key+'.bin'))
       if(!r.ok)throw Error(String(r.status))
@@ -310,7 +321,7 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
         g?g.push(p):groups.set(id,[p])
       }
       for(const [id,list] of groups)cells.push({x:west+cell*(id%64+.5),z:north+cell*(Math.floor(id/64)+.5),list,far:0,all:0,seen:0})
-    }catch{console.warn('Sin edificios en la tesela '+key)}
+    }catch{console.warn('Sin edificios en la tesela '+key)}finally{rest?.ready(key)}
   }
   let total=0
   const clear=(c:typeof cells[number])=>{
@@ -318,9 +329,9 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
     const by=built.slice(c.seen).filter(q=>Math.max(Math.abs(q.x-c.x),Math.abs(q.z-c.z))<Math.max(cell*.6,cell*.5+q.r+40))
     return by.length?c.list.filter(p=>!by.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<q.r+.32*(p.w+p.d))):c.list
   }
-  return (x:number,z:number,magnified:boolean)=>{
+  function build(x:number,z:number,magnified:boolean){
     const reach=magnified?9000:6500,detail=magnified?6000:3000
-    for(const key of tiles)if(!asked.has(key)&&awayFromTile(x,z,key)<reach-900)void load(key)
+    let created:T.Mesh|undefined
     let busy=false
     // Samil, Toralla and the islands are modelled on approach: give way.
     if(built.length!==total){
@@ -348,6 +359,7 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
         busy=true
         if(!geometry){cells.splice(cells.indexOf(c),1);break}
         c.mesh=new T.Mesh(geometry,material??=homesMaterial(sky,true))
+        created=c.mesh
         c.mesh.name='Casas · Xunta'
         c.far=far;c.all=geometry.index!.count
         c.mesh.matrixAutoUpdate=false
@@ -362,5 +374,11 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
       c.mesh.visible=away<reach&&count>0
       if(c.mesh.visible)c.mesh.geometry.setDrawRange(0,count)
     }
+    return !busy?'empty':created?.visible?'shown':'hidden'
+  }
+  return (x:number,z:number,magnified:boolean)=>{
+    for(const key of tiles)if(!asked.has(key)&&requested(key,x,z,magnified))void load(key)
+    const result=build(x,z,magnified)
+    rest?.frame(x,z,magnified,result)
   }
 }
