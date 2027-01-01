@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.42.0 · 4 boats · 80 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.43.0 · 4 boats · 80 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -81,6 +81,23 @@ The Laser has its own sail locker in **Ajustes → Barco** (Settings → Boat): 
 | Drop anchor and watch her swing | Dock under engine | Pass Rande at night |
 
 On the J/80 and the Oceanis you can hoist, lower and reef the sails, and drop anchor. The J/80 also carries a spinnaker with six designs. Your weight counts on the ILCA, and it takes two to right the Cat 16. Islands and hills block the wind or funnel it, and in light air the hour matters: a sea breeze by day, a land breeze by night.
+
+With the sails down you start the engine and work it with a proper **throttle lever**: push it up to go ahead, pull it down to go astern. That lets you enter the Náutico in Vigo or the Monte Real in Baiona in the middle of a trip, and the boat is still moored when you come back another day. You can also anchor from the stern, or from both ends so she does not swing, and feel the tidal stream while at anchor.
+
+![The engine lever in four positions: neutral, slow ahead, full ahead and astern](docs/galeria/motor-palanca.jpg)
+
+<a name="voadora"></a>
+
+## A Voadora, the hidden boat
+
+[![The "Bajo la lona" card in the settings and the speedboat at 39, 394 and 398 knots, leaping towards the Cíes](docs/galeria/lancha-voadora.jpg)](https://sailing.victorcordoba.com/)
+
+At the end of the boat list, in **Ajustes → Barco** (Settings → Boat), something sits under a tarpaulin. Tap it once to uncover it and again to climb aboard. It is a speedboat with four outboards, a steering wheel and a throttle lever, and any skipper can drive it. *A Voadora* is Galician for "the flying one".
+
+- **Paseo** (cruise) goes up to 30 knots and **A fondo** (flat out) up to 70.
+- **Volando** (flying) sets no limit: it passes 700 km/h, leaps from wave to wave and belly-flops back down. Vigo to the Cíes takes little more than a minute.
+
+There is no damage and nothing breaks. If you hit the shore, pull the lever back, turn round and carry on. It is there to see the whole coast quickly, not to race.
 
 <a name="costa"></a>
 
@@ -168,11 +185,15 @@ With the **astrolabe** you work out your latitude as sailors did in the 16th cen
 
 ## Studying for your licence
 
+| ![A drawing of an anchor with its parts named](docs/galeria/escuela-laminas.jpg) | ![A fishing boat with two black cones hoisted and three answers to choose from](docs/galeria/escuela-marcas.jpg) | ![A tug comes up astern while a bar draws its whistle signal](docs/galeria/escuela-pitadas.jpg) | ![A J/80 waits outside the channel for a cargo ship to pass](docs/galeria/escuela-canal.jpg) |
+| :---: | :---: | :---: | :---: |
+| **Unit 1**, in drawings and with its own test | **Day shapes**: what is that boat doing? | **Whistle signals**, also in fog | **Narrow channels** and crossings under power |
+
 | ![The Oceanis from above, with the parts of the deck marked](docs/galeria/escuela-partes.jpg) | ![Two sailing boats about to cross, with buttons to give way or hold course](docs/galeria/escuela-cruce.jpg) | ![A chart of the ría with a course drawn from the middle towards the Cíes](docs/galeria/escuela-carta.jpg) | ![The Cíes lighthouse in the binoculars, with its bearing](docs/galeria/escuela-demora.jpg) |
 | :---: | :---: | :---: | :---: |
 | **Parts of the boat**, by touching them | **Who gives way**, with thirteen seconds to decide | **The chart**: coordinates, distances and courses with your finger | **On board**: take two bearings and work out where you are |
 
-**Entrenamiento PER** follows the official syllabus of the PER, the Spanish recreational skipper licence, and brings back whatever you get wrong. So far it covers the parts of the boat, crossings between sailing boats and chart work: compass courses, variation and deviation, dead reckoning, leading lines and tides. The lighthouses on the chart flash as in the official list of the Port of Vigo. It does not replace a course.
+**Entrenamiento PER** follows the official syllabus of the PER, the Spanish recreational skipper licence, and brings back whatever you get wrong. Unit 1, the names of everything on a boat, is complete, with a ten-question test written for the game. It also covers crossings under sail, under power and in channels, day shapes, sound signals and chart work: compass courses, variation and deviation, dead reckoning, leading lines and tides. The lighthouses on the chart flash as in the official list of the Port of Vigo. It does not replace a course.
 
 <a name="farina"></a>
 
@@ -217,12 +238,13 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 - **Three maps and 80 starting points**: 48 in the Rías Baixas, from San Simón and Baiona to Muros, 12 around Cap de Creus and 20 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
 - **Racing** with four J/80s: right-of-way rules, penalties, spinnakers on all four boats, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
-- **PER licence training**: parts of the boat, right of way between sailing boats and ten chart lessons, with compass error, dead reckoning, leading lines and tides.
+- **PER licence training**: the whole of unit 1 with 91 terms and a test, six right-of-way lessons, day shapes and sound signals, and ten chart lessons, with compass error, dead reckoning, leading lines and tides.
 - **An interactive night sky** with the real stars over the ría, and five lessons on **steering by the stars**.
 - **Astrolabe**: five tests to find your latitude from the Sun and the Pole Star.
 - **Night sailing**: six lessons on lighthouses, buoys and boat lights, and a night passage.
-- **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring on chain or rope, a second anchor and a night at anchor, engine and docking alongside or stern-to, also at the Náutico in Vigo and the Monte Real in Baiona.
-- **The sea decides**: wind, breezes that follow the hour, shelter behind the hills, tide, shallows where you run aground and a rig that hits piers and bridges.
+- **Manoeuvres**: hoist and lower, reefs, a spinnaker in six designs, anchoring on chain or rope, from the bow or the stern, a second anchor and a night at anchor, an engine with a throttle lever and docking alongside or stern-to, also in mid-trip at the Náutico in Vigo and the Monte Real in Baiona.
+- **A Voadora**, a hidden speedboat to see the coast at full tilt.
+- **The sea decides**: wind, breezes that follow the hour, shelter behind the hills, tide, tidal stream at anchor, shallows where you run aground and a rig that hits piers and bridges.
 - **Breakdowns and rescues**: capsize and righting, man overboard, leaks, electrical failure and sudden fog.
 - **Light and weather**: dawn, noon, afternoon, sunset and a full-moon night with lighthouses and towns lit up; mist, fog that hides the far shore and a storm with rain, gusts, lightning and thunder.
 - **Live weather in the ría**: if you want, the wind, sky, tide and wave height from the MeteoGalicia forecast for the hour you are playing, different in eleven areas from Vigo to Muros.
@@ -230,7 +252,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 - **Chart** with layers, heading and teleport to any point on the water.
 - **Seven crew members** with their own greeting, coloured sails and encounters with dolphins, orcas and Gaspar.
 - **Fariña Express**, a separate night race.
-- **Your trip is saved** on the device, spinnaker and all, with a copy to play offline.
+- **Your trip is saved** on the device, with the spinnaker up or the boat moored, with a copy to play offline.
 
 ## How was it made?
 

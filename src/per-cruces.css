@@ -12,6 +12,13 @@
 #cruce-plan.solved .way{display:none}
 #cruce-plan .hull{fill:var(--paper);stroke:#0d263e;stroke-width:.8}
 #cruce-plan .sail{fill:none;stroke:var(--paper);stroke-width:1.8;stroke-linecap:round}
+#cruce-plan .lane{stroke:#bfe0e21f;fill:none}
+#cruce-plan :is(.red,.green){stroke-width:1.6;stroke-dasharray:3 5;fill:none}
+#cruce-plan .red{stroke:#ff5a4d}
+#cruce-plan .green{stroke:#3fd67c}
+/* Under power there is no sail to draw. */
+#cruce-plan.powered-me #cruce-me .sail,#cruce-plan.powered-them #cruce-them .sail{display:none}
+#cruce-mark .marca-icon{margin-left:5px;padding:2px 4px;border-radius:6px;background:#e9eef0}
 #cruce-me .hull{fill:var(--amber)}
 #cruce-me .sail{stroke:var(--amber)}
 #cruce-plan .tag{font-weight:700;fill:var(--paper)}
@@ -27,6 +34,8 @@
 
 #cruce-card .per-options{grid-template-columns:1fr 1fr}
 #cruce-card .per-options button{min-height:56px;font-weight:700}
+#cruce-card .per-options.three{grid-template-columns:1fr 1fr 1fr}
+#cruce-card .per-options.three button{padding:0 6px;font-size:15px;line-height:1.15}
 #cruce-clock{height:5px;border-radius:3px;background:#bfe0e233;overflow:hidden}
 #cruce-clock::after{content:'';display:block;height:100%;width:calc(var(--left,1)*100%);background:var(--amber);border-radius:3px}
 .cruce-why{display:grid;gap:5px;margin:0;padding:0 0 0 18px;font-size:15px;line-height:1.3;color:var(--paper)}
@@ -34,4 +43,6 @@
   #cruce-plan{right:auto;left:var(--edge);width:112px;height:112px;top:calc(var(--top) + 62px)}
   .cruce-why{font-size:14px}
   #cruce-card{max-height:calc(100dvh - var(--top) - 76px);overflow:auto}
+  /* The longest explanations scroll under the button, always at hand. */
+  #cruce-next{position:sticky;bottom:0;box-shadow:0 0 0 8px #0b2545}
 }

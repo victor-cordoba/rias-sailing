@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {anchor,drill,lessons,merge,nextLesson,parse,progress,terms,viewsOf} from '../src/per.ts'
+import {anchor,drill,lessons,merge,nextLesson,onPlate,parse,parts,progress,terms,viewsOf} from '../src/per.ts'
+import {plates,plateSize} from '../src/per-laminas.ts'
 import {fleet} from '../src/fleet.ts'
 
 const seeded=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647
@@ -35,6 +36,32 @@ test('Las partes del casco solo están en el Oceanis y cambian de banda con el v
   assert.deepEqual(viewsOf(casco,-1).map(v=>v[0]),casco.views.map(v=>-v[0]))
   assert.equal(viewsOf(lessons[0],-1),lessons[0].views)
 })
+test('Cada lámina señala todos sus términos, con sitio para el dedo y la pieza dibujada',()=>{
+  const taught=lessons.filter(l=>l.plate)
+  assert.deepEqual(taught.map(l=>l.plate).sort(),Object.keys(plates).sort())
+  for(const l of taught){
+    const {art,points}=plates[l.plate]
+    assert.deepEqual(Object.keys(points).sort(),[...l.terms].sort(),l.id)
+    for(const id of l.terms){
+      const [x,y]=points[id]
+      assert.ok(x>=10&&y>=10&&x<=plateSize[0]-10&&y<=plateSize[1]-10,id)
+      assert.match(art,new RegExp('class="[^"]*\\bp-'+id+'"'),id+' no está dibujado')
+      for(const o of l.terms)if(o!==id)assert.ok(Math.hypot(points[o][0]-x,points[o][1]-y)>=44,id+' y '+o)
+    }
+  }
+})
+test('Las lecciones recorren los siete apartados de la unidad 1, en orden',()=>{
+  const order=lessons.map(l=>l.part)
+  assert.deepEqual(order,[...order].sort())
+  assert.deepEqual([...new Set(order)],Object.keys(parts))
+  // What annex II asks for, apart from «roda», «borda» and the rest already on the hulls.
+  const names=terms.map(t=>t.name+' '+t.def).join(' ').toLowerCase()
+  for(const word of ['crujía','flotación','imbornal','manguerote','tragaluz','quilla','codaste','cuaderna','bao','regala','mamparo','plan','sentina','grifo de fondo','bomba de achique',
+    'molinete','barbotén','embrague','freno','grillete de unión','arado','danforth','rezón','virar','filar','a la pendura','a pique','levar','zarpar','clara','libre',
+    'caña del timón','rueda','mecha','limera','guardines','pala del timón','eje','bocina','núcleo','capacete','dextrógira','levógira','giro al exterior','palas abatibles',
+    'eslora','manga máxima','puntal','franco bordo','calado de proa','calado de popa','calado medio','asiento','desplazamiento','escorar','adrizar','barlovento','sotavento'])
+    assert.ok(names.includes(word),word)
+})
 test('Una sesión pregunta cada término dos veces y repite los fallos hasta acertarlos',()=>{
   for(const lesson of lessons){
     const boat=lesson.boat??'ilca',sitting=drill(lesson,boat,seeded(7))
@@ -45,7 +72,7 @@ test('Una sesión pregunta cada término dos veces y repite los fallos hasta ace
       const q=sitting.current
       asked++
       kinds[q.term+q.kind]=1
-      assert.ok(anchor(boat,q.term))
+      assert.ok(lesson.plate?onPlate(lesson,q.term):anchor(boat,q.term))
       if(q.kind==='name'){
         assert.equal(q.options.length,3)
         assert.equal(new Set(q.options).size,3)
@@ -53,7 +80,7 @@ test('Una sesión pregunta cada término dos veces y repite los fallos hasta ace
       }
       // The camera of the question stands on the side of the answer.
       const a=q.view[0]*Math.PI/180,p=anchor(boat,q.term)
-      assert.ok(-Math.sin(a)*p[0]+Math.cos(a)*p[2]>-.35*fleet[boat].beam,lesson.id+' '+q.term+' '+q.view)
+      if(!lesson.plate)assert.ok(-Math.sin(a)*p[0]+Math.cos(a)*p[2]>-.35*fleet[boat].beam,lesson.id+' '+q.term+' '+q.view)
       if(!missed){
         missed=true
         const wrong=lesson.terms.find(id=>id!==q.term)
