@@ -275,9 +275,27 @@ Víctor pidió seguir Cataluña hacia el sur y que en cada sitio saliera lo que 
 | ![El Hotel Vela](localizaciones/img/litoral/vela-juego.jpg) | ![El tren del Maresme](localizaciones/img/litoral/tren.jpg) |
 | El Hotel Vela, en Barcelona | El tren del Maresme |
 
-[![1.257 commits, 33 pull requests, 62 versiones, 1.260 pruebas automáticas, 78.350 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+<a name="rande-047"></a>
 
-*Cifras de la 0.46.0. Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+### 0.47.0 · El hueco entre la pila y el agua
+
+En la foto de 2014 se ve mar a los dos lados de la base del pilono. En el juego, al intentar cruzar por el lado de Domaio, el J/80 encallaba. Tres puntos de la malla de terreno formaban un saliente bajo el puente. Al contrastarlos con el vuelo de 2023 separamos el agua, la zapata y las cuatro defensas de hormigón. El casco puede rozar las esquinas de cada una.
+
+| Rande en 2014 | La pila de Redondela desde el juego |
+| --- | --- |
+| [![Los dos bloques separados del pilono](revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![Dos tableros añadidos y la luz entre los apoyos](revisiones/rande-cimentacion/reflejo/redondela-ahora.jpg)](revisiones/rande-cimentacion/reflejo/) |
+| **Primer ajuste** · El travesaño recibía tanta luz como el fuste | **Segundo ajuste** · La sombra se cierra en los rincones |
+| [![El hormigón de los fustes y el travesaño, antes](revisiones/rande-cimentacion/reflejo/bajo-antes.jpg)](revisiones/rande-cimentacion/reflejo/bajo-antes.jpg) | [![El hormigón recoge más luz en los extremos abiertos](revisiones/rande-cimentacion/reflejo/bajo-ahora.jpg)](revisiones/rande-cimentacion/reflejo/bajo-ahora.jpg) |
+
+*Fotografía de [juantiagues](https://commons.wikimedia.org/?curid=41954141), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), antes de la ampliación. [Cómo se calculó la cámara y dónde falló el primer reflejo](revisiones/rande-cimentacion/reflejo/).*
+
+Para saber dónde faltaba sombra medimos cuánta bóveda celeste queda libre desde 402 puntos del hormigón. El juego evalúa una curva de luz al dibujar cada cara. En el agua, el mismo oleaje devuelve el color de la piedra seca o de las algas según la parte del muro que refleja. Sobre la cubierta, [el ruido de un camión](revisiones/rande-audio/ab/) cambia de lado un décimo de segundo antes cuando incluimos la inclinación de la cabeza.
+
+En [Salgueirón](revisiones/cangas-salgueiron/talud/) la marea moja la piedra bajo los dos desagües. En el [Láser](revisiones/laser-camaras/) apartamos la cámara del salto de Gaspar y de la botavara. Para comprobar que las siete partidas seguían separadas recorrimos [los siete mapas en una misma pestaña](revisiones/rande-integracion/mapas/siete/).
+
+[![1.279 commits, 33 pull requests, 63 versiones, 1.300 pruebas automáticas, 79.295 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+
+*Cifras de la 0.47.0 hasta [2b02749f](https://github.com/victor-cordoba/rias-sailing/commit/2b02749f). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 

@@ -1,5 +1,19 @@
 # Historial de cambios
 
+## 0.47.0 · Cuatro luces bajo Rande
+
+- [Gobierna el Oceanis al atardecer](https://sailing.victorcordoba.com/?experiencia=rande). Dos luces rojas y dos verdes señalan el paso. Al pie de los pilonos se distinguen las cuatro defensas, sus escalas y la franja de algas reflejada en el agua.
+- En Domaio desaparece una lengua de tierra que cerraba el hueco de la defensa. El casco sigue chocando con el hormigón si roza una esquina.
+- Las farolas siguen la curva de la carretera. Desde abajo se ve cómo el tablero oscurece la parte alta de las pilas. [El sonido del tráfico](docs/revisiones/rande-audio/ab/) cambia de lado al inclinar la cabeza.
+- En Cangas, la marea deja a la vista el [granito mojado bajo los desagües de Salgueirón](docs/revisiones/cangas-salgueiron/talud/).
+- En el Láser, [Amura se aparta cuando salta Gaspar](docs/revisiones/laser-camaras/) y Tripulante busca la cara del patrón por el lado libre de la vela.
+
+| Rande desde el agua en 2014 | En el juego tras la ampliación |
+| --- | --- |
+| [![El travesaño de Redondela y las dos defensas](docs/revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![El hueco en sombra y las tres calzadas](docs/revisiones/rande-cimentacion/reflejo/redondela-ahora.jpg)](docs/revisiones/rande-cimentacion/reflejo/) |
+
+*juantiagues, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). [Una foto real y una partida en cada mapa](docs/revisiones/rande-integracion/mapas/siete/).*
+
 ## 0.46.0 · De la Costa Brava a Barcelona, y gente en las playas de Galicia
 
 - **Un mapa nuevo, la Costa Brava**, de las Medes a Palamós, con once salidas: las calas de Begur, Tamariu, Llafranc, Calella y Palamós. Está en **Ajustes > Salida > Mapa**, o [entra directo](https://sailing.victorcordoba.com/?mapa=brava).

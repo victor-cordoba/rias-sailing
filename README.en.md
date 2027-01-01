@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.46.0 · 4 boats · 151 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.47.0 · 4 boats · 151 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -107,12 +107,14 @@ There is no damage and nothing breaks. If you hit the shore, pull the lever back
 
 [**Take the helm of El Kraken at sunset**](https://sailing.victorcordoba.com/?experiencia=rande) · [Start with free look](https://sailing.victorcordoba.com/?experiencia=rande&mirada=libre)
 
-The Oceanis 34.1 is already under sail. Hold your course towards San Simón and watch the bridge shadow sweep across the deck. With sound on, turn your head to hear the lorries change sides. Drag the wheel to steer or swipe across the sky to look around.
+The Oceanis 34.1 is already under sail. Hold your course towards San Simón and watch the bridge shadow sweep across the deck. Drag the wheel to steer or swipe across the sky to look around.
 
-| Rande on the Ría de Vigo | The same structure in the game |
+Look for the two red lights to port and the two green ones to starboard. As you sail between the towers, look up. The sound of the traffic shifts as you tilt your head. [Compare the two recordings](docs/revisiones/rande-audio/ab/).
+
+| Rande from the water in 2014 | The Redondela tower in the game |
 | :---: | :---: |
-| [![Photograph of the original bridge span from the water](docs/pruebas/bajo-rande/fotos/rande-2014.jpg)](https://commons.wikimedia.org/?curid=41954226) | [![The truss and the reflections of the two tower legs in the simulator](docs/revisiones/rande-espejo/eje.jpg)](https://sailing.victorcordoba.com/?experiencia=rande) |
-| [juantiagues, 2014](https://commons.wikimedia.org/?curid=41954226) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Including the outer lanes added later](docs/MAKING-OF.md#under-rande) |
+| [![The Redondela tower and two protective dolphins against the sky](docs/revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![The shaded crossbeam and two outer decks added later](docs/revisiones/rande-cimentacion/reflejo/redondela-ahora.jpg)](https://sailing.victorcordoba.com/?experiencia=rande) |
+| [juantiagues, 2014](https://commons.wikimedia.org/?curid=41954141) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [How we shaded the bridge](docs/MAKING-OF.md#rande-047) · [Photographs and measurements](docs/revisiones/rande-cimentacion/reflejo/) |
 
 ### From the Cíes to Monterreal
 
@@ -254,7 +256,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 ## Everything on board
 
 - **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
-- **Seven maps and 151 starting points**: 48 in the Rías Baixas, from San Simón and Baiona to Muros, 23 around Cap de Creus, from Cerbère to the Medes islands, 24 on the Costa Brava, down to Blanes, 23 in the Maresme and Barcelona, and 33 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
+- **[Seven maps and 151 starting points](docs/revisiones/rande-integracion/mapas/siete/)**. There are 48 in the Rías Baixas, from San Simón and Baiona to Muros, 23 around Cap de Creus, from Cerbère to the Medes islands, 24 on the Costa Brava, down to Blanes, 23 in the Maresme and Barcelona, and 33 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
 - **Racing** with four J/80s: right-of-way rules, penalties, spinnakers on all four boats, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
 - **PER licence training**: the whole of unit 1 with 91 terms and a test, six right-of-way lessons, day shapes and sound signals, and ten chart lessons, with compass error, dead reckoning, leading lines and tides.
