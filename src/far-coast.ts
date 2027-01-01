@@ -19,6 +19,7 @@ import {creusNorte} from './creus-norte.ts'
 import {creusFrontera} from './creus-frontera.ts'
 import {creusSur} from './creus-sur.ts'
 import {southBeaches} from './creus-sur-vida.ts'
+import {borderLife} from './creus-frontera-vida.ts'
 import {creusPueblos} from './creus-pueblos.ts'
 import {coleraPort,inTown} from './creus-pueblos-site.ts'
 import {creusVias} from './creus-vias.ts'
@@ -191,7 +192,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   }
 
   const people=beachPeople(scene,height)
-  if(far.id==='creus')southBeaches(people)
+  if(far.id==='creus'){southBeaches(people);borderLife(people)}
   const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky,people),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
   const pueblo=far.id==='creus'?cadaques(scene,height,sky,moored):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
   const border=far.id==='creus'?creusFrontera(scene,height):undefined,estartit=far.id==='creus'?creusSur(scene,height):undefined,towns=far.id==='creus'?creusPueblos(scene,height,sky):undefined,railway=far.id==='creus'?creusVias(scene,height):undefined
