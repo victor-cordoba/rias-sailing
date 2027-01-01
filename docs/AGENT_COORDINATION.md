@@ -46,6 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
+| N2 · PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts`, `src/carta.css`, `tests/carta.test.mjs`, `scripts/per/carta.mjs` y sus documentos. Sin tocar `main.ts` ni `index.html` | `estima-mareas` | En marcha desde el 1 de enero de 2027 |
 
 ### Tareas disponibles
 
@@ -54,7 +55,6 @@ Salen de [PENDIENTES](PENDIENTES.md). Ninguna está empezada. Al empezar una, pa
 | | Tarea | Archivos | Cruce con Codex |
 | --- | --- | --- | --- |
 | N1 | PER: marcas de día, señales acústicas, motor y canales estrechos | Módulo nuevo, `src/per-cruces*.ts` | Solo el enganche |
-| N2 | PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts` | Ninguno |
 | N3 | PER: resto de la unidad 1 y preguntas de test | `src/per.ts`, `src/per-screen.ts`, módulo nuevo | Ninguno |
 | N4 | Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts` | Enganche en `main.ts` |
 | N5 | Spinnaker en la partida guardada y en la repetición de los rivales | `src/saved.ts`, `src/logbook.ts`, `src/regatta.ts` | Ninguno. Después de N4 |
