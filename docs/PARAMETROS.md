@@ -38,6 +38,7 @@ Todas usan Chromium con WebGL 2 por software. Las de `dist` necesitan `npm run p
 | [per/carta-video.mjs](../scripts/per/carta-video.mjs) | Desarrollo | Graba las lecciones de carta fotograma a fotograma, con el dedo dibujado, para montar el vídeo con ffmpeg | `carpeta fps`, `PARTE=carta`, `PARTE=aguja` o `PARTE=abordo`, `AGUJA=1` |
 | [per/noche.mjs](../scripts/per/noche.mjs) | Desarrollo | Un alumno hace las seis lecciones de navegación nocturna y la travesía obedeciendo el texto, y comprueba que la luz preguntada se ve y que el progreso se guarda. Con WebGPU por software, lección a lección | `ancho alto`, `WEBGPU=1`, `FALLOS=1`, `CAPTURAS=carpeta`, `TODAS=1`, `SOLO=lección` |
 | [per/noche-video.mjs](../scripts/per/noche-video.mjs) | Desarrollo | Graba una parte de la navegación nocturna fotograma a fotograma, para montar el vídeo con ffmpeg | `carpeta parte fps`, con `faros`, `cardinales`, `barcos`, `cruces` o `travesia` |
+| [tiempo/brisa.mjs](../scripts/tiempo/brisa.mjs) | Desarrollo | Brisa de mar, terral, tiempo real encendido, salida de la regata y primer tramo de un paseo | Carpeta de capturas. `SOLO=free`, `race` o `tour`, `WEBGPU=1` |
 | [title.mjs](../scripts/title.mjs) | `dist` | Pantalla de inicio | `ancho alto`, `WEBGPU=1` |
 | [chart-departure.mjs](../scripts/chart-departure.mjs) | `dist` | Elegir salida en la carta | |
 | [cameras.mjs](../scripts/cameras.mjs) | Desarrollo | Cada cámara en cada barco | Cámaras: `aboard`, `helm`, `bow`, `crew`, `boat`, `rig`. `BOATS`, `SIZE`, `CREW`, `BOOM`, `LOOK`, `WEBGPU=1` |

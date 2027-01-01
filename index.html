@@ -154,7 +154,7 @@
   <button id="tours" type="button" aria-haspopup="dialog"><span><strong>¿Prefieres que te lleven?</strong><small>Ocho paseos con piloto por la ría, las Cíes y Baiona.</small></span></button>
 </div>
 <div id="weather-panel" hidden>
-  <p id="race-wind" hidden>En regata el viento es el mismo para los cuatro barcos y no se puede cambiar.</p>
+  <p id="race-wind" hidden>En regata el viento no se puede cambiar. Los cuatro barcos navegan con el mismo, menos lo que les quite la costa.</p>
   <button type="button" class="toggle" role="switch" data-for="real-weather" data-on="on" data-off="off"><span><strong>Tiempo real de la ría</strong><small>El viento, el cielo y la marea de ahora mismo, según la previsión de MeteoGalicia.</small></span></button>
   <select id="real-weather" class="native" aria-label="Tiempo real de la ría"><option value="off">No</option><option value="on">Sí</option></select>
   <p id="real-now" role="status" hidden></p>
@@ -178,6 +178,8 @@
   <div class="ends"><span>Calma</span><span>Fresco</span></div>
   <button type="button" class="toggle" role="switch" data-for="relief-wind" data-on="on" data-off="off"><span><strong>Montes e islas quitan viento</strong><small>Como en la ría de verdad. Apagado, sopla igual en todas partes.</small></span></button>
   <select id="relief-wind" class="native" aria-label="Abrigo de islas y montes"><option value="on">Sí</option><option value="off">No</option></select>
+  <button type="button" class="toggle" role="switch" data-for="thermal" data-on="on" data-off="off"><span><strong>Brisas según la hora</strong><small>De día entra brisa del mar y de noche sale terral. Se notan con menos de 12 nudos.</small></span></button>
+  <select id="thermal" class="native" aria-label="Brisas según la hora"><option value="on">Sí</option><option value="off">No</option></select>
   <label for="light">Hora y cielo</label>
   <select id="light" class="native" data-sky><option value="dawn">Amanecer</option><option value="noon">Mediodía</option><option value="afternoon" selected>Tarde</option><option value="sunset">Puesta de sol</option><option value="night">Luna llena</option><option value="mist">Bruma</option><option value="fog">Niebla</option><option value="storm">Tormenta</option></select>
   <label for="tide">Marea</label>

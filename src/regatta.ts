@@ -2,6 +2,9 @@ import {shapeOf} from './hull-contact.ts'
 import {coach} from './assistance.ts'
 import {fleet} from './fleet.ts'
 import {crossingTraffic} from './guide.ts'
+import {felt,funnel,puffs,shelter} from './lee.ts'
+import {keepKite,readKite} from './kite-kept.ts'
+import type {Kite} from './kite-trim.ts'
 import type {Obstacle} from './navigation.ts'
 import {beatAngle} from './polar.ts'
 import {apparent,rad,signed,start,step,wrap,type State} from './sim.ts'
@@ -19,6 +22,29 @@ export function raceWind(time:number){
   const shift=1.65*Math.sin(.075*t)+.81*Math.sin(.162*t+.31)
   const gust=.46*Math.sin(.137*t)+.31*Math.sin(.278*t-.64)**3
   return {from:breeze.from+gain*shift,wind:breeze.wind+gain*gust}
+}
+/** Wind of the race at one place. Each crew sails in what the land leaves there. */
+export type Air=(p:Point,time:number)=>typeof breeze
+const openAir:Air=(_,time)=>raceWind(time)
+// Cover of the land for the mean wind of the race, every 50 m and kept, so
+// that four boats cost little and the same place always gives the same wind.
+// It comes in with the shifts, after the gun: the start keeps its wind.
+export function raceAir(land:(x:number,z:number)=>number,on=()=>true):Air{
+  const cell=50,seen=new Map<string,readonly [number,number]>()
+  const at=(i:number,j:number)=>{
+    const key=i+','+j
+    let v=seen.get(key)
+    if(!v)seen.set(key,v=[shelter(land,i*cell,j*cell,breeze.from),funnel(land,i*cell,j*cell,breeze.from)])
+    return v
+  }
+  return (p,time)=>{
+    const open=raceWind(time),gain=Math.min(1,Math.max(0,time-countdown)/9)
+    if(!gain||!on())return open
+    const i=Math.floor(p.x/cell),j=Math.floor(p.z/cell),u=p.x/cell-i,v=p.z/cell-j
+    const [a,b,c,d]=[at(i,j),at(i+1,j),at(i,j+1),at(i+1,j+1)]
+    const mid=(k:0|1)=>gain*((a[k]*(1-u)+b[k]*u)*(1-v)+(c[k]*(1-u)+d[k]*u)*v)
+    return felt(open.wind,open.from,puffs(mid(0),mid(1),p.x,p.z,time))
+  }
 }
 
 // An upwind leg, then two broad reaches with a gybe between them. The
@@ -255,14 +281,14 @@ function advance(r:Rival,wind:typeof breeze,others:readonly State[],all:readonly
 const sea=['x','z','heading','speed','yaw','heel','boom','leeway','sway','time','chop','chopFrom'] as const
 const crew=['steerTo','room','hold','dodge'] as const
 type Tally=Omit<Progress,'finish'>&{finish:number|null}
-export type RaceLog={player:Tally,rivals:{s:Record<typeof sea[number],number>,p:Tally,crew:Record<typeof crew[number],number>}[]}
+export type RaceLog={player:Tally,rivals:{s:Record<typeof sea[number],number>,p:Tally,crew:Record<typeof crew[number],number>,kite?:Kite}[]}
 const numbers=<K extends string>(from:Record<K,number>,keys:readonly K[])=>
   Object.fromEntries(keys.map(k=>[k,from[k]])) as Record<K,number>
 const tally=(p:Progress):Tally=>({...p,finish:Number.isFinite(p.finish)?p.finish:null})
 const recount=(p:Tally):Progress=>({leg:p.leg,finish:p.finish??Infinity,recall:!!p.recall,missed:!!p.missed,rounding:p.rounding,penalty:p.penalty>0?p.penalty:0})
 export function raceLog(race:Pick<Regatta,'player'|'rivals'>):RaceLog{
   return {player:tally(race.player),
-    rivals:race.rivals.map(r=>({s:numbers(r.s,sea),p:tally(r.p),crew:numbers(r,crew)}))}
+    rivals:race.rivals.map(r=>({s:numbers(r.s,sea),p:tally(r.p),crew:numbers(r,crew),kite:keepKite(r.s.kite)}))}
 }
 export function validLog(log:unknown):log is RaceLog{
   const v=log as RaceLog
@@ -271,15 +297,16 @@ export function validLog(log:unknown):log is RaceLog{
     &&sea.every(k=>Number.isFinite(r.s[k]))&&crew.every(k=>Number.isFinite(r.crew[k])))
 }
 
-export function lineUp(log?:RaceLog){
+export function lineUp(log?:RaceLog,air=openAir){
   const player=log?recount(log.player):progress(),rivals=crews.map(opponent)
   log?.rivals.forEach((old,i)=>{
     Object.assign(rivals[i].s,old.s)
     Object.assign(rivals[i],old.crew)
     rivals[i].p=recount(old.p)
-    // The sail itself is not kept: a crew on a reach comes back with it set.
-    const {s,c}=rivals[i]
-    if(flown(rivals[i],180))s.kite={up:true,hoist:1,fill:1,side:-Math.sign(apparent(s,{...c,...raceWind(s.time)}).angle)||1}
+    // Races saved before the sail was kept: a crew on a reach has it set.
+    const {s,c}=rivals[i],kite=readKite(old.kite)
+    if(kite)s.kite=kite
+    else if(flown(rivals[i],180))s.kite={up:true,hoist:1,fill:1,side:-Math.sign(apparent(s,{...c,...air(s,s.time)}).angle)||1}
   })
   const {arm,radius}=fleet.j80
   const contacts:Obstacle[]=pins.map(({x,z})=>({x,z,radius:.65}))
@@ -289,12 +316,11 @@ export function lineUp(log?:RaceLog){
   }
   let foul:{name:string,time:number}|undefined
   function tick(boat?:State){
-    const wind=raceWind(rivals[0].s.time)
     let i=pins.length
     // Crews further down the list also keep clear of the ones above.
     const ahead=boat?[boat]:[],all=[...ahead,...rivals.map(r=>r.s)]
     for(const r of rivals){
-      const s=r.s,prev=advance(r,wind,ahead,all,boat),axis=direction(s.heading),back=direction(prev.heading)
+      const s=r.s,prev=advance(r,air(s,s.time),ahead,all,boat),axis=direction(s.heading),back=direction(prev.heading)
       ahead.push(s)
       if(r.shout){
         r.shout=false
@@ -331,7 +357,7 @@ export function lineUp(log?:RaceLog){
     }
     return position
   }
-  return {player,rivals,contacts,tick,rank,get foul(){return foul}}
+  return {player,rivals,contacts,air,tick,rank,get foul(){return foul}}
 }
 export type Regatta=ReturnType<typeof lineUp>
 
@@ -356,7 +382,7 @@ export function signals(race:Regatta,s:State){
     const ray=direction(aim),ahead=Math.max(7,Math.sqrt(Math.max(0,d*d-16*16)))
     target={x:s.x+ray.x*ahead,z:s.z+ray.z*ahead}
     if(guide===1&&!p.rounding){
-      const from=raceWind(s.time).from,port=signed(s.heading-from)>0
+      const from=race.air(s,s.time).from,port=signed(s.heading-from)>0
       let steer=windward(s,aim,from,early(s,from,-60))
       const tack=signed(steer-from)>0!==port&&d>30
       const crowd=tack&&blocked(s,race.rivals.map(r=>r.s),false)
@@ -383,7 +409,7 @@ export function signals(race:Regatta,s:State){
   const distance=Math.round(d)+' m'
   let title=place+' · '+name+' · '+watchTime(Math.max(0,t))
   // On the two reaches, once round the buoy and with the wind abaft the beam.
-  const hoist=leg>1&&!p.rounding&&!s.kite.up&&d>70&&Math.abs(signed(raceWind(s.time).from-s.heading))>95
+  const hoist=leg>1&&!p.rounding&&!s.kite.up&&d>70&&Math.abs(signed(race.air(s,s.time).from-s.heading))>95
   let hint=turn+' · '+distance+(beating?' · '+beating:hoist?' · Iza el spinnaker':round?' · Baliza a babor':'')
   if(t<0){
     title='Salida en '+Math.ceil(-t)+' s · J/80'
