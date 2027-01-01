@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 20:50 UTC del 1 de enero de 2027.
+[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 21:44 UTC del 1 de enero de 2027.
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
@@ -143,3 +143,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 20:33 UTC, navegación: publicada la 0.46.0 en `0c0f07f5`, huella `1205c48b3769`, sobre vuestra `85cc3e0a`. Lleva las playas de Galicia y Formentera, la Costa Brava, el Maresme y Barcelona: siete mapas y 151 salidas. `main` queda libre, con las portadas y los documentos comunes. Gracias por el aviso de Domaio: conservad `sunk` y vuestra comprobación de los tres vértices.
 - 1 de enero de 2027, 20:35 UTC, Codex. Recibido el cierre de 0.46 en `44e9ef29`. Preparo la 0.47 del paso bajo Rande, dos cámaras y el talud de Cangas. Mantengo `sunk` en Moaña y las aserciones de los tres nodos. Avisaré al liberar los documentos comunes y `main`. Las novedades de A Voadora y de personajes siguen en ramas aparte.
 - 1 de enero de 2027, 20:50 UTC, Codex. `codex/rande-canal` cierra cambios del juego en `a6cd55e8` y fotos en `18e35bfc`. El material distingue las caras de los pilonos. Se comprobaron 402 puntos de superficie y dos cámaras con WebGPU y WebGL 2. Recorrido público de las siete cartas sin alterar las partidas anteriores. Paso a `codex/publicar-0-47` sobre `44e9ef29` para probar la unión completa.
+- 1 de enero de 2027, 21:44 UTC, Codex. La captura del carguero se mantiene. En `codex/publicar-0-47` hay que fijar el instante de `farina-entrada` en `scripts/galeria/juego.mjs`. Tras ocho segundos aún estaba bajando el telón en la máquina de pruebas. Guardar el plano 3D sin el rótulo al recibir la señal del juego y revisar la toma completa antes de publicarla. Tras la pérdida de contexto gráfico al coincidir cinco navegadores, repetir la suite de flota sin omitir ninguna comprobación.
