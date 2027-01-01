@@ -4,11 +4,11 @@
 
 ![Un J/80 ante Cadaqués al amanecer](img/creus/portada.jpg)
 
-Otro mar. Es un mapa aparte, con su carta, sus faros, sus doce salidas y una tramontana suave para empezar.
+Otro mar. Es un mapa aparte, con su carta, sus faros, sus dieciséis salidas y una tramontana suave para empezar.
 
 **Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=creus](https://sailing.victorcordoba.com/?mapa=creus).
 
-[Cadaqués](#cadaqués) · [Portlligat](#portlligat) · [El cabo y Tudela](#el-cabo-y-tudela) · [Port de la Selva](#port-de-la-selva) · [Cala Montjoi y Cala Jóncols](#cala-montjoi-y-cala-jóncols)
+[Cadaqués](#cadaqués) · [Portlligat](#portlligat) · [El cabo y Tudela](#el-cabo-y-tudela) · [Port de la Selva](#port-de-la-selva) · [Cala Montjoi y Cala Jóncols](#cala-montjoi-y-cala-jóncols) · [De Llançà a la frontera](#de-llançà-a-la-frontera)
 
 ## Cadaqués
 
@@ -105,6 +105,37 @@ Otro mar. Es un mapa aparte, con su carta, sus faros, sus doce salidas y una tra
 **Qué es inventado.** Ventanas, arcos, placas solares, sombrillas, piraguas y cipreses, el sitio exacto de las boyas y el fondo bajo el agua.
 
 **Qué falta.** Se nota el paso de la cala a los montes de detrás, más lisos y verdes que los de verdad.
+
+## De Llançà a la frontera
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/creus/portbou-foto.jpg"><img src="img/creus/portbou-foto.jpg" alt="Foto real: MNXANL, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:202201_Views_of_Portbou_from_the_Bay.jpg">MNXANL</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/creus/portbou-juego.jpg"><img src="img/creus/portbou-juego.jpg" alt="Portbou, desde la bahía, en el juego"></a><br><sub>Portbou, desde la bahía, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/creus/estacion-foto.jpg"><img src="img/creus/estacion-foto.jpg" alt="Foto real: Amadalvarez, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Portbou_estacio_IPA30600_0650.jpg">Amadalvarez</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/creus/estacion-juego.jpg"><img src="img/creus/estacion-juego.jpg" alt="La estación y la iglesia de Portbou, en el juego"></a><br><sub>La estación y la iglesia de Portbou, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/creus/colera-foto.jpg"><img src="img/creus/colera-foto.jpg" alt="Foto real: Amadalvarez, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Colera_pont_tren_IPA19478_0758.jpg">Amadalvarez</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/creus/colera-juego.jpg"><img src="img/creus/colera-juego.jpg" alt="El puente de hierro de Colera, en el juego"></a><br><sub>El puente de hierro de Colera, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/creus/cerbere-foto.jpg"><img src="img/creus/cerbere-foto.jpg" alt="Foto real: LySioS-wkp, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Cerb%C3%A8re_%C3%A9t%C3%A9_2024_7.jpg">LySioS-wkp</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/creus/cerbere-juego.jpg"><img src="img/creus/cerbere-juego.jpg" alt="Cerbère, en el juego"></a><br><sub>Cerbère, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/creus/grifeu-foto.jpg"><img src="img/creus/grifeu-foto.jpg" alt="Foto real: Enfo, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:016_Grifeu_des_de_les_casamates_del_Castellar_%28Llan%C3%A7%C3%A0%29.JPG">Enfo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/creus/grifeu-juego.jpg"><img src="img/creus/grifeu-juego.jpg" alt="Grifeu, desde el Castellar de Llançà, en el juego"></a><br><sub>Grifeu, desde el Castellar de Llançà, en el juego</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** El mapa crece 8 km al norte: Grifeu, Garbet, Colera, Portbou y Cerbère, ya en Francia. Hasta la frontera sirven los mismos datos del IGN y del ICGC; al otro lado, los del IGN francés. Los edificios propios se midieron en la foto aérea y el LiDAR, y se miraron fotos para el alzado. A OpenStreetMap le faltaban 84 casas en lo alto de Grifeu: su planta sale de los edificios libres de Microsoft.
+
+**Qué es supuesto.** Ventanas y fachadas, la altura del faro de Cap Cerbère, los arcos de vidrio de la estación y la parte rota de la torre de Querroig.
+
+**Qué falta.** Las vías y los trenes, el viaducto del paseo de Cerbère y las calles, que solo se ven en la foto del suelo.
 
 ## Toda la costa, con LiDAR
 
