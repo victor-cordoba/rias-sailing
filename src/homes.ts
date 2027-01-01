@@ -1,7 +1,8 @@
 import * as T from 'three/webgpu'
 import {attribute,cameraPosition,float,floor,fract,fwidth,max,mix,normalLocal,positionWorld,round,sin,smoothstep,step,texture,uniform,uv,vec2,vec3} from 'three/tsl'
 import {stamped} from './assets.ts'
-import {awayFromTile,tileCorner} from './sheets.ts'
+import {awayFromTile,tileAt,tileCorner} from './sheets.ts'
+import {randeHouses,randePlinth} from './rande-contacto.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall,skyShare,sunShare,sunward} from './daylight.ts'
 import {far,galicia,geodata,world} from './world.ts'
@@ -51,7 +52,7 @@ export function terrace(p:Home):Home[]{
 }
 /** One mesh per cell. Large bodies come first, so that a distant cell draws
  *  only the opening range of its index. */
-export function homesGeometry(list:Home[],height:Height){
+export function homesGeometry(list:Home[],height:Height,redondela=false){
   const sorted=list.flatMap(terrace).sort((p,q)=>+large(q)-+large(p))
   const pos:number[]=[],nor:number[]=[],col:number[]=[],st:number[]=[],shape:number[]=[],idx:number[]=[]
   let far=0
@@ -60,7 +61,7 @@ export function homesGeometry(list:Home[],height:Height){
     const at=(u:number,v:number)=>[p.x+c*u-s*v,p.z+s*u+c*v]
     const ring=[at(-w,-d),at(w,-d),at(w,d),at(-w,d)],ground=height(p.x,p.z)
     if(!(ground>.5))continue
-    const low=Math.min(ground,...ring.map(q=>height(q[0],q[1])))-.6
+    const corners=ring.map(q=>height(q[0],q[1])),low=Math.min(ground,...corners)-.6
     if(!Number.isFinite(low))continue
     const [r,g,b]=p.roof,warm=r-b,light=(r+g+b)/3
     const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=galicia&&!tiled&&p.w*p.d>520&&p.h<13
@@ -71,6 +72,7 @@ export function homesGeometry(list:Home[],height:Height){
     const front=p.h>12?fronts.find(f=>Math.hypot(p.x-f.x,p.z-f.z)<f.r):undefined
     if(front)tone.setHex(front.wall)
     const wall=[linear(tone.r),linear(tone.g),linear(tone.b),shed?40:255]
+    const foot=redondela?randePlinth(p,wall,ground,low,eaves,corners):undefined
     const floors=Math.max(1,Math.round((eaves-ground)/3))
     // What the openings need in metres: storeys, width of a bay and height
     // of a storey; then whether it is a block of flats and has a tiled roof.
@@ -89,8 +91,9 @@ export function homesGeometry(list:Home[],height:Height){
       const q=ring[i],e=ring[(i+1)%4],length=i%2?p.d:p.w,n=[(e[1]-q[1])/length,0,(q[0]-e[0])/length]
       const bays=Math.max(1,Math.round(length/3.3)),v0=(low-ground)/(eaves-ground)*floors
       bay=length/bays
-      const k=push([q[0],low,q[1]],n,wall,lead,v0)
-      push([e[0],low,e[1]],n,wall,lead+bays,v0);push([e[0],eaves,e[1]],n,wall,lead+bays,floors);push([q[0],eaves,q[1]],n,wall,lead,floors)
+      const k=push([q[0],low,q[1]],n,foot?.[i]??wall,lead,v0)
+      push([e[0],low,e[1]],n,foot?.[(i+1)%4]??wall,lead+bays,v0)
+      push([e[0],eaves,e[1]],n,wall,lead+bays,floors);push([q[0],eaves,q[1]],n,wall,lead,floors)
       idx.push(k,k+2,k+1,k,k+3,k+2)
     }
     const shade=light<20?90:light,k=shade>150?150/shade:1
@@ -331,7 +334,9 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
         // Quays, markets and streets modelled one by one keep their place.
         c.list=clear(c)
         c.seen=built.length
-        const {geometry,far}=homesGeometry(c.list,height)
+        const redondela=galicia&&tileAt(c.x,c.z)==='6-2'
+        const {geometry,far}=homesGeometry(c.list,height,redondela)
+        if(redondela)randeHouses(scene,c)
         busy=true
         if(!geometry){cells.splice(cells.indexOf(c),1);break}
         c.mesh=new T.Mesh(geometry,material??=homesMaterial(sky,true))
