@@ -496,6 +496,10 @@ Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.
 
 Posición, color, ritmo y alcance: © colaboradores de OpenStreetMap, ODbL 1.0 (`seamark:*`, consultado el 1-1-2027), contrastados con The Lighthouse Directory. No son los de una lista oficial, no llevan número nacional y por eso no salen en la carta de las lecciones. Donde las dos fuentes no coincidían: Illa de Rúa, 2+1 cada 21 s (OSM dice 2 cada 7 s); Punta Cabalo, 4 cada 11 s (el directorio dice 13 s), y Pombeiriño, 2 verdes cada 12 s (OSM dice 1 cada 5 s). Son decorado, nunca ayuda a la navegación.
 
+### Rianxo, Boiro y A Pobra do Caramiñal
+
+[barbanza-site.ts](src/norte/barbanza-site.ts) son los planos y [barbanza.ts](src/norte/barbanza.ts), la obra: puertos de A Pobra, Cabo de Cruz, Escarabote, Rianxo y Bodión. Bordes de muelles y diques, naves, rampas y barcos abarloados, leídos en la ortofoto de 2023 y en el relieve de 2 m; pantalanes y luces, de © colaboradores de OpenStreetMap, ODbL. El sitio y el largo de las filas de barcos son los de la foto; cada barco suelto, su color, las alturas de las naves y las puertas son decorado. Las dos balizas de la bocana de Rianxo están en su sitio, pero no se encontró su ritmo y no se encienden. Los cinco retales de relieve salen de `python3 barbanza.py <trabajo>/sectores`: devuelve al mar el terreno al pie de los muelles y debajo de los diques, que se levantan enteros en el código.
+
 ### Añadir o completar una zona
 
 Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca. El tipo está en [zone.ts](src/norte/zone.ts).
