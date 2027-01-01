@@ -46,6 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
+| N1 · PER: marcas de día, señales acústicas, cruces con barcos a motor y canales angostos | `src/per-cruces*.ts`, `src/per-marcas*.ts` (nuevo), `src/per-screen.ts` si hace falta, `tests/per-*.test.mjs`, `scripts/per/`. En `main.ts` e `index.html`, solo el enganche junto a los cruces del PER | `marcas-senales-canales` | En marcha desde el 1 de enero de 2027, 11:50 UTC |
 
 ### Tareas disponibles
 
@@ -53,7 +54,6 @@ Salen de [PENDIENTES](PENDIENTES.md). Ninguna está empezada. Al empezar una, pa
 
 | | Tarea | Archivos | Cruce con Codex |
 | --- | --- | --- | --- |
-| N1 | PER: marcas de día, señales acústicas, motor y canales estrechos | Módulo nuevo, `src/per-cruces*.ts` | Solo el enganche |
 | N2 | PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts` | Ninguno |
 | N3 | PER: resto de la unidad 1 y preguntas de test | `src/per.ts`, `src/per-screen.ts`, módulo nuevo | Ninguno |
 | N4 | Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts` | Enganche en `main.ts` |
