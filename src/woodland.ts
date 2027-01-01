@@ -18,7 +18,7 @@ import {inRegion,region} from './martino-field.ts'
 import {isleWood} from './martino-woods.ts'
 import {rubble,scannedRocks} from './martino-stone.ts'
 
-type Detail=(x:number,z:number)=>{tile:string,step:number|undefined}
+type Detail=(x:number,z:number)=>{tile:string,step:number|undefined,ground?:number}
 export function woodlands(scene:T.Scene,plates:readonly Photo[],
   height:(x:number,z:number)=>number,detailAt:Detail){
   const {geometry,material}=stand()
@@ -85,7 +85,8 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
   function dress(){
     let built=false
     for(const hill of hills){
-      const step=detailAt(hill.x+2048,hill.z+2048).step,close=step===8||step===32
+      // Una franja de roca en el centro de la tesela no dice a qué distancia está.
+      const at=detailAt(hill.x+2048,hill.z+2048),step=at.ground??at.step,close=step===8||step===32
       const shown=close||step===64
       if(hill.total<0){
         // One tile per frame: no visible pause when a new shore comes near.

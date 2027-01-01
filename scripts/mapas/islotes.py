@@ -71,7 +71,7 @@ def talla(r, suelo, fuerza, estratos):
     h = map_coordinates(r, (f + dz * p / 2, c + dx * p / 2), order=1, mode='nearest')
     rota = np.clip((cuesta - .22) / .5, 0, 1) * orilla * (.35 + .65 * fuerza)
     h += rota * (1.3 * canal(9, 7) + 1.2 * canal(4, 12) + .8 * ruido(forma, 2.2, 8) - .2)
-    if estratos:
+    if np.any(estratos):
         # Bancos de arenisca: escalones de unos 2,4 m en lo empinado.
         q = h / 2.4 + .5 * ruido(forma, 40, 9); base = np.floor(q); u = q - base
         k = np.clip((cuesta - .3) / .5, 0, 1) * estratos * orilla

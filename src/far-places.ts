@@ -8,6 +8,7 @@ import {stamped} from './assets.ts'
 import {geodata,type Far} from './world.ts'
 import type {P} from './formentera-site.ts'
 import type {Skyline} from './coast-light.ts'
+import {clothGeometry,dice,person,type People} from './beach-people.ts'
 
 // What tells one town of Creus or Ibiza from the next: the castle of the
 // Trinitat over Roses, the tower of Llançà, the white church of the Puig de
@@ -39,7 +40,7 @@ export function readPromenade({palmeras:p,sombrillas:s}:Promenade){
 }
 const rnd=(a:number,b:number)=>Math.abs(Math.sin(a*12.9898+b*78.233)*43758.5453)%1
 
-export function places(scene:T.Scene,far:Far,height:Height,sky:T.Color){
+export function places(scene:T.Scene,far:Far,height:Height,sky:T.Color,people?:People){
   const pads:{x:number,z:number,r:number}[]=[],skyline:Skyline[]=[],sites:{group:T.Object3D,x:number,z:number,reach:number}[]=[]
   const place=(group:T.Object3D,x:number,z:number,reach:number)=>{group.visible=false;scene.add(group);sites.push({group,x,z,reach})}
   const plain=(color:number,roughness=.92)=>new T.MeshStandardMaterial({color,roughness,side:T.DoubleSide})
@@ -179,7 +180,7 @@ export function places(scene:T.Scene,far:Far,height:Height,sky:T.Color){
   // Palms and parasols arrive when the boat comes near, in squares of 240 m.
   let asked=false
   const groves:{group:T.Object3D,x:number,z:number,reach:number}[]=[]
-  const near=far.id==='creus'?[[-8800,2900],[-10200,-9600]]:[[10600,-6800],[9290,-21130]]
+  const near=far.id==='creus'?[[-8800,2900],[-10200,-9600],[-13680,16150],[-12500,17700],[-7000,25700]]:[[10600,-6800],[9290,-21130],[-15060,-2250],[-16060,700],[-16030,3350],[-15300,-1125],[-14745,-5370],[-12250,-5190],[-10355,-8030],[10990,-20875],[9575,-21566],[15770,-17310],[2630,-17825],[15895,-14820],[15090,-10610],[14830,-9780],[12720,-8120],[9500,-3660],[-8150,5770]]
   async function plant(){
     const r=await fetch(stamped(geodata+'paseos.json'))
     if(!r.ok)throw Error(String(r.status))
@@ -203,10 +204,18 @@ export function places(scene:T.Scene,far:Far,height:Height,sky:T.Color){
       o.position.set(x,height(x,z)-.15,z);o.rotation.set(0,rnd(x,z)*6.28,0);o.scale.set(9.5,h*1.02,9.5)
       return .8+.35*rnd(z,x)
     })
+    // Somebody on one bed in three, over its mattress.
+    if(people)for(const {x,z,turn} of shades){
+      const roll=dice(Math.round(x*7+z*13))
+      for(const s of [-1,1])if(roll()<.34&&height(x,z)>.35){
+        const u=s*.95,v=.35,c=Math.cos(turn),q=Math.sin(turn)
+        people.add(person(roll()<.7?'boca-arriba':'boca-abajo',x+c*u+q*v,z-q*u+c*v,turn+(roll()-.5)*.1,roll,.38))
+      }
+    }
     const pole=plain(0x9c8a6c,.9),thatch=plain(0xa88f63,1),cloth=plain(0xf1eee4,.9),bed=plain(0xeeece4,.8)
     const beds=new T.BoxGeometry(.66,.1,1.9).translate(0,.33,0),pair=[-1,1].map(s=>beds.clone().translate(s*.95,0,.35))
     for(const woven of [true,false])strew(shades.filter(s=>s.thatch===woven),[
-      [woven?new T.ConeGeometry(1.3,.75,9,1,true).translate(0,2.35,0):new T.ConeGeometry(1.25,.5,8,1,true).translate(0,2.25,0),woven?thatch:cloth],
+      [woven?new T.ConeGeometry(1.3,.75,9,1,true).translate(0,2.35,0):clothGeometry('sombrilla').scale(1.2,1.08,1.2),woven?thatch:cloth],
       [new T.CylinderGeometry(.04,.04,2.3,5).translate(0,1.15,0),pole],...pair.map(g=>[g,bed] as const)
     ],900,({x,z,turn})=>{o.position.set(x,height(x,z),z);o.rotation.set(0,turn,0);o.scale.setScalar(1);return .85+.2*rnd(x,z)})
   }

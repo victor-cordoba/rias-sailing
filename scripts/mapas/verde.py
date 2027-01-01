@@ -28,7 +28,7 @@ def orilla(m, d, t):
     return np.kron(e[n:-n, n:-n], np.ones((4, 4), 'f4'))
 
 def tesela(q):
-    nombre, d, t = q; m = MAPAS[nombre]; azar = np.random.default_rng(int(t.replace('-', '')) + 11); x0, z0 = m.esquina(t)
+    nombre, d, t = q; m = MAPAS[nombre]; azar = np.random.default_rng(int(t.replace('-', '').replace('n', '9')) + 11); x0, z0 = m.esquina(t)
     v, casa = (np.load(d / f'{t}-{k}.npy').astype('f4') for k in ('verde', 'casas'))
     y = np.fromfile(d / f'{t}-juego.f32', 'f4').reshape(1024, 1024).repeat(2, 0).repeat(2, 1)
     mar = orilla(m, d, t).repeat(2, 0).repeat(2, 1)
