@@ -577,11 +577,11 @@ En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto a�
 
 Las 1.509 casas del rectángulo X −1150 a 1100, Z −1700 a 700 no salen de los archivos generales: van en `cadaques.json`, cada una con su planta de OpenStreetMap (ODbL), la altura del modelo de edificación MDSnE2.5 del IGN y el color de su tejado en la PNOA (CC BY 4.0 scne.es). Las copas de olivos y pinos, en `cadaques-arboles.bin`, se leen en la misma foto y en el modelo de vegetación MDSnV2.5.
 
-La iglesia de Santa Maria, la torre de Es Baluard, los muros del paseo y la casa de Dalí se modelan en [cadaques-sights.ts](src/cadaques-sights.ts), con la planta de la foto aérea y los alzados de fotografías de Wikimedia Commons, que solo se usaron para mirar. Ventanas, balcones, contraventanas, chimeneas y barcas varadas son decorado.
+La iglesia de Santa Maria, la torre de Es Baluard, los muros del paseo y la casa de Dalí se modelan en [cadaques-sights.ts](src/cadaques-sights.ts), con la planta de la foto aérea y los alzados de fotografías de Wikimedia Commons, que no se usan en el juego. Ventanas, balcones, contraventanas, chimeneas y barcas varadas son decorado.
 
 Para repetirlo, en `scripts/mapas/`: `suelo.mjs`, `cadaques.py` y `cadaques_arboles.py`.
 
-**Dalt Vila y el puerto de Ibiza.** El recinto amurallado, La Marina y Sa Penya llevan la planta de cada edificio y de cada lienzo de muralla de OpenStreetMap (ODbL, también `dalt-vila.json`), suelo de 3 m sacado del MDT02, altura de cubiertas del modelo de superficies de edificación de 2,5 m (MDSnE) y foto PNOA, todo del IGN, CC BY 4.0 scne.es. El adarve del baluarte de Santa Llúcia, que el MDT recorta, los colores, las ventanas, el alzado de la catedral, la estación de Botafoc, los ferris, los yates y las palmeras son interpretación a partir de fotografías de Wikimedia Commons, que no se distribuyen. Los barcos no llevan marcas de ninguna naviera.
+**Dalt Vila y el puerto de Ibiza.** El recinto amurallado, La Marina y Sa Penya llevan la planta de cada edificio y de cada lienzo de muralla de OpenStreetMap (ODbL, también `dalt-vila.json`), suelo de 3 m sacado del MDT02, altura de cubiertas del modelo de superficies de edificación de 2,5 m (MDSnE) y foto PNOA, todo del IGN, CC BY 4.0 scne.es. El adarve del baluarte de Santa Llúcia, que el MDT recorta, los colores, las ventanas, el alzado de la catedral, la estación de Botafoc, los ferris, los yates y las palmeras son interpretación a partir de fotografías de Wikimedia Commons, que no van en el juego. Los barcos no llevan marcas de ninguna naviera.
 
 Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan el MDT02 a 2 m (`fino-*.bin`) y su foto del PNOA. El vuelo ve las paredes desde arriba y las da lisas: las canales y los bancos de roca de menos de 20 m son una interpretación hecha mirando fotos. La silueta y las cimas son las del IGN. Los hoteles de Sant Antoni (`antoni.json`) tienen la planta y los pisos de OpenStreetMap, ODbL; balcones, ventanas, colores y palmeras son decorado, igual que el detalle del faro de ses Coves Blanques, la iglesia y el Huevo de Colón.
 
@@ -591,3 +591,5 @@ Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan
 - Muelles, edificios del puerto, torre de s’Espalmador, molino de sal y posición de faros y balizas: © colaboradores de OpenStreetMap, ODbL.
 - Alturas y franjas de los faros des Penjats, d’en Pou y de la Savina: [farsdebalears.com](https://www.farsdebalears.com). Su alzado se hizo mirando fotos, que no están en el repositorio.
 - Son decorado los barcos de línea, sin marca real, los puestos, las farolas, las sombrillas, los barcos amarrados y las fachadas.
+
+Algunas de esas fotos de Wikimedia Commons se enseñan recortadas, al lado del juego, en las [páginas de localizaciones](docs/localizaciones/README.md), con su autor y su licencia en [Fotos y licencias](docs/localizaciones/fotos-y-licencias.md). En el juego no hay ninguna.
