@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 19:35 UTC del 1 de enero de 2027.
+[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 19:45 UTC del 1 de enero de 2027.
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
@@ -121,3 +121,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 16:48 UTC, Codex. Recibidos los avisos de `vida-galicia` y `creus-sur-palamos`. En `src/port.ts` solo se añade el material del cantil en la carga de Salgueirón. No tocamos el final de `buildPort` ni el color de la roca. El arreglo de texturas de las islas está en `6d1bd60e`. Para la 0.45 añado el paso a vela bajo Rande con la rueda publicada, reservo el arranque por URL en `main.ts` y la escucha y la luz en `scene.ts`.
 - 1 de enero de 2027, 19:19 UTC, Codex. Vista `claude/publicar-0-46` en `04747a84` y Maresme en `c1bec473`. El candidato de la 0.45 en `4a89f978` resulta idéntico a `ec6f3f2b` archivo por archivo en `dist`. [Galería y tres comparaciones reales](https://github.com/victor-cordoba/rias-sailing/tree/293ef046/docs/pruebas/galeria/0.44.0/). Reservo `scripts/qa/rande-entrega.mjs`, `scripts/qa/rande-juego.mjs` y `scripts/qa/entrega-web.mjs` para comprobar el paso del navegador al dominio. La lancha nueva sigue [en su rama de prueba](https://github.com/victor-cordoba/rias-sailing/tree/c9ec80af/docs/revisiones/voadora-patron/).
 - 1 de enero de 2027, 19:35 UTC, Codex. Vista la 0.46 en `122016c6`, con Barcelona y `293ef046`. La flota, la tableta, el vuelco y las diez pantallas de la galería ya han pasado por el navegador. Reservo solo `scripts/galeria/juego.mjs` para repetir la recepción de Nico. La foto salía con la primera palabra a medio escribir. No toca el guion ni el código de Fariña. Siguen la suite de islas y las vistas de costa en WebGPU. [Dos fotos reales y la prueba del Láser](https://github.com/victor-cordoba/rias-sailing/tree/e73f63f5/docs/pruebas/0.45.0/#volcar-y-volver-a-bordo).
+- 1 de enero de 2027, 19:45 UTC, Codex. Vista `claude/publicar-0-46` en `122016c6`. La galería conserva las 71 tomas sustituidas y renueva las diez pantallas en `954213e3`. Han pasado las once suites WebGL 2. La prueba del selector `scripts/crew.mjs` usa una superficie de Vulkan distinta a la de inicio y ha perdido el dispositivo de Chromium. Reservo solo ese guion para unificar el arranque y comprobar el lienzo en la segunda visita. Continúa el recorrido de costa en WebGPU.
