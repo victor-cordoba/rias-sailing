@@ -1,5 +1,4 @@
 import {far,galicia} from './world.ts'
-import {buildFar,worksOf} from './far-coast.ts'
 import {underSpan} from './coruxo-light.ts'
 import {bar,barY,shaft,traveller} from './cat-rig.ts'
 import {swimmer} from './swimmer.ts'
@@ -136,7 +135,8 @@ export async function makeScene(){
   let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil,coruxo:typeof samil
   const beach=galicia?rodeira(scene,land):undefined
   const drains=galicia?salgueironWater(scene,land):undefined
-  const harbour=far?buildFar(scene,far,land,sky,await worksOf(),portObstacles):buildPort(scene,land,sky)
+  const abroad=far?await import('./far-map.ts'):undefined
+  const harbour=far&&abroad?abroad.buildFar(scene,far,land,sky,await abroad.worksOf(),portObstacles):buildPort(scene,land,sky)
   // Chosen by the eye that draws, also when a capture moves the camera last.
   let tideOfFleet=0
   scene.onBeforeRender=(_renderer,_scene,eye)=>{if(eye===camera)harbour.moored.update(camera,tideOfFleet)}

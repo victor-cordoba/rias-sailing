@@ -32,19 +32,29 @@ function read(view:DataView,sheet:boolean) {
   const count = width * rows
   // VIG2 keeps decimetres over -10 m, from the 2 m relief of the Xunta, with
   // a submerged slope that places the shoreline between two vertices.
-  const fine=view.getUint32(0)===0x56494732,unit=fine?.1:1
+  // VIG3 and VIG4 are both again, each height told from the plane of its three
+  // neighbours already read: the same numbers in fewer bytes (scripts/arranque).
+  const kind=view.getUint32(0)-0x56494731,plane=kind>1,fine=kind%2===1,unit=fine?.1:1
   const signed=fine?new Float32Array(count):undefined
-  if (!fine&&view.getUint32(0) !== 0x56494731 || !step || view.byteLength !== 20 + count * 2) {
+  if (kind<0||kind>3 || !step || view.byteLength !== 20 + count * 2) {
     throw new Error('Tesela VIG1 inválida')
   }
   // The sheets of their own file keep one array: below zero it is sea.
   const land = sheet&&signed?signed:new Float32Array(count)
-  let y = 0,peak=0
+  let y = 0,peak=0,corner=0
+  const row=new Int32Array(plane?width:0)
   const packed=new Uint8Array(view.buffer,view.byteOffset)
   for (let i = 0; i < count; i++) {
-    if (i % width === 0) y = 0
+    const column=i%width
+    if(!column)y=corner=0
     const v = packed[20+i] | (packed[20+count+i] << 8)
     y += (v >>> 1) ^ -(v & 1)
+    if(plane){
+      const above=row[column]
+      y+=above-corner
+      corner=above
+      row[column]=y
+    }
     if(y<0||y*unit>2000)throw Error('Cota VIG1 fuera de rango')
     if(signed)signed[i]=y*unit-10
     if(land!==signed)land[i] = signed?Math.max(0,signed[i]):y
@@ -97,8 +107,20 @@ function districtGrid(base:Grid,source:'san-simon'|'samil'|'vao'|'paseo',
   return grid(x0,z0,step,width,rows,land,surface,peak,source,joints)
 }
 
-export async function coastField(encoded:string,detail:string){
-  const [base,...patches]=await Promise.all([encoded,...detail.trim().split(/\s+/)].map(decode))
+/** Several sheets in one file: «FIN1», how many, the size of each, and they. */
+export function unbundle(file:ArrayBuffer){
+  const view=new DataView(file),count=view.getUint32(4,true),sheets:Uint8Array<ArrayBuffer>[]=[]
+  if(view.getUint32(0)!==0x46494e31)throw Error('Relieve inválido')
+  for(let i=0,at=8+4*count;i<count;i++){
+    const size=view.getUint32(8+4*i,true)
+    sheets.push(new Uint8Array(file,at,size))
+    at+=size
+  }
+  return sheets
+}
+
+export async function coastField(encoded:string|Uint8Array<ArrayBuffer>,detail:string|readonly Uint8Array<ArrayBuffer>[]){
+  const [base,...patches]=await Promise.all([encoded,...typeof detail==='string'?detail.trim().split(/\s+/):detail].map(decode))
   if(base.step!==32)throw Error('Paso de la ría inválido')
   if(base.contains(terminal.x,terminal.z)){
     for(let z=928;z<=1504;z+=base.step)for(let x=-2912;x<=-1888;x+=base.step){

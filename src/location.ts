@@ -37,7 +37,11 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     base.height=Math.ceil(sheet.depth/scale)+1
     drawn.set(sheet,base)
     const brush=base.getContext('2d')!,map=brush.createImageData(base.width,base.height)
-    for(let y=0;y<base.height;y++)for(let x=0;x<base.width;x++){
+    // By squares of a kilometre: on the maps with relief of 2 m each of its
+    // pieces opens once, and not once for every row.
+    const part=26
+    for(let b=0;b<base.height;b+=part)for(let a=0;a<base.width;a+=part)
+    for(let y=b;y<Math.min(b+part,base.height);y++)for(let x=a;x<Math.min(a+part,base.width);x++){
       const level=height(sheet.x+x*scale,sheet.z+y*scale)
       if(level>0){
         const i=(y*base.width+x)*4

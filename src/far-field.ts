@@ -5,9 +5,9 @@ import {coastStrips} from './poniente-land.ts'
 // and fine grids of 8 m, each inside one tile (scripts/mapas/relieve.py).
 // Both hold decimetres with a submerged slope, so the shoreline falls where
 // OpenStreetMap draws it. Same shape as the relief of the Rías.
-export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string,rock:Uint8Array<ArrayBuffer>[]=[],coasts:{name:string,bytes:Uint8Array<ArrayBuffer>}[]=[]){
+export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string|readonly Uint8Array<ArrayBuffer>[],rock:Uint8Array<ArrayBuffer>[]=[],coasts:{name:string,bytes:Uint8Array<ArrayBuffer>}[]=[]){
   // One array for each grid: the south of Creus doubled what stays in memory.
-  const [base,...patches]=await Promise.all([sheet(relief),...fine.trim().split(/\s+/).filter(Boolean).map(t=>sheet(Uint8Array.from(atob(t),c=>c.charCodeAt(0))))])
+  const [base,...patches]=await Promise.all([sheet(relief),...(typeof fine==='string'?fine.trim().split(/\s+/).filter(Boolean).map(t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0))):fine).map(sheet)])
   if(base.step!==32)throw Error('Paso del mapa inválido')
   const stride=1+Math.floor((base.east-base.x0)/4096),index=new Map<number,Grid[]>()
   const keyAt=(x:number,z:number)=>Math.floor((x-base.x0)/4096)+stride*Math.floor((z-base.z0)/4096)
