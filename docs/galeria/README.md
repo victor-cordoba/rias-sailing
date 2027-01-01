@@ -1,10 +1,10 @@
 # Galería
 
-Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 80 imágenes. Pulsa una foto para verla en grande.
+Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 86 imágenes. Pulsa una foto para verla en grande.
 
-Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versión 0.30.0, que trae la espuma suave pegada al casco y la estela más marcada. Las dos del barco amarrado se repitieron con la 0.31.0. Las de inicio, selector y Fariña Express son de la 0.26.0. La 0.32.0 no cambia ninguna de estas tomas y aún no tiene fotos propias del fondeo de noche. La 0.33.0 cambia la luz de la puesta de sol: las fotos con esa luz son anteriores y salen con el mar más violeta. La 0.34.0 cambia también la luz del amanecer y de la tarde: las fotos con esas luces, que son la mayoría, son anteriores y salen con el barco y la tripulación más planos. La 0.35.0 no cambia ninguna toma: el tiempo real viene apagado. Las del apartado Escuela son de la 0.36.0, salvo Orión, el astrolabio y la navegación nocturna (0.37.0), las partes del barco (0.31.0) y el cruce (0.33.0). La de Orión es una captura del juego; las verticales son fotogramas de los vídeos de prueba en un móvil simulado y `juego.mjs` no las repite. La 0.36.0 cambia el cielo de noche, con más estrellas y planetas: las fotos nocturnas son anteriores. La 0.37.0 redondea las estrellas y ajusta su brillo y su color: las tomas de la Polar y de Aldebarán aún llevan las de antes.
+Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versión 0.30.0, que trae la espuma suave pegada al casco y la estela más marcada. Las dos del barco amarrado se repitieron con la 0.31.0. Las de inicio, selector y Fariña Express son de la 0.26.0. La 0.32.0 no cambia ninguna de estas tomas y aún no tiene fotos propias del fondeo de noche. La 0.33.0 cambia la luz de la puesta de sol: las fotos con esa luz son anteriores y salen con el mar más violeta. La 0.34.0 cambia también la luz del amanecer y de la tarde: las fotos con esas luces, que son la mayoría, son anteriores y salen con el barco y la tripulación más planos. La 0.35.0 no cambia ninguna toma: el tiempo real viene apagado. Las del apartado Escuela son de la 0.36.0, salvo Orión, el astrolabio y la navegación nocturna (0.37.0), las partes del barco (0.31.0) y el cruce (0.33.0). La de Orión es una captura del juego; las verticales son fotogramas de los vídeos de prueba en un móvil simulado y `juego.mjs` no las repite. La 0.36.0 cambia el cielo de noche, con más estrellas y planetas: las fotos nocturnas son anteriores. La 0.37.0 redondea las estrellas y ajusta su brillo y su color, y la 0.38.0 las afina: las de Orión, la Polar, Aldebarán y el astrolabio ya se han rehecho con ella. Las de Mapas nuevos son de la 0.38.0.
 
-[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Encuentros](#encuentros) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles) · [Escuela](#escuela)
+[Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Mapas nuevos](#mapas-nuevos) · [Encuentros](#encuentros) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles) · [Escuela](#escuela)
 
 ## Tripulación
 
@@ -105,6 +105,23 @@ Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versi
 </tr>
 <tr>
 <td width="50%"><a href="atraque-vigo-popa.jpg"><img src="atraque-vigo-popa.jpg" alt="El Oceanis amarrado de popa en el Náutico de Vigo, con sus dos amarras y la guía a proa"></a><br><sub>El Oceanis amarrado de popa en el Náutico de Vigo, con sus dos amarras y la guía a proa</sub></td>
+</tr>
+</table>
+
+## Mapas nuevos
+
+<table>
+<tr>
+<td width="50%"><a href="mapa-cadaques.jpg"><img src="mapa-cadaques.jpg" alt="Cadaqués y su iglesia desde la bahía"></a><br><sub>Cadaqués y su iglesia desde la bahía</sub></td>
+<td width="50%"><a href="mapa-portlligat.jpg"><img src="mapa-portlligat.jpg" alt="La casa de Dalí en Portlligat, al amanecer"></a><br><sub>La casa de Dalí en Portlligat, al amanecer</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="mapa-creus.jpg"><img src="mapa-creus.jpg" alt="El Cap de Creus y su faro"></a><br><sub>El Cap de Creus y su faro</sub></td>
+<td width="50%"><a href="mapa-dalt-vila.jpg"><img src="mapa-dalt-vila.jpg" alt="Dalt Vila y sus murallas desde el puerto"></a><br><sub>Dalt Vila y sus murallas desde el puerto</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="mapa-vedra.jpg"><img src="mapa-vedra.jpg" alt="Es Vedrà"></a><br><sub>Es Vedrà</sub></td>
+<td width="50%"><a href="mapa-ons.jpg"><img src="mapa-ons.jpg" alt="El muelle de Ons, con sus casas"></a><br><sub>El muelle de Ons, con sus casas</sub></td>
 </tr>
 </table>
 
@@ -249,7 +266,8 @@ Son capturas del juego con WebGL 2 por software, en calidad Cine y a 1600 × 900
 1. `npx vite --host 127.0.0.1 --port 5191 --strictPort`
 2. `node scripts/galeria/fotos.mjs` hace las tomas con cámara libre de [tomas.json](tomas.json). Con nombres detrás, solo esas.
 3. `node scripts/galeria/juego.mjs` hace las pantallas del juego de [pantallas.json](pantallas.json): inicio, selector y Fariña Express.
-4. Pon al día [nota.md](nota.md) o bórrala si ya no hace falta.
-5. Mira cada foto antes de guardarla y, al terminar, `node scripts/galeria/indice.mjs` vuelve a escribir esta página.
+4. Las de «Mapas nuevos» salen de `scripts/mapas/vistas.mjs`, con las cámaras guardadas en [mapas.json](mapas.json).
+5. Pon al día [nota.md](nota.md) o bórrala si ya no hace falta.
+6. Mira cada foto antes de guardarla y, al terminar, `node scripts/galeria/indice.mjs` vuelve a escribir esta página.
 
 Una foto nueva es una entrada nueva en `tomas.json`: salida o posición, barco, patrón, rumbo, viento, luz y cámara. Las claves están explicadas en [TOMAS.md](TOMAS.md).

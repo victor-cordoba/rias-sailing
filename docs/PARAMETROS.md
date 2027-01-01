@@ -28,6 +28,7 @@ Todas usan Chromium con WebGL 2 por software. Las de `dist` necesitan `npm run p
 | [rescue.mjs](../scripts/rescue.mjs) | `dist` | Vuelco y adrizado con el dedo | |
 | [crew.mjs](../scripts/crew.mjs) | `dist` | Selector de tripulantes | `ancho alto`, `WEBGPU=1` |
 | [mapas/vistas.mjs](../scripts/mapas/vistas.mjs) | Desarrollo | Capturas con la cámara donde se pida en Cap de Creus o Ibiza, para compararlas con fotos reales | `vistas.json carpeta [vista…]`, `MAPA=eivissa`, `SIZE`, `WEBGPU=1`, `CALIDAD`, `ESPERA` |
+| [mapas/cambio.mjs](../scripts/mapas/cambio.mjs) | `dist` | Cambia de mapa desde Ajustes, zarpa en Cap de Creus y en Ibiza, vuelve a las Rías y comprueba que su travesía sigue guardada | `carpeta ancho alto`, `WEBGPU=1`, `SALIDA=dirección` |
 | [per/alumno.mjs](../scripts/per/alumno.mjs) | Desarrollo | Un alumno hace las cuatro lecciones del entrenamiento PER y comprueba que el progreso se guarda | `ancho alto`, `WEBGPU=1`, `FALLOS=1`, `CAPTURAS=carpeta`, `TODAS=1`, `SOLO=lección`, `BARCO` |
 | [per/cruces.mjs](../scripts/per/cruces.mjs) | Desarrollo | Un alumno hace las tres lecciones de cruces entre veleros del entrenamiento PER, comprueba que el otro velero y los botones se ven y que el progreso se guarda | `ancho alto`, `WEBGPU=1`, `FALLOS=1`, `CAPTURAS=carpeta`, `TODAS=1`, `DESDE=lección`, `ESPERA=ms`, `BARCO` |
 | [per/cruces-video.mjs](../scripts/per/cruces-video.mjs) | Desarrollo | Graba un cruce de cada lección fotograma a fotograma, con el reloj de la página a paso fijo, para montar el vídeo con ffmpeg | `carpeta fps`, `WEBGPU=1` |

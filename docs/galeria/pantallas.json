@@ -17,5 +17,11 @@
 "escuela-partes":{"grupo": "Escuela", "pie": "Entrenamiento PER: las partes del barco"},
 "escuela-cruce":{"grupo": "Escuela", "pie": "Entrenamiento PER: quién cede el paso"},
 "escuela-carta":{"grupo": "Escuela", "pie": "Entrenamiento PER: trazar un rumbo en la carta"},
-"escuela-demora":{"grupo": "Escuela", "pie": "Entrenamiento PER: una demora al Faro de Cíes"}
+"escuela-demora":{"grupo": "Escuela", "pie": "Entrenamiento PER: una demora al Faro de Cíes"},
+"mapa-cadaques":{"grupo": "Mapas nuevos", "pie": "Cadaqués y su iglesia desde la bahía"},
+"mapa-portlligat":{"grupo": "Mapas nuevos", "pie": "La casa de Dalí en Portlligat, al amanecer"},
+"mapa-creus":{"grupo": "Mapas nuevos", "pie": "El Cap de Creus y su faro"},
+"mapa-dalt-vila":{"grupo": "Mapas nuevos", "pie": "Dalt Vila y sus murallas desde el puerto"},
+"mapa-vedra":{"grupo": "Mapas nuevos", "pie": "Es Vedrà"},
+"mapa-ons":{"grupo": "Mapas nuevos", "pie": "El muelle de Ons, con sus casas"}
 }
