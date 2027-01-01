@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.44.0 · 4 boats · 104 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.45.0 · 4 boats · 104 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -102,6 +102,19 @@ There is no damage and nothing breaks. If you hit the shore, pull the lever back
 <a name="costa"></a>
 
 ## From San Simón to Baiona
+
+### Under Rande at the wheel
+
+[**Take the helm of El Kraken at sunset**](https://sailing.victorcordoba.com/?experiencia=rande) · [Start with free look](https://sailing.victorcordoba.com/?experiencia=rande&mirada=libre)
+
+The Oceanis 34.1 is already under sail. Hold your course towards San Simón and watch the bridge shadow sweep across the deck. With sound on, turn your head to hear the lorries change sides. Drag the wheel to steer or swipe across the sky to look around.
+
+| Rande on the Ría de Vigo | The same structure in the game |
+| :---: | :---: |
+| [![Photograph of the original bridge span from the water](docs/pruebas/bajo-rande/fotos/rande-2014.jpg)](https://commons.wikimedia.org/?curid=41954226) | [![The truss and the reflections of the two tower legs in the simulator](docs/revisiones/rande-espejo/eje.jpg)](https://sailing.victorcordoba.com/?experiencia=rande) |
+| [juantiagues, 2014](https://commons.wikimedia.org/?curid=41954226) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Including the outer lanes added later](docs/MAKING-OF.md#under-rande) |
+
+### From the Cíes to Monterreal
 
 [![A J/80 under spinnaker sails towards the Cíes islands with the sun setting behind them](docs/portada/puesta-cies.jpg)](https://sailing.victorcordoba.com/)
 
