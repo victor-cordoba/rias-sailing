@@ -13,6 +13,7 @@ import {bentNormal,rockFace} from './rock-face.ts'
 import {capes} from './coast-rocks.ts'
 import {strandMap} from './strand.ts'
 import {groundContact} from './ground-shade.ts'
+import {randeContact} from './rande-contacto.ts'
 import toralla from './toralla.b64?raw'
 import {torallaSand} from './toralla-site.ts'
 import {vaoSand,vaoDune} from './vao-site.ts'
@@ -719,6 +720,7 @@ export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof l
         for(const mesh of groups.values())mesh.visible=mesh===next
         if(d===1&&!fine.length)for(const patch of inserts){
           const mesh=harbourSurface(patch,tileMaterial,datum,light,sheet,wild)
+          if(name==='6-2'&&patch.x0===4320)randeContact(scene,patch,mesh)
           if(tileMaterial.map!==atlas)localUV(mesh.geometry,west,north)
           fine.push(mesh)
           scene.add(mesh)
