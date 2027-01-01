@@ -44,6 +44,7 @@ import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-m
 import {buildCangasQuay} from './cangas-quay.ts'
 import {towerCangas} from './cangas-baliza.ts'
 import {landingY,lanternAccess,lightCangas} from './cangas-baliza-site.ts'
+import {armourCangas} from './cangas-escollera.ts'
 import {domaio} from './domaio.ts'
 import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows,portPaint} from './quay-finish.ts'
 import {crown,species} from './trees.ts'
@@ -723,7 +724,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // Cangas. PNOA crop of the Work JPEG, checked against the terrain.
   // The entrance is north of the eastern head, not south of the marina.
   seed=41219
+  const armour=armourCangas(batches.rock,batches.rubble,boulder,finish.level)
   for(const {a,b} of dikeCangas)breakwater(a.x,a.z,b.x,b.z,true)
+  armour.arms()
   for(const {x,y,z,a,b} of abutment(height)){
     pose.position.set(x,y,z)
     pose.rotation.set(b,a*4.6,1.18*b-.5)
@@ -749,6 +752,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     pose.scale.set(1.68,3.18,1.65)
     add('rock',i%3?0x51554f:0x7c7363)
   }
+  armour.head()
   // La torre está unos metros antes de las últimas piedras del morro.
   // Un pequeño rellano sobre la escollera une la señal con el paseo.
   const lampLanding=area(lightCangas.x,lightCangas.z,lanternAccess.angle)
@@ -1450,7 +1454,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const geometry=kind==='wall'?wallGeometry(list):kind==='house'||kind==='facade'||kind==='gallery'?
         frontageGeometry(list,kind):kind==='tree'||kind==='crown'?
         species(geometries[kind],list.map(upright),({x,z})=>Math.abs(Math.round(x+z))%2):geometries[kind]
-      const mesh=new T.InstancedMesh(geometry,materials[kind],list.length)
+      const stone=kind==='rock'||kind==='rubble'?armour.batch(kind,list):undefined
+      const mesh=new T.InstancedMesh(stone?.geometry??geometry,stone?.material??materials[kind],list.length)
       if(list[0].floating)floaters.push(mesh)
       mesh.name=districtName+' · '+kind
       list.forEach(({matrix,color:tint},i)=>{
