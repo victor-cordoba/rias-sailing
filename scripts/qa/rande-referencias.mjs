@@ -120,6 +120,19 @@ try{
       }
       return {cells,visible,triangles}
     }
+    function canopy(){
+      let trees=0,rotated=0
+      for(const m of env.scene.children){
+        if(!m.visible||!m.name?.startsWith('Arbolado · ')||!m.isInstancedMesh)continue
+        const data=m.instanceMatrix.array
+        for(let i=0;i<16*m.count;i+=16){
+          trees++
+          if(Math.abs(data[i+1])+Math.abs(data[i+2])+Math.abs(data[i+4])+
+             Math.abs(data[i+6])+Math.abs(data[i+8])+Math.abs(data[i+9])>1e-5)rotated++
+        }
+      }
+      return {trees,rotated}
+    }
     // homes() admits one new cell per update. Hold the simulation clock
     // and let the actual streaming code run, omitting only the GPU draws
     // of intermediate frames. Always verify the result with real frames.
@@ -141,7 +154,7 @@ try{
       const image=save?env.canvas.toDataURL('image/jpeg',.94):undefined
       if(cam.far!==58000||env.scene.fogNode!==fog||env.scene.getObjectByName('Inmersión')?.visible)throw Error('No se ha recuperado la cámara al salir del agua')
       return {image,...frame,seabed:save?groundAt(cam.position.x,cam.position.z,env.tide.level):undefined,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
-        wind:w.wind,from:w.from,sheet:w.sheet,level:env.tide.level,tiles:env.loaded(),homes:census(),stats:env.stats(),
+        wind:w.wind,from:w.from,sheet:w.sheet,level:env.tide.level,tiles:env.loaded(),homes:census(),canopy:save?canopy():undefined,stats:env.stats(),
         waiting:(onboard||bow)&&bodyPending(face),lod:terminal?.getCurrentLevel(),
         finish:terminal?.getObjectByName('Cajones')?.material?.type}
     }

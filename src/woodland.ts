@@ -1,11 +1,11 @@
 import * as T from 'three/webgpu'
 import {species,stand} from './trees.ts'
-import {outcrop,stoneMap} from './granite'
-import {coveCover} from './nosa'
-import {groundCover,type Cover} from './rodas-cover'
+import {outcrop,stoneMap} from './granite.ts'
+import {coveCover} from './nosa.ts'
+import {groundCover,type Cover} from './rodas-cover.ts'
 import {sheets,span,tileAt} from './sheets.ts'
 import type {Photo} from './chart-view.ts'
-import {groves,hillTrees,stands,type Woodlot} from './woodlots'
+import {groves,hillTrees,stands,type Woodlot} from './woodlots.ts'
 import {readTrees} from './real-trees.ts'
 import {isleTiles} from './coast-tiles.ts'
 import {stamped} from './assets.ts'
@@ -24,7 +24,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
   const canvas=document.createElement('canvas')
   const ctx=canvas.getContext('2d',{willReadFrequently:true})!
   const groups=new Map<string,Woodlot[]>()
-  const obj=new T.Object3D(),color=new T.Color()
+  const trunk=new T.Matrix4(),color=new T.Color()
   const lots:{mesh:T.InstancedMesh,x:number,z:number}[]=[]
   // PNOA colour is sampled once on the overview. Canvas origin is NW.
   function sampler(west:number,north:number,east:number,south:number){
@@ -67,11 +67,10 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
       h<8.4||w>h*1.75?3:Math.abs(Math.round(x*7+z*3))%3),material,sites.length)
     mesh.name='Arbolado · '+key
     sites.forEach(({x,z,y,h,w,tint},i)=>{
-      obj.position.set(x,y-h*.09,z)
-      obj.scale.set(w,h*1.12,w)
-      // No turn here: the stands face the eye in the shader.
-      obj.updateMatrix()
-      mesh.setMatrixAt(i,obj.matrix)
+      // A stand turns to face the eye in the shader. Never inherit the
+      // orientation of a boulder previously placed on the dunes of Rodas.
+      trunk.makeScale(w,h*1.12,w).setPosition(x,y-h*.09,z)
+      mesh.setMatrixAt(i,trunk)
       mesh.setColorAt(i,color.setHex(tint).multiplyScalar(.89+.23*Math.sin(x+z)))
     })
     mesh.computeBoundingSphere()
@@ -117,7 +116,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
   // Defer the island detail until the player reaches the fine tile.
   let cover:T.Group|undefined
   function buildCover(){
-    const group=new T.Group()
+    const group=new T.Group(),obj=new T.Object3D()
     group.name='Rodas y Nosa Señora · dunas, rocas y matorral'
     const {scrub,rocks}=groundCover(height)
     const cove=coveCover(height)
