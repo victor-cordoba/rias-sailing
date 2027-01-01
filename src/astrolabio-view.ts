@@ -4,7 +4,7 @@
 // Greenwich, object 42233): rim a quarter of the radius, arms 0.18, vanes at 0.6.
 // The model is ours. Millimetres here; the group is scaled to metres.
 import * as T from 'three/webgpu'
-import {float,normalView,positionView,texture,uniform,uv,vec3} from 'three/tsl'
+import {float,normalView,positionView,specularF90,texture,uniform,uv,vec3} from 'three/tsl'
 import {mergeVertices,toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
 
 const R=90,inner=66,arm=8,vane=54,hang=74
@@ -93,6 +93,14 @@ function plate(shape:T.Shape,thick:number,round:number,smooth=100){
   g.deleteAttribute('normal')
   const made=toCreasedNormals(mergeVertices(g,.001),42*rad),p=made.attributes.position,uv=new Float32Array(p.count*2)
   for(let i=0;i<p.count;i++){
+    // The two faces are flat up to their edge. Averaged with the edge, the
+    // long triangles of the face showed as facets under a low light.
+    const z=p.getZ(i)
+    // A hair of a dome, as cast metal filed by hand, lets the light run over it.
+    if(z<.001||z>thick-.001){
+      const up=z<.001?-1:1,nx=p.getX(i)/R*.16,ny=p.getY(i)/R*.16,l=Math.hypot(nx,ny,1)
+      made.attributes.normal.setXYZ(i,nx/l,ny/l,up/l)
+    }
     uv[i*2]=p.getX(i)/(R*2)+.5
     uv[i*2+1]=p.getY(i)/(R*2)+.5
   }
@@ -206,6 +214,13 @@ export function astrolabe(){
   const metal=(map:T.Texture,bump?:T.Texture)=>{
     const m=new T.MeshStandardNodeMaterial({map,roughnessMap:wear,roughness:.56,metalness:.92,bumpMap:bump??null,bumpScale:1.4})
     m.emissiveNode=lit(map,.85)
+    // Seen edge on, bare metal takes the white of the sky. Old bronze is dull
+    // there: without this the vanes and the inner edge looked like plaster.
+    const mirror=m.setupSpecular.bind(m)
+    m.setupSpecular=()=>{
+      mirror()
+      specularF90.assign(.3)
+    }
     return m
   }
   const face=metal(skin,relief),bare=metal(plain)

@@ -352,20 +352,39 @@ export function installAstrolabe(host:AstrolabeHost){
     sky.addColorStop(0,'#0a1730');sky.addColorStop(1,'#13243f')
     ctx.fillStyle=sky
     ctx.fillRect(0,0,n,n)
+    // A point with a soft glow that dies away little by little, as in the sky.
     const at=(x:number,y:number,magnitude:number,bright:boolean)=>{
-      const px=r+x*k,py=r-(y+off)*k,size=k*(bright?.3:Math.max(.07,.24-.034*magnitude))
-      const g=ctx.createRadialGradient(px,py,0,px,py,size*2.4)
-      g.addColorStop(0,'#fff');g.addColorStop(.22,bright?'#fff3d6':'#dbe6ff');g.addColorStop(.4,'#9db8ff44');g.addColorStop(1,'#9db8ff00')
+      const px=r+x*k,py=r-(y+off)*k,core=k*(bright?.17:Math.max(.075,.15-.016*magnitude)),out=core*(bright?8:6)
+      const g=ctx.createRadialGradient(px,py,0,px,py,out),tint=bright?'255,241,214':'205,220,255',power=bright?1:Math.max(.6,1.25-.1*magnitude)
+      for(let i=0;i<=12;i++){
+        const d=i/12,q=(d*out/core)**2
+        g.addColorStop(d,`rgba(${tint},${(power*Math.min(1,1.25*Math.exp(-q/2)+.2*(1+q/5)**-1.5)*(1-d*d)).toFixed(3)})`)
+      }
       ctx.fillStyle=g
-      ctx.beginPath();ctx.arc(px,py,size*2.4,0,7);ctx.fill()
+      ctx.beginPath();ctx.arc(px,py,out,0,7);ctx.fill()
     }
-    for(const q of near)at(q.x,q.y,q.magnitude,q.id==='polar')
-    // The vane, out of focus so close to the eye, lit by the lantern.
+    // The vane, out of focus so close to the eye, lit by the lantern. The
+    // other eye sees past it, so the stars are there too, to find the way.
     const hole=k*1.5
-    const metal=ctx.createRadialGradient(r,r,hole*.92,r,r,hole*1.9)
-    metal.addColorStop(0,'#c9974a00');metal.addColorStop(.12,'#c9974acc');metal.addColorStop(.42,'#8a642ccc');metal.addColorStop(.62,'#5b4120aa');metal.addColorStop(1,'#5b412000')
-    ctx.fillStyle=metal
-    ctx.beginPath();ctx.arc(r,r,hole*1.9,0,Math.PI*2);ctx.moveTo(r+hole*.92,r);ctx.arc(r,r,hole*.92,0,Math.PI*2,true);ctx.fill()
+    ctx.save()
+    ctx.beginPath();ctx.rect(0,0,n,n);ctx.arc(r,r,hole,0,Math.PI*2,true)
+    ctx.clip()
+    ctx.fillStyle='#24160ad0'
+    ctx.fillRect(0,0,n,n)
+    ctx.globalAlpha=.42
+    if(plate)ctx.drawImage(plate,40,60,230,230,0,0,n,n)
+    ctx.globalAlpha=1
+    const dark=ctx.createRadialGradient(r*.8,r*.7,hole*.6,r,r,r)
+    dark.addColorStop(0,'#1c120500');dark.addColorStop(1,'#0a0a10cc')
+    ctx.fillStyle=dark
+    ctx.fillRect(0,0,n,n)
+    ctx.restore()
+    // The edge of the hole catches the lantern and melts into the sky.
+    const lip=ctx.createRadialGradient(r,r,hole*.86,r,r,hole*1.3)
+    lip.addColorStop(0,'#e0ac5a00');lip.addColorStop(.3,'#e0ac5ab0');lip.addColorStop(.48,'#f0c67c90');lip.addColorStop(1,'#a8793500')
+    ctx.fillStyle=lip
+    ctx.beginPath();ctx.arc(r,r,hole*1.3,0,7);ctx.fill()
+    for(const q of near)at(q.x,q.y,q.magnitude,q.id==='polar')
     if(lesson!.help){
       ctx.font='600 '+n*.062+'px system-ui,sans-serif'
       ctx.fillStyle='#fff'
