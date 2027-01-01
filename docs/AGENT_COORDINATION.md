@@ -46,7 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
-| Norte del Cap de Creus: Llançà, Grifeu, Colera y Portbou hasta la frontera. Lo pide el propietario aunque la geografía sea de Codex | `src/world-creus.ts`, `src/world.ts`, `src/sheets.ts` y `src/far-land.ts` (solo la red de teselas), módulo nuevo `src/creus-frontera*.ts` con su enganche en `src/far-coast.ts`, `scripts/mapas/`, `public/geodata/creus/`, fotos de salida, pruebas propias | `creus-norte-portbou` | En marcha desde el 1 de enero de 2027, 13:10 UTC. No toca Galicia ni Ibiza |
+| Norte del Cap de Creus: Llançà, Grifeu, Colera y Portbou hasta la frontera. Lo pide el propietario aunque la geografía sea de Codex | `src/world-creus.ts`, `src/world.ts`, `src/sheets.ts` y `src/far-land.ts` (solo la red de teselas), módulo nuevo `src/creus-frontera*.ts` con su enganche en `src/far-coast.ts`, `scripts/mapas/`, `public/geodata/creus/`, fotos de salida, pruebas propias | `creus-norte-portbou` | Hecho y subido el 1 de enero de 2027, sin unir, sobre `main` 2aa01b4. 945 pruebas y compilación pasadas. También toca `src/far-crags.ts` (opción `hill`), `src/chart.ts` (créditos), `GEODATA.md` y `docs/localizaciones/`. No toca Galicia ni Ibiza. Sin probar en iPhone ni iPad. Quien publique: el mapa pasa de 12 a 16 salidas (README y `docs/portada/flota*.svg`) |
 
 ### Tareas disponibles
 
