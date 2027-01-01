@@ -7,6 +7,7 @@ import type {Run} from './express.ts'
 import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {planing} from './launch.ts'
 import {launchSeat} from './launch-seat.ts'
+import {launchHelm} from './launch-helm.ts'
 import {outboardLegs} from './launch-outboards.ts'
 import {launchSpray} from './launch-spray.ts'
 import {type State} from './sim.ts'
@@ -191,9 +192,11 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     if(people.has(chosen))shown=chosen
     for(const p of people.values())p.mesh.visible=crewed&&p===mine
     let face:{p:V,x:V,y:V,z:V}|undefined
-    if(mine){
-      const run={jet:false,steer:l.steer,speed:speed*1.3,landing:0,phase:'run'} as unknown as Run
-      const size=pilotScale(false),{frames,shafts}=pilotPose(run,s.time)
+    const run={jet:false,steer:l.steer,speed:speed*1.3,landing:0,phase:'run'} as unknown as Run
+    const size=pilotScale(false),pose=mine&&pilotPose(run,s.time)
+    if(dressed)launchHelm(hull,l.steer,size,pose,shown,mine)
+    if(mine&&pose){
+      const {frames,shafts}=pose
       if(shown==='gaspar'){
         const [x,y,z]=berths[0].speaker
         for(let i=0;i<4;i++)frames.push(turn([x/size,y/size,z/size]))
