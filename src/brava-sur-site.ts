@@ -21,6 +21,8 @@ const park=(n:number,across:number,x:number,z:number,ux:number,uz:number,vx:numb
 export const hauled:readonly Hauled[]=[
   // Tossa: two rows by the water and the boats under the terraces of the walls.
   ...park(9,9,-1346,4462,3.2,-1.5,0,0,.5),...park(5,5,-1343,4478,3.1,-1.8,0,0,.5),...park(8,4,-1438,4702,7.5,7,5,-5,.7),
+  // The ones that photographs show in the middle of the sand.
+  [-1384,4625,1.1,5.6],[-1389,4650,1.2,5],[-1397,4668,1,4.8],[-1375,4672,1.3,4.6],[-1362,4690,1.2,4.4],[-1404,4640,.9,5.2],
   // Sant Feliu: the yard of the sailing club.
   ...park(48,12,6953,-2303,5,.5,-.6,10.5,.1),
   // Light craft of Sant Pol, sa Caleta under the castle, Canyelles and Santa Cristina.
@@ -86,6 +88,9 @@ export const beaches:readonly (Beach&{name:string})[]=[
 // The Vila Vella of Tossa: crest of the wall and round towers, x, z and height
 // over the sea; the towers add their radius, and whether the crown juts out.
 export const wall:readonly (readonly [number,number,number])[]=[[-1291,4807,37],[-1294,4788,34.5],[-1290,4775,33],[-1296.5,4756.5,29],[-1331,4758,24.5],[-1342,4768,22],[-1354,4773,21],[-1366,4771,20.5],[-1379,4774.5,20],[-1401,4769.5,17.8],[-1445,4788,17.5],[-1451,4829,20],[-1443,4870,24.5],[-1434,4872,25],[-1418,4878.5,24.5],[-1411,4890,26],[-1412,4906,29.5]]
+/** The parapet of the road that climbs from the beach to the first tower. */
+export const ramp:typeof wall=[[-1364,4758.5,6],[-1341,4752,7.2],[-1330,4741,9],[-1320,4730,11.4],[-1311,4726,12.2],[-1300,4727,13],[-1290,4732,14],[-1284,4737,14]]
+export const bend:typeof wall=[[-1318,4756,18.6],[-1320,4746,17.8],[-1315,4738,16.6],[-1303,4737.5,15.6],[-1288,4742,15]]
 export const towers:readonly (readonly [x:number,z:number,top:number,r:number,crown:0|1])[]=[[-1296.5,4756.5,38.8,3.3,1],[-1331,4757,26.9,2.7,0],[-1366,4770,23.8,2.7,0],[-1401,4769,20.6,2.7,0],[-1445,4788,26.8,3.8,1],[-1451,4829,21.8,2.7,0],[-1443,4870,35.2,3.7,1]]
 export const farTossa={x:-1326.5,z:4934,house:[[-1335.1,4931.1],[-1329.2,4943.4],[-1317.5,4937.4],[-1323.7,4925.4]] as P[],wing:[[-1338.4,4924.5],[-1318.8,4914.4],[-1315.4,4921],[-1335.1,4931.1]] as P[],focal:66}
 /** The roofless church by the light: its apse still stands. */

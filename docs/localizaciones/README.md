@@ -22,7 +22,7 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 <td width="50%" valign="top"><a href="ibiza-formentera.md"><img src="img/eivissa/portada.jpg" alt="Ibiza y Formentera"></a><br><strong><a href="ibiza-formentera.md">Ibiza y Formentera</a></strong><br>La vuelta entera a Ibiza, con Es Vedrà, Dalt Vila y ses Salines, y Formentera</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="costa-brava.md"><img src="img/brava/portada.jpg" alt="Costa Brava"></a><br><strong><a href="costa-brava.md">Costa Brava</a></strong><br>De las Medes a Palamós, con las calas de Begur, Calella y Llafranc</td>
+<td width="50%" valign="top"><a href="costa-brava.md"><img src="img/brava/portada.jpg" alt="Costa Brava"></a><br><strong><a href="costa-brava.md">Costa Brava</a></strong><br>De las Medes a Blanes, con Begur, Calella, Llafranc, Tossa y Lloret</td>
 <td width="50%" valign="top"></td>
 </tr>
 <tr>

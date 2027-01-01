@@ -3,7 +3,7 @@ import {frame,drum,lancet} from './creus-frontera.ts'
 import {grown,kit} from './formentera.ts'
 import {townHouses} from './creus-pueblos.ts'
 import {coastKit} from './brava.ts'
-import {awnings,beaches,bravaSurPads,cristina,elm,farTossa,hauled,huts,joanBlanes,joanLloret,monestir,plaja,towers,towns,vella,wall,type P} from './brava-sur-site.ts'
+import {awnings,beaches,bravaSurPads,cristina,elm,farTossa,hauled,huts,joanBlanes,joanLloret,monestir,plaja,ramp,bend,towers,towns,vella,wall,type P} from './brava-sur-site.ts'
 import type {People} from './beach-people.ts'
 import type {Moor} from './moored-fleet.ts'
 import type {Skyline} from './coast-light.ts'
@@ -18,7 +18,7 @@ const near=(x:number,z:number)=>Object.values(towns).some(([a,b,c,d])=>Math.hypo
 
 export function costaBravaSur(scene:T.Scene,height:Height,sky:T.Color,people:People,moored:Fleet){
   const skyline:Skyline[]=[],{place,show,plain,built,stained,white,tile,trim,dark,wood,low,high,open,windows,lamp,hipped}=coastKit(scene,height)
-  const stone=built(.50,.335,.20,.9),cream=stained(.68,.56,.40),sand=built(.60,.47,.32,.6),gold=plain(0xb98a3c,.45),glaze=plain(0x7fa3a0,.4),canvas=plain(0xefece2,.85)
+  const stone=built(.64,.42,.245,.9),cream=stained(.68,.56,.40),sand=built(.60,.47,.32,.6),gold=plain(0xb98a3c,.45),glaze=plain(0x7fa3a0,.4),canvas=plain(0xefece2,.85)
   const ground=(x:number,z:number)=>height(x,z)||0
   /** Merlons between two points, on a crest that may slope. */
   const merlons=(k:ReturnType<typeof kit>,m:T.Material,[a,b,t]:readonly number[],[c,d,u]:readonly number[],thick=.6)=>{
@@ -53,7 +53,7 @@ export function costaBravaSur(scene:T.Scene,height:Height,sky:T.Color,people:Peo
 
   { // Vila Vella: the wall climbs from the beach to the cape, with its towers.
     const k=kit()
-    curtain(k,wall,1.3);for(const [x,z,top,r,crown] of towers)turret(k,x,z,top,r,crown)
+    curtain(k,wall,1.3);curtain(k,ramp,.8);curtain(k,bend,.7);for(const [x,z,top,r,crown] of towers)turret(k,x,z,top,r,crown)
     turret(k,-1329.5,4876,54,2,0)
     place(k.done('Muralla de la Vila Vella'),-1380,4790,11000)
     for(const [x,z,top,r] of towers)skyline.push({x,z,top,radius:r,color:0x9a7c58})
