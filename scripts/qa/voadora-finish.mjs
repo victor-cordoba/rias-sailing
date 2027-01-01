@@ -1,6 +1,7 @@
 // Estudio del gelcoat en la luz del juego, sin oclusiones de manos ni oleaje.
 // BASE=f727909a node scripts/qa/voadora-finish.mjs /tmp/antes general canto
 // WEBGPU=1 node scripts/qa/voadora-finish.mjs /tmp/despues
+// BASE=fe7ed290 node scripts/qa/voadora-finish.mjs /tmp/liso aro aro-lluvia aro-giro
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {mkdir,realpath,writeFile} from 'node:fs/promises'
@@ -18,7 +19,7 @@ const server=await createServer({root,configFile:false,cacheDir:join(out,'vite')
   plugins:[{name:'puesto',enforce:'pre',resolveId(id){if(id==='/puesto.ts')return id3d},
     load(id){
       if(id===id3d)return 'export * from "three/webgpu"'
-      if(base&&/\/src\/launch-(view|panel)\.ts$/.test(id))
+      if(base&&/\/src\/launch-(view|panel|finish-fittings)\.ts$/.test(id))
         return execFileSync('git',['show',base+':'+id.slice(root.length+1)],{encoding:'utf8'})
     }}],
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null,
@@ -102,17 +103,18 @@ try{
       // Todas las tomas parten en seco. Doce segundos de lluvia y el mismo
       // sol rasante para distinguir el efecto del agua del cambio de cielo.
       s.time=0
+      s.launch.steer=key==='aro-giro'?1:0
       advance(0,0)
       if(key.includes('lluvia')||key==='seco'){
         for(let i=0;i<24;i++)advance(.5,1)
         if(key==='seco')for(let i=0;i<360;i++)advance(.5,0)
       }
-      const close=key.startsWith('canto')
-      const eye=close?[.465,1.89,1.567]:[.135,1.895,2.047]
-      const target=close?[.135,1.675,.997]:[0,1.56,1.09]
+      const close=key.startsWith('canto'),grip=key.startsWith('aro')
+      const eye=grip?[-.071,1.653,1.548]:close?[.465,1.89,1.567]:[.135,1.895,2.047]
+      const target=grip?[-.416,1.48,1.23]:close?[.135,1.675,.997]:[0,1.56,1.09]
       camera.position.copy(boat.localToWorld(new T.Vector3(...eye)))
       camera.lookAt(boat.localToWorld(new T.Vector3(...target)))
-      camera.fov=close?28:47
+      camera.fov=grip?21:close?28:47
       camera.updateProjectionMatrix()
       renderer.info.reset()
       renderer.render(scene,camera)
@@ -126,7 +128,7 @@ try{
   },{gpu,old:!!base})
   assert.equal(motor,gpu?'WebGPU':'WebGL 2')
   for(const key of shots.length?shots:['general','lluvia','canto','canto-lluvia','seco']){
-    assert.ok(['general','canto','lluvia','canto-lluvia','seco'].includes(key))
+    assert.ok(['general','canto','lluvia','canto-lluvia','seco','aro','aro-lluvia','aro-giro'].includes(key))
     const {url,...row}=await page.evaluate(k=>window.shot(k),key)
     const frame=Buffer.from(url.split(',')[1],'base64')
     assert.ok(frame.length>32000,'Fotograma sin información')

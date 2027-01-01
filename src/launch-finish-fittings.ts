@@ -1,8 +1,9 @@
 // Aplicar una vez tras montar el cuadro y extraer el volante. La máscara
 // se aloja en la geometría propia de la lancha. Comparte la película de
-// agua con el gelcoat y no pide otra textura ni otra llamada de dibujo.
+// agua con el gelcoat. Solo el revestimiento del aro añade una textura.
 import * as T from 'three/webgpu'
 import {attribute,float,materialMetalness,materialRoughness,normalLocal,positionLocal,smoothstep,uniform,vec3,vec4} from 'three/tsl'
+import {launchGrip} from './launch-finish-grip.ts'
 
 function fittings(hull:T.Group,mesh:T.Mesh){
   const g=mesh.geometry,{position}=g.attributes,index=g.index
@@ -73,5 +74,6 @@ export function launchFittings(hull:T.Group,liquid=uniform(0)){
   wheel.material.roughnessNode=b.x.sub(steel.mul(.06)).sub(rim.mul(patches).mul(.065))
     .sub(w.mul(rim.mul(.115).add(steel.mul(.04))))
   wheel.material.metalnessNode=b.y.add(steel.mul(.20))
+  launchGrip(wheel.geometry,wheel.material,rim,patches,w)
   return mask
 }
