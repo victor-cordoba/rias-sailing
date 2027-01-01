@@ -13,6 +13,7 @@ import {prepareSkipperCheck} from './rande-tripulante.mjs'
 const {COTO,REVOCOS,INMERSION,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADAS='4',ASENTAR='148',SIZE}=process.env
 const points=new URL(COTO==='1'?'rande-cargadero-vistas.json':'../../docs/pruebas/bajo-rande/puntos.json',import.meta.url)
 const shots=JSON.parse(await readFile(points,'utf8'))
+if(process.env.CABOHOME==='1')Object.assign(shots,(await import('./cabo-home-vistas.mjs')).vistas)
 if(process.env.MONTERREAL==='1')Object.assign(shots,(await import('./rande-monterreal.mjs')).vistas)
 if(process.env.SALGUEIRON==='1')Object.assign(shots,(await import('./cangas-salgueiron.mjs')).vistas)
 if(process.env.DESAGUES==='1')Object.assign(shots,(await import('./cangas-desagues.mjs')).vistas)
