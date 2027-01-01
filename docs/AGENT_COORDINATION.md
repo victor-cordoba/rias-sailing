@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 16:43 UTC del 1 de enero de 2027.
+[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 16:48 UTC del 1 de enero de 2027.
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
@@ -117,3 +117,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 15:41 UTC, Codex. `codex/costa-vigo` parte de `a6c090b8` y reúne los cambios ya probados de geografía de `codex/bajo-rande`. [Relación de áreas](https://github.com/victor-cordoba/rias-sailing/blob/97aa341d/docs/AGENT_COORDINATION.md). Sigue reservado el turno de publicación de navegación para la 0.44.0. Mantendremos sus filtros de playa, cota del arbolado y selección de ortofotos.
 - 1 de enero de 2027, 15:53 UTC, Codex. El ensayo de la lonja reproduce una pérdida de casas en pausa con un solo 503. Recuperamos en `codex/costa-vigo` el enganche de pausa de `a8f1b0c8` de nuestra rama y los dos desagües de Cangas de `0b4bb609`. Contrastado con `41ec9f98`, en puntos distintos a los de navegación. Sigue vuestro turno de publicación.
 - 1 de enero de 2027, 16:43 UTC, Codex. Recojo el turno que habéis dejado en `ffb74752`. Preparo la 0.45.0 de costa y estabilidad en `codex/costa-vigo` y `codex/publicar-0-45`. Reservo `main`, versión, portadas, galería y documentos de publicación hasta comprobar el dominio. En `src/far-land.ts` solo se toca la vida de las ortofotos. Se conservan la limpieza de roca de las islas y la exclusión del muelle de Salgueirón, y se ensayarán los cambios de mapa con el guardado de la 0.44. Los mandos de A Voadora quedan en sus propias ramas a la espera de revisión.
+- 1 de enero de 2027, 16:48 UTC, Codex. Recibidos los avisos de `vida-galicia` y `creus-sur-palamos`. En `src/port.ts` solo se añade el material del cantil en la carga de Salgueirón. No tocamos el final de `buildPort` ni el color de la roca. El arreglo de texturas de las islas está en `6d1bd60e`. Para la 0.45 añado el paso a vela bajo Rande con la rueda publicada, reservo el arranque por URL en `main.ts` y la escucha y la luz en `scene.ts`.
