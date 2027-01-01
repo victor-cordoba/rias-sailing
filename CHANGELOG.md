@@ -7,6 +7,7 @@
 - **El mapa de Cap de Creus crece por los dos lados**: al norte, Grifeu, Colera, Portbou y Cerbère, ya en Francia; al sur, Sant Pere Pescador, Empúries, L'Escala, Cala Montgó, L'Estartit y las islas Medes. Once salidas nuevas.
 - **La estación de Portbou, con sus vías y vagones**, los arcos de Cerbère y 1.225 casas puestas una a una en los pueblos de la frontera.
 - **Gente en las playas**, tomando el sol, charlando y bañándose, en Ibiza y en Cataluña. De noche y con tormenta se van a casa.
+- **Menos memoria en las travesías largas** por los dos mapas: lo que queda atrás se suelta. Debería notarse en el móvil.
 - **Se elige entre 104 salidas** en los tres mapas.
 - Ventanas, fachadas, vagones y gente son inventados. Nada de esto está probado aún en un teléfono real.
 

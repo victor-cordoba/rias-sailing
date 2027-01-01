@@ -213,6 +213,7 @@ And 0.44.0, with both Mediterranean maps much larger:
 - **[From Cerbère to the Medes](localizaciones/cap-de-creus.md)**. Víctor asked for the whole of Catalonia, starting in the north. The map grew 8 km towards France and 20 km to the south.
 - **People on the beaches**. Ten poses made from a free-to-use body, repeated with different clothes and skin. Everyone in the same pose is drawn in one go.
 - **Tracks and wagons at the border**. The wagons in Cerbère weighed more than the whole town, so their wheels are only drawn up close.
+- **Memory**. Hopping from cove to cove, the game kept everything it left behind in memory. After 17 starting points in a row around Ibiza it went past 700 MB; now it lets go of what is far away and stays around 450.
 - **An odd bug**: no pines grew in four patches of Ibiza, because the new shoreline ran right through the middle. They are planted now.
 
 | ![Portbou and its beach](localizaciones/img/creus/portbou-juego.jpg) | ![Es Jondal with people on the beach](localizaciones/img/eivissa/es-jondal.jpg) |

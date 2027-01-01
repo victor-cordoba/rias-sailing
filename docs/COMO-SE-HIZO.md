@@ -213,6 +213,7 @@ Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
 - **[De Cerbère a las Medes](localizaciones/cap-de-creus.md)**. Víctor pidió toda Cataluña, empezando por el norte. El mapa creció 8 km hacia Francia y 20 hacia el sur.
 - **Gente en las playas**. Son diez posturas hechas sobre un cuerpo de uso libre, repetidas con otra ropa y otra piel. Todos los que comparten postura se dibujan de una vez.
 - **Vías y vagones en la frontera**. Los vagones de Cerbère pesaban más que el pueblo entero, así que las ruedas solo se dibujan de cerca.
+- **Memoria**. Al ir de cala en cala, el juego guardaba en la memoria del móvil todo lo que dejaba atrás. Tras 17 salidas seguidas por Ibiza pasaba de 700 MB; ahora suelta lo lejano y se queda en unos 450.
 - **Un fallo curioso**: en cuatro trozos de Ibiza no crecía ningún pino, porque la orilla nueva pasaba justo por el centro. Ya están plantados.
 
 | ![Portbou y su playa](localizaciones/img/creus/portbou-juego.jpg) | ![Es Jondal con gente en la playa](localizaciones/img/eivissa/es-jondal.jpg) |
