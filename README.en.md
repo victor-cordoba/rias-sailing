@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.40.0 · 4 boats · 80 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.41.0 · 4 boats · 80 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -116,7 +116,9 @@ Leave Baiona and keep going north: Sanxenxo, Combarro, Ons, O Grove, Cambados, V
 | [![A sailing boat off Cambados](docs/localizaciones/img/arousa/cambados-vela.jpg)](docs/localizaciones/arousa.md) | [![Sailing by the Punta Cabalo lighthouse](docs/localizaciones/img/arousa/illa-faro.jpg)](docs/localizaciones/arousa.md) |
 | **Cambados**, home of albariño wine | **Illa de Arousa**, by the Punta Cabalo lighthouse |
 | [![The J/80 off Monte Louro](docs/localizaciones/img/muros/monte-louro.jpg)](docs/localizaciones/muros-noia.md) | [![The pontoons of Portosín](docs/localizaciones/img/muros/portosin-pantalan.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
-| **Monte Louro**, at the mouth of the Ría de Muros | **Portosín**: 21 boat models now fill the harbours |
+| **Monte Louro**, at the mouth of the Ría de Muros | **Portosín**: 25 boat models now fill the harbours |
+| [![A cargo ship in the port of Marín](docs/localizaciones/img/barcos/marin-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) | [![A container ship under the cranes of Guixar](docs/localizaciones/img/barcos/guixar-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
+| **Marín** and its cargo ships | **Guixar**, the container quay in Vigo |
 
 ## Cap de Creus and Ibiza
 

@@ -153,13 +153,21 @@ Después, la 0.39.0:
 - **Creus e Ibiza, con LiDAR en toda la costa**: cada árbol y cada casa, con la altura que midió el avión.
 - Al juntarlo todo, 58 barcos pisaban otro pantalán u otro barco. Un programa los encontró y esos amarres se quedaron vacíos.
 
-Y la 0.40.0:
+Luego, la 0.40.0:
 
 ![Es Cap Bernat, en la cala de Benirràs](localizaciones/img/eivissa/cap-bernat.jpg)
 
 - **Más sitios con roca medida cada 2 metros**: Cala Montjoi y Cala Jóncols en Creus; Benirràs, Tagomago, sa Conillera, ses Salines y los acantilados del sur de Formentera.
 - **Suelo y fachadas de cerca**: arena donde la orilla salía verde, grano en el terreno y ventanas y terrazas con fondo.
 - Cuatro hilos trabajaron a la vez y cada uno sumó peso. Al juntarlos, Barbaria casi se doblaba. Lo lejano se dibuja ahora con menos piezas, y Sant Antoni pesa un 19 % menos que antes de empezar.
+
+Después, la 0.41.0:
+
+![Un mercante en el puerto de Marín](localizaciones/img/barcos/marin-ahora.jpg)
+
+- **[Mercantes, ferris y barcas varadas](localizaciones/barcos-pantalanes-rocas.md#mercantes-ferris-y-barcas-varadas)** con modelos reales en Vigo, Marín, Ibiza, la Savina y Portlligat.
+- **El verde de los montes del norte**. La foto aérea los da azulados, y el programa no veía allí ningún bosque. Otro lo busca por oscuro y rugoso, y lo planta.
+- **Fotos comprimidas en el propio móvil**. Cada versión añadía memoria. Ahora las texturas de Marín ocupan 280 MB en lugar de 482, aun con los barcos nuevos.
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 

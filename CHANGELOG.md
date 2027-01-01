@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.41.0 · Mercantes y ferris de verdad, montes con su verde y puertos más ligeros
+
+- **Barcos grandes con modelos reales**. Mercantes en Vigo y Marín, el ferri rápido y el yate grande en Ibiza y la Savina, y las barcas varadas de Portlligat.
+- **Montes del norte con su bosque**. De Combarro a Muros ya no salen azulados y pelados: los árboles están donde se ven en la foto aérea.
+- **Ons y Sálvora con su color**, brezo, hierba y granito, en lugar de un marrón liso.
+- **Espuma natural en los diques**. Ya no se ve como filas de puntos blancos desde el aire.
+- **Puertos menos pesados para el móvil**. Las fotos ocupan alrededor de un 40 % menos de memoria en los puertos medidos, si el dispositivo admite la compresión.
+- **Prismáticos en horizontal**. La demora ya no tapa los mandos en el móvil.
+- El ferri de Cangas y los catamaranes pequeños siguen siendo sencillos. No es una carta náutica.
+
 ## 0.40.0 · Calas de Creus, islas y acantilados de Ibiza y Formentera
 
 - **Cala Montjoi y Cala Jóncols**, con su roca, sus pinos, sus casas, elBulli y el hotel de Jóncols. Las dos salidas empiezan más cerca.

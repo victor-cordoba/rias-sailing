@@ -69,6 +69,15 @@ De las bateas de Aldán a los hórreos de Combarro, con Ons cerrando la ría.
 
 **Cómo se trabajó.** El casco viejo lleva 151 casas y unos 36 hórreos. En Tambo, el programa había tomado los árboles altos por edificios: se quitaron unas 55 torres falsas y se plantaron 1.416 copas.
 
+**El monte.** La foto aérea lo da azulado y sin árboles. Ahora tiene su verde y su bosque, plantado donde se ve en la foto de 2023. El sitio y la altura de cada árbol son estimados.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/pontevedra/combarro-monte-antes.jpg"><img src="img/pontevedra/combarro-monte-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/pontevedra/combarro-monte-ahora.jpg"><img src="img/pontevedra/combarro-monte-ahora.jpg" alt="Ahora. Combarro desde el aire"></a><br><sub>Ahora. Combarro desde el aire</sub></td>
+</tr>
+</table>
+
 **Qué es aproximado.** Marín desde el mar. No se encontró una foto de frente, así que las alturas y las fachadas se estimaron desde el aire.
 
 ## Ons y Onza
@@ -91,6 +100,15 @@ De las bateas de Aldán a los hórreos de Combarro, con Ons cerrando la ría.
 </table>
 
 **Cómo se trabajó.** El vuelo daba 139 casas que no existen. Eran árboles y peñascos, y se descartaron una a una sobre la foto.
+
+**El color.** La isla salía de un marrón liso. Ahora la foto decide dónde hay brezo, hierba y roca.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/pontevedra/ons-color-antes.jpg"><img src="img/pontevedra/ons-color-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/pontevedra/ons-color-ahora.jpg"><img src="img/pontevedra/ons-color-ahora.jpg" alt="Ahora. Ons desde el aire"></a><br><sub>Ahora. Ons desde el aire</sub></td>
+</tr>
+</table>
 
 **Qué falta.** La mitad sur de la isla tiene un relieve más basto.
 

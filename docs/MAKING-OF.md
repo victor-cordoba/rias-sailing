@@ -153,13 +153,21 @@ Then, 0.39.0:
 - **Creus and Ibiza, with LiDAR along the whole coast**: every tree and house at the height measured from the air.
 - Once merged, 58 boats overlapped another pontoon or another boat. A program found them, and those berths were left empty.
 
-And 0.40.0:
+Then 0.40.0:
 
 ![Es Cap Bernat, in the cove of Benirràs](localizaciones/img/eivissa/cap-bernat.jpg)
 
 - **More places with rock measured every 2 metres**: Cala Montjoi and Cala Jóncols in Creus; Benirràs, Tagomago, sa Conillera, ses Salines and the cliffs of southern Formentera.
 - **Ground and façades up close**: sand where the shore used to look green, grain on the terrain, and windows and terraces with depth.
 - Four threads worked at once and each one added weight. Once merged, Barbaria had almost doubled. Distant things are now drawn with fewer pieces, and Sant Antoni is 19% lighter than before we started.
+
+And 0.41.0:
+
+![A cargo ship in the port of Marín](localizaciones/img/barcos/marin-ahora.jpg)
+
+- **[Cargo ships, ferries and beached boats](localizaciones/barcos-pantalanes-rocas.md#mercantes-ferris-y-barcas-varadas)** with real models in Vigo, Marín, Ibiza, la Savina and Portlligat.
+- **The green of the northern hills**. The aerial photo gives them a blue cast, and the program saw no forest there. Another one now finds it by its dark, rough look and plants it.
+- **Photos compressed on the phone itself**. Every version added memory. The textures in Marín now take 280 MB instead of 482, even with the new ships.
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 

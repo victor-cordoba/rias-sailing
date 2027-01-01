@@ -25,11 +25,51 @@ Lo que se repite en todos los puertos, pueblos y acantilados de los tres mapas. 
 </tr>
 </table>
 
-**Cómo se trabajó.** Eran cascos con cajas encima. Ahora son 21 modelos 3D con licencia Creative Commons: veleros, lanchas, yates, pesqueros, barcos mejilloneros, barcas y un ferri. Cada uno tiene tres versiones, y el juego elige según lo cerca que estés. Están donde estaban: en el sitio que les da la foto aérea o, si no se ve, repartidos por los amarres.
+**Cómo se trabajó.** Eran cascos con cajas encima. Ahora son modelos 3D con licencia Creative Commons: veleros, lanchas, yates, pesqueros, barcos mejilloneros, barcas y ferris. Hay 25. Cada uno tiene tres versiones, y el juego elige según lo cerca que estés. Están donde estaban: en el sitio que les da la foto aérea o, si no se ve, repartidos por los amarres.
 
 **Qué es inventado.** Qué modelo toca en cada amarre y su color.
 
-**Qué falta.** Los mercantes, los ferris de la Savina y las barcas varadas de Cadaqués siguen siendo sencillos.
+## Mercantes, ferris y barcas varadas
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/barcos/guixar-antes.jpg"><img src="img/barcos/guixar-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/barcos/guixar-ahora.jpg"><img src="img/barcos/guixar-ahora.jpg" alt="Ahora. Un portacontenedores en Guixar, Vigo"></a><br><sub>Ahora. Un portacontenedores en Guixar, Vigo</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/barcos/marin-antes.jpg"><img src="img/barcos/marin-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/barcos/marin-ahora.jpg"><img src="img/barcos/marin-ahora.jpg" alt="Ahora. Un mercante en Marín"></a><br><sub>Ahora. Un mercante en Marín</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/barcos/ferri-ibiza-antes.jpg"><img src="img/barcos/ferri-ibiza-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/barcos/ferri-ibiza-ahora.jpg"><img src="img/barcos/ferri-ibiza-ahora.jpg" alt="Ahora. El ferri del puerto de Ibiza"></a><br><sub>Ahora. El ferri del puerto de Ibiza</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/barcos/portlligat-antes.jpg"><img src="img/barcos/portlligat-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/barcos/portlligat-ahora.jpg"><img src="img/barcos/portlligat-ahora.jpg" alt="Ahora. Las barcas de Portlligat"></a><br><sub>Ahora. Las barcas de Portlligat</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Cuatro modelos nuevos con licencia Creative Commons: mercante, portacontenedores, ferri rápido y yate grande. Están en Guixar, Marín, Ibiza y la Savina. Los congeladores de Marín usan el arrastrero, alargado, y las barcas de Portlligat son las mismas que hay en los puertos.
+
+**Qué es inventado.** Qué barco hay cada día en cada muelle y su color.
+
+**Qué falta.** El ferri de Cangas, el buque de Bouzas, las patrulleras de Marín y los catamaranes pequeños de la Savina siguen siendo sencillos.
+
+## Que quepa en un móvil
+
+Cada foto del juego, sea del suelo, de una fachada o de un barco, ocupa memoria de la tarjeta gráfica. Ahora el dispositivo las comprime al cargarlas, si sabe hacerlo, y ocupan la cuarta parte. Las barcas, las grúas y las palmeras lejanas usan modelos más sencillos.
+
+| Sitio | Texturas antes | Texturas ahora |
+| --- | ---: | ---: |
+| Vigo, Náutico | 402 MB | 248 MB |
+| Sanxenxo | 468 MB | 275 MB |
+| Marín | 482 MB | 280 MB |
+| Portosín | 484 MB | 281 MB |
+| Sant Antoni | 447 MB | 265 MB |
+| Puerto de Ibiza | 491 MB | 277 MB |
+
+Son cuentas hechas en un ordenador, pasando por los puertos uno detrás de otro. Falta medirlo en un iPhone.
 
 ## Pantalanes
 
