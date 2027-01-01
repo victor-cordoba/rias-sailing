@@ -256,10 +256,6 @@ Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
 
 *Foto de [Jukka from HELSINKI, Finland](https://commons.wikimedia.org/?curid=59608636), 2016, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). El [ensayo del pañol](revisiones/rande-integracion/panol/) nació al rehacer la galería. En el sexto cambio de vela podía quedar en pantalla la foto anterior. Ahora cada material conserva sus dos texturas y cambia el dibujo de la cara al sol y de la cara a contraluz.*
 
-[![1.208 commits, 33 pull requests, 61 versiones, 1.201 pruebas automáticas, 76.621 líneas de TypeScript y 104 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
-
-*Cifras de la [compilación de prueba](https://github.com/victor-cordoba/rias-sailing/tree/4a89f978). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
-
 ### 0.46.0 · De la Costa Brava a Barcelona, y playas con gente
 
 Víctor pidió seguir Cataluña hacia el sur y que en cada sitio saliera lo que se ve en las fotos.
@@ -278,6 +274,10 @@ Víctor pidió seguir Cataluña hacia el sur y que en cada sitio saliera lo que 
 | Rodas | Silgar |
 | ![El Hotel Vela](localizaciones/img/litoral/vela-juego.jpg) | ![El tren del Maresme](localizaciones/img/litoral/tren.jpg) |
 | El Hotel Vela, en Barcelona | El tren del Maresme |
+
+[![1.257 commits, 33 pull requests, 62 versiones, 1.260 pruebas automáticas, 78.350 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+
+*Cifras de la 0.46.0. Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 

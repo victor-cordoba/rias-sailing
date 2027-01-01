@@ -256,10 +256,6 @@ And 0.44.0, with both Mediterranean maps much larger:
 
 *Photo by [Jukka from HELSINKI, Finland](https://commons.wikimedia.org/?curid=59608636), 2016, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The [sail locker test](revisiones/rande-integracion/panol/) came out of a gallery shoot. The sixth sail change could leave the previous image on screen. Each material now keeps its two textures and updates the artwork on the sunlit and backlit sides.*
 
-[![1,208 commits, 33 pull requests, 61 releases, 1,201 automated tests, 76,621 lines of TypeScript and 104 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
-
-*Figures at the [test build](https://github.com/victor-cordoba/rias-sailing/tree/4a89f978). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
-
 ### 0.46.0 · From the Costa Brava to Barcelona, and people on the beaches
 
 Víctor asked to carry on south along Catalonia, and for every place to show what you see in its photos.
@@ -278,6 +274,10 @@ Víctor asked to carry on south along Catalonia, and for every place to show wha
 | Rodas | Silgar |
 | ![The Hotel Vela](localizaciones/img/litoral/vela-juego.jpg) | ![The Maresme train](localizaciones/img/litoral/tren.jpg) |
 | The Hotel Vela, Barcelona | The Maresme train |
+
+[![1,257 commits, 33 pull requests, 62 releases, 1,260 automated tests, 78,350 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+
+*Figures for 0.46.0. We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 

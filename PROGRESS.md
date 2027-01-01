@@ -760,7 +760,7 @@ En `codex/publicar-0-45` se unieron sobre `ffb74752` las ramas `codex/costa-vigo
 - **WebGPU**. Verificados el arranque, 48 vistas, seis pasos del selector de tripulación y [15 escenarios con tres fotografías reales](docs/pruebas/0.45.0/costa/) a 844 × 390. El ensayo guarda el lienzo 3D sin depender de que Chromium lo incluya en la captura de botones. A 390 × 844, en ambos motores, se pudo pausar, elegir Amura y continuar en A Voadora con la palanca en punto muerto. Chromium 156 por software. Falta comprobar los dispositivos Apple reales.
 - **Siguiente paso**. Contrastar la huella y los recursos de la web después de publicar. Pasar el turno de publicación a navegación para la 0.46.0. En `codex/bajo-rande` se revisan [dos encuadres del ILCA](docs/pruebas/0.45.0/), el salto sobre la proa y el retrato con la vela cruzada. El nuevo volante, el limitador y la postura de las manos quedan en [la rama de Patrón](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-patron/docs/revisiones/voadora-patron) a la espera del visto bueno del propietario.
 
-### 0.46.0 · De la Costa Brava a Barcelona, y gente en las playas de Galicia
+### 1 de enero de 2027 · 0.46.0 · De la Costa Brava a Barcelona, y gente en las playas de Galicia
 
 Ramas unidas: `vida-galicia` (`308fe694`), `creus-sur-palamos` (`57cd043b`), `costa-brava-blanes` (`0bc6d377`) y `maresme-barcelona` (`e7592b31`), sobre la 0.45.0.
 
