@@ -9,7 +9,7 @@ import {beaches,coves,idlers,quays,venues} from './levante-site.ts'
 // awnings and terraces that tell each beach apart. Plans come from the
 // photograph; heights, openings, posts and tables are scenery.
 export function levanteMigjorn(scene:T.Scene,height:(x:number,z:number)=>number,sky:T.Color,people?:People){
-  const cove=coveKit(scene,height,sky),{pads,skyline,plain,lime,worn,grey,dark,old,site}=cove
+  const cove=coveKit(scene,height,sky),{pads,skyline,plain,lime,worn,grey,dark,old,rubble,site}=cove
   const canvas=plain(0xf4efe2,.95),reed=plain(0xb39a68,1),sheet=plain(0x6fb3ad,.6),wood=plain(0x8f6b45,.9),blue=plain(0x3b7590,.8)
   cove.rows(coves)
   for(const {name,parts} of venues){
@@ -55,14 +55,14 @@ export function levanteMigjorn(scene:T.Scene,height:(x:number,z:number)=>number,
       }else{
         // A deck under the awning lifts it and its tables.
         const under=parts.find((q,i)=>i<n&&q.is==='deck'&&Math.hypot(q.x-x,q.z-z)<4),y=g+(under?.45:0),top=y+h,m=Math.max(1,Math.round(w/3.6)),l=Math.max(1,Math.round(d/3.6))
-        const cover=is==='reed'?reed:is==='green'?sheet:canvas
+        const cover=is==='reed'?reed:is==='green'?sheet:is==='tin'?old:canvas,tin=is==='tin'
         for(let i=0;i<=m;i++)for(let j=0;j<=l;j++)if(!i||!j||i===m||j===l){
           const u=(i/m-.5)*(w-.3),v=(j/l-.5)*(d-.3)
-          box(is==='shade'?lime:old,u,Math.min(ground(u,v),y)-.5,top,v,.14,.14)
+          box(tin?rubble:is==='shade'?lime:old,u,Math.min(ground(u,v),y)-.5,top,v,tin?.42:.14,tin?.42:.14)
         }
         for(let j=0;j<=l;j++)box(is==='shade'?lime:old,0,top-.12,top+.04,(j/l-.5)*(d-.3),w,.1)
         if(is==='reed'&&w<5.5&&w===d){const [p,q]=at(0,0);k.add(new T.ConeGeometry(w*.72,1.3,12),reed,p,top+.6,q)}
-        else for(let i=0;i<m;i++){box(cover,((i+.5)/m-.5)*w,top+.04,top+(is==='reed'?.2:.1),0,w/m-(is==='shade'?.12:.02),d+.3)
+        else for(let i=0;i<m;i++){box(cover,((i+.5)/m-.5)*w,top+.04,top+(tin?.3:is==='reed'?.2:.1),0,w/m-(is==='shade'?.12:.02),d+.3)
           if(is==='shade')for(const e of [-1,1])box(cover,((i+.5)/m-.5)*w,top-.22,top+.06,e*(d/2+.14),w/m-.12,.03)}
         tables(y+.02)
       }
