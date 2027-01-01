@@ -245,6 +245,26 @@ The coast grew north to Corrubedo and then jumped to the Mediterranean. Several 
 
 <a name="flota"></a>
 
+<a id="under-rande"></a>
+
+## Under Rande Bridge · In testing
+
+The first time we put the camera at the wheel we saw the captain’s back. His hand was already holding the rim. To see it from his position, we had to follow him across the cockpit when he changed sides and keep the inside of his cap out of view.
+
+| Before, behind the skipper | Now, at the starboard helm |
+| --- | --- |
+| ![Both wheels and the skipper seen from behind](pruebas/bajo-rande/rueda-antes.webp) | ![Both hands, the compass and the starboard wheel](pruebas/bajo-rande/rueda-ahora.webp) |
+
+Moving the clipping plane took a chunk out of the sleeves. We ended up using two sets of triangle indices for the same person. The skipper sees his own arms and body. The sun still sees his entire silhouette, so the cap casts a shadow. The palms follow the rim as each hand releases it for a fresh grip.
+
+![The Oceanis sailing towards the girders and stays at sunset](pruebas/bajo-rande/ocaso-ahora.webp)
+
+From the water you notice something an aerial photograph hides. Light shines between the decks. We built [a grey model of the structure](revisiones/rande-estructura/) and compared the piers with photographs taken from the estuary. We also spotted [eighty roofs in mid-air](revisiones/rande-tejados/) on the hillside. They belonged to placeholder houses left behind when the mapped buildings arrived.
+
+Three things happen at different times as you sail under the bridge. You hear traffic approaching first. At midspan the girders obscure part of the sky. With the sun low astern, the shadow of the road reaches the sail much later. Each vehicle shares a clock with [the sound that travels down from it](revisiones/rande-audio/).
+
+[Compare three stages of the shadow](pruebas/bajo-rande/) · [Reference photographs and method](VISUAL_REFERENCES.md) · [Six scenes to sail through](CINEMATIC_DIRECTION.md)
+
 ## The boats
 
 **The boats in the game are our own.** None was bought. We did download one free model, the [ILCA 7 by olli tuunanen](../assets/ilca7/), under the MIT licence. It is there to compare proportions and does not appear in the game. All four hulls are built by our own TypeScript code, from public measurements and photos that were only used for looking.

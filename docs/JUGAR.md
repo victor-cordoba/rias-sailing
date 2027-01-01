@@ -229,6 +229,17 @@ Abre **Ajustes → Salida**. Estas opciones corresponden a la rama de desarrollo
 - En **O Vao · Coruxo** busca **Praia do Vao**. La caseta azul y la pasarela central marcan el fondo del arenal. Para probar el banco, acércate desde el norte hacia el sur. Con el viento del norte aumenta la espuma. Si tocas arena, sube la orza del ILCA, cambia la altura del agua o pide ayuda. Aquí la ayuda te lleva al norte y en Samil al oeste. La franja rayada solo representa el banco del juego.
 - En **Coruxo · A Fontaíña**, usa los prismáticos para buscar **Praia da Fontaíña** entre dos puntas de roca. El barco sale a 285°, hacia el oeste. Para acercarte al arenal, gobierna hacia el sur. El rayado de la carta indica dónde el barco podría tocar el banco de arena del juego.
 
+## Bajo Rande desde la rueda
+
+En la rama de pruebas, añade `?experiencia=rande` a la dirección del juego. **El Kraken** llega a vela por el oeste, al atardecer, 77 metros antes del eje del puente. Mantén el rumbo para pasar entre las torres. Puedes cambiar la mayor, girar y salir de la ruta en cualquier momento. Para escuchar el tráfico, activa el sonido del juego.
+
+- Arrastra el aro para gobernar. Toca y desliza por el cielo para mirar. Al tomar el control se interrumpe el movimiento de cámara que acompaña el paso.
+- Usa `?experiencia=rande&mirada=libre` para controlar la vista desde el principio. La opción de reducir movimiento del dispositivo también evita el giro automático.
+- En el Oceanis, **Rueda** te sitúa en el puesto ocupado. `&ojos=1.68` ajusta la referencia de altura en metros sobre la teca, entre 1,51 y 1,76. Con `&ojos=atras` recuperas la cámara anterior. Gaspar conserva su encuadre exterior.
+- El enlace de la experiencia inicia una partida aparte y respeta la travesía guardada. `?vista=rande` sigue abriendo la vista con prismáticos en pausa.
+
+[Capturas y controles](pruebas/bajo-rande/) · [El eco bajo las vigas](revisiones/rande-audio/)
+
 ## Por Rande hasta San Simón y las Cíes
 
 1. Abre **Logo → Paseos con piloto** y toca **Vigo → Rande → San Simón**. Puedes enlazar este tramo al volver de Cangas o Rodas con **Continuar a San Simón**. El piloto usa viento simulado de 165° y 12 kn. Pulsa **▶▶** junto al reloj para acelerar o toca la caña para gobernar.

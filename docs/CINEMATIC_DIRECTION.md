@@ -11,9 +11,11 @@ Las distancias se miden en metros de la [rejilla del juego](../GEODATA.md), X ha
 ### Dónde empieza el plano
 
 - **Lugar.** Vano entre las dos torres de [Rande](../src/navigation.ts), centro X 5558,26 y Z −4933,49, aproximadamente 42,288368° N y 8,660477° O. La carretera sigue el eje 185,32°. Rumbo de control 95,32°. La torre de Domaio queda a babor y la de Redondela a estribor.
-- **Hora y tiempo.** Tarde del 5 de septiembre de 2026 a las 18:15, nubes dispersas, viento de prueba de 12 nudos del 175,32°, escota a 39°. El sol entra desde popa. Para la segunda toma, puesta del 21 de septiembre a las 18:27. Fijar marea normal antes de repetir con +1,2 m.
-- **Mirada.** De pie en la rueda de barlovento, con los ojos a 1,61 m sobre la teca como referencia y un campo inicial de 96° en 16:9. Conservar los antebrazos en el tercio bajo al gobernar. El cuello amortigua parte del movimiento rápido. La escora sigue siendo perceptible. Evitar sumar a la cámara un segundo balanceo o un giro automático al acercarse al puente.
+- **Hora y tiempo.** Tarde del 5 de septiembre de 2026 a las 18:15, nubes dispersas, viento de prueba de 12 nudos del 175°, escota a 39°. El sol entra desde popa. Para la segunda toma, puesta del 21 de septiembre a las 18:27. Fijar marea normal antes de repetir con +1,2 m.
+- **Mirada.** De pie en la rueda de barlovento, con los ojos a 1,61 m sobre la teca como referencia y un campo inicial de 98° en 16:9. Conservar los antebrazos en el tercio bajo al gobernar. El cuello amortigua parte del movimiento rápido. La escora sigue siendo perceptible. El giro asistido solo se aplica al abrir el enlace de la experiencia. El timón, el arrastre, la vista libre y la preferencia de movimiento reducido lo interrumpen o evitan.
 - **Composición.** Primer plano de aro, pulgares y pedestal. Entre el cielo y la cubierta quedan botavara, obenques y las vigas que pasan por encima. Las laderas enmarcan el agua libre al fondo. La luz lateral debe separar el acero del hormigón incluso por la cara inferior.
+
+La [salida jugable](JUGAR.md#bajo-rande-desde-la-rueda) arranca a −77 m con el estudio de puesta. La serie de comparación comienza antes y permite repetir encuadres con la luz de tarde.
 
 ### Qué mirar al navegar
 
@@ -21,12 +23,12 @@ Las distancias indican la posición del centro del casco respecto al eje. Son ne
 
 | Posición | Acción y mirada sugerida | Comprobación |
 | --- | --- | --- |
-| −97 m | Gobernar con una corrección pequeña. Elevar después la mirada hasta 1° sobre la horizontal, 8° a estribor. | Se distinguen la marca del aro y el giro de la rueda. Al levantar la vista aparece el borde del puente. El horizonte permanece estable al soltar. |
+| −97 m | Gobernar con una corrección pequeña. Elevar después la mirada hasta 2° sobre la horizontal, 8° a estribor. | Se distinguen la marca del aro y el giro de la rueda. Al levantar la vista aparece el borde del puente. El horizonte permanece estable al soltar. |
 | −40 a −15 m | Mirar hacia la pila sur, unos 72° a estribor y 12–15° hacia arriba. | La estructura se separa de la ladera. Las uniones laterales dejan pasar cielo. Seguir una base hasta el agua para detectar apoyos flotantes. |
 | −6 a +6 m | Mirar 18° a estribor y unos 50–55° hacia arriba. Dejar que la jarcia cruce la celosía. | Se lee el intradós. El sonido cambia con los vehículos y con el giro de cabeza. La rueda responde aunque se mire fuera del centro. |
 | +25 m y salida | Volver a proa. Buscar la luz en el aro y en la mesa. Mirar atrás cuando el tráfico se aleje. | Se recupera el cielo abierto. Comprobar la sombra solar también más al este, donde la proyecta el sol bajo. La estela se queda en el agua. |
 
-La [prueba de cámaras](../scripts/qa/rande-captura.mjs) guarda posiciones, orientación y campo de visión. Su inclinación se suma a la de reposo. Una inclinación programada de 76° sobre un reposo de −26° deja la vista a 50° sobre la horizontal. Cada encuadre usa por defecto el segundo 27. Para juzgar la continuidad hace falta la travesía con la física en marcha.
+La [prueba de cámaras](../scripts/qa/rande-captura.mjs) guarda posiciones, orientación y campo de visión. Su inclinación se suma a la de reposo. Una inclinación programada de 80° sobre un reposo de −28° deja la vista a 52° sobre la horizontal. Cada encuadre usa por defecto el segundo 27. Para juzgar la continuidad hace falta la travesía con la física en marcha.
 
 ### Qué se aprovecha y qué conviene comprobar
 

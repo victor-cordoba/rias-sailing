@@ -102,6 +102,14 @@ De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
 
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, el río Lagares, Toralla, O Vao, Canido, Panxón y Monteferro.
 
+### Bajo Rande desde la rueda · En pruebas
+
+Mira por encima de la mayor de **El Kraken**. Al acercarte al puente verás pasar las vigas sobre la jarcia y oirás cruzar los camiones. Si prefieres escoger el encuadre, arrastra un dedo por el cielo. Tú sigues al timón.
+
+[Ver la comparación desde el Oceanis](docs/pruebas/bajo-rande/) · [Cómo se hizo el paso](docs/COMO-SE-HIZO.md#bajo-rande)
+
+Esta salida está en la rama de pruebas. El enlace de Rande de la tabla abre la vista de costa ya publicada.
+
 ## Hasta Arousa, Muros y Noia
 
 [![Un J/80 navega a contraluz entre las bateas de la ría de Arousa](docs/localizaciones/img/arousa/portada.jpg)](docs/localizaciones/arousa.md)
