@@ -4,7 +4,7 @@ import {decode,type Grid} from './height-field.ts'
 // and fine grids of 8 m, each inside one tile (scripts/mapas/relieve.py).
 // Both hold decimetres with a submerged slope, so the shoreline falls where
 // OpenStreetMap draws it. Same shape as the relief of the Rías.
-export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string){
+export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string,rock:Uint8Array<ArrayBuffer>[]=[]){
   const [base,...patches]=await Promise.all([decode(relief),...fine.trim().split(/\s+/).filter(Boolean).map(t=>decode(t))])
   if(base.step!==32)throw Error('Paso del mapa inválido')
   const stride=1+Math.floor((base.east-base.x0)/4096),index=new Map<number,Grid[]>()
@@ -23,11 +23,29 @@ export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string){
       p.surface[k]=base.sample(p.x0+i*8,p.z0+j*8)*(1-weight)+p.surface[k]*weight
     }
   }
+  // Outcrops of 2 m over both, for coasts known by their rock. They may cross
+  // tiles; their edge eases into whatever lies under it.
+  function under(x:number,z:number){
+    for(const p of index.get(keyAt(x,z))??[])if(p.contains(x,z))return p.sample(x,z)
+    return base.sample(x,z)
+  }
+  const crags=await Promise.all(rock.map(r=>decode(r)))
+  for(const c of crags){
+    if(c.step!==2||[c.x0,c.z0,c.east,c.south].some(n=>n%32)||!base.contains(c.x0,c.z0)||!base.contains(c.east,c.south))throw Error('Roca fuera de la cuadrícula '+[c.x0,c.z0])
+    peak=Math.max(peak,c.peak)
+    for(let j=0;j<c.rows;j++)for(let i=0;i<c.width;i++){
+      const d=2*Math.min(i,j,c.width-1-i,c.rows-1-j)
+      if(d>=32)continue
+      const t=d/32,weight=t*t*(3-2*t),k=j*c.width+i
+      c.surface[k]=under(c.x0+2*i,c.z0+2*j)*(1-weight)+c.surface[k]*weight
+    }
+  }
   function height(x:number,z:number){
     if(!base.contains(x,z))return NaN
+    for(const c of crags)if(c.contains(x,z))return Math.max(0,c.sample(x,z))
     const bucket=index.get(keyAt(x,z))
     if(bucket)for(const p of bucket)if(p.contains(x,z))return Math.max(0,p.sample(x,z))
     return Math.max(0,base.sample(x,z))
   }
-  return {base,patches,height,peak}
+  return {base,patches,crags,height,peak}
 }

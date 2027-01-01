@@ -8,6 +8,7 @@ import {stamped} from './assets.ts'
 import {lighthouses} from './far-lights.ts'
 import {monuments} from './far-monuments.ts'
 import {cadaques,inQuarter} from './cadaques.ts'
+import {creusNorte} from './creus-norte.ts'
 import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Moored,type Work} from './far-works.ts'
 import {geodata,type Far} from './world.ts'
 import type {Obstacle} from './navigation.ts'
@@ -146,15 +147,16 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   }
 
   const heritage=monuments(scene,far,height,works)
-  const pueblo=far.id==='creus'?cadaques(scene,height,sky):undefined
-  const casario=homes(scene,height,sky,far.tiles,[...lights.pads,...heritage.pads],pueblo&&inQuarter),rocks=coastRocks(scene,height)
-  const skyline:Skyline[]=[...lights.skyline,...heritage.skyline,...pueblo?.skyline??[]]
+  const pueblo=far.id==='creus'?cadaques(scene,height,sky):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
+  const casario=homes(scene,height,sky,far.tiles,[...lights.pads,...heritage.pads,...north?.pads??[]],pueblo&&inQuarter),rocks=coastRocks(scene,height)
+  const skyline:Skyline[]=[...lights.skyline,...heritage.skyline,...pueblo?.skyline??[],...north?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
     casario(x,z,magnified)
     pueblo?.update(x,z,magnified)
     rocks(x,z)
     lights.update(x,z,magnified)
     heritage.update(x,z,magnified)
+    north?.update(x,z,magnified)
     for(const mesh of afloat)mesh.position.y=level
     for(const m of mounds)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<(magnified?5000:2400)
     let built=false

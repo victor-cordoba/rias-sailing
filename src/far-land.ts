@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {fwidth,materialColor,max,mix,normalLocal,positionLocal,positionView,smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
 import {farField} from './far-field.ts'
+import {cragMeshes} from './far-crags.ts'
 import {landCover,landTile} from './land-cover.ts'
 import {graniteColour,heathColour} from './martino-land.ts'
 import {reliefShade} from './relief.ts'
@@ -21,9 +22,11 @@ const fetched=async(name:string)=>{
 // the photograph of each tile on approach.
 export async function loadFar(scene:T.Scene,far:Far){
   const {bounds}=world,loader=new T.TextureLoader()
-  const [relief,fine,atlas]=await Promise.all([
-    fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp')])
-  const {base,patches,height,peak}=await farField(new Uint8Array(relief),fine)
+  const [relief,fine,atlas,...rock]=await Promise.all([
+    fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
+    ...(far.crags??[]).map(n=>fetched(n.name+'.bin').then(r=>r.arrayBuffer()))])
+  const {base,patches,crags,height,peak}=await farField(new Uint8Array(relief),fine,rock.map(r=>new Uint8Array(r)))
+  const cragAt=(x:number,z:number)=>crags.some(c=>c.contains(x,z))
   const {width,rows,x0,z0,step,surface:heights}=base,span=4096/step
   if(x0!==bounds.x||z0!==bounds.z||(width-1)*step!==bounds.width||(rows-1)*step!==bounds.depth)throw Error('El mapa y su relieve no comparten extensión')
   atlas.colorSpace=T.SRGBColorSpace
@@ -95,7 +98,7 @@ export async function loadFar(scene:T.Scene,far:Far){
       const k=i+j*p.width,x=p.x0+i*p.step,z=p.z0+j*p.step
       pos.set([x,p.surface[k],z],3*k)
       uv.set([(x-bounds.x)/bounds.width,1-(z-bounds.z)/bounds.depth],2*k)
-      if(i+1<p.width&&j+1<p.rows){face(k,k+p.width,k+1);face(k+1,k+p.width,k+p.width+1)}
+      if(i+1<p.width&&j+1<p.rows&&!cragAt(x+4,z+4)){face(k,k+p.width,k+1);face(k+1,k+p.width,k+p.width+1)}
     }
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.BufferAttribute(pos,3))
@@ -132,7 +135,7 @@ export async function loadFar(scene:T.Scene,far:Far){
       const list:number[]=[]
       const tri=(a:number,b:number,c:number)=>{if(pos[a*3+1]>0||pos[b*3+1]>0||pos[c*3+1]>0)list.push(a,b,c)}
       for(let j=0;j<span;j+=d)for(let i=0;i<span;i+=d){
-        if(d===1&&inserts.some(p=>p.contains(west+(i+.5)*step,north+(j+.5)*step)))continue
+        if(d===1&&[...inserts,...crags].some(p=>p.contains(west+(i+.5)*step,north+(j+.5)*step)))continue
         const a=j*stride+i,b=a+d,c=a+d*stride,e=c+d
         if(d===1||(i>0&&j>0&&i+d<span&&j+d<span)){tri(a,c,b);tri(b,c,e);continue}
         const mid=(a+e)/2
@@ -206,14 +209,17 @@ export async function loadFar(scene:T.Scene,far:Far){
     tiles.push({cx:west+2048,cz:north+2048,update})
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
+  const outcrops=crags.map((c,i)=>cragMeshes(scene,c,far.crags![i],datum,loader))
   let lastX=Infinity,lastZ=Infinity
   function updateTerrain(x:number,z:number,level:number){
     datum.value=level
     if(Math.abs(lastX-x)+Math.abs(lastZ-z)<64)return
     lastX=x;lastZ=z
     for(const t of tiles)t.update(Math.hypot(t.cx-x,t.cz-z))
+    for(const o of outcrops)o(x,z)
   }
   function detailAt(x:number,z:number){
+    if(cragAt(x,z))return {tile:'roca',step:2,loaded}
     const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096),spacing=levels.get(tile)
     return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }

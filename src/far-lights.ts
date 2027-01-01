@@ -17,7 +17,7 @@ export function lighthouses(scene:T.Scene,far:Far,height:Height,sky:T.Color){
   const pads:{x:number,z:number,r:number}[]=[],skyline:Skyline[]=[],sites:{group:T.Group,x:number,z:number,reach:number}[]=[]
   const turned=(points:[number,number][],sides=28)=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),sides)
   for(const b of far.beacons){
-    if(!b.tower)continue
+    if(!b.tower||b.look==='own')continue
     const ground=Math.max(.9,height(b.x,b.z)||0),group=new T.Group()
     group.name='Faro · '+b.name
     const add=(g:T.BufferGeometry,m:T.Material,x=0,y=0,z=0,turn=0)=>{

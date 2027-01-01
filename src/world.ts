@@ -21,10 +21,12 @@ export type Far=Shore&{
   landmarks:{name:string,x:number,z:number,y:number}[],
   beacons:{name:string,x:number,z:number,y:number,colour:'white'|'red'|'green',
     rhythm:readonly (readonly [on:number,off:number])[],code?:string,focal?:number,range?:string,
-    /** Height of the tower above its ground, and its shape. */
-    tower?:number,look?:'masonry'|'post'}[],
+    /** Height of the tower above its ground, and its shape: `own` is modelled apart. */
+    tower?:number,look?:'masonry'|'post'|'own'}[],
   /** Tiles with photograph, houses, trees and rocks. */
   tiles:readonly string[],
+  /** Outcrops with relief of 2 m and a photograph of their own. */
+  crags?:readonly {name:string,x:number,z:number,w:number,d:number,built?:boolean}[],
   /** Wind the map opens with: direction in degrees and knots. */
   wind:{from:number,knots:number},
   /** Colours of the walls, as sRGB hexadecimals. */

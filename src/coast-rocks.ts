@@ -83,7 +83,8 @@ export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.B
   for(let i=0;i<n;i++){
     const o=8+5*i;let x=x0+view.getUint16(o,true)/10,z=z0+view.getUint16(o+2,true)/10;const r=view.getUint8(o+4)/10
     const exposed=(x:number,z:number)=>galicia&&capes.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south)
-    if(exposed(x,z))continue
+    // Outcrops with relief of their own need no stones on top.
+    if(exposed(x,z)||far?.crags?.some(c=>x>c.x&&x<c.x+c.w&&z>c.z&&z<c.z+c.d))continue
     // A rock awash is welcome, one adrift is not.
     if(!(Math.max(height(x,z),height(x+9,z),height(x-9,z),height(x,z+9),height(x,z-9))>.2))continue
     const dry=ashore(x,z,r,height)
