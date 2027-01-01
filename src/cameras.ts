@@ -61,7 +61,9 @@ export function wheelEyes(collar:readonly number[],aspect:number,yaw=0,tilt=0,he
   // eye needs a little more reach to look past the collar towards the feet.
   const low=Math.max(0,(1.61-height)/.10),high=Math.max(0,height-1.61)
   const down=.33+.60*high+.043*tall
-  const abeam=(.185+.125*low)*(1-bend)+down*bend
+  // Looking straight down along a shoulder takes up to another 37.5 mm
+  // to see past the raised sleeve of the hand on the low side of the rim.
+  const abeam=(.185+.125*low)*(1-bend)+(down+.25*high)*bend
   const ahead=(.15+.078*low)*(1-bend)+down*bend
   const eye:[number,number,number]=[collar[0]+abeam*Math.sin(yaw),
     collar[1]+.085+(height-1.61),collar[2]-.015-ahead*Math.cos(yaw)]

@@ -116,7 +116,7 @@ export function atEase(body:Body,{index,ease,easeNormal}:Hands,bone='hand.L'):Bo
   return {...body,geo}
 }
 
-// At the wheel the fists stay closed and only the hem changes.
+// At the wheel the skipper articulates the fingers independently of the hem.
 export function onFeet(id:Role,body:Body,given:Hands,steering=false){
   // Hands of another version of the model would tear this one.
   const reach=given.index.length?given.index[given.index.length-1]:-1
@@ -289,7 +289,7 @@ export function onFeet(id:Role,body:Body,given:Hands,steering=false){
     g.computeVertexNormals()
     return g
   }
-  return {group,pose,solve,geo,firstPerson,height:frame.hip+frame.head+.24,dispose(){
+  return {group,mesh,pose,solve,geo,firstPerson,height:frame.hip+frame.head+.24,dispose(){
     group.removeFromParent()
     for(const part of parts)part.dispose()
   }}

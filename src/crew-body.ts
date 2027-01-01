@@ -74,8 +74,11 @@ function bend(a:V,b:V,pole:V,r:number,q:number){
   return {joint:plus(plus(a,axis,t),side,Math.sqrt(Math.max(0,r*r*k*k-t*t))),normal:cross(side,axis)}
 }
 
-export function crewSolver(header:Pick<Header,'bones'|'joints'>){
+type Grip={align:(axis:V)=>V,protraction:number}
+export function crewSolver(header:Pick<Header,'bones'|'joints'>,grip?:Grip){
   const {bones,joints:j}=header,matrices=new Float32Array(16*bones.length)
+  const clavicle=grip?.protraction??.05
+  let offset:V=[0,0,0]
   const slot=new Map(bones.map((n,i)=>[n,i]))
   const thumbs=[0,0]
   function put(name:string,r:M,p:V,pivot:V){
@@ -110,8 +113,28 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
   // Standing, the pelvis stays level under the chest as in the bound pose.
   // A gesture can say which way a palm looks and its fingers point.
   function solve(frames:Frame[],shafts:(V|undefined)[]=[],standing=false,palms:(Palm|undefined)[]=[]){
+    // A fitted grip gives the direction of the knuckles as well as the
+    // tube. Reach the actual wrist. A palm turned across the shaft can't
+    // contribute its full length in the direction of the forearm.
+    const fitted=grip&&sides.map((q,i)=>{
+      const hand=frames[q.k>0?4:10],axis=unit(shafts[i]??hand.x),thumb=scale(axis,q.k)
+      const fist=compose(basis(thumb,cross(thumb,grip.align(axis))),q.hand)
+      return {fist,wrist:minus(hand.p,times(fist,q.reach))}
+    })
     const trunk=frames[0],seated:M=[trunk.x,trunk.y,trunk.z]
     let root=trunk.p
+    if(fitted){
+      // Downward reach with both feet planted. Soften the knees before
+      // pitching the whole chest towards the lower of the two wrists.
+      let down=0
+      for(const [i,q] of sides.entries()){
+        const shoulder=plus(root,times(seated,minus(q.g('ua1'),j.pelvis)))
+        const d=minus(fitted[i].wrist,shoulder),range=q.upper+q.fore+clavicle+.01
+        const vertical=Math.sqrt(Math.max(0,range*range-d[0]*d[0]-d[2]*d[2]))
+        down=Math.max(down,-d[1]-vertical)
+      }
+      root=plus(root,[0,-Math.min(.055,down),0])
+    }
     // A pose is drawn for the tallest of the crew. Whoever has shorter arms
     // leans from the waist towards what the hand holds, as anyone does, so
     // that the arm never has to be longer than it is.
@@ -120,7 +143,9 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       let far=0,to:V=[0,0,0]
       for(const q of sides){
         const from=plus(root,times(chest,minus(q.g('ua1'),j.pelvis)))
-        const d=minus(frames[q.k>0?4:10].p,from),over=length(d)-reach*(q.upper+q.fore)-.9*length(q.reach)
+        const target=fitted?.[q.k>0?0:1]
+        const d=minus(target?.wrist??frames[q.k>0?4:10].p,from)
+        const over=length(d)-reach*(q.upper+q.fore)-(target?clavicle+.01:.9*length(q.reach))
         if(over>far){far=over;to=unit(d)}
       }
       if(!far)break
@@ -132,6 +157,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       spare-=step
     }
     const inChest=(p:V)=>plus(root,times(chest,minus(p,j.pelvis)))
+    if(fitted)offset=minus(inChest(j.neck),plus(trunk.p,times(seated,minus(j.neck,j.pelvis))))
     put('chest',chest,inChest(j.chest),j.chest)
     // The lower back rounds as the thighs come up.
     let fold=0
@@ -163,28 +189,35 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
       const settle=(grip:V,elbow:V,shown?:Palm,held?:M)=>{
       // A hand close to the shoulder lets the elbow hang down and outwards.
       const tuck=.45*(1-smooth(.34,.82,length(minus(grip,rest))/limit))
-      const aim=(from:V,to:V)=>mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
+      // Near full reach the old elbow can lie on the new wrist axis.
+      // A wheel hand keeps its elbow aft, a little outboard and low,
+      // so the forearm never flips as the wrist passes through that line.
+      const aft=fitted&&plus(plus(scale(chest[0],-.45*k),chest[1],-.6),chest[2])
+      const aim=(from:V,to:V)=>aft??mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
       // Orientation of the fist: around the shaft, knuckles away from the
       // elbow. The wrist moves the elbow a little, so settle it twice.
       let joint=mix(elbow,plus(rest,hang,q.upper*.8),tuck),wrist=grip,shoulder=rest
       let fist=chest,hinge=bend(rest,grip,aim(rest,grip),q.upper,q.fore)
       for(let pass=0;pass<(shown?3:2);pass++){
-        const pull=minus(grip,joint)
-        const point=unit(plus(pull,axis,-dot(pull,axis)))
-        const about=(sign:number)=>{
-          const t=scale(axis,sign)
-          return compose(basis(t,cross(t,point)),q.hand)
+        if(fitted)fist=fitted[i].fist
+        else{
+          const pull=minus(grip,joint)
+          const point=unit(plus(pull,axis,-dot(pull,axis)))
+          const about=(sign:number)=>{
+            const t=scale(axis,sign)
+            return compose(basis(t,cross(t,point)),q.hand)
+          }
+          fist=about(1)
+          const other=about(-1),natural=compose(chest,swing(minus(g('hand'),g('fa1')),times(flip(chest),pull)))
+          const near=(m:M)=>dot(m[0],natural[0])+dot(m[1],natural[1])+dot(m[2],natural[2])
+          // Keep the thumb on its side until the other one is clearly easier.
+          const gain=near(fist)-near(other)
+          if(!held){
+            if(!thumbs[i])thumbs[i]=gain<0?-1:1
+            else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
+          }
+          if(thumbs[i]<0)fist=other
         }
-        fist=about(1)
-        const other=about(-1),natural=compose(chest,swing(minus(g('hand'),g('fa1')),times(flip(chest),pull)))
-        const near=(m:M)=>dot(m[0],natural[0])+dot(m[1],natural[1])+dot(m[2],natural[2])
-        // Keep the thumb on its side until the other one is clearly easier.
-        const gain=near(fist)-near(other)
-        if(!held){
-          if(!thumbs[i])thumbs[i]=gain<0?-1:1
-          else if(thumbs[i]*gain<-.9)thumbs[i]*=-1
-        }
-        if(thumbs[i]<0)fist=other
         if(held)fist=compose(basis(minus(wrist,joint),hinge.normal),held)
         // With nothing to hold, no forearm turns the palm further than this.
         if(standing&&!shown){
@@ -232,7 +265,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
         }
         wrist=minus(grip,times(fist,q.reach))
         const span=minus(wrist,rest)
-        shoulder=plus(rest,unit(span),.05*smooth(.80,1.16,length(span)/limit))
+        shoulder=plus(rest,unit(span),clavicle*smooth(.80,1.16,length(span)/limit))
         if(shown){
           // A shoulder is not a fixed ball: as the arm of a gesture lifts,
           // the collarbone carries it up and a little towards the elbow.
@@ -276,7 +309,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>){
     }
     return matrices
   }
-  return {matrices,solve}
+  return {matrices,solve,get offset(){return offset}}
 }
 
 export function parseBody(data:ArrayBuffer){
