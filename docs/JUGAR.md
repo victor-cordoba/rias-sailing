@@ -335,7 +335,7 @@ Debajo están las **preferencias de paso entre veleros**, en tres lecciones: **D
 
 Son las reglas 12, 13, 16 y 17 del Reglamento Internacional para Prevenir los Abordajes, que entran en la unidad 6 del temario. Solo hay veleros a la vista uno del otro: no salen barcos de motor, pesqueros ni luces.
 
-Más abajo están las **cartas de navegación**, siete lecciones sobre una carta de la ría que se trabaja con el dedo:
+Más abajo están las **cartas de navegación**, diez lecciones sobre una carta de la ría que se trabaja con el dedo:
 
 - **Leer la carta**: faros, líneas de fondo, lo que se queda en seco, bateas y colores.
 - **Coordenadas**: llevar una cruz a una latitud y una longitud, y leer las de un punto en el borde de la carta.
@@ -343,11 +343,14 @@ Más abajo están las **cartas de navegación**, siete lecciones sobre una carta
 - **Trazar y medir un rumbo**: con la regla y el transportador.
 - **Situarse con dos demoras**: trazar cada demora desde su punto de la costa y marcar el cruce.
 - **De aguja a verdadero**: la declinación de la ría, el desvío de la tablilla y la corrección total, para pasar de rumbo o demora de aguja a verdadero y al revés.
+- **Navegar por estima**: con el rumbo, la velocidad y el tiempo llevas la punta de la regla hasta donde estarás. Una vez con rumbo verdadero y otra con rumbo de aguja. También, a qué hora llegas.
+- **Enfilaciones**: dos puntos en línea te sitúan sin compás. Trazas la enfilación de Cabo Home y Punta Subrido y una oposición, las cortas con una demora y sacas la corrección total.
+- **Mareas y sonda**: con la tabla del día sumas la altura de la marea a la sonda de la carta, en pleamar y en bajamar, y decides si tu barco pasa. La respuesta se ve en un corte del agua.
 - **A bordo: ¿dónde estoy?**: el barco navega y tú giras la vista hasta centrar el Faro de Cíes, la Torre de Toralla o Monteferro. Tomas dos demoras, las trazas en la carta y el juego te enseña dónde estabas de verdad. Con **Con demoras de aguja**, la lectura es la del compás y antes de ir a la carta calculas la corrección total y corriges las dos.
 
 Arrastra una herramienta cogiéndola por su círculo. El dedo no la tapa: puedes cogerla desde el borde y una lupa amplía la punta. Fuera de los círculos, el dedo mueve la carta. Con dos dedos, o con **+** y **−**, la amplías. Con el teclado, las flechas mueven la herramienta y la barra espaciadora cambia de una a otra. Lo fallado vuelve a salir.
 
-Entra en la unidad 11 del temario, «Carta de navegación». Los rumbos y las demoras son verdaderos, menos donde dice «de aguja». No hay estima ni mareas. La tablilla de desvíos es de un barco inventado. La carta la dibuja el juego: los fondos en cursiva son orientativos y solo los de San Simón vienen de una sonda. No sirve para navegar.
+Entra en la unidad 11 del temario, «Carta de navegación». Los rumbos y las demoras son verdaderos, menos donde dice «de aguja». La estima no cuenta viento ni corriente, como en el temario. Las tablas de mareas son inventadas y no son de ningún día real. La tablilla de desvíos es de un barco inventado. La carta la dibuja el juego: los fondos en cursiva son orientativos y solo los de San Simón vienen de una sonda. No sirve para navegar.
 
 ## Navegación nocturna
 

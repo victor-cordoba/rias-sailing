@@ -6,7 +6,7 @@ import {behindLand,landmarks} from '../src/landmarks.ts'
 import {beacons} from '../src/beacons.ts'
 import {compassHeading,deviation,deviationCard,signedText,toCompass,toTrue,totalOn,variation,variationText} from '../src/magnetic.ts'
 import {readSurvey} from '../src/soundings.ts'
-import {aboard,compassSheet,along,apart,at,caseIds,coordText,courseText,courseTo,cut,distance,fix,key,lessonIds,lessons,lights,merge,mile,milesText,minute,parse,place,progress,sitting,slack,waters} from '../src/carta.ts'
+import {aboard,clock,compassSheet,along,apart,at,caseIds,coordText,courseText,courseTo,cut,distance,fix,key,lessonIds,lessons,lights,merge,mile,milesText,minute,parse,place,progress,sitting,slack,tideDays,waterOver,waters} from '../src/carta.ts'
 
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
 const {height}=await coastField(await read('vigo'),(await Promise.all(['harbours','cies','alcabre','toralla','baiona','cabos'].map(read))).join('\n'))
@@ -68,9 +68,10 @@ test('Cada ejercicio tiene una sola respuesta buena y explicación',()=>{
 test('Los puntos y las derrotas de los ejercicios van por el agua',()=>{
   for(const c of cases){
     if(c.target)afloat(c.target,c.id)
-    if(c.kind!=='measure'&&c.kind!=='trace')continue
-    const end=c.b??along(c.a,c.course,5000)
-    for(let i=0;i<=200;i++)afloat({x:c.a.x+(end.x-c.a.x)*i/200,z:c.a.z+(end.z-c.a.z)*i/200},c.id)
+    const a=c.a??(Array.isArray(c.course)?c.course[0]:undefined)
+    if(!a)continue
+    const end=c.b??(c.a?c.target??along(a,c.course,5000):c.course[1])
+    for(let i=0;i<=200;i++)afloat({x:a.x+(end.x-a.x)*i/200,z:a.z+(end.z-a.z)*i/200},c.id)
   }
 })
 test('Las demoras redondeadas al grado siguen dando la situación por buena',()=>{
@@ -112,7 +113,7 @@ test('El progreso se guarda, se lee con cuidado y se junta con otro',()=>{
   assert.deepEqual(saved,{v:1,cases:{'luz-verde':{ok:1,ko:1,at:7}},lessons:{simbolos:{at:7,best:1}}})
   assert.equal(key,'ria-per-carta')
   assert.ok(progress(memory(store.text)).passed('simbolos'))
-  assert.equal(lessonIds.length,7)
+  assert.equal(lessonIds.length,10)
   for(const bad of [null,'','{','[]','{"v":2}','{"v":1,"cases":{"luz-verde":{"ok":-1}},"lessons":{"nada":{"at":1,"best":0}}}'])
     assert.deepEqual(parse(bad),{v:1,cases:{},lessons:{}})
   const both=merge(saved,{v:1,cases:{'luz-verde':{ok:3,ko:0,at:2}},lessons:{simbolos:{at:3,best:0}}})
@@ -175,11 +176,56 @@ test('Los ejercicios de aguja dan lo mismo que la cuenta hecha a mano',()=>{
     assert.equal(k.options[0],signedText(k.total))
   }
 })
+const byId=Object.fromEntries(cases.map(c=>[c.id,c]))
+test('La estima da lo mismo que la cuenta hecha a mano',()=>{
+  const plain=byId['estima-verdadero'],compass=byId['estima-aguja']
+  // 5 knots for 30 minutes and 6 knots for 40.
+  assert.ok(Math.abs(distance(plain.a,plain.target)/mile-2.5)<1e-9)
+  assert.ok(Math.abs(distance(compass.a,compass.target)/mile-4)<1e-9)
+  assert.ok(Math.abs(courseTo(compass.a,compass.target)-60)<1e-9)
+  // 065° by compass: row of 045°, deviation −4°, variation −1°.
+  assert.equal(compass.card,65)
+  assert.match(compass.ask,/a las 12:15 con rumbo de aguja 065°, a 6 nudos.*a las 12:55\?/)
+  assert.match(compass.why,/= −5°, y 065° − 5° = 060° verdadero/)
+  const leg=byId['estima-rumbo']
+  assert.match(leg.ask,/184° verdadero y 4,5 M/)
+  assert.deepEqual([...leg.options],['182°, 16:45','186°, 16:45','182°, 17:15'])
+  assert.equal(clock(9+59.6/60),'10:00')
+})
+test('La enfilación es la de la carta, con los faros a la vista y la línea por los dos',()=>{
+  const lead=byId['fijo-enfilacion'],between=byId['fijo-oposicion'],boat=lead.target
+  assert.equal(courseText(lead.marks[0].bearing),'129°')
+  assert.ok(apart(courseTo(boat,place('Cabo Home')),courseTo(boat,place('Punta Subrido')))<.01)
+  assert.ok(distance(boat,place('Cabo Home'))<distance(boat,place('Punta Subrido')))
+  assert.ok(Math.abs(apart(courseTo(between.target,place('Cabo Home')),courseTo(between.target,place('Monteferro')))-180)<.01)
+  // The rear light shows to the right of the front one from the right of the line.
+  const off=along(boat,lead.marks[0].bearing+90,200)
+  assert.ok(courseTo(off,place('Punta Subrido'))>courseTo(off,place('Cabo Home')))
+  const seen=(eye,name)=>{const l=landmarks.find(l=>l.name===name),b=beacons.find(b=>b.code===lights.find(l=>l.name===name)?.code);return !behindLand({...eye,y:3},l??{x:b.x,y:b.y,z:b.z},height)}
+  for(const c of [lead,between])for(const m of c.marks)for(const name of [m.name,m.lined].filter(Boolean))assert.ok(seen(c.target,name),c.id+': '+name+' tapado')
+  assert.equal(byId['total-enfilacion'].options[0],'−3°')
+})
+test('La sonda suma la marea, y la que asoma se resta',()=>{
+  assert.deepEqual(['sonda-pleamar','sonda-bajamar','sonda-seca'].map(id=>byId[id].options[0]),['7,3 m','2,1 m','1,2 m'])
+  for(const day of Object.values(tideDays)){
+    for(const [i,t] of day.tides.slice(1).entries()){
+      const before=day.tides[i]
+      assert.notEqual(t.high,before.high)
+      assert.ok(Math.abs(t.at-before.at-6.2)<.15,'Entre pleamar y bajamar van unas 6 h 12 min')
+      assert.equal(t.height>before.height,t.high)
+    }
+  }
+  const {tides}=tideDays.springs,need=2
+  for(const t of tides)assert.equal(waterOver(byId.calado.tide.chart,t.height)>=need,t.high)
+  for(const c of cases.filter(c=>c.tide&&c.id!=='calado'))assert.ok(c.ask.includes(clock(tideDays[c.tide.day].tides[c.tide.row].at)),c.id)
+})
 test('La sonda de San Simón se lee, descubre donde debe y no sale de su ensenada',async()=>{
   const file=await readFile(new URL('../public/geodata/sansimon.bin',import.meta.url))
   const sound=await readSurvey(file.buffer.slice(file.byteOffset,file.byteOffset+file.length))
   // Read from the original 10 m grid at the same places.
   for(const [x,z,depth] of [[6000,-5300,17.6],[7000,-6500,2.7],[8000,-7600,1.8],[8200,-9800,-2.6],[9000,-6000,-0.3]]){const s=sound(x,z);assert.ok(s.measured&&Math.abs(s.depth-depth)<.6,x+' '+z+': '+s.depth)}
+  // The tide exercises quote the figure printed on the chart at that place.
+  for(const c of cases.filter(c=>c.tide)){const s=sound(c.spot.x,c.spot.z);assert.ok(s.measured&&Math.abs(s.depth-c.tide.chart)<1e-9,c.id+': '+s.depth);afloat(c.spot,c.id)}
   assert.equal(sound(-8200,1500),undefined)
   assert.equal(sound(5290,-12090),undefined)
   await assert.rejects(readSurvey(new ArrayBuffer(9)))
