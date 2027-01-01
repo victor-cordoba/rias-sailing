@@ -17,6 +17,8 @@ type Ground=(x:number,z:number)=>number
  *  so that several people can work at once. See GEODATA.md. */
 export type Zone={
   name:string
+  /** The sheet that holds its patches, «norte» unless told. */
+  sheet?:'norte'|'muros'
   /** Harbours and streets are drawn within `reach` metres of this point. */
   x:number,z:number,reach:number
   /** Departures, with the hint of the picker. Each needs public/ajustes/<name>.webp. */

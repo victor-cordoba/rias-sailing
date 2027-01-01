@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
 import {coastField,joinSheets,sheetField} from '../src/height-field.ts'
-import {away,norte,sheets,span,tileAt,tileCorner,tileKey,vigo} from '../src/sheets.ts'
+import {away,muros,norte,poniente,sheets,span,tileAt,tileCorner,tileKey,vigo} from '../src/sheets.ts'
 import {zones} from '../src/norte/zones.ts'
 import {beacons} from '../src/beacons.ts'
 import {region} from '../src/region.ts'
@@ -13,8 +13,9 @@ const geo=name=>new URL('../public/geodata/'+name,import.meta.url)
 const buffer=async name=>{const b=await readFile(geo(name));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}
 const south=await coastField(await readFile(new URL('../src/vigo.b64',import.meta.url),'utf8'),
   (await Promise.all(['harbours','cies','alcabre','toralla','baiona','cabos'].map(n=>readFile(new URL('../src/'+n+'.b64',import.meta.url),'utf8')))).join('\n'))
-const north=await sheetField(await buffer(norte.relief),await Promise.all(norte.patches.map(buffer)))
-const height=joinSheets([south,north])
+const northern=sheets.filter(s=>s.relief)
+const height=joinSheets([south,...await Promise.all(northern.map(async s=>sheetField(await buffer(s.relief),await Promise.all(s.patches.map(buffer)))))])
+const far=p=>Math.min(...northern.map(s=>away(p.x,p.z,s)))
 
 test('Láminas · comparten la red de teselas y cada sector tiene sus archivos',()=>{
   for(const key of ['0-0','3-n2','n1-n4']){
@@ -47,6 +48,17 @@ test('Láminas · la costura no abre escalones en la costa',()=>{
     assert.ok(Math.abs(a-b)<14,x+': '+a+' y '+b)
   }
   assert.ok(shore>100)
+  // The same between Corrubedo and Muros, and with the strip of open sea.
+  shore=0
+  for(let x=poniente.x+16;x<norte.x+norte.width;x+=8){
+    const a=height(x,norte.z+2),b=height(x,norte.z-2)
+    if(x<muros.x+muros.width){
+      if(a>0||b>0)shore++
+      assert.ok(Math.abs(a-b)<14,x+': '+a+' y '+b)
+    }
+  }
+  assert.ok(shore>100)
+  for(let z=norte.z+8;z<norte.z+norte.depth;z+=64)for(const x of [norte.x-2,norte.x+2])assert.equal(height(x,z),0,x+','+z)
 })
 
 // A hull needs some room: water in a disc of 40 m, in cells of 64 m.
@@ -70,16 +82,16 @@ test('Del náutico de Vigo se llega navegando a todas las salidas del norte',()=
 test('Zonas · nombres únicos, faros con compás y todo dentro de la lámina o su borde',()=>{
   const all=[...zones.flatMap(z=>z.starts),...zones.flatMap(z=>z.landmarks)]
   assert.equal(new Set(starts.map(s=>s.name)).size,starts.length)
-  for(const p of all)assert.ok(away(p.x,p.z,norte)<600,p.name)
+  for(const p of all)assert.ok(far(p)<600,p.name)
   assert.equal(new Set(beacons.map(b=>b.name)).size,beacons.length)
   for(const zone of zones)for(const b of zone.beacons){
-    assert.ok(away(b.x,b.z,norte)<600&&b.y>0,b.name)
+    assert.ok(far(b)<600&&b.y>0,b.name)
     assert.ok(b.rhythm.length&&b.rhythm.every(([on,off])=>on>0&&off>0),b.name)
   }
 })
 
 test('La carta nombra cada ría',()=>{
   const name=n=>region(...(({x,z})=>[x,z])(starts.find(s=>s.name===n)))
-  assert.deepEqual(['Vigo · Náutico','Baiona · La Pinta','Sanxenxo','Illa de Ons','Cambados','Rianxo','Corrubedo'].map(name),
-    ['Ría de Vigo','Baiona','Ría de Pontevedra','Ría de Pontevedra','Ría de Arousa','Ría de Arousa','Corrubedo'])
+  assert.deepEqual(['Vigo · Náutico','Baiona · La Pinta','Sanxenxo','Illa de Ons','Cambados','Rianxo','Corrubedo','Porto do Son','Muros','Noia · Testal'].map(name),
+    ['Ría de Vigo','Baiona','Ría de Pontevedra','Ría de Pontevedra','Ría de Arousa','Ría de Arousa','Corrubedo','Ría de Muros e Noia','Ría de Muros e Noia','Ría de Muros e Noia'])
 })

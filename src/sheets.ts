@@ -1,7 +1,8 @@
 // The map is a list of sheets: rectangles of relief, photograph and seabed
 // that share one grid of metres, one origin and one net of 4096 m tiles.
 // The first is the ría de Vigo, as it always was. The second carries on to
-// the north: the rías of Pontevedra and Arousa, with their islands.
+// the north: the rías of Pontevedra and Arousa, with their islands. The third
+// is the ría of Muros and Noia, and the fourth only the open sea off Corrubedo.
 // The maps away from Galicia are one sheet each, on a net of their own.
 // See GEODATA.md, «Lámina norte», for the sources and for adding a zone.
 import {zones} from './norte/zones.ts'
@@ -55,14 +56,29 @@ const northTiles=(
 ).split(' ')
 export const norte:Sheet={
   id:'norte',x:-30208,z:-51712,width:47104,depth:36864,
-  relief:'norte.bin',atlas:'norte.webp',seabed:'fondo-norte.webp',patches:zones.flatMap(z=>z.patches),
+  relief:'norte.bin',atlas:'norte.webp',seabed:'fondo-norte.webp',patches:zones.filter(z=>z.sheet!=='muros').flatMap(z=>z.patches),
   photos:northTiles,homes:northTiles,trees:northTiles,rocks:northTiles.filter(key=>!['7-n1', '3-n2', '4-n3', '0-n4', '4-n5', '5-n6', '5-n7'].includes(key)),
   wild:['1-n1','n1-n3','n2-n4','0-n4']
+}
+// Porto do Son, Noia, Muros and the beaches outside Monte Louro.
+const murosTiles='0-n10 n1-n10 n2-n10 2-n11 1-n11 0-n11 n1-n11 n2-n11 n3-n11 2-n12 1-n12 0-n12 n1-n12 n2-n12 n3-n12 n4-n12 n3-n13'.split(' ')
+export const muros:Sheet={
+  id:'muros',x:-38400,z:-68096,width:32768,depth:16384,
+  relief:'muros.bin',atlas:'muros.webp',seabed:'fondo-muros.webp',patches:zones.filter(z=>z.sheet==='muros').flatMap(z=>z.patches),
+  photos:murosTiles,homes:murosTiles,trees:murosTiles,rocks:murosTiles,
+  wild:[]
+}
+// The cape of Corrubedo touches the edge of the second sheet. This strip of
+// water, without a single tile of land, gives room to sail round it.
+export const poniente:Sheet={
+  id:'poniente',x:-38400,z:-51712,width:8192,depth:36864,
+  relief:'poniente.bin',atlas:'poniente.webp',seabed:'fondo-poniente.webp',patches:[],
+  photos:[],homes:[],trees:[],rocks:[],wild:[]
 }
 export const sheets:readonly Sheet[]=far?[{
   id:far.id,...far.bounds,atlas:'mapa.webp',seabed:'fondo.webp',patches:[],
   photos:far.tiles,homes:far.tiles,trees:far.tiles,rocks:far.tiles,wild:[]
-}]:[vigo,norte]
+}]:[vigo,norte,muros,poniente]
 
 /** The whole map, for the charts and for keels. */
 export const extent:Extent=(()=>{

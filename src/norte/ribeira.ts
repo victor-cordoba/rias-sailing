@@ -408,12 +408,12 @@ function quayside(area:Area,height:Ground){
 }
 
 /** A prism of sixteen or eight faces: as many crossed slabs as half its sides. */
-function drum(area:Area,x:number,z:number,turn:number,sides:8|16,colour:number,y0:number,y1:number,r:number,kind:'box'|'wall'|'pane'|'balcony'='box'){
+function drum(area:Area,x:number,z:number,turn:number,sides:6|8|16,colour:number,y0:number,y1:number,r:number,kind:'box'|'wall'|'pane'|'balcony'='box'){
   const n=sides/2,side=2*r*Math.tan(Math.PI/sides)
   for(let i=0;i<n;i++)area(x,z,turn+i*Math.PI/n).put(colour,0,(y0+y1)/2,0,side,y1-y0,2*r,kind)
 }
 /** Shaft, gallery with its rail, glazed lantern and dome. */
-function tower(area:Area,x:number,z:number,turn:number,o:{base:number,light:number,r:number,sides:8|16,colour:number,trim:number,dome:number,band?:number}){
+export function tower(area:Area,x:number,z:number,turn:number,o:{base:number,light:number,r:number,sides:6|8|16,colour:number,trim:number,dome:number,band?:number}){
   const {base,light,r,sides,colour}=o,deck=light-1.5,tiers=5
   for(let i=0;i<tiers;i++){
     const y=base+(deck-base)*i/tiers
@@ -437,7 +437,7 @@ function tower(area:Area,x:number,z:number,turn:number,o:{base:number,light:numb
   area(x,z,0).put(0x55595a,0,light+2.9,0,.07,1.6,.07,'balcony')
 }
 // A house wall with its stone base, windows and cornice.
-function house(site:Site,u:number,v:number,w:number,d:number,y:number,h:number,colour:number,trim:number){
+export function house(site:Site,u:number,v:number,w:number,d:number,y:number,h:number,colour:number,trim:number){
   site.solid(u,v,w,d)
   site.put(colour,u,y+h/2-.6,v,w,h+1.2,d)
   site.put(trim,u,y+.1,v,w+.16,1.1,d+.16)
