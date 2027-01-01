@@ -54,3 +54,7 @@ BOATS=ilca BOOM=-24,24 WEBGPU=1 node "$juego/scripts/cameras.mjs" crew
 ```
 
 Versión de referencia en [`4a89f978`](https://github.com/victor-cordoba/rias-sailing/commit/4a89f978), huella `5b067e8f97d6`. Los dos ajustes de cámara se estudian por separado en [la rama de trabajo](https://github.com/victor-cordoba/rias-sailing/tree/codex/bajo-rande). Las capturas de esta página corresponden a la versión anterior a esos ajustes.
+
+## Al levantar la vista
+
+[Fotografías de Cangas, Monteferro y Monterreal junto a la vista en WebGPU](costa/). Incluye el registro de las 15 paradas de la prueba de publicación.
