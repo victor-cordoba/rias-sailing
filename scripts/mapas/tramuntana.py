@@ -66,7 +66,7 @@ s = ("// Generado por scripts/mapas/tramuntana.py. Plantas de OpenStreetMap (ODb
 (RAIZ / 'src/tramuntana-hotels.ts').write_text(s); print(len(s) // 1024, 'KB', [(e['name'], [len(q['f']) for q in e['floors']]) for e in escalones], [l[0] for l in llanos])
 # La arena de estas playas está limpia en la ortofoto; las de cantos conservan sus piedras.
 ARENA = {'Platja Cala Sant Vicent', 'Cala Sant Miquel', 'Cala des Moltons', 'Portinatx Playa Porto', "Portinatx S'Arenal Petit", 'Cala Xarraca', 'Cala de Xuclar', "Cala d'en Serra"}
-arena = unary_union([Polygon(q['p']).buffer(6) for q in json.loads((d / 'osm.json').read_text()) if q['t'].get('natural') == 'beach' and q['t'].get('name') in ARENA])
+arena = unary_union([Polygon(q['p']).buffer(14 if 'Vicent' in q['t']['name'] else 6) for q in json.loads((d / 'osm.json').read_text()) if q['t'].get('natural') == 'beach' and q['t'].get('name') in ARENA])
 for t in ('5-1', '6-1', '7-0', '7-1', '8-0', '8-1', '9-1'):
     f = m.salida / f'rocas-{t}.bin'; b = f.read_bytes(); w, n = m.esquina(t)
     l = [b[i:i + 5] for i in range(8, len(b), 5)]
