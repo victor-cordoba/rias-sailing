@@ -170,10 +170,10 @@ function trawler(area:Area,x:number,z:number,angle:number,size:number,paint:numb
 }
 
 // Open boat at its buoy or berth.
-function dory(boat:Site,size:number,i:number){
+function dory(boat:Site,size:number,i:number,buoy=true){
   boat.solid(0,0,size*.34,size)
   boat.moor(i%3?'barca':'motor',size,i)
-  boat.put(0xe8662d,0,.2,-size/2-1.5,.42,.42,.42,'balcony')
+  if(buoy)boat.put(0xe8662d,0,.2,-size/2-1.5,.42,.42,.42,'balcony')
 }
 
 // Mussel boats, small boats or yachts, stern to the pontoon on both sides.
@@ -197,7 +197,7 @@ function pontoon(area:Area,height:Ground,p:Plan['pontoons'][number],own:number,f
 function berth(craft:Craft,boat:Site,size:number,i:number,r:number){
   if(craft==='mussel')bateeiro(boat,size,i)
   else if(craft==='yacht'&&r>.3)yacht(boat,size,i)
-  else dory(boat,size*.88,i)
+  else dory(boat,size*.88,i,false)
 }
 
 /** Mussel boat of Arousa, bow towards local −v. */

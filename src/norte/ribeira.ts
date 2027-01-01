@@ -275,10 +275,10 @@ function trawler(area:Area,x:number,z:number,angle:number,size:number,paint:numb
 }
 
 // Open boat at its buoy or berth.
-function dory(boat:Site,size:number,i:number){
+function dory(boat:Site,size:number,i:number,buoy=true){
   boat.solid(0,0,size*.34,size)
   boat.moor(i%3?'barca':'motor',size,i)
-  boat.put(0xe8662d,0,.2,-size/2-1.5,.42,.42,.42,'balcony')
+  if(buoy)boat.put(0xe8662d,0,.2,-size/2-1.5,.42,.42,.42,'balcony')
 }
 
 function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
@@ -294,7 +294,7 @@ function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
     if(height(q.x,q.z)!==0)continue
     const boat=area(q.x,q.z,angle+(side>0?Math.PI:0),true)
     if(p.sail&&r>.24)yacht(boat,size,Math.floor(r*97)+n)
-    else dory(boat,size*.86,n+(side>0?3:0))
+    else dory(boat,size*.86,n+(side>0?3:0),false)
   }
 }
 

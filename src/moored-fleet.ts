@@ -55,8 +55,26 @@ const coats:Partial<Record<Craft,readonly Tint[]>>={
 
 export type Berthed={craft:Craft,x:number,z:number,y:number,turn:number,length:number,paint:Tint,roll:number,dry:boolean}
 type Stock={levels:T.InstancedMesh[][]}
+/** The paint of a model at its own size and at half: see `focus`. */
+type Coat={skin:{value:T.Texture},sharp:T.Texture,soft:T.Texture}
 // Reach of the first two meshes in boat lengths, and how many at once.
 const reach=[5.5,30,230],most=[10,80,360]
+// The whole texture goes to the card within the first distance and leaves it
+// beyond the second, in boat lengths. Nobody can tell from there, and a
+// harbour with every model in it takes a third of the memory.
+const focus=[9,15]
+
+function halved(map:T.Texture){
+  const from=map.image as ImageBitmap,canvas=document.createElement('canvas')
+  canvas.width=from.width/2;canvas.height=from.height/2
+  const pen=canvas.getContext('2d')!
+  pen.imageSmoothingQuality='high'
+  pen.drawImage(from,0,0,canvas.width,canvas.height)
+  const soft=map.clone()
+  soft.source=new T.Source(canvas)
+  soft.needsUpdate=true
+  return soft
+}
 
 // The file packs positions as 16-bit fractions: unpack them, in metres.
 function metres(mesh:T.Mesh){
@@ -68,7 +86,7 @@ function metres(mesh:T.Mesh){
 }
 
 export function mooredFleet(parent:T.Object3D){
-  const boats:Berthed[]=[],stock=new Map<Craft,Stock|null>()
+  const boats:Berthed[]=[],stock=new Map<Craft,Stock|null>(),skins=new Map<Craft,Coat>(),closest=new Map<Craft,number>()
   const root=new T.Group(),afloat=new T.Group(),ashore=new T.Group()
   root.name='Barcos amarrados'
   root.add(afloat,ashore)
@@ -118,11 +136,12 @@ export function mooredFleet(parent:T.Object3D){
       const old=found[0].material as T.MeshStandardMaterial,coat=new T.MeshStandardNodeMaterial({side:T.DoubleSide})
       const map=old.map!,finish=old.roughnessMap!
       map.anisotropy=4
-      const skin=texture(map),orm=texture(finish)
+      const soft=halved(map),skin=texture(soft),orm=texture(finish)
       coat.colorNode=skin.rgb.mul(mix(vec3(1),attribute('paint','vec3'),orm.r))
       coat.roughnessNode=orm.g
       coat.metalnessNode=orm.b
       coat.name='Barco amarrado'
+      skins.set(craft,{skin,sharp:map,soft})
       prepare(craft,['L0','L1','L2'].map(name=>{
         const mesh=found.find(m=>m.name===name||m.parent?.name===name)!
         return {geometry:metres(mesh),material:coat}
@@ -154,10 +173,13 @@ export function mooredFleet(parent:T.Object3D){
     // Half the diagonal of the picture, plus what it may turn until next time.
     const half=Math.atan(high*Math.hypot(1,camera.aspect))+.1
     near.length=0
+    closest.clear()
     for(const b of boats){
       const dx=b.x-eye.x,dz=b.z-eye.z,d=Math.hypot(dx,dz),far=d*zoom/b.length
       if(far>reach[2])continue
       if(!stock.has(b.craft))fetchCraft(b.craft)
+      // Also behind the eye, so that looking around uploads nothing.
+      if(far<(closest.get(b.craft)??Infinity))closest.set(b.craft,far)
       const r=b.length*1.1
       if(d>r){
         const dy=b.y+level-eye.y,l=Math.hypot(d,dy)
@@ -166,6 +188,11 @@ export function mooredFleet(parent:T.Object3D){
       near.push({b,far})
     }
     near.sort((p,q)=>p.far-q.far)
+    for(const [craft,{skin,sharp,soft}] of skins){
+      const far=closest.get(craft)??Infinity
+      if(skin.value===soft&&far<focus[0])skin.value=sharp
+      else if(skin.value===sharp&&far>focus[1]){skin.value=soft;sharp.dispose()}
+    }
     const all=[...stock.values()].filter(s=>s!==null)
     for(const s of all)for(const list of s.levels)for(const m of list)m.count=0
     const used=[0,0]
