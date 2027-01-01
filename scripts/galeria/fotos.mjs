@@ -21,7 +21,11 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/u
   args:['--enable-unsafe-swiftshader','--disable-webgpu','--use-angle=swiftshader']})
 const page=await browser.newPage({viewport:{width,height}})
 page.setDefaultTimeout(600000)
-page.on('pageerror',e=>console.log('ERROR DE PÁGINA',e.message.slice(0,200)))
+let error
+page.on('pageerror',e=>{error??=e})
+page.on('console',m=>{
+  if(m.type()==='error'||/invalid shader|validation error|GL_INVALID/i.test(m.text()))error??=new Error(m.text())
+})
 await page.route('**/galeria',route=>route.fulfill({contentType:'text/html',body:
   '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}canvas{display:block;width:100vw!important;height:100vh!important}</style><body></body>'}))
 await page.goto('http://127.0.0.1:'+(process.env.RIA_DEV_PORT||5191)+'/galeria')
@@ -115,14 +119,25 @@ await page.evaluate(async()=>{
     return {escora:Math.round(s.heel),nudos:+(v*1.944).toFixed(1),spi:s.kite?.hoist,vuelco:!!s.capsize}
   }
 })
+// Tras un fallo de render el compositor puede seguir mostrando la última
+// imagen válida. No guardarla con el nombre de otra toma ni dar éxito.
+let previous
 for(const name of want){
   const f=shots[name],t=Date.now()
-  if(!f){console.log(name,'no está en tomas.json');continue}
+  if(!f){console.error(name,'no está en tomas.json');process.exitCode=1;continue}
   if(f.juego){console.log(name,'se hace con juego.mjs');continue}
   try{
     const data=await page.evaluate(([f,q])=>window.foto(f,q),[f,+(process.env.CALIDAD||3)])
-    await writeFile(out+name+'.jpg',await page.screenshot({type:'jpeg',quality:90}))
+    const bytes=await page.screenshot({type:'jpeg',quality:90})
+    if(error)throw error
+    if(previous&&previous.name!==name&&previous.bytes.equals(bytes))throw Error('Se repite la toma '+previous.name)
+    await writeFile(out+name+'.jpg',bytes)
+    previous={name,bytes}
     console.log(name,JSON.stringify(data),Math.round((Date.now()-t)/1000)+' s')
-  }catch(e){console.log(name,'FALLO',e.message.slice(0,300))}
+  }catch(e){
+    console.error(name,'FALLO',e.message.slice(0,1200))
+    process.exitCode=1
+    break
+  }
 }
 await browser.close()
