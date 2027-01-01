@@ -605,6 +605,12 @@ Las teselas `1-n1` y `1-n2` alargan el mapa 8,2 km al norte, hasta pasar Cerbèr
 - **Edificios propios**, en [creus-frontera-site.ts](src/creus-frontera-site.ts): plantas y alturas medidas en la foto aérea y el LiDAR; alzados, mirando fotografías de Wikimedia Commons que no se usan en el juego. Ventanas, nervios y molduras son supuestos, igual que la altura del faro de Cap Cerbère (unos 10 m) y el muro roto de la torre de Querroig.
 - **Casas que OpenStreetMap no tiene**, 84 entre Grifeu y Llançà y una en `1-n1`: planta y altura estimada de Microsoft GlobalMLBuildingFootprints, CDLA Permissive 2.0, con [faltan.py](scripts/mapas/faltan.py), que va el último.
 
+- **Pueblos**: las 1.225 casas de Portbou, Cerbère, Colera y Grifeu van en `frontera.json`, con planta de OpenStreetMap (ODbL) y altura del LiDAR del ICGC (CC BY 4.0) o del LiDAR HD del IGN francés (Licence Ouverte 2.0). El color de los frentes que miran al agua se tomó mirando fotografías; los demás, las ventanas y los balcones son supuestos. Cerbère lleva relieve de 2 m (`cerbere.bin` y `.webp`).
+- **Vías**: `vias.json` guarda el trazado y el ancho de cada vía de OpenStreetMap fuera de túneles y puentes. Los vagones, su número, los postes de la catenaria y las alturas de las naves del patio son decorado. El hilo de contacto no se dibuja.
+- **Puerto de Colera**: OpenStreetMap no lo tiene; los pantalanes se siguieron a mano sobre la foto aérea ([creus-pueblos-site.ts](src/creus-pueblos-site.ts)).
+
+Los pueblos y las vías los hace [frontera_pueblos.py](scripts/mapas/frontera_pueblos.py), en este orden: `suelo`, `frontera_suelo.mjs`, `casas`, `vias` y `copas`. El último quita los árboles que caían sobre casas o vías.
+
 Lo hace [creus_frontera.py](scripts/mapas/creus_frontera.py); su cabecera da el orden y las consultas. Cose las filas nuevas a los archivos que ya había: no rehace el sur.
 
 En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto aérea y del LiDAR. Ventanas, puertas, detalles de la iglesia y de la lonja de Port de la Selva son supuestos.

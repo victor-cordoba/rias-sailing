@@ -15,7 +15,7 @@ type Height=(x:number,z:number)=>number
 type V2=[number,number]
 
 /** Pieces placed in the axes of a building: u across, v along, y up. */
-function frame(x:number,z:number,turn:number){
+export function frame(x:number,z:number,turn:number){
   const k=kit(),c=Math.cos(turn),s=Math.sin(turn)
   const put=(g:T.BufferGeometry,m:T.Material,u:number,y:number,v:number,spin=0)=>k.add(g,m,x+u*c+v*s,y,z-u*s+v*c,turn+spin)
   const box=(m:T.Material,w:number,h:number,d:number,u:number,y:number,v:number,spin=0)=>put(new T.BoxGeometry(w,h,d),m,u,y,v,spin)
@@ -90,7 +90,9 @@ export function creusFrontera(scene:T.Scene,height:Height){
     f.box(lantern,.15,3.4,length,-half+.2,base+spring-1.9,0)
     place(f.done('Estació de Portbou · marquesina'),x,z,9000)
     const h=frame(hall.x,hall.z,turn),w=hall.width
-    h.gable(w,length,base-1,base+hall.eaves,base+hall.ridge,cream,tile)
+    // Flat red roof behind a parapet, with the lanterns of its stairs.
+    h.box(cream,w,hall.eaves+1.5,length,0,base+hall.eaves/2+.25,0);h.box(tile,w-.9,.12,length-.9,0,base+hall.eaves+1.02,0)
+    for(const v of [-.44,-.2,.17,.42]){h.box(cream,5,2.2,6,0,base+hall.eaves+2,v*length);h.box(tile,5.6,.25,6.6,0,base+hall.eaves+3.2,v*length)}
     h.box(trim,w+.5,.5,length+.4,0,base+6.2,0);h.box(trim,w+.5,.45,length+.4,0,base+hall.eaves-.3,0)
     for(let v=-length/2+3;v<length/2-2;v+=5.2){
       const arch=lancet(2.3,4.1);h.put(arch,dark,w/2+.02,base+.9,v,Math.PI/2)
