@@ -41,7 +41,7 @@ En **Ajustes → Juego**, toca el altavoz. Se oyen dos campanadas incluso en pau
 Al final de la lista de barcos, en Ajustes, hay un bulto tapado con una lona. Tócalo una vez para destaparlo y otra para subir a bordo. Es la única embarcación a motor: una semirrígida de 9,30 m con cuatro fuerabordas, y la lleva el patrón que elijas.
 
 - **Volante** en el centro. Arrastra el aro y suéltalo para enderezar el rumbo. Toca el botón de cámara hasta elegir **Patrón** para girar directamente el [volante de la consola](revisiones/voadora-patron/). Con teclado, usa las flechas laterales.
-- **Palanca**, a la derecha. Hacia delante, avante; en el centro, punto muerto; hacia ti, atrás. Se queda donde la dejas. En el teclado, las flechas arriba y abajo.
+- **Palanca**, a la derecha. Hacia delante, avante; en el centro, punto muerto; hacia ti, atrás. Se queda donde la dejas. En el teclado, las flechas arriba y abajo. Con **N** o **0** vuelves a punto muerto. Un choque frontal fuerte también centra la palanca. Levanta el dedo y vuelve a cogerla para dar gas.
 - **Limitador** sobre la palanca. Toca el botón para abrir **Velocidad máxima**. Elige **Paseo** (30 nudos), **A fondo** (70 nudos) o **Volando** (∞). El menú se recoge y el botón indica el tope. La palanca se queda donde la dejaste. Al cambiar de tope con la palanca subida puedes acelerar de golpe.
 - Para cerrar sin cambiar la velocidad, toca fuera del menú o pulsa **Esc**. Puedes seguir girando el volante con un dedo mientras ajustas el límite con el otro. En **Volando** la lancha puede superar los 700 km/h, saltar de ola en ola y caer a panzazos.
 

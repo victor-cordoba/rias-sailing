@@ -4,7 +4,7 @@
 
 Toca el botón de cámara hasta leer **Patrón**. Gira el aro de la consola con un dedo. Con el otro, abre **Limitador** justo encima de la palanca. Elige **Paseo** para maniobrar en puerto, **A fondo** para salir de la ría o **Volando** para saltar con las olas. El menú se recoge al elegir y conserva el tope a la vista. También se cierra tocando fuera o con Esc.
 
-La palanca se queda donde está. Si cambias de 30 a 70 nudos con la misma abertura, la lancha empieza a acelerar. El número ámbar es el máximo elegido. El blanco es la velocidad que llevas.
+La palanca se queda donde está. Si cambias de 30 a 70 nudos con la misma abertura, la lancha empieza a acelerar. En el cuadro de la consola el máximo elegido aparece en ámbar y la velocidad actual en blanco. El botón sobre la palanca repite el límite junto al icono de velocímetro.
 
 | Puesto real de Interboot | En la ría, mirando por el parabrisas |
 | --- | --- |
@@ -123,3 +123,22 @@ La [medición del giro](../../../src/launch-turn.ts) reserva para el buje el cua
 [La prueba de navegador](../../../scripts/qa/voadora-patron-mandos.mjs) reproduce el gesto en las ocho ventanas y en las dos vistas. [La de geometría](../../../tests/launch-turn.test.mjs) recorre los cruces desde 72 direcciones y las dos bandas en cinco diámetros de volante. Son pruebas de Chromium y Node. Queda comprobar el tacto en un iPad físico.
 
 El arreglo [`20449f2f`](https://github.com/victor-cordoba/rias-sailing/commit/20449f2f) pasó el chequeo de tipos, las 1.298 pruebas y la compilación. La huella `14ae46fb2ee2` corresponde a la rama de Patrón sobre la 0.46. La toma de nueve segundos es anterior a esta corrección. En ella el dedo permanece en el aro.
+
+### Si chocas con el dedo en la palanca
+
+| La consola de la Alkyone | A Voadora · mismo gesto en las dos versiones |
+| --- | --- |
+| [![Rueda, asiento y palanca de la Alkyone junto al pantalán](../voadora-mandos/alkyone.jpg)](https://commons.wikimedia.org/?curid=122501719) | [![Al mover el dedo un píxel después del golpe, la palanca volvía a avante. Ahora se mantiene en punto muerto.](punto-muerto.png)](punto-muerto.png) |
+
+*Alkyone, [Antti Leppänen](https://commons.wikimedia.org/?curid=122501719), 2022, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La fotografía sirve para apreciar cómo quedan la rueda y la palanca al alcance del piloto. Las cifras son órdenes de velocidad de A Voadora en el simulador.*
+
+En **A fondo**, mantén el dedo sobre la palanca. Al chocar de frente, el control vuelve al centro. En la versión anterior el agarre seguía arriba. Un leve movimiento volvía a dar gas. Ahora hace falta levantar el dedo y coger la palanca de nuevo. Lo mismo ocurre si pulsas **N** o **0**. Elegir otro límite sigue respetando la posición de la palanca.
+
+| Orden en nudos | Avante | Al chocar | Dedo aún apoyado, 1 px más abajo | Nuevo agarre |
+| --- | ---: | ---: | ---: | ---: |
+| [`bd03e230`](https://github.com/victor-cordoba/rias-sailing/commit/bd03e230) | 40,73 | 0 | 39,85 | 40,73 |
+| [`54e1ee55`](https://github.com/victor-cordoba/rias-sailing/commit/54e1ee55) | 40,73 | 0 | **0** | 40,73 |
+
+La prueba táctil usa Chromium a 1194 × 834 y una palanca de 214 px. Arrastramos del 50 al 19 % de su altura. La orilla de prueba es una línea recta a 12 m. La lancha avanza con [su propia física y sus contactos](../../../src/launch.ts) a pasos de 1/60 s. La tabla recoge la orden de los motores. El casco conserva su inercia.
+
+Para repetirlo, con el servidor de desarrollo en marcha, ejecuta `node scripts/qa/voadora-patron-mandos.mjs`. El [ensayo](../../../scripts/qa/voadora-patron-mandos.mjs) carga los mandos sin el paisaje en ocho tamaños. Comprueba también un golpe antes de dibujar el primer avance de la palanca, el teclado y la pérdida de foco. En este último caso, la palanca se queda en su posición al salir de la ventana. Falta repetirlo en Safari físico.
