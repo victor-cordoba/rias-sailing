@@ -1,6 +1,7 @@
 // Node 24: node --experimental-strip-types scripts/geo/passage.mjs
 // Static connectivity followed by an automated exercise of the game physics.
 import assert from 'node:assert/strict'
+import {localHarbour} from './passage-homes.mjs'
 import {readFile} from 'node:fs/promises'
 import {buildFerry} from '../../src/ferry.ts'
 import {coastField,joinSheets,sheetField} from '../../src/height-field.ts'
@@ -53,7 +54,7 @@ const col=x=>(x-x0)/step, row=z=>(z-z0)/step
 const nearest=({x,z})=>Math.round(col(x))+w*Math.round(row(z))
 
 const scene=new T.Scene()
-const harbour=buildPort(scene,height)
+const harbour=localHarbour(buildPort(scene,height),sheets.flatMap(s=>s.homes),gridFile)
 assert.equal(scene.getObjectByName('Samil · wall'),undefined)
 // Keep the original Vigo to Cíes LOD counts independent of the new
 // southern districts. Test their hulls, tides and culling separately.
@@ -418,6 +419,19 @@ const portCount=portObstacles.length
   assert.equal(portObstacles.length,portCount)
   harbour.update(150,-60,false)
   console.log('O Vao ·',local.length,'lotes y',triangles,'triángulos con vegetación de duna')
+}
+{
+  const {tiles,buildings}=await harbour.checkHomes()
+  assert.ok(tiles>=35&&buildings>=111234,'Faltan casas o paradas de la travesía')
+  // Mostrar el caserío en la escena real, además de comprobar los archivos.
+  for(const [place,x,z] of [['Vigo',150,-60],['Cangas',-4380,-1730]]){
+    for(let i=0;i<12;i++)harbour.update(x,z,false)
+    const visible=scene.children.filter(o=>o.name==='Casas · Xunta'&&o.visible)
+    const triangles=visible.reduce((sum,o)=>sum+o.geometry.drawRange.count/3,0)
+    assert.ok(visible.length&&triangles>0&&Number.isFinite(triangles),place+' sin caserío')
+    console.log(place,'·',visible.length,'celdas de casas ·',triangles,'triángulos')
+  }
+  console.log('Casas de la Xunta ·',tiles,'teselas ·',buildings,'registros')
 }
 for(let i=0;i<=32;i++){
   const p=causewayPoint(i/32)
