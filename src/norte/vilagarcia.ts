@@ -1,3 +1,4 @@
+import {walkway} from '../pontoon.ts'
 import type {Area as Basic,Site as BasicSite,Zone} from './zone.ts'
 import {at,flashes} from './at.ts'
 import {noise} from '../noise.ts'
@@ -221,9 +222,7 @@ function pontoon(area:Area,height:Ground,p:Pontoon){
     const reach=p.size+1
     if(p.size&&!p.sides)site.solid(0,0,f.length,width+2*reach)
     else site.solid(0,p.size?-reach/2:0,f.length,width+(p.size?reach:0))
-    site.put(0x58605e,0,.12,0,f.length+1.2,.6,width-.2)
-    site.put(p.fleet==='yachts'||p.fleet==='launches'?0xb39a78:0xa9a89f,0,.5,0,f.length+1.2,.16,width)
-    for(let u=-half+4;u<half;u+=17)site.put(dark,u,1.2,(width/2+.2)*(Math.round(u)%2?1:-1),.3,3.4,.3)
+    walkway(site,0,0,f.length+1.2,width,{concrete:p.fleet!=='yachts'&&p.fleet!=='launches',sides:p.sides,bare:p.fleet==='none'})
     if(!p.size)continue
     for(const side of p.sides??[-1,1])for(let u=-half+p.pitch*.6;u<half-p.pitch*.3;u+=p.pitch){
       const i=n++,r=noise(a[0]+i*3.7,a[1]+side*5.1)

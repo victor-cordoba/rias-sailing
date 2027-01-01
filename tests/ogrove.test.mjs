@@ -32,7 +32,7 @@ test('O Grove · la obra es la misma en las dos pasadas',()=>{
   assert.deepEqual(again.solids,solids)
   assert.equal(again.puts.length,puts.length)
   for(const p of puts)assert.ok([p.x,p.y,p.z,p.w,p.h,p.d].every(Number.isFinite)&&p.w>0&&p.h>0&&p.d>0)
-  assert.ok(puts.length<9000,'piezas: '+puts.length)
+  assert.ok(puts.length<9500,'piezas: '+puts.length)
 })
 
 test('O Grove · los diques salen del mar y frenan el barco en toda su longitud',()=>{

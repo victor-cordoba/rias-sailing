@@ -52,6 +52,7 @@ import {portModels,trawlerBerths} from './port-models.ts'
 import {front} from './waterfront.ts'
 import {buildOldWaterfront,inOldWaterfront,vigoPoint} from './vigo-front.ts'
 import {outfit} from './moored.ts'
+import {pontoonGeometries,pontoonKinds,pontoonMaterial,pontoonRange,walkway,type PontoonKind} from './pontoon.ts'
 import {berths,reserved,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
 import {quayRodas,lightCies,causeway} from './rodas.ts'
@@ -65,7 +66,7 @@ import * as T from 'three/webgpu'
 export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
-type Kind = 'ledge'|'slab'|'cobble'|'grass'|'carrier'|'car'|'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'
+type Kind = 'ledge'|'slab'|'cobble'|'grass'|'carrier'|'car'|'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'|PontoonKind
 type Instance = FenderRows & {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number}
 
 // Hard eaves and four sloping clay faces. Keep the base at Y=0 for
@@ -106,15 +107,16 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   const panels=freightPanels()
   const roof=industrialRoof()
   const foliage=crown(),leaves=foliage.material
-  const geometries={ledge:beachBoulder(28),slab:beachBoulder(3),cobble:beachBoulder(5),grass:duneGrass(),carrier:carrierHull(),car:parkedCar(),arcade:bridgeMasonry(),wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:foliage.geometry,ashlar:box,box,hull,rock:boulder,tree:foliage.geometry}
+  const walks=pontoonMaterial(),modelled=new Set<string>(pontoonKinds)
+  const geometries={...pontoonGeometries(),ledge:beachBoulder(28),slab:beachBoulder(3),cobble:beachBoulder(5),grass:duneGrass(),carrier:carrierHull(),car:parkedCar(),arcade:bridgeMasonry(),wall:box,pad:box,shutter:box,gable:roof.geometry,fitting:box,hip:hippedRoof(),balcony:box,cargo:panels.box,coaster:feederHull(),pane:box,rubble:boulder,crown:foliage.geometry,ashlar:box,box,hull,rock:boulder,tree:foliage.geometry}
   const matte=new T.MeshStandardMaterial({roughness:.85})
   const rock=new T.MeshStandardNodeMaterial({map:stoneMap(),bumpMap:stoneMap(),
     bumpScale:.066,roughness:.82,vertexColors:true,color:new T.Color().setScalar(1.38)})
   const finish=quayFinish()
   const coated=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.08})
   const plated=new T.MeshStandardMaterial({vertexColors:true,map:hullCoating(),roughness:.51,metalness:.13})
-  const materials={ledge:rock,slab:rock,cobble:rock,grass:new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}),carrier:plated,car:coated,arcade:finish.plain,wall:finish.wall,pad:quayPad(finish.level),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:clayRoof(),balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:portPaint(sky),hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
-  const batches: Record<Kind,Instance[]>={ledge:[],slab:[],cobble:[],grass:[],carrier:[],car:[],arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
+  const materials={boards:walks,cap:walks,finger:walks,pile:walks,cleat:walks,pedestal:walks,ledge:rock,slab:rock,cobble:rock,grass:new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide}),carrier:plated,car:coated,arcade:finish.plain,wall:finish.wall,pad:quayPad(finish.level),shutter:shutter(),gable:roof.material,fitting:new T.MeshStandardMaterial({roughness:.46,metalness:.12}),hip:clayRoof(),balcony:matte,cargo:panels.material,coaster:new T.MeshStandardMaterial({vertexColors:true,roughness:.53,metalness:.11}),pane:windowLight(sky),crown:leaves,ashlar:quayStone(),rock,rubble:rock,box:portPaint(sky),hull:new T.MeshStandardMaterial({vertexColors:true,roughness:.37,metalness:.025}),facade:frontageMaterial('facade',sky),gallery:frontageMaterial('gallery',sky),house:frontageMaterial('house',sky),tree:leaves}
+  const batches: Record<Kind,Instance[]>={boards:[],cap:[],finger:[],pile:[],cleat:[],pedestal:[],ledge:[],slab:[],cobble:[],grass:[],carrier:[],car:[],arcade:[],wall:[],pad:[],shutter:[],gable:[],fitting:[],hip:[],balcony:[],cargo:[],coaster:[],pane:[],crown:[],ashlar:[],rock:[],rubble:[],box:[],hull:[],facade:[],gallery:[],house:[],tree:[]}
   const pose=new T.Object3D()
   const up=new T.Vector3(0,1,0)
   // A reserved berth still draws its boat from the seeded sequence, so the
@@ -143,11 +145,13 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       if(traced)return
       pose.position.set(q.x,y,q.z)
       pose.rotation.set(0,kind==='tree'||kind==='grass'?a+Math.PI*noise(q.x/7,q.z/7):a,0)
-      if(kind==='cargo'&&w<d){
+      // The pieces of a pontoon are modelled lengthwise, along Z.
+      if(kind==='cargo'?w<d:w>d&&modelled.has(kind)){
         pose.rotation.y+=Math.PI/2
         pose.scale.set(d,h,w)
       }else pose.scale.set(w,h,d)
-      add(kind,color,floating,storeys)
+      // The tide lifts the walkway, never the piles that hold it.
+      add(kind,color,floating&&kind!=='pile',storeys)
     }
     function beam(col:number,b:Point,e:Point,width:number,kind:Kind='box'){
       const start=at(b[0],b[2]),end=at(e[0],e[2])
@@ -215,10 +219,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const berth=area(x,z,angle,true)
     const occupied:number[]=[]
     berth.solid(0,-length/2,2.8,length)
-    berth.put(0x364447,0,.12,-length/2,2.75,.64,length)
-    berth.put(0xac906d,0,.52,-length/2,2.8,.18,length)
+    // The piles stand between berths; those next to the quay hang from it.
+    walkway(berth,0,-length/2,2.8,length,{root:1,clear:x>=0?5:20,piles:gap*2})
     for(let d=5;d<length-3;d+=gap){
-      if(x>=0||d>=22)berth.put(steel,0,1.1,-d,.24,2.5,.24)
       for(const side of [-1,1]){
         if(rnd()<.28)continue
         const size=7+rnd()*3
@@ -1486,8 +1489,8 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     const groups=new Map<string,Instance[]>()
     for(const part of batches[kind]){
       const m=part.matrix.elements
-      const cell=kind==='fitting'?180:kind==='balcony'?760:5000
-      const sector=cells?Math.floor(m[12]/cells)+','+Math.floor(m[14]/cells):districtName!=='Puerto'?districtName:Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
+      const cell=kind==='fitting'||kind==='cleat'?180:kind==='balcony'?760:5000
+      const sector=cells&&kind!=='cleat'?Math.floor(m[12]/cells)+','+Math.floor(m[14]/cells):districtName!=='Puerto'&&kind!=='cleat'?districtName:Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
       const key=sector+(part.floating?'/float':'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
@@ -1506,7 +1509,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       mesh.computeBoundingSphere()
       port.add(mesh)
       const {center,radius}=mesh.boundingSphere!
-      const range=kind==='fitting'?150:(kind==='balcony'||kind==='car')?1160:kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
+      const range=kind in pontoonRange?pontoonRange[kind as PontoonKind]:kind==='fitting'?150:(kind==='balcony'||kind==='car')?1160:kind==='rubble'?810:kind==='rock'?4200:kind==='tree'?8500:kind==='hull'?6600:Infinity
       detail.push({mesh,x:center.x,z:center.z,radius,range:Math.min(range,limit)})
     }
     batches[kind].length=0

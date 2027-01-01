@@ -1,3 +1,4 @@
+import {walkway} from '../pontoon.ts'
 import type {Area,Site} from './zone.ts'
 
 // Tools shared by the harbours of Combarro and Marín. The brushes of
@@ -48,9 +49,7 @@ export function pontoon(area:Yards,height:Ground,a:readonly [number,number],b:re
   const {length}=along(area,a,b),yard=area(a[0],a[1],Math.atan2(a[1]-b[1],b[0]-a[0]),true)
   const reach=size+1.4
   yard.solid(length/2,sides.length>1?0:sides[0]*reach/2,length,sides.length>1?2*reach:reach)
-  yard.put(0x364447,length/2,.12,0,length,.64,2.1)
-  yard.put(0xa59a86,length/2,.5,0,length,.14,2.2)
-  for(let u=6;u<length;u+=16)yard.put(steel,u,1.2,0,.26,3,.26)
+  walkway(yard,length/2,0,length,2.2,{sides})
   for(const side of sides)for(let u=gap*.7;u<length-1;u+=gap){
     const k=chance(a[0]+u*3.3+side*7.1),j=chance(a[1]+u*1.9+side*2.7)
     if(k>fill)continue

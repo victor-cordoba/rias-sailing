@@ -1,62 +1,28 @@
 import * as T from 'three/webgpu'
 import {bollard,deckLength,deckWidth,plan,ropes as rigOf,type Berth} from './berth.ts'
+import {freeboard,pedestalGeometry,pileGeometry,pontoonMaterial,walkGeometry} from './pontoon.ts'
 import {cruiserFrame} from './sections.ts'
 import type {State} from './sim.ts'
 
 const rad=Math.PI/180,free=.56,points=17,ring=6
-// Grey hardwood boards, darker in the gaps. Drawn once, tiled along the deck.
-function boards(){
-  const canvas=document.createElement('canvas')
-  canvas.width=256;canvas.height=512
-  const c=canvas.getContext('2d')!
-  let seed=11
-  const random=()=>(seed=seed*16807%2147483647)/2147483647
-  for(let i=0;i<14;i++){
-    const y=i*512/14,tone=126+random()*34
-    c.fillStyle=`rgb(${tone+8},${tone},${tone-13})`
-    c.fillRect(0,y,256,512/14)
-    for(let k=0;k<26;k++){
-      c.fillStyle=`rgba(${random()<.5?'42,36,30':'214,205,190'},${.05+.09*random()})`
-      c.fillRect(random()*200-20,y+random()*34,40+random()*190,.7+random())
-    }
-    c.fillStyle='rgba(19,20,21,.86)'
-    c.fillRect(0,y,256,2.6)
-    c.fillStyle='rgba(50,48,46,.7)'
-    for(const x of [22,234])c.fillRect(x,y+15,3,3)
-  }
-  const map=new T.CanvasTexture(canvas)
-  map.colorSpace=T.SRGBColorSpace
-  map.wrapS=map.wrapT=T.RepeatWrapping
-  map.anisotropy=8
-  return map
-}
-
 function dock(){
   // The deck goes in a group of its own: stern to it lies across the berth,
   // and on a pontoon of the coast only the cleats are needed.
   const whole=new T.Group(),root=new T.Group()
   whole.name='Pantalán de prácticas'
   whole.add(root)
-  const map=boards(),w=deckWidth,l=deckLength
-  map.repeat.set(1,l/2.1)
-  const deck=new T.Mesh(new T.BoxGeometry(w-.16,.05,l),new T.MeshStandardMaterial({map,roughness:.93}))
-  deck.position.y=free-.025
-  root.add(deck)
-  const metal=new T.MeshStandardMaterial({color:0x8b979c,metalness:.45,roughness:.46})
-  const rubber=new T.MeshStandardMaterial({color:0x23282b,roughness:.88})
-  const float=new T.MeshStandardMaterial({color:0x767b78,roughness:.96})
-  const box=(m:T.Material,x:number,y:number,z:number,a:number,b:number,c:number)=>{
-    const mesh=new T.Mesh(new T.BoxGeometry(a,b,c),m)
+  const w=deckWidth,l=deckLength,skin=pontoonMaterial()
+  const piece=(g:T.BufferGeometry,x:number,z:number,y=free-freeboard)=>{
+    const mesh=new T.Mesh(g,skin)
     mesh.position.set(x,y,z)
     root.add(mesh)
     return mesh
   }
-  for(const side of [-1,1]){
-    box(metal,side*(w/2-.05),free-.09,0,.1,.18,l+.02)
-    box(rubber,side*(w/2+.015),free-.06,0,.05,.085,l)
-  }
-  for(const end of [-1,1])box(metal,0,free-.09,end*l/2,w,.18,.1)
-  for(let i=0;i<6;i++)box(float,0,.07,(i-2.5)*l/6.2,w-.32,.62,2.25)
+  // Two modules, the same as on the coast.
+  const walk=walkGeometry('boards')
+  for(const k of [-1,1])piece(walk,0,k*l/4).scale.set(w,1,l/2)
+  for(const z of [-l*.2,l*.3])piece(pedestalGeometry(),-w/2+.24,z)
+  const metal=new T.MeshStandardMaterial({color:0x8b979c,metalness:.45,roughness:.46})
   // Cast horn cleats, one for each bollard of the berth in use.
   const horn=new T.CapsuleGeometry(.028,.25,4,10).rotateX(Math.PI/2)
   const cleats=plan.map(()=>{
@@ -90,15 +56,12 @@ function dock(){
     })
   }
   // Two guide piles on the far side. The deck rides up and down on them.
+  const post=pileGeometry(),ring=new T.BoxGeometry(.52,.1,.52)
   for(const z of [-l*.36,l*.36]){
-    const pile=new T.Mesh(new T.CylinderGeometry(.17,.17,9,18),metal)
-    pile.position.set(-w/2-.24,-.9,z)
-    pile.name='Pilote'
-    root.add(pile)
-    const cap=new T.Mesh(new T.ConeGeometry(.19,.2,18),new T.MeshStandardMaterial({color:0xe6e9e6,roughness:.6}))
-    cap.position.set(-w/2-.24,3.7,z)
-    cap.name='Pilote'
-    root.add(cap)
+    piece(post,-w/2-.24,z,0).name='Pilote'
+    const guide=new T.Mesh(ring,metal)
+    guide.position.set(-w/2-.24,free-.07,z)
+    root.add(guide)
   }
   return {whole,root,fit}
 }

@@ -1,3 +1,4 @@
+import {walkway} from './pontoon.ts'
 import {noise} from './noise.ts'
 
 // Ría de Aldán, read on the 2023 orthophoto of the Xunta (© Instituto de
@@ -229,9 +230,7 @@ function pier(area:Area,height:Ground){
   // One contour for the pontoon and the boats made fast to it.
   float.solid(0,6,aldanPontoon.width,12)
   float.solid(0,run/2+6,15,run-12)
-  float.put(0x8f9692,0,.3,run/2,aldanPontoon.width,.5,run)
-  float.put(0xb9a27c,0,.57,run/2,aldanPontoon.width-.5,.06,run-.4)
-  for(let v=12;v<run;v+=24)float.put(0x2c3336,aldanPontoon.width/2+.25,1.3,v,.3,3,.3,'balcony')
+  walkway(float,0,run/2,aldanPontoon.width,run,{piles:24,clear:10})
   // Small boats bow to the pontoon on both sides.
   const tints=[white,0xe4e9e6,white,0x2d5a7c,white,0xe8dcc0,0xb5463a,white]
   for(let i=0;i<34;i++){

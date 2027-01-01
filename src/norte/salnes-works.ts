@@ -1,3 +1,4 @@
+import {finger,walkway} from '../pontoon.ts'
 import type {Area,Site} from './zone.ts'
 import {noise} from '../noise.ts'
 import {moles,heads,wharves,piers,walks,pontoons,rows,sheds,moored,bridge,bridgePiers,roadLevel,onRoad,
@@ -220,13 +221,8 @@ function craft(boat:Site,kind:Craft,size:number,i:number){
 
 function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
   const length=span(p.a,p.b),width=p.width??2.4,site=along(area,p.a,p.b,true)
-  site.put(0x6f7674,0,.24,0,length,.5,width)
   // The wide ones are floating breakwaters, of concrete.
-  site.put(width>4?0xa09c91:0xb9a27c,0,.52,0,length,.07,width-.3)
-  for(let u=8-length/2;u<length/2;u+=24){
-    site.put(0x4a3b30,u,1.1,width/2+.28,.36,3.4,.36)
-    site.put(0xd8b13a,u,2.85,width/2+.28,.44,.18,.44)
-  }
+  walkway(site,0,0,length,width,{concrete:width>4,piles:24,sides:p.sides,bare:!p.boats})
   if(!p.boats||!p.size||!p.gap){site.solid(0,0,length,width);return}
   const sides=p.sides??[-1,1],reach=p.size+.6
   const lean=sides.length>1?0:sides[0]*reach/2
@@ -237,7 +233,7 @@ function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
     const i=k*2+(side>0?1:0)+Math.round(Math.abs(p.a[0]))%97
     const u=start+k*p.gap,r=noise(i*2.3,p.a[1]*.01)
     // Finger between every other pair of boats.
-    if(k%2===0)site.put(0xa9957a,u-p.gap/2,.45,side*(width/2+p.size*.32),.55,.22,p.size*.64)
+    if(k%2===0)finger(site,u-p.gap/2,side*(width/2+p.size*.32),.55,p.size*.64)
     if(r>(p.full??1))continue
     const size=p.size*(.86+.26*noise(i*5.1,1.3)),q=site.at(u,side*(width/2+.5+size/2))
     if(height(q.x,q.z)!==0)continue

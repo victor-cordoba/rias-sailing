@@ -4,6 +4,7 @@ import {coastRocks} from './coast-rocks.ts'
 import {stoneMap,outcrop} from './granite.ts'
 import {fleetGeometry} from './hull.ts'
 import {outfit} from './moored.ts'
+import {fittings,freeboard,pierGeometry,pontoonGeometries,pontoonMaterial,pontoonRange,walkway,type PontoonKind} from './pontoon.ts'
 import {stamped} from './assets.ts'
 import {lighthouses} from './far-lights.ts'
 import {monuments} from './far-monuments.ts'
@@ -64,23 +65,37 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   const decks:Part[]=[],floats:Part[]=[],stones:Part[]=[]
   const plain=new T.MeshStandardMaterial({roughness:.82,map:stoneMap()})
   const seed=(x:number,z:number)=>Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1
+  // The sea hardly rises here: low piles, and piers a metre over the water.
+  const pier=1.05,bay=4.2
+  const walks={...pontoonGeometries(2.3),timber:pierGeometry(true,pier,bay),concrete:pierGeometry(false,pier,bay)}
+  const pieces=new Map<string,Part[]>()
   for(const l of legs){
-    const list=l.floating?floats:decks,yaw=Math.atan2(l.dx,l.dz),top=l.stone?1.9:l.floating?.62:1.05
-    const put=(u:number,v:number,y:number,w:number,h:number,d:number,colour:number)=>{
-      pose.position.set(l.x+l.dx*u-l.dz*v,y,l.z+l.dz*u+l.dx*v)
-      pose.rotation.set(0,yaw,0);pose.scale.set(w,h,d);pose.updateMatrix()
-      list.push({matrix:pose.matrix.clone(),colour})
+    const yaw=Math.atan2(l.dx,l.dz)
+    // Width on x, length on z, seen from the middle of the leg.
+    const put=(colour:number,x:number,y:number,z:number,w:number,h:number,d:number,kind='deck')=>{
+      pose.position.set(l.x+l.dx*z+l.dz*x,y,l.z+l.dz*z-l.dx*x)
+      const turned=w>d&&kind in pontoonRange
+      pose.rotation.set(0,yaw+(turned?Math.PI/2:0),0);pose.scale.set(turned?d:w,h,turned?w:d);pose.updateMatrix()
+      const part={matrix:pose.matrix.clone(),colour}
+      if(kind==='deck')decks.push(part)
+      else if(kind==='fitting')floats.push(part)
+      else{
+        const k=[kind,l.floating&&kind!=='pile'?1:0,Math.floor(l.x/700),Math.floor(l.z/700)].join()
+        pieces.has(k)?pieces.get(k)!.push(part):pieces.set(k,[part])
+      }
     }
     if(l.stone){
-      put(0,0,top/2-1,l.width,top+2,l.length,0xb9b1a2)
+      const top=1.9
+      put(0xb9b1a2,0,top/2-1,0,l.width,top+2,l.length)
       rubble(l.x,l.z,l.dx,l.dz,l.length,l.width)
       continue
     }
-    const wood=seed(l.x,l.z)<.45
-    put(0,0,top-.09,l.width,.18,l.length,wood?0x9a8468:0xc6c0b2)
-    for(const side of [-1,1])put(0,side*(l.width/2-.06),top-.28,.12,.22,l.length,wood?0x6f5d48:0xa39d90)
-    for(let u=-l.length/2+.8;u<l.length/2;u+=4.2)for(const side of l.width>1.6?[-1,1]:[0])
-      put(u,side*(l.width/2-.25),top/2-1.6,.24,top+3,.24,wood?0x57493a:0x8b877d)
+    if(l.floating){walkway({put},0,0,l.width,l.length);continue}
+    const wood=seed(l.x,l.z)<.45,n=Math.max(1,Math.round(l.length/bay)),step=l.length/n
+    for(let i=0;i<n;i++)put([0xffffff,0xf1ede6,0xe7e4de][Math.floor(3*seed(l.x+i,l.z))],0,0,step*(i+.5)-l.length/2,l.width,1,step,wood?'timber':'concrete')
+    for(let u=-l.length/2+.8;u<l.length/2;u+=bay)for(const side of l.width>1.6?[-1,1]:[0])
+      put(wood?0x57493a:0x8b877d,side*(l.width/2-.25),pier/2-1.6,u,.24,pier+2.9,.24)
+    if(l.length>12)fittings({put},0,0,l.width,l.length,{rise:pier-freeboard})
   }
   function rubble(x:number,z:number,dx:number,dz:number,length:number,width:number){
     for(let u=-length/2;u<length/2;u+=1.9)for(const side of [-1,1])for(const row of [0,1]){
@@ -107,6 +122,13 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   batch(decks,block,plain,root)
   const rafts=batch(floats,block,plain,root)
   if(rafts)afloat.push(rafts)
+  const boards:{mesh:T.InstancedMesh,range:number}[]=[]
+  for(const [key,list] of pieces){
+    const [kind,floating]=key.split(','),mesh=batch(list,walks[kind as keyof typeof walks],pontoonMaterial(),root)!
+    mesh.name='Pantalán · '+kind
+    if(floating==='1')afloat.push(mesh)
+    boards.push({mesh,range:Math.min(4500,pontoonRange[kind as PontoonKind]??4500)})
+  }
   // Rock of the mounds in cells, so that a distant port costs nothing.
   const cells=new Map<string,Part[]>(),mounds:T.InstancedMesh[]=[],e=new T.Vector3()
   for(const s of stones){
@@ -173,6 +195,10 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     for(const l of local)l.update(x,z,magnified,level)
     freus?.update(x,z,magnified,level)
     for(const mesh of afloat)mesh.position.y=level
+    for(const {mesh,range} of boards){
+      const {center,radius}=mesh.boundingSphere!
+      mesh.visible=Math.hypot(center.x-x,center.z-z)<radius+range*(magnified?3:1)
+    }
     for(const m of mounds)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<(magnified?5000:2400)
     let built=false
     for(const y of yards.values()){

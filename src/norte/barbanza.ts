@@ -1,3 +1,4 @@
+import {finger,walkway} from '../pontoon.ts'
 import type {Area,Zone} from './zone.ts'
 import {at,flashes} from './at.ts'
 import {noise} from '../noise.ts'
@@ -207,15 +208,13 @@ function dory(boat:Site,size:number,i:number){
 function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
   const {x,z,angle,length}=run(p.from,p.to),site=area(x,z,angle,true),width=p.width??2.4
   site.solid(length/2,0,length,width)
-  site.put(0x7f8683,length/2,.28,0,length,.5,width)
-  site.put(p.craft==='mussel'?0xb5b2a6:0xb9a27c,length/2,.56,0,length-.3,.07,width-.3)
-  for(let u=9;u<length;u+=18)site.put(0x2c3336,u,1.6,width/2+.2,.28,3.6,.28,'balcony')
+  walkway(site,length/2,0,length,width,{concrete:p.craft==='mussel',sides:[-1,1].filter(k=>k<0?p.left:p.right)})
   for(const side of [-1,1]){
     const full=side<0?p.left:p.right
     if(!full)continue
     for(let n=0,u=p.pitch*.75;u<length-p.pitch*.35;u+=p.pitch,n++){
       const r=noise(u*3.3+x,side*7.7+z*.1),size=full*(p.craft==='mussel'?.84+.2*r:.78+.3*r)
-      if(n%2===1)site.put(0x9aa09c,u-p.pitch/2,.42,side*(width/2+full*.36),.5,.22,full*.72,'balcony')
+      if(n%2===1)finger(site,u-p.pitch/2,side*(width/2+full*.36),.5,full*.72)
       if(noise(u*1.7+z,side*3.1+x*.07)>p.fill)continue
       const q=site.at(u,side*(width/2+.6+size/2))
       if(height(q.x,q.z)!==0)continue

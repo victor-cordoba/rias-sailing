@@ -1,3 +1,4 @@
+import {finger,walkway} from '../pontoon.ts'
 import type {Area,Site,Zone} from './zone.ts'
 import {at,flashes,quick} from './at.ts'
 import {noise} from '../noise.ts'
@@ -128,23 +129,20 @@ function pontoon(area:Area,a:Point,b:Point,width:number,craft:Craft|undefined,si
   site.solid(0,start/2,width,start)
   // One contour for the walkway and the boats made fast to it.
   site.solid(sides.length>1?0:sides[0]*widest/2,(length+start)/2,width+widest*sides.length,length-start)
-  site.put(0x8f9692,0,.25,length/2,width,.6,length)
-  site.put(wood,0,.58,length/2,width-.4,.07,length-.3)
-  for(let v=10;v<length+1;v+=18)site.put(0xdfe3e0,width/2+.2,1.5,Math.min(v,length-.5),.32,3.6,.32,'balcony')
+  walkway(site,0,length/2,width,length,{concrete:craft===trawler,sides,clear:start})
   if(craft)for(let v=start+gap/2,i=0;v<length-gap/4;v+=gap,i++)for(const side of sides){
     const k=2*i+(side>0?1:0),r=noise(k*3.3+a[0],7.7)
     if(noise(k*1.7+a[1],3.1)<skip)continue
     const size=sizes[0]+(sizes[1]-sizes[0])*r,p=site.at(side*(width/2+.5+size/2),v)
     craft(area,p.x,p.z,angle-side*Math.PI/2,size,k+Math.round(-a[0]),false)
-    if(i%2)site.put(0x9aa09c,side*(width/2+2.4),.42,v+gap/2,4.8,.2,.5)
+    if(i%2)finger(site,side*(width/2+2.4),v+gap/2,4.8,.5)
   }
 }
 /** Breakwater of floating concrete boxes. */
 function floats(area:Area,a:Point,b:Point,width:number){
   const {site,length}=along(area,a,b,true)
   site.solid(0,length/2,width,length)
-  const n=Math.round(length/13)
-  for(let i=0;i<n;i++)site.put(i%2?0xc4c5bf:0xb7b8b1,0,.35,length*(i+.5)/n,width,1,length/n-.35)
+  walkway(site,0,length/2,width,length,{concrete:true,rise:.24,bare:true})
 }
 /** Narrow walkway on piles. */
 function jetty(area:Area,a:Point,b:Point,width:number,top:number,colour:number,lamps=false){

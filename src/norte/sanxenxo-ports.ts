@@ -1,3 +1,4 @@
+import {finger,walkway} from '../pontoon.ts'
 import {noise} from '../noise.ts'
 import {pontoons,baltar,raxo} from './sanxenxo-boats.ts'
 import {along,armour,clay,concrete,craft,glass,granite,hall,house,lamp,legs,parapet,pick,quayside,span,steel,trawler,turn,walk,white,
@@ -29,10 +30,7 @@ function marina(area:Area){
     const site=along(area,a,b,true),long=span(a,b),wall=half<.9
     if(!wall){
       site.solid(0,long/2,2*half,long)
-      site.put(0x8f9692,0,.28,long/2,2*half,.5,long)
-      site.put(0xb9a27c,0,.56,long/2,2*half-.3,.07,long-.3)
-      for(let v=9;v<long;v+=18)site.put(0x3a4347,half+.2,1.5,v,.34,3.6,.34)
-      for(let v=5;v<long;v+=9)site.put(0xe8ebe8,-half+.25,1.05,v,.22,.95,.22,'balcony')
+      walkway(site,0,long/2,2*half,long,{sides:[...left?[-1]:[],...right?[1]:[]]})
     }
     for(const [side,text] of [[-1,left],[1,right]] as const){
       const row=text?text.split(' ').map(t=>t.split('/').map(Number)):[]
@@ -46,7 +44,7 @@ function marina(area:Area){
         // Boats that touch share one contour: an empty berth stays open.
         if(from>=0&&v-beam/2-to<2.4){to=v+beam/2;deep=Math.max(deep,size)}
         else{close();from=v-beam/2;to=v+beam/2;deep=size}
-        if(i%2===0&&!wall)site.put(0x9aa19c,side*(half+.3*size),.3,v-beam/2-.1,.6*size,.34,.34,'balcony')
+        if(i%2===0&&!wall)finger(site,side*(half+.3*size),v-beam/2-.1,.6*size,.34)
       }
       close()
     }

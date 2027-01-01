@@ -1,6 +1,7 @@
 // Port of Baiona, read on the 2023 photograph of the Xunta: breakwater, club,
 // caravel pier, fishing quay and both marinas stand on their real outlines.
 // Heights, piles and moored boats are scenic, not current port records.
+import {walkway} from './pontoon.ts'
 import {flag,signals,type Hoist} from './flags.ts'
 import {paseoShore} from './paseo-site.ts'
 import plan from './club-plan.json' with {type:'json'}
@@ -97,8 +98,7 @@ export function buildBaiona(area:Area,pontoon:Pier){
   for(const [line,width,high] of [[run(-9639,13936,-9482,13666),3,.6],[run(-9496,13643,-9346,13740),4.4,1.1]] as const){
     const deck=area(line.x,line.z,line.angle,true)
     deck.solid(0,0,line.length,width)
-    deck.put(0x9b9484,0,high/2,0,line.length,high,width)
-    for(let u=-line.length/2+4;u<line.length/2;u+=24)deck.put(0x59615f,u,1.5,width/2,.5,4,.5)
+    walkway(deck,0,0,line.length,width,{concrete:true,rise:high-.6,piles:24,bare:true})
   }
   // Reuses the fleet generator of Vigo. Run it last to leave its seeded
   // boats intact.

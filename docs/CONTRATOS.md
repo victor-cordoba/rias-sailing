@@ -146,6 +146,10 @@ Los sonidos se sintetizan en el dispositivo tras un gesto explícito. El volumen
 
 Al tocar los pantalanes o las posiciones de atraque, probar [las ocho rampas](../tests/harbours.test.mjs) a 0, 0,44 y 1,20 m, los detalles de ambas marinas al acercar la vista y el giro de los catamaranes junto a cada terminal en [el recorrido completo](../scripts/geo/passage.mjs). Conservar la separación de los seis barcos de tráfico y la secuencia de ocupación de los 117 y 179 amarres. Los recorridos son escénicos.
 
+### Pantalanes
+
+`src/pontoon.ts` dibuja todos los pantalanes, los de los tres mapas y el de la escuela. Una obra nueva llama a `walkway` con el mismo rectángulo que ocuparía una caja, y a `finger` entre dos plazas; no se ponen tablas con `put`. El piso queda a 0,61 m del agua (`freeboard`), igual que las amarras de `berth.ts`. Con la marea suben el piso, los dedos, las cornamusas y las torretas; los pilotes no. Nada de esto crea obstáculos: `solid` sigue en cada obra.
+
 ### Amarres de visitantes
 
 La lección de atraque usa las cabezas de dos pantalanes: la cara oeste del primero del Náutico de Vigo (`482`) y las dos caras del primero del Monte Real de Baiona (`-9819`). `reserved` en [marina.ts](../src/marina.ts) deja esos huecos sin barco sin alterar la secuencia sembrada del resto, y `heads` en [berth.ts](../src/berth.ts) repite origen, ángulo y longitud del pantalán de [port.ts](../src/port.ts) y [baiona.ts](../src/baiona.ts). Si se mueve uno de esos pantalanes hay que mover los dos sitios. Tras tocarlos, pasar [el alumno literal del navegador](../scripts/berth-ports.mjs) en los cinco amarres: lee solo la indicación de pantalla, como [la prueba de Node](../tests/berth.test.mjs), pero con los pantalanes y los vecinos de verdad.
@@ -251,6 +255,10 @@ Mientras dura el gesto navega una copia del cuerpo con dedos articulados; de pie
 - El centro del vaivén del péndulo es la vertical. Si se cambia el balanceo, tiene que seguir siéndolo, o la prueba engaña.
 - La luz del farol se calcula en el material del instrumento. No la cambies por una luz de la escena: obligaría a compilar otra vez todos los materiales.
 - El progreso va en `ria-astrolabio`, con `parse` y `merge` propios, como el resto del entrenamiento.
+
+## Roca de los acantilados
+
+`rockFace` (`src/rock-face.ts`) da grano, grietas y relieve de una piedra fotografiada; el color lo pone cada costa. Se mezclan las muestras, nunca las coordenadas. El empuje del relieve va en ejes del mundo y se suma al del monte antes de `bentNormal`. En Creus e Ibiza, las piedras sueltas toman el color de la foto aérea que tienen debajo (`groundTint`, en `coast-rocks.ts`); las de Galicia conservan el suyo.
 
 ## Mapas fuera de Galicia
 

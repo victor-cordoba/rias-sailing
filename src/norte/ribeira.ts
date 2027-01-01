@@ -1,3 +1,4 @@
+import {finger,walkway} from '../pontoon.ts'
 import type {Area,Zone} from './zone.ts'
 import {at,flashes,groups,quick} from './at.ts'
 import {noise} from '../noise.ts'
@@ -317,13 +318,11 @@ function dory(boat:Site,size:number,i:number){
 function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
   const {x,z,angle,length}=run(p.from,p.to),site=area(x,z,angle,true),width=p.width??2.4
   site.solid(length/2,0,length,width)
-  site.put(0x7f8683,length/2,.28,0,length,.5,width)
-  site.put(0xb9a27c,length/2,.56,0,length-.3,.07,width-.3)
-  for(let u=9;u<length;u+=18)site.put(0x2c3336,u,1.6,width/2+.2,.28,3.6,.28,'balcony')
+  walkway(site,length/2,0,length,width)
   let n=0
   for(let u=5;u<length-1.5;u+=p.pitch,n++)for(const side of [-1,1]){
     const r=noise(u*3.3+x,side*7.7+z*.1),size=p.size*(.78+.34*r)
-    if(n%2===0)site.put(0x9aa09c,u-p.pitch/2,.42,side*(width/2+p.size*.36),.5,.22,p.size*.72,'balcony')
+    if(n%2===0)finger(site,u-p.pitch/2,side*(width/2+p.size*.36),.5,p.size*.72)
     if(noise(u*1.7+z,side*3.1)<.2)continue
     const q=site.at(u,side*(width/2+.5+size/2))
     if(height(q.x,q.z)!==0)continue
