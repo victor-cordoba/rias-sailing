@@ -39,4 +39,4 @@ PATRON=1 WEBGPU=1 node scripts/qa/voadora-viaje.mjs /tmp/voadora-patron-gpu
 PATRON=1 WEBGPU=0 node scripts/qa/voadora-viaje.mjs /tmp/voadora-patron-gl
 ```
 
-Las dos últimas pruebas arrancan su propio servidor. Guardan las imágenes y las mediciones en `viaje.json`. Queda por comprobar el tacto en un iPad físico y dar más relieve a la fibra de la consola y a los interruptores.
+Las dos últimas pruebas arrancan su propio servidor. Guardan las imágenes y las mediciones en `viaje.json`. La misma virada se repitió en WebGL 2 tras corregir el cambio de banda. Con dos dedos se midieron los mismos 20,37° de giro. [Comparación del salpicadero seco y mojado con el puesto real](acabado/). Queda por comprobar el tacto en un iPad físico.
