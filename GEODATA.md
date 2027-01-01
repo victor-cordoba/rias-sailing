@@ -496,6 +496,10 @@ Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.
 
 Posición, color, ritmo y alcance: © colaboradores de OpenStreetMap, ODbL 1.0 (`seamark:*`, consultado el 1-1-2027), contrastados con The Lighthouse Directory. No son los de una lista oficial, no llevan número nacional y por eso no salen en la carta de las lecciones. Donde las dos fuentes no coincidían: Illa de Rúa, 2+1 cada 21 s (OSM dice 2 cada 7 s); Punta Cabalo, 4 cada 11 s (el directorio dice 13 s), y Pombeiriño, 2 verdes cada 12 s (OSM dice 1 cada 5 s). Son decorado, nunca ayuda a la navegación.
 
+### Ribeira, Palmeira, Aguiño, Sálvora y Corrubedo
+
+[ribeira.ts](src/norte/ribeira.ts). Bordes de muelles, diques y pantalanes, plantas de las naves y sitio de cada barco: leídos en la ortofoto de 2023 y en el relieve de 2 m; algunos pantalanes y la posición de las luces, de © colaboradores de OpenStreetMap, ODbL. Forma y altura de los faros: The Lighthouse Directory. Alturas de las naves, puertas, colores y superestructuras son decorado. Los siete retales de relieve salen de `python3 ribeira.py <trabajo>/sectores`, que devuelve el terreno al mar al pie de los muelles. En Sálvora ninguna de las casas del vuelo era real (eran bolos y árboles): se quitan todas y la aldea, el pazo, la capilla y el faro se levantan aparte.
+
 ### Añadir o completar una zona
 
 Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca. El tipo está en [zone.ts](src/norte/zone.ts).
