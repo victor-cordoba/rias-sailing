@@ -44,3 +44,7 @@ Partimos de `66b1173e` para el Oceanis y `2a2bde47` para la entrega de navegaci�
 El primer intento se detuvo tras elegir Volando. La captura mostraba **∞** y la prueba seguía esperando la selección. El indicador repetía el atributo reservado a los botones y aparecían cuatro coincidencias para tres opciones. Se reservó el atributo para los botones, se hizo fallar el control aislado con cuatro coincidencias y se repitió la navegación completa.
 
 En Chromium 156, WebGL 2 por software y ventana táctil de 1024 × 768, el Oceanis respondió a la pausa, la vista y la reanudación. Al abrir la lancha, el menú estaba recogido. Se abrió desde **Limitador**, se eligió Volando, se aceleró, se giró y se volvió a punto muerto. No se ha probado esta combinación en un iPad físico.
+
+### El mismo viaje por otros mapas
+
+La [prueba de ortofotos de Roses y Eivissa](ortofotos/) contrapone las fotos del IGN con los píxeles enviados a pantalla. Repite la vuelta con las descargas aún en curso y con el compresor temporalmente indisponible.
