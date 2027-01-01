@@ -21,6 +21,11 @@ const shots={
   radioCapitan:['capitan',1,0,1,'radio'],radioBabor:['capitan',-1,0,-1,'radio'],
   radioPatoso:['patoso',1,2.36*.22,1,'radio'],radioIzquierda:['patoso',1,2.36*.22,-1,'radio'],
   ojos:['capitan',1,0,1,'ojos'],maniobra:['capitan',1,.32,1,'ojos'],
+  // Un punto de timón a 12° de escora. Mismo instante y óptica que el
+  // barrido CPU de tests/oceanis-puesto.test.mjs, sin mover la mirada.
+  antesRelevo:['capitan',1,2.36*.65,1,'ojos',0,0,12],
+  trasRelevo:['capitan',1,2.36*.66,1,'ojos',0,0,12],
+  cuello:['capitan',1,-2.36,1,'ojos',90,-47.56,24],
   alCostado:['nemo',1,-2.36,1,'ojos',90,-47.56],gabiCostado:['gabi',1,-2.36,1,'ojos',90,-47.56],
   infiestaCostado:['infiesta',-1,2.36,-1,'ojos',-90,-47.56],
   trailer:['capitan',1,0,1,'trailer'],vuelta:['capitan',1,0,1],
@@ -114,7 +119,7 @@ try{
         return {pixels:gpu?env.canvas.toDataURL('image/jpeg',.95):undefined,stats:env.stats()}
       }
     }
-    window.grip=async([id,post,angle,hand,view,yaw=0,tilt=-20])=>{
+    window.grip=async([id,post,angle,hand,view,yaw=0,tilt=-20,heel])=>{
       for(let i=0;i<360;i++){
         const body=bodyFor(id),hands=handsFor(id),fingers=fingersFor(id)
         if(body&&hands&&fingers)break
@@ -122,7 +127,9 @@ try{
       }
       if(!bodyFor(id)||!handsFor(id)||!fingersFor(id))throw new Error('Recursos de '+id+' '+[!!bodyFor(id),!!handsFor(id),!!fingersFor(id)])
       firstPerson=view!=='trailer'&&view!=='debajo'
-      const {s,w}=setup(post),helm=angle/2.36,pose=skipperPose(s,helm,false,firstPerson)
+      const {s,w}=setup(post),helm=angle/2.36
+      if(heel!==undefined)Object.assign(s,{heel:-post*heel,boom:-post*39,time:24})
+      const pose=skipperPose(s,helm,false,firstPerson)
       const centre=pose.frames[hand<0?4:10].p
       peineta(id,view==='trailer'?{t:.87,hand:1,bearing:72,heel:s.heel}:undefined)
       lens=(camera,scene)=>{

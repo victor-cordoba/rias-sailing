@@ -1,6 +1,6 @@
 import {crewSolver,type Body} from './crew-body.ts'
 import type {Lively,Blend,Little} from './crew-fingers.ts'
-import {cross,dot,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
+import {cross,dot,length,minus,mix,plus,smooth,unit,type Frame,type V} from './crew-frames.ts'
 import type {Role} from './crew-greet.ts'
 import type {Standing} from './crew-stand.ts'
 import {restingHand,rimEase,rimHand} from './steer-hand.ts'
@@ -23,6 +23,10 @@ function fit(id:Role):{centre:[number,number],slope:[number,number],hold:Blend,s
 // the same bones, geometry, shadows and skin weights.
 export function wheelHands(id:Role,header:Body['header'],standing:Standing,fingers:Lively){
   const {centre,slope,hold,slide,little}=fit(id),joints={...header.joints}
+  // Shorter arms need more room above the collar at the bottom of a pull.
+  const elbow=joints['fa1.L']
+  const arm=length(minus(elbow,joints['ua1.L']))+length(minus(elbow,joints['hand.L']))
+  const extra=1-smooth(.477,.52,arm)
   for(const key of ['.L','.R']){
     const grip=joints['grip'+key],thumb=unit(joints['thumb'+key])
     const wrist=minus(joints['hand'+key],grip)
@@ -83,10 +87,21 @@ export function wheelHands(id:Role,header:Body['header'],standing:Standing,finge
     }
     grip.solve(targets,axes)
     palette.set(grip.matrices)
-    // Transfer the knee bend to the eyes. The neck takes up most of the
-    // forward lean and half the sway, so the wheel stays within the field.
+    // The lower palm travels from 2.092 m down to 1.964 m on the leather.
+    // Brace as the lower hand descends, before the elbows reach their
+    // limit. Following the exact knee correction jolts the eyes in one
+    // click of the helm. Pose alone keeps a paused shot repeatable.
+    const low=Math.min(frames[4].p[1],frames[10].p[1])
+    const planted=smooth(.60,.93,Math.abs(post))
+    const bend=planted*smooth(0,.126,2.09-low)
+    // Lean towards the hub near full reach, easing into the pull sooner
+    // on the shorter rigs. Keep a small part of the solved collar motion.
+    const lean=frames[1].p[0]-frames[0].p[0]+.06*frames[0].z[0]
+    const span=.04+.045*extra
+    const pull=extra*planted*smooth(0,span,1.964+span-low)
+    const eye:V=[-.038*pull*Math.tanh(lean/.065),-(.020+.043*extra)*bend,-.028*pull]
     const [x,y,z]=grip.offset
-    return [x*.5,y,z*.30] as V
+    return mix(eye,[x*.5,y,z*.30],.04)
   }
   function rest(){
     if(slip[0]<0)return
