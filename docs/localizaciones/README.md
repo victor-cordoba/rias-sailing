@@ -31,7 +31,7 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 </tr>
 </table>
 
-## En cinco mapas
+## En siete mapas
 
 | Mapa | Salidas | Cómo se entra |
 | --- | :---: | --- |
@@ -39,6 +39,8 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 | Cap de Creus | 23 | [?mapa=creus](https://sailing.victorcordoba.com/?mapa=creus) |
 | Costa Brava, de las Medes a Palamós | 11 | [?mapa=brava](https://sailing.victorcordoba.com/?mapa=brava) |
 | Costa Brava Sur, de Palamós a Blanes | 13 | [?mapa=bravasur](https://sailing.victorcordoba.com/?mapa=bravasur) |
+| Maresme, de la Tordera a Mataró | 11 | [?mapa=maresme](https://sailing.victorcordoba.com/?mapa=maresme) |
+| Barcelona, de Vilassar al Port Vell | 12 | [?mapa=barcelona](https://sailing.victorcordoba.com/?mapa=barcelona) |
 | Ibiza y Formentera | 33 | [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa) |
 
 ## Cómo leer las fotos

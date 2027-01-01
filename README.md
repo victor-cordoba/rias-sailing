@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.46.0 del repositorio · 4 veleros · 128 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.46.0 del repositorio · 4 veleros · 151 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -152,13 +152,13 @@ Sal de Baiona y sigue hacia el norte: Sanxenxo, Combarro, Ons, O Grove, Cambados
 
 Hay gente en 538 playas de las Rías, y puertos nuevos en Moaña, O Con, Bueu, Beluso y Punta Lagoa.
 
-## Cap de Creus, Costa Brava e Ibiza
+## Costa catalana e Ibiza
 
 [![Un J/80 navega hacia Es Vedrà con la puesta de sol](docs/localizaciones/img/eivissa/portada.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa)
 
-Cuatro mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en **Ajustes → Salida → Mapa**. Las regatas, los paseos con piloto, la escuela y el tiempo real se quedan en las Rías Baixas.
+Seis mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en **Ajustes → Salida → Mapa**. Las regatas, los paseos con piloto, la escuela y el tiempo real se quedan en las Rías Baixas.
 
-El de **Cap de Creus** va ya de Cerbère, pasada la frontera, a L'Estartit y las islas Medes, con Portbou y su estación de tren, Colera, Empúries y L'Escala. La **Costa Brava** sigue desde ahí en dos mapas: uno hasta Palamós, con las calas de Begur, Llafranc y Calella, y otro hasta Blanes, con Sant Feliu, Tossa y Lloret. El de **Ibiza** da la vuelta entera a la isla con relieve fino: calas, varaderos, muelles y restaurantes de playa. En las playas hay gente tomando el sol y bañándose.
+El de **Cap de Creus** va ya de Cerbère, pasada la frontera, a L'Estartit y las islas Medes, con Portbou y su estación de tren, Colera, Empúries y L'Escala. La **Costa Brava** sigue desde ahí en dos mapas: uno hasta Palamós, con las calas de Begur, Llafranc y Calella, y otro hasta Blanes, con Sant Feliu, Tossa y Lloret. Después vienen el **Maresme**, con el tren junto a la playa, y **Barcelona**, de Vilassar al Port Vell. El de **Ibiza** da la vuelta entera a la isla con relieve fino: calas, varaderos, muelles y restaurantes de playa. En las playas hay gente tomando el sol y bañándose.
 
 | [![Un J/80 ante Cadaqués al amanecer](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Navegando bajo las rocas del Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
 | :---: | :---: |
@@ -173,6 +173,8 @@ El de **Cap de Creus** va ya de Cerbère, pasada la frontera, a L'Estartit y las
 | **[Costa Brava](https://sailing.victorcordoba.com/?mapa=brava)**, ante Calella | **Aiguablava**, una de las calas de Begur |
 | [![Tossa de Mar y su muralla](docs/localizaciones/img/bravasur/tossa-juego.jpg)](https://sailing.victorcordoba.com/?mapa=bravasur) | [![Blanes desde el agua](docs/localizaciones/img/bravasur/blanes-juego.jpg)](docs/localizaciones/costa-brava.md) |
 | **[Costa Brava Sur](https://sailing.victorcordoba.com/?mapa=bravasur)**, ante Tossa | **Blanes**, donde acaba la Costa Brava |
+| [![El Hotel Vela de Barcelona desde el agua](docs/localizaciones/img/litoral/vela-juego.jpg)](https://sailing.victorcordoba.com/?mapa=barcelona) | [![El tren del Maresme junto a la playa](docs/localizaciones/img/litoral/tren.jpg)](https://sailing.victorcordoba.com/?mapa=maresme) |
+| **[Barcelona](https://sailing.victorcordoba.com/?mapa=barcelona)**, ante el Hotel Vela | **[El Maresme](https://sailing.victorcordoba.com/?mapa=maresme)**, con su tren |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Localizaciones: cada sitio, con su foto real y cómo se trabajó</strong></a></p>
 
@@ -248,7 +250,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, el Capi
 ## Todo lo que trae
 
 - **Cuatro veleros** con su física: J/80, Oceanis 34.1, ILCA 7 y Cat 16 con trapecio.
-- **Cinco mapas y 128 salidas**: 48 en las Rías Baixas, de San Simón y Baiona a Muros, 23 en el Cap de Creus, de Cerbère a las islas Medes, 24 en la Costa Brava, hasta Blanes, y 33 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
+- **Siete mapas y 151 salidas**: 48 en las Rías Baixas, de San Simón y Baiona a Muros, 23 en el Cap de Creus, de Cerbère a las islas Medes, 24 en la Costa Brava, hasta Blanes, 23 en el Maresme y Barcelona, y 33 en Ibiza y Formentera. Y **8 paseos con piloto** por la ría de Vigo.
 - **Regata** de cuatro J/80 con reglas de paso, penalizaciones, spinnaker en los cuatro barcos, repetición y fantasma.
 - **Escuela**: curso de tres lecciones guiadas, a la boya, virada, virar desde cubierta, atracar a motor, persona al agua y vuelco.
 - **Entrenamiento PER**: la unidad 1 completa con 91 términos y test, seis lecciones de preferencias de paso, marcas de día y señales acústicas, y diez lecciones de carta de navegación, con la corrección total, la estima, las enfilaciones y las mareas.
