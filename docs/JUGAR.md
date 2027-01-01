@@ -257,7 +257,7 @@ Abre **Ajustes → Salida**. Estas opciones corresponden a la rama de desarrollo
 
 [**Navegar bajo Rande**](https://sailing.victorcordoba.com/?experiencia=rande) · [Empezar con mirada libre](https://sailing.victorcordoba.com/?experiencia=rande&mirada=libre)
 
-El Kraken, un Oceanis 34.1, llega desde el oeste con arrancada. Hay 77 m hasta la línea que une los dos pilonos. Soplan 12 nudos del 175°, por estribor. Si dejas la rueda en el centro, la vista sube hacia las vigas. Prueba a escuchar el tráfico al pasar. La sombra del tablero también se ve en las velas.
+El Kraken, un Oceanis 34.1, llega desde el oeste con arrancada. Hay 77 m hasta la línea que une los dos pilonos. En mar abierto hay 12 nudos del 175°, por estribor. Al llegar al estrecho, el viento que recibe la vela depende del abrigo de las laderas y de la brisa si tienes esas opciones activadas. Con la rueda centrada, la mirada sube hacia las vigas según la distancia al puente. Puedes tardar más en cruzar si afloja el viento. Prueba a escuchar el tráfico al pasar. La sombra del tablero también se ve en las velas.
 
 - Arrastra el aro para gobernar. Desliza el dedo por el cielo para mirar a un lado. Al tomar el control, la cámara deja de seguir el puente.
 - Si prefieres una vista estable, entra con **mirada libre** o activa **Reducir movimiento** en tu dispositivo.

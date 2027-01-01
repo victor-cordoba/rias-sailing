@@ -224,7 +224,7 @@ Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
 
 ### 0.45.0 · Bajo Rande desde la rueda
 
-[**Prueba la travesía al atardecer**](https://sailing.victorcordoba.com/?experiencia=rande). Quedan 77 metros hasta la línea de los pilonos. Si mantienes el rumbo, la mirada sube para seguir las vigas del puente. Basta con arrastrar el cielo o gobernar para recuperar la vista. El barco sigue en tus manos durante todo el cruce.
+[**Prueba la travesía al atardecer**](https://sailing.victorcordoba.com/?experiencia=rande). Quedan 77 metros hasta la línea de los pilonos. Si mantienes el rumbo, la mirada sube para seguir las vigas del puente. La inclinación depende de los metros que quedan hasta el tablero. Así, aunque las laderas te quiten viento y el barco pierda velocidad, las vigas pasan por encima de tu cabeza justo al mirar arriba. Puedes arrastrar el cielo o gobernar para recuperar la vista. El barco sigue en tus manos durante todo el cruce.
 
 | Desde el agua en 2014 | En el simulador |
 | --- | --- |
