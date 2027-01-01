@@ -205,6 +205,16 @@ Víctor quería un modo medio oculto y gracioso: una lancha para ver toda la cos
 4. **No se rompe.** Ni daños ni averías. Contra la orilla se para, y se sale marcha atrás.
 5. **La lona también es 3D.** El programa deja caer una tela sobre la lancha, la ata con cabos y hace la foto de la tarjeta.
 
+**Desde el volante, en la 0.48.0.** El patrón gira la misma rueda que se ve desde fuera. Los puntos de agarre siguen al aro. Fijamos el centro del gesto hasta levantar el dedo para que una ola no dé un volantazo por ti. Al pasar el dedo de un lado al otro del eje, dos píxeles bastaban para que el juego interpretara media vuelta. Ahora [el giro se conserva al cruzar el centro](revisiones/voadora-patron/#cuando-el-dedo-cruza-el-centro) y se reanuda sobre el aro. El límite de velocidad se elige encima de la palanca y deja libre la vista hacia proa. Después de un golpe la palanca se centraba, pero el dedo conservaba el agarre anterior. [Un píxel bastaba para volver a pedir casi 40 nudos](revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca). Ahora el choque suelta el agarre y el siguiente toque parte de punto muerto. [Cómo comprobamos el centro y el giro con dos dedos](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
+
+| [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [La prueba en la ría](revisiones/voadora-patron/acabado/) |
+| --- | --- |
+| [![Goma, costura y acero mojado](revisiones/voadora-patron/acabado/pespunte-interboot.webp)](https://commons.wikimedia.org/?curid=139942975) | [![Las puntadas y los reflejos de los radios en el simulador](revisiones/voadora-patron/acabado/acero-mesa.webp)](revisiones/voadora-patron/acabado/acero-mesa.webp) |
+
+*Detalle de la [foto de MB-one](https://commons.wikimedia.org/?curid=139942975), recortada para la comparación. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
+
+La primera toma nos dio una sorpresa. Se veía la costura, pero en una de las pruebas con WebGL 2 los seis tubos salían negros. El acero reapareció al dejar el filtro trilineal sin anisotropía en la textura del aro. [Las dos tomas](revisiones/voadora-patron/acabado/#por-qué-desaparecía-el-acero) explican por qué ahora medimos la luz de los radios en seco y con lluvia. [La maniobra de nueve segundos](revisiones/voadora-patron/#del-límite-de-70-nudos-al-giro-a-estribor) se rodó con dos contactos táctiles. El sonido se reconstruyó con las velocidades guardadas en cada fotograma.
+
 Falta llevarla en un teléfono de verdad.
 
 Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
@@ -297,9 +307,9 @@ En [Salgueirón](revisiones/cangas-salgueiron/talud/) la marea moja la piedra ba
 
 **Una cámara dentro de la arena.** Al poner gente en la playa de Samil aparecieron dos toallas volando sobre el Lagares. El objetivo estaba diez centímetros por debajo del suelo y encuadraba el agua a través de la orilla. En la [ortofoto de 2023 y las dos tomas](pruebas/0.47.0/lagares.md) se ve por qué trasladamos a Gabi al cauce. Ahora la cámara comprueba el relieve antes de disparar.
 
-[![1.279 commits, 33 pull requests, 63 versiones, 1.300 pruebas automáticas, 79.295 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+[![1.361 commits, 33 pull requests, 64 versiones, 1.352 pruebas automáticas, 81.464 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
 
-*Cifras de la 0.47.0 hasta [2b02749f](https://github.com/victor-cordoba/rias-sailing/commit/2b02749f). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+*Cifras de la 0.48.0 hasta [723598c5](https://github.com/victor-cordoba/rias-sailing/commit/723598c5). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
@@ -547,6 +557,18 @@ Casi todo se hizo varias veces. Son capturas del juego, casi siempre desde el mi
 **Toda la ría.** Los edificios salen de su sitio real, con su planta, altura y color de tejado. El relieve de 2 metros, las alturas y la foto aérea de 2023 son de la Xunta. Las ventanas y fachadas son inventadas. *Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.*
 
 Hay muchas más comparaciones, zona a zona, en [Localizaciones](localizaciones/README.md).
+
+#### Dos ventanas entre los pinos
+
+A la salida del puente de Rande, hacia San Simón, faltaba el cargadero del Alemán. [Los vuelos de 2014 a 2024](revisiones/rande-aleman/medidas.md) permitieron medir la dirección de los dos largueros. Desde el agua se ve lo que falta en una ortofoto. Las patas se abren hacia los lados y la luz atraviesa los dos vanos.
+
+| Redondela en 2014 | En el juego, desde el agua |
+| --- | --- |
+| [![El cargadero con la autopista al fondo](revisiones/rande-aleman/cargadero-6.jpg)](https://commons.wikimedia.org/?curid=30588901) | [![El mismo costado recreado con el puente ampliado detrás](revisiones/rande-aleman/costado.jpg)](revisiones/rande-aleman/) |
+
+*Foto de [HombreDHojalata](https://commons.wikimedia.org/?curid=30588901), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).*
+
+Al mirar la estructura desde arriba apareció un pino a través del hormigón. [El vuelo sobre la maqueta y las dos tomas del juego](revisiones/rande-aleman/#una-rama-sobre-el-hormigón) muestran el despeje de las copas sin mover el resto del monte.
 
 ### El mar
 

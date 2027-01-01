@@ -2,9 +2,103 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 1279 commits hasta el 1 de enero de 2027, con la 0.47.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1361 commits hasta el 1 de enero de 2027, con la 0.48.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 1279 commits up to 1 January 2027, with 0.47.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1361 commits up to 1 January 2027, with 0.48.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.48.0 · Version 0.48.0
+
+Los 82 commits de [A Voadora desde el volante](../revisiones/voadora-patron/), [Cabo Home](../revisiones/cabo-home/), [el cargadero del Alemán](../revisiones/rande-aleman/) y el cierre de la 0.47.0.
+
+The 82 commits behind [A Voadora at the wheel](../revisiones/voadora-patron/), [Cabo Home](../revisiones/cabo-home/), [the Alemán ore loader](../revisiones/rande-aleman/) and the wrap-up of 0.47.0.
+
+<details>
+<summary><strong>0.48.0</strong> · 82 commits · 01/01 14:25 → 01/01 23:14</summary>
+
+- `14:25` [`ec9393e`](https://github.com/victor-cordoba/rias-sailing/commit/ec9393e182c9023207b1326749a5ce99930750d4) Actualiza la lancha con la 0.42.0 y reserva el volante centrado y el limitador en una rama propia
+- `14:33` [`92b7ec4`](https://github.com/victor-cordoba/rias-sailing/commit/92b7ec49079f34d93757aedfae83ba98f838575a) Incorpora la confirmación de publicación de la 0.42.0 de navegación
+- `14:37` [`eeab27f`](https://github.com/victor-cordoba/rias-sailing/commit/eeab27fc4a827d0b59d4579c1310fcd63f5452e7) Centra el volante de A Voadora y abre el selector de velocidad máxima sobre la palanca
+- `14:39` [`5df26c5`](https://github.com/victor-cordoba/rias-sailing/commit/5df26c53ab22f4d0f82b604a5cc177aec731cce9) Compara A Voadora en tableta y móvil con los puestos reales de la Alkyone e Interboot
+- `14:41` [`998f4ca`](https://github.com/victor-cordoba/rias-sailing/commit/998f4cad8dd62c6ef21cce61cbc32623b784fcb7) Separa el ensayo de inmersión de las hélices del trabajo de mandos
+- `14:54` [`bc4f97a`](https://github.com/victor-cordoba/rias-sailing/commit/bc4f97a0e1708579aaca41af4f3cae6eb9846519) Actualiza los km/h y la orden de giro aunque no cambie la velocidad redondeada en nudos
+- `14:59` [`51e4311`](https://github.com/victor-cordoba/rias-sailing/commit/51e4311bebbb0a76b2bb83ae5c6984ad8fbf3023) Ajusta la popa de A Voadora a la ola entre los cuatro fuerabordas y suelta ese apoyo al planear
+- `15:00` [`f764e93`](https://github.com/victor-cordoba/rias-sailing/commit/f764e931f77a3ca9e8e0695c7e687a9878e68bbc) Reserva el acabado independiente de los cuatro fuerabordas de A Voadora
+- `15:16` [`91b03b2`](https://github.com/victor-cordoba/rias-sailing/commit/91b03b25e62f8592c52e704ad36c952791bb8756) Funde las cuatro colas y mueve dos parejas de hélices contrarrotantes con la palanca de A Voadora
+- `15:17` [`bac6ee0`](https://github.com/victor-cordoba/rias-sailing/commit/bac6ee000e2ccfa09577e168261a4b3738d253b3) Distingue el indicador del límite de las tres opciones seleccionables de A Voadora
+- `15:19` [`ef2f876`](https://github.com/victor-cordoba/rias-sailing/commit/ef2f876bd8045c633f3e30e4a58f944ee898591f) Muestra las hélices en el Náutico y contrasta las colas con tres fotografías náuticas
+- `15:20` [`f5d73ca`](https://github.com/victor-cordoba/rias-sailing/commit/f5d73ca0894bf8f5f86a4f218a3b3a02ece92a05) Une en el banco del volante la corrección del indicador y las hélices de la lancha
+- `15:21` [`d0c79be`](https://github.com/victor-cordoba/rias-sailing/commit/d0c79becb1b424fdb918ee1b56807811e9f095c2) Reserva el giro de la rueda física de A Voadora y anota las pruebas de mandos, asiento y hélices
+- `15:46` [`ea397af`](https://github.com/victor-cordoba/rias-sailing/commit/ea397af0e592d1c957c3323adf4b125f35558ccf) Haz girar el volante de A Voadora sobre su eje con un agarre para cada patrón y radios de acero
+- `15:48` [`4b5762b`](https://github.com/victor-cordoba/rias-sailing/commit/4b5762b0ef0715d90220887128eaed5a8498a037) Contrasta con una foto de Interboot el giro de A Voadora y documenta el paso a Fariña Express
+- `15:48` [`77ae76b`](https://github.com/victor-cordoba/rias-sailing/commit/77ae76b869a0b2c2aaff54d17f9e0bc51ce0a71b) Registra el giro comprobado y reserva la pantalla física de A Voadora
+- `15:59` [`1208f07`](https://github.com/victor-cordoba/rias-sailing/commit/1208f070c7e061c98c729a961a8a003cd7f4bdc4) Encaja bajo la visera de A Voadora los nudos, el tope activo y el rumbo con iluminación nocturna
+- `16:03` [`711808e`](https://github.com/victor-cordoba/rias-sailing/commit/711808ee9164f82f6b105cb5f6ab7702a3fdf2d3) Documenta la consola con dos fotos de detalle y contrasta los tres límites y los dos motores de dibujo
+- `16:23` [`0480273`](https://github.com/victor-cordoba/rias-sailing/commit/0480273d15728c403234d676195870d69e3a2e8a) Reserva el puesto de pilotaje y la prueba táctil de la consola de A Voadora
+- `16:29` [`df8979d`](https://github.com/victor-cordoba/rias-sailing/commit/df8979df178031e5a2a7b5ab3b6f8e30117a5b45) Gobierna A Voadora desde los ojos del patrón con el toque sobre el aro y la palanca a mano
+- `16:29` [`c82faa7`](https://github.com/victor-cordoba/rias-sailing/commit/c82faa74226bc7aca1e9e611c9b01a6b00542a65) Incorpora la 0.43 de navegación al puesto de A Voadora y conserva los dos registros
+- `16:43` [`5d77fe2`](https://github.com/victor-cordoba/rias-sailing/commit/5d77fe2f556b71f56f931630885035ffed5194b4) Incorpora la 0.44 de navegación y conserva el registro de ambos equipos
+- `17:10` [`dd6d332`](https://github.com/victor-cordoba/rias-sailing/commit/dd6d3320b6a33094a4deec692e24bfbca8a4e7cb) Centra el ojo sobre el eje real del volante incluso al escorar y al girar de banda
+- `17:10` [`f9972ca`](https://github.com/victor-cordoba/rias-sailing/commit/f9972cab7889baef249d48ba2999e24fb6fd1a81) Evita invertir el primer giro al cambiar el limitador antes del siguiente fotograma
+- `17:20` [`7ce8b68`](https://github.com/victor-cordoba/rias-sailing/commit/7ce8b68f1b16ffe9a0f89450ac6fc683f4404b68) Mide qué cifras del cuadro se ven al virar y al subir la palanca en A Voadora
+- `17:21` [`f8f4312`](https://github.com/victor-cordoba/rias-sailing/commit/f8f4312b4696026580a4db8b1fdf1b043318fde2) Ilustra el volante centrado, el limitador y el primer giro tras cambiar de tope
+- `17:29` [`01e2c36`](https://github.com/victor-cordoba/rias-sailing/commit/01e2c361597ab0e77357227c4737315b8a684db4) Contrasta el hombro del Capitán con la consola real y registra los dos recorridos completos
+- `17:29` [`f727909`](https://github.com/victor-cordoba/rias-sailing/commit/f727909a799615c2d159de46f46b10a9408d6f81) Enlaza el diagnóstico del hombro con el puesto de Patrón operativo
+- `17:34` [`f8ca27f`](https://github.com/victor-cordoba/rias-sailing/commit/f8ca27f0cc75fe4eb6e216fc0b8badf7c3761217) Separa el acabado húmedo de la consola de las pruebas de gobierno y de Fariña Express
+- `17:55` [`a232c0e`](https://github.com/victor-cordoba/rias-sailing/commit/a232c0e68d16688bda1e3a2f34a08ead0877dc24) Moja y seca el gelcoat de A Voadora con el roción, la lluvia y el sol y ancla la sombra de los instrumentos
+- `18:03` [`6164782`](https://github.com/victor-cordoba/rias-sailing/commit/6164782e071b40ce2bff543f57fbe1415b4060eb) Compara el mando en navegación y el mismo salpicadero antes de llover, mojado y tras el secado
+- `18:19` [`fe7ed29`](https://github.com/victor-cordoba/rias-sailing/commit/fe7ed2904d7c9d5e2b1d04cd6980923891daac60) Hace que el aro, los radios y las teclas de A Voadora compartan la lluvia sin mojar la lectura del panel
+- `18:25` [`4f51ce0`](https://github.com/victor-cordoba/rias-sailing/commit/4f51ce0cbe7c99fbd3d3d0ac969a9e6340e8975a) Compara el brillo de la empuñadura y documenta la virada a estribor en la nueva consola
+- `18:47` [`286fb76`](https://github.com/victor-cordoba/rias-sailing/commit/286fb7604c578eeff3dd9c8ff3c050926ef6b048) Cose el aro de A Voadora y orienta el grano y el brillo con su giro en ambos motores
+- `18:49` [`adfe71a`](https://github.com/victor-cordoba/rias-sailing/commit/adfe71adc33077ce765d32c2eb6890da363eb47f) Compara la junta del volante con Interboot y mide el coste de su acabado en los dos motores
+- `19:18` [`d6647e5`](https://github.com/victor-cordoba/rias-sailing/commit/d6647e513eb06d87a854fcb403501e182f52c80c) Recupera el acero del volante en Mesa y prueba el brillo del buje bajo la lluvia
+- `19:18` [`c9ec80a`](https://github.com/victor-cordoba/rias-sailing/commit/c9ec80afde2f04fe09e173d9d1dd7095d3b09832) Enseña el limitador de A Voadora con una referencia real y compara el aro en seco y con lluvia
+- `19:26` [`f64c0f5`](https://github.com/victor-cordoba/rias-sailing/commit/f64c0f5dead8b2a2b5dad3d4dfa45426e96a4041) Rueda la maniobra con dos dedos y sincroniza los fuerabordas y el agua con los 216 fotogramas
+- `19:31` [`a133846`](https://github.com/victor-cordoba/rias-sailing/commit/a1338461a3a0cb01ce4918f91f611e2a37b0f4e9) Evita retransmitir el cuerpo del patrón con el volante quieto y comprueba las 216 posturas en ambos motores
+- `19:31` [`977f496`](https://github.com/victor-cordoba/rias-sailing/commit/977f49695ccac371cfacf56c26287cd5dc6c91cf) Explica qué se transmite al girar el volante y qué se ahorra al sostenerlo
+- `19:38` [`29bb2f4`](https://github.com/victor-cordoba/rias-sailing/commit/29bb2f428aba31393da2deed03e9e21ce41371cb) Acompaña el giro del Capitán con las dos yemas del índice y mide el contacto sobre el aro real
+- `20:01` [`af67d25`](https://github.com/victor-cordoba/rias-sailing/commit/af67d25262606667b4b1a34819eedb3c6f804081) Contrasta la palanca con tres fotos reales y mide el giro de los índices desde dentro del aro
+- `20:08` [`a1e18f7`](https://github.com/victor-cordoba/rias-sailing/commit/a1e18f724c07ecef72d1b1e7c0a779ea9d4501b5) Acerca los meñiques al volante de A Voadora sin mover los otros dedos
+- `20:11` [`8bd0628`](https://github.com/victor-cordoba/rias-sailing/commit/8bd062899aa4e7f5fec17187cae4c38c04ee9595) Enseña el margen de los dedos al girar a estribor con dos vistas por debajo
+- `20:19` [`283c49e`](https://github.com/victor-cordoba/rias-sailing/commit/283c49eae81e5037986f3827ba1d5a2fb047c55d) Une las tres costas de la 0.45 con el puesto de Patrón y mantiene la salida de Rande
+- `20:47` [`fdb12ed`](https://github.com/victor-cordoba/rias-sailing/commit/fdb12ed5b1c49cb7bd1eab8379185eee6d479011) Integra las siete cartas de la 0.46 con el puesto de Patrón y su limitador
+- `20:52` [`ce35260`](https://github.com/victor-cordoba/rias-sailing/commit/ce352603a4a2689cb6e4418b849569d7b758f910) Coordina la siguiente revisión de costa y anota las pruebas de las 20:52 UTC
+- `20:56` [`0b8e424`](https://github.com/victor-cordoba/rias-sailing/commit/0b8e42440e27cc30eeb6970b267b2d25d4c5b640) Muestra el puente real y el simulado en las dos portadas y cuenta cómo se midió su sombra
+- `21:05` [`afeddfd`](https://github.com/victor-cordoba/rias-sailing/commit/afeddfd9661d2dcb952b0fe2e0ce5301d5ae86ac) Fija el arranque del cargadero del Alemán mediante ortofotos y cinco vistas de control
+- `21:08` [`7af00ac`](https://github.com/victor-cordoba/rias-sailing/commit/7af00ac7930a4c817d5b3d855af81dbd8e15c5eb) Coordina la siguiente revisión de costa y anota las pruebas de las 21:08 UTC
+- `21:14` [`ba6ddec`](https://github.com/victor-cordoba/rias-sailing/commit/ba6ddec26eede694a09b3654d34e25592117c960) Reconstruye los dos vanos del Alemán sobre la ladera y comparte las texturas de Coto Wagner
+- `21:15` [`9641724`](https://github.com/victor-cordoba/rias-sailing/commit/96417240d649e63bcdeb16d500b8924d0d79a21d) Coordina la siguiente revisión de costa y anota las pruebas de las 21:15 UTC
+- `21:25` [`63d051d`](https://github.com/victor-cordoba/rias-sailing/commit/63d051d2984c16110f5c7221bbb2270d2e02de6e) Coordina la siguiente revisión de costa y anota las pruebas de las 21:25 UTC
+- `21:28` [`707e055`](https://github.com/victor-cordoba/rias-sailing/commit/707e055bf148a85893e00d0c5501df96f0d61c6e) Repite los mandos de A Voadora con el volante centrado tras recargar Vite
+- `21:38` [`a14404d`](https://github.com/victor-cordoba/rias-sailing/commit/a14404d060f50dc508a832d3f334188e4d175eb4) Coordina la siguiente revisión de costa y anota las pruebas de las 21:38 UTC
+- `21:44` [`259e384`](https://github.com/victor-cordoba/rias-sailing/commit/259e384e88f909dd12b4ca248cd460d591d388d8) Coordina la siguiente revisión de costa y anota las pruebas de las 21:44 UTC
+- `21:47` [`7c3bc78`](https://github.com/victor-cordoba/rias-sailing/commit/7c3bc7893776be83d46fa3cb67349ba8a8110aba) Coordina la siguiente revisión de costa y anota las pruebas de las 21:47 UTC
+- `21:47` [`20449f2`](https://github.com/victor-cordoba/rias-sailing/commit/20449f2f5bdfabadecf9a856cd3f9e0cc58e63f7) Mantiene el ángulo de A Voadora al cruzar el buje con el dedo
+- `21:47` [`bd03e23`](https://github.com/victor-cordoba/rias-sailing/commit/bd03e23040e15f52ef59e09f710ceef2fdc412b4) Documenta con la consola de Interboot el paso por el eje y el agarre con dos dedos
+- `21:50` [`12afe8e`](https://github.com/victor-cordoba/rias-sailing/commit/12afe8e3e28f5718a7108729c925be890c09dbe3) Sitúa el faro de Cabo Home sobre la PNOA y contrasta la entrada y la galería con cinco fotos
+- `21:56` [`2f7f6fc`](https://github.com/victor-cordoba/rias-sailing/commit/2f7f6fcddb03fd1a6791392c38f67d08c532eca6) Mueve el Láser al cauce del Lagares y espera la apertura de Fariña para fotografiarla
+- `21:56` [`c06f97c`](https://github.com/victor-cordoba/rias-sailing/commit/c06f97c344181f5cbdca2707535bbc04a4ef7f3b) Contrasta 71 tomas con la versión anterior y documenta seis lugares de la costa con fotografías reales
+- `22:00` [`750f39e`](https://github.com/victor-cordoba/rias-sailing/commit/750f39e398a5439877c9b4b3b5adece2cadb87e4) Mantiene el fuste a la vista desde Subrido y da al encalado relieve fotográfico de cerca
+- `22:08` [`8132f84`](https://github.com/victor-cordoba/rias-sailing/commit/8132f84777244ddd07129869a3b8f40c0f35b82a) Coordina la siguiente revisión de costa y anota las pruebas de las 22:09 UTC
+- `22:12` [`a6fb6d3`](https://github.com/victor-cordoba/rias-sailing/commit/a6fb6d3e3914fb14fc8f493bb5ce6158f6b4698f) Compara la botavara y el asiento en los dos motores y documenta las pruebas de flota con fotos de Rande y Rodas
+- `22:14` [`54e1ee5`](https://github.com/victor-cordoba/rias-sailing/commit/54e1ee55abd2a43f6e0a523b99ef8b3780d3970d) Conserva el punto muerto de A Voadora si el dedo sigue en la palanca tras un golpe
+- `22:15` [`41d6f85`](https://github.com/victor-cordoba/rias-sailing/commit/41d6f85ce20ea5f3ff958c197b4c13452e9de460) Muestra cómo recuperar la palanca tras un golpe y compara las seis lecturas de A Voadora
+- `22:17` [`f98e67d`](https://github.com/victor-cordoba/rias-sailing/commit/f98e67d4ee6eeef3ad37c27daab5d67326d11735) Coordina la siguiente revisión de costa y anota las pruebas de las 22:17 UTC
+- `22:20` [`851f54f`](https://github.com/victor-cordoba/rias-sailing/commit/851f54fee0052563d24cfa3b513100608373bfcc) Libra las vigas y los apoyos del Alemán al girar las cuatro copas cercanas
+- `22:23` [`7097923`](https://github.com/victor-cordoba/rias-sailing/commit/7097923df044bec6679285e7b556874d7963b99b) Coordina la siguiente revisión de costa y anota las pruebas de las 22:23 UTC
+- `22:26` [`55c8c85`](https://github.com/victor-cordoba/rias-sailing/commit/55c8c85d50fdafd6918ee83382225d0cc32cd5d6) Separa las luces de Cabo Home y Subrido en los prismáticos con los tiempos de la carta ES400416
+- `22:28` [`aedb2e7`](https://github.com/victor-cordoba/rias-sailing/commit/aedb2e722310a6615f514bcf648d7ddefad51d66) Contrasta la costa de Cangas y Monterreal en la compilación y conserva las quince vistas WebGPU
+- `22:28` [`62ff5d1`](https://github.com/victor-cordoba/rias-sailing/commit/62ff5d10b16caa82477fc5e38c474d8958fd81dd) Coordina la siguiente revisión de costa y anota las pruebas de las 22:28 UTC
+- `22:31` [`facd2e8`](https://github.com/victor-cordoba/rias-sailing/commit/facd2e8cd3e55290b84c067496f5b9884149dff7) Sitúa el cargadero del Alemán entre el puente y Meirande con la foto de 2014 y las vistas desde el agua
+- `22:31` [`22e7ca9`](https://github.com/victor-cordoba/rias-sailing/commit/22e7ca9789659e72048b0e6f912d0fa7b90dac8d) Coordina la siguiente revisión de costa y anota las pruebas de las 22:32 UTC
+- `22:48` [`9f2beb1`](https://github.com/victor-cordoba/rias-sailing/commit/9f2beb1f572f97c1ecc5fc2944a951a903c0a56f) ⚓ Merge branch 'claude/terminar-codex' into claude/publicar-0-48
+- `22:48` [`4aacd59`](https://github.com/victor-cordoba/rias-sailing/commit/4aacd59b3d12ba9e967f8403fcb2e100400ec56c) ⚓ Merge remote-tracking branch 'origin/codex/cabo-home' into claude/publicar-0-48
+- `22:49` [`af24f00`](https://github.com/victor-cordoba/rias-sailing/commit/af24f003faa02b09cd03b7a03b180125795af825) ⚓ Merge remote-tracking branch 'origin/codex/voadora-patron' into claude/publicar-0-48
+- `22:57` [`569e375`](https://github.com/victor-cordoba/rias-sailing/commit/569e3751893283ac7109ce287613a684940bd825) ⚓ Inclina las copas hacia la cámara desde el aire y numera la 0.48.0
+- `23:02` [`4dda119`](https://github.com/victor-cordoba/rias-sailing/commit/4dda1190fc97cc26a63992bd3c56613ef98d15dd) ⚓ Cuenta la 0.48.0 en portadas, historial y fichas, con las copas vistas desde el aire
+- `23:09` [`eb55265`](https://github.com/victor-cordoba/rias-sailing/commit/eb55265555e2b08faa55d4f573192daf258a4b09) ⚓ Cierra las pruebas de la 0.47.0 con la travesía por los siete mapas
+- `23:14` [`723598c`](https://github.com/victor-cordoba/rias-sailing/commit/723598c5c0efe37a0047843ff770b28866dab712) ⚓ Une la 0.47.0 publicada
+
+</details>
 
 ## La 0.47.0 · Version 0.47.0
 

@@ -118,8 +118,10 @@ export function nightLights(scene:T.Scene,lamps:Lamp[],height:Sounding,moving:Ob
   // La linterna de Cangas mide unos 35 cm. De cerca su halo queda en
   // 1,6 m. En los postes de Rande, 1,28 m. De lejos glows conserva el
   // mismo mínimo en pantalla aunque las ópticas sean pequeñas.
+  // En la boca norte, los dos focos de la enfilación distan menos de 4 px
+  // a 4° de campo en 540p. Un halo de 7,68 m los fundía al usar prismáticos.
   const lights=beacons.map(b=>({...b,y:Math.max(b.y,height(b.x,b.z)+3),
-    size:b.code==='04840' ? .5 : b.quick ? .4 : 2.4}))
+    size:b.code==='04760'||b.code==='04761' ? .68 : b.code==='04840' ? .5 : b.quick ? .4 : 2.4}))
   const vessels=Math.floor(moving.length/3)
   const signals=glows(lights.length+vessels+5,true)
   group.add(...towns.map(t=>t.sprite),signals.sprite)

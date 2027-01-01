@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.48.0 · A Voadora desde el volante
+
+- **A Voadora se lleva desde el centro.** El volante queda en medio de la pantalla y, en la cámara **Patrón**, giras el de la propia consola. Si el dedo pasa por encima del buje, el giro se mantiene.
+- **Limitador sobre la palanca.** Paseo, A fondo y Volando se abren al tocarlo y se recogen al elegir.
+- **Tras un golpe no vuelve a dar gas sola.** La palanca se queda en punto muerto aunque no hayas levantado el dedo. [Antes y después](docs/revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca).
+- **El puesto de la lancha**: cuadro de instrumentos con la velocidad, el tope y el rumbo, gotas y sal en la consola, y las dos manos del patrón en el aro.
+- **La torre blanca de [Cabo Home](docs/revisiones/cabo-home/)** se ve de día. De noche, con los prismáticos, su luz y la de Punta Subrido se distinguen por separado, con los tiempos de la carta.
+- **El [cargadero del Alemán](docs/revisiones/rande-aleman/)**, entre los árboles de Redondela, al salir del puente hacia San Simón.
+- **Los árboles de las rías, desde el aire**, ya no se ven de canto: [las copas se inclinan hacia la cámara](docs/revisiones/rande-aleman/#las-copas-desde-el-aire).
+
 ## 0.47.0 · Cuatro luces bajo Rande
 
 - [Gobierna el Oceanis al atardecer](https://sailing.victorcordoba.com/?experiencia=rande). Dos luces rojas y dos verdes señalan el paso. Al pie de los pilonos se distinguen las cuatro defensas, sus escalas y la franja de algas reflejada en el agua.

@@ -73,10 +73,18 @@ export function engineLever(input:HTMLInputElement){
     if(y<low||y>high)grab={...grab,y:e.clientY,grip:Math.max(low,Math.min(high,y))}
     set(valueAt(y))
   })
-  function drop(e:PointerEvent){
-    if(grab?.finger!==e.pointerId)return
+  // Si entra otra orden, perder el agarre sin repetir el último movimiento
+  // ni emitir un input que pueda sobrescribir la nueva posición.
+  function release(){
+    if(!grab)return
+    const id=grab.finger
     grab=undefined
     box.classList.remove('held')
+    if(box.hasPointerCapture(id))box.releasePointerCapture(id)
+  }
+  function drop(e:PointerEvent){
+    if(grab?.finger!==e.pointerId)return
+    release()
     if(!detent(+input.value/100))set(0)
   }
   box.addEventListener('pointerup',drop)
@@ -86,5 +94,5 @@ export function engineLever(input:HTMLInputElement){
   input.addEventListener('input',draw)
   draw()
   /** draw() after changing input.value by hand; key() for the keyboard of the game. */
-  return {draw,key}
+  return {draw,key,release}
 }

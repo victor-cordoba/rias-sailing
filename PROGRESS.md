@@ -748,6 +748,12 @@ Pruebas: 1.065 de Node, tipos y compilación, huella `ac59fb9fd026`.
 
 Publicada a las 16:38 UTC en `8000a9d8`. `/version.json` da 0.44.0 y `ac59fb9fd026`. De los 1.486 archivos de `dist`, 1.483 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Ibiza y Cadaqués.
 
+### 1 de enero de 2027 · 18:25 UTC · A Voadora desde Patrón
+
+**22:15 UTC**. La rama `codex/voadora-patron` incorpora la 0.46 en `fdb12ed5`. El buje conserva el giro con `20449f2f`. En `54e1ee55` se libera el contacto de la palanca al entrar en punto muerto por un golpe o con el teclado. [Antes y después del golpe, con el mismo dedo](docs/revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca). 1.298 pruebas, tipos y compilación `e3b15833f29c`. Ocho tamaños en Chromium táctil. La revisión visual del puesto y de las manos sigue pendiente. No forma parte de la 0.47. El siguiente paso es verificar la rama sobre la versión que se publique y conservar la elección con dos dedos en el iPad.
+
+En `codex/voadora-patron` se ha extendido la humedad de la consola a la visera, los asideros, los radios, las teclas y el aro en `fe7ed290`. Se conservan el GLB original, los números de la pantalla, el giro y las posiciones de los dedos. [Fotos, acercamiento y virada con dos dedos](docs/revisiones/voadora-patron/acabado/). Tres vistas adicionales de taller por motor y 201 posiciones de giro en Node. Han pasado 1.094 pruebas, tipos y compilación. Continúa la revisión del aro de cerca. Pendiente el visto bueno de Víctor al puesto y al limitador antes de publicarlos. El corte de costa y estabilidad de la 0.45 se prueba por separado.
+
 ### 1 de enero de 2027 · 0.45.0 · Bajo Rande desde la rueda
 
 En `codex/publicar-0-45` se unieron sobre `ffb74752` las ramas `codex/costa-vigo` hasta `be4daea2` y `codex/estabilidad-ria` hasta `ec6f3f2b`. Las integraciones son `969a6ded` y `4a89f978`. El punto de retorno es la 0.44.0 en `8000a9d8`, huella `ac59fb9fd026`.

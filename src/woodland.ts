@@ -13,6 +13,7 @@ import {far,galicia,geodata} from './world.ts'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
 import {clearSalgueironCrown} from './cangas-salgueiron-site.ts'
+import {clearAlemanCrown} from './rande-aleman-site.ts'
 import {capes} from './coast-rocks.ts'
 import {inRegion,region} from './martino-field.ts'
 import {isleWood} from './martino-woods.ts'
@@ -47,6 +48,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
     for(const site of patches){
       // San Martiño plants its own pines and eucalyptus.
       if(isles&&inRegion(site.x,site.z))continue
+      if(!isles)clearAlemanCrown(site,height)
       // Keep trees on the back of each island out of a narrow view
       // across the strait. Batch the two shores independently.
       const key=detailAt(site.x,site.z).tile+(isles&&site.z>4000?'/sur':'')
@@ -65,7 +67,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
     if(!galicia||s!==vigo||x+span> -12600)hills.push({x,z,total:-1,distant:0,east:Math.min(x+span,s.x+s.width),south:Math.min(z+span,s.z+s.depth),trees:s.trees.includes(tileAt(x,z))})
   function plant(sites:Woodlot[],key:string){
     const mesh=new T.InstancedMesh(species(geometry,sites,({x,z,h,w})=>
-      h<8.4||w>h*1.75?3:Math.abs(Math.round(x*7+z*3))%3),material,sites.length)
+      h<8.4||w>h*1.75?3:Math.abs(Math.round(x*7+z*3))%3,({y,h,w})=>[y+h*.47,1.12*h/w]),material,sites.length)
     mesh.name='Arbolado · '+key
     sites.forEach(({x,z,y,h,w,tint},i)=>{
       // A stand turns to face the eye in the shader. Never inherit the
@@ -142,7 +144,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
       group.add(mesh)
     }
     // Heath and gorse reuse the broadleaf stand, squat and close together.
-    add(species(geometry,scrub,()=>3),material,scrub,false)
+    add(species(geometry,scrub,()=>3,({y,h,w})=>[y+h*.63,2.1*h/(.74*w)]),material,scrub,false)
     add(outcrop(),new T.MeshStandardMaterial({roughness:.96,map:stoneMap(),vertexColors:true}),rocks,true)
     const boulders=group.children.at(-1) as T.InstancedMesh
     void scannedRocks().then(({pieces,stone})=>{

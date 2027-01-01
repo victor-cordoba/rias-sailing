@@ -1,11 +1,18 @@
 import * as T from 'three/webgpu'
-import {bodyFor,bodyPending,dress} from './crew-body.ts'
+import {pilotField,pilotView,pilotVisor} from './launch-pilot.ts'
+import {bodyFor,bodyPending,dress,type Body} from './crew-body.ts'
 import {turn,type Frame,type V} from './crew-frames.ts'
 import {afloat,berths,runabout} from './express-craft.ts'
 import {pilotPose,pilotScale} from './express-crew.ts'
 import type {Run} from './express.ts'
 import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {planing} from './launch.ts'
+import {launchSeat} from './launch-seat.ts'
+import {launchHelm} from './launch-helm.ts'
+import {launchPanel} from './launch-panel.ts'
+import {consoleFinish} from './launch-finish.ts'
+import {launchFittings} from './launch-finish-fittings.ts'
+import {outboardLegs} from './launch-outboards.ts'
 import {launchSpray} from './launch-spray.ts'
 import {type State} from './sim.ts'
 import type {SkipperId} from './skipper.ts'
@@ -119,19 +126,26 @@ function repaint(hull:T.Object3D){
   })
 }
 
-type Person={mesh:T.Object3D,solve:(frames:Frame[],shafts:(V|undefined)[])=>void}
+type Person={mesh:T.Object3D,header?:Body['header'],solve:(frames:Frame[],shafts:(V|undefined)[])=>void}
 export function launchView(boat:T.Group,scene:T.Object3D){
   const craft=new T.Group()
   craft.name='A Voadora'
   boat.add(craft)
   const hull=runabout(craft,false)
-  let dressed=false
+  let dressed=false,drive:ReturnType<typeof outboardLegs>|undefined
+  let panel:ReturnType<typeof launchPanel>,finishCoat:ReturnType<typeof consoleFinish>
   function finish(){
     // The model lands on its own time; paint it once it has.
     dressed=true
     repaint(hull)
     names(hull)
     arch(craft)
+    drive=outboardLegs(craft)
+    panel=launchPanel(hull)
+    launchHelm(hull,0,pilotScale(false))
+    wheel=hull.getObjectByName('Volante · A Voadora')
+    finishCoat=consoleFinish(hull)
+    launchFittings(hull,finishCoat?.liquid)
   }
   const people=new Map<SkipperId,Person>()
   function person(id:SkipperId){
@@ -145,26 +159,41 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     }else{
       const body=bodyFor(id)
       if(!body)return
-      made=dress(body)
+      made={...dress(body),header:body.header}
     }
     made.mesh.castShadow=made.mesh.receiveShadow=true
     craft.add(made.mesh)
     people.set(id,made)
     return made
   }
-  const spray=launchSpray(scene)
+  const spray=launchSpray(scene),seat=launchSeat()
   let shown:SkipperId|undefined,rise=.05,trim=0,then=NaN
   const head=new T.Vector3(),forward=new T.Vector3()
+  const visor=pilotVisor(craft),view=pilotView(),localHead=new T.Vector3(-.29,1.92,1.74)
+  let wheel:T.Object3D|undefined
+  const helm={
+    field:pilotField,
+    place:(camera:T.PerspectiveCamera,yaw:number,pitch:number)=>view.place(camera,boat,craft,localHead,yaw,pitch),
+    target:(camera:T.PerspectiveCamera)=>wheel&&view.hit(camera,wheel),
+  }
   function hide(){
+    visor()
     craft.visible=false
     spray.clear()
   }
-  function draw(s:State,chosen:SkipperId,crewed:boolean,level:number,surface:(x:number,z:number)=>number){
-    const l=s.launch
-    if(!l){hide();return}
+  function draw(s:State,chosen:SkipperId,crewed:boolean,level:number,surface:(x:number,z:number)=>number,firstPerson=false,rain=0){
+    const l=s.launch,up=l?planing(s.speed):0
+    seat(boat,s,level,up,surface)
+    if(!l){
+      if(craft.visible)finishCoat?.update(s,0,0)
+      hide();return
+    }
     craft.visible=true
     if(!dressed&&afloat[0]&&hull.children.length)finish()
-    const dt=s.time-then,jump=!(dt>=0&&dt<1),speed=Math.abs(s.speed),up=planing(s.speed)
+    const dt=s.time-then,jump=!(dt>=0&&dt<1),speed=Math.abs(s.speed)
+    drive?.(dt,l.lever)
+    panel?.(s)
+    finishCoat?.update(s,dt,rain)
     then=s.time
     // At speed she runs over the crests instead of following each wave, and
     // in «Volando» she leaves the water altogether.
@@ -186,21 +215,26 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     if(people.has(chosen))shown=chosen
     for(const p of people.values())p.mesh.visible=crewed&&p===mine
     let face:{p:V,x:V,y:V,z:V}|undefined
-    if(mine){
-      const run={jet:false,steer:l.steer,speed:speed*1.3,landing:0,phase:'run'} as unknown as Run
-      const size=pilotScale(false),{frames,shafts}=pilotPose(run,s.time)
+    const run={jet:false,steer:l.steer,speed:speed*1.3,landing:0,phase:'run'} as unknown as Run
+    const size=pilotScale(false),pose=mine&&pilotPose(run,s.time)
+    if(dressed)launchHelm(hull,l.steer,size,pose,shown,mine)
+    if(mine&&pose){
+      const {frames,shafts}=pose
       if(shown==='gaspar'){
         const [x,y,z]=berths[0].speaker
         for(let i=0;i<4;i++)frames.push(turn([x/size,y/size,z/size]))
       }
       mine.mesh.scale.setScalar(size)
       mine.solve(frames,shafts)
-      head.fromArray(frames[1].p).multiplyScalar(size).applyMatrix4(craft.matrix)
+      localHead.fromArray(frames[1].p).multiplyScalar(size)
+      head.copy(localHead).applyMatrix4(craft.matrix)
       forward.fromArray(frames[1].z)
       face={...frames[1],p:head.toArray() as V,z:forward.toArray() as V}
     }
+    const atHelm=firstPerson&&crewed
+    visor(atHelm?mine:undefined)
     spray.draw(s,up,surface)
-    return {face,pending:chosen==='gaspar'?gasparPending():bodyPending(chosen)}
+    return {face,pilot:atHelm?helm:undefined,pending:chosen==='gaspar'?gasparPending():bodyPending(chosen)}
   }
   return draw
 }

@@ -1,44 +1,82 @@
-/* A Voadora: rueda a la izquierda, palanca y velocidad máxima a la derecha. */
+/* A Voadora: rueda centrada en la pantalla, incluso con márgenes de seguridad distintos. */
 #launch-pad{display:none}
 body.motor #launch-pad{
   position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
 body.motor footer>:not(#launch-pad),
-body.motor :is(#helm-view,#rig-view,#hull-status,#condition,#quick-trim),
+body.motor :is(#rig-view,#hull-status,#condition,#quick-trim),
 body.motor.scenic #launch-pad,
 body.motor:has(#settings[open],#game-chart.expanded) #launch-pad{display:none!important}
 /* Nada que trimar: fuera los ajustes de las velas. */
 body.motor #craft-panel>:is(#kite-locker,#sail-locker,#trapeze,#foil,#coach),
 body.motor #craft-panel>h3,body.motor #craft-panel>.toggle{display:none}
-#launch-wheel{--size:clamp(132px,40vw,172px);width:var(--size);height:var(--size);border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;
-  filter:drop-shadow(0 8px 14px #00142299)}
+#launch-wheel{
+  --size:clamp(104px,min(38vw,18dvh),172px);
+  position:fixed;bottom:var(--base);left:50%;transform:translateX(-50%);
+  width:var(--size);height:var(--size);border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;
+  filter:drop-shadow(0 8px 14px #00142299)
+}
+/* Al timón, el mismo control accesible sigue al buje de la malla. */
+#launch-wheel.aro{
+  inset:var(--wheel-y) auto auto var(--wheel-x);transform:translate(-50%,-50%);
+  --size:clamp(64px,var(--wheel-d),min(46vw,40dvh));filter:none
+}
+#launch-wheel.aro svg{visibility:hidden}
 #launch-wheel:active{cursor:grabbing}
 #launch-wheel svg{display:block;width:100%;height:100%}
 #launch-pad :is(#launch-wheel,button):focus-visible{outline:3px solid var(--amber);outline-offset:3px}
-#launch-pad .throttle{display:flex;align-items:stretch;gap:10px;pointer-events:none}
-#launch-pad .pace{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:8px;width:104px}
-#launch-pad .pace p{display:flex;align-items:flex-end;justify-content:flex-end;gap:5px;margin:0;color:#fff;text-shadow:0 1px 8px #00182aB0,0 0 2px #00182a}
-#launch-pad b{font-size:44px;line-height:.84;font-weight:760;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-#launch-pad p span{font-size:12px;line-height:1.15;font-weight:600}
-#launch-pad p small{font-size:11px;letter-spacing:0;text-transform:none;margin:0;font-weight:500;white-space:nowrap}
-#launch-pad .tops{display:grid;gap:4px;padding:7px;border-radius:17px;background:var(--panel);box-shadow:var(--rim);pointer-events:auto}
-#launch-pad .tops>span{font-size:10.5px;line-height:1;text-align:center;color:var(--spray);padding:1px 0 3px}
-#launch-pad .tops button{display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:0 9px;border:0;border-radius:11px;background:#ffffff14;box-shadow:none;
-  backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff;font-size:13px;font-weight:600;touch-action:manipulation}
-#launch-pad .tops i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.8}
+#launch-pad .pace{
+  display:flex;align-items:flex-end;gap:6px;margin:0 0 8px;color:white;
+  text-shadow:0 1px 8px #00182ac0,0 0 2px #00182a;font-variant-numeric:tabular-nums
+}
+#launch-pad .pace b{font-size:48px;line-height:.86;font-weight:760;letter-spacing:-.04em}
+#launch-pad .pace span{font-size:13px;line-height:1.15;font-weight:600}
+#launch-pad .pace small{font-size:12px;letter-spacing:0;text-transform:none;margin:0;font-weight:500;white-space:nowrap}
+#launch-pad .throttle{position:relative;z-index:1;--lever:min(46vw,190px);display:flex;flex-direction:column;align-items:center;gap:6px}
+#launch-lever{pointer-events:auto;padding:0 2px;border-radius:22px;background:var(--panel);box-shadow:var(--rim)}
+#launch-pad .limiter{position:relative;align-self:stretch}
+#launch-limit{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:84px;min-height:46px;
+  padding:4px 6px;pointer-events:auto;border-radius:16px;color:white;background:var(--panel);
+  text-align:left;font-size:11px;font-weight:550;line-height:1.1
+}
+#launch-limit svg{width:24px;color:var(--amber)}
+#launch-limit strong{display:block;font-size:17px;font-weight:700}
+#launch-limit[aria-expanded=true]{border-color:var(--amber)}
+body.motor footer:has(#launch-limits:not([hidden])){z-index:4}
+#launch-pad .tops:not([hidden]){
+  display:grid;position:absolute;right:0;bottom:calc(100% + 8px);gap:4px;width:180px;padding:8px;
+  border-radius:19px;background:var(--panel);box-shadow:var(--rim),0 6px 22px #00142259;pointer-events:auto
+}
+#launch-limits-title{font-size:14px;font-weight:600;line-height:20px;padding:2px 9px 5px}
+#launch-pad .tops button{
+  display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 11px;
+  border:0;border-radius:12px;background:#ffffff14;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  color:#fff;font-size:15px;font-weight:600;touch-action:manipulation
+}
+#launch-pad .tops i{font-style:normal;font-variant-numeric:tabular-nums;font-size:14px}
 #launch-pad .tops button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
-#launch-lever{--lever:190px;pointer-events:auto;align-self:flex-end;padding:0 2px;border-radius:22px;background:var(--panel);box-shadow:var(--rim)}
-@media(max-height:520px){
-  #launch-wheel{--size:clamp(118px,38vh,150px)}
-  #launch-lever{--lever:160px}
-  #launch-pad .pace{width:auto;flex-direction:row;align-items:flex-end}
-  #launch-pad .tops{width:112px}
-  #launch-pad .tops button{min-height:33px}
+@media(max-width:479px){
+  #launch-pad .pace{flex-direction:column;align-items:flex-start;gap:3px;margin-bottom:1px}
+  #launch-pad .pace b{font-size:clamp(32px,10vw,44px)}
 }
 @media(min-width:900px) and (min-height:600px){
-  #launch-pad .pace{width:124px}
-  #launch-lever{--lever:214px}
+  #launch-pad .throttle{--lever:214px}
+  #launch-limit{min-height:51px;gap:8px;font-size:12px}
+  #launch-limit svg{width:27px}
+}
+@media(max-height:520px){
+  #launch-pad .throttle{--lever:clamp(72px,calc(100dvh - var(--base) - var(--card-y) - var(--card-h) - 58px),160px);gap:4px}
+  #launch-lever .engine-lever::before{content:"";position:absolute;inset:0 -6px}
+  #launch-pad .pace b{font-size:38px}
+  #launch-pad .tops:not([hidden]){right:calc(100% + 8px);bottom:calc(-1 * var(--lever) - 4px)}
+}
+@media(max-height:520px) and (max-width:709px){
+  #launch-pad .tops:not([hidden]){width:clamp(116px,calc(50vw - 170px),170px);padding:5px}
+  #launch-limits-title{font-size:11px;padding-inline:2px;text-align:center}
+  #launch-pad .tops button{font-size:13px;padding-inline:6px}
+  #launch-pad .tops i{font-size:12px}
 }
 
 /* La quinta tarjeta de los barcos, a lo ancho y al fondo. */

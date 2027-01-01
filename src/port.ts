@@ -67,7 +67,7 @@ import {quayRodas,lightCies,causeway} from './rodas.ts'
 import type {Skyline} from './coast-light.ts'
 import {rande} from './navigation.ts'
 import {cargoContacts} from './rande-cargadero-site.ts'
-import {loadingPier} from './rande-cargadero-surface.ts'
+import {loadingPiers} from './rande-cargadero-surface.ts'
 import {bridgePoint,randeRafts} from './rafts.ts'
 import * as T from 'three/webgpu'
 
@@ -1208,7 +1208,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // Coto Wagner on the east side of Rande. A mast can touch the lower
   // chord even where the hull fits between the three concrete caissons.
   cargoContacts(portObstacles)
-  port.add(loadingPier(finish.level))
+  port.add(...loadingPiers(finish.level))
 
   const city=area(0,0,0)
   function grove(cx:number,cz:number,rx:number,rz:number,count:number){
@@ -1430,7 +1430,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     part.matrix.decompose(root,new T.Quaternion(),size)
     const w=Math.max(size.x,size.z)
     part.matrix.compose(root,still,size.set(w,size.y,w))
-    return {x:root.x,z:root.z}
+    return {x:root.x,z:root.z,y:root.y,w,h:size.y}
   }
   function upload(kind:Kind,limit=Infinity,districtName='Puerto',cells=0){
     // Don't send the marina and forest of the opposite shore to the GPU
@@ -1447,7 +1447,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     for(const list of groups.values()){
       const geometry=kind==='wall'?wallGeometry(list):kind==='house'||kind==='facade'||kind==='gallery'?
         frontageGeometry(list,kind):kind==='tree'||kind==='crown'?
-        species(geometries[kind],list.map(upright),({x,z})=>Math.abs(Math.round(x+z))%2):geometries[kind]
+        species(geometries[kind],list.map(upright),({x,z})=>Math.abs(Math.round(x+z))%2,({y,h,w})=>[y,h/w]):geometries[kind]
       const stone=kind==='rock'||kind==='rubble'?armour.batch(kind,list):undefined
       const mesh=new T.InstancedMesh(stone?.geometry??geometry,stone?.material??materials[kind],list.length)
       if(list[0].floating)floaters.push(mesh)

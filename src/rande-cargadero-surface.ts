@@ -3,6 +3,7 @@ import {cameraViewMatrix,materialColor,mix,normalViewGeometry,normalWorldGeometr
   smoothstep,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import {PhotoLoader} from './photo-pack.ts'
 import {sunward,sunShare} from './daylight.ts'
+import {alemanFrame} from './rande-aleman.ts'
 import {cargoFrame} from './rande-cargadero.ts'
 import {berthWidth,caissons,pierAngle,pierLength,shoe,spanFloor,startPier,track} from './rande-cargadero-site.ts'
 
@@ -120,14 +121,14 @@ function weathered(maps:Maps,level:Tide){
 // Use the ordinary materials at a distance and while photos are in flight.
 // A dropped request must not turn the cargo terminal black. Only a camera
 // that actually selects a detailed LOD should request the five maps.
-function loadPhotos(level:Tide,apply:(paint:ReturnType<typeof weathered>)=>void){
+function loadPhotos(level:Tide,apply:(paint:ReturnType<typeof weathered>,maps:Maps)=>void){
   const maps={} as Maps
   let remaining=names.length
   for(const key of names){
     const colour=!key.endsWith('-relieve')
     const loader=new PhotoLoader({colour})
     const map=loader.load('./geodata/coto-'+key+'.webp',()=>{
-      if(--remaining===0)apply(weathered(maps,level))
+      if(--remaining===0)apply(weathered(maps,level),maps)
     })
     if(colour)map.colorSpace=T.SRGBColorSpace
     map.wrapS=map.wrapT=T.RepeatWrapping
@@ -136,7 +137,7 @@ function loadPhotos(level:Tide,apply:(paint:ReturnType<typeof weathered>)=>void)
   }
 }
 
-export function loadingPier(level=tide()){
+export function loadingPier(level=tide(),onMaps?:(maps:Maps)=>void){
   const plain={masonry:new T.MeshStandardMaterial({roughness:.85}),iron:new T.MeshStandardMaterial({roughness:.74,metalness:.17})}
   const lod=cargoFrame(plain)
   if(typeof document==='undefined')return lod
@@ -145,11 +146,18 @@ export function loadingPier(level=tide()){
     advance(camera)
     if(lod.getCurrentLevel()>1)return
     lod.update=advance
-    loadPhotos(level,paint=>{
+    loadPhotos(level,(paint,maps)=>{
       for(const {object} of lod.levels.slice(0,2))for(const mesh of object.children){
         if(mesh instanceof T.InstancedMesh)mesh.material=mesh.material===plain.masonry?paint.masonry:paint.iron
       }
+      onMaps?.(maps)
     })
   }
   return lod
+}
+
+// Dos emplazamientos independientes. Solo el de Coto Wagner llega al mar.
+export function loadingPiers(level=tide()){
+  const old=alemanFrame()
+  return [loadingPier(level,old.paint),old.lod] as const
 }

@@ -31,8 +31,10 @@ export const riaBeacons:Beacon[]=[
   {name:'Monte Agudo',...at(42.24321,-8.90315),y:24,colour:'green',rhythm:flashes(1,5),code:'04730',focal:24,range:'5'},
   {name:'Cabo Vicos',...at(42.19167,-8.89076),y:94,colour:'red',rhythm:flashes(3,9),code:'04750',focal:94,range:'5'},
   {name:'Illa Boeiro',...at(42.17883,-8.90959),y:23,colour:'red',rhythm:flashes(2,7),code:'04755',focal:23,range:'5'},
-  {name:'Cabo Home',...at(42.25325,-8.87326),y:38,colour:'white',rhythm:[[1.3,1.7]],code:'04760',focal:38,range:'10'},
-  {name:'Punta Subrido',...at(42.24771,-8.86416),y:53,colour:'white',rhythm:[[4.3,1.7]],code:'04761',focal:53,range:'10'},
+  // Cotas y duración de luz y oscuridad de la ENC ES400416. El primer
+  // encendido sigue el reloj del juego. Alcance de la lista de la APV.
+  {name:'Cabo Home',...at(42.25325,-8.87326),y:38,colour:'white',rhythm:[[1,2]],code:'04760',focal:38,range:'10'},
+  {name:'Punta Subrido',...at(42.24771,-8.86416),y:53,colour:'white',rhythm:[[4.5,1.5]],code:'04761',focal:53,range:'10'},
   {name:'Punta Robaleira',...at(42.25056,-8.87274),y:29,colour:'red',rhythm:flashes(2,7.5),code:'04770',focal:29,range:'10/7',sectors:'WR'},
   {name:'A Guía',...at(42.25954,-8.70211),y:37,colour:'white',rhythm:[[5.3,2.4],[2.2,2.4],[5.3,2.4]],code:'05010',focal:37,range:'20'},
   {name:'Cabo Silleiro',...at(42.1044,-8.8965),y:85,colour:'white',rhythm:twoAndOne(15),code:'05280',focal:85,range:'30'},

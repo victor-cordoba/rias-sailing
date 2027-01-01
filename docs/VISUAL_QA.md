@@ -66,6 +66,18 @@ A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une l
 | 27 s, vista de la pila sur desde el vano | En la cámara aproximada el travesaño se desvía dos píxeles por eje, pero la defensa oeste se ve unos 33 píxeles hacia el centro. | Se conserva el vuelo georreferenciado y se anota la incertidumbre de la focal y del punto de vista. | [Medición repetible](../scripts/qa/rande-contraluz.mjs). Pendiente de una segunda referencia desde el agua con posición conocida. |
 | 27 s, pilono al mediodía | Igual luz de cielo en el techo del travesaño y el hormigón expuesto. Una sombra uniforme aún perdía el gradiente al acercarse a las esquinas. | `a6cd55e8` estima la visibilidad del cielo en la malla. | [Antes y después junto a la foto de Txo](revisiones/rande-cimentacion/reflejo/#la-sombra-donde-se-unen-las-piezas). Probado en WebGL 2 y WebGPU. Pendiente estudiar los accesos del fondo. |
 
+## Las copas junto al cargadero del Alemán
+
+[![El arranque del cargadero en la ortofoto PNOA de 2023](revisiones/rande-aleman/cerca.jpg)](revisiones/rande-aleman/medidas.md#cartografía-y-atribución)
+
+*Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.*
+
+| Instante | Problema y causa | Solución | Evidencia y estado |
+| --- | --- | --- | --- |
+| 27 s · hacia el sur desde el canal | Faltaba el cuerpo del cargadero, entre el puente y Meirande. | Situar dos vanos sobre el relieve con las medidas de las ortofotos y comprobar los apoyos en Blender. | [Desde tres alturas de ojo](revisiones/rande-aleman/#entre-los-árboles-de-redondela). Ajuste escénico de altura con incertidumbre de unos 1,5 m. |
+| 27 s · vuelo a 86 m | Una copa cruzaba el tablero y otras podían invadir las patas al girar. | En `851f54fe`, separar dos árboles y reducir la anchura de dos matas, después del reparto. | [Antes y después](revisiones/rande-aleman/#una-rama-sobre-el-hormigón). Seis vistas con cada motor sin errores. Las copas de canto se corrigen en la 0.48.0. |
+| 27 s · vuelo a 86 m | Los árboles son planos verticales que giran hacia el ojo. En picado solo se veía el filo. | En `src/trees.ts`, a partir de 20° de elevación el plano se recuesta sobre el centro de la copa, hasta 55°. | [El mismo vuelo, antes y después](revisiones/rande-aleman/#las-copas-desde-el-aire). Desde el agua, la toma no cambia. |
+
 ## El Láser y los prismáticos en la 0.47.0
 
 [![Rande desde Domaio en mayo de 2021](pruebas/bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001)

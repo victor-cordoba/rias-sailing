@@ -205,6 +205,16 @@ Víctor wanted a half-hidden, funny mode: a speedboat to see the whole coast qui
 4. **It does not break.** No damage, no failures. It stops against the shore and you back out.
 5. **The tarpaulin is 3D too.** The program drops a cloth over the boat, lashes it down and takes the photo for the card.
 
+**At the helm, in 0.48.0.** The skipper steers with the same wheel we see from outside. The handholds rotate with the rim. We keep the centre of each touch fixed until the finger lifts, so a wave cannot turn the wheel for you. A two-pixel slide across the centre used to register as half a turn. Now [the wheel holds its angle across the hub](revisiones/voadora-patron/#cuando-el-dedo-cruza-el-centro) until you steer on the rim again. The speed limit pops up above the throttle, leaving the water ahead in view. A hard impact put the throttle in neutral while the finger still held its old position. [Moving one pixel called for nearly 40 knots again](revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca). The impact now releases the grip and the next touch starts in neutral. [How we checked the wheel position and two-finger steering](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
+
+| [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [In the game, on the ría](revisiones/voadora-patron/acabado/) |
+| --- | --- |
+| [![Rubber rim, stitching and wet steel](revisiones/voadora-patron/acabado/pespunte-interboot.webp)](https://commons.wikimedia.org/?curid=139942975) | [![The stitching and moving highlights on the spokes](revisiones/voadora-patron/acabado/acero-mesa.webp)](revisiones/voadora-patron/acabado/acero-mesa.webp) |
+
+*Detail from [MB-one’s photo](https://commons.wikimedia.org/?curid=139942975), cropped for the comparison. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
+
+An early take caught a surprise. The stitching looked fine, yet every spoke was black on one WebGL 2 renderer. Switching the grip texture to trilinear filtering without anisotropy brought the steel back. [Compare the two shots](revisiones/voadora-patron/acabado/#por-qué-desaparecía-el-acero). We now check both dry and wet spokes. [The nine-second turn](revisiones/voadora-patron/#del-límite-de-70-nudos-al-giro-a-estribor) uses two touch points. We rebuilt the sound from the speed saved with each frame.
+
 We still have to drive it on a real phone.
 
 And 0.44.0, with both Mediterranean maps much larger:
@@ -297,9 +307,9 @@ At [Salgueirón](revisiones/cangas-salgueiron/talud/) the tide wets the stone be
 
 **A camera buried in sand.** When beachgoers arrived at Samil, two towels appeared to float above the Lagares. Our lens sat ten centimetres below the sand, looking through the bank at the water underneath. [An aerial photograph from 2023 and the two shots](pruebas/0.47.0/lagares.md) show why we moved Gabi into the channel. The camera now checks the ground before taking a picture.
 
-[![1,279 commits, 33 pull requests, 63 releases, 1,300 automated tests, 79,295 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+[![1,361 commits, 33 pull requests, 64 releases, 1,352 automated tests, 81,464 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
 
-*Figures for 0.47.0 through [2b02749f](https://github.com/victor-cordoba/rias-sailing/commit/2b02749f). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
+*Figures for 0.48.0 through [723598c5](https://github.com/victor-cordoba/rias-sailing/commit/723598c5). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
@@ -555,6 +565,18 @@ Almost everything was done more than once. These are game screenshots, nearly al
 **The whole ría.** Buildings stand where they really are, with their own footprint, height and roof colour. The 2-metre terrain, the heights and the 2023 aerial photo come from the Xunta, the Galician government. Windows and façades are made up. *Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.*
 
 There are many more comparisons, area by area, in [Locations (in Spanish)](localizaciones/README.md).
+
+#### Two openings between the pines
+
+The Alemán ore loader was missing on the way to San Simón, just beyond Rande bridge. [Aerial photographs from 2014 to 2024](revisiones/rande-aleman/medidas.md) gave us the direction of the beams. The view from the water showed how the legs splay out and how daylight passes through both spans.
+
+| Redondela in 2014 | In the game, from the water |
+| --- | --- |
+| [![The ore loader and the motorway behind it](revisiones/rande-aleman/cargadero-6.jpg)](https://commons.wikimedia.org/?curid=30588901) | [![The same side of the structure with the wider bridge behind it](revisiones/rande-aleman/costado.jpg)](revisiones/rande-aleman/) |
+
+*Photo by [HombreDHojalata](https://commons.wikimedia.org/?curid=30588901), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).*
+
+Looking down on the structure revealed a pine going through the concrete. [The aerial views](revisiones/rande-aleman/#una-rama-sobre-el-hormigón) show how we cleared the beams while keeping the rest of the hillside intact.
 
 ### The sea
 
