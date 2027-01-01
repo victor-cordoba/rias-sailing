@@ -12,6 +12,24 @@ function fade(x:number){
   return x<=0?0:x>=1?1:x*x*(3-2*x)
 }
 
+// Desde la cubierta, el techo de un camión puede seguir oculto cuando el
+// oído ya ha salido de debajo del puente. Proyectar el emisor sobre las
+// tres losas de rande.ts. La ranura entre los tableros deja pasar sonido.
+function roadScreen(z:number,truck:boolean,along:number,across:number,below:number){
+  if(below<=0)return 0
+  const source=truck?2.67:1.27,height=below+source
+  const hit=z+across*source/height,offset=Math.abs(hit)
+  if(offset>=21.55||offset>=11.73&&offset<=14.45)return 0
+  const wing=offset>11.73,half=wing?3.55:11.73
+  const lane=z-(wing?18*Math.sign(hit):0)
+  // Aproximación local por difracción en el borde de menor recorrido.
+  // Comparar el camino extra con una longitud de onda de la rodadura.
+  const edge=(x:number)=>Math.hypot(source,x)+Math.hypot(below,across-x)
+  const around=Math.min(edge(-half-lane),edge(half-lane))
+  const extra=Math.max(0,Math.hypot(along,around)-Math.hypot(along,across,height))
+  return fade(below/4)*extra/(extra+sound/1120)
+}
+
 // Aproximación acústica del tablero recreado. El oído sigue a la cámara,
 // incluido un giro de cabeza independiente del rumbo del casco.
 export function randeField(time:number,sight:number,ear?:RandeListener){
@@ -33,7 +51,7 @@ export function randeField(time:number,sight:number,ear?:RandeListener){
   // Sumar potencias por carril limita el coste a seis voces y evita saltos
   // de posición cuando cambia el vehículo más cercano.
   const voices=lanes.map(lane=>{
-    let power=0,side=0,lorry=0,velocity=0,engine=0
+    let power=0,side=0,lorry=0,velocity=0,engine=0,screen=0
     for(const {start,z,speed,truck} of lane){
       const now=trafficX(start,speed,time)
       if(Math.abs(now-u)>430)continue
@@ -46,14 +64,16 @@ export function randeField(time:number,sight:number,ear?:RandeListener){
       const p=gain*gain,scale=p/Math.max(d,1)
       power+=p
       side+=(a*rightX+b*rightZ)*scale
-      velocity+=speed*(a*Math.cos(q.yaw)-b*Math.sin(q.yaw)+h*Math.tan(q.pitch))*scale
+      const cos=Math.cos(q.yaw),sin=Math.sin(q.yaw),along=a*cos-b*sin
+      velocity+=speed*(along+h*Math.tan(q.pitch))*scale
+      if(cover<1)screen+=p*roadScreen(z,truck,along,-a*sin-b*cos,h)
       if(truck){
         lorry+=p
         engine+=p*(.945+.084*Math.sin(start)+.026*(Math.abs(speed)-19))
       }
     }
     const total=power||1
-    return {level:Math.sqrt(power)*transmission,pan:side/total,truck:lorry/total,
+    return {level:Math.sqrt(power)*transmission,pan:side/total,truck:lorry/total,occlusion:cover+(1-cover)*screen/total,
       engine:lorry?engine/lorry:1,doppler:sound/(sound+velocity/total)}
   })
   // Ida y vuelta al intradós y segundo rebote entre agua y tablero.
@@ -142,7 +162,7 @@ function connect(ctx:BaseAudioContext,hull:AudioNode,out:AudioNode,first:Field){
   })
   function set({voices:cars,transmission,cover,delay,water}:Field){
     const t=ctx.currentTime
-    cars.forEach(({level,pan,doppler,truck,engine},i)=>{
+    cars.forEach(({level,pan,doppler,truck,engine,occlusion},i)=>{
       const v=voices[i]
       v.pan.setTargetAtTime(pan,t,.045)
       v.source.playbackRate.setTargetAtTime((.83+.059*i)*doppler,t,.075)
@@ -153,8 +173,8 @@ function connect(ctx:BaseAudioContext,hull:AudioNode,out:AudioNode,first:Field){
         v.motor.level.setTargetAtTime(level*truck*(.043+.033*cover)*fade((level-.2)/1.5),t,.08)
       }
       // Bajo las vigas queda el grave de la estructura y se apaga la rodadura.
-      v.tyre.hz.setTargetAtTime((1120-700*cover)*doppler*transmission,t,.08)
-      v.tyre.level.setTargetAtTime(level*(.19-.09*cover),t,.06)
+      v.tyre.hz.setTargetAtTime((1120-700*occlusion)*doppler*transmission,t,.08)
+      v.tyre.level.setTargetAtTime(level*(.19-.09*occlusion),t,.06)
     })
     echoes.forEach((echo,i)=>{
       echo.delay.delayTime.setTargetAtTime(delay+i*water,t,.1)
