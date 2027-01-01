@@ -77,6 +77,8 @@ Para reproducirlos con Node 24, curl e ImageMagick 7 basta con ejecutar `node sc
 
 ## Monte y ciudad en la orilla opuesta
 
+[Fotografías de Monteferro, Cangas, Vigo, Rande y Baiona junto a los mismos lugares en el juego](revisiones/rias-horizonte/monte/).
+
 [![Cangas, la franja de casas y los montes que la rodean, desde la ría](pruebas/bajo-rande/fotos/cangas-panorama.jpg)](https://commons.wikimedia.org/?curid=9896127)
 
 *Fotografía de referencia de Iago Pillado, 2008, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). La fotografía ilustra la escala de las viviendas frente al monte.*

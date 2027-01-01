@@ -183,7 +183,12 @@ try{
       }
       if(i+1>=Math.max(+ASENTAR?2:1,+PINTADAS)&&!meta.waiting&&(COTO!=='1'||meta.finish==='MeshStandardNodeMaterial'))break
     }
-    const {image,...info}=await page.evaluate(()=>window.capture(true))
+    // Three calcula la sombra una vez por frameId. Una segunda pintura en el
+    // mismo fotograma deja fuera de las estadísticas el pase de profundidad.
+    const {image,...info}=await page.evaluate(async()=>{
+      await new Promise(requestAnimationFrame)
+      return window.capture(true)
+    })
     assert.ok(!info.waiting,'Falta la malla del navegante en '+name)
     if(COTO==='1'){
       assert.equal(new Set(maps).size,5)

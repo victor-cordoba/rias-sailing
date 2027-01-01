@@ -36,6 +36,15 @@ Revisión del 1 de enero de 2027 en `codex/bajo-rande`. Los tiempos de una **esc
 | Rande al volver de Baiona, en cuanto acaba la descarga | Una textura ASTC podía recibir una foto RGBA. La tarjeta conservaba la costa anterior. [Comparación con la ortofoto en `9fa0f4e8`](revisiones/rande-texturas/). | Reproducción controlada en los dos motores, con y sin compresión. |
 | Cíes, 27 s, a 1,25 m bajo la superficie media | La obra viva se recortaba sobre un plano gris. El material del mar estaba pensado para mirarlo desde arriba. [Captura inicial](pruebas/bajo-rande/vistas/sumergida.webp). | Abierto. Comprobar quilla, timones, fondo, borde de refracción, inmersión y regreso a cubierta. |
 
+## El orden de llegada también cuenta
+
+| Momento · 1 de enero de 2027 | Problema y causa | Corrección y evidencia | Estado |
+| --- | --- | --- | --- |
+| Primer dibujo en pausa tras retrasar 19 archivos en Cangas | La cámara se detenía antes de que llegasen los edificios y se quedaba sin casas. | [a8f1b0c8 y control de pausa](revisiones/rias-horizonte/caserio/). Dos dibujos de actualización muestran 146 mallas. Los cuatro paneles comprobados conservan su contador. | Verificado en la lonja. Revisar la cámara libre con el menú de cine. |
+| Tras visitar Rodas, al mirar a Monteferro y luego a Vigo | El giro de una roca se aplicaba a las copas nuevas. | [b43895c8, rutas y fotografía](revisiones/rias-horizonte/monte/). En Monteferro quedan cero giros heredados de 37 814 y en Cangas cero de 87 417. | Reproducido y corregido en WebGL 2. |
+| Cangas y Náutico con el horizonte ya cargado | El monte y los barrios tenían el mismo tono a distancia. | [6eb700e6, cinco comparaciones](revisiones/rias-horizonte/monte/). Se usan la densidad real de arbolado y las cubiertas. En las muestras de cielo y agua la diferencia es cero. | Prueba visual en ambos motores. Las copas aún se repiten de cerca. |
+| Segunda pintura de un mismo fotograma en Baiona | El contador omitía 29 dibujos y 208 025 triángulos de la sombra del Oceanis. | [Guion](../scripts/qa/rande-referencias.mjs). Se espera un fotograma del navegador antes de medir. En la prueba WebGPU vuelven los 107 dibujos y 595 mil triángulos redondeados. | Es una corrección de medida. No se ha acelerado el render. |
+
 ## Cómo repetirlo
 
 Ejecutar en dos directorios vacíos desde la raíz, con Node 24, las dependencias de `npm ci` y la ruta del navegador en `CHROME_PATH`. Se puede añadir el nombre de una o varias vistas al final.

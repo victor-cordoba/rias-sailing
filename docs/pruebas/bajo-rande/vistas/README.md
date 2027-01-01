@@ -86,7 +86,7 @@ La foto recorre la arena a pie de playa y la cámara del juego mira desde el agu
 
 [Castle of Monterreal, Baiona 14](https://commons.wikimedia.org/?curid=170672364) · Joseolgon, 2025 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-Comparar punta, cresta, separación de las copas y zona de casas. En el juego todavía se distinguen hileras de árboles.
+En esta captura de archivo todavía se distinguen hileras de árboles. La [prueba desde Rodas](../../../revisiones/rias-horizonte/monte/) reúne la misma fotografía y los dos perfiles antes y después de corregir el giro de las copas.
 
 42,14184° N · 8,84802° O · mirada 020,0° · ojo 2,67 m · campo vertical 36° · 2026-09-05 a las 18:15 UTC · tarde · viento de 175° a 10 nudos.
 
