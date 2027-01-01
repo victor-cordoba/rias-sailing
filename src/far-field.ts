@@ -1,4 +1,4 @@
-import {decode,type Grid} from './height-field.ts'
+import {sheet,type Grid} from './height-field.ts'
 import {coastStrips} from './poniente-land.ts'
 
 // Relief of the maps away from the Rías: one grid of 32 m for the whole map
@@ -6,7 +6,8 @@ import {coastStrips} from './poniente-land.ts'
 // Both hold decimetres with a submerged slope, so the shoreline falls where
 // OpenStreetMap draws it. Same shape as the relief of the Rías.
 export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string,rock:Uint8Array<ArrayBuffer>[]=[],coasts:{name:string,bytes:Uint8Array<ArrayBuffer>}[]=[]){
-  const [base,...patches]=await Promise.all([decode(relief),...fine.trim().split(/\s+/).filter(Boolean).map(t=>decode(t))])
+  // One array for each grid: the south of Creus doubled what stays in memory.
+  const [base,...patches]=await Promise.all([sheet(relief),...fine.trim().split(/\s+/).filter(Boolean).map(t=>sheet(Uint8Array.from(atob(t),c=>c.charCodeAt(0))))])
   if(base.step!==32)throw Error('Paso del mapa inválido')
   const stride=1+Math.floor((base.east-base.x0)/4096),index=new Map<number,Grid[]>()
   const keyAt=(x:number,z:number)=>Math.floor((x-base.x0)/4096)+stride*Math.floor((z-base.z0)/4096)
@@ -30,7 +31,7 @@ export async function farField(relief:Uint8Array<ArrayBuffer>,fine:string,rock:U
     for(const p of index.get(keyAt(x,z))??[])if(p.contains(x,z))return p.sample(x,z)
     return base.sample(x,z)
   }
-  const crags=await Promise.all(rock.map(r=>decode(r)))
+  const crags=await Promise.all(rock.map(sheet))
   for(const c of crags){
     if(c.step!==2||[c.x0,c.z0,c.east,c.south].some(n=>n%32)||!base.contains(c.x0,c.z0)||!base.contains(c.east,c.south))throw Error('Roca fuera de la cuadrícula '+[c.x0,c.z0])
     peak=Math.max(peak,c.peak)

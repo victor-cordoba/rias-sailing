@@ -12,7 +12,7 @@ import type {Grid} from './height-field.ts'
 // read the same samples.
 const side=128
 
-function rock(map:T.Texture,built:boolean,beach:boolean,datum:ReturnType<typeof import('three/tsl')['uniform']>){
+function rock(map:T.Texture,built:boolean,beach:boolean,hill:boolean,datum:ReturnType<typeof import('three/tsl')['uniform']>){
   const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
   const photo=materialColor.rgb,light=photo.dot(vec3(.3,.6,.1))
   const rise=normalLocal.y.oneMinus()
@@ -38,7 +38,10 @@ function rock(map:T.Texture,built:boolean,beach:boolean,datum:ReturnType<typeof 
   const wall=mix(mix(schist,vec3(.33,.185,.085),rust.mul(.52)),vec3(.37,.31,.235),vein.mul(.6))
   // At its foot the photograph is a violet smear of surf.
   const low=smoothstep(11,4,q.y).mul(smoothstep(.015,.08,rise))
-  const stone=mix(tone,wall,face.mul(.82).max(low)).mul(mix(vec3(1),tint,bare))
+  // A hillside of heath goes on beyond the square: up there, its earth is
+  // the one of the land around and not the schist of the cliff.
+  const cliff=hill?mix(wall,mix(tone,mix(vec3(.19,.17,.118),vec3(.26,.19,.115),rust),.62),smoothstep(12,30,q.y).mul(smoothstep(.34,.20,rise))):wall
+  const stone=mix(tone,cliff,face.mul(.82).max(low)).mul(mix(vec3(1),tint,bare))
   const edge=blotch.sub(.5).mul(.9)
   const splash=smoothstep(.5,2.6,q.y.sub(datum).add(edge)).oneMinus()
   const damp=smoothstep(.05,.7,q.y.sub(datum).add(edge.mul(.4))).oneMinus()
@@ -58,14 +61,14 @@ function rock(map:T.Texture,built:boolean,beach:boolean,datum:ReturnType<typeof 
   return m
 }
 
-export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false}:{name:string,built?:boolean,beach?:boolean},datum:Parameters<typeof rock>[3],loader:T.TextureLoader){
+export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hill=false}:{name:string,built?:boolean,beach?:boolean,hill?:boolean},datum:Parameters<typeof rock>[4],loader:T.TextureLoader){
   type Square={x:number,z:number,geometry:T.BufferGeometry,width:number,rows:number,meshes:Map<number,T.Mesh>,shown:number}
   const squares:Square[]=[],{surface:y,width:W,rows:R,x0,z0}=g
   // Until its photograph arrives, the rock takes the colour of the schist.
   const plain=new T.DataTexture(new Uint8Array([118,101,84,255]),1,1)
   plain.colorSpace=T.SRGBColorSpace
   plain.needsUpdate=true
-  let material:T.Material=rock(plain,built,beach,datum),asked=false
+  let material:T.Material=rock(plain,built,beach,hill,datum),asked=false
   for(let b=0;b<R-1;b+=side)for(let a=0;a<W-1;a+=side){
     const w=Math.min(side,W-1-a)+1,h=Math.min(side,R-1-b)+1,n=w*h
     let dry=false
@@ -131,7 +134,7 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false}:{
       void loader.loadAsync(stamped(geodata+name+'.webp')).then(map=>{
         map.colorSpace=T.SRGBColorSpace
         map.anisotropy=8
-        material=rock(map,built,beach,datum)
+        material=rock(map,built,beach,hill,datum)
         for(const s of squares)for(const mesh of s.meshes.values())mesh.material=material
       },()=>console.warn('Sin foto de la roca en '+name))
     }

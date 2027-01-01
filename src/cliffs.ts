@@ -69,7 +69,7 @@ export function cliffGeometry(g:Samples,{a,b,w:wide,h:deep}:{a:number,b:number,w
   return geometry
 }
 
-export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>,sky:T.Color,loader:T.TextureLoader){
+export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>,sky:T.Color,loader:T.TextureLoader,small=false){
   type Square={a:number,b:number,w:number,h:number,x:number,z:number,meshes:Map<number,T.Mesh>,shown:number}
   const {surface:y,width:W,rows:R,x0,z0,step}=g,squares:Square[]=[]
   for(let b=0;b<R-1;b+=side)for(let a=0;a<W-1;a+=side){
@@ -79,18 +79,24 @@ export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlac
     if(dry)squares.push({a,b,w,h,x:x0+step*(a+(w-1)/2),z:z0+step*(b+(h-1)/2),meshes:new Map(),shown:0})
   }
   const all:Square={a:0,b:0,w:W,h:R,x:(g.x0+g.east)/2,z:(g.z0+g.south)/2,meshes:new Map(),shown:0}
-  let crack:ReturnType<typeof clefts>|undefined,material:T.Material|undefined
-  const build=(s:Square,d:number)=>cliffGeometry(g,s,d,crack??=clefts(g))
+  let crack:ReturnType<typeof clefts>|undefined
+  const materials=new Map<string,T.Material>()
+  /** Beyond 4 km a small copy of the photograph does, where there is one. */
+  function skin(file:string){
+    if(!materials.has(file)){
+      const map=loader.load(stamped(geodata+file+'.webp'))
+      map.colorSpace=T.SRGBColorSpace
+      map.anisotropy=8
+      // The scans of the rock stay out of the card until it is near.
+      materials.set(file,file===name?limestone(map,stone,sky):new T.MeshStandardMaterial({map,roughness:1,color:0xd6d2ca}))
+    }
+    return materials.get(file)!
+  }
+  const build=(s:Square,d:number)=>cliffGeometry(g,s,d,small&&s===all?undefined:crack??=clefts(g))
   function show(s:Square,d:number){
     if(s.shown===d)return
     if(d&&!s.meshes.has(d)){
-      if(!material){
-        const map=loader.load(stamped(geodata+name+'.webp'))
-        map.colorSpace=T.SRGBColorSpace
-        map.anisotropy=8
-        material=limestone(map,stone,sky)
-      }
-      const mesh=new T.Mesh(build(s,d),material)
+      const mesh=new T.Mesh(build(s,d),skin(s===all&&small?name+'-lejos':name))
       mesh.name='Acantilado '+name+' · '+step*d+' m'
       mesh.receiveShadow=true
       scene.add(mesh)
