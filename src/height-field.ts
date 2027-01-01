@@ -12,6 +12,7 @@ import {apronHeight,domaio} from './domaio.ts'
 import {front,quayHeight} from './waterfront.ts'
 import {paseoGrids,paseoSurface} from './paseo-site.ts'
 import {canidoBasin,canidoEdge} from './canido-site.ts'
+import {sunk} from './norte/morrazo-ground.ts'
 
 // Shared by the navigation checks, chart and renderer. VIG1 stores metre
 // elevations, in row order from the north-west vertex. The sea is a mask.
@@ -136,6 +137,12 @@ export async function coastField(encoded:string,detail:string){
   // Ons: two vertices of 1 m draw a tongue of grass along the jetty of
   // O Curro. The flight of 2023 shows water, and the stone is built apart.
   for(const [x,z] of [[-16672,-14816],[-16640,-14816]]){
+    if(!base.contains(x,z))continue
+    const k=(z-base.z0)/32*base.width+(x-base.x0)/32
+    if(base.land[k]<=2)base.surface[k]=-2
+  }
+  // Moaña, O Con, Bueu, Beluso and Punta Lagoa: the same, vertex by vertex.
+  for(const [x,z] of sunk){
     if(!base.contains(x,z))continue
     const k=(z-base.z0)/32*base.width+(x-base.x0)/32
     if(base.land[k]<=2)base.surface[k]=-2
