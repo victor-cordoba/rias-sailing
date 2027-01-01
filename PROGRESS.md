@@ -680,3 +680,5 @@ Pruebas: 941 de Node, tipos y compilación, huella `906e6757d5f2`.
 - **WebGL, después del arreglo**: travesía, `crossing.mjs` y las vistas de Guixar y Marín.
 - **WebGPU por software**: los cuatro barcos, regata, vuelco, Fariña, Gaspar, Vigo, Baiona, inicio, el cambio de mapa, Guixar de día y de noche, Marín, Combarro, Ons, Porto do Son, Ibiza, la Savina y Portlligat. El selector de tripulación pasa con esperas de 400 s; con las de 90 se agotan, y a la 0.40.0 le ocurre lo mismo en esta máquina.
 - **Sin probar**: iPhone, iPad y fluidez.
+
+Publicada a las 08:56 UTC en `2f473da`. `/version.json` da 0.41.0 y `906e6757d5f2`. De los 1.209 archivos de `dist`, 1.206 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Vigo e Ibiza.
