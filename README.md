@@ -114,9 +114,13 @@ Sal de Baiona y sigue hacia el norte: Sanxenxo, Combarro, Ons, O Grove, Cambados
 | [![Un velero ante Cambados](docs/localizaciones/img/arousa/cambados-vela.jpg)](docs/localizaciones/arousa.md) | [![Navegando junto al faro de Punta Cabalo](docs/localizaciones/img/arousa/illa-faro.jpg)](docs/localizaciones/arousa.md) |
 | **Cambados**, la orilla del albariño | **Illa de Arousa**, con el faro de Punta Cabalo |
 | [![El J/80 ante Monte Louro](docs/localizaciones/img/muros/monte-louro.jpg)](docs/localizaciones/muros-noia.md) | [![Los pantalanes de Portosín](docs/localizaciones/img/muros/portosin-pantalan.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
-| **Monte Louro**, a la entrada de Muros | **Portosín**, con 25 modelos de barcos en los puertos |
+| **Monte Louro**, a la entrada de Muros | **Portosín**, con 26 modelos de barcos en los puertos |
 | [![Un mercante en el puerto de Marín](docs/localizaciones/img/barcos/marin-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) | [![Un portacontenedores bajo las grúas de Guixar](docs/localizaciones/img/barcos/guixar-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
 | **Marín**, con sus mercantes | **Guixar**, el muelle de contenedores de Vigo |
+
+[![Un catamarán de pasaje cruza la ría con Vigo al fondo](docs/localizaciones/img/barcos/ferri-cangas-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-pasaje)
+
+Te cruzarás también con el catamarán de la línea **Vigo–Cangas**.
 
 ## Cap de Creus e Ibiza
 

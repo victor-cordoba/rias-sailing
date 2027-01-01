@@ -63,7 +63,7 @@ Salen de [PENDIENTES](PENDIENTES.md). Ninguna está empezada. Al empezar una, pa
 | N6 | Amarrar en navegación libre, con defensas y esprines | `src/berth.ts`, `src/engine.ts`, `src/marina.ts` | `src/berth-view.ts` y `main.ts` |
 | N7 | Fondear por popa o a dos anclas opuestas, y borneo con la corriente | `src/anchor.ts`, `src/night-watch.ts` | `src/anchor-view.ts` |
 
-Se solapan y no se empiezan sin acuerdo: fondos medidos en la navegación (geografía), luces y faros con niebla (atmósfera), barco más hundido con agua dentro (océano y cascos), ferri de Cangas y catamaranes de la Savina (modelos), noche en el norte (luz) y dividir `main.ts`.
+Se solapan y no se empiezan sin acuerdo: fondos medidos en la navegación (geografía), luces y faros con niebla (atmósfera), barco más hundido con agua dentro (océano y cascos), noche en el norte (luz) y dividir `main.ts`.
 
 ## Avisos
 

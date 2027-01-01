@@ -116,9 +116,13 @@ Leave Baiona and keep going north: Sanxenxo, Combarro, Ons, O Grove, Cambados, V
 | [![A sailing boat off Cambados](docs/localizaciones/img/arousa/cambados-vela.jpg)](docs/localizaciones/arousa.md) | [![Sailing by the Punta Cabalo lighthouse](docs/localizaciones/img/arousa/illa-faro.jpg)](docs/localizaciones/arousa.md) |
 | **Cambados**, home of albariño wine | **Illa de Arousa**, by the Punta Cabalo lighthouse |
 | [![The J/80 off Monte Louro](docs/localizaciones/img/muros/monte-louro.jpg)](docs/localizaciones/muros-noia.md) | [![The pontoons of Portosín](docs/localizaciones/img/muros/portosin-pantalan.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
-| **Monte Louro**, at the mouth of the Ría de Muros | **Portosín**: 25 boat models now fill the harbours |
+| **Monte Louro**, at the mouth of the Ría de Muros | **Portosín**: 26 boat models now fill the harbours |
 | [![A cargo ship in the port of Marín](docs/localizaciones/img/barcos/marin-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) | [![A container ship under the cranes of Guixar](docs/localizaciones/img/barcos/guixar-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
 | **Marín** and its cargo ships | **Guixar**, the container quay in Vigo |
+
+[![A passenger catamaran crosses the ría with Vigo behind](docs/localizaciones/img/barcos/ferri-cangas-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-pasaje)
+
+You will also meet the catamaran on the **Vigo–Cangas** line.
 
 ## Cap de Creus and Ibiza
 

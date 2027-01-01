@@ -8,6 +8,7 @@
 - **Estima, enfilaciones y mareas**. Tres lecciones nuevas en las cartas del **Entrenamiento PER**, que ya son diez.
 - **El spinnaker sigue izado** al retomar una partida, el tuyo y el de los rivales. En la repetición de la regata ves cuándo lo iza y lo arría cada uno.
 - **La barra de la repetición vuelve a responder** al arrastrarla.
+- **Catamaranes de pasaje con un modelo real** en la línea Vigo–Cangas y en el puerto de la Savina.
 - Las brisas son una simulación y las tablas de mareas de las lecciones, inventadas. No sirve para navegar de verdad.
 
 ## 0.41.0 · Mercantes y ferris de verdad, montes con su verde y puertos más ligeros
