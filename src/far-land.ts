@@ -306,9 +306,9 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     for(const o of outcrops)o(x,z)
     lands.update(x,z,level,(u,v)=>detailAt(u,v).step===8)
   }
-  function detailAt(x:number,z:number):{tile:string,step:number|undefined,loaded:number}{
-    if(cragAt(x,z))return {tile:'roca',step:2,loaded}
+  function detailAt(x:number,z:number):{tile:string,step:number|undefined,loaded:number,ground?:number}{
     const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096),spacing=levels.get(tile)
+    if(cragAt(x,z))return {tile:'roca',step:2,loaded,ground:spacing}
     return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }
   function ridge(eye:T.Vector3){

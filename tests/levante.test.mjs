@@ -67,3 +67,10 @@ test('La gente está en arena seca, y quien se baña, en el agua',()=>{
     for(const f of ashore){const y=land.height(f.x,f.z);assert.ok(y>0&&y<6,b.name+' '+y)}
   }
 })
+test('Una franja en el centro de la tesela no deja sin pinos el monte de Cala Llonga',async()=>{
+  // El arbolado mide la distancia en el centro: ahí detailAt da el paso del relieve general, no los 2 m.
+  const centre=key=>{const [i,j]=key.split('-').map(Number);return [-22528+4096*i+2048,-24576+4096*j+2048]}
+  assert.ok(strip.find(...centre('7-5')),'la franja pasa por el centro de 7-5')
+  assert.match(await readFile(new URL('../src/far-land.ts',import.meta.url),'utf8'),/step:2,loaded,ground:spacing/)
+  assert.match(await readFile(new URL('../src/woodland.ts',import.meta.url),'utf8'),/at\.ground\?\?at\.step/)
+})
