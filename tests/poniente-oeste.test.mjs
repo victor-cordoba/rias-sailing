@@ -3,13 +3,14 @@ import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
 import {eivissa} from '../src/world-eivissa.ts'
 import {farField} from '../src/far-field.ts'
-import {westStrip,rim,square} from '../src/poniente-land.ts'
+import {coastStrips,rim,square} from '../src/poniente-land.ts'
 import {boathouses,cubells} from '../src/poniente-site.ts'
 
 const at=name=>new URL('../public/geodata/eivissa/'+name,import.meta.url),bytes=async name=>new Uint8Array(await readFile(at(name)))
 const general=await farField(await bytes('relieve.bin'),await readFile(at('finos.txt'),'utf8'),await Promise.all(eivissa.crags.map(c=>bytes(c.name+'.bin'))))
-const strip=await westStrip(await bytes(eivissa.strip),general.height)
-const land=await farField(await bytes('relieve.bin'),await readFile(at('finos.txt'),'utf8'),await Promise.all(eivissa.crags.map(c=>bytes(c.name+'.bin'))),await bytes(eivissa.strip))
+const coasts=await Promise.all(['poniente.bin'].map(async name=>({name,bytes:await bytes(name)})))
+const strip=await coastStrips(coasts,general.height)
+const land=await farField(await bytes('relieve.bin'),await readFile(at('finos.txt'),'utf8'),await Promise.all(eivissa.crags.map(c=>bytes(c.name+'.bin'))),coasts)
 
 test('La franja de poniente va de Santa Agnès a Es Cubells y cada pieza tiene su foto',async()=>{
   assert.ok(strip.pieces.length>=50)

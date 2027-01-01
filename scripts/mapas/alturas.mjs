@@ -6,7 +6,7 @@ import {creus} from '../../src/world-creus.ts'
 import {eivissa} from '../../src/world-eivissa.ts'
 const [id,out,...tiles]=process.argv.slice(2),far={creus,eivissa}[id],{bounds}=far
 const at=name=>new URL('../../public/geodata/'+id+'/'+name,import.meta.url)
-const field=await farField(new Uint8Array(readFileSync(at('relieve.bin'))),readFileSync(at('finos.txt'),'utf8'),(far.crags??[]).map(c=>new Uint8Array(readFileSync(at(c.name+'.bin')))),far.strip?new Uint8Array(readFileSync(at(far.strip))):undefined)
+const field=await farField(new Uint8Array(readFileSync(at('relieve.bin'))),readFileSync(at('finos.txt'),'utf8'),(far.crags??[]).map(c=>new Uint8Array(readFileSync(at(c.name+'.bin')))),(far.strips??[]).map(name=>({name,bytes:new Uint8Array(readFileSync(at(name)))})))
 function write(name,x0,z0,step,w,h){
   const grid=new Float32Array(w*h)
   for(let j=0;j<h;j++)for(let i=0;i<w;i++)grid[j*w+i]=field.height(x0+(i+.5)*step,z0+(j+.5)*step)
