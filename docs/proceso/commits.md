@@ -2,9 +2,82 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 893 commits hasta el 31 de diciembre de 2026, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 948 commits hasta el 1 de enero de 2027, con la 0.38.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 893 commits up to 31 December 2026, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 948 commits up to 1 January 2027, with 0.38.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.38.0 · Version 0.38.0
+
+Los 55 commits de los mapas nuevos. Casi todos se hicieron sobre la 0.37.0 y se unieron al numerar la 0.38.0.
+
+The 55 commits behind the new maps. Most were built on top of 0.37.0 and merged when 0.38.0 was numbered.
+
+<details>
+<summary><strong>0.38.0</strong> · 6 commits · 01/01 03:44 → 01/01 04:34</summary>
+
+- `03:44` [`fae95b2`](https://github.com/victor-cordoba/rias-sailing/commit/fae95b22325e9a1af6820b735aae6f4d27500533) ⚓ Une las páginas de localizaciones, el README y «Cómo se hizo» al día
+- `03:44` [`6a5be15`](https://github.com/victor-cordoba/rias-sailing/commit/6a5be15fb34bddb17b563c4c1a2ffc66e710c613) ⚓ Numera la 0.38.0 y apunta sus novedades
+- `03:47` [`48d3599`](https://github.com/victor-cordoba/rias-sailing/commit/48d359993949361ab9c2afb3429b013e07b5c6e0) ⚓ Aclara en GEODATA qué fotos de Commons se enseñan en los documentos
+- `04:00` [`25972e0`](https://github.com/victor-cordoba/rias-sailing/commit/25972e0d24dc23422cad0a9b7b831746174c66b7) ⚓ Añade a la galería los mapas nuevos y una prueba de cambio de mapa
+- `04:29` [`635f07a`](https://github.com/victor-cordoba/rias-sailing/commit/635f07ad95743798afd37c4e3a9c42fd221c1367) ⚓ Apunta en el progreso las pruebas de la 0.38.0
+- `04:34` [`2f86bac`](https://github.com/victor-cordoba/rias-sailing/commit/2f86bac6e4543ef0bc3ac8adf85c77a0b2f93f23) ⚓ Apunta la publicación de la 0.38.0
+
+</details>
+
+<details>
+<summary><strong>0.37.0</strong> · 49 commits · 31/12 20:48 → 01/01 03:37</summary>
+
+- `20:48` [`7be10bd`](https://github.com/victor-cordoba/rias-sailing/commit/7be10bd0724d0360c28c1c09a4dd8ae6b0d12a85) ⚓ Pone al día el diario de commits con la 0.37.0
+- `20:53` [`e676621`](https://github.com/victor-cordoba/rias-sailing/commit/e676621b4c80035d207bbd4a2041f50f835d982b) ⚓ Apunta la publicación de la 0.37.0
+- `01:05` [`6af4efa`](https://github.com/victor-cordoba/rias-sailing/commit/6af4efa784c54a8f877e9d0c3c63974736dc711c) ⚓ Enlaza el tráiler definitivo a 1080p en Google Drive
+- `01:27` [`eac8fcb`](https://github.com/victor-cordoba/rias-sailing/commit/eac8fcbdd094d9cdb79983a90e78287ac581629e) ⚓ Mapas de Cap de Creus e Ibiza: datos abiertos, terreno y elección de mapa (en curso)
+- `01:32` [`d067ef0`](https://github.com/victor-cordoba/rias-sailing/commit/d067ef054f7a4a81bc033e316834cab23de0baf1) ⚓ Rellena los huecos del relieve fino en el cabo
+- `01:39` [`4e834ab`](https://github.com/victor-cordoba/rias-sailing/commit/4e834abc5351d34f76babfd1caa3ca3ce23a673d) ⚓ Afina las estrellas y el astrolabio, y rehace sus fotos
+- `01:39` [`40919e4`](https://github.com/victor-cordoba/rias-sailing/commit/40919e431805b255d7e5f88602660bf0fae5ab7c) ⚓ Merge remote-tracking branch 'origin/main' into leon/project-thread-0hgtdh
+- `01:39` [`6618979`](https://github.com/victor-cordoba/rias-sailing/commit/661897909f8b7ce88b0d652d38836b39b48ca779) ⚓ Alarga el mapa hasta Sanxenxo, Ons y la ría de Arousa
+- `01:40` [`8a175c1`](https://github.com/victor-cordoba/rias-sailing/commit/8a175c1e3bb8db23b29e09919045b39129d1edc7) ⚓ Añade fotos de las salidas, murallas y agua clara a Cap de Creus e Ibiza
+- `01:48` [`68c4c61`](https://github.com/victor-cordoba/rias-sailing/commit/68c4c61ec50ec39bf71c1959355672f59b8ad69e) ⚓ Da a cada salida de Creus e Ibiza su rumbo y su viento, con pruebas, fuentes y documentos
+- `01:52` [`0ce054a`](https://github.com/victor-cordoba/rias-sailing/commit/0ce054a91bba6aab12af7bf50a319b134fe4fedf) ⚓ Corrubedo y Aguiño conservan su foto en lugar del monte
+- `01:53` [`c9b8245`](https://github.com/victor-cordoba/rias-sailing/commit/c9b824545f0dcc96c4ad5d8a0cd0aefca62a5d42) ⚓ Pone las 2.699 bateas de las rías de Arousa y Pontevedra
+- `01:56` [`2441d31`](https://github.com/victor-cordoba/rias-sailing/commit/2441d315bb3e945228cdade9a2b076ea477bbb78) ⚓ Ribeira, Aguiño, Palmeira, Sálvora y Corrubedo con sus puertos, barcos y faros
+- `01:58` [`34c36d2`](https://github.com/victor-cordoba/rias-sailing/commit/34c36d261c67c2018364ef076864a591f649d4ae) ⚓ Añade los puertos, el puente y el pinar de O Grove y A Toxa
+- `01:58` [`3e9ba80`](https://github.com/victor-cordoba/rias-sailing/commit/3e9ba8082bca774a18dde8b92e4bf726c6b1dfdc) ⚓ Los claros grandes quitan también las casas de los cuadros vecinos
+- `01:58` [`2e2dc54`](https://github.com/victor-cordoba/rias-sailing/commit/2e2dc549686000c7dd0bb523095b091f75199525) ⚓ Sanxenxo, Portonovo, Raxó y A Lanzada: puertos, barcos, playas y ermita
+- `02:03` [`8645c16`](https://github.com/victor-cordoba/rias-sailing/commit/8645c16243ace663ce6a11459f5266d0f4c79a19) ⚓ Añade los puertos de Cambados, Vilanova e Illa de Arousa, el puente, el faro y la torre de San Sadurniño
+- `02:10` [`9d01dd3`](https://github.com/victor-cordoba/rias-sailing/commit/9d01dd381a3885b45dd2f775f52b07ce9d951636) ⚓ Rianxo, Bodión, Escarabote, Cabo de Cruz y A Pobra con sus puertos, diques y barcos mejilloneros
+- `02:11` [`2449d75`](https://github.com/victor-cordoba/rias-sailing/commit/2449d75a39f66324a52c0118ea680e4e0a3e2ecf) ⚓ Corrige la rampa de Corrubedo y el varadero de Aguiño, que bajaban hacia tierra
+- `02:16` [`7457737`](https://github.com/victor-cordoba/rias-sailing/commit/7457737283e0ad2aca073a898ac65debd4833b23) ⚓ Vilagarcía, Vilaxoán, Carril y Cortegada con sus puertos, barcos y bosque
+- `02:18` [`3e4d098`](https://github.com/victor-cordoba/rias-sailing/commit/3e4d098055ae1e4aec9709778e0c13a040154784) ⚓ Combarro, Marín e Illa de Tambo: puertos, hórreos, muelles y barcos
+- `02:19` [`0c3490d`](https://github.com/victor-cordoba/rias-sailing/commit/0c3490d57b6273fb8777fb872b6e7490c525ba01) ⚓ Ons: muelle, O Curro, faro, Os Camoucos, playas y Onza sin casas falsas
+- `02:21` [`dac03b8`](https://github.com/victor-cordoba/rias-sailing/commit/dac03b8252787dedd7be6b0b97f3952706b25e0e) ⚓ Une las bateas a la costa hasta Arousa
+- `02:21` [`ad6472e`](https://github.com/victor-cordoba/rias-sailing/commit/ad6472e101c7253cf2f0e15212dab82a8033eefe) ⚓ Une Ons a la costa hasta Arousa
+- `02:21` [`6edcf19`](https://github.com/victor-cordoba/rias-sailing/commit/6edcf197a0c9d30c79fea1437d8e4ef4a53703f1) ⚓ Une Pontevedra a la costa hasta Arousa
+- `02:21` [`d6da7ce`](https://github.com/victor-cordoba/rias-sailing/commit/d6da7ce741ad40eb272e72e22ce71ca0c128e800) ⚓ Une A Barbanza a la costa hasta Arousa
+- `02:21` [`210e810`](https://github.com/victor-cordoba/rias-sailing/commit/210e810ab9a58ab081fc589a8953d55d847b0b0a) ⚓ Une Vilagarcía a la costa hasta Arousa
+- `02:21` [`2ed255e`](https://github.com/victor-cordoba/rias-sailing/commit/2ed255e61408b7c3c32a489cdf6c367f1dc16402) ⚓ Une Ribeira a la costa hasta Arousa
+- `02:21` [`6db560a`](https://github.com/victor-cordoba/rias-sailing/commit/6db560ae250cc7892e8c18cd7046456419cf91bf) ⚓ Une O Salnés a la costa hasta Arousa
+- `02:21` [`b5c14fc`](https://github.com/victor-cordoba/rias-sailing/commit/b5c14fcdce4672713417bae9c3d0ce67a10f8fe5) ⚓ Une O Grove a la costa hasta Arousa
+- `02:21` [`971c3a3`](https://github.com/victor-cordoba/rias-sailing/commit/971c3a3755e4cc728ac415ca34a014e668f29100) ⚓ Une Sanxenxo a la costa hasta Arousa
+- `02:23` [`46a2994`](https://github.com/victor-cordoba/rias-sailing/commit/46a2994b21e808af1fe57022f5888c0452924428) ⚓ Quita la lengua de hierba junto al muelle de Ons
+- `02:45` [`3b7d9d4`](https://github.com/victor-cordoba/rias-sailing/commit/3b7d9d4d025b461a9cac21805b7f6656571fa838) ⚓ Reutiliza las fotos del terreno al llegar a una tesela nueva y vigila bateas y puertos
+- `02:47` [`c46bc9e`](https://github.com/victor-cordoba/rias-sailing/commit/c46bc9edbe5368075222e2bfa8698d06c2fd3f5b) ⚓ Da a Dalt Vila y al puerto de Ibiza sus murallas, su peñón, sus casas y sus muelles reales
+- `02:48` [`2c95d71`](https://github.com/victor-cordoba/rias-sailing/commit/2c95d71e7d80d33221108ff93d463b20798334eb) ⚓ Formentera y Es Freus: faros, s'Espalmador, Illetes y puerto de la Savina
+- `02:49` [`7006a0f`](https://github.com/victor-cordoba/rias-sailing/commit/7006a0f99768a27009d2424d61b98b9c783e7122) ⚓ Detalla Es Vedrà, Cala Comte y Sant Antoni con relieve de 2 m, roca caliza, hoteles y faro
+- `02:53` [`dd27407`](https://github.com/victor-cordoba/rias-sailing/commit/dd274070d59a092dfa2f6aafb32419d8136f6e8f) ⚓ Da al norte del Cap de Creus su roca medida, el faro, las peñas de Tudela y Port de la Selva
+- `02:54` [`3d444c6`](https://github.com/victor-cordoba/rias-sailing/commit/3d444c689c9a336410a2dcd6531f365c25ad50ef) ⚓ Detalla Cadaqués y Portlligat casa por casa, con su iglesia, la casa de Dalí, el paseo y los olivares
+- `02:57` [`977e233`](https://github.com/victor-cordoba/rias-sailing/commit/977e23346f61fadcdb443e1352277c876f43ca20) ⚓ Une Es Vedrà, Cala Comte y Sant Antoni
+- `02:57` [`9a03adb`](https://github.com/victor-cordoba/rias-sailing/commit/9a03adb5a5d6e5632e74f35009468a82a5ab63b1) ⚓ Une Dalt Vila y el puerto de Ibiza
+- `02:57` [`24d3566`](https://github.com/victor-cordoba/rias-sailing/commit/24d3566a523de8ca216154366e76f0543a6d404e) ⚓ Une el cabo, Tudela y Port de la Selva
+- `02:57` [`208849f`](https://github.com/victor-cordoba/rias-sailing/commit/208849f9a07d7b9da16995ba929b1673716431c8) ⚓ Une Cadaqués y Portlligat
+- `02:57` [`6bab5ff`](https://github.com/victor-cordoba/rias-sailing/commit/6bab5ff514e435e27832ae347004085e249f25b0) ⚓ Une los mapas de Cap de Creus e Ibiza con la costa hasta Arousa
+- `02:59` [`e5146a6`](https://github.com/victor-cordoba/rias-sailing/commit/e5146a61f33e9b8fdfbe574e78e7dcc00c6c6a40) ⚓ Une Formentera y Es Freus
+- `03:08` [`fcfcff3`](https://github.com/victor-cordoba/rias-sailing/commit/fcfcff30ef1af06096a3f860a7ed9ef7266ae8af) ⚓ Dibuja el relieve fino por bloques y reutiliza las fotos del terreno en Creus e Ibiza
+- `03:20` [`0c96e0c`](https://github.com/victor-cordoba/rias-sailing/commit/0c96e0cdb573934d736f0b548e8eff9c46fbec85) ⚓ Apunta la unión de los tres mapas en los documentos
+- `03:22` [`8e67190`](https://github.com/victor-cordoba/rias-sailing/commit/8e6719094c88dfc6f843666016726ad90e8ebada) ⚓ Une las estrellas más finas y el astrolabio en bronce
+- `03:24` [`7650cf5`](https://github.com/victor-cordoba/rias-sailing/commit/7650cf508d6f2bac0eded43e5c739cbe8dbdf1c3) ⚓ Une la costa hasta Arousa, Cap de Creus, Ibiza y Formentera
+- `03:37` [`42bb3bc`](https://github.com/victor-cordoba/rias-sailing/commit/42bb3bc0a794493133f00fb3f54d805389493aab) ⚓ Añade las páginas de localizaciones y cuenta la 0.38.0 en el README y en Cómo se hizo
+
+</details>
 
 ## Hasta la 0.37.0 · Up to 0.37.0
 
