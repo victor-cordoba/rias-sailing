@@ -30,6 +30,7 @@ import {fractureMap,stoneMap} from './granite'
 import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
 import {market} from './cangas'
+import {salgueironBank} from './cangas-talud.ts'
 import encoded from './vigo.b64?raw'
 import archipelago from './cies.b64?raw'
 import alcabre from './alcabre.b64?raw'
@@ -426,6 +427,9 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
       const rock=texture(stoneMap(),vec2(u,v).div(4.7)).r
       const granite=vec3(.205,.192,.163).mul(rock.mul(.92).add(.27).add(grit.mul(.73)))
       dry=mix(dry,granite,bank)
+      const toe=salgueironBank(rock,grit,rise)
+      dry=mix(dry,toe.colour,toe.mask)
+      surface.aoNode=toe.ao
     }
     surface.colorNode=dry.mul(gain).mul(wet.mul(p.x0===4320?.21:.43).oneMinus().add(grit.mul(wet).mul(.49)))
     surface.roughnessNode=wet.mul(.48).oneMinus()
