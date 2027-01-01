@@ -48,7 +48,7 @@ const boatShape=(b:Moored):WaterShape=>({x:b.x,z:b.z,dx:b.dx,dz:b.dz,reach:b.siz
 export const mooredObstacles=(fleet:readonly Moored[])=>fleet.flatMap(b=>chain(boatShape(b),b.size,b.size*.36))
 
 /** Boats on both sides of the long piers, and at buoys head to wind. */
-export function moor(legs:readonly Leg[],anchorages:readonly Anchorage[],height:Height,wind:number,keep:readonly {x:number,z:number}[]):Moored[]{
+export function moor(legs:readonly Leg[],anchorages:readonly Anchorage[],height:Height,wind:number,keep:readonly {x:number,z:number}[],small:readonly {x:number,z:number,r:number}[]=[]):Moored[]{
   const fleet:Moored[]=[],near=new Map<string,Moored[]>()
   const cell=(x:number,z:number)=>Math.floor(x/16)+','+Math.floor(z/16)
   function free(b:Moored,room:number){
@@ -70,10 +70,10 @@ export function moor(legs:readonly Leg[],anchorages:readonly Anchorage[],height:
     for(let d=4;d<l.length-3;d+=4.3)for(const side of [-1,1]){
       const u=d-l.length/2,h=hash(l.x+d*side,l.z+d)
       if(h<.24)continue
-      const size=6.4+4.4*((h*37)%1),out=l.width/2+.9+size/2
+      const open=small.some(q=>Math.hypot(q.x-l.x,q.z-l.z)<q.r),size=open?4.4+1.8*((h*37)%1):6.4+4.4*((h*37)%1),out=l.width/2+.9+size/2
       const nx=-l.dz*side,nz=l.dx*side,x=l.x+l.dx*u+nx*out,z=l.z+l.dz*u+nz*out
       // Bow away from the pier, as boats lie in the Mediterranean.
-      const b={x,z,dx:nx,dz:nz,size,tone:Math.floor(h*997),sail:(h*91)%1<.5}
+      const b={x,z,dx:nx,dz:nz,size,tone:Math.floor(h*997),sail:!open&&(h*91)%1<.5}
       if(crosses(x,z,l)||crosses(x+nx*size*.5,z+nz*size*.5,l)||!free(b,size*.37+.5))continue
       add(b)
     }

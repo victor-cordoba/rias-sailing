@@ -567,3 +567,11 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 La altura de una casa sale de sus pisos si OpenStreetMap los da; si no, se estima por su tamaño. Son decorado las alturas de los pinos, fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
 
 Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Cada uno explica su uso en la cabecera.
+
+### Cadaqués y Portlligat
+
+Las 1.509 casas del rectángulo X −1150 a 1100, Z −1700 a 700 no salen de los archivos generales: van en `cadaques.json`, cada una con su planta de OpenStreetMap (ODbL), la altura del modelo de edificación MDSnE2.5 del IGN y el color de su tejado en la PNOA (CC BY 4.0 scne.es). Las copas de olivos y pinos, en `cadaques-arboles.bin`, se leen en la misma foto y en el modelo de vegetación MDSnV2.5.
+
+La iglesia de Santa Maria, la torre de Es Baluard, los muros del paseo y la casa de Dalí se modelan en [cadaques-sights.ts](src/cadaques-sights.ts), con la planta de la foto aérea y los alzados de fotografías de Wikimedia Commons, que solo se usaron para mirar. Ventanas, balcones, contraventanas, chimeneas y barcas varadas son decorado.
+
+Para repetirlo, en `scripts/mapas/`: `suelo.mjs`, `cadaques.py` y `cadaques_arboles.py`.
