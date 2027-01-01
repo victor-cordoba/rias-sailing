@@ -16,6 +16,7 @@ const shots=JSON.parse(await readFile(points,'utf8'))
 if(process.env.MONTERREAL==='1')Object.assign(shots,(await import('./rande-monterreal.mjs')).vistas)
 if(process.env.SALGUEIRON==='1')Object.assign(shots,(await import('./cangas-salgueiron.mjs')).vistas)
 if(process.env.DESAGUES==='1')Object.assign(shots,(await import('./cangas-desagues.mjs')).vistas)
+if(process.env.RAMPA==='1')Object.assign(shots,(await import('./cangas-rampa.mjs')).vistas)
 if(INMERSION==='1'){
   assert.notEqual(COTO,'1')
   const {sumergida:under}=shots
