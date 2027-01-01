@@ -37,3 +37,5 @@ RANDE_ROOT="$CARPETA" WEBGPU=0 TARDIAS=1 PRUEBA=alternar \
 Se completaron ocho muestras por mapa y tres cambios de zona con llegadas tardías. La copia corregida pasó el caso mixto tanto en WebGL 2 como en WebGPU, el caso comprimido normal en WebGL 2 y el de fotos enteras en WebGPU. Se usó Chromium 156 y SwiftShader. El fallo inducido consiste en rechazar la copia con `createImageBitmap` en cuatro de las ocho muestras. Se mantuvieron intactas las descargas, el compresor y las llamadas a la tarjeta.
 
 Estas son comprobaciones de texturas, distintas del [recorrido por el juego](../). El ensayo mediterráneo sigue separado del código de navegación y del dominio público. [Coordinación con navegación](https://github.com/victor-cordoba/rias-sailing/issues/34#issuecomment-8285068604).
+
+[Volver a la partida de las Cíes tras visitar las Medes y Sa Caleta](../mapas/) reúne las fotos reales y las ocho capturas de la prueba táctil en WebGL 2 y WebGPU.
