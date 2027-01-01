@@ -135,6 +135,8 @@ Otro mar. Es un mapa aparte, con su carta, sus faros, sus veintitrés salidas y 
 
 **Qué es supuesto.** Ventanas y fachadas, la altura del faro de Cap Cerbère, los arcos de vidrio de la estación, los vagones y los postes de las vías, y la parte rota de la torre de Querroig.
 
+En las playas de Grifeu, Colera, Portbou y Cerbère, la arena está leída en la foto aérea; la gente y las sombrillas son inventadas.
+
 **Qué falta.** El hilo de la catenaria y las calles, que solo se ven en la foto del suelo.
 
 ## El golfo de Roses y las Medes

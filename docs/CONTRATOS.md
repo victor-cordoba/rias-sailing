@@ -343,4 +343,5 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - Las sombrillas con hamacas de `paseos.json` reciben gente en una de cada tres camas, sin pedirlo.
 - De noche y con tormenta no hay nadie.
 - Las piedras sueltas no conocen la arena: `tidy`, en `src/calas-vida.ts`, las aparta de los contornos que se le den.
+- Las playas de la frontera, de Grifeu a Cerbère, están en [creus-frontera-vida.ts](../src/creus-frontera-vida.ts).
 - Las figuras son genéricas. No se modela a nadie a partir de una fotografía.

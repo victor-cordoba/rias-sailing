@@ -141,7 +141,7 @@ Sal de Baiona y sigue hacia el norte: Sanxenxo, Combarro, Ons, O Grove, Cambados
 
 Dos mapas del Mediterráneo, con su relieve, sus faros y su carta. Se eligen en **Ajustes → Salida → Mapa**. Las regatas, los paseos con piloto, la escuela y el tiempo real se quedan en las Rías Baixas.
 
-El de **Cataluña** va ya de Cerbère, pasada la frontera, a L'Estartit y las islas Medes, con Portbou y su estación de tren, Colera, Empúries y L'Escala. El de **Ibiza** da la vuelta entera a la isla con relieve fino: calas, varaderos, muelles y chiringuitos. En las playas hay gente tomando el sol y bañándose.
+El de **Cap de Creus** va ya de Cerbère, pasada la frontera, a L'Estartit y las islas Medes, con Portbou y su estación de tren, Colera, Empúries y L'Escala. El de **Ibiza** da la vuelta entera a la isla con relieve fino: calas, varaderos, muelles y restaurantes de playa. En las playas hay gente tomando el sol y bañándose.
 
 | [![Un J/80 ante Cadaqués al amanecer](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Navegando bajo las rocas del Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
 | :---: | :---: |
