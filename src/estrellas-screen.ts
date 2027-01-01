@@ -284,8 +284,15 @@ export function installStars(host:StarHost){
   const line=(a:Vec,b:Vec,cls:string)=>{
     let p=host.spot(a),q=host.spot(b)
     if(!p&&!q)return
+    // The figures stop short of their stars, so that these show round.
+    const gap=cls==='figure'?5:0,ends=[p,q]
     p??=edge(b,a)
     q??=edge(a,b)
+    if(p&&q&&gap){
+      const l=Math.hypot(q.x-p.x,q.y-p.y),k=Math.min(.25,gap/l),dx=(q.x-p.x)*k,dy=(q.y-p.y)*k
+      if(ends[0])p={...p,x:p.x+dx,y:p.y+dy}
+      if(ends[1])q={...q,x:q.x-dx,y:q.y-dy}
+    }
     if(p&&q)bits.push(`<path class="${cls}" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}"/>`)
   }
   const dots=(a:Vec,b:Vec)=>{
@@ -304,8 +311,8 @@ export function installStars(host:StarHost){
     const at=(s:string)=>host.sky.at(s,utc)
     for(const [a,b] of figures[id].lines)line(at(a),at(b),'figure')
     if(!guide)return
-    if(id==='carro')dots(at('dubhe'),beyond(at('merak'),at('dubhe'),4.7))
-    else dots(at('navi'),beyond(at('navi'),at('polar'),-.12))
+    if(id==='carro')dots(beyond(at('merak'),at('dubhe'),.16),beyond(at('merak'),at('dubhe'),4.7))
+    else dots(beyond(at('navi'),at('polar'),-.97),beyond(at('navi'),at('polar'),-.12))
   }
   function paint(){
     bits.length=0
