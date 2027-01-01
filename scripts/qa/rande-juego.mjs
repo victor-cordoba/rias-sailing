@@ -46,6 +46,31 @@ try{
   await snap('amura')
   await ui('pause').tap()
   assert.equal(await ui('pause').textContent(),'Pausa')
+  // Run only in a combined worktree that actually contains the motor launch.
+  if(process.env.LANCHA==='1'){
+    assert.equal(await ui('launch-wheel').isVisible(),false)
+    // A specific boat selection has priority over the default Oceanis.
+    await page.goto(BASE+'?experiencia=rande&barco=lancha',{waitUntil:'domcontentloaded'})
+    await page.waitForFunction(()=>document.getElementById('splash').hidden)
+    await ui('launch-wheel').waitFor({state:'visible'})
+    assert.equal(await ui('boat').inputValue(),'lancha')
+    assert.notEqual(await ui('view').textContent(),'Rueda')
+    assert.ok((await ui('device').textContent()).startsWith(WEBGPU==='1'?'WebGPU':'WebGL 2'))
+    const fast=page.locator('#launch-pad [data-gear="2"]')
+    await fast.tap()
+    await page.waitForFunction(()=>document.querySelector('#launch-pad [data-gear="2"]').getAttribute('aria-pressed')==='true')
+    await page.keyboard.press('PageUp')
+    assert.ok(+(await ui('launch-gas').inputValue())>0)
+    await page.keyboard.down('ArrowRight')
+    try{
+      await page.waitForFunction(()=>Number(document.getElementById('launch-wheel').getAttribute('aria-valuenow'))>0)
+    }finally{await page.keyboard.up('ArrowRight')}
+    await page.keyboard.press('n')
+    assert.equal(+(await ui('launch-gas').inputValue()),0)
+    await snap('lancha')
+    assert.ok(await page.locator('body.motor').count())
+    console.log('Lancha · respeta barco, selector, volante, palanca y punto muerto')
+  }
   assert.deepEqual(errors,[])
   console.log('Salida, pausa, cambio de cámara y continuación correctos.')
 }catch(e){
