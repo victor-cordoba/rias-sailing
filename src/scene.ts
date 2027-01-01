@@ -710,7 +710,9 @@ export async function makeScene(){
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
   // The echo belongs to the camera, including its height above the water.
+  const orientation=[0,0,0,1]
   const listener={get x(){return camera.position.x},get y(){return camera.position.y},
+    get rotation(){return camera.quaternion.toArray(orientation)},
     get z(){return camera.position.z},get waterLevel(){return tide.level}}
   return {renderer,scene,listener,lookUnderBridge,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

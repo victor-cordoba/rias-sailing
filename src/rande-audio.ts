@@ -4,7 +4,7 @@ import {roadLength,roadTraffic,roadY,trafficX} from './rande-traffic.ts'
 import {sound} from './storm.ts'
 import {galicia} from './world.ts'
 
-export type RandeListener={x:number,z:number,y?:number,waterLevel?:number,interior?:boolean,submerged?:boolean}
+export type RandeListener={x:number,z:number,rotation?:readonly number[],y?:number,waterLevel?:number,interior?:boolean,submerged?:boolean}
 const rad=Math.PI/180,sa=Math.sin(rande.bearing*rad),ca=Math.cos(rande.bearing*rad)
 const half=roadLength/2
 const lanes=Array.from(new Set(roadTraffic.map(car=>car.z)),z=>roadTraffic.filter(car=>car.z===z))
@@ -39,7 +39,20 @@ export function randeField(time:number,sight:number,ear?:RandeListener){
   if(!Number.isFinite(dx+dz+y+time+sight+waterLevel))return
   const u=sa*dx-ca*dz,v=ca*dx+sa*dz,off=roadDistance(u,v)
   if(Math.hypot(off,Math.max(0,Math.abs(u)-half),y-roadY)>360)return
-  const angle=(rande.bearing-sight)*rad,rightX=Math.sin(angle),rightZ=Math.cos(angle)
+  // Eje derecho del oído en las coordenadas del puente. Una escora
+  // pequeña desplaza el sonido de un emisor a 45 m sobre la cubierta.
+  const angle=(rande.bearing-sight)*rad
+  let rightX=Math.sin(angle),rightY=0,rightZ=Math.cos(angle)
+  const q=ear.rotation
+  if(q?.length===4){
+    const [x,y,z,w]=q,n=x*x+y*y+z*z+w*w
+    if(Number.isFinite(n)&&n>1e-8){
+      const east=1-2*(y*y+z*z)/n,south=2*(x*z-w*y)/n
+      rightX=sa*east-ca*south
+      rightY=2*(x*y+w*z)/n
+      rightZ=ca*east+sa*south
+    }
+  }
   // Cotas de rande-detail. La zona de reflexión funde la losa del vano
   // con las dos alas exteriores y los cajones de los accesos.
   const box=fade((Math.abs(u)-335)/24)*fade((off-.8)/2)*fade((10-off)/2)
@@ -63,7 +76,7 @@ export function randeField(time:number,sight:number,ear?:RandeListener){
       const gain=46/Math.max(30,d)*(truck?2.1:1)*fade((340-d)/210)*fade((half-Math.abs(x))/55)
       const p=gain*gain,scale=p/Math.max(d,1)
       power+=p
-      side+=(a*rightX+b*rightZ)*scale
+      side+=(a*rightX+b*rightZ+h*rightY)*scale
       const cos=Math.cos(q.yaw),sin=Math.sin(q.yaw),along=a*cos-b*sin
       velocity+=speed*(along+h*Math.tan(q.pitch))*scale
       if(cover<1)screen+=p*roadScreen(z,truck,along,-a*sin-b*cos,h)
