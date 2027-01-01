@@ -1,4 +1,5 @@
 import {peirao} from './cangas-salgueiron-site.ts'
+import type {Coating} from './cangas-salgueiron-acabado.ts'
 
 // Peirao de Salgueirón. Tejados del PNOA 2014 y 2023 (IET, Xunta de
 // Galicia). Alzados interpretados a partir de las fotos de Lmbuga de 2013.
@@ -6,7 +7,7 @@ import {peirao} from './cangas-salgueiron-site.ts'
 type Point=[number,number,number]
 type Kind='box'|'wall'|'ashlar'|'shutter'|'pane'|'balcony'|'hip'|'gable'|'house'|'gallery'
 type Area=(x:number,z:number,a:number)=>{
-  put:(colour:number,u:number,y:number,v:number,w:number,h:number,d:number,kind?:Kind,storeys?:number)=>void
+  put:(colour:number,u:number,y:number,v:number,w:number,h:number,d:number,kind?:Kind,storeys?:number,coat?:Coating)=>void
   beam:(colour:number,b:Point,e:Point,width:number,kind?:Kind)=>void
   at:(u:number,v:number)=>{x:number,z:number}
 }
@@ -59,14 +60,14 @@ export function buildSalgueiron(area:Area){
   // cubierta, los faldones desaguan hacia el mar y la calle de atrás.
   function shed(start:number,end:number,paint:number,roof:number,eaves:number,rise:number){
     const zc=(start+end)/2,run=end-start,depth=peirao.shed,u=face-depth/2
-    put(paint,u,(eaves+3)/2,zc,depth,eaves-3,run)
+    put(paint,u,(eaves+3)/2,zc,depth,eaves-3,run,'box',undefined,'cal')
     const mid=at(u,zc)
     const pitch=area(mid.x,mid.z,angle+Math.PI/2)
-    pitch.put(roof,0,eaves,0,run+.18,rise,depth+.32,'gable')
+    pitch.put(roof,0,eaves,0,run+.18,rise,depth+.32,'gable',undefined,'placa')
     // Paños más claros en la cubierta acanalada, desde la cumbrera.
     if(start===half)for(let i=0;i<7;i++){
       const w=6.15+1.15*Math.sin(i*4.5),h=rise*w/(depth+.32)
-      pitch.put(i%3?0x908e82:0xafa99a,(i-3)*5.83,eaves+rise-h-.016,0,1.61+(i%3)*.22,h+.052,w,'gable')
+      pitch.put(i%3?0x908e82:0xafa99a,(i-3)*5.83,eaves+rise-h-.016,0,1.61+(i%3)*.22,h+.052,w,'gable',undefined,'placa')
     }
     put(iron,face+.14,eaves-.075,zc,.18,.16,run,'balcony')
     // Remate trasero contra la subida de la calle.
@@ -98,7 +99,7 @@ export function buildSalgueiron(area:Area){
   // Casa entre las naves. Cuatro puertas, dos cornisas y una galería
   // en vuelo flanqueada por las dos balconadas de hierro.
   const eaves=15.29,depth=peirao.house,u=face-depth/2
-  put(0xb2aba1,u,(eaves+3)/2,0,depth,eaves-3,2*half)
+  put(0xb2aba1,u,(eaves+3)/2,0,depth,eaves-3,2*half,'box',undefined,'cal')
   put(0xe4ded3,front,7.46,0,.13,5.34,2*half,'wall')
   put(0xb2724d,u,eaves,0,depth+.45,3.14,2*half+.4,'hip')
   for(const y of [7.5,10.44,15.26]){

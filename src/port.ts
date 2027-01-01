@@ -41,6 +41,7 @@ import type {Hidden} from './ridge'
 import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas.ts'
 import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
 import {buildSalgueiron,salgueironTone} from './cangas-salgueiron.ts'
+import {salgueironCoats,type Coating} from './cangas-salgueiron-acabado.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {buildCangasQuay} from './cangas-quay.ts'
 import {towerCangas} from './cangas-baliza.ts'
@@ -74,7 +75,7 @@ export const portObstacles:Obstacle[] = []
 
 type Point = [number,number,number]
 type Kind = 'ledge'|'slab'|'cobble'|'grass'|'carrier'|'car'|'arcade'|'wall'|'pad'|'shutter'|'gable'|'fitting'|'hip'|'balcony'|'cargo'|'coaster'|'pane'|'box'|'hull'|'tree'|'facade'|'house'|'gallery'|'rock'|'rubble'|'ashlar'|'crown'|PontoonKind
-type Instance = FenderRows & {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number}
+type Instance = FenderRows & {matrix:T.Matrix4,color:number,floating:boolean,storeys?:number,coat?:Coating}
 
 // Hard eaves and four sloping clay faces. Keep the base at Y=0 for
 // the masonry cornice. The same roof is instanced over the old town.
@@ -133,10 +134,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // The zones of the north run twice. The survey, at the start, leaves their
   // solids and their skyline; the drawing waits until the boat comes near.
   let pass:'whole'|'survey'|'draw'='whole'
-  function add(kind:Kind,color:number,floating=false,storeys?:number){
+  function add(kind:Kind,color:number,floating=false,storeys?:number,coat?:Coating){
     if(hush||pass==='survey')return
     pose.updateMatrix()
-    batches[kind].push({matrix:pose.matrix.clone(),color,floating,storeys})
+    batches[kind].push({matrix:pose.matrix.clone(),color,floating,storeys,coat})
   }
   function area(x0:number,z0:number,a:number,floating=false){
     // The two urban approaches use continuous masonry at metre scale.
@@ -144,7 +145,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       (x0> -4900&&x0< -4250&&z0> -1900&&z0< -1290)
     const ca=Math.cos(a),sa=Math.sin(a)
     const at=(x:number,z:number)=>({x:x0+x*ca+z*sa,z:z0-x*sa+z*ca})
-    function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box',storeys?:number){
+    function put(color:number,x:number,y:number,z:number,w:number,h:number,d:number,kind:Kind='box',storeys?:number,coat?:Coating){
       const q=at(x,z)
       if(pass!=='draw'&&(kind==='pane'||kind==='facade'||kind==='gallery'||kind==='house'||kind==='box'||kind==='wall')&&h>=3&&w>=6&&d>=5){
         skyline.push({x:q.x,z:q.z,top:y+h/2,radius:Math.sqrt(w*d)*.53,color})
@@ -159,7 +160,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         pose.scale.set(d,h,w)
       }else pose.scale.set(w,h,d)
       // The tide lifts the walkway, never the piles that hold it.
-      add(kind,color,floating&&kind!=='pile',storeys)
+      add(kind,color,floating&&kind!=='pile',storeys,coat)
     }
     function beam(col:number,b:Point,e:Point,width:number,kind:Kind='box'){
       const start=at(b[0],b[2]),end=at(e[0],e[2])
@@ -905,6 +906,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // individual balconies and roof colours are illustrative.
   const street=area(promenadeRow.x,promenadeRow.z,promenadeRow.angle)
   streetBase(street.put,height)
+  const salgueironFinish=salgueironCoats()
   buildSalgueiron(area)
   const tones=[0xf1e4cf,0xfff8e6,0xead3b7,0xd6e1dd,0xc0b8ad,0xe0c6b9,0xebb794]
   for(let i=0;i<34;i++){
@@ -1434,7 +1436,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const m=part.matrix.elements
       const cell=kind==='fitting'||kind==='cleat'?180:kind==='balcony'?760:5000
       const sector=cells&&kind!=='cleat'?Math.floor(m[12]/cells)+','+Math.floor(m[14]/cells):districtName!=='Puerto'&&kind!=='cleat'?districtName:Math.floor((m[12]+2500)/cell)+','+Math.floor((m[14]+2700)/cell)
-      const key=sector+(part.floating?'/float':'')
+      const key=sector+(part.floating?'/float':'')+(part.coat??'')
       if(!groups.has(key))groups.set(key,[])
       groups.get(key)!.push(part)
     }
@@ -1445,6 +1447,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       const stone=kind==='rock'||kind==='rubble'?armour.batch(kind,list):undefined
       const mesh=new T.InstancedMesh(stone?.geometry??geometry,stone?.material??materials[kind],list.length)
       if(list[0].floating)floaters.push(mesh)
+      if(list[0].coat)salgueironFinish(mesh,list[0].coat)
       mesh.name=districtName+' · '+kind
       list.forEach(({matrix,color:tint},i)=>{
         mesh.setMatrixAt(i,matrix)
