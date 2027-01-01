@@ -56,8 +56,15 @@ export function wheelEyes(collar:readonly number[],aspect:number,yaw=0,tilt=0,he
   const pitch=-(28+2*tall)*rad
   // A glance aft turns about the neck. Bending to look down brings the
   // eyes forward of the chest, never through it or the wheel.
-  const r=.135+.12*Math.max(0,Math.min(1,-tilt*1.8))
-  const eye:[number,number,number]=[collar[0]+r*Math.sin(yaw),collar[1]+.085+(height-1.61),collar[2]-r*Math.cos(yaw)]
+  const dip=Math.max(0,Math.min(1,-tilt/.83)),bend=dip*dip*(3-2*dip)
+  // A low eye must clear the shoulders even on a glance abeam. A high
+  // eye needs a little more reach to look past the collar towards the feet.
+  const low=Math.max(0,(1.61-height)/.10),high=Math.max(0,height-1.61)
+  const down=.33+.60*high+.043*tall
+  const abeam=(.185+.125*low)*(1-bend)+down*bend
+  const ahead=(.15+.078*low)*(1-bend)+down*bend
+  const eye:[number,number,number]=[collar[0]+abeam*Math.sin(yaw),
+    collar[1]+.085+(height-1.61),collar[2]-.015-ahead*Math.cos(yaw)]
   return {eye,near:.07,pitch,fov:98+8*tall}
 }
 

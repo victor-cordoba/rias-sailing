@@ -21,7 +21,9 @@ export function fromCollar(mesh:T.SkinnedMesh,header:Body['header']){
       if(arms[k])sleeve+=w
       if(neck[k])above+=w
     }
-    if(sleeve>.25||above<.07&&p.getY(i)<header.joints.neck[1]-.105)show[i]=1
+    // Sleeves and a storm collar follow the neck as well as the chest.
+    // Cutting below the clavicles lets the camera see inside the jacket.
+    if(sleeve>.22||above<.32&&p.getY(i)<header.joints.neck[1]-.045)show[i]=1
   }
   const keep:number[]=[]
   for(let i=0;i<index.count;i+=3){
