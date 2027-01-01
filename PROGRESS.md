@@ -638,3 +638,4 @@ Peso en la peor vista, en miles de triángulos, con el mismo medidor en las tres
 - **Relieve de 8 m** con una muestra de cada dos desde 1,5 km y de cada cuatro desde 3,4 km (`src/block-triangles.ts`). El primer intento dejaba agujeros en la Mola, junto al mar; lo cubre una prueba nueva.
 - **Acantilados** en una sola pieza a más de 4,2 km, y **muelles** por cuadros de 1,5 km.
 
+Pruebas: 935 de Node, tipos y compilación, huella `b6fa4f5ef9a1` antes de cambiar once fotos de salida de Ibiza y Formentera. Con WebGL: nueve vistas comparadas antes y después de aligerar, el cambio de mapa de ida y vuelta en 390×844 y la carta de salida. Con WebGPU por software: Sant Antoni, Cala Saona, la Mola, Barbaria, Montjoi, Jóncols y Baiona, y el cambio de mapa, sin errores. Sin probar: iPhone, iPad y el resto de las suites de navegador, que toca pasar al publicar.
