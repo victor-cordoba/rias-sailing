@@ -3,6 +3,7 @@ import { copyFile, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { resolve, sep } from 'node:path'
 import assert from 'node:assert/strict'
+import { earlyScript, prepare } from './arranque/prepara.mjs'
 
 const out = resolve('dist')
 const html = await readFile(resolve(out, 'index.html'), 'utf8')
@@ -13,6 +14,8 @@ const edition = '<small id="edition">Local</small>'
 assert(/^\d+\.\d+\.\d+$/.test(version) && html.includes(edition), 'Falta el identificador de versión')
 // Los archivos de public/ conservan su nombre y el navegador los guarda una semana.
 // La página lleva la huella de cada uno para pedir siempre el de su versión.
+// Antes de tomarlas, el relieve se guarda en su forma corta.
+const lists = await prepare(out)
 const marks = {}
 for (const path of (await readdir(out, { recursive: true })).sort()) {
   const name = path.replaceAll('\\', '/')
@@ -21,7 +24,7 @@ for (const path of (await readdir(out, { recursive: true })).sort()) {
 }
 const page = html.replace(edition, '<small id="edition">v' + version + '</small>')
   .replace(/(\s(?:src|href)=")\.\/([^"?#]+)"/g, (all, start, name) => marks[name] ? start + './' + name + '?v=' + marks[name] + '"' : all)
-  .replace('</head>', () => '<script type="application/json" id="huellas">' + JSON.stringify(marks) + '</script></head>')
+  .replace('</head>', () => '<script type="application/json" id="huellas">' + JSON.stringify(marks) + '</script>' + earlyScript(lists) + '</head>')
 assert(page.includes('id="huellas"'), 'Faltan las huellas de los archivos')
 await writeFile(resolve(out, 'index.html'), page)
 const refs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi)]

@@ -306,6 +306,14 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - Lo que queda lejos se suelta con `release()`, a más distancia de la que lo crea, para que ir y volver junto al límite no lo rehaga sin parar. Three apunta cada malla en su material y no la olvida al soltar la geometría; de eso se ocupa `forgetWithGeometry()`, en [draw-guard.ts](../src/draw-guard.ts), que se apoya en una parte interna de Three 0.180: revísala si cambia la versión.
 - En [el préstamo de ortofotos](../src/photo-pack.ts) cada textura se vuelve a ocupar solo con otra del mismo ancho, alto, formato y número de niveles. Si la cámara ya se alejó cuando llega la foto, conservar la miniatura en el terreno y la foto original en la carta. [Reproducción con dos formatos](revisiones/rande-integracion/ortofotos/).
 
+## Arranque
+
+- Lo que retrasa la primera imagen es el programa, el relieve, la foto general y las telas del barco. Lo demás llega con el juego ya en marcha.
+- Lo que solo usan los mapas de fuera se importa desde [far-map.ts](../src/far-map.ts), con `import()`. Un `import` normal de `far-coast.ts` o `far-land.ts` en otro módulo lo devuelve al programa de todos.
+- El repositorio guarda el relieve como lo escriben los guiones (`.b64`, `finos.txt` y `.bin`). Al compilar, [scripts/arranque](../scripts/arranque/) deja en `dist` las mismas cotas en menos bytes, y [height-field.ts](../src/height-field.ts) lee las dos formas. `vite build` a solas no basta: hace falta `npm run build`, que pasa por `verify-dist.mjs`.
+- La página pide el relieve de su mapa en cuanto termina de llegar el programa. La lista sale sola de las cuadrículas de cada carpeta: todo relieve de `geodata` se lee al arrancar. Un mapa nuevo se añade a `maps` en [prepara.mjs](../scripts/arranque/prepara.mjs); si falta, [arranque.test.mjs](../tests/arranque.test.mjs) falla.
+- Al construir la escena no se recorre una lista entera de obstáculos por cada punto: se reparte antes por cuadros, como en [ferry.ts](../src/ferry.ts).
+
 ## Mapas fuera de Galicia
 
 - [world.ts](../src/world.ts) decide el mapa al cargar la página: `?mapa=creus` o `?mapa=eivissa`, lo guardado en `ria-mapa` o las Rías. Una dirección con cualquier otro parámetro abre las Rías, para que los enlaces y las pruebas sigan igual. Cambiar de mapa recarga la página.

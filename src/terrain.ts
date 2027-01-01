@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import {far,geodata,world} from './world.ts'
-import {loadFar} from './far-land.ts'
+import type {loadFar} from './far-land.ts'
 import {region} from './martino-field.ts'
 import {isleTiles} from './coast-tiles.ts'
 import {sheets,span as tileSpan,tileAt,tileCorner,tileKey,vigo,type Extent,type Sheet} from './sheets.ts'
@@ -14,7 +14,6 @@ import {capes} from './coast-rocks.ts'
 import {strandMap} from './strand.ts'
 import {groundContact} from './ground-shade.ts'
 import {randeContact} from './rande-contacto.ts'
-import toralla from './toralla.b64?raw'
 import {torallaSand} from './toralla-site.ts'
 import {vaoSand,vaoDune} from './vao-site.ts'
 import {samilSand} from './samil-site.ts'
@@ -31,12 +30,7 @@ import {heath,grade} from './rodas-cover'
 import {noise} from './noise'
 import {market} from './cangas'
 import {salgueironBank} from './cangas-talud.ts'
-import encoded from './vigo.b64?raw'
-import archipelago from './cies.b64?raw'
-import alcabre from './alcabre.b64?raw'
-import monterreal from './baiona.b64?raw'
-import headlands from './cabos.b64?raw'
-import harbours from './harbours.b64?raw'
+import {homeRelief} from './home-relief.ts'
 import {coastField,joinSheets,sheetField,type Grid} from './height-field'
 import {PhotoLoader,packed,sheetOf,tilePrinter,type TilePrint} from './photo-pack.ts'
 
@@ -494,7 +488,7 @@ async function openSheet(sheet:Sheet,loader:T.TextureLoader){
   }
   const [field,atlas]=await Promise.all([
     sheet.relief?Promise.all([sheet.relief,...sheet.patches].map(from)).then(([relief,...patches])=>sheetField(relief,patches)):
-      coastField(encoded,[harbours,archipelago,alcabre,toralla,monterreal,headlands].join('\n')),
+      homeRelief().then(([base,...detail])=>coastField(base,detail)),
     loader.loadAsync('./geodata/'+sheet.atlas)
   ])
   const {x0,z0,east,south}=field.base
@@ -505,7 +499,7 @@ async function openSheet(sheet:Sheet,loader:T.TextureLoader){
 }
 
 export async function loadTerrain(scene:T.Scene,sky:T.Color):ReturnType<typeof loadFar>{
-  if(far)return loadFar(scene,far,sky)
+  if(far)return (await import('./far-map.ts')).loadFar(scene,far,sky)
   const loader=new PhotoLoader()
   const fields=(await Promise.all(sheets.map((sheet,i)=>openSheet(sheet,loader).catch(error=>{
     // Without the first sheet there is no game. Without another, the map

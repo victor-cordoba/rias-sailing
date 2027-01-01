@@ -26,11 +26,23 @@ function route(height:(x:number,z:number)=>number,obstacles:Obstacle[]){
     {x:0,z:0,radius:40},{x:-89,z:-45,radius:40},
     {x:150,z:-60,radius:40},{x:61,z:-105,radius:40}
   ])
+  // Thousands of stones line these quays. Each point of the route only asks
+  // those filed in its own square of 64 m.
+  const side=64,squares=new Map<number,Obstacle[]>()
+  const square=(i:number,j:number)=>(j+4096)*8192+i+4096
+  for(const o of fixed){
+    const r=o.radius+19
+    for(let j=Math.floor((o.z-r)/side);j<=Math.floor((o.z+r)/side);j++)for(let i=Math.floor((o.x-r)/side);i<=Math.floor((o.x+r)/side);i++){
+      const key=square(i,j),list=squares.get(key)
+      if(list)list.push(o)
+      else squares.set(key,[o])
+    }
+  }
   function safe(p:T.Vector3){
     for(const offset of [-18,0,18]){
       if(height(p.x+offset,p.z)!==0 || height(p.x,p.z+offset)!==0)return false
     }
-    for(const o of fixed){
+    for(const o of squares.get(square(Math.floor(p.x/side),Math.floor(p.z/side)))??[]){
       const r=o.radius+19
       if(Math.abs(p.x-o.x)<r && (p.x-o.x)**2+(p.z-o.z)**2<r*r)return false
     }

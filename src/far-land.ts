@@ -17,7 +17,7 @@ import {stamped} from './assets.ts'
 import {tileAt} from './sheets.ts'
 import {release,slim} from './slim.ts'
 import {geodata,world,type Far} from './world.ts'
-import type {Grid} from './height-field.ts'
+import {unbundle,type Grid} from './height-field.ts'
 import type {Photo} from './chart-view.ts'
 import {PhotoLoader,packed,sheetOf,tilePrinter,type TilePrint} from './photo-pack.ts'
 
@@ -26,6 +26,9 @@ const fetched=async(name:string)=>{
   if(!r.ok)throw Error('Sin '+name+' ('+r.status+')')
   return r
 }
+
+/** The patches of 8 m: one file in the published game, its text in development. */
+const finer=async()=>import.meta.env.DEV?(await fetched('finos.txt')).text():unbundle(await (await fetched('finos.bin')).arrayBuffer())
 
 // Terrain of a map away from the Rías. Same contract as `loadTerrain`: a
 // single surface for drawing, collisions and chart, whole map at once, with
@@ -37,7 +40,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const tawny=far.id==='maresme'||far.id==='barcelona'||far.id==='garraf'||far.id==='daurada'
   const granite=far.id!=='creus'&&far.id!=='eivissa'
   const [strips,relief,fine,atlas,...rock]=await Promise.all([
-    Promise.all((far.strips??[]).map(async name=>({name,bytes:new Uint8Array(await (await fetched(name)).arrayBuffer())}))),fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
+    Promise.all((far.strips??[]).map(async name=>({name,bytes:new Uint8Array(await (await fetched(name)).arrayBuffer())}))),fetched('relieve.bin').then(r=>r.arrayBuffer()),finer(),loader.loadAsync(geodata+'mapa.webp'),
     ...(far.crags??[]).map(n=>fetched(n.name+'.bin').then(r=>r.arrayBuffer()))])
   const field=await farField(new Uint8Array(relief),fine,rock.map(r=>new Uint8Array(r)),strips)
   const {base,patches,crags,strip}=field,cliffs=crags.filter((_,i)=>far.crags![i].stone),cragAt=(x:number,z:number)=>!!strip?.find(x,z)||crags.some(c=>c.contains(x,z))
@@ -307,7 +310,10 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
   const outcrops=crags.map((c,i)=>{const own=far.crags![i],{stone}=own;return stone?cliffMeshes(scene,c,own.name,stone,sky,loader,own.small):cragMeshes(scene,c,own,datum,loader)})
-  if(strip)outcrops.push(stripView(scene,strip.pieces,sky,common))
+  if(strip){
+    const show=stripView(scene,strip.pieces,sky,common)
+    outcrops.push((x,z)=>{strip.settle();show(x,z)})
+  }
   let lastX=Infinity,lastZ=Infinity
   function updateTerrain(x:number,z:number,level:number){
     datum.value=level

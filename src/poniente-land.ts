@@ -41,37 +41,52 @@ export async function coastStrips(files:readonly {name:string,bytes:Uint8Array<A
       at+=8+size
     }
   }
-  /** Metres to the nearest square that is not of the strip, up to one square. */
-  function inside(x:number,z:number){
-    const u=(x-origin.x)/square,v=(z-origin.z)/square,i=Math.floor(u),j=Math.floor(v)
-    let least=1
-    for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){
-      if(own.has(key(a,b)))continue
-      least=Math.min(least,Math.hypot(Math.max(0,a-u,u-a-1),Math.max(0,b-v,v-b-1)))
-    }
-    return least*square
-  }
   const index=new Map<number,Strip>()
+  // While the scene is being built, houses, lamps and chart ask for the height
+  // of the whole coast, and each piece opens several times: what its edge took
+  // the first time is written down, in the order of the loop.
+  let eased:Map<string,Float32Array>|undefined=new Map()
   /** Where the strip ends, its relief gives way to the general one. */
   function ease(g:Grid){
-    const {surface:y,width:w,rows:h,x0,z0,step}=g,side=square/step
+    const {surface:y,width:w,rows:h,x0,z0,step}=g,side=square/step,piece=x0+','+z0,known=eased?.get(piece),notes:number[]=[]
+    let told=0
     for(let b=-1;b*side+rim<h;b++)for(let a=-1;a*side+rim<w;a++){
       const i=Math.round((x0-origin.x)/square)+a,j=Math.round((z0-origin.z)/square)+b
-      let calm=true
-      for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)calm&&=own.has(key(i+u,j+v))
-      // Amid the strip there is nothing to ease.
-      if(calm)continue
+      const mine=own.has(key(i,j)),others:number[]=[]
+      for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++)if((u||v)&&own.has(key(i+u,j+v))!==mine)others.push(u,v)
+      // Amid the strip there is nothing to ease, nor out of its reach.
+      if(!others.length)continue
+      const west=origin.x+i*square,north=origin.z+j*square
+      /** Metres to the nearest square of the other kind. */
+      function reach(x:number,z:number){
+        let least=Infinity
+        for(let n=0;n<others.length;n+=2){
+          const p=west+others[n]*square,q=north+others[n+1]*square
+          const dx=Math.max(0,p-x,x-p-square),dz=Math.max(0,q-z,z-q-square)
+          least=Math.min(least,dx*dx+dz*dz)
+        }
+        return Math.sqrt(least)
+      }
       for(let v=Math.max(0,b*side+rim);v<Math.min(h,(b+1)*side+rim);v++)for(let u=Math.max(0,a*side+rim);u<Math.min(w,(a+1)*side+rim);u++){
         // Well within a square of the strip no other can be near, and well
         // within one that is not, nothing is drawn nor read.
         const du=u-a*side-rim,dv=v-b*side-rim
         if(Math.min(du,dv,side-du,side-dv)*step>=32)continue
-        const x=x0+u*step,z=z0+v*step,d=inside(x,z)
-        if(d>=32)continue
-        const t=d/32,weight=t*t*(3-2*t),k=v*w+u
+        const k=v*w+u
+        if(known){
+          const at=known[told++]
+          if(at===at)y[k]=at
+          continue
+        }
+        const x=x0+u*step,z=z0+v*step,d=reach(x,z)
+        if(d>=32){notes.push(NaN);continue}
+        // Outside the strip the general relief is the whole of the ground.
+        const t=mine?d/32:0,weight=t*t*(3-2*t)
         y[k]=under(x,z)*(1-weight)+y[k]*weight
+        notes.push(y[k])
       }
     }
+    if(!known)eased?.set(piece,new Float32Array(notes))
     return g
   }
   // The last asked for goes to the end; the first is the one to close.
@@ -107,5 +122,7 @@ export async function coastStrips(files:readonly {name:string,bytes:Uint8Array<A
   // By eights, so that they are never all open at once.
   for(let i=0;i<raw.length;i+=8)pieces.push(...await Promise.all(raw.slice(i,i+8).map(prepare)))
   const find=(x:number,z:number)=>index.get(key(Math.floor((x-origin.x)/square),Math.floor((z-origin.z)/square)))
-  return {pieces,find,peak:Math.max(...pieces.map(p=>p.peak))}
+  /** The scene is built: from here on, only what is around the boat. */
+  function settle(){eased=undefined}
+  return {pieces,find,settle,peak:Math.max(...pieces.map(p=>p.peak))}
 }
