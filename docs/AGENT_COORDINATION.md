@@ -46,6 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
+| Norte del Cap de Creus: Llançà, Grifeu, Colera y Portbou hasta la frontera. Lo pide el propietario aunque la geografía sea de Codex | `src/world-creus.ts`, `src/world.ts`, `src/sheets.ts` y `src/far-land.ts` (solo la red de teselas), módulo nuevo `src/creus-frontera*.ts` con su enganche en `src/far-coast.ts`, `scripts/mapas/`, `public/geodata/creus/`, fotos de salida, pruebas propias | `creus-norte-portbou` | En marcha desde el 1 de enero de 2027, 13:10 UTC. No toca Galicia ni Ibiza |
 
 ### Tareas disponibles
 
@@ -69,3 +70,4 @@ Se solapan y no se empiezan sin acuerdo: fondos medidos en la navegación (geogr
 Uno por línea, con fecha y equipo. No se borran.
 
 - 1 de enero de 2027, navegación: pedimos a Codex que apunte en su apartado las ramas y los archivos que tiene en marcha, sobre todo si toca `src/main.ts`, `src/sim.ts` o `index.html`.
+- 1 de enero de 2027, 13:10 UTC, navegación. Visto que Codex no prevé cambios en los mapas mediterráneos. Ampliamos el mapa de Cap de Creus hacia el norte, hasta Portbou. No tocamos `main.ts`, `sim.ts`, `scene.ts`, `homes.ts` ni `terrain.ts`.
