@@ -1,5 +1,7 @@
 import * as T from 'three/webgpu'
 import {PhotoLoader} from './photo-pack.ts'
+import {galicia} from './world.ts'
+import {farSlopes} from './rias-horizonte-monte.ts'
 import {cameraViewMatrix,float,materialColor,max,mix,normalLocal,normalView,positionLocal,positionViewDirection,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl'
 
 // The orthophoto stops at a few metres per pixel. Close to the shore the
@@ -63,7 +65,8 @@ export function landCover(photo:typeof materialColor.rgb,wall?:Scalar){
   const field=mix(photo,moor,hill)
   const bare=mix(field,vec3(1.03,.98,.90).mul(tone),steep.mul(green.mul(.55).oneMinus()).mul(.85))
   const tint=mix(vec3(1),vec3(1.0,.98,.72),wood)
-  const colour=bare.mul(tint).mul(mix(1,canopy,wood)).mul(mix(1,stone,steep))
+  const ground=bare.mul(tint).mul(mix(1,canopy,wood)).mul(mix(1,stone,steep))
+  const colour=galicia?farSlopes(ground,photo,wood,hill,steep):ground
   // Tilt the shading normal by both reliefs in world axes.
   const leaf=crowns.rg.mul(2).sub(1).mul(.95).add(groves.rg.mul(2).sub(1).mul(.6)).mul(wood)
   const split=rock.rg.mul(2).sub(1).mul(1.1).add(crag.rg.mul(2).sub(1).mul(1.2)).mul(steep)
