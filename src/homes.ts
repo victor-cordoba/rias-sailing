@@ -90,7 +90,8 @@ export function homesGeometry(list:Home[],height:Height){
     tone.setRGB(r*k/255,g*k/255,b*k/255,T.SRGBColorSpace)
     if(tiled){
       // Galician tile: lift the red that haze and shade took from the photo.
-      tone.r=tone.r*.62+.115;tone.g=tone.g*.52+.028;tone.b=tone.b*.45+.012
+      if(galicia){tone.r=tone.r*.62+.115;tone.g=tone.g*.52+.028;tone.b=tone.b*.45+.012}
+      else{tone.r=tone.r*.60+.085;tone.g=tone.g*.55+.042;tone.b=tone.b*.52+.024}
     }
     const top=[linear(tone.r),linear(tone.g),linear(tone.b),tiled?120:80]
     if(tiled){

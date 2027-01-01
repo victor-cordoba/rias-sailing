@@ -24,6 +24,9 @@ obras = []
 for q in json.load(open(carpeta / 'osm.json')):
     t, p = q['t'], q['p']
     clase = t.get('man_made')
+    if (t.get('barrier') == 'city_wall' or t.get('historic') == 'citywalls') and len(p) > 3:
+        obras.append({'c': 'muralla', 'f': 0, 'w': 3.5, 'a': int(p[0] == p[-1]), 'p': [round(v, 1) for s in p for v in s]})
+        continue
     if clase not in ('pier', 'breakwater', 'groyne', 'quay') or len(p) < 2:
         continue
     mojado = [agua(x, z) for x, z in muestras(p)]

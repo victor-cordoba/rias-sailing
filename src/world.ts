@@ -31,6 +31,8 @@ export type Far=Shore&{
   walls:readonly number[],
   /** Buoys where small craft lie: centre, radius and number of boats. */
   anchorages?:(Spot&{r:number,n:number})[],
+  /** Churches seen from the sea: plan, turn and heights in metres. */
+  churches?:(Spot&{name:string,turn:number,length:number,width:number,height:number,tower:number,stone?:boolean})[],
   /** Names written on the chart where no one departs from. */
   names?:(Spot&{name:string})[]
 }

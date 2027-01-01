@@ -25,8 +25,8 @@ export function worldMenu(){
   }
   if(!far)return
   document.body.classList.add('far')
-  for(const id of only)document.getElementById(id)!.hidden=true
-  document.querySelector<HTMLElement>('[data-for=real-weather]')!.hidden=true
+  for(const id of only)document.getElementById(id)!.classList.add('rias-only')
+  document.querySelector('[data-for=real-weather]')!.classList.add('rias-only')
   document.querySelector('#school h3')!.textContent='Regatas y escuela'
   document.querySelector('#ria small')!.textContent='A tu aire, por '+far.name
   const back=document.getElementById('back-rias')!

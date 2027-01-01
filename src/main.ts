@@ -1630,8 +1630,9 @@ async function launch(){
   get('try-cat').onclick=tryCat
   get('drill').onclick=capsizeDrill
   if(far){
-    setting('wind',String(far.wind.knots))
-    setting('wind-from',String(far.wind.from))
+    c.wind=far.wind.knots
+    c.from=far.wind.from
+    sync()
   }
   const key=new URLSearchParams(location.search).get('vista')
   const view=openingView(key)

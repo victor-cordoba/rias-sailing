@@ -101,12 +101,12 @@ export function seabed({at,own,here,depth:plumb}:ReturnType<typeof coastAt>,slop
     const place=vec2(at).toVar(),mine=float(own).toVar(),away=float(range).toVar(),blur=float(smear).toVar()
     // The Mediterranean has hardly any plankton: clear blue all over.
     const cloudy=(galicia?smoothstep(-12500,-1500,metres.x):float(0)).toVar()
-    const body=mix(vec3(.0028,.0195,.034),vec3(.0040,.0215,.0265),cloudy).toVar()
+    const body=(galicia?mix(vec3(.0028,.0195,.034),vec3(.0040,.0215,.0265),cloudy):vec3(.0022,.021,.046)).toVar()
     const light=vec3(body).toVar(),plain=vec3(here).toVar()
     // No daylight comes back from deeper bottoms, sooner in cloudy water.
     // Explicit levels let both graphics APIs skip these reads over most of
     // the ría.
-    const murk=mix(28,16,cloudy).toVar()
+    const murk=(galicia?mix(28,16,cloudy):float(40)).toVar()
     const fit=(size:number,span:number)=>blur.mul(size/span).max(1).log2()
     If(deepest.lessThan(murk),()=>{
       // Refraction bends the view of the bottom with the slope of the waves.
@@ -162,10 +162,10 @@ export function seabed({at,own,here,depth:plumb}:ReturnType<typeof coastAt>,slop
       const stone=mix(vec3(.105,.088,.064),vec3(.082,.086,.036),smoothstep(.35,.75,stones.b)).mul(stones.r.mul(stones.r).mul(stones.r).mul(4.6).add(.12)).mul(net.mul(1.2).add(1))
       const floorLight=mix(wet,stone,rock)
       const top=depth.sub(over).max(depth.mul(.12))
-      const through=mix(vec3(-.60,-.122,-.110),vec3(-.80,-.35,-.39),cloudy).mul(top).exp()
+      const through=(galicia?mix(vec3(-.60,-.122,-.110),vec3(-.80,-.35,-.39),cloudy):vec3(-.44,-.082,-.060)).mul(top).exp()
       const glow=body.mul(depth.mul(mix(-.16,-.5,cloudy)).exp().oneMinus())
       // Light scattered between pale sand and surface is what makes a cove shine.
-      const shine=vec3(.004,.047,.052).mul(depth.mul(-.42).exp().mul(depth.mul(-.9).exp().oneMinus())).mul(mix(1.15,.22,cloudy)).mul(weed.mul(.7).max(rock.mul(.6)).oneMinus())
+      const shine=(galicia?vec3(.004,.047,.052):vec3(.006,.088,.105)).mul(depth.mul(galicia?-.42:-.17).exp().mul(depth.mul(-.9).exp().oneMinus())).mul(mix(1.15,.22,cloudy)).mul(weed.mul(.7).max(rock.mul(.6)).oneMinus())
       light.assign(mix(body,floorLight.mul(through).add(glow).add(shine),smoothstep(murk.mul(.6),murk,deepest).oneMinus()))
     })
     return light

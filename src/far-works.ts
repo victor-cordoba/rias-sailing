@@ -6,7 +6,7 @@ import type {WaterShape} from './hull-contact.ts'
 // that lie along them or at a buoy. Plans only: far-coast.ts draws them and
 // the boats of the player collide with them.
 type Height=(x:number,z:number)=>number
-export type Work={c:'pantalan'|'muelle'|'dique',f:0|1,w:number,a:0|1,p:number[]}
+export type Work={c:'pantalan'|'muelle'|'dique'|'muralla',f:0|1,w:number,a:0|1,p:number[]}
 export type Leg={x:number,z:number,dx:number,dz:number,length:number,width:number,floating:boolean,stone:boolean}
 export type Moored={x:number,z:number,dx:number,dz:number,size:number,tone:number,sail:boolean}
 export type Anchorage={x:number,z:number,r:number,n:number}
@@ -16,7 +16,7 @@ const hash=(x:number,z:number)=>Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453
 export function legsOf(works:readonly Work[]):Leg[]{
   return works.flatMap(({c,f,w,a,p})=>{
     const legs:Leg[]=[]
-    if(a)return legs
+    if(a||c==='muralla')return legs
     for(let i=2;i<p.length;i+=2){
       const ax=p[i-2],az=p[i-1],length=Math.hypot(p[i]-ax,p[i+1]-az)
       if(length<.8)continue
@@ -40,7 +40,7 @@ function chain(hull:WaterShape,length:number,width:number):Obstacle[]{
 }
 export const legObstacles=(legs:readonly Leg[])=>legs.flatMap(l=>chain(shape(l.x,l.z,l.dx,l.dz,l.length,l.width),l.length,l.width))
 /** Closed works stop a hull along their edge. */
-export const edgeObstacles=(works:readonly Work[])=>works.filter(w=>w.a).flatMap(({p})=>
+export const edgeObstacles=(works:readonly Work[])=>works.filter(w=>w.a&&w.c!=='muralla').flatMap(({p})=>
   legObstacles(legsOf([{c:'dique',f:0,w:2.4,a:0,p}])))
 
 const boatShape=(b:Moored):WaterShape=>({x:b.x,z:b.z,dx:b.dx,dz:b.dz,reach:b.size*.56,

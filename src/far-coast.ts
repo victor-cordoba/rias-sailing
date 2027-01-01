@@ -6,6 +6,7 @@ import {fleetGeometry} from './hull.ts'
 import {outfit} from './moored.ts'
 import {stamped} from './assets.ts'
 import {lighthouses} from './far-lights.ts'
+import {monuments} from './far-monuments.ts'
 import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Moored,type Work} from './far-works.ts'
 import {geodata,type Far} from './world.ts'
 import type {Obstacle} from './navigation.ts'
@@ -76,7 +77,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     }
   }
   const stone=new T.MeshStandardMaterial({roughness:.95,map:stoneMap()})
-  for(const {a,c,p} of works)if(a){
+  for(const {a,c,p} of works)if(a&&c!=='muralla'){
     // Closed plans: the crown of a breakwater, or a broad deck on its piles.
     const outline=new T.Shape()
     for(let i=0;i<p.length;i+=2)i?outline.lineTo(p[i],-p[i+1]):outline.moveTo(p[i],-p[i+1])
@@ -143,12 +144,14 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     return group
   }
 
-  const casario=homes(scene,height,sky,far.tiles,lights.pads),rocks=coastRocks(scene,height)
-  const skyline:Skyline[]=[...lights.skyline]
+  const heritage=monuments(scene,far,height,works)
+  const casario=homes(scene,height,sky,far.tiles,[...lights.pads,...heritage.pads]),rocks=coastRocks(scene,height)
+  const skyline:Skyline[]=[...lights.skyline,...heritage.skyline]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
     casario(x,z,magnified)
     rocks(x,z)
     lights.update(x,z,magnified)
+    heritage.update(x,z,magnified)
     for(const mesh of afloat)mesh.position.y=level
     for(const m of mounds)m.visible=Math.hypot(m.boundingSphere!.center.x-x,m.boundingSphere!.center.z-z)<(magnified?5000:2400)
     let built=false
