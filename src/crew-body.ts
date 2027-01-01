@@ -74,10 +74,13 @@ function bend(a:V,b:V,pole:V,r:number,q:number){
   return {joint:plus(plus(a,axis,t),side,Math.sqrt(Math.max(0,r*r*k*k-t*t))),normal:cross(side,axis)}
 }
 
-type Grip={align:(axis:V)=>V,protraction:number}
+type Grip={
+  align:(axis:V)=>V,protraction:number,
+  elbow?:(side:number)=>V
+}
 export function crewSolver(header:Pick<Header,'bones'|'joints'>,grip?:Grip){
   const {bones,joints:j}=header,matrices=new Float32Array(16*bones.length)
-  const clavicle=grip?.protraction??.05
+  const clavicle=grip?.protraction??.05,pole=grip?.elbow
   let offset:V=[0,0,0]
   const slot=new Map(bones.map((n,i)=>[n,i]))
   const thumbs=[0,0]
@@ -192,7 +195,7 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>,grip?:Grip){
       // Near full reach the old elbow can lie on the new wrist axis.
       // A wheel hand keeps its elbow aft, a little outboard and low,
       // so the forearm never flips as the wrist passes through that line.
-      const aft=fitted&&plus(plus(scale(chest[0],-.45*k),chest[1],-.6),chest[2])
+      const aft=fitted&&(pole?.(-k)??plus(plus(scale(chest[0],-.45*k),chest[1],-.6),chest[2]))
       const aim=(from:V,to:V)=>aft??mix(unit(minus(elbow,mix(from,to,.5))),hang,tuck)
       // Orientation of the fist: around the shaft, knuckles away from the
       // elbow. The wrist moves the elbow a little, so settle it twice.
@@ -294,7 +297,10 @@ export function crewSolver(header:Pick<Header,'bones'|'joints'>,grip?:Grip){
       put('ua2'+s,ua,along('ua1','ua2','fa1',shoulder,hinge.joint),g('ua2'))
       put('fa1'+s,fa,hinge.joint,g('fa1'))
       const roll=compose(swing(times(fist,minus(g('hand'),g('fa1'))),minus(wrist,hinge.joint)),fist)
-      put('fa2'+s,blend(fa,roll,.6),along('fa1','fa2','hand',hinge.joint,wrist),g('fa2'))
+      // Let the seated cuff slip on the wrist as the hand goes behind
+      // the back. Stay on the elbow side of the half turn.
+      const sleeve=pole?.12+.18*(1+dot(fa[0],roll[0])):.6
+      put('fa2'+s,blend(fa,roll,sleeve),along('fa1','fa2','hand',hinge.joint,wrist),g('fa2'))
       put('hand'+s,fist,wrist,g('hand'))
       const hip=plus(root,times(pelvis,minus(g('th1'),j.pelvis)))
       const knee=frames[f+4].p,ankle=frames[f+5].p

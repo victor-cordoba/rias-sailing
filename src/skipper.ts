@@ -4,6 +4,8 @@ import {harnessFor} from './harness.ts'
 import {atEase,copied,handsFor,onFeet,type Standing} from './crew-stand.ts'
 import {articulate,fingersFor,type Lively} from './crew-fingers.ts'
 import {wheelHands} from './crew-wheel-hands.ts'
+import {guideTiller,passTiller,takeTiller} from './crew-tiller-path.ts'
+import {tillerHands} from './crew-tiller-hands.ts'
 import {rudeFor,rudePose} from './crew-gesture.ts'
 import {gasparAboard,gasparFor,gasparPending,grounds,type Ground} from './gaspar-crew.ts'
 import {cranium,crewFinish,faceUV} from './crew-face.ts'
@@ -99,7 +101,10 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
     pivot[2]-cos(yawT)*reach]
   // The hand nearer the stern steers. Each one has the stick on its own
   // bench and for a moment, in the middle, both do.
-  const holds=(k:number)=>wheel?0:smooth(-.35,.1,-k*side)
+  // Only the player has a timed step across the cockpit. Traffic and
+  // race crews are driven directly by their booms, without a post.
+  const seated=s.boat==='j80'&&!slide&&s.post!==undefined
+  const holds=(k:number)=>wheel?0:seated?takeTiller(-k*side):smooth(-.35,.1,-k*side)
   const idle=turn(seat,yaw,forward+bob,lean)
   const centre:V=[0,base[1],pivot[2]-reach]
   const waist=at(body,0,.17,0)
@@ -154,6 +159,7 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
   const clear=(wanted:V):V=>{
     let u=unit(minus(wanted,base))
     const crown=at(head,0,.2,0),full=stickLength+.055
+    if(seated)u=guideTiller(u,base,body,full,shift,s.heel*side)
     for(let i=0;i<6;i++){
       const tip=plus(base,u,full)
       for(const [a,b,room] of [[seat,neck,.21],[neck,crown,.16]] as [V,V,number][]){
@@ -164,13 +170,15 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
       }
     }
     // The hand nearer the stern is the one that steers.
-    const k=side<0?1:-1,shoulder=at(body,k*.195,.474,0)
-    const far=clamp(length(minus(wanted,base)),.3,stickLength)
-    const best=clamp(dot(minus(shoulder,base),u),.3,stickLength)
+    const k=seated?1-2*smooth(-.2,.2,side):side<0?1:-1,shoulder=at(body,k*.195,.474,0)
+    const low=seated?.2:.3
+    const far=clamp(length(minus(wanted,base)),low,stickLength)
+    const best=clamp(dot(minus(shoulder,base),u),low,stickLength)
     const hand=plus(base,u,far)
     return length(minus(hand,shoulder))>.62?plus(base,u,far+(best-far)*smooth(.62,.7,length(minus(hand,shoulder)))):hand
   }
-  const grip:V=wheel?[0,0,0]:clear(mix(steer(1),steer(-1),smooth(-.2,.2,side)))
+  const wish:V=wheel?[0,0,0]:mix(steer(1),steer(-1),smooth(-.2,.2,side))
+  const grip:V=wheel?wish:clear(seated?passTiller(wish,idle,base,side,near,shift):wish)
   const stick=wheel?[0,1,0] as V:unit(minus(grip,base))
   // Axis inside each closed hand: the rim of the wheel or the extension.
   const shafts:(V|undefined)[]=[undefined,undefined]
@@ -201,6 +209,10 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
       const free=plus(knee,[0,.085,.030])
       const apart=.05*k*smooth(.15,.6,shift)
       hand=held<1?mix(free,plus(grip,stick,-apart),held):apart?plus(grip,stick,-apart):grip
+      if(seated&&held>0&&held<1){
+        const arc=sin(pi*held)
+        hand=plus(plus(hand,body.x,.34*k*arc),[0,.092,-.045],arc)
+      }
       if(held>.5)shafts[k<0?0:1]=stick
     }
     const elbow=hinge(shoulder,hand,wheel?[k*out,-1,back]:[k*(.60-.34*held),-1,.10+.26*held],.318,.34)
@@ -654,10 +666,11 @@ function figure(id:SkipperId,harness=false){
   // On his feet at the wheel the jacket hangs; seated it folds on the lap.
   let body:ReturnType<typeof dress>|undefined,loose:(ReturnType<typeof dress>&{geo:T.BufferGeometry})|null|undefined,standing:Standing|undefined,asked:number|undefined
   let dolphin:ReturnType<typeof gasparAboard>|undefined,fitted:T.SkinnedMesh|undefined
-  // The trailer borrows the standing fingers at the wheel. At a tiller it
-  // still asks for a separate copy, leaving the original geometry alone.
+  // The trailer borrows either the standing fingers at the wheel or
+  // the seated ones at the tiller. Leave the shared body untouched.
   let lively:(ReturnType<typeof dress>&{geo:T.BufferGeometry,hands:Lively})|null|undefined,afoot:Lively|null|undefined,shown=false
   let grip:ReturnType<typeof wheelHands>|undefined
+  let stick:ReturnType<typeof tillerHands>|undefined
   function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground,eyes=false,wheel?:number){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
     if(guest){
@@ -681,7 +694,9 @@ function figure(id:SkipperId,harness=false){
         mesh.add(fitted)
       }
     }
-    if(extension&&loose===undefined&&id!=='gaspar'){
+    const rude=id==='gaspar'?undefined:rudeFor(id)
+    const knuckles=(rude||extension||wheel!==undefined)&&id!=='gaspar'?fingersFor(id):undefined
+    if(extension&&loose===undefined&&id!=='gaspar'&&(rude||!knuckles||lively===null)){
       const model=bodyFor(id),hands=model&&handsFor(id)
       if(model&&hands){
         const eased=atEase(model,hands)
@@ -692,21 +707,23 @@ function figure(id:SkipperId,harness=false){
     // The eased model has its left hand open, for the knee. When that is
     // the hand on the stick, the one with both fists closed sails.
     const usual=upright&&standing||extension&&!shafts?.[0]&&loose||body
-    const rude=id==='gaspar'?undefined:rudeFor(id)
-    const knuckles=(rude||wheel!==undefined)&&id!=='gaspar'?fingersFor(id):undefined
     if(knuckles&&standing&&usual===standing&&afoot===undefined&&id!=='gaspar'){
       afoot=articulate(standing.geo,knuckles,true)??null
       const model=bodyFor(id)
       if(afoot&&model)grip=wheelHands(id,model.header,standing,afoot)
     }
-    if(rude&&knuckles&&usual&&usual!==standing&&lively===undefined){
-      const model=id==='gaspar'?undefined:bodyFor(id),geo=model&&copied(model),hands=geo&&articulate(geo,knuckles)
+    if((rude||extension)&&knuckles&&usual&&usual!==standing&&lively===undefined){
+      const model=id==='gaspar'?undefined:bodyFor(id),geo=model&&copied(model),hands=geo&&articulate(geo,knuckles,true)
       if(model&&geo)geo.setIndex(model.geo.index!.clone())
       lively=model&&geo&&hands?{...dress({...model,geo}),geo,hands}:null
       if(lively)mesh.add(lively.mesh)
     }
+    if(extension&&!stick&&lively&&id!=='gaspar'){
+      const model=bodyFor(id)
+      if(model)stick=tillerHands(id,model.header,lively.mesh.skeleton.boneMatrices!,lively.hands)
+    }
     const fingers=rude&&knuckles?usual===standing?afoot:lively?.hands:undefined
-    const person=fingers&&lively&&usual!==standing?lively:usual
+    const person=(fingers||extension&&stick)&&lively&&usual!==standing?lively:usual
     if(body)body.mesh.visible=person===body
     if(fitted)fitted.visible=person===body||person===lively
     if(loose)loose.mesh.visible=person===loose
@@ -715,6 +732,7 @@ function figure(id:SkipperId,harness=false){
     let balance:V|undefined
     if(rude&&fingers){
       grip?.rest()
+      stick?.rest()
       const eased=usual===loose,act=rudePose(frames,shafts??[],rude,eased)
       frames=act.frames
       shafts=act.shafts
@@ -730,6 +748,7 @@ function figure(id:SkipperId,harness=false){
       if(shown)afoot?.reset()
       shown=false
       if(grip&&person===standing&&wheel!==undefined&&shafts)balance=grip.solve(frames,shafts,wheel)
+      else if(stick&&extension&&person===lively)stick.solve(frames)
       else person?.solve(frames,shafts)
     }
     // Transform rigid ranges in boat coordinates. The axial scale changes
