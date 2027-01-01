@@ -74,3 +74,15 @@ La fotografía de [Bene Riobó](https://commons.wikimedia.org/?curid=197121478),
 El [preparador de mapas](../scripts/costa/rande-cargadero.mjs) verifica siete originales de 1024 píxeles por su SHA-256. Se reduce el color en sRGB con la oclusión de poros. Cada archivo de relieve guarda dos componentes de normal OpenGL en rojo y verde y la rugosidad en azul, cuantizados y codificados sin submuestreo. No se incluye el mapa de metal de origen, casi nulo en las superficies oxidadas.
 
 Para reproducirlos con Node 24, curl e ImageMagick 7 basta con ejecutar `node scripts/costa/rande-cargadero.mjs /tmp/coto-originales /tmp/coto-mapas`. El primer directorio es una caché. El segundo recibe cinco WebP. Una copia con ImageMagick diferente puede variar en la compresión.
+
+## Monte y ciudad en la orilla opuesta
+
+[![Cangas, la franja de casas y los montes que la rodean, desde la ría](pruebas/bajo-rande/fotos/cangas-panorama.jpg)](https://commons.wikimedia.org/?curid=9896127)
+
+*Fotografía de referencia de Iago Pillado, 2008, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). La fotografía ilustra la escala de las viviendas frente al monte.*
+
+El [mapa de cobertura de Vigo](../public/geodata/rias-ladera.webp) se genera a partir de los datos de [edificios y arbolado ya incluidos](../GEODATA.md#relieve-y-foto-de-la-xunta). Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia. En la escena se combina con la ortofoto existente, obra derivada de PNOA Máxima Actualidad y los modelos de elevación, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es, IGN y Xunta de Galicia.
+
+- El [generador](../scripts/costa/relieve/rias-ladera.mjs) lee 36 pares de teselas. Agrupa 103.902 cuerpos edificados y 339.859 grupos de copas. Son las formas que se extrajeron del vuelo de alturas de 2009–2010 y la ortofoto de 2023. Un grupo puede contener varios árboles.
+- Cada píxel representa 32 m. La primera fila mira al norte. Rojo para tejados, verde para copas, azul para la zona con inventario. Es una estimación visual de la cubierta del suelo. Las fechas distintas de los vuelos y el tamaño de la celda impiden identificar una parcela o contar viviendas.
+- Para regenerarlo con Node 24 y FFmpeg, ejecutar `node scripts/costa/relieve/rias-ladera.mjs`. La comprobación compara los tres canales antes de escribir y después de decodificar el WebP sin pérdida. El fichero de 1024 × 1024 ocupa 277.366 bytes.
