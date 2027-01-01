@@ -221,7 +221,7 @@ export function norteEste(scene:T.Scene,far:Far,height:Height,sky:T.Color){
     // The rock takes the finish of the cliffs, over a photograph of one tone.
     const tone=new T.DataTexture(new Uint8Array([176,162,140,255]),1,1)
     tone.colorSpace=T.SRGBColorSpace;tone.needsUpdate=true
-    const mesh=new T.Mesh(bernatGeometry(),limestone(tone,{name:'bernat',islet:true,bare:true,pale:[.50,.455,.39],warm:[.44,.36,.275]},sky))
+    const mesh=new T.Mesh(bernatGeometry(),limestone(tone,{bare:true,pale:[.50,.455,.39],warm:[.44,.36,.275]},sky))
     mesh.name='Es Cap Bernat';mesh.castShadow=mesh.receiveShadow=true
     skyline.push({x:bernat.x,z:bernat.z,top:13,radius:9,color:0xa99a84},{x:bernat.x+2,z:bernat.z-2,top:27,radius:4,color:0xa99a84})
     place(mesh,bernat.x,bernat.z,9000)

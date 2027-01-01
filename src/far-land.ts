@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {fwidth,materialColor,max,mix,normalLocal,positionLocal,positionView,smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
 import {farField} from './far-field.ts'
 import {cragMeshes} from './far-crags.ts'
+import {cliffMeshes} from './cliffs.ts'
 import {drawFine,loadFine} from './far-fine.ts'
 import {dredge} from './formentera-site.ts'
 import {landCover,landTile} from './land-cover.ts'
@@ -30,7 +31,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
     ...(far.crags??[]).map(n=>fetched(n.name+'.bin').then(r=>r.arrayBuffer()))])
   const field=await farField(new Uint8Array(relief),fine,rock.map(r=>new Uint8Array(r)))
-  const {base,patches,crags}=field,cragAt=(x:number,z:number)=>crags.some(c=>c.contains(x,z))
+  const {base,patches,crags}=field,cliffs=crags.filter((_,i)=>far.crags![i].stone),cragAt=(x:number,z:number)=>crags.some(c=>c.contains(x,z))
   if(far.id==='eivissa')dredge(patches)
   // Before anything reads the relief: the fine lands take their place in it.
   const close=await loadFine(far,field),{height,peak}=close,lands=drawFine(scene,close.lands,sky)
@@ -102,8 +103,17 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const soil=deep.mul(mix(1,fine.mul(.5).add(.75),close.mul(green.oneMinus()))).mul(mix(ground.b,ground.g,green).mul(1.5).add(1))
     const textured=mix(soil,tuft.mul(ground.g.add(1)),clump.mul(.55))
     const body=mix(mix(textured,living,nearby.mul(.82)),mix(stone,scan.mul(wet),smoothstep(1500,350,positionView.length())),foot)
+    // The flight left the walls of the south of Formentera in their own shade:
+    // ochre limestone, furrowed from top to bottom, as its cliffs have.
+    let rock:typeof body=body
+    if(far.id==='eivissa'){
+      const along=q.x.mul(.8).add(q.z.mul(.6)),flute=texture(landTile('roca'),vec2(along.div(37),q.y.div(130))).b
+      const ochre=mix(vec3(.47,.37,.25),vec3(.36,.235,.125),smoothstep(.3,.7,broad)).mul(flute.mul(1.15).add(.45)).mul(fine.mul(.5).add(.75)).mul(wet)
+      const wall=smoothstep(.10,.24,rise.add(ragged.mul(.012))).mul(smoothstep(20600,21400,q.z)).mul(green.mul(.75).oneMinus())
+      rock=mix(body,ochre,wall.mul(.85))
+    }
     const rocky=showing.mul(nearby).max(foot).mul(sand.oneMinus())
-    m.colorNode=mix(body,beach,sand).mul(gain)
+    m.colorNode=mix(rock,beach,sand).mul(gain)
     m.normalNode=bentNormal(cover.push.mul(rocky.mul(.8).oneMinus()).add(face.bend.mul(rocky)))
     m.roughnessNode=damp.mul(foot).mul(.5).oneMinus()
     return m
@@ -177,6 +187,8 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
       const tri=(a:number,b:number,c:number)=>{if(pos[a*3+1]>0||pos[b*3+1]>0||pos[c*3+1]>0)list.push(a,b,c)}
       for(let j=0;j<span;j+=d)for(let i=0;i<span;i+=d){
         if(d===1&&[...inserts,...crags].some(p=>p.contains(west+(i+.5)*step,north+(j+.5)*step)))continue
+        // Cliffs are drawn from any distance, so nothing else may show there.
+        if(d>1&&cliffs.some(p=>p.contains(west+i*step,north+j*step)&&p.contains(west+(i+d)*step,north+(j+d)*step)))continue
         const a=j*stride+i,b=a+d,c=a+d*stride,e=c+d
         if(d===1||(i>0&&j>0&&i+d<span&&j+d<span)){tri(a,c,b);tri(b,c,e);continue}
         const mid=(a+e)/2
@@ -254,7 +266,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     tiles.push({cx:west+2048,cz:north+2048,update})
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
-  const outcrops=crags.map((c,i)=>cragMeshes(scene,c,far.crags![i],datum,loader,sky))
+  const outcrops=crags.map((c,i)=>{const own=far.crags![i],{stone}=own;return stone?cliffMeshes(scene,c,own.name,stone,sky,loader):cragMeshes(scene,c,own,datum,loader)})
   let lastX=Infinity,lastZ=Infinity
   function updateTerrain(x:number,z:number,level:number){
     datum.value=level

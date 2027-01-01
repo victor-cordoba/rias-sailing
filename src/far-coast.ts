@@ -20,6 +20,7 @@ import {santAntoni} from './antoni.ts'
 import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Work} from './far-works.ts'
 import {norteEste} from './norte-este.ts'
 import {formentera} from './formentera.ts'
+import {south} from './sur.ts'
 import {berths,besideFerry,cleared,siteObstacles} from './formentera-site.ts'
 import {far as chosen,geodata,type Far} from './world.ts'
 import type {Obstacle} from './navigation.ts'
@@ -155,15 +156,15 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     moored.add(b.sail?'vela':open&&b.tone%3?'barca':'motor',b.x,b.z,Math.atan2(-b.dx,-b.dz),b.size*(b.sail?1.05:1),b.tone)
   }
 
-  const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky)
+  const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
   const pueblo=far.id==='creus'?cadaques(scene,height,sky):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
   const coves=far.id==='creus'?calas(scene,height,sky):undefined
   const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined
-  const built=[...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
+  const built=[...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
   const casario=homes(scene,height,sky,far.tiles,built,pueblo&&((x,z)=>inQuarter(x,z)||inCove(x,z))),rocks=coastRocks(scene,height)
   // Grey heath and mastic on the schist of Creus, juniper and pine on Ibiza.
   const heath=scrub(scene,height,far.tiles,far.id==='creus'?[0xd6bf9c,0xb9a98a,0xe6cda6,0xc2ab86]:[0xc8b892,0xaba382,0xdac698,0xb5ad86])
-  const skyline:Skyline[]=[...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...pueblo?.skyline??[],...north?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
+  const skyline:Skyline[]=[...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...sur?.skyline??[],...pueblo?.skyline??[],...north?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
     casario(x,z,magnified)
     pueblo?.update(x,z,magnified)
@@ -172,6 +173,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     lights.update(x,z,magnified)
     heritage.update(x,z,magnified)
     known.update(x,z,magnified)
+    sur?.update(x,z,magnified)
     north?.update(x,z,magnified)
     coves?.update(x,z,magnified,level)
     levante?.update(x,z,magnified)

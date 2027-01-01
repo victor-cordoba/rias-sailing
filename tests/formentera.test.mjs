@@ -13,8 +13,8 @@ const buffer=async name=>{const b=await readFile(at(name));return b.buffer.slice
 test('Los faros, la torre y el molino pisan tierra y su luz sale de la torre',()=>{
   for(const [name,p] of Object.entries({penjats:site.penjats,pou:site.pou,torre:site.watchtower,savina:site.savinaLight}))
     assert.ok(height(p.x,p.z)>0,name+' está en el agua')
-  // Tagomago y sa Conillera también son propios, y los mira norte-este.test.mjs.
-  const own=eivissa.beacons.filter(b=>b.look==='own'&&!['Tagomago','Sa Conillera'].includes(b.name))
+  // Tagomago y sa Conillera se prueban en norte-este.test.mjs; La Mola y Barbaria, en sur.test.mjs.
+  const own=eivissa.beacons.filter(b=>b.look==='own'&&b.z<22000&&!['Tagomago','Sa Conillera'].includes(b.name))
   assert.equal(own.length,3)
   for(const b of own)assert.ok([site.penjats,site.pou,site.savinaLight].some(p=>Math.hypot(p.x-b.x,p.z-b.z)<4),b.name)
 })
