@@ -45,6 +45,18 @@ Revisión del 1 de enero de 2027 en `codex/bajo-rande`. Los tiempos de una **esc
 | Cangas y Náutico con el horizonte ya cargado | El monte y los barrios tenían el mismo tono a distancia. | [6eb700e6, cinco comparaciones](revisiones/rias-horizonte/monte/). Se usan la densidad real de arbolado y las cubiertas. En las muestras de cielo y agua la diferencia es cero. | Prueba visual en ambos motores. Las copas aún se repiten de cerca. |
 | Segunda pintura de un mismo fotograma en Baiona | El contador omitía 29 dibujos y 208 025 triángulos de la sombra del Oceanis. | [Guion](../scripts/qa/rande-referencias.mjs). Se espera un fotograma del navegador antes de medir. En la prueba WebGPU vuelven los 107 dibujos y 595 mil triángulos redondeados. | Es una corrección de medida. No se ha acelerado el render. |
 
+## De cubierta al agua en Rodas
+
+| Instante en la prueba | Qué se observó y por qué | Cambio y versión | Evidencia y estado |
+| --- | --- | --- | --- |
+| Inicio y parada, ocho vistas por motor | WebGPU avisaba al enviar la base del tripulante y la estela sin índices. | En `dd0cfff1` cada lote se oculta mientras está vacío. Se conservan las sombras y los objetos hijos. | [Revisión desde el agua](revisiones/rande-inmersion/). WebGPU pasa de 150 a 147 dibujos en reposo y de 100 a 98 en tres vistas desde la rueda, con JPEG idénticos en esas tres. Al arrancar vuelven los 7.545 índices de espuma. Repetido en WebGL 2. |
+| Segundo 27, a 60, 34 y 1 mm de la cresta | Una distancia única para todo el ojo dejaba una banda gris, teñía el cielo y aclaraba la arena. | En `e3a9e52f` se calculan las cuatro esquinas y el recorte de la cara superior e inferior. | [Tres pares de fotos](revisiones/rande-inmersion/#cuando-media-lente-está-en-el-agua). Diez alturas de control superadas al bajar en WebGL 2 y al subir en WebGPU. |
+| 2,21 s de la toma | La quilla parecía separada del casco. | Se midió el primer cruce real de la malla de agua en la columna al 40 % del ancho, sin alterar la quilla. | [Vídeo](revisiones/rande-inmersion/inmersion.mp4). La cresta pasa a 5 cm de la cámara en la fila al 55 % de la altura. Oclusión comprobada en el fotograma 53. |
+| 2,50 y 2,54 s | Una cuadrícula cortaba la luz bajo la ola al restar coordenadas lejanas en precisión simple. | En `d531d8b4` el rayo se orienta desde el espacio de la cámara. | [Detalle del fotograma 61](revisiones/rande-inmersion/luz-61.webp). En el mismo recorte quedan tres cambios aislados por fotograma frente a 661 y 454. Medido en JPEG de WebGL 2. |
+| Del aire al agua y vuelta | El oído permanecía en cubierta aunque la cámara se sumergiera. | En `be3ed2af` manda la misma altura sobre la ola que en la imagen. | [Medición a dos frecuencias](revisiones/rande-inmersion/#el-oído-baja-con-el-ojo). Comprobado en Chromium a 44,1 y 48 kHz. Pendiente escuchar en el dispositivo. |
+
+La revisión de movimiento y luz de los cuatro segundos se hizo sobre hojas de contacto de los 96 fotogramas y recortes. El sonido se midió en la señal. La [comparativa con fotos reales](revisiones/rande-inmersion/#mirar-desde-abajo) muestra qué luz se buscaba.
+
 ## Cómo repetirlo
 
 Ejecutar en dos directorios vacíos desde la raíz, con Node 24, las dependencias de `npm ci` y la ruta del navegador en `CHROME_PATH`. Se puede añadir el nombre de una o varias vistas al final.
