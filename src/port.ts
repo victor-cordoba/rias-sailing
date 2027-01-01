@@ -1162,7 +1162,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       home.put(pick(walls),0,(top+low-1)/2,0,w,top-low+1,d,'house')
       const roof=pick(clay),slope=.36,half=(d/2+.6)
       home.put(stone,0,top+.14,0,w+.45,.32,d+.35)
-      for(const side of [-1,1]){
+      // add() skips the check in put(). Keep the colour draw in the seed
+      // sequence, but leave these roofs out with their walls in trace mode.
+      if(!traced)for(const side of [-1,1]){
         const q=home.at(0,side*half/2)
         pose.position.set(q.x,top+.25+half*Math.tan(slope)/2,q.z)
         pose.rotation.set(slope*side,az,0,'YXZ')
