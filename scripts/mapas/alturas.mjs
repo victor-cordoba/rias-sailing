@@ -4,7 +4,8 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {farField} from '../../src/far-field.ts'
 import {creus} from '../../src/world-creus.ts'
 import {eivissa} from '../../src/world-eivissa.ts'
-const [id,out,...tiles]=process.argv.slice(2),far={creus,eivissa}[id],{bounds}=far
+import {brava} from '../../src/world-brava.ts'
+const [id,out,...tiles]=process.argv.slice(2),far={creus,eivissa,brava}[id],{bounds}=far
 const at=name=>new URL('../../public/geodata/'+id+'/'+name,import.meta.url)
 const field=await farField(new Uint8Array(readFileSync(at('relieve.bin'))),readFileSync(at('finos.txt'),'utf8'),(far.crags??[]).map(c=>new Uint8Array(readFileSync(at(c.name+'.bin')))),(far.strips??[]).map(name=>({name,bytes:new Uint8Array(readFileSync(at(name)))})))
 function write(name,x0,z0,step,w,h){

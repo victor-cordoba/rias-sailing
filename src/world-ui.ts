@@ -6,7 +6,8 @@ import {far,openWorld,world,worlds,type WorldId} from './world.ts'
 const notes:Record<WorldId,string>={
   rias:'La ría de Vigo, las Cíes y Baiona, con regatas y escuela',
   creus:'Cadaqués, el cabo y el golfo de Roses',
-  eivissa:'Es Vedrà, Dalt Vila y la arena de Formentera'
+  eivissa:'Es Vedrà, Dalt Vila y la arena de Formentera',
+  brava:'Begur, Calella, Llafranc y Palamós'
 }
 /** Races, tours and lessons are laid out on the Rías. */
 const only=['tours','open-tours','regatta','open-course','open-per','open-skies','open-drills','real-weather','real-now']

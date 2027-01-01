@@ -4,7 +4,7 @@ import {coastRocks} from './coast-rocks.ts'
 import {scrub} from './far-scrub.ts'
 import {stoneMap,outcrop} from './granite.ts'
 import {mooredFleet} from './moored-fleet.ts'
-import {beachPeople} from './beach-people.ts'
+import {beachPeople,within} from './beach-people.ts'
 import {tidy} from './calas-vida.ts'
 import {berthing} from './norte/berthing.ts'
 import {fittings,freeboard,pierGeometry,pontoonGeometries,pontoonMaterial,pontoonRange,walkway,type PontoonKind} from './pontoon.ts'
@@ -23,6 +23,8 @@ import {borderLife} from './creus-frontera-vida.ts'
 import {creusPueblos} from './creus-pueblos.ts'
 import {coleraPort,inTown} from './creus-pueblos-site.ts'
 import {creusVias} from './creus-vias.ts'
+import {costaBrava} from './brava.ts'
+import {beaches as bravaSands,inBrava,jetties as bravaJetties} from './brava-site.ts'
 import {loadTown,town} from './eivissa-town.ts'
 import {port} from './eivissa-port.ts'
 import {santAntoni} from './antoni.ts'
@@ -47,7 +49,7 @@ export const worksOf=async():Promise<Work[]>=>{
     const r=await fetch(stamped(geodata+'obras.json'))
     if(!r.ok)throw Error(String(r.status))
     const works=await r.json() as Work[]
-    return chosen?.id==='creus'?[...works,...coleraPort]:works
+    return chosen?.id==='creus'?[...works,...coleraPort]:chosen?.id==='brava'?[...works,...bravaJetties]:works
   }catch{console.warn('Sin muelles en este mapa');return []}
 }
 
@@ -198,11 +200,12 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   const border=far.id==='creus'?creusFrontera(scene,height):undefined,estartit=far.id==='creus'?creusSur(scene,height):undefined,towns=far.id==='creus'?creusPueblos(scene,height,sky):undefined,railway=far.id==='creus'?creusVias(scene,height):undefined
   const coves=far.id==='creus'?calas(scene,height,sky):undefined
   const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined,west=far.id==='eivissa'?poniente(scene,height,sky,{moored,people,obstacles}):undefined,norte=far.id==='eivissa'?tramuntana(scene,height,sky,people):undefined,este=far.id==='eivissa'?levanteMigjorn(scene,height,sky,people):undefined
-  const built=[...este?.pads??[],...norte?.pads??[],...west?.pads??[],...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...border?.pads??[],...estartit?.pads??[],...railway?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
-  const casario=homes(scene,height,sky,far.tiles,built,pueblo&&((x,z)=>inQuarter(x,z)||inCove(x,z)||inTown(x,z))),rocks=coastRocks(scene,height,far.id==='eivissa'?tidy:undefined)
+  const brava=far.id==='brava'?costaBrava(scene,height,sky,people,moored):undefined,sanded=(x:number,z:number)=>bravaSands.some(b=>within(b.sand,x,z))
+  const built=[...brava?.pads??[],...este?.pads??[],...norte?.pads??[],...west?.pads??[],...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...border?.pads??[],...estartit?.pads??[],...railway?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
+  const casario=homes(scene,height,sky,far.tiles,built,pueblo&&((x,z)=>inQuarter(x,z)||inCove(x,z)||inTown(x,z))||brava&&inBrava),rocks=coastRocks(scene,height,far.id==='eivissa'?tidy:brava?sanded:undefined)
   // Grey heath and mastic on the schist of Creus, juniper and pine on Ibiza.
   const heath=scrub(scene,height,far.tiles,far.id==='creus'?[0xd6bf9c,0xb9a98a,0xe6cda6,0xc2ab86]:[0xc8b892,0xaba382,0xdac698,0xb5ad86])
-  const skyline:Skyline[]=[...este?.skyline??[],...norte?.skyline??[],...west?.skyline??[],...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...sur?.skyline??[],...pueblo?.skyline??[],...north?.skyline??[],...border?.skyline??[],...estartit?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
+  const skyline:Skyline[]=[...brava?.skyline??[],...este?.skyline??[],...norte?.skyline??[],...west?.skyline??[],...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...sur?.skyline??[],...pueblo?.skyline??[],...north?.skyline??[],...border?.skyline??[],...estartit?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
     casario(x,z,magnified)
     pueblo?.update(x,z,magnified)
@@ -217,6 +220,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     estartit?.update(x,z,magnified)
     towns?.update(x,z,magnified)
     railway?.update(x,z,magnified)
+    brava?.update(x,z,magnified)
     coves?.update(x,z,magnified,level)
     levante?.update(x,z,magnified)
     west?.update(x,z,magnified)
