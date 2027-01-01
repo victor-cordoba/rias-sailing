@@ -535,6 +535,18 @@ Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca
 5. `pads`: círculos donde los edificios sacados del vuelo dejan sitio a los tuyos. `rocks`: choques sueltos sin obra.
 6. Pasa `node --experimental-strip-types --test tests/norte.test.mjs`. Comprueba archivos, nombres, costura y que a cada salida se llega navegando desde la ría de Vigo.
 
+### Playas con gente y puertos pequeños
+
+| Qué | De dónde sale |
+| --- | --- |
+| Contorno de 538 playas de las Rías y 19 de Formentera | © colaboradores de OpenStreetMap, ODbL 1.0 (`natural=beach`, consultado el 1-1-2027), recortado a la arena seca de la foto: ortofoto de 2023 de la Xunta y PNOA-MA del IGN (CC BY 4.0 scne.es). Lo hace [playas.py](scripts/costa/playas.py), con las alturas de [playas-alturas.mjs](scripts/costa/playas-alturas.mjs). Rodas y Ses Illetes se trazaron a mano |
+| Barcos fondeados | Ortofoto de 2023, uno a uno ([rias-vida-site.ts](src/rias-vida-site.ts)). Los de Rodas siguen dos fotografías de Flickr |
+| Pantalanes de Moaña, O Con, Bueu, Beluso y Punta Lagoa | © colaboradores de OpenStreetMap, ODbL 1.0, comprobados sobre la foto ([morrazo.ts](src/norte/morrazo.ts)) |
+| Muelles, diques, naves y barcos abarloados de esos puertos | Ortofoto de 2023 |
+| Agua de sus dársenas | [morrazo-ground.ts](src/norte/morrazo-ground.ts) devuelve al mar los vértices del relieve de 32 m que eran muelle o sombra de muelle |
+
+Son recreación cuánta gente va a cada playa, las boyas de baño de Silgar y Baltar, el barco de cada plaza y las fachadas de las naves.
+
 ### Sanxenxo, Portonovo, Raxó y A Lanzada
 
 | Qué | De dónde sale |

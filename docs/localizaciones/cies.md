@@ -29,6 +29,23 @@ Las islas fueron la primera prueba de realismo: granito, pinar, arena clara y ag
 
 **Cómo se trabajó.** Víctor hizo diez fotos de la playa. Sirvieron para mirar el color de la arena, la forma del muelle y el sitio de la caseta. No están en el juego ni en este repositorio. Las rocas son escaneos de Poly Haven con licencia CC0, y el bosque sigue el borde que se ve en la foto aérea.
 
+## Gente y barcos en Rodas y San Martiño
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/cies/rodas-agua-foto.jpg"><img src="img/cies/rodas-agua-foto.jpg" alt="Foto real: tunante80, CC BY-SA 2.0. Recortada y reducida"></a><br><sub>Foto real: tunante80, CC BY-SA 2.0. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/cies/rodas-agua-juego.jpg"><img src="img/cies/rodas-agua-juego.jpg" alt="En el juego: gente en la arena y en la orilla, y barcos fondeados"></a><br><sub>En el juego: gente en la arena y en la orilla, y barcos fondeados</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/cies/rodas-foto.jpg"><img src="img/cies/rodas-foto.jpg" alt="Foto real: Ignorant Walking, CC BY 2.0. Recortada y reducida"></a><br><sub>Foto real: Ignorant Walking, CC BY 2.0. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/cies/rodas-juego.jpg"><img src="img/cies/rodas-juego.jpg" alt="En el juego: la ensenada desde lo alto"></a><br><sub>En el juego: la ensenada desde lo alto</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** La arena seca se lee en la foto aérea, tramo a tramo, y ahí se reparte la gente. Los doce barcos de San Martiño están donde los pilló el vuelo de 2023. En Rodas aquel día casi no había ninguno, así que el grupo del embarcadero sigue las dos fotos de arriba.
+
+**Qué es supuesto.** Cuánta gente hay, dónde se sienta cada uno y qué barco es cada cual. De lejos, a los veleros del juego no se les ve el palo.
+
 ## Las Cíes por fuera
 
 <table>

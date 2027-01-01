@@ -44,9 +44,18 @@ Todas están recortadas y reducidas, y algunas llevan un rótulo encima. Cada ve
 | [eivissa/espalmador-foto.jpg](img/eivissa/espalmador-foto.jpg) | [Formentera. L'Espalmador. Vista de la torre.jpg](https://commons.wikimedia.org/wiki/File:Formentera._L%27Espalmador._Vista_de_la_torre.jpg) | Joan Gené | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [eivissa/savina-faro-foto.jpg](img/eivissa/savina-faro-foto.jpg) | [La llegada (2564182452).jpg](https://commons.wikimedia.org/wiki/File:La_llegada_%282564182452%29.jpg) | Iker Cortabarria | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 
+## Fotos de Flickr
+
+Recortadas y reducidas. Cada versión conserva la licencia de su original.
+
+| Archivo | Original | Autor | Licencia |
+| --- | --- | --- | --- |
+| [cies/rodas-agua-foto.jpg](img/cies/rodas-agua-foto.jpg) | [Ver en Flickr](https://www.flickr.com/photos/129023874@N06/17679558275) | tunante80 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| [cies/rodas-foto.jpg](img/cies/rodas-foto.jpg) | [Ver en Flickr](https://www.flickr.com/photos/19599543@N00/8427178517) | Ignorant Walking | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
 ## Fotos aéreas
 
-Las de Baiona, las bateas, Vilagarcía, Vilaxoán, Carril, Cortegada, Cabo de Cruz, A Pobra, Rianxo, Muros y Portosín son recortes de la ortofoto de 2023. **Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.**
+Las de Baiona, las bateas, Vilagarcía, Vilaxoán, Carril, Cortegada, Cabo de Cruz, A Pobra, Rianxo, Muros, Portosín, Moaña, Bueu y Beluso son recortes de la ortofoto de 2023. **Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.**
 
 ## Fotos que no están
 
