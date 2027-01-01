@@ -14,7 +14,9 @@ export type Shore={
   sea:string,
   origin:{lat:number,lon:number},
   /** Whole tiles of 4096 m, in metres from the origin. */
-  bounds:{x:number,z:number,width:number,depth:number}
+  bounds:{x:number,z:number,width:number,depth:number},
+  /** Corner of tile 0-0, if the map has grown north or west since. */
+  net?:Spot
 }
 export type Far=Shore&{
   starts:{name:string,x:number,z:number,look:number,course?:number}[],

@@ -13,6 +13,7 @@ import {heathColour} from './martino-land.ts'
 import {reliefShade} from './relief.ts'
 import {ridgeScreen} from './ridge.ts'
 import {stamped} from './assets.ts'
+import {tileAt} from './sheets.ts'
 import {geodata,world,type Far} from './world.ts'
 import type {Grid} from './height-field.ts'
 import type {Photo} from './chart-view.ts'
@@ -185,7 +186,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   }
 
   function tile(col:number,row:number){
-    const west=x0+col*step,north=z0+row*step,name=col/span+'-'+row/span,stride=span+1,count=stride*stride
+    const west=x0+col*step,north=z0+row*step,name=tileAt(west,north),stride=span+1,count=stride*stride
     const inserts=patches.filter(p=>p.x0>=west&&p.east<=west+4096&&p.z0>=north&&p.south<=north+4096)
     let present=false
     for(let j=0;j<=span&&!present;j++)for(let i=0;i<=span;i++)if(heights[(row+j)*width+col+i]>0){present=true;break}
@@ -305,7 +306,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   }
   function detailAt(x:number,z:number):{tile:string,step:number|undefined,loaded:number}{
     if(cragAt(x,z))return {tile:'roca',step:2,loaded}
-    const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096),spacing=levels.get(tile)
+    const tile=tileAt(x,z),spacing=levels.get(tile)
     return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }
   function ridge(eye:T.Vector3){

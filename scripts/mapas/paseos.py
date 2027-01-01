@@ -61,7 +61,6 @@ def dentro(x, z, p):
 def main():
     mapa = MAPAS[sys.argv[1]]
     carpeta = Path(__file__).resolve().parents[2] / 'public/geodata' / sys.argv[1]
-    x0, z0 = {'creus': (-16384, -12288), 'eivissa': (-22528, -24576)}[sys.argv[1]]
     destino = carpeta / 'paseos.json'
     # Repetido, parte de las palmeras que ya había: sus árboles ya no están.
     antes = json.loads(destino.read_text())['palmeras'] if destino.exists() else []
@@ -75,14 +74,14 @@ def main():
                 continue
             palmas.append((x, z, 7.5))
     for f in sorted(carpeta.glob('arboles-*.bin')):
-        i, j = map(int, f.stem.split('-')[1:])
+        x1, z1 = mapa.esquina(f.stem.split('-', 1)[1])
         d = f.read_bytes()
         n = struct.unpack_from('<I', d, 4)[0]
         quedan = []
         for k in range(n):
             s = d[8 + 6 * k:14 + 6 * k]
             x, z, h, _ = struct.unpack('<HHBB', s)
-            x, z, h = x0 + i * 4096 + x / 10, z0 + j * 4096 + z / 10, h / 4
+            x, z, h = x1 + x / 10, z1 + z / 10, h / 4
             if any(lejos(x, z, p) < 13 for p in PASEOS[sys.argv[1]]):
                 if all(math.hypot(x - p, z - q) > 3.5 for p, q, _ in palmas):
                     palmas.append((x, z, max(5.5, min(13, h))))
