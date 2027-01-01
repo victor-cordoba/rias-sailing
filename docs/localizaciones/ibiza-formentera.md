@@ -4,11 +4,11 @@
 
 ![Un J/80 navega hacia Es Vedrà con la puesta de sol](img/eivissa/portada.jpg)
 
-El segundo mapa del Mediterráneo: veintiocho salidas, de Portinatx al cap de Barbaria.
+El segundo mapa del Mediterráneo: treinta y tres salidas, de Portinatx al cap de Barbaria.
 
 **Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa).
 
-[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [La costa de poniente](#la-costa-de-poniente) · [La costa de tramuntana](#la-costa-de-tramuntana) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
+[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [La costa de poniente](#la-costa-de-poniente) · [La costa de tramuntana](#la-costa-de-tramuntana) · [Levante y migjorn](#levante-y-migjorn) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
 
 ## Es Vedrà
 
@@ -95,6 +95,33 @@ Cala Salada tiene su casa rosa, los muelles bajos de piedra y los barcos fondead
 **Qué es supuesto.** La roca de menos de 20 metros, las puertas y colores de los varaderos, los balcones, los huecos del hotel a medias, el alzado del faro viejo de Punta Grossa y la gente de las playas.
 
 **Qué falta.** El pinar es bastante más espeso en la realidad, sobre todo en Cala Sant Vicent. Faltan ahí la fila de varaderos rojizos del extremo norte de la playa y, en todas, los chiringuitos.
+
+## Levante y migjorn
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/llonga-foto.jpg"><img src="img/eivissa/llonga-foto.jpg" alt="Foto real: Saoro, dominio público. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Calallonga.JPG">Saoro</a>, <a href="https://creativecommons.org/publicdomain/mark/1.0/">dominio público</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/llonga-juego.jpg"><img src="img/eivissa/llonga-juego.jpg" alt="Cala Llonga, en el juego"></a><br><sub>Cala Llonga, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/sol-foto.jpg"><img src="img/eivissa/sol-foto.jpg" alt="Foto real: Saoro, dominio público. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Soldenserra.JPG">Saoro</a>, <a href="https://creativecommons.org/publicdomain/mark/1.0/">dominio público</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/sol-juego.jpg"><img src="img/eivissa/sol-juego.jpg" alt="Sol d’en Serra, en el juego"></a><br><sub>Sol d’en Serra, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/mastella-foto.jpg"><img src="img/eivissa/mastella-foto.jpg" alt="Foto real: Gerda Arendt, CC0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Fish_restaurant_on_the_beach%2C_Cala_Mastella%2C_Ibiza.jpg">Gerda Arendt</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/mastella-juego.jpg"><img src="img/eivissa/mastella-juego.jpg" alt="Cala Mastella, en el juego"></a><br><sub>Cala Mastella, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/sa-caleta.jpg"><img src="img/eivissa/sa-caleta.jpg" alt="Sa Caleta, con sus treinta varaderos"></a><br><sub>Sa Caleta, con sus treinta varaderos</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/es-jondal.jpg"><img src="img/eivissa/es-jondal.jpg" alt="Es Jondal"></a><br><sub>Es Jondal</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** La franja de relieve de 2 metros baja por el este, de Cala Sant Vicent a la ciudad, y cubre el sur entre Es Cubells y Ses Salines. Las casetas de Pou des Lleó, Porroig y Sa Caleta, los muelles de piedra, los restaurantes y las terrazas están donde se ven en la ortofoto de 2023. Hay gente en once playas, tumbada, de pie y en el agua.
+
+**Qué es supuesto.** Las alturas de las terrazas, las ventanas, las mesas, las barcas sueltas, la gente y la roca de menos de 20 metros.
+
+**Qué falta.** El pinar de Cala Llonga es más ralo que el real, y los hoteles tienen la planta y la altura medidas, pero la fachada común a todo el mapa.
 
 ## Dalt Vila y el puerto
 
