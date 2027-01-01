@@ -15,7 +15,7 @@ type Height=(x:number,z:number)=>number
 type V2=[number,number]
 
 /** Pieces placed in the axes of a building: u across, v along, y up. */
-function frame(x:number,z:number,turn:number){
+export function frame(x:number,z:number,turn:number){
   const k=kit(),c=Math.cos(turn),s=Math.sin(turn)
   const put=(g:T.BufferGeometry,m:T.Material,u:number,y:number,v:number,spin=0)=>k.add(g,m,x+u*c+v*s,y,z-u*s+v*c,turn+spin)
   const box=(m:T.Material,w:number,h:number,d:number,u:number,y:number,v:number,spin=0)=>put(new T.BoxGeometry(w,h,d),m,u,y,v,spin)
@@ -34,13 +34,13 @@ function frame(x:number,z:number,turn:number){
   return {...k,put,box,carry,gable}
 }
 /** Pointed window or door, flat, looking along +z. */
-function lancet(w:number,h:number){
+export function lancet(w:number,h:number){
   const s=new T.Shape(),r=w/2
   s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h-w*.9);s.quadraticCurveTo(r*.95,h-w*.35,0,h);s.quadraticCurveTo(-r*.95,h-w*.35,-r,h-w*.9)
   return new T.ExtrudeGeometry(s,{depth:.16,bevelEnabled:false,curveSegments:5})
 }
 /** Flat-faced drum of n sides, with a side looking along the axes. */
-const drum=(top:number,foot:number,h:number,n=8)=>{
+export const drum=(top:number,foot:number,h:number,n=8)=>{
   const g=new T.CylinderGeometry(top,foot,h,n).rotateY(Math.PI/n).translate(0,h/2,0).toNonIndexed()
   g.computeVertexNormals()
   return g

@@ -54,14 +54,16 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     show(s.map,photo)
     return s
   }
-  const shade=new T.DataTexture(reliefShade(base),width,rows,T.RedFormat)
+  const shade=new T.DataTexture(reliefShade({...base,land:heights.map(h=>Math.max(0,h))}),width,rows,T.RedFormat)
   shade.magFilter=shade.minFilter=T.LinearFilter
   shade.unpackAlignment=1
   shade.needsUpdate=true
   const relieved=texture(shade,vec2(positionLocal.x.sub(x0).div(step).add(.5).div(width),positionLocal.z.sub(z0).div(step).add(.5).div(rows))).r
   const gain=mix(1,relieved,smoothstep(520,1380,positionView.length()))
   // Schist in Creus, pale limestone in Ibiza, both bare at the waterline.
-  const bare=far.id==='creus'?vec3(.235,.20,.163):vec3(.41,.335,.24)
+  // South of L'Escala the Montgrí is limestone again.
+  const montgri=smoothstep(17900,18900,positionLocal.z)
+  const bare=far.id==='creus'?mix(vec3(.235,.20,.163),vec3(.43,.385,.31),montgri):vec3(.41,.335,.24)
   function ground(map:T.Texture){
     const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
     const photo=materialColor.rgb,cover=landCover(photo),light=photo.dot(vec3(.3,.6,.1))
@@ -92,7 +94,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const creus=far.id==='creus',face=rockFace('esquisto',creus?{broad:23,fine:5.2,dip:.62,lean:true}:{broad:17,fine:4.6,dip:.03,lean:true})
     const rusty=smoothstep(.50,.72,face.blotch.add(face.mass.sub(.5).mul(.5)))
     const south=smoothstep(7500,10500,q.z),buff=mix(vec3(.325,.265,.190),vec3(.36,.195,.085),south.mul(.6).add(.2).mul(smoothstep(.02,.16,rise)).add(rusty.mul(.35)).min(1))
-    const scan=(creus?mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)):buff).mul(face.tint)
+    const scan=(creus?mix(mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)),mix(vec3(.36,.325,.265),vec3(.36,.25,.15),rusty.mul(.4)),montgri):buff).mul(face.tint)
     const steep=smoothstep(.05,.20,rise.add(ragged.mul(.02)))
     const wild=max(green,steep).max(smoothstep(.22,.10,light))
     const scrub=heathColour().mul(far.id==='creus'?vec3(1.05,1.12,.86):vec3(1.0,1.16,.80))
@@ -294,7 +296,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     tiles.push({cx:west+2048,cz:north+2048,update})
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
-  const outcrops=crags.map((c,i)=>{const own=far.crags![i],{stone}=own;return stone?cliffMeshes(scene,c,own.name,stone,sky,loader):cragMeshes(scene,c,own,datum,loader)})
+  const outcrops=crags.map((c,i)=>{const own=far.crags![i],{stone}=own;return stone?cliffMeshes(scene,c,own.name,stone,sky,loader,own.small):cragMeshes(scene,c,own,datum,loader)})
   let lastX=Infinity,lastZ=Infinity
   function updateTerrain(x:number,z:number,level:number){
     datum.value=level

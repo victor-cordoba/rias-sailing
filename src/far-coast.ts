@@ -4,6 +4,7 @@ import {coastRocks} from './coast-rocks.ts'
 import {scrub} from './far-scrub.ts'
 import {stoneMap,outcrop} from './granite.ts'
 import {mooredFleet} from './moored-fleet.ts'
+import {beachPeople} from './beach-people.ts'
 import {berthing} from './norte/berthing.ts'
 import {fittings,freeboard,pierGeometry,pontoonGeometries,pontoonMaterial,pontoonRange,walkway,type PontoonKind} from './pontoon.ts'
 import {stamped} from './assets.ts'
@@ -15,6 +16,8 @@ import {calas} from './calas.ts'
 import {inCove} from './calas-site.ts'
 import {creusNorte} from './creus-norte.ts'
 import {creusFrontera} from './creus-frontera.ts'
+import {creusSur} from './creus-sur.ts'
+import {southBeaches} from './creus-sur-vida.ts'
 import {loadTown,town} from './eivissa-town.ts'
 import {port} from './eivissa-port.ts'
 import {santAntoni} from './antoni.ts'
@@ -174,16 +177,18 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
 
   if(freus)moored.add('ferry-rapido',fastShip.x,fastShip.z,Math.atan2(-fastShip.dx,-fastShip.dz),fastShip.length,0)
 
-  const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
+  const people=beachPeople(scene,height)
+  if(far.id==='creus')southBeaches(people)
+  const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky,people),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
   const pueblo=far.id==='creus'?cadaques(scene,height,sky,moored):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
-  const border=far.id==='creus'?creusFrontera(scene,height):undefined
+  const border=far.id==='creus'?creusFrontera(scene,height):undefined,estartit=far.id==='creus'?creusSur(scene,height):undefined
   const coves=far.id==='creus'?calas(scene,height,sky):undefined
   const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined
-  const built=[...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...border?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
+  const built=[...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...border?.pads??[],...estartit?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
   const casario=homes(scene,height,sky,far.tiles,built,pueblo&&((x,z)=>inQuarter(x,z)||inCove(x,z))),rocks=coastRocks(scene,height)
   // Grey heath and mastic on the schist of Creus, juniper and pine on Ibiza.
   const heath=scrub(scene,height,far.tiles,far.id==='creus'?[0xd6bf9c,0xb9a98a,0xe6cda6,0xc2ab86]:[0xc8b892,0xaba382,0xdac698,0xb5ad86])
-  const skyline:Skyline[]=[...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...sur?.skyline??[],...pueblo?.skyline??[],...north?.skyline??[],...border?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
+  const skyline:Skyline[]=[...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...sur?.skyline??[],...pueblo?.skyline??[],...north?.skyline??[],...border?.skyline??[],...estartit?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
     casario(x,z,magnified)
     pueblo?.update(x,z,magnified)
@@ -195,6 +200,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     sur?.update(x,z,magnified)
     north?.update(x,z,magnified)
     border?.update(x,z,magnified)
+    estartit?.update(x,z,magnified)
     coves?.update(x,z,magnified,level)
     levante?.update(x,z,magnified)
     for(const l of local)l.update(x,z,magnified,level)
@@ -211,5 +217,5 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
       far.visible=!near.visible&&away<(magnified?5000:2400)
     }
   }
-  return {skyline,update,rock,moored}
+  return {skyline,update,rock,people,moored:{...moored,update(camera:T.PerspectiveCamera,level:number){moored.update(camera,level);people.update(camera,level)}}}
 }

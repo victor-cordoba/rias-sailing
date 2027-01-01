@@ -580,7 +580,7 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 
 | Mapa | Origen | Extensión | Teselas con foto |
 | --- | --- | --- | --- |
-| Cap de Creus | 42,285 N, 3,285 E | 24,6 × 28,7 km | 18 |
+| Cap de Creus | 42,285 N, 3,285 E | 24,6 × 49,2 km | 26 |
 | Ibiza y Formentera | 38,92 N, 1,41 E | 45,1 × 57,3 km | 62 |
 
 - **Relieve.** MDT05 y MDT02 del IGN (WCS), CC BY 4.0 scne.es. Malla general de 32 m (`relieve.bin`) y detalles de 8 m (`finos.txt`). Los huecos a cero del MDT02 se rellenan con el MDT05.
@@ -606,6 +606,18 @@ Las teselas `1-n1` y `1-n2` alargan el mapa 8,2 km al norte, hasta pasar Cerbèr
 - **Casas que OpenStreetMap no tiene**, 84 entre Grifeu y Llançà y una en `1-n1`: planta y altura estimada de Microsoft GlobalMLBuildingFootprints, CDLA Permissive 2.0, con [faltan.py](scripts/mapas/faltan.py), que va el último.
 
 Lo hace [creus_frontera.py](scripts/mapas/creus_frontera.py); su cabecera da el orden y las consultas. Cose las filas nuevas a los archivos que ya había: no rehace el sur.
+
+### Del golfo de Roses a las Medes
+
+Cinco filas más, de la 5 a la 9, alargan el mapa 20,5 km al sur: 24,6 × 49,2 km en total y 26 teselas con tierra. Lo que había al norte de Z 8192 no cambia: el relieve coincide en 465.000 puntos.
+
+- **Relieve, foto, costa, casas y muelles**: las mismas fuentes que el resto. Cap Castell, el cap de la Barra y las Medes (`castell`, `barra` y `medes`, `.bin` y `.webp`) tienen relieve de 2 m del LiDAR de 1 m del ICGC, CC BY 4.0, tomado del modelo con todo donde la foto enseña peña. `-lejos.webp` es la misma foto en pequeño, para más de 4 km.
+- **Fondo**: `fondo-sur.webp`, EMODnet, solo se baja al acercarse a Z 8192.
+- **Edificios propios**, en [creus-sur-site.ts](src/creus-sur-site.ts): plantas de OpenStreetMap y de la foto aérea, alturas del LiDAR y alzados mirando fotografías de Wikimedia Commons que no se usan en el juego. Ventanas, almenas, campanas y reloj son supuestos.
+- **Retoques**: fuera las rocas que eran sombrillas, una escollera enterrada, los dedos de los pantalanes y los árboles de la Meda Gran lejos del faro.
+- **Falta**: el túnel de la Roca Foradada, que un relieve de una sola altura no puede llevar.
+
+Lo hace [creus_sur.py](scripts/mapas/creus_sur.py); su cabecera da el orden y las consultas.
 
 En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto aérea y del LiDAR. Ventanas, puertas, detalles de la iglesia y de la lonja de Port de la Selva son supuestos.
 

@@ -21,7 +21,7 @@ function slope({width:w,rows:h,step,surface:y}:Grid,i:number,j:number){
 /** One sample in how many, by distance to the boat in metres. */
 export const detail=(away:number)=>away<400?1:away<1150?2:4
 
-export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>,sky:T.Color,loader:T.TextureLoader){
+export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>,sky:T.Color,loader:T.TextureLoader,small=false){
   type Square={a:number,b:number,w:number,h:number,x:number,z:number,meshes:Map<number,T.Mesh>,shown:number}
   const {surface:y,width:W,rows:R,x0,z0,step}=g,squares:Square[]=[]
   for(let b=0;b<R-1;b+=side)for(let a=0;a<W-1;a+=side){
@@ -31,10 +31,23 @@ export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlac
     if(dry)squares.push({a,b,w,h,x:x0+step*(a+(w-1)/2),z:z0+step*(b+(h-1)/2),meshes:new Map(),shown:0})
   }
   const all:Square={a:0,b:0,w:W,h:R,x:(g.x0+g.east)/2,z:(g.z0+g.south)/2,meshes:new Map(),shown:0}
-  let crack:ReturnType<typeof clefts>|undefined,material:T.Material|undefined
+  let crack:ReturnType<typeof clefts>|undefined
+  const materials=new Map<string,T.Material>()
+  /** Beyond 4 km a small copy of the photograph does, where there is one. */
+  function skin(file:string){
+    if(!materials.has(file)){
+      const map=loader.load(stamped(geodata+file+'.webp'))
+      map.colorSpace=T.SRGBColorSpace
+      map.anisotropy=8
+      // The scans of the rock stay out of the card until it is near.
+      materials.set(file,file===name?limestone(map,stone,sky):new T.MeshStandardMaterial({map,roughness:1,color:0xd6d2ca}))
+    }
+    return materials.get(file)!
+  }
   /** Each level carries only the samples it draws: most squares are far. */
-  function build({a,b,w:wide,h:deep}:Square,d:number){
-    crack??=clefts(g)
+  function build(square:Square,d:number){
+    const {a,b,w:wide,h:deep}=square,plain=small&&square===all
+    if(!plain)crack??=clefts(g)
     // The last step falls short where a side is not a multiple of it.
     const stops=(n:number)=>{const s=[];for(let i=0;i<n-1;i+=d)s.push(i);s.push(n-1);return s}
     const us=stops(wide),vs=stops(deep),w=us.length,h=vs.length,n=w*h,rim:number[]=[]
@@ -48,7 +61,7 @@ export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlac
       pos.set([x0+step*i,y[c]-(k<n?0:6),z0+step*j],3*k)
       nor.set([-dx/l,1/l,-dz/l],3*k)
       uv.set([i/(W-1),1-j/(R-1)],2*k)
-      cleft[k]=crack(i,j,l)
+      if(crack&&!plain)cleft[k]=crack(i,j,l)
     }
     const list:number[]=[],up=(k:number)=>pos[3*k+1]
     const tri=(a:number,b:number,c:number)=>{if(up(a)>0||up(b)>0||up(c)>0)list.push(a,b,c)}
@@ -75,13 +88,7 @@ export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlac
   function show(s:Square,d:number){
     if(s.shown===d)return
     if(d&&!s.meshes.has(d)){
-      if(!material){
-        const map=loader.load(stamped(geodata+name+'.webp'))
-        map.colorSpace=T.SRGBColorSpace
-        map.anisotropy=8
-        material=limestone(map,stone,sky)
-      }
-      const mesh=new T.Mesh(build(s,d),material)
+      const mesh=new T.Mesh(build(s,d),skin(s===all&&small?name+'-lejos':name))
       mesh.name='Acantilado '+name+' · '+step*d+' m'
       mesh.receiveShadow=true
       scene.add(mesh)

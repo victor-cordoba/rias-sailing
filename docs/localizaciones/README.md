@@ -32,7 +32,7 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 | Mapa | Salidas | Cómo se entra |
 | --- | :---: | --- |
 | Rías Baixas, de San Simón y Baiona a Muros | 48 | [Jugar](https://sailing.victorcordoba.com/) |
-| Cap de Creus | 16 | [?mapa=creus](https://sailing.victorcordoba.com/?mapa=creus) |
+| Cap de Creus | 23 | [?mapa=creus](https://sailing.victorcordoba.com/?mapa=creus) |
 | Ibiza y Formentera | 20 | [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa) |
 
 ## Cómo leer las fotos
