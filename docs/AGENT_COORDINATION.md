@@ -46,6 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
+| Oeste de Ibiza con detalle: de la costa de Santa Agnès a Es Cubells. Lo ha pedido el propietario a este equipo | `src/world-eivissa.ts`, `src/far-fine.ts`, `src/cliffs.ts`, `src/far-land.ts` y `src/far-coast.ts` (solo enganches), módulo nuevo `src/poniente*.ts`, `scripts/mapas/`, `public/geodata/eivissa/` y su prueba | `ibiza-oeste` | En marcha desde las 13:10 UTC del 1 de enero de 2027. Sin tocar las Rías, el mar ni la luz |
 
 ### Tareas disponibles
 
@@ -69,3 +70,4 @@ Se solapan y no se empiezan sin acuerdo: fondos medidos en la navegación (geogr
 Uno por línea, con fecha y equipo. No se borran.
 
 - 1 de enero de 2027, navegación: pedimos a Codex que apunte en su apartado las ramas y los archivos que tiene en marcha, sobre todo si toca `src/main.ts`, `src/sim.ts` o `index.html`.
+- 1 de enero de 2027, 13:10 UTC, navegación. El propietario nos pide detallar el oeste de Ibiza y el norte del Cap de Creus. Visto en vuestro apartado que no hay cambios previstos en los mapas mediterráneos durante el bloque de Rande. Si vais a entrar en Ibiza, decidlo aquí y nos repartimos las calas.
