@@ -41,8 +41,8 @@ function display(root:HTMLElement,decimal=true){
     svg.append(path)
     return path
   })
-  if(decimal){
-    const dot=document.createElementNS(svg.namespaceURI,'circle')
+  const dot=decimal?document.createElementNS('http://www.w3.org/2000/svg','circle'):undefined
+  if(dot){
     dot.setAttribute('cx','28');dot.setAttribute('cy','19');dot.setAttribute('r','1.7')
     svg.append(dot)
   }
@@ -53,6 +53,11 @@ function display(root:HTMLElement,decimal=true){
   return (value:string)=>{
     if(previous===value)return
     const digits=value.replace('.','').padStart(3,' ')
+    if(dot){
+      const whole=!value.includes('.')
+      dot.style.display=whole?'none':''
+      cells[2].setAttribute('transform','translate('+(whole?26:32)+' 0)')
+    }
     for(let i=0;i<3;i++)cells[i].setAttribute('d',digits[i]===' '?'':lit[+digits[i]])
     lcd.classList.toggle('short',digits[0]===' ')
     text.textContent=previous=value
@@ -78,7 +83,7 @@ function flow(root:HTMLElement,angleInView:(from:number)=>number){
       label.textContent=direction
       label.setAttribute('aria-label',calm?direction:'Procedencia '+direction)
     }
-    number(knots.toFixed(1))
+    number(knots.toFixed(knots<99.95?1:0))
   }
 }
 
@@ -90,7 +95,8 @@ export function dashboard(angleInView:(from:number)=>number){
   const compass=el('compass'),awa=el('awa'),clock=el('clock'),label=el('clock-label')
   return (s:State,c:Input,travel:boolean,paused:boolean)=>{
     const panel=instruments(s,c)
-    speed(panel.speed.toFixed(1))
+    // Three figures: a hundred knots, only for the motor launch, leave the decimal out.
+    speed(panel.speed.toFixed(panel.speed<99.95?1:0))
     const direction=s.speed<-.04?'Atrás':'Barco'
     if(motion.textContent!==direction)motion.textContent=direction
     course(panel.course)

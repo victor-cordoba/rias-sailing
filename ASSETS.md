@@ -428,3 +428,7 @@ Las posiciones del Sol, la Luna y los planetas se calculan en [firmament.ts](src
 ## Mapas de Cap de Creus e Ibiza
 
 Los barcos amarrados son los [modelos de arriba](#barcos-amarrados-y-fondeados--1-1-2027). Casas, pinos, rocas, piedra y monte reutilizan los recursos del juego ya descritos. Las murallas, iglesias, faros y pantalanes son geometría propia. También lo son los faros de Es Freus, la torre de s’Espalmador, el molino de sal y el puerto de la Savina. Las fotos del menú (`public/ajustes/`) son capturas del juego. Datos y licencias, en [GEODATA](GEODATA.md#cap-de-creus-e-ibiza).
+
+## Palanca del motor · 1-1-2027
+
+`public/palanca/palanca.webp` reúne 51 posiciones de un mando monopalanca de bitácora, de 50 grados atrás a 50 avante. Modelo original hecho con Blender y dibujado con Cycles por [palanca.py](scripts/palanca/palanca.py), sin marca ni recursos de terceros.

@@ -1,0 +1,24 @@
+/* Day shapes and sound signals: the list, the card and the stage share the
+   look of the other PER lessons, in per.css. */
+#marcas-heading{margin:18px 4px 0;font-size:17px;line-height:1.15}
+#marcas-progress{margin:2px 4px 10px;color:var(--spray);font-size:14px}
+#marcas-figure{
+  position:absolute;right:var(--edge);top:calc(var(--top) + 78px);margin:0;padding:10px 16px;box-sizing:border-box;
+  border:1px solid #bfe0e244;border-radius:18px;background:#e9eef0f2}
+#marcas-figure[hidden]{display:none}
+.marca-icon{display:inline-block;line-height:0;vertical-align:middle}
+.marca-icon svg{display:block;fill:#0b0c0d}
+#marcas-figure svg{width:38px;height:auto}
+/* The signal, drawn as it sounds. */
+.marcas-band{position:relative;height:22px;border-radius:7px;background:#06131f;overflow:hidden;--heard:0%}
+.marcas-band.whole{--heard:100%}
+.marcas-band i{position:absolute;top:4px;bottom:4px;border-radius:4px;background:var(--amber)}
+.marcas-band :is(.repique,.golpe){background:repeating-linear-gradient(90deg,var(--paper) 0 3px,#bfe0e255 3px 6px)}
+/* What has not sounded yet stays under the cover. */
+.marcas-band::after{content:'';position:absolute;inset:0 0 0 var(--heard);background:#06131f;border-left:2px solid var(--paper)}
+.marcas-band.whole::after{display:none}
+@media (orientation:landscape) and (max-height:520px){
+  #marcas-figure{right:auto;left:var(--edge);top:calc(var(--top) + 62px)}
+  #marcas-figure svg{width:28px}
+  #marcas-card{max-height:calc(100dvh - var(--top) - 76px);overflow:auto}
+}

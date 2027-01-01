@@ -76,6 +76,8 @@ import {bowMount,helmMount,shoulder,steadyEye,wideField,winchMount,winchField} f
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 import {winchZ} from './sheet-route.ts'
+import type {launchView} from './launch-view.ts'
+import {launchChase,shiftAft} from './launch.ts'
 
 export async function makeScene(){
   T.DefaultLoadingManager.setURLModifier(url=>stamped(url))
@@ -370,6 +372,8 @@ export async function makeScene(){
   const wake=makeWake(scene,water,false,green.seal),lap=hullLap(scene,green.seal)
   const trimmer=playerCrew(boat)
   const setBoat=boatLocker(boat),finishRig=rigLight(),sailor=buildSkipper(boat)
+  // The motor launch comes with its model, only when somebody takes it out.
+  let launch:ReturnType<typeof launchView>|undefined,calling=false
   let shade:ReturnType<typeof ghostBoat>|undefined
   let regattaView:ReturnType<typeof raceView>|undefined
   function planeOf(cloth:Cloth,direct:number,shadow:typeof finishRig.main){
@@ -409,8 +413,13 @@ export async function makeScene(){
     const cat=s.boat==='cat16'
     catHelm=helm
     const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&inWater(s)),wind,wave)
-    const captain=sailor.update(s,helm,tiller,aboard&&!cat,crew,hiker)
-    const face=catEye??captain
+    const captain=sailor.update(s,helm,tiller,aboard&&!cat&&!s.launch,crew,hiker)
+    if(s.launch&&!calling){
+      calling=true
+      import('./launch-view.ts').then(m=>{launch=m.launchView(boat,scene);revision++},()=>{calling=false})
+    }
+    group.visible=!s.launch
+    const face=launch?.(s,crew,aboard,level,(x,z)=>wave(x,z,s.time,s.chop)+level)?.face??catEye??captain
     trimmer(s,!!regatta&&aboard&&!portrait,regatta)
     active=s.boat
     pivot=tiller.position.z
@@ -440,10 +449,11 @@ export async function makeScene(){
       shade??=ghostBoat(scene)
       shade(ghost,ghost?Math.hypot(ghost.x-s.x,ghost.z-s.z):0,s.time,(x,z)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop))
     }
-    wake(s,cx,cz,surfaceY,level,boat)
+    wake(s.launch?shiftAft(s):s,cx,cz,surfaceY,level,boat)
     const ride=rideOf(boat)
-    lap.draw(s,cx,cz,surfaceY,level,boat,sea.material,ahead=>lump(ride,s.time-(.46*8*scale-ahead)/Math.max(1,s.speed),.28),ride?.sterns)
-    green.update(s,cx,cz,surfaceY,!magnified&&Math.abs(s.heel)<55)
+    if(s.launch)lap.clear()
+    else lap.draw(s,cx,cz,surfaceY,level,boat,sea.material,ahead=>lump(ride,s.time-(.46*8*scale-ahead)/Math.max(1,s.speed),.28),ride?.sterns)
+    green.update(s,cx,cz,surfaceY,!magnified&&!s.launch&&Math.abs(s.heel)<55)
     if(s.aground)stirred??=sandCloud(scene)
     stirred?.(s,cx,cz,(x,z)=>surfaceY(x,z)??wave(x+cx,z+cz,s.time,s.chop))
     if(s.berth&&!mooring)mooring=berthView(scene)
@@ -497,7 +507,7 @@ export async function makeScene(){
     if(magnified&&!glassOn)tilt=0
     power=!magnified||!glassOn||Math.abs(lens.power/power-1)<.004?lens.power:power*(lens.power/power)**part
     glassOn=magnified
-    const zoom=magnified?power:1,fov=inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field
+    const zoom=magnified?power:1,fov=inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field+(s.launch&&!magnified&&!closeUp?launchChase(s,camera.aspect).wide:0)
     if(camera.near!==near||camera.zoom!==zoom||camera.fov!==fov){
       camera.fov=fov
       camera.near=near
@@ -550,7 +560,8 @@ export async function makeScene(){
     }else if(portrait&&face){
       // Follow the helmsman through changes of tack. In this view the
       // camera orbits the torso, with the horizon tied to the hull.
-      const yaw=orbit+Math.atan2(face.z[0],face.z[2])
+      // Aboard the launch, from the side: ahead of the helm there is a console.
+      const yaw=orbit+Math.atan2(face.z[0],face.z[2])+(s.launch?1.2:0)
       const elevation=T.MathUtils.clamp(.19+pitch,-.04,1.24)
       const reach=(dinghy?1.28:1.48)*Math.cos(elevation)
       focus.set(...face.p)
@@ -579,7 +590,7 @@ export async function makeScene(){
       // Orbit the real hull without changing heading, time, heel or helm.
       // A vertical drag raises the camera, never below the water.
       angle=view
-      const radius=Math.max(cat?9.55:cruiser?7.52:dinghy?7.35:6.85,4.65/(camera.aspect*Math.tan(camera.fov*rad/2)))*scale
+      const radius=Math.max(cat?9.55:cruiser?7.52:dinghy?7.35:6.85,4.65/(camera.aspect*Math.tan(camera.fov*rad/2)))*scale*(s.launch?1.34:1)
       const elevation=T.MathUtils.clamp(.25+pitch,.015,1.32)
       const reach=radius*Math.cos(elevation),y=boat.position.y+(cat?.99:dinghy?.64:cruiser?1.91:1.22)
       camera.position.set(s.x-reach*Math.sin(angle),y+radius*Math.sin(elevation),s.z+reach*Math.cos(angle))
@@ -596,6 +607,11 @@ export async function makeScene(){
       // on the wire. The horizon stays level.
       camera.position.set(...shoulder(face.p)).applyQuaternion(boat.quaternion).add(boat.position)
       camera.lookAt(camera.position.x+Math.sin(view)*10,camera.position.y-1.1,camera.position.z-Math.cos(view)*10)
+    }else if(s.launch){
+      const {reach,height,aim,lag}=launchChase(s,camera.aspect)
+      angle=view-lag
+      camera.position.set(s.x-reach*Math.sin(angle),level+height,s.z+reach*Math.cos(angle))
+      camera.lookAt(s.x,level+aim,s.z)
     }else{
       // Open on the whole fleet and both pins, then ease back to the
       // normal chase view. Onboard and binocular controls remain immediate.
@@ -627,8 +643,8 @@ export async function makeScene(){
     const range=Math.hypot(cx-rande.x,cz-rande.z)
     const shadow=galicia&&range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
-    const mainLight=pixelCap>1?planeOf(mainsail,direct,finishRig.main):undefined
-    const jibLight=pixelCap>1&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
+    const mainLight=pixelCap>1&&!s.launch?planeOf(mainsail,direct,finishRig.main):undefined
+    const jibLight=pixelCap>1&&!s.launch&&foresail?planeOf(foresail,direct,finishRig.jib):undefined
     // Approximate reflected sky in linear colour. The sun also drives the PBR highlight.
     if(scene.fog instanceof T.FogExp2)optics.update(camera,s.x,s.z,level,scene.fog,pixelCap,s.chop)
     const shadeMarket=other?.shade??market

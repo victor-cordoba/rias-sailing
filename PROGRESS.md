@@ -707,3 +707,21 @@ Pruebas: 971 de Node, tipos y compilación, huella `f5dd54331c93`.
 Publicada a las 14:22 UTC en `b776bcc8`. `/version.json` da 0.42.0 y `f5dd54331c93`. De los 1.210 archivos de `dist`, 1.207 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Vigo e Ibiza, y el tiempo real lee el parte nuevo.
 
 El mismo día se cambió `tiempo-real.php` en el alojamiento, a las 14:23 UTC. El anterior queda a su lado como `tiempo-real-0-35.php`. El parte trae diez zonas más la de Vigo, ocupa 61 KB y no contiene la clave.
+
+### 1 de enero de 2027 · 0.43.0 · A Voadora, palanca del motor, amarre en plena travesía, fondeo por popa y unidad 1 del PER
+
+Preparada en `publicar-0-43` sobre la 0.42.0 publicada (`main` en `01d7e1bb`, huella `f5dd54331c93`), que es la versión a la que se vuelve. Une:
+
+- **A Voadora** (`lancha-secreta`, `73ad1476`). Lleva dentro el amarre en navegación libre (`amarrar-en-puerto`, `4fb4201f`), el fondeo por popa y con corriente (`fondear-popa-corriente`, `b7f66efb`) y el código de la palanca.
+- **Palanca del motor** (`palanca-motor`, `cc0c7bc2`).
+- **Unidad 1 del PER con test, marcas, señales y canales** (`per-unidad-1`, `1d87c960`, que incluye `marcas-senales-canales`, `23d7d003`).
+
+Solo chocaban documentos; se guardan los dos lados. `src/ferry.ts` y `src/catamaran.ts` son los de la 0.42.0. De Codex no entra nada: sus ramas siguen en marcha y la de los mandos de la lancha espera a esta versión.
+
+Pruebas: 1.024 de Node, tipos y compilación, huella `53ff70ff72a7`.
+
+- **WebGL**: amarre libre completo en Vigo, de costado con el J/80 y de popa con el Oceanis; los cinco atraques de la práctica; fondeo por popa y a dos anclas en Rodas, con las anclas levadas después; la palanca con uno y dos dedos y con teclado, en vertical y apaisado; la unidad 1 con su test, los cruces, las marcas y las cartas; y todas las suites de siempre, con esperas de 400 s.
+- **WebGPU por software**: amarre libre completo en Baiona con el J/80, con recarga a mitad y salida; fondeo por popa y a dos anclas en Rodas, también levando; los cuatro barcos, la lancha, regata, Fariña, Gaspar, Baiona e Ibiza.
+- **Ensayo nuevo**: `scripts/anchor.mjs` fondea obedeciendo los avisos.
+- **Arreglado en las pruebas**: `scripts/palanca/probar.mjs` no distinguía la palanca del velero de la de la lancha.
+- **Sin probar**: iPhone, iPad y fluidez.

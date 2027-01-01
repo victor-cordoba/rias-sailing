@@ -20,8 +20,8 @@ function strand(scene:T.Scene,rope:boolean){
     if(!mesh.visible||!a||!anchors(s.boat))return
     const kit=tackle[s.boat]
     boat.updateMatrixWorld()
-    from.set(side,kit.rise,-kit.bow).applyMatrix4(boat.matrixWorld)
-    const bow=roller(s),range=Math.hypot(a.x-bow.x,a.z-bow.z)
+    from.set(side,a.astern?kit.rise-.2:kit.rise,a.astern?kit.stern:-kit.bow).applyMatrix4(boat.matrixWorld)
+    const bow=roller(s,a.astern),range=Math.hypot(a.x-bow.x,a.z-bow.z)
     // Left over from another moment of the replay.
     if(range>a.out+6){mesh.visible=false;return}
     const ux=range>.05?(a.x-bow.x)/range:0,uz=range>.05?(a.z-bow.z)/range:0
@@ -50,7 +50,7 @@ export function anchorView(scene:T.Scene){
     const a=s.anchor,roped=a?.rode==='rope'
     chain(s,roped?undefined:a,boat,level,0)
     rope(s,roped?a:undefined,boat,level,0)
-    // The second rode leaves the bow by the other fairlead.
-    second(s,a?.second,boat,level,.16)
+    // The second rode leaves the bow by the other fairlead, or the stern by a quarter.
+    second(s,a?.second,boat,level,a?.second?.astern?.6:.16)
   }
 }

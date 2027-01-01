@@ -184,6 +184,8 @@
   <select id="light" class="native" data-sky><option value="dawn">Amanecer</option><option value="noon">Mediodía</option><option value="afternoon" selected>Tarde</option><option value="sunset">Puesta de sol</option><option value="night">Luna llena</option><option value="mist">Bruma</option><option value="fog">Niebla</option><option value="storm">Tormenta</option></select>
   <label for="tide">Marea</label>
   <select id="tide" class="native"><option value="0">Normal</option><option value="0.4">+0,4 m</option><option value="0.8">+0,8 m</option><option value="1.2">+1,2 m</option></select>
+  <label for="stream">Corriente al ancla</label>
+  <select id="stream" class="native"><option value="flood">Sube la marea</option><option value="ebb">Baja la marea</option><option value="off">Sin corriente</option></select>
   <button type="button" class="toggle" role="switch" data-for="fauna" data-on="on" data-off="off"><span><strong>Delfines, orcas y Gaspar</strong><small>Aparecen de vez en cuando en aguas abiertas.</small></span></button>
   <select id="fauna" class="native" aria-label="Fauna"><option value="on">Encuentros ocasionales</option><option value="off">Sin encuentros</option></select>
   <button type="button" class="toggle" role="switch" data-for="mishaps" data-on="on" data-off="off"><span><strong>Averías y niebla</strong><small>De tarde en tarde, navegando por libre. Se arreglan a bordo.</small></span></button>
@@ -329,13 +331,13 @@
 <header><h2 id="per-heading">Entrenamiento PER</h2><button id="per-close" type="button" aria-label="Cerrar el entrenamiento">✕</button></header>
 <p id="per-progress"></p>
 <ol id="per-list"></ol>
-<h3 id="cruce-heading">Preferencias de paso entre veleros</h3>
+<h3 id="cruce-heading">Preferencias de paso</h3>
 <p id="cruce-progress"></p>
 <ol id="cruce-list"></ol>
 <h3 id="astro-heading">Navegar con astrolabio</h3>
 <p id="astro-progress"></p>
 <ol id="astro-list"></ol>
-<p id="per-source">Términos de la unidad 1, «Nomenclatura náutica», del temario oficial del PER (Real Decreto 875/2014, anexo II). Preferencias de paso de la unidad 6, con las reglas 12, 13, 16 y 17 del Reglamento Internacional para Prevenir los Abordajes (RIPA), citadas del texto consolidado del BOE. El astrolabio no entra en el examen: es historia de la navegación, y el juego no sirve para situarse de verdad. Las explicaciones son del juego: para el examen mandan el temario y el Reglamento. Tu progreso se guarda solo en este dispositivo.</p>
+<p id="per-source">Términos de la unidad 1, «Nomenclatura náutica», del temario oficial del PER (Real Decreto 875/2014, anexo II). Las preguntas del test las hemos escrito para el juego: no son de examen oficial. Preferencias de paso, marcas y señales de la unidad 6: reglas 9, 12 a 18, 24 a 30, 34 y 35 del Reglamento Internacional para Prevenir los Abordajes (RIPA), citadas del texto consolidado del BOE. El astrolabio no entra en el examen: es historia de la navegación, y el juego no sirve para situarse de verdad. Las explicaciones son del juego: para el examen mandan el temario y el Reglamento. Tu progreso se guarda solo en este dispositivo.</p>
 </dialog>
 <div id="per-drill" hidden>
 <header><p>Entrenamiento PER</p><h2 id="per-title"></h2><button id="per-leave" type="button" aria-label="Salir de la lección">✕</button><div id="per-bar" aria-hidden="true"></div></header>
@@ -346,7 +348,7 @@
 <header><p>Entrenamiento PER</p><h2 id="cruce-title"></h2><button id="cruce-leave" type="button" aria-label="Salir de la lección">✕</button><div id="cruce-bar" aria-hidden="true"></div></header>
 <figure id="cruce-plan"><svg viewBox="-60 -60 120 120" role="img" aria-labelledby="cruce-plan-title"><title id="cruce-plan-title">Los dos veleros vistos desde arriba, con el viento llegando desde lo alto del dibujo</title>
 <g id="cruce-wind"><path d="M0-56V-38M-5-44 0-37 5-44"/><text y="-47" x="8">Viento</text></g>
-<path id="cruce-way-me" class="way"/><path id="cruce-way-them" class="way"/>
+<g id="cruce-lane"></g><path id="cruce-way-me" class="way"/><path id="cruce-way-them" class="way"/>
 <g id="cruce-them" class="boat"><path class="hull" d="M0-9C5-3 5 5 3 9H-3C-5 5-5-3 0-9Z"/><path class="sail"/></g>
 <g id="cruce-me" class="boat"><path class="hull" d="M0-9C5-3 5 5 3 9H-3C-5 5-5-3 0-9Z"/><path class="sail"/></g>
 <text id="cruce-tag-them" class="tag">Otro</text><text id="cruce-tag-me" class="tag">Tú</text>
@@ -422,12 +424,11 @@
   </button>
   <div id="engine-pad" role="group" aria-label="Motor" hidden>
     <span><strong>Motor</strong><output id="engine-state" for="gas">Punto muerto</output></span>
-    <input id="gas" type="range" min="-100" max="100" value="0" aria-label="Palanca del motor">
-    <span class="ends" aria-hidden="true"><span>Atrás</span><span>Avante</span></span>
+    <div class="gate"><input id="gas" type="range" min="-100" max="100" value="0" aria-label="Palanca del motor"><span class="ends" aria-hidden="true"><span>Avante</span><span>Atrás</span></span></div>
     <button id="line-order" type="button" hidden></button>
-    <button id="rode" type="button" aria-label="Cambiar entre cadena y cabo" hidden></button>
+    <div id="lay" role="group" aria-label="Cómo fondear" hidden><button id="rode" type="button" aria-label="Cambiar entre cadena y cabo"></button><button id="lead" type="button" aria-label="Cambiar entre proa y popa"></button></div>
     <div id="chain" role="group" aria-label="Cadena del ancla" hidden><button type="button" id="heave" aria-label="Cobrar cinco metros de cadena">Cobrar</button><button type="button" id="veer" aria-label="Largar cinco metros de cadena">Largar</button></div>
-    <div id="moor" role="group" aria-label="Fondeo" hidden><button type="button" id="second">Segunda ancla</button><button type="button" id="sleep">Pasar la noche</button></div>
+    <div id="moor" role="group" aria-label="Fondeo" hidden><button type="button" id="second">Segunda ancla</button><button type="button" id="sleep">Pasar la noche</button><button type="button" id="aft">Ancla de popa</button></div>
   </div>
   <section class="helm">
     <label for="tiller"><span id="helm-name">Caña</span> <output id="t"></output></label>

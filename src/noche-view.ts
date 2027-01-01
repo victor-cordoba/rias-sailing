@@ -27,7 +27,8 @@ const dress:Record<MarkKind,{bands:readonly (keyof typeof paint)[],top:'can'|'co
   peligro:{bands:['black','red','black'],top:'balls',tone:'black'},aguas:{bands:['red'],top:'ball',tone:'red'},especial:{bands:['yellow'],top:'cross',tone:'yellow'}}
 
 type P3=[number,number,number]
-function buoyModel(kind:MarkKind,torch:ReturnType<typeof uniform>){
+/** Without a torch she is painted for the day. */
+export function buoyModel(kind:MarkKind,torch?:ReturnType<typeof uniform>){
   const boat=new T.Group(),{body,colourAt}=(()=>{
     const {bands}=dress[kind]
     return {body:batch(boat,.03,.62),colourAt:(y:number)=>paint[bands[Math.min(bands.length-1,Math.max(0,Math.floor((y-.1)/3.1*bands.length)))]]}
@@ -78,7 +79,7 @@ function buoyModel(kind:MarkKind,torch:ReturnType<typeof uniform>){
   else if(top==='ball')ball(4.6,.3)
   else{body.rod([-.28,4.3,0],[.28,4.86,0],.05,c);body.rod([.28,4.3,0],[-.28,4.86,0],.05,c)}
   body.finish()
-  boat.traverse(o=>{
+  if(torch)boat.traverse(o=>{
     const mesh=o as T.Mesh
     if(!mesh.isMesh)return
     ;(mesh.material as T.Material).dispose()

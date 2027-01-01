@@ -3,6 +3,8 @@
 // pace on any machine. Writes numbered JPEGs; join them with ffmpeg:
 //   node scripts/per/cruces-video.mjs carpeta [fps]
 //   ffmpeg -framerate 12 -i carpeta/%05d.jpg -c:v libx264 -pix_fmt yuv420p -crf 21 salida.mp4
+// LECCIONES=motor,canal films those instead of the three under sail, and
+// also takes marcas, pitadas and niebla, with one question of each.
 import {chromium} from 'playwright-core'
 import {mkdir} from 'node:fs/promises'
 const [out='cruces-fotogramas',rate=12]=process.argv.slice(2),fps=+rate,gpu=process.env.WEBGPU==='1'
@@ -47,21 +49,36 @@ try{
   await page.evaluate(()=>localStorage.removeItem('ria-per-cruces'))
   const duty=Object.fromEntries(await page.evaluate(async()=>{
     const {crossings,encounter}=await import('/src/per-cruces.ts')
-    return crossings.flatMap(l=>l.cases.map(c=>[c.id,encounter(c).gives==='me']))
+    const {lessons}=await import('/src/per-marcas.ts')
+    return [...crossings.flatMap(l=>l.cases.map(c=>[c.id,encounter(c).right])),...lessons.flatMap(l=>l.cases.map(c=>[c.id,c.right]))]
   }))
   await page.tap('#skipper')
   await page.tap('#open-per')
   await page.evaluate(()=>{window.stepped=true})
   await page.waitForTimeout(600)
-  await page.$eval('#cruce-heading',h=>h.scrollIntoView({block:'start'}))
+  const lessons=(process.env.LECCIONES||'distinta,misma,alcance').split(','),signals=['marcas','pitadas','niebla']
+  await page.$eval(signals.includes(lessons[0])?'#marcas-heading':'#cruce-heading',h=>h.scrollIntoView({block:'start'}))
   await film(2.5)
-  for(const [i,lesson] of ['distinta','misma','alcance'].entries()){
+  for(const [i,lesson] of lessons.entries()){
+    if(signals.includes(lesson)){
+      await page.tap(`#marcas-list [data-signal=${lesson}]`)
+      await film(i?2.5:5)
+      await page.tap('#marcas-card .per-go')
+      await film(lesson==='marcas'?4:8)
+      const id=await page.$eval('#marcas-stage',s=>s.dataset.case)
+      await page.tap(`#marcas-card [data-answer="${duty[id]}"]`)
+      await film(5)
+      console.log(lesson,id,'hasta el fotograma',n)
+      await page.tap('#marcas-leave')
+      await page.evaluate(()=>window.tick(100))
+      continue
+    }
     await page.tap(`#cruce-list [data-crossing=${lesson}]`)
     await film(i?2.5:5)
     await page.tap('#cruce-card .per-go')
     await film(5.5)
     const id=await page.$eval('#cruce-stage',s=>s.dataset.case)
-    await page.tap(`#cruce-card [data-answer=${duty[id]?'cedo':'sigo'}]`)
+    await page.tap(`#cruce-card [data-answer=${duty[id]}]`)
     await film(9,'#cruce-next')
     await film(4.5)
     console.log(lesson,id,'hasta el fotograma',n)
