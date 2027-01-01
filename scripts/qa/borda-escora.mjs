@@ -40,8 +40,9 @@ try{
     '<!doctype html><link rel="icon" href="data:,"><title>Escora</title><style>body{margin:0}canvas{display:block;width:100vw!important;height:100vh!important}</style><body></body>'}))
   await page.goto(server.resolvedUrls.local[0]+'borda')
   const backend=await page.evaluate(async quality=>{
-    const [{makeScene},sim,{fleet},{departureState,starts},{bodyPending}]=await Promise.all([
-      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/fleet.ts'),import('/src/navigation.ts'),import('/src/crew-body.ts')])
+    const [{makeScene},sim,{fleet},{departureState,starts},{bodyFor,bodyPending},{mate}]=await Promise.all([
+      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/fleet.ts'),import('/src/navigation.ts'),
+      import('/src/crew-body.ts'),import('/src/skipper.ts')])
     const env=await makeScene(),crew='capitan',site=starts.find(s=>s.name==='Boca de la ría')
     env.quality(quality)
     env.change('afternoon')
@@ -73,14 +74,17 @@ try{
         :{eye:offset(.17,.70,.43),to:offset(.35,.03,.075),fov:52}
       env.ferry(time,true,s.chop,true,w)
       const draw=()=>env.draw(s,0,false,false,sim.loadRatio(s,w),false,true,false,false,undefined,false,undefined,crew,false,w)
+      // Switching to the Cat starts a second download. Keep both sailors
+      // visible even if the GPU finishes its first frame before the loader.
+      const people=id==='cat16'?[crew,mate(crew)]:[crew]
+      people.forEach(bodyFor)
       if(first){
         first=false
         draw()
-        for(let i=0;i<25;i++){
-          await new Promise(resolve=>setTimeout(resolve,500))
-          if(i>3&&!bodyPending(crew))break
-        }
+        await new Promise(resolve=>setTimeout(resolve,2500))
       }
+      for(let i=0;i<120&&people.some(bodyPending);i++)await new Promise(resolve=>setTimeout(resolve,250))
+      if(!people.every(bodyFor))throw new Error('Falta cargar la tripulación del '+id)
       await new Promise(requestAnimationFrame)
       draw()
       const pixels=env.backend==='WebGPU'?env.canvas.toDataURL('image/jpeg',.94):undefined
