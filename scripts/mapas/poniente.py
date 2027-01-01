@@ -10,6 +10,7 @@ borde. Usa lo que deja descarga.py (`relieve`, y `fino` y `foto` de cada tesela)
 y osm.json con playas y edificios. Silueta y cotas son las del IGN; canales,
 estratos y salientes de menos de 20 m son una interpretación hecha con fotos
 del sitio, con el tallado de islotes.py. Lo lee src/poniente-land.ts."""
+import math, re
 import base64, json, pathlib, struct, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -55,7 +56,8 @@ def pinta(lista, forma, holgura):
     g = Image.new('1', forma[::-1]); t = ImageDraw.Draw(g)
     for p in lista:
         if len(p) > 2: t.polygon([((x - OESTE) / 2, (z - NORTE) / 2) for x, z in p], fill=1)
-    return binary_dilation(np.asarray(g), iterations=holgura)
+    g = np.asarray(g)
+    return binary_dilation(g, iterations=holgura) if holgura else g.copy()
 
 def elige(r, suelo):
     """Cuadros con orilla, y los de detrás mientras siga el acantilado."""
@@ -105,6 +107,13 @@ def pieza(c, f):
     bits = sum(1 << (int(j) * l + int(i)) for j, i in zip(js, is_))
     return c, f, bits, b, S.size, o.stat().st_size
 
+def varaderos():
+    """Solar de cada varadero de `src/poniente-site.ts`, hasta tierra firme."""
+    t = (pathlib.Path(__file__).resolve().parents[2] / 'src/poniente-site.ts').read_text().split('export const cubells')[0]
+    for l in re.findall(r'\[(-\d+),(-?\d+),([-.\w]+),([\d.]+),([\d.]+)\]', t):
+        x, z, g, w, d = (math.pi / 2 if v == 'east' else float(v) for v in l); c, s = math.cos(g), math.sin(g)
+        yield [(x + c * u + s * v, z - s * u + c * v) for u, v in ((-w / 2 - 1, 1), (w / 2 + 1, 1), (w / 2 + 1, -d - 9), (-w / 2 - 1, -d - 9))]
+
 ESTADO = None
 def una(q): return pieza(*q)
 
@@ -116,6 +125,10 @@ def franja(m, d):
     casas = pinta([q['p'] for q in osm if 'building' in q['t']], r.shape, 3)
     # Una playa baja no llega a los 2,2 m que pide `tierra`.
     suelo = tierra(r) | playa & (r > .35)
+    # Tampoco un varadero ni una casa a ras de agua: se les deja su solar.
+    casetas = pinta(varaderos(), r.shape, 0); casas |= casetas
+    obra = pinta([q['p'] for q in osm if 'building' in q['t']], r.shape, 1)
+    suelo |= casetas | obra & (distance_transform_edt(~suelo) * 2 < 14)
     q = elige(r, suelo); ESTADO = (m, d, r, suelo, playa, casas, q)
     for f in q[:, :]: print(''.join('#' if v else '.' for v in f))
     l = PIEZA // CUADRO
