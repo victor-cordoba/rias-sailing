@@ -6,12 +6,13 @@ import {rippleTile} from './ripple-tile.ts'
 import {bay} from './martino-field.ts'
 import {bayTexture,photoTile} from './martino-land.ts'
 import {useSounder} from './shoals.ts'
+import {galicia,geodata,world} from './world.ts'
 
 // Depth, kind of bottom and distance to the shore for the whole ría, made by
 // scripts/mar/fondo.py from EMODnet and the relief of the game. It colours the
 // water and tells the anchor what it finds below. It is not a sounding.
-export const seabedURL='./geodata/fondo.webp'
-const extent={x:-22016,z:-14848,width:38912,depth:30720}
+export const seabedURL=geodata+'fondo.webp'
+const extent=world.bounds
 
 // Open sea until the file arrives, or for good if it never does.
 const chart=new T.DataTexture(new Uint8Array([255,190,255,255]),1,1)
@@ -71,7 +72,7 @@ export function groundAt(x:number,z:number,level=0):{depth:number,bottom:'sand'|
   probe.drawImage(image,u,v,1,1,0,0,1,1)
   const [root,sand]=probe.getImageData(0,0,1,1).data
   const depth=Math.max(1,(root/255)**2*40)
-  return {depth:depth+level,bottom:sand<97?'rock':x>-9000&&depth>9?'mud':'sand'}
+  return {depth:depth+level,bottom:sand<97?'rock':galicia&&x>-9000&&depth>9?'mud':'sand'}
 }
 
 const read=(shift:Flow)=>texture(map,positionWorld.xz.add(shift).sub(vec2(extent.x,extent.z)).div(vec2(extent.width,extent.depth)))
@@ -86,7 +87,7 @@ export function coastAt(){
     If(float(inside).greaterThan(0),()=>{texel.assign(texture(bayTexture(),uv).level(float(0)))})
     return texel
   })().toVar()
-  const own=fine.b.mul(inside)
+  const own=galicia?fine.b.mul(inside):float(0)
   const shore=here.b.mul(255).sub(128)
   const depth=mix(here.r.mul(here.r).mul(40),fine.r.mul(fine.r).mul(12),own)
   return {at,own,shore,depth,sand:here.g,here:here.rgb}
@@ -98,7 +99,8 @@ export function seabed({at,own,here,depth:plumb}:ReturnType<typeof coastAt>,slop
   return Fn(()=>{
     const metres=vec2(positionWorld.xz).toVar(),tilt=vec2(slope).toVar(),deepest=float(plumb).toVar()
     const place=vec2(at).toVar(),mine=float(own).toVar(),away=float(range).toVar(),blur=float(smear).toVar()
-    const cloudy=smoothstep(-12500,-1500,metres.x).toVar()
+    // The Mediterranean has hardly any plankton: clear blue all over.
+    const cloudy=(galicia?smoothstep(-12500,-1500,metres.x):float(0)).toVar()
     const body=mix(vec3(.0028,.0195,.034),vec3(.0040,.0215,.0265),cloudy).toVar()
     const light=vec3(body).toVar(),plain=vec3(here).toVar()
     // No daylight comes back from deeper bottoms, sooner in cloudy water.

@@ -1,3 +1,4 @@
+import {far} from './world.ts'
 import {coruxoMark} from './coruxo-site.ts'
 import {vaoMark} from './vao-site.ts'
 import {span,tower} from './toralla-site.ts'
@@ -19,7 +20,9 @@ import {rande,pylon} from './navigation.ts'
 import {rad,wrap} from './sim.ts'
 
 // Look at the model in place. These are visual references, not safe waypoints.
-export const landmarks=[
+export type Landmark={name:string,x:number,z:number,y:number}
+/** Marks of the Rías, which the chart lessons look up by name. */
+export const riaLandmarks:Landmark[]=[
   {name:'Náutico de Vigo',x:350,z:280,y:10},
   {name:'Trasatlánticos',x:254,z:38,y:4},
   {name:'Estación Marítima',x:-45,z:312,y:13},
@@ -71,7 +74,8 @@ export const landmarks=[
   {name:'Praia do Vao',...vaoMark},
   {name:'Praia da Fontaíña',...coruxoMark}
 ]
-export type Landmark=typeof landmarks[number]
+/** Marks of the map on show. */
+export const landmarks:readonly Landmark[]=far?.landmarks??riaLandmarks
 
 export function sightline(eye:{x:number,y:number,z:number},target:Landmark){
   const dx=target.x-eye.x,dz=target.z-eye.z

@@ -1,3 +1,4 @@
+import {far,world} from './world.ts'
 import {drawRegattaMap} from './regatta-map'
 import type {Regatta} from './regatta'
 import {placeNames} from './chart-labels'
@@ -24,10 +25,10 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
   const name=card.querySelector('.place')!,remaining=card.querySelector('.nautical')!
   const region=card.querySelector('.region')!
   // Sample once. A padded north-up atlas keeps the coast fixed while we pan.
-  const scale=40,x0=-22016,z0=-14848
+  const scale=40,{x:x0,z:z0,width:mapWidth,depth:mapDepth}=world.bounds
   const base=document.createElement('canvas')
-  base.width=974
-  base.height=769
+  base.width=Math.ceil(mapWidth/scale)+1
+  base.height=Math.ceil(mapDepth/scale)+1
   const brush=base.getContext('2d')!,map=brush.createImageData(base.width,base.height)
   for(let y=0;y<base.height;y++)for(let x=0;x<base.width;x++){
     const level=height(x0+x*scale,z0+y*scale)
@@ -86,7 +87,7 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     name.textContent=mark?localName(selected)||'Mi marca':place
     remaining.textContent=d
     const minutes=mark?minutesTo(boat,mark):null
-    region.textContent=!mark?(boat.z>11000?'Baiona':'Ría de Vigo'):minutes===null?'Sin avance':minutes===0?'En la marca':
+    region.textContent=!mark?(far?far.sea:boat.z>11000?'Baiona':'Ría de Vigo'):minutes===null?'Sin avance':minutes===0?'En la marca':
       minutes>599?'Más de 10 h':'≈ '+minutes+' min'
     card.setAttribute('aria-label','Abrir carta · '+(mark?'Distancia a mi marca':'Referencia '+closest.name)+' · '+d.replace(' mn',' millas náuticas'))
     const sx=200,sy=104,metres=35
@@ -95,7 +96,7 @@ export function locationCard(height:(x:number,z:number)=>number,open:()=>void){
     ctx.fillStyle=night?'#263437':'#e0e1d9'
     ctx.fillRect(0,0,400,296)
     const ox=X({x:x0,z:z0}),oz=Y({x:x0,z:z0})
-    const w=38912/metres,h=30720/metres
+    const w=mapWidth/metres,h=mapDepth/metres
     ctx.fillStyle=night?'#163447':'#bde4f5'
     ctx.fillRect(ox,oz,w,h)
     if(night)ctx.globalAlpha=.21

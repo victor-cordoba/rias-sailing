@@ -1,0 +1,67 @@
+// Which map is being sailed. The Rías are the game's own sea, with its
+// lessons, races and real weather. The other maps share boats, wind, water
+// and sky, and bring their own relief, photographs, lights and departures.
+// One map per page load: changing it opens the page again.
+import {creus} from './world-creus.ts'
+import {eivissa} from './world-eivissa.ts'
+
+export type WorldId='rias'|'creus'|'eivissa'
+type Spot={x:number,z:number}
+export type Shore={
+  id:WorldId,name:string,
+  /** What the sea around is called, on the chart and on the cards. */
+  sea:string,
+  origin:{lat:number,lon:number},
+  /** Whole tiles of 4096 m, in metres from the origin. */
+  bounds:{x:number,z:number,width:number,depth:number}
+}
+export type Far=Shore&{
+  starts:{name:string,x:number,z:number,look:number,course?:number}[],
+  zones:{name:string,places:[start:string,note:string][]}[],
+  landmarks:{name:string,x:number,z:number,y:number}[],
+  beacons:{name:string,x:number,z:number,y:number,colour:'white'|'red'|'green',
+    rhythm:readonly (readonly [on:number,off:number])[],code?:string,focal?:number,range?:string,
+    /** Height of the tower above its ground, and its shape. */
+    tower?:number,look?:'masonry'|'post'}[],
+  /** Tiles with photograph, houses, trees and rocks. */
+  tiles:readonly string[],
+  /** Wind the map opens with: direction in degrees and knots. */
+  wind:{from:number,knots:number},
+  /** Colours of the walls, as sRGB hexadecimals. */
+  walls:readonly number[],
+  /** Buoys where small craft lie: centre, radius and number of boats. */
+  anchorages?:(Spot&{r:number,n:number})[],
+  /** Names written on the chart where no one departs from. */
+  names?:(Spot&{name:string})[]
+}
+
+const rias:Shore={id:'rias',name:'Rías de Galicia',sea:'Ría de Vigo',origin:{lat:42.244,lon:-8.728},
+  bounds:{x:-22016,z:-14848,width:38912,depth:30720}}
+export const worlds:readonly Shore[]=[rias,creus,eivissa]
+export const worldKey='ria-mapa'
+const known=(id:unknown):id is WorldId=>worlds.some(w=>w.id===id)
+
+/** The address wins over the choice kept in the device. */
+export function worldOf(search:string,stored:string|null):WorldId{
+  const asked=new URLSearchParams(search).get('mapa')
+  return known(asked)?asked:known(stored)?stored:'rias'
+}
+function current():WorldId{
+  if(typeof location==='undefined')return 'rias'
+  let stored:string|null=null
+  try{stored=localStorage.getItem(worldKey)}catch{}
+  // Links and test pages ask for a place of the Rías unless they say more.
+  return worldOf(location.search,location.search?null:stored)
+}
+const id=current()
+export const far:Far|undefined=id==='creus'?creus:id==='eivissa'?eivissa:undefined
+export const world:Shore=far??rias
+export const galicia=!far
+/** Folder of the relief, photographs and lists of this map. */
+export const geodata='./geodata/'+(far?far.id+'/':'')
+
+export function openWorld(next:WorldId){
+  try{localStorage.setItem(worldKey,next)}catch{}
+  // A clean address, so that the voyage is kept as on any other day.
+  location.assign(location.pathname)
+}

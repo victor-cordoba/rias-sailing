@@ -1,0 +1,77 @@
+import type {Far} from './world.ts'
+
+// Cap de Creus, from Llançà to Roses. Origin off Cadaqués. Departures were
+// checked against the coastline of OpenStreetMap; lights carry the rhythm and
+// range of its seamarks, which quote the official list. Scenery, not a chart.
+const white=(...rhythm:[number,number][])=>rhythm
+export const creus:Far={
+  id:'creus',name:'Cap de Creus',sea:'Cap de Creus',origin:{lat:42.285,lon:3.285},
+  bounds:{x:-16384,z:-12288,width:24576,depth:20480},
+  // Tramontana, kept to a pleasant breeze: the player sets the gale.
+  wind:{from:350,knots:13},
+  starts:[
+    {name:'Cadaqués',x:-124,z:164,look:314},
+    {name:'Portlligat',x:500,z:-980,look:289},
+    {name:'Cala Nans',x:572,z:1776,look:295},
+    {name:'Port de la Selva',x:-7240,z:-6452,look:135},
+    {name:'Roses',x:-8204,z:4660,look:329},
+    {name:'S’Encalladora',x:2712,z:-4728,look:187},
+    {name:'Tudela · Cala Culip',x:820,z:-5340,look:211},
+    {name:'Cala Guillola',x:1892,z:-2116,look:323},
+    {name:'Cala Montjoi',x:-4332,z:4536,look:335},
+    {name:'Cala Jóncols',x:-1728,z:4112,look:342},
+    {name:'Llançà',x:-9628,z:-10120,look:219},
+    {name:'Ante el Cap de Creus',x:4596,z:-2704,look:297}
+  ],
+  zones:[
+    {name:'Cadaqués',places:[
+      ['Cadaqués','El pueblo blanco y su iglesia'],
+      ['Portlligat','La cala de la casa de Dalí'],
+      ['Cala Nans','El faro de la entrada']
+    ]},
+    {name:'El cabo',places:[
+      ['Ante el Cap de Creus','El faro, en lo alto de la roca'],
+      ['S’Encalladora','El paso entre la isla y el cabo'],
+      ['Tudela · Cala Culip','Rocas que parecen animales'],
+      ['Cala Guillola','Un fondeadero entre peñas']
+    ]},
+    {name:'Golfo de Roses',places:[
+      ['Roses','La bahía y su ciudadela'],
+      ['Cala Montjoi','Pinos hasta la orilla'],
+      ['Cala Jóncols','Al abrigo de la tramontana']
+    ]},
+    {name:'Norte',places:[
+      ['Port de la Selva','Un pueblo pescador al socaire'],
+      ['Llançà','Hacia la frontera']
+    ]}
+  ],
+  landmarks:[
+    {name:'Faro de Cap de Creus',x:2543,z:-3771,y:84},
+    {name:'Iglesia de Cadaqués',x:-771,z:-353,y:38},
+    {name:'Faro de Cala Nans',x:135,z:1571,y:33},
+    {name:'Casa de Dalí · Portlligat',x:41,z:-1134,y:8},
+    {name:'Illa de s’Encalladora',x:2632,z:-4059,y:20},
+    {name:'Cap de Norfeu',x:-1952,z:5024,y:138},
+    {name:'Faro de Roses',x:-8379,z:4363,y:22},
+    {name:'Sant Pere de Rodes',x:-9854,z:-4268,y:510},
+    {name:'Faro de s’Arenella',x:-8061,z:-7383,y:20},
+    {name:'Port de la Selva',x:-6604,z:-5817,y:8}
+  ],
+  beacons:[
+    {name:'Cap de Creus',x:2543,z:-3771,y:87,colour:'white',rhythm:white([.3,2.2],[.3,7.2]),focal:87,range:'20',tower:11,look:'masonry'},
+    {name:'Cala Nans',x:135,z:1571,y:33,colour:'white',rhythm:white([.5,2.5],[.5,2.5],[.5,2.5],[.5,6.5],[.5,8.5]),focal:33,range:'8',tower:7,look:'masonry'},
+    {name:'S’Arenella',x:-8061,z:-7383,y:22,colour:'white',rhythm:white([.5,4.5]),focal:22,range:'13',tower:13,look:'masonry'},
+    {name:'Roses',x:-8379,z:4363,y:24,colour:'white',rhythm:white([1.5,1.5],[1.5,1.5],[1.5,1.5],[4.5,1.5]),focal:24,range:'12',tower:11,look:'masonry'},
+    {name:'Port de la Selva',x:-6971,z:-6211,y:9,colour:'red',rhythm:white([.5,1.5],[.5,1.5],[.5,1.5],[.5,3.5]),range:'5',tower:5,look:'post'},
+    {name:'Roses · Verde',x:-8890,z:3725,y:8,colour:'green',rhythm:white([1,3]),range:'5',tower:5,look:'post'},
+    {name:'Roses · Rojo',x:-8725,z:3610,y:7,colour:'red',rhythm:white([1,6]),range:'3',tower:4,look:'post'},
+    {name:'Santa Margarida · Rojo',x:-11080,z:3008,y:7,colour:'red',rhythm:white([.4,.8],[.4,2.4]),range:'3',tower:4,look:'post'},
+    {name:'Santa Margarida · Verde',x:-11052,z:3074,y:7,colour:'green',rhythm:white([.4,.8],[.4,2.4]),range:'3',tower:4,look:'post'},
+    {name:'Empuriabrava · Verde',x:-12236,z:4365,y:8,colour:'green',rhythm:white([.5,1],[.5,1],[.5,3.5]),range:'5',tower:5,look:'post'},
+    {name:'Empuriabrava · Rojo',x:-12280,z:4421,y:8,colour:'red',rhythm:white([.5,1],[.5,1],[.5,3.5]),range:'4',tower:5,look:'post'}
+  ],
+  tiles:'1-0 1-1 2-1 3-1 4-1 3-2 4-2 0-3 1-3 2-3 3-3 4-3 0-4 1-4 2-4 3-4'.split(' '),
+  walls:[0xf3efe6,0xf6f3ec,0xefe8da,0xf2ece0,0xe9dfcb,0xf5f1e8,0xe6d8c0,0xdcc7a6,0xf1eadc,0xeee6d8],
+  anchorages:[{x:-420,z:-170,r:210,n:46},{x:250,z:-1010,r:190,n:30},{x:-7000,z:-6150,r:190,n:22},{x:-1790,z:3830,r:130,n:9},{x:-4460,z:4170,r:140,n:9},{x:1600,z:-2440,r:120,n:5}],
+  names:[{name:'Cap de Norfeu',x:-2290,z:5250},{name:'Cap de Creus',x:2900,z:-3600}]
+}

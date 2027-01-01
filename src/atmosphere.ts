@@ -1,3 +1,4 @@
+import {world} from './world.ts'
 import {marineSky} from './marine-sky'
 import * as T from 'three/webgpu'
 import {foamLight,nightLevel} from './daylight.ts'
@@ -6,7 +7,7 @@ import {nightSky} from './night-sky.ts'
 import {sunAt} from './firmament.ts'
 import {presets} from './sky-studies.ts'
 
-const here=[42.244,-8.728] as const,nadir=new T.Vector3(0,-1,0)
+const here=[world.origin.lat,world.origin.lon] as const,nadir=new T.Vector3(0,-1,0)
 export function atmosphere(scene:T.Scene){
   const bg=new T.Group(),sun=new T.Vector3(),key=new T.Vector3()
   const light=new T.DirectionalLight(),ambient=new T.HemisphereLight(0xe0ecff,0x689ca8,1.76)

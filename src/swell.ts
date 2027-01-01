@@ -1,4 +1,5 @@
 import {windSea} from './wind-sea.ts'
+import {galicia} from './world.ts'
 
 type Land=(x:number,z:number)=>number
 // Extent of the shelter grid, also sampled by the sea shader.
@@ -32,7 +33,8 @@ export function atlantic(x:number,z:number,t:number,size=0){
 // bathymetry, a measured sea state or a navigational assessment.
 export function islandSea(height:Land){
   const energy=new Float32Array(rows*cols)
-  for(let i=0;i<cols;i++){
+  // Other seas have only the waves that their own wind raises.
+  if(galicia)for(let i=0;i<cols;i++){
     const x=west+i*step
     for(let j=0;j<rows;j++){
       const k=i+j*cols,z=north+j*step

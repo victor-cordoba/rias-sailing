@@ -1,3 +1,4 @@
+import {far} from './world.ts'
 import {lightPorta} from './porta.ts'
 import {lightCies} from './rodas.ts'
 import {cangasHead} from './cangas.ts'
@@ -20,7 +21,8 @@ const flashes=(count:number,period:number,on=.5,off=1.4):Rhythm=>
 /** Two and one: the pattern that marks a junction or a major cape. */
 const twoAndOne=(period:number):Rhythm=>[[.5,1.4],[.5,3.6],[.5,period-6.5]]
 const at=(lat:number,lon:number)=>({x:(lon+8.728)*111195*Math.cos(42.244*Math.PI/180),z:(42.244-lat)*111195})
-export const beacons:Beacon[]=[
+/** Lights of the Rías, which the night lessons look up by name. */
+export const riaBeacons:Beacon[]=[
   {name:'Monte Faro',...lightCies,y:185,colour:'white',rhythm:flashes(2,8),code:'04740',focal:185,range:'16'},
   // The glow stays on the head of the model, some 3 m under the real one.
   {name:'Punta Canabal',...lightPorta,colour:'white',rhythm:flashes(3,22),code:'04745',focal:63,range:'5'},
@@ -37,6 +39,8 @@ export const beacons:Beacon[]=[
   // Private lamp of the museum: not in the official list, so not on the chart.
   {name:'Museo do Mar',...lantern,colour:'white',rhythm:[[1,0]]}
 ]
+/** Lights of the map on show. */
+export const beacons:Beacon[]=far?.beacons??riaBeacons
 /** Brightness at an instant, with the short rise and fall of a lamp. */
 export function shining(rhythm:Rhythm,time:number){
   const period=rhythm.reduce((sum,[on,off])=>sum+on+off,0)

@@ -1,11 +1,12 @@
 // Las salidas, repartidas por zonas y con una pista de lo que hay en cada una.
 import {stamped} from './assets.ts'
+import {far} from './world.ts'
 
 export const slug=(name:string)=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export const photo=(name:string)=>stamped('./ajustes/'+slug(name)+'.webp')
 
-/** Los nombres son los de `starts` en navigation.ts. */
-export const zones:{name:string,places:[start:string,note:string][]}[]=[
+type Zone={name:string,places:[start:string,note:string][]}
+export const riaZones:Zone[]=[
   {name:'Vigo',places:[
     ['Vigo · Náutico','Frente al club, con la ciudad detrás'],
     ['Marina · Vigo','Entre los diques, casi en el pantalán'],
@@ -43,6 +44,9 @@ export const zones:{name:string,places:[start:string,note:string][]}[]=[
     ['Monteferro','El monte entre Baiona y las Cíes']
   ]}
 ]
+
+/** Los nombres son los de `starts` en navigation.ts. */
+export const zones:Zone[]=far?.zones??riaZones
 
 /** Fotos en lugar de la lista: una zona cada vez. Elegir una pulsa en la lista. */
 export function placePicker(list:HTMLSelectElement,root:HTMLElement,pick:(value:string)=>void){

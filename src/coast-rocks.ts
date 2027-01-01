@@ -6,6 +6,7 @@ import {noise} from './noise.ts'
 import {paseoEdge,paseoGrids} from './paseo-site.ts'
 import {rockTiles} from './coast-tiles.ts'
 import {stamped} from './assets.ts'
+import {far,galicia,geodata,world} from './world.ts'
 
 type Height=(x:number,z:number)=>number
 // Exposed coasts, in metres: west, north, east, south. The three islands,
@@ -78,16 +79,16 @@ export function ashore(x:number,z:number,r:number,height:Height){
 export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.BufferGeometry[]){
   const view=new DataView(data),n=view.getUint32(4,true),list:Stone[]=[]
   if(view.getUint32(0)!==0x52434131||view.byteLength!==8+5*n)throw Error('Rocas de la tesela '+key)
-  const [col,row]=key.split('-').map(Number),x0=-22016+4096*col,z0=-14848+4096*row
+  const [col,row]=key.split('-').map(Number),x0=world.bounds.x+4096*col,z0=world.bounds.z+4096*row
   for(let i=0;i<n;i++){
     const o=8+5*i;let x=x0+view.getUint16(o,true)/10,z=z0+view.getUint16(o+2,true)/10;const r=view.getUint8(o+4)/10
-    const exposed=(x:number,z:number)=>capes.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south)
+    const exposed=(x:number,z:number)=>galicia&&capes.some(([west,north,east,south])=>x>west&&x<east&&z>north&&z<south)
     if(exposed(x,z))continue
     // A rock awash is welcome, one adrift is not.
     if(!(Math.max(height(x,z),height(x+9,z),height(x-9,z),height(x,z+9),height(x,z-9))>.2))continue
     const dry=ashore(x,z,r,height)
     // The capes lay their own stones: none is pushed in from their edge.
-    if(!dry||exposed(dry.x,dry.z)||paseoEdge(dry.x,dry.z).inland>-12&&paseoGrids.some(g=>x>g.x0&&x<g.east&&z>g.z0&&z<g.south))continue
+    if(!dry||exposed(dry.x,dry.z)||galicia&&paseoEdge(dry.x,dry.z).inland>-12&&paseoGrids.some(g=>x>g.x0&&x<g.east&&z>g.z0&&z<g.south))continue
     x=dry.x;z=dry.z
     const a=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1,b=a*7919%1,c=a*104729%1
     const kind=r<2.2?rubble+(a<.5?0:1):distant+(a<.6?0:1),yaw=6.283*b,tilt=-.25+.4*c,roll=(a-.5)*.5
@@ -100,7 +101,7 @@ export function coastRocks(scene:T.Scene,height:Height){
   const lots:{mesh:T.InstancedMesh,x:number,z:number}[]=[]
   const build=(zone:number[])=>void scannedRocks().then(({pieces,stone})=>place(cliffStones(height,pieces,[zone]),pieces,stone))
     .catch(()=>console.warn('La costa se muestra sin afloramientos'))
-  const fetchShore=(key:string)=>void Promise.all([scannedRocks(),fetch(stamped('./geodata/rocas-'+key+'.bin')).then(r=>{
+  const fetchShore=(key:string)=>void Promise.all([scannedRocks(),fetch(stamped(geodata+'rocas-'+key+'.bin')).then(r=>{
     if(!r.ok)throw Error('HTTP '+r.status)
     return r.arrayBuffer()
   })]).then(([{pieces,stone},data])=>place(shoreStones(data,key,height,pieces),pieces,stone))
@@ -127,10 +128,10 @@ export function coastRocks(scene:T.Scene,height:Height){
     }
   }
   // Each coast is built once, on the first approach.
-  const pending=[...isles,...capes],shores=[...rockTiles]
+  const pending=galicia?[...isles,...capes]:[],shores=[...far?.tiles??rockTiles]
   return (x:number,z:number)=>{
     for(let i=shores.length-1;i>=0;i--){
-      const [col,row]=shores[i].split('-').map(Number),a=-22016+4096*col,b=-14848+4096*row
+      const [col,row]=shores[i].split('-').map(Number),a=world.bounds.x+4096*col,b=world.bounds.z+4096*row
       if(Math.hypot(Math.max(a-x,0,x-a-4096),Math.max(b-z,0,z-b-4096))<1000)fetchShore(shores.splice(i,1)[0])
     }
     for(let i=pending.length-1;i>=0;i--){

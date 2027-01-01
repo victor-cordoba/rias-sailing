@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import {far,geodata,world} from './world.ts'
+import {loadFar} from './far-land.ts'
 import {region} from './martino-field.ts'
 import {detail,isleTiles} from './coast-tiles.ts'
 import {loadOrtho,tileName} from './ortho-tile.ts'
@@ -32,14 +34,15 @@ import harbours from './harbours.b64?raw'
 import {coastField,type Grid} from './height-field'
 
 // Equirectangular local grid shared by rendering and chart queries.
-// Coordinates in metres, east +x, south +z. The origin is off Vigo.
+// Coordinates in metres, east +x, south +z. Each map has its own origin.
 const metresPerDegree = 111195
-const lonScale = metresPerDegree * Math.cos(42.244 * Math.PI / 180)
+const {lat:originLat,lon:originLon}=world.origin
+const lonScale = metresPerDegree * Math.cos(originLat * Math.PI / 180)
 export function localPoint(lat: number, lon: number) {
-  return { x: (lon + 8.728) * lonScale, z: (42.244 - lat) * metresPerDegree }
+  return { x: (lon - originLon) * lonScale, z: (originLat - lat) * metresPerDegree }
 }
 export function geographicPoint(x: number, z: number) {
-  return { lat: 42.244 - z / metresPerDegree, lon: -8.728 + x / lonScale }
+  return { lat: originLat - z / metresPerDegree, lon: originLon + x / lonScale }
 }
 
 // Express each UV in the final image's own frame before rendering. Works
@@ -421,8 +424,8 @@ function harbourSurface(p:Grid,material:T.MeshStandardNodeMaterial,datum:ReturnT
 
 // A single surface feeds drawing, collision and the chart. Per-tile texture
 // detail is optional. Navigation remains available while a new tile loads.
-export const bounds={x:-22016,z:-14848,width:38912,depth:30720}
-export const atlasURL='./geodata/ria.webp'
+export const bounds=world.bounds
+export const atlasURL=geodata+(far?'mapa.webp':'ria.webp')
 
 export function splashZone(rock:T.MeshStandardNodeMaterial){
   const level=waterDatum()
@@ -433,7 +436,8 @@ export function splashZone(rock:T.MeshStandardNodeMaterial){
   return (metres:number)=>{level.value=metres}
 }
 
-export async function loadTerrain(scene:T.Scene) {
+export async function loadTerrain(scene:T.Scene):ReturnType<typeof loadFar>{
+  if(far)return loadFar(scene,far)
   const {base,patches,height,peak}=await coastField(encoded,harbours+'\n'+archipelago+'\n'+alcabre+'\n'+toralla+'\n'+monterreal+'\n'+headlands)
   const {width,rows,x0,z0,step,land,surface:meshHeights}=base
   if(x0!==bounds.x||z0!==bounds.z||step!==32||(width-1)*step!==bounds.width||

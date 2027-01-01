@@ -6,6 +6,7 @@ import {rande,halfSpan,type Obstacle} from './navigation.ts'
 import {isleLamps} from './simon-site.ts'
 import {fleet} from './fleet.ts'
 import {bounds} from './terrain.ts'
+import {galicia} from './world.ts'
 import {rad,type State} from './sim.ts'
 import type {Skyline} from './coast-light.ts'
 
@@ -40,7 +41,7 @@ export function townLamps(atlas:CanvasImageSource,skyline:Skyline[],height:Sound
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     const x=bounds.x+(i+random())*cell,z=bounds.z+(j+random())*cell,k=4*(j*w+i)
     // The islands and the wild capes have no street lighting.
-    if(x< -12600||x< -10200&&z<1500||!urban(pixels[k],pixels[k+1],pixels[k+2]))continue
+    if(galicia&&(x< -12600||x< -10200&&z<1500)||!urban(pixels[k],pixels[k+1],pixels[k+2]))continue
     const ground=height(x,z)
     if(ground<1.5||ground>190||random()>.62)continue
     add(x,ground+6.5,z,.8)
@@ -50,6 +51,7 @@ export function townLamps(atlas:CanvasImageSource,skyline:Skyline[],height:Sound
     const angle=random()*2*Math.PI,x=b.x+Math.cos(angle)*(b.radius+3),z=b.z+Math.sin(angle)*(b.radius+3)
     add(x,Math.min(b.top,Math.max(0,height(x,z))+5.5),z,.7)
   }
+  if(!galicia)return lamps
   // Rande has no columns: its road lights sit in the parapets. Steady red
   // obstacle lights mark the head of each pylon.
   const c=Math.cos((90-rande.bearing)*rad),s=Math.sin((90-rande.bearing)*rad)
