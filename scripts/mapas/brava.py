@@ -54,7 +54,7 @@ def datos(d):
     with ThreadPoolExecutor(4) as p: list(p.map(lambda q: descarga.tesela(m, d, *q), [(t, q) for t in TESELAS for q in ('fino', 'foto')]))
 
 def corre(guion, *a):
-    sys.argv = [guion, 'brava', *map(str, a)]
+    sys.argv = [guion, m.nombre, *map(str, a)]
     print('==', guion, *a[1:], flush=True); runpy.run_path(str(AQUI / guion), run_name='__main__')
 
 def obras():

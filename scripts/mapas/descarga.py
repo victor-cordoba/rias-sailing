@@ -78,10 +78,16 @@ def tesela(m, d, t, que):
         xs, zs = x + np.arange(0, TESELA + 1, 2), z + np.arange(0, TESELA + 1, 2)
         np.save(d / f'{t}-relieve.npy', alturas(m, m.caja(x, z, TESELA, TESELA), 2, xs, zs))
     if que == 'foto' and not (d / f'{t}-foto.jpg').exists():
-        # En cuartos: entero, el servidor responde a veces con un error 500.
+        # En cuartos: entero, el servidor responde a veces con un error 500. Si falla un cuarto, en trozos más pequeños.
         im = Image.new('RGB', (4096, 4096))
+        def cuadro(i, j, lado):
+            try: im.paste(foto(m, x + i, z + j, lado, lado, lado, lado), (i, j))
+            except SystemExit:
+                if lado <= 512: raise
+                for a in (0, lado // 2):
+                    for b in (0, lado // 2): cuadro(i + a, j + b, lado // 2)
         for i in (0, 2048):
-            for j in (0, 2048): im.paste(foto(m, x + i, z + j, 2048, 2048, 2048, 2048), (i, j))
+            for j in (0, 2048): cuadro(i, j, 2048)
         im.save(d / f'{t}-foto.jpg', quality=93, subsampling=0)
     print(que, t, flush=True)
 

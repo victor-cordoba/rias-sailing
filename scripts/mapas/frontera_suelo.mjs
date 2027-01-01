@@ -1,15 +1,16 @@
 // Altura del terreno del juego en los pueblos de la frontera, cada 2 m, para frontera_pueblos.py.
-// Con «brava», lo mismo en los de brava-cajas.json.
-// node --experimental-strip-types scripts/mapas/frontera_suelo.mjs carpeta [brava]
+// Con «brava» o «bravasur», lo mismo en los de su archivo de cajas.
+// node --experimental-strip-types scripts/mapas/frontera_suelo.mjs carpeta [brava|bravasur]
 import {readFileSync,writeFileSync} from 'node:fs'
 import {farField} from '../../src/far-field.ts'
 import {creus} from '../../src/world-creus.ts'
 import {brava} from '../../src/world-brava.ts'
-const [out,which]=process.argv.slice(2),map=which==='brava'?brava:creus
+import {bravasur} from '../../src/world-bravasur.ts'
+const [out,which]=process.argv.slice(2),map={brava,bravasur}[which]??creus
 const at=n=>new URL('../../public/geodata/'+map.id+'/'+n,import.meta.url)
 const field=await farField(new Uint8Array(readFileSync(at('relieve.bin'))),readFileSync(at('finos.txt'),'utf8'),map.crags.map(c=>new Uint8Array(readFileSync(at(c.name+'.bin')))))
 const index={},parts=[]
-for(const [k,[x0,z0,x1,z1]] of Object.entries(JSON.parse(readFileSync(new URL(map===brava?'brava-cajas.json':'frontera-cajas.json',import.meta.url),'utf8')))){
+for(const [k,[x0,z0,x1,z1]] of Object.entries(JSON.parse(readFileSync(new URL(map===creus?'frontera-cajas.json':map.id+'-cajas.json',import.meta.url),'utf8')))){
   const w=(x1-x0)/2+200>>0,h=(z1-z0)/2+200>>0,x=x0-200,z=z0-200,g=new Float32Array(w*h)
   for(let j=0;j<h;j++)for(let i=0;i<w;i++)g[j*w+i]=field.height(x+i*2,z+j*2)
   index[k]=[x,z,w,h];parts.push(Buffer.from(g.buffer))
