@@ -34,6 +34,19 @@ ffmpeg -i /tmp/lancha/voadora.mp4 -vf 'select=not(mod(n\,9)),scale=300:-2,tile=4
 
 En la revisión del 1 de enero de 2027 el eje se mantuvo en 597 px en las 216 muestras. Se revisaron la hoja de 24 imágenes, los detalles del agarre, las diferencias de luminancia entre fotogramas y el sonido completo. Solo el primer fotograma, sin anterior, dio diferencia cero. La velocidad y el rumbo se leyeron en `toma.json`. El pico de la mezcla antes de codificar fue de 0,506 sobre 1. Las 1.098 pruebas de la rama, tipos y compilación pasaron con Node 24. Se utilizó WebGL 2 por software. Los 24 fotogramas por segundo corresponden al vídeo exportado. Falta medir la navegación en hardware real.
 
+## Al mantener el rumbo
+
+Con la palanca quieta se seguían enviando a la GPU las posiciones y normales de todo el patrón. El giro de los brazos corresponde al esqueleto. Solo hace falta volver a enviar los vértices de las manos cuando se cierran o se abren los dedos.
+
+| El [mismo giro](giro.json) de la toma | Antes | [Con la corrección](https://github.com/victor-cordoba/rias-sailing/commit/a1338461) |
+| --- | ---: | ---: |
+| Carga inicial de los dos búferes | 1.040.960 B | 1.040.960 B |
+| Escrituras posteriores | 430 | 132 |
+| Total posterior | 158.215.008 B | 4.090.944 B |
+| De ese total, en las 149 muestras con la mano quieta | 154.124.064 B | 0 B |
+
+El [ensayo de transferencia](../../../scripts/qa/voadora-trafico.mjs) se repite con `node scripts/qa/voadora-trafico.mjs` desde la raíz. **Alcance de la medida.** En Node, Three 180 procesa los 216 valores del volante con sus rutas WebGL 2 y WebGPU. Dos búferes en memoria reciben las escrituras en lugar del dispositivo. Se comprueba byte a byte que cada postura coincide con la de la malla en la CPU. Ambas rutas solicitaron las mismas cantidades. Esto mide las órdenes para estos dos búferes. Faltan los tiempos de fotograma en iPhone y iPad.
+
 ## Las manos y los dos dedos
 
 | Virada a estribor | De noche al quitar el tope |
