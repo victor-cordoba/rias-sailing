@@ -77,6 +77,7 @@ import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
 import {photosFor} from './photo-pack.ts'
 import {bowMount,helmMount,wheelEyes,shoulder,steadyEye,wideField,winchMount,winchField} from './cameras.ts'
+import {dinghyPortrait} from './retrato-amura.ts'
 import type {CinemaLens} from './cinema-lens.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
@@ -604,8 +605,9 @@ export async function makeScene(){
       // Follow the helmsman through changes of tack. In this view the
       // camera orbits the torso, with the horizon tied to the hull.
       // Aboard the launch, from the side: ahead of the helm there is a console.
-      const yaw=orbit+Math.atan2(face.z[0],face.z[2])+(s.launch?1.2:0)
-      const elevation=T.MathUtils.clamp(.19+pitch,-.04,1.24)
+      const portraitView=dinghy&&hiker&&!s.launch?dinghyPortrait(orbit,face,hiker,s.boom):undefined
+      const yaw=portraitView?.yaw??(orbit+Math.atan2(face.z[0],face.z[2])+(s.launch?1.2:0))
+      const elevation=T.MathUtils.clamp((portraitView?.elevation??.19)+pitch,-.04,1.24)
       const reach=(dinghy?1.28:1.48)*Math.cos(elevation)
       focus.set(...face.p)
       focus.y-=.14
