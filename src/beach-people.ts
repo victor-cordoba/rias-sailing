@@ -156,7 +156,7 @@ export function clothGeometry(kind:Cloth['kind']){
 
 // Metres to which the first two meshes reach, where people stop being drawn,
 // and how many of each at most.
-const reach=[26,105,750],most=[6,44,220]
+const reach=[26,105,750],most=[6,44,360]
 const far:Record<Posture,Posture>={'de-pie':'de-pie','en-jarras':'de-pie',visera:'de-pie',charla:'de-pie','boca-arriba':'boca-abajo','boca-abajo':'boca-abajo',codos:'boca-abajo',sentado:'rodillas',rodillas:'rodillas',nadando:'nadando'}
 
 export function beachPeople(scene:T.Scene,height:Height){
@@ -199,7 +199,7 @@ export function beachPeople(scene:T.Scene,height:Height){
     const canvasy=new T.MeshStandardNodeMaterial({roughness:.85,side:T.DoubleSide}),print=mix(mix(dye.rgb,mix(vec3(.72,.70,.64),vec3(.72,.46,.05),smoothstep(.77,.79,dye.w)),mark.x.mul(smoothstep(.24,.26,dye.w))),vec3(.55),mark.y)
     canvasy.colorNode=print
     canvasy.emissiveNode=print.mul(vec3(.20,.18,.14)).mul(skyShare)
-    for(const kind of ['toalla','sombrilla'] as const)pool(kind,clothGeometry(kind),canvasy,240)
+    for(const kind of ['toalla','sombrilla'] as const)pool(kind,clothGeometry(kind),canvasy,360)
     // The shadow of the sun only follows the boat: here it is a soft stain.
     const stain=new T.MeshBasicNodeMaterial({color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
     const edge=uv().sub(.5).mul(2).length()
@@ -264,6 +264,8 @@ export function beachPeople(scene:T.Scene,height:Height){
       const sun=sunward.value,slant=Math.min(2.4,Math.hypot(sun.x,sun.z)/Math.max(.2,sun.y))
       for(const {v:f,d} of seen(folk,reach[2])){
         const y=f.afloat?level+f.y:(height(f.x,f.z)||0)+f.y
+        // The tide of the Rías reaches the lower sand.
+        if(!f.afloat&&y<level+.08)continue
         if(f.afloat){pose.position.set(f.x,y,f.z);pose.quaternion.setFromAxisAngle(up,f.turn)}
         else if(standing.includes(f.posture)){pose.position.set(f.x,y,f.z);pose.quaternion.setFromAxisAngle(up,f.turn)}
         else ground(f.x,f.z,y,f.turn)
@@ -278,6 +280,7 @@ export function beachPeople(scene:T.Scene,height:Height){
       }
       for(const {v:c,d} of seen(cloths,reach[2]*.8)){
         const y=height(c.x,c.z)||0
+        if(y<level+.08)continue
         if(c.kind==='sombrilla'){
           if(d<400)stainAt(c.x,c.z,y,2.05,2.05,1.9*slant,.82,.55)
           pose.position.set(c.x,y,c.z);pose.quaternion.setFromAxisAngle(up,c.turn)
