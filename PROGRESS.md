@@ -616,7 +616,7 @@ Publicada a las 05:30 UTC en `5414c42`. `/version.json` da 0.39.0 y `39f5488f91d
 
 ### 1 de enero de 2027 · 0.40.0 · Calas de Creus, islas y acantilados de Ibiza y Formentera
 
-Preparada en `leon/project-thread-alh63n` sobre la 0.39.0 publicada (`main` en `b58cedd`, huella `39f5488f91dc`), que es la versión a la que se vuelve. Sin unir a `main`: falta el visto bueno del propietario. Une:
+Preparada en `leon/project-thread-alh63n` sobre la 0.39.0 publicada (`main` en `b58cedd`, huella `39f5488f91dc`), que es la versión a la que se vuelve. El propietario aprobó publicarla el 1 de enero a las 06:04 UTC. Une:
 
 - **Suelo de cerca y fachadas** (`leon/project-thread-8totbz`, `914eb1e`).
 - **Cala Montjoi y Cala Jóncols** (`leon/project-thread-rlmuo8`, `b13269a`).
@@ -642,4 +642,6 @@ Peso en la peor vista, en miles de triángulos, con el mismo medidor en las tres
 - **Relieve de 8 m** con una muestra de cada dos desde 1,5 km y de cada cuatro desde 3,4 km (`src/block-triangles.ts`). El primer intento dejaba agujeros en la Mola, junto al mar; lo cubre una prueba nueva.
 - **Acantilados** en una sola pieza a más de 4,2 km, y **muelles** por cuadros de 1,5 km.
 
-Pruebas: 935 de Node, tipos y compilación, huella `b6fa4f5ef9a1` antes de cambiar once fotos de salida de Ibiza y Formentera. Con WebGL: nueve vistas comparadas antes y después de aligerar, el cambio de mapa de ida y vuelta en 390×844, la carta de salida y las islas. Con WebGPU por software: Sant Antoni, Cala Saona, la Mola, Barbaria, Montjoi, Jóncols y Baiona, y el cambio de mapa, sin errores. Sin probar: iPhone, iPad y el resto de las suites de navegador, que toca pasar al publicar.
+Pruebas: 935 de Node, tipos y compilación, huella `b6fa4f5ef9a1` antes de cambiar once fotos de salida de Ibiza y Formentera. Con WebGL: nueve vistas comparadas antes y después de aligerar, el cambio de mapa de ida y vuelta en 390×844, la carta de salida y las islas. Con WebGPU por software: Sant Antoni, Cala Saona, la Mola, Barbaria, Montjoi, Jóncols y Baiona, y el cambio de mapa, sin errores.
+
+Antes de publicar se pasaron sobre la compilación final, huella `51aa7f05241b`, las 935 de Node y el resto de las suites con WebGL: mandos, tableta, travesía, flota, rescate, tripulación, inicio y cámaras. `crossing.mjs` se para en la línea 65, como en las versiones anteriores; sin esa línea pasa entera. Con WebGPU por software: los cuatro barcos, regata, vuelco, Fariña, Gaspar, Vigo, Baiona, tripulación e inicio, sin errores. Sin probar: iPhone, iPad y fluidez.

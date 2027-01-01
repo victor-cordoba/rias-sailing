@@ -2,9 +2,68 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 948 commits hasta el 1 de enero de 2027, con la 0.38.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 983 commits hasta el 1 de enero de 2027, con la 0.40.0 lista para publicar, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 948 commits up to 1 January 2027, with 0.38.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 983 commits up to 1 January 2027, with 0.40.0 ready for release, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.40.0 · Version 0.40.0
+
+Los 13 commits del suelo de cerca, las fachadas y las calas e islas de Creus, Ibiza y Formentera, hasta dejarla lista para publicar.
+
+The 13 commits behind the close-up ground, the façades and the coves and islands of Creus, Ibiza and Formentera, up to the release.
+
+<details>
+<summary><strong>0.40.0</strong> · 13 commits · 01/01 04:31 → 01/01 05:33</summary>
+
+- `04:31` [`b13269a`](https://github.com/victor-cordoba/rias-sailing/commit/b13269a9afa98e9886ecd64a26bab3d86cc28585) ⚓ Detalla Cala Montjoi y Cala Jóncols con relieve de 2 m, casas, pinos y playas propias
+- `04:34` [`95d395c`](https://github.com/victor-cordoba/rias-sailing/commit/95d395c69c2ac2eee219b56c05a6fa49fa2dab7c) ⚓ Detalla Tagomago, sa Conillera y Benirràs con relieve de 2 m, sus faros, Es Cap Bernat y los varaderos
+- `04:40` [`914eb1e`](https://github.com/victor-cordoba/rias-sailing/commit/914eb1ee0806ec85464d4e1d430e77c7c6ddc570) ⚓ Da grano al suelo de cerca y profundidad a las fachadas de los tres mapas
+- `04:43` [`7b803c4`](https://github.com/victor-cordoba/rias-sailing/commit/7b803c411fe90aca33fb0130081791c5b200626b) ⚓ Da suelo de pinar a Benirràs y documenta Tagomago, sa Conillera y la cala
+- `04:47` [`153883b`](https://github.com/victor-cordoba/rias-sailing/commit/153883b5b4bf5806a7ead1eca70e018a07a5fabc) ⚓ Ses Salines y el sur de Formentera con relieve y edificios propios
+- `04:48` [`93bb376`](https://github.com/victor-cordoba/rias-sailing/commit/93bb37646625b8c20483fbef807b5023d4cdb29a) ⚓ Une el suelo de cerca y las fachadas
+- `04:49` [`8972b8d`](https://github.com/victor-cordoba/rias-sailing/commit/8972b8d76bc0632c3247af167095de54da602977) ⚓ Une Cala Montjoi y Cala Jóncols
+- `04:49` [`6184661`](https://github.com/victor-cordoba/rias-sailing/commit/618466191fc53357089a45a220bcdd75be596fff) ⚓ Une Benirràs, Tagomago y sa Conillera
+- `04:51` [`e585054`](https://github.com/victor-cordoba/rias-sailing/commit/e5850549c78d945aaff825f29ef92dfa1b1ffc34) ⚓ Une Ses Salines y el sur de Formentera; las rocas calizas van todas por cliffs.ts
+- `04:59` [`3dba39a`](https://github.com/victor-cordoba/rias-sailing/commit/3dba39aa0d7cf401b53849fe5784aa4ebaaca05e) ⚓ Aligera Ibiza y Creus: hoteles de Sant Antoni por manzanas, relieve fino por distancia, acantilados lejanos en una pieza y muelles por cuadros
+- `05:09` [`c52021b`](https://github.com/victor-cordoba/rias-sailing/commit/c52021b4fa7cd9e50ff35b995e159987f8e79c3a) ⚓ Numera la 0.40.0 y pone al día localizaciones, README, «Cómo se hizo» y progreso
+- `05:33` [`3e3affe`](https://github.com/victor-cordoba/rias-sailing/commit/3e3affe867f0cf7a3c9df251cffe51367b15730a) ⚓ Rehace once fotos de salida de Ibiza y Formentera y apunta las pruebas de la 0.40.0
+- `05:33` [`9dfbfa7`](https://github.com/victor-cordoba/rias-sailing/commit/9dfbfa7a26e4fdb6268861e690e5c90a66f417b0) ⚓ Une main con la 0.39.0 publicada
+
+</details>
+
+## La 0.39.0 · Version 0.39.0
+
+Los 22 commits de los barcos amarrados, las rocas, los pantalanes, Muros y Noia y la costa de Creus e Ibiza.
+
+The 22 commits behind the moored boats, the rocks, the pontoons, Muros and Noia and the coast of Creus and Ibiza.
+
+<details>
+<summary><strong>0.39.0</strong> · 22 commits · 01/01 03:39 → 01/01 05:33</summary>
+
+- `03:39` [`8e52fc5`](https://github.com/victor-cordoba/rias-sailing/commit/8e52fc5802dd0afbb490ca06ae27b47a5a6b09b1) ⚓ Roca fotografiada en los acantilados y piedras sueltas teñidas con la foto aérea
+- `03:50` [`8b4eee5`](https://github.com/victor-cordoba/rias-sailing/commit/8b4eee5ce90256f3aa69a428aebf77c54215e2c5) ⚓ Planta en Creus e Ibiza los árboles y matas medidos por LiDAR y da a cada casa su altura real
+- `03:50` [`7d123f7`](https://github.com/victor-cordoba/rias-sailing/commit/7d123f7f2a0e3e5285ef94e3a609328accc4f82f) ⚓ Pantalanes con tablas, flotadores, cornamusas y pilotes en los tres mapas
+- `03:53` [`1ca82d2`](https://github.com/victor-cordoba/rias-sailing/commit/1ca82d2063513e8f50fdb9a8d9ce65d69848a063) ⚓ Esquisto de Creus más oscuro, como en las fotos del cabo
+- `03:58` [`f767bac`](https://github.com/victor-cordoba/rias-sailing/commit/f767bac30b42da5f245048a5c18bf371a313a726) ⚓ Amplía el mapa con la ría de Muros y Noia hasta Monte Louro
+- `04:08` [`86a0623`](https://github.com/victor-cordoba/rias-sailing/commit/86a062379a7e87cbbe8d98f6256761bb95778c60) ⚓ Poner modelos reales en los barcos amarrados y fondeados
+- `04:12` [`d26b96d`](https://github.com/victor-cordoba/rias-sailing/commit/d26b96df15315dce6a47ffb969f0f06ec1ee0bf8) ⚓ Añade castillo, iglesias, torres de vigía, palmeras y sombrillas a la costa de Creus e Ibiza
+- `04:14` [`df4eaab`](https://github.com/victor-cordoba/rias-sailing/commit/df4eaabac5d7cac7d0d69a2c23edd3f7d22cfd73) ⚓ Une la ría de Muros y Noia
+- `04:14` [`6f80c23`](https://github.com/victor-cordoba/rias-sailing/commit/6f80c23ca5eb687f126447c2022cf4eafa78ada9) ⚓ Une la costa completa de Creus e Ibiza
+- `04:15` [`9cf9bc0`](https://github.com/victor-cordoba/rias-sailing/commit/9cf9bc09495be268d98f4b44e07a9a415e2bb452) ⚓ Une los barcos amarrados con modelos reales, también en Muros y Noia
+- `04:21` [`1d17f6f`](https://github.com/victor-cordoba/rias-sailing/commit/1d17f6f7cb49a55737c1db8653588f8bb160d729) ⚓ Deja vacío el amarre que pisaría otro pantalán u otro barco
+- `04:27` [`b448cf3`](https://github.com/victor-cordoba/rias-sailing/commit/b448cf38c8b5c64c81d2122d792e3569eb38fb8b) ⚓ Carga la textura entera de un barco amarrado solo de cerca y quita las boyas de los pantalanes
+- `04:30` [`349bb5b`](https://github.com/victor-cordoba/rias-sailing/commit/349bb5bf10e53abfe73ba926199884e84e129fa0) ⚓ Une las páginas de localizaciones
+- `04:30` [`a5d4ea9`](https://github.com/victor-cordoba/rias-sailing/commit/a5d4ea9f877d03d03fbfba005a7f92f5fca1b379) ⚓ Une la versión 0.38.0
+- `04:36` [`7105afd`](https://github.com/victor-cordoba/rias-sailing/commit/7105afd2541fcf67df6f52c897f7fd9c3bf2b898) ⚓ Une main con la 0.38.0 publicada
+- `04:36` [`313af88`](https://github.com/victor-cordoba/rias-sailing/commit/313af888dfbe2f6497324cc6a436cb22f13c800c) ⚓ Numera la 0.39.0
+- `04:37` [`0939834`](https://github.com/victor-cordoba/rias-sailing/commit/0939834dedfadb5b12ef95b4758fbc94bd9c47e6) ⚓ Pone al día el diario de commits con la 0.38.0
+- `04:38` [`1a306ad`](https://github.com/victor-cordoba/rias-sailing/commit/1a306adc3608035a2679ac186089de539738093b) ⚓ Añade imágenes de Muros y Noia, los barcos y la roca nueva
+- `04:38` [`fa33c97`](https://github.com/victor-cordoba/rias-sailing/commit/fa33c9701593ff76f69534791be80af8db73301e) ⚓ Une el diario de commits hasta la 0.38.0
+- `04:39` [`8676004`](https://github.com/victor-cordoba/rias-sailing/commit/8676004b76665d48121124fb69b97adacd3f06fe) ⚓ Apunta la 0.39.0 y añade las páginas de Muros y de barcos, pantalanes y rocas
+- `05:29` [`5414c42`](https://github.com/victor-cordoba/rias-sailing/commit/5414c420358e4c9ce6264756636c183690cf97fb) ⚓ Apunta en el progreso las pruebas de la 0.39.0
+- `05:33` [`b58cedd`](https://github.com/victor-cordoba/rias-sailing/commit/b58cedd4e7602164b963895be9a234fdf2331348) ⚓ Apunta la publicación de la 0.39.0
+
+</details>
 
 ## La 0.38.0 · Version 0.38.0
 
