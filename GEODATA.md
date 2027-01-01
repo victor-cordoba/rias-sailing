@@ -506,3 +506,14 @@ Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca
 4. `works(area, height)`: muelles, naves, bateas y barcos, con las mismas piezas que `port.ts`. Se ejecuta dos veces y tiene que hacer lo mismo en las dos: al empezar solo cuentan los choques (`solid`, `quay`) y al acercarse el barco a `reach` metros solo cuenta el dibujo.
 5. `pads`: círculos donde los edificios sacados del vuelo dejan sitio a los tuyos. `rocks`: choques sueltos sin obra.
 6. Pasa `node --experimental-strip-types --test tests/norte.test.mjs`. Comprueba archivos, nombres, costura y que a cada salida se llega navegando desde la ría de Vigo.
+
+### Sanxenxo, Portonovo, Raxó y A Lanzada
+
+| Qué | De dónde sale |
+| --- | --- |
+| Diques, muelles, dársenas, naves y posición de los barcos | Ortofoto de 2023 a 25 y 30 cm. Unos 650 barcos de pantalán y 72 fondeados están donde los pilló aquel vuelo ([sanxenxo-boats.ts](src/norte/sanxenxo-boats.ts)); no es un registro de amarres |
+| Ejes de los pantalanes | © colaboradores de OpenStreetMap, ODbL 1.0, comprobados sobre la foto |
+| Cota de muelles y explanadas | Relieve de la Xunta a 2 m |
+| Relieve fino | [sanxenxo.py](scripts/costa/relieve/sanxenxo.py) vacía las dársenas antes de promediar a 8 m; `lanzada-ermida.bin` sale de `parche.py 2-n2 -12512 -20896 -11936 -20416` |
+
+Son recreación la altura y las fachadas de los edificios, los colores, las jarcias, las sombrillas y los puestos de socorro. La Madama de Silgar (Alfonso Vilar, 1995) y la ermita de A Lanzada siguen descripciones públicas; no se encontró su medida y se han supuesto 5 m de figura y 7 m de cumbrera.

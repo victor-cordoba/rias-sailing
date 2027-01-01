@@ -1,8 +1,11 @@
 import type {Zone} from './zone.ts'
 import {at,flashes} from './at.ts'
+import {wide} from './sanxenxo-kit.ts'
+import {harbourPads,harbours} from './sanxenxo-ports.ts'
+import {shore,shorePads} from './sanxenxo-shore.ts'
 
 export const sanxenxo:Zone={
-  name:'Sanxenxo, Portonovo y A Lanzada',...at(42.3985,-8.806),reach:6000,
+  name:'Sanxenxo, Portonovo y A Lanzada',...at(42.3985,-8.806),reach:9000,
   starts:[
     {name:'Sanxenxo',note:'Silgar y el puerto deportivo',...at(42.3935,-8.806),look:350},
     {name:'A Lanzada',note:'Dos kilómetros y medio de arena al Atlántico',...at(42.449,-8.899),look:80}
@@ -18,5 +21,11 @@ export const sanxenxo:Zone={
     {name:'Portonovo',...at(42.3985,-8.82),y:12},
     {name:'Praia da Lanzada',...at(42.456,-8.88),y:4}
   ],
-  patches:['sanxenxo-puerto.bin'],pads:[]
+  patches:['sanxenxo-puerto.bin','portonovo.bin','lanzada-ermida.bin','raxo.bin'],pads:[...harbourPads,...shorePads],
+  works(area,height){
+    // If the sheet failed to load there is no height here: take it as sea.
+    const ground=(x:number,z:number)=>height(x,z)||0
+    harbours(wide(area),ground)
+    shore(wide(area),ground)
+  }
 }
