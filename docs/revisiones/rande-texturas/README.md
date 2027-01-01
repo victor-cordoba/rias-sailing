@@ -34,9 +34,17 @@ En `codex/bajo-rande`, con el préstamo de `9fa0f4e8`, se repitió la ruta galle
 
 Las filas mediterráneas son una prueba en una copia aislada de `95c33c78` con el mismo préstamo en [far-land.ts](../../../src/far-land.ts). Su conexión en la rama compartida queda pendiente del turno de navegación. Falta contrastar el resultado en hardware Apple.
 
+## Fotos que terminan de cargar lejos del barco
+
+En una segunda prueba se pidieron Baiona, Cíes y Rande seguidas, antes de que respondiera la primera petición. Al detener el barco en Rande, las once fotos quedaban asignadas a tamaño completo. Seis correspondían a lugares a más de 6.800 m. El terreno no volvía a comprobarlas hasta recorrer 64 m. Con el barco quieto se quedaban así indefinidamente.
+
+El terreno registra si el barco sigue cerca durante la descarga. Cuando la imagen llega, las zonas lejanas usan directamente su copia de 384 × 384. En las tres comprobaciones, al parar, a 63 m y a 64 m, la carta conservó las once fotos y solo cinco teselas tenían asignada la imagen entera. La visibilidad de cada tesela determina si llega a ocupar memoria en la GPU.
+
+En la copia de prueba de los otros mapas se pasó de nueve a tres teselas enteras en Creus y de doce a cuatro en Ibiza y Formentera. Al regresar a los destinos, los 24 JPEG de cada motor fueron idénticos a los del recorrido sin descargas tardías. Cuando se libere el turno de [far-land.ts](../../../src/far-land.ts), el cambio ensayado consiste en usar `tilePrinter()` para las visitas y los regresos. La primera carga consulta `wanted` al recibir la foto. Si ya queda lejos, el material usa `copy` y la carta conserva `sheetOf(map).picture`.
+
 ## Repetir la prueba
 
-Usar Node.js 24, las dependencias del juego y un Chromium indicado en `CHROME_PATH`. El control alterno requiere ASTC. Las salidas van a carpetas nuevas. Cada JSON incluye dimensiones, tamaños por nivel, errores y reservas. Las capturas muestran la foto de la carta y el resultado de cada subida.
+Usar Node.js 24, las dependencias del juego y un Chromium indicado en `CHROME_PATH`. Los controles normal y alterno requieren ASTC. Si el equipo únicamente admite RGBA, usar `PRUEBA=enteras`. Las salidas van a carpetas nuevas. Cada JSON incluye dimensiones, tamaños por nivel, errores y reservas. Las capturas muestran la foto de la carta y el resultado de cada subida.
 
 ```sh
 node --test tests/terrain-pack.test.mjs tests/astc.test.mjs tests/ortho-tile.test.mjs tests/costa-completa.test.mjs tests/mundos.test.mjs
@@ -47,6 +55,7 @@ do
   do
     WEBGPU="$motor" PRUEBA="$modo" node scripts/qa/rande-terrain.mjs "$salida/$motor-$modo" rias
   done
+  WEBGPU="$motor" TARDIAS=1 node scripts/qa/rande-terrain.mjs "$salida/$motor-tardias" rias
 done
 ```
 
