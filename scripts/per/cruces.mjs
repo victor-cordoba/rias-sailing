@@ -9,7 +9,7 @@
 // a machine that draws slowly still gets the thirteen seconds to answer.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 const gpu=process.env.WEBGPU==='1',shots=process.env.CAPTURAS
 const [width=390,height=844]=process.argv.slice(2).map(Number)
 const from=process.env.DESDE,every=process.env.TODAS==='1',wait=+(process.env.ESPERA??400)
@@ -50,7 +50,15 @@ page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error'||/validation error|invalid shader/i.test(m.text()))errors.push(m.text().slice(0,300))})
 if(shots)await mkdir(shots,{recursive:true})
 let n=0
-const snap=async name=>{if(shots)await page.screenshot({path:`${shots}/${String(++n).padStart(2,'0')}-${name}.jpg`,quality:85})}
+const snap=async name=>{
+  if(!shots)return
+  const path=`${shots}/${String(++n).padStart(2,'0')}-${name}.jpg`
+  await page.screenshot({path,quality:85})
+  if(!gpu)return
+  // With software WebGPU the page's picture comes without the canvas.
+  const url=await page.evaluate(()=>{if(window.stepped)window.tick(1);return document.querySelector('body>canvas').toDataURL('image/jpeg',.85)})
+  await writeFile(path.replace('.jpg','-lienzo.jpg'),Buffer.from(url.split(',')[1],'base64'))
+}
 try{
   await page.goto('http://127.0.0.1:'+(process.env.RIA_DEV_PORT||5173)+'/?barco='+(process.env.BARCO||'j80'))
   await page.waitForSelector('#splash',{state:'hidden'})
