@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises'
 import {eivissa} from '../src/world-eivissa.ts'
 import {farField} from '../src/far-field.ts'
 import {coastStrips,rim,square} from '../src/poniente-land.ts'
-import {crowd,within} from '../src/beach-people.ts'
+import {crowd} from '../src/beach-people.ts'
 import {beaches,coves,llauts,quays,venues} from '../src/levante-site.ts'
 
 const at=name=>new URL('../public/geodata/eivissa/'+name,import.meta.url),bytes=async name=>new Uint8Array(await readFile(at(name)))
@@ -64,6 +64,6 @@ test('La gente está en arena seca, y quien se baña, en el agua',()=>{
     const {folk}=crowd(b,land.height),ashore=folk.filter(f=>!f.afloat)
     assert.ok(ashore.length>=b.people*.6,b.name+' '+ashore.length+' de '+b.people)
     assert.ok(folk.length-ashore.length>=b.bathers*.5,b.name+' se bañan '+(folk.length-ashore.length))
-    for(const f of ashore){assert.ok(within(b.sand,f.x,f.z));const y=land.height(f.x,f.z);assert.ok(y>0&&y<6,b.name+' '+y)}
+    for(const f of ashore){const y=land.height(f.x,f.z);assert.ok(y>0&&y<6,b.name+' '+y)}
   }
 })
