@@ -786,7 +786,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   west.quay(0,0,182,31)
   for(const pier of approaches)pontoon(pier.x,pier.z,pier.angle,pier.length,pier.gap)
   const ramps=rampSet(port,box,matte)
-  buildCangasQuay(area,height,(x,y,z,index)=>streetTree(area(x,z,0),0,y,0,index))
+  buildCangasQuay(area,height,(x,y,z,index)=>streetTree(area(x,z,0),0,y,0,index),port)
 
   // Western apron at Cangas. Two parallel sheds on the white footprint.
   const fish=area(market.x,market.z,market.angle)
