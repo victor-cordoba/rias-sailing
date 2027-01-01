@@ -9,9 +9,16 @@ import {chromium} from 'playwright-core'
 import {localServer} from './rande-video-server.mjs'
 import {rendered} from './rande-imagen.mjs'
 
-const {COTO,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADAS='4',ASENTAR='148',SIZE}=process.env
+const {COTO,INMERSION,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADAS='4',ASENTAR='148',SIZE}=process.env
 const points=new URL(COTO==='1'?'rande-cargadero-vistas.json':'../../docs/pruebas/bajo-rande/puntos.json',import.meta.url)
 const shots=JSON.parse(await readFile(points,'utf8'))
+if(INMERSION==='1'){
+  assert.notEqual(COTO,'1')
+  const {sumergida:under}=shots
+  for(const id of Object.keys(shots))delete shots[id]
+  const water=JSON.parse(await readFile(new URL('rande-inmersion-vistas.json',import.meta.url),'utf8'))
+  for(const [id,overrides] of Object.entries(water))shots[id]={...under,...overrides}
+}
 const [out,...names]=process.argv.slice(2)
 assert.ok(out,'Indica un directorio de salida')
 for(const name of names)assert.ok(Object.hasOwn(shots,name),'Vista desconocida '+name)
@@ -47,12 +54,14 @@ try{
     '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}</style><title>Puntos de la ría</title><body></body>'}))
   await page.goto(server.url+'puntos?mapa=rias&mirada=libre')
   const backend=await page.evaluate(async quality=>{
-    const [{makeScene},S,{presets},{bodyPending},{minutesOf}]=await Promise.all([
-      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/sky-studies.ts'),import('/src/crew-body.ts'),import('/src/carta.ts')])
+    const [{makeScene},S,{presets},{bodyPending},{minutesOf},{groundAt}]=await Promise.all([
+      import('/src/scene.ts'),import('/src/sim.ts'),import('/src/sky-studies.ts'),import('/src/crew-body.ts'),import('/src/carta.ts'),import('/src/seabed.ts')])
     const env=await makeScene()
     env.quality(quality)
-    let frame,shot,face,s,w,onboard,bow,previous,instant
+    let frame,shot,face,s,w,onboard,bow,previous,instant,cam
+    const fog=env.scene.fogNode
     env.film(camera=>{
+      cam=camera
       if(shot.ojo){
         camera.position.set(...shot.ojo)
         camera.up.set(0,1,0)
@@ -119,7 +128,8 @@ try{
       env.draw(s,0,onboard,false,S.loadRatio(s,w),false,true,!onboard&&!bow,false,undefined,bow,undefined,face,false,w)
       // Read within the render tick. The WebGPU canvas may be cleared after presentation.
       const image=save?env.canvas.toDataURL('image/jpeg',.94):undefined
-      return {image,...frame,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
+      if(cam.far!==58000||env.scene.fogNode!==fog||env.scene.getObjectByName('Inmersión')?.visible)throw Error('No se ha recuperado la cámara al salir del agua')
+      return {image,...frame,seabed:save?groundAt(cam.position.x,cam.position.z,env.tide.level):undefined,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
         wind:w.wind,from:w.from,sheet:w.sheet,level:env.tide.level,tiles:env.loaded(),homes:census(),stats:env.stats(),
         waiting:(onboard||bow)&&bodyPending(face),lod:terminal?.getCurrentLevel(),
         finish:terminal?.getObjectByName('Cajones')?.material?.type}

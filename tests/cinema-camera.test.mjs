@@ -44,7 +44,8 @@ test('Cine · traslación en ejes de la mirada y límites de la altura',()=>{
   const p=truck({...atHelm(),yaw:90},4,3,-10)
   almost(p.x,4)
   almost(p.z,3)
-  almost(p.y,.26)
+  almost(p.y,-10)
+  almost(truck(p,0,0,-1000).y,-12)
   almost(truck(p,0,0,1000).y,225)
 })
 test('Cine · cruza el norte por el arco corto y acerca la focal en progresión geométrica',()=>{

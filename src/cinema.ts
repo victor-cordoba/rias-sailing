@@ -1,5 +1,5 @@
 import './cinema.css'
-import {atHelm,chase,fieldOf,focalOf,limit,maxMarks,positionAt,readTake,truck,turn,type Format,type Pose,type Rig} from './cinema-camera.ts'
+import {atHelm,belowBow,chase,fieldOf,focalOf,limit,maxMarks,positionAt,readTake,truck,turn,type Format,type Pose,type Rig} from './cinema-camera.ts'
 import type {MovieSet} from './cinema-entry.ts'
 import {CinemaLens} from './cinema-lens.ts'
 import {cinemaPanel,icon} from './cinema-panel.ts'
@@ -49,7 +49,8 @@ export function openCinema(set:MovieSet,done:()=>void){
       input(id).value=String(v)
       get(id+'-value').textContent=(id==='ev'?v.toFixed(1).replace('.',','):Math.round(v))+unit
     }
-    get('height').textContent=lens.detached?'Altura sobre la marea · '+p.y.toFixed(1).replace('.',',')+' m':'Arrastra para mirar. Elige un plano para volar.'
+    const height=p.y<0?'Bajo la marea':'Sobre la marea'
+    get('height').textContent=lens.detached?height+' · '+Math.abs(p.y).toFixed(1).replace('.',',')+' m':'Arrastra para mirar. Elige un plano para moverte.'
     select('rig').value=lens.rig
     select('format').value=lens.format
     for(const key of ['left','up','down','right','rise','dip'])button(key).disabled=!lens.detached
@@ -190,7 +191,7 @@ export function openCinema(set:MovieSet,done:()=>void){
     }
     sync()
   }
-  for(const [key,mark] of [['port',chase(-20,2,4)],['bow',chase(6,-14,3.2)],['aerial',chase(22,30,44)]] as const){
+  for(const [key,mark] of [['port',chase(-20,2,4)],['bow',chase(6,-14,3.2)],['aerial',chase(22,30,44)],['dive',belowBow()]] as const){
     get(key).onclick=()=>{
       manual()
       rig('seguir')

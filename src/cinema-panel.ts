@@ -57,7 +57,7 @@ export function cinemaPanel(){
         <span id="cine-resolution"></span>${key('reset','Restablecer el encuadre','undo')}</div>
       </div>
       <div id="cine-motion" hidden>
-        <div class="cine-row"><button id="cine-port">Través</button><button id="cine-bow">Proa</button><button id="cine-aerial">Dron</button></div>
+        <div class="cine-row"><button id="cine-port">Través</button><button id="cine-bow">Proa</button><button id="cine-aerial">Dron</button><button id="cine-dive" title="Cámara submarina a proa">Inmersión</button></div>
         <div class="cine-row cine-navigation">
           ${key('left','Desplazar a la izquierda','left')}${key('up','Avanzar','up')}${key('down','Retroceder','down')}${key('right','Desplazar a la derecha','right')}
           ${key('rise','Subir','rise')}${key('dip','Bajar','dip')}

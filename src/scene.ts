@@ -62,6 +62,7 @@ import {loadTerrain,splashZone} from './terrain'
 import {sailColumns} from './cloth-shape'
 import {sailLight} from './sail-light'
 import {seaSurface} from './sea-surface.ts'
+import {belowWater} from './submarina.ts'
 import {seaOrder} from './dry-well.ts'
 import {followSeabed,prepareSeabed} from './seabed.ts'
 import {dredge} from './shoals.ts'
@@ -177,6 +178,7 @@ export async function makeScene(){
   const sea=new T.Mesh(water,surface.material())
   // Lids over cockpits and cabins keep it out of the boats.
   sea.renderOrder=seaOrder
+  let dive:ReturnType<typeof belowWater>|undefined
   sea.add(optics.target)
   scene.add(sea)
   // Shade of bridges and other vessels. Everything else is solved per pixel.
@@ -701,11 +703,15 @@ export async function makeScene(){
     // Our own RAF (and QA's manual draws) may make multiple renders
     // between the renderer's animation ticks. Report only this view.
     renderer.info.reset()
-    if(lensGate){
-      const ev=renderer.toneMappingExposure
-      renderer.toneMappingExposure=ev*lensGate.gain
-      try{renderer.render(scene,camera)}finally{renderer.toneMappingExposure=ev}
-    }else renderer.render(scene,camera)
+    const atSea=(lensGate?.detached||shoot)?swell(camera.position.x,camera.position.z):undefined
+    const emerge=atSea!==undefined&&camera.position.y<atSea+.035
+      ?(dive??=belowWater(scene,sea,surface,sun))({camera,level,height:atSea,time:s.time}):undefined
+    const ev=renderer.toneMappingExposure
+    if(lensGate)renderer.toneMappingExposure=ev*lensGate.gain
+    try{renderer.render(scene,camera)}finally{
+      if(lensGate)renderer.toneMappingExposure=ev
+      emerge?.()
+    }
     // Sample before Three's next animation tick can clear the counters.
     triangles=renderer.info.render.triangles
     calls=renderer.info.render.drawCalls

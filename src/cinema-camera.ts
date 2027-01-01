@@ -1,3 +1,5 @@
+import {deepestShot} from './submarina-luz.ts'
+
 // Each shot stores a position in metres, two angles in degrees and a lens.
 // The coordinate frame is explicit. A pan through north never takes the long way.
 export const formats=['16:9','9:16','4:5','1:1','21:9'] as const
@@ -41,12 +43,19 @@ export function relative(p:Pose,boat:Anchor):Pose{
 }
 export function truck(p:Pose,forward:number,across:number,lift:number){
   const h=p.yaw*rad,c=Math.cos(h),s=Math.sin(h)
-  return {...p,x:p.x+s*forward+c*across,z:p.z-c*forward+s*across,y:limit(p.y+lift,.26,225)}
+  return {...p,x:p.x+s*forward+c*across,z:p.z-c*forward+s*across,y:limit(p.y+lift,deepestShot,225)}
 }
 export const atHelm=():Pose=>({x:0,y:0,z:0,yaw:0,tilt:0,mm:18,ev:0})
 export function chase(beam=13,astern=19,height=7):Pose{
   return {x:beam,y:height,z:astern,yaw:Math.atan2(-beam,astern)/rad,
     tilt:Math.atan2(2.6-height,Math.hypot(beam,astern))/rad,mm:34,ev:0}
+}
+
+// Forward of the keel, offset to port. The optical axis aims just
+// below the waterline rather than at the normal deck target.
+export function belowBow():Pose{
+  const p=chase(-3.8,-4.4,-1.25)
+  return {...p,tilt:8,mm:17}
 }
 
 // A monotonic cubic per component. Ease at the two ends, a shared tangent at
@@ -80,7 +89,7 @@ export function readTake(raw:string):Take|undefined{
     const clean:Pose[]=[]
     for(const {x,y,z,yaw,tilt,mm,ev} of marks){
       if(![x,y,z,yaw,tilt,mm,ev].every(Number.isFinite)||Math.abs(x)>1e5||Math.abs(z)>1e5||
-        y<0||y>225||Math.abs(tilt)>89||Math.abs(ev)>2||mm<7.99||mm>180.01)return
+        y<(rig==='vista'?0:deepestShot)||y>225||Math.abs(tilt)>89||Math.abs(ev)>2||mm<7.99||mm>180.01)return
       clean.push({x,y,z,yaw:turn(yaw),tilt,ev,mm})
     }
     return {rig,marks:clean,seconds,format}

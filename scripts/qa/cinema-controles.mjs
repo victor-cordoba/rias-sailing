@@ -43,6 +43,15 @@ try{
       await testBounds(name,width,height)
     }
   }
+  await page.locator('#cine-move').tap()
+  await page.locator('#cine-dive').tap()
+  assert.equal(await page.locator('#cine-rig').inputValue(),'seguir')
+  assert.match(await page.locator('#cine-height').textContent(),/Bajo la marea/)
+  assert.equal(await page.evaluate(()=>gate.pose.y),-1.25)
+  await page.locator('#cine-rig').selectOption('libre')
+  assert.equal(await page.evaluate(()=>gate.pose.y),-1.25)
+  await page.locator('#cine-rig').selectOption('vista')
+  await page.locator('#cine-route').tap()
   await page.locator('#cine-rig').selectOption('seguir')
   await page.locator('#cine-add').tap()
   await page.locator('#cine-move').tap()

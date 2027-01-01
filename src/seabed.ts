@@ -127,6 +127,14 @@ export function groundAt(x:number,z:number,level=0):{depth:number,bottom:'sand'|
   return {depth:depth+level,bottom:sand<97?'rock':galicia&&x>-9000&&depth>9?'mud':'sand'}
 }
 
+// Vertex and fragment lookup for the submerged camera. Use the same
+// sliding chart and georeferenced reef as the water seen from above.
+export function submergedChart(point:Flow){
+  const uv=point.sub(corner).div(window)
+  const data=texture(map,uv).level(float(0))
+  const stones=texture(reef,point.div(34)).level(float(0))
+  return {depth:data.r.mul(data.r).mul(40).max(1),sand:data.g,stones}
+}
 const read=(shift:Flow)=>texture(map,positionWorld.xz.add(shift).sub(corner).div(window))
 export function coastAt(){
   const metres=positionWorld.xz
