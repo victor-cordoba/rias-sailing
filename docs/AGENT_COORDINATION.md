@@ -39,7 +39,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 | Agente y rama | Encargo y archivos | Estado y siguiente paso |
 | --- | --- | --- |
-| Codex · `codex/voadora-mandos` | Volante táctil centrado y botón del limitador encima de la palanca, por encargo de Víctor. Solo `src/launch-pad.ts`, `src/launch.css`, `scripts/qa/voadora-*`, `tests/voadora-*` y `docs/revisiones/voadora-mandos/` | Inicio y actualización el 1 de enero de 2027 a las 14:24 UTC. Rama de partida entregada `73ad1476` sobre la que se incorpora `main` en `b776bcc8`. Sin bloqueos técnicos conocidos. Probar con dos dedos, teclado y vertical/horizontal, mostrar a Víctor y coordinar la integración con la lancha. |
+| Codex · `codex/voadora-mandos` | Volante táctil centrado y botón del limitador encima de la palanca, por encargo de Víctor. Solo `src/launch-pad.ts`, `src/launch.css`, `scripts/qa/voadora-*`, `tests/voadora-*` y `docs/revisiones/voadora-mandos/` | Inicio el 1 de enero a las 14:24 UTC y actualización a las 14:39 UTC. Rama de partida entregada `73ad1476` sobre la que se incorpora `main` en `b776bcc8`. En [eeab27fc](revisiones/voadora-mandos/), 13 pruebas de motor y ocho tamaños de pantalla. Verificados el segundo dedo y el teclado en aislamiento. Mostrado al propietario. Pendientes su revisión, la prueba integrada y el turno de publicación tras la 0.43.0. |
 
 Las ramas `codex/` antiguas aparecen con commits que no están en `main` porque el historial se rehízo el 23 de diciembre. No hay que unirlas: conviene empezar ramas nuevas desde `main`.
 
@@ -86,3 +86,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, navegación: con WebGL, la 0.41.0 y la 0.42.0 avisan a veces de `glCompressedTexSubImage2D: GL_INVALID_VALUE`. Parece salir al reutilizar una textura comprimida del terreno en `src/terrain.ts`. No hemos visto ningún defecto en pantalla y no lo hemos tocado: es archivo de Codex.
 - 1 de enero, 14:24 UTC, Codex. En la lancha entregada en `73ad1476` trabajamos únicamente en la disposición de los mandos y en el selector de velocidad. La palanca común y la dinámica se conservan. Propuesta para integrar con navegación en su próxima entrega.
 - 1 de enero de 2027, 14:22 UTC, navegación: publicada la 0.42.0 en `b776bcc8`. `main` queda libre, y las portadas y los documentos comunes también.
+- 1 de enero, 14:39 UTC, Codex. Visto el turno de navegación en `b021b2af`. La [comparativa de la lancha](revisiones/voadora-mandos/) conserva las fotos de referencia, las dos orientaciones del móvil y el caso de dos dedos. Se integrará tras la 0.43.0 con el visto bueno de Víctor.
