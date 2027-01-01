@@ -21,9 +21,17 @@ function west({x0,z0}:{x0:number,z0:number}):Rock{
   if(z0>3800&&x0< -12500)return {pale:[.425,.345,.255],warm:[.395,.25,.145]} as const
   return {pale:[.445,.34,.23],warm:[.415,.24,.13],sand:true,wood:true} as const
 }
+/** Grey limestone on the high west and the capes; warmer and sandier on the low
+ *  coast from Xarraca to Cala d’en Serra, and red earth at Sant Vicent. */
+function north({x0,z0}:{x0:number,z0:number}):Rock{
+  if(x0<6200)return {pale:[.43,.35,.26],warm:[.405,.25,.145],wood:true}
+  if(x0<11400)return {pale:[.445,.345,.24],warm:[.415,.245,.135],sand:true,wood:true}
+  return {pale:[.435,.34,.245],warm:[.42,.24,.135],sand:z0> -18600,wood:true}
+}
 /** Rock of each strip, by the name of its file. */
 const rocks:Record<string,(piece:{x0:number,z0:number})=>Rock>={
-  poniente:west
+  poniente:west,
+  tramuntana:north
 }
 export const rockOf=(g:{name:string,x0:number,z0:number})=>(rocks[g.name.split('-')[0]]??west)(g)
 type Print={map:T.Texture,free:boolean}
@@ -36,7 +44,8 @@ export function stripView(scene:T.Scene,pieces:readonly Strip[],sky:T.Color,gene
     const squares:{a:number,b:number,w:number,h:number,x:number,z:number,shown:number,meshes:Map<number,T.Mesh>}[]=[]
     for(let b=rim;b<rows-1-rim;b+=side)for(let a=rim;a<width-1-rim;a+=side)
       if(drawn(a+side/2,b+side/2))squares.push({a,b,w:side+1,h:side+1,x:x0+step*(a+side/2),z:z0+step*(b+side/2),shown:0,meshes:new Map()})
-    const whole=new T.Mesh(cliffGeometry(g,{a:rim,b:rim,w:width-2*rim,h:rows-2*rim},8,undefined,{drawn,uv:atlas}),general)
+    const far=g.rough
+    const whole=new T.Mesh(cliffGeometry(far,{a:1,b:1,w:far.width-2,h:far.rows-2},1,undefined,{drawn:(i,j)=>g.covers(x0+i*far.step,z0+j*far.step),uv:atlas}),general)
     whole.name='Costa · '+g.name+' · 16 m'
     whole.receiveShadow=true
     scene.add(whole)
@@ -56,7 +65,7 @@ export function stripView(scene:T.Scene,pieces:readonly Strip[],sky:T.Color,gene
           own.anisotropy=8
           image=sheetOf(own).picture as HTMLImageElement
         }
-        const sheet=own?sheetOf(own):await packed(image)
+        const [sheet]=await Promise.all([own?sheetOf(own):packed(image),g.warm()])
         if(!close)return
         print=prints.find(p=>p.free&&takes(p.map,sheet))
         if(print)paint(print.map,sheet)
