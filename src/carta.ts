@@ -4,9 +4,9 @@
 // 875/2014, and compass error (dm, desvío and total) in a lesson of its own.
 // Light abbreviations are the international ones of the IHO (S-4).
 // No Three and no document here: only angles, cases and what is kept.
-import {beacons,type Beacon} from './beacons.ts'
+import {riaBeacons as beacons,type Beacon} from './beacons.ts'
 import {compassHeading,deviation,rowOf,roseText,signedText,toCompass,toTrue,totalOn,variation,variationText,wholeVariation} from './magnetic.ts'
-import {landmarks} from './landmarks.ts'
+import {riaLandmarks as landmarks} from './landmarks.ts'
 import {rad,signed,wrap} from './sim.ts'
 
 export type Point={x:number,z:number}

@@ -7,6 +7,7 @@ import {isleLamps} from './simon-site.ts'
 import {fleet} from './fleet.ts'
 import type {Photo} from './chart-view.ts'
 import {away,sheets,tileAt} from './sheets.ts'
+import {galicia} from './world.ts'
 import {rad,type State} from './sim.ts'
 import type {Skyline} from './coast-light.ts'
 
@@ -49,12 +50,13 @@ export function townLamps(plates:readonly Photo[],skyline:Skyline[],height:Sound
   }
   }
   // The islands and the wild capes have no street lighting.
-  streetsOf(plates[0],(x,z)=>x< -12600||x< -10200&&z<1500)
+  streetsOf(plates[0],(x,z)=>galicia&&(x< -12600||x< -10200&&z<1500))
   for(const [i,b] of skyline.entries()){
     if(i%3||b.top<5)continue
     const angle=random()*2*Math.PI,x=b.x+Math.cos(angle)*(b.radius+3),z=b.z+Math.sin(angle)*(b.radius+3)
     add(x,Math.min(b.top,Math.max(0,height(x,z))+5.5),z,.7)
   }
+  if(!galicia)return lamps
   // Rande has no columns: its road lights sit in the parapets. Steady red
   // obstacle lights mark the head of each pylon.
   const c=Math.cos((90-rande.bearing)*rad),s=Math.sin((90-rande.bearing)*rad)

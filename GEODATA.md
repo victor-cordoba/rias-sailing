@@ -549,3 +549,21 @@ Obra en [ogrove.ts](src/norte/ogrove.ts). Trazado, posición y tamaño de muelle
 ### Ons y Onza
 
 `src/norte/ons.ts` lleva el muelle, O Curro, el faro, Os Camoucos y las playas de As Dornas, Area dos Cans y Canexol. Plantas y posiciones: ortofoto de 2023 y relieve de 2 m de la Xunta. Alzados del faro y del pueblo: fotos de Wikimedia Commons, solo como referencia. Alturas de casas, ventanas y el barco de pasaje del muelle son decorado. `ons-melide.bin`, `ons-faro.bin` y `ons-centulo.bin` salen de `parche.py` con la tesela `1-n1`. La mitad sur de la isla y Onza están en la lámina de Vigo, a 32 m, que no admite retales: por eso la arena de las tres playas es una pieza puesta sobre el terreno, y los dos vértices que dejaban una lengua de hierba junto al muelle vuelven al mar en [height-field.ts](src/height-field.ts). 139 «casas» del vuelo eran árboles y peñascos, comprobadas una a una en la foto, y se quitan con `pads`.
+
+## Cap de Creus e Ibiza
+
+Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m. Se describen en [world-creus.ts](src/world-creus.ts) y [world-eivissa.ts](src/world-eivissa.ts), y sus archivos van en `public/geodata/creus/` y `public/geodata/eivissa/`.
+
+| Mapa | Origen | Extensión | Teselas con foto |
+| --- | --- | --- | --- |
+| Cap de Creus | 42,285 N, 3,285 E | 24,6 × 20,5 km | 16 |
+| Ibiza y Formentera | 38,92 N, 1,41 E | 45,1 × 57,3 km | 62 |
+
+- **Relieve.** MDT05 y MDT02 del IGN (WCS), CC BY 4.0 scne.es. Malla general de 32 m (`relieve.bin`) y detalles de 8 m (`finos.txt`). Los huecos a cero del MDT02 se rellenan con el MDT05.
+- **Foto.** PNOA de máxima actualidad (WMS del IGN), CC BY 4.0 scne.es. Una por tesela y un mosaico general, `mapa.webp`.
+- **Línea de costa, edificios, arbolado, muelles, murallas, boyas y faros.** © colaboradores de OpenStreetMap, [ODbL](https://www.openstreetmap.org/copyright). Los archivos derivados de esos datos (`obras.json` y los de casas, árboles y rocas) quedan también bajo ODbL.
+- **Fondo.** EMODnet Bathymetry, CC BY 4.0, modificado. Junto a la orilla es un perfil estimado, con la arena que se ve en la foto.
+
+La altura de una casa sale de sus pisos si OpenStreetMap los da; si no, se estima por su tamaño. Son decorado las alturas de los pinos, fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
+
+Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Cada uno explica su uso en la cabecera.

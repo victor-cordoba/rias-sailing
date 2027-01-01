@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import {far,geodata,world} from './world.ts'
+import {loadFar} from './far-land.ts'
 import {region} from './martino-field.ts'
 import {isleTiles} from './coast-tiles.ts'
 import {sheets,span as tileSpan,tileAt,tileCorner,tileKey,vigo,type Extent,type Sheet} from './sheets.ts'
@@ -34,14 +36,15 @@ import harbours from './harbours.b64?raw'
 import {coastField,joinSheets,sheetField,type Grid} from './height-field'
 
 // Equirectangular local grid shared by rendering and chart queries.
-// Coordinates in metres, east +x, south +z. The origin is off Vigo.
+// Coordinates in metres, east +x, south +z. Each map has its own origin.
 const metresPerDegree = 111195
-const lonScale = metresPerDegree * Math.cos(42.244 * Math.PI / 180)
+const {lat:originLat,lon:originLon}=world.origin
+const lonScale = metresPerDegree * Math.cos(originLat * Math.PI / 180)
 export function localPoint(lat: number, lon: number) {
-  return { x: (lon + 8.728) * lonScale, z: (42.244 - lat) * metresPerDegree }
+  return { x: (lon - originLon) * lonScale, z: (originLat - lat) * metresPerDegree }
 }
 export function geographicPoint(x: number, z: number) {
-  return { lat: 42.244 - z / metresPerDegree, lon: -8.728 + x / lonScale }
+  return { lat: originLat - z / metresPerDegree, lon: originLon + x / lonScale }
 }
 
 // Express each UV in the final image's own frame before rendering. Works
@@ -459,7 +462,8 @@ async function openSheet(sheet:Sheet,loader:T.TextureLoader){
   return {...field,sheet,atlas}
 }
 
-export async function loadTerrain(scene:T.Scene) {
+export async function loadTerrain(scene:T.Scene):ReturnType<typeof loadFar>{
+  if(far)return loadFar(scene,far)
   const loader=new T.TextureLoader()
   const fields=(await Promise.all(sheets.map((sheet,i)=>openSheet(sheet,loader).catch(error=>{
     // Without the first sheet there is no game. Without another, the map

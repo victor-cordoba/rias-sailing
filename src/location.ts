@@ -1,3 +1,4 @@
+import {far,world} from './world.ts'
 import {drawRegattaMap} from './regatta-map'
 import type {Regatta} from './regatta'
 import {placeNames} from './chart-labels'

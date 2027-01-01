@@ -2,8 +2,10 @@
 // that share one grid of metres, one origin and one net of 4096 m tiles.
 // The first is the ría de Vigo, as it always was. The second carries on to
 // the north: the rías of Pontevedra and Arousa, with their islands.
+// The maps away from Galicia are one sheet each, on a net of their own.
 // See GEODATA.md, «Lámina norte», for the sources and for adding a zone.
 import {zones} from './norte/zones.ts'
+import {far,world} from './world.ts'
 
 export type Extent={x:number,z:number,width:number,depth:number}
 export type Sheet=Extent & {
@@ -21,7 +23,7 @@ export type Sheet=Extent & {
 }
 
 export const span=4096
-const origin={x:-22016,z:-14848}
+const origin={x:world.bounds.x,z:world.bounds.z}
 const write=(n:number)=>n<0?'n'+-n:String(n)
 /** Column and row from the corner of the first sheet. West and north of it
  *  the numbers are negative and «n» stands for the sign: 3-n2. */
@@ -40,7 +42,7 @@ const homeTiles=(
   '1-0 1-7 2-1 2-2 2-3 2-6 2-7 3-1 3-2 3-3 3-4 3-5 3-6 3-7 4-0 4-1 4-2 4-3 4-4 4-5 4-6 4-7 5-0 5-1 5-2 5-3 5-4 6-0 6-1 6-2 6-3 7-0 7-1 7-2 8-0 8-1'
 ).split(' ')
 export const vigo:Sheet={
-  id:'vigo',...origin,width:38912,depth:30720,atlas:'ria.webp',seabed:'fondo.webp',patches:[],
+  id:'vigo',x:-22016,z:-14848,width:38912,depth:30720,atlas:'ria.webp',seabed:'fondo.webp',patches:[],
   photos:[...homeTiles,'1-3','1-4','2-4'],homes:homeTiles,trees:homeTiles,
   // Those with rocks on the shore. Vigo keeps the quays built by hand.
   rocks:('1-0 1-7 2-1 2-2 2-3 2-6 2-7 3-1 3-2 3-3 3-4 3-5 3-6 3-7 4-0 4-1 4-2 4-3 4-4 5-0 5-2 5-4 6-1 6-2 6-3 7-0 7-1 7-2 8-0').split(' '),
@@ -57,7 +59,10 @@ export const norte:Sheet={
   photos:northTiles,homes:northTiles,trees:northTiles,rocks:northTiles.filter(key=>!['7-n1', '3-n2', '4-n3', '0-n4', '4-n5', '5-n6', '5-n7'].includes(key)),
   wild:['1-n1','n1-n3','n2-n4','0-n4']
 }
-export const sheets:readonly Sheet[]=[vigo,norte]
+export const sheets:readonly Sheet[]=far?[{
+  id:far.id,...far.bounds,atlas:'mapa.webp',seabed:'fondo.webp',patches:[],
+  photos:far.tiles,homes:far.tiles,trees:far.tiles,rocks:far.tiles,wild:[]
+}]:[vigo,norte]
 
 /** The whole map, for the charts and for keels. */
 export const extent:Extent=(()=>{

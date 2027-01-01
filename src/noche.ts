@@ -7,7 +7,7 @@
 // tables 1, 3, 5 and 6, region A. The Lighthouse Directory, for the
 // range of Cabo Home and Punta Subrido. The wording of every explanation is ours.
 // No Three and no document here: lights, sectors, questions and marks.
-import {beacons} from './beacons.ts'
+import {riaBeacons as beacons} from './beacons.ts'
 
 export type Tone='white'|'red'|'green'|'yellow'
 export type Rhythm=readonly (readonly [on:number,off:number])[]

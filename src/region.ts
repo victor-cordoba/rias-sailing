@@ -1,5 +1,8 @@
+import {far} from './world.ts'
+
 /** Name of the waters, for the charts. */
 export function region(x:number,z:number){
+  if(far)return far.sea
   if(z>11000)return 'Baiona'
   if(z>-9000)return 'Ría de Vigo'
   if(x<-26000)return 'Corrubedo'

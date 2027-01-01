@@ -4,6 +4,7 @@ import {stamped} from './assets.ts'
 import {awayFromTile,tileCorner} from './sheets.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall,skyShare} from './daylight.ts'
+import {far,galicia,geodata,world} from './world.ts'
 
 // Every building of the coast, one body per roof in the LiDAR flight of the
 // Xunta (scripts/costa/relieve/casas.py): place, plan, turn, height and the
@@ -27,7 +28,7 @@ export function readHomes(data:ArrayBuffer,key:string):Home[]{
 const large=(p:Home)=>p.h>9.5||p.w*p.d>420
 // Blocks whose real front is known from the photograph: x, z, reach and wall.
 const fronts=[{x:-4508,z:4759,r:46,wall:0x8d9398}]
-const plaster=[0xe9e4d8,0xdfd6c4,0xefece4,0xd6c5a8,0xc9c4ba,0xe3d3bb,0xb9aea0,0xd9b99c,0xcfd3d0,0xc7a98a]
+const plaster=far?.walls??[0xe9e4d8,0xdfd6c4,0xefece4,0xd6c5a8,0xc9c4ba,0xe3d3bb,0xb9aea0,0xd9b99c,0xcfd3d0,0xc7a98a]
 const tone=new T.Color(),linear=(v:number)=>Math.min(255,Math.max(0,Math.round(255*v)))
 
 /** The heights merge the old town of Baiona in long blocks. Narrow houses
@@ -36,6 +37,7 @@ export function terrace(p:Home):Home[]{
   // Behind the harbour of Cangas the same happens with whole street blocks.
   // The photograph of 2023 shows houses of four to six storeys under tile
   // where the flight gives single bodies of up to 23 m: split and lower them.
+  if(!galicia)return [p]
   const cangas=p.x> -5060&&p.x< -4690&&p.z> -2060&&p.z< -1480&&p.w*p.d>=600
   if(!cangas&&(p.x< -10150||p.x> -9380||p.z<13650||p.z>14480||p.h>24||p.w*p.d<190))return [p]
   const pitch=cangas?13.5:10.5,high=cangas?Math.min(p.h,p.w*p.d>1500?16.5:19.5):p.h
@@ -61,7 +63,7 @@ export function homesGeometry(list:Home[],height:Height){
     const low=Math.min(ground,...ring.map(q=>height(q[0],q[1])))-.6
     if(!Number.isFinite(low))continue
     const [r,g,b]=p.roof,warm=r-b,light=(r+g+b)/3
-    const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=!tiled&&p.w*p.d>520&&p.h<13
+    const tiled=p.h<16&&p.d<22&&(warm>16||light<96&&p.w*p.d<300),shed=galicia&&!tiled&&p.w*p.d>520&&p.h<13
     const seed=Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1
     const eaves=ground+(tiled?Math.max(2.5,p.h-Math.min(1.5,p.d*.12)):p.h)
     // Walls: bays across and storeys up, so windows are never cut.
@@ -89,7 +91,8 @@ export function homesGeometry(list:Home[],height:Height){
     tone.setRGB(r*k/255,g*k/255,b*k/255,T.SRGBColorSpace)
     if(tiled){
       // Galician tile: lift the red that haze and shade took from the photo.
-      tone.r=tone.r*.62+.115;tone.g=tone.g*.52+.028;tone.b=tone.b*.45+.012
+      if(galicia){tone.r=tone.r*.62+.115;tone.g=tone.g*.52+.028;tone.b=tone.b*.45+.012}
+      else{tone.r=tone.r*.60+.085;tone.g=tone.g*.55+.042;tone.b=tone.b*.52+.024}
     }
     const top=[linear(tone.r),linear(tone.g),linear(tone.b),tiled?120:80]
     if(tiled){
@@ -155,7 +158,7 @@ export function homesMaterial(sky:T.Color){
   // a flat, and the white glazed gallery of the old Galician waterfronts.
   const balcony=step(.42,style).mul(step(style,.70)).mul(upper).mul(flank.oneMinus())
   const wide=step(.70,style).mul(step(style,.87)).mul(flank.oneMinus())
-  const gallery=step(.87,style).mul(upper).mul(flank.oneMinus())
+  const gallery=galicia?step(.87,style).mul(upper).mul(flank.oneMinus()):float(0)
   const door=ground.mul(step(.70,hash(bay,19.1))).mul(flank.oneMinus())
   const half=mix(mix(.12,.17,taste),.33,max(wide,door.mul(taste))),middle=u.sub(.5).abs()
   const sill=mix(mix(.30,.36,taste),.03,max(balcony,door)),lintel=mix(.74,.80,taste)
@@ -216,7 +219,7 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
   async function load(key:string){
     asked.add(key)
     try{
-      const r=await fetch(stamped('./geodata/casas-'+key+'.bin'))
+      const r=await fetch(stamped(geodata+'casas-'+key+'.bin'))
       if(!r.ok)throw Error(String(r.status))
       const groups=new Map<number,Home[]>(),{x:west,z:north}=tileCorner(key)
       for(const p of readHomes(await r.arrayBuffer(),key)){

@@ -251,3 +251,11 @@ Mientras dura el gesto navega una copia del cuerpo con dedos articulados; de pie
 - El centro del vaivén del péndulo es la vertical. Si se cambia el balanceo, tiene que seguir siéndolo, o la prueba engaña.
 - La luz del farol se calcula en el material del instrumento. No la cambies por una luz de la escena: obligaría a compilar otra vez todos los materiales.
 - El progreso va en `ria-astrolabio`, con `parse` y `merge` propios, como el resto del entrenamiento.
+
+## Mapas fuera de Galicia
+
+- [world.ts](../src/world.ts) decide el mapa al cargar la página: `?mapa=creus` o `?mapa=eivissa`, lo guardado en `ria-mapa` o las Rías. Una dirección con cualquier otro parámetro abre las Rías, para que los enlaces y las pruebas sigan igual. Cambiar de mapa recarga la página.
+- `galicia` protege lo que solo vale en las Rías: puertos, playas y cabos por coordenadas, marea, mar de fondo del oeste, regatas, clases y tiempo real. Todo lo nuevo atado a un sitio gallego necesita esa condición. Los ejercicios y la carta nocturna importan las listas `ria*`, no `starts`, `zones`, `landmarks` ni `beacons`.
+- El terreno, la costa, las luces y los monumentos de los otros mapas van en `src/far-*.ts` y cumplen los mismos contratos que `loadTerrain` y `buildPort`.
+- Cada mapa guarda su travesía aparte (`voyageKey` en [saved.ts](../src/saved.ts)).
+- Cada salida nueva necesita su grupo en `zones` y su foto en `public/ajustes/` (`MAPA=creus node scripts/ajustes/fotos.mjs`). [mundos.test.mjs](../tests/mundos.test.mjs) comprueba que flote, que no tenga nada encima y que no falten fotos ni teselas.

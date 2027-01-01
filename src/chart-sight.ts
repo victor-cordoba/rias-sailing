@@ -1,3 +1,4 @@
+import {far} from './world.ts'
 import {bearingLabel} from './wind-dial.ts'
 import {starts} from './navigation.ts'
 import {landmarks,sightline,type Landmark} from './landmarks.ts'
@@ -36,7 +37,7 @@ export function sightGroups(boat:Spot){
   const items=landmarks.map((target,id)=>({target,id,range:visualFix(boat,target).range}))
   return [
     {label:'A menos de 1 M al abrir',items:items.filter(item=>item.range<1852).sort((a,b)=>a.range-b.range)},
-    {label:'Resto de la ría',items:items.filter(item=>item.range>=1852)}
+    {label:far?'Más lejos':'Resto de la ría',items:items.filter(item=>item.range>=1852)}
   ]
 }
 

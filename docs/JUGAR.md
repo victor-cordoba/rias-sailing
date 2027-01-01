@@ -408,3 +408,13 @@ En **Fariña Express** la entrega es en Praia do Rechupe. Busca las boyas verdes
 
 La Ría do Carallo y las aventuras del delfín espía son ficción del juego.
 </details>
+
+<details>
+<summary>Cap de Creus e Ibiza</summary>
+
+En **Ajustes → Salida → Mapa** eliges dónde navegar: las Rías, **Cap de Creus** (Cadaqués, Portlligat, el cabo y el golfo de Roses) o **Ibiza y Formentera** (Es Vedrà, Dalt Vila, Sant Antoni e Illetes). Al cambiar, el juego se abre de nuevo en ese mapa, con sus propias salidas, su carta y su travesía guardada.
+
+Creus empieza con tramontana suave. Súbela en **Tiempo** si te atreves. En el Mediterráneo casi no hay marea, así que aquí el agua no sube ni baja. Las regatas, los paseos, las clases y el tiempo real siguen en las Rías: en el menú del capitán tienes **Volver a las Rías**.
+
+También puedes entrar directamente con `?mapa=creus` o `?mapa=eivissa`. El relieve, la costa y los faros salen de datos reales, pero no es una carta náutica.
+</details>

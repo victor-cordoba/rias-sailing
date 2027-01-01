@@ -1,3 +1,4 @@
+import {far} from './world.ts'
 import {coruxoWatch} from './coruxo-site.ts'
 import {catFrame,patin} from './cat-lines.ts'
 import {sandContact} from './samil-bank.ts'
@@ -30,7 +31,8 @@ export function pylon(side:-1|1){
   return {x:rande.x+side*halfSpan*Math.sin(angle),z:rande.z-side*halfSpan*Math.cos(angle)}
 }
 type Departure={name:string,x:number,z:number,look:number,course?:number}
-export const starts:Departure[]=[
+/** Departures of the Rías, where tours and lessons take place. */
+export const riaStarts:Departure[]=[
   {name:'Vigo · Náutico',x:150,z:-60,look:151},
   {name:'Cangas',x:-4544,z:-1450,look:352},
   {name:'Puente de Rande',x:4953,z:-5000,look:95},
@@ -57,7 +59,9 @@ export const starts:Departure[]=[
   ...zones.flatMap(zone=>zone.starts.map(({note:_,...site})=>site))
 ]
 
-export const firstStart=starts.findIndex(p=>p.name==='Ante las Cíes')
+/** Departures of the map on show. */
+export const starts:Departure[]=far?.starts??riaStarts
+export const firstStart=far?starts.length-1:starts.findIndex(p=>p.name==='Ante las Cíes')
 
 export function departureState(boat:BoatId,site:typeof starts[number]){
   const s=start(boat)
@@ -67,7 +71,7 @@ export function departureState(boat:BoatId,site:typeof starts[number]){
     s.heading=site.course
     const wind=defaults()
     // Start on the new tack without a spurious gybe in the first frames.
-    s.boom=-Math.sign(signed(wind.from-s.heading))*wind.sheet
+    s.boom=-Math.sign(signed((far?.wind.from??wind.from)-s.heading))*wind.sheet
   }
   return s
 }
