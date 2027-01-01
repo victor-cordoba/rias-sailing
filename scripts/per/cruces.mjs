@@ -1,15 +1,15 @@
 // A simulated student takes the PER crossings on a phone-sized screen:
-// distinta amura, misma amura and barco que alcanza. It works out each answer
+// under sail, with fishing boats, under power and in a channel. It works out each answer
 // from the rules in per-cruces.ts; with FALLOS=1 it first answers one
 // meeting wrong and lets another run out of time.
 // Usage: node scripts/per/cruces.mjs [ancho alto] · WEBGPU=1 for Dawn.
 // CAPTURAS=dir keeps a picture of each stage, and with TODAS=1 of every
-// meeting. DESDE=lesson starts at that one. ESPERA=ms watches the manoeuvre.
+// meeting. DESDE=lesson starts at that one and SOLO=lesson takes no other. ESPERA=ms watches the manoeuvre.
 // The page clock is stepped by the student, a quarter of a second a frame:
 // a machine that draws slowly still gets the thirteen seconds to answer.
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
 const gpu=process.env.WEBGPU==='1',shots=process.env.CAPTURAS
 const [width=390,height=844]=process.argv.slice(2).map(Number)
 const from=process.env.DESDE,every=process.env.TODAS==='1',wait=+(process.env.ESPERA??400)
@@ -50,23 +50,32 @@ page.on('pageerror',e=>errors.push(e.message))
 page.on('console',m=>{if(m.type()==='error'||/validation error|invalid shader/i.test(m.text()))errors.push(m.text().slice(0,300))})
 if(shots)await mkdir(shots,{recursive:true})
 let n=0
-const snap=async name=>{if(shots)await page.screenshot({path:`${shots}/${String(++n).padStart(2,'0')}-${name}.jpg`,quality:85})}
+const snap=async name=>{
+  if(!shots)return
+  const path=`${shots}/${String(++n).padStart(2,'0')}-${name}.jpg`
+  await page.screenshot({path,quality:85})
+  if(!gpu)return
+  // With software WebGPU the page's picture comes without the canvas.
+  const url=await page.evaluate(()=>{if(window.stepped)window.tick(1);return document.querySelector('body>canvas').toDataURL('image/jpeg',.85)})
+  await writeFile(path.replace('.jpg','-lienzo.jpg'),Buffer.from(url.split(',')[1],'base64'))
+}
 try{
   await page.goto('http://127.0.0.1:'+(process.env.RIA_DEV_PORT||5173)+'/?barco='+(process.env.BARCO||'j80'))
   await page.waitForSelector('#splash',{state:'hidden'})
   await page.evaluate(()=>localStorage.removeItem('ria-per-cruces'))
   const duty=Object.fromEntries(await page.evaluate(async()=>{
     const {crossings,encounter,rules}=await import('/src/per-cruces.ts')
-    return crossings.flatMap(l=>l.cases.map(c=>{const e=encounter(c);return [c.id,{gives:e.gives==='me',cite:rules[e.rule].cite}]}))
+    return crossings.flatMap(l=>l.cases.map(c=>{const e=encounter(c);return [c.id,{right:e.right,options:e.options,cite:rules[e.rule].cite,ask:c.ask}]}))
   }))
   await page.tap('#skipper')
   await page.tap('#open-per')
   await snap('lista')
   await page.evaluate(()=>{window.stepped=true})
   const lessons=await page.$$eval('#cruce-list button',list=>list.map(b=>b.dataset.crossing))
-  assert.deepEqual(lessons,['distinta','misma','alcance'])
+  assert.deepEqual(lessons,['distinta','misma','alcance','categorias','motor','canal'])
   const slip=process.env.FALLOS==='1'?{wrong:true,late:true}:{}
-  const taken=from?lessons.slice(lessons.indexOf(from)):lessons
+  const only=process.env.SOLO
+  const taken=only?[only]:from?lessons.slice(lessons.indexOf(from)):lessons
   for(const [i,lesson] of taken.entries()){
     if(i===0)await page.tap(`#cruce-list [data-crossing=${lesson}]`)
     await until('#cruce-stage[data-phase=brief]')
@@ -81,15 +90,15 @@ try{
       assert.ok(++asked<30,'La lección no termina')
       const id=await page.$eval('#cruce-stage',s=>s.dataset.case)
       assert.ok(duty[id],'Cruce desconocido: '+id)
-      assert.equal(await page.textContent('#cruce-card .per-ask'),'Os vais a encontrar. ¿Qué haces?')
+      assert.match(await page.textContent('#cruce-card .per-ask'),duty[id].ask?/¿Qué haces\?$/:/os vais a encontrar\. ¿Qué haces\?$/i)
       // The other boat is in sight, named, clear of the card and of the plan.
       await until('#cruce-mark:not([hidden])',3000)
       await run(wait)
       const box=sel=>page.$eval(sel,e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom}})
       const mark=await box('#cruce-mark'),card=await box('#cruce-card'),plan=await box('#cruce-plan')
-      assert.ok(mark.b<card.y+4,id+': el otro velero queda bajo la tarjeta')
+      assert.ok(mark.b<card.y+4||mark.r<=card.x,id+': el otro velero queda bajo la tarjeta')
       assert.ok(mark.b>70&&mark.x>-40&&mark.r<width+40,id+': el otro velero queda fuera')
-      assert.ok(plan.b<card.y,'El plano pisa la tarjeta')
+      assert.ok(plan.b<card.y||plan.r<=card.x,'El plano pisa la tarjeta')
       for(const b of await page.$$('#cruce-card .per-options button')){
         const r=await b.boundingBox()
         assert.ok(r.height>=44&&r.y+r.height<=height,'Botón pequeño o fuera de la pantalla')
@@ -101,9 +110,9 @@ try{
         await until('#cruce-next')
         assert.match(await page.textContent('#cruce-card h3'),/^✗ Sin tiempo/)
       }else{
-        const gives=slip.wrong?!duty[id].gives:duty[id].gives
+        const said=slip.wrong?duty[id].options.find(o=>o!==duty[id].right):duty[id].right
         if(slip.wrong)slip.wrong=right=false
-        await page.tap(`#cruce-card [data-answer=${gives?'cedo':'sigo'}]`)
+        await page.tap(`#cruce-card [data-answer=${said}]`)
         // A short card first, with the manoeuvre in sight above it.
         await page.waitForSelector('#cruce-soon')
         if(asked===1||every){await run(wait*4);await snap(lesson+'-'+id+'-maniobra')}
@@ -111,7 +120,7 @@ try{
         await until('#cruce-next')
       }
       const text=await page.textContent('#cruce-card')
-      const does=duty[id].gives?'cedes el paso':'sigues a rumbo'
+      const does={cedo:'cedes el paso',sigo:'sigues a rumbo',estribor:'caes a estribor'}[duty[id].right]
       assert.equal(text.startsWith('✓'),right,id+': '+text.slice(0,40))
       assert.ok(text.includes('aquí '+does)||text.includes('Bien, '+does),id)
       assert.ok(text.includes('RIPA, '+duty[id].cite+':'),id+' sin su regla')
@@ -128,7 +137,7 @@ try{
     console.log(lesson,'hecha en',asked,'cruces')
     const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ria-per-cruces')))
     assert.ok(saved.lessons[lesson],'No se guardó '+lesson)
-    await page.tap('#cruce-card .per-go')
+    await page.tap(only?'#cruce-leave':'#cruce-card .per-go')
   }
   // Back on the list: all done, and the game is as it was.
   await page.evaluate(()=>{window.stepped=false;window.tick(16)})

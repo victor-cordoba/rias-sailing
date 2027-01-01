@@ -353,11 +353,31 @@ En el menú del logo, **Entrenamiento PER** abre las lecciones de las partes del
 
 Las dos primeras lecciones se hacen en el barco que lleves. Las otras dos pasan al Oceanis 34.1 y al salir te devuelven tu barco. Si estás pegado a un muelle y el Oceanis no cabe, aléjate y vuelve a entrar. Las partes se señalan por la banda de barlovento, la que dejan libre las velas.
 
+Las trece lecciones siguientes completan la unidad 1 con **láminas dibujadas**, para lo que no se ve desde fuera: crujía y flotación, el esqueleto del barco, la sentina, el molinete, las partes y las formas del ancla, las palabras del fondeo, el timón, la hélice, las medidas, los calados y la escora. Van igual que las del barco. Antes de empezar, toca un nombre y lees qué es.
+
+Al final está el **Test de la unidad 1**: diez preguntas con cuatro respuestas, al menos una de cada apartado. Tras cada una ves la correcta, con su explicación y, si tiene lámina, la pieza iluminada. Al acabar te dice qué lección repasar. Lo que falles sale antes en el test siguiente. Las preguntas están escritas para el juego: no son de examen oficial.
+
 Los términos son los de la unidad 1, «Nomenclatura náutica», del temario oficial del PER. Las explicaciones son del juego y no sustituyen al temario. El progreso se guarda solo en el dispositivo, sin cuenta.
 
-Debajo están las **preferencias de paso entre veleros**, en tres lecciones: **Distinta amura**, **Misma amura** y **Barco que alcanza**. Tu barco y otro velero navegan hacia el mismo punto. Arriba a la derecha los ves desde lo alto, con el viento llegando desde arriba y la vela de cada uno a su banda. Antes de que se acabe la barra eliges **Cedo el paso** o **Sigo a rumbo**. Después ves la maniobra de quien se aparta y la explicación, con la regla del RIPA citada tal cual. Un cruce fallado, o sin contestar a tiempo, vuelve a salir.
+Debajo están las **preferencias de paso**. Tres lecciones son entre veleros: **Distinta amura**, **Misma amura** y **Barco que alcanza**. Tu barco y otro navegan hacia el mismo punto. Un plano los enseña desde lo alto, con el viento llegando desde arriba y la vela de cada uno a su banda. Antes de que se acabe la barra eliges **Cedo el paso** o **Sigo a rumbo**. Después ves la maniobra de quien se aparta y la explicación, con la regla del RIPA citada tal cual. Un cruce fallado, o sin contestar a tiempo, vuelve a salir.
 
-Son las reglas 12, 13, 16 y 17 del Reglamento Internacional para Prevenir los Abordajes, que entran en la unidad 6 del temario. Solo hay veleros a la vista uno del otro: no salen barcos de motor, pesqueros ni luces.
+Otras tres traen barcos a motor:
+
+- **A vela, con motor y pesca**: te cruzas con una lancha y con pesqueros. Mira qué marca llevan antes de decidir.
+- **Los dos a motor**: vas con las velas arriadas y eliges **Caigo a babor**, **Sigo a rumbo** o **Caigo a estribor**. Si vas en láser o en Cat 16, que no tienen motor, la lección se hace en el J/80.
+- **Canales angostos**: por qué lado se va, a quién no se estorba y cuándo se espera fuera. Las boyas y los dos bordes del canal salen también en el plano.
+
+Si quien maniobra va a motor, oyes y lees su pitada.
+
+Más abajo, **Marcas y señales** tiene 23 preguntas en tres lecciones, con tres respuestas cada una:
+
+- **Marcas de día**: miras con los prismáticos las bolas, los conos y el cilindro que lleva izados un barco y dices qué hace.
+- **Pitadas de maniobra**: oyes la señal, la ves dibujada en una banda y dices qué significa.
+- **Señales en la niebla**: no ves nada. Por la pitada o la campana dices quién es, y al contestar aparece el barco. **Repetir la señal** la vuelve a dar.
+
+Sin sonido también se puede: la banda enseña cada pitada con su duración.
+
+Todo esto son las reglas 9, 12 a 18, 24 a 30, 34 y 35 del Reglamento Internacional para Prevenir los Abordajes, que entran en la unidad 6 del temario. Las luces están en [Navegación nocturna](#navegación-nocturna). Los canales y sus boyas son inventados para practicar, y no está el reglamento entero.
 
 Más abajo están las **cartas de navegación**, diez lecciones sobre una carta de la ría que se trabaja con el dedo:
 

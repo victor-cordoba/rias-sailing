@@ -1,10 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {aftermath,bearing,boomFor,caseIds,crossings,deadline,encounter,heelFor,key,meeting,merge,overtakes,parse,progress,reasons,rules,sitting,tack,verdict} from '../src/per-cruces.ts'
+import {aftermath,bearing,boomFor,caseIds,crafts,crossings,deadline,encounter,heelFor,key,meeting,merge,overtakes,parse,progress,reasons,rules,sitting,tack,verdict} from '../src/per-cruces.ts'
 
 const seeded=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647
 const memory=(text)=>{let saved=text;return {getItem:()=>saved??null,setItem:(_,v)=>{saved=v},get text(){return saved}}}
 const all=crossings.flatMap(l=>l.cases.map(c=>({lesson:l,c,e:encounter(c)})))
+/** Las tres lecciones entre veleros y las tres con barcos a motor. */
+const sailing=all.filter(x=>['distinta','misma','alcance'].includes(x.lesson.id))
+const powered=all.filter(x=>!sailing.includes(x))
+const by=id=>all.find(x=>x.c.id===id).e
 const gap=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z)
 
 test('Bandas contrarias: se aparta quien recibe el viento por babor (regla 12 a i)',()=>{
@@ -38,23 +42,22 @@ test('Alcanza quien llega desde más de 22,5 grados a popa del través y gana (r
   assert.deepEqual(verdict(180,ahead,fast),{rule:'13',gives:'them'})
 })
 test('Cada lección plantea su regla, con casos de ceder y de seguir a rumbo',()=>{
-  assert.deepEqual(crossings.map(l=>l.id),['distinta','misma','alcance'])
+  assert.deepEqual(crossings.map(l=>l.id),['distinta','misma','alcance','categorias','motor','canal'])
   assert.equal(new Set(caseIds).size,caseIds.length)
-  for(const l of crossings){
+  for(const l of crossings.slice(0,3)){
     const es=l.cases.map(encounter)
     for(const e of es)assert.equal(e.rule,l.rule,e.case.id)
     assert.equal(es.filter(e=>e.gives==='me').length,2,l.id)
     assert.equal(es.filter(e=>e.gives==='them').length,2,l.id)
     assert.ok(l.brief.endsWith('.')&&l.about.endsWith('.'))
   }
-  const by=id=>all.find(x=>x.c.id===id).e
   // Los casos que enseñan que el alcance manda sobre la amura.
   assert.deepEqual([by('alcanzo-estribor').tacks,by('alcanzo-estribor').gives],[{me:1,them:-1},'me'])
   assert.deepEqual([by('me-alcanzan-babor').tacks,by('me-alcanzan-babor').gives],[{me:-1,them:1},'them'])
   assert.deepEqual(by('estribor-largo').tacks,{me:1,them:-1})
 })
-test('Sin maniobrar hay riesgo de abordaje, y la maniobra deja bien franco al otro',()=>{
-  for(const {c,e} of all){
+test('Entre veleros, sin maniobrar hay riesgo de abordaje, y la maniobra deja bien franco al otro',()=>{
+  for(const {c,e} of sailing){
     assert.ok(e.risk<6,c.id+' riesgo '+e.risk.toFixed(1))
     const far=gap(e.start.me,e.start.them)
     assert.ok(far>38&&far<200,c.id+' separación inicial '+far.toFixed(0))
@@ -89,7 +92,7 @@ test('La botavara va a sotavento y el barco escora hacia ella',()=>{
   assert.ok(Math.abs(boomFor(0,315))<Math.abs(boomFor(0,270))&&Math.abs(boomFor(0,270))<Math.abs(boomFor(0,200)))
 })
 test('La explicación nombra las bandas y a quien se aparta, y las citas son del RIPA',()=>{
-  for(const {c,e} of all){
+  for(const {c,e} of sailing){
     const text=reasons(e).join(' ')
     assert.match(text,e.gives==='me'?/: tú\.|apartas tú/:/él[.,]/,c.id)
     if(e.rule==='12ai')assert.match(text,/bandas contrarias/)
@@ -111,12 +114,12 @@ test('Un fallo o quedarse sin tiempo vuelve a salir hasta acertar',()=>{
   while(!s.done&&turns++<20){
     const c=s.current
     if(c===first)back=true
-    assert.equal(s.answer(encounter(c).gives==='me'),true)
+    assert.equal(s.answer(encounter(c).right),true)
   }
   assert.ok(back&&s.done)
   assert.equal(s.progress,1)
   const wrong=sitting(l,seeded(3)),c=wrong.current
-  assert.equal(wrong.answer(encounter(c).gives!=='me'),false)
+  assert.equal(wrong.answer(encounter(c).right==='cedo'?'sigo':'cedo'),false)
 })
 test('El progreso de los cruces se guarda, se limpia si está dañado y se junta',()=>{
   const store=memory(),marks=progress(store,()=>1000)
@@ -134,4 +137,68 @@ test('El progreso de los cruces se guarda, se limpia si está dañado y se junta
   assert.deepEqual(joined.cases['babor-cine'],{ok:3,ko:0,at:5})
   assert.deepEqual(joined.lessons,{distinta:{at:2000,best:0},alcance:{at:9,best:0}})
   assert.equal(key,'ria-per-cruces')
+})
+
+test('A vela, con motor y pesca: manda la categoría, no el viento (regla 18)',()=>{
+  const me={x:0,z:0,heading:0,speed:3},them={x:60,z:-60,heading:270,speed:3}
+  const says=(mine,theirs)=>{const v=verdict(300,me,them,mine,theirs);return v.rule+' '+v.gives}
+  assert.equal(says('vela','motor'),'18a them')
+  assert.equal(says('vela','pesquero'),'26e them')
+  assert.equal(says('vela','pescando'),'18b3 me')
+  assert.equal(says('vela','singobierno'),'18b1 me')
+  // Las marcas son lo único que distingue al pesquero que pesca del que no.
+  assert.deepEqual([crafts.pesquero.mark,crafts.pescando.mark,crafts.singobierno.mark],[undefined,'conos','bolas'])
+  // Alcanzar obliga también al velero (regla 13).
+  assert.deepEqual([by('vela-alcanza-motor').rule,by('vela-alcanza-motor').gives],['13','me'])
+})
+test('A motor: de frente caen los dos a estribor y al cruzarse se aparta quien ve al otro por estribor (reglas 14 y 15)',()=>{
+  const me={x:0,z:0,heading:0,speed:3}
+  const go=(x,z,heading)=>{const v=verdict(0,me,{x,z,heading,speed:3},'motor','motor');return v.rule+' '+v.gives}
+  assert.equal(go(0,-100,180),'14 both')
+  assert.equal(go(0,-100,172),'14 both')
+  assert.equal(go(70,-70,270),'15 me')
+  assert.equal(go(-70,-70,90),'15 them')
+  const act=8
+  for(const id of ['motor-de-frente','motor-casi-de-frente']){
+    const e=by(id),end=e.at(act+aftermath,act)
+    for(const who of ['me','them'])assert.ok(((end[who].heading-e.start[who].heading+360)%360)>30,id+' '+who+' cae a estribor')
+    // Babor con babor: cada uno deja al otro por su babor.
+    assert.ok(bearing(end.me,end.them)<0&&bearing(end.them,end.me)<0,id)
+  }
+  assert.equal(by('motor-por-estribor').manoeuvre(act).way,'turn+')
+})
+test('En el canal no se estorba al buque que solo cabe por dentro (regla 9)',()=>{
+  const me={x:0,z:0,heading:0,speed:3},ship={x:-100,z:-100,heading:90,speed:4}
+  // Fuera del canal, a motor y por babor, se apartaría el buque.
+  assert.deepEqual(verdict(0,me,ship,'motor','buque'),{rule:'15',gives:'them'})
+  assert.deepEqual(verdict(0,me,ship,'motor','buque',true),{rule:'9d',gives:'me'})
+  assert.deepEqual(verdict(200,me,ship,'vela','buque',true),{rule:'9b',gives:'me'})
+  const cross=by('canal-vela-lancha')
+  assert.equal(cross.right,'sigo')
+  assert.ok(Math.abs(Math.sin((cross.start.me.heading-cross.start.them.heading)*Math.PI/180))>.9,'la vela cruza el canal de verdad')
+  // Quien espera al buque se queda fuera del canal.
+  for(const id of ['canal-vela-buque','canal-motor-buque']){
+    const e=by(id),a=e.start.them.heading*Math.PI/180
+    for(const t of [deadline,deadline+aftermath]){
+      const p=e.at(t,deadline).me
+      assert.ok(Math.abs((p.x-e.centre.x)*Math.cos(a)+(p.z-e.centre.z)*Math.sin(a))>e.channel.half,id+' a los '+t+' s')
+    }
+  }
+})
+test('Los cruces con motor: respuesta entre las opciones, distancia de sobra y citas de su regla',()=>{
+  const right={'vela-motor':'sigo','vela-pescando':'cedo','vela-pesquero':'sigo','vela-sin-gobierno':'cedo','vela-alcanza-motor':'cedo',
+    'motor-de-frente':'estribor','motor-por-estribor':'estribor','motor-por-babor':'sigo','motor-casi-de-frente':'estribor','motor-me-alcanza':'sigo',
+    'canal-vela-buque':'cedo','canal-vela-lancha':'sigo','canal-motor-buque':'cedo','canal-centro':'estribor','canal-arrimado':'sigo'}
+  assert.deepEqual(Object.fromEntries(powered.map(x=>[x.c.id,x.e.right])),right)
+  for(const {lesson,c,e} of powered){
+    assert.ok(e.options.includes(e.right),c.id)
+    if(c.aside===undefined)assert.ok(e.risk<6,c.id)
+    for(const act of [2.5,8,deadline])assert.ok(e.manoeuvre(act).least>18,c.id+' a los '+act+' s')
+    assert.ok(rules[e.rule].cite.startsWith('Regla ')&&!/[.»]$/.test(rules[e.rule].text),c.id)
+    const text=reasons(e).join(' ')
+    if(e.gives==='me')assert.match(text,/apartas tú|: tú\./,c.id)
+    if(e.gives==='both')assert.match(text,/los dos a estribor/,c.id)
+    if(c.craft.me==='motor')assert.doesNotMatch(text,/recibe el viento/,c.id)
+    assert.ok(lesson.close.rules.every(r=>rules[r]))
+  }
 })
