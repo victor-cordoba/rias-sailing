@@ -16,6 +16,7 @@ const shots=JSON.parse(await readFile(points,'utf8'))
 if(process.env.MONTERREAL==='1')Object.assign(shots,(await import('./rande-monterreal.mjs')).vistas)
 if(process.env.SALGUEIRON==='1')Object.assign(shots,(await import('./cangas-salgueiron.mjs')).vistas)
 if(process.env.DESAGUES==='1')Object.assign(shots,(await import('./cangas-desagues.mjs')).vistas)
+if(process.env.ESPEJO==='1')Object.assign(shots,(await import('./rande-espejo.mjs')).vistas)
 if(process.env.RAMPA==='1')Object.assign(shots,(await import('./cangas-rampa.mjs')).vistas)
 if(INMERSION==='1'){
   assert.notEqual(COTO,'1')
@@ -128,6 +129,7 @@ try{
       })()
       Object.assign(s,{heading:rumbo,time:segundos,x,z})
       if(!onboard&&!bow)s.speed=0
+      if(f.mar!==undefined)Object.assign(s,{chop:f.mar,chopFrom:w.from})
       env.helmView(onboard,()=>{})
       env.orient(f.giro??0,f.inclinacion??0)
       instant=presets[luz].utc
@@ -208,7 +210,7 @@ try{
       return {image,...frame,interfaces:save&&shot.sobreOla!==undefined?tracePort():undefined,
         depthBelowWave:shot.sobreOla===undefined?undefined:env.listener.depthBelowWave,
         seabed:save?groundAt(cam.position.x,cam.position.z,env.tide.level):undefined,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
-        wind:w.wind,from:w.from,sheet:w.sheet,level:env.tide.level,tiles:env.loaded(),homes:census(),canopy:save?canopy():undefined,stats:env.stats(),
+        wind:w.wind,from:w.from,sheet:w.sheet,chop:s.chop,chopFrom:s.chopFrom,level:env.tide.level,tiles:env.loaded(),homes:census(),canopy:save?canopy():undefined,stats:env.stats(),
         crew,sheds,waiting:!!crew&&!crew.ready,lod:terminal?.getCurrentLevel(),
         finish:terminal?.getObjectByName('Cajones')?.material?.type}
     }
