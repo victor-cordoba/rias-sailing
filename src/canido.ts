@@ -1,6 +1,7 @@
 // Abrigo de Canido on its real outline: breakwater in two arms, slip, sea
 // wall and the sailing club on the esplanade. Heights, rails, lamps and the
 // boats at their moorings are scenic, not port records.
+import type {Moor} from './moored-fleet.ts'
 import {elbow,head,root,moleWidth,moleTop,slip,seaWall} from './canido-site.ts'
 
 type Kind='ashlar'|'hip'|'pane'|'house'|'fitting'|'rock'|'hull'|'box'
@@ -10,6 +11,7 @@ type Site={
   quay:(x:number,z:number,w:number,d:number,y?:number)=>void
   facing:(w:number,z:number,top:number)=>void
   slope:(color:number,x:number,z:number,width:number,thickness:number,run:number,h0:number,h1:number)=>void
+  moor:Moor
   at:(x:number,z:number)=>{x:number,z:number}
 }
 type Area=(x:number,z:number,a:number,floating?:boolean)=>Site
@@ -104,19 +106,14 @@ export function buildCanido(area:Area){
   // Dinghies and trailers parked beside the slip.
   for(let i=0;i<7;i++){
     const boat=area(-5975+4.3*i+rnd(),5569+1.5*rnd(),.2+.5*rnd())
-    boat.put([white,0xdde5e5,0xc23b2e,0x2c5a84,white,0xe9c23a,white][i],0,top+.72,0,1.6,.6,4.3,'hull')
+    boat.moor('seco',4.3,i,top+.24)
     boat.put(0x3d4244,0,top+.24,0,1.3,.12,3.4)
   }
   // Open boats at their moorings: they swing to a buoy and stop a hull.
   for(const [x,z,a,size] of canidoMoorings){
     const boat=area(x,z,a,true),beam=size*.36
     boat.solid(0,0,beam,size)
-    boat.put([white,white,0xdde5e5,0x2f6f8f,0xc8d1cd,0xb23a30][Math.floor(6*rnd())],0,.28,0,beam,.95,size,'hull')
-    boat.put(0x8d7a61,0,.66,.1*size,beam*.74,.07,size*.5)
-    if(size>5.3){
-      boat.put(white,0,.95,-.08*size,beam*.62,.62,size*.26)
-      boat.put(0x23424a,0,1.02,-.08*size,beam*.64,.24,size*.2,'pane')
-    }else boat.put(0x2b2f31,0,.78,.47*size,.34,.7,.3)
+    boat.moor('barca',size,Math.floor(97*rnd()))
     const buoy=area(x,z,a,true).at(0,-size/2-2.2)
     area(buoy.x,buoy.z,0,true).put(0xe2572c,0,.22,0,.55,.5,.55,'fitting')
   }

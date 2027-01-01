@@ -2,7 +2,6 @@ import {walkway} from '../pontoon.ts'
 import type {Area as Basic,Site as BasicSite,Zone} from './zone.ts'
 import {at,flashes} from './at.ts'
 import {noise} from '../noise.ts'
-import {outfit} from '../moored.ts'
 
 // Vilagarcía, Vilaxoán, Carril and Cortegada, read on the 2023 orthophoto of
 // the Xunta (© Instituto de Estudos do Territorio. Xunta de Galicia) at 25 and
@@ -237,69 +236,14 @@ function pontoon(area:Area,height:Ground,p:Pontoon){
 
 /** One boat at its berth, bow towards -v. The pontoon holds the contact. */
 function boat(area:Area,x:number,z:number,angle:number,size:number,fleet:Fleet,i:number,tone:number){
-  const it=area(x,z,angle,true)
-  if(fleet==='trawlers')return trawler(it,size,tone)
-  if(fleet==='dories'){
-    const shell=[0xb5463a,0xc2523f,white,0x3f7f86,0xa83f35,0x35617c,white,0xc9623f][tone%8],beam=size*.37
-    it.put(shell,0,.25,0,beam,.95,size,'hull')
-    it.put(0xb39c7c,0,.61,.08*size,beam*.74,.05,size*.66,'fitting')
-    for(const k of [-.16,.1])it.put(0xd6c6a4,0,.72,k*size,beam*.8,.07,.3,'fitting')
-    it.put(0x2b3439,0,.75,size*.5+.12,.4,.75,.42,'fitting')
-    if(i%4===0)it.put(0xe3e2da,0,.95,-.18*size,beam*.55,.75,size*.2)
-    return
-  }
-  const sail=fleet==='yachts'?tone%10<7:tone%10<2,beam=size*.34
-  it.put([white,white,0xdde5e5,0xc8d1cd,0x254862,white,0xe8e4d8][tone%7],0,.35,0,beam,1.38,size,'hull')
-  it.put(white,0,1.06,-.35,beam*.62,.48,size*.48)
-  it.put(glass,0,1.29,-.3,beam*.63,.2,size*.35,'fitting')
-  it.put(white,0,1.46,-.3,beam*.66,.16,size*.38,'fitting')
-  // One in three carries every fitting; the rest keep what tells at a distance.
-  if(i%3===0)return outfit(it,size,tone*7+i,sail)
-  const aft=size/2,cover=[0x294d61,0x375d7a,0x4d5351,0x885044,0xc1b9a7][(tone+i)%5]
-  if(!sail){
-    it.put(0x293745,0,.75,aft+.22,.6,1.1,.5,'fitting')
-    it.put(cover,0,2.05,.12*size,beam*.56,.09,size*.13)
-    for(const s of [-1,1])it.beam(0xb7c4c4,[s*beam*.27,1.2,.12*size],[s*beam*.27,2.05,.12*size],.05,'fitting')
-    return
-  }
-  const mast=size*1.36+1.65
-  it.put(0xbfc6c2,0,mast/2+.44,-.84,.13,mast-.88,.14)
-  it.put(0x8d999a,0,mast*.54,-.84,2.5,.08,.1)
-  it.put(cover,0,2.3,1.06,.3,.42,size*.38)
-  it.beam(0x838884,[0,mast,-.84],[0,.94,-size*.45],.04)
-  it.beam(0x414948,[0,mast,-.84],[0,.92,size*.46],.034)
-}
-/** Small inshore fishing boat: sheer hull, wheelhouse, gallows and mast. */
-function trawler(it:Site,size:number,tone:number){
-  const beam=size*.31,shell=[0x2f6f6a,0x2d5a7c,0x3c7d4f,white,0xa9443a,0x2f6f8a][tone%6]
-  it.put(shell,0,.72,0,beam,2.3,size,'hull')
-  it.put(0xa08a6c,0,1.6,.06*size,beam*.78,.08,size*.66)
-  for(const s of [-1,1])it.put(white,s*beam*.43,1.75,.08*size,.12,.34,size*.6)
-  const h=-.14*size
-  it.put(white,0,2.35,h,beam*.6,2,size*.24)
-  it.put(glass,0,2.85,h,beam*.615,.55,size*.2)
-  it.put(white,0,3.42,h,beam*.68,.16,size*.28)
-  it.beam(0xd9d6cb,[0,3.4,h+.6],[0,6.6,h+.6],.13)
-  it.beam(0xd9d6cb,[0,5.8,h+.6],[0,2.3,-size*.46],.04)
-  for(const s of [-1,1])it.beam(0xc9a23a,[s*beam*.36,1.4,size*.4],[s*beam*.3,4,size*.4],.14)
-  it.beam(0xc9a23a,[-beam*.3,4,size*.4],[beam*.3,4,size*.4],.14)
-  it.beam(0x59615f,[0,6.3,h+.6],[0,4,size*.4],.04)
-  it.put([0x2f7a5a,0xc46a34,0x3b6f9a][tone%3],0,1.8,size*.2,beam*.5,.5,size*.13)
+  const sail=fleet==='yachts'?tone%10<7:tone%10<2
+  area(x,z,angle,true).moor(fleet==='trawlers'?'pesca':fleet==='dories'?'barca':sail?'vela':'motor',size,tone+i)
 }
 
 function tug(area:Area,x:number,z:number,angle:number,size:number){
-  const it=area(x,z,angle,true),beam=size*.34
-  it.solid(0,0,beam,size)
-  it.put(0xc8452c,0,.9,0,beam,3.1,size,'hull')
-  it.put(0x22282b,0,1.95,0,beam*.9,.3,size*.9,'hull')
-  it.put(0x9a5040,0,2.1,.16*size,beam*.72,.12,size*.5)
-  it.put(0xd8552f,0,3.1,-.1*size,beam*.66,2,size*.34)
-  it.put(white,0,5,-.14*size,beam*.48,1.9,size*.2)
-  it.put(glass,0,5.35,-.14*size,beam*.49,.8,size*.205)
-  it.put(white,0,6.1,-.14*size,beam*.54,.2,size*.23)
-  for(const s of [-1,1])it.put(0x2b3134,s*beam*.2,4.9,.07*size,.9,2.4,1.1)
-  it.beam(white,[0,6,-.1*size],[0,10.5,-.1*size],.2)
-  it.put(0x3a4144,0,2.6,.25*size,1.6,1.1,1.4)
+  const it=area(x,z,angle,true)
+  it.solid(0,0,size*.34,size)
+  it.moor('remolcador',size,0)
 }
 
 /** Round tank of flat plates: each box crosses the axis and gives two faces. */

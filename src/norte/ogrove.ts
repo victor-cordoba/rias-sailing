@@ -11,7 +11,6 @@ type Ground=(x:number,z:number)=>number
 type Point=readonly [x:number,z:number]
 
 const white=0xf3f2ec,concrete=0xb9b6ab,steel=0x7d8686,dark=0x30363a,glass=0x2b454f,wood=0xa8916f,clay=0x9c5f48,granite=0xa49a88
-const paints=[0x2d5a7c,0xb5463a,0x3f7f6a,white,0x2f6f9c,0xd9d6c9,0x8a3b32,white]
 
 /** A frame on `a`, with +v running towards `b` and +u to the left of it. */
 const from=([ax,az]:Point,[bx,bz]:Point)=>({x:ax,z:az,angle:Math.atan2(bx-ax,bz-az),length:Math.hypot(bx-ax,bz-az)})
@@ -67,55 +66,26 @@ function shed(area:Area,height:Ground,a:Point,b:Point,span:number,eaves:number,w
   }
 }
 
-/** Working boat: bow to -v, wheelhouse aft of midships. */
+/** Working boat: bow to -v. One in two is a mussel boat. */
 function trawler(area:Area,x:number,z:number,angle:number,size:number,i:number,solid=true){
-  const boat=area(x,z,angle,true),w=size*.3
-  if(solid)boat.solid(0,0,w,size)
-  boat.put(paints[i%8],0,.55,0,w,1.8,size,'hull')
-  boat.put(white,0,1.5,0,w*.86,.14,size*.7)
-  boat.put(i%3?white:0xe0ddd0,0,2.35,-.1*size,w*.62,1.8,.24*size)
-  boat.put(glass,0,2.75,-.1*size,w*.64,.55,.245*size,'pane')
-  boat.put(steel,0,4.6,-.02*size,.14,3.2,.14,'balcony')
-  boat.put(i%2?0xd98b2b:0x2f7a5a,0,1.75,.22*size,w*.5,.5,.16*size,'balcony')
-  // Derrick of the mussel boats.
-  if(i%2)boat.slope(0xd9a441,0,.2*size,.18,.18,.3*size,4.6,2.6)
+  const boat=area(x,z,angle,true)
+  if(solid)boat.solid(0,0,size*.3,size)
+  boat.moor(i%2?'bateeiro':'pesca',size,i>>1)
 }
 /** Shellfish skiff or launch. */
 function skiff(area:Area,x:number,z:number,angle:number,size:number,i:number,solid=false){
   const boat=area(x,z,angle,true)
   if(solid)boat.solid(0,0,size*.36,size)
-  boat.put(paints[(i*5+3)%8],0,.3,0,size*.36,1,size,'hull')
-  if(i%3===0){
-    boat.put(white,0,1.05,-.06*size,size*.24,.9,.28*size)
-    boat.put(glass,0,1.18,-.06*size,size*.245,.36,.24*size,'pane')
-  }else boat.put(0x8a6a4a,0,.76,0,size*.27,.07,.5*size)
-  boat.put(dark,0,.9,size*.5,.4,.8,.4,'balcony')
+  boat.moor(i%3?'barca':'motor',size,i)
 }
 function yacht(area:Area,x:number,z:number,angle:number,size:number,i:number){
-  const boat=area(x,z,angle,true),sail=noise(i*2.3,4.1)>.35
-  boat.put(i%9===4?0x1f3f5c:white,0,.45,0,size*.33,1.35,size,'hull')
-  boat.put(white,0,1.3,-.06*size,size*.2,.5,.42*size)
-  boat.put(glass,0,1.38,-.06*size,size*.205,.24,.36*size,'pane')
-  if(!sail){boat.put(white,0,1.9,-.03*size,size*.21,.7,.2*size);return}
-  boat.put(0xc9cfd0,0,1.2+.62*size,-.1*size,.13,1.24*size,.13,'balcony')
-  boat.put([0x22506a,0x2e4552,0xa89580][i%3],0,2.1,.12*size,.3,.32,.4*size,'balcony')
+  area(x,z,angle,true).moor(noise(i*2.3,4.1)>.35?'vela':'motor',size,i)
 }
 /** Glass-bottomed boat of the trips to the mussel rafts. */
 function ferry(area:Area,x:number,z:number,angle:number,size:number,i:number){
-  const boat=area(x,z,angle,true),w=size*.34,trim=[0x1f5fa0,0x2a8a8a,0x1f5fa0,0xc8452f][i%4]
-  boat.solid(0,0,w,size)
-  for(const side of [-1,1])boat.put(white,side*w*.33,.5,0,w*.34,1.9,size,'hull')
-  boat.put(white,0,1.5,.02*size,w,.5,size*.84)
-  boat.put(trim,0,1.45,.02*size,w+.06,.2,size*.845)
-  boat.put(white,0,2.8,.05*size,w*.9,2.1,size*.62)
-  boat.put(glass,0,2.95,.05*size,w*.91,.95,size*.6,'pane')
-  // Open upper deck with its rail, awning and wheelhouse.
-  boat.put(0xd8dcda,0,3.92,.05*size,w*.94,.14,size*.66)
-  for(const side of [-1,1])for(const y of [4.45,4.95])boat.put(white,side*w*.45,y,.05*size,.06,.06,size*.64,'balcony')
-  boat.put(white,0,4.85,-.18*size,w*.6,1.8,size*.13)
-  boat.put(glass,0,5.15,-.18*size,w*.61,.7,size*.135,'pane')
-  boat.put(trim,0,6.1,.13*size,w*.86,.12,size*.4)
-  for(const u of [-.4,.4])for(const v of [-.05,.13,.31])boat.put(steel,u*w,5,v*size,.07,2.2,.07,'balcony')
+  const boat=area(x,z,angle,true)
+  boat.solid(0,0,size*.34,size)
+  boat.moor('pasaje',size,i)
 }
 function cars(site:Site,u:number,top:number,v0:number,v1:number,seed:number){
   for(let v=v0;v<v1;v+=3)if(noise(v*3.1+seed,seed)>.3)
@@ -474,7 +444,7 @@ function negras(area:Area,height:Ground){
   const quay=mole(area,[-15794,-23774],[-15761,-23680],15,top,1)
   cars(quay.site,-4,top,8,70,2)
   // Yachts ashore on the hard standing.
-  for(let i=0;i<3;i++){const p=quay.site.at(-1,24+15*i),b=area(p.x,p.z,.35);b.put([white,0x1f3f5c,white][i],0,top+1.5,0,3,2,9,'hull');b.put(steel,0,top+.5,0,1.6,.9,5)}
+  for(let i=0;i<3;i++){const p=quay.site.at(-1,24+15*i),b=area(p.x,p.z,.35);b.moor('seco',9,i,top+.5);b.put(steel,0,top+.3,0,1.6,.6,5)}
   mole(area,[-15798,-23846],[-15737,-23873],7,2.6)
   mole(area,[-15800,-23838],[-15776,-23848],9,top)
   // Two pavilions of the club on the quay, with tiled roofs.

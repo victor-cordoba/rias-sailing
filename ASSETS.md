@@ -381,6 +381,34 @@ Piezas ajenas con licencia que permite redistribuir y modificar. Los originales 
 | `orca.glb` | [ORCA](https://sketchfab.com/3d-models/orca-db32f6164828462eaf8d3fe87c0aad85), de Cenker Turhan (cenkerturhan1). Copia de Objaverse. Macho adulto con la aleta alta, el parche del ojo y la montura gris; texturas a 1024 y 128 en WebP; 25.292 triángulos, sin simplificar; 6,2 m de largo y origen en el eje del cuerpo. La cola bate por código. Las tres orcas de los encuentros: el macho, y la misma malla al 84 % y al 56 % para la hembra y la cría. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
 | `grua-muelle.glb` | [Port crane "Sokol"](https://sketchfab.com/3d-models/port-crane-sokol-4964eaa7634e47c9bac4c2a74fa91c20), de Vitaliy Kovalchuk (Domender). Sin el suelo de tierra ni la carga del gancho, sin animación; texturas a 512 en WebP; 12.958 triángulos; a su tamaño, 41 m de alto. Cuatro grúas de pórtico en el muelle del astillero de O Berbés, en lugar de las de cajas; posiciones inventadas. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). |
 
+## Barcos amarrados y fondeados · 1-1-2027
+
+Veintiún modelos de Sketchfab, bajados por Objaverse, todos [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) según la ficha de cada autor. Están en `public/modelos/amarrados/` y los reparte [moored-fleet.ts](src/moored-fleet.ts). Cambios comunes, hechos con [estos guiones](scripts/modelos/amarrados/): escala a la eslora de la tabla, corte de la obra viva a 0,75 m, limpieza de caras ocultas, simplificación en tres niveles (entre 2.800 y 11.500 triángulos, entre 700 y 2.600, y unos 260), texturas horneadas de nuevo en WebP y una máscara para pintar cada casco de un color. Los amarres son inventados y los barcos no representan embarcaciones reales.
+
+| Archivo | Modelo y autor | Eslora y cambios propios |
+| --- | --- | --- |
+| `velero` | [Sailboat](https://sketchfab.com/3d-models/76d0b1e24be14d2f9a524bfce3001aeb), de sergeif | 11,2 m; jarcia, génova enrollado, botavara y mayor recogida propios |
+| `velero-regata` | [Sailboat 1](https://sketchfab.com/3d-models/048ca9ab42b0453ab344a0691fbd5058), de masterjack20 | 9,6 m; jarcia, génova enrollado, botavara y mayor recogida propios |
+| `catamaran` | [Catamarano Sofia Bencini](https://sketchfab.com/3d-models/f43eeb94598b4455bba1f41ad94ef192), de unrealstudio | 12,6 m; jarcia propia |
+| `motora` | [Yacht](https://sketchfab.com/3d-models/36f922655d5a4f79a48a7fb2188b6b5c), de K3DDesign | 14,5 m; sin el agua del original |
+| `lancha-clasica` | [Crustacea Cape cod](https://sketchfab.com/3d-models/98aeec3157124afe8ae14d399a6ade0c), de angeloraffaelecatalano | 12 m |
+| `lancha-rapida` | [Small Yacht](https://sketchfab.com/3d-models/09a9fc4a0061464fba1bc3ba76848869), de miguelangelo2k | 9,6 m; sin el rótulo de los costados |
+| `lancha-consola` | [Boat](https://sketchfab.com/3d-models/dc676eac5985450a9271f9b31eb47778), de firdaussahak | 6,2 m |
+| `lancha-cabina` | [Wilson Flyer](https://sketchfab.com/3d-models/a349e1d3445e4a1fbde98dd7e3463a8a), de boatusfoundation | 5,9 m |
+| `semirrigida` | [Zodiac boat](https://sketchfab.com/3d-models/a10b7997f1514bd7829ece74f68c681c), de RedC130 | 6,6 m |
+| `pesquero-bajura` | [Fisher boat](https://sketchfab.com/3d-models/385b039e95754dca8d8c045ed0c515cf), de Batuhan13 | 8,2 m; nombre de la aleta borrado |
+| `pesquero-rojo` | [Fishing Boat](https://sketchfab.com/3d-models/43d9799d1d33481c9c1499495eec6611), de BlueHour | 9,6 m; sin el agua del original |
+| `pesquero-azul` | [Fishing Boat](https://sketchfab.com/3d-models/c28524cae8f247b4a98c05fece40f276), de gozdemrl | 11 m |
+| `pesquero-blanco` | [Fishing Boat](https://sketchfab.com/3d-models/649c006b72e748bf84e7cda011faaff2), de masterjack20 | 12,5 m |
+| `arrastrero` | [Trawler](https://sketchfab.com/3d-models/421f3239115c44539686fcb62835f115), de JasperTobias | 24 m |
+| `bateeiro` | [fishing boat](https://sketchfab.com/3d-models/1e0371ad73e14e29a13464a54105e80a), de vasanthadepu | 16 m; manga reducida en altura y suelo propio; hace de mejillonero |
+| `remolcador` | [Rastar 3200 tugboat](https://sketchfab.com/3d-models/1bbadbe4ab0a4b2599cd3f450942e6fe), de davidbroutian | 28 m |
+| `chalana` | [Boat_fixed for review](https://sketchfab.com/3d-models/81bc19b3bd934f0eb1d594e5f81994b0), de KimTsyhanovskyi | 4,2 m |
+| `bote` | [Small Wooden Boat](https://sketchfab.com/3d-models/cd8cdc9d995645e7b16f231334bdbce7), de artfletch | 6,8 m |
+| `pasaje` | [Catamaran](https://sketchfab.com/3d-models/5706f57b01d94a5ab21608cd768bcc53), de bramkreuger | 14 m; sin los adhesivos |
+| `yate` | [Yacht](https://sketchfab.com/3d-models/0dd451f295d049cea20c17d3ffa87ee3), de sergeif | 28 m |
+| `ferry` | [PRIDE OF KENT (P&O Ferries)](https://sketchfab.com/3d-models/f7c269fbb81e4072b72e28b085e52c7e), de ipierre | 150 m; rótulos y emblemas de la naviera borrados |
+
 ## Firmamento · 31-12-2026
 
 | Archivo | Origen y proceso | Licencia |
@@ -391,4 +419,4 @@ Las posiciones del Sol, la Luna y los planetas se calculan en [firmament.ts](src
 
 ## Mapas de Cap de Creus e Ibiza
 
-No llevan modelos de terceros nuevos. Casas, pinos, rocas, barcos, piedra y monte reutilizan los recursos del juego ya descritos. Las murallas, iglesias, faros y pantalanes son geometría propia. También lo son los faros de Es Freus, la torre de s’Espalmador, el molino de sal, el puerto de la Savina y sus barcos de línea. Las fotos del menú (`public/ajustes/`) son capturas del juego. Datos y licencias, en [GEODATA](GEODATA.md#cap-de-creus-e-ibiza).
+Los barcos amarrados son los [modelos de arriba](#barcos-amarrados-y-fondeados--1-1-2027). Casas, pinos, rocas, piedra y monte reutilizan los recursos del juego ya descritos. Las murallas, iglesias, faros y pantalanes son geometría propia. También lo son los faros de Es Freus, la torre de s’Espalmador, el molino de sal, el puerto de la Savina y sus barcos de línea. Las fotos del menú (`public/ajustes/`) son capturas del juego. Datos y licencias, en [GEODATA](GEODATA.md#cap-de-creus-e-ibiza).

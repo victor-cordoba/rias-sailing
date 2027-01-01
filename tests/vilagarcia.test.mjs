@@ -14,7 +14,7 @@ function build(){
   const area=(x0,z0,a,floating=false)=>{
     const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>({x:x0+u*c+v*s,z:z0-u*s+v*c})
     const solid=(u,v,w,d)=>solids.push({...at(u,v),a,w,d})
-    return {at,solid,put:(tint,u,y,v,w,h,d,kind='box')=>drawn.push([at(u,v).x,y,at(u,v).z,w,h,d,tint,kind,floating]),
+    return {moor:(_role,d,tone,y=.3)=>drawn.push([x0,y,z0,d*.3,1,d,tone,'hull',floating]),at,solid,put:(tint,u,y,v,w,h,d,kind='box')=>drawn.push([at(u,v).x,y,at(u,v).z,w,h,d,tint,kind,floating]),
       quay:(u,v,w,d)=>solid(u,v,w,d),slope:(tint,...n)=>drawn.push(n),beam:(tint,p,q,w)=>drawn.push([...p,...q,w]),facing:()=>{}}
   }
   vilagarcia.works(area,height)

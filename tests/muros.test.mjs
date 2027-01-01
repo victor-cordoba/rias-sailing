@@ -23,7 +23,7 @@ function build(){
       }
     }
     const put=()=>drawn++
-    return {put,beam:put,solid,at,quay:(u,v,w,d)=>{solid(u,v,w,d);drawn++},slope:put}
+    return {put,beam:put,moor:put,solid,at,quay:(u,v,w,d)=>{solid(u,v,w,d);drawn++},slope:put}
   }
   for(const zone of muros)zone.works(area,height)
   return {solids,drawn}

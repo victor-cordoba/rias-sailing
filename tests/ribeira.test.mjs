@@ -21,7 +21,7 @@ function build(){
       }
     }
     const put=(...p)=>drawn.push([x0,z0,a,...p])
-    return {put,solid,at,beam:(c,b,e,w)=>put(c,...b,...e,w),quay:(u,v,w,d,top)=>{solid(u,v,w,d);put(0,u,top,v,w,top,d)},slope:(c,u,v,w,t,run,h0,h1)=>{put(c,u,v,w,t,run,h0,h1);ramps.push({land:{...at(u,v-run/2),y:h0},sea:{...at(u,v+run/2),y:h1},run})}}
+    return {moor:(_role,d,tone,y=.3)=>put(tone,0,y,0,d*.3,1,d,'hull'),put,solid,at,beam:(c,b,e,w)=>put(c,...b,...e,w),quay:(u,v,w,d,top)=>{solid(u,v,w,d);put(0,u,top,v,w,top,d)},slope:(c,u,v,w,t,run,h0,h1)=>{put(c,u,v,w,t,run,h0,h1);ramps.push({land:{...at(u,v-run/2),y:h0},sea:{...at(u,v+run/2),y:h1},run})}}
   }
   ribeira.works(area,height)
   return {solids,drawn,ramps}

@@ -15,7 +15,7 @@ function record(){
     const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>({x:x0+u*c+v*s,z:z0-u*s+v*c})
     const put=(tint,u,y,v,w,h,d,kind='box')=>parts.push([tint,...Object.values(at(u,v)),y,w,h,d,kind,floating])
     const solid=(u,v,w,d)=>solids.push({...at(u,v),a,w,d})
-    return {at,put,solid,beam:(tint,p,q,w,kind)=>parts.push([tint,x0,z0,...p,...q,w,kind??'box',floating]),
+    return {moor:(_role,d,tone,y=.3)=>put(tone,0,y,0,d*.3,1,d,'hull'),at,put,solid,beam:(tint,p,q,w,kind)=>parts.push([tint,x0,z0,...p,...q,w,kind??'box',floating]),
       slope:(...v)=>parts.push([x0,z0,...v]),quay:(u,v,w,d,top=2.8)=>{solid(u,v,w,d);put(0,u,top/2,v,w,top,d)}}
   }
   sanxenxo.works(area,height)

@@ -51,7 +51,7 @@ import {buildBerbes,inWorkingPort} from './berbes.ts'
 import {portModels,trawlerBerths} from './port-models.ts'
 import {front} from './waterfront.ts'
 import {buildOldWaterfront,inOldWaterfront,vigoPoint} from './vigo-front.ts'
-import {outfit} from './moored.ts'
+import {mooredFleet,type Moor} from './moored-fleet.ts'
 import {pontoonGeometries,pontoonKinds,pontoonMaterial,pontoonRange,walkway,type PontoonKind} from './pontoon.ts'
 import {berths,reserved,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
@@ -122,6 +122,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // A reserved berth still draws its boat from the seeded sequence, so the
   // rest of the fleet does not change, but leaves nothing in the water.
   let hush=false
+  const moored=mooredFleet(port)
   // The zones of the north run twice. The survey, at the start, leaves their
   // solids and their skyline; the drawing waits until the boat comes near.
   let pass:'whole'|'survey'|'draw'='whole'
@@ -210,7 +211,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         put(i%3?0xf8f6ef:0xe9e9e4,(i+.5)*w-width/2,(top-1.3)/2,edge-.014,w,top+1.28,.028,'ashlar')
       }
     }
-    return {put,beam,solid,at,quay,facing,slope}
+    // Real models for the boats: see moored-fleet.ts.
+    const moor:Moor=(role,length,tone,y)=>{
+      if(!hush&&!traced&&pass!=='survey')moored.add(role,x0,z0,a,length,tone,y)
+    }
+    return {put,beam,solid,at,quay,facing,slope,moor}
   }
 
   // Inshore end to seaward end. The hull, chain of collision discs and
@@ -232,13 +237,11 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
         occupied.push(side*d)
         hush=reserved(x,side,d)
         boat.solid(0,0,3.3,size,berthFrames.map(([z,w])=>[z*size,w*3.3,.86]))
-        boat.put(pick([white,white,0xdde5e5,0xc8d1cd,0x254862]),0,.35,0,3.3,1.38,size,'hull')
-        boat.put(white,0,1.06,-.35,2,.48,size*.48)
-        boat.put(0x23424a,0,1.29,-.3,2.04,.2,size*.35,'pane')
-        boat.put(white,0,1.46,-.3,2.15,.16,size*.38)
+        // The draws keep the seeded sequence of the rest of the port.
+        pick(walls)
         const sail=rnd()>.23
-        const cover=sail?pick([0x22506a,0x2e4552,0xa89580]):0
-        outfit(boat,size,Math.round(cover+size*10),sail)
+        if(sail)pick(walls)
+        boat.moor(sail?'vela':'motor',size*1.06,Math.round(base.x*3+d*7))
         hush=false
       }
     }
@@ -258,11 +261,7 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       if(!clear)continue
       occupied.push(slot)
       boat.solid(0,0,3.3,size,berthFrames.map(([z,w])=>[z*size,w*3.3,.86]))
-      boat.put(tone%7===0?0x1b3947:0xe8e8df,0,.32,0,3.3,1.38,size,'hull')
-      boat.put(white,0,1.09,-.23,2.11,.51,size*.44)
-      boat.put(0x253746,0,1.27,-.17,2.16,.23,size*.35,'pane')
-      boat.put(white,0,1.44,-.23,2.19,.12,size*.44)
-      outfit(boat,size,tone,true)
+      boat.moor(tone%4?'vela':'motor',size*1.06,tone)
     }
   }
 
@@ -1625,5 +1624,5 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       }
     }
   }
-  return {skyline,update,rock}
+  return {skyline,update,rock,moored}
 }

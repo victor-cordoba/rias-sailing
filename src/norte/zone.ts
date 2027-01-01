@@ -1,3 +1,4 @@
+import type {Moor} from '../moored-fleet.ts'
 import type {Beacon} from '../beacons.ts'
 import type {Obstacle} from '../navigation.ts'
 
@@ -8,6 +9,7 @@ export type Site={
   solid:(u:number,v:number,w:number,d:number)=>void
   quay:(u:number,v:number,w:number,d:number,top?:number)=>void
   slope:(c:number,u:number,v:number,width:number,thickness:number,run:number,h0:number,h1:number)=>void
+  moor:Moor
   at:(u:number,v:number)=>{x:number,z:number}
 }
 export type Area=(x:number,z:number,angle:number,floating?:boolean)=>Site

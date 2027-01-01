@@ -15,7 +15,7 @@ function build(){
     const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>({x:x0+u*c+v*s,z:z0-u*s+v*c})
     const solid=(u,v,w,d)=>solids.push({...at(u,v),w,d,a,floating})
     const put=(colour,u,y,v,w,h,d,kind='box')=>parts.push({...at(u,v),y,w,h,d,kind,floating})
-    return {at,solid,put,beam:()=>{},slope:()=>{},quay:(u,v,w,d)=>solid(u,v,w,d)}
+    return {moor:(_role,d,tone,y=.3)=>put(tone,0,y,0,d*.3,1,d,'hull'),at,solid,put,beam:()=>{},slope:()=>{},quay:(u,v,w,d)=>solid(u,v,w,d)}
   }
   pontevedra.works(area,height)
   return {solids,parts}

@@ -256,8 +256,7 @@ function harbour(area:Yards,height:Ground){
   lift.put(0x2c5f93,0,9.9,4.5,8.4,.6,.5)
   for(let i=0;i<9;i++){
     const x=1722+5.4*(i%5)+2*chance(i),z=-20452+17*Math.floor(i/5),b=area(x,z,.4+.5*chance(i*3)),long=7+3*chance(i*2),g=Math.max(3,height(x,z))
-    b.put(i%3?white:0x2d5a7c,0,g+1.5,0,2.6,2.2,long,'hull')
-    b.put(white,0,g+2.6,0,1.6,.6,long*.35)
+    b.moor('seco',long,i,g+.8)
     for(const v of [-2,2])b.put(steel,0,g+.4,v,1.6,.8,.3)
   }
   for(const b of [

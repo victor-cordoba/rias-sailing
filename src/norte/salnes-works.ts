@@ -5,7 +5,7 @@ import {moles,heads,wharves,piers,walks,pontoons,rows,sheds,moored,bridge,bridge
   cabalo,sadurnino,fefinans,type Craft,type P} from './salnes-site.ts'
 
 type Ground=(x:number,z:number)=>number
-const white=0xf1efe6,concrete=0xb9b6ab,pale=0xcfcbbf,steel=0x7d8686,dark=0x30363a,glass=0x23424a
+const white=0xf1efe6,concrete=0xb9b6ab,pale=0xcfcbbf,steel=0x7d8686,dark=0x30363a
 const granite=[0x9a9285,0xa89f8f,0x857e72,0x8f897c]
 
 const span=(a:P,b:P)=>Math.hypot(b[0]-a[0],b[1]-a[1])
@@ -145,78 +145,9 @@ function walk(area:Area,height:Ground,w:typeof walks[number]){
   }
 }
 
-const reds=[0xb5463a,0xa8382e,0xc25a48],small=[...reds,0xf1efe6,0x2d5a7c,0xe4e9e6,0x3f7f6a,0x8a5a38,0xd8c08a]
-const working=[0x2f7a5a,0xf1efe6,0x2d5a7c,0x3f8f7a,0xe4e9e6,0x246a8a,0xb5463a,0xf1efe6]
 /** A boat at the origin of a floating site, bow towards -v. */
 function craft(boat:Site,kind:Craft,size:number,i:number){
-  const r=noise(i*3.3,7.7+size),s=noise(i*1.7,3.1)
-  if(kind==='bateeiro'){
-    // Mussel boat: wide and flat, wheelhouse forward, and the crane that
-    // lifts the ropes in the middle of a long open deck.
-    const beam=size*.36,hull=working[i%working.length]
-    boat.put(hull,0,.75,0,beam,1.9,size,'hull')
-    boat.put([0x8b8f8a,0x7d8a86,0x93877a][i%3],0,1.13,.01*size,beam*.86,.95,size*.94,'hull')
-    for(const side of [-1,1]){
-      boat.put(steel,side*beam*.4,2.05,.16*size,.05,.05,size*.52,'balcony')
-      for(const v of [-.08,.05,.18,.31,.42])boat.put(steel,side*beam*.4,1.78,v*size,.05,.56,.05,'balcony')
-    }
-    boat.put(white,0,2.6,-.22*size,beam*.62,2.3,size*.2)
-    boat.put(glass,0,3.05,-.225*size,beam*.635,.7,size*.2,'pane')
-    boat.put(hull===white?0x2d5a7c:hull,0,3.83,-.22*size,beam*.72,.14,size*.25)
-    boat.put(steel,0,5,-.17*size,.12,2.4,.12,'balcony')
-    boat.put(steel,0,5.4,-.17*size,1.1,.07,.07,'balcony')
-    const arm=.8*(r-.5)
-    boat.put(0xd8892f,beam*.26,2.9,.02*size,.34,2.9,.34)
-    boat.slope(0xd8892f,beam*.26+arm,.15*size,.24,.24,size*.3,4.35,3.4)
-    if(i%2)boat.put(0x2c3033,-.1*beam,1.9,.27*size,beam*.5,.7,size*.16)
-    else for(const d of [0,1.1])boat.put(s<.5?0x3b6fa0:0xc9a23a,-.15*beam,1.85,.2*size+d,1.5,.6,.9)
-    return
-  }
-  if(kind==='velero'){
-    const beam=.33*size
-    if(i%4===1)return craft(boat,'lancha',size*.85,i)
-    boat.put(i%7===2?0x254862:white,0,.42,0,beam,1.5,size,'hull')
-    boat.put(white,0,1.2,-.06*size,beam*.56,.46,size*.42)
-    boat.put(glass,0,1.24,-.06*size,beam*.575,.17,size*.32,'pane')
-    boat.put(0xb09570,0,1.03,.3*size,beam*.5,.06,size*.24)
-    const mast=size*1.24
-    boat.put(0xd9dcda,0,1+mast/2,-.1*size,.12,mast,.14)
-    boat.put(0xd9dcda,0,1+mast*.56,-.1*size,beam*.6,.05,.07,'balcony')
-    boat.put([0x22506a,0x2e4552,0xa89580,0x7a2f2c][Math.floor(s*3.99)],0,2.05,.13*size,.24,.32,size*.4)
-    // Forestay and backstay, as thin as they look at the quay.
-    boat.slope(0xb9bdbb,0,-.3*size,.035,.035,.4*size,1.1,mast*.97+1)
-    boat.slope(0xb9bdbb,0,.2*size,.03,.03,.6*size,mast+1,1.1)
-    return
-  }
-  const beam=kind==='lancha'?.36*size:.35*size
-  const hull=kind==='lancha'?[white,white,0xe4e9e6,0x254862][Math.floor(r*3.99)]:small[Math.floor(r*(small.length-.01))]
-  boat.put(hull,0,.28,0,beam,1,size,'hull')
-  if(kind==='lancha'){
-    if(s<.5){
-      boat.put(white,0,.95,-.12*size,beam*.66,.7,size*.36)
-      boat.put(glass,0,1.16,-.12*size,beam*.68,.26,size*.3,'pane')
-    }else{
-      boat.put(white,0,1.05,.02*size,.7,.9,.7)
-      boat.put(0xd7dcdc,0,2.1,.05*size,beam*.72,.07,size*.24)
-      for(const side of [-1,1])boat.put(steel,side*beam*.3,1.4,.05*size,.05,1.4,.05,'balcony')
-    }
-  }else{
-    // Shellfish boat: open hull, a low shelter, baskets and the engine.
-    // The inside follows the lines of the hull, a hand within the gunwale.
-    boat.put([0x8a6a4a,0x77736a,0x5f7f86][i%3],0,.505,0,beam*.82,.46,size*.88,'hull')
-    for(const v of s<.35?[.2]:[-.2,.02,.24])boat.put(0xa98a62,0,.74,v*size,beam*.74,.05,.24)
-    if(s<.35){
-      // Half-open shelter: a panel, its glass and a thin roof on two posts.
-      boat.put(white,0,1.02,-.2*size,beam*.5,.62,.5)
-      boat.put(glass,0,1.5,-.215*size,beam*.48,.36,.08,'pane')
-      boat.put(white,0,1.74,-.13*size,beam*.58,.05,size*.2)
-      for(const side of [-1,1])boat.put(steel,side*beam*.25,1.22,-.05*size,.045,1.04,.045,'balcony')
-    }
-    if(i%4===0)boat.put([0x3b6fa0,0xc9a23a,0x2f7a5a][(i>>2)%3],.1,.83,.1*size,.62,.26,.42)
-  }
-  // Outboard: cowl, leg and its tilt forward of the transom.
-  boat.put(i%3?0x24282b:0xc9cccb,0,1.02,size*.485,.27,.3,.42)
-  boat.put(0x1d2022,0,.58,size*.505,.13,.72,.2)
+  boat.moor(kind==='bateeiro'?'bateeiro':kind==='velero'?i%4===1?'motor':'vela':kind==='lancha'?'motor':'barca',size,i)
 }
 
 function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
@@ -296,8 +227,7 @@ function yard(area:Area){
     }else{
       const hull=site.at(0,2*(r-.5)),boat=area(hull.x,hull.z,angle+.1*(s-.5))
       for(const d of [-1.5,1.5])boat.put(0x6a5138,0,y+.3,d,1.6,.6,.3)
-      boat.put(s<.6?white:small[k%small.length],0,y+1.25,0,2.5,1.5,6.5+2*r,'hull')
-      if(k%2)boat.put(white,0,y+2.1,-.6,1.5,.8,2.4)
+      boat.moor('seco',6.5+2*r,k,y+.45)
     }
   }
   // Boats under repair on the cradles of Cambados, over their rails.
@@ -309,9 +239,7 @@ function yard(area:Area){
     const q=down.at(u,v),y=3.5-5.1*(v+44)/88
     const boat=area(q.x,q.z,heading)
     for(const d of [-4,0,4])boat.put(0x6a5138,0,y+.5,d,2.6,.9,.4)
-    boat.put(c,0,y+2.2,0,4.6,2.6,size,'hull')
-    boat.put(white,0,y+4.3,-.2*size,2.9,2.2,.22*size)
-    boat.put(glass,0,y+4.7,-.2*size,2.96,.6,.2*size,'pane')
+    boat.moor('bateeiro',size,c%7,y+.95)
   }
 }
 

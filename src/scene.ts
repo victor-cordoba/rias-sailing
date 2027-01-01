@@ -121,6 +121,9 @@ export async function makeScene(){
   let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil,coruxo:typeof samil
   const beach=galicia?rodeira(scene,land):undefined
   const harbour=far?buildFar(scene,far,land,sky,await worksOf(),portObstacles):buildPort(scene,land,sky)
+  // Chosen by the eye that draws, also when a capture moves the camera last.
+  let tideOfFleet=0
+  scene.onBeforeRender=(_renderer,_scene,eye)=>{if(eye===camera)harbour.moored.update(camera,tideOfFleet)}
   const wetRock=splashZone(harbour.rock)
   const skyline=coastLight(land,harbour.skyline,peak)
   const lamps=townLamps(plates,harbour.skyline,land)
@@ -605,6 +608,7 @@ export async function makeScene(){
     }
     // Use the final eye position, including swell, tide and camera offset.
     harbour.update(s.x,s.z,magnified,level,occlusion?ridge(camera.position):undefined)
+    tideOfFleet=level
     const range=Math.hypot(cx-rande.x,cz-rande.z)
     const shadow=galicia&&range<2000?bridgeLight(sun,scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.23:1,level):undefined
     const blend=T.MathUtils.smoothstep(range,1550,2000)
