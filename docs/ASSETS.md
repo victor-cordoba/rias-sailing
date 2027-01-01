@@ -17,3 +17,11 @@ Conservamos copias reducidas a partir de las miniaturas de Wikimedia Commons con
 [sa4]: https://creativecommons.org/licenses/by-sa/4.0/
 [sa3]: https://creativecommons.org/licenses/by-sa/3.0/
 [by2]: https://creativecommons.org/licenses/by/2.0/
+
+## Fábrica del muelle de Salgueirón
+
+[![Piedra húmeda, mortero rojizo y friso junto a la rampa de Salgueirón](revisiones/cangas-salgueiron/rampa/rampa-real.webp)](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg)
+
+*Recorte de la fotografía de Luis Miguel Bugallo Sánchez (Lmbuga), 12 de junio de 2013. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). El cotejo de la [rampa](revisiones/cangas-salgueiron/rampa/) explica el punto de vista.*
+
+La textura del juego deriva de [Medieval Wall 02](https://polyhaven.com/a/medieval_wall_02) de Rob Tuytel, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Se reutilizan las dos fuentes de Monterreal para obtener [una copia de 512 × 512 con luminancia y dos componentes de la normal](../public/geodata/cangas-cantil.webp). Se puede verificar con `node scripts/qa/cangas-cantil-textura.mjs --check`. El mortero, la reparación y la humedad son interpretaciones locales. La fotografía del dique permanece aparte de las texturas de juego.
