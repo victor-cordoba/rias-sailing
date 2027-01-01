@@ -138,7 +138,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,scene,listener,lookUnderBridge,viewfinder,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
+  const {renderer,scene,listener,waveContact,lookUnderBridge,viewfinder,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -2293,7 +2293,7 @@ async function launch(){
     mist(thickness(bank,s.time))
     document.body.classList.toggle('no-power',dark(s))
     if(race)scoreboard.point(race,s,sight)
-    audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight,galicia&&cruise?listener:undefined)
+    audio.update(paused,waterSpeed(s)/knot,stormy()?gusting(c.wind,s.time):c.wind,s.time,visit,crew.value==='gaspar',portrait,s.engine?.power,stormy(),sight,galicia&&cruise?listener:undefined,waveContact())
     outboards(s,paused)
     pad.show()
     realWeather(now)

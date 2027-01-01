@@ -119,7 +119,7 @@ try{
         undefined,false,undefined,crew,false,inputs)
       if(!capture)return
       const [,,yaw,pitch]=env.viewState(),assets=window.carga()
-      const meta={...frame,...env.listener,tick,time:s.time,sight,speed:S.waterSpeed(s)/S.knot,wind:inputs.wind,
+      const meta={...frame,...env.listener,wave:env.waveContact(),tick,time:s.time,sight,speed:S.waterSpeed(s)/S.knot,wind:inputs.wind,
         engine:s.engine?.power,yaw,pitch,distance:beyondRande(s),grips:[-1,1].map(k=>rimHand(inputs.tiller*2.36,k)),
         s,inputs,assets,stats:env.stats()}
       return {meta,jpeg:env.canvas.toDataURL('image/jpeg',.97).split(',')[1]}

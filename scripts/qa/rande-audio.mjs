@@ -146,7 +146,7 @@ try{
       try{
         const audio=new SeascapeAudio({running:true,level:.6,graph:{ctx,out}})
         const tick=f=>audio.update(false,f.speed,f.wind,f.time,undefined,false,false,
-          f.engine,f.stormy,f.sight,pass==='paso'?f:undefined)
+          f.engine,f.stormy,f.sight,pass==='paso'?f:undefined,f.wave)
         tick(frames[0])
         const steps=frames.slice(1).map((f,i)=>ctx.suspend((i+1)/fps).then(()=>tick(f)).finally(()=>ctx.resume()))
         const s=await ctx.startRendering()

@@ -38,6 +38,7 @@ import {hoist,painted} from './hoist'
 import {lump,makeWake} from './wake'
 import {hullLap} from './hull-lap'
 import {rideOf} from './seaway'
+import {waveReport} from './ola-sonido.ts'
 import {shipFinder} from './ship-finder'
 import {makeGreenWater} from './green-water.ts'
 import {playerCrew} from './race-crew.ts'
@@ -185,6 +186,7 @@ export async function makeScene(){
   // Lids over cockpits and cabins keep it out of the boats.
   sea.renderOrder=seaOrder
   let dive:ReturnType<typeof belowWater>|undefined
+  const waveLog=waveReport()
   let depthBelowWave:number|undefined
   sea.add(optics.target)
   scene.add(sea)
@@ -484,6 +486,8 @@ export async function makeScene(){
     }
     wake(s.launch?shiftAft(s):s,cx,cz,surfaceY,level,boat)
     const ride=rideOf(boat)
+    const riding=inspect&&aboard&&!s.launch&&!s.capsize&&!s.grounded&&!s.aground&&!lensGate?.detached
+    waveLog.observe(s.time,riding?ride:undefined)
     if(s.launch)lap.clear()
     else lap.draw(s,cx,cz,surfaceY,level,boat,sea.material,ahead=>lump(ride,s.time-(.46*8*scale-ahead)/Math.max(1,s.speed),.28),ride?.sterns)
     green.update(s,cx,cz,surfaceY,!magnified&&!s.launch&&Math.abs(s.heel)<55)
@@ -758,5 +762,5 @@ export async function makeScene(){
     get rotation(){return camera.quaternion.toArray(orientation)},
     get z(){return camera.position.z},get waterLevel(){return tide.level},
     get depthBelowWave(){return depthBelowWave}}
-  return {renderer,scene,listener,lookUnderBridge,viewfinder,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  return {renderer,scene,listener,waveContact:waveLog.read,lookUnderBridge,viewfinder,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }
