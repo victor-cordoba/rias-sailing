@@ -143,6 +143,8 @@ Leave Baiona and keep going north: Sanxenxo, Combarro, Ons, O Grove, Cambados, V
 
 Two Mediterranean maps, each with its own terrain, lighthouses and chart. Pick one in **Ajustes → Salida → Mapa** (Settings → Start → Map). Races, guided trips, the sailing school and live weather stay in the Rías Baixas.
 
+The **Cap de Creus** map now runs from Cerbère, across the French border, to L'Estartit and the Medes islands, with Portbou and its railway station, Colera, Empúries and L'Escala. The **Ibiza** map has detailed terrain all the way round the island: coves, boathouses, jetties and beach restaurants. There are people sunbathing and swimming on the beaches.
+
 | [![A J/80 off Cadaqués at dawn](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Sailing under the rocks of Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
 | :---: | :---: |
 | **[Cap de Creus](https://sailing.victorcordoba.com/?mapa=creus)**, off Cadaqués | Under the rocks of the cape |
