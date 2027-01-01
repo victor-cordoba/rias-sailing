@@ -110,3 +110,11 @@ La textura del juego deriva de [Medieval Wall 02](https://polyhaven.com/a/mediev
 [![Pilas, atirantados y plataforma de la AP-9 sobre la ría de Vigo](revisiones/rande-vehiculos/rande-trafico-joseolgon.jpg)](https://commons.wikimedia.org/?curid=150142548)
 
 [«Rande bridge (3)»](https://commons.wikimedia.org/?curid=150142548), Joseolgon, 7 de julio de 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Miniatura de Wikimedia Commons de 960 px, sin retoques. En [la comparativa desde el mar](revisiones/rande-vehiculos/) sirve para situar la cámara a la altura del tablero en la imagen. Los vehículos del juego se han construido por separado.
+
+### Sombras y pintura de las tres calzadas
+
+[![Las dos hileras de báculos antes de la ampliación del puente](revisiones/rande-vehiculos/calzada/rande-2005.jpg)](https://commons.wikimedia.org/?curid=456505)
+
+*Txo, agosto de 2005, dominio público. La [segunda toma de Joseolgon](https://commons.wikimedia.org/?curid=150142552) del 7 de julio de 2024 está bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+
+[Medidas, dos fotos y dos ortofotos](revisiones/rande-vehiculos/calzada/). Las imágenes cenitales son de PNOA Máxima Actualidad, © Instituto Geográfico Nacional de España y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [scne.es](https://www.scne.es/). Se usan para medir la separación entre sombras en el vano y en el extremo sur. La altura se estima por perspectiva.
