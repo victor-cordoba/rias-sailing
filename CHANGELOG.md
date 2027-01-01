@@ -1,5 +1,18 @@
 # Historial de cambios
 
+## 0.43.0 · A Voadora, la palanca del motor y amarrar donde quieras
+
+- **A Voadora, el barco escondido**. Al final de la lista de barcos hay un bulto bajo una lona. Un toque lo destapa y otro te sube a una lancha a motor con volante y palanca. En **Volando** pasa de 700 km/h y va de salto en salto. Sin daños ni averías.
+- **Una palanca de motor de verdad** en el J/80 y el Oceanis, en lugar de la barra. Súbela para dar avante y bájala para dar atrás; en el centro hay una muesca, el punto muerto.
+- **Amarra en plena travesía** en el Náutico de Vigo y en el Monte Real de Baiona. Arría las velas cerca y las indicaciones te llevan hasta la plaza. Si cierras el juego, el barco sigue amarrado.
+- **Fondea por popa**, o por proa y popa para que el barco no bornee.
+- **Corriente de marea al ancla**. Elige si sube, si baja o si no hay en **Ajustes > Tiempo**. Es ilustrativa y solo la nota el barco fondeado.
+- **La unidad 1 del PER, completa**. Trece lecciones nuevas con láminas y un test de diez preguntas. Están escritas para el juego: no son de examen oficial.
+- **Cruces a motor, con pesqueros y en canales angostos**, tres lecciones más de preferencias de paso.
+- **Marcas de día, pitadas y señales en la niebla**, con 23 preguntas.
+- **En el móvil apaisado**, la tarjeta de los cruces ya no tapa al otro barco.
+- La lancha y la palanca están sin probar en un teléfono real. El juego no sirve para navegar de verdad.
+
 ## 0.42.0 · Brisas, tiempo real en cada ría y tres lecciones de carta
 
 - **Brisas según la hora**. Navegando por libre con poco viento, de día entra brisa del mar y de noche sale el terral de tierra. Se quitan en **Ajustes > Tiempo**.

@@ -2,9 +2,55 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 1021 commits hasta el 1 de enero de 2027, con la 0.42.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1055 commits hasta el 1 de enero de 2027, con la 0.43.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 1021 commits up to 1 January 2027, with 0.42.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1055 commits up to 1 January 2027, with 0.43.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.43.0 · Version 0.43.0
+
+Los 34 commits de A Voadora, la palanca del motor, el amarre en plena travesía, el fondeo por popa y el PER. Dos de ellos cierran la 0.42.0.
+
+The 34 commits behind A Voadora, the engine lever, mooring in mid-trip, anchoring from the stern and the PER lessons. Two of them wrap up 0.42.0.
+
+<details>
+<summary><strong>0.43.0</strong> · 34 commits · 01/01 11:45 → 01/01 15:41</summary>
+
+- `11:45` [`cc784e1`](https://github.com/victor-cordoba/rias-sailing/commit/cc784e1dce4a2c0941e764f852e5aba427caa4f0) ⚓ Apunta N1 en la coordinación: marcas, señales, motor y canales
+- `11:47` [`2c71df3`](https://github.com/victor-cordoba/rias-sailing/commit/2c71df31b1ddfbcb82eba26dd0f67f80ad95344f) ⚓ Apunta la tarea de amarrar en navegación libre
+- `12:05` [`fc11cd3`](https://github.com/victor-cordoba/rias-sailing/commit/fc11cd3b4d5ed6d709301eedf8b74ded99bfe064) ⚓ Amplía el entrenamiento PER con marcas, señales, motor y canales
+- `12:19` [`602ed93`](https://github.com/victor-cordoba/rias-sailing/commit/602ed93d8bd92b118e74d680cb9c1518af4546af) ⚓ Arregla los cruces en apaisado y documenta marcas, señales y canales
+- `12:27` [`dc7f570`](https://github.com/victor-cordoba/rias-sailing/commit/dc7f57046b354fafac6b38b2656af04c06f04d23) ⚓ Permite amarrar navegando libre en Vigo y Baiona y guarda el amarre con la partida
+- `12:27` [`ee48c60`](https://github.com/victor-cordoba/rias-sailing/commit/ee48c60afe1f19fdf8c3ed288b5f6fbdc1a33ea6) ⚓ Apunta la entrega del amarre en navegación libre
+- `12:27` [`3e7ccb1`](https://github.com/victor-cordoba/rias-sailing/commit/3e7ccb10e010e1d9e4eda96fab526541158b6ae2) ⚓ Trae la 0.42.0 a la rama del amarre
+- `12:28` [`898a92d`](https://github.com/victor-cordoba/rias-sailing/commit/898a92df42857b6be5a01641c4404e1fd3a8b33d) ⚓ Da por entregada la tarea N1 y captura el lienzo con WebGPU
+- `12:33` [`4fb4201`](https://github.com/victor-cordoba/rias-sailing/commit/4fb4201fe3876e54c32e7cbdb9867067e4c97378) ⚓ Anota las pruebas del amarre con la 0.42.0
+- `12:36` [`3391ad2`](https://github.com/victor-cordoba/rias-sailing/commit/3391ad29ec4a8317284f852977a3396d66290064) ⚓ Apunta la tarea de fondear por popa y con corriente
+- `12:41` [`b143549`](https://github.com/victor-cordoba/rias-sailing/commit/b143549c9a051f210e2c1443d9240b2b96200803) ⚓ Permite fondear por popa y que el barco bornee con la corriente de marea
+- `12:44` [`23d7d00`](https://github.com/victor-cordoba/rias-sailing/commit/23d7d0039aed9708c9e4409fd7201bf5d6b8ba2e) ⚓ Graba también las marcas y las señales del entrenamiento PER
+- `12:47` [`00c5ce0`](https://github.com/victor-cordoba/rias-sailing/commit/00c5ce0516892c7a74f3ee5a69cdf3c0eb9c87fa) ⚓ Apunta la tarea N3: resto de la unidad 1 del PER y test
+- `12:55` [`76224a5`](https://github.com/victor-cordoba/rias-sailing/commit/76224a59d82d11f2e9cd1430105ac18229eb41a2) ⚓ Ajusta la noche y el botón del ancla de popa, y documenta el fondeo nuevo
+- `12:55` [`b7f66ef`](https://github.com/victor-cordoba/rias-sailing/commit/b7f66efb9f56ddeabff753cb79d44bd955d6e45f) ⚓ Apunta la entrega del fondeo por popa y con corriente
+- `12:57` [`60a8b7d`](https://github.com/victor-cordoba/rias-sailing/commit/60a8b7d6252b7259b81c3878b8ebc95a46c9f51d) ⚓ Apunta la lancha a motor en el reparto
+- `13:06` [`609dbed`](https://github.com/victor-cordoba/rias-sailing/commit/609dbedb18e9b0cd4848d3fb3b8e0365541a85d8) ⚓ Apunta la palanca del motor en el reparto
+- `13:06` [`2011eaa`](https://github.com/victor-cordoba/rias-sailing/commit/2011eaa1e7bb572c4293bb46267036688b7909f8) ⚓ Completa la unidad 1 del PER con trece láminas y un test de preguntas propias
+- `13:24` [`c1e15ce`](https://github.com/victor-cordoba/rias-sailing/commit/c1e15ce3683768dce429e8653afd8edc8582d40f) ⚓ Añade A Voadora, una lancha a motor escondida bajo una lona para recorrer las rías deprisa
+- `13:26` [`c296a66`](https://github.com/victor-cordoba/rias-sailing/commit/c296a66e1762f0da003c1d917ea0358570e9ffda) ⚓ Cambia la barra del motor por una palanca monomando que se sube y se baja
+- `13:30` [`96f5f67`](https://github.com/victor-cordoba/rias-sailing/commit/96f5f6715b37640c25b5df166a1c3da86145b1fe) ⚓ La cámara de fuera de la lancha vuelve siempre a popa
+- `13:32` [`1d87c96`](https://github.com/victor-cordoba/rias-sailing/commit/1d87c96004b53b5d4ea629d22d8efc69d0131385) ⚓ Coloca las láminas del PER bajo el título y da por entregada la tarea N3
+- `13:33` [`cc0c7bc`](https://github.com/victor-cordoba/rias-sailing/commit/cc0c7bc22478abff9b5d0298e11cf44412d1ef0e) ⚓ Apunta la entrega de la palanca del motor
+- `13:33` [`73ad147`](https://github.com/victor-cordoba/rias-sailing/commit/73ad1476ee824233cbb381418e433b7709cfba6d) ⚓ Une la palanca realista del motor y la usa en la lancha
+- `14:20` [`b776bcc`](https://github.com/victor-cordoba/rias-sailing/commit/b776bcc89ba6874ef4d4da045382ebff861cb847) ⚓ Añade la 0.42.0 al diario de commits
+- `14:27` [`01d7e1b`](https://github.com/victor-cordoba/rias-sailing/commit/01d7e1bb45863fc481cd3d9a40f53f695c40f524) ⚓ Anota la publicación de la 0.42.0 y deja libre main
+- `14:31` [`a85520c`](https://github.com/victor-cordoba/rias-sailing/commit/a85520c705cba1f8fcf586266709d9628ac365c1) ⚓ Une A Voadora, la palanca del motor, el fondeo por popa y el amarre en navegación libre
+- `14:31` [`4633649`](https://github.com/victor-cordoba/rias-sailing/commit/4633649809120331fa1dab1efa3c547532de8477) ⚓ Une la entrega de la palanca del motor
+- `14:31` [`becbee2`](https://github.com/victor-cordoba/rias-sailing/commit/becbee2c636dcff76377f6c6601aa0e3a1b2a60c) ⚓ Une la unidad 1 del PER completa, las marcas, las señales y los canales
+- `14:32` [`b021b2a`](https://github.com/victor-cordoba/rias-sailing/commit/b021b2aff97645052f42f2dd3b3e56517b1a90dc) ⚓ Numera la 0.43.0 y avisa en la coordinación
+- `14:37` [`2a2bde4`](https://github.com/victor-cordoba/rias-sailing/commit/2a2bde473f3c05e784ecc469e91920c1b67aa4e8) ⚓ Explica la 0.43.0 en README, «Cómo se hizo», novedades y galería
+- `14:45` [`b82c191`](https://github.com/victor-cordoba/rias-sailing/commit/b82c191fd46584da10f302eb9c11e7ec8e5e3221) ⚓ Añade un ensayo del fondeo entero en el navegador y separa las dos palancas en su prueba
+- `15:01` [`efb3de1`](https://github.com/victor-cordoba/rias-sailing/commit/efb3de1d5e05fc82054ce1e4c1f345cae0292975) ⚓ Dice en el ensayo del fondeo con qué motor gráfico se dibuja
+- `15:41` [`e998b8e`](https://github.com/victor-cordoba/rias-sailing/commit/e998b8e25bbb8e3a20f034a20b380fafa2e1f750) ⚓ Anota la 0.43.0 y sus pruebas
+
+</details>
 
 ## La 0.42.0 · Version 0.42.0
 

@@ -180,6 +180,33 @@ Then 0.42.0:
 
 ![The catamarans in the port of la Savina](localizaciones/img/barcos/savina-ahora.jpg)
 
+After that, 0.43.0:
+
+- **[A Voadora](#voadora)**, the speedboat hidden under a tarpaulin.
+- **The engine lever**. Víctor asked for a real one, the kind you push up and pull down. It is a Blender model photographed in 51 positions, and the game shows the one that matches your finger.
+- **Mooring in mid-trip**. Until now you could only do it in the drill. It works in the visitors' berths of Vigo and Baiona, because the other pontoons have no space set aside.
+- **Anchoring from the stern and from both ends**, with a tidal stream that only the anchored boat feels. We have no measurements of that stream, so it is illustrative.
+- **The whole of PER unit 1**, with drawings for what you cannot see from outside, such as the stern tube or the bilge. The 42 test questions are our own.
+- **Day shapes, whistles and channels**. The quotes come from the regulations published in Spain's official gazette. The cargo ships and fishing boats in the questions are the ones from the harbours, with a signal mast added.
+
+![The engine lever in four positions](galeria/motor-palanca.jpg)
+
+<a name="voadora"></a>
+
+### A Voadora: from joke to boat
+
+![The card under the tarpaulin and the speedboat at 39, 394 and 398 knots](galeria/lancha-voadora.jpg)
+
+Víctor wanted a half-hidden, funny mode: a speedboat to see the whole coast quickly, almost flying and smacking the water now and then.
+
+1. **We already had the hull.** It is the speedboat from Fariña Express, a model with a free licence. We gave it new paint and a name, and added the radar arch in code.
+2. **It has its own physics.** It ignores the wind: it runs up to the speed the lever asks for and leans into the turns. When it goes really fast, a wave throws it into the air for a moment and down it comes.
+3. **"Infinite" has a catch.** It creeps up to 400 knots, about 740 km/h, and stays there. Any faster and it could skip right over a thin breakwater between one calculation and the next.
+4. **It does not break.** No damage, no failures. It stops against the shore and you back out.
+5. **The tarpaulin is 3D too.** The program drops a cloth over the boat, lashes it down and takes the photo for the card.
+
+We still have to drive it on a real phone.
+
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 ## Who and how
@@ -489,7 +516,7 @@ There are many more comparisons, area by area, in [Locations (in Spanish)](local
 
 ## How we tested it
 
-- **More than 950 automated tests** for physics, coast, collisions, racing, models, sky and chart.
+- **More than 1,000 automated tests** for physics, coast, collisions, racing, models, sky and chart.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.

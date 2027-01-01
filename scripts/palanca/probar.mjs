@@ -26,7 +26,7 @@ try{
   await page.locator('#title .zarpar').waitFor()
   await page.evaluate(()=>document.querySelector('#title').click())
   await page.locator('#title').waitFor({state:'detached'})
-  await page.locator('.engine-lever').waitFor()
+  await page.locator('#engine-pad .engine-lever').waitFor()
   const touch=await context.newCDPSession(page)
   // Moves reach the page with its frames, and by software those are slow.
   const fingers=async(type,...points)=>{
@@ -36,7 +36,7 @@ try{
   const read=()=>page.evaluate(()=>({gas:+document.querySelector('#gas').value,words:document.querySelector('#engine-state').textContent,tiller:+document.querySelector('#tiller').value}))
   const shot=async name=>{await page.waitForTimeout(700);await page.screenshot({path:`${dir}/${boat}-${width}x${height}-${name}.png`})}
   const middle=async q=>{const b=await page.locator(q).boundingBox();return [b.x+b.width/2,b.y+b.height/2,b]}
-  const [x,y,box]=await middle('.engine-lever')
+  const [x,y,box]=await middle('#engine-pad .engine-lever')
   assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height,'la palanca cabe entera')
   await shot('punto-muerto')
   // Resting a finger on it changes nothing.
