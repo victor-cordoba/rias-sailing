@@ -11,6 +11,9 @@ const output=process.argv[2]
 if(!output)throw Error('Indica el nombre del archivo JSON de salida')
 const bridge=buildRande(new T.Scene(),[]).structure
 bridge.updateMatrixWorld(true)
+// Primer plano de las ópticas. No exportar también la silueta de lejos.
+const foot=bridge.getObjectByName('Rande · cimentaciones')
+if(foot?.isLOD)foot.levels.forEach(({object},i)=>{object.visible=i===0})
 const relative=bridge.matrixWorld.clone().invert()
 const batches=[],instance=new T.Matrix4()
 bridge.traverseVisible(mesh=>{

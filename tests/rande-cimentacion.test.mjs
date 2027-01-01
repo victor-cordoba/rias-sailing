@@ -29,7 +29,8 @@ test('PNOA · los cuatro centros quedan a ambos lados de la calzada, sin clonar 
     assert.equal(obstacle.top,4.1)
     assert.ok(obstacle.hull.dz*(rande.z-z)>0,'El frente mira al vano')
   }
-  assert.equal(mesh.parent,bridge)
+  assert.equal(mesh.parent.isLOD,true)
+  assert.equal(mesh.parent.parent,bridge)
   assert.equal(mesh.material,bridge.getObjectByName('Rande · hormigón de las pilas').material)
   const {normal,position,color}=mesh.geometry.attributes
   assert.ok(position.count/3<=352)

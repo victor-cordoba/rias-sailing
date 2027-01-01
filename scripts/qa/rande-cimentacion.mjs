@@ -9,7 +9,11 @@ export const cameras={
   canal:{ojo:[-157,2.42,-29.5],mira:[-198,1.85,-27.8],fov:48},
   traves:{ojo:[-94,2.42,91],mira:[-185,3,2],fov:26},
   esquina:{ojo:[-158,10.2,31.5],mira:[-179.4,2.3,40.6],fov:32},
-  coronacion:{ojo:[-171.65,5.55,46.95],mira:[-176.82,3.78,41.66],fov:38}
+  coronacion:{ojo:[-171.65,5.55,46.95],mira:[-176.82,3.78,41.66],fov:38},
+  'marca-norte':{ojo:[-168.1,5.93,44.97],mira:[-176.67,5.34,38.08],fov:25},
+  'marca-sur':{ojo:[187.65,2.42,45.12],mira:[201.31,4.2,40.68],fov:32},
+  'marca-escala':{ojo:[-199,2.4,-53.6],mira:[-187,2.86,-45.3],fov:34},
+  'marca-entrada':{ojo:[6,2.42,455],mira:[6,15,35],fov:41}
 }
 const a=rande.bearing*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
 const world=([x,y,z])=>[rande.x+x*s+z*c,y,rande.z-x*c+z*s]
@@ -18,3 +22,10 @@ export const vistas=Object.fromEntries(Object.entries(cameras).map(([key,view])=
   return [key,{luz:'noon',segundos:27,mar:.35,desde:175,viento:4.2,
     ojo:world(view.ojo),mira:world(view.mira),fov:view.fov,barco:[ship[0],ship[2]]}]
 }))
+
+for(const id of ['norte','sur','entrada']){
+  const base=vistas['marca-'+id]
+  vistas['centelleo-'+id]={...base,luz:'night',segundos:27.12}
+  vistas['eclipse-'+id]={...base,luz:'night',segundos:27.62}
+}
+vistas['marca-sol']={...vistas['marca-norte'],luz:'sunset'}
