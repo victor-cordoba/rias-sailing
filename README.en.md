@@ -152,7 +152,7 @@ The **Cap de Creus** map now runs from Cerbère, across the French border, to L'
 | **[Ibiza](https://sailing.victorcordoba.com/?mapa=eivissa)**, with Dalt Vila behind | **Formentera**, at Illetes |
 | [![Cala Montjoi from the water](docs/localizaciones/img/creus/montjoi-ahora.jpg)](docs/localizaciones/cap-de-creus.md) | [![Tagomago and its lighthouse](docs/localizaciones/img/eivissa/tagomago-ahora.jpg)](docs/localizaciones/ibiza-formentera.md) |
 | **Cala Montjoi**, between Roses and Cadaqués | **Tagomago**, off eastern Ibiza |
-| [![Portbou and its beach from the water](docs/localizaciones/img/creus/portbou-juego.jpg)](docs/localizaciones/cap-de-creus.md#de-llançà-a-la-frontera) | [![Es Jondal with people on the beach](docs/localizaciones/img/eivissa/es-jondal.jpg)](docs/localizaciones/ibiza-formentera.md#levante-y-migjorn) |
+| [![Portbou and its beach from the water](docs/localizaciones/img/creus/playa-portbou.jpg)](docs/localizaciones/cap-de-creus.md#de-llançà-a-la-frontera) | [![Es Jondal with people on the beach](docs/localizaciones/img/eivissa/es-jondal.jpg)](docs/localizaciones/ibiza-formentera.md#levante-y-migjorn) |
 | **Portbou**, the last town before France | **Es Jondal**, in southern Ibiza |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Locations: every place, next to its real photo (in Spanish)</strong></a></p>

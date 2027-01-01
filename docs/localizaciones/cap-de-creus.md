@@ -129,6 +129,10 @@ Otro mar. Es un mapa aparte, con su carta, sus faros, sus veintitrés salidas y 
 <td width="50%" valign="top"><a href="img/creus/grifeu-foto.jpg"><img src="img/creus/grifeu-foto.jpg" alt="Foto real: Enfo, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:016_Grifeu_des_de_les_casamates_del_Castellar_%28Llan%C3%A7%C3%A0%29.JPG">Enfo</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
 <td width="50%" valign="top"><a href="img/creus/grifeu-juego.jpg"><img src="img/creus/grifeu-juego.jpg" alt="Grifeu, desde el Castellar de Llançà, en el juego"></a><br><sub>Grifeu, desde el Castellar de Llançà, en el juego</sub></td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="img/creus/playa-grifeu.jpg"><img src="img/creus/playa-grifeu.jpg" alt="La playa de Grifeu, en el juego"></a><br><sub>La playa de Grifeu, en el juego</sub></td>
+<td width="50%" valign="top"><a href="img/creus/playa-portbou.jpg"><img src="img/creus/playa-portbou.jpg" alt="La playa de Portbou, en el juego"></a><br><sub>La playa de Portbou, en el juego</sub></td>
+</tr>
 </table>
 
 **Cómo se trabajó.** El mapa crece 8 km al norte: Grifeu, Garbet, Colera, Portbou y Cerbère, ya en Francia. Hasta la frontera sirven los mismos datos del IGN y del ICGC; al otro lado, los del IGN francés. Los edificios propios se midieron en la foto aérea y el LiDAR, y se miraron fotos para el alzado. A OpenStreetMap le faltaban 84 casas en lo alto de Grifeu: su planta sale de los edificios libres de Microsoft.

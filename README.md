@@ -150,7 +150,7 @@ El de **Cap de Creus** va ya de Cerbère, pasada la frontera, a L'Estartit y las
 | **[Ibiza](https://sailing.victorcordoba.com/?mapa=eivissa)**, con Dalt Vila al fondo | **Formentera**, en Illetes |
 | [![Cala Montjoi desde el agua](docs/localizaciones/img/creus/montjoi-ahora.jpg)](docs/localizaciones/cap-de-creus.md) | [![Tagomago y su faro](docs/localizaciones/img/eivissa/tagomago-ahora.jpg)](docs/localizaciones/ibiza-formentera.md) |
 | **Cala Montjoi**, entre Roses y Cadaqués | **Tagomago**, al este de Ibiza |
-| [![Portbou y su playa desde el agua](docs/localizaciones/img/creus/portbou-juego.jpg)](docs/localizaciones/cap-de-creus.md#de-llançà-a-la-frontera) | [![Es Jondal con gente en la playa](docs/localizaciones/img/eivissa/es-jondal.jpg)](docs/localizaciones/ibiza-formentera.md#levante-y-migjorn) |
+| [![Portbou y su playa desde el agua](docs/localizaciones/img/creus/playa-portbou.jpg)](docs/localizaciones/cap-de-creus.md#de-llançà-a-la-frontera) | [![Es Jondal con gente en la playa](docs/localizaciones/img/eivissa/es-jondal.jpg)](docs/localizaciones/ibiza-formentera.md#levante-y-migjorn) |
 | **Portbou**, el último pueblo antes de Francia | **Es Jondal**, en el sur de Ibiza |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Localizaciones: cada sitio, con su foto real y cómo se trabajó</strong></a></p>
