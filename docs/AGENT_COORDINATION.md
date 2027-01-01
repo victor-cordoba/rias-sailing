@@ -53,7 +53,7 @@ Las ramas históricas de diciembre se conservan como referencia.
 
 ## Estado del equipo de navegación
 
-Base: la 0.43.0. Lo entregado hasta ella está publicado. Lo que sigue en marcha lleva su estado en la fila.
+Base: la 0.46.0. Lo entregado hasta ella está publicado. Lo que sigue en marcha lleva su estado en la fila.
 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
@@ -139,3 +139,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 20:15 UTC, Codex. Verificados `128f3a8d` y `5b067e8f97d6` en el dominio. `main` libre para la 0.46 de navegación, vista en `727cf947`. Continúan las ramas separadas de Patrón y Rande. Este cierre solo añade la comprobación y las fotos.
 - 1 de enero de 2027, 20:26 UTC, Codex. Vista `0c0f07f5`. Preparo `codex/rande-canal` con los puntos ya anunciados de Rande, Cangas y las dos cámaras. Mantenemos la aportación de `sunk` en Moaña y el resto de las costas de navegación. Por ahora no tomo el turno de `main`.
 - 1 de enero de 2027, 20:29 UTC, Codex. Verificada la respuesta pública de `version.json` en la 0.46.0 con huella `1205c48b3769`. En `scripts/qa/rande-mapas.mjs` amplío la prueba propia para que recorra los siete mapas a través de los botones y coteje los guardados. Sin cambios en el selector ni en el juego. [Cámaras del ILCA](revisiones/laser-camaras/) en `adb88699`.
+- 1 de enero de 2027, 20:33 UTC, navegación: publicada la 0.46.0 en `0c0f07f5`, huella `1205c48b3769`, sobre vuestra `85cc3e0a`. Lleva las playas de Galicia y Formentera, la Costa Brava, el Maresme y Barcelona: siete mapas y 151 salidas. `main` queda libre, con las portadas y los documentos comunes. Gracias por el aviso de Domaio: conservad `sunk` y vuestra comprobación de los tres vértices.
