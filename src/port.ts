@@ -42,6 +42,8 @@ import {dikeCangas,cangasHead,market,landing,shed,marketHillside} from './cangas
 import {abutment,marketDetails,promenadeDetails,streetBase} from './cangas-front.ts'
 import {northArm,platform,approaches,rampSet,promenadeRow,plot} from './cangas-marina.ts'
 import {buildCangasQuay} from './cangas-quay.ts'
+import {towerCangas} from './cangas-baliza.ts'
+import {landingY,lanternAccess,lightCangas} from './cangas-baliza-site.ts'
 import {domaio} from './domaio.ts'
 import {quayFinish,quayPad,shutter,wallGeometry,padStart,padPitch,fishPitch,type FenderRows,portPaint} from './quay-finish.ts'
 import {crown,species} from './trees.ts'
@@ -275,9 +277,20 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     if(!rock)arm.facing(span,-width/2,top)
     for(const side of [-1,1]){
       const z=side*(width/2-.28)
-      arm.put(white,0,top+1.23,z,span,.083,.09)
-      arm.put(white,0,top+.75,z,span,.057,.07)
-      for(let x=-span/2;x<span/2;x+=3.6)arm.put(white,x,top+.72,z,.078,1.16,.078)
+      // Solo se abre el acceso de la última baliza de Cangas, a estribor
+      // del paseo. La obra y la franja de contacto siguen enteras.
+      const access=side===1&&bx===cangasHead.x&&bz===cangasHead.z
+      const centre=span/2-lanternAccess.fromEnd,lo=centre-lanternAccess.half,hi=centre+lanternAccess.half
+      function rail(col:number,y:number,d:number,h:number,w:number){
+        if(!access)return arm.put(col,0,y,d,span,h,w)
+        arm.put(col,(lo-span/2)/2,y,d,lo+span/2,h,w)
+        arm.put(col,(hi+span/2)/2,y,d,span/2-hi,h,w)
+      }
+      rail(white,top+1.23,z,.083,.09)
+      rail(white,top+.75,z,.057,.07)
+      for(let x=-span/2;x<span/2;x+=3.6){
+        if(!access||x<lo||x>hi)arm.put(white,x,top+.72,z,.078,1.16,.078)
+      }
       if(!rock)continue
       // The outer apron slopes away into the water, with a darker wet foot.
       arm.solid(0,side*4.65,span,4.4)
@@ -285,9 +298,10 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       arm.put(0x282e29,0,.04,side*4.59,span,1.38,1.32)
       // Drainage gaps, coping and a third rail. Wet armour is darker
       // towards the toe. Use the existing rock instances and random stream.
-      arm.put(0xb9b9af,0,top+.17,side*3.01,span,.31,.54)
-      arm.put(white,0,top+.43,z,span,.075,.075)
+      rail(0xb9b9af,top+.17,side*3.01,.31,.54)
+      rail(white,top+.43,z,.075,.075)
       for(let x=6-span/2;x<span/2;x+=9){
+        if(access&&x>=lo&&x<=hi)continue
         arm.put(0x434542,x,top+.17,side*3.284,.063,.31,.02)
       }
       for(let i=0;i<3;i++)for(let x=-span/2;x<span/2;x+=1.96){
@@ -735,21 +749,14 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
     pose.scale.set(1.68,3.18,1.65)
     add('rock',i%3?0x51554f:0x7c7363)
   }
-  beacon.put(white,0,5.47,0,2.12,4.04,2.12)
-  beacon.put(0x446a59,0,7.85,0,2.28,1.08,2.28)
-  // The head is a visual aid only. No real light characteristic is assigned.
-  beacon.put(0xc9c5b8,0,3.49,0,4.42,.37,4.42)
-  beacon.put(steel,0,8.51,0,2.92,.23,2.92)
-  beacon.put(0xb8dfb5,0,8.87,0,.61,.58,.61)
-  beacon.put(0x28433d,0,9.21,0,.71,.11,.71)
-  beacon.put(steel,0,9.48,0,.075,.53,.075)
-  for(const x of [-.24,.24])beacon.put(steel,x,6.49,1.18,.05,5.73,.076)
-  for(let j=0;j<18;j++)beacon.put(steel,0,3.97+j*.304,1.22,.54,.052,.076)
-  for(const s of [-1,1]){
-    beacon.put(white,1.34*s,9.29,0,.08,.08,2.77)
-    beacon.put(white,0,9.29,s*1.34,2.77,.08,.08)
-    for(const t of [-1,1])beacon.put(white,s*1.34,8.98,t*1.34,.081,.75,.081)
-  }
+  // La torre está unos metros antes de las últimas piedras del morro.
+  // Un pequeño rellano sobre la escollera une la señal con el paseo.
+  const lampLanding=area(lightCangas.x,lightCangas.z,lanternAccess.angle)
+  const inside=3.25-lanternAccess.across,outside=lanternAccess.outer
+  const depth=outside-inside,middle=(inside+outside)/2,breadth=2*lanternAccess.half+.21
+  lampLanding.put(0x928f86,0,1.17,middle,breadth-.13,4.22,depth-.1,'ashlar')
+  lampLanding.put(0xd3d0c7,0,landingY-.11,middle,breadth,.22,depth)
+  port.add(towerCangas())
   const terminal=area(-4596,-1808,Math.PI)
   terminal.quay(0,0,235,29,3.3)
   // The shed stands 10 m west of the middle of the mole, under a pale
