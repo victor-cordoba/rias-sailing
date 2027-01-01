@@ -48,16 +48,15 @@ export function joined(wind:number,from:number,d:Draught){
   return {wind:Math.hypot(x,z),from:wrap(Math.atan2(x,-z)/rad)}
 }
 const quarters=['norte','nordeste','este','sudeste','sur','suroeste','oeste','noroeste']
-const told=(d:Draught)=>{
-  const knots=Math.round(Math.hypot(d.x,d.z))
-  return knots>=2?knots+' nudos del '+quarters[Math.round(wrap(Math.atan2(d.x,-d.z)/rad)/45)%8]:''
-}
+const quarter=(d:Draught)=>quarters[Math.round(wrap(Math.atan2(d.x,-d.z)/rad)/45)%8]
+const knots=(d:Draught)=>Math.round(Math.hypot(d.x,d.z))
 const offLand=(hour:string)=>(hours[hour]??0)<0
+/** Said once, as it sets in: still growing, so without a figure. */
 export function breezeWords(d:Draught,hour:string){
-  const force=told(d)
-  if(!force)return
-  return offLand(hour)?{title:'Terral',hint:'La tierra se enfría y suelta aire: '+force}:
-    {title:'Brisa de mar',hint:'El sol calienta la tierra y entra aire del mar: '+force}
+  if(knots(d)<2)return
+  return offLand(hour)?{title:'Terral',hint:'La tierra se enfría y suelta aire del '+quarter(d)}:
+    {title:'Brisa de mar',hint:'El sol calienta la tierra y entra aire del '+quarter(d)}
 }
 /** What the breeze adds, for the line of the wind in Ajustes. */
-export const breezeNote=(d:Draught,hour:string)=>told(d)&&' · '+(offLand(hour)?'Terral':'Brisa de mar')+' de '+told(d)
+export const breezeNote=(d:Draught,hour:string)=>knots(d)<2?'':
+  ' · '+(offLand(hour)?'Terral':'Brisa de mar')+' de '+knots(d)+' nudos del '+quarter(d)

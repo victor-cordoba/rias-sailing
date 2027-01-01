@@ -42,7 +42,7 @@ test('Brisa · se suma al viento como vector, entra poco a poco y termina exacta
   assert.deepEqual(now,goal)
 })
 test('Brisa · el aviso dice de dónde viene y calla si no se nota',()=>{
-  assert.match(breezeWords(at('afternoon'),'afternoon').hint,/11 nudos del oeste/)
+  assert.match(breezeWords(at('afternoon'),'afternoon').hint,/entra aire del oeste$/)
   assert.equal(breezeWords(at('night'),'night').title,'Terral')
   assert.equal(breezeNote(at('night'),'night'),' · Terral de 5 nudos del este')
   assert.equal(breezeWords(still(),'noon'),undefined)

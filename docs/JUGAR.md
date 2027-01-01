@@ -138,7 +138,11 @@ En el J/80 o el Oceanis, navegando libre, elige **Velas abajo** y para el barco.
 
 ### Busca o evita el abrigo de la costa
 
-En navegación libre, una isla o un monte a barlovento quita viento, y lo que llega viene a rachas y cambiando de dirección. Entre dos orillas altas y cercanas se encajona y sopla más. La carta oscurece el agua abrigada para el viento que hayas elegido. Para tener el mismo viento en toda la ría, cambia **Abrigo de islas y montes** en los ajustes de viento. Es una aproximación con el relieve del juego, no una previsión.
+En navegación libre, en los paseos y en la regata, una isla o un monte a barlovento quita viento, y lo que llega viene a rachas y cambiando de dirección. Entre dos orillas altas y cercanas se encajona y sopla más. La carta oscurece el agua abrigada para el viento que hayas elegido. Para tener el mismo viento en toda la ría, apaga **Montes e islas quitan viento** en **Ajustes → Tiempo**. Es una aproximación con el relieve del juego, no una previsión. El campo de regatas está lejos de tierra a barlovento y allí no se nota.
+
+### Aprovecha las brisas
+
+En navegación libre y con menos de 12 nudos, la hora elegida también trae viento. Al **Mediodía**, por la **Tarde** y algo en la **Puesta de sol** entra brisa del mar, que en las rías llega del suroeste; por la noche y al **Amanecer** sale de tierra el terral, más flojo. Cuanto menos viento elijas, más se notan, y mar adentro se apagan. Con bruma, niebla o tormenta no hay. Si pones el viento a 0, la ría queda en calma. Se quitan en **Ajustes → Tiempo → Brisas según la hora**. Con el **Tiempo real de la ría** manda la previsión. Son una simulación del juego, no una previsión.
 
 ### Navega de noche
 

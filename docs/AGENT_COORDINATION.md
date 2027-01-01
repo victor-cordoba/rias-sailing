@@ -46,7 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
-| N4 · Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts`, módulo nuevo `src/thermal.ts`, enganche corto en `src/main.ts` e `index.html` | `brisas-y-abrigo` | En marcha desde el 1 de enero de 2027 |
+| N4 · Brisas térmicas, y abrigo del viento en paseos y regatas | `src/lee.ts`, `src/guide.ts`, `src/regatta.ts`, módulo nuevo `src/thermal.ts`, enganche corto en `src/main.ts` e `index.html` | `brisas-y-abrigo` | Entregado el 1 de enero de 2027, sin unir a `main`. 958 pruebas, WebGL y WebGPU por software |
 
 ### Tareas disponibles
 
