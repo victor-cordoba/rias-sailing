@@ -506,3 +506,14 @@ Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca
 4. `works(area, height)`: muelles, naves, bateas y barcos, con las mismas piezas que `port.ts`. Se ejecuta dos veces y tiene que hacer lo mismo en las dos: al empezar solo cuentan los choques (`solid`, `quay`) y al acercarse el barco a `reach` metros solo cuenta el dibujo.
 5. `pads`: círculos donde los edificios sacados del vuelo dejan sitio a los tuyos. `rocks`: choques sueltos sin obra.
 6. Pasa `node --experimental-strip-types --test tests/norte.test.mjs`. Comprueba archivos, nombres, costura y que a cada salida se llega navegando desde la ría de Vigo.
+
+### O Grove, A Toxa y San Vicente
+
+Obra en [ogrove.ts](src/norte/ogrove.ts). Trazado, posición y tamaño de muelles, diques, pantalanes, puente y hotel: medidos sobre la ortofoto de 2023. Comparados con fotografías, que no se copian ni se guardan aquí: el puente (pilas de sillería cada 41,5 m, pilotes inclinados entre ellas, pretil blanco con farolas y estribo largo en la isla), el Gran Hotel y la capilla de las conchas. Son decorado: alturas, colores, puertas, barcos, color de las luces de los diques de Meloxo, Pedras Negras y del espigón sur, y el interior de los recintos.
+
+| Archivo | Qué es | Cómo se rehace, desde `scripts/costa/relieve` |
+| --- | --- | --- |
+| `ogrove-*.bin` | Siete retales de relieve a 8 m: puerto, Meloxo, A Toxa, hotel, San Vicente, playas del norte y A Balea. Donde hay dique el suelo vuelve a ser mar | `python3 ogrove.py <trabajo>/sectores` |
+| `arboles-1-n3`, `arboles-2-n3`, `arboles-2-n4` | Las copas de `arboles.py` más los pinares que no reconocía, porque la foto los da azulados | `arboles.py` y después `pinar.py` con las mismas teselas |
+
+`crowns`, en la zona, aparta 157 copas que el vuelo daba por torres. El puente cierra el paso a cualquier barco. Las bateas no están en este archivo.
