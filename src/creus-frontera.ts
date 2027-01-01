@@ -64,7 +64,7 @@ export function creusFrontera(scene:T.Scene,height:Height){
     return m
   }
   const sand=built(.50,.40,.26,.7),pillar=built(.34,.27,.195,1.3),cream=stained(.60,.52,.37),white=stained(.72,.70,.64),pink=stained(.53,.34,.34)
-  const tile=stained(.27,.115,.070),dark=plain(0x23282b,.45),trim=plain(0xd8ccb0),iron=plain(0x9a9c94,.6,.35),girder=plain(0x565b5b,.6,.4)
+  const tile=stained(.27,.115,.070),dark=plain(0x23282b,.45),trim=plain(0xd8ccb0),iron=plain(0xb4b6ae,.85),girder=plain(0x6a6e6c,.85)
   const sheet=plain(0xb3b5b0,.55,.25),lantern=plain(0x8c979b,.25,.2),rust=plain(0x6d3a22,.95,.1),cement=stained(.56,.54,.49)
 
   { // The shed: an arch of steel on columns, glazed at its two ends.

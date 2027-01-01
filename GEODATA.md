@@ -580,7 +580,7 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 
 | Mapa | Origen | Extensión | Teselas con foto |
 | --- | --- | --- | --- |
-| Cap de Creus | 42,285 N, 3,285 E | 24,6 × 20,5 km | 16 |
+| Cap de Creus | 42,285 N, 3,285 E | 24,6 × 28,7 km | 18 |
 | Ibiza y Formentera | 38,92 N, 1,41 E | 45,1 × 57,3 km | 62 |
 
 - **Relieve.** MDT05 y MDT02 del IGN (WCS), CC BY 4.0 scne.es. Malla general de 32 m (`relieve.bin`) y detalles de 8 m (`finos.txt`). Los huecos a cero del MDT02 se rellenan con el MDT05.
@@ -594,6 +594,17 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 La altura de una casa es la medida por el LiDAR, más abajo; si falta, sale de sus pisos en OpenStreetMap o se estima por su tamaño. Son decorado las fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
 
 Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Después, para el norte de Creus, `creus_norte.py` y `animales.py`, y para Ibiza, `dalt-vila.py`, `islotes.py`, `antoni.py` y `sabinas.py`. Cada uno explica su uso en la cabecera.
+
+### De Llançà a la frontera
+
+Las teselas `1-n1` y `1-n2` alargan el mapa 8,2 km al norte, hasta pasar Cerbère. Las demás conservan su nombre y su sitio, porque `net` guarda la esquina de la tesela `0-0`. Una partida guardada se abre donde estaba.
+
+- **Hasta la frontera**, las mismas fuentes que el resto. Grifeu, el Castellar de Llançà, Colera y Portbou llevan relieve de 2 m (`grifeu`, `castellar`, `colera` y `portbou`, `.bin` y `.webp`) del LiDAR de 1 m del ICGC, CC BY 4.0.
+- **Al otro lado**, [IGN de Francia](https://geoservices.ign.fr/): foto BD ORTHO, relieve RGE ALTI y alturas de LiDAR HD, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) (Etalab). Consultados por WMS el 1-1-2027, recortados y remuestreados.
+- **Costa, casas y muelles**: OpenStreetMap, ODbL.
+- **Edificios propios**, en [creus-frontera-site.ts](src/creus-frontera-site.ts): plantas y alturas medidas en la foto aérea y el LiDAR; alzados, mirando fotografías de Wikimedia Commons que no se usan en el juego. Ventanas, nervios y molduras son supuestos, igual que la altura del faro de Cap Cerbère (unos 10 m) y el muro roto de la torre de Querroig.
+
+Lo hace [creus_frontera.py](scripts/mapas/creus_frontera.py); su cabecera da el orden y las consultas. Cose las filas nuevas a los archivos que ya había: no rehace el sur.
 
 En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto aérea y del LiDAR. Ventanas, puertas, detalles de la iglesia y de la lonja de Port de la Selva son supuestos.
 
