@@ -74,7 +74,8 @@ import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
 import {photosFor} from './photo-pack.ts'
-import {bowMount,helmMount,shoulder,steadyEye,wideField,winchMount,winchField} from './cameras.ts'
+import {frameBow,helmMount,shoulder,steadyEye,wideField,winchMount,winchField} from './cameras.ts'
+import {dinghyPortrait} from './retrato-amura.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 import {winchZ} from './sheet-route.ts'
@@ -581,8 +582,9 @@ export async function makeScene(){
       // Follow the helmsman through changes of tack. In this view the
       // camera orbits the torso, with the horizon tied to the hull.
       // Aboard the launch, from the side: ahead of the helm there is a console.
-      const yaw=orbit+Math.atan2(face.z[0],face.z[2])+(s.launch?1.2:0)
-      const elevation=T.MathUtils.clamp(.19+pitch,-.04,1.24)
+      const portraitView=dinghy&&hiker&&!s.launch?dinghyPortrait(orbit,face,hiker,s.boom):undefined
+      const yaw=portraitView?.yaw??(orbit+Math.atan2(face.z[0],face.z[2])+(s.launch?1.2:0))
+      const elevation=T.MathUtils.clamp((portraitView?.elevation??.19)+pitch,-.04,1.24)
       const reach=(dinghy?1.28:1.48)*Math.cos(elevation)
       focus.set(...face.p)
       focus.y-=.14
@@ -617,11 +619,7 @@ export async function makeScene(){
       camera.lookAt(s.x,y,s.z)
     }else if(railView){
       // The horizon stays level. Drag to turn round towards the bow.
-      const {eye,aim}=bowMount(active,s.boom)
-      camera.position.set(...eye).applyQuaternion(boat.quaternion).add(boat.position)
-      focus.set(...aim).sub(point.set(...eye)).applyQuaternion(steady)
-      focus.applyAxisAngle(camera.up,-orbit).add(camera.position)
-      camera.lookAt(focus)
+      frameBow({s,visit,camera,calm,boat,steady,level,dx,dz,orbit},focus,point,eye)
     }else if(onboard&&face){
       // Over the shoulder, following the sailor across the cockpit or out
       // on the wire. The horizon stays level.
