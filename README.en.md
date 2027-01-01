@@ -99,7 +99,7 @@ At the end of the boat list, in **Ajustes → Barco** (Settings → Boat), somet
 
 There is no damage and nothing breaks. If you hit the shore, pull the lever back, turn round and carry on. It is there to see the whole coast quickly, not to race.
 
-**In testing · Patrón.** Steer with a finger on the wheel in the middle of the screen. Tap **Limitador** above the throttle with your other thumb. Pick a speed limit to close the menu. The throttle stays where you left it.
+**In testing · Patrón.** Steer with a finger on the wheel in the middle of the screen. Tap **Limitador** above the throttle with your other thumb. Pick a speed limit to close the menu. The throttle stays where you left it. [Watch the turn with sound](docs/revisiones/voadora-patron/virada.mp4) · 9 s.
 
 | [Real helm at Interboot](https://commons.wikimedia.org/?curid=139942975) | [On board A Voadora in the test build](docs/revisiones/voadora-patron/) |
 | --- | --- |

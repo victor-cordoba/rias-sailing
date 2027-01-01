@@ -213,7 +213,7 @@ Víctor quería un modo medio oculto y gracioso: una lancha para ver toda la cos
 
 *Detalle de la [foto de MB-one](https://commons.wikimedia.org/?curid=139942975), recortada para la comparación. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
 
-La primera toma nos dio una sorpresa. Se veía la costura, pero en una de las pruebas con WebGL 2 los seis tubos salían negros. El acero reapareció al dejar el filtro trilineal sin anisotropía en la textura del aro. [Las dos tomas](revisiones/voadora-patron/acabado/#por-qué-desaparecía-el-acero) explican por qué ahora medimos la luz de los radios en seco y con lluvia.
+La primera toma nos dio una sorpresa. Se veía la costura, pero en una de las pruebas con WebGL 2 los seis tubos salían negros. El acero reapareció al dejar el filtro trilineal sin anisotropía en la textura del aro. [Las dos tomas](revisiones/voadora-patron/acabado/#por-qué-desaparecía-el-acero) explican por qué ahora medimos la luz de los radios en seco y con lluvia. [La maniobra de nueve segundos](revisiones/voadora-patron/#del-límite-de-70-nudos-al-giro-a-estribor) se rodó con dos contactos táctiles. El sonido se reconstruyó con las velocidades guardadas en cada fotograma.
 
 Falta llevarla en un teléfono de verdad.
 

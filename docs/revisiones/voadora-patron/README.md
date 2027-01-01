@@ -12,6 +12,28 @@ La palanca se queda donde está. Si cambias de 30 a 70 nudos con la misma abertu
 
 *Foto de [MB-one](https://commons.wikimedia.org/?curid=139942975), Friedrichshafen, 2023. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Referencia del aro y la separación entre los mandos. [Procedencia del casco y adaptación del volante](../voadora-volante/).*
 
+## Del límite de 70 nudos al giro a estribor
+
+[![El volante y la palanca en el primer fotograma del plano secuencia](acabado/patron-aro.webp)](virada.mp4)
+
+**[Ver la maniobra con sonido](virada.mp4)** · 9 s · 1194 × 834 · 24 imágenes por segundo · 9,6 MiB. La toma está en la documentación. El juego no descarga este vídeo.
+
+| Instante | Qué mirar |
+| --- | --- |
+| 0–1 s | El aro coincide con el centro táctil. El cuadro muestra el límite en ámbar y la corredera en blanco. |
+| 1–3 s | Al tocar el límite se ven los tres topes sobre la palanca. Se selecciona **Paseo**. El motor sigue al ralentí. |
+| 4–6 s | Dos contactos independientes mueven la palanca y el volante. El reflejo del sol se desplaza a babor cuando la proa gira a estribor. |
+| 7–9 s | El volante vuelve al centro y el barco sale de la curva hacia el norte a 14,4 nudos. La palanca se queda al 54 %. |
+
+El [guion de rodaje](../../../scripts/qa/voadora-toma.mjs) pide los fotogramas de una partida con la física a 60 Hz. Playwright envía los toques en Chromium. FFmpeg monta la secuencia. El [sonido](../../../scripts/qa/voadora-toma-audio.mjs) se calcula con los módulos de motor y mar y los datos de cada instante, a 48 kHz en estéreo. Es una mezcla posterior sincronizada, sin música.
+
+```sh
+CHROME_PATH=/usr/bin/chromium node scripts/qa/voadora-toma.mjs /tmp/lancha
+ffmpeg -i /tmp/lancha/voadora.mp4 -vf 'select=not(mod(n\,9)),scale=300:-2,tile=4x6' -frames:v 1 /tmp/lancha/hoja.jpg
+```
+
+En la revisión del 1 de enero de 2027 el eje se mantuvo en 597 px en las 216 muestras. Se revisaron la hoja de 24 imágenes, los detalles del agarre, las diferencias de luminancia entre fotogramas y el sonido completo. Solo el primer fotograma, sin anterior, dio diferencia cero. La velocidad y el rumbo se leyeron en `toma.json`. El pico de la mezcla antes de codificar fue de 0,506 sobre 1. Las 1.098 pruebas de la rama, tipos y compilación pasaron con Node 24. Se utilizó WebGL 2 por software. Los 24 fotogramas por segundo corresponden al vídeo exportado. Falta medir la navegación en hardware real.
+
 ## Las manos y los dos dedos
 
 | Virada a estribor | De noche al quitar el tope |

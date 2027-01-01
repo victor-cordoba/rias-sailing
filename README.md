@@ -97,7 +97,7 @@ Al final de la lista de barcos, en **Ajustes → Barco**, hay un bulto tapado co
 
 No hay daños ni averías. Si das contra la orilla, palanca atrás, media vuelta y a seguir. Sirve para ver la costa entera deprisa, no para regatear.
 
-**En pruebas · Patrón.** Gira con un dedo el volante del centro de la pantalla. Con el otro pulgar, toca **Limitador** encima de la palanca. Al elegir un tope se recoge el menú. La palanca sigue donde la dejaste.
+**En pruebas · Patrón.** Gira con un dedo el volante del centro de la pantalla. Con el otro pulgar, toca **Limitador** encima de la palanca. Al elegir un tope se recoge el menú. La palanca sigue donde la dejaste. [Ver el giro con sonido](docs/revisiones/voadora-patron/virada.mp4) · 9 s.
 
 | [Puesto real en Interboot](https://commons.wikimedia.org/?curid=139942975) | [A bordo de A Voadora en la versión de prueba](docs/revisiones/voadora-patron/) |
 | --- | --- |
