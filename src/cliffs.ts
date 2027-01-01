@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {clefts,limestone,type FinePlace} from './far-fine.ts'
 import {stamped} from './assets.ts'
+import {release} from './slim.ts'
 import {geodata} from './world.ts'
 import type {Grid} from './height-field.ts'
 
@@ -108,6 +109,12 @@ export function cliffMeshes(scene:T.Scene,g:Grid,name:string,stone:Pick<FinePlac
   return (x:number,z:number)=>{
     const away=Math.hypot(Math.max(x0-x,x-g.east,0),Math.max(z0-z,z-g.south,0)),whole=away>4200
     show(all,whole?8:0)
-    for(const s of squares)show(s,whole?0:detail(Math.max(0,Math.hypot(s.x-x,s.z-z)-128)))
+    for(const s of squares){
+      const d=Math.max(0,Math.hypot(s.x-x,s.z-z)-128)
+      show(s,whole?0:detail(d))
+      if(s.meshes.size)release(scene,s.meshes,level=>away>5200||level===1&&d>1500)
+    }
+    // Its table weighs four times the relief, and is soon made again.
+    if(away>5200)crack=undefined
   }
 }

@@ -15,6 +15,7 @@ import {reliefShade} from './relief.ts'
 import {ridgeScreen} from './ridge.ts'
 import {stamped} from './assets.ts'
 import {tileAt} from './sheets.ts'
+import {release,slim} from './slim.ts'
 import {geodata,world,type Far} from './world.ts'
 import type {Grid} from './height-field.ts'
 import type {Photo} from './chart-view.ts'
@@ -133,7 +134,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   // A block far from the boat takes one sample in two or four, keeps every
   // vertex of its rim and of any hole, and so meets its neighbours unbroken.
   const block=64
-  type Block={update:(x:number,z:number,shown:boolean)=>void,dress:(material:T.Material)=>void,uv:T.BufferAttribute,geometry:T.BufferGeometry}
+  type Block={update:(x:number,z:number,shown:boolean)=>void,free:()=>void,dress:(material:T.Material)=>void,uv:T.BufferAttribute,geometry:T.BufferGeometry}
   function fineBlocks(p:Grid,first:T.Material):Block[]{
     const {surface:y,width:w,rows:h}=p,hole=new Uint8Array(w*h),id=new Int32Array(w*h).fill(-1),from:number[]=[]
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){
@@ -163,6 +164,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
       let material=first,shown=0
       return {uv,geometry:g,
         dress(next){material=next;for(const mesh of meshes.values())mesh.material=next},
+        free(){release(scene,meshes)},
         update(x,z,wanted){
           const away=Math.hypot(cx-x,cz-z),d=!wanted?0:away<1500?1:away<3400?2:4
           if(d===shown)return
@@ -194,19 +196,28 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     let present=false
     for(let j=0;j<=span&&!present;j++)for(let i=0;i<=span;i++)if(heights[(row+j)*width+col+i]>0){present=true;break}
     if(!present)return
-    const pos=new Float32Array(count*3),normals=new Float32Array(count*3),uv=new Float32Array(count*2)
-    for(let j=0;j<=span;j++)for(let i=0;i<=span;i++){
-      const u=col+i,v=row+j,k=v*width+u,q=j*stride+i
-      const dx=(heights[k+Number(u<width-1)]-heights[k-Number(u>0)])/(2*step)
-      const dz=(heights[k+(v<rows-1?width:0)]-heights[k-(v>0?width:0)])/(2*step),len=Math.hypot(dx,1,dz)
-      normals.set([-dx/len,1/len,-dz/len],3*q)
-      pos.set([x0+u*step,heights[k],z0+v*step],3*q)
-      uv.set([u/(width-1),1-v/(rows-1)],2*q)
+    // Every sample of the tile, only while one of its levels is made.
+    function vertices(){
+      const pos=new Float32Array(count*3),normals=new Float32Array(count*3),uv=new Float32Array(count*2)
+      for(let j=0;j<=span;j++)for(let i=0;i<=span;i++){
+        const u=col+i,v=row+j,k=v*width+u,q=j*stride+i
+        const dx=(heights[k+Number(u<width-1)]-heights[k-Number(u>0)])/(2*step)
+        const dz=(heights[k+(v<rows-1?width:0)]-heights[k-(v>0?width:0)])/(2*step),len=Math.hypot(dx,1,dz)
+        normals.set([-dx/len,1/len,-dz/len],3*q)
+        pos.set([x0+u*step,heights[k],z0+v*step],3*q)
+        uv.set([u/(width-1),1-v/(rows-1)],2*q)
+      }
+      const g=new T.BufferGeometry()
+      g.setAttribute('position',new T.BufferAttribute(pos,3))
+      g.setAttribute('normal',new T.BufferAttribute(normals,3))
+      g.setAttribute('uv',new T.BufferAttribute(uv,2))
+      return g
     }
+    const high=(q:number)=>heights[(row+Math.floor(q/stride))*width+col+q%stride]
     // All levels keep the samples of the perimeter, fanned to the interior.
     function indices(d:number){
       const list:number[]=[]
-      const tri=(a:number,b:number,c:number)=>{if(pos[a*3+1]>0||pos[b*3+1]>0||pos[c*3+1]>0)list.push(a,b,c)}
+      const tri=(a:number,b:number,c:number)=>{if(high(a)>0||high(b)>0||high(c)>0)list.push(a,b,c)}
       for(let j=0;j<span;j+=d)for(let i=0;i<span;i+=d){
         if(d===1&&(strip?.find(west+(i+.5)*step,north+(j+.5)*step)||[...inserts,...crags].some(p=>p.contains(west+(i+.5)*step,north+(j+.5)*step))))continue
         // Cliffs are drawn from any distance, so nothing else may show there.
@@ -221,12 +232,8 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         }
         side(a,stride,i===0);side(c,1,j+d===span);side(e,-stride,i+d===span);side(b,-1,j===0)
       }
-      return new T.Uint16BufferAttribute(list,1)
+      return list
     }
-    const g=new T.BufferGeometry()
-    g.setAttribute('position',new T.BufferAttribute(pos,3))
-    g.setAttribute('normal',new T.BufferAttribute(normals,3))
-    g.setAttribute('uv',new T.BufferAttribute(uv,2))
     let material=common,level=0,requested=false,photo:{image:HTMLImageElement,near?:Print,far:T.Texture}|undefined,wanted=false,asked=false
     const groups=new Map<number,T.Mesh>(),near:Block[]=[]
     function sharpen(distance:number){
@@ -250,9 +257,8 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
       if(level!==d){
         let next=groups.get(d)
         if(!next){
-          const geometry=new T.BufferGeometry()
-          for(const [key,attribute] of Object.entries(g.attributes))geometry.setAttribute(key,attribute)
-          geometry.setIndex(indices(d))
+          const geometry=slim(vertices(),indices(d))
+          if(material!==common)localUV(geometry,west,north)
           next=new T.Mesh(geometry,material)
           next.name='Terreno '+name+' · '+d*step+' m'
           scene.add(next)
@@ -268,6 +274,12 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         levels.set(name,d*step)
       }
       for(const b of near)b.update(x,z,d===1)
+      // Left well behind, the tile gives back its finest levels.
+      if(distance>6000){
+        for(const b of near)b.free()
+        near.length=0
+        release(scene,groups,level=>level===1)
+      }
       if(requested||distance>4900||!far.tiles.includes(name))return
       requested=true
       void loader.loadAsync(geodata+name+'.webp').then(map=>{
@@ -277,7 +289,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         // the graphics card hears of its own, or a passage piles them up.
         const sheet=sheetOf(map),image=sheet.picture as HTMLImageElement,lent=sheets.some(s=>s.free&&takes(s.map,sheet)),own=lent?print(sheet):{map,free:false}
         if(!lent)sheets.push(own)
-        localUV(g,west,north)
+        for(const mesh of groups.values())localUV(mesh.geometry,west,north)
         // The blocks of a fine grid share their vertices.
         const seen=new Set<unknown>()
         for(const {geometry,uv} of near)if(!seen.has(uv)){seen.add(uv);localUV(geometry,west,north)}
