@@ -18,6 +18,27 @@ El ojo del patrón está a 2,68 m sobre el nivel de referencia del juego, con ma
 
 En la foto se ven fachadas blancas, cubiertas rojizas y manchas de arbolado de distintas alturas. En el ensayo, bajo una luz mucho más baja, las viviendas se confunden con el terreno. El agua del juego forma bandas de brillo más largas y regulares que el oleaje de la foto. Quedan por revisar los perfiles de las casas y el centelleo del mar con una óptica y una iluminación comparables.
 
+## Plano continuo del 1 de enero de 2027
+
+| [0,000 s · la rueda](compas.jpg) | [5,567 s · el tablero entra por arriba](alzar.jpg) |
+| --- | --- |
+| ![El patrón lleva ambas manos al aro y consulta la bitácora](compas.jpg) | ![El patrón alza la vista por la mayor y descubre las vigas a estribor](alzar.jpg) |
+
+El plano arranca 31,44 m antes del eje. La mayor variación de luz y el giro más rápido de la cámara coinciden en el fotograma 167, a 15,58 m del centro. Al revisar ese intervalo en la hoja de contacto se ve cómo entran en cuadro las vigas mientras sale el compás. Entre dos imágenes consecutivas el ojo se desplaza como máximo 12,05 cm y gira hasta 1,124°. La mirada manual enlaza con la automática a los 7,7 s. El casco cruza el eje a los 11,05 s. La última imagen deja a la vista el apoyo y la ladera.
+
+Se revisaron fotogramas y hojas de contacto. La comprobación automática decodificó las 540 imágenes y las dos pistas completas. Se conservaron las cuatro teselas, sin imágenes planas ni repetidas. Cada imagen corresponde a dos pasos de física. Los 30 fotogramas por segundo describen el MP4. En Cloud, con WebGPU por software, dos núcleos de baja prioridad y otras pruebas en marcha, la precarga llevó 79 s y las imágenes 3.652 s. Queda medir la navegación en dispositivos reales.
+
+### Dos mezclas sobre el mismo plano
+
+La mezcla original vinculaba el filtro de la rodadura al eco del casco. Al comenzar la toma, el barco recibe poco eco y la calzada todavía oculta los vehículos. En 540 imágenes se trazaron 11.934 rayos al centro de los techos situados a menos de 340 m. Todos encontraron primero la estructura. La revisión calcula por carril la diferencia entre el trayecto directo y el que pasa por el canto de la losa. Así se atenúan los agudos antes de entrar en la sombra del puente, sin cambiar la respuesta del casco.
+
+| MP4 de 18 s | SHA-256 del archivo, primeros 12 caracteres | Nivel integrado | Pico verdadero |
+| --- | --- | --- | --- |
+| Original de `1c9f34b5` | `1174ed024820` | −20,8 LUFS | −10,0 dBTP |
+| Con atenuación por calzada | `bcc2a9f6c586` | −20,9 LUFS | −10,3 dBTP |
+
+Ambos usan la misma pista H.264 de 960 × 540, con idéntica huella de vídeo `e7ec7c0dc043…`. El audio es AAC estéreo a 48 kHz. Para medir el cambio se restó de cada WAV su control sin puente y se comparó la energía de los tres primeros segundos con filtros Butterworth de orden 6. La banda de 800 a 1.600 Hz baja 2,90 dB y la de 1.800 a 6.000 Hz baja 3,76 dB. Entre los segundos 8 y 14, la diferencia en ambas bandas queda por debajo de 0,01 dB.
+
 ## Preparar y repetir
 
 Node.js 24, dependencias del proyecto, Chromium indicado en `CHROME_PATH`, FFmpeg y FFprobe con libx264, AAC y drawtext. Ejecutar desde la raíz. Cada toma abre su propio Vite local, sin vigilancia de cambios. `RANDE_ROOT` permite usar una copia estable del juego con las dependencias ya instaladas. Se guarda una carpeta nueva en cada repetición.

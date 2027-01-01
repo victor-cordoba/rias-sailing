@@ -9,10 +9,11 @@ import * as T from 'three/webgpu'
 const root=process.env.RANDE_ROOT||process.cwd(),folder=process.argv[2]
 const moduleAt=name=>import(pathToFileURL(resolve(root,'src',name+'.ts')).href)
 const {buildRande}=await moduleAt('rande'),{roadTraffic,trafficX}=await moduleAt('rande-traffic')
+const {randeField}=await moduleAt('rande-audio'),{sound}=await moduleAt('storm')
 const read=name=>JSON.parse(readFileSync(join(folder,name+'.json'),'utf8'))
 const {width,height,fps,samples}=read('rodaje')
-const frames=read('camara').filter(f=>f.tick>=24*60&&f.tick<30*60)
-assert.ok(!samples&&frames.length===6*fps,'La toma debe cubrir de 24 a 30 segundos de navegación')
+const frames=read('camara'),crossing=f=>f.tick>=24*60&&f.tick<30*60
+assert.ok(!samples&&frames.filter(crossing).length===6*fps,'La toma debe cubrir de 24 a 30 segundos de navegación')
 const camera=new T.PerspectiveCamera(98,width/height,.07,58000)
 const scene=new T.Scene(),move=buildRande(scene,[]),bridge=move.structure
 const vehicles=bridge.children.find(m=>m.isInstancedMesh&&m.count===roadTraffic.length*2&&
@@ -23,7 +24,14 @@ scene.updateMatrixWorld()
 const trucks=roadTraffic.map((v,i)=>({i,truck:v.truck,crossing:27-trafficX(v.start,v.speed,27)/v.speed}))
   .filter(v=>v.truck&&Math.abs(v.crossing-27)<1)
 assert.equal(trucks.length,2)
-const stats={frames:frames.length,crossings:trucks.map(v=>v.crossing),sampled:0,inFrame:0,blocked:0}
+const stats={frames:frames.length,crossings:trucks.map(v=>v.crossing),sampled:0,inFrame:0,blocked:0,
+  traffic:{nearby:0,blocked:0},echo:{vertical:0,meanMs:0,maxMs:0}}
+const ray=new T.Raycaster(),up=new T.Vector3(0,1,0)
+function hidden(point){
+  ray.far=point.distanceTo(camera.position)-.02
+  ray.set(camera.position,point.sub(camera.position).normalize())
+  return !!ray.intersectObjects(solids,true).length
+}
 for(const frame of frames){
   move(frame.time)
   camera.position.set(frame.x,frame.y,frame.z)
@@ -31,6 +39,28 @@ for(const frame of frames){
   camera.fov=frame.fov
   camera.updateProjectionMatrix()
   camera.updateMatrixWorld()
+  // El sonido llega desde cualquier rumbo. Contar también los vehículos
+  // que quedan fuera del campo de visión, con el mismo alcance de 340 m.
+  for(let i=0;i<roadTraffic.length;i++){
+    vehicles.getMatrixAt(2*i+1,matrix)
+    const roof=new T.Vector3(0,.5,0).applyMatrix4(matrix).applyMatrix4(vehicles.matrixWorld)
+    if(roof.distanceTo(camera.position)>=340)continue
+    stats.traffic.nearby++
+    if(hidden(roof))stats.traffic.blocked++
+  }
+  // La vertical sirve de referencia geométrica para el primer retardo.
+  // En un hueco abierto no hay un rebote vertical con el que comparar.
+  const field=randeField(frame.time,frame.sight,frame)
+  ray.set(camera.position,up)
+  ray.far=80
+  const ceiling=ray.intersectObjects(solids,true)[0]
+  if(field&&ceiling){
+    const diff=Math.abs(field.delay-2*ceiling.distance/sound)*1000
+    stats.echo.vertical++
+    stats.echo.meanMs+=diff
+    stats.echo.maxMs=Math.max(stats.echo.maxMs,diff)
+  }
+  if(!crossing(frame))continue
   for(const truck of trucks){
     // La segunda caja es la carga. Examinar el centro y las cuatro esquinas
     // del techo evita confundir una carrocería tapada con un techo visible.
@@ -41,10 +71,9 @@ for(const frame of frames){
       const ndc=point.clone().project(camera)
       if(Math.max(Math.abs(ndc.x),Math.abs(ndc.y),Math.abs(ndc.z))>1)continue
       stats.inFrame++
-      const distance=point.distanceTo(camera.position)
-      const ray=new T.Raycaster(camera.position,point.sub(camera.position).normalize(),0,distance-.02)
-      if(ray.intersectObjects(solids,true).length)stats.blocked++
+      if(hidden(point))stats.blocked++
     }
   }
 }
+if(stats.echo.vertical)stats.echo.meanMs/=stats.echo.vertical
 console.log(stats)
