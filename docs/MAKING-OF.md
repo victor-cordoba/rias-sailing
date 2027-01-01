@@ -5,7 +5,7 @@
   <a href="MAKING-OF.md"><img src="proceso/ui/en-on.svg" height="40" alt="English"></a>
 </p>
 
-<p align="center">A 3D sailing game set in the real Ría de Vigo, built in seven working days with AI,<br>one person giving orders and a fair number of do-overs.</p>
+<p align="center">A 3D sailing game set in the real Rías Baixas, built in eight working days with AI,<br>one person giving orders and a fair number of do-overs.</p>
 
 <p align="center">
   <a href="../README.en.md"><img src="proceso/ui/portada-en.svg" height="54" alt="Front page"></a>
@@ -51,7 +51,7 @@
 
 ## Day by day
 
-The first commit dates from the afternoon of 21 December 2026. That makes seven working days, with a pause here and there. Here is what each one added, with dates in UTC.
+The first commit dates from the afternoon of 21 December 2026. That makes eight working days, with a pause here and there. Here is what each one added, with dates in UTC.
 
 ### Day 1 · 21 December · From nothing to a ría
 
@@ -131,6 +131,19 @@ Versions 0.36.0 and 0.37.0.
 
 See [The sky and the chart](#cielo).
 
+### Day 8 · 1 January · More sea
+
+Version 0.38.0.
+
+![A J/80 sails towards Es Vedrà at sunset](localizaciones/img/eivissa/portada.jpg)
+
+- **The coast as far as the Ría de Arousa**: Sanxenxo, Combarro, Marín, Ons, O Grove, Cambados, Vilagarcía, Ribeira and Corrubedo, with 17 new starting points.
+- **Around 2,700 mussel rafts**, placed where the aerial photo shows them. All of them stop the boat.
+- **Cap de Creus**, a new map with Cadaqués built house by house, Portlligat and the rocks of Tudela.
+- **Ibiza and Formentera**, another map, with Dalt Vila, Es Vedrà, Es Freus and Illetes.
+- **Finer stars and astrolabe**: a clean glow, more resolution at night and bronze with no visible triangles.
+- **[Locations (in Spanish)](localizaciones/README.md)**: one page per area, with the real photo, the before and after, and what is made up.
+
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 ## Who and how
@@ -192,6 +205,18 @@ flowchart LR
 The same view in three layers. On the left, the triangles: the sea is a grid that gets finer near the boat, and the city is a tangle of boxes with roofs. In the middle, the unpainted shapes. On the right, what you see when you play, with the aerial photo, the water and the light.
 
 The full process is in [Geodata (Spanish)](../GEODATA.md).
+
+### From one ría to three maps
+
+![Cadaqués at dawn, with a J/80 in front](localizaciones/img/creus/portada.jpg)
+
+The coast grew north to Corrubedo and then jumped to the Mediterranean. Several areas were built at once, with one task for each stretch and another to put them together. The method stayed the same: measured terrain, aerial photo, build on top and compare with real photos.
+
+- In Galicia, houses come from heights measured by plane. In Creus and Ibiza, from OpenStreetMap footprints with IGN heights.
+- The rock of Cap de Creus has one point every 2 metres, thanks to LiDAR data from the Institut Cartogràfic i Geològic de Catalunya.
+- A program finds the mussel rafts in the aerial photo. The doubtful ones were checked by eye.
+
+**[See all the locations (in Spanish)](localizaciones/README.md)** · [How a coast is made (in Spanish)](localizaciones/como-se-trabaja.md)
 
 <a name="flota"></a>
 
@@ -372,6 +397,8 @@ Almost everything was done more than once. These are game screenshots, nearly al
 
 **The whole ría.** Buildings stand where they really are, with their own footprint, height and roof colour. The 2-metre terrain, the heights and the 2023 aerial photo come from the Xunta, the Galician government. Windows and façades are made up. *Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.*
 
+There are many more comparisons, area by area, in [Locations (in Spanish)](localizaciones/README.md).
+
 ### The sea
 
 ![San Martiño and Rodas before and after: the seabed shows through the water](proceso/antes-mar.jpg)
@@ -421,10 +448,12 @@ Almost everything was done more than once. These are game screenshots, nearly al
 | **The server recompressed the map photos.** | Those tiles are now stored with a `.bin` extension. | Check what reaches the browser, not just what you upload. |
 | **The old crew member showed up when paused.** The new one finished downloading and nothing redrew the scene. | The scene redraws as each model arrives. | Pause needs testing too. |
 | **The game froze on phones.** A piece of Gaspar's data used a word that WebGPU reserves, and the whole frame was lost. | Another name, plus a guard that skips only the object that fails. | The tests ran on WebGL and the phone on WebGPU. Now both are tested. |
+| **Houses that were trees.** The height survey gave 139 houses too many on Ons, and on Sálvora every single one was false. | Checked one by one on the aerial photo and removed. | Official data needs checking too. |
+| **A cape with no rocks.** The national terrain data stops short of the tip of Cap de Creus. | We switched to the Catalan LiDAR, which does reach it. | If something looks too smooth, first check there is data. |
 
 ## How we tested it
 
-- **821 automated tests** for physics, coast, collisions, racing, models, sky and chart.
+- **More than 850 automated tests** for physics, coast, collisions, racing, models, sky and chart.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.
@@ -454,6 +483,9 @@ You need Node 24. Blender and Python are only required to regenerate models or t
 | --- | --- | --- |
 | [IGN, PNOA and Xunta de Galicia](../GEODATA.md) | Terrain and aerial photos | CC BY 4.0 |
 | [Instituto de Estudos do Territorio, Xunta de Galicia](../GEODATA.md) | 2 m terrain, building heights and 2023 aerial photo | Used with attribution |
+| [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat/) | 1 m terrain of Cap de Creus | CC BY 4.0 |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Buildings, piers, walls and lighthouses | ODbL, © OpenStreetMap contributors |
+| [Wikimedia Commons](localizaciones/fotos-y-licencias.md) | Real photos in Locations, for comparison only | Author and licence on each photo |
 | [EMODnet](../ASSETS.md) | Seabed | CC BY 4.0 |
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2) | Crew bodies | CC0 |
 | [Three.js](https://threejs.org/) | 3D engine | MIT |

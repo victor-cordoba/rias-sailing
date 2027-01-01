@@ -1,0 +1,40 @@
+# Localizaciones
+
+Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la foto real, el antes y el después, y cómo se trabajó cada uno.
+
+[Portada](../../README.md) · [Galería](../galeria/README.md) · [Cómo se hizo](../COMO-SE-HIZO.md) · [Fotos y licencias](fotos-y-licencias.md)
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="ria-de-vigo.md"><img src="../galeria/vigo-nautico.jpg" alt="Ría de Vigo"></a><br><strong><a href="ria-de-vigo.md">Ría de Vigo</a></strong><br>Vigo, Samil, Toralla, el Lagares, Canido, Cangas, San Simón y Rande</td>
+<td width="50%" valign="top"><a href="cies.md"><img src="../galeria/cies-rodas.jpg" alt="Cíes y Costa da Vela"></a><br><strong><a href="cies.md">Cíes y Costa da Vela</a></strong><br>San Martiño, el faro, los cantiles y Cabo Home</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="baiona.md"><img src="../galeria/baiona-monterreal.jpg" alt="Baiona y Panxón"></a><br><strong><a href="baiona.md">Baiona y Panxón</a></strong><br>Monterreal, el club de yates, el paseo y Panxón</td>
+<td width="50%" valign="top"><a href="pontevedra.md"><img src="img/pontevedra/portada.jpg" alt="Aldán, Pontevedra y Ons"></a><br><strong><a href="pontevedra.md">Aldán, Pontevedra y Ons</a></strong><br>Aldán, Sanxenxo, Portonovo, Combarro, Marín, Tambo y Ons</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="arousa.md"><img src="img/arousa/portada.jpg" alt="Ría de Arousa"></a><br><strong><a href="arousa.md">Ría de Arousa</a></strong><br>O Grove, Cambados, A Illa, Vilagarcía, Rianxo, Ribeira y Corrubedo</td>
+<td width="50%" valign="top"><a href="cap-de-creus.md"><img src="img/creus/portada.jpg" alt="Cap de Creus"></a><br><strong><a href="cap-de-creus.md">Cap de Creus</a></strong><br>Cadaqués, Portlligat, el cabo, Tudela y Port de la Selva</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="ibiza-formentera.md"><img src="img/eivissa/portada.jpg" alt="Ibiza y Formentera"></a><br><strong><a href="ibiza-formentera.md">Ibiza y Formentera</a></strong><br>Es Vedrà, Sant Antoni, Dalt Vila, Es Freus y la Savina</td>
+<td width="50%" valign="top"><a href="como-se-trabaja.md"><img src="../proceso/malla-vigo.jpg" alt="Cómo se trabaja una costa"></a><br><strong><a href="como-se-trabaja.md">Cómo se trabaja una costa</a></strong><br>Los pasos, las fuentes y lo que nos engañó</td>
+</tr>
+</table>
+
+## En tres mapas
+
+| Mapa | Salidas | Cómo se entra |
+| --- | :---: | --- |
+| Rías Baixas, de San Simón y Baiona a Corrubedo | 43 | [Jugar](https://sailing.victorcordoba.com/) |
+| Cap de Creus | 12 | [?mapa=creus](https://sailing.victorcordoba.com/?mapa=creus) |
+| Ibiza y Formentera | 20 | [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa) |
+
+## Cómo leer las fotos
+
+- **Foto real y juego:** la real va a la izquierda, con su autor y su licencia.
+- **Antes y ahora:** las dos son capturas del juego.
+- **Qué es supuesto o inventado:** cada zona lo dice. El relieve y la costa están medidos; las ventanas, no.
+
+Las capturas son de distintos días de trabajo, y alguna enseña una luz o unos barcos que ya han cambiado.

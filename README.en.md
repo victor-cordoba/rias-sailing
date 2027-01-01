@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.37.0 · 4 boats · 26 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.38.0 · 4 boats · 75 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -104,6 +104,32 @@ Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
 
 The terrain and aerial photos are real data. You can also sail around Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, the river Lagares, Toralla, O Vao, Canido, Panxón and Monteferro.
 
+## On to the Ría de Arousa
+
+[![A J/80 sails against the light among the mussel rafts of the Ría de Arousa](docs/localizaciones/img/arousa/portada.jpg)](docs/localizaciones/arousa.md)
+
+Leave Baiona and keep going north: Sanxenxo, Combarro, Ons, O Grove, Cambados, Vilagarcía, Ribeira and Corrubedo. On the way there are around 2,700 mussel rafts, placed where the aerial photo shows them.
+
+| [![A J/80 passes the granaries of Combarro](docs/localizaciones/img/pontevedra/portada.jpg)](docs/localizaciones/pontevedra.md) | [![A J/80 off Sanxenxo](docs/localizaciones/img/pontevedra/sanxenxo-silgar.jpg)](docs/localizaciones/pontevedra.md) |
+| :---: | :---: |
+| **Combarro**, against the light | **Sanxenxo**, from the water |
+| [![A sailing boat off Cambados](docs/localizaciones/img/arousa/cambados-vela.jpg)](docs/localizaciones/arousa.md) | [![Sailing by the Punta Cabalo lighthouse](docs/localizaciones/img/arousa/illa-faro.jpg)](docs/localizaciones/arousa.md) |
+| **Cambados**, home of albariño wine | **Illa de Arousa**, by the Punta Cabalo lighthouse |
+
+## Cap de Creus and Ibiza
+
+[![A J/80 sails towards Es Vedrà at sunset](docs/localizaciones/img/eivissa/portada.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa)
+
+Two Mediterranean maps, each with its own terrain, lighthouses and chart. Pick one in **Ajustes → Salida → Mapa** (Settings → Start → Map). Races, guided trips, the sailing school and live weather stay in the Rías Baixas.
+
+| [![A J/80 off Cadaqués at dawn](docs/localizaciones/img/creus/portada.jpg)](https://sailing.victorcordoba.com/?mapa=creus) | [![Sailing under the rocks of Cap de Creus](docs/localizaciones/img/creus/cabo.jpg)](docs/localizaciones/cap-de-creus.md) |
+| :---: | :---: |
+| **[Cap de Creus](https://sailing.victorcordoba.com/?mapa=creus)**, off Cadaqués | Under the rocks of the cape |
+| [![The Oceanis off Dalt Vila](docs/localizaciones/img/eivissa/dalt-vila.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa) | [![A J/80 off Illetes](docs/localizaciones/img/eivissa/illetes.jpg)](docs/localizaciones/ibiza-formentera.md) |
+| **[Ibiza](https://sailing.victorcordoba.com/?mapa=eivissa)**, with Dalt Vila behind | **Formentera**, at Illetes |
+
+<p align="center"><a href="docs/localizaciones/README.md"><strong>Locations: every place, next to its real photo (in Spanish)</strong></a></p>
+
 <a name="cielo"></a>
 
 ## Tonight's sky
@@ -174,7 +200,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 ## Everything on board
 
 - **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
-- **26 starting points** from San Simón to Baiona and the Cíes, and **8 guided trips**.
+- **Three maps and 75 starting points**: 43 in the Rías Baixas, from San Simón and Baiona to Corrubedo, 12 around Cap de Creus and 20 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
 - **Racing** with four J/80s: right-of-way rules, penalties, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
 - **PER licence training**: parts of the boat, right of way between sailing boats and seven chart lessons, with compass error.
@@ -200,10 +226,10 @@ Two AIs, Blender, real Galician terrain and a star catalogue. We tell the whole 
 
 <p align="center"><a href="docs/MAKING-OF.md"><img src="docs/proceso/ui/proceso-en.svg" height="54" alt="The making of"></a></p>
 
-<p align="center"><a href="docs/galeria/README.md"><strong>Photo gallery (in Spanish)</strong></a></p>
+<p align="center"><a href="docs/galeria/README.md"><strong>Photo gallery (in Spanish)</strong></a> · <a href="docs/localizaciones/README.md"><strong>Locations (in Spanish)</strong></a></p>
 
 <p align="center"><img src="docs/proceso/ui/ola.svg" width="100%" alt=""></p>
 
 [Controls (Spanish)](docs/JUGAR.md) · [Changelog (Spanish)](CHANGELOG.md) · [Asset credits (Spanish)](ASSETS.md) · [Test archive (Spanish)](docs/pruebas/)
 
-Terrain and aerial photos from IGN, PNOA and Xunta de Galicia, and seabed from EMODnet Bathymetry, CC BY 4.0 · [Sources and licences](GEODATA.md). This is a game. Do not use it for real navigation.
+Terrain and aerial photos from IGN, PNOA and Xunta de Galicia, Cap de Creus terrain from ICGC and seabed from EMODnet Bathymetry, CC BY 4.0. Buildings, piers and lighthouses from © OpenStreetMap contributors, ODbL · [Sources and licences](GEODATA.md). This is a game. Do not use it for real navigation.
