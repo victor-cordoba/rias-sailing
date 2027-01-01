@@ -6,6 +6,10 @@ import {fleetGeometry} from './hull.ts'
 import {kit} from './formentera.ts'
 import {boathouses,cubells,type Row} from './poniente-site.ts'
 import type {Skyline} from './coast-light.ts'
+import type {People} from './beach-people.ts'
+import type {mooredFleet} from './moored-fleet.ts'
+import type {Obstacle} from './navigation.ts'
+import {calasVida} from './calas-vida.ts'
 
 // What tells each cove of the west apart: the rows of boathouses with their
 // slips, and the white church of Es Cubells over the cliff. Doors, colours
@@ -77,9 +81,10 @@ export function coveKit(scene:T.Scene,height:Height,sky:T.Color){
   return {pads,skyline,plain,lime,worn,grey,dark,clay,old,rubble,site,rows,update}
 }
 
-export function poniente(scene:T.Scene,height:Height,sky:T.Color){
-  const {pads,skyline,lime,dark,clay,old,site,rows,update}=coveKit(scene,height,sky)
+export function poniente(scene:T.Scene,height:Height,sky:T.Color,life?:{moored:ReturnType<typeof mooredFleet>,people:People,obstacles:Obstacle[]}){
+  const cove=coveKit(scene,height,sky),{pads,skyline,lime,dark,clay,old,site,rows,update}=cove
   rows(boathouses)
+  if(life)calasVida(scene,height,cove,life.moored,life.people,life.obstacles)
   {
     const k=kit(),{x,z,turn,nave,house}=cubells,c=Math.cos(turn),s=Math.sin(turn),at=(u:number,v:number):[number,number]=>[x+c*u+s*v,z-s*u+c*v]
     const g=height(x,z)||0,low=Math.min(...[[-8,-9],[8,-9],[8,16],[-8,16]].map(([u,v])=>height(...at(u,v))||0))-1.5

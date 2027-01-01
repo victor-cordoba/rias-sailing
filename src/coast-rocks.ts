@@ -84,7 +84,7 @@ export function groundTint(seen:readonly [number,number,number],creus=false):[nu
   const gain=Math.max(.62,Math.min(1.3,.45+light*1.9))
   return base.map((b,i)=>gain*b*(.7+.3*Math.max(.7,Math.min(1.35,seen[i]/Math.max(light,.02))))) as [number,number,number]
 }
-export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.BufferGeometry[],ground?:Ground){
+export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.BufferGeometry[],ground?:Ground,tidy?:(x:number,z:number)=>boolean){
   const view=new DataView(data),n=view.getUint32(4,true),list:Stone[]=[]
   if(view.getUint32(0)!==0x52434131||view.byteLength!==8+5*n)throw Error('Rocas de la tesela '+key)
   const {x:x0,z:z0}=tileCorner(key)
@@ -99,6 +99,7 @@ export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.B
     // The capes lay their own stones: none is pushed in from their edge.
     if(!dry||exposed(dry.x,dry.z)||galicia&&paseoEdge(dry.x,dry.z).inland>-12&&paseoGrids.some(g=>x>g.x0&&x<g.east&&z>g.z0&&z<g.south))continue
     x=dry.x;z=dry.z
+    if(tidy?.(x,z))continue
     // Away from Galicia the walls are photographed rock already: loose
     // stones gather at the foot and on the flats, never halfway up.
     if(!galicia&&(height(x,z)>7||Math.hypot(height(x+5,z)-height(x-5,z),height(x,z+5)-height(x,z-5))>4.2))continue
@@ -113,7 +114,8 @@ export function shoreStones(data:ArrayBuffer,key:string,height:Height,pieces:T.B
   return list
 }
 
-export function coastRocks(scene:T.Scene,height:Height){
+/** `tidy` keeps a place, such as a beach with people, without stones. */
+export function coastRocks(scene:T.Scene,height:Height,tidy?:(x:number,z:number)=>boolean){
   const lots:{mesh:T.InstancedMesh,x:number,z:number}[]=[]
   const build=(zone:number[])=>void scannedRocks().then(({pieces,stone})=>place(cliffStones(height,pieces,[zone]),pieces,stone))
     .catch(()=>console.warn('La costa se muestra sin afloramientos'))
@@ -135,7 +137,7 @@ export function coastRocks(scene:T.Scene,height:Height){
   const fetchShore=(key:string)=>void Promise.all([scannedRocks(),groundOf(key).catch(()=>undefined),fetch(stamped(geodata+'rocas-'+key+'.bin')).then(r=>{
     if(!r.ok)throw Error('HTTP '+r.status)
     return r.arrayBuffer()
-  })]).then(([{pieces,stone},ground,data])=>place(shoreStones(data,key,height,pieces,ground),pieces,stone))
+  })]).then(([{pieces,stone},ground,data])=>place(shoreStones(data,key,height,pieces,ground,tidy),pieces,stone))
     .catch(()=>console.warn('Sin rocas en la orilla de la tesela '+key))
   function place(stones:Stone[],pieces:T.BufferGeometry[],stone:T.Material){
     const groups=new Map<string,Stone[]>()
