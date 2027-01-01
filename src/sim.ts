@@ -14,6 +14,7 @@ import type {Fault} from './faults.ts'
 import type {Overboard} from './overboard.ts'
 import {area,excess,hoisted,reefs,workRig} from './reef.ts'
 import {windSea} from './wind-sea.ts'
+import {drive as motor,type Launch} from './launch.ts'
 import {ballasted,crossCockpit,crossDinghy,heelDrag,hikeGoal,type Hiker,type Weight} from './hiking.ts'
 
 // x east, z south, metres, seconds. Compass angles clockwise, wind FROM.
@@ -22,14 +23,16 @@ export const wrap = (a:number) => (a%360+360)%360
 export const signed = (a:number) => wrap(a+180)-180
 export const start = (boat:BoatId='j80') => ({
   trapeze:'auto' as Trapeze,wire:0,crewSide:0,settle:1,crew:undefined as CatCrew|undefined,rollRate:0,hiker:undefined as Hiker|undefined,post:undefined as number|undefined,weight:'auto' as Weight,hike:0,kite:stowed(),rig:hoisted(),engine:undefined as Engine|undefined,berth:undefined as Berth|undefined,anchor:undefined as Anchor|undefined,overboard:undefined as Overboard|undefined,fault:undefined as Fault|undefined,bilge:0,strain:0,mending:0,deck:undefined as Deck|undefined,
-  boat,grounded:false,aground:undefined as Aground|undefined,risk:0,capsize:undefined as Capsize|undefined,board:1,
+  launch:undefined as Launch|undefined,boat,grounded:false,aground:undefined as Aground|undefined,risk:0,capsize:undefined as Capsize|undefined,board:1,
   // Part of the daggerboard's travel that the bottom is holding up.
   kicked:0,leeway:0,x:0,z:0,heading:285,speed:2.25,yaw:0,heel:0,boom:-33,time:0,chop:1,chopFrom:15,rippleX:0,rippleZ:0,
   // Signed surge, transient sway, backed sail, and a damped response to contact.
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
 })
 export type State = ReturnType<typeof start>
-export type Input = {wind:number,from:number,tiller:number,sheet:number}
+export type Input = {wind:number,from:number,tiller:number,sheet:number,
+  /** Where the tidal stream goes to and its speed. Only a boat at anchor feels it. */
+  stream?:{to:number,speed:number}}
 export const defaults = ():Input => ({wind:12,from:15,tiller:0,sheet:33})
 export function apparent(s:State,c:Input){
   const angle = signed(c.from-s.heading)*rad
@@ -86,6 +89,11 @@ function flog(s:State,c:Input,dt:number){
 export function step(s:State,c:Input,dt:number,level=0){
   if(s.capsize){
     advanceRescue(s,dt)
+    evolveSea(s,c,dt)
+    return
+  }
+  if(s.launch){
+    motor(s,s.launch,dt)
     evolveSea(s,c,dt)
     return
   }
