@@ -248,9 +248,17 @@ Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
 
 *Luis Miguel Bugallo Sánchez (Lmbuga), [Cangas. Galiza-55](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg), 12 de junio de 2013. Recorte y conversión a WebP, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). El [cotejo con el dique](revisiones/cangas-salgueiron/rampa/) mide lo que aún se desvía el portón. En Baiona repetimos el ejercicio con [las garitas de Monterreal](revisiones/baiona-muralla/).*
 
-[![1.200 commits, 33 pull requests, 61 versiones, 1.199 pruebas automáticas, 76.604 líneas de TypeScript y 104 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+**La pista de los quince píxeles.** Al repetir una foto de Rodas, unos brillos cambiaban junto al dique. A 64 metros el mar pasaba de una escala de detalle a otra. Una misma ola podía coger la que no le correspondía. Ahora calculamos por separado cuánto ocupa cada píxel en las dos texturas antes de elegir. [Los dieciséis pares de fotos](revisiones/rande-integracion/cies/) coincidieron píxel a píxel, ocho por motor.
 
-*Cifras de la [compilación de prueba](https://github.com/victor-cordoba/rias-sailing/tree/10bf4879). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+| Un J/80 real de través | Cambio de velas en el simulador |
+| --- | --- |
+| [![Merenhuiske con la mayor y el foque portando](pruebas/bajo-rande/fotos/j80-traves.jpg)](https://commons.wikimedia.org/?curid=59608636) | [![Doce cambios consecutivos de barco y velas](revisiones/rande-integracion/panol/doce.jpg)](revisiones/rande-integracion/panol/) |
+
+*Foto de [Jukka from HELSINKI, Finland](https://commons.wikimedia.org/?curid=59608636), 2016, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). El [ensayo del pañol](revisiones/rande-integracion/panol/) nació al rehacer la galería. En el sexto cambio de vela podía quedar en pantalla la foto anterior. Ahora cada material conserva sus dos texturas y cambia el dibujo de la cara al sol y de la cara a contraluz.*
+
+[![1.208 commits, 33 pull requests, 61 versiones, 1.201 pruebas automáticas, 76.621 líneas de TypeScript y 104 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+
+*Cifras de la [compilación de prueba](https://github.com/victor-cordoba/rias-sailing/tree/4a89f978). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 ### 0.46.0 · La Costa Brava y las playas con gente
 

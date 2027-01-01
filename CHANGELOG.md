@@ -19,6 +19,7 @@
 - **Desde Monteferro y Baiona**. Busca las garitas y los lienzos de la muralla de Monterreal y sigue el perfil de las copas en la costa opuesta.
 - **A ras de la borda**. En escora, el agua sigue la altura del costado de cada barco y el interior del ILCA recoge la luz de la bañera.
 - **Al volver a una cala**. Se corrige la pérdida de color al mezclar ortofotos comprimidas y sin comprimir entre las Rías, Ibiza y el cabo de Creus.
+- **En Rodas**. El agua junto al dique deja de parpadear en los planos con cámara quieta. También se corrige el bloqueo que podía aparecer al cambiar varias veces el dibujo de las velas.
 - [Fotografías reales, comparaciones y pruebas](docs/VISUAL_QA.md). La geometría es una recreación para el juego.
 
 ## 0.44.0 · Ibiza entera y Cataluña de Cerbère a las Medes

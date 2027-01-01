@@ -12,12 +12,30 @@ test('La calidad de ahorro conserva el coste del agua y no busca destellos',()=>
     function visit(node){
       if(!node?.isNode||seen.has(node))return
       seen.add(node)
-      if(node.isTextureNode&&node.value===rippleTile()&&(node.levelNode||node.biasNode))samples.push(node)
+      if(node.isTextureNode&&node.value===rippleTile()&&(node.levelNode||node.biasNode||node.gradNode))samples.push(node)
       for(const child of node.getChildren())visit(child)
     }
     visit(material.normalNode)
     visit(material.roughnessNode)
-    assert.equal(samples.filter(n=>n.biasNode).length,4,profile)
+    // La cuarta lectura usa derivadas explícitas al cambiar de escala a 64 m.
+    // En Ahorro no hay cambio de mapa ni coste de derivar dos coordenadas.
+    const saving=profile==='lean',gradients=samples.filter(n=>n.gradNode)
+    assert.equal(samples.filter(n=>n.biasNode).length,saving?4:3,profile)
+    assert.equal(gradients.length,saving?0:1,profile)
+    if(!saving){
+      const [x,y]=gradients[0].gradNode
+      for(const [axis,name] of [[x,'dFdx'],[y,'dFdy']]){
+        assert.equal(axis.op,'*')
+        assert.equal(axis.bNode.value,2**(-.8))
+        const blend=axis.aNode
+        assert.equal(blend.method,'mix')
+        assert.equal(blend.aNode.method,name)
+        assert.equal(blend.bNode.method,name)
+        assert.notEqual(blend.aNode.aNode,blend.bNode.aNode)
+      }
+      assert.equal(x.aNode.aNode.aNode,y.aNode.aNode.aNode)
+      assert.equal(x.aNode.bNode.aNode,y.aNode.bNode.aNode)
+    }
     assert.equal(samples.filter(n=>n.levelNode).length,profile==='lean'?0:2,profile)
     material.dispose()
   }

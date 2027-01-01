@@ -248,9 +248,17 @@ And 0.44.0, with both Mediterranean maps much larger:
 
 *Luis Miguel Bugallo Sánchez (Lmbuga), [Cangas. Galiza-55](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg), 12 June 2013. Cropped and converted to WebP, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The [breakwater comparison](revisiones/cangas-salgueiron/rampa/) measures the remaining offset at the gate. In Baiona we used the same method for [the sentry boxes at Monterreal](revisiones/baiona-muralla/).*
 
-[![1,200 commits, 33 pull requests, 61 releases, 1,199 automated tests, 76,604 lines of TypeScript and 104 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+**What fifteen pixels revealed.** When we took the same picture of Rodas twice, a handful of highlights shifted by the breakwater. At 64 metres the sea switched between two scales of detail. A single wave could borrow the wrong one. We now calculate the texture footprint at each scale before choosing between them. [Sixteen pairs of frames](revisiones/rande-integracion/cies/) matched exactly across the two sets of tests, eight pairs per renderer.
 
-*Figures at the [test build](https://github.com/victor-cordoba/rias-sailing/tree/10bf4879). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
+| A real J/80 on a reach | Changing sails in the simulator |
+| --- | --- |
+| [![Merenhuiske with the mainsail and jib drawing](pruebas/bajo-rande/fotos/j80-traves.jpg)](https://commons.wikimedia.org/?curid=59608636) | [![Twelve consecutive changes of boat and sail](revisiones/rande-integracion/panol/doce.jpg)](revisiones/rande-integracion/panol/) |
+
+*Photo by [Jukka from HELSINKI, Finland](https://commons.wikimedia.org/?curid=59608636), 2016, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The [sail locker test](revisiones/rande-integracion/panol/) came out of a gallery shoot. The sixth sail change could leave the previous image on screen. Each material now keeps its two textures and updates the artwork on the sunlit and backlit sides.*
+
+[![1,208 commits, 33 pull requests, 61 releases, 1,201 automated tests, 76,621 lines of TypeScript and 104 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+
+*Figures at the [test build](https://github.com/victor-cordoba/rias-sailing/tree/4a89f978). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
 ### 0.46.0 · The Costa Brava and people on the beaches
 
