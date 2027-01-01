@@ -1,10 +1,10 @@
 // A simulated student takes the PER crossings on a phone-sized screen:
-// distinta amura, misma amura and barco que alcanza. It works out each answer
+// under sail, with fishing boats, under power and in a channel. It works out each answer
 // from the rules in per-cruces.ts; with FALLOS=1 it first answers one
 // meeting wrong and lets another run out of time.
 // Usage: node scripts/per/cruces.mjs [ancho alto] · WEBGPU=1 for Dawn.
 // CAPTURAS=dir keeps a picture of each stage, and with TODAS=1 of every
-// meeting. DESDE=lesson starts at that one. ESPERA=ms watches the manoeuvre.
+// meeting. DESDE=lesson starts at that one and SOLO=lesson takes no other. ESPERA=ms watches the manoeuvre.
 // The page clock is stepped by the student, a quarter of a second a frame:
 // a machine that draws slowly still gets the thirteen seconds to answer.
 import {chromium} from 'playwright-core'
@@ -57,16 +57,17 @@ try{
   await page.evaluate(()=>localStorage.removeItem('ria-per-cruces'))
   const duty=Object.fromEntries(await page.evaluate(async()=>{
     const {crossings,encounter,rules}=await import('/src/per-cruces.ts')
-    return crossings.flatMap(l=>l.cases.map(c=>{const e=encounter(c);return [c.id,{gives:e.gives==='me',cite:rules[e.rule].cite}]}))
+    return crossings.flatMap(l=>l.cases.map(c=>{const e=encounter(c);return [c.id,{right:e.right,options:e.options,cite:rules[e.rule].cite,ask:c.ask}]}))
   }))
   await page.tap('#skipper')
   await page.tap('#open-per')
   await snap('lista')
   await page.evaluate(()=>{window.stepped=true})
   const lessons=await page.$$eval('#cruce-list button',list=>list.map(b=>b.dataset.crossing))
-  assert.deepEqual(lessons,['distinta','misma','alcance'])
+  assert.deepEqual(lessons,['distinta','misma','alcance','categorias','motor','canal'])
   const slip=process.env.FALLOS==='1'?{wrong:true,late:true}:{}
-  const taken=from?lessons.slice(lessons.indexOf(from)):lessons
+  const only=process.env.SOLO
+  const taken=only?[only]:from?lessons.slice(lessons.indexOf(from)):lessons
   for(const [i,lesson] of taken.entries()){
     if(i===0)await page.tap(`#cruce-list [data-crossing=${lesson}]`)
     await until('#cruce-stage[data-phase=brief]')
@@ -81,7 +82,7 @@ try{
       assert.ok(++asked<30,'La lección no termina')
       const id=await page.$eval('#cruce-stage',s=>s.dataset.case)
       assert.ok(duty[id],'Cruce desconocido: '+id)
-      assert.equal(await page.textContent('#cruce-card .per-ask'),'Os vais a encontrar. ¿Qué haces?')
+      assert.match(await page.textContent('#cruce-card .per-ask'),duty[id].ask?/¿Qué haces\?$/:/os vais a encontrar\. ¿Qué haces\?$/i)
       // The other boat is in sight, named, clear of the card and of the plan.
       await until('#cruce-mark:not([hidden])',3000)
       await run(wait)
@@ -101,9 +102,9 @@ try{
         await until('#cruce-next')
         assert.match(await page.textContent('#cruce-card h3'),/^✗ Sin tiempo/)
       }else{
-        const gives=slip.wrong?!duty[id].gives:duty[id].gives
+        const said=slip.wrong?duty[id].options.find(o=>o!==duty[id].right):duty[id].right
         if(slip.wrong)slip.wrong=right=false
-        await page.tap(`#cruce-card [data-answer=${gives?'cedo':'sigo'}]`)
+        await page.tap(`#cruce-card [data-answer=${said}]`)
         // A short card first, with the manoeuvre in sight above it.
         await page.waitForSelector('#cruce-soon')
         if(asked===1||every){await run(wait*4);await snap(lesson+'-'+id+'-maniobra')}
@@ -111,7 +112,7 @@ try{
         await until('#cruce-next')
       }
       const text=await page.textContent('#cruce-card')
-      const does=duty[id].gives?'cedes el paso':'sigues a rumbo'
+      const does={cedo:'cedes el paso',sigo:'sigues a rumbo',estribor:'caes a estribor'}[duty[id].right]
       assert.equal(text.startsWith('✓'),right,id+': '+text.slice(0,40))
       assert.ok(text.includes('aquí '+does)||text.includes('Bien, '+does),id)
       assert.ok(text.includes('RIPA, '+duty[id].cite+':'),id+' sin su regla')
@@ -128,7 +129,7 @@ try{
     console.log(lesson,'hecha en',asked,'cruces')
     const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('ria-per-cruces')))
     assert.ok(saved.lessons[lesson],'No se guardó '+lesson)
-    await page.tap('#cruce-card .per-go')
+    await page.tap(only?'#cruce-leave':'#cruce-card .per-go')
   }
   // Back on the list: all done, and the game is as it was.
   await page.evaluate(()=>{window.stepped=false;window.tick(16)})

@@ -44,6 +44,8 @@ import {installStars} from './estrellas-screen'
 import {lookPast} from './estrellas-view'
 import {sky as starSky} from './estrellas-cielo'
 import {otherBoat} from './per-cruces-view'
+import {installSignals} from './per-marcas-screen'
+import {daylightFleet} from './per-marcas-view'
 import {installNight} from './noche-screen'
 import {nightView} from './noche-view'
 import {nightPassage,passageStart} from './noche-travesia'
@@ -1207,7 +1209,8 @@ async function launch(){
   // PER crossings: both boats are placed by hand on a stopped game, and
   // the player's boat and wind come back as they were.
   let perKept:{s:typeof s,c:typeof c,paused:boolean}|undefined
-  const perOther=otherBoat(scene,seaGrid,()=>tide.level)
+  const perOther=otherBoat(scene,seaGrid,()=>tide.level),perFleet=daylightFleet(scene,seaGrid,()=>tide.level,perOther)
+  const perAudio=()=>output.running&&output.level?output.graph:undefined
   const stage={
     enter(){
       if(!cruise||guide)reset('ria')
@@ -1229,7 +1232,14 @@ async function launch(){
       pauseTools()
     }}
   const crossings=installCrossings({state:()=>s,input:()=>c,orient,seen,back:()=>per.open(),
-    other:(pose,from,wind)=>perOther.show(pose,s,from,wind),...stage})
+    other:(pose,from,wind)=>perOther.show(pose,s,from,wind),vessel:(list,buoys)=>perFleet.draw(list,s,buoys),audio:perAudio,...stage})
+  // PER day shapes and sound signals, on the same stopped game.
+  const signals=installSignals({state:()=>s,input:()=>c,fleet:perFleet,film,back:()=>per.open(),
+    audio:perAudio,listen:()=>output.enable(),sky:()=>get('light').value,
+    setSky(light){
+      get('light').value=light
+      get('light').dispatchEvent(new Event('change'))
+    },...stage})
   // Night sailing: lessons on the same stopped game, and a passage that is sailed.
   const dimmed={full:1,now:-1}
   const nocturne=installNight({state:()=>s,input:()=>c,film,ground:land,
@@ -1937,6 +1947,7 @@ async function launch(){
     }
     per.frame()
     crossings.frame(now)
+    signals.frame(now)
     nocturne.frame(now)
     starLessons.frame(now)
     astrolabe.frame(now)

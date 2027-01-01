@@ -2,6 +2,7 @@
 // frame by frame with the page clock stepped, so the clip runs at its real
 // pace on any machine. Writes numbered JPEGs; join them with ffmpeg:
 //   node scripts/per/cruces-video.mjs carpeta [fps]
+// LECCIONES=motor,canal films those instead of the three under sail.
 //   ffmpeg -framerate 12 -i carpeta/%05d.jpg -c:v libx264 -pix_fmt yuv420p -crf 21 salida.mp4
 import {chromium} from 'playwright-core'
 import {mkdir} from 'node:fs/promises'
@@ -47,7 +48,7 @@ try{
   await page.evaluate(()=>localStorage.removeItem('ria-per-cruces'))
   const duty=Object.fromEntries(await page.evaluate(async()=>{
     const {crossings,encounter}=await import('/src/per-cruces.ts')
-    return crossings.flatMap(l=>l.cases.map(c=>[c.id,encounter(c).gives==='me']))
+    return crossings.flatMap(l=>l.cases.map(c=>[c.id,encounter(c).right]))
   }))
   await page.tap('#skipper')
   await page.tap('#open-per')
@@ -55,13 +56,13 @@ try{
   await page.waitForTimeout(600)
   await page.$eval('#cruce-heading',h=>h.scrollIntoView({block:'start'}))
   await film(2.5)
-  for(const [i,lesson] of ['distinta','misma','alcance'].entries()){
+  for(const [i,lesson] of (process.env.LECCIONES||'distinta,misma,alcance').split(',').entries()){
     await page.tap(`#cruce-list [data-crossing=${lesson}]`)
     await film(i?2.5:5)
     await page.tap('#cruce-card .per-go')
     await film(5.5)
     const id=await page.$eval('#cruce-stage',s=>s.dataset.case)
-    await page.tap(`#cruce-card [data-answer=${duty[id]?'cedo':'sigo'}]`)
+    await page.tap(`#cruce-card [data-answer=${duty[id]}]`)
     await film(9,'#cruce-next')
     await film(4.5)
     console.log(lesson,id,'hasta el fotograma',n)

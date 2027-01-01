@@ -5,35 +5,35 @@
 #per-screen::backdrop{background:#0d263e99;backdrop-filter:blur(5px)}
 #per-screen header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
 #per-screen h2{margin:0;font-size:22px;line-height:1.1}
-#per-close,:is(#per-leave,#cruce-leave,#astro-leave){flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:17px}
+#per-close,:is(#per-leave,#cruce-leave,#marcas-leave,#astro-leave){flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:17px}
 #per-progress{margin:2px 4px 12px;color:var(--spray);font-size:14px}
-:is(#per-list,#cruce-list,#astro-list){display:grid;gap:8px;margin:0;padding:0;list-style:none}
-:is(#per-list,#cruce-list,#astro-list) button{
+:is(#per-list,#cruce-list,#marcas-list,#astro-list){display:grid;gap:8px;margin:0;padding:0;list-style:none}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) button{
   display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:2px 12px;width:100%;min-height:72px;padding:10px 12px;
   border:1px solid #bfe0e233;border-radius:16px;background:#ffffff0d;color:inherit;text-align:left}
-:is(#per-list,#cruce-list,#astro-list) b{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #bfe0e266;font-size:17px}
-:is(#per-list,#cruce-list,#astro-list) strong{font-size:17px}
-:is(#per-list,#cruce-list,#astro-list) em{font-style:normal;font-size:12px;padding:4px 8px;border-radius:13px;border:1px solid #bfe0e266;color:var(--spray);white-space:nowrap}
-:is(#per-list,#cruce-list,#astro-list) span{grid-column:2/4;font-size:13.5px;line-height:1.3;color:var(--spray)}
-:is(#per-list,#cruce-list,#astro-list) .next{border-color:var(--amber);background:#ffb13918}
-:is(#per-list,#cruce-list,#astro-list) .next :is(b,em){border-color:var(--amber);color:var(--amber)}
-:is(#per-list,#cruce-list,#astro-list) .done b{background:var(--amber);border-color:var(--amber);color:var(--navy)}
-:is(#per-list,#cruce-list,#astro-list) button:active{background:var(--ocean)}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) b{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid #bfe0e266;font-size:17px}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) strong{font-size:17px}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) em{font-style:normal;font-size:12px;padding:4px 8px;border-radius:13px;border:1px solid #bfe0e266;color:var(--spray);white-space:nowrap}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) span{grid-column:2/4;font-size:13.5px;line-height:1.3;color:var(--spray)}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) .next{border-color:var(--amber);background:#ffb13918}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) .next :is(b,em){border-color:var(--amber);color:var(--amber)}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) .done b{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+:is(#per-list,#cruce-list,#marcas-list,#astro-list) button:active{background:var(--ocean)}
 #per-source{margin:12px 4px 0;color:var(--spray);font-size:12px;line-height:1.35}
-:is(#per-screen,#per-drill,#cruce-stage,#astro-stage) button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+:is(#per-screen,#per-drill,#cruce-stage,#marcas-stage,#astro-stage) button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 
 /* The drill lies over the boat. Only its own pieces take the finger, so
    that a drag anywhere else still turns the hull. */
-:is(#per-drill,#cruce-stage,#astro-stage){position:fixed;inset:0;z-index:30;pointer-events:none;color:var(--paper)}
-:is(#per-drill,#cruce-stage,#astro-stage)[hidden]{display:none}
-:is(#per-drill,#cruce-stage,#astro-stage)>header{
+:is(#per-drill,#cruce-stage,#marcas-stage,#astro-stage){position:fixed;inset:0;z-index:30;pointer-events:none;color:var(--paper)}
+:is(#per-drill,#cruce-stage,#marcas-stage,#astro-stage)[hidden]{display:none}
+:is(#per-drill,#cruce-stage,#marcas-stage,#astro-stage)>header{
   position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;
   padding:var(--top) var(--edge) 22px;background:linear-gradient(#0d263ef5 72%,#0d263e00)}
-:is(#per-drill,#cruce-stage,#astro-stage)>header p{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
-:is(#per-drill,#cruce-stage,#astro-stage) h2{margin:0;font:400 22px/1.1 var(--display,inherit)}
-:is(#per-leave,#cruce-leave,#astro-leave){grid-row:1/3;grid-column:2;pointer-events:auto;border:1px solid #bfe0e266;background:#0d263ecc;color:inherit}
-:is(#per-bar,#cruce-bar,#astro-bar){grid-column:1/3;height:5px;border-radius:3px;background:#bfe0e233;overflow:hidden}
-:is(#per-bar,#cruce-bar,#astro-bar)::after{content:'';display:block;height:100%;width:calc(var(--done,0)*100%);background:var(--amber);border-radius:3px;transition:width .3s}
+:is(#per-drill,#cruce-stage,#marcas-stage,#astro-stage)>header p{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+:is(#per-drill,#cruce-stage,#marcas-stage,#astro-stage) h2{margin:0;font:400 22px/1.1 var(--display,inherit)}
+:is(#per-leave,#cruce-leave,#marcas-leave,#astro-leave){grid-row:1/3;grid-column:2;pointer-events:auto;border:1px solid #bfe0e266;background:#0d263ecc;color:inherit}
+:is(#per-bar,#cruce-bar,#marcas-bar,#astro-bar){grid-column:1/3;height:5px;border-radius:3px;background:#bfe0e233;overflow:hidden}
+:is(#per-bar,#cruce-bar,#marcas-bar,#astro-bar)::after{content:'';display:block;height:100%;width:calc(var(--done,0)*100%);background:var(--amber);border-radius:3px;transition:width .3s}
 #per-spots{position:absolute;inset:0}
 .per-spot{
   position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;color:inherit;pointer-events:auto;
@@ -61,27 +61,27 @@
 .per-spot.wrong span{background:#b3261e}
 @keyframes per-pulse{50%{box-shadow:0 0 0 9px #ffb13933,0 2px 8px #0006}}
 @media (prefers-reduced-motion:reduce){.per-spot.asked i{animation:none}}
-:is(#per-card,#cruce-card,#astro-card){
+:is(#per-card,#cruce-card,#marcas-card,#astro-card){
   position:absolute;left:50%;bottom:var(--base);transform:translateX(-50%);width:min(440px,calc(100vw - 24px));box-sizing:border-box;
   padding:14px 16px 16px;border:1px solid #bfe0e244;border-radius:20px;background:#0d263eeb;pointer-events:auto;
   display:grid;gap:10px}
-:is(#per-card,#cruce-card,#astro-card):empty{display:none}
-:is(#per-card,#cruce-card,#astro-card) :is(h3,p){margin:0}
-:is(#per-card,#cruce-card,#astro-card) h3{font-size:19px;line-height:1.15}
-:is(#per-card,#cruce-card,#astro-card) p{font-size:15px;line-height:1.35;color:var(--sand)}
-:is(#per-card,#cruce-card,#astro-card) .per-ask{font-size:19px;color:var(--paper);text-align:center}
-:is(#per-card,#cruce-card,#astro-card) .per-ask strong{color:var(--amber)}
-:is(#per-card,#cruce-card,#astro-card) .per-small{font-size:13px;color:var(--spray)}
-:is(#per-card,#cruce-card,#astro-card) .per-ok{color:#7be3a4}
-:is(#per-card,#cruce-card,#astro-card) .per-ko{color:#ff9d8f}
-:is(#per-card,#cruce-card,#astro-card) button{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid #bfe0e255;background:#ffffff12;color:inherit;font-size:16px}
-:is(#per-card,#cruce-card,#astro-card) .per-go{background:var(--amber);border-color:var(--amber);color:var(--navy);font-weight:700}
-:is(#per-card,#cruce-card,#astro-card) .per-quiet{min-height:44px;border:0;box-shadow:none;background:none;color:var(--spray)}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card):empty{display:none}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) :is(h3,p){margin:0}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) h3{font-size:19px;line-height:1.15}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) p{font-size:15px;line-height:1.35;color:var(--sand)}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) .per-ask{font-size:19px;color:var(--paper);text-align:center}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) .per-ask strong{color:var(--amber)}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) .per-small{font-size:13px;color:var(--spray)}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) .per-ok{color:#7be3a4}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) .per-ko{color:#ff9d8f}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) button{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid #bfe0e255;background:#ffffff12;color:inherit;font-size:16px}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) .per-go{background:var(--amber);border-color:var(--amber);color:var(--navy);font-weight:700}
+:is(#per-card,#cruce-card,#marcas-card,#astro-card) .per-quiet{min-height:44px;border:0;box-shadow:none;background:none;color:var(--spray)}
 .per-options{display:grid;gap:8px}
 /* While the drill is on, the helm and the instruments step aside. */
-body.per>:not(canvas,#per-drill,#cruce-stage,#astro-stage,dialog,#splash){display:none!important}
+body.per>:not(canvas,#per-drill,#cruce-stage,#marcas-stage,#astro-stage,dialog,#splash){display:none!important}
 @media (orientation:landscape) and (max-height:520px){
-  :is(#per-card,#cruce-card,#astro-card){left:auto;right:var(--edge);transform:none;width:min(340px,46vw);padding:10px 12px 12px;gap:7px}
-  :is(#per-card,#cruce-card,#astro-card) p{font-size:14px}
-  :is(#per-card,#cruce-card,#astro-card) .per-ask{font-size:17px}
+  :is(#per-card,#cruce-card,#marcas-card,#astro-card){left:auto;right:var(--edge);transform:none;width:min(340px,46vw);padding:10px 12px 12px;gap:7px}
+  :is(#per-card,#cruce-card,#marcas-card,#astro-card) p{font-size:14px}
+  :is(#per-card,#cruce-card,#marcas-card,#astro-card) .per-ask{font-size:17px}
 }
