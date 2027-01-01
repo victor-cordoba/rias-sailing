@@ -21,7 +21,7 @@ La fila de cubiertas se distingue entre los bloques de piedra y el vial. En el r
 
 ## Qué cambia al acercarse
 
-[El muro](../../../src/cangas-espaldon.ts) añade una sola malla con 976 triángulos y 58 560 bytes de atributos e índices. El árido, la rugosidad y el desgaste aprovechan la textura de roca que ya carga el puerto. El detalle de color se atenúa entre 380 y 710 m. A 780 m, sin aumento, solo queda [el núcleo continuo](../../../src/cangas-quay.ts) en el lote del puerto. Al acercarse, el detalle regresa a 718 m. El umbral se adapta al aumento de la cámara.
+[El muro](../../../src/cangas-espaldon.ts) añade una sola malla con 976 triángulos y 60 512 bytes de atributos e índices. El árido, la rugosidad y el desgaste aprovechan la textura de roca que ya carga el puerto. El detalle de color se atenúa entre 380 y 710 m. A 780 m, sin aumento, solo queda [el núcleo continuo](../../../src/cangas-quay.ts) en el lote del puerto. Al acercarse, el detalle regresa a 718 m. El umbral se adapta al aumento de la cámara.
 
 El núcleo sustituye a trece cajas. El saldo es de 832 triángulos más de cerca y 144 menos de lejos. En dos montajes de la ría se cotejaron los 27 760 obstáculos y las 4569 entradas de silueta, idénticos antes y después. [La prueba](../../../tests/cangas-espaldon.test.mjs) lanza 480 rayos sobre las doce juntas y recorre 981 posiciones del Oceanis por fuera de los dos tramos. Siguen pendientes las formas repetidas de las piedras en primer plano.
 
@@ -40,4 +40,8 @@ WEBGPU=0 node scripts/qa/cangas-espaldon.mjs tmp/cangas
 node --test tests/cangas-espaldon.test.mjs
 ```
 
-El [ensayo aislado](../../../scripts/qa/cangas-espaldon.mjs) muestra en WebGL 2 un pase de arcilla y tres posiciones de la cámara separadas 80 cm. Se revisan imágenes fijas. En WebGPU la lectura directa del lienzo devolvió cuatro veces el fotograma de arcilla. Esperar al siguiente fotograma repitió el error. Al leer la textura de destino, el contador marcó cero triángulos en lugar de 976. Queda por verificar si guardarlo justo después de dibujar, antes de copiar los píxeles, resuelve el problema. Falta validar este ensayo en WebGPU y medirlo en hardware Apple.
+El [ensayo aislado](../../../scripts/qa/cangas-espaldon.mjs) muestra en WebGL 2 un pase de arcilla y tres posiciones de la cámara separadas 80 cm. Se revisan imágenes fijas. En WebGPU la lectura directa del lienzo devolvió cuatro veces el fotograma de arcilla. Esperar al siguiente fotograma repitió el error. Al leer la textura de destino, el contador marcó cero triángulos en lugar de 976. Se adelantó la lectura del contador. Ese ensayo aislado queda sin repetir.
+
+### El problema que reveló la escena completa
+
+Al observar la baliza de Cangas en el juego, el control de WebGPU señaló la causa de la geometría ausente. El muro de `e584d9a5` guardaba tres bytes de color por vértice y WebGPU exige un paso múltiplo de cuatro. El cuarto canal, siempre opaco, añade 1952 bytes y mantiene intactos los colores. La prueba de Node comprueba tanto el paso de cada atributo como la opacidad de cada vértice. Al repetir la cámara del mediodía en la escena completa a 816 × 459, las juntas y el zócalo ya se ven en [WebGPU](ahora-webgpu.jpg) y [WebGL 2](ahora-webgl.jpg). Entre las filas 150 y 207 de ambos JPEG, sobre la superficie del muro, la raíz del error cuadrático medio por canal es 0,85 sobre 255. El fondo cargó en momentos distintos. Las dos tomas son de Chromium por software. Sigue pendiente medir la fluidez en hardware Apple.

@@ -20,7 +20,7 @@ function facing({pitch,count,eaves}:Stores){
   const concrete=new T.Color(0xa39f95)
   function point(x:number,y:number,z:number,gain:number){
     pos.push(x,y,z)
-    col.push(Math.round(255*concrete.r*gain),Math.round(255*concrete.g*gain),Math.round(255*concrete.b*gain))
+    col.push(Math.round(255*concrete.r*gain),Math.round(255*concrete.g*gain),Math.round(255*concrete.b*gain),255)
   }
   function quad(){
     const i=pos.length/3
@@ -53,7 +53,8 @@ function facing({pitch,count,eaves}:Stores){
   }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
-  g.setAttribute('color',new T.Uint8BufferAttribute(col,3,true))
+  // En WebGPU el paso de un atributo por vértice ha de ser múltiplo de cuatro bytes.
+  g.setAttribute('color',new T.Uint8BufferAttribute(col,4,true))
   g.setIndex(index)
   g.computeVertexNormals()
   return g
