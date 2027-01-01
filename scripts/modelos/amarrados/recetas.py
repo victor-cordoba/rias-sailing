@@ -58,6 +58,55 @@ def liner(np, c, ro, me, ma, p, n):
     return np.where(funnel[..., None], .7, c), ro, me, np.where(funnel, 1., ma)
 
 
+def cargo(np, c, ro, me, ma, p, n):
+    """Portacontenedores: casco pintable, puente blanco y cajas con colores gastados."""
+    z, y, side = p[..., 2], p[..., 1], np.abs(n[..., 2]) < .6
+    grey = c @ np.array([.3, .55, .15], np.float32)
+    vivid = (c.max(-1)-c.min(-1) > .25) & (z > 4.2)
+    c = np.where(vivid[..., None], (c*.55+grey[..., None]*.45)*np.array([.8, .76, .74], np.float32)+.015, c)
+    c = np.where((side & (z < .75))[..., None], grey[..., None]*np.array([.38, .07, .05], np.float32), c)
+    edge = (np.abs(p[..., 0]) > 6.4) | (y < -50) | (y > 57) | ((y < -36) & (np.abs(p[..., 0]) > 3))
+    hull = side & (z >= .75) & (z < np.where(y < -36, 18, 8.6)) & edge & (c.min(-1) > .06) & ~vivid
+    house = (y > 28) & (z > 8.2) & ~vivid & (c.min(-1) > .12)
+    c = np.where(house[..., None], c*1.35, c)
+    return np.where(hull[..., None], np.clip(c, .3, .74), c), np.maximum(ro, .55), np.where(vivid | hull, 0, me), np.where(hull, 1., ma)
+
+
+def steamer(np, c, ro, me, ma, p, n):
+    """Mercante: el naranja de casco y cubierta pasa a ser la pintura del juego."""
+    c, ro, me, ma = tone('rojo', low=.4)(np, c, ro, me, ma, p, n)
+    return c, np.where(ma > .5, np.maximum(ro, .5), ro), np.where(ma > .5, 0, me), ma
+
+
+def cruise(np, c, ro, me, ma, p, n):
+    """Ferri de 84 m: casco pintable y ventanas pintadas donde las mallas eran de milímetros."""
+    x, y, z, side = np.abs(p[..., 0]), p[..., 1], p[..., 2], np.abs(n[..., 2]) < .5
+    name = side & (y > 25) & (y < 34) & (z > 6.6) & (z < 10)
+    c = np.where(name[..., None], np.array(WHITE, np.float32), c)
+    white = c.min(-1) > .3
+    pane = np.zeros(z.shape, bool)
+    for z0, z1, y0, y1, step, wide in ((2.75, 3.15, -30, 36, 1.9, .42), (4.5, 5.15, -31, -27, 1.5, 1.05), (4.5, 5.15, -17, 34, 1.5, 1.05), (5.75, 6.35, -30, -13, 1.5, 1.05)):
+        pane |= (z > z0) & (z < z1) & (y > y0) & (y < y1) & ((y-y0) % step < wide)
+    pane &= side & white & (x > 2)
+    c = np.where(pane[..., None], np.array([.03, .045, .055], np.float32), c)
+    return c, np.where(pane, .12, ro), me, np.where(pane, 0, ma)
+
+
+def plain(image, np):
+    """Contenedores sin el rótulo: lo blanco toma el color de su caja."""
+    w, h = image.size
+    if not image.name.startswith('Image_0'): return
+    a = np.empty(w*h*4, np.float32); image.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+    for x0, x1, y0, y1 in ((.615, .82, .15, .3), (.86, 1, .175, .3), (.54, .7, .02, .15), (.735, .88, .0, .155)):
+        q = a[int(y0*h):int(y1*h), int(x0*w):int(x1*w), :3]
+        v = q.reshape(-1, 3); s = v.max(1)-v.min(1)
+        if (s > .4).sum() < 50: continue
+        base = np.median(v[s > .4], 0)
+        v[(v.min(1) > .25) & (np.abs(v-base).sum(1) > .35)] = base
+        q[:] = v.reshape(q.shape)
+    image.pixels.foreach_set(a.ravel()); image.update()
+
+
 def box(lo, hi): return lambda a, b, n: all(a[k] > lo[k] and b[k] < hi[k] for k in range(3))
 
 
@@ -106,4 +155,14 @@ RECETAS = {
                    color={'RARCC|^white': (WHITE, .35, 0, 0), 'Orange': ((.74, .74, .74), .35, 0, 1), 'Metal': STEEL}),
     'ferry': dict(src=150, proa='+y', eslora=150, calado=5, tris=12000, medio=2600, repinta=liner),
     'yate': dict(src=18, proa='-y', eslora=28, calado=1.9, tris=8534, medio=1700),
+    # Mercantes y pasaje grande.
+    'mercante': dict(src='b7c97d', proa='+x', eslora=110, calado=7.5, tris=11000, medio=2000, lado=512, repinta=steamer),
+    'portacontenedores': dict(src='6362d3', proa='-x', eslora=120, calado=11, tris=11000, medio=2000, lado=640, escala=(.95, 1, 1), imagen=plain, repinta=cargo,
+                              isla=lambda a, b, n: max(b[k]-a[k] for k in range(3)) < 1.2, reparto=lambda m: 2.6 if m > 20 else 1 if m > 4 else .35),
+    'ferry-rapido': dict(src='9b047b', fuera=['Color_M08_1$'], proa='+y', eslora=84, calado=2.2, tris=14000, medio=2000, lado=640, isla=lambda a, b, n: b[0] > 7.3 or a[0] < -7.3 or max(b[k]-a[k] for k in range(3)) < 1.7,
+                         color={'.': (WHITE, .35, 0, 0), 'Hull_submerged': ((.25, .04, .03), .7, 0, 0), 'hull__blue': ((.02, .07, .2), .4, 0, 0), 'Glass|M08|M09|Black|DSC_': GLASS,
+                                'Wood|Teak|decking|Bamboo|Tan|Limestone': ((.36, .24, .13), .75, 0, 0), 'M05|M06|M07|DimGray|metal_plates': ((.3, .31, .32), .5, 0, 0),
+                                'Pool': ((.05, .22, .32), .3, 0, 0), 'I08$': ((.74, .74, .74), .35, 0, 1), 'B06|D01|Yellow|C01|C08': ((.72, .2, .03), .5, 0, 0)}, repinta=cruise),
+    'yate-grande': dict(src='de831d', proa='+x', eslora=62, calado=2.75, tris=9000, medio=1400, lado=512, fuera=['^material$', 'Sea2'],
+                        color={'White': (WHITE, .2, 0, 0), 'Glass': GLASS, 'Grey': ((.06, .065, .07), .4, 0, 0)}),
 }

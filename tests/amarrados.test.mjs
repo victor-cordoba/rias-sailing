@@ -10,7 +10,7 @@ test('Barcos amarrados · cada tipo tiene su modelo y su autor anotado',()=>{
     assert.ok(existsSync('public/modelos/amarrados/'+c+'.glb'),c)
     assert.ok(credits.includes('`'+c+'`'),c+' sin autor en ASSETS.md')
   }
-  for(const role of ['vela','motor','pesca','barca','bateeiro','pasaje','yate','remolcador','ferry','seco'])
+  for(const role of ['vela','motor','pesca','barca','bateeiro','pasaje','yate','remolcador','ferry','seco','playa'])
     for(let l=3;l<60;l+=1.3)for(let tone=-3;tone<9;tone++)assert.ok(crafts.includes(craftFor(role,l,tone)),role+' '+l)
 })
 

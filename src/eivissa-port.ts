@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {stoneMap} from './granite.ts'
-import {house,hullShell,solid} from './eivissa-solid.ts'
+import {solid} from './eivissa-solid.ts'
 import type {mooredFleet} from './moored-fleet.ts'
 import type {Obstacle} from './navigation.ts'
 import type {WaterShape} from './hull-contact.ts'
@@ -13,53 +13,6 @@ type Height=(x:number,z:number)=>number
 type Ship={x:number,z:number,dx:number,dz:number,l:number,b:number}
 const rnd=(x:number,z:number)=>Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453)%1
 
-/** Plan of a deck house: square astern, rounded ahead. */
-const plan=(a:number,b:number,w:number,nose=.5):[number,number][]=>{
-  const p:[number,number][]=[[a,-w/2],[b-w*nose,-w/2]]
-  for(let i=1;i<8;i++){const t=-Math.PI/2+i*Math.PI/8;p.push([b-w*nose+Math.cos(t)*w*nose,Math.sin(t)*w/2])}
-  p.push([b-w*nose,w/2],[a,w/2])
-  return p
-}
-/** Motor yacht of 1 m per metre at 30 m; instances scale it. */
-function yacht(){
-  const s=solid(),w=0xf7f7f4,g=0x10181d,teak=0xa98660
-  s.add(hullShell(30,6.8,2.7,1.2,.42,.55),w)
-  s.box(6.2,.1,5.2,teak,0,2.62,-12.2).box(5.6,.12,2.6,teak,0,.55,-15.6).box(5.8,.9,2.4,w,0,.1,-15.5)
-  // Black ports along the hull.
-  for(const k of [-1,1])for(let i=0;i<4;i++)s.box(.08,.5,2,g,k*3.36,1.55,-7+i*3.4)
-  const tier=(a:number,b:number,wide:number,y:number,h:number)=>{
-    s.add(house(plan(a,b,wide),h*.34),w,0,y)
-    s.add(house(plan(a+.2,b-.25,wide-.24),h*.48,.9),g,0,y+h*.34)
-    s.add(house(plan(a-2.2,b-h*.55,wide+.25),h*.18),w,0,y+h*.82)
-  }
-  tier(-9,9,5.9,2.6,2.5);tier(-7.5,5.2,5.1,5.1,2.3);tier(-4.5,.8,3.9,7.4,1.5)
-  s.box(.35,2.6,1.2,w,0,10.2,-3.4).box(2.8,.16,.7,w,0,10.9,-3.4)
-  s.add(new T.SphereGeometry(.42,12,8),w,-1,11.35,-3.4).add(new T.SphereGeometry(.42,12,8),w,1,11.35,-3.4)
-  for(const k of [-1,1])for(let i=0;i<9;i++)s.box(.05,.85,.05,0xc8cdd0,k*(3.1-Math.max(0,i-4)*.5),3.35,2+i*1.4)
-  return s.geometry()
-}
-/** Ro-pax ferry, stern ramp aft, with its rows of windows and funnel. */
-function ferry(l:number,b:number,stripe:number){
-  const s=solid(),w=0xf3f4f2,g=0x1a242b,f=l*.078,free=Math.max(6.5,f)
-  s.add(hullShell(l,b,free,5,.3,.7),w)
-  s.add(hullShell(l*1.002,b*1.004,free*.36,1,.3,.7),stripe)
-  const y0=free*.985,deck=2.75,n=l>120?4:2
-  for(let i=0;i<n;i++){
-    const a=-l*.47+i*l*.03,e=l*(.37-i*.035),wide=b*(.985-i*.02),y=y0+i*deck
-    s.add(house(plan(a,e,wide,.3),deck),i===1?0xfbfbf9:w,0,y)
-    s.add(house(plan(a+2,e+.06,wide+.1,.3),.95),g,0,y+1)
-    s.add(house(plan(a-.7,e+.5,wide+.5,.3),.16),w,0,y+deck-.16)
-  }
-  const top=y0+n*deck
-  // Bridge with its wings, funnel casing, boats in orange and the masts.
-  s.add(house(plan(l*.14,l*.27,b*.8,.25),2.7,.35),w,0,top).add(house(plan(l*.15,l*.275,b*.82,.25),1,.3),g,0,top+1.1).box(b*1.1,.9,3.4,w,0,top+1,l*.225)
-  s.box(b*.34,l*.055,l*.075,stripe,0,top+l*.0275,-l*.24).box(b*.36,1,l*.08,g,0,top+l*.056,-l*.24)
-  for(const k of [-1,1])for(let i=0;i<3;i++)s.add(new T.CylinderGeometry(.5,.5,2.4,10),0x3a4245,k*b*.08,top+l*.065,-l*.26+i*l*.018)
-  if(n>2)for(const k of [-1,1])for(let i=0;i<4;i++)s.add(new T.SphereGeometry(1,14,8),0xe2581f,k*b*.47,top-.1,-l*.1+i*l*.065,0,1.5,1.35,4.3)
-  s.box(.35,8,.35,w,0,top+6,l*.2).box(5,.25,.4,w,0,top+8,l*.2).box(.3,.3,3.4,0xd8dcdc,0,top+6.4,l*.21)
-  s.box(b*.72,free*.72,.3,0x9aa3a6,0,free*.5,-l*.5-.1)
-  return s.geometry()
-}
 /** Date palm: ringed trunk and arching fronds cut in leaflets. */
 function palm(){
   const s=solid(),h=8,ring:T.Vector2[]=[]
@@ -102,8 +55,8 @@ const rows:{a:[number,number],b:[number,number],side:1|-1,l:number,gap:number}[]
   {a:[2448,992],b:[2412,1066],side:-1,l:24,gap:8},{a:[2404,961],b:[2366,1040],side:1,l:19,gap:9.5}
 ]
 const ferries=[
-  {x:3513,z:1381.5,dx:-.979,dz:.203,l:138,b:23,stripe:0x1f4e79},
-  {x:3542,z:1475,dx:-.979,dz:.203,l:84,b:19,stripe:0x1c8f93}
+  {x:3513,z:1381.5,dx:-.979,dz:.203,l:138,b:23},
+  {x:3542,z:1475,dx:-.979,dz:.203,l:84,b:15}
 ]
 /** Places without the yachts that would not float, for the game and tests. */
 export function berthed(height:Height):Ship[]{
@@ -129,11 +82,11 @@ export function portObstacles(height:Height):Obstacle[]{
 }
 
 export function port(scene:T.Scene,height:Height,sky:T.Color,obstacles:Obstacle[],pads:{x:number,z:number,r:number}[],moored:ReturnType<typeof mooredFleet>){
-  const root=new T.Group(),afloat=new T.Group()
+  const root=new T.Group()
   root.name='Puerto de Ibiza'
-  root.add(afloat);scene.add(root)
+  scene.add(root)
   obstacles.push(...portObstacles(height))
-  const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.38}),matt=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,map:stoneMap()})
+  const matt=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,map:stoneMap()})
   const pose=new T.Object3D()
   const many=(g:T.BufferGeometry,m:T.Material,list:{x:number,y:number,z:number,turn:number,s:number}[],parent:T.Object3D)=>{
     // Cells keep what is behind the eye out of the draw.
@@ -147,18 +100,8 @@ export function port(scene:T.Scene,height:Height,sky:T.Color,obstacles:Obstacle[
       parent.add(mesh)
     }
   }
-  // The great yacht and the smaller ferry keep their own plans: no model of
-  // that size. The others are boats of moored-fleet.ts.
-  const all=berthed(height),fleet=all.filter(s=>s.l>40)
-  for(const s of all)if(s.l<=40)moored.add(s.l<23&&Math.round(s.x)%3===0?'motora':'yate',s.x,s.z,turnOf(-s.dx,-s.dz),s.l,Math.round(s.x))
-  many(yacht(),paint,fleet.map(s=>({x:s.x,y:0,z:s.z,turn:turnOf(s.dx,s.dz),s:s.l/30})),afloat)
-  for(const f of ferries){
-    if(f.l>120){moored.add('ferry',f.x,f.z,turnOf(-f.dx,-f.dz),f.l,0);continue}
-    const m=new T.Mesh(ferry(f.l,f.b,f.stripe),paint)
-    m.position.set(f.x,0,f.z);m.rotation.y=turnOf(f.dx,f.dz);m.castShadow=m.receiveShadow=true
-    m.name='Ferri de '+f.l+' m'
-    afloat.add(m)
-  }
+  for(const s of berthed(height))moored.add(s.l>40?'yate-grande':s.l<23&&Math.round(s.x)%3===0?'motora':'yate',s.x,s.z,turnOf(-s.dx,-s.dz),s.l,Math.round(s.x))
+  for(const f of ferries)moored.add(f.l>120?'ferry':'ferry-rapido',f.x,f.z,turnOf(-f.dx,-f.dz),f.l,f.l>120?0:1)
 
   // Terminal: two long halls of glass and pale panels, canopies and walkways.
   const s=solid(),white=0xeceae4,glass=0x24353c,grey=0x9b9a94,concrete=0xbdb7aa
@@ -216,8 +159,7 @@ export function port(scene:T.Scene,height:Height,sky:T.Color,obstacles:Obstacle[
   line(2392,1100,2640,1219,12);line(2198,1064,2380,1081,13);line(2146,955,2158,1040,11);line(2166,838,2150,930,11)
   line(3706,1345,3728,1470,12);line(3714,1480,3745,1640,16)
   many(palm(),new T.MeshStandardMaterial({vertexColors:true,roughness:.8,side:T.DoubleSide}),spots,root)
-  return {update(x:number,z:number,magnified:boolean,level=0){
+  return {update(x:number,z:number,magnified:boolean,_level=0){
     root.visible=Math.hypot(x-2950,z-1200)<(magnified?9000:5200)
-    afloat.position.y=level
   }}
 }

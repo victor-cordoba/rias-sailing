@@ -692,66 +692,9 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
   // Hull, cargo and bridge follow the same tide as the moored yachts.
   const mooring=guixar.at(134,-22)
   const ship=area(mooring.x,mooring.z,rail+Math.PI/2,true)
-  const blue=0x273b45,oxide=0x843f32
-  ship.solid(0,0,24,120,feederStations.map(([z,w,h])=>[z,w,h]))
-  ship.put(white,0,0,0,1,1,1,'coaster')
-  for(let z=-48;z<=48;z+=16)skyline.push({...ship.at(0,z),top:6.7,radius:12,color:blue})
-  // Forward bulwark, hawse openings and aft winches at their fairleads.
-  for(const side of [-1,1]){
-    const lip=[[.05,8.27,-60],[2.56,8,-58],[5.91,7.61,-55],[8.24,7.3,-52],
-      [9.9,7,-49],[10.89,6.85,-46],[11.49,6.75,-43],[11.86,6.75,-39]]
-    for(let i=1;i<lip.length;i++){
-      const [x,y,z]=lip[i-1],[u,v,w]=lip[i]
-      ship.beam(white,[side*x,y,z],[side*u,v,w],.137)
-      ship.beam(blue,[side*x,y+.64,z],[side*u,v+.64,w],.29)
-      ship.beam(steel,[side*u,v,w],[side*u,v+.71,w],.096)
-    }
-    ship.put(0x0e1c21,side*8.02,5.48,-52,.68,.96,1.11)
-    ship.put(steel,side*4.7,7.97,-50,1.8,1.2,2.34)
-    ship.put(steel,side*7.55,7.53,55,1.9,1.27,2.41)
-    for(let j=0;j<7;j++){
-      ship.put(white,side*11.94,1.47+j*.42,29,.12,.109,j%2?.39:.64)
-      ship.put(steel,side*10.92,7.31,-34+j*10,.91,1,1.65)
-    }
-    for(let i=0;i<4;i++){
-      const z=31+i*6
-      ship.put(steel,side*9.38,8.37,z,.84,3.44,.69)
-      ship.beam(steel,[side*11.16,6.88,z],[side*9.4,10.04,z],.16)
-    }
-  }
-  ship.put(white,0,10.3,-53.55,.32,6.16,.31)
-  ship.put(steel,0,12.38,-53.55,3.87,.15,.27)
-  ship.put(white,0,13.53,-53.55,.51,.21,.39)
-  for(let row=0;row<6;row++)for(let bay=0;bay<8;bay++){
-    const count=2+(3*row+bay*7)%5%3
-    for(let tier=0;tier<count;tier++){
-      const color=freight[(bay*3+row+tier*5)%freight.length]
-      ship.put(color,(bay-3.5)*2.53,8.12+tier*2.64,row*12.62-40,2.44,2.59,12.16,'cargo')
-    }
-  }
-  ship.put(white,0,12.2,41,15.5,11.2,11.2)
-  for(let floor=0;floor<3;floor++){
-    const y=9.68+floor*3.24
-    ship.put(0xacb8b2,0,y-.97,41,16.57,.21,12.08)
-    for(const side of [-1,1]){
-      for(let j=0;j<5;j++)ship.put(0x20353a,side*7.78,y,36.97+j*2.18,.14,1.06,1.24,'pane')
-      ship.put(steel,side*8.17,y+.09,41,.068,.095,12.18)
-    }
-    for(let j=0;j<6;j++)ship.put(0x253f41,-5.92+j*2.38,y,46.63,1.24,1.06,.15,'pane')
-  }
-  ship.put(white,0,18.5,39,22.8,1.48,7.4)
-  ship.put(0x23404c,0,19.92,39,21.4,1.43,6.55,'pane')
-  ship.put(white,0,20.89,39,22,.54,7.01)
-  for(let i=-5;i<=5;i++)ship.put(white,i*1.91,19.9,35.69,.15,1.52,.2)
-  ship.put(oxide,0,15.7,49,5.2,6.6,5.4)
-  ship.put(blue,0,19.5,49,5.25,1.4,5.5)
-  ship.put(steel,0,24.4,39,.45,7.4,.45)
-  ship.put(white,0,26.3,39,5.2,.38,.42)
-  for(const side of [-1,1]){
-    ship.put(0xd46533,side*9.2,12,44,2.2,2.3,6.1)
-    ship.put(white,side*11.7,7.75,3,.12,.14,101)
-    for(let i=0;i<26;i++)ship.put(white,side*11.7,7.23,i*4-47,.085,1.04,.085)
-  }
+  ship.solid(0,0,19,120,feederStations.map(([z,w,h])=>[z,w*.79,h]))
+  ship.moor('portacontenedores',120,2)
+  for(let z=-48;z<=48;z+=16)skyline.push({...ship.at(0,z),top:6.7,radius:9.5,color:0x273b45})
   for(let i=0;i<42;i++)for(let row=0;row<7;row++){
     const stack=1+Math.floor(rnd()*4)
     const x=(i-20.5)*15

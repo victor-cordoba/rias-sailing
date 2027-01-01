@@ -54,6 +54,9 @@ def load(r, keep=None):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=f"{SRC}/{r['src']}.glb")
     new = [o for o in bpy.data.objects if o not in before]
+    if r.get('imagen'):
+        for i in bpy.data.images:
+            if i.size[0]: r['imagen'](i, np)
     parts = []
     for o in new:
         if o.type != 'MESH' or not len(o.data.polygons): continue
@@ -377,6 +380,31 @@ def bake(o, side, r):
     return colour, rough, metal, mask, where, normal, a.reshape(side, side, 4)[..., 0]
 
 
+def share(o, factor):
+    """Reparte la textura según el tamaño real de cada trozo: que un casco liso no
+    acabe en una tira de veinte píxeles por culpa de mil piezas menudas."""
+    bm = bmesh.new(); bm.from_mesh(o.data); uv = bm.loops.layers.uv['b']
+    key = lambda l: (l.vert.index, round(l[uv].uv.x, 5), round(l[uv].uv.y, 5))
+    seen = set()
+    for f in bm.faces:
+        if f in seen: continue
+        stack, group = [f], []
+        seen.add(f)
+        while stack:
+            a = stack.pop(); group.append(a)
+            for l in a.loops:
+                for m in l.vert.link_loops:
+                    if m.face not in seen and key(m) == key(l): seen.add(m.face); stack.append(m.face)
+        a, b = box(group)
+        k = factor((Vector(b)-Vector(a)).length)
+        for g in group:
+            for l in g.loops: l[uv].uv *= k
+    bm.to_mesh(o.data); bm.free()
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.pack_islands(margin=.0015, rotate=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
 def save(name, rgb, srgb):
     h, w = rgb.shape[:2]
     rgb = np.clip(rgb, 0, 1)
@@ -428,6 +456,7 @@ def work(name):
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.0015, area_weight=.3)
     bpy.ops.object.mode_set(mode='OBJECT')
+    if r.get('reparto'): share(o, r['reparto'])
     c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c)
     # A media distancia sobran las piezas menudas y las juntas entre paños.
     bm = bmesh.new(); bm.from_mesh(c.data)
