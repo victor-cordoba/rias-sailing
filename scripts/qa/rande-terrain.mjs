@@ -124,14 +124,21 @@ try{
         const pending=new Map()
         for(const key of [a,c,b])for(const {name,m} of visit(key))pending.set(name,m)
         if(terrain.loaded()||!pending.size)throw Error('La prueba necesita fotos pendientes')
-        await waitFor(b,()=>terrain.loaded()>=pending.size)
+        // Una petición de terreno sin triángulos visibles también cuenta en
+        // loaded(). Esperar a las hojas concretas y no a una cifra global.
+        await waitFor(b,()=>[...pending.keys()].every(name=>chart(tileCorner(name))?.dataset.tile===name+'.webp'))
         const {x,z}=tileCorner(b)
         for(const movement of [0,63,64]){
           terrain.updateTerrain(x+2048+movement,z+2048,0)
           const old=[]
           let full=0
-          for(const [name,m] of pending){
-            const p=tileCorner(name),t=m.material.map
+          for(const [name,first] of pending){
+            // En el Mediterráneo se sueltan mallas finas durante el viaje.
+            // Medir el nivel que está en escena, nunca un objeto retirado.
+            const family=scene.children.filter(m=>m.name.startsWith('Terreno '+name+' · '))
+            const mesh=family.find(m=>m.visible)??(first.parent===scene?first:family[0])
+            if(!mesh)throw Error('No hay terreno para '+name)
+            const p=tileCorner(name),t=mesh.material.map
             if(chart(p)?.dataset.tile!==name+'.webp')faults.push({name,error:'Falta la foto en la carta'})
             if(Math.hypot(p.x-x-movement,p.z-z)>=6800){
               if(!t.isCanvasTexture||t.image.width!==384||t.image.height!==384)old.push(name)
