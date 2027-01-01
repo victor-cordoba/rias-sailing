@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
 import {crewShadowLayer,fromCollar} from './crew-visor.ts'
+import {launchRim} from './launch-helm.ts'
 import type {Body} from './crew-body.ts'
 
 export type WheelTarget={x:number,y:number,diameter:number}
@@ -38,14 +39,17 @@ export function pilotVisor(craft:T.Group){
 }
 
 // Metres in the launch. Keep the eyes above and just ahead of the root
-// of the head. Suppress most of the shoulders' sideways sway when turning.
+// of the head. Let the pilot lean across the collar as the launch rolls.
 export function pilotView(){
   const eye=new T.Vector3(),look=new T.Vector3(),up=new T.Vector3(),point=new T.Vector3()
+  const right=new T.Vector3()
   const target:WheelTarget={x:0,y:0,diameter:0}
   const basis=new T.Quaternion(),rotation=new T.Euler()
   function place(camera:T.PerspectiveCamera,boat:T.Group,craft:T.Group,head:T.Vector3,yaw:number,pitch:number){
     eye.copy(head)
-    eye.x=-.27007+.38*(eye.x+.29)
+    // The shoulders lean up to eleven cm into a turn. Keep the eyes over
+    // the column, with the vertical motion of the body and the swell.
+    eye.x=launchRim.centre.x
     eye.y+=.063
     eye.z-=.085
     camera.position.copy(eye).applyMatrix4(craft.matrix).applyQuaternion(boat.quaternion).add(boat.position)
@@ -54,6 +58,11 @@ export function pilotView(){
     const attitude=.68*(craft.rotation.x+boat.rotation.x)
     basis.setFromEuler(rotation.set(attitude,boat.rotation.y,boat.rotation.z*.36,'YXZ'))
     up.set(0,1,0).applyQuaternion(basis)
+    // Balance over the hub in the stabilised frame. Moving the eye a few
+    // centimetres leaves the bearing, free look and horizon unchanged.
+    right.set(1,0,0).applyQuaternion(basis)
+    point.copy(launchRim.centre).sub(eye).applyQuaternion(craft.quaternion).applyQuaternion(boat.quaternion)
+    camera.position.addScaledVector(right,right.dot(point))
     const down=T.MathUtils.clamp(.425-pitch,-1.38,1.4)
     look.set(Math.sin(yaw)*Math.cos(down),-Math.sin(down),-Math.cos(yaw)*Math.cos(down))
     camera.up.copy(up)
@@ -64,7 +73,7 @@ export function pilotView(){
   function hit(camera:T.PerspectiveCamera,wheel:T.Object3D):WheelTarget|undefined{
     point.setFromMatrixPosition(wheel.matrixWorld).applyMatrix4(camera.matrixWorldInverse)
     if(point.z>=-.16)return
-    const d=.1543*camera.projectionMatrix.elements[5]/-point.z
+    const d=launchRim.radius*camera.projectionMatrix.elements[5]/-point.z
     point.applyMatrix4(camera.projectionMatrix)
     const x=(1+point.x)*.5,y=(1-point.y)*.5
     if(x<.16||x>.84||y<.25||y>.945||d<.105||d>.48)return

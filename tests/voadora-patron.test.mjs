@@ -44,7 +44,7 @@ test('El área de gobierno sigue el buje en el mar y queda centrada en el eje de
       const p=wheel.getWorldPosition(new T.Vector3()).project(camera)
       assert.ok(Math.abs(target.x-(p.x+1)/2)<1e-8)
       assert.ok(Math.abs(target.y-(1-p.y)/2)<1e-8)
-      if(!steer)assert.ok(Math.abs(target.x-.5)*width<.2,JSON.stringify(target))
+      assert.ok(Math.abs(target.x-.5)*width<.2,JSON.stringify(target))
       assert.ok(target.y>.6&&target.y<.9&&target.diameter*height>82)
       view.place(camera,boat,craft,eye,Math.PI/2,0)
       camera.updateMatrixWorld()

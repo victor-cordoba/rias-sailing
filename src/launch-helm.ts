@@ -9,6 +9,8 @@ import type {Role} from './crew-greet.ts'
 // queda unos milímetros por debajo del centro del aro. Solo giran aro y radios.
 const centre=new T.Vector3(-.27007,1.46828,1.23201)
 const tilt=Math.atan2(.428,.904),cos=Math.cos(tilt),sin=Math.sin(tilt),radius=.1543
+// El visor y la zona táctil usan las mismas cotas que los dedos.
+export const launchRim={centre:centre as Readonly<T.Vector3>,radius} as const
 const mounted=new WeakMap<T.Group,T.Mesh|null>()
 
 // Los tres radios de canto vivo quedaban en medio del agarre. Parejas de
