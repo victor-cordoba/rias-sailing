@@ -1,5 +1,12 @@
 # Rande desde el agua
 
+| Fotografía desde el agua, 2014 | Fotografía tras la ampliación, 2021 |
+| --- | --- |
+| [![Pila y ancho original de la calzada](../../pruebas/bajo-rande/fotos/rande-2014.jpg)](https://commons.wikimedia.org/?curid=41954226) | [![Tableros laterales y plano inclinado de tirantes](../../pruebas/bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001) |
+| [juantiagues](https://commons.wikimedia.org/?curid=41954226) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [HombreDHojalata](https://commons.wikimedia.org/?curid=105304001) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+En la primera foto se distingue el entramado central desde abajo. La segunda permite comprobar cuánto se abren los cables para alcanzar las nuevas calzadas. [Créditos y alcance de cada referencia](../../ASSETS.md).
+
 La primera fila mira hacia el apoyo sur bajo el eje de la autopista. La segunda mira arriba desde el centro del vano. En la tercera se aprecia la línea de pleamar sobre el hormigón. A la izquierda se ve la versión 0.41.0 (`3ebc3b19`), a la derecha la revisión de `codex/bajo-rande`. Ambas usan la misma cámara, el mismo tráfico y la luz de tarde de la escena en WebGPU.
 
 ![Tres vistas de Rande antes y después](antes-despues.webp)
@@ -45,4 +52,4 @@ Para comparar otra revisión, define `RANDE_ROOT` con la carpeta de su copia de 
 - En Chromium con SwiftShader se compararon 16 pares de JPG de WebGL 2 y WebGPU. La raíz del error cuadrático medio normalizada estuvo entre 0,0042 y 0,0184. No se detectaron errores de validación en esas tomas. Quedan pendientes Safari y la medición en hardware Apple.
 - El puente original reunía 38 392 triángulos en seis mallas. La revisión tiene hasta 58 736 en nueve mallas cerca y 40 512 en ocho lejos. Las 134 celosías comparten una malla de instancias. Se retiran a 1600 m y vuelven al acercarse o usar los prismáticos. Los recuentos incluyen los vehículos y excluyen las pasadas de sombras.
 - Las [pruebas](../../../tests/rande-detail.test.mjs) verifican los 48 discos, la separación de las losas por intersección de rayos, el cambio de detalle y la posición de los 50 vehículos con el reloj compartido. El barrido con el Oceanis a 95° y 275° mantiene libres 3275 posiciones por sentido en la malla de 8 m y detecta las dos bases, el resalte norte y las 63 bateas.
-- El ensayo general `scripts/geo/passage.mjs` se interrumpe en la línea 95 antes de construir el puente, tanto en la base 0.41.0 como en esta revisión. Busca el antiguo grupo `Puerto · hull` después del cambio a `mooredFleet`. El barrido específico de Rande se ejecutó por separado.
+- En la primera revisión, el ensayo general `scripts/geo/passage.mjs` se interrumpía en la línea 95 antes de construir el puente, tanto en la base 0.41.0 como en esta revisión. Buscaba el antiguo grupo `Puerto · hull` después del cambio a `mooredFleet`. El barrido específico de Rande se ejecutó por separado. El cambio `6539f442` corrigió la búsqueda. Ya completamos las 192 salidas y la travesía hasta Rodas.

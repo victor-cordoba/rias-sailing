@@ -1,10 +1,14 @@
 # Seis planos jugables de las Rías Baixas
 
-Primera pasada del 1 de enero de 2027. Las fichas distinguen las mecánicas de la versión 0.41.0 de la puesta en escena que se quiere conseguir. [Referencias y comparación con fotos](VISUAL_REFERENCES.md) · [Mandos](JUGAR.md) · [Coordinación](AGENT_COORDINATION.md).
+Primera pasada del 1 de enero de 2027. Las fichas distinguen las mecánicas de la versión 0.41.0 de la puesta en escena que se quiere conseguir. [Referencias y comparación con fotos](VISUAL_REFERENCES.md) · [Fotos, créditos y licencias](ASSETS.md) · [Mandos](JUGAR.md) · [Coordinación](AGENT_COORDINATION.md).
 
 Las distancias se miden en metros de la [rejilla del juego](../GEODATA.md), X hacia el este, Z hacia el sur. Los rumbos parten del norte y el campo de visión se da en vertical. Las horas son UTC y corresponden a [estudios de luz](../src/sky-studies.ts). Las posiciones y los recorridos solo sirven para el simulador.
 
 ## 01 · Bajo Rande
+
+[![Vista desde San Simón con dos torres contra el cielo y agua a contraluz](pruebas/bajo-rande/fotos/rande-san-simon.jpg)](https://commons.wikimedia.org/?curid=201448171)
+
+*Fotografía de [Bene Riobó](https://commons.wikimedia.org/?curid=201448171), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).* San Simón, 24 de julio de 2026. Desde el lado opuesto a la aproximación del barco, el hueco entre los pilonos se lee incluso a contraluz. Seguir el perfil de ambas laderas hasta que lo tape el tablero.
 
 **A la rueda de El Kraken, el Oceanis 34.1.** Desde Vigo hacia la ensenada de San Simón. El aro gira bajo los dedos, la estructura ocupa el cielo y el ruido de rodadura cruza de un costado al otro. Al mirar de nuevo a proa se sigue viendo la misma ladera. El jugador puede mantener el rumbo, orzar, parar o volver a pasar en sentido contrario.
 
@@ -46,12 +50,20 @@ En la [atmósfera de partida](../src/atmosphere.ts), el 5 de septiembre el disco
 
 ## 02 · El chubasco
 
+[![Frente oscuro y lluvia ante las Cíes con luz en la boca de la ría](pruebas/bajo-rande/fotos/tormenta-cies.jpg)](https://commons.wikimedia.org/?curid=50382659)
+
+*Fotografía de [LANOEL](https://commons.wikimedia.org/?curid=50382659), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).* Cíes y San Martiño desde la ría, 17 de marzo de 2007. La cortina de lluvia borra parte de las islas. La franja baja de cielo sigue encendida. Conservar ambas luces durante la maniobra.
+
 **Salida del Náutico de Vigo** (150, −60). Oceanis, ojos a 1,61 m sobre la bañera, campo de 82°, mirada inicial al 290° hacia la salida de la ría. A las 18:27 del 21 de septiembre de 2026, un frente tapa el poniente. El jugador ve las primeras gotas sobre el pedestal, una racha carga la mayor y la silueta de Cangas se pierde detrás de la cortina de lluvia. Al volver la vista a Vigo aparecen las luces entre chubascos.
 
 - **Base.** Ya hay [rachas, lluvia y rayos](../src/storm.ts), [rizos](../src/reef.ts), [niebla](../src/fog-bank.ts) y luces. Comparar la misma racha con todo el trapo y con un rizo. Mantener disponibles escota y rueda.
 - **Siguiente prueba.** Enlazar nubes, caída de luz y aumento de viento con una transición continua. Mojar antes la banda expuesta, conservar gotas en el acristalamiento y dejar que se seque la teca cuando escampe. Escuchar el trueno con el retardo correspondiente. El jugador ha de poder anticipar el cambio de carga.
 
 ## 03 · Amanecer en Cíes
+
+[![La espuma perfila la curva de la playa de Rodas al amanecer](pruebas/bajo-rande/fotos/rodas.jpg)](https://commons.wikimedia.org/?curid=48695675)
+
+*Fotografía de [Iago Casabiell González](https://commons.wikimedia.org/?curid=48695675), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).* Rodas, 16 de agosto de 2013. Desde la arena se aprecia cómo la espuma dibuja el arco de la orilla. En el plano inverso, desde el fondeo, buscar esa misma línea sobre el agua calma.
 
 **Frente a Rodas** (−14 016, 2368). Oceanis fondeado, 21 de septiembre de 2026 a las 06:50, bruma ligera, poca ola. Subir desde el salón con los ojos a 1,15 m del piso al incorporarse y a 1,61 m sobre la bañera al salir. Campo de 74°. Girar hacia el 280°. Tras el marco oscuro del tambucho aparecen el reflejo en las cornamusas, la cadena y la franja de arena bajo el pinar. El sol bajo viene de detrás de quien mira a la playa.
 
@@ -60,6 +72,10 @@ En la [atmósfera de partida](../src/atmosphere.ts), el 5 de septiembre el disco
 
 ## 04 · Hombre al agua
 
+[![Maniquí de rescate a ras de las olas en un ejercicio de la Marina estadounidense](pruebas/bajo-rande/fotos/rescate.jpg)](https://commons.wikimedia.org/?curid=8205560)
+
+*Fotografía de [U.S. Navy, Justin S. Webster](https://commons.wikimedia.org/?curid=8205560), dominio público en EE. UU..* Ejercicio en el Atlántico, 13 de junio de 2005. El maniquí Oscar queda casi oculto en el seno de la ola. La referencia sirve para ajustar cuánto se ve a ras de agua. El barco del ejercicio es distinto del J/80.
+
 **Práctica «Persona al agua»** en el origen de Vigo (0, 0). J/80, mediodía del 21 de junio de 2026 a las 12:30, mar de viento. Con viento del 015°, rumbo inicial 285°. Campo de 78°. Pasar de la vista de caña a la persona caída por babor, con los ojos a unos 12 cm de la superficie al emerger. El chaleco húmedo ocupa el borde bajo, el costado da la distancia y las grúas de Vigo orientan tras una ola.
 
 - **Base.** [La práctica](../src/overboard.ts) ya simula caída a los cinco segundos, deriva, vuelta por sotavento y recuperación. La [persona](../src/overboard-view.ts) comparte la superficie del barco. La práctica de vuelco del ILCA y del Cat 16 tiene sus propios mandos.
@@ -67,12 +83,20 @@ En la [atmósfera de partida](../src/atmosphere.ts), el 5 de septiembre el disco
 
 ## 05 · Encuentro con orcas
 
+[![Dos orcas de distinta talla salen a respirar cerca de Lofoten](pruebas/bajo-rande/fotos/orcas.jpg)](https://commons.wikimedia.org/?curid=6887218)
+
+*Fotografía de [Rene en da.wikipedia](https://commons.wikimedia.org/?curid=6887218), dominio público según la ficha.* Lofoten, Noruega. Comparar el tamaño de las aletas, el soplo y la breve arruga de agua que queda detrás. Esta imagen ilustra el movimiento de superficie. El encuentro en la ría es ficticio.
+
 **Boca de la ría** (−5850, 1080). Oceanis al 250°, tarde del 5 de septiembre de 2026 a las 18:15, mar moderada y buena visibilidad. Ojos a 1,61 m sobre cubierta, campo de 72°. Descubrir una aleta dorsal por el través. Seguir el movimiento del agua hasta popa. La respiración se oye cerca, la estela oculta parte del lomo y las Cíes quedan al fondo.
 
 - **Base.** Ya se pueden ensayar las visitas [tranquila](https://sailing.victorcordoba.com/?barco=oceanis&avistamiento=orcas) y [con avería ficticia](https://sailing.victorcordoba.com/?barco=oceanis&avistamiento=orcas-ataque). [El encuentro](../src/orca-visit.ts) y [la reparación](../src/faults.ts) tienen reglas propias.
 - **Siguiente prueba.** Hacer legible el desplazamiento de agua de cada animal, incluso en la pasada bajo el casco. En el supuesto de avería, permitir mirar la pala y reparar al reducir la marcha. Mantener intacta la visita tranquila. Es una ficción de juego y carece de valor como recomendación de conducta ante cetáceos.
 
 ## 06 · Navegación nocturna
+
+[![Luces de Bouzas reflejadas en el agua bajo un cielo azul oscuro](pruebas/bajo-rande/fotos/bouzas.jpg)](https://commons.wikimedia.org/?curid=9886616)
+
+*Fotografía de [Edu](https://commons.wikimedia.org/?curid=9886616), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).* Bouzas, 28 de marzo de 2009. Las luces de tierra dejan trazos desiguales y rotos por el oleaje. Usar como estudio de reflejos urbanos. La derrota hacia A Guía se comprueba aparte con los datos del faro.
 
 **Travesía hacia A Guía** desde (−1900, −1800). J/80 al 125°, cielo del 26 de septiembre de 2026 a las 20:30. Ojos de la vista Caña, Y 2,30 m en el casco, campo de 84° a 16:9. La luz tenue del instrumento permite ver la mano. Una boya se mueve respecto a las luces fijas, un pesquero cruza y la secuencia de A Guía reaparece en la oscuridad. Levantar la vista para identificar estrellas y bajarla sin encandilarse.
 

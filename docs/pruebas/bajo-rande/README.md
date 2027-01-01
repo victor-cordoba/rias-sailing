@@ -1,5 +1,9 @@
 # Bajo Rande desde El Kraken
 
+[![Rande después de la ampliación, con la orilla en primer plano](fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001)
+
+*Fotografía real de [HombreDHojalata](https://commons.wikimedia.org/?curid=105304001), mayo de 2021, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).* Fíjate en cómo los tirantes se abren hacia el borde de los tableros. En las capturas de cubierta los verás desde debajo. [Vista desde San Simón](../../VISUAL_REFERENCES.md) · [Créditos de las fotografías](../../ASSETS.md)
+
 Tomas del 1 de enero de 2027 en Chromium con WebGL 2 por software. El barco, la marea, la posición, el viento y la hora se repiten a ambos lados. La cámara se mueve con el mismo mando **Rueda** en cada versión. La nueva se ha acercado al patrón y tiene otro campo de visión.
 
 | 0.41.0 · Desde popa | Pruebas en `codex/bajo-rande` · Desde el puesto de estribor |

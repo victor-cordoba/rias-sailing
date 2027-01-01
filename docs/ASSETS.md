@@ -1,0 +1,41 @@
+# Fotos reales de las escenas y las embarcaciones
+
+[Recursos del juego](../ASSETS.md) · [Fotografías de las localizaciones](localizaciones/fotos-y-licencias.md) · [Datos del terreno](../GEODATA.md) · [Dirección de las seis escenas](CINEMATIC_DIRECTION.md)
+
+[![El Náutico de Vigo al caer la tarde, entre mástiles y luces bajas](pruebas/bajo-rande/fotos/nautico.jpg)](https://commons.wikimedia.org/?curid=53359376)
+
+*El Náutico de Vigo al atardecer, 16 de abril de 2011. [farrangallo](https://commons.wikimedia.org/?curid=53359376), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). En la dársena queda una luz fría cuando aún entra sol en las ventanas altas.*
+
+## Cómo leer una comparación
+
+En las fichas, **fotografía** identifica un lugar, un barco o una maniobra documentados. **Simulador** identifica un fotograma de la escena jugable. Cuando coinciden posición, focal y hora lo indicamos. Si cambian, la leyenda explica qué se puede comparar. Una foto de archivo puede ser útil para juzgar el material de una pila y estar desfasada para medir la anchura del tablero actual.
+
+Para ilustrar una mejora, escoger una fotografía con un punto de vista pertinente, leer la ficha de origen, verificar los permisos y atribuirla junto a la imagen. Añadir al lado una captura de la misma zona cuando esté disponible. Conservar las dos tomas anteriores al corregir un defecto. Para una foto con reproducción reservada, enlazar la ficha de su titular.
+
+## Procedencia
+
+Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala de Wikimedia Commons descargadas el 1 de enero de 2027. Se conserva la composición completa, sin recolorear ni añadir rótulos. Cada foto mantiene la licencia de su fuente. Son ilustraciones de la documentación. El navegador no las descarga al jugar y no se usan como texturas.
+
+| Imagen local | Fotografía, autor y ficha de origen | Licencia |
+| --- | --- | --- |
+| [Rande desde San Simón](pruebas/bajo-rande/fotos/rande-san-simon.jpg) | [Ponte de Rande dende San Simón](https://commons.wikimedia.org/?curid=201448171) · Bene Riobó, 2026 | [CC BY-SA 4.0][sa4] |
+| [Rande tras la ampliación](pruebas/bajo-rande/fotos/rande-cajones.jpg) | [Ponte de Rande en maio de 2021](https://commons.wikimedia.org/?curid=105304001) · HombreDHojalata, 2021 | [CC BY-SA 4.0][sa4] |
+| [Vano original](pruebas/bajo-rande/fotos/rande-2014.jpg) | [Bajo el puente de Rande](https://commons.wikimedia.org/?curid=41954226) · juantiagues, 2014 | [CC BY-SA 2.0][sa2] |
+| [Chapela y los pilonos](pruebas/bajo-rande/fotos/rande-chapela.jpg) | [Ponte de Rande](https://commons.wikimedia.org/?curid=156108808) · Bene Riobó, 2024 | [CC BY-SA 4.0][sa4] |
+| [Náutico de Vigo](pruebas/bajo-rande/fotos/nautico.jpg) | [Nautico de Vigo atardecer](https://commons.wikimedia.org/?curid=53359376) · farrangallo, 2011 | [CC BY-SA 3.0][sa3] |
+| [Tormenta en la boca de la ría](pruebas/bajo-rande/fotos/tormenta-cies.jpg) | [Tormenta sobre las islas Cíes y San Martiño](https://commons.wikimedia.org/?curid=50382659) · LANOEL, 2007 | [CC BY-SA 3.0][sa3] |
+| [Playa de Rodas](pruebas/bajo-rande/fotos/rodas.jpg) | [Illas Cíes 16VIII2013 01](https://commons.wikimedia.org/?curid=48695675) · Iago Casabiell González, 2013 | [CC BY-SA 4.0][sa4] |
+| [Bouzas](pruebas/bajo-rande/fotos/bouzas.jpg) | [Panoramica Bouzas](https://commons.wikimedia.org/?curid=9886616) · Edu, 2009 | [CC BY 2.0][by2] |
+| [Maniquí de rescate en el Atlántico](pruebas/bajo-rande/fotos/rescate.jpg) | [Ejercicio con Oscar](https://commons.wikimedia.org/?curid=8205560) · U.S. Navy, Lithographer 3rd Class Justin S. Webster, 2005 | Dominio público en EE. UU. según la ficha |
+| [Orcas en Lofoten](pruebas/bajo-rande/fotos/orcas.jpg) | [Orca lofoten male female](https://commons.wikimedia.org/?curid=6887218) · Rene en da.wikipedia | Dominio público según la ficha |
+| [ILCA en Malta](pruebas/bajo-rande/fotos/ilca-malta.jpg) | [SailCoach Malta IMG 6401](https://commons.wikimedia.org/?curid=110032051) · Vishnu saravanan22, 2020 | [CC BY-SA 4.0][sa4] |
+| [J/80 desde cubierta](pruebas/bajo-rande/fotos/j80-cubierta.jpg) | [Fehmarnsund 03](https://commons.wikimedia.org/?curid=32304389) · Kresspahl, 2014 | [CC BY-SA 3.0][sa3] |
+| [J/80 de través](pruebas/bajo-rande/fotos/j80-traves.jpg) | [S/Y Merenhuiske, FIN-9106](https://commons.wikimedia.org/?curid=59608636) · Jukka from HELSINKI, Finland, 2016 | [CC BY 2.0][by2] |
+| [Oceanis 35.1](pruebas/bajo-rande/fotos/oceanis-35.jpg) | [Beneteau Oceanis 35.1 sailboat 5774](https://commons.wikimedia.org/?curid=110464670) · Ahunt, 2021 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Beneteau y las medidas del puesto](revisiones/rande-consola/). El 35.1 sirve de referencia de la familia en navegación. Sus dimensiones y herrajes son distintos.
+
+[sa4]: https://creativecommons.org/licenses/by-sa/4.0/
+[sa3]: https://creativecommons.org/licenses/by-sa/3.0/
+[sa2]: https://creativecommons.org/licenses/by-sa/2.0/
+[by2]: https://creativecommons.org/licenses/by/2.0/
