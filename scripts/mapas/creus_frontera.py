@@ -9,7 +9,20 @@ archivos del mapa. Después van `alturas`, verde.py y pisos.py con las dos tesel
 
 Hasta la frontera, IGN de España (CC BY 4.0 scne.es). Al otro lado, IGN de
 Francia: BD ORTHO, RGE ALTI y LiDAR HD, Licence Ouverte 2.0 (Etalab).
-Costa, casas y muelles: © colaboradores de OpenStreetMap, ODbL."""
+Costa, casas y muelles: © colaboradores de OpenStreetMap, ODbL.
+
+Orden: osm, datos (esperar a que acabe), hace, une,
+  node --experimental-strip-types alturas.mjs creus carpeta 1-n1 1-n2, alturas,
+  verde.py y pisos.py creus carpeta 1-n1 1-n2,
+  creus_norte.py carpeta grifeu castellar colera portbou.
+`une` parte de los archivos del mapa anteriores a la ampliación (main 2aa01b4).
+
+osm-norte.json junta dos respuestas de Overpass, con `out body geom`:
+  bbox 42.38,3.085,42.471,3.335: nwr de building, man_made, seamark:type, place,
+  historic, tourism y amenity=place_of_worship; way de leisure=marina, natural,
+  landuse, railway y highway; node natural=peak.
+  bbox 42.35,3.085,42.3801,3.335: way natural=coastline y natural=beach. Sin esta,
+  la costa queda abierta y la máscara del mar se derrama."""
 import io, json, pathlib, runpy, subprocess, sys
 import numpy as np, rasterio
 from PIL import Image, ImageDraw
