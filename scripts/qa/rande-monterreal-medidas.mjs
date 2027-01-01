@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {Scene} from 'three/webgpu'
+import {Frustum,Matrix4,PerspectiveCamera,Scene} from 'three/webgpu'
 
 const src=resolve(process.env.RANDE_ROOT||process.cwd(),'src')
 const source=name=>import(pathToFileURL(join(src,name+'.ts')))
@@ -30,6 +30,12 @@ function approach(x,z){
 }
 approach(150,-60)
 assert.ok(!fort(),'Se cargó la muralla en Vigo')
+function batches(){
+  const list=[]
+  scene.traverse(o=>{if(o.isInstancedMesh)list.push(o)})
+  return list
+}
+const initial=new Set(batches())
 approach(-9568,12812)
 const mesh=fort()
 assert.ok(mesh?.visible)
@@ -42,6 +48,38 @@ approach(150,-60)
 assert.ok(!mesh.visible)
 approach(-9824,13096)
 assert.ok(fort()===mesh&&mesh.visible)
+
+// TALUD=1 comprueba la selección de objetos, sin dibujar fotogramas.
+// Omitirlo al medir la versión anterior sin matorral.
+if(process.env.TALUD==='1'){
+  const added=batches().filter(o=>!initial.has(o))
+  const triangles=added.reduce((n,m)=>n+m.count*(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0)
+  assert.ok(triangles<65000)
+  const shrubs=added.find(m=>m.name==='Puerto · tree'&&m.boundingSphere.center.z>13000)
+  const roots=shrubs?.geometry.getAttribute('stand')
+  assert.ok(roots)
+  let count=0
+  for(let j=0;j<roots.count;j++){
+    const x=roots.getX(j),z=roots.getY(j)
+    if(x> -10180&&x< -9780&&z>12940&&z<13220)count++
+  }
+  assert.ok(count>180&&count<350)
+  const camera=new PerspectiveCamera(24,16/9,.15,58000),frustum=new Frustum(),projection=new Matrix4()
+  const contacts=hash(portObstacles)
+  for(let j=0;j<=32;j++){
+    const x=-9500-16*j,z=12765+6*j
+    assert.equal(height(x,z),0)
+    approach(x,z)
+    camera.position.set(x,2.67,z)
+    camera.lookAt(-9860,17,13173)
+    camera.updateMatrixWorld(true)
+    scene.updateMatrixWorld(true)
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    for(const o of [mesh,shrubs])assert.ok(o.visible&&frustum.intersectsObject(o),o.name+' en la posición '+j)
+  }
+  assert.equal(hash(portObstacles),contacts)
+  console.log('33 posiciones ante Monterreal',count,'matas',added.length,'lotes diferidos',triangles,'triángulos')
+}
 
 // Parches interiores al lienzo en las cámaras de 960 × 540. No incluyen
 // almenas, garitas, tierra, árboles ni cielo. Usar la misma toma y tamaño.

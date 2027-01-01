@@ -64,9 +64,12 @@ export function wallGeometry(height:Height){
   }
   function battlements(p:number[],q:number[],yp:number,yq:number,depth:number){
     const dx=q[0]-p[0],dz=q[1]-p[1],length=Math.hypot(dx,dz),n=Math.max(1,Math.floor(length/2.05))
+    // Span the fall over half a merlon, leaving 5 cm of stone embedded
+    // even at the downhill end. Its upper surface stays level.
+    const width=1.25,bed=.05+.5*width*Math.abs(yq-yp)/Math.max(length,.01)
     for(let k=0;k<n;k++){
       const t=(k+.5)/n,y=yp+(yq-yp)*t
-      block(p[0]+dx*t,p[1]+dz*t,Math.atan2(dz,dx),1.25,depth,y-.05,y+.92)
+      block(p[0]+dx*t,p[1]+dz*t,Math.atan2(dz,dx),width,depth,y-bed,y+.92)
     }
   }
   function sweep(line:number[][],closed:boolean){
