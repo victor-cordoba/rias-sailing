@@ -10,7 +10,7 @@ const [folder,plan='paso']=process.argv.slice(2),wheel=plan==='rueda'
 assert.ok(folder&&(wheel||plan==='paso'),'Indica una carpeta nueva y el plano, paso o rueda')
 const {SIZE='1280x720',CALIDAD='2',WEBGPU='0',CHROME_PATH='/usr/bin/chromium',FPS='30',
   INICIO=wheel?'80':'21',SEGUNDOS=wheel?'6':'18',MUESTRAS,LUZ=wheel?'afternoon':'sunset',
-  GIRO='0',ELEVACION='-10',COMPAS='0',SUBIDA='5'}=process.env
+  GIRO='0',ELEVACION='-10',COMPAS='0',SUBIDA='5',ASENTAR='148'}=process.env
 const [width,height]=SIZE.split('x').map(Number),fps=+FPS,start=+INICIO,duration=+SEGUNDOS
 const options={plan,start,duration,fps,width,height,quality:+CALIDAD,light:LUZ,yaw:+GIRO,pitch:+ELEVACION,
   compass:+COMPAS,rise:+SUBIDA}
@@ -19,6 +19,7 @@ assert.ok([1.5,2,3].includes(options.quality)&&[24,30,60].includes(fps),'Revisa 
 assert.ok(start>=0&&duration>0&&Number.isInteger(duration*fps)&&Number.isInteger(start*60))
 assert.ok([options.yaw,options.pitch].every(Number.isFinite))
 assert.ok(options.compass>=0&&options.rise>0)
+assert.ok(Number.isInteger(+ASENTAR)&&+ASENTAR>=0&&+ASENTAR<=600,'ASENTAR entre 0 y 600')
 const ticks=MUESTRAS?MUESTRAS.split(',').map(t=>Math.round(Number(t)*60)):
   Array.from({length:duration*fps},(_,i)=>start*60+Math.round(i*60/fps))
 assert.ok(ticks.every((v,i)=>Number.isInteger(v)&&v>=0&&(!i||v>ticks[i-1])),'Se esperan instantes crecientes')
@@ -61,7 +62,12 @@ try{
     env.film(camera=>{frame={fov:camera.fov,rotation:camera.quaternion.toArray()}})
     window.carga=()=>{
       const [revision,arrivals,,,,loaded]=env.viewState()
-      return {revision,arrivals,loaded,ready:!!bodyFor(crew)&&!bodyPending(crew)}
+      let homes=0,facades=0
+      for(const m of env.scene.children)if(m.name==='Casas · Xunta'){
+        homes++
+        if(m.visible)facades+=m.geometry.drawRange.count/3
+      }
+      return {revision,arrivals,loaded,homes,facades,ready:!!bodyFor(crew)&&!bodyPending(crew)}
     }
     window.toma=(target,capture)=>{
       while(tick<target){
@@ -99,11 +105,26 @@ try{
         s,inputs,assets,stats:env.stats()}
       return {meta,jpeg:env.canvas.toDataURL('image/jpeg',.97).split(',')[1]}
     }
+    // Requests can finish before all the housing batches have entered the
+    // scene. Let the real population code finish at the intended first
+    // pose, without encoding the intermediate layouts or advancing time.
+    window.poblar=async (tick,n)=>{
+      const before=window.carga(),render=env.renderer.render
+      try{
+        env.renderer.render=()=>{}
+        for(let i=0;i<n;i++){
+          window.toma(tick,false)
+          if(i%16===15)await new Promise(done=>requestAnimationFrame(done))
+        }
+      }finally{env.renderer.render=render}
+      return {before,after:window.carga(),steps:n}
+    }
     return env.backend
   },options)
   assert.equal(backend,WEBGPU==='1'?'WebGPU':'WebGL 2')
   // Un primer dibujo inicia las peticiones. Cuando terminan se colocan los
   // modelos, que a su vez pueden pedir texturas. No encolar dibujos vacíos.
+  let population
   for(let pass=0;pass<2;pass++){
     await page.evaluate(t=>window.toma(t,false),ticks[0])
     let stable=0,previous
@@ -117,10 +138,15 @@ try{
       assert.deepEqual(errors,[])
     }
     assert.equal(stable,2,'No se han estabilizado el tripulante, las texturas o la costa')
+    if(!pass&&+ASENTAR){
+      population=await page.evaluate(([t,n])=>window.poblar(t,n),[ticks[0],+ASENTAR])
+      assert.ok(population.after.homes>0,'No ha cargado ninguna celda de casas en Rande')
+      console.log('Caserío',population)
+    }
   }
   const camera=[],ready=performance.now()
   const report={...options,source:process.env.RANDE_SHA,backend,chromium:browser.version(),samples:!!MUESTRAS,frames:ticks.length,
-    warmup:(ready-before)/1000}
+    population,warmup:(ready-before)/1000}
   console.log(report)
   let last=ready
   for(const [i,tick] of ticks.entries()){

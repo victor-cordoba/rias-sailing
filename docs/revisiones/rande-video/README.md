@@ -53,6 +53,22 @@ En los primeros 147 fotogramas el techo queda a un lado. El sonido recorre la di
 
 Estas medidas contrastan la síntesis con el modelo del juego. En las 361 posiciones con una superficie directamente encima, la diferencia media frente al rayo vertical es 4,38 ms y alcanza 16,38 ms en las vigas. El cálculo suaviza los cambios de sección para evitar saltos de tono. Falta una grabación estéreo autorizada desde la cubierta, con altura, posición, marea y viento conocidos y una señal reconocible del propio barco. Permitirá contrastar la intensidad y el decaimiento del eco sobre el agua y bajo el acero.
 
+## Seis segundos de gobierno con la costa completa desde la primera imagen
+
+| [Cedeira y sus bateas, fotografía de HombreDHojalata, 2021](https://commons.wikimedia.org/?curid=105303986) | [Cámara en la rueda a los 80 s de navegación](rueda-costa.webp) |
+| --- | --- |
+| ![Entre los árboles se ven cubiertas de teja y paredes claras](../../pruebas/bajo-rande/fotos/cedeira-bateas.jpg) | ![Oceanis con las dos manos en la rueda y las casas sobre la banda de estribor](rueda-costa.webp) |
+
+La [foto real](../../ASSETS.md) se reproduce con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Desde la rueda interesa la franja de arbolado entre casas y agua. El ángulo y la luz difieren. Todavía se pierde demasiado detalle de los muros al alejarse.
+
+![Arriba el primer ensayo, abajo el corregido. Izquierda primer fotograma, derecha último fotograma](llegada.png)
+
+El recorte superior izquierdo reveló un fallo del rodaje. Las peticiones de red habían terminado, pero las casas seguían entrando por lotes. Las dos filas se grabaron con el mismo juego en `1b9d8415`, a media tarde. Arriba se arrancaba al terminar la descarga. Abajo se dan 148 turnos a la escena con el reloj quieto antes de capturar. La columna izquierda corresponde a 0 s y la derecha a 5,967 s del vídeo.
+
+- En los 180 pares se compararon posición, orientación, focal, reloj y estado físico del barco. Coinciden. En la segunda toma se mantienen las 90 celdas de casas y los 111.890 triángulos visibles del caserío. El registro está en `assets.homes` y `assets.facades`.
+- [Hoja de contacto](rueda-contacto.webp) de la corrección de rumbo y la sombra. Se inspeccionaron fotogramas y la hoja. FFmpeg decodificó los 6 s completos a 30 imágenes por segundo, sin duplicados. H.264 a 960 × 540 y AAC estéreo a 48 kHz. Pico de amplitud 0,258. Primeros doce caracteres del SHA-256 del MP4, `75d5fb831918`.
+- Chromium 156, WebGPU por software. La espera previa solo afecta al rodaje. [La carga durante una partida](../rias-horizonte/caserio/) se mide por separado.
+
 ## Preparar y repetir
 
 Node.js 24, dependencias del proyecto, Chromium indicado en `CHROME_PATH`, FFmpeg y FFprobe con libx264, AAC y drawtext. Ejecutar desde la raíz. Cada toma abre su propio Vite local, sin vigilancia de cambios. `RANDE_ROOT` permite usar una copia estable del juego con las dependencias ya instaladas. Se guarda una carpeta nueva en cada repetición.
@@ -64,11 +80,12 @@ INICIO=16 SEGUNDOS=18 COMPAS=2.2 SUBIDA=5.5 GIRO=-2 ELEVACION=-15 \
   node scripts/qa/rande-video.mjs "$salida/paso" paso
 node scripts/qa/rande-video-montar.mjs "$salida/paso"
 node scripts/qa/rande-video-trafico.mjs "$salida/paso"
-INICIO=80 SEGUNDOS=6 ELEVACION=-10 \
+ASENTAR=148 INICIO=80 SEGUNDOS=6 ELEVACION=-11 \
   node scripts/qa/rande-video.mjs "$salida/rueda" rueda
 node scripts/qa/rande-video-montar.mjs "$salida/rueda"
 ```
 
+- `ASENTAR=0` reproduce la primera toma de la rueda. Para comparar el paso original de 18 segundos también se usa cero. El valor por defecto para nuevas tomas es 148.
 - `INICIO` y `SEGUNDOS` se dan en segundos. `COMPAS` mantiene la mirada manual durante el tiempo indicado y `SUBIDA` la enlaza suavemente con el recorrido. Con `COMPAS=0` la mirada es la del juego desde el primer instante.
 - `GIRO` y `ELEVACION` son grados respecto a la cámara de la rueda. `LUZ` permite fijar la iluminación de la escena. Los valores por defecto son `sunset` en el puente y `afternoon` en el plano del timón.
 - `CALIDAD` admite 1.5, 2 o 3. `WEBGPU=1` exige WebGPU. El valor por defecto usa WebGL 2. En Cloud ambos pueden dibujar por software. `FPS` fija la cadencia **del archivo**. A 30 hay dos pasos de física por imagen, a 60 hay uno y a 24 se alternan tres y dos.
