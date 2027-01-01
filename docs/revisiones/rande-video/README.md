@@ -28,6 +28,7 @@ export SIZE=960x540 FPS=30 CALIDAD=2 WEBGPU=1
 INICIO=16 SEGUNDOS=18 COMPAS=2.2 SUBIDA=5.5 GIRO=-2 ELEVACION=-15 \
   node scripts/qa/rande-video.mjs "$salida/paso" paso
 node scripts/qa/rande-video-montar.mjs "$salida/paso"
+node scripts/qa/rande-video-trafico.mjs "$salida/paso"
 INICIO=80 SEGUNDOS=6 ELEVACION=-10 \
   node scripts/qa/rande-video.mjs "$salida/rueda" rueda
 node scripts/qa/rande-video-montar.mjs "$salida/rueda"
@@ -46,3 +47,18 @@ El rodaje espera al tripulante, las teselas y las texturas antes de guardar la p
 El [montaje](../../../scripts/qa/rande-video-montar.mjs) reproduce ese registro en la [prueba de sonido](../rande-audio/README.md). Se generan dos mezclas WAV a 48 kHz en estéreo, una con el puente y otra de control. Solo la primera acompaña al MP4. No se añade música.
 
 Se decodifica el archivo terminado y se comprueban dimensiones, cadencia, número de imágenes, duración de ambas pistas, señal por canal y pico de audio. `continuidad.json` localiza los mayores desplazamientos del ojo, giros, cambios de agarre y diferencias de luminancia entre imágenes consecutivas. Comprueba el contraste mínimo, detecta repeticiones e indica por segundo la diferencia entre canales al aislar el puente. `contacto.jpg` incluye la primera y la última imagen. Los tiempos impresos en la hoja son relativos al comienzo del archivo. Hay que sumar `INICIO` para obtener el reloj del juego.
+
+### Qué se oye desde debajo
+
+Los dos camiones cruzan el centro del vano a los 26,756 y 27,490 s de simulación. La [prueba de oclusión](../../../scripts/qa/rande-video-trafico.mjs) usa la orientación exacta del ojo y la geometría de cada vehículo. Cada fotograma entre los segundos 24 y 30 aporta cinco puntos del techo por camión. En los 180 fotogramas, 1.225 de las 1.800 posiciones caen dentro del campo de visión. Los 1.225 rayos encuentran antes la estructura. Los camiones están ahí, pero desde la rueda los tapa el tablero.
+
+Para revisar solo ese paso, extraer las 180 posiciones de cámara y escuchar la mezcla y su control.
+
+```sh
+node -e 'const fs=require("node:fs"),dir=process.argv[1]
+const f=JSON.parse(fs.readFileSync(dir+"/camara.json"))
+fs.writeFileSync(dir+"/camiones.json",JSON.stringify(f.filter(p=>p.tick>=1440&&p.tick<1800)))' "$salida/paso"
+node scripts/qa/rande-audio.mjs "$salida/escucha" "$salida/paso/camiones.json" 30
+```
+
+En esta escucha de seis segundos, al restar la mezcla de control, el canal izquierdo domina en el primer segundo por 6,99 dB y el derecho en el último por 6,63 dB. El nivel integrado de la mezcla es de −20,8 LUFS y el pico verdadero de −9,8 dBTP. En el vídeo se sintetiza de nuevo el plano completo para mantener el ambiente y las reflexiones desde el comienzo de la toma.
