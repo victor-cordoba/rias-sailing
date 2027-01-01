@@ -121,7 +121,7 @@ function extract(hull:T.Group){
 // palma, dos pendientes del eje entre nudillos, apertura de índice a meñique.
 // El pulgar rodea el aro curvo según la inclinación del antebrazo al virar.
 function fit(id:Role){
-  if(id==='capitan')return {x:.002,y:.0267,u:-.32,v:.114,curl:[.898,.413,.352,.236],thumb:(t:number)=>1.13-.112*t}
+  if(id==='capitan')return {x:.002,y:.0267,u:-.32,v:.114,curl:[.827,.413,.352,.236],indexLift:.070,thumb:(t:number)=>1.13-.112*t}
   if(id==='nemo')return {x:-.00035,y:.02636,u:-.308,v:.083,curl:[.96,.395,.378,.122],thumb:(t:number)=>1.12-.13*t}
   if(id==='gabi')return {x:.0062,y:.0154,u:-.074,v:-.292,curl:[.65,.728,.43,.59],thumb:(t:number)=>1.428-.37*t}
   return {x:.0061,y:.0148,u:-.094,v:-.258,curl:[.59,.86,.422,.57],thumb:(t:number)=>1.412-.37*t}
@@ -148,7 +148,7 @@ export function launchHands(id:Role,body:Body,f:Fingers){
   // que avanzan los dedos al girar y el intervalo de manos de abajo.
   pos.setUsage(T.StaticDrawUsage)
   facing.setUsage(T.StaticDrawUsage)
-  const joints={...body.header.joints},{x,y,u,v,curl,thumb}=fit(id)
+  const joints={...body.header.joints},{x,y,u,v,curl,thumb,indexLift=0}=fit(id)
   for(const side of ['.L','.R']){
     const grip=joints['grip'+side],axis=unit(joints['thumb'+side])
     const wrist=minus(joints['hand'+side],grip)
@@ -165,7 +165,9 @@ export function launchHands(id:Role,body:Body,f:Fingers){
     last=steer
     for(const side of [0,1] as const){
       const t=.5+.5*(side?steer:-steer)
-      fingers!.shape(side,'puño','suelta',[thumb(t),curl[0],curl[1],curl[2],curl[3]])
+      // Al rotar la muñeca del Capitán también cambia el ángulo del
+      // índice. Sin esa compensación la yema se separaba hasta 4,56 mm.
+      fingers!.shape(side,'puño','suelta',[thumb(t),curl[0]+indexLift*t,curl[1],curl[2],curl[3]])
     }
     // Solo se sube a la GPU la franja que contiene las dos manos.
     pos.clearUpdateRanges()

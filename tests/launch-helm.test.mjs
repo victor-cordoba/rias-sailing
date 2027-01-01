@@ -11,6 +11,7 @@ import {pilotPose,pilotScale} from '../src/express-crew.ts'
 import {drive,launched} from '../src/launch.ts'
 import {launchHands,launchHelm} from '../src/launch-helm.ts'
 import {start} from '../src/sim.ts'
+import {tipStudy} from '../scripts/qa/voadora-apoyo.mjs'
 
 function bytes(path){
   const b=readFileSync(new URL('../public/'+path,import.meta.url))
@@ -185,5 +186,17 @@ test('Las falanges acompañan el aro sin cruzarse ni tocar los radios en los sei
       const mm=x=>(1000*x).toFixed(2)
       console.log(id,'mm',...[min,contact,max,between,clear].map(mm),'grados',(jump*180/Math.PI).toFixed(2))
     }
+  }
+})
+
+test('Las dos yemas del índice siguen los triángulos del aro durante el giro y al volver al centro',()=>{
+  const {hull}=boat()
+  launchHelm(hull,0,size)
+  const body=parseBody(bytes('tripulacion/capitan.bin'))
+  const digits=parseFingers(bytes('tripulacion/capitan-dedos.bin'))
+  const contacts=tipStudy(hull,hull.getObjectByName(wheelName),body,digits)
+  assert.equal(contacts.length,216)
+  for(const [i,hands] of contacts.entries())for(const mm of hands){
+    assert.ok(mm>=-1&&mm<=1.25,'Índice a '+mm+' mm en el fotograma '+i)
   }
 })
