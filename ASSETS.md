@@ -446,3 +446,11 @@ Los barcos amarrados son los [modelos de arriba](#barcos-amarrados-y-fondeados--
 El [revestimiento del aro](src/launch-finish-grip.ts) genera una textura original de 128 × 128 con una semilla fija. Las dos pendientes, el grano y la costura comparten sus cuatro canales. [Detalle real de la costura y tomas del material](docs/revisiones/voadora-patron/acabado/#al-alcance-del-pulgar). Foto de [MB-one](https://commons.wikimedia.org/?curid=139942975), 22 de septiembre de 2023, recorte convertido a WebP bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 Las [fotografías de Interboot](docs/revisiones/voadora-mandos/) y [las dos consolas de salvamento](docs/revisiones/voadora-panel/) documentan la forma y la luz en las piezas. Se conservan como referencias en la documentación.
+
+### El volante y la palanca de A Voadora
+
+Estas tres [fotografías de detalle](docs/revisiones/voadora-patron/contacto/) se conservan con su encuadre completo en las versiones de 960 px de ancho de Wikimedia Commons y la de 1.024 px de Flickr. Solo se usan en la documentación. Las texturas y las manos que se ven en el juego se generan con los recursos del simulador.
+
+- [La mano en la palanca](docs/revisiones/voadora-patron/contacto/manos-960.jpg). [*At the helm. Lake James, May 2010*](https://commons.wikimedia.org/?curid=29826442), Lily Dancy-Jones, U.S. Fish and Wildlife Service Southeast Region, 25 de mayo de 2010. [Original en Flickr](https://www.flickr.com/photos/usfwssoutheast/4904716867/) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- [Los mandos de estribor](docs/revisiones/voadora-patron/contacto/palancas-960.jpg). [*Performance 91, Interboot 2020, Friedrichshafen (IB200291)*](https://commons.wikimedia.org/?curid=94399609), Matti Blume (MB-one), septiembre de 2020. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Empuñadura con un balancín a la altura del pulgar](docs/revisiones/voadora-patron/contacto/palanca-1024.jpg). [*Throttle control lever for motorboats*](https://www.flickr.com/photos/26344495@N05/52307457496/), Ivan Radic, 9 de abril de 2022. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).

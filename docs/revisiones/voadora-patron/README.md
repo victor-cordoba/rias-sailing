@@ -49,6 +49,10 @@ El [ensayo de transferencia](../../../scripts/qa/voadora-trafico.mjs) se repite 
 
 ## Las manos y los dos dedos
 
+[![Prueba del control del volante con la lancha en marcha](contacto/a-bordo.jpg)](contacto/)
+
+[Dos fotografías reales y la prueba de las yemas contra la goma](contacto/). En un segundo rodaje, después del vídeo de arriba, probamos el cierre de los índices del Capitán y la palanca con dos dedos a la vez.
+
 | Virada a estribor | De noche al quitar el tope |
 | --- | --- |
 | [![La mano izquierda sube y la derecha baja al dar gas](virada.jpg)](virada.jpg) | [![Dos mangas en sombra y cuadro iluminado con velocidad, rumbo y tope](volando.jpg)](volando.jpg) |

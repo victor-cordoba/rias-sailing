@@ -1,6 +1,7 @@
 // Puesto de A Voadora, en el sistema de coordenadas de la lancha.
 import assert from 'node:assert/strict'
-import {mkdir,realpath,writeFile} from 'node:fs/promises'
+import {execFileSync} from 'node:child_process'
+import {mkdir,readFile,realpath,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {createServer} from 'vite'
 import {chromium} from 'playwright-core'
@@ -9,9 +10,24 @@ const [out,...shots]=process.argv.slice(2)
 assert.ok(out,'Indica una carpeta de capturas')
 const root=resolve(process.env.ROOT||'.'),gpu=process.env.WEBGPU==='1'
 const inspect=join(root,'src','inspeccion-qa.ts')
+const base=process.env.ANTES
+if(base)assert.match(base,/^[0-9a-f]{7,40}$/)
+const macro=['indice-izq','indice-der']
+let grip
+if(shots.some(s=>macro.includes(s))){
+  const data=new URL('../../docs/revisiones/voadora-patron/giro.json',import.meta.url)
+  const {speed,time,steer}=JSON.parse(await readFile(data,'utf8'))
+  let held=steer[0]
+  for(const s of steer.slice(1,157))if(Math.abs(s-held)>=.004)held=s
+  grip={time:time[156],speed:speed[156],steer:steer[156],held}
+}
 const server=await createServer({root,configFile:false,cacheDir:resolve(out,'vite'),
   plugins:[{name:'inspeccion',resolveId(id){if(id==='/inspeccion.ts')return inspect},
-    load(id){if(id===inspect)return 'export * from "three/webgpu"'}}],
+    load(id){
+      if(id===inspect)return 'export * from "three/webgpu"'
+      if(base&&id.endsWith('/src/launch-helm.ts'))
+        return execFileSync('git',['show',base+':src/launch-helm.ts'],{cwd:root,encoding:'utf8'})
+    }}],
   server:{host:'127.0.0.1',port:0,hmr:false,watch:null,
     fs:{allow:[root,await realpath(join(root,'node_modules')),resolve(out)]}}})
 let browser
@@ -52,7 +68,8 @@ try{
     scene.add(farina)
     let original
     const clay=new T.MeshStandardMaterial({color:0x989c9c,roughness:.85})
-    window.shoot=async key=>{
+    const initialTime=state.time
+    window.shoot=async({key,grip})=>{
       const id=key==='gabi'||key==='gaspar'?key:'capitan'
       const model=()=>id==='gaspar'?gasparFor():bodyFor(id)
       for(let i=0;i<150&&(!afloat[0]||!model());i++)await new Promise(done=>setTimeout(done,200))
@@ -61,7 +78,13 @@ try{
         for(let i=0;i<100&&!fingersFor(id);i++)await new Promise(done=>setTimeout(done,100))
         if(!fingersFor(id))throw Error('Faltan las falanges del piloto')
       }
-      const steer=key==='centro'||key==='arcilla'||key==='farina'?0:key==='babor'||key==='perfil-b'?-1:1
+      state.speed=grip?.speed??0
+      state.time=grip?.time??initialTime
+      if(grip){
+        state.launch.steer=grip.held
+        view(state,id,true,0,()=>0)
+      }
+      const steer=grip?grip.steer:key==='centro'||key==='arcilla'||key==='farina'?0:key==='babor'||key==='perfil-b'?-1:1
       state.launch.steer=state.launch.wheel=steer
       view(state,id,key!=='aro',0,()=>0)
       // Cargar la segunda copia después de armar A Voadora. La malla y el
@@ -87,12 +110,27 @@ try{
         g.position.set(0,0,0)
         g.rotation.set(0,0,0)
       }
+      camera.up.set(0,1,0)
       const profile=key==='perfil-b'?-1:key==='perfil-e'||key==='gaspar'?1:0
       if(profile)camera.position.set(-.27+profile*.88,1.72,1.78)
       else camera.position.set(-.27,1.865,1.54)
       camera.lookAt(-.27,1.47,1.23)
       camera.near=profile?.018:.17
       camera.fov=profile?36:55
+      if(grip){
+        // Plano tangente a la sección del aro. El recorte empieza
+        // pasado el buje, unos centímetros antes de la goma.
+        camera.up.set(0,.428,.904)
+        if(key==='indice-izq'){
+          camera.position.set(-.278,1.470,1.203)
+          camera.lookAt(-.3062,1.5971,1.1534)
+        }else{
+          camera.position.set(-.248,1.474,1.211)
+          camera.lookAt(-.1532,1.5477,1.1764)
+        }
+        camera.near=.072
+        camera.fov=29
+      }
       camera.updateProjectionMatrix()
       scene.overrideMaterial=key==='arcilla'?clay:null
       await new Promise(requestAnimationFrame)
@@ -106,8 +144,8 @@ try{
   assert.equal(backend,gpu?'gpu':'gl')
   const angles=['arcilla','centro','babor','estribor','perfil-b','perfil-e','aro','gabi','gaspar','farina']
   for(const key of shots.length?shots:angles){
-    assert.ok(angles.includes(key))
-    const {url,triangles,drawCalls}=await page.evaluate(key=>window.shoot(key),key)
+    assert.ok(angles.includes(key)||macro.includes(key))
+    const {url,triangles,drawCalls}=await page.evaluate(shot=>window.shoot(shot),{key,grip:macro.includes(key)?grip:null})
     const bytes=Buffer.from(url.split(',')[1],'base64')
     assert.ok(bytes.length>16000&&triangles>25000,'Escena incompleta')
     await writeFile(join(out,key+'-'+backend+'.jpg'),bytes)
