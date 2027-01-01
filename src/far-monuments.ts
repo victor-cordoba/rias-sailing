@@ -16,7 +16,8 @@ export function monuments(scene:T.Scene,far:Far,height:Height,works:readonly Wor
   const lime=new T.MeshStandardMaterial({color:0xf6f3eb,roughness:.92}),clay=new T.MeshStandardMaterial({color:0xb06f4c,roughness:.95,side:T.DoubleSide})
   const dark=new T.MeshStandardMaterial({color:0x2b2f30,roughness:.7})
   for(const {c,a,p} of works){
-    if(c!=='muralla')continue
+    // Dalt Vila has its own survey, in eivissa-town.ts.
+    if(c!=='muralla'||far.id==='eivissa'&&p[0]>1950&&p[0]<2600)continue
     // One station every 4 m, and the outer side by the turn of the plan.
     const line:[number,number][]=[]
     let turn=0
@@ -67,6 +68,7 @@ export function monuments(scene:T.Scene,far:Far,height:Height,works:readonly Wor
     sites.push({mesh,x,z,reach:7000})
   }
   for(const c of far.churches??[]){
+    if(c.name==='Catedral de Ibiza'){skyline.push({x:c.x,z:c.z,top:104,radius:9,color:0xd6c193});continue}
     const group=new T.Group(),skin=c.stone?ashlar:lime,g=height(c.x,c.z)||0
     const {length:l,width:w,height:h,tower:t}=c
     const add=(q:T.BufferGeometry,m:T.Material,x=0,y=0,z=0)=>{
