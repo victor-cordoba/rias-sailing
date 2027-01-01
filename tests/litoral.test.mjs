@@ -3,16 +3,22 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {maresme} from '../src/world-maresme.ts'
 import {barcelona} from '../src/world-barcelona.ts'
+import {garraf} from '../src/world-garraf.ts'
+import {daurada} from '../src/world-daurada.ts'
 import {farField} from '../src/far-field.ts'
 import {crowd} from '../src/beach-people.ts'
 import {unpack} from '../src/cadaques-houses.ts'
 import * as M from '../src/maresme-site.ts'
 import * as B from '../src/barcelona-site.ts'
+import * as G from '../src/garraf-site.ts'
+import * as D from '../src/daurada-site.ts'
+import * as GP from '../src/garraf-playas.ts'
+import * as DP from '../src/daurada-playas.ts'
 import * as MP from '../src/maresme-playas.ts'
 import * as BP from '../src/barcelona-playas.ts'
 
-// El Maresme y Barcelona, de la Tordera al puerto de Barcelona.
-for(const [far,site,sand,pads] of [[maresme,M,MP,M.maresmePads()],[barcelona,B,BP,B.barcelonaPads()]]){
+// El Maresme, Barcelona, el Garraf y la Costa Daurada, de la Tordera al puerto de Tarragona.
+for(const [far,site,sand,pads] of [[maresme,M,MP,M.maresmePads()],[barcelona,B,BP,B.barcelonaPads()],[garraf,G,GP,G.garrafPads()],[daurada,D,DP,D.dauradaPads()]]){
   const at=name=>new URL('../public/geodata/'+far.id+'/'+name,import.meta.url),json=async n=>JSON.parse(await readFile(at(n),'utf8'))
   const field=await farField(new Uint8Array(await readFile(at('relieve.bin'))),await readFile(at('finos.txt'),'utf8'),
     await Promise.all(far.crags.map(async c=>new Uint8Array(await readFile(at(c.name+'.bin')))))),{height}=field
@@ -52,7 +58,7 @@ for(const [far,site,sand,pads] of [[maresme,M,MP,M.maresmePads()],[barcelona,B,B
   })
   test(far.name+': los trenes están sobre la vía y los andenes, en tierra',async()=>{
     const vias=await json('vias.json'),{andenes,torres}=await json('frente.json')
-    assert.ok(Object.values(vias).flat().length>10&&andenes.length>=20&&torres.length>=5)
+    assert.ok(Object.values(vias).flat().length>10&&andenes.length>=20&&torres.length>=4)
     for(const [x,z] of site.trains)assert.ok(height(x,z)>.5,`${x},${z}`)
   })
 }

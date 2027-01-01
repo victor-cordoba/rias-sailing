@@ -26,12 +26,16 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 <td width="50%" valign="top"><a href="maresme-barcelona.md"><img src="img/litoral/somorrostro-juego.jpg" alt="El Maresme y Barcelona"></a><br><strong><a href="maresme-barcelona.md">El Maresme y Barcelona</a></strong><br>De la Tordera al Port Vell, con Calella, Sant Pol, Arenys, Badalona y la Barceloneta</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="garraf-tarragona.md"><img src="img/garraf-tarragona/agua-casetes.jpg" alt="Del Garraf a Tarragona"></a><br><strong><a href="garraf-tarragona.md">Del Garraf a Tarragona</a></strong><br>De Castelldefels al puerto de Tarragona, con Sitges, Vilanova, Calafell, Torredembarra y Tamarit</td>
+<td width="50%" valign="top"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="barcos-pantalanes-rocas.md"><img src="img/barcos/sanxenxo-ahora.jpg" alt="Barcos, pantalanes, rocas, suelo y fachadas"></a><br><strong><a href="barcos-pantalanes-rocas.md">Barcos, pantalanes, rocas, suelo y fachadas</a></strong><br>Lo que comparten todos los puertos, pueblos y acantilados</td>
 <td width="50%" valign="top"><a href="como-se-trabaja.md"><img src="../proceso/malla-vigo.jpg" alt="Cómo se trabaja una costa"></a><br><strong><a href="como-se-trabaja.md">Cómo se trabaja una costa</a></strong><br>Los pasos, las fuentes y lo que nos engañó</td>
 </tr>
 </table>
 
-## En siete mapas
+## En nueve mapas
 
 | Mapa | Salidas | Cómo se entra |
 | --- | :---: | --- |
@@ -41,6 +45,8 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 | Costa Brava Sur, de Palamós a Blanes | 13 | [?mapa=bravasur](https://sailing.victorcordoba.com/?mapa=bravasur) |
 | Maresme, de la Tordera a Mataró | 11 | [?mapa=maresme](https://sailing.victorcordoba.com/?mapa=maresme) |
 | Barcelona, de Vilassar al Port Vell | 12 | [?mapa=barcelona](https://sailing.victorcordoba.com/?mapa=barcelona) |
+| Garraf, del Prat a Cunit | 13 | [?mapa=garraf](https://sailing.victorcordoba.com/?mapa=garraf) |
+| Costa Daurada, de Cunit a Tarragona | 13 | [?mapa=daurada](https://sailing.victorcordoba.com/?mapa=daurada) |
 | Ibiza y Formentera | 33 | [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa) |
 
 ## Cómo leer las fotos

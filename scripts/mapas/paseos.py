@@ -1,7 +1,7 @@
 """Palmeras de los paseos y sombrillas de las playas de Roses, Llançà, Santa
 Eulària y Portinatx. Escribe public/geodata/MAPA/paseos.json.
 
-  python3 scripts/mapas/paseos.py creus|eivissa|bravasur|barcelona|maresme [palmeras-osm.json]
+  python3 scripts/mapas/paseos.py creus|eivissa|bravasur|barcelona|maresme|garraf|daurada [palmeras-osm.json]
 
 Las palmeras salen de los árboles que mide el LiDAR (verde.py, que va antes)
 junto a cada paseo, y de las que OpenStreetMap marca como palmera. Se quitan
@@ -45,6 +45,13 @@ PASEOS = {
         [(2950, -1180), (3500, -1330), (4100, -1560), (4500, -1750)],
         [(-14250, 7560), (-14050, 7330), (-13900, 7180)],
     ],
+    # Passeig de la Ribera de Sitges y paseo de Vilanova; paseo de Calafell.
+    'garraf': [
+        [(-5930, 1684), (-5970, 1692), (-6210, 1775), (-6362, 1842), (-6553, 1945), (-6802, 2052), (-7069, 2222), (-7356, 2404)],
+        [(-13400, 4134), (-13201, 4055), (-13082, 3996), (-12903, 3926), (-12763, 3882), (-12604, 3836), (-12400, 3775), (-12150, 3700)],
+        [(-5600, 1565), (-5520, 1520), (-5420, 1510)],
+    ],
+    'daurada': [[(11997, -5204), (12265, -5241), (12509, -5271), (12753, -5288), (12972, -5320)]],
 }
 # Zonas de hamacas: contorno y si la sombrilla es de brezo.
 HAMACAS = {
@@ -108,11 +115,23 @@ HAMACAS = {
         ([(-9084, 7338), (-9068, 7346), (-9052, 7326), (-9066, 7314)], 0),
     ],
     'maresme': [],
+    'garraf': [
+        ([(1996, -484), (1999, -471), (2018, -475), (2015, -488)], 0),  # Garraf
+        ([(-13241, 4236), (-13241, 4248), (-13186, 4242), (-13186, 4230)], 0),  # Ribes Roges
+        ([(-6240, 1808), (-6236, 1816), (-6180, 1794), (-6184, 1786)], 0),  # Sitges, la Ribera
+    ],
+    # Las filas de Calafell y las de Roda de Berà.
+    'daurada': [
+        ([(12241, -5204), (12242, -5195), (12376, -5212), (12375, -5221)], 0),
+        ([(12430, -5230), (12431, -5221), (12558, -5243), (12557, -5252)], 0),
+        ([(12600, -5257), (12601, -5248), (12777, -5273), (12776, -5282)], 0),
+        ([(4783, -3201), (4780, -3190), (4812, -3181), (4815, -3192)], 1),
+    ],
 }
 # Donde las palmeras ya las pone otro archivo: Sant Antoni, La Marina y Formentera.
 YA = [(-11000, -7600, -8000, -5300), (1900, 1000, 3900, 2700), (-9000, 14000, 20000, 33000)]
 
-FILAS = {'barcelona': (0, 1, 2, 3)}
+FILAS = {'barcelona': (0, 1, 2, 3), 'garraf': (0, 1, 2), 'daurada': (0,)}
 
 
 def lejos(x, z, linea):
@@ -172,12 +191,12 @@ def main():
         capas = {}
 
         def libre(x, z):
-            i, j = math.floor((x + 16384) / 4096), math.floor((z + 12288) / 4096)
+            i, j = math.floor((x - mapa.x0) / 4096), math.floor((z - mapa.z0) / 4096)
             k = f'{i}-{j}'
             if k not in capas:
                 capas[k] = [np.load(Path(sys.argv[2]) / f'{k}-{v}.npy', mmap_mode='r') for v in ('relieve', 'casas')]
             s, c = capas[k]
-            f = lambda q: q[int((z + 12288 - j * 4096) * q.shape[0] / 4096), int((x + 16384 - i * 4096) * q.shape[1] / 4096)]
+            f = lambda q: q[int((z - mapa.z0 - j * 4096) * q.shape[0] / 4096), int((x - mapa.x0 - i * 4096) * q.shape[1] / 4096)]
             return f(s) > 2 and f(c) < 1
 
         for n in FILAS[sys.argv[1]]:

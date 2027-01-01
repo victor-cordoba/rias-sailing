@@ -1,7 +1,7 @@
 // Choosing the map, and a menu that only offers what the map has.
 import {stamped} from './assets.ts'
 import {caption} from './places.ts'
-import {far,openWorld,world,worlds,type WorldId} from './world.ts'
+import {far,openWorld,sources,world,worlds,type WorldId} from './world.ts'
 
 const notes:Record<WorldId,string>={
   rias:'La ría de Vigo, las Cíes y Baiona, con regatas y escuela',
@@ -10,7 +10,9 @@ const notes:Record<WorldId,string>={
   brava:'Begur, Calella, Llafranc y Palamós',
   bravasur:'Platja d’Aro, Sant Feliu, Tossa y Lloret',
   maresme:'Calella, Sant Pol, Arenys y Mataró, con el tren en la orilla',
-  barcelona:'La Barceloneta, el Port Vell, el Fòrum y Badalona'
+  barcelona:'La Barceloneta, el Port Vell, el Fòrum y Badalona',
+  garraf:'Castelldefels, las casetas de Garraf, Sitges y Vilanova',
+  daurada:'Calafell, Torredembarra, Tamarit y la Tarragona romana'
 }
 /** Races, tours and lessons are laid out on the Rías. */
 const only=['tours','open-tours','regatta','open-course','open-per','open-skies','open-drills','real-weather','real-now']
@@ -29,6 +31,7 @@ export function worldMenu(){
   }
   if(!far)return
   document.body.classList.add('far')
+  document.body.style.setProperty('--credits',`'PNOA · ${sources} · CC BY 4.0'`)
   for(const id of only)document.getElementById(id)!.classList.add('rias-only')
   document.querySelector('[data-for=real-weather]')!.classList.add('rias-only')
   document.querySelector('#school h3')!.textContent='Regatas y escuela'

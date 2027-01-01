@@ -1,6 +1,6 @@
-"""Mapas del Maresme y de Barcelona: de Blanes al puerto de Barcelona.
+"""Mapas del litoral central: el Maresme, Barcelona, el Garraf y la Costa Daurada.
 
-python litoral.py maresme|barcelona carpeta datos|hace|manzanas|cola
+python litoral.py maresme|barcelona|garraf|daurada carpeta datos|hace|manzanas|cola
 
 Dos mapas aparte, para no cargar más el de la Costa Brava Sur. Fuentes, las de brava.py:
 IGN y PNOA (CC BY 4.0 scne.es), EMODnet (CC BY 4.0) y OpenStreetMap (ODbL), que aquí
@@ -14,7 +14,9 @@ import brava
 from comun import MAPAS
 
 TODAS = {'maresme': '3-2 1-3 7-0 7-1 6-1 6-2 5-2 4-2 4-3 3-3 2-3 2-4 1-4 0-4 0-5'.split(),
-         'barcelona': '6-0 7-0 4-1 5-1 6-1 2-2 3-2 4-2 5-2 2-3 1-3 1-4 2-4 0-4 0-5 1-5 0-6 1-6'.split()}
+         'barcelona': '6-0 7-0 4-1 5-1 6-1 2-2 3-2 4-2 5-2 2-3 1-3 1-4 2-4 0-4 0-5 1-5 0-6 1-6'.split(),
+         'garraf': '9-1 9-2 8-1 8-2 7-2 6-2 5-2 5-3 4-2 4-3 3-3 2-3 2-4 1-3 1-4 0-4'.split(),
+         'daurada': '8-1 7-1 6-1 6-2 5-2 4-2 4-3 3-2 3-3 2-3 1-3 0-3 0-4'.split()}
 
 def manzanas(d, lejos=650):
     """Lejos del mar, las casas pegadas se levantan por manzanas: una ciudad entera casa

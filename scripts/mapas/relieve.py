@@ -29,7 +29,7 @@ def mar(m, d):
     marca, _ = label(~np.asarray(lienzo))
     # La esquina sureste es siempre mar abierto, y la noreste también, salvo al sur de Palamós.
     a = marca == marca[-1, -1]
-    assert not a[0, 0] if m.nombre in ('bravasur', 'maresme', 'barcelona') else a[0, -1], 'La costa no cierra'
+    assert not a[0, 0] if m.nombre in ('bravasur', 'maresme', 'barcelona', 'garraf', 'daurada') else a[0, -1], 'La costa no cierra'
     a = binary_dilation(a)
     np.save(f, a)
     return a

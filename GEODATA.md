@@ -674,6 +674,20 @@ Dos mapas aparte, `maresme` (origen 41,60 N 2,615 E) y `barcelona` (41,45 N 2,30
 
 Orden, con `M` = `maresme` o `barcelona`: [litoral.py](scripts/mapas/litoral.py), `litoral_rocas.py M carpeta` y `litoral_rocas.py M carpeta playas`, `frontera_suelo.mjs carpeta M`, `litoral_pueblos.py M carpeta` y `paseos.py M carpeta`.
 
+### El Garraf y la Costa Daurada
+
+Siguen hacia el sur en dos mapas aparte: `garraf` (origen 41,25 N 1,88 E, 40,96 × 28,67 km, del Prat a Cunit) y `daurada` (41,14 N 1,425 E, 36,86 × 28,67 km, de Cunit al puerto de Tarragona). Mismas fuentes y método que el Maresme, consultadas el 1-1-2027: relieve y alturas del LiDAR del ICGC (CC BY 4.0), foto PNOA del IGN (CC BY 4.0 scne.es) y plantas, vías, playas y muelles de OpenStreetMap (ODbL 1.0). Con estas diferencias:
+
+- **Casas**: 6.207 y 8.867 una a una en `pueblos.json`, en 9 y 10 pueblos.
+- **Zonas a 2 m**: seis en cada mapa, con los puertos, las costas del Garraf, el Roc de Sant Gaietà, Tamarit y el frente de Tarragona.
+- **Color de la foto**: la arena de los dos mapas y la piedra de la Daurada llevan un tono más dorado, a ojo.
+- **Claros**: el paso `claros` quita los árboles que el LiDAR pone encima de los edificios dibujados aparte.
+- **Vía**: se dibuja hasta a 1.400 m del mar.
+
+Monumentos y edificios sueltos ([garraf.ts](src/garraf.ts), [daurada.ts](src/daurada.ts), [campanarios.ts](src/campanarios.ts)): sitio y planta de OpenStreetMap; los alzados son una interpretación. Son decorado las ventanas, casi todos los colores, el reparto de la gente, las barcas y las sombrillas, y la pendiente bajo el agua.
+
+Orden, con `M` = `garraf` o `daurada`: [litoral.py](scripts/mapas/litoral.py), `litoral_rocas.py M carpeta` y `litoral_rocas.py M carpeta playas`, `alturas.mjs M carpeta`, `litoral.py M carpeta cola`, `frontera_suelo.mjs carpeta M`, `litoral_pueblos.py M carpeta casas copas vias frente playas claros` y `paseos.py M carpeta`.
+
 ### Cadaqués y Portlligat
 
 Las 1.509 casas del rectángulo X −1150 a 1100, Z −1700 a 700 no salen de los archivos generales: van en `cadaques.json`, cada una con su planta de OpenStreetMap (ODbL), la altura del modelo de edificación MDSnE2.5 del IGN y el color de su tejado en la PNOA (CC BY 4.0 scne.es). Las copas de olivos y pinos, en `cadaques-arboles.bin`, se leen en la misma foto y en el modelo de vegetación MDSnV2.5.

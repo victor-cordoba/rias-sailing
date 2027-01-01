@@ -8,9 +8,11 @@ import {brava} from './world-brava.ts'
 import {bravasur} from './world-bravasur.ts'
 import {maresme} from './world-maresme.ts'
 import {barcelona} from './world-barcelona.ts'
+import {garraf} from './world-garraf.ts'
+import {daurada} from './world-daurada.ts'
 import type {FinePlace} from './far-fine.ts'
 
-export type WorldId='rias'|'creus'|'eivissa'|'brava'|'bravasur'|'maresme'|'barcelona'
+export type WorldId='rias'|'creus'|'eivissa'|'brava'|'bravasur'|'maresme'|'barcelona'|'garraf'|'daurada'
 type Spot={x:number,z:number}
 export type Shore={
   id:WorldId,name:string,
@@ -63,7 +65,7 @@ export type Far=Shore&{
 
 const rias:Shore={id:'rias',name:'Rías de Galicia',sea:'Ría de Vigo',origin:{lat:42.244,lon:-8.728},
   bounds:{x:-22016,z:-14848,width:38912,depth:30720}}
-export const worlds:readonly Shore[]=[rias,creus,eivissa,brava,bravasur,maresme,barcelona]
+export const worlds:readonly Shore[]=[rias,creus,eivissa,brava,bravasur,maresme,barcelona,garraf,daurada]
 export const worldKey='ria-mapa'
 const known=(id:unknown):id is WorldId=>worlds.some(w=>w.id===id)
 
@@ -80,9 +82,11 @@ function current():WorldId{
   return worldOf(location.search,location.search?null:stored)
 }
 const id=current()
-export const far:Far|undefined=([creus,eivissa,brava,bravasur,maresme,barcelona] as const).find(w=>w.id===id)
+export const far:Far|undefined=([creus,eivissa,brava,bravasur,maresme,barcelona,garraf,daurada] as const).find(w=>w.id===id)
 export const world:Shore=far??rias
 export const galicia=!far
+/** Who measured what is seen on this map: under the controls and on the chart. */
+export const sources=galicia?'IGN y Xunta':world.id==='eivissa'?'IGN':world.id==='creus'?'IGN, ICGC e IGN Francia':'IGN e ICGC'
 /** Folder of the relief, photographs and lists of this map. */
 export const geodata='./geodata/'+(far?far.id+'/':'')
 

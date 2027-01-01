@@ -1,7 +1,7 @@
-"""Puertos del Maresme y de Barcelona a 2 m, con el método de brava_rocas.py: el
+"""Puertos del Maresme, Barcelona, el Garraf y la Costa Daurada a 2 m, con el método de brava_rocas.py: el
 borde de los muelles sale del LiDAR de 1 m del ICGC y el suelo, de la foto del PNOA.
 
-python litoral_rocas.py maresme|barcelona carpeta [zona...]   -> public/geodata/MAPA/<zona>.bin y .webp"""
+python litoral_rocas.py maresme|barcelona|garraf|daurada carpeta [zona...]   -> public/geodata/MAPA/<zona>.bin y .webp"""
 import json, pathlib, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -15,7 +15,11 @@ ZONAS = {
     'maresme': {'arenys': (-5024, 2176, 768, 736), 'balis': (-9440, 4352, 704, 640), 'mataro': (-14400, 7392, 672, 864)},
     'barcelona': {'masnou': (256, -3168, 768, 576), 'premia': (4896, -4672, 608, 576), 'badalona': (-5568, 1344, 608, 768),
                   'forum': (-6688, 3616, 704, 1024), 'olimpic': (-9120, 6720, 640, 704), 'vell': (-10656, 7616, 1376, 1024),
-                  'vela': (-10112, 8640, 736, 1056)}}
+                  'vela': (-10112, 8640, 736, 1056)},
+    'garraf': {'ginesta': (3200, -1344, 1088, 768), 'garraf': (1536, -672, 768, 896), 'vallcarca': (-1792, 800, 832, 736),
+               'aiguadolc': (-4928, 1632, 608, 448), 'sitges': (-5984, 1440, 704, 480), 'vilanova': (-12800, 3648, 1024, 1312)},
+    'daurada': {'segur': (15040, -5632, 384, 800), 'comaruga': (8352, -4320, 320, 320), 'roda': (4608, -3456, 768, 576),
+                'torredembarra': (-2656, 256, 1024, 704), 'tamarit': (-5568, 960, 576, 320), 'tarraco': (-14752, 2496, 1056, 1408)}}
 
 def arena(d, f, x, z, lado, alto):
     """Donde la foto pilló el agua sobre la playa de OSM, o sombra, va la arena del resto."""
@@ -26,7 +30,10 @@ def arena(d, f, x, z, lado, alto):
     if not k.any(): return 0
     clara = k & (q.mean(2) > 150) & (q[..., 0] > q[..., 2] + 8); tono = np.median(q[clara], 0) if clara.sum() > 50 else np.array([206, 186, 156.])
     mala = k & ((q.mean(2) < 150) | (q[..., 0] < q[..., 2] + 8)); a = gaussian_filter(mala.astype('f4'), 1.2)[..., None].clip(0, 1); a = np.maximum(a * k[..., None], mala[..., None])
-    Image.fromarray((q + (tono - q) * a * .92).clip(0, 255).astype('u1')).save(f, quality=70, method=6); return int(mala.sum())
+    q = q + (tono - q) * a * .92
+    # En los puertos del Garraf y la Daurada la arena sale más blanca que la de al lado: toma su tono.
+    if lado < 4096 and r.m.salida.name in ('garraf', 'daurada'): q *= 1 - gaussian_filter(k.astype('f4'), 1)[..., None] * np.array([.02, .09, .2])
+    Image.fromarray(q.clip(0, 255).astype('u1')).save(f, quality=70, method=6); return int(mala.sum())
 
 def puerto(d, zona, cotas=n.cotas):
     """En un puerto no hay peñas: toldos, grúas y setos que el vuelo toma por suelo se
@@ -36,6 +43,8 @@ def puerto(d, zona, cotas=n.cotas):
     n.cotas = llanas; r.verde = lambda d, x, z, forma: np.full(forma, 9, 'f4')
     dicho = r.roca(d, zona); f = r.m.salida / f'{zona}.webp'; q = (np.asarray(Image.open(f).convert('RGB')) / 255.) ** 2.2
     gris = q.mean(2, keepdims=True); q = (gris + (q - gris) * .8) * (1 - .42 * np.clip((gris - .12) / .4, 0, 1))
+    # La costa de Tarragona es de piedra dorada, y a pleno sol la foto la da blanca.
+    if r.m.salida.name == 'daurada': q *= 1 - np.array([0, .13, .34]) * np.clip((q[..., :1] - q[..., 1:2] + .02) / .05, 0, 1)
     Image.fromarray((255 * q.clip(0, 1) ** (1 / 2.2)).astype('u1')).save(f, quality=62, method=6); return dicho + f', arena {arena(d, f, *r.ZONAS[zona])}'
 
 if __name__ == '__main__':
