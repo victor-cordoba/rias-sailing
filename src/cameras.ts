@@ -1,4 +1,7 @@
-import type {BoatId} from './fleet.ts'
+import {fleet,type BoatId} from './fleet.ts'
+import {leap,type Visit} from './arroaces.ts'
+import type {State} from './sim.ts'
+import type {Group,PerspectiveCamera,Quaternion,Vector3} from 'three/webgpu'
 import {winchZ} from './sheet-route.ts'
 
 /** The order in which the round button of the top bar visits them. */
@@ -19,11 +22,90 @@ const bow:Record<BoatId,Mount&{ahead:number}>={
 }
 /** Windward side of the boom, from -1 to 1. Zero as it crosses overhead. */
 export const windward=(boom:number)=>-Math.tanh(boom/6)
+
+type RailView={s:State,visit?:Visit,camera:PerspectiveCamera,calm:boolean,
+  boat:Group,steady:Quaternion,level:number,dx:number,dz:number,orbit:number}
+type Crossing={time:number,id:BoatId,blend:number,side:number,forward:number,crest:number}
+const lastLeap=new WeakMap<PerspectiveCamera,Crossing>()
+const ease=(x:number,lo:number,hi:number)=>{
+  const t=Math.max(0,Math.min(1,(x-lo)/(hi-lo)))
+  return t*t*(3-2*t)
+}
+
+// El salto que cruza la roda pasa por el soporte de Amura del ILCA.
+// El instante central sale de las dos edades de espuma del propio salto.
+// En pausa y al saltar directamente a ese fotograma se ve el mismo plano.
+function crossing({s,visit,camera}:RailView){
+  if(visit){
+    lastLeap.delete(camera)
+    if(visit.kind!=='gaspar'||!visit.play)return
+    const jump=leap(s,visit,0)
+    if(!jump.cross)return
+    const dt=(jump.up+jump.down)*.5,blend=1-ease(Math.abs(dt),.95,2.75)
+    if(!blend)return
+    const top=leap({...s,time:s.time-dt},visit,0)
+    const frame={time:s.time,id:s.boat,blend,side:jump.side,forward:top.f,crest:top.depth}
+    lastLeap.set(camera,frame)
+    return frame
+  }
+  // El encuentro se puede interrumpir al cambiar el viento o desactivar
+  // la fauna. Recoger la cámara sin continuar siguiendo al animal.
+  const last=lastLeap.get(camera)
+  if(!last)return
+  const elapsed=s.time-last.time
+  if(last.id!==s.boat||elapsed<0||elapsed>=1.45){lastLeap.delete(camera);return}
+  return {...last,blend:last.blend*(1-ease(elapsed,0,1.45))}
+}
+
 // On the windward bow, clear of the headsail, looking back at the crew. In a
 // tack it goes round ahead of the forestay instead of through the cloth.
 export function bowMount(boat:BoatId,boom:number):Mount{
   const {eye,aim,ahead}=bow[boat],side=windward(boom),round=1-side*side
   return {eye:[eye[0]*side,eye[1]+.25*round,eye[2]+(ahead-eye[2])*round],aim:[aim[0]*side,aim[1],aim[2]]}
+}
+
+/** Amura conserva la mirada libre. La proa queda a 180° de la cámara normal. */
+export function frameBow(view:RailView,focus:Vector3,point:Vector3,axis:Vector3){
+  const {s,camera,boat,steady,level,dx,dz,orbit,calm}=view
+  const {eye,aim}=bowMount(s.boat,s.boom)
+  camera.position.set(...eye).applyQuaternion(boat.quaternion).add(boat.position)
+  focus.set(...aim).sub(point.set(...eye)).applyQuaternion(steady)
+  const pass=crossing(view)
+  if(pass){
+    const {blend,side,forward,crest}=pass
+    // Barlovento. Ganar altura sobre la proa para despejar el foque al
+    // pasar Gaspar a sotavento. En vertical hace falta más distancia.
+    const wind=-Math.tanh(s.boom/15),over=1-wind*wind
+    const tall=Math.min(1,Math.max(0,1/camera.aspect-.83))
+    const open=calm?.80:ease(wind*side,-2.65,1.85)
+    // En teléfono, recuperar la distancia extra de popa por el costado.
+    // Si se mantiene atrás, la vela tapa la caída al otro lado de la proa.
+    const clear=tall*(1-ease(open,.25,.88))
+    const aft=1.42+2.35*open+(tall-.88*clear)*(1.44+2.42*open)+(calm?.65:0)
+    const lift=2.60-2.48*open+tall*(3.3-2.72*open)
+    point.set(wind*(fleet[s.boat].beam*.5+1.92-.72*open+.57*clear),
+      crest+lift+over*(4.45+6.25*tall-lift),-forward+aft+over*(.52-aft))
+    // Al virar, pasar por delante del estay. La botavara puede haber
+    // cambiado de banda mientras el casco aún conserva la escora anterior.
+    const heel=s.heel*rad,limit=Math.atan2(.76*Math.abs(point.x),point.y)
+    const keep=s.boom*s.heel<0?0:Math.sign(heel)*Math.min(Math.abs(heel),limit)
+    point.applyAxisAngle(axis.set(0,0,1),heel-keep)
+    point.applyQuaternion(boat.quaternion).add(boat.position)
+    camera.position.lerp(point,blend)
+
+    // Antes del giro de 180° se invierten X y Z. Seguir solo una parte
+    // del salto y dejar espacio para el horizonte y la caída al agua.
+    const across=calm?0:.37*side/Math.sqrt(1+.15*side*side)
+    point.x-=s.x+dx*forward-dz*across
+    point.y=level+crest-.68-point.y
+    point.z-=s.z+dz*forward+dx*across
+    // Evitar la singularidad de mirar en vertical durante una virada.
+    point.lerp(axis.set(-1.46*dx,-4.78,-1.46*dz),over*(.28+.24*over))
+    point.y=Math.max(point.y,-Math.hypot(point.x,point.z)*(.45+.49*(1-open)+3.37*over))
+    focus.normalize().lerp(point.normalize(),blend)
+  }
+  focus.applyAxisAngle(camera.up,-orbit).add(camera.position)
+  camera.lookAt(focus)
 }
 /** Over the helmsman's shoulder, a step inboard so the bow stays in sight. */
 export function shoulder(head:readonly number[]):[number,number,number]{
