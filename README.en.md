@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.43.0 · 4 boats · 80 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.44.0 · 4 boats · 104 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -150,6 +150,8 @@ Two Mediterranean maps, each with its own terrain, lighthouses and chart. Pick o
 | **[Ibiza](https://sailing.victorcordoba.com/?mapa=eivissa)**, with Dalt Vila behind | **Formentera**, at Illetes |
 | [![Cala Montjoi from the water](docs/localizaciones/img/creus/montjoi-ahora.jpg)](docs/localizaciones/cap-de-creus.md) | [![Tagomago and its lighthouse](docs/localizaciones/img/eivissa/tagomago-ahora.jpg)](docs/localizaciones/ibiza-formentera.md) |
 | **Cala Montjoi**, between Roses and Cadaqués | **Tagomago**, off eastern Ibiza |
+| [![Portbou and its beach from the water](docs/localizaciones/img/creus/portbou-juego.jpg)](docs/localizaciones/cap-de-creus.md#de-llançà-a-la-frontera) | [![Es Jondal with people on the beach](docs/localizaciones/img/eivissa/es-jondal.jpg)](docs/localizaciones/ibiza-formentera.md#levante-y-migjorn) |
+| **Portbou**, the last town before France | **Es Jondal**, in southern Ibiza |
 
 <p align="center"><a href="docs/localizaciones/README.md"><strong>Locations: every place, next to its real photo (in Spanish)</strong></a></p>
 
@@ -227,7 +229,7 @@ O Capitán do Carallo, Gabi, Infiesta, Grumete Patoso, Pirata Fracasado, Captain
 ## Everything on board
 
 - **Four boats** with their own physics: J/80, Oceanis 34.1, ILCA 7 and a Cat 16 with trapeze.
-- **Three maps and 80 starting points**: 48 in the Rías Baixas, from San Simón and Baiona to Muros, 12 around Cap de Creus and 20 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
+- **Three maps and 104 starting points**: 48 in the Rías Baixas, from San Simón and Baiona to Muros, 23 on the Catalan coast, from Cerbère to the Medes islands, and 33 in Ibiza and Formentera. Plus **8 guided trips** around the Ría de Vigo.
 - **Racing** with four J/80s: right-of-way rules, penalties, spinnakers on all four boats, replay and a ghost boat.
 - **Sailing school**: a three-lesson guided course, reach the buoy, tacking, tacking from the deck, docking under power, man overboard and capsizing.
 - **PER licence training**: the whole of unit 1 with 91 terms and a test, six right-of-way lessons, day shapes and sound signals, and ten chart lessons, with compass error, dead reckoning, leading lines and tides.
