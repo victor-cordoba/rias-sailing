@@ -7,6 +7,7 @@ import type {Run} from './express.ts'
 import {gasparAboard,gasparFor,gasparPending} from './gaspar-crew.ts'
 import {planing} from './launch.ts'
 import {launchSeat} from './launch-seat.ts'
+import {outboardLegs} from './launch-outboards.ts'
 import {launchSpray} from './launch-spray.ts'
 import {type State} from './sim.ts'
 import type {SkipperId} from './skipper.ts'
@@ -126,13 +127,14 @@ export function launchView(boat:T.Group,scene:T.Object3D){
   craft.name='A Voadora'
   boat.add(craft)
   const hull=runabout(craft,false)
-  let dressed=false
+  let dressed=false,drive:ReturnType<typeof outboardLegs>|undefined
   function finish(){
     // The model lands on its own time; paint it once it has.
     dressed=true
     repaint(hull)
     names(hull)
     arch(craft)
+    drive=outboardLegs(craft)
   }
   const people=new Map<SkipperId,Person>()
   function person(id:SkipperId){
@@ -167,6 +169,7 @@ export function launchView(boat:T.Group,scene:T.Object3D){
     craft.visible=true
     if(!dressed&&afloat[0]&&hull.children.length)finish()
     const dt=s.time-then,jump=!(dt>=0&&dt<1),speed=Math.abs(s.speed)
+    drive?.(dt,l.lever)
     then=s.time
     // At speed she runs over the crests instead of following each wave, and
     // in «Volando» she leaves the water altogether.
