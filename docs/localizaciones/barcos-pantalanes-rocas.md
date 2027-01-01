@@ -56,22 +56,20 @@ Lo que se repite en todos los puertos, pueblos y acantilados de los tres mapas. 
 
 **Qué falta.** El buque de Bouzas y las patrulleras de Marín siguen siendo sencillos.
 
-## Catamaranes de pasaje
+## Catamaranes de la Savina
 
 <table>
-<tr>
-<td width="50%" valign="top"><a href="img/barcos/ferri-cangas-antes.jpg"><img src="img/barcos/ferri-cangas-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
-<td width="50%" valign="top"><a href="img/barcos/ferri-cangas-ahora.jpg"><img src="img/barcos/ferri-cangas-ahora.jpg" alt="Ahora. El ferri de la línea Vigo–Cangas"></a><br><sub>Ahora. El ferri de la línea Vigo–Cangas</sub></td>
-</tr>
 <tr>
 <td width="50%" valign="top"><a href="img/barcos/savina-antes.jpg"><img src="img/barcos/savina-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
 <td width="50%" valign="top"><a href="img/barcos/savina-ahora.jpg"><img src="img/barcos/savina-ahora.jpg" alt="Ahora. Los catamaranes del puerto de la Savina"></a><br><sub>Ahora. Los catamaranes del puerto de la Savina</sub></td>
 </tr>
 </table>
 
-**Cómo se trabajó.** Un solo modelo con licencia Creative Commons para el ferri de Cangas, su gemelo y los diez de la Savina. Traía letras ilegibles y dibujos pintados, así que se repintó de blanco con una banda de color. De lejos usa versiones más ligeras.
+**Cómo se trabajó.** Un solo modelo con licencia Creative Commons para los diez de la Savina. Traía letras ilegibles y dibujos pintados, así que se repintó de blanco con una banda de color. De lejos usa versiones más ligeras.
 
-**Qué es inventado.** El barco: su autor lo generó con una inteligencia artificial, y no es ninguno de los que hacen esas líneas. También los colores. El de antes llevaba pasajeros en cubierta y este no.
+**Qué es inventado.** El barco: su autor lo generó con una inteligencia artificial, y no es ninguno de los que hacen esa línea. También los colores. Los de antes llevaban pasajeros en cubierta y estos no.
+
+**El ferri de Cangas.** Probamos este modelo también en la línea Vigo–Cangas y lo quitamos: el barco anterior, hecho con código, se parece más al de verdad.
 
 ## Que quepa en un móvil
 

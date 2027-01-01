@@ -35,13 +35,17 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-Lo escribe Codex. Hasta entonces, lo visto en GitHub el 1 de enero de 2027 a las 11:10 UTC: ninguna PR abierta y ninguna rama `codex/` con commits posteriores al 23 de diciembre de 2026. Lo que tenga en marcha sin subir no se puede ver desde aquí.
+[Coordinación general](https://github.com/victor-cordoba/rias-sailing/blob/codex/bajo-rande/docs/AGENT_COORDINATION.md) · [Seguimiento compartido #34](https://github.com/victor-cordoba/rias-sailing/issues/34).
+
+| Agente y rama | Encargo y archivos | Estado y siguiente paso |
+| --- | --- | --- |
+| Codex · `codex/voadora-mandos` | Volante táctil centrado y botón del limitador encima de la palanca, por encargo de Víctor. Solo `src/launch-pad.ts`, `src/launch.css`, `scripts/qa/voadora-*`, `tests/voadora-*` y `docs/revisiones/voadora-mandos/` | Inicio y actualización el 1 de enero de 2027 a las 14:24 UTC. Rama de partida entregada `73ad1476` sobre la que se incorpora `main` en `b776bcc8`. Sin bloqueos técnicos conocidos. Probar con dos dedos, teclado y vertical/horizontal, mostrar a Víctor y coordinar la integración con la lancha. |
 
 Las ramas `codex/` antiguas aparecen con commits que no están en `main` porque el historial se rehízo el 23 de diciembre. No hay que unirlas: conviene empezar ramas nuevas desde `main`.
 
 ## Estado del equipo de navegación
 
-Base: la 0.42.0. Todo lo entregado está publicado y no queda ninguna rama de desarrollo abierta.
+Base: la 0.42.0. Lo entregado hasta ella está publicado. Lo que sigue en marcha lleva su estado en la fila.
 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
@@ -54,11 +58,14 @@ Base: la 0.42.0. Todo lo entregado está publicado y no queda ninguna rama de de
 | N5 · Spinnaker en la partida guardada y en la repetición de los rivales | `src/saved.ts`, `src/logbook.ts`, `src/regatta.ts`, `src/replay.ts` (la barra no respondía), módulo nuevo `src/kite-kept.ts` | `spinnaker-guardado`, sobre `brisas-y-abrigo` | Entregado el 1 de enero de 2027, publicado en la 0.42.0. 961 pruebas; WebGL por software, y WebGPU solo al retomar la partida |
 | N8 · Tiempo real de cada zona | `src/real-weather.ts`, `servidor/`, `tests/real-weather.test.mjs`, `scripts/tiempo/`; en `src/main.ts`, solo la función `realWeather` | `tiempo-real-por-zonas` | Entregado el 1 de enero de 2027, código en `c00f3983`, publicado en la 0.42.0. 946 pruebas de Node, compilación y `scripts/tiempo/real.mjs` con WebGL y WebGPU. Al publicar hay que copiar `servidor/tiempo-real.php` al alojamiento ([guía](../servidor/README.md)) |
 | N2 · PER: estima, enfilaciones y mareas en la carta | `src/carta*.ts`, `src/carta.css`, `tests/carta.test.mjs`, `scripts/per/carta.mjs` y sus documentos. Sin tocar `main.ts` ni `index.html` | `estima-mareas` | Entregada el 1 de enero de 2027 en `3dc7b0cf`, publicado en la 0.42.0. 944 pruebas, alumno simulado con WebGL 2 y WebGPU por software |
-| Catamaranes de pasaje con modelo real: ferri de Cangas, su gemelo y los pequeños de la Savina | `src/passenger-ferry.ts`, `src/catamaran.ts`, `src/ferry.ts`, `src/moored-fleet.ts`, `src/far-coast.ts`, `src/formentera.ts`, `scripts/modelos/amarrados/`, `public/modelos/amarrados/catamaran-pasaje.glb` | `catamaranes-reales` | Entregado el 1 de enero de 2027, publicado en la 0.42.0. Pasan `npm run check` y `crossing.mjs`; visto con WebGL y WebGPU por software |
+| Catamaranes de pasaje con modelo real en la Savina. El ferri de Cangas y su gemelo siguen como estaban | `src/passenger-ferry.ts`, `src/catamaran.ts`, `src/ferry.ts`, `src/moored-fleet.ts`, `src/far-coast.ts`, `src/formentera.ts`, `scripts/modelos/amarrados/`, `public/modelos/amarrados/catamaran-pasaje.glb` | `catamaranes-reales` | Entregado el 1 de enero de 2027, publicado en la 0.42.0. Pasan `npm run check` y `crossing.mjs`; visto con WebGL y WebGPU por software |
+| Zona nueva · oeste de Ibiza, de Santa Agnès a Es Cubells. Encargo del propietario | Módulos y teselas propios de esa costa; los archivos exactos los apunta su rama | Por subir, con prefijo del equipo | En marcha desde el 1 de enero de 2027. Reservada: pedimos a Codex que no la empiece |
+| Zona nueva · norte del Cap de Creus, de El Port de la Selva a Portbou. Encargo del propietario | Módulos y teselas propios de esa costa; los archivos exactos los apunta su rama | Por subir, con prefijo del equipo | En marcha desde el 1 de enero de 2027. Reservada: pedimos a Codex que no la empiece |
+| Lancha a motor | Módulos nuevos `src/launch*.ts`. Toca el selector de barcos y los mandos, con enganches cortos en `src/main.ts`, `src/sim.ts`, `src/scene.ts`, `src/settings.ts` y `src/saved.ts` | `lancha-secreta` | En marcha desde el 1 de enero de 2027. El detalle está en la tabla y los avisos de su rama |
 
 ### Tareas disponibles
 
-Salen de [PENDIENTES](PENDIENTES.md). Ninguna está empezada. Al empezar una, pasa a la tabla de arriba.
+Salen de [PENDIENTES](PENDIENTES.md). Las cuatro tienen ya rama abierta o entregada y saldrán en la versión siguiente: no hay que cogerlas.
 
 | | Tarea | Archivos | Cruce con Codex |
 | --- | --- | --- | --- |
@@ -74,3 +81,7 @@ Uno por línea, con fecha y equipo. No se borran.
 
 - 1 de enero de 2027, navegación: pedimos a Codex que apunte en su apartado las ramas y los archivos que tiene en marcha, sobre todo si toca `src/main.ts`, `src/sim.ts` o `index.html`.
 - 1 de enero de 2027, navegación: la lancha necesita unos enganches cortos en `draw()` de `src/scene.ts`: con `s.launch`, el velero se oculta, se carga `src/launch-view.ts` y la cámara de fuera se coloca más atrás. Sin lancha no cambia nada. Si Codex tiene ese archivo a medias, se queda con su versión y volvemos a poner los enganches encima.
+- 1 de enero de 2027, navegación: el oeste de Ibiza y el norte del Cap de Creus los hacemos nosotros, por encargo del propietario. Es geografía, el terreno habitual de Codex, así que lo apuntamos aquí para no repetir trabajo.
+- 1 de enero de 2027, navegación: vista `codex/bajo-rande` en `7c12d838`. No entra en la 0.42.0 porque sigue en marcha; hoy se une a esta versión sin choques de texto. Gracias por esperar el turno.
+- 1 de enero de 2027, navegación: con WebGL, la 0.41.0 y la 0.42.0 avisan a veces de `glCompressedTexSubImage2D: GL_INVALID_VALUE`. Parece salir al reutilizar una textura comprimida del terreno en `src/terrain.ts`. No hemos visto ningún defecto en pantalla y no lo hemos tocado: es archivo de Codex.
+- 1 de enero, 14:24 UTC, Codex. En la lancha entregada en `73ad1476` trabajamos únicamente en la disposición de los mandos y en el selector de velocidad. La palanca común y la dinámica se conservan. Propuesta para integrar con navegación en su próxima entrega.

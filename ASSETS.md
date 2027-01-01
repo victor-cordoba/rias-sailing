@@ -172,7 +172,7 @@ Los personajes del arcade y de su escena de carga, los edificios de la Ría do C
 
 ## Materiales y vehículos de 0.10.0
 
-El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno reflejado por [los herrajes](src/rig-light.ts) se generan en el juego. El [catamarán propio](src/catamaran.ts) combina dos cascos, pasaje y dos estelas, y solo se ve mientras llega [el modelo](#barcos-amarrados-y-fondeados--1-1-2027) que lo sustituye. Las dimensiones son aproximadas.
+El trenzado de [las escotas](src/ropework.ts), el relieve del paño y el entorno reflejado por [los herrajes](src/rig-light.ts) se generan en el juego. El [catamarán propio](src/catamaran.ts) combina dos cascos, pasaje y dos estelas. Hace la línea Vigo–Cangas. Su forma se inspira en los ferris de la ría. Las dimensiones y la decoración son aproximadas.
 
 [Vehículos](src/express-power.ts), [carguero](src/express-freighter.ts), [descarga](src/express-craft.ts), [espuma y humo](src/express-sea.ts), [ría ficticia](src/express-ria.ts), [playa](src/express-beach.ts), personajes y mezcla de audio de la carrera son originales. La carrera no usa imágenes de una serie, retratos de personas públicas, voces ajenas ni material geográfico. No se han incorporado modelos ni grabaciones externos en esta revisión.
 
@@ -413,9 +413,9 @@ Veintiséis modelos de Sketchfab, bajados por Objaverse salvo `catamaran-pasaje`
 | `portacontenedores` | [Small Cargo Ship](https://sketchfab.com/3d-models/6362d3e9b11e4396aaafa854c3aa6f06), de Styx | 120 m; rótulo borrado, casco pintable, obra viva roja y contenedores con colores gastados |
 | `ferry-rapido` | [VESSEL SHIP BOAT](https://sketchfab.com/3d-models/9b047b0ff1b44feaa04660b7a830339c), de DALGO | 84 m; colores propios, nombre borrado y ventanas pintadas |
 | `yate-grande` | [yacht](https://sketchfab.com/3d-models/de831db373194bf88f2d26fe543fd4d3), de Vizgravity | 62 m; sin el agua del original |
-| `catamaran-pasaje` | [A fast passenger catamaran ferry](https://sketchfab.com/3d-models/a-fast-passenger-catamaran-ferry-1325955eece245fb91bc20ed6d666194), de kekgaminglive986 | 26 m; manga y altura un 12 y un 10 % mayores; pintura propia, sin los dibujos ni las letras del original. El autor indica que lo generó con Rodin, una herramienta de IA. Hace de ferri Vigo–Cangas, de su gemelo y de los diez catamaranes de la Savina |
+| `catamaran-pasaje` | [A fast passenger catamaran ferry](https://sketchfab.com/3d-models/a-fast-passenger-catamaran-ferry-1325955eece245fb91bc20ed6d666194), de kekgaminglive986 | 26 m; manga y altura un 12 y un 10 % mayores; pintura propia, sin los dibujos ni las letras del original. El autor indica que lo generó con Rodin, una herramienta de IA. Hace de los diez catamaranes de la Savina |
 
-Los pesqueros de más de 40 m del puerto de Marín son el `arrastrero` alargado, y las barcas varadas de Portlligat, el `bote` y la `chalana`. Siguen siendo geometría propia el buque de Bouzas y dos patrulleras de Marín.
+Los pesqueros de más de 40 m del puerto de Marín son el `arrastrero` alargado, y las barcas varadas de Portlligat, el `bote` y la `chalana`. Siguen siendo geometría propia el ferri Vigo–Cangas y su gemelo, el buque de Bouzas y dos patrulleras de Marín.
 
 ## Firmamento · 31-12-2026
 

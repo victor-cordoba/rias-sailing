@@ -120,10 +120,6 @@ Leave Baiona and keep going north: Sanxenxo, Combarro, Ons, O Grove, Cambados, V
 | [![A cargo ship in the port of Marín](docs/localizaciones/img/barcos/marin-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) | [![A container ship under the cranes of Guixar](docs/localizaciones/img/barcos/guixar-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md) |
 | **Marín** and its cargo ships | **Guixar**, the container quay in Vigo |
 
-[![A passenger catamaran crosses the ría with Vigo behind](docs/localizaciones/img/barcos/ferri-cangas-ahora.jpg)](docs/localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-pasaje)
-
-You will also meet the catamaran on the **Vigo–Cangas** line.
-
 ## Cap de Creus and Ibiza
 
 [![A J/80 sails towards Es Vedrà at sunset](docs/localizaciones/img/eivissa/portada.jpg)](https://sailing.victorcordoba.com/?mapa=eivissa)

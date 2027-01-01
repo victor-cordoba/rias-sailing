@@ -176,9 +176,9 @@ Y la 0.42.0:
 - **Once zonas de tiempo real** de Vigo a Muros. Caben en la misma llamada a MeteoGalicia, así que seguimos pidiendo el parte una sola vez al día.
 - **Estima, enfilaciones y mareas**, tres lecciones más para la carta del PER. Un alumno simulado las hizo enteras, también equivocándose.
 - **El spinnaker se guarda con la partida** y sale en la repetición. Al probarlo apareció otro fallo: la barra de la repetición no hacía caso al dedo.
-- **[Catamaranes de pasaje](localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-pasaje)** en la línea Vigo–Cangas y en la Savina, con un modelo que trajo Víctor.
+- **[Catamaranes de pasaje en la Savina](localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-la-savina)**, con un modelo que trajo Víctor. También lo probamos en la línea Vigo–Cangas, pero el ferri de antes se parece más al de verdad y ahí sigue.
 
-![Un catamarán de pasaje cruza la ría con Vigo al fondo](localizaciones/img/barcos/ferri-cangas-ahora.jpg)
+![Los catamaranes del puerto de la Savina](localizaciones/img/barcos/savina-ahora.jpg)
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
