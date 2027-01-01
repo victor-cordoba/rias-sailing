@@ -18,6 +18,8 @@ El punto de vista condiciona cuánto monte se ve bajo el tablero. En el [primer 
 
 [Comparar las dos alturas con el mismo encuadre](revisiones/rande-cotas/). Las torres, los tirantes y el balizamiento ya parten de la cota revisada.
 
+[Repetir la toma a la hora de la foto](revisiones/rande-reflejos/). El nuevo ensayo separa el efecto de la posición del sol de la corrección del rizado a ras de agua.
+
 <details>
 <summary>Cómo se ha estimado el encuadre y qué queda por verificar</summary>
 
