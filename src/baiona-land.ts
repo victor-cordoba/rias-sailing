@@ -1,6 +1,7 @@
 import {noise} from './noise.ts'
 import {paseoRows} from './paseo.ts'
 import {paseoLevel} from './paseo-site.ts'
+import {matas} from './monterreal-acabado-mato.ts'
 
 // Approximate bands read in public/geodata/ria.webp at 16 m/px. The atlas
 // resolves woods, rock and built-up areas, not individual trees or plots.
@@ -61,4 +62,16 @@ export function buildBaionaLand(area:Area,height:Ground){
   }
   for(const {x,z,turn,k} of cars)area(x,z,turn).put([0xd9dbda,0x25292d,0x8e9497,0x7c2424,0x2c4a6b,0xc9c5ba][Math.floor(k*6)],0,top-.1,0,1,1,1,'car')
 
+  // Low scrub on the north face of Monterreal. Its footprint comes from
+  // the 2023 aerial photograph. Height is estimated from the local tone.
+  // Keep each crown rooted in the slope, even from the seaward side.
+  const heath=[0x64805e,0x818c69,0xa1a87c,0xb9ac74,0xd3b57b,0xe4c98c]
+  for(const [x,z,g] of matas){
+    const y=height(x,z),shade=Math.min(1,(126-g)/65),patch=noise(x/19,z/11)
+    const w=Math.min(4.8,2.07+1.81*shade+.48*patch+1.48*noise(x,z))
+    if(!(y>1.2&&dry(height,x,z,w*.66)))continue
+    const h=Math.min(3.75,w*(.36+.38*shade+.63*noise(z,x)**2))
+    const straw=.48*(1-shade)+.34*patch+.18*noise(x+1,z-1)
+    area(x,z,0).put(heath[Math.floor(straw*heath.length)],0,y+.23*h,0,w,h,w,'tree')
+  }
 }
