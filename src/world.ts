@@ -40,6 +40,8 @@ export type Far=Shore&{
   anchorages?:(Spot&{r:number,n:number})[],
   /** Piers with room for open boats only. */
   small?:(Spot&{r:number})[],
+  /** Beaches, x, z and radius, where no boulder is laid. */
+  sands?:readonly (readonly [number,number,number])[]
   /** Churches seen from the sea: plan, turn and heights in metres. */
   churches?:(Spot&{name:string,turn:number,length:number,width:number,height:number,tower:number,stone?:boolean})[],
   /** Places with their own relief of 2 m. */
