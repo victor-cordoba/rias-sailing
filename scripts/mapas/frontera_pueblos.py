@@ -24,6 +24,9 @@ from creus_frontera import TESELAS, cotas, francia
 from plantas import limpia, parte
 
 m, d = MAPAS['creus'], pathlib.Path(sys.argv[1])
+LISTAS = (*TESELAS, '1-0')
+# Alero más alto de un pueblo cuyos pinos tapan los tejados, en metros.
+TOPES = {}
 # x0, z0, x1, z1 de cada pueblo. Las mismas cajas están en src/creus-pueblos-site.ts.
 CAJAS = json.loads((pathlib.Path(__file__).parent / 'frontera-cajas.json').read_text())
 # Iglesia y hotel de Cerbère, estación, iglesia y cementerio de Portbou: src/creus-frontera.ts.
@@ -93,7 +96,7 @@ def pueblo(k, osm):
         h = alto[dentro(p, x0, z0, 1, alto.shape)]; h = h[h > 1.5]
         sube = float(np.percentile(h, 60)) if len(h) > 8 else 3.2 if p.area < 45 else 6
         # Una caseta al pie de un cortado toma la altura de la peña.
-        if p.area < 45: sube = min(sube, 4.5)
+        sube = min(sube, TOPES.get(k, 99), 4.5 if p.area < 45 else 99)
         c = p.representative_point(); f = foto[dentro(p, x0, z0, 2, foto.shape[:2])].astype('f4')
         if not len(f): f = np.array([[170, 130, 100]], 'f4')
         luz = f @ np.array([.3, .6, .1]); f = f[(luz >= np.percentile(luz, 35)) & (luz <= np.percentile(luz, 90))]
@@ -101,7 +104,7 @@ def pueblo(k, osm):
         visto = VISTAS[k].get(n); paleta = PINTURA[k]; pared = visto or paleta[int(dado(c.x, c.y) * len(paleta))]
         casas.append(dict(p=p, techo=tierra(k, c.x, c.y) + min(30, max(2.8, sube)), teja=color[0] - color[2] > 30, color=color, pared=pared, lados=(u, v) if np.hypot(*u) > np.hypot(*v) else (v, u)))
     # Las que OpenStreetMap no dibuja siguen con la planta de las casas generales (faltan.py).
-    for t in (*TESELAS, '1-0'):
+    for t in LISTAS:
         b = (m.salida / f'casas-{t}.bin').read_bytes(); tx, tz = m.esquina(t)
         for o in range(8, len(b), 10):
             X, Z, w, e, g, h, c = struct.unpack_from('<HHBBBBH', b, o); x, z, g = tx + X / 10, tz + Z / 10, g * math.pi / 256
@@ -169,12 +172,12 @@ def suelo():
         return np.clip((im - q.mean(0)) * np.minimum(1, g.std(0) / q.std(0)) * 1.15 + g.mean(0), 0, 255)
     n.cotas, n.aerea, n.tono = cota, aerea, tono; n.roca(d, 'cerbere')
 
-def copas(osm):
+def copas(osm, casas='frontera.json'):
     """Quita las copas que el vuelo puso encima de una casa o de una vía."""
-    plantas = [Polygon([(q[5][i] / 10, q[5][i + 1] / 10) for i in range(0, len(q[5]), 2)]).buffer(1) for l in json.loads((m.salida / 'frontera.json').read_text()).values() for q in l]
+    plantas = [Polygon([(q[5][i] / 10, q[5][i + 1] / 10) for i in range(0, len(q[5]), 2)]).buffer(1) for l in json.loads((m.salida / casas).read_text()).values() for q in l]
     plantas += [LineString([(p[i] / 10, p[i + 1] / 10) for i in range(0, len(p), 2)]).buffer(3.5) for _, _, p in vias(osm)]
     arbol = STRtree(plantas)
-    for t in (*TESELAS, '1-0'):
+    for t in LISTAS:
         f = m.salida / f'arboles-{t}.bin'; b = f.read_bytes(); tx, tz = m.esquina(t); l = [b[o:o + 6] for o in range(8, len(b), 6)]
         def fuera(q):
             X, Z = struct.unpack_from('<HH', q); return not len(arbol.query(Point(tx + X / 10, tz + Z / 10), 'intersects'))

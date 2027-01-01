@@ -22,12 +22,16 @@ Los sitios por los que se navega en **O Capitán do Carallo**, zona a zona: la f
 <td width="50%" valign="top"><a href="ibiza-formentera.md"><img src="img/eivissa/portada.jpg" alt="Ibiza y Formentera"></a><br><strong><a href="ibiza-formentera.md">Ibiza y Formentera</a></strong><br>La vuelta entera a Ibiza, con Es Vedrà, Dalt Vila y ses Salines, y Formentera</td>
 </tr>
 <tr>
+<td width="50%" valign="top"><a href="costa-brava.md"><img src="img/brava/portada.jpg" alt="Costa Brava"></a><br><strong><a href="costa-brava.md">Costa Brava</a></strong><br>De las Medes a Palamós, con las calas de Begur, Calella y Llafranc</td>
+<td width="50%" valign="top"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><a href="barcos-pantalanes-rocas.md"><img src="img/barcos/sanxenxo-ahora.jpg" alt="Barcos, pantalanes, rocas, suelo y fachadas"></a><br><strong><a href="barcos-pantalanes-rocas.md">Barcos, pantalanes, rocas, suelo y fachadas</a></strong><br>Lo que comparten todos los puertos, pueblos y acantilados</td>
 <td width="50%" valign="top"><a href="como-se-trabaja.md"><img src="../proceso/malla-vigo.jpg" alt="Cómo se trabaja una costa"></a><br><strong><a href="como-se-trabaja.md">Cómo se trabaja una costa</a></strong><br>Los pasos, las fuentes y lo que nos engañó</td>
 </tr>
 </table>
 
-## En tres mapas
+## En cuatro mapas
 
 | Mapa | Salidas | Cómo se entra |
 | --- | :---: | --- |

@@ -45,4 +45,5 @@ class Mapa:
 MAPAS = {m.nombre: m for m in (
     Mapa('creus', 42.285, 3.285, -16384, -20480, 6, 12, arriba=2),
     Mapa('eivissa', 38.92, 1.41, -22528, -24576, 11, 14),
+    Mapa('brava', 41.914, 3.176, -12288, -16384, 6, 7),
 )}
