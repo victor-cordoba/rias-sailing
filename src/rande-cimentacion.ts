@@ -21,18 +21,21 @@ type Point=[number,number,number]
 type Plan=[number,number]
 function geometry(bridge:T.Group,detail:boolean,obstacles?:Obstacle[]){
   const surface:number[]=[]
-  let poleX=0,poleZ=0
+  let poleX=0,poleZ=0,faceZ=0,scarZ=0
   const positions:number[]=[],colors:number[]=[]
   function triangle(a:Point,b:Point,c:Point,paint:T.Color,coat=0){
     // Centro en el plano del puente. Solo el plano superior recibe la
     // sombra corta de la baliza, nunca el fuste ni los chaflanes.
     const roof=+(a[1]===dolphinCrown&&b[1]===dolphinCrown&&c[1]===dolphinCrown)
-    if(detail)for(let i=0;i<3;i++)surface.push(poleX,poleZ,coat,roof)
+    if(detail)for(let i=0;i<3;i++){
+      if(coat<0)surface.push(faceZ,scarZ,coat,0)
+      else surface.push(poleX,poleZ,coat,roof)
+    }
     positions.push(...a,...b,...c)
     for(let j=0;j<3;j++)colors.push(paint.r,paint.g,paint.b)
   }
   const base=new T.Color(0xaaa79d),rimColor=new T.Color(0xc1bcb2)
-  const collar=new T.Color(0x72736e),stain=new T.Color(0x706e66)
+  const collar=new T.Color(0x72736e)
   const metal=new T.Color(0x66635c)
   for(const {x,z,beam,u,v} of dolphins){
     const direction=x<0?1:-1,sections=outline(beam)
@@ -42,6 +45,8 @@ function geometry(bridge:T.Group,detail:boolean,obstacles?:Obstacle[]){
     obstacles?.push({x:centre.x,z:centre.z,hull,radius:beam/2,top:dolphinCrown})
 
     const point=(u:number,v:number,y:number):Point=>[x+u*direction,y,z+v*direction]
+    faceZ=z
+    scarZ=z+(z>0?-.74:.74)*direction
     const axis=point(u,v,dolphinCrown)
     poleX=axis[0]
     poleZ=axis[2]
@@ -49,11 +54,14 @@ function geometry(bridge:T.Group,detail:boolean,obstacles?:Obstacle[]){
     for(const [aft,w] of sections)cap.push([-aft,-w])
     for(let j=sections.length-1;j>=0;j--)cap.push([-sections[j][0],sections[j][1]])
     function rim(plan:Plan[],y:number,factor=1){return plan.map(([u,v])=>point(u*factor,v*factor,y))}
-    function sides(a:Point[],b:Point[],paint:T.Color){
+    function sides(a:Point[],b:Point[],paint:T.Color,front=false){
       for(let i=0;i<a.length;i++){
         const j=(i+1)%a.length
-        triangle(a[i],a[j],b[j],paint)
-        triangle(a[i],b[j],b[i],paint)
+        // Al cerrar el contorno, la última cara mira al vano. La marca
+        // de la defensa retirada queda en el grano del propio hormigón.
+        const coat=front&&j===0?-1:0
+        triangle(a[i],a[j],b[j],paint,coat)
+        triangle(a[i],b[j],b[i],paint,coat)
       }
     }
     function cover(ring:Point[],paint:T.Color){
@@ -61,7 +69,7 @@ function geometry(bridge:T.Group,detail:boolean,obstacles?:Obstacle[]){
     }
 
     const bottom=rim(cap,neck),cornice=rim(cap,dolphinCrown-.125),roof=rim(cap,dolphinCrown,.978)
-    sides(bottom,cornice,base)
+    sides(bottom,cornice,base,true)
     sides(cornice,roof,rimColor)
     cover(roof,base)
     cover(bottom.reverse(),collar)
@@ -76,9 +84,9 @@ function geometry(bridge:T.Group,detail:boolean,obstacles?:Obstacle[]){
       triangle(face(a,lo),face(a,hi),face(b,hi),paint)
       triangle(face(a,lo),face(b,hi),face(b,lo),paint)
     }
-    const shift=z>0?-.74:.74
-    patch(shift-.53,shift+.53,.62,2.12,stain)
-    patch(-.032,.032,neck+.5,dolphinCrown-.16,metal)
+    // De cerca la junta se talla en la misma superficie. Sin solapes
+    // ni parpadeo de dos planos al mirar de canto con los prismáticos.
+    if(!detail)patch(-.032,.032,neck+.5,dolphinCrown-.16,metal)
     bridgeMark(point,triangle,u,v,x<0,detail)
   }
   const geometry=new T.BufferGeometry()
@@ -90,11 +98,11 @@ function geometry(bridge:T.Group,detail:boolean,obstacles?:Obstacle[]){
   return geometry
 }
 
-export function buildDolphins(bridge:T.Group,obstacles:Obstacle[],concrete:T.MeshStandardNodeMaterial){
+export function buildDolphins(bridge:T.Group,obstacles:Obstacle[],concrete:T.MeshStandardNodeMaterial,tile:T.DataTexture){
   concrete.vertexColors=true
   const distant=new T.Mesh(geometry(bridge,false,obstacles),concrete)
   distant.name='Rande · duques de alba'
-  const near=new T.Mesh(geometry(bridge,true),markFinish(concrete))
+  const near=new T.Mesh(geometry(bridge,true),markFinish(concrete,tile))
   near.name='Rande · defensas con escalas y ópticas'
   // Una única llamada en los dos niveles. La distancia al centro abarca
   // ambas márgenes y el zoom de los prismáticos devuelve el detalle.

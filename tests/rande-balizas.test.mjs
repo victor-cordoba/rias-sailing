@@ -113,3 +113,38 @@ test('Los cuatro halos usan los postes del modelo y el reloj de la partida',()=>
   night.update(false,camera,state,boat,.12,0,0)
   assert.equal(group.visible,false)
 })
+
+test('La junta queda en la cara del canal y las cuatro escalas acaban por encima del agua',()=>{
+  const bridge=buildRande(new T.Scene(),[]).structure
+  const {levels}=bridge.getObjectByName('Rande · cimentaciones')
+  const {position:p,randeMark:tag,normal:n}=levels[0].object.geometry.attributes
+  for(const {x,z} of dolphins){
+    const sign=x<0?1:-1
+    let face=0,bottom=Infinity,top=-Infinity
+    for(let i=0;i<p.count;i++){
+      const u=sign*(p.getX(i)-x),v=p.getZ(i)-z
+      if(Math.abs(u)>8||Math.abs(v)>7)continue
+      if(tag.getZ(i)<0){
+        face++
+        close(u,6.5)
+        close(n.getX(i),sign)
+        close(tag.getX(i),z)
+        close(tag.getY(i),z+(z>0?-.74:.74)*sign)
+      }
+      if(tag.getZ(i)===2&&u<-6.55){
+        bottom=Math.min(bottom,p.getY(i))
+        top=Math.max(top,p.getY(i))
+      }
+    }
+    assert.equal(face,6,'Dos triángulos de la cara principal')
+    close(bottom,1.42)
+    close(top,4.75)
+  }
+  // El árido, la pintura y el acero comparten el único mosaico del puente.
+  const tiles=new Set()
+  for(const {object} of levels){
+    object.material.colorNode.traverse(node=>{if(node.value?.isDataTexture)tiles.add(node.value)})
+  }
+  assert.equal(tiles.size,1)
+  assert.equal([...tiles][0].image.data.length,128*128*4)
+})

@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {attribute,float,materialColor,mix,normalLocal,normalView,positionLocal,smoothstep,vec2,vec3} from 'three/tsl'
+import {attribute,float,materialColor,mix,normalLocal,normalView,positionLocal,positionView,
+  select,smoothstep,texture,vec2,vec3} from 'three/tsl'
 import {rande} from './navigation.ts'
 import {dolphinCrown as top,lensHeight} from './rande-balizas-site.ts'
 import {sunShare,sunward} from './daylight.ts'
@@ -60,7 +61,9 @@ export function bridgeMark(point:Project,triangle:Triangle,u:number,v:number,nor
 
   // Escala en la cara de tierra. La de Domaio hacia San Simón se ve
   // de espaldas en la foto de 2021. Las otras tres se infieren del vuelo.
-  const back=-6.74
+  // En el recorte de mayo de 2021 quedan unos 35 píxeles de pared
+  // bajo los largueros de los 101 visibles. La altura es una estimación.
+  const back=-6.74,base=1.42
   function bar(x:number,y:number,z:number,length:number,r:number,axis:'u'|'v'|'y'){
     function end(t:number){
       const path:Ring=[]
@@ -75,17 +78,17 @@ export function bridgeMark(point:Project,triangle:Triangle,u:number,v:number,nor
     span(end(0),end(length),steel,2)
   }
   for(const side of [-.27,.27]){
-    bar(back,-.48,side,5.23,.041,'y')
+    bar(back,base,side,4.75-base,.041,'y')
     bar(back,4.72,side,.47,.04,'u')
     bar(back+.47,top,side,.64,.04,'y')
-    for(const h of [.23,1.95,3.87])bar(back,h,side,.26,.032,'u')
+    for(const h of [1.58,2.78,3.98])bar(back,h,side,.26,.032,'u')
   }
-  for(let i=0;i<16;i++)bar(back,-.42+i*.30,-.27,.54,.029,'v')
+  for(let i=0;i<11;i++)bar(back,base+.11+i*.30,-.27,.54,.029,'v')
 }
 
 // La luz rasante cambia de dirección con el cielo. El borde de penumbra
 // se abre al alejarse del pie de la baliza. El agua conserva su propia luz.
-export function markFinish(base:T.MeshStandardNodeMaterial){
+export function markFinish(base:T.MeshStandardNodeMaterial,tile:T.DataTexture){
   const m=new T.MeshStandardNodeMaterial({vertexColors:true})
   const cut=attribute('randeMark','vec4')
   const post=smoothstep(.5,.9,cut.z),steel=smoothstep(1.5,1.9,cut.z)
@@ -99,13 +102,40 @@ export function markFinish(base:T.MeshStandardNodeMaterial){
   const cover=smoothstep(.5,h.mul(.28).add(.76),distance).oneMinus()
     .mul(sunShare).mul(normalLocal.y.max(0)).mul(cut.w)
   const ao=smoothstep(.45,1.15,delta.length()).oneMinus().mul(cut.w)
+  // La tercera lectura del mismo mosaico tiene escala de poste. En la
+  // fachada del canal cut.xy trae la junta y el eje de la antigua defensa.
+  const y=positionLocal.y,z=positionLocal.z
+  const side=select(normalLocal.x.abs().greaterThan(normalLocal.z.abs()),z,positionLocal.x)
+  const face=select(normalLocal.y.abs().greaterThan(.8),positionLocal.xz,vec2(side,y))
+  const grain=texture(tile,face.div(1.67))
+  const wash=grain.g.sub(.5),pit=grain.r.sub(.5)
+  const near=smoothstep(68,165,positionView.length()).oneMinus()
+  const front=smoothstep(-.9,-.5,cut.z).oneMinus()
+  const seam=smoothstep(.016,.044,z.sub(cut.x).abs().add(pit.mul(.012))).oneMinus()
+  const edge=wash.mul(.22).add(pit.mul(.11))
+  const scar=smoothstep(.34,.68,z.sub(cut.y).abs().add(edge)).oneMinus()
+    .mul(smoothstep(.47,.78,y.add(edge))).mul(smoothstep(1.89,2.22,y.add(edge)).oneMinus())
+  const stain=scar.mul(wash.mul(.36).add(.34)).add(seam.mul(.62)).mul(front).mul(near).clamp(0,.82)
   const stone=vec3(base.colorNode!).mul(cover.mul(-.61).add(1)).mul(ao.mul(-.43).add(1))
-  // Desgaste desigual en la falda de pintura y la costura inferior.
-  const clean=smoothstep(top+.22,top+.74,positionLocal.y)
-  const finish=materialColor.rgb.mul(clean.mul(.19).add(.81))
+    .mul(stain.oneMinus())
+
+  // Marcas verticales de escorrentía y sal junto a la peana. El acero
+  // de la escala va separado del esmalte. Las estrías de la lente
+  // desaparecen con la distancia antes de producir bandas de muaré.
+  const heel=y.sub(top).add(wash.mul(.29)).add(pit.mul(.09))
+  const baseDirt=smoothstep(.16,.72,heel).oneMinus()
+  const lip=smoothstep(1.94,2.16,heel)
+  const weather=wash.mul(.31).add(pit.mul(.18)).sub(baseDirt.mul(.28)).sub(lip.mul(.15))
+  const salt=smoothstep(.17,.39,heel).mul(smoothstep(.38,.61,heel).oneMinus())
+    .mul(smoothstep(-.16,.34,wash)).mul(steel.oneMinus()).mul(near)
+  const rings=y.sub(lensHeight).mul(314.159).cos().mul(glass)
+    .mul(smoothstep(3,12,positionView.length()).oneMinus())
+  const tone=mix(weather,wash.mul(.15).add(pit.mul(.09)),steel)
+  const finish=materialColor.rgb.mul(tone.add(1).add(rings.mul(.22))).add(vec3(.12,.088,.051).mul(salt))
   m.colorNode=mix(stone,finish,post)
   m.normalNode=mix(vec3(base.normalNode!),normalView,post).normalize()
-  m.roughnessNode=mix(float(base.roughnessNode!),float(.53).sub(steel.mul(.16)).sub(glass.mul(.2)),post)
+  const rough=float(.51).sub(steel.mul(.14)).sub(glass.mul(.19)).add(pit.mul(.24)).sub(rings.mul(.048))
+  m.roughnessNode=mix(float(base.roughnessNode!),rough.clamp(.12,.8),post)
   m.metalnessNode=steel.mul(.65).mul(glass.oneMinus())
   return m
 }

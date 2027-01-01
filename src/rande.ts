@@ -211,7 +211,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
     return mesh
   }
   batch(pierSection(),piers,finishes.concrete).name='Rande · hormigón de las pilas'
-  buildDolphins(bridge,obstacles,finishes.concrete)
+  buildDolphins(bridge,obstacles,finishes.concrete,finishes.tile)
   batch(unit,boxes,railFinish(unit,boxes))
   // Un lote para los dos planos de tirantes y los manguitos. La potencia
   // nula mantiene el acero original más rugoso y sin emisión nocturna.
