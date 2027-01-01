@@ -3,6 +3,8 @@ import {coach} from './assistance.ts'
 import {fleet} from './fleet.ts'
 import {crossingTraffic} from './guide.ts'
 import {felt,funnel,puffs,shelter} from './lee.ts'
+import {keepKite,readKite} from './kite-kept.ts'
+import type {Kite} from './kite-trim.ts'
 import type {Obstacle} from './navigation.ts'
 import {beatAngle} from './polar.ts'
 import {apparent,rad,signed,start,step,wrap,type State} from './sim.ts'
@@ -279,14 +281,14 @@ function advance(r:Rival,wind:typeof breeze,others:readonly State[],all:readonly
 const sea=['x','z','heading','speed','yaw','heel','boom','leeway','sway','time','chop','chopFrom'] as const
 const crew=['steerTo','room','hold','dodge'] as const
 type Tally=Omit<Progress,'finish'>&{finish:number|null}
-export type RaceLog={player:Tally,rivals:{s:Record<typeof sea[number],number>,p:Tally,crew:Record<typeof crew[number],number>}[]}
+export type RaceLog={player:Tally,rivals:{s:Record<typeof sea[number],number>,p:Tally,crew:Record<typeof crew[number],number>,kite?:Kite}[]}
 const numbers=<K extends string>(from:Record<K,number>,keys:readonly K[])=>
   Object.fromEntries(keys.map(k=>[k,from[k]])) as Record<K,number>
 const tally=(p:Progress):Tally=>({...p,finish:Number.isFinite(p.finish)?p.finish:null})
 const recount=(p:Tally):Progress=>({leg:p.leg,finish:p.finish??Infinity,recall:!!p.recall,missed:!!p.missed,rounding:p.rounding,penalty:p.penalty>0?p.penalty:0})
 export function raceLog(race:Pick<Regatta,'player'|'rivals'>):RaceLog{
   return {player:tally(race.player),
-    rivals:race.rivals.map(r=>({s:numbers(r.s,sea),p:tally(r.p),crew:numbers(r,crew)}))}
+    rivals:race.rivals.map(r=>({s:numbers(r.s,sea),p:tally(r.p),crew:numbers(r,crew),kite:keepKite(r.s.kite)}))}
 }
 export function validLog(log:unknown):log is RaceLog{
   const v=log as RaceLog
@@ -301,9 +303,10 @@ export function lineUp(log?:RaceLog,air=openAir){
     Object.assign(rivals[i].s,old.s)
     Object.assign(rivals[i],old.crew)
     rivals[i].p=recount(old.p)
-    // The sail itself is not kept: a crew on a reach comes back with it set.
-    const {s,c}=rivals[i]
-    if(flown(rivals[i],180))s.kite={up:true,hoist:1,fill:1,side:-Math.sign(apparent(s,{...c,...air(s,s.time)}).angle)||1}
+    // Races saved before the sail was kept: a crew on a reach has it set.
+    const {s,c}=rivals[i],kite=readKite(old.kite)
+    if(kite)s.kite=kite
+    else if(flown(rivals[i],180))s.kite={up:true,hoist:1,fill:1,side:-Math.sign(apparent(s,{...c,...air(s,s.time)}).angle)||1}
   })
   const {arm,radius}=fleet.j80
   const contacts:Obstacle[]=pins.map(({x,z})=>({x,z,radius:.65}))

@@ -8,7 +8,7 @@ const plain=['x','z','speed','yaw','heel','boom','leeway','sway','time','chop','
 const angles=['heading','chopFrom'] as const
 const trims=['tiller','sheet','wind'] as const
 const rivalKeys=['x','z','speed','heel','boom','jibBack','time'] as const
-const own=plain.length+angles.length+trims.length+1+7,each=rivalKeys.length+2
+const own=plain.length+angles.length+trims.length+1+7,each=rivalKeys.length+5
 export const every=6
 
 export function logbook(minutes=6,crews=3){
@@ -39,6 +39,7 @@ export function logbook(minutes=6,crews=3){
       for(const k of rivalKeys)data[n++]=r.s[k]
       data[n++]=r.s.heading
       data[n++]=r.c.tiller
+      data[n++]=r.s.kite.hoist;data[n++]=r.s.kite.fill;data[n++]=r.s.kite.side
     })
     hands[head]=s.hiker
     head=(head+1)%room
@@ -70,6 +71,8 @@ export function logbook(minutes=6,crews=3){
       for(const k of rivalKeys)r.s[k]=line()
       r.s.heading=arc()
       r.c.tiller=line()
+      // A new object: the race still holds the sail to go back to.
+      r.s.kite={...r.s.kite,hoist:line(),fill:line(),side:line()}
     })
   }
   return {write,read,clear,get length(){return Math.max(0,count-1)*every/60}}

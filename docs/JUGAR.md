@@ -63,7 +63,7 @@ Si largas tarde, el foque se acuartela y frena. Si largas pronto, flamea antes d
 
 ### Repetición y barco fantasma
 
-**Ver repetición**, en el menú del logo y al terminar la regata, vuelve a pasar lo navegado: hasta seis minutos. Puedes mover la barra, ir de ×0,25 a ×4, girar la cámara o subir a bordo. Al salir, el barco sigue donde estaba.
+**Ver repetición**, en el menú del logo y al terminar la regata, vuelve a pasar lo navegado: hasta seis minutos. Puedes mover la barra, ir de ×0,25 a ×4, girar la cámara o subir a bordo. En la regata se ve también cuándo iza y arría el spinnaker cada rival. Al salir, el barco sigue donde estaba.
 
 Tu mejor regata queda guardada en el dispositivo. En la siguiente navega a tu lado un barco translúcido que repite aquella marca. No choca ni quita viento. Se quita en **Ajustes → Juego → Barco fantasma en regata**.
 
@@ -162,7 +162,7 @@ El J/80 y el Oceanis también tienen **Vela** en Ajustes: la Clásica o la de Re
 
 En navegación libre y en la regata, con el J/80, toca **Izar spinnaker** junto a la caña. Primero sale el botalón y después sube la vela, en unos ocho segundos. El J/80 lleva un spinnaker asimétrico: no usa tangón, y al trasluchar la vela pasa por delante de la proa. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos y las prácticas no se usa. Las fuerzas son aproximadas.
 
-En **Ajustes → Barco → Spinnaker** eliges el dibujo de la vela: Sol de Cíes (el de serie), Cruz de Santiago, A Pinta, Polbo, Marejada o Verbena. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
+En **Ajustes → Barco → Spinnaker** eliges el dibujo de la vela: Sol de Cíes (el de serie), Cruz de Santiago, A Pinta, Polbo, Marejada o Verbena. Solo cambia el aspecto, y el juego recuerda el último. Si cierras el juego con el spinnaker izado, al seguir la partida sigue izado. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
 
 ### Vuelco en vela ligera
 
