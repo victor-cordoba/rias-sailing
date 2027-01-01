@@ -8,9 +8,9 @@ All 1055 commits up to 1 January 2027, with 0.43.0 released, UTC times. The firs
 
 ## La 0.43.0 · Version 0.43.0
 
-Los 34 commits de A Voadora, la palanca del motor, el amarre en plena travesía, el fondeo por popa y el PER. Los dos primeros cierran la 0.42.0.
+Los 34 commits de A Voadora, la palanca del motor, el amarre en plena travesía, el fondeo por popa y el PER. Dos de ellos cierran la 0.42.0.
 
-The 34 commits behind A Voadora, the engine lever, mooring in mid-trip, anchoring from the stern and the PER lessons. The first two wrap up 0.42.0.
+The 34 commits behind A Voadora, the engine lever, mooring in mid-trip, anchoring from the stern and the PER lessons. Two of them wrap up 0.42.0.
 
 <details>
 <summary><strong>0.43.0</strong> · 34 commits · 01/01 11:45 → 01/01 15:41</summary>
