@@ -10,7 +10,7 @@ import {localServer} from './rande-video-server.mjs'
 import {rendered} from './rande-imagen.mjs'
 import {prepareSkipperCheck} from './rande-tripulante.mjs'
 
-const {COTO,INMERSION,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADAS='4',ASENTAR='148',SIZE}=process.env
+const {COTO,REVOCOS,INMERSION,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADAS='4',ASENTAR='148',SIZE}=process.env
 const points=new URL(COTO==='1'?'rande-cargadero-vistas.json':'../../docs/pruebas/bajo-rande/puntos.json',import.meta.url)
 const shots=JSON.parse(await readFile(points,'utf8'))
 if(process.env.MONTERREAL==='1')Object.assign(shots,(await import('./rande-monterreal.mjs')).vistas)
@@ -68,13 +68,13 @@ try{
   })
   page.on('response',r=>{
     if(r.status()>=400)errors.push(r.status()+' '+r.url())
-    if(r.url().includes('/geodata/coto-'))maps.push(r.url().split('/').pop())
+    if(r.url().includes(REVOCOS==='1'?'/geodata/salgueiron-':'/geodata/coto-'))maps.push(r.url().split('/').pop())
   })
   await page.route('**/puntos?*',r=>r.fulfill({contentType:'text/html',body:
     '<!doctype html><link rel="icon" href="data:,"><style>body{margin:0}</style><title>Puntos de la ría</title><body></body>'}))
   await page.goto(server.url+'puntos?mapa=rias&mirada=libre')
   await page.evaluate(prepareSkipperCheck)
-  const backend=await page.evaluate(async quality=>{
+  const backend=await page.evaluate(async ({quality,inspectCoats})=>{
     const [{makeScene},S,{presets},{minutesOf},{groundAt}]=await Promise.all([
       import('/src/scene.ts'),import('/src/sim.ts'),import('/src/sky-studies.ts'),import('/src/carta.ts'),import('/src/seabed.ts')])
     const {sheets,awayFromTile}=await import('/src/sheets.ts')
@@ -198,22 +198,27 @@ try{
       const image=save?env.canvas.toDataURL('image/jpeg',.94):undefined
       if(cam.far!==58000||env.scene.fogNode!==fog||env.scene.getObjectByName('Inmersión')?.visible)throw Error('No se ha recuperado la cámara al salir del agua')
       const crew=onboard||bow?skipper():undefined
+      const sheds=[]
+      if(save&&inspectCoats)env.scene.traverseVisible(m=>{
+        if(m.isInstancedMesh&&m.material.name.startsWith('Salgueirón · '))sheds.push([m.material.name,m.count])
+      })
       return {image,...frame,interfaces:save&&shot.sobreOla!==undefined?tracePort():undefined,
         depthBelowWave:shot.sobreOla===undefined?undefined:env.listener.depthBelowWave,
         seabed:save?groundAt(cam.position.x,cam.position.z,env.tide.level):undefined,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
         wind:w.wind,from:w.from,sheet:w.sheet,level:env.tide.level,tiles:env.loaded(),homes:census(),canopy:save?canopy():undefined,stats:env.stats(),
-        crew,waiting:!!crew&&!crew.ready,lod:terminal?.getCurrentLevel(),
+        crew,sheds,waiting:!!crew&&!crew.ready,lod:terminal?.getCurrentLevel(),
         finish:terminal?.getObjectByName('Cajones')?.material?.type}
     }
     return env.backend
-  },+CALIDAD)
+  },{quality:+CALIDAD,inspectCoats:REVOCOS==='1'})
   assert.equal(backend,renderer)
   console.log(revision,renderer,width,height)
-  if(COTO==='1'){
+  if(COTO==='1'||REVOCOS==='1'){
+    assert.ok(COTO!=='1'||REVOCOS!=='1')
     // Pose a distant camera first, with the same game and no map cache.
     await page.evaluate(()=>{window.pose({ojo:[150,3,-60],mira:[-4544,3,-1450]});window.capture(false)})
     await page.waitForLoadState('networkidle')
-    assert.deepEqual(maps,[],'Los mapas de Coto Wagner se pidieron desde el Náutico')
+    assert.deepEqual(maps,[],'Se han pedido mapas de detalle desde el Náutico')
   }
   let previousPort=false
   for(const name of names.length?names:Object.keys(shots)){
@@ -248,6 +253,11 @@ try{
       assert.equal(new Set(maps).size,5)
       assert.equal(maps.length,5,'Un mapa se descargó dos veces')
       assert.equal(info.finish,'MeshStandardNodeMaterial')
+    }
+    if(REVOCOS==='1'){
+      assert.equal(maps.length,4,'Deben llegar los cuatro mapas una sola vez')
+      assert.equal(new Set(maps).size,4)
+      assert.deepEqual(info.sheds.sort(),[['Salgueirón · placas acanaladas',10],['Salgueirón · revoco',4]])
     }
     await rendered(page,join(out,name+'.jpg'),image,shot.sobreOla!==undefined)
     await writeFile(join(out,name+'.json'),JSON.stringify({name,revision,pending,renderer,width,height,
