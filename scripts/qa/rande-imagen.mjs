@@ -3,15 +3,18 @@
 import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-export async function inspectFrame(page,bytes){
-  return page.evaluate(async encoded=>{
+export async function inspectFrame(page,bytes,whole=false){
+  return page.evaluate(async ({encoded,whole})=>{
     const source=Uint8Array.from(atob(encoded),v=>v.charCodeAt(0))
     const frame=await createImageBitmap(new Blob([source],{type:'image/jpeg'}))
     const canvas=document.createElement('canvas')
     canvas.width=64
     canvas.height=30
     const g=canvas.getContext('2d',{willReadFrequently:true})
-    g.drawImage(frame,frame.width*.27,frame.height*.315,frame.width*.45,frame.height*.32,0,0,64,30)
+    // A submerged close-up can fill the central strip with the smooth
+    // underside of a single wave. For that HUD-free shot take the whole frame.
+    if(whole)g.drawImage(frame,0,0,64,30)
+    else g.drawImage(frame,frame.width*.27,frame.height*.315,frame.width*.45,frame.height*.32,0,0,64,30)
     frame.close()
     const pixels=g.getImageData(0,0,64,30).data
     let n=0,sum=0,sq=0
@@ -24,14 +27,14 @@ export async function inspectFrame(page,bytes){
       n++
     }
     return {colours:colours.size,contrast:+Math.sqrt(Math.max(0,sq/n-(sum/n)**2)).toFixed(2)}
-  },bytes.toString('base64'))
+  },{encoded:bytes.toString('base64'),whole})
 }
 // On the headless Vulkan/SwiftShader combination a compositor screenshot
 // can lose only the canvas. Read it before presentation, keeping this check
 // separate from the real WebGL 2 screenshot with the touch controls.
-export async function rendered(page,path,url){
+export async function rendered(page,path,url,whole=false){
   const bytes=Buffer.from(url.split(',')[1],'base64')
-  const {colours,contrast}=await inspectFrame(page,bytes)
+  const {colours,contrast}=await inspectFrame(page,bytes,whole)
   console.log(path,'lienzo 3D sin mandos',colours,contrast)
   await writeFile(path,bytes)
   assert.ok(colours>=12&&contrast>3,'Lienzo sin escena en '+path)
