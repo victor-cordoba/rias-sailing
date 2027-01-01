@@ -15,7 +15,7 @@
 <p align="center">Touch screen, mouse or keyboard. Nothing to install. The game itself is in Spanish.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.47.0 · 4 boats · 151 starting points · 8 guided trips"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota-en.svg" width="440" alt="Repository version 0.48.0 · 4 boats · 151 starting points · 8 guided trips"></a>
 </p>
 
 <p align="center">
@@ -99,9 +99,9 @@ At the end of the boat list, in **Ajustes → Barco** (Settings → Boat), somet
 
 There is no damage and nothing breaks. If you hit the shore, pull the lever back, turn round and carry on. It is there to see the whole coast quickly, not to race.
 
-**In testing · Patrón.** Steer with one finger on the rim of the wheel in the middle of the screen. Sliding over the hub keeps your turn steady. Tap **Limitador** above the throttle with your other thumb. Pick a speed limit to close the menu. The throttle stays where you left it. After a head-on collision, [lift your finger and take hold again](docs/revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca) to shift out of neutral. [Watch the turn with sound](docs/revisiones/voadora-patron/virada.mp4) · 9 s.
+**From the Patrón camera.** Steer with one finger on the rim of the wheel in the middle of the screen. Sliding over the hub keeps your turn steady. Tap **Limitador** above the throttle with your other thumb. Pick a speed limit to close the menu. The throttle stays where you left it. After a head-on collision, [lift your finger and take hold again](docs/revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca) to shift out of neutral. [Watch the turn with sound](docs/revisiones/voadora-patron/virada.mp4) · 9 s.
 
-| [Real helm at Interboot](https://commons.wikimedia.org/?curid=139942975) | [On board A Voadora in the test build](docs/revisiones/voadora-patron/) |
+| [Real helm at Interboot](https://commons.wikimedia.org/?curid=139942975) | [On board A Voadora in the game](docs/revisiones/voadora-patron/) |
 | --- | --- |
 | [![Paired steel spokes and a throttle on the right](docs/revisiones/voadora-mandos/interboot.jpg)](https://commons.wikimedia.org/?curid=139942975) | [![Centred wheel and the three speed limits above the throttle](docs/revisiones/voadora-patron/acabado/patron-palanca.webp)](docs/revisiones/voadora-patron/acabado/patron-palanca.webp) |
 
@@ -144,7 +144,7 @@ Downwind to the Cíes islands, spinnaker up and the sun dropping behind them.
 | :---: | :---: |
 | The mussel rafts of **Aldán** | The **Náutico de Vigo** |
 
-**In testing near the bridge.** On the way to San Simón, look to starboard as you clear the bridge. [The two spans of the Alemán ore loader](docs/revisiones/rande-aleman/#entre-los-árboles-de-redondela) stand out among the trees on the Redondela shore.
+**Near the bridge.** On the way to San Simón, look to starboard as you clear the bridge. [The two spans of the Alemán ore loader](docs/revisiones/rande-aleman/#entre-los-árboles-de-redondela) stand out among the trees on the Redondela shore.
 
 The terrain and aerial photos are real data. You can also sail around Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, the river Lagares, Toralla, O Vao, Canido, Panxón and Monteferro.
 

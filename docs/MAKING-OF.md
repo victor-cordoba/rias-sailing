@@ -205,9 +205,9 @@ Víctor wanted a half-hidden, funny mode: a speedboat to see the whole coast qui
 4. **It does not break.** No damage, no failures. It stops against the shore and you back out.
 5. **The tarpaulin is 3D too.** The program drops a cloth over the boat, lashes it down and takes the photo for the card.
 
-**At the helm, in testing.** The skipper steers with the same wheel we see from outside. The handholds rotate with the rim. We keep the centre of each touch fixed until the finger lifts, so a wave cannot turn the wheel for you. A two-pixel slide across the centre used to register as half a turn. Now [the wheel holds its angle across the hub](revisiones/voadora-patron/#cuando-el-dedo-cruza-el-centro) until you steer on the rim again. The speed limit pops up above the throttle, leaving the water ahead in view. A hard impact put the throttle in neutral while the finger still held its old position. [Moving one pixel called for nearly 40 knots again](revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca). The impact now releases the grip and the next touch starts in neutral. [How we checked the wheel position and two-finger steering](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
+**At the helm, in 0.48.0.** The skipper steers with the same wheel we see from outside. The handholds rotate with the rim. We keep the centre of each touch fixed until the finger lifts, so a wave cannot turn the wheel for you. A two-pixel slide across the centre used to register as half a turn. Now [the wheel holds its angle across the hub](revisiones/voadora-patron/#cuando-el-dedo-cruza-el-centro) until you steer on the rim again. The speed limit pops up above the throttle, leaving the water ahead in view. A hard impact put the throttle in neutral while the finger still held its old position. [Moving one pixel called for nearly 40 knots again](revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca). The impact now releases the grip and the next touch starts in neutral. [How we checked the wheel position and two-finger steering](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
 
-| [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [The test build on the ría](revisiones/voadora-patron/acabado/) |
+| [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [In the game, on the ría](revisiones/voadora-patron/acabado/) |
 | --- | --- |
 | [![Rubber rim, stitching and wet steel](revisiones/voadora-patron/acabado/pespunte-interboot.webp)](https://commons.wikimedia.org/?curid=139942975) | [![The stitching and moving highlights on the spokes](revisiones/voadora-patron/acabado/acero-mesa.webp)](revisiones/voadora-patron/acabado/acero-mesa.webp) |
 
@@ -570,7 +570,7 @@ There are many more comparisons, area by area, in [Locations (in Spanish)](local
 
 The Alemán ore loader was missing on the way to San Simón, just beyond Rande bridge. [Aerial photographs from 2014 to 2024](revisiones/rande-aleman/medidas.md) gave us the direction of the beams. The view from the water showed how the legs splay out and how daylight passes through both spans.
 
-| Redondela in 2014 | View from the water in the test build |
+| Redondela in 2014 | In the game, from the water |
 | --- | --- |
 | [![The ore loader and the motorway behind it](revisiones/rande-aleman/cargadero-6.jpg)](https://commons.wikimedia.org/?curid=30588901) | [![The same side of the structure with the wider bridge behind it](revisiones/rande-aleman/costado.jpg)](revisiones/rande-aleman/) |
 

@@ -73,8 +73,10 @@ A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une l
 *Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.*
 
 | Instante | Problema y causa | Solución | Evidencia y estado |
+| --- | --- | --- | --- |
 | 27 s · hacia el sur desde el canal | Faltaba el cuerpo del cargadero, entre el puente y Meirande. | Situar dos vanos sobre el relieve con las medidas de las ortofotos y comprobar los apoyos en Blender. | [Desde tres alturas de ojo](revisiones/rande-aleman/#entre-los-árboles-de-redondela). Ajuste escénico de altura con incertidumbre de unos 1,5 m. |
-| 27 s · vuelo a 86 m | Una copa cruzaba el tablero y otras podían invadir las patas al girar. | En `851f54fe`, separar dos árboles y reducir la anchura de dos matas, después del reparto. | [Antes y después](revisiones/rande-aleman/#una-rama-sobre-el-hormigón). Seis vistas con cada motor sin errores. Aún se aprecian copas de canto en picado. |
+| 27 s · vuelo a 86 m | Una copa cruzaba el tablero y otras podían invadir las patas al girar. | En `851f54fe`, separar dos árboles y reducir la anchura de dos matas, después del reparto. | [Antes y después](revisiones/rande-aleman/#una-rama-sobre-el-hormigón). Seis vistas con cada motor sin errores. Las copas de canto se corrigen en la 0.48.0. |
+| 27 s · vuelo a 86 m | Los árboles son planos verticales que giran hacia el ojo. En picado solo se veía el filo. | En `src/trees.ts`, a partir de 20° de elevación el plano se recuesta sobre el centro de la copa, hasta 55°. | [El mismo vuelo, antes y después](revisiones/rande-aleman/#las-copas-desde-el-aire). Desde el agua, la toma no cambia. |
 
 ## El Láser y los prismáticos en la 0.47.0
 

@@ -15,7 +15,7 @@
 <p align="center">Con pantalla táctil, ratón o teclado. Sin instalar nada.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.47.0 del repositorio · 4 veleros · 151 salidas · 8 paseos"></a>
+  <a href="CHANGELOG.md"><img src="docs/portada/flota.svg" width="440" alt="Versión 0.48.0 del repositorio · 4 veleros · 151 salidas · 8 paseos"></a>
 </p>
 
 <p align="center">
@@ -97,9 +97,9 @@ Al final de la lista de barcos, en **Ajustes → Barco**, hay un bulto tapado co
 
 No hay daños ni averías. Si das contra la orilla, palanca atrás, media vuelta y a seguir. Sirve para ver la costa entera deprisa, no para regatear.
 
-**En pruebas · Patrón.** Lleva el volante del centro de la pantalla con un dedo sobre el aro. Si rozas el centro, mantienes el giro. Con el otro pulgar, toca **Limitador** encima de la palanca. Al elegir un tope se recoge el menú. La palanca sigue donde la dejaste. Tras un choque frontal, [vuelve a cogerla](docs/revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca) para salir de punto muerto. [Ver el giro con sonido](docs/revisiones/voadora-patron/virada.mp4) · 9 s.
+**Desde la cámara Patrón.** Lleva el volante del centro de la pantalla con un dedo sobre el aro. Si rozas el centro, mantienes el giro. Con el otro pulgar, toca **Limitador** encima de la palanca. Al elegir un tope se recoge el menú. La palanca sigue donde la dejaste. Tras un choque frontal, [vuelve a cogerla](docs/revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca) para salir de punto muerto. [Ver el giro con sonido](docs/revisiones/voadora-patron/virada.mp4) · 9 s.
 
-| [Puesto real en Interboot](https://commons.wikimedia.org/?curid=139942975) | [A bordo de A Voadora en la versión de prueba](docs/revisiones/voadora-patron/) |
+| [Puesto real en Interboot](https://commons.wikimedia.org/?curid=139942975) | [A bordo de A Voadora en el juego](docs/revisiones/voadora-patron/) |
 | --- | --- |
 | [![Radios dobles de acero y palanca a la derecha](docs/revisiones/voadora-mandos/interboot.jpg)](https://commons.wikimedia.org/?curid=139942975) | [![Volante centrado y los tres topes desplegados sobre la palanca](docs/revisiones/voadora-patron/acabado/patron-palanca.webp)](docs/revisiones/voadora-patron/acabado/patron-palanca.webp) |
 
@@ -142,7 +142,7 @@ De popa hacia las Cíes, con el spinnaker arriba y el sol cayendo detrás.
 | :---: | :---: |
 | Las bateas de **Aldán** | El **Náutico de Vigo** |
 
-**En pruebas junto al puente.** Tras cruzar hacia San Simón, mira a estribor. [Los dos vanos del cargadero del Alemán](docs/revisiones/rande-aleman/#entre-los-árboles-de-redondela) asoman entre los árboles de Redondela.
+**Junto al puente.** Tras cruzar hacia San Simón, mira a estribor. [Los dos vanos del cargadero del Alemán](docs/revisiones/rande-aleman/#entre-los-árboles-de-redondela) asoman entre los árboles de Redondela.
 
 El relieve y las fotos aéreas de la costa son datos reales. También puedes navegar por Cangas, Aldán, Rande, San Simón, Bouzas, Alcabre, Samil, el río Lagares, Toralla, O Vao, Canido, Panxón y Monteferro.
 

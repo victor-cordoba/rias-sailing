@@ -60,11 +60,26 @@ En la foto de 2014, la calzada antigua queda al fondo. Hoy hay carriles laterale
 | --- | --- | --- |
 | [![Claros junto a los travesaños y copas al este, en la ortofoto PNOA](cerca.jpg)](cerca.jpg) | [![Un panel de hojas corta el extremo de tierra](vuelo-antes.jpg)](vuelo-antes.jpg) | [![Largueros y abertura central despejados](vuelo.jpg)](vuelo.jpg) |
 
-*Ortofoto PNOA, cartografía cedida por © Instituto de Estudos do Territorio, Xunta de Galicia. [Servicio, coordenadas y créditos](medidas.md#cartografía-y-atribución). Hay follaje sobre el lado oriental en la fotografía. Desde arriba aún se ve de canto parte de la vegetación del juego.*
+*Ortofoto PNOA, cartografía cedida por © Instituto de Estudos do Territorio, Xunta de Galicia. [Servicio, coordenadas y créditos](medidas.md#cartografía-y-atribución). Hay follaje sobre el lado oriental en la fotografía. La vegetación que se ve de canto se corrigió después, en la 0.48.0.*
 
 Los árboles giran para ofrecer su perfil a la cámara. Con la cubierta del cargadero ya montada, uno de los pinos atravesaba el tablero al pasar por encima. Medimos el círculo que recorre cada copa en un giro completo. Dos grupos de árboles pasaron a la ladera, fuera del apoyo y del muro. Dos matas bajas junto a las patas perdieron anchura. De los 6.429 grupos de este sector, los otros 6.425 conservaron su posición y tamaño. Son grupos simulados.
 
 [Una prueba de las dos mallas](../../../tests/rande-aleman.test.mjs) compara el cilindro de cada copa con las cajas de cada triángulo del cargadero. Reproduce los cuatro cruces originales y usa otras cinco muestras de control. El ajuste se hace una vez, tras el reparto de vegetación.
+
+### Las copas desde el aire
+
+| Con el plano siempre vertical | Con la copa inclinada hacia la cámara |
+| --- | --- |
+| [![Árboles de canto, como cuchillas, a los lados del cargadero](vuelo.jpg)](vuelo.jpg) | [![Las mismas copas con su follaje visible desde arriba](vuelo-copas.jpg)](vuelo-copas.jpg) |
+
+Cada árbol es un plano que gira sobre el tronco para mirar a la cámara. En picado quedaba de canto. Ahora, cuando la cámara lo mira desde más de 20° de altura, se recuesta sobre el centro de la copa, hasta 55°. Cada grupo guarda la altura de ese centro y su proporción para hacer la cuenta en la tarjeta gráfica. Las vigas del cargadero siguen despejadas. Desde el agua nada cambia: en la toma `aleman-entrada`, entre antes y después solo 20 píxeles de 691.200 cambian de forma apreciable. [La vista oblicua a 95 m](copas-oblicua.jpg).
+
+Solo afecta a las Rías Baixas. La arboleda de San Martiño y los mapas del Mediterráneo conservan el plano vertical.
+
+```sh
+COTO=1 CIMIENTOS=1 ALEMAN=1 COPAS=1 CALIDAD=2 SIZE=960x720 ASENTAR=56 PINTADAS=4 WEBGPU=0 \
+  node scripts/qa/rande-referencias.mjs /tmp/copas aleman-vuelo copas-oblicua aleman-entrada
+```
 
 ### De vuelta a la ría
 
