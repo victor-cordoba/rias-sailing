@@ -15,3 +15,11 @@ export function insideSalgueiron(x:number,z:number){
   const depth=Math.abs(v)<=peirao.half?peirao.house:peirao.shed
   return u>=peirao.face-depth&&u<=peirao.edge
 }
+
+// En los dos vuelos de la Xunta se ve el cruce en sombra entre las
+// fachadas, sin copa. El ARB1 redondea el centro a decímetros. Corregir
+// solo esa lectura del lote cercano sin volver a sortear el lejano.
+export function clearSalgueironCrown({sites,distant}:{sites:{x:number,z:number}[],distant:number}){
+  const i=sites.findIndex(p=>p.x===-4836.5&&p.z===-1535.7)
+  if(i>=distant)sites.splice(i,1)
+}
