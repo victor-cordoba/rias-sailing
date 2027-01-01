@@ -1,0 +1,1007 @@
+{
+  "nautico-cangas": {
+    "name": "nautico-cangas",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "ojo": [
+        150,
+        2.67,
+        -60
+      ],
+      "mira": [
+        -4544,
+        15,
+        -1450
+      ],
+      "fov": 24,
+      "luz": "noon",
+      "rumbo": 286.5
+    },
+    "warmup": {
+      "first": {
+        "cells": 70,
+        "visible": 43,
+        "triangles": 135150
+      },
+      "after": {
+        "cells": 114,
+        "visible": 87,
+        "triangles": 263216
+      },
+      "updates": 148
+    },
+    "eye": [
+      150,
+      2.67,
+      -60
+    ],
+    "latitude": 42.24453959260758,
+    "longitude": -8.72617776251032,
+    "direction": [
+      -0.9588403953506157,
+      0.0025186412600496574,
+      -0.283934416177536
+    ],
+    "azimuth": 286.4952178635073,
+    "altitude": 0.14430766687920593,
+    "verticalFov": 24.000000000000004,
+    "sim": 27,
+    "utc": "2026-06-21T12:30:00Z",
+    "boat": "oceanis",
+    "hull": [
+      207.530606195574,
+      -42.96388099449343
+    ],
+    "heading": 286.5,
+    "heel": 0,
+    "wind": 10,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 8,
+    "homes": {
+      "cells": 114,
+      "visible": 87,
+      "triangles": 263216
+    },
+    "stats": "777k triángulos · 118 dibujos · 80 texturas",
+    "waiting": false,
+    "lod": 2,
+    "finish": "MeshStandardMaterial",
+    "maps": [],
+    "warnings": [],
+    "errors": []
+  },
+  "cangas-vigo": {
+    "name": "cangas-vigo",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "ojo": [
+        -4544,
+        2.67,
+        -1450
+      ],
+      "mira": [
+        150,
+        17,
+        -60
+      ],
+      "fov": 24,
+      "luz": "noon",
+      "rumbo": 106.5
+    },
+    "warmup": {
+      "first": {
+        "cells": 0,
+        "visible": 0,
+        "triangles": 0
+      },
+      "after": {
+        "cells": 80,
+        "visible": 71,
+        "triangles": 168086
+      },
+      "updates": 148
+    },
+    "eye": [
+      -4544,
+      2.67,
+      -1450
+    ],
+    "latitude": 42.25704015468322,
+    "longitude": -8.783201647687422,
+    "direction": [
+      0.9588393287244904,
+      0.002927176732130794,
+      0.28393410032531796
+    ],
+    "azimuth": 106.49521786350738,
+    "altitude": 0.16771511214791654,
+    "verticalFov": 24.000000000000004,
+    "sim": 27,
+    "utc": "2026-06-21T12:30:00Z",
+    "boat": "oceanis",
+    "hull": [
+      -4601.530606195574,
+      -1467.0361190055066
+    ],
+    "heading": 106.5,
+    "heel": 0,
+    "wind": 10,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 4,
+    "homes": {
+      "cells": 80,
+      "visible": 71,
+      "triangles": 168086
+    },
+    "stats": "821k triángulos · 131 dibujos · 72 texturas",
+    "waiting": false,
+    "lod": 3,
+    "finish": "MeshStandardMaterial",
+    "maps": [],
+    "warnings": [],
+    "errors": []
+  },
+  "aproximacion": {
+    "name": "aproximacion",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "ojo": [
+        4953,
+        2.67,
+        -5000
+      ],
+      "mira": [
+        5558.26,
+        59,
+        -4933.49
+      ],
+      "fov": 36,
+      "luz": "sunset",
+      "rumbo": 95.32,
+      "viento": 12
+    },
+    "warmup": {
+      "first": {
+        "cells": 73,
+        "visible": 41,
+        "triangles": 72130
+      },
+      "after": {
+        "cells": 125,
+        "visible": 86,
+        "triangles": 109004
+      },
+      "updates": 148
+    },
+    "eye": [
+      4953,
+      2.67,
+      -5000
+    ],
+    "latitude": 42.28896605063177,
+    "longitude": -8.667829718090713,
+    "direction": [
+      0.9897902025435165,
+      0.09211724235746005,
+      0.10876473973361778
+    ],
+    "azimuth": 96.27088215951522,
+    "altitude": 5.285422242466294,
+    "verticalFov": 36,
+    "sim": 27,
+    "utc": "2026-09-21T18:27:00Z",
+    "boat": "oceanis",
+    "hull": [
+      4893.3590043411095,
+      -5006.553749828624
+    ],
+    "heading": 95.32,
+    "heel": 0,
+    "wind": 12,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 11,
+    "homes": {
+      "cells": 125,
+      "visible": 86,
+      "triangles": 109004
+    },
+    "stats": "889k triángulos · 113 dibujos · 90 texturas",
+    "waiting": false,
+    "lod": 1,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  "bajo-rande": {
+    "name": "bajo-rande",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "barco": [
+        5552.29,
+        -4934.05
+      ],
+      "puesto": "rueda",
+      "vela": "oceanis",
+      "rumbo": 95.32,
+      "giro": 18,
+      "inclinacion": 76,
+      "fov": 62,
+      "luz": "sunset",
+      "viento": 12,
+      "segundos": 25
+    },
+    "warmup": {
+      "first": {
+        "cells": 0,
+        "visible": 0,
+        "triangles": 0
+      },
+      "after": {
+        "cells": 91,
+        "visible": 82,
+        "triangles": 108152
+      },
+      "updates": 148
+    },
+    "eye": [
+      5548.130171167296,
+      2.6476207142648103,
+      -4933.847137348899
+    ],
+    "latitude": 42.28837112403749,
+    "longitude": -8.66059992802977,
+    "direction": [
+      0.6063124420289991,
+      0.7700828961228897,
+      0.19838738805633352
+    ],
+    "azimuth": 108.11826338724347,
+    "altitude": 50.3613334356133,
+    "verticalFov": 62,
+    "sim": 25,
+    "utc": "2026-09-21T18:27:00Z",
+    "boat": "oceanis",
+    "hull": [
+      5552.29,
+      -4934.05
+    ],
+    "heading": 95.32,
+    "heel": -8.694347926451076,
+    "wind": 12,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 4,
+    "homes": {
+      "cells": 91,
+      "visible": 82,
+      "triangles": 108152
+    },
+    "stats": "1042k triángulos · 113 dibujos · 69 texturas",
+    "waiting": false,
+    "lod": 1,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  "entrada-cies": {
+    "name": "entrada-cies",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "ojo": [
+        -11200,
+        2.67,
+        2700
+      ],
+      "mira": [
+        -14560,
+        25,
+        2390
+      ],
+      "fov": 25,
+      "luz": "afternoon",
+      "rumbo": 275.27
+    },
+    "warmup": {
+      "first": {
+        "cells": 0,
+        "visible": 0,
+        "triangles": 0
+      },
+      "after": {
+        "cells": 19,
+        "visible": 14,
+        "triangles": 1788
+      },
+      "updates": 148
+    },
+    "eye": [
+      -11200,
+      2.67,
+      2700
+    ],
+    "latitude": 42.21971833265884,
+    "longitude": -8.864060399229556,
+    "direction": [
+      -0.9957490472682734,
+      0.006617582209970401,
+      -0.09186970376582271
+    ],
+    "azimuth": 275.2712946779786,
+    "altitude": 0.3791622986506465,
+    "verticalFov": 25,
+    "sim": 27,
+    "utc": "2026-09-05T18:15:00Z",
+    "boat": "oceanis",
+    "hull": [
+      -11140.253748933888,
+      2705.5123029257425
+    ],
+    "heading": 275.27,
+    "heel": 0,
+    "wind": 10,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 9,
+    "homes": {
+      "cells": 19,
+      "visible": 14,
+      "triangles": 1788
+    },
+    "stats": "397k triángulos · 63 dibujos · 74 texturas",
+    "waiting": false,
+    "lod": 3,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  "rodas": {
+    "name": "rodas",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "ojo": [
+        -14016,
+        2.67,
+        2368
+      ],
+      "mira": [
+        -14515,
+        6,
+        2280
+      ],
+      "fov": 35,
+      "luz": "dawn",
+      "rumbo": 280
+    },
+    "warmup": {
+      "first": {
+        "cells": 19,
+        "visible": 2,
+        "triangles": 72
+      },
+      "after": {
+        "cells": 19,
+        "visible": 2,
+        "triangles": 72
+      },
+      "updates": 148
+    },
+    "eye": [
+      -14016,
+      2.67,
+      2368
+    ],
+    "latitude": 42.22270407842079,
+    "longitude": -8.898269871035843,
+    "direction": [
+      -0.9847821540740194,
+      0.006571792731596162,
+      -0.17366899711125006
+    ],
+    "azimuth": 280.00142946655353,
+    "altitude": 0.37653869774277327,
+    "verticalFov": 35,
+    "sim": 27,
+    "utc": "2026-09-21T06:50:00Z",
+    "boat": "oceanis",
+    "hull": [
+      -13956.911794777496,
+      2378.4203648488583
+    ],
+    "heading": 280,
+    "heel": 0,
+    "wind": 10,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 10,
+    "homes": {
+      "cells": 19,
+      "visible": 2,
+      "triangles": 72
+    },
+    "stats": "752k triángulos · 74 dibujos · 78 texturas",
+    "waiting": false,
+    "lod": 3,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  "monteferro": {
+    "name": "monteferro",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "ojo": [
+        -9880,
+        2.67,
+        11360
+      ],
+      "mira": [
+        -9540,
+        46,
+        10428
+      ],
+      "fov": 36,
+      "luz": "afternoon",
+      "rumbo": 20
+    },
+    "warmup": {
+      "first": {
+        "cells": 7,
+        "visible": 5,
+        "triangles": 758
+      },
+      "after": {
+        "cells": 59,
+        "visible": 56,
+        "triangles": 94514
+      },
+      "updates": 148
+    },
+    "eye": [
+      -9880,
+      2.67,
+      11360
+    ],
+    "latitude": 42.14183713296461,
+    "longitude": -8.848024709320358,
+    "direction": [
+      0.3423876646532098,
+      0.043634286792422296,
+      -0.938545010167034
+    ],
+    "azimuth": 20.04231674489364,
+    "altitude": 2.500854487850266,
+    "verticalFov": 36,
+    "sim": 27,
+    "utc": "2026-09-05T18:15:00Z",
+    "boat": "oceanis",
+    "hull": [
+      -9900.562844529724,
+      11416.366385593245
+    ],
+    "heading": 20,
+    "heel": 0,
+    "wind": 10,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 15,
+    "homes": {
+      "cells": 59,
+      "visible": 56,
+      "triangles": 94514
+    },
+    "stats": "793k triángulos · 192 dibujos · 102 texturas",
+    "waiting": false,
+    "lod": 3,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  "baiona": {
+    "name": "baiona",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "ojo": [
+        -9568,
+        2.67,
+        12812
+      ],
+      "mira": [
+        -10050,
+        24,
+        13137
+      ],
+      "fov": 33,
+      "luz": "noon",
+      "rumbo": 236
+    },
+    "warmup": {
+      "first": {
+        "cells": 59,
+        "visible": 56,
+        "triangles": 94514
+      },
+      "after": {
+        "cells": 62,
+        "visible": 54,
+        "triangles": 137300
+      },
+      "updates": 148
+    },
+    "eye": [
+      -9568,
+      2.67,
+      12812
+    ],
+    "latitude": 42.12877899186115,
+    "longitude": -8.84423445534182,
+    "direction": [
+      -0.828570208929168,
+      0.03666681028311027,
+      0.5586832321617834
+    ],
+    "azimuth": 236.009241735235,
+    "altitude": 2.101324512948892,
+    "verticalFov": 33,
+    "sim": 27,
+    "utc": "2026-06-21T12:30:00Z",
+    "boat": "oceanis",
+    "hull": [
+      -9518.252334468214,
+      12778.456449589563
+    ],
+    "heading": 236,
+    "heel": 0,
+    "wind": 10,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 15,
+    "homes": {
+      "cells": 62,
+      "visible": 54,
+      "triangles": 137300
+    },
+    "stats": "595k triángulos · 107 dibujos · 117 texturas",
+    "waiting": false,
+    "lod": 3,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  "j80-cubierta": {
+    "name": "j80-cubierta",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "barco": [
+        -11200,
+        2700
+      ],
+      "puesto": "cubierta",
+      "vela": "j80",
+      "rumbo": 275,
+      "inclinacion": -8,
+      "fov": 64,
+      "luz": "afternoon",
+      "desde": 345
+    },
+    "warmup": {
+      "first": {
+        "cells": 24,
+        "visible": 4,
+        "triangles": 724
+      },
+      "after": {
+        "cells": 35,
+        "visible": 12,
+        "triangles": 1406
+      },
+      "updates": 148
+    },
+    "eye": [
+      -11195.867825540314,
+      2.14721272556179,
+      2700.632637414407
+    ],
+    "latitude": 42.21971264321764,
+    "longitude": -8.86401020054146,
+    "direction": [
+      -0.8940869378257132,
+      -0.4142738457842411,
+      -0.1702519553737164
+    ],
+    "azimuth": 280.7811861696282,
+    "altitude": -24.47359541638241,
+    "verticalFov": 64,
+    "sim": 27,
+    "utc": "2026-09-05T18:15:00Z",
+    "boat": "j80",
+    "hull": [
+      -11200,
+      2700
+    ],
+    "heading": 275,
+    "heel": -8.939338756198358,
+    "wind": 10,
+    "from": 345,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 15,
+    "homes": {
+      "cells": 35,
+      "visible": 12,
+      "triangles": 1406
+    },
+    "stats": "471k triángulos · 96 dibujos · 134 texturas",
+    "waiting": false,
+    "lod": 3,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [
+      "THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+    ],
+    "errors": []
+  },
+  "oceanis-rueda": {
+    "name": "oceanis-rueda",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "barco": [
+        5461.68,
+        -4942.48
+      ],
+      "puesto": "rueda",
+      "vela": "oceanis",
+      "rumbo": 95.32,
+      "fov": 62,
+      "luz": "sunset",
+      "viento": 12,
+      "segundos": 16
+    },
+    "warmup": {
+      "first": {
+        "cells": 2,
+        "visible": 2,
+        "triangles": 1488
+      },
+      "after": {
+        "cells": 92,
+        "visible": 83,
+        "triangles": 104748
+      },
+      "updates": 148
+    },
+    "eye": [
+      5457.598657072994,
+      2.776333575959025,
+      -4942.191544096911
+    ],
+    "latitude": 42.28844616704075,
+    "longitude": -8.661699727489639,
+    "direction": [
+      0.8741758773338653,
+      -0.47272421786108965,
+      0.11112312691419321
+    ],
+    "azimuth": 97.24444717095037,
+    "altitude": -28.21127721543926,
+    "verticalFov": 62,
+    "sim": 16,
+    "utc": "2026-09-21T18:27:00Z",
+    "boat": "oceanis",
+    "hull": [
+      5461.68,
+      -4942.48
+    ],
+    "heading": 95.32,
+    "heel": -8.694347926451076,
+    "wind": 12,
+    "from": 175,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 15,
+    "homes": {
+      "cells": 92,
+      "visible": 83,
+      "triangles": 104748
+    },
+    "stats": "1013k triángulos · 145 dibujos · 144 texturas",
+    "waiting": false,
+    "lod": 1,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [
+      "THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+    ],
+    "errors": []
+  },
+  "proa": {
+    "name": "proa",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "barco": [
+        -14016,
+        2368
+      ],
+      "puesto": "proa",
+      "vela": "oceanis",
+      "rumbo": 280,
+      "fov": 63,
+      "luz": "noon",
+      "desde": 346
+    },
+    "warmup": {
+      "first": {
+        "cells": 2,
+        "visible": 0,
+        "triangles": 0
+      },
+      "after": {
+        "cells": 5,
+        "visible": 1,
+        "triangles": 38
+      },
+      "updates": 148
+    },
+    "eye": [
+      -14018.133177829955,
+      3.526275133601676,
+      2365.994229293081
+    ],
+    "latitude": 42.22272211673823,
+    "longitude": -8.89829578541327,
+    "direction": [
+      0.898791361854292,
+      -0.18955487784952924,
+      0.395275898758775
+    ],
+    "azimuth": 113.7392233327655,
+    "altitude": -10.92680852566427,
+    "verticalFov": 63,
+    "sim": 27,
+    "utc": "2026-06-21T12:30:00Z",
+    "boat": "oceanis",
+    "hull": [
+      -14016,
+      2368
+    ],
+    "heading": 280,
+    "heel": -6.212845748731646,
+    "wind": 10,
+    "from": 346,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 15,
+    "homes": {
+      "cells": 5,
+      "visible": 1,
+      "triangles": 38
+    },
+    "stats": "968k triángulos · 198 dibujos · 149 texturas",
+    "waiting": false,
+    "lod": 3,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [
+      "THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+    ],
+    "errors": []
+  },
+  "sumergida": {
+    "name": "sumergida",
+    "revision": "1b9d84157e34fc728e793e8a1a594e31164cef19",
+    "pending": [],
+    "renderer": "WebGL 2",
+    "width": 960,
+    "height": 540,
+    "quality": 2,
+    "shot": {
+      "ojo": [
+        -14021,
+        -1.25,
+        2371
+      ],
+      "mira": [
+        -14014,
+        -0.26,
+        2368
+      ],
+      "barco": [
+        -14016,
+        2368
+      ],
+      "puesto": "agua",
+      "vela": "oceanis",
+      "rumbo": 280,
+      "fov": 64,
+      "luz": "noon",
+      "desde": 346
+    },
+    "warmup": {
+      "first": {
+        "cells": 5,
+        "visible": 1,
+        "triangles": 38
+      },
+      "after": {
+        "cells": 5,
+        "visible": 1,
+        "triangles": 38
+      },
+      "updates": 148
+    },
+    "eye": [
+      -14021,
+      -1.25,
+      2371
+    ],
+    "latitude": 42.22267709879041,
+    "longitude": -8.8983306122855,
+    "direction": [
+      0.9114761048675425,
+      0.1289087634026953,
+      -0.390632616371804
+    ],
+    "azimuth": 66.80140948635182,
+    "altitude": 7.406538487526997,
+    "verticalFov": 64,
+    "sim": 27,
+    "utc": "2026-06-21T12:30:00Z",
+    "boat": "oceanis",
+    "hull": [
+      -14016,
+      2368
+    ],
+    "heading": 280,
+    "heel": 0,
+    "wind": 10,
+    "from": 346,
+    "sheet": 39,
+    "level": 0,
+    "tiles": 15,
+    "homes": {
+      "cells": 5,
+      "visible": 1,
+      "triangles": 38
+    },
+    "stats": "1079k triángulos · 223 dibujos · 149 texturas",
+    "waiting": false,
+    "lod": 3,
+    "finish": "MeshStandardNodeMaterial",
+    "maps": [
+      "coto-hormigon.webp",
+      "coto-hormigon-relieve.webp",
+      "coto-lavado.webp",
+      "coto-acero.webp",
+      "coto-acero-relieve.webp"
+    ],
+    "warnings": [
+      "THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+    ],
+    "errors": []
+  }
+}
