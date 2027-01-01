@@ -752,7 +752,9 @@ export async function makeScene(){
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
   // Audio tracks the final eye, including a glance, roll and tide. Avoid
   // allocating a fresh listener and copying coordinates on every frame.
+  const orientation=[0,0,0,1]
   const listener={get x(){return camera.position.x},get y(){return camera.position.y},
+    get rotation(){return camera.quaternion.toArray(orientation)},
     get z(){return camera.position.z},get waterLevel(){return tide.level},
     get depthBelowWave(){return depthBelowWave}}
   return {renderer,scene,listener,lookUnderBridge,viewfinder,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}

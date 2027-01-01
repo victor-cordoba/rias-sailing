@@ -1,4 +1,6 @@
 // node scripts/qa/rande-video.mjs carpeta [paso|rueda]
+// ABRIGO=1 INICIO=24 SEGUNDOS=20 reproduce el viento de relieve del enlace.
+// El control histórico mantiene el viento fijo de 12 kn.
 // Las MUESTRAS son fotos sueltas. Solo el rodaje continuo lleva audio.
 import assert from 'node:assert/strict'
 import {appendFile,mkdir,writeFile} from 'node:fs/promises'
@@ -11,10 +13,10 @@ const [folder,plan='paso']=process.argv.slice(2),wheel=plan==='rueda'
 assert.ok(folder&&(wheel||plan==='paso'),'Indica una carpeta nueva y el plano, paso o rueda')
 const {SIZE='1280x720',CALIDAD='2',WEBGPU='0',CHROME_PATH='/usr/bin/chromium',FPS='30',
   INICIO=wheel?'80':'21',SEGUNDOS=wheel?'6':'18',MUESTRAS,LUZ=wheel?'afternoon':'sunset',
-  GIRO='0',ELEVACION='-10',COMPAS='0',SUBIDA='5',ASENTAR='148'}=process.env
+  GIRO='0',ELEVACION='-10',COMPAS='0',SUBIDA='5',ASENTAR='148',ABRIGO='0'}=process.env
 const [width,height]=SIZE.split('x').map(Number),fps=+FPS,start=+INICIO,duration=+SEGUNDOS
 const options={plan,start,duration,fps,width,height,quality:+CALIDAD,light:LUZ,yaw:+GIRO,pitch:+ELEVACION,
-  compass:+COMPAS,rise:+SUBIDA}
+  compass:+COMPAS,rise:+SUBIDA,shelter:ABRIGO==='1'}
 assert.ok([width,height].every(n=>Number.isInteger(n)&&n>=240&&n%2===0),'Usa dimensiones pares')
 assert.ok([1.5,2,3].includes(options.quality)&&[24,30,60].includes(fps),'Revisa CALIDAD y FPS')
 assert.ok(start>=0&&duration>0&&Number.isInteger(duration*fps)&&Number.isInteger(start*60))
@@ -54,6 +56,10 @@ try{
       import('/src/contact-response.ts'),import('/src/rig-contact.ts'),import('/src/steer-hand.ts')])
     const env=await makeScene(),crew='capitan',inputs={...S.defaults(),...passageWind}
     const s=randeStart(env.tide.level),history=impactHistory()
+    // A 12 kn el térmico de thermal.ts es nulo. Respetar el reloj de
+    // breathe() del juego, incluso en los pasos sin fotograma intermedio.
+    const lee=o.shelter?await import('/src/lee.ts'):undefined
+    let air=lee?.openWater(),exposure=0
     env.quality(o.quality)
     env.change(o.light)
     env.helmView(true,n=>{inputs.tiller=n/100})
@@ -83,6 +89,15 @@ try{
           inputs.tiller=Math.round(36*Math.sin(2*Math.PI*t)*Math.sin(Math.PI*t))/100
         }
         const previous={x:s.x,z:s.z,heading:s.heading}
+        if(lee){
+          exposure+=1/60
+          if(exposure>=.25){
+            const {wind,from}=passageWind
+            air=lee.settle(air,lee.landWind(env.land,s.x,s.z,from,s.time),exposure)
+            Object.assign(inputs,lee.felt(wind,from,air))
+            exposure=0
+          }
+        }
         S.step(s,inputs,1/60,env.tide.level)
         env.ferry(s.time,false,s.chop,undefined,inputs)
         const near=env.nearby(s)
