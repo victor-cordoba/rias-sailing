@@ -567,7 +567,7 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 - **Roca del cabo, Tudela y Port de la Selva.** Modelo de elevaciones LiDAR de 1 m de Catalunya (vuelo de 2021 a 2023), [Institut Cartogràfic i Geològic de Catalunya](https://www.icgc.cat/), CC BY 4.0, consultado por WMS el 1-1-2027 y remuestreado a 2 m. El MDT02 del IGN no tiene datos en la punta del cabo. Con él se hacen `cabo`, `tudela` y `port` (`.bin` y `.webp`, esta con la foto del PNOA), y se corrigen las alturas de las casas y los pinos de Port de la Selva.
 - **Rocas con forma de animal** (`animales.bin`). Modelos propios a partir del contorno visto en fotos. Es Camell está donde lo mide el LiDAR. La posición de es Conill y la Foca es aproximada, y el grosor y el reverso de las tres son supuestos.
 
-La altura de una casa sale de sus pisos si OpenStreetMap los da; si no, se estima por su tamaño. Son decorado las alturas de los pinos, fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
+La altura de una casa es la medida por el LiDAR, más abajo; si falta, sale de sus pisos en OpenStreetMap o se estima por su tamaño. Son decorado las fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
 
 Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Después, para el norte de Creus, `creus_norte.py` y `animales.py`, y para Ibiza, `dalt-vila.py`, `islotes.py`, `antoni.py` y `sabinas.py`. Cada uno explica su uso en la cabecera.
 
@@ -591,3 +591,12 @@ Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan
 - Muelles, edificios del puerto, torre de s’Espalmador, molino de sal y posición de faros y balizas: © colaboradores de OpenStreetMap, ODbL.
 - Alturas y franjas de los faros des Penjats, d’en Pou y de la Savina: [farsdebalears.com](https://www.farsdebalears.com). Su alzado se hizo mirando fotos, que no están en el repositorio.
 - Son decorado los barcos de línea, sin marca real, los puestos, las farolas, las sombrillas, los barcos amarrados y las fachadas.
+
+**Árboles, matas, alturas de casas y sitios de toda la costa.** Valen para los dos mapas.
+
+- **Árboles y matas** (`arboles-T.bin` y `matas-T.bin`). Modelo normalizado de vegetación MDSnV2.5 del IGN (LiDAR, 2,5 m, WCS de wcs-mds.idee.es), CC BY 4.0 scne.es. Por encima de 2,8 m es un árbol y por debajo, una mata. Donde el vuelo no separa las matas del suelo se leen como manchas oscuras en la foto PNOA. La especie es decorado. Cadaqués, Port de la Selva y el norte de Formentera conservan los suyos.
+- **Alturas de las casas** (`casas-T.bin`). Modelo de edificación MDSnE2.5 del IGN, CC BY 4.0 scne.es. Donde no hay medida se usa la altura estimada de [Microsoft GlobalMLBuildingFootprints](https://github.com/microsoft/GlobalMLBuildingFootprints), CDLA Permissive 2.0. Las plantas siguen siendo de OpenStreetMap, ODbL. Cadaqués, Dalt Vila y La Marina no cambian.
+- **Palmeras y sombrillas** (`paseos.json`). Las palmeras son los árboles medidos junto a los paseos de Roses, Llançà y Santa Eulària y los que OpenStreetMap (ODbL) marca como palmera. Las sombrillas llenan las zonas de hamacas que se ven en la foto PNOA; su sitio exacto y su color son decorado.
+- **Sitios propios** ([far-places.ts](src/far-places.ts)). Castell de la Trinitat, torre de la plaza de Llançà, iglesia del Puig de Missa y once torres de vigía: planta o posición de OpenStreetMap, ODbL, y altura del MDSnE2.5. Las iglesias de Roses y Llançà usan el modelo general. Los alzados se hicieron mirando fotos de Wikimedia Commons, que no están en el repositorio. Son decorado las ventanas, el interior del castillo, el patio y las casas del Puig de Missa, y la altura de las torres de vigía. El número de vueltas de la franja de Moscarter es aproximado.
+
+Para repetirlo, después de todos los guiones anteriores y en este orden: `alturas.py`, `alturas.mjs`, `verde.py`, `pisos.py` y `paseos.py`.

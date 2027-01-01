@@ -60,7 +60,7 @@ for(const far of [creus,eivissa])test('Mapa completo: '+far.name,async t=>{
     for(const name of far.tiles)assert.ok(files.has(name+'.webp'),name)
   })
   await t.test('Los faros altos se levantan en tierra',()=>{
-    for(const b of far.beacons)if(b.look==='masonry'){
+    for(const b of far.beacons)if(b.look==='masonry'||b.look==='spiral'){
       const near=[0,20,40].some(r=>[0,60,120,180,240,300].some(a=>field.height(b.x+r*Math.cos(a),b.z+r*Math.sin(a))>0))
       assert.ok(near,b.name)
     }

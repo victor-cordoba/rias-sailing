@@ -28,10 +28,14 @@ await page.evaluate(async quality=>{
       c.fov=cam.fov??40;c.zoom=1;c.near=.5;c.updateProjectionMatrix();c.updateMatrixWorld(true)
     }
     depth++
-    try{return render(scene,c)}finally{depth--}
+    try{return render(scene,c)}finally{
+      depth--
+      if(scene===env.scene&&c.isPerspectiveCamera){const i=renderer.info.render;window.peso=[i.triangles,i.drawCalls]}
+    }
   }
   env.quality(quality)
   window.escena=env.scene
+  window.cuenta=()=>{const [triangles,drawCalls]=window.peso;return Math.round(triangles/1000)+' mil triángulos, '+drawCalls+' dibujos'}
   let light
   window.pinta=f=>{
     if(light!==(f.luz||'noon'))env.change(light=f.luz||'noon')
@@ -50,6 +54,6 @@ for(const name of want){
   for(let i=0;i<+(process.env.PINTADAS||4);i++){await page.evaluate(f=>window.pinta(f),shots[name]);await page.waitForLoadState('networkidle');await page.waitForTimeout(pause||900)}
   const data=await page.evaluate(f=>window.dato(f),shots[name])
   await writeFile(out+'/'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'))
-  console.log(name,Math.round((Date.now()-t)/1000)+' s')
+  console.log(name,Math.round((Date.now()-t)/1000)+' s · '+await page.evaluate(()=>window.cuenta()))
 }
 await browser.close()

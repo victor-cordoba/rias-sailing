@@ -17,7 +17,7 @@ type Height=(x:number,z:number)=>number
 type Row=[r:number,y:number]
 
 /** Gathers parts by material: one mesh for each, whatever the detail. */
-function kit(){
+export function kit(){
   const parts=new Map<T.Material,T.BufferGeometry[]>(),pose=new T.Object3D()
   const add=(g:T.BufferGeometry,m:T.Material,x=0,y=0,z=0,turn=0)=>{
     pose.position.set(x,y,z);pose.rotation.set(0,turn,0);pose.updateMatrix()
@@ -56,7 +56,7 @@ function kit(){
 }
 const turning=(plan:readonly P[])=>plan.reduce((s,[x,z],i)=>{const [a,b]=plan[(i+1)%plan.length];return s+x*b-a*z},0)>0?1:-1
 /** The same plan, moved outwards (or inwards, if negative). */
-function grown(plan:readonly P[],by:number):P[]{
+export function grown(plan:readonly P[],by:number):P[]{
   const n=plan.length,o=turning(plan)
   return plan.map(([x,z],i)=>{
     const [a,b]=plan[(i+n-1)%n],[c,d]=plan[(i+1)%n],l=Math.hypot(x-a,z-b),k=Math.hypot(c-x,d-z)

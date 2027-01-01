@@ -136,6 +136,14 @@ function frond(){
   return map
 }
 
+export function palmSkins(sky:T.Color){
+  const bark=new T.MeshStandardMaterial({color:0x8d7355,roughness:1})
+  const leaf=new T.MeshStandardNodeMaterial({map:frond(),alphaTest:.4,side:T.DoubleSide,roughness:.75})
+  // Light comes through the leaflets: no crown is black against the sky.
+  leaf.emissiveNode=materialColor.rgb.mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(.30).mul(skyShare)
+  return {bark,leaf}
+}
+
 export function santAntoni(scene:T.Scene,height:Height,sky:T.Color){
   const root=new T.Group()
   root.name='Sant Antoni · hoteles y paseo'
@@ -151,10 +159,7 @@ export function santAntoni(scene:T.Scene,height:Height,sky:T.Color){
     town.name='Sant Antoni · hoteles'
     root.add(town)
     const {trunk,crown}=palmGeometry()
-    const bark=new T.MeshStandardMaterial({color:0x8d7355,roughness:1})
-    const leaf=new T.MeshStandardNodeMaterial({map:frond(),alphaTest:.4,side:T.DoubleSide,roughness:.75})
-    // Light comes through the leaflets: no crown is black against the sky.
-    leaf.emissiveNode=materialColor.rgb.mul(vec3(uniform(sky)).dot(vec3(.3,.6,.1))).mul(.30).mul(skyShare)
+    const {bark,leaf}=palmSkins(sky)
     const spots=palms.filter(([x,z])=>height(x,z)>.5),cells=new Map<string,[number,number][]>()
     for(const s of spots){const k=Math.floor(s[0]/240)+','+Math.floor(s[1]/240);cells.has(k)?cells.get(k)!.push(s):cells.set(k,[s])}
     const o=new T.Object3D(),tone=new T.Color()
