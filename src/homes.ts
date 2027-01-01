@@ -3,6 +3,7 @@ import {attribute,cameraPosition,float,floor,fract,fwidth,max,mix,normalLocal,po
 import {stamped} from './assets.ts'
 import {awayFromTile,tileAt,tileCorner} from './sheets.ts'
 import {randeHouses,randePlinth} from './rande-contacto.ts'
+import {shoreOrder} from './rias-horizonte.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall,skyShare,sunShare,sunward} from './daylight.ts'
 import {far,galicia,geodata,world} from './world.ts'
@@ -295,6 +296,7 @@ export function homesMaterial(sky:T.Color,measured=false){
 /** `taken` leaves out the places with their own list of houses. */
 export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly string[],built:readonly Built[],taken?:(x:number,z:number)=>boolean){
   const cells:{x:number,z:number,list:Home[],mesh?:T.Mesh,far:number,all:number,seen:number}[]=[],asked=new Set<string>()
+  const order=galicia?shoreOrder(height,large,cell):undefined
   let material:T.Material|undefined
   async function load(key:string){
     asked.add(key)
@@ -328,6 +330,12 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
       }
     }
     cells.sort((p,q)=>+!!p.mesh-+!!q.mesh||Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))
+    const next=order?.(cells,x,z,detail+cell*.7,reach)
+    if(next){
+      const chosen=cells[next]
+      cells[next]=cells[0]
+      cells[0]=chosen
+    }
     for(const c of cells){
       const away=Math.hypot(c.x-x,c.z-z)
       if(!c.mesh&&away<reach&&!busy){
