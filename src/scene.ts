@@ -21,6 +21,7 @@ import {windDial,viewBearing} from './wind-dial'
 import {breakers} from './breakers'
 import {waterGrid} from './water-grid'
 import {samilSurf} from './samil-surf'
+import {salgueironWater} from './cangas-desagues.ts'
 import {vaoBeach,coruxoBeach} from './beach-profile'
 import {rodeira} from './rodeira'
 import {waterOptics} from './water-optics'
@@ -130,6 +131,7 @@ export async function makeScene(){
   let surf:ReturnType<typeof breakers>|undefined
   let samil:ReturnType<typeof samilSurf>|undefined,vao:typeof samil,coruxo:typeof samil
   const beach=galicia?rodeira(scene,land):undefined
+  const drains=galicia?salgueironWater(scene,land):undefined
   const harbour=far?buildFar(scene,far,land,sky,await worksOf(),portObstacles):buildPort(scene,land,sky)
   // Chosen by the eye that draws, also when a capture moves the camera last.
   let tideOfFleet=0
@@ -450,6 +452,7 @@ export async function makeScene(){
     ground?.(s,boat,level)
     if(s.capsize&&!person)person=swimmer(scene)
     const swell=(x:number,z:number)=>surfaceY(x-cx,z-cz)??wave(x,z,s.time,s.chop)
+    drains?.(cx,cz,s.time,swell,weather.stormy)
     if(s.overboard&&!astern)astern=overboardView(scene)
     astern?.(s,boat,crew,swell)
     const first=swimPose(s,boat,swell),partner=swimPose(s,boat,swell,true)

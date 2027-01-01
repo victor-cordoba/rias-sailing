@@ -26,6 +26,19 @@ const toe=[
   [32,13.31,2.65],[41,9.38,2.04],[47,9.74,2.32],[61,13.02,0]
 ]
 
+// Sobre la dirección del cantil, los penachos del PNOA 2014 y 2017.
+// El umbral y el agua comparten posición, normal exterior y cota de salida.
+export function salgueironMouths(){
+  const c=Math.cos(peirao.angle),s=Math.sin(peirao.angle)
+  return [8.5,21.1].map(v=>{
+    const i=toe.findIndex(row=>row[0]>v)
+    const [v0,u0]=toe[i-1],[v1,u1]=toe[i]
+    const u=u0+(u1-u0)*(v-v0)/(v1-v0)
+    return {x:peirao.x+u*c+v*s,z:peirao.z-u*s+v*c,
+      angle:peirao.angle+Math.atan2(u1-u0,v1-v0),lip:.18,y:1.045}
+  })
+}
+
 function footing(area:Area,at:ReturnType<Area>['at']){
   const {angle}=peirao
   for(let i=1;i<toe.length;i++){
@@ -34,14 +47,13 @@ function footing(area:Area,at:ReturnType<Area>['at']){
     const run=Math.hypot(v1-v0,u1-u0)
     const {put}=area(centre.x,centre.z,angle+Math.atan2(u1-u0,v1-v0))
     put(i%2?0xbdb4a7:0xc6bbae,-2.88,(h-2)/2,0,5.76,h+2,run+.04,'wall')
-    for(const v of [13.78,27.1]){
-      if(v<v0||v>=v1)continue
-      const d=((v-v0)/(v1-v0)-.5)*run
-      put(0x292e2b,.016,1.36,d,.051,.66,.79,'balcony')
-      for(const side of [-1,1])put(0x85796a,.036,1.33,d+side*.445,.092,.79,.12,'balcony')
-      put(0x5c5c4b,.045,.99,d,.171,.11,.99,'balcony')
-      put(granite,.013,1.76,d,.24,.17,1.09,'balcony')
-    }
+  }
+  for(const {x,z,angle,lip,y} of salgueironMouths()){
+    const {put}=area(x,z,angle)
+    put(0x1b1d19,.008,1.36,0,.024,.66,.79,'balcony')
+    for(const side of [-1,1])put(0x625e52,.074,1.33,side*.445,.153,.79,.12,'box')
+    put(0x5c5c4b,lip/2,y-.055,0,lip,.11,.99,'wall')
+    put(0x8b857a,.065,1.76,0,.228,.17,1.09,'box')
   }
 }
 
