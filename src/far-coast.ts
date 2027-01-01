@@ -21,6 +21,8 @@ import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Work} from '
 import {norteEste} from './norte-este.ts'
 import {poniente} from './poniente.ts'
 import {tramuntana} from './tramuntana.ts'
+import {levanteMigjorn} from './levante.ts'
+import {llauts,quays as jetties} from './levante-site.ts'
 import {formentera} from './formentera.ts'
 import {south} from './sur.ts'
 import {berths,besideFerry,cleared,fastShip,siteObstacles} from './formentera-site.ts'
@@ -56,6 +58,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     fleet.splice(0,fleet.length,...fleet.filter(b=>!besideFerry(b)&&!own.some(o=>Math.hypot(o.x-b.x,o.z-b.z)<(o.size+b.size)*.4)),...own)
     obstacles.push(...siteObstacles([]))
   }
+  if(freus){fleet.push(...llauts);obstacles.push(...legObstacles(legsOf(jetties)),...edgeObstacles(jetties))}
   // Rows that meet at a corner: one boat to a berth, and none to hit unseen.
   const free=berthing([])
   fleet.splice(0,fleet.length,...fleet.filter(b=>free(b.x,b.z,Math.atan2(b.dx,b.dz),b.size,-1)))
@@ -178,12 +181,12 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
   const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
   const pueblo=far.id==='creus'?cadaques(scene,height,sky,moored):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined
   const coves=far.id==='creus'?calas(scene,height,sky):undefined
-  const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined,west=far.id==='eivissa'?poniente(scene,height,sky):undefined,norte=far.id==='eivissa'?tramuntana(scene,height,sky):undefined
-  const built=[...norte?.pads??[],...west?.pads??[],...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
+  const levante=far.id==='eivissa'?norteEste(scene,far,height,sky):undefined,west=far.id==='eivissa'?poniente(scene,height,sky):undefined,norte=far.id==='eivissa'?tramuntana(scene,height,sky):undefined,este=far.id==='eivissa'?levanteMigjorn(scene,height,sky):undefined
+  const built=[...este?.pads??[],...norte?.pads??[],...west?.pads??[],...levante?.pads??[],...lights.pads,...heritage.pads,...known.pads,...sur?.pads??[],...north?.pads??[],...freus?cleared:[]],local=far.id==='eivissa'?[town(scene,height,sky,built),port(scene,height,sky,obstacles,built,moored),santAntoni(scene,height,sky)]:[]
   const casario=homes(scene,height,sky,far.tiles,built,pueblo&&((x,z)=>inQuarter(x,z)||inCove(x,z))),rocks=coastRocks(scene,height)
   // Grey heath and mastic on the schist of Creus, juniper and pine on Ibiza.
   const heath=scrub(scene,height,far.tiles,far.id==='creus'?[0xd6bf9c,0xb9a98a,0xe6cda6,0xc2ab86]:[0xc8b892,0xaba382,0xdac698,0xb5ad86])
-  const skyline:Skyline[]=[...norte?.skyline??[],...west?.skyline??[],...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...sur?.skyline??[],...pueblo?.skyline??[],...north?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
+  const skyline:Skyline[]=[...este?.skyline??[],...norte?.skyline??[],...west?.skyline??[],...levante?.skyline??[],...lights.skyline,...heritage.skyline,...known.skyline,...sur?.skyline??[],...pueblo?.skyline??[],...north?.skyline??[],...coves?.skyline??[],...freus?.skyline??[]]
   function update(x:number,z:number,magnified:boolean,level=0,_hidden?:Hidden){
     casario(x,z,magnified)
     pueblo?.update(x,z,magnified)
@@ -198,6 +201,7 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     levante?.update(x,z,magnified)
     west?.update(x,z,magnified)
     norte?.update(x,z,magnified)
+    este?.update(x,z,magnified)
     for(const l of local)l.update(x,z,magnified,level)
     freus?.update(x,z,magnified,level)
     for(const mesh of afloat)mesh.position.y=level

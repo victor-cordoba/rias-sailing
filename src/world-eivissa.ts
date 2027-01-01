@@ -1,4 +1,5 @@
 import type {Far} from './world.ts'
+import {sands} from './levante-site.ts'
 
 // Ibiza and Formentera in one piece. Origin in the town of Ibiza. Same rules
 // as Cap de Creus: departures checked against the coastline, lights with the
@@ -40,7 +41,12 @@ export const eivissa:Far={
     {name:'Es Portitxol',x:-1010,z:-17470,look:180,course:50},
     {name:'Port de Sant Miquel',x:2600,z:-18300,look:180,course:20},
     {name:'Cala d’en Serra',x:11230,z:-20900,look:262,course:50},
-    {name:'Cala Sant Vicent',x:15990,z:-17090,look:308,course:95}
+    {name:'Cala Sant Vicent',x:15990,z:-17090,look:308,course:95},
+    {name:'Es Figueral',x:15979,z:-14856,look:262,course:80},
+    {name:'Pou des Lleó',x:17231,z:-12969,look:174,course:65},
+    {name:'Cala Llonga',x:9689,z:-3651,look:276,course:95},
+    {name:'Es Jondal',x:-8066,z:5924,look:19,course:225},
+    {name:'Sa Caleta',x:-6393,z:5861,look:323,course:210}
   ],
   zones:[
     {name:'Es Vedrà',places:[
@@ -73,6 +79,15 @@ export const eivissa:Far={
       ['Port de Sant Miquel','Entre acantilados y pinos'],
       ['Cala d’en Serra','El hotel que nunca se acabó'],
       ['Cala Sant Vicent','Arena al pie del monte']
+    ]},
+    {name:'Levante',places:[
+      ['Es Figueral','Arena bajo los cortados'],
+      ['Pou des Lleó','Varaderos sobre roca roja'],
+      ['Cala Llonga','Una lengua de arena entre montes']
+    ]},
+    {name:'Migjorn',places:[
+      ['Es Jondal','Guijarros y sombrajos'],
+      ['Sa Caleta','La herradura de varaderos']
     ]},
     {name:'Formentera',places:[
       ['Illetes · Formentera','Arena blanca a los dos lados'],
@@ -129,7 +144,8 @@ export const eivissa:Far={
   tiles:('1-7 2-7 1-6 2-6 1-3 1-4 1-5 2-4 2-5 3-4 3-5 6-6 5-6 7-6 4-8 5-8 5-7 4-7 5-9 6-9 6-10 5-10 5-11 6-11 0-4 0-5 0-7 3-7 3-3 2-3 7-5 8-4 8-5 '+
     '9-4 9-3 9-2 10-2 9-1 8-1 7-1 9-0 8-0 7-0 6-0 6-1 5-1 4-1 3-1 5-0 3-2 4-2 4-11 4-12 5-12 6-12 7-12 8-12 9-12 7-11 8-13 9-13 7-13 5-13 4-13 7-9').split(' '),
   walls:[0xf8f6f0,0xf6f4ee,0xfaf8f3,0xf3eee4,0xf7f3ea,0xf9f7f2,0xf4eee2,0xf5f1e8,0xefe6d6,0xf8f5ee],
-  anchorages:[{x:1290,z:15760,r:200,n:26},{x:1560,z:18060,r:260,n:22},{x:1850,z:18010,r:170,n:18},{x:1600,z:19250,r:330,n:26},{x:-14420,z:-5760,r:150,n:12},{x:-16620,z:-4760,r:170,n:12},{x:-9230,z:-5960,r:330,n:58},{x:3560,z:-19060,r:160,n:12},{x:-1750,z:8950,r:230,n:16},{x:-2130,z:25020,r:130,n:9},{x:19700,z:-12600,r:150,n:7},{x:9330,z:-21750,r:130,n:8},{x:-15250,z:-2420,r:90,n:5},{x:-16160,z:700,r:75,n:8},{x:-15440,z:-1090,r:80,n:4},{x:-9850,z:-10040,r:70,n:4},{x:2600,z:-18000,r:70,n:5},{x:11080,z:-20840,r:45,n:3},{x:15860,z:-17200,r:80,n:5},{x:7530,z:-20010,r:80,n:5}],
+  anchorages:[{x:1290,z:15760,r:200,n:26},{x:1560,z:18060,r:260,n:22},{x:1850,z:18010,r:170,n:18},{x:1600,z:19250,r:330,n:26},{x:-14420,z:-5760,r:150,n:12},{x:-16620,z:-4760,r:170,n:12},{x:-9230,z:-5960,r:330,n:58},{x:3560,z:-19060,r:160,n:12},{x:-1750,z:8950,r:230,n:16},{x:-2130,z:25020,r:130,n:9},{x:19700,z:-12600,r:150,n:7},{x:9330,z:-21750,r:130,n:8},{x:-15250,z:-2420,r:90,n:5},{x:-16160,z:700,r:75,n:8},{x:-15440,z:-1090,r:80,n:4},{x:-9850,z:-10040,r:70,n:4},{x:2600,z:-18000,r:70,n:5},{x:11080,z:-20840,r:45,n:3},{x:15860,z:-17200,r:80,n:5},{x:7530,z:-20010,r:80,n:5},{x:17200,z:-12880,r:60,n:4},{x:16110,z:-11560,r:45,n:3},{x:14640,z:-9040,r:90,n:7},{x:9690,z:-3650,r:90,n:7},{x:6030,z:-760,r:90,n:5},{x:4480,z:330,r:230,n:20},{x:-9190,z:5860,r:75,n:8},{x:-8140,z:5940,r:110,n:9},{x:-6790,z:5860,r:60,n:4}],
+  small:[{x:14570,z:-8950,r:60},{x:16145,z:-11600,r:60},{x:17230,z:-12790,r:60},{x:-6470,z:5740,r:90},{x:-9110,z:5915,r:60},{x:-8530,z:5770,r:30}],
   churches:[{name:'Catedral de Ibiza',x:2313,z:1482,turn:1.99,length:38,width:24,height:14,tower:31,stone:true},
     {name:'Iglesia de Sant Antoni',x:-9141,z:-6787,turn:-.17,length:30,width:22,height:9,tower:15}],
   crags:[
@@ -138,6 +154,7 @@ export const eivissa:Far={
     {name:'barbaria',x:-2336,z:30208,w:2016,d:960,stone:{pale:[.47,.375,.265],warm:[.38,.25,.145]}},
     {name:'mola',x:14496,z:27392,w:736,d:1600,stone:{pale:[.50,.395,.265],warm:[.41,.265,.14]}}
   ],
+  sands,
   strips:['poniente.bin','tramuntana.bin','levante.bin','migjorn.bin'],
   fine:[
     {name:'vedra',islet:true,pale:[.35,.285,.215],warm:[.34,.215,.135]},
