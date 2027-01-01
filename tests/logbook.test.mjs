@@ -63,3 +63,23 @@ test('un fantasma raro o de otro recorrido se descarta',()=>{
   assert.match(compare(190,good),/Nueva mejor marca, por 10,0 s/)
   assert.match(compare(203.2,good),/A 3,2 s/)
 })
+test('la repetición enseña el spinnaker de cada rival en su momento y al salir vuelve el de ahora',()=>{
+  const log=logbook(1),s=startBoat(),c=defaults(),race=lineUp(),[a,b]=race.rivals
+  for(let i=0;i<20*60;i++){
+    s.time+=1/60
+    a.s.kite={up:i<600,hoist:i<600?i/600:0,fill:i<600?.5:0,side:i<600?-1:0}
+    b.s.kite={up:true,hoist:1,fill:.8,side:1}
+    log.write(s,c,race)
+  }
+  const now=race.rivals.map(r=>({...r.s})),x=race.rivals.map(r=>r.s.x)
+  log.read(5,start(),defaults(),race)
+  assert.ok(Math.abs(a.s.kite.hoist-.5)<.01&&a.s.kite.side===-1&&a.s.kite.fill===.5)
+  assert.deepEqual([b.s.kite.hoist,b.s.kite.fill,b.s.kite.side],[1,.8,1])
+  assert.deepEqual(race.rivals.map(r=>r.s.x),x)
+  log.read(15,start(),defaults(),race)
+  assert.equal(a.s.kite.hoist,0)
+  assert.equal(b.s.kite.hoist,1)
+  log.read(5,start(),defaults(),race)
+  race.rivals.forEach((r,i)=>Object.assign(r.s,now[i]))
+  assert.deepEqual(a.s.kite,{up:false,hoist:0,fill:0,side:0})
+})

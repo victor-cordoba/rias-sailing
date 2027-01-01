@@ -169,6 +169,17 @@ Después, la 0.41.0:
 - **El verde de los montes del norte**. La foto aérea los da azulados, y el programa no veía allí ningún bosque. Otro lo busca por oscuro y rugoso, y lo planta.
 - **Fotos comprimidas en el propio móvil**. Cada versión añadía memoria. Ahora las texturas de Marín ocupan 280 MB en lugar de 482, aun con los barcos nuevos.
 
+Y la 0.42.0:
+
+- **Brisas según la hora**. Con poco viento, de día entra la brisa del mar y de noche sale el terral. No encontramos medidas de la brisa en la ría de Vigo, así que la fuerza es una estimación.
+- **El viento de la costa, también en paseos y regatas**. Probamos los ocho paseos enteros con el piloto antes de darlo por bueno: llega en todos, aunque en algunos tarda más.
+- **Once zonas de tiempo real** de Vigo a Muros. Caben en la misma llamada a MeteoGalicia, así que seguimos pidiendo el parte una sola vez al día.
+- **Estima, enfilaciones y mareas**, tres lecciones más para la carta del PER. Un alumno simulado las hizo enteras, también equivocándose.
+- **El spinnaker se guarda con la partida** y sale en la repetición. Al probarlo apareció otro fallo: la barra de la repetición no hacía caso al dedo.
+- **[Catamaranes de pasaje](localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-pasaje)** en la línea Vigo–Cangas y en la Savina, con un modelo que trajo Víctor.
+
+![Un catamarán de pasaje cruza la ría con Vigo al fondo](localizaciones/img/barcos/ferri-cangas-ahora.jpg)
+
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 ## Quién y cómo
@@ -470,7 +481,7 @@ Hay muchas más comparaciones, zona a zona, en [Localizaciones](localizaciones/R
 
 ## Cómo lo probamos
 
-- **Más de 850 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
+- **Más de 950 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.

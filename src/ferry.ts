@@ -1,5 +1,6 @@
 import * as T from 'three/webgpu'
-import {ferryLines,catamaran,propellerWash} from './catamaran.ts'
+import {ferryLines,propellerWash} from './catamaran.ts'
+import {passengerFerry} from './passenger-ferry.ts'
 import {wave} from './sim.ts'
 import {harbourTraffic} from './harbour-traffic.ts'
 
@@ -84,8 +85,8 @@ export function buildFerry(scene:T.Scene,height:(x:number,z:number)=>number,
   // Fail closed if the chart is incomplete or no candidate corridor is clear.
   if(!circuit)return ()=>{}
   const {sample}=circuit
-  const ferry=catamaran()
-  const move=extras?harbourTraffic(scene,circuit,obstacles,()=>ferry.clone()):undefined
+  const ferry=passengerFerry('Vigo–Cangas · tráfico simulado',[.06,.22,.5])
+  const move=extras?harbourTraffic(scene,circuit,obstacles,()=>passengerFerry('Cangas–Vigo · tráfico simulado',[.06,.4,.42])):undefined
   scene.add(ferry)
   const hull={x:0,z:0,dx:0,dz:-1,sections:ferryLines}
   const collision:Obstacle[]=Array.from({length:3},()=>({x:0,z:0,radius:4.65,hull}))

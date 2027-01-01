@@ -2,7 +2,7 @@
 // Parte del día para la opción «Tiempo real» del juego.
 //
 // Lo lanza el cron del alojamiento, fuera de la carpeta pública. Pide a MeteoSIX
-// (MeteoGalicia) la previsión de un punto de la ría y la marea de Vigo como
+// (MeteoGalicia) la previsión y la marea de once zonas, de Vigo a Muros, como
 // mucho una vez al día, guarda el resumen junto a este archivo y deja una copia
 // en la web, que es lo único que lee el navegador.
 //
@@ -11,7 +11,22 @@
 //
 //   php tiempo-real.php <carpeta pública>
 
-const POINT = '-8.80,42.23';
+// Un punto de mar por zona. Van todos en la misma petición; no pasar de
+// veinte (ver README.md). Los nombres están en src/real-weather.ts. La
+// primera es la ría de Vigo: la única que leen las versiones antiguas del juego.
+const ZONES = [
+    'vigo' => '-8.80,42.23',
+    'san-simon' => '-8.645,42.305',
+    'cies' => '-8.95,42.20',
+    'baiona' => '-8.86,42.135',
+    'pontevedra' => '-8.76,42.39',
+    'ons' => '-8.93,42.36',
+    'arousa' => '-8.86,42.55',
+    'salvora' => '-8.96,42.47',
+    'corrubedo' => '-9.13,42.55',
+    'muros' => '-9.00,42.76',
+    'louro' => '-9.12,42.72',
+];
 const API = 'https://servizos.meteogalicia.gal/apiv5/';
 const VARIABLES = 'wind,sky_state,temperature,precipitation_amount,significative_wave_height,relative_peak_period,sea_water_temperature';
 const WAKE_HOUR = 6;      // los modelos salen a primera hora
@@ -39,9 +54,17 @@ function ask(string $operation, string $query, string $key): array {
     // El error de curl lleva la dirección, y con ella la clave: solo el código.
     if ($body === false || $status !== 200) fail("MeteoSIX no contesta a $operation (HTTP $status)");
     $data = json_decode($body, true);
-    $days = $data['features'][0]['properties']['days'] ?? null;
-    if (!is_array($days)) fail("Respuesta inesperada de $operation");
-    return $days;
+    // Un resultado por punto. Se casan por sus coordenadas, no por el orden.
+    $places = [];
+    foreach ($data['features'] ?? [] as $feature) {
+        [$lon, $lat] = $feature['geometry']['coordinates'] ?? [0, 0];
+        foreach (ZONES as $id => $point) {
+            [$x, $y] = array_map('floatval', explode(',', $point));
+            if (abs($lon - $x) < 1e-4 && abs($lat - $y) < 1e-4) $places[$id] = $feature['properties'];
+        }
+    }
+    if (!is_array($places['vigo']['days'] ?? null)) fail("Respuesta inesperada de $operation");
+    return $places;
 }
 
 function seconds(string $instant): int {
@@ -51,10 +74,10 @@ function seconds(string $instant): int {
     return $date->getTimestamp();
 }
 
-function report(string $key): array {
+// Las horas de un punto, y en `$run` la última pasada del modelo de viento.
+function hours(array $days, string &$run): array {
     $hours = [];
-    $run = '';
-    foreach (ask('getNumericForecastInfo', 'coords=' . POINT . '&variables=' . VARIABLES . '&lang=es', $key) as $day) {
+    foreach ($days as $day) {
         foreach ($day['variables'] ?? [] as $variable) {
             $name = $variable['name'] ?? '';
             foreach ($variable['values'] ?? [] as $value) {
@@ -80,10 +103,12 @@ function report(string $key): array {
             $number($h['significative_wave_height'] ?? null, 2), $number($h['relative_peak_period'] ?? null, 0),
             $number($h['sea_water_temperature'] ?? null, 0)];
     }
-    if (count($rows) < 12) fail('La previsión llegó casi vacía');
+    return $rows;
+}
 
+function tide(array $days): array {
     $tide = [];
-    foreach (ask('getTidesInfo', 'coords=' . POINT . '&lang=es', $key) as $day) {
+    foreach ($days as $day) {
         foreach ($day['variables'] ?? [] as $variable) {
             if (($variable['name'] ?? '') !== 'tides') continue;
             foreach ($variable['values'] ?? [] as $value) {
@@ -92,17 +117,49 @@ function report(string $key): array {
         }
     }
     usort($tide, fn($a, $b) => $a[0] <=> $b[0]);
+    return $tide;
+}
+
+function asked(): string {
+    return implode(';', ZONES);
+}
+
+function report(string $key): array {
+    $run = '';
+    $sea = ask('getNumericForecastInfo', 'coords=' . asked() . '&variables=' . VARIABLES . '&lang=es', $key);
+    $ports = ask('getTidesInfo', 'coords=' . asked() . '&lang=es', $key);
+    $home = hours($sea['vigo']['days'], $run);
+    if (count($home) < 12) fail('La previsión llegó casi vacía');
+    $zones = [];
+    $tides = [];
+    foreach (ZONES as $id => $point) {
+        if ($id === 'vigo') continue;
+        $rows = hours($sea[$id]['days'] ?? [], $run);
+        if (count($rows) < 12) {
+            // El juego usa la zona más cercana de las que haya.
+            fwrite(STDERR, "Sin previsión para $id\n");
+            continue;
+        }
+        // Varios puertos comparten la curva de su puerto de referencia.
+        $port = $ports[$id]['referencePort']['name'] ?? 'Vigo';
+        if ($port !== 'Vigo' && !isset($tides[$port])) $tides[$port] = tide($ports[$id]['days'] ?? []);
+        $zones[] = ['id' => $id, 'point' => array_map('floatval', explode(',', $point)), 'port' => $port, 'hours' => $rows];
+    }
     return [
         'version' => 1,
         'made' => time(),
         'run' => $run,
         'source' => 'MeteoGalicia · MeteoSIX',
-        'point' => array_map('floatval', explode(',', POINT)),
+        'asked' => asked(),
+        'point' => array_map('floatval', explode(',', ZONES['vigo'])),
         // Hora (s desde 1970), viento km/h, de dónde viene (°), cielo, aire °C,
         // lluvia l/m², ola m, periodo s, agua °C.
-        'hours' => $rows,
+        'hours' => $home,
         // Hora y altura en metros en el puerto de Vigo.
-        'tide' => $tide,
+        'tide' => tide($ports['vigo']['days']),
+        // Las demás zonas, con las mismas columnas, y la marea de sus puertos.
+        'zones' => $zones,
+        'tides' => (object)$tides,
     ];
 }
 
@@ -112,9 +169,11 @@ $cache = __DIR__ . '/tiempo-real.json';
 $attempt = __DIR__ . '/ultimo-intento';
 $madrid = new DateTimeZone('Europe/Madrid');
 $now = new DateTimeImmutable('now', $madrid);
-$made = is_file($cache) ? (json_decode(file_get_contents($cache), true)['made'] ?? 0) : 0;
+$last = is_file($cache) ? json_decode(file_get_contents($cache), true) : null;
+$made = $last['made'] ?? 0;
 $today = $made && (new DateTimeImmutable('@' . $made))->setTimezone($madrid)->format('Y-m-d') === $now->format('Y-m-d');
-$due = !$made || (!$today && (int)$now->format('G') >= WAKE_HOUR);
+// Un parte hecho con otros puntos no espera a mañana.
+$due = !$made || ($last['asked'] ?? '') !== asked() || (!$today && (int)$now->format('G') >= WAKE_HOUR);
 if ($due && (!is_file($attempt) || time() - filemtime($attempt) >= RETRY)) {
     touch($attempt);
     $json = json_encode(report(secret()), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

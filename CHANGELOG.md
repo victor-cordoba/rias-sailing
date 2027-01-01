@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 0.42.0 · Brisas, tiempo real en cada ría y tres lecciones de carta
+
+- **Brisas según la hora**. Navegando por libre con poco viento, de día entra brisa del mar y de noche sale el terral de tierra. Se quitan en **Ajustes > Tiempo**.
+- **Montes e islas quitan viento también en los paseos y en la regata**. Los paseos pegados a tierra van algo más lentos. En el campo de regatas apenas se nota, porque queda lejos de la costa.
+- **Tiempo real en cada ría**. La previsión de MeteoGalicia ya es distinta en once zonas, de Vigo a Muros. Si cruzas de una a otra, el viento rola poco a poco.
+- **Estima, enfilaciones y mareas**. Tres lecciones nuevas en las cartas del **Entrenamiento PER**, que ya son diez.
+- **El spinnaker sigue izado** al retomar una partida, el tuyo y el de los rivales. En la repetición de la regata ves cuándo lo iza y lo arría cada uno.
+- **La barra de la repetición vuelve a responder** al arrastrarla.
+- **Catamaranes de pasaje con un modelo real** en la línea Vigo–Cangas y en el puerto de la Savina.
+- Las brisas son una simulación y las tablas de mareas de las lecciones, inventadas. No sirve para navegar de verdad.
+
 ## 0.41.0 · Mercantes y ferris de verdad, montes con su verde y puertos más ligeros
 
 - **Barcos grandes con modelos reales**. Mercantes en Vigo y Marín, el ferri rápido y el yate grande en Ibiza y la Savina, y las barcas varadas de Portlligat.

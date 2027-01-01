@@ -37,8 +37,11 @@ export type Lee={shelter:number,funnel:number,factor:number,shift:number}
 export const openWater=():Lee=>({shelter:0,funnel:0,factor:1,shift:0})
 /** Local wind as a factor and a shift in degrees over the chosen one. In the
     lee it comes in puffs, weaker and turning, the more so the deeper in. */
-export function landWind(land:Land,x:number,z:number,from:number,time:number):Lee{
-  const cover=shelter(land,x,z,from),gap=funnel(land,x,z,from)*(1-Math.min(1,cover*3))
+export const landWind=(land:Land,x:number,z:number,from:number,time:number):Lee=>
+  puffs(shelter(land,x,z,from),funnel(land,x,z,from),x,z,time)
+/** The same with the cover and the gap already known. */
+export function puffs(cover:number,squeeze:number,x:number,z:number,time:number):Lee{
+  const gap=squeeze*(1-Math.min(1,cover*3))
   const puff=.6*Math.sin(time*.23+x*.004)+.4*Math.sin(time*.61+z*.006+1.7)
   const veer=.65*Math.sin(time*.17+z*.005+.6)+.35*Math.sin(time*.43+x*.007)
   return {shelter:cover,funnel:gap,factor:Math.max(.12,(1-cover)*(1+.55*cover*puff)*(1+gap)),shift:26*cover*veer}
