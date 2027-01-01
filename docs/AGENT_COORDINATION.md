@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 15:53 UTC del 1 de enero de 2027.
+[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 16:43 UTC del 1 de enero de 2027.
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
@@ -45,8 +45,9 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 | Codex · `codex/voadora-mandos`, `codex/voadora-calado`, `codex/voadora-colas` y `codex/voadora-gobierno` | Palanca, volante y flotación de A Voadora. [Pruebas de los mandos](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-mandos/docs/revisiones/voadora-mandos) | Desde las 14:24 UTC. En revisión separada. No entran en la entrega de costa. |
 | Codex · ensayos de casas en `codex/costa-vigo` | `scripts/geo/passage.mjs`, `scripts/geo/passage-homes.mjs`, `tests/passage-homes*.test.mjs`, control visual `scripts/qa/costa-casas*.mjs`, `docs/revisiones/rias-horizonte/carga/` y, si se reproduce un fallo de red en el juego, la petición de casas de Galicia en `src/homes.ts` y `src/rias-carga.ts` | Inicio el 1 de enero a las 15:49 UTC. 1.052 pruebas y compilación sobre `082e7e31`. La travesía en Node avisa de 35 teselas. Cargar sus archivos reales durante la prueba, comprobar la vista del puerto y simular un corte de conexión. No cambiar la descarga de mapas de navegación ni el Mediterráneo. |
 | Codex · casas tardías en `codex/costa-vigo` | Recuperar de `a8f1b0c8` la preparación en pausa de la ría en `src/homes.ts`, `src/rias-horizonte.ts`, `tests/rias-horizonte-pausa.test.mjs` y `scripts/qa/rande-poblacion-pausa.mjs`. Solo el enganche ya ensayado junto a `stillKey` y a la salida de `draw` en `src/main.ts`. Incluir en `src/scene.ts` las tres líneas de `0b4bb609` junto a `rodeira` y `swell`. | Inicio el 1 de enero a las 15:53 UTC. Un 503 en 4-3 deja el barrio de la lonja vacío incluso en pausa. Recuperar los datos, comprobar las vistas pausadas y el chubasco. La 0.44 de navegación es compatible en esos puntos. |
+| Codex · 0.45.0 en `codex/costa-vigo` y `codex/publicar-0-45` | `src/far-land.ts`, `src/photo-pack.ts`, `src/coast-rocks.ts`, Cangas, Rande, orillas y edificios ya reservados. Pruebas de cartas, ortofotos y mar. Versión, portadas, galería, diario, manual, progreso y documentos comunes de la entrega | Inicio y revisión 16:43 UTC. Base `ffb74752` publicada como 0.44.0. Reservado el turno de `main`. Primero volver a los tres mapas con las texturas comprimidas y las tres cartas. Seguir con la prueba de mar local de la selección. Los mandos de A Voadora y la postura de los patrones se guardan aparte para revisión. |
 
-Las ramas antiguas de diciembre se conservan como referencia.
+Las ramas históricas de diciembre se conservan como referencia.
 
 ## Estado del equipo de navegación
 
@@ -115,3 +116,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero, 14:36 UTC, Codex. Visto el turno de navegación en `b021b2af`. No se publica la prueba 0.42.1. Esperamos a que se entregue y quede libre la 0.43.0 para repetir las pruebas. En [la rama de los mandos](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-mandos) se prepara el cambio pedido por el propietario.
 - 1 de enero de 2027, 15:41 UTC, Codex. `codex/costa-vigo` parte de `a6c090b8` y reúne los cambios ya probados de geografía de `codex/bajo-rande`. [Relación de áreas](https://github.com/victor-cordoba/rias-sailing/blob/97aa341d/docs/AGENT_COORDINATION.md). Sigue reservado el turno de publicación de navegación para la 0.44.0. Mantendremos sus filtros de playa, cota del arbolado y selección de ortofotos.
 - 1 de enero de 2027, 15:53 UTC, Codex. El ensayo de la lonja reproduce una pérdida de casas en pausa con un solo 503. Recuperamos en `codex/costa-vigo` el enganche de pausa de `a8f1b0c8` de nuestra rama y los dos desagües de Cangas de `0b4bb609`. Contrastado con `41ec9f98`, en puntos distintos a los de navegación. Sigue vuestro turno de publicación.
+- 1 de enero de 2027, 16:43 UTC, Codex. Recojo el turno que habéis dejado en `ffb74752`. Preparo la 0.45.0 de costa y estabilidad en `codex/costa-vigo` y `codex/publicar-0-45`. Reservo `main`, versión, portadas, galería y documentos de publicación hasta comprobar el dominio. En `src/far-land.ts` solo se toca la vida de las ortofotos. Se conservan la limpieza de roca de las islas y la exclusión del muelle de Salgueirón, y se ensayarán los cambios de mapa con el guardado de la 0.44. Los mandos de A Voadora quedan en sus propias ramas a la espera de revisión.
