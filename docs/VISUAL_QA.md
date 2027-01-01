@@ -65,3 +65,16 @@ A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une l
 | 27 s, mismo oleaje | La reflexión usaba un solo gris en toda la altura de la piedra. | `f6dafe04` consulta la cota del primer impacto y el color de las algas. | Comparadas cuatro caras en WebGL 2 y dos en WebGPU. [WebGL 2](revisiones/rande-cimentacion/reflejo/espejo-se-algas.jpg) y [WebGPU](revisiones/rande-cimentacion/reflejo/espejo-se-webgpu.jpg) resueltos en Chromium por software. |
 | 27 s, vista de la pila sur desde el vano | En la cámara aproximada el travesaño se desvía dos píxeles por eje, pero la defensa oeste se ve unos 33 píxeles hacia el centro. | Se conserva el vuelo georreferenciado y se anota la incertidumbre de la focal y del punto de vista. | [Medición repetible](../scripts/qa/rande-contraluz.mjs). Pendiente de una segunda referencia desde el agua con posición conocida. |
 | 27 s, pilono al mediodía | Igual luz de cielo en el techo del travesaño y el hormigón expuesto. Una sombra uniforme aún perdía el gradiente al acercarse a las esquinas. | `a6cd55e8` estima la visibilidad del cielo en la malla. | [Antes y después junto a la foto de Txo](revisiones/rande-cimentacion/reflejo/#la-sombra-donde-se-unen-las-piezas). Probado en WebGL 2 y WebGPU. Pendiente estudiar los accesos del fondo. |
+
+## El Láser y los prismáticos en la 0.47.0
+
+[![Rande desde Domaio en mayo de 2021](pruebas/bajo-rande/fotos/rande-cajones.jpg)](https://commons.wikimedia.org/?curid=105304001)
+
+*HombreDHojalata, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [La vista de cada pilono en el juego](pruebas/0.47.0/#entre-las-dos-orillas).*
+
+| Instante | Observación y causa | Cambio | Evidencia y estado |
+| --- | --- | --- | --- |
+| 2,4 s, Tripulante en vertical | Con la botavara a +24° la cara queda tras la vela. | Elegir el encuadre según el asiento y el aparejo deformado. | [0.45 frente a 0.47](pruebas/0.47.0/#por-qué-había-desaparecido-el-patrón). Las 48 combinaciones de cada motor se revisaron en hojas de contacto. |
+| Lagares, primer fotograma de la galería | El ojo quedaba bajo la arena. Se veían toallas sobre el cauce. | En `2f7f6fcd` se sitúa el ILCA sobre el agua y se comprueba el terreno antes de la toma. | [Vuelo PNOA y dos capturas](pruebas/0.47.0/lagares.md). Revisadas las 61 posiciones de la cámara libre. |
+| Fariña Express, inicio | El cartel todavía se oscurecía al disparar. | Esperar al final de la animación en el guion de la galería. | [Las dos aperturas](pruebas/0.47.0/#el-cartel-de-fariña-express), `c06f97c3`. |
+| Flota, 21:43 UTC | La consola de Three registró pérdida de contexto WebGL con varios navegadores concurrentes en Cloud. El error indica causa desconocida. | Reducir la concurrencia y repetir toda la flota con las mismas aserciones sobre `bdcd7e56197b`. | [56 tomas de la segunda pasada, selección](pruebas/0.47.0/#coger-la-orza-y-recuperar-la-rueda). Superada a las 22:02 UTC. Recuperación de contexto pendiente de ensayo específico. |

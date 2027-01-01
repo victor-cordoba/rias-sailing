@@ -116,7 +116,7 @@ Look for the two red lights to port and the two green ones to starboard. As you 
 | [![The Redondela tower and two protective dolphins against the sky](docs/revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141) | [![The shaded crossbeam and two outer decks added later](docs/revisiones/rande-cimentacion/reflejo/redondela-ahora.jpg)](https://sailing.victorcordoba.com/?experiencia=rande) |
 | [juantiagues, 2014](https://commons.wikimedia.org/?curid=41954141) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [How we shaded the bridge](docs/MAKING-OF.md#rande-047) · [Photographs and measurements](docs/revisiones/rande-cimentacion/reflejo/) |
 
-[The Lagares from a Laser](docs/pruebas/0.47.0/lagares.md) · [Toralla, Canido and Aldán in real photographs and in the game](docs/pruebas/galeria/0.45.0/#cuatro-perfiles-de-costa)
+[The skipper before and after](docs/pruebas/0.47.0/#por-qué-había-desaparecido-el-patrón) · [The Lagares from a Laser](docs/pruebas/0.47.0/lagares.md) · [Toralla, Canido and Aldán in real photographs and in the game](docs/pruebas/galeria/0.45.0/#cuatro-perfiles-de-costa)
 
 ### From the Cíes to Monterreal
 

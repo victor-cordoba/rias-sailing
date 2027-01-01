@@ -293,6 +293,8 @@ Para saber dónde faltaba sombra medimos cuánta bóveda celeste queda libre des
 
 En [Salgueirón](revisiones/cangas-salgueiron/talud/) la marea moja la piedra bajo los dos desagües. En el [Láser](revisiones/laser-camaras/) apartamos la cámara del salto de Gaspar y de la botavara. Para comprobar que las siete partidas seguían separadas recorrimos [los siete mapas en una misma pestaña](revisiones/rande-integracion/mapas/siete/).
 
+**El patrón detrás de la vela.** En vertical la cámara buscaba la cara desde la banda equivocada. Con la botavara a 24° y el Láser escorado 14°, la vela ocupaba todo el centro de la imagen. Seguimos la posición del patrón y la curvatura de la mayor. [Así queda la misma maniobra en WebGL 2 y WebGPU](pruebas/0.47.0/#por-qué-había-desaparecido-el-patrón).
+
 **Una cámara dentro de la arena.** Al poner gente en la playa de Samil aparecieron dos toallas volando sobre el Lagares. El objetivo estaba diez centímetros por debajo del suelo y encuadraba el agua a través de la orilla. En la [ortofoto de 2023 y las dos tomas](pruebas/0.47.0/lagares.md) se ve por qué trasladamos a Gabi al cauce. Ahora la cámara comprueba el relieve antes de disparar.
 
 [![1.279 commits, 33 pull requests, 63 versiones, 1.300 pruebas automáticas, 79.295 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)

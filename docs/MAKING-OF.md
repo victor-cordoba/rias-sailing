@@ -293,6 +293,8 @@ We measured how much sky was visible from 402 points on the concrete. The game e
 
 At [Salgueirón](revisiones/cangas-salgueiron/talud/) the tide wets the stone below the two drains. On the [Laser](revisiones/laser-camaras/) we moved the camera clear of Gaspar’s leap and the boom. We sailed [all seven maps in the same tab](revisiones/rande-integracion/mapas/siete/) to check that each voyage still had its own save.
 
+**The skipper behind the sail.** In portrait mode the camera was looking for the skipper from the wrong side of the boat. With the boom at 24° and the Laser heeling 14°, the sail filled the centre of the picture. The new angle follows the skipper’s seat and the curve of the mainsail. [Compare the same manoeuvre in WebGL 2 and WebGPU](pruebas/0.47.0/#por-qué-había-desaparecido-el-patrón).
+
 **A camera buried in sand.** When beachgoers arrived at Samil, two towels appeared to float above the Lagares. Our lens sat ten centimetres below the sand, looking through the bank at the water underneath. [An aerial photograph from 2023 and the two shots](pruebas/0.47.0/lagares.md) show why we moved Gabi into the channel. The camera now checks the ground before taking a picture.
 
 [![1,279 commits, 33 pull requests, 63 releases, 1,300 automated tests, 79,295 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
