@@ -225,7 +225,7 @@ test('La sonda de San Simón se lee, descubre donde debe y no sale de su ensenad
   // Read from the original 10 m grid at the same places.
   for(const [x,z,depth] of [[6000,-5300,17.6],[7000,-6500,2.7],[8000,-7600,1.8],[8200,-9800,-2.6],[9000,-6000,-0.3]]){const s=sound(x,z);assert.ok(s.measured&&Math.abs(s.depth-depth)<.6,x+' '+z+': '+s.depth)}
   // The tide exercises quote the figure printed on the chart at that place.
-  for(const c of cases.filter(c=>c.tide)){const s=sound(c.spot.x,c.spot.z);assert.ok(s.measured&&Math.abs(s.depth-c.tide.chart)<1e-9,c.id+': '+s.depth);afloat(c.spot,c.id)}
+  for(const c of cases.filter(c=>c.tide||c.figure)){const s=sound(c.spot.x,c.spot.z);assert.ok(s.measured&&Math.abs(s.depth-(c.tide?.chart??c.figure))<1e-9,c.id+': '+s.depth);afloat(c.spot,c.id)}
   assert.equal(sound(-8200,1500),undefined)
   assert.equal(sound(5290,-12090),undefined)
   await assert.rejects(readSurvey(new ArrayBuffer(9)))

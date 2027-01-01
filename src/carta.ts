@@ -105,7 +105,9 @@ export type Case=Base&(
     /** The two lights of a leading line as seen from the cockpit. */
     lights?:true,
     /** Which tide of which day, and what the chart prints there. */
-    tide?:{day:keyof typeof tideDays,row:number,chart:number}}|
+    tide?:{day:keyof typeof tideDays,row:number,chart:number},
+    /** Figure of the chart at the spot, when there is no tide to add. */
+    figure?:number}|
   /** Dead reckoning: the sailor lays course and distance off from A. */
   {kind:'reckon',a:Point,course:number,knots:number,leave:number,arrive:number,target:Point,card?:number}|
   {kind:'place',target:Point}|
@@ -292,7 +294,7 @@ export const lessons=[
   {id:'mareas',title:'Mareas y sonda',about:'Cuánta agua hay en pleamar y en bajamar.',
     brief:'El número de la carta es el fondo con la marea más baja que se prevé. El anuario de mareas da la hora y la altura de cada pleamar y de cada bajamar. Esa altura se suma: sonda = sonda de la carta + altura de la marea. Aquí las tablas son inventadas.',
     cases:[
-      {id:'cero',kind:'choice',view:[{x:6300,z:-7600},{x:8000,z:-6000}],spot:{x:7500,z:-5500},ask:'La carta marca 3,8 dentro del círculo. ¿Qué te asegura?',
+      {id:'cero',kind:'choice',view:[{x:6300,z:-7600},{x:8000,z:-6000}],spot:{x:7500,z:-5500},figure:3.8,ask:'La carta marca 3,8 dentro del círculo. ¿Qué te asegura?',
         options:['Que casi siempre habrá 3,8 m o más','Que en pleamar habrá 3,8 m','Que nunca habrá más de 3,8 m'],
         why:'Se mide desde la bajamar más baja prevista, así que la marea suma. «Casi», porque con presión alta o viento de tierra el agua puede bajar algo más.'},
       tiding('sonda-pleamar',{x:7500,z:-5500},3.8,'springs',2,'La carta marca 3,8 dentro del círculo. ¿Qué sonda habrá en la pleamar de las 15:33?',

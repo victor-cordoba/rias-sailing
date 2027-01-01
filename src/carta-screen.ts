@@ -394,7 +394,7 @@ export function installChartLessons(host:ChartHost){
         verdict(c,ok,ok?undefined:'Has tocado '+near.l.name+', que lleva «'+near.l.text+'».')
       }
     }else if(c.kind==='choice'){
-      const {tide}=c
+      const {tide}=c,figure=tide?.chart??c.figure
       set(c.view,question,typeof c.card==='number'?tablet():undefined,tide&&table(tide.day),options(c.options,(ok,text)=>{
         if(tide)overlay=()=>section(tide.chart,tideDays[tide.day].tides[tide.row].height)
         verdict(c,ok,ok?undefined:'Has elegido «'+text+'».')
@@ -402,6 +402,8 @@ export function installChartLessons(host:ChartHost){
       overlay=()=>{
         if(c.line)ruler(...c.line,magenta,false)
         if(c.course){ruler(...c.course,magenta);dot(c.course[0],magenta,'A');dot(c.course[1],magenta,'B')}
+        // The chart drops a figure that falls on the one of a contour line.
+        if(c.spot&&figure!==undefined)sounding(c.spot,figure)
         if(c.spot)ring(c.spot,magenta)
         if(c.norths!==undefined)norths(c.norths)
         if(c.lights)towers()
@@ -433,6 +435,19 @@ export function installChartLessons(host:ChartHost){
       landed(p,c.target,ok)
       verdict(c,ok,ok?'Situación: '+coordText(c.target)+'.':'El cruce queda a '+milesText(off)+' de tu punto.')
     },[c.target],c.card!==undefined)
+  }
+  function sounding(p:Point,metres:number){
+    const k=paint.ctx,x=X(p),y=Y(p),text=Math.abs(metres).toFixed(1).replace('.',',')
+    k.beginPath()
+    k.arc(x,y,18,0,7)
+    k.fillStyle=metres<0?'#b2cda0':'#8ec4e2'
+    k.fill()
+    k.font=paint.font(13,700)
+    k.textAlign='center'
+    k.textBaseline='middle'
+    k.fillStyle='#22313c'
+    k.fillText(text,x,y)
+    if(metres<0){const r=k.measureText(text).width/2;k.fillRect(x-r,y+7,2*r,1.4)}
   }
   function ring(p:Point,colour:string){
     const c=paint.ctx
@@ -545,7 +560,10 @@ export function installChartLessons(host:ChartHost){
       k.textAlign='center'
       k.textBaseline='middle'
       const wide=k.measureText(text(p)).width/2+collar.side+4
-      paint.label(text(p),Math.min(paint.size.w-wide,Math.max(wide,X(p))),y+(y>collar.top+50?-34:36),colour)
+      const tx=Math.min(paint.size.w-wide,Math.max(wide,X(p))),ty=y+(y>collar.top+50?-36:36),half=k.measureText(text(p)).width/2+5
+      k.fillStyle='#fffdf5f0'
+      k.fillRect(tx-half,ty-11,2*half,22)
+      paint.label(text(p),tx,ty,colour)
     }
     set([c.a,c.target,...[0,90,180,270].map(b=>along(c.a,b,1500))],make('p',c.ask,'per-ask'),c.card===undefined?undefined:tablet(),
       say('Lleva la punta hasta el rumbo'+(c.card===undefined?'':' verdadero')+' y las millas que te salgan.','per-small'),check('Estaré aquí',()=>{
