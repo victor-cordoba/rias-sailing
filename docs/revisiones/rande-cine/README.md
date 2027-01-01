@@ -10,7 +10,7 @@ En **navegación libre**, abre la lista de cámaras y toca **Modo cine**, o puls
 
 1. En **Óptica**, activa los tercios y encuadra con la focal o con dos dedos. El campo indicado corresponde al lado largo de la imagen.
 2. Elige **Vista actual** para mirar desde el puesto. **Seguir barco** acompaña el casco y **Libre** sitúa el ojo en un punto del mundo.
-3. En **Cámara**, prueba **Través**, **Proa** o **Dron**. En los planos exteriores también puedes desplazarte en altura y mirar arrastrando.
+3. En **Cámara**, prueba **Través**, **Proa**, **Dron** o [**Inmersión**](../rande-inmersion/) para mirar la obra viva desde el agua. En los planos exteriores también puedes desplazarte en altura y mirar arrastrando.
 4. En **Ruta**, toca **Marca**, cambia el encuadre y añade otra. Selecciona la duración y reproduce. El botón de navegación y el de la ruta controlan relojes distintos.
 5. En **Luz**, prueba una hora del juego y ajusta la exposición. **Foto** abre una vista previa limpia. Toca **Guardar** para descargar el PNG. Si el navegador admite archivos en el menú de compartir también verás **Compartir**.
 6. Al salir se recuperan la vista de navegación, la iluminación anterior y la pausa que tenías al entrar. Los segundos navegados durante la toma sí cuentan.

@@ -242,6 +242,16 @@ En la rama de pruebas, añade `?experiencia=rande` a la dirección del juego. **
 - En el Oceanis, **Rueda** te sitúa en el puesto ocupado. `&ojos=1.68` ajusta la referencia de altura en metros sobre la teca, entre 1,51 y 1,76. Con `&ojos=atras` recuperas la cámara anterior. Gaspar conserva su encuadre exterior.
 - El enlace de la experiencia inicia una partida aparte y respeta la travesía guardada. `?vista=rande` sigue abriendo la vista con prismáticos en pausa.
 
+### Una foto de la quilla
+
+Abre **Modo cine** en la lista de cámaras o pulsa **C**. En **Cámara → Inmersión** puedes bajar al agua desde proa. Arrastra para mirar, elige **Seguir barco** o **Libre** y pulsa **Foto**. **Dron** te saca del agua. En la rama de pruebas también puedes entrar con `?experiencia=rande&cine=1`.
+
+| Una foto real desde una lancha en Rande | La cámara de El Kraken bajo el agua |
+| --- | --- |
+| [![El puente y la estela de una lancha en la ría](pruebas/bajo-rande/fotos/rande-lancha.jpg)](https://commons.wikimedia.org/?curid=16994880) | [![El Oceanis desde la cámara de inmersión](revisiones/rande-inmersion/panel-inmersion.webp)](revisiones/rande-inmersion/) |
+
+*[Fotografía de juantiagues](https://commons.wikimedia.org/?curid=16994880), 2011, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). [Controles de la cámara y ejemplos de Rodas y Rande](revisiones/rande-inmersion/).*
+
 [Capturas y controles](pruebas/bajo-rande/) · [El eco bajo las vigas](revisiones/rande-audio/)
 
 ## Por Rande hasta San Simón y las Cíes
