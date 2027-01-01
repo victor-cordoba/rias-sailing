@@ -15,7 +15,8 @@ const kinds={
   'lancha-rapida':[9.6,.62],'lancha-consola':[6.2,.75],'lancha-cabina':[5.9,.75],semirrigida:[6.6,.5],
   'pesquero-bajura':[8.2,.75],'pesquero-rojo':[9.6,.75],'pesquero-azul':[11,.75],'pesquero-blanco':[12.5,.75],arrastrero:[24,.75],
   bateeiro:[16,.55],remolcador:[28,.75],chalana:[4.2,.16],bote:[6.8,.5],pasaje:[14,.75],yate:[28,.75],ferry:[150,.75],
-  mercante:[108,.75],portacontenedores:[120,.75],'ferry-rapido':[84,.75],'yate-grande':[62,.75]
+  mercante:[108,.75],portacontenedores:[120,.75],'ferry-rapido':[84,.75],'yate-grande':[62,.75],
+  'catamaran-pasaje':[26,.75]
 } as const
 export type Craft=keyof typeof kinds
 export const crafts=Object.keys(kinds) as Craft[]
@@ -55,7 +56,8 @@ const coats:Partial<Record<Craft,readonly Tint[]>>={
   arrastrero:working,bateeiro:[blue,white,green,teal,white,red,sky],remolcador:[red,blue],ferry:[navy,teal],
   'lancha-rapida':[navy,red,dark,blue,grey],'lancha-clasica':[navy,white,green,cream,grey,wine],semirrigida:[grey,dark,white,grey,orange],
   chalana:[white,green,sky,red,teal,cream,blue],bote:[sky,white,green,cream,red,blue],pasaje:[blue,teal,orange],
-  mercante:[blue,white,red,navy,green,grey],portacontenedores:[red,navy,blue],'ferry-rapido':[navy,white,teal]
+  mercante:[blue,white,red,navy,green,grey],portacontenedores:[red,navy,blue],'ferry-rapido':[navy,white,teal],
+  'catamaran-pasaje':[blue,teal,red,navy]
 }
 
 export type Berthed={craft:Craft,x:number,z:number,y:number,turn:number,length:number,paint:Tint,roll:number,dry:boolean}
@@ -82,7 +84,7 @@ function halved(map:T.Texture){
 }
 
 // The file packs positions as 16-bit fractions: unpack them, in metres.
-function metres(mesh:T.Mesh){
+export function metres(mesh:T.Mesh){
   const geometry=mesh.geometry.clone(),packed=geometry.getAttribute('position')
   const wide=new T.BufferAttribute(new Float32Array(packed.count*3),3),p=new T.Vector3()
   for(let i=0;i<packed.count;i++)wide.setXYZ(i,...p.fromBufferAttribute(packed,i).applyMatrix4(mesh.matrixWorld).toArray())
