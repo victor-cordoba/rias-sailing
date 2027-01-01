@@ -30,6 +30,8 @@ export type Far=Shore&{
   crags?:readonly {name:string,x:number,z:number,w:number,d:number,built?:boolean,beach?:boolean,
     /** Limestone cliffs (cliffs.ts): light and dark of the rock, as in `fine`. */
     stone?:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'>}[],
+  /** Whole coasts in strips of 2 m (poniente-land.ts): their files. */
+  strips?:readonly string[],
   /** Wind the map opens with: direction in degrees and knots. */
   wind:{from:number,knots:number},
   /** Colours of the walls, as sRGB hexadecimals. */
@@ -38,6 +40,8 @@ export type Far=Shore&{
   anchorages?:(Spot&{r:number,n:number})[],
   /** Piers with room for open boats only. */
   small?:(Spot&{r:number})[],
+  /** Beaches, x, z and radius, where no boulder is laid. */
+  sands?:readonly (readonly [number,number,number])[]
   /** Churches seen from the sea: plan, turn and heights in metres. */
   churches?:(Spot&{name:string,turn:number,length:number,width:number,height:number,tower:number,stone?:boolean})[],
   /** Places with their own relief of 2 m. */
