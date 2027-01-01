@@ -153,7 +153,7 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
   window.addEventListener('blur',release)
   document.addEventListener('visibilitychange',release)
 
-  let seen=''
+  let seen='',shownGear=-1
   const put=(el:HTMLElement,text:string)=>{if(el.textContent!==text)el.textContent=text}
   /** Una vez por fotograma. Solo escribe lo que cambia. */
   function show(){
@@ -174,8 +174,8 @@ export function launchPad(s:State,busy:()=>boolean,chosen:(gear:number)=>void){
     }
     gas.setAttribute('aria-valuetext',l.lever?(l.lever<0?'Atrás ':'Avante ')+Math.round(Math.abs(asked(l)))+' nudos':'Punto muerto')
     const gear=gears[l.gear]
-    if(value.dataset.gear!==String(l.gear)){
-      value.dataset.gear=String(l.gear)
+    if(shownGear!==l.gear){
+      shownGear=l.gear
       put(value,gear.label==='∞'?'∞':gear.label+' kn')
       limit.setAttribute('aria-label','Limitador de velocidad, '+gear.name+(gear.label==='∞'?'':', '+gear.label+' nudos'))
       for(const [i,b] of tops.entries())b.setAttribute('aria-pressed',String(i===l.gear))

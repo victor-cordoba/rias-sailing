@@ -82,6 +82,7 @@ try{
     const next=sizes.findIndex(s=>s[0]===width&&s[1]===height)%3
     await btn(next).tap()
     await state(false)
+    assert.equal(await page.locator('#launch-pad [data-gear]').count(),3,'El indicador se confunde con una marcha')
     assert.equal(await btn(next).getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('#launch-limit-value').textContent(),['30 kn','70 kn','∞'][next])
     assert.equal(Number(await gas.inputValue()),0,'El botón movió la palanca')
