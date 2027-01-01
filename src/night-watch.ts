@@ -32,6 +32,8 @@ export function turnIn(s:State,wind:number,from:number):Watch{
   return {t:0,wind,from,veer:side*(70+80*dice(a.x,a.z,2)),fresh:.25+.3*dice(a.x,a.z,3),swung:0,last:bearingOf(s),peak:wind}
 }
 const ease=(f:number)=>f*f*(3-2*f)
+/** Hours of the clock since turning in: the tide turns with them. */
+export const hoursIn=(w:Watch|undefined)=>w?Math.min(1,w.t/night.seconds)*night.hours:0
 /** Wind, sky and clock for this moment of the night. */
 export function forecast(w:Watch){
   const f=Math.min(1,w.t/night.seconds),bump=Math.exp(-(((f-.62)/.17)**2))

@@ -29,7 +29,9 @@ export const start = (boat:BoatId='j80') => ({
   sway:0,aback:0,jibBack:0,damage:0,pitchHit:0,rollHit:0
 })
 export type State = ReturnType<typeof start>
-export type Input = {wind:number,from:number,tiller:number,sheet:number}
+export type Input = {wind:number,from:number,tiller:number,sheet:number,
+  /** Where the tidal stream goes to and its speed. Only a boat at anchor feels it. */
+  stream?:{to:number,speed:number}}
 export const defaults = ():Input => ({wind:12,from:15,tiller:0,sheet:33})
 export function apparent(s:State,c:Input){
   const angle = signed(c.from-s.heading)*rad
