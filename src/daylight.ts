@@ -23,6 +23,9 @@ export const foamLight=uniform(new T.Color(1,1,1))
 // light on rock and unlit paint. At night only a trace of it remains.
 export const skyShare=uniform(1)
 export const nightfall=uniform(0)
+/** Where the key light comes from, for the shade that openings and eaves
+ *  throw on a wall drawn flat, and how much of it gets through the air. */
+export const sunward=uniform(new T.Vector3(.25,.93,.27)),sunShare=uniform(1)
 type Unlit=T.MeshBasicMaterial|T.MeshStandardMaterial
 const unlit=new Map<Unlit,()=>void>()
 export function moonlit<M extends Unlit>(material:M){

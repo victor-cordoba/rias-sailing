@@ -51,7 +51,7 @@ import {fleet,wheelDelta,type BoatId} from './fleet'
 import {lens,pinchRatio} from './lens'
 import {bridgeLight} from './bridge-light'
 import {nightLights,townLamps} from './night-lights.ts'
-import {nightfall} from './daylight.ts'
+import {nightfall,skyShare,sunShare,sunward} from './daylight.ts'
 import {nearbyObstacles,rande} from './navigation'
 import {buildRande} from './rande'
 import {buildPort,portObstacles} from './port'
@@ -415,6 +415,8 @@ export async function makeScene(){
     const side=seatOffset(active)
     eyeY=cat?1.32:dinghy?1.11:cruiser?2.54:2.1
     const direct=scene.fog instanceof T.FogExp2&&scene.fog.density>.0002?.15:1
+    sunward.value.copy(key)
+    sunShare.value=direct*skyShare.value
     finishRig.attach(group,sky,s.boat,key,s.time,level,direct,pixelCap>1&&direct>.5)
     sea.position.set(cx,0,cz)
     const caps=pixelCap>1?T.MathUtils.smoothstep(s.chop,.62,1.3):0
