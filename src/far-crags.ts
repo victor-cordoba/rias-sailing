@@ -32,10 +32,10 @@ function rock(map:T.Texture,built:boolean,datum:ReturnType<typeof import('three/
   // From above the photograph sees heath and light; the faces seen from the
   // boat are blackish brown, rusty in patches and pale along the veins.
   const face=smoothstep(.05,.34,rise).mul(bare)
-  const schist=mix(vec3(.088,.076,.068),vec3(.165,.132,.100),smoothstep(.34,.62,mass))
-  const rust=smoothstep(.56,.74,blotch.add(mass.sub(.5).mul(.5)))
-  const vein=smoothstep(.34,.56,light)
-  const wall=mix(mix(schist,vec3(.33,.185,.085),rust.mul(.62)),vec3(.37,.31,.235),vein.mul(.7))
+  const schist=mix(vec3(.058,.053,.050),vec3(.128,.110,.092),smoothstep(.34,.62,mass))
+  const rust=smoothstep(.60,.78,blotch.add(mass.sub(.5).mul(.5)))
+  const vein=smoothstep(.42,.64,light)
+  const wall=mix(mix(schist,vec3(.33,.185,.085),rust.mul(.52)),vec3(.37,.31,.235),vein.mul(.6))
   // At its foot the photograph is a violet smear of surf.
   const low=smoothstep(11,4,q.y).mul(smoothstep(.015,.08,rise))
   const stone=mix(tone,wall,face.mul(.82).max(low)).mul(mix(vec3(1),tint,bare))
