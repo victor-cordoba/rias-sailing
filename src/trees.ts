@@ -1,9 +1,10 @@
 import {skyShare} from './daylight.ts'
 import * as T from 'three/webgpu'
-import {attribute,cameraPosition,cameraViewMatrix,floor,mix,mod,positionGeometry,step,texture,uv,varying,vec2,vec3,vec4} from 'three/tsl'
+import {atan,attribute,cameraPosition,cameraViewMatrix,cos,floor,mix,mod,positionGeometry,sin,smoothstep,step,texture,uv,varying,vec2,vec3,vec4} from 'three/tsl'
 import {landImage} from './land-cover.ts'
 import {galicia} from './world.ts'
 import {distantCrown} from './rias-horizonte-monte.ts'
+import type {Flow} from './shader-node.ts'
 
 // Stands of maritime pine, eucalyptus and oak rendered from modelled trees
 // (scripts/costa/arboles.py): albedo with its own occlusion, and relief.
@@ -34,7 +35,8 @@ function leaves(atlas:Atlas){
   const away=cameraPosition.xz.sub(root.xy).normalize()
   // The instance matrix comes afterwards: only a move and an even x-z scale.
   const across=positionGeometry.x
-  material.positionNode=vec3(away.y.mul(across),positionGeometry.y,away.x.mul(across).negate())
+  const upright=vec3(away.y.mul(across),positionGeometry.y,away.x.mul(across).negate())
+  material.positionNode=galicia?recline(upright,root.xy,away,atlas==='arboles'?.5:0):upright
   const facing=varying(vec3(away.x,0,away.y)),right=varying(vec3(away.y,0,away.x.negate()))
   // Round the crown a little and lift it towards the sky.
   const swell=uv().x.sub(.5).mul(.9).add(bump.x.mul(mix(1,-1,side)))
@@ -45,6 +47,17 @@ function leaves(atlas:Atlas){
   material.name='Arbolado'
   shared.set(atlas,material)
   return material
+}
+
+// From the air an upright plane is seen on edge. Over 20° of elevation it
+// leans back about the middle of the crown, up to 55°. From the deck, or
+// from below the trees, it stays upright.
+function recline(upright:Flow,root:Flow,away:Flow,middle:number){
+  const form=attribute('copa','vec2')
+  const seen=atan(cameraPosition.y.sub(form.x),cameraPosition.xz.sub(root).length())
+  const tilt=seen.min(.96).mul(smoothstep(.35,.85,seen))
+  const along=upright.y.sub(middle),back=along.mul(sin(tilt)).mul(form.y)
+  return vec3(upright.x.sub(away.x.mul(back)),along.mul(cos(tilt)).add(middle),upright.z.sub(away.y.mul(back)))
 }
 
 export function stand(){
@@ -58,12 +71,17 @@ export function crown(){
 }
 
 type Root={x:number,z:number}
-export function species<S extends Root>(base:T.BufferGeometry,sites:S[],cell:(site:S)=>number){
+// Height of the middle of the crown above the sea, and height over width as drawn.
+// Groups that do not say are left upright from any angle.
+type Form=[middle:number,ratio:number]
+export function species<S extends Root>(base:T.BufferGeometry,sites:S[],cell:(site:S)=>number,form?:(site:S)=>Form){
   const geometry=base.clone(),roots=new Float32Array(3*sites.length)
   sites.forEach((site,i)=>{
     const mirror=Math.abs(Math.round(site.x*3-site.z*5))%2
     roots.set([site.x,site.z,cell(site)+4*mirror],3*i)
   })
   geometry.setAttribute('stand',new T.InstancedBufferAttribute(roots,3))
+  if(galicia)geometry.setAttribute('copa',new T.InstancedBufferAttribute(
+    new Float32Array(sites.flatMap(site=>form?.(site)??[1e5,1])),2))
   return geometry
 }

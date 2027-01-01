@@ -18,6 +18,7 @@ if(process.env.MONTERREAL==='1')Object.assign(shots,(await import('./rande-monte
 if(process.env.SALGUEIRON==='1')Object.assign(shots,(await import('./cangas-salgueiron.mjs')).vistas)
 if(process.env.DESAGUES==='1')Object.assign(shots,(await import('./cangas-desagues.mjs')).vistas)
 if(process.env.ALEMAN==='1')Object.assign(shots,(await import('./rande-aleman-vistas.mjs')).vistas)
+if(process.env.COPAS==='1')Object.assign(shots,(await import('./copas-vistas.mjs')).vistas)
 if(process.env.CIMIENTOS==='1')Object.assign(shots,(await import('./rande-cimentacion.mjs')).vistas)
 if(process.env.ESPEJO==='1')Object.assign(shots,(await import('./rande-espejo.mjs')).vistas)
 if(process.env.RAMPA==='1')Object.assign(shots,(await import('./cangas-rampa.mjs')).vistas)
