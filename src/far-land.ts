@@ -17,7 +17,7 @@ import {stamped} from './assets.ts'
 import {geodata,world,type Far} from './world.ts'
 import type {Grid} from './height-field.ts'
 import type {Photo} from './chart-view.ts'
-import {PhotoLoader,packed,sheetOf,show,type Sheet} from './photo-pack.ts'
+import {PhotoLoader,packed,sheetOf,show,takes,type Sheet} from './photo-pack.ts'
 
 const fetched=async(name:string)=>{
   const r=await fetch(stamped(geodata+name))
@@ -48,7 +48,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   type Print={map:T.Texture,free:boolean}
   const sheets:Print[]=[]
   function print(photo:Sheet){
-    let s=sheets.find(s=>s.free)
+    let s=sheets.find(s=>s.free&&takes(s.map,photo))
     if(!s)sheets.push(s={map:sheets[0].map.clone(),free:false})
     s.free=false
     show(s.map,photo)
@@ -272,7 +272,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         map.anisotropy=4
         // As in the Rías: a new tile takes the sheet of one left behind before
         // the graphics card hears of its own, or a passage piles them up.
-        const sheet=sheetOf(map),image=sheet.picture as HTMLImageElement,lent=sheets.some(s=>s.free),own=lent?print(sheet):{map,free:false}
+        const sheet=sheetOf(map),image=sheet.picture as HTMLImageElement,lent=sheets.some(s=>s.free&&takes(s.map,sheet)),own=lent?print(sheet):{map,free:false}
         if(!lent)sheets.push(own)
         localUV(g,west,north)
         // The blocks of a fine grid share their vertices.
