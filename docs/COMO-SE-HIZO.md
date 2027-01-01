@@ -256,9 +256,10 @@ Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
 
 Víctor pidió seguir Cataluña hacia el sur y que en cada sitio saliera lo que se ve en las fotos.
 
-- **[La Costa Brava](localizaciones/costa-brava.md), en un mapa aparte.** Alargar el de Cap de Creus habría cargado más el móvil. Va de las Medes a Palamós, con 2.683 casas sobre su planta real y calas con un punto de relieve cada 2 metros.
+- **[La Costa Brava](localizaciones/costa-brava.md), en dos mapas aparte.** Alargar el de Cap de Creus habría cargado más el móvil. Uno va de las Medes a Palamós y el otro, hasta Blanes. Entre los dos hay más de 10.000 casas sobre su planta real y calas con un punto de relieve cada 2 metros.
 - **Gente en 538 playas de las Rías.** Un programa busca la arena seca en la foto aérea y ahí reparte a la gente. El juego llena un tramo en cada fotograma al acercarse, para no dar tirones.
 - **Dársenas que eran tierra.** En [Moaña](localizaciones/ria-de-vigo.md#moaña-o-con-y-punta-lagoa) y [Bueu](localizaciones/pontevedra.md#bueu-y-beluso) el relieve, con un punto cada 32 metros, tapaba el agua de los puertos. Hubo que vaciarlas antes de poner los pantalanes.
+- **Un fallo de alturas.** Casi tres de cada cuatro casas, entre L'Estartit y Palamós, salían de 6 metros, porque el programa medía con las coordenadas del mapa de al lado. Se vio al hacer Blanes y se volvieron a medir todas.
 - **Barcos donde los pilló el avión.** Los doce de San Martiño están en el sitio que tenían en la foto de 2023.
 
 | ![Foto real de Calella de Palafrugell](localizaciones/img/brava/calella-foto.jpg) | ![Calella en el juego](localizaciones/img/brava/calella-juego.jpg) |
@@ -327,7 +328,7 @@ La misma vista en tres capas. A la izquierda, los triángulos: el mar es una rej
 
 El proceso completo está en [Geodatos](../GEODATA.md).
 
-### De una ría a cuatro mapas
+### De una ría a cinco mapas
 
 ![Cadaqués al amanecer, con un J/80 delante](localizaciones/img/creus/portada.jpg)
 
