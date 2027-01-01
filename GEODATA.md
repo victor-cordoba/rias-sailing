@@ -506,3 +506,7 @@ Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca
 4. `works(area, height)`: muelles, naves, bateas y barcos, con las mismas piezas que `port.ts`. Se ejecuta dos veces y tiene que hacer lo mismo en las dos: al empezar solo cuentan los choques (`solid`, `quay`) y al acercarse el barco a `reach` metros solo cuenta el dibujo.
 5. `pads`: círculos donde los edificios sacados del vuelo dejan sitio a los tuyos. `rocks`: choques sueltos sin obra.
 6. Pasa `node --experimental-strip-types --test tests/norte.test.mjs`. Comprueba archivos, nombres, costura y que a cada salida se llega navegando desde la ría de Vigo.
+
+### Ons y Onza
+
+`src/norte/ons.ts` lleva el muelle, O Curro, el faro, Os Camoucos y las playas de As Dornas, Area dos Cans y Canexol. Plantas y posiciones: ortofoto de 2023 y relieve de 2 m de la Xunta. Alzados del faro y del pueblo: fotos de Wikimedia Commons, solo como referencia. Alturas de casas, ventanas y el barco de pasaje del muelle son decorado. `ons-melide.bin`, `ons-faro.bin` y `ons-centulo.bin` salen de `parche.py` con la tesela `1-n1`. La mitad sur de la isla y Onza están en la lámina de Vigo, a 32 m, que no admite retales: por eso la arena de las tres playas es una pieza puesta sobre el terreno. 139 «casas» del vuelo eran árboles y peñascos, comprobadas una a una en la foto, y se quitan con `pads`.
