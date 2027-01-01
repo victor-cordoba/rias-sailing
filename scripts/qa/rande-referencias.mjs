@@ -12,6 +12,7 @@ import {rendered} from './rande-imagen.mjs'
 const {COTO,INMERSION,WEBGPU,CHROME_PATH='/usr/bin/chromium',CALIDAD='2',PINTADAS='4',ASENTAR='148',SIZE}=process.env
 const points=new URL(COTO==='1'?'rande-cargadero-vistas.json':'../../docs/pruebas/bajo-rande/puntos.json',import.meta.url)
 const shots=JSON.parse(await readFile(points,'utf8'))
+if(process.env.MONTERREAL==='1')Object.assign(shots,(await import('./rande-monterreal.mjs')).vistas)
 if(INMERSION==='1'){
   assert.notEqual(COTO,'1')
   const {sumergida:under}=shots
