@@ -1,8 +1,8 @@
 # Galería
 
-Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 86 imágenes. Pulsa una foto para verla en grande.
+Las mejores fotos de **O Capitán do Carallo**, sacadas del propio juego: 92 imágenes. Pulsa una foto para verla en grande.
 
-Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versión 0.30.0, que trae la espuma suave pegada al casco y la estela más marcada. Las dos del barco amarrado se repitieron con la 0.31.0. Las de inicio, selector y Fariña Express son de la 0.26.0. La 0.32.0 no cambia ninguna de estas tomas y aún no tiene fotos propias del fondeo de noche. La 0.33.0 cambia la luz de la puesta de sol: las fotos con esa luz son anteriores y salen con el mar más violeta. La 0.34.0 cambia también la luz del amanecer y de la tarde: las fotos con esas luces, que son la mayoría, son anteriores y salen con el barco y la tripulación más planos. La 0.35.0 no cambia ninguna toma: el tiempo real viene apagado. Las del apartado Escuela son de la 0.36.0, salvo Orión, el astrolabio y la navegación nocturna (0.37.0), las partes del barco (0.31.0) y el cruce (0.33.0). La de Orión es una captura del juego; las verticales son fotogramas de los vídeos de prueba en un móvil simulado y `juego.mjs` no las repite. La 0.36.0 cambia el cielo de noche, con más estrellas y planetas: las fotos nocturnas son anteriores. La 0.37.0 redondea las estrellas y ajusta su brillo y su color, y la 0.38.0 las afina: las de Orión, la Polar, Aldebarán y el astrolabio ya se han rehecho con ella. Las de Mapas nuevos son de la 0.38.0. La 0.39.0 cambia los barcos amarrados, los pantalanes y la roca de los acantilados: las fotos de puertos, Cíes, Creus e Ibiza son anteriores. La 0.40.0 cambia el suelo de cerca y las fachadas de los tres mapas, y añade calas, islas y acantilados en Creus, Ibiza y Formentera: las fotos de costa son anteriores. La 0.41.0 cambia los mercantes y ferris, el color de los montes del norte, de Ons y de Sálvora, y la espuma de los diques: las fotos de esos sitios son anteriores. La 0.42.0 cambia los catamaranes de la Savina, y añade lecciones de carta que aún no tienen foto. Las nuevas están en [Localizaciones](../localizaciones/README.md).
+Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versión 0.30.0, que trae la espuma suave pegada al casco y la estela más marcada. Las dos del barco amarrado se repitieron con la 0.31.0. Las de inicio, selector y Fariña Express son de la 0.26.0. La 0.32.0 no cambia ninguna de estas tomas y aún no tiene fotos propias del fondeo de noche. La 0.33.0 cambia la luz de la puesta de sol: las fotos con esa luz son anteriores y salen con el mar más violeta. La 0.34.0 cambia también la luz del amanecer y de la tarde: las fotos con esas luces, que son la mayoría, son anteriores y salen con el barco y la tripulación más planos. La 0.35.0 no cambia ninguna toma: el tiempo real viene apagado. Las del apartado Escuela son de la 0.36.0, salvo Orión, el astrolabio y la navegación nocturna (0.37.0), las partes del barco (0.31.0) y el cruce (0.33.0). La de Orión es una captura del juego; las verticales son fotogramas de los vídeos de prueba en un móvil simulado y `juego.mjs` no las repite. La 0.36.0 cambia el cielo de noche, con más estrellas y planetas: las fotos nocturnas son anteriores. La 0.37.0 redondea las estrellas y ajusta su brillo y su color, y la 0.38.0 las afina: las de Orión, la Polar, Aldebarán y el astrolabio ya se han rehecho con ella. Las de Mapas nuevos son de la 0.38.0. La 0.39.0 cambia los barcos amarrados, los pantalanes y la roca de los acantilados: las fotos de puertos, Cíes, Creus e Ibiza son anteriores. La 0.40.0 cambia el suelo de cerca y las fachadas de los tres mapas, y añade calas, islas y acantilados en Creus, Ibiza y Formentera: las fotos de costa son anteriores. La 0.41.0 cambia los mercantes y ferris, el color de los montes del norte, de Ons y de Sálvora, y la espuma de los diques: las fotos de esos sitios son anteriores. La 0.42.0 cambia los catamaranes de la Savina, y añade lecciones de carta que aún no tienen foto. La 0.43.0 cambia el mando del motor y añade la lancha, las láminas, las marcas, las pitadas y los canales: sus fotos son fotogramas de los vídeos y capturas de prueba en un móvil simulado, y `juego.mjs` no las repite. Las nuevas de la costa están en [Localizaciones](../localizaciones/README.md).
 
 [Tripulación](#tripulación) · [Velas](#velas) · [Spinnakers](#spinnakers) · [La ría](#la-ría) · [Mapas nuevos](#mapas-nuevos) · [Encuentros](#encuentros) · [Baiona](#baiona) · [Cíes](#cíes) · [De noche](#de-noche) · [Cielos y tormenta](#cielos-y-tormenta) · [Regata](#regata) · [Fariña Express](#fariña-express) · [Pantallas](#pantallas) · [Detalles](#detalles) · [Escuela](#escuela)
 
@@ -223,6 +223,10 @@ Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versi
 </tr>
 <tr>
 <td width="50%"><a href="selector-patoso.jpg"><img src="selector-patoso.jpg" alt="Grumete Patoso"></a><br><sub>Grumete Patoso</sub></td>
+<td width="50%"><a href="lancha-voadora.jpg"><img src="lancha-voadora.jpg" alt="A Voadora: la tarjeta bajo la lona y la lancha camino de las Cíes"></a><br><sub>A Voadora: la tarjeta bajo la lona y la lancha camino de las Cíes</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="motor-palanca.jpg"><img src="motor-palanca.jpg" alt="La palanca del motor: punto muerto, avante despacio, a tope y atrás"></a><br><sub>La palanca del motor: punto muerto, avante despacio, a tope y atrás</sub></td>
 </tr>
 </table>
 
@@ -256,6 +260,14 @@ Las fotos de cámara libre se rehicieron el 25 de diciembre de 2026 con la versi
 </tr>
 <tr>
 <td width="50%"><a href="escuela-demora.jpg"><img src="escuela-demora.jpg" alt="Entrenamiento PER: una demora al Faro de Cíes"></a><br><sub>Entrenamiento PER: una demora al Faro de Cíes</sub></td>
+<td width="50%"><a href="escuela-laminas.jpg"><img src="escuela-laminas.jpg" alt="Entrenamiento PER: las partes del ancla, en su lámina"></a><br><sub>Entrenamiento PER: las partes del ancla, en su lámina</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="escuela-marcas.jpg"><img src="escuela-marcas.jpg" alt="Entrenamiento PER: qué dice la marca de un pesquero"></a><br><sub>Entrenamiento PER: qué dice la marca de un pesquero</sub></td>
+<td width="50%"><a href="escuela-pitadas.jpg"><img src="escuela-pitadas.jpg" alt="Entrenamiento PER: una pitada, oída y dibujada"></a><br><sub>Entrenamiento PER: una pitada, oída y dibujada</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="escuela-canal.jpg"><img src="escuela-canal.jpg" alt="Entrenamiento PER: esperar fuera del canal a que pase el mercante"></a><br><sub>Entrenamiento PER: esperar fuera del canal a que pase el mercante</sub></td>
 </tr>
 </table>
 
