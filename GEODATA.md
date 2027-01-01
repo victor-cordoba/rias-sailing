@@ -645,11 +645,22 @@ Mapa aparte (`public/geodata/brava/`), con origen en 41,914 N 3,176 E y 24,6 × 
 
 - **Relieve, foto, costa, casas, muelles y fondo**: las mismas fuentes que Creus (IGN, PNOA CC BY 4.0 scne.es, OpenStreetMap ODbL y EMODnet), consultadas el 1-1-2027.
 - **Peñas y calas a 2 m**: ocho zonas del LiDAR de 1 m del ICGC, CC BY 4.0. La pendiente bajo el agua es inventada.
-- **Pueblos**: 2.683 casas en `pueblos.json`, con planta de OpenStreetMap y altura del ICGC. Casi todos los colores, las ventanas y los balcones son supuestos.
+- **Pueblos**: 2.676 casas en `pueblos.json`, con planta de OpenStreetMap y altura del ICGC. Casi todos los colores, las ventanas y los balcones son supuestos.
 - **Árboles**: el vuelo del IGN no trae vegetación detrás de Aiguablava; ese hueco se llenó con las dos capas del ICGC.
 - **Sitios propios**, en [brava-site.ts](src/brava-site.ts): playas de OpenStreetMap; barcas varadas, casetas y embarcaderos, seguidos sobre la PNOA. Los alzados se miraron en fotografías de Wikimedia Commons, que no se usan en el juego.
 
 Orden, en `scripts/mapas/`: `brava.py` (`osm`, `datos` y `hace`), `brava_rocas.py`, `alturas.py`, `alturas.mjs`, `brava_rocas.py hueco`, `verde.py`, `pisos.py`, `frontera_suelo.mjs carpeta brava` y `brava_pueblos.py`.
+
+### Costa Brava, de Palamós a Blanes
+
+Mapa aparte (`public/geodata/bravasur/`), con origen en 41,76 N 2,95 E y 32,8 × 28,7 km. Catorce teselas con tierra. Mismas fuentes que el tramo del norte, consultadas el 1-1-2027, con estas diferencias:
+
+- **Casas**: donde OpenStreetMap no las tiene, la planta sale del mapa base vectorial del ICGC, CC BY 4.0 ([icgc_casas.py](scripts/mapas/icgc_casas.py)), si el LiDAR mide un edificio en más de la mitad. 7.481 van una a una en `pueblos.json`; las manzanas dibujadas enteras se cortan en casas de 6 a 9 m, y ese reparto es supuesto.
+- **Peñas y calas a 2 m**: doce zonas del LiDAR de 1 m del ICGC.
+- **Sitios propios**, en [brava-sur-site.ts](src/brava-sur-site.ts): plantas de OpenStreetMap, alturas del LiDAR y barcas, casetas, toldos y pasarelas seguidos sobre la PNOA.
+- **Palmeras y sombrillas** de `paseos.json`: copas del LiDAR junto a los paseos de Lloret y Blanes, y zonas de hamacas leídas en la PNOA.
+
+Orden: el de `brava`, con [brava_sur.py](scripts/mapas/brava_sur.py), `brava_sur_rocas.py`, `frontera_suelo.mjs carpeta bravasur`, `brava_sur_pueblos.py` y `paseos.py bravasur`.
 
 ### Cadaqués y Portlligat
 

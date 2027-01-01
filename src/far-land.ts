@@ -57,7 +57,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   // Schist in Creus, pale limestone in Ibiza, both bare at the waterline.
   // South of L'Escala the Montgrí is limestone again.
   const montgri=smoothstep(17900,18900,positionLocal.z)
-  const bare=far.id==='brava'?vec3(.40,.30,.215):far.id==='creus'?mix(vec3(.235,.20,.163),vec3(.43,.385,.31),montgri):vec3(.41,.335,.24)
+  const bare=far.id.startsWith('brava')?vec3(.40,.30,.215):far.id==='creus'?mix(vec3(.235,.20,.163),vec3(.43,.385,.31),montgri):vec3(.41,.335,.24)
   function ground(map:T.Texture){
     const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
     const photo=materialColor.rgb,cover=landCover(photo),light=photo.dot(vec3(.3,.6,.1))
@@ -88,13 +88,13 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const creus=far.id==='creus',face=rockFace('esquisto',creus?{broad:23,fine:5.2,dip:.62,lean:true}:{broad:17,fine:4.6,dip:.03,lean:true})
     const rusty=smoothstep(.50,.72,face.blotch.add(face.mass.sub(.5).mul(.5)))
     const south=smoothstep(7500,10500,q.z),buff=mix(vec3(.325,.265,.190),vec3(.36,.195,.085),south.mul(.6).add(.2).mul(smoothstep(.02,.16,rise)).add(rusty.mul(.35)).min(1))
-    const scan=(creus?mix(mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)),mix(vec3(.36,.325,.265),vec3(.36,.25,.15),rusty.mul(.4)),montgri):far.id==='brava'?mix(vec3(.36,.275,.20),vec3(.34,.20,.115),rusty.mul(.6)):buff).mul(face.tint)
+    const scan=(creus?mix(mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)),mix(vec3(.36,.325,.265),vec3(.36,.25,.15),rusty.mul(.4)),montgri):far.id.startsWith('brava')?mix(vec3(.36,.275,.20),vec3(.34,.20,.115),rusty.mul(.6)):buff).mul(face.tint)
     // Pine woods climb the steep slopes of the Costa Brava.
     const steep=smoothstep(.05,.20,rise.add(ragged.mul(.02)))
     const wild=max(green,steep).max(smoothstep(.22,.10,light))
     const scrub=heathColour().mul(far.id==='creus'?vec3(1.05,1.12,.86):vec3(1.0,1.16,.80))
     const nearby=smoothstep(1500,260,positionView.length()).mul(wild)
-    const showing=steep.max(smoothstep(.25,.38,light).mul(.7)).mul(green.mul(far.id==='brava'?.96:.45).oneMinus()),living=mix(scrub,scan,showing)
+    const showing=steep.max(smoothstep(.25,.38,light).mul(.7)).mul(green.mul(far.id.startsWith('brava')?.96:.45).oneMinus()),living=mix(scrub,scan,showing)
     // Roads and roofs smear on steep ground; joints of the rock hide it.
     const close=smoothstep(.5,2.2,fwidth(q.x).add(fwidth(q.z))).oneMinus()
     // Open earth: gravel and dry tufts that the photograph melts together.

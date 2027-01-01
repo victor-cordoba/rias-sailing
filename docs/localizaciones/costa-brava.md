@@ -4,7 +4,7 @@
 
 ![Llafranc desde la punta, con el puerto a la derecha](img/brava/portada.jpg)
 
-De las Medes a Palamós, con las calas de Begur, Calella y Llafranc. Es un mapa aparte del de Cap de Creus, así ninguno de los dos pesa más en el móvil. Tiene once salidas y sopla garbí.
+De las Medes a Blanes, en dos mapas. El primero llega a Palamós, con las calas de Begur, Calella y Llafranc; el [segundo](#de-palamós-a-blanes), a Blanes. Van aparte del de Cap de Creus, así ninguno pesa más en el móvil. El primero tiene once salidas y sopla garbí.
 
 **Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=brava](https://sailing.victorcordoba.com/?mapa=brava).
 
@@ -64,8 +64,53 @@ De las Medes a Palamós, con las calas de Begur, Calella y Llafranc. Es un mapa 
 </tr>
 </table>
 
-Palamós lleva 1.420 casas, Santa Maria, el faro del Molí, el puerto y sus dos playas.
+Palamós lleva 1.418 casas, Santa Maria, el faro del Molí, el puerto y sus dos playas.
 
 **Qué es decorado.** Ventanas, balcones, colores de casi todas las fachadas, reparto de la gente y de los barcos fondeados. Los alzados del faro, el Parador, los castillos y la iglesia son una interpretación sobre su planta real.
 
 **Qué falta.** Las mesas y los toldos de los paseos, y las palmeras.
+
+## De Palamós a Blanes
+
+Es otro mapa aparte, **Costa Brava Sur**, con trece salidas: [?mapa=bravasur](https://sailing.victorcordoba.com/?mapa=bravasur).
+
+### Tossa de Mar
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/bravasur/tossa-foto.jpg"><img src="img/bravasur/tossa-foto.jpg" alt="Foto real de Tossa de Mar: Txllxt TxllxT, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Costa_Brava_-_Tossa_de_Mar_-_Platja_Gran_-_Mediterranean_Sea%2C_Beach_%26_14th_Century_'La_Vila_Vella'_Medieval_Old_Town_01.jpg">Txllxt TxllxT</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/bravasur/tossa-juego.jpg"><img src="img/bravasur/tossa-juego.jpg" alt="Tossa en el juego: la Vila Vella, con gente y barcas en la arena"></a><br><sub>Tossa en el juego: la Vila Vella, con gente y barcas en la arena</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/bravasur/vila-foto.jpg"><img src="img/bravasur/vila-foto.jpg" alt="Foto real de la torre de la Vila Vella: Txllxt TxllxT, CC BY-SA 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Costa_Brava_-_Tossa_de_Mar_-_La_Vila_Vella_-_Carni_del_Far_-_Panorama_View_from_Esgl%C3%A9sia_vella_de_Sant_Vicen%C3%A7_on_Tossa_de_Mar%2C_Platja_Gran%2C_Town_walls%2C_Torre_d'en_Joan%C3%A0s_%26_Mediterranean_Sea_01.jpg">Txllxt TxllxT</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/bravasur/vila-juego.jpg"><img src="img/bravasur/vila-juego.jpg" alt="La misma torre en el juego, con la playa debajo"></a><br><sub>La misma torre en el juego, con la playa debajo</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Las siete torres y la muralla llevan la altura que midió el LiDAR. Las casas de dentro son de piedra; las del paseo, blancas. También están el faro, la iglesia en ruinas, Sant Vicenç y el camino que sube desde la playa.
+
+### Lloret, Santa Cristina y Blanes
+
+![Lloret, con el paseo de palmeras y las hamacas](img/bravasur/lloret.jpg)
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/bravasur/blanes-foto.jpg"><img src="img/bravasur/blanes-foto.jpg" alt="Foto real de Blanes desde Sa Palomera: Kent Wang, CC BY-SA 2.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Blanes_-_51585421755.jpg">Kent Wang</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/bravasur/blanes-juego.jpg"><img src="img/bravasur/blanes-juego.jpg" alt="Blanes en el juego, desde el mismo sitio"></a><br><sub>Blanes en el juego, desde el mismo sitio</sub></td>
+</tr>
+</table>
+
+Lloret lleva el Castell d'en Plaja, el de Sant Joan y las cúpulas de Sant Romà. Blanes, Sa Palomera, el castillo y Santa Maria.
+
+### S'Agaró, Sant Feliu y Platja d'Aro
+
+![Las casetas de baño de Sant Pol](img/bravasur/sant-pol.jpg)
+
+En Sant Feliu están el monasterio, Sant Elm y las barcas del club náutico en la arena.
+
+**Qué es decorado.** Lo mismo que al norte, y además los colores de las casetas de Sant Pol y los alzados de iglesias y castillos. De Lloret, Sant Feliu, S'Agaró y Platja d'Aro no se miraron fotos a pie de playa, solo la aérea.
+
+**Qué falta.** Los bloques altos llevan tejado o azotea, pero no sus balcones corridos, y los plátanos del paseo de Sant Feliu son pocos.

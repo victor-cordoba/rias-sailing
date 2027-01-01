@@ -27,9 +27,9 @@ def mar(m, d):
         if q['t'].get('natural') == 'coastline':
             pinta.line([((x - m.x0) / 4, (z - m.z0) / 4) for x, z in q['p']], fill=1, width=2)
     marca, _ = label(~np.asarray(lienzo))
-    # La esquina noreste y la sureste de los dos mapas son mar abierto.
-    a = marca == marca[0, -1]
-    assert a[-1, -1], 'La costa no cierra'
+    # La esquina sureste es siempre mar abierto, y la noreste también, salvo al sur de Palamós.
+    a = marca == marca[-1, -1]
+    assert not a[0, 0] if m.nombre == 'bravasur' else a[0, -1], 'La costa no cierra'
     a = binary_dilation(a)
     np.save(f, a)
     return a

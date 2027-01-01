@@ -32,6 +32,15 @@ test('Cada pueblo lleva sus casas reales, en su caja y con las mismas cajas que 
     }
   }
 })
+test('Las casas tienen la altura medida, no la de reserva de seis metros',async()=>{
+  for(const [name,list] of Object.entries(JSON.parse(await readFile(at('pueblos.json'),'utf8')))){
+    const spare=list.map(unpack).filter(h=>{
+      const x=h.plan.reduce((s,p)=>s+p[0],0)/h.plan.length,z=h.plan.reduce((s,p)=>s+p[1],0)/h.plan.length
+      return Math.abs(h.top-height(x,z)-6)<.35
+    })
+    assert.ok(spare.length<list.length*.25,`${name}: ${spare.length} de ${list.length}`)
+  }
+})
 test('Hay gente y sombrillas en la arena de cada playa, y bañistas en el agua',()=>{
   for(const b of beaches){
     const {folk,cloths}=crowd(b,height),ashore=folk.filter(p=>!p.afloat)

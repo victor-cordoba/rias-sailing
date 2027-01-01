@@ -21,12 +21,14 @@ from shapely.strtree import STRtree
 import descarga
 from comun import MAPAS
 from creus_frontera import TESELAS, cotas, francia
-from plantas import limpia, parte
+from plantas import limpia, lotes, parte
 
 m, d = MAPAS['creus'], pathlib.Path(sys.argv[1])
 LISTAS = (*TESELAS, '1-0')
 # Alero más alto de un pueblo cuyos pinos tapan los tejados, en metros.
 TOPES = {}
+# Pueblos donde OpenStreetMap dibuja manzanas enteras: se cortan en casas.
+MANZANAS = ()
 # x0, z0, x1, z1 de cada pueblo. Las mismas cajas están en src/creus-pueblos-site.ts.
 CAJAS = json.loads((pathlib.Path(__file__).parent / 'frontera-cajas.json').read_text())
 # Iglesia y hotel de Cerbère, estación, iglesia y cementerio de Portbou: src/creus-frontera.ts.
@@ -64,7 +66,9 @@ def baja(k):
         h = np.nan_to_num(cotas('IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.WGS84G', x0, z0, a, a))[:b] if a >= b else np.nan_to_num(cotas('IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.WGS84G', x0, z0, b, b))[:, :a]
         c = Image.open(io.BytesIO(francia('HR.ORTHOIMAGERY.ORTHOPHOTOS', m.caja(x0, z0, a, b), 2 * a, 2 * b, 'jpeg'))).convert('RGB')
     else:
-        from creus_norte import utm
+        import creus_norte
+        creus_norte.m = m  # Sin esto las alturas salen del mapa de Creus.
+        utm = creus_norte.utm
         from icgc import L, mosaico
         E, N = utm(*np.meshgrid(np.arange(x0, x1) + .5, np.arange(z0, z1) + .5)); q = lambda v: int(np.floor(v / L)) * L
         e0, n0, e1, n1 = q(E.min()), q(N.min()), q(E.max()) + L, q(N.max()) + L
@@ -90,7 +94,7 @@ def pueblo(k, osm):
             if p.geom_type != 'Polygon' or p.area < 12: continue
             c = p.centroid
             if not (x0 < c.x < x1 and z0 < c.y < z1) or any(math.hypot(c.x - x, c.y - z) < r for x, z, r in APARTE): continue
-            plantas += [(r, q['id'] % 100000) for r in map(limpia, parte(p)) if r is not None and r.area > 9]
+            plantas += [(r, q['id'] % 100000) for s in parte(p) for r in map(limpia, lotes(s, dado) if k in MANZANAS and t['building'] not in ('apartments', 'hotel', 'church', 'public', 'school') else [s]) if r is not None and r.area > 9]
     arbol, casas = STRtree([p for p, _ in plantas]), []
     for p, n in plantas:
         h = alto[dentro(p, x0, z0, 1, alto.shape)]; h = h[h > 1.5]
@@ -99,7 +103,7 @@ def pueblo(k, osm):
         sube = min(sube, TOPES.get(k, 99), 4.5 if p.area < 45 else 99)
         c = p.representative_point(); f = foto[dentro(p, x0, z0, 2, foto.shape[:2])].astype('f4')
         if not len(f): f = np.array([[170, 130, 100]], 'f4')
-        luz = f @ np.array([.3, .6, .1]); f = f[(luz >= np.percentile(luz, 35)) & (luz <= np.percentile(luz, 90))]
+        luz = f @ np.array([.3, .6, .1]); g = f[(luz >= np.percentile(luz, 35)) & (luz <= np.percentile(luz, 90))]; f = g if len(g) else f
         color = np.median(f, 0); r = np.array(p.minimum_rotated_rectangle.exterior.coords); u, v = r[1] - r[0], r[2] - r[1]
         visto = VISTAS[k].get(n); paleta = PINTURA[k]; pared = visto or paleta[int(dado(c.x, c.y) * len(paleta))]
         casas.append(dict(p=p, techo=tierra(k, c.x, c.y) + min(30, max(2.8, sube)), teja=color[0] - color[2] > 30, color=color, pared=pared, lados=(u, v) if np.hypot(*u) > np.hypot(*v) else (v, u)))
