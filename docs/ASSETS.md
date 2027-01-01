@@ -36,6 +36,7 @@ Las copias de [esta carpeta](pruebas/bajo-rande/fotos/) son versiones a escala d
 | [Tejados frente a la ría](pruebas/bajo-rande/fotos/rande-tejados.jpg) | [Puente de Rande 1](https://commons.wikimedia.org/?curid=93234185) · Txo, 2020 | [CC BY-SA 4.0][sa4] |
 | [Cargadero de mineral de Rande](pruebas/bajo-rande/fotos/rande-coto-wagner.jpg) | [Cargadoiro de Rande](https://commons.wikimedia.org/?curid=197121478) · Bene Riobó, 2026 | [CC BY-SA 4.0][sa4] |
 | [Rande visto desde una lancha](pruebas/bajo-rande/fotos/rande-lancha.jpg) | [Rande desde la lancha](https://commons.wikimedia.org/?curid=16994880) · juantiagues, 2011 | [CC BY-SA 2.0][sa2] |
+| [Cajones y celosía de Coto Wagner](pruebas/bajo-rande/fotos/coto-wagner-2014.jpg) | [Cargadoiro Coto Wagner, Minero Siderúrgica de Ponferrada](https://commons.wikimedia.org/?curid=30588900) · HombreDHojalata, 2014 | [CC BY-SA 3.0][sa3] |
 | [Oceanis 35.1](pruebas/bajo-rande/fotos/oceanis-35.jpg) | [Beneteau Oceanis 35.1 sailboat 5774](https://commons.wikimedia.org/?curid=110464670) · Ahunt, 2021 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 Para la bañera y las ruedas del **Oceanis 34.1**, consultar las [fotos de Beneteau y las medidas del puesto](revisiones/rande-consola/). El 35.1 sirve de referencia de la familia en navegación. Sus dimensiones y herrajes son distintos.
