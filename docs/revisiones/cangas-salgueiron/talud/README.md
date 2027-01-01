@@ -75,7 +75,15 @@ PINTADAS=3 node scripts/qa/rande-referencias.mjs /tmp/talud saliente vuelo
 node scripts/qa/cangas-talud-tono.mjs /tmp/talud-antes /tmp/talud
 ```
 
-## Comprobación pendiente con WebGPU
+## La marea en WebGPU
+
+El caño norte mantiene su altura en las tres tomas. A media marea se acorta la caída y se ve el remolino pegado al muro. Con el agua 1,20 m por encima del nivel de partida ya queda sumergida la arista inferior de la boca.
+
+| Nivel de partida | +0,65 m | +1,20 m |
+| --- | --- | --- |
+| [![Chorro y granito oscuro al descubierto](webgpu/norte.webp)](webgpu/norte.webp) | [![El chorro muere contra el oleaje](webgpu/media.webp)](webgpu/media.webp) | [![El mar cubre el umbral](webgpu/llena.webp)](webgpu/llena.webp) |
+
+Completé el recorrido con [los dos caños desde el mar](webgpu/saliente.webp) y [la caída sur](webgpu/vuelo.webp) en la misma sesión. Las cinco capturas a 960 × 640 con Chromium y WebGPU por software corresponden al terreno de [`0d9c531d`](https://github.com/victor-cordoba/rias-sailing/commit/0d9c531d) con las nuevas señales de Rande cargadas. Los cinco registros salieron sin avisos ni errores. En la toma norte aún se aprecia la superficie lisa entre el chorro y el arranque del muro.
 
 Para repetir las dos vistas y aislar el cambio de nivel del mar se usa una sola sesión de Chromium. La [cámara de las tres mareas](../../../../scripts/qa/cangas-desagues.mjs) queda fija a 1,55 m sobre la cota cero. Mira hacia la boca norte al 298,68° con campo vertical de 24,6°. Esta cámara desplaza el centro de la malla de olas a X −4725 y Z −1527,5. La medición con Node en el segundo 27 da una anchura descubierta de 1,172 m junto al caño norte con la marea a cero. A +0,65 m y +1,20 m, la ola llega al muro.
 
@@ -84,7 +92,7 @@ node scripts/qa/cangas-talud-marea.mjs norte
 DESAGUES=1 RAMPA=1 REVOCOS=1 WEBGPU=1 PINTADAS=4 ASENTAR=12 SIZE=960x640 node scripts/qa/rande-referencias.mjs /tmp/talud-gpu saliente vuelo norte media llena
 ```
 
-El guion guarda un JPEG y un JSON por vista en `/tmp/talud-gpu`. Revisar cada par en este orden.
+El guion guarda un JPEG y un JSON por vista en `/tmp/talud-gpu`. Cada par permite comprobar lo siguiente.
 
 | Archivo | Nivel | Comprobación |
 | --- | ---: | --- |
