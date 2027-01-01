@@ -49,7 +49,7 @@ function nearest(a:V,b:V,c:V,d:V):[V,V]{
 // Bone indices: trunk, head, port and starboard limbs (6 each), extension/tail.
 // `slide` is for the dolphin, who has no legs to step across the sole with:
 // he goes over the deck abaft the tiller, on his belly.
-export function skipperPose(s:Watch,helm:number,slide=false){
+export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
   if(s.boat==='ilca')return dinghyPose(s,helm)
   const wheel=s.boat==='oceanis',time=s.time
   // The wheel has two posts and nobody steers from between them: the boat
@@ -73,14 +73,16 @@ export function skipperPose(s:Watch,helm:number,slide=false){
   // He sits ahead of the end of the tiller, as on the class boats: it
   // swings behind him and the extension comes forward to his hand.
   const yawT=-helm*.76,reach=stickHinge
-  const seat:V=wheel?[.99*side,2.065-.05*shift+.012*pace*cos(2*stride(1)),4.165]:
+  const seat:V=wheel?[.99*side,2.065-.05*shift+.012*pace*cos(2*stride(1)),eyes?4.22:4.165]:
     slide?[.723*side,.866+.135*shift,pivot[2]-helmSeat+(helmSeat+.21)*shift]:
       [.723*side,.866-.1*shift,pivot[2]-helmSeat+(helmSeat-1.32)*shift]
   // The trunk goes with the arm: it leans in when the tiller is pushed away
   // and sits back when it is pulled. At the wheel it turns with the hands.
   const push=wheel?0:clamp(sin(yawT)*reach*side,-.7,.7)*(1-shift)
   const lean=s.heel*rad*.42+side*.03-(wheel?.05*Math.sin(helm*2.36):0)
-  const forward=wheel?.225:.21+(slide?.94:.45)*shift
+  // Straighten up to look ahead under the boom. Both feet remain planted
+  // and the elbow solver keeps each hand on the same point of the rim.
+  const forward=wheel?(eyes?.01:.225):.21+(slide?.94:.45)*shift
   const pitch=forward+(push>0?.58:.3)*push
   const body=turn(seat,yaw+(wheel?.07*Math.sin(helm*2.36):.34*side*push),pitch+bob,lean)
   const neck=at(body,0,.546,0)
@@ -652,7 +654,7 @@ function figure(id:SkipperId,harness=false){
   // Only the trailer asks for a gesture. Then a copy with jointed fingers
   // sails, and the usual models come back when it is over.
   let lively:(ReturnType<typeof dress>&{geo:T.BufferGeometry,hands:Lively})|null|undefined,afoot:Lively|null|undefined,shown=false
-  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground){
+  function apply(frames:Frame[],extension:boolean,shafts?:(V|undefined)[],swim?:number,upright=false,ground?:Ground,eyes=false){
     const ready=id==='gaspar'||(upright?standing:body)?undefined:bodyFor(id),guest=dolphin||id!=='gaspar'?undefined:gasparFor()
     if(guest){
       dolphin=gasparAboard(guest)
@@ -700,7 +702,7 @@ function figure(id:SkipperId,harness=false){
     if(fitted)fitted.visible=person===body||person===lively
     if(loose)loose.mesh.visible=person===loose
     if(lively)lively.mesh.visible=person===lively
-    if(standing)standing.group.visible=person===standing
+    if(standing){standing.group.visible=person===standing;standing.firstPerson(eyes)}
     if(rude&&fingers){
       const eased=usual===loose,act=rudePose(frames,shafts??[],rude,eased)
       frames=act.frames
@@ -748,7 +750,7 @@ function figure(id:SkipperId,harness=false){
 export function buildSkipper(boat:T.Group){
   const cache=new Map<SkipperId,ReturnType<typeof figure>>()
   let current:ReturnType<typeof figure>|undefined
-  function update(s:Watch,helm:number,tiller:T.Group,visible:boolean,id:SkipperId='nemo',prepared?:ReturnType<typeof dinghyPose>){
+  function update(s:Watch,helm:number,tiller:T.Group,visible:boolean,id:SkipperId='nemo',prepared?:ReturnType<typeof dinghyPose>,eyes=false){
     if(current)current.mesh.visible=false
     // One pose drives the hinge, the hand and the sheet even when the
     // cockpit camera hides the sailor.
@@ -757,7 +759,7 @@ export function buildSkipper(boat:T.Group){
       if(stick)stick.rotation.set(0,.603+helm*.52,0,'YXZ')
       return
     }
-    const pose:ReturnType<typeof dinghyPose>|ReturnType<typeof skipperPose>=prepared??skipperPose(s,helm,id==='gaspar')
+    const pose:ReturnType<typeof dinghyPose>|ReturnType<typeof skipperPose>=prepared??skipperPose(s,helm,id==='gaspar',eyes)
     if(stick){
       const d=unit(minus(pose.grip,pose.base))
       const pitch=Math.asin(Math.min(1,Math.max(-1,d[1])))-Math.atan2(.055,.981)
@@ -777,7 +779,7 @@ export function buildSkipper(boat:T.Group){
       head.y=unit(y)
       head.z=cross(head.x,head.y)
     }
-    current.apply(pose.frames,s.boat==='j80','shafts' in pose?pose.shafts:undefined,undefined,s.boat==='oceanis',grounds[s.boat])
+    current.apply(pose.frames,s.boat==='j80','shafts' in pose?pose.shafts:undefined,undefined,s.boat==='oceanis',grounds[s.boat],eyes)
     current.mesh.visible=true
     return pose.frames[1]
   }

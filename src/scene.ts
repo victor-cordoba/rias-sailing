@@ -71,7 +71,7 @@ import {manualTide} from './tide'
 import {rad,type State,type Input} from './sim'
 import {stamped} from './assets.ts'
 import {photosFor} from './photo-pack.ts'
-import {bowMount,helmMount,shoulder,steadyEye,wideField,winchMount,winchField} from './cameras.ts'
+import {bowMount,helmMount,wheelEyes,shoulder,steadyEye,wideField,winchMount,winchField} from './cameras.ts'
 import {guardRenderer,wantsWebGL} from './draw-guard.ts'
 import {buildSkipper,mate,type SkipperId} from './skipper.ts'
 import {winchZ} from './sheet-route.ts'
@@ -187,6 +187,8 @@ export async function makeScene(){
   let party:Parameters<typeof castaways>[1]
   const adrift=(spot?:Adrift,crew?:typeof party)=>{lost=spot;party??=crew;return !raft||raft.ready()}
   const eye=new T.Vector3()
+  const eyes=new URLSearchParams(location.search).get('ojos')
+  const eyeHeight=eyes&&+eyes>=1.51&&+eyes<=1.76?+eyes:1.61
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
   const marker=new T.Group()
   scene.add(marker)
@@ -407,7 +409,8 @@ export async function makeScene(){
     const cat=s.boat==='cat16'
     catHelm=helm
     const {mainsail,foresail,tiller,group,face:catEye,hiker}=setBoat(s,helm,load,level,crew,aboard,!magnified&&!(cat&&inWater(s)),wind,wave)
-    const captain=sailor.update(s,helm,tiller,aboard&&!cat,crew,hiker)
+    const atWheel=inspect&&s.boat==='oceanis'&&aboard&&!s.deck&&crew!=='gaspar'&&eyes!=='atras'
+    const captain=sailor.update(s,helm,tiller,aboard&&!cat,crew,hiker,atWheel)
     const face=catEye??captain
     trimmer(s,!!regatta&&aboard&&!portrait,regatta)
     active=s.boat
@@ -487,14 +490,16 @@ export async function makeScene(){
     if(mark&&buoyY!==undefined)marker.position.set(mark.x,buoyY,mark.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
-    const near=s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4
+    const wheel=atWheel&&captain
+      ?wheelEyes(captain.p,camera.aspect,orbit,pitch,eyeHeight):undefined
+    const near=wheel?.near??(s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4)
     // The ring turns in a blink instead of jumping from mark to mark.
     const tick=performance.now(),part=1-Math.exp(-Math.min(.1,(tick-turned)/1000)*14)
     turned=tick
     if(magnified&&!glassOn)tilt=0
     power=!magnified||!glassOn||Math.abs(lens.power/power-1)<.004?lens.power:power*(lens.power/power)**part
     glassOn=magnified
-    const zoom=magnified?power:1,fov=inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field
+    const zoom=magnified?power:1,fov=wheel?.fov??(inspect?(s.deck?winchField:wideField)(camera.aspect):railView?Math.max(66,field):field)
     if(camera.near!==near||camera.zoom!==zoom||camera.fov!==fov){
       camera.fov=fov
       camera.near=near
@@ -523,7 +528,12 @@ export async function makeScene(){
       // A wide lens fixed to the hull, so the tiller stays under the finger
       // and the heel shows. The horizon, the sails and the way ahead all fit.
       lesson=!!s.deck
-      const {eye,pitch:tilt}=lesson?winchMount(camera.aspect):helmMount(active,s.boom)
+      const {eye,pitch:tilt}=wheel??(lesson?winchMount(camera.aspect):helmMount(active,s.boom))
+      if(wheel){
+        tilted.z*=calm?0:.50
+        tilted.x*=calm?0:.78
+        steady.setFromEuler(tilted)
+      }
       if(drag===undefined||looking)wheelSide=eye[0]<0?-1:1
       const rise=T.MathUtils.clamp(tilt+pitch,-1.45,1.45)
       camera.position.set(...eye).applyQuaternion(boat.quaternion).add(boat.position)
