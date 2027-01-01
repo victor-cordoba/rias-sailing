@@ -80,8 +80,13 @@ test('Puerto · carga diferida al sur sin alterar colisiones ni dibujos en Vigo'
     assert.ok(grid.isInstancedBufferAttribute&&grid.itemSize===4&&grid.count===m.count)
     return grid.array.slice()
   })
-  harbour.update(150,-60,true)
   assert.equal(meshes().length,initial.size)
+  // Through the binoculars only the small harbours across the ría arrive.
+  harbour.update(150,-60,true)
+  for(const m of meshes())if(!initial.has(m)){
+    assert.match(m.name,/Moaña|Punta Lagoa/)
+    initial.add(m)
+  }
   harbour.update(-9562,13668,true,1.2)
   const added=meshes().filter(m=>!initial.has(m))
   assert.ok(added.length>0&&added.length<=15)

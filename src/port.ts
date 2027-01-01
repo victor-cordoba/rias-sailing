@@ -59,6 +59,7 @@ import {portModels,trawlerBerths} from './port-models.ts'
 import {front} from './waterfront.ts'
 import {buildOldWaterfront,inOldWaterfront,vigoPoint} from './vigo-front.ts'
 import {mooredFleet,type Moor} from './moored-fleet.ts'
+import {riasVida} from './rias-vida.ts'
 import {pontoonGeometries,pontoonKinds,pontoonMaterial,pontoonRange,walkway,type PontoonKind} from './pontoon.ts'
 import {berths,reserved,sternDistance} from './marina.ts'
 import {carracido} from './nosa.ts'
@@ -1576,5 +1577,5 @@ export function buildPort(scene:T.Scene,height:(x:number,z:number)=>number,sky=n
       }
     }
   }
-  return {skyline,update,rock,moored}
+  return {skyline,update,rock,moored:riasVida(scene,height,moored,portObstacles)}
 }

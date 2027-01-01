@@ -216,6 +216,10 @@ Los ferris no llevan marca de ninguna naviera. Las fachadas del castillo son una
 
 **Cómo se trabajó.** Hay 22.772 sabinas colocadas según la foto aérea. Los muelles, el molino y las balizas están donde los sitúa OpenStreetMap. Las sombrillas, los puestos y los barcos son decorado.
 
+![Cala Saona con gente en la arena y en el agua](img/eivissa/saona-gente.jpg)
+
+Ses Illetes, Cala Saona, Es Pujols, Migjorn y el resto de las playas de Formentera tienen gente donde la foto aérea del PNOA enseña arena seca. El reparto es supuesto.
+
 ## El sur de Formentera
 
 <table>

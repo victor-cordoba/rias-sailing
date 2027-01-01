@@ -765,3 +765,12 @@ En `codex/publicar-0-45` se unieron sobre `ffb74752` las ramas `codex/costa-vigo
 ## 1 de enero de 2027 · Luces del vano en revisión
 
 `codex/bajo-rande`, Codex. [Fotografías reales, arcilla y dos motores](docs/revisiones/rande-cimentacion/balizas/). El modelo y la carta comparten las cuatro luces en `47072191`. Las alturas, las manchas del hormigón y el esmalte quedan en `37aa712b`. Se han comprobado las ocho pruebas de geometría y balizamiento, doce imágenes WebGL 2 y once WebGPU en Chromium por software, incluidos el cambio de color e intensidad en seis parejas por motor. Falta confirmar la fase de las luces reales, la marea de la foto y el coste en un dispositivo físico. Siguiente paso en esta rama, comprobar la sombra y el reflejo de las cuatro defensas. Pendiente de integrar con el relevo de la 0.46.0. La 0.45.0 mantiene el modelo anterior.
+
+### 1 de enero de 2027 · 0.46.0 · De la Costa Brava a Barcelona, y gente en las playas de Galicia
+
+Ramas unidas: `vida-galicia` (`308fe694`), `creus-sur-palamos` (`57cd043b`), `costa-brava-blanes` (`0bc6d377`) y `maresme-barcelona` (`e7592b31`), sobre la 0.45.0.
+
+- **Node**: 1.260 pruebas, tipos y compilación, con la 0.45.0 ya publicada, `128f3a8d`.
+- **WebGL por software**: diez suites de navegador enteras sobre la unión con Galicia y Palamós, y la salida desde la carta, `islas`, `cameras` y `fleet` repetidas con Blanes, el Maresme, Barcelona y los últimos cambios de velas y mar. `fleet.mjs` falla en este equipo al tocar la entrada de Fariña, que termina antes del toque; con la entrada pulsada desde el guion, pasa entera sobre la versión final.
+- **WebGPU por software**: Llafranc, Aiguablava, Cala s'Alguer, Rodas y Moaña con cámara libre, y el arranque de los cuatro mapas nuevos y de Vigo, sin errores.
+- **Sin probar**: iPhone, iPad y fluidez. Moaña es la vista que más sube de peso.

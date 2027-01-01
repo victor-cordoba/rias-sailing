@@ -2,9 +2,53 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 1224 commits hasta el 1 de enero de 2027, con la 0.45.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1256 commits hasta el 1 de enero de 2027, con la 0.46.0 preparada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 1224 commits up to 1 January 2027, with 0.45.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1256 commits up to 1 January 2027, with 0.46.0 ready, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.46.0 · Version 0.46.0
+
+Los 32 commits de la Costa Brava, el Maresme, Barcelona y la gente en las playas de Galicia. Incluye el cierre de la 0.45.0.
+
+The 32 commits behind the Costa Brava, the Maresme, Barcelona and the people on the Galician beaches. One of them wraps up 0.45.0.
+
+<details>
+<summary><strong>0.46.0</strong> · 32 commits · 01/01 16:43 → 01/01 20:10</summary>
+
+- `16:43` [`4156374`](https://github.com/victor-cordoba/rias-sailing/commit/415637466b4f0a2df0d97afeb79d246d84c5e829) ⚓ Reserva la Costa Brava hasta Palamós en la coordinación
+- `16:43` [`05ed9f5`](https://github.com/victor-cordoba/rias-sailing/commit/05ed9f551944668718dd5e4003c6ec0c340be7d3) ⚓ Apunta la vida en las playas de las Rías y de Formentera
+- `17:01` [`ad36823`](https://github.com/victor-cordoba/rias-sailing/commit/ad36823c4baee6a567daac7b4cfac02aea48b1a9) ⚓ Pone gente en las playas de las Rías y Formentera, y barcos en sus fondeos
+- `17:08` [`06a754a`](https://github.com/victor-cordoba/rias-sailing/commit/06a754a234d0b3b6ebc0a5b4ecc06db6990f0abb) ⚓ Añade el mapa de la Costa Brava, de las Medes a Palamós
+- `17:10` [`a3ab0eb`](https://github.com/victor-cordoba/rias-sailing/commit/a3ab0eb691e7f1d7e6f8a13c6e8ffe9580a0b2db) ⚓ Construye los puertos de Moaña, O Con, Bueu, Beluso y Punta Lagoa
+- `17:23` [`f4f5290`](https://github.com/victor-cordoba/rias-sailing/commit/f4f5290928bc38b5ab0588c427fb510878934033) ⚓ Documenta las playas con gente y los puertos pequeños, y vigila su sitio con pruebas
+- `17:25` [`308fe69`](https://github.com/victor-cordoba/rias-sailing/commit/308fe694426169e0ed7f58e597814acf67666b83) ⚓ Apunta la entrega de las playas de las Rías y Formentera
+- `17:26` [`57cd043`](https://github.com/victor-cordoba/rias-sailing/commit/57cd043b7cfbd7eb671fe159fa437c0bc91a18bc) ⚓ Termina la Costa Brava: pinos, fachadas, pruebas y su página de localizaciones
+- `17:28` [`c1d8512`](https://github.com/victor-cordoba/rias-sailing/commit/c1d8512f17ca648fac40b783828be14d7ca434bd) ⚓ Une la gente de las playas gallegas y los puertos del Morrazo
+- `17:28` [`a8bb2bf`](https://github.com/victor-cordoba/rias-sailing/commit/a8bb2bf2cf877d3324a59ae3f2e6990ab76e7d16) ⚓ Une la Costa Brava, de Begur a Palamós
+- `17:28` [`aec7ec6`](https://github.com/victor-cordoba/rias-sailing/commit/aec7ec68f7cc3c4a7c4cb3d38de4dc331cad562d) ⚓ Ensaya la unión con la 0.45.0
+- `17:28` [`d9c23bd`](https://github.com/victor-cordoba/rias-sailing/commit/d9c23bd3d057a947dd11fbf6d0507335ec101571) ⚓ Reserva la Costa Brava de Palamós a Blanes en la coordinación
+- `17:42` [`41278d1`](https://github.com/victor-cordoba/rias-sailing/commit/41278d1aa41eb701e5c1005add55c8676a43f2b0) ⚓ Cuenta la Costa Brava y las playas con gente en las portadas y en Cómo se hizo
+- `17:49` [`644ecdc`](https://github.com/victor-cordoba/rias-sailing/commit/644ecdcad2fc2e1335b2bbf33bc2834532c6db71) ⚓ Añade el relieve, las peñas y los pueblos de Palamós a Blanes, y corrige las alturas de las casas de la Costa Brava
+- `17:57` [`95f7493`](https://github.com/victor-cordoba/rias-sailing/commit/95f7493262bc05e40224d51ea598c4532c7beeaf) ⚓ Levanta Tossa, Lloret, Blanes, Sant Feliu y S'Agaró con su gente, barcas y edificios
+- `18:12` [`0bc6d37`](https://github.com/victor-cordoba/rias-sailing/commit/0bc6d3777361d2421561a4875cef6667166d8695) ⚓ Añade pruebas, fotos del menú y documentación de la Costa Brava hasta Blanes
+- `18:14` [`4483e27`](https://github.com/victor-cordoba/rias-sailing/commit/4483e27465220a48f857c257309dafb8e42b7707) ⚓ Une la Costa Brava de Palamós a Blanes
+- `18:14` [`92a11f7`](https://github.com/victor-cordoba/rias-sailing/commit/92a11f7854e7535fd660947f6e1337d69eab78b6) ⚓ Une lo último de la 0.45.0 en preparación
+- `18:15` [`11801a8`](https://github.com/victor-cordoba/rias-sailing/commit/11801a8f846c9047d7803b0a75d9aaafe663cae8) ⚓ Prepara la 0.46.0 con la Costa Brava hasta Blanes
+- `18:15` [`ce714a6`](https://github.com/victor-cordoba/rias-sailing/commit/ce714a60ff5efa1a1ad7a0432f3e25870694ab6e) ⚓ Reserva el Maresme y Barcelona en la coordinación
+- `18:36` [`d4a80ea`](https://github.com/victor-cordoba/rias-sailing/commit/d4a80eab376e753be019cbb3f3bc45acad4af16a) ⚓ Levanta los mapas del Maresme y de Barcelona
+- `18:38` [`472bf36`](https://github.com/victor-cordoba/rias-sailing/commit/472bf3668f0e6b3e74a3bc8934767cc4ad33f3b0) ⚓ Anota las pruebas de la 0.46.0 y el turno de publicación
+- `18:39` [`04747a8`](https://github.com/victor-cordoba/rias-sailing/commit/04747a840c8ba15754c56f357e46944f66cf6e52) ⚓ Precisa la prueba de la flota en la 0.46.0
+- `19:04` [`c1bec47`](https://github.com/victor-cordoba/rias-sailing/commit/c1bec473ec234cacd62618431082219ed347261e) ⚓ Corrige puertos, arena, paseos y salidas del Maresme y de Barcelona
+- `19:13` [`e7592b3`](https://github.com/victor-cordoba/rias-sailing/commit/e7592b31da04e3ccba94d4b46ef8e766c6ad52c9) ⚓ Añade pruebas, fotos del menú y documentación del Maresme y de Barcelona
+- `19:14` [`f180459`](https://github.com/victor-cordoba/rias-sailing/commit/f180459ffd86d600001524a110fd42f3abc3894a) ⚓ Une la costa de Blanes a Barcelona
+- `19:14` [`a7072d0`](https://github.com/victor-cordoba/rias-sailing/commit/a7072d0bd61ff19327bc4c9ec4eb238360982f62) ⚓ Une lo último de la 0.45.0 en preparación
+- `19:15` [`a3fb056`](https://github.com/victor-cordoba/rias-sailing/commit/a3fb0566af2a1c30ea5f4543abc035e361452550) ⚓ Cuenta el Maresme y Barcelona en las portadas y en Cómo se hizo
+- `19:31` [`eb7555f`](https://github.com/victor-cordoba/rias-sailing/commit/eb7555fcd024d482cf65d77f3c7c88d815fdd832) ⚓ Anota las pruebas del Maresme y Barcelona y el turno
+- `19:33` [`122016c`](https://github.com/victor-cordoba/rias-sailing/commit/122016c6c7169555f6273b48fdeb4f031e7575d5) ⚓ Corrige la hora del aviso
+- `20:08` [`128f3a8`](https://github.com/victor-cordoba/rias-sailing/commit/128f3a8d8f69c1041bc26d44a97d76c47542451e) Añade el paso de Rande y las pruebas de las tres costas al diario de la 0.45
+- `20:10` [`d96695a`](https://github.com/victor-cordoba/rias-sailing/commit/d96695ad5d01af6af9bda4d3e1c7b2af2af5ee54) ⚓ Une la 0.45.0 publicada
+
+</details>
 
 ## La 0.45.0 · Version 0.45.0
 

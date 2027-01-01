@@ -26,6 +26,20 @@ Todas están recortadas y reducidas, y algunas llevan un rótulo encima. Cada ve
 | [creus/estartit-foto.jpg](img/creus/estartit-foto.jpg) | [L'Estartit and Medes islands.jpg](https://commons.wikimedia.org/wiki/File:L%27Estartit_and_Medes_islands.jpg) | Alan Mattingly | [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
 | [creus/molinet-foto.jpg](img/creus/molinet-foto.jpg) | [Molinet i Medes.jpg](https://commons.wikimedia.org/wiki/File:Molinet_i_Medes.jpg) | Franpivi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
 | [creus/riuet-foto.jpg](img/creus/riuet-foto.jpg) | [Sant Martí d'Empúries - Platja del Riuet i punta de Sant Martí 01.jpg](https://commons.wikimedia.org/wiki/File:Sant_Mart%C3%AD_d%27Emp%C3%BAries_-_Platja_del_Riuet_i_punta_de_Sant_Mart%C3%AD_01.jpg) | Jordiferrer | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| [brava/calella-foto.jpg](img/brava/calella-foto.jpg) | [Port Bo de Calella de Palafrugell.JPG](https://commons.wikimedia.org/wiki/File:Port_Bo_de_Calella_de_Palafrugell.JPG) | DagafeSQV | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [brava/llafranc-foto.jpg](img/brava/llafranc-foto.jpg) | [Llafranc - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Llafranc_-_panoramio.jpg) | Jorge Franganillo | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [brava/aiguablava-foto.jpg](img/brava/aiguablava-foto.jpg) | [Platja d'Aiguablava.jpg](https://commons.wikimedia.org/wiki/File:Platja_d%27Aiguablava.jpg) | Isidro Jabato | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [brava/playa-foto.jpg](img/brava/playa-foto.jpg) | [Cala d'Aiguablava, Begur.jpg](https://commons.wikimedia.org/wiki/File:Cala_d%27Aiguablava%2C_Begur.jpg) | Miquel Àngel Patiño | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [brava/tuna-foto.jpg](img/brava/tuna-foto.jpg) | [Sa Tuna beach, Begur.jpg](https://commons.wikimedia.org/wiki/File:Sa_Tuna_beach%2C_Begur.jpg) | Rikboven | [dominio público](https://creativecommons.org/publicdomain/mark/1.0/) |
+| [brava/alguer-foto.jpg](img/brava/alguer-foto.jpg) | [Cala s'Alguer 1.jpg](https://commons.wikimedia.org/wiki/File:Cala_s%27Alguer_1.jpg) | Isidro Jabato | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [bravasur/tossa-foto.jpg](img/bravasur/tossa-foto.jpg) | [Costa Brava - Tossa de Mar - Platja Gran - Mediterranean Sea, Beach & 14th Century 'La Vila Vella' Medieval Old Town 01.jpg](https://commons.wikimedia.org/wiki/File:Costa_Brava_-_Tossa_de_Mar_-_Platja_Gran_-_Mediterranean_Sea%2C_Beach_%26_14th_Century_'La_Vila_Vella'_Medieval_Old_Town_01.jpg) | Txllxt TxllxT | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [bravasur/vila-foto.jpg](img/bravasur/vila-foto.jpg) | [Costa Brava - Tossa de Mar - La Vila Vella - Carni del Far - Panorama View from Església vella de Sant Vicenç on Tossa de Mar, Platja Gran, Town walls, Torre d'en Joanàs & Mediterranean Sea 01.jpg](https://commons.wikimedia.org/wiki/File:Costa_Brava_-_Tossa_de_Mar_-_La_Vila_Vella_-_Carni_del_Far_-_Panorama_View_from_Esgl%C3%A9sia_vella_de_Sant_Vicen%C3%A7_on_Tossa_de_Mar%2C_Platja_Gran%2C_Town_walls%2C_Torre_d'en_Joan%C3%A0s_%26_Mediterranean_Sea_01.jpg) | Txllxt TxllxT | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [bravasur/blanes-foto.jpg](img/bravasur/blanes-foto.jpg) | [Blanes - 51585421755.jpg](https://commons.wikimedia.org/wiki/File:Blanes_-_51585421755.jpg) | Kent Wang | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| [litoral/vela-foto.jpg](img/litoral/vela-foto.jpg) | [Barcelona - beaches to W Hotel (8619313185).jpg](https://commons.wikimedia.org/wiki/File:Barcelona_-_beaches_to_W_Hotel_%288619313185%29.jpg) | Paul Stephenson | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [litoral/arts-foto.jpg](img/litoral/arts-foto.jpg) | [Barcelona - beaches to Port Olympic (8619316073).jpg](https://commons.wikimedia.org/wiki/File:Barcelona_-_beaches_to_Port_Olympic_%288619316073%29.jpg) | Paul Stephenson | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [litoral/somorrostro-foto.jpg](img/litoral/somorrostro-foto.jpg) | [Aerial view of the Promenade and Somorrostro Beach in Barcelona (51225533277).jpg](https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Promenade_and_Somorrostro_Beach_in_Barcelona_%2851225533277%29.jpg) | dronepicr | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [litoral/petroli-foto.jpg](img/litoral/petroli-foto.jpg) | [18 Pont del Petroli (Badalona), cara sud, platja del Coco.jpg](https://commons.wikimedia.org/wiki/File:18_Pont_del_Petroli_%28Badalona%29,_cara_sud,_platja_del_Coco.jpg) | Enric | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [litoral/calella-foto.jpg](img/litoral/calella-foto.jpg) | [Panoàmica del Far i Platga Gran de Calella.jpg](https://commons.wikimedia.org/wiki/File:Pano%C3%A0mica_del_Far_i_Platga_Gran_de_Calella.jpg) | Toni Pérez Padilla | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [eivissa/vedra-sur-foto.jpg](img/eivissa/vedra-sur-foto.jpg) | [1. Es Vedrà (vessant migjorn - Eivissa).jpg](https://commons.wikimedia.org/wiki/File:1._Es_Vedr%C3%A0_%28vessant_migjorn_-_Eivissa%29.jpg) | Vicenç Salvador Torres Guerola | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [eivissa/vedra-este-foto.jpg](img/eivissa/vedra-este-foto.jpg) | [Ibiza Es Vedrà from east asv2023-04 img1.jpg](https://commons.wikimedia.org/wiki/File:Ibiza_Es_Vedr%C3%A0_from_east_asv2023-04_img1.jpg) | A.Savin | [Licencia Arte Libre](https://artlibre.org/licence/lal/en/) |
 | [eivissa/vedra-hort-foto.jpg](img/eivissa/vedra-hort-foto.jpg) | [July07 037 (754157295).jpg](https://commons.wikimedia.org/wiki/File:July07_037_%28754157295%29.jpg) | ant1973 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
@@ -44,9 +58,18 @@ Todas están recortadas y reducidas, y algunas llevan un rótulo encima. Cada ve
 | [eivissa/espalmador-foto.jpg](img/eivissa/espalmador-foto.jpg) | [Formentera. L'Espalmador. Vista de la torre.jpg](https://commons.wikimedia.org/wiki/File:Formentera._L%27Espalmador._Vista_de_la_torre.jpg) | Joan Gené | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [eivissa/savina-faro-foto.jpg](img/eivissa/savina-faro-foto.jpg) | [La llegada (2564182452).jpg](https://commons.wikimedia.org/wiki/File:La_llegada_%282564182452%29.jpg) | Iker Cortabarria | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 
+## Fotos de Flickr
+
+Recortadas y reducidas. Cada versión conserva la licencia de su original.
+
+| Archivo | Original | Autor | Licencia |
+| --- | --- | --- | --- |
+| [cies/rodas-agua-foto.jpg](img/cies/rodas-agua-foto.jpg) | [Ver en Flickr](https://www.flickr.com/photos/129023874@N06/17679558275) | tunante80 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| [cies/rodas-foto.jpg](img/cies/rodas-foto.jpg) | [Ver en Flickr](https://www.flickr.com/photos/19599543@N00/8427178517) | Ignorant Walking | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
 ## Fotos aéreas
 
-Las de Baiona, las bateas, Vilagarcía, Vilaxoán, Carril, Cortegada, Cabo de Cruz, A Pobra, Rianxo, Muros y Portosín son recortes de la ortofoto de 2023. **Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.**
+Las de Baiona, las bateas, Vilagarcía, Vilaxoán, Carril, Cortegada, Cabo de Cruz, A Pobra, Rianxo, Muros, Portosín, Moaña, Bueu y Beluso son recortes de la ortofoto de 2023. **Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia.**
 
 ## Fotos que no están
 

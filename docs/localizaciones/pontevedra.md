@@ -27,6 +27,23 @@ De las bateas de Aldán a los hórreos de Combarro, con Ons cerrando la ría.
 
 ![Entre las bateas de Aldán](../galeria/aldan-bateas.jpg)
 
+## Bueu y Beluso
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/pontevedra/bueu-foto.jpg"><img src="img/pontevedra/bueu-foto.jpg" alt="Foto aérea de 2023. © Instituto de Estudos do Territorio. Xunta de Galicia"></a><br><sub>Foto aérea de 2023. © Instituto de Estudos do Territorio. Xunta de Galicia</sub></td>
+<td width="50%" valign="top"><a href="img/pontevedra/bueu-juego.jpg"><img src="img/pontevedra/bueu-juego.jpg" alt="El puerto de Bueu en el juego"></a><br><sub>El puerto de Bueu en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/pontevedra/beluso-foto.jpg"><img src="img/pontevedra/beluso-foto.jpg" alt="Foto aérea de 2023. © Instituto de Estudos do Territorio. Xunta de Galicia"></a><br><sub>Foto aérea de 2023. © Instituto de Estudos do Territorio. Xunta de Galicia</sub></td>
+<td width="50%" valign="top"><a href="img/pontevedra/beluso-juego.jpg"><img src="img/pontevedra/beluso-juego.jpg" alt="El puerto de Beluso en el juego"></a><br><sub>El puerto de Beluso en el juego</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Muelles, diques, naves y barcos abarloados se midieron en la foto aérea de 2023; los pantalanes, en OpenStreetMap. Debajo se vació la tierra que el relieve ponía en las dársenas.
+
+**Qué es supuesto.** El barco de cada plaza y las fachadas de las naves. **Qué falta.** La nave alargada del muelle de poniente de Bueu.
+
 ## Sanxenxo y Portonovo
 
 ![El J/80 pasa ante Sanxenxo](img/pontevedra/sanxenxo-silgar.jpg)
@@ -49,6 +66,10 @@ De las bateas de Aldán a los hórreos de Combarro, con Ons cerrando la ría.
 **Cómo se trabajó.** Unos 650 barcos de pantalán y 72 fondeados están donde los pilló el vuelo de 2023. Antes de suavizar el relieve hubo que vaciar las dársenas, porque salía una playa al pie de los muelles.
 
 **Qué es supuesto.** Los cinco metros de la Madama de Silgar y la altura de la ermita. No se encontró la medida.
+
+![Silgar con gente, sombrillas y boyas de baño](img/pontevedra/silgar-gente.jpg)
+
+Las playas de Silgar, Baltar y A Lanzada, como las demás de las Rías, tienen gente, sombrillas y bañistas. El número es inventado.
 
 ## Combarro, Marín y Tambo
 

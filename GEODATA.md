@@ -543,6 +543,18 @@ Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca
 5. `pads`: círculos donde los edificios sacados del vuelo dejan sitio a los tuyos. `rocks`: choques sueltos sin obra.
 6. Pasa `node --experimental-strip-types --test tests/norte.test.mjs`. Comprueba archivos, nombres, costura y que a cada salida se llega navegando desde la ría de Vigo.
 
+### Playas con gente y puertos pequeños
+
+| Qué | De dónde sale |
+| --- | --- |
+| Contorno de 538 playas de las Rías y 19 de Formentera | © colaboradores de OpenStreetMap, ODbL 1.0 (`natural=beach`, consultado el 1-1-2027), recortado a la arena seca de la foto: ortofoto de 2023 de la Xunta y PNOA-MA del IGN (CC BY 4.0 scne.es). Lo hace [playas.py](scripts/costa/playas.py), con las alturas de [playas-alturas.mjs](scripts/costa/playas-alturas.mjs). Rodas y Ses Illetes se trazaron a mano |
+| Barcos fondeados | Ortofoto de 2023, uno a uno ([rias-vida-site.ts](src/rias-vida-site.ts)). Los de Rodas siguen dos fotografías de Flickr |
+| Pantalanes de Moaña, O Con, Bueu, Beluso y Punta Lagoa | © colaboradores de OpenStreetMap, ODbL 1.0, comprobados sobre la foto ([morrazo.ts](src/norte/morrazo.ts)) |
+| Muelles, diques, naves y barcos abarloados de esos puertos | Ortofoto de 2023 |
+| Agua de sus dársenas | [morrazo-ground.ts](src/norte/morrazo-ground.ts) devuelve al mar los vértices del relieve de 32 m que eran muelle o sombra de muelle |
+
+Son recreación cuánta gente va a cada playa, las boyas de baño de Silgar y Baltar, el barco de cada plaza y las fachadas de las naves.
+
 ### Sanxenxo, Portonovo, Raxó y A Lanzada
 
 | Qué | De dónde sale |
@@ -634,6 +646,41 @@ Cinco filas más, de la 5 a la 9, alargan el mapa 20,5 km al sur: 24,6 × 49,2 k
 Lo hace [creus_sur.py](scripts/mapas/creus_sur.py); su cabecera da el orden y las consultas.
 
 En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto aérea y del LiDAR. Ventanas, puertas, detalles de la iglesia y de la lonja de Port de la Selva son supuestos.
+
+### Costa Brava, de las Medes a Palamós
+
+Mapa aparte (`public/geodata/brava/`), con origen en 41,914 N 3,176 E y 24,6 × 28,7 km: el de Creus no carga nada más. Once teselas con tierra.
+
+- **Relieve, foto, costa, casas, muelles y fondo**: las mismas fuentes que Creus (IGN, PNOA CC BY 4.0 scne.es, OpenStreetMap ODbL y EMODnet), consultadas el 1-1-2027.
+- **Peñas y calas a 2 m**: ocho zonas del LiDAR de 1 m del ICGC, CC BY 4.0. La pendiente bajo el agua es inventada.
+- **Pueblos**: 2.676 casas en `pueblos.json`, con planta de OpenStreetMap y altura del ICGC. Casi todos los colores, las ventanas y los balcones son supuestos.
+- **Árboles**: el vuelo del IGN no trae vegetación detrás de Aiguablava; ese hueco se llenó con las dos capas del ICGC.
+- **Sitios propios**, en [brava-site.ts](src/brava-site.ts): playas de OpenStreetMap; barcas varadas, casetas y embarcaderos, seguidos sobre la PNOA. Los alzados se miraron en fotografías de Wikimedia Commons, que no se usan en el juego.
+
+Orden, en `scripts/mapas/`: `brava.py` (`osm`, `datos` y `hace`), `brava_rocas.py`, `alturas.py`, `alturas.mjs`, `brava_rocas.py hueco`, `verde.py`, `pisos.py`, `frontera_suelo.mjs carpeta brava` y `brava_pueblos.py`.
+
+### Costa Brava, de Palamós a Blanes
+
+Mapa aparte (`public/geodata/bravasur/`), con origen en 41,76 N 2,95 E y 32,8 × 28,7 km. Catorce teselas con tierra. Mismas fuentes que el tramo del norte, consultadas el 1-1-2027, con estas diferencias:
+
+- **Casas**: donde OpenStreetMap no las tiene, la planta sale del mapa base vectorial del ICGC, CC BY 4.0 ([icgc_casas.py](scripts/mapas/icgc_casas.py)), si el LiDAR mide un edificio en más de la mitad. 7.481 van una a una en `pueblos.json`; las manzanas dibujadas enteras se cortan en casas de 6 a 9 m, y ese reparto es supuesto.
+- **Peñas y calas a 2 m**: doce zonas del LiDAR de 1 m del ICGC.
+- **Sitios propios**, en [brava-sur-site.ts](src/brava-sur-site.ts): plantas de OpenStreetMap, alturas del LiDAR y barcas, casetas, toldos y pasarelas seguidos sobre la PNOA.
+- **Palmeras y sombrillas** de `paseos.json`: copas del LiDAR junto a los paseos de Lloret y Blanes, y zonas de hamacas leídas en la PNOA.
+
+Orden: el de `brava`, con [brava_sur.py](scripts/mapas/brava_sur.py), `brava_sur_rocas.py`, `frontera_suelo.mjs carpeta bravasur`, `brava_sur_pueblos.py` y `paseos.py bravasur`.
+
+### El Maresme y Barcelona
+
+Dos mapas aparte, `maresme` (origen 41,60 N 2,615 E) y `barcelona` (41,45 N 2,305 E), de 32,8 × 28,7 km. Mismas fuentes que la Costa Brava, consultadas el 1-1-2027: relieve y alturas del LiDAR del ICGC (CC BY 4.0), foto PNOA del IGN (CC BY 4.0 scne.es), plantas de OpenStreetMap (ODbL 1.0) y, donde faltan, del mapa base del ICGC. Con estas diferencias:
+
+- **Casas**: 16.035 y 10.354 una a una en `pueblos.json`; el resto, por teselas, con las manzanas unidas a más de 650 m del mar.
+- **Frente** (`frente.json`): torres de 45 m o más y andenes. La fachada de las torres es supuesta.
+- **Puertos a 2 m**: diez zonas. Se allanan toldos, grúas y setos, y se baja el blanco quemado del hormigón.
+- **Arena**: donde la foto tenía agua o sombra sobre una playa de OpenStreetMap, lleva el tono del resto de la playa.
+- **Palmeras**: copas del LiDAR junto a los paseos; en el Paseo Marítimo de Barcelona, además, dos filas supuestas cada 9 m.
+
+Orden, con `M` = `maresme` o `barcelona`: [litoral.py](scripts/mapas/litoral.py), `litoral_rocas.py M carpeta` y `litoral_rocas.py M carpeta playas`, `frontera_suelo.mjs carpeta M`, `litoral_pueblos.py M carpeta` y `paseos.py M carpeta`.
 
 ### Cadaqués y Portlligat
 

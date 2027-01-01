@@ -32,6 +32,10 @@ const fetched=async(name:string)=>{
 // the photograph of each tile on approach.
 export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const {bounds}=world,loader=new PhotoLoader()
+  // The whole coast from Begur to Barcelona is pale granite with pines.
+  // From the Tordera on, its rivers leave coarse tawny sand.
+  const tawny=far.id==='maresme'||far.id==='barcelona'
+  const granite=far.id!=='creus'&&far.id!=='eivissa'
   const [strips,relief,fine,atlas,...rock]=await Promise.all([
     Promise.all((far.strips??[]).map(async name=>({name,bytes:new Uint8Array(await (await fetched(name)).arrayBuffer())}))),fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
     ...(far.crags??[]).map(n=>fetched(n.name+'.bin').then(r=>r.arrayBuffer()))])
@@ -57,7 +61,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   // Schist in Creus, pale limestone in Ibiza, both bare at the waterline.
   // South of L'Escala the Montgrí is limestone again.
   const montgri=smoothstep(17900,18900,positionLocal.z)
-  const bare=far.id==='creus'?mix(vec3(.235,.20,.163),vec3(.43,.385,.31),montgri):vec3(.41,.335,.24)
+  const bare=granite?vec3(.40,.30,.215):far.id==='creus'?mix(vec3(.235,.20,.163),vec3(.43,.385,.31),montgri):vec3(.41,.335,.24)
   function ground(map:T.Texture){
     const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
     const photo=materialColor.rgb,cover=landCover(photo),light=photo.dot(vec3(.3,.6,.1))
@@ -71,14 +75,14 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const {broad:stain,fine:speck,grain:ground}=groundGrain()
     // Flat pale ground by the water is a beach and keeps its own white.
     const sand=smoothstep(.30,.42,light.add(stain.r.mul(.10))).max(awash)
-      .mul(smoothstep(.006,.022,rise).oneMinus()).mul(smoothstep(4,8,q.y).oneMinus())
+      .mul((tawny?smoothstep(.05,.14,rise):smoothstep(.006,.022,rise)).oneMinus()).mul(smoothstep(4,8,q.y).oneMinus())
     const foot=smoothstep(3.5,9,q.y.add(ragged)).oneMinus().mul(smoothstep(.004,.03,rise)).mul(green.mul(.6).oneMinus())
     // Hardly any tide: a narrow dark belt of weed at the very edge.
     const damp=smoothstep(.05,.75,q.y.sub(datum).add(ragged.mul(.07))).oneMinus()
     const wet=mix(vec3(1),vec3(.40,.39,.33),damp)
     const stone=bare.mul(broad.mul(.9).add(.45)).mul(fine.mul(1.05).add(.42)).mul(wet)
     const grain=fine.mul(.16).add(.92).add(ground.r.mul(.42))
-    const beach=mix(vec3(.66,.575,.435),vec3(.40,.345,.26),damp).mul(grain).mul(smoothstep(.08,.34,light).mul(.42).add(.58))
+    const beach=mix(tawny?vec3(.53,.405,.265):vec3(.66,.575,.435),tawny?vec3(.32,.235,.15):vec3(.40,.345,.26),damp).mul(grain).mul(smoothstep(.08,.34,light).mul(.42).add(.58))
     // Flown at noon, the photograph is paler than the hills seen from a boat.
     const deep=mix(vec3(light),cover.colour,.92).max(.004).mul(mix(.66,.90,smoothstep(.25,.6,light)))
     // Close by, the photograph only says what grows where: scrub and bare
@@ -88,12 +92,13 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const creus=far.id==='creus',face=rockFace('esquisto',creus?{broad:23,fine:5.2,dip:.62,lean:true}:{broad:17,fine:4.6,dip:.03,lean:true})
     const rusty=smoothstep(.50,.72,face.blotch.add(face.mass.sub(.5).mul(.5)))
     const south=smoothstep(7500,10500,q.z),buff=mix(vec3(.325,.265,.190),vec3(.36,.195,.085),south.mul(.6).add(.2).mul(smoothstep(.02,.16,rise)).add(rusty.mul(.35)).min(1))
-    const scan=(creus?mix(mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)),mix(vec3(.36,.325,.265),vec3(.36,.25,.15),rusty.mul(.4)),montgri):buff).mul(face.tint)
+    const scan=(creus?mix(mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)),mix(vec3(.36,.325,.265),vec3(.36,.25,.15),rusty.mul(.4)),montgri):granite?mix(vec3(.36,.275,.20),vec3(.34,.20,.115),rusty.mul(.6)):buff).mul(face.tint)
+    // Pine woods climb the steep slopes of the Costa Brava.
     const steep=smoothstep(.05,.20,rise.add(ragged.mul(.02)))
     const wild=max(green,steep).max(smoothstep(.22,.10,light))
     const scrub=heathColour().mul(far.id==='creus'?vec3(1.05,1.12,.86):vec3(1.0,1.16,.80))
     const nearby=smoothstep(1500,260,positionView.length()).mul(wild)
-    const showing=steep.max(smoothstep(.25,.38,light).mul(.7)).mul(green.mul(.45).oneMinus()),living=mix(scrub,scan,showing)
+    const showing=steep.max(smoothstep(.25,.38,light).mul(.7)).mul(green.mul(granite?.96:.45).oneMinus()),living=mix(scrub,scan,showing)
     // Roads and roofs smear on steep ground; joints of the rock hide it.
     const close=smoothstep(.5,2.2,fwidth(q.x).add(fwidth(q.z))).oneMinus()
     // Open earth: gravel and dry tufts that the photograph melts together.
