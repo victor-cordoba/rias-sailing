@@ -1,4 +1,4 @@
-import {roadDistance} from './approach.ts'
+import {approach,roadDistance} from './approach.ts'
 import {rande,halfSpan} from './navigation.ts'
 import {rad} from './sim.ts'
 
@@ -14,10 +14,18 @@ const clip=(x:number)=>Math.max(0,Math.min(1,x))
 // Calculate the coverage of the deck and four piers along a ray from water.
 function coverage(x:number,z:number,dx:number,dy:number,dz:number,level:number){
   if(dy<.006)return 0
-  const t=(46-level)/dy
+  let t=(48-level)/dy
+  const first=x+t*dx
+  if(Math.abs(first)>347&&Math.abs(first)<870)t+=approach(first,0).rise/dy
   const along=x+t*dx
   const u=Math.abs(along),v=u>779?100:roadDistance(along,z+t*dz)
-  const deck=clip((779-u)/8)*clip((23-v)/4)
+  // Same central deck and lateral boxes as the visible soffit. The open
+  // slots vanish at a grazing angle as the ray hits the side of a girder.
+  const slope=Math.min(6,Math.abs(dz)/dy),penumbra=.65+.26*slope
+  const width=(w:number)=>clip(.5+(w-v)/(2*penumbra))
+  const core=width(11.73+.45*slope)
+  const outrigger=width(21.55+.8*slope)-width(14.45-.8*slope)
+  const deck=clip((779-u)/8)*Math.min(1,core+outrigger)
   if(deck>=1)return 1
   const len2=dx*dx+dz*dz
   if(len2<.0001)return deck
