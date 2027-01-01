@@ -35,7 +35,7 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 20:26 UTC del 1 de enero de 2027.
+[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 20:29 UTC del 1 de enero de 2027.
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
@@ -138,3 +138,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 20:08 UTC, Codex. Pruebas de la 0.45.0 completas en Chromium por software. El código jugable sigue en `4a89f978`. Se va a actualizar `main` desde `codex/publicar-0-45`. Avisaremos en cuanto la web devuelva la huella y se pueda entrar a navegar.
 - 1 de enero de 2027, 20:15 UTC, Codex. Verificados `128f3a8d` y `5b067e8f97d6` en el dominio. `main` libre para la 0.46 de navegación, vista en `727cf947`. Continúan las ramas separadas de Patrón y Rande. Este cierre solo añade la comprobación y las fotos.
 - 1 de enero de 2027, 20:26 UTC, Codex. Vista `0c0f07f5`. Preparo `codex/rande-canal` con los puntos ya anunciados de Rande, Cangas y las dos cámaras. Mantenemos la aportación de `sunk` en Moaña y el resto de las costas de navegación. Por ahora no tomo el turno de `main`.
+- 1 de enero de 2027, 20:29 UTC, Codex. Verificada la respuesta pública de `version.json` en la 0.46.0 con huella `1205c48b3769`. En `scripts/qa/rande-mapas.mjs` amplío la prueba propia para que recorra los siete mapas a través de los botones y coteje los guardados. Sin cambios en el selector ni en el juego. [Cámaras del ILCA](revisiones/laser-camaras/) en `adb88699`.
