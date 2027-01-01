@@ -1,0 +1,110 @@
+{
+ "rias": {
+  "mapa-ons": {
+   "pie": "El muelle de Ons, con sus casas",
+   "ojo": [
+    -16610,
+    5,
+    -14865
+   ],
+   "mira": [
+    -16760,
+    7,
+    -14745
+   ],
+   "fov": 50,
+   "luz": "noon",
+   "barco": [
+    -16600,
+    -14880
+   ]
+  }
+ },
+ "creus": {
+  "mapa-cadaques": {
+   "pie": "Cadaqués y su iglesia desde la bahía",
+   "ojo": [
+    -420,
+    3,
+    -318
+   ],
+   "mira": [
+    -700,
+    15,
+    -338
+   ],
+   "fov": 38,
+   "luz": "noon"
+  },
+  "mapa-portlligat": {
+   "pie": "La casa de Dalí en Portlligat, al amanecer",
+   "ojo": [
+    150,
+    3,
+    -975
+   ],
+   "mira": [
+    72,
+    10.5,
+    -912
+   ],
+   "fov": 42,
+   "luz": "dawn"
+  },
+  "mapa-creus": {
+   "pie": "El Cap de Creus y su faro",
+   "ojo": [
+    3750,
+    3,
+    -3200
+   ],
+   "mira": [
+    2750,
+    40,
+    -3780
+   ],
+   "fov": 17,
+   "luz": "noon",
+   "barco": [
+    3850,
+    -3100
+   ]
+  }
+ },
+ "eivissa": {
+  "mapa-dalt-vila": {
+   "pie": "Dalt Vila y sus murallas desde el puerto",
+   "ojo": [
+    2860,
+    13,
+    1330
+   ],
+   "mira": [
+    2400,
+    32,
+    1400
+   ],
+   "fov": 42,
+   "luz": "noon",
+   "barco": [
+    2920,
+    1390
+   ]
+  },
+  "mapa-vedra": {
+   "pie": "Es Vedrà",
+   "ojo": [
+    -17044,
+    4,
+    4444
+   ],
+   "mira": [
+    -18100,
+    150,
+    5900
+   ],
+   "fov": 50,
+   "luz": "noon"
+  }
+ }
+}

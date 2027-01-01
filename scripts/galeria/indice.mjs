@@ -7,7 +7,7 @@ const read=async name=>JSON.parse(await readFile(new URL(name,here),'utf8'))
 const shots={...await read('tomas.json'),...await read('pantallas.json')}
 // nota.md, si existe, sale bajo la cabecera: sirve para avisar de lo que aún no está publicado.
 const note=await readFile(new URL('nota.md',here),'utf8').then(t=>'\n'+t.trim()+'\n',()=>'')
-const order=['Tripulación','Velas','Spinnakers','La ría','Encuentros','Baiona','Cíes','De noche','Cielos y tormenta','Regata','Fariña Express','Pantallas','Detalles','Pirata Fracasado']
+const order=['Tripulación','Velas','Spinnakers','La ría','Mapas nuevos','Encuentros','Baiona','Cíes','De noche','Cielos y tormenta','Regata','Fariña Express','Pantallas','Detalles','Pirata Fracasado']
 const groups=new Map(order.map(name=>[name,[]]))
 const missing=[]
 for(const [name,shot] of Object.entries(shots)){
@@ -45,8 +45,9 @@ Son capturas del juego con WebGL 2 por software, en calidad Cine y a 1600 × 900
 1. \`npx vite --host 127.0.0.1 --port 5191 --strictPort\`
 2. \`node scripts/galeria/fotos.mjs\` hace las tomas con cámara libre de [tomas.json](tomas.json). Con nombres detrás, solo esas.
 3. \`node scripts/galeria/juego.mjs\` hace las pantallas del juego de [pantallas.json](pantallas.json): inicio, selector y Fariña Express.
-4. Pon al día [nota.md](nota.md) o bórrala si ya no hace falta.
-5. Mira cada foto antes de guardarla y, al terminar, \`node scripts/galeria/indice.mjs\` vuelve a escribir esta página.
+4. Las de «Mapas nuevos» salen de \`scripts/mapas/vistas.mjs\`, con las cámaras guardadas en [mapas.json](mapas.json).
+5. Pon al día [nota.md](nota.md) o bórrala si ya no hace falta.
+6. Mira cada foto antes de guardarla y, al terminar, \`node scripts/galeria/indice.mjs\` vuelve a escribir esta página.
 
 Una foto nueva es una entrada nueva en \`tomas.json\`: salida o posición, barco, patrón, rumbo, viento, luz y cámara. Las claves están explicadas en [TOMAS.md](TOMAS.md).
 `

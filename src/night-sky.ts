@@ -44,7 +44,9 @@ export function nightSky(){
   // A round core and the soft glow that the eye puts around what shines.
   // The glow is there for every star, but only the bright ones show it.
   const d=uv().sub(.5).length().mul(2),r=d.mul(reach),q=r.mul(r)
-  const glow=q.div(7).add(1).pow(-1.6).mul(.05).mul(smoothstep(1,.35,d))
+  // Its edge fades from the inside out: a smoothstep with its limits the other
+  // way round is undefined on some cards, and the halo could end in a square.
+  const glow=q.div(6).add(1).pow(-1.6).mul(.075).mul(smoothstep(.3,1,d).oneMinus())
   const disc=q.mul(-.5).exp().mul(1.3).add(glow).mul(thin.mul(thin))
   // The air near the horizon dims and reddens, as `seenMagnitude` tells.
   const high=way.y.max(0),thick=float(1).div(high.add(high.mul(-11).exp().mul(.025))).sub(1)

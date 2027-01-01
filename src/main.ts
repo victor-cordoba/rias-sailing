@@ -125,7 +125,7 @@ const get=(id:string)=>document.getElementById(id) as HTMLInputElement
 async function launch(){
   hoist(2)
   await painted()
-  const {renderer,scene,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
+  const {renderer,scene,seaGrid,seen,heavens,draw,onScreen,film,viewState,aim,tide,changeHullView,windInView,eyeHeight,canvas,helmView,loaded,stats,change,backend,land,obstacles,quality,finer,orient,ferry,nearby,photos,adrift,mist}=await makeScene()
   const watch=watches(land,obstacles),fauna=get('fauna')
   let visit:Visit|undefined
   const search=new URLSearchParams(location.search)
@@ -1232,7 +1232,9 @@ async function launch(){
     other:(pose,from,wind)=>perOther.show(pose,s,from,wind),...stage})
   // Night sailing: lessons on the same stopped game, and a passage that is sailed.
   const dimmed={full:1,now:-1}
-  const nocturne=installNight({state:()=>s,input:()=>c,film,ground:land,...stage,
+  const nocturne=installNight({state:()=>s,input:()=>c,film,ground:land,
+    enter(){stage.enter();finer(true)},
+    leave(){stage.leave();finer(false)},
     view:nightView(scene,seaGrid,()=>tide.level),
     dim(share){
       // Each change of hour writes its own exposure: dim that one, once.
@@ -1260,6 +1262,7 @@ async function launch(){
     enter(){
       if(!cruise||guide)reset('ria')
       starKept={s:{...s},c:{...c},paused}
+      finer(true)
       paused=true
       stopStroke()
       pauseTools()
@@ -1267,6 +1270,7 @@ async function launch(){
     },
     leave(){
       film()
+      finer(false)
       heavens.hide()
       if(starKept){
         Object.assign(s,starKept.s)
@@ -1298,8 +1302,10 @@ async function launch(){
       stopStroke()
       pauseTools()
       look('helm')
+      finer(true)
     },
     leave(){
+      finer(false)
       if(perKept){
         Object.assign(s,perKept.s)
         Object.assign(c,perKept.c)
@@ -1317,12 +1323,14 @@ async function launch(){
       if(!cruise||guide)reset('ria')
       skyWasPaused=paused
       paused=true
+      finer(true)
       stopStroke()
       pauseTools()
       showBoat(false)
     },
     leave(){
       paused=skyWasPaused
+      finer(false)
       orient(14)
       previous=performance.now()
       pauseTools()

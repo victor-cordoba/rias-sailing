@@ -82,15 +82,23 @@ export async function makeScene(){
   hoist(3)
   document.body.append(renderer.domElement)
   const camera=new T.PerspectiveCamera(51,1,.16,58000), scene=new T.Scene()
-  let pixelCap=1.5,share=1,revision=0,field=51
+  let pixelCap=1.5,share=1,extra=0,revision=0,field=51
   // Late textures count too: trees, rock and cloth finish after the first frame.
   T.DefaultLoadingManager.onProgress=()=>{revision++}
   guardRenderer(renderer,()=>{revision++})
   // The share trims the resolution alone. Materials follow the quality.
   function quality(cap:number,part=1){pixelCap=cap;share=part;resize()}
+  /** Half a pixel more for the screens that stop the game to look at the sky
+      or at an instrument: nothing moves there and the points are tiny. */
+  function finer(on:boolean){
+    const more=on?.5:0
+    if(more===extra)return
+    extra=more
+    resize()
+  }
   function resize(){
     revision++
-    renderer.setPixelRatio(share*Math.min(devicePixelRatio,pixelCap>2?1.5:pixelCap))
+    renderer.setPixelRatio(share*Math.min(devicePixelRatio,(pixelCap>2?1.5:pixelCap)+extra))
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
     // Leave the starting mark and the rig in frame on portrait screens.
@@ -657,5 +665,5 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

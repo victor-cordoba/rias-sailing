@@ -580,3 +580,15 @@ Chocaron `docs/JUGAR.md`, `docs/PARAMETROS.md`, `docs/PENDIENTES.md`, `docs/CONT
 821 pruebas de Node, tipos y compilación. Con WebGL, un alumno simulado en 390×844 hace enteras las seis lecciones nocturnas y la travesía, las cinco pruebas del astrolabio, las cinco lecciones de estrellas, las siete de carta y las tres de cruces; también el firmamento y la suite de mandos en móvil, escritorio y apaisado. Con WebGPU por software, sin errores de consola: inicio, menú, firmamento, noche, noche con el tiempo real encendido, puesta, los cuatro barcos, a bordo del J/80 y del Oceanis, regata, vuelco, Gaspar, Fariña, Vigo, «¿Quién se aparta?», la Polar con el astrolabio y «De aguja a verdadero». No se repitieron tableta, rescate, viaje, islas, travesía, flota, tripulación ni cámaras. Sin probar en iPhone ni iPad reales.
 
 Publicada a las 20:53 UTC en `7be10bd`. `/version.json` da 0.37.0 y `0bb4547a8676`; la portada, los JS y los CSS servidos son iguales a los de `dist`.
+
+### 1 de enero de 2027 · 0.38.0 · De Vigo a Arousa, Cap de Creus e Ibiza
+
+La 0.37.0 (`7be10bd`, huella `0bb4547a8676`; `main` en `6af4efa`) es la versión a la que se vuelve. El propietario pidió publicarlo todo el 1 de enero a las 03:21 UTC. Esta une:
+
+- **La costa de Vigo a Corrubedo, Cap de Creus e Ibiza y Formentera** (`leon/project-thread-og3iri`, `0c96e0c`), que ya llevaba dentro la unión hasta Arousa (`ugf7wn`, `3b7d9d4`), la base de los dos mapas (`assvlg`) y sus cinco zonas (`8pxfpp`, `ri1qoo`, `32lt9y`, `oq6u7e`, `ljcspk`).
+- **Las estrellas más finas y el astrolabio en bronce** (`leon/project-thread-qr8i6j`, `4e834ab`).
+- **Las páginas de localizaciones**, el README y «Cómo se hizo» (`leon/project-thread-e8d4fd`, `42bb3bc`).
+
+No hubo conflictos. `dist` ocupa 104 MB, pero el juego solo pide lo del mapa en que se navega. Siguen puestas unas diez bateas de Aldán que pueden ser espuma en la foto aérea: falta que el propietario decida.
+
+901 pruebas de Node, tipos y compilación. Con WebGL: inicio, mandos en tres tamaños, tableta, islas, flota, rescate, viaje, tripulación, carta de salida, una prueba del astrolabio, firmamento y el cambio de mapa de ida y vuelta en 390×844, que conserva la travesía de las Rías. `crossing.mjs` falla en la línea 65 (sitio de los botones de los prismáticos), igual que en la 0.37.0; quitada esa comprobación en una copia, el resto pasa. Con WebGPU por software, sin errores de consola: inicio, los cuatro barcos, regata, vuelco, entrada de Fariña, Gaspar, Vigo, Baiona, firmamento, astrolabio, selector de tripulantes en 390×844 (en 1194×834 agotó el tiempo al tocar una ficha) y el cambio de mapa. Sin probar en iPhone ni iPad reales. El sitio más pesado es Sant Antoni, con 1.108.000 triángulos en la peor vista.
