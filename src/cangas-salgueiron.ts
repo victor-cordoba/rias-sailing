@@ -72,12 +72,17 @@ function footing(area:Area,at:ReturnType<Area>['at']){
       }else side.beam(0xcdbea9,[-.155,.42,start+2.84],[-.155,.86,start+.005],.265,'ashlar')
     }
   }
-  for(const {x,z,angle,lip,y} of salgueironMouths()){
+  const [north,south]=salgueironMouths()
+  for(const outlet of [north,south]){
+    const {x,z,angle,lip,y}=outlet
     const {put}=area(x,z,angle)
     put(0x1b1d19,.008,1.36,0,.024,.66,.79,'balcony')
-    for(const side of [-1,1])put(0x625e52,.074,1.33,side*.445,.153,.79,.12,'box')
+    // Jambas y dintel comparten las manchas de agua del umbral.
+    // Al norte se ve granito claro. La salida sur queda bajo el vuelo.
+    const jamb=outlet===north?0xa09990:0x625e52
+    for(const side of [-1,1])put(jamb,.074,1.33,side*.445,.153,.79,.12,'wall')
     put(0x5c5c4b,lip/2,y-.055,0,lip,.11,.99,'wall')
-    put(0x8b857a,.065,1.76,0,.228,.17,1.09,'box')
+    put(outlet===north?granite:0x8b857a,.065,1.76,0,.228,.17,1.09,'wall')
   }
 }
 
