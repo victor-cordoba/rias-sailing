@@ -26,7 +26,7 @@ Comparar el ancho del caserío y los entrantes del perfil. La foto de 2008 reún
 
 [Barco desde Cangas. Ría de Vigo. Galiza (Spain)-25](https://commons.wikimedia.org/?curid=27013260) · Lmbuga, 2013 · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
-Seguir la franja de fachadas entre las grúas y la ladera. El juego usa sol de verano y la foto un cielo cubierto.
+Seguir la franja de fachadas entre el mar y la ladera. El juego usa sol de verano y la foto un cielo cubierto.
 
 42,25704° N · 8,78320° O · mirada 106,5° · ojo 2,67 m · campo vertical 24° · 2026-06-21 a las 12:30 UTC · mediodía · viento de 175° a 10 nudos.
 
@@ -74,7 +74,7 @@ En la foto, tomada desde más lejos, el archipiélago ocupa menos campo. Usar el
 
 [Illas Cíes 16VIII2013 01](https://commons.wikimedia.org/?curid=48695675) · Iago Casabiell González, 2013 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
-Las miradas son opuestas. Buscar la continuidad del arenal, los extremos rocosos y la transición de color en los bajos.
+La foto recorre la arena a pie de playa y la cámara del juego mira desde el agua. Buscar la continuidad del arenal, los extremos rocosos y la transición de color en los bajos.
 
 42,22270° N · 8,89827° O · mirada 280,0° · ojo 2,67 m · campo vertical 35° · 2026-09-21 a las 06:50 UTC · amanecer · viento de 175° a 10 nudos.
 
@@ -104,13 +104,13 @@ La cámara virtual mira desde el nordeste. Fijarse en el espesor del muro y en c
 
 ## 9 · J/80 desde cubierta
 
-| Foto real · Bañera de un J/80 | Simulador · J/80 desde cubierta |
+| Foto real · Palo y cubierta de proa de un J/80 | Simulador · J/80 desde cubierta |
 | --- | --- |
-| [![Bañera de un J/80](../fotos/j80-cubierta.jpg)](../fotos/j80-cubierta.jpg) | [![J/80 desde cubierta en el juego](j80-cubierta.webp)](j80-cubierta.webp) |
+| [![Palo y cubierta de proa de un J/80](../fotos/j80-cubierta.jpg)](../fotos/j80-cubierta.jpg) | [![J/80 desde cubierta en el juego](j80-cubierta.webp)](j80-cubierta.webp) |
 
 [Fehmarnsund 03](https://commons.wikimedia.org/?curid=32304389) · Kresspahl, 2014 · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
 
-Comparar asiento, posición de los pies y distancia entre la caña y el patrón. La foto es de otra embarcación de la clase.
+El instrumento va delante del ojo, en el palo. Comparar el ancho de la cubierta a proa y la separación de los guardamancebos. La foto se tomó más a proa y en otro J/80.
 
 42,21971° N · 8,86401° O · mirada 280,8° · ojo 2,15 m · campo vertical 64° · 2026-09-05 a las 18:15 UTC · tarde · viento de 345° a 10 nudos.
 
@@ -128,13 +128,13 @@ La foto sirve para la muñeca, la manga y el aro. Para las dimensiones del Ocean
 
 ## 11 · Vista desde proa
 
-| Foto real · Cubierta de un Oceanis 35.1 | Simulador · Vista desde proa |
+| Foto real · Oceanis 35.1 navegando de través | Simulador · Vista desde proa |
 | --- | --- |
-| [![Cubierta de un Oceanis 35.1](../fotos/oceanis-35.jpg)](../fotos/oceanis-35.jpg) | [![Vista desde proa en el juego](proa.webp)](proa.webp) |
+| [![Oceanis 35.1 navegando de través](../fotos/oceanis-35.jpg)](../fotos/oceanis-35.jpg) | [![Vista desde proa en el juego](proa.webp)](proa.webp) |
 
 [Beneteau Oceanis 35.1 sailboat 5774](https://commons.wikimedia.org/?curid=110464670) · Ahunt, 2021 · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
-La cámara mira al patrón de El Kraken. La foto es de otro modelo y se usa solo para apreciar el acabado de los materiales.
+La cámara mira al patrón de El Kraken. La foto de otro modelo permite apreciar la altura relativa de la bañera y el contraste entre casco, cabina y velas. Los detalles y dimensiones se revisan con las [imágenes del 34.1](../../../ASSETS.md).
 
 42,22272° N · 8,89830° O · mirada 113,7° · ojo 3,53 m · campo vertical 63° · 2026-06-21 a las 12:30 UTC · mediodía · viento de 346° a 10 nudos.
 
@@ -152,4 +152,4 @@ El borde luminoso separa el cielo refractado del espejo de la superficie. El eje
 
 ## Cómo interpretar el registro
 
-En dos tandas de la misma revisión se dejaron correr 148 actualizaciones de carga por encuadre, sin avanzar el reloj. Los contadores de fotos y los avisos se acumulan en cada tanda. En la segunda apareció un aviso de Three.js sobre el atributo de normales al llegar al J/80. Las tres fichas posteriores conservan el mismo aviso. No hubo excepciones, fallos de descarga ni imágenes en blanco. El fondo gris de la toma 12 es un defecto visible de la escena que esos controles automáticos no detectaban.
+En dos tandas de la misma revisión se dejaron correr 148 actualizaciones de carga por encuadre, sin avanzar el reloj. Los contadores de fotos y los avisos se acumulan en cada tanda. En la segunda apareció un aviso de Three.js sobre el atributo de normales al llegar al J/80. Las tres fichas posteriores conservan el mismo aviso. Se localizó en la [tapa de la bañera del J/80](../../../revisiones/rande-tapa/) y se repitió la toma tras corregirlo. No hubo excepciones, fallos de descarga ni imágenes en blanco. El fondo gris de la toma 12 es un defecto visible de la escena que esos controles automáticos no detectaban.

@@ -35,6 +35,7 @@ export function dryTub(boat:T.Group,rim:readonly (readonly [number,number,number
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(rim.flatMap(([z,x,y])=>[-x,y,z,x,y,z]),3))
   geometry.setIndex(rim.slice(1).flatMap((_,i)=>[2*i,2*i+2,2*i+1,2*i+1,2*i+2,2*i+3]))
+  geometry.computeVertexNormals()
   const lid=new T.Mesh(geometry,new T.MeshBasicMaterial({colorWrite:false}))
   lid.name='Bañera · tapa del agua'
   lid.renderOrder=seaOrder-1
