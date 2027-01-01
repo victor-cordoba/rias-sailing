@@ -4,7 +4,7 @@ import {harnessFor} from './harness.ts'
 import {atEase,copied,handsFor,onFeet,type Standing} from './crew-stand.ts'
 import {articulate,fingersFor,type Lively} from './crew-fingers.ts'
 import {wheelHands} from './crew-wheel-hands.ts'
-import {guideTiller,passTiller,takeTiller} from './crew-tiller-path.ts'
+import {guideTiller,passTiller,takeTiller,underBoom} from './crew-tiller-path.ts'
 import {tillerHands} from './crew-tiller-hands.ts'
 import {rudeFor,rudePose} from './crew-gesture.ts'
 import {gasparAboard,gasparFor,gasparPending,grounds,type Ground} from './gaspar-crew.ts'
@@ -159,7 +159,10 @@ export function skipperPose(s:Watch,helm:number,slide=false,eyes=false){
   const clear=(wanted:V):V=>{
     let u=unit(minus(wanted,base))
     const crown=at(head,0,.2,0),full=stickLength+.055
-    if(seated)u=guideTiller(u,base,body,full,shift,s.heel*side)
+    if(seated){
+      u=guideTiller(u,base,body,full,shift,s.heel*side)
+      u=underBoom(u,base,s.boom,shift)
+    }
     for(let i=0;i<6;i++){
       const tip=plus(base,u,full)
       for(const [a,b,room] of [[seat,neck,.21],[neck,crown,.16]] as [V,V,number][]){

@@ -15,6 +15,8 @@ const shots={
   eje:['capitan',1,0],babor:['capitan',-1,0],cerca:['capitan',1,1],lejos:['capitan',1,-1],
   descansa:['capitan',1,0,'rodilla'],libre:['capitan',-1,0,'rodilla'],
   ...Object.fromEntries(Array.from({length:97},(_,i)=>['paso'+i,['capitan',1-i/48,0,'popa']])),
+  cinco:['capitan',17/48,-.1,'botavara'],menosCinco:['capitan',-17/48,.1,'botavara'],
+  perfil:['capitan',17/48,-.1,'perfil'],
   medio:['capitan',0,0],nemo:['nemo',1,0],gabi:['gabi',1,0],
   infiesta:['infiesta',-1,0],pirata:['pirata',1,0],patoso:['patoso',-1,0],
   trailer:['capitan',1,0,'trailer'],vuelta:['capitan',1,0]
@@ -110,7 +112,8 @@ try{
       }
       if(!bodyFor(id)||!handsFor(id)||!fingersFor(id))throw new Error('Recursos de '+id+' '+[!!bodyFor(id),!!handsFor(id),!!fingersFor(id)])
       const {s,w}=setup(post)
-      if(view==='popa')Object.assign(s,{heel:-8.7*post,boom:-39*post,time:27+(1-post)*48/60})
+      const spar=view==='botavara'||view==='perfil',side=Math.sign(post)
+      if(view==='popa'||spar)Object.assign(s,{heel:-8.7*post,boom:spar?5*side:-39*post,time:27+(1-post)*48/60})
       const pose=skipperPose(s,helm)
       const centre=view==='rodilla'?pose.frames[post>0?10:4].p:pose.grip
       peineta(id,view==='trailer'?{t:.87,hand:1,bearing:72,heel:s.heel}:undefined)
@@ -133,13 +136,15 @@ try{
         const stern=view==='popa'
         const offset=view==='trailer'?[.7,.51,-1.1]:stern?[.23,.97,1.05]:post===0?[.26,.23,.41]:[-.18*post,.19,-.23]
         const target=stern?new T.Vector3(0,1.23,2.79):new T.Vector3(...centre)
-        const eye=target.clone().add(new T.Vector3(...offset))
+        if(spar)target.set(.185*side,1.62,2.71)
+        const vantage=view==='perfil'?[-.85,.13,.75]:spar?[-.15*side,.16,1.13]:offset
+        const eye=target.clone().add(new T.Vector3(...vantage))
         if(view==='trailer')target.y+=.21
         camera.position.copy(actor.localToWorld(eye))
         camera.up.set(0,1,0).applyQuaternion(actor.getWorldQuaternion(new T.Quaternion()))
         camera.lookAt(actor.localToWorld(target))
         camera.near=.018
-        camera.fov=view==='trailer'?60:stern?54:38
+        camera.fov=view==='trailer'?60:stern?54:spar?46:38
         camera.updateProjectionMatrix()
       }
       return {...await shoot(s,helm,id,w,view,tilt),centre,heel:s.heel}

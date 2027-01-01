@@ -7,6 +7,7 @@ import {articulate,parseFingers} from '../src/crew-fingers.ts'
 import {copied} from '../src/crew-stand.ts'
 import {tillerHands} from '../src/crew-tiller-hands.ts'
 import {crossCockpit} from '../src/hiking.ts'
+import {j80Rig} from '../src/j80-shrouds.ts'
 import {crewOrder,skipperPose} from '../src/skipper.ts'
 
 const file=name=>{
@@ -14,7 +15,7 @@ const file=name=>{
   return data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)
 }
 const vector=a=>new T.Vector3(...a)
-const pose=(post,helm,i=0)=>skipperPose({boat:'j80',post,heel:-8.7*post,boom:-39*post,time:27+i/60},helm)
+const pose=(post,helm,i=0,boom=-39*post)=>skipperPose({boat:'j80',post,heel:-8.7*post,boom,time:27+i/60},helm)
 
 test('J/80 · paso de una bancada a otra sin el salto de los pasos 43 y 44',()=>{
   const v=new T.Vector3(),nearest=new T.Vector3(),line=new T.Line3()
@@ -49,6 +50,39 @@ test('J/80 · paso de una bancada a otra sin el salto de los pasos 43 y 44',()=>
       post=crossCockpit(post,39,1,1/60,1.25)
     }
     assert.ok(Math.abs(post+1)<1e-6)
+  }
+})
+
+test('J/80 · el prolongador libra la botavara cazada a cinco y ocho grados',()=>{
+  const start=vector(j80Rig.tack),along=new T.Vector3(),tip=new T.Vector3()
+  const ray=new T.Ray(),stick=new T.Line3(),hit=new T.Vector3(),closest=new T.Vector3()
+  for(const sign of [-1,1])for(const angle of [5,8]){
+    const boom=sign*angle,a=boom*Math.PI/180
+    along.set(Math.sin(a),0,Math.cos(a))
+    ray.set(start,along)
+    // The cap of the 3.55 m extrusion reaches 3.57 m in player-boat.
+    ray.at(3.57,tip)
+    for(const helm of [-.65,-.4,-.1,0,.15,.6])for(const heel of [-28,undefined,28]){
+      let last,post=sign
+      for(let i=0;i<=96;i++){
+        const s={boat:'j80',post,time:27+i/60,boom,heel:heel??-8.7*post}
+        const {base,frames,grip}=skipperPose(s,sign*helm)
+        const hinge=vector(base),v=vector(frames[14].y),hand=vector(grip)
+        stick.set(hinge,vector(base).add(v))
+        let gap=Math.sqrt(ray.distanceSqToSegment(stick.start,stick.end,hit))
+        if(hit.distanceTo(start)>3.57)gap=stick.closestPointToPoint(tip,true,closest).distanceTo(tip)
+        assert.ok(gap>.09,'botavara '+[boom,helm,i,heel,gap])
+        assert.ok(v.y>0&&Math.abs(v.length()-1.005)<1e-6)
+        if(i===31&&helm===-.1&&angle===5&&heel===undefined)assert.ok(gap>.16)
+        if(last){
+          assert.ok(v.angleTo(last.v)<.24)
+          assert.ok(hand.distanceTo(last.hand)<.11)
+        }
+        last={v,hand}
+        post=crossCockpit(post,boom,1,1/60,1.25)
+      }
+      assert.ok(Math.abs(post+sign)<1e-6)
+    }
   }
 })
 
@@ -123,10 +157,10 @@ for(const id of crewOrder.filter(n=>n!=='gaspar'))test(id+' · agarra los 32 mm 
       else assert.ok(Math.abs(mm)<.55,id+' '+side+' '+mm.toFixed(3)+' mm')
     }
   }
-  for(const sign of [-1,1])for(const angle of [undefined,-.65,0,.65]){
+  for(const sign of [-1,1])for(const [angle,boom] of [[undefined],[-.65],[0],[.65],[-.1*sign,5*sign],[0,8*sign]]){
     const crossing=angle!==undefined,previous=[]
     for(let i=0;i<=(crossing?96:200);i++){
-      const p=pose(crossing?sign*(1-i/48):sign,crossing?angle:sign*(i*.01-1),i)
+      const p=pose(crossing?sign*(1-i/48):sign,crossing?angle:sign*(i*.01-1),i,boom)
       const version=position.version
       grip.solve(p.frames)
       if(!crossing&&i>0)assert.equal(position.version,version)

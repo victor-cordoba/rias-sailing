@@ -35,6 +35,26 @@ La comparación toma como base [`1b9d8415`](https://github.com/victor-cordoba/ri
 | Giro continuo con el patrón sentado | La elección del extremo del pulgar podía invertir la muñeca casi 180° en un paso de 0,01 del mando. | El lado del pulgar se mantiene mientras la mano gobierna. La prueba recorre 201 posiciones del mando en cada bancada. La rotación máxima de la muñeca por paso quedó en 0,022 rad, unos 1,3°. |
 | Ensayo de escora sostenida | Al seguir escorado el barco después de la virada, el eje de la caña y la dirección hacia la espalda podían coincidir. El tubo invertía la dirección al pasar por ese punto. | Una ligera elevación precede al cálculo de la tangente. Se repite la virada con ambas escoras de 16° y 28° y cinco posiciones de la caña. |
 
+## Las dos vías de dibujo
+
+La izquierda muestra WebGL 2 a 864 × 486 y la derecha WebGPU a 768 × 432. Se igualó el tamaño para comparar el pulgar en el extremo de espuma y las dos manos juntas sobre el tramo más delgado. Las cuatro imágenes proceden del juego con el agarre de `5d3c2e25`. También se revisaron la otra bancada y el paso 44 en las dos API. Se usó Chromium con SwiftShader. Falta medir el rendimiento en Safari y en dispositivos Apple.
+
+![Comparación del mismo agarre entre WebGL 2 y WebGPU](apis.webp)
+
+## El cruce con la botavara cazada
+
+Al mantener la botavara a 5° y la caña a −0,1 del recorrido de mando, la punta se levantaba desde el muslo hacia la botavara. En el paso 31 se cruzaban las dos piezas. Los ejes llegaban a estar a 3,8 mm entre sí. Con las órdenes invertidas se midieron 2,5 mm en la postura simétrica. El radio de la botavara en el juego es de hasta 67 mm en el remate y la espuma del prolongador añade otros 16 mm.
+
+El patrón saliente ahora mantiene el prolongador bajo al moverlo hacia proa y lo levanta por el costado de la botavara. Al pasar la espalda, la mano resbala por el tubo y la punta regresa a popa. Las manos siguen el mismo eje móvil. El ajuste se aplica al patrón humano del J/80 cuando cruza de bancada. Los mandos, el ángulo de la botavara, el pivote y los otros barcos no cambian.
+
+**Antes a la izquierda y después a la derecha.** En las dos primeras filas se ve el cruce desde popa, a 5° en cada banda. Abajo se ve de perfil. La cámara de inspección usa un campo vertical de 46°. A la izquierda desaparecía un tramo del tubo dentro de la botavara. A la derecha pasa por delante. Con la versión anterior se cruzaban 74 y 70 pares de triángulos en estas posturas. Con la nueva se midieron cero en ambas. Para comprobarlo se usaron los 984 triángulos del prolongador animado y 652 del perfil, remate y cabo bajo la botavara.
+
+![Botavara y prolongador del J/80 en ambas bandas, antes y después](botavara.webp)
+
+En los mismos dos instantes los ejes quedan a 166,4 y 166,3 mm, respectivamente. Un barrido adicional a ±5° y ±8° dio 111 y 117 mm como distancias mínimas entre ejes en 24.108 poses. Se combinaron 41 posiciones de la caña y tres escoras fijas de −28°, 0° y 28° con las 49 posiciones de la primera mitad del cruce, incluidas las dos orientaciones de la botavara. La prueba automática del repositorio cubre el recorrido completo en ambas direcciones para seis posiciones de la caña, escora variable y los dos extremos fijos. La separación se mide contra el segmento que llega al remate a 3,57 m del mástil. Se sigue usando un eje de referencia para el tronco, sin prometer holgura en cada pliegue de la manga.
+
+**Límite conocido al interrumpir la virada.** Un cambio brusco de orden durante el cruce puede dejar la botavara cerca de crujía mientras el patrón retrocede. A 1,742° y 2,405° se detectaron intersecciones con las superficies reales al invertir la orden o reducir su amplitud. El barrido de 5° y 8° no cubre esta maniobra. Se conserva como caso específico de seguimiento.
+
 ## Cómo repetirlo
 
 Desde la raíz del repositorio con las dependencias instaladas y Chromium disponible. `CHROME_PATH` permite elegir su ejecutable.
@@ -45,7 +65,8 @@ node --experimental-strip-types --test --test-concurrency=1 tests/{crew-*,steer-
 SIZE=864x486 node scripts/qa/j80-cana.mjs /tmp/cana-arcilla arcilla eje babor descansa libre paso43 paso44 paso48
 SIZE=640x360 node scripts/qa/j80-cana.mjs /tmp/cana-97 arcilla $(printf 'paso%s ' {0..96})
 SIZE=864x486 node scripts/qa/j80-cana.mjs /tmp/cana-webgl juego cana eje babor descansa libre paso43 paso44 paso48
-WEBGPU=1 SIZE=864x486 node scripts/qa/j80-cana.mjs /tmp/cana-webgpu juego eje medio paso48
+WEBGPU=1 SIZE=768x432 node scripts/qa/j80-cana.mjs /tmp/cana-webgpu juego eje babor paso44 medio
+SIZE=704x396 node scripts/qa/j80-cana.mjs /tmp/cana-botavara arcilla cinco menosCinco perfil
 ```
 
 Para repetir el antes, usar `CANA_ROOT` con una copia de la base que tenga `src/`, `node_modules/` y `public/`. El guion sirve esa copia por Vite sin recarga y registra junto a cada JPEG la API, el tamaño, patrón, banda, ángulo de mando, posición local, escora y recuentos disponibles. En WebGL 2 comprueba la captura de la página y en WebGPU lee el lienzo antes de presentarlo.
