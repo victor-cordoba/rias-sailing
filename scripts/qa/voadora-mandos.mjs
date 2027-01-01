@@ -26,6 +26,7 @@ try{
       import {launchPad,launched} from '/src/launch-pad.ts'
       const state={launch:launched(),speed:189}
       const pad=launchPad(state,()=>false,()=>{})
+      window.velocity=knots=>{state.speed=knots*1852/3600;pad.show()}
       function frame(){pad.show();requestAnimationFrame(frame)}
       frame()
       document.getElementById('splash').hidden=true
@@ -81,11 +82,20 @@ try{
     const next=sizes.findIndex(s=>s[0]===width&&s[1]===height)%3
     await btn(next).tap()
     await state(false)
+    assert.equal(await page.locator('#launch-pad [data-gear]').count(),3,'El indicador se confunde con una marcha')
     assert.equal(await btn(next).getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('#launch-limit-value').textContent(),['30 kn','70 kn','∞'][next])
     assert.equal(Number(await gas.inputValue()),0,'El botón movió la palanca')
   }
   if(ANTES!=='1'){
+    console.log('Selector y geometría correctos')
+    if(process.env.AISLAR==='1'){
+      await page.evaluate(()=>window.velocity(1.1))
+      assert.equal(await page.locator('#launch-kmh').textContent(),'2 km/h')
+      await page.evaluate(()=>window.velocity(1.45))
+      assert.equal(await page.locator('#launch-speed').textContent(),'1')
+      assert.equal(await page.locator('#launch-kmh').textContent(),'3 km/h')
+    }
     const key=k=>page.keyboard.press(k)
     await limit.focus()
     await key('Enter')
@@ -106,6 +116,7 @@ try{
     await limit.tap()
     await page.touchscreen.tap(5,Math.round(page.viewportSize().height/2))
     await state(false)
+    console.log('Foco y cancelación correctos')
     await key('PageUp')
     const notch=Number(await gas.inputValue())
     assert.ok(notch>0)
@@ -119,6 +130,7 @@ try{
     }finally{await page.keyboard.up('ArrowRight')}
     assert.equal(Number(await gas.inputValue()),0)
     // Dos dedos de Chromium por el mismo trayecto que el de los mandos de vela.
+    console.log('Palanca y volante de teclado correctos')
     const cdp=await page.context().newCDPSession(page)
     const touch=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
     const w=await wheel.boundingBox(),l=await lever.boundingBox()
@@ -130,6 +142,7 @@ try{
     await touch('touchMove',held,{...stick,y:l.y+l.height*.12})
     await page.waitForFunction(()=>+document.getElementById('launch-wheel').ariaValueNow>0&&+document.getElementById('launch-gas').value>0)
     const taken=Number(await gas.inputValue())
+    console.log('Giro y aceleración simultáneos')
     await touch('touchEnd')
     await page.waitForFunction(()=>+document.getElementById('launch-wheel').ariaValueNow===0)
     assert.equal(Number(await gas.inputValue()),taken)
