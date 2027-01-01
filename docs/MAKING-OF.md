@@ -205,6 +205,16 @@ Víctor wanted a half-hidden, funny mode: a speedboat to see the whole coast qui
 4. **It does not break.** No damage, no failures. It stops against the shore and you back out.
 5. **The tarpaulin is 3D too.** The program drops a cloth over the boat, lashes it down and takes the photo for the card.
 
+**At the helm, in testing.** The skipper steers with the same wheel we see from outside. The handholds rotate with the rim. We keep the centre of each touch fixed until the finger lifts, so a wave cannot turn the wheel for you. A two-pixel slide across the centre used to register as half a turn. Now [the wheel holds its angle across the hub](revisiones/voadora-patron/#cuando-el-dedo-cruza-el-centro) until you steer on the rim again. The speed limit pops up above the throttle, leaving the water ahead in view. A hard impact put the throttle in neutral while the finger still held its old position. [Moving one pixel called for nearly 40 knots again](revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca). The impact now releases the grip and the next touch starts in neutral. [How we checked the wheel position and two-finger steering](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
+
+| [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [The test build on the ría](revisiones/voadora-patron/acabado/) |
+| --- | --- |
+| [![Rubber rim, stitching and wet steel](revisiones/voadora-patron/acabado/pespunte-interboot.webp)](https://commons.wikimedia.org/?curid=139942975) | [![The stitching and moving highlights on the spokes](revisiones/voadora-patron/acabado/acero-mesa.webp)](revisiones/voadora-patron/acabado/acero-mesa.webp) |
+
+*Detail from [MB-one’s photo](https://commons.wikimedia.org/?curid=139942975), cropped for the comparison. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
+
+An early take caught a surprise. The stitching looked fine, yet every spoke was black on one WebGL 2 renderer. Switching the grip texture to trilinear filtering without anisotropy brought the steel back. [Compare the two shots](revisiones/voadora-patron/acabado/#por-qué-desaparecía-el-acero). We now check both dry and wet spokes. [The nine-second turn](revisiones/voadora-patron/#del-límite-de-70-nudos-al-giro-a-estribor) uses two touch points. We rebuilt the sound from the speed saved with each frame.
+
 We still have to drive it on a real phone.
 
 And 0.44.0, with both Mediterranean maps much larger:

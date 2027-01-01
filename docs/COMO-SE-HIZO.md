@@ -205,6 +205,16 @@ Víctor quería un modo medio oculto y gracioso: una lancha para ver toda la cos
 4. **No se rompe.** Ni daños ni averías. Contra la orilla se para, y se sale marcha atrás.
 5. **La lona también es 3D.** El programa deja caer una tela sobre la lancha, la ata con cabos y hace la foto de la tarjeta.
 
+**Desde el volante, en pruebas.** El patrón gira la misma rueda que se ve desde fuera. Los puntos de agarre siguen al aro. Fijamos el centro del gesto hasta levantar el dedo para que una ola no dé un volantazo por ti. Al pasar el dedo de un lado al otro del eje, dos píxeles bastaban para que el juego interpretara media vuelta. Ahora [el giro se conserva al cruzar el centro](revisiones/voadora-patron/#cuando-el-dedo-cruza-el-centro) y se reanuda sobre el aro. El límite de velocidad se elige encima de la palanca y deja libre la vista hacia proa. Después de un golpe la palanca se centraba, pero el dedo conservaba el agarre anterior. [Un píxel bastaba para volver a pedir casi 40 nudos](revisiones/voadora-patron/#si-chocas-con-el-dedo-en-la-palanca). Ahora el choque suelta el agarre y el siguiente toque parte de punto muerto. [Cómo comprobamos el centro y el giro con dos dedos](revisiones/voadora-patron/README.md#el-pulgar-y-el-limitador-con-las-siete-cartas-integradas).
+
+| [Interboot, 2023](https://commons.wikimedia.org/?curid=139942975) | [La prueba en la ría](revisiones/voadora-patron/acabado/) |
+| --- | --- |
+| [![Goma, costura y acero mojado](revisiones/voadora-patron/acabado/pespunte-interboot.webp)](https://commons.wikimedia.org/?curid=139942975) | [![Las puntadas y los reflejos de los radios en el simulador](revisiones/voadora-patron/acabado/acero-mesa.webp)](revisiones/voadora-patron/acabado/acero-mesa.webp) |
+
+*Detalle de la [foto de MB-one](https://commons.wikimedia.org/?curid=139942975), recortada para la comparación. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*
+
+La primera toma nos dio una sorpresa. Se veía la costura, pero en una de las pruebas con WebGL 2 los seis tubos salían negros. El acero reapareció al dejar el filtro trilineal sin anisotropía en la textura del aro. [Las dos tomas](revisiones/voadora-patron/acabado/#por-qué-desaparecía-el-acero) explican por qué ahora medimos la luz de los radios en seco y con lluvia. [La maniobra de nueve segundos](revisiones/voadora-patron/#del-límite-de-70-nudos-al-giro-a-estribor) se rodó con dos contactos táctiles. El sonido se reconstruyó con las velocidades guardadas en cada fotograma.
+
 Falta llevarla en un teléfono de verdad.
 
 Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:

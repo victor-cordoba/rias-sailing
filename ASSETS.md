@@ -443,3 +443,23 @@ Los barcos amarrados son los [modelos de arriba](#barcos-amarrados-y-fondeados--
 - [Porto de Canido](https://commons.wikimedia.org/?curid=6776235), Alberto Pérez, y [Parroquia de Aldán](https://commons.wikimedia.org/?curid=16464467), El Jim. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 - [Río Lagares](docs/pruebas/0.47.0/lagares.md), PNOA 2023. Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia. [Condiciones de uso](https://mapas.xunta.gal/es/aviso-legal).
 - [Playa de Barcas](https://commons.wikimedia.org/wiki/File:Playa_de_Barcas.jpg), Harpagornis, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+## Gelcoat de A Voadora · 1-1-2027
+
+| Archivo | Procedencia y uso |
+| --- | --- |
+| [voadora-contact.webp](public/modelos/voadora-contact.webp) | Oclusión de los instrumentos sobre el moldeo de [Zodiac](https://sketchfab.com/3d-models/zodiac-c95fc3bf29e947bfb9f12a8d68066ccc), de DenisGLabrecque, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se proyectan visera, columna y placas fijas de la adaptación del juego sobre sus 247 caras de fibra. [Preparación de la escena](scripts/qa/voadora-contact.mjs) y [cálculo en Blender](scripts/blender/voadora-contact.py). Mapa lineal en escala de grises de 512 × 512. |
+| [polyester.webp](public/j80/polyester.webp) | Reutilización de las pendientes y la rugosidad de [Plastic001](https://ambientcg.com/a/Plastic001) de Lennart Demes, ambientCG, [CC0](https://docs.ambientcg.com/license/). |
+| [Gotas y escorrentía](src/launch-finish-wet.ts) | Mapa original calculado al cargar la lancha. Se combina con la [sal y las marcas de uso](src/weather-wear.ts). La humedad evoluciona con el reloj de navegación. |
+
+El [revestimiento del aro](src/launch-finish-grip.ts) genera una textura original de 128 × 128 con una semilla fija. Las dos pendientes, el grano y la costura comparten sus cuatro canales. [Detalle real de la costura y tomas del material](docs/revisiones/voadora-patron/acabado/#al-alcance-del-pulgar). Foto de [MB-one](https://commons.wikimedia.org/?curid=139942975), 22 de septiembre de 2023, recorte convertido a WebP bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Las [fotografías de Interboot](docs/revisiones/voadora-mandos/) y [las dos consolas de salvamento](docs/revisiones/voadora-panel/) documentan la forma y la luz en las piezas. Se conservan como referencias en la documentación.
+
+### El volante y la palanca de A Voadora
+
+Estas tres [fotografías de detalle](docs/revisiones/voadora-patron/contacto/) se conservan con su encuadre completo en las versiones de 960 px de ancho de Wikimedia Commons y la de 1.024 px de Flickr. Solo se usan en la documentación. Las texturas y las manos que se ven en el juego se generan con los recursos del simulador.
+
+- [La mano en la palanca](docs/revisiones/voadora-patron/contacto/manos-960.jpg). [*At the helm. Lake James, May 2010*](https://commons.wikimedia.org/?curid=29826442), Lily Dancy-Jones, U.S. Fish and Wildlife Service Southeast Region, 25 de mayo de 2010. [Original en Flickr](https://www.flickr.com/photos/usfwssoutheast/4904716867/) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- [Los mandos de estribor](docs/revisiones/voadora-patron/contacto/palancas-960.jpg). [*Performance 91, Interboot 2020, Friedrichshafen (IB200291)*](https://commons.wikimedia.org/?curid=94399609), Matti Blume (MB-one), septiembre de 2020. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Empuñadura con un balancín a la altura del pulgar](docs/revisiones/voadora-patron/contacto/palanca-1024.jpg). [*Throttle control lever for motorboats*](https://www.flickr.com/photos/26344495@N05/52307457496/), Ivan Radic, 9 de abril de 2022. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).

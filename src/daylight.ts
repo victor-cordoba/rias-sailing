@@ -1,3 +1,4 @@
+import {crewShadowLayer} from './crew-visor.ts'
 import * as T from 'three/webgpu'
 import {Fn,agxToneMapping,mix,pow,smoothstep,uniform,vec3} from 'three/tsl'
 
@@ -63,6 +64,7 @@ export function daylight(renderer:T.WebGPURenderer,scene:T.Scene,light:T.Directi
   light.shadow.bias=-.0004
   light.shadow.normalBias=.018
   const lens=light.shadow.camera
+  lens.layers.enable(crewShadowLayer)
   lens.near=1
   lens.far=80
   light.castShadow=true
