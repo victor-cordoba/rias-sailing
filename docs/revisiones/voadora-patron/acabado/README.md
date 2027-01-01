@@ -28,6 +28,24 @@ El [acabado de la consola](../../../../src/launch-finish.ts) combina las irregul
 
 El [estado del agua](../../../../src/launch-finish-wet.ts) integra la lluvia, el roción mientras hay contacto con el mar y un pulso al caer de un salto. La velocidad y el sol acortan el secado. La lluvia lava los depósitos de sal. En pausa se detienen los regueros. El dibujo de gotas se repite cada 21 cm. La cantidad de agua es una aproximación común a toda la consola.
 
+## Lo que toca la mano
+
+[![Aro antes y después de mojar los dos puntos de apoyo. La goma se oscurece en el borde y el acero refleja el cielo](aro-lluvia.png)](aro-lluvia.png)
+
+*Izquierda, el volante anterior con la consola mojada. Derecha, la misma lluvia sobre la goma y el acero en [fe7ed290](https://github.com/victor-cordoba/rias-sailing/commit/fe7ed290). Recortes a tamaño de píxel de dos dibujos WebGPU. Fíjate en la luz de las varillas y junto al casquillo inferior.*
+
+| Aro, pasamanos y teclas secos | Los mismos materiales mojados |
+| --- | --- |
+| [![La visera protege el cuadro](agarre-general.webp)](agarre-general.webp) | [![Las caras de las teclas y los apoyos del aro reflejan la luz](agarre-lluvia.webp)](agarre-lluvia.webp) |
+
+El [acabado de los herrajes](../../../../src/launch-finish-fittings.ts) comparte la cantidad de agua de la consola. El roce diario pule dos zonas del aro y las caras altas de la goma de las teclas. Al virar, estos brillos giran con el volante. La peana, el pasamanos y la visera llevan una máscara de cuatro bytes por vértice. La pantalla conserva sus coordenadas de textura y la luz de las cifras.
+
+[![El piloto sostiene el aro girado hacia estribor, con el sol a babor](acero-virada.jpg)](acero-virada.jpg)
+
+*Virada real del simulador con dos contactos táctiles en Chromium. El centro de la rueda y el de la zona táctil se mantienen en la columna 597 a 1194 × 834. El volante gira 23,98°. Con la palanca en 34,4 y el tope en 30 nudos, el barco empieza a acelerar hacia los 8 solicitados. En la foto lleva 3 nudos y rumbo 294°.*
+
+La prueba de taller conserva los 132.413 triángulos y las 51 llamadas de dibujo de la toma general, 48 en el detalle, en WebGL 2 y WebGPU. La máscara ocupa 48.796 bytes en el modelo de la prueba. No se pide otra imagen. Queda por medir el coste en un iPad real.
+
 ## Repetición
 
 El [guion de taller](../../../../scripts/qa/voadora-finish.mjs) dibuja la consola antes de recibir la sombra de contacto y espera su llegada. Se probaron cinco tomas en cada motor a 1056 × 704 en Chromium por software. [Detalle mojado en WebGPU](menisco-gpu-canto-lluvia.webp). La disponibilidad de los controles se comprueba [en la partida](../), por separado.
