@@ -42,3 +42,11 @@ Chromium 156 de Cloud. Recorrido rectilíneo de control de 20 s, 24 fotogramas p
 | Medición de FFmpeg | Control a −21,7 LUFS y −10,6 dBTP. Paso a −20,5 LUFS y −9,7 dBTP. |
 
 La primera escucha confundía la rodadura con el viento. Se añadió el pulso diésel y se repitió el intervalo de los dos camiones. Al abrir el intradós en el modelo se corrigió la altura del primer rebote. Queda contrastar la mezcla en Safari con altavoces y auriculares reales. La trayectoria de control sirve para comparar cambios de sonido y difiere de una travesía con oleaje y gobierno manual.
+
+## Travesía de control de la 0.45
+
+[Escuchar el ensayo estéreo de 20 segundos](travesia.mp3) · [Ver seis fotogramas de la calzada](../rande-vehiculos/#el-tráfico-de-rande-desde-el-agua)
+
+En la selección de costa se repitió la prueba de sonido de `e089155c` con Chromium 156. La [prueba sin vídeo](../../../scripts/qa/rande-audio.mjs) recorre una trayectoria recta en 480 muestras de posición a 24 Hz. Al mirar en sentido contrario, la ventaja de 6,33 dB del canal izquierdo pasa al derecho, ahora de 6,26 dB. El retorno del primer impulso en el eje se midió a 265,29 ms. El pico de la mezcla del paso quedó en 0,328 sobre 1. Estas medidas describen el WAV original de 48 kHz. El enlace ofrece una copia a 160 kbit/s.
+
+La mezcla del juego sigue al oyente de la cámara que elige quien navega. El fragmento es una demostración hecha en el navegador, sin grabaciones del tráfico real.
