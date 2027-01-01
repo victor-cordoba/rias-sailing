@@ -592,6 +592,14 @@ La iglesia de Santa Maria, la torre de Es Baluard, los muros del paseo y la casa
 
 Para repetirlo, en `scripts/mapas/`: `suelo.mjs`, `cadaques.py` y `cadaques_arboles.py`.
 
+### Cala Montjoi y Cala Jóncols
+
+Los dos rectángulos de [calas-site.ts](src/calas-site.ts) llevan relieve de 2 m (`montjoi` y `joncols`, `.bin` y `.webp`), del mismo LiDAR de 1 m del ICGC (CC BY 4.0) que el cabo, y la foto PNOA (CC BY 4.0 scne.es) con las copas aclaradas, porque encima van los árboles. `calas-copas.bin` guarda una copa por cada cima verde que midió ese LiDAR, unas 3.200, y sustituye ahí a las de `arboles-T.bin`. `calas.json` tiene 50 casas, con la altura del ICGC: unas plantas son de OpenStreetMap (ODbL) y otras se siguieron a mano sobre la PNOA.
+
+elBulli, la casa del General, el frente de la ciudad de vacaciones, el hotel de Jóncols y la caseta de la playa se dibujan en [calas.ts](src/calas.ts), con la planta de la foto aérea y el alzado de fotografías de la costa, que solo se usaron para mirar. Son decorado ventanas, arcos, placas solares, sombrillas, piraguas y cipreses. El sitio de las boyas amarillas es aproximado. La torre de la cima es una ruina supuesta. La pendiente bajo el agua es estimada.
+
+Para repetirlo: `calas.py`, en `scripts/mapas/`.
+
 **Dalt Vila y el puerto de Ibiza.** El recinto amurallado, La Marina y Sa Penya llevan la planta de cada edificio y de cada lienzo de muralla de OpenStreetMap (ODbL, también `dalt-vila.json`), suelo de 3 m sacado del MDT02, altura de cubiertas del modelo de superficies de edificación de 2,5 m (MDSnE) y foto PNOA, todo del IGN, CC BY 4.0 scne.es. El adarve del baluarte de Santa Llúcia, que el MDT recorta, los colores, las ventanas, el alzado de la catedral, la estación de Botafoc, los ferris, los yates y las palmeras son interpretación a partir de fotografías de Wikimedia Commons, que no van en el juego. Los barcos no llevan marcas de ninguna naviera.
 
 Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan el MDT02 a 2 m (`fino-*.bin`) y su foto del PNOA. El vuelo ve las paredes desde arriba y las da lisas: las canales y los bancos de roca de menos de 20 m son una interpretación hecha mirando fotos. La silueta y las cimas son las del IGN. Los hoteles de Sant Antoni (`antoni.json`) tienen la planta y los pisos de OpenStreetMap, ODbL; balcones, ventanas, colores y palmeras son decorado, igual que el detalle del faro de ses Coves Blanques, la iglesia y el Huevo de Colón.

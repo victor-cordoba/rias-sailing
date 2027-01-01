@@ -18,8 +18,8 @@ export const creus:Far={
     {name:'S’Encalladora',x:2712,z:-4728,look:187,course:285},
     {name:'Tudela · Cala Culip',x:820,z:-5340,look:211,course:55},
     {name:'Cala Guillola',x:1892,z:-2116,look:323,course:55},
-    {name:'Cala Montjoi',x:-4332,z:4536,look:335,course:105},
-    {name:'Cala Jóncols',x:-1728,z:4112,look:342,course:70},
+    {name:'Cala Montjoi',x:-4500,z:4130,look:333,course:105},
+    {name:'Cala Jóncols',x:-2230,z:3900,look:318,course:70},
     {name:'Llançà',x:-9628,z:-10120,look:219,course:55},
     {name:'Ante el Cap de Creus',x:4596,z:-2704,look:297,course:285}
   ],
@@ -37,7 +37,7 @@ export const creus:Far={
     ]},
     {name:'Golfo de Roses',places:[
       ['Roses','La bahía y su ciudadela'],
-      ['Cala Montjoi','Pinos hasta la orilla'],
+      ['Cala Montjoi','Pinos hasta la orilla y la casa de elBulli'],
       ['Cala Jóncols','Al abrigo de la tramontana']
     ]},
     {name:'Norte',places:[
@@ -71,9 +71,10 @@ export const creus:Far={
     {name:'Empuriabrava · Rojo',x:-12280,z:4421,y:8,colour:'red',rhythm:white([.5,1],[.5,1],[.5,3.5]),range:'4',tower:5,look:'post'}
   ],
   tiles:'1-0 1-1 2-1 3-1 4-1 3-2 4-2 0-3 1-3 2-3 3-3 4-3 0-4 1-4 2-4 3-4'.split(' '),
-  crags:[{name:'cabo',x:1984,z:-4512,w:1312,d:1408},{name:'tudela',x:256,z:-5056,w:1728,d:736},{name:'port',x:-7040,z:-6464,w:416,d:704,built:true}],
+  crags:[{name:'cabo',x:1984,z:-4512,w:1312,d:1408},{name:'tudela',x:256,z:-5056,w:1728,d:736},{name:'port',x:-7040,z:-6464,w:416,d:704,built:true},
+    {name:'montjoi',x:-4928,z:3488,w:1088,d:1056,beach:true},{name:'joncols',x:-2752,z:3392,w:1024,d:896,beach:true}],
   walls:[0xf3efe6,0xf6f3ec,0xefe8da,0xf2ece0,0xe9dfcb,0xf5f1e8,0xefe7d8,0xe6d8c0,0xf1eadc,0xeee6d8],
-  anchorages:[{x:-420,z:-170,r:210,n:46},{x:250,z:-1010,r:190,n:30},{x:-7000,z:-6150,r:190,n:22},{x:-1790,z:3830,r:130,n:9},{x:-4460,z:4170,r:140,n:9},{x:1600,z:-2440,r:120,n:5}],
+  anchorages:[{x:-420,z:-170,r:210,n:46},{x:250,z:-1010,r:190,n:30},{x:-7000,z:-6150,r:190,n:22},{x:-2310,z:3745,r:105,n:9},{x:-4610,z:4060,r:150,n:20},{x:1600,z:-2440,r:120,n:5}],
   churches:[{name:'Santa Maria de Roses',x:-8786,z:2560,turn:-.95,length:46,width:23,height:12,tower:20},
     {name:'Sant Vicenç de Llançà',x:-10972,z:-8676,turn:1.57,length:38,width:18,height:12,tower:22,stone:true}],
   small:[{x:190,z:-960,r:130},{x:-650,z:-250,r:60}],
