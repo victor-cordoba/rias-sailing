@@ -32,3 +32,15 @@ LANCHA=1 SIZE=1024x768 OUT=tmp/prueba-compartida node scripts/qa/rande-juego.mjs
 ```
 
 La prueba con la lancha se activa de forma explícita para que la prueba de Rande siga funcionando en una rama que solo contiene los veleros.
+
+## El volante al centro y el limitador sobre la palanca
+
+[![A Voadora al volver a punto muerto con Volando seleccionado, a la salida del Náutico](lancha-mandos.webp)](lancha-mandos.webp)
+
+Segundo ensayo del 1 de enero de 2027. El botón muestra **∞** porque el patrón acaba de escoger **Volando**. Al volver a punto muerto, la lancha aún lleva 3,5 nudos. El mando central redondea a 4 y mantiene la lectura en km/h. La foto real sobre esta ficha muestra la ría desde otra lancha.
+
+Partimos de `66b1173e` para el Oceanis y `2a2bde47` para la entrega de navegación. Sobre esa copia aplicamos los [mandos de `bac6ee00`](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-mandos/docs/revisiones/voadora-mandos), el [asiento de `51e4311b`](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-calado/docs/revisiones/voadora-calado) y las [hélices de `91b03b25`](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-colas/docs/revisiones/voadora-colas). El resultado local, `4315e7cf84f8`, pasó 1.178 pruebas, TypeScript y la verificación del paquete de producción. Esta huella identifica el ensayo. El dominio tiene su propio registro de versiones.
+
+El primer intento se detuvo tras elegir Volando. La captura mostraba **∞** y la prueba seguía esperando la selección. El indicador repetía el atributo reservado a los botones y aparecían cuatro coincidencias para tres opciones. Se reservó el atributo para los botones, se hizo fallar el control aislado con cuatro coincidencias y se repitió la navegación completa.
+
+En Chromium 156, WebGL 2 por software y ventana táctil de 1024 × 768, el Oceanis respondió a la pausa, la vista y la reanudación. Al abrir la lancha, el menú estaba recogido. Se abrió desde **Limitador**, se eligió Volando, se aceleró, se giró y se volvió a punto muerto. No se ha probado esta combinación en un iPad físico.

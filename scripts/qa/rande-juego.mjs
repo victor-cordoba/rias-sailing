@@ -56,9 +56,17 @@ try{
     assert.equal(await ui('boat').inputValue(),'lancha')
     assert.notEqual(await ui('view').textContent(),'Rueda')
     assert.ok((await ui('device').textContent()).startsWith(WEBGPU==='1'?'WebGPU':'WebGL 2'))
-    const fast=page.locator('#launch-pad [data-gear="2"]')
+    const fast=page.locator('#launch-pad button[data-gear="2"]')
+    // Navegación 0.43 lleva los tres topes a la vista. La rama de mandos
+    // también debe pasar el recorrido con su botón sobre la palanca.
+    const limit=ui('launch-limit')
+    if(await limit.count()){
+      assert.equal(await fast.isVisible(),false)
+      await limit.tap()
+    }
     await fast.tap()
-    await page.waitForFunction(()=>document.querySelector('#launch-pad [data-gear="2"]').getAttribute('aria-pressed')==='true')
+    if(await limit.count())assert.equal(await limit.getAttribute('aria-expanded'),'false')
+    assert.equal(await fast.getAttribute('aria-pressed'),'true')
     await page.keyboard.press('PageUp')
     assert.ok(+(await ui('launch-gas').inputValue())>0)
     await page.keyboard.down('ArrowRight')
