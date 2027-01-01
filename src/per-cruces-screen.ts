@@ -91,7 +91,7 @@ export function installCrossings(host:CrossingHost){
     set(next.cases[0],'brief')
     fill(make('h3','Antes de empezar'),make('p',next.brief),quote(next.rule),
       next.id==='canal'?make('p','Las boyas y el canal son de estas prácticas: no están en la carta.','per-small'):undefined,
-      make('p','Arriba a la derecha ves los dos barcos desde lo alto, con el viento llegando desde arriba.','per-small'),
+      make('p','El plano de arriba enseña los dos barcos desde lo alto, con el viento llegando desde arriba.','per-small'),
       button('Empezar','per-go',ask))
   }
   /** Puts both boats at the start of a meeting. */
@@ -247,13 +247,17 @@ export function installCrossings(host:CrossingHost){
     // The camera looks past the boat towards the other one, without jumps.
     // The chase view already aims some 11 degrees to one side of the boat;
     // 8 more keep the other boat beside the sails, not behind them.
-    const b=Math.atan2(them.x-me.x,me.z-them.z)/rad-me.heading,off=(b%360+540)%360-180,want=off+11-Math.sign(off)*8
+    // On a low, wide screen the card stands at the right instead of below:
+    // there she always goes to the left.
+    const box=card.getBoundingClientRect(),side=box.left>innerWidth/3
+    const b=Math.atan2(them.x-me.x,me.z-them.z)/rad-me.heading,off=(b%360+540)%360-180,want=off+11+(side?9:-Math.sign(off)*8)
     look=Number.isNaN(look)?want:look+(want-look)*.06
     host.orient(look,13)
     const at=host.seen(there.x,{vela:9.5,motor:5.5,pesquero:8.5,pescando:8.5,singobierno:8.5,buque:33}[kind],there.z)
-    mark.hidden=!at||at.y>card.getBoundingClientRect().top-4&&!!card.childElementCount
+    const right=side&&card.childElementCount?box.left-4:innerWidth
+    mark.hidden=!at||!!card.childElementCount&&(side?at.x>box.left:at.y>box.top-4)
     // The name stays whole on a narrow screen: only its stem follows her.
-    if(at)mark.style.transform='translate('+Math.min(innerWidth-62,Math.max(62,at.x)).toFixed(1)+'px,'+at.y.toFixed(1)+'px) translate(-50%,-100%)'
+    if(at)mark.style.transform='translate('+Math.min(right-62,Math.max(62,at.x)).toFixed(1)+'px,'+at.y.toFixed(1)+'px) translate(-50%,-100%)'
     // The plan: the wind comes from the top, the meeting point in the middle.
     const {centre}=e,reach=Math.max(...[e.start.me,e.start.them].map(p=>Math.hypot(p.x-centre.x,p.z-centre.z)))
     const k=44/reach,f=from*rad,cos=Math.cos(f),sin=Math.sin(f)

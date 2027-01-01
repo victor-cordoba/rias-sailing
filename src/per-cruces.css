@@ -43,4 +43,6 @@
   #cruce-plan{right:auto;left:var(--edge);width:112px;height:112px;top:calc(var(--top) + 62px)}
   .cruce-why{font-size:14px}
   #cruce-card{max-height:calc(100dvh - var(--top) - 76px);overflow:auto}
+  /* The longest explanations scroll under the button, always at hand. */
+  #cruce-next{position:sticky;bottom:0;box-shadow:0 0 0 8px #0b2545}
 }

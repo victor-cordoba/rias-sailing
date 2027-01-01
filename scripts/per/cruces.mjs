@@ -88,9 +88,9 @@ try{
       await run(wait)
       const box=sel=>page.$eval(sel,e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,r:r.right,b:r.bottom}})
       const mark=await box('#cruce-mark'),card=await box('#cruce-card'),plan=await box('#cruce-plan')
-      assert.ok(mark.b<card.y+4,id+': el otro velero queda bajo la tarjeta')
+      assert.ok(mark.b<card.y+4||mark.r<=card.x,id+': el otro velero queda bajo la tarjeta')
       assert.ok(mark.b>70&&mark.x>-40&&mark.r<width+40,id+': el otro velero queda fuera')
-      assert.ok(plan.b<card.y,'El plano pisa la tarjeta')
+      assert.ok(plan.b<card.y||plan.r<=card.x,'El plano pisa la tarjeta')
       for(const b of await page.$$('#cruce-card .per-options button')){
         const r=await b.boundingBox()
         assert.ok(r.height>=44&&r.y+r.height<=height,'Botón pequeño o fuera de la pantalla')
