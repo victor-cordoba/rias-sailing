@@ -5,6 +5,7 @@ import {awayFromTile,tileAt,tileCorner} from './sheets.ts'
 import {randeHouses,randePlinth} from './rande-contacto.ts'
 import {salgueironWall} from './cangas-salgueiron-casas.ts'
 import {shoreOrder,shoreRest} from './rias-horizonte.ts'
+import {shoreRetries} from './rias-carga.ts'
 import {arrivals} from './arrivals.ts'
 import {landTile} from './land-cover.ts'
 import {nightfall,skyShare,sunShare,sunward} from './daylight.ts'
@@ -329,22 +330,31 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
   const cells:{x:number,z:number,list:Home[],mesh?:T.Mesh,far:number,all:number,seen:number}[]=[],asked=new Set<string>()
   const order=galicia?shoreOrder(height,large,cell):undefined
   const rest=galicia?shoreRest(build,requested):undefined
-  if(rest)pendingHomes.set(scene,rest.idle)
+  const retries=galicia?shoreRetries(asked,requested,load):undefined
+  if(rest)pendingHomes.set(scene,canBuild=>{
+    retries?.tick(canBuild)
+    return rest.idle(canBuild)
+  })
   let material:T.Material|undefined
-  async function load(key:string){
+  async function load(key:string,attempt=0){
     asked.add(key)
     rest?.request(key)
+    let response:Response|undefined,decoded=false
     try{
-      const r=await fetch(stamped(geodata+'casas-'+key+'.bin'))
-      if(!r.ok)throw Error(String(r.status))
+      response=await fetch(stamped(geodata+'casas-'+key+'.bin'),attempt?{cache:'reload'}:undefined)
+      if(!response.ok)throw Error(String(response.status))
+      const rows=readHomes(await response.arrayBuffer(),key)
+      decoded=true
       const groups=new Map<number,Home[]>(),{x:west,z:north}=tileCorner(key)
-      for(const p of readHomes(await r.arrayBuffer(),key)){
+      for(const p of rows){
         if(taken?.(p.x,p.z))continue
         const id=Math.floor((p.x-west)/cell)+64*Math.floor((p.z-north)/cell),g=groups.get(id)
         g?g.push(p):groups.set(id,[p])
       }
       for(const [id,list] of groups)cells.push({x:west+cell*(id%64+.5),z:north+cell*(Math.floor(id/64)+.5),list,far:0,all:0,seen:0})
-    }catch{console.warn('Sin edificios en la tesela '+key)}finally{rest?.ready(key)}
+    }catch{
+      if(decoded||!retries?.failed(key,attempt,response))console.warn('Sin edificios en la tesela '+key)
+    }finally{rest?.ready(key)}
   }
   let total=0
   const clear=(c:typeof cells[number])=>{
@@ -400,6 +410,7 @@ export function homes(scene:T.Scene,height:Height,sky:T.Color,tiles:readonly str
     return !busy?'empty':created?.visible?'shown':'hidden'
   }
   return (x:number,z:number,magnified:boolean)=>{
+    retries?.view(x,z,magnified)
     for(const key of tiles)if(!asked.has(key)&&requested(key,x,z,magnified))void load(key)
     const result=build(x,z,magnified)
     rest?.frame(x,z,magnified,result)
