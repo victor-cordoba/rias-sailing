@@ -6,6 +6,7 @@ import {norte} from '../src/sheets.ts'
 import {bateas,northRafts} from '../src/norte/bateas.ts'
 import {starts} from '../src/navigation.ts'
 import {aldanRafts} from '../src/aldan.ts'
+import {zones} from '../src/norte/zones.ts'
 
 const geo=async name=>{const b=await readFile(new URL('../public/geodata/'+name,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
@@ -38,4 +39,28 @@ test('Bateas · cada una frena el barco una sola vez y se dibuja con pocas pieza
   assert.equal(solids,northRafts.length)
   assert.equal(far,3*northRafts.length)
   assert.ok(near<17*northRafts.length)
+})
+
+test('Bateas · ninguna obra de las otras zonas las pisa ni les cierra la calle',()=>{
+  const cell=100,near=new Map(),key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell)
+  for(const r of northRafts)for(const a of [-cell,0,cell])for(const b of [-cell,0,cell]){
+    const k=key(r.x+a,r.z+b)
+    near.has(k)?near.get(k).push(r):near.set(k,[r])
+  }
+  let walls=0
+  const area=(x0,z0,a)=>{
+    const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>({x:x0+u*c+v*s,z:z0-u*s+v*c})
+    const solid=(u,v,w,d)=>{
+      const n=Math.max(1,Math.ceil(Math.max(w,d)/10))
+      walls++
+      for(let i=0;i<=n;i++){
+        const e=i/n-.5,p=at(u+(w>d?e*w:0),v+(w>d?0:e*d))
+        for(const r of near.get(key(p.x,p.z))??[])
+          assert.ok(Math.hypot(p.x-r.x,p.z-r.z)>30+Math.min(w,d)/2,Math.round(r.x)+','+Math.round(r.z))
+      }
+    }
+    return {put(){},beam(){},slope(){},facing(){},solid,at,quay:solid}
+  }
+  for(const zone of zones)if(!bateas.includes(zone))zone.works?.(area,height)
+  assert.ok(walls>2000,walls+' piezas')
 })

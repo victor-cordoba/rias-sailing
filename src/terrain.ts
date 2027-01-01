@@ -690,9 +690,16 @@ export async function loadTerrain(scene:T.Scene) {
       }
       if(requested||distance>4900||!sheet.photos.includes(name))return
       requested=true
-      void loadOrtho(loader,name).then(map=>{
-        map.colorSpace=T.SRGBColorSpace
-        map.anisotropy=4
+      void loadOrtho(loader,name).then(fresh=>{
+        fresh.colorSpace=T.SRGBColorSpace
+        fresh.anisotropy=4
+        const image=fresh.image as HTMLImageElement
+        // A new tile also takes the sheet of one left behind, before the
+        // graphics card hears of its own: a passage to Corrubedo would
+        // otherwise pile up 12 MB for each tile on the way.
+        const own=prints.some(s=>s.free&&s.size===image.width)?print(image):{map:fresh,size:image.width,free:false}
+        if(!prints.includes(own))prints.push(own)
+        const map=own.map
         // The two near LODs share this UV attribute.
         local=true
         for(const g of pages)localUV(g,west,north)
@@ -702,15 +709,12 @@ export async function loadTerrain(scene:T.Scene) {
           localUV(mesh.geometry,west,north)
         }
         repaint(map,true)
-        const image=map.image as HTMLImageElement
         image.dataset.tile=tileName(name)
         const small=document.createElement('canvas')
         small.width=small.height=384
         small.getContext('2d')!.drawImage(image,0,0,384,384)
         const far=new T.CanvasTexture(small)
         far.colorSpace=T.SRGBColorSpace
-        const own={map,size:image.width,free:false}
-        prints.push(own)
         photo={image,near:own,far}
         photos.push({x:west,z:north,width:4096,depth:4096,image})
         loaded++

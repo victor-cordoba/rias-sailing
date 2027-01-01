@@ -511,7 +511,7 @@ Las 2.699 bateas de las rías de Arousa (2.463) y Pontevedra (236, con Bueu y Ma
 - **Cómo se localizaron.** Manchas más claras que el agua de alrededor, del tamaño de una batea y con vecinas a menos de 230 m. Las dudosas, las sueltas y las pegadas por parejas se miraron una a una sobre la foto. Fuera quedan barcos, rocas, espuma y dos naves flotantes junto a O Grove.
 - **Precisión.** Un par de metros en el centro; unos grados en el giro. Las medidas van de metro en metro a lo largo y en cuatro anchos.
 - **Peso.** Seis bytes por batea. Los flotadores se ven desde lejos con tres piezas; travesaños y vigas, solo cerca. Cada cuadrado de 4.800 m se construye al acercarse.
-- Si una zona pone un muelle o un puerto sobre alguna, `northRafts` tiene su posición.
+- Si una zona pone un muelle o un puerto sobre alguna, `northRafts` tiene su posición. Una prueba de `tests/bateas.test.mjs` avisa si alguna obra queda a menos de 30 m de una batea.
 
 ### Añadir o completar una zona
 
@@ -548,4 +548,4 @@ Obra en [ogrove.ts](src/norte/ogrove.ts). Trazado, posición y tamaño de muelle
 
 ### Ons y Onza
 
-`src/norte/ons.ts` lleva el muelle, O Curro, el faro, Os Camoucos y las playas de As Dornas, Area dos Cans y Canexol. Plantas y posiciones: ortofoto de 2023 y relieve de 2 m de la Xunta. Alzados del faro y del pueblo: fotos de Wikimedia Commons, solo como referencia. Alturas de casas, ventanas y el barco de pasaje del muelle son decorado. `ons-melide.bin`, `ons-faro.bin` y `ons-centulo.bin` salen de `parche.py` con la tesela `1-n1`. La mitad sur de la isla y Onza están en la lámina de Vigo, a 32 m, que no admite retales: por eso la arena de las tres playas es una pieza puesta sobre el terreno. 139 «casas» del vuelo eran árboles y peñascos, comprobadas una a una en la foto, y se quitan con `pads`.
+`src/norte/ons.ts` lleva el muelle, O Curro, el faro, Os Camoucos y las playas de As Dornas, Area dos Cans y Canexol. Plantas y posiciones: ortofoto de 2023 y relieve de 2 m de la Xunta. Alzados del faro y del pueblo: fotos de Wikimedia Commons, solo como referencia. Alturas de casas, ventanas y el barco de pasaje del muelle son decorado. `ons-melide.bin`, `ons-faro.bin` y `ons-centulo.bin` salen de `parche.py` con la tesela `1-n1`. La mitad sur de la isla y Onza están en la lámina de Vigo, a 32 m, que no admite retales: por eso la arena de las tres playas es una pieza puesta sobre el terreno, y los dos vértices que dejaban una lengua de hierba junto al muelle vuelven al mar en [height-field.ts](src/height-field.ts). 139 «casas» del vuelo eran árboles y peñascos, comprobadas una a una en la foto, y se quitan con `pads`.
