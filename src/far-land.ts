@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {fwidth,materialColor,max,mix,normalLocal,positionLocal,positionView,smoothstep,texture,uniform,vec2,vec3} from 'three/tsl'
 import {farField} from './far-field.ts'
+import {dredge} from './formentera-site.ts'
 import {landCover,landTile} from './land-cover.ts'
 import {graniteColour,heathColour} from './martino-land.ts'
 import {reliefShade} from './relief.ts'
@@ -24,6 +25,7 @@ export async function loadFar(scene:T.Scene,far:Far){
   const [relief,fine,atlas]=await Promise.all([
     fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp')])
   const {base,patches,height,peak}=await farField(new Uint8Array(relief),fine)
+  if(far.id==='eivissa')dredge(patches)
   const {width,rows,x0,z0,step,surface:heights}=base,span=4096/step
   if(x0!==bounds.x||z0!==bounds.z||(width-1)*step!==bounds.width||(rows-1)*step!==bounds.depth)throw Error('El mapa y su relieve no comparten extensión')
   atlas.colorSpace=T.SRGBColorSpace
