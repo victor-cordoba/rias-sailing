@@ -1,6 +1,7 @@
 // Prueba de «Tiempo real de la ría» en el juego, con un parte de mentira para
 // no gastar peticiones: lo enciende en Ajustes, comprueba que viento y marea
-// pasan a los mandos y que quedan fijos, y que sin parte la opción se apaga sola.
+// pasan a los mandos y que quedan fijos, que cada zona trae el suyo (salta a Muros
+// y cruza una linde navegando) y que sin parte la opción se apaga sola.
 // Uso, con `npm run dev` en marcha: node scripts/tiempo/real.mjs [carpeta de capturas]. `WEBGPU=1` lo pasa con WebGPU.
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
@@ -31,8 +32,8 @@ const value=(page,id)=>page.evaluate(id=>document.getElementById(id).value,id)
 const fixed=(page,id)=>page.evaluate(id=>document.getElementById(id).disabled,id)
 {
   const {page,errors}=await visit(report)
-  await page.waitForFunction(()=>/^Ahora en la ría/.test(document.querySelector('#real-now').textContent))
-  assert.match(await page.locator('#real-now').textContent(),/Ahora en la ría: viento del oestesuroeste, 16 nudos · Poco nuboso · 12 °C · agua a 13 °C · olas de 0,9 m · marea subiendo/)
+  await page.waitForFunction(()=>/^Ahora en la ría de Vigo/.test(document.querySelector('#real-now').textContent))
+  assert.match(await page.locator('#real-now').textContent(),/Ahora en la ría de Vigo: viento del oestesuroeste, 16 nudos · Poco nuboso · 12 °C · agua a 13 °C · olas de 0,9 m · marea subiendo/)
   assert.deepEqual([await value(page,'wind'),await value(page,'wind-from'),await value(page,'tide')],['16','245','1.2'])
   for(const id of ['wind','wind-from','light','tide'])assert.equal(await fixed(page,id),true,id)
   assert.equal(await page.locator('.toggle[data-for=real-weather]').getAttribute('aria-checked'),'true')
@@ -43,6 +44,37 @@ const fixed=(page,id)=>page.evaluate(id=>document.getElementById(id).disabled,id
   for(const id of ['wind','wind-from','light','tide'])assert.equal(await fixed(page,id),false,id)
   assert.equal(await value(page,'wind'),'16')
   assert.equal(await page.locator('#real-now').isHidden(),true)
+  assert.deepEqual(errors,[])
+  await page.close()
+}
+{
+  // Las lindes se ponen a mano: «Ante las Cíes» queda a dos metros de la suya.
+  const lon=x=>x/(111195*Math.cos(42.244*Math.PI/180))-8.728,lat=z=>42.244-z/111195
+  const zone=(id,x,z,kmh,from,sky)=>({id,point:[lon(x),lat(z)],port:'Vigo',hours:[-1,0,1,2].map(i=>[hour+i*3600,kmh,from,sky,12,0,2,16,13])})
+  const {page,errors}=await visit({...report,point:[lon(-1200),lat(2700)],
+    zones:[zone('cies',-20202,2700,38.9,270,'PARTLY_CLOUDY'),zone('muros',-22390,-57377,9.3,170,'CLOUDY')]})
+  const note=text=>page.waitForFunction(text=>document.querySelector('#real-now').textContent.startsWith(text),text)
+  const sail=name=>page.evaluate(name=>{
+    const place=document.querySelector('#place')
+    place.selectedIndex=[...place.options].findIndex(o=>o.textContent===name)
+    place.dispatchEvent(new Event('change'))
+  },name)
+  await sail('Vigo · Náutico')
+  await note('Ahora en la ría de Vigo')
+  await sail('Muros')
+  await note('Ahora en la ría de Muros y Noia: viento del sur, 5 nudos')
+  // Tras un salto el viento llega de golpe.
+  assert.deepEqual([await value(page,'wind'),await value(page,'wind-from')],['5','170'])
+  await sail('Vigo · Náutico')
+  await note('Ahora en la ría de Vigo')
+  assert.deepEqual([await value(page,'wind'),await value(page,'wind-from')],['16','245'])
+  await sail('Ante las Cíes')
+  await note('Ahora en las Cíes: viento del oeste, 21 nudos')
+  // Al cruzar la linde navegando, rola poco a poco: aún va de camino.
+  const first=+await value(page,'wind')
+  assert.ok(first>16&&first<21,'viento al cruzar: '+first)
+  await page.waitForFunction(()=>document.querySelector('#wind').value==='21'&&document.querySelector('#wind-from').value==='270')
+  if(dir)await page.screenshot({path:dir+'/tiempo-real-linde-'+(gpu?'webgpu':'webgl')+'.png'})
   assert.deepEqual(errors,[])
   await page.close()
 }

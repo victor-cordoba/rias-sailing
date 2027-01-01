@@ -228,6 +228,8 @@ Mientras dura el gesto navega una copia del cuerpo con dedos articulados; de pie
 - El navegador solo lee `tiempo-real.json`, el resumen que deja el servidor una vez al día ([guía](../servidor/README.md)). La clave de MeteoSIX es personal: nunca en Git, en JavaScript, en variables `VITE_*`, en registros ni en capturas. Ninguna petición a MeteoSIX sale del navegador ni de las pruebas.
 - [real-weather.ts](../src/real-weather.ts) comprueba el archivo entero y descarta un parte dañado o que no cubra la hora. Sin parte, la opción se apaga sola y el juego sigue con el tiempo que tenía.
 - El parte mueve los mismos mandos que el jugador (viento, cielo, marea) y solo en navegación libre. Paseos, regata, prácticas y la noche al ancla mandan sobre él.
+- Cada zona tiene su punto en `ZONES`, de [tiempo-real.php](../servidor/tiempo-real.php), y su nombre en `areas`, de `real-weather.ts`: una prueba comprueba que coinciden. Manda el punto más cercano al barco, con un kilómetro de margen en la linde. Todos los puntos van en las mismas dos peticiones diarias y no pueden pasar de veinte. Un parte sin zonas sigue valiendo, con la ría de Vigo para todo.
+- El mar de fondo usa la ola de la zona de mar abierto (`sea`), no la de dentro: `islandSea` ya calcula el abrigo.
 - La altura de ola del parte solo cambia `swellShare()` de [swell.ts](../src/swell.ts), que leen por igual el casco, la malla y el sombreador. Con la opción apagada vale 1 y el mar es el de siempre.
 - Se presenta siempre como previsión de MeteoGalicia, nunca como medida, y la atribución va en los créditos de la portada.
 

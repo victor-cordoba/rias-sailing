@@ -2,13 +2,18 @@
 // se juega. El servidor deja un resumen al día en `tiempo-real.json` y aquí se
 // traduce a los mandos que ya tiene el juego: viento, cielo y marea. Es una
 // previsión de modelo, no una medida, y sigue sin servir para navegar.
+// El resumen trae un punto por zona, de Vigo a Muros, y manda el más cercano.
 import {solarVector} from './solar.ts'
 import {windPoint} from './settings.ts'
 
 export const reportFile='./tiempo-real.json'
 export type Hour={at:number,kmh:number,from:number,sky:string|null,air:number|null,rain:number|null,
   wave:number|null,period:number|null,water:number|null}
-export type Report={made:number,source:string,hours:Hour[],tide:{at:number,height:number}[]}
+type Tide={at:number,height:number}[]
+/** El parte de una zona: su punto en metros del juego y el puerto de su marea. */
+export type Area={id:string,x:number,z:number,port:string,hours:Hour[],tide:Tide}
+/** `hours` y `tide` son los de la ría de Vigo, que también es la primera zona. */
+export type Report={made:number,source:string,hours:Hour[],tide:Tide,areas:Area[]}
 export type Now={knots:number,from:number,sky:string|null,air:number|null,rain:number|null,wave:number|null,
   water:number|null,tide?:{height:number,rising:boolean}}
 export type Light='dawn'|'noon'|'afternoon'|'sunset'|'night'|'mist'|'fog'|'storm'
@@ -16,12 +21,29 @@ export type Light='dawn'|'noon'|'afternoon'|'sunset'|'night'|'mist'|'fog'|'storm
 const num=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)
 const maybe=(v:unknown)=>num(v)?v as number:null
 
-/** Lo que llega de la red se comprueba entero: un parte raro se descarta. */
-export function readReport(data:unknown):Report|undefined{
-  const d=data as {version?:unknown,made?:unknown,source?:unknown,hours?:unknown,tide?:unknown}|null
-  if(!d||d.version!==1||!num(d.made)||!Array.isArray(d.hours)||d.hours.length>400)return
+/** Las zonas del parte. `name` completa «Ahora en…» y `sea` es la zona de mar
+    abierto de la que llega su mar de fondo: el juego ya le quita fuerza al
+    abrigo de islas y cabos, y la ola de dentro la contaría dos veces.
+    Los puntos están en servidor/tiempo-real.php. */
+export const areas:Record<string,{name:string,sea:string}>={
+  vigo:{name:'la ría de Vigo',sea:'cies'},
+  'san-simon':{name:'la ensenada de San Simón',sea:'cies'},
+  cies:{name:'las Cíes',sea:'cies'},
+  baiona:{name:'la bahía de Baiona',sea:'cies'},
+  pontevedra:{name:'la ría de Pontevedra',sea:'cies'},
+  ons:{name:'la isla de Ons',sea:'cies'},
+  arousa:{name:'la ría de Arousa',sea:'corrubedo'},
+  salvora:{name:'la boca de Arousa',sea:'corrubedo'},
+  corrubedo:{name:'el mar de Corrubedo',sea:'corrubedo'},
+  muros:{name:'la ría de Muros y Noia',sea:'louro'},
+  louro:{name:'la boca de Muros',sea:'louro'}
+}
+const perDegree=111195,perLon=perDegree*Math.cos(42.244*Math.PI/180)
+
+function readHours(rows:unknown):Hour[]|undefined{
+  if(!Array.isArray(rows)||!rows.length||rows.length>400)return
   const hours:Hour[]=[]
-  for(const row of d.hours){
+  for(const row of rows){
     if(!Array.isArray(row))return
     const [at,kmh,from,sky,air,rain,wave,period,water]=row as unknown[]
     if(!num(at)||!num(kmh)||!num(from)||(kmh as number)<0||(kmh as number)>300)return
@@ -30,18 +52,72 @@ export function readReport(data:unknown):Report|undefined{
       sky:typeof sky==='string'&&/^[A-Z_]{1,40}$/.test(sky)?sky:null,
       air:maybe(air),rain:maybe(rain),wave:maybe(wave),period:maybe(period),water:maybe(water)})
   }
-  if(!hours.length)return
-  const tide:{at:number,height:number}[]=[]
-  if(Array.isArray(d.tide)&&d.tide.length<=1000)for(const row of d.tide){
+  return hours
+}
+function readTide(rows:unknown):Tide{
+  const tide:Tide=[]
+  if(Array.isArray(rows)&&rows.length<=1000)for(const row of rows){
     if(!Array.isArray(row)||!num(row[0])||!num(row[1])||row[1]<-2||row[1]>8)continue
     if(tide.length&&row[0]<=tide[tide.length-1].at)continue
     tide.push({at:row[0],height:row[1]})
   }
-  return {made:d.made as number,source:typeof d.source==='string'?d.source.slice(0,60):'MeteoGalicia',hours,tide}
+  return tide
+}
+function place(point:unknown){
+  if(!Array.isArray(point)||!num(point[0])||!num(point[1]))return
+  return {x:(point[0]+8.728)*perLon,z:(42.244-point[1])*perDegree}
+}
+
+/** Lo que llega de la red se comprueba entero: un parte raro se descarta.
+    Uno sin zonas, como los de antes, vale con la ría de Vigo para todo. */
+export function readReport(data:unknown):Report|undefined{
+  const d=data as {version?:unknown,made?:unknown,source?:unknown,point?:unknown,hours?:unknown,tide?:unknown,
+    zones?:unknown,tides?:unknown}|null
+  if(!d||d.version!==1||!num(d.made))return
+  const hours=readHours(d.hours)
+  if(!hours)return
+  const tide=readTide(d.tide)
+  const found:Area[]=[{id:'vigo',...(place(d.point)??{x:0,z:0}),port:'Vigo',hours,tide}]
+  if(d.zones!==undefined){
+    if(!Array.isArray(d.zones)||d.zones.length>40)return
+    const ports=(d.tides&&typeof d.tides==='object'?d.tides:{}) as Record<string,unknown>
+    const tides=new Map<string,Tide>([['Vigo',tide]])
+    for(const zone of d.zones as {id?:unknown,point?:unknown,port?:unknown,hours?:unknown}[]){
+      const at=place(zone?.point),rows=readHours(zone?.hours)
+      if(!at||!rows)return
+      const {id,port}=zone
+      // Una zona que este juego aún no conoce no estorba a las demás.
+      if(typeof id!=='string'||!Object.hasOwn(areas,id)||found.some(a=>a.id===id))continue
+      const harbour=typeof port==='string'&&/^[\p{L} ]{1,30}$/u.test(port)&&Object.hasOwn(ports,port)?port:'Vigo'
+      if(!tides.has(harbour))tides.set(harbour,readTide(ports[harbour]))
+      found.push({id,...at,port:harbour,hours:rows,tide:tides.get(harbour)!})
+    }
+  }
+  return {made:d.made as number,source:typeof d.source==='string'?d.source.slice(0,60):'MeteoGalicia',hours,tide,areas:found}
+}
+
+/** La zona cuyo punto queda más cerca. En la linde se queda la de antes hasta
+    que la otra le saca un kilómetro, para no ir y venir con cada bordo. */
+export function areaAt(report:Report,x:number,z:number,last?:string):Area{
+  const far=(a:Area)=>Math.hypot(a.x-x,a.z-z)
+  const near=report.areas.reduce((a,b)=>far(b)<far(a)?b:a),before=report.areas.find(a=>a.id===last)
+  return before&&far(before)<far(near)+1000?before:near
+}
+/** Altura de ola en el mar abierto de esa zona, que es la que entra de fondo. */
+export function seaFor(report:Report,area:Area,ms:number){
+  const open=report.areas.find(a=>a.id===areas[area.id].sea)
+  return (open&&nowIn(open,ms)?.wave)??nowIn(area,ms)?.wave??null
+}
+
+/** Un paso del viento hacia el del parte: un nudo y cinco grados, por el lado corto. */
+export function easeWind(now:{wind:number,from:number},want:{wind:number,from:number}){
+  const turn=((want.from-now.from)%360+540)%360-180
+  return {wind:now.wind+Math.sign(want.wind-now.wind)*Math.min(1,Math.abs(want.wind-now.wind)),
+    from:((now.from+Math.sign(turn)*Math.min(5,Math.abs(turn)))%360+360)%360}
 }
 
 /** La hora del parte más cercana a ahora, o nada si el parte ya no la cubre. */
-export function nowIn(report:Report,ms:number):Now|undefined{
+export function nowIn(report:{hours:Hour[],tide:Tide},ms:number):Now|undefined{
   const t=ms/1000
   let best:Hour|undefined
   for(const hour of report.hours)if(!best||Math.abs(hour.at-t)<Math.abs(best.at-t))best=hour
@@ -91,13 +167,13 @@ const skies:Record<string,string>={SUNNY:'Despejado',HIGH_CLOUDS:'Nubes altas',P
 const comma=(v:number,digits:number)=>v.toFixed(digits).replace('.',',')
 
 /** Una línea para Ajustes con lo que dice el parte de esta hora. */
-export function wordsFor(now:Now){
+export function wordsFor(now:Now,port='Vigo'){
   const knots=Math.round(now.knots)
   const parts=[knots<1?'Calma':'Viento del '+windPoint(now.from)+', '+knots+(knots===1?' nudo':' nudos')]
   if(now.sky&&skies[now.sky])parts.push(skies[now.sky])
   if(now.air!==null)parts.push(Math.round(now.air)+' °C')
   if(now.water!==null)parts.push('agua a '+Math.round(now.water)+' °C')
   if(now.wave!==null)parts.push('olas de '+comma(now.wave,1)+' m')
-  if(now.tide)parts.push('marea '+(now.tide.rising?'subiendo':'bajando')+', '+comma(now.tide.height,1)+' m en Vigo')
+  if(now.tide)parts.push('marea '+(now.tide.rising?'subiendo':'bajando')+', '+comma(now.tide.height,1)+' m en '+port)
   return parts.join(' · ')
 }
