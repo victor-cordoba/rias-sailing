@@ -143,6 +143,11 @@ export function launchHands(id:Role,body:Body,f:Fingers){
   }
   const fingers=articulate(geo,f)
   if(!fingers)return
+  // En Three 180 DynamicDrawUsage fuerza el envío en cada dibujo, incluso
+  // si hold() no cambia la postura. En estas dos copias basta la versión
+  // que avanzan los dedos al girar y el intervalo de manos de abajo.
+  pos.setUsage(T.StaticDrawUsage)
+  facing.setUsage(T.StaticDrawUsage)
   const joints={...body.header.joints},{x,y,u,v,curl,thumb}=fit(id)
   for(const side of ['.L','.R']){
     const grip=joints['grip'+side],axis=unit(joints['thumb'+side])

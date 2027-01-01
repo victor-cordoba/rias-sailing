@@ -99,3 +99,33 @@ test('La sombra conserva la cabeza y ambos puños usan los huesos y dedos del pi
   visor()
   assert.ok(gaspar.mesh.layers.test(normal))
 })
+
+test('Patrón · mantener el rumbo no vuelve a enviar las manos y un giro solo cambia su franja',()=>{
+  for(const id of ['capitan','nemo','gabi','infiesta','patoso','pirata']){
+    const body=parseBody(data(id))
+    const {geo,hold}=launchHands(id,body,parseFingers(data(id+'-dedos')))
+    const {position:p,normal,weft}=geo.attributes,n=normal.data
+    assert.notEqual(p,body.geo.attributes.position)
+    assert.notEqual(n,body.geo.attributes.normal.data)
+    assert.equal(n,weft.data)
+    hold(0)
+    const pv=p.version,nv=n.version
+    for(const a of [p,n]){
+      assert.equal(a.usage,T.StaticDrawUsage)
+      a.clearUpdateRanges()
+    }
+    for(const t of [0,.001,-.002,0])hold(t)
+    assert.equal(p.version,pv)
+    assert.equal(n.version,nv)
+    assert.equal(p.updateRanges.length+n.updateRanges.length,0)
+    hold(.86)
+    assert.ok(p.version>pv&&n.version>nv)
+    for(const a of [p,n]){
+      assert.equal(a.updateRanges.length,1)
+      const {start,count}=a.updateRanges[0]
+      assert.ok(count>0&&count<a.array.length/4&&start+count<=a.array.length,id)
+    }
+    assert.equal(p.updateRanges[0].start/3,n.updateRanges[0].start/n.stride)
+    assert.equal(p.updateRanges[0].count/3,n.updateRanges[0].count/n.stride)
+  }
+})
