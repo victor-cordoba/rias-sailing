@@ -286,7 +286,7 @@ Version 0.17.0 brought Sito Miñanco, with a made-up face, and Gaspar's own song
 
 ## The trailer
 
-[![Gaspar leaps beside a Laser flying a Spanish-flag sail, at sunset](trailer/portada.jpg)](trailer/trailer.mp4)
+[![Gaspar leaps beside a Laser flying a Spanish-flag sail, at sunset](trailer/portada.jpg)](https://drive.google.com/file/d/10GzYz-QpMnCOq5ZF0jwNYEtCV-ZmwTqZ/view)
 
 The brief was to bring the film language of a big open-world game trailer to our own game without copying anything from it. The full text is in [trailer/PROMPT.md](trailer/PROMPT.md), in Spanish. No shot was made with AI video: a recorder moves the camera inside the game scene, stops the clock and saves one image per frame. Each take is a small sheet with the start point, the boat, the crew, the wind, the light and the camera path.
 

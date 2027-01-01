@@ -34,9 +34,9 @@
 
 ## The trailer
 
-[![Gaspar leaps beside a Laser flying a Spanish-flag sail, at sunset with the Cíes behind](docs/trailer/portada.jpg)](docs/trailer/trailer.mp4)
+[![Gaspar leaps beside a Laser flying a Spanish-flag sail, at sunset with the Cíes behind](docs/trailer/portada.jpg)](https://drive.google.com/file/d/10GzYz-QpMnCOq5ZF0jwNYEtCV-ZmwTqZ/view)
 
-A minute and a half shot inside the game itself, take by take, to Gaspar's own song. **[Watch the trailer](docs/trailer/trailer.mp4)** · [How it was shot](docs/trailer/README.md) (in Spanish)
+A minute and a half shot inside the game itself, take by take, to Gaspar's own song. **[Watch the trailer](https://drive.google.com/file/d/10GzYz-QpMnCOq5ZF0jwNYEtCV-ZmwTqZ/view)** · [How it was shot](docs/trailer/README.md) (in Spanish)
 
 ## Vigo by night
 

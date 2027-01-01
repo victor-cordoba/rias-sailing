@@ -32,9 +32,9 @@
 
 ## El tráiler
 
-[![Gaspar salta junto a un láser con la vela de España, al atardecer y con las Cíes al fondo](docs/trailer/portada.jpg)](docs/trailer/trailer.mp4)
+[![Gaspar salta junto a un láser con la vela de España, al atardecer y con las Cíes al fondo](docs/trailer/portada.jpg)](https://drive.google.com/file/d/10GzYz-QpMnCOq5ZF0jwNYEtCV-ZmwTqZ/view)
 
-Minuto y medio grabado dentro del propio juego, plano a plano, con la canción de Gaspar. **[Ver el tráiler](docs/trailer/trailer.mp4)** · [Cómo se rodó](docs/trailer/README.md)
+Minuto y medio grabado dentro del propio juego, plano a plano, con la canción de Gaspar. **[Ver el tráiler](https://drive.google.com/file/d/10GzYz-QpMnCOq5ZF0jwNYEtCV-ZmwTqZ/view)** · [Cómo se rodó](docs/trailer/README.md)
 
 ## Vigo, de noche
 
