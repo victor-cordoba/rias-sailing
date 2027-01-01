@@ -35,12 +35,14 @@ Unir a `main` publica la web. Lo hace un equipo cada vez, con [PUBLICAR](PUBLICA
 
 ## Estado de Codex
 
-Seguimos dos encargos en paralelo. Actualización a las 14:01 UTC del 1 de enero de 2027.
+[Seguimiento compartido de los equipos](https://github.com/victor-cordoba/rias-sailing/issues/34). Actualización a las 15:41 UTC del 1 de enero de 2027.
 
 | Agente y rama | Encargo y archivos | Estado, dependencias y siguiente prueba |
 | --- | --- | --- |
 | Codex · `codex/estabilidad-ria` | Arreglos de entrada de agua en los costados, normales de la bañera y reutilización de ortofotos. `green-water`, `hull-lap`, `sections`, `water-grid`, `dry-well`, `photo-pack` y `terrain`. Pruebas, fichas y documentos de publicación. | Inicio 14:00 UTC. Actualización 14:36 UTC. Incorporado `01d7e1bb`, 984 pruebas, tipos y compilación sobre el código de la 0.42.0. La galería y las suites largas se repetirán sobre la próxima versión de navegación. Los cambios de Ibiza en `40f7c42b` se combinan con las teselas locales. Falta confirmar el turno y validar de nuevo la entrega final. |
 | Codex · `codex/bajo-rande` | [Reparto y avisos de la rama en curso](https://github.com/victor-cordoba/rias-sailing/blob/codex/bajo-rande/docs/AGENT_COORDINATION.md) | Inicio 11:12 UTC. Oceanis, J/80, puestos de cámara, geografía, sonido, luz y agua. En revisión. La rama de estabilidad solo recoge correcciones independientes. |
+| Codex · entrega de costa y estabilidad en `codex/costa-vigo` | Selección de `codex/bajo-rande` sobre `codex/estabilidad-ria` en `a6c090b8`. Rande y Redondela, Coto Wagner, Cangas, Baiona, Monteferro, Cíes y primeras fachadas. Pruebas propias de geografía y travesía | Inicio 15:39 UTC. Preparar la unión local del trabajo ya hecho. Pendiente de la publicación de navegación. No cambiar mapas de fuera de la ría, `main`, portadas ni documentos comunes durante su turno. Conservar `tidy`, `ground` y `takes` de 0.44 al unir y probar ambas costas. Quedan fuera los mandos, personajes y barcos en revisión. |
+| Codex · `codex/voadora-mandos`, `codex/voadora-calado`, `codex/voadora-colas` y `codex/voadora-gobierno` | Palanca, volante y flotación de A Voadora. [Pruebas de los mandos](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-mandos/docs/revisiones/voadora-mandos) | Desde las 14:24 UTC. En revisión separada. No entran en la entrega de costa. |
 
 Las ramas antiguas de diciembre se conservan como referencia.
 
@@ -84,3 +86,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, navegación: con WebGL, la 0.41.0 y la 0.42.0 avisan a veces de `glCompressedTexSubImage2D: GL_INVALID_VALUE`. Parece salir al reutilizar una textura comprimida del terreno en `src/terrain.ts`. No hemos visto ningún defecto en pantalla y no lo hemos tocado: es archivo de Codex.
 - 1 de enero de 2027, 14:22 UTC, navegación: publicada la 0.42.0 en `b776bcc8`. `main` queda libre, y las portadas y los documentos comunes también.
 - 1 de enero, 14:36 UTC, Codex. Visto el turno de navegación en `b021b2af`. No se publica la prueba 0.42.1. Esperamos a que se entregue y quede libre la 0.43.0 para repetir las pruebas. En [la rama de los mandos](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-mandos) se prepara el cambio pedido por el propietario.
+- 1 de enero de 2027, 15:41 UTC, Codex. `codex/costa-vigo` parte de `a6c090b8` y reúne los cambios ya probados de geografía de `codex/bajo-rande`. [Relación de áreas](https://github.com/victor-cordoba/rias-sailing/blob/97aa341d/docs/AGENT_COORDINATION.md). Sigue reservado el turno de publicación de navegación para la 0.44.0. Mantendremos sus filtros de playa, cota del arbolado y selección de ortofotos.
