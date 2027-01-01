@@ -13,10 +13,15 @@ export const boathouses:readonly Row[]=[
   {name:'Cala des Moltons',sheds:[[2385.6,-17916.5,2.03,4.3,5.5],[2386.6,-17911.5,2.03,4.5,5.5],[2405.6,-17905.6,2.9,5,5.5]]},
   {name:'S’Illot des Renclí',sheds:[0,1,2,3,4,5].map(i=>[8050.5+2*i,-20064.6-3.2*i,-2.13,3.7,6] as const)},
   {name:'Cala Xuclar',sheds:[[8551.6,-20323,east,3.8,4.5],[8551.6,-20319,east,3.8,4.5]]},
+  {name:'Cala d’en Serra',sheds:[[11013.5,-20884.2,0,6.5,8.5],[11019.4,-20884.4,0,5,8],[11024.6,-20883,.3,4.6,7],[11033.5,-20876,-.53,7,6],[11045,-20866.5,-.2,5.2,6]]},
   {name:'Racó de sa Talaia',sheds:[
     [12359.6,-19670.4,1.6,4.3,8.5],[12359.4,-19665.9,1.6,4.3,8.5],[12356,-19660,1.45,4.2,9],[12355.4,-19655.6,1.45,4.2,9],
     [12357.7,-19649.8,2.1,4.3,8],[12359.9,-19646,2.1,4.3,8]]}
 ]
+/** Boats hauled out on rails over the bare rock, without a shed: east shore of
+ *  Port de Sant Miquel. Head of the slip and where it runs to. */
+export const slips:readonly (readonly [x:number,z:number,turn:number])[]=[
+  [2677,-17940,-1.9],[2678.5,-17928.5,-1.75],[2679,-17923.5,-1.7],[2674,-17918.5,-1.65],[2681,-17916,-1.6],[2680.5,-17908,-1.6],[2681,-17902,-1.55]]
 /** The hotel of Cala d’en Serra, left in bare concrete since the seventies:
  *  middle, size along x and z, and storeys. */
 export const serra:readonly {x:number,z:number,w:number,d:number,floors:number}[]=[
