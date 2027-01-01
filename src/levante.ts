@@ -2,12 +2,13 @@ import * as T from 'three/webgpu'
 import {kit} from './formentera.ts'
 import {coveKit} from './poniente.ts'
 import {legsOf} from './far-works.ts'
-import {coves,quays,venues} from './levante-site.ts'
+import {dice,person,type People} from './beach-people.ts'
+import {beaches,coves,idlers,quays,venues} from './levante-site.ts'
 
 // The coves of the east and the south of Ibiza: boathouses, and the houses,
 // awnings and terraces that tell each beach apart. Plans come from the
 // photograph; heights, openings, posts and tables are scenery.
-export function levanteMigjorn(scene:T.Scene,height:(x:number,z:number)=>number,sky:T.Color){
+export function levanteMigjorn(scene:T.Scene,height:(x:number,z:number)=>number,sky:T.Color,people?:People){
   const cove=coveKit(scene,height,sky),{pads,skyline,plain,lime,worn,grey,dark,old,site}=cove
   const canvas=plain(0xf4efe2,.95),reed=plain(0xb39a68,1),sheet=plain(0x6fb3ad,.6),wood=plain(0x8f6b45,.9),blue=plain(0x3b7590,.8)
   cove.rows(coves)
@@ -84,6 +85,13 @@ export function levanteMigjorn(scene:T.Scene,height:(x:number,z:number)=>number,
       for(let v=-l.length/2+1.2;v<l.length/2;v+=6)for(const e of [-1,1])put(old,e*(l.width/2-.25),top,top+.3,v,.13,.13)
     }
     site(k.done('Muelle de piedra'),x,z,3200)
+  }
+  if(people){
+    for(const b of beaches)people.beach(b)
+    for(const [x,z,turn] of idlers){
+      const roll=dice(Math.round(x*7+z*13)),g=height(x,z)||0
+      people.add(person(roll()<.5?'de-pie':'en-jarras',x,z,turn,roll,Math.max(0,1.15-Math.max(0,g))))
+    }
   }
   return {pads,skyline,update:cove.update}
 }

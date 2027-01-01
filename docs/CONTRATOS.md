@@ -296,3 +296,15 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - Para comparar con fotos reales, `scripts/mapas/vistas.mjs` pone la cámara donde se pida en cualquiera de estos mapas; `vistas-reloj.mjs` hace lo mismo y además fija el reloj, para los faros de noche.
 - Una zona con detalle propio lleva dos archivos: los datos y cálculos puros (como [formentera-site.ts](../src/formentera-site.ts), que se prueba sin navegador) y el dibujo (como [formentera.ts](../src/formentera.ts)). [far-coast.ts](../src/far-coast.ts) los llama. Un faro dibujado por su zona lleva `look:'own'` para que [far-lights.ts](../src/far-lights.ts) no ponga otro encima.
 - Cada salida nueva necesita su grupo en `zones` y su foto en `public/ajustes/` (`MAPA=creus node scripts/ajustes/fotos.mjs`). [mundos.test.mjs](../tests/mundos.test.mjs) comprueba que flote, que no tenga nada encima y que no falten fotos ni teselas.
+
+## Gente de playa
+
+`src/beach-people.ts` dibuja a toda la gente de las playas. Una malla por postura y distancia reúne a todos los que la comparten.
+
+- `buildFar` crea uno solo, `people`, y lo pasa a cada zona. No se crea otro: cada uno descargaría y dibujaría lo suyo.
+- `people.beach({sand,people,bathers,parasols,seed,clear})` llena una playa. `sand` es el contorno de la arena seca en metros del mapa; `clear`, lo que hay que dejar libre (casetas, barcas). La misma semilla da siempre la misma gente.
+- `people.add(person(postura,x,z,giro,dado,y))` pone a alguien suelto. `y` es la altura sobre el suelo; con `afloat:true`, sobre el agua. Las posturas están en `postures`.
+- Las sombrillas con hamacas de `paseos.json` reciben gente en una de cada tres camas, sin pedirlo.
+- De noche y con tormenta no hay nadie.
+- Las piedras sueltas no conocen la arena: `tidy`, en `src/calas-vida.ts`, las aparta de los contornos que se le den.
+- Las figuras son genéricas. No se modela a nadie a partir de una fotografía.
