@@ -3,10 +3,11 @@
 // The first is the ría de Vigo, as it always was. The second carries on to
 // the north: the rías of Pontevedra and Arousa, with their islands. The third
 // is the ría of Muros and Noia, and the fourth only the open sea off Corrubedo.
-// The maps away from Galicia are one sheet each, on a net of their own.
+// The maps away from Galicia are one sheet each, on a net of their own; the
+// one of Creus is two, so that its seabed arrives in two files.
 // See GEODATA.md, «Lámina norte», for the sources and for adding a zone.
 import {zones} from './norte/zones.ts'
-import {far,world} from './world.ts'
+import {far,world,type Far} from './world.ts'
 
 export type Extent={x:number,z:number,width:number,depth:number}
 export type Sheet=Extent & {
@@ -75,10 +76,15 @@ export const poniente:Sheet={
   relief:'poniente.bin',atlas:'poniente.webp',seabed:'fondo-poniente.webp',patches:[],
   photos:[],homes:[],trees:[],rocks:[],wild:[]
 }
-export const sheets:readonly Sheet[]=far?[{
-  id:far.id,...far.bounds,atlas:'mapa.webp',seabed:'fondo.webp',patches:[],
-  photos:far.tiles,homes:far.tiles,trees:far.tiles,rocks:far.tiles,wild:[]
-}]:[vigo,norte,muros,poniente]
+function foreign({id,bounds,south,tiles}:Far):Sheet[]{
+  const sheet=(id:string,z:number,depth:number,seabed:string):Sheet=>{
+    const own=tiles.filter(key=>{const t=tileCorner(key).z;return t>=z&&t<z+depth})
+    return {id,...bounds,z,depth,atlas:'mapa.webp',seabed,patches:[],photos:own,homes:own,trees:own,rocks:own,wild:[]}
+  }
+  const end=bounds.z+bounds.depth
+  return south?[sheet(id,bounds.z,south.z-bounds.z,'fondo.webp'),sheet(id+'-sur',south.z,end-south.z,south.seabed)]:[sheet(id,bounds.z,bounds.depth,'fondo.webp')]
+}
+export const sheets:readonly Sheet[]=far?foreign(far):[vigo,norte,muros,poniente]
 
 /** The whole map, for the charts and for keels. */
 export const extent:Extent=(()=>{
