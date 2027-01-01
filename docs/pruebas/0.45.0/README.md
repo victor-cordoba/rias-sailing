@@ -1,6 +1,25 @@
-# Cuando desaparece el horizonte
+# El Láser visto desde el agua y desde cubierta
 
 En las pruebas de la 0.45.0 encontramos dos momentos en los que el ILCA pierde la vista de proa o la del tripulante. La simulación sigue corriendo. Estas capturas de Chromium por software conservan el fallo para poder repetirlo. [Tres comparativas de costa con fotografías](../galeria/0.44.0/) · [Registro de imagen y sonido](../../VISUAL_QA.md).
+
+## Volcar y volver a bordo
+
+[Probar el ejercicio de vuelco](https://sailing.victorcordoba.com/?modo=vuelco) · [Mandos del juego](../../JUGAR.md)
+
+| Casco real tumbado en un amarre | El fondo del ILCA desde el agua, WebGPU |
+| --- | --- |
+| [![Vista de la obra viva, el timón a la izquierda y la orza en el centro](laser-volcado.jpg)](https://commons.wikimedia.org/?curid=136168215) | [![El náufrago queda a popa del casco blanco con la mayor sobre el agua](ilca-gpu.jpg)](ilca-gpu.jpg) |
+| [![El apoyo de las manos, visto desde popa en el Láser real](laser-desde-popa.jpg)](https://commons.wikimedia.org/?curid=136201269) | [![Desde la orza, el personaje espera la orden de adrizar](ilca-right.webp)](ilca-right.webp) |
+
+*Fotografías de Andy / Andrew Fogg, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Arriba, [parked](https://www.flickr.com/photos/ndrwfgg/4986398423/), 2 de septiembre de 2010, original sin cambios. Abajo, [when you get it wrong](https://www.flickr.com/photos/ndrwfgg/1373125391/), 2 de agosto de 2007, versión de 960 × 631 de Wikimedia.*
+
+El autor tumbó el primer barco para amarrarlo. Sirve para comparar la línea del casco y la distancia entre orza y timón. El segundo permite observar la mano sobre la borda y la vela hundida. Desde ese ángulo el casco oculta el apoyo de los pies.
+
+| Aviso de escora | Nadar a la orza | Subir a bordo | Volver a navegar |
+| --- | --- | --- | --- |
+| [![El patrón recibe el aviso de escora](ilca-aviso.webp)](ilca-aviso.webp) | [![El tripulante nada hacia el casco](ilca-swim.webp)](ilca-swim.webp) | [![El barco vuelve a la vertical y el patrón aún está en el agua](ilca-board.webp)](ilca-board.webp) | [![El tripulante vuelve a gobernar](ilca-abordo.webp)](ilca-abordo.webp) |
+
+En [la prueba táctil](../../../scripts/rescue.mjs) se mantiene cada pulsación hasta cambiar de fase. También se comprueba que la pausa interrumpe la acción. Las seis fases pasaron en WebGL 2 a 852 × 393. La toma WebGPU de 844 × 390 comprueba la caída y la entrada en la fase de natación. Ambas pruebas se hicieron en Chromium por software.
 
 ## El salto de Gaspar
 
