@@ -15,6 +15,7 @@ const points=new URL(COTO==='1'?'rande-cargadero-vistas.json':'../../docs/prueba
 const shots=JSON.parse(await readFile(points,'utf8'))
 if(process.env.MONTERREAL==='1')Object.assign(shots,(await import('./rande-monterreal.mjs')).vistas)
 if(process.env.SALGUEIRON==='1')Object.assign(shots,(await import('./cangas-salgueiron.mjs')).vistas)
+if(process.env.DESAGUES==='1')Object.assign(shots,(await import('./cangas-desagues.mjs')).vistas)
 if(INMERSION==='1'){
   assert.notEqual(COTO,'1')
   const {sumergida:under}=shots
@@ -111,6 +112,7 @@ try{
       const {luz='noon',vela='oceanis',puesto,rumbo=95.32,segundos=27}=f
       if(!presets[luz])throw Error('Luz no disponible '+luz)
       if(luz!==previous)env.change(previous=luz)
+      if(f.marea!==undefined||env.tide.level)env.tide.set(f.marea??0)
       s=S.start(vela)
       w={...S.defaults(),wind:f.viento??10,from:f.desde??175,sheet:f.escota??39}
       onboard=puesto==='rueda'||puesto==='cubierta'
