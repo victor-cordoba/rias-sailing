@@ -6,11 +6,44 @@ La prueba principal consiste en reconocer el puente con la vista a la altura de 
 
 ## El puente visto desde San Simón
 
-[Fotografía de Miguel Riopa en Audasa](https://www.audasa.es/wp-content/uploads/MR_SUNSETRANDE_001-3.jpg) · [Captura del simulador antes de los cambios](pruebas/bajo-rande/contraluz/contraluz-antes.jpg) · [Cámara de control](pruebas/bajo-rande/contraluz/vistas.json)
+### Con luz de día, desde la ensenada
 
-![El puente de Rande desde la ensenada de San Simón en la versión 0.41.0 del juego](pruebas/bajo-rande/contraluz/contraluz-antes.jpg)
+| [Fotografía · 24 de julio de 2026](pruebas/bajo-rande/fotos/rande-san-simon.jpg) | [Simulador · `c19c411d`](pruebas/bajo-rande/contraluz/san-simon-dia.jpg) |
+| --- | --- |
+| [![La ría entre los pilonos y los accesos de Rande](pruebas/bajo-rande/fotos/rande-san-simon.jpg)](https://commons.wikimedia.org/?curid=201448171) | ![El mismo sector desde una cámara de orientación a 2,98 m del agua](pruebas/bajo-rande/contraluz/san-simon-dia.jpg) |
 
-*Juego, 0.41.0, rama `codex/bajo-rande` en `51ecb98c`. Chromium, WebGL 2 por software, 900 × 600. Solo se incluye la captura propia. La [galería de Audasa](https://www.audasa.es/la-autopista/exposicion-rande-en-nueva-york/) reserva los derechos de las fotografías.*
+*[Ponte de Rande dende San Simón](https://commons.wikimedia.org/?curid=201448171), Bene Riobó, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Copia reducida a 960 × 640. [Procedencia](ASSETS.md). Captura en Chromium con WebGL 2 por software, luz de mediodía del juego. La hora y la marea de las dos imágenes pueden diferir.*
+
+El punto de vista condiciona cuánto monte se ve bajo el tablero. En el [primer ajuste](pruebas/bajo-rande/contraluz/ajuste-inicial.jpg), A Guía parece casi tocarlo. Al revisar la óptica y la altura de los pilonos, la cima pasa detrás del acceso izquierdo. El relieve del juego sigue intacto. Las coronaciones de las dos torres quedan unos ocho píxeles más bajas que en la fotografía. Bajo el puente, el mar se dibuja en bandas horizontales y se pierde el centelleo de las olas. Las [dos cámaras de control](pruebas/bajo-rande/contraluz/san-simon-dia.json) permiten repetir la prueba.
+
+<details>
+<summary>Cómo se ha estimado el encuadre y qué queda por verificar</summary>
+
+1. Las coordenadas de la ficha de Commons caen a unos 69 m del eje de la pila sur en la [cuadrícula del juego](../src/terrain.ts). Son incompatibles con esta vista completa del puente. La posición del fotógrafo sigue sin determinar.
+2. La foto original conserva 55 mm de focal y 1344,36 píxeles por centímetro en el plano focal. Los metadatos XMP indican un recorte descentrado y un giro de −1,2°. Tomando los 2490 píxeles de ancho del archivo final y suponiendo que el recorte mantiene la escala del original, la focal a este tamaño es de unos `55 × 1344,36 / 10 × 960 / 2490 ≈ 2851` píxeles. El campo vertical resulta de `2 × atan(320 / 2851)`. El giro, cualquier reescalado adicional y la aproximación por una cámara centrada limitan la precisión.
+3. En [Cimentación del puente de Rande](https://web.archive.org/web/20160804201030id_/http://ropdigital.ciccp.es/pdf/publico/1978/1978_octubre_3162_01.pdf), Florencio del Pozo Frutos, *Revista de Obras Públicas*, octubre de 1978, pp. 729–730, el alzado acota 118,60 m desde la zapata. El texto sitúa el arranque a +9,50 m. Eso da una cota original de +128,10 m respecto al cero del proyecto. Falta relacionar ese cero con la marea de la foto y la ampliación posterior. La [versión del puente](https://github.com/victor-cordoba/rias-sailing/blob/c19c411d/src/rande.ts) usaba 118,60 m como altura hasta la coronación.
+4. Se midieron los ejes cerca de las columnas 354 y 592 y las alturas aparentes de unos 107 y 117 píxeles. Al orientar los rayos hacia los [apoyos del juego](../src/navigation.ts), separados 400 m, y probar la cota de proyecto se obtiene una cámara plausible mirando a 228,13°, con 12,81° de campo vertical. Se fija el ojo a 2,98 m para comparar desde cubierta. La posición horizontal de los pilonos forma parte del ajuste.
+5. La [malla de 32 m](../src/vigo.b64) sitúa la loma en X 2144, Z −1304, con unos 118 m de cota. En el primer ajuste se proyecta cerca de la columna 440, fila 329. Tomar solo una muestra de cada dos o de cada cuatro desplaza esa fila entre tres y cuatro píxeles. En el segundo encuadre, la cumbre pasa a la columna 328 y en la 440 el perfil cae hasta la fila 363. La perspectiva explica la mayor parte del cambio. La bruma afecta al contraste de las sucesivas laderas.
+
+Con Vite en 5191, ejecutar desde la raíz del repositorio.
+
+```sh
+MAPA=rias SIZE=960x640 CALIDAD=2 PINTADAS=4 \
+  node scripts/mapas/vistas.mjs docs/pruebas/bajo-rande/contraluz/san-simon-dia.json \
+  tmp/rande-dia
+```
+
+</details>
+
+### Contraluz con un teleobjetivo de 200 mm
+
+[Fotografía de Miguel Riopa en Audasa](https://www.audasa.es/wp-content/uploads/MR_SUNSETRANDE_001-3.jpg) · [Cámara de control](pruebas/bajo-rande/contraluz/vistas.json)
+
+| [Juego antes · `51ecb98c`](pruebas/bajo-rande/contraluz/contraluz-antes.jpg) | [Juego ahora · `c19c411d`](pruebas/bajo-rande/contraluz/contraluz-ahora.jpg) |
+| --- | --- |
+| ![Puente desde la ensenada con trazos sueltos bajo el tablero](pruebas/bajo-rande/contraluz/contraluz-antes.jpg) | ![Tablero a contraluz y apoyo de la torre sur en la misma vista](pruebas/bajo-rande/contraluz/contraluz-ahora.jpg) |
+
+En la torre izquierda se aprecia mejor la unión del tablero con el travesaño. El canto forma una línea continua y desaparece el trazo diagonal claro bajo el apoyo. Los tirantes aún se entrecortan. Ambas capturas proceden de `codex/bajo-rande`, Chromium y WebGL 2 por software, a 900 × 600. La [galería de Audasa](https://www.audasa.es/la-autopista/exposicion-rande-en-nueva-york/) reserva los derechos de sus fotografías.
 
 La foto permite reconstruir un **encuadre aproximado**. El EXIF registra 200 mm equivalentes y el 7 de febrero de 2022 a las 18:48:36, sin coordenadas del fotógrafo. Suponiendo hora peninsular de invierno, [la posición solar](../src/solar.ts) da un acimut de 248,57°. Al medir sobre un ancho de 1200 píxeles, el disco cae cerca de x = 637 y los ejes de las torres en x = 190 y 829. La focal equivale a unos 6667 píxeles en ese ancho. El ángulo horizontal respecto al centro es `atan((x − 600) / 6667)`.
 
