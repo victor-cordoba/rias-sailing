@@ -73,6 +73,7 @@ import {breakRudder,canMend,dark,flood,holeHull,kinds,mend,workHalyard} from './
 import {drift,left as fogLeft,rollIn,thickness,type Bank} from './fog-bank'
 import {mishaps,previewMishap} from './mishaps'
 import {overboardDrill,overboardStart} from './overboard'
+import {harbourStay,keepStay,moored,readStay} from './harbour-stay'
 import {berthStart,docking,fendered,heads,lineOrder,type Place,type Way} from './berth'
 import {kiteWords} from './kite-trim'
 import {kiteLocker} from './kite-locker'
@@ -481,12 +482,13 @@ async function launch(){
   // Tours, races and drills go with everything up.
   const sailRoom=()=>reefs(s.boat)&&cruise&&!guide&&!race&&!practising
   function trimSails(value:string){
-    s.rig.plan=planOf(value)
+    // Nobody hoists with the lines on.
+    if(!moored(s))s.rig.plan=planOf(value)
     lastUi=-500
   }
   function sailReadout(){
     if(!reefs(s.boat))return
-    const room=sailRoom()
+    const room=sailRoom()&&!moored(s)
     if(!room&&!s.berth&&s.rig.plan!=='full')s.rig=hoisted()
     get('wire-pad').hidden=!room
     if(!room)return
@@ -1364,6 +1366,7 @@ async function launch(){
       pauseTools()
     }})
   let pier:ReturnType<typeof fendered>|undefined
+  const stay=harbourStay()
   function reset(mode:'buoy'|'tack'|'deck'|'dock'|'mob'|'ria'|'regatta'|'noche'|LessonId,guided?:Tour){
     schoolMenu(false)
     rose.show(false)
@@ -1409,6 +1412,7 @@ async function launch(){
     Object.assign(s,race?startBoat():cruise?departureState(guided?'j80':preferred,site):start(),mode==='deck'?deckStart(+get('wind-from').defaultValue):mode==='dock'?berthStart(+get('wind-from').defaultValue,...berthChoice()):
       mode==='mob'?overboardStart(+get('wind-from').defaultValue,preferred==='oceanis'?preferred:'j80'):
       mode==='noche'?passageStart():mode==='sail'?trimStart(windFrom):mode==='gybe'?gybeStart(windFrom):mode==='beat'?beatStart(windFrom):{})
+    stay.clear(s)
     pier=s.berth&&fendered(s.berth)
     mending=false
     letGo.port=letGo.starboard=false
@@ -1462,6 +1466,11 @@ async function launch(){
     }
     // Check the new envelope before replacing the hull. A larger yacht
     // alongside a pier may not fit. Preserve the voyage in either case.
+    if(moored(s)){
+      selectBoat.value=s.boat
+      get('boat-info').textContent='Larga los cabos antes de cambiar de barco.'
+      return
+    }
     if(s.capsize||s.grounded||contact({...s,boat:id},land,obstacles,tide.level)){
       selectBoat.value=s.boat
       get('boat-info').textContent=s.grounded?'Desencalla antes de cambiar de barco.':'No hay espacio para este casco. Aléjate del obstáculo.'
@@ -1672,7 +1681,7 @@ async function launch(){
     try{
       localStorage.setItem(voyageKey,JSON.stringify(pack(s,race||guide?c:{...c,...chosen()},{place:place.selectedIndex,tide:get('tide').value,
         light:get('light').value,assist:race?freeTrim:get('assist').value,marks:cruise&&!guide?updateChart.marks():undefined,
-        tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race),night:vigil})))
+        tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race),night:vigil,berth:keepStay(s)})))
     }catch{}
   }
   /** Devuelve si había una partida que seguir. */
@@ -1735,6 +1744,7 @@ async function launch(){
     weightList.value=back.weight
     welcome.greet()
     vigil=s.anchor?readWatch(voyage.night):undefined
+    s.berth=readStay(voyage.berth,s)
     orient()
     boatDetails()
     assistance()
@@ -2024,6 +2034,11 @@ async function launch(){
         changeAssist()
         rescueTools()
       }
+      if(free()&&!arrived)pier=stay.update(s,c)
+      else if(cruise&&pier){
+        stay.clear(s)
+        pier=undefined
+      }
       if(cruise)ferry(s.time,false,s.chop,undefined,c)
       race?.tick(s)
       const objects=nearby(s)
@@ -2053,6 +2068,7 @@ async function launch(){
           break
         }
       }
+      if(hit?.loss)stay.knock()
       const reached=guide?.check(s)
       if(guide&&reached&&(reached.stop||guide.done)){
         if(guide.done){
@@ -2214,7 +2230,7 @@ async function launch(){
         }else if(nearLagaresBridge(s,45)){
           alert='Ponte do Lagares'
           hint='El palo no pasa bajo el tablero'
-        }else if(underKeel(s,tide.level)<(s.boat==='j80'||s.boat==='oceanis'?.8:.4)){
+        }else if(!s.berth&&underKeel(s,tide.level)<(s.boat==='j80'||s.boat==='oceanis'?.8:.4)){
           const place=beachAt(s.x,s.z)?.name??(sandy(s.x,s.z)?'Arena':'Roca')
           alert='Poco fondo · '+place
           hint=s.kicked>.03?'La orza toca y sube sola':
@@ -2242,7 +2258,7 @@ async function launch(){
           }
         }
       }
-      if(cruise&&!guide&&!race&&!arrived&&(!alert||action==='back')&&(s.fault||s.damage&&canMend(s))){
+      if(cruise&&!guide&&!race&&!arrived&&!stay.busy&&(!alert||action==='back')&&(s.fault||s.damage&&canMend(s))){
         const share=s.fault?Math.round(s.mending*100)+' %':s.damage+' % por reparar'
         const whales=visit?.kind==='orcas'&&s.fault==='rudder'
         const flotsam=s.fault==='leak'&&s.time-struck<7
@@ -2286,7 +2302,7 @@ async function launch(){
         hint=paused?'Pulsa ▶ para seguir':'«Reiniciar salida», en el menú del logo, vuelve al inicio'
       }
       const rested=vigil?watchWords(vigil):dawn&&s.anchor&&s.time<dawn.until?dawn:undefined
-      const passage=cruise&&!guide&&!arrived&&!practising&&!alert?rested??anchorWords(s,c)??updateChart.passage(s)??leeNote():undefined
+      const passage=cruise&&!guide&&!arrived&&!practising&&!alert?rested??anchorWords(s,c)??stay.words(s)??updateChart.passage(s)??leeNote():undefined
       for(const a of [s.anchor,s.anchor?.second])if(a?.drag)Object.assign(a,groundAt(a.x,a.z,tide.level))
       if(passage){
         alert=passage.title

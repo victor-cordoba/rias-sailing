@@ -94,6 +94,10 @@ De popa:
 3. A un metro del pantalán, un toque avante para parar y **Dar cabos**: dos amarras de popa y la guía del muerto a proa.
 4. Para salir, **Largar cabos** y avante con decisión, con la proa en el eje para no tocar a los vecinos.
 
+#### Amarrar navegando libre
+
+Con el **J/80** o el **Oceanis**, arría las velas (**Velas abajo**) cerca del **Náutico de Vigo** o del **Monte Real de Baiona**. A menos de medio kilómetro, el aviso de arriba dice «Amarre libre», a qué distancia queda y hacia dónde caer, y te lleva primero a la bocana si hay un dique por medio. Delante de la plaza la tripulación saca las defensas y empiezan las mismas indicaciones de la práctica. En el J/80 hablan de la caña en vez de la rueda. Para entrar de popa, enfila la plaza con la popa hacia el pantalán, casi parado. Una vez amarrado puedes cerrar el juego: la partida vuelve con los cabos dados. Con los cabos puestos no se izan velas ni se cambia de barco; **Largar cabos** los suelta y el aviso te dice cómo salir.
+
 El viento abate el casco y le lleva la proa, más cuanto más despacio vas. Puedes cambiarlo en Ajustes. En navegación libre, el J/80 y el Oceanis también tienen motor: aparece con **Velas abajo** y mientras se iza la mayor, y así puedes aproarte. Las fuerzas son aproximadas. El pantalán de prácticas no existe en la ría; en Vigo y Baiona los pantalanes son los del puerto, con sus cabezas libres como amarre de visitantes, que es una licencia del juego.
 
 ### Navega con astrolabio

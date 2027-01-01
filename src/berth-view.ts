@@ -1,10 +1,17 @@
 import * as T from 'three/webgpu'
-import {bollard,deckLength,deckWidth,plan,ropes as rigOf,type Berth} from './berth.ts'
+import {bollard,deckLength,deckWidth,plan,ropes as rigOf,type Berth,type Keelboat} from './berth.ts'
 import {freeboard,pedestalGeometry,pileGeometry,pontoonMaterial,walkGeometry} from './pontoon.ts'
+import {station} from './lines-plan.ts'
 import {cruiserFrame} from './sections.ts'
 import type {State} from './sim.ts'
 
 const rad=Math.PI/180,free=.56,points=17,ring=6
+// Height of the deck edge and half beam where a cleat or a fender goes.
+const edge=(boat:Keelboat,z:number)=>{
+  if(boat==='oceanis')return cruiserFrame(z)
+  const {beam,sheer}=station(z)
+  return {beam,deck:sheer}
+}
 function dock(){
   // The deck goes in a group of its own: stern to it lies across the berth,
   // and on a pontoon of the coast only the cleats are needed.
@@ -40,10 +47,10 @@ function dock(){
   })
   let fitted=''
   const fit=(b:Berth)=>{
-    const key=b.way+(b.port??'')
+    const key=b.way+(b.port??'')+(b.boat??'')
     if(key===fitted)return
     fitted=key
-    const stern=b.way==='stern',posts=rigOf(b.way).filter(p=>!('deep' in p&&p.deep))
+    const stern=b.way==='stern',posts=rigOf(b.way,b.boat).filter(p=>!('deep' in p&&p.deep))
     const spots=[...new Map(posts.map(p=>[p.post.join(),p.post])).values()]
     root.visible=!b.port
     root.rotation.y=stern?Math.PI/2:0
@@ -66,23 +73,25 @@ function dock(){
   return {whole,root,fit}
 }
 
-function fenders(){
+function fenders(boat:Keelboat){
   const root=new T.Group()
   root.name='Defensas'
   const skin=new T.MeshStandardMaterial({color:0xe9ecea,roughness:.42})
   const tip=new T.MeshStandardMaterial({color:0x24476a,roughness:.5})
   const rope=new T.MeshStandardMaterial({color:0x39444b,roughness:.9})
-  for(const z of [-2.35,-.2,2,3.75]){
-    const {beam,deck}=cruiserFrame(z),x=-beam-.105
+  // The sport boat has less freeboard: shorter lanyards keep them off the water.
+  const drop=boat==='oceanis'?.56:.4
+  for(const z of boat==='oceanis'?[-2.35,-.2,2,3.75]:[-1.7,.1,1.6,2.9]){
+    const {beam,deck}=edge(boat,z),x=-beam-.105
     const body=new T.Mesh(new T.CapsuleGeometry(.105,.42,8,16),skin)
-    body.position.set(x,deck-.56,z)
-    const line=new T.Mesh(new T.CylinderGeometry(.007,.007,.72,6),rope)
-    line.position.set(x+.05,deck+.06,z)
+    body.position.set(x,deck-drop,z)
+    const line=new T.Mesh(new T.CylinderGeometry(.007,.007,drop+.16,6),rope)
+    line.position.set(x+.05,deck+.06+(.56-drop)/2,z)
     line.rotation.z=-.12
     root.add(body,line)
     for(const k of [-1,1]){
       const end=new T.Mesh(new T.CylinderGeometry(.045,.045,.09,12),tip)
-      end.position.set(x,deck-.56+k*.335,z)
+      end.position.set(x,deck-drop+k*.335,z)
       root.add(end)
     }
   }
@@ -108,11 +117,11 @@ function ropes(scene:T.Scene){
     mesh.visible=!!s?.berth?.lines.some(l=>l.on)
     if(!mesh.visible||!s?.berth)return
     boat.updateMatrixWorld()
-    const rig=rigOf(s.berth.way),lift=s.berth.port?.05:0
+    const boatId=s.berth.boat??'oceanis',rig=rigOf(s.berth.way,boatId),lift=s.berth.port?.05:0
     plan.forEach((_,k)=>{
       // Stern to there is one line less: its tube collapses to a point.
       const line=s.berth!.lines[k]??{on:false,length:0},rope=rig[k]??rig[0],deep='deep' in rope&&rope.deep
-      const [x,z]=rope.cleat,{deck}=cruiserFrame(z),post=bollard(s.berth!,Math.min(k,rig.length-1))
+      const [x,z]=rope.cleat,{deck}=edge(boatId,z),post=bollard(s.berth!,Math.min(k,rig.length-1))
       a.set(x,deck+.07,z).applyMatrix4(boat.matrixWorld)
       // The bow line of a stern-to berth dives to its sinker on the bottom.
       b.set(post.x,deep?level-3.2:level+free+.08+lift,post.z)
@@ -136,14 +145,25 @@ function ropes(scene:T.Scene){
   }
 }
 
-/** Only exists once the docking lesson has been opened. */
+/** Only exists once a berth has been approached. */
 export function berthView(scene:T.Scene){
-  const {whole:pier,root:deck,fit}=dock(),guard=fenders(),other=fenders(),lines=ropes(scene)
+  const {whole:pier,root:deck,fit}=dock(),lines=ropes(scene)
   // The same fenders on the starboard side: mirrored through the centreline.
-  other.scale.x=-1
+  const pair=(boat:Keelboat)=>{
+    const guard=fenders(boat),other=fenders(boat)
+    other.scale.x=-1
+    return {boat,guard,other}
+  }
+  let out=pair('oceanis')
   scene.add(pier)
   return (s:State|undefined,boat:T.Group,hull:T.Group,level:number)=>{
     const b=s?.berth
+    if(b&&(b.boat??'oceanis')!==out.boat){
+      out.guard.removeFromParent()
+      out.other.removeFromParent()
+      out=pair(b.boat??'oceanis')
+    }
+    const {guard,other}=out
     pier.visible=!!b
     if(!b){
       guard.removeFromParent()
