@@ -610,9 +610,13 @@ Chocaron `src/aldan.ts`, `src/far-coast.ts`, `src/norte/barbanza.ts`, `src/port.
 - **Memoria.** La textura completa de un barco amarrado se carga solo de cerca. En Sanxenxo, las texturas pasan de 350 MB en la 0.38.0 a 390 MB (eran 444 MB sin el arreglo); en Vigo, de 421 a 462 MB; en Sant Antoni, de 388 a 425 MB. Lo más pesado sigue siendo Sant Antoni, con 1.153.000 triángulos en la peor vista.
 - **Boyas.** Los barcos atados a un pantalán ya no llevan la boya naranja.
 
+915 pruebas de Node, tipos y compilación. Con WebGL: inicio, mandos en móvil, escritorio y apaisado, tableta, islas, flota (con esperas de 120 s por la máquina cargada), rescate, viaje, tripulación, cámaras, carta de salida y el cambio de mapa. `crossing.mjs` sigue fallando en la línea 65, como en la 0.37.0; sin esa comprobación, el resto pasa. Con WebGPU por software, sin errores de consola: inicio, los cuatro barcos, regata, vuelco, Fariña, Gaspar, Vigo, Baiona, el cambio de mapa de ida y vuelta, Portosín, Cíes, Es Vedrà, Portinatx, Cadaqués y Cap de Creus. Sin probar en iPhone ni iPad reales; la fluidez no está medida.
+
+Publicada a las 05:30 UTC en `5414c42`. `/version.json` da 0.39.0 y `39f5488f91dc`. De los 1.177 archivos de `dist`, 1.174 se sirven iguales; los otros tres son iconos que el servidor recomprime, idénticos píxel a píxel. En la web publicada, con WebGL y en móvil simulado, se navega en Portosín y en Sanxenxo.
+
 ### 1 de enero de 2027 · 0.40.0 · Calas de Creus, islas y acantilados de Ibiza y Formentera
 
-Preparada en `leon/project-thread-alh63n` sobre la 0.39.0 (`8676004`, aún sin publicar). Sin unir a `main`: falta el visto bueno del propietario. Une:
+Preparada en `leon/project-thread-alh63n` sobre la 0.39.0 publicada (`main` en `b58cedd`, huella `39f5488f91dc`), que es la versión a la que se vuelve. Sin unir a `main`: falta el visto bueno del propietario. Une:
 
 - **Suelo de cerca y fachadas** (`leon/project-thread-8totbz`, `914eb1e`).
 - **Cala Montjoi y Cala Jóncols** (`leon/project-thread-rlmuo8`, `b13269a`).
@@ -638,4 +642,4 @@ Peso en la peor vista, en miles de triángulos, con el mismo medidor en las tres
 - **Relieve de 8 m** con una muestra de cada dos desde 1,5 km y de cada cuatro desde 3,4 km (`src/block-triangles.ts`). El primer intento dejaba agujeros en la Mola, junto al mar; lo cubre una prueba nueva.
 - **Acantilados** en una sola pieza a más de 4,2 km, y **muelles** por cuadros de 1,5 km.
 
-Pruebas: 935 de Node, tipos y compilación, huella `b6fa4f5ef9a1` antes de cambiar once fotos de salida de Ibiza y Formentera. Con WebGL: nueve vistas comparadas antes y después de aligerar, el cambio de mapa de ida y vuelta en 390×844 y la carta de salida. Con WebGPU por software: Sant Antoni, Cala Saona, la Mola, Barbaria, Montjoi, Jóncols y Baiona, y el cambio de mapa, sin errores. Sin probar: iPhone, iPad y el resto de las suites de navegador, que toca pasar al publicar.
+Pruebas: 935 de Node, tipos y compilación, huella `b6fa4f5ef9a1` antes de cambiar once fotos de salida de Ibiza y Formentera. Con WebGL: nueve vistas comparadas antes y después de aligerar, el cambio de mapa de ida y vuelta en 390×844, la carta de salida y las islas. Con WebGPU por software: Sant Antoni, Cala Saona, la Mola, Barbaria, Montjoi, Jóncols y Baiona, y el cambio de mapa, sin errores. Sin probar: iPhone, iPad y el resto de las suites de navegador, que toca pasar al publicar.
