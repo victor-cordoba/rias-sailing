@@ -296,6 +296,8 @@ Las fachadas de [homes.ts](../src/homes.ts) son planas: el fondo de ventanas y t
 - No pasan por ahí las texturas con transparencia, las normales de los modelos ni las que guardan tres lecturas sin relación en sus canales (`monte`, `roca`, `suelo-cerca`, `pantalan`, `arboles-relieve` y el relieve de cada roca): se estropean. Tampoco `fondo.webp`, que es un mapa de profundidad.
 - Una textura comprimida suelta su copia en memoria al subir. No la marques con `needsUpdate` ni la sueltes con `dispose()`: para cambiarla, `show()` con otra foto del mismo tamaño. La imagen original, la que usa la carta, está en `sheetOf(map).picture`.
 - Un modelo grande que se ve desde lejos lleva su versión `-lejos`, hecha con [lejos.mjs](../scripts/modelos/lejos.mjs) y elegida por distancia en [port-models.ts](../src/port-models.ts). Los prismáticos piden siempre la entera. Sus puntos pasan a decimales con `faceted()`: WebGPU rechaza los vértices que no ocupan un múltiplo de cuatro bytes y anula el fotograma entero.
+- Cada nivel de detalle de un relieve de fuera de Galicia lleva solo los vértices que dibuja: se hace con `slim()`, de [slim.ts](../src/slim.ts). No compartas los vértices de 2 m con el nivel lejano: suben enteros a la tarjeta aunque se dibuje uno de cada dieciséis.
+- Lo que queda lejos se suelta con `release()`, a más distancia de la que lo crea, para que ir y volver junto al límite no lo rehaga sin parar. Three apunta cada malla en su material y no la olvida al soltar la geometría; de eso se ocupa `forgetWithGeometry()`, en [draw-guard.ts](../src/draw-guard.ts), que se apoya en una parte interna de Three 0.180: revísala si cambia la versión.
 
 ## Mapas fuera de Galicia
 

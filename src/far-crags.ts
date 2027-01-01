@@ -3,6 +3,7 @@ import {fwidth,materialColor,max,mix,normalLocal,positionLocal,smoothstep,textur
 import {landTile} from './land-cover.ts'
 import {bentNormal,rockFace} from './rock-face.ts'
 import {stamped} from './assets.ts'
+import {release,slim} from './slim.ts'
 import {geodata} from './world.ts'
 import type {Grid} from './height-field.ts'
 
@@ -62,7 +63,7 @@ function rock(map:T.Texture,built:boolean,beach:boolean,hill:boolean,datum:Retur
 }
 
 export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hill=false}:{name:string,built?:boolean,beach?:boolean,hill?:boolean},datum:Parameters<typeof rock>[4],loader:T.TextureLoader){
-  type Square={x:number,z:number,geometry:T.BufferGeometry,width:number,rows:number,meshes:Map<number,T.Mesh>,shown:number}
+  type Square={a:number,b:number,x:number,z:number,width:number,rows:number,meshes:Map<number,T.Mesh>,shown:number}
   const squares:Square[]=[],{surface:y,width:W,rows:R,x0,z0}=g
   // Until its photograph arrives, the rock takes the colour of the schist.
   const plain=new T.DataTexture(new Uint8Array([118,101,84,255]),1,1)
@@ -70,10 +71,15 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hi
   plain.needsUpdate=true
   let material:T.Material=rock(plain,built,beach,hill,datum),asked=false
   for(let b=0;b<R-1;b+=side)for(let a=0;a<W-1;a+=side){
-    const w=Math.min(side,W-1-a)+1,h=Math.min(side,R-1-b)+1,n=w*h
+    const w=Math.min(side,W-1-a)+1,h=Math.min(side,R-1-b)+1
     let dry=false
     for(let j=0;j<h&&!dry;j++)for(let i=0;i<w;i++)if(y[(b+j)*W+a+i]>0){dry=true;break}
     if(!dry)continue
+    squares.push({a,b,x:x0+2*a+w-1,z:z0+2*b+h-1,width:w,rows:h,meshes:new Map(),shown:0})
+  }
+  /** Every sample of a square and its skirt. Only while a level is made. */
+  function vertices({a,b,width:w,rows:h}:Square){
+    const n=w*h
     // The ring of the skirt follows the grid: north, south, west, east.
     const rim:number[]=[]
     for(let i=0;i<w;i++)rim.push(i)
@@ -93,9 +99,9 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hi
     geometry.setAttribute('position',new T.BufferAttribute(pos,3))
     geometry.setAttribute('normal',new T.BufferAttribute(nor,3))
     geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
-    squares.push({x:x0+2*a+w-1,z:z0+2*b+h-1,geometry,width:w,rows:h,meshes:new Map(),shown:0})
+    return geometry
   }
-  function indices({geometry,width:w,rows:h}:Square,d:number){
+  function indices({width:w,rows:h}:Square,geometry:T.BufferGeometry,d:number){
     const p=geometry.getAttribute('position'),n=w*h,list:number[]=[]
     const tri=(a:number,b:number,c:number)=>{if(p.getY(a)>0||p.getY(b)>0||p.getY(c)>0)list.push(a,b,c)}
     for(let j=0;j<h-1;j+=d)for(let i=0;i<w-1;i+=d){
@@ -109,21 +115,19 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hi
       }
     }
     hem(n,0,1,w,true);hem(n+w,(h-1)*w,1,w,false);hem(n+2*w,0,w,h,false);hem(n+2*w+h,w-1,w,h,true)
-    return new T.Uint16BufferAttribute(list,1)
+    return list
   }
   function show(s:Square,d:number){
     if(s.shown===d)return
     if(d&&!s.meshes.has(d)){
-      const geometry=new T.BufferGeometry()
-      for(const [key,attribute] of Object.entries(s.geometry.attributes))geometry.setAttribute(key,attribute)
-      geometry.setIndex(indices(s,d))
+      const all=vertices(s),geometry=slim(all,indices(s,all,d))
       const mesh=new T.Mesh(geometry,material)
       mesh.name='Roca '+name+' · '+2*d+' m'
       mesh.receiveShadow=true
       scene.add(mesh)
       s.meshes.set(d,mesh)
     }
-    for(const [key,mesh] of s.meshes)mesh.visible=key===d
+    for(const [key,mesh] of s.meshes)mesh.visible=key===d&&mesh.geometry.index!.count>0
     s.shown=d
   }
   const cx=(g.x0+g.east)/2,cz=(g.z0+g.south)/2
@@ -141,6 +145,7 @@ export function cragMeshes(scene:T.Scene,g:Grid,{name,built=false,beach=false,hi
     for(const s of squares){
       const d=Math.hypot(s.x-x,s.z-z)
       show(s,away>9500?0:d<520?1:d<1500?2:4)
+      if(s.meshes.size)release(scene,s.meshes,level=>away>10500||level===1&&d>1900)
     }
   }
 }
