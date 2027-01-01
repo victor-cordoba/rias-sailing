@@ -580,7 +580,7 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 
 | Mapa | Origen | Extensión | Teselas con foto |
 | --- | --- | --- | --- |
-| Cap de Creus | 42,285 N, 3,285 E | 24,6 × 20,5 km | 16 |
+| Cap de Creus | 42,285 N, 3,285 E | 24,6 × 49,2 km | 26 |
 | Ibiza y Formentera | 38,92 N, 1,41 E | 45,1 × 57,3 km | 62 |
 
 - **Relieve.** MDT05 y MDT02 del IGN (WCS), CC BY 4.0 scne.es. Malla general de 32 m (`relieve.bin`) y detalles de 8 m (`finos.txt`). Los huecos a cero del MDT02 se rellenan con el MDT05.
@@ -594,6 +594,36 @@ Son dos mapas aparte de Galicia, cada uno con su origen y sus teselas de 4096 m.
 La altura de una casa es la medida por el LiDAR, más abajo; si falta, sale de sus pisos en OpenStreetMap o se estima por su tamaño. Son decorado las fachadas, colores, barcos fondeados, campanarios y el alzado de las murallas. La orilla del juego sigue la de OpenStreetMap, sin marea. No sirve para navegar.
 
 Para repetirlo, los pasos están en `scripts/mapas/`, en este orden: `osm.py`, `descarga.py`, `relieve.py`, `fondo.py`, `teselas.py` y `obras.py`. Después, para el norte de Creus, `creus_norte.py` y `animales.py`, y para Ibiza, `dalt-vila.py`, `islotes.py`, `antoni.py` y `sabinas.py`. Cada uno explica su uso en la cabecera.
+
+### De Llançà a la frontera
+
+Las teselas `1-n1` y `1-n2` alargan el mapa 8,2 km al norte, hasta pasar Cerbère. Las demás conservan su nombre y su sitio, porque `net` guarda la esquina de la tesela `0-0`. Una partida guardada se abre donde estaba.
+
+- **Hasta la frontera**, las mismas fuentes que el resto. Grifeu, el Castellar de Llançà, Colera y Portbou llevan relieve de 2 m (`grifeu`, `castellar`, `colera` y `portbou`, `.bin` y `.webp`) del LiDAR de 1 m del ICGC, CC BY 4.0.
+- **Al otro lado**, [IGN de Francia](https://geoservices.ign.fr/): foto BD ORTHO, relieve RGE ALTI y alturas de LiDAR HD, [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) (Etalab). Consultados por WMS el 1-1-2027, recortados y remuestreados.
+- **Costa, casas y muelles**: OpenStreetMap, ODbL.
+- **Edificios propios**, en [creus-frontera-site.ts](src/creus-frontera-site.ts): plantas y alturas medidas en la foto aérea y el LiDAR; alzados, mirando fotografías de Wikimedia Commons que no se usan en el juego. Ventanas, nervios y molduras son supuestos, igual que la altura del faro de Cap Cerbère (unos 10 m) y el muro roto de la torre de Querroig.
+- **Casas que OpenStreetMap no tiene**, 84 entre Grifeu y Llançà y una en `1-n1`: planta y altura estimada de Microsoft GlobalMLBuildingFootprints, CDLA Permissive 2.0, con [faltan.py](scripts/mapas/faltan.py), que va el último.
+
+- **Pueblos**: las 1.225 casas de Portbou, Cerbère, Colera y Grifeu van en `frontera.json`, con planta de OpenStreetMap (ODbL) y altura del LiDAR del ICGC (CC BY 4.0) o del LiDAR HD del IGN francés (Licence Ouverte 2.0). El color de los frentes que miran al agua se tomó mirando fotografías; los demás, las ventanas y los balcones son supuestos. Cerbère lleva relieve de 2 m (`cerbere.bin` y `.webp`).
+- **Vías**: `vias.json` guarda el trazado y el ancho de cada vía de OpenStreetMap fuera de túneles y puentes. Los vagones, su número, los postes de la catenaria y las alturas de las naves del patio son decorado. El hilo de contacto no se dibuja.
+- **Puerto de Colera**: OpenStreetMap no lo tiene; los pantalanes se siguieron a mano sobre la foto aérea ([creus-pueblos-site.ts](src/creus-pueblos-site.ts)).
+
+Los pueblos y las vías los hace [frontera_pueblos.py](scripts/mapas/frontera_pueblos.py), en este orden: `suelo`, `frontera_suelo.mjs`, `casas`, `vias` y `copas`. El último quita los árboles que caían sobre casas o vías.
+
+Lo hace [creus_frontera.py](scripts/mapas/creus_frontera.py); su cabecera da el orden y las consultas. Cose las filas nuevas a los archivos que ya había: no rehace el sur.
+
+### Del golfo de Roses a las Medes
+
+Cinco filas más, de la 5 a la 9, alargan el mapa 20,5 km al sur: 24,6 × 49,2 km en total y 26 teselas con tierra. Lo que había al norte de Z 8192 no cambia: el relieve coincide en 465.000 puntos.
+
+- **Relieve, foto, costa, casas y muelles**: las mismas fuentes que el resto. Cap Castell, el cap de la Barra y las Medes (`castell`, `barra` y `medes`, `.bin` y `.webp`) tienen relieve de 2 m del LiDAR de 1 m del ICGC, CC BY 4.0, tomado del modelo con todo donde la foto enseña peña. `-lejos.webp` es la misma foto en pequeño, para más de 4 km.
+- **Fondo**: `fondo-sur.webp`, EMODnet, solo se baja al acercarse a Z 8192.
+- **Edificios propios**, en [creus-sur-site.ts](src/creus-sur-site.ts): plantas de OpenStreetMap y de la foto aérea, alturas del LiDAR y alzados mirando fotografías de Wikimedia Commons que no se usan en el juego. Ventanas, almenas, campanas y reloj son supuestos.
+- **Retoques**: fuera las rocas que eran sombrillas, una escollera enterrada, los dedos de los pantalanes y los árboles de la Meda Gran lejos del faro.
+- **Falta**: el túnel de la Roca Foradada, que un relieve de una sola altura no puede llevar.
+
+Lo hace [creus_sur.py](scripts/mapas/creus_sur.py); su cabecera da el orden y las consultas.
 
 En el faro y los cuarteles del cabo, la planta y las alturas salen de la foto aérea y del LiDAR. Ventanas, puertas, detalles de la iglesia y de la lonja de Port de la Selva son supuestos.
 
@@ -616,6 +646,12 @@ Para repetirlo: `calas.py`, en `scripts/mapas/`.
 **Dalt Vila y el puerto de Ibiza.** El recinto amurallado, La Marina y Sa Penya llevan la planta de cada edificio y de cada lienzo de muralla de OpenStreetMap (ODbL, también `dalt-vila.json`), suelo de 3 m sacado del MDT02, altura de cubiertas del modelo de superficies de edificación de 2,5 m (MDSnE) y foto PNOA, todo del IGN, CC BY 4.0 scne.es. El adarve del baluarte de Santa Llúcia, que el MDT recorta, los colores, las ventanas, el alzado de la catedral, la estación de Botafoc, los ferris, los yates y las palmeras son interpretación a partir de fotografías de Wikimedia Commons, que no van en el juego. Los barcos no llevan marcas de ninguna naviera.
 
 Es Vedrà, Es Vedranell, Illa des Bosc, s'Espartar, ses Bledes y Cala Comte usan el MDT02 a 2 m (`fino-*.bin`) y su foto del PNOA. El vuelo ve las paredes desde arriba y las da lisas: las canales y los bancos de roca de menos de 20 m son una interpretación hecha mirando fotos. La silueta y las cimas son las del IGN. Los hoteles de Sant Antoni (`antoni.json`) tienen la planta y los pisos de OpenStreetMap, ODbL; balcones, ventanas, colores y palmeras son decorado, igual que el detalle del faro de ses Coves Blanques, la iglesia y el Huevo de Colón.
+
+**Costa de poniente de Ibiza.** `poniente.bin` y las 58 fotos `poniente-C-F.webp`, del cap des Mossons a Es Cubells: relieve MDT02 a 2 m y foto PNOA del IGN, CC BY 4.0 scne.es. Las canales y los bancos de roca de menos de 20 m son interpretación. Playas y edificios, de OpenStreetMap, ODbL. Los varaderos de Cala Corral, Cala Vedella, Cala d’Hort y Cala Llentrisca, las sombrillas y la planta de la iglesia de Es Cubells se leyeron en la ortofoto de 2023 del Institut Cartogràfic i Geogràfic de les Illes Balears, CC BY 4.0, que no se distribuye. Son decorado las puertas, los colores, los barcos fondeados y el alzado de la iglesia. Para repetirlo: `poniente.py`, en `scripts/mapas/`.
+
+**Costa de tramuntana de Ibiza.** `tramuntana.bin` y las 53 fotos `tramuntana-C-F.webp`, del cap des Mossons a Cala Sant Vicent: relieve MDT02 a 2 m y foto PNOA del IGN, CC BY 4.0 scne.es. Las canales y los bancos de roca de menos de 20 m son interpretación. Playas, edificios, hoteles y varaderos de s’Illot des Renclí, de OpenStreetMap, ODbL; los pisos, de la altura que midió el LiDAR. Los demás varaderos, las barcas en raíles, tres muelles pequeños, las terrazas de los hoteles de Port de Sant Miquel y las sombrillas se leyeron en la ortofoto de 2023 del Institut Cartogràfic i Geogràfic de les Illes Balears, CC BY 4.0, que no se distribuye. Son decorado las puertas, los colores, los balcones, los huecos del hotel abandonado, el alzado del faro viejo y la gente. Para repetirlo, en `scripts/mapas/`: `franja.py`, `obras.py`, `paseos.py` y, el último y sobre las `casas-*.bin` originales, `tramuntana.py`.
+
+**Levante y migjorn de Ibiza.** `levante.bin` con 39 fotos `levante-C-F.webp`, de Cala Sant Vicent a Talamanca, y `migjorn.bin` con 19 fotos, de Es Cubells a los almacenes de ses Salines: relieve MDT02 a 2 m y foto PNOA del IGN, CC BY 4.0 scne.es. Las canales y los bancos de roca de menos de 20 m son interpretación. Playas, edificios y los muelles grandes, de OpenStreetMap, ODbL. Los varaderos de Pou des Lleó, Porroig y sa Caleta, los muelles de piedra de Cala Mastella, Pou des Lleó y Es Canar, los llaüts de su dársena, las plantas de los restaurantes y terrazas, el contorno de la arena y las sombrillas se leyeron en la ortofoto de 2023 del Institut Cartogràfic i Geogràfic de les Illes Balears, CC BY 4.0, que no se distribuye. Son decorado las alturas, las ventanas, los colores, las mesas, los barcos fondeados y la gente. Para repetirlo, en `scripts/mapas/`: `franja.py`, `obras.py`, `embarcaderos.py` y `paseos.py`.
 
 **Tagomago, sa Conillera y Benirràs.** En [norte-este-site.ts](src/norte-este-site.ts) y [norte-este.ts](src/norte-este.ts).
 

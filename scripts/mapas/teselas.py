@@ -117,7 +117,7 @@ def copas(m, bosques, foto, r, tierra, casa, azar):
     return sal[:15000]
 
 def tesela(m, d, t):
-    x0, z0 = m.esquina(t); azar = np.random.default_rng(int(t.replace('-', '')) + 7)
+    x0, z0 = m.esquina(t); azar = np.random.default_rng(int(t.replace('-', '').replace('n', '9')) + 7)
     r = corrige(m, d, x0, z0, 2, relieve2(m, d, t))[:2048, :2048]
     foto = np.asarray(Image.open(d / f'{t}-foto.jpg')); agua = r < .3
     media = np.asarray(Image.fromarray(foto).resize((2048, 2048), Image.BILINEAR)).astype('f4')

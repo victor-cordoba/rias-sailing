@@ -707,3 +707,43 @@ Pruebas: 971 de Node, tipos y compilación, huella `f5dd54331c93`.
 Publicada a las 14:22 UTC en `b776bcc8`. `/version.json` da 0.42.0 y `f5dd54331c93`. De los 1.210 archivos de `dist`, 1.207 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Vigo e Ibiza, y el tiempo real lee el parte nuevo.
 
 El mismo día se cambió `tiempo-real.php` en el alojamiento, a las 14:23 UTC. El anterior queda a su lado como `tiempo-real-0-35.php`. El parte trae diez zonas más la de Vigo, ocupa 61 KB y no contiene la clave.
+
+### 1 de enero de 2027 · 0.43.0 · A Voadora, palanca del motor, amarre en plena travesía, fondeo por popa y unidad 1 del PER
+
+Preparada en `publicar-0-43` sobre la 0.42.0 publicada (`main` en `01d7e1bb`, huella `f5dd54331c93`), que es la versión a la que se vuelve. Une:
+
+- **A Voadora** (`lancha-secreta`, `73ad1476`). Lleva dentro el amarre en navegación libre (`amarrar-en-puerto`, `4fb4201f`), el fondeo por popa y con corriente (`fondear-popa-corriente`, `b7f66efb`) y el código de la palanca.
+- **Palanca del motor** (`palanca-motor`, `cc0c7bc2`).
+- **Unidad 1 del PER con test, marcas, señales y canales** (`per-unidad-1`, `1d87c960`, que incluye `marcas-senales-canales`, `23d7d003`).
+
+Solo chocaban documentos; se guardan los dos lados. `src/ferry.ts` y `src/catamaran.ts` son los de la 0.42.0. De Codex no entra nada: sus ramas siguen en marcha y la de los mandos de la lancha espera a esta versión.
+
+Pruebas: 1.024 de Node, tipos y compilación, huella `53ff70ff72a7`.
+
+- **WebGL**: amarre libre completo en Vigo, de costado con el J/80 y de popa con el Oceanis; los cinco atraques de la práctica; fondeo por popa y a dos anclas en Rodas, con las anclas levadas después; la palanca con uno y dos dedos y con teclado, en vertical y apaisado; la unidad 1 con su test, los cruces, las marcas y las cartas; y todas las suites de siempre, con esperas de 400 s.
+- **WebGPU por software**: amarre libre completo en Baiona con el J/80, con recarga a mitad y salida; fondeo por popa y a dos anclas en Rodas, también levando; los cuatro barcos, la lancha, regata, Fariña, Gaspar, Baiona e Ibiza.
+- **Ensayo nuevo**: `scripts/anchor.mjs` fondea obedeciendo los avisos.
+- **Arreglado en las pruebas**: `scripts/palanca/probar.mjs` no distinguía la palanca del velero de la de la lancha.
+- **Sin probar**: iPhone, iPad y fluidez.
+
+Publicada a las 16:27 UTC en `c94742aa`. `/version.json` da 0.43.0 y `53ff70ff72a7`. De los 1.216 archivos de `dist`, 1.213 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, la tarjeta de la lona se destapa, se embarca en la lancha y «Volando» pasa de 300 nudos.
+
+### 1 de enero de 2027 · 0.44.0 · Toda la costa de Ibiza y el Cap de Creus de Cerbère a L'Estartit
+
+Preparada en `publicar-0-44` sobre la 0.43.0 publicada (`main` en `c94742aa`, huella `53ff70ff72a7`), que es la versión a la que se vuelve. Une:
+
+- **Ibiza** (`ibiza-este-sur`, `d7c1f8a9`). Lleva dentro `ibiza-oeste` (`c9864f74`), `ibiza-norte` (`15809997`) y `calas-ibiza` (`fcba1076`, con la gente de playa).
+- **Sur del Cap de Creus** (`creus-sur-estartit`, `ab16bf0c`), con `creus-norte-portbou` (`9a3086cc`) dentro.
+- **Vías, pueblos y puertos de la frontera** (`frontera-vias-edificios`, `4978ef0b`).
+- **Memoria de los dos mapas** (`memoria-mapas`, `2ac938d1`).
+
+Añadido al unir: gente en Grifeu, Colera, Portbou y Cerbère, y vagones más ligeros (Cerbère pasa de 853.000 a 671.000 triángulos). En los archivos que chocaban se guardan los dos lados. De Codex no entra nada: sus ramas siguen en marcha.
+
+Pruebas: 1.065 de Node, tipos y compilación, huella `ac59fb9fd026`.
+
+- **WebGL**: Portbou, Cerbère, Colera, Grifeu, L'Estartit, Cala Salada y Es Jondal, y todas las suites de navegador. La travesía falló una vez en la parte táctil, con el timón averiado por tocar fondo y el equipo cargado con otras pruebas; repetida sola, pasa entera.
+- **WebGPU por software**: Cerbère, L'Estartit, Es Jondal y Cala Llonga, y el arranque en los dos mapas, Vigo y Fariña.
+- **Peso en pantalla de móvil**, por software: las 56 salidas de los dos mapas. La más cargada es Dalt Vila, con 898.000 triángulos; Cangas, ya publicada, tiene 931.000. Tras abrir 17 salidas seguidas de Ibiza, la memoria baja de 824 a 454 MB.
+- **Sin probar**: iPhone, iPad y fluidez.
+
+Publicada a las 16:38 UTC en `8000a9d8`. `/version.json` da 0.44.0 y `ac59fb9fd026`. De los 1.486 archivos de `dist`, 1.483 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Ibiza y Cadaqués.

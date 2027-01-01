@@ -180,6 +180,46 @@ Y la 0.42.0:
 
 ![Los catamaranes del puerto de la Savina](localizaciones/img/barcos/savina-ahora.jpg)
 
+Después, la 0.43.0:
+
+- **[A Voadora](#voadora)**, la lancha escondida bajo una lona.
+- **La palanca del motor**. Víctor la pidió como las de verdad, de las que subes y bajas. Es un modelo hecho en Blender y fotografiado en 51 posiciones: el juego enseña la que toca según va el dedo.
+- **Amarrar en plena travesía**. Antes solo se podía en la práctica. Solo vale en plazas de visitantes de Vigo y Baiona, porque en los demás pantalanes no hay sitio reservado.
+- **Fondear por popa y por las dos puntas**, con una corriente de marea que solo nota el barco fondeado. No tenemos medidas de esa corriente, así que es ilustrativa.
+- **La unidad 1 del PER, entera**, con láminas para lo que no se ve desde fuera, como la bocina o la sentina. Las 42 preguntas del test son nuestras.
+- **Marcas, pitadas y canales**. Las citas salen del reglamento publicado en el BOE. Los mercantes y pesqueros de las preguntas son los mismos de los puertos, con un mástil de señales añadido.
+
+![La palanca del motor en cuatro posiciones](galeria/motor-palanca.jpg)
+
+<a name="voadora"></a>
+
+### A Voadora: de broma a barco
+
+![La tarjeta bajo la lona y la lancha a 39, 394 y 398 nudos](galeria/lancha-voadora.jpg)
+
+Víctor quería un modo medio oculto y gracioso: una lancha para ver toda la costa deprisa, casi volando y chocando con el agua de vez en cuando.
+
+1. **El casco ya estaba en casa.** Es la planeadora de Fariña Express, un modelo con licencia libre. Le cambiamos la pintura y el nombre y le añadimos por código el arco de radar.
+2. **Tiene su propia física.** No usa el viento: corre hasta la velocidad que pide la palanca y se tumba en las curvas. Cuando va muy deprisa, una ola la lanza, vuela un momento y cae.
+3. **«Infinito» tiene truco.** Se acerca a 400 nudos, unos 740 km/h, y ahí se queda. Más deprisa podría saltarse un dique fino entre un cálculo y el siguiente.
+4. **No se rompe.** Ni daños ni averías. Contra la orilla se para, y se sale marcha atrás.
+5. **La lona también es 3D.** El programa deja caer una tela sobre la lancha, la ata con cabos y hace la foto de la tarjeta.
+
+Falta llevarla en un teléfono de verdad.
+
+Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
+
+- **[Ibiza entera](localizaciones/ibiza-formentera.md)**, con un punto de relieve cada 2 metros en toda la orilla. Como no cabe todo a la vez en un teléfono, la costa va en franjas que se cargan al acercarse y se sueltan al irse.
+- **[De Cerbère a las Medes](localizaciones/cap-de-creus.md)**. Víctor pidió toda Cataluña, empezando por el norte. El mapa creció 8 km hacia Francia y 20 hacia el sur.
+- **Gente en las playas**. Son diez posturas hechas sobre un cuerpo de uso libre, repetidas con otra ropa y otra piel. Todos los que comparten postura se dibujan de una vez.
+- **Vías y vagones en la frontera**. Los vagones de Cerbère pesaban más que el pueblo entero, así que las ruedas solo se dibujan de cerca.
+- **Memoria**. Al ir de cala en cala, el juego guardaba en la memoria del móvil todo lo que dejaba atrás. Tras 17 salidas seguidas por Ibiza pasaba de 700 MB; ahora suelta lo lejano y se queda en unos 450.
+- **Un fallo curioso**: en cuatro trozos de Ibiza no crecía ningún pino, porque la orilla nueva pasaba justo por el centro. Ya están plantados.
+
+| ![Portbou y su playa](localizaciones/img/creus/portbou-juego.jpg) | ![Es Jondal con gente en la playa](localizaciones/img/eivissa/es-jondal.jpg) |
+| :---: | :---: |
+| Portbou | Es Jondal |
+
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
 ## Quién y cómo
@@ -481,7 +521,7 @@ Hay muchas más comparaciones, zona a zona, en [Localizaciones](localizaciones/R
 
 ## Cómo lo probamos
 
-- **Más de 950 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
+- **Más de 1.000 pruebas automáticas** de física, costa, choques, regata, modelos, cielo y carta.
 - **Un navegador real** que abre el juego, toca los mandos y saca capturas en móvil, tableta y escritorio.
 - **Un piloto automático.** En la 0.2.1 navegó 13,22 millas simuladas, de San Simón a las Cíes, sin tocar nada.
 - **Lo que falta.** Medir la fluidez en iPhone y iPad reales. Las capturas se hacen sin tarjeta gráfica y no sirven para eso.

@@ -3,6 +3,7 @@ import {fwidth,materialColor,max,mix,normalLocal,positionLocal,positionView,smoo
 import {farField} from './far-field.ts'
 import {cragMeshes} from './far-crags.ts'
 import {cliffMeshes} from './cliffs.ts'
+import {stripView} from './poniente-view.ts'
 import {blockTriangles} from './block-triangles.ts'
 import {drawFine,loadFine} from './far-fine.ts'
 import {dredge} from './formentera-site.ts'
@@ -13,10 +14,12 @@ import {heathColour} from './martino-land.ts'
 import {reliefShade} from './relief.ts'
 import {ridgeScreen} from './ridge.ts'
 import {stamped} from './assets.ts'
+import {tileAt} from './sheets.ts'
+import {release,slim} from './slim.ts'
 import {geodata,world,type Far} from './world.ts'
 import type {Grid} from './height-field.ts'
 import type {Photo} from './chart-view.ts'
-import {PhotoLoader,packed,sheetOf,show,type Sheet} from './photo-pack.ts'
+import {PhotoLoader,packed,sheetOf,show,takes,type Sheet} from './photo-pack.ts'
 
 const fetched=async(name:string)=>{
   const r=await fetch(stamped(geodata+name))
@@ -29,11 +32,11 @@ const fetched=async(name:string)=>{
 // the photograph of each tile on approach.
 export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   const {bounds}=world,loader=new PhotoLoader()
-  const [relief,fine,atlas,...rock]=await Promise.all([
-    fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
+  const [strips,relief,fine,atlas,...rock]=await Promise.all([
+    Promise.all((far.strips??[]).map(async name=>({name,bytes:new Uint8Array(await (await fetched(name)).arrayBuffer())}))),fetched('relieve.bin').then(r=>r.arrayBuffer()),fetched('finos.txt').then(r=>r.text()),loader.loadAsync(geodata+'mapa.webp'),
     ...(far.crags??[]).map(n=>fetched(n.name+'.bin').then(r=>r.arrayBuffer()))])
-  const field=await farField(new Uint8Array(relief),fine,rock.map(r=>new Uint8Array(r)))
-  const {base,patches,crags}=field,cliffs=crags.filter((_,i)=>far.crags![i].stone),cragAt=(x:number,z:number)=>crags.some(c=>c.contains(x,z))
+  const field=await farField(new Uint8Array(relief),fine,rock.map(r=>new Uint8Array(r)),strips)
+  const {base,patches,crags,strip}=field,cliffs=crags.filter((_,i)=>far.crags![i].stone),cragAt=(x:number,z:number)=>!!strip?.find(x,z)||crags.some(c=>c.contains(x,z))
   if(far.id==='eivissa')dredge(patches)
   // Before anything reads the relief: the fine lands take their place in it.
   const close=await loadFine(far,field),{height,peak}=close,lands=drawFine(scene,close.lands,sky)
@@ -47,20 +50,22 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   type Print={map:T.Texture,free:boolean}
   const sheets:Print[]=[]
   function print(photo:Sheet){
-    let s=sheets.find(s=>s.free)
+    let s=sheets.find(s=>s.free&&takes(s.map,photo))
     if(!s)sheets.push(s={map:sheets[0].map.clone(),free:false})
     s.free=false
     show(s.map,photo)
     return s
   }
-  const shade=new T.DataTexture(reliefShade(base),width,rows,T.RedFormat)
+  const shade=new T.DataTexture(reliefShade({...base,land:heights.map(h=>Math.max(0,h))}),width,rows,T.RedFormat)
   shade.magFilter=shade.minFilter=T.LinearFilter
   shade.unpackAlignment=1
   shade.needsUpdate=true
   const relieved=texture(shade,vec2(positionLocal.x.sub(x0).div(step).add(.5).div(width),positionLocal.z.sub(z0).div(step).add(.5).div(rows))).r
   const gain=mix(1,relieved,smoothstep(520,1380,positionView.length()))
   // Schist in Creus, pale limestone in Ibiza, both bare at the waterline.
-  const bare=far.id==='creus'?vec3(.235,.20,.163):vec3(.41,.335,.24)
+  // South of L'Escala the Montgrí is limestone again.
+  const montgri=smoothstep(17900,18900,positionLocal.z)
+  const bare=far.id==='creus'?mix(vec3(.235,.20,.163),vec3(.43,.385,.31),montgri):vec3(.41,.335,.24)
   function ground(map:T.Texture){
     const m=new T.MeshStandardNodeMaterial({map,roughness:1}),q=positionLocal
     const photo=materialColor.rgb,cover=landCover(photo),light=photo.dot(vec3(.3,.6,.1))
@@ -91,7 +96,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     const creus=far.id==='creus',face=rockFace('esquisto',creus?{broad:23,fine:5.2,dip:.62,lean:true}:{broad:17,fine:4.6,dip:.03,lean:true})
     const rusty=smoothstep(.50,.72,face.blotch.add(face.mass.sub(.5).mul(.5)))
     const south=smoothstep(7500,10500,q.z),buff=mix(vec3(.325,.265,.190),vec3(.36,.195,.085),south.mul(.6).add(.2).mul(smoothstep(.02,.16,rise)).add(rusty.mul(.35)).min(1))
-    const scan=(creus?mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)):buff).mul(face.tint)
+    const scan=(creus?mix(mix(vec3(.155,.128,.102),vec3(.30,.19,.10),rusty.mul(.6)),mix(vec3(.36,.325,.265),vec3(.36,.25,.15),rusty.mul(.4)),montgri):buff).mul(face.tint)
     const steep=smoothstep(.05,.20,rise.add(ragged.mul(.02)))
     const wild=max(green,steep).max(smoothstep(.22,.10,light))
     const scrub=heathColour().mul(far.id==='creus'?vec3(1.05,1.12,.86):vec3(1.0,1.16,.80))
@@ -129,7 +134,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   // A block far from the boat takes one sample in two or four, keeps every
   // vertex of its rim and of any hole, and so meets its neighbours unbroken.
   const block=64
-  type Block={update:(x:number,z:number,shown:boolean)=>void,dress:(material:T.Material)=>void,uv:T.BufferAttribute,geometry:T.BufferGeometry}
+  type Block={update:(x:number,z:number,shown:boolean)=>void,free:()=>void,dress:(material:T.Material)=>void,uv:T.BufferAttribute,geometry:T.BufferGeometry}
   function fineBlocks(p:Grid,first:T.Material):Block[]{
     const {surface:y,width:w,rows:h}=p,hole=new Uint8Array(w*h),id=new Int32Array(w*h).fill(-1),from:number[]=[]
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){
@@ -159,6 +164,7 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
       let material=first,shown=0
       return {uv,geometry:g,
         dress(next){material=next;for(const mesh of meshes.values())mesh.material=next},
+        free(){release(scene,meshes)},
         update(x,z,wanted){
           const away=Math.hypot(cx-x,cz-z),d=!wanted?0:away<1500?1:away<3400?2:4
           if(d===shown)return
@@ -185,27 +191,37 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
   }
 
   function tile(col:number,row:number){
-    const west=x0+col*step,north=z0+row*step,name=col/span+'-'+row/span,stride=span+1,count=stride*stride
+    const west=x0+col*step,north=z0+row*step,name=tileAt(west,north),stride=span+1,count=stride*stride
     const inserts=patches.filter(p=>p.x0>=west&&p.east<=west+4096&&p.z0>=north&&p.south<=north+4096)
     let present=false
     for(let j=0;j<=span&&!present;j++)for(let i=0;i<=span;i++)if(heights[(row+j)*width+col+i]>0){present=true;break}
     if(!present)return
-    const pos=new Float32Array(count*3),normals=new Float32Array(count*3),uv=new Float32Array(count*2)
-    for(let j=0;j<=span;j++)for(let i=0;i<=span;i++){
-      const u=col+i,v=row+j,k=v*width+u,q=j*stride+i
-      const dx=(heights[k+Number(u<width-1)]-heights[k-Number(u>0)])/(2*step)
-      const dz=(heights[k+(v<rows-1?width:0)]-heights[k-(v>0?width:0)])/(2*step),len=Math.hypot(dx,1,dz)
-      normals.set([-dx/len,1/len,-dz/len],3*q)
-      pos.set([x0+u*step,heights[k],z0+v*step],3*q)
-      uv.set([u/(width-1),1-v/(rows-1)],2*q)
+    // Every sample of the tile, only while one of its levels is made.
+    function vertices(){
+      const pos=new Float32Array(count*3),normals=new Float32Array(count*3),uv=new Float32Array(count*2)
+      for(let j=0;j<=span;j++)for(let i=0;i<=span;i++){
+        const u=col+i,v=row+j,k=v*width+u,q=j*stride+i
+        const dx=(heights[k+Number(u<width-1)]-heights[k-Number(u>0)])/(2*step)
+        const dz=(heights[k+(v<rows-1?width:0)]-heights[k-(v>0?width:0)])/(2*step),len=Math.hypot(dx,1,dz)
+        normals.set([-dx/len,1/len,-dz/len],3*q)
+        pos.set([x0+u*step,heights[k],z0+v*step],3*q)
+        uv.set([u/(width-1),1-v/(rows-1)],2*q)
+      }
+      const g=new T.BufferGeometry()
+      g.setAttribute('position',new T.BufferAttribute(pos,3))
+      g.setAttribute('normal',new T.BufferAttribute(normals,3))
+      g.setAttribute('uv',new T.BufferAttribute(uv,2))
+      return g
     }
+    const high=(q:number)=>heights[(row+Math.floor(q/stride))*width+col+q%stride]
     // All levels keep the samples of the perimeter, fanned to the interior.
     function indices(d:number){
       const list:number[]=[]
-      const tri=(a:number,b:number,c:number)=>{if(pos[a*3+1]>0||pos[b*3+1]>0||pos[c*3+1]>0)list.push(a,b,c)}
+      const tri=(a:number,b:number,c:number)=>{if(high(a)>0||high(b)>0||high(c)>0)list.push(a,b,c)}
       for(let j=0;j<span;j+=d)for(let i=0;i<span;i+=d){
-        if(d===1&&[...inserts,...crags].some(p=>p.contains(west+(i+.5)*step,north+(j+.5)*step)))continue
+        if(d===1&&(strip?.find(west+(i+.5)*step,north+(j+.5)*step)||[...inserts,...crags].some(p=>p.contains(west+(i+.5)*step,north+(j+.5)*step))))continue
         // Cliffs are drawn from any distance, so nothing else may show there.
+        if(d>1&&strip?.find(west+(i+d/2)*step,north+(j+d/2)*step))continue
         if(d>1&&cliffs.some(p=>p.contains(west+i*step,north+j*step)&&p.contains(west+(i+d)*step,north+(j+d)*step)))continue
         const a=j*stride+i,b=a+d,c=a+d*stride,e=c+d
         if(d===1||(i>0&&j>0&&i+d<span&&j+d<span)){tri(a,c,b);tri(b,c,e);continue}
@@ -216,12 +232,8 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         }
         side(a,stride,i===0);side(c,1,j+d===span);side(e,-stride,i+d===span);side(b,-1,j===0)
       }
-      return new T.Uint16BufferAttribute(list,1)
+      return list
     }
-    const g=new T.BufferGeometry()
-    g.setAttribute('position',new T.BufferAttribute(pos,3))
-    g.setAttribute('normal',new T.BufferAttribute(normals,3))
-    g.setAttribute('uv',new T.BufferAttribute(uv,2))
     let material=common,level=0,requested=false,photo:{image:HTMLImageElement,near?:Print,far:T.Texture}|undefined,wanted=false,asked=false
     const groups=new Map<number,T.Mesh>(),near:Block[]=[]
     function sharpen(distance:number){
@@ -245,9 +257,8 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
       if(level!==d){
         let next=groups.get(d)
         if(!next){
-          const geometry=new T.BufferGeometry()
-          for(const [key,attribute] of Object.entries(g.attributes))geometry.setAttribute(key,attribute)
-          geometry.setIndex(indices(d))
+          const geometry=slim(vertices(),indices(d))
+          if(material!==common)localUV(geometry,west,north)
           next=new T.Mesh(geometry,material)
           next.name='Terreno '+name+' · '+d*step+' m'
           scene.add(next)
@@ -263,6 +274,12 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         levels.set(name,d*step)
       }
       for(const b of near)b.update(x,z,d===1)
+      // Left well behind, the tile gives back its finest levels.
+      if(distance>6000){
+        for(const b of near)b.free()
+        near.length=0
+        release(scene,groups,level=>level===1)
+      }
       if(requested||distance>4900||!far.tiles.includes(name))return
       requested=true
       void loader.loadAsync(geodata+name+'.webp').then(map=>{
@@ -270,9 +287,9 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
         map.anisotropy=4
         // As in the Rías: a new tile takes the sheet of one left behind before
         // the graphics card hears of its own, or a passage piles them up.
-        const sheet=sheetOf(map),image=sheet.picture as HTMLImageElement,lent=sheets.some(s=>s.free),own=lent?print(sheet):{map,free:false}
+        const sheet=sheetOf(map),image=sheet.picture as HTMLImageElement,lent=sheets.some(s=>s.free&&takes(s.map,sheet)),own=lent?print(sheet):{map,free:false}
         if(!lent)sheets.push(own)
-        localUV(g,west,north)
+        for(const mesh of groups.values())localUV(mesh.geometry,west,north)
         // The blocks of a fine grid share their vertices.
         const seen=new Set<unknown>()
         for(const {geometry,uv} of near)if(!seen.has(uv)){seen.add(uv);localUV(geometry,west,north)}
@@ -293,7 +310,8 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     tiles.push({cx:west+2048,cz:north+2048,update})
   }
   for(let j=0;j<rows-1;j+=span)for(let i=0;i<width-1;i+=span)tile(i,j)
-  const outcrops=crags.map((c,i)=>{const own=far.crags![i],{stone}=own;return stone?cliffMeshes(scene,c,own.name,stone,sky,loader):cragMeshes(scene,c,own,datum,loader)})
+  const outcrops=crags.map((c,i)=>{const own=far.crags![i],{stone}=own;return stone?cliffMeshes(scene,c,own.name,stone,sky,loader,own.small):cragMeshes(scene,c,own,datum,loader)})
+  if(strip)outcrops.push(stripView(scene,strip.pieces,sky,common))
   let lastX=Infinity,lastZ=Infinity
   function updateTerrain(x:number,z:number,level:number){
     datum.value=level
@@ -303,9 +321,9 @@ export async function loadFar(scene:T.Scene,far:Far,sky:T.Color){
     for(const o of outcrops)o(x,z)
     lands.update(x,z,level,(u,v)=>detailAt(u,v).step===8)
   }
-  function detailAt(x:number,z:number):{tile:string,step:number|undefined,loaded:number}{
-    if(cragAt(x,z))return {tile:'roca',step:2,loaded}
-    const tile=Math.floor((x-x0)/4096)+'-'+Math.floor((z-z0)/4096),spacing=levels.get(tile)
+  function detailAt(x:number,z:number):{tile:string,step:number|undefined,loaded:number,ground?:number}{
+    const tile=tileAt(x,z),spacing=levels.get(tile)
+    if(cragAt(x,z))return {tile:'roca',step:2,loaded,ground:spacing}
     return {tile,step:spacing===32&&patches.some(p=>p.contains(x,z))?8:spacing,loaded}
   }
   function ridge(eye:T.Vector3){
