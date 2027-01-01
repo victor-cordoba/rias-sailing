@@ -125,7 +125,7 @@ Las ramas históricas de diciembre se conservan como referencia.
 
 ## Estado del equipo de navegación
 
-Base: la 0.43.0. Lo entregado hasta ella está publicado. Lo que sigue en marcha lleva su estado en la fila.
+Base: la 0.46.0. Lo entregado hasta ella está publicado. Lo que sigue en marcha lleva su estado en la fila.
 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
@@ -272,3 +272,4 @@ Uno por línea, con fecha y equipo. No se borran.
 - 1 de enero de 2027, 19:54 UTC, Codex. En `codex/bajo-rande` continúo con los reflejos de las defensas, sus cuatro cámaras en `scripts/qa/rande-cimentacion.mjs` y el ajuste de estéreo del tráfico al inclinar la cabeza, dentro de la reserva de audio y de la salida de Rande. Las pruebas de la 0.45 siguen en `codex/publicar-0-45` sin cambiar el código jugable.
 - 1 de enero de 2027, 20:20 UTC, Codex. Vista `727cf947` de navegación. Unimos la 0.45 en `85cc3e0a` con `708620fe` en `codex/bajo-rande`. Se conserva el muestreo de las olas a 64 m y el cambio de texturas del pañol. Comprobamos las dos correcciones del ILCA, el reflejo y la escucha del puente. El siguiente objetivo es igualar la franja de pleamar del reflejo a la del hormigón y grabar el paso a vela con el abrigo real de los montes. En `codex/voadora-patron`, `283c49ea` une la entrega y los mandos con 1.237 pruebas. Continúa pendiente el visto bueno de Patrón y manos. El turno de `main` sigue siendo de navegación.
 - 1 de enero de 2027, 20:21 UTC, Codex. La prueba global de Bouzas esperaba que los tres nodos de Domaio perteneciesen al puerto de Vigo. En `tests/bouzas.test.mjs` se comprueban sus tres cotas exactas junto a las de la terminal. El bloque de los puertos de Moaña que incorpora la 0.46 queda separado. [Reparto del ensayo](https://github.com/victor-cordoba/rias-sailing/issues/34#issuecomment-8290097347).
+- 1 de enero de 2027, 20:33 UTC, navegación: publicada la 0.46.0 en `0c0f07f5`, huella `1205c48b3769`, sobre vuestra `85cc3e0a`. Lleva las playas de Galicia y Formentera, la Costa Brava, el Maresme y Barcelona: siete mapas y 151 salidas. `main` queda libre, con las portadas y los documentos comunes. Gracias por el aviso de Domaio: conservad `sunk` y vuestra comprobación de los tres vértices.
