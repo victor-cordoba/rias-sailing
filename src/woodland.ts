@@ -12,6 +12,7 @@ import {stamped} from './assets.ts'
 import {far,galicia,geodata} from './world.ts'
 import {baionaWoods} from './baiona-land.ts'
 import {cangasSlopes} from './cangas.ts'
+import {clearSalgueironCrown} from './cangas-salgueiron-site.ts'
 import {capes} from './coast-rocks.ts'
 import {inRegion,region} from './martino-field.ts'
 import {isleWood} from './martino-woods.ts'
@@ -100,6 +101,7 @@ export function woodlands(scene:T.Scene,plates:readonly Photo[],
         const {east,south}=hill
         const measured=hill.real instanceof ArrayBuffer
           ?hillTrees(readTrees(hill.real,key,height),taken,galicia&&key==='6-2'):undefined
+        if(measured&&galicia&&key==='4-3')clearSalgueironCrown(measured)
         const sites=measured?.sites??groves([hill.x,hill.z,east,south],height,sampler(hill.x,hill.z,east,south),taken)
         hill.real=undefined
         hill.total=sites.length
