@@ -3,14 +3,14 @@ import {materialColor,positionWorld,smoothstep,vec3} from 'three/tsl'
 import {nightfall} from './daylight.ts'
 import {approach} from './approach.ts'
 import {roadTraffic as vehicles,roadLength as length,roadY as road,trafficX} from './rande-traffic.ts'
+import {pylonTop as top,portalTop,sidePostTop} from './rande-elevacion.ts'
 import {buildSoffit} from './rande-detail.ts'
 import {bridgeFinishes,pierSection} from './rande-detail-surface.ts'
 import {rande as centre,halfSpan,type Obstacle} from './navigation.ts'
 
 // Reprojected to the same local grid as the PNOA tiles. See GEODATA.md.
-// Nominal dimensions from https://es.wikipedia.org/wiki/Puente_de_Rande
-// Geometry, heights, access spans and traffic remain illustrative.
-const top=118.6, end=length/2, tower=halfSpan, anchor=tower+147
+// Road elevation, access spans and traffic remain illustrative.
+const end=length/2, tower=halfSpan, anchor=tower+147
 const rad=Math.PI/180
 type Point=[number,number,number]
 type Part={matrix:T.Matrix4,color:number}
@@ -120,7 +120,7 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
   for(const sign of [-1,1]){
     const x=tower*sign
     const transform=new T.Matrix4().makeRotationY(-Math.PI/2)
-    transform.setPosition(x+2.81,top+.32,0)
+    transform.setPosition(x+2.81,portalTop,0)
     arches.setMatrixAt(sign<0?0:1,transform)
     // Pilonos de hormigón con dintel alto, travesaño inferior y basamento.
     for(const z of [-7,7])support(x,z,13)
@@ -159,8 +159,9 @@ export function buildRande(scene:T.Scene,obstacles:Obstacle[]){
     // Pale expansion portals above the original transverse lintel.
     for(const side of [-1,1]){
       const z=side*15.4
-      block(x,road+32.5,z,5.4,65,1.94,porcelain)
-      block(x,road+32.5,side*14.21,5.22,65,.4,0x4f5659)
+      const y=(road+sidePostTop)/2,height=sidePostTop-road
+      block(x,y,z,5.4,height,1.94,porcelain)
+      block(x,y,side*14.21,5.22,height,.4,0x4f5659)
       for(const face of [-1,1]){
         block(x+face*4.49,24,side*11.8,.13,38,.36,0x8b8a82)
         for(const station of [4.1,9.7,13.85]){
