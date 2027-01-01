@@ -504,9 +504,20 @@ Posición, color, ritmo y alcance: © colaboradores de OpenStreetMap, ODbL 1.0 (
 
 [barbanza-site.ts](src/norte/barbanza-site.ts) son los planos y [barbanza.ts](src/norte/barbanza.ts), la obra: puertos de A Pobra, Cabo de Cruz, Escarabote, Rianxo y Bodión. Bordes de muelles y diques, naves, rampas y barcos abarloados, leídos en la ortofoto de 2023 y en el relieve de 2 m; pantalanes y luces, de © colaboradores de OpenStreetMap, ODbL. El sitio y el largo de las filas de barcos son los de la foto; cada barco suelto, su color, las alturas de las naves y las puertas son decorado. Las dos balizas de la bocana de Rianxo están en su sitio, pero no se encontró su ritmo y no se encienden. Los cinco retales de relieve salen de `python3 barbanza.py <trabajo>/sectores`: devuelve al mar el terreno al pie de los muelles y debajo de los diques, que se levantan enteros en el código.
 
+### Ría de Muros y Noia
+
+Dos láminas más. `muros` va de (−38400, −68096) a (−5632, −51712): Porto do Son, Portosín, Noia, O Freixo, Muros, Monte Louro, Lariño y Portocubelo. `poniente`, de (−38400, −51712) a (−30208, −14848), es solo mar: el faro de Corrubedo queda a 380 m del borde de `norte` y sin ella no se podía doblar el cabo.
+
+- **Datos.** Los mismos servicios y licencias que `norte`, con 17 sectores de costa. `python3 norte.py <trabajo> lamina=muros` (o `lamina=poniente`) escribe relieve, foto y fondo; la primera fila de `norte.bin` manda en la costura. Un sector nuevo se apunta en `murosTiles`.
+- **Puertos.** [muros-site.ts](src/norte/muros-site.ts) son los planos y [muros.ts](src/norte/muros.ts), lo propio de la ría; muelles, naves, pantalanes y barcos salen de las piezas de `barbanza.ts` y los faros, de las de `ribeira.ts`. Bordes, naves, rampas y barcos abarloados, leídos en la ortofoto de 2023 y en el relieve de 2 m; algunos pantalanes y las luces, de © colaboradores de OpenStreetMap, ODbL. Forma y altura de los faros: The Lighthouse Directory. Alturas de naves, colores, puertas y superestructuras son decorado.
+- **Retales.** Ocho, con `python3 muros.py <trabajo>/sectores`. El mismo guion abre en `fondo-muros.webp` la canal de O Freixo a Testal: su trazado es el de la ortofoto y sus 4,5 m, una estimación. Hay que pasarlo después de `norte.py`.
+- **Viaducto de Noia.** La traza es la de la ortofoto. El alto del tablero (11 m) y las pilas se estiman por la sombra: no se encontró el gálibo. Un casco pasa; un palo, no. Por eso el puerto de Noia es Testal, aguas abajo.
+- **Bateas.** Las 126 de la ría, junto a Abelleira y A Creba, en [muros-bateas-data.ts](src/norte/muros-bateas-data.ts), localizadas igual que las demás y miradas una a una. Diez se colocaron a mano con las medidas de sus vecinas.
+- **Límites.** La luz de dos boyas y de algún dique lleva un ritmo supuesto. Las marismas de Noia se ven a la cota del vuelo.
+
 ### Bateas del norte
 
-Las 2.699 bateas de las rías de Arousa (2.463) y Pontevedra (236, con Bueu y Marín) van en [bateas.ts](src/norte/bateas.ts) y [bateas-data.ts](src/norte/bateas-data.ts): posición, giro, medidas y tono de cada una, leídos en la ortofoto de 2023 a 1 m (© Instituto de Estudos do Territorio. Xunta de Galicia). Es la foto de aquel vuelo, no un registro de polígonos ni una ayuda a la navegación. La altura, los flotadores y las maderas son decorado.
+Las 2.699 bateas de las rías de Arousa (2.463) y Pontevedra (236, con Bueu y Marín), y aparte las 126 de Muros y Noia, van en [bateas.ts](src/norte/bateas.ts) y [bateas-data.ts](src/norte/bateas-data.ts): posición, giro, medidas y tono de cada una, leídos en la ortofoto de 2023 a 1 m (© Instituto de Estudos do Territorio. Xunta de Galicia). Es la foto de aquel vuelo, no un registro de polígonos ni una ayuda a la navegación. La altura, los flotadores y las maderas son decorado.
 
 - **Cómo se localizaron.** Manchas más claras que el agua de alrededor, del tamaño de una batea y con vecinas a menos de 230 m. Las dudosas, las sueltas y las pegadas por parejas se miraron una a una sobre la foto. Fuera quedan barcos, rocas, espuma y dos naves flotantes junto a O Grove.
 - **Precisión.** Un par de metros en el centro; unos grados en el giro. Las medidas van de metro en metro a lo largo y en cuatro anchos.

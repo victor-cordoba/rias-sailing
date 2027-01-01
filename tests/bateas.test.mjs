@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {coastField,joinSheets,sheetField} from '../src/height-field.ts'
-import {norte} from '../src/sheets.ts'
+import {sheets} from '../src/sheets.ts'
 import {bateas,northRafts} from '../src/norte/bateas.ts'
 import {starts} from '../src/navigation.ts'
 import {aldanRafts} from '../src/aldan.ts'
@@ -11,11 +11,12 @@ import {zones} from '../src/norte/zones.ts'
 const geo=async name=>{const b=await readFile(new URL('../public/geodata/'+name,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}
 const read=name=>readFile(new URL('../src/'+name+'.b64',import.meta.url),'utf8')
 const south=await coastField(await read('vigo'),(await Promise.all(['harbours','cies','alcabre','toralla','baiona','cabos'].map(read))).join('\n'))
-const height=joinSheets([south,await sheetField(await geo(norte.relief),await Promise.all(norte.patches.map(geo)))])
+const height=joinSheets([south,...await Promise.all(sheets.filter(s=>s.relief).map(async s=>sheetField(await geo(s.relief),await Promise.all(s.patches.map(geo)))))])
 
-test('Bateas · las de las dos rías, a flote y sin pisarse',()=>{
-  const arousa=northRafts.filter(r=>r.z<-22500).length
-  assert.ok(arousa>2400&&northRafts.length-arousa>200,arousa+' de '+northRafts.length)
+test('Bateas · las de las tres rías, a flote y sin pisarse',()=>{
+  const arousa=northRafts.filter(r=>r.z<-22500&&r.z>-50000).length,muros=northRafts.filter(r=>r.z<-50000).length
+  assert.equal(muros,126)
+  assert.ok(arousa>2400&&northRafts.length-arousa-muros>200,arousa+' de '+northRafts.length)
   for(const r of northRafts){
     assert.equal(height(r.x,r.z),0,r.x+','+r.z)
     assert.ok(r.length>=18&&r.length<=33&&r.width>=14&&r.width<=24.5)

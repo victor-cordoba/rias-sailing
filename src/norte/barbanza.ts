@@ -3,7 +3,8 @@ import type {Area,Zone} from './zone.ts'
 import {at,flashes} from './at.ts'
 import {noise} from '../noise.ts'
 import {outfit} from '../moored.ts'
-import {alongside,armour,barriers,dikes,gear,moles,moored,pads,parking,pontoons,quays,ramps,sheds,type Craft,type P} from './barbanza-site.ts'
+import * as site from './barbanza-site.ts'
+import type {Craft,P} from './barbanza-site.ts'
 
 // Rianxo, Bodión, Escarabote, Cabo de Cruz and A Pobra do Caramiñal. Plans and
 // sources in barbanza-site.ts. The brushes for stones, sheds and boats are those
@@ -29,7 +30,11 @@ function beside(line:readonly P[],v:number):P[]{
   })
 }
 
-function works(area:Area,height:Ground){
+/** Everything a harbour is made of, as in barbanza-site.ts. */
+export type Plan=Pick<typeof site,'quays'|'dikes'|'armour'|'moles'|'ramps'|'sheds'|'alongside'|'pontoons'|'barriers'|'moored'|'parking'|'gear'>
+const works=(area:Area,height:Ground)=>{harbours(area,height,site);marks(area,height)}
+/** Shared with muros.ts: the same quays, stones and boats for another plan. */
+export function harbours(area:Area,height:Ground,{quays,dikes,armour,moles,ramps,sheds,alongside,pontoons,barriers,moored,parking,gear}:Plan){
   for(const q of quays)for(const {x,z,angle,length} of legs(q.line)){
     const site=area(x,z,angle)
     // In blocks nearly as long as deep: each one clears the houses of the
@@ -64,12 +69,11 @@ function works(area:Area,height:Ground){
     const r=noise(x*.31,z*.27)
     dory(area(x,z,.9+.5*r,true),4.4+2*r,i)
   })
-  quayside(area,height)
-  marks(area,height)
+  quayside(area,height,parking,gear)
 }
 
 /** Crest, armour down both sides and round the head, and the wave wall. */
-function dike(area:Area,height:Ground,d:typeof dikes[number]){
+function dike(area:Area,height:Ground,d:Plan['dikes'][number]){
   const half=d.width/2,left=beside(d.line,-half),right=beside(d.line,half)
   legs(d.line).forEach(({x,z,angle,length},i)=>{
     // Each leg runs on under the next one, so that no wedge opens at the bend.
@@ -90,7 +94,7 @@ function dike(area:Area,height:Ground,d:typeof dikes[number]){
   if(d.right)stones(area,height,{line:[...right].reverse(),top:d.top,rows:d.right,wall:d.wall>0?1.2:0})
 }
 
-function mole(area:Area,m:typeof moles[number]){
+function mole(area:Area,m:Plan['moles'][number]){
   const {x,z,angle,length}=run(m.from,m.to),site=area(x,z,angle)
   if(m.piles){
     // The old landing of Rianxo: a deck on rows of concrete piles.
@@ -115,7 +119,7 @@ function lamp(site:Site,u:number,v:number,top:number){
 }
 
 // Rows of broken blocks from the crest to below the water.
-function stones(area:Area,height:Ground,a:typeof armour[number]){
+function stones(area:Area,height:Ground,a:Plan['armour'][number]){
   legs(a.line).forEach(({x,z,angle,length},k)=>{
     const site=area(x,z,angle),reach=a.rows*1.15+1
     site.solid(length/2,-reach/2+.6,length,reach)
@@ -134,7 +138,7 @@ function stones(area:Area,height:Ground,a:typeof armour[number]){
   })
 }
 
-function shed(area:Area,height:Ground,s:typeof sheds[number]){
+function shed(area:Area,height:Ground,s:Plan['sheds'][number]){
   const {x,z,angle,length}=run(s.a,s.b),site=area(x,z,angle),mid=site.at(length/2,0)
   const y=Math.max(3.2,height(mid.x,mid.z))+.05,rise=Math.min(s.span*.13,3.2),ridge=y+s.eaves+rise
   site.solid(length/2,0,length,s.span)
@@ -205,7 +209,7 @@ function dory(boat:Site,size:number,i:number){
 }
 
 // Mussel boats, small boats or yachts, stern to the pontoon on both sides.
-function pontoon(area:Area,height:Ground,p:typeof pontoons[number]){
+function pontoon(area:Area,height:Ground,p:Plan['pontoons'][number]){
   const {x,z,angle,length}=run(p.from,p.to),site=area(x,z,angle,true),width=p.width??2.4
   site.solid(length/2,0,length,width)
   walkway(site,length/2,0,length,width,{concrete:p.craft==='mussel',sides:[-1,1].filter(k=>k<0?p.left:p.right)})
@@ -256,7 +260,7 @@ function bateeiro(boat:Site,size:number,i:number){
 }
 
 // Cars, lorries, boxes, nets and ropes of mussel on the quays.
-function quayside(area:Area,height:Ground){
+function quayside(area:Area,height:Ground,parking:Plan['parking'],gear:Plan['gear']){
   const paint=[0xd9dbda,0x8e9497,0x25292d,0xc9c5ba,0x7a2a26,0xd9dbda,0x2f4d6b]
   for(const [a,b,pitch,fill] of parking){
     const r=run(a,b),site=area(r.x,r.z,r.angle)
@@ -278,7 +282,7 @@ function quayside(area:Area,height:Ground){
 }
 
 /** A prism of sixteen faces: eight crossed slabs. */
-function drum(area:Area,x:number,z:number,colour:number,y0:number,y1:number,r:number){
+export function drum(area:Area,x:number,z:number,colour:number,y0:number,y1:number,r:number){
   for(let i=0;i<8;i++)area(x,z,i*Math.PI/8).put(colour,0,(y0+y1)/2,0,2*r*Math.tan(Math.PI/16),y1-y0,2*r)
 }
 // Small light towers at the heads, and the beacon on the shoal of Ostreira.
@@ -337,5 +341,5 @@ export const barbanza:Zone={
     {name:'Cabo de Cruz',...at(42.6175,-8.8935),y:14},
     {name:'Serra do Barbanza',...at(42.618,-9.005),y:500}
   ],
-  patches:['pobra-puerto.bin','cruz-puerto.bin','escarabote-puerto.bin','rianxo-puerto.bin','bodion-puerto.bin'],pads,works
+  patches:['pobra-puerto.bin','cruz-puerto.bin','escarabote-puerto.bin','rianxo-puerto.bin','bodion-puerto.bin'],pads:site.pads,works
 }

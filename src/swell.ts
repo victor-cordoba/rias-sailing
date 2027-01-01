@@ -3,11 +3,12 @@ import {galicia} from './world.ts'
 
 type Land=(x:number,z:number)=>number
 // Extent of the shelter grid, also sampled by the sea shader.
-export const shelterGrid={west:-30208,north:-51712,step:64,cols:441,rows:953}
+export const shelterGrid={west:-38400,north:-68096,step:64,cols:569,rows:1209}
 const {west,north,step,cols,rows}=shelterGrid
 // Where the swell has died out: short of Vigo, further in up the two rías
 // of the north, whose mouths lie more to the east.
-const inner=(z:number)=>-8192+6144*smooth((-7000-z)/4000)
+// That of Muros and Noia opens further out, and Noia lies in still water.
+const inner=(z:number)=>-8192+6144*smooth((-7000-z)/4000)-15000*smooth((-50000-z)/4000)
 const tau=2*Math.PI
 const smooth=(v:number)=>v<=0?0:v>=1?1:v*v*(3-2*v)
 

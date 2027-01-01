@@ -68,7 +68,7 @@ Ritmo y alcance de los faros · Autoridad Portuaria de Vigo · https://www.apvig
 Posición de los faros · Ortofoto PNOA de máxima actualidad, CC BY 4.0 scne.es · IGN y Xunta de Galicia
 Declinación magnética · World Magnetic Model 2025, NOAA/NCEI y British Geological Survey
 
-Rías de Pontevedra y Arousa · 1-1-2027. Sin validez para navegación real.
+Rías de Pontevedra, Arousa y Muros y Noia · 1-1-2027. Sin validez para navegación real.
 Relieve de 8 y 2 m, alturas de 2009-2010 y ortofoto de 2023 · Cartografía cedida por © Instituto de Estudos do Territorio. Xunta de Galicia. Remuestreados y sin mar.
 https://ideg.xunta.gal/servizos/rest/services
 Fondo del mar · EMODnet Bathymetry Consortium, CC BY 4.0 · https://emodnet.ec.europa.eu/en/bathymetry

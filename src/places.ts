@@ -6,7 +6,8 @@ import {far} from './world.ts'
 export const slug=(name:string)=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export const photo=(name:string)=>stamped('./ajustes/'+slug(name)+'.webp')
 
-const notes=(bank:'sur'|'norte')=>north.filter(z=>(z.z>-23000)===(bank==='sur'))
+const bankOf=(z:number)=>z>-23000?'sur':z>-50000?'norte':'muros'
+const notes=(bank:'sur'|'norte'|'muros')=>north.filter(z=>bankOf(z.z)===bank)
   .flatMap(z=>z.starts.map(({name,note}):[string,string]=>[name,note]))
 
 type Zone={name:string,places:[start:string,note:string][]}
@@ -48,7 +49,8 @@ export const riaZones:Zone[]=[
     ['Monteferro','El monte entre Baiona y las Cíes']
   ]},
   {name:'Pontevedra',places:notes('sur')},
-  {name:'Arousa',places:notes('norte')}
+  {name:'Arousa',places:notes('norte')},
+  {name:'Muros',places:notes('muros')}
 ]
 
 /** Los nombres son los de `starts` en navigation.ts. */

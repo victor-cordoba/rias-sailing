@@ -1,17 +1,21 @@
 import type {Area,Zone} from './zone.ts'
 import {packed} from './bateas-data.ts'
+import {packed as packedMuros} from './muros-bateas-data.ts'
 
-// Every mussel raft of the rías of Arousa and Pontevedra, where the 2023
+// Every mussel raft of the rías of Pontevedra, Arousa and Muros, where the 2023
 // orthophoto shows it. The layout of that flight only: not an aquaculture
 // register, and never a chart to sail by.
 export type Raft={x:number,z:number,angle:number,length:number,width:number,tone:number}
 
-const bytes=Uint8Array.from(atob(packed.replace(/\s/g,'')),c=>c.charCodeAt(0))
-export const northRafts:Raft[]=Array.from({length:bytes.length/6},(_,i)=>{
-  const [a,b,c,d,turn,shape]=bytes.subarray(6*i,6*i+6)
-  return {x:a*256+b-30208,z:c*256+d-51712,angle:turn*Math.PI/180,
-    length:18+(shape>>4),width:14+3.5*(shape>>2&3),tone:shape&3}
-})
+const unpack=(text:string,west:number,north:number):Raft[]=>{
+  const bytes=Uint8Array.from(atob(text.replace(/\s/g,'')),c=>c.charCodeAt(0))
+  return Array.from({length:bytes.length/6},(_,i)=>{
+    const [a,b,c,d,turn,shape]=bytes.subarray(6*i,6*i+6)
+    return {x:a*256+b+west,z:c*256+d+north,angle:turn*Math.PI/180,
+      length:18+(shape>>4),width:14+3.5*(shape>>2&3),tone:shape&3}
+  })
+}
+export const northRafts:Raft[]=[...unpack(packed,-30208,-51712),...unpack(packedMuros,-34304,-68096)]
 
 // Weathered timber, red paint, new planks and sun-bleached grey.
 const slats=[0x7c766b,0x85564e,0xa39274,0x96938a],beams=[0x56504a,0x66413b,0x7f735e,0x6d6a64]
