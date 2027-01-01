@@ -36,6 +36,16 @@ En **Logo → Paseos con piloto** elige **Vigo ⇄ Baiona** o **Rodas ⇄ Baiona
 
 En **Ajustes → Juego**, toca el altavoz. Se oyen dos campanadas incluso en pausa. Con **Probar** puedes repetirlas. La barrita bajo el volumen sigue la señal de sonido. Si el mar está en pausa, pulsa ▶ para navegar. El mismo altavoz controla Fariña Express desde la selección y durante la carrera. Al arrancar oirás el motor al ralentí mientras se carga la lancha.
 
+### A Voadora, la lancha bajo la lona
+
+Al final de la lista de barcos, en Ajustes, hay un bulto tapado con una lona. Tócalo una vez para destaparlo y otra para subir a bordo. Es la única embarcación a motor: una semirrígida de 9,30 m con cuatro fuerabordas, y la lleva el patrón que elijas.
+
+- **Volante**, a la izquierda. Gíralo con el dedo; al soltarlo vuelve al centro. En el teclado, las flechas a los lados.
+- **Palanca**, a la derecha. Hacia arriba, avante; en la N, punto muerto; abajo, atrás. Se queda donde la dejas. En el teclado, las flechas arriba y abajo.
+- **Velocidad máxima**: «Paseo» llega a 30 nudos, «A fondo» a 70 y «Volando» no tiene límite a la vista. Pasa de 700 km/h, salta de ola en ola y cae a panzazos.
+
+Aquí no cuentan el viento, las averías ni los daños. Contra una orilla o un muelle se para: palanca atrás, da la vuelta y sigue. Para volver a la vela, elige un velero en Ajustes y seguirás en el mismo sitio. No sirve para regatas, paseos guiados ni lecciones.
+
 ### ¿Quién lleva el barco?
 
 Abre **Tripulación** en el menú del logo, o `/?vista=tripulacion`, para verlos en 3D y elegir. Pasa de uno a otro con las flechas, toca un retrato o desliza rápido sobre la persona. Arrastra despacio para girarla y tócala para que salude otra vez. Con teclado, usa las flechas. Solo cambia el aspecto, no la navegación. También en **Ajustes → Barco → Cambiar** puedes embarcar a **O Capitán do Carallo**, que sale de entrada, **Gabi**, **Infiesta**, **Grumete Patoso**, **Capitán Nemo** o **Gaspar**. El juego recuerda la elección en este navegador. Para seguir sus movimientos, elige **Tripulante** en el botón del timón. Gira la cámara con un dedo o el ratón. El botón de cámara te devuelve a la vista exterior.

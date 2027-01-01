@@ -1,0 +1,62 @@
+/* A Voadora: rueda a la izquierda, palanca y velocidad máxima a la derecha. */
+#launch-pad{display:none}
+body.motor #launch-pad{
+  position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+body.motor footer>:not(#launch-pad),
+body.motor :is(#helm-view,#rig-view,#hull-status,#condition,#quick-trim),
+body.motor.scenic #launch-pad,
+body.motor:has(#settings[open],#game-chart.expanded) #launch-pad{display:none!important}
+/* Nada que trimar: fuera los ajustes de las velas. */
+body.motor #craft-panel>:is(#kite-locker,#sail-locker,#trapeze,#foil,#coach),
+body.motor #craft-panel>h3,body.motor #craft-panel>.toggle{display:none}
+#launch-wheel{--size:clamp(132px,40vw,172px);width:var(--size);height:var(--size);border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab;
+  filter:drop-shadow(0 8px 14px #00142299)}
+#launch-wheel:active{cursor:grabbing}
+#launch-wheel svg{display:block;width:100%;height:100%}
+#launch-pad :is(#launch-wheel,button):focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+#launch-pad .throttle{display:flex;align-items:stretch;gap:10px;pointer-events:none}
+#launch-pad .pace{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:8px;width:104px}
+#launch-pad .pace p{display:flex;align-items:flex-end;justify-content:flex-end;gap:5px;margin:0;color:#fff;text-shadow:0 1px 8px #00182aB0,0 0 2px #00182a}
+#launch-pad b{font-size:44px;line-height:.84;font-weight:760;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#launch-pad p span{font-size:12px;line-height:1.15;font-weight:600}
+#launch-pad p small{font-size:11px;letter-spacing:0;text-transform:none;margin:0;font-weight:500;white-space:nowrap}
+#launch-pad .tops{display:grid;gap:4px;padding:7px;border-radius:17px;background:var(--panel);box-shadow:var(--rim);pointer-events:auto}
+#launch-pad .tops>span{font-size:10.5px;line-height:1;text-align:center;color:var(--spray);padding:1px 0 3px}
+#launch-pad .tops button{display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:0 9px;border:0;border-radius:11px;background:#ffffff14;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff;font-size:13px;font-weight:600;touch-action:manipulation}
+#launch-pad .tops i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.8}
+#launch-pad .tops button[aria-pressed=true]{background:var(--amber);color:var(--navy)}
+#launch-lever{--at:.74;position:relative;width:62px;min-height:178px;border-radius:22px;background:var(--panel);box-shadow:var(--rim);pointer-events:auto;touch-action:none;cursor:ns-resize}
+/* La guía: avante hacia arriba, punto muerto y un tramo corto atrás. */
+#launch-lever u{position:absolute;left:50%;top:18px;bottom:18px;width:8px;margin-left:-4px;border-radius:4px;
+  background:linear-gradient(#ff5a36,#ffbd58 45%,#61dfbb 72%,#0000 72% 76%,#9fb8c4 76%)}
+#launch-lever em{position:absolute;left:9px;top:calc(18px + (100% - 36px)*.74);transform:translateY(-50%);font:600 11px/1 inherit;font-style:normal;color:var(--spray)}
+#launch-lever i{position:absolute;left:6px;right:6px;top:calc(18px + (100% - 36px)*var(--at));height:32px;margin-top:-16px;border-radius:12px;
+  background:linear-gradient(#f7fafa,#b9c7cc 48%,#8b9da4);box-shadow:0 4px 10px #00101cb0,inset 0 1px #fff}
+#launch-lever i::after{content:"";position:absolute;inset:14px 11px auto;height:4px;border-radius:2px;background:#33454f}
+#launch-lever input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+#launch-lever:has(:focus-visible){outline:3px solid var(--amber);outline-offset:3px}
+#launch-lever[data-way=ahead] i::after{background:#e0431f}
+@media(max-height:520px){
+  #launch-wheel{--size:clamp(118px,38vh,150px)}
+  #launch-lever{min-height:150px}
+  #launch-pad .pace{width:auto;flex-direction:row;align-items:flex-end}
+  #launch-pad .tops{width:112px}
+  #launch-pad .tops button{min-height:33px}
+}
+@media(min-width:900px) and (min-height:600px){
+  #launch-pad .pace{width:124px}
+  #launch-lever{min-height:200px}
+}
+
+/* La quinta tarjeta de los barcos, a lo ancho y al fondo. */
+.choice[data-for=boat] button[data-value=lancha]{position:relative;grid-column:1/-1}
+.choice[data-for=boat] button[data-value=lancha] img{aspect-ratio:640/216}
+.choice[data-for=boat] button[data-value=lancha] .tarp{position:absolute;inset:0 0 auto}
+#settings .choice[data-for=boat] button.covered{background:#22323b}
+#settings .choice[data-for=boat] button.covered :is(strong,small){color:#dfe7e6}
+.choice .lifted .tarp{animation:lift-tarp .9s cubic-bezier(.5,0,.3,1) forwards;transform-origin:85% 0}
+@keyframes lift-tarp{30%{transform:translateY(-4%) skewX(-3deg)}100%{transform:translate(30%,-112%) rotate(9deg) skewX(-10deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.choice .lifted .tarp{animation-duration:.01s}}

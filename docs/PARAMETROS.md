@@ -73,7 +73,7 @@ Valen en local y en la web publicada. Un enlace con parámetros abre siempre lo 
 
 | Parámetro | Valores | Qué abre |
 | --- | --- | --- |
-| `?barco=` | `j80`, `oceanis`, `ilca`, `cat16` | Ese barco |
+| `?barco=` | `j80`, `oceanis`, `ilca`, `cat16`, `lancha` | Ese barco. `lancha` es A Voadora, la escondida |
 | `?tripulante=` | `capitan`, `gabi`, `infiesta`, `patoso`, `nemo`, `gaspar` y los que añada [skipper.ts](../src/skipper.ts) | Ese patrón |
 | `?vista=` | `barco`, `aparejo`, `tripulante`, y las de costa: `vigo`, `lonja`, `rande`, `rodas`, `faro`, `baiona`, `pinta`, `monteferro`, `guixar`, `avenidas`, `samil`, `toralla`, `coruxo`… La lista entera está en [chart-sight.ts](../src/chart-sight.ts) | Una salida en pausa mirando a esa referencia. Una vista desconocida abre Vigo |
 | `?modo=` | `regata`, `vuelco`, `farina` | Regata, práctica de vuelco o Fariña Express |
