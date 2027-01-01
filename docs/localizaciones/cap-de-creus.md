@@ -1,6 +1,6 @@
 # Cap de Creus
 
-[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Muros y Noia](muros-noia.md) · **Cap de Creus** · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
+[Localizaciones](README.md) · [Ría de Vigo](ria-de-vigo.md) · [Cíes y Costa da Vela](cies.md) · [Baiona y Panxón](baiona.md) · [Aldán, Pontevedra y Ons](pontevedra.md) · [Ría de Arousa](arousa.md) · [Muros y Noia](muros-noia.md) · **Cap de Creus** · [Costa Brava](costa-brava.md) · [Ibiza y Formentera](ibiza-formentera.md) · [Cómo se trabaja una costa](como-se-trabaja.md)
 
 ![Un J/80 ante Cadaqués al amanecer](img/creus/portada.jpg)
 

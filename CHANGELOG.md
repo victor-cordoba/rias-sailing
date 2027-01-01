@@ -1,5 +1,18 @@
 # Historial de cambios
 
+## 0.46.0 · De la Costa Brava a Barcelona, y gente en las playas de Galicia
+
+- **Un mapa nuevo, la Costa Brava**, de las Medes a Palamós, con once salidas: las calas de Begur, Tamariu, Llafranc, Calella y Palamós. Está en **Ajustes > Salida > Mapa**, o [entra directo](https://sailing.victorcordoba.com/?mapa=brava).
+- **Y otro hasta Blanes, la Costa Brava Sur**, con trece salidas: S'Agaró, Sant Feliu, Tossa con sus murallas, Lloret y Blanes. [Entra directo](https://sailing.victorcordoba.com/?mapa=bravasur).
+- **Barcelona**, con doce salidas de Vilassar al Port Vell: la Barceloneta, el Hotel Vela, el Port Olímpic, el Fòrum y el Pont del Petroli, con la Sagrada Família al fondo. [Entra directo](https://sailing.victorcordoba.com/?mapa=barcelona).
+- **El Maresme**, con once salidas, diez puertos entre este mapa y el de Barcelona y el tren que pasa junto a la playa. [Entra directo](https://sailing.victorcordoba.com/?mapa=maresme).
+- **En la Costa Brava, más de 10.000 casas sobre su planta real**, los arcos y las barcas varadas de Calella, las casetas de Port Pelegrí, los faros de Sant Sebastià y Palamós y el Parador de Aiguablava.
+- **Gente en 538 playas de las Rías**, de Samil y Rodas a Silgar y A Lanzada, y en 19 de Formentera. Con sombrillas y bañistas.
+- **Cinco puertos que antes eran solo orilla**: Moaña, O Con, Bueu, Beluso y Punta Lagoa, con sus pantalanes y barcos.
+- **Barcos fondeados** ante San Martiño, Rodas, Barra, Liméns, Silgar y Beluso.
+- **Se elige entre 151 salidas** en los siete mapas.
+- La gente, casi todos los colores y las ventanas son inventados. Falta probarlo en un teléfono real; la vista de Moaña pesa más que antes.
+
 ## 0.45.0 · Bajo Rande desde la rueda
 
 - **[Cruza bajo el puente al atardecer](https://sailing.victorcordoba.com/?experiencia=rande)** en el Oceanis 34.1. Sales con las velas trabajando. Toma la rueda o mueve la mirada cuando quieras.

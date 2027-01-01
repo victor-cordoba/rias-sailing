@@ -18,7 +18,7 @@ from casas import cuerpos
 
 LADO = 1536
 # El vuelo de Baleares es más oscuro que el de Cataluña.
-LUZ = {'creus': 1.0, 'eivissa': 1.3}
+LUZ = {'creus': 1.0, 'eivissa': 1.3, 'brava': 1.0, 'bravasur': 1.0, 'maresme': 1.0, 'barcelona': 1.0}
 
 def tono(im, luz):
     """Contraste y color que el vuelo de mediodía pierde, sin quemar lo claro."""
@@ -78,9 +78,9 @@ def casas(m, lista, x0, z0, foto, azar):
             dado = azar.random()
             if t.get('building') in ('garage', 'shed', 'hut', 'service') or area < 45: pisos = 1
             elif t.get('building') in ('industrial', 'warehouse', 'retail', 'supermarket'): pisos = 2
-            elif t.get('building') in ('apartments', 'hotel'): pisos = (3 if m.nombre == 'creus' else 4) + (dado > .6)
+            elif t.get('building') in ('apartments', 'hotel'): pisos = (4 if m.nombre == 'eivissa' else 3) + (dado > .6)
             elif area > 420: pisos = 2 + (dado > .4) + (dado > .8)
-            else: pisos = 1 + (dado > .42) + (dado > (.8 if m.nombre == 'creus' else .93))
+            else: pisos = 1 + (dado > .42) + (dado > (.93 if m.nombre == 'eivissa' else .8))
         alto = min(60, 3 * pisos + .5 + azar.random() * .5)
         for x, z, u, v, g, _ in cuerpos(e / k + .5 / k, f / k + .5 / k):
             if min(u, v) < 2.5: continue
@@ -110,7 +110,7 @@ def copas(m, bosques, foto, r, tierra, casa, azar):
             a, e = min(2047, int(z[j, i] / 2)), min(2047, int(x[j, i] / 2))
             if (tierra[a, e] < 800) == bool(lejos) or r[a, e] < 1.2: continue
             # Fuera del pinar, matorral y olivos bajos.
-            alto = (azar.uniform(5, 10) if b[j, i] > .5 else azar.uniform(3, 5.5)) * (.75 if m.nombre == 'creus' else 1)
+            alto = (azar.uniform(5, 10) if b[j, i] > .5 else azar.uniform(3, 5.5)) * (1 if m.nombre == 'eivissa' else .75)
             sal.append((x[j, i], z[j, i], alto, l[j, i], t[j, i] / paso ** 2, lejos))
     azar.shuffle(sal)
     # Una tesela no lleva más de lo que lleva la más poblada de la ría.
@@ -137,8 +137,8 @@ def tesela(m, d, t):
     l.sort(key=lambda p: (int(p[1] // 512), int(p[0] // 512)))
     b = bytearray(b'CAS1' + struct.pack('<I', len(l)))
     for x, z, w, e, a, h, (R, G, B) in l:
-        b += struct.pack('<HHBBBBH', round(min(4095.9, x) * 10), round(min(4095.9, z) * 10), round(w * 2), round(e * 2),
-                         round(a / np.pi * 256) % 256, min(255, round(h * 4)), int(R) >> 3 << 11 | int(G) >> 2 << 5 | int(B) >> 3)
+        b += struct.pack('<HHBBBBH', round(min(4095.9, x) * 10), round(min(4095.9, z) * 10), max(1, min(255, round(w * 2))), max(1, min(255, round(e * 2))),
+                         round(a / np.pi * 256) % 256, max(1, min(255, round(h * 4))), int(R) >> 3 << 11 | int(G) >> 2 << 5 | int(B) >> 3)
     (m.salida / f'casas-{t}.bin').write_bytes(b)
     # Pinos
     def mascara(lista):

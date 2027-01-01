@@ -21,9 +21,16 @@ from shapely.strtree import STRtree
 import descarga
 from comun import MAPAS
 from creus_frontera import TESELAS, cotas, francia
-from plantas import limpia, parte
+from plantas import limpia, lotes, parte
 
 m, d = MAPAS['creus'], pathlib.Path(sys.argv[1])
+LISTAS = (*TESELAS, '1-0')
+# Alero más alto de un pueblo cuyos pinos tapan los tejados, en metros.
+TOPES = {}
+# Lo más alto que se lee en el LiDAR y que se levanta: en las ciudades hay torres.
+TECHO = (45, 30)
+# Pueblos donde OpenStreetMap dibuja manzanas enteras: se cortan en casas.
+MANZANAS = ()
 # x0, z0, x1, z1 de cada pueblo. Las mismas cajas están en src/creus-pueblos-site.ts.
 CAJAS = json.loads((pathlib.Path(__file__).parent / 'frontera-cajas.json').read_text())
 # Iglesia y hotel de Cerbère, estación, iglesia y cementerio de Portbou: src/creus-frontera.ts.
@@ -61,14 +68,16 @@ def baja(k):
         h = np.nan_to_num(cotas('IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.WGS84G', x0, z0, a, a))[:b] if a >= b else np.nan_to_num(cotas('IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.WGS84G', x0, z0, b, b))[:, :a]
         c = Image.open(io.BytesIO(francia('HR.ORTHOIMAGERY.ORTHOPHOTOS', m.caja(x0, z0, a, b), 2 * a, 2 * b, 'jpeg'))).convert('RGB')
     else:
-        from creus_norte import utm
+        import creus_norte
+        creus_norte.m = m  # Sin esto las alturas salen del mapa de Creus.
+        utm = creus_norte.utm
         from icgc import L, mosaico
         E, N = utm(*np.meshgrid(np.arange(x0, x1) + .5, np.arange(z0, z1) + .5)); q = lambda v: int(np.floor(v / L)) * L
         e0, n0, e1, n1 = q(E.min()), q(N.min()), q(E.max()) + L, q(N.max()) + L
         j, i = np.clip((n1 - N).astype(int), 0, n1 - n0 - 1), np.clip((E - e0).astype(int), 0, e1 - e0 - 1)
         s, t = (mosaico(v, e0, n0, e1, n1, d / f'icgc-pueblo-{k}-{v}.npy')[j, i] for v in ('suelo', 'todo'))
         h = np.nan_to_num(t - s); c = descarga.foto(m, x0, z0, a, b, 2 * a, 2 * b)
-    h = np.where((h < 0) | (h > 45), 0, h).astype('f4'); c = np.asarray(c); np.savez_compressed(f, h=h, c=c); return h, c
+    h = np.where((h < 0) | (h > TECHO[0]), 0, h).astype('f4'); c = np.asarray(c); np.savez_compressed(f, h=h, c=c); return h, c
 
 def dentro(p, x0, z0, s, forma):
     im = Image.new('1', (forma[1], forma[0])); ImageDraw.Draw(im).polygon([((x - x0) * s, (z - z0) * s) for x, z in p.exterior.coords], fill=1)
@@ -87,21 +96,21 @@ def pueblo(k, osm):
             if p.geom_type != 'Polygon' or p.area < 12: continue
             c = p.centroid
             if not (x0 < c.x < x1 and z0 < c.y < z1) or any(math.hypot(c.x - x, c.y - z) < r for x, z, r in APARTE): continue
-            plantas += [(r, q['id'] % 100000) for r in map(limpia, parte(p)) if r is not None and r.area > 9]
+            plantas += [(r, q['id'] % 100000) for s in parte(p) for r in map(limpia, lotes(s, dado) if k in MANZANAS and t['building'] not in ('apartments', 'hotel', 'church', 'public', 'school') else [s]) if r is not None and r.area > 9]
     arbol, casas = STRtree([p for p, _ in plantas]), []
     for p, n in plantas:
         h = alto[dentro(p, x0, z0, 1, alto.shape)]; h = h[h > 1.5]
         sube = float(np.percentile(h, 60)) if len(h) > 8 else 3.2 if p.area < 45 else 6
         # Una caseta al pie de un cortado toma la altura de la peña.
-        if p.area < 45: sube = min(sube, 4.5)
+        sube = min(sube, TOPES.get(k, 99), 4.5 if p.area < 45 else 99)
         c = p.representative_point(); f = foto[dentro(p, x0, z0, 2, foto.shape[:2])].astype('f4')
         if not len(f): f = np.array([[170, 130, 100]], 'f4')
-        luz = f @ np.array([.3, .6, .1]); f = f[(luz >= np.percentile(luz, 35)) & (luz <= np.percentile(luz, 90))]
+        luz = f @ np.array([.3, .6, .1]); g = f[(luz >= np.percentile(luz, 35)) & (luz <= np.percentile(luz, 90))]; f = g if len(g) else f
         color = np.median(f, 0); r = np.array(p.minimum_rotated_rectangle.exterior.coords); u, v = r[1] - r[0], r[2] - r[1]
         visto = VISTAS[k].get(n); paleta = PINTURA[k]; pared = visto or paleta[int(dado(c.x, c.y) * len(paleta))]
-        casas.append(dict(p=p, techo=tierra(k, c.x, c.y) + min(30, max(2.8, sube)), teja=color[0] - color[2] > 30, color=color, pared=pared, lados=(u, v) if np.hypot(*u) > np.hypot(*v) else (v, u)))
+        casas.append(dict(p=p, techo=tierra(k, c.x, c.y) + min(TECHO[1], max(2.8, sube)), teja=color[0] - color[2] > 30, color=color, pared=pared, lados=(u, v) if np.hypot(*u) > np.hypot(*v) else (v, u)))
     # Las que OpenStreetMap no dibuja siguen con la planta de las casas generales (faltan.py).
-    for t in (*TESELAS, '1-0'):
+    for t in LISTAS:
         b = (m.salida / f'casas-{t}.bin').read_bytes(); tx, tz = m.esquina(t)
         for o in range(8, len(b), 10):
             X, Z, w, e, g, h, c = struct.unpack_from('<HHBBBBH', b, o); x, z, g = tx + X / 10, tz + Z / 10, g * math.pi / 256
@@ -169,12 +178,12 @@ def suelo():
         return np.clip((im - q.mean(0)) * np.minimum(1, g.std(0) / q.std(0)) * 1.15 + g.mean(0), 0, 255)
     n.cotas, n.aerea, n.tono = cota, aerea, tono; n.roca(d, 'cerbere')
 
-def copas(osm):
+def copas(osm, casas='frontera.json'):
     """Quita las copas que el vuelo puso encima de una casa o de una vía."""
-    plantas = [Polygon([(q[5][i] / 10, q[5][i + 1] / 10) for i in range(0, len(q[5]), 2)]).buffer(1) for l in json.loads((m.salida / 'frontera.json').read_text()).values() for q in l]
+    plantas = [Polygon([(q[5][i] / 10, q[5][i + 1] / 10) for i in range(0, len(q[5]), 2)]).buffer(1) for l in json.loads((m.salida / casas).read_text()).values() for q in l]
     plantas += [LineString([(p[i] / 10, p[i + 1] / 10) for i in range(0, len(p), 2)]).buffer(3.5) for _, _, p in vias(osm)]
     arbol = STRtree(plantas)
-    for t in (*TESELAS, '1-0'):
+    for t in LISTAS:
         f = m.salida / f'arboles-{t}.bin'; b = f.read_bytes(); tx, tz = m.esquina(t); l = [b[o:o + 6] for o in range(8, len(b), 6)]
         def fuera(q):
             X, Z = struct.unpack_from('<HH', q); return not len(arbol.query(Point(tx + X / 10, tz + Z / 10), 'intersects'))

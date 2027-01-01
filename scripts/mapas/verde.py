@@ -14,10 +14,12 @@ from PIL import Image
 from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, maximum_filter
 from comun import MAPAS, TESELA
 
-LUZ = {'creus': 1.0, 'eivissa': 1.3}
+LUZ = {'creus': 1.0, 'eivissa': 1.3, 'brava': 1.0, 'bravasur': 1.0, 'maresme': 1.0, 'barcelona': 1.0}
 # Cadaqués, Port de la Selva, Montjoi, Jóncols y el norte de Formentera llevan sus propias copas.
-PROPIO = {'creus': [(-1180, -1730, 1100, 700), (-7640, -6464, -6300, -5200), (-4928, 3488, -3840, 4544), (-2752, 3392, -1728, 4288)], 'eivissa': [(600, 13600, 3300, 20800)]}
+PROPIO = {'creus': [(-1180, -1730, 1100, 700), (-7640, -6464, -6300, -5200), (-4928, 3488, -3840, 4544), (-2752, 3392, -1728, 4288)], 'eivissa': [(600, 13600, 3300, 20800)], 'brava': [], 'bravasur': [], 'maresme': [], 'barcelona': []}
 TOPE, MATAS = 15000, 13000
+# Lado del cuadro, en celdas de 2 m, donde cabe una copa: los pinares de Begur son cerrados.
+JUNTOS = {'creus': 7, 'eivissa': 7, 'brava': 5, 'bravasur': 5, 'maresme': 6, 'barcelona': 6}
 
 def orilla(m, d, t):
     """Metros hasta el mar en la tesela, cada 4 m."""
@@ -43,7 +45,7 @@ def tesela(q):
     # Cerca del mar, copa a copa; monte adentro, rodales.
     suave = gaussian_filter(v, 1.2) + azar.uniform(0, .05, v.shape)
     tupido = gaussian_filter((v > 2.5).astype('f4'), 5)
-    pico = (suave == maximum_filter(suave, 7)) & (suave > 1.5) & (maximum_filter(v, 3) > 2.8) & (mar < 700)
+    pico = (suave == maximum_filter(suave, JUNTOS[nombre])) & (suave > 1.5) & (maximum_filter(v, 3) > 2.8) & (mar < 700)
     alto = maximum_filter(v, 3)
     for j, i in zip(*np.nonzero(pico)): sal.append((mar[j, i] - 15 * alto[j, i], i, j, alto[j, i], 0, tupido[j, i] > .55))
     k = 14; n = 2048 // k; c = n * k; bloque = lambda a: a[:c, :c].reshape(n, k, n, k).transpose(0, 2, 1, 3).reshape(n, n, -1)
@@ -68,7 +70,7 @@ def tesela(q):
     verdor = f[..., 1] - np.maximum(f[..., 0] * .97, f[..., 2])
     oscuro = (luz < .80 * gaussian_filter(luz, 8)) & (luz < 112) & (f[..., 0] - f[..., 2] > 2) & (verdor > -7)
     # Matorral cerrado: oscuro todo él, sin contraste con lo de al lado.
-    oscuro |= (luz < (90 if nombre == 'creus' else 108)) & (f[..., 0] - f[..., 2] > 5) & (verdor > -5)
+    oscuro |= (luz < (108 if nombre == 'eivissa' else 90)) & (f[..., 0] - f[..., 2] > 5) & (verdor > -5)
     # La sombra de la orilla y el agua somera también son oscuras.
     agua = gaussian_filter(f[..., 2] - f[..., 0], 1) > -3
     bajo = libre & ~binary_dilation(agua & (mar < 60), iterations=3) & (v < 2.8) & ((v > .45) & (luz < 140) | oscuro) & (mar < 380)

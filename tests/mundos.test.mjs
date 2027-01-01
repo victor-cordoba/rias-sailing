@@ -3,6 +3,10 @@ import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
 import {creus} from '../src/world-creus.ts'
 import {eivissa} from '../src/world-eivissa.ts'
+import {brava} from '../src/world-brava.ts'
+import {bravasur} from '../src/world-bravasur.ts'
+import {maresme} from '../src/world-maresme.ts'
+import {barcelona} from '../src/world-barcelona.ts'
 import {worldOf,world,galicia,worlds} from '../src/world.ts'
 import {farField} from '../src/far-field.ts'
 import {edgeObstacles,legObstacles,legsOf,mooredObstacles,moor} from '../src/far-works.ts'
@@ -17,10 +21,10 @@ test('Sin elegir nada se navega en las Rías, y la dirección manda sobre lo gua
   assert.equal(worldOf('','creus'),'creus')
   assert.equal(worldOf('?mapa=eivissa','creus'),'eivissa')
   assert.equal(worldOf('?mapa=marte','basura'),'rias')
-  assert.equal(new Set(worlds.map(w=>w.id)).size,3)
+  assert.equal(new Set(worlds.map(w=>w.id)).size,7)
 })
 
-for(const far of [creus,eivissa])test('Mapa completo: '+far.name,async t=>{
+for(const far of [creus,eivissa,brava,bravasur,maresme,barcelona])test('Mapa completo: '+far.name,async t=>{
   const folder='geodata/'+far.id+'/'
   const field=await farField(new Uint8Array(await readFile(at(folder+'relieve.bin'))),await readFile(at(folder+'finos.txt'),'utf8'),
     await Promise.all((far.crags??[]).map(async c=>new Uint8Array(await readFile(at(folder+c.name+'.bin'))))),

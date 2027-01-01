@@ -4,9 +4,13 @@
 // One map per page load: changing it opens the page again.
 import {creus} from './world-creus.ts'
 import {eivissa} from './world-eivissa.ts'
+import {brava} from './world-brava.ts'
+import {bravasur} from './world-bravasur.ts'
+import {maresme} from './world-maresme.ts'
+import {barcelona} from './world-barcelona.ts'
 import type {FinePlace} from './far-fine.ts'
 
-export type WorldId='rias'|'creus'|'eivissa'
+export type WorldId='rias'|'creus'|'eivissa'|'brava'|'bravasur'|'maresme'|'barcelona'
 type Spot={x:number,z:number}
 export type Shore={
   id:WorldId,name:string,
@@ -59,7 +63,7 @@ export type Far=Shore&{
 
 const rias:Shore={id:'rias',name:'Rías de Galicia',sea:'Ría de Vigo',origin:{lat:42.244,lon:-8.728},
   bounds:{x:-22016,z:-14848,width:38912,depth:30720}}
-export const worlds:readonly Shore[]=[rias,creus,eivissa]
+export const worlds:readonly Shore[]=[rias,creus,eivissa,brava,bravasur,maresme,barcelona]
 export const worldKey='ria-mapa'
 const known=(id:unknown):id is WorldId=>worlds.some(w=>w.id===id)
 
@@ -76,7 +80,7 @@ function current():WorldId{
   return worldOf(location.search,location.search?null:stored)
 }
 const id=current()
-export const far:Far|undefined=id==='creus'?creus:id==='eivissa'?eivissa:undefined
+export const far:Far|undefined=([creus,eivissa,brava,bravasur,maresme,barcelona] as const).find(w=>w.id===id)
 export const world:Shore=far??rias
 export const galicia=!far
 /** Folder of the relief, photographs and lists of this map. */

@@ -765,3 +765,14 @@ En `codex/publicar-0-45` se unieron sobre `ffb74752` las ramas `codex/costa-vigo
 - **Galería**. [Fotos reales comparadas con dos versiones](docs/pruebas/galeria/0.44.0/). Vuelven a tomarse 61 fotos de cámara libre y 10 de las pantallas del juego. Las 71 imágenes sustituidas se conservaron y se cotejaron con `ffb74752`.
 - **WebGPU**. Verificados el arranque, 48 vistas, seis pasos del selector de tripulación y [15 escenarios con tres fotografías reales](docs/pruebas/0.45.0/costa/) a 844 × 390. El ensayo guarda el lienzo 3D sin depender de que Chromium lo incluya en la captura de botones. A 390 × 844, en ambos motores, se pudo pausar, elegir Amura y continuar en A Voadora con la palanca en punto muerto. Chromium 156 por software. Falta comprobar los dispositivos Apple reales.
 - **Siguiente paso**. Contrastar la huella y los recursos de la web después de publicar. Pasar el turno de publicación a navegación para la 0.46.0. En `codex/bajo-rande` se revisan [dos encuadres del ILCA](docs/pruebas/0.45.0/), el salto sobre la proa y el retrato con la vela cruzada. El nuevo volante, el limitador y la postura de las manos quedan en [la rama de Patrón](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-patron/docs/revisiones/voadora-patron) a la espera del visto bueno del propietario.
+
+### 1 de enero de 2027 · 0.46.0 · De la Costa Brava a Barcelona, y gente en las playas de Galicia
+
+Ramas unidas: `vida-galicia` (`308fe694`), `creus-sur-palamos` (`57cd043b`), `costa-brava-blanes` (`0bc6d377`) y `maresme-barcelona` (`e7592b31`), sobre la 0.45.0.
+
+- **Node**: 1.260 pruebas, tipos y compilación, con la 0.45.0 ya publicada, `128f3a8d`.
+- **WebGL por software**: diez suites de navegador enteras sobre la unión con Galicia y Palamós, y la salida desde la carta, `islas`, `cameras` y `fleet` repetidas con Blanes, el Maresme, Barcelona y los últimos cambios de velas y mar. `fleet.mjs` falla en este equipo al tocar la entrada de Fariña, que termina antes del toque; con la entrada pulsada desde el guion, pasa entera sobre la versión final.
+- **WebGPU por software**: Llafranc, Aiguablava, Cala s'Alguer, Rodas y Moaña con cámara libre, y el arranque de los cuatro mapas nuevos y de Vigo, sin errores.
+- **Sin probar**: iPhone, iPad y fluidez. Moaña es la vista que más sube de peso.
+
+Publicada a las 20:27 UTC en `0c0f07f5`. `/version.json` da 0.46.0 y `1205c48b3769`. De los 1.942 archivos de `dist`, 1.939 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Vigo, Barcelona y Tossa. Para volver atrás: la 0.45.0, `85cc3e0a`, huella `5b067e8f97d6`.

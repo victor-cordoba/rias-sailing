@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {maresme} from '../src/world-maresme.ts'
+import {barcelona} from '../src/world-barcelona.ts'
+import {farField} from '../src/far-field.ts'
+import {crowd} from '../src/beach-people.ts'
+import {unpack} from '../src/cadaques-houses.ts'
+import * as M from '../src/maresme-site.ts'
+import * as B from '../src/barcelona-site.ts'
+import * as MP from '../src/maresme-playas.ts'
+import * as BP from '../src/barcelona-playas.ts'
+
+// El Maresme y Barcelona, de la Tordera al puerto de Barcelona.
+for(const [far,site,sand,pads] of [[maresme,M,MP,M.maresmePads()],[barcelona,B,BP,B.barcelonaPads()]]){
+  const at=name=>new URL('../public/geodata/'+far.id+'/'+name,import.meta.url),json=async n=>JSON.parse(await readFile(at(n),'utf8'))
+  const field=await farField(new Uint8Array(await readFile(at('relieve.bin'))),await readFile(at('finos.txt'),'utf8'),
+    await Promise.all(far.crags.map(async c=>new Uint8Array(await readFile(at(c.name+'.bin')))))),{height}=field
+  const centre=h=>h.plan.reduce((s,p)=>[s[0]+p[0]/h.plan.length,s[1]+p[1]/h.plan.length],[0,0])
+
+  test(far.name+': los puertos a 2 m caen en la rejilla y traen su foto',async()=>{
+    for(const [i,c] of far.crags.entries()){
+      for(const v of [c.x,c.z,c.w,c.d])assert.ok(v%32===0,c.name)
+      const g=field.crags[i];assert.deepEqual([g.x0,g.z0,g.step],[c.x,c.z,2],c.name)
+      assert.ok((await readFile(at(c.name+'.webp'))).length>1000,c.name)
+    }
+  })
+  test(far.name+': cada pueblo lleva sus casas, con altura medida y en las cajas del guion',async()=>{
+    assert.deepEqual(JSON.parse(await readFile(new URL(`../scripts/mapas/${far.id}-cajas.json`,import.meta.url),'utf8')),site.towns)
+    for(const [name,list] of Object.entries(await json('pueblos.json'))){
+      const [a,b,c,d]=site.towns[name],all=list.map(unpack);assert.ok(all.length>=30,name)
+      for(const h of all){const [x,z]=centre(h);assert.ok(x>a-90&&x<c+90&&z>b-90&&z<d+90,name);assert.equal(h.sides.length,h.plan.length);assert.ok(h.top>1&&h.top<170,name)}
+      const spare=all.filter(h=>Math.abs(h.top-height(...centre(h))-6)<.35).length
+      assert.ok(spare<all.length*.3,`${name}: ${spare} de ${all.length}`)
+    }
+  })
+  test(far.name+': gente y sombrillas en la arena de cada playa, y bañistas en el agua',()=>{
+    for(const b of sand.beaches){
+      const {folk}=crowd(b,height),ashore=folk.filter(p=>!p.afloat)
+      assert.ok(ashore.length>=b.people*.5,`${b.name}: ${ashore.length} de ${b.people}`)
+      assert.ok(ashore.filter(p=>height(p.x,p.z)>0).length>ashore.length*.94,b.name)
+      for(const p of folk)if(p.afloat)assert.ok(!(height(p.x,p.z)>0),b.name)
+    }
+    const dry=sand.hauled.filter(([x,z])=>height(x,z)>.3).length
+    assert.ok(dry>sand.hauled.length*.85,`${dry} de ${sand.hauled.length}`)
+  })
+  test(far.name+': los edificios conocidos pisan tierra y nadie sale encima',()=>{
+    for(const p of pads){
+      assert.ok(height(p.x,p.z)>.5,`${p.x},${p.z}`)
+      for(const s of far.starts)assert.ok(Math.hypot(s.x-p.x,s.z-p.z)>60,s.name)
+    }
+  })
+  test(far.name+': los trenes están sobre la vía y los andenes, en tierra',async()=>{
+    const vias=await json('vias.json'),{andenes,torres}=await json('frente.json')
+    assert.ok(Object.values(vias).flat().length>10&&andenes.length>=20&&torres.length>=5)
+    for(const [x,z] of site.trains)assert.ok(height(x,z)>.5,`${x},${z}`)
+  })
+}

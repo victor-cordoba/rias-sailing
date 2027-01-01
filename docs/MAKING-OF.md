@@ -266,9 +266,28 @@ And 0.44.0, with both Mediterranean maps much larger:
 
 *Photo by [Jukka from HELSINKI, Finland](https://commons.wikimedia.org/?curid=59608636), 2016, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The [sail locker test](revisiones/rande-integracion/panol/) came out of a gallery shoot. The sixth sail change could leave the previous image on screen. Each material now keeps its two textures and updates the artwork on the sunlit and backlit sides.*
 
-[![1,208 commits, 33 pull requests, 61 releases, 1,201 automated tests, 76,621 lines of TypeScript and 104 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+### 0.46.0 · From the Costa Brava to Barcelona, and people on the beaches
 
-*Figures at the [test build](https://github.com/victor-cordoba/rias-sailing/tree/4a89f978). We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
+Víctor asked to carry on south along Catalonia, and for every place to show what you see in its photos.
+
+- **[The Costa Brava](localizaciones/costa-brava.md), on two maps of its own.** Stretching the Cap de Creus map would have asked more of the phone. One runs from the Medes to Palamós, the other on to Blanes. Between them there are over 10,000 houses on their real footprints and coves with one terrain point every 2 metres.
+- **[The Maresme and Barcelona](localizaciones/maresme-barcelona.md), on two more maps.** The buildings you recognise from the sea, such as the Hotel Vela or the three chimneys, have their own shape. The rest of the city comes from its real footprints. In the Maresme, the train runs right beside the sand.
+- **People on 538 beaches in the Rías.** A program looks for dry sand in the aerial photo and spreads people there. The game fills one stretch per frame as you approach, to avoid stutters.
+- **Harbours that were land.** In [Moaña](localizaciones/ria-de-vigo.md#moaña-o-con-y-punta-lagoa) and [Bueu](localizaciones/pontevedra.md#bueu-y-beluso) the terrain, with one point every 32 metres, covered the water inside the harbours. We had to dig them out before adding the pontoons.
+- **A height bug.** Almost three in four houses between L'Estartit and Palamós came out 6 metres tall, because the program was measuring with the coordinates of the map next door. We spotted it while building Blanes and measured them all again.
+- **Boats where the plane caught them.** The twelve off San Martiño sit where they were in the 2023 photo.
+
+| ![Real photo of Calella de Palafrugell](localizaciones/img/brava/calella-foto.jpg) | ![Calella in the game](localizaciones/img/brava/calella-juego.jpg) |
+| :---: | :---: |
+| Calella. Photo: [DagafeSQV](https://commons.wikimedia.org/wiki/File:Port_Bo_de_Calella_de_Palafrugell.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), cropped | In the game |
+| ![Rodas with people](localizaciones/img/cies/rodas-agua-juego.jpg) | ![Silgar with people](localizaciones/img/pontevedra/silgar-gente.jpg) |
+| Rodas | Silgar |
+| ![The Hotel Vela](localizaciones/img/litoral/vela-juego.jpg) | ![The Maresme train](localizaciones/img/litoral/tren.jpg) |
+| The Hotel Vela, Barcelona | The Maresme train |
+
+[![1,257 commits, 33 pull requests, 62 releases, 1,260 automated tests, 78,350 lines of TypeScript and 151 starting points](proceso/ui/cifras-en.svg)](../CHANGELOG.md)
+
+*Figures for 0.46.0. We counted releases in the changelog, lines in TypeScript files under `src/` and Node tests that passed on this revision.*
 
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
@@ -332,7 +351,7 @@ The same view in three layers. On the left, the triangles: the sea is a grid tha
 
 The full process is in [Geodata (Spanish)](../GEODATA.md).
 
-### From one ría to three maps
+### From one ría to seven maps
 
 ![Cadaqués at dawn, with a J/80 in front](localizaciones/img/creus/portada.jpg)
 

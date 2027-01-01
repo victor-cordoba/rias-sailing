@@ -266,9 +266,28 @@ Y la 0.44.0, con los dos mapas del Mediterráneo mucho más grandes:
 
 *Foto de [Jukka from HELSINKI, Finland](https://commons.wikimedia.org/?curid=59608636), 2016, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). El [ensayo del pañol](revisiones/rande-integracion/panol/) nació al rehacer la galería. En el sexto cambio de vela podía quedar en pantalla la foto anterior. Ahora cada material conserva sus dos texturas y cambia el dibujo de la cara al sol y de la cara a contraluz.*
 
-[![1.208 commits, 33 pull requests, 61 versiones, 1.201 pruebas automáticas, 76.621 líneas de TypeScript y 104 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+### 0.46.0 · De la Costa Brava a Barcelona, y playas con gente
 
-*Cifras de la [compilación de prueba](https://github.com/victor-cordoba/rias-sailing/tree/4a89f978). Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
+Víctor pidió seguir Cataluña hacia el sur y que en cada sitio saliera lo que se ve en las fotos.
+
+- **[La Costa Brava](localizaciones/costa-brava.md), en dos mapas aparte.** Alargar el de Cap de Creus habría cargado más el móvil. Uno va de las Medes a Palamós y el otro, hasta Blanes. Entre los dos hay más de 10.000 casas sobre su planta real y calas con un punto de relieve cada 2 metros.
+- **[El Maresme y Barcelona](localizaciones/maresme-barcelona.md), en otros dos mapas.** Los edificios que se reconocen desde el mar, como el Hotel Vela o las tres chimeneas, llevan su propia forma. El resto de la ciudad sale de su planta real. En el Maresme, el tren pasa junto a la arena.
+- **Gente en 538 playas de las Rías.** Un programa busca la arena seca en la foto aérea y ahí reparte a la gente. El juego llena un tramo en cada fotograma al acercarse, para no dar tirones.
+- **Dársenas que eran tierra.** En [Moaña](localizaciones/ria-de-vigo.md#moaña-o-con-y-punta-lagoa) y [Bueu](localizaciones/pontevedra.md#bueu-y-beluso) el relieve, con un punto cada 32 metros, tapaba el agua de los puertos. Hubo que vaciarlas antes de poner los pantalanes.
+- **Un fallo de alturas.** Casi tres de cada cuatro casas, entre L'Estartit y Palamós, salían de 6 metros, porque el programa medía con las coordenadas del mapa de al lado. Se vio al hacer Blanes y se volvieron a medir todas.
+- **Barcos donde los pilló el avión.** Los doce de San Martiño están en el sitio que tenían en la foto de 2023.
+
+| ![Foto real de Calella de Palafrugell](localizaciones/img/brava/calella-foto.jpg) | ![Calella en el juego](localizaciones/img/brava/calella-juego.jpg) |
+| :---: | :---: |
+| Calella. Foto: [DagafeSQV](https://commons.wikimedia.org/wiki/File:Port_Bo_de_Calella_de_Palafrugell.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), recortada | En el juego |
+| ![Rodas con gente](localizaciones/img/cies/rodas-agua-juego.jpg) | ![Silgar con gente](localizaciones/img/pontevedra/silgar-gente.jpg) |
+| Rodas | Silgar |
+| ![El Hotel Vela](localizaciones/img/litoral/vela-juego.jpg) | ![El tren del Maresme](localizaciones/img/litoral/tren.jpg) |
+| El Hotel Vela, en Barcelona | El tren del Maresme |
+
+[![1.257 commits, 33 pull requests, 62 versiones, 1.260 pruebas automáticas, 78.350 líneas de TypeScript y 151 salidas](proceso/ui/cifras-es.svg)](../CHANGELOG.md)
+
+*Cifras de la 0.46.0. Contamos las versiones del historial, las líneas de los archivos TypeScript de `src/` y las pruebas de Node que pasaron en esa revisión.*
 
 📒 **[Todos los commits, uno a uno](proceso/commits.md)** · [Historial de versiones](../CHANGELOG.md)
 
@@ -330,13 +349,13 @@ La misma vista en tres capas. A la izquierda, los triángulos: el mar es una rej
 
 El proceso completo está en [Geodatos](../GEODATA.md).
 
-### De una ría a tres mapas
+### De una ría a siete mapas
 
 ![Cadaqués al amanecer, con un J/80 delante](localizaciones/img/creus/portada.jpg)
 
 La costa creció hacia el norte hasta Corrubedo y después saltó al Mediterráneo. Se trabajó por zonas a la vez, con una tarea para cada tramo y otra que las juntaba. El método fue el mismo: relieve medido, foto aérea, construir encima y comparar con fotos reales.
 
-- En Galicia, las casas salen de las alturas que midió el avión. En Creus e Ibiza, de las plantas de OpenStreetMap, con la altura del IGN.
+- En Galicia, las casas salen de las alturas que midió el avión. En Creus, la Costa Brava e Ibiza, de las plantas de OpenStreetMap, con la altura del IGN.
 - La roca del Cap de Creus tiene un punto cada 2 metros, gracias a un LiDAR del Institut Cartogràfic i Geològic de Catalunya.
 - Las bateas las busca un programa en la foto aérea. Las dudosas se miraron una a una.
 
