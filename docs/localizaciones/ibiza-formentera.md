@@ -4,11 +4,11 @@
 
 ![Un J/80 navega hacia Es Vedrà con la puesta de sol](img/eivissa/portada.jpg)
 
-El segundo mapa del Mediterráneo: veinticuatro salidas, de Portinatx al cap de Barbaria.
+El segundo mapa del Mediterráneo: veintiocho salidas, de Portinatx al cap de Barbaria.
 
 **Entrar:** en **Ajustes → Salida → Mapa**, o directo con [?mapa=eivissa](https://sailing.victorcordoba.com/?mapa=eivissa).
 
-[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [La costa de poniente](#la-costa-de-poniente) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
+[Es Vedrà](#es-vedrà) · [Cala Comte y Sant Antoni](#cala-comte-y-sant-antoni) · [La costa de poniente](#la-costa-de-poniente) · [La costa de tramuntana](#la-costa-de-tramuntana) · [Dalt Vila y el puerto](#dalt-vila-y-el-puerto) · [Benirràs, Tagomago y sa Conillera](#benirràs-tagomago-y-sa-conillera) · [Ses Salines](#ses-salines) · [Es Freus](#es-freus) · [Formentera](#formentera) · [El sur de Formentera](#el-sur-de-formentera)
 
 ## Es Vedrà
 
@@ -69,6 +69,32 @@ El segundo mapa del Mediterráneo: veinticuatro salidas, de Portinatx al cap de 
 Cala Salada tiene su casa rosa, los muelles bajos de piedra y los barcos fondeados; Cala Codolar, sus cuevas, y los varaderos, raíles sobre traviesas con su carro. En las playas hay gente de pie, tumbada y en el agua, salvo de noche y con tormenta. Son figuras genéricas. Las fachadas que no salen en las fotos, el fondo de las cuevas y el reparto de la gente son decorado.
 
 **Qué falta.** Los chiringuitos.
+
+## La costa de tramuntana
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/serra-foto.jpg"><img src="img/eivissa/serra-foto.jpg" alt="Foto real: stavros1, CC BY 3.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Cala_d_en_Serra_31_May_2012.JPG">stavros1</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/serra-juego.jpg"><img src="img/eivissa/serra-juego.jpg" alt="Cala d’en Serra, en el juego"></a><br><sub>Cala d’en Serra, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/miquel-foto.jpg"><img src="img/eivissa/miquel-foto.jpg" alt="Foto real: A.Savin, Licencia Arte Libre. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Ibiza_Sant_Joan_bay_asv2023-04_img1.jpg">A.Savin</a>, <a href="https://artlibre.org/licence/lal/en/">Licencia Arte Libre</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/miquel-juego.jpg"><img src="img/eivissa/miquel-juego.jpg" alt="Port de Sant Miquel, en el juego"></a><br><sub>Port de Sant Miquel, en el juego</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="img/eivissa/vicent-foto.jpg"><img src="img/eivissa/vicent-foto.jpg" alt="Foto real: Josi, CC BY 4.0. Recortada y reducida"></a><br><sub>Foto real: <a href="https://commons.wikimedia.org/wiki/File:Playa_de_San_Vicente.jpg">Josi</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Recortada y reducida</sub></td>
+<td width="50%" valign="top"><a href="img/eivissa/vicent-juego.jpg"><img src="img/eivissa/vicent-juego.jpg" alt="Cala Sant Vicent, en el juego"></a><br><sub>Cala Sant Vicent, en el juego</sub></td>
+</tr>
+<tr>
+<td width="100%" valign="top"><a href="img/eivissa/portitxol.jpg"><img src="img/eivissa/portitxol.jpg" alt="Los varaderos de Es Portitxol"></a><br><sub>Los varaderos de Es Portitxol</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** La franja de relieve de 2 metros sigue desde el cap des Mossons hasta Cala Sant Vicent: Es Portitxol, Port de Sant Miquel, Cala Xarraca, s’Illot des Renclí, Portinatx, Cala d’en Serra y Punta Grossa. Los varaderos, las barcas en raíles, los muelles pequeños y las terrazas de los hoteles de Sant Miquel están donde se ven en la ortofoto de 2023. El hotel que quedó a medias en Cala d’en Serra está en estructura.
+
+**Qué es supuesto.** La roca de menos de 20 metros, las puertas y colores de los varaderos, los balcones, los huecos del hotel a medias, el alzado del faro viejo de Punta Grossa y la gente de las playas.
+
+**Qué falta.** El pinar es bastante más espeso en la realidad, sobre todo en Cala Sant Vicent. Faltan ahí la fila de varaderos rojizos del extremo norte de la playa y, en todas, los chiringuitos.
 
 ## Dalt Vila y el puerto
 

@@ -20,6 +20,8 @@ export type FinePlace={name:string,
   pale:readonly [number,number,number],warm:readonly [number,number,number],
   /** How much of the gentle ground is sand or bare earth. */
   sand?:boolean,
+  /** Sand on the level shore under walls of grey limestone. */
+  beach?:boolean,
   /** Undergrowth of a pine wood between the trees, in place of bare earth. */
   wood?:boolean,
   /** A rock with hardly a plant on it. */
@@ -170,7 +172,7 @@ export function fineSquares(scene:T.Scene,g:Grid,{geometry,indices,material}:Ret
 const datum=uniform(0)
 /** Limestone: pale grey with pink and ochre stains, dark in the clefts,
  *  scrub on the ledges and a bleached foot over a thin dark waterline. */
-export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand'|'wood'|'bare'>,sky:T.Color){
+export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand'|'beach'|'wood'|'bare'>,sky:T.Color){
   const m=new T.MeshStandardNodeMaterial({map,roughness:.96})
   const q=positionLocal,n=normalLocal,photo=materialColor.rgb
   const light=photo.dot(vec3(.3,.6,.1))
@@ -191,7 +193,7 @@ export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand
   const rock=mix(vec3(...place.pale),vec3(...place.warm),stain).mul(tint).mul(.86)
   // Pale level ground by the water is sand: the relief of the rock fades there.
   const beach=smoothstep(.992,.972,n.y).oneMinus().mul(smoothstep(.24,.36,light)).mul(smoothstep(4.5,2.2,q.y))
-  m.normalNode=bentNormal(place.sand?bend.mul(beach.mul(.85).oneMinus()):bend)
+  m.normalNode=bentNormal(place.sand||place.beach?bend.mul(beach.mul(.85).oneMinus()):bend)
   // The photograph knows the gentle ground: its light and where scrub grows.
   // On a wall it is a smear or a shadow, so scrub follows the ledges.
   const tuft=mix(wall(monte,46,46),ground(monte,46),flat).b,small=mix(wall(monte,15,15),ground(monte,15),flat).b
@@ -207,12 +209,13 @@ export function limestone(map:T.Texture,place:Pick<FinePlace,'pale'|'warm'|'sand
   const tide=mix(vec3(1),vec3(.34,.31,.24),damp)
   const stone=mix(dry.mul(washed),leaf,bush.mul(.92)).mul(shade).mul(tide)
   let colour=vec3(stone)
-  if(place.sand){
+  if(place.sand||place.beach){
     // Dry sand, darker where it is wet.
     const earth=photo.mul(place.wood?mix(vec3(.70,.61,.48),vec3(.40,.47,.25),smoothstep(5,11,q.y).mul(smoothstep(.62,.40,light))):vec3(.70,.61,.48)).mul(ground(roca,23).b.mul(.5).add(.62))
     const soil=(place.wood?smoothstep(.66,.84,n.y):smoothstep(.86,.96,n.y)).mul(grown.oneMinus())
     const wet=smoothstep(.15,.7,q.y.sub(datum)).oneMinus(),{grain}=groundGrain()
-    colour=mix(mix(colour,earth.mul(grain.b.mul(1.3).add(1)),soil.mul(place.wood?.9:.75)),mix(vec3(.68,.595,.455),vec3(.46,.38,.27),wet).mul(grain.r.mul(.42).add(1)),beach)
+    const inland=place.sand?mix(colour,earth.mul(grain.b.mul(1.3).add(1)),soil.mul(place.wood?.9:.75)):colour
+    colour=mix(inland,mix(vec3(.68,.595,.455),vec3(.46,.38,.27),wet).mul(grain.r.mul(.42).add(1)),beach)
   }
   m.colorNode=colour.max(.004)
   // Sunlit ground and sea warm the faces in the shade, as on the houses.
