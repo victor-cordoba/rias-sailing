@@ -88,3 +88,11 @@ El [mapa de cobertura de Vigo](../public/geodata/rias-ladera.webp) se genera a p
 - El [generador](../scripts/costa/relieve/rias-ladera.mjs) lee 36 pares de teselas. Agrupa 103.902 cuerpos edificados y 339.859 grupos de copas. Son las formas que se extrajeron del vuelo de alturas de 2009–2010 y la ortofoto de 2023. Un grupo puede contener varios árboles.
 - Cada píxel representa 32 m. La primera fila mira al norte. Rojo para tejados, verde para copas, azul para la zona con inventario. Es una estimación visual de la cubierta del suelo. Las fechas distintas de los vuelos y el tamaño de la celda impiden identificar una parcela o contar viviendas.
 - Para regenerarlo con Node 24 y FFmpeg, ejecutar `node scripts/costa/relieve/rias-ladera.mjs`. La comprobación compara los tres canales antes de escribir y después de decodificar el WebP sin pérdida. El fichero de 1024 × 1024 ocupa 277.366 bytes.
+
+## La cal, las placas y el agua de Salgueirón
+
+[![Frente de las naves desde el dique, con las manchas de la cubierta y las dos caídas en el muro](revisiones/cangas-salgueiron/salgueiron-real.jpg)](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg)
+
+[Cangas. Galiza-55](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg), Luis Miguel Bugallo Sánchez (Lmbuga), 12 de junio de 2013, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Imagen reducida. El detalle del muro se reproduce recortado con la misma licencia en [Las dos caídas](revisiones/cangas-salgueiron/desagues/). Ahí están también las ortofotos PNOA de 2014, 2017 y 2023 del Instituto de Estudos do Territorio y sus condiciones. La foto documenta una descarga histórica. La espuma y su movimiento se calculan en el juego.
+
+[Plastered Wall 03](https://polyhaven.com/a/plastered_wall_03), de Rob Tuytel, y [Corrugated Iron 02](https://polyhaven.com/a/corrugated_iron_02), de Sergej Majboroda y Jenelle van Heerden, [CC0](https://polyhaven.com/license). En `public/geodata/salgueiron-*.webp` se guardan cuatro mapas derivados, 63.470 bytes en total. [Tratamiento, escala y capturas](revisiones/cangas-salgueiron/acabado/). El [generador](../scripts/costa/cangas-salgueiron.mjs) conserva la huella de cada original.

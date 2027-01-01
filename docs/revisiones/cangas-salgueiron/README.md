@@ -6,6 +6,8 @@ Desde la salida de Cangas, mira al **296°** con los prismáticos. Entre el arra
 
 [Cangas. Galiza-55](https://commons.wikimedia.org/wiki/File:Cangas._Galiza-55.jpg), de Luis Miguel Bugallo Sánchez (Lmbuga), 12 de junio de 2013. Copia reducida a 795 × 530 bajo [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
+[Revoco y placas de cubierta](acabado/) · [Las dos salidas con la marea](desagues/) · [Las viviendas tras el muelle](casas/)
+
 ## De la foto a la cubierta
 
 | Antes | Ahora |

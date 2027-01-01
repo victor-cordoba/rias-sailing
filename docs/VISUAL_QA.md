@@ -57,6 +57,13 @@ Revisión del 1 de enero de 2027 en `codex/bajo-rande`. Los tiempos de una **esc
 
 La revisión de movimiento y luz de los cuatro segundos se hizo sobre hojas de contacto de los 96 fotogramas y recortes. El sonido se midió en la señal. La [comparativa con fotos reales](revisiones/rande-inmersion/#mirar-desde-abajo) muestra qué luz se buscaba.
 
+## Bajo las naves de Cangas
+
+| Instante | Observación y causa | Cambio y versión | Evidencia y estado |
+| --- | --- | --- | --- |
+| 27 s, lateral de la galería | Con el nuevo revoco, un muro que coincidía con el límite de dos acabados alternaba de textura. | Se ocultó el cambio 35 mm detrás de la bajante en `110e68d4`. | [Foto, recortes y materiales](revisiones/cangas-salgueiron/acabado/). Comprobadas tres cámaras y las cuatro descargas de proximidad. |
+| 27 a 27,3 s, a 4,5 m del muro | Las dos manchas claras de la foto de 2013 faltaban y las bocas quedaban desplazadas. | Se contrastaron tres vuelos. La escorrentía de `0b4bb609` busca el primer cruce de su trayectoria con la ola o el talud. | [Instantes, marea y cielo](revisiones/cangas-salgueiron/desagues/). Ocho vistas conjuntas por motor a 960 × 640 sin avisos. Queda visible el cambio de pendiente en el plano más corto. |
+
 ## Cómo repetirlo
 
 Ejecutar en dos directorios vacíos desde la raíz, con Node 24, las dependencias de `npm ci` y la ruta del navegador en `CHROME_PATH`. Se puede añadir el nombre de una o varias vistas al final.
