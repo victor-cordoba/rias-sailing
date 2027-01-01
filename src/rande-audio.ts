@@ -2,9 +2,10 @@ import {approach,roadDistance} from './approach.ts'
 import {rande} from './navigation.ts'
 import {roadLength,roadTraffic,roadY,trafficX} from './rande-traffic.ts'
 import {sound} from './storm.ts'
+import {earMix} from './submarina-audio.ts'
 import {galicia} from './world.ts'
 
-export type RandeListener={x:number,z:number,y?:number,waterLevel?:number,interior?:boolean,submerged?:boolean}
+export type RandeListener={x:number,z:number,y?:number,waterLevel?:number,interior?:boolean,submerged?:boolean,depthBelowWave?:number}
 const rad=Math.PI/180,sa=Math.sin(rande.bearing*rad),ca=Math.cos(rande.bearing*rad)
 const half=roadLength/2
 const lanes=Array.from(new Set(roadTraffic.map(car=>car.z)),z=>roadTraffic.filter(car=>car.z===z))
@@ -47,7 +48,7 @@ export function randeField(time:number,sight:number,ear?:RandeListener){
   const drop=inner+(2-inner)*fade((off-8)/10)
   const ceiling=roadY-drop+approach(u,0).rise,clearance=ceiling-y
   const cover=fade((44-off)/32)*fade(clearance/8)*fade((half-Math.abs(u))/40)
-  const transmission=ear.submerged ? .1 : ear.interior ? .48 : 1
+  const transmission=ear.submerged ? .1 : Math.min(ear.interior ? .48 : 1,1-.9*earMix(ear.depthBelowWave))
   // Sumar potencias por carril limita el coste a seis voces y evita saltos
   // de posición cuando cambia el vehículo más cercano.
   const voices=lanes.map(lane=>{

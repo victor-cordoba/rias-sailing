@@ -180,6 +180,7 @@ export async function makeScene(){
   // Lids over cockpits and cabins keep it out of the boats.
   sea.renderOrder=seaOrder
   let dive:ReturnType<typeof belowWater>|undefined
+  let depthBelowWave:number|undefined
   sea.add(optics.target)
   scene.add(sea)
   // Shade of bridges and other vessels. Everything else is solved per pixel.
@@ -712,6 +713,9 @@ export async function makeScene(){
     }
     const emerge=atSea!==undefined&&gap<.10
       ?(dive??=belowWater(scene,sea,surface,sun))({camera,level,height:atSea,time:s.time,swell}):undefined
+    // Sample before restoring the camera. In shoal water the eye may
+    // have been raised to clear the charted bottom.
+    depthBelowWave=atSea===undefined?undefined:atSea-camera.position.y
     const ev=renderer.toneMappingExposure
     if(lensGate)renderer.toneMappingExposure=ev*lensGate.gain
     try{renderer.render(scene,camera)}finally{
@@ -729,6 +733,7 @@ export async function makeScene(){
   // Audio tracks the final eye, including a glance, roll and tide. Avoid
   // allocating a fresh listener and copying coordinates on every frame.
   const listener={get x(){return camera.position.x},get y(){return camera.position.y},
-    get z(){return camera.position.z},get waterLevel(){return tide.level}}
+    get z(){return camera.position.z},get waterLevel(){return tide.level},
+    get depthBelowWave(){return depthBelowWave}}
   return {renderer,scene,listener,lookUnderBridge,viewfinder,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }

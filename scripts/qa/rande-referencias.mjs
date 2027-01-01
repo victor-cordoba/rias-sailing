@@ -24,7 +24,11 @@ if(INMERSION==='1'){
     // que pasa bajo el ojo. Hora, casco y eje de visión no cambian.
     const mm=(process.env.ALTURAS??'150 60 36 34 24 14 6 1 -1 -6 -14 -24 -34 -36 -60 -150').split(/\s+/).map(Number)
     assert.ok(mm.length>1&&mm.length<=300&&mm.every(n=>Number.isFinite(n)&&Math.abs(n)<=3000))
-    mm.forEach((offset,i)=>{shots['agua-'+String(i).padStart(3,'0')]={...under,sobreOla:offset/1000}})
+    const fps=Number(process.env.TOMA_FPS??0)
+    assert.ok(fps===0||fps>=1&&fps<=120)
+    mm.forEach((offset,i)=>{
+      shots['agua-'+String(i).padStart(3,'0')]={...under,sobreOla:offset/1000,segundos:27+(fps?i/fps:0)}
+    })
   }else for(const [id,overrides] of Object.entries(water))shots[id]={...under,...overrides}
 }
 const [out,...names]=process.argv.slice(2)
@@ -166,7 +170,8 @@ try{
       // Read within the render tick. The WebGPU canvas may be cleared after presentation.
       const image=save?env.canvas.toDataURL('image/jpeg',.94):undefined
       if(cam.far!==58000||env.scene.fogNode!==fog||env.scene.getObjectByName('Inmersión')?.visible)throw Error('No se ha recuperado la cámara al salir del agua')
-      return {image,...frame,seabed:save?groundAt(cam.position.x,cam.position.z,env.tide.level):undefined,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
+      return {image,...frame,depthBelowWave:shot.sobreOla===undefined?undefined:env.listener.depthBelowWave,
+        seabed:save?groundAt(cam.position.x,cam.position.z,env.tide.level):undefined,sim:s.time,utc:instant,boat:s.boat,hull:[s.x,s.z],heading:s.heading,heel:s.heel,
         wind:w.wind,from:w.from,sheet:w.sheet,level:env.tide.level,tiles:env.loaded(),homes:census(),canopy:save?canopy():undefined,stats:env.stats(),
         waiting:(onboard||bow)&&bodyPending(face),lod:terminal?.getCurrentLevel(),
         finish:terminal?.getObjectByName('Cajones')?.material?.type}
@@ -207,12 +212,14 @@ try{
       return window.capture(true)
     })
     assert.ok(!info.waiting,'Falta la malla del navegante en '+name)
+    if(shot.sobreOla!==undefined&&(info.depthBelowWave!==undefined||+process.env.TOMA_FPS>0))
+      assert.ok(Math.abs(shot.sobreOla+info.depthBelowWave)<.00001,'El oído de la cámara no sigue la ola')
     if(COTO==='1'){
       assert.equal(new Set(maps).size,5)
       assert.equal(maps.length,5,'Un mapa se descargó dos veces')
       assert.equal(info.finish,'MeshStandardNodeMaterial')
     }
-    await rendered(page,join(out,name+'.jpg'),image)
+    await rendered(page,join(out,name+'.jpg'),image,shot.sobreOla!==undefined)
     await writeFile(join(out,name+'.json'),JSON.stringify({name,revision,pending,renderer,width,height,
       quality:+CALIDAD,shot,warmup,...info,maps,warnings,errors},null,2)+'\n')
     console.log(name,info.stats,info.homes,info.eye.map(n=>n.toFixed(2)).join(','),info.finish)

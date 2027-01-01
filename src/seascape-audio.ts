@@ -4,6 +4,7 @@ import type {GameSound} from './audio-output.ts'
 import type {Visit} from './arroaces.ts'
 import {sound as speedOfSound,squall,strike} from './storm.ts'
 import {randeAudio,type RandeListener} from './rande-audio.ts'
+import {waterHearing} from './submarina-audio.ts'
 
 // Paisaje sonoro sintético. El reloj de audio evita agudos al acelerar el paseo.
 export function mix(ctx:AudioContext,out:AudioNode){
@@ -16,7 +17,7 @@ export function mix(ctx:AudioContext,out:AudioNode){
     node.connect(master)
     node.connect(hull)
   }
-  let connected=false
+  const hearing=waterHearing(ctx,master,out)
   const guest=gasparPlayer(ctx,master),song=gasparTrack(ctx,out,.62)
   const noise=ctx.createBuffer(2,ctx.sampleRate*5,ctx.sampleRate)
   for(let channel=0;channel<2;channel++){
@@ -184,13 +185,10 @@ export function mix(ctx:AudioContext,out:AudioNode){
   let next=ctx.currentTime+2.3,last=-1
   function play(volume:number,speed:number,wind:number,time:number,gust?:number,sight=0,ear?:RandeListener){
     const t=ctx.currentTime
-    if(!connected){
-      master.connect(out)
-      connected=true
-    }
     if(!ear)passage.stop()
     if(t-last<.05)return
     last=t
+    hearing.update(ear?.depthBelowWave)
     if(ear)passage.update(time,sight,ear)
     const surge=.5+.3*Math.sin(time*2*Math.PI/7.6)+.2*Math.sin(time*2*Math.PI/5.3)
     const breeze=Math.min(1,wind/25),run=Math.min(1,Math.abs(speed)/9)
@@ -292,8 +290,7 @@ export function mix(ctx:AudioContext,out:AudioNode){
     strike=undefined
     master.gain.cancelScheduledValues(ctx.currentTime)
     master.gain.setValueAtTime(0,ctx.currentTime)
-    if(connected)master.disconnect()
-    connected=false
+    hearing.clear()
     last=-1
   }
   return {play,engine,mute,knock,splash,guest,song,horn,thunder}
