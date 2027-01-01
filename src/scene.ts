@@ -49,6 +49,7 @@ import {countdown,type Regatta} from './regatta.ts'
 import {boatLocker,placeHull,type Cloth} from './player-boat'
 import {fleet,wheelDelta,type BoatId} from './fleet'
 import {lens,pinchRatio} from './lens'
+import {randeGaze} from './bajo-rande.ts'
 import {bridgeLight} from './bridge-light'
 import {nightLights,townLamps} from './night-lights.ts'
 import {nightfall,skyShare,sunShare,sunward} from './daylight.ts'
@@ -251,7 +252,9 @@ export async function makeScene(){
     return true
   }
   let orbit=0,pitch=0,looking=false,drag:number|undefined,lastX=0,lastY=0
-  function orient(angle=0,elevation=0){orbit=angle*rad;pitch=elevation*rad;drag=undefined}
+  let passing=false
+  function lookUnderBridge(){passing=!calm}
+  function orient(angle=0,elevation=0){passing=false;orbit=angle*rad;pitch=elevation*rad;drag=undefined}
   const seatOffset=(id:BoatId)=>id==='cat16'?.86:id==='ilca'?.44:id==='oceanis'?.99:.76
   const chaseDistance=(id:BoatId)=>Math.max(20,12/camera.aspect)*(id==='cat16'?.758:id==='ilca'?.6:id==='oceanis'?1.36:1)
   const viewOffset=(id:BoatId,onboard:boolean)=>onboard?0:Math.atan2(5,chaseDistance(id))
@@ -322,6 +325,7 @@ export async function makeScene(){
     }
     // Off the tiller or the wheel, the same finger looks around.
     // In the tacking lesson the tiller is behind the eye.
+    passing=false
     looking=!inspect||lesson||!touchHelm(e)
     if(target){
       target=undefined
@@ -490,6 +494,11 @@ export async function makeScene(){
     if(mark&&buoyY!==undefined)marker.position.set(mark.x,buoyY,mark.z)
     // Increase depth precision for the island ridges at 8–16 km. Leave
     // the close clipping plane inside the cockpit only in first person.
+    if(passing){
+      const gaze=atWheel&&Math.abs(helm)<.01&&randeGaze(s)
+      if(gaze){orbit=gaze.orbit;pitch=gaze.pitch}
+      else passing=false
+    }
     const wheel=atWheel&&captain
       ?wheelEyes(captain.p,camera.aspect,orbit,pitch,eyeHeight):undefined
     const near=wheel?.near??(s.capsize ? .12 :portrait?.06:rigView?.035:magnified?2:onboard?(active==='j80'?.16:.07):closeUp?.28:1.4)
@@ -679,5 +688,9 @@ export async function makeScene(){
   }
   let triangles=0,calls=0
   const stats=()=>Math.round(triangles/1000)+'k triángulos · '+calls+' dibujos · '+renderer.info.memory.textures+' texturas'
-  return {renderer,scene,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
+  // Audio tracks the final eye, including a glance, roll and tide. Avoid
+  // allocating a fresh listener and copying coordinates on every frame.
+  const listener={get x(){return camera.position.x},get y(){return camera.position.y},
+    get z(){return camera.position.z},get waterLevel(){return tide.level}}
+  return {renderer,scene,listener,lookUnderBridge,seaGrid:{water,surfaceY},draw,onScreen,seen,heavens,film,viewState,aim,tide,changeHullView,windInView:(from:number)=>windDial(from,camera.matrixWorld.elements),eyeHeight:()=>eyeY+boat.position.y,canvas,helmView,stats,stands:woods.count,change,detailAt,loaded,quality,finer,land,photos,orient,ferry,nearby,mist:weather.bank,obstacles:portObstacles,backend:'isWebGPUBackend' in renderer.backend?'WebGPU':'WebGL 2',adrift}
 }
