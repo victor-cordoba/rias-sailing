@@ -6,7 +6,7 @@ import './settings.css'
 import {settingsControls} from './settings'
 import {nominalSwell,setSwellShare,swellShare} from './swell.ts'
 import {nightName} from './firmament-tour.ts'
-import {controlsFor,nowIn,readReport,reportFile,strongest,wordsFor,type Report} from './real-weather.ts'
+import {areaAt,areas,controlsFor,easeWind,nowIn,readReport,reportFile,seaFor,strongest,wordsFor,type Report} from './real-weather.ts'
 import {picture} from './places'
 import './tours.css'
 import './dashboard.css'
@@ -20,7 +20,7 @@ import {racePanel} from './race-panel'
 import {compare,ghostAt,ghostKey,logbook,readGhost,trail} from './logbook'
 import {replayBar} from './replay'
 import {departureProblem} from './chart-travel'
-import {breeze,countdown,lineUp,raceLog,score as scoreRace,raceWind,startBoat,type Regatta} from './regatta'
+import {breeze,countdown,lineUp,raceAir,raceLog,score as scoreRace,raceWind,startBoat,type Regatta} from './regatta'
 import {compassRose} from './compass'
 import {changeRate,dashboard} from './dashboard'
 import {bearingLabel,flowLabel} from './wind-dial'
@@ -70,6 +70,7 @@ import {anchorWords,laySecond,letGo as dropAnchor,refusal,rodeNames,secondRefusa
 import {awake,forecast,keepWatch,morning,night,readWatch,turnIn,watchWords,type Watch} from './night-watch.ts'
 import {groundAt} from './seabed.ts'
 import {felt,landWind,leeWords,openWater,settle} from './lee.ts'
+import {breezeNote,breezeWords,joined,still as noBreeze,thermal,waft} from './thermal.ts'
 import {breakRudder,canMend,dark,flood,holeHull,kinds,mend,workHalyard} from './faults'
 import {drift,left as fogLeft,rollIn,thickness,type Bank} from './fog-bank'
 import {mishaps,previewMishap} from './mishaps'
@@ -610,12 +611,14 @@ async function launch(){
   // server leaves beside the game; the key never reaches the browser.
   recall('real-weather','ria-tiempo-real')
   let report:Report|undefined,reportDay='',reportBusy=false,realChecked=-Infinity
-  let realSea:number|undefined,seaEased=0
+  let realSea:number|undefined,seaEased=0,realArea:string|undefined,realGap=20000
+  // Where the report was last applied: from there the wind changes little by little.
+  let realAt:{x:number,z:number}|undefined
   const realNote=get('real-now')
   const wantsReal=()=>galicia&&get('real-weather').value==='on'
   const following=()=>wantsReal()&&!!report&&free()&&!vigil
   function realSay(text:string){
-    realNote.textContent=text
+    if(realNote.textContent!==text)realNote.textContent=text
     realNote.hidden=!text
   }
   function realOff(why:string){
@@ -643,26 +646,38 @@ async function launch(){
     realWeather(performance.now())
   }
   function realWeather(now:number){
-    if(!wantsReal()||now-realChecked<20000)return
+    if(!wantsReal())return
+    const near=!!realAt&&Math.hypot(s.x-realAt.x,s.z-realAt.z)<2000
+    if(now-realChecked<realGap&&(near||!realAt))return
     realChecked=now
+    realGap=20000
     if(!report||reportDay!==new Date().toISOString().slice(0,13)){
       realFetch()
       if(!report)return
     }
-    const at=Date.now(),current=nowIn(report,at)
+    const at=Date.now(),area=areaAt(report,s.x,s.z,realArea),current=nowIn(area,at)
     if(!current)return realOff('El parte de MeteoGalicia no llega hasta esta hora. Sigues con el tiempo que tenías.')
-    realSea=current.wave===null?undefined:current.wave/nominalSwell
-    const words=wordsFor(current)
-    realSay('Ahora en la ría: '+words[0].toLowerCase()+words.slice(1)+'.'+(current.knots>strongest+.5?' El juego llega hasta '+strongest+' nudos.':''))
+    realArea=area.id
+    const swell=seaFor(report,area,at)
+    realSea=swell===null?undefined:swell/nominalSwell
+    const words=wordsFor(current,area.port)
+    realSay('Ahora en '+areas[area.id].name+': '+words[0].toLowerCase()+words.slice(1)+'.'+(current.knots>strongest+.5?' El juego llega hasta '+strongest+' nudos.':''))
     assistance()
     // Tours, races, lessons and a night at anchor keep their own weather.
-    if(!following())return
-    const want=controlsFor(current,at)
+    if(!following()){
+      realAt=undefined
+      return
+    }
+    const want=controlsFor(current,at),shown={wind:+get('wind').value,from:+get('wind-from').value}
+    // Sailing into another zone, or into the next hour, the wind comes round slowly.
+    const air=near?easeWind(shown,want):want
+    if(air.wind!==want.wind||air.from!==want.from)realGap=3000
+    realAt={x:s.x,z:s.z}
     heavens.clock(at)
     nameNight()
     setting('light',want.light)
-    setting('wind',String(want.wind))
-    setting('wind-from',String(want.from))
+    setting('wind',String(air.wind))
+    setting('wind-from',String(air.from))
     const level=get('tide') as unknown as HTMLSelectElement
     if(want.tide&&level.value!==want.tide){
       level.value=want.tide
@@ -672,6 +687,7 @@ async function launch(){
   get('real-weather').onchange=()=>{
     try{localStorage.setItem('ria-tiempo-real',get('real-weather').value)}catch{}
     realChecked=-Infinity
+    realAt=undefined
     if(wantsReal()){
       realSay('Leyendo el parte de MeteoGalicia…')
       realWeather(performance.now())
@@ -825,25 +841,34 @@ async function launch(){
     changeAssist()
   })
   // The sliders hold the wind out on open water. The boat sails in what the
-  // land leaves of it. Tours, races and drills keep their steady wind.
+  // land leaves of it, on tours and races too. Drills keep a steady wind. The
+  // breeze of the hour only blows when sailing free: a night at anchor has its
+  // own weather, and the real forecast already counts it.
   let lee=openWater(),leeTime=0,leeSaid='',leeUntil=0
-  const sheltering=()=>cruise&&!guide&&!race&&!practising&&get('relief-wind').value==='on'
+  let warm=noBreeze()
+  const relief=()=>get('relief-wind').value==='on'
+  const sheltering=()=>cruise&&!race&&!practising&&relief()
+  const warming=()=>free()&&!vigil&&!wantsReal()&&get('thermal').value==='on'
+  const raceBreeze=raceAir(land,relief)
   const chosen=()=>({wind:+get('wind').value,from:+get('wind-from').value})
+  const blowing=()=>{const {wind,from}=chosen();return warming()?joined(wind,from,warm):{wind,from}}
   function breathe(dt:number){
-    if(!sheltering()){
-      if(lee.factor!==1||lee.shift||lee.shelter||lee.funnel){lee=openWater();Object.assign(c,race?{}:guide?{}:chosen())}
+    if(!sheltering()&&!warming()){
+      if(lee.factor!==1||lee.shift||lee.shelter||lee.funnel||warm.x||warm.z){lee=openWater();warm=noBreeze();Object.assign(c,chosen())}
       return
     }
     leeTime+=dt
     if(leeTime<.25)return
-    const {wind,from}=chosen()
-    lee=settle(lee,landWind(land,s.x,s.z,from,s.time),leeTime)
+    warm=warming()?waft(warm,thermal(land,s.x,s.z,get('light').value,chosen().wind,galicia?235:undefined),leeTime):noBreeze()
+    const {wind,from}=blowing()
+    lee=sheltering()?settle(lee,landWind(land,s.x,s.z,from,s.time),leeTime):openWater()
     leeTime=0
     Object.assign(c,felt(wind,from,lee))
   }
   // Said once on entering each kind of water, then out of the way.
   function leeNote(){
-    const words=sheltering()?leeWords(lee,+get('wind').value,+get('wind-from').value):undefined
+    const air=blowing()
+    const words=(sheltering()?leeWords(lee,air.wind,air.from):undefined)??breezeWords(warm,get('light').value)
     // A restart takes the clock back: the last note must not outlive it.
     if(leeUntil>s.time+9){leeSaid='';leeUntil=0}
     if((words?.title??'')!==leeSaid&&s.time>leeUntil+(words?0:20)){
@@ -853,6 +878,7 @@ async function launch(){
     return words&&s.time<leeUntil?words:undefined
   }
   recall('relief-wind','ria-abrigo')
+  recall('thermal','ria-brisa')
   recall('ghost','ria-fantasma')
   get('relief-wind').onchange=()=>{
     lee=openWater()
@@ -860,17 +886,24 @@ async function launch(){
     lastUi=-500
     try{localStorage.setItem('ria-abrigo',get('relief-wind').value)}catch{}
   }
+  get('thermal').onchange=()=>{
+    warm=noBreeze()
+    sync()
+    lastUi=-500
+    try{localStorage.setItem('ria-brisa',get('thermal').value)}catch{}
+  }
   get('ghost').onchange=()=>{try{localStorage.setItem('ria-fantasma',get('ghost').value)}catch{}}
   function sync(){
     const control=+get('tiller').value/100
     c.tiller=control*steeringSign(s.boat)
     c.sheet=+get('sheet').value
     if(race){
-      Object.assign(c,raceWind(s.time))
-      get('wind').value=String(c.wind)
-      get('wind-from').value=String(c.from)
+      const open=raceWind(s.time)
+      Object.assign(c,race.air(s,s.time))
+      get('wind').value=String(open.wind)
+      get('wind-from').value=String(open.from)
     }else{
-      const {wind,from}=chosen()
+      const {wind,from}=blowing()
       Object.assign(c,sheltering()?felt(wind,from,lee):{wind,from})
     }
     get('t').textContent=c.tiller===0?'Centro':Math.round(Math.abs(c.tiller)*100)+'% '+(control<0?'Bab.':'Estr.')
@@ -879,11 +912,11 @@ async function launch(){
     get('rope').style.setProperty('--hauled',(88-c.sheet)*2.6+'px')
     get('grip').style.top=(17+65*(1-c.sheet/88))+'%'
     get('m').textContent=c.sheet+'°'
-    const open=race||guide?c:chosen()
+    const open=race?raceWind(s.time):chosen()
     get('kw').textContent=Number(open.wind.toFixed(1)).toLocaleString('es-ES')+' kn'
     get('df').textContent=bearingLabel(open.from)
     if(settings.open)refreshSettings()
-    get('wind-report').textContent=open.wind?'Viento del '+bearingLabel(open.from)+' · Sopla hacia '+flowLabel(open.from):'Viento real en calma'
+    get('wind-report').textContent=open.wind?'Viento del '+bearingLabel(open.from)+' · Sopla hacia '+flowLabel(open.from)+(warming()?breezeNote(warm,get('light').value):''):'Viento real en calma'
   }
   // Releasing the pilot keeps the hull, sails, view, wind and track intact.
   // Never spend leftover accelerated time with the player's hand on the helm.
@@ -1386,7 +1419,7 @@ async function launch(){
     }
     cruise=mode==='ria'
     setPractice(false)
-    enterRace(mode==='regatta'?lineUp():undefined)
+    enterRace(mode==='regatta'?lineUp(undefined,raceBreeze):undefined)
     guide=undefined
     clearArrival()
     stopover=false
@@ -1437,6 +1470,9 @@ async function launch(){
     }
     else orient(race?12:guided?14:cruise?site.look-s.heading+12:0)
     for(const el of document.querySelectorAll<HTMLInputElement>('input:not(#volume)'))el.value=el.defaultValue
+    // The controls are back to their defaults: the report goes in again at once.
+    realAt=undefined
+    realChecked=-Infinity
     guide=guided?createGuide(guided):undefined
     // From the cockpit, with a winch at either hand and the jib ahead.
     if(mode==='deck')look('helm')
@@ -1694,7 +1730,7 @@ async function launch(){
     if(guide&&!id)return
     kept=performance.now()
     try{
-      localStorage.setItem(voyageKey,JSON.stringify(pack(s,race||guide?c:{...c,...chosen()},{place:place.selectedIndex,tide:get('tide').value,
+      localStorage.setItem(voyageKey,JSON.stringify(pack(s,race?c:{...c,...chosen()},{place:place.selectedIndex,tide:get('tide').value,
         light:get('light').value,assist:race?freeTrim:get('assist').value,marks:cruise&&!guide?updateChart.marks():undefined,
         tour:guide&&id?{id,leg:guide.leg}:undefined,race:race&&raceLog(race),night:vigil})))
     }catch{}
@@ -1718,7 +1754,7 @@ async function launch(){
       if(voyage.race){
         get('assist').value=voyage.assist==='auto'?'auto':'manual'
         reset('regatta')
-        enterRace(lineUp(voyage.race))
+        enterRace(lineUp(voyage.race,raceBreeze))
       }else{
         const tour=itineraries[voyage.tour!.id]
         place.selectedIndex=starts.indexOf(tour.start)
@@ -2002,7 +2038,7 @@ async function launch(){
       previousPose.heading=s.heading
       const before=s.time
       nightfall()
-      if(race)Object.assign(c,raceWind(s.time))
+      if(race)Object.assign(c,race.air(s,s.time))
       else breathe(1/60)
       if(guide)guide.steer(s,c,nearby(s))
       else if(auto())c.sheet=s.rig.main<.05?4:coach(s,c).sheet
@@ -2204,7 +2240,7 @@ async function launch(){
       const tip=coach(s,c)
       get('coach').textContent=tip.advice
       get('vmg').textContent='VMG al viento '+(Math.abs(tip.vmg)<.05?0:tip.vmg).toFixed(1).replace('.',',')+' kn'
-      updateChart.blow(sheltering()?chosen().from:undefined)
+      updateChart.blow(sheltering()?blowing().from:undefined)
       updateChart(s,c,false,guide,tide.level,sight,race)
       // Keep the assistance transient. A collision never stops the clock.
       const hit=s.grounded||s.time-hitTime<4?lastStrike:undefined

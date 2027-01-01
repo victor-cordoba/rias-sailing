@@ -110,6 +110,47 @@ def plain(image, np):
 def box(lo, hi): return lambda a, b, n: all(a[k] > lo[k] and b[k] < hi[k] for k in range(3))
 
 
+def shuttle(np, c, ro, me, ma, p, n):
+    """Catamarán de pasaje: fuera los dibujos y las letras del original. Costado
+    blanco con una banda de color por barco, ventanas corridas y cubiertas grises."""
+    x, y, z = np.abs(p[..., 0])/1.12, p[..., 1], (p[..., 2]+.85)/1.1
+    up, lum, sat = np.abs(n[..., 2]), c.mean(-1), c.max(-1)-c.min(-1)
+    put = lambda q, v: np.where(q[..., None], np.array(v, np.float32), c)
+    ro, me, ma = np.clip(ro, .35, .9), me*0, ma*0
+    # Lo que tiene color pasa a blanco; lo demás se queda en su gris.
+    c = np.where(((sat > .12) & (lum > .1))[..., None], np.array(WHITE, np.float32), lum[..., None]*np.array([.98, 1, 1.02], np.float32))
+    dark = lum < .13
+    bridge = (z > 4.12+.4*np.clip((y+4)/3, 0, 1)) & (z < 5.15) & (y > -5.5) & (y < 1.6+(z-4.5)*1.8) & (up < .6)
+    c = put((z > 3.45) & (z < 5.4) & (y < 5.2) & ~bridge, WHITE)
+    deck = (up > .7) & (z > 3.6) & (z < 4.75) & (y > 1.3) & (y < 10) & (x < 2.55)
+    c, ro = put(deck, (.13, .15, .16)), np.where(deck, .8, ro)
+    c = put((z > 3.6) & (z < 4.75) & (y > 5) & ~deck & ((x > 2.55) | (y > 10)), WHITE)
+    fore = (up > .35) & (z > 1.1) & (z < 3) & (y < -7.4) & (x < 2.95)
+    c, ro = put(fore, (.17, .19, .2)), np.where(fore, .8, ro)
+    step = (y > 10.3) & (z < 3) & (z > 1)
+    c, ro = put(step, (.5, .52, .53)), np.where(step, .7, ro)
+    c, ro = put(bridge, (.018, .028, .036)), np.where(bridge, .08, ro)
+    c = put((x > 3.5) & (z > 2.2) & (z < 2.8) & (y < 10.3), WHITE)
+    band = (z > 2.5) & (z < 3.5) & (x > 3.15) & (x < 3.56) & (y > -7.7+(z-2.5)*.9) & (y < 5.2) & (up < .6)
+    post = np.abs((y+7.7)/1.43 % 1-.5) > .472
+    edge = (z < 2.62) | (z > 3.4)
+    c, ro = put(band, (.02, .032, .042)), np.where(band, .08, ro)
+    c, ro = put(band & (post | edge), (.05, .055, .06)), np.where(band & (post | edge), .5, ro)
+    out = n[..., 0]*np.sign(p[..., 0])
+    tunnel = (x > 2.2) & (z < 2.45) & (up < .8) & (out < -.1) & (y < 10.3)
+    c, ro = put(tunnel, WHITE), np.where(tunnel, .4, ro)
+    side = (x > 2.9) & (z < 2.5) & (up < .93) & (y < 11.7) & ~tunnel
+    c, ro = put(side, WHITE), np.where(side, .3, ro)
+    t = np.clip((y-3)/9, 0, 1)
+    top = 1.42+1.1*t*t*(3-2*t)
+    hue = side & (z < top)
+    c, ma = put(hue, (.74, .74, .74)), np.where(hue, 1., 0)
+    line = side & (z > top+.1) & (z < top+.17)
+    c, ma = put(line, (.74, .74, .74)), np.where(line, 1., ma)
+    boot = z < .9
+    return put(boot, (.022, .026, .032)), np.where(boot, .6, ro), me, np.where(boot, 0, ma)
+
+
 RECETAS = {
     # Veleros, sin velas y con el aparejo de amarre hecho en hornear.py.
     'velero': dict(src=72, proa='-y', eslora=11.2, calado=1.5, tris=5200, medio=850,
@@ -163,6 +204,7 @@ RECETAS = {
                          color={'.': (WHITE, .35, 0, 0), 'Hull_submerged': ((.25, .04, .03), .7, 0, 0), 'hull__blue': ((.02, .07, .2), .4, 0, 0), 'Glass|M08|M09|Black|DSC_': GLASS,
                                 'Wood|Teak|decking|Bamboo|Tan|Limestone': ((.36, .24, .13), .75, 0, 0), 'M05|M06|M07|DimGray|metal_plates': ((.3, .31, .32), .5, 0, 0),
                                 'Pool': ((.05, .22, .32), .3, 0, 0), 'I08$': ((.74, .74, .74), .35, 0, 1), 'B06|D01|Yellow|C01|C08': ((.72, .2, .03), .5, 0, 0)}, repinta=cruise),
+    'catamaran-pasaje': dict(src='1325955e', proa='-y', eslora=26, calado=.85, escala=(1.12, 1, 1.1), tris=16000, medio=2400, cuadernas=17, lado=2048, liso=40, repinta=shuttle),
     'yate-grande': dict(src='de831d', proa='+x', eslora=62, calado=2.75, tris=9000, medio=1400, lado=512, fuera=['^material$', 'Sea2'],
                         color={'White': (WHITE, .2, 0, 0), 'Glass': GLASS, 'Grey': ((.06, .065, .07), .4, 0, 0)}),
 }

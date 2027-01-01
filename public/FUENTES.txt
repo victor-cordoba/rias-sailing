@@ -71,6 +71,7 @@ Cargo ship · hungry_drifter · CC BY 4.0 · https://sketchfab.com/3d-models/b7c
 Small Cargo Ship · Styx · CC BY 4.0 · https://sketchfab.com/3d-models/6362d3e9b11e4396aaafa854c3aa6f06
 VESSEL SHIP BOAT · DALGO · CC BY 4.0 · https://sketchfab.com/3d-models/9b047b0ff1b44feaa04660b7a830339c
 yacht · Vizgravity · CC BY 4.0 · https://sketchfab.com/3d-models/de831db373194bf88f2d26fe543fd4d3
+A fast passenger catamaran ferry · kekgaminglive986 · CC BY 4.0 · https://sketchfab.com/3d-models/a-fast-passenger-catamaran-ferry-1325955eece245fb91bc20ed6d666194
 https://creativecommons.org/licenses/by/4.0/
 
 Estrellas y líneas de las constelaciones · d3-celestial, https://github.com/ofrohn/d3-celestial, a partir de XHIP: An Extended Hipparcos Compilation (Anderson y Francis, 2012, VizieR V/137D). Selección hasta la magnitud 5 y nombres en español propios. Licencia BSD de 3 cláusulas:

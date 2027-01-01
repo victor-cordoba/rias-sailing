@@ -63,7 +63,7 @@ Si largas tarde, el foque se acuartela y frena. Si largas pronto, flamea antes d
 
 ### Repetición y barco fantasma
 
-**Ver repetición**, en el menú del logo y al terminar la regata, vuelve a pasar lo navegado: hasta seis minutos. Puedes mover la barra, ir de ×0,25 a ×4, girar la cámara o subir a bordo. Al salir, el barco sigue donde estaba.
+**Ver repetición**, en el menú del logo y al terminar la regata, vuelve a pasar lo navegado: hasta seis minutos. Puedes mover la barra, ir de ×0,25 a ×4, girar la cámara o subir a bordo. En la regata se ve también cuándo iza y arría el spinnaker cada rival. Al salir, el barco sigue donde estaba.
 
 Tu mejor regata queda guardada en el dispositivo. En la siguiente navega a tu lado un barco translúcido que repite aquella marca. No choca ni quita viento. Se quita en **Ajustes → Juego → Barco fantasma en regata**.
 
@@ -138,7 +138,11 @@ En el J/80 o el Oceanis, navegando libre, elige **Velas abajo** y para el barco.
 
 ### Busca o evita el abrigo de la costa
 
-En navegación libre, una isla o un monte a barlovento quita viento, y lo que llega viene a rachas y cambiando de dirección. Entre dos orillas altas y cercanas se encajona y sopla más. La carta oscurece el agua abrigada para el viento que hayas elegido. Para tener el mismo viento en toda la ría, cambia **Abrigo de islas y montes** en los ajustes de viento. Es una aproximación con el relieve del juego, no una previsión.
+En navegación libre, en los paseos y en la regata, una isla o un monte a barlovento quita viento, y lo que llega viene a rachas y cambiando de dirección. Entre dos orillas altas y cercanas se encajona y sopla más. La carta oscurece el agua abrigada para el viento que hayas elegido. Para tener el mismo viento en toda la ría, apaga **Montes e islas quitan viento** en **Ajustes → Tiempo**. Es una aproximación con el relieve del juego, no una previsión. El campo de regatas está lejos de tierra a barlovento y allí no se nota.
+
+### Aprovecha las brisas
+
+En navegación libre y con menos de 12 nudos, la hora elegida también trae viento. Al **Mediodía**, por la **Tarde** y algo en la **Puesta de sol** entra brisa del mar, que en las rías llega del suroeste; por la noche y al **Amanecer** sale de tierra el terral, más flojo. Cuanto menos viento elijas, más se notan, y mar adentro se apagan. Con bruma, niebla o tormenta no hay. Si pones el viento a 0, la ría queda en calma. Se quitan en **Ajustes → Tiempo → Brisas según la hora**. Con el **Tiempo real de la ría** manda la previsión. Son una simulación del juego, no una previsión.
 
 ### Navega de noche
 
@@ -158,7 +162,7 @@ El J/80 y el Oceanis también tienen **Vela** en Ajustes: la Clásica o la de Re
 
 En navegación libre y en la regata, con el J/80, toca **Izar spinnaker** junto a la caña. Primero sale el botalón y después sube la vela, en unos ocho segundos. El J/80 lleva un spinnaker asimétrico: no usa tangón, y al trasluchar la vela pasa por delante de la proa. Funciona con el viento por detrás del través, entre 100° y 155°, y ahí el barco corre bastante más. Si orzas, flamea y frena. En popa cerrada, la mayor lo tapa. Con más de 18 nudos cerca del través escora mucho y el barco se va de orzada: cae a sotavento o tócalo de nuevo para **arriarlo**. Al trasluchar cambia de banda solo. La escota la lleva la tripulación. En los paseos y las prácticas no se usa. Las fuerzas son aproximadas.
 
-En **Ajustes → Barco → Spinnaker** eliges el dibujo de la vela: Sol de Cíes (el de serie), Cruz de Santiago, A Pinta, Polbo, Marejada o Verbena. Solo cambia el aspecto, y el juego recuerda el último. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
+En **Ajustes → Barco → Spinnaker** eliges el dibujo de la vela: Sol de Cíes (el de serie), Cruz de Santiago, A Pinta, Polbo, Marejada o Verbena. Solo cambia el aspecto, y el juego recuerda el último. Si cierras el juego con el spinnaker izado, al seguir la partida sigue izado. Al trasluchar, el spinnaker pasa por delante de la proa y se vuelve a hinchar en la otra banda.
 
 ### Vuelco en vela ligera
 
@@ -276,7 +280,7 @@ En **Ajustes → Salida → Nosa Señora · Cala**, mira con los prismáticos ha
 
 **Puerto de Vigo.** Elige **Marina · Vigo** para mirar a los pantalanes o a la marina con los prismáticos. Prueba **Trasatlánticos · Vigo → Prismáticos → Rótulo VIGO** para observar de frente la Estación Marítima. El rumbo del velero y la dirección de la cámara son independientes.
 
-**Tiempo real de la ría.** En **Ajustes → Tiempo**, el primer interruptor pone el viento, el cielo y la marea que da para esta hora la previsión de MeteoGalicia (MeteoSIX) en un punto entre Cangas y las Cíes, con la marea del puerto de Vigo. Debajo lees el parte: viento, cielo, temperatura del aire y del agua, altura de ola y marea. Mientras está encendido, la rosa, la fuerza, el cielo y la marea quedan fijos y se ponen al día solos cada hora; al apagarlo vuelven a ser tuyos. Los paseos, la regata, las prácticas y la noche al ancla conservan su propio tiempo. El juego llega hasta 25 nudos, no tiene cielo de lluvia sin rayos (la lluvia se ve como día cubierto) y reparte la marea real en sus cuatro niveles. La altura de ola del parte sube o baja el mar de fondo que entra del Atlántico, entre un cuarto y dos veces y media el del juego (que ronda 1,1 m): se nota fuera de las Cíes y en la boca, en cómo cabecea el barco, y casi nada al abrigo de la ría. El mar corto sigue saliendo del viento y el periodo de la ola no cambia. Es una previsión de modelo que se renueva una vez al día, no una medida, y no sirve para decidir si sales a navegar.
+**Tiempo real de la ría.** En **Ajustes → Tiempo**, el primer interruptor pone el viento, el cielo y la marea que da para esta hora la previsión de MeteoGalicia (MeteoSIX) en la zona donde navegas, con la marea de su puerto de referencia: Vigo, Marín o Vilagarcía. Hay once zonas: ría de Vigo, San Simón, Cíes, Baiona, ría de Pontevedra, Ons, ría de Arousa, su boca, Corrubedo, ría de Muros y Noia, y su boca. Si pasas de una a otra navegando, el viento rola y cambia poco a poco. Debajo lees el parte: viento, cielo, temperatura del aire y del agua, altura de ola y marea. Mientras está encendido, la rosa, la fuerza, el cielo y la marea quedan fijos y se ponen al día solos cada hora; al apagarlo vuelven a ser tuyos. Los paseos, la regata, las prácticas y la noche al ancla conservan su propio tiempo. El juego llega hasta 25 nudos, no tiene cielo de lluvia sin rayos (la lluvia se ve como día cubierto) y reparte la marea real en sus cuatro niveles. La altura de ola que lees es la de tu zona. La del mar abierto más cercano sube o baja el mar de fondo que entra del Atlántico, entre un cuarto y dos veces y media el del juego (que ronda 1,1 m): se nota fuera de las Cíes y en la boca, en cómo cabecea el barco, y casi nada al abrigo de la ría. El mar corto sigue saliendo del viento y el periodo de la ola no cambia. Es una previsión de modelo que se renueva una vez al día, no una medida, y no sirve para decidir si sales a navegar.
 
 **Marea manual.** En Rodas, pulsa **Pausa**, apunta los **Prismáticos** a **Playa de Rodas** y abre **Ajustes → Tiempo → Marea**. Alterna **Normal** y **+1,2 m** para ver la subida del agua. En la carta, las franjas ocres siguen cerradas al paso. El nivel elegido se conserva al cambiar de salida hasta que vuelvas a elegir el inicial o recargues la página. Es una simulación sin referencia a la hora ni al cero hidrográfico.
 
@@ -346,7 +350,7 @@ Debajo están las **preferencias de paso entre veleros**, en tres lecciones: **D
 
 Son las reglas 12, 13, 16 y 17 del Reglamento Internacional para Prevenir los Abordajes, que entran en la unidad 6 del temario. Solo hay veleros a la vista uno del otro: no salen barcos de motor, pesqueros ni luces.
 
-Más abajo están las **cartas de navegación**, siete lecciones sobre una carta de la ría que se trabaja con el dedo:
+Más abajo están las **cartas de navegación**, diez lecciones sobre una carta de la ría que se trabaja con el dedo:
 
 - **Leer la carta**: faros, líneas de fondo, lo que se queda en seco, bateas y colores.
 - **Coordenadas**: llevar una cruz a una latitud y una longitud, y leer las de un punto en el borde de la carta.
@@ -354,11 +358,14 @@ Más abajo están las **cartas de navegación**, siete lecciones sobre una carta
 - **Trazar y medir un rumbo**: con la regla y el transportador.
 - **Situarse con dos demoras**: trazar cada demora desde su punto de la costa y marcar el cruce.
 - **De aguja a verdadero**: la declinación de la ría, el desvío de la tablilla y la corrección total, para pasar de rumbo o demora de aguja a verdadero y al revés.
+- **Navegar por estima**: con el rumbo, la velocidad y el tiempo llevas la punta de la regla hasta donde estarás. Una vez con rumbo verdadero y otra con rumbo de aguja. También, a qué hora llegas.
+- **Enfilaciones**: dos puntos en línea te sitúan sin compás. Trazas la enfilación de Cabo Home y Punta Subrido y una oposición, las cortas con una demora y sacas la corrección total.
+- **Mareas y sonda**: con la tabla del día sumas la altura de la marea a la sonda de la carta, en pleamar y en bajamar, y decides si tu barco pasa. La respuesta se ve en un corte del agua.
 - **A bordo: ¿dónde estoy?**: el barco navega y tú giras la vista hasta centrar el Faro de Cíes, la Torre de Toralla o Monteferro. Tomas dos demoras, las trazas en la carta y el juego te enseña dónde estabas de verdad. Con **Con demoras de aguja**, la lectura es la del compás y antes de ir a la carta calculas la corrección total y corriges las dos.
 
 Arrastra una herramienta cogiéndola por su círculo. El dedo no la tapa: puedes cogerla desde el borde y una lupa amplía la punta. Fuera de los círculos, el dedo mueve la carta. Con dos dedos, o con **+** y **−**, la amplías. Con el teclado, las flechas mueven la herramienta y la barra espaciadora cambia de una a otra. Lo fallado vuelve a salir.
 
-Entra en la unidad 11 del temario, «Carta de navegación». Los rumbos y las demoras son verdaderos, menos donde dice «de aguja». No hay estima ni mareas. La tablilla de desvíos es de un barco inventado. La carta la dibuja el juego: los fondos en cursiva son orientativos y solo los de San Simón vienen de una sonda. No sirve para navegar.
+Entra en la unidad 11 del temario, «Carta de navegación». Los rumbos y las demoras son verdaderos, menos donde dice «de aguja». La estima no cuenta viento ni corriente, como en el temario. Las tablas de mareas son inventadas y no son de ningún día real. La tablilla de desvíos es de un barco inventado. La carta la dibuja el juego: los fondos en cursiva son orientativos y solo los de San Simón vienen de una sonda. No sirve para navegar.
 
 ## Navegación nocturna
 

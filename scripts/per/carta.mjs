@@ -63,8 +63,10 @@ const drag=async(i,to)=>{
 const touch=sel=>page.$eval(sel,b=>b.click())
 const press=sel=>page.tap('#carta-card '+sel)
 const fits=async what=>{
-  const r=await page.$eval('#carta-card',c=>{const b=c.getBoundingClientRect(),m=document.querySelector('#carta-desk').getBoundingClientRect();return {b:b.bottom,l:b.left,r:b.right,map:m.height}})
+  const r=await page.$eval('#carta-card',c=>{const b=c.getBoundingClientRect(),m=document.querySelector('#carta-desk').getBoundingClientRect();return {over:Math.max(0,...[...c.querySelectorAll('button')].map(e=>e.getBoundingClientRect().bottom-b.bottom)),b:b.bottom,l:b.left,r:b.right,map:m.height}})
   assert.ok(r.b<=height+1&&r.l>=0&&r.r<=width+1,what+': la tarjeta se sale')
+  // Lying down, a tall card would hide a button under a scroll.
+  assert.ok(r.over<=1,what+': la tarjeta esconde '+r.over+' px')
   assert.ok(r.map>Math.min(230,height*.36),what+': queda poca carta, '+r.map)
 }
 try{
@@ -141,6 +143,10 @@ try{
         await pick()
       }else if(c.kind==='trace'){
         await turn(c.a,(miss?c.course+20:c.course)+180)
+        await press('#carta-check')
+      }else if(c.kind==='reckon'){
+        await drag(0,miss?go(c.a,c.course+12,Math.hypot(c.target.x-c.a.x,c.target.z-c.a.z)):c.target)
+        await snap(id+'-punta')
         await press('#carta-check')
       }else await plot(c.marks,miss?go(c.target,90,1500):c.target)
       await page.waitForSelector('#carta-next')
