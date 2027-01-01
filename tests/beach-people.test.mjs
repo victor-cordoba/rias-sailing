@@ -21,7 +21,7 @@ test('cada postura tiene tres mallas, de tamaño humano y ligeras',()=>{
     assert.ok(height<1.9&&height>.2)
   }
 })
-const sand=[[0,0],[40,0],[40,14],[0,14]],height=(x,z)=>z>0?.4+z*.08:z*.1
+const sand=[[0,0],[40,0],[40,14],[0,14]],height=(x,z)=>z>0?.4+z*.08:0
 test('la gente cabe en la arena, sin pisarse, y se baña cerca de la orilla',()=>{
   const plan={sand,people:40,bathers:10,parasols:8,seed:4,clear:[{x:20,z:7,r:4}]},{folk,cloths}=crowd(plan,height)
   assert.deepEqual(crowd(plan,height).folk,folk)
