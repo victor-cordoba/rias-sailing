@@ -504,6 +504,15 @@ Posición, color, ritmo y alcance: © colaboradores de OpenStreetMap, ODbL 1.0 (
 
 [barbanza-site.ts](src/norte/barbanza-site.ts) son los planos y [barbanza.ts](src/norte/barbanza.ts), la obra: puertos de A Pobra, Cabo de Cruz, Escarabote, Rianxo y Bodión. Bordes de muelles y diques, naves, rampas y barcos abarloados, leídos en la ortofoto de 2023 y en el relieve de 2 m; pantalanes y luces, de © colaboradores de OpenStreetMap, ODbL. El sitio y el largo de las filas de barcos son los de la foto; cada barco suelto, su color, las alturas de las naves y las puertas son decorado. Las dos balizas de la bocana de Rianxo están en su sitio, pero no se encontró su ritmo y no se encienden. Los cinco retales de relieve salen de `python3 barbanza.py <trabajo>/sectores`: devuelve al mar el terreno al pie de los muelles y debajo de los diques, que se levantan enteros en el código.
 
+### Bateas del norte
+
+Las 2.699 bateas de las rías de Arousa (2.463) y Pontevedra (236, con Bueu y Marín) van en [bateas.ts](src/norte/bateas.ts) y [bateas-data.ts](src/norte/bateas-data.ts): posición, giro, medidas y tono de cada una, leídos en la ortofoto de 2023 a 1 m (© Instituto de Estudos do Territorio. Xunta de Galicia). Es la foto de aquel vuelo, no un registro de polígonos ni una ayuda a la navegación. La altura, los flotadores y las maderas son decorado.
+
+- **Cómo se localizaron.** Manchas más claras que el agua de alrededor, del tamaño de una batea y con vecinas a menos de 230 m. Las dudosas, las sueltas y las pegadas por parejas se miraron una a una sobre la foto. Fuera quedan barcos, rocas, espuma y dos naves flotantes junto a O Grove.
+- **Precisión.** Un par de metros en el centro; unos grados en el giro. Las medidas van de metro en metro a lo largo y en cuatro anchos.
+- **Peso.** Seis bytes por batea. Los flotadores se ven desde lejos con tres piezas; travesaños y vigas, solo cerca. Cada cuadrado de 4.800 m se construye al acercarse.
+- Si una zona pone un muelle o un puerto sobre alguna, `northRafts` tiene su posición.
+
 ### Añadir o completar una zona
 
 Cada tramo de costa es un archivo de [src/norte](src/norte) y nadie más lo toca. El tipo está en [zone.ts](src/norte/zone.ts).
