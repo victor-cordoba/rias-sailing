@@ -25,7 +25,7 @@ Lo que se repite en todos los puertos, pueblos y acantilados de los tres mapas. 
 </tr>
 </table>
 
-**Cómo se trabajó.** Eran cascos con cajas encima. Ahora son modelos 3D con licencia Creative Commons: veleros, lanchas, yates, pesqueros, barcos mejilloneros, barcas y ferris. Hay 25. Cada uno tiene tres versiones, y el juego elige según lo cerca que estés. Están donde estaban: en el sitio que les da la foto aérea o, si no se ve, repartidos por los amarres.
+**Cómo se trabajó.** Eran cascos con cajas encima. Ahora son modelos 3D con licencia Creative Commons: veleros, lanchas, yates, pesqueros, barcos mejilloneros, barcas y ferris. Hay 26. Cada uno tiene tres versiones, y el juego elige según lo cerca que estés. Están donde estaban: en el sitio que les da la foto aérea o, si no se ve, repartidos por los amarres.
 
 **Qué es inventado.** Qué modelo toca en cada amarre y su color.
 
@@ -54,7 +54,22 @@ Lo que se repite en todos los puertos, pueblos y acantilados de los tres mapas. 
 
 **Qué es inventado.** Qué barco hay cada día en cada muelle y su color.
 
-**Qué falta.** El ferri de Cangas, el buque de Bouzas, las patrulleras de Marín y los catamaranes pequeños de la Savina siguen siendo sencillos.
+**Qué falta.** El buque de Bouzas y las patrulleras de Marín siguen siendo sencillos.
+
+## Catamaranes de la Savina
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="img/barcos/savina-antes.jpg"><img src="img/barcos/savina-antes.jpg" alt="Antes"></a><br><sub>Antes</sub></td>
+<td width="50%" valign="top"><a href="img/barcos/savina-ahora.jpg"><img src="img/barcos/savina-ahora.jpg" alt="Ahora. Los catamaranes del puerto de la Savina"></a><br><sub>Ahora. Los catamaranes del puerto de la Savina</sub></td>
+</tr>
+</table>
+
+**Cómo se trabajó.** Un solo modelo con licencia Creative Commons para los diez de la Savina. Traía letras ilegibles y dibujos pintados, así que se repintó de blanco con una banda de color. De lejos usa versiones más ligeras.
+
+**Qué es inventado.** El barco: su autor lo generó con una inteligencia artificial, y no es ninguno de los que hacen esa línea. También los colores. Los de antes llevaban pasajeros en cubierta y estos no.
+
+**El ferri de Cangas.** Probamos este modelo también en la línea Vigo–Cangas y lo quitamos: el barco anterior, hecho con código, se parece más al de verdad.
 
 ## Que quepa en un móvil
 

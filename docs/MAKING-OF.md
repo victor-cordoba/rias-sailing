@@ -169,6 +169,17 @@ And 0.41.0:
 - **The green of the northern hills**. The aerial photo gives them a blue cast, and the program saw no forest there. Another one now finds it by its dark, rough look and plants it.
 - **Photos compressed on the phone itself**. Every version added memory. The textures in Marín now take 280 MB instead of 482, even with the new ships.
 
+Then 0.42.0:
+
+- **Breezes that follow the hour**. In light air, a sea breeze comes in by day and a land breeze goes out at night. We found no measurements of the breeze in the Ría de Vigo, so its strength is an estimate.
+- **Shelter from the coast, now in guided trips and races too**. We ran all eight trips from start to finish with the pilot before accepting it: it gets there every time, though some trips take longer.
+- **Eleven areas of live weather** from Vigo to Muros. They fit in the same call to MeteoGalicia, so we still ask for the forecast only once a day.
+- **Dead reckoning, leading lines and tides**, three more lessons of PER chart work. A simulated student went through all of them, mistakes included.
+- **The spinnaker is saved with the game** and shows in the replay. Testing it turned up another bug: the replay bar ignored your finger.
+- **[Passenger catamarans in la Savina](localizaciones/barcos-pantalanes-rocas.md#catamaranes-de-la-savina)**, with a model Víctor brought in. We also tried it on the Vigo–Cangas line, but the earlier ferry looks more like the real one, so it stays.
+
+![The catamarans in the port of la Savina](localizaciones/img/barcos/savina-ahora.jpg)
+
 📒 **[All the commits, one by one](proceso/commits.md)** · [Changelog (Spanish)](../CHANGELOG.md)
 
 ## Who and how
@@ -478,7 +489,7 @@ There are many more comparisons, area by area, in [Locations (in Spanish)](local
 
 ## How we tested it
 
-- **More than 850 automated tests** for physics, coast, collisions, racing, models, sky and chart.
+- **More than 950 automated tests** for physics, coast, collisions, racing, models, sky and chart.
 - **A real browser** that opens the game, uses the controls and takes screenshots on phone, tablet and desktop sizes.
 - **An autopilot.** In 0.2.1 it sailed 13.22 simulated nautical miles, from San Simón to the Cíes, without touching anything.
 - **Still missing.** Measuring smoothness on a real iPhone and iPad. The screenshots are made without a graphics card, so they cannot tell us that.

@@ -2,9 +2,48 @@
 
 <p align="center"><a href="../COMO-SE-HIZO.md"><img src="ui/volver-es.svg" height="40" alt="Cómo se hizo"></a> <a href="../MAKING-OF.md"><img src="ui/volver-en.svg" height="40" alt="The making of"></a></p>
 
-Los 993 commits hasta el 1 de enero de 2027, con la 0.41.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
+Los 1021 commits hasta el 1 de enero de 2027, con la 0.42.0 publicada, en hora UTC. Los primeros 221 llegan hasta la publicación de la portada, en orden. Cada bloque empieza en el commit que estrena esa versión. ⚓ marca los que se hicieron con Claude.
 
-All 993 commits up to 1 January 2027, with 0.41.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+All 1021 commits up to 1 January 2027, with 0.42.0 released, UTC times. The first 221 lead up to the new front page, in order. Messages are in Spanish, as written. Each block starts at the commit that bumped the version. ⚓ marks commits made with Claude.
+
+## La 0.42.0 · Version 0.42.0
+
+Los 27 commits de las brisas, el tiempo real por zonas, las tres lecciones de carta, el spinnaker guardado y los catamaranes. El primero cierra la 0.41.0.
+
+The 27 commits behind the breezes, live weather by area, three chart lessons, the saved spinnaker and the catamarans. The first one wraps up 0.41.0.
+
+<details>
+<summary><strong>0.42.0</strong> · 27 commits · 01/01 08:57 → 01/01 14:08</summary>
+
+- `08:57` [`3ebc3b1`](https://github.com/victor-cordoba/rias-sailing/commit/3ebc3b197a41e961e23d92a9079a92abfbf47fbe) ⚓ Apunta la publicación de la 0.41.0
+- `11:09` [`02776aa`](https://github.com/victor-cordoba/rias-sailing/commit/02776aa0254885312f469613ea1e31d33fd5c2d4) ⚓ Añade el documento de coordinación entre equipos
+- `11:09` [`2aa01b4`](https://github.com/victor-cordoba/rias-sailing/commit/2aa01b4c7f55ad3f8716f65b90a8b744ef1859fc) ⚓ Corrige un archivo del reparto de coordinación
+- `11:10` [`87a607f`](https://github.com/victor-cordoba/rias-sailing/commit/87a607f471da99d2d761fa2ceb1640fede376241) ⚓ Apunta la tarea de brisas térmicas y abrigo del viento
+- `11:12` [`d9d12b6`](https://github.com/victor-cordoba/rias-sailing/commit/d9d12b6a7f93721437d357b46ca97ac7c40933d0) ⚓ Apunta la tarea de estima, enfilaciones y mareas
+- `11:12` [`82b5594`](https://github.com/victor-cordoba/rias-sailing/commit/82b5594ce64b280133acbab73a9f8c5ffbe82dc3) ⚓ Apunta la tarea de los catamaranes de pasaje
+- `11:14` [`126d3e5`](https://github.com/victor-cordoba/rias-sailing/commit/126d3e5b149150539fe04c4f78233f63eeb5a0e1) ⚓ Apunta la tarea N8, tiempo real de cada zona
+- `11:15` [`8343f6f`](https://github.com/victor-cordoba/rias-sailing/commit/8343f6fb7de07dd730ffa2013edf72a3cd291d83) ⚓ Añade brisas según la hora y el abrigo de la costa en paseos y regatas
+- `11:21` [`e979d67`](https://github.com/victor-cordoba/rias-sailing/commit/e979d6772ff7274b744996920dadffc6d0740b61) ⚓ Añade estima, enfilaciones y mareas a las cartas del PER
+- `11:26` [`ee1c654`](https://github.com/victor-cordoba/rias-sailing/commit/ee1c6543ef32387d68031eb86da4f3c46614c6a4) ⚓ Apunta la entrega de estima, enfilaciones y mareas
+- `11:27` [`9b64884`](https://github.com/victor-cordoba/rias-sailing/commit/9b64884dfcbf42d2604b88612660bb981d7c3b28) ⚓ Afina el aviso de la brisa y documenta brisas y abrigo
+- `11:28` [`c00f398`](https://github.com/victor-cordoba/rias-sailing/commit/c00f3983db93bd9cc0d9db7e2d08ecb9699197ae) ⚓ Da a cada zona, de Vigo a Muros, su propio tiempo real
+- `11:28` [`f0aa587`](https://github.com/victor-cordoba/rias-sailing/commit/f0aa587328609cc590c5d82fa47490681200b46a) ⚓ Apunta la entrega del tiempo real por zonas
+- `11:28` [`0a56bf5`](https://github.com/victor-cordoba/rias-sailing/commit/0a56bf5464220b76ca6026a6ee6f9b240fe85b52) ⚓ Apunta la tarea del spinnaker guardado
+- `11:29` [`3dc7b0c`](https://github.com/victor-cordoba/rias-sailing/commit/3dc7b0cfda8be17a388b4d6dd35f5f87d08c50d5) ⚓ Escribe siempre la sonda del ejercicio de mareas
+- `11:29` [`899494e`](https://github.com/victor-cordoba/rias-sailing/commit/899494ea7617f48163d490481dfad088adf700bd) ⚓ Pone al día el SHA de la entrega
+- `11:41` [`d805b40`](https://github.com/victor-cordoba/rias-sailing/commit/d805b40e3d5ed851bd3741346591b6c8ca7cfa9c) ⚓ Pone un modelo real en el ferri de Cangas, su gemelo y los catamaranes de la Savina
+- `11:44` [`b6e5645`](https://github.com/victor-cordoba/rias-sailing/commit/b6e5645fe452cf707f0b3d94545b67024ea7ab84) ⚓ Guarda el spinnaker con la partida y lo enseña en la repetición de los rivales
+- `11:45` [`762f958`](https://github.com/victor-cordoba/rias-sailing/commit/762f95839c864b809bc1d68ddbcc5c3dfda7e2ad) ⚓ Une el spinnaker guardado y las brisas con abrigo
+- `11:46` [`608b107`](https://github.com/victor-cordoba/rias-sailing/commit/608b1073967931d072a5c4f135d040e8acf555b3) ⚓ Une el tiempo real por zonas
+- `11:46` [`a088ade`](https://github.com/victor-cordoba/rias-sailing/commit/a088adedceaf7248ab9e89aa279b67e5c353dc2a) ⚓ Une estima, enfilaciones y mareas
+- `11:46` [`14d137f`](https://github.com/victor-cordoba/rias-sailing/commit/14d137f70974704a97e4cdaeb198e5c15fab6f0a) ⚓ Une los catamaranes de pasaje reales
+- `11:59` [`b6ec8fb`](https://github.com/victor-cordoba/rias-sailing/commit/b6ec8fba3f6a210ac7b8539ec0ceace91b00d6a7) ⚓ Numera la 0.42.0 y pone al día README y «Cómo se hizo»
+- `11:59` [`ebaa7c5`](https://github.com/victor-cordoba/rias-sailing/commit/ebaa7c561df837aea996453b546f6cfa87df50ac) ⚓ Enseña los catamaranes de pasaje en localizaciones, README y «Cómo se hizo»
+- `12:52` [`c1c9476`](https://github.com/victor-cordoba/rias-sailing/commit/c1c94769f86b805cc05216edcaf52ac4e0279678) ⚓ Devuelve el ferri Vigo–Cangas a su barco anterior; el catamarán nuevo queda en la Savina
+- `13:03` [`95c33c7`](https://github.com/victor-cordoba/rias-sailing/commit/95c33c78148c4dadfeedb50099b3243188854876) ⚓ Reserva el oeste de Ibiza, el norte del Cap de Creus y la lancha en la coordinación
+- `14:08` [`d23633d`](https://github.com/victor-cordoba/rias-sailing/commit/d23633d645e68a73bad8fbb29e3fd2bb579cc79a) ⚓ Anota las pruebas de la 0.42.0 y la versión a la que se vuelve
+
+</details>
 
 ## La 0.41.0 · Version 0.41.0
 

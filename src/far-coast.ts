@@ -21,7 +21,7 @@ import {edgeObstacles,legObstacles,legsOf,moor,mooredObstacles,type Work} from '
 import {norteEste} from './norte-este.ts'
 import {formentera} from './formentera.ts'
 import {south} from './sur.ts'
-import {berths,besideFerry,cleared,fastShip,siteObstacles} from './formentera-site.ts'
+import {berths,besideFerry,cleared,fastShip,ferries,siteObstacles} from './formentera-site.ts'
 import {far as chosen,geodata,type Far} from './world.ts'
 import type {Obstacle} from './navigation.ts'
 import type {Skyline} from './coast-light.ts'
@@ -171,7 +171,10 @@ export function buildFar(scene:T.Scene,far:Far,height:Height,sky:T.Color,works:W
     moored.add(b.sail?'vela':open&&b.tone%3?'barca':'motor',b.x,b.z,Math.atan2(-b.dx,-b.dz),b.size*(b.sail?1.05:1),b.tone)
   }
 
-  if(freus)moored.add('ferry-rapido',fastShip.x,fastShip.z,Math.atan2(-fastShip.dx,-fastShip.dz),fastShip.length,0)
+  if(freus){
+    moored.add('ferry-rapido',fastShip.x,fastShip.z,Math.atan2(-fastShip.dx,-fastShip.dz),fastShip.length,0)
+    ferries.forEach((f,i)=>moored.add('catamaran-pasaje',f.x,f.z,Math.atan2(-f.dx,-f.dz),f.size,i))
+  }
 
   const heritage=monuments(scene,far,height,works),known=places(scene,far,height,sky),sur=far.id==='eivissa'?south(scene,far,height,sky):undefined
   const pueblo=far.id==='creus'?cadaques(scene,height,sky,moored):undefined,north=far.id==='creus'?creusNorte(scene,height,sky):undefined

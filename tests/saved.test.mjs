@@ -56,3 +56,35 @@ test('Un paseo a medias recuerda el tramo y los daños, y rechaza tramos inventa
   assert.equal(unpack(JSON.stringify({...v,race:{player:{}}}),1),undefined)
   for(const tour of Object.values(tours))assert.ok(tourId(tour))
 })
+
+test('El spinnaker vuelve como estaba, izado o a medio subir, y las partidas de antes se abren con él arriado',()=>{
+  const s=start('j80'),c={...defaults(),wind:12,from:220}
+  s.heading=220-130
+  s.kite.up=true
+  const again=()=>unpack(JSON.stringify(pack(s,c,extras,0)),1)
+  for(let i=0;i<4*60;i++)step(s,c,1/60)
+  assert.ok(s.kite.hoist>.3&&s.kite.hoist<.7)
+  assert.deepEqual(boardAgain(again()).kite,s.kite)
+  s.kite={up:true,hoist:1,fill:.9,side:-1}
+  const v=again(),back=boardAgain(v)
+  assert.deepEqual(back.kite,s.kite)
+  assert.notEqual(back.kite,v.kite)
+  const down={up:false,hoist:0,fill:0,side:0}
+  const {kite,...before}=v
+  for(const old of [before,{...v,kite:null},{...v,kite:{...kite,hoist:3}},{...v,kite:{...kite,side:null}},{...v,kite:{...kite,up:'si'}},{...v,boat:'ilca'}])
+    assert.deepEqual(boardAgain(unpack(JSON.stringify(old),1)).kite,down)
+  s.kite=down
+  assert.equal('kite' in again(),false)
+})
+
+test('Cada rival recupera su spinnaker, y una regata guardada antes también se abre',()=>{
+  const race=lineUp(),[a,b]=race.rivals
+  for(const r of [a,b]){r.p.leg=2;r.steerTo=2}
+  a.s.kite={up:true,hoist:.5,fill:.1,side:.4}
+  const log=JSON.parse(JSON.stringify(raceLog(race))),kites=lineUp(log).rivals.map(r=>r.s.kite)
+  assert.deepEqual(kites,race.rivals.map(r=>r.s.kite))
+  for(const r of log.rivals)delete r.kite
+  const old=pack(startBoat(),defaults(),{...extras,race:log},0)
+  const hoists=lineUp(unpack(JSON.stringify(old),1).race).rivals.map(r=>r.s.kite.hoist)
+  assert.deepEqual(hoists,[1,1,0])
+})

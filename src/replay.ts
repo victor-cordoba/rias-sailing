@@ -27,7 +27,12 @@ export function replayBar(log:Logbook,{show,leave}:{show:(at:number)=>void,leave
     speed=(speed+1)%speeds.length
     rate.textContent='×'+String(speeds[speed]).replace('.',',')
   }
-  track.oninput=()=>{playing=false;place(+track.value)}
+  // Not oninput: main.ts claims it for every slider, and would take the helm.
+  track.addEventListener('input',e=>{
+    e.stopImmediatePropagation()
+    playing=false
+    place(+track.value)
+  })
   function close(){
     if(!active)return
     active=playing=false

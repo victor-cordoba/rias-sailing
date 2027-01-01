@@ -682,3 +682,25 @@ Pruebas: 941 de Node, tipos y compilación, huella `906e6757d5f2`.
 - **Sin probar**: iPhone, iPad y fluidez.
 
 Publicada a las 08:56 UTC en `2f473da`. `/version.json` da 0.41.0 y `906e6757d5f2`. De los 1.209 archivos de `dist`, 1.206 se sirven iguales; los otros tres son los iconos que el servidor recomprime. En la web publicada, con WebGL y en móvil simulado, abren Vigo e Ibiza.
+
+### 1 de enero de 2027 · 0.42.0 · Brisas, tiempo real por zonas, estima y mareas en la carta, y catamaranes en la Savina
+
+Preparada en `publicar-0-42` sobre la 0.41.0 publicada (`main` en `2aa01b4`, huella `906e6757d5f2`), que es la versión a la que se vuelve. Une:
+
+- **Brisas térmicas, abrigo del viento y spinnaker en la partida guardada** (`spinnaker-guardado`, `b6e5645`, que incluye `brisas-y-abrigo`, `9b64884`).
+- **Tiempo real de cada zona** (`tiempo-real-por-zonas`, `f0aa5873`). Al publicar hay que copiar además `servidor/tiempo-real.php` al alojamiento.
+- **Estima, enfilaciones y mareas en la carta** (`estima-mareas`, `899494ea`).
+- **Catamaranes de pasaje con modelo real** (`catamaranes-reales`, `d805b40`), solo en el puerto de la Savina. El propietario prefiere en la línea Vigo–Cangas el barco de antes, que se parece más al real: `src/ferry.ts` y `src/catamaran.ts` quedan idénticos a los de la 0.41.0. `src/passenger-ferry.ts` se conserva, sin usar en ninguna línea.
+
+Chocaban la tabla de coordinación y unas líneas de `index.html`; se guardan los dos lados.
+
+Memoria de la peor vista, con WebGL por software en 390×844 y ocho rumbos, medida en el contenedor: en la Savina las texturas bajan de 237 a 225 MB y los triángulos de 624.000 a 508.000. Vigo–Cangas no cambia, porque lleva el mismo barco.
+
+Pruebas: 971 de Node, tipos y compilación, huella `f5dd54331c93`.
+
+- **WebGL, versión final**: travesía, `crossing.mjs`, flota, inicio, tripulación, las brisas de la regata y del paseo, `real.mjs`, las cartas del PER en 390×844 y la tableta en dos tandas. Se han alargado las esperas a 400 s: con las de fábrica se agotaban por la carga de la máquina.
+- **WebGL, antes de devolver el ferri** (huella `08daa9f2815d`, solo cambia ese barco): mandos en móvil, escritorio y apaisado, islas, rescate, cámaras, carta de salida, brisas en navegación libre y cambio de mapa.
+- **WebGPU por software**: los cuatro barcos, regata, vuelco, Fariña, Gaspar, Vigo, Baiona, Guixar, las tres lecciones nuevas de carta y la repetición con rival, de principio a fin. También las brisas en navegación libre y en regata, y `real.mjs`, con esperas largas. El paseo con brisa, solo con WebGL.
+- **Aviso conocido**: `glCompressedTexSubImage2D: GL_INVALID_VALUE` en la consola durante la travesía con WebGL. Sale igual en la 0.41.0 publicada.
+- **Sin probar**: iPhone, iPad y fluidez.
+
