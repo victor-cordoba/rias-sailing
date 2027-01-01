@@ -32,3 +32,25 @@ La [cámara de comprobación](../../../scripts/qa/rande-cargadero-vistas.json) m
 *[Cargadoiro Coto Wagner, Minero Siderúrgica de Ponferrada](https://commons.wikimedia.org/?curid=30588900), HombreDHojalata, 10 de enero de 2014, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). La inscripción se lee con más claridad que en 2026. El [panel de Redondela](https://commons.wikimedia.org/?curid=136335851) distingue esta instalación del cargadero del Alemán, junto al museo.*
 
 Las alturas de los apoyos, los perfiles metálicos y los gálibos son estimaciones visuales. El [vuelo de alturas de 2009–2010](https://ideg.xunta.gal/servizos/rest/services/Elevacions/AlturaObxectos_PNOA09_10/MapServer) permite comprobar el orden de magnitud. Sus clases de altura y las zonas interpoladas sobre el agua impiden leer las cotas de las vigas o de la punta de la pluma. El paso físico del juego es solo una simulación.
+
+## La silueta antes del óxido
+
+| Meirande · Bene Riobó, 2026 | La geometría del juego en Blender 4.3.2 |
+| --- | --- |
+| [![Foto real del brazo elevado](../../pruebas/bajo-rande/fotos/rande-coto-wagner.jpg)](https://commons.wikimedia.org/?curid=197121478) | ![Arcilla con el brazo, la pasarela y los dos vanos entre los cajones](arcilla.jpg) |
+
+En la primera versión la pluma subía ocho metros hacia fuera y su extremo caía unos 25 píxeles a la izquierda de la referencia. Al reducir ese desplazamiento a 3,15 m, la punta del brazo y el apoyo de la pasarela quedan a menos de cinco píxeles **en horizontal** de la foto de 960 × 640. En vertical se admite un error mayor por la marea y la inclinación de la cámara. [Prueba de proyección, apoyo y contacto](../../../tests/rande-cargadero.test.mjs).
+
+![Cajón con una figura de escala sobre la coronación y perfiles de acero en primer término](apoyos.jpg)
+
+La figura de 1,75 m y el plano de agua son guías exclusivas de Blender. Los cajones, las pilas, los carriles, cables y bastidores proceden del mismo modelo de Three.js que usa el juego. La versión cercana reúne 846 piezas en seis lotes y 13 768 triángulos. A distancia quedan 5 852 y 2 148 triángulos. El fichero editable conserva las cámaras y separa las piezas por familia.
+
+Con Node 24 y Blender 4.3.2, desde la raíz del repositorio se puede obtener el archivo `Coto-Wagner-Rande.blend` y los cinco encuadres en gris. Para procesar solo dos, añadir por ejemplo `desde-meirande primera-pila` al último comando.
+
+```sh
+mkdir -p /tmp/coto
+node scripts/qa/rande-cargadero-arcilla.mjs /tmp/coto/modelo.json
+blender -b --factory-startup -noaudio -t 2 --python-exit-code 2 --python scripts/blender/rande-cargadero.py -- /tmp/coto/modelo.json /tmp/coto
+```
+
+El agua entre los cajones queda libre para el casco. Se comprueba por separado si el aparejo tropieza con el bastidor a la altura de marea del juego. El gálibo representado bajo el frente es de 7,72 m sobre el cero de la escena y de 12,1 m bajo el ramal. Son **cotas de la simulación**, sin validez náutica.
