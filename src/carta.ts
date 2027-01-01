@@ -68,6 +68,7 @@ export function character(b:Beacon){
   const colour=b.sectors?' '+b.sectors:b.colour==='red'?' R':b.colour==='green'?' G':''
   const height=(b.focal?' '+b.focal+'m':'')+(b.range?' '+b.range+'M':'')
   const lit=b.rhythm.reduce((s,[on])=>s+on,0),dark=b.rhythm.reduce((s,[,off])=>s+off,0)
+  if(b.quick)return 'Q'+colour+height
   if(!dark)return 'F'+colour+height
   const eclipses=lit>dark,n=b.rhythm.length
   // The pauses inside a group are alike. If not, the group is a composite one.

@@ -49,6 +49,10 @@ test('Los faros llevan su característica como en una carta',()=>{
   assert.equal(by['Illa Boeiro'],'Fl(2) R 7s 23m 5M')
   assert.equal(by['Punta Robaleira'],'Fl(2) WR 7,5s 29m 10/7M')
   assert.equal(by['Morro de Cangas'],'Fl R 5s 5M')
+  for(const half of ['W','E']){
+    assert.equal(by['Rande N'+half],'Q R 7m 5M')
+    assert.equal(by['Rande S'+half],'Q G 7m 5M')
+  }
   assert.equal(by['Museo do Mar'],undefined,'La luz del museo no es oficial')
 })
 test('Cada ejercicio tiene una sola respuesta buena y explicación',()=>{
@@ -146,7 +150,13 @@ test('Los faros de la carta son los del juego y están donde la ortofoto',()=>{
   for(const l of lights){
     const b=beacons.find(b=>b.code===l.code)
     assert.deepEqual([b.x,b.z],[l.x,l.z])
-    // No light stands in the sea of the game, but the rock of Boeiro and the dike.
+    // Los cuatro postes se apoyan sobre defensas exentas. La prueba de
+    // Rande comprueba la posición del vidrio a partir de su propia malla.
+    if(['05100','05105','05110','05115'].includes(b.code)){
+      assert.equal(height(l.x,l.z),0,l.name)
+      assert.equal(b.y,7)
+      continue
+    }
     if(!['Illa Boeiro','Morro de Cangas'].includes(l.name))assert.ok(height(l.x,l.z)>3,l.name+': '+height(l.x,l.z))
   }
 })

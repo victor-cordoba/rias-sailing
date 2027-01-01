@@ -25,7 +25,43 @@ El registro del 1 de enero de 2027 distingue las pruebas de `codex/bajo-rande` d
 | Cámara fija en el dique de Rodas | En `60889536` variaban 15 píxeles entre controles. A 64 m se mezclaban escalas de textura en la estimación del detalle. | `3140ccfc` calcula el detalle dentro de cada escala. | [Foto real, detalle y repetición](revisiones/rande-integracion/cies/). Diferencia cero en los ocho pares de cada motor. |
 | Vuelco del ILCA, desde el aviso hasta volver a bordo | Confirmar que la pausa no permite seguir nadando y que el patrón vuelve por la borda después de adrizar. | [Dos fotografías reales y el ejercicio](pruebas/0.45.0/#volcar-y-volver-a-bordo) de `4a89f978`. | Recorrido táctil completo en WebGL 2 y entrada al agua en WebGPU. Ambos por software. |
 | Selector, al abrir, cambiar de patrón y regresar a cubierta | El compositor de Chromium sin pantalla solo guardaba los botones en WebGPU. Con una superficie Vulkan el dispositivo llegaba a perderse. | [Ensayo de tripulación](../scripts/crew.mjs) y [referencias de la galería](pruebas/galeria/0.44.0/). Versión 0.45.0, 1194 × 834. | El ensayo exige el motor pedido y guarda la escena 3D por separado en WebGPU. Revisados los seis pasos en ambos motores, incluido Nemo a bordo. |
-| Visita de Gaspar en el ILCA, 8,43 s | La cámara de Amura coincide con la trayectoria sobre la roda y el cuerpo ocupa toda la imagen. | [La foto de Gaspar y las tres proas](pruebas/0.45.0/#el-salto-de-gaspar). Detectado en la 0.45.0 en `4a89f978`. | Pendiente en [la rama de cámara](https://github.com/victor-cordoba/rias-sailing/tree/codex/bajo-rande). Afecta a este encuadre del salto. |
-| Tripulante del ILCA, al abrir con botavara a +24° | El plano inicial de la cámara corta la mayor y la botavara. A −24° se ve la cara. | [Mismo fallo con WebGL 2 y WebGPU](pruebas/0.45.0/#la-botavara-delante-del-rostro) en `4a89f978`. | Ajuste de la banda y la altura pendiente en la rama de cámara. |
+| Visita de Gaspar en el ILCA, 8,43 s | La cámara de Amura coincide con la trayectoria sobre la roda y el cuerpo ocupa toda la imagen. | [La foto de Gaspar y las tres proas](pruebas/0.45.0/#el-salto-de-gaspar). Detectado en la 0.45.0 en `4a89f978`. | [Antes y después en vertical y horizontal](revisiones/laser-camaras/#gaspar-a-los-843-segundos). Revisado en ambos motores y trasladado a la 0.46 en `1a2291c7`. |
+| Tripulante del ILCA, al abrir con botavara a +24° | El plano inicial de la cámara corta la mayor y la botavara. A −24° se ve la cara. | [Mismo fallo con WebGL 2 y WebGPU](pruebas/0.45.0/#la-botavara-delante-del-rostro) en `4a89f978`. | La cámara acompaña al asiento y se agacha con el patrón en `1a2291c7`. [Cinco posiciones en el Láser](revisiones/laser-camaras/#el-patrón-al-cambiar-de-banda). |
 
 El fragmento de audio se generó con [Web Audio](../scripts/qa/rande-audio.mjs) en Chromium 156 a 48 kHz. La posición del oyente sigue una trayectoria sintética de prueba. El MP3 se codificó desde el WAV del ensayo, con señales propias del simulador. Los tiempos de los ecos y los niveles se midieron antes de la compresión. Los tiempos de GPU por software no son mediciones de un iPad.
+
+## Bajo las naves de Cangas
+
+| Instante | Observación y causa | Cambio y versión | Evidencia y estado |
+| --- | --- | --- | --- |
+| 27 s, lateral de la galería | Con el nuevo revoco, un muro que coincidía con el límite de dos acabados alternaba de textura. | Se ocultó el cambio 35 mm detrás de la bajante en `110e68d4`. | [Foto, recortes y materiales](revisiones/cangas-salgueiron/acabado/). Comprobadas tres cámaras y las cuatro descargas de proximidad. |
+| 27 a 27,3 s, a 4,5 m del muro | Las dos manchas claras de la foto de 2013 faltaban y las bocas quedaban desplazadas. | Se contrastaron tres vuelos. La escorrentía de `0b4bb609` busca el primer cruce de su trayectoria con la ola o el talud. | [Instantes, marea y cielo](revisiones/cangas-salgueiron/desagues/). Ocho vistas conjuntas por motor a 960 × 640 sin avisos. Queda visible el cambio de pendiente en el plano más corto. |
+
+## El hueco de Domaio
+
+[![La sombra de la pila en Domaio y el agua junto a la defensa en el PNOA de 2023](revisiones/rande-cimentacion/vuelos/domaio.jpg)](revisiones/rande-cimentacion/fuentes.md)
+
+*PNOA julio de 2023, © IGN y Xunta de Galicia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [SCNE](https://www.scne.es/).*
+
+A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une la pila norte y su defensa NE. [Los vuelos, la arcilla y las dos cámaras](revisiones/rande-cimentacion/) muestran el hueco. Se corrigen 26 vértices al cargar la superficie en `f89d5de6` y se mantienen los contactos contra los chaflanes. Verificado desde seis posiciones tanto en WebGL 2 como en WebGPU. En `coronacion` queda un cajetín con poco detalle sobre la defensa y falta su sombra de contacto. Seguimiento abierto para las balizas.
+
+## El peldaño y el destello de Rande
+
+| Instante y versión | Qué se ve | Cambio y evidencia | Estado |
+| --- | --- | --- | --- |
+| Mediodía, 27,00 s, `47072191` | En Domaio el último peldaño toca el agua. El primer modelo extrapolaba la escala hasta el pie sumergido. | [Fotografía de 2021, antes y después](revisiones/rande-cimentacion/balizas/). En `37aa712b` la base de los montantes pasa a 1,42 m y quedan 11 peldaños. | Revisado en ambos motores. La cota depende de la marea de la fotografía. |
+| Mediodía, 27,00 s, `47072191` | La antigua pasarela dejaba un rectángulo oscuro sobre el frente. | La huella pasa a ser una [mancha que sigue la junta](revisiones/rande-cimentacion/balizas/#la-superficie-a-la-luz-del-día) en el mismo material de hormigón. | Revisado en `37aa712b`. |
+| Noche, 27,12 y 27,62 s, `37aa712b` | Desde la entrada, las luces apenas ocupan unos píxeles. Una mirada al plano general puede confundirlas con tierra. | [Seis parejas por motor](revisiones/rande-cimentacion/balizas/#dos-instantes-de-la-misma-noche), cuatro a distancia y dos cerca. Se comprueban el aumento en el canal de color del destello y el tinte del halo. | Pasan WebGL 2 y WebGPU por software. Pendiente la fase real. |
+
+## Redondela desde el agua
+
+[![El hueco entre las defensas, antes de la ampliación de Rande](revisiones/rande-cimentacion/reflejo/rande-contraluz.jpg)](https://commons.wikimedia.org/?curid=41954141)
+
+*juantiagues, 2014, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). [Fotograma desde un punto equivalente y dos fechas reales](revisiones/rande-cimentacion/reflejo/).*
+
+| Instante | Problema y causa | Cambio | Evidencia y estado |
+| --- | --- | --- | --- |
+| 27 s, Domaio y Redondela | El mar reflejaba el cielo donde la defensa tapa la vista. | `cedf845d` comprueba las ocho caras de cada bloque. | [Desde el sureste](revisiones/rande-cimentacion/reflejo/espejo-se-piedra.jpg). Se recuperó el objeto, aunque aún brillaba demasiado. |
+| 27 s, mismo oleaje | La reflexión usaba un solo gris en toda la altura de la piedra. | `f6dafe04` consulta la cota del primer impacto y el color de las algas. | Comparadas cuatro caras en WebGL 2 y dos en WebGPU. [WebGL 2](revisiones/rande-cimentacion/reflejo/espejo-se-algas.jpg) y [WebGPU](revisiones/rande-cimentacion/reflejo/espejo-se-webgpu.jpg) resueltos en Chromium por software. |
+| 27 s, vista de la pila sur desde el vano | En la cámara aproximada el travesaño se desvía dos píxeles por eje, pero la defensa oeste se ve unos 33 píxeles hacia el centro. | Se conserva el vuelo georreferenciado y se anota la incertidumbre de la focal y del punto de vista. | [Medición repetible](../scripts/qa/rande-contraluz.mjs). Pendiente de una segunda referencia desde el agua con posición conocida. |
+| 27 s, pilono al mediodía | Igual luz de cielo en el techo del travesaño y el hormigón expuesto. Una sombra uniforme aún perdía el gradiente al acercarse a las esquinas. | `a6cd55e8` estima la visibilidad del cielo en la malla. | [Antes y después junto a la foto de Txo](revisiones/rande-cimentacion/reflejo/#la-sombra-donde-se-unen-las-piezas). Probado en WebGL 2 y WebGPU. Pendiente estudiar los accesos del fondo. |

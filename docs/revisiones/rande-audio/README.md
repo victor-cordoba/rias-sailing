@@ -12,6 +12,8 @@ Los 50 vehículos y sus tiempos son los de la [recreación del puente](../../../
 
 El primer rebote depende de la altura del oído y de la cara inferior del tablero. El segundo añade el recorrido entre el tablero y el nivel de la marea. El envío lleva el agua junto al casco, la estela, el motor del barco, la lluvia en cubierta, las salpicaduras, los golpes y la bocina. Se conserva la mezcla directa. Las cotas y la acústica son aproximaciones para el juego.
 
+[Escucha cómo cambia el cruce de un camión al mirar hacia arriba](ab/) · Dos tomas comparables en estéreo y el gráfico de la inclinación de la cabeza.
+
 ## Repetir la escucha
 
 Ejecuta el ensayo desde la raíz del repositorio con Node.js 24, las dependencias del proyecto y Chromium disponible en `CHROME_PATH`.

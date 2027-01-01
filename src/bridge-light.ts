@@ -1,6 +1,7 @@
 import {approach,roadDistance} from './approach.ts'
 import {rande,halfSpan} from './navigation.ts'
 import {portalTop} from './rande-elevacion.ts'
+import {dolphins,dolphinCrown} from './rande-balizas-site.ts'
 import {rad} from './sim.ts'
 
 type Ray={x:number,y:number,z:number}
@@ -9,6 +10,52 @@ const axis=(x:number,z:number)=>sa*x-ca*z
 const across=(x:number,z:number)=>ca*x+sa*z
 const sq=(n:number)=>n*n
 const clip=(x:number)=>Math.max(0,Math.min(1,x))
+
+// Same cap as rande-cimentacion, built towards the channel. The two
+// diagonal strips of its octagon share the same offset and half-width.
+const half=6.5,fore=.72,aft=3.6
+const cut=(fore+aft)/2,shift=(aft-fore)/2
+const feet=dolphins.map(({x,z,beam})=>({x,z,wide:beam/2,shift:x<0?shift:-shift}))
+// Two bands in each axis. Use their union only to reject empty rays.
+// Fine intersections keep the four independent survey positions.
+function bands(axis:'x'|'z',breadth:number){
+  const centres=feet.map(foot=>foot[axis])
+  const lo=Math.min(...centres),hi=Math.max(...centres)
+  const room=Math.max(...centres.map(t=>Math.min(t-lo,hi-t)))
+  return {mid:(hi+lo)/2,span:(hi-lo)/2,radius:breadth+room+1}
+}
+const bx=bands('x',half),bz=bands('z',Math.max(...feet.map(foot=>foot.wide)))
+export const dolphinPlan={feet,half,cut,bx,bz}
+
+// The segment from the water up to the crown projects onto the plan.
+// Its midpoint is x+qx,z+qz. Test the two axes, both bevels and finally
+// the normal to the segment. Vertical sunlight needs no fifth axis.
+export function dolphinCover(x:number,z:number,qx:number,qz:number){
+  if(Math.abs(Math.abs(x+qx-bx.mid)-bx.span)>Math.abs(qx)+bx.radius)return 0
+  if(Math.abs(Math.abs(z+qz-bz.mid)-bz.span)>Math.abs(qz)+bz.radius)return 0
+  return project(x+qx,z+qz,qx,qz)
+}
+function project(mx:number,mz:number,qx:number,qz:number){
+  const hx=Math.abs(qx)+half,hz=Math.abs(qz)
+  const len=Math.sqrt(qx*qx+qz*qz)
+  const a=len?qx/len:1,b=len?qz/len:0
+  const narrow=Math.max(-Math.abs(a),Math.min(b,Math.abs(a)))
+  const across=half*Math.abs(b)-cut*Math.abs(narrow)
+  let closest=-1
+  for(const foot of feet){
+    const dx=mx-foot.x,dz=mz-foot.z
+    const limit=Math.min(hx-Math.abs(dx),hz+foot.wide-Math.abs(dz))
+    if(limit<=closest)continue
+    const diag=half-cut+foot.wide
+    const plus=diag+Math.abs(qx+qz)-Math.abs(dx+dz-foot.shift)
+    const minus=diag+Math.abs(qx-qz)-Math.abs(dx-dz-foot.shift)
+    const side=across+foot.wide*Math.abs(a)-Math.abs(dx*b-dz*a-foot.shift*narrow)
+    const distance=Math.min(limit,side,Math.SQRT1_2*Math.min(plus,minus))
+    if(distance>=.48)return 1
+    closest=Math.max(closest,distance)
+  }
+  return clip(.5+closest/.96)
+}
 
 // A lightweight silhouette for light transport at the surface, not a
 // collision shape. The shadow and reflection share the deck and portal axes.
@@ -49,17 +96,33 @@ function coverage(x:number,z:number,dx:number,dy:number,dz:number,level:number){
   return Math.max(deck,posts)
 }
 
-export function bridgeLight(sun:Ray,contrast:number,level=0){
+export function bridgeLight(sun:Ray,contrast:number,level=0,saving=false){
   const sx=axis(sun.x,sun.z),sz=across(sun.x,sun.z)
+  const h=Math.max(0,dolphinCrown-level)*.5
+  const extent=sun.y<.006?0:h/sun.y,qx=sx*extent,qz=sz*extent
+  // The solar ray is constant over the grid. Reject any vertex outside
+  // both rows of swept caps before computing a single diagonal or length.
+  const mx=bx.mid-qx,mz=bz.mid-qz
+  const ex=extent?Math.abs(qx)+bx.radius:0,ez=Math.abs(qz)+bz.radius
   return (east:number,south:number,reflected?:Ray,fresnel=0)=>{
     const dx=east-rande.x,dz=south-rande.z
     if(Math.abs(dx)>1650||Math.abs(dz)>1250)return 1
     const x=axis(dx,dz),z=across(dx,dz)
-    const shade=coverage(x,z,sx,sun.y,sz,level)
+    let shade=coverage(x,z,sx,sun.y,sz,level)
+    if(Math.abs(Math.abs(x-mx)-bx.span)<ex&&Math.abs(Math.abs(z-mz)-bz.span)<ez&&shade<1){
+      shade=Math.max(shade,project(x+qx,z+qz,qx,qz))
+    }
     // In standard quality each pixel already sees the bridge along its
     // own normal. A second copy here would stay flat across moving waves.
     if(!reflected||fresnel<=0)return 1-.49*shade*contrast
-    const reflection=coverage(x,z,axis(reflected.x,reflected.z),reflected.y,across(reflected.x,reflected.z),level)
+    const rx=axis(reflected.x,reflected.z),rz=across(reflected.x,reflected.z)
+    let reflection=coverage(x,z,rx,reflected.y,rz,level)
+    // The planar pass in Cinema sees the mesh. Only saving quality lacks
+    // both this mirror and the standard material's per-facet image.
+    if(saving&&reflection<1&&reflected.y>=.006&&h){
+      const reach=h/reflected.y
+      reflection=Math.max(reflection,dolphinCover(x,z,rx*reach,rz*reach))
+    }
     // Only the diffuse water colour changes. Preserve the sun glint and
     // the existing wave normals on the WebGL 2 and WebGPU material.
     return (1-.49*shade*contrast)*(1-.56*fresnel*reflection)

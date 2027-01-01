@@ -2,6 +2,8 @@
 
 Al cambiar de mapa se carga otro mar. La partida de las Rías ha de seguir en su sitio cuando vuelvas a Galicia. Probamos el recorrido entero dos veces en una misma pestaña, una por motor gráfico.
 
+[El recorrido completo por los siete mapas](siete/) amplía la prueba hasta Vilassar de Mar con las fotos de cada lugar al lado de las salidas públicas de la 0.46.
+
 ## Tres pistas para reconocer la costa
 
 | Cíes · Vigo | Medes · L’Estartit | Sa Caleta · Ibiza |

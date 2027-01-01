@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {join} from 'node:path'
+import {worlds} from '../../src/world.ts'
 
 const base=new URL(process.env.BASE||'https://sailing.victorcordoba.com/')
 assert.ok(base.protocol==='https:'||['localhost','127.0.0.1'].includes(base.hostname))
@@ -19,7 +20,9 @@ for(const name of paths.keys()){
 }
 for(const name of [
   'modelos/planeadora.glb','modelos/grua-muelle.glb','modelos/amarrados/bateeiro.glb',
-  'geodata/sansimon.bin','geodata/creus/relieve.bin','geodata/eivissa/relieve.bin',
+  'geodata/sansimon.bin',
+  ...worlds.filter(w=>w.id!=='rias').map(w=>'geodata/'+w.id+'/relieve.bin'),
+  ...worlds.map(w=>'ajustes/mapa-'+w.id+'.webp'),
   'ajustes/puente-de-rande.webp','ajustes/cies-rodas.webp',...process.argv.slice(2)
 ]){
   assert.ok(paths.has(name),'Falta en la lista sin red '+name)

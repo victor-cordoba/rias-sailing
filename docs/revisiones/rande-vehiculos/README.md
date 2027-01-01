@@ -11,6 +11,8 @@ En cada fila coinciden cámara, luz y reloj. A la izquierda está el puente de [
 | Arriba, mediodía | 42,28782° N · 8,66240° O | 70,49° | 2,30 m | 4,3° |
 | Abajo, noche | 42,28929° N · 8,66266° O | 125,28° | 2,35 m | 4,1° |
 
+La [revisión de la calzada](calzada/) muestra cómo cambiaron los báculos, las luces del pretil y la pintura después de estas capturas.
+
 ## Desde el tablero
 
 | Fotografía de la AP-9 | Cámara libre del simulador |

@@ -1,0 +1,66 @@
+{
+  "width": 844,
+  "height": 390,
+  "engine": "WebGL 2",
+  "chromium": "156.0.8078.79",
+  "verified": [
+    "rias",
+    "creus",
+    "eivissa",
+    "brava",
+    "bravasur",
+    "maresme",
+    "barcelona"
+  ],
+  "shots": [
+    {
+      "name": "rias",
+      "world": "rias",
+      "goal": "Salida · Ante las Cíes",
+      "device": "WebGL 2 · Modelo experimental"
+    },
+    {
+      "name": "creus",
+      "world": "creus",
+      "goal": "Salida · Illes Medes",
+      "device": "WebGL 2 · Modelo experimental"
+    },
+    {
+      "name": "eivissa",
+      "world": "eivissa",
+      "goal": "Salida · Sa Caleta",
+      "device": "WebGL 2 · Modelo experimental"
+    },
+    {
+      "name": "brava",
+      "world": "brava",
+      "goal": "Salida · Palamós",
+      "device": "WebGL 2 · Modelo experimental"
+    },
+    {
+      "name": "bravasur",
+      "world": "bravasur",
+      "goal": "Salida · Cala Sant Francesc",
+      "device": "WebGL 2 · Modelo experimental"
+    },
+    {
+      "name": "maresme",
+      "world": "maresme",
+      "goal": "Salida · Port Balís",
+      "device": "WebGL 2 · Modelo experimental"
+    },
+    {
+      "name": "barcelona",
+      "world": "barcelona",
+      "goal": "Salida · Vilassar de Mar",
+      "device": "WebGL 2 · Modelo experimental"
+    },
+    {
+      "name": "vuelta",
+      "world": "rias",
+      "goal": "Salida · Ante las Cíes",
+      "device": "WebGL 2 · Modelo experimental"
+    }
+  ],
+  "errors": []
+}
