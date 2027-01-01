@@ -22,7 +22,7 @@ Las manos son las del tripulante elegido. [La cámara](../../../src/launch-pilot
 
 En el ensayo con Chromium y WebGPU por software a 1194 × 834, el eje horizontal del volante y el del control coincidieron a 597 píxeles del borde izquierdo. Durante la virada la palanca quedó en 34,4 sobre 100, el tope era de 30 nudos y se pidieron 8. La rueda de cubierta giró 20,37°. El barco todavía marcaba 1 nudo. En la toma nocturna el panel y los mandos indicaban 34 nudos, 63 km/h, 300° y ∞.
 
-Las tres vistas de la ría son fotogramas del lienzo 3D de `dd6d3320`. La imagen inicial enseña también la interfaz. Con el piloto delante, la cámara [a bordo](../voadora-panel/) deja parte de la pantalla detrás del hombro. En **Patrón** se ven los cuatro campos del instrumento.
+Las tres vistas de la ría son fotogramas del lienzo 3D de `dd6d3320`. La imagen inicial enseña también la interfaz. Con el piloto delante, la cámara [a bordo](../voadora-panel/viaje/) deja parte de la pantalla detrás del hombro. En **Patrón** se ven los cuatro campos del instrumento.
 
 ## Un fallo que duraba un fotograma
 

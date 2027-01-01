@@ -14,7 +14,7 @@ Los recortes de 384 × 384 se muestran a escala de píxel. Son la consola vacía
 
 La primera lectura de WebGL 2 sitúa el ojo en (−0,01, 2,33, 3,44) m con un campo vertical de 51,05°. El área de lectura mide 63,73 × 37,13 píxeles antes de descontar la parte oculta. La cámara va 1,72 m por detrás de la cabeza. En la [toma de estudio desde los ojos](../ojos.webp) se ve el mismo puesto despejado.
 
-El problema queda **abierto en esta versión**. Se propone conservar la vista de hombro y añadir la vista del patrón desde los ojos, verificando el campo hacia proa, el giro de ambas manos y el cuadro al acelerar.
+Esta prueba corresponde a la cámara de hombro. A partir de ella se conservó ese ángulo y se añadió la [vista Patrón desde los ojos](../../voadora-patron/) para ver el rumbo, las manos y el cuadro al acelerar.
 
 ## Dos dedos en marcha
 
