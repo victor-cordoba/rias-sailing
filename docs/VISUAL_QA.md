@@ -115,3 +115,11 @@ A los 27 s, desde `canal` y `huella`, el terreno interpolado en `79e13e51` une l
 | Mediodía, 27,00 s, `47072191` | En Domaio el último peldaño toca el agua. El primer modelo extrapolaba la escala hasta el pie sumergido. | [Fotografía de 2021, antes y después](revisiones/rande-cimentacion/balizas/). En `37aa712b` la base de los montantes pasa a 1,42 m y quedan 11 peldaños. | Revisado en ambos motores. La cota depende de la marea de la fotografía. |
 | Mediodía, 27,00 s, `47072191` | La antigua pasarela dejaba un rectángulo oscuro sobre el frente. | La huella pasa a ser una [mancha que sigue la junta](revisiones/rande-cimentacion/balizas/#la-superficie-a-la-luz-del-día) en el mismo material de hormigón. | Revisado en `37aa712b`. |
 | Noche, 27,12 y 27,62 s, `37aa712b` | Desde la entrada, las luces apenas ocupan unos píxeles. Una mirada al plano general puede confundirlas con tierra. | [Seis parejas por motor](revisiones/rande-cimentacion/balizas/#dos-instantes-de-la-misma-noche), cuatro a distancia y dos cerca. Se comprueban el aumento en el canal de color del destello y el tinte del halo. | Pasan WebGL 2 y WebGPU por software. Pendiente la fase real. |
+
+## Oceanis en el eje de Rande · 1 de enero de 2027
+
+| Tiempo de plano | Hallazgo y causa | Comprobación y versión | Estado |
+| --- | --- | --- | --- |
+| 7,13–8,53 s | Al elevar la mirada, la cámara gira hasta 1,015° por fotograma. | [Giro de la vista](revisiones/rande-video/abrigo/giro.jpg) y secuencia completa medida en `9f81dac8`, sin repeticiones. | Revisado por muestras. |
+| 14,733 s | El recorte de fachadas retira 298 triángulos al moverse el ojo. | [Los fotogramas 440 a 443](revisiones/rande-video/abrigo/ladera.jpg) y [foto real del tablero](revisiones/rande-video/abrigo/README.md). | El contorno sigue continuo en las cuatro imágenes. |
+| 3,533–25,667 s | El mezclador perdía los contactos individuales con el agua. | `b40ff725` conserva el impulso de cada uno de los [17 contactos](revisiones/rande-video/abrigo/contactos.csv). [Muestra estéreo](revisiones/rande-video/abrigo/dos-golpes-ab.wav). | Repetido con y sin impulsos a 48 kHz. Pendiente escucha física en iPad. |

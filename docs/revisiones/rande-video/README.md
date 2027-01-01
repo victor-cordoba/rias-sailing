@@ -114,3 +114,7 @@ node scripts/qa/rande-audio.mjs "$salida/escucha" "$salida/paso/camiones.json" 3
 ```
 
 En esta escucha de seis segundos, al restar la mezcla de control, el canal izquierdo domina en el primer segundo por 6,99 dB y el derecho en el último por 6,63 dB. El nivel integrado de la mezcla es de −20,8 LUFS y el pico verdadero de −9,8 dBTP. En el vídeo se sintetiza de nuevo el plano completo para mantener el ambiente y las reflexiones desde el comienzo de la toma.
+
+## El ruido del agua a ambos lados del eje
+
+En la [toma de 26 segundos desde estribor](abrigo/README.md) se distinguen ocho entradas de proa y nueve de popa. [Comparar los dos golpes centrales](abrigo/dos-golpes-ab.wav) al mismo volumen. La prueba usa la cámara de la rueda, el viento que deja pasar la ladera y una fotografía real de la celosía de Rande.
