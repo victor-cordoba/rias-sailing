@@ -37,7 +37,7 @@ La prueba con la lancha se activa de forma explícita para que la prueba de Rand
 
 [![A Voadora al volver a punto muerto con Volando seleccionado, a la salida del Náutico](lancha-mandos.webp)](lancha-mandos.webp)
 
-Segundo ensayo del 1 de enero de 2027. El botón muestra **∞** porque el patrón acaba de escoger **Volando**. Al volver a punto muerto, la lancha aún lleva 3,5 nudos. El mando central redondea a 4 y mantiene la lectura en km/h. La foto real sobre esta ficha muestra la ría desde otra lancha.
+Segundo ensayo del 1 de enero de 2027. El botón muestra **∞** porque el patrón acaba de escoger **Volando**. Al volver a punto muerto, la lancha aún lleva 3,5 nudos. El velocímetro de abajo a la izquierda redondea a 4 y mantiene la lectura en km/h. La foto real sobre esta ficha muestra la ría desde otra lancha.
 
 Partimos de `66b1173e` para el Oceanis y `2a2bde47` para la entrega de navegación. Sobre esa copia aplicamos los [mandos de `bac6ee00`](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-mandos/docs/revisiones/voadora-mandos), el [asiento de `51e4311b`](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-calado/docs/revisiones/voadora-calado) y las [hélices de `91b03b25`](https://github.com/victor-cordoba/rias-sailing/tree/codex/voadora-colas/docs/revisiones/voadora-colas). El resultado local, `4315e7cf84f8`, pasó 1.178 pruebas, TypeScript y la verificación del paquete de producción. Esta huella identifica el ensayo. El dominio tiene su propio registro de versiones.
 
