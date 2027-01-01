@@ -46,6 +46,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | Tarea | Archivos | Rama | Estado |
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
+| Catamaranes de pasaje con modelo real: ferri de Cangas, su gemelo y los pequeños de la Savina | `src/catamaran.ts`, `src/ferry.ts`, `src/harbour-traffic.ts`, `src/formentera.ts`, `scripts/modelos/amarrados/`, `public/modelos/` | `catamaranes-reales` | En curso desde el 1 de enero de 2027. Solo esos barcos |
 
 ### Tareas disponibles
 
