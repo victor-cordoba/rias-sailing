@@ -104,14 +104,16 @@ try{
           spots=again
           if(still)break
         }
-        const card=await page.$eval('#per-card',c=>c.getBoundingClientRect().top)
+        // On a wide screen the card lies beside the points, not under them.
+        const {top:card,left}=await page.$eval('#per-card',c=>{const {top,left}=c.getBoundingClientRect();return {top,left}})
+        const bare=(x,y)=>y<card-8||width>height&&x<left-8
         const mine=spots.find(([term])=>term===id)
         assert.ok(mine,'No se ve '+id+' en '+lesson)
-        assert.ok(mine[2]<card-8&&mine[2]>70&&mine[1]>12&&mine[1]<width-12,`${id} queda tapado o fuera: ${mine}`)
+        assert.ok(bare(mine[1],mine[2])&&mine[2]>70&&mine[1]>12&&mine[1]<width-12,`${id} queda tapado o fuera: ${mine}`)
         for(const [other,x,y] of spots)if(other!==id)assert.ok(Math.hypot(x-mine[1],y-mine[2])>=30,`${id} y ${other} se pisan (${Math.hypot(x-mine[1],y-mine[2]).toFixed(0)} px)`)
         if(asked===2||every)await snap(lesson+'-toca')
         let target=mine
-        if(slip.find){target=spots.find(([term,,y])=>term!==id&&y<card-8);slip.find=false}
+        if(slip.find){target=spots.find(([term,x,y])=>term!==id&&bare(x,y));slip.find=false}
         await page.touchscreen.tap(target[1],target[2])
         if(target!==mine)await snap(lesson+'-fallo')
       }else{

@@ -121,7 +121,7 @@ export function installPer(host:PerHost){
   function settle(){
     const art=plate.firstElementChild as SVGElement|null
     if(!art)return
-    const top=stage.querySelector('header')!.getBoundingClientRect().bottom-10,box=card.getBoundingClientRect()
+    const top=bar.getBoundingClientRect().bottom+8,box=card.getBoundingClientRect()
     const wide=innerWidth>innerHeight&&box.left>innerWidth*.4
     const w=(wide?box.left:innerWidth)-20,h=(wide?innerHeight:box.top)-top-12
     const k=Math.max(.3,Math.min(w/plateSize[0],h/plateSize[1],1.7))

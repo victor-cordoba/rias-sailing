@@ -47,7 +47,7 @@ Base: `main` en `3ebc3b1`, versión 0.41.0. Todo lo entregado está publicado y 
 | --- | --- | --- | --- |
 | Este documento | `docs/AGENT_COORDINATION.md` | `coordinacion` | Entregado el 1 de enero de 2027 |
 | N1 · PER: marcas de día, señales acústicas, cruces con barcos a motor y canales angostos | `src/per-cruces*.ts`, `src/per-marcas*.ts` (nuevo), `src/per-screen.ts` si hace falta, `tests/per-*.test.mjs`, `scripts/per/`. En `main.ts` e `index.html`, solo el enganche junto a los cruces del PER | `marcas-senales-canales` | Entregada el 1 de enero de 2027, sin unir. Espera el visto bueno del propietario y va detrás de la 0.42.0. Toca también `buoyModel` en `src/noche-view.ts` |
-| N3 · PER: resto de la unidad 1, con láminas, y test propio | `src/per.ts`, `src/per-screen.ts`, `src/per.css`, `src/per-laminas.ts` y `src/per-test.ts` (nuevos), `tests/per*.test.mjs`, `scripts/per/`. En `index.html`, solo el texto de las fuentes del PER | `per-unidad-1`, sobre `marcas-senales-canales` | En marcha desde el 1 de enero de 2027. No toca `main.ts` |
+| N3 · PER: resto de la unidad 1, con láminas, y test propio | `src/per.ts`, `src/per-screen.ts`, `src/per.css`, `src/per-laminas.ts` y `src/per-test.ts` (nuevos), `tests/per*.test.mjs`, `scripts/per/`. En `index.html`, solo el texto de las fuentes del PER | `per-unidad-1`, sobre `marcas-senales-canales` | Entregada el 1 de enero de 2027, sin unir. Espera el visto bueno del propietario y va detrás de la 0.42.0. No toca `main.ts` |
 
 ### Tareas disponibles
 
